@@ -826,6 +826,12 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
   (`kits/eternian/palace/BLUEPRINT.md`, written for the first form). Not yet placed on the model; its name, in the
   Eternians' own mouth, is to come. The first form, a tapering drum on a six-pointed podium with thirty arches up a
   spiral stair, is a separate arcology now, **the Podium** (`kits/ancients/targets/podium`).
+  - **The Forbidden City of Fulcrum, scoped** [the owner asked for it, 2026-12-08; *proposed, not yet ruled on*:
+    `kits/forbidden-city/PLAN.md`]: the Heirs' court city at the Sanctum's foot, a thousand years of their own building
+    round the Ancient hexagon. The Sanctum's six faces drawn outward close into a six-pointed star: a great hexagonal
+    court on each gate axis (three for the State, three for the Heirs), two bureau yards under each of the Six
+    Ministries, six islands of the Heirs in a moat. Its names, its five strata and their dates are that plan's
+    proposals (its section 9 lists the forks); nothing in them is fact until the owner rules.
 - **Farside, where the sea comes ashore** [the owner's idea, 2026-10-23; `biomes/farside/PLAN.md`]: the wettest coast on the
   map, warm and fogbound, where **the sea's plants are invading the land**: land kelp standing in forests on the coast's
   slopes, wrack draped over everything in the spray, spray coral building lime terraces above the waterline, red weed

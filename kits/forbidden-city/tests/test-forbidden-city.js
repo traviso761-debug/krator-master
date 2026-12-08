@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+/* kits/forbidden-city/tests/test-forbidden-city.js: the [G data] fragments (42, 42b, 43) in a VM with no THREE and no
+   DOM, on the Star Arcology's geometry and the Sanctum's plan read in place: determinism, the audit and its negatives
+   (each a fault and a fix), the edits overlay, the sizing, the access graph, the strata and the midway style. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const T = require('../../../tools/ktest.js')(__filename);
+
+const HERE = path.join(__dirname, '..');
+const ROOT = path.join(HERE, '..', '..');
+const ctx = vm.createContext({ Math, Object, Array, String, Number, JSON, Set, Map, Float64Array, Uint32Array, Infinity });
+ctx.globalThis = ctx;
+[
+  path.join(ROOT, 'core', 'rand', '08-core-rand.js'),
+  path.join(ROOT, 'core', 'space', '20-core-space.js'),
+  path.join(ROOT, 'kits', 'star-arcology', 'src', '40-sa-geom.js'),
+  path.join(ROOT, 'kits', 'star-arcology', 'src', '41-sa-plan.js'),
+  path.join(ROOT, 'kits', 'ancients', 'targets', 'sanctum', '8ar0-sanctum-plan.js'),
+  path.join(HERE, 'src', '42-fc-style.js'),
+  path.join(HERE, 'src', '42b-fc-plan.js'),
+  path.join(HERE, 'src', '43-fc-audit.js')
+].forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }));
+const FC = vm.runInContext('FC', ctx), SANCTUM = vm.runInContext('SANCTUM', ctx);
+const audit = p => FC.audit(p).ok;
+const plan = edits => FC.plan({ seed: 1206, edits: edits });
+
+const p1 = plan(), p2 = plan();
+T.ok('the plan is deterministic and runs without THREE or DOM', JSON.stringify(p1) === JSON.stringify(p2));
+const A = FC.audit(p1);
+T.ok('the plan passes its audit', A.ok, A.fails.slice(0, 4).join('; '));
+
+/* ---- the geometry: a hexagram on the Sanctum's own axes ---- */
+T.ok('six points, each on a Sanctum gate axis, each valley under a ministry',
+  p1.points.length === 6 && p1.points.every((pt, k) => Math.abs(pt.th - SANCTUM.FACE_P(k)) < 1e-9) && p1.outline.length === 18,
+  p1.outline.length + ' outline points');
+T.ok('each point holds one hexagonal court and two bureau yards; twelve yards, two per ministry',
+  p1.points.every(pt => pt.court.pts.length === 6 && pt.yards.length === 2) &&
+  [0, 1, 2, 3, 4, 5].every(m => p1.points.reduce((n, pt) => n + pt.yards.filter(y => y.ministry === m).length, 0) === 2));
+T.ok('six islands stand in the Mirror Moat, and the water knows it',
+  p1.islands.length === 6 && p1.islands.every(i => !FC.wet(i.c[0], i.c[1])) && FC.wet(0, 390) && !FC.wet(0, 600) && FC.waterH(0, 600) < -1000);
+T.ok('the terrain is level under the precinct (its platform is a drawn floor) and rolls beyond 1.5 km',
+  FC.groundH(0, 600) === 0 && FC.groundH(0, 1400) === 0 && FC.groundH(2600, 900) !== 0 &&
+  p1.floors.filter(f => f.kind === 'court').every(f => f.y === FC.DIM.Y.plat), FC.groundH(2600, 900).toFixed(2));
+
+/* ---- the programme: functions of the State and of the Heirs ---- */
+const H = FC.housed(p1), FN = FC.FUNCTIONS.state.concat(FC.FUNCTIONS.heirs);
+T.ok('every function of the State and of the Heirs is housed exactly once',
+  FN.length === 43 && FN.every(f => (H[f] || []).length === 1), FN.filter(f => (H[f] || []).length !== 1).join(', '));
+T.ok('three courts are the State\'s and three the Heirs\'',
+  p1.points.filter(pt => pt.side === 'state').length === 3 && p1.points.filter(pt => pt.side === 'heirs').length === 3);
+const dAll = FC.reach(p1, 'all'), dHeirs = FC.reach(p1, 'heirs');
+T.ok('no subject reaches an island; an Heir reaches all six',
+  p1.islands.every(i => dAll[i.id] == null && dHeirs[i.id] != null));
+T.ok('six portals, and the north gate lets no one in',
+  FC.portals(p1).length === 6 && FC.portals(p1).filter(q => q.traffic === 'out').length === 1, JSON.stringify(FC.portals(p1).map(q => [q.id, q.traffic])));
+
+/* ---- the strata and the midway style ---- */
+const Z = FC.sizing(p1);
+T.ok('five strata stand, the kept Ancient floor under 15%, the average midway',
+  FC.ERAS.every(e => Z.share[e.id] > 0) && Z.share.e0 <= 0.15 && Z.meanT >= 0.40 && Z.meanT <= 0.60, JSON.stringify(Z.share) + ' t ' + Z.meanT);
+T.ok('the house palette is the midpoint of the Star Arcology and the Sanctum, role by role', FC.midway(FC.STYLE.house, FC.STYLE.tol).ok);
+T.ok('each stratum sits further toward the Sanctum than the one before it',
+  FC.ERAS.every((e, i) => i === 0 || e.t > FC.ERAS[i - 1].t), FC.ERAS.map(e => e.t).join(' '));
+T.ok('the precinct holds a court city: 5,000 to 15,000 people, a fifth of them living in',
+  Z.people >= 5000 && Z.people <= 15000 && Z.residents > 1000 && Z.residents < Z.people, Z.people + ' people, ' + Z.residents + ' resident, ' + Z.floor + ' m2');
+T.ok('every head has closed eyes and a rank\'s metal; some are veiled',
+  p1.heads.every(h => h.eyes === 'closed') && p1.heads.some(h => h.veiled), p1.heads.length + ' heads');
+
+/* ---- negatives: the check fails on the fault and passes on the fix ---- */
+T.neg('a bridge from the ring avenue to an island fails the audit',
+  who => { const p = plan(); p.links.push({ id: 'x', a: 'ring', b: p.islands[0].id, way: 'x', who: who, dir: 'both' }); return audit(p); },
+  'all', 'heirs');
+T.neg('a hall moved into its ranges fails the audit',
+  cz => audit(plan({ set: { 'fc.s.hall': { cz: cz } } })),
+  700, p1.stars.find(s => s.id === 'fc.s.hall').cz);
+T.neg('a head with open eyes fails the audit',
+  eyes => { const p = plan(); p.heads[3].eyes = eyes; return audit(p); },
+  'open', 'closed');
+T.neg('a head of no rank\'s metal fails the audit',
+  m => { const p = plan(); p.heads[0].metal = m; return audit(p); },
+  'copper', 'gold');
+T.neg('a function housed twice fails the audit',
+  fn => { const p = plan(); const r = p.ranges.find(q => q.fn == null); r.fn = fn; return audit(p); },
+  FN[0], null);
+T.neg('a hall that is not a bureau tiled in celadon fails the audit',
+  st => { const p = plan(); p.stars.find(s => s.id === 'fc.s.hall').style = st; return audit(p); },
+  'celadon', 'gilt');
+T.neg('a later building in the Ancients\' cyan fails the audit',
+  st => { const p = plan(); const s = p.stars.find(q => q.era === 'e3' && q.kind === 'house'); s.style = st; return audit(p); },
+  'anc', 'paper');
+T.neg('an entry through the Gate of the Ancestors fails the audit',
+  dir => { const p = plan(); p.links.filter(l => l.way === 'fc.n.gate').forEach(l => { l.dir = dir; }); return audit(p); },
+  'both', 'out');
+T.neg('a palette that is not midway fails the check',
+  t => FC.midway(FC.palette(t), FC.STYLE.tol).ok,
+  0.8, 0.5);
+T.neg('a top tier wider than the one under it fails the audit',
+  k => { const p = plan(); const s = p.stars.find(q => q.id === 'fc.s.hall'); s.tiers[s.tiers.length - 1].R *= k; return audit(p); },
+  3, 1);
+
+const e = plan({ set: { 'fc.no.such.star': { cx: 3 }, 'fc.s.hall': { spire: 7 } } });
+T.ok('an edit for an unknown id is skipped, a known one applied', e.edits.skipped === 1 && e.edits.applied === 1, JSON.stringify(e.edits));
+T.done();

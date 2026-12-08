@@ -1,0 +1,60 @@
+# The Forbidden City of Fulcrum (`kits/forbidden-city`)
+
+The True Heirs' walled court city at the centre of the Eternian capital, at the foot of the Sanctum: a fork of the Star
+Arcology (`kits/star-arcology`, read in place). The Sanctum's six faces, drawn outward, close into a six-pointed star.
+Each point is a great hexagonal court on a gate axis, for one function of the State or of the Heirs; each valley stands
+under one of the Six Ministries and holds its two bureau yards; six islands of the Heirs stand in the Mirror Moat. Fifty-one
+six-pointed star halls in five strata of building, a thousand years, in a style midway between the Star Arcology's dark
+hull and the Sanctum's white and bronze.
+
+**This is a scope with a first drawn pass.** `PLAN.md` is the scope: what is canon and what is proposed, the core
+adoption, the programme, the strata, the style, the props, the sizing, and the open forks for the owner. `AREAS.md` has
+the numbers. `floors/forbidden-city-functions.png` and `floors/forbidden-city-strata.png` are the sheets.
+
+## Build, test, verify
+
+```bash
+python3 tools/build.py kits/forbidden-city
+```
+
+```bash
+node kits/forbidden-city/tests/test-forbidden-city.js
+```
+
+```bash
+python3 kits/forbidden-city/verify.py kits/forbidden-city/dist/forbidden-city.html --assert --all-views
+```
+
+```bash
+python3 kits/forbidden-city/fc_blueprint.py
+```
+
+The last writes the two sheets and `AREAS.md` from the plan (it needs node). After changing `materials.json`:
+`python3 tools/textures/pack.py kits/forbidden-city` (commit `tex/`).
+
+## Fragments
+
+| Fragment | Tag | What |
+|---|---|---|
+| `42-fc-style.js` | `[G data]` | the five strata (`FC.ERAS`), the two source palettes and their mix (`FC.palette(t)`, `FC.midway`), the seven drawn styles |
+| `42b-fc-plan.js` | `[G data]` | `FC.plan({seed, edits})`: the hexagram, courts, yards, barbicans, stars, ranges, gates, walls, towers, bridges, islands, heads, trees, lamps, terraces, stairs, floors, waters, the access graph; `FC.PROGRAMME`, `FC.BUREAUS`, `FC.ISLANDS`, `FC.FUNCTIONS`; ground and water heights; `FC.portals` |
+| `43-fc-audit.js` | `[G data]` | `FC.sizing`, `FC.reach`, `FC.housed`, `FC.audit` |
+| `45-host-stage.js` | `[web]` | renderer, lights, `BIO.init` |
+| `51-fc-kit.js` | `[draw]` | materials: library families tinted per stratum (`FC.mat`), `FC.finish` (a style resolves the Star Arcology's bucket names), `FC.xf` |
+| `53-fc-parts.js` | `[draw]` | ranges, walls, towers, heads, lamps, masts, scaffolds, bridges, the Clock, the Sanctum's stand-in |
+| `55-fc-site.js` | `[draw]` | the plain, floors, moats' banks, islands, terraces, the court trees, the walk records |
+| `70-fc-stage.js` | `[web]` | registers everything in core/tags, then draws one merged builder per style |
+| `89-host-sky.js`, `89w-host-water.js` | `[G native]`, `[draw]` | the sky at Fulcrum's pin; the two moats on core/water |
+| `99-host-take.js` | `[web]` | eleven views, inspector, `hostChecks` / `hostNegatives`, `KHOST.take` |
+
+Read in place, before these: `kits/star-arcology/src/40-sa-geom.js`, `41-sa-plan.js`, `50-sa-kit.js`, `52-sa-star.js`;
+`kits/ancients/targets/sanctum/8ar0-sanctum-plan.js`; the Northwestern Lowlands flora (`biomes/nwlowlands`). A change to
+any of them reaches this page: `python3 tools/reach.py <file>`.
+
+## For a host settlement
+
+- `FC.plan({seed})` is a pure function of its seed and edits; ids are stable (`fc.s.hall`, `fc.nw.bureau.justice`, `fc.ne.gate`, `fc.island.names`, ...).
+- `FC.sizing(plan)`: floor, people by day and residents, by use, stratum and court, for `core/simulation`.
+- `FC.portals(plan)`: six ramp feet outside the outer moat, each with a direction, a width and its traffic (the north one is out only).
+- `FC.reach(plan, 'all' | 'heirs')`: how many gates deep each place is, and what a subject cannot reach.
+- `FC.recordAt(plan, x, z)`: what stands at a point (the inspector uses it).
