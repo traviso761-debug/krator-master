@@ -142,8 +142,10 @@ func _keep_outs() -> void:
 				trail_bins[Vector2i(floori(p.x / TRAIL_BIN), floori(p.y / TRAIL_BIN))] = true
 
 
-## in a town's core, or on a trail (its tread and TRAIL_CLEAR either side)
+## in a town's core, on a trail (its tread and TRAIL_CLEAR either side), or in Theodiga's canyon and gorge (xa_region_ground dam_keep)
 func _in_house(x: float, z: float, pad: float) -> bool:
+	if region != null and bool(region.call("dam_keep", x, z)):
+		return true
 	for t_v: Variant in towns_r:
 		var t: Array = t_v
 		var dx := x - float(t[0])

@@ -38,6 +38,8 @@ var grass_slope_max := 0.42
 
 ## in a town's core or on a trail's tread (the trail's 4 m bin)
 func kept_out(x: float, z: float) -> bool:
+	if bool(ground.call("dam_keep", x, z)):
+		return true
 	if trail_bins.has(Vector2i(floori(x / XaFlora.TRAIL_BIN), floori(z / XaFlora.TRAIL_BIN))):
 		return true
 	for c_v: Variant in (core_bins.get(Vector2i(floori(x / BIN), floori(z / BIN)), []) as Array):

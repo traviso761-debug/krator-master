@@ -123,6 +123,10 @@ func set_carve(c: Vector2, r: float) -> void:
 
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if not dam.is_empty():
+		var db: Rect2 = dam["box"]
+		if x1 > db.position.x and x0 < db.end.x and z1 > db.position.y and z0 < db.end.y:
+			return true
 	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
 		return true
 	if carve_r <= 0.0:
@@ -132,6 +136,8 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 
 
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
+	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
+		h = dam_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
 	if trail_n > 0 and lv <= TRAIL_LV:
 		var tn := trail_near(x, z)
@@ -345,6 +351,114 @@ func trail_near(x: float, z: float) -> Vector2:
 			best = dd
 			hc = lerpf(trail_hc[k], trail_hc[k + 1], t)
 	return Vector2(best, hc)
+
+
+## THEODIGA'S BROKEN DAM IN THE ĀLPH'S GORGE (the owner, 2026-12-08: "a formerly functional dam now broken with water pouring
+## through, ... visible from qiblai"; "we can shrink it plus rework the alph with model work"; scale-model edit 52, 5.1e52): the
+## ruin of kits/ancients' theodiga page at half scale (godot/data/theodiga-dam, a stand-in for massing and staging until the
+## Theodiga session's model lands: xanadu/xa_dam.gd places it), its axis across the Ālph 500 m below Theodiga's drawn point, its
+## foot where its lake is Lake Erehwon's level (the Notch's sill, 273 m on the page, 136.5 here). The drawn gorge is a V (the bake's
+## 480 m averaging holds no 290 m floor): the ground is CUT to take the page's canyon block (its floor and the feet of its faces),
+## and raised only under its plateau's sheets; the faces, the plateau's sheets and the dam are the page's meshes. The frame: u across the canyon from the axis
+## (the page's +x turned with it), w down it (the river's way at the axis, the page's +z).
+##   - THE BLOCK (w DAM_W0 to DAM_W1, |u| under DAM_UI): the floor at the foot; past DAM_UI the ground rises at DAM_WALL behind
+##     the faces, cut only, so the faces stand on the floor with rock behind them;
+##   - THE PLATEAU (|u| DAM_UI to DAM_UO): where the drawn walls stand under the page's rim the ground is raised to hold its sheets,
+##     eased out over DAM_EASE (the one fill: nothing of the page floats);
+##   - its ends eased over DAM_RAMP (upstream under the lake, downstream into the drawn gorge, whose floor is the foot's +-5 m)
+const DAM_S := 0.5                    # the page's scale here
+const DAM_W0 := -350.0                # the page's canyon, upstream end (w; the page's z -700)
+const DAM_W1 := 300.0                 # its downstream end (the page's 600)
+const DAM_UI := 215.0                 # |u| inside which the floor stands (the page's 430: its faces at 290 to 415)
+const DAM_WALL := 8.0                 # the cut's rise past DAM_UI (behind the faces: the rim within 28 m of them)
+const DAM_UO := 385.0                 # |u| to which the page's plateau sheets run (its XEND 770): the ground held under them
+const DAM_EASE := 140.0               # past DAM_UO the plateau's fill eases into the drawn ground
+const DAM_CH := 440.0                 # the page's canyon depth (77-dam.js CH): its rim the foot + DAM_CH x DAM_S
+const DAM_RAMP := 160.0               # the block's ends eased into the drawn ground over this
+const DAM_SILL := 136.5               # the Notch's sill over the foot (the page's 273: 77c-theodiga-water.js)
+var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
+
+
+## the site: the axis (scene frame), the river's way there and the foot. The chunks over it are rebuilt
+func set_dam(c: Vector2, way: Vector2, b: float) -> Dictionary:
+	var d := way.normalized()
+	var n := Vector2(d.y, -d.x)          # the page's +x when its +z runs along d (a turn about y)
+	var rr := DAM_UI + 600.0             # past this the cut's DAM_WALL rise stands over any ground here
+	var corners: Array = []
+	for su: float in [-rr, rr]:
+		for sw: float in [DAM_W0 - DAM_RAMP, DAM_W1 + DAM_RAMP]:
+			corners.append(c + n * su + d * sw)
+	var bx := Rect2(corners[0], Vector2.ZERO)
+	for q: Vector2 in corners:
+		bx = bx.expand(q)
+	dam = {"c": c, "d": d, "n": n, "b": b, "box": bx, "yaw": atan2(d.x, d.y)}
+	_invalidate_box(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	return dam
+
+
+## the reservoir: a laguna at a level over an axis-aligned box (the page's own lake fills its canyon)
+func add_laguna(id: String, level: float, box: Array) -> void:
+	var L := {"id": id, "level": level, "box": box, "x": (float(box[0]) + float(box[2])) * 0.5, "z": (float(box[1]) + float(box[3])) * 0.5}
+	var li := region_lakes.size()
+	region_lakes.append(L)
+	for cj in range(int(floor(float(box[1]) / 2000.0)), int(floor(float(box[3]) / 2000.0)) + 1):
+		for ci in range(int(floor(float(box[0]) / 2000.0)), int(floor(float(box[2]) / 2000.0)) + 1):
+			var hk := ci * 100003 + cj
+			if not _lake_hash.has(hk):
+				_lake_hash[hk] = []
+			(_lake_hash[hk] as Array).append(li)
+	if Vector2(float(L["x"]), float(L["z"])).length() < 40000.0:
+		lakes.append(L)
+	_last_water = Vector2(INF, INF)
+
+
+## (u, w) of a scene point in the dam's frame
+func dam_uw(x: float, z: float) -> Vector2:
+	var p := Vector2(x, z) - (dam["c"] as Vector2)
+	return Vector2(p.dot(dam["n"]), p.dot(dam["d"]))
+
+
+## the ground at (x, z) given the drawn ground h (pure: the chunk workers call it): cut only
+func dam_h(x: float, z: float, h: float) -> float:
+	var q := dam_uw(x, z)
+	var b: float = dam["b"]
+	var t := 1.0
+	if q.y < DAM_W0:
+		t = 1.0 - smoothstep(0.0, DAM_RAMP, DAM_W0 - q.y)
+	elif q.y > DAM_W1:
+		t = 1.0 - smoothstep(0.0, DAM_RAMP, q.y - DAM_W1)
+	if t <= 0.0:
+		return h
+	var au := absf(q.x)
+	var prof := b + maxf(au - DAM_UI, 0.0) * DAM_WALL
+	var g := minf(h, lerpf(h, prof, t))
+	# the page's floor is the ground: where the drawn bed dips under the foot (the reach's -660 near the downstream end) it is
+	# set to the foot, so the floor never stands over air
+	if au <= DAM_UI:
+		g = lerpf(h, b, t)
+	# under the page's plateau sheets the ground holds them: raised to just under the rim where the drawn gorge's walls are lower
+	# (its ends: the V's walls fall to 98 m under the rim at the downstream corners), eased out past DAM_UO
+	if au > DAM_UI:
+		var rim := b + DAM_CH * DAM_S - 0.5
+		var e := 1.0 - smoothstep(DAM_UO, DAM_UO + DAM_EASE, au)
+		g = maxf(g, lerpf(g, rim, e * t))
+	return g
+
+
+## what the plants, the sward's bushes and the grass keep off: the block's floor and the faces' feet
+func dam_keep(x: float, z: float) -> bool:
+	if dam.is_empty() or not (dam["box"] as Rect2).has_point(Vector2(x, z)):
+		return false
+	var q := dam_uw(x, z)
+	return q.y >= DAM_W0 - 20.0 and q.y <= DAM_W1 + 20.0 and absf(q.x) <= DAM_UI + 25.0
+
+
+## the region's streams stop in the block: the page's own water runs there (eh_region_ground's stream draw)
+func _stream_cut(x: float, z: float) -> bool:
+	if dam.is_empty() or not (dam["box"] as Rect2).has_point(Vector2(x, z)):
+		return false
+	var q := dam_uw(x, z)
+	return q.y >= DAM_W0 - DAM_RAMP and q.y <= DAM_W1 + 20.0 and absf(q.x) <= DAM_UI
 
 
 ## the depth cut at (dx, dz) from Abora's centre, for a level of `cell` metres (pure: the chunk workers call it)

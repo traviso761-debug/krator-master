@@ -684,6 +684,11 @@ func _update_sites(cam_x: float, cam_z: float) -> void:
 		stats["sites_loaded"] = int(stats.get("sites_loaded", 0)) + (1 if int(s["state"]) == 2 else 0)
 
 
+## where a region's stream stops for a subclass's own water (xa_region_ground: Theodiga's canyon); none here
+func _stream_cut(_x: float, _z: float) -> bool:
+	return false
+
+
 func _invalidate_box(x0: float, z0: float, x1: float, z1: float) -> void:
 	for k_v: Variant in chunks.keys():
 		var c: Dictionary = chunks[k_v]
@@ -1562,7 +1567,7 @@ func _update_water(cam: Vector3) -> void:
 		var line: Array = []
 		for p_v: Variant in (S["pts"] as Array):
 			var p: Array = p_v
-			if not own and not _site_at(float(p[0]), float(p[1])).is_empty():
+			if not own and (not _site_at(float(p[0]), float(p[1])).is_empty() or _stream_cut(float(p[0]), float(p[1]))):
 				if line.size() >= 2:
 					runs.append(line)
 				line = []

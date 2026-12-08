@@ -23,6 +23,7 @@ const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
 const XaBushes := preload("res://xanadu/xa_bushes.gd")
+const XaDam := preload("res://xanadu/xa_dam.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -258,6 +259,12 @@ func _setup_world() -> void:
 			if not OS.get_cmdline_user_args().has("--no-gullies"):
 				region.call("set_carve", ac, ABORA_CARVE_R)
 				mg.set_shader_parameter("gully_r", ABORA_CARVE_R)
+		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at half scale, the ground cut to
+		# take it, its reservoir at Lake Erehwon's level). --no-dam
+		if not OS.get_cmdline_user_args().has("--no-dam"):
+			var t_dam := Time.get_ticks_msec()
+			var dn: Node3D = XaDam.place(region, anchor)
+			metrics["dam"] = {"placed": dn != null, "ms": Time.get_ticks_msec() - t_dam}
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
