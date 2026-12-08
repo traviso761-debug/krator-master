@@ -116,6 +116,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`kits/shore-kin`](kits/shore-kin/INDEX.md) | 16 | 172 | 36 |  |
 | [`kits/shumari`](kits/shumari/INDEX.md) | 23 | 260 | 36 |  |
 | [`kits/spider-lake`](kits/spider-lake/INDEX.md) | 16 | 183 | 26 |  |
+| [`kits/star-arcology`](kits/star-arcology/INDEX.md) | 13 | 81 | 16 | Star Arcology: an Ancient arcology of terraced, layered star-plan halls in a twelve-point star fort (PLAN.md): the Grand Star (five tiers of folded faceted roofs on paved terraces, 200 m to its spire), three chevron spines of five overlapping stars, four satellite stars, sixteen garden kiosks, the Star Gate (a notched pointed gable in gold and cyan) with its wing stars, the processional's reflecting pools on core/water, diamond parterres kept clear on core/space; the plan, decks and audit as [G data] records (127 decks, about 970 households). Unplaced: placeholder biome and sky. Verified: build.py, tests/test-star-arcology.js, verify.py --assert. Read README.md, PLAN.md |
 | [`kits/sw-arcology`](kits/sw-arcology/INDEX.md) | 7 | 148 | 79 |  |
 | [`kits/tabisti`](kits/tabisti/INDEX.md) | 24 | 256 | 31 |  |
 | [`kits/talia`](kits/talia/INDEX.md) | 10 | 218 | 48 | Talia: Iziz's vassal university and caravan city at the foot of the eastern passes, Greek and Byzantine forms with baroque and Indian dress, white with Iziz orange; built on the Iziz Vernacular contract (settlements/iziz/build.py --kit), so the Vernacular stands beside it on the sheet (the mixed street). PLAN.md is the design. |

@@ -1976,6 +1976,10 @@
    "bytes": 1332295,
    "sha256": "5dfc40cef5b703b5aa36621a7a1d52a02dfd1ae3503f771fbb75d59147ce4928"
   },
+  "kits/star-arcology/dist/star-arcology.html": {
+   "bytes": 1327523,
+   "sha256": "b4879f7c9fc3dff670f590d92156f83f24b13d7da51d48139cff6bcb207ab729"
+  },
   "kits/sw-arcology/dist/sw-arcology.html": {
    "bytes": 8193822,
    "sha256": "75ec05a2fd49dd0725431c5e1b17de607849d1d8664a4ef45cd50554a3c936fe"
