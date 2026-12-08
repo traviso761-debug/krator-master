@@ -497,6 +497,12 @@ ENTRIES = [
      "Procedural Ancient-era Iziz modular blocks and towers in monolithic concrete, ribbon glazing and orange trim, with cross-cultural Vernacular grafts.", 'new'),
     ('kit', 'lizardmen-modular', 'kits/lizardmen/dist/lizardmen-modular.html', 'Lizardmen · modular warrens & caste halls',
      "Procedural Lizardmen modular dwellings and caste compounds on KMODHOUSE: leaning basalt walls, nested triangular portals, spiral reliefs and walkable interiors.", 'new'),
+    ('world', 'fulcrum', 'settlements/fulcrum/dist/fulcrum.html', 'Fulcrum (the first ward)',
+     "The Eternal State's capital on a hexagonal grid, its first ward: combs of 37 lots between ward canals, canal houses and comb houses round their courts, a suite tower, a garden comb, the honeycomb granary at the landing and the market hall, with bridges and a quay on the First Water.", 'new'),
+    ('arcology', 'star-arcology', 'kits/star-arcology/dist/star-arcology.html', 'Star Arcology',
+     "An Ancient arcology of terraced star-plan halls in a twelve-point star fort: the Grand Star 200 m to its spire, three chevron spines of five stars, satellite stars, garden kiosks, the Star Gate and a processional of reflecting pools, in dark metal, gold courses and cyan gems.", 'new'),
+    ('arcology', 'forbidden-city', 'kits/forbidden-city/dist/forbidden-city.html', 'The Forbidden City of Fulcrum',
+     "The True Heirs' walled court city at the foot of the Sanctum, a fork of the Star Arcology: a six-pointed star of great courts and ministry valleys in the Mirror Moat, fifty-one star halls in five strata of building, every storey furnished rooms shown roofs off, the Sanctum at the centre.", 'new'),
 ]
 
 
