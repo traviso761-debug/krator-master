@@ -46,6 +46,18 @@ Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
 
 `10-core-modhouse.js` (and `20-modhouse-donors.js` when cross-kit donor accents or preset policies are used) sorts before every kit fragment. A build lists them by path (`kits/xanadu/build.py` `paths`, `settlements/xanadu/build.py` `TARGET_FILES['modular']`, `kit.json` `"external"`); in node a kit's record `require`s them when the global is absent. Both draw nothing, so builds list them as deterministic.
 
+**A kit that goes modular reaches every page that takes its files** (the 2026-12-07 sweep). Its record falls back to `require()`
+when `KMODHOUSE` is absent, so a page that takes the kit's `src/` without `10-core-modhouse.js` throws "require is not defined" at
+load: six pages took Qiblai's QMOD that way (Lightwall, Azure Dream, Beacon, the Flashing Eye, Opal Ford, Viridian; fixed in
+their kit.json by 759e55116 on `claude/monastery-asbuilt-fixes-8f96c0`). Before a kit's record lands, run
+`python tools/reach.py <record>` and add core/modhouse to every build it names, and declare the need in
+`tools/fragment_needs.json` so `check_assembly` fails the build rather than the page. A node test that seals a bundle already
+holding core/modhouse (`kit_bundle.py` with `scrap=True`) must not append it again ("KMODHOUSE already declared").
+
+**A record's key or hash takes every option that changes the house**: two trades on one seed shared an interior key until the
+trade went into the hash (Xanadu's modular cities, `claude/xanadu-modular-plan-982fd6`). Pin a digest over many default records
+before adding an option, so each new option proves it left the default houses alone.
+
 ## Kits on it
 
 | Kit | Spec | Status |

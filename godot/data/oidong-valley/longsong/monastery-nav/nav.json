@@ -2,8 +2,8 @@
  "format": "krator-monastery-nav",
  "frame": "the monastery case's own (page) frame: the regions are children of the case's node",
  "from": "godot/tools/bake_monastery_nav.gd (oidong/ov_monastery.gd bake_nav)",
- "ms": 61831,
- "polygons": 201811,
+ "ms": 48253,
+ "polygons": 287137,
  "settings": {
   "border": 1.0,
   "cell": 0.1,
@@ -12,8 +12,8 @@
   "height": 1.75,
   "radius": 0.2,
   "slope": 46.0,
-  "tile": 160.0,
-  "x0": -400.0,
+  "tile": 80.0,
+  "x0": -390.0,
   "x1": 340.0,
   "y0": -70.0,
   "y1": 100.0,
@@ -22,124 +22,484 @@
  },
  "tiles": [
   {
-   "file": "tile_-0400_-0332.res",
-   "polygons": 1219,
-   "x": -400.0,
+   "file": "tile_-0390_-0332.res",
+   "polygons": 336,
+   "x": -390.0,
    "z": -332.0
   },
   {
-   "file": "tile_-0400_-0172.res",
-   "polygons": 5519,
-   "x": -400.0,
+   "file": "tile_-0390_-0252.res",
+   "polygons": 647,
+   "x": -390.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_-0390_-0172.res",
+   "polygons": 558,
+   "x": -390.0,
    "z": -172.0
   },
   {
-   "file": "tile_-0400_-0012.res",
-   "polygons": 18255,
-   "x": -400.0,
+   "file": "tile_-0390_-0092.res",
+   "polygons": 3592,
+   "x": -390.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_-0390_-0012.res",
+   "polygons": 8397,
+   "x": -390.0,
    "z": -12.0
   },
   {
-   "file": "tile_-0400_+0148.res",
-   "polygons": 8777,
-   "x": -400.0,
+   "file": "tile_-0390_+0068.res",
+   "polygons": 8343,
+   "x": -390.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_-0390_+0148.res",
+   "polygons": 7584,
+   "x": -390.0,
    "z": 148.0
   },
   {
-   "file": "tile_-0240_-0332.res",
-   "polygons": 8215,
-   "x": -240.0,
+   "file": "tile_-0390_+0228.res",
+   "polygons": 218,
+   "x": -390.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_-0310_-0332.res",
+   "polygons": 233,
+   "x": -310.0,
    "z": -332.0
   },
   {
-   "file": "tile_-0240_-0172.res",
-   "polygons": 7248,
-   "x": -240.0,
+   "file": "tile_-0310_-0252.res",
+   "polygons": 532,
+   "x": -310.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_-0310_-0172.res",
+   "polygons": 799,
+   "x": -310.0,
    "z": -172.0
   },
   {
-   "file": "tile_-0240_-0012.res",
-   "polygons": 16301,
-   "x": -240.0,
+   "file": "tile_-0310_-0092.res",
+   "polygons": 710,
+   "x": -310.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_-0310_-0012.res",
+   "polygons": 907,
+   "x": -310.0,
    "z": -12.0
   },
   {
-   "file": "tile_-0240_+0148.res",
-   "polygons": 5426,
-   "x": -240.0,
+   "file": "tile_-0310_+0068.res",
+   "polygons": 849,
+   "x": -310.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_-0310_+0148.res",
+   "polygons": 943,
+   "x": -310.0,
    "z": 148.0
   },
   {
-   "file": "tile_-0080_-0332.res",
-   "polygons": 4527,
-   "x": -80.0,
+   "file": "tile_-0310_+0228.res",
+   "polygons": 382,
+   "x": -310.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_-0230_-0332.res",
+   "polygons": 1873,
+   "x": -230.0,
    "z": -332.0
   },
   {
-   "file": "tile_-0080_-0172.res",
-   "polygons": 9947,
-   "x": -80.0,
+   "file": "tile_-0230_-0252.res",
+   "polygons": 2953,
+   "x": -230.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_-0230_-0172.res",
+   "polygons": 3342,
+   "x": -230.0,
    "z": -172.0
   },
   {
-   "file": "tile_-0080_-0012.res",
-   "polygons": 21251,
-   "x": -80.0,
+   "file": "tile_-0230_-0092.res",
+   "polygons": 1746,
+   "x": -230.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_-0230_-0012.res",
+   "polygons": 3131,
+   "x": -230.0,
    "z": -12.0
   },
   {
-   "file": "tile_-0080_+0148.res",
-   "polygons": 6034,
-   "x": -80.0,
+   "file": "tile_-0230_+0068.res",
+   "polygons": 6646,
+   "x": -230.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_-0230_+0148.res",
+   "polygons": 3054,
+   "x": -230.0,
    "z": 148.0
   },
   {
-   "file": "tile_+0080_-0332.res",
-   "polygons": 8991,
-   "x": 80.0,
+   "file": "tile_-0230_+0228.res",
+   "polygons": 626,
+   "x": -230.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_-0150_-0332.res",
+   "polygons": 1619,
+   "x": -150.0,
    "z": -332.0
   },
   {
-   "file": "tile_+0080_-0172.res",
-   "polygons": 13371,
-   "x": 80.0,
+   "file": "tile_-0150_-0252.res",
+   "polygons": 2542,
+   "x": -150.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_-0150_-0172.res",
+   "polygons": 2458,
+   "x": -150.0,
    "z": -172.0
   },
   {
-   "file": "tile_+0080_-0012.res",
-   "polygons": 10771,
-   "x": 80.0,
+   "file": "tile_-0150_-0092.res",
+   "polygons": 1422,
+   "x": -150.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_-0150_-0012.res",
+   "polygons": 5207,
+   "x": -150.0,
    "z": -12.0
   },
   {
-   "file": "tile_+0080_+0148.res",
-   "polygons": 3923,
-   "x": 80.0,
+   "file": "tile_-0150_+0068.res",
+   "polygons": 8406,
+   "x": -150.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_-0150_+0148.res",
+   "polygons": 1395,
+   "x": -150.0,
    "z": 148.0
   },
   {
-   "file": "tile_+0240_-0332.res",
-   "polygons": 998,
-   "x": 240.0,
+   "file": "tile_-0150_+0228.res",
+   "polygons": 410,
+   "x": -150.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_-0070_-0332.res",
+   "polygons": 539,
+   "x": -70.0,
    "z": -332.0
   },
   {
-   "file": "tile_+0240_-0172.res",
-   "polygons": 9738,
-   "x": 240.0,
+   "file": "tile_-0070_-0252.res",
+   "polygons": 1691,
+   "x": -70.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_-0070_-0172.res",
+   "polygons": 2990,
+   "x": -70.0,
    "z": -172.0
   },
   {
-   "file": "tile_+0240_-0012.res",
-   "polygons": 26904,
-   "x": 240.0,
+   "file": "tile_-0070_-0092.res",
+   "polygons": 5023,
+   "x": -70.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_-0070_-0012.res",
+   "polygons": 10105,
+   "x": -70.0,
    "z": -12.0
   },
   {
-   "file": "tile_+0240_+0148.res",
-   "polygons": 14396,
-   "x": 240.0,
+   "file": "tile_-0070_+0068.res",
+   "polygons": 37038,
+   "x": -70.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_-0070_+0148.res",
+   "polygons": 2812,
+   "x": -70.0,
    "z": 148.0
+  },
+  {
+   "file": "tile_-0070_+0228.res",
+   "polygons": 467,
+   "x": -70.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_+0010_-0332.res",
+   "polygons": 1185,
+   "x": 10.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0010_-0252.res",
+   "polygons": 2075,
+   "x": 10.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_+0010_-0172.res",
+   "polygons": 1945,
+   "x": 10.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0010_-0092.res",
+   "polygons": 1102,
+   "x": 10.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_+0010_-0012.res",
+   "polygons": 10747,
+   "x": 10.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0010_+0068.res",
+   "polygons": 33771,
+   "x": 10.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_+0010_+0148.res",
+   "polygons": 2599,
+   "x": 10.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0010_+0228.res",
+   "polygons": 441,
+   "x": 10.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_+0090_-0332.res",
+   "polygons": 3572,
+   "x": 90.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0090_-0252.res",
+   "polygons": 1563,
+   "x": 90.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_+0090_-0172.res",
+   "polygons": 1800,
+   "x": 90.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0090_-0092.res",
+   "polygons": 8369,
+   "x": 90.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_+0090_-0012.res",
+   "polygons": 4744,
+   "x": 90.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0090_+0068.res",
+   "polygons": 2183,
+   "x": 90.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_+0090_+0148.res",
+   "polygons": 1657,
+   "x": 90.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0090_+0228.res",
+   "polygons": 471,
+   "x": 90.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_+0170_-0332.res",
+   "polygons": 2110,
+   "x": 170.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0170_-0252.res",
+   "polygons": 1725,
+   "x": 170.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_+0170_-0172.res",
+   "polygons": 1202,
+   "x": 170.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0170_-0092.res",
+   "polygons": 3798,
+   "x": 170.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_+0170_-0012.res",
+   "polygons": 2574,
+   "x": 170.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0170_+0068.res",
+   "polygons": 1582,
+   "x": 170.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_+0170_+0148.res",
+   "polygons": 1586,
+   "x": 170.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0170_+0228.res",
+   "polygons": 741,
+   "x": 170.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_+0250_-0332.res",
+   "polygons": 232,
+   "x": 250.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0250_-0252.res",
+   "polygons": 760,
+   "x": 250.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_+0250_-0172.res",
+   "polygons": 1778,
+   "x": 250.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0250_-0092.res",
+   "polygons": 7387,
+   "x": 250.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_+0250_-0012.res",
+   "polygons": 12693,
+   "x": 250.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0250_+0068.res",
+   "polygons": 12536,
+   "x": 250.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_+0250_+0148.res",
+   "polygons": 12547,
+   "x": 250.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0250_+0228.res",
+   "polygons": 596,
+   "x": 250.0,
+   "z": 228.0
+  },
+  {
+   "file": "tile_+0330_-0332.res",
+   "polygons": 19,
+   "x": 330.0,
+   "z": -332.0
+  },
+  {
+   "file": "tile_+0330_-0252.res",
+   "polygons": 55,
+   "x": 330.0,
+   "z": -252.0
+  },
+  {
+   "file": "tile_+0330_-0172.res",
+   "polygons": 68,
+   "x": 330.0,
+   "z": -172.0
+  },
+  {
+   "file": "tile_+0330_-0092.res",
+   "polygons": 369,
+   "x": 330.0,
+   "z": -92.0
+  },
+  {
+   "file": "tile_+0330_-0012.res",
+   "polygons": 667,
+   "x": 330.0,
+   "z": -12.0
+  },
+  {
+   "file": "tile_+0330_+0068.res",
+   "polygons": 651,
+   "x": 330.0,
+   "z": 68.0
+  },
+  {
+   "file": "tile_+0330_+0148.res",
+   "polygons": 675,
+   "x": 330.0,
+   "z": 148.0
+  },
+  {
+   "file": "tile_+0330_+0228.res",
+   "polygons": 37,
+   "x": 330.0,
+   "z": 228.0
   }
  ],
  "version": 1

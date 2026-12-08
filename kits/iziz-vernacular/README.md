@@ -80,3 +80,8 @@ kit's pieces: those are Iziz's (`settlements/iziz/src/77-anc-guilds.js`). The ki
 `vern_beast_hunters_guild`, `vern_barracks`, `vern_mustering_ground`). The sheet and the `vernacular.py` list do not take any of this, so no page
 that takes the kit changed; the files are `87*` because `tools/kit_pack.py` takes every `extra/88*.js` into the kit's Godot pack, and the halls are
 not in the packs yet (H5).
+
+**The auto bodies' door search** (`src/69e6-vern-autobody.js`, the 2026-12-07 as-built checks). A door whose room line lay inside
+the face found no face: the fix on `claude/asbuilt-checks-d324df` (cd8c294ce, not on `main` yet) searches outward along the
+normal, 0.2 to 1 m. One door remains on Blakhed: `xa_temple`'s door is "on no hollow face". Highlands, Dalab and Ys check their
+copies against this kit: re-vendor once it lands.

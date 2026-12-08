@@ -47,7 +47,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `krator-master-furniture-lizardmen.js` | 30.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 92 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-mantis-bowl.js` | 46.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 199 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-nomad.js` | 112.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 590 | 0 | 0 | 0 | 0 | 0 |  |
-| `krator-master-furniture-oidong.js` | 91.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 439 | 0 | 0 | 0 | 0 | 0 || the Order of Historians at Longsong (24 pieces, from godot/tools/build_longsong_*.py and the Oidong trailside kit); crosses to Godot as meshes through the catalog export |
+| `krator-master-furniture-oidong.js` | 91.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 439 | 0 | 0 | 0 | 0 | 0 | the Order of Historians at Longsong (24 pieces, from godot/tools/build_longsong_*.py and the Oidong trailside kit); crosses to Godot as meshes through the catalog export |
 | `krator-master-furniture-painted.js` | 36.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 157 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-pirates.js` | 22.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 102 | 0 | 0 | 0 | 0 | 0 |  |
 | `krator-master-furniture-post-apoc.js` | 9.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 23 | 0 | 0 | 0 | 0 | 0 |  |

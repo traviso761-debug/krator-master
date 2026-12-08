@@ -1,0 +1,99 @@
+// tools/asbuilt/adapters/xanadu.base.js: the shared part of the adapters for pages built on Xanadu's (settlements/xanadu
+// build.py and its --kit targets). An adapter names it with `// asbuilt-base: xanadu` (asbuilt.py puts this file before it)
+// and sets window.ASBUILT_XA = {name, trigger(), lots(), unitName(building, rooms), keepBuilding(id)} before it.
+// The rooms come from what xanadu.init.js kept while the page built, and from the page's own lots:
+//   __ASB_SETS   the interiors sets' buildings (89y: Erewhon's citadel, the Tempest's wards): world metres
+//   O.lots()     the Qiblai kit's building types (89q5s qnIxType: planBuilding in the type's own frame) as each page placed them:
+//                [{unit, key, plan, G}], G's world matrix turning the type's rooms into the world
+//   __ASB_ROOMS  every furnishRoom call (its pieces; a room no set and no lot holds is a world room: a sheet's QB_ROOMS)
+// The walls are the kit's items in the chunk groups ('chunk:<i,j>', 'chunk:landmark', 'chunk:world') and the types' groups,
+// never their LOD copies; glow cards, decals and the doorway portals (MeshBasicMaterial) are not walls.
+(function(){'use strict';
+const O=window.ASBUILT_XA||{},R3=v=>Math.round(v*1000)/1000;
+let ROOMS=null,UNITS=null;const PIECES={};
+const OUT=/court|garden|yard|terrace|roof|pool|precinct|parterre|orchard|cloister|kora|bench|balcony|loggia_open/i,STAIR=/stair|ramp|ladder/i;
+function poseOf(o){let p=o;while(p){if(/^(chunk:|interior)/.test(p.name||''))return p.name;p=p.parent;}return null;}
+// a room's id: its unit and the planner id's last two parts; a set whose wards repeat a building (Tempest's mirrored
+// wards: e.stable north and south) gives the same id twice, so a repeat is numbered (~2, ~3), the sheets and pieces kept apart
+const IDS={};
+function add(list,unit,building,r,xf,pieces,label){let id=(unit+':'+String(r.id).split('.').slice(-2).join('.')).replace(/^:/,'');
+ if(IDS[id]){IDS[id]++;id+='~'+IDS[id];}else IDS[id]=1;
+ const P=r.poly.map(([x,z])=>xf(x,r.y,z)),y=P.length?P[0][1]:r.y;
+ const room={id,name:(r.name||r.kind||'').replace(/^xc_|^qb_/,'').replace(/_/g,' '),use:r.kind,building,unit,drawn:true,y:R3(y),h:r.h,
+  poly:P.map(p=>[R3(p[0]),R3(p[2])]),circle:null,box:null,doors:[],area:null,furnish:true,outdoor:OUT.test(r.kind||''),roof:false,
+  stair:STAIR.test(r.kind||'')||STAIR.test(r.id||''),sheet:'',storey:r.level||0,tier:null,_src:r.id};
+ let a=0;for(let i=0,j=room.poly.length-1;i<room.poly.length;j=i++)a+=(room.poly[j][0]+room.poly[i][0])*(room.poly[j][1]-room.poly[i][1]);room.area=R3(Math.abs(a)/2);
+ room._doors=r.doors.map(d=>{const q=xf(d.at[0],r.y,d.at[1]);return {x:R3(q[0]),z:R3(q[2]),w:d.w,to:d.to};});
+ PIECES[id]=pieces?pieces.map(p=>{const q=xf(p.x,p.y,p.z);return {key:p.key,x:R3(q[0]),y:R3(q[1]),z:R3(q[2]),ry:p.ry};}):null;
+ list.push(room);return room;}
+function build(){if(ROOMS)return;if(O.trigger&&!O._t){O._t=1;O.trigger();}ROOMS=[];const byBuilding={},rooms=window.__ASB_ROOMS||[],pz={};rooms.forEach(e=>{pz[e.room.id]=e.pieces;});
+ const used=new Set(),keep=O.keepBuilding||(()=>true),ident=(x,y,z)=>[x,y,z];
+ const push=(b,list)=>{(byBuilding[b]=byBuilding[b]||[]).push(...list);};
+ // the sets' buildings (world)
+ const nth={};(window.__ASB_SETS||[]).forEach(S=>{if(!keep(S.key))return;const i=nth[S.key]=(nth[S.key]==null?0:nth[S.key]+1),b=S.key+(i?'.'+i:'');const u=b.replace(/^xa_(cit_)?/,'');const L=[];
+  S.rooms.forEach(r=>{used.add(r.id);add(L,u,S.key,r,ident,S.plans[r.id]||pz[r.id]||null);});push(u,L);});
+ // the Qiblai kit's building types on their lots (89q5s qnIxType): O.lots() gives each placed one as {unit, key, plan (its
+ // planBuilding result, in the type's frame), G (the group the page placed: its world matrix is the lot's pose)}
+ scene.updateMatrixWorld(true);
+ (O.lots?O.lots():[]).forEach(Lt=>{if(!Lt||!Lt.plan||!Lt.G||!keep(Lt.key))return;Lt.G.updateMatrixWorld(true);
+  const M=Lt.G.matrixWorld.clone(),v=new THREE.Vector3(),xf=(x,y,z)=>{v.set(x,y,z).applyMatrix4(M);return [v.x,v.y,v.z];},L=[];
+  Lt.plan.rooms.forEach(r=>{used.add(r.id);add(L,Lt.unit,Lt.key,{id:r.id,kind:r.kind,name:r.name,y:r.y,h:r.h,level:r.level,poly:r.poly,
+   doors:(r.doors||[]).map(d=>({at:d.at,w:d.w,to:d.to}))},xf,pz[r.id]||null);});push(Lt.unit,L);});
+ // the world rooms no set and no type holds (a sheet's recorded rooms)
+ rooms.forEach(e=>{const r=e.room;if(used.has(r.id)||/^qiblai\.type\./.test(r.id)||!keep(r.building))return;used.add(r.id);
+  const u=String(r.building||'rooms').replace(/^qiblai\.|^xa\.\d+\./,'').replace(/^qb_|^xa_/,'');push(u,[]);add(byBuilding[u],u,r.building,r,ident,e.pieces);});
+ // doors: a door to another room of the same building by its planner id, a street door out
+ Object.keys(byBuilding).forEach(u=>{const L=byBuilding[u],bySrc={};L.forEach(r=>{bySrc[r._src]=r;});
+  L.forEach(r=>{r.doors=r._doors.map((d,i)=>{const t=bySrc[d.to],out=!t;return {id:r.id+'>'+(out?'out':t.id.split(':').pop())+(i?'#'+i:''),x:d.x,z:d.z,w:d.w,to:out?'outside':t.id,out};});delete r._doors;});
+  // the plan's stairs (xanadu.init.js __ASB_STAIRS: [lower, upper] planner ids) as links, both rooms of this building
+  // planBuilding names a type's rooms 'local.<type>.<building>.<room>'; an instance prefixes them ('iziz.<key>.<n>.'): matched by the id's end
+  const srcs=Object.keys(bySrc),find=x=>{if(bySrc[x])return bySrc[x];const t='.'+String(x).replace(/^local\./,''),k=srcs.find(s=>s.endsWith(t));return k?bySrc[k]:null;};
+  (window.__ASB_STAIRS||[]).forEach(([a,b])=>{const A=find(a),B=find(b);if(!A||!B)return;(A.links=A.links||[]).includes(B.id)||A.links.push(B.id);(B.links=B.links||[]).includes(A.id)||B.links.push(A.id);});
+  ROOMS.push(...L);});
+ UNITS=Object.keys(byBuilding).filter(u=>byBuilding[u].length).map(u=>{const L=byBuilding[u];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const ys=[];
+  L.forEach(r=>{r.poly.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);});ys.push(r.y);});
+  ys.sort((a,b)=>a-b);const lv=[];ys.forEach(y=>{if(!lv.length||y-lv[lv.length-1]>1)lv.push(y);});
+  return {id:u,name:(O.unitName&&O.unitName(u,L))||u,rect:{x0:x0-4,x1:x1+4,z0:z0-4,z1:z1+4},levels:lv.map((y,j)=>({y,name:j?'storey '+(j+1):'ground'}))};});
+ // O.extraRooms(): room records a page keeps outside the interiors sets (Torus's arcology decks), {rooms, pieces by room id};
+ // their units come from O.extraUnits
+ if(O.extraRooms){const X=O.extraRooms();X.rooms.forEach(r=>ROOMS.push(r));Object.assign(PIECES,X.pieces||{});}
+ walkStairs();}
+/* the stairs a page registers in core/walk (KWALK.strip with 'stair' in its tag or name: a = [x, z, y] its foot, b its top) join
+   the room its foot stands in to the room its top lands in: Jimjam's storeys (90-jj-interiors) are joined only so. A room is
+   one whose floor is within 0.6 m of the end's height and whose outline holds the end, or comes within 1 m of it (the
+   smallest such room). O.walkStairs === false turns it off. */
+function walkStairs(){if(O.walkStairs===false||typeof KWALK==='undefined'||!KWALK||!KWALK.floors)return;
+ const inPoly=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+ const near=(P,x,z)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([a,b])=>{x0=Math.min(x0,a);x1=Math.max(x1,a);z0=Math.min(z0,b);z1=Math.max(z1,b);});return Math.hypot(Math.max(0,x0-x,x-x1),Math.max(0,z0-z,z-z1));};
+ const at=(x,z,y)=>{let best=null,ba=1e18;ROOMS.forEach(r=>{if(!r.poly||!r.poly.length||Math.abs(r.y-y)>.6)return;const d=inPoly(r.poly,x,z)?0:near(r.poly,x,z);if(d>1)return;const a=(r.area||0)+d*1e6;if(a<ba){ba=a;best=r;}});return best;};
+ let n=0;KWALK.floors.forEach(f=>{if(f.kind!=='strip'||!/stair/i.test((f.tag||'')+' '+(f.name||'')))return;const A=at(f.a[0],f.a[1],f.a[2]),B=at(f.b[0],f.b[1],f.b[2]);
+  if(!A||!B||A===B)return;(A.links=A.links||[]).includes(B.id)||A.links.push(B.id);(B.links=B.links||[]).includes(A.id)||B.links.push(A.id);n++;});
+ window.__ASB_WALKSTAIRS=n;}
+/* O.classify === 'generic': a page whose walls are not in Xanadu's chunk groups (Jimjam, the Dalab set, the Highlands kit):
+   every mesh is a wall but furniture (a name or userData saying so, up the parents), door leaves (core/door), glow cards,
+   sprites and points, the ground, people, flora and LOD copies (vassal-palace.js's rule without its kit lookup) */
+const furnUp=o=>{let p=o;while(p){const u=p.userData||{};if(/furnit|ixf|^qiblai-interiors/i.test(p.name||'')||u.furniture||u.kind==='furniture'||u['class']==='furniture'||/^Furniture/.test(u.inspectLabel||''))return true;p=p.parent;}return false;};
+const GENERIC={classify(o,f){if(f.furniture||f.probeSkip||f.biome||f.people||f.lodCopy||furnUp(o))return null;if(f.isGround)return 'ground';
+  if(/^door leaves|doorleaf|door_leaf/i.test(o.name||''))return null;
+  const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&(m.type==='MeshBasicMaterial'||m.type==='SpriteMaterial'||m.type==='PointsMaterial'))return null;return 'arch';},
+ snapKeep(o,f){return !(f.probeSkip||f.biome||f.people||f.lodCopy);}};
+if(O.classify==='generic'){O.classify=GENERIC.classify;if(!O.snapKeep)O.snapKeep=GENERIC.snapKeep;}
+window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
+ // O.extraUnits(): units with no room records of their own (a page's hand-planned landmarks: their storeys read for the drawn
+ // volume alone); O.classify / O.snapKeep: a page whose walls are not in the chunk and interior groups
+ units(){if(O.trigger&&!O._t){O._t=1;O.trigger();}build();if(O.extraUnits&&!O._x){O._x=1;UNITS.push(...O.extraUnits());}return UNITS;},
+ rooms(){build();return ROOMS;},
+ pieces(id){build();return PIECES[id]||null;},
+ shouldFurnish(r){return r.furnish!==false&&!r.outdoor&&!r.stair;},
+ showFloor(){},   // these pages have no cutaway: the picture's camera stands at the storey and sees what is under it
+ prepare(){return null;},
+ // a label for the findings: the mesh's own name, else its material's, with the group it stands in
+ label(o){const m=Array.isArray(o.material)?o.material[0]:o.material,n=o.name||(m&&m.name)||(m&&m.userData&&m.userData.kmat)||'';
+  return (n||'mesh')+' in '+(poseOf(o)||'?');},
+ // core/door's leaves ('door leaves <style>', 30-core-door-leaf.js) are unlocked doors: shut in the picture, open to a walker
+ classify(o,f){if(O.classify)return O.classify(o,f);if(f.furniture||f.biome||f.lodCopy||f.people)return null;if(f.isGround)return 'ground';if(f.probeSkip)return null;
+  if(/^door leaves/.test(o.name||''))return null;
+  const g=poseOf(o);if(!g)return null;let p=o;while(p){if(/^furniture|qiblai-interiors/.test(p.name||'')||/^Furniture/.test((p.userData&&p.userData.inspectLabel)||''))return null;p=p.parent;}
+  const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&m.type==='MeshBasicMaterial')return null;return 'arch';},
+ snapKeep(o,f){if(O.snapKeep)return O.snapKeep(o,f);if(f.lodCopy||f.biome||f.people)return false;if(f.isGround||f.furniture)return true;let p=o;while(p){if(/^(chunk:|interior|furniture|qiblai-interiors)/.test(p.name||''))return true;p=p.parent;}return false;}};
+})();

@@ -15,10 +15,10 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/00-head.html` | 1.5 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 | `src/10-core.js` | 2.9 | [web] | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
 | `src/12-stats.js` | 1.2 | [web] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |  |
-| `src/30-kit.js` | 3.3 | [draw] | 9 | 0 | 0 | 0 | 0 | 2 | 4 | 3 | 0 | 0 | 0 |  |
+| `src/30-kit.js` | 3.5 | [draw] | 9 | 0 | 0 | 0 | 0 | 2 | 4 | 3 | 0 | 0 | 0 |  |
 | `src/32-surfaces.js` | 6.7 | [draw] | 15 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/34-kitdefs.js` | 2.4 | [draw] | 16 | 0 | 0 | 0 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
-| `src/36-decor.js` | 8.7 | [draw] | 8 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 0 | 0 |  |
+| `src/34-kitdefs.js` | 2.3 | [draw] | 14 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
+| `src/36-decor.js` | 9.2 | [draw] | 8 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 0 | 0 |  |
 | `src/38-helpers2.js` | 2.1 | [draw] | 5 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/40-factory-extras.js` | 2.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/42-offices.js` | 3.5 | [draw] | 5 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |  |
@@ -46,7 +46,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/70-sky-g.js` | 4.6 | [G native] | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/70c-furniture.js` | 6.6 | [draw] | 17 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/71-sky-h.js` | 2.6 | [G native] | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/71-village.js` | 45.1 | [draw] | 40 | 3 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/71-village.js` | 45.0 | [draw] | 39 | 3 | 0 | 0 | 0 | 16 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/71a-apoc-homes.js` | 3.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/71b-flora.js` | 39.3 | [draw] | 58 | 3 | 0 | 0 | 0 | 21 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/72-datacenter.js` | 3.2 | [draw] | 4 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |  |

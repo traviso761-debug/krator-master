@@ -299,7 +299,7 @@
   },
   "farm": {
    "mean": 0.233,
-   "good_km2": 1776,
+   "good_km2": 1760,
    "best_km2": 1280,
    "peak": {
     "score": 0.985,

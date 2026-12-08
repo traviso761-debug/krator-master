@@ -26,7 +26,11 @@ function kbake(parent){KIT_BAKED=true;const m=new THREE.Matrix4(),pos=new THREE.
   it.forEach((o,i)=>{pos.set(o.p[0],o.p[1],o.p[2]);const s=typeof o.s==='number'?sc.set(o.s,o.s,o.s):sc.set(o.s[0],o.s[1],o.s[2]);
    m.compose(pos,o.q||q0,s);im.setMatrixAt(i,m);if(o.c)im.setColorAt(i,o.c);});
   if(im.instanceColor){const W=new THREE.Color(0xffffff);it.forEach((o,i)=>{if(!o.c)im.setColorAt(i,W);});}
-  if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;parent.add(im);KIT.meshes[name]=im;tot+=it.length;}
+  if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;
+  /* a door's leaf, glass and hardware (69e5 IZDOOR.leaf) named as core/door names its leaves, so a reader of the drawn walls
+     (tools/asbuilt, an audit) can tell a shut, unlocked leaf from a wall: Erewhon's citadel read 208 cut doorways as uncut */
+  if(/^vDoor(Leaf|Glass|Hw)/.test(name)){im.name='door leaves '+name;im.userData.doorLeaves=true;}
+  parent.add(im);KIT.meshes[name]=im;tot+=it.length;}
  window._instances=tot;}
 // orientation helpers
 const _M=new THREE.Matrix4(),_V0=new THREE.Vector3(),_UP=new THREE.Vector3(0,1,0),_X=new THREE.Vector3(1,0,0);

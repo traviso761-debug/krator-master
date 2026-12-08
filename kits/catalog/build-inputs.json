@@ -5,6 +5,8 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
+    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -12,8 +14,9 @@
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "kits/catalog/KNOWN_ISSUES.md": "8051b58217e39a06f8aea4964126a9e24386ff209b2212794d85c47745333a1e",
-    "kits/catalog/PORT.md": "103db562f970842675b40a8ad61dfc855524a537ebfbaf5dcedfdf069958aa85",
+    "kits/catalog/PORT.md": "9f467573ada9a07e0063874661f40331c9bf3ad25dfc88a9492d6c34e0a4621c",
     "kits/catalog/build.py": "ae18683478debc629b0d7f7a6876c3a92337bd555132fbea83f6d3f6fac0304e",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
     "kits/catalog/krator-master-furniture-ashnomad.js": "a1de7072b49bd28778387bb1bb5d7a8fbd53679248133027d948a12723dbd47a",
     "kits/catalog/krator-master-furniture-beast-rider.js": "72f7b740df7f240df88c7ab8662b419fb1463742f5558dc50b30a1b847e598a9",
@@ -91,6 +94,8 @@
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-pleasure-dome.albedo.webp": "370548ef7e6048dfe6dbad28b5968c8a99fdb5e7760d93dd5a32e74c73c2d7dc",
     "kits/catalog/tex/decal.patterns.xanadu.tapestry-sinuous-rills.albedo.webp": "8dd427679b505298dc9d35e5b0fe4b3a39698fc6903a604d8699f564071c744f",
     "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -103,7 +108,7 @@
     "kits/catalog/dist/catalog.html": "7aff136f356663dead78dc38b2fa1d115c1d71da4cba10ff16d9196ebbd4057a"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "7c7fa9fa3271d45cb6be816755ef235b1d4e7d9981d88986ba29560c53a58c7d",
+    "kits/catalog/build-manifest.json": "79eef8118c0b11f8650d03973ac43faf69e967204b078dd1aa42e90cbd1f55c3",
     "kits/catalog/dist/catalog.html": "7aff136f356663dead78dc38b2fa1d115c1d71da4cba10ff16d9196ebbd4057a"
    }
   }

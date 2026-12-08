@@ -25,6 +25,15 @@ python jscheck.py .syntax-xanadu.js                         # parse check when n
 * `API.md` — the contract: registry, palette, kit items, helpers, rules for package work.
 * `NOTES.md` — round by round. `KNOWN_ISSUES.md` — what is open.
 
+**Adding a fragment to a kit that `--kit` worlds take whole** (the 2026-12-07 integration round, fixed in 68e0c3da3). Every
+`--kit` world that takes `kits/xanadu/src` or `kits/qiblai/src` whole gets the new file:
+- a heavy fragment goes to the targets that want it by a per-target list (`SHRINE_TARGETS`: the prismatic shrines' 77a, 823 KB of
+  packed statues, and 77b put seven pages over the 16 MB cap until only the kit sheet and Erewhon took them);
+- a new generative fragment is listed in this `build.py`'s `DETERMINISTIC`, not only in a kit.json (Qiblai's 89q6a/89q6b were
+  refused by the build rules in every `--kit` world);
+- the default build (`python build.py`) makes four pages (erewhon, xanadu, scrap, modular): `tools/reach.py <file>` lists every
+  command a kit file reaches (`kits/xanadu/extra/88r`: six).
+
 ## Scrap Xanadu (the `scrap` target)
 
 `python3 build.py --target scrap` writes `dist/xanadu-scrap.html`, the sheet of Scrap Xanadu (`kits/xanadu/PLAN-SCRAP.md`):

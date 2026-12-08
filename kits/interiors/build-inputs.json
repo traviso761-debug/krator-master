@@ -5,6 +5,8 @@
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
+    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -126,10 +128,10 @@
     "kits/interiors/sets/tungang.js": "a21b9a625120b42a1f959f567e0453f2bc645533e49860a997bce4b8b56474da",
     "kits/interiors/sets/voth.js": "a6ed6bf89a6115bd784cc9d115bf83cb110bede9ca3c27be0629a1b85276f423",
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
-    "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
+    "kits/interiors/sets/xanadu-citadel.js": "cc1d2c53b632197c93b15adc1112c522ac9f1ca94811130d407fc4df6d708535",
     "kits/interiors/sets/xanadu-lake.js": "8f37f7b1b310210270d4091978f28e9b3c32972672ed3d2b33a1fbe814e72bf9",
     "kits/interiors/sets/xanadu-scrap.js": "5f479a599d4273f57cbc4e72ce32d240dd5b6c909af38fd3dcd1dd1092ce1574",
-    "kits/interiors/sets/xanadu.js": "94cda1ed3e82002f1f7b1828ff0819e729b69feebb1128cf20f1c4cff90dca7f",
+    "kits/interiors/sets/xanadu.js": "2791d77edc7ccf9025c60182025bb861521d6b2f809fe8e94dc64db07d3d16b2",
     "kits/interiors/sets/yuni-town.js": "366aa47730930ff83ecdd635ffc2e40db11b2562e40c07085cd5e41e031e9145",
     "kits/interiors/sets/yuni.js": "55d22c69f1e5f67b5cf5ae9d10540128c2269fcf33459c3fed8c375ab02532de",
     "kits/interiors/sets/yusar-wheel.js": "debc5fb7a6afe8ba216ae7a1126cd155091987bb4065cfe11a68f971820cc0cc",
@@ -143,14 +145,14 @@
     "kits/interiors/src-walk/99-tail.html": "fc837380d9f5351ff0a5776c8e1f523bb2107106f2ac860e0e76535377ec5b78",
     "kits/interiors/src/00-head.html": "8c41be44690eaa42f2fc6d42f77b794a1d9ca3ea4df102fc03e5b98352ad0b12",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/interiors/src/50-shell.js": "97b4d8a6eba06a9289e37607230cebaa197db80f2dad998d840834cc897652a5",
@@ -167,6 +169,8 @@
     "kits/interiors/walk/shells/highlands.js": "fb1225b4d9741b21137766e1432ef573703fcf264ba12b6ce27edb4b0783260b",
     "kits/interiors/walk/shells/locus.js": "04f17a6b7adfe42f41be63e4804b01f372e74c47e726d837167b30c7433f6b0f",
     "kits/interiors/walk/shells/post-apoc.js": "02eb5c875d44fd23d5907051e4a21c6448360416ae913b643e11ceba390401fd",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -179,24 +183,26 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "cc9e5cb148fad83af85455a3e5d44e7e568260ddebef8509ba0a07924eec424e",
-    "kits/interiors/dist/interiors-core.js": "d712881186f0c03d3e4520891d486a2109edeb2486d55cc37963ade6b81b8fea",
-    "kits/interiors/dist/interiors-sets.html": "b2ffd9b1f10566fd34df82c8c8a9f934055dbfdb51e1a3de9fe39a76cfb9df01",
-    "kits/interiors/dist/interiors-walk.html": "4c147912a0ed4b2d4fc9900f6de28b576e3d85e9ac6ceb80da1d870f17eef325",
-    "kits/interiors/dist/interiors.html": "11058ed7a463c9d109b00819788a28caa34b9ac6cb5982a3eff248f74cf49b30"
+    "kits/interiors/build-manifest.json": "62768fe93582044391a401966296af42a6656e8621a8aac94167de17cf293f1b",
+    "kits/interiors/dist/interiors-core.js": "577d7f8d7de15fcf23ccd12655419cacfefdd6b6cf5440cecdc3c300b800b6ae",
+    "kits/interiors/dist/interiors-sets.html": "8803790f24aed224a5b86205e488e1bbc1b66869c2720e5604c75e4bb6add2f4",
+    "kits/interiors/dist/interiors-walk.html": "1c3d935ad18de4e503356ceb3e7d3ee17c79b65205b471fde944bccac8fb84d6",
+    "kits/interiors/dist/interiors.html": "5f150b840db9b008149bedddef19722742e7556547acdb51462156c27b7b6081"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "cc9e5cb148fad83af85455a3e5d44e7e568260ddebef8509ba0a07924eec424e",
-    "kits/interiors/dist/interiors-core.js": "d712881186f0c03d3e4520891d486a2109edeb2486d55cc37963ade6b81b8fea",
-    "kits/interiors/dist/interiors-sets.html": "b2ffd9b1f10566fd34df82c8c8a9f934055dbfdb51e1a3de9fe39a76cfb9df01",
-    "kits/interiors/dist/interiors-walk.html": "4c147912a0ed4b2d4fc9900f6de28b576e3d85e9ac6ceb80da1d870f17eef325",
-    "kits/interiors/dist/interiors.html": "11058ed7a463c9d109b00819788a28caa34b9ac6cb5982a3eff248f74cf49b30"
+    "kits/interiors/build-manifest.json": "7cc0a110b0bbda466a23078d4caf0390b8a910725c81376ee958ab7bd3eb5724",
+    "kits/interiors/dist/interiors-core.js": "577d7f8d7de15fcf23ccd12655419cacfefdd6b6cf5440cecdc3c300b800b6ae",
+    "kits/interiors/dist/interiors-sets.html": "8803790f24aed224a5b86205e488e1bbc1b66869c2720e5604c75e4bb6add2f4",
+    "kits/interiors/dist/interiors-walk.html": "1c3d935ad18de4e503356ceb3e7d3ee17c79b65205b471fde944bccac8fb84d6",
+    "kits/interiors/dist/interiors.html": "5f150b840db9b008149bedddef19722742e7556547acdb51462156c27b7b6081"
    }
   },
   "build.py --sets-page oidong": {
    "inputs": {
     "core/atmos/placeholder/80-sky-hash.js": "70eba6e14ba39b5da1123e5056a9383fb55913213e24b18e75045d0e17aab31f",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
+    "core/atmos/placeholder/placeholder.py": "a56878038fdd42d4d41752866926a3cf59815924a08f2ef42b56484766848aab",
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -317,10 +323,10 @@
     "kits/interiors/sets/tungang.js": "a21b9a625120b42a1f959f567e0453f2bc645533e49860a997bce4b8b56474da",
     "kits/interiors/sets/voth.js": "a6ed6bf89a6115bd784cc9d115bf83cb110bede9ca3c27be0629a1b85276f423",
     "kits/interiors/sets/vrivolci.js": "e565dc5728a80b408412870e4e5d0a78171f95e2d52aed29967310e3e36e7b6d",
-    "kits/interiors/sets/xanadu-citadel.js": "6a37a1ec7e22615608e031d4e3b9b568e9e06bd7e3a7e7034148379469ea51c4",
+    "kits/interiors/sets/xanadu-citadel.js": "cc1d2c53b632197c93b15adc1112c522ac9f1ca94811130d407fc4df6d708535",
     "kits/interiors/sets/xanadu-lake.js": "8f37f7b1b310210270d4091978f28e9b3c32972672ed3d2b33a1fbe814e72bf9",
     "kits/interiors/sets/xanadu-scrap.js": "5f479a599d4273f57cbc4e72ce32d240dd5b6c909af38fd3dcd1dd1092ce1574",
-    "kits/interiors/sets/xanadu.js": "94cda1ed3e82002f1f7b1828ff0819e729b69feebb1128cf20f1c4cff90dca7f",
+    "kits/interiors/sets/xanadu.js": "2791d77edc7ccf9025c60182025bb861521d6b2f809fe8e94dc64db07d3d16b2",
     "kits/interiors/sets/yuni-town.js": "366aa47730930ff83ecdd635ffc2e40db11b2562e40c07085cd5e41e031e9145",
     "kits/interiors/sets/yuni.js": "55d22c69f1e5f67b5cf5ae9d10540128c2269fcf33459c3fed8c375ab02532de",
     "kits/interiors/sets/yusar-wheel.js": "debc5fb7a6afe8ba216ae7a1126cd155091987bb4065cfe11a68f971820cc0cc",
@@ -334,14 +340,14 @@
     "kits/interiors/src-walk/99-tail.html": "fc837380d9f5351ff0a5776c8e1f523bb2107106f2ac860e0e76535377ec5b78",
     "kits/interiors/src/00-head.html": "8c41be44690eaa42f2fc6d42f77b794a1d9ca3ea4df102fc03e5b98352ad0b12",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/interiors/src/50-shell.js": "97b4d8a6eba06a9289e37607230cebaa197db80f2dad998d840834cc897652a5",
@@ -358,6 +364,8 @@
     "kits/interiors/walk/shells/highlands.js": "fb1225b4d9741b21137766e1432ef573703fcf264ba12b6ce27edb4b0783260b",
     "kits/interiors/walk/shells/locus.js": "04f17a6b7adfe42f41be63e4804b01f372e74c47e726d837167b30c7433f6b0f",
     "kits/interiors/walk/shells/post-apoc.js": "02eb5c875d44fd23d5907051e4a21c6448360416ae913b643e11ceba390401fd",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -370,10 +378,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/dist/interiors-sets.oidong.html": "a846e02fce52fccdb703b92c917212552b86ce81bcf11652a0a4af9974f90b4e"
+    "kits/interiors/dist/interiors-sets.oidong.html": "5a49c7edc5db88f694d589855d05936b70fe48da07b6b1368e90d03a999ab79a"
    },
    "outputs_raw": {
-    "kits/interiors/dist/interiors-sets.oidong.html": "a846e02fce52fccdb703b92c917212552b86ce81bcf11652a0a4af9974f90b4e"
+    "kits/interiors/dist/interiors-sets.oidong.html": "5a49c7edc5db88f694d589855d05936b70fe48da07b6b1368e90d03a999ab79a"
    }
   }
  }

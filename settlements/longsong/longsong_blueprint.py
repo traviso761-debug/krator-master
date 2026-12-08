@@ -13,7 +13,7 @@ Palace on top (u 58..100, v -40..40), the Vault cut into the rock beneath it. St
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voth', 'palace'))
 import blueprint as B
-from blueprint import R, box
+from blueprint import R, box, C
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -175,13 +175,13 @@ FLOORS.append(dict(dict(MASS, rect=(40, 100, -55, 55), R=60), id='L3', tier=1, t
 
 # ---- L4 the White Palace, upper (y 13.5)
 FLOORS.append(dict(dict(MASS, rect=(40, 100, -55, 55), R=60), id='L4', tier=1, title='Sheet L4: level 4, the White Palace upper: testimony, the Restoration Halls, the library, the scriptorium',
-  sub='the Hall of Testimony where returning operatives are heard; the Restoration Halls (the Order\'s laboratories for salvaged technology) west; the Library\'s reading rooms, the scriptorium and the bindery east; the Assembly Hall\'s gallery.',
+  sub='the Hall of Testimony where returning operatives are heard; the Restoration Halls (the Order\'s laboratories for salvaged technology) west; the Library\'s reading rooms, the scriptorium and the bindery east; over the Assembly Hall, the drum\'s thangka hall (the Register\'s reading room above it: sheet L4D).',
   outlines=[(58, 100, -40, 40, 'Red Palace above')],
   rooms=[
     box(1, 'Great Stair (hall)', 'stair', GSTAIR, 3),
     R(2, 'Debate Court (void)', 'void', 40, 65, -25, 25, 3),
     R(3, 'Court Gallery', 'gallery', 40, 65, 25, 28, 2), R(4, 'Court Gallery', 'gallery', 40, 65, -28, -25, 2),
-    R(5, 'Assembly Hall: gallery (void)', 'gallery_void', 68, 100, -28, 28, 4, 'the skylight columns pass through'),
+    C(5, 'Assembly\'s Thangka Hall', 'thangka_hall', 84, 0, 16, 3, 'the drum over the Assembly Hall, two storeys (the records\' sheet L4, storeys 2-3 at y 49; the hall under it is closed at its ceiling under the mandala, 2026-12-06; drawn here in place of the hall\'s old gallery void): the great thangkas hung and stored, the long horns and the drums between the services; reached from the East Service Stair; a wall stair up to the Register\'s reading room (sheet L4D)'),
     R(6, 'Hall of Testimony', 'testimony', 40, 62, -55, -28, 3, 'the returned operative tells all before three masters; the Chronicle takes it down'),
     R(7, 'Restoration Hall: Instruments', 'restoration', 62, 78, -55, -28, 2, 'lenses, clocks, the measuring of things'),
     R(8, 'Restoration Hall: Machines', 'restoration', 78, 92, -55, -28, 2),
@@ -191,6 +191,13 @@ FLOORS.append(dict(dict(MASS, rect=(40, 100, -55, 55), R=60), id='L4', tier=1, t
     R(12, 'Bindery', 'bindery', 86, 100, 28, 55, 1),
     R(13, 'Loggia of the Court', 'gallery', 40, 44, -25, 25, 3, 'over the Hall of Arrival; the masters watch the debates'),
     box(14, 'West Service Stair', 'stair', ESTAIR, 1), box(15, 'East Service Stair', 'stair', WSTAIR, 1),
+  ]))
+
+# ---- L4D the Assembly drum's upper storeys (y 18, two storeys under the cone and its lantern)
+FLOORS.append(dict(dict(MASS, rect=(64, 104, -20, 20), R=24), id='L4D', tier=1, title='Sheet L4D: the Assembly drum, upper: the Register\'s reading room under the lantern',
+  sub='the top two storeys of the drum over the Great Assembly Hall (2026-12-06: the drum was drawn four storeys taller than the hall, empty): the Register\'s reading room, lit by both rows of round windows, the great book\'s past volumes round the wall; the wall stair down to the thangka hall.',
+  rooms=[
+    C(1, 'Register\'s Reading Room', 'reading_room', 84, 0, 16, 3, 'the great book\'s past volumes; the round windows over the valley; the lantern over it'),
   ]))
 
 RED = dict(R=50, rect=(58, 100, -40, 40))
@@ -322,6 +329,7 @@ def programs():
       'hostel': lambda a, w, d, D: [('xanadu_common_bed', cs(a / 10)), ('xanadu_common_chest', cs(a / 20)), ('xanadu_common_table', cs(a / 80)), ('xanadu_common_bench', cs(a / 40)), ('xanadu_common_hearth', cs(a / 200))],
       'market': lambda a, w, d, D: [('generic_trade_stall', cs(a / 80)), ('xanadu_common_counter', cs(a / 100)), ('xanadu_common_table', cs(a / 60)), ('xanadu_common_bench', cs(a / 40)), ('xanadu_common_hearth', cs(a / 300))],
       'stable': lambda a, w, d, D: [('generic_trade_trough', cs(a / 60)), ('generic_trade_hayrack', cs(a / 60)), ('xanadu_common_rack', 2)],
+      'thangka_hall': lambda a, w, d, D: [('xanadu_court_painted_hanging', cs(a / 30)), ('xanadu_common_chest', cs(a / 60)), ('xanadu_common_rack', 2), ('xanadu_court_tapestry', cs(a / 60)), ('xanadu_common_bench', cs(a / 60)), ('xanadu_common_candle', cs(a / 15))],
       'roof': lambda a, w, d, D: [], 'void': lambda a, w, d, D: [],
       'barracks': lambda a, w, d, D: [('generic_trade_bunk', cs(a / 8)), ('generic_trade_locker', cs(a / 16)), ('xanadu_common_table', cs(a / 150)), ('xanadu_common_bench', cs(a / 75)), ('generic_trade_weapon_rack', cs(a / 100))],
     }

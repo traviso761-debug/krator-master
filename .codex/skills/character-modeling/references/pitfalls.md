@@ -921,3 +921,13 @@ repeated. Each block goes at the end of the section with the same number.
   (already held as `cheer_hands_up`) and 299 "Stand Clap and Sit Down". Hand-keyed `applaud_stand`, `laugh_stand` and
   `invoke_arms_raised` (`tools/xanadu_clips.py`, `_palms`: a hand placed by its palm's facing and its fingers' way) did
   the job at no cost. List the already downloaded actions too (`donors/anims/*.json` `names`) before asking for credits.
+
+## Sweep 2026-12-07 additions
+
+- **Godot twin: a stale skin-cover bin fails `refresh_base_cover.py --check`.** The hero branch's check failed in a checkout
+  whose git-ignored `pieces/<body>/base_godot_native.gshapes.bin` dated from 12-02. Copying the refreshed bins from the
+  checkout that made them (back up the old ones first) made it pass; a full `merge_native_overlay.py` was not needed.
+- **Godot twin (OPEN): the teeth are untextured.** `TeethUpper` and `TeethLower` carry a plain `StandardMaterial3D` with no
+  albedo texture, so `ehighlands_world_test`'s "zero untextured opaque non-metal StandardMaterial3D surfaces" fails. It
+  predates the megalith and hero merges. Any world test running that audit over scenes with the figure (party, creator, the
+  other open worlds) and any GLB from `godot/data/characters/pieces` may fail the same way.

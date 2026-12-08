@@ -176,3 +176,13 @@
   bursts (`KHAZ.STATES['FE_WATCH.vent']`), the heat is steady (`verify.py`'s `hazards`). core/hazard has no ring shape, so the
   bombs' record is the whole crater out past the rim; the page draws no overlay for them (the Xanadu host has no hazard layer).
 - The bombs are CPU points (90 a burst); a burst's glow lights the bowl through one point light.
+
+## As built (sweep 2026-12-07; `claude/monastery-asbuilt-fixes-8f96c0`, 759e55116 and 46d1b40e8, not on `main` yet)
+
+- **The page is at 15.96 of 16 MiB (99 %).** Any addition to the Qiblai kit or the furniture bundle can push it over; Beacon went
+  over the same way and came back under with a page-pack record (`page-packs.json`).
+- **"require is not defined" at load**: QMOD without core/modhouse in kit.json (`kits/qiblai/KNOWN_ISSUES.md`); fixed by 759e55116.
+- **494 "piece outside its room" findings came from one fault**: a doorway fixture at a planned door sealed it, the audit failed and
+  the furnisher retried the whole type (`kits/interiors/API.md`, "Pitfalls"). Fixed by 759e55116.
+- **The `g.mule` stair ran across a ground-storey door** the planner was not given as a street door.
+- **The Bath House was empty** (0 pieces: no Qiblai bath pieces); `QB_BATHHOUSE` (46d1b40e8) gives it 9.

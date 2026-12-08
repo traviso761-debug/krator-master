@@ -50,7 +50,13 @@
       kit's walk (2026-10-20: each kind baked at six phases of it, a walker drawn from the phase its distance walked puts
       it in). Still: they walk without pausing; none stops to graze on the way.
 - [ ] **The valley's villages are drawn, not lived in** (core/hamlet, 40h and 85h): their 585 people are a census, not
-      core/simulation actors; no interiors. Their buildings are all the Xanadu kit's (2026-10-20: the kit has the pens, the
+      core/simulation actors. Their houses with a room are furnished (2026-12-07, 85i on core/hamlet/rooms: the liner,
+      the catalog's pieces, the walk through the door, the room's lamp and the sun shut out while the eye is in, 89x/89z);
+      the Singing Gjar's chapel (`xa_temple`) is the interior set's five rooms on three storeys, up its stairs (the set
+      form, core/hamlet/rooms/README.md), drawn on the kit's first variant. Its main room's Qiblai orrery is left out
+      here (85i names it, `_hamletRooms.absent`): this page's furniture bundle has no Qiblai culture, and adding one would
+      reach the monastery's own furnishing (57a falls back to any culture); the open world's page and Godot draw it.
+      The rest of the buildings (pens, mills, the temple's court) have no inside. Their buildings are all the Xanadu kit's (2026-10-20: the kit has the pens, the
       corral and the dairy, `xa_pens`, `xa_corral`, `xa_dairy`; core/hamlet's `xanadu` row still declares their boxes for a
       host without the kit), the windmills' rotors turn (the kit builds the mill without them, `XAK.rotors` says where they
       stand) and each house's door is lit after dusk.
@@ -68,3 +74,57 @@
       (`has_tex`), the drawn ground through every sample including the last row and column, the stage, the 196 glows and
       the two still waters, each with a negative; all 46 pass. Godot's glTF import compresses the buckets' vertices to 16
       bits, which moves them by up to 7 mm (every case: `krator/world_import.gd` could turn it off if seams show).
+- [ ] **verify's "no mesh drawn inside out" fails on the village rooms' ceramic** (2026-12-07, after the village rooms
+      were merged): the village houses' furniture batch (85i) holds no ceramic but the three celadon bowls of the catalog's
+      `xanadu_caravan_folding_tea_table`, each an OPEN lathe (`krator-master-furniture-xanadu.js`, its profile only the
+      outside up to the rim), so every face of that mesh faces out and down (2.1 of 3.5 m2) and from above its culled
+      inside lets the eye through. In the monastery's batch the same bowls are outweighed by other ceramics, which is why
+      it passed there. The fix is in the catalog (a closed profile: the foot, the outside, the inside back down to a
+      floor), but 31 builds read that file and several inline interiors bakes that it would make stale (a stale bake is
+      left out of the page), so it waits for its own round: the fix, every bake that takes the catalog, the rebuilds, the
+      baseline.
+- [ ] **Godot's oidong_test: the walker stops in the Hall of Pillars** (2026-12-07): "a walker walks from the Great
+      Gate up the avenue and the Great Stair into the hall of pillars" stops on the link `W:base.k-1.pillars#0#2 -> #0#3`,
+      at (2.4, 35.8, 13.2) of the page, short of (2.9, 35.5, 16.7): the sim graph's straight link runs through the
+      furnished middle of the hall (the planter at (2.05, 15.25) and its neighbours, 57a's layout round the hour drum).
+      The pieces and the graph are the same as on `claude/longsong-asbuilt-fixes-769473` (e68191cea), whose runs did not
+      include this test, so it is likely older than the 12-07 merge. The other 100 checks pass; the monastery's own
+      navmesh test (oidong_monastery_nav_test) reaches the hall and 684 of 702 rooms.
+
+## The as-built run's open findings (2026-12-07)
+
+`asbuilt/REVIEW.md` is the list after the third run (236 findings, from 363 and 263). Open and known: both gatehouse
+pylons, the Eastern Watch's roof storeys and the drum's cone are space no record claims; the caravanserai's and the
+Geomancers' stair rooms have their way out to the court under the low half of the flight; 7 rooms are short of a
+required piece in the bake (the verify allows 13). The record splits `FURNISH-PLAN.md` proposes are not done (section 8
+there).
+
+**Godot's navmesh (2026-12-07).** `oidong_monastery_nav_test` passes: 684 of 702 rooms from the Great Gate, every
+route. Out of reach still: the base's lower storey (`base.k-2.*`, 8 rooms) and the two keepers' cells, `rw.k2.map-room`,
+`wp.k4.cells-iw.b16` and `-ie.b16`, one room of the Hall of Forms and four of the lay village; not looked at. The nav is
+baked on 80 m tiles from x -390 (a 160 m tile over the palaces passes Recast's vertex limit and bakes empty), and the
+map takes about five minutes to sync (the test waits for the Deep Stair's head, up to 900 s).
+
+**The palaces' accents are the Order's saffron** (the owner, 2026-12-07): `LSP.order` (#c8601a, core/sockets' field for
+the Order of Historians) on every band, coping, stair wall and pavilion rail that was maroon or palace red. The band is
+lsBlock's, so the Order's houses in the ward have it too. The Red Palace's red-ochre wall face stays red.
+- [ ] **From the 2026-12-07 sweep** (`claude/longsong-drum-fill`; the blueprint fixer e68191cea; the village interiors aef597ca7;
+      none on `main` yet):
+      - **Verify fails two checks after the 12-06/07 merges**: wood and brick faces wound downward (57 % and 53 %), and
+        `colpaint` and `mural` packed but never sampled. Re-check after the Longsong merge (73fd04ab5) and its rebuild.
+      - **Seven rooms log "door has no walkable cell"** in the bake, the same on the fixer's branch, so older than the merges.
+      - **The Hall of Pillars' walker stops** (Godot `oidong_test` 100/101, link `W:base.k-1.pillars#0#2→#0#3`): 57a's 0.7 m
+        column fixture is smaller than 87's 0.84 m plinth, and the walker steps onto it. The fix makes a column's fixture 1.04 m
+        everywhere but the ward's posts (57a `colW`); rebuilding, not committed.
+      - **Inside-out ceramic**: the caravan folding tea table's bowls (`kits/catalog/krator-master-furniture-xanadu.js`) were open
+        lathe profiles and failed "no mesh drawn inside out" on the village rooms; closed profiles are rebuilding into 43 pages,
+        not committed.
+      - **Still open from the fixer**: the gatehouse pylons, the Eastern Watch's roof storeys and the drum's cone are space no
+        room record claims; two stair rooms have their exit under the low end of the flight; the navmesh misses `base.k-2.*` and
+        the keepers' cells, and must bake on 80 m tiles (a 160 m tile over the palaces passes Recast's vertex limit and bakes
+        empty).
+      - **The Qiblai orrery is left out of the village rooms**: Longsong's furniture bundle has no Qiblai culture, and adding one
+        would change the monastery's furnishing (57a falls back to any culture).
+      - **The Grand Library and the village rooms both took fragment `85i`** in a merge; renamed to `85j` (7f70d9833).
+      - **`godot/data/world-longsong/world.glb` keeps showing as modified**: it is a raw file under the LFS pattern. Never commit
+        it; `git checkout --` it.
