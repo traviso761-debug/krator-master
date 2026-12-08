@@ -103,14 +103,16 @@ def base(dr, floors_by):
         poly(dr, rect_of(b['a'], b['b'], b['w']), fill=(214, 208, 194), outline=MUTED)
     for t in D['terraces']:
         poly(dr, t['pts'], fill=None, outline=(170, 160, 140), width=2)
-    # the Sanctum: the podium, its six ministries, the solid over it
+    # the Sanctum: the podium, its six ministries, the star over it
     RP = D['sanctum']['RP']
     pod = [[RP * math.cos(k * math.pi / 3), RP * math.sin(k * math.pi / 3)] for k in range(6)]
     poly(dr, pod, fill=(252, 250, 244), outline=(140, 106, 52), width=5)
     for m in D['sanctum']['mins']:
-        poly(dr, [[m['c'][0] + m['R'] * math.cos(m['th'] + k * math.pi / 3), m['c'][1] + m['R'] * math.sin(m['th'] + k * math.pi / 3)] for k in range(6)],
+        poly(dr, m.get('star') or [[m['c'][0] + m['R'] * math.cos(m['th'] + k * math.pi / 3), m['c'][1] + m['R'] * math.sin(m['th'] + k * math.pi / 3)] for k in range(6)],
              fill=(236, 230, 214), outline=(140, 106, 52), width=2)
-    poly(dr, D['sanctum']['solid'], fill=(226, 220, 204), outline=(140, 106, 52), width=3)
+    # the star, tier on tier (the target's own outlines: SANCTUM.outline(i))
+    for i, tp in enumerate(D['sanctum'].get('tiers') or [D['sanctum']['solid']]):
+        poly(dr, tp, fill=(226 + 6 * i, 220 + 6 * i, 204 + 8 * i), outline=(140, 106, 52), width=3 if i == 0 else 2)
     for t in D['trees']:
         x, y = X(t['at'])
         dr.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(120, 158, 96))

@@ -816,13 +816,16 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
     swap its name with Fulcrum. From Centrum: Farport 407 km north-west, Roketstad 241
   km east, Jimjam 537 km east-north-east, Dilihan 500 km east, Leng (ruined arcology, px 218,224) 182 km north, Henge
   (arcology, px 185,405) 195 km south, Carcosa (ruin, px 123,482) 389 km south-west. The arcology is its own [the owner,
-  2026-10-20, in place of the proposed Plymouth; its form redrawn 2026-10-22]: **the Sanctum**, the owner's name
-  (`kits/ancients/targets/sanctum`), between Plymouth's mass and Hexahedron's. A six-storey hexagonal podium 800 m across
-  with a hexagonal gate in each face under a face sculpture, each gate opening on a hexagonal atrium, a ceremonial court;
-  a hexagonal stalk a sixth of the podium's width; on it a hexagonal solid with rounded corners, two thirds of the
-  podium's width and most of the mass, its corners over the gates, its faces in balconies and great windows, six
-  hexagonal light wells through it; a garden on its roof round a tapering central tower under a hexagonal roof, smaller
-  towers at its corners. The Heirs have made it a forbidden city, their inner sanctum, height for rank
+  2026-10-20, in place of the proposed Plymouth; its form redrawn 2026-10-22, and made a star 2026-12-08: "more
+  star-like"]: **the Sanctum**, the owner's name (`kits/ancients/targets/sanctum`), between Plymouth's mass and
+  Hexahedron's. A six-storey hexagonal podium 800 m across with a hexagonal gate in each face under a face sculpture,
+  each gate opening on a hexagonal atrium, a ceremonial court; a star-shaped stalk a sixth of the podium's width; on it
+  the solid, most of the mass: a six-pointed star in three tiers, two thirds of the podium's width, each tier stepping
+  back to a planted terrace, its points bronze prows over the gates (a gold face on each), its valleys alabaster seams,
+  its long walls in balconies and lancet windows, six hexagonal light wells through it; a garden on its roof round a
+  spire of two stars turned against each other, star towers at its points and pinnacles on the terrace below; the six
+  ministries on the podium are star towers too, standing in the star's bays. The Heirs have made it a forbidden city,
+  their inner sanctum, height for rank
   (`kits/eternian/palace/BLUEPRINT.md`, written for the first form). Not yet placed on the model; its name, in the
   Eternians' own mouth, is to come. The first form, a tapering drum on a six-pointed podium with thirty arches up a
   spiral stair, is a separate arcology now, **the Podium** (`kits/ancients/targets/podium`).

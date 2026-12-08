@@ -1,7 +1,8 @@
 // ================================================================= FORBIDDEN CITY — ranges, walls, towers, heads, bridges  [draw]
 // The parts that are not stars, each drawn from its record into a builder; the proportions of a range by its stratum.
-// The heads are PROXIES (a faceted bust with the brow, the nose and the two closed lids): the kit's own carved heads
-// (kits/eternian/src/42-et-head.js, etHead) replace them when the precinct is built on the Eternian kit's engine.
+// The heads and the statues are the Eternian kit's CAST ones (54-fc-cast.js, which replaces FC.drawHead: MakeHuman
+// heads and deco-robed statues, kits/eternian/heads/HEADS.md); the faceted bust below is what a page without that
+// kit's fragments falls back to.
 (function () {
   'use strict';
   var PI = Math.PI;
@@ -212,7 +213,8 @@
 
   // The Sanctum, as a PROXY from its own plan's records (SANCTUM.plan(): kits/ancients/targets/sanctum/8ar0, read in
   // place): the podium and its gates, the Six Ministries, the stalk, the solid with its bands and lancets, the roof
-  // tower, the heads on the parapet. Its own drawing (8ar3-sanctum-draw.js) runs on the Ancients core and is not read here.
+  // spire and towers, as the star the Sanctum is since 2026-12-08 (three tiers, a point over each gate). Its own
+  // drawing (8ar3-sanctum-draw.js) runs on the Ancients core and is not read here. Returns the heads for the caller.
   FC.drawSanctum = function (B, SP, seed) {
     var D = SANCTUM.DIM, C = Math.cos, S = Math.sin, hexA = function (cx, cz, R, a0) { return FC.hexPts(cx, cz, R, a0); };
     B.cyl('white', 0, 0, -3, D.YP, D.RP, D.RP, 6, { a0: 0, uv: 9 });
@@ -229,55 +231,84 @@
         for (var e = 0; e < 6; e++) B.beam('trim', [hx[e][0], hx[e][1], z + 0.2], [hx[(e + 1) % 6][0], hx[(e + 1) % 6][1], z + 0.2], 0.9, 0.7);
       });
     });
-    SP.ministries.forEach(function (M) {
-      var top = null;
-      M.tiers.forEach(function (t) { B.cyl('white', M.c[0], M.c[1], t.y0, t.y1, t.R0, t.R1, 6, { a0: M.th, uv: 9 }); top = t; });
-      B.cyl('bronze', M.c[0], M.c[1], top.y1, top.y1 + M.roof, top.R1 + M.ov, 0, 6, { a0: M.th });
-      M.tiers.forEach(function (t) {
-        for (var k = 0; k < 6; k++) {
-          var fa = M.th + PI / 6 + k * PI / 3, tx = -S(fa), tz = C(fa);
-          for (var w = -1; w <= 1; w++) {
-            var rb = (t.R0 * 0.985) * C(PI / 6) + 0.25, rt = (t.R1 + (t.R0 - t.R1) * 0.12) * C(PI / 6) + 0.25, hw = t.R1 * 0.07, off = w * t.R1 * 0.26;
-            var yb = t.y0 + (t.y1 - t.y0) * 0.06, yt = t.y0 + (t.y1 - t.y0) * 0.88;
-            rb = (t.R0 + (t.R1 - t.R0) * 0.06) * C(PI / 6) + 0.25;
-            B.face(KRAND.unit(KRAND.hash(seed, 81, KRAND.child(seed, M.id), k * 3 + w + 1)) < 0.5 ? 'alab' : 'onyx',
-              [[M.c[0] + rb * C(fa) + tx * (off - hw), yb, M.c[1] + rb * S(fa) + tz * (off - hw)], [M.c[0] + rb * C(fa) + tx * (off + hw), yb, M.c[1] + rb * S(fa) + tz * (off + hw)],
-                [M.c[0] + rt * C(fa) + tx * (off + hw), yt, M.c[1] + rt * S(fa) + tz * (off + hw)], [M.c[0] + rt * C(fa) + tx * (off - hw), yt, M.c[1] + rt * S(fa) + tz * (off - hw)]], [C(fa), 0.1, S(fa)]);
-          }
+    // a star frustum (the Sanctum's towers and ministries): twelve faces from R0 at y0 to R1 at y1, a lit lancet up the
+    // middle of each, then (roof > 0) twelve folded planes of bronze to the apex
+    function starTower(c, R0, R1, y0, y1, roof, ov, a0, q, mat, lancet) {
+      var p0 = SANCTUM.star12(c[0], c[1], R0, a0, q), p1 = SANCTUM.star12(c[0], c[1], R1, a0, q), j, k;
+      for (j = 0; j < 12; j++) {
+        k = (j + 1) % 12;
+        var a = p0[j], b = p0[k], a1 = p1[j], b1 = p1[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L;
+        if (nx * (a[0] + b[0] - 2 * c[0]) + nz * (a[1] + b[1] - 2 * c[1]) < 0) { nx = -nx; nz = -nz; }
+        B.face(mat, [[a[0], y0, a[1]], [b[0], y0, b[1]], [b1[0], y1, b1[1]], [a1[0], y1, a1[1]]], [nx, 0.05, nz], { uv: 9 });
+        if (lancet) {
+          var f0 = 0.38, f1 = 0.62, yb = y0 + (y1 - y0) * 0.06, yt = y0 + (y1 - y0) * 0.88, e = 0.25;
+          var mix = function (u, v, f, t) { return [u[0] + (v[0] - u[0]) * f + nx * e, t, u[1] + (v[1] - u[1]) * f + nz * e]; };
+          var lo = function (f) { var u = [a[0] + (a1[0] - a[0]) * 0.06, a[1] + (a1[1] - a[1]) * 0.06], v = [b[0] + (b1[0] - b[0]) * 0.06, b[1] + (b1[1] - b[1]) * 0.06]; return mix(u, v, f, yb); };
+          var hi = function (f) { var u = [a[0] + (a1[0] - a[0]) * 0.88, a[1] + (a1[1] - a[1]) * 0.88], v = [b[0] + (b1[0] - b[0]) * 0.88, b[1] + (b1[1] - b[1]) * 0.88]; return mix(u, v, f, yt); };
+          B.face(KRAND.unit(KRAND.hash(seed, 81, Math.round(c[0] * 7 + c[1] * 13 + y0), j)) < 0.5 ? 'alab' : 'onyx', [lo(f0), lo(f1), hi(f1), hi(f0)], [nx, 0.05, nz]);
         }
-      });
+      }
+      if (!(roof > 0)) { B.fan('whiteDeep', p1, c[0], c[1], y1); return; }
+      var ev = SANCTUM.star12(c[0], c[1], R1 + ov, a0, q);
+      for (j = 0; j < 12; j++) B.face('bronze', [[ev[j][0], y1, ev[j][1]], [ev[(j + 1) % 12][0], y1, ev[(j + 1) % 12][1]], [c[0], y1 + roof, c[1]]], [ev[j][0] + ev[(j + 1) % 12][0] - 2 * c[0], 4 * (R1 + ov), ev[j][1] + ev[(j + 1) % 12][1] - 2 * c[1]]);
+    }
+    SP.ministries.forEach(function (M) {
+      M.tiers.forEach(function (t, i) { var last = i === M.tiers.length - 1; starTower(M.c, t.R0, t.R1, t.y0, t.y1, last ? M.roof : 0, last ? M.ov : 0, M.th, M.q, 'white', true); });
     });
-    B.cyl('whiteDeep', 0, 0, D.YP, D.YS0, D.RK, D.RK, 6, { a0: 0 });
-    // The solid's lid stops 1.2 m under the garden, which sits in it like a tray: the same depth rule as the courts.
-    B.cyl('white', 0, 0, D.YS0, D.YS1 - 1.2, D.RS, D.RS, 6, { a0: PI / 6, uv: 12 });
-    B.walls('white', hexA(0, 0, D.RS - 6, PI / 6), D.YS1 - 1.2, D.YS1 + 0.6);
-    B.fan('turf', hexA(0, 0, D.RS - 6, PI / 6), 0, 0, D.YS1, { col: [0.8, 0.9, 0.8], uv: 8 });
-    var apS = D.RS * C(PI / 6);
-    SP.bands.forEach(function (b) {
-      var A = [D.RS * C(b.th - PI / 6), b.y, D.RS * S(b.th - PI / 6)], Cc = [D.RS * C(b.th + PI / 6), b.y, D.RS * S(b.th + PI / 6)];
-      B.beam('bronze', A, Cc, 2.4, 2.2, { ends: false });
+    // the stalk and its corbel, stars both
+    var K = SP.stalk, ks = SANCTUM.star12(0, 0, K.R, K.a0, K.q), kc = SANCTUM.star12(0, 0, K.cap.R, K.a0, K.q), j;
+    B.walls('whiteDeep', ks, K.y0, K.cap.y0, { uv: 9 });
+    for (j = 0; j < 12; j++) {
+      var k2 = (j + 1) % 12;
+      B.face('whiteDeep', [[ks[j][0], K.cap.y0, ks[j][1]], [ks[k2][0], K.cap.y0, ks[k2][1]], [kc[k2][0], K.y1, kc[k2][1]], [kc[j][0], K.y1, kc[j][1]]], [ks[j][0] + ks[k2][0], -80, ks[j][1] + ks[k2][1]], { uv: 9 });
+    }
+    // the solid: three star tiers from the plan's own face records; bronze prows with a lit strip, lit seams in the
+    // valleys, a bronze band at every sixth storey and tall lancets on the long walls; a terrace on each step, the roof
+    // garden a tray in the top tier's lid; the underside
+    var T0 = SP.tiers[0].pts;
+    for (j = 0; j < T0.length; j++) B.face('whiteDeep.ceiling', [[0, D.YS0, 0], [T0[j][0], D.YS0, T0[j][1]], [T0[(j + 1) % T0.length][0], D.YS0, T0[(j + 1) % T0.length][1]]], [0, -1, 0], { uv: 12 });
+    SP.faces.forEach(function (f) {
+      var n = [f.n[0], 0, f.n[1]], top = f.y1 + (f.tier === SP.tiers.length - 1 ? 0.6 : 1.1);
+      var q4 = function (o, a, b, y0, y1) { return [[a[0] + n[0] * o, y0, a[1] + n[2] * o], [b[0] + n[0] * o, y0, b[1] + n[2] * o], [b[0] + n[0] * o, y1, b[1] + n[2] * o], [a[0] + n[0] * o, y1, a[1] + n[2] * o]]; };
+      var at = function (t) { return [f.a[0] + (f.b[0] - f.a[0]) * t, f.a[1] + (f.b[1] - f.a[1]) * t]; };
+      if (f.kind === 'wall') { B.face('white', q4(0, f.a, f.b, f.y0, top), n, { uv: 12 }); return; }
+      if (f.kind === 'prow') {
+        B.face('bronze', q4(0, f.a, f.b, f.y0, top), n);
+        B.face('alab', q4(0.3, at(0.2), at(0.8), f.y0 + 3, f.y1 - 4), n);
+        return;
+      }
+      B.face('alab', q4(0, f.a, f.b, f.y0, top), n);
     });
-    SP.windows.forEach(function (w) {
-      var tx = -S(w.th), tz = C(w.th), step = D.RS / w.n;
-      for (var i = 0; i < w.n; i++) {
-        var v = (i - (w.n - 1) / 2) * step, cx = (apS + 0.3) * C(w.th) + tx * v, cz = (apS + 0.3) * S(w.th) + tz * v, hw = w.w / 2;
-        var lit = KRAND.unit(KRAND.hash(seed, 82, KRAND.child(seed, w.id), i)) < 0.45;
-        B.face(lit ? 'alab' : 'onyx', [[cx - tx * hw, w.y, cz - tz * hw], [cx + tx * hw, w.y, cz + tz * hw], [cx + tx * hw * 0.2, w.y + w.h, cz + tz * hw * 0.2], [cx - tx * hw * 0.2, w.y + w.h, cz - tz * hw * 0.2]], [C(w.th), 0, S(w.th)]);
+    SP.terraces.forEach(function (t) {
+      for (var i = 0; i < t.outer.length; i++) {
+        var k = (i + 1) % t.outer.length;
+        B.face('turf', [[t.outer[i][0], t.y, t.outer[i][1]], [t.outer[k][0], t.y, t.outer[k][1]], [t.inner[k][0], t.y, t.inner[k][1]], [t.inner[i][0], t.y, t.inner[i][1]]], [0, 1, 0], { col: [0.8, 0.9, 0.8], uv: 8 });
       }
     });
-    var T = SP.tower;
-    B.cyl('white', 0, 0, T.y0, T.y0 + T.h, T.R0, T.R1, 6, { a0: 0 });
-    B.cyl('bronze', 0, 0, T.y0 + T.h, T.y0 + T.h + T.roof, T.R1 + T.ov, 0, 6, { a0: 0 });
-    SP.corners.forEach(function (c) {
-      B.cyl('white', c.c[0], c.c[1], c.y0, c.y0 + c.h, c.R0, c.R1, 6, { a0: c.th });
-      B.cyl('bronze', c.c[0], c.c[1], c.y0 + c.h, c.y0 + c.h + c.roof, c.R1 + c.ov, 0, 6, { a0: c.th });
+    B.fan('turf', SP.tiers[SP.tiers.length - 1].pts, 0, 0, D.YS1, { col: [0.8, 0.9, 0.8], uv: 8 });
+    SP.wells.forEach(function (w) { B.fan('void', hexA(w.c[0], w.c[1], w.R, w.th), w.c[0], w.c[1], D.YS1 + 0.5); });
+    SP.bands.forEach(function (b) {
+      var f = SP.faces[b.face], o = 1.2;
+      B.beam('bronze', [f.a[0] + f.n[0] * o, b.y, f.a[1] + f.n[1] * o], [f.b[0] + f.n[0] * o, b.y, f.b[1] + f.n[1] * o], 2.4, 2.2, { ends: false });
     });
-    var nh = 0;
+    SP.windows.forEach(function (w) {
+      var f = SP.faces[w.face], tx = (f.b[0] - f.a[0]) / f.L, tz = (f.b[1] - f.a[1]) / f.L, step = f.L / w.n, hw = w.w / 2;
+      for (var i = 0; i < w.n; i++) {
+        var v = (i + 0.5) * step, cx = f.a[0] + tx * v + f.n[0] * 0.3, cz = f.a[1] + tz * v + f.n[1] * 0.3;
+        var lit = KRAND.unit(KRAND.hash(seed, 82, KRAND.child(seed, w.id), i)) < 0.45;
+        B.face(lit ? 'alab' : 'onyx', [[cx - tx * hw, w.y, cz - tz * hw], [cx + tx * hw, w.y, cz + tz * hw], [cx + tx * hw * 0.2, w.y + w.h, cz + tz * hw * 0.2], [cx - tx * hw * 0.2, w.y + w.h, cz - tz * hw * 0.2]], [f.n[0], 0, f.n[1]]);
+      }
+    });
+    // the spire's two stars, a tower on each point of the roof, a pinnacle on each point of the upper terrace
+    SP.tower.tiers.forEach(function (t, i) { var last = i === SP.tower.tiers.length - 1; starTower([0, 0], t.R0, t.R1, t.y0, t.y1, last ? SP.tower.roof : 0, last ? SP.tower.ov : 0, t.a0, SP.tower.q, 'white', true); });
+    SP.corners.concat(SP.pinnacles).forEach(function (c) { starTower(c.c, c.R0, c.R1, c.y0, c.y0 + c.h, c.roof, c.ov, c.th, c.q, 'white', false); });
+    // the heads on the podium's parapet, over the gates, on the ministries and on the star's lower points: returned, not
+    // drawn here (the caller draws them in the world's frame; the heads inside the podium's courts are the Sanctum's own)
+    var heads = [];
     SP.add.forEach(function (a) {
-      if (a.kind !== 'head' || a.at[1] < D.YP - 1) return;   // the heads inside the podium's courts are the Sanctum's own to draw
-      FC.drawHead(B, { at: a.at, face: [a.face[0], a.face[2]], h: a.h, plinth: a.plinth == null ? 0 : a.plinth, metal: a.metal, veiled: false });
-      nh++;
+      if (a.kind !== 'head' || a.at[1] < D.YP - 1) return;
+      heads.push({ id: a.id, at: a.at, face: [a.face[0], a.face[2]], h: a.h, plinth: a.plinth == null ? 0 : a.plinth, metal: a.metal, veiled: false });
     });
-    return { heads: nh };
+    return { heads: heads };
   };
 })();

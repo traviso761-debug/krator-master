@@ -111,6 +111,7 @@
     // 5. bridges, heads, lamps, arches, scaffolds
     plan.bridges.forEach(function (b) { FC.drawBridge(B, b); });
     plan.heads.forEach(function (h) { FC.drawHead(B, h); });
+    plan.statues.forEach(function (t) { FC.drawStatue(B, t); });
     plan.lamps.forEach(function (l) { FC.drawLamp(B, l); });
     plan.masts.forEach(function (m) { FC.drawMast(B, m); });
     plan.scaffolds.forEach(function (s) { FC.drawScaffold(B, s); });
@@ -123,9 +124,11 @@
 
   FC.buildSanctum = function (plan) {
     var B = SA.builder(), SP = SANCTUM.plan({}), info = null;
-    FC.xf(B, 0, 0, FC.DIM.Y.plat, 0, function () { info = FC.drawSanctum(B, SP, plan.seed); });
+    var py = FC.DIM.Y.plat;
+    FC.xf(B, 0, 0, py, 0, function () { info = FC.drawSanctum(B, SP, plan.seed); });
+    info.heads.forEach(function (h) { FC.drawHead(B, Object.assign({}, h, { at: [h.at[0], h.at[1] + py, h.at[2]] })); });
     var G = FC.finish(B, 'fc.sanctum', 'The Sanctum (proxy from its plan)', null);
-    G.userData.heads = info.heads;
+    G.userData.heads = info.heads.length;
     return G;
   };
 

@@ -183,6 +183,9 @@
     quarantine: 'household', lodge: 'guard', furrow: 'ceremony', lineage: 'ceremony', regalia: 'store', abstinence: 'shrine', tutors: 'office', names: 'archive'
   };
   FC.useOf = function (fn) { return USE[fn] || 'office'; };
+  // a court's keepers stand in the pose of its office (the cast statues' poses: kits/eternian/src/43b-et-statue-cast.js)
+  FC.STATUE_POSE = { petition: 'offer', household: 'bless', examination: 'tablet', censorate: 'cross', ancestors: 'pray', call: 'orans' };
+  FC.STATUE_POSES = ['bless', 'cross', 'fold', 'heart', 'offer', 'orans', 'pray', 'stand', 'tablet'];
 
   function tier(R, ratio, wall, ring, extra) { return Object.assign({ R: R, ratio: ratio, wall: wall, ring: ring || null }, extra || {}); }
   // a star hall of `levels` tiers in a stratum's proportions (FC.ERA[era].form)
@@ -246,7 +249,7 @@
     var half = r3((D.TIP - D.GATE_R) * T30);
     var P = {
       id: 'fc', name: 'The Forbidden City of Fulcrum', seed: seed, culture: 'eternian', state: 'inhabited', edits: editRes, sanctum: S,
-      stars: stars, points: [], ranges: [], gates: [], walls: [], turrets: [], bridges: [], islands: [], heads: [], trees: [], lamps: [], masts: [],
+      stars: stars, points: [], ranges: [], gates: [], walls: [], turrets: [], bridges: [], islands: [], heads: [], statues: [], trees: [], lamps: [], masts: [],
       terraces: [], stairs: [], scaffolds: [], fields: [], floors: [], nodes: [], links: []
     };
     // 1. the outline: valley k, then point k's two gate corners, round through the south
@@ -349,6 +352,23 @@
           P.stairs.push({ id: 'fc.' + code + '.terrace.' + i + '.stair.' + (sd > 0 ? 'out' : 'in'), name: pg.hall.name + ' stair', a: [a[0], a[1], r3(Y.plat + i * 1.6)], b: [b[0], b[1], r3(Y.plat + (i + 1) * 1.6)], w: 18, point: k });
         });
       });
+      // the hall's keepers: four robed statues (the Eternian kit's cast statues, kits/eternian/heads/HEADS.md), a pair
+      // either side of the axis before the hall on the gate's side and a pair on the Sanctum's, in the pose of the
+      // court's office; never striding, never armed, the eyes closed (the carved are the dead)
+      {
+        var hs = null;
+        stars.forEach(function (q) { if (q.id === 'fc.' + code + '.hall') hs = q; });
+        var hz = hs && hs.local ? hs.local[1] : D.HEX_C, hR = hs ? hs.tiers[0].R : pg.hall.R;
+        var reach = pg.hall.terrace ? Math.max(hR + 9, pg.hall.terrace[0] * C30 + 5.2 + 7) : hR + 9, pose = FC.STATUE_POSE[pg.fn] || 'stand';
+        [1, -1].forEach(function (io) {
+          [1, -1].forEach(function (sd) {
+            var w = W(sd * 15, hz + io * reach), th = FC.axis(k), sid = 'fc.' + code + '.keeper.' + (io > 0 ? 'out' : 'in') + '.' + (sd > 0 ? 'a' : 'b');
+            P.statues.push({ id: sid, at: [w[0], Y.plat, w[1]], face: [r3(io * Math.cos(th)), r3(io * Math.sin(th))], h: io > 0 ? 7.5 : 6, plinth: 1.8,
+              pose: io > 0 ? pose : 'stand', sex: sd > 0 ? 'm' : 'w', metal: io > 0 ? (pg.side === 'heirs' ? 'gold' : 'bronze') : 'silver', eyes: 'closed',
+              seed: KRAND.hash(seed, 47, k, (io > 0 ? 2 : 0) + (sd > 0 ? 1 : 0)), where: 'court', point: k });
+          });
+        });
+      }
       if (pg.masts) {
         var m0 = W(pg.masts[0][0], D.HEX_C + pg.masts[0][1]), m1 = W(pg.masts[1][0], D.HEX_C + pg.masts[1][1]);
         P.masts.push({ id: 'fc.' + code + '.arches', name: 'The Listening Arches', a: m0, b: m1, h: 30, y0: Y.plat, era: 'e4', fn: 'censorate', point: k });

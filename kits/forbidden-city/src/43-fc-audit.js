@@ -194,6 +194,16 @@
       if (h.veiled) veiled++;
     });
     if (!veiled) fail('no head is veiled');
+    // 8b. the statues: the dead too, in a pose the carvers keep (never striding, never armed), on the platform, clear of
+    // every star and range
+    (plan.statues || []).forEach(function (t) {
+      if (t.eyes !== 'closed') fail(t.id + ' has its eyes open (the carved are the dead)');
+      if (!metals[t.metal]) fail(t.id + ' is of no rank\'s metal (' + t.metal + ')');
+      if (FC.STATUE_POSES.indexOf(t.pose) < 0) fail(t.id + ' stands in no pose the carvers keep (' + t.pose + ')');
+      var at = FC.recordAt(plan, t.at[0], t.at[2]);
+      if (at && (at.kind === 'star' || at.kind === 'range')) fail(t.id + ' stands inside ' + (at.star || at.range).id);
+    });
+    if ((plan.statues || []).length < 24) fail('fewer than four keepers a court (' + (plan.statues || []).length + ')');
     // 9. the strata and the style
     var eras = {}, gilt = 0;
     plan.stars.concat(plan.ranges, plan.gates, plan.walls, plan.turrets, plan.islands, plan.terraces, plan.masts).forEach(function (p) {
@@ -214,7 +224,7 @@
     if (size.people < Z.people[0] || size.people > Z.people[1]) fail('the precinct holds ' + size.people + ' people, outside ' + Z.people.join(' to '));
     if (size.floor < Z.floor[0] || size.floor > Z.floor[1]) fail('the precinct has ' + size.floor + ' m2 of floor, outside ' + Z.floor.join(' to '));
 
-    stats = { stars: plan.stars.length, ranges: plan.ranges.length, gates: plan.gates.length, heads: plan.heads.length, veiled: veiled, eras: eras,
+    stats = { stars: plan.stars.length, ranges: plan.ranges.length, gates: plan.gates.length, heads: plan.heads.length, statues: plan.statues.length, veiled: veiled, eras: eras,
       floor: size.floor, people: size.people, residents: size.residents, meanT: size.meanT, areaHa: r3(size.area / 1e4),
       depth: { ring: dAll.ring, sanctum: dAll.sanctum, ancestors: dAll['fc.n.court'] } };
     return { ok: fails.length === 0, fails: fails, stats: stats, size: size };

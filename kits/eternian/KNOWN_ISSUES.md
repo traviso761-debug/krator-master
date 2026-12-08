@@ -33,14 +33,16 @@
 - [ ] **The cast heads (2026-12-07, `heads/HEADS.md`)**: the women are bald (MakeHuman hair is alpha cards, which a
       cast statue cannot be: sculpted hair shells are owed); at the 400 level a dark crease stays between some heads' lips
       (a fold of the decimation, not a hole); they cost the page 246 KB and the sheet about 164k triangles (494k to
-      658k); the Sanctum and the Podium still draw faceted heads (they read `42-et-head.js` alone: add
-      `42b-et-head-cast.js` to their `TARGET_READS` to give them cast heads); the Godot export of the sheet was not rerun
+      658k); the Podium still draws faceted heads (it reads `42-et-head.js` alone: add
+      `42b-et-head-cast.js` to its `TARGET_READS` to give it cast heads; the Sanctum and the Forbidden City took them
+      on 2026-12-08); the Godot export of the sheet was not rerun
       (its buckets take whatever the page draws).
 - [ ] **The cast statues (2026-12-07, `heads/HEADS.md`, "Statues")**: they cost the page 569 KB (1296 to 1881 KB) and
       the sheet about 34k triangles; trim by packing fewer people per pose or a lower `--body` budget. Each pose but
       `stand` and `folded` is on two people only. Statues in `stone` take the kit's stone record (`stone.cut.b`), whose
       ashlar courses read as masonry on a robe: a statuary stone (`stone.alabaster` or `stone.chiselled`) would suit it.
-      The Sanctum and the Podium draw the generator's figures (they do not read `43b`). The Godot export was not rerun.
+      The Podium draws the generator's figures (it does not read `43b`; the Sanctum and the Forbidden City do, since
+      2026-12-08). The Godot export was not rerun.
 - [ ] **The frontier fort (`et_fort`, 2026-10-22)**: the corner towers are solid (no rooms inside the towers; a door from
       the court on each, locked, and no stair up). Its gatehouse is the city gate, so the fort carries the gate's colossi.
       The stairs pass (2026-11-03, below) gave the wall walk its two stairs and the keep a stair a storey.

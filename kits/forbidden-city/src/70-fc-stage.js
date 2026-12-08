@@ -43,7 +43,9 @@
   plan.waters.forEach(function (w) { TAGS.add({ 'class': 'feature', key: w.id, name: w.name, at: [0, w.level, 0], size: [1800, 1800, 1.5], tags: { culture: 'eternian', types: ['infrastructure', 'fountain'] }, frag: F }); });
   plan.terraces.forEach(function (t) { TAGS.add({ 'class': 'infrastructure', key: t.id, name: t.name, at: [t.c[0], t.y0, t.c[1]], size: [t.R * 2, t.R * 2, t.y1 - t.y0], tags: tg(t, ['civic']), frag: F }); });
   plan.heads.forEach(function (h) { TAGS.add({ 'class': 'furniture', key: h.id, name: (h.veiled ? 'Veiled head' : 'Ancestor head') + ' (' + h.metal + ')', at: h.at, size: [h.h * 0.6, h.h * 0.6, h.h + h.plinth],
-    tags: { culture: 'eternian', types: ['statue', 'funerary'], setting: 'outdoor', kind: 'statue', metal: h.metal, eyes: h.eyes, veiled: h.veiled, proxy: 'etHead' }, frag: F }); });
+    tags: { culture: 'eternian', types: ['statue', 'funerary'], setting: 'outdoor', kind: 'statue', metal: h.metal, eyes: h.eyes, veiled: h.veiled, cast: 'etHead' }, frag: F }); });
+  plan.statues.forEach(function (t) { TAGS.add({ 'class': 'furniture', key: t.id, name: 'Keeper statue (' + t.pose + ', ' + t.metal + ')', at: t.at, size: [t.h * 0.4, t.h * 0.4, t.h + t.plinth],
+    tags: { culture: 'eternian', types: ['statue', 'funerary'], setting: 'outdoor', kind: 'statue', metal: t.metal, eyes: t.eyes, pose: t.pose, cast: 'etStatue' }, frag: F }); });
   plan.lamps.forEach(function (l) { TAGS.add({ 'class': 'furniture', key: l.id, name: 'Electric standard', at: [l.x, l.y, l.z], size: [0.9, 0.9, l.h + 1.2], tags: { culture: 'eternian', types: ['infrastructure'], setting: 'outdoor', kind: 'lamp', stratum: 'e4' }, frag: F }); });
   plan.masts.forEach(function (m) { TAGS.add({ 'class': 'infrastructure', key: m.id, name: m.name, at: [(m.a[0] + m.b[0]) / 2, m.y0, (m.a[1] + m.b[1]) / 2], size: [Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]), 5, m.h], tags: tg(m, ['infrastructure', 'military'], { fn: m.fn }), frag: F }); });
 
@@ -77,6 +79,8 @@
   scene.add(flora);
   FC.STAGE.groups.flora = flora;
   FC.STAGE.walk = FC.walkSync(plan);
+  // the rooms: records and their tags now; their furniture when a court's roofs come off (57-fc-interiors.js)
+  FC.initInteriors(plan);
 
   FC.shadow = /[?&]noshadow/.test(location.search) ? null : KSHADOW.attach({ renderer: renderer, scene: scene, camera: camera, sun: sun, ground: terrainH });
   if (FC.shadow) FC.STAGE.styles.concat(['site', 'sanctum']).forEach(function (k) { FC.shadow.cast(FC.STAGE.groups[k]); });

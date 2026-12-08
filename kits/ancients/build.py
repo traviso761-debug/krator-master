@@ -204,7 +204,11 @@ TARGET_READS = {'hill': [(CORE_RAND, '08-core-rand.js')],   # the Hill's rooms (
                 'arcodiga': list(_WATER_RUINS_READS),
                 'arckibuz': list(_WATER_RUINS_READS),
                 # the Sanctum (2026-10-22) shares the Podium's skins and materials (MAT.sn*), read in place
+                # and (2026-12-08) the Eternian kit's cast heads and statues (heads/HEADS.md): with 42b and 43b loaded the
+                # generator gives MakeHuman heads and deco-robed statues, so the Podium's head kit comes out cast here
                 'sanctum': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js'),
+                            (os.path.join(ROOT, 'kits', 'eternian', 'src'), '42b-et-head-cast.js'),
+                            (os.path.join(ROOT, 'kits', 'eternian', 'src'), '43b-et-statue-cast.js'),
                             (os.path.join(HERE, 'targets', 'podium'), '8aq2-podium-skins.js')],
                 # the Hall of Heroes' stacks (2026-11-11) are core/terrain's KSTACKS rock bodies, read in place
                 'gatearc': [(os.path.join(ROOT, 'core', 'terrain'), '37-core-stacks.js')],
@@ -400,6 +404,7 @@ DETERMINISTIC = {
     '8aq0-podium-plan.js', '8aq1-podium-kept.js', '8aq2-podium-skins.js',      # targets/podium: KRAND-hashed records, no rng()
     '8ar0-sanctum-plan.js',                                                     # targets/sanctum: KRAND-hashed records, no rng()
     '42-et-head.js',                                   # kits/eternian's head generator, read by the Sanctum: seeded by KRAND
+    '42b-et-head-cast.js', '43b-et-statue-cast.js',    # its cast heads and statues: data, and a pick hashed by KRAND
     '8aq5-kept-pass.js',                               # targets/kept: a material pass, no placement
     '8at0-arcpile-plan.js',                            # targets/arcpile: KRAND-hashed records, no rng()
     '8aw0-strongbow-plan.js', '8aw1-strongbow-parts.js', '8aw3-strongbow-foot.js',   # targets/strongbow: KRAND-hashed records; the drawing's parts and the foot, hashed, no rng()

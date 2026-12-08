@@ -29,7 +29,7 @@ Written before the first fragment (README.md, "CORE MODULES ARE NOT OPTIONAL"; `
 |---|---|
 | `core/rand` | `KRAND.hash`, `KRAND.unit`, `KRAND.child`, `KRAND.gfbm`: window rhythm, lit windows, head metals, tree picks, the plain's relief. No `Math.random`, no sine hash |
 | `core/space` | `KSPACE` is loaded because the Star Arcology's plan fragment, read in place, calls it. This plan has no scattered placement of its own: its trees stand in rows set out by rule (avenue rows, court rows), so it makes no grid query |
-| `core/tags` | `KTAGS`: the Sanctum (landmark), every court, yard, star and tier, range, gate, wall, tower, bridge, island, water, terrace, head, lamp, mast and tree, registered before it is drawn (761 records) |
+| `core/tags` | `KTAGS`: the Sanctum (landmark), every court, yard, star and tier, range, gate, wall, tower, bridge, island, water, terrace, head, statue, lamp, mast and tree, registered before it is drawn, and every ground-floor room (1,297 records); each furnished piece when its room is furnished (6,665 in all) |
 | `core/drawn` | `KDRAWN.grid` for the plain, `KDRAWN.fromObject` for the paving and turf, so the eye checks measure the drawn ground |
 | `core/walk` | `KWALK`: floors as polygons, stairs and bridges as strips, blocks along walls and ranges |
 | `core/biome` | `buildlib.CORE_BIOME_MIN` and the fragments the Northwestern Lowlands builders need: the court trees are the State's own biome (`biomes/nwlowlands`: ginkgo, needle cypress, paperbark, birch, glow willow), read in place and baked |
@@ -38,11 +38,16 @@ Written before the first fragment (README.md, "CORE MODULES ARE NOT OPTIONAL"; `
 | `core/water` | `WATER.still` + `WATER.drawStill`: the Mirror Moat and the outer moat, each one ring polygon |
 | `core/host` | `khost.FULL` + the polygon tool: camera, walker, inspector, marks, minimap, views, the probe |
 | `core/shadow` | `KSHADOW`, off by default |
+| `core/furnish` | `KFURN.create` on the page's catalogue and placer: every furnished piece is a `KFURN` record and a `core/tags` record (`fcfurn_` ids) before it is drawn (`src/57-fc-interiors.js`) |
+| `kits/interiors` | `KratorInteriors` bundled (`ib.bundle(['eternian'])`): `ROOM`, `furnishRoom`, `audit`. The precinct adds four programmes of its own to the page's furnisher (`FC.PROGRAMS`: `fc_audience`, `fc_archive`, `fc_shrine`, `fc_office`), mapped onto the catalogue's room names by `KIND_ALIAS`; the rest are the kit's and the Eternian set's kinds |
+| `kits/catalog` | `KratorFurniture` bundled for the cultures `eternian`, `generic`, `generic-goods` (`furniture_bundle.bundle`, its detail maps in a sidecar): 82% of the 5,368 pieces are the Eternians' own |
 | `core/export`, `core/edits` | the export container; the plan takes `{set: {id: {...}}}` deltas by star id |
 
 Read in place from other kits (nothing copied): the Star Arcology's `40-sa-geom.js`, `41-sa-plan.js`, `50-sa-kit.js`,
 `52-sa-star.js` (the star prism, its tiers, the gate: this is the fork); the Sanctum's `8ar0-sanctum-plan.js` (its
-dimensions, gate axes and ministries are read, never restated); the Northwestern Lowlands flora fragments.
+dimensions, gate axes, star tiers, faces, bands, windows and ministries are read, never restated); the Eternian kit's
+statuary (`42-et-head.js`, `42b-et-head-cast.js`, `43b-et-statue-cast.js`: the MakeHuman cast heads and the deco-robed
+cast statues, `kits/eternian/heads/HEADS.md`); the Northwestern Lowlands flora fragments.
 
 Not taken, one line each:
 
@@ -51,9 +56,8 @@ Not taken, one line each:
 - `core/simulation`, `core/sched`: the life layer runs in the host city; `FC.sizing()` hands it floor, people and residents by use.
 - `core/world`, `core/coast`: the page stands on a flat plain; Fulcrum is pinned on the map but has no ground cut yet.
 - `core/ruins`: nothing here is ruined (the Sanctum is kept; the oldest Heir building stands).
-- `core/furnish`, `kits/catalog`, `kits/interiors`: no interiors drawn; section 7 maps each room kind to the catalogue.
-- `core/mask`, `core/lod`, `core/terrain`: analytic geometry; 157k triangles; one analytic heightfield.
-- `core/modhouse`, `core/hall`: no ordinary houses; the bureaus are a candidate for `KHALL` programmes when interiors come (section 9).
+- `core/mask`, `core/lod`, `core/terrain`: analytic geometry; 349k triangles with the roofs on; one analytic heightfield.
+- `core/modhouse`, `core/hall`: no ordinary houses; the bureaus are a candidate for `KHALL` programmes (section 10): today each has a chamber and six point rooms from `FC.rooms`.
 
 ## 1. What the lore gives, and how firmly
 
@@ -187,7 +191,8 @@ Seven drawn styles (`FC.STYLES`) map the Star Arcology's material buckets onto f
 
 ## 7. Buildings and props: what exists, what is new
 
-The kit draws massing. When interiors come, each room kind takes these existing pieces (culture `eternian`):
+The kit draws massing, and (2026-12-08) the ground floor's rooms and their furniture (section 7b). Each room kind
+takes these existing pieces (culture `eternian`):
 
 | Place | Existing building in `kits/eternian` it is a great version of | Existing furniture (`kits/catalog`) |
 |---|---|---|
@@ -205,8 +210,37 @@ The kit draws massing. When interiors come, each room kind takes these existing 
 | The Clock | `et_clock` | `et_court_anker_horologium` (the sun, the giant, six moons, no planets: the Clock Gate's face follows it) |
 | Walls, towers, gates | `et_wall`, `et_wall_tower`, `et_gate` | |
 
-Heads: the kit's `etHead` / `etFigure` / `etMask` helpers are the real carving; this page draws faceted stand-ins with
-the rule kept (closed eyes, the rank's metal, some veiled).
+Heads and statues (2026-12-08, the owner: "bring in new makehuman derived statues and heads"): every head is the
+Eternian kit's cast head (`etHeadGeo`, twelve MakeHuman sculpts, planar at 8 m and over, the 400-triangle level under
+it; a veiled head goes bare under `etVeilGeo`) and every statue its cast statue (`etFigureGeo`, deco-robed, nine
+poses), drawn by `src/54-fc-cast.js` into the site's buckets by rank metal: 397 heads and 24 statues, 250 k triangles.
+The statues are new records: four keepers in each court (`fc.<court>.keeper.*`), the outward pair in the pose of the
+court's office (`FC.STATUE_POSE`: petition offers, the Household blesses, the Brush holds a tablet, the Censorate
+crosses its arms, the Ancestors pray, the Call stands orans), closed eyes as the rule has it (`FC.audit`, 8b).
+
+### 7b. Rooms and furniture (`src/42c-fc-rooms.js` `[G data]`, `src/57-fc-interiors.js`)
+
+`FC.rooms(plan)` gives the ground floor as plain records in the `kits/interiors` `ROOM` shape, keyed by stable ids
+(`<building>.room.<n>`), 512 of them in 104 buildings:
+
+| Building | Its rooms |
+|---|---|
+| A star (hall, bureau, house, pavilion) | a hexagonal chamber set in the star's valleys (15 m to a corner; 26 m in a court's great hall), doors on the star's axis |
+| A hall or bureau also | a room in each of its six points, a door on the ambulatory, a window in each side wall |
+| A range | bays along it (up to 8), a door on the court, a window on the back wall |
+| The candidates' cells, the Withdrawn's cells | cells along the range (up to 14), a door each |
+
+The chamber's kind follows the building's function (`FC.ROOM_KINDS`): `fc_audience` (the Hall of Supreme Accord, the
+Hall of Petitions, the Keep of the Censorate), `fc_shrine`, `fc_archive`, `fc_office`, and the furnisher's own
+`living`, `bedroom`, `kitchen`, `store`, `workshop`, `barracks`, `dormitory`, `school`, `antechamber`,
+`et_exam_cell`, `et_withdrawn_cell`. `FC.auditRooms` checks, on the records alone, that every room lies inside its
+building, every door and window on a wall of its room, and no two rooms of a building overlap.
+
+The page furnishes a room when its court is first shown (512 rooms take ten seconds in software GL) and draws one
+court at a time, roofs off, as a plan cut: each building's footprint solid from the court to 2.4 m above its floor,
+the rooms carved into it. 5,368 pieces, 4,391 of them Eternian, none unreachable from its door (`IX.audit`), no
+required piece missing; a court is 900 pieces and 400 k triangles. The Interiors control (key I) follows the camera;
+five views pin a court.
 
 New pieces this scope would need (not made): a dynamo and switchboard set, a printing press, an examination cell, a
 carver's scaffold and half-cut colossus, a wash house, a kitchen range at palace scale, a quarantine cage for relics, a
@@ -259,7 +293,10 @@ people and floor inside the brief.
 ## 10. Next steps (not done)
 
 1. The owner's rulings on section 9, then names into `LORE.md` 6.19 as fact.
-2. Interiors of the six halls on `kits/interiors` and `core/furnish` (section 7), the bureaus as `core/hall` programmes; a cut-away per hall.
-3. The Sanctum in full in place of its stand-in (the target's own fragments read in place), and the real `etHead` carving.
+2. Interiors, further: the upper floors and the rest of each ground floor (the plan cut shows what has no room yet as
+   solid); the bureaus as `core/hall` programmes; a great hall's columns, dais and throne as records (today the chamber
+   is furnished by the `fc_audience` programme alone); the new pieces of section 7.
+3. The Sanctum in full in place of its stand-in (the target's own fragments read in place). The stand-in is now drawn
+   from the target's star records (tiers, faces, terraces, bands, windows), so it follows the target as it changes.
 4. Fulcrum itself: a `core/city` plan round the outer moat joined at `FC.portals()` (six ramp feet, one of them out only), on ground cut from the scale model.
 5. A Godot exporter for the plan records (they are engine-neutral already).

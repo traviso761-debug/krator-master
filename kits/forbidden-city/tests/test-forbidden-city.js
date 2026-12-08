@@ -18,6 +18,7 @@ ctx.globalThis = ctx;
   path.join(ROOT, 'kits', 'ancients', 'targets', 'sanctum', '8ar0-sanctum-plan.js'),
   path.join(HERE, 'src', '42-fc-style.js'),
   path.join(HERE, 'src', '42b-fc-plan.js'),
+  path.join(HERE, 'src', '42c-fc-rooms.js'),
   path.join(HERE, 'src', '43-fc-audit.js')
 ].forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f }));
 const FC = vm.runInContext('FC', ctx), SANCTUM = vm.runInContext('SANCTUM', ctx);
@@ -65,8 +66,32 @@ T.ok('the precinct holds a court city: 5,000 to 15,000 people, a fifth of them l
   Z.people >= 5000 && Z.people <= 15000 && Z.residents > 1000 && Z.residents < Z.people, Z.people + ' people, ' + Z.residents + ' resident, ' + Z.floor + ' m2');
 T.ok('every head has closed eyes and a rank\'s metal; some are veiled',
   p1.heads.every(h => h.eyes === 'closed') && p1.heads.some(h => h.veiled), p1.heads.length + ' heads');
+T.ok('four keepers stand in every court: cast statues with closed eyes, the outward pair in the pose of the court\'s office',
+  p1.statues.length === 24 && p1.points.every((pt, k) => p1.statues.filter(t => t.point === k).length === 4 &&
+    p1.statues.filter(t => t.point === k && /\.out\./.test(t.id)).every(t => t.pose === FC.STATUE_POSE[pt.fn])) &&
+    p1.statues.every(t => t.eyes === 'closed'), p1.statues.length + ' statues');
+const rooms = FC.rooms(p1), RA = FC.auditRooms(p1, rooms);
+T.ok('every star and range has ground-floor rooms inside it, doors and windows on their walls, none overlapping',
+  RA.ok && RA.rooms >= 480, RA.ok ? RA.rooms + ' rooms in ' + RA.buildings + ' buildings' : RA.fails.slice(0, 3).join('; '));
+T.ok('the rooms are the same on a second run', JSON.stringify(FC.rooms(plan())) === JSON.stringify(rooms));
+T.ok('the audience halls, archives, shrines and offices take the precinct\'s own programmes',
+  ['fc_audience', 'fc_archive', 'fc_shrine', 'fc_office'].every(k => FC.PROGRAMS[k] && RA.kinds[k] > 0), JSON.stringify(RA.kinds));
+T.ok('the Sanctum at the centre is the star: three tiers, points over the gates',
+  SANCTUM.plan({}).tiers.length === 3 && SANCTUM.outline(0).length === 24, SANCTUM.outline(0).length + ' outline points');
 
 /* ---- negatives: the check fails on the fault and passes on the fix ---- */
+T.neg('a striding statue fails the audit',
+  pose => { const p = plan(); p.statues[0].pose = pose; return audit(p); },
+  'stride', p1.statues[0].pose);
+T.neg('a statue with open eyes fails the audit',
+  eyes => { const p = plan(); p.statues[2].eyes = eyes; return audit(p); },
+  'open', 'closed');
+T.neg('a room moved out of its building fails the rooms audit',
+  dx => { const p = plan(), L = FC.rooms(p); L[5].poly = L[5].poly.map(q => [q[0] + dx, q[1]]); return FC.auditRooms(p, L).ok; },
+  400, 0);
+T.neg('a door off its room\'s walls fails the rooms audit',
+  d => { const p = plan(), L = FC.rooms(p); L[9].doors[0].at = [L[9].doors[0].at[0] + d, L[9].doors[0].at[1] + d]; return FC.auditRooms(p, L).ok; },
+  3, 0);
 T.neg('a bridge from the ring avenue to an island fails the audit',
   who => { const p = plan(); p.links.push({ id: 'x', a: 'ring', b: p.islands[0].id, way: 'x', who: who, dir: 'both' }); return audit(p); },
   'all', 'heirs');

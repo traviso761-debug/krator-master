@@ -1493,8 +1493,8 @@
    "sha256": "2a5f2e6beb888e043227ad31ac102c836bab0b206b2f1769fcd0ae2f7fa61277"
   },
   "kits/ancients/dist/sanctum.html": {
-   "bytes": 443073,
-   "sha256": "98142c774d27928bb32c32ab79936c551a7cdeabbaef586ae76a0aa798100eef"
+   "bytes": 1286636,
+   "sha256": "f9f7e9a921927e95fda4f2ae75a4c1c10f1f30780e1399da48888be9b5947dc3"
   },
   "kits/ancients/dist/shelf.html": {
    "bytes": 368688,
@@ -1669,8 +1669,8 @@
    "sha256": "7343d2b152ef9976e558e1022caa949b018f74fa3ce9ecf3de667fb80b7a4ad8"
   },
   "kits/forbidden-city/dist/forbidden-city.html": {
-   "bytes": 1432694,
-   "sha256": "15e0898aaf5dedd598f8b12cdc1153081fef347a4a3a2481ef6f225c055a6dbf"
+   "bytes": 3395253,
+   "sha256": "5e86c008b67d52fb6afd99e24f157b8c09108b605e28a32c1d6b8d7fcd319963"
   },
   "kits/hayrant/dist/hayrant.html": {
    "bytes": 1775884,

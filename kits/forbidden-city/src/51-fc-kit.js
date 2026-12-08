@@ -122,7 +122,10 @@
       g.setIndex(q.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(q.i, 1) : new THREE.Uint16BufferAttribute(q.i, 1));
       g.computeBoundingSphere();
       g.computeBoundingBox();
-      var mat = resolve(style, name), mesh = new THREE.Mesh(g, mat);
+      // a bucket named `<material>.ceiling` is a face turned down by design (the underside of a raised solid): the same
+      // material, its own mesh, marked for the inside-out audit (core/biome BIO.insideOut)
+      var ceil = /\.ceiling$/.test(name), mat = resolve(style, name.replace(/\.ceiling$/, '')), mesh = new THREE.Mesh(g, mat);
+      if (ceil) mesh.userData.ceiling = true;
       mesh.name = prefix + '.' + name;
       mesh.userData.inspectLabel = (label || prefix) + ' (' + name + ')';
       if (mat.map) mesh.userData.cap = true;
