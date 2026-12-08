@@ -6,7 +6,7 @@ The Zeijani building kit (finished, P0 to P8): carved and built dwellings, galle
 
 Docs: `API.md`, `DESIGN.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/zeijani.html`
+Built output (never open it; edit `src/` and rebuild): `dist/zeijani-modular.html`, `dist/zeijani.html`
 
 Build: `cd kits/zeijani && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -45,10 +45,10 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `55-zj-trades.js` | 5 | = (2) |
 | `89-rows.js` | 2 |  |
 | `90-scene.js` | 9 | layout: rows by family, fronts (+z) toward the c (41); (re)build the world (50) |
-| `91-probe.js` | 27 | the cavern and the walk map (P2) (22) |
+| `91-probe.js` | 28 | the cavern and the walk map (P2) (22) |
 | `91f-furnish.js` | 13 |  |
 | `91n-night.js` | 3 |  |
 | `92-world.js` | <1 |  |
 | `93-anim.js` | 3 |  |
-| `99-host-take.js` | 7 | the inspector's words: a click names what is und (12); the cut-away (C), night (N, in 91n-night.js), sh (33); the frame, around the host's: the sun and the sk (40); the page, handed to the host (55) |
+| `99-host-take.js` | 8 | the inspector's words: a click names what is und (12); the cut-away (C), night (N, in 91n-night.js), sh (33); the frame, around the host's: the sun and the sk (40); the page, handed to the host (55) |
 | `99-tail.html` | <1 |  |

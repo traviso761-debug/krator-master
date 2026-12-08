@@ -30,7 +30,7 @@ Each target adds its own fragments to `src/` and builds one output.
 | Target | Fragments | KB |
 |---|---|---|
 | `east-end` | `89z-rows.js`, `89zad-site.js`, `91z-views.js` | 2 |
-| `isle` | `89z-rows.js`, `89zad-site.js`, `90ag-ad-walk.js`, `90ah-ad-night.js`, `90ai-ad-interiors.js`, `90aj-ad-great-rooms.js`, `91z-views.js` | 46 |
+| `isle` | `89z-rows.js`, `89zad-site.js`, `90ag-ad-walk.js`, `90ah-ad-night.js`, `90ai-ad-interiors.js`, `90aj-ad-great-rooms.js`, `91z-views.js` | 48 |
 | `north-shore` | `89z-rows.js`, `89zad-site.js`, `91z-views.js` | 2 |
 | `summit` | `89z-rows.js`, `89zad-site.js`, `91z-views.js` | 6 |
 | `west-end` | `89z-rows.js`, `89zad-site.js`, `91z-views.js` | 2 |

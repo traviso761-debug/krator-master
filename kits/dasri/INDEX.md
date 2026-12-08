@@ -4,16 +4,12 @@
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/dasri.html`
+Built output (never open it; edit `src/` and rebuild): `dist/dasri-modular.html`, `dist/dasri.html`
 
 Build: `cd kits/dasri && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
 
 From `core/materials/` (shared; see `core/README.md`): `20-textures.js`, `22-materials.js`, `68-mat-v5.js`
-
-From `core/clock/` (shared; see `core/README.md`): `20-core-clock.js`
-
-From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-loop.js`, `92-host-panel.js`, `95-host-probe.js`, `94-host-polytool.js`, `92k-host-keys.js`
 
 ## src/
 
@@ -32,6 +28,6 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `68-ds-trades.js` | 6 |  |
 | `80-ds-host.js` | 5 |  |
 | `89-rows.js` | 1 |  |
-| `91z-ds-sheet.js` | 13 |  |
+| `91z-ds-sheet.js` | 11 |  |
 | `96-ds-views.js` | 2 |  |
 | `99-host-tz-ds.js` | 5 |  |

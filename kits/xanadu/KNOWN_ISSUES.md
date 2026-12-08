@@ -140,3 +140,33 @@ skips it (`BUILD_FAILS`); measured on the page it is unchecked.
 - **`xa_ghat`'s wet steps are a stand-in** (`extra/88k-xa-landing.js`, 2026-11-23): the library's `stone.cut` (the kit's `vStone`)
   darkened to 55 % until `stone.ghat.wet` is delivered (`core/materials/PROMPTS-NEEDED.md` section 59); then the wet steps,
   the weed line and the washing slabs take it.
+
+## As built (the 2026-12-07 sweep; the fixes named are on their branches, not on `main` yet)
+
+- **`kbake` baked the door leaves unnamed** (`settlements/xanadu/src/30-kit.js`): 69e5's `IZDOOR` leaves are kit items, and an
+  unnamed InstancedMesh reads as wall, so the citadel's 208 doorways and the Pleasure Dome's 28 street doors read "not opened"
+  though cut. Fixed in 68e19c295 (`claude/citadel-asbuilt-fixes-f037b1`): `door leaves <item>` and `userData.doorLeaves`. One
+  Dome door is still open: `favourites>stairR#1` meets mesh 0.32 m past its wall line (a rotunda drum panel or the stair-head
+  balustrade in 78d `xdomeStairs`).
+- **The Pleasure Dome's rooms were rectangles** that left its 1,134 m² hall and 924 m² bath court unclaimed; fixed in 68e19c295
+  (`kits/interiors/sets/xanadu.js`: 31 rooms on 78c's own outline, 0.32 m inside the 0.64 m walls).
+- **The four ornate dars' street doors were sealed** by 78n `xcDar`'s zellige portal, one 4.6 x 4.6 m panel over the doorway;
+  fixed in 10ea127c2 (a frame round the cut opening). Check Xanadu's and Qiblai's other portal frames.
+- **81 tall pieces stood into the citadel's vaults** (78n's pointed barrels and muqarnas cornices); fixed in 68e19c295 with
+  vault records on the rooms (`kits/interiors`, on that branch).
+- **`80g` `xfDrawPlan` draws each curtain whole, cut only at breaches, and takes towers as solid**, so a curtain runs through a
+  hollow keep's storeys (the Tempest's utse: `settlements/tempest/KNOWN_ISSUES.md`). Not fixed. Look for a curtain segment
+  through a tower marked hollow or inset in every fort on 80g (Erewhon's citadel, Xanadu's walls, any Qiblai fort).
+- **XAK for a host that places interiors needs `hollow=True`**: Theodiga today's scrap houses were planned inside solid
+  battered blocks, the leaf stood on the face, until `kits/ancients/build.py` `th_xak()` asked for it (the arcologies branch).
+  Check every other XAK host that places interiors (Longsong's villages, Strongbow's town, Erewhon).
+- **The modular draw test never measured** (`tests/test-modular-draw.js` read the record off the wrong group); fixed in 4d97fb15b
+  (`claude/xanadu-modular-plan-982fd6`). Measured, the records' triangle estimates run up to 1.4x low. The same template is in
+  `test-scrap-modular-draw.js`, Qiblai's QMOD and the other modular kits: grep for a cap check that reads `userData` off the
+  top group.
+- **The kit sheet threw "vnBody is not defined"**: 88r drew modular houses hollow on a page with no Vernacular hollow bodies;
+  fixed in 4d97fb15b (`ownHollow` needs `typeof vnBody === 'function'`). XSMOD (88u), QMOD and the halls on `vnhDraw` may assume
+  the same.
+- **Open, pre-existing**: `tests/test-scrap-modular-draw.js` fails (`vBeam` not defined in 88u); a dark horizon line shows in
+  `xanadu-modular.html` shots; Godot's `XaFurnish` fits no bed in some small upper bedrooms by the stairwell (5 of 72 modular
+  entries, 42 of Erewhon's laid lots).

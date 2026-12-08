@@ -6,7 +6,7 @@ Interiors: ROOM() registration and an engine-neutral furniture placer (ported fr
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PORT.md`, `README.md`, `SPEC.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/interiors-sets.html`, `dist/interiors-walk.html`, `dist/interiors.html`
+Built output (never open it; edit `src/` and rebuild): `dist/interiors-sets.html`, `dist/interiors-sets.oidong.html`, `dist/interiors-walk.html`, `dist/interiors.html`
 
 Build: `cd kits/interiors && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -17,10 +17,10 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `00-head.html` | 8 |  |
 | `10-core.js` | 10 | Interiors core: namespace, rng, geometry (1) |
-| `20-rooms.js` | 6 | ROOM(): room registration (1) |
+| `20-rooms.js` | 8 | ROOM(): room registration (1) |
 | `30-programs.js` | 73 **big** | Room programs: what each room kind needs (1) |
 | `40-grid.js` | 12 | Occupancy grid and walk search (1) |
-| `45-placer.js` | 31 **big** | The placer: furnishRoom() (1) |
+| `45-placer.js` | 32 **big** | The placer: furnishRoom() (1) |
 | `46-planner.js` | 32 **big** | The planner: planBuilding() (1) |
 | `47-life.js` | 16 | Life layer: walkers through doors (1) |
 | `48-audit.js` | 12 | Plan audit (declared geometry) (1) |

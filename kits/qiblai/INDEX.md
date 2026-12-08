@@ -4,7 +4,7 @@
 
 Qiblai: the Xanadu Sultanate's holy city of the Decree on the sacred river Alph, a vassal kit of the Xanadu kit: Tibetan cubes with gilt crowns (crisp battered white and red cubes, flat parapet roofs stacked in terraces, black windows in strict grids, gilt crowns and prayer wheels on the holy buildings), the colour showing the ring; houses, trades, guilds, monasteries, the kora, the Temple Mountain, the walls and three furnished interiors; built on Xanadu's page (settlements/xanadu/build.py --kit), so Xanadu houses stand beside it on the sheet (the mixed street). PLAN.md is the design.
 
-Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
+Docs: `KNOWN_ISSUES.md`, `PLAN-GRAND-CHAPELS.md`, `PLAN-MODULAR-HOUSES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
 Built output (never open it; edit `src/` and rebuild): `dist/qiblai.html`
 
@@ -25,8 +25,11 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `89q3m-qb-meditation.js` | 10 |  |
 | `89q4-qb-temple.js` | 19 | the great temple (9); the Hall of the Decree (42); the treasury: the faith's gold behind blank wall (62); the great wheel house (the Temple Mountain's) (76); the walls (each ring walled; a full wall on the  (99); the terrace stair (PLAN.md Q7a; the owner, 2026- (136); the Temple Mountain, whole (Q7a): ring 0's one l (154) |
 | `89q5-qb-interiors.js` | 26 | the sanctum of the Rainbow Temple (57); the assembly hall (a great monastery's dukhang) (97); the council chamber of the Hall of the Decree (120); the pilgrims' hostel dormitory (144); a great monastery's gate hall (153); a gate's passage (a city gate, the caravanserai' (176); a gate's guard room (194); the treasury's strong room (207) |
-| `89q5f-qb-furnish.js` | 5 |  |
-| `89q5s-qb-shells.js` | 21 |  |
+| `89q5f-qb-furnish.js` | 7 |  |
+| `89q5s-qb-shells.js` | 45 **big** |  |
+| `89q6a-qb-mod-record.js` | 23 | QIBLAI: modular houses, the record (kits/qiblai/ (1) |
+| `89q6b-qb-mod-parts.js` | 8 | QIBLAI: modular houses, the parts (kits/qiblai/P (1) |
+| `89q6c-qb-mod-houses.js` | 13 | QIBLAI: modular houses, the frame and defs (PLAN (1) |
 | `89q9-qb-street.js` | 6 |  |
 
 ## targets/

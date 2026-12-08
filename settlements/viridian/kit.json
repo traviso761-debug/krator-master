@@ -6,6 +6,9 @@
  "externalDirs": [
   "kits/qiblai/src"
  ],
+ "external": [
+  "core/modhouse/10-core-modhouse.js"
+ ],
  "scoped": [
   "41-world-fields.js",
   "39vt-world-data.js"
@@ -26,6 +29,7 @@
   ]
  },
  "deterministic": [
+  "10-core-modhouse.js",
   "38-core-relief.js",
   "38c-core-landforms.js",
   "39vt-world-data.js",

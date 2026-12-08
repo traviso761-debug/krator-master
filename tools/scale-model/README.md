@@ -91,11 +91,46 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - When a site moves, scale its linked costs (edit 47: caravan leg N6 40 -> 65 km, cost 65 -> 106) and re-check forts and towns
   against the new polygon edge.
 
+**Marks, rivers and lakes (edit 51, 2026-12-07; `edit_551_erehwon_rivers.py`).**
+- **A mark on xs01's drawn map is in drawn metres** (`openworld/xanadu-sphere`): `world_map`'s forward map of real metres, a warp
+  round the town anchor, not a linear scale. To get model px, invert `W.forward` by Newton's method from the linear guess
+  `anchor + (d - anchor) * WM.K`, with a 5 m finite-difference Jacobian, to 1e-3 m; then `px = 960 + x/2000`, `py = 1540 + z/2000`
+  (`drawn_to_px()`). Check the result against a known feature (a river end, a town pin) before using it.
+- **A natural river: let the land choose.** Priority-flood with flow accumulation over a box; trace downhill from the source,
+  breach each hollow at its spill point and make it a silted lake whose surface is the outlet's bed; measure the cut as the real
+  lowering of the course's cells (`natural_river()`, `drainage()`).
+- **`T32.valley()` floors only the course points, not the cells under them**, so course cells can stay above the bed: stamp the
+  bed into every course cell after (`channel()`). Stamp with the bed of the course point nearest the cell's centre, not the
+  minimum bed per cell (that gave phantom over-cuts of about 100 m on steep reaches), and read the land bilinearly
+  (`map_coordinates(order=1)`), not as the minimum of a 3-point mean.
+- **A river re-routed into another's head** leaves the head cell under its new upstream bed (Swīt's head under Solṭ's 123 m bed),
+  and edit 50's ensemble check fails: set the receiving river's `bed_m[0] = min(old, upstream bed[-1])` and assert it stays above
+  `bed_m[1]`.
+- **Add a lake by setting `whas`, `wlev` and `W1` together** for its cells, then `T32.finish(...)` with those arrays; one of the
+  three alone leaves the water and the level out of step.
+- **Distances from px: one cell is 2 km.** Compute them; an eyeballed "about 4 km" was 11.8 km.
+- **Re-cut after a model edit:** `cut_site.py <region>` (it keeps the pinned `origin_px` from SITES.json), `core/world/bake_sites.py
+  <region>` and again with `--resources`, `tools/build.py openworld/<region>`, then every settlement that reads the region
+  (Lightwall reads `xanadu-lake-shore`). Commit the data apart from the pages, so a session baking from the data can start before
+  the GPU verifies finish. An edit's hand-off lists the regions to re-cut: xs01's X1 bake lays `xanadu-lake-shore`,
+  `xanadu-north-shore` (500 m) and `xanadu-oidong-highrift` (1 km) over the model, so an edit inside them is hidden by the old
+  rasters until they are re-cut.
+
 **Tests.**
 - Build the page first (`python tools/scale-model/model/build.py`), then run test_smodel: the tests read the built page.
 - test_smodel's output is buffered: an empty log is not a hang. Wait, or run `python -u`.
 - test_smodel is memory-hungry and died of low memory beside parallel agents: run it alone. A Hill Talei failure was data
-  differing between branches, not the check code.
+  differing between branches, not the check code. Under concurrent Chromium verifies free RAM fell to 0.5 GB and it died again
+  (edit 51): check free memory first, and run it beside at most one or two verifies.
+- **A one-cell dam is a weak negative for "the river runs"**: the water goes round it and the faulted copy still passes. Dam the
+  whole width of the course (5 columns for edit 51).
+- **Find an edit's lake by level, not by connected label or a fixed window**: labelling the `whas` cells kept one piece of a lake a
+  higher cell splits, and a ±6 window missed column 800 (section 42; fixed in befdd2c25 on `claude/map-edit-51-erehwon-rivers`:
+  the `whas` cells within ±10 whose `wlev` is within 1 m of `lake_m`, 24 of 24). Edits 46-50's lake and floor checks, and openworld
+  lake extraction from `whas`, may share the fault.
+- **A later edit through a hashed window changes its hash**: edit 51's stream crosses edit 50's isle window, so that check takes
+  the new hash when `D.get('edit_551')` is set (befdd2c25). Every section that hashes a window needs the same when an edit
+  crosses it.
 - In a skip-smudge worktree edit 44's test crashes reading an LFS pointer: `git lfs pull` that file (`model/data` is not in LFS).
 
 **Open (2026-12-03).**
@@ -1955,6 +1990,67 @@ it whole, as a warp in y over the north shore at x 838-846 (half the shift at x 
 
   Re-cut the same four regions as edit 49 (`xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift`, the Azure
   Dream's region), after edit 49 or with it.
+
+## 5.1 edit 51 (2026-12-07, key 5.1e51): Lake Erehwon's rivers and inland villages; Thalaba's river joined
+
+The owner, in the xs01 session: "I want to add a couple more rivers with realistic erosion. We'll also have e a few inland
+villages of 750-1k plus 2 associated hamlets each. Also, look at Thalaba's river - it looks disconnected and I doubt it's
+taking the most direct path to the lake". The marks were drawn on xs01's map (drawn metres east and south of px 960,1540).
+`edit_551_erehwon_rivers.py` takes each to model px by inverting `openworld/xanadu-sphere/tools/world_map.py`'s forward
+map, which reads the pins exactly. The owner chose each option the findings left open (Qorī: "Natural mouth"; Erehwon:
+"Short stream to Erehwon"; V3: the gentlest cell within 1-2 cells).
+
+- **Thalaba's river.** Solṭ Siṭrīm ran west from Red Drāi's confluence (838.7,1457.6) and stopped 5.7 km short of Qol
+  Siṭrīm's head. The land falls the whole way south to Swīṭ Siṭrīm's springs (842,1477), but the 837 column beside that
+  line stands about 40 m lower, so the water went west. Solṭ now turns south down the 838 column and the valley already
+  falling into Swīṭ Siṭrīm's ravine (40.8 km). The channel was cut 10 m, then deepened where a priority-flood drainage
+  still left it (up to 60 m more, nine rounds), until the confluence's water reaches Phēr's cove. Its cells are lowered
+  91 m at most.
+  - Solṭ ends at Swīṭ Siṭrīm's head (`to: r_pher_swit`; 113 km, was 94.8). Its old west reach (22.5 km) is a dry valley,
+    which no tributary joins.
+  - **Swīṭ Siṭrīm and Phēr's cove now take Solṭ's whole flow**: 140.6 m³/s at the mouth, width 25 m or more. Phēr's plans
+    are affected.
+- **Phish-Mārkit's river** (`r_e51_phish`, to be named). It runs from the owner's mark (766,1506) down the land's own
+  drainage to the lake at Phish-Mārkit (814,1497): 111.6 km, in a U-valley cut 8-45 m (54 m at most). Its catchment is
+  7,468 km², 63.5 m³/s.
+  - The river crosses three closed hollows and breached each: it filled the hollow to its spill, cut the spill down, and
+    left a small lake at the outlet's bed, silted 12 m deep over the old floor.
+  - The largest is the pit by the first village, which the owner asked to become a lake or marsh: 29 cells, floor -507 m,
+    spill 120 m. It is now a 17-cell lake at 84 m. The others: 786,1497, a 5-cell lake at 122 m; 777,1502, 2 cells at 650 m.
+- **Qorī's river** (`r_e51_qori`): the owner's mark down its natural drainage to the lake about 18 km west of Qorī
+  (823,1500). 61.1 km, cut 50 m at most, 26.5 m³/s; no gorge.
+- **Erehwon's stream** (`r_e51_erehwon`): from the high ground behind the city (836,1512, 547 m) to the lake beside it.
+  14.1 km, cut 36 m at most. The owner's mark south-east of the city drains away from the lake, so no river is drawn from it.
+- Every new river's catchment and flow come from the drainage: the cells that reach its mouth, the rain on its course,
+  30 % run off. Every river kept downhill.
+- **Three inland villages** of about 900 (`se51vill001`-`003`), each with two hamlets (`se51h0011`-`0032`) on
+  core/hamlet's rules: at most 500 people each, sited on the resource worked.
+  - One hamlet is on low ground by the water (farming, irrigated in BSk); the other is on the upland (ranching).
+  - Hamlets stand 4-8 km from their village, on dry ground of at most 8 % a cell, 6 km or more from any pin.
+  - Each pin is "(to be named)", in `defSetts` and `SETT_ADDED['5.1e51']`.
+
+  | Village | Px | Ground, slope | Climate | Farming hamlet | Ranching hamlet |
+  |---|---|---|---|---|---|
+  | west of Phish-Mārkit | 795,1504 | 163 m, 2.6 % | Cfb | 793,1501 (by the new lake) | 799,1504 |
+  | south of Erehwon | 865,1525 | 452 m, 4.8 % | Cfb | 868,1527 | 865,1529 |
+  | east of Ālph-Hēd | 916,1497 | 1,659 m, 2.2 % | Csb | 920,1497 (rain-fed) | 914,1494 |
+
+  The third village's mark (911.8,1501.2) is on the scarp face over the lake (about 100 m a km). The owner chose "Plateau
+  rim": it stands on the plateau's nearest cell at 1,600-1,720 m and 4 % or less, 11.8 km north-east of the mark, at the
+  rim's edge (the scarp falls away a cell south of it).
+- Thalaba's, Phēr's, Erehwon's, Grēt-Āil's and Ōld-Thalaba's cells are held. 101 cells change. 19 are raised: the silt in
+  the hollows. The rasters follow through edit 32's `finish`; 39 cells change climate class.
+- test_smodel section 42 runs five checks, each with a faulted-copy negative:
+  - the water runs from Solṭ's confluence to Phēr's cove, and down each new course to the lake, with no hollow on the way;
+  - Solṭ's and Swīṭ's records;
+  - the hollows' lakes;
+  - the nine pins;
+  - the held cells.
+- Owed downstream:
+  - xs01 re-bakes the drawn ground;
+  - Phēr's plans (Swīṭ Siṭrīm's new flow);
+  - Thalaba's plans (its river now runs past the town's west side to the south);
+  - the regions that cover the lake (`xanadu-lake-shore`, `xanadu-north-shore`) are to be re-cut.
 
 ## Cutting a region out for the open world
 

@@ -130,6 +130,8 @@ pieces the catalog lacks are in `FURNITURE.md` (the Order's set: `order_bookcase
 | Restoration Halls: Instruments, Machines; the Cold Room of the Ancients | benches under the generator's lights, salvaged Ancient devices in their cradles, the cold room's insulated chests | 2 |
 | Library reading rooms, scriptorium, bindery | the Order's bookcases, reading tables, ladders, the scriptorium's desks, the bindery's presses | 3 |
 | Loggia of the Court | benches over the Debate Court | 2 |
+| The Assembly's thangka hall (the drum's storeys 2-3, over the hall) | the great thangkas hung and stored, the long horns and the drums between the services; the flight up to the reading room | 3 |
+| The Register's reading room under the lantern (the drum's storeys 4-5) | the great book's past volumes on the Order's bookcases, reading tables, the round windows over the valley | 3 |
 
 ### R1-R3: the Red Palace
 

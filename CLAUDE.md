@@ -21,7 +21,10 @@ what is new): `check_assembly` (clashes, order and missing fragments on the buil
 needs), `check_source` (trailing `//`, `|| <number>`, shader text), `check_vendor`, `check_views`, `check_cells --ratchet`, `check_stale`, with `check_budgets`
 hard. **Build with `python3 tools/build.py <build>`**: the same build, plus the LFS refusal, the page cap, the fragment needs and its
 `build-inputs.json`; `python3 tools/reach.py <file>` says which pages a shared file reaches before you change it. CI runs it on pushes to `main`
-and on pull requests, not on working branches, so run it yourself before a merge (`.github/workflows/`); the nightly job runs on `main`. A `verify.py` takes the shared harness (`tools/harness.py`:
+and on pull requests, not on working branches, so run it yourself before a merge (`.github/workflows/`); the nightly job runs on `main`.
+**A branch session does not run the full `test_all.py`** (owner, 2026-12-07): it runs the lints (`check_port`, `check_insulation`,
+`check_encoding`, `check_core_use`), the node tests for what it touched, a rebuild and `verify.py --assert` of every build its change
+reaches (`tools/reach.py`), and `port_baseline.py`. The integration session runs the full `test_all.py` before each push. A `verify.py` takes the shared harness (`tools/harness.py`:
 the Chromium launcher, the local three.js, `smoke`, `walk`, `export`); do not paste a launcher into one. Every
 `build*.py` imports `tools/build_sources.py` and calls `report()` before its first write, so `--list-sources` prints
 what it reads; `tools/dep_graph.py` builds `DEPS.json` from those lists (a new build copies the pattern from the
@@ -199,6 +202,9 @@ and then open the few you need, not a folder. Never read every `meta.json`; read
 
 **The images are in Git LFS** (`core/materials/**/*.png` and `*.jpg`, about 570 MB). A clone for non-graphics work can skip them:
 `GIT_LFS_SKIP_SMUDGE=1 git clone <url>` leaves small pointer files, and `git lfs pull --include="core/materials/library/<set>/*"` fetches only the sets a task needs.
+**A session worktree the app creates is fully smudged** (about 18.6 GB). Re-point it in place: delete its smudged LFS files and check
+them out again as pointers (about 3 GB; `HANDOFF-SESSION-ARCHITECTURE.md` section 9 has the commands), then `git lfs pull --include`
+only what the task needs.
 History was cleaned on 2026-10-05 (old built pages, screenshots and past image versions were dropped); the pre-cleanup history lives in the
 owner's `krator-before-cleanup.bundle` and in the other branches on the remote, which were left on the old history.
 

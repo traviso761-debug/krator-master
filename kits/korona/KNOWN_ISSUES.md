@@ -11,3 +11,6 @@
 - The chapter's walls are solid blocks (the drawer's): no window is cut through, the framing and frames are proud of the face; the
   press house and the expedition yard are drawn shapes, not catalog pieces (only the Order's pieces are placed with `F.furn`).
 - Not placed in a town (C5): Silkhead has no city page yet.
+- `tools/check_core_use.py` fails the kit: MISSING core/tags (TODO.md, "Open after the 2026-12-04 collected merge"; still red in
+  the 2026-12-07 runs; a note named `biomes/korona`, the check names this kit). Take the module, or baseline it as
+  `kits/beast-riders` is. Run the check over the other station kits built before the rule (throne, korona) at the same time.

@@ -92,6 +92,32 @@ async def run(a):
             for neg, key in (('plan', 'the baked plan'), ('ground', "on the world's ground"), ('clear', 'cleared of flora')):
                 r = [x for x in await pg.evaluate('_sites.checks(%r)' % neg) if key in x['name']][0]
                 if say(r, neg): fails.append('negative ' + neg)
+            print("--- the village houses' rooms (core/hamlet/rooms, src/88t: seated over their ground, furnished near the eye) ---")
+            await pg.evaluate("(()=>{const S=WORLD_DATA.sites.sites.find(s=>s.name==='Longsong'),V=S.hamlets.find(h=>/lho$/.test(h.id));CAM.setView(V.site.x+60,V.site.z+60,40,.78,-.25);})()")
+            await pg.evaluate('_api.settle(240000)')
+            for r in await pg.evaluate('_hamletRooms.checks ? _hamletRooms.checks() : [{name:"hamlet-rooms",ok:false,detail:"_hamletRooms.checks missing (src/88t)"}]'):
+                if say(r): fails.append(r['name'])
+            for i, outside in ((0, False), (1, False), (0, True)):   # a furnished room seen from inside, and a house at its flight
+                v = await pg.evaluate('_hamletRooms.view ? _hamletRooms.view(%d,%s) : null' % (i, 'true' if outside else 'false'))
+                if not v:
+                    print('  FAIL  hamlet-rooms-view : no drawn walled room to look at'); fails.append('hamlet-rooms-view')
+                else:
+                    await pg.evaluate('_api.settle(60000)')
+                    out = os.path.join(a.out, 'room-%s-%d.png' % ('house' if outside else 'in', i))
+                    await V.shot(out, view='room-%s-%d' % ('house' if outside else 'in', i))
+                    print('room shot %s: %s %s' % (out, v['id'], v['key']))
+                    # the room's light (88t INDOOR LIGHT): inside, its lamp on and the sun shut out; outside (the negative) neither
+                    ind = await pg.evaluate('''async (out)=>{for(let t=0;t<60;t++){const I=_hamletRooms.indoor;if(out?I.k<.01:I.k>.99)break;await new Promise(r=>setTimeout(r,250));}
+                      return {i:_hamletRooms.indoor,sun:HOST.sun.intensity,tex:_hamletRooms.untextured};}''', outside)   # the light eased in (or out) first
+                    I = ind['i']
+                    lit = I['k'] > .95 and I['lamp'] > .5 and I['room'] == v['id']
+                    r = {'name': 'hamlet-rooms-lit (%s)' % ('outside, the negative' if outside else 'inside %s' % v['key']),
+                         'ok': (not lit and I['k'] < .05) if outside else lit,
+                         'detail': 'in room %r, indoor %.2f, lamp %.2f, door daylight %.2f, sun %.2f' % (I['room'], I['k'], I['lamp'], I['door'], ind['sun'])}
+                    if say(r): fails.append(r['name'])
+            ind = await pg.evaluate('_hamletRooms.untextured||[]')
+            r = {'name': 'hamlet-rooms-textured', 'ok': not ind, 'detail': 'the liner in the Xanadu kit\'s library sets' + ('; missing: ' + ', '.join(ind) if ind else '')}
+            if say(r): fails.append(r['name'])
             print('--- the bridges (core/world 42b, 88b: the links laid across the rivers) ---')
             for r in await pg.evaluate('_bridges.checks()'):
                 if say(r): fails.append(r['name'])

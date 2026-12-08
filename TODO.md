@@ -247,6 +247,22 @@ Applied with that merge (the rebuild after it left check_stale at 0): the Sim ma
 `WATER.audit` (opt-in; calibration data in `C:\Users\travi\Documents\krator-water-junctions\`), the nine linked names' renames
 with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with Phēr re-laid at 843,1489, and the Eternian signage.
 
+## Open after the 2026-12-07 rounds *(the integration session `claude/merge-1205` and the as-built sessions; `SWEEP-2026-12-07.md`)*
+
+Pre-existing reds carried through every merge, each left to its owner (besides those listed for 12-04 above, still red):
+- `kchar_test`: "activities: 2 of 3560 differ".
+- `godot_native_kits_test`: "scyvoi defines 13 tiers (expected 12)".
+- `kits/qiblai/tests/test-modular-draw.js` fails three ways (`kits/qiblai/KNOWN_ISSUES.md`); the kits/qiblai sheet's
+  `qnMedPlant` "c is not defined" (89q3m), which reaches kits/ancients.
+- `kits/xanadu/tests/test-scrap-modular-draw.js` (`vBeam` not defined in 88u); `godot/tests/erewhon_test.gd`, two lake towns.
+- From the as-built checks' stopped `test_all`: stale entries in the dep allowlist and its flashing-eye to longsong edge; the Godot
+  copy of `peoples.json` out of step; ORNUM in umapampa and others; talovolci's card cells; FOLK_HELPER (88m); kits-manifest
+  (an Eternal statue); floating kit geometry (Dalab, Highlands, iziz-ancient, talovolci, vrivolci).
+- `core/region/tests/test-east-rift.js`'s four-minute limit (375 s under load; `core/region/README.md`).
+- Voth left stale on purpose: its rebuilt page fails verify (`settlements/voth/KNOWN_ISSUES.md`).
+- `kits/shumari --modular --inline-packs` at 22.2 MB; Marr's halls target and plain build clobber each other's record
+  (each kit's `KNOWN_ISSUES.md`).
+
 ## Ride along with the next all-builds rebuild
 
 - **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house

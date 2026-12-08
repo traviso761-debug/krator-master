@@ -3,6 +3,7 @@
  "runs": {
   "build.py": {
    "inputs": {
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -135,7 +136,7 @@
     "kits/catalog/tex/wicker.albedo.webp": "88010bf97a4e66158e7db9fca32a3c010a8e4c19a04a01fcbc4ba914229a4f52",
     "kits/catalog/tex/wood.albedo.webp": "bdf1af0b681f77edfadda2ac8e991cbd0b9bb44a8abf65a1a17690da70e7112c",
     "kits/catalog/tex/wool.albedo.webp": "b26c999cf6e2bfb817b17cf9bb0e3b27486624b8fcdaac6d275ef1e6658a37d3",
-    "kits/korona/PORT.md": "e3891213d056ca117d2d07279883c67742009af0a9643afa4b3c46d7d854ce86",
+    "kits/korona/PORT.md": "8d122dfd62b329aae972bfe385e9c973484f3e732f7877ce7b5ecf550b0f3b71",
     "kits/korona/build.py": "c52a7f4949ef3ede5baef5d90e872ddb95ef793de62d39de9d19c9a5575ead26",
     "kits/korona/src/00-head.html": "fef3116c91164feee22e298e70d63e5ea5ee8db1ec472f17dc0e14c4407d2d93",
     "kits/korona/src/10-kor-data.js": "c7567e125c07f54811b4ab9e8f21149bdebd57023b149aaa25e209435a4436a7",
@@ -183,6 +184,8 @@
     "kits/korona/tex/wax.albedo.webp": "e786241ae2129e31f8a2954e3ae22d4bc67047eab67304addf0bd5275b76dea6",
     "kits/korona/tex/wicker.albedo.webp": "3c1bd19bbd34135e14575deb187f015756e065d15f7f18d6c44f02f68d3a2dcd",
     "kits/korona/tex/wood.albedo.webp": "5d03dd5859458b53c98efe9c157befece637f3210f20f81866da0458353033c6",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
