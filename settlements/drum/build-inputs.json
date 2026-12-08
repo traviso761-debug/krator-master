@@ -219,7 +219,7 @@
     "kits/post-apoc/src/54-compound.js": "ec5af0c4cff3ae2e2514b4c33ba7561851f2d2b9a9fe113ec58d0fdcabb760ec",
     "kits/post-apoc/src/56-arena.js": "620a8dd4f7c44b36fd31dc8d82aa44de72fd04e5d014e80b2e72338ceb5ff513",
     "kits/post-apoc/src/58-dock.js": "656724a29ef84daf92cb00f0c1c1ba99046d88bbd8f3cf8130e19a75cc6b8673",
-    "kits/post-apoc/src/91f-furnish.js": "06809e367c86eb19d99a5a93ea941c237ac69a9691d9037d4ffe619999c99ff2",
+    "kits/post-apoc/src/91f-furnish.js": "4437c82bddbefe57db2179ff826cc19c252b9cf54d9e5e783b0b121ea41282bf",
     "kits/sw-arcology/src/33-swa-parts.js": "d5317372d0caf106e143f0e23ca9f0e4df51525141b28ef8414ed2d470c18655",
     "kits/sw-arcology/src/60-swa-small.js": "b4b838dcec1730b33594fb009880f2f9b1a503ceec68655602d1a46aad221fc5",
     "kits/sw-arcology/src/62-swa-medium.js": "ec8aaedea235c95ed26ae0a01d7ee21e6becf9af06ccc9075fd4c590929edaab",
@@ -227,7 +227,7 @@
     "kits/sw-arcology/src/81-swa-cultures.js": "255e3382dd85b41e662c7c11d732e89c791a44131921dd7d5bc992649159747e",
     "kits/sw-arcology/swa_bundle.py": "9085775db998bd15bbc11fda8ca9d0ab8e3d8f4bb8e0c3bf10a520395789aa17",
     "kits/sw-arcology/voth-scrap.js": "3ef81e6f42b01978b29768ea9d42632834cc3b27ce80dd7a6bdaaf4bbf82e899",
-    "settlements/drum/PORT.md": "48fdfaae45f3b20696467efd5740d69e6f1225ff57b86401a3a86cd5df16fd75",
+    "settlements/drum/PORT.md": "61e8bc867c5980dd70ad4e104f9c31932ca66b192dc7a507f912c537595aa574",
     "settlements/drum/build.py": "bcdc579d45fe07071cef8e93b330ff1fb8a597f8f8903449ad0960c838d37ea8",
     "settlements/drum/page-packs.json": "b1d14949ba2574a6c368f9d4e9ee3ec9165627a0ea490324a8f056dfe1e442fb",
     "settlements/drum/src/00-head.html": "289af301045cc4596fb59a1d60bd1b0c1b6ff000ce9371e232eb7c1fd6aaf322",
@@ -271,13 +271,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/drum/build-manifest.json": "6b9aeaaef53f5d36bc4c3c56d251627852e8c66b8509610f7409e56129af3bda",
-    "settlements/drum/dist/drum.html": "0e4bfa34ba2b5e4ebdca851c5b7ab9eb84617755a7bc5f1d1ccb7ddbf8be20dd",
+    "settlements/drum/build-manifest.json": "80c8e287b687498f4d70c4757420b693fc8a4a8771f9a82269ef49935a774b65",
+    "settlements/drum/dist/drum.html": "85c3bf21d929390dbd40f3759062c547b595ed4bfbdc42469df600b5efd198d3",
     "settlements/drum/dist/drum.tex.ancients.js": "4c44a66c25ecfe934ca7ee1a32e2c464641dae7cc4cefd991e0e5d30b7abd303"
    },
    "outputs_raw": {
-    "settlements/drum/build-manifest.json": "6b9aeaaef53f5d36bc4c3c56d251627852e8c66b8509610f7409e56129af3bda",
-    "settlements/drum/dist/drum.html": "0e4bfa34ba2b5e4ebdca851c5b7ab9eb84617755a7bc5f1d1ccb7ddbf8be20dd",
+    "settlements/drum/build-manifest.json": "80c8e287b687498f4d70c4757420b693fc8a4a8771f9a82269ef49935a774b65",
+    "settlements/drum/dist/drum.html": "85c3bf21d929390dbd40f3759062c547b595ed4bfbdc42469df600b5efd198d3",
     "settlements/drum/dist/drum.tex.ancients.js": "4c44a66c25ecfe934ca7ee1a32e2c464641dae7cc4cefd991e0e5d30b7abd303"
    }
   }
