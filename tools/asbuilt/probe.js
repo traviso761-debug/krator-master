@@ -76,7 +76,10 @@ let LEAFG=null,LEAFM=null;
 function leafGeos(){if(LEAFG)return LEAFG;LEAFG=new Set();LEAFM=new Set();try{const K=typeof KIT!=='undefined'?KIT:null;
  if(K&&K.defs){const other=new Set();for(const k in K.defs){const g=K.defs[k]&&K.defs[k].geo;if(!g)continue;
    if(/^vDoor(Leaf|Glass|Hw)/.test(k))LEAFG.add(g);else other.add(g);}other.forEach(g=>LEAFG.delete(g));}
- if(K&&K.meshes)['anLeaf','anLeafG'].forEach(k=>{if(K.meshes[k])LEAFM.add(K.meshes[k]);});}catch(e){}return LEAFG;}
+ if(K&&K.meshes)['anLeaf','anLeafG'].forEach(k=>{if(K.meshes[k])LEAFM.add(K.meshes[k]);});
+ // kbake makes one InstancedMesh per item (KIT.meshes[name]): the leaf items' own meshes are leaves even when their geometry is
+ // the kit's shared unit box (Dalab's and the Highlands' Vernacular copies: every street door read "into a wall", 2026-12-08)
+ if(K&&K.meshes)for(const k in K.meshes)if(/^vDoor(Leaf|Glass|Hw)/.test(k)&&K.meshes[k])LEAFM.add(K.meshes[k]);}catch(e){}return LEAFG;}
 function isLeaf(o,f){if(/^door (leaves|glass|hardware)/.test(o.name||'')||!!f.doorLeaves)return true;const G=leafGeos();return G.has(o.geometry)||LEAFM.has(o);}
 AB.isLeaf=isLeaf;
 /* DIAG: what the index held when an allocation failed (Voth's cantons), thrown with the error */
@@ -248,7 +251,7 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   const [nx,nz]=outward(r,d.x,d.z),yy=y0+1,gap=d.gap||0,o={x:d.x,z:d.z,id:d.id,to:d.to};
   const sx=d.x-nx*.6,sz=d.z-nz*.6,want=.6+gap+(d.out?1.2:.6),h=cast(sx,yy,sz,nx,0,nz,want+.01,WALLS);
   if(h&&h.t<.75){F.push(Object.assign({kind:'door',sub:'not opened',y:R2(y0),text:'the doorway '+d.id+' is not cut in the drawn wall ('+what(h)+', '+R2(h.t-.6)+' m from the record\'s door line)'},o));return;}
-  if(h){F.push(Object.assign({kind:'door',sub:'into a wall',y:R2(y0),text:'the doorway '+d.id+' runs into '+what(h)+' '+R2(h.t-.6)+' m beyond its own wall line'+(gap?' (the gap to '+d.to+' is '+R2(gap)+' m)':'')},o));return;}
+  if(h){F.push(Object.assign({kind:'door',sub:'into a wall',y:R2(y0),hitTri:triOf(h.i),text:'the doorway '+d.id+' runs into '+what(h)+' '+R2(h.t-.6)+' m beyond its own wall line'+(gap?' (the gap to '+d.to+' is '+R2(gap)+' m)':'')},o));return;}
   {const hd=cast(sx,yy,sz,nx,0,nz,want+.01,KIND.decor);
    if(hd){F.push(Object.assign({kind:'door',sub:'barred by decoration',y:R2(y0),text:'the doorway '+d.id+' is cut, but '+what(hd)+' runs across it '+R2(hd.t-.6)+' m from the record\'s door line'},o));return;}}
   const fx=d.x+nx*(gap+.6),fz=d.z+nz*(gap+.6),cl=claims(fx,yy,fz).filter(q=>q!==r);

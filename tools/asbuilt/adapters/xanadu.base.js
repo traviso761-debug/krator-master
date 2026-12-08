@@ -108,8 +108,17 @@ window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
  showFloor(){},   // these pages have no cutaway: the picture's camera stands at the storey and sees what is under it
  prepare(){return null;},
  // a label for the findings: the mesh's own name, else its material's, with the group it stands in
+ // an unnamed mesh (the generic pages' merged buildings) says what it can: its nearest named parent, its material's colour and
+ // its drawn size (w x h x d m), so a review can tell a step, an eave or a leaf from a wall
  label(o){const m=Array.isArray(o.material)?o.material[0]:o.material,n=o.name||(m&&m.name)||(m&&m.userData&&m.userData.kmat)||'';
-  return (n||'mesh')+' in '+(poseOf(o)||'?');},
+  if(n)return n+' in '+(poseOf(o)||'?');
+  // a kit's one InstancedMesh per item (kbake: KIT.meshes[name]) is named by its item
+  try{if(typeof KIT!=='undefined'&&KIT&&KIT.meshes){if(!window.__ASB_KITNAME){window.__ASB_KITNAME=new Map();for(const k in KIT.meshes)window.__ASB_KITNAME.set(KIT.meshes[k],k);}
+   const k=window.__ASB_KITNAME.get(o);if(k)return 'kit '+k+' in '+(poseOf(o)||'?');}}catch(e){}
+  let p=o.parent;while(p&&!p.name)p=p.parent;const g=o.geometry;let sz='';
+  try{if(!g.boundingBox)g.computeBoundingBox();const s=g.boundingBox.getSize(new THREE.Vector3()),w=new THREE.Vector3();o.getWorldScale(w);
+   sz=' '+[s.x*w.x,s.y*w.y,s.z*w.z].map(v=>Math.abs(v).toFixed(1)).join('x');}catch(e){}
+  return 'mesh'+(m&&m.color?' #'+m.color.getHexString():'')+sz+' under '+(p?p.name:'?')+' in '+(poseOf(o)||'?');},
  // core/door's leaves ('door leaves <style>', 30-core-door-leaf.js) are unlocked doors: shut in the picture, open to a walker
  classify(o,f){if(O.classify)return O.classify(o,f);if(f.furniture||f.biome||f.lodCopy||f.people)return null;if(f.isGround)return 'ground';if(f.probeSkip)return null;
   if(/^door leaves/.test(o.name||''))return null;

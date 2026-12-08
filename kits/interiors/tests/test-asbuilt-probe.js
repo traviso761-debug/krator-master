@@ -104,6 +104,17 @@ T.neg('a named door leaf in its gap is a closed door, not a wall (K5)',
     KIT => doorFindings(probe(S, {KIT})).length === 0, {meshes: {}}, {meshes: {anLeaf: L}});
 }
 
+/* 4a: a kbake kit's leaf item on the kit's shared unit box (Dalab's and the Highlands' Vernacular copies, 2026-12-08: every street
+   door "into a wall"): the geometry cannot say it, the item's own InstancedMesh (KIT.meshes.vDoorLeaf) does */
+{
+  const U = new THREE.BoxGeometry(1, 1, 1), I = new THREE.InstancedMesh(U, MAT, 1);
+  I.setMatrixAt(0, boxMatrix(4, 4.08, 0, 2.2, 1.5, 2.5));
+  const shared = {'vDoorLeaf': {geo: U}, 'vPlaster': {geo: U}};
+  T.neg('a kit leaf on the shared unit box is a closed door, by its KIT.meshes item',
+    KIT => doorFindings(probe(room({leaf: I}), {KIT})).length === 0,
+    {defs: shared, meshes: {'vPlaster': I}}, {defs: shared, meshes: {'vDoorLeaf': I}});
+}
+
 /* 4b: N1: a dado band (userData.decor) run across a cut doorway is decoration barring it, not an uncut wall */
 {
   const dado = decor => { const m = box(3.9, 3.96, .61, 1.05, -.2, 4.2, 'panels'); if (decor) m.userData.decor = true; return m; };
