@@ -747,17 +747,35 @@ static func _plan_into(res: Dictionary, L: Dictionary, ib: Array, occupied: Arra
 		bed_key = str(BEDS[bed_class][0])
 		per_bed = int(BEDS[bed_class][1])
 		var n_beds: int = int(ceil(float(people) / float(per_bed)))
+		# a room too shallow for a bed laid head to the back wall (a 2.2 m upper room beside the stairwell) takes its
+		# beds turned a quarter, along the back wall; one too narrow for a bed along a side wall, head to the back
+		var bd: Vector2 = D.get(bed_key, Vector2(1, 2))
+		var du: float = float(ib[3]) - float(ib[0])
+		var dv: float = float(ib[5]) - float(ib[2])
 		for i in range(mini(n_beds, BED_SLOTS.size())):
 			var s: Array = BED_SLOTS[i]
-			rows.append([bed_key, s[0], s[1], s[2]])
+			var q := int(s[2])
+			if q % 2 == 0 and bd.y > dv and bd.y <= du:
+				q = 3 if float(s[0]) >= 1.0 else 1
+			elif q % 2 == 1 and bd.y > du and bd.y <= dv:
+				q = 0
+			rows.append([bed_key, s[0], s[1], q])
 	# beds first (the sim's sleepers lie on them), then the room's table
-	var bed_recs := EsInteriors.plan_room(L, ib, _to_walls(rows), D, occ, res["dropped"])
-	for r_v: Variant in bed_recs:
-		var r: Dictionary = r_v
-		var hu: float = (D.get(bed_key, Vector2(1, 2)) as Vector2).x * 0.5 + 0.05
-		var hv: float = (D.get(bed_key, Vector2(1, 2)) as Vector2).y * 0.5 + 0.05
-		var q := int(r["q"])
-		occ.append([float(r["u"]), float(r["v"]), hv if q % 2 == 1 else hu, hu if q % 2 == 1 else hv])
+	var miss: Array = []
+	var bed_recs := EsInteriors.plan_room(L, ib, _to_walls(rows), D, occ, miss)
+	_occupy(occ, bed_recs, D, bed_key)
+	# the beds a crowded room could not take as laid (a cottage's wall run cut by its flight): turned a quarter
+	if bed_recs.size() < rows.size():
+		var turned: Array = []
+		for i in range(bed_recs.size(), rows.size()):
+			var row: Array = (rows[i] as Array).duplicate()
+			row[3] = (3 if float(row[1]) >= 1.0 else 1) if int(row[3]) % 2 == 0 else 0
+			turned.append(row)
+		miss = []
+		var more := EsInteriors.plan_room(L, ib, _to_walls(turned), D, occ, miss)
+		_occupy(occ, more, D, bed_key)
+		bed_recs.append_array(more)
+	(res["dropped"] as Array).append_array(miss)
 	var rugs: Array = []
 	var rest: Array = []
 	for row_v: Variant in table:
@@ -784,6 +802,16 @@ static func _plan_into(res: Dictionary, L: Dictionary, ib: Array, occupied: Arra
 			for k in range(per_bed):
 				var off: float = 0.0 if (per_bed == 1 or bed_class == "bunk") else (float(k) - 0.5) * 0.5
 				(res["beds"] as Array).append(c + across * off)
+
+
+## mark placed beds taken (their footprint with a 5 cm margin), so later pieces keep off them
+static func _occupy(occ: Array, recs: Array, D: Dictionary, bed_key: String) -> void:
+	for r_v: Variant in recs:
+		var r: Dictionary = r_v
+		var hu: float = (D.get(bed_key, Vector2(1, 2)) as Vector2).x * 0.5 + 0.05
+		var hv: float = (D.get(bed_key, Vector2(1, 2)) as Vector2).y * 0.5 + 0.05
+		var q := int(r["q"])
+		occ.append([float(r["u"]), float(r["v"]), hv if q % 2 == 1 else hu, hu if q % 2 == 1 else hv])
 
 
 ## a fraction of 0 or 1 means against that wall: `plan_room` lerps between the box's edges less 0.6 m and then clamps by

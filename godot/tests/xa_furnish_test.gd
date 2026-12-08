@@ -88,6 +88,7 @@ func _run() -> void:
 	var rooms := 0
 	var dropped: Array = []
 	var short_beds := 0
+	var short_by := {}
 	var sleepers := 0
 	var bed_places := 0
 	var hollow_lots := 0
@@ -136,6 +137,7 @@ func _run() -> void:
 		bed_places += (fp["beds"] as Array).size()
 		if (fp["beds"] as Array).size() < people:
 			short_beds += 1
+			short_by[key] = int(short_by.get(key, 0)) + people - (fp["beds"] as Array).size()
 	ok("Rooms furnished across Erewhon's kit buildings", rooms >= 100 and recs.size() >= 700,
 		"lots=%d pieces=%d dropped=%d" % [rooms, recs.size(), dropped.size()])
 	ok("Hollow kit buildings furnished room by room", hollow_lots >= 80 and hollow_rooms >= 300,
@@ -144,7 +146,7 @@ func _run() -> void:
 	ok("No two pieces of a room overlap", c_overlaps == 0, "overlaps=%d" % c_overlaps)
 	ok("No piece in a door's swing or on a flight", c_on_doors == 0, "on_doors=%d" % c_on_doors)
 	ok("Beds drawn for the sleepers", bed_places >= 300,
-		"sleepers=%d bed_places=%d lots_short_of_beds=%d" % [sleepers, bed_places, short_beds])
+		"sleepers=%d bed_places=%d lots_short_of_beds=%d short_by=%s" % [sleepers, bed_places, short_beds, str(short_by)])
 	ok("A plan is the same on a second call (the sim and the drawing agree)",
 		XaFurnish.plan_lot(lots[5])["records"].size() == XaFurnish.plan_lot((lots[5] as Dictionary).duplicate())["records"].size())
 
@@ -190,14 +192,13 @@ func _run() -> void:
 			mod_beds += (mp["beds"] as Array).size()
 			if (mp["records"] as Array).size() < 4:
 				mod_bad.append("%s#%d pieces=%d" % [mk, v, (mp["records"] as Array).size()])
-			# the placer fits no bed in some small upper rooms beside the stairwell, as on Erewhon's lots (lots_short_of_beds
-			# above): held to a tenth of the menu, and named (kits/xanadu/KNOWN_ISSUES.md, "Modular houses in Godot")
+			# every entry sleeps someone: a 2.2 m upper room beside the stairwell takes its beds turned along the back wall
 			if (mp["beds"] as Array).is_empty():
 				mod_bedless.append("%s#%d" % [mk, v])
 			recs.append_array(mp["records"])
 	ok("Modular houses: every menu entry (3 x 24) walkable and furnished", mod_bad.is_empty(),
 		"lots=%d beds=%d bad=%s" % [mod_lots, mod_beds, str(mod_bad.slice(0, 4))])
-	ok("Modular houses: beds drawn in nine menu entries in ten or more", mod_bedless.size() * 10 <= mod_lots,
+	ok("Modular houses: beds drawn in every menu entry", mod_bedless.is_empty(),
 		"bedless=%d/%d %s" % [mod_bedless.size(), mod_lots, str(mod_bedless)])
 
 	var root := Node3D.new()

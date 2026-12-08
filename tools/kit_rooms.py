@@ -7,7 +7,8 @@ makes the same call, seed 0, prefix 'local.'), and written as plain records:
         --pack godot/data/erewhon/kits/xanadu.glb --pack godot/data/qiblai/kits/qiblai.glb --xa-mod 24
 
 --xa-mod N adds the Xanadu modular houses' seed menu (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9): an item a menu entry,
-keyed "xa_mod_<wealth>#<v>" as the pack's prototypes are, which XaRooms.item(key, v) looks up first.
+keyed "xa_mod_<wealth>#<v>" as the pack's prototypes are, which XaRooms.item(key, v) looks up first, and the option entries
+kits/xanadu/mod-menu.json lists ("xa_mod_<wealth>~<tag>#<v>", option_n of each).
 
     {"sets": [...], "packs": [...], "items": {key: {
         "hollow": true when every room is open in the pack that holds the key (--pack: probe_pack below),
@@ -70,13 +71,17 @@ for (const sn of sets) {
 if (mod && mod.n > 0) {
   for (const f of mod.files) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
   vm.runInContext('this.XMOD = XMOD; this.KMODHOUSE = KMODHOUSE;', ctx);
-  ['poor', 'middle', 'rich'].forEach((w, wi) => {
-    for (let v = 0; v < mod.n; v++) {
-      const H = ctx.XMOD.house({ wealth: w, seed: ctx.KMODHOUSE.seedFor(35201, wi, v), id: 'xa_mod_' + w + '#' + v });
-      if (!H.interior) throw new Error('xa_mod_' + w + '#' + v + ': no interior');
-      todo.push(['xa_mod_' + w + '#' + v, H.interior]);
+  const W = ['poor', 'middle', 'rich'];
+  // the plain entries, then each option entry of kits/xanadu/mod-menu.json (<key>~<tag>#v), as 88r's xmodBuild(key, v, opts) builds them
+  const runs = W.map((w) => ({ key: 'xa_mod_' + w, base: 'xa_mod_' + w, opts: {}, n: mod.n })).concat(mod.options || []);
+  for (const r of runs) {
+    const w = r.base.slice(7), wi = W.indexOf(w);
+    for (let v = 0; v < r.n; v++) {
+      const H = ctx.XMOD.house(Object.assign({}, r.opts, { wealth: w, seed: ctx.KMODHOUSE.seedFor(35201, wi, v), id: r.base + '#' + v }));
+      if (!H.interior) throw new Error(r.key + '#' + v + ': no interior');
+      todo.push([r.key + '#' + v, H.interior]);
     }
-  });
+  }
 }
 {
   for (const [key, it] of todo) {
@@ -210,7 +215,14 @@ def main():
     a = ap.parse_args()
     mod = None
     if a.xa_mod > 0:
-        mod = {'n': a.xa_mod, 'files': [os.path.join(ROOT, *f.split('/')) for f in XA_MOD_FILES]}
+        with open(os.path.join(ROOT, 'kits', 'xanadu', 'mod-menu.json'), encoding='utf-8') as fh:
+            menu = json.load(fh)
+        opts = []
+        for base, L in (menu.get('options') or {}).items():
+            for o in L:
+                tag = '+'.join(str(x) for x in (o.get('frame'), o.get('trade'), 'small' if o.get('small') else None) if x)
+                opts.append({'key': base + '~' + tag, 'base': base, 'opts': o, 'n': int(menu.get('option_n') or a.xa_mod)})
+        mod = {'n': a.xa_mod, 'options': opts, 'files': [os.path.join(ROOT, *f.split('/')) for f in XA_MOD_FILES]}
     with tempfile.TemporaryDirectory() as td:
         bp, rp = os.path.join(td, 'ix.js'), os.path.join(td, 'run.js')
         with open(bp, 'w', encoding='utf-8', newline='\n') as f:

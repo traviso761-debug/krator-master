@@ -2025,16 +2025,16 @@
    "sha256": "7d1d334b85f6defc46f982011bcd7ad17888f6645531eadbd7fd0cf615478ca4"
   },
   "kits/xanadu/dist/xanadu-halls.html": {
-   "bytes": 5036477,
-   "sha256": "99bcc6f85ce45dd83d5830c4db306e2522cd98ba829160039c27552a66bb5995"
+   "bytes": 5040253,
+   "sha256": "a7bad38bf0ce857bf6028571d209f229398fcf232705b81d9a7813bc2e35c481"
   },
   "kits/xanadu/dist/xanadu-temples.html": {
-   "bytes": 5787083,
-   "sha256": "23b7ff4dd4063e9b621433f0c473012600f31e00353d4734eea07dda9e5cc0bc"
+   "bytes": 5790859,
+   "sha256": "ff637e57fd6d4728158931162866d44b26dbb526b806fe8d59169b0823ac7c84"
   },
   "kits/xanadu/dist/xanadu.html": {
-   "bytes": 1686012,
-   "sha256": "1150c86f7e305cb32c2f313e81aa0738c37ef7c32e1e37d1e0ac40091602a953"
+   "bytes": 1689788,
+   "sha256": "8ca4869e11750783a80cf96f98805713816d5fe522a56277edf8a4f0d9975d14"
   },
   "kits/yeti/dist/yeti.html": {
    "bytes": 1681396,
@@ -2149,8 +2149,8 @@
    "sha256": "48f80509f9e36726c5977a93d0829c7abca5a761e9d08b9a579dbf47ed5d9548"
   },
   "settlements/blakhed/dist/blakhed.html": {
-   "bytes": 6314426,
-   "sha256": "3cce243bf97708c546914217c4d8d1beecb13477fcf122612d73a2ab02426e6e"
+   "bytes": 6318202,
+   "sha256": "0bb41cbc946cf5e66cf25b782c896a2b9b322dec5d20b2e2b117b795cf3dc085"
   },
   "settlements/dalab/dist/dalab-set.html": {
    "bytes": 5420956,
@@ -2469,8 +2469,8 @@
    "sha256": "cd71660d6b8cb21a188d20e0a9030b730c4dbb4de02a447900dfa0507a406f0c"
   },
   "settlements/xanadu/dist/xanadu-modular.html": {
-   "bytes": 16380832,
-   "sha256": "bd556e889a0f4161c8f621c085444f122853ea0ad1764b7aa7e0fc7bcc2183f0"
+   "bytes": 16384608,
+   "sha256": "4cff365e9e310b245b5944bfdd77274bcd4ab8a554ec2f18ba5326635e4f0baf"
   },
   "settlements/xanadu/dist/xanadu-scrap.html": {
    "bytes": 10553839,

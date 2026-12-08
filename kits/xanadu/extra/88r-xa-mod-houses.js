@@ -175,7 +175,11 @@ function xmodDressIxStairs(H,col){
  }
 }
 
+/* a packer's town options for the next proto (tools/kit_pack.py's _xProto sets XMOD_PROTO_OPTS around one XAK.proto call, whose
+   VERN.place passes only v: the menu's option entries, kits/xanadu/mod-menu.json); the def's own o wins */
 function xmodBuild(wealth,G,o){const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;
+ const P=(typeof XMOD_PROTO_OPTS!=='undefined'&&XMOD_PROTO_OPTS)||null;
+ if(P){o=Object.assign({},o);for(const k of['frame','trade','small','mix'])if(o[k]==null&&P[k]!=null)o[k]=P[k];}
  const H=o.house||XMOD.house({wealth,seed:o.seed!=null?o.seed:KMODHOUSE.seedFor(35201,wi,v),id:o.id!=null?o.id:'xa_mod_'+wealth+'#'+v,world:o.world,frame:o.frame,mix:o.mix,trade:o.trade,small:o.small});
  G.userData.xmod=H;xmodDraw(H);}
 function buildXaModPoor(G,o){reseed(35211+(o.v|0));xmodBuild('poor',G,o);}

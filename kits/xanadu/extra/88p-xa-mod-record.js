@@ -7,6 +7,8 @@
      XMOD.signature(H)                       the discrete choices as a string (two houses with one signature look alike)
      XMOD.interior(H)                        the house's interior: a kits/interiors set item from the record (H.interior; M1b)
      XMOD.PARTS, XMOD.WEALTH, XMOD.CAP       the catalogue's metadata, the menus by wealth, the triangle caps
+     XMOD.yardHolds(H)                       what a trade's yard holds: [{slot, part, good, units, m3, kg, beasts?}], each bounded by
+                                             the units 88q draws (the logistics rule: no store holds more than its containers)
    Slot ids: <face>.<storey>.<bay> (F front, E east side, L the ell's wing front, B the back: a trade's yard door), F.roof,
    F.awn.<bay>, top.<n>, F.arcade (the arcade frame's), yard.<n> (a trade's yard dress). The town's options (o.frame, o.mix,
    o.small, o.trade: the context frames, PLAN-MODULAR-CITIES.md) are opt-in; without them every record is as before. Sizes in metres:
@@ -382,8 +384,43 @@ const XMOD=(function(){
  function signature(H){const F=H.frame;const ks=Object.keys(H.slots).sort();
   return[H.wealth,F.kind,F.bays,F.storeys,F.wing?F.wing.bays:0,H.style.wall,H.style.palette,H.style.course,H.style.band,H.style.finial].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
+ /* ---------------------------------------------------------------- what a trade's yard holds (godot/krator/CARGO.md: goods are kg
+    with a density, a store holds what its drawn containers hold; MC2's "not done"). Each yard part counts its units as 88q's
+    drawer draws them, from the yard slot's width and depth (88r: w = F.W / n - 0.3, d = F.yard - 0.4), and gives each unit's
+    volume from its drawn size. kg = min(holds_kg, m3 x the good's packed density). The densities match the item catalog
+    (CANONICAL_TRADE_GOOD_MAP) where it has the good (cloth 450, silk 350); the rest are proposed here until it does
+    (PLAN-MODULAR-CITIES.md, "as built"). The mani wall and the rill hold nothing. */
+ const YARD_GOODS={fish:{kg_m3:550,why:'whole fish hung to dry, a racked load'},dye:{kg_m3:1050,why:'dye liquor, water and mordant'},
+  cloth:{kg_m3:450},silk:{kg_m3:350},pottery:{kg_m3:420,why:'ware stacked in a kiln, with its gaps'},
+  honey:{kg_m3:1400,why:'comb honey in the hive body'},grain:{kg_m3:750,why:'threshed grain heaped on the floor'},
+  fodder:{kg_m3:90,why:'loose hay in the manger'}};
+ const PI=Math.PI,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const YARD_HOLDS={
+  /* the rack's cloth line, w - 0.6 long and 1.3 high, two rows of fish 0.12 deep */
+  netrack:(w,d,tr)=>{const L=Math.min(w,3.2)-.6;return{good:'fish',units:1,m3:L*1.3*.12,cap_kg:L*14};},
+  /* n pots (r 0.42, 0.75 high), four fifths full */
+  vats:(w,d,tr)=>{const n=clampN(Math.floor(w/1.1),2,3);return{good:'dye',units:n,m3:n*PI*.42*.42*.75*.8};},
+  /* the frame's cloth, w - 0.5 by 1.25, one layer 4 mm thick */
+  frames:(w,d,tr)=>{const W=Math.min(w,3.0)-.5;return{good:tr==='silk'?'silk':'cloth',units:1,m3:W*1.25*.004};},
+  /* the firing chamber: a pot r = s x 0.32, 0.9 high, s = min(1.5, d, w - 0.3) */
+  kiln:(w,d,tr)=>{const S=Math.min(1.5,d,w-.3);return{good:'pottery',units:1,m3:PI*(S*.32)*(S*.32)*.9};},
+  /* n hive bodies (0.5 x 0.5 x 0.45), a third of each honey */
+  hives:(w,d,tr)=>{const n=clampN(Math.floor(w/.8),2,4);return{good:'honey',units:n,m3:n*.5*.5*.45/3,cap_kg:n*25};},
+  /* the floor, s = min(w - 0.2, d + 0.2, 2.6) square (its depth capped at d), grain heaped 0.12 deep */
+  threshing:(w,d,tr)=>{const S=Math.min(w-.2,d+.2,2.6);return{good:'grain',units:1,m3:S*Math.min(S,d)*.12};},
+  /* the manger, 0.6 of the stall's width, 0.35 deep and 0.4 high, and one beast */
+  stall:(w,d,tr)=>{const W=Math.min(w,2.8);return{good:'fodder',units:1,m3:W*.6*.35*.4,beasts:1};},
+  mani:()=>null,rill:()=>null};
+ function yardHolds(H){const F=H.frame,ks=Object.keys(H.slots).filter(k=>k.startsWith('yard.')).sort(),n=ks.length,out=[];
+  if(!n||!F.yard)return out;
+  for(const k of ks){const part=H.slots[k],f=YARD_HOLDS[part];if(!f)continue;
+   const r=f(F.W/n-.3,F.yard-.4,F.trade);if(!r)continue;
+   const g=YARD_GOODS[r.good],m3=Math.round(r.m3*1000)/1000,kg=Math.round(Math.min(r.cap_kg==null?Infinity:r.cap_kg,m3*g.kg_m3));
+   out.push(Object.assign({slot:k,part,good:r.good,units:r.units,m3,kg},r.beasts?{beasts:r.beasts}:{}));}
+  return out;}
+
  const E=KMH.create({name:'XMOD',idPrefix:'xmod-',defaultWealth:'middle',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
- return Object.assign(E,{HUT,interior,storeysOf,CTX,TRADES,STEP,frameMenu});
+ return Object.assign(E,{HUT,interior,storeysOf,CTX,TRADES,STEP,frameMenu,yardHolds,YARD_HOLDS,YARD_GOODS});
 })();
 if(typeof module!=='undefined')module.exports=XMOD;

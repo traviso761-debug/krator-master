@@ -1251,7 +1251,10 @@ def _seal_xanadu(spec):
         'function _xDims() { var raw = _XAK.dims(), out = {}; Object.keys(raw).forEach(function (k) { if (!_KF || _KF.test(k)) out[k] = raw[k]; }); return out; }' + NL +
         # the pack cuts every doorway through and stands a room behind it, so a solid body's lock is dropped ({carved: true});
         # any other lock is the door's own and is written to the portal (KratorKitDoors honours it: the owner, 2026-12-05)
-        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; return _XAK.proto(k, v | 0, Object.assign({ carved: true }, %s, o || {})); }' % json.dumps(spec.get('proto_opts') or {}) + NL +
+        # a modular def's town options (kits/xanadu/mod-menu.json) reach 88r's xmodBuild through XMOD_PROTO_OPTS for this one call
+        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; var _m = o && (o.frame || o.trade || o.small || o.mix) ? o : null;' + NL +
+        '  if (_m) _HOST_ROOT.XMOD_PROTO_OPTS = { frame: _m.frame, trade: _m.trade, small: _m.small, mix: _m.mix };' + NL +
+        '  try { return _XAK.proto(k, v | 0, Object.assign({ carved: true }, %s, o || {})); } finally { if (_m) _HOST_ROOT.XMOD_PROTO_OPTS = null; } }' % json.dumps(spec.get('proto_opts') or {}) + NL +
         _register_tail(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "xanadu", pack: %s, dims: _xDims, proto: _xProto, bind: _XAK.bind, trades: %s, errors: _XAK.errors || [] }' % (
             json.dumps(kit_id), json.dumps(spec['name']), json.dumps(spec['culture']), json.dumps(spec.get('pack')), json.dumps(trades, sort_keys=True))) +
         IIFE_CLOSE
@@ -1657,7 +1660,7 @@ KITS = [
     # Lineage 3: Xanadu + Qiblai
     {'id': 'xanadu', 'name': 'Xanadu Sultanate (Erewhon / Southern)', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
-     'mod_variants': 24},
+     'mod_menu': 'kits/xanadu/mod-menu.json'},
     {'id': 'xanadu-scrap', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
      'pack': 'xanadu', 'scrap': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
@@ -4002,19 +4005,24 @@ async function run() {
 
     const matCache = new Map();
     const order = (kitMeta ? kitMeta.order : Object.keys(api.dims() || {}));
-    const keys0 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
+    const keys00 = cfg.onlyKeys && cfg.onlyKeys.length ? order.filter(k => cfg.onlyKeys.indexOf(k) >= 0) : order;
+    // a modular def's option entries (kits/xanadu/mod-menu.json: <key>~<tag>, built as api.proto(key, v, opts)) follow their def
+    const modOpt = item.modOptions || {};
+    const keys0 = [].concat(...keys00.map(k => [k].concat(Object.keys(modOpt).filter(q => modOpt[q].base === k))));
     const keys = cfg.maxPieces > 0 ? keys0.slice(0, cfg.maxPieces) : keys0;
     const variants = Math.max(1, cfg.variants || 1);
     const pieceMeta = {};
     let builtProtos = 0, totalTris = 0;
 
     for (const key of keys) {
-      const pInfo = kitMeta && kitMeta.pieces ? kitMeta.pieces[key] : null;
+      const opt = modOpt[key] || null;
+      const pInfo = kitMeta && kitMeta.pieces ? kitMeta.pieces[opt ? opt.base : key] : null;
       const isModPiece = /(?:^|[_-])mod(?:[_-]|$)|catacomb/i.test(key) || /modular/i.test(String((pInfo && pInfo.family) || ''));
-      const nv = isModPiece ? Math.max(variants, item.modVariants || 6) : Math.min(variants, (pInfo && pInfo.variants) || 1);
+      const nv = opt ? opt.n : isModPiece ? Math.max(variants, item.modVariants || 6) : Math.min(variants, (pInfo && pInfo.variants) || 1);
       for (let v = 0; v < nv; v++) {
-        const g = api.proto(key, v);
+        const g = opt ? api.proto(opt.base, v, opt.opts) : api.proto(key, v);
         if (!g) continue;
+        if (opt) g.name = key + '#' + v;   // its own name: the flattener caches by the proto's name
         const hiddenDoorMeshes = [];
         g.traverse(o => {
           if (!o.isMesh || o.visible === false) return;
@@ -4186,6 +4194,25 @@ def validate_glb_bytes(data):
     return json.loads(jtxt)
 
 
+def menu_tag(opts):
+    """A town option's menu tag (kits/xanadu/extra/88rc XMODCITY.menuTag): frame, trade, 'small', joined by '+'."""
+    return '+'.join(str(x) for x in (opts.get('frame'), opts.get('trade'), 'small' if opts.get('small') else None) if x)
+
+
+def mod_menu(spec):
+    """A kit's modular menu (spec 'mod_menu': a json, kits/xanadu/mod-menu.json): {'n', 'options': {<key>~<tag>: {base, opts, n}}}."""
+    p = spec.get('mod_menu')
+    if not p:
+        return {'n': 0, 'options': {}}
+    with open(os.path.join(ROOT, *p.split('/')), encoding='utf-8') as fh:
+        m = json.load(fh)
+    out = {}
+    for base, L in (m.get('options') or {}).items():
+        for o in L:
+            out[base + '~' + menu_tag(o)] = {'base': base, 'opts': o, 'n': int(m.get('option_n') or m.get('n') or 6)}
+    return {'n': int(m.get('n') or 0), 'options': out}
+
+
 def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=None):
     """Phase 4: headless Node export of per-kit prototype .glb + .glb.json libraries for Godot 4.7.2."""
     ids = list(kit_ids) if kit_ids else [k['id'] for k in KITS]
@@ -4225,7 +4252,8 @@ def export_kit_glbs(out_dir, kit_ids=None, max_pieces=0, variants=1, only_keys=N
                 'noVoidSynth': bool(spec.get('no_void_synth')),
                 'archwayOnlyDoors': bool(spec.get('archway_only_doors')),
                 # a modular piece's seed menu: entries v = 0..N-1, the same houses a town's lot names by v (PLAN-MODULAR-CITIES.md MC9)
-                'modVariants': int(spec.get('mod_variants') or 6),
+                'modVariants': int(mod_menu(spec)['n'] or spec.get('mod_variants') or 6),
+                'modOptions': mod_menu(spec)['options'],
             })
         cfg_path = os.path.join(td, 'glb_cfg.json')
         runner_path = os.path.join(td, 'glb_runner.js')

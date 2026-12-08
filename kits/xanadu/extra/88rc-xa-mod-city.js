@@ -15,6 +15,22 @@
      XMODCITY.check(lot, pick)               what is wrong with a pick on a lot (a modular key on a lot that takes no house, a yard
                                              with no trade, a key the page lacks): [] when nothing is
      XMODCITY.DISTINCT                       the fixed defs by wealth with their weights
+     XMODCITY.tradeOf(t)                     the XMOD yard trade (XMOD.TRADES) for a lot's trade: t a census trade (XA_TRADES' `trade`,
+                                             CENSUS_TRADE), a good a town makes (MAKE_TRADE) or a lake town's key (LAKE_TRADE),
+                                             else null (a trade with no yard: the lot takes the plain house)
+     XMODCITY.lakeTemples(towns, o)          the Orders' temples round one lake (section 2.7; the owner, 2026-12-07: one temple of each
+                                             Order a lake, scattered among its towns, the Orders' monasteries not counted):
+                                             [{id, town, order, tier, seed}], one entry an Order
+       towns: [{key, brg (degrees from the lake's centre), people}]; o: lake (the id's prefix), world, orders (default ORDERS,
+       XORDER.list's keys), affinity ({order: [town keys]}: an Order goes to one of these when it can, proposed, the owner's to
+       strike), chapelUnder (2000: a town smaller takes the chapel tier, else 'temple')
+       The towns are walked by bearing from a seeded start, the temples spaced evenly, so with at least twice as many towns as
+       Orders no two stand in neighbouring towns; with fewer towns than Orders a town takes two before any takes three. The
+       Orders are dealt in a seeded order, then swapped toward their affinities (spacing wins over an affinity: two affinity
+       towns side by side cannot both have their Order). The seed of each temple is its id's (<lake>/<order>), not its town's:
+       a temple moved to another town by an edit of the lake keeps its own building.
+     XMODCITY.lakeCheck(temples, towns, o)   what is wrong with a lake's temples: an Order missing or twice, a town not of the
+                                             lake, a town over its share, neighbours where the lake has room: [] when nothing is
    The distinct weights are a hand table (section 3, item 3): high (3) for the defs no modular frame imitates (the Andean
    houses and their cholet paint, the Turkish timber houses, the Palopo twins, the haveli and the hand-composed rich houses),
    plain (1) for the plain blocks, low (0.5) for what a modular frame does imitate (xa_mid_d's roof court and rabsel, the
@@ -64,6 +80,66 @@ const XMODCITY=(function(){
   if(p.modular){const H=house(p);if(H){for(const s of Object.keys(H.slots))if(s.startsWith('yard.')&&!H.frame.trade){bad.push(lot.id+': a yard with no trade');break;}
    for(const v of XM().validate(H))bad.push(lot.id+': '+v);}}
   return bad;}
- return{lotSeed,lotPick,dims,houseId,house,check,fixedMenu,DISTINCT,DIMS,SMALL,MENU_BASE,idHash};
+ /* the yard trades (XMOD.TRADES) by census trade, by good and by lake town (MC2's "not done": XA_TRADES mapped on to XMOD's).
+    A census trade with no yard of its own (the shop, the guard, the clerk) is not listed: tradeOf gives null */
+ const CENSUS_TRADE={'weavers and dyers':'weaver','fishers':'fisher','farmhands and ploughmen':'farmer','orchardmen':'gardener',
+  'dairymen':'herder','swineherds and duck keepers':'herder','shrine keepers':'devout','monks and lay brothers':'devout'};
+ const MAKE_TRADE={fish:'fisher',grain:'farmer',fruit:'gardener',tea:'gardener',saffron:'gardener',cacao:'gardener',
+  pottery:'potter',brocade:'weaver',mats:'weaver',silk:'silk',honey:'beekeeper',dairy:'herder',dye:'dyer'};
+ /* the lake towns (XAN_TUNE.lake keys; their PLAN.md trades): the fishing towns make no listed good (their fish is the lake's
+    fishK), the dyers are the dyer's; sulfur, stone and the hulls take no yard (their works are the town's landmark) */
+ const LAKE_TRADE={'alph-head':'farmer','hot-bath':null,'tea-terraces':'gardener','pottery':'potter','saffron':'gardener',
+  'weaver':'weaver','boatyard':null,'garden':'gardener','quarry':null,'orchard':'gardener','lotus':'weaver','fish-market':'fisher',
+  'stack':'fisher','hive':'beekeeper','mulberry':'silk','net':'fisher','cocoa':'gardener','mouth':'fisher','old-thalaba':'fisher',
+  'dyer':'dyer'};
+ function tradeOf(t){if(t==null)return null;
+  if(typeof t==='object'){/* a town's make: the good with the most kilograms that has a yard */
+   let best=null,bk=-1;for(const g in t){const tr=MAKE_TRADE[g];if(tr&&(+t[g]||0)>bk){bk=+t[g]||0;best=tr;}}return best;}
+  const k=String(t);return CENSUS_TRADE[k]||MAKE_TRADE[k]||(k in LAKE_TRADE?LAKE_TRADE[k]:null);}
+ /* the eight Orders, spoke order (88v XORDER.list; copied so this file stands alone in a test, held equal there) */
+ const ORDERS=['crimson','saffron','gold','green','turquoise','blue','violet','white'];
+ function lakeTemples(towns,o){o=o||{};const lake=String(o.lake==null?'lake':o.lake),world=o.world|0;
+  const orders=(o.orders||ORDERS).slice(),aff=o.affinity||{},under=o.chapelUnder==null?2000:o.chapelUnder;
+  const T=towns.slice().sort((a,b)=>(a.brg-b.brg)||(a.key<b.key?-1:1)),n=T.length,k=orders.length;
+  if(!n||!k)return[];
+  const base=lotSeed(world,lake+'/temples'),start=Math.floor(KMH.u(base,'start',0)*n);
+  /* the places: k slots spaced n/k apart from the start (a town at most ceil(k/n) times, filled round the lake in turn) */
+  const at=[];for(let i=0;i<k;i++)at.push((start+Math.floor(i*n/k))%n);
+  /* the Orders dealt in a seeded order (Fisher-Yates on the lake's seed) */
+  const deal=orders.slice();for(let i=deal.length-1;i>0;i--){const j=Math.floor(KMH.u(base,'deal',i)*(i+1));const t=deal[i];deal[i]=deal[j];deal[j]=t;}
+  /* affinities: an Order whose town is a slot takes it (a swap); else, when a town is free of temples and holds no fixed Order, the
+     slot nearest it by bearing moves there if that keeps the spacing (no neighbour of another slot, when the lake allows) */
+  const fixed=new Set();
+  const gap=(a,b)=>{const d=Math.abs(a-b)%n;return Math.min(d,n-d);};
+  const roomy=n>=2*k;
+  for(const ord of orders){const want=(aff[ord]||[]).map(key=>T.findIndex(t=>t.key===key)).filter(i=>i>=0);if(!want.length)continue;
+   const cur=deal.indexOf(ord);
+   let si=-1;for(let s=0;s<k;s++)if(want.indexOf(at[s])>=0&&!fixed.has(s)){si=s;break;}
+   if(si<0){for(const w of want){if(at.indexOf(w)>=0)continue;
+     let best=-1,bd=1e9;for(let s=0;s<k;s++){if(fixed.has(s))continue;const d=gap(at[s],w);if(d<bd){bd=d;best=s;}}
+     if(best<0)continue;
+     const trial=at.slice();trial[best]=w;
+     if(roomy){let fine=true;
+      /* a neighbour of the new place steps one town further away when it is free to and the spacing holds after */
+      for(let s=0;s<k&&fine;s++){if(s===best||gap(trial[s],w)>=2)continue;
+       if(fixed.has(s)){fine=false;break;}
+       const d=((trial[s]-w)%n+n)%n<=n/2?1:-1,q=((trial[s]+d)%n+n)%n;
+       if(trial.some((p,r)=>r!==s&&gap(p,q)<2))fine=false;else trial[s]=q;}
+      if(!fine)continue;}
+     at.splice(0,k,...trial);si=best;break;}}
+   if(si<0)continue;
+   const t=deal[si];deal[si]=ord;deal[cur]=t;fixed.add(si);}
+  return deal.map((ord,s)=>{const town=T[at[s]],id=lake+'/'+ord;
+   return{id,town:town.key,order:ord,tier:(town.people|0)<under?'chapel':'temple',seed:lotSeed(world,id)};});}
+ function lakeCheck(list,towns,o){o=o||{};const orders=o.orders||ORDERS,bad=[],n=towns.length,k=orders.length;
+  for(const ord of orders){const c=list.filter(e=>e.order===ord).length;if(c!==1)bad.push(ord+': '+c+' temples');}
+  for(const e of list)if(orders.indexOf(e.order)<0)bad.push(e.id+': no Order '+e.order);
+  const T=towns.slice().sort((a,b)=>(a.brg-b.brg)||(a.key<b.key?-1:1)),ix=key=>T.findIndex(t=>t.key===key),per={};
+  for(const e of list){if(ix(e.town)<0)bad.push(e.id+': '+e.town+' is not a town of the lake');per[e.town]=(per[e.town]||0)+1;}
+  for(const t in per)if(per[t]>Math.ceil(k/Math.max(1,n)))bad.push(t+': '+per[t]+' temples');
+  if(n>=2*k){const P=list.map(e=>ix(e.town)).sort((a,b)=>a-b);
+   for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],d=((b-a)%n+n)%n;if(d<2&&P.length>1)bad.push('neighbours: '+T[a].key+', '+T[b].key);}}
+  return bad;}
+ return{lotSeed,lotPick,dims,houseId,house,check,fixedMenu,lakeTemples,lakeCheck,ORDERS,tradeOf,CENSUS_TRADE,MAKE_TRADE,LAKE_TRADE,DISTINCT,DIMS,SMALL,MENU_BASE,idHash};
 })();
 if(typeof module!=='undefined')module.exports=XMODCITY;
