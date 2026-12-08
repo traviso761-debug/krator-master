@@ -37,6 +37,10 @@
    "_why": "69e6: 23 planned, 22 cut, 1 uncut: xa_fort_march's keep, on no hollow face (2026-12-07).",
    "vauto": 1
   },
+  "azure-dream.html": {
+   "_why": "the Qiblai cutter's own count (the monastery fixes, 759e55116's line): 9 planned, 7 cut, 2 uncut, each 'a face of kit #<n> crosses the doorway, not parallel to it': qb_workshop's street door at (154, -28.3) and qb_ix_assembly.0 at (0, -252.25) (2026-12-08, on claude/asbuilt-checks-2).",
+   "qiblai": 2
+  },
   "tempest.html": {
    "_why": "69e6: 93 planned, 92 cut, 1 uncut: xa_tempest_outer's utse, on no hollow face (2026-12-07).",
    "vauto": 1
