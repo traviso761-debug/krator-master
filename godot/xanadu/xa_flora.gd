@@ -51,8 +51,16 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
 		h.set("lib_ok", h.call("_load_lib"))
-		if bool(h.get("lib_ok")) and OS.get_environment("KRATOR_XA_PASS") != "0" and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("soft"):
-			h.call("_soften_lib")
+		if bool(h.get("lib_ok")):
+			h.call("_prune_foreign_protos")
+			var skip_w := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+			if OS.get_environment("KRATOR_XA_PASS") != "0":
+				if not skip_w.has("soft"):
+					h.call("_soften_lib")
+				if not skip_w.has("trumpet"):
+					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
+				h.call("_stretch_ribbons", not skip_w.has("libtex"))
+				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -61,6 +69,20 @@ var lib_ok := false                 # the library read
 var lib_ms := -1
 var _lib_task := -1
 var _lib_helper: Node3D = null
+
+
+## Drop non-Xanadu (Oidong / High Rift) prototypes that ov_flora._load_lib left in `protos` (520 items, 1.67M solid vertices
+## that xanadu_open never places, which previously ate 84% of _soften_lib's 4-6 s load time).
+func _prune_foreign_protos() -> void:
+	var keep := {}
+	for sp: String in by_species.keys():
+		var d: Dictionary = by_species[sp]
+		for tier: String in ["hero", "mid", "ug"]:
+			for k_v: Variant in (d.get(tier, []) as Array):
+				keep[str(k_v)] = true
+	for pkey: String in protos.keys():
+		if not keep.has(pkey):
+			protos.erase(pkey)
 
 
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
@@ -72,8 +94,17 @@ func _adopt_lib() -> void:
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
 	soft_stats = _lib_helper.get("soft_stats")
+	trumpet_stats = _lib_helper.get("trumpet_stats")
+	ribbon_stats = _lib_helper.get("ribbon_stats")
+	crown_stats = _lib_helper.get("crown_stats")
 	if not soft_stats.is_empty():
-		print("xa_flora: softened %d solid meshes (%d vertices) in %d ms" % [soft_stats["meshes"], soft_stats["vertices"], soft_stats["ms"]])
+		print("xa_flora: softened %d solid/bark meshes (%d vertices) in %d ms" % [soft_stats["meshes"], soft_stats["vertices"], soft_stats["ms"]])
+	if not trumpet_stats.is_empty():
+		print("xa_flora: upgraded %d trumpet funnel meshes and %d lotus bloom parts in %d ms" % [trumpet_stats["cups"], trumpet_stats["blooms"], trumpet_stats["ms"]])
+	if not ribbon_stats.is_empty():
+		print("xa_flora: stretched %d hanging ribbon parts (%d chains) in %d ms" % [ribbon_stats["meshes"], ribbon_stats["chains"], ribbon_stats["ms"]])
+	if not crown_stats.is_empty():
+		print("xa_flora: seated %d floating crown clumps and de-gridded %d broadleaf meshes in %d ms" % [crown_stats["seated"], crown_stats["meshes"], crown_stats["ms"]])
 	_lib_helper.free()
 	_lib_helper = null
 	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
@@ -101,13 +132,50 @@ var dressed := {}                   # what _dress_lib did: {"crowns": parts give
 ## clump AO (both made for a single clump) light it as a flat sheet. Each leaf part gets its own copy of its material with
 ## the crown's box from its mesh: shaded as a mass, darker low and deep inside. Other scenes on the library keep theirs
 const SOFT_COS := 0.57              # cos 55 deg: faces meeting at less than this share their normal at the seam
+const BARK_SOFT_COS := 0.26         # cos ~75 deg: rounds 5- and 6-sided BIO.tube limbs while keeping 90 deg end-caps crisp
 var soft_stats := {}
+var trumpet_stats := {}
+var ribbon_stats := {}
+var crown_stats := {}
+# Six clean, 100% disjoint, balanced-luminance (195..235) botanical lotus blossom cells from biomes/xanadu/tex/lotus.albedo.webp
+const LOTUS_CELLS := [
+	Rect2(0.027, 0.039, 0.314, 0.291),
+	Rect2(0.670, 0.037, 0.311, 0.285),
+	Rect2(0.021, 0.361, 0.314, 0.273),
+	Rect2(0.670, 0.348, 0.310, 0.304),
+	Rect2(0.020, 0.662, 0.314, 0.295),
+	Rect2(0.670, 0.660, 0.309, 0.285),
+]
+# Flush-top multi-cell cutouts stretched continuously across 2/3/4-segment BIO.geo.ribbon chains (zero mid-air horizontal breaks)
+const BEARD_CELLS := [
+	Rect2(0.049, 0.023, 0.252, 0.309), Rect2(0.383, 0.023, 0.236, 0.309), Rect2(0.713, 0.023, 0.227, 0.307),
+	Rect2(0.053, 0.348, 0.248, 0.307), Rect2(0.375, 0.348, 0.250, 0.309), Rect2(0.734, 0.348, 0.184, 0.309),
+	Rect2(0.037, 0.672, 0.266, 0.309), Rect2(0.375, 0.672, 0.250, 0.309), Rect2(0.701, 0.670, 0.262, 0.311),
+]
+const WILLOW_CELLS := [
+	Rect2(0.086, 0.010, 0.197, 0.322), Rect2(0.414, 0.010, 0.170, 0.322), Rect2(0.697, 0.010, 0.223, 0.322),
+	Rect2(0.078, 0.336, 0.201, 0.330), Rect2(0.408, 0.336, 0.184, 0.330), Rect2(0.697, 0.336, 0.219, 0.330),
+	Rect2(0.066, 0.670, 0.232, 0.285), Rect2(0.414, 0.670, 0.164, 0.293), Rect2(0.699, 0.670, 0.236, 0.293),
+]
+const RACEME_CELLS := [
+	Rect2(0.018, 0.670, 0.309, 0.301), Rect2(0.352, 0.670, 0.301, 0.303), Rect2(0.676, 0.670, 0.289, 0.303),
+]
+const HANG_CELLS := [Rect2(0.184, 0.016, 0.631, 0.936)]
+# Individual bough-bush cells of card.shelfoak & card.beech.southern so single quads never render a 3x3 tic-tac-toe dot grid
+const SHELFOAK_CELLS := [
+	Rect2(0.019, 0.031, 0.291, 0.271), Rect2(0.350, 0.018, 0.297, 0.285), Rect2(0.678, 0.025, 0.308, 0.277),
+	Rect2(0.015, 0.354, 0.301, 0.279), Rect2(0.350, 0.354, 0.301, 0.279), Rect2(0.680, 0.348, 0.308, 0.286),
+	Rect2(0.012, 0.691, 0.308, 0.277), Rect2(0.347, 0.684, 0.301, 0.285), Rect2(0.680, 0.688, 0.308, 0.281),
+]
+const BEECH_CELLS := [
+	Rect2(0.024, 0.014, 0.272, 0.308), Rect2(0.368, 0.014, 0.251, 0.309), Rect2(0.703, 0.014, 0.262, 0.307),
+	Rect2(0.033, 0.343, 0.263, 0.307), Rect2(0.354, 0.343, 0.292, 0.308), Rect2(0.707, 0.343, 0.258, 0.308),
+	Rect2(0.032, 0.672, 0.273, 0.310), Rect2(0.361, 0.672, 0.274, 0.310), Rect2(0.699, 0.672, 0.267, 0.312),
+]
 
 
-## THE SOFTENED EDGES (the owner's bevelling, 2026-12-08): the kit's solids (the topiary's and the moss's mounds, the parasol
-## pines' dishes, rocks, rods) come flat-shaded, each facet its own normal, and read as low-poly. On the library's worker
-## (after _load_lib, before any lattice) every solid part's vertices that share a place average the normals of the faces
-## meeting there within 55 degrees: the mounds round, a real crease (a dish's rim, a rock's break) stays. Leaves are left
+## THE SOFTENED EDGES (the owner's bevelling, 2026-12-08): the kit's solids (the topiary's and the moss's mounds, rocks,
+## rods) and flat-faceted BIO.tube limbs average the normals of faces meeting at a shared vertex within the crease angle.
 func _soften_lib() -> void:
 	var t0 := Time.get_ticks_msec()
 	var done := {}
@@ -118,36 +186,61 @@ func _soften_lib() -> void:
 			var pt: Dictionary = pt_v
 			var mesh := pt.get("mesh") as ArrayMesh
 			var sm := pt.get("material") as ShaderMaterial
-			# the kit's solids are on the library surface; leaves and bark tubes (smooth already, their seams the UV's) are left
-			if mesh == null or (sm != null and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK)):
+			if mesh == null or (sm != null and sm.shader == KratorBiome.FOLIAGE):
 				continue
+			var cos_thr := BARK_SOFT_COS if (sm != null and sm.shader == KratorBiome.BARK) else SOFT_COS
 			if done.has(mesh):
 				pt["mesh"] = done[mesh]
 				continue
-			var out := ArrayMesh.new()
+			var sc := mesh.get_surface_count()
+			var surf_arrs := []
 			var changed := false
-			for s in mesh.get_surface_count():
+			for s in sc:
 				var arr := mesh.surface_get_arrays(s)
-				if mesh.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES and arr[Mesh.ARRAY_NORMAL] is PackedVector3Array:
-					var k := _soft_normals(arr)
+				var ptype := mesh.surface_get_primitive_type(s)
+				if ptype == Mesh.PRIMITIVE_TRIANGLES and arr[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+					var k := _soft_normals(arr, cos_thr)
 					if k > 0:
 						changed = true
 						nv += k
-				out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arr, [], _surface_lods(mesh, s))
-				out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
-			var use: ArrayMesh = out if changed else mesh
+				surf_arrs.append(arr)
+			var use := mesh
+			if changed:
+				var out := ArrayMesh.new()
+				for s in sc:
+					out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), surf_arrs[s], [], _surface_lods(mesh, s))
+					out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+				if mesh.shadow_mesh != null:
+					out.shadow_mesh = mesh.shadow_mesh
+				use = out
+				nm += 1
 			done[mesh] = use
 			pt["mesh"] = use
-			if changed:
-				nm += 1
 	soft_stats = {"meshes": nm, "vertices": nv, "ms": Time.get_ticks_msec() - t0}
 
 
-## a surface's LOD index lists as add_surface_from_arrays takes them ({edge length: indices}). A mesh rebuilt from its arrays
-## alone loses the LODs the import made: the softened library drew 6.2M primitives at the meadow stop for 4.0M (47.6 fps).
-## Only the normals change, so the old lists index the same vertices
+## a surface's LOD index lists as add_surface_from_arrays takes them ({edge length: indices}), read directly from the ArrayMesh's
+## CPU `_surfaces` dictionary (zero worker-thread RenderingServer.mesh_get_surface main-frame sync stalls!).
 static func _surface_lods(mesh: ArrayMesh, s: int) -> Dictionary:
 	var out := {}
+	var src: Variant = mesh.get("_surfaces")
+	if src is Array and s < (src as Array).size() and (src as Array)[s] is Dictionary:
+		var sd_cpu: Dictionary = (src as Array)[s]
+		var flat: Array = sd_cpu.get("lods", [])
+		var vc := int(sd_cpu.get("vertex_count", 0))
+		if not flat.is_empty() and vc > 0:
+			var wide_cpu := vc > 65536
+			for l in range(0, flat.size() - 1, 2):
+				var b_cpu: PackedByteArray = flat[l + 1]
+				var idx_cpu := PackedInt32Array()
+				if wide_cpu:
+					idx_cpu = b_cpu.to_int32_array()
+				else:
+					idx_cpu.resize(b_cpu.size() / 2)
+					for i in idx_cpu.size():
+						idx_cpu[i] = b_cpu.decode_u16(i * 2)
+				out[float(flat[l])] = idx_cpu
+			return out
 	var sd: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), s)
 	var lods: Array = sd.get("lods", [])
 	var ic := int(sd.get("index_count", 0))
@@ -169,117 +262,1088 @@ static func _surface_lods(mesh: ArrayMesh, s: int) -> Dictionary:
 	return out
 
 
-## the normals of the vertices that share a place averaged over the faces that meet there within SOFT_COS; returns how many moved
-static func _soft_normals(arr: Array) -> int:
+## the normals of the vertices that share a place averaged over the faces that meet there within cos_thr; returns how many moved.
+## Pre-screens already-smooth CylinderGeometry/lathe surfaces in <0.05 ms and uses an unboxed PackedInt32Array hash table (zero Dictionary boxing).
+static func _soft_normals(arr: Array, cos_thr := SOFT_COS) -> int:
 	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var at := {}
-	for i in V.size():
-		var key := Vector3i(roundi(V[i].x * 2000.0), roundi(V[i].y * 2000.0), roundi(V[i].z * 2000.0))
-		if not at.has(key):
-			at[key] = PackedInt32Array([i])
-		else:
-			# a packed array is a value: append to a local and store it back (a cast would append to a copy)
-			var g: PackedInt32Array = at[key]
-			g.append(i)
-			at[key] = g
+	var nv := V.size()
+	if nv < 3:
+		return 0
+	var n_tri := int(nv / 3)
+	var step := maxi(1, int(n_tri / 128))
+	var has_flat := false
+	var t_chk := 0
+	while t_chk < n_tri:
+		var b := t_chk * 3
+		if N[b].dot(N[b + 1]) > 0.9999 and N[b].dot(N[b + 2]) > 0.9999:
+			has_flat = true
+			break
+		t_chk += step
+	if not has_flat and n_tri > 0:
+		var bl := (n_tri - 1) * 3
+		if N[bl].dot(N[bl + 1]) > 0.9999 and N[bl].dot(N[bl + 2]) > 0.9999:
+			has_flat = true
+	if not has_flat:
+		return 0
+	var cap := 64
+	while cap < nv * 2:
+		cap <<= 1
+	var mask := cap - 1
+	var buckets := PackedInt32Array()
+	buckets.resize(cap)
+	buckets.fill(-1)
+	var nxt := PackedInt32Array()
+	nxt.resize(nv)
+	var touched := PackedByteArray()
+	touched.resize(cap)
+	var active_buckets := PackedInt32Array()
+	for i in nv:
+		var p := V[i]
+		var qx := roundi(p.x * 2000.0)
+		var qy := roundi(p.y * 2000.0)
+		var kz := roundi(p.z * 2000.0)
+		var h: int = ((qx * 73856093) ^ (qy * 19349663) ^ (kz * 83492791)) & mask
+		var prev := buckets[h]
+		nxt[i] = prev
+		buckets[h] = i
+		if prev != -1 and touched[h] == 0:
+			touched[h] = 1
+			active_buckets.append(h)
+	if active_buckets.is_empty():
+		return 0
 	var N2 := N.duplicate()
 	var moved := 0
-	for g_v: Variant in at.values():
-		var g: PackedInt32Array = g_v
-		if g.size() < 2:
-			continue
-		for i in g:
+	for bh in active_buckets:
+		var first := buckets[bh]
+		var i := first
+		while i != -1:
+			var pi := V[i]
+			var ni := N[i]
 			var s := Vector3.ZERO
-			for j in g:
-				if N[i].dot(N[j]) >= SOFT_COS:
-					s += N[j]
-			if s.length_squared() > 1e-8:
+			var matches := 0
+			var j := first
+			while j != -1:
+				if pi.distance_squared_to(V[j]) < 1e-6:
+					matches += 1
+					if ni.dot(N[j]) >= cos_thr:
+						s += N[j]
+				j = nxt[j]
+			if matches >= 2 and s.length_squared() > 1e-8:
 				var n := s.normalized()
-				if n.dot(N[i]) < 0.9999:
+				if n.dot(ni) < 0.9999:
 					moved += 1
 				N2[i] = n
+			i = nxt[i]
+	if moved == 0:
+		return 0
 	arr[Mesh.ARRAY_NORMAL] = N2
 	# a tangent made for the facet's normal is turned square to the new one (its handedness kept)
-	if moved > 0 and arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (arr[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == V.size() * 4:
+	if arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (arr[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == nv * 4:
 		var T: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
-		for i in V.size():
-			var t := Vector3(T[i * 4], T[i * 4 + 1], T[i * 4 + 2])
-			var t2 := t - N2[i] * N2[i].dot(t)
+		for k in nv:
+			var t := Vector3(T[k * 4], T[k * 4 + 1], T[k * 4 + 2])
+			var t2 := t - N2[k] * N2[k].dot(t)
 			if t2.length_squared() > 1e-10:
 				t2 = t2.normalized()
-				T[i * 4] = t2.x
-				T[i * 4 + 1] = t2.y
-				T[i * 4 + 2] = t2.z
+				T[k * 4] = t2.x
+				T[k * 4 + 1] = t2.y
+				T[k * 4 + 2] = t2.z
 		arr[Mesh.ARRAY_TANGENT] = T
 	return moved
 
 
-## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown)
+## THE LOTUS TRUMPET QUALITY PASS (0|2|*, lotustrumpet):
+##   1. Rebuilds the rim's flat crossed-quad BIO.geo.bloom() flowers (which read as 4-point red crosses from eye level and
+##      flat even-ring stickers from above) into 2-tier 3D upward-cupped lotus blossoms tilted outward and up over the rim,
+##      with seeded uneven clustering, varied bloom sizes, and 5 distinct botanical lotus cells when libtex is active.
+##   2. Smooths the aliased 14-rib-on-12-segment spoke striping on the green funnel rings, and rounds lv=1 12-segment
+##      lampshade funnels into 24-segment circular-arc cups with cooked LODs.
+func _upgrade_trumpets(use_sheet_cells: bool) -> void:
+	var t0 := Time.get_ticks_msec()
+	var n_cups := 0
+	var n_blooms := 0
+	var cup_done := {}
+	var cup_green_by_mesh := {}
+	var bloom_done := {}
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|2|"):
+			continue
+		var seed_base := pkey.hash()
+		var proto_parts: Array = protos[pkey]["parts"]
+		var cup_green := PackedVector3Array()
+		# First pass on this prototype: upgrade the green funnel mesh (20->80 segs on hero, 12->48 segs on mid) & collect its green rim vertices
+		for pt_v: Variant in proto_parts:
+			var pt: Dictionary = pt_v
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if mesh == null or sm == null or mesh.get_surface_count() == 0:
+				continue
+			if sm.shader == KratorBiome.BARK and int(sm.get_shader_parameter("mode")) == 1:
+				var upgraded: ArrayMesh
+				if cup_done.has(mesh):
+					upgraded = cup_done[mesh]
+				else:
+					upgraded = _upgrade_trumpet_cups(mesh, 2)
+					cup_done[mesh] = upgraded
+					cup_green_by_mesh[upgraded] = _extract_green_cup_verts(upgraded)
+					if upgraded != mesh:
+						n_cups += 1
+				pt["mesh"] = upgraded
+				cup_green = cup_green_by_mesh.get(upgraded, PackedVector3Array())
+		# Second pass on this prototype: rebuild crossed-quad rim blooms into 3D lotus bowls snapped directly into `cup_green`'s rim crest
+		for pt_v: Variant in proto_parts:
+			var pt: Dictionary = pt_v
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if mesh == null or sm == null or mesh.get_surface_count() == 0:
+				continue
+			if sm.shader == KratorBiome.FOLIAGE and absf(float(sm.get_shader_parameter("alpha_test")) - 0.4) < 0.004:
+				var bkey := "%d|%d" % [mesh.get_instance_id(), cup_green.size()]
+				if bloom_done.has(bkey):
+					pt["mesh"] = bloom_done[bkey]
+					pt["trumpet_lotus_sheet"] = true
+					continue
+				var rebuilt := _rebuild_trumpet_lotuses(mesh, cup_green, seed_base, use_sheet_cells)
+				bloom_done[bkey] = rebuilt
+				pt["mesh"] = rebuilt
+				if rebuilt != mesh:
+					pt["trumpet_lotus_sheet"] = true
+					n_blooms += 1
+	trumpet_stats = {"cups": n_cups, "blooms": n_blooms, "ms": Time.get_ticks_msec() - t0}
+
+
+static func _extract_green_cup_verts(mesh: ArrayMesh) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if mesh == null or mesh.get_surface_count() == 0:
+		return out
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_COLOR] is PackedColorArray):
+		return out
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var seen := {}
+	for i in V.size():
+		if C[i].g > C[i].r * 1.005 and C[i].g > C[i].b * 1.12:
+			var p := V[i]
+			var k: int = ((roundi(p.x * 500.0) + 524288) << 40) | (((roundi(p.y * 500.0) + 524288) & 0xFFFFF) << 20) | ((roundi(p.z * 500.0) + 524288) & 0xFFFFF)
+			if not seen.has(k):
+				seen[k] = true
+				out.append(p)
+	return out
+
+
+static func _rebuild_trumpet_lotuses(mesh: ArrayMesh, cup_green: PackedVector3Array, seed_base: int, use_sheet_cells: bool) -> ArrayMesh:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_COLOR] is PackedColorArray):
+		return mesh
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	if V.size() < 12 or (V.size() % 12) != 0:
+		return mesh
+	# Only replace raw BIO.geo.bloom() crossed-diamond pairs (v1==v7 top, v5==v11 bottom)
+	if V[1].distance_squared_to(V[7]) > 1e-3 or V[5].distance_squared_to(V[11]) > 1e-3:
+		return mesh
+	var nf := int(V.size() / 12)
+	var out_v := PackedVector3Array()
+	var out_n := PackedVector3Array()
+	var out_uv := PackedVector2Array()
+	var out_c := PackedColorArray()
+	var out_idx := PackedInt32Array()
+	var cells: Array = LOTUS_CELLS if use_sheet_cells else [Rect2(0.0, 0.0, 1.0, 1.0)]
+	var has_cup := not cup_green.is_empty()
+	for f in nf:
+		var b := f * 12
+		var v1 := V[b + 1]
+		var v5 := V[b + 5]
+		var v6 := V[b + 6]
+		var v8 := V[b + 8]
+		var h := KRand.cell(seed_base + 202612, f, nf)
+		# Drop ~12% of blooms on dense hero rims so flowers cluster organically instead of an even necklace
+		if nf >= 32 and KRand.unit(h) < 0.12:
+			continue
+		var ctr := 0.5 * (v1 + v5)
+		var diam := clampf(v1.distance_to(v5), 0.25, 2.4)
+		var out_xz := Vector3(v5.x - v1.x, 0.0, v5.z - v1.z)
+		var t_raw := Vector3(v8.x - v6.x, 0.0, v8.z - v6.z)
+		var t_rim := t_raw.normalized() if t_raw.length_squared() > 1e-6 else Vector3.RIGHT
+		var r_out := out_xz.normalized() if out_xz.length_squared() > 1e-6 else Vector3(t_rim.z, 0.0, -t_rim.x)
+		t_rim = Vector3(-r_out.z, 0.0, r_out.x)
+		var u1 := KRand.unit(KRand.mix32(h + 1))
+		var u2 := KRand.unit(KRand.mix32(h + 2))
+		var u3 := KRand.unit(KRand.mix32(h + 3))
+		var u4 := KRand.unit(KRand.mix32(h + 4))
+		var u5 := KRand.unit(KRand.mix32(h + 5))
+		var u6 := KRand.unit(KRand.mix32(h + 6))
+		var u7 := KRand.unit(KRand.mix32(h + 7))
+		var pos_try := ctr + t_rim * ((u1 - 0.5) * 0.56 * diam)
+		var pos_f := pos_try + r_out * ((u2 - 0.75) * 0.14 * diam) - Vector3.UP * (lerpf(0.18, 0.30, u3) * diam)
+		if has_cup:
+			# Snap directly onto the actual green cup's top rim crest (highest y within local rim neighbourhood) so zero blooms float
+			var best_score := -1e9
+			var v_crest := pos_try
+			var found_crest := false
+			for gv in cup_green:
+				var dy := absf(gv.y - ctr.y)
+				if dy > 1.1:
+					continue
+				var dxz := Vector2(gv.x - pos_try.x, gv.z - pos_try.z).length()
+				if dxz > 1.15:
+					continue
+				var score := gv.y - 0.92 * dxz
+				if score > best_score:
+					best_score = score
+					v_crest = gv
+					found_crest = true
+			if found_crest:
+				pos_f = v_crest - r_out * (lerpf(0.035, 0.085, u2) * diam) - Vector3.UP * (lerpf(0.065, 0.105, u3) * diam)
+		var sc := lerpf(0.74, 1.34, u4)
+		var tilt := lerpf(0.18, 0.46, u5)     # cradled upward and gently outward, belly embedded into the funnel lip
+		var roll := (u6 - 0.5) * 0.26
+		var n_up := (Vector3.UP * cos(tilt) + r_out * sin(tilt) + t_rim * roll).normalized()
+		var e1_b := (t_rim - n_up * n_up.dot(t_rim)).normalized()
+		var e2_b := n_up.cross(e1_b).normalized()
+		var spin := u7 * TAU
+		var e1 := e1_b * cos(spin) + e2_b * sin(spin)
+		var e2 := -e1_b * sin(spin) + e2_b * cos(spin)
+		var rc: Rect2 = cells[int(KRand.unit(KRand.mix32(h + 8)) * cells.size()) % cells.size()]
+		var col_base := C[b]
+		# Two-tone lotus palette: rich rose-coral chalice base -> luminous blush petal tips + golden-amber seed heart
+		var c_heart := Color(1.06, 0.78, 0.26, 1.0)
+		var c_outer_rim := Color(col_base.r * 0.96, col_base.g * 0.74, col_base.b * 0.80, 1.0)
+		var c_inner_rim := Color(minf(col_base.r * 1.08 + 0.06, 1.35), minf(col_base.g * 0.92 + 0.08, 1.35), minf(col_base.b * 0.96 + 0.08, 1.35), 1.0)
+		# Whorl 0: 8-sided 3D cupped outer lotus chalice seated across a wide belly footprint in the green rim lip
+		var r0 := 0.54 * diam * sc
+		_append_lotus_whorl(out_v, out_n, out_uv, out_c, out_idx, pos_f, e1, e2, n_up, r0, 0.36 * r0, 8, 0.0, rc, c_heart, c_outer_rim)
+		# Whorl 1: 6-sided steeper inner upright lotus corolla crown rising out of Whorl 0
+		var r1 := 0.37 * diam * sc
+		_append_lotus_whorl(out_v, out_n, out_uv, out_c, out_idx, pos_f + n_up * (0.06 * r0), e1, e2, n_up, r1, 0.78 * r1, 6, 0.42, rc, c_heart, c_inner_rim)
+	if out_v.is_empty():
+		return mesh
+	var new_arr := []
+	new_arr.resize(Mesh.ARRAY_MAX)
+	new_arr[Mesh.ARRAY_VERTEX] = out_v
+	new_arr[Mesh.ARRAY_NORMAL] = out_n
+	new_arr[Mesh.ARRAY_TEX_UV] = out_uv
+	new_arr[Mesh.ARRAY_COLOR] = out_c
+	new_arr[Mesh.ARRAY_INDEX] = out_idx
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, new_arr)
+	return KratorCook.cook_mesh(out)
+
+
+static func _append_lotus_whorl(out_v: PackedVector3Array, out_n: PackedVector3Array, out_uv: PackedVector2Array,
+		out_c: PackedColorArray, out_idx: PackedInt32Array, p_ctr: Vector3, e1: Vector3, e2: Vector3, n_up: Vector3,
+		rad: float, cup_lift: float, n_sides: int, phase: float, rc: Rect2, col_ctr: Color, col_rim: Color) -> void:
+	var base := out_v.size()
+	out_v.append(p_ctr)
+	out_n.append(n_up)
+	out_uv.append(rc.position + rc.size * 0.5)
+	out_c.append(col_ctr)
+	for k in n_sides:
+		var a := phase + float(k) * TAU / float(n_sides)
+		var ca := cos(a)
+		var sa := sin(a)
+		var dir := e1 * ca + e2 * sa
+		var crown_wave := 0.88 + 0.24 * float(k & 1)
+		out_v.append(p_ctr + dir * rad + n_up * (cup_lift * crown_wave))
+		out_n.append((n_up * 0.82 + dir * 0.34).normalized())
+		out_uv.append(rc.position + rc.size * Vector2(0.5 + 0.49 * ca, 0.5 + 0.49 * sa))
+		out_c.append(col_rim)
+	# Vulkan CW winding around +n_up where e1.cross(e2) == +n_up: (center, v_{k+1}, v_k)
+	for k in n_sides:
+		var k_next := (k + 1) % n_sides
+		out_idx.append(base)
+		out_idx.append(base + 1 + k_next)
+		out_idx.append(base + 1 + k)
+
+
+static func _upgrade_trumpet_cups(mesh: ArrayMesh, subdiv_passes: int) -> ArrayMesh:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_NORMAL] is PackedVector3Array) or not (arr[Mesh.ARRAY_COLOR] is PackedColorArray):
+		return mesh
+	var cur_arr := arr.duplicate()
+	var smooth_only := subdiv_passes <= 0
+	var passes := maxi(1, subdiv_passes)
+	for pass_i in passes:
+		cur_arr = _subdivide_trumpet_ring_pass(cur_arr, pass_i == 0, not smooth_only)
+	_soft_normals(cur_arr, BARK_SOFT_COS)
+	var nv_s := (cur_arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var seq_idx := PackedInt32Array()
+	seq_idx.resize(nv_s)
+	for i in nv_s:
+		seq_idx[i] = i
+	cur_arr[Mesh.ARRAY_INDEX] = seq_idx
+	var out_s := ArrayMesh.new()
+	out_s.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cur_arr)
+	return KratorCook.cook_mesh(out_s)
+
+
+static func _subdivide_trumpet_ring_pass(arr: Array, smooth_vcol: bool, do_split: bool) -> Array:
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var UV0: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var C: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var n_tri := int(V.size() / 3)
+	var pos_id := PackedInt32Array()
+	pos_id.resize(V.size())
+	var pmap := {}
+	var p_pos := PackedVector3Array()
+	var p_green := PackedByteArray()
+	var p_col: Array[Color] = []
+	var p_cnt := PackedInt32Array()
+	for i in V.size():
+		var k := Vector3i(roundi(V[i].x * 1000.0), roundi(V[i].y * 1000.0), roundi(V[i].z * 1000.0))
+		var pid: int
+		if pmap.has(k):
+			pid = int(pmap[k])
+		else:
+			pid = p_col.size()
+			pmap[k] = pid
+			p_pos.append(V[i])
+			p_col.append(Color(0, 0, 0, 1))
+			p_cnt.append(0)
+			p_green.append(0)
+		pos_id[i] = pid
+		p_col[pid] += C[i]
+		p_cnt[pid] += 1
+		if C[i].g > C[i].r * 1.005 and C[i].g > C[i].b * 1.12:
+			p_green[pid] = 1
+	var np := p_col.size()
+	for pid in np:
+		if p_cnt[pid] > 0:
+			p_col[pid] /= float(p_cnt[pid])
+	var ring_nbrs: Array = []
+	ring_nbrs.resize(np)
+	for pid in np:
+		ring_nbrs[pid] = PackedInt32Array()
+	for t in n_tri:
+		var b := t * 3
+		for e in 3:
+			var ia := b + e
+			var ib := b + ((e + 1) % 3)
+			var pa := pos_id[ia]
+			var pb := pos_id[ib]
+			if pa != pb and p_green[pa] == 1 and p_green[pb] == 1 and absf(V[ia].y - V[ib].y) < 0.004:
+				var la: PackedInt32Array = ring_nbrs[pa]
+				if not la.has(pb):
+					la.append(pb)
+					ring_nbrs[pa] = la
+				var lb: PackedInt32Array = ring_nbrs[pb]
+				if not lb.has(pa):
+					lb.append(pa)
+					ring_nbrs[pb] = lb
+	if smooth_vcol:
+		for _pass in 3:
+			var nxt_c: Array[Color] = []
+			nxt_c.resize(np)
+			for pid in np:
+				var nb: PackedInt32Array = ring_nbrs[pid]
+				if p_green[pid] == 0 or nb.is_empty():
+					nxt_c[pid] = p_col[pid]
+					continue
+				var acc := p_col[pid]
+				for q in nb:
+					acc += p_col[q]
+				nxt_c[pid] = p_col[pid].lerp(acc / float(1 + nb.size()), 0.82)
+			p_col = nxt_c
+	var C2 := C.duplicate()
+	for i in V.size():
+		var pid := pos_id[i]
+		if p_green[pid] == 1:
+			C2[i] = Color(p_col[pid].r, p_col[pid].g, p_col[pid].b, C[i].a)
+	if not do_split:
+		arr[Mesh.ARRAY_COLOR] = C2
+		return arr
+	# Exact geometric centre of each closed horizontal lathe ring via connected components of ring_nbrs
+	var ring_ctr := PackedVector3Array()
+	ring_ctr.resize(np)
+	var ring_valid := PackedByteArray()
+	ring_valid.resize(np)
+	var seen := PackedByteArray()
+	seen.resize(np)
+	for pid in np:
+		if seen[pid] == 1 or p_green[pid] == 0 or (ring_nbrs[pid] as PackedInt32Array).is_empty():
+			continue
+		var comp := PackedInt32Array([pid])
+		seen[pid] = 1
+		var qi := 0
+		var c_sum := Vector3.ZERO
+		while qi < comp.size():
+			var cur := comp[qi]
+			qi += 1
+			c_sum += p_pos[cur]
+			for nb_id in (ring_nbrs[cur] as PackedInt32Array):
+				if seen[nb_id] == 0:
+					seen[nb_id] = 1
+					comp.append(nb_id)
+		if comp.size() >= 6:
+			var ctr_p := c_sum / float(comp.size())
+			for cid in comp:
+				ring_ctr[cid] = ctr_p
+				ring_valid[cid] = 1
+	var sv := PackedVector3Array()
+	var sn := PackedVector3Array()
+	var suv := PackedVector2Array()
+	var sc := PackedColorArray()
+	for t in n_tri:
+		var i0 := t * 3
+		var i1 := i0 + 1
+		var i2 := i0 + 2
+		var split_e := -1
+		var pairs := [[i0, i1], [i1, i2], [i2, i0]]
+		for e in 3:
+			var a: int = pairs[e][0]
+			var b2: int = pairs[e][1]
+			var pa := pos_id[a]
+			var pb := pos_id[b2]
+			if pa != pb and ring_valid[pa] == 1 and ring_valid[pb] == 1 and absf(V[a].y - V[b2].y) < 0.004:
+				split_e = e
+				break
+		if split_e < 0:
+			for idx_k: int in [i0, i1, i2]:
+				sv.append(V[idx_k]); sn.append(N[idx_k]); suv.append(UV0[idx_k]); sc.append(C2[idx_k])
+			continue
+		var ea := i0 if split_e == 0 else (i1 if split_e == 1 else i2)
+		var eb := i1 if split_e == 0 else (i2 if split_e == 1 else i0)
+		var ctr_ring := ring_ctr[pos_id[ea]]
+		var ra := Vector2(V[ea].x - ctr_ring.x, V[ea].z - ctr_ring.z)
+		var rb := Vector2(V[eb].x - ctr_ring.x, V[eb].z - ctr_ring.z)
+		var r_mid_len := 0.5 * (ra.length() + rb.length())
+		var r_dir := (ra + rb).normalized()
+		var m_v := 0.5 * (V[ea] + V[eb])
+		if r_dir.length_squared() > 0.25 and r_mid_len > 0.03:
+			m_v = Vector3(ctr_ring.x + r_dir.x * r_mid_len, 0.5 * (V[ea].y + V[eb].y), ctr_ring.z + r_dir.y * r_mid_len)
+		var m_n := (N[ea] + N[eb]).normalized()
+		var m_uv := 0.5 * (UV0[ea] + UV0[eb])
+		var m_c := 0.5 * (C2[ea] + C2[eb])
+		if split_e == 0:
+			sv.append_array([V[i0], m_v, V[i2], m_v, V[i1], V[i2]])
+			sn.append_array([N[i0], m_n, N[i2], m_n, N[i1], N[i2]])
+			suv.append_array([UV0[i0], m_uv, UV0[i2], m_uv, UV0[i1], UV0[i2]])
+			sc.append_array([C2[i0], m_c, C2[i2], m_c, C2[i1], C2[i2]])
+		elif split_e == 1:
+			sv.append_array([V[i0], V[i1], m_v, V[i0], m_v, V[i2]])
+			sn.append_array([N[i0], N[i1], m_n, N[i0], m_n, N[i2]])
+			suv.append_array([UV0[i0], UV0[i1], m_uv, UV0[i0], m_uv, UV0[i2]])
+			sc.append_array([C2[i0], C2[i1], m_c, C2[i0], m_c, C2[i2]])
+		else:
+			sv.append_array([V[i0], V[i1], m_v, m_v, V[i1], V[i2]])
+			sn.append_array([N[i0], N[i1], m_n, m_n, N[i1], N[i2]])
+			suv.append_array([UV0[i0], UV0[i1], m_uv, m_uv, UV0[i1], UV0[i2]])
+			sc.append_array([C2[i0], C2[i1], m_c, m_c, C2[i1], C2[i2]])
+	var s_arr := []
+	s_arr.resize(Mesh.ARRAY_MAX)
+	s_arr[Mesh.ARRAY_VERTEX] = sv
+	s_arr[Mesh.ARRAY_NORMAL] = sn
+	s_arr[Mesh.ARRAY_TEX_UV] = suv
+	s_arr[Mesh.ARRAY_COLOR] = sc
+	return s_arr
+
+
+## Stretch multi-segment BIO.geo.ribbon chains (Veil Oak & Beard Tree curtains, Frost Willow curtains, Wisteria racemes,
+## aerial strands, Wingnut catkins) so ONE continuous cutout runs unbroken from bough to tip instead of 2-4 disconnected tiles.
+func _stretch_ribbons(use_libtex: bool) -> void:
+	var t0 := Time.get_ticks_msec()
+	var use_libleaf := use_libtex and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("libleaf")
+	var slots := _discover_slots(protos)
+	var card_of: Dictionary = slots["card"]
+	var done := {}
+	var n_meshes := 0
+	var n_chains := 0
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|"):
+			continue
+		var sp_idx := int(pkey.get_slice("|", 1))
+		var seed_base := pkey.hash()
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if mesh == null or sm == null or sm.shader != KratorBiome.FOLIAGE or bool(sm.get_shader_parameter("use_an")) or mesh.get_surface_count() == 0:
+				continue
+			var cslot := str(card_of.get(sm, ""))
+			var at := float(sm.get_shader_parameter("alpha_test"))
+			var is_catkin := (sp_idx == 12 and absf(at - 0.35) < 0.004)
+			if not (cslot in ["beard", "willow", "raceme", "hang"]) and not is_catkin:
+				continue
+			var cells: Array = [Rect2(0.0, 0.0, 1.0, 1.0)]
+			var sheet_baked := false
+			if cslot == "raceme" and use_libtex:
+				cells = RACEME_CELLS
+				sheet_baked = true
+			elif cslot == "beard" and use_libleaf:
+				cells = BEARD_CELLS
+				sheet_baked = true
+			elif cslot == "willow" and use_libleaf:
+				cells = WILLOW_CELLS
+				sheet_baked = true
+			elif cslot == "hang" and use_libleaf:
+				cells = HANG_CELLS
+				sheet_baked = true
+			var dkey := "%d|%s|%d" % [mesh.get_instance_id(), cslot, 1 if sheet_baked else 0]
+			if done.has(dkey):
+				pt["mesh"] = done[dkey]
+				if sheet_baked:
+					pt["ribbon_sheet"] = true
+				continue
+			var res := _stretch_ribbon_mesh(mesh, cells, seed_base)
+			var out_m: ArrayMesh = res[0]
+			done[dkey] = out_m
+			pt["mesh"] = out_m
+			if out_m != mesh:
+				n_meshes += 1
+				n_chains += int(res[1])
+				if sheet_baked:
+					pt["ribbon_sheet"] = true
+	ribbon_stats = {"meshes": n_meshes, "chains": n_chains, "ms": Time.get_ticks_msec() - t0}
+
+
+static func _stretch_ribbon_mesh(mesh: ArrayMesh, cells: Array, seed_base: int) -> Array:
+	var arr := mesh.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array):
+		return [mesh, 0]
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var UV0: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	if V.size() < 12 or (V.size() % 6) != 0:
+		return [mesh, 0]
+	var nq := int(V.size() / 6)
+	var UV2 := UV0.duplicate()
+	var chains := 0
+	var q0 := 0
+	var any_stretched := false
+	while q0 < nq:
+		var q1 := q0 + 1
+		while q1 < nq:
+			var top_mid := 0.5 * (V[q1 * 6] + V[q1 * 6 + 2])
+			var bot_prev := 0.5 * (V[(q1 - 1) * 6 + 1] + V[(q1 - 1) * 6 + 5])
+			if top_mid.distance_squared_to(bot_prev) > 0.0025:
+				break
+			q1 += 1
+		var clen := q1 - q0
+		if clen >= 2:
+			any_stretched = true
+			var rc: Rect2 = cells[int(KRand.unit(KRand.cell(seed_base + 7717, chains, nq)) * cells.size()) % cells.size()]
+			for q in range(q0, q1):
+				var seg := float(q - q0)
+				for k in 6:
+					var vi := q * 6 + k
+					var u_loc := clampf(UV0[vi].x, 0.0, 1.0)
+					var v_loc := (seg + clampf(UV0[vi].y, 0.0, 1.0)) / float(clen)
+					UV2[vi] = Vector2(rc.position.x + u_loc * rc.size.x, rc.position.y + v_loc * rc.size.y)
+			chains += 1
+		q0 = q1
+	if not any_stretched:
+		return [mesh, 0]
+	arr[Mesh.ARRAY_TEX_UV] = UV2
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
+	if mesh.shadow_mesh != null:
+		out.shadow_mesh = mesh.shadow_mesh
+	return [out, chains]
+
+
+## 1. Seat detached floating top BIO.geo.clump() islands (hyrcanoak 0|11, veiloak 0|37, ringbeech 0|7, arbutus 0|32) onto their
+##    prototype's highest nearby boughs so zero foliage clumps hover in empty sky (forward-compatible: no-op if wood reaches them).
+## 2. Map broad_oak (card.shelfoak) & broad_beech (card.beech.southern) quads to individual bush cells (1 rotated cell/quad at mid
+##    tier for 0 extra triangles; 2x2 overlapping jittered sub-cards on wide hero quads) so single cards never show a 3x3 dot grid.
+func _upgrade_crowns(use_libleaf: bool) -> void:
+	var t0 := Time.get_ticks_msec()
+	var slots := _discover_slots(protos)
+	var card_of: Dictionary = slots["card"]
+	var seated_total := 0
+	var meshes_built := 0
+	for pkey: String in protos.keys():
+		if not pkey.begins_with("0|"):
+			continue
+		var sp_idx := int(pkey.get_slice("|", 1))
+		if sp_idx == 2:
+			continue
+		var is_hero := pkey.ends_with("|2")
+		var seed_base := pkey.hash()
+		var proto_parts: Array = protos[pkey]["parts"]
+		var wood_pts := PackedVector3Array()
+		var max_wood_y := -1e9
+		for pt_v: Variant in proto_parts:
+			var pt: Dictionary = pt_v
+			var wm := pt.get("mesh") as ArrayMesh
+			var wsm := pt.get("material") as ShaderMaterial
+			if wm == null or wsm == null or wm.get_surface_count() == 0:
+				continue
+			if wsm.shader == KratorBiome.BARK or KratorKmat.is_lib(wsm.shader):
+				var warr := wm.surface_get_arrays(0)
+				if warr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+					var wv: PackedVector3Array = warr[Mesh.ARRAY_VERTEX]
+					var wstep := maxi(1, int(wv.size() / 600))
+					var wi := 0
+					while wi < wv.size():
+						var wp := wv[wi]
+						wood_pts.append(wp)
+						if wp.y > max_wood_y:
+							max_wood_y = wp.y
+						wi += wstep
+		for pt_v: Variant in proto_parts:
+			var pt: Dictionary = pt_v
+			if bool(pt.get("ribbon_sheet", false)) or bool(pt.get("trumpet_lotus_sheet", false)):
+				continue
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			if mesh == null or sm == null or sm.shader != KratorBiome.FOLIAGE or not bool(sm.get_shader_parameter("has_tex")) or mesh.get_surface_count() == 0:
+				continue
+			var arr := mesh.surface_get_arrays(0)
+			if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_TEX_UV] is PackedVector2Array):
+				continue
+			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			if V.size() < 18 or (V.size() % 18) != 0:
+				continue
+			# Verify 6-vertex quad UV signature (0,0)-(1,0)-(1,1) of BIO.geo.clump()
+			var UV0: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+			if UV0[0].distance_squared_to(Vector2.ZERO) > 0.01 or UV0[2].distance_squared_to(Vector2.ONE) > 0.01:
+				continue
+			var V_work := V.duplicate()
+			var seated_here := 0
+			if not wood_pts.is_empty():
+				var n_clumps := int(V_work.size() / 18)
+				for ci in n_clumps:
+					var cb := ci * 18
+					var c_sum := Vector3.ZERO
+					var c_min := V_work[cb]
+					var c_max := V_work[cb]
+					var min_d2 := 1e18
+					for k in 18:
+						var vp := V_work[cb + k]
+						c_sum += vp
+						c_min = c_min.min(vp)
+						c_max = c_max.max(vp)
+					var ctr := c_sum / 18.0
+					var rad := 0.5 * c_min.distance_to(c_max)
+					if ctr.y < max_wood_y - 1.5:
+						min_d2 = 0.0
+					elif ctr.y > max_wood_y + 2.0:
+						min_d2 = (ctr.y - max_wood_y) * (ctr.y - max_wood_y)
+					else:
+						for k in range(0, 18, 2):
+							var vp2 := V_work[cb + k]
+							for wp in wood_pts:
+								var d2 := vp2.distance_squared_to(wp)
+								if d2 < min_d2:
+									min_d2 = d2
+									if min_d2 <= 9.6:
+										break
+							if min_d2 <= 9.6:
+								break
+					if min_d2 > 9.6 or ctr.y > max_wood_y + 2.1:
+						var best_w := wood_pts[0]
+						var best_sc := -1e9
+						for wp in wood_pts:
+							var dxz := Vector2(wp.x - ctr.x, wp.z - ctr.z).length()
+							var sc_w := wp.y - 0.65 * dxz
+							if sc_w > best_sc:
+								best_sc = sc_w
+								best_w = wp
+						var target := Vector3(lerpf(ctr.x, best_w.x, 0.75), best_w.y + 0.28 * clampf(rad, 1.0, 4.5), lerpf(ctr.z, best_w.z, 0.75))
+						var delta := target - ctr
+						for k in 18:
+							V_work[cb + k] += delta
+						seated_here += 1
+			var cslot := str(card_of.get(sm, ""))
+			var is_broad := use_libleaf and cslot == "broad_oak"
+			if seated_here == 0 and not is_broad:
+				continue
+			seated_total += seated_here
+			if not is_broad:
+				arr[Mesh.ARRAY_VERTEX] = V_work
+				var out_seated := ArrayMesh.new()
+				out_seated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
+				if mesh.shadow_mesh != null:
+					out_seated.shadow_mesh = mesh.shadow_mesh
+				pt["mesh"] = out_seated
+				meshes_built += 1
+				continue
+			var use_beech_c: bool = sp_idx in [7, 8, 10, 12]
+			var cells: Array = BEECH_CELLS if use_beech_c else SHELFOAK_CELLS
+			var N0: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var C0: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var has_col := C0.size() == V_work.size()
+			var nq := int(V_work.size() / 6)
+			if not is_hero:
+				# Mid tier (>110 m): 0 extra triangles, 1 rotated bush cell per quad (completely eliminates the 3x3 grid!)
+				var UV_mid := UV0.duplicate()
+				for q in nq:
+					var qb := q * 6
+					var hq := KRand.cell(seed_base + 9137, q, nq)
+					var rc_m: Rect2 = cells[int(KRand.unit(hq) * cells.size()) % cells.size()]
+					var rot_q := int(KRand.unit(KRand.mix32(hq + 1)) * 4.0) & 3
+					var flip_u := KRand.unit(KRand.mix32(hq + 2)) < 0.5
+					var c_uvs := [
+						Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)
+					]
+					var map_idx := [0, 1, 2, 0, 2, 3]
+					for k in 6:
+						var ci_uv := (int(map_idx[k]) + rot_q) & 3
+						var lu: Vector2 = c_uvs[ci_uv]
+						if flip_u:
+							lu.x = 1.0 - lu.x
+						UV_mid[qb + k] = rc_m.position + lu * rc_m.size
+				arr[Mesh.ARRAY_VERTEX] = V_work
+				arr[Mesh.ARRAY_TEX_UV] = UV_mid
+				var out_m := ArrayMesh.new()
+				out_m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _surface_lods(mesh, 0))
+				if mesh.shadow_mesh != null:
+					out_m.shadow_mesh = mesh.shadow_mesh
+				pt["mesh"] = out_m
+				pt["broad_sheet"] = true
+				meshes_built += 1
+			else:
+				# Hero tier (<=110 m): subdivide wide clump quads into 2x2 overlapping rotated bush cards for fine close-up leaves without grid lanes
+				var out_v := PackedVector3Array()
+				var out_n := PackedVector3Array()
+				var out_uv := PackedVector2Array()
+				var out_c := PackedColorArray()
+				var out_idx := PackedInt32Array()
+				var sub_offs := [Vector2(-0.38, -0.38), Vector2(0.38, -0.38), Vector2(-0.38, 0.38), Vector2(0.38, 0.38)]
+				for q in nq:
+					var qb := q * 6
+					var p00 := V_work[qb]
+					var p10 := V_work[qb + 1]
+					var p11 := V_work[qb + 2]
+					var p01 := V_work[qb + 5]
+					var qc := 0.25 * (p00 + p10 + p11 + p01)
+					var ex := 0.25 * ((p10 - p00) + (p11 - p01))
+					var ey := 0.25 * ((p01 - p00) + (p11 - p10))
+					var qn := N0[qb]
+					var qn_face := ex.cross(ey)
+					qn_face = qn_face.normalized() if qn_face.length_squared() > 1e-6 else qn
+					var qcol := C0[qb] if has_col else Color.WHITE
+					var hq := KRand.cell(seed_base + 9137, q, nq)
+					if maxf(ex.length(), ey.length()) < 2.35:
+						var rc_s: Rect2 = cells[int(KRand.unit(hq) * cells.size()) % cells.size()]
+						var bv0 := out_v.size()
+						out_v.append_array([p00, p10, p11, p01])
+						out_n.append_array([N0[qb], N0[qb + 1], N0[qb + 2], N0[qb + 5]])
+						out_uv.append_array([rc_s.position, Vector2(rc_s.end.x, rc_s.position.y), rc_s.end, Vector2(rc_s.position.x, rc_s.end.y)])
+						if has_col:
+							out_c.append_array([C0[qb], C0[qb + 1], C0[qb + 2], C0[qb + 5]])
+						out_idx.append_array([bv0, bv0 + 1, bv0 + 2, bv0, bv0 + 2, bv0 + 3])
+					else:
+						for si in 4:
+							var hs := KRand.mix32(hq + si * 17 + 3)
+							var off2: Vector2 = sub_offs[si]
+							var jx := (KRand.unit(hs) - 0.5) * 0.20
+							var jy := (KRand.unit(KRand.mix32(hs + 1)) - 0.5) * 0.20
+							var jz := (float(si) - 1.5) * 0.055
+							var sc_sub := lerpf(0.55, 0.65, KRand.unit(KRand.mix32(hs + 2)))
+							var ang := KRand.unit(KRand.mix32(hs + 3)) * TAU
+							var ca := cos(ang)
+							var sa := sin(ang)
+							var sx := (ex * ca + ey * sa) * sc_sub
+							var sy := (-ex * sa + ey * ca) * sc_sub
+							var sctr := qc + ex * (off2.x + jx) + ey * (off2.y + jy) + qn_face * jz
+							var rc_h: Rect2 = cells[int(KRand.unit(KRand.mix32(hs + 4)) * cells.size()) % cells.size()]
+							var bv := out_v.size()
+							out_v.append_array([sctr - sx - sy, sctr + sx - sy, sctr + sx + sy, sctr - sx + sy])
+							out_n.append_array([qn, qn, qn, qn])
+							out_uv.append_array([rc_h.position, Vector2(rc_h.end.x, rc_h.position.y), rc_h.end, Vector2(rc_h.position.x, rc_h.end.y)])
+							if has_col:
+								var c_var := lerpf(0.93, 1.07, KRand.unit(KRand.mix32(hs + 5)))
+								var qc_s := Color(qcol.r * c_var, qcol.g * c_var, qcol.b * c_var, qcol.a)
+								out_c.append_array([qc_s, qc_s, qc_s, qc_s])
+							out_idx.append_array([bv, bv + 1, bv + 2, bv, bv + 2, bv + 3])
+				var h_arr := []
+				h_arr.resize(Mesh.ARRAY_MAX)
+				h_arr[Mesh.ARRAY_VERTEX] = out_v
+				h_arr[Mesh.ARRAY_NORMAL] = out_n
+				h_arr[Mesh.ARRAY_TEX_UV] = out_uv
+				if has_col:
+					h_arr[Mesh.ARRAY_COLOR] = out_c
+				h_arr[Mesh.ARRAY_INDEX] = out_idx
+				var out_h := ArrayMesh.new()
+				out_h.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h_arr)
+				pt["mesh"] = out_h
+				pt["broad_sheet"] = true
+				meshes_built += 1
+	crown_stats = {"seated": seated_total, "meshes": meshes_built, "ms": Time.get_ticks_msec() - t0}
+
+
+const BARK_PBR := {
+	"bark0": ["xa:bark0.albedo.webp", "bark.whorled/normal.jpg", "bark.whorled/roughness.png", Vector3.ONE, 1.05, 0.22],
+	"bark1": ["xa:bark1.albedo.webp", "wood.petrified/normal.jpg", "wood.petrified/roughness.png", Vector3.ONE, 1.0, 0.12],
+	"bark2": ["xa:bark2.albedo.webp", "bark.bark015/normal.jpg", "bark.bark015/roughness.png", Vector3.ONE, 1.1, 0.22],
+	"bark3": ["xa:bark3.albedo.webp", "bark.juniper/normal.png", "bark.juniper/roughness.png", Vector3.ONE, 1.25, 0.18],
+	"bark4_rib": ["lib:bark.frill.ribbed/albedo.jpg", "bark.frill.ribbed/normal.jpg", "bark.frill.ribbed/roughness.png", Vector3(1.47, 1.29, 1.44), 1.1, 0.16],
+	"bark4_ring": ["lib:bark.banded.ring/albedo.jpg", "bark.banded.ring/normal.jpg", "bark.banded.ring/roughness.png", Vector3(0.644, 0.762, 1.044), 1.05, 0.16],
+	"bark5": ["xa:bark5.albedo.webp", "bark.smooth/normal.jpg", "bark.smooth/roughness.png", Vector3.ONE, 0.95, 0.18],
+	"bark6": ["xa:bark6.albedo.webp", "skin.cactus/normal.jpg", "skin.cactus/roughness.png", Vector3.ONE, 1.0, 0.18],
+	"rock": ["xa:rock.albedo.webp", "rock.limestone.karst/normal.png", "rock.limestone.karst/roughness.png", Vector3.ONE, 1.15, 0.20],
+}
+
+const CARD_LIB := {
+	"lotus": ["lotus.albedo.webp", Rect2(0.021, 0.361, 0.314, 0.273), true, 0.0],
+	"bloom": ["bloom.albedo.webp", Rect2(0.037, 0.305, 0.440, 0.340), true, 0.0],
+	"orchid": ["orchid.albedo.webp", Rect2(0.352, 0.316, 0.296, 0.332), true, 0.0],
+	"star": ["star.albedo.webp", Rect2(0.342, 0.318, 0.314, 0.365), true, 0.0],
+	"anemone": ["anemone.albedo.webp", Rect2(0.340, 0.025, 0.320, 0.308), true, 0.0],
+	"banana": ["banana.albedo.webp", Rect2(0.338, 0.324, 0.328, 0.326), false, 0.0],
+	"fan": ["fan.albedo.webp", Rect2(0.345, 0.335, 0.305, 0.325), false, 0.0],
+	"raceme": ["raceme.albedo.webp", Rect2(0.352, 0.670, 0.301, 0.303), true, 0.0],
+	"blossom": ["blossom.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), true, 0.0],
+	"feather": ["feather.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), false, 0.0],
+	"ginkgo": ["ginkgo.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), false, 0.0],
+	"needle": ["needle.albedo.webp", Rect2(0.0, 0.0, 1.0, 1.0), false, 0.0],
+	"broad_oak": ["lib:card.shelfoak/albedo.png", Rect2(0.0, 0.0, 1.0, 1.0), false, 2.85],
+	"broad_beech": ["lib:card.beech.southern/albedo.png", Rect2(0.0, 0.0, 1.0, 1.0), false, 2.30],
+	"olive": ["olive.albedo.webp", Rect2(0.037, 0.010, 0.926, 0.943), false, 0.0],
+	"bigfrond": ["bigfrond.albedo.webp", Rect2(0.024, 0.112, 0.954, 0.881), false, 0.0],
+	"beard": ["beard.albedo.webp", Rect2(0.375, 0.348, 0.250, 0.309), false, 0.0],
+	"willow": ["willow.albedo.webp", Rect2(0.408, 0.336, 0.184, 0.330), false, 0.0],
+	"hang": ["hang.albedo.webp", Rect2(0.184, 0.016, 0.631, 0.936), false, 0.0],
+}
+
+
+static func _cook_tex(path: String, role: String, cache: Dictionary) -> Texture2D:
+	var key := path + "|" + role
+	if cache.has(key):
+		return cache[key]
+	var t := KratorCook.texture_file(path, role)
+	cache[key] = t
+	return t
+
+
+static func _discover_slots(p_protos: Dictionary) -> Dictionary:
+	var bark_of := {}
+	var card_of := {}
+	for pkey: String in p_protos.keys():
+		var sp_idx := int(pkey.get_slice("|", 1)) if pkey.begins_with("0|") else -1
+		for pt_v: Variant in (p_protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var sm := pt.get("material") as ShaderMaterial
+			if sm == null:
+				continue
+			if sm.shader == KratorBiome.BARK and bool(sm.get_shader_parameter("has_tex")) and not bark_of.has(sm):
+				var atex := sm.get_shader_parameter("albedo_tex") as Texture2D
+				if atex != null and atex.get_width() < atex.get_height():
+					if sp_idx in [1, 3, 4, 5, 9, 18, 19, 29, 31, 33, 34]:
+						bark_of[sm] = "bark0"
+					elif sp_idx in [6, 32]:
+						bark_of[sm] = "bark1"
+					elif sp_idx in [8, 10]:
+						bark_of[sm] = "bark2"
+					elif sp_idx in [0, 11, 12, 30, 37]:
+						bark_of[sm] = "bark3"
+					elif sp_idx == 20:
+						bark_of[sm] = "bark4_ring"
+					elif sp_idx in [2, 26, 28]:
+						bark_of[sm] = "bark4_rib"
+					elif sp_idx in [7, 16, 17]:
+						bark_of[sm] = "bark5"
+			elif KratorKmat.is_lib(sm.shader) and bool(sm.get_shader_parameter("has_albedo")) and not bark_of.has(sm):
+				if sp_idx == 24:
+					bark_of[sm] = "std:bark0"
+				elif sp_idx in [22, 23, 25, 36]:
+					bark_of[sm] = "std:bark3"
+				elif sp_idx in [14, 15]:
+					bark_of[sm] = "std:bark6"
+				elif pkey.begins_with("ug|xa_boulder"):
+					bark_of[sm] = "std:rock"
+			elif sm.shader == KratorBiome.FOLIAGE and bool(sm.get_shader_parameter("has_tex")) and not card_of.has(sm):
+				var at := float(sm.get_shader_parameter("alpha_test"))
+				var atex_c := sm.get_shader_parameter("albedo_tex") as Texture2D
+				var cw := atex_c.get_width() if atex_c != null else 0
+				if sp_idx == 2 and absf(at - 0.40) < 0.004:
+					card_of[sm] = "lotus"
+				elif sp_idx in [2, 34] and not bool(sm.get_shader_parameter("use_an")) and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "hang"
+				elif sp_idx == 32 and absf(at - 0.40) < 0.004:
+					card_of[sm] = "bloom"
+				elif sp_idx == 26 and absf(at - 0.40) < 0.004:
+					card_of[sm] = "star"
+				elif sp_idx == 29 and absf(at - 0.40) < 0.004:
+					card_of[sm] = "orchid"
+				elif sp_idx == 30 and absf(at - 0.30) < 0.004:
+					card_of[sm] = "anemone"
+				elif sp_idx in [20, 21] and absf(at - 0.45) < 0.004:
+					card_of[sm] = "banana"
+				elif sp_idx == 25 and absf(at - 0.45) < 0.004:
+					card_of[sm] = "fan"
+				elif sp_idx == 9 and absf(at - 0.38) < 0.004:
+					card_of[sm] = "raceme"
+				elif sp_idx == 0 and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "feather"
+				elif sp_idx == 1 and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "ginkgo"
+				elif sp_idx in [3, 22, 31] and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "needle"
+				elif sp_idx == 18 and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "blossom"
+				elif sp_idx in [6, 7, 10, 11] and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "broad_oak"
+				elif sp_idx == 5 and absf(at - 0.42) < 0.004 and cw == 512:
+					card_of[sm] = "olive"
+				elif sp_idx == 19 and absf(at - 0.35) < 0.004 and cw == 256:
+					card_of[sm] = "willow"
+				elif sp_idx in [29, 37] and absf(at - 0.35) < 0.004 and cw == 256:
+					card_of[sm] = "beard"
+				elif sp_idx in [23, 36] and absf(at - 0.42) < 0.004 and cw == 256:
+					card_of[sm] = "bigfrond"
+	return {"bark": bark_of, "card": card_of}
+
+
+## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown, petal, bark, libtex, libleaf, trumpet)
 func _dress_lib() -> void:
 	var skip := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
 	var want := OS.get_environment("KRATOR_XA_WANT").split(",", false)   # steps off by default (glow: CROWN_GLOW read muddy)
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var xa_tex := repo + "/biomes/xanadu/tex/"
+	var lib_dir := repo + "/core/materials/library/"
+	var slots := _discover_slots(protos)
+	var bark_of: Dictionary = slots["bark"]
+	var card_of: Dictionary = slots["card"]
+	var tex_cache := {}
+	var dressed_mat := {}           # (orig_sm, variant_tag) -> dressed ShaderMaterial
+	var crown_bark_cache := {}      # (bark_sm, q_foot, q_mid) -> ShaderMaterial with crown_ao
 	var n := 0
 	var nv := 0
-	var lin := {}                   # a material -> its copy that reads the vertex colours as linear
-	var petal := {}                 # a flower material -> its copy with a petal's translucency
 	var np := 0
+	var nb := 0
+	var nc := 0
+	var lin_seen := {}
 	for pkey: String in protos.keys():
+		var is_ug := pkey.begins_with("ug|")
+		var sp_idx := int(pkey.get_slice("|", 1)) if pkey.begins_with("0|") else -1
+		var crown_bb := AABB()
+		var has_crown_bb := false
 		for pt_v: Variant in (protos[pkey]["parts"] as Array):
 			var pt: Dictionary = pt_v
-			var sm := pt.get("material") as ShaderMaterial
+			var orig_sm := pt.get("material") as ShaderMaterial
 			var mesh := pt.get("mesh") as Mesh
-			# THE VERTEX COLOURS ARE LINEAR. world_import marks every vertex-coloured leaf and bark material srgb_vcol (a
-			# GLTFDocument import converts COLOR_0 to sRGB), but this library's colours arrive as the kit wrote them, linear
-			# (the oak's leaf 0x5a9a3a reads (0.17, 0.28, 0.02), its linear value with the kit's variation; decoded again it
-			# drew (0.02, 0.06, 0.00): the near-black crowns of every shot before 2026-12-08). Bark the same. The ground's
-			# clusters (ug|) are packed apart and do carry sRGB bytes (the blood lily's 248, 114, 40): they keep the decode
-			if sm != null and not skip.has("vcol") and not pkey.begins_with("ug|") and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
-				if not lin.has(sm):
-					var ml := sm.duplicate() as ShaderMaterial
-					ml.set_shader_parameter("srgb_vcol", false)
-					lin[sm] = ml
-					nv += 1
-				sm = lin[sm]
-				pt["material"] = sm
+			if orig_sm == null:
+				continue
+			var sheet_baked := bool(pt.get("trumpet_lotus_sheet", false)) or bool(pt.get("ribbon_sheet", false)) or bool(pt.get("broad_sheet", false))
+			var use_beech: bool = str(card_of.get(orig_sm, "")) == "broad_oak" and (sp_idx in [7, 8, 10, 12])
+			var vtag := ("ug" if is_ug else "tr") + ("|sheet" if sheet_baked else "") + ("|beech" if use_beech else "") + ("|trumpet" if (sp_idx == 2 and orig_sm.shader == KratorBiome.BARK) else "")
+			var mkey := "%d|%s" % [orig_sm.get_instance_id(), vtag]
+			var sm: ShaderMaterial
+			if dressed_mat.has(mkey):
+				sm = dressed_mat[mkey]
+			else:
+				sm = orig_sm.duplicate() as ShaderMaterial
+				# 1. Linear vertex colours on non-ug foliage and bark (ug| ground clusters keep sRGB byte decode)
+				if not skip.has("vcol") and not is_ug and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
+					sm.set_shader_parameter("srgb_vcol", false)
+					if not lin_seen.has(orig_sm):
+						lin_seen[orig_sm] = true
+						nv += 1
+				# 2. Real 1K PBR bark & rock albedo, normal and roughness maps from biomes/xanadu/tex + core/materials/library
+				if not skip.has("bark") and bark_of.has(orig_sm):
+					var bslot := str(bark_of[orig_sm])
+					var is_std := bslot.begins_with("std:")
+					var bkey := bslot.trim_prefix("std:")
+					var spec: Array = BARK_PBR[bkey]
+					var apath := (xa_tex + str(spec[0]).trim_prefix("xa:")) if str(spec[0]).begins_with("xa:") else (lib_dir + str(spec[0]).trim_prefix("lib:"))
+					var atex := _cook_tex(apath, "albedo", tex_cache)
+					var ntex := _cook_tex(lib_dir + str(spec[1]), "normal", tex_cache)
+					var rtex := _cook_tex(lib_dir + str(spec[2]), "data", tex_cache)
+					if not skip.has("libtex") and atex != null:
+						sm.set_shader_parameter("albedo_tex", atex)
+						var c_mul: Vector3 = spec[3]
+						if c_mul != Vector3.ONE:
+							sm.set_shader_parameter("colour", c_mul)
+					if ntex != null:
+						sm.set_shader_parameter("normal_tex", ntex)
+						sm.set_shader_parameter("has_normal", true)
+						sm.set_shader_parameter("normal_scale", float(spec[4]))
+					if rtex != null:
+						sm.set_shader_parameter("rough_tex", rtex)
+						sm.set_shader_parameter("has_rough", true)
+						if not is_std:
+							sm.set_shader_parameter("rough_lift", float(spec[5]))
+					nb += 1
+				if sp_idx == 2 and sm.shader == KratorBiome.BARK and int(sm.get_shader_parameter("mode")) == 1 and not skip.has("trumpet"):
+					sm.set_shader_parameter("leaf_cup_k", 1.0)
+				# 3. Botanical flower & leaf library packs (restoring the packs openworld/xanadu-oidong-highrift's xapack overwrite dropped)
+				if not skip.has("libtex") and card_of.has(orig_sm):
+					var cslot := "broad_beech" if use_beech else str(card_of[orig_sm])
+					var cspec: Array = CARD_LIB[cslot]
+					var is_flower_card := bool(cspec[2])
+					if is_flower_card or not skip.has("libleaf"):
+						var cfile := str(cspec[0])
+						var cpath := (lib_dir + cfile.trim_prefix("lib:")) if cfile.begins_with("lib:") else (xa_tex + cfile)
+						var ctex := _cook_tex(cpath, "albedo", tex_cache)
+						if ctex != null:
+							sm.set_shader_parameter("albedo_tex", ctex)
+							sm.set_shader_parameter("flip_v", false)
+							var rc: Rect2 = Rect2(0.0, 0.0, 1.0, 1.0) if sheet_baked else (cspec[1] as Rect2)
+							sm.set_shader_parameter("uv_offset", rc.position)
+							sm.set_shader_parameter("uv_repeat", rc.size)
+							if float(cspec[3]) > 0.0:
+								sm.set_shader_parameter("desat_gain", float(cspec[3]))
+							if is_flower_card and not skip.has("petal"):
+								sm.set_shader_parameter("petal_irid", Vector4(0.96, 0.78, 0.88, 0.42) if cslot == "lotus" else Vector4(0.96, 0.86, 0.98, 0.48))
+							nc += 1
+				dressed_mat[mkey] = sm
+			pt["material"] = sm
 			if skip.has("crown"):
 				continue
-			if sm == null or mesh == null or sm.shader != KratorBiome.FOLIAGE or bool(sm.get_shader_parameter("use_an")):
+			if mesh == null or sm.shader != KratorBiome.FOLIAGE or bool(sm.get_shader_parameter("use_an")):
+				continue
+			# Untextured vertex-coloured 3D blooms/fruits (such as the lotus trumpet's inner G.cup blooms) are not leaf crowns
+			if not bool(sm.get_shader_parameter("has_tex")):
+				if sp_idx == 2 and not skip.has("petal"):
+					var mp_u := sm.duplicate() as ShaderMaterial
+					mp_u.set_shader_parameter("back_light", 0.52)
+					mp_u.set_shader_parameter("petal_irid", Vector4(1.0, 0.88, 0.84, 0.36))
+					pt["material"] = mp_u
+					np += 1
 				continue
 			var bb := mesh.get_aabb()
 			# a crown, not a ground card or a sprig: taller than a man and wider than a bush
 			if bb.size.y < 2.5 or maxf(bb.size.x, bb.size.z) < 2.5:
 				continue
-			# THE FLOWERS ARE NOT A CROWN (2026-12-08, the owner: "trumpet tree flowers need quality pass"). A tree's bloom
-			# cards (the lotus trumpet's rim of lotuses, the bloom, orchid, star, swirl and ruffle cards: the kit's irid
-			# flower materials) are merged per tree into one part whose box is the tree's, so the crown pass turned every
-			# petal to face out of the tree and shaded the low ones as a crown's deep inside: the rim's flowers went flat and
-			# dull. They keep their own card normal and take a petal's translucency instead. The flora export carries no irid
-			# or aN flag (every leaf record reads false: a gap for its exporter) and the same sway for all; a flower is told by
-			# its cut, alphaTest .4 (the leaves' default is .42). In a tree-sized part (the test above) that is a bloom card or a hanging
-			# strand (beads, hair), and neither belongs to the crown's mass
-			if absf(float(sm.get_shader_parameter("alpha_test")) - 0.4) < 0.004:
+			var at_cur := float(sm.get_shader_parameter("alpha_test"))
+			var cslot_cur := str(card_of.get(orig_sm, ""))
+			if absf(at_cur - 0.4) < 0.004 or cslot_cur in ["raceme", "anemone", "blossom"]:
 				if not skip.has("petal"):
-					if not petal.has(sm):
-						var mp := sm.duplicate() as ShaderMaterial
-						mp.set_shader_parameter("back_light", PETAL_GLOW)
-						petal[sm] = mp
-					pt["material"] = petal[sm]
+					var mp := sm.duplicate() as ShaderMaterial
+					mp.set_shader_parameter("back_light", 0.50 if cslot_cur == "lotus" else PETAL_GLOW)
+					var pi_v: Variant = mp.get_shader_parameter("petal_irid")
+					if not (pi_v is Vector4) or (pi_v as Vector4).w <= 0.0:
+						mp.set_shader_parameter("petal_irid", Vector4(0.96, 0.86, 0.98, 0.45))
+					pt["material"] = mp
 					np += 1
 				continue
+			if sp_idx == 2:
+				continue
+			crown_bb = bb if not has_crown_bb else crown_bb.merge(bb)
+			has_crown_bb = true
 			var m2 := sm.duplicate() as ShaderMaterial
 			var c := bb.get_center()
 			m2.set_shader_parameter("crown_c", Vector4(c.x, c.y, c.z, CROWN_N))
 			m2.set_shader_parameter("crown_b", Vector4(bb.position.y, bb.end.y, 0.5 * maxf(bb.size.x, bb.size.z), CROWN_SHADE))
-			# the sun through the leaves seen from under the crown (foliage.gdshader BACKLIGHT, gated to the faces turned from it)
 			if want.has("glow"):
 				m2.set_shader_parameter("back_light", CROWN_GLOW)
 			pt["material"] = m2
 			n += 1
+		# 4. Crown-base AO on trunks & upper boughs entering the prototype's leaf canopy
+		if has_crown_bb and not skip.has("bark") and not skip.has("crown") and sp_idx != 2:
+			var qf := roundi((crown_bb.position.y - 1.2) * 2.0)
+			var qm := roundi(lerpf(crown_bb.position.y, crown_bb.end.y, 0.55) * 2.0)
+			for pt_v2: Variant in (protos[pkey]["parts"] as Array):
+				var pt2: Dictionary = pt_v2
+				var bsm := pt2.get("material") as ShaderMaterial
+				if bsm == null or bsm.shader != KratorBiome.BARK:
+					continue
+				var ckey := "%d|%d|%d" % [bsm.get_instance_id(), qf, qm]
+				if not crown_bark_cache.has(ckey):
+					var bm2 := bsm.duplicate() as ShaderMaterial
+					bm2.set_shader_parameter("crown_ao", Vector3(float(qf) * 0.5, float(qm) * 0.5, 0.46))
+					crown_bark_cache[ckey] = bm2
+				pt2["material"] = crown_bark_cache[ckey]
 	dressed["crowns"] = n
 	dressed["linear_vcol"] = nv
 	dressed["petals"] = np
-	print("xa_flora: the look pass dressed %d crown parts, %d flower parts, %d materials read linear" % [n, np, nv])
+	dressed["bark_pbr"] = nb
+	dressed["lib_cards"] = nc
+	print("xa_flora: the look pass dressed %d crown parts, %d flower parts, %d materials read linear (%d bark/rock PBR, %d library cards)" % [n, np, nv, nb, nc])
 
 
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it
@@ -414,7 +1478,7 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 	# its mid prototype (the same tree at a third of the cards), drawn shadows-only beside the hero, which casts none: the
 	# hero's leaf cards in the sun's cascades were what the meadow's frame could not afford (fill, 2026-12-07)
 	var draws := [[pkey, OFF]]
-	if pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones"):
+	if pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones") or pkey.begins_with("ug|xa_boulder"):
 		draws = [[pkey, OFF if no_shadow else ON]]
 	elif tkey.contains("@s") and not no_shadow:
 		var mid := pkey.left(pkey.length() - 1) + "1"

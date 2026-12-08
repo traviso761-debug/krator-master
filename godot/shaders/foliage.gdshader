@@ -46,6 +46,12 @@ uniform vec3 fl_c = vec3(1.0);          // the flush colour (linear)
 // see less sky, darken, the outer shell stays lit
 uniform vec4 crown_c = vec4(0.0);
 uniform vec4 crown_b = vec4(0.0, 1.0, 1.0, 0.0);
+// Merged flower parts carry no per-instance v_c2 in world.glb: petal_irid (xyz: second sheen tint, w: blend strength; 0 off)
+// restores two-tone grazing/sun shimmer and a warm nectar throat on tree & meadow flower cards without touching core/export.
+uniform vec4 petal_irid = vec4(0.0);
+// Raw colour library leaf sheets (such as card.shelfoak / card.beech.southern) normalised on the fly to greyscale luminance so
+// every species' vertex tint (forest green, autumn copper-crimson, enchanted purple) colours its crown faithfully (0 = off).
+uniform float desat_gain = 0.0;
 
 varying vec3 v_wp;
 varying vec3 v_c2;
@@ -183,6 +189,12 @@ void fragment() {
 			vec3 V = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
 			vec3 N = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
 			c = mix(max(v_c2, vec3(0.0)) * colour, c, fol_irid(N, V, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0)), v_wp, atm_time));
+		} else if (petal_irid.w > 0.0) {
+			vec3 V = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
+			vec3 N = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
+			float ir_k = 1.0 - fol_irid(N, V, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0)), v_wp, atm_time);
+			vec3 c_alt = mix(c * vec3(1.18, 1.04, 1.24), petal_irid.xyz, 0.42);
+			c = mix(c, c_alt, clamp(ir_k * petal_irid.w, 0.0, 0.85));
 		}
 		// the season (three: after the ground tint, before the alpha test): the dry colour, the flush colour, the cards gone
 		float dry_k = 0.0;
@@ -200,13 +212,26 @@ void fragment() {
 		if (fire_skip < 0.5 && fire_leaf(v_wp, c)) {
 			discard;
 		}
-		vec3 lin_leaf = clamp(k_tex(max(tx.rgb, vec3(0.0))) * c, vec3(0.0), vec3(8.0));
+		vec3 tx_lin_f = k_tex(max(tx.rgb, vec3(0.0)));
+		float tx_lum = dot(tx_lin_f, vec3(0.2126, 0.7152, 0.0722));
+		if (desat_gain > 0.0) {
+			tx_lum = clamp(tx_lum * desat_gain, 0.0, 1.15);
+			tx_lin_f = vec3(tx_lum);
+		}
+		vec3 lin_leaf = clamp(tx_lin_f * c, vec3(0.0), vec3(8.0));
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
 		vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 		ROUGHNESS = mix(0.52, 0.72, dry_k);
 		SPECULAR = mix(0.22, 0.14, dry_k);
+		if (petal_irid.w > 0.0) {
+			ROUGHNESS = 0.40;
+			SPECULAR = 0.30;
+		} else if (crown_b.w > 0.0) {
+			ROUGHNESS = mix(mix(0.62, 0.43, smoothstep(0.08, 0.48, tx_lum)), 0.72, dry_k);
+			SPECULAR = mix(0.26, 0.14, dry_k);
+		}
 		AO = fol_crown_ao(v_sn_p);
 		AO_LIGHT_AFFECT = 0.48;
 		if (crown_b.w > 0.0) {
@@ -214,7 +239,8 @@ void fragment() {
 			// ambient light only. Darkening the albedo too, and lighting a card's back face by the crown's outward normal, read
 			// muddy in the RTX shots (2026-12-08, xa-look/c6 against c6-nocrown): the leaves lost their edges
 			float cs = fol_crown_shade(v_sn_p, crown_c.xyz, crown_b);
-			AO = min(AO, cs);
+			float leaf_cav = mix(0.86, 1.0, smoothstep(0.06, 0.36, tx_lum));
+			AO = min(AO, cs) * leaf_cav;
 		}
 		// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
 		if (thin_turf) {
