@@ -313,8 +313,18 @@ is read from the Sanctum's records in F2, and the tallest suite tower is set a s
 and their digests stay as they were. `ETTOWER.house({seed, wealth: 'suite' | 'bureau' | 'stack', storeys})` gives the frame, the
 slots and the floors as data (`floorsOf`: level, radius, use, suites, grade), and `H.need` the suites, people, desks and stack
 area the census and the sim read. Measured on the kit's modular page: a 16-storey suite tower stands 59.7 m (20 suites, 113
-people), a 12-storey bureau 44.1 m (312 desks), a 10-storey stack 34.5 m (1,400 m2 of presses). The cap is held at 62 m until
-the Sanctum's parapet is read (F0). What the first cut leaves out is in `kits/eternian/KNOWN_ISSUES.md`: rooms inside a
+people), a 12-storey bureau 44.1 m (312 desks), a 10-storey stack 34.5 m (1,400 m2 of presses).
+
+**The parapet, read (2026-12-08), and a fork it opens.** `SANCTUM.DIM` (`kits/ancients/targets/sanctum/8ar0-sanctum-plan.js`):
+the podium is six storeys of 5 m, its roof at `YP` = 30 m, its parapet boxes 1.2 and 1.32 m (`8ar3-sanctum-draw.js`,
+`hexParapet`), so the parapet's top is 31.3 m over the Sanctum's ground, which is the Forbidden City's and the city's datum.
+The stalk rises nine storeys from the podium's roof; the solid's underside is `YS0` = 75 m. Two rules agreed in the answers
+disagree: "a storey under the Sanctum podium's parapet" caps a tower near 27 m (about seven storeys), and "9 to 16 storeys"
+needs 34 to 60 m. *Fork, for the owner:* (a) the podium's parapet is the cap, and towers are five to seven storeys;
+(b) the cap is the solid's underside (75 m): no human roof rises into the Heirs' solid, and towers keep 9 to 16 storeys;
+(c) the parapet is the cap only within sight of the Sanctum (the Close), and the belt's towers keep 9 to 16. **Default
+taken until the owner rules: (b)**, which is what the page draws now (the tallest tower 59.7 m, the old 62 m placeholder
+under 75 m), so nothing moves. What the first cut leaves out is in `kits/eternian/KNOWN_ISSUES.md`: rooms inside a
 floor, the ring corridor, the clock or tube head on a bureau's crown, the bridge joined to a neighbour.
 
 ## 9. The sealed delegations

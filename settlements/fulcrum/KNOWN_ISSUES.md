@@ -32,7 +32,9 @@ The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says wha
    bins of real volume), but no heap is laid in its bins, nothing is in the market hall, and no barge unloads: the sim's
    stocks and `KratorItemCatalog.instantiate_cargo` are owed (`godot/krator/CARGO.md`). The granary's leg and the market
    hall's front face the landing (`KCITY.hex.infill`'s `faceOf`, 2026-12-08). The warehouse piece is declared and no grammar of this ward places it.
-10. **The suite tower's cap is a placeholder** (62 m), until the Sanctum podium's parapet is measured (step F0).
+10. **The towers' height cap is a fork for the owner.** The Sanctum podium's parapet is read: its top is 31.3 m (`PLAN.md`
+    section 8, "The parapet, read"), under the agreed 9 to 16 storeys (34 to 60 m). Until the owner rules, the default
+    caps towers under the Sanctum solid's underside (75 m), which the page already keeps.
 11. **No as-built run** (`tools/asbuilt`) has been made of the ward. It waits on room records: the Eternian kit's
     buildings furnish through `FURNISH` with no `ROOM` records, so a run now would call every room unclaimed. An adapter
     for the Eternian kit (its rooms as records, as `FC.asbuilt()` gives the Forbidden City's) comes first.
