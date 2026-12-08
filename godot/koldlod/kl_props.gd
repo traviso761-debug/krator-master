@@ -255,7 +255,8 @@ func stream(parent: Node3D, line: Array, width: float = 5.0) -> float:
 		elif grade > 0.05 and L.hash01(int(length / 18.0), 63) < 0.12:
 			f = 0.02 + 0.012 * L.hash01(int(length / 18.0), 64)
 		foam.append(f)
-		widths.append(width * (0.8 + 0.4 * L.hash01(i, 61)))
+		# 0.9-1.15: the ribbon's edges under the banks (the water at the bed + 0.45, the bank there higher)
+		widths.append(width * (0.9 + 0.25 * L.hash01(i, 61)))
 	# soften each riffle's ends over one point either side (no hard band across the water)
 	var soft := foam.duplicate()
 	for i in range(1, foam.size() - 1):
@@ -414,8 +415,9 @@ func tailrace(water_parent: Node3D, line: Array) -> Array:
 	var widths := PackedFloat32Array()
 	var foam := PackedFloat32Array()
 	for i in range(out.size()):
-		widths.append(1.1 if i < 5 else 1.6)
-		foam.append(0.02 if i < 5 else 0.09)
+		widths.append(1.1 if i < 5 else 1.4)
+		# broken water only where it drops down the stream's bank
+		foam.append(0.09 if i >= out.size() - 3 else 0.02)
 	flow_ribbon(water_parent, "TailRace", out, widths, foam, 1.6)
 	return out
 
@@ -504,6 +506,8 @@ func crag_overlay(parent: Node3D, min_slope: float = 0.62) -> int:
 	# a pad's low cut banks stay ground (a short bank of earth, not a slab of rock beside a house); a bank cut into the scarp
 	# (behind the mine heads, steeper than pad_bank_slope) is rock
 	var pad_list: Array = (lay.get("pads") as Array) if lay != null else []
+	# the fine patch's cells draw their own rock (koldlod/kl_fine_ground.gd)
+	var fine: Object = host.get("fine")
 	var hg: PackedFloat32Array = host.get("_h_grid")
 	var gn := int(host.get("grid_n"))
 	var cell := float(host.get("grid_cell"))
@@ -527,6 +531,8 @@ func crag_overlay(parent: Node3D, min_slope: float = 0.62) -> int:
 			var d := hg[(j + 1) * gn + i + 1]
 			var sl := maxf(absf(b - a), absf(d - c)) / cell + maxf(absf(c - a), absf(d - b)) / cell
 			if sl < min_slope:
+				continue
+			if fine != null and bool(fine.call("in_patch", i, j)):
 				continue
 			var cx := -half + (float(i) + 0.5) * cell
 			var cz := -half + (float(j) + 0.5) * cell

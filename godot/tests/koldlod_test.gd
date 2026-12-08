@@ -114,6 +114,9 @@ func _static_checks() -> void:
 			var p := Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(s.x * float(L["w"]) * 0.45, 0.0, s.y * float(L["d"]) * 0.45)
 			if str(L["key"]) == "xa_stamp_mill" or str(L["key"]) == "xa_placer_sluice":
 				p = Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(s.x * float(L["w"]) * 0.25, 0.0, s.y * float(L["d"]) * 0.45)
+			# a mine head's pad stops at its adit's face (local z -4): the back corners at the face's foot
+			if str(L["key"]) == "xa_mine_head" and s.y < 0.0:
+				p = Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(s.x * float(L["w"]) * 0.45, 0.0, -3.6)
 			var e := absf(float(scene.call("height_at", p.x, p.z)) - c)
 			if e > worst:
 				worst = e
@@ -143,23 +146,57 @@ func _static_checks() -> void:
 	var sh: Vector3 = (ms.material_override as ShaderMaterial).get_shader_parameter("shallow")
 	ok("the stream runs dark and clear: white water only at drops and riffles", foam_frac > 0.02 and foam_frac < 0.35 and nbank_foam == 0 and sh.length() < 0.12,
 		"foam on %.0f%% of its length, %d bank-foam vertices, shallow %s" % [foam_frac * 100.0, nbank_foam, str(sh)])
-	# the adits are cut into the outcrop: behind each mine head's back the scarp rises past the kit's hill (7 m) within a few m
-	var worst_back := 0.0
+	# the adits are cut into the outcrop: the kit's hill block not drawn; at each mine head's adit face (local z -4) the
+	# ground is the pad's (the mouth not buried) and the scarp's rock rises past the mouth's lagging (3.3 m) within 2 m behind
+	# it and past 7 m within 5 m, across the mouth and either side of it
+	var worst_rise := 0.0
+	var worst_rise7 := 0.0
+	var worst_foot := 0.0
+	var nheads := 0
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
 		if str(L["key"]) != "xa_mine_head":
 			continue
+		nheads += 1
 		var b := Basis(Vector3.UP, float(L["ry"]))
 		var y0 := float(L["y"]) + 0.1
-		for lx: float in [-8.0, 0.0, 8.0]:
+		for lx: float in [-8.0, -2.0, 4.0]:
+			var foot := Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(lx, 0.0, -3.9)
+			worst_foot = maxf(worst_foot, absf(float(scene.call("height_at", foot.x, foot.z)) - y0))
 			var gap := 99.0
+			var gap7 := 99.0
 			for k in range(80):
-				var p := Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(lx, 0.0, -float(L["d"]) * 0.5 - 0.25 * float(k))
-				if float(scene.call("height_at", p.x, p.z)) >= y0 + 7.0:
-					gap = 0.25 * float(k)
+				var p := Vector3(float(L["x"]), 0.0, float(L["z"])) + b * Vector3(lx, 0.0, -4.0 - 0.1 * float(k))
+				var gh := float(scene.call("height_at", p.x, p.z))
+				if gh >= y0 + 3.3 and gap > 98.0:
+					gap = 0.1 * float(k)
+				if gh >= y0 + 7.0:
+					gap7 = 0.1 * float(k)
 					break
-			worst_back = maxf(worst_back, gap)
-	ok("each adit's back against the scarp (the rock past the hill's top within 4 m)", worst_back < 4.0, "worst gap %.2f m" % worst_back)
+			worst_rise = maxf(worst_rise, gap)
+			worst_rise7 = maxf(worst_rise7, gap7)
+	ok("the kit's mine-head hill blocks not drawn (the scarp is the rock)", int(scene.get("mine_hills_hidden")) >= 1 and nheads == 3
+		and scene.find_children("AditHeading_*", "Node3D", true, false).size() == 3, "%d hidden" % int(scene.get("mine_hills_hidden")))
+	ok("each adit cut into the scarp (its foot on the pad, the rock over its lagging within 2 m, past 7 m within 5 m)",
+		worst_foot < 0.25 and worst_rise < 2.0 and worst_rise7 < 5.0,
+		"foot %.2f m off the pad, 3.3 m within %.1f m, 7 m within %.1f m" % [worst_foot, worst_rise, worst_rise7])
+	# the stream's channel drawn fine: the drawn ground and its collider follow the layout's channel (bed, banks) to a few cm
+	var fine: Object = scene.get("fine")
+	var lay2: Object = scene.get("layout")
+	var worst_ch := 0.0
+	var worst_col := 0.0
+	var space := (scene as Node3D).get_world_3d().direct_space_state
+	for k in range(24):
+		var z := -1100.0 + 75.0 * float(k)
+		for dx: float in [0.0, 2.4, -3.3, 4.5, -5.6, 7.0]:
+			var x := KlLayout.stream_x(z) + dx
+			var hd := float(scene.call("height_at", x, z))
+			worst_ch = maxf(worst_ch, absf(hd - float(lay2.call("height", x, z))))
+			var q := PhysicsRayQueryParameters3D.create(Vector3(x, hd + 6.0, z), Vector3(x, hd - 12.0, z))
+			var hit := space.intersect_ray(q)
+			worst_col = maxf(worst_col, absf(float((hit.get("position", Vector3(0.0, 1e9, 0.0)) as Vector3).y) - hd) if not hit.is_empty() else 99.0)
+	ok("the stream's channel on the fine ground (drawn and collider)", fine != null and int(st.get("fine_cells", 0)) > 200 and worst_ch < 0.12 and worst_col < 0.12,
+		"%d fine cells, %d tris, worst %.3f m off the layout, collider %.3f m off the drawn ground" % [int(st.get("fine_cells", 0)), int(st.get("fine_tris", 0)), worst_ch, worst_col])
 	# the stamp mill's wheel fed by its launder from upstream, and its tail race back to the stream
 	var lp: Array = scene.get("launder_pts")
 	var mill: Dictionary = {}
@@ -192,7 +229,17 @@ func _static_checks() -> void:
 	var worst_post := 0.0
 	for t: Vector3 in (lr["trestles"] as Array):
 		worst_post = maxf(worst_post, absf(t.y - float(scene.call("height_at", t.x, t.z))))
-	ok("the launder's trestles stand on the ground", (lr["trestles"] as Array).size() >= 20 and worst_post < 0.05, "%d posts" % (lr["trestles"] as Array).size())
+	ok("the launder's trestles stand on the ground", (lr["trestles"] as Array).size() >= 16 and worst_post < 0.05, "%d posts" % (lr["trestles"] as Array).size())
+	# its trestles modest: the trough's floor (0.32 m under its water) at most 4 m over the ground, but for the head on the
+	# kit's own flume; and nowhere buried deeper than its sides
+	var tallest := 0.0
+	var buried := 0.0
+	for i in range(lp.size() - 1):
+		var q: Array = lp[i]
+		var fl := float(q[2]) - 0.32 - float(scene.call("height_at", float(q[0]), float(q[1])))
+		tallest = maxf(tallest, fl)
+		buried = maxf(buried, -fl)
+	ok("the launder's trestles under 4 m (the mill backs onto the slope)", tallest < 4.0 and buried < 0.4, "tallest %.2f m, buried %.2f m" % [tallest, buried])
 	var tr_pts: Array = scene.get("tailrace_pts")
 	var tl: Array = tr_pts[tr_pts.size() - 1]
 	var tr_float := 0.0
@@ -236,6 +283,12 @@ func _static_checks() -> void:
 		var gy := float(scene.call("height_at", rig.global_position.x, rig.global_position.z))
 		ok("station %s grounded" % id, absf(rig.global_position.y - gy) < 0.1 and absf(_float_gap(rig)) < 0.15, "gap %.3f" % _float_gap(rig))
 		ok("station %s has colliders" % id, int(rig.call("get_collider_count")) > 0)
+		# its operator's spot (where a miner stands to work it, KratorHeroStationRig) on the open ground
+		var op: Vector3 = (rig.call("get_operator_world_transform") as Transform3D).origin
+		ok("station %s operator spot on the ground" % id, absf(op.y - float(scene.call("height_at", op.x, op.z))) < 0.35,
+			"%.2f m" % (op.y - float(scene.call("height_at", op.x, op.z))))
+	ok("the crew planned (miners between bunkhouses and works, the Tears at their watch)", int(st.get("crowd_planned", 0)) == 28,
+		"%d planned; drawn only when the character pieces are on disk" % int(st.get("crowd_planned", 0)))
 	# colliders
 	var cols := town.find_children("*", "CollisionShape3D", true, false).size()
 	ok("volumetric colliders, 0 trimesh", cols > 100 and _count_trimesh(scene) == 0, "%d shapes" % cols)

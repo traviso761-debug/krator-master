@@ -14,6 +14,7 @@ extends "res://xanadu/xa_scene_base.gd"
 const KlLayout := preload("res://koldlod/kl_layout.gd")
 const KlProps := preload("res://koldlod/kl_props.gd")
 const KlOreTrain := preload("res://koldlod/kl_ore_train.gd")
+const KlFineGround := preload("res://koldlod/kl_fine_ground.gd")
 
 const KIT_DIRS := {
 	"xanadu": "res://data/koldlod/kits",
@@ -40,6 +41,8 @@ const YARD_FURNITURE := [
 
 var layout: KlLayout = null
 var props: KlProps = null
+var fine: KlFineGround = null          # the fine ground along the stream and at the cuts (koldlod/kl_fine_ground.gd)
+var mine_hills_hidden := 0             # the kit's mine-head hill blocks not drawn (the terrain's scarp is the rock)
 var ore_train: Node3D = null
 var lots: Array = []
 var huts: Dictionary = {}
@@ -69,6 +72,12 @@ func _ready() -> void:
 		"ground_tint": Vector3(0.74, 0.72, 0.68),
 	})
 	props = KlProps.new(self, layout)
+	# the stream's channel and the cuts drawn fine (the rest of the valley on its 8 m cells)
+	var tmi := terrain_root.get_node("TerrainMesh") as MeshInstance3D
+	fine = KlFineGround.new(self, layout)
+	var fs: Dictionary = fine.build(terrain_root, tmi, tmi.material_override, props.mats["crag"])
+	stats["fine_cells"] = int(fs["cells"])
+	stats["fine_tris"] = int(fs["tris"])
 	stats["crag_cells"] = props.crag_overlay(terrain_root)
 	stats["far_cells"] = props.far_ring(terrain_root, (terrain_root.get_node("TerrainMesh") as MeshInstance3D).material_override)
 
@@ -95,9 +104,18 @@ func _ready() -> void:
 	_apply_cli_view_or_batch(Vector2(42.0, -400.0), 180.0)
 
 
+## the drawn ground: the fine patch's where it has one (the stream, the cuts), else the heightfield's
+func height_at(x: float, z: float) -> float:
+	if fine != null:
+		var h := fine.height(x, z)
+		if not is_nan(h):
+			return h
+	return super.height_at(x, z)
+
+
 func _build_water_and_roads() -> void:
 	var line: Array = layout.call("stream_line", 6.0)
-	stats["stream_m"] = float(props.call("stream", water_root, line, 5.0))
+	stats["stream_m"] = float(props.call("stream", water_root, line, 7.8))
 	# the stamp mill's head race (a launder on trestles from upstream onto its overshot wheel) and its tail race back
 	launder_pts = layout.call("launder_line", line)
 	launder = props.call("launder", town_root, water_root, launder_pts)
@@ -115,6 +133,7 @@ func _build_water_and_roads() -> void:
 func _build_camps() -> void:
 	lots = layout.call("kit_lots")
 	place_multidir_kit_lots(KIT_DIRS, lots, "KoldLod")
+	_dress_mine_heads()
 	# the native huts and their furniture (the catalog's mine pieces when they exist, a generic piece until then)
 	var have: Dictionary = _catalog_keys()
 	var recs: Array = []
@@ -141,6 +160,51 @@ func _build_camps() -> void:
 	if not recs.is_empty():
 		hut_pieces = place_catalog_props(interiors_root, recs, keys.keys())
 	drain_mouth = props.call("drain_adit", town_root, KlLayout.DRAIN_ADIT.x, KlLayout.DRAIN_ADIT.z)
+
+
+## the adits cut into the scarp: the kit's mine head carries a hill behind its adit (a boxy rock block, local z -4 to -10,
+## 9.4 m tall) for a flat site; here its pad stops at the adit's face and the outcrop's own rock rises from it
+## (kl_layout CUT_BACK_AT), so the block is not drawn. The mouth gets a dark heading driven back into the rock, and the
+## prayer-flag line, which the kit ties to the block's top, a pole of its own at the face's foot
+func _dress_mine_heads() -> void:
+	for n: Node in town_root.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		if not str(mmi.get_meta("krator_proto", "")).contains("xa_mine_head") or mmi.multimesh == null or mmi.multimesh.mesh == null:
+			continue
+		var bb := mmi.multimesh.mesh.get_aabb()
+		if bb.end.z < -3.5 and bb.size.y > 8.0 and bb.size.x > 15.0:
+			mmi.visible = false
+			mine_hills_hidden += 1
+	for L_v: Variant in lots:
+		var Lr: Dictionary = L_v
+		if str(Lr["key"]) != "xa_mine_head":
+			continue
+		var b := Basis(Vector3.UP, float(Lr["ry"]))
+		var o := Vector3(float(Lr["x"]), float(Lr["y"]), float(Lr["z"]))
+		var root := Node3D.new()
+		root.name = "AditHeading_" + str(Lr["role"])
+		town_root.add_child(root)
+		# the heading: dark, 2 m wide and 2.3 m high like the kit's mouth, 3 m back into the rock
+		var hd := MeshInstance3D.new()
+		hd.name = "Heading"
+		var bm := BoxMesh.new()
+		bm.size = Vector3(2.0, 2.3, 3.0)
+		hd.mesh = bm
+		hd.material_override = props.mats["adit_dark"]
+		hd.transform = Transform3D(b, o + b * Vector3(-2.0, 1.15, -4.0 - 1.5))
+		root.add_child(hd)
+		# the flag line's far end (local 1.6, 7.0, -4.1): a pole at the face's foot
+		var pole := MeshInstance3D.new()
+		pole.name = "FlagPole"
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.06
+		cm.bottom_radius = 0.08
+		cm.height = 7.4
+		cm.radial_segments = 8
+		pole.mesh = cm
+		pole.material_override = props.mats["beam"]
+		pole.transform = Transform3D(b, o + b * Vector3(1.6, 3.55, -4.0))
+		root.add_child(pole)
 
 
 func _catalog_keys() -> Dictionary:
