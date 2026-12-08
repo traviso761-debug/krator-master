@@ -1287,7 +1287,7 @@ def _seal_yuni_family(spec):
             src_dir = os.path.join(pdir, 'src')
             defs = sorted(f for f in os.listdir(src_dir) if re.match(r'[4-7]\d-', f) and f.endswith('.js'))
             raw_js = apoc_bundle.bundle(defs)
-            sources = [rel(apoc_bundle.path(f)) for f in apoc_bundle.files(defs)] + ['kits/post-apoc/src/' + apoc_bundle.GLUE]
+            sources = [rel(apoc_bundle.path(f)) for f in apoc_bundle.files(defs)] + ['kits/post-apoc/src/' + g for g in (apoc_bundle.GLUE,) + getattr(apoc_bundle, 'GLUE_AFTER', ())]
             kfilt_js = ''
         trades = load_trades_map(spec)
         pa_door_pre = _concat_bound([os.path.join(ROOT, 'core', 'door', f) for f in ('10-core-door.js', '20-core-glass.js', '30-core-door-leaf.js')])

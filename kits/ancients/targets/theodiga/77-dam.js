@@ -93,27 +93,38 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
    const p=[x,sc*.3,zc(x)+th_(0)+4+rr(0,90)*t];
    SPILL.push({p:p,q:qEuler(rng()*3,rng()*3,rng()*3),s:[sc*rr(.8,1.8),sc*rr(.4,.8),sc*rr(.7,1.5)]});}}
  meshMerged(FACE,CONC(d),G);
+ // THE ONE PLAN (theodiga-today, 2026-12-08: settlements/theodiga/src/8zz0-th-arc-shell.js): the clergy's levels are the plan's units,
+ // drawn round their storeys by TH_ARC_SHELL; this builder leaves out what they inhabit (the crest's blocks, the fin heads, the inner
+ // skin through the gallery, 382-400 m). Without that fragment (the theodiga target) nothing here changes, nor any draw from rng().
+ const PLAN=d>0&&typeof TH_ARC_SHELL!=='undefined'&&typeof aikSlab==='function',PU=id=>PLAN?TH_ARC_SHELL.unit(id):null;
+ const GAL=PLAN?TH_ARC_SHELL.unit('th.arc.gallery.10'):null;
  if(d>0)mesh(gridSurface((u,v)=>{const x=(u-.5)*SPAN,y=v*H;return[x,y,zc(x)+th_(y)-6];},48,20,
-  {hole:(u,v)=>notch((u-.5)*SPAN,v*H)}),MAT.guts,G);
+  {hole:(u,v)=>notch((u-.5)*SPAN,v*H)||(GAL&&v*H>GAL.y0-2&&(u-.5)*SPAN>GAL.x0-1&&(u-.5)*SPAN<GAL.x1+1)}),MAT.guts,G);
  // crest: light wells (arc of slots), residential arc, public centre dome, cultural domes. With the town (theodiga-today) the
  // crest is the clergy's inhabited levels (T-arc-1): its face-side windows are glazed and kept, not the ruin's dead ones
- for(let k=-13;k<=13;k++){const x=k*22;const z=zc(x);const gone=d>0&&rng()<.15;if(notch(x,H-1)||notch(x+9,H-1)||notch(x-9,H-1))continue;kput(BOXC(d),[x,H+9,z+8],null,[15,18,28],null);kput('boxD',[x,H+18.2,z+8],null,[9,.4,20],null);kput(BOXC(d),[x,H+8,z+50],null,[18,16,22],null);for(let r=0;r<2;r++)for(let c=-1;c<=1;c++)kput(d>0&&!BORE?'winSmD':'winSmI',[x+c*5,H+5+r*6,z+61.2],qFacing([0,0,1]),[2,2.4,1],null);
-  if(!gone){const lit=d>0?rng()<.12:true;kput('strip',[x,H+12.6,z+10],qEuler(0,Math.PI/2,0),[16,1,1],lit?CYAN:DEAD);}}
+ // (with the plan, a block it inhabits is its shell: the windows stand in its wall, the strip that ran through its rooms goes)
+ for(let k=-13;k<=13;k++){const x=k*22;const z=zc(x);const gone=d>0&&rng()<.15;if(notch(x,H-1)||notch(x+9,H-1)||notch(x-9,H-1))continue;const ks=(k>=0?'+':'')+k,pA=PU('th.arc.crest.'+ks+'A'),pB=PU('th.arc.crest.'+ks+'B');
+  if(!pA){kput(BOXC(d),[x,H+9,z+8],null,[15,18,28],null);kput('boxD',[x,H+18.2,z+8],null,[9,.4,20],null);}if(!pB)kput(BOXC(d),[x,H+8,z+50],null,[18,16,22],null);for(let r=0;r<2;r++)for(let c=-1;c<=1;c++)kput(d>0&&!BORE?'winSmD':'winSmI',[x+c*5,H+5+r*6,z+(pB?61.4:61.2)],qFacing([0,0,1]),[2,2.4,1],null);
+  if(!gone){const lit=d>0?rng()<.12:true;if(!pA)kput('strip',[x,H+12.6,z+10],qEuler(0,Math.PI/2,0),[16,1,1],lit?CYAN:DEAD);}}
  // THE DOME ON THE WATER (the owner, 2026-11-11): with targets/theodiga's fragments on the page, the great dome
  // (THEODOME, drawn at the end of this builder) takes the public dome inside it as its hall. Without them the
  // crest keeps its old low public dome, below.
  const DOME=typeof THEODOME!=='undefined';
+ /* (with the plan the B blocks are lived in to their roof: the cultural domes, which stood 4 m down into the solid blocks, sit on it) */
+ const CREST_TOP_B=(()=>{const u=PU('th.arc.crest.+4B');return u?u.y0+u.n*u.h:H+12;})();
  if(!DOME)mesh(lathe({rFn:y=>44*Math.pow(clamp(1-Math.pow(y/26,2),0,1),.55),H:26,flutes:24,amp:.06,sharp:2,nu:96,nv:14,hole:(u,y)=>Math.cos(u*TAU*24)<.3&&y>3&&y<22||(d>0&&fbm(u*4,y*.1,2310,2)<.3)}),skin,G,0,H+12,zc(0)+20);
  if(DOME){}else if(d===0)mesh(lathe({rFn:y=>42*Math.pow(clamp(1-Math.pow(y/26,2),0,1),.55),H:26,nu:48,nv:10}),MAT.glass,G,0,H+12,zc(0)+20);else mesh(lathe({rFn:y=>40*Math.pow(clamp(1-Math.pow(y/26,2),0,1),.55),H:26,nu:48,nv:10}),MAT.dark,G,0,H+12,zc(0)+20);
  // the six cultural domes; in the ruin the one the Notch reaches (x -170: its rim over the break) went down with the crest
  // (the owner, 2026-11-16: "the dome in the center here hangs precariously"), as the crest's blocks over it did (above)
- for(const s of [-1,1])for(let k=0;k<3;k++){const x=s*(90+k*40);if(notch(x,H-1)||notch(x-16,H-1)||notch(x+16,H-1))continue;mesh(lathe({rFn:y=>15*Math.pow(clamp(1-Math.pow(y/12,2),0,1),.5)+.01,H:12,flutes:12,amp:.08,nu:36,nv:8,hole:holeFn(d*.7,2320+k,null,2.5)}),skin,G,x,H+12,zc(x)+40);}
+ for(const s of [-1,1])for(let k=0;k<3;k++){const x=s*(90+k*40);if(notch(x,H-1)||notch(x-16,H-1)||notch(x+16,H-1))continue;mesh(lathe({rFn:y=>15*Math.pow(clamp(1-Math.pow(y/12,2),0,1),.5)+.01,H:12,flutes:12,amp:.08,nu:36,nv:8,hole:holeFn(d*.7,2320+k,null,2.5)}),skin,G,x,PLAN?CREST_TOP_B:H+12,zc(x)+40);}
  // the cruciform on the downstream face: upper residential fins, learning-centre beam, lower splayed fins, central spine
  const zf=y=>zc(0)+th_(y);const fins=[];for(let k=-3;k<=3;k++)fins.push([k*46,244,H+10,30,d>0&&(k===2)]);for(let k=-2.5;k<=2.5;k++)fins.push([k*52,50,214,34,d>0&&(k===-1.5)]);
+ // (with the plan, an inhabited head is its shell from its first floor up (hd.y0, 368.4 m on the fin's slab there): the fin's
+ // box, its dark core and its slabs stop under it, its cells stand off the shell's wall and only where the head is, its cap on the roof)
  fins.forEach((f,i)=>{const [x,y0,y1,w,broken]=f;const top=broken?lerp(y0,y1,.45):y1;const L=top-y0;const cy=(y0+top)/2;const zz=zf(cy);const splay=y0<100?.06:0;
-  const q=qEuler(0,0,x>0?-splay:splay);const prot=y0<100?50:44;
-  kput(BOXC(d),[x+(x>0?1:-1)*splay*20,cy,zz+prot/2-4],q,[w,L,prot],null);kput('boxD',[x+(x>0?1:-1)*splay*20,cy,zz+prot/2-4],q,[w-1.5,L+.5,prot-1.5],null);
-  for(let yy=y0+4;yy<top-2;yy+=8)kput(BOXC(d),[x+(x>0?1:-1)*splay*20,yy,zz+prot/2-3],q,[w+1.5,.8,prot+1],null);
+  const q=qEuler(0,0,x>0?-splay:splay);const prot=y0<100?50:44;const hd=y0>100&&!broken?PU('th.arc.fin.'+(x>=0?'+':'')+x):null,yb=hd?hd.y0-.3:top;
+  kput(BOXC(d),[x+(x>0?1:-1)*splay*20,(y0+yb)/2,zz+prot/2-4],q,[w,yb-y0,prot],null);kput('boxD',[x+(x>0?1:-1)*splay*20,(y0+yb)/2,zz+prot/2-4],q,[w-1.5,yb-y0+.5,prot-1.5],null);
+  for(let yy=y0+4;yy<top-2;yy+=8)if(!hd||yy<=hd.y0)kput(BOXC(d),[x+(x>0?1:-1)*splay*20,yy,zz+prot/2-3],q,[w+1.5,.8,prot+1],null);
   // mosaic of cells on the fin faces (the Soleri hieroglyph texture)
   // MOSAIC. Cells used to be scattered by a flat coin-flip, which reads as
   // noise. Soleri's facades are a hieroglyph: cells clump into patches and run
@@ -128,10 +139,11 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
     if(m<.47)continue;
     const tall=m>.745;                       // a taller opening where the mosaic is densest
     const lit=d>0?rng()<.05:rng()<.55;
-    const z=zz-4+(c+.5)*prot/n,cx=x+s*(w/2+.15)+(x>0?1:-1)*splay*20;
+    const z=zz-4+(c+.5)*prot/n,cx=x+s*(w/2+.15+(hd&&yy>=yb?.4:0))+(x>0?1:-1)*splay*20;
+    if(hd&&yy>=yb&&(z<hd.z0+2||z>hd.z1-2))continue;
     kput('cell',[cx,yy+(tall?1.1:0),z],qFacing([s,0,0]),[3.6,tall?5.2:3,1],
      lit?(m>.62?WARM:CYAN).clone().multiplyScalar(rr(.4,.95)):(d>0?DEAD:new THREE.Color(0x1a2a3a)));}}
-  if(broken){rubbleRing(x*1.5,0,zf(0)+40+Math.abs(x)*.3,10,60,60,3);}else{kput(BOXC(d),[x,top+1,zz+prot/2-4],null,[w+2,2,prot+2],null);if(y0>100&&d===0)kput('finial',[x,top+6,zz+prot/2-4],null,[2.5,4,2.5],null);}});
+  if(broken){rubbleRing(x*1.5,0,zf(0)+40+Math.abs(x)*.3,10,60,60,3);}else if(hd){const yr=hd.y0+hd.n*hd.h;kput(BOXC(d),[x,yr+1,(hd.z0+hd.z1)/2],null,[w+2,2,hd.z1-hd.z0+2],null);}else{kput(BOXC(d),[x,top+1,zz+prot/2-4],null,[w+2,2,prot+2],null);if(y0>100&&d===0)kput('finial',[x,top+6,zz+prot/2-4],null,[2.5,4,2.5],null);}});
  // LIGHT TUNNELS. A dam this deep has no daylight anywhere behind its face, so
  // shafts are driven back through the mass from the downstream elevation and up
  // to the crest. Each reads as a lit throat ringed by a collar on the face, with
@@ -150,7 +162,10 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
    // visible looking straight down the bore, and nothing views this face square-on
    kput('dot',[tx,ty,tz-9],qFacing([0,0,1]),[R0*1.14,R0*2.29,1],
     lit?CYAN.clone().multiplyScalar(rr(.55,1)):DEAD);}
-  if(!(notch(tx,H-1)||notch(tx-5,H-1)||notch(tx+5,H-1)))kput('boxD',[tx,H+18.4,zc(tx)+8],null,[7.5,.6,26],null);});   // its slot on the crest (none where the crest fell: it hung in the air over the Notch)
+  if(!(notch(tx,H-1)||notch(tx-5,H-1)||notch(tx+5,H-1))){
+    /* (with the plan, over an inhabited A block the slot lies on its roof, the plan's top, not on the ruin's block at 418) */
+    let ys=H+18.4;if(PLAN)for(const kk of [Math.floor(tx/22),Math.ceil(tx/22)]){const u=PU('th.arc.crest.'+(kk>=0?'+':'')+kk+'A');if(u&&Math.abs(tx-kk*22)<(u.x1-u.x0)/2+3.75)ys=Math.min(ys,u.y0+u.n*u.h+.3);}
+    kput('boxD',[tx,ys,zc(tx)+8],null,[7.5,.6,26],null);}});   // its slot on the crest (none where the crest fell: it hung in the air over the Notch)
  meshMerged(TUN,d>0?MAT.guts:MAT.dark,G);
  // learning-centre beam (horizontal), and the spine
  const by=228;kput(BOXC(d),[0,by,zf(by)+18],null,[340,26,44],null);kput('boxD',[0,by,zf(by)+18],null,[338,24,42],null);
@@ -208,9 +223,17 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
   mesh(lathe({rFn:y=>30*Math.sqrt(clamp(1-Math.pow(y/24,2),0,1))*(1+.15*fbm(y*.2,0,2421,2)),H:24,nu:28,nv:8}),MAT.spray,G,NX,0,zc(NX)+th_(0)+12);}
  // ruin: cracks, moss on the face, rubble at the toe
  // decay read off the structure rather than sprayed in rings
+ /* (with the plan, the moss, vines and stains this scatters over the crest deck and the face are taken out again where they fall in a unit's
+    rooms: after the draws, so nothing from rng() moves) */
+ const DRESS=['moss','vine','stain'],MK={};if(PLAN)for(const nm of DRESS)MK[nm]=KIT.items[nm]?KIT.items[nm].length:0;
  if(d>0){mossOnSurface(FACE,0,0,0,140,2.6);vinesFromLedge(FACE,0,0,0,60,26);stainsFromLedge(FACE,0,0,0,70,22);
   mossOnSurface(ROCK,0,0,0,120,3.4);
   scatterMoss(0,2,zf(0)+200,0,300,120,3);rubbleRing(0,2,zf(0)+70,20,220,120,4);vinesOnRing(0,H+12,zc(0)+10,60,20,60);for(let k=0;k<30;k++)kput('vine',[rr(-300,300),rr(120,H),zf(200)+2],qEuler(rr(-.05,.05),0,0),[1.5,rr(15,60),1.5],null);}
+ if(PLAN)for(const nm of DRESS){const it=KIT.items[nm];if(!it)continue;const keep=it.slice(0,MK[nm]);
+  for(let i=MK[nm];i<it.length;i++){const o=it[i],x=o.p[0]-KOFF[0],y=o.p[1]-KOFF[1],z=o.p[2]-KOFF[2],hy=(typeof o.s==='number'?o.s:o.s[1])/2;let hit=false;
+   for(let k=0;k<=6&&!hit;k++)hit=TH_ARC_SHELL.inside(x,y-2*hy+k*hy/2,z,1);
+   if(hit){const t=tcur();if(t){t.inst--;t.tris-=ktri(nm);}}else keep.push(o);}
+  KIT.items[nm]=keep;}
  figures(0,zf(0)+200,10,60);
  // last, so its records draw nothing from rng() ahead of the dam's own decay and figures
  /* the Dome as the faith keeps it today (the pilgrims' stairs, the re-glazed frame), with the town: 8ay4-th-dome-today.js */
@@ -220,6 +243,8 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
  // THE TOWN on the east rim (theodiga-today: settlements/theodiga/src/8ay1-th-town.js, read in place), beside the ruin only
  // the ways down from it (T-town-3) hang on the east wall as DRAWN: its face at the grid's nodes (118 along the canyon, 38 up
  // it), bilinear between them; the canyon floor downstream (the mud, the scene's plane beyond it) and the silt upstream
+ /* the plan's shells round the clergy's storeys (src/8zz0-th-arc-shell.js), in the dam's frame; no rng() */
+ if(PLAN)TH_ARC_SHELL.draw({kput:(n,p,qq,sc)=>kput(n,p,qq,sc,null),wall:BOXC(d),slab:aikSlab,mesh:g=>meshMerged(g,CONC(d),G)});
  if(d>0&&typeof thTownDraw==='function'){const NU=118,NV=38,FC=new Map(),node=(i,j)=>{const k=i*64+j;let f=FC.get(k);if(f==null){f=EAST(i/NU,j/NV);FC.set(k,f);}return f;};
   const wall=(z,y)=>{const u=clamp((z+700)/1300,0,1)*NU,v=clamp(y/CH,0,1)*NV,i=Math.min(NU-1,Math.floor(u)),j=Math.min(NV-1,Math.floor(v)),a=u-i,b=v-j;
    return (node(i,j)*(1-a)+node(i+1,j)*a)*(1-b)+(node(i,j+1)*(1-a)+node(i+1,j+1)*a)*b;};
