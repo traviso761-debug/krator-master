@@ -8,6 +8,13 @@
 var SB_ROOMS_R=null;
 function sbRoomsPlan(){if(SB_ROOMS_R)return SB_ROOMS_R;if(typeof SB_ROOMS==='undefined'||typeof SB_AI==='undefined')return null;const S=sbWalkPlan();if(!S)return null;
  SB_ROOMS_R=SB_ROOMS.plan(sbLayout(),STRONGBOW.plan({seed:1647}),S);return SB_ROOMS_R;}
+/* the terraces' ring buildings' doors (each ring room's way out to the promenade, the passage), for the arcology's ring wall
+   (targets/strongbow 8aw2 reads SB_CUTS.rings: [{n, c: [x, z], doors: [{a, w}]}], the plan's frame). The as-built review
+   (settlements/strongbow/asbuilt/REVIEW.md, 2026-12-07) found every one of them on the ring building's uncut skin */
+function sbRoomsRingCuts(){const R=sbRoomsPlan();if(!R)return null;const L=sbLayout(),out=[];
+ for(const n of [1,2,3,4,5,6]){const p=L.parts.find(q=>q.id==='sb.T'+n);if(!p||p.state==='gone')continue;const c=[p.shape[1],p.shape[2]],pre='sb.room.door.T'+n+'.';
+  const doors=R.doors.filter(d=>d.id.indexOf(pre)===0).map(d=>({a:Math.atan2(d.at[1]-c[1],d.at[0]-c[0]),w:d.w}));if(doors.length)out.push({n,c,doors});}
+ return out;}
 function sbRoomsDraw(gx,gz){const R=sbRoomsPlan();if(!R)return null;const O={buckets:0,built:0,shown:0,tris:0,rooms:R.rooms.length,walls:R.walls.length,stairs:R.stairs.length,warn:R.warn.slice()};
  const std=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.85,metalness:.05},o||{}));
  const M={floor:std(0xb9b2a3),wall:std(0xddd9cf),stair:std(0x9a8f7c),shut:std(0x5a4636,{roughness:.7,metalness:.2})};
@@ -27,8 +34,16 @@ function sbRoomsDraw(gx,gz){const R=sbRoomsPlan();if(!R)return null;const O={buc
    [[0,-1,0],[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]]],[[0,0,1],[[1,-1,1],[1,1,1],[-1,1,1],[-1,-1,1]]],[[0,0,-1],[[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]]];
   for(const [n,q] of F){const b=A.p.length/3,nn=tf(n[0],n[1],n[2]),o=tf(0,0,0),N=[nn[0]-o[0],nn[1]-o[1],nn[2]-o[2]];
    for(const v of q){const P=tf(v[0]*sx/2,v[1]*sy/2,v[2]*sz/2);A.p.push(P[0],P[1],P[2]);A.n.push(N[0],N[1],N[2]);}A.i.push(b,b+1,b+2,b,b+2,b+3);}};
+ /* a floor's polygon, its top facing up at y and its underside facing down SOFFIT m lower: the storey under it sees a ceiling (the
+    as-built review, 2026-12-07: one face up, so from inside a room the eye saw up to the drum's skin) */
+ const SOFFIT=.12;
+ /* N6 floor-undersides (the as-built checks, 2026-12-08): every level floor poly() draws has its soffit SOFFIT m under it; a sloped
+    poly is not drawn at all. Counted from the records, so the harness sees every bucket, built or not */
+ {const N6={checked:0,bad:0,first:[]};for(const B of buckets.values())for(const f of B.floors){if(f.poly&&!f.poly.every(q=>Math.abs(q[2]-f.poly[0][2])<1e-6))continue;N6.checked++;if(!(SOFFIT>0)){N6.bad++;if(N6.first.length<5)N6.first.push({id:f.id,at:null,why:'single-sided, no soffit'});}}
+  const KC=(globalThis.KBUILDCHECK=globalThis.KBUILDCHECK||{});KC['floor-undersides']=KC['floor-undersides']||{};KC['floor-undersides'].strongbow=N6;}
  const poly=(A,pts,y)=>{const v=pts.map(q=>new THREE.Vector2(q[0],q[1]));if(THREE.ShapeUtils.area(v)<0)v.reverse();const tr=THREE.ShapeUtils.triangulateShape(v,[]),b=A.p.length/3;
-  for(const q of v){A.p.push(q.x+gx,y,q.y+gz);A.n.push(0,1,0);}for(const t of tr)A.i.push(b+t[0],b+t[2],b+t[1]);};
+  for(const q of v){A.p.push(q.x+gx,y,q.y+gz);A.n.push(0,1,0);}for(const t of tr)A.i.push(b+t[0],b+t[2],b+t[1]);
+  const d=A.p.length/3;for(const q of v){A.p.push(q.x+gx,y-SOFFIT,q.y+gz);A.n.push(0,-1,0);}for(const t of tr)A.i.push(d+t[0],d+t[1],d+t[2]);};
  const mesh=(A,mat,name)=>{if(!A.i.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.n,3));
   g.setIndex(A.i.length>65535?new THREE.Uint32BufferAttribute(A.i,1):new THREE.Uint16BufferAttribute(A.i,1));g.computeBoundingSphere();const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=false;m.receiveShadow=true;m.matrixAutoUpdate=false;
   m.userData.lodSkip=true;O.tris+=A.i.length/3;return m;};

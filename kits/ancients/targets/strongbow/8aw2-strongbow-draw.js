@@ -4,6 +4,16 @@
 // the crown, the Nock and the stays are 8aw1's parts; the rest is here. Only the plain's trees and the scree's loose rubble come
 // off the kit's reseed() stream.
 const SB_SITE={};
+/* a terrace's ring building's wall (centre c, radius R, from y0 to y1) open at doors [{a (the angle, as the ring's u * TAU), ha (half
+   the door's angle), h (its height over y0)}]: the full height between the doors, a lintel over each, as gridSurface pieces */
+function sbRingWallParts(c,R,y0,y1,doors){const T2=Math.PI*2,out=[],sp=[];
+ const seg=(a0,a1,ya,yb)=>{if(a1-a0<1e-4||yb-ya<.02)return;out.push(gridSurface((u,v)=>{const a=lerp(a0,a1,u);return [c[0]+R*Math.cos(a),lerp(ya,yb,v),c[2]+R*Math.sin(a)];},
+  Math.max(1,Math.ceil((a1-a0)*R/2.5)),1,{uS:R*(a1-a0)/25.6,vS:(yb-ya)/25.6}));};
+ for(const d of doors){const a=((d.a%T2)+T2)%T2;sp.push([a-d.ha,a+d.ha,Math.min(y1-y0,d.h)]);}
+ if(!sp.length){seg(0,T2,y0,y1);return out;}
+ sp.sort((p,q)=>p[0]-q[0]);const M=[sp[0].slice()];for(let i=1;i<sp.length;i++){const L=M[M.length-1];if(sp[i][0]<=L[1]){L[1]=Math.max(L[1],sp[i][1]);L[2]=Math.max(L[2],sp[i][2]);}else M.push(sp[i].slice());}
+ for(let i=0;i<M.length;i++){const D=M[i],N=i+1<M.length?M[i+1][0]:M[0][0]+T2;seg(D[1],N,y0,y1);seg(D[0],D[1],y0+D[2],y1);}
+ return out;}
 function buildStrongbow(scene,gx,gz,d){reseed(9040+d);KOFF=[gx,0,gz];
  /* SB_TODAY (settlements/strongbow's page): the town is the settlement's (its rings on core/city), so the placeholder town here is left out */
  const sbTown=!(typeof SB_TODAY!=='undefined'&&SB_TODAY);
@@ -129,7 +139,10 @@ function buildStrongbow(scene,gx,gz,d){reseed(9040+d);KOFF=[gx,0,gz];
    Lst[col].push(SBG.cyl(c,s.r,y,y+1.6,40));
    Lst.grass.push(SBG.disc(c,s.r-9,s.r-.5,y+1.6,40));Lst.deck.push(SBG.disc(c,r0,s.r-9,y+1.6,40));
    const CR=typeof SB_CUTS!=='undefined'&&SB_CUTS&&SB_CUTS.ring&&Math.hypot(SB_CUTS.ring.c[0]-c[0],SB_CUTS.ring.c[1]-c[2])<1?SB_CUTS.ring:null;   /* the ring building's door at T1 (SB_CUTS) */
-   Lst.res.push(CR?gridSurface((u,v)=>[c[0]+(s.r-12)*Math.cos(u*TAU),lerp(y+1.6,y+8,v),c[2]+(s.r-12)*Math.sin(u*TAU)],160,6,{uS:(s.r-12)*TAU/25.6,vS:6.4/25.6,
+   /* every ring room's door to the promenade (SB_CUTS.rings, Strongbow today's rooms): the wall in exact spans, a lintel over each door */
+   const RC=typeof SB_CUTS!=='undefined'&&SB_CUTS&&SB_CUTS.rings?SB_CUTS.rings.find(q=>Math.hypot(q.c[0]-c[0],q.c[1]-c[2])<1):null;
+   if(RC){for(const g of sbRingWallParts(c,s.r-12,y+1.6,y+8,RC.doors.map(q=>({a:q.a,ha:(q.w/2)/(s.r-12),h:2.6})).concat(CR?[{a:CR.a,ha:CR.ha,h:CR.h}]:[])))Lst.res.push(g);}
+   else Lst.res.push(CR?gridSurface((u,v)=>[c[0]+(s.r-12)*Math.cos(u*TAU),lerp(y+1.6,y+8,v),c[2]+(s.r-12)*Math.sin(u*TAU)],160,6,{uS:(s.r-12)*TAU/25.6,vS:6.4/25.6,
     hole:(u,v)=>{const da=Math.atan2(Math.sin(u*TAU-CR.a),Math.cos(u*TAU-CR.a)),yy=lerp(y+1.6,y+8,v);return Math.abs(da)<CR.ha&&yy<y+1.6+CR.h;}}):SBG.cyl(c,s.r-12,y+1.6,y+8,40));Lst[col].push(SBG.disc(c,r0,s.r-8,y+8.4,40));}
   for(const ro of P.rotors){if(gone.has(ro.terrace))continue;const rs=RU?RU.rotors.find(q=>q.id===ro.id):null,col=new THREE.Color(dd?0x9a9486:0xece6d8);
    beam('acBox',ro.at,ro.hub,4,4,col);kput('sbCyl',[ro.hub[0],ro.hub[1],ro.hub[2]+3],qEuler(Math.PI/2,0,0),[3.4,14,3.4],col);
