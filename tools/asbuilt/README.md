@@ -168,3 +168,15 @@ The Ancients-kit pages load the texture packs `kits/ancients/dist/ancients.tex.*
 pull them first (`git lfs pull --include="kits/ancients/dist/ancients.tex.*.js"`), or the page reports `Unexpected
 identifier 'https'` (the LFS pointer read as a script) and draws untextured. Arcbeam and Theodiga's first page
 (`theodiga.html`) keep no room records, so the tool has nothing to read on them.
+
+## Recipes: blocked doors (the Arckibuz session, 2026-12-07)
+
+- **Count blocked doors without the GPU.** `python tools/asbuilt/asbuilt.py kits/ancients/dist/arckibuz.html --adapter ancients
+  --no-snap --out <scratch>` runs on the CPU renderer (about 8 min for Arckibuz's 18 units) and leaves the lane queue free. Then
+  grep FINDINGS.md for `is not cut in the drawn wall` and group by sheet.
+- **Read the cause from the offset to the door line.** About -0.06 m from the record's door line: the wall itself is uncut. 0.4 to
+  0.6 m: something stands in front of the door (debris, dressing).
+- **Find what stands in a door.** Load the page through `harness.open_page` and, for the room's `doors[].at`, list `KIT.items[*]`
+  (name, `p`, `s`) within 3 m. The culprit (`rubble`, `shantyBox`, `waterButt`) is named directly; no screenshot needed.
+- **A grid plate's bay doors live on the room (`R.doors`), not on a partition (`st.walls[].door`).** A check that collects
+  doorways from walls alone misses them (`AI.gridPlate`).
