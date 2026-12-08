@@ -251,6 +251,9 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	# native exported flora inside the 480 m core box! Instead, place multi-stage cohorts in the outer transition belt
 	# around the core box (so FarTerrain seamlessly continues the stand and ecological cohort structure stays intact!).
 	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy"))
+	var bid_c: String = str(sampler.get("biome_id"))
+	var sid_c: String = str(sampler.get("station_id")) if sampler.get("station_id") != null else ""
+	var is_xa_ranges := (bid_c == "xanadu" and sid_c == "ranges")
 	var core_bx: Vector4 = sampler.get("core_box")
 	var station_ctr := Vector2(0.5 * (core_bx.x + core_bx.z), 0.5 * (core_bx.y + core_bx.w))
 	var cohort_origin := Vector3(station_ctr.x, center_pos.y, station_ctr.y) if has_native_canopy else center_pos
@@ -271,6 +274,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0)):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			if is_xa_ranges and gh > 5745.0:
+				continue
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh - 0.18:
 				continue
@@ -335,9 +340,12 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var d_cam2 := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam2 < 7.5 or d_cam2 > rec_r:
 				continue
-			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0)):
+			var in_core := has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0))
+			if in_core and bid_c != "xanadu":
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			if is_xa_ranges and gh > 5830.0:
+				continue
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh - 0.10:
 				continue
@@ -406,6 +414,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 				else:
 					stg = "juvenile"
 
+			if in_core:
+				p_rec *= 0.40
 			if SamplerScript.hash01(i, j, 701) > p_rec:
 				continue
 
@@ -443,6 +453,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, 14.0)):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			if is_xa_ranges and gh > 5750.0:
+				continue
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh - 0.25:
 				continue

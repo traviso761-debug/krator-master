@@ -1,22 +1,37 @@
 extends RefCounted
-## COLORFUL, PSYCHEDELIC, ORIENTALIST FLORA FOR XANADU (godot/xanadu/xa_oriental_flora.gd).
+## COLORFUL, PSYCHEDELIC, ORIENTALIST & EXTREME-CLIMATE FLORA FOR XANADU (godot/xanadu/xa_oriental_flora.gd).
 ## Synthesises the owner's orientalist & psychedelic botanical references (Allen Song's painted-silk parasol groves & pagoda
 ## bell-stalks, porcelain cobalt-and-amber filigree peacock-fan trees, braided jade flame-chrysanthemum candelabras, royal
 ## amethyst & saffron-horn plantains, rainbow peacock ferns, glowing jewel-bell mushroom/club drifts, and turquoise-cinnabar
-## fluted organ chalices) with Xanadu's petrified-agate wood & two-tone iridescent flower language (biomes/xanadu/NOTES.md).
+## fluted organ chalices) PLUS 3 dedicated extreme-climate arborescent/architectural species + 2 extreme ground clusters for
+## Xanadu's previously sparse climate poles (PLAN-STATIONS.md):
+##   - `frostlantern`    (Cold ET/EF subnival alpine & frost-karst extreme: translucent glasshouse bract pagoda over silver
+##                        furry alpine rosette, inspired by Himalayan Rheum nobile & Saussurea medusa)
+##   - `windbonsai`      (Wind-sheared subalpine treeline, karst crags & White Gills breath-shelves: contorted petrified-agate
+##                        Huangshan cliff-bonsai krummholz with glaucous juniper/cinnabar cloud-pads)
+##   - `salinechalice`   (Hot 1.9 atm hypersaline shore flats & arid rain-shadow BSk/XS terraces: swollen fluted bottle-caudex
+##                        halophyte splitting into dichotomous candelabra arches under coral-violet-amber umbrella rosettes)
+##   - `xa_frostcushion` (High-alpine scree & mineral-karst flowering cushion domes studded with ice-lotus star cups)
+##   - `xa_saltcoral`    (Hypersaline shore & arid badland ruby-gold-jade glasswort coral sprays & glowing brine-pearls)
 ##
-## Built in two phases so worker-thread loading stays fast and deadlock-free:
-##   1. build_prototypes(protos, by_species) — runs on xa_flora's background worker, generating smooth 3D procedural meshes
-##      with cooked LODs for both hero (|2) and lightweight mid/shadow (|1) tiers plus ug| floor clusters.
-##   2. dress_materials(protos, repo, tex_cache, dream_on) — runs on the main thread in xa_flora._dress_lib(), binding shared
-##      1K PBR bark/gill textures and 1K botanical cutouts from core/materials/library/ and biomes/xanadu/tex/.
+## Every arborescent species is built across all 5 architectural stages of growth (`seedling`, `sapling`, `juvenile`,
+## `mature`, `veteran`) — changing branching order, stem count, crown aspect, and reproductive structures with age rather than
+## merely uniform-scaling an adult tree.
 
 const KRand := preload("res://tests/rand/krand.gd")
 
-const TREE_SPECIES := ["silkparasol", "peacockfan", "chrysanthemum", "pagodabell", "royalmusa"]
-const UG_SPECIES := ["xa_rainbowfern", "xa_jewelbells", "xa_chalicebloom"]
+const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
+const TREE_SPECIES := [
+	"silkparasol", "peacockfan", "chrysanthemum", "pagodabell", "royalmusa",
+	"frostlantern", "windbonsai", "salinechalice",
+]
+const EXTREME_SPECIES := ["frostlantern", "windbonsai", "salinechalice"]
+const UG_SPECIES := [
+	"xa_rainbowfern", "xa_jewelbells", "xa_chalicebloom",
+	"xa_frostcushion", "xa_saltcoral",
+]
 
-# Verified disjoint single-item UV rects on 1K library sheets
+# Verified disjoint single-item UV rects on 1K library sheets (zero neighbour-cell bleed)
 const LACEFAN_CELLS := [
 	Rect2(0.010, 0.032, 0.326, 0.263), Rect2(0.329, 0.031, 0.316, 0.276), Rect2(0.666, 0.023, 0.324, 0.284),
 	Rect2(0.014, 0.358, 0.322, 0.281), Rect2(0.329, 0.342, 0.340, 0.305), Rect2(0.662, 0.360, 0.325, 0.276),
@@ -31,6 +46,26 @@ const FERN_CELLS := [
 	Rect2(0.051, 0.022, 0.277, 0.307), Rect2(0.390, 0.011, 0.221, 0.318), Rect2(0.685, 0.049, 0.300, 0.277),
 	Rect2(0.035, 0.362, 0.297, 0.293), Rect2(0.404, 0.341, 0.205, 0.328), Rect2(0.682, 0.367, 0.306, 0.287),
 	Rect2(0.046, 0.679, 0.267, 0.295), Rect2(0.390, 0.662, 0.215, 0.312), Rect2(0.683, 0.710, 0.305, 0.265),
+]
+const JUNIPER_CELLS := [
+	Rect2(0.331, 0.017, 0.336, 0.312),
+	Rect2(0.664, 0.331, 0.315, 0.336),
+	Rect2(0.331, 0.664, 0.321, 0.317),
+]
+const SILVER_ROSETTE_CELLS := [
+	Rect2(0.148, 0.022, 0.085, 0.303),
+	Rect2(0.456, 0.349, 0.086, 0.297),
+	Rect2(0.447, 0.682, 0.101, 0.288),
+]
+const CORAL_PETAL_CELLS := [
+	Rect2(0.368, 0.017, 0.299, 0.317),
+	Rect2(0.664, 0.331, 0.299, 0.336),
+	Rect2(0.331, 0.664, 0.299, 0.317),
+]
+const SAMPHIRE_CELLS := [
+	Rect2(0.092, 0.017, 0.190, 0.316), Rect2(0.366, 0.025, 0.269, 0.308), Rect2(0.734, 0.017, 0.188, 0.316),
+	Rect2(0.046, 0.353, 0.265, 0.300), Rect2(0.380, 0.356, 0.230, 0.298), Rect2(0.698, 0.347, 0.255, 0.308),
+	Rect2(0.051, 0.666, 0.251, 0.313), Rect2(0.397, 0.666, 0.207, 0.313), Rect2(0.705, 0.665, 0.243, 0.317),
 ]
 const BANANA_CELL := Rect2(0.338, 0.324, 0.328, 0.326)
 const IRIDLILY_CELL := Rect2(0.019, 0.025, 0.961, 0.947)
@@ -74,6 +109,16 @@ static func _commit_mesh(B: Dictionary, use_uv2: bool) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return KratorCook.cook_mesh(m)
+
+
+static func _pack_parts(pairs: Array) -> Array:
+	var out: Array = []
+	for p_v: Variant in pairs:
+		var p: Array = p_v
+		var m := p[0] as ArrayMesh
+		if m != null:
+			out.append({"mesh": m, "ori_mat": str(p[1]), "use_colors": false})
+	return out
 
 
 static func _ortho_frame(dir: Vector3) -> Array:
@@ -190,7 +235,6 @@ static func _add_parasol_disc(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: f
 		var tr := float(ri) / float(rings)
 		ring_starts.append(V.size())
 		var r_cur := rad * tr
-		# Pagoda-umbrella profile: central finial boss -> gentle silk dome -> slightly upturned scalloped Oriental eave
 		var dome_y := arch_h * (1.0 - pow(tr, 1.35)) + arch_h * 0.14 * smoothstep(0.76, 1.0, tr)
 		var col_r := col_hub.lerp(col_mid, clampf(tr * 1.75, 0.0, 1.0)) if tr < 0.55 else col_mid.lerp(col_rim, clampf((tr - 0.52) / 0.48, 0.0, 1.0))
 		var stiff := lerpf(0.52, 0.18, tr)
@@ -230,7 +274,7 @@ static func _add_parasol_disc(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: f
 
 ## Fluted Oriental pagoda bell-lantern cap (Allen Song new7.jpg left & new4.jpg #5) with glowing inner clapper pearl.
 static func _add_bell_cap(B: Dictionary, apex: Vector3, hang_dir: Vector3, height: float, rim_rad: float,
-		segs: int, col_crown: Color, col_rim: Color, col_pearl: Color, phase: float) -> void:
+		segs: int, col_crown: Color, col_rim: Color, col_pearl: Color, phase: float, add_pearl := true) -> void:
 	var fr := _ortho_frame(-hang_dir)
 	var e1: Vector3 = fr[0]
 	var e2: Vector3 = fr[1]
@@ -281,8 +325,8 @@ static func _add_bell_cap(B: Dictionary, apex: Vector3, hang_dir: Vector3, heigh
 			var d := c_i + 1
 			_tri(B, a, c_i, d, (N[a] + N[d]).normalized())
 			_tri(B, a, d, b, (N[a] + N[b]).normalized())
-	# Inner luminous pearl clapper hanging inside the bell mouth
-	_add_dome(B, apex + dn * (height * 0.82), dn, rim_rad * 0.24, rim_rad * 0.34, maxi(6, int(segs / 2)), col_pearl, col_pearl * 1.15, phase)
+	if add_pearl:
+		_add_dome(B, apex + dn * (height * 0.82), dn, rim_rad * 0.24, rim_rad * 0.34, maxi(6, int(segs / 2)), col_pearl, col_pearl * 1.15, phase)
 
 
 ## Smooth 3D hemisphere / ovoid stamen dome or glowing club bulb.
@@ -352,7 +396,7 @@ static func _add_curved_fan(B: Dictionary, base_pos: Vector3, aim_dir: Vector3, 
 	var C: PackedColorArray = B["c"]
 	var b0 := V.size()
 	for r in range(rows_n + 1):
-		var tv := float(r) / float(rows_n)      # 0 at stem base -> 1 at outer fan crest
+		var tv := float(r) / float(rows_n)
 		var arch_drop := -0.18 * length * tv * tv
 		var w_row := width * lerpf(0.24, 1.0, smoothstep(0.0, 0.92, tv))
 		var col_v := col_throat.lerp(col_mid, clampf(tv * 2.1, 0.0, 1.0)) if tv < 0.48 else col_mid.lerp(col_crest, clampf((tv - 0.45) / 0.55, 0.0, 1.0))
@@ -366,7 +410,6 @@ static func _add_curved_fan(B: Dictionary, base_pos: Vector3, aim_dir: Vector3, 
 			var n_pt := (n_mid * cos(theta) + side * (sin(theta) * 0.65) + fwd * (0.22 * tv)).normalized()
 			V.append(pos)
 			N.append(n_pt)
-			# Library fan sheets have stem at bottom (v=1) and crest at top (v=0)
 			UV0.append(Vector2(rc.position.x + tu * rc.size.x, rc.position.y + (1.0 - tv) * rc.size.y))
 			C.append(col_v)
 	var stride := cols_n + 1
@@ -405,7 +448,6 @@ static func _add_arched_frond(B: Dictionary, stem_pos: Vector3, out_dir: Vector3
 		var w_cur := width * sin(clampf(0.15 + 0.82 * t, 0.0, 1.0) * PI * 0.88)
 		var col_t := col_base.lerp(col_mid, clampf(t * 2.0, 0.0, 1.0)) if t < 0.5 else col_mid.lerp(col_tip, clampf((t - 0.5) * 2.0, 0.0, 1.0))
 		var v_uv := (1.0 - t) if flip_stem_uv else t
-		# 3 vertices across width (left wing, raised/folded midrib, right wing) so every frond has 3D dihedral body!
 		for wi in 3:
 			var u := float(wi) * 0.5
 			var s_x := (u - 0.5) * 2.0
@@ -461,15 +503,13 @@ static func _add_cup_whorl(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: floa
 
 
 # =================================================================================
-# 1. SPECIES 38: silkparasol — Painted-Silk Pagoda Parasol Tree (Allen Song new7.jpg)
+# 1. SPECIES 38: silkparasol — Painted-Silk Pagoda Parasol Tree (5 Growth Stages)
 # =================================================================================
-static func _build_silkparasol(variant: int, hero: bool) -> Dictionary:
-	var seed0 := 3800 + variant * 97
+static func _build_silkparasol(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 3800 + variant * 97 + stage_i * 409
 	var h0 := KRand.mix32(seed0)
-	var H := lerpf(11.0, 14.8, KRand.unit(h0))
 	var wood := _new_buf()
 	var silk := _new_buf()
-	# Three Oriental silk palettes: 0 Sunset Saffron-Vermilion-Rose, 1 Peach-Magenta-Indigo, 2 Pearl-Cerulean-Amethyst
 	var pals := [
 		[Color(1.25, 0.72, 0.14), Color(0.92, 0.20, 0.14), Color(0.46, 0.08, 0.28)],
 		[Color(1.18, 0.64, 0.30), Color(0.84, 0.14, 0.46), Color(0.20, 0.10, 0.48)],
@@ -478,15 +518,50 @@ static func _build_silkparasol(variant: int, hero: bool) -> Dictionary:
 	var pal: Array = pals[variant % pals.size()]
 	var c_wood_lo := Color(0.32, 0.20, 0.28)
 	var c_wood_hi := Color(0.68, 0.54, 0.58)
-	var n_stems := 3 if (variant != 1) else 2
+
+	# Seedling (0) & Sapling (1): tender single-shoot parasol bud / slender young umbrella sapling
+	if stage_i <= 1:
+		var is_sap := (stage_i == 1)
+		var H_y := lerpf(0.58, 0.82, KRand.unit(h0)) if not is_sap else lerpf(1.85, 2.45, KRand.unit(h0))
+		var r0_y := 0.052 if not is_sap else 0.115
+		var lean_y := 0.12 if not is_sap else 0.42
+		var az_y := KRand.unit(KRand.mix32(h0 + 3)) * TAU
+		var pts_y := [
+			Vector3(0.0, -0.10, 0.0),
+			Vector3(cos(az_y) * lean_y * 0.45, H_y * 0.52, sin(az_y) * lean_y * 0.45),
+			Vector3(cos(az_y) * lean_y, H_y, sin(az_y) * lean_y),
+		]
+		var c_shoot := Color(0.42, 0.38, 0.26) if not is_sap else c_wood_lo
+		_add_tube(wood, pts_y, [r0_y * 1.18, r0_y * 0.72, r0_y * 0.38], [c_shoot, c_wood_hi, c_wood_hi], 6, 1.5, 0.5, 1.0, 0.25, 0.0)
+		var tip_y: Vector3 = pts_y[2]
+		var r_umb := 0.36 if not is_sap else 1.02
+		var arch_k := 0.38 if not is_sap else 0.26
+		_add_parasol_disc(silk, tip_y - Vector3.UP * 0.03, (Vector3.UP + Vector3(cos(az_y), 0.0, sin(az_y)) * 0.12).normalized(),
+			r_umb, r_umb * arch_k, 16, 3, (pal[0] as Color) * 1.12, (pal[1] as Color) * 1.08, pal[2] as Color, 0.3)
+		if is_sap:
+			var side_p: Vector3 = (pts_y[1] as Vector3) + Vector3(-cos(az_y) * 0.52, 0.38, -sin(az_y) * 0.52)
+			_add_tube(wood, [pts_y[1], side_p], [0.055, 0.026], [c_wood_lo, c_wood_hi], 5, 1.0, 0.6, 0.65, 0.22, 0.9)
+			_add_parasol_disc(silk, side_p - Vector3.UP * 0.02, Vector3.UP, 0.52, 0.15, 14, 2, pal[0] as Color, pal[1] as Color, pal[2] as Color, 0.9)
+		return {
+			"H": H_y + 0.35, "crown_r": r_umb + 0.3,
+			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_agate"], [_commit_mesh(silk, true), "silk_parasol"]]),
+		}
+
+	var is_juv := (stage_i == 2)
+	var is_vet := (stage_i == 4)
+	var H := lerpf(5.0, 6.4, KRand.unit(h0)) if is_juv else (lerpf(15.2, 18.2, KRand.unit(h0)) if is_vet else lerpf(11.0, 14.8, KRand.unit(h0)))
+	var n_stems := 2 if is_juv else (4 if is_vet else (3 if (variant != 1) else 2))
 	var seg_w := 8 if hero else 5
 	var seg_p := 32 if hero else 14
 	var rings_p := 4 if hero else 2
+	var bole_k := 0.58 if is_juv else (1.38 if is_vet else 1.0)
+	var rad_k := 0.54 if is_juv else (1.28 if is_vet else 1.0)
+
 	for si in n_stems:
 		var hs := KRand.mix32(seed0 + si * 31 + 7)
 		var az := float(si) * TAU / float(n_stems) + KRand.unit(hs) * 0.7
-		var lean := lerpf(1.4, 2.8, KRand.unit(KRand.mix32(hs + 1)))
-		var top_y := H * lerpf(0.72, 1.0, float(si + 1) / float(n_stems))
+		var lean := lerpf(1.4, 2.8, KRand.unit(KRand.mix32(hs + 1))) * (0.52 if is_juv else (1.32 if is_vet else 1.0))
+		var top_y := H * lerpf(0.70, 1.0, float(si + 1) / float(n_stems))
 		var pts := []
 		var rads := []
 		var cols := []
@@ -496,81 +571,105 @@ static func _build_silkparasol(variant: int, hero: bool) -> Dictionary:
 			var sway_s := sin(t * PI * 1.15) * lean * 0.55 + t * t * lean
 			var px := cos(az + 0.35 * sin(t * 2.6)) * sway_s
 			var pz := sin(az + 0.35 * sin(t * 2.6)) * sway_s
-			var py := lerpf(-0.18, top_y, t)
+			var py := lerpf(-0.22, top_y, t)
 			pts.append(Vector3(px, py, pz))
-			rads.append(lerpf(0.34, 0.085, pow(t, 0.72)) * (1.18 if k == 0 else 1.0))
+			var flare := (1.36 if is_vet else 1.18) if k == 0 else 1.0
+			rads.append(lerpf(0.34, 0.085, pow(t, 0.72)) * bole_k * flare)
 			cols.append(c_wood_lo.lerp(c_wood_hi, t))
-		_add_tube(wood, pts, rads, cols, seg_w, 2.0, 0.35, 1.0, 0.35, float(si) * 1.7, 0, 0.0, true)
+		_add_tube(wood, pts, rads, cols, seg_w, 2.0, 0.35, 1.0, 0.35, float(si) * 1.7, 5 if is_vet else 0, 0.08 if is_vet else 0.0, true)
 		var tip: Vector3 = pts[pts.size() - 1]
 		var n_tilt := (Vector3.UP + Vector3(cos(az), 0.0, sin(az)) * 0.14).normalized()
-		var r_main := lerpf(2.8, 4.3, float(si + 1) / float(n_stems))
+		var r_main := lerpf(2.8, 4.3, float(si + 1) / float(n_stems)) * rad_k
 		var c_shift := 0.88 + 0.24 * KRand.unit(KRand.mix32(hs + 2))
 		var eaves := _add_parasol_disc(silk, tip - Vector3.UP * 0.08, n_tilt, r_main, r_main * 0.22, seg_p, rings_p,
 			(pal[0] as Color) * c_shift, (pal[1] as Color) * c_shift, pal[2] as Color, float(si))
-		# Secondary cantilevered shelf-parasol mid-way up each trunk
-		var mid_i := maxi(1, int(n_seg * 0.58))
-		var p_mid: Vector3 = pts[mid_i]
-		var az2 := az + (1.15 if (si & 1) == 0 else -1.15)
-		var arm_end := p_mid + Vector3(cos(az2) * 1.85, 1.35, sin(az2) * 1.85)
-		_add_tube(wood, [p_mid, 0.5 * (p_mid + arm_end) + Vector3(0, -0.15, 0), arm_end],
-			[0.14, 0.09, 0.055], [c_wood_lo.lerp(c_wood_hi, 0.5), c_wood_hi, c_wood_hi], maxi(4, seg_w - 2),
-			1.0, 0.4, 0.65, 0.25, float(si) + 0.6, 0, 0.0, true)
-		var r_sub := r_main * 0.62
-		var n_sub_t := (Vector3.UP + Vector3(cos(az2), 0.0, sin(az2)) * 0.17).normalized()
-		_add_parasol_disc(silk, arm_end - Vector3.UP * 0.05, n_sub_t, r_sub, r_sub * 0.23,
-			maxi(12, int(seg_p * 0.75)), rings_p, pal[0] as Color, pal[1] as Color, pal[2] as Color, float(si) + 0.6)
-		# Delicate hanging silk lantern drops under hero parasol eaves
-		if hero:
-			for ei in mini(3, eaves.size()):
+		if not is_juv:
+			var n_arms := 2 if is_vet else 1
+			for ai in n_arms:
+				var frac_a := 0.58 if ai == 0 else 0.36
+				var mid_i := maxi(1, int(n_seg * frac_a))
+				var p_mid: Vector3 = pts[mid_i]
+				var az2 := az + ((1.15 if (si & 1) == 0 else -1.15) * (1.0 if ai == 0 else -1.25))
+				var arm_reach := 1.85 * rad_k * (1.0 if ai == 0 else 0.82)
+				var arm_end := p_mid + Vector3(cos(az2) * arm_reach, 1.25 * (1.0 if ai == 0 else 0.85), sin(az2) * arm_reach)
+				_add_tube(wood, [p_mid, 0.5 * (p_mid + arm_end) + Vector3(0, -0.15, 0), arm_end],
+					[0.14 * bole_k, 0.09 * bole_k, 0.055 * bole_k], [c_wood_lo.lerp(c_wood_hi, 0.5), c_wood_hi, c_wood_hi], maxi(4, seg_w - 2),
+					1.0, 0.4, 0.65, 0.25, float(si + ai) + 0.6, 0, 0.0, true)
+				var r_sub := r_main * (0.62 if ai == 0 else 0.48)
+				var n_sub_t := (Vector3.UP + Vector3(cos(az2), 0.0, sin(az2)) * 0.17).normalized()
+				_add_parasol_disc(silk, arm_end - Vector3.UP * 0.05, n_sub_t, r_sub, r_sub * 0.23,
+					maxi(12, int(seg_p * 0.75)), rings_p, pal[0] as Color, pal[1] as Color, pal[2] as Color, float(si + ai) + 0.6)
+		if hero and not is_juv:
+			var n_dr := mini(4 if is_vet else 3, eaves.size())
+			for ei in n_dr:
 				var ep: Vector3 = eaves[ei]
-				var drop_l := 0.75 + 0.45 * float((ei + si) % 3)
+				var drop_l := (0.75 + 0.45 * float((ei + si) % 3)) * (1.22 if is_vet else 1.0)
 				var dp := ep - Vector3.UP * drop_l
 				_add_tube(wood, [ep, dp], [0.016, 0.012], [Color(0.75, 0.58, 0.25), Color(0.95, 0.75, 0.30)], 4, 1.0, 1.0, 0.22, 0.08, float(ei))
 				_add_bell_cap(silk, dp, Vector3.DOWN, 0.36, 0.16, 8, pal[0] as Color, pal[1] as Color, Color(1.35, 1.05, 0.45), float(ei))
 	return {
 		"H": H + 1.2,
-		"crown_r": 6.2,
-		"parts": [
-			{"mesh": _commit_mesh(wood, true), "ori_mat": "bark_agate", "use_colors": false},
-			{"mesh": _commit_mesh(silk, true), "ori_mat": "silk_parasol", "use_colors": false},
-		]
+		"crown_r": 6.2 * rad_k,
+		"parts": _pack_parts([[_commit_mesh(wood, true), "bark_agate"], [_commit_mesh(silk, true), "silk_parasol"]]),
 	}
 
 
 # =================================================================================
-# 2. SPECIES 39: peacockfan — Porcelain Filigree Peacock-Fan Tree (new3.jpg)
+# 2. SPECIES 39: peacockfan — Porcelain Filigree Peacock-Fan Tree (5 Growth Stages)
 # =================================================================================
-static func _build_peacockfan(variant: int, hero: bool) -> Dictionary:
-	var seed0 := 3900 + variant * 113
+static func _build_peacockfan(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 3900 + variant * 113 + stage_i * 397
 	var h0 := KRand.mix32(seed0)
-	var H := lerpf(8.2, 11.0, KRand.unit(h0))
 	var wood := _new_buf()
 	var fans := _new_buf()
-	# AgX peak-saturation jewel colours: deep ultramarine-sapphire & electric cobalt outer plumes with fiery orange-amber hearts
 	var c_sapphire := Color(0.012, 0.055, 0.62)
 	var c_cobalt := Color(0.022, 0.22, 0.88)
 	var c_amber := Color(1.08, 0.24, 0.015)
 	var c_gold := Color(1.22, 0.62, 0.04)
+
+	if stage_i <= 1:
+		var is_sap := (stage_i == 1)
+		var H_y := lerpf(0.50, 0.72, KRand.unit(h0)) if not is_sap else lerpf(1.65, 2.25, KRand.unit(h0))
+		var r0_y := 0.065 if not is_sap else 0.14
+		_add_tube(wood, [Vector3(0, -0.08, 0), Vector3(0.06, H_y * 0.48, 0.02), Vector3(0.02, H_y * 0.82, -0.03)],
+			[r0_y * 1.2, r0_y * 0.75, r0_y * 0.42], [c_sapphire, c_cobalt, c_amber], 5, 1.5, 0.6, 1.0, 0.35, 0.0)
+		var nf_y := 2 if not is_sap else 4
+		for fi in nf_y:
+			var az_f := float(fi) * TAU / float(nf_y) + 0.4
+			var aim_y := Vector3(cos(az_f) * 0.72, 0.68, sin(az_f) * 0.72).normalized()
+			var face_y := (Vector3.UP * 0.62 + Vector3(cos(az_f), 0.0, sin(az_f)) * 0.78).normalized()
+			var fw_y := 0.56 if not is_sap else 1.28
+			_add_curved_fan(fans, Vector3(0.02, H_y * 0.76, -0.02), aim_y, face_y, fw_y, fw_y * 0.92, 1.05,
+				LACEFAN_CELLS[fi % LACEFAN_CELLS.size()], c_gold, c_cobalt, c_sapphire, 3, 2)
+		return {
+			"H": H_y + 0.45, "crown_r": 0.6 if not is_sap else 1.4,
+			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_filigree"], [_commit_mesh(fans, false), "card_peacockfan"]]),
+		}
+
+	var is_juv := (stage_i == 2)
+	var is_vet := (stage_i == 4)
+	var H := lerpf(4.2, 5.4, KRand.unit(h0)) if is_juv else (lerpf(11.8, 14.2, KRand.unit(h0)) if is_vet else lerpf(8.2, 11.0, KRand.unit(h0)))
+	var bole_k := 0.56 if is_juv else (1.42 if is_vet else 1.0)
+	var rad_k := 0.55 if is_juv else (1.30 if is_vet else 1.0)
 	var seg_w := 8 if hero else 5
-	# Sculptural bonsai-curved main bole
 	var bole_pts := []
 	var bole_r := []
 	var bole_c := []
-	var lean_a := float(variant) * 2.1
-	var trunk_top := H * 0.44
+	var lean_a := float(variant + stage_i) * 2.1
+	var trunk_top := H * (0.50 if is_juv else (0.38 if is_vet else 0.44))
 	for k in 6:
 		var t := float(k) / 5.0
-		var bend := sin(t * PI * 0.9) * 0.85
-		bole_pts.append(Vector3(cos(lean_a) * bend, lerpf(-0.18, trunk_top, t), sin(lean_a) * bend))
-		bole_r.append(lerpf(0.54, 0.26, pow(t, 0.65)) * (1.22 if k == 0 else 1.0))
+		var bend := sin(t * PI * 0.9) * (0.45 if is_juv else (1.25 if is_vet else 0.85))
+		bole_pts.append(Vector3(cos(lean_a) * bend, lerpf(-0.20, trunk_top, t), sin(lean_a) * bend))
+		bole_r.append(lerpf(0.54, 0.26, pow(t, 0.65)) * bole_k * ((1.35 if is_vet else 1.22) if k == 0 else 1.0))
 		bole_c.append(c_sapphire.lerp(c_cobalt, t * 0.55))
-	_add_tube(wood, bole_pts, bole_r, bole_c, seg_w, 2.5, 0.42, 1.0, 0.62, 0.0, 6, 0.06, true)
+	_add_tube(wood, bole_pts, bole_r, bole_c, seg_w, 2.5, 0.42, 1.0, 0.62, 0.0, 6, 0.08 if is_vet else 0.06, true)
 	var fork_origin: Vector3 = bole_pts[bole_pts.size() - 1]
-	var n_boughs := 6 if hero else 5
+	var n_boughs := 3 if is_juv else ((8 if hero else 6) if is_vet else (6 if hero else 5))
 	for bi in n_boughs:
 		var hb := KRand.mix32(seed0 + bi * 43 + 11)
 		var az := float(bi) * TAU / float(n_boughs) + (KRand.unit(hb) - 0.5) * 0.42
-		var reach := lerpf(2.2, 3.6, KRand.unit(KRand.mix32(hb + 1)))
+		var reach := lerpf(2.2, 3.6, KRand.unit(KRand.mix32(hb + 1))) * rad_k
 		var b_top := H * lerpf(0.74, 0.98, KRand.unit(KRand.mix32(hb + 2)))
 		var b_pts := []
 		var b_r := []
@@ -581,57 +680,80 @@ static func _build_peacockfan(variant: int, hero: bool) -> Dictionary:
 			var r_out := reach * pow(t, 0.78)
 			var y_b := lerpf(fork_origin.y - 0.2, b_top, smoothstep(0.0, 1.0, t))
 			b_pts.append(Vector3(fork_origin.x + cos(az) * r_out, y_b, fork_origin.z + sin(az) * r_out))
-			b_r.append(lerpf(0.21, 0.065, t))
+			b_r.append(lerpf(0.21, 0.065, t) * bole_k)
 			b_c.append(c_cobalt.lerp(c_amber, smoothstep(0.32, 1.0, t)))
 		_add_tube(wood, b_pts, b_r, b_c, maxi(4, seg_w - 2), 1.5, 0.5, 0.62, 0.22, float(bi) * 1.1, 0, 0.0, true)
 		var b_end: Vector3 = b_pts[b_pts.size() - 1]
 		var b_mid: Vector3 = b_pts[maxi(1, int(nb_s / 2))]
 		var out_d := Vector3(cos(az), 0.42, sin(az)).normalized()
-		# Lush tiered bouquet of 3D curved filigree peacock fans at both bough crown & mid-bough spur (new3.jpg)
-		var n_sub_fans := 4 if hero else 2
+		var n_sub_fans := (2 if hero else 2) if is_juv else (4 if hero else 2)
 		for fi in n_sub_fans:
 			var hf := KRand.mix32(hb + fi * 19 + 5)
-			var is_lower := (fi == n_sub_fans - 1) and hero
+			var is_lower := (fi == n_sub_fans - 1) and hero and not is_juv
 			var yaw_f := az + (float(fi) - 0.5 * float(n_sub_fans - 1)) * 0.62
 			var aim := Vector3(cos(yaw_f) * 0.84, lerpf(0.38, 0.76, float(fi) / float(n_sub_fans)), sin(yaw_f) * 0.84).normalized()
-			var f_w := lerpf(3.1, 4.1, KRand.unit(hf)) * (0.78 if is_lower else 1.0) * (1.0 if hero else 1.18)
+			var f_w := lerpf(3.1, 4.1, KRand.unit(hf)) * rad_k * (0.78 if is_lower else 1.0) * (1.0 if hero else 1.18)
 			var f_l := f_w * 0.88
 			var rc: Rect2 = LACEFAN_CELLS[(bi * 4 + fi) % LACEFAN_CELLS.size()]
-			var anchor := b_mid if is_lower else (b_end - out_d * (0.28 * float(fi)))
-			# Facing slightly outward + upward so ground viewers see the full fiery-orange -> cobalt-sapphire fan face!
+			var anchor := b_mid if is_lower else (b_end - out_d * (0.28 * float(fi) * rad_k))
 			var face_n := (Vector3.UP * 0.55 + Vector3(cos(yaw_f), 0.0, sin(yaw_f)) * 0.84).normalized()
 			_add_curved_fan(fans, anchor, aim, face_n, f_w, f_l, 1.15, rc,
 				c_amber, c_cobalt, c_sapphire, 4 if hero else 2, 3 if hero else 2)
 			if hero:
-				_add_dome(wood, anchor + aim * (f_l * 0.64), face_n, 0.11, 0.13, 6, c_amber, c_gold, float(bi))
+				_add_dome(wood, anchor + aim * (f_l * 0.64), face_n, 0.11 * rad_k, 0.13 * rad_k, 6, c_amber, c_gold, float(bi))
 	return {
-		"H": H + 1.8,
-		"crown_r": 6.0,
-		"parts": [
-			{"mesh": _commit_mesh(wood, true), "ori_mat": "bark_filigree", "use_colors": false},
-			{"mesh": _commit_mesh(fans, false), "ori_mat": "card_peacockfan", "use_colors": false},
-		]
+		"H": H + 1.8 * rad_k,
+		"crown_r": 6.0 * rad_k,
+		"parts": _pack_parts([[_commit_mesh(wood, true), "bark_filigree"], [_commit_mesh(fans, false), "card_peacockfan"]]),
 	}
 
 
 # =================================================================================
-# 3. SPECIES 40: chrysanthemum — Imperial Flame-Chrysanthemum Candelabra (new2.jpg)
+# 3. SPECIES 40: chrysanthemum — Imperial Flame-Chrysanthemum Candelabra (5 Stages)
 # =================================================================================
-static func _build_chrysanthemum(variant: int, hero: bool) -> Dictionary:
-	var seed0 := 4000 + variant * 131
+static func _build_chrysanthemum(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 4000 + variant * 131 + stage_i * 431
 	var h0 := KRand.mix32(seed0)
-	var H := lerpf(5.6, 7.8, KRand.unit(h0))
 	var wood := _new_buf()
 	var petals := _new_buf()
 	var c_jade_lo := Color(0.045, 0.20, 0.19)
 	var c_jade_hi := Color(0.18, 0.38, 0.22)
-	# AgX-calibrated saturated cinnabar-scarlet & fiery vermilion petals cradling a glowing golden-saffron stamen dome!
 	var c_crimson := Color(0.68, 0.025, 0.012)
 	var c_tangerine := Color(0.92, 0.13, 0.015)
 	var c_saffron := Color(1.12, 0.62, 0.025)
+
+	if stage_i <= 1:
+		var is_sap := (stage_i == 1)
+		var H_y := lerpf(0.42, 0.58, KRand.unit(h0)) if not is_sap else lerpf(1.35, 1.80, KRand.unit(h0))
+		var nb_y := 1 if not is_sap else 2
+		for bi in nb_y:
+			var a0 := float(bi) * PI
+			var r_b := 0.0 if not is_sap else 0.11
+			_add_tube(wood,
+				[Vector3(cos(a0) * r_b, -0.06, sin(a0) * r_b), Vector3(cos(a0 + 1.2) * r_b, H_y * 0.5, sin(a0 + 1.2) * r_b), Vector3(0.0, H_y * 0.84, 0.0)],
+				[0.09, 0.075, 0.065], [c_jade_lo, c_jade_hi, c_jade_hi], 5, 1.0, 0.6, 1.0, 0.35, float(bi))
+		var nc_y := 1 if not is_sap else 3
+		for ci in nc_y:
+			var az_c := float(ci) * TAU / float(nc_y) + 0.3
+			var rr := 0.0 if ci == 0 else 0.34
+			var cpos := Vector3(cos(az_c) * rr, H_y * (0.94 if ci == 0 else 0.78), sin(az_c) * rr)
+			if rr > 0.01:
+				_add_tube(wood, [Vector3(0, H_y * 0.55, 0), cpos], [0.055, 0.05], [c_jade_lo, c_jade_hi], 4, 1.0, 0.6, 0.5, 0.25, float(ci))
+			var na := (Vector3.UP + Vector3(cos(az_c), 0.0, sin(az_c)) * (0.35 if rr > 0.0 else 0.0)).normalized()
+			var dm := 0.42 if not is_sap else 0.72
+			_add_cup_whorl(petals, cpos, na, dm * 0.72, dm * 0.35, 6, float(ci), SPIDERLILY_CELLS[ci % SPIDERLILY_CELLS.size()], c_tangerine, c_crimson)
+			_add_dome(wood, cpos + na * (dm * 0.05), na, dm * 0.30, dm * 0.30, 6, c_tangerine, c_saffron, float(ci))
+		return {
+			"H": H_y + 0.35, "crown_r": 0.45 if not is_sap else 0.95,
+			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, false), "card_chrysanthemum"]]),
+		}
+
+	var is_juv := (stage_i == 2)
+	var is_vet := (stage_i == 4)
+	var H := lerpf(3.1, 4.0, KRand.unit(h0)) if is_juv else (lerpf(8.5, 10.2, KRand.unit(h0)) if is_vet else lerpf(5.6, 7.8, KRand.unit(h0)))
+	var bole_k := 0.60 if is_juv else (1.35 if is_vet else 1.0)
 	var seg_w := 7 if hero else 4
-	# 4 braided celadon-jade succulent trunks twisting round the central axis
-	var n_braid := 4 if hero else 3
+	var n_braid := 3 if is_juv else ((5 if hero else 4) if is_vet else (4 if hero else 3))
 	for bi in n_braid:
 		var a0 := float(bi) * TAU / float(n_braid)
 		var b_pts := []
@@ -641,13 +763,19 @@ static func _build_chrysanthemum(variant: int, hero: bool) -> Dictionary:
 		for k in range(ns + 1):
 			var t := float(k) / float(ns)
 			var twist := a0 + t * PI * 1.65
-			var rad_ring := lerpf(0.34, 0.24, sin(t * PI)) + 0.18 * smoothstep(0.65, 1.0, t)
+			var rad_ring := (lerpf(0.34, 0.24, sin(t * PI)) + 0.18 * smoothstep(0.65, 1.0, t)) * bole_k
 			b_pts.append(Vector3(cos(twist) * rad_ring, lerpf(-0.16, H * 0.50, t), sin(twist) * rad_ring))
-			b_r.append(lerpf(0.28, 0.17, t))
+			b_r.append(lerpf(0.28, 0.17, t) * bole_k)
 			b_c.append(c_jade_lo.lerp(c_jade_hi, t))
 		_add_tube(wood, b_pts, b_r, b_c, seg_w, 1.5, 0.45, 1.0, 0.55, float(bi) * 0.8, 5, 0.08, true)
-	# Lush conical pagoda-bouquet of 22 upturned scarlet-vermilion chrysanthemum chalices + golden spherical hearts (new2.jpg)
-	var tiers := [[0.50, 8, 1.60], [0.68, 7, 1.25], [0.85, 5, 0.82], [0.99, 2, 0.30]] if hero else [[0.55, 6, 1.45], [0.78, 4, 0.95], [0.98, 1, 0.0]]
+
+	var tiers: Array
+	if is_juv:
+		tiers = [[0.56, 5, 0.92], [0.80, 3, 0.52], [0.98, 1, 0.0]]
+	elif is_vet:
+		tiers = [[0.46, 10, 2.05], [0.64, 9, 1.62], [0.80, 7, 1.12], [0.95, 4, 0.48]] if hero else [[0.50, 8, 1.85], [0.74, 5, 1.25], [0.96, 2, 0.35]]
+	else:
+		tiers = [[0.50, 8, 1.60], [0.68, 7, 1.25], [0.85, 5, 0.82], [0.99, 2, 0.30]] if hero else [[0.55, 6, 1.45], [0.78, 4, 0.95], [0.98, 1, 0.0]]
 	var cup_idx := 0
 	for ti in tiers.size():
 		var td: Array = tiers[ti]
@@ -660,11 +788,11 @@ static func _build_chrysanthemum(variant: int, hero: bool) -> Dictionary:
 			var az := float(ci) * TAU / float(maxi(1, cnt)) + float(ti) * 0.55 + (KRand.unit(hc) - 0.5) * 0.22
 			var r_here := ring_r * lerpf(0.90, 1.10, KRand.unit(KRand.mix32(hc + 1)))
 			var cup_pos := Vector3(cos(az) * r_here, ty + (KRand.unit(KRand.mix32(hc + 2)) - 0.5) * 0.26, sin(az) * r_here)
-			var stem_root := Vector3(cos(az) * (r_here * 0.25), maxf(H * 0.35, cup_pos.y - 1.30), sin(az) * (r_here * 0.25))
+			var stem_root := Vector3(cos(az) * (r_here * 0.25), maxf(H * 0.35, cup_pos.y - 1.30 * bole_k), sin(az) * (r_here * 0.25))
 			_add_tube(wood, [stem_root, 0.5 * (stem_root + cup_pos) + Vector3(cos(az) * 0.22, -0.1, sin(az) * 0.22), cup_pos],
-				[0.15, 0.12, 0.15], [c_jade_lo, c_jade_hi, c_jade_hi], maxi(4, seg_w - 2), 1.0, 0.5, 0.55, 0.24, float(cup_idx) * 0.5)
+				[0.15 * bole_k, 0.12 * bole_k, 0.15 * bole_k], [c_jade_lo, c_jade_hi, c_jade_hi], maxi(4, seg_w - 2), 1.0, 0.5, 0.55, 0.24, float(cup_idx) * 0.5)
 			var n_aim := (Vector3.UP * 0.82 + Vector3(cos(az), 0.0, sin(az)) * (0.58 if ring_r > 0.4 else 0.18)).normalized()
-			var diam := lerpf(1.22, 1.62, KRand.unit(KRand.mix32(hc + 3))) * (1.0 if hero else 1.25)
+			var diam := lerpf(1.22, 1.62, KRand.unit(KRand.mix32(hc + 3))) * (0.72 if is_juv else (1.16 if is_vet else 1.0)) * (1.0 if hero else 1.25)
 			var rc: Rect2 = SPIDERLILY_CELLS[cup_idx % SPIDERLILY_CELLS.size()]
 			_add_cup_whorl(petals, cup_pos, n_aim, diam * 0.78, diam * 0.32, 8 if hero else 6, KRand.unit(hc) * TAU, rc, c_tangerine, c_crimson)
 			if hero:
@@ -672,82 +800,87 @@ static func _build_chrysanthemum(variant: int, hero: bool) -> Dictionary:
 			_add_dome(wood, cup_pos + n_aim * (diam * 0.05), n_aim, diam * 0.32, diam * 0.32, 8 if hero else 5, c_tangerine, c_saffron, float(cup_idx))
 	return {
 		"H": H + 1.2,
-		"crown_r": 2.9,
-		"parts": [
-			{"mesh": _commit_mesh(wood, true), "ori_mat": "bark_jade_succulent", "use_colors": false},
-			{"mesh": _commit_mesh(petals, false), "ori_mat": "card_chrysanthemum", "use_colors": false},
-		]
+		"crown_r": 2.9 * (H / 6.6),
+		"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, false), "card_chrysanthemum"]]),
 	}
 
 
 # =================================================================================
-# 4. SPECIES 41: pagodabell — Jade & Orchid Pagoda Bell-Chime Stalks (new7.jpg left)
+# 4. SPECIES 41: pagodabell — Jade & Orchid Pagoda Bell-Chime Stalks (5 Stages)
 # =================================================================================
-static func _build_pagodabell(variant: int, hero: bool) -> Dictionary:
-	var seed0 := 4100 + variant * 149
+static func _build_pagodabell(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 4100 + variant * 149 + stage_i * 443
 	var h0 := KRand.mix32(seed0)
-	var H := lerpf(4.8, 7.0, KRand.unit(h0))
 	var stalks := _new_buf()
 	var bells := _new_buf()
-	# Variant 0: mixed Allen Song chartreuse-lime/gold & opalescent orchid-rose pagoda bells in one harmonious clump
 	var c_stalk_lo := Color(0.28, 0.12, 0.32)
 	var c_stalk_hi := Color(0.24, 0.56, 0.34)
-	var n_stalks := 3 if hero else 2
+
+	var H: float
+	var n_stalks: int
+	var n_bells: int
+	var bole_k: float
+	match stage_i:
+		0:
+			H = lerpf(0.45, 0.65, KRand.unit(h0)); n_stalks = 1; n_bells = 1; bole_k = 0.45
+		1:
+			H = lerpf(1.35, 1.85, KRand.unit(h0)); n_stalks = 1; n_bells = 2; bole_k = 0.65
+		2:
+			H = lerpf(2.8, 3.8, KRand.unit(h0)); n_stalks = 2; n_bells = 4 if hero else 3; bole_k = 0.80
+		4:
+			H = lerpf(7.6, 9.4, KRand.unit(h0)); n_stalks = 5 if hero else 3; n_bells = 9 if hero else 5; bole_k = 1.25
+		_:
+			H = lerpf(4.8, 7.0, KRand.unit(h0)); n_stalks = 3 if hero else 2; n_bells = 7 if hero else 4; bole_k = 1.0
+
 	var seg_s := 6 if hero else 4
 	for si in n_stalks:
-		var is_orchid := (si == 1)
+		var is_orchid := ((si + stage_i) & 1) == 1
 		var c_bell_top := Color(0.92, 0.22, 0.72) if is_orchid else Color(0.56, 1.05, 0.10)
 		var c_bell_rim := Color(0.46, 0.18, 0.96) if is_orchid else Color(1.08, 0.92, 0.16)
 		var c_pearl := Color(1.35, 0.55, 1.05) if is_orchid else Color(1.38, 1.05, 0.32)
 		var hs := KRand.mix32(seed0 + si * 37 + 9)
 		var az := float(si) * TAU / float(n_stalks) + KRand.unit(hs) * 0.5
-		var st_h := H * lerpf(0.74, 1.0, float(si + 1) / float(n_stalks))
-		var lean := lerpf(0.55, 1.15, KRand.unit(KRand.mix32(hs + 1)))
+		var st_h := H * (1.0 if n_stalks == 1 else lerpf(0.72, 1.0, float(si + 1) / float(n_stalks)))
+		var lean := lerpf(0.55, 1.15, KRand.unit(KRand.mix32(hs + 1))) * (H / 5.8)
 		var pts := []
 		var rads := []
 		var cols := []
-		var ns := 8 if hero else 4
+		var ns := 8 if (hero and stage_i >= 2) else 4
 		for k in range(ns + 1):
 			var t := float(k) / float(ns)
 			var s_curve := sin(t * PI * 1.35) * lean * 0.55 + t * t * lean * 0.65
-			pts.append(Vector3(cos(az) * s_curve, lerpf(-0.15, st_h, t), sin(az) * s_curve))
-			rads.append(lerpf(0.11, 0.028, pow(t, 0.8)) * (1.25 if k == 0 else 1.0))
+			pts.append(Vector3(cos(az) * s_curve, lerpf(-0.12, st_h, t), sin(az) * s_curve))
+			rads.append(lerpf(0.11, 0.028, pow(t, 0.8)) * bole_k * (1.25 if k == 0 else 1.0))
 			cols.append(c_stalk_lo.lerp(c_stalk_hi, t))
 		_add_tube(stalks, pts, rads, cols, seg_s, 1.0, 0.7, 1.0, 0.18, float(si) * 1.4)
-		# Ascending pagoda tiers of hanging fluted bell-lanterns
-		var n_bells := 7 if hero else 4
 		for bi in n_bells:
-			var tb := lerpf(0.38, 0.98, float(bi) / float(maxi(1, n_bells - 1)))
+			var tb := 0.92 if n_bells == 1 else lerpf(0.38, 0.98, float(bi) / float(maxi(1, n_bells - 1)))
 			var idx_f := tb * float(ns)
 			var i0 := mini(ns - 1, int(floor(idx_f)))
 			var frac := idx_f - float(i0)
 			var p_node := (pts[i0] as Vector3).lerp(pts[i0 + 1] as Vector3, frac)
 			var b_az := az + float(bi) * 2.25
-			var ped_len := lerpf(0.52, 0.24, tb)
-			var ped_tip := p_node + Vector3(cos(b_az) * ped_len, 0.08 - 0.12 * ped_len, sin(b_az) * ped_len)
-			if hero:
-				_add_tube(stalks, [p_node, 0.5 * (p_node + ped_tip) + Vector3(0, 0.09, 0), ped_tip],
-					[0.030, 0.020, 0.014], [c_stalk_hi, c_stalk_hi, c_stalk_hi], 4, 1.0, 1.0, 0.30, 0.14, float(si + bi))
-			var b_scale := lerpf(1.05, 0.64, tb) * (1.0 if hero else 1.25)
+			var ped_len := lerpf(0.52, 0.24, tb) * bole_k
+			var ped_tip := p_node + Vector3(cos(b_az) * ped_len, 0.06 - 0.12 * ped_len, sin(b_az) * ped_len)
+			if hero or stage_i <= 1:
+				_add_tube(stalks, [p_node, 0.5 * (p_node + ped_tip) + Vector3(0, 0.06 * bole_k, 0), ped_tip],
+					[0.030 * bole_k, 0.020 * bole_k, 0.014 * bole_k], [c_stalk_hi, c_stalk_hi, c_stalk_hi], 4, 1.0, 1.0, 0.30, 0.14, float(si + bi))
+			var b_scale := lerpf(1.05, 0.64, tb) * bole_k * (1.0 if hero else 1.22)
 			_add_bell_cap(bells, ped_tip, Vector3(cos(b_az) * 0.12, -1.0, sin(b_az) * 0.12).normalized(),
-				0.62 * b_scale, 0.30 * b_scale, 14 if hero else 8, c_bell_top, c_bell_rim, c_pearl, float(si + bi))
+				0.62 * b_scale, 0.30 * b_scale, 12 if hero else 8, c_bell_top, c_bell_rim, c_pearl, float(si + bi))
 	return {
-		"H": H + 0.6,
-		"crown_r": 2.2,
-		"parts": [
-			{"mesh": _commit_mesh(stalks, true), "ori_mat": "bark_jade_bamboo", "use_colors": false},
-			{"mesh": _commit_mesh(bells, true), "ori_mat": "silk_bell", "use_colors": false},
-		]
+		"H": H + 0.5,
+		"crown_r": maxf(0.55, 2.2 * (H / 5.8)),
+		"parts": _pack_parts([[_commit_mesh(stalks, true), "bark_jade_bamboo"], [_commit_mesh(bells, true), "silk_bell"]]),
 	}
 
 
 # =================================================================================
-# 5. SPECIES 42: royalmusa — Imperial Amethyst & Golden-Horn Plantain (new1.jpg)
+# 5. SPECIES 42: royalmusa — Imperial Amethyst & Golden-Horn Plantain (5 Stages)
 # =================================================================================
-static func _build_royalmusa(variant: int, hero: bool) -> Dictionary:
-	var seed0 := 4200 + variant * 163
+static func _build_royalmusa(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 4200 + variant * 163 + stage_i * 461
 	var h0 := KRand.mix32(seed0)
-	var H := lerpf(4.8, 6.6, KRand.unit(h0))
 	var body := _new_buf()
 	var horns := _new_buf()
 	var paddles := _new_buf()
@@ -757,59 +890,406 @@ static func _build_royalmusa(variant: int, hero: bool) -> Dictionary:
 	var c_violet_edge := Color(0.24, 0.018, 0.40)
 	var c_horn_gold := Color(1.18, 0.74, 0.025)
 	var c_horn_orange := Color(1.05, 0.32, 0.02)
-	# Wrapped deep-amethyst pseudostem column
-	_add_tube(body,
-		[Vector3(0, -0.16, 0), Vector3(0.04, H * 0.32, 0.02), Vector3(-0.02, H * 0.68, 0.03), Vector3(0.0, H * 0.92, 0.0)],
-		[0.48, 0.38, 0.28, 0.18], [c_plum, c_plum, c_violet_edge, c_magenta], 8 if hero else 5, 2.0, 0.45, 1.0, 0.35, 0.0, 6, 0.07, true)
-	# Dense spiralling cascade of 3D V-folded broad royal-magenta & amethyst paddle leaves (new1.jpg)
-	var n_leaves := 22 if hero else 10
-	for li in n_leaves:
-		var hl := KRand.mix32(seed0 + li * 23 + 3)
-		var tl := float(li) / float(n_leaves - 1)
-		var az := float(li) * 2.39996 + KRand.unit(hl) * 0.24
-		var y_stem := lerpf(H * 0.12, H * 0.92, tl)
-		var p_len := lerpf(1.95, 2.55, sin(tl * PI * 0.85 + 0.2))
-		var p_wid := p_len * 0.68
-		var pitch := lerpf(0.10, 0.92, tl)
-		var droop := lerpf(0.86, 0.22, tl)
-		_add_arched_frond(paddles, Vector3(cos(az) * 0.20, y_stem, sin(az) * 0.20), Vector3(cos(az), 0.0, sin(az)),
-			pitch, droop, p_len, p_wid, 0.14, BANANA_CELL,
-			c_violet_edge, c_orchid, c_magenta, 4 if hero else 2, true)
-	# Smooth sunny saffron-yellow curved horn bracts/hands emerging at base, mid-column & crowning summit (new1.jpg!)
-	var horn_tiers := [[0.14, 5, 0.40, 1.05], [0.48, 4, 0.30, 0.96], [0.90, 7, 0.15, 1.24]] if hero else [[0.18, 3, 0.36, 1.0], [0.90, 5, 0.15, 1.18]]
-	for ht in horn_tiers:
-		var hy := H * float(ht[0])
-		var h_cnt := int(ht[1])
-		var h_r0 := float(ht[2])
-		var h_len := float(ht[3])
-		for ki in h_cnt:
-			var az_h := float(ki) * TAU / float(h_cnt) + hy * 0.9
-			var dir_h := Vector3(cos(az_h), 0.0, sin(az_h))
-			var p0 := Vector3(dir_h.x * h_r0, hy, dir_h.z * h_r0)
-			var p1 := p0 + dir_h * (h_len * 0.55) + Vector3.UP * (h_len * 0.26)
-			var p2 := p1 + dir_h * (h_len * 0.38) + Vector3.UP * (h_len * 0.52)
-			var p3 := p2 + dir_h * (h_len * 0.12) + Vector3.UP * (h_len * 0.30)
-			_add_tube(horns, [p0, p1, p2, p3], [0.11, 0.135, 0.09, 0.022],
-				[c_horn_orange, c_horn_gold, c_horn_gold, c_plum], 6 if hero else 4, 1.0, 1.0, 0.45, 0.20, az_h)
-	_add_dome(horns, Vector3(0.0, H * 0.90, 0.0), Vector3.UP, 0.28, 0.65, 7 if hero else 5, c_magenta, c_horn_orange, 0.5)
+
+	var H: float
+	var n_leaves: int
+	var bole_k: float
+	match stage_i:
+		0:
+			H = lerpf(0.52, 0.72, KRand.unit(h0)); n_leaves = 4; bole_k = 0.28
+		1:
+			H = lerpf(1.45, 1.95, KRand.unit(h0)); n_leaves = 8; bole_k = 0.52
+		2:
+			H = lerpf(3.0, 3.8, KRand.unit(h0)); n_leaves = 13 if hero else 8; bole_k = 0.76
+		4:
+			H = lerpf(7.2, 8.6, KRand.unit(h0)); n_leaves = 24 if hero else 12; bole_k = 1.24
+		_:
+			H = lerpf(4.8, 6.6, KRand.unit(h0)); n_leaves = 22 if hero else 10; bole_k = 1.0
+
+	var add_stem := func(off: Vector3, st_h: float, bk: float, nl: int, with_horns: bool, with_bud: bool) -> void:
+		_add_tube(body,
+			[off + Vector3(0, -0.14, 0), off + Vector3(0.03 * bk, st_h * 0.32, 0.02 * bk), off + Vector3(-0.02 * bk, st_h * 0.68, 0.03 * bk), off + Vector3(0.0, st_h * 0.92, 0.0)],
+			[0.48 * bk, 0.38 * bk, 0.28 * bk, 0.18 * bk], [c_plum, c_plum, c_violet_edge, c_magenta], 8 if hero else 5, 2.0, 0.45, 1.0, 0.35, 0.0, 6, 0.07, true)
+		for li in nl:
+			var hl := KRand.mix32(seed0 + li * 23 + 3)
+			var tl := float(li) / float(maxi(1, nl - 1))
+			var az := float(li) * 2.39996 + KRand.unit(hl) * 0.24
+			var y_stem := lerpf(st_h * 0.16, st_h * 0.92, tl)
+			var p_len := lerpf(1.95, 2.55, sin(tl * PI * 0.85 + 0.2)) * bk
+			var p_wid := p_len * (0.52 if stage_i == 0 else 0.68)
+			var pitch := lerpf(0.35 if stage_i <= 1 else 0.10, 1.05 if stage_i == 0 else 0.92, tl)
+			var droop := lerpf(0.32 if stage_i <= 1 else 0.86, 0.14 if stage_i <= 1 else 0.22, tl)
+			_add_arched_frond(paddles, off + Vector3(cos(az) * 0.20 * bk, y_stem, sin(az) * 0.20 * bk), Vector3(cos(az), 0.0, sin(az)),
+				pitch, droop, p_len, p_wid, 0.14, BANANA_CELL,
+				c_violet_edge, c_orchid, c_magenta, 4 if (hero and stage_i >= 2) else 2, true)
+		if with_horns:
+			var horn_tiers := [[0.14, 5, 0.40, 1.05], [0.48, 4, 0.30, 0.96], [0.90, 7, 0.15, 1.24]] if hero else [[0.18, 3, 0.36, 1.0], [0.90, 5, 0.15, 1.18]]
+			for ht in horn_tiers:
+				var hy := st_h * float(ht[0])
+				var h_cnt := int(ht[1])
+				var h_r0 := float(ht[2]) * bk
+				var h_len := float(ht[3]) * bk
+				for ki in h_cnt:
+					var az_h := float(ki) * TAU / float(h_cnt) + hy * 0.9
+					var dir_h := Vector3(cos(az_h), 0.0, sin(az_h))
+					var p0 := off + Vector3(dir_h.x * h_r0, hy, dir_h.z * h_r0)
+					var p1 := p0 + dir_h * (h_len * 0.55) + Vector3.UP * (h_len * 0.26)
+					var p2 := p1 + dir_h * (h_len * 0.38) + Vector3.UP * (h_len * 0.52)
+					var p3 := p2 + dir_h * (h_len * 0.12) + Vector3.UP * (h_len * 0.30)
+					_add_tube(horns, [p0, p1, p2, p3], [0.11 * bk, 0.135 * bk, 0.09 * bk, 0.022 * bk],
+						[c_horn_orange, c_horn_gold, c_horn_gold, c_plum], 6 if hero else 4, 1.0, 1.0, 0.45, 0.20, az_h)
+		if with_bud:
+			_add_dome(horns, off + Vector3(0.0, st_h * 0.90, 0.0), Vector3.UP, 0.28 * bk, 0.65 * bk, 7 if hero else 5, c_magenta, c_horn_orange, 0.5)
+
+	add_stem.call(Vector3.ZERO, H, bole_k, n_leaves, stage_i >= 3, stage_i >= 2)
+	# Veteran royalmusa forms an established clump with 2 basal offset sucker pups!
+	if stage_i == 4:
+		for pi in 2:
+			var az_p := 1.1 + float(pi) * 2.5
+			var off_p := Vector3(cos(az_p) * 1.18, 0.0, sin(az_p) * 1.18)
+			add_stem.call(off_p, H * (0.28 + 0.14 * float(pi)), 0.46 + 0.12 * float(pi), 6 if hero else 4, false, pi == 1)
+
 	return {
-		"H": H + 1.4,
-		"crown_r": 2.8,
-		"parts": [
-			{"mesh": _commit_mesh(body, true), "ori_mat": "bark_royal_plum", "use_colors": false},
-			{"mesh": _commit_mesh(horns, true), "ori_mat": "silk_bell", "use_colors": false},
-			{"mesh": _commit_mesh(paddles, false), "ori_mat": "card_royal_paddle", "use_colors": false},
-		]
+		"H": H + 1.4 * bole_k,
+		"crown_r": maxf(0.65, 2.8 * bole_k),
+		"parts": _pack_parts([
+			[_commit_mesh(body, true), "bark_royal_plum"],
+			[_commit_mesh(horns, true), "silk_bell"],
+			[_commit_mesh(paddles, false), "card_royal_paddle"],
+		]),
 	}
 
 
 # =================================================================================
-# 6. FLOOR CLUSTERS: xa_rainbowfern, xa_jewelbells, xa_chalicebloom
+# 6. SPECIES 43 (EXTREME COLD ALPINE ET/EF): frostlantern — Subnival Glass-Lotus Pagoda
+# =================================================================================
+## Translucent imbricated glasshouse bract pagoda (inspired by Himalayan Rheum nobile & Tibetan snow-lotus Saussurea medusa)
+## warming a glowing amethyst-and-gold inner reproductive spadix above a frosted silver-celadon furry alpine rosette!
+static func _add_frost_spire(root_b: Dictionary, bract_b: Dictionary, ros_b: Dictionary,
+		origin: Vector3, spire_h: float, base_r: float, n_tiers: int, n_ros: int, hero: bool, seed_i: int) -> void:
+	var c_agate_lo := Color(0.32, 0.24, 0.42)
+	var c_core_violet := Color(0.76, 0.14, 0.96)
+	var c_core_gold := Color(1.32, 0.86, 0.18)
+	# Jewel-toned Himalayan glasshouse lantern palette (AgX-calibrated so pagodas glow glacier-cyan -> rose-magenta -> saffron, never bleaching white!)
+	var is_cyan_morph := (seed_i & 1) == 0
+	var c_bract_top := Color(0.10, 0.78, 1.04) if is_cyan_morph else Color(0.88, 0.22, 0.86)
+	var c_bract_mid := Color(0.96, 0.24, 0.68) if is_cyan_morph else Color(1.08, 0.56, 0.18)
+	var c_bract_rim := Color(0.24, 0.96, 0.78) if is_cyan_morph else Color(0.28, 0.88, 1.06)
+	var c_ros_in := Color(0.12, 0.56, 0.54)
+	var c_ros_mid := Color(0.46, 0.88, 0.86)
+	var c_ros_tip := Color(1.04, 0.42, 0.78)
+
+	# 1. Ground-hugging multi-whorl furry silver-celadon alpine rosette
+	for ri in n_ros:
+		var hr := KRand.mix32(seed_i + ri * 19 + 5)
+		var outer := ri < int(n_ros * 0.62)
+		var az := float(ri) * 2.39996 + KRand.unit(hr) * 0.18
+		var bl_len := base_r * (lerpf(1.12, 1.48, KRand.unit(KRand.mix32(hr + 1))) if outer else lerpf(0.74, 1.02, KRand.unit(KRand.mix32(hr + 1))))
+		var pitch := 0.24 if outer else 0.58
+		var droop := 0.14 if outer else 0.06
+		var rc: Rect2 = SILVER_ROSETTE_CELLS[ri % SILVER_ROSETTE_CELLS.size()]
+		_add_arched_frond(ros_b, origin + Vector3(cos(az) * base_r * 0.16, 0.03, sin(az) * base_r * 0.16),
+			Vector3(cos(az), 0.0, sin(az)), pitch, droop, bl_len, bl_len * 0.48, 0.10, rc,
+			c_ros_in, c_ros_mid, c_ros_tip, 3 if hero else 2, true)
+
+	# 2. Petrified-agate rootstock & glowing inner amethyst-gold thermal spadix core
+	if n_tiers <= 0:
+		_add_dome(bract_b, origin + Vector3(0.0, 0.02, 0.0), Vector3.UP, base_r * 0.38, spire_h * 0.94, 8, c_core_violet, c_core_gold, 0.2)
+		return
+	_add_tube(root_b,
+		[origin + Vector3(0, -0.22, 0), origin + Vector3(0.02, spire_h * 0.38, 0.0), origin + Vector3(0.0, spire_h * 0.86, 0.0)],
+		[base_r * 0.36, base_r * 0.24, base_r * 0.10],
+		[c_agate_lo, c_core_violet, c_core_gold], 7 if hero else 5, 1.5, 0.8, 1.0, 0.28, 0.0, 6, 0.08, true)
+
+	# 3. Overlapping translucent glasshouse bract pagoda skirts + apical snow-lotus crown
+	var seg_b := 14 if hero else 8
+	for ti in n_tiers:
+		var tt := float(ti) / float(maxi(1, n_tiers - 1)) if n_tiers > 1 else 0.5
+		var apex_y := lerpf(spire_h * 0.34, spire_h * 0.98, tt)
+		var skirt_h := lerpf(spire_h * 0.34, spire_h * 0.22, tt)
+		var skirt_r := base_r * lerpf(0.84, 0.30, pow(tt, 0.78))
+		var c_top := c_bract_top.lerp(c_bract_mid, tt * 0.65)
+		var c_rim := c_bract_rim.lerp(c_core_gold, tt * 0.55)
+		_add_bell_cap(bract_b, origin + Vector3(0.0, apex_y, 0.0), Vector3.DOWN, skirt_h, skirt_r, seg_b,
+			c_top, c_rim, c_core_gold, float(ti) * 0.6, ti == 0 and hero)
+	_add_dome(bract_b, origin + Vector3(0.0, spire_h * 0.95, 0.0), Vector3.UP, base_r * 0.20, spire_h * 0.15, 8 if hero else 6, c_bract_mid, c_core_gold, 1.0)
+
+
+static func _build_frostlantern(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 4300 + variant * 157 + stage_i * 479
+	var h0 := KRand.mix32(seed0)
+	var root_b := _new_buf()
+	var bract_b := _new_buf()
+	var ros_b := _new_buf()
+	var H: float
+	var base_r: float
+	match stage_i:
+		0:
+			H = lerpf(0.38, 0.52, KRand.unit(h0)); base_r = 0.48
+			_add_frost_spire(root_b, bract_b, ros_b, Vector3.ZERO, H, base_r, 0, 9, hero, seed0)
+		1:
+			H = lerpf(0.95, 1.28, KRand.unit(h0)); base_r = 0.74
+			_add_frost_spire(root_b, bract_b, ros_b, Vector3.ZERO, H, base_r, 2, 11, hero, seed0)
+		2:
+			H = lerpf(1.95, 2.45, KRand.unit(h0)); base_r = 1.02
+			_add_frost_spire(root_b, bract_b, ros_b, Vector3.ZERO, H, base_r, 4, 13 if hero else 8, hero, seed0)
+		4:
+			H = lerpf(4.6, 5.6, KRand.unit(h0)); base_r = 1.56
+			_add_frost_spire(root_b, bract_b, ros_b, Vector3.ZERO, H, base_r, 6 if hero else 4, 16 if hero else 10, hero, seed0)
+			for di in 2:
+				var az_d := 0.85 + float(di) * 2.65
+				var off_d := Vector3(cos(az_d) * 1.24, -0.06, sin(az_d) * 1.24)
+				_add_frost_spire(root_b, bract_b, ros_b, off_d, H * (0.50 + 0.14 * float(di)), base_r * 0.64, 4 if hero else 3, 9 if hero else 6, hero, seed0 + 91 + di * 37)
+		_:
+			H = lerpf(3.3, 4.2, KRand.unit(h0)); base_r = 1.28
+			_add_frost_spire(root_b, bract_b, ros_b, Vector3.ZERO, H, base_r, 5 if hero else 3, 15 if hero else 9, hero, seed0)
+	return {
+		"H": H + 0.35,
+		"crown_r": base_r * (1.95 if stage_i == 4 else 1.45),
+		"parts": _pack_parts([
+			[_commit_mesh(root_b, true), "bark_agate"],
+			[_commit_mesh(bract_b, true), "silk_frost"],
+			[_commit_mesh(ros_b, false), "card_frost_rosette"],
+		]),
+	}
+
+
+# =================================================================================
+# 7. SPECIES 44 (EXTREME WIND-KARST & TREELINE): windbonsai — Prostrate Jade-Cloud Krummholz
+# =================================================================================
+static func _add_bonsai_cloud_pad(fol_b: Dictionary, wood_b: Dictionary, ctr: Vector3, rad: float,
+		hero: bool, seed_i: int, flush_warm: float) -> void:
+	var c_jade_base := Color(0.06, 0.38, 0.34)
+	var c_glaucous := Color(0.24, 0.82, 0.76)
+	var c_cinnabar_tip := Color(1.12, 0.28, 0.12).lerp(Color(0.36, 0.94, 0.82), 1.0 - flush_warm)
+	var n_sprays := (7 if rad > 0.75 else 5) if hero else 4
+	for si in n_sprays:
+		var hs := KRand.mix32(seed_i + si * 23 + 7)
+		var az := float(si) * TAU / float(n_sprays) + (KRand.unit(hs) - 0.5) * 0.28
+		var rc: Rect2 = JUNIPER_CELLS[(si + seed_i) % JUNIPER_CELLS.size()]
+		_add_arched_frond(fol_b, ctr + Vector3(cos(az) * rad * 0.12, 0.05, sin(az) * rad * 0.12),
+			Vector3(cos(az), 0.0, sin(az)), 0.24, 0.18, rad * 0.96, rad * 0.84, 0.11, rc,
+			c_jade_base, c_glaucous, c_cinnabar_tip, 3 if hero else 2, true)
+	if hero and rad > 0.48:
+		_add_arched_frond(fol_b, ctr + Vector3(0.0, 0.11, 0.0), Vector3(1.0, 0.0, 0.2),
+			0.45, 0.22, rad * 0.68, rad * 0.66, 0.14, JUNIPER_CELLS[seed_i % JUNIPER_CELLS.size()],
+			c_glaucous, c_glaucous * 1.08, c_cinnabar_tip, 2, true)
+		_add_dome(wood_b, ctr + Vector3(0.08, 0.12, -0.05), Vector3.UP, 0.08, 0.10, 6, Color(0.86, 0.16, 0.12), Color(1.18, 0.64, 0.14), 0.4)
+
+
+static func _build_windbonsai(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 4400 + variant * 173 + stage_i * 491
+	var h0 := KRand.mix32(seed0)
+	var wood := _new_buf()
+	var fol := _new_buf()
+	var c_agate_dark := Color(0.36, 0.26, 0.34)
+	var c_agate_pale := Color(0.88, 0.80, 0.76)
+	var wind_az := KRand.unit(h0) * TAU
+	var w_dir := Vector3(cos(wind_az), 0.0, sin(wind_az))
+	var w_side := Vector3(-w_dir.z, 0.0, w_dir.x)
+
+	if stage_i <= 1:
+		var is_sap := (stage_i == 1)
+		var H_y := 0.46 if not is_sap else 1.08
+		var lean_y := 0.24 if not is_sap else 0.76
+		var p_top := w_dir * lean_y + Vector3(0.0, H_y, 0.0)
+		_add_tube(wood, [Vector3(0, -0.14, 0), w_dir * (lean_y * 0.35) + Vector3(0, H_y * 0.55, 0), p_top],
+			[0.095 if not is_sap else 0.18, 0.065 if not is_sap else 0.12, 0.036 if not is_sap else 0.065],
+			[c_agate_dark, c_agate_pale, c_agate_pale], 6, 1.5, 0.6, 1.0, 0.35, 0.0)
+		_add_bonsai_cloud_pad(fol, wood, p_top, 0.46 if not is_sap else 0.86, hero, seed0, 0.75)
+		if is_sap:
+			var p_mid := w_dir * 0.32 + w_side * 0.36 + Vector3(0.0, H_y * 0.58, 0.0)
+			_add_bonsai_cloud_pad(fol, wood, p_mid, 0.64, hero, seed0 + 19, 0.55)
+		return {
+			"H": H_y + 0.30, "crown_r": 0.58 if not is_sap else 1.25,
+			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_agate"], [_commit_mesh(fol, false), "card_wind_juniper"]]),
+		}
+
+	var is_juv := (stage_i == 2)
+	var is_vet := (stage_i == 4)
+	var H := lerpf(1.75, 2.20, KRand.unit(h0)) if is_juv else (lerpf(3.45, 4.15, KRand.unit(h0)) if is_vet else lerpf(2.65, 3.25, KRand.unit(h0)))
+	var reach := 1.95 if is_juv else (3.85 if is_vet else 2.85)
+	var bole_k := 0.76 if is_juv else (1.58 if is_vet else 1.22)
+	var seg_w := 8 if hero else 5
+
+	# Contorted wind-trained dragon-agate bole sweeping low across the karst/alpine rock
+	var t_pts := []
+	var t_r := []
+	var t_c := []
+	var ns := 7 if hero else 4
+	for k in range(ns + 1):
+		var t := float(k) / float(ns)
+		var s_lat := sin(t * PI * 1.4) * 0.38 * bole_k
+		var pos := w_dir * (reach * pow(t, 1.15)) + w_side * s_lat + Vector3(0.0, lerpf(-0.28, H * 0.86, sin(t * PI * 0.58)), 0.0)
+		t_pts.append(pos)
+		t_r.append(lerpf(0.36, 0.08, pow(t, 0.68)) * bole_k * (1.28 if k == 0 else 1.0))
+		t_c.append(c_agate_dark.lerp(c_agate_pale, smoothstep(0.0, 0.85, t)))
+	_add_tube(wood, t_pts, t_r, t_c, seg_w, 2.2, 0.5, 1.0, 0.35, 0.0, 5, 0.09, true)
+	_add_bonsai_cloud_pad(fol, wood, t_pts[ns], 1.02 if is_juv else (1.62 if is_vet else 1.34), hero, seed0 + 3, 0.65)
+
+	# Exposed rock-gripping surface roots + silver *jin* deadwood spire on veteran/mature cliff trees
+	if is_vet or (stage_i == 3 and hero):
+		var n_roots := 3 if is_vet else 2
+		for ri in n_roots:
+			var ra := wind_az + PI + (float(ri) - 0.5 * float(n_roots - 1)) * 0.95
+			var rd := Vector3(cos(ra), 0.0, sin(ra))
+			_add_tube(wood, [Vector3(0, 0.14, 0), rd * (0.55 * bole_k) + Vector3(0, 0.02, 0), rd * (1.05 * bole_k) + Vector3(0, -0.32, 0)],
+				[0.20 * bole_k, 0.13 * bole_k, 0.05 * bole_k], [c_agate_dark, c_agate_pale, c_agate_dark], 5, 1.0, 0.6, 1.0, 0.8, float(ri))
+	if is_vet:
+		var jin_base: Vector3 = t_pts[2]
+		_add_tube(wood, [jin_base, jin_base + Vector3(-w_dir.x * 0.25, 0.76, -w_dir.z * 0.25), jin_base + Vector3(w_dir.x * 0.15, 1.32, w_dir.z * 0.15)],
+			[0.18, 0.09, 0.02], [c_agate_pale, Color(0.96, 0.94, 0.92), Color(0.98, 0.96, 0.94)], 5, 1.0, 0.8, 0.9, 0.6, 0.5)
+
+	# Cantilevered horizontal pagoda cloud-arms
+	var n_pads := 2 if is_juv else (7 if is_vet else 4)
+	for bi in n_pads:
+		var hb := KRand.mix32(seed0 + bi * 37 + 17)
+		var tb := lerpf(0.28, 0.84, float(bi + 1) / float(n_pads + 1))
+		var idx_f := tb * float(ns)
+		var i0 := mini(ns - 1, int(floor(idx_f)))
+		var p_anc := (t_pts[i0] as Vector3).lerp(t_pts[i0 + 1] as Vector3, idx_f - float(i0))
+		var side_sign := 1.0 if (bi & 1) == 0 else -1.0
+		var b_dir := (w_dir * 0.58 + w_side * (side_sign * 0.82)).normalized()
+		var arm_l := lerpf(0.75, 1.35, KRand.unit(hb)) * bole_k
+		var p_end := p_anc + b_dir * arm_l + Vector3(0.0, lerpf(0.12, 0.42, float(bi) / float(n_pads)), 0.0)
+		_add_tube(wood, [p_anc, 0.5 * (p_anc + p_end) + Vector3(0, -0.08, 0), p_end],
+			[0.14 * bole_k, 0.09 * bole_k, 0.048 * bole_k], [c_agate_pale * 0.85, c_agate_pale, c_agate_pale],
+			maxi(4, seg_w - 2), 1.2, 0.5, 0.72, 0.28, float(bi))
+		var pad_r := lerpf(0.92, 1.36, KRand.unit(KRand.mix32(hb + 1))) * (0.76 if is_juv else (1.22 if is_vet else 1.0))
+		_add_bonsai_cloud_pad(fol, wood, p_end, pad_r, hero, seed0 + 41 + bi * 13, 0.45 + 0.45 * float(bi & 1))
+
+	return {
+		"H": H + 0.55,
+		"crown_r": reach + 1.55,
+		"parts": _pack_parts([[_commit_mesh(wood, true), "bark_agate"], [_commit_mesh(fol, false), "card_wind_juniper"]]),
+	}
+
+
+# =================================================================================
+# 8. SPECIES 45 (EXTREME HOT ARID & 1.9 ATM SALT-SHORE): salinechalice — Salt-Coral Umbrella Tree
+# =================================================================================
+static func _add_coral_chalice_crown(pet_b: Dictionary, wood_b: Dictionary, ctr: Vector3, rad: float,
+		hero: bool, seed_i: int) -> void:
+	var c_saffron_heart := Color(1.22, 0.74, 0.10)
+	var c_coral_mid := Color(1.04, 0.26, 0.24)
+	var c_amethyst_tip := Color(0.66, 0.14, 0.82)
+	var n_pet := (8 if rad > 0.85 else 6) if hero else 5
+	for pi in n_pet:
+		var az := float(pi) * TAU / float(n_pet) + float(seed_i % 7) * 0.3
+		var rc: Rect2 = CORAL_PETAL_CELLS[(pi + seed_i) % CORAL_PETAL_CELLS.size()]
+		_add_arched_frond(pet_b, ctr + Vector3(cos(az) * rad * 0.10, 0.02, sin(az) * rad * 0.10),
+			Vector3(cos(az), 0.0, sin(az)), 0.38, 0.12, rad * 0.96, rad * 0.68, 0.12, rc,
+			c_saffron_heart, c_coral_mid, c_amethyst_tip, 3 if hero else 2, true)
+	if hero and rad > 0.65:
+		for pi2 in 5:
+			var az2 := float(pi2) * TAU / 5.0 + 0.32
+			_add_arched_frond(pet_b, ctr + Vector3(0.0, 0.08, 0.0), Vector3(cos(az2), 0.0, sin(az2)),
+				0.72, 0.04, rad * 0.58, rad * 0.44, 0.14, CORAL_PETAL_CELLS[(pi2 + 1) % CORAL_PETAL_CELLS.size()],
+				c_saffron_heart * 1.08, c_coral_mid, c_amethyst_tip, 2, true)
+	_add_dome(wood_b, ctr + Vector3(0.0, 0.04, 0.0), Vector3.UP, rad * 0.22, rad * 0.18, 7 if hero else 5, c_coral_mid, c_saffron_heart, float(seed_i % 5))
+
+
+static func _build_salinechalice(variant: int, hero: bool, stage_i := 3) -> Dictionary:
+	var seed0 := 4500 + variant * 181 + stage_i * 503
+	var h0 := KRand.mix32(seed0)
+	var wood := _new_buf()
+	var gems := _new_buf()
+	var petals := _new_buf()
+	var c_caudex_salt := Color(0.84, 0.78, 0.72)
+	var c_caudex_ochre := Color(0.76, 0.44, 0.30)
+	var c_rib_crimson := Color(0.72, 0.18, 0.28)
+
+	if stage_i <= 1:
+		var is_sap := (stage_i == 1)
+		var H_y := 0.48 if not is_sap else 1.32
+		# Swollen striated succulent bottle-bulb caudex
+		_add_tube(wood,
+			[Vector3(0, -0.10, 0), Vector3(0.0, H_y * 0.28, 0), Vector3(0.01, H_y * 0.62, 0.0), Vector3(0.0, H_y * 0.88, 0.0)],
+			[0.13, 0.19, 0.12, 0.055] if not is_sap else [0.22, 0.30, 0.19, 0.09],
+			[c_caudex_salt, c_caudex_ochre, c_caudex_ochre, c_rib_crimson], 7, 1.8, 0.6, 1.0, 0.4, 0.0, 6, 0.10, true)
+		if not is_sap:
+			_add_coral_chalice_crown(petals, gems, Vector3(0.0, H_y * 0.86, 0.0), 0.38, hero, seed0)
+		else:
+			for fi in 2:
+				var az_s := float(fi) * PI + 0.5
+				var tip_s := Vector3(cos(az_s) * 0.36, H_y + 0.16, sin(az_s) * 0.36)
+				_add_tube(wood, [Vector3(0, H_y * 0.82, 0), tip_s], [0.08, 0.045], [c_caudex_ochre, c_rib_crimson], 5, 1.0, 0.7, 0.6, 0.25, float(fi))
+				_add_coral_chalice_crown(petals, gems, tip_s, 0.58, hero, seed0 + fi * 17)
+		return {
+			"H": H_y + 0.35, "crown_r": 0.45 if not is_sap else 0.98,
+			"parts": _pack_parts([
+				[_commit_mesh(wood, true), "bark_agate"],
+				[_commit_mesh(gems, true), "silk_bell"],
+				[_commit_mesh(petals, false), "card_coral_chalice"],
+			]),
+		}
+
+	var is_juv := (stage_i == 2)
+	var is_vet := (stage_i == 4)
+	var H := lerpf(2.5, 3.2, KRand.unit(h0)) if is_juv else (lerpf(8.0, 9.8, KRand.unit(h0)) if is_vet else lerpf(5.2, 6.6, KRand.unit(h0)))
+	var bole_k := 0.58 if is_juv else (1.45 if is_vet else 1.0)
+	var seg_w := 9 if hero else 6
+
+	# Swollen fluted bottle-caudex (stores brine-filtered water through drought & salt stress)
+	var c_top := H * 0.46
+	var c_pts := []
+	var c_r := []
+	var c_col := []
+	for k in 6:
+		var t := float(k) / 5.0
+		var belly := 1.0 + 0.42 * sin(t * PI * 0.88)
+		c_pts.append(Vector3(0.06 * sin(t * 2.4) * bole_k, lerpf(-0.20, c_top, t), 0.04 * cos(t * 2.1) * bole_k))
+		c_r.append(lerpf(0.46, 0.28, t) * belly * bole_k)
+		c_col.append(c_caudex_salt.lerp(c_caudex_ochre, smoothstep(0.15, 0.85, t)))
+	_add_tube(wood, c_pts, c_r, c_col, seg_w, 2.4, 0.45, 1.0, 0.65, 0.0, 7, 0.09, true)
+
+	if is_vet:
+		for ri in 4:
+			var ra := float(ri) * TAU / 4.0 + 0.4
+			var rd := Vector3(cos(ra), 0.0, sin(ra))
+			_add_tube(wood, [Vector3(0, 0.42, 0), rd * 0.95 + Vector3(0, 0.10, 0), rd * 1.65 + Vector3(0, -0.24, 0)],
+				[0.32, 0.20, 0.08], [c_caudex_ochre, c_caudex_salt, c_caudex_salt], 5, 1.2, 0.5, 1.0, 0.85, float(ri))
+
+	# Dichotomous candelabra arches supporting a vaulted parasol table of coral-amethyst-gold succulent rosettes
+	var fork0: Vector3 = c_pts[5]
+	var n_arms := 3 if is_juv else (10 if is_vet else 6)
+	var spread := 1.15 if is_juv else (3.65 if is_vet else 2.25)
+	for ai in n_arms:
+		var ha := KRand.mix32(seed0 + ai * 41 + 13)
+		var ring_inner := is_vet and (ai >= 7)
+		var az := float(ai) * TAU / float(7 if is_vet else n_arms) + (0.45 if ring_inner else 0.0) + (KRand.unit(ha) - 0.5) * 0.24
+		var r_out := spread * (0.46 if ring_inner else lerpf(0.84, 1.08, KRand.unit(KRand.mix32(ha + 1))))
+		var tip_y := H * (1.04 if ring_inner else lerpf(0.92, 1.0, KRand.unit(KRand.mix32(ha + 2))))
+		var p_elb := fork0 + Vector3(cos(az) * r_out * 0.58, (tip_y - fork0.y) * 0.42, sin(az) * r_out * 0.58)
+		var p_tip := Vector3(cos(az) * r_out, tip_y, sin(az) * r_out)
+		_add_tube(wood, [fork0 - Vector3(0, 0.14, 0), p_elb, p_tip],
+			[0.21 * bole_k, 0.13 * bole_k, 0.075 * bole_k],
+			[c_caudex_ochre, c_rib_crimson, Color(1.02, 0.46, 0.22)], maxi(4, seg_w - 3), 1.4, 0.5, 0.65, 0.24, float(ai))
+		var cr_rad := (0.86 if is_juv else (1.58 if is_vet else 1.28)) * lerpf(0.90, 1.12, KRand.unit(ha))
+		_add_coral_chalice_crown(petals, gems, p_tip, cr_rad, hero, seed0 + ai * 29)
+		if hero and not is_juv and (ai & 1) == 0:
+			var drop_p := p_elb - Vector3(0.0, 0.52 * bole_k, 0.0)
+			_add_tube(wood, [p_elb, drop_p], [0.022, 0.014], [c_rib_crimson, Color(1.1, 0.7, 0.2)], 4, 1.0, 1.0, 0.25, 0.10, float(ai))
+			_add_bell_cap(gems, drop_p, Vector3.DOWN, 0.34 * bole_k, 0.16 * bole_k, 8,
+				Color(1.16, 0.48, 0.14), Color(0.86, 0.18, 0.68), Color(1.38, 1.08, 0.42), float(ai))
+
+	return {
+		"H": H + 0.65,
+		"crown_r": spread + 1.45,
+		"parts": _pack_parts([
+			[_commit_mesh(wood, true), "bark_agate"],
+			[_commit_mesh(gems, true), "silk_bell"],
+			[_commit_mesh(petals, false), "card_coral_chalice"],
+		]),
+	}
+
+
+# =================================================================================
+# 9. FLOOR CLUSTERS: xa_rainbowfern, xa_jewelbells, xa_chalicebloom, xa_frostcushion, xa_saltcoral
 # =================================================================================
 static func _build_rainbowfern(variant: int) -> Dictionary:
 	var seed0 := 6100 + variant * 79
 	var fronds := _new_buf()
-	# Selaginella rainbow peacock fern (AgX jewel tones): emerald-jade rachis -> electric sapphire-violet -> fiery amber tips!
 	var c_jade := Color(0.035, 0.34, 0.08)
 	var c_peacock := Color(0.045, 0.16, 0.88)
 	var c_amber_tip := Color(0.96, 0.26, 0.02)
@@ -829,23 +1309,18 @@ static func _build_rainbowfern(variant: int) -> Dictionary:
 				0.78 if inner else 0.44, 0.12 if inner else 0.28, f_len, f_len * 0.58, 0.10, rc,
 				c_jade, c_peacock, c_amber_tip, 3, true)
 	return {
-		"H": 1.35,
-		"crown_r": 1.6,
-		"parts": [
-			{"mesh": _commit_mesh(fronds, false), "ori_mat": "card_rainbow_fern", "use_colors": false},
-		]
+		"H": 1.35, "crown_r": 1.6,
+		"parts": _pack_parts([[_commit_mesh(fronds, false), "card_rainbow_fern"]]),
 	}
 
 
 static func _build_jewelbells(variant: int) -> Dictionary:
 	var seed0 := 6200 + variant * 89
 	var solid := _new_buf()
-	# Allen Song new7.jpg violet/lime bell cluster + Subnautica-ref new4.jpg #6 jade stalks with glowing amethyst bulbs!
 	var c_jade_st := Color(0.10, 0.46, 0.34)
 	var c_amethyst := Color(0.68, 0.16, 1.18)
 	var c_orchid_glow := Color(1.12, 0.36, 1.25)
 	var c_lime_cap := Color(0.58, 1.10, 0.10)
-	# 1. Tall pagoda jewel-bell mushrooms (4-5 per drift)
 	var n_bells := 5
 	for bi in n_bells:
 		var hb := KRand.mix32(seed0 + bi * 31 + 3)
@@ -862,7 +1337,6 @@ static func _build_jewelbells(variant: int) -> Dictionary:
 		var c_rim := Color(1.05, 0.90, 0.14) if is_lime else Color(0.32, 0.12, 0.92)
 		_add_bell_cap(solid, p2 + Vector3(0, 0.04, 0), Vector3(-cos(a) * 0.10, -1.0, -sin(a) * 0.10).normalized(),
 			0.30 + 0.14 * (h_st / 1.18), 0.19 + 0.09 * (h_st / 1.18), 10, c_top, c_rim, c_orchid_glow, float(bi))
-	# 2. Carpet of jade club-stalks tipped with glowing amethyst-violet bulbs (new4.jpg #6)
 	var n_clubs := 9
 	for ki in n_clubs:
 		var hk := KRand.mix32(seed0 + ki * 41 + 19)
@@ -875,11 +1349,8 @@ static func _build_jewelbells(variant: int) -> Dictionary:
 		_add_tube(solid, [cp0, cp1], [0.036, 0.046], [c_jade_st * 0.75, c_jade_st * 1.15], 5, 1.0, 1.0, 1.0, 0.35, float(ki))
 		_add_dome(solid, cp1 - dir_k * 0.02, dir_k, 0.078, 0.135, 7, c_amethyst, c_orchid_glow, float(ki))
 	return {
-		"H": 1.25,
-		"crown_r": 1.35,
-		"parts": [
-			{"mesh": _commit_mesh(solid, true), "ori_mat": "silk_bell", "use_colors": false},
-		]
+		"H": 1.25, "crown_r": 1.35,
+		"parts": _pack_parts([[_commit_mesh(solid, true), "silk_bell"]]),
 	}
 
 
@@ -888,14 +1359,11 @@ static func _build_chalicebloom(variant: int) -> Dictionary:
 	var pipes := _new_buf()
 	var blooms := _new_buf()
 	var leaves := _new_buf()
-	# new5.jpg bottom-right: translucent turquoise-cyan fluted organ-pipe chalices veined with glowing crimson-magenta +
-	# iridescent dew-lotus blooms (card.lily.iridescent)!
 	var c_teal_base := Color(0.05, 0.36, 0.42)
 	var c_cyan_body := Color(0.18, 0.92, 0.96)
 	var c_crimson_lip := Color(1.18, 0.14, 0.44)
 	var n_pipes := 4 if variant == 0 else 3
 	for pi in n_pipes:
-		var hp := KRand.mix32(seed0 + pi * 29 + 7)
 		var ap := float(pi) * TAU / float(n_pipes) + 0.4
 		var rp := 0.16 + 0.16 * float(pi)
 		var ph := lerpf(0.75, 1.42, float(n_pipes - pi) / float(n_pipes))
@@ -910,13 +1378,11 @@ static func _build_chalicebloom(variant: int) -> Dictionary:
 			p_r.append(lerpf(0.09, 0.21, swell) * (1.18 if k == 4 else 1.0))
 			p_c.append(c_teal_base.lerp(c_cyan_body, clampf(t * 1.35, 0.0, 1.0)) if t < 0.82 else c_crimson_lip)
 		_add_tube(pipes, p_pts, p_r, p_c, 10, 2.0, 0.8, 1.0, 0.28, float(pi), 6, 0.14, false)
-	# Framing dark-teal sword rosettes
 	for li in 6:
 		var al := float(li) * TAU / 6.0 + 0.25
 		_add_arched_frond(leaves, Vector3(cos(al) * 0.14, -0.03, sin(al) * 0.14), Vector3(cos(al), 0.0, sin(al)),
 			0.62, 0.15, 0.82, 0.32, 0.08, SWORD_CELL,
 			Color(0.04, 0.20, 0.18), Color(0.08, 0.42, 0.34), c_crimson_lip * 0.7, 3, true)
-	# 2-3 iridescent cyan-magenta-gold lotus blossoms beside the chalices
 	var n_bl := 2 + (variant & 1)
 	for bi in n_bl:
 		var ab := float(bi) * TAU / float(n_bl) + 1.05
@@ -925,18 +1391,104 @@ static func _build_chalicebloom(variant: int) -> Dictionary:
 		var n_b := (Vector3.UP + Vector3(cos(ab), 0.0, sin(ab)) * 0.26).normalized()
 		_add_cup_whorl(blooms, b_pos, n_b, 0.36, 0.14, 8, float(bi) * 0.8, IRIDLILY_CELL, Color(1.08, 1.02, 1.08), Color(1.04, 0.96, 1.12))
 	return {
-		"H": 1.45,
-		"crown_r": 1.3,
-		"parts": [
-			{"mesh": _commit_mesh(pipes, true), "ori_mat": "silk_chalice", "use_colors": false},
-			{"mesh": _commit_mesh(leaves, false), "ori_mat": "card_teal_sword", "use_colors": false},
-			{"mesh": _commit_mesh(blooms, false), "ori_mat": "card_irid_lily", "use_colors": false},
-		]
+		"H": 1.45, "crown_r": 1.3,
+		"parts": _pack_parts([
+			[_commit_mesh(pipes, true), "silk_chalice"],
+			[_commit_mesh(leaves, false), "card_teal_sword"],
+			[_commit_mesh(blooms, false), "card_irid_lily"],
+		]),
 	}
 
 
-## Worker-safe prototype registration (creates ArrayMeshes + cooked LODs only; ShaderMaterials bind in dress_materials).
-## Compact variant count (15 prototypes across 8 species) keeps quadrant MultiMesh node count low for >50 fps CPU culling.
+## High-alpine subnival & White Gills mineral-karst flowering cushion mat (`xa_frostcushion`).
+static func _build_frostcushion(variant: int) -> Dictionary:
+	var seed0 := 6400 + variant * 107
+	var cushions := _new_buf()
+	var blooms := _new_buf()
+	var rosettes := _new_buf()
+	var c_moss_lo := Color(0.05, 0.36, 0.24)
+	var c_moss_hi := Color(0.18, 0.72, 0.48)
+	# 3 coalescing ground-hugging emerald-turquoise alpine cushion hummocks carpeted in jewel blossoms
+	var pads := [[Vector3(0.0, -0.14, 0.0), 0.96, 0.52], [Vector3(0.76, -0.16, 0.36), 0.68, 0.38], [Vector3(-0.64, -0.16, 0.46), 0.62, 0.35]]
+	for pi in pads.size():
+		var pd: Array = pads[pi]
+		var ctr: Vector3 = pd[0]
+		var pr := float(pd[1])
+		var ph := float(pd[2])
+		_add_dome(cushions, ctr, Vector3.UP, pr, ph, 10, c_moss_lo, c_moss_hi, float(pi))
+		var nb := 6 if pi == 0 else 4
+		for bi in nb:
+			var hb := KRand.mix32(seed0 + pi * 29 + bi * 13)
+			var az := float(bi) * TAU / float(nb) + float(pi) * 0.8 + KRand.unit(hb) * 0.4
+			var rr := pr * lerpf(0.20, 0.68, KRand.unit(KRand.mix32(hb + 1)))
+			var sy := ph * sqrt(maxf(0.05, 1.0 - (rr / pr) * (rr / pr)))
+			var bpos := ctr + Vector3(cos(az) * rr, sy + 0.03, sin(az) * rr)
+			var na := (Vector3.UP + Vector3(cos(az), 0.0, sin(az)) * 0.34).normalized()
+			var warm_pink := ((pi + bi) & 1) == 0
+			var c_in := Color(1.26, 0.86, 0.18) if warm_pink else Color(0.24, 0.96, 1.20)
+			var c_out := Color(1.06, 0.14, 0.58) if warm_pink else Color(0.28, 0.46, 1.18)
+			_add_cup_whorl(blooms, bpos, na, 0.28, 0.11, 7, float(bi), IRIDLILY_CELL, c_in, c_out)
+	# Flanking frosted silver-celadon alpine rosette tufts
+	for ri in 8:
+		var ar := float(ri) * TAU / 8.0 + 0.5
+		_add_arched_frond(rosettes, Vector3(cos(ar) * 0.86, -0.04, sin(ar) * 0.86), Vector3(cos(ar), 0.0, sin(ar)),
+			0.38, 0.10, 0.64, 0.28, 0.09, SILVER_ROSETTE_CELLS[ri % SILVER_ROSETTE_CELLS.size()],
+			Color(0.18, 0.62, 0.58), Color(0.56, 0.92, 0.90), Color(1.06, 0.42, 0.78), 2, true)
+	return {
+		"H": 0.62, "crown_r": 1.55,
+		"parts": _pack_parts([
+			[_commit_mesh(cushions, true), "bark_frost_cushion"],
+			[_commit_mesh(rosettes, false), "card_frost_rosette"],
+			[_commit_mesh(blooms, false), "card_irid_lily"],
+		]),
+	}
+
+
+## Hot arid rain-shadow & 1.9 atm hypersaline shore halophyte coral-succulent cluster (`xa_saltcoral`).
+static func _build_saltcoral(variant: int) -> Dictionary:
+	var seed0 := 6500 + variant * 113
+	var sprays := _new_buf()
+	var pearls := _new_buf()
+	var c_jade_foot := Color(0.14, 0.48, 0.32)
+	var c_coral_mid := Color(1.06, 0.30, 0.16)
+	var c_gold_tip := Color(1.24, 0.78, 0.12)
+	var c_violet_tip := Color(0.84, 0.18, 0.74)
+	for ci in 2:
+		var off := Vector3.ZERO if ci == 0 else Vector3(0.68, -0.02, -0.42)
+		var sc := 1.0 if ci == 0 else 0.76
+		var ns := 8 if ci == 0 else 5
+		for si in ns:
+			var hs := KRand.mix32(seed0 + ci * 37 + si * 17)
+			var az := float(si) * TAU / float(ns) + KRand.unit(hs) * 0.3
+			var slen := lerpf(0.56, 0.88, KRand.unit(KRand.mix32(hs + 1))) * sc
+			var tip_c := c_gold_tip if (si & 1) == 0 else c_violet_tip
+			_add_arched_frond(sprays, off + Vector3(cos(az) * 0.08, -0.04, sin(az) * 0.08), Vector3(cos(az), 0.0, sin(az)),
+				0.82, 0.08, slen, slen * 0.62, 0.12, SAMPHIRE_CELLS[(si + ci * 3) % SAMPHIRE_CELLS.size()],
+				c_jade_foot, c_coral_mid, tip_c, 3, true)
+	# Translucent amber-and-amethyst brine-bladder pearls rising among the coral fingers (card.flora.coral motif!)
+	for bi in 8:
+		var hb := KRand.mix32(seed0 + bi * 43 + 9)
+		var ab := float(bi) * 2.39996 + 0.4
+		var rb := lerpf(0.14, 0.84, sqrt(float(bi + 1) / 8.0))
+		var bh := lerpf(0.26, 0.58, KRand.unit(hb))
+		var p0 := Vector3(cos(ab) * rb, -0.05, sin(ab) * rb)
+		var dir_b := Vector3(cos(ab) * 0.18, 1.0, sin(ab) * 0.18).normalized()
+		var p1 := p0 + dir_b * bh
+		_add_tube(pearls, [p0, p1], [0.028, 0.034], [c_jade_foot, c_coral_mid], 5, 1.0, 1.0, 1.0, 0.35, float(bi))
+		var is_amber := (bi & 1) == 0
+		_add_dome(pearls, p1 - dir_b * 0.02, dir_b, 0.072, 0.095, 7,
+			c_coral_mid if is_amber else Color(0.62, 0.14, 0.86),
+			Color(1.32, 0.92, 0.24) if is_amber else Color(1.18, 0.42, 1.12), float(bi))
+	return {
+		"H": 0.72, "crown_r": 1.15,
+		"parts": _pack_parts([
+			[_commit_mesh(sprays, false), "card_salt_samphire"],
+			[_commit_mesh(pearls, true), "silk_bell"],
+		]),
+	}
+
+
+## Worker-safe prototype registration across all 8 arborescent species (all 5 stages of growth!) + 5 floor clusters.
 static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var n_protos := 0
@@ -946,6 +1498,9 @@ static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dict
 		[40, "chrysanthemum", 1, _build_chrysanthemum],
 		[41, "pagodabell", 1, _build_pagodabell],
 		[42, "royalmusa", 1, _build_royalmusa],
+		[43, "frostlantern", 1, _build_frostlantern],
+		[44, "windbonsai", 1, _build_windbonsai],
+		[45, "salinechalice", 1, _build_salinechalice],
 	]
 	for spec_v: Variant in builders:
 		var spec: Array = spec_v
@@ -953,18 +1508,48 @@ static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dict
 		var sp_name := str(spec[1])
 		var n_var := int(spec[2])
 		var fn: Callable = spec[3]
-		by_species[sp_name] = {"hero": [], "mid": [], "ug": []}
+		var stg_map := {
+			"seedling": [], "sapling": [], "juvenile": [], "mature": [], "veteran": [],
+			"juvenile_mid": [], "mature_mid": [], "veteran_mid": [],
+		}
+		by_species[sp_name] = {"hero": [], "mid": [], "ug": [], "stages": stg_map}
+
+		# 1. Mature (stage 3) — also populates `hero` & `mid` for 100% compatibility with ov_flora.gd & tests
 		for vi in n_var:
 			for lv in [2, 1]:
 				var pkey := "0|%d|%d|%d" % [idx, vi, lv]
-				var pr: Dictionary = fn.call(vi, lv == 2)
-				protos[pkey] = pr
+				protos[pkey] = fn.call(vi, lv == 2, 3)
 				(by_species[sp_name]["hero" if lv == 2 else "mid"] as Array).append(pkey)
+				(stg_map["mature" if lv == 2 else "mature_mid"] as Array).append(pkey)
 				n_protos += 1
+
+		# 2. Seedling (stage 0) & Sapling (stage 1) — compact lightweight near-ground prototypes (`|1`: no cascade shadow dup)
+		for stg_pair: Array in [[0, "seedling", "s0"], [1, "sapling", "s1"]]:
+			var si := int(stg_pair[0])
+			var sname := str(stg_pair[1])
+			var stag := str(stg_pair[2])
+			var skey := "0|%d|%s|1" % [idx, stag]
+			protos[skey] = fn.call(0, true, si)
+			(stg_map[sname] as Array).append(skey)
+			n_protos += 1
+
+		# 3. Juvenile (stage 2) & Veteran (stage 4) — both hero (`|2`) and mid/shadow (`|1`) tiers
+		for stg_pair2: Array in [[2, "juvenile", "s2"], [4, "veteran", "s4"]]:
+			var si2 := int(stg_pair2[0])
+			var sname2 := str(stg_pair2[1])
+			var stag2 := str(stg_pair2[2])
+			for lv2 in [2, 1]:
+				var skey2 := "0|%d|%s|%d" % [idx, stag2, lv2]
+				protos[skey2] = fn.call(0, lv2 == 2, si2)
+				(stg_map[sname2 if lv2 == 2 else (sname2 + "_mid")] as Array).append(skey2)
+				n_protos += 1
+
 	var ug_builders := [
 		["xa_rainbowfern", _build_rainbowfern],
 		["xa_jewelbells", _build_jewelbells],
 		["xa_chalicebloom", _build_chalicebloom],
+		["xa_frostcushion", _build_frostcushion],
+		["xa_saltcoral", _build_saltcoral],
 	]
 	for u_v: Variant in ug_builders:
 		var u: Array = u_v
@@ -975,7 +1560,34 @@ static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dict
 		protos[pkey] = u_fn.call(0)
 		(by_species[u_name]["ug"] as Array).append(pkey)
 		n_protos += 1
-	return {"protos": n_protos, "species": builders.size() + ug_builders.size(), "ms": Time.get_ticks_msec() - t0}
+	return {
+		"protos": n_protos,
+		"species": builders.size() + ug_builders.size(),
+		"stages": STAGES.size(),
+		"ms": Time.get_ticks_msec() - t0,
+	}
+
+
+## Resolve a stage-specific prototype key (`hero` vs `mid` tier) for any XaOrientalFlora arborescent species.
+static func pick_stage_key(by_species: Dictionary, sp_name: String, stage_name: String, use_hero: bool, unit_r: float) -> String:
+	if not by_species.has(sp_name):
+		return ""
+	var rec: Dictionary = by_species[sp_name]
+	var stg_map: Dictionary = rec.get("stages", {})
+	if stg_map.is_empty():
+		var fallback: Array = rec.get("hero" if use_hero else "mid", [])
+		if fallback.is_empty():
+			fallback = rec.get("hero", [])
+		return str(fallback[int(unit_r * fallback.size()) % fallback.size()]) if not fallback.is_empty() else ""
+	var list_key := stage_name
+	if not use_hero and stage_name in ["juvenile", "mature", "veteran"]:
+		list_key = stage_name + "_mid"
+	var keys: Array = stg_map.get(list_key, [])
+	if keys.is_empty():
+		keys = stg_map.get(stage_name, [])
+	if keys.is_empty():
+		return ""
+	return str(keys[int(unit_r * keys.size()) % keys.size()])
 
 
 static func _tex(path: String, role: String, cache: Dictionary) -> Texture2D:
@@ -1057,6 +1669,10 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		2.25, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.065, 1.0, 0.10)
 	mats["silk_bell"] = make_bark.call(lib_dir + "organic.cap.gillcoral/albedo.jpg", lib_dir + "organic.cap.gillcoral/normal.jpg", lib_dir + "organic.cap.gillcoral/roughness.png",
 		2.45, 1, Vector3(0.92, 1.04, 0.98), Vector3(1.26, 0.86, 1.24), 0.72, 0.075, 0.80, 0.06)
+	mats["silk_frost"] = make_bark.call(lib_dir + "organic.cap.gillcoral/albedo.jpg", lib_dir + "organic.cap.gillcoral/normal.jpg", lib_dir + "organic.cap.gillcoral/roughness.png",
+		2.55, 1, Vector3(0.92, 1.08, 1.14), Vector3(1.18, 0.92, 1.08), 0.84, 0.035, 0.75, 0.06)
+	mats["bark_frost_cushion"] = make_bark.call(lib_dir + "foliage.tea.clipped/albedo.jpg", lib_dir + "foliage.tea.clipped/normal.jpg", lib_dir + "foliage.tea.clipped/roughness.png",
+		2.40, 0, Vector3.ONE, Vector3.ONE, 0.20, 0.015, 1.15, 0.12)
 	mats["bark_royal_plum"] = make_bark.call(xa_tex + "bark3.albedo.webp", lib_dir + "bark.juniper/normal.png", lib_dir + "bark.juniper/roughness.png",
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.22, 0.040, 1.1, 0.14)
 	mats["silk_chalice"] = make_bark.call(xa_tex + "bark4_rib.albedo.webp" if FileAccess.file_exists(xa_tex + "bark4_rib.albedo.webp") else (lib_dir + "bark.frill.ribbed/albedo.jpg"),
@@ -1069,6 +1685,10 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	mats["card_rainbow_fern"] = make_fol.call(lib_dir + "card.fern.porcelain/albedo.png", 2.95, 0.32, 0.50, Vector4(0.24, 0.08, 0.92, 0.45), 0.055)
 	mats["card_teal_sword"] = make_fol.call(xa_tex + "reed.albedo.webp", 0.0, 0.36, 0.44, Vector4(0.28, 0.92, 0.88, 0.38), 0.050)
 	mats["card_irid_lily"] = make_fol.call(lib_dir + "card.lily.iridescent/albedo.png", 0.0, 0.38, 0.72, Vector4(1.12, 0.86, 1.18, 0.55), 0.045)
+	mats["card_frost_rosette"] = make_fol.call(lib_dir + "card.rosette.crownsilver/albedo.png", 2.10, 0.28, 0.62, Vector4(0.72, 1.06, 1.14, 0.46), 0.032)
+	mats["card_wind_juniper"] = make_fol.call(lib_dir + "card.juniper/albedo.png", 2.15, 0.30, 0.44, Vector4(0.38, 0.96, 0.86, 0.32), 0.036)
+	mats["card_coral_chalice"] = make_fol.call(lib_dir + "card.petal.coral/albedo.png", 2.05, 0.28, 0.64, Vector4(1.08, 0.36, 0.92, 0.48), 0.042)
+	mats["card_salt_samphire"] = make_fol.call(lib_dir + "card.samphire/albedo.png", 2.65, 0.30, 0.48, Vector4(1.12, 0.54, 0.28, 0.38), 0.038)
 
 	var bound := 0
 	for pkey: String in protos.keys():

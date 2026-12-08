@@ -1534,9 +1534,28 @@ const HILL_WOOD := 0.75
 
 func zones(x: float, z: float, y: float) -> Dictionary:
 	var Z: Dictionary = super.zones(x, z, y)
-	var hill := _sm(HILL_UP.x, HILL_UP.y, float(Z["up"])) * (1.0 - float(Z["crag"])) * (1.0 - float(Z["dry"]))
+	var c: Vector3 = ground.call("clim_at", x, z)
+	var rain := c.x if c.x >= 0.0 else 1150.0
+	var temp := c.y if c.x >= 0.0 else (20.0 - 0.0062 * maxf(0.0, y - LAKE))
+	var up_v := float(Z["up"])
+	var a_v := float(Z["a"])
+	# Extreme climate poles of the Xanadu sphere (PLAN-STATIONS.md & wide_clim.bin):
+	#   1. Cold subalpine treeline & high-alpine / subnival fell-field (ET/EF/Dsc: T < 6.5 C or a > 1,550 m)
+	#   2. Hot arid rain-shadow & sun-baked saline basin flats (BSk/XS: rain < 480 mm & warm T > 11 C)
+	var subalpine := maxf(_sm(7.2, 2.2, temp) * _sm(-3.5, 0.5, temp), smoothstep(0.46, 0.68, up_v) * _sm(2200.0, 1550.0, a_v))
+	var alpine := maxf(_sm(2.6, -2.5, temp) * _sm(-13.5, -8.5, temp), smoothstep(1750.0, 2450.0, a_v))
+	var arid := maxf(
+		smoothstep(10.5, 17.0, temp) * _sm(480.0, 170.0, rain) * (1.0 if rain >= 14.0 else 0.0),
+		float(Z["dry"]) * _sm(580.0, 260.0, rain)
+	)
+	var hill := _sm(HILL_UP.x, HILL_UP.y, up_v) * (1.0 - float(Z["crag"])) * (1.0 - float(Z["dry"])) * (1.0 - 0.85 * arid) * (1.0 - alpine)
 	Z["vale"] = maxf(float(Z["vale"]), HILL_VALE * hill)
 	Z["forest"] = maxf(float(Z["forest"]), HILL_WOOD * hill * smoothstep(0.35, 0.8, float(Z["grove"])))
+	Z["rain"] = rain
+	Z["temp"] = temp
+	Z["subalpine"] = clampf(subalpine, 0.0, 1.0)
+	Z["alpine"] = clampf(alpine, 0.0, 1.0)
+	Z["arid"] = clampf(arid, 0.0, 1.0)
 	return Z
 
 
@@ -1557,11 +1576,21 @@ const GARDEN_TREES := {
 }
 
 
-## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees)
+## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees),
+## extended to Xanadu's cold high-alpine/subnival & hot arid/saline climate extremes where ev_flora previously placed little.
 func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var has_ori := by_species.has("silkparasol") and OS.get_environment("KRATOR_XA_PASS") != "0"
-	if _in_ring(x, z) and not _in_house(x, z, 0.0) and (ground.call("lake_at", x, z) as Dictionary).is_empty() \
-			and Vector2(x, z).length() >= CITY_R and _slope(x, z, y) < 0.3:
+	var has_ext := has_ori and by_species.has("frostlantern")
+	if Vector2(x, z).length() < CITY_R or _in_house(x, z, 0.0):
+		return ""
+	if not (ground.call("lake_at", x, z) as Dictionary).is_empty():
+		return ""
+	var Z := zones(x, z, y)
+	var sl: float = Z["sl"]
+	if sl > 0.75 or float(Z["wet"]) > 0.985:
+		return ""
+
+	if _in_ring(x, z) and sl < 0.3:
 		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))
 		if KRand.unit(h) < GARDEN and u < 0.6:
 			var kinds: Array = ["orchard", "shade", "tree"]
@@ -1570,21 +1599,63 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			var sp := str(list[int(u2 * list.size()) % list.size()])
 			if by_species.has(sp):
 				return sp
+
+	var alpine := float(Z.get("alpine", 0.0))
+	var subalpine := float(Z.get("subalpine", 0.0))
+	var arid := float(Z.get("arid", 0.0))
+	var crag := float(Z["crag"])
+
+	# 1. Cold high-alpine / subnival extreme (above ev_flora's treeline): frostlantern pagodas & windbonsai krummholz
+	if has_ext and alpine > 0.42 and sl < 0.72:
+		var alp_patch := smoothstep(0.24, 0.72, Smp.vnoise2(x / 115.0, z / 115.0, 311))
+		var p_alp := (0.12 + 0.28 * alp_patch) * alpine * (1.0 - smoothstep(0.50, 0.72, sl)) * (1.0 - 0.85 * _clearing(x, z))
+		if u <= p_alp:
+			return "frostlantern" if u2 < lerpf(0.54, 0.82, alpine) else "windbonsai"
+
 	var base := super._tree_species(x, z, y, u, u2)
-	if base == "" or not has_ori or base in ["lotustrumpet", "veiloak"]:
+
+	# 2. Sparse climate margins where base pass returned empty: cold subalpine treeline spurs & hot arid rain-shadow benches
+	if base == "":
+		if not has_ext:
+			return ""
+		if subalpine > 0.36 and sl < 0.66:
+			var p_sub := 0.13 * subalpine * smoothstep(0.32, 0.72, Smp.vnoise2(x / 130.0, z / 130.0, 317)) * (1.0 - smoothstep(0.44, 0.66, sl))
+			if u <= p_sub:
+				return "windbonsai" if u2 < 0.74 else "frostlantern"
+		if arid > 0.36 and sl < 0.46:
+			var p_arid := 0.12 * arid * smoothstep(0.30, 0.74, Smp.vnoise2(x / 150.0, z / 150.0, 331)) * (1.0 - smoothstep(0.28, 0.46, sl))
+			if u <= p_arid:
+				return "salinechalice"
+		return ""
+
+	if not has_ori or base in ["lotustrumpet", "veiloak"]:
 		return base
-	var Z := zones(x, z, y)
-	if float(Z["crag"]) > 0.55:
-		return base
+
 	var ho := KRand.cell(SEED + 909, int(floor(x / 6.0)), int(floor(z / 6.0)))
+	var up_p := KRand.unit(KRand.mix32(ho + 1))
+
+	# 3. Wind-sheared crag & cold subalpine treeline enrichment (frostlantern only in cold subalpine/alpine air)
+	if has_ext and (crag > 0.44 or subalpine > 0.36):
+		if KRand.unit(ho) < 0.32 * maxf(crag, subalpine):
+			return "frostlantern" if (maxf(alpine, subalpine) > 0.32 and up_p >= 0.74) else "windbonsai"
+		return base
+	if crag > 0.55:
+		return base
+
+	# 4. Hot arid / dry rain-shadow enrichment
+	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.38):
+		if KRand.unit(ho) < 0.28:
+			return "salinechalice" if up_p < 0.58 else ("chrysanthemum" if up_p < 0.86 else "peacockfan")
+
 	var ori_drift := smoothstep(0.30, 0.72, Smp.vnoise2(x / 185.0, z / 185.0, 93))
 	var share := (0.09 + 0.14 * ori_drift) * (0.65 + 0.55 * float(Z["grove"]))
 	if KRand.unit(ho) > share:
 		return base
-	var up_p := KRand.unit(KRand.mix32(ho + 1))
 	var wet_z := float(Z["shore"]) + float(Z["rip"]) + float(Z["chasm"])
 	if float(Z["dry"]) > 0.35:
-		return "chrysanthemum" if up_p < 0.62 else ("peacockfan" if up_p < 0.88 else "silkparasol")
+		if has_ext and up_p < 0.28:
+			return "salinechalice"
+		return "chrysanthemum" if up_p < 0.68 else ("peacockfan" if up_p < 0.90 else "silkparasol")
 	if wet_z > 0.35:
 		if up_p < 0.30:
 			return "silkparasol"
@@ -1606,11 +1677,42 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 
 
 func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:
+	var has_ori := by_species.has("xa_rainbowfern") and OS.get_environment("KRATOR_XA_PASS") != "0"
+	var has_ext := has_ori and by_species.has("xa_frostcushion")
 	var base := super._cluster_species(x, z, y, u, u2)
-	if base == "" or base == "xa_lotus" or base == "xa_boulder":
+	if base == "xa_lotus" or base == "xa_boulder":
 		return base
-	if not by_species.has("xa_rainbowfern") or OS.get_environment("KRATOR_XA_PASS") == "0":
+	if not has_ori:
 		return base
+
+	if _in_house(x, z, 0.0) or Vector2(x, z).length() < CITY_R * 0.85:
+		return base
+	if not (ground.call("lake_at", x, z) as Dictionary).is_empty():
+		return base
+	var Z := zones(x, z, y)
+	var sl := float(Z["sl"])
+	if sl > 0.8 or float(Z["wet"]) > 0.985:
+		return base
+	var alpine := float(Z.get("alpine", 0.0))
+	var subalpine := float(Z.get("subalpine", 0.0))
+	var arid := float(Z.get("arid", 0.0))
+
+	# Cold alpine / subnival cushion mats & hot arid halophyte coral drifts where base floor flora thins out
+	if has_ext and (alpine > 0.32 or (subalpine > 0.45 and float(Z["crag"]) > 0.35)):
+		var p_fc := (0.14 + 0.22 * smoothstep(0.30, 0.75, Smp.vnoise2(x / 42.0, z / 42.0, 353))) * maxf(alpine, subalpine * 0.85)
+		if base == "" and u < p_fc:
+			return "xa_frostcushion" if u2 < 0.78 else "xa_jewelbells"
+		if base == "xa_garrigue" and u2 < 0.52:
+			return "xa_frostcushion"
+	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.45):
+		var p_sc := (0.12 + 0.20 * smoothstep(0.32, 0.76, Smp.vnoise2(x / 46.0, z / 46.0, 367))) * maxf(arid, float(Z["dry"]) * 0.8)
+		if base == "" and u < p_sc and sl < 0.52:
+			return "xa_saltcoral"
+		if base in ["xa_garrigue", "xa_blood"] and u2 < 0.36:
+			return "xa_saltcoral"
+
+	if base == "":
+		return ""
 	var hc := KRand.cell(SEED + 947, int(floor(x / 2.5)), int(floor(z / 2.5)))
 	var drift := smoothstep(0.34, 0.68, Smp.vnoise2(x / 95.0, z / 95.0, 107))
 	if KRand.unit(hc) > (0.11 + 0.17 * drift):
@@ -1679,9 +1781,231 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 	return nodes
 
 
+static func _xform_3d(arr: PackedFloat32Array, x: float, y: float, z: float, yaw: float, sxz: float, sy: float) -> void:
+	var c := cos(yaw) * sxz
+	var sn := sin(yaw) * sxz
+	arr.append_array([c, 0.0, sn, x, 0.0, sy, 0.0, y, -sn, 0.0, c, z])
+
+
+func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: float,
+		x: float, y: float, z: float, yaw: float, u_var: float, u_sz: float, dist_boost: float) -> bool:
+	if not by_species.has(sp):
+		return false
+	var rec: Dictionary = by_species[sp]
+	var has_arch_stages := rec.has("stages") and not (rec["stages"] as Dictionary).is_empty()
+	var pkey := ""
+	var sxz := 1.0
+	var sy := 1.0
+	var sink := 0.10
+
+	if has_arch_stages:
+		# Architectural 5-stage species (XaOrientalFlora): full stage-specific 3D meshes inside XHERO_R (0..90 m),
+		# then shared `mature_mid` with stage-specific 3D allometric crown/height ratios from 90 m to 1.5 km to save ~480 tile nodes.
+		if d <= XHERO_R:
+			pkey = XaOrientalFlora.pick_stage_key(by_species, sp, stage_name, true, u_var)
+			var sc := lerpf(0.86, 1.15, u_sz)
+			sxz = sc * (1.06 if stage_name == "veteran" else 1.0)
+			sy = sc
+			sink = 0.03 if stage_name == "seedling" else (0.06 if stage_name == "sapling" else 0.11)
+		else:
+			pkey = XaOrientalFlora.pick_stage_key(by_species, sp, "mature", false, u_var)
+			match stage_name:
+				"seedling":
+					sy = lerpf(0.16, 0.26, u_sz); sxz = sy * 0.85; sink = 0.03
+				"sapling":
+					sy = lerpf(0.32, 0.48, u_sz); sxz = sy * 0.86; sink = 0.06
+				"juvenile":
+					sy = lerpf(0.56, 0.72, u_sz) * dist_boost; sxz = sy * 0.86; sink = 0.09
+				"veteran":
+					sy = lerpf(1.14, 1.38, u_sz) * dist_boost; sxz = sy * 1.14; sink = 0.14
+				_:
+					sy = lerpf(0.86, 1.14, u_sz) * dist_boost; sxz = sy; sink = 0.11
+	else:
+		# Native 38 Xanadu library species: lightweight `mid` (`|1`) mesh for compact seedlings/saplings, allometric 3D crown/height ratios across all 5 stages!
+		var use_mid := (stage_name in ["seedling", "sapling"]) or (d > HERO_R)
+		var keys: Array = rec.get("mid" if use_mid else "hero", [])
+		if keys.is_empty():
+			keys = rec.get("hero", [])
+		if keys.is_empty():
+			return false
+		pkey = str(keys[int(u_var * keys.size()) % keys.size()])
+		match stage_name:
+			"seedling":
+				sy = lerpf(0.14, 0.25, u_sz)
+				sxz = sy * 0.84
+				sink = 0.03
+			"sapling":
+				sy = lerpf(0.28, 0.46, u_sz)
+				sxz = sy * 0.85
+				sink = 0.06
+			"juvenile":
+				sy = lerpf(0.50, 0.68, u_sz) * dist_boost
+				sxz = sy * 0.87
+				sink = 0.08
+			"veteran":
+				sy = lerpf(1.10, 1.36, u_sz) * dist_boost
+				sxz = sy * lerpf(1.08, 1.22, u_var)
+				sink = 0.15
+			_:
+				sy = lerpf(0.74, 1.04, u_sz) * dist_boost
+				sxz = sy * lerpf(0.96, 1.05, u_var)
+				sink = 0.12
+
+	if pkey == "":
+		return false
+	if not out.has(pkey):
+		out[pkey] = PackedFloat32Array()
+	_xform_3d(out[pkey], x, y - sink, z, yaw, sxz, sy)
+	return true
+
+
+## Multi-stage lattice across all 5 botanical stages of growth (`seedling`, `sapling`, `juvenile`, `mature`, `veteran`)
+## plus conspecific seed-parent dispersal halos around near-camera mature & veteran elders.
+func _compute_staged_lattice(centre: Vector2) -> Dictionary:
+	var out := {}
+	var stg_n := {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0}
+	var n := {"trees": 0, "clusters": 0, "planted": 0}
+
+	# 1. Town/hamlet planted stand-ins
+	for e_v: Variant in planted:
+		var e: Array = e_v
+		var x := float(e[0])
+		var z := float(e[2])
+		var d := Vector2(x - centre.x, z - centre.y).length()
+		var kind := str(e[3])
+		var list: Array = _plant_map().get(kind, [])
+		if list.is_empty() or d > (UG_R if kind == "flowers" else TREE_R):
+			continue
+		var hp := KRand.cell(SEED + 41, int(round(x * 8.0)), int(round(z * 8.0)))
+		var pick := int(e[5]) if kind in ["orchard", "shade"] else int(KRand.unit(hp) * 997.0)
+		var sp := str(list[pick % list.size()])
+		if not by_species.has(sp):
+			continue
+		var keys: Array = by_species[sp]["ug"] if kind == "flowers" else by_species[sp]["hero" if d <= HERO_R else "mid"]
+		if keys.is_empty() and kind != "flowers":
+			keys = by_species[sp]["hero"]
+		if keys.is_empty():
+			continue
+		var pkey: String = keys[int(KRand.unit(KRand.mix32(hp + 5)) * keys.size()) % keys.size()]
+		if not out.has(pkey):
+			out[pkey] = PackedFloat32Array()
+		var s := 0.55 + 0.2 * KRand.unit(KRand.mix32(hp + 6))
+		if kind != "flowers":
+			s = clampf(float(e[4]) * (1.1 + 0.25 * KRand.unit(KRand.mix32(hp + 6))) / maxf(float((protos[pkey] as Dictionary)["H"]), 1.0), 0.22, 1.25)
+		_xform(out[pkey], x, float(e[1]) - (0.04 if kind == "flowers" else 0.1), z, TAU * KRand.unit(KRand.mix32(hp + 7)), s)
+		n["planted"] += 1
+
+	# 2. Country & extreme-climate tree lattice across all 5 growth stages + near-eye parent dispersal halos
+	var half := int(TREE_R / TREE_CELL)
+	var ci := int(floor(centre.x / TREE_CELL))
+	var cj := int(floor(centre.y / TREE_CELL))
+	for j in range(cj - half, cj + half + 1):
+		for i in range(ci - half, ci + half + 1):
+			var h := KRand.cell(SEED + 3, i, j)
+			var x := (float(i) + 0.1 + 0.8 * KRand.unit(h)) * TREE_CELL
+			var z := (float(j) + 0.1 + 0.8 * KRand.unit(KRand.mix32(h + 1))) * TREE_CELL
+			var d := Vector2(x - centre.x, z - centre.y).length()
+			if d > TREE_R:
+				continue
+			var keep := 1.0 - 0.66 * smoothstep(HERO_R, TREE_R, d)
+			if KRand.unit(KRand.mix32(h + 2)) > keep:
+				continue
+			var y := float(ground.call("height_at", x, z))
+			var sp := _tree_species(x, z, y, KRand.unit(KRand.mix32(h + 3)), KRand.unit(KRand.mix32(h + 4)))
+			if sp == "" or not by_species.has(sp):
+				continue
+
+			var u_stg := KRand.unit(KRand.mix32(h + 11))
+			var u_var := KRand.unit(KRand.mix32(h + 5))
+			var u_sz := KRand.unit(KRand.mix32(h + 6))
+			var yaw := TAU * KRand.unit(KRand.mix32(h + 7))
+			var dist_boost := 1.0 + 0.18 * smoothstep(HERO_R, TREE_R, d)
+
+			var stage_name := "mature"
+			var climax_w := 0.0
+			if d <= 220.0:
+				var Zc := zones(x, z, y)
+				climax_w = clampf(float(Zc["forest"]) + float(Zc["cloud"]) * 0.8, 0.0, 1.0)
+				var p_seed := lerpf(0.11, 0.05, climax_w) if d <= 135.0 else 0.0
+				var p_sap := p_seed + lerpf(0.16, 0.09, climax_w)
+				var p_juv := p_sap + lerpf(0.21, 0.18, climax_w)
+				var p_mat := p_juv + lerpf(0.36, 0.44, climax_w)
+				if u_stg < p_seed:
+					stage_name = "seedling"
+				elif u_stg < p_sap:
+					stage_name = "sapling"
+				elif u_stg < p_juv:
+					stage_name = "juvenile"
+				elif u_stg < p_mat:
+					stage_name = "mature"
+				else:
+					stage_name = "veteran"
+			else:
+				# Beyond 220 m sub-meter seedlings would be <1.5 px; draw sub-canopy juveniles, mature canopy & tall veterans
+				stage_name = "juvenile" if u_stg < 0.18 else ("veteran" if u_stg > 0.78 else "mature")
+
+			if _append_staged_tree(out, sp, stage_name, d, x, y, z, yaw, u_var, u_sz, dist_boost):
+				n["trees"] += 1
+				stg_n[stage_name] = int(stg_n[stage_name]) + 1
+
+				# Seed-parent dispersal halo: mature & veteran parents within 90 m recruit 1-2 seedlings/saplings at their feet
+				if d <= XHERO_R and stage_name in ["mature", "veteran"]:
+					var p_halo := (0.40 if stage_name == "veteran" else 0.26) * (1.0 - 0.55 * climax_w)
+					var max_kids := 2 if (stage_name == "veteran" and KRand.unit(KRand.mix32(h + 13)) < 0.42) else 1
+					if KRand.unit(KRand.mix32(h + 12)) < p_halo:
+						for ki in max_kids:
+							var hk := KRand.mix32(h + 17 + ki * 23)
+							var r_az := KRand.unit(hk) * TAU
+							var r_dist := lerpf(3.4, 7.8, KRand.unit(KRand.mix32(hk + 1)))
+							var rx := x + cos(r_az) * r_dist
+							var rz := z + sin(r_az) * r_dist
+							if Vector2(rx, rz).length() < CITY_R or _in_house(rx, rz, 0.0):
+								continue
+							if not (ground.call("lake_at", rx, rz) as Dictionary).is_empty():
+								continue
+							var ry := float(ground.call("height_at", rx, rz))
+							if _slope(rx, rz, ry) > 0.62 or float(ground.call("wet_at", rx, rz)) > 0.98:
+								continue
+							var kid_stg := "seedling" if KRand.unit(KRand.mix32(hk + 2)) < 0.58 else "sapling"
+							var rd := Vector2(rx - centre.x, rz - centre.y).length()
+							if _append_staged_tree(out, sp, kid_stg, rd, rx, ry, rz,
+									KRand.unit(KRand.mix32(hk + 3)) * TAU,
+									KRand.unit(KRand.mix32(hk + 4)),
+									KRand.unit(KRand.mix32(hk + 5)), 1.0):
+								n["trees"] += 1
+								stg_n[kid_stg] = int(stg_n[kid_stg]) + 1
+
+	# 3. Ground clusters across young sprout tufts (0.48..0.72), establishing clumps (0.80..1.08), and mature colonies (1.12..1.42)
+	half = int(UG_R / UG_CELL)
+	ci = int(floor(centre.x / UG_CELL))
+	cj = int(floor(centre.y / UG_CELL))
+	for j in range(cj - half, cj + half + 1):
+		for i in range(ci - half, ci + half + 1):
+			var h := KRand.cell(SEED + 19, i, j)
+			var x := (float(i) + KRand.unit(h)) * UG_CELL
+			var z := (float(j) + KRand.unit(KRand.mix32(h + 1))) * UG_CELL
+			if Vector2(x - centre.x, z - centre.y).length() > UG_R:
+				continue
+			var y := float(ground.call("height_at", x, z))
+			var sp := _cluster_species(x, z, y, KRand.unit(KRand.mix32(h + 3)), KRand.unit(KRand.mix32(h + 4)))
+			if sp == "" or not by_species.has(sp):
+				continue
+			var keys: Array = by_species[sp]["ug"]
+			if keys.is_empty():
+				continue
+			var pkey: String = keys[int(KRand.unit(KRand.mix32(h + 5)) * keys.size()) % keys.size()]
+			if not out.has(pkey):
+				out[pkey] = PackedFloat32Array()
+			var u_cg := KRand.unit(KRand.mix32(h + 6))
+			var sc_c := lerpf(0.48, 0.74, u_cg / 0.28) if u_cg < 0.28 else (lerpf(0.78, 1.10, (u_cg - 0.28) / 0.46) if u_cg < 0.74 else lerpf(1.12, 1.42, (u_cg - 0.74) / 0.26))
+			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
+			n["clusters"] += 1
+	return {"centre": centre, "pools": out, "n": n, "stages": stg_n}
+
+
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
 func _compute(centre: Vector2) -> Dictionary:
-	var R: Dictionary = super._compute(centre)
+	var R: Dictionary = super._compute(centre) if OS.get_environment("KRATOR_XA_PASS") == "0" else _compute_staged_lattice(centre)
 	if UNTILED:
 		return R
 	var P: Dictionary = R["pools"]
@@ -1689,9 +2013,9 @@ func _compute(centre: Vector2) -> Dictionary:
 	for pkey: String in P.keys():
 		var buf: PackedFloat32Array = P[pkey]
 		var H := float((protos.get(pkey, {}) as Dictionary).get("H", 20.0))
-		var reach := H * 1.3 + 4.0
-		# the hero prototypes (to HERO_R) and the ground's clusters (to UG_R) stand round the eye: one node each
-		var near := pkey.ends_with("|2") or pkey.begins_with("ug|")
+		# the hero prototypes (to HERO_R), near orientalist seedlings/saplings (to XHERO_R), and ground clusters (to UG_R) stand round the eye: one node each
+		var is_near_seed := pkey.contains("|s0|") or pkey.contains("|s1|")
+		var near := pkey.ends_with("|2") or pkey.begins_with("ug|") or is_near_seed
 		var mid_key := pkey.left(pkey.length() - 1) + "1" if pkey.ends_with("|2") else ""
 		if mid_key != "" and not protos.has(mid_key):
 			mid_key = ""
@@ -1699,12 +2023,15 @@ func _compute(centre: Vector2) -> Dictionary:
 			var x := buf[k * 12 + 3]
 			var y := buf[k * 12 + 7]
 			var z := buf[k * 12 + 11]
+			var sy_inst := absf(buf[k * 12 + 5])
+			var sxz_inst := sqrt(buf[k * 12 + 0] * buf[k * 12 + 0] + buf[k * 12 + 2] * buf[k * 12 + 2])
+			var reach := H * maxf(0.15, maxf(sy_inst, sxz_inst)) * 1.65 + 2.5
 			var tkey := pkey
 			var draw := pkey
 			var quad := (1 if x >= centre.x else 0) + (2 if z >= centre.y else 0)
 			var d := Vector2(x, z).distance_to(centre)
 			if not near:
-				tkey = "%s@%d" % [pkey, quad]
+				tkey = ("%s@h%d" if d <= HERO_R else "%s@%d") % [pkey, quad]
 			elif mid_key != "" and d > XHERO_R:
 				draw = mid_key
 				tkey = "%s@h%d" % [mid_key, quad]
@@ -1773,6 +2100,8 @@ func _apply(R: Dictionary) -> void:
 	counts["trees"] = int((R["n"] as Dictionary)["trees"])
 	counts["clusters"] = int((R["n"] as Dictionary)["clusters"])
 	counts["planted"] = int((R["n"] as Dictionary).get("planted", 0))
+	if R.has("stages"):
+		counts["stages"] = R["stages"]
 	ready_once = true
 
 

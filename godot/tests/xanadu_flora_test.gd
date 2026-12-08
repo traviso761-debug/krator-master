@@ -166,8 +166,13 @@ func _checks() -> void:
 	var by_sp: Dictionary = flora.get("by_species")
 	var tree_keys := {}
 	for sp: String in by_sp.keys():
-		for k: String in ((by_sp[sp] as Dictionary)["hero"] as Array) + ((by_sp[sp] as Dictionary)["mid"] as Array):
+		var rec_sp: Dictionary = by_sp[sp]
+		for k: String in (rec_sp["hero"] as Array) + (rec_sp["mid"] as Array):
 			tree_keys[k] = true
+		var smap_sp: Dictionary = rec_sp.get("stages", {})
+		for sk_list_v: Variant in smap_sp.values():
+			for sk_v: Variant in (sk_list_v as Array):
+				tree_keys[str(sk_v)] = true
 	var trees: Array = []
 	var clusters: Array = []
 	for pkey: String in (R.get("pools", {}) as Dictionary).keys():
@@ -233,7 +238,48 @@ func _checks() -> void:
 	var eye: Vector2 = flora.call("_eye")
 	var s3: Vector3 = region.call("local_to_scene", cam.global_position)
 	ok("the eye is the camera in the scene frame", eye.distance_to(Vector2(s3.x, s3.z)) < 0.01, "eye %s" % str(eye))
+	_stage_and_extreme_checks(flora, region, P)
 	_grass_checks(scene.get("grass"), scene.get("sampler"), region, P, lake_mid)
+
+
+func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) -> void:
+	var counts_d: Dictionary = flora.get("counts")
+	var stg_c: Dictionary = counts_d.get("stages", {})
+	var all_five := func(d: Dictionary) -> bool:
+		for sname: String in ["seedling", "sapling", "juvenile", "mature", "veteran"]:
+			if int(d.get(sname, 0)) <= 0:
+				return false
+		return true
+	ok("all 5 growth stages (seedling..veteran) populate in the country lattice", bool(all_five.call(stg_c)), str(stg_c))
+	var missing_stg := stg_c.duplicate()
+	missing_stg["seedling"] = 0
+	ok("  negative: a lattice missing seedlings fails the 5-stage check", not bool(all_five.call(missing_stg)))
+
+	var by_sp: Dictionary = flora.get("by_species")
+	var ext_ok := true
+	for esp: String in ["frostlantern", "windbonsai", "salinechalice"]:
+		var rec: Dictionary = by_sp.get(esp, {})
+		var smap: Dictionary = rec.get("stages", {})
+		if smap.is_empty():
+			ext_ok = false
+			break
+		for sname2: String in ["seedling", "sapling", "juvenile", "mature", "veteran"]:
+			if (smap.get(sname2, []) as Array).is_empty():
+				ext_ok = false
+				break
+	ext_ok = ext_ok and by_sp.has("xa_frostcushion") and by_sp.has("xa_saltcoral")
+	ok("all 3 extreme-climate species (5 architectural stages each) and 2 extreme ground clusters load", ext_ok)
+	ok("  negative: an unknown extreme species key is absent", not by_sp.has("no_such_extreme_flora"))
+
+	# Climate-zone check: cold high-alpine sample (26544, -5688, T ~ -5 C) activates alpine zone while warm Vale meadow does not
+	var h_alp := float(region.call("height_at", 26544.0, -5688.0))
+	var z_alp: Dictionary = flora.call("zones", 26544.0, -5688.0, h_alp)
+	var h_val := float(region.call("height_at", P.x, P.y))
+	var z_val: Dictionary = flora.call("zones", P.x, P.y, h_val)
+	ok("cold high-alpine terrain activates the subnival/alpine zone", float(z_alp.get("alpine", 0.0)) > 0.45,
+		"alpine=%.2f, T=%.1f C" % [float(z_alp.get("alpine", 0.0)), float(z_alp.get("temp", 99.0))])
+	ok("  negative: warm Vale country point does not activate the subnival/alpine zone", float(z_val.get("alpine", 0.0)) < 0.15,
+		"alpine=%.2f" % float(z_val.get("alpine", 0.0)))
 
 
 ## THE SWARD (krator/biome_testbed_grass.gd with parent_frame, xanadu/xa_sampler.gd): built round the country point in the scene

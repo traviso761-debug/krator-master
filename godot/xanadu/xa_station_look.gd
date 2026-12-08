@@ -32,6 +32,7 @@ var _ori_protos := {}
 var _ori_by_species := {}
 var _ori_root: Node3D = null
 var _dream_air: Node3D = null
+var last_stats := {}
 
 var _lotus_cup_mesh: ArrayMesh = null
 var _broad_dome_mesh: ArrayMesh = null
@@ -125,6 +126,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	_dress_items(station_id, world_root, sampler, xa_tex, lib_dir, dream_k, stats)
 	_populate_oriental_flora(station_id, sampler, stats)
 	_ensure_dream_air(cam, station_id)
+	last_stats = stats
 
 	return stats
 
@@ -534,66 +536,93 @@ func _dress_items(station_id: String, world_root: Node3D, sampler: RefCounted,
 
 
 # ==============================================================================
-# 3. ORIENTALIST & PSYCHEDELIC FLORA SCATTER PER STATION
+# 3. MULTI-STAGE ORIENTALIST, PSYCHEDELIC & EXTREME-CLIMATE FLORA PER STATION
 # ==============================================================================
+
+func _append_station_plant(proto_xf: Dictionary, pkey: String, wx: float, gh: float, wz: float,
+		snrm: Vector3, tilt_k: float, yaw: float, sc_xz: float, sc_y: float, sink: float) -> void:
+	if pkey == "" or not _ori_protos.has(pkey):
+		return
+	var up := Vector3(snrm.x * tilt_k, 1.0, snrm.z * tilt_k).normalized()
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var right := up.cross(fwd)
+	right = right.normalized() if right.length_squared() > 1e-6 else Vector3.RIGHT
+	fwd = right.cross(up).normalized()
+	var xf := Transform3D(Basis(right * sc_xz, up * sc_y, fwd * sc_xz), Vector3(wx, gh - sink, wz))
+	if not proto_xf.has(pkey):
+		proto_xf[pkey] = []
+	(proto_xf[pkey] as Array).append(xf)
+
 
 func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
 	_ori_root.visible = true
 	var bx: Vector4 = sampler.get("core_box")
 	var ctr := Vector2(0.5 * (bx.x + bx.z), 0.5 * (bx.y + bx.w))
 	var existing: PackedVector3Array = sampler.get("existing_crowns")
+	var stg_tally := {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0}
 
-	# Station-tailored species weights (respecting climate belt & elevation!)
 	var tree_pool: Array = []
 	var ug_pool: Array = []
-	var tree_step := 26.0
+	var tree_step := 24.0
 	var tree_prob := 0.0
-	var ug_step := 10.5
+	var ug_step := 10.0
 	var ug_prob := 0.0
 	var sc_range := Vector2(0.88, 1.16)
 	var max_tree_y := 99999.0
+	var max_tree_sl := 0.30
+	var rad := 350.0
+	var urad := 285.0
+	var is_climax := false
 
 	match station_id:
 		"steppe":
 			tree_pool = ["silkparasol", "silkparasol", "peacockfan", "chrysanthemum", "pagodabell"]
 			ug_pool = ["xa_rainbowfern", "xa_jewelbells", "xa_chalicebloom"]
-			tree_step = 24.0; tree_prob = 0.46
-			ug_step = 9.5; ug_prob = 0.52
+			tree_step = 23.0; tree_prob = 0.48
+			ug_step = 9.2; ug_prob = 0.54
+			max_tree_sl = 0.36
 		"floor":
-			# Hypertropic 1.9 atm Rift floor: tall Xanadu & Orientalist forms competing in lush profusion
+			# Hypertropic 1.9 atm Rift floor (-1,362 m): giant Vale/Orientalist elders + salinechalice & xa_saltcoral in salt-creek flats!
 			tree_pool = ["royalmusa", "royalmusa", "silkparasol", "peacockfan", "pagodabell", "chrysanthemum"]
 			ug_pool = ["xa_rainbowfern", "xa_chalicebloom", "xa_chalicebloom", "xa_jewelbells"]
-			tree_step = 23.0; tree_prob = 0.50
-			ug_step = 8.5; ug_prob = 0.62
-			sc_range = Vector2(1.10, 1.38)
+			tree_step = 21.5; tree_prob = 0.54
+			ug_step = 8.4; ug_prob = 0.64
+			sc_range = Vector2(1.08, 1.36)
+			is_climax = true
 		"cloud":
 			tree_pool = ["silkparasol", "pagodabell", "pagodabell", "peacockfan"]
 			ug_pool = ["xa_rainbowfern", "xa_rainbowfern", "xa_jewelbells"]
-			tree_step = 25.0; tree_prob = 0.44
-			ug_step = 9.0; ug_prob = 0.58
+			tree_step = 24.0; tree_prob = 0.46
+			ug_step = 8.8; ug_prob = 0.58
+			max_tree_sl = 0.38
+			is_climax = true
 		"descent":
 			tree_pool = ["royalmusa", "silkparasol", "chrysanthemum", "pagodabell", "peacockfan"]
 			ug_pool = ["xa_chalicebloom", "xa_rainbowfern", "xa_jewelbells"]
-			tree_step = 25.0; tree_prob = 0.44
-			ug_step = 9.5; ug_prob = 0.54
+			tree_step = 24.0; tree_prob = 0.46
+			ug_step = 9.2; ug_prob = 0.56
+			max_tree_sl = 0.36
 		"ranges":
-			# Subalpine sheltered pockets (< 5690 m) + hardy alpine jewel-bells & chalices (< 5840 m)
-			tree_pool = ["chrysanthemum", "pagodabell"]
-			ug_pool = ["xa_jewelbells", "xa_jewelbells", "xa_chalicebloom"]
-			tree_step = 32.0; tree_prob = 0.28; max_tree_y = 5690.0
-			ug_step = 12.5; ug_prob = 0.36
-			sc_range = Vector2(0.70, 0.95)
+			# Full subalpine -> ET alpine -> EF glacier forefield transect (5,500..6,220 m out to 620 m across the 54% mean-grade mountain face!):
+			# windbonsai krummholz on treeline spurs + frostlantern glasshouse pagodas & xa_frostcushion across the upper alpine scree!
+			tree_pool = ["frostlantern", "windbonsai", "chrysanthemum", "pagodabell"]
+			ug_pool = ["xa_frostcushion", "xa_frostcushion", "xa_jewelbells", "xa_chalicebloom"]
+			tree_step = 18.0; tree_prob = 0.64; max_tree_y = 6220.0; max_tree_sl = 0.74
+			ug_step = 9.5; ug_prob = 0.62
+			rad = 620.0; urad = 480.0
+			sc_range = Vector2(0.88, 1.24)
 		"gills":
-			# Treeless karst breath-pipe field: warm mineral-seep chalices & jewel-bells in the breath meadow only
-			tree_pool = []
-			ug_pool = ["xa_chalicebloom", "xa_jewelbells"]
-			ug_step = 13.5; ug_prob = 0.28
-			sc_range = Vector2(0.75, 1.0)
+			# High-alpine wind-scoured karst White Gills (5,450..5,680 m): stunted windbonsai & frostlantern + brucite frost-cushions!
+			tree_pool = ["frostlantern", "windbonsai"]
+			ug_pool = ["xa_frostcushion", "xa_frostcushion", "xa_chalicebloom", "xa_jewelbells"]
+			tree_step = 21.5; tree_prob = 0.46; max_tree_sl = 0.64
+			ug_step = 10.2; ug_prob = 0.54
+			rad = 380.0; urad = 320.0
+			sc_range = Vector2(0.76, 1.08)
 
 	var proto_xf: Dictionary = {} # pkey -> Array[Transform3D]
-	var rad := 340.0
 
-	# A. Orientalist trees & shrubs
+	# A. All 5 Architectural Growth Stages (`seedling` -> `sapling` -> `juvenile` -> `mature` -> `veteran`) + Dispersal Halos
 	if not tree_pool.is_empty() and tree_prob > 0.0:
 		var i0 := int(floor((ctr.x - rad) / tree_step))
 		var i1 := int(ceil((ctr.x + rad) / tree_step))
@@ -603,7 +632,8 @@ func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Di
 			for i: int in range(i0, i1 + 1):
 				var wx := (float(i) + (SamplerScript.hash01(i, j, 7103) - 0.5) * 0.84) * tree_step
 				var wz := (float(j) + (SamplerScript.hash01(i, j, 7151) - 0.5) * 0.84) * tree_step
-				if Vector2(wx - ctr.x, wz - ctr.y).length() > rad:
+				var d_ctr := Vector2(wx - ctr.x, wz - ctr.y).length()
+				if d_ctr > rad:
 					continue
 				var gh := float(sampler.call("terrain_h", wx, wz))
 				if gh > max_tree_y:
@@ -612,47 +642,120 @@ func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Di
 				if wh > gh - 0.22:
 					continue
 				var sl := float(sampler.call("slope", wx, wz))
-				if sl > 0.28:
+				if sl > max_tree_sl:
 					continue
 				var grove_n := SamplerScript.vnoise2(wx * 0.022, wz * 0.022, 7207)
-				if SamplerScript.hash01(i, j, 7243) > tree_prob * (0.55 + 0.75 * grove_n) * (1.0 - smoothstep(0.16, 0.28, sl)):
+				var slope_fade := 1.0 - smoothstep(max_tree_sl * 0.62, max_tree_sl, sl)
+				if SamplerScript.hash01(i, j, 7243) > tree_prob * (0.48 + 0.82 * grove_n) * slope_fade:
 					continue
 				var blocked := false
 				for k: int in existing.size():
 					var ec := existing[k]
 					var dx := wx - ec.x
 					var dz := wz - ec.y
-					if dx * dx + dz * dz < 20.0:
+					if dx * dx + dz * dz < 16.0:
 						blocked = true
 						break
 				if blocked:
 					continue
-				var sp_idx := int(floor(SamplerScript.hash01(i, j, 7297) * float(tree_pool.size()))) % tree_pool.size()
-				var sp_name := str(tree_pool[sp_idx])
-				var hero_keys: Array = (_ori_by_species.get(sp_name, {}) as Dictionary).get("hero", [])
-				if hero_keys.is_empty():
-					continue
-				var pkey := str(hero_keys[int(floor(SamplerScript.hash01(i, j, 7331) * float(hero_keys.size()))) % hero_keys.size()])
+
+				# Micro-climate & elevation belt species selection (routes extreme niches cleanly!)
+				var u_sp := SamplerScript.hash01(i, j, 7297)
+				var sp_name := str(tree_pool[int(floor(u_sp * float(tree_pool.size()))) % tree_pool.size()])
+				if station_id == "ranges":
+					if gh > 5850.0:
+						sp_name = "frostlantern" if u_sp < 0.82 else "windbonsai"
+					elif gh > 5675.0 or sl > 0.27:
+						sp_name = "windbonsai" if u_sp < 0.56 else "frostlantern"
+					else:
+						sp_name = "windbonsai" if u_sp < 0.34 else ("frostlantern" if u_sp < 0.56 else ("chrysanthemum" if u_sp < 0.80 else "pagodabell"))
+				elif station_id == "gills":
+					sp_name = "windbonsai" if (sl > 0.24 or u_sp < 0.48) else "frostlantern"
+				elif station_id == "floor":
+					# Low saline flats & dry salt-creek channels (`gh < 64.8 m` or shore margin) grow hypertropic `salinechalice`!
+					var moist_f := float(sampler.call("shore_moisture", wx, wz))
+					if gh < 64.8 or moist_f > 0.22:
+						if u_sp < 0.68:
+							sp_name = "salinechalice"
+				elif station_id == "descent":
+					# Dry upper/outer rain-shadow limestone benches grow `salinechalice`
+					var moist_d := float(sampler.call("shore_moisture", wx, wz))
+					if moist_d < 0.08 and grove_n < 0.48 and u_sp < 0.42:
+						sp_name = "salinechalice"
+				elif station_id == "cloud":
+					if (gh > 2105.0 or sl > 0.25) and u_sp < 0.48:
+						sp_name = "windbonsai"
+				elif station_id == "steppe":
+					if sl > 0.23:
+						sp_name = "windbonsai" if u_sp < 0.55 else "salinechalice"
+					elif grove_n < 0.36 and u_sp < 0.30:
+						sp_name = "salinechalice"
+
+				# Ecological growth-stage selection across all 5 stages (`seedling`, `sapling`, `juvenile`, `mature`, `veteran`)
+				var r_stg := SamplerScript.hash01(i, j, 7313)
+				var stg_name := "mature"
+				if is_climax:
+					var c_cov := float(sampler.call("canopy_cover", wx, wz))
+					if c_cov < 0.42 and r_stg < 0.14:
+						stg_name = "seedling" if r_stg < 0.06 else "sapling"
+					elif r_stg < 0.30:
+						stg_name = "juvenile"
+					elif r_stg < 0.72:
+						stg_name = "mature"
+					else:
+						stg_name = "veteran"
+				else:
+					if r_stg < 0.12:
+						stg_name = "seedling"
+					elif r_stg < 0.28:
+						stg_name = "sapling"
+					elif r_stg < 0.48:
+						stg_name = "juvenile"
+					elif r_stg < 0.80:
+						stg_name = "mature"
+					else:
+						stg_name = "veteran"
+
+				var pkey := XaOrientalFlora.pick_stage_key(_ori_by_species, sp_name, stg_name, d_ctr <= 300.0, SamplerScript.hash01(i, j, 7331))
 				var sc := lerpf(sc_range.x, sc_range.y, SamplerScript.hash01(i, j, 7369))
 				var yaw := SamplerScript.hash01(i, j, 7411) * TAU
 				var snrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.0)
-				var up := Vector3(snrm.x * 0.16, 1.0, snrm.z * 0.16).normalized()
-				var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
-				var right := up.cross(fwd).normalized()
-				fwd = right.cross(up).normalized()
-				var xf := Transform3D(Basis(right * sc, up * sc, fwd * sc), Vector3(wx, gh - 0.08, wz))
-				if not proto_xf.has(pkey):
-					proto_xf[pkey] = []
-				(proto_xf[pkey] as Array).append(xf)
+				var tilt_k := 0.28 if sp_name in ["frostlantern", "windbonsai"] else 0.16
+				var sink := 0.03 if stg_name == "seedling" else (0.05 if stg_name == "sapling" else 0.09)
+				_append_station_plant(proto_xf, pkey, wx, gh, wz, snrm, tilt_k, yaw,
+					sc * (1.06 if stg_name == "veteran" else 1.0), sc, sink)
 				stats["oriental_trees"] = int(stats["oriental_trees"]) + 1
+				stg_tally[stg_name] = int(stg_tally[stg_name]) + 1
 
-	# B. Orientalist floor clusters (`xa_rainbowfern`, `xa_jewelbells`, `xa_chalicebloom`)
+				# Conspecific seed-parent dispersal halo: mature & veteran parents disperse 1-2 seedlings/saplings nearby!
+				if stg_name in ["mature", "veteran"] and d_ctr <= 320.0:
+					var n_kids := (2 if (stg_name == "veteran" and SamplerScript.hash01(i, j, 7433) < 0.55) else 1) if not is_climax else (1 if SamplerScript.hash01(i, j, 7433) < 0.50 else 0)
+					for ki in n_kids:
+						var kaz := SamplerScript.hash01(i * 3 + ki, j * 5 + 1, 7451) * TAU
+						var kdist := lerpf(2.6, 6.8, SamplerScript.hash01(i * 3 + ki, j * 5 + 2, 7477))
+						var kx := wx + cos(kaz) * kdist
+						var kz := wz + sin(kaz) * kdist
+						var kgh := float(sampler.call("terrain_h", kx, kz))
+						var kwh := float(sampler.call("water_h", kx, kz))
+						var ksl := float(sampler.call("slope", kx, kz))
+						if kwh > kgh - 0.14 or ksl > max_tree_sl + 0.06 or kgh > max_tree_y + 25.0:
+							continue
+						var k_stg := "seedling" if SamplerScript.hash01(i + ki, j, 7489) < 0.58 else "sapling"
+						var k_pkey := XaOrientalFlora.pick_stage_key(_ori_by_species, sp_name, k_stg, true, SamplerScript.hash01(i, j + ki, 7499))
+						var k_sc := sc * lerpf(0.85, 1.12, SamplerScript.hash01(i + ki * 7, j, 7501))
+						var k_nrm: Vector3 = sampler.call("terrain_normal", kx, kz, 1.5)
+						_append_station_plant(proto_xf, k_pkey, kx, kgh, kz, k_nrm, tilt_k + 0.08,
+							SamplerScript.hash01(i, j + ki * 11, 7517) * TAU, k_sc, k_sc, 0.03 if k_stg == "seedling" else 0.05)
+						stats["oriental_trees"] = int(stats["oriental_trees"]) + 1
+						stg_tally[k_stg] = int(stg_tally[k_stg]) + 1
+
+	# B. Floor & Extreme-Niche Ground Clusters (`xa_rainbowfern`, `xa_jewelbells`, `xa_chalicebloom`, `xa_frostcushion`, `xa_saltcoral`)
 	if not ug_pool.is_empty() and ug_prob > 0.0:
-		var urad := 260.0
 		var ui0 := int(floor((ctr.x - urad) / ug_step))
 		var ui1 := int(ceil((ctr.x + urad) / ug_step))
 		var uj0 := int(floor((ctr.y - urad) / ug_step))
 		var uj1 := int(ceil((ctr.y + urad) / ug_step))
+		var max_ug_sl := 0.74 if station_id == "ranges" else (0.64 if station_id == "gills" else 0.38)
 		for j: int in range(uj0, uj1 + 1):
 			for i: int in range(ui0, ui1 + 1):
 				var wx := (float(i) + (SamplerScript.hash01(i, j, 7507) - 0.5) * 0.88) * ug_step
@@ -660,35 +763,44 @@ func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Di
 				if Vector2(wx - ctr.x, wz - ctr.y).length() > urad:
 					continue
 				var gh := float(sampler.call("terrain_h", wx, wz))
-				if station_id == "ranges" and gh > 5840.0:
+				if station_id == "ranges" and gh > 6240.0:
 					continue
 				var wh := float(sampler.call("water_h", wx, wz))
 				if wh > gh - 0.08:
 					continue
 				var sl := float(sampler.call("slope", wx, wz))
-				if sl > (0.26 if station_id == "gills" else 0.34):
+				if sl > max_ug_sl:
 					continue
 				var patch_n := SamplerScript.vnoise2(wx * 0.042, wz * 0.042, 7591)
-				if SamplerScript.hash01(i, j, 7639) > ug_prob * smoothstep(0.28, 0.82, patch_n) * (1.0 - smoothstep(0.20, 0.34, sl)):
+				if SamplerScript.hash01(i, j, 7639) > ug_prob * smoothstep(0.24, 0.80, patch_n) * (1.0 - smoothstep(max_ug_sl * 0.65, max_ug_sl, sl)):
 					continue
-				var usp_idx := int(floor(SamplerScript.hash01(i, j, 7681) * float(ug_pool.size()))) % ug_pool.size()
-				var usp_name := str(ug_pool[usp_idx])
+				var u_usp := SamplerScript.hash01(i, j, 7681)
+				var usp_name := str(ug_pool[int(floor(u_usp * float(ug_pool.size()))) % ug_pool.size()])
+				if station_id == "ranges" and (gh > 5660.0 or sl > 0.26):
+					usp_name = "xa_frostcushion" if u_usp < 0.78 else "xa_jewelbells"
+				elif station_id == "gills" and sl > 0.22:
+					usp_name = "xa_frostcushion"
+				elif station_id == "floor" and (gh < 65.2 or float(sampler.call("shore_moisture", wx, wz)) > 0.20):
+					if u_usp < 0.70:
+						usp_name = "xa_saltcoral"
+				elif station_id in ["descent", "steppe"] and float(sampler.call("shore_moisture", wx, wz)) < 0.06 and patch_n < 0.52 and u_usp < 0.35:
+					usp_name = "xa_saltcoral"
+
 				var ug_keys: Array = (_ori_by_species.get(usp_name, {}) as Dictionary).get("ug", [])
 				if ug_keys.is_empty():
 					continue
 				var pkey_u := str(ug_keys[0])
-				var sc_u := lerpf(0.82, 1.24, SamplerScript.hash01(i, j, 7717)) * (1.12 if station_id == "floor" else 1.0)
+				# Young sprout tufts (0.48..0.72), establishing clumps (0.78..1.08), and mature colonies (1.12..1.38)
+				var u_cg := SamplerScript.hash01(i, j, 7717)
+				var stage_sc := lerpf(0.48, 0.72, u_cg / 0.28) if u_cg < 0.28 else (lerpf(0.78, 1.08, (u_cg - 0.28) / 0.46) if u_cg < 0.74 else lerpf(1.12, 1.38, (u_cg - 0.74) / 0.26))
+				var sc_u := stage_sc * (1.12 if station_id == "floor" else 1.0)
 				var yaw_u := SamplerScript.hash01(i, j, 7753) * TAU
 				var snrm_u: Vector3 = sampler.call("terrain_normal", wx, wz, 1.5)
-				var up_u := Vector3(snrm_u.x * 0.28, 1.0, snrm_u.z * 0.28).normalized()
-				var fwd_u := Vector3(sin(yaw_u), 0.0, cos(yaw_u))
-				var right_u := up_u.cross(fwd_u).normalized()
-				fwd_u = right_u.cross(up_u).normalized()
-				var xf_u := Transform3D(Basis(right_u * sc_u, up_u * sc_u, fwd_u * sc_u), Vector3(wx, gh - 0.04, wz))
-				if not proto_xf.has(pkey_u):
-					proto_xf[pkey_u] = []
-				(proto_xf[pkey_u] as Array).append(xf_u)
+				var tilt_u := 0.42 if usp_name == "xa_frostcushion" else 0.28
+				_append_station_plant(proto_xf, pkey_u, wx, gh, wz, snrm_u, tilt_u, yaw_u, sc_u, sc_u, 0.04)
 				stats["oriental_clusters"] = int(stats["oriental_clusters"]) + 1
+
+	stats["stages"] = stg_tally
 
 	# Emit compact MultiMeshInstance3D nodes per prototype part
 	for pkey: String in proto_xf.keys():
@@ -698,6 +810,7 @@ func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Di
 			continue
 		var pr: Dictionary = _ori_protos[pkey]
 		var is_tree := pkey.begins_with("0|")
+		var is_shadow_tree := is_tree and not (pkey.contains("|s0|") or pkey.contains("|s1|"))
 		var pi := 0
 		for pt_v: Variant in (pr.get("parts", []) as Array):
 			var pt: Dictionary = pt_v
@@ -717,8 +830,8 @@ func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Di
 			mmi.name = "%s_p%d" % [pkey.replace("|", "_"), pi]
 			mmi.multimesh = mm
 			mmi.material_override = mat
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_tree else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = 950.0 if is_tree else 340.0
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_shadow_tree else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = (260.0 if not is_shadow_tree else 950.0) if is_tree else 380.0
 			_ori_root.add_child(mmi)
 			pi += 1
 
