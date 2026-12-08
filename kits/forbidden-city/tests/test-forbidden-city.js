@@ -76,6 +76,11 @@ T.ok('every star and range has ground-floor rooms inside it, doors and windows o
 T.ok('the rooms are the same on a second run', JSON.stringify(FC.rooms(plan())) === JSON.stringify(rooms));
 T.ok('the audience halls, archives, shrines and offices take the precinct\'s own programmes',
   ['fc_audience', 'fc_archive', 'fc_shrine', 'fc_office'].every(k => FC.PROGRAMS[k] && RA.kinds[k] > 0), JSON.stringify(RA.kinds));
+const GH = rooms.filter(R => R.fixtures);
+T.ok('each court\'s great hall has two rows of columns, and an audience hall a dais dressed with the Heir\'s screen and seat',
+  GH.length === 6 && GH.every(R => R.fixtures.filter(f => f.kind === 'column').length === 10) &&
+    GH.filter(R => R.dress).length === GH.filter(R => R.kind === 'fc_audience').length && GH.some(R => R.dress) && GH.filter(R => R.dress).every(R => R.kind === 'fc_audience' && R.dress.some(p => p.key === 'et_court_censorate_chair')),
+  GH.length + ' great halls, ' + RA.fixtures + ' fixtures, ' + RA.dress + ' dressed pieces');
 T.ok('the Sanctum at the centre is the star: three tiers, points over the gates',
   SANCTUM.plan({}).tiers.length === 3 && SANCTUM.outline(0).length === 24, SANCTUM.outline(0).length + ' outline points');
 
@@ -89,6 +94,9 @@ T.neg('a statue with open eyes fails the audit',
 T.neg('a room moved out of its building fails the rooms audit',
   dx => { const p = plan(), L = FC.rooms(p); L[5].poly = L[5].poly.map(q => [q[0] + dx, q[1]]); return FC.auditRooms(p, L).ok; },
   400, 0);
+T.neg('a column in a doorway fails the rooms audit',
+  on => { const p = plan(), L = FC.rooms(p), R = L.find(q => q.fixtures); if (on) { R.fixtures[0].x = R.doors[0].at[0]; R.fixtures[0].z = R.doors[0].at[1]; } return FC.auditRooms(p, L).ok; },
+  true, false);
 T.neg('a door off its room\'s walls fails the rooms audit',
   d => { const p = plan(), L = FC.rooms(p); L[9].doors[0].at = [L[9].doors[0].at[0] + d, L[9].doors[0].at[1] + d]; return FC.auditRooms(p, L).ok; },
   3, 0);

@@ -40,7 +40,7 @@ The last writes the two sheets and `AREAS.md` from the plan (it needs node). Aft
 |---|---|---|
 | `42-fc-style.js` | `[G data]` | the five strata (`FC.ERAS`), the two source palettes and their mix (`FC.palette(t)`, `FC.midway`), the seven drawn styles |
 | `42b-fc-plan.js` | `[G data]` | `FC.plan({seed, edits})`: the hexagram, courts, yards, barbicans, stars, ranges, gates, walls, towers, bridges, islands, heads, trees, lamps, terraces, stairs, floors, waters, the access graph; `FC.PROGRAMME`, `FC.BUREAUS`, `FC.ISLANDS`, `FC.FUNCTIONS`; ground and water heights; `FC.portals` |
-| `42c-fc-rooms.js` | `[G data]` | `FC.rooms(plan)`: the ground floor's rooms as `kits/interiors` `ROOM` records; `FC.PROGRAMS` (the precinct's four programmes), `FC.auditRooms` |
+| `42c-fc-rooms.js` | `[G data]` | `FC.rooms(plan)`: the ground floor's rooms as `kits/interiors` `ROOM` records; `FC.PROGRAMS` (the precinct's four programmes), `FC.HALL` (a great hall's columns, dais and its dress), `FC.auditRooms` |
 | `43-fc-audit.js` | `[G data]` | `FC.sizing`, `FC.reach`, `FC.housed`, `FC.audit` (the statues too) |
 | `45-host-stage.js` | `[web]` | renderer, lights, `BIO.init` |
 | `51-fc-kit.js` | `[draw]` | materials: library families tinted per stratum (`FC.mat`), `FC.finish` (a style resolves the Star Arcology's bucket names), `FC.xf` |

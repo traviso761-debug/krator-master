@@ -26,14 +26,14 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `00-head.html` | 1 |  |
 | `42-fc-style.js` | 8 |  |
 | `42b-fc-plan.js` | 41 **big** | measures and the frame (FC.DIM, FC.W, FC.sanctum (26); the programme (FC.PROGRAMME, FC.BUREAUS, FC.ISLA (81); the star specs (FC.hallTiers, FC.SPECS) (192); the plan (FC.plan) (239); ground, water, recordAt, portals (501) |
-| `42c-fc-rooms.js` | 14 |  |
+| `42c-fc-rooms.js` | 17 |  |
 | `43-fc-audit.js` | 15 |  |
 | `45-host-stage.js` | 2 |  |
 | `51-fc-kit.js` | 9 |  |
 | `53-fc-parts.js` | 21 |  |
 | `54-fc-cast.js` | 5 |  |
 | `55-fc-site.js` | 12 |  |
-| `57-fc-interiors.js` | 13 |  |
+| `57-fc-interiors.js` | 15 |  |
 | `70-fc-stage.js` | 8 |  |
 | `89-host-sky.js` | 2 |  |
 | `89w-host-water.js` | 2 |  |

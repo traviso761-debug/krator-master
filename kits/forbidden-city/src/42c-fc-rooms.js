@@ -67,6 +67,33 @@
     return r3(Math.max(0.2, Math.min(0.98, w)));
   }
 
+  // A GREAT HALL'S CHAMBER: two rows of five columns along the hall's axis, and in an audience hall a dais toward the
+  // Sanctum (the Heir sits with the Sanctum at their back, behind an onyx screen: withdrawn, as the caste is). Both are
+  // the room's fixtures in the kits/interiors sense (the furnisher keeps off them); what stands on the dais is the
+  // room's `dress`: catalogue pieces at fixed places, [{key, x, z, y, ry}], y above the room's floor.
+  FC.HALL = { col: 1.2, rows: 0.42, along: [-0.7, -0.35, 0, 0.35, 0.7], dais: { w: 9, d: 6, h: 0.6, at: 0.42 } };
+  function greatHall(R, st, rot, Rc, ap) {
+    var H = FC.HALL, ax = Math.cos(rot), az = Math.sin(rot);
+    // u: along the axis toward the Sanctum (the origin); v: across it
+    if (ax * -st.cx + az * -st.cz < 0) { ax = -ax; az = -az; }
+    var vx = -az, vz = ax, ry = Math.atan2(-ax, -az), fx = [];
+    [-1, 1].forEach(function (sd) {
+      H.along.forEach(function (f, i) {
+        fx.push({ id: R.id + '.column.' + (sd < 0 ? 'a' : 'b') + i, kind: 'column', x: r3(st.cx + ax * f * ap + vx * sd * H.rows * Rc), z: r3(st.cz + az * f * ap + vz * sd * H.rows * Rc),
+          ry: r3(ry), w: H.col, d: H.col, reach: false });
+      });
+    });
+    if (R.kind === 'fc_audience') {
+      var D = H.dais, cx = st.cx + ax * D.at * ap, cz = st.cz + az * D.at * ap;
+      fx.push({ id: R.id + '.dais', kind: 'dais', x: r3(cx), z: r3(cz), ry: r3(ry), w: D.w, d: D.d, h: D.h, reach: false });
+      var at = function (u, v, key) { return { key: key, x: r3(cx + ax * u + vx * v), z: r3(cz + az * u + vz * v), y: D.h, ry: r3(ry) }; };
+      R.dress = [at(D.d / 2 - 0.7, 0, 'et_court_withdrawn_screen'), at(D.d / 2 - 0.7, -2.2, 'et_court_withdrawn_screen'), at(D.d / 2 - 0.7, 2.2, 'et_court_withdrawn_screen'),
+        at(0.3, 0, 'et_court_censorate_chair'), at(-1.6, -3.6, 'eternian_court_alabaster_lamp'), at(-1.6, 3.6, 'eternian_court_alabaster_lamp'),
+        at(1.6, -3.6, 'eternian_court_alabaster_lamp'), at(1.6, 3.6, 'eternian_court_alabaster_lamp')];
+    }
+    R.fixtures = fx;
+  }
+
   FC.rooms = function (plan) {
     var out = [], K = FC.ROOM, seed = plan.seed;
     function push(bid, n, kind, poly, y, h, doors, windows, point, wealth, part, era) {
@@ -85,6 +112,7 @@
       var ap = Rc * Math.cos(PI / 6);
       [0, 3].forEach(function (k) { var a = t.rot + k * PI / 3; doors.push({ at: [r3(st.cx + ap * Math.cos(a)), r3(st.cz + ap * Math.sin(a))], w: Rc > 8 ? 2.2 : K.door, to: 'street', swing: 'out' }); });
       push(st.id, n++, kinds[0], poly, y, h, doors, [], st.point, wl, 'chamber', st.era);
+      if (st.kind === 'hall' && Rc >= 18) greatHall(out[out.length - 1], st, t.rot, Rc, ap);
       if (st.kind !== 'hall' && st.kind !== 'bureau') return;
       // a room in each point: a rectangle behind the chord between two valleys, as deep as the point allows; its door on
       // the ambulatory, a window in each side wall that looks out of the point
@@ -150,6 +178,18 @@
       if (!R.doors.length) fail(R.id + ' has no door');
       R.doors.forEach(function (d) { onWall(d, 'door'); });
       R.windows.forEach(function (w) { onWall(w, 'window'); });
+      // a room's fixtures (a great hall's columns, its dais) stand inside it and clear of its doors; its dress on a dais
+      (R.fixtures || []).forEach(function (f) {
+        var hw = f.w / 2, hd = f.d / 2, c = Math.cos(f.ry), sn = Math.sin(f.ry);
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (g) {
+          if (!SA.inPoly(f.x + c * hw * g[0] + sn * hd * g[1], f.z - sn * hw * g[0] + c * hd * g[1], R.poly)) fail(f.id + ' stands outside its room');
+        });
+        R.doors.forEach(function (d) { if (Math.hypot(d.at[0] - f.x, d.at[1] - f.z) < Math.max(f.w, f.d) / 2 + 2) fail(f.id + ' stands in a doorway'); });
+      });
+      (R.dress || []).forEach(function (p) {
+        var on = (R.fixtures || []).filter(function (f) { return f.kind === 'dais' && Math.hypot(p.x - f.x, p.z - f.z) < Math.hypot(f.w, f.d) / 2; });
+        if (!on.length) fail(R.id + ' has ' + p.key + ' dressed off its dais');
+      });
     });
     // no two rooms of one building overlap: a corner of one inside another
     var byB = {};
@@ -163,6 +203,8 @@
     });
     plan.stars.forEach(function (s) { if (s.state !== 'building' && !by[s.id]) fail(s.id + ' has no room'); });
     plan.ranges.forEach(function (r) { if (!by[r.id]) fail(r.id + ' has no room'); });
-    return { ok: !fails.length, fails: fails, rooms: rooms.length, buildings: Object.keys(by).length, kinds: kinds };
+    var fxn = 0, drn = 0;
+    rooms.forEach(function (R) { fxn += (R.fixtures || []).length; drn += (R.dress || []).length; });
+    return { ok: !fails.length, fails: fails, rooms: rooms.length, buildings: Object.keys(by).length, kinds: kinds, fixtures: fxn, dress: drn };
   };
 })();

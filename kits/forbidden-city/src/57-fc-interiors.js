@@ -60,13 +60,21 @@
     var t0 = Date.now(), out = { R: R, room: null, plan: null, audit: null, recs: [], error: null };
     try {
       var big = SA.polyArea(R.poly) > 150;
-      out.room = ROOM({ building: R.building, kind: R.kind, poly: R.poly, y: R.y, h: R.h, doors: R.doors, windows: R.windows, culture: R.culture, wealth: R.wealth, id: R.id, seed: R.seed, level: 0 });
+      out.room = ROOM({ building: R.building, kind: R.kind, poly: R.poly, y: R.y, h: R.h, doors: R.doors, windows: R.windows, culture: R.culture, wealth: R.wealth, id: R.id, seed: R.seed, level: 0, fixtures: R.fixtures || [] });
       out.plan = furnishRoom(out.room, I.adapter, { seed: R.seed, cell: big ? 0.2 : 0.1, nbr: big ? 4 : 8, backtrack: 12 });
       out.audit = IX.audit(out.room, out.plan, I.adapter);
       out.plan.placements.forEach(function (p) {
         var rec = I.pass.place(p.key, p.x, p.y, p.z, p.ry, { v: p.variant | 0, setting: 'indoor', room: R.id }, null, { building: R.building, room: R.id });
         if (rec) out.recs.push(rec);
         if (p.culture === 'eternian') S.own++;
+      });
+      // what the plan dresses a dais with: fixed places, the same records as the furnisher's
+      out.dress = (R.dress || []).map(function (p) {
+        var q = { key: p.key, x: p.x, y: R.y + p.y, z: p.z, ry: p.ry, variant: 0, seed: R.seed, culture: 'eternian' };
+        var rec = I.pass.place(q.key, q.x, q.y, q.z, q.ry, { v: 0, setting: 'indoor', room: R.id }, null, { building: R.building, room: R.id });
+        if (rec) out.recs.push(rec);
+        S.own++; S.pieces++; S.dress = (S.dress || 0) + 1;
+        return q;
       });
       S.pieces += out.plan.placements.length;
       S.missing += (out.plan.report.missing || []).length;
@@ -127,6 +135,30 @@
     }
   }
 
+  // a room's fixture: a column (a six-sided shaft on a bronze foot, cut with the walls), a dais (two steps, a gilt edge)
+  function fixture(B, R, f) {
+    var yaw = -f.ry, i;
+    if (f.kind === 'dais') {
+      B.obox('whiteDeep', f.x, R.y + f.h / 4, f.z, yaw, f.w, f.h / 2, f.d, { uv: 2.4 });
+      B.obox('white', f.x, R.y + f.h * 0.75, f.z, yaw, f.w - 1.1, f.h / 2, f.d - 1.1, { uv: 2.4 });
+      B.obox('trim', f.x, R.y + f.h - 0.04, f.z, yaw, f.w - 1.0, 0.06, f.d - 1.0, { uv: 1.2 });
+      B.obox('white', f.x, R.y + f.h + 0.005, f.z, yaw, f.w - 1.3, 0.05, f.d - 1.3, { uv: 2.4, col: [0.96, 0.9, 0.78] });
+      return;
+    }
+    var r = f.w / 2, ring = [], foot = [];
+    for (i = 0; i < 6; i++) {
+      var a = f.ry + i * Math.PI / 3;
+      ring.push([f.x + r * Math.cos(a), f.z + r * Math.sin(a)]);
+      foot.push([f.x + r * 1.22 * Math.cos(a), f.z + r * 1.22 * Math.sin(a)]);
+    }
+    for (i = 0; i < 6; i++) {
+      var p = ring[i], q = ring[(i + 1) % 6], g = foot[i], k = foot[(i + 1) % 6], N = [p[0] + q[0] - 2 * f.x, 0, p[1] + q[1] - 2 * f.z];
+      B.face('white', [[p[0], R.y + 0.35, p[1]], [q[0], R.y + 0.35, q[1]], [q[0], R.y + CUT, q[1]], [p[0], R.y + CUT, p[1]]], N, { uv: 1.6 });
+      B.face('bronze', [[g[0], R.y, g[1]], [k[0], R.y, k[1]], [q[0], R.y + 0.35, q[1]], [p[0], R.y + 0.35, p[1]]], N, { uv: 1.2 });
+    }
+    B.fan('stone', ring, f.x, f.z, R.y + CUT, { uv: 6, col: [0.62, 0.6, 0.58] });
+  }
+
   var FLOOR_COL = { e0: [0.74, 0.86, 0.9], e1: [0.8, 0.74, 0.66], e2: [1.0, 0.95, 0.84], e3: [0.94, 0.84, 0.72], e4: [0.86, 0.87, 0.86] };
   FC.drawInteriors = function (key) {
     var I = FC.INT;
@@ -148,10 +180,11 @@
       }
       rooms++;
       if (!f.plan) return;
-      f.plan.placements.forEach(function (p) {
+      f.plan.placements.concat(f.dress || []).forEach(function (p) {
         Bf.place(p.key, p.x, p.y + 0.02, p.z, p.ry, { variant: p.variant | 0, seed: p.seed == null ? R.seed : p.seed, wealth: R.wealth, setting: 'indoor' });
         pieces++;
       });
+      (R.fixtures || []).forEach(function (x) { fixture(B, R, x); });
     });
     order.forEach(function (id) {
       var st = star[id], rg = range[id], hull = st ? SA.outline(st, 0, false) : rg ? rg.rect : null;

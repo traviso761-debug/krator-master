@@ -40,7 +40,7 @@ Written before the first fragment (README.md, "CORE MODULES ARE NOT OPTIONAL"; `
 | `core/shadow` | `KSHADOW`, off by default |
 | `core/furnish` | `KFURN.create` on the page's catalogue and placer: every furnished piece is a `KFURN` record and a `core/tags` record (`fcfurn_` ids) before it is drawn (`src/57-fc-interiors.js`) |
 | `kits/interiors` | `KratorInteriors` bundled (`ib.bundle(['eternian'])`): `ROOM`, `furnishRoom`, `audit`. The precinct adds four programmes of its own to the page's furnisher (`FC.PROGRAMS`: `fc_audience`, `fc_archive`, `fc_shrine`, `fc_office`), mapped onto the catalogue's room names by `KIND_ALIAS`; the rest are the kit's and the Eternian set's kinds |
-| `kits/catalog` | `KratorFurniture` bundled for the cultures `eternian`, `generic`, `generic-goods` (`furniture_bundle.bundle`, its detail maps in a sidecar): 82% of the 5,368 pieces are the Eternians' own |
+| `kits/catalog` | `KratorFurniture` bundled for the cultures `eternian`, `generic`, `generic-goods` (`furniture_bundle.bundle`, its detail maps in a sidecar): 82% of the 5,384 pieces are the Eternians' own |
 | `core/export`, `core/edits` | the export container; the plan takes `{set: {id: {...}}}` deltas by star id |
 
 Read in place from other kits (nothing copied): the Star Arcology's `40-sa-geom.js`, `41-sa-plan.js`, `50-sa-kit.js`,
@@ -227,6 +227,7 @@ crosses its arms, the Ancestors pray, the Call stands orans), closed eyes as the
 |---|---|
 | A star (hall, bureau, house, pavilion) | a hexagonal chamber set in the star's valleys (15 m to a corner; 26 m in a court's great hall), doors on the star's axis |
 | A hall or bureau also | a room in each of its six points, a door on the ambulatory, a window in each side wall |
+| A court's great hall also | in its chamber two rows of five columns along the hall's axis; in an audience hall (Supreme Accord, the Censorate's keep) a dais toward the Sanctum, dressed with three onyx screens, the seat before them and four alabaster lamps: the Heir sits withdrawn, the Sanctum at their back. Columns and dais are the room's `fixtures` (the furnisher keeps off them), the pieces on the dais its `dress` (`FC.HALL`) |
 | A range | bays along it (up to 8), a door on the court, a window on the back wall |
 | The candidates' cells, the Withdrawn's cells | cells along the range (up to 14), a door each |
 
@@ -238,7 +239,7 @@ building, every door and window on a wall of its room, and no two rooms of a bui
 
 The page furnishes a room when its court is first shown (512 rooms take ten seconds in software GL) and draws one
 court at a time, roofs off, as a plan cut: each building's footprint solid from the court to 2.4 m above its floor,
-the rooms carved into it. 5,368 pieces, 4,391 of them Eternian, none unreachable from its door (`IX.audit`), no
+the rooms carved into it. 5,384 pieces, 4,407 of them Eternian, none unreachable from its door (`IX.audit`), no
 required piece missing; a court is 900 pieces and 400 k triangles. The Interiors control (key I) follows the camera;
 five views pin a court.
 
@@ -294,8 +295,8 @@ people and floor inside the brief.
 
 1. The owner's rulings on section 9, then names into `LORE.md` 6.19 as fact.
 2. Interiors, further: the upper floors and the rest of each ground floor (the plan cut shows what has no room yet as
-   solid); the bureaus as `core/hall` programmes; a great hall's columns, dais and throne as records (today the chamber
-   is furnished by the `fc_audience` programme alone); the new pieces of section 7.
+   solid); the bureaus as `core/hall` programmes; a throne of the Heirs' own (the dais takes the catalogue's Censorate chair
+   today) and the other new pieces of section 7.
 3. The Sanctum in full in place of its stand-in (the target's own fragments read in place). The stand-in is now drawn
    from the target's star records (tiers, faces, terraces, bands, windows), so it follows the target as it changes.
 4. Fulcrum itself: a `core/city` plan round the outer moat joined at `FC.portals()` (six ramp feet, one of them out only), on ground cut from the scale model.

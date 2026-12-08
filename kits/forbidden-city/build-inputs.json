@@ -204,19 +204,19 @@
     "kits/eternian/src/42-et-head.js": "75361d8c272d9f01de1c1e97dba5135109e4167d8297b493bd7c989ea4a9c933",
     "kits/eternian/src/42b-et-head-cast.js": "318fa738cedd7821f3b9b2f73f824a50d96881fec68db0cd4d00754a99c6aa5a",
     "kits/eternian/src/43b-et-statue-cast.js": "b98f2a78e9ab689a279f7fa825eb25a69f772b6651a3e8d032f8420f2b3368c5",
-    "kits/forbidden-city/PORT.md": "454539faecba651f8654547babfa72b25aad029b6a09f728a1fcc157e2ed008f",
+    "kits/forbidden-city/PORT.md": "d5e852b2b411dd649343c3438afc20baadf738fa2aab12e6d78e037c54b8dd23",
     "kits/forbidden-city/build.py": "a6c87f88a939f321b93c6b2b2a176243ea0d7b5b391e9318bf61a3468e798842",
     "kits/forbidden-city/src/00-head.html": "53807a927892175ea36354b04719db581f941f9ff00e88409af6072abdb6653d",
     "kits/forbidden-city/src/42-fc-style.js": "a1aa8cdc411b3985cfda8286a67494e24794e132f0468782d4c9889109043d37",
     "kits/forbidden-city/src/42b-fc-plan.js": "1d50342f4af00348e1d5f6c076fc5bdca58467659cf5e5430b00801db8ac7575",
-    "kits/forbidden-city/src/42c-fc-rooms.js": "3f33e51fd30d5f933b8b5894cef92e9fb14c30cc9886f96cc995e6d2a8a20074",
+    "kits/forbidden-city/src/42c-fc-rooms.js": "5782842a60282842a8d97c92479b1c0ed5ce8934a791b56178e47a474fafe864",
     "kits/forbidden-city/src/43-fc-audit.js": "308ea326a9005a9e6109205250a11527073582401e2701f6e5fcebb9f1672a35",
     "kits/forbidden-city/src/45-host-stage.js": "6bc2e5189ae0d8d3b72541202d6ecae8e861ad35fc437110a2ec87b504dfdda4",
     "kits/forbidden-city/src/51-fc-kit.js": "3c1d7d9e020446f323684cb0df26271c2e93d202ab0b7e2039ac1b234a968edf",
     "kits/forbidden-city/src/53-fc-parts.js": "b12d8073160b1ee109e7d4ebb7c7aac757a7c8571aa49f50a9347a7cf874cbdc",
     "kits/forbidden-city/src/54-fc-cast.js": "8619b2e1bddd6215058c543f9677cdaec559f389c71c575e8196aa935f71a302",
     "kits/forbidden-city/src/55-fc-site.js": "ccf9b962be4aff0df40d99fb7f0c350fb33c5699bbeec014796db018de678cab",
-    "kits/forbidden-city/src/57-fc-interiors.js": "23aca79d97296c2e9da278d437cbdb22f4f89e94caac2ae6d04b19be07466bc6",
+    "kits/forbidden-city/src/57-fc-interiors.js": "74c7aa007c07e1ba1ab03ebfa93b2fdb84e8e1e5815a4209aa6e7b448458e26d",
     "kits/forbidden-city/src/70-fc-stage.js": "6b6cb0fc174f2b090e45eb73f2b845d54aba6fd8c5486c3c1c3de195a2cd8642",
     "kits/forbidden-city/src/89-host-sky.js": "6ac159c87a057aaad63090183ee5653ed63456ab40d93e1f14f9eddce67a905f",
     "kits/forbidden-city/src/89w-host-water.js": "07f6077c7edc3247817b79a3e1bf5fb37b0fcf2fb58145135642a49b49668feb",
@@ -297,12 +297,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/forbidden-city/dist/forbidden-city.html": "5e86c008b67d52fb6afd99e24f157b8c09108b605e28a32c1d6b8d7fcd319963",
+    "kits/forbidden-city/dist/forbidden-city.html": "7deb6f018833467e33be99c054855fd308a542badbf82f4d451e855e33b8606b",
     "kits/forbidden-city/dist/forbidden-city.tex.catalog-furniture.js": "a4b2616f8c3257e0d5a791b8a24d57513648f7f85cff37f8220f9ab7d5f2196d",
     "kits/forbidden-city/dist/forbidden-city.tex.forbidden-city.js": "8f8c7f9fa476150816b08bb588781e099998ed3c3e2e4c642316e38ae029005a"
    },
    "outputs_raw": {
-    "kits/forbidden-city/dist/forbidden-city.html": "5e86c008b67d52fb6afd99e24f157b8c09108b605e28a32c1d6b8d7fcd319963",
+    "kits/forbidden-city/dist/forbidden-city.html": "7deb6f018833467e33be99c054855fd308a542badbf82f4d451e855e33b8606b",
     "kits/forbidden-city/dist/forbidden-city.tex.catalog-furniture.js": "a4b2616f8c3257e0d5a791b8a24d57513648f7f85cff37f8220f9ab7d5f2196d",
     "kits/forbidden-city/dist/forbidden-city.tex.forbidden-city.js": "8f8c7f9fa476150816b08bb588781e099998ed3c3e2e4c642316e38ae029005a"
    }
