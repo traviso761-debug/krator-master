@@ -74,6 +74,7 @@ VC.bpDoors = function (P, M, allSt) {
         var rIn = null; for (var r = R - 0.5; r > R - BD.reach && r > 0; r -= 0.5) { var q = at(r); if (inOpen(q[0], q[1])) { rIn = r - 0.3; break; } }
         if (rIn == null) { if (k === 0) log.noFloor++; continue; }
         var a = at(rIn), tun = Object.assign({ y: S.y, h: Math.min(S.h, T.tunnelH + 1.5), kind: 'tunnel', storey: si, tier: S.tier, door: 'exit_' + P.n + '_' + P.suite.exits.length, exit: true, bp: true }, VC.intSeg(a, outer, w / 2));
+        VC.intTunnelUnder(P, M, tun);   /* (40-vc-interiors.js: under the course it passes under) */
         P.tunnels.push(tun);
         P.suite.exits.push({ id: tun.door, canton: P.n, kind: 'terrace', x: outer[0], z: outer[1], y: S.y, n: n.slice(), w: w, h: tun.h, storey: si, entrance: false, sheet: id });
         /* the rooms it crosses give way */

@@ -55,7 +55,24 @@ VC.bpStorey = function (P, M, S, s, si, allSt, C) {
   var underA = function (q) { return P.rooms.reduce(function (a, r) { return r.tier === S.tier && r.storey < si && r.y + r.h > s.y + 0.5 ? a + VC.bpArea(VC.bpInter(q, r)) : a; }, 0); };
   var shaft = function (q) { return (P.suite && P.suite.keep || []).some(function (k) { return k.tier === S.tier && VC.bpArea(VC.bpInter(q, k)) > 0.5 * VC.bpArea(q); }); };
   var n = 0;
-  sh.rooms.forEach(function (row) {
+  /* What a room gives way to (the as-built review of 2026-12-07: 129 pairs of the blueprint's rooms overlapped each other
+     and 85 a hall, 88,579 m2 claimed twice; each row of a sheet was laid as drawn, kept only off the core and the suite):
+     what is there (`keep`), what stands up into this storey from below (a tall room, a court: `below`), this sheet's own
+     open floors, galleries and stairs, and the rooms laid before it. So a sheet is laid in three passes: 0, its open
+     floors, galleries and stairs (a hall or a passage stops at a room standing up from below); 1, its rooms, in the
+     sheet's order, each the largest piece left of it; 2, its zones (the bulk rects the planner cuts into corridors and
+     rooms: BLUEPRINT.md), each in the pieces the rooms leave of it. `taken` is what stands on the storey so far. */
+  var below = P.rooms.filter(function (r) { return r.bp && r.tier === S.tier && r.storey < si && r.tallTo != null && r.tallTo >= si; });
+  var taken = keep.concat(below), ZC = C.zones;
+  var zoned = function (kind, o) { return !!ZC && ZC.sheets.indexOf(id) >= 0 && VC.bpArea(o) > ZC.area && ZC.keep.indexOf(kind) < 0; };
+  /* a rect less what is taken: its pieces at least `side` m across and `area` m2, the largest first */
+  var pieces = function (r, minus, side, area) {
+    var hit = minus.filter(function (k) { return VC.bpArea(VC.bpInter(r, k)) > 0.01; });
+    if (!hit.length) return [r];
+    return CANT.rectMinus([r.x0, r.x1, r.z0, r.z1], hit.map(function (k) { return [k.x0, k.x1, k.z0, k.z1]; })).map(function (q) { return { x0: q[0], x1: q[1], z0: q[2], z1: q[3] }; })
+      .filter(function (q) { return q.x1 - q.x0 >= side && q.z1 - q.z0 >= side && VC.bpArea(q) >= area; }).sort(function (a, b) { return VC.bpArea(b) - VC.bpArea(a) || a.x0 - b.x0 || a.z0 - b.z0; });
+  };
+  [0, 1, 2].forEach(function (pass) { sh.rooms.forEach(function (row) {
     var kind = row[2], decor = row[7], name = row[1];
     /* a sheet repeated on a tier it was not drawn for (F7 on tiers 3 and 4): a void with nothing standing up into it from
        below is floor: a gallery's void an open floor, a void a light court (standing up through the voids over it); the
@@ -63,57 +80,77 @@ VC.bpStorey = function (P, M, S, s, si, allSt, C) {
     if (BT.voids.indexOf(kind) >= 0 || BT.galleries.indexOf(kind) >= 0) {
       var vq = clip(rect(row[3], row[4], row[5], row[6]));
       if (vq.x1 - vq.x0 >= 2 && vq.z1 - vq.z0 >= 2 && !shaft(vq) && underA(vq) < 0.3 * VC.bpArea(vq)) {
-        name = name.replace(' (void)', '') + (BT.voids.indexOf(kind) >= 0 && !/Court/.test(name) ? ': light court' : ''); kind = BT.galleries.indexOf(kind) >= 0 ? 'gallery' : 'court'; P.bpLog.filled++;
+        name = name.replace(' (void)', '') + (BT.voids.indexOf(kind) >= 0 && !/Court/.test(name) ? ': light court' : ''); kind = BT.galleries.indexOf(kind) >= 0 ? 'gallery' : 'court'; if (!pass) P.bpLog.filled++;
       }
     }
     /* a gallery round a void (the storey over a tall room): a railed ring of floor the rooms round it open onto */
     if (BT.galleries.indexOf(kind) >= 0) {
+      if (pass) return;
       var gq = clip(rect(row[3], row[4], row[5], row[6])), g = T.atrium.gallery;
       if (gq.x1 - gq.x0 < 2 * g + 2 || gq.z1 - gq.z0 < 2 * g + 2 || keep.some(function (k) { return VC.bpArea(VC.bpInter(gq, k)) > 0.3 * VC.bpArea(gq); })) return;
-      P.halls.push(Object.assign({}, gq, { y: s.y, h: s.h, storey: si, tier: S.tier, bp: true, kind: 'gallery', nowalls: true, nofloor: true, name: name, bpKind: kind }));
-      [[gq.x0, gq.x1, gq.z0, gq.z0 + g], [gq.x0, gq.x1, gq.z1 - g, gq.z1], [gq.x0, gq.x0 + g, gq.z0 + g, gq.z1 - g], [gq.x1 - g, gq.x1, gq.z0 + g, gq.z1 - g]].forEach(function (f) {
+      var gring = [[gq.x0, gq.x1, gq.z0, gq.z0 + g], [gq.x0, gq.x1, gq.z1 - g, gq.z1], [gq.x0, gq.x0 + g, gq.z0 + g, gq.z1 - g], [gq.x1 - g, gq.x1, gq.z0 + g, gq.z1 - g]];
+      P.halls.push(Object.assign({}, gq, { y: s.y, h: s.h, storey: si, tier: S.tier, bp: true, kind: 'gallery', nowalls: true, nofloor: true, name: name, bpKind: kind,
+        ring: gring.map(function (f) { return { x0: f[0], x1: f[1], z0: f[2], z1: f[3] }; }) }));   /* ring: what of the record is floor, not the void */
+      gring.forEach(function (f) {
         P.floors.push({ x0: f[0], x1: f[1], z0: f[2], z1: f[3], y: s.y, kind: 'gallery', storey: si, noceil: true }); });
       VC.intRailsRect(P, { x0: gq.x0 + g, x1: gq.x1 - g, z0: gq.z0 + g, z1: gq.z1 - g }, s.y, si, []);
+      taken.push(gq);
       P.bpLog.halls++; n++; return;
     }
     if (BT.voids.indexOf(kind) >= 0 || BT.skip.indexOf(kind) >= 0) return;
     var o0 = rect(row[3], row[4], row[5], row[6]), o = clip(o0), skip = function (why) { (P.bpLog.skips[si] = P.bpLog.skips[si] || []).push(row[0] + ' ' + why); };
+    var coreStair = kind === 'stair' && VC.bpArea(VC.bpInter(o, core)) > 1, isOpen = kind === 'stair' || BT.open.indexOf(kind) >= 0;
+    if ((isOpen ? 0 : zoned(kind, o) ? 2 : 1) !== pass) return;
     if (o.x1 - o.x0 < 2 || o.z1 - o.z0 < 2) { P.bpLog.clipped++; skip('outside'); return; }
-    if (kind === 'stair' && VC.bpArea(VC.bpInter(o, core)) > 1) return;           /* the core stair: the planner's own */
+    if (coreStair) return;                                                        /* the core stair: the planner's own */
     if (kind === 'stair' && VC.bpArea(o) < VC.bpArea(o0) - 0.5) { kind = 'passage'; name += ': landing'; P.bpLog.landings++; }   /* a shaft the wall cuts: its flights could not line up with the storeys over and under it; an open floor (the galleries round it join there) */
     var hitA = keep.reduce(function (a, k) { return a + VC.bpArea(VC.bpInter(o, k)); }, 0);
     if (hitA > 0.3 * VC.bpArea(o)) { P.bpLog.kept++; skip('kept'); return; }
-    var q = VC.bpTrim(o, keep); if (!q || q.x1 - q.x0 < 2 || q.z1 - q.z0 < 2) { P.bpLog.kept++; skip('trimmed'); return; }
-    var base = { x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y: s.y, h: s.h, storey: si, tier: S.tier, bp: true, bpKind: kind, name: name, decor: decor };
-    if (kind === 'stair') {
-      P.halls.push(Object.assign(base, { kind: 'stairs', nofloor: true, noceil: true, stair: name }));
-      P.bpStairs.push({ si: si, o: q, name: name, rect: base }); P.bpLog.stairs++; n++; return;
+    var mk = function (q) { return { x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y: s.y, h: s.h, storey: si, tier: S.tier, bp: true, bpKind: kind, name: name, decor: decor }; };
+    if (pass === 0) {
+      /* (a stair's shaft keeps its rect off what is there only: its flights line up with the storeys over and under it) */
+      var q0 = VC.bpTrim(o, kind === 'stair' ? keep : keep.concat(below)); if (!q0 || q0.x1 - q0.x0 < 2 || q0.z1 - q0.z0 < 2) { P.bpLog.kept++; skip('trimmed'); return; }
+      var b0 = mk(q0); taken.push(q0);
+      if (kind === 'stair') {
+        P.halls.push(Object.assign(b0, { kind: 'stairs', nofloor: true, noceil: true, stair: name }));
+        P.bpStairs.push({ si: si, o: q0, name: name, rect: b0 }); P.bpLog.stairs++; n++; return;
+      }
+      P.halls.push(Object.assign(b0, { kind: kind === 'passage' ? 'passage' : 'hall' })); P.bpLog.halls++; n++; return;
     }
-    if (BT.open.indexOf(kind) >= 0) { P.halls.push(Object.assign(base, { kind: kind === 'passage' ? 'passage' : 'hall' })); P.bpLog.halls++; n++; return; }
-    /* how tall: up through the storeys whose sheets void it */
-    var top = si;
-    for (var k = si + 1; k < allSt.length; k++) { var V = voidsAt(k); if (!V || !V.some(function (v) { return VC.bpArea(VC.bpInter(v, q)) > 0.7 * VC.bpArea(q); })) break; top = k; }
-    if (top > si) { var St = allSt[top].s; base.h = St.y + St.h - s.y; base.tallTo = top; P.bpLog.tall++; }
-    var city = BT.kinds[kind] || kind, rid = M.n + '.bp' + si + '.' + row[0];
-    /* a zone (the tier 0 sheets draw the household's bulk as one rect: "the planner will cut corridors and courts out of
-       it", BLUEPRINT.md): a corridor down its length and rooms off it, `zones.room` m long, on both sides when it is deep
-       enough (`zones.deep`), on one side otherwise */
-    var Z = C.zones, za = VC.bpArea(q);
-    if (Z && Z.sheets.indexOf(id) >= 0 && za > Z.area && Z.keep.indexOf(kind) < 0 && top === si) {
-      var ax = q.x1 - q.x0 >= q.z1 - q.z0, Lg = ax ? q.x1 - q.x0 : q.z1 - q.z0, Wd = ax ? q.z1 - q.z0 : q.x1 - q.x0, two = Wd >= Z.deep;
-      var sub = function (l0, l1, m0, m1) { return ax ? { x0: q.x0 + l0, x1: q.x0 + l1, z0: q.z0 + m0, z1: q.z0 + m1 } : { x0: q.x0 + m0, x1: q.x0 + m1, z0: q.z0 + l0, z1: q.z0 + l1 }; };
-      /* the corridor: down the middle, or along the side nearer the canton's centre */
-      var mc = two ? (Wd - Z.corridor) / 2 : ((ax ? (q.z0 + q.z1) / 2 - M.z : (q.x0 + q.x1) / 2 - M.x) > 0 ? 0 : Wd - Z.corridor);
-      P.halls.push(Object.assign({}, base, sub(0, Lg, mc, mc + Z.corridor), { kind: 'hall', name: name + ': corridor', zone: rid }));
-      var rows = two ? [[0, mc], [mc + Z.corridor, Wd]] : (mc === 0 ? [[Z.corridor, Wd]] : [[0, mc]]), nC = Math.max(1, Math.round(Lg / Z.room));
-      rows.forEach(function (rw, ri) { for (var ci = 0; ci < nC; ci++) {
-        P.rooms.push(Object.assign({}, base, sub(Lg * ci / nC, Lg * (ci + 1) / nC, rw[0], rw[1]), { kind: city, id: rid + '.' + ri + '.' + ci, door: null, side: 0 })); P.bpLog.rooms++; n++;
-      } });
-      P.bpLog.zones++; return;
-    }
-    P.rooms.push(Object.assign(base, { kind: city, id: rid, door: null, side: 0 }));
-    P.bpLog.rooms++; n++;
-  });
+    /* a room: the largest piece the storey leaves of it, when that is a third of it or more; a zone: every piece 4 m
+       across and 24 m2 or more, up to four */
+    var oA = VC.bpArea(o), ps = pass === 1 ? pieces(o, taken, 2, Math.max(4, 0.33 * oA)).slice(0, 1) : pieces(o, taken, 4, 24).slice(0, 4);
+    if (!ps.length) { P.bpLog.covered = (P.bpLog.covered || 0) + 1; skip('covered'); return; }
+    if (pass === 1 && VC.bpArea(ps[0]) < oA - 0.5) P.bpLog.trimmed = (P.bpLog.trimmed || 0) + 1;
+    var city = BT.kinds[kind] || kind;
+    ps.forEach(function (q, pi) {
+      var base = mk(q), rid = M.n + '.bp' + si + '.' + row[0] + (pi ? '_' + pi : '');
+      /* how tall: up through the storeys whose sheets void it */
+      var top = si;
+      for (var k = si + 1; k < allSt.length; k++) { var V = voidsAt(k); if (!V || !V.some(function (v) { return VC.bpArea(VC.bpInter(v, q)) > 0.7 * VC.bpArea(q); })) break; top = k; }
+      if (top > si) { var St = allSt[top].s; base.h = St.y + St.h - s.y; base.tallTo = top; P.bpLog.tall++; }
+      /* a zone (the tier 0 sheets draw the household's bulk as one rect: "the planner will cut corridors and courts out of
+         it", BLUEPRINT.md): a corridor down its length and rooms off it, `zones.room` m long, on both sides when it is deep
+         enough (`zones.deep`), on one side otherwise */
+      var Z = ZC, za = VC.bpArea(q);
+      if (pass === 2 && za > Z.area && top === si) {
+        var ax = q.x1 - q.x0 >= q.z1 - q.z0, Lg = ax ? q.x1 - q.x0 : q.z1 - q.z0, Wd = ax ? q.z1 - q.z0 : q.x1 - q.x0, two = Wd >= Z.deep;
+        var sub = function (l0, l1, m0, m1) { return ax ? { x0: q.x0 + l0, x1: q.x0 + l1, z0: q.z0 + m0, z1: q.z0 + m1 } : { x0: q.x0 + m0, x1: q.x0 + m1, z0: q.z0 + l0, z1: q.z0 + l1 }; };
+        /* the corridor: down the middle, or along the side nearer the canton's centre */
+        var mc = two ? (Wd - Z.corridor) / 2 : ((ax ? (q.z0 + q.z1) / 2 - M.z : (q.x0 + q.x1) / 2 - M.x) > 0 ? 0 : Wd - Z.corridor);
+        P.halls.push(Object.assign({}, base, sub(0, Lg, mc, mc + Z.corridor), { kind: 'hall', name: name + ': corridor', zone: rid }));
+        var rows = two ? [[0, mc], [mc + Z.corridor, Wd]] : (mc === 0 ? [[Z.corridor, Wd]] : [[0, mc]]), nC = Math.max(1, Math.round(Lg / Z.room));
+        rows.forEach(function (rw, ri) { for (var ci = 0; ci < nC; ci++) {
+          P.rooms.push(Object.assign({}, base, sub(Lg * ci / nC, Lg * (ci + 1) / nC, rw[0], rw[1]), { kind: city, id: rid + '.' + ri + '.' + ci, door: null, side: 0 })); P.bpLog.rooms++; n++;
+        } });
+        taken.push(q);
+        P.bpLog.zones++; return;
+      }
+      P.rooms.push(Object.assign(base, { kind: city, id: rid, door: null, side: 0 }));
+      taken.push(q);
+      P.bpLog.rooms++; n++;
+    });
+  }); });
   return n;
 };
 /* two rects that share a stretch of edge: the stretch's middle and length, or null */
@@ -122,6 +159,11 @@ VC.bpShared = function (A, B, gap, minLen) {
   if (oz >= minLen && (Math.abs(A.x1 - B.x0) < gap || Math.abs(B.x1 - A.x0) < gap)) return { x: Math.abs(A.x1 - B.x0) < gap ? (A.x1 + B.x0) / 2 : (B.x1 + A.x0) / 2, z: (Math.max(A.z0, B.z0) + Math.min(A.z1, B.z1)) / 2, len: oz, alongZ: true };
   if (ox >= minLen && (Math.abs(A.z1 - B.z0) < gap || Math.abs(B.z1 - A.z0) < gap)) return { x: (Math.max(A.x0, B.x0) + Math.min(A.x1, B.x1)) / 2, z: Math.abs(A.z1 - B.z0) < gap ? (A.z1 + B.z0) / 2 : (B.z1 + A.z0) / 2, len: ox, alongZ: false };
   return null;
+};
+/* the foot of a stair shaft: the strip at its low end the storey steps onto (step 3 of VC.bpFinish lays it and the flights) */
+VC.bpStairFoot = function (o) {
+  var alongX = o.x1 - o.x0 >= o.z1 - o.z0, Lg = alongX ? o.x1 - o.x0 : o.z1 - o.z0, e = Math.min(2.4, Lg * 0.18);
+  return alongX ? { x0: o.x0, x1: o.x0 + e, z0: o.z0, z1: o.z1 } : { x0: o.x0, x1: o.x1, z0: o.z0, z1: o.z0 + e };
 };
 VC.bpFinish = function (P, M, allSt) {
   var T = TUNE.interiors, BT = T.blueprintKinds, L = P.bpLog; if (!L) return;
@@ -152,6 +194,10 @@ VC.bpFinish = function (P, M, allSt) {
   var dropped = 0, doorsN = 0;
   P.storeys.forEach(function (S) {
     var si = S.i, nodes = [];
+    var grand = (P.flights || []).filter(function (f) { return f.kind === 'grand' && (f.storey === si || f.storey === si - 1); }).map(function (f) {
+      var hw = f.w / 2 + 0.3, ax = Math.abs(f.a[0] - f.b[0]) >= Math.abs(f.a[1] - f.b[1]);
+      return { x0: Math.min(f.a[0], f.b[0]) - (ax ? 0.3 : hw), x1: Math.max(f.a[0], f.b[0]) + (ax ? 0.3 : hw), z0: Math.min(f.a[1], f.b[1]) - (ax ? hw : 0.3), z1: Math.max(f.a[1], f.b[1]) + (ax ? hw : 0.3) };
+    });
     P.halls.forEach(function (o) {
       if (o.storey !== si || o.nofloor && o.kind !== 'stairs' && o.kind !== 'gallery') return;   /* a suite room's gallery storey: its strips take doors */
       nodes.push({ o: o, kind: o.kind === 'suite' ? 'suite' : 'open' });
@@ -178,9 +224,20 @@ VC.bpFinish = function (P, M, allSt) {
         if (joined(A, B)) { seen[i] = true; queue.push(i); return; }
         if (B.kind === 'open' && A.kind === 'open') return;
         if (A.kind !== 'room' && B.kind !== 'room' && !(A.kind === 'suite' || B.kind === 'suite')) return;
-        var sh = VC.bpShared(A.o, B.o, 0.6, 1.8); if (!sh) return;
+        /* a door onto a stair shaft stands at the shaft's foot (the strip the storey steps onto), not in the flank of its
+           flights (the as-built review of 2026-12-08: twelve doors opened 0.15 m from a flight) */
+        var sh = VC.bpShared(A.o.kind === 'stairs' ? VC.bpStairFoot(A.o) : A.o, B.o.kind === 'stairs' ? VC.bpStairFoot(B.o) : B.o, 0.6, 1.8); if (!sh) return;
         var big = (A.room && A.room.decor >= 3) && (B.room ? B.room.decor >= 3 : true), w = Math.min(sh.len - 0.6, big ? T.blueprintDoor[1] : T.blueprintDoor[0]);
-        var D = { x: sh.x, z: sh.z, w: w, storey: si }; P.bpDoors.push(D); doorsN++;
+        /* and clear of the grand stairs along a suite room's walls (their flights on this storey, and the gaps the flights
+           from the storey below leave in its gallery): slid along the shared wall to the first clear place, or not made */
+        var c0 = sh.alongZ ? sh.z : sh.x, lim = sh.len / 2 - w / 2 - 0.3, pos = null;
+        var clearAt = function (c) {
+          var d = sh.alongZ ? { x0: sh.x - 0.9, x1: sh.x + 0.9, z0: c - w / 2, z1: c + w / 2 } : { x0: c - w / 2, x1: c + w / 2, z0: sh.z - 0.9, z1: sh.z + 0.9 };
+          return !grand.some(function (g) { return d.x0 < g.x1 && d.x1 > g.x0 && d.z0 < g.z1 && d.z1 > g.z0; });
+        };
+        if (clearAt(c0)) pos = c0; else for (var off = 0.5; off <= lim + 1e-6 && pos == null; off += 0.5) pos = clearAt(c0 + off) ? c0 + off : clearAt(c0 - off) ? c0 - off : null;
+        if (pos == null) return;
+        var D = { x: sh.alongZ ? sh.x : pos, z: sh.alongZ ? pos : sh.z, w: w, storey: si }; P.bpDoors.push(D); doorsN++;
         [A, B].forEach(function (q) { if (q.room && !q.room.door) q.room.door = { x: D.x, z: D.z, w: D.w, n: sh.alongZ ? [D.x > (q.o.x0 + q.o.x1) / 2 ? 1 : -1, 0] : [0, D.z > (q.o.z0 + q.o.z1) / 2 ? 1 : -1] }; });
         if (A.kind === 'suite' || B.kind === 'suite') P.suite.doors.push({ x: D.x, z: D.z, w: D.w, storey: si });
         seen[i] = true; queue.push(i);
@@ -210,7 +267,7 @@ VC.bpFinish = function (P, M, allSt) {
     flights += 2;
   });
   var nRooms = P.rooms.filter(function (r) { return r.bp; }).length;
-  P.bpLog.summary = nRooms + ' rooms (' + L.zones + ' zones cut into corridors and rooms, ' + dropped + ' unreached dropped, ' + L.clipped + ' outside the walls, ' + L.kept + ' under the suite), ' + L.halls + ' halls, ' + doorsN + ' doors, ' + L.stairs + ' stair shafts, ' + flights + ' flights, ' + L.tall + ' rooms through storeys, ' + L.filled + ' voids with nothing under them laid as floor, ' + L.landings + ' stair shafts the wall cuts laid as landings' + (doorsTxt ? '; ' + doorsTxt : '');
+  P.bpLog.summary = nRooms + ' rooms (' + L.zones + ' zones cut into corridors and rooms, ' + dropped + ' unreached dropped, ' + L.clipped + ' outside the walls, ' + L.kept + ' under the suite, ' + (L.trimmed || 0) + ' cut back to what a hall or a room before them left, ' + (L.covered || 0) + ' left no room), ' + L.halls + ' halls, ' + doorsN + ' doors, ' + L.stairs + ' stair shafts, ' + flights + ' flights, ' + L.tall + ' rooms through storeys, ' + L.filled + ' voids with nothing under them laid as floor, ' + L.landings + ' stair shafts the wall cuts laid as landings' + (doorsTxt ? '; ' + doorsTxt : '');
 };
 /* ============================== 5h6. THE SUMMIT FROM SHEET F8 ============================== */
 /* The top deck from the sheet TUNE.interiors.blueprint[canton].summit names (F8: "the Dawn Pavilion and the High Garden"):

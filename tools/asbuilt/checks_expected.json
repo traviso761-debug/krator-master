@@ -1,4 +1,9 @@
 {
  "what": "N1-N3 and N6's expected failures (tools/asbuilt/FIX-PLANS.md plan 3; asbuilt-fix-briefs-2.md): per page (its file name), per '<check> <builder>' (a builder publishes globalThis.KBUILDCHECK[check][builder] = {checked, bad, first}), the count off the plan accepted for now. The verify harness asserts each as `planned-<check> <builder>` (tools/harness.py) and passes a page as EXPECTED FAILURE while its count is at or under this one. A count may only fall: lower it, or drop the entry, when a fix lands. The checks: decor-gaps (N1: a wall-run decoration crossing a planned door's interval), storey-y (N2: a drawn storey's slab more than 0.35 m off its plan level), slabs-drawn (N3: a walkable slab of the plan with no drawn face within 0.1 m of its height), floor-undersides (N6: a storey's floor over a room with no underside: not DoubleSide and no soffit).",
- "pages": {}
+ "pages": {
+  "voth-city.html": {
+   "_why": "storey-y voth, 8: the Palace's six and the Temple's two terrace exits (the suites' and the blueprint's doors out onto the terraces: exit_Palace_0, 1, 2, 7, 8 on storey 8, exit_Palace_9 on storey 11, exit_Temple_0 and 1) run 40 m and more out across the terrace through its raised garden bands, which are not cut for them and whose tops stand 1.52 m over the tunnels' floors (55.71 m against 54.19 m; 83.43 m against 81.91 m; 71.58 m against 70.06 m): the as-built review's 'floors 1.5 m over record' (settlements/voth/asbuilt/REVIEW.md, 2026-12-07). Left for the owner's word on where those doors should come out (settlements/voth/KNOWN_ISSUES.md); every other slab, ceiling and tier foot is within 0.35 m (2026-12-08).",
+   "storey-y voth": 8
+  }
+ }
 }

@@ -27,6 +27,55 @@ VC.INT = { cantons: {}, keep: {} };
 VC.intU = function (n, a, b, salt) { return KRAND.unit(KRAND.hash(7301, n.charCodeAt(0) * 31 + n.length, a | 0, b | 0, salt | 0)); };
 /* a weighted pick from {kind: share} by a unit number */
 VC.intPick = function (shares, u) { var tot = 0, k; for (k in shares) tot += shares[k]; var acc = 0; for (k in shares) { acc += shares[k] / tot; if (u < acc) return k; } return k; };
+/* the canton's own stone over a storey (the as-built review of 2026-12-07, "ceilings drawn under the records": 0.6 to
+   0.9 m in 842 rooms): the lowest underside between y0 and y1 of what stays standing over the interior (the square of
+   half-width R about the canton's middle) once the canton is hollowed:
+   - a tier of the stack: each upper tier starts about 1.1 m under the level it stands on, and a tier is never cut;
+   - a slab of the stack inside the shell that reaches the surface (a buried one goes, a wide one is framed: VC.intPlanAll);
+   - a large piece standing on the deck above with its foot let into it (the Palace dome's drum, the Temple's towers).
+   A storey that would reach it stops INT_UNDER below it (its ceiling slab, 0.3 m thick and lifted 0.05 m with the rest
+   of the interior, lies just under the stone): VC.intPlanTiered. `cut`: the canton's cut records, once they are made
+   (VC.intBuildCheck, 56-vc-interiors-host.js, reads the same). */
+VC.INT_UNDER = 0.37; VC.INT_STONE_MIN = 150;
+VC.intStoneOver = function (M, R, y0, y1, cut) {
+  var T = TUNE.interiors, low = null, a = R + T.wall;
+  var take = function (y, what, k) { if (y > y0 && y < y1 && (!low || y < low.y)) low = { y: y, what: what, k: k }; };
+  (M.stack || []).forEach(function (s) {
+    if (cut && cut[s.k]) return;
+    if (s.sh === 'fr8') { take(s.y0, 'tier', s.k); return; }
+    if (s.hb > a + 0.3 || s.y1 < CANT.stackTop(M, M.x + Math.max(0, s.hb - 1), M.z) - 0.3) return;
+    take(s.y0, 'slab', s.k);
+  });
+  if (CANT.grid && CANT.hits) CANT.hits([M.x - R, M.x + R, M.z - R, M.z + R, y0, y1]).forEach(function (q) {
+    if (q.M !== M || q.rail || (cut && cut[q.k]) || (q.x1 - q.x0) * (q.z1 - q.z0) < VC.INT_STONE_MIN) return;
+    var sy = CANT.surface(M, (q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2);
+    if (sy == null || q.y1 < sy + 0.3) return;   /* (it does not stand on the deck: under it, or part of it) */
+    take(q.y0, 'piece', q.k);
+  });
+  return low;
+};
+
+/* A tunnel out through a tier's shell stops under the stone it passes under: a piece of the captured canton standing over
+   its line (the Palace's four terrace doors on its ground storey run 30 m out under the masses on tier 0's faces, whose
+   undersides at 13.56 m stood 0.81 m into the tunnels: the as-built review of 2026-12-08), or a cornice course wider than
+   the tier's walls (VC.intPlanAll frames it round the shell, so it still crosses the tunnel) */
+VC.intTunnelUnder = function (P, M, tu) {
+  var T = TUNE.interiors, low = null, y0 = tu.y + 2.2, y1 = tu.y + tu.h - 0.05;
+  var take = function (y) { if (y > y0 && y < y1 && (low == null || y < low)) low = y; };
+  if (P.tiers && P.tiers.length) (M.stack || []).forEach(function (s) {
+    if (s.sh !== 'box') return;
+    var t = P.tiers.filter(function (tr) { return s.y0 >= tr.y0 - 0.6 && s.y0 < tr.y1; })[0] || P.tiers[0];
+    if (s.hb <= t.R + T.wall + 0.3) return;                                      /* inside the shell: cut or left by the passes below */
+    if (tu.x1 < M.x - s.hb || tu.x0 > M.x + s.hb || tu.z1 < M.z - s.hb || tu.z0 > M.z + s.hb) return;
+    take(s.y0);
+  });
+  if (CANT.grid && CANT.hits) CANT.hits([tu.x0, tu.x1, tu.z0, tu.z1, y0, y1]).forEach(function (q) {
+    if (q.M !== M || q.rail || (CANT.cuts[M.n] && CANT.cuts[M.n][q.k]) || (q.x1 - q.x0) * (q.z1 - q.z0) < VC.INT_STONE_MIN) return;
+    take(q.y0);
+  });
+  if (low != null && low - tu.y - VC.INT_UNDER >= T.wall) tu.h = low - tu.y - VC.INT_UNDER;
+  return tu;
+};
 
 VC.intPlanAll = function () {
   var T = TUNE.interiors; VC.INT = { cantons: {}, keep: {} };
@@ -69,32 +118,60 @@ VC.intPlanAll = function () {
      outside sees), with, where its top is a level a person walks on (a terrace, the apron, the deck), a thin slab under
      that level over the interior (CANT.prims: drawn with the bridges) */
   var Dc = window.VOTH_CITY_CAPTURE, framed = 0;
+  /* a square slab of the stack (s) cut and drawn again as a frame outside the half-width a; returns how to put more of
+     it (a box at (px, pz), sx by sz, from py up ph), or null */
+  var frame = function (cn, M, s, a, why) {
+    var q = M.v.r[s.k]; if (!q) return null;
+    var col = Dc.cols[q[9]], fam = Dc.fams[q[1]] || 'stone', cx = q[2] + M.ox, cz = q[4] + M.oz, w = s.hb - a, h = s.y1 - s.y0;
+    if (typeof col === 'string') col = parseInt(col.replace('#', ''), 16);
+    if (cn === 'Fortress') col = 0x2a2b30;                           /* the Fortress in black (55 VC.greyscale draws its capture so) */
+    CANT.cut({ M: M, k: s.k }, why);
+    var put = function (px, pz, sx, sz, py, ph) { CANT.prims.push(['box', px, py, pz, sx, ph, sz, 0, col, fam]); };
+    put(cx, cz - (a + w / 2), s.hb * 2, w, s.y0, h); put(cx, cz + (a + w / 2), s.hb * 2, w, s.y0, h);
+    put(cx - (a + w / 2), cz, w, a * 2, s.y0, h); put(cx + (a + w / 2), cz, w, a * 2, s.y0, h);
+    put.cx = cx; put.cz = cz;
+    return put;
+  };
   Object.keys(VC.INT.cantons).forEach(function (cn) {
     var P = VC.INT.cantons[cn]; if (P.catacombs || !P.tiers || !Dc) return;
     var M = P.M, lo = P.dungeon ? P.dungeon.y0 : P.tiers[0].y0, hi = P.tiers[P.tiers.length - 1].y1;
     (M.stack || []).forEach(function (s) {
       if (s.sh !== 'box' || s.y1 <= lo + 0.05 || s.y0 >= hi - 0.05) return;
       var t = P.tiers.filter(function (tr) { return s.y0 >= tr.y0 - 0.6 && s.y0 < tr.y1; })[0] || P.tiers[0], a = t.R + T.wall;
-      if (s.hb <= a + 0.3) return;                                    /* inside the shell: the pass above has it */
-      var q = M.v.r[s.k]; if (!q) return;
-      var col = Dc.cols[q[9]], fam = Dc.fams[q[1]] || 'stone', cx = q[2] + M.ox, cz = q[4] + M.oz, w = s.hb - a, h = s.y1 - s.y0;
-      if (typeof col === 'string') col = parseInt(col.replace('#', ''), 16);
-      if (cn === 'Fortress') col = 0x2a2b30;                           /* the Fortress in black (55 VC.greyscale draws its capture so) */
-      CANT.cut({ M: M, k: s.k }, 'a course through the storeys');
-      var put = function (px, pz, sx, sz, py, ph) { CANT.prims.push(['box', px, py, pz, sx, ph, sz, 0, col, fam]); };
-      put(cx, cz - (a + w / 2), s.hb * 2, w, s.y0, h); put(cx, cz + (a + w / 2), s.hb * 2, w, s.y0, h);
-      put(cx - (a + w / 2), cz, w, a * 2, s.y0, h); put(cx + (a + w / 2), cz, w, a * 2, s.y0, h);
+      if (s.hb <= a + 0.3) {
+        /* inside the shell (the pass above does not see the stack): a slab the stack itself buries (its top under the
+           stack's top at its edge: the Arena's, under its deck) hung in the top storey as a false ceiling, and goes; one
+           that reaches the surface stays, and the storey under it stops short of it (VC.intStoneOver) */
+        if (s.y1 < CANT.stackTop(M, M.x + Math.max(0, s.hb - 1), M.z) - 0.3) { CANT.cut({ M: M, k: s.k }, 'inside the hollowed canton'); opened++; }
+        return;
+      }
+      var put = frame(cn, M, s, a, 'a course through the storeys'); if (!put) return;
       if (M.levels.some(function (l) { return Math.abs(l.y - s.y1) < 0.6; })) {
         /* less the holes cut in that level (the stair well, the light wells) */
         var holes = (CANT.holes[cn] || []).filter(function (hh) { return Math.abs(hh[4] - s.y1) < 0.8; });
-        CANT.rectMinus([cx - a, cx + a, cz - a, cz + a], holes).forEach(function (rq) { put((rq[0] + rq[1]) / 2, (rq[2] + rq[3]) / 2, rq[1] - rq[0], rq[3] - rq[2], s.y1 - 0.2, 0.2); });
+        CANT.rectMinus([put.cx - a, put.cx + a, put.cz - a, put.cz + a], holes).forEach(function (rq) { put((rq[0] + rq[1]) / 2, (rq[2] + rq[3]) / 2, rq[1] - rq[0], rq[3] - rq[2], s.y1 - 0.2, 0.2); });
       }
       framed++;
     });
   });
+  /* the catacombs (the as-built review of 2026-12-07: the Ancestry's stone 2 m over its galleries' floors, 2.6 m under
+     their ceilings): the spiral's core is a stack of square steps, and the catacombs are cut into the lowest of them at
+     the apron's level. Each step that lies through them is cut and drawn again as a frame outside their reach (its riser
+     and its tread stay as they were), provided the first step above them is wide enough to roof them */
+  var stepped = 0;
+  Object.keys(VC.INT.cantons).forEach(function (cn) {
+    var P = VC.INT.cantons[cn]; if (!P.catacombs || !Dc || !P.rooms.length) return;
+    var M = P.M, y0 = P.rooms[0].y, y1 = y0 + P.rooms[0].h + VC.INT_UNDER, reach = 0;
+    P.rooms.concat(P.halls).forEach(function (r) { reach = Math.max(reach, Math.abs(r.x0 - M.x), Math.abs(r.x1 - M.x), Math.abs(r.z0 - M.z), Math.abs(r.z1 - M.z)); });
+    var a = reach + T.wallT / 2 + 0.3, steps = (M.stack || []).filter(function (s) { return s.sh === 'box'; });
+    var roof = steps.filter(function (s) { return s.y0 >= y1 - 0.05; }).sort(function (p, q) { return p.y0 - q.y0; })[0];
+    P.roof = roof ? { k: roof.k, y: roof.y0, hb: roof.hb, a: a } : null;
+    if (!roof || roof.hb < a + 0.3) return;
+    steps.forEach(function (s) { if (s.y1 <= y0 + 0.3 || s.y0 >= y1 - 0.05 || s.hb <= a + 0.3) return; if (frame(cn, M, s, a, 'a step through the catacombs')) stepped++; });
+  });
   var n = 0, r = 0; for (var k in VC.INT.cantons) { n++; r += VC.INT.cantons[k].rooms.length; }
   var bpTxt = Object.keys(VC.INT.cantons).filter(function (k) { return VC.INT.cantons[k].bpLog; }).map(function (k) { return '; the ' + k + ' from its blueprint: ' + VC.INT.cantons[k].bpLog.summary; }).join('');
-  return n + ' canton interiors, ' + r + ' rooms; ' + opened + ' buried pieces taken out; ' + framed + ' stone courses through the storeys framed' + bpTxt;
+  return n + ' canton interiors, ' + r + ' rooms; ' + opened + ' buried pieces taken out; ' + framed + ' stone courses through the storeys framed' + (stepped ? ', ' + stepped + ' steps through the catacombs' : '') + bpTxt;
 };
 
 /* ---------------------------------------------------------------- a tiered canton */
@@ -111,6 +188,10 @@ VC.intPlanTiered = function (M) {
     var lo = L[k], hi = L[k + 1]; if (!lo.ri) continue;
     var R = lo.ri * 0.86 - T.wall, H = hi.y - lo.y, ns = sp && k === sp.tier ? sp.storeys : Math.max(1, Math.floor(H / sMin)), hs = H / ns, st = [];
     for (var j = 0; j < ns; j++) st.push({ j: j, y: lo.y + j * hs, h: hs - T.slab });
+    /* the tier's top storey stops under what the canton's stone leaves hanging in it (VC.intStoneOver: the next tier's
+       foot, the foot of what stands on the deck) */
+    var tp = st[ns - 1], ov = VC.intStoneOver(M, R, tp.y + 2.2, tp.y + tp.h + 0.35);
+    if (ov && ov.y - tp.y - VC.INT_UNDER < tp.h) { tp.h = ov.y - tp.y - VC.INT_UNDER; tp.under = ov; }
     tiers.push({ k: k, y0: lo.y, y1: hi.y, R: R, storeys: st });
   }
   if (!tiers.length) return null;
@@ -134,7 +215,12 @@ VC.intPlanTiered = function (M) {
      the ground storey, below the apron, in the first tier's walls, reached by the core's stair only; its rooms are
      TUNE.interiors.dungeon's (cells, guard rooms), drawn in darker stone. The doors and tunnels stay on the ground storey */
   var DG = T.dungeon && T.dungeon[M.n];
-  if (DG) allSt.unshift({ t: tiers[0], s: { j: -1, y: tiers[0].y0 - DG.h, h: DG.h - T.slab, dungeon: true } });
+  if (DG) {
+    /* (it lies in the base tier's stone, under the first tier's foot: it stops under that foot too) */
+    var dS = { j: -1, y: tiers[0].y0 - DG.h, h: DG.h - T.slab, dungeon: true }, dOv = VC.intStoneOver(M, tiers[0].R, dS.y + 2.2, dS.y + dS.h + 0.35);
+    if (dOv && dOv.y - dS.y - VC.INT_UNDER < dS.h) { dS.h = dOv.y - dS.y - VC.INT_UNDER; dS.under = dOv; }
+    allSt.unshift({ t: tiers[0], s: dS });
+  }
   /* the great hall (owner, 2026-10-15: the Fortress's training hall): at the far end of its arm on the first tier's ground
      storey, a square hall two storeys tall (one, when the tier has one), a railed gallery round it on the storey above */
   var GH = !GW && T.greatHall && T.greatHall[M.n], GHR = null;
@@ -186,6 +272,7 @@ VC.intPlanTiered = function (M) {
         strips.push(VC.intSideRect(cc, d, 1, A0, A0 + g, -(Lt - g), Lt - g)); strips.push(VC.intSideRect(cc, d, 1, A1 - g, A1, -(Lt - g), Lt - g));
         strips.forEach(function (q) { P.floors.push({ x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1, y: s.y, kind: 'gallery', storey: si, noceil: true }); });
         var gal = VC.intRect(cc, d, A0, A1, Lt, s.y, s.h, 'gallery'); gal.storey = si; gal.arm = ai; gal.d = d; gal.nowalls = true; gal.nofloor = true; gal.great = true; P.halls.push(gal);
+        gal.ring = strips.map(function (q) { return { x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1 }; });   /* what of the record is floor: the ring, not the void it stands round */
         VC.intRails(P, cc, d, A0 + g, A1 - g, Lt - g, s.y, si);
       }
       /* rooms along both sides */
@@ -417,7 +504,10 @@ VC.intWalls = function (P) {
       /* a tunnel's mouth (its end at its door) stays open */
       if (o.kind === 'tunnel' && (P.doorsOut || CANT.doors).concat(P.suite ? P.suite.exits : []).some(function (D) { return D.id === o.door && (q[1] === q[3] ? Math.abs(q[1] - D.z) < 1.5 : Math.abs(q[0] - D.x) < 1.5); })) return;
       line(q[0], q[1], q[2], q[3], si, o.y, o.h, o, ds, o.kind); });
-    if (!o.nofloor) F.push({ x0: o.x0, x1: o.x1, z0: o.z0, z1: o.z1, y: o.y, kind: o.kind, storey: si, h: o.great ? o.h : undefined, noceil: !!o.noceil });
+    /* a tunnel or a passage lower than its storey has its ceiling on its own walls' tops (it was laid at the storey's
+       height, 1 to 3.8 m over the walls: the as-built review of 2026-12-07, "ceilings over the records") */
+    var So = P.storeys[si] || P.storeys[0], low = !o.great && (o.kind === 'tunnel' || o.kind === 'passage') && o.h != null && !!So && o.y + o.h < So.y + So.h - 0.05;
+    if (!o.nofloor) F.push({ x0: o.x0, x1: o.x1, z0: o.z0, z1: o.z1, y: o.y, kind: o.kind, storey: si, h: o.great || low ? o.h : undefined, low: low || undefined, noceil: !!o.noceil });
   });
   /* the core: its floor round the well (whole on the ground storey, whose ceiling still has the well cut out: the stair
      rises through it), its four walls opened onto the halls */
@@ -427,11 +517,24 @@ VC.intWalls = function (P) {
     if (S.i === 0) { F.push({ x0: c.x - h, x1: c.x + h, z0: c.z - h, z1: c.z + h, y: S.y, kind: 'core', storey: S.i, noceil: true }); ring.forEach(function (q) { P.extraCeilings.push({ x0: q[0], x1: q[1], z0: q[2], z1: q[3], y: S.y + S.h, storey: S.i }); }); }
     else ring.forEach(function (q) { F.push({ x0: q[0], x1: q[1], z0: q[2], z1: q[3], y: S.y, kind: 'core', storey: S.i }); });
     var self = open(S.i).filter(function (o) { return o.x0 === c.x - h && o.z0 === c.z - h; })[0];
-    [[c.x - h, c.z - h, c.x + h, c.z - h], [c.x - h, c.z + h, c.x + h, c.z + h], [c.x - h, c.z - h, c.x - h, c.z + h], [c.x + h, c.z - h, c.x + h, c.z + h]].forEach(function (q) { line(q[0], q[1], q[2], q[3], S.i, S.y, S.h, self, [], 'core'); });
+    /* (cut at the doors that open onto the core: the blueprint's rooms beside it had their doorways walled up again by
+       the core's own wall, 0.3 m inside the door line; the as-built review of 2026-12-07) */
+    var dsc = roomDoors.filter(function (d) { return d.storey === S.i; });
+    [[c.x - h, c.z - h, c.x + h, c.z - h], [c.x - h, c.z + h, c.x + h, c.z + h], [c.x - h, c.z - h, c.x - h, c.z + h], [c.x + h, c.z - h, c.x + h, c.z + h]].forEach(function (q) { line(q[0], q[1], q[2], q[3], S.i, S.y, S.h, self, dsc, 'core'); });
   });
   /* the ceilings: every floor but the landings and the gallery strips, at its storey's height (a great hall's at its own,
      two storeys up), plus the atria's and the core's (above) */
-  P.ceilings = F.filter(function (f) { return f.kind !== 'landing' && f.kind !== 'keep' && !f.noceil; }).map(function (f) { var S = P.storeys[f.storey] || P.storeys[0]; return { x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y: f.h != null ? f.y + f.h : S.y + S.h, storey: f.storey }; }).concat(P.extraCeilings);
+  P.ceilings = [];
+  F.forEach(function (f) {
+    if (f.kind === 'landing' || f.kind === 'keep' || f.noceil) return;
+    var S = P.storeys[f.storey] || P.storeys[0], y = f.h != null ? f.y + f.h : S.y + S.h;
+    if (!f.low) { P.ceilings.push({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y: y, storey: f.storey }); return; }
+    /* a low tunnel's: not where it runs into a taller hall or the core (their own ceilings roof that) */
+    var tall = P.halls.filter(function (q) { return q.storey === f.storey && !q.nofloor && q.y + q.h > y + 0.05; }).map(function (q) { return [q.x0, q.x1, q.z0, q.z1]; });
+    tall.push([c.x - h, c.x + h, c.z - h, c.z + h]);
+    CANT.rectMinus([f.x0, f.x1, f.z0, f.z1], tall).forEach(function (q) { if (q[1] - q[0] > 0.05 && q[3] - q[2] > 0.05) P.ceilings.push({ x0: q[0], x1: q[1], z0: q[2], z1: q[3], y: y, storey: f.storey }); });
+  });
+  P.ceilings = P.ceilings.concat(P.extraCeilings);
   /* the shell: each tier's outer wall, inside its stone, round the storeys (the walker's, VC.intWalk), opened at the tunnels */
   P.shell = [];
   P.tiers.forEach(function (tr) {

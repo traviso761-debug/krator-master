@@ -12,6 +12,64 @@ The run: page ready in about 4 minutes, no page errors; 11 units, 5,637 records 
 furniture batches (33 M triangles) for walls and ran the browser out of memory; once past that, the walk had no links between
 the open spaces and counted 5,378 records cut off.
 
+## The rerun (2026-12-08), after the fixes
+
+The faults below were fixed in the interiors' fragments (`targets/voth-city` 40, 40b, 40d, 40e, 56; `README.md`, "Decoration
+stands on a wall's face" and the bullets after it), the page rebuilt, and the tool run again on it (the same command;
+`FINDINGS.md` and `findings.json` are this rerun's). 5,611 records, 4,362 findings (13,581 before), 21 minutes on the arc lane.
+
+| Finding | 12-07 | 12-08 | What is left |
+|---|---|---|---|
+| door not opened | 5,135 | 5 | five doors onto tall rooms' galleries (the throne room's balcony, the foyer's gallery) |
+| door into a wall / the wrong room | 1 | 1 | `Palace.bp9.44`'s door opens into the judgment hall's void |
+| reach: cut off | 3,179 | 28 | the Palace's islands (below) |
+| ceiling under the record | 907 | 1 | a foyer gallery strip under the second grand flight: true to the plan |
+| ceiling over the record | 31 | 1 | a Temple tunnel where a taller hall crosses it |
+| floor off the record | 8 | 8 | the terrace exits across their garden bands (7: not fixed), the Arena's ground (1) |
+| overlap | 706 | 486 | the core records (the tool's), and a gallery's strips inside the tall room they hang in |
+| shell inside the record | 130 | 32 | |
+| walls above the record | 64 | 57 | |
+| unclaimed, enclosed | 3,420 | 3,449 | the stone masses: by design |
+
+`sparse/*` findings (294) are a kind the tool has gained since 12-07: rooms it reads as thinly furnished. Not compared.
+
+- **Section 0, the Ancestry's 53 rooms with no door: not sealed tombs.** Seven were the galleries' furnished room copies
+  (a great hall or gallery is a hall record and a room record of the same rect, the room carrying the furniture and no
+  door, by design) and 46 were the tombs that open onto them. The adapter now reads a copy and its hall as one record.
+  All 54 of the Ancestry's records are reached.
+- **Section 1, the dado band**: every wall-fixed piece is now laid on the face of a wall that stands there, and stops at
+  an opening. The band, and the tapestries, nooks, torches and banners with it, had been drawn on the wall's centre line:
+  inside the wall, seen only in the door gaps. The builder checks it at load (`KBUILDCHECK['decor-gaps'].voth`: 7,103
+  doorways, 0 bad). The blueprint rooms' outer doors (the wall 0.3 m inside the door line) were the core's own wall,
+  never cut at the doors onto the core: cut now.
+- **Section 2, heights**: the records were right and the drawing wrong in most (a tunnel's or passage's ceiling laid at
+  its storey's height; the stone of the tier above standing about 1 m into each tier's top storey, the Ancestry's steps
+  2.6 m into its galleries). A tier's top storey now stops 0.37 m under the stone over it, and the Ancestry's two steps are
+  framed outside the catacombs (the galleries stand their full 4.6 m). **"The Palace's upper storeys, floor 1.5 m over
+  the record" was not the suites' storeys**: it is the terrace exits (y 55.71 against 54.19), whose tunnels run out
+  across raised garden bands that are not cut for them. Not fixed: see "Left". `KBUILDCHECK['storey-y'].voth`: 12,297
+  checked, 8 bad, those exits.
+- **Section 3, overlaps**: a gallery is recorded as its ring of strips (the Temple's sanctuary and its three storeys'
+  halls no longer claim the same 4,160 m²: a strip overlaps the tall room it hangs in by its own 208 m²), and the
+  blueprint's rooms give way to the halls, stairs and tall rooms laid before them.
+
+**Left, each a gap in the plan that wants a design call** (`KNOWN_ISSUES.md`, "The cantons' interiors"):
+- the eight terrace exits (the Palace's five on storey 8 and one on storey 11, the Temple's two) run 40 m and more out across raised garden bands that
+  stand 1.52 m over their floors: the band's stone stands in the tunnel, a step no walker takes, so these exits are
+  barred. Shorten them to the tier's face, cut a path through the bands, or step them up: the owner's call;
+- 28 Palace records with no way in: the "Loggia of the Ruler" and the gallery beside it on storeys 12, 13, 15 and 17
+  (14), the throne room's two long balconies on storeys 9 and 10 with the four rooms whose only door is onto them (8),
+  the judgment hall's far gallery strip and `Palace.bp9.44` (2), three corridor slivers on storeys 5 to 7 and the "Secret
+  Stair foot" (4);
+- five doors onto tall rooms' galleries are not cut in the tall room's wall (one full-height box, cut only at its base
+  storey's doors);
+- no door has a lintel: a door cuts its wall to the wall's full height.
+
+`verify.py dist/voth-city.html --assert` passes all but the embassies (4 of 6, as before: `HANDOFF.md`, "Still failing");
+every canton walks from its dock to its top deck, the Arena and the Fortress included. The page is 10.36 MB.
+
+What follows is the review of 2026-12-07 as written, kept for the record.
+
 ## 0. Can a walker get in? Nine cantons, yes
 
 **Every record of the Arena, Arsenal, Foreign, Fortress, Granary, Guild, Market and Port cantons is reached**, and of the
