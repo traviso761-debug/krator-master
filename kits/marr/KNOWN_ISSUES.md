@@ -3,3 +3,9 @@
 - **City Assembly (`settlements/marr`):** Per owner instructions, only the kit (`kits/marr` + `kits/iziz-vernacular/src/73d-vern-docks.js`) is built in this pass; the full 20,000-soul city target (`settlements/marr`) is deferred to the city build pass.
 - **Hollow Interiors (`kits/interiors/sets/marr.js`):** Buildings use `vnBody` so they are ready for hollow interiors when a `marr` interior furnishing set is added; on the kit sheet `VERN.interiors` is `false` so all exteriors render solid with room-card backed glazing.
 - **The Order's chapterhouse (`mar_hall_chapter`, `dist/marr-halls.html`):** shown on its own page only; it is not placed in the city (`targets/city`) until core/hall's C5 (PLAN-CHAPTERHOUSES.md section 4). The ranges' hipped roofs meet as the drawer sets them (each range its own hip, the hips crossing at the corners) rather than as one mitred roof; the street-front iron gallery's little tile roof tucks under the ranges' eaves. Marr has no catalog culture, so the chapter's strongbox is Iziz's (`iziz_vassal_strongbox`); the desks and the radio console are the Order's (Oidong). The citrus in the court's urns are plain spheres (no flora socket on the sheet).
+- **The halls target and the plain kit build each rewrite `build-inputs.json` with only their own record** (the halls target,
+  19055fc12, does not share the record): whichever runs last leaves the other UNRECORDED (found by the 2026-12-07 integration
+  round). The halls page was also missing from `page-packs.json`, so the build refused; that part is fixed (`page_pack.py
+  record-drawn`, be1e6c0e0 on the integration line). The record clash is open, the halls target's owner's to fix. Check every
+  kit given a `--target` or `--halls` page that round (kits/xanadu `--halls`/`--temples`, kits/highlands `--halls`,
+  kits/iziz-vernacular `--halls`, kits/talia `--target keepwell`): its record must survive the plain build.

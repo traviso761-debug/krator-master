@@ -382,3 +382,54 @@ the walls as 0.3 m blocks gapped at their door openings, each stair as a strip, 
 only if a walker can climb it once the walls are in; bodies it cannot serve are listed in `elevated`). `instantiate(..., { walk: KWALK })` does it in the call.
 `opts.doorBlocks` fills every door opening with blocks (a SHUT door) and hands them to `opts.onBlock(recs, { door, wall, building, room, kind })`;
 `KWALK.setBlock(recs, false)` opens that doorway, `true` shuts it. Tested over every set item by `kits/interiors/tests/test-walk.js`.
+
+## Pitfalls (sweep 2026-12-07)
+
+**Before changing anything here, run `python tools/reach.py <file>`.** `src/30-programs.js` and `sets/post-apoc.js` each reach
+99 builds (546 pages). A fix that fits in the kit that needs it (its own floor geometry, its own programme) belongs there.
+
+**The planner's door and stair rules** (section 7; an afternoon of failing stairs on Xanadu's modular houses):
+- an outside door must be `to: 'street'` to cut the wall (`to: 'yard'` is never planned);
+- a stair is not placed within 1.6 m of a street door at k = 0;
+- a stair runs along a wall both storeys' inner polygons share, so a stepped (terrace) house steps in depth only, and every
+  level's plan polygon takes the top storey's width;
+- a ground-storey door left out of `doors` is not a street door to the planner, which may run a stair across it (the
+  Flashing Eye's `g.mule` stair).
+
+**A doorway fixture at a planned door seals it**: the audit fails, the furnisher retries the whole type, and a tool that
+records pieces reads another attempt's (494 "piece outside its room" on the Flashing Eye). A door record a wall takes must
+replace the fixture (759e55116 on `claude/monastery-asbuilt-fixes-8f96c0`).
+
+**Fixtures are the drawn footprint plus the walker's margin**: fixture = drawn footprint + (walker radius − placer agent). A
+column's 0.7 m fixture under an 0.84 m drawn plinth let Godot's walker (capsule 0.30 m against the agent's 0.25 m) step onto
+the plinth and catch on the shaft (Longsong's Hall of Pillars; the fix makes it 1.04 m). Check bay columns, stairs and basins
+in every big room.
+
+**Programmes that need culture pieces**: `bath` requires a bathtub, toilet and washbasin, which only the ancient, voth and
+fleet-born catalog files have, so a Xanadu or Qiblai bath stays empty. A kit can swap its own programme in for a kind:
+set `IX.PROGRAMS[kind]` around `furnishRoom` / `buildRoom` / `audit` and restore it in a `finally` (the audit's determinism
+check furnishes again, so it runs inside the swap; `qnWithCaps` in `kits/qiblai/src/89q5f-qb-furnish.js`, on the monastery
+branch).
+
+**Instance ids against type ids**: `IX.sets.instantiate` prefixes room ids with the instance (`iziz.<key>.<n>.`) while a
+plan's stair records keep the type's (`local.<type>.`). A tool matching plan ids across instances (`IX.life.nav({stairs})`
+takes the same ids) must match a stair's room by the id's end.
+
+**Life nav needs stairs**: `kits/ancients-interiors`' plates end a bar in a `core` room but record no stair between storeys,
+and the cores of successive storeys do not stand over each other, so the upper storeys are cut off (kits/ancients
+`KNOWN_ISSUES.md`).
+
+**Records follow the builder's outline**: rooms typed as rectangles beside a builder that draws polygons leave space no room
+claims (the Pleasure Dome's hall and bath court). Check the records against the builder's own footprints, not the bounding
+box.
+
+**Interiors behind a query switch**: the Highlands (`?interiors=1`), Drum, Torus and Erewhon draw rooms only when asked. A
+tool that opens the page without the switch reads 0 rooms.
+
+**What a tool can hook**: core/furnish's `interior()` goes through `IX.sets.furnish` (`50-core-furnish.js`), so wrapping
+`furnishRoom`, `planBuilding`, `sets.furnish` and `sets.instantiate` before the page runs sees every KFURN-furnished set
+(Dalab, Highlands) with no page change. `AI.furnishPlan` (kits/ancients-interiors) does not call `furnishRoom`: read its
+pieces from the page's core/tags registry (class `furniture`, `tags.room`, `at`).
+
+**`core_test.js` needs `dist/interiors-core.js`**, which a fresh worktree lacks (LFS or unbuilt): build kits/interiors
+first, or run the test on a concatenated copy.

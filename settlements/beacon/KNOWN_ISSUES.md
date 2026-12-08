@@ -71,3 +71,14 @@ Still the page's, or waiting:
   saddle and the spur at 1:1 wait for the region (B7). The view "Over the Rift from above the fort" shows the problem: the
   spur falls gently for its first 4 km, so at dusk the Rift reads only as the far land's band on the horizon, not as a
   scarp under the lamp.
+
+## The page cap and the load (sweep 2026-12-07)
+
+- **The page rebuilt at 16.04-16.06 MB, over its 16 MB cap** (`tools/build.py` refuses it; the committed page was restored in the
+  branches that hit it). Cause: about 80 KB of shared growth from the 12-06/07 merges (the props, Qiblai modular and shrine
+  fragments reach every `--kit` world that takes `kits/qiblai/src` whole), not a Beacon change. Fixed by Beacon's page-pack
+  record in `page-packs.json` (759e55116, merged f475bfa7b on the integration line): 11.0-11.2 MB, GPU verify passed. Not on
+  `main` yet. Other `--kit` worlds near their caps that take a kit's `src/` whole: Thalaba 16.50 MB (its own cap is higher),
+  Tempest 15.8 MB, the Flashing Eye 15.96 MB, Gihon, Kirstabal.
+- **"require is not defined" at load**: QMOD without core/modhouse in kit.json (`kits/qiblai/KNOWN_ISSUES.md`; fixed by 759e55116,
+  not on `main` yet).

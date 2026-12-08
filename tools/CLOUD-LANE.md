@@ -117,3 +117,10 @@ harness is exactly as it was: two local lanes.
 About $0.99 an hour while the instance runs, busy or idle. Stop it when the queue is empty:
 `vastai stop instance 60132164` (the disk, the repo copy and the LFS store are kept; `destroy` loses them). After a
 start, `harness.py cloud status` checks it; the SSH port can change, then `cloud on` again with the new one.
+
+**When vast.ai misbehaves** (the coordinator, 2026-12-07):
+- A stopped machine's restart is queued when its GPUs are rented to someone else, and may never start.
+- A new rental can sit "loading" with "Secrets fetch failed (HTTP 404)": a host fault. Stop it after about 15 minutes and rent
+  another.
+- `create instance` can return `success: false` with a contract number: check `show instance` before renting again.
+- Stopped machines bill their storage, which can run the credit down to $0, and that blocks every start.
