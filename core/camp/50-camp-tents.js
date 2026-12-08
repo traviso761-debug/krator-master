@@ -33,7 +33,8 @@
     trade: {kind: 'trade', work: {role: 'trader', n: 1}}, guard: {kind: 'trade', work: {role: 'guard', n: 2}},
     mess: {kind: 'dwelling', work: {role: 'cook', n: 2}}, stable: {kind: 'pen', work: {role: 'herder', n: 1}}, latrine: {kind: 'pen'}
   };
-  T.TRADES = {smith: {kind: 'trade', work: 'smith'}, hide: {kind: 'trade', work: 'hidemaker'}, seer: {kind: 'shrine', work: 'shaman'}, weaver: {kind: 'trade', work: 'weaver'}};
+  T.TRADES = {smith: {kind: 'trade', work: 'smith'}, hide: {kind: 'trade', work: 'hidemaker'}, seer: {kind: 'shrine', work: 'shaman'}, weaver: {kind: 'trade', work: 'weaver'},
+    gold: {kind: 'trade', work: 'prospector'}};   /* the Golden Tears' gold room (kits/tents 33-tn-table.js 'gold', its room tears_gold_room): the clean-up's chest and the weigh stand */
   /* the yard a role works in, metres added round its box when it is pitched (its gear stands there) */
   T.YARD = {workshop: 3, trade: 1, mess: 2.5, stable: 1, chief: 2, supply: 1.5, guard: 1.5};
   T.FORM_SIZES = {ridge: 'sml', bell: 'sml', yurt: 'sml', cone: 'sml', black: 'ml', marquee: 'ml', wedge: 'sm', fly: 'ml', awning: 'm', roundend: 'ml', wagon: 'm', screen: 's'};

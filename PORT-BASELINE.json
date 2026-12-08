@@ -1969,8 +1969,8 @@
    "sha256": "94080611abd4b866f5b8b8cc85e9967b4e305131551eeeb2a131ae402b226394"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3349214,
-   "sha256": "beec3e7cc57f5d4eb911a5042833fcf419ee4c62d36bd8e51bdf4afb774a2f51"
+   "bytes": 3349400,
+   "sha256": "21b6b0bda9b715db61ddc400f47f433aa880135c0d6b9f24c04871bc84c441f1"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1590220,
@@ -2277,8 +2277,8 @@
    "sha256": "2da61e22d012ca67152f3f5dc10148888702fc3b307efbb903a720d1fec17a05"
   },
   "settlements/mirabilis/dist/mirabilis.html": {
-   "bytes": 3758132,
-   "sha256": "756fb201c52aef43067bc1de5477acfe5dd7cffdeeea47c93c92f96c07d1d6cf"
+   "bytes": 3758318,
+   "sha256": "787b52c4ee441b294b4a0c770d0435313e43721aed47b4d60addf670b9be1843"
   },
   "settlements/mungo/dist/mungo.html": {
    "bytes": 6038590,
