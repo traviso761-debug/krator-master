@@ -858,7 +858,7 @@
     "core/water/ext/57-core-water-audit.js": "45a65bf64563834dbc85ea7440542e02d1da41d0e893943c7c31213f25510e39",
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
-    "kits/ancients/KNOWN_ISSUES.md": "f3e8947a9e315177f199e287eaa2127c27e1a2c9b233a4cfbf62d1ff40df831a",
+    "kits/ancients/KNOWN_ISSUES.md": "cf0f51f6bb51f1243ffb68d793c44032005db8da07efbc25db9b6f3f472586ba",
     "kits/ancients/PORT.md": "51c24abdc992778e28f362844efb9bac5dd9fe3c9c2e1b5de0f97c5aa788faec",
     "kits/ancients/build.py": "0b859b90fb44a3c08d89b20a32d8ab05b90366c60de8ede601145eb69e2cfe95",
     "kits/ancients/kit_bundle.py": "f05f5f636336d24e0442e37822851d576f782ef60fba1c45401d9b736fb940c9",
@@ -1127,7 +1127,7 @@
     "kits/ancients/targets/stonebow/91z-views.js": "6cd839bed8bef5845efee2d332db83095f85107e1b550e049dc9ef71f689893c",
     "kits/ancients/targets/stonebow/92z1-stonebow-api.js": "272ba9236dfda7ecf8d9905e1f7f0466b8cd201025ab2bd83f0813b25a4b627c",
     "kits/ancients/targets/stonebow/test-stonebow.js": "6a78622af5d62d26029a6018e5612ba255ec7f557745a6c203e300f6c7b7915f",
-    "kits/ancients/targets/strongbow-today/89z-rows.js": "27a5ec0fae3c9b8dca2dba2870a4681dcda231e23dc46e77f813dd69aed5100c",
+    "kits/ancients/targets/strongbow-today/89z-rows.js": "1b649d61edce35d26026b8c8492638dd2eaaed5785510d4210327498218c0f13",
     "kits/ancients/targets/strongbow-today/91z-views.js": "23a63a41561e09d0b467c2c3dcfa580c62d187a7b980a9e9483eee0dbd0feb6a",
     "kits/ancients/targets/strongbow/89z-rows.js": "c9821873798772fd25590424ae33b99144c85cbd14329d66db453a95d17e239c",
     "kits/ancients/targets/strongbow/8aw0-strongbow-plan.js": "95f169e5d394f536d0d79073fcfd0ac64bbfe29771ec2e99f5748d4ef9d0b503",
@@ -1175,7 +1175,8 @@
     "kits/tents/tents_bundle.py": "f5134fbb3955697e4fe0b7751472efd64a20397276d56fd6a39f0ae6b3831858",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "biomes/catch/src": "34bfb62e51dcdd0c64f60f266ed3d78b5a58b63a26b9a87e5b808816fd3784ff",

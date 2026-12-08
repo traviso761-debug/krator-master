@@ -1,5 +1,28 @@
 # Drum (Voth's vassal city), as built: review (2026-12-07)
 
+## Status after the fixes (2026-12-08, branch `claude/asbuilt-arcologies-f98e9e`)
+
+Rerun of the same tool (`claude/longsong-asbuilt` 338f400b1, adapter `drum`, `--no-png`) on the page built with the fixes; `FINDINGS.md`
+and `findings.json` here are that rerun. The rerun's tool also runs the reach check (R), which the first run did not.
+
+| finding | before | after |
+|---|---|---|
+| door: not opened | 743 | 73 |
+| door: into a wall | 450 | 173 |
+| door: onto unclaimed | 220 | 635 (the doors now cut open onto the porches and lanes the tool does not claim: section 3's 220 "onto unclaimed", grown) |
+| piece over a void | 565 | 245 |
+| height: floor / no floor | 63 / 79 | 30 / 46 |
+| reach: cut off | (not run) | 246 |
+
+- **Section 1, doors: fixed for most.** `kits/post-apoc/src/91g-door-cut.js` cuts the merged shell at every planned door after
+  `place()` (1,834 of 1,894 doors cut; 60 kept where a cut would leave the wall in pieces). Still open: 73 "not opened" and 173
+  "into a wall", up to nine in each of the town's blocks, none of them one kind of building.
+- **Section 2, the twin silos' upper rooms: fixed.** The mezzanine is drawn at the record's floor (`42-lg-dwell.js`); no height
+  finding and no piece over nothing left in `lg-twinsilo`. The build checks it (`KBUILDCHECK['storey-y']['post-apoc']`).
+- **Section 2, the tank pods: partly.** A floor is drawn in the pod (`40-dw-small.js`); 153 pieces still over nothing (289
+  before) and 29 floor findings: open.
+- **Section 2, the shamans' domes; section 3: open** (unchanged; the 12 cages' antechambers still unfurnished).
+
 `tools/asbuilt` (adapter `drum`) on `settlements/drum/dist/drum.html?interiors=1` (origin/main 9280ab8dd): the interiors sets
 Xanadu's interiors plan and furnish on the vernacular buildings (kept by `xanadu.init.js`), and the stage-4 landmarks as units
 with no rooms (`DRUM_CUTAWAY_UNITS`: the arcology, the garrison and ordinator fortresses, the gladiatorial arena), read for

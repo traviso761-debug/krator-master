@@ -1541,12 +1541,12 @@
    "sha256": "d0c8a09c9a924fb2cf168c5409c6564419e7c896d1c3f9c0ba21e689aaa63858"
   },
   "kits/ancients/dist/strongbow-today.html": {
-   "bytes": 2375768,
-   "sha256": "a2bd86686cc42a7be5368c8d6e459ec1e356c39f272f6e38e5a77784f8287664"
+   "bytes": 2379391,
+   "sha256": "4de76acd5bcc82463a3d0127d3f4d0af139bbe26e6e8832bccba0879c5c6ed13"
   },
   "kits/ancients/dist/strongbow.html": {
-   "bytes": 878524,
-   "sha256": "8cdbf0d3fbb86a759731c96b5a3b684b1d9bc51c35062e967fe98d7164c777de"
+   "bytes": 880055,
+   "sha256": "3163d8c02a1b41ed5e034ebd6ba3bef0ebdbf614ae1583b50b1570397d92f079"
   },
   "kits/ancients/dist/tethis.html": {
    "bytes": 727161,
@@ -1933,16 +1933,16 @@
    "sha256": "decdbf689f4cb45cef0e0847dd83fd0356a6883a5f312242be60542f44faf7b5"
   },
   "kits/post-apoc/dist/post-apoc.html": {
-   "bytes": 8348625,
-   "sha256": "6ae2a0cd412c601af8d942e4843a3ed895a4c388bf1de8875a82db0880a30e4c"
+   "bytes": 8362014,
+   "sha256": "b460e3fabef46334c62b5d0bb263cfd296ba799b976b606b9c0e31b480deb44c"
   },
   "kits/post-apoc/sockets-example/sockets-example.html": {
    "bytes": 428397,
    "sha256": "e9a214ab1627ef8a13d306831bc6db5d8c9355ae5695c3dca4e95add44474a43"
   },
   "kits/pylon/dist/pylon.html": {
-   "bytes": 3480030,
-   "sha256": "c5160d247ffa0d7100b69f8fcda3b0e915039c5ae507c7b738377c00d09d7577"
+   "bytes": 3493471,
+   "sha256": "14a4e32343b98f3d80227b3345bfc5439eea3a56b33255f39291ff1d1e20dd4a"
   },
   "kits/qiblai/dist/qiblai.html": {
    "bytes": 5249811,
@@ -1989,8 +1989,8 @@
    "sha256": "5dfc40cef5b703b5aa36621a7a1d52a02dfd1ae3503f771fbb75d59147ce4928"
   },
   "kits/sw-arcology/dist/sw-arcology.html": {
-   "bytes": 8199571,
-   "sha256": "01eace64b76e57815682b207980a2329fcaabf74b0e2d67bc46fe08a96068aac"
+   "bytes": 8199804,
+   "sha256": "c684513de87fbfa53d9e2504b6ea2474c98de854718161535b5f02dacb05f110"
   },
   "kits/tabisti/dist/tabisti.html": {
    "bytes": 1407918,
@@ -2181,8 +2181,8 @@
    "sha256": "58df4029f45dae0f1e3d243458f925190b91d71f9d3040873c59b32c10a64e9b"
   },
   "settlements/drum/dist/drum.html": {
-   "bytes": 4344791,
-   "sha256": "0e4bfa34ba2b5e4ebdca851c5b7ab9eb84617755a7bc5f1d1ccb7ddbf8be20dd"
+   "bytes": 4358232,
+   "sha256": "eb3b8335320c524ea06999c01b62143b3c816c2dfefab00e1376f785b8e66c7b"
   },
   "settlements/eternian-canal/dist/eternian-canal.html": {
    "bytes": 4068252,
@@ -2221,12 +2221,12 @@
    "sha256": "70434f78b6c1503c5896fafc61e95b5c26d9245487d5c6beea0e4d7157b04366"
   },
   "settlements/hook/dist/hook-site.html": {
-   "bytes": 8139921,
-   "sha256": "774adf91b27cee244703fdf3578b49b0f0ce06b2958efc225ecc8d6285f2206d"
+   "bytes": 8153380,
+   "sha256": "3c3d9602596b5dd8cc9444f7de9be7495c61adb5a1cf55611141259ae1d22f60"
   },
   "settlements/hook/dist/hook.html": {
-   "bytes": 8032821,
-   "sha256": "59d8db0fead6be34cd06879ad7b7776e26edc1b8c334ad6abe75da62e69e51ca"
+   "bytes": 8046280,
+   "sha256": "5f6e2172355b0e8bbb792993e6b43c94c678fa7ac44426cf250ed3527ab46e9e"
   },
   "settlements/iguana/dist/iguana.html": {
    "bytes": 8358318,
@@ -2381,8 +2381,8 @@
    "sha256": "7001b9a0aff8aaa6a1d2652793a950e9b614c9606c874098334e906af0d6742f"
   },
   "settlements/screamers/dist/screamers.html": {
-   "bytes": 14827283,
-   "sha256": "4a38cfc694cc68af03a275d95a341e0fd4aa711ca0b48df929704420bb6552f5"
+   "bytes": 14840724,
+   "sha256": "324dfc8c0fc456f3750b95f23e2fc7c45a2338d434aa6e0f45c84fbce1e9c161"
   },
   "settlements/shade/dist/shade.html": {
    "bytes": 4656605,
@@ -2405,8 +2405,8 @@
    "sha256": "decd609ed3374148325f17dd4bfb1cb347e9c1941e32248c17f916febebbd6c2"
   },
   "settlements/span/dist/span.html": {
-   "bytes": 2482210,
-   "sha256": "d0b8d9e66f929858ce9fb9e082fccf7eedbc215fc63c5c145c519aab84769425"
+   "bytes": 2495651,
+   "sha256": "4e43468131cdaca8e93c608b01c4815123ad58399eaecad1ca37b87ea34ab066"
   },
   "settlements/strongwall/dist/strongwall.html": {
    "bytes": 10941951,
@@ -2433,8 +2433,8 @@
    "sha256": "e55eb44ae5b0bb8ea103aeb61ece942bfd2ed4ce4e319c5b8128b231f029ed69"
   },
   "settlements/torus/dist/torus.html": {
-   "bytes": 5492216,
-   "sha256": "60447f09a4583f15b43289e0a4a13d8321eaadd0bc8441395969bcfa00a27765"
+   "bytes": 5507380,
+   "sha256": "f829c4c8ecee09f244253d76ce011cb14bccd70a6235928810afd728b1f4c69c"
   },
   "settlements/tuatara/dist/tuatara.html": {
    "bytes": 8506686,

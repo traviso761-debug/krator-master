@@ -1,5 +1,28 @@
 # Strongbow today, as built: review (2026-12-07)
 
+## Status after the fixes (2026-12-08, branch `claude/asbuilt-arcologies-f98e9e`)
+
+Rerun of the same tool (338f400b1, adapter `strongbow`, `--no-png`) on the page built with the fixes; `FINDINGS.md` and
+`findings.json` here are that rerun.
+
+| finding | before | after |
+|---|---|---|
+| height: taller | 10,814 | 593 |
+| height: no ceiling | 1,280 | 174 |
+| door: not opened | 210 | 63 |
+| door: into a wall | 54 | 54 |
+| reach: cut off | (not run) | 13,450 |
+
+- **Section 2, ceilings: fixed for most.** Every room floor is drawn with an underside 0.12 m under it (`8ax4-sb-rooms.js`), so the
+  storey below has a ceiling. The build checks it (`KBUILDCHECK['floor-undersides'].strongbow`).
+- **Section 1, the ring doors: fixed.** The terrace ring buildings' doors are cut in the ring wall (`sbRoomsRingCuts` →
+  `SB_CUTS.rings` → `targets/strongbow/8aw2`); 3 ring doors remain "not opened".
+- **Section 1, the gallery doors: open.** 46 "not opened" and 48 "into a wall" on the east and west galleries' rooms (blocked
+  0.3-0.5 m past the door line). The T2 bridge door, spokes 6.0/6.1 and the rim floors (2 "into a wall"): open.
+- **Reach, 13,450 cut off:** the reach check is new in this tool; it finds nearly every room cut off, which reads as the adapter
+  giving it no links between the rooms' storeys, not as the page. Not judged here.
+- Sections 3 and 4: open.
+
 `tools/asbuilt` (adapter `strongbow`) on `kits/ancients/dist/strongbow-today.html` (origin/main 9280ab8dd): the arcology's
 interiors, `sbRoomsPlan()` (`settlements/strongbow/src/33-sb-rooms.js`, drawn by `8ax4-sb-rooms.js` in buckets the trigger
 builds all at once and pins shown). The town's interiors (`sbTownDraw`) were not read. The records place no furniture, so
