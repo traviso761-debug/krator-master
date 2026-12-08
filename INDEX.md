@@ -21,6 +21,7 @@ Every build is a folder with `src/` fragments and a `build.py`. Open a build's `
 | [`settlements/flashing-eye`](settlements/flashing-eye/INDEX.md) | 12 | 187 | 36 |  |
 | [`settlements/fleetborn-cove`](settlements/fleetborn-cove/INDEX.md) | 14 | 248 | 44 |  |
 | [`settlements/floating-city`](settlements/floating-city/INDEX.md) | 18 | 337 | 78 |  |
+| [`settlements/fulcrum`](settlements/fulcrum/INDEX.md) | 6 | 28 | 14 |  |
 | [`settlements/gihon`](settlements/gihon/INDEX.md) | 8 | 148 | 68 |  |
 | [`settlements/gila`](settlements/gila/INDEX.md) | 7 | 90 | 35 |  |
 | [`settlements/girder`](settlements/girder/INDEX.md) | 43 | 16312 | 14510 | Girder: an outlying Beast Rider village in the central-crater hyperjungle. |

@@ -1,0 +1,30 @@
+// prefix: fu
+// ================================================================= FULCRUM - host api: the page's own checks ([web])
+KHOST.cam.maxR = 2600;
+if (qs.get('night') === '1') nightSet(true);
+
+/* what verify.py --assert reads: the plan, the fill against the kit's own footprints, the water and the works */
+function fuChecks() {
+  var H = KCITY.hex, R = [], F = FU.F, S = FU.S;
+  var dims = function (k) { var d = DEFS[k]; return d ? { w: d.w, d: d.d, h: d.h } : null; };
+  var bad = H.fillCheck(S, F, { dims: dims });
+  R.push({ name: 'fill-rules', ok: bad.length === 0, detail: bad.length ? bad.slice(0, 6).join(' | ') : F.sites.length + ' sites on ' + F.combs.length + ' combs pass KCITY.hex.fillCheck against the kit’s declared footprints' });
+  var placed = REG.filter(function (r) { return r.cls === 'building'; }).length;
+  R.push({ name: 'every-site-drawn', ok: placed === F.sites.length, detail: placed + ' buildings drawn of ' + F.sites.length + ' sites' });
+  var wetS = F.sites.filter(function (s) { var d = dims(s.key); return FU.edge(s.x, s.z) < Math.max(d.w, d.d) / 2 + (s.kind === 'lot' ? 0 : 1); });
+  R.push({ name: 'no-site-on-water', ok: wetS.length === 0, detail: wetS.length ? wetS.slice(0, 5).map(function (s) { return s.id + ' ' + s.key; }).join(', ') : 'every building stands clear of the water’s edge; the nearest ' + Math.min.apply(null, F.sites.map(function (s) { return FU.edge(s.x, s.z); })).toFixed(1) + ' m from it' });
+  var g = {}; F.combs.forEach(function (c) { g[c.grammar] = (g[c.grammar] || 0) + 1; });
+  R.push({ name: 'ward-grammars', ok: g.store === 1 && g.tower === 1 && g.garden === 1 && (g.comb || 0) >= 3, detail: Object.keys(g).sort().map(function (k) { return k + ' ' + g[k]; }).join(', ') });
+  var towers = F.sites.filter(function (s) { return s.key === 'et_tower_suite'; }), tr = REG.filter(function (r) { return r.key === 'et_tower_suite'; });
+  R.push({ name: 'suite-tower', ok: towers.length === 1 && tr.length === 1 && tr[0].bbox.mx[1] - tr[0].bbox.mn[1] > 30 && tr[0].bbox.mx[1] <= ETTOWER.CAP_H + 6,
+    detail: tr.length ? 'one suite tower, ' + (tr[0].bbox.mx[1] - tr[0].bbox.mn[1]).toFixed(1) + ' m to its finial (the cap ' + ETTOWER.CAP_H + ' m to the roof)' : 'none drawn' });
+  R.push({ name: 'waters-drawn', ok: FU_DRAWN.water.length === FU.reaches.length + FU.forks.length && FU.reaches.length >= 5 && FU.forks.length >= 4,
+    detail: FU.reaches.length + ' reaches and ' + FU.forks.length + ' basins as still sheets at ' + FU.level.water + ' m; ' + FU_DRAWN.quayPieces + ' quay wall pieces' });
+  R.push({ name: 'bridges-and-landing', ok: FU_DRAWN.bridges.length === FU.bridges.length && FU.bridges.length >= 4 && FU_DRAWN.vessels.length >= 2 && FU_DRAWN.vessels.every(function (v) { return v.edge < -0.5; }),
+    detail: FU_DRAWN.bridges.length + ' bridges, ' + FU.landings.length + ' landing, ' + FU_DRAWN.vessels.map(function (v) { return v.key + ' ' + (-v.edge).toFixed(1) + ' m inside the water'; }).join(', ') });
+  var far = 0; F.sites.forEach(function (s) { var d = 1e9; FU.landings.forEach(function (L) { d = Math.min(d, Math.hypot(s.x - L.x, s.z - L.z)); }); far = Math.max(far, d); });
+  R.push({ name: 'landing-reach', ok: far <= 300, detail: 'the farthest building is ' + far.toFixed(0) + ' m from the landing (300 m: PLAN.md section 12)' });
+  R.push({ name: 'people', ok: F.count.people > 1000 && F.count.people < 2600, detail: F.count.people + ' people and ' + F.count.jobs + ' jobs on ' + F.combs.length + ' combs and ' + (FU.ward.area / 1e4).toFixed(2) + ' ha: ' + Math.round(F.count.people / F.combs.length) + ' a comb (the belt needs 148 a comb to hold its 52,000: PLAN.md section 6)' });
+  return R;
+}
+window._api = Object.assign(window._api || {}, { fu: FU, fuChecks: fuChecks, fuDrawn: FU_DRAWN, view: function (name) { return KHOST.go(name); } });

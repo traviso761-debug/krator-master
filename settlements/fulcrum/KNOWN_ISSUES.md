@@ -1,0 +1,30 @@
+# `settlements/fulcrum`: known issues
+
+The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says what is missing and where it is owed.
+
+1. **One ward of 127.** Only `fu:w.n1.3.b.s` is filled and drawn. Its neighbours are bare ground past the canals. The
+   city is drawn in cells by distance (`PLAN.md` section 13) from step F4 on.
+2. **No far forms.** Every building is drawn at full detail with its furniture: 1.56 M triangles for 7.6 ha. The whole
+   city cannot be drawn this way. `FC.LOD` (the Forbidden City's cells) is to be lifted into `core/lod` before F3 is
+   called done; it is not lifted yet.
+3. **The ground is a plain vertex-coloured heightfield** on a 1.5 m grid: flagged pads, grey streets, green yards, a
+   cut canal bed. No texture from the library, no kerbs, no drains. `core/terrain` and `WORLD.H` are not taken: the ward
+   stands on a flat datum, not on the scale model's ground at Fulcrum's site.
+4. **Streets are the gaps between combs.** The plan's strips (the lots along the avenues and the quays) have a count but
+   no lot records, so nothing stands on them: the quay side of the ward is open paving. `core/city/hex/README.md`, "Not
+   written yet".
+5. **The `dense` grammar waits on the comb house** (`et_mod_comb`). This ward's combs are single houses on single lots
+   with yards between, which reads as a garden suburb, not the dense city of the plan. The belt's target of 148 people a
+   comb is met by the planning figures (158), not by the look.
+6. **The landing is `KCANAL`'s quay**, not the kit's `et_canal_landing`, and the basins are plain round sheets with a
+   stone rim: the canal fork (`et_canal_fork`) is not built.
+7. **No flora beyond the yards' cone trees**, which are placeholders: `KGCOVER.fromCity` and `CROPS.forBiome` are not
+   taken yet.
+8. **No people, no sim.** `core/simulation`, `core/region` and `core/charactermodels` are not on the page. The people
+   and jobs of a piece are planning figures in `src/40-fu-plan.js`, not the kit's `needOf`.
+9. **Goods have no stores yet.** The market hall and the landing are drawn; no stock is laid in them
+   (`godot/krator/CARGO.md`). The warehouse piece is declared and no grammar of this ward places it.
+10. **The suite tower's cap is a placeholder** (62 m), until the Sanctum podium's parapet is measured (step F0).
+11. **No as-built run** (`tools/asbuilt`) has been made of the ward.
+12. **No `BUDGETS.json`**: the page is under every default ceiling. Write one with the measured numbers when the second
+    ward goes on.

@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+/* settlements/fulcrum: the first ward's records (src/40-fu-plan.js, [G data]) on tools/ktest.js.
+   The plan, the ward's fill and the waters the page draws, with no three.js and no page.
+   node settlements/fulcrum/tests/test-fulcrum.js */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const T = require(path.join(ROOT, 'tools', 'ktest.js'))(__filename);
+
+function world() {
+  const ctx = { console, Math, Object, Array, Number, String, Boolean, JSON, Float32Array, Float64Array, Int32Array, Uint32Array, Uint8Array, Map, Set, Error };
+  ctx.window = ctx; ctx.globalThis = ctx; ctx.self = ctx;
+  vm.createContext(ctx);
+  ['core/rand/08-core-rand.js', 'core/space/20-core-space.js', 'core/city/hex/38-city-hex.js', 'core/city/hex/39-city-hex-infill.js',
+    'settlements/fulcrum/src/40-fu-plan.js'].forEach(rel => vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel }));
+  return ctx;
+}
+const C = world(), FU = vm.runInContext('FU', C), H = C.KCITY.hex, S = FU.S, F = FU.F;
+const clone = x => JSON.parse(JSON.stringify(x));
+
+/* the kit's footprints (kits/eternian's defs: w, d), as the page reads them from DEFS */
+const DIMS = { et_hex_house: [11, 11], et_hex_hut: [8, 8], et_mod_poor: [9, 9], et_shophouse: [10, 10], et_bakehouse: [11, 11], et_brewhouse: [12, 11],
+  et_weaver: [12, 12], et_smithy: [11, 10], et_printer: [11, 11], et_tube_station: [10, 10], et_shrine_niche: [2.4, 1.6], et_tea_house: [14, 14],
+  et_hex_villa: [24, 24], et_tower_suite: [29, 29], et_tower_stack: [20, 20], et_market_hall: [26, 26], et_warehouse: [20, 22] };
+const dims = k => DIMS[k] ? { w: DIMS[k][0], d: DIMS[k][1] } : null;
+
+/* ---- the ward ---- */
+T.ok('the ward is a quay ward of the plan', FU.ward && FU.ward.id === FU.WARD && FU.ward.part === 'belt' && FU.ward.kind === 'quay', FU.ward && FU.ward.kind);
+T.ok('it holds seven combs and 259 lots', FU.combs.length === 7 && S.lots.filter(l => l.ward === FU.WARD).length === 259, FU.combs.length);
+T.ok('it has a landing on its water', FU.landings.length >= 1 && FU.landings.every(l => l.ward === FU.WARD), FU.landings.length);
+
+/* ---- the fill ---- */
+const lots = S.lots.filter(l => l.ward === FU.WARD), lotBy = {}; lots.forEach(l => { lotBy[l.id] = l; });
+const taken = {}; let twice = 0;
+F.sites.forEach(s => s.lots.forEach(id => { if (taken[id]) twice++; taken[id] = 1; }));
+T.ok('every site stands on lots of this ward, none taken twice', twice === 0 && F.sites.every(s => s.ward === FU.WARD && s.lots.every(id => lotBy[id])), twice);
+T.ok('sites and yards account for every lot', Object.keys(taken).length + F.yards.length === lots.length && F.yards.every(y => lotBy[y] && !taken[y]),
+  Object.keys(taken).length + ' + ' + F.yards.length + ' of ' + lots.length);
+const okFill = f => H.fillCheck(S, f, { dims }).length === 0;
+T.ok('the fill keeps the rules (KCITY.hex.fillCheck)', okFill(F), JSON.stringify(H.fillCheck(S, F, { dims }).slice(0, 3)));
+const gram = {}; Object.keys(FU.gmap).forEach(k => { gram[FU.gmap[k]] = (gram[FU.gmap[k]] || 0) + 1; });
+T.ok('one store comb, one tower comb, one garden comb, the rest common', gram.store === 1 && gram.tower === 1 && gram.garden === 1, JSON.stringify(gram));
+const byKey = {}; F.sites.forEach(s => { byKey[s.key] = (byKey[s.key] || 0) + 1; });
+T.ok('one suite tower on a flower, in the tower comb', byKey.et_tower_suite === 1 && F.sites.some(s => s.key === 'et_tower_suite' && s.kind === 'flower' && FU.gmap[s.comb] === 'tower'), byKey.et_tower_suite);
+T.ok('the market stands in the comb nearest the landing', F.sites.some(s => s.key === 'et_market_hall' && FU.gmap[s.comb] === 'store'), byKey.et_market_hall);
+T.ok('hexagonal houses are most of the ward', (byKey.et_hex_house + (byKey.et_hex_hut || 0)) / F.sites.length > 0.5, JSON.stringify(byKey));
+T.ok('every trade piece is the hexagonal variant', F.sites.filter(s => /et_(bakehouse|brewhouse|weaver|smithy|shophouse)/.test(s.key)).every(s => s.v === 1));
+T.ok('every piece is one the kit defines', F.sites.every(s => DIMS[s.key]), F.sites.filter(s => !DIMS[s.key]).map(s => s.key).join(' '));
+const people = F.sites.reduce((n, s) => n + (s.people || 0), 0), jobs = F.sites.reduce((n, s) => n + (s.jobs || 0), 0);
+T.ok('the ward houses 900 to 1,500, a comb about 150', people >= 900 && people <= 1500, people + ' people, ' + jobs + ' jobs');
+T.ok('the same world gives the same fill', JSON.stringify(vm.runInContext('FU.F', world())) === JSON.stringify(F));
+
+/* ---- the ground and the waters ---- */
+T.ok('no site stands in a water, each at least 6 m from its edge', F.sites.every(s => FU.edge(s.x, s.z) > 6),
+  Math.min.apply(null, F.sites.map(s => FU.edge(s.x, s.z))).toFixed(1) + ' m the nearest');
+T.ok('the ground is the quay under every site and the bed in mid-water', F.sites.every(s => Math.abs(FU.h(s.x, s.z) - FU.level.quay) < 1e-6) &&
+  FU.reaches.every(r => FU.h((r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2) <= FU.level.bed + 1e-6));
+T.ok('the water lies below the quay and over the bed', FU.level.bed < FU.level.water && FU.level.water < FU.level.quay);
+T.ok('the First Water and the ward canals are drawn', FU.reaches.some(r => r.gauge === 'trunk') && FU.reaches.some(r => r.gauge !== 'trunk') && FU.forks.length >= 2,
+  FU.reaches.length + ' reaches, ' + FU.forks.length + ' basins');
+T.ok('every bridge is over a water, every landing at one', FU.bridges.length >= 3 && FU.bridges.every(b => FU.edge(b.x, b.z) < 0.5) && FU.landings.every(l => Math.abs(FU.edge(l.x, l.z)) < 9),
+  FU.bridges.length + ' bridges');
+const L0 = FU.landings[0], far = Math.max.apply(null, F.sites.map(s => Math.hypot(s.x - L0.x, s.z - L0.z)));
+T.ok('no building is more than 320 m from the landing (a porter with a barrow)', far < 320, far.toFixed(0) + ' m');
+
+/* ---- faults the checks must catch ---- */
+T.neg('a site moved onto the water is caught', f => f.sites.every(s => FU.edge(s.x, s.z) > 6),
+  (() => { const f = clone(F), r = FU.reaches[0]; f.sites[0].x = (r.a[0] + r.b[0]) / 2; f.sites[0].z = (r.a[1] + r.b[1]) / 2; return f; })(), F);
+T.neg('a lot taken twice is caught', okFill, (() => { const f = clone(F); f.sites[1].lots = f.sites[0].lots.slice(); f.sites[1].lot = f.sites[0].lot; return f; })(), F);
+T.neg('a tower on a single lot is caught', okFill,
+  (() => { const f = clone(F), s = f.sites.find(x => x.kind === 'lot'); s.key = 'et_tower_suite'; return f; })(), F);
+T.done();

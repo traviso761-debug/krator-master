@@ -57,6 +57,14 @@ a new `core/city` grid, drawn in chunks); Fulcrum starts from them and from `too
 **Not taken:** `core/hamlet` and `core/camp` (the city is a `core/city` plan; the villages that feed it are the region's),
 `core/coast`, `core/biome` beyond the sward and the trees `KGCOVER` binds.
 
+**What the first ward's page takes so far (2026-12-08; `build.py` `CORE_TAKEN`):** `core/shader`, `core/rand`, `core/tags`, `core/space`,
+`core/mask`, `core/drawn`, `core/sched`, `core/materials`, `core/furnish`, `core/water` (`WATER.still`), `core/atmos`,
+`core/door`, `core/walk`, `core/export`, `core/host`, `core/engine`, `core/modhouse`, `core/city` (`KCITY.hex` only),
+`kits/transit` and `kits/interiors`. The Eternian kit is read in place on `core/engine`, as `settlements/eternian-canal`
+reads it, not bundled as `ETK`: one page, one kit, no second copy of the engine. Owed from the table above: `core/world`,
+`core/terrain`, `WATER.flow`, `core/hall`, `kits/ancients`, `kits/forbidden-city`, `core/groundcover`, `core/ruins`,
+`kits/construction`, `kits/crops`, `core/lod`, `core/minimap`, `core/simulation`, `core/region`, `tools/asbuilt`.
+
 **`KCITY.hex` is a new file in `core/city`** (it adds a fragment and edits none), written with the owner's leave
 [2026-12-08].
 
@@ -454,9 +462,9 @@ settles the unit before anything is tuned.
 | Step | What | Gate |
 |---|---|---|
 | **F0** | The site at 1:1: ground, river, the two State canals, the old city's bearing. The river's side settled | a site sheet; the city pound's level and the lock drops known |
-| **F1** | `KCITY.hex` as records, and `core/city/hex/test-city-hex.js` (`tools/ktest.js`). **The records half is done** (2026-12-08): 28 checks. The laying half (the steps on a bound instance, the infill by grammar) comes with F3 | 49 cells inside the Second Water; no two lots overlap; no lot on a canal, a Way or the core; every ward a landing and a bridge; the six ramp feet met within 0.5 m; one plan, one hash |
+| **F1** | `KCITY.hex` as records, and `core/city/hex/test-city-hex.js` (`tools/ktest.js`). **The records half is done** (2026-12-08): 28 checks. **The infill by grammar is done** (`KCITY.hex.infill` and `fillCheck`, `core/city/hex/39-city-hex-infill.js`, 24 checks). Owed: the steps that stamp the plan on a bound `KCITY` instance, and lot records for the strips | 49 cells inside the Second Water; no two lots overlap; no lot on a canal, a Way or the core; every ward a landing and a bridge; the six ramp feet met within 0.5 m; one plan, one hash |
 | **F2** | The new models on the Eternian kit's sheet (section 8), interiors furnished, an as-built run each. **Done: the suite, bureau and stack towers (`ETTOWER`).** Owed: the comb house, comb granary, frame house, canal fork, seal wall and gate | `kits/eternian` `verify.py --assert`; the height cap read and held |
-| **F3** | One common ward drawn whole: combs, canal, forks, bridges, landing, interiors by distance | budgets set from it; `tools/asbuilt` clean |
+| **F3** | One common ward drawn whole: combs, canal, forks, bridges, landing, interiors by distance. **The first ward is drawn** (2026-12-08; `README.md`): a quay ward of the Petitions, 192 buildings on 7 combs, its waters, 4 bridges, a landing with two craft; `verify.py --assert` and `tests/test-fulcrum.js` pass. Owed before it is called done: interiors by distance (`FC.LOD` into `core/lod`), the `dense` grammar (the comb house), the strips, a textured ground on the site's `WORLD.H`, `BUDGETS.json`, the as-built run (`KNOWN_ISSUES.md`) | budgets set from it; `tools/asbuilt` clean |
 | **F4** | The grammars: one comb of each on a district sheet, then one ward of each district | each district told apart in a plain render at 400 m |
 | **F5** | The Close: the towers, the Sealed Close and both houses, the eight kept buildings in their sunken forecourts | the seal's two exits only; no iron in the cordon; every kept building on the old bearing |
 | **F6** | The whole city by ward, the far forms, the Outer Belt, the views | `verify.py --assert`; nothing on a street, in water or across a ward's edge |

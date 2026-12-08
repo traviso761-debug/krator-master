@@ -2200,6 +2200,10 @@
    "bytes": 4250770,
    "sha256": "6238efed30454b60f723f259f3a9eb641eb606bd27319b3c89318eada5a4bb3d"
   },
+  "settlements/fulcrum/dist/fulcrum.html": {
+   "bytes": 3335011,
+   "sha256": "94ea4d7ee14bf1d119f7eec4373ba9210994917f43d33f1fc14ce259aa9e1bd4"
+  },
   "settlements/gihon/dist/gihon.html": {
    "bytes": 16269994,
    "sha256": "39a964cf9e39da40e136ee361ed258e57a51c85bd4d22c3ce7abddda36296858"

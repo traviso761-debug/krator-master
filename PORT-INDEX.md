@@ -22,6 +22,7 @@ KB of source per tag. `[G data]` is what crosses over as it is; `[web]` is what 
 | [`settlements/flashing-eye`](settlements/flashing-eye/PORT.md) | 19 | 275 | 144 | 0 | 0 | 74 | 58 | 2 |  | yes | yes |
 | [`settlements/fleetborn-cove`](settlements/fleetborn-cove/PORT.md) | 14 | 248 | 133 | 0 | 0 | 31 | 83 | 0 | biome, atmos |  | yes |
 | [`settlements/floating-city`](settlements/floating-city/PORT.md) | 18 | 337 | 140 | 0 | 0 | 53 | 143 | 1 | biome, atmos |  | yes |
+| [`settlements/fulcrum`](settlements/fulcrum/PORT.md) | 6 | 28 | 13 | 0 | 0 | 1 | 14 | 0 | atmos | yes | yes |
 | [`settlements/gihon`](settlements/gihon/PORT.md) | 11 | 167 | 131 | 0 | 0 | 25 | 11 | 1 |  |  | yes |
 | [`settlements/gila`](settlements/gila/PORT.md) | 6 | 88 | 49 | 0 | 0 | 4 | 35 | 0 |  | yes | yes |
 | [`settlements/girder`](settlements/girder/PORT.md) | 41 | 573 | 138 | 7 | 37 | 39 | 352 | 14 | atmos | yes | yes |
