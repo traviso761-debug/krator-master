@@ -307,7 +307,7 @@
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "settlements/beacon/KNOWN_ISSUES.md": "dfb62262d7436262f2da7e5f28cfdcc21c7d2c9a495fc09465824b14441092e2",
-    "settlements/beacon/PORT.md": "dae2f023741a68f3a548f2ecbd78eb8ff1ebcf3c8066b7c8eee06b8d7aa0274f",
+    "settlements/beacon/PORT.md": "4f6c7606057249fb2e03ab79a573adfe722073b4e3c7538269f677b542010760",
     "settlements/beacon/build.py": "8ac716d48ac9610a06c8b06cf991e0e9a4f4709d64874a0003757a04265c1522",
     "settlements/beacon/gen/69wb-bc-ground.js": "d0a0af5e83b1a16af67cd7176f4a4ced7102901b1b7e8644e24f1f1dad4646c2",
     "settlements/beacon/ground/knoll-patch.json": "a964460b79e25218bd7f9538c3c5dbbd04e68e9728e88eae98f1e2d00d5454f7",
@@ -326,7 +326,7 @@
     "settlements/beacon/targets/house/90u-bc-relay.js": "fa6dca3c2f27112acfded7dce49f0cbf0859863c6b40cecc4aef2a14f2741bc8",
     "settlements/beacon/targets/house/90w-bc-interiors.js": "14562c7e3c155e003af5b4d2a029e311a7ebd3ecb3579695a8a61ebe151186d8",
     "settlements/beacon/targets/house/91z-views.js": "7393e153bce23bffccff57af34a142ef0d84e8514bbbb09300c110696c8d2d0d",
-    "settlements/xanadu/PORT.md": "c04e49fe3ebfb2781020a9b604761f2f384dc80cb2210c44deb07b0f6039c1f0",
+    "settlements/xanadu/PORT.md": "fd2c866e1279d435144a7ff701e1d6b4cefb8f8610002adddcefced4f2f48dee",
     "settlements/xanadu/build.py": "8896ce257e4dcc76cc1f59b24d95265c04ddefdb9a08d21b5d70bc9068f9c7ab",
     "settlements/xanadu/page-packs.json": "6985b72d2e3ff97eff060427620426ce2daadc01600bfd0f0c29fd4bf1f55b69",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
@@ -468,7 +468,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "f4767b324e1f615a798badb734b5231c5e50c3d82e24ff25bd9113457d2e408c",
+    "tools/scale-model/model/data/h.png": "d983af130f94db60977957d30b04c491bcdbfa894d59ff36212f56fd46aea8ab",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {

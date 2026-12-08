@@ -243,7 +243,7 @@
     "kits/xanadu/src/88m-xa-beast-stable.js": "20d5c5aa6f952ea0c9956a18c8cc42f55d4f2802ae71e624d00653c49ad4676e",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
-    "settlements/strongwall/PORT.md": "e943f973133b5642376c3490faf57842138d8c0a18e53e87bf69a6f90d5354ab",
+    "settlements/strongwall/PORT.md": "4576b2cbd00413000f7782814944f6cc2c3569a9b8d003e192888c0504df8fb2",
     "settlements/strongwall/build.py": "ed21e957ac7da51603c34313f907a3293d21ad7e3877f9720630daa981a3e739",
     "settlements/strongwall/gen/69w-sw-ground.js": "1aaeaebee7da5576b84dd6b601c2d532b703bda024af8d250fc522dd3ed4d76d",
     "settlements/strongwall/kit.json": "8fb4a191ad510b6f8d5542c0236795ea370fb0eb1dc177f127d8729d35d76c05",
@@ -253,7 +253,7 @@
     "settlements/strongwall/targets/fort/90q-sw-world.js": "ad20c08dccef5e854e668c3783925507ba2ca45019f1735dbef31c554e2e8dd9",
     "settlements/strongwall/targets/fort/90r-sw-fort.js": "3bca5ee915187a33fa09ce61e39c0c1304e9a5202ea11696055b55f520d2dd40",
     "settlements/strongwall/targets/fort/91z-views.js": "98d2462d977bb9de9061a180642d210fbb99b10ac4671d98d34f5a2461caffcc",
-    "settlements/xanadu/PORT.md": "c04e49fe3ebfb2781020a9b604761f2f384dc80cb2210c44deb07b0f6039c1f0",
+    "settlements/xanadu/PORT.md": "fd2c866e1279d435144a7ff701e1d6b4cefb8f8610002adddcefced4f2f48dee",
     "settlements/xanadu/build.py": "8896ce257e4dcc76cc1f59b24d95265c04ddefdb9a08d21b5d70bc9068f9c7ab",
     "settlements/xanadu/page-packs.json": "6985b72d2e3ff97eff060427620426ce2daadc01600bfd0f0c29fd4bf1f55b69",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
@@ -395,8 +395,8 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/scale-model/model/data/h.png": "f4767b324e1f615a798badb734b5231c5e50c3d82e24ff25bd9113457d2e408c",
-    "tools/scale-model/model/data/rivers.json": "698771b58267264803b186724b21c2d7c8783518fc9eb716c64bf77cd4329322",
+    "tools/scale-model/model/data/h.png": "d983af130f94db60977957d30b04c491bcdbfa894d59ff36212f56fd46aea8ab",
+    "tools/scale-model/model/data/rivers.json": "d298580f52d3901169fdfcf4825ffbfc7e9d6992b977f8858507b18f95f42b46",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
