@@ -299,8 +299,8 @@
   },
   "farm": {
    "mean": 0.277,
-   "good_km2": 1424,
-   "best_km2": 960,
+   "good_km2": 1440,
+   "best_km2": 944,
    "peak": {
     "score": 0.985,
     "x": -40000,
@@ -333,7 +333,7 @@
    "x": -16000,
    "z": -24000,
    "score": 0.83,
-   "label": "Farmland: the best (83%, 816 mm, 14 °C)",
+   "label": "Farmland: the best (83%, 831 mm, 14 °C)",
    "why": "warm, watered, flat and deep-soiled (Cfb)"
   },
   {

@@ -1354,7 +1354,8 @@ if D.get('edit_550'):
                         if not W_[int(round(y_)), int(round(x_))]))
 
     def _isle50(E_, W_, R_):
-        return hashlib.sha1(np.ascontiguousarray(np.round(E_[1495:1512, 826:866])).tobytes()).hexdigest() == 'c09a10ac9f55df2b9c7cb36261407f2c310b3986'
+        return hashlib.sha1(np.ascontiguousarray(np.round(E_[1495:1512, 826:866])).tobytes()).hexdigest() == (
+            '720e9ceb2c3c22f9c0bcedcfa080dae8eb6ac013' if D.get('edit_551') else 'c09a10ac9f55df2b9c7cb36261407f2c310b3986')   # edit 51: Erehwon's stream
 
     def _moved_point50(E_, W_, R_):
         lf_ = dict(R_['lf'], lf_pher_east_point=dict(R_['lf']['lf_pher_east_point'], py=1492.15))
@@ -1374,6 +1375,99 @@ if D.get('edit_550'):
         check('5.1e50 ' + _say50, _f50(E, whas, _R50))
         _Ef, _Wf, _Rf = _faults50[_n50](E.copy(), whas.copy(), dict(_R50))
         check('5.1e50 negative: the %s check fails on a faulted copy' % _n50, not _f50(_Ef, _Wf, _Rf))
+# ---- 42. 5.1 edit 51: Lake Erehwon's rivers and inland villages; Thalaba's river joined (the owner, 2026-12-07). Solṭ Siṭrīm
+#          turned south into Swīṭ Siṭrīm's ravine; Phish-Mārkit's river (its hollows breached into small lakes), Qorī's
+#          river to its natural mouth, Erehwon's stream from the rim; three villages with two hamlets each. Each check also
+#          runs on a faulted copy.
+if D.get('edit_551'):
+    import edit_551_erehwon_rivers as E551   # noqa: E402
+    _rv51 = {r_['id']: r_ for r_ in D['rivers']}
+    _rp51 = _json.load(open(os.path.join(TOOL, 'edit_551_erehwon_rivers.report.json'), encoding='utf-8'))
+    _lk51 = np.zeros(E.shape, bool)               # the breached hollows' lakes: water the edit made
+    for _h51 in _rp51['phish']['hollows']:
+        _x51, _y51 = _h51['at']
+        _lk51[_y51 - 10:_y51 + 11, _x51 - 10:_x51 + 11] |= (whas[_y51 - 10:_y51 + 11, _x51 - 10:_x51 + 11]   # one hollow's lake may lie in pieces
+                                                    & (np.abs(wlev[_y51 - 10:_y51 + 11, _x51 - 10:_x51 + 11] - _h51['lake_m']) < 1.0))
+    # (source, mouth, tolerance, box) of each course the water must follow without a hollow on the way
+    _runs51 = {'Thalaba': (E551.CONFLUENCE, E551.SWIT_MOUTH, 2.5, (815, 1440, 870, 1500)),
+               'Phish': (E551.PM_SOURCE, E551.PM_MOUTH, 2.5, (730, 1460, 860, 1540)),
+               'Qori': (tuple(_rv51['r_e51_qori']['px'][0]), E551.QORI_MOUTH, 2.5, (760, 1460, 880, 1560)),
+               'Erehwon': (E551.EREHWON_SOURCE, E551.EREHWON_TOWN, 2.0, (800, 1480, 900, 1560))}
+
+    def _run51(E_, W_, R_):
+        for nm_, (a_, b_, tol_, box_) in _runs51.items():
+            tr_ = E551.drainage(E_, W_ & ~R_['lakes'], box_)
+            path_, wet_ = tr_(*a_)
+            if not wet_ or np.hypot(path_[-1][0] - b_[0], path_[-1][1] - b_[1]) >= tol_:
+                return False
+            x0_, y0_ = box_[:2]
+            if any(tr_.F[y_ - y0_, x_ - x0_] - tr_.H[y_ - y0_, x_ - x0_] > 0.5 for x_, y_ in path_ if not R_['lakes'][y_, x_]):
+                return False                       # a hollow on the way the water would have to fill
+        return True
+
+    def _records51(E_, W_, R_):
+        so_, sw_ = R_['rv']['r442'], R_['rv']['r_pher_swit']
+        return (so_['to'].get('river') == 'r_pher_swit' and so_['px'][-1] == [842.0, 1477.0]
+                and sw_['q_mouth_m3s'] >= 140 and all(R_['rv'][k_]['to'].get('lake_m') == -520.0
+                                                      for k_ in ('r_e51_phish', 'r_e51_qori', 'r_e51_erehwon'))
+                and all(r_['to'].get('river') != 'r442' or r_['id'] == 'r442' or
+                        min(np.hypot(r_['to']['at_px'][0] - p_[0], r_['to']['at_px'][1] - p_[1]) for p_ in so_['px']) < 1.6
+                        for r_ in R_['rv'].values() if r_.get('to')))
+
+    def _lakes51(E_, W_, R_):
+        lk_ = R_['lakes']
+        return (int(lk_.sum()) == sum(h_['lake_cells'] for h_ in _rp51['phish']['hollows']) and bool(W_[lk_].all())
+                and lk_[1499:1504, 793:801].sum() >= 17 and bool((E_[lk_] < wlev[lk_] - 5).all()))
+
+    _new51 = [s_ for s_ in P.settlements() if s_['id'].startswith('se51')]
+
+    def _pins51(E_, W_, R_):
+        if len(_new51) != 9 or any(W_[int(s_['py']), int(s_['px'])] for s_ in _new51):
+            return False
+        others_ = [(s_['px'], s_['py']) for s_ in P.settlements() if s_['px'] is not None]
+        for s_ in _new51:
+            if sum(1 for o_ in others_ if np.hypot(o_[0] - s_['px'], o_[1] - s_['py']) < 3.0) > 1:
+                return False                       # itself only, nothing within 6 km
+            if 'h0' in s_['id'] and E551.slope(E_, int(s_['px']), int(s_['py'])) > E551.HAMLET_SLOPE:
+                return False
+        return True
+
+    _held51 = {(840, 1463): 1507.9, (840, 1464): 1503.8, (841, 1463): 1533.2, (841, 1464): 1523.7, (841, 1507): -586.5,
+               (841, 1508): -484.8, (842, 1507): -684.5, (842, 1508): -568.9, (843, 1489): -446.9, (843, 1490): -494.8,
+               (844, 1489): -259.9, (844, 1490): -494.8, (845, 1502): -318.2, (845, 1503): -625.8, (846, 1502): -276.6,
+               (846, 1503): -465.9, (860, 1496): -494.8, (860, 1497): -604.5, (861, 1496): -494.8, (861, 1497): -583.8}
+
+    def _held51f(E_, W_, R_):
+        return all(abs(float(E_[y_, x_]) - h_) < 0.6 for (x_, y_), h_ in _held51.items())
+
+    def _dam51(E_, W_, R_):
+        E_[1462, 836:841] += 400.0                  # a dam across Solṭ's new valley: the water goes west again
+        return E_, W_, R_
+
+    def _dry_rv51(E_, W_, R_):
+        rv_ = dict(R_['rv']); rv_['r442'] = dict(rv_['r442'], to={'lake_m': -520.0})
+        return E_, W_, dict(R_, rv=rv_)
+
+    def _drain51(E_, W_, R_):
+        lk_ = R_['lakes'].copy(); y_, x_ = np.argwhere(lk_)[0]; W_[y_, x_] = False
+        return E_, W_, R_
+
+    def _wet_pin51(E_, W_, R_):
+        s_ = _new51[1]; W_[int(s_['py']), int(s_['px'])] = True
+        return E_, W_, R_
+
+    _R51 = {'rv': _rv51, 'lakes': _lk51}
+    _faults51 = {'run': _dam51, 'records': _dry_rv51, 'lakes': _drain51, 'pins': _wet_pin51,
+                 'held': lambda E_, W_, R_: (E_.__setitem__((1507, 841), E_[1507, 841] - 30.0), (E_, W_, R_))[1]}
+    for _n51, _f51, _say51 in (
+            ('run', _run51, 'the water runs from Solṭ\'s confluence to Phēr\'s cove, and down Phish-Mārkit\'s, Qorī\'s and Erehwon\'s courses to the lake, with no hollow on the way'),
+            ('records', _records51, 'Solṭ Siṭrīm ends at Swīṭ Siṭrīm\'s head, Swīṭ carries its whole flow, the new rivers reach the lake, nothing joins the dry reach'),
+            ('lakes', _lakes51, 'the hollows Phish-Mārkit\'s river breached hold their lakes (the pit by the first village 17 cells or more), floors under the water'),
+            ('pins', _pins51, 'three villages and six hamlets, every pin dry and 6 km from any other, the hamlets on ground of 8 % or less'),
+            ('held', _held51f, 'Thalaba\'s, Phēr\'s, Erehwon\'s, Grēt-Āil\'s and Ōld-Thalaba\'s cells unchanged')):
+        check('5.1e51 ' + _say51, _f51(E, whas, _R51))
+        _Ef, _Wf, _Rf = _faults51[_n51](E.copy(), whas.copy(), dict(_R51))
+        check('5.1e51 negative: the %s check fails on a faulted copy' % _n51, not _f51(_Ef, _Wf, _Rf))
 print('%d checks passed' % ok)
 
 
