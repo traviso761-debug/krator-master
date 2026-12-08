@@ -57,6 +57,7 @@ function probe(S, opt) {
       doors: [{id: 'r>out', x: 4, z: 2, w: 1, to: 'outside', out: true}]}],
     pieces: () => opt.pieces || [], shouldFurnish: () => false, snapKeep: () => true,
     classify: opt.classify || ((o, f) => f.isGround ? 'ground' : 'arch')};
+  if (opt.floorAt) globalThis.ASBUILT_ADAPTER.floorAt = opt.floorAt;
   vm.runInThisContext(PROBE, {filename: 'probe.js'});
   const AB = globalThis.ASBUILT; AB.begin();
   const prep = AB.prepare(false), U = AB.unit('u');
@@ -115,6 +116,18 @@ T.neg('a named door leaf in its gap is a closed door, not a wall (K5)',
   const shell = S => probe(S, {rooms}).findings.filter(f => f.sub === 'shell inside');
   T.neg('a turned room\'s own walls are not "shell inside"; a slab across it is', S => shell(S).length === 0,
     turned(box(.5, 3.5, 1.4, 1.6, .5, 3.5, 'slab')), turned());
+}
+
+/* 3c: a floor that is not flat (the Hill's deck rising and drooping across a deep room): with the adapter's floorAt(room, x, z),
+   the "shell inside" band follows the drawn deck and the deck is no shell; without it the deck reads as one */
+{
+  const deck = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+    [.4, .1, .4, .4, .1, 3.6, 3.6, .9, 3.6, .4, .1, .4, 3.6, .9, 3.6, 3.6, .9, .4], 3)), MAT);
+  deck.name = 'deck';
+  const S = room(); S.add(deck);
+  T.neg('a sloped deck under the adapter\'s floorAt is no "shell inside"',
+    floorAt => probe(S, {floorAt}).findings.filter(f => f.sub === 'shell inside').length === 0,
+    null, (r, x, z) => .1 + .8 * (x - .4) / 3.2);
 }
 
 /* 4a: a kbake kit's leaf item on the kit's shared unit box (Dalab's and the Highlands' Vernacular copies, 2026-12-08: every street

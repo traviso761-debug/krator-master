@@ -219,13 +219,20 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   else if(Math.abs(yc-top)>.5)F.push({kind:'height',sub:yc>top?'taller':'shorter',x:R2(r.cx),y:R2(top),z:R2(r.cz),
    text:'drawn ceiling at '+R2(yc)+' ('+C0.w+'), the record\'s top at '+R2(top)+' ('+(yc>top?'+':'')+R2(yc-top)+' m'+(yc>top&&!claims(r.cx,top+.6,r.cz).filter(q=>q!==r).length?', the space over the record no room claims':'')+')'});}
  // the outer shells standing inside the room (Testimony's roof slab and hip roof, 2026-12-07): arch triangles whose centre lies in
- // the room inset 0.3 m, between 0.15 m over its floor and 0.15 m under its top; reported when they add up to 0.5 m² or more
+ // the room inset 0.3 m, between 0.15 m over its floor and 0.15 m under its top; reported when they add up to 0.5 m² or more.
+ // A room whose drawn floor or ceiling is not flat (the Hill's deck, drooping and waving a metre and more across a deep room,
+ // 2026-12-08) gives its heights through the adapter's optional floorAt(room, x, z) / ceilAt(room, x, z) (null: the record's
+ // flat y / top), and the band follows them
+ const FLOORAT=!!(A.floorAt||A.ceilAt);
  let stairSkip=0;
  if(!r.outdoor&&!r.noCeil){const st=++T.st,acc={};let tot=0,sx=0,sy=0,sz=0;
   const i0=Math.max(0,Math.floor((r.bb[0]-T.x0)/T.cs)),i1=Math.min(T.nx-1,Math.floor((r.bb[1]-T.x0)/T.cs)),j0=Math.max(0,Math.floor((r.bb[2]-T.z0)/T.cs)),j1=Math.min(T.nz-1,Math.floor((r.bb[3]-T.z0)/T.cs));
   for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++){const c=jz*T.nx+ix;for(let k=T.start[c],e=T.start[c+1];k<e;k++){const i=T.items[k];if(T.stamp[i]===st)continue;T.stamp[i]=st;if(T.kind[i]!==KIND.arch)continue;
    const b=i*9,t=T.tri,cx=(t[b]+t[b+3]+t[b+6])/3,cy=(t[b+1]+t[b+4]+t[b+7])/3,cz=(t[b+2]+t[b+5]+t[b+8])/3;
-   if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;if(!r.circle&&distOutline(r.P,cx,cz)<.3)continue;   /* inset on the outline, not the bounding box: a turned room's own walls (the Hill's sectors, 2026-12-08) */
+   if(FLOORAT){if(!inRoom(r,cx,cz))continue;const fa=A.floorAt?A.floorAt(r,cx,cz):null,ca=A.ceilAt?A.ceilAt(r,cx,cz):null;
+    if(cy<(fa==null?y0:fa)+.15||cy>(ca==null?top:ca)-.15)continue;}
+   else if(cy<y0+.15||cy>top-.15||!inRoom(r,cx,cz))continue;
+   if(!r.circle&&distOutline(r.P,cx,cz)<.3)continue;   /* inset on the outline, not the bounding box: a turned room's own walls (the Hill's sectors, 2026-12-08) */
    if(r.circle&&Math.hypot(cx-r.circle.x,cz-r.circle.z)>r.circle.r-.3)continue;
    if(STAIRS.length&&onStair(cx,cy,cz)){stairSkip++;continue;}
    const e1x=t[b+3]-t[b],e1y=t[b+4]-t[b+1],e1z=t[b+5]-t[b+2],e2x=t[b+6]-t[b],e2y=t[b+7]-t[b+1],e2z=t[b+8]-t[b+2];

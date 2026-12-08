@@ -106,7 +106,9 @@ something the adapter does not call structure (a flag line over a court does not
   rooms a walker reaches from it without a door; `entry`: a way in from outside without a door record);
 - `pieces(id)`: the furnisher's pieces of a room `[{key, x, y, z, ry}]`, or null; `shouldFurnish(room)`; `sparseTarget(room)` (optional:
   m² of floor per piece, null not checked; else `furnish_targets.json`); `stairs()` (optional: `[{poly: [[x, z]..], y0, y1}]`, the planned
-  stairs' footprints in world metres, left out of `shell inside`; `xanadu.base.js` gives the plans' stairs);
+  stairs' footprints in world metres, left out of `shell inside`; `xanadu.base.js` gives the plans' stairs); `floorAt(room, x, z)` and
+  `ceilAt(room, x, z)` (optional: the drawn floor's and ceiling's height at a point, null for the record's flat `y` and top): a room whose
+  deck is not flat (the Hill's, rising and drooping across a deep room) gives them, and `shell inside` takes its band from them;
 - `showFloor(unit, y)`: draw that storey's interiors (for the picture); `prepare()`: build every floor's interior shells
   at once (for the probe; it may leave the page in an export state);
 - `classify(mesh, flags)` -> `'arch' | 'shell' | 'ground' | null` (flags: the userData of the mesh and its parents);
