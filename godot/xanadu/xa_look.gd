@@ -21,8 +21,8 @@ const SPHERE := {
 	"vol_thin": 420.0, "vol_thick": 1100.0,      # the raymarched cumulus's depth, thin cover to full (sky.json: 600, 2000)
 	"vol_storm": 900.0,          # the depth a dark cell adds (sky.json 6500: every darker cell of the map a 7 km tower)
 	"cloud_base_over_floor": 1700.0,
-	"fog_density": 0.000028,     # 1/m: 20 km keeps about half the light (Oidong 0.000016, the standard 0.00011)
-	"aerial": 0.72,              # the far land takes the sky's colour (Oidong 0.5)
+	"fog_density": 0.000020,     # 1/m: 20 km keeps about two thirds of the light (Oidong 0.000016, the standard 0.00011; 0.000028 until 2026-12-07: the far woods read paler than the trees)
+	"aerial": 0.55,              # the far land takes the sky's colour (Oidong 0.5; 0.72 until 2026-12-07, the owner: the far green lighter than the native trees)
 	"mist": 0.85,                # the dawn's mist (kair.gd's k): on the lake and in the valley mouths, gone by mid-morning
 	"mist_evening": 0.22,        # its share after noon (kair keys the evening at half the morning: a warm brown band over the basin)
 	"vfog_day": 0.00050,         # the volumetric veil by day (Mav's clear 0.00045)

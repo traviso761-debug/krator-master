@@ -100,6 +100,280 @@ func maybe_rebase(local_eye: Vector3) -> Vector3:
 	return Vector3.ZERO
 
 
+## ABORA'S GULLIES (the owner, 2026-12-08: "the terrain when the camera is on Mt Abora to have gullies similar to the far
+## shots ... when you are actually standing on it"). The drawn bake holds Abora as a smooth cone; the valley walls' gullies are
+## in their bake. These cut them into the ground itself, so the walker, the grass and the plants follow them: three sets of
+## gullies running down from the rim (about 48, 120 and 300 round the mountain: 190, 75 and 30 m apart at mid-flank, 15, 5 and
+## 1.5 m deep), each a V on its line and meandering. They are read on a circle about the centre (its radius in noise cells the
+## count round the mountain) drifting slowly outward (the gully's length), so nothing seams where the angle wraps. None in the
+## crater; they deepen down the flank and fade out on the plain. A level too coarse to hold a set leaves it out (no aliasing)
+var carve_c := Vector2(INF, INF)      # Abora's centre, scene frame (xanadu_open.gd sets it with the forest's thinning)
+var carve_r := 0.0                    # its flank's reach, metres (0: no cut)
+const GULLY_N: Array[float] = [24.0, 60.0, 150.0]       # noise cells round the mountain (two gully lines a cell)
+const GULLY_LEN: Array[float] = [650.0, 240.0, 90.0]    # metres outward a cell
+const GULLY_STEEP := 0.055                                # the deepest a gully cuts, as a share of the spacing (gentle walls: the sward stays on them)
+const GULLY_D: Array[float] = [15.0, 5.0, 1.5]          # depth, metres (es_ground.gdshader gully() keeps these in step)
+
+
+func set_carve(c: Vector2, r: float) -> void:
+	carve_c = c
+	carve_r = r
+	if r > 0.0:
+		_invalidate_box(c.x - r * 1.4, c.y - r * 1.4, c.x + r * 1.4, c.y + r * 1.4)
+
+
+func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
+		return true
+	if carve_r <= 0.0:
+		return false
+	var rr := carve_r * 1.35
+	return x1 > carve_c.x - rr and x0 < carve_c.x + rr and z1 > carve_c.y - rr and z0 < carve_c.y + rr
+
+
+func _carve_h(x: float, z: float, h: float, lv: int) -> float:
+	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
+	if trail_n > 0 and lv <= TRAIL_LV:
+		var tn := trail_near(x, z)
+		if tn.x < BENCH_OUT:
+			# the trail's bench: level across its tread (cut into the slope above, built up below), the gullies eased out
+			# where it crosses them, the slope's own ground again a few metres off
+			return lerpf(tn.y, h - cut * smoothstep(4.0, 14.0, tn.x), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
+	return h - cut
+
+
+## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on
+## Erehwon's side to the rim's highest point, laid on the uncut ground at a walker's grade: across the slope where it is
+## steeper than that, switching back at the ends of a leg (a sector of the mountain that turns from the start's side to the
+## summit's as the path climbs, so it winds round as it rises), straight at the goal where the ground is gentle. Its line is in
+## the scene frame; the ground keeps a bench along it (_carve_h) and xanadu_open hands it to the trails' tread and keep-outs
+const TRAIL_GRADE := 0.13             # the path's climb, rise over run (the drawn slopes are about 3x real: a hill path's)
+const TRAIL_STEP := 5.0
+const TRAIL_LV := 2                   # the bench on the 4, 8 and 16 m levels; the far ones are too coarse to hold it
+const BENCH_HALF := 2.2               # metres either side held level (the tread is 1.4)
+const BENCH_OUT := 6.5                # the slope's own ground from here out
+const TRAIL_BIN_M := 16.0
+var trail_pts := PackedVector2Array() # the centreline, scene frame, every ~4 m
+var trail_hc := PackedFloat32Array()  # the uncut ground under each point: the bench's level
+var trail_n := 0
+var trail_bins := {}                  # Vector2i (16 m) -> PackedInt32Array of segment indices within BENCH_OUT
+var trail_box := Rect2()
+
+
+## the route (scene frame, uncut ground: call before set_carve and set_trail): from the shore toward `toward` (the lake at
+## water_y) to the rim's highest point. Returns [points, summit] or [] when there is no dry foot
+func abora_trail(c: Vector2, toward: Vector2, water_y: float) -> Array:
+	var hb := func(x: float, z: float) -> float: return level_h(x, z, 0)
+	# the rim round the crater (its crest's distance and height every 2 degrees) and the summit, its highest point
+	var rim_r := PackedFloat32Array()
+	var rim_h := PackedFloat32Array()
+	var ks := 0
+	for k in range(180):
+		var a := TAU * k / 180.0
+		var br := 0.0
+		var bh := -INF
+		for rq in range(15, 90):
+			var h: float = hb.call(c.x + cos(a) * rq * 10.0, c.y + sin(a) * rq * 10.0)
+			if h > bh:
+				bh = h
+				br = rq * 10.0
+		rim_r.append(br)
+		rim_h.append(bh)
+		if bh > rim_h[ks]:
+			ks = k
+	var phi_s := TAU * ks / 180.0
+	var s := c + Vector2(cos(phi_s), sin(phi_s)) * rim_r[ks]
+	var sh := rim_h[ks]
+	var rim_at := func(phi: float) -> Vector2:
+		var k := posmod(roundi(phi / TAU * 180.0), 180)
+		return Vector2(rim_r[k], rim_h[k])
+	# the foot: out from the centre toward `toward`, the last dry point before the lake
+	var fa := (toward - c).angle()
+	var foot := Vector2.INF
+	for rq in range(60, 400):
+		var p := c + Vector2(cos(fa), sin(fa)) * rq * 10.0
+		if not lake_at(p.x, p.y).is_empty() or float(hb.call(p.x, p.y)) < water_y + 1.0:
+			break
+		foot = p
+	if foot == Vector2.INF:
+		return []
+	foot = c + (foot - c) * ((foot - c).length() - 12.0) / (foot - c).length()
+	var h0: float = hb.call(foot.x, foot.y)
+	var P := PackedVector2Array([foot])
+	var p := foot
+	var d := (c - foot).normalized()
+	var side := 1.0 if vnoise(1.0, 1.0, SEED + 72) > 0.5 else -1.0
+	var leg := 0.0
+	var walked := 0.0
+	var on_crest := false
+	for _k in range(6000):
+		if p.distance_to(s) < 8.0:
+			break
+		var phi := (p - c).angle()
+		var ra: Vector2 = rim_at.call(phi)
+		var h_here: float = hb.call(p.x, p.y)
+		if not on_crest and h_here >= ra.y - 10.0:
+			on_crest = true
+		var want: Vector2
+		if on_crest:
+			# along the crest toward the summit: the next rim point a step round
+			var da := angle_difference(phi, phi_s)
+			var nphi := phi + clampf(da, -TRAIL_STEP / maxf(ra.x, 50.0), TRAIL_STEP / maxf(ra.x, 50.0))
+			var rn: Vector2 = rim_at.call(nphi)
+			var tgt := c + Vector2(cos(nphi), sin(nphi)) * rn.x
+			if absf(da) < 0.02:
+				tgt = s
+			want = (tgt - p).normalized()
+			d = want
+		else:
+			var gx: float = (float(hb.call(p.x + 3.0, p.y)) - float(hb.call(p.x - 3.0, p.y))) / 6.0
+			var gz: float = (float(hb.call(p.x, p.y + 3.0)) - float(hb.call(p.x, p.y - 3.0))) / 6.0
+			var g := Vector2(gx, gz)
+			var sl := g.length()
+			var up := g / maxf(sl, 1e-6)
+			want = (c + Vector2(cos(phi_s), sin(phi_s)) * ra.x - p).normalized()
+			if sl > TRAIL_GRADE:
+				var a := asin(TRAIL_GRADE / sl)
+				# the leg's sector: its middle turns from the foot's bearing to the summit's as the path climbs
+				var frac := clampf((h_here - h0) / maxf(sh - h0, 1.0), 0.0, 1.0)
+				var mid := lerp_angle(fa, phi_s, smoothstep(0.05, 0.8, frac))
+				var w := 0.2 + 0.25 * vnoise(walked / 500.0, 3.0, SEED + 70)
+				var off_mid := angle_difference(mid, phi)
+				var cont := Vector2(-up.y, up.x) * side
+				var moving := signf(Vector2(-(p - c).y, (p - c).x).dot(cont))     # + when this leg turns the bearing up
+				if leg > 120.0 and off_mid * moving > w:
+					side = -side
+					leg = 0.0
+				a = a + vnoise(walked / 90.0, 11.0, SEED + 71) * 0.15 - 0.15      # a slow meander, never steeper
+				want = Vector2(-up.y, up.x) * side * cos(maxf(a, 0.0)) + up * sin(maxf(a, 0.0))
+			# a hairpin turns through the uphill, 0.8 rad a step (its profile is graded after); the grade holds once it has turned
+			var ang := d.angle_to(want)
+			var turning := leg < 40.0 and sl > TRAIL_GRADE and absf(ang) > 0.3
+			if turning:
+				ang = absf(ang) * side
+			d = d.rotated(clampf(ang, -0.8, 0.8))
+			if not turning:
+				# never steeper than the grade on the ground itself: turned toward the leg's contour until it is
+				for _t in range(14):
+					var nx := p + d * TRAIL_STEP
+					if float(hb.call(nx.x, nx.y)) - h_here <= TRAIL_GRADE * TRAIL_STEP * 1.1:
+						break
+					d = d.rotated(side * 0.12)
+		p += d * TRAIL_STEP
+		leg += TRAIL_STEP
+		walked += TRAIL_STEP
+		P.append(p)
+	P.append(s)
+	# two rounds of corner cutting, then every ~4 m
+	for _r in range(2):
+		var Q := PackedVector2Array([P[0]])
+		for k in range(P.size() - 1):
+			Q.append(P[k].lerp(P[k + 1], 0.25))
+			Q.append(P[k].lerp(P[k + 1], 0.75))
+		Q.append(P[P.size() - 1])
+		P = Q
+	var R := PackedVector2Array([P[0]])
+	var carry := 0.0
+	for k in range(P.size() - 1):
+		var seg := P[k].distance_to(P[k + 1])
+		var t := 4.0 - carry
+		while t <= seg:
+			R.append(P[k].lerp(P[k + 1], t / seg))
+			t += 4.0
+		carry = seg - (t - 4.0)
+	if R[R.size() - 1].distance_to(P[P.size() - 1]) > 0.5:
+		R.append(P[P.size() - 1])
+	return [R, s]
+
+
+## hold the bench along a centreline (scene frame); the drawn chunks it reaches are rebuilt
+func set_trail(pts: PackedVector2Array) -> void:
+	trail_pts = pts
+	trail_hc = PackedFloat32Array()
+	trail_n = 0
+	for p in pts:
+		trail_hc.append(level_h(p.x, p.y, 0))
+	# the profile graded: a running mean along the path (the hairpins' steep turns spread over their legs, the ground's bumps
+	# cut and filled), its ends held where they are
+	for _pass in range(10):
+		var sm := trail_hc.duplicate()
+		for k in range(1, pts.size() - 1):
+			var hw := mini(8, mini(k, pts.size() - 1 - k))       # the window narrows to the ends, which stay on the ground
+			var lo := k - hw
+			var hi := k + hw
+			var acc := 0.0
+			for q in range(lo, hi + 1):
+				acc += trail_hc[q]
+			sm[k] = acc / (hi - lo + 1)
+		trail_hc = sm
+	trail_bins = {}
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for k in range(pts.size() - 1):
+		var a := pts[k]
+		var b := pts[k + 1]
+		var b0 := Vector2i(floori((minf(a.x, b.x) - BENCH_OUT) / TRAIL_BIN_M), floori((minf(a.y, b.y) - BENCH_OUT) / TRAIL_BIN_M))
+		var b1 := Vector2i(floori((maxf(a.x, b.x) + BENCH_OUT) / TRAIL_BIN_M), floori((maxf(a.y, b.y) + BENCH_OUT) / TRAIL_BIN_M))
+		for j in range(b0.y, b1.y + 1):
+			for i in range(b0.x, b1.x + 1):
+				var key := Vector2i(i, j)
+				var L: PackedInt32Array = trail_bins.get(key, PackedInt32Array())
+				L.append(k)
+				trail_bins[key] = L
+		lo = Vector2(minf(lo.x, minf(a.x, b.x)), minf(lo.y, minf(a.y, b.y)))
+		hi = Vector2(maxf(hi.x, maxf(a.x, b.x)), maxf(hi.y, maxf(a.y, b.y)))
+	trail_box = Rect2(lo - Vector2.ONE * (BENCH_OUT + 16.0), hi - lo + Vector2.ONE * 2.0 * (BENCH_OUT + 16.0))
+	trail_n = maxi(pts.size() - 1, 0)
+	if trail_n > 0:
+		_invalidate_box(trail_box.position.x, trail_box.position.y, trail_box.end.x, trail_box.end.y)
+
+
+## (distance to the trail's line, the bench's level there), or (INF, 0) when it is not within BENCH_OUT
+func trail_near(x: float, z: float) -> Vector2:
+	var L: Variant = trail_bins.get(Vector2i(floori(x / TRAIL_BIN_M), floori(z / TRAIL_BIN_M)))
+	if L == null:
+		return Vector2(INF, 0.0)
+	var best := INF
+	var hc := 0.0
+	var q := Vector2(x, z)
+	for k: int in (L as PackedInt32Array):
+		var a := trail_pts[k]
+		var ab := trail_pts[k + 1] - a
+		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+		var dd := q.distance_to(a + ab * t)
+		if dd < best:
+			best = dd
+			hc = lerpf(trail_hc[k], trail_hc[k + 1], t)
+	return Vector2(best, hc)
+
+
+## the depth cut at (dx, dz) from Abora's centre, for a level of `cell` metres (pure: the chunk workers call it)
+static func gully_cut(dx: float, dz: float, r: float, cell: float) -> float:
+	var rd := sqrt(dx * dx + dz * dz)
+	if rd >= r * 1.35 or rd < 80.0:
+		return 0.0
+	var w := (1.0 - smoothstep(r, r * 1.35, rd)) * smoothstep(80.0, 420.0, rd)
+	var ux := dx / rd
+	var uz := dz / rd
+	var cut := 0.0
+	for oc in range(3):
+		var nn: float = GULLY_N[oc]
+		var sp := TAU * rd / (2.0 * nn)                 # metres between gullies here
+		var ow := 1.0 - smoothstep(sp * 0.16, sp * 0.33, cell)
+		if ow <= 0.0:
+			continue
+		var k := nn / TAU + rd / GULLY_LEN[oc]
+		# the meander: the circle's point turned a little by a slow field of the distance out
+		var tw := (vnoise(rd / 300.0, float(oc) * 7.0, SEED + 50 + oc) - 0.5) * 0.9 / k
+		var cx := ux * cos(tw) - uz * sin(tw)
+		var cz := ux * sin(tw) + uz * cos(tw)
+		var n := vnoise(cx * k + 13.0 * (oc + 1), cz * k + 7.0 * (oc + 1), SEED + 40 + oc)
+		var v := absf(n * 2.0 - 1.0)                     # 0 on the gully's line
+		var prof := 1.0 - smoothstep(0.0, 0.62, v)
+		cut += minf(GULLY_D[oc], sp * GULLY_STEEP) * prof * prof * ow   # never deeper than its spacing allows: a gully, not a trench
+	return cut * w
+
+
 ## the scene's update, in the local frame: the rings, the collision and the water round the eye
 func update_local(local_eye: Vector3, local_walker: Vector3 = Vector3(INF, 0.0, 0.0)) -> void:
 	var w := local_walker if local_walker.x == INF else local_to_scene(local_walker)

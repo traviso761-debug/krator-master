@@ -22,6 +22,7 @@ const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
+const XaBushes := preload("res://xanadu/xa_bushes.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -49,6 +50,7 @@ var air: Node = null
 var flora: Node3D = null
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
+var bushes: Node3D = null              # xanadu/xa_bushes.gd
 var mist_base := -1.0                # the look's mist k as set up (xa_look mist_at scales it by the hour)
 
 var region: RefCounted = null
@@ -177,6 +179,13 @@ func _setup_life() -> void:
 			grass.set("sampler", sampler)
 			grass.set("cam", cam)
 			metrics["grass_ms"] = Time.get_ticks_msec() - t1
+			# THE NEAR BUSHES (xanadu/xa_bushes.gd): the shader's painted bushes as meshes inside 210 m, the same cells. --no-bushes
+			if not OS.get_cmdline_user_args().has("--no-bushes"):
+				bushes = XaBushes.new()
+				bushes.name = "NearBushes"
+				bushes.set("sampler", sampler)
+				bushes.set("cam", cam)
+				anchor.add_child(bushes)
 
 
 func _setup_world() -> void:
@@ -231,6 +240,24 @@ func _setup_world() -> void:
 		if not ab.is_empty():
 			var ac: Vector2 = region.call("sphere_to_scene", float((ab["centre"] as Array)[0]), float((ab["centre"] as Array)[1]))
 			mg.set_shader_parameter("forest_thin", Vector3(ac.x, ac.y, 2400.0))
+			# ITS TRAIL (krator/xa_region_ground.gd abora_trail): from the shore on Erehwon's side (the scene's zero) to the rim's
+			# highest point, routed on the uncut ground, so before the gullies; a trail of the drawn world's from here on (its
+			# tread, its bench, the plants and the sward kept off it). --no-abora-trail
+			if not OS.get_cmdline_user_args().has("--no-abora-trail"):
+				var tr: Array = region.call("abora_trail", ac, Vector2.ZERO, LAKE_Y)
+				if not tr.is_empty():
+					var tp: PackedVector2Array = tr[0]
+					region.call("set_trail", tp)
+					var spts: Array = []
+					for q in tp:
+						var sp: Vector2 = region.call("scene_to_sphere", q.x, q.y)
+						spts.append([sp.x, sp.y, float(region.call("level_h", q.x, q.y, 0))])
+					((region.get("idx") as Dictionary).get_or_add("trails", []) as Array).append({"id": "xd.trail.abora", "from": "Abora's shore", "to": "Abora's rim", "w": 2.8, "pts": spts})
+					metrics["abora_trail"] = {"points": tp.size(), "summit": [snappedf((tr[1] as Vector2).x, 1.0), snappedf((tr[1] as Vector2).y, 1.0)]}
+			# and its gullies cut into the ground (krator/xa_region_ground.gd gully_cut): to the foot of its cone, not the plain
+			if not OS.get_cmdline_user_args().has("--no-gullies"):
+				region.call("set_carve", ac, ABORA_CARVE_R)
+				mg.set_shader_parameter("gully_r", ABORA_CARVE_R)
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -520,6 +547,7 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 
 
 const TREE_LINE_C := 6.4
+const ABORA_CARVE_R := 1900.0         # Abora's gullies reach (from its centre, metres; fading out to 1.35 of it)
 
 
 ## the tree line in metres above sea level: where the site's mean temperature (the scale model's tm at the station's datum:
@@ -544,6 +572,9 @@ func _process(dt: float) -> void:
 	if org != _noise_o:
 		_noise_o = org
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
+	# the way to the sun, world space (es_ground.gdshader sun_w): the far sward's bushes cast their shadows by it
+	if sky != null and sky.get("sun") != null:
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized())
 	var u1 := Time.get_ticks_usec()
 	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	var last: Dictionary = metrics.get_or_add("last_us", {})

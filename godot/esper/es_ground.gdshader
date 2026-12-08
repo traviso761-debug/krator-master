@@ -72,10 +72,12 @@ uniform float meadow_var = 0.0;   // 0 off (every scene but the Xanadu sphere's)
 // THE FAR FOREST (the Xanadu sphere's; 0 off, every other scene): past the tree lattice's reach the woods as the ground's own
 // canopy, up to the tree line and thinning through a ragged band under it (the climate pass)
 uniform float forest_far = 0.0;
+uniform vec3 sun_w = vec3(0.0, 1.0, 0.0);   // the way to the sun, world space (xanadu_open.gd sets it each frame): the far sward's bush shadows
 uniform float tree_line = 99999.0;                // metres above sea level (the site's climate by the lapse rate: xanadu_open.gd)
 uniform float tree_line_soft = 160.0;            // the krummholz band under it
 uniform vec2 forest_fade = vec2(900.0, 1700.0);  // the eye distance it comes in over (the lattice's trees thin out to 1.5 km)
 uniform vec2 forest_low = vec2(-512.0, -470.0);  // the parkland on the lake's flats: none at .x, the woods' full share by .y
+uniform float gully_r = 0.0;   // Abora's gullies' reach (krator/xa_region_ground.gd carve_r; centre forest_thin.xy): their floors' colour
 uniform vec3 forest_thin = vec3(0.0, 0.0, -1.0); // x, z (scene frame), radius: a ground of scattered trees (Abora's flanks)
 // the scene frame's offset from the local one (the floating origin: xanadu_open.gd sets it on a rebase), so the noise fields
 // keyed on it stay put when the origin moves
@@ -144,6 +146,55 @@ float hsh(vec2 p) {
 	h = h ^ (h >> 16u);
 	return float(h & 16777215u) / 16777215.0;
 }
+// ABORA'S GULLIES as the ground cuts them (krator/xa_region_ground.gd gully_cut, on eh_region_ground.gd vnoise and _vh): the same
+// lattice hash bit for bit (GDScript's 64-bit products masked to 32 bits are uint's wrap) and the same constants, so the colour
+// below finds the floors the mesh has. KEEP IN STEP with gully_cut (xanadu_gully_test.gd compares them)
+float gvh(int a, int b, int seed) {
+	uint v = uint(a) * 374761393u + uint(b) * 668265263u + uint(seed) * 2147483647u;
+	v = (v ^ (v >> 13u)) * 1274126177u;
+	return float((v ^ (v >> 16u)) & 16777215u) / 16777215.0;
+}
+float gvn(float x, float z, int seed) {
+	float fx0 = floor(x);
+	float fz0 = floor(z);
+	int ix = int(fx0);
+	int iz = int(fz0);
+	float fx = x - fx0;
+	float fz = z - fz0;
+	float sx = fx * fx * (3.0 - 2.0 * fx);
+	float sz = fz * fz * (3.0 - 2.0 * fz);
+	float a = gvh(ix, iz, seed);
+	float b = gvh(ix + 1, iz, seed);
+	float c = gvh(ix, iz + 1, seed);
+	float d = gvh(ix + 1, iz + 1, seed);
+	return (a + (b - a) * sx) * (1.0 - sz) + (c + (d - c) * sx) * sz;
+}
+// x: the depth cut (metres), y: how much of it is the floor of a gully (0 on the spurs, 1 on a gully's line)
+vec2 gully(vec2 rel, float r) {
+	float rd = length(rel);
+	if (rd >= r * 1.35 || rd < 80.0) {
+		return vec2(0.0);
+	}
+	float w = (1.0 - smoothstep(r, r * 1.35, rd)) * smoothstep(80.0, 420.0, rd);
+	vec2 u = rel / rd;
+	float cut = 0.0;
+	float flo = 0.0;
+	for (int oc = 0; oc < 3; oc++) {
+		float nn = oc == 0 ? 24.0 : (oc == 1 ? 60.0 : 150.0);
+		float gl = oc == 0 ? 650.0 : (oc == 1 ? 240.0 : 90.0);
+		float gd = oc == 0 ? 15.0 : (oc == 1 ? 5.0 : 1.5);
+		float k = nn / 6.283185307179586 + rd / gl;
+		float tw = (gvn(rd / 300.0, float(oc) * 7.0, 20261130 + 50 + oc) - 0.5) * 0.9 / k;
+		float cx = u.x * cos(tw) - u.y * sin(tw);
+		float cz = u.x * sin(tw) + u.y * cos(tw);
+		float n = gvn(cx * k + 13.0 * float(oc + 1), cz * k + 7.0 * float(oc + 1), 20261130 + 40 + oc);
+		float v = abs(n * 2.0 - 1.0);
+		float prof = 1.0 - smoothstep(0.0, 0.62, v);
+		cut += min(gd, 6.283185307179586 * rd / (2.0 * nn) * 0.055) * prof * prof;   // GULLY_STEEP
+		flo = max(flo, prof * (oc == 0 ? 1.0 : (oc == 1 ? 0.7 : 0.35)));
+	}
+	return vec2(cut * w, flo * w);
+}
 float vn(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = p - i;
@@ -201,6 +252,10 @@ void fragment() {
 	float wet = clamp(v_c.r, 0.0, 1.0) * (1.0 - rocky) * (climate_on > 0.5 ? smoothstep(0.86, 0.96, up) : 1.0);
 	float snow = 0.0;
 	float forest_k = 0.0;
+vec2 forest_tilt = vec2(0.0);
+	vec2 relief_t = vec2(0.0);   // the far slopes' gullies and spurs tilting the normal (world xz)
+	float relief_dbg = 0.0;
+	vec2 sward_t = vec2(0.0);    // the far sward's tussocks and bushes tilting the normal (world xz)   // the far canopy's crowns and groves tilting the normal (world xz), scaled by forest_k at the end
 	vec3 forest_dbg = vec3(0.0);   // debug_mode 10: the far forest's share, under the line, the fade
 	if (climate_on > 0.5) {
 		float rain = site_rain;
@@ -272,6 +327,76 @@ void fragment() {
 		}
 		alb = mix(alb, gm * (0.6 + lum * 2.0), green * green_k);
 		alb *= mlit;
+		if (meadow_var > 0.001 && forest_far > 0.001) {
+			// THE SWARD'S BODY (the owner, 2026-12-08: past the drawn grass the meadow read flat). From where the blades end
+			// (about 200 m) the ground itself carries the sward: tussocks (2.2 m cells, each a low dome with a dark seam
+			// round it) and scattered bushes (8 m cells, about one in five holding a dark rounded shrub that leans its normal
+			// to the sun on one side). Each fades to its mean where a cell falls under a pixel
+			float sw = grass * green * smoothstep(120.0, 220.0, eye_d0);
+			if (sw > 0.001) {
+				vec2 sq = v_w.xz + noise_off;
+				float s_sh = 1.0;
+				for (int lay = 0; lay < 3; lay++) {
+					float csz = lay == 0 ? 2.2 : (lay == 1 ? 8.0 : 30.0);   // 30 m: the scrub's clumps, which still read where a bush is under a pixel (Abora's flanks from the valley)
+					vec2 cg = sq / csz + vec2(3.7, 11.9) * float(lay);
+					vec2 ci = floor(cg);
+					float cd = 9.0;
+					vec2 cv = vec2(0.0);
+					float ch = 0.0;
+					for (int j = -1; j <= 1; j++) {
+						for (int i = -1; i <= 1; i++) {
+							vec2 c = ci + vec2(float(i), float(j));
+							vec2 o = vec2(hsh(c + vec2(5.0, 61.0 + float(lay) * 13.0)), hsh(c + vec2(83.0, 2.0 + float(lay) * 7.0))) * 0.7 + 0.15;
+							float rad = lay == 0 ? 0.62 : 0.30 + 0.22 * hsh(c + vec2(19.0, 3.0));
+							vec2 dv = (cg - c - o) / rad;
+							float dn = length(dv);
+							if (dn < cd) { cd = dn; cv = dv; ch = hsh(c + vec2(47.0, 29.0)); }
+						}
+					}
+					float caa = 1.0 - smoothstep(0.25, 0.9, length(fwidth(cg)));
+					float dome = clamp(1.0 - cd * cd, 0.0, 1.0);
+					if (lay == 0) {
+						s_sh *= mix(0.91, mix(0.80, 1.05, sqrt(dome)), caa);
+						sward_t += cv * 0.35 * caa * step(cd, 1.0);
+					} else if (lay == 2) {
+						// the clumps: a third of the cells a dark rounded mass of scrub, lit on its sun side by the normal; only where the
+						// bushes have gone under a pixel (their own mean darkening stands in nearer)
+						float far_k = smoothstep(500.0, 1500.0, eye_d0);
+						float clump = step(ch, 0.34) * caa * far_k;
+						vec3 kc = mix(vec3(0.028, 0.050, 0.022), vec3(0.046, 0.060, 0.024), hsh(ci + vec2(31.0, 5.0)));
+						alb = mix(alb, kc * mix(0.6, 1.2, sqrt(dome)), clump * step(cd, 1.0) * sw * 0.85);
+						alb *= 1.0 - 0.25 * smoothstep(0.8, 1.0, cd) * smoothstep(1.45, 1.05, cd) * clump * sw;   // the dark seam round a clump
+						sward_t += cv * 0.6 * clump * step(cd, 1.0);
+					} else {
+						float bden = 0.2 + 0.25 * smoothstep(0.4, 0.8, vn(sq * 0.006 + vec2(7.0, 3.0)));
+						float bush = step(ch, bden) * step(cd, 1.0);
+						// the shadow: a bush about 2.4 m tall throws it away from the sun; the cell is looked up where the sun's ray
+						// from this point meets that height (a dark patch beside each bush, which is what makes it stand up from the sward)
+						vec2 sxz = sun_w.xz;
+						float off = 2.4 * length(sxz) / max(sun_w.y, 0.25);
+						vec2 sg = (sq + normalize(sxz + vec2(1e-5, 0.0)) * off) / csz + vec2(3.7, 11.9);
+						vec2 si = floor(sg);
+						float shd = 0.0;
+						for (int j = -1; j <= 1; j++) {
+							for (int i = -1; i <= 1; i++) {
+								vec2 c = si + vec2(float(i), float(j));
+								vec2 o = vec2(hsh(c + vec2(5.0, 74.0)), hsh(c + vec2(83.0, 9.0))) * 0.7 + 0.15;
+								float rad = 0.30 + 0.22 * hsh(c + vec2(19.0, 3.0));
+								float dn = length((sg - c - o) / rad);
+								shd = max(shd, step(hsh(c + vec2(47.0, 29.0)), bden) * smoothstep(1.1, 0.8, dn));
+							}
+						}
+						vec3 bc = mix(vec3(0.030, 0.056, 0.022), vec3(0.052, 0.066, 0.026), hsh(ci + vec2(9.0, 9.0)));
+						alb = mix(alb, alb * 0.55, shd * (1.0 - bush) * caa * sw);
+						alb = mix(alb, bc * mix(0.7, 1.3, sqrt(dome)), bush * caa * sw);
+						alb = mix(alb, alb * (1.0 - 0.45 * bden), (1.0 - caa) * sw);   // a far pixel: the bushes' and their shadows' mean
+						sward_t += cv * 0.9 * bush * caa;
+					}
+				}
+				alb *= mix(1.0, s_sh, sw);
+				sward_t *= sw;
+			}
+		}
 		if (forest_far > 0.001) {
 			// THE FAR FOREST (01-FLORA-AIR-PLAN.md P4): woods with meadow clearings, fuller on the valley walls than on the flats,
 			// none on rock, scree or the wet channels (COLOR.b is the ring's coarseness, not a mask: it held the forest off every far ring); a ragged tree line by the climate, the trees thinning in a band
@@ -282,8 +407,11 @@ void fragment() {
 			float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
 			float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * smoothstep(forest_low.x, forest_low.y, v_w.y);
 			dens *= 1.0 - 0.55 * krumm;
+			// far off, the clearings close (2026-12-08): a 300 m meadow at 15 km drew a pale blotch, and the walls read as lichen, not woods
+			dens = mix(dens, max(dens, 1.0 - 0.3 * krumm), smoothstep(3000.0, 9000.0, eye_d0) * 0.9);
 			if (forest_thin.z > 0.0) {
-				dens *= mix(0.22, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
+				// scattered groves, not none (2026-12-08, the owner: Abora read untextured): at .22 the woods' threshold drew nothing
+				dens *= mix(0.5, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
 			}
 			float gv = vn(q * 0.0031 + vec2(19.0, 3.0)) * 0.5 + vn(q * 0.0123 + vec2(7.0, 41.0)) * 0.32 + vn(q * 0.047 + vec2(2.0, 17.0)) * 0.18;
 			// a soft, ragged woods edge (a hard one drew camouflage blobs on the 2026-12-07 shots)
@@ -297,18 +425,94 @@ void fragment() {
 				float aa = 1.0 - smoothstep(0.35, 1.2, length(fwidth(cq)));
 				float cr = smoothstep(0.22, 0.78, vn(cq) * 0.65 + vn(q * 0.37 + vec2(3.0, 9.0)) * 0.35);
 				cr = mix(0.5, cr, aa);
-				// the stands: deep blue-green, mid green, olive, and the dark conifers near the line
+				// the stands: deep blue-green, mid green, olive, and the dark conifers near the line. Matched to the drawn native crowns
+				// (the owner, 2026-12-07: the far green read lighter than the trees; their crowns render about sRGB 48,57,61 in shade, a
+				// blue cast): about half the earlier albedo, the blue raised toward the green
 				float st = vn(q * 0.0058 + vec2(29.0, 11.0));
-				vec3 fc = mix(vec3(0.020, 0.050, 0.032), vec3(0.042, 0.088, 0.030), smoothstep(0.2, 0.6, st));
-				fc = mix(fc, vec3(0.074, 0.094, 0.028), smoothstep(0.62, 0.9, st) * 0.8);
-				fc = mix(fc, vec3(0.017, 0.038, 0.030), krumm * 0.85);
+				vec3 fc = mix(vec3(0.011, 0.024, 0.024), vec3(0.020, 0.040, 0.032), smoothstep(0.2, 0.6, st));
+				fc = mix(fc, vec3(0.036, 0.046, 0.024), smoothstep(0.62, 0.9, st) * 0.8);
+				fc = mix(fc, vec3(0.009, 0.020, 0.022), krumm * 0.85);
 				// the sphere's blossoming crowns: a few in pink and in amber, a 12 m cell each
 				vec2 bc = floor(q / 12.0);
 				float bl = hsh(bc + vec2(311.0, 7.0));
 				vec3 bloom = hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.20, 0.075, 0.085) : vec3(0.20, 0.090, 0.020);
 				fc = mix(fc, bloom, step(0.965, bl) * (1.0 - krumm) * mix(0.25, 0.6, aa));
-				alb = mix(alb, fc * mix(0.58, 1.18, cr), fm);
+				// THE CANOPY (the owner, 2026-12-08: the far woods read as a flat wash, not as forest). Crowns as cells (11 m, each a dome
+				// of its own size with a dark gap round it) and groves (42 m: the clumps and the shaded gaps between them that still read
+				// where a crown is under a pixel). Each darkens its gaps and tilts the normal outward on its flanks, so the sun lights one
+				// side of a crown and not the other; each fades to its mean as it falls under a pixel (no shimmer)
+				vec2 can_t = vec2(0.0);
+				float can_sh = 1.0;
+				for (int lay = 0; lay < 3; lay++) {
+					float csz = lay == 0 ? 11.0 : (lay == 1 ? 42.0 : 150.0);   // 150 m: the stands, the one that still reads at 10 to 30 km
+					vec2 cg = q / csz + vec2(17.3, 5.1) * float(lay);
+					vec2 ci = floor(cg);
+					float cd = 9.0;
+					vec2 cv = vec2(0.0);
+					for (int j = -1; j <= 1; j++) {
+						for (int i = -1; i <= 1; i++) {
+							vec2 c = ci + vec2(float(i), float(j));
+							vec2 o = vec2(hsh(c + vec2(13.0, 7.0 + float(lay) * 31.0)), hsh(c + vec2(71.0, 29.0 + float(lay) * 17.0))) * 0.8 + 0.1;
+							float rad = 0.52 + 0.3 * hsh(c + vec2(3.0, 91.0 + float(lay) * 5.0));
+							vec2 dv = (cg - c - o) / rad;
+							float dn = length(dv);
+							if (dn < cd) { cd = dn; cv = dv; }
+						}
+					}
+					float dome = clamp(1.0 - cd * cd, 0.0, 1.0);
+					float caa = 1.0 - smoothstep(0.22, 0.85, length(fwidth(cg)));
+					float shade_lo = lay == 0 ? 0.34 : (lay == 1 ? 0.58 : 0.70);
+					float sh = mix(shade_lo, 1.0, sqrt(dome));
+					can_sh *= mix(mix(shade_lo, 1.0, 0.44), sh, caa);   // faded to the cell's area mean (a gap a third of it)
+					can_t += cv * (lay == 0 ? 0.85 : (lay == 1 ? 0.40 : 0.28)) * caa * step(cd, 1.0);
+				}
+				forest_tilt = can_t * (1.0 - 0.5 * krumm);
+				alb = mix(alb, fc * mix(0.58, 1.18, cr) * can_sh * 2.4, fm);   // 2.4: the canopy's mean (about .42) back to the woods' approved colour
 				forest_k = fm;
+			}
+			// THE RELIEF (the owner, 2026-12-08, Atitlan for reference: the far mountains read as smooth felt). A real slope is cut
+			// by gullies and spurs running straight down it, lit on one flank and dark on the other; the far rings' mesh is too coarse
+			// to carry them. A ridged noise (three octaves, 160, 60 and 24 m: sharp spurs, rounded gullies) is read as a height: its
+			// slope tilts the normal, the part across the fall line full and the part along it at a third, so the spurs read as
+			// running down the slope (a coordinate across the fall line would wrap round a cone by where it stands in the world);
+			// the gully floors darken. It grows with the slope, reaches the eye, and fades to its mean where a
+			// spur falls under a pixel
+			float rs = smoothstep(0.97, 0.80, up);   /* to the eye (the owner, 2026-12-08: standing on Abora, its slopes should carry the gullies its far view shows) */
+			relief_dbg = rs;
+			if (rs > 0.001) {
+				vec2 fall = normalize(v_n.xz + vec2(1e-5, 0.0));
+				vec2 across = vec2(-fall.y, fall.x);
+				float cav = 0.0;
+				vec2 g = vec2(0.0);
+				for (int oc = 0; oc < 3; oc++) {
+					float wl = oc == 0 ? 160.0 : (oc == 1 ? 60.0 : 24.0);   // 24 m: the rills a walker crosses
+					vec2 p = q / wl + vec2(41.0, 3.0) * float(oc + 1);
+					float raa = 1.0 - smoothstep(0.12, 0.4, length(fwidth(p)));
+					float e = 0.07;
+					float r0 = 1.0 - abs(vn(p) * 2.0 - 1.0);
+					float rx = 1.0 - abs(vn(p + vec2(e, 0.0)) * 2.0 - 1.0);
+					float rz = 1.0 - abs(vn(p + vec2(0.0, e)) * 2.0 - 1.0);
+					float amp = oc == 0 ? 1.6 : (oc == 1 ? 0.9 : 0.5);
+					g += vec2(rx - r0, rz - r0) / e * amp * raa;   // the height's slope per wavelength
+					cav += (1.0 - r0) * (oc == 0 ? 0.6 : (oc == 1 ? 0.4 : 0.2)) * raa;
+				}
+				g *= 0.22;
+				relief_t = -(across * dot(g, across) + fall * dot(g, fall) * 0.33) * rs;
+				// on Abora the ground's own gullies (krator/xa_region_ground.gd gully_cut) light it near the eye: the painted
+				// relief at a third there, full again where the drawn rings are too coarse to hold them
+				if (forest_thin.z > 0.0) {
+					float ab_in = 1.0 - smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.0, length(q - forest_thin.xy));
+					relief_t *= 1.0 - 0.67 * ab_in * (1.0 - smoothstep(1500.0, 3500.0, eye_d0));
+				}
+				// the gullies' floors: the ground's own cuts found again here (gully(), bit for bit), damp and shaded, the scrub
+				// and the grass darker and denser down them, so they read as the far walls' gullies do, by their colour as
+				// much as by their shape. Near only: the drawn rings past 2 km do not hold the cuts
+				if (gully_r > 0.0) {
+					vec2 gf = gully(q - forest_thin.xy, gully_r);
+					float gk = gf.y * (1.0 - smoothstep(1800.0, 3200.0, eye_d0));
+					alb = mix(alb, alb * vec3(0.55, 0.62, 0.50), gk * 0.85);
+				}
+				alb *= 1.0 - 0.30 * rs * smoothstep(0.25, 0.75, cav) * (0.5 + 0.5 * forest_k);
 			}
 		}
 		// THE SNOW: patches, not a coat: above the line a 160 m field and a 40 m one decide where it lies, thickening with the
@@ -398,7 +602,7 @@ void fragment() {
 	float detail = (1.0 - clamp(v_c.b * 1.4, 0.0, 1.0)) * (1.0 - smoothstep(25.0, 140.0, eye_d));
 	vec2 tn = clamp(nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * detail;
 	// top-projected detail: tilt the world normal by the texture's xy (the mesh has no tangents), then into view space
-	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55);
+	vec3 nw = normalize(v_n + vec3(tn.x, 0.0, tn.y) * 0.55 + vec3(forest_tilt.x, 0.0, forest_tilt.y) * forest_k + vec3(relief_t.x, 0.0, relief_t.y) + vec3(sward_t.x, 0.0, sward_t.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ROUGHNESS = mix(clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0), 1.0, forest_k);
 	SPECULAR = mix(0.35, 0.15, forest_k);
@@ -410,6 +614,7 @@ void fragment() {
 	if (debug_mode == 5) { ALBEDO = nw * 0.5 + 0.5; }
 	if (debug_mode == 6) { ALBEDO = vec3(macro); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 8) { ALBEDO = vec3(0.8); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
+	if (debug_mode == 11) { ALBEDO = vec3(clamp(v_c.r, 0.0, 1.0), clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0), relief_dbg); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 10) { ALBEDO = forest_dbg; NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 7) { ALBEDO = vec3(fract(v_w.xz * macro_scale * 3.7), 0.0); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 }

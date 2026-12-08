@@ -498,7 +498,19 @@ func _site_mix(x: float, z: float, h: float, lv: int) -> float:
 ## the ground at a level (scene frame): what a chunk of that level draws
 func level_h(x: float, z: float, lv: int, lt: Variant = null, use_sites: bool = true) -> float:
 	var h := _region_h(x + off.x, z + off.y, lv, lt)
-	return _site_mix(x, z, h, lv) if use_sites else h
+	return _carve_h(x, z, _site_mix(x, z, h, lv) if use_sites else h, lv)
+
+
+## a subclass's own cuts in the ground (scene frame): the height at (x, z) on level lv, given the bake's. Every height the
+## ground gives (its chunks, its collision, height_at) passes through it, so whatever stands on the ground follows a cut.
+## Called on the chunk workers: keep it pure. The base cuts nothing
+func _carve_h(_x: float, _z: float, h: float, _lv: int) -> float:
+	return h
+
+
+## whether a box (scene frame) meets a cut: a chunk it does not reach skips the per-vertex call
+func _carve_box(_x0: float, _z0: float, _x1: float, _z1: float) -> bool:
+	return false
 
 
 ## the nearest site (loaded) whose bake covers (x, z) with weight over a half: [site dict, dx, dz] or []
@@ -1156,6 +1168,13 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 							if not is_nan(hsv):
 								H[ros + ii] = H[ros + ii] + (hsv - H[ros + ii]) * w
 						break
+	if not H.is_empty() and _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
+		# the fast and the core paths read the bake directly: the subclass's cuts here (level_h makes them on the slow path)
+		for jj in range(-1, nx + 1):
+			var zk := z0 + jj * cell
+			var rok := (jj + 1) * nb + 1
+			for ii in range(-1, nx + 1):
+				H[rok + ii] = _carve_h(x0 + ii * cell, zk, H[rok + ii], lv)
 	if H.is_empty():
 		H.resize(nb * nb)
 		for jj in range(-1, nx + 1):
