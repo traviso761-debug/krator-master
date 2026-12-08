@@ -22,7 +22,7 @@ var OPAL_SITES={
  glacier:{key:'glacier',name:'The Prism Glacier',zone:1,px:[1124,1676],sky:{px:852,py:1346},base:4150,atm:.95,koppen:'ET',rain:565,
   temp:{mean:-2,warm:6,cold:-10},soil:-2,snow:[4100,4600],ice:4760,
   glacier:{up:[1,0],snout:-260,prof:{at:0,h:4150,grads:[[-2900,.034],[-300,.05],[200,.09],[1300,.22],[1800,.1]]},
-   W:[320,560],T:[40,120],caves:[{u:-200,aw:.9,R:13},{u:-150,aw:-.85,R:10}],crevasses:[[300,1250],[1850,2700]],icefall:[1300,1800]},
+   W:[320,560],T:[40,120],caves:[{u:-246,aw:.25,R:16},{u:-242,aw:-.34,R:12}],crevasses:[[300,1250],[1850,2700]],icefall:[1300,1800]},
   outwash:{bar:-1700,drop:22,w:9},
   walls:{N:2100,n0:950,n1:4200,S:2600,s0:900,s1:4400},
   hazards:[{kind:'cold',why:'katabatic gusts and whiteout off the glacier (PLAN.md section 5, item 3)'},{kind:'drown',why:'subglacial outburst surges down the outwash'}],

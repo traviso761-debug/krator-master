@@ -1,7 +1,7 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-08T10:39:42",
+  "generated": "2026-12-08T14:34:21",
   "biome_count": 20,
   "station_count": 93,
   "biomes": [
@@ -5314,40 +5314,40 @@
           "far_terrain_path": "res://data/biome-testbed/opalvalley/glacier/far_terrain.json",
           "ready": true,
           "box": [
-            -512,
-            -576,
-            -32,
-            -96
+            -544,
+            -344,
+            -64,
+            136
           ],
           "hero_view": {
             "name": "The snout and its ice caves",
             "pos": [
-              -320,
-              4133.09,
-              -356.92
+              -330,
+              4099.11,
+              -112.96
             ],
             "target": [
-              -200,
-              4106.22,
-              -296.92
+              -252,
+              4104.77,
+              -84.96
             ],
-            "agl": 6,
+            "agl": 5.2,
             "wet": false
           },
           "views": [
             {
               "name": "The snout and its ice caves",
               "pos": [
-                -320,
-                4133.09,
-                -356.92
+                -330,
+                4099.11,
+                -112.96
               ],
               "target": [
-                -200,
-                4106.22,
-                -296.92
+                -252,
+                4104.77,
+                -84.96
               ],
-              "agl": 6,
+              "agl": 5.2,
               "wet": false
             }
           ],
@@ -5358,13 +5358,14 @@
           "landform": "opal_glacier",
           "stats": {
             "items": 14,
-            "instances": 5117,
+            "instances": 2216,
             "buckets": 0,
             "triangles": 0,
             "materials": 11,
             "textures": 6,
-            "records": 15,
-            "errors": 0
+            "records": 18,
+            "errors": 0,
+            "hazards": 1
           }
         }
       ]

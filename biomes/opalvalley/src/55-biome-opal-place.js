@@ -55,7 +55,8 @@ OPAL.buildOwn=function(R,q,o){o=o||{};q=q==null?1:q;R=R==null?2500:R;const S=o.s
  const st={cushions:0,ferns:0,pads:0,chalices:0,tussock:0,cryospire:0,sintercandelabra:0,nacrepagoda:0,ownStages:{seedling:0,sapling:0,juvenile:0,mature:0,veteran:0}},seed=KRAND.child(1000059,'opalvalley/own');
  const wet=F('wet'),rock=F('rock'),slope=F('slope'),cold=F('cold'),mist=F('mist'),up=F('upland'),ice=F('ice');
  const Lv=BIO.LOD(),c0=BIO.center();
- const okPt=(px,pz)=>Math.hypot(px-c0[0],pz-c0[1])<=R&&BIO.mask(px,pz)>0&&keep(px,pz)>0&&ice(px,pz)<=.15;
+ const snoutApron=(px,pz)=>S==='glacier'&&px>-324&&Math.abs(pz)<286;
+ const okPt=(px,pz)=>Math.hypot(px-c0[0],pz-c0[1])<=R&&BIO.mask(px,pz)>0&&keep(px,pz)>0&&ice(px,pz)<=.15&&!snoutApron(px,pz);
  const cellPass=(cell,salt,maxD,fn,dry)=>{const N=Math.ceil(R*2/cell);for(let iz=0;iz<N;iz++)for(let ix=0;ix<N;ix++){
   const x=c0[0]-R+(ix+.5)*cell,z=c0[1]-R+(iz+.5)*cell;if(Math.hypot(x-c0[0],z-c0[1])>R)continue;const ld=BIO.lodD(x,z);if(ld>maxD)continue;
   reseed(KRAND.cell(seed+salt,ix,iz));const px=x+rr(-.5,.5)*cell,pz=z+rr(-.5,.5)*cell;if(dry!==false&&!okPt(px,pz))continue;

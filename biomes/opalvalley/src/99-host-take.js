@@ -2,7 +2,7 @@
 const gh=(x,z,dy)=>terrainH(x,z)+(dy==null?0:dy);
 const look=(cx,cz,dyc,tx,tz,dyt)=>[cx,gh(cx,cz,dyc),cz,tx,gh(tx,tz,dyt),tz];
 const VIEWS=(function(){const S=SITE;
- if(SKEY==='glacier'){const sn=GL.snout,C0=GCAVES[0],L=OUTW&&OUTW.lip;return{'The snout and its ice caves':look(C0.x-120,C0.z-60,6,C0.x,C0.z,6),'The tongue':look(sn-520,-520,70,sn+1300,GCEN(sn+1300),60),
+ if(SKEY==='glacier'){const sn=GL.snout,C0=GCAVES[0],L=OUTW&&OUTW.lip;return{'The snout and its ice caves':[C0.x-84,gh(C0.x-84,C0.z-28,5.2),C0.z-28,C0.x-6,C0.floor+5.6,C0.z],'The tongue':look(sn-520,-520,70,sn+1300,GCEN(sn+1300),60),
   'The icefall':look(sn+1050,G.W(sn+1050)+160,30,sn+1550,GCEN(sn+1550),40),'The moraine flats':look(sn-200,G.W(sn)+260,1.7,sn-380,G.W(sn)+120,0),
   'The first milky cascade':L?look(L[0]-90,L[1]+50,8,L[0],L[1],-6):look(-1600,60,8,-1750,0,0),'From afar':look(-2300,900,240,sn+600,0,40)};}
  const Lm=LAKES[Math.min(1,LAKES.length-1)],xm=(Lm.x0+Lm.x1)/2,zc=axisZ(xm),A=SITE.chain[1],B=SITE.chain[2]||SITE.chain[1],xr=(A.x1+B.x0)/2,zr=axisZ(xr);

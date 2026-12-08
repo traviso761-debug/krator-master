@@ -100,11 +100,9 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				if dist > 220.0 and ridge_n < 0.58:
 					continue
 			elif is_ov:
-				# Keep Prism Glacier ice tongue bare except sparse crevasse-snout seracs, and keep valley lawns free of vertical cones
-				if sid == "glacier" and wx > -272.0 and absf(wz) < 342.0:
-					if not (wx < -175.0 and ridge_n > 0.72):
-						continue
-					p_out = 0.28
+				# Keep Prism Glacier ice tongue & snowy calving apron completely clean of tall spike cones
+				if sid == "glacier" and wx > -358.0 and absf(wz) < 342.0:
+					continue
 				else:
 					if sl < 0.16:
 						continue
@@ -126,7 +124,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				elif key == "karst_spire" and not (sid == "cloud" or (ridge_n > 0.70 and sl > 0.18 and sl <= 0.36)):
 					key = "mesa_rib"
 			elif is_ov:
-				if sid == "glacier" and wx > -272.0 and absf(wz) < 342.0:
+				if sid == "glacier" and wx > -358.0 and absf(wz) < 342.0:
 					key = "ice_serac"
 				else:
 					key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.52 else "mesa_rib"
@@ -178,7 +176,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var min_cd := 34.0 if is_xa else 5.0
 			if dist_c < min_cd or dist_c > c_rad:
 				continue
-			if is_ov and sid == "glacier" and wx > -272.0 and absf(wz) < 342.0:
+			if is_ov and sid == "glacier" and wx > -358.0 and absf(wz) < 342.0:
 				continue
 			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
 			var wh_c: float = float(sampler.call("water_h", wx, wz))
@@ -234,7 +232,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var dist2 := (wx - center_pos.x) * (wx - center_pos.x) + (wz - center_pos.z) * (wz - center_pos.z)
 			if dist2 < 16.0 or dist2 > b_rad * b_rad:
 				continue
-			if is_ov and sid == "glacier" and wx > -268.0 and absf(wz) < 340.0:
+			if is_ov and sid == "glacier" and wx > -358.0 and absf(wz) < 340.0:
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))

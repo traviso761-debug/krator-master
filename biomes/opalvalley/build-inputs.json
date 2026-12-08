@@ -8,23 +8,23 @@
     "biomes/opalvalley/build.py": "adcd395f7af72bb81f616c6f4c990a42f3f148ce7a87113682050447e85831a1",
     "biomes/opalvalley/page-packs.json": "eddf4c306b069e723d2d98140bb5d8fab057be4a020995b95841d52d1d7116d2",
     "biomes/opalvalley/src/00-head.html": "ec54f246c9861756fc21bc21f8108a90acd1d1c5b79739662167573a243707b8",
-    "biomes/opalvalley/src/40-biome-opal-sites.js": "7ea69c9309ac7a8e78497e75348b8239ec3b851ebfb044f495229dcaadc8040e",
-    "biomes/opalvalley/src/45-host-stage.js": "0cd1da827f63793fc01f4d364e6bdc3c4423f0f0fa5e3740555853bc6b6f6a07",
+    "biomes/opalvalley/src/40-biome-opal-sites.js": "f0f563d284c232884fbb932363826656b64fa08a8923eb295d88b9383d87e232",
+    "biomes/opalvalley/src/45-host-stage.js": "84c24430040c15460d328d28419e8d18ce4f201d4b6d025d7e0c2280935d20a5",
     "biomes/opalvalley/src/48-host-therm.js": "113cdec677b8e78491e687f26068761b7274aa70cf4de40f64b7e2f3b9b12dc9",
     "biomes/opalvalley/src/50-biome-opal-species.js": "2501a2c942f1e37958147298364ce63cb82009113261e0de911e3ac20b74fc70",
-    "biomes/opalvalley/src/55-biome-opal-place.js": "2a2ab1ae00bd9dad17de388355cab1e834f2779d26b0e937edbd595dc2ab1548",
+    "biomes/opalvalley/src/55-biome-opal-place.js": "80067852a7f8cd4e41b9968f75fe9795f39e63c85960f56c5e07368ffbe5ba45",
     "biomes/opalvalley/src/70-biome-opal.js": "f32accbf740aba64e150faaac47b3d449585712ee92e594f396becabb4460d25",
-    "biomes/opalvalley/src/84-host-ground.js": "13dd2067955865a439f46e67c72147a98484a24a0a38a09876f3ae4ae59f5680",
+    "biomes/opalvalley/src/84-host-ground.js": "cfc28a09c08931e0691f582aeaddd2e92eb2ebd670e6c0835dcb7613a7f314a0",
     "biomes/opalvalley/src/85-host-far.js": "c9c616bda40aeaabd5764394b400ff570be162a90f01c83b632f8bb2d42c939e",
     "biomes/opalvalley/src/85w-host-adit.js": "deba371eb82e41c6bf0cc98ffe00ca57f2023e4429fa27b0f98b3a3a66ba8f4b",
     "biomes/opalvalley/src/86-host-digs.js": "5a70425d0d9b1b298d260469fa8298a7f4b74bcb1a5b0d5f42c8d61e36ff8986",
-    "biomes/opalvalley/src/88-host-flora.js": "1d6f92d3ccf0ddd01d41c825d1d5e983d897b8c23c5bb4dcc53b88b07660b26d",
+    "biomes/opalvalley/src/88-host-flora.js": "83322fb7c1c9a46b2e93716e6879e8a9929d412fe9e70ec901f28828623e8445",
     "biomes/opalvalley/src/89-host-sky.js": "efc4af348a314a68642c3ad66097d939fa60a7ca95acc5c59cb76ba42b131676",
     "biomes/opalvalley/src/89a-host-atmos.js": "dc57ce000921de22d95fe4b4c1aa5f0491c71ffb21724fce3ee6c6f46aac77bc",
     "biomes/opalvalley/src/89b-host-spray.js": "18a7e6bc194db5ea823a6d11d23ae837b17e58dc8470aebb2ec049a78b58e0ab",
     "biomes/opalvalley/src/89w-host-water.js": "2c5f9ddf16f48c87d9270553d8509da119ff6612d9f037940545ef3169c94262",
     "biomes/opalvalley/src/89z-host-build.js": "45acfdcf35c350f7b793d5e89b926de31900a60c76c54d19d81bed76f8873de6",
-    "biomes/opalvalley/src/99-host-take.js": "fbd24e59cda103f035c2f0f1bb28899b3e704d12e695d0b8aa6c2e36c9f47347",
+    "biomes/opalvalley/src/99-host-take.js": "af4f4335c426c69e935655d1b4748f335320691bbcec1230a1bafffed739c48f",
     "biomes/opalvalley/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/opalvalley/tex/fern.albedo.webp": "84fcb0273e9e315228ac6afa2646280bfffbb2600f7839d27f8d9ee02f4b0fbc",
     "biomes/opalvalley/tex/ground.mat.thermal.albedo.webp": "d5bf56a8f3f3b638b2c190c1c9b69da03b1a5ba03c74b75dd47e227a34fc129b",
@@ -147,10 +147,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley.html": "dd8728cd07f8fa006c62e59fa9434bd5d9e74a1efce14f63b6478d4e35c02111"
+    "biomes/opalvalley/dist/opalvalley.html": "f1e75697346594e42f8ddeffe64e73c4b46238ad34466d483559ae1e717ce4d5"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley.html": "dd8728cd07f8fa006c62e59fa9434bd5d9e74a1efce14f63b6478d4e35c02111"
+    "biomes/opalvalley/dist/opalvalley.html": "f1e75697346594e42f8ddeffe64e73c4b46238ad34466d483559ae1e717ce4d5"
    }
   },
   "build.py --station glacier": {
@@ -165,26 +165,26 @@
     "biomes/opalvalley/build.py": "adcd395f7af72bb81f616c6f4c990a42f3f148ce7a87113682050447e85831a1",
     "biomes/opalvalley/page-packs.json": "eddf4c306b069e723d2d98140bb5d8fab057be4a020995b95841d52d1d7116d2",
     "biomes/opalvalley/src/00-head.html": "ec54f246c9861756fc21bc21f8108a90acd1d1c5b79739662167573a243707b8",
-    "biomes/opalvalley/src/40-biome-opal-sites.js": "7ea69c9309ac7a8e78497e75348b8239ec3b851ebfb044f495229dcaadc8040e",
-    "biomes/opalvalley/src/45-host-stage.js": "0cd1da827f63793fc01f4d364e6bdc3c4423f0f0fa5e3740555853bc6b6f6a07",
+    "biomes/opalvalley/src/40-biome-opal-sites.js": "f0f563d284c232884fbb932363826656b64fa08a8923eb295d88b9383d87e232",
+    "biomes/opalvalley/src/45-host-stage.js": "84c24430040c15460d328d28419e8d18ce4f201d4b6d025d7e0c2280935d20a5",
     "biomes/opalvalley/src/48-host-therm.js": "113cdec677b8e78491e687f26068761b7274aa70cf4de40f64b7e2f3b9b12dc9",
     "biomes/opalvalley/src/50-biome-opal-species.js": "2501a2c942f1e37958147298364ce63cb82009113261e0de911e3ac20b74fc70",
-    "biomes/opalvalley/src/55-biome-opal-place.js": "2a2ab1ae00bd9dad17de388355cab1e834f2779d26b0e937edbd595dc2ab1548",
+    "biomes/opalvalley/src/55-biome-opal-place.js": "80067852a7f8cd4e41b9968f75fe9795f39e63c85960f56c5e07368ffbe5ba45",
     "biomes/opalvalley/src/70-biome-opal.js": "f32accbf740aba64e150faaac47b3d449585712ee92e594f396becabb4460d25",
-    "biomes/opalvalley/src/84-host-ground.js": "13dd2067955865a439f46e67c72147a98484a24a0a38a09876f3ae4ae59f5680",
+    "biomes/opalvalley/src/84-host-ground.js": "cfc28a09c08931e0691f582aeaddd2e92eb2ebd670e6c0835dcb7613a7f314a0",
     "biomes/opalvalley/src/85-host-far.js": "c9c616bda40aeaabd5764394b400ff570be162a90f01c83b632f8bb2d42c939e",
     "biomes/opalvalley/src/85w-host-adit.js": "deba371eb82e41c6bf0cc98ffe00ca57f2023e4429fa27b0f98b3a3a66ba8f4b",
     "biomes/opalvalley/src/86-host-digs.js": "5a70425d0d9b1b298d260469fa8298a7f4b74bcb1a5b0d5f42c8d61e36ff8986",
-    "biomes/opalvalley/src/88-host-flora.js": "1d6f92d3ccf0ddd01d41c825d1d5e983d897b8c23c5bb4dcc53b88b07660b26d",
+    "biomes/opalvalley/src/88-host-flora.js": "83322fb7c1c9a46b2e93716e6879e8a9929d412fe9e70ec901f28828623e8445",
     "biomes/opalvalley/src/89-host-sky.js": "efc4af348a314a68642c3ad66097d939fa60a7ca95acc5c59cb76ba42b131676",
     "biomes/opalvalley/src/89a-host-atmos.js": "dc57ce000921de22d95fe4b4c1aa5f0491c71ffb21724fce3ee6c6f46aac77bc",
     "biomes/opalvalley/src/89b-host-spray.js": "18a7e6bc194db5ea823a6d11d23ae837b17e58dc8470aebb2ec049a78b58e0ab",
     "biomes/opalvalley/src/89w-host-water.js": "2c5f9ddf16f48c87d9270553d8509da119ff6612d9f037940545ef3169c94262",
     "biomes/opalvalley/src/89z-host-build.js": "45acfdcf35c350f7b793d5e89b926de31900a60c76c54d19d81bed76f8873de6",
-    "biomes/opalvalley/src/99-host-take.js": "fbd24e59cda103f035c2f0f1bb28899b3e704d12e695d0b8aa6c2e36c9f47347",
+    "biomes/opalvalley/src/99-host-take.js": "af4f4335c426c69e935655d1b4748f335320691bbcec1230a1bafffed739c48f",
     "biomes/opalvalley/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/opalvalley/stations/glacier/44z-host-site.js": "8013d4152a9ee86cee9e8738a1c61afb97bcb42293f4ae094d3e1268ab26a8ac",
-    "biomes/opalvalley/stations/glacier/86-host-glacier.js": "e00a7633dcbc082e351d024c7e66334da3dbfc5382348419db0875df4c0ee395",
+    "biomes/opalvalley/stations/glacier/86-host-glacier.js": "b6a76b536e029dd9f0189af4008862647ec06939c33d9b53a96e13c0dffd7ae8",
     "biomes/opalvalley/stations/glacier/station.json": "253247fc5dafa15ecd40dd74516871560360aec9bd1211249baa581b974eccce",
     "biomes/opalvalley/tex/ground.tundra.albedo.webp": "8cc5255c09dc097a76ea5be630013bb5b00643e35356324628dc7ac097ae86f5",
     "biomes/opalvalley/tex/ice.clear.albedo.webp": "a1a9f7573518e9c49bc1e6c195fe4349168d635327555eec92eb8e6558072518",
@@ -300,10 +300,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "62ebfe9de8aaef3357417b7877b8f4fa2962773423aafefcc916d8df743e044d"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "2f86f16d635ad0c128777a9002d220b9760e4b107b6f7e59bb1b8fcd94d817e6"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "62ebfe9de8aaef3357417b7877b8f4fa2962773423aafefcc916d8df743e044d"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "2f86f16d635ad0c128777a9002d220b9760e4b107b6f7e59bb1b8fcd94d817e6"
    }
   },
   "build.py --station lowerbed": {
@@ -313,23 +313,23 @@
     "biomes/opalvalley/build.py": "adcd395f7af72bb81f616c6f4c990a42f3f148ce7a87113682050447e85831a1",
     "biomes/opalvalley/page-packs.json": "eddf4c306b069e723d2d98140bb5d8fab057be4a020995b95841d52d1d7116d2",
     "biomes/opalvalley/src/00-head.html": "ec54f246c9861756fc21bc21f8108a90acd1d1c5b79739662167573a243707b8",
-    "biomes/opalvalley/src/40-biome-opal-sites.js": "7ea69c9309ac7a8e78497e75348b8239ec3b851ebfb044f495229dcaadc8040e",
-    "biomes/opalvalley/src/45-host-stage.js": "0cd1da827f63793fc01f4d364e6bdc3c4423f0f0fa5e3740555853bc6b6f6a07",
+    "biomes/opalvalley/src/40-biome-opal-sites.js": "f0f563d284c232884fbb932363826656b64fa08a8923eb295d88b9383d87e232",
+    "biomes/opalvalley/src/45-host-stage.js": "84c24430040c15460d328d28419e8d18ce4f201d4b6d025d7e0c2280935d20a5",
     "biomes/opalvalley/src/48-host-therm.js": "113cdec677b8e78491e687f26068761b7274aa70cf4de40f64b7e2f3b9b12dc9",
     "biomes/opalvalley/src/50-biome-opal-species.js": "2501a2c942f1e37958147298364ce63cb82009113261e0de911e3ac20b74fc70",
-    "biomes/opalvalley/src/55-biome-opal-place.js": "2a2ab1ae00bd9dad17de388355cab1e834f2779d26b0e937edbd595dc2ab1548",
+    "biomes/opalvalley/src/55-biome-opal-place.js": "80067852a7f8cd4e41b9968f75fe9795f39e63c85960f56c5e07368ffbe5ba45",
     "biomes/opalvalley/src/70-biome-opal.js": "f32accbf740aba64e150faaac47b3d449585712ee92e594f396becabb4460d25",
-    "biomes/opalvalley/src/84-host-ground.js": "13dd2067955865a439f46e67c72147a98484a24a0a38a09876f3ae4ae59f5680",
+    "biomes/opalvalley/src/84-host-ground.js": "cfc28a09c08931e0691f582aeaddd2e92eb2ebd670e6c0835dcb7613a7f314a0",
     "biomes/opalvalley/src/85-host-far.js": "c9c616bda40aeaabd5764394b400ff570be162a90f01c83b632f8bb2d42c939e",
     "biomes/opalvalley/src/85w-host-adit.js": "deba371eb82e41c6bf0cc98ffe00ca57f2023e4429fa27b0f98b3a3a66ba8f4b",
     "biomes/opalvalley/src/86-host-digs.js": "5a70425d0d9b1b298d260469fa8298a7f4b74bcb1a5b0d5f42c8d61e36ff8986",
-    "biomes/opalvalley/src/88-host-flora.js": "1d6f92d3ccf0ddd01d41c825d1d5e983d897b8c23c5bb4dcc53b88b07660b26d",
+    "biomes/opalvalley/src/88-host-flora.js": "83322fb7c1c9a46b2e93716e6879e8a9929d412fe9e70ec901f28828623e8445",
     "biomes/opalvalley/src/89-host-sky.js": "efc4af348a314a68642c3ad66097d939fa60a7ca95acc5c59cb76ba42b131676",
     "biomes/opalvalley/src/89a-host-atmos.js": "dc57ce000921de22d95fe4b4c1aa5f0491c71ffb21724fce3ee6c6f46aac77bc",
     "biomes/opalvalley/src/89b-host-spray.js": "18a7e6bc194db5ea823a6d11d23ae837b17e58dc8470aebb2ec049a78b58e0ab",
     "biomes/opalvalley/src/89w-host-water.js": "2c5f9ddf16f48c87d9270553d8509da119ff6612d9f037940545ef3169c94262",
     "biomes/opalvalley/src/89z-host-build.js": "45acfdcf35c350f7b793d5e89b926de31900a60c76c54d19d81bed76f8873de6",
-    "biomes/opalvalley/src/99-host-take.js": "fbd24e59cda103f035c2f0f1bb28899b3e704d12e695d0b8aa6c2e36c9f47347",
+    "biomes/opalvalley/src/99-host-take.js": "af4f4335c426c69e935655d1b4748f335320691bbcec1230a1bafffed739c48f",
     "biomes/opalvalley/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/opalvalley/stations/lowerbed/44z-host-site.js": "ecb7d8a97f06dca3abf69ebd81e58a0c5a472f218a5021c97204dfe1f1867aa5",
     "biomes/opalvalley/tex/fern.albedo.webp": "84fcb0273e9e315228ac6afa2646280bfffbb2600f7839d27f8d9ee02f4b0fbc",
@@ -451,10 +451,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "4a2db941c92d7b9321e4c0116ef646a5290dff04f5f72ce8e2421269d6922e69"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "eb01c4d1e0c48e0aa6c7697b92817df7758aaa36ae7af51e9975078d0b8ee11c"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "4a2db941c92d7b9321e4c0116ef646a5290dff04f5f72ce8e2421269d6922e69"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "eb01c4d1e0c48e0aa6c7697b92817df7758aaa36ae7af51e9975078d0b8ee11c"
    }
   },
   "build.py --station riftmouth": {
@@ -464,23 +464,23 @@
     "biomes/opalvalley/build.py": "adcd395f7af72bb81f616c6f4c990a42f3f148ce7a87113682050447e85831a1",
     "biomes/opalvalley/page-packs.json": "eddf4c306b069e723d2d98140bb5d8fab057be4a020995b95841d52d1d7116d2",
     "biomes/opalvalley/src/00-head.html": "ec54f246c9861756fc21bc21f8108a90acd1d1c5b79739662167573a243707b8",
-    "biomes/opalvalley/src/40-biome-opal-sites.js": "7ea69c9309ac7a8e78497e75348b8239ec3b851ebfb044f495229dcaadc8040e",
-    "biomes/opalvalley/src/45-host-stage.js": "0cd1da827f63793fc01f4d364e6bdc3c4423f0f0fa5e3740555853bc6b6f6a07",
+    "biomes/opalvalley/src/40-biome-opal-sites.js": "f0f563d284c232884fbb932363826656b64fa08a8923eb295d88b9383d87e232",
+    "biomes/opalvalley/src/45-host-stage.js": "84c24430040c15460d328d28419e8d18ce4f201d4b6d025d7e0c2280935d20a5",
     "biomes/opalvalley/src/48-host-therm.js": "113cdec677b8e78491e687f26068761b7274aa70cf4de40f64b7e2f3b9b12dc9",
     "biomes/opalvalley/src/50-biome-opal-species.js": "2501a2c942f1e37958147298364ce63cb82009113261e0de911e3ac20b74fc70",
-    "biomes/opalvalley/src/55-biome-opal-place.js": "2a2ab1ae00bd9dad17de388355cab1e834f2779d26b0e937edbd595dc2ab1548",
+    "biomes/opalvalley/src/55-biome-opal-place.js": "80067852a7f8cd4e41b9968f75fe9795f39e63c85960f56c5e07368ffbe5ba45",
     "biomes/opalvalley/src/70-biome-opal.js": "f32accbf740aba64e150faaac47b3d449585712ee92e594f396becabb4460d25",
-    "biomes/opalvalley/src/84-host-ground.js": "13dd2067955865a439f46e67c72147a98484a24a0a38a09876f3ae4ae59f5680",
+    "biomes/opalvalley/src/84-host-ground.js": "cfc28a09c08931e0691f582aeaddd2e92eb2ebd670e6c0835dcb7613a7f314a0",
     "biomes/opalvalley/src/85-host-far.js": "c9c616bda40aeaabd5764394b400ff570be162a90f01c83b632f8bb2d42c939e",
     "biomes/opalvalley/src/85w-host-adit.js": "deba371eb82e41c6bf0cc98ffe00ca57f2023e4429fa27b0f98b3a3a66ba8f4b",
     "biomes/opalvalley/src/86-host-digs.js": "5a70425d0d9b1b298d260469fa8298a7f4b74bcb1a5b0d5f42c8d61e36ff8986",
-    "biomes/opalvalley/src/88-host-flora.js": "1d6f92d3ccf0ddd01d41c825d1d5e983d897b8c23c5bb4dcc53b88b07660b26d",
+    "biomes/opalvalley/src/88-host-flora.js": "83322fb7c1c9a46b2e93716e6879e8a9929d412fe9e70ec901f28828623e8445",
     "biomes/opalvalley/src/89-host-sky.js": "efc4af348a314a68642c3ad66097d939fa60a7ca95acc5c59cb76ba42b131676",
     "biomes/opalvalley/src/89a-host-atmos.js": "dc57ce000921de22d95fe4b4c1aa5f0491c71ffb21724fce3ee6c6f46aac77bc",
     "biomes/opalvalley/src/89b-host-spray.js": "18a7e6bc194db5ea823a6d11d23ae837b17e58dc8470aebb2ec049a78b58e0ab",
     "biomes/opalvalley/src/89w-host-water.js": "2c5f9ddf16f48c87d9270553d8509da119ff6612d9f037940545ef3169c94262",
     "biomes/opalvalley/src/89z-host-build.js": "45acfdcf35c350f7b793d5e89b926de31900a60c76c54d19d81bed76f8873de6",
-    "biomes/opalvalley/src/99-host-take.js": "fbd24e59cda103f035c2f0f1bb28899b3e704d12e695d0b8aa6c2e36c9f47347",
+    "biomes/opalvalley/src/99-host-take.js": "af4f4335c426c69e935655d1b4748f335320691bbcec1230a1bafffed739c48f",
     "biomes/opalvalley/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/opalvalley/stations/riftmouth/44z-host-site.js": "f51480553168e524d7c03a0f0cb57d37be6a4c8000ebe20782a5330a5060d3a2",
     "biomes/opalvalley/stations/riftmouth/station.json": "5fc4de760d42cc23bbf0fbb850c3e0fe742c7f50ab9f098a81f3dd292afbf017",
@@ -605,10 +605,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "4d2a26e409be834a6eeecfd4807bfea98071d2537344d7d47b6b96369264c785"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "60d79f950558dd280098a73fe8b9df87158ee5c810a56df4b75624a316622241"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "4d2a26e409be834a6eeecfd4807bfea98071d2537344d7d47b6b96369264c785"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "60d79f950558dd280098a73fe8b9df87158ee5c810a56df4b75624a316622241"
    }
   },
   "build.py --station upperbed": {
@@ -623,23 +623,23 @@
     "biomes/opalvalley/build.py": "adcd395f7af72bb81f616c6f4c990a42f3f148ce7a87113682050447e85831a1",
     "biomes/opalvalley/page-packs.json": "eddf4c306b069e723d2d98140bb5d8fab057be4a020995b95841d52d1d7116d2",
     "biomes/opalvalley/src/00-head.html": "ec54f246c9861756fc21bc21f8108a90acd1d1c5b79739662167573a243707b8",
-    "biomes/opalvalley/src/40-biome-opal-sites.js": "7ea69c9309ac7a8e78497e75348b8239ec3b851ebfb044f495229dcaadc8040e",
-    "biomes/opalvalley/src/45-host-stage.js": "0cd1da827f63793fc01f4d364e6bdc3c4423f0f0fa5e3740555853bc6b6f6a07",
+    "biomes/opalvalley/src/40-biome-opal-sites.js": "f0f563d284c232884fbb932363826656b64fa08a8923eb295d88b9383d87e232",
+    "biomes/opalvalley/src/45-host-stage.js": "84c24430040c15460d328d28419e8d18ce4f201d4b6d025d7e0c2280935d20a5",
     "biomes/opalvalley/src/48-host-therm.js": "113cdec677b8e78491e687f26068761b7274aa70cf4de40f64b7e2f3b9b12dc9",
     "biomes/opalvalley/src/50-biome-opal-species.js": "2501a2c942f1e37958147298364ce63cb82009113261e0de911e3ac20b74fc70",
-    "biomes/opalvalley/src/55-biome-opal-place.js": "2a2ab1ae00bd9dad17de388355cab1e834f2779d26b0e937edbd595dc2ab1548",
+    "biomes/opalvalley/src/55-biome-opal-place.js": "80067852a7f8cd4e41b9968f75fe9795f39e63c85960f56c5e07368ffbe5ba45",
     "biomes/opalvalley/src/70-biome-opal.js": "f32accbf740aba64e150faaac47b3d449585712ee92e594f396becabb4460d25",
-    "biomes/opalvalley/src/84-host-ground.js": "13dd2067955865a439f46e67c72147a98484a24a0a38a09876f3ae4ae59f5680",
+    "biomes/opalvalley/src/84-host-ground.js": "cfc28a09c08931e0691f582aeaddd2e92eb2ebd670e6c0835dcb7613a7f314a0",
     "biomes/opalvalley/src/85-host-far.js": "c9c616bda40aeaabd5764394b400ff570be162a90f01c83b632f8bb2d42c939e",
     "biomes/opalvalley/src/85w-host-adit.js": "deba371eb82e41c6bf0cc98ffe00ca57f2023e4429fa27b0f98b3a3a66ba8f4b",
     "biomes/opalvalley/src/86-host-digs.js": "5a70425d0d9b1b298d260469fa8298a7f4b74bcb1a5b0d5f42c8d61e36ff8986",
-    "biomes/opalvalley/src/88-host-flora.js": "1d6f92d3ccf0ddd01d41c825d1d5e983d897b8c23c5bb4dcc53b88b07660b26d",
+    "biomes/opalvalley/src/88-host-flora.js": "83322fb7c1c9a46b2e93716e6879e8a9929d412fe9e70ec901f28828623e8445",
     "biomes/opalvalley/src/89-host-sky.js": "efc4af348a314a68642c3ad66097d939fa60a7ca95acc5c59cb76ba42b131676",
     "biomes/opalvalley/src/89a-host-atmos.js": "dc57ce000921de22d95fe4b4c1aa5f0491c71ffb21724fce3ee6c6f46aac77bc",
     "biomes/opalvalley/src/89b-host-spray.js": "18a7e6bc194db5ea823a6d11d23ae837b17e58dc8470aebb2ec049a78b58e0ab",
     "biomes/opalvalley/src/89w-host-water.js": "2c5f9ddf16f48c87d9270553d8509da119ff6612d9f037940545ef3169c94262",
     "biomes/opalvalley/src/89z-host-build.js": "45acfdcf35c350f7b793d5e89b926de31900a60c76c54d19d81bed76f8873de6",
-    "biomes/opalvalley/src/99-host-take.js": "fbd24e59cda103f035c2f0f1bb28899b3e704d12e695d0b8aa6c2e36c9f47347",
+    "biomes/opalvalley/src/99-host-take.js": "af4f4335c426c69e935655d1b4748f335320691bbcec1230a1bafffed739c48f",
     "biomes/opalvalley/src/99-tail.html": "b11e55532b18362b049a8b3609e4e2c385ebb3e50282ee6af8ba83ce33b0fa2e",
     "biomes/opalvalley/stations/upperbed/44z-host-site.js": "49fe0c29e0b681998f1d540faa8e026618690bf47ea94e0c54c32ef204ffa66c",
     "biomes/opalvalley/stations/upperbed/station.json": "8ea22412e678ed6fd2fd75f62e41f3bf8a188dd787b5edd64f8498b1333d7228",
@@ -758,10 +758,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "68866fd99f29fa35eee0c82341979918d9443741de05da2faaf0ffa8e0ad8abc"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "af7bc1edaf27b6493967e1caedcf70566f4e448ffa28c68b8d44a8f569af6d35"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "68866fd99f29fa35eee0c82341979918d9443741de05da2faaf0ffa8e0ad8abc"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "af7bc1edaf27b6493967e1caedcf70566f4e448ffa28c68b8d44a8f569af6d35"
    }
   }
  }

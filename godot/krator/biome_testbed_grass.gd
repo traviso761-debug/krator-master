@@ -334,6 +334,14 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	var base_dens: float = float(smp.get("grass_density"))
 	if base_dens <= 0.01:
 		return Vector4(0.0, 0.0, 0.0, 1.0)
+	var bid0: String = str(smp.get("biome_id"))
+	var sid0: String = str(smp.get("station_id"))
+	if bid0 == "opalvalley" and sid0 == "glacier":
+		if wx > -348.0 and absf(wz) < 336.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		var gcol_gl: Color = smp.call("ground_color_linear", wx, wz)
+		if gcol_gl.b > 0.36 and gcol_gl.b >= gcol_gl.r * 1.01:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var gh: float = float(smp.call("terrain_h", wx, wz))
 	var wh: float = float(smp.call("water_h", wx, wz))
 	if wh > gh - 0.05:
@@ -577,7 +585,8 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 			var sc := 0.85 + 0.55 * SamplerScript.hash01(i, j, 947)
 
 			if stand == "treeless":
-				if roll < 0.34:
+				var on_ov_glacier_snow := (bid == "opalvalley" and str(smp.get("station_id")) == "glacier" and ((wx > -356.0 and absf(wz) < 340.0) or (gcol.b > 0.34 and gcol.b > gcol.r * 1.03)))
+				if not on_ov_glacier_snow and roll < 0.34:
 					kind = "stone"
 					if bid == "copperglacier":
 						var min_r := SamplerScript.hash01(i, j, 977)

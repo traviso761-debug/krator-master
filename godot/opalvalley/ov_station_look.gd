@@ -15,6 +15,7 @@ extends Node3D
 const OvOpalFlora := preload("res://opalvalley/ov_opal_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
+const GlacierIceShader := preload("res://shaders/ov_glacier_ice.gdshader")
 
 const LOTUS_CELL := Rect2(0.021, 0.361, 0.314, 0.273)
 const RACEME_CELL := Rect2(0.352, 0.670, 0.301, 0.303)
@@ -100,6 +101,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	_dress_buckets(station_id, world_root, xa_tex, lib_dir, dream_k, stats)
 	_dress_items(station_id, world_root, xa_tex, lib_dir, dream_k, stats)
 	_dress_station_water(station_id, world_root)
+	_configure_glacier_ground_and_corridor(station_id, world_root, sampler)
 	if station_id == "glacier":
 		_build_glacier_ice_portal(sampler, lib_dir)
 	_populate_opal_flora(station_id, sampler, stats)
@@ -108,9 +110,88 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	return stats
 
 
+static func _probe_unnotched_cliff(sampler: RefCounted, cx: float, cz: float, fwd: Vector2, right: Vector2, pp: float, flr: float) -> Vector3:
+	if sampler == null:
+		return Vector3(14.0, 2.0, flr + 38.4)
+	var p_deep := Vector2(cx, cz) - fwd * 26.0 + right * pp
+	var top_y := maxf(flr + 24.0, float(sampler.call("terrain_h", p_deep.x, p_deep.y)))
+	var al_toe := 16.0
+	var found_toe := false
+	var al_crest := 2.0
+	var found_crest := false
+	var al := 34.0
+	while al >= -26.0:
+		var p := Vector2(cx, cz) + fwd * al + right * pp
+		var h := float(sampler.call("terrain_h", p.x, p.y))
+		if not found_toe and h >= flr + 0.9:
+			al_toe = al + 0.5
+			found_toe = true
+		if found_toe and not found_crest and h >= top_y - 1.1:
+			al_crest = al
+			top_y = maxf(top_y, h)
+			found_crest = true
+			break
+		al -= 0.5
+	return Vector3(al_toe, al_crest, top_y)
+
+
+static func _glacier_cave_site(sampler: RefCounted, idx: int = 0) -> Dictionary:
+	var u := -246.0 if idx == 0 else -242.0
+	var aw := 0.25 if idx == 0 else -0.34
+	var rad_c := 16.0 if idx == 0 else 12.0
+	var scale_k := rad_c / 16.0
+	var gcen := 30.0 * sin(u * 0.0013 + 0.4) + 12.0 * sin(u * 0.0036 + 1.1)
+	var w_snout := 320.0
+	var p_lat := gcen + aw * w_snout
+	var cx := u
+	var cz := -p_lat
+	var sg := 1.0 if aw >= 0.0 else -1.0
+	var fwd := Vector2(-0.98, -0.18 * sg).normalized()
+	var right := Vector2(-fwd.y, fwd.x)
+	var floor_p := Vector2(cx, cz) + fwd * 30.0
+	var floor_y := float(sampler.call("terrain_h", floor_p.x, floor_p.y)) if sampler != null else 4097.8
+	var notch_hw := 20.8 * scale_k
+	var prof_l := _probe_unnotched_cliff(sampler, cx, cz, fwd, right, -notch_hw, floor_y)
+	var prof_r := _probe_unnotched_cliff(sampler, cx, cz, fwd, right, notch_hw, floor_y)
+	var roof_y := 0.5 * (prof_l.z + prof_r.z)
+	var al_mouth := 0.5 * (prof_l.x + prof_r.x) + 1.1
+	return {
+		"cx": cx,
+		"cz": cz,
+		"R": rad_c,
+		"fwd": fwd,
+		"right": right,
+		"floor_y": floor_y,
+		"roof_y": roof_y,
+		"al_mouth": al_mouth,
+		"notch_hw": notch_hw,
+		"prof_l": prof_l,
+		"prof_r": prof_r,
+	}
+
+
+static func _cave_to_world(site: Dictionary, al: float, pp: float, y: float) -> Vector3:
+	var fwd: Vector2 = site["fwd"]
+	var right: Vector2 = site["right"]
+	var wx := float(site["cx"]) + fwd.x * al + right.x * pp
+	var wz := float(site["cz"]) + fwd.y * al + right.y * pp
+	return Vector3(wx, y, wz)
+
+
 static func curated_hero_override(station_id: String, sampler: RefCounted) -> Dictionary:
 	if sampler == null:
 		return {}
+	if station_id == "glacier":
+		var site := _glacier_cave_site(sampler, 0)
+		var flr := float(site["floor_y"])
+		var alm := float(site["al_mouth"])
+		var eye_p := _cave_to_world(site, alm + 42.0, -19.0, 0.0)
+		var eg := maxf(float(sampler.call("terrain_h", eye_p.x, eye_p.z)), float(sampler.call("water_h", eye_p.x, eye_p.z)))
+		var tgt_p := _cave_to_world(site, alm - 6.0, 1.2, flr + 7.6)
+		return {
+			"eye": Vector3(eye_p.x, eg + 4.8, eye_p.z),
+			"target": tgt_p,
+		}
 	if station_id == "upperbed":
 		# Step onto the terrace lip so the camera frames the milky-turquoise tarn, triple waterfalls, frost willows & cloud pines
 		var ex := 656.0
@@ -140,11 +221,34 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 		var ty := maxf(float(sampler.call("terrain_h", cx + 28.0, cz - 24.0)), float(sampler.call("water_h", cx + 28.0, cz - 24.0))) + 4.2
 		out.append({"label": "Opal-Bark & Sinter Candelabra Shore", "eye": Vector3(ex, ey, ez), "target": Vector3(cx + 28.0, ty, cz - 24.0)})
 	elif station_id == "glacier":
-		var gx := cx - 28.0
-		var gz := cz + 38.0
-		var gy := maxf(float(sampler.call("terrain_h", gx, gz)), float(sampler.call("water_h", gx, gz))) + 3.2
-		var gty := maxf(float(sampler.call("terrain_h", cx + 32.0, cz - 14.0)), float(sampler.call("water_h", cx + 32.0, cz - 14.0))) + 3.5
-		out.append({"label": "Moraine Hyalite Cryospires & Ice Portal", "eye": Vector3(gx, gy, gz), "target": Vector3(cx + 32.0, gty, cz - 14.0)})
+		var site := _glacier_cave_site(sampler, 0)
+		var flr := float(site["floor_y"])
+		var alm := float(site["al_mouth"])
+		var p_ext := _cave_to_world(site, alm + 17.5, -5.0, 0.0)
+		var ey_ext := maxf(float(sampler.call("terrain_h", p_ext.x, p_ext.z)), flr) + 2.4
+		out.append({
+			"label": "Meltwater Ice-Cave Portal & Calved Blocks",
+			"eye": Vector3(p_ext.x, ey_ext, p_ext.z),
+			"target": _cave_to_world(site, alm - 14.0, 0.4, flr + 5.0),
+		})
+		out.append({
+			"label": "Inside the Scalloped Blue Ice Cave (Looking Out)",
+			"eye": _cave_to_world(site, alm - 18.0, 1.3, flr + 2.15),
+			"target": _cave_to_world(site, alm + 36.0, -3.2, flr + 4.1),
+		})
+		out.append({
+			"label": "Inner Crevasse Skylight Chamber",
+			"eye": _cave_to_world(site, alm - 36.5, 1.5, flr + 1.90),
+			"target": _cave_to_world(site, alm - 16.0, 2.0, flr + 5.2),
+		})
+		var mx := float(site["cx"]) - 138.0
+		var mz := float(site["cz"]) - 156.0
+		var my := maxf(float(sampler.call("terrain_h", mx, mz)), float(sampler.call("water_h", mx, mz))) + 3.4
+		out.append({
+			"label": "Moraine Hyalite Cryospires & Glacier Snout",
+			"eye": Vector3(mx, my, mz),
+			"target": _cave_to_world(site, alm - 4.0, -14.0, flr + 12.0),
+		})
 	return out
 
 
@@ -162,10 +266,124 @@ func _ensure_opaline_air(cam: Camera3D, station_id: String) -> void:
 	var sm := (_dream_air as MultiMeshInstance3D).material_override as ShaderMaterial
 	if sm != null:
 		sm.set_shader_parameter("opaline_mode", 1.0)
-	_dream_air.visible = true
+	_dream_air.visible = (station_id != "glacier")
 	var mm := (_dream_air as MultiMeshInstance3D).multimesh
 	if mm != null:
-		mm.visible_instance_count = 115 if station_id == "glacier" else 160
+		mm.visible_instance_count = 0 if station_id == "glacier" else 160
+
+
+static func _collect_ground_meshes(n: Node, out: Array[MeshInstance3D]) -> void:
+	if n == null:
+		return
+	if n is MeshInstance3D:
+		out.append(n as MeshInstance3D)
+	for ch: Node in n.get_children():
+		_collect_ground_meshes(ch, out)
+
+
+static func _glacier_stream_meander(al: float, al_mouth: float = 16.0, is_primary: bool = true) -> float:
+	if al < al_mouth:
+		var s_t := clampf((al_mouth - al) / 48.5, 0.0, 1.0)
+		return (2.8 * sin(s_t * 2.65) * smoothstep(0.06, 0.45, s_t)) if is_primary else (1.2 * sin(s_t * 2.2) * s_t)
+	if not is_primary:
+		return 0.0
+	var d := al - al_mouth
+	return (-11.5 * sin(d * 0.048) + 3.8 * sin(d * 0.118 + 0.8)) * smoothstep(0.0, 16.0, d)
+
+
+func _configure_glacier_ground_and_corridor(station_id: String, world_root: Node3D, sampler: RefCounted) -> void:
+	var gzone := Vector4(-260.0, 322.0, 118.0, 1.0) if station_id == "glacier" else Vector4.ZERO
+	var core_ground_meshes: Array[MeshInstance3D] = []
+	if world_root != null and world_root.has_meta("ground"):
+		var gm_meta: Variant = world_root.get_meta("ground")
+		if gm_meta is Node:
+			_collect_ground_meshes(gm_meta as Node, core_ground_meshes)
+	if core_ground_meshes.is_empty() and world_root != null:
+		var t_fb := world_root.get_node_or_null("Terrain")
+		if t_fb != null:
+			_collect_ground_meshes(t_fb, core_ground_meshes)
+
+	for gnode: MeshInstance3D in core_ground_meshes:
+		var gmat := gnode.material_override if gnode.material_override != null else (gnode.mesh.surface_get_material(0) if gnode.mesh != null and gnode.mesh.get_surface_count() > 0 else null)
+		if gmat is ShaderMaterial:
+			(gmat as ShaderMaterial).set_shader_parameter("glacier_zone", gzone)
+
+	var host_parent := get_parent()
+	if host_parent != null:
+		var ft_root: Variant = host_parent.get("far_terrain_root")
+		if ft_root is Node3D:
+			for ch: Node in (ft_root as Node3D).get_children():
+				var fmi := ch as MeshInstance3D
+				if fmi == null or fmi.name == "FarWater":
+					continue
+				var fmat := fmi.material_override if fmi.material_override != null else (fmi.mesh.surface_get_material(0) if fmi.mesh != null and fmi.mesh.get_surface_count() > 0 else null)
+				if fmat is ShaderMaterial:
+					(fmat as ShaderMaterial).set_shader_parameter("glacier_zone", gzone)
+
+	if station_id != "glacier" or core_ground_meshes.is_empty() or sampler == null:
+		return
+	var site0 := _glacier_cave_site(sampler, 0)
+	var site1 := _glacier_cave_site(sampler, 1)
+	var sites := [site0, site1]
+
+	for gnode: MeshInstance3D in core_ground_meshes:
+		if not (gnode.mesh is ArrayMesh):
+			continue
+		var am := gnode.mesh as ArrayMesh
+		if am.get_surface_count() == 0 or am.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var arr := am.surface_get_arrays(0)
+		if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+			continue
+		var V: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+		var xf := gnode.global_transform
+		var inv_xf := xf.affine_inverse()
+		var changed := false
+		for vi: int in V.size():
+			var wp := xf * V[vi]
+			for si_k: int in sites.size():
+				var st_c: Dictionary = sites[si_k]
+				var fwd_c: Vector2 = st_c["fwd"]
+				var right_c: Vector2 = st_c["right"]
+				var dx := wp.x - float(st_c["cx"])
+				var dz := wp.z - float(st_c["cz"])
+				var al := dx * fwd_c.x + dz * fwd_c.y
+				var pp := dx * right_c.x + dz * right_c.y
+				var flr_c := float(st_c["floor_y"])
+				var alm_c := float(st_c["al_mouth"])
+				var is_prim := (si_k == 0)
+				if al >= alm_c - 52.0 and al <= alm_c + 10.0:
+					var meander := _glacier_stream_meander(al, alm_c, is_prim)
+					var cor_hw := (17.5 if al < alm_c + 1.0 else lerpf(15.5, 6.0, smoothstep(alm_c + 1.0, alm_c + 10.0, al))) * (float(st_c["R"]) / 16.0)
+					var d_lat := absf(pp - meander)
+					if d_lat < cor_hw:
+						var blend_w := (1.0 - smoothstep(cor_hw * 0.62, cor_hw, d_lat)) * (1.0 - smoothstep(alm_c + 4.0, alm_c + 10.0, al)) * smoothstep(alm_c - 52.0, alm_c - 44.0, al)
+						var target_y := flr_c - 0.72 - 0.015 * maxf(0.0, al - (alm_c - 8.0))
+						if wp.y > target_y and blend_w > 0.01:
+							wp.y = lerpf(wp.y, target_y, blend_w)
+							V[vi] = inv_xf * wp
+							changed = true
+				# Incise a gentle meandering snow-banked channel across the snowy outwash apron into the proglacial lake!
+				if is_prim and al > alm_c + 0.5 and al < 134.0:
+					var m_out := _glacier_stream_meander(al, alm_c, true)
+					var str_hw := lerpf(2.3, 4.3, smoothstep(alm_c + 1.0, 118.0, al)) + 0.45 * sin(al * 0.19)
+					var bank_hw := str_hw + 3.0
+					var d_s := absf(pp - m_out)
+					if d_s < bank_hw:
+						var dip := 0.42 * (1.0 - smoothstep(0.0, bank_hw, d_s)) * smoothstep(alm_c + 0.5, alm_c + 7.5, al) * (1.0 - smoothstep(124.0, 134.0, al))
+						if dip > 0.005:
+							wp.y -= dip
+							V[vi] = inv_xf * wp
+							changed = true
+		if changed:
+			var new_arr := arr.duplicate()
+			new_arr[Mesh.ARRAY_VERTEX] = V
+			var surf_mat := am.surface_get_material(0)
+			var new_am := ArrayMesh.new()
+			new_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, new_arr)
+			if surf_mat != null:
+				new_am.surface_set_material(0, surf_mat)
+			gnode.mesh = new_am
 
 
 # ==============================================================================
@@ -185,6 +403,9 @@ func _dress_buckets(_station_id: String, world_root: Node3D, xa_tex: String, lib
 			continue
 		var meta: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
 		var bname := (str(meta.get("name", "")) + " " + str(meta.get("label", "")) + " " + mi.name).to_lower()
+		if _station_id == "glacier" and (bname.contains("ice cave") or bname.contains("meltwater portal")):
+			mi.visible = false
+			continue
 		var orig_mat := mi.material_override if mi.material_override != null else am.surface_get_material(0)
 		var sm := (orig_mat.duplicate() as ShaderMaterial) if (orig_mat is ShaderMaterial) else null
 		if sm == null:
@@ -239,7 +460,7 @@ func _dress_items(_station_id: String, world_root: Node3D, xa_tex: String, lib_d
 		var raw_name := str(meta.get("name", mmi.name)).to_lower()
 		var iname := raw_name.trim_prefix("biome:")
 
-		if iname == "star":
+		if iname == "star" or (_station_id == "glacier" and iname == "serac"):
 			mmi.visible = false
 			continue
 
@@ -430,14 +651,14 @@ static func _append_station_plant(proto_xf: Dictionary, pkey: String, wx: float,
 	(proto_xf[pkey] as Array).append(Transform3D(basis, Vector3(wx, wy - sink, wz)))
 
 
-## True on the Prism Glacier's ice tongue (`x > -275, |z| < 345` or blue-white ice ground colour) so nothing ever roots on ice!
+## True on the Prism Glacier's ice tongue & windswept snowy calving apron (`x > -348, |z| < 336` or snow/ice ground colour) so nothing ever roots on snow/ice!
 static func _on_glacier_ice(station_id: String, wx: float, wz: float, sampler: RefCounted) -> bool:
 	if station_id != "glacier":
 		return false
-	if wx > -275.0 and absf(wz) < 348.0:
+	if wx > -348.0 and absf(wz) < 336.0:
 		return true
 	var gc: Color = sampler.call("ground_color_linear", wx, wz)
-	return gc.b > gc.r * 1.06 and gc.b > 0.36
+	return gc.b > 0.36 and gc.b >= gc.r * 1.01
 
 
 func _populate_opal_flora(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
@@ -471,7 +692,7 @@ func _populate_opal_flora(station_id: String, sampler: RefCounted, stats: Dictio
 			ug_pool = ["ov_hyalitecushion", "ov_hyalitecushion", "ov_nacrelily"]
 			tree_step = 18.5; tree_prob = 0.58; max_tree_sl = 0.66; max_ug_sl = 0.70
 			ug_step = 9.2; ug_prob = 0.60
-			rad = 420.0; urad = 320.0
+			rad = 490.0; urad = 385.0
 			sc_range = Vector2(0.84, 1.20)
 		"upperbed":
 			# +2,540 m Dfc Milk-Opal Subalpine Tarns: `cryospire` on cold moraine bars, `prismkrummholz` on headlands,
@@ -712,130 +933,588 @@ func _populate_opal_flora(station_id: String, sampler: RefCounted, stats: Dictio
 			pi += 1
 
 
-## Sculpted 1K PBR `ice.clear` peacock-blue opaline meltwater ice-cave arch at Prism Glacier's snout portal (`[-200.0, 4099.22, -296.92]`).
+## Monumental 1K `ov_glacier_ice.gdshader` calved glacier snout escarpment, overhanging snow-cornice, 48 m walkable
+## conchoidal-scalloped blue-ice meltwater vault + crevasse skylight oculus, dark wet subglacial cobble bed,
+## milky-turquoise meltwater stream, and tumbled angular blue calved ice blocks at Prism Glacier's central snout.
 func _build_glacier_ice_portal(sampler: RefCounted, lib_dir: String) -> void:
 	if _opal_root == null or sampler == null:
 		return
 	_opal_root.visible = true
-	var px := -200.0
-	var pz := -296.92
-	var py := float(sampler.call("terrain_h", px - 6.0, pz)) - 0.8
-	var B := OvOpalFlora._new_buf()
-	var n_rings := 9
-	var n_arc := 14
-	var depth := 20.0
-	var r_mouth_w := 12.6
-	var r_mouth_h := 9.2
-	var thick := 2.6
-	var pts_out := []
-	var pts_in := []
-	for ri in range(n_rings + 1):
-		var fz := float(ri) / float(n_rings)
-		var x_ring := px - 5.0 + fz * depth
-		var taper := 1.0 - 0.36 * fz * fz
-		var ring_o := []
-		var ring_i := []
-		for ai in range(n_arc + 1):
-			var fa := float(ai) / float(n_arc)
-			var ang := lerpf(-0.12, PI + 0.12, fa)
-			var scallop := 1.0 + 0.11 * sin(ang * 7.0 + fz * 5.0) + 0.06 * cos(ang * 13.0 - fz * 4.0)
+
+	var ice_mat := ShaderMaterial.new()
+	ice_mat.shader = GlacierIceShader
+	var i_alb := _tex(lib_dir + "ice.clear/albedo.jpg", "albedo")
+	var i_nrm := _tex(lib_dir + "ice.clear/normal.jpg", "normal")
+	var i_rgh := _tex(lib_dir + "ice.clear/roughness.png", "data")
+	var s_alb := _tex(lib_dir + "ice.glacier/albedo.jpg", "albedo")
+	var s_nrm := _tex(lib_dir + "ice.glacier/normal.jpg", "normal")
+	if i_alb != null:
+		ice_mat.set_shader_parameter("ice_albedo_tex", i_alb)
+		ice_mat.set_shader_parameter("has_ice_tex", true)
+	if i_nrm != null:
+		ice_mat.set_shader_parameter("ice_normal_tex", i_nrm)
+	if i_rgh != null:
+		ice_mat.set_shader_parameter("ice_rough_tex", i_rgh)
+	if s_alb != null:
+		ice_mat.set_shader_parameter("snow_albedo_tex", s_alb)
+		ice_mat.set_shader_parameter("has_snow_tex", true)
+	if s_nrm != null:
+		ice_mat.set_shader_parameter("snow_normal_tex", s_nrm)
+	ice_mat.set_shader_parameter("snow_tint", Vector3(0.80, 0.84, 0.89))
+	ice_mat.set_shader_parameter("scallop_strength", 1.14)
+	ice_mat.set_shader_parameter("transmission_gain", 1.18)
+
+	# Build primary central walkable meltwater cave (`idx = 0`) and secondary southern snout portal (`idx = 1`)
+	_build_single_glacier_cave(sampler, lib_dir, ice_mat, 0, true)
+	_build_single_glacier_cave(sampler, lib_dir, ice_mat, 1, false)
+
+
+static func _glacier_arch_h(pp: float, w_mouth: float, h_mouth: float) -> float:
+	var q := absf(pp) / maxf(w_mouth, 0.1)
+	if q >= 1.0:
+		return 0.0
+	# C1-smooth bell-arch (`da/dpp -> 0` at `q -> 1`) eliminates the two vertical specular creases flanking the cave mouth!
+	var omq := maxf(0.0, 1.0 - q * q)
+	var lean := 1.0 + 0.05 * (pp / maxf(w_mouth, 0.1))
+	return h_mouth * (0.72 * pow(omq, 1.15) + 0.30 * pow(omq, 2.2)) * lean
+
+
+static func _commit_indexed_glacier_mesh(V: PackedVector3Array, UV0: PackedVector2Array, UV2: PackedVector2Array,
+		C: PackedColorArray, IDX: PackedInt32Array, flip_normals: bool = false) -> ArrayMesh:
+	var nv := V.size()
+	var N := PackedVector3Array()
+	N.resize(nv)
+	var nt := int(IDX.size() / 3)
+	for t: int in nt:
+		var i0 := IDX[t * 3]
+		var i1 := IDX[t * 3 + 1]
+		var i2 := IDX[t * 3 + 2]
+		# Godot front-facing geometric normal is `(V[i2] - V[i0]).cross(V[i1] - V[i0])`
+		var fn := (V[i2] - V[i0]).cross(V[i1] - V[i0])
+		if flip_normals:
+			fn = -fn
+		N[i0] += fn
+		N[i1] += fn
+		N[i2] += fn
+	var TANG := PackedFloat32Array()
+	TANG.resize(nv * 4)
+	for i: int in nv:
+		var ni := N[i].normalized() if N[i].length_squared() > 1e-12 else Vector3.UP
+		N[i] = ni
+		var ref_axis := Vector3.FORWARD if absf(ni.y) > 0.92 else Vector3.UP
+		var ti := ref_axis.cross(ni).normalized()
+		TANG[i * 4] = ti.x
+		TANG[i * 4 + 1] = ti.y
+		TANG[i * 4 + 2] = ti.z
+		TANG[i * 4 + 3] = 1.0
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TANGENT] = TANG
+	arr[Mesh.ARRAY_TEX_UV] = UV0
+	arr[Mesh.ARRAY_TEX_UV2] = UV2
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_INDEX] = IDX
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+func _build_single_glacier_cave(sampler: RefCounted, lib_dir: String, ice_mat: ShaderMaterial, idx: int, is_primary: bool) -> void:
+	var site := _glacier_cave_site(sampler, idx)
+	var flr := float(site["floor_y"]) - 0.35
+	var r_cave := float(site["R"])
+	var scale_k := r_cave / 16.0
+	var w_mouth := 9.8 * scale_k
+	var h_mouth := 10.6 * scale_k
+	var notch_hw := float(site["notch_hw"])
+	var w_span := 26.2 * scale_k
+	var al_mouth := float(site["al_mouth"])
+	var prof_l: Vector3 = site["prof_l"]
+	var prof_r: Vector3 = site["prof_r"]
+	var cx_s := float(site["cx"])
+	var cz_s := float(site["cz"])
+	var fwd_s: Vector2 = site["fwd"]
+	var right_s: Vector2 = site["right"]
+
+	var root := Node3D.new()
+	root.name = "PrismGlacierSnoutCave_%d" % idx
+	_opal_root.add_child(root)
+
+	# --------------------------------------------------------------------------
+	# 1. FLUSH CALVED GLACIER ESCARPMENT & SNOW-CORNICE PORTAL (LOCKED TO CLIFF!)
+	# --------------------------------------------------------------------------
+	var nu := 108 if is_primary else 64
+	var nv := 36 if is_primary else 24
+	var V_out := PackedVector3Array()
+	var UV_out := PackedVector2Array()
+	var UV2_out := PackedVector2Array()
+	var C_out := PackedColorArray()
+	var IDX_out := PackedInt32Array()
+
+	for i: int in range(nu + 1):
+		var fu := float(i) / float(nu)
+		var u_sym := fu * 2.0 - 1.0
+		var pp := w_span * signf(u_sym) * (0.42 * absf(u_sym) + 0.58 * pow(absf(u_sym), 1.85))
+		var edge_k := smoothstep(w_span * 0.72, w_span, absf(pp))
+		var in_arch := 1.0 if absf(pp) < w_mouth else 0.0
+		var arch_lip_w := 1.0 - smoothstep(w_mouth * 0.88, w_mouth * 1.18, absf(pp))
+		var arch_open := 1.0 - smoothstep(w_mouth * 0.82, w_mouth * 1.85, absf(pp))
+		var a_h := _glacier_arch_h(pp, w_mouth, h_mouth)
+
+		# Probe exact un-notched curved 3D heightmap cliff profile `(al_toe, al_crest, top_y)` at every lateral column!
+		var col_prof := Vector3.ZERO
+		if absf(pp) >= notch_hw:
+			col_prof = _probe_unnotched_cliff(sampler, cx_s, cz_s, fwd_s, right_s, pp, flr + 0.35)
+		else:
+			col_prof = prof_l.lerp(prof_r, clampf((pp + notch_hw) / maxf(0.1, 2.0 * notch_hw), 0.0, 1.0))
+		var col_toe := col_prof.x
+		var col_crest := col_prof.y
+		var col_roof_y := col_prof.z
+
+		for j: int in range(nv + 1):
+			var fv := float(j) / float(nv)
+			var al := 0.0
+			var yy := 0.0
+			var snow_m := 0.0
+			var depth_g := 0.5
+			var silt_b := 0.0
+			var sky_tr := 0.22
+			var int_bleed := 0.0
+
+			if fv <= 0.58:
+				var t := fv / 0.58
+				var flute := (SamplerScript.vnoise2(pp * 0.20 + float(idx) * 19.0, t * 4.0, 9103) - 0.5) * 1.15 * arch_open
+				# Follow the true curved heightmap cliff (`col_toe -> col_crest`), adding relief ONLY around the portal brow & cornice!
+				var al_nat := lerpf(col_toe, col_crest, pow(t, 0.86))
+				var cornice_overhang := arch_open * smoothstep(0.68, 0.96, t) * (1.0 - smoothstep(0.96, 1.0, t) * 0.22) * 1.85
+				var brow_overhang := arch_open * (1.0 - smoothstep(0.0, 0.38, t)) * (1.1 + 0.35 * sin(pp * 1.6))
+				# At the outer feather collar (`edge_k`), tuck `-0.60 m` into the real `Terrain` cliff so there is ZERO protruding patch!
+				al = al_nat + cornice_overhang + brow_overhang + flute * sin(t * PI) + 0.28 * (1.0 - edge_k) - 0.62 * edge_k
+
+				var wp_probe := _cave_to_world(site, al, pp, 0.0)
+				var ter_base := float(sampler.call("terrain_h", wp_probe.x, wp_probe.z))
+				var icicle_wave := 0.5 + 0.32 * cos(pp * 3.8) + 0.18 * sin(pp * 8.4 + 1.1)
+				var rime_fringe := arch_lip_w * (1.0 - t) * (-0.36 * icicle_wave * pow(maxf(0.0, 1.0 - pow(minf(1.0, absf(pp) / maxf(w_mouth, 0.1)), 2.0)), 1.35))
+				var ground_base_y := flr - 1.35
+				var arch_lift := maxf(0.0, (flr + a_h + rime_fringe) - ground_base_y) * arch_lip_w
+				var crest_swell := arch_open * (0.65 + 0.35 * SamplerScript.vnoise2(pp * 0.11, 4.3, 9151)) * (1.0 - edge_k)
+				var top_y := lerpf(col_roof_y + crest_swell, maxf(ter_base, col_roof_y) - 0.18, edge_k)
+
+				yy = lerpf(ground_base_y, top_y, pow(t, 0.88)) + arch_lift * pow(1.0 - t, 2.35)
+				var cornice_snow := smoothstep(0.78 - 0.10 * SamplerScript.vnoise2(pp * 0.16, 2.1, 9161), 0.94, t)
+				var drift_h := (0.09 + 0.09 * SamplerScript.vnoise2(pp * 0.09, 6.4, 9173)) * (1.0 - arch_open * 0.70)
+				var drift_snow := (1.0 - in_arch) * (1.0 - smoothstep(drift_h * 0.35, maxf(0.05, drift_h), t))
+				var brow_rime := arch_open * (1.0 - smoothstep(0.0, 0.15, t)) * smoothstep(0.36 * h_mouth, 0.86 * h_mouth, a_h) * 0.86
+				snow_m = clampf(maxf(cornice_snow, maxf(drift_snow, brow_rime)), 0.0, 1.0)
+				depth_g = clampf(lerpf(0.82, 0.16, t) * (1.0 - in_arch * (1.0 - t) * 0.25), 0.10, 0.94)
+				silt_b = clampf((1.0 - arch_open * 0.80) * smoothstep(0.05, 0.15, t) * (1.0 - smoothstep(0.20, 0.36, t)) * 0.35, 0.0, 1.0)
+				sky_tr = clampf(0.20 + 0.48 * arch_open * (1.0 - smoothstep(0.0, 0.30, t)) + 0.20 * smoothstep(0.70, 0.96, t), 0.12, 0.88)
+				int_bleed = arch_lip_w * in_arch * (1.0 - smoothstep(0.0, 0.10, t)) * 0.22
+			else:
+				var tr := (fv - 0.58) / 0.42
+				al = lerpf(col_crest, col_crest - 46.0, tr)
+				var wp_r := _cave_to_world(site, al, pp, 0.0)
+				var ter_r := float(sampler.call("terrain_h", wp_r.x, wp_r.z))
+				var un_y := ter_r
+				if absf(pp) < notch_hw:
+					var pl_r := _cave_to_world(site, al, -notch_hw, 0.0)
+					var pr_r := _cave_to_world(site, al, notch_hw, 0.0)
+					un_y = maxf(ter_r, lerpf(float(sampler.call("terrain_h", pl_r.x, pl_r.z)), float(sampler.call("terrain_h", pr_r.x, pr_r.z)), (pp + notch_hw) / maxf(0.1, 2.0 * notch_hw)))
+				var dune := (SamplerScript.vnoise2(pp * 0.07, al * 0.07, 9187) - 0.5) * 0.40 * (1.0 - tr) * arch_open
+				var crest_carry := (1.0 - tr) * arch_open * (0.65 + 0.35 * SamplerScript.vnoise2(pp * 0.11, 4.3, 9151)) * (1.0 - edge_k)
+				var perim_blend := maxf(edge_k, smoothstep(0.68, 1.0, tr))
+				yy = lerpf(un_y + crest_carry + dune + 0.10, ter_r - 0.26, perim_blend)
+				snow_m = 1.0
+				depth_g = 0.12
+				silt_b = 0.0
+				sky_tr = 0.15
+				int_bleed = 0.0
+
+			var wp := _cave_to_world(site, al, pp, yy)
+			V_out.append(wp)
+			UV_out.append(Vector2((pp + w_span) * 0.12, (yy - flr) * 0.12))
+			UV2_out.append(Vector2(sky_tr, int_bleed))
+			C_out.append(Color(snow_m, depth_g, silt_b, 1.0))
+
+	for i: int in nu:
+		for j: int in nv:
+			var a := i * (nv + 1) + j
+			var b := a + (nv + 1)
+			var c := b + 1
+			var d := a + 1
+			IDX_out.append(a); IDX_out.append(d); IDX_out.append(b)
+			IDX_out.append(b); IDX_out.append(d); IDX_out.append(c)
+
+	var cliff_mesh := _commit_indexed_glacier_mesh(V_out, UV_out, UV2_out, C_out, IDX_out, false)
+	var cliff_mi := MeshInstance3D.new()
+	cliff_mi.name = "GlacierSnoutEscarpment"
+	cliff_mi.mesh = cliff_mesh
+	cliff_mi.material_override = ice_mat
+	cliff_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	root.add_child(cliff_mi)
+	if is_primary:
+		cliff_mi.create_trimesh_collision()
+
+	# --------------------------------------------------------------------------
+	# 2. 48.5 M WINDING CONCHOIDAL-SCALLOPED WALKABLE BLUE-ICE VAULT + OCULUS
+	# --------------------------------------------------------------------------
+	var nr := 56 if is_primary else 26
+	var na := 84 if is_primary else 40
+	var tunnel_len := 48.5 if is_primary else 28.0
+	var V_in := PackedVector3Array()
+	var UV_in := PackedVector2Array()
+	var UV2_in := PackedVector2Array()
+	var C_in := PackedColorArray()
+	var IDX_in := PackedInt32Array()
+
+	for r: int in range(nr + 1):
+		var s := float(r) / float(nr)
+		var al_base := al_mouth - s * tunnel_len
+		var close_k := 1.0 - 0.78 * smoothstep(0.86, 1.0, s)
+		var chamber_swell := 1.0 + (0.14 * exp(-pow((s - 0.62) / 0.14, 2.0)) if is_primary else 0.0)
+		var taper := (1.0 - 0.28 * s * s) * close_k * chamber_swell
+		var meander := _glacier_stream_meander(al_base, al_mouth, is_primary)
+		var oculus_w := exp(-pow((s - 0.63) / 0.085, 2.0)) if is_primary else 0.0
+
+		for a: int in range(na + 1):
+			var fa := float(a) / float(na)
+			var ang := lerpf(-0.16, PI + 0.16, fa)
 			var ca := cos(ang)
-			var sa := maxf(-0.18, sin(ang))
-			var p_in := Vector3(x_ring + 1.4 * sin(ang * 3.0) * (1.0 - fz), py + sa * r_mouth_h * taper * scallop, pz + ca * r_mouth_w * taper * scallop)
-			var out_n := Vector3(-0.22 * (1.0 - fz), maxf(0.15, sa), ca).normalized()
-			var p_out := p_in + out_n * (thick * (1.15 - 0.35 * fz) * (0.85 + 0.30 * sin(ang * 5.0 + fz * 3.0)))
-			ring_i.append(p_in)
-			ring_o.append(p_out)
-		pts_in.append(ring_i)
-		pts_out.append(ring_o)
+			var sa := maxf(-0.20, sin(ang))
 
-	var c_outer := Color(0.76, 0.90, 0.98, 1.0)
-	var c_vault := Color(0.24, 0.72, 0.92, 1.0)
-	var c_deep := Color(0.12, 0.46, 0.76, 1.0)
-	for ri in n_rings:
-		var f0 := float(ri) / float(n_rings)
-		var f1 := float(ri + 1) / float(n_rings)
-		for ai in n_arc:
-			var u0 := float(ai) / float(n_arc) * 2.5
-			var u1 := float(ai + 1) / float(n_arc) * 2.5
-			# Outer glacier hood shell
-			var o00: Vector3 = pts_out[ri][ai]; var o10: Vector3 = pts_out[ri][ai + 1]
-			var o11: Vector3 = pts_out[ri + 1][ai + 1]; var o01: Vector3 = pts_out[ri + 1][ai]
-			var no := (o10 - o00).cross(o01 - o00).normalized()
-			if no.y < 0.0 and ai > 2 and ai < n_arc - 2:
-				no = -no
-			_portal_quad(B, o00, o10, o11, o01, no,
-				Vector2(u0, f0 * 2.0), Vector2(u1, f0 * 2.0), Vector2(u1, f1 * 2.0), Vector2(u0, f1 * 2.0),
-				c_outer, c_outer, c_outer.lerp(c_vault, 0.25), c_outer.lerp(c_vault, 0.25))
-			# Inner scalloped peacock-blue meltwater vault
-			var i00: Vector3 = pts_in[ri][ai]; var i10: Vector3 = pts_in[ri][ai + 1]
-			var i11: Vector3 = pts_in[ri + 1][ai + 1]; var i01: Vector3 = pts_in[ri + 1][ai]
-			var ni := (i01 - i00).cross(i10 - i00).normalized()
-			var ci0 := c_vault.lerp(c_deep, f0)
-			var ci1 := c_vault.lerp(c_deep, f1)
-			_portal_quad(B, i00, i01, i11, i10, ni,
-				Vector2(u0, f0 * 2.0), Vector2(u0, f1 * 2.0), Vector2(u1, f1 * 2.0), Vector2(u1, f0 * 2.0),
-				ci0, ci1, ci1, ci0)
-	# Front faceted calved ice-arch brow connecting outer hood to inner vault
-	for ai in n_arc:
-		var u0f := float(ai) / float(n_arc) * 2.5
-		var u1f := float(ai + 1) / float(n_arc) * 2.5
-		var fo0: Vector3 = pts_out[0][ai]; var fo1: Vector3 = pts_out[0][ai + 1]
-		var fi1: Vector3 = pts_in[0][ai + 1]; var fi0: Vector3 = pts_in[0][ai]
-		var nf := Vector3(-0.92, 0.22, 0.0).normalized()
-		_portal_quad(B, fo0, fi0, fi1, fo1, nf,
-			Vector2(u0f, 0.0), Vector2(u0f, 0.35), Vector2(u1f, 0.35), Vector2(u1f, 0.0),
-			c_outer, c_vault, c_vault, c_outer)
+			var sc_env := smoothstep(0.0, 0.10, s)
+			var cup1 := absf(sin(ang * 5.0 + s * 11.5) * cos(ang * 3.0 - s * 8.0))
+			var cup2 := absf(sin(ang * 9.5 - s * 16.5 + 1.3))
+			var scallop_r := 1.0 + sc_env * (0.082 * (cup1 - 0.45) + 0.042 * (cup2 - 0.45))
 
-	var arch_mesh := OvOpalFlora._commit_mesh(B, true)
-	var ice_mat := StandardMaterial3D.new()
-	ice_mat.vertex_color_use_as_albedo = true
-	ice_mat.albedo_color = Color(0.88, 0.96, 1.0, 0.94)
-	var at := _tex(lib_dir + "ice.clear/albedo.jpg", "albedo")
-	var nt := _tex(lib_dir + "ice.clear/normal.jpg", "normal")
-	var rt := _tex(lib_dir + "ice.clear/roughness.png", "data")
-	if at != null:
-		ice_mat.albedo_texture = at
-	if nt != null:
-		ice_mat.normal_enabled = true
-		ice_mat.normal_texture = nt
-		ice_mat.normal_scale = 1.25
-	if rt != null:
-		ice_mat.roughness_texture = rt
-	ice_mat.roughness = 0.20
-	ice_mat.metallic = 0.04
-	ice_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ice_mat.emission_enabled = true
-	ice_mat.emission = Color(0.06, 0.26, 0.38)
-	ice_mat.emission_energy_multiplier = 0.28
-	ice_mat.rim_enabled = true
-	ice_mat.rim = 0.55
-	ice_mat.rim_tint = 0.35
-	var mi := MeshInstance3D.new()
-	mi.name = "PrismGlacierMeltwaterPortal"
-	mi.mesh = arch_mesh
-	mi.material_override = ice_mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_opal_root.add_child(mi)
+			var pp_loc := ca * w_mouth * taper * scallop_r
+			var pp := meander + pp_loc
+			var col_p_a := prof_l.lerp(prof_r, clampf((pp + notch_hw) / maxf(0.1, 2.0 * notch_hw), 0.0, 1.0))
+			var arch_y_0 := _glacier_arch_h(clampf(ca * w_mouth, -w_mouth * 0.999, w_mouth * 0.999), w_mouth, h_mouth)
+			var icicle_w0 := 0.5 + 0.32 * cos(pp_loc * 3.8) + 0.18 * sin(pp_loc * 8.4 + 1.1)
+			var rime_lip0 := (1.0 - smoothstep(0.0, 0.06, s)) * (-0.36 * icicle_w0 * pow(maxf(0.0, 1.0 - ca * ca), 1.35))
+			var crown_focus := pow(maxf(0.0, sa), 3.2)
+			var oculus_lift := oculus_w * crown_focus * 8.6
+			var yy := flr + (arch_y_0 * taper * scallop_r + rime_lip0 if sa >= 0.0 else sa * 2.0) + oculus_lift
+
+			var arch_open_v := 1.0 - smoothstep(w_mouth * 0.82, w_mouth * 1.85, absf(pp))
+			var al_mouth_ring := col_p_a.x + 0.35 + arch_open_v * (1.1 + 0.35 * sin(pp * 1.6))
+			var al := lerpf(al_mouth_ring, al_base, smoothstep(0.0, 0.12, s)) - 0.95 * sin(ang * 2.0) * sc_env * (1.0 - s * 0.5)
+			var wp := _cave_to_world(site, al, pp, yy)
+
+			var mouth_light := exp(-s * 3.4)
+			var oculus_light := oculus_w * (0.45 + 0.55 * crown_focus)
+			var sky_tr := clampf(maxf(mouth_light * 0.92, oculus_light * 0.96) + 0.12, 0.12, 0.98)
+			var opt_d := clampf(lerpf(0.36, 0.96, smoothstep(0.0, 0.34, s)) * (1.0 - oculus_w * crown_focus * 0.68), 0.22, 0.98)
+			var frost_lip := (1.0 - smoothstep(0.0, 0.045, s)) * pow(maxf(0.0, sa), 1.5) * 0.68 + oculus_w * pow(crown_focus, 2.0) * 0.55
+			var basal_silt := clampf((1.0 - smoothstep(0.0, 0.28, maxf(0.0, sa))) * smoothstep(0.14, 0.48, s) * 0.48, 0.0, 1.0)
+			var int_k := clampf(0.22 + 0.78 * smoothstep(0.0, 0.085, s), 0.22, 1.0)
+
+			V_in.append(wp)
+			UV_in.append(Vector2(fa * 6.0, s * 9.0))
+			UV2_in.append(Vector2(sky_tr, int_k))
+			C_in.append(Color(frost_lip, opt_d, basal_silt, 1.0))
+
+	for r: int in nr:
+		for a: int in na:
+			var p0 := r * (na + 1) + a
+			var p1 := p0 + 1
+			var p2 := p0 + (na + 1) + 1
+			var p3 := p0 + (na + 1)
+			IDX_in.append(p0); IDX_in.append(p1); IDX_in.append(p3)
+			IDX_in.append(p1); IDX_in.append(p2); IDX_in.append(p3)
+
+	var vault_mesh := _commit_indexed_glacier_mesh(V_in, UV_in, UV2_in, C_in, IDX_in, false)
+	var vault_mi := MeshInstance3D.new()
+	vault_mi.name = "ScallopedBlueIceVault"
+	vault_mi.mesh = vault_mesh
+	vault_mi.material_override = ice_mat
+	vault_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	root.add_child(vault_mi)
+	if is_primary:
+		vault_mi.create_trimesh_collision()
+
+	if not is_primary:
+		return
+
+	# --------------------------------------------------------------------------
+	# 3. SUBGLACIAL SKY-TRANSMITTANCE BOUNCE LIGHTS
+	# --------------------------------------------------------------------------
+	var light_specs := [
+		[al_mouth - 9.0, 0.4, 5.4, Color(0.14, 0.70, 0.98), 0.95, 22.0],
+		[al_mouth - 22.5, 1.5, 5.2, Color(0.06, 0.56, 0.96), 1.15, 22.0],
+		[al_mouth - 31.5, 2.6, 8.8, Color(0.32, 0.82, 1.00), 1.48, 24.0],
+	]
+	for li: int in light_specs.size():
+		var ls: Array = light_specs[li]
+		var ol := OmniLight3D.new()
+		ol.name = "SubglacialIceGlow_%d" % li
+		ol.position = _cave_to_world(site, float(ls[0]), float(ls[1]), flr + float(ls[2]))
+		ol.light_color = ls[3] as Color
+		ol.light_energy = float(ls[4])
+		ol.omni_range = float(ls[5])
+		ol.omni_attenuation = 1.35
+		ol.shadow_enabled = false
+		root.add_child(ol)
+
+	# --------------------------------------------------------------------------
+	# 4. SUBGLACIAL WET DARK COBBLE FLOOR & 3D BASALT BOULDERS (CAVE + PORTAL BAR)
+	# --------------------------------------------------------------------------
+	var ns_bed := 42
+	var nw_bed := 12
+	var V_bed := PackedVector3Array()
+	var UV_bed := PackedVector2Array()
+	var UV2_bed := PackedVector2Array()
+	var C_bed := PackedColorArray()
+	var IDX_bed := PackedInt32Array()
+
+	for si: int in range(ns_bed + 1):
+		var fs := float(si) / float(ns_bed)
+		var al := lerpf(al_mouth - 46.5, al_mouth + 13.5, fs)
+		var meander := _glacier_stream_meander(al, al_mouth, true)
+		var fan_taper := 1.0 - 0.68 * smoothstep(al_mouth + 0.5, al_mouth + 13.5, al)
+		var half_w := 10.6 * fan_taper
+		var out_blend := smoothstep(al_mouth - 0.5, al_mouth + 6.5, al)
+		var cave_bed_y := (flr + 0.48) - 0.008 * maxf(0.0, al - (al_mouth - 46.5))
+		for wi: int in range(nw_bed + 1):
+			var fw := float(wi) / float(nw_bed)
+			var lat := (fw * 2.0 - 1.0)
+			var pp := meander + lat * half_w
+			var wp0 := _cave_to_world(site, al, pp, 0.0)
+			var gh_raw := float(sampler.call("terrain_h", wp0.x, wp0.z))
+			var gh := minf(flr + 0.55, gh_raw) if al < al_mouth + 11.0 else gh_raw
+			var ref_y := lerpf(cave_bed_y, gh + 0.14, out_blend)
+			var channel_dip := -0.22 * (1.0 - smoothstep(0.0, 0.42, absf(lat)))
+			var bar_swell := 0.14 * smoothstep(0.24, 0.60, absf(lat)) * (1.0 - smoothstep(0.74, 1.0, absf(lat)))
+			var snow_tuck := -0.46 * smoothstep(0.74, 1.0, absf(lat)) - 0.56 * smoothstep(al_mouth + 6.0, al_mouth + 13.5, al)
+			var cobble_rip := (SamplerScript.vnoise2(wp0.x * 0.90, wp0.z * 0.90, 9241) - 0.5) * 0.09 * (1.0 - absf(lat) * 0.4)
+			var yy := ref_y + channel_dip + bar_swell + snow_tuck + cobble_rip
+			V_bed.append(Vector3(wp0.x, yy, wp0.z))
+			UV_bed.append(Vector2(wp0.x * 0.48, wp0.z * 0.48))
+			UV2_bed.append(Vector2.ZERO)
+			var wet_glint := 0.036 + 0.022 * smoothstep(0.45, 0.85, SamplerScript.vnoise2(wp0.x * 0.65, wp0.z * 0.65, 9257))
+			C_bed.append(Color(wet_glint, wet_glint * 1.12, wet_glint * 1.32, 1.0))
+
+	for si: int in ns_bed:
+		for wi: int in nw_bed:
+			var a := si * (nw_bed + 1) + wi
+			var b := a + (nw_bed + 1)
+			var c := b + 1
+			var d := a + 1
+			IDX_bed.append(a); IDX_bed.append(b); IDX_bed.append(d)
+			IDX_bed.append(b); IDX_bed.append(c); IDX_bed.append(d)
+
+	for ri_b: int in 34:
+		var r0 := SamplerScript.hash01(ri_b, 1, 9511)
+		var r1 := SamplerScript.hash01(ri_b, 2, 9521)
+		var r2 := SamplerScript.hash01(ri_b, 3, 9533)
+		var r3 := SamplerScript.hash01(ri_b, 4, 9547)
+		var al_r := lerpf(al_mouth - 39.0, al_mouth + 8.5, r0)
+		var m_r := _glacier_stream_meander(al_r, al_mouth, true)
+		var side_r := -1.0 if (ri_b % 2 == 0) else 1.0
+		var off_r := lerpf(2.1, 6.8, r1) * (1.0 - 0.35 * smoothstep(al_mouth + 1.0, al_mouth + 9.0, al_r))
+		var pp_r := m_r + side_r * off_r
+		var wp_r0 := _cave_to_world(site, al_r, pp_r, 0.0)
+		var c_by := (flr + 0.48) - 0.008 * maxf(0.0, al_r - (al_mouth - 46.5))
+		var gh_r := minf(flr + 0.55, float(sampler.call("terrain_h", wp_r0.x, wp_r0.z)))
+		var gy_r := lerpf(c_by, gh_r + 0.08, smoothstep(al_mouth - 0.5, al_mouth + 6.5, al_r))
+		var r_sz := lerpf(0.32, 1.25, pow(r2, 1.6))
+		var r_dims := Vector3(r_sz * lerpf(0.85, 1.35, r3), r_sz * lerpf(0.42, 0.74, r1), r_sz * lerpf(0.80, 1.28, r0))
+		var r_ctr := Vector3(wp_r0.x, gy_r + r_dims.y * 0.24, wp_r0.z)
+		var r_rot := Vector3((r1 - 0.5) * 0.35, r3 * TAU, (r2 - 0.5) * 0.35)
+		_append_calved_ice_block(V_bed, UV_bed, UV2_bed, C_bed, IDX_bed, r_ctr, r_dims, r_rot, 0.0, 0.05, 0.0, 9600 + ri_b * 13)
+		var v_end := V_bed.size()
+		for vk: int in range(v_end - 29, v_end):
+			C_bed[vk] = Color(0.045, 0.052, 0.064, 1.0)
+
+	var bed_mesh := _commit_indexed_glacier_mesh(V_bed, UV_bed, UV2_bed, C_bed, IDX_bed, false)
+	var bed_mat := StandardMaterial3D.new()
+	bed_mat.vertex_color_use_as_albedo = true
+	bed_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
+	var b_alb := _tex(lib_dir + "rock.basalt.titanium/albedo.jpg", "albedo")
+	var b_nrm := _tex(lib_dir + "rock.basalt.titanium/normal.jpg", "normal")
+	var b_rgh := _tex(lib_dir + "rock.basalt.titanium/roughness.png", "data")
+	if b_alb != null:
+		bed_mat.albedo_texture = b_alb
+	if b_nrm != null:
+		bed_mat.normal_enabled = true
+		bed_mat.normal_texture = b_nrm
+		bed_mat.normal_scale = 1.40
+	if b_rgh != null:
+		bed_mat.roughness_texture = b_rgh
+	bed_mat.roughness = 0.20
+	bed_mat.metallic = 0.05
+	var bed_mi := MeshInstance3D.new()
+	bed_mi.name = "SubglacialWetCobbleBed"
+	bed_mi.mesh = bed_mesh
+	bed_mi.material_override = bed_mat
+	root.add_child(bed_mi)
+
+	# --------------------------------------------------------------------------
+	# 5. MEANDERING SNOW-BANKED MILKY-TURQUOISE MELTWATER STREAM INTO THE LAKE
+	# --------------------------------------------------------------------------
+	var ns_str := 84
+	var nw_str := 8
+	var V_str := PackedVector3Array()
+	var UV_str := PackedVector2Array()
+	var UV2_str := PackedVector2Array()
+	var C_str := PackedColorArray()
+	var IDX_str := PackedInt32Array()
+	var prev_wy := 1e9
+	for si: int in range(ns_str + 1):
+		var fs := float(si) / float(ns_str)
+		var al := lerpf(al_mouth - 42.0, 134.0, fs)
+		var meander := _glacier_stream_meander(al, al_mouth, true)
+		var str_hw := lerpf(2.2, 4.3, smoothstep(al_mouth - 6.0, 118.0, al)) + 0.45 * sin(al * 0.19) * smoothstep(al_mouth + 2.0, al_mouth + 18.0, al)
+		var p_ctr := _cave_to_world(site, al, meander, 0.0)
+		var gh_c := float(sampler.call("terrain_h", p_ctr.x, p_ctr.z))
+		var wh_c := float(sampler.call("water_h", p_ctr.x, p_ctr.z))
+		var cave_w_y := (flr + 0.40) - 0.008 * maxf(0.0, al - (al_mouth - 46.5))
+		var out_w_y := gh_c - 0.11
+		if wh_c > gh_c - 0.25:
+			out_w_y = lerpf(out_w_y, wh_c - 0.05, smoothstep(-0.25, 0.35, wh_c - gh_c))
+		var ref_y := lerpf(cave_w_y, out_w_y, smoothstep(al_mouth - 0.5, al_mouth + 7.0, al))
+		var wy := minf(prev_wy - 0.0004, ref_y)
+		prev_wy = wy
+		var on_snow_apron := smoothstep(al_mouth + 5.0, al_mouth + 16.0, al) * (1.0 - smoothstep(116.0, 130.0, al))
+		for wi: int in range(nw_str + 1):
+			var fw := float(wi) / float(nw_str)
+			var lat := fw * 2.0 - 1.0
+			var pp := meander + lat * str_hw
+			var wp_s := _cave_to_world(site, al, pp, wy - 0.12 * lat * lat)
+			V_str.append(wp_s)
+			UV_str.append(Vector2(fw * 2.0, al * 0.22))
+			UV2_str.append(Vector2.ZERO)
+			var riffle := smoothstep(0.40, 0.78, SamplerScript.vnoise2(wp_s.x * 0.55, wp_s.z * 0.55, 9277)) * (1.0 - absf(lat) * 0.45)
+			var slush_edge := smoothstep(0.66, 0.96, absf(lat)) * on_snow_apron
+			var c_wat := Color(0.20, 0.60, 0.70, 0.90).lerp(Color(0.74, 0.92, 0.96, 0.94), riffle * 0.58)
+			c_wat = c_wat.lerp(Color(0.80, 0.85, 0.91, 0.96), slush_edge * 0.85)
+			C_str.append(c_wat)
+
+	for si: int in ns_str:
+		for wi: int in nw_str:
+			var a := si * (nw_str + 1) + wi
+			var b := a + (nw_str + 1)
+			var c := b + 1
+			var d := a + 1
+			IDX_str.append(a); IDX_str.append(b); IDX_str.append(d)
+			IDX_str.append(b); IDX_str.append(c); IDX_str.append(d)
+
+	var str_mesh := _commit_indexed_glacier_mesh(V_str, UV_str, UV2_str, C_str, IDX_str, false)
+	var str_mat := StandardMaterial3D.new()
+	str_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	str_mat.vertex_color_use_as_albedo = true
+	str_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.92)
+	var w_nrm := _tex(lib_dir + "ice.clear/normal.jpg", "normal")
+	if w_nrm != null:
+		str_mat.normal_enabled = true
+		str_mat.normal_texture = w_nrm
+		str_mat.normal_scale = 0.34
+	str_mat.roughness = 0.05
+	str_mat.metallic = 0.06
+	var str_mi := MeshInstance3D.new()
+	str_mi.name = "SubglacialMeltwaterStream"
+	str_mi.mesh = str_mesh
+	str_mi.material_override = str_mat
+	root.add_child(str_mi)
+
+	# --------------------------------------------------------------------------
+	# 6. 50 TUMBLED ANGULAR TRANSLUCENT BLUE CALVED ICE BLOCKS (1 DRAW CALL)
+	# --------------------------------------------------------------------------
+	var V_blk := PackedVector3Array()
+	var UV_blk := PackedVector2Array()
+	var UV2_blk := PackedVector2Array()
+	var C_blk := PackedColorArray()
+	var IDX_blk := PackedInt32Array()
+
+	_append_calved_ice_block(V_blk, UV_blk, UV2_blk, C_blk, IDX_blk,
+		_cave_to_world(site, al_mouth - 31.0, 2.5, flr + 0.55), Vector3(2.8, 1.55, 2.4), Vector3(0.08, 0.5, -0.06), 0.72, 0.28, 0.88, 9301)
+
+	for bi: int in 50:
+		var h0 := SamplerScript.hash01(bi, 1, 9311)
+		var h1 := SamplerScript.hash01(bi, 2, 9323)
+		var h2 := SamplerScript.hash01(bi, 3, 9337)
+		var h3 := SamplerScript.hash01(bi, 4, 9349)
+		var al_b := lerpf(al_mouth - 15.0, al_mouth + 33.5, pow(h0, 1.08))
+		var m_ctr := _glacier_stream_meander(al_b, al_mouth, true)
+		var bank_sign := -1.0 if (bi % 2 == 0) else 1.0
+		var bank_off := lerpf(2.3, 9.6, h1) * (0.72 if al_b < al_mouth - 0.5 else 1.0)
+		var pp_b := m_ctr + bank_sign * bank_off
+		if al_b < al_mouth and absf(pp_b - m_ctr) > w_mouth * 0.76:
+			pp_b = m_ctr + bank_sign * w_mouth * 0.68
+		var sz := lerpf(0.36, 2.05, pow(h2, 1.48)) * (0.72 if al_b > al_mouth + 14.0 else 1.0)
+		var dims := Vector3(sz * lerpf(0.78, 1.34, h3), sz * lerpf(0.52, 0.94, h1), sz * lerpf(0.74, 1.28, h0))
+		var wp_b0 := _cave_to_world(site, al_b, pp_b, 0.0)
+		var cave_by := (flr + 0.48) - 0.008 * maxf(0.0, al_b - (al_mouth - 46.5))
+		var gh_b_raw := float(sampler.call("terrain_h", wp_b0.x, wp_b0.z))
+		var gh_b := minf(flr + 0.55, gh_b_raw) if al_b < al_mouth + 14.0 else gh_b_raw
+		var out_by := gh_b + (0.12 if al_b < al_mouth + 11.5 else -0.04)
+		var gy_b := lerpf(cave_by, out_by, smoothstep(al_mouth - 0.5, al_mouth + 7.0, al_b))
+		var ctr_b := Vector3(wp_b0.x, gy_b + dims.y * 0.30, wp_b0.z)
+		var rot_b := Vector3((h1 - 0.5) * 0.64, h3 * TAU, (h2 - 0.5) * 0.64)
+		var snow_cap := clampf(smoothstep(al_mouth - 1.0, al_mouth + 11.0, al_b) * lerpf(0.10, 0.48, h2), 0.0, 0.55)
+		var opt_b := lerpf(0.18, 0.74, h3)
+		var tr_b := lerpf(0.68, 0.94, 1.0 - opt_b * 0.5)
+		_append_calved_ice_block(V_blk, UV_blk, UV2_blk, C_blk, IDX_blk, ctr_b, dims, rot_b, snow_cap, opt_b, tr_b, 9400 + bi * 17)
+
+	var blk_mesh := _commit_indexed_glacier_mesh(V_blk, UV_blk, UV2_blk, C_blk, IDX_blk, false)
+	var blk_mi := MeshInstance3D.new()
+	blk_mi.name = "CalvedBlueIceBlocks"
+	blk_mi.mesh = blk_mesh
+	blk_mi.material_override = ice_mat
+	blk_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	root.add_child(blk_mi)
 
 
-static func _portal_quad(B: Dictionary, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, n_out: Vector3,
-		uv0: Vector2, uv1: Vector2, uv2: Vector2, uv3: Vector2,
-		c0: Color, c1: Color, c2: Color, c3: Color) -> void:
-	var V: PackedVector3Array = B["v"]
-	var N: PackedVector3Array = B["n"]
-	var UV0: PackedVector2Array = B["uv"]
-	var UV2: PackedVector2Array = B["uv2"]
-	var C: PackedColorArray = B["c"]
+static func _append_calved_ice_block(V: PackedVector3Array, UV0: PackedVector2Array, UV2: PackedVector2Array,
+		C: PackedColorArray, IDX: PackedInt32Array, ctr: Vector3, dims: Vector3, eul: Vector3,
+		snow_top: float, opt_depth: float, sky_tr: float, seed_i: int) -> void:
+	# Faceted conchoidal-chipped polyhedral glacier ice block (3 rings x 7 sides + top/bottom caps)
+	var bas := Basis.from_euler(eul)
+	var ns := 7
 	var b0 := V.size()
-	var nrm := n_out.normalized() if n_out.length_squared() > 1e-6 else Vector3.UP
-	V.append(p0); V.append(p1); V.append(p2); V.append(p3)
-	N.append(nrm); N.append(nrm); N.append(nrm); N.append(nrm)
-	UV0.append(uv0); UV0.append(uv1); UV0.append(uv2); UV0.append(uv3)
-	UV2.append(Vector2.ZERO); UV2.append(Vector2.ZERO); UV2.append(Vector2.ZERO); UV2.append(Vector2.ZERO)
-	C.append(c0); C.append(c1); C.append(c2); C.append(c3)
-	OvOpalFlora._tri(B, b0, b0 + 1, b0 + 2, nrm)
-	OvOpalFlora._tri(B, b0, b0 + 2, b0 + 3, nrm)
+	var ring_y := [-0.50, -0.06, 0.34, 0.52]
+	var ring_r := [0.94, 1.04, 0.84, 0.36]
+	var nr_b := ring_y.size()
+	for ri: int in nr_b:
+		var ry := float(ring_y[ri])
+		var rr_k := float(ring_r[ri])
+		for si: int in ns:
+			var ang := float(si) * TAU / float(ns) + float(ri) * 0.16
+			var j0 := 0.78 + 0.42 * SamplerScript.hash01(si + ri * 7, seed_i, 31)
+			var j1 := (SamplerScript.hash01(si * 3 + ri, seed_i, 47) - 0.5) * 0.14
+			var lp := Vector3(cos(ang) * dims.x * 0.5 * rr_k * j0, (ry + j1) * dims.y, sin(ang) * dims.z * 0.5 * rr_k * j0)
+			var wp := ctr + bas * lp
+			V.append(wp)
+			UV0.append(Vector2(wp.x * 0.35 + wp.z * 0.25, wp.y * 0.35))
+			UV2.append(Vector2(sky_tr, 0.15))
+			var is_top := smoothstep(0.15, 0.45, ry)
+			C.append(Color(snow_top * is_top, opt_depth * (1.08 - 0.28 * is_top), 0.0, 1.0))
+	var top_idx := V.size()
+	var wp_top := ctr + bas * Vector3(0.0, dims.y * 0.54, 0.0)
+	V.append(wp_top)
+	UV0.append(Vector2(wp_top.x * 0.35, wp_top.z * 0.35))
+	UV2.append(Vector2(sky_tr, 0.10))
+	C.append(Color(snow_top, opt_depth * 0.75, 0.0, 1.0))
+
+	for ri: int in (nr_b - 1):
+		for si: int in ns:
+			var s_next := (si + 1) % ns
+			var a := b0 + ri * ns + si
+			var b := b0 + ri * ns + s_next
+			var c := b0 + (ri + 1) * ns + s_next
+			var d := b0 + (ri + 1) * ns + si
+			# Outward clockwise winding in Godot: `(V[i2] - V[i0]).cross(V[i1] - V[i0])` points away from `ctr`
+			IDX.append(a); IDX.append(b); IDX.append(d)
+			IDX.append(b); IDX.append(c); IDX.append(d)
+	var last_r := b0 + (nr_b - 1) * ns
+	for si: int in ns:
+		var s_next := (si + 1) % ns
+		IDX.append(last_r + si)
+		IDX.append(last_r + s_next)
+		IDX.append(top_idx)
 
 
 # ==============================================================================

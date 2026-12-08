@@ -56,6 +56,7 @@ uniform int strata_palette = 0;      // 0=natural mineral, 1=painted badlands/Zi
 uniform float strata_strength = 0.78;
 uniform float detail_strength = 0.88;
 uniform vec3 cliff_tint = vec3(0.94, 0.90, 0.85);
+uniform vec4 glacier_zone = vec4(0.0); // (snout_x, half_width, apron_len, enabled)
 
 varying vec3 v_wp;
 varying vec3 v_wn_mesh;
@@ -275,13 +276,33 @@ void fragment() {
 		}
 	}
 
+	// Optional snow-and-blue-ice valley glacier mask (Opal Valley Prism Glacier snout & eastern icefield)
+	float gl_on_ice = 0.0;
+	float gl_snow_cover = 0.0;
+	if (glacier_zone.w > 0.5) {
+		float gl_cen_z = -(30.0 * sin(v_wp.x * 0.0013 + 0.4) + 12.0 * sin(v_wp.x * 0.0036 + 1.1));
+		float gl_hw = glacier_zone.y + 0.09 * max(v_wp.x - glacier_zone.x, 0.0);
+		float gl_lat = abs(v_wp.z - gl_cen_z);
+		gl_on_ice = smoothstep(glacier_zone.x - 18.0, glacier_zone.x + 6.0, v_wp.x)
+			* (1.0 - smoothstep(gl_hw * 0.86, gl_hw * 1.04, gl_lat));
+		float apr_n = 0.65 + 0.35 * kg_vn(v_wp.xz * 0.024 + 2.1, 53.0);
+		float gl_apron = smoothstep(glacier_zone.x - glacier_zone.z * apr_n, glacier_zone.x - 4.0, v_wp.x)
+			* (1.0 - smoothstep(gl_hw * 0.76, gl_hw * 1.02, gl_lat));
+		gl_snow_cover = clamp(max(gl_on_ice, gl_apron * 0.94), 0.0, 1.0);
+	}
+
 	// Organic snow-drift & windswept rock breakup on bright snow transitions (Xanadu Ranges, SE Outer Wall, High Rift)
 	float c_luma0 = dot(c, vec3(0.299, 0.587, 0.114));
 	float st_pre = 1.0 - clamp(wn.y, 0.0, 1.0);
-	if (c_luma0 > 0.34) {
+	if (gl_snow_cover > 0.01) {
+		float sas = 0.95 + 0.10 * kg_vn(vec2(v_wp.x * 0.08, v_wp.z * 0.22), 57.0);
+		vec3 gl_snow_c = vec3(0.80, 0.84, 0.90) * sas;
+		c = mix(c, gl_snow_c, gl_snow_cover * (1.0 - smoothstep(0.18, 0.44, st_pre) * 0.72));
+	}
+	if (c_luma0 > 0.34 && gl_snow_cover < 0.95) {
 		float drift_n = 0.62 * kg_vn(v_wp.xz * 0.065 + 4.3, 61.0) + 0.38 * kg_vn(v_wp.xz * 0.21 - 2.7, 67.0);
-		// Steep sun-scoured ribs shed snow to reveal dark alpine rock; sheltered hollows hold crisp snow drifts!
-		float bare_rib = smoothstep(0.16, 0.44, st_pre + (0.52 - drift_n) * 0.32 - (1.0 - cav) * 0.25) * smoothstep(0.34, 0.62, c_luma0);
+		// Steep sun-scoured ribs shed snow to reveal dark alpine rock (never on active glacier ice!); sheltered hollows hold crisp snow drifts!
+		float bare_rib = smoothstep(0.16, 0.44, st_pre + (0.52 - drift_n) * 0.32 - (1.0 - cav) * 0.25) * smoothstep(0.34, 0.62, c_luma0) * (1.0 - gl_snow_cover);
 		vec3 alpine_rock = vec3(0.11, 0.105, 0.10) * cliff_tint;
 		c = mix(c, alpine_rock, bare_rib * 0.78);
 	}
@@ -351,8 +372,9 @@ void fragment() {
 		}
 
 		// Rich geological rock palette: either painted-desert polychrome stratigraphy (E Badlands / Zion / Catch / Bowl)
-		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures!
+		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures (or calved glacial blue-ice on snowy glacier snouts)!
 		float luma_c = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.06);
+		float snow_ice_cliff = max(gl_on_ice, smoothstep(0.34, 0.60, luma_c) * smoothstep(-0.02, 0.07, c.b - c.r * 0.94));
 		vec3 rock_col;
 		if (strata_palette == 1) {
 			// Polychrome Badland (Chinle/Moenkopi marls below 330 m) + Canyon (Navajo/Wingate cross-bedded sandstones above)!
@@ -398,32 +420,45 @@ void fragment() {
 			wn = bt_safe_n(wn + vec3(m_tn.x * w_lat.y, m_tn.y, m_tn.x * w_lat.x), wn);
 		}
 
-		c = mix(c, rock_col, cliff_w * clamp(strata_strength * 1.18, 0.0, 1.0));
+		if (snow_ice_cliff > 0.02) {
+			float firn_s = 0.5 + 0.34 * sin(p_cliff.y * 0.36 + p_cliff.x * 0.04 + sin(p_cliff.z * 0.035) * 1.4)
+				+ 0.16 * sin(p_cliff.y * 1.15 - p_cliff.z * 0.09);
+			vec3 gl_upper = vec3(0.36, 0.66, 0.86);
+			vec3 gl_basal = vec3(0.045, 0.22, 0.46);
+			vec3 gl_ice = mix(gl_upper, gl_basal, clamp(smoothstep(0.22, 0.84, steep) * (0.58 + 0.42 * (1.0 - firn_s)), 0.0, 1.0));
+			gl_ice *= (0.85 + 0.28 * h_c);
+			float cornice_top = smoothstep(0.42, 0.72, wn.y);
+			gl_ice = mix(gl_ice, vec3(0.80, 0.84, 0.90), cornice_top);
+			rock_col = mix(rock_col, gl_ice, snow_ice_cliff);
+		}
+		c = mix(c, rock_col, cliff_w * max(gl_on_ice, clamp(strata_strength * 1.18, 0.0, 1.0)));
 		ao *= clamp(1.0 - cliff_w * (0.42 * fissure + 0.26 * (1.0 - h_c)) * (0.45 + 0.55 * mid_fade), 0.22, 1.0);
-		rough = mix(rough, clamp(0.84 - 0.16 * h_c + 0.10 * fissure, 0.48, 0.96), cliff_w * 0.85);
-		spec = mix(spec, 0.28 + 0.08 * h_c, cliff_w * 0.80);
+		rough = mix(rough, mix(clamp(0.84 - 0.16 * h_c + 0.10 * fissure, 0.48, 0.96), 0.16 + 0.14 * fissure, snow_ice_cliff), cliff_w * 0.85);
+		spec = mix(spec, mix(0.28 + 0.08 * h_c, 0.56, snow_ice_cliff), cliff_w * 0.80);
 	}
 
 	// 4. Close-to-mid PBR hex-tiled soil, scree apron & crisp 2.2 m triplanar cliff clasts (0..260 m)
 	float det_w = (1.0 - smoothstep(70.0, 265.0, dist)) * detail_strength;
 	if (kgd_params.x > 0.5 && det_w > 0.01) {
+		float snow_shelf_guard = smoothstep(0.36, 0.58, dot(c, vec3(0.299, 0.587, 0.114))) * smoothstep(-0.02, 0.06, c.b - c.r * 0.94);
 		int slid = clamp(soil_layer_id, 0, 3);
 		float s_sc = 1.0 / 1.65;
 		vec3 s_alb; vec4 s_nr;
 		bt_sample_hex(slid, v_wp.xz * s_sc, dpdx.xz * s_sc, dpdy.xz * s_sc, s_alb, s_nr);
 		vec3 s_mean = max(bt_layer_mean(slid), vec3(0.04));
 		float s_luma = dot(s_alb / s_mean, vec3(0.30, 0.55, 0.15));
-		vec3 s_grain = clamp(mix(vec3(s_luma), s_alb / s_mean, 0.34), vec3(0.62), vec3(1.45));
+		vec3 s_grain = clamp(mix(vec3(s_luma), s_alb / s_mean, 0.34 * (1.0 - snow_shelf_guard)), vec3(0.62), vec3(1.45));
 
-		// Blend coarse scree/talus clasts (layer 3) across intermediate 18..36 deg slope toes & shoulders
-		if (scree_w > 0.04 && slid != 3) {
+		// Blend coarse scree/talus clasts (layer 3) across intermediate 18..36 deg slope toes & shoulders (never over snow/ice!)
+		float scree_eff = scree_w * (1.0 - snow_shelf_guard * 0.92);
+		if (scree_eff > 0.04 && slid != 3) {
 			vec3 sc_alb; vec4 sc_nr;
 			bt_sample_hex(3, v_wp.xz * (1.0 / 1.40), dpdx.xz * (1.0 / 1.40), dpdy.xz * (1.0 / 1.40), sc_alb, sc_nr);
 			vec3 sc_mean = bt_layer_mean(3);
 			vec3 sc_grain = clamp(sc_alb / sc_mean, vec3(0.55), vec3(1.55));
-			float clast_mask = smoothstep(0.32, 0.68, sc_nr.a + scree_w * 0.35);
-			s_grain = mix(s_grain, sc_grain, scree_w * clast_mask * 0.85);
-			s_nr = mix(s_nr, sc_nr, scree_w * clast_mask * 0.85);
+			float clast_mask = smoothstep(0.32, 0.68, sc_nr.a + scree_eff * 0.35);
+			s_grain = mix(s_grain, sc_grain, scree_eff * clast_mask * 0.85);
+			s_nr = mix(s_nr, sc_nr, scree_eff * clast_mask * 0.85);
 		}
 
 		vec3 f_grain = s_grain;
@@ -434,7 +469,7 @@ void fragment() {
 			vec3 r_mean = bt_layer_mean(4);
 			vec3 r_ratio = r_alb / max(r_mean, vec3(0.05));
 			float r_luma = dot(r_ratio, vec3(0.3333));
-			vec3 r_grain = clamp(mix(vec3(r_luma), r_ratio, 0.52), vec3(0.45), vec3(1.75));
+			vec3 r_grain = clamp(mix(vec3(r_luma), r_ratio, 0.52 * (1.0 - snow_shelf_guard * 0.85)), vec3(0.45), vec3(1.75));
 			f_grain = mix(s_grain, r_grain, cliff_w);
 			f_nr = mix(s_nr, r_nr, cliff_w);
 		}
@@ -445,11 +480,11 @@ void fragment() {
 		vec3 n_flat = vec3(tn.x, 0.0, tn.y);
 		vec3 n_cliff = vec3(tn.x * w_lat.y, tn.y, tn.x * w_lat.x);
 		wn = bt_safe_n(wn + mix(n_flat, n_cliff, cliff_w), wn);
-		rough = mix(rough, clamp(0.58 + 0.36 * f_nr.b, 0.42, 0.96), det_w * 0.72);
+		rough = mix(rough, clamp(0.58 + 0.36 * f_nr.b, 0.42, 0.96), det_w * 0.72 * (1.0 - snow_shelf_guard * cliff_w * 0.85));
 		ao *= mix(1.0, clamp(0.60 + 0.62 * f_nr.a, 0.56, 1.04), det_w * (0.45 + 0.45 * cliff_w));
 
-		// Ecological moss/turf pockets on upward-facing micro-ledges of vegetated biomes (Xanadu, Oidong, Catch, Rift)
-		if (cliff_w > 0.15 && soil_layer_id <= 2) {
+		// Ecological moss/turf pockets on upward-facing micro-ledges of vegetated biomes (never on snow/glacier ice!)
+		if (cliff_w > 0.15 && soil_layer_id <= 2 && snow_shelf_guard < 0.35) {
 			float shelf = smoothstep(0.66, 0.88, wn.y) * cliff_w * (1.0 - smoothstep(0.58, 0.85, steep));
 			if (shelf > 0.02) {
 				vec3 moss_tint = (soil_layer_id == 2) ? vec3(0.16, 0.21, 0.09) : vec3(0.11, 0.23, 0.07);
