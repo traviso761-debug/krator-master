@@ -72,6 +72,6 @@
 - [ ] **`thalaba-laid` counts 5 Dalab pieces against an expected 3** (found by the map session's edit 51 verify, 2026-12-07; only
   Thalaba's ground fragment changed there). Likely the 12-06 Dalab revamp added pieces and the assert's expected count was not
   updated. Any verify asserting a fixed piece count from a kit may be stale the same way (Dalab's other users; Ys's copies of
-  the Highlands kit).
+  the Highlands kit). **2026-12-08 (integration):** main's own page fails it identically (`verify.py:33` expects `K.dalab === 3`), so it is main's, from the Dalab revamp 9eab93031: update the check or the mission's piece count.
 - [ ] **The page is at 16.50 MB** (its build passes: its own cap is higher than 16 MB): it takes a kit's `src/` whole, so shared
   growth reaches it (`settlements/beacon/KNOWN_ISSUES.md`).

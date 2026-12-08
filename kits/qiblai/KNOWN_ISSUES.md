@@ -34,7 +34,7 @@ From the 2026-12-07 sweep (`SWEEP-2026-12-07.md`):
   since 84c682890 and the test adds it again ("KMODHOUSE already declared"); (b) then `vnBody is not defined`; (c) then "Cannot read
   properties of undefined (reading 'push')" in 89q6c (731c09308, 9280ab8dd). The modular-kit work's to fix; grep other `tests/`
   for a second `10-core-modhouse` include.
-- [ ] **`qnMedPlant`: "c is not defined"** (`src/89q3m`) breaks `qb_meditation_garden`, so the sheet's verify fails on the error
+- [x] **Fixed in 5f35b339e (2026-12-08, the integration round): the flower bed declares its own colour; 9280ab8dd had taken the shared `const c=xC(hex)` out with the stand-ins.** Grep 9280ab8dd's diff for other removed `const` lines whose names are still read below. Was: **`qnMedPlant`: "c is not defined"** (`src/89q3m`) breaks `qb_meditation_garden`, so the sheet's verify fails on the error
   panel. `tools/reach.py` says 89q3m reaches kits/ancients too: pages pass only while their layout never asks for that def. Its
   last editor's to fix (`git log` on it).
 - [ ] **The block cutter (`src/89q5s`, `qnIxCut`) missed doors**: it cut only a block's first door, skipped meshes it had cut before

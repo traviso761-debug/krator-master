@@ -632,6 +632,23 @@ through their domain session's brief.
 - An archived session cannot be messaged, by name or id, and unarchiving re-creates its worktree: send the note to the brief's
   author.
 
+*From the integration round (2026-12-08, `claude/merge-1205`).*
+- Prove whose red it is before fixing: smudge `main`'s page beside yours (`git show origin/main:<page>` piped to
+  `git lfs smudge <page>`, in Python for bytes, saved as `dist/_main_<page>`), run its verify (about 20 s), delete the copy.
+- Merge a peer's scale-model branch by bytes: where `main`'s file equals the branch's own base commit's
+  (`git rev-parse HEAD:<f>` against `<base>:<f>`), take the branch side whole; a region re-cut of the same edit takes the branch
+  side too; README, test and `.gitignore` conflicts that are two independent additions resolve as a union.
+- A push that uploads GBs of LFS objects can fail "cannot lock ref" because `main` moved meanwhile: merge `main` and push again
+  (the objects are already up, so the retry is quick).
+- `openworld/east-abyss`'s `build-inputs.json` carries a local edit no branch commits: leave it out of rebuild lists, and save and
+  restore it around `git merge` (the merge refused to start over it).
+- `Get-Content -Raw` in PowerShell 5.1 reads UTF-8 as cp1252: a round trip mangles every non-ASCII character (commit.py's
+  MOJIBAKE check caught it in `kits/zeijani/src/99-host-take.js`). Edit with Python `open(p, encoding='utf-8', newline='')` or Edit.
+- A command that `cd`s outside the session's folders resets the shell's directory for the next one: `Set-Location` to your
+  worktree at the start of each command.
+- The arc lane takes jobs beside rtx (the owner, 2026-12-08: "we can also use arc lane"): `harness.py lock --lane arc` with
+  `KRATOR_GPU_LANE=arc`; to move a queued job, stop its waiter and requeue it on arc.
+- A "ready to merge" message says how the owner opens the work (which scene, page or flag).
 ---
 
 ## 10. Rules added 2026-12-03 (owner-approved)

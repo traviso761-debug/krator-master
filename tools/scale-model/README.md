@@ -157,7 +157,11 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - **`tools/reach.py` on `h.png` and `rivers.json`** gave 22 build commands; all rebuilt byte-identical but their `build-inputs.json`.
 - **`E51.held_cells(setts)` filters by E51's own HOLD list** (OPEN; `edit_551_erehwon_rivers.py:215`): another edit passing its own
   pins gets nothing back (edit 52 wrote its own `held_of()`). Make it take the pin list before another edit imports it.
-
+- **Merging two sessions' edits** (the integration round, 2026-12-08: xs01 carried edit 52 by one cherry-pick): compare bytes,
+  not text. Where `main`'s `tools/scale-model` files equal the branch's own base edit's (`git rev-parse HEAD:<f>` against
+  `<edit51>:<f>`), take the branch side whole; a region's data and plan re-cut from that edit go with it; README, test_smodel and
+  `.gitignore` conflicts that are two independent additions resolve as a union. `git cherry` still lists edit 52's three commits
+  as unmatched after a squashed cherry-pick: check with `git diff HEAD claude/map-edit-52-alph -- tools/scale-model <region dirs>`.
 **Open (2026-12-03).**
 - Re-running `smodel/volcanoes.py` reverts edit 43's tube: it writes `tube_lesser_06` in legacy coordinates (`volcanoes.py:1056`;
   `model/data/tubes.json` is live). Move the record or mark `volcanoes.py` history-only.

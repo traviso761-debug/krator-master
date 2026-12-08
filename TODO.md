@@ -253,7 +253,7 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 - `kchar_test`: "activities: 2 of 3560 differ".
 - `godot_native_kits_test`: "scyvoi defines 13 tiers (expected 12)".
 - `kits/qiblai/tests/test-modular-draw.js` fails three ways (`kits/qiblai/KNOWN_ISSUES.md`); the kits/qiblai sheet's
-  `qnMedPlant` "c is not defined" (89q3m), which reaches kits/ancients.
+  `qnMedPlant` "c is not defined" (89q3m) is fixed (5f35b339e, 2026-12-08).
 - `kits/xanadu/tests/test-scrap-modular-draw.js` (`vBeam` not defined in 88u); `godot/tests/erewhon_test.gd`, two lake towns.
 - From the as-built checks' stopped `test_all`: stale entries in the dep allowlist and its flashing-eye to longsong edge; the Godot
   copy of `peoples.json` out of step; ORNUM in umapampa and others; talovolci's card cells; FOLK_HELPER (88m); kits-manifest
@@ -292,6 +292,22 @@ longsong), `check_vendor` (settlements/xanadu against 30-kit.js), `kits/interior
 (1 new), `check_source` (28 over baseline), the catalog verify's declared-size and tags (Dalab, Vrivolci, Islander, Hook fleet,
 pirate, Xanadu pieces); from a skip-smudge worktree: korona core/tags, mantis/qoripata ORNUM, the `peoples.json` twin, `kit_pack`'s
 Longsong sealer crash, the audio / rooms / east-rift / catch tests. For the integration session.
+
+From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `main`'s own pages):
+- **The drawn terrain stands 60 m over `WORLD.H` at Erehwon's farm-1** (site s57bkv9741, about x -693500, z -120550, on
+  xanadu-oidong-highrift: `TERRAIN.heightDrawn` -447.8 against H -507.8 at the temple's door). The world camera clamps the eye to
+  the drawn ground (`core/world/90-world-camera.js` `ground()`, line 42), so the temple can't be looked into and verify's
+  `hamlet-rooms-lit (inside xa_temple)` fails. Check every site seated by `WORLD.H` near a scarp (edit 52's gorge). The region /
+  core/world terrain's owner.
+- Thalaba's `thalaba-laid` (dalab 5 against 3, from 9eab93031); xanadu FLOATING_MED 17 against 16 (88l mine works, 35ae654ee);
+  Tempest 16.01 MB over its cap; shumari's `--modular --inline-packs` page over its cap; `oidong_test`'s two plant checks
+  (`swap_standins` wants porting to flora sockets).
+- Sphere 01's own: `xanadu_open_test -- --drawn` fails 3 (the dam's site s4zvgepuru at its carved foot -710.9 against its
+  recorded ground -539.8; bridges on posts; 4-5 of 191 river samples above).
+- After 9280ab8dd (stand-ins out): node tests fixed in 5bc9bf038 may show content reds once a crashing test runs again; other
+  `kit_bundle` option sets may skip a hollow their fragments use (Xanadu's scrap set lacked `vnBody` until `modular or scrap`).
+- `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
+  commits. Leave it out of rebuild lists.
 
 ## Ride along with the next all-builds rebuild
 
