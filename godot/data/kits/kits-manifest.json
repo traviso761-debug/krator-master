@@ -52917,10 +52917,10 @@
           ]
         },
         "ls_lower_gate": {
-          "name": "Longsong — The Lower Gate & Paired Brick Drums",
-          "w": 43.8,
+          "name": "Longsong — The Lower Gate",
+          "w": 26.6,
           "d": 14.0,
-          "h": 15.3,
+          "h": 12.7,
           "variants": 1,
           "family": "monastery",
           "wealth": 0.8,
@@ -52986,7 +52986,7 @@
           "name": "Longsong Forbidden Vault & Procrastinator Chamber",
           "w": 157.7,
           "d": 147.2,
-          "h": 106.3,
+          "h": 104.1,
           "variants": 1,
           "family": "vault",
           "wealth": 0.95,
