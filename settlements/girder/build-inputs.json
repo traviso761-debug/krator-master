@@ -85,7 +85,7 @@
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
     "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
+    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -292,14 +292,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/girder/build-manifest.json": "7e899adf0adcf1871c6af88251b51bb1cb1254760f6ee060b420a8cf01f5a5bf",
-    "settlements/girder/girder.html": "d65849d68f14263764a9537151d0368fb5c1a39b75926026bedd61b05712f99d",
+    "settlements/girder/build-manifest.json": "283fa796e50e5170c0799a4df278c8a4242b988d66f385429e0beec4250816b9",
+    "settlements/girder/girder.html": "d04b805c125b88967d947fc796b055a40291bf7db515c1be4053ef1c1b43f643",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    },
    "outputs_raw": {
-    "settlements/girder/build-manifest.json": "7e899adf0adcf1871c6af88251b51bb1cb1254760f6ee060b420a8cf01f5a5bf",
-    "settlements/girder/girder.html": "d65849d68f14263764a9537151d0368fb5c1a39b75926026bedd61b05712f99d",
+    "settlements/girder/build-manifest.json": "283fa796e50e5170c0799a4df278c8a4242b988d66f385429e0beec4250816b9",
+    "settlements/girder/girder.html": "d04b805c125b88967d947fc796b055a40291bf7db515c1be4053ef1c1b43f643",
     "settlements/girder/girder.tex.girder-2.js": "cedd39d3ce85526bc37f6f86fc997c823d2b32e7f1f2453d223cb6439c10a14d",
     "settlements/girder/girder.tex.girder.js": "29e06cdc13d0c29b626cf91029e60feae6a357b3a6bd399b0deeca3f526cd047"
    }

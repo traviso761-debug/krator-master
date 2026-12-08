@@ -155,7 +155,7 @@
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
     "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
+    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -175,11 +175,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/arcoforte/dist/arcoforte.html": "d30fae79bf7df23c8f7b66cc2ab761184749c1261a8cc0571955a24e4b8fc065",
+    "kits/arcoforte/dist/arcoforte.html": "f5684a57562fd9d3bd1fa423bc2e41264024f058327c7c807b9bafd1ec16bc94",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    },
    "outputs_raw": {
-    "kits/arcoforte/dist/arcoforte.html": "d30fae79bf7df23c8f7b66cc2ab761184749c1261a8cc0571955a24e4b8fc065",
+    "kits/arcoforte/dist/arcoforte.html": "f5684a57562fd9d3bd1fa423bc2e41264024f058327c7c807b9bafd1ec16bc94",
     "kits/arcoforte/dist/arcoforte.tex.ancients.js": "dac3179b61e4a4416142cd3ab5e59b3eb2cd06b723660d5be8b8cfbec4480045"
    }
   }

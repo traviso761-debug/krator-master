@@ -78,7 +78,7 @@
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
-    "core/charactermodels/data/peoples.json": "05c68a28727064e7c0ff45a562c3ca87dcb6bb03d16d1b148b05c362c0412afc",
+    "core/charactermodels/data/peoples.json": "fe58ad63071489e7c4e861239bce49edad2069595e1e60fa6626f374839ac5de",
     "core/city/33-city-strategies.js": "e81fc5c2721cb9b75f28313c61fb215f18179f292b2a35880607c596c1d6afe9",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -231,7 +231,7 @@
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
     "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
+    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -428,13 +428,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "ff8d5b10b7aedce04633cd9db22e9d45be78c2033b2b09649432b51f6badc0ba",
+    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "12ba5bbab1b36b7ce1c3f5c460a7c5320f319994fed0e075d691b929ef686ee6",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.arch.js": "7f00dfffe92f25e78d0eec10e740baf81af7957932ca3475b3c8a219d1457053",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin-2.js": "0a7f9afe557aa96f602460980755a4ed6ef61872fba54bf34908364306786ec3",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin.js": "62d1808474a3784e051e13bec0ff65737a4e2e3f7d323623143d7af8d8e328e5"
    },
    "outputs_raw": {
-    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "ff8d5b10b7aedce04633cd9db22e9d45be78c2033b2b09649432b51f6badc0ba",
+    "settlements/fleetborn-cove/dist/fleetborn-cove.html": "12ba5bbab1b36b7ce1c3f5c460a7c5320f319994fed0e075d691b929ef686ee6",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.arch.js": "7f00dfffe92f25e78d0eec10e740baf81af7957932ca3475b3c8a219d1457053",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin-2.js": "0a7f9afe557aa96f602460980755a4ed6ef61872fba54bf34908364306786ec3",
     "settlements/fleetborn-cove/dist/fleetborn-cove.tex.shore-kin.js": "62d1808474a3784e051e13bec0ff65737a4e2e3f7d323623143d7af8d8e328e5"

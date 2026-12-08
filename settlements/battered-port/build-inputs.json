@@ -81,7 +81,7 @@
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
-    "core/charactermodels/data/peoples.json": "05c68a28727064e7c0ff45a562c3ca87dcb6bb03d16d1b148b05c362c0412afc",
+    "core/charactermodels/data/peoples.json": "fe58ad63071489e7c4e861239bce49edad2069595e1e60fa6626f374839ac5de",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
     "core/city/15-city-ground.js": "d040a5d6736697ee5c0e1920f378412bf056e6a782abda0118260fc2b332a454",
@@ -242,7 +242,7 @@
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
     "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
+    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -319,7 +319,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/battered-port/dist/battered-port.html": "9ba3cb4fed0b95dd095daed5cc84b05695ebe4d737b2264b091a624f5c7f5ef5",
+    "settlements/battered-port/dist/battered-port.html": "acfb64a24419f6cf19e5f07bacaa21c098691fe5b7f8799e7fffb0a2ba537723",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",
@@ -327,7 +327,7 @@
     "settlements/battered-port/dist/battered-port.tex.farside.js": "76250ff5d8d1543294f6b43b5c6f1feda42e0d66a28dc019e6cc8af21e740deb"
    },
    "outputs_raw": {
-    "settlements/battered-port/dist/battered-port.html": "9ba3cb4fed0b95dd095daed5cc84b05695ebe4d737b2264b091a624f5c7f5ef5",
+    "settlements/battered-port/dist/battered-port.html": "acfb64a24419f6cf19e5f07bacaa21c098691fe5b7f8799e7fffb0a2ba537723",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",

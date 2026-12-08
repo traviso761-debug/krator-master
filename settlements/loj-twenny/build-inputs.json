@@ -197,7 +197,7 @@
     "kits/catalog/tex/horn.albedo.webp": "c23eb4c888923fbd2b823049f12bfc2d60f7e9b2ce2530450523a0e5edbf9766",
     "kits/catalog/tex/ivory.albedo.webp": "165cf20b95d6520d1c9d48a4a157f41c662e9674db872b81530e8a870f0398da",
     "kits/catalog/tex/jade.albedo.webp": "5a42fba0cfe8d176821fbace890128b86c535d75faafa5fc0f68581f9723ff3c",
-    "kits/catalog/tex/lacquer.albedo.webp": "c9ae88214d1604187f933e3bea51d226f4071a953e106f6ff1ab30234e999ab2",
+    "kits/catalog/tex/lacquer.albedo.webp": "ed64faea4be12d6551f7425a62ca78edd1a15f7d3bb76f3a08ff74114fa472af",
     "kits/catalog/tex/larch.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/catalog/tex/leafy.albedo.webp": "169fc590740c86a24a321187a755aef98c66fc49acdef37bf2ef06ee445aac72",
     "kits/catalog/tex/leather.albedo.webp": "a3f729e92eacb33d42ddd14518aa3a11707fb008211e95cecdf4e8533c8f2832",
@@ -209,7 +209,7 @@
     "kits/catalog/tex/nacreB.albedo.webp": "70c2fb01450c6618f93fb8a7a86868cf3b0a9689eb575f76b6e78fd411f58b1b",
     "kits/catalog/tex/nacreC.albedo.webp": "0048931022493759326efb582cecde8d6748b45d225c759c3b7e024c7e2e1315",
     "kits/catalog/tex/obsidian.albedo.webp": "b34eec31f0b19b5cdfd943ff86a4c89bbc77a9a2bfdc3f91cb70819556e0d7a4",
-    "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
+    "kits/catalog/tex/pack.json": "e7d84f919ff766c528b3ff1dfe6517c5f90f24880b5786e3be3c9a3bdbf09750",
     "kits/catalog/tex/paint.albedo.webp": "aed4efbd44767b230e415f97054f57988465edb44b30a681c0c892e4070653de",
     "kits/catalog/tex/paper.albedo.webp": "cd50cdfaa07ba25c92904845db9fbfc88555ff494a200cb31be38e8ef96edf67",
     "kits/catalog/tex/pewter.albedo.webp": "a67fbeb723ff64e2bb76875d7f133c143227ddd24ad0c97fb29cb7e8625ad938",
@@ -386,10 +386,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "55ccf6660c7c568e3247252cdf262c5ff4d8bad4bdfe81745cf9f9698914f09a"
+    "settlements/loj-twenny/dist/loj-twenny.html": "acbfa0aa6d9fe6c63d3f9f4826f1faa0d16c15c7e731bc679a2b0b186813fb7e"
    },
    "outputs_raw": {
-    "settlements/loj-twenny/dist/loj-twenny.html": "55ccf6660c7c568e3247252cdf262c5ff4d8bad4bdfe81745cf9f9698914f09a"
+    "settlements/loj-twenny/dist/loj-twenny.html": "acbfa0aa6d9fe6c63d3f9f4826f1faa0d16c15c7e731bc679a2b0b186813fb7e"
    }
   }
  }

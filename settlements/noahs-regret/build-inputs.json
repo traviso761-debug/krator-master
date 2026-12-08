@@ -85,7 +85,7 @@
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
     "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
+    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -241,12 +241,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/noahs-regret/build-manifest.json": "96fa4031a0503c79d7b726425aa4ff6a098df071f5e762d7e6a24c2fafab0782",
-    "settlements/noahs-regret/dist/noahs-regret.html": "6e0fa7645ef1d6998c86171d186ce769fa0bfee1bd335cdf5670877e881ca464"
+    "settlements/noahs-regret/build-manifest.json": "3e18242c9c003e1ec3b08e88d924d841841060b726f5486326e72a96f6492578",
+    "settlements/noahs-regret/dist/noahs-regret.html": "b1521e0ba91b92d2be0e508fd47242048078dbf3dcacf9d17a2dbc36c163bd53"
    },
    "outputs_raw": {
-    "settlements/noahs-regret/build-manifest.json": "96fa4031a0503c79d7b726425aa4ff6a098df071f5e762d7e6a24c2fafab0782",
-    "settlements/noahs-regret/dist/noahs-regret.html": "6e0fa7645ef1d6998c86171d186ce769fa0bfee1bd335cdf5670877e881ca464"
+    "settlements/noahs-regret/build-manifest.json": "3e18242c9c003e1ec3b08e88d924d841841060b726f5486326e72a96f6492578",
+    "settlements/noahs-regret/dist/noahs-regret.html": "b1521e0ba91b92d2be0e508fd47242048078dbf3dcacf9d17a2dbc36c163bd53"
    }
   }
  }

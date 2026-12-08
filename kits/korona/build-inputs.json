@@ -3,7 +3,6 @@
  "runs": {
   "build.py": {
    "inputs": {
-    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -77,7 +76,7 @@
     "kits/catalog/tex/horn.albedo.webp": "c23eb4c888923fbd2b823049f12bfc2d60f7e9b2ce2530450523a0e5edbf9766",
     "kits/catalog/tex/ivory.albedo.webp": "165cf20b95d6520d1c9d48a4a157f41c662e9674db872b81530e8a870f0398da",
     "kits/catalog/tex/jade.albedo.webp": "5a42fba0cfe8d176821fbace890128b86c535d75faafa5fc0f68581f9723ff3c",
-    "kits/catalog/tex/lacquer.albedo.webp": "c9ae88214d1604187f933e3bea51d226f4071a953e106f6ff1ab30234e999ab2",
+    "kits/catalog/tex/lacquer.albedo.webp": "ed64faea4be12d6551f7425a62ca78edd1a15f7d3bb76f3a08ff74114fa472af",
     "kits/catalog/tex/larch.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/catalog/tex/leafy.albedo.webp": "169fc590740c86a24a321187a755aef98c66fc49acdef37bf2ef06ee445aac72",
     "kits/catalog/tex/leather.albedo.webp": "a3f729e92eacb33d42ddd14518aa3a11707fb008211e95cecdf4e8533c8f2832",
@@ -89,7 +88,7 @@
     "kits/catalog/tex/nacreB.albedo.webp": "70c2fb01450c6618f93fb8a7a86868cf3b0a9689eb575f76b6e78fd411f58b1b",
     "kits/catalog/tex/nacreC.albedo.webp": "0048931022493759326efb582cecde8d6748b45d225c759c3b7e024c7e2e1315",
     "kits/catalog/tex/obsidian.albedo.webp": "b34eec31f0b19b5cdfd943ff86a4c89bbc77a9a2bfdc3f91cb70819556e0d7a4",
-    "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
+    "kits/catalog/tex/pack.json": "e7d84f919ff766c528b3ff1dfe6517c5f90f24880b5786e3be3c9a3bdbf09750",
     "kits/catalog/tex/paint.albedo.webp": "aed4efbd44767b230e415f97054f57988465edb44b30a681c0c892e4070653de",
     "kits/catalog/tex/paper.albedo.webp": "cd50cdfaa07ba25c92904845db9fbfc88555ff494a200cb31be38e8ef96edf67",
     "kits/catalog/tex/pewter.albedo.webp": "a67fbeb723ff64e2bb76875d7f133c143227ddd24ad0c97fb29cb7e8625ad938",
@@ -184,8 +183,6 @@
     "kits/korona/tex/wax.albedo.webp": "e786241ae2129e31f8a2954e3ae22d4bc67047eab67304addf0bd5275b76dea6",
     "kits/korona/tex/wicker.albedo.webp": "3c1bd19bbd34135e14575deb187f015756e065d15f7f18d6c44f02f68d3a2dcd",
     "kits/korona/tex/wood.albedo.webp": "5d03dd5859458b53c98efe9c157befece637f3210f20f81866da0458353033c6",
-    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {

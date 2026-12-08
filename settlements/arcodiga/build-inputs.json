@@ -74,7 +74,7 @@
     "core/catalog/krator-furniture-core.js": "9d6f60527fd40b5bb68f827b3e46c6134423cf024fd726cf0b9b5686ba68bb50",
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
-    "core/charactermodels/data/peoples.json": "05c68a28727064e7c0ff45a562c3ca87dcb6bb03d16d1b148b05c362c0412afc",
+    "core/charactermodels/data/peoples.json": "fe58ad63071489e7c4e861239bce49edad2069595e1e60fa6626f374839ac5de",
     "core/city/10-city-core.js": "cad0879f60fa725f13caa30b6d7d749f92bb13e3ad765c81499436c18403d7b9",
     "core/city/12-city-index.js": "d68e32fa55f752a444d6b08353382477a8eca0a695fc099f3d5fd5475f1d46a2",
     "core/city/15-city-ground.js": "d040a5d6736697ee5c0e1920f378412bf056e6a782abda0118260fc2b332a454",
@@ -487,7 +487,7 @@
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
     "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
+    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -571,7 +571,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/arcodiga/dist/arcodiga.html": "4e0155b008e409772df11de940e50af089818e38aa1b2214a0e6b621218d7e39",
+    "settlements/arcodiga/dist/arcodiga.html": "626ff21ab0c4cb955b432d4a60ac3e99094db12895711a1ad2e97d1f49ca3071",
     "settlements/arcodiga/dist/arcodiga.tex.ancients.js": "5e28fcc78c3b80321b72d2e4b7d4dd76ba2076e5f4b7023fedf3b6789e1d4c2e",
     "settlements/arcodiga/dist/arcodiga.tex.arcodiga.js": "e007985d6bd66fedc1b8208a8a75a5378ad744513bc2699a408855d2dc0b2881",
     "settlements/arcodiga/dist/arcodiga.tex.crook.js": "177e0a227c108ea95904153f949cb5e74b7c0b307ba03d3e2d1ad1fc66795b8b",
@@ -581,7 +581,7 @@
     "settlements/arcodiga/dist/arcodiga.tex.hueru-kuran.js": "750044a6bbe4a643d157e27719d553891ce008c035f3a0eddcc3b176ce889b19"
    },
    "outputs_raw": {
-    "settlements/arcodiga/dist/arcodiga.html": "4e0155b008e409772df11de940e50af089818e38aa1b2214a0e6b621218d7e39",
+    "settlements/arcodiga/dist/arcodiga.html": "626ff21ab0c4cb955b432d4a60ac3e99094db12895711a1ad2e97d1f49ca3071",
     "settlements/arcodiga/dist/arcodiga.tex.ancients.js": "5e28fcc78c3b80321b72d2e4b7d4dd76ba2076e5f4b7023fedf3b6789e1d4c2e",
     "settlements/arcodiga/dist/arcodiga.tex.arcodiga.js": "e007985d6bd66fedc1b8208a8a75a5378ad744513bc2699a408855d2dc0b2881",
     "settlements/arcodiga/dist/arcodiga.tex.crook.js": "177e0a227c108ea95904153f949cb5e74b7c0b307ba03d3e2d1ad1fc66795b8b",

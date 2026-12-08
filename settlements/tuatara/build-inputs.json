@@ -78,7 +78,7 @@
     "core/materials/record/26-matlib-bind.js": "d5f2214a5b5d43a5bcecde26be28d2e299ca894813a65acfeb6d5fd7f109d8b2",
     "core/materials/record/27-matlib-m1.js": "3847ce3dac5ce6ac71bd063bdc2e8e0931ddaceac269091e70f4e268d4fafbb4",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/lz-tune.js": "11e24dd4986e4c37a5df4005b6da2276f5a5e455b80ea61e52e5e417b1800c43",
+    "core/region/data/lz-tune.js": "ca3ce5c86d0bc933394779ffacfb2860170d851e1c8a6e612834068531b2d1e3",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
     "core/shader/06b-core-kcolor.js": "ededfc6b8a1a8aae5bf3c6ab40863478f9beb8e1aaf2acf4ba9da25ef6392115",
     "core/shader/07-core-kwarp.js": "b73f3511762ae1f45b4ad88f054baf11f76cf2c8f27726605758d9657f253e17",
@@ -332,15 +332,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/tuatara/build-manifest.json": "c830932df91e66777f6bbfddf443250d6a1b05d89cb12bac0e00faf1d17ad14a",
-    "settlements/tuatara/dist/tuatara.html": "f6002587e4af545c015ca07253a8cbe00a189e77d85aed147919aff2bdbf360c",
+    "settlements/tuatara/build-manifest.json": "31cabbbd3e460dc72562519a51c50198b9c4d3ed0e0ea02a3479e2aa94d47dfa",
+    "settlements/tuatara/dist/tuatara.html": "3be0ffb75875d105795b2d5413bd6c5f77b364e858b558ec1fe3d66201105046",
     "settlements/tuatara/dist/tuatara.tex.lizardmen-2.js": "8fbc9ce72574c028b9ecf5fd2c3a7dbd44c337d510c1a1250e7a9ac4d654e882",
     "settlements/tuatara/dist/tuatara.tex.lizardmen.js": "ecde8a95729ced36cfc43231ea28e28acd1d401f354b5925dd9b6eb4efc66f8f",
     "settlements/tuatara/dist/tuatara.tex.tuatara.js": "fd3975b96d7f733dbed859625b43c46bcbed4285a5a8179d973fd803490b9545"
    },
    "outputs_raw": {
-    "settlements/tuatara/build-manifest.json": "c830932df91e66777f6bbfddf443250d6a1b05d89cb12bac0e00faf1d17ad14a",
-    "settlements/tuatara/dist/tuatara.html": "f6002587e4af545c015ca07253a8cbe00a189e77d85aed147919aff2bdbf360c",
+    "settlements/tuatara/build-manifest.json": "31cabbbd3e460dc72562519a51c50198b9c4d3ed0e0ea02a3479e2aa94d47dfa",
+    "settlements/tuatara/dist/tuatara.html": "3be0ffb75875d105795b2d5413bd6c5f77b364e858b558ec1fe3d66201105046",
     "settlements/tuatara/dist/tuatara.tex.lizardmen-2.js": "8fbc9ce72574c028b9ecf5fd2c3a7dbd44c337d510c1a1250e7a9ac4d654e882",
     "settlements/tuatara/dist/tuatara.tex.lizardmen.js": "ecde8a95729ced36cfc43231ea28e28acd1d401f354b5925dd9b6eb4efc66f8f",
     "settlements/tuatara/dist/tuatara.tex.tuatara.js": "fd3975b96d7f733dbed859625b43c46bcbed4285a5a8179d973fd803490b9545"
