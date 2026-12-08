@@ -141,58 +141,79 @@ void fragment() {
 	if (v_dist_alpha < 0.999 && klod_drop(1.0 - v_dist_alpha, FRAGCOORD.xy)) {
 		discard;
 	}
-	vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)) : vec4(1.0);
-	vec3 col_raw = max(COLOR.rgb, vec3(0.0));
-	vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
-	vec3 c = vcol * colour;
-	if (irid) {
-		vec3 V = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
-		vec3 N = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
-		c = mix(max(v_c2, vec3(0.0)) * colour, c, fol_irid(N, V, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0)), v_wp, atm_time));
-	}
-	// the season (three: after the ground tint, before the alpha test): the dry colour, the flush colour, the cards gone
-	float dry_k = 0.0;
-	if (sn_k.y > 0.0) {
-		dry_k = sn_dry_k(season_dry, sn_k, v_sn_h);
-		c = sn_tint(c, vcol, sn_c, v_sn_h, dry_k);
-	}
-	if (fl_k.x > 0.0) {
-		c = sn_tint(c, vcol, fl_c, v_sn_h, sn_flush_k(season_flush, fl_k, v_sn_h));
-	}
-	if (sn_k.x > 0.0 && sn_discard(v_sn_p, v_sn_h, sn_gone(season_dry, sn_k, v_sn_h))) {
-		discard;
-	}
-	// a live fire and its burn-regrowth cycle (lib/fire.gdshaderinc; off while fire_on is 0)
-	if (fire_skip < 0.5 && fire_leaf(v_wp, c)) {
-		discard;
-	}
-	vec3 lin_leaf = clamp(k_tex(max(tx.rgb, vec3(0.0))) * c, vec3(0.0), vec3(8.0));
-	ALBEDO = k_albedo(lin_leaf);
-	EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
-	vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
-	NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
-	ROUGHNESS = mix(0.52, 0.72, dry_k);
-	SPECULAR = mix(0.22, 0.14, dry_k);
-	AO = fol_crown_ao(v_sn_p);
-	AO_LIGHT_AFFECT = 0.48;
-	// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
-	if (thin_turf) {
-		// Prevent reverse-LOD on fine-stroke turf tufts: boost close-up thin blades while capping distant mipmap bloat!
-		float near_boost = mix(1.48, 0.92, smoothstep(10.0, 85.0, v_depth));
-		ALPHA = tx.a * near_boost;
-		ALPHA_SCISSOR_THRESHOLD = mix(0.24, alpha_test, smoothstep(12.0, 75.0, v_depth));
+	// THE SHADOW PASS: only the cut-out decides which texels a leaf darkens. The colour, iridescence, vein normal, AO,
+	// back-light and alpha-to-coverage are not read there; drawn anyway they cost the Xanadu meadow's sun ~2.7 ms once
+	// the crowns were whole (2026-12-07). The same discards (season, fire) and the same alpha keep the shade where it was
+	if (IN_SHADOW_PASS) {
+		float sa = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)).a : 1.0;
+		if (sn_k.x > 0.0 && sn_discard(v_sn_p, v_sn_h, sn_gone(season_dry, sn_k, v_sn_h))) {
+			discard;
+		}
+		vec3 sc0 = vec3(1.0);
+		if (fire_skip < 0.5 && fire_leaf(v_wp, sc0)) {
+			discard;
+		}
+		if (thin_turf) {
+			ALPHA = sa * mix(1.48, 0.92, smoothstep(10.0, 85.0, v_depth));
+			ALPHA_SCISSOR_THRESHOLD = mix(0.24, alpha_test, smoothstep(12.0, 75.0, v_depth));
+		} else {
+			ALPHA = fol_far_alpha(sa, v_depth);
+			ALPHA_SCISSOR_THRESHOLD = alpha_test;
+		}
 	} else {
-		ALPHA = fol_far_alpha(tx.a, v_depth);
-		ALPHA_SCISSOR_THRESHOLD = alpha_test;
+		vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)) : vec4(1.0);
+		vec3 col_raw = max(COLOR.rgb, vec3(0.0));
+		vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
+		vec3 c = vcol * colour;
+		if (irid) {
+			vec3 V = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
+			vec3 N = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
+			c = mix(max(v_c2, vec3(0.0)) * colour, c, fol_irid(N, V, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0)), v_wp, atm_time));
+		}
+		// the season (three: after the ground tint, before the alpha test): the dry colour, the flush colour, the cards gone
+		float dry_k = 0.0;
+		if (sn_k.y > 0.0) {
+			dry_k = sn_dry_k(season_dry, sn_k, v_sn_h);
+			c = sn_tint(c, vcol, sn_c, v_sn_h, dry_k);
+		}
+		if (fl_k.x > 0.0) {
+			c = sn_tint(c, vcol, fl_c, v_sn_h, sn_flush_k(season_flush, fl_k, v_sn_h));
+		}
+		if (sn_k.x > 0.0 && sn_discard(v_sn_p, v_sn_h, sn_gone(season_dry, sn_k, v_sn_h))) {
+			discard;
+		}
+		// a live fire and its burn-regrowth cycle (lib/fire.gdshaderinc; off while fire_on is 0)
+		if (fire_skip < 0.5 && fire_leaf(v_wp, c)) {
+			discard;
+		}
+		vec3 lin_leaf = clamp(k_tex(max(tx.rgb, vec3(0.0))) * c, vec3(0.0), vec3(8.0));
+		ALBEDO = k_albedo(lin_leaf);
+		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
+		vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
+		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
+		ROUGHNESS = mix(0.52, 0.72, dry_k);
+		SPECULAR = mix(0.22, 0.14, dry_k);
+		AO = fol_crown_ao(v_sn_p);
+		AO_LIGHT_AFFECT = 0.48;
+		// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
+		if (thin_turf) {
+			// Prevent reverse-LOD on fine-stroke turf tufts: boost close-up thin blades while capping distant mipmap bloat!
+			float near_boost = mix(1.48, 0.92, smoothstep(10.0, 85.0, v_depth));
+			ALPHA = tx.a * near_boost;
+			ALPHA_SCISSOR_THRESHOLD = mix(0.24, alpha_test, smoothstep(12.0, 75.0, v_depth));
+		} else {
+			ALPHA = fol_far_alpha(tx.a, v_depth);
+			ALPHA_SCISSOR_THRESHOLD = alpha_test;
+		}
+		// alpha to coverage under the project's MSAA: guard untextured / constant-UV solid twigs & petals so calc_mip_level never evaluates log2(0.0) -> NaN
+		bool flat_uv = !has_tex || (dot(dtx, dtx) + dot(dty, dty) < 1e-10);
+		ALPHA_ANTIALIASING_EDGE = flat_uv ? 0.0 : 0.25;
+		ALPHA_TEXTURE_COORDINATE = flat_uv ? (v_wp.xz * 16.0 + vec2(v_wp.y * 8.0)) : tuv * vec2(textureSize(albedo_tex, 0));
+		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
+		vec3 bn = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
+		if (!use_an && !FRONT_FACING) {
+			bn = -bn;
+		}
+		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0))));
 	}
-	// alpha to coverage under the project's MSAA: guard untextured / constant-UV solid twigs & petals so calc_mip_level never evaluates log2(0.0) -> NaN
-	bool flat_uv = !has_tex || (dot(dtx, dtx) + dot(dty, dty) < 1e-10);
-	ALPHA_ANTIALIASING_EDGE = flat_uv ? 0.0 : 0.25;
-	ALPHA_TEXTURE_COORDINATE = flat_uv ? (v_wp.xz * 16.0 + vec2(v_wp.y * 8.0)) : tuv * vec2(textureSize(albedo_tex, 0));
-	// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
-	vec3 bn = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
-	if (!use_an && !FRONT_FACING) {
-		bn = -bn;
-	}
-	BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0))));
 }

@@ -33,6 +33,9 @@ const SPHERE := {
 	"vfog_agl": Vector2(160.0, 700.0),            # the veil fades out as the eye rises from the ground (from 3 km up a 300 m veil is a brown film)
 	"shaft_energy": Vector2(0.22, 0.60),          # the sun's volumetric energy at noon, at a low sun
 	"shadow_max": 320.0, "shadow_splits": Vector3(0.06, 0.18, 0.44),
+	# the sun's atlas: 4096 (2048 a cascade; the first, 19 m, still 1 cm a texel). The high tier's 8192 filled the meadow's
+	# leaf shadows past its frame (01-FLORA-AIR-PLAN.md P5, 2026-12-07); --atlas=<n> still sets it
+	"shadow_atlas": 4096,
 	"ssao_radius": 2.0, "ssao_intensity": 1.4, "ssao_light_affect": 0.22,
 	"glow_intensity": 0.55, "glow_bloom": 0.10, "glow_strength": 1.05, "glow_threshold": 0.85,
 	"agx_contrast": 1.08, "tonemap_white": 6.0,
@@ -121,6 +124,11 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		look["shadow_max"] = float(spec["shadow_max"])
 		var sp: Vector3 = spec["shadow_splits"]
 		look["shadow_splits"] = [sp.x, sp.y, sp.z]
+		var atlas_set := false
+		for a: String in OS.get_cmdline_user_args():
+			atlas_set = atlas_set or a.begins_with("--atlas=")
+		if not atlas_set:
+			look["shadow_atlas"] = mini(int(look.get("shadow_atlas", 4096)), int(spec["shadow_atlas"]))
 	var env: Environment = sky.get("env")
 	var sun: DirectionalLight3D = sky.get("sun")
 	if env != null and sun != null:

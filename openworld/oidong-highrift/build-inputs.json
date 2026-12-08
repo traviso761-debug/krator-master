@@ -134,7 +134,7 @@
     "core/world/43b-world-landforms.js": "5381bf5e647b96473007caabf7be87be35b52997924b29a0546168102b6e0070",
     "core/world/43m-world-micro.js": "d985aca11c95b11be4d19a8c626658081e15fe97cc12dc8efd9abba033380b1b",
     "core/world/44-world-streams.js": "30dd78741a14355b6d9d40a03a439253d7316a89023fe84d59fb7a353fb9390d",
-    "core/world/45-world-host.js": "d6b991611ce62406aa619479145e0de870be316e1d3e619cd1eb395048d41595",
+    "core/world/45-world-host.js": "2d58abdcbdd1575806737a76ba9e089d228949ecd6ce8a4596ce154c728aa374",
     "core/world/48s-world-sites.js": "c709027fdb3ff6f5f54a17a1bea339416fefdf7dc4ccce6a865594d147e0cb83",
     "core/world/49r-world-resources.js": "343730ebd01e41fc0bcfc02677a249398a80ceb2bf524f99e98410da9e1c6e00",
     "core/world/80-world-sky.js": "7101a54a9d965a4b5b121756ec53e32fc5892a069c7ea2e12a32f47469daaa5f",
@@ -299,7 +299,8 @@
     "settlements/isle-demo/src/58-isle-protos.js": "d36369e7f45d2423e857278cbc2505604f5cd611ddc6ba4043e57f01a6d3d0fc",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -309,13 +310,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "f1f802f265034a1172453c2fcc16f87ffb28dbe320cb76cb4ea9b80fe8d0ccc8",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "99653b359725e44a7c95d3dc8ddbe23a1652533364702b7c364e4ceaf7dffdb9",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"
    },
    "outputs_raw": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "f1f802f265034a1172453c2fcc16f87ffb28dbe320cb76cb4ea9b80fe8d0ccc8",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "99653b359725e44a7c95d3dc8ddbe23a1652533364702b7c364e4ceaf7dffdb9",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"
@@ -454,7 +455,7 @@
     "core/world/43b-world-landforms.js": "5381bf5e647b96473007caabf7be87be35b52997924b29a0546168102b6e0070",
     "core/world/43m-world-micro.js": "d985aca11c95b11be4d19a8c626658081e15fe97cc12dc8efd9abba033380b1b",
     "core/world/44-world-streams.js": "30dd78741a14355b6d9d40a03a439253d7316a89023fe84d59fb7a353fb9390d",
-    "core/world/45-world-host.js": "d6b991611ce62406aa619479145e0de870be316e1d3e619cd1eb395048d41595",
+    "core/world/45-world-host.js": "2d58abdcbdd1575806737a76ba9e089d228949ecd6ce8a4596ce154c728aa374",
     "core/world/48s-world-sites.js": "c709027fdb3ff6f5f54a17a1bea339416fefdf7dc4ccce6a865594d147e0cb83",
     "core/world/49r-world-resources.js": "343730ebd01e41fc0bcfc02677a249398a80ceb2bf524f99e98410da9e1c6e00",
     "core/world/80-world-sky.js": "7101a54a9d965a4b5b121756ec53e32fc5892a069c7ea2e12a32f47469daaa5f",
@@ -617,7 +618,8 @@
     "openworld/oidong-highrift/src/83c-world-cataract.js": "3585a1065c2437616a450a61862f32011a738a18911b9a6fcbefcad1a4c7283e",
     "settlements/isle-demo/src/58-isle-protos.js": "d36369e7f45d2423e857278cbc2505604f5cd611ddc6ba4043e57f01a6d3d0fc",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
-    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e"
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
@@ -626,13 +628,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "f1f802f265034a1172453c2fcc16f87ffb28dbe320cb76cb4ea9b80fe8d0ccc8",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "99653b359725e44a7c95d3dc8ddbe23a1652533364702b7c364e4ceaf7dffdb9",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"
    },
    "outputs_raw": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "f1f802f265034a1172453c2fcc16f87ffb28dbe320cb76cb4ea9b80fe8d0ccc8",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "99653b359725e44a7c95d3dc8ddbe23a1652533364702b7c364e4ceaf7dffdb9",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"

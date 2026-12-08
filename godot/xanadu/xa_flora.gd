@@ -16,6 +16,12 @@ const TOWN_K := 0.92                # the footprint's reach (its edge grows into
 const CORE_K := 0.45                # the share of it kept clear: the town's core. Between core and edge its gardens and orchards
                                     # (the kit's XPLANT trees) stand among the country's: no bare 2 km disc round Erehwon
 const GARDEN := 0.45                # the chance a planted cell of the ring is a garden tree
+const SHADOW_R := 80.0              # the hero trees that cast shadows: those within this of the lattice's centre, in quadrants
+                                    # round it (the sun's cascades reach 160 m and cull a quadrant behind the eye). The whole
+                                    # 260 m hero ring in one shadowed node cost the meadow 10 ms once the crowns were whole
+const XHERO_R := 110.0             # past this a hero tree draws as its mid prototype (ov_flora's 260 m cost the meadow ~2 ms
+                                    # of leaves once the crowns were whole; the Oidong scenes keep theirs)
+const XMOVE := 50.0                 # the eye's move that recomputes the lattice (ov_flora's 220 m left the shadowed heroes behind)
 
 var region: RefCounted = null
 var towns_r: Array = []             # [x, z, core r, footprint r] in the scene frame
@@ -83,7 +89,7 @@ func loading() -> bool:
 
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
-	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > MOVE))
+	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
 
 
 ## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
@@ -201,23 +207,35 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 	if tile_pools.has(tkey):
 		return tile_pools[tkey]
 	var nodes := []
-	var hero := pkey.ends_with("|2") or pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones")
+	var no_shadow := OS.get_cmdline_user_args().has("--flora-no-shadow")
+	var ON := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var OFF := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# shadows: the near heroes' tiles (_compute: "@s<quadrant>") and the ground's boulders and stones. A near hero casts from
+	# its mid prototype (the same tree at a third of the cards), drawn shadows-only beside the hero, which casts none: the
+	# hero's leaf cards in the sun's cascades were what the meadow's frame could not afford (fill, 2026-12-07)
+	var draws := [[pkey, OFF]]
+	if pkey.begins_with("ug|oid_boulder") or pkey.begins_with("ug|oid_stones"):
+		draws = [[pkey, OFF if no_shadow else ON]]
+	elif tkey.contains("@s") and not no_shadow:
+		var mid := pkey.left(pkey.length() - 1) + "1"
+		draws = [[pkey, OFF], [mid, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY]] if protos.has(mid) else [[pkey, ON]]
 	var pi := 0
-	for pt_v: Variant in ((protos.get(pkey, {}) as Dictionary).get("parts", []) as Array):
-		var pt: Dictionary = pt_v
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = ("Flora_%s_%d" % [tkey.replace("|", "_").replace("@", "_").replace(",", "_"), pi]).validate_node_name()
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = bool(pt.get("use_colors", false))
-		mm.mesh = pt["mesh"]
-		mm.instance_count = 0
-		mmi.multimesh = mm
-		mmi.material_override = pt["material"]
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if hero else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mmi)
-		nodes.append(mmi)
-		pi += 1
+	for dr: Array in draws:
+		for pt_v: Variant in ((protos.get(str(dr[0]), {}) as Dictionary).get("parts", []) as Array):
+			var pt: Dictionary = pt_v
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = ("Flora_%s_%d" % [tkey.replace("|", "_").replace("@", "_").replace(",", "_"), pi]).validate_node_name()
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = bool(pt.get("use_colors", false))
+			mm.mesh = pt["mesh"]
+			mm.instance_count = 0
+			mmi.multimesh = mm
+			mmi.material_override = pt["material"]
+			mmi.cast_shadow = dr[1]
+			add_child(mmi)
+			nodes.append(mmi)
+			pi += 1
 	tile_pools[tkey] = nodes
 	return nodes
 
@@ -235,15 +253,26 @@ func _compute(centre: Vector2) -> Dictionary:
 		var reach := H * 1.3 + 4.0
 		# the hero prototypes (to HERO_R) and the ground's clusters (to UG_R) stand round the eye: one node each
 		var near := pkey.ends_with("|2") or pkey.begins_with("ug|")
+		var mid_key := pkey.left(pkey.length() - 1) + "1" if pkey.ends_with("|2") else ""
+		if mid_key != "" and not protos.has(mid_key):
+			mid_key = ""
 		for k in int(buf.size() / 12):
 			var x := buf[k * 12 + 3]
 			var y := buf[k * 12 + 7]
 			var z := buf[k * 12 + 11]
 			var tkey := pkey
+			var draw := pkey
+			var quad := (1 if x >= centre.x else 0) + (2 if z >= centre.y else 0)
+			var d := Vector2(x, z).distance_to(centre)
 			if not near:
-				tkey = "%s@%d" % [pkey, (1 if x >= centre.x else 0) + (2 if z >= centre.y else 0)]
+				tkey = "%s@%d" % [pkey, quad]
+			elif mid_key != "" and d > XHERO_R:
+				draw = mid_key
+				tkey = "%s@h%d" % [mid_key, quad]
+			elif pkey.ends_with("|2") and d <= SHADOW_R:
+				tkey = "%s@s%d" % [pkey, quad]
 			if not T.has(tkey):
-				T[tkey] = [pkey, [], AABB(Vector3(x, y, z), Vector3.ZERO), buf]
+				T[tkey] = [draw, [], AABB(Vector3(x, y, z), Vector3.ZERO), buf]
 			var e: Array = T[tkey]
 			# the instance's index (an Array is shared; a packed array taken out of one is a copy, and appending to it
 			# filled nothing: every tile drew empty, perf8)
@@ -323,5 +352,5 @@ func _process(_dt: float) -> void:
 	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()
-	if _centre.x == INF or c.distance_to(_centre) > MOVE:
+	if _centre.x == INF or c.distance_to(_centre) > XMOVE:
 		_request(c)
