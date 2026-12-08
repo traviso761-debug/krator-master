@@ -71,6 +71,9 @@ func _adopt_lib() -> void:
 	by_species = _lib_helper.get("by_species")
 	_lib_helper.free()
 	_lib_helper = null
+	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
+	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
+		_dress_lib()
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again
 	if _task != -1:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -80,6 +83,57 @@ func _adopt_lib() -> void:
 		_request(_eye())
 	else:
 		push_warning("flora: the library at %s did not load" % _lib_dir())
+
+
+const CROWN_N := 0.55               # how far a crown's cards turn toward the crown's outward normal (foliage.gdshader crown_c.w)
+const CROWN_SHADE := 0.42           # the depth of a crown's inner shade (crown_b.w)
+var dressed := {}                   # what _dress_lib did: {"crowns": parts given a crown}
+
+
+## THE LOOK PASS ON THE LIBRARY (2026-12-08): each prototype's leaves are one whole crown, so the card's own normal and the
+## clump AO (both made for a single clump) light it as a flat sheet. Each leaf part gets its own copy of its material with
+## the crown's box from its mesh: shaded as a mass, darker low and deep inside. Other scenes on the library keep theirs
+## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown)
+func _dress_lib() -> void:
+	var skip := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+	var n := 0
+	var nv := 0
+	var lin := {}                   # a material -> its copy that reads the vertex colours as linear
+	for pkey: String in protos.keys():
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var sm := pt.get("material") as ShaderMaterial
+			var mesh := pt.get("mesh") as Mesh
+			# THE VERTEX COLOURS ARE LINEAR. world_import marks every vertex-coloured leaf and bark material srgb_vcol (a
+			# GLTFDocument import converts COLOR_0 to sRGB), but this library's colours arrive as the kit wrote them, linear
+			# (the oak's leaf 0x5a9a3a reads (0.17, 0.28, 0.02), its linear value with the kit's variation; decoded again it
+			# drew (0.02, 0.06, 0.00): the near-black crowns of every shot before 2026-12-08). Bark the same. The ground's
+			# clusters (ug|) are packed apart and do carry sRGB bytes (the blood lily's 248, 114, 40): they keep the decode
+			if sm != null and not skip.has("vcol") and not pkey.begins_with("ug|") and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
+				if not lin.has(sm):
+					var ml := sm.duplicate() as ShaderMaterial
+					ml.set_shader_parameter("srgb_vcol", false)
+					lin[sm] = ml
+					nv += 1
+				sm = lin[sm]
+				pt["material"] = sm
+			if skip.has("crown"):
+				continue
+			if sm == null or mesh == null or sm.shader != KratorBiome.FOLIAGE or bool(sm.get_shader_parameter("use_an")):
+				continue
+			var bb := mesh.get_aabb()
+			# a crown, not a ground card or a sprig: taller than a man and wider than a bush
+			if bb.size.y < 2.5 or maxf(bb.size.x, bb.size.z) < 2.5:
+				continue
+			var m2 := sm.duplicate() as ShaderMaterial
+			var c := bb.get_center()
+			m2.set_shader_parameter("crown_c", Vector4(c.x, c.y, c.z, CROWN_N))
+			m2.set_shader_parameter("crown_b", Vector4(bb.position.y, bb.end.y, 0.5 * maxf(bb.size.x, bb.size.z), CROWN_SHADE))
+			pt["material"] = m2
+			n += 1
+	dressed["crowns"] = n
+	dressed["linear_vcol"] = nv
+	print("xa_flora: the look pass dressed %d crown parts, %d materials read linear" % [n, nv])
 
 
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it

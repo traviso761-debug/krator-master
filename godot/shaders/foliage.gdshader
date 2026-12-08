@@ -39,6 +39,13 @@ uniform vec4 sn_k = vec4(0.0);          // o.season: (drop, k, stagger, 0); 0: n
 uniform vec3 sn_c = vec3(1.0);          // the dry colour (linear)
 uniform vec2 fl_k = vec2(0.0);          // o.season.flush: (k, stagger); 0: no flush
 uniform vec3 fl_c = vec3(1.0);          // the flush colour (linear)
+// A WHOLE CROWN in one mesh (the Xanadu library's trees, godot/xanadu/xa_flora.gd sets these per part from the mesh's box;
+// the defaults leave every other card as it was). crown_c: the crown's centre in the mesh's own frame and, in w, how far a
+// card's lighting normal turns toward the outward one from that centre (the crown shaded as a mass, as a painter would);
+// crown_b: (the crown's foot, its top, its radius, the depth of its inner shade): the leaves low and deep in the crown, which
+// see less sky, darken, the outer shell stays lit
+uniform vec4 crown_c = vec4(0.0);
+uniform vec4 crown_b = vec4(0.0, 1.0, 1.0, 0.0);
 
 varying vec3 v_wp;
 varying vec3 v_c2;
@@ -119,6 +126,13 @@ void vertex() {
 	} else {
 		vec3 nw = fol_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
 		n = fol_safe_n(mix(nw, vec3(0.0, 1.0, 0.0), 0.45), vec3(0.0, 1.0, 0.0));
+		if (crown_c.w > 0.0) {
+			// the crown's outward normal (its centre's, the foot flattened a little so the underside reads as a dome's)
+			vec3 off = v_sn_p - crown_c.xyz;
+			off.y *= 1.35;
+			vec3 nc = fol_safe_n(mat3(MODEL_MATRIX) * off, n);
+			n = fol_safe_n(mix(n, nc, crown_c.w), n);
+		}
 	}
 	v_bn = n;
 	v_c2 = vec3(COLOR.a, INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w);
@@ -190,11 +204,22 @@ void fragment() {
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
 		vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
+		// a crown's card is lit by the crown's outward normal on both its faces: Godot turns a back face's normal to the eye,
+		// which on a whole crown seen from below or across set half its cards facing into the crown, in the dark
+		if (crown_c.w > 0.0 && !FRONT_FACING) {
+			vn_safe = -vn_safe;
+		}
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 		ROUGHNESS = mix(0.52, 0.72, dry_k);
 		SPECULAR = mix(0.22, 0.14, dry_k);
 		AO = fol_crown_ao(v_sn_p);
 		AO_LIGHT_AFFECT = 0.48;
+		if (crown_b.w > 0.0) {
+			// the crown's own shade: by height in it and by reach from its axis (lib/foliage.gdshaderinc fol_crown_shade)
+			float cs = fol_crown_shade(v_sn_p, crown_c.xyz, crown_b);
+			AO = min(AO, cs);
+			ALBEDO *= mix(1.0, cs, 0.55);
+		}
 		// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
 		if (thin_turf) {
 			// Prevent reverse-LOD on fine-stroke turf tufts: boost close-up thin blades while capping distant mipmap bloat!
@@ -211,7 +236,7 @@ void fragment() {
 		ALPHA_TEXTURE_COORDINATE = flat_uv ? (v_wp.xz * 16.0 + vec2(v_wp.y * 8.0)) : tuv * vec2(textureSize(albedo_tex, 0));
 		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
 		vec3 bn = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
-		if (!use_an && !FRONT_FACING) {
+		if (!use_an && !FRONT_FACING && crown_c.w <= 0.0) {
 			bn = -bn;
 		}
 		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0))));
