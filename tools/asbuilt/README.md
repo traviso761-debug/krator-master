@@ -77,6 +77,14 @@ something the adapter does not call structure (a flag line over a court does not
   `door leaves|glass|hardware ...`, one with `userData.doorLeaves`, or the kit's leaf items by geometry (`KIT.defs`
   `vDoorLeaf`/`vDoorGlass`/`vDoorHw`, the Vernacular's unnamed 0.08 m leaves; `KIT.meshes` `anLeaf`/`anLeafG`). A shut
   leaf in a cut gap then reads as opened; a leaf hung on an uncut wall still hits the wall. `index()` reports `leaves`.
+- **N7, the tool's own fixtures.** `kits/interiors/tests/test-asbuilt-probe.js` (in `test_all`, a few seconds) runs `probe.js`
+  in node on three.js r128 over scenes built for each false reading the tool once made: a shut leaf (by name, the kit's
+  instanced `vDoorLeaf`, the Ancients' `anLeaf`) read as a wall; a slab on the leaf's shared unit box taken for a leaf;
+  Voth's furniture known only by its own `userData.kind`; the vassal palaces' unnamed instanced leaves; the stair id matched
+  by its end (`ASBUILT_IDEND`, `xanadu.base.js`); the index's memory (a merged mesh spanning the region, an instanced kit:
+  only what lies inside is kept, the arrays start at no more than 1<<20 triangles; `index()` reports `cap`). A change to the
+  probe or an adapter that brings a false reading back fails there first. The four governor's palaces and Voth
+  (`--index-per-unit`) are in `ASBUILT_NIGHTLY`, their budgets accepted from the reviews.
 
 ## An adapter
 
