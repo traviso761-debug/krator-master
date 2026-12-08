@@ -18,6 +18,7 @@ const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const GrassScript := preload("res://krator/biome_testbed_grass.gd")
 const UnderstoryScript := preload("res://krator/biome_testbed_understory.gd")
 const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
+const XaStationLookScript := preload("res://xanadu/xa_station_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -38,6 +39,7 @@ var sampler: RefCounted = null
 var grass_pass: Node3D = null
 var understory_pass: Node3D = null
 var landform_pass: Node3D = null
+var xa_station_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -275,6 +277,10 @@ func _setup_passes() -> void:
 	grass_pass.name = "GrassPass"
 	add_child(grass_pass)
 
+	xa_station_pass = XaStationLookScript.new()
+	xa_station_pass.name = "XaStationLookPass"
+	add_child(xa_station_pass)
+
 
 func _setup_ui() -> void:
 	host_ui = KratorHostUI.new()
@@ -511,24 +517,43 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	var t_arr: Array = hv.get("target", [station_center.x, station_center.y + 2.5, station_center.z - 32.0])
 	var eye_v := Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2]))
 	var tgt_v := Vector3(float(t_arr[0]), float(t_arr[1]), float(t_arr[2]))
-	# If an exported view was a sky-up shot (pitch > +3 deg) or underwater, re-aim across the station landscape!
-	var look_d := (tgt_v - eye_v)
-	var look_len := maxf(Vector2(look_d.x, look_d.z).length(), 1.0)
-	if look_d.y / look_len > 0.05:
-		var to_ctr := Vector2(station_center.x - eye_v.x, station_center.z - eye_v.z)
-		var dir2 := to_ctr.normalized() if to_ctr.length() > 8.0 else Vector2(look_d.x, look_d.z).normalized()
-		var tx2 := eye_v.x + dir2.x * 68.0
-		var tz2 := eye_v.z + dir2.y * 68.0
-		var tg2: float = maxf(float(sampler.call("terrain_h", tx2, tz2)), float(sampler.call("water_h", tx2, tz2)))
-		tgt_v = Vector3(tx2, tg2 + 2.2, tz2)
-	var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
-	var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
-	eye_v.y = maxf(eye_v.y, maxf(ground_at_eye, water_at_eye) + 2.5)
-	if tgt_v.y > eye_v.y - 1.2:
-		tgt_v.y = eye_v.y - 3.2
+	var used_curated := false
+	if current_biome_id == "xanadu":
+		var xa_ov := XaStationLookScript.curated_hero_override(current_station_id, sampler)
+		if xa_ov.has("eye") and xa_ov.has("target"):
+			eye_v = xa_ov["eye"]
+			tgt_v = xa_ov["target"]
+			used_curated = true
+	if not used_curated:
+		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
+		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
+		eye_v.y = maxf(eye_v.y, maxf(ground_at_eye, water_at_eye) + 2.5)
+		var ground_at_tgt: float = float(sampler.call("terrain_h", tgt_v.x, tgt_v.z))
+		var look_d := (tgt_v - eye_v)
+		var look_len := maxf(Vector2(look_d.x, look_d.z).length(), 1.0)
+		# Only re-aim true empty-sky shots (aimed >165 m above target terrain, not upslope mountain glaciers or waterfalls!)
+		if look_d.y / look_len > 0.16 and tgt_v.y > ground_at_tgt + 165.0:
+			var to_ctr := Vector2(station_center.x - eye_v.x, station_center.z - eye_v.z)
+			var dir2 := to_ctr.normalized() if to_ctr.length() > 8.0 else Vector2(look_d.x, look_d.z).normalized()
+			var tx2 := eye_v.x + dir2.x * 68.0
+			var tz2 := eye_v.z + dir2.y * 68.0
+			var tg2: float = maxf(float(sampler.call("terrain_h", tx2, tz2)), float(sampler.call("water_h", tx2, tz2)))
+			tgt_v = Vector3(tx2, tg2 + 2.2, tz2)
+		elif ground_at_tgt < ground_at_eye + 16.0 and tgt_v.y > ground_at_tgt + 16.0:
+			# On level valley floors, keep both the foreground floor flora and full canopy in frame
+			tgt_v.y = ground_at_tgt + 10.5
 	_pose_camera_and_walker(eye_v, tgt_v, false)
 
-	# 7. Bind all 3 look-dev enhancement passes synchronously
+	# 7. Bind all look-dev enhancement passes synchronously (+ Xanadu station PBR/orientalist/dream pass)
+	if xa_station_pass != null:
+		if current_biome_id == "xanadu" and OS.get_environment("KRATOR_XA_PASS") != "0":
+			var xst: Dictionary = xa_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("xa_station_look (%s): dressed %d buckets, %d items (%d pipes grounded, %d orientalist trees, %d orientalist clusters)" % [
+				current_station_id, int(xst.get("buckets_dressed", 0)), int(xst.get("items_dressed", 0)),
+				int(xst.get("pipes_grounded", 0)), int(xst.get("oriental_trees", 0)), int(xst.get("oriental_clusters", 0))
+			])
+		else:
+			xa_station_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1028,7 +1053,7 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 			var km: Dictionary = mi_w.get_meta("krator")
 			if str(km.get("kind", "")) == "fall" and float(km.get("drop", 99.0)) < 1.6:
 				low_falls[mi_w.name + "_plunge"] = true
-			elif km.has("rect") and km.get("rect") is Array:
+			elif km.has("rect") and km.get("rect") is Array and not bool(km.get("bed", false)):
 				var r_arr: Array = km["rect"]
 				var bx_c: Array = current_station_rec.get("box", [-240.0, -240.0, 240.0, 240.0])
 				if r_arr.size() == 4 and (
@@ -1583,6 +1608,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 
 	# Build POIs: all station views + all sibling stations in this biome + Overlook
 	var pois: Array = []
+	if current_biome_id == "xanadu":
+		pois.append_array(XaStationLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -1799,6 +1826,8 @@ func _toggle_pass(pk: String, on: bool) -> void:
 
 
 func _apply_exported_flora_visibility() -> void:
+	if xa_station_pass != null and current_biome_id == "xanadu":
+		xa_station_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:

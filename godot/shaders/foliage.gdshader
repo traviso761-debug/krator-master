@@ -39,6 +39,21 @@ uniform vec4 sn_k = vec4(0.0);          // o.season: (drop, k, stagger, 0); 0: n
 uniform vec3 sn_c = vec3(1.0);          // the dry colour (linear)
 uniform vec2 fl_k = vec2(0.0);          // o.season.flush: (k, stagger); 0: no flush
 uniform vec3 fl_c = vec3(1.0);          // the flush colour (linear)
+// A WHOLE CROWN in one mesh (the Xanadu library's trees, godot/xanadu/xa_flora.gd sets these per part from the mesh's box;
+// the defaults leave every other card as it was). crown_c: the crown's centre in the mesh's own frame and, in w, how far a
+// card's lighting normal turns toward the outward one from that centre (the crown shaded as a mass, as a painter would);
+// crown_b: (the crown's foot, its top, its radius, the depth of its inner shade): the leaves low and deep in the crown, which
+// see less sky, darken, the outer shell stays lit
+uniform vec4 crown_c = vec4(0.0);
+uniform vec4 crown_b = vec4(0.0, 1.0, 1.0, 0.0);
+// Merged flower parts carry no per-instance v_c2 in world.glb: petal_irid (xyz: second sheen tint, w: blend strength; 0 off)
+// restores two-tone grazing/sun shimmer and a warm nectar throat on tree & meadow flower cards without touching core/export.
+uniform vec4 petal_irid = vec4(0.0);
+// Raw colour library leaf sheets (such as card.shelfoak / card.beech.southern) normalised on the fly to greyscale luminance so
+// every species' vertex tint (forest green, autumn copper-crimson, enchanted purple) colours its crown faithfully (0 = off).
+uniform float desat_gain = 0.0;
+// Painterly silk-rim grazing sheen and soft distant valley aerial opalescence (0 = off; enabled on Xanadu's dressed flora).
+uniform float dream_k = 0.0;
 
 varying vec3 v_wp;
 varying vec3 v_c2;
@@ -47,6 +62,8 @@ varying float v_lod;
 varying vec3 v_sn_p;
 varying float v_sn_h;
 varying vec3 v_bn;                        // B1: the leaf's normal in the world, for the back-light's gate
+varying vec3 v_gn;                        // True unbent geometric card normal in world space (for front/back mass normal & edge-on fade)
+varying vec3 v_nc;                        // Outward dome normal from crown_c in world space (never negated on back faces)
 varying float v_dist_alpha;
 
 // B1 (GRAPHICS-TERRAIN-PROPOSAL 12d, 2026-11-23), the twin of BIO.foliageHook's back-light gate (core/biome/30-core-foliage.js;
@@ -114,11 +131,21 @@ void vertex() {
 	}
 	v_wp = wp;
 	vec3 n;
+	vec3 nw_geom = fol_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
+	v_gn = nw_geom;
+	v_nc = vec3(0.0, 1.0, 0.0);
 	if (use_an) {
 		n = fol_safe_n(oct_decode(INSTANCE_CUSTOM.xy), vec3(0.0, 1.0, 0.0));
 	} else {
-		vec3 nw = fol_safe_n(mat3(MODEL_MATRIX) * NORMAL, vec3(0.0, 1.0, 0.0));
-		n = fol_safe_n(mix(nw, vec3(0.0, 1.0, 0.0), 0.45), vec3(0.0, 1.0, 0.0));
+		n = fol_safe_n(mix(nw_geom, vec3(0.0, 1.0, 0.0), 0.45), vec3(0.0, 1.0, 0.0));
+		if (crown_c.w > 0.0) {
+			// the crown's outward normal (its centre's, the foot flattened a little so the underside reads as a dome's)
+			vec3 off = v_sn_p - crown_c.xyz;
+			off.y *= 1.35;
+			vec3 nc = fol_safe_n(mat3(MODEL_MATRIX) * off, n);
+			v_nc = nc;
+			n = fol_safe_n(mix(n, nc, crown_c.w), n);
+		}
 	}
 	v_bn = n;
 	v_c2 = vec3(COLOR.a, INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w);
@@ -162,13 +189,38 @@ void fragment() {
 		}
 	} else {
 		vec4 tx = has_tex ? texture(albedo_tex, vec2(tuv.x, flip_v ? 1.0 - tuv.y : tuv.y)) : vec4(1.0);
+		vec3 V_dir = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
+		vec3 sdir_w = fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0));
+		vec3 gn_raw = fol_safe_n(v_gn, vec3(0.0, 1.0, 0.0));
+		vec3 gn_face = FRONT_FACING ? gn_raw : -gn_raw;
+		vec3 N_world;
+		if (use_an) {
+			// Keep the clump's outward crown normal un-inverted on !FRONT_FACING so back-facing cards never flip upside-down
+			vec3 an_w = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
+			N_world = fol_safe_n(mix(gn_face, an_w, FRONT_FACING ? 0.78 : 0.62), an_w);
+		} else {
+			float up_k = FRONT_FACING ? 0.44 : 0.22;
+			N_world = fol_safe_n(mix(gn_face, vec3(0.0, 1.0, 0.0), up_k), vec3(0.0, 1.0, 0.0));
+			if (crown_c.w > 0.0) {
+				vec3 nc_w = fol_safe_n(v_nc, N_world);
+				N_world = fol_safe_n(mix(N_world, nc_w, crown_c.w * (FRONT_FACING ? 1.0 : 0.65)), N_world);
+			}
+		}
+		float card_alpha = tx.a;
+		if ((crown_b.w > 0.0 || (use_an && dream_k > 0.0)) && has_tex) {
+			// Dissolve near-edge-on planar crown cards so flat intersecting quads never draw razor-straight line slashes
+			float edge_dot = abs(dot(gn_raw, V_dir));
+			card_alpha *= mix(1.0, smoothstep(0.14, 0.44, edge_dot), 1.0 - smoothstep(38.0, 115.0, v_depth));
+		}
 		vec3 col_raw = max(COLOR.rgb, vec3(0.0));
 		vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;
 		vec3 c = vcol * colour;
 		if (irid) {
-			vec3 V = fol_safe_n(CAMERA_POSITION_WORLD - v_wp, vec3(0.0, 0.0, 1.0));
-			vec3 N = fol_safe_n((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, vec3(0.0, 1.0, 0.0));
-			c = mix(max(v_c2, vec3(0.0)) * colour, c, fol_irid(N, V, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0)), v_wp, atm_time));
+			c = mix(max(v_c2, vec3(0.0)) * colour, c, fol_irid(N_world, V_dir, sdir_w, v_wp, atm_time));
+		} else if (petal_irid.w > 0.0) {
+			float ir_k = 1.0 - fol_irid(N_world, V_dir, sdir_w, v_wp, atm_time);
+			vec3 c_alt = mix(c * vec3(1.18, 1.04, 1.24), petal_irid.xyz, 0.42);
+			c = mix(c, c_alt, clamp(ir_k * petal_irid.w, 0.0, 0.85));
 		}
 		// the season (three: after the ground tint, before the alpha test): the dry colour, the flush colour, the cards gone
 		float dry_k = 0.0;
@@ -186,23 +238,56 @@ void fragment() {
 		if (fire_skip < 0.5 && fire_leaf(v_wp, c)) {
 			discard;
 		}
-		vec3 lin_leaf = clamp(k_tex(max(tx.rgb, vec3(0.0))) * c, vec3(0.0), vec3(8.0));
+		vec3 tx_lin_f = k_tex(max(tx.rgb, vec3(0.0)));
+		float tx_lum = dot(tx_lin_f, vec3(0.2126, 0.7152, 0.0722));
+		if (desat_gain > 0.0) {
+			tx_lum = clamp(tx_lum * desat_gain, 0.0, 1.15);
+			tx_lin_f = vec3(tx_lum);
+		}
+		vec3 lin_leaf = clamp(tx_lin_f * c, vec3(0.0), vec3(8.0));
+		if (dream_k > 0.0) {
+			float fr_d = pow(clamp(1.0 - abs(dot(N_world, V_dir)), 0.0, 1.0), 2.1);
+			float sun_fw = smoothstep(-0.25, 0.85, dot(-V_dir, sdir_w));
+			float day_d = clamp(sdir_w.y * 2.8 + 0.15, 0.0, 1.0);
+			vec3 rim_tint = mix(vec3(0.24, 0.35, 0.50), vec3(0.96, 0.72, 0.44), sun_fw);
+			lin_leaf += rim_tint * (fr_d * 0.085 * day_d * dream_k * (petal_irid.w > 0.0 ? 1.45 : 1.0));
+			float air_t = smoothstep(68.0, 1150.0, v_depth) * dream_k;
+			if (air_t > 0.001) {
+				vec3 haze_col = mix(vec3(0.20, 0.30, 0.44), vec3(0.45, 0.38, 0.30), sun_fw * 0.68) * mix(0.22, 1.0, day_d);
+				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.35);
+			}
+		}
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
-		vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
+		vec3 vn_safe = fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 		ROUGHNESS = mix(0.52, 0.72, dry_k);
 		SPECULAR = mix(0.22, 0.14, dry_k);
+		if (petal_irid.w > 0.0) {
+			ROUGHNESS = 0.40;
+			SPECULAR = 0.30;
+		} else if (crown_b.w > 0.0) {
+			ROUGHNESS = mix(mix(0.62, 0.43, smoothstep(0.08, 0.48, tx_lum)), 0.72, dry_k);
+			SPECULAR = mix(0.26, 0.14, dry_k);
+		}
 		AO = fol_crown_ao(v_sn_p);
 		AO_LIGHT_AFFECT = 0.48;
+		if (crown_b.w > 0.0) {
+			// the crown's own shade: by height in it and by reach from its axis (lib/foliage.gdshaderinc fol_crown_shade), on the
+			// ambient light only. Darkening the albedo too, and lighting a card's back face by the crown's outward normal, read
+			// muddy in the RTX shots (2026-12-08, xa-look/c6 against c6-nocrown): the leaves lost their edges
+			float cs = fol_crown_shade(v_sn_p, crown_c.xyz, crown_b);
+			float leaf_cav = mix(0.86, 1.0, smoothstep(0.06, 0.36, tx_lum));
+			AO = min(AO, cs) * leaf_cav;
+		}
 		// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
 		if (thin_turf) {
 			// Prevent reverse-LOD on fine-stroke turf tufts: boost close-up thin blades while capping distant mipmap bloat!
 			float near_boost = mix(1.48, 0.92, smoothstep(10.0, 85.0, v_depth));
-			ALPHA = tx.a * near_boost;
+			ALPHA = card_alpha * near_boost;
 			ALPHA_SCISSOR_THRESHOLD = mix(0.24, alpha_test, smoothstep(12.0, 75.0, v_depth));
 		} else {
-			ALPHA = fol_far_alpha(tx.a, v_depth);
+			ALPHA = fol_far_alpha(card_alpha, v_depth);
 			ALPHA_SCISSOR_THRESHOLD = alpha_test;
 		}
 		// alpha to coverage under the project's MSAA: guard untextured / constant-UV solid twigs & petals so calc_mip_level never evaluates log2(0.0) -> NaN
@@ -210,10 +295,7 @@ void fragment() {
 		ALPHA_ANTIALIASING_EDGE = flat_uv ? 0.0 : 0.25;
 		ALPHA_TEXTURE_COORDINATE = flat_uv ? (v_wp.xz * 16.0 + vec2(v_wp.y * 8.0)) : tuv * vec2(textureSize(albedo_tex, 0));
 		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
-		vec3 bn = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
-		if (!use_an && !FRONT_FACING) {
-			bn = -bn;
-		}
-		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0))));
+		vec3 bn = use_an ? fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0)) : N_world;
+		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, sdir_w));
 	}
 }
