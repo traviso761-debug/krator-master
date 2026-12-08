@@ -4,7 +4,7 @@
 
 Docs: `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/iziz-vernacular.html`
+Built output (never open it; edit `src/` and rebuild): `dist/iziz-vernacular-halls.html`, `dist/iziz-vernacular-modular.html`, `dist/iziz-vernacular.html`
 
 Build: `cd kits/iziz-vernacular && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -15,12 +15,12 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 |---|---|---|
 | `00-vsheet-head.html` | 1 |  |
 | `69b-vern-mat.js` | 14 | textures (world units: a 128px tile = 2 m) (30); world-unit UVs (93); materials (97); geometry (116); kit items (141) |
-| `69c-vern-helpers.js` | 22 | primitives (local frame; y = BASE of the piece) (51); walls, frames, plinths (60); roofs (ridge along local x unless noted) (88); openings (128); porches, stairs, yards (154) |
-| `69e-vern-hollow.js` | 15 |  |
+| `69c-vern-helpers.js` | 23 | primitives (local frame; y = BASE of the piece) (63); walls, frames, plinths (72); roofs (ridge along local x unless noted) (100); openings (140); porches, stairs, yards (166) |
+| `69e-vern-hollow.js` | 16 |  |
 | `69e5-iziz-openings.js` | 19 |  |
 | `69e6-vern-autobody.js` | 12 |  |
 | `69f-iziz-fixtures.js` | 3 |  |
-| `70-vern-dwellings.js` | 24 | POOR (27); MIDDLE (86); RICH (151) |
+| `70-vern-dwellings.js` | 23 | POOR (27); MIDDLE (86); RICH (151) |
 | `71-vern-trade.js` | 19 | shop row: three units under one salvaged-sheet r (18); tavern: the deco long hall in timber, cross-gabl (44); workshops (72); scrap smithy: forge under a salvaged roof on pip (107); market canopy: a great two-tier rain roof over r (135); warehouse: long timber shed clad in board and sh (158) |
 | `71a-vern-food.js` | 22 | props (7); the bakery: the family over the bakehouse, the o (26); the butcher: the open meat shop under its deep e (66); the brewery: the long brewhouse, its tun loft, c (119); the provisioner: the caravan outfitter's two sto (161) |
 | `71b-vern-cloth.js` | 22 | weaver and dyer: the loom room behind tall shutt (36); tannery: an open thatch shed over the pits, hide (84); tailor and clothier: a narrow two-storey shop, i (131); scribe and bookseller: a stone ground storey, a  (169) |
@@ -44,4 +44,6 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
+| `halls` | `89z-rows.js` | 3 |
+| `modular` | `88y-vsheet-matlib.js`, `89z-rows.js`, `91t-vsheet-tags.js`, `94m-vsheet-furnish.js` | 8 |
 | `sheet` | `88y-vsheet-matlib.js`, `89z-rows.js`, `91t-vsheet-tags.js` | 9 |

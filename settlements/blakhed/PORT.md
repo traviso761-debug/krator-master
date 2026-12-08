@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 112 (68%) | 0 (0%) | 0 (0%) | 49 (30%) | 3 (2%) |
+| KB | 113 (68%) | 0 (0%) | 0 (0%) | 50 (30%) | 3 (2%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -25,7 +25,12 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/92s-bk-views.js` | 4.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/93e-bk-export.js` | 4.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |  |
 | `src/99-host-z-blakhed.js` | 3.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `targets/chapter/88y-bkch-matlib.js` | 0.8 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KMAT.bindMat for the chapter sheet: the Tungang pack's old stone wall and basalt on MAT.bkcRubble, MAT.bkcSlab |
+| `targets/chapter/89z-rows.js` | 1.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the chapter page's rows (SHEET): the Order's chapterhouse (HM-18), solid, ground cut, upper cut |
+| `targets/chapter/91w-bkch-views.js` | 0.7 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the chapter page's views (the gate and wind break, the slab cone and tower, the ice store) |
 
 ## Notes
-
-(none yet: the split lists and the overrides go here)
+- The Order's chapterhouse (`build.py --chapter`: `dist/blakhed-chapter.html`, core/hall PLAN-CHAPTERHOUSES.md HM-18), in `extra/`
+  (the audit scans `src/` and `targets/`):
+  - `extra/87hr-bk-hall-record.js`: `[G data]` — `BKHALL`, Blakhed's spec on core/hall (`KHALL.spec`): the chapter's record, its rooms, layout and lights; plain records, no three.js.
+  - `extra/87hs-bk-halls.js`: `[draw]` — Blakhed's dress for the Vernacular helper layer's chapter drawer (`vncDraw`, kits/iziz-vernacular/extra/87hc): rubble on a talus, basalt-slab hips, the slab cone, the wind-break forecourt, the battered tower, the ice store; `VERN.def('bk_hall_chapter')`, seeds 38851-38999.

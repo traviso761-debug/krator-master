@@ -3,6 +3,7 @@
   "town": "opal-ford.html"
  },
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "settlements/opal-ford/gen/69p-kcity-bundle.js",
   "settlements/opal-ford/gen/69m-of-tune.js",
   "settlements/opal-ford/gen/86-bio-31b-core-leafset.js",
@@ -13,6 +14,7 @@
   "69p-kcity-bundle.js"
  ],
  "deterministic": [
+  "10-core-modhouse.js",
   "69p-kcity-bundle.js",
   "69m-of-tune.js",
   "10-core-drawn.js",

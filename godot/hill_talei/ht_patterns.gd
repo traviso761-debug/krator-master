@@ -764,7 +764,7 @@ static func frieze_band_tex(fg: Color, wash_bg := Color(0.84, 0.81, 0.75), dark_
 ## Ancient Megalith relief + trace texture:
 ##   R = bronze/verdigris metal inlay relief (spirals, circuit ribs, fluted channels)
 ##   G = recessed central glowing trace channels & nodes
-static func megalith_inlay_tex() -> ImageTexture:
+static func megalith_inlay_image() -> Image:
 	if _cache.has("megalith_inlay"):
 		return _cache["megalith_inlay"]
 	var rbuf := PackedFloat32Array()
@@ -818,9 +818,8 @@ static func megalith_inlay_tex() -> ImageTexture:
 		bytes[off + 3] = 255
 	var img := Image.create_from_data(SZ, SZ, false, Image.FORMAT_RGBA8, bytes)
 	img.generate_mipmaps()
-	var tex := ImageTexture.create_from_image(img)
-	_cache["megalith_inlay"] = tex
-	return tex
+	_cache["megalith_inlay"] = img
+	return img
 
 
 static func _seg_wrap(buf: PackedFloat32Array, w: int, h: int, x0: float, y0: float, x1: float, y1: float, rad: float, val: float) -> void:

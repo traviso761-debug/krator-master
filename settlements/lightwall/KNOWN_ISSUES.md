@@ -134,3 +134,9 @@
 - [ ] **The Register's numbers are Latin digits** (the kit's: `kits/tungang/KNOWN_ISSUES.md`). Xanadui is English in Indic
       dress and its syllabary has no numerals, so the Register would spell its numbers as words in the syllables: the number
       words are the owner's to settle.
+- [ ] **The page throws "require is not defined" at load** (`page-errors`; seen by the map and xs01 sessions, 2026-12-07; already
+      in the committed page at 68e0c3da3): the Qiblai modular house (QMOD, `kits/qiblai/src/89q6a`) is in the build without
+      `core/modhouse/10-core-modhouse.js`, so its `typeof KMODHOUSE` check falls back to `require()`. Fixed in kit.json by 759e55116
+      on `claude/monastery-asbuilt-fixes-8f96c0`, not on `main` yet (`kits/qiblai/KNOWN_ISSUES.md`).
+- [ ] **Re-cut after a model edit**: Lightwall reads `openworld/xanadu-lake-shore`, so it rebuilds after every re-cut of that
+      region (edit 51 is the latest, `claude/map-edit-51-erehwon-rivers`).

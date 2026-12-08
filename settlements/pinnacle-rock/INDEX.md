@@ -51,7 +51,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `86-pr-far.js` | 3 |  |
 | `87-pr-talus.js` | 2 |  |
 | `88-host-build.js` | 4 |  |
-| `89-host-roosts.js` | 25 |  |
+| `89-host-roosts.js` | 28 |  |
 | `89c-host-town.js` | 7 |  |
 | `89d-host-farms.js` | 11 |  |
 | `89e-host-camps.js` | 6 |  |

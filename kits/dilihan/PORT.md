@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 17 (12%) | 0 (0%) | 0 (0%) | 4 (3%) | 123 (86%) |
+| KB | 18 (12%) | 0 (0%) | 0 (0%) | 4 (3%) | 124 (85%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -16,12 +16,13 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/69s-dil-helpers.js` | 23.8 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | passive-cooling courtyard, jali, louver, shade-sail & monitor helpers |
 | `src/70d-dil-dwell.js` | 25.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 dwellings (poor dogtrot/yard, mid courtyard/veranda/windwell, rich villa/manor) |
 | `src/71d-dil-trade.js` | 32.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 markets, courtyard inns & ventilated monsoon workshops |
-| `src/72d-dil-civic.js` | 30.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 civic cooling baths, customs loggia, guildhall, barracks & sun-court shrine |
+| `src/72d-dil-civic.js` | 32.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 civic cooling baths, customs loggia, guildhall, barracks & sun-court shrine |
 | `src/73d-dil-trades.js` | 6.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Voth census trades table (DL_TRADES) & dlTradesAudit |
+| `targets/halls/89z-rows.js` | 1.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/modular/88y-dlmod-matlib.js` | 1.7 | [web] | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | KMAT.bindMat & KMAT.adapter for the modular sheet |
 | `targets/modular/89z-rows.js` | 3.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 DILMOD tier rows (6 seeds each) + Mixed Street detailMix row |
 | `targets/modular/91t-dlmod-tags.js` | 2.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KTAGS.page registration of modular REG sites & IZFIX children |
-| `targets/modular/95j-dlmod-doors.js` | 0.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | records unlocked hollow doors on window._hollowDoors |
+| `targets/modular/95j-dlmod-doors.js` | 0.4 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | records unlocked hollow doors on window._hollowDoors |
 | `targets/sheet/88y-dlsheet-matlib.js` | 1.9 | [web] | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | KMAT.bindMat & KMAT.adapter for the kit sheet |
 | `targets/sheet/89z-rows.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 showcase rows including Mixed Street - Dilihan and Iziz Vernacular |
 | `targets/sheet/91t-dlsheet-tags.js` | 2.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KTAGS.page registration of REG sites & IZFIX children |

@@ -452,7 +452,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			if sf.get("region") != null:
 				ground = H.get("ground")
 		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
-			"whole": whole, "cover": H.get("cover", []), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
+			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": shapes.size() if blink >= 0 else -1})
 	scene.free()
 	if lite:
@@ -715,6 +715,7 @@ func apply(rec: Dictionary) -> void:
 		if mi >= 0:
 			worn[mi] = true
 	var hide_parts := KChar.hidden_parts(rec, kit)
+	_no_mouth = KChar.replaces_body(rec, kit)       # Hub 01's robot: no mouth bag, teeth or tongue behind lips it has not got
 	var roles: Dictionary = kit.get("tint", {}).get("roles", {})
 	var gain: Dictionary = kit.get("tint", {}).get("gain", {})
 	four_arms = KChar.arms(rec, kit) >= 4          # a mod's second pair (core/charactermodels/tools/mods.py)
@@ -840,11 +841,26 @@ func apply(rec: Dictionary) -> void:
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
 				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
 				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
+				# cover's indices are kit.items' when the bin was built (merge_native_overlay.py); a bin that names their
+				# ids (cover_items: refresh_base_cover.py) is read by id, so a kit that moved since cannot hide the wrong skin
 				if not b.has("cover_by_item"):
+					var remap := {}
+					var c_ids: Dictionary = b.get("cover_items", {})
+					if not c_ids.is_empty():
+						var at := {}
+						for k in items.size():
+							at[str(items[k].get("id", ""))] = k
+						for ck_s in c_ids:
+							remap[int(ck_s)] = int(at.get(str(c_ids[ck_s]), -1))
+					elif not b["cover"].is_empty():
+						# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
+						push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
 					var by_item := {}
 					for r in b["cover"].size():
 						for i in b["cover"][r]:
-							var ck := int(i)
+							var ck := int(remap.get(int(i), int(i)))
+							if ck < 0:
+								continue
 							if not by_item.has(ck):
 								by_item[ck] = []
 							(by_item[ck] as Array).append(r)
@@ -1084,9 +1100,11 @@ func _hip_sheath_holder(side: String) -> Node3D:
 		att.bone_idx = maxi(0, hips_idx)
 		var g := Node3D.new()
 		var sgn := 1.0 if side.begins_with("L") else -1.0
-		# Hang diagonally along the outer hip belt, tip angled back & down (never wielded in hand!)
+		# Hang diagonally along the outer hip belt, tip angled back & down (never wielded in hand!). Every sheath hangs
+		# from its mouth down -y, so a turn about x of +54 sends the tip back (-z); -54 had it out in front, the scabbard
+		# reversed (the owner, 2026-12-06; 50-figure.js hipSheathGroup turns it +0.68 rad)
 		g.position = Vector3(sgn * 0.165, -0.055, 0.015)
-		g.rotation_degrees = Vector3(-54.0, sgn * 14.0, -sgn * 14.0)
+		g.rotation_degrees = Vector3(54.0, sgn * 14.0, -sgn * 14.0)
 		att.add_child(g)
 		_holders[key] = g
 	return _holders[key]
@@ -2729,6 +2747,8 @@ func _clear_eyes() -> void:
 		var part: Dictionary = mi.get_meta("part")
 		if String(part.get("slot", "")) != "head" or String(part.get("role", "")) != "armour":
 			continue
+		if _eyewear(String(part.get("key", ""))):
+			continue
 		if mi.has_meta("eyes_cut"):
 			continue
 		var key := "%s|%s|%d" % [body, String(id), int(crowd_lite)]
@@ -2738,6 +2758,26 @@ func _clear_eyes() -> void:
 		if cut != null:
 			mi.mesh = cut
 		mi.set_meta("eyes_cut", true)
+
+
+# a head piece made to sit before the eyes (the Bus Wizard's amber glasses, a smith's goggles) is not cut: the window
+# would cut its lenses and rims away. By the piece's name, or a kit item's eye_window: false
+const EYEWEAR := ["glass", "goggle", "lens", "spectac", "monocl"]
+static var _eyewear_items := {}
+
+
+func _eyewear(key: String) -> bool:
+	var nm := key.get_file().to_lower()
+	for w: String in EYEWEAR:
+		if nm.contains(w):
+			return true
+	if _eyewear_items.is_empty():
+		for it_v: Variant in kit.get("items", []):
+			var it: Dictionary = it_v
+			if it.get("eye_window", true) == false:
+				_eyewear_items[String(it.get("glb", "")).get_file().get_basename()] = true
+		_eyewear_items[""] = false
+	return _eyewear_items.has(nm)
 
 
 static func _in_eye_window(c: Vector3, eyes: Array) -> bool:
@@ -4316,6 +4356,35 @@ const TUCK := 0.025
 const TUCK_UP := "Spine1"
 const SQUEEZE := 0.008
 const SQUEEZE_FEET := 0.014
+static var _luma_cache: Dictionary = {}
+
+
+## a garment texture's mean luminance (linear, as the shader reads it), what a two-tone dye measures the cloth's shading against (cached per texture)
+static func _mean_luma(t: Texture2D) -> float:
+	if t == null:
+		return 0.72
+	var k := t.get_instance_id()
+	if _luma_cache.has(k):
+		return float(_luma_cache[k])
+	var v := 0.72
+	var img := t.get_image()
+	if img != null and not img.is_empty():
+		img = img.duplicate() as Image
+		if img.is_compressed():
+			img.decompress()
+		if img.has_mipmaps():
+			img.clear_mipmaps()
+		img.resize(8, 8, Image.INTERPOLATE_BILINEAR)
+		var s := 0.0
+		for y in 8:
+			for x in 8:
+				var c := img.get_pixel(x, y).srgb_to_linear()
+				s += c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+		v = clampf(s / 64.0, 0.04, 1.0)
+	_luma_cache[k] = v
+	return v
+
+
 func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: int = 0) -> ShaderMaterial:
 	var it := _item_of(part)
 	var alpha_cut_v := m2.alpha_scissor_threshold if m2.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else float(it.get("alpha_cut", 0.0))
@@ -4324,6 +4393,28 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 	pm.shader = PUSH_CUTOUT_SHADER if use_cutout else PUSH_SHADER
 	pm.set_shader_parameter("tex", m2.albedo_texture)
 	pm.set_shader_parameter("albedo", m2.albedo_color)
+	# a two-tone dye on every garment (rec "dye2": {ground, accent}; the twins Kira and Kiri, one white on blue, the
+	# other blue on white): the cloth's light ground and its blue accents recoloured, metal left as it is
+	var d2 = rec.get("dye2")
+	if d2 is Dictionary and str((d2 as Dictionary).get("ground", "")) != "":
+		var g2 := Color(str(d2["ground"]))
+		var a2 := Color(str((d2 as Dictionary).get("accent", "#ffffff")))
+		# a piece named in "swap" (a cloak, say) is dyed the other way round: its ground the accent's colour
+		var slot2 := str(part.get("slot", ""))
+		if ((d2 as Dictionary).get("swap", []) as Array).has(slot2):
+			var t2 := g2
+			g2 = a2
+			a2 = t2
+		# one named in "solid" is dyed through in the accent's colour, its shading read against its own mean (a deep-dyed
+		# cloth has no light ground and no trim to tell apart: the indigo cloak in white came out a grey of both)
+		var solid := ((d2 as Dictionary).get("solid", []) as Array).has(slot2)
+		if solid:
+			g2 = a2
+		pm.set_shader_parameter("dye2_solid", solid)
+		pm.set_shader_parameter("dye2_on", true)
+		pm.set_shader_parameter("dye2_ground", g2)
+		pm.set_shader_parameter("dye2_accent", a2)
+		pm.set_shader_parameter("dye2_norm", _mean_luma(m2.albedo_texture))
 	if use_cutout:
 		pm.set_shader_parameter("alpha_cut", alpha_cut_v)
 	if m2.normal_enabled and m2.normal_texture != null:
@@ -6074,6 +6165,8 @@ func _talk_strength() -> float:
 func _talk_jaw(dt: float) -> void:
 	if not _bag_done:
 		_mouth_bag()
+	if _bag != null:
+		_bag.get_parent().visible = not _no_mouth
 	var strength := _talk_strength()
 	if strength <= 0.0 and talk_hold == null and talk_open <= 0.001 and expr_live.is_empty():
 		if _jaw_set:
@@ -6156,6 +6249,7 @@ func _talk_jaw(dt: float) -> void:
 # the tongue's red low down. Built once per figure with a mouth point and the talk shapes, kept on its head
 var _bag_done := false
 var _bag: MeshInstance3D = null
+var _no_mouth := false
 const BAG_SHADER_CODE := """
 shader_type spatial;
 render_mode cull_front, unshaded;

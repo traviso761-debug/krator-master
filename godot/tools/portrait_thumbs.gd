@@ -72,6 +72,7 @@ func _spawn(p: Dictionary) -> void:
 		fig._process(1.0 / 30.0)
 	_turn(p)
 	_frame(p)
+	KPortrait.dress(stage, p)
 	frames = 0
 
 

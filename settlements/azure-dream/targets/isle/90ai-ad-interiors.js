@@ -45,6 +45,10 @@ const AD_IX=(function(){const S={lots:[],types:{},nTypes:0,built:0,clones:0,noSh
  const T0=()=>KTAGS.page||(KTAGS.page=KTAGS.create({build:'xanadu'}));
  S.place=function(L){const ty=S.types[L.tk],T=ty&&ty.T;if(!T)return;const p=L.p,y=qcDflt(p.o.y,0),g=T.G.clone();
   g.name='interior:'+L.id;g.position.set(p.x,y,p.z);g.rotation.y=p.ry;scene.add(g);L.G=g;S.clones++;
+  /* the kit's block cut at every door the plan makes (89q5s qnIxCut; the as-built review's M1) */
+  if(typeof qnIxCut==='function')try{L.cut=qnIxCut(T,g);}catch(e){S.fails.push(p.key+' cut: '+(e&&e.message||e));}
+  /* and the ground dug out of it over its floor (qnIxExcavate; M3: the cells' store on the slope) */
+  if(typeof qnIxExcavate==='function')try{L.dug=qnIxExcavate(T,g,{name:L.id});}catch(e){S.fails.push(p.key+' dig: '+(e&&e.message||e));}
   for(const b of T.bulbs||[]){const w=loc(p.x,p.z,b[0],b[2],p.ry);AD_LAMPS.push([w[0],y+b[1],w[1],'bulb','interior:'+L.id]);}
   if(S.walk){const D=L.D,on=D?D.blocks.map(b=>!b.off):[];if(D)S.walk.setBlock(D.blocks,false);   /* the flight's climb test walks through the doorway */
    const a=D?[D.at[0]+Math.sin(D.yaw)*1.2,D.at[2]+Math.cos(D.yaw)*1.2]:[p.x,p.z];

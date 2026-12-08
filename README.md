@@ -32,6 +32,20 @@ Write code with an eye to an eventual port to Godot.
 - **A check enforces it.** `python3 tools/check_core_use.py` (a step of `tools/test_all.py`) fails on a build that does not list the core modules its kind needs, or whose own fragments write a PRNG, a `fract(sin())` hash, a value noise, `getImageData`, `MAT_WATER =`, a sky dome or a copy of the placeholder sky (`KratorSky`). It compares with `tools/core_use_baseline.json` (today's findings), so old code passes and new code cannot add to the pile. A deliberate exception is a line in the script with its reason: `NOT_APPLICABLE` (a module a build cannot use), `PLACED` (settlements already placed on the world map with their biome data: Pinnacle Rock, the isle demo, Hook, Longsong; the sky and water rules apply to them and they are rebuilt when the biome files change; every other settlement is left alone until it is placed), and `SINGLE_COMPLEX` / `CAVERN` (Longsong, Dhelv: exempt from "takes `core/simulation` therefore takes `core/city`" until `core/city` has a single-complex mode and a cavern setting). Run it before you say a build is done.
 - **A new build takes the survey's checks from its first commit** (CORE-IMPROVEMENTS.md items 22-31, the survey of 2026-11-11): list it under every check in `tools/checks_optin.json`, start `build.py` and `verify.py` from `tools/new_build/` (`buildlib.through_tools_build`, `buildlib.CORE_BIOME_MIN`, `verify_page(..., checks=harness.SURVEY)`), write node tests on `tools/ktest.js`, run `python3 tools/lfs_needs.py <build> --pull` in a fresh worktree and commit with `python3 tools/commit.py -F msg.txt`. `tools/new_build/README.md` has the list. Old builds take them at the next all-builds rebuild (TODO.md, "switch on checks 22-31 everywhere").
 
+**A BUILD WITH INTERIORS IS READ BACK AS BUILT BEFORE IT IS CALLED DONE** (tools/asbuilt/FIX-PLANS.md plan 3, K6; 2026-12-07).
+The as-built reviews found doors planned but never cut through the walls a page draws, rooms whose records do not match
+the drawn rooms, and thin furnishing, in every large build they read. So, as `tools/check_core_use.py` holds the core-module rule:
+
+- run `tools/asbuilt` on the page (an adapter in `tools/asbuilt/adapters/`; `tools/asbuilt/README.md`) and keep its
+  `<build>/asbuilt/REVIEW.md` current: what each finding is, real or the tool's reading, and what is fixed;
+- add the page to `ASBUILT_NIGHTLY` in `tools/test_all.py` with its accepted counts in `tools/asbuilt/budgets.json`
+  (`asbuilt.py ... --assert tools/asbuilt/budgets.json --accept`): the nightly fails when a door, floor, piece, reach,
+  unfurnished or sparse count rises;
+- a builder that draws walls round planned rooms cuts every planned door and counts them (`kits/interiors/API.md`, section 7:
+  `globalThis.KDOORCUT`, the verify harness's `doors-cut` assert);
+- the interior sets' records pass `kits/interiors/tests/test-asbuilt-records.js` (doors on outlines, every room reached,
+  floors claimed) and `test-furnish-floor.js` (pieces per room against `tools/asbuilt/furnish_targets.json`), both in `test_all`.
+
 We want new builds to reference core modules as much as possible rather than building bespoke systems for each build.
 
 When placing streets, paths, and highways, make sure they connect to existing network unless otherwise specified. Ask if unclear.

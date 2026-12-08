@@ -4914,7 +4914,8 @@ FURN({
     F.rod(-0.24, 0.44, -0.10, -0.06, 0.43, -0.18, 0.008, F.col('ancientWhite'), 'metal');
     F.lathe(0.24, 0.405, -0.06, [[0.065, 0], [0.105, 0.05], [0.085, 0.10], [0.035, 0.115]], 0, F.col('copperWarm'), 'metal', { nu: 16 });
     for (let c = 0; c < 3; c++) {
-      F.lathe(-0.02 + c * 0.15, 0.405, 0.14, [[0.028, 0], [0.048, 0.035], [0.052, 0.055]], 0, F.col('clayCeladon'), 'ceramic', { nu: 12 });
+      /* a closed bowl: the foot, the outside up to the rim, the inside back down to its floor (an open profile is drawn inside out) */
+      F.lathe(-0.02 + c * 0.15, 0.405, 0.14, [[0, 0], [0.028, 0], [0.048, 0.035], [0.052, 0.055], [0.047, 0.055], [0.043, 0.036], [0.024, 0.009], [0, 0.009]], 0, F.col('clayCeladon'), 'ceramic', { nu: 12 });
     }
   }
 });

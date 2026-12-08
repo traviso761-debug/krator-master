@@ -8,30 +8,37 @@
 //                  wadi palms and mesquite (read in place) on the wet ground; saltbush and brine lamps on the crust
 //   THE CAMPGROUND trampled ground east of the pool, fire rings (the caravans pass through; the merchants live under
 //                  the Hill), no buildings drawn
-//   THE HILL       Stair's site (kits/ancients targets/hill: 111 garden terraces climbing ~560 m of slope): the slope east
-//                  of the spring, rising from ~1,000 m to ~1,560 m in a kilometre, left EMPTY here (a site record)
+//   THE HILL       Stair itself: the Hill arcology (kits/ancients targets/hill, sealed as ANCHILL and drawn by 80d-host-hill.js:
+//                  111 garden terraces climbing 560 m, a whaleback 3.8 km across that brings its own landform, ruined, decay 1)
+//                  east of the spring, its foot, forecourt and 655 m approach ramp facing west over the campground (2026-12-07)
 //   THE PORTAL     the Stair mouth of the Theodiga tunnel (the Ancients' dead bore from Theodiga under the Twins and the
 //                  southern wall, openworld/ANCIENT-NETWORK.md rift.bowl.theodiga-stair; no trains run in it; kept by the
 //                  owner 2026-11-16, the northern tunnel from Arcbeam is dropped) at the Hill's foot (north-east), open,
 //                  with the divers' camp on its apron and their spoil; the seal is a rubble plug deep inside, not drawn
-//                  (the owner, 2026-10-26).
+//                  (the owner, 2026-10-26). It stands at the Hill's toe, north-west, facing out.
 //                  A placeholder frame until the Stair build draws the portal from kits/ancients
 // THE MAP (x east, z south, y up, real metres; R 3000): the west ridge (~1.4-1.7 km) on the west, the hollow's floor in
 // the middle running north to south (the crossing's line), the Hill's slope and the east ridge behind it.
-const TERR={R:3000};
+const TERR={R:3700};   /* to the Hill's north and south toes (3.3 km out) and the east ridge's foot round it */
 const WIND=(function(){const w=[-.45,.9],l=Math.hypot(w[0],w[1]);return[w[0]/l,w[1]/l];})();   /* down the hollow, from the north */
-const HILL={x0:250,x1:1350,rise:560};   /* the Hill's slope: x from its foot to its summit deck, and its rise */
-const PORTAL={x:330,z:-760,face:Math.PI,w:11,h:9,name:'The Theodiga tunnel\'s Stair mouth (the Ancients\' dead bore from Theodiga, sealed deep inside since the Cataclysm)'};
+const HILL={x0:250,x1:1350,rise:560};   /* the old slope's numbers, kept for the views' framing: the Hill itself is HILLSITE */
+/* STAIR, THE HILL ARCOLOGY (80d-host-hill.js): the kit's axis, its frame turned so the foot (kit bearing HILLC.TH0, 2.30 rad) faces
+   due west; the plain it stands on (y: the kit's 0); the radii it reaches (the landform's toe, its skirt, the ramp's end) */
+const HILLSITE={x:2680,z:0,th0:2.30,yaw:2.30-Math.PI,y:999.4,rtoe:1880,rskirt:2140,rramp:2400};
+const hillR=(x,z)=>Math.hypot(x-HILLSITE.x,z-HILLSITE.z);
+/* the plain under the Hill: flat at its foot (the kit's ground) to past the ramp's end, then the stage's own land again */
+const hillFlat=(h,x,z)=>mix(HILLSITE.y-.3,h,smooth(2450,2750,hillR(x,z)));
+const PORTAL=(function(){const a=Math.PI+.55,r=HILLSITE.rtoe+10;return{x:HILLSITE.x+Math.cos(a)*r,z:HILLSITE.z+Math.sin(a)*r,face:a,w:11,h:9,name:'The Theodiga tunnel\'s Stair mouth (the Ancients\' dead bore from Theodiga, sealed deep inside since the Cataclysm)'};})();
 // the land without the water's hollow: the trough falling south, the west ridge, the Hill's slope and the east ridge
 function landH(x,z){let h=1000-.012*z+6*(nz(x,z,.002,3,61)-.5);
  const wr=smooth(-500,-2300,x+180*(nz(x,z,.0009,2,62)-.5)*2);h+=wr*(520+260*ridgeN(x,z,.0007,3,63))+wr*40*(nz(x,z,.006,2,64)-.5);
- const hk=smooth(HILL.x0,HILL.x1,x+90*(nz(x,z,.0012,2,65)-.5));h+=HILL.rise*hk+smooth(HILL.x1,2800,x)*(220+180*ridgeN(x,z,.0008,3,66));
+ h+=smooth(2600,3500,hillR(x,z))*smooth(800,2000,x)*(220+180*ridgeN(x,z,.0008,3,66));h=hillFlat(h,x,z);   /* the east ridge ringing the Hill, then its plain */
  // the portal's apron: a level shelf cut into the Hill's foot, and the divers' spoil heaps north of it
  const pa=smooth(70,30,Math.hypot((x-PORTAL.x+25)*.8,z-PORTAL.z));h=mix(h,landAt0(PORTAL.x-20,PORTAL.z),pa);
  for(const S of SPOIL){const d=Math.hypot(x-S.x,z-S.z)/S.r;if(d<1)h+=S.h*(1-d*d);}
  return h;}
-function landAt0(x,z){return 1000-.012*z+6*(nz(x,z,.002,3,61)-.5)+HILL.rise*smooth(HILL.x0,HILL.x1,x+90*(nz(x,z,.0012,2,65)-.5));}
-const SPOIL=[{x:300,z:-830,r:14,h:3.2},{x:270,z:-850,r:10,h:2.4},{x:330,z:-870,r:12,h:2.8}];
+function landAt0(x,z){return hillFlat(1000-.012*z+6*(nz(x,z,.002,3,61)-.5),x,z);}
+const SPOIL=[{x:PORTAL.x-30,z:PORTAL.z-70,r:14,h:3.2},{x:PORTAL.x-60,z:PORTAL.z-90,r:10,h:2.4},{x:PORTAL.x,z:PORTAL.z-110,r:12,h:2.8}];
 // THE WATER: the spring's pool and two seeps down its runnel; the runnel's line dies into a crust in the south
 const POOL=makePool({x:-140,z:80,r:42,land:landH,name:'Stair\'s spring (the biggest of the five oases)'});
 const SEEP1=makePool({x:-70,z:430,r:15,land:(x,z)=>POOL.carve(landH(x,z),x,z),name:'A seep down the spring\'s runnel',deep:1});
@@ -52,7 +59,7 @@ const ROCK=(function(){const L=[],K=KSTACKS;
  const slopeAt=(x,z)=>Math.hypot(landH(x+6,z)-landH(x-6,z),landH(x,z+6)-landH(x,z-6))/12;
  const footY=(x,z,r)=>{let m=1e9;for(let i=0;i<20;i++){const a=i/20*TAU;for(const k of [.3,.7,1.1])m=Math.min(m,landH(x+Math.cos(a)*r*k,z+Math.sin(a)*r*k));}return m-2;};
  for(let k=0;k<300&&L.length<40;k++){const x=-2700+5400*KRAND.unit(KRAND.hash(2901,k)),z=-2700+5400*KRAND.unit(KRAND.hash(2901,k,1));
-  if(Math.hypot(x,z)>TERR.R*.9||(x>-500&&x<HILL.x1+200)||slopeAt(x,z)<.32||L.some(B=>Math.hypot(B.x-x,B.z-z)<B.R+60))continue;
+  if(Math.hypot(x,z)>TERR.R*.9||(x>-500&&x<HILL.x1+200)||hillR(x,z)<2800||slopeAt(x,z)<.32||L.some(B=>Math.hypot(B.x-x,B.z-z)<B.R+60))continue;
   const H=26+44*KRAND.unit(KRAND.hash(2901,k,2)),R=18+26*KRAND.unit(KRAND.hash(2901,k,3)),ry=KRAND.unit(KRAND.hash(2901,k,4))*TAU;
   const B=K.make({id:'crag'+k,kind:'butte',x,z,y0:footY(x,z,R*1.4),seed:2950+k,bed:[2.5,6],lobes:.32,weather:1,
    tiers:[{h:H*.65,r:R,e:1.5,ry},{h:H*.35,r:R*.68,e:1.3,ry:ry+.4,dx:rr0(k,5)*R*.2,dz:rr0(k,6)*R*.2}]});
@@ -66,6 +73,10 @@ const poolD=(x,z)=>Math.min(...POOLS.map(P=>P.d(x,z)-P.r));
 const CAMP={x:110,z:40,rx:150,rz:190};
 const campK=(x,z)=>smooth(1,.6,Math.hypot((x-CAMP.x)/CAMP.rx,(z-CAMP.z)/CAMP.rz)*(1+.15*(nz(x,z,.01,2,67)-.5)));
 const apronK=(x,z)=>smooth(60,25,Math.hypot(x-PORTAL.x+25,z-PORTAL.z));
+/* no plant on the Hill (the kit draws its own landform over the disc) nor on its approach ramp */
+const hillK=(x,z)=>{const r=hillR(x,z);if(r<1960)return 1;const a=Math.atan2(z-HILLSITE.z,x-HILLSITE.x),da=Math.abs(((a-Math.PI)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);
+ return r<HILLSITE.rramp+40&&da*r<95?1:0;};
+let caravanKeep=()=>0;   /* the caravans' set pieces (45d-host-caravan-plan.js sets it): no plant takes their ground */
 
 // ---------------------------------------------------------------- the fields (FNAMES)
 function fieldsAt(x,z,h,slope){const pd=poolD(x,z),rd=runD(x,z),cd=Math.hypot(x-CRUST.x,z-CRUST.z)/CRUST.r;
@@ -76,27 +87,27 @@ function fieldsAt(x,z,h,slope){const pd=poolD(x,z),rd=runD(x,z),cd=Math.hypot(x-
  return{wet,flow:smooth(30,4,rd),upland:clamp((h-1000)/700,0,1),rock,slope,salt:crust*.6,sand,reg:clamp((1-sand)*(1-rock)*smooth(150,500,pd)*(1-crust)*.8,0,1),
   silt:0,yard:0,crust,bed:0,strand:0,dry:0,spring:smooth(80,0,pd),trod,algal:smooth(14,2,pd)*.6,soda:0,cold:0,canyon:0,rim:0,dune:1,oasis:0,abyss:0};}
 const SPINE=[[POOL.x,POOL.z],[CAMP.x,CAMP.z],[SEEP1.x,SEEP1.z],[SEEP2.x,SEEP2.z],[CRUST.x,CRUST.z],[PORTAL.x-40,PORTAL.z],[(HILL.x0+HILL.x1)/2,0],[-1200,0],[-300,-900],[0,1600]];
-const BOUND=bindStage({R:TERR.R,N:420,terrainH,waterH,fieldsAt,seed:29,spine:SPINE,rockAt:onRock,keep:(x,z)=>Math.max(campK(x,z)*.85,apronK(x,z))});
+const BOUND=bindStage({R:TERR.R,N:520,terrainH,waterH,fieldsAt,seed:29,spine:SPINE,rockAt:onRock,keep:(x,z)=>Math.max(campK(x,z)*.85,apronK(x,z),caravanKeep(x,z),hillK(x,z))});
 const FC=BOUND.FC,FIELD=BOUND.FIELD;
 
 // ---------------------------------------------------------------- the camps: the caravans' fire rings and the divers'
 [[60,-20],[150,90],[190,-60],[90,180],[230,60]].forEach((p,k)=>fireRing(p[0],p[1],'A caravan\'s fire ring (Stair\'s campground)',k));
 [[PORTAL.x-40,PORTAL.z+10],[PORTAL.x-55,PORTAL.z-14]].forEach((p,k)=>fireRing(p[0],p[1],'The arcology divers\' fire ring (at the portal)',10+k));
-SPOIL.forEach((S,k)=>REGISTER({name:'The divers\' spoil (rubble and dross out of the Theodiga tunnel)',key:'camp.spoil',x:S.x,z:S.z,y:landAt0(S.x,S.z)-1,r:S.r,h:S.h+3}));
+SPOIL.forEach((S,k)=>REGISTER({name:'The divers\' spoil (rubble and dross out of the Theodiga tunnel)',key:'camp.spoil',x:S.x,z:S.z,y:landAt0(S.x,S.z)-1,r:S.r,h:S.h+3,ground:true}));   /* a heap in the heightfield: ground, no mesh */
 // THE PORTAL (a placeholder: the Stair build draws it from kits/ancients): a concrete frame in the Hill's foot, a dark mouth
 const PORTAL_MESH=(function(){const g=new THREE.Group(),y=landAt0(PORTAL.x-20,PORTAL.z),W=PORTAL.w,H=PORTAL.h,mat=new THREE.MeshLambertMaterial({color:0xb8b0a2}),dark=new THREE.MeshBasicMaterial({color:0x080706});
  const box=(w,h,d,x,yy,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||mat);b.position.set(x,yy,z);g.add(b);return b;};
  box(2,H+2,W+6,0,H/2,0);box(14,3,W+8,4,H+1.5,0);box(16,H+4,3,6,H/2,-(W/2+1.5));box(16,H+4,3,6,H/2,W/2+1.5);box(.4,H,W,-.6,H/2,0,dark);box(16,H,W,8,H/2,0,dark);
  g.children.splice(0,1);   /* no back wall in front of the mouth */
- g.position.set(PORTAL.x,y-.3,PORTAL.z);g.traverse(o=>{o.userData.host=true;o.userData.inspectLabel=PORTAL.name+' (placeholder)';});
+ g.position.set(PORTAL.x,y-.3,PORTAL.z);g.rotation.y=Math.PI-PORTAL.face;   /* its mouth (local +x) into the Hill */
+ g.traverse(o=>{o.userData.host=true;o.userData.inspectLabel=PORTAL.name+' (placeholder)';});
  REGISTER({name:PORTAL.name,key:'site.portal.stair',x:PORTAL.x+6,z:PORTAL.z,y:y-1,r:14,h:14});scene.add(g);return g;})();
-// STAIR'S SITE: a record, not a registered volume (nothing is drawn on the slope: the settlement is its own build)
-BIO.record({name:'Stair: the Hill arcology\'s site (kits/ancients targets/hill; the settlement is its own build)',key:'site.stair',kind:'site',x:(HILL.x0+HILL.x1)/2,y:landAt0((HILL.x0+HILL.x1)/2,0),z:0,r:600,h:600});
+// STAIR: the Hill arcology is drawn and registered by 80d-host-hill.js (its volumes in this frame, core/tags)
 
 // ---------------------------------------------------------------- the station's say: STAGE
 const STAGE={
  key:'oasis',name:'The Catch: Stair\'s oasis',title:'Krator biome — the Catch: Stair\'s oasis',seed:29,hour:13,
- hint:'The Catch, station 2: Stair\'s spring in a hollow through the interior hills (~1,000 m): the pool and its seeps, Euphrates poplars, salt cedars and reeds, the eastern desert\'s palms and mesquite, the caravans\' campground, the Hill\'s empty slope (Stair\'s site) and the Theodiga tunnel\'s Stair mouth with the divers\' camp',
+ hint:'The Catch, station 2: Stair\'s spring in a hollow through the interior hills (~1,000 m): the pool and its seeps, Euphrates poplars, salt cedars and reeds, the eastern desert\'s palms and mesquite, the caravans\' campground, Stair (the Hill arcology, ruined) and the Theodiga tunnel\'s Stair mouth with the divers\' camp',
  site:{px:834,py:1112},air:{pressure:1.43,humidity:.18},clouds:{cover:.05},fogDensity:0.00016,fogH:{y0:990,H:90,k:.8},siteH:1000,
  ridges:[
   // RE-SURVEYED on the 5.1 model 2026-11-25 (PLAN-TERRAIN.md P19), cast at 1,024 azimuths per distance band with the
@@ -130,10 +141,11 @@ STAGE.views=function(gh,nearTree){const P=POOL,live=nearTree(0,P.x-60,P.z+40),ta
  const at=(T,d,a,h)=>T?[T.x+Math.cos(a)*d,gh(T.x+Math.cos(a)*d,T.z+Math.sin(a)*d)+h,T.z+Math.sin(a)*d,T.x,T.y0+T.H*.5,T.z]:null;
  return{
   'Stair\'s spring from the Hill\'s foot':[HILL.x0+80,gh(HILL.x0+80,P.z+60)+12,P.z+60,P.x,P.lv+2,P.z],
-  'The pool and its reeds':viewAt(gh,P.x+48,P.z-40,9,P.x,P.z,0),
+  'The pool and its reeds':viewAt(gh,P.x+60,P.z-50,15,P.x,P.z,0),   /* at 48, -40, 9 m it stood in a poplar */
   'The caravans\' campground':viewAt(gh,CAMP.x+170,CAMP.z+170,6,CAMP.x,CAMP.z,1),
   'The Theodiga tunnel\'s mouth and the divers\' camp':viewAt(gh,PORTAL.x-110,PORTAL.z+60,5,PORTAL.x,PORTAL.z,5),
-  'The Hill\'s slope (Stair\'s site, left empty)':viewAt(gh,-300,300,20,(HILL.x0+HILL.x1)/2,0,120),
+  'Stair, the Hill arcology, from the campground':viewAt(gh,-60,260,14,HILLSITE.x,HILLSITE.z,330),
+  'The Hill foot, the forecourt and the approach ramp':viewAt(gh,HILLSITE.x-HILLSITE.rramp-120,140,10,HILLSITE.x-HILLSITE.rtoe,0,40),
   'Seeps and the salt crust':viewAt(gh,SEEP2.x+170,SEEP2.z+40,16,CRUST.x-40,CRUST.z,0),
   'From the west ridge':viewAt(gh,-1900,-200,8,0,200,0),
   'From afar':[-2800,1900,2600,200,1000,-200],

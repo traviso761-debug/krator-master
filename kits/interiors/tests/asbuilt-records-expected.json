@@ -1,0 +1,23 @@
+{
+ "what": "K2 (tools/asbuilt/FIX-PLANS.md plan 3): the findings kits/interiors/tests/test-asbuilt-records.js read on the records when it was written (2026-12-07), per item (set/key). A count may only fall: lower it when a fix lands, drop the entry at 0. Run the test with --list to see each.",
+ "items": {
+  "dalab/dalab_shops": 1,
+  "highlands/hl_rep_hall_republic": 2,
+  "highlands/hl_rus_hull_naust": 1,
+  "iziz-ancient/port_order_chapterhouse": 1,
+  "qiblai/qb_temple": 2,
+  "zeijani/zj_townhall": 2,
+  "zeijani/zj_council": 2,
+  "zeijani/zj_temple": 2
+ },
+ "notes": {
+  "dalab/dalab_shops": "the shops' store has no door to a room a way out reaches",
+  "highlands/hl_rep_hall_republic": "the party room's and dining room's doors name wing_w and wing_e, which are no rooms of the hall",
+  "highlands/hl_rus_hull_naust": "4.5 m2 of the naust's ground floor no room claims",
+  "iziz-ancient/port_order_chapterhouse": "56.5 m2 of the chapterhouse's ground floor (round the reading hall) no room claims",
+  "qiblai/qb_temple": "the lantern shrine and library: no door or stair the records hold reaches them (kits/qiblai's monastery session owns the set)",
+  "zeijani/zj_townhall": "records and lookout: reached by no door, stair void or stacked stair the records hold",
+  "zeijani/zj_council": "the two cloisters: as the townhall's",
+  "zeijani/zj_temple": "the two cloisters: as the townhall's"
+ }
+}

@@ -20,8 +20,12 @@ const AD_GREAT=(function(){const S={rooms:[],built:0,pieces:0,fails:[],byRoom:[]
   S.rooms.push({name,key,x:p[0],z:p[1],ry:m.ry,o:Object.assign({cut:false,y:by+ly},o),cx:p[0],cy:by+ly+o.H/2,cz:p[1],G:null,built:false,
    doors:doors||[[0,o.D/2,3]],portals:[],leaves:[],entries:[]});return S.rooms[S.rooms.length-1];};
  const inset=.9,my=qcDflt(m.o.y,0);
- add('Assembly hall of the Azure Dream','qb_ix_assembly',0,-26+7+2.2+8.5,1.8,{W:24-inset,D:17-inset,H:5.0,v:m.o.v});
- add('Gate hall of the Azure Dream','qb_ix_gatehall',0,26-3.5,1.2,{W:10-inset,D:8-inset,H:4.4,v:m.o.v},[[0,(8-inset)/2,2.6],[0,-(8-inset)/2,2.6]]);
+ add('Assembly hall of the Azure Dream','qb_ix_assembly',0,-26+7+2.2+8.5,1.8,{W:24-inset,D:17-inset,H:5.0,v:m.o.v}).dh=3.6;
+ /* the gate hall runs up to the gate tower's roof (qb_monastery: one storey of gH, the ranges' storeys and 3.4 m; its inner top
+    0.9 m under the block's): until 2026-12-07 it was 4.4 m under a solid 11.7 m tower, the space over it claimed by no room
+    (the as-built review, M4). Its doorways stay the gate's height (the lining's lintels at 3.6 m) */
+ const gH=(m.o.v%2?3.4+3.0+2.8:3.4+3.0)+3.4;
+ add('Gate hall of the Azure Dream','qb_ix_gatehall',0,26-3.5,1.2,{W:10-inset,D:8-inset,H:gH-.9,v:m.o.v},[[0,(8-inset)/2,2.6],[0,-(8-inset)/2,2.6]]).dh=3.2;
  // the walk records: the court and its gate's flight, then each room's floor, walls (gapped at its doors), doors and entries
  const KW=typeof KWALK!=='undefined'?KWALK:null;S.walk={floors:0,blocks:0,flights:0,doors:0,portals:0};
  const near=(x,y,z,r)=>{let best=null,bd=r*r;for(const D of KDOOR.list){if(Math.abs(D.at[1]-y)>1.3)continue;const d=(D.at[0]-x)**2+(D.at[2]-z)**2;if(d<bd){bd=d;best=D;}}return best;};
@@ -52,6 +56,11 @@ const AD_GREAT=(function(){const S={rooms:[],built:0,pieces:0,fails:[],byRoom:[]
   kbake(G);for(const n in KIT.items)KIT.items[n].length=0;
   const F=qnFurnishRooms(QB_ROOMS.slice(r0),G,{seed:34176+S.rooms.indexOf(R),frag:'90aj-ad-great-rooms.js',name:'furniture:'+R.key,perType:3,passes:2,backtrack:4});
   G.traverse(q=>{if(q.isMesh)q.renderOrder=-2;});   /* drawn before the doorways' portals and the body */
+  /* the kit's block cut at each of the room's doors (89q5s qnIxCut; the as-built review's M1: the gate tower and the hall stood
+     solid 0.44 m past the rooms' walls, behind the kit's door plates) */
+  if(typeof qnIxCut==='function')try{const c=Math.cos(R.ry),s=Math.sin(R.ry);
+   R.cut=qnIxCut({cutDoors:R.doors.map((d,i)=>{const n0=Math.abs(d[1])>=R.o.D/2-.01?[0,d[1]>0?1:-1]:[d[0]>0?1:-1,0],q=loc(R.x,R.z,d[0],d[1],R.ry);
+    return{c:[q[0],R.o.y,q[1]],n:[n0[0]*c+n0[1]*s,0,-n0[0]*s+n0[1]*c],w:d[2],h:R.dh==null?Math.min(3.4,R.o.H-.4):R.dh,id:R.key+'.'+i};})},G);}catch(e){S.fails.push(R.key+' cut: '+(e&&e.message||e));}
   for(const Dd of R.portals){const n=[Math.sin(Dd.yaw),Math.cos(Dd.yaw)];G.add(qnIxPortal(Dd.at[0]-n[0]*.028,Dd.at[1],Dd.at[2]-n[1]*.028,Dd.yaw,Dd.w,Dd.h));S.walk.portals++;}
   R.G=G;R.built=true;S.built++;S.pieces+=F.pieces;S.fails=S.fails.concat(F.fails);S.byRoom=S.byRoom.concat(F.byRoom);
   for(const k in F.missing)S.missing[k]=qcDflt(S.missing[k],0)+F.missing[k];

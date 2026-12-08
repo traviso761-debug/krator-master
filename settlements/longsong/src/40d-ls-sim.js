@@ -21,12 +21,13 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
  const B=P.BUILDINGS,ROCKY=P.ROCK.top;
  // a building's footprint (x0, x1, z0, z1, the heights it fills): drums by their radius, the rest by their sides
  // (the Debate Court's galleries ring the court: its open floor is not inside them)
- const FOOT=B.filter(o=>o.kind!=='gallery').map(o=>{const hw=o.r!=null?o.r:o.w/2,hd=o.r!=null?o.r:o.d/2;return {id:o.id,x0:o.x-hw,x1:o.x+hw,z0:o.z-hd,z1:o.z+hd,y0:P.baseY(o)-1,y1:P.topY(o)-.5,court:o.court||null,
+ const FOOT=B.filter(o=>o.kind!=='gallery').map(o=>{const hw=o.r!=null?o.r:o.w/2,hd=o.r!=null?o.r:o.d/2;return {id:o.id,x0:o.x-hw,x1:o.x+hw,z0:o.z-hd,z1:o.z+hd,y0:P.baseY(o)-1,y1:P.topY(o)-.5,court:o.court||null,oval:o.a!=null&&o.b!=null?{x:o.x,z:o.z,a:o.a,b:o.b}:null,
    // a ward court's yard and its galleries: open to the sky, in sight (the walk graph's are the yard's and galleries' records: 40c)
    yard:o.kind==='court'&&o.base==='ward'?(dp=>({x0:o.x-o.w/2+dp,x1:o.x+o.w/2-dp,z0:o.z-o.d/2+dp,z1:o.z+o.d/2-dp}))(Math.min(10,o.d*.3)):null};});
  // the camp's tents (pitched on festival days) and its well: out of the walk graph, and no one stands in one
  const inTent=(x,z)=>P.CAMP.tents.some(t=>Math.abs(x-t.x)<t.w/2+1.4&&Math.abs(z-t.z)<t.d/2+1.4)||P.WELLS.some(W=>!W.court&&Math.hypot(x-W.x,z-W.z)<2.4);
- const inFoot=(f,x,z,m)=>x>f.x0-m&&x<f.x1+m&&z>f.z0-m&&z<f.z1+m&&!(f.court&&x>f.court.x0&&x<f.court.x1&&z>f.court.z0&&z<f.court.z1);
+ /* an oval house (the printing house) is its oval, not the box round it: the ground at its corners is open */
+ const inFoot=(f,x,z,m)=>x>f.x0-m&&x<f.x1+m&&z>f.z0-m&&z<f.z1+m&&!(f.oval&&Math.pow((x-f.oval.x)/(f.oval.a+m),2)+Math.pow((z-f.oval.z)/(f.oval.b+m),2)>=1)&&!(f.court&&x>f.court.x0&&x<f.court.x1&&z>f.court.z0&&z<f.court.z1);
  // ---------------------------------------------------------------- 2. the nav graph
  O.graph=function(){if(O._g)return O._g;const nodes=[],edges=[],byId={},C=O.CELL;
   const node=(id,x,y,z,tag)=>{const n={id,x,y,z,tag};nodes.push(n);byId[id]=n;return n;};
@@ -128,6 +129,9 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
    else{const s=[[Math.abs(d.x-r.x0),-1,0],[Math.abs(d.x-r.x1),1,0],[Math.abs(d.z-r.z0),0,-1],[Math.abs(d.z-r.z1),0,1]].sort((a,b)=>a[0]-b[0])[0];nx=s[1];nz=s[2];}
    for(const k of [1.2,2.4,3.6])for(const q of [roomAt(d.x+nx*k,r.y,d.z+nz*k,r)])if(q)return q;return null;};
   const nearOut=(x,y,z,max,dyMax)=>{let bn=null,bd=max;for(const q of outside){if(Math.abs(q.y-y)>dyMax)continue;const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;bn=q;}}return bn;};
+  /* the alley's mouth: of the ground nodes within 14 m, the one with the most ways on (not the dead strip behind a house) */
+  const alleyOut=(x,y,z)=>{let bn=null,bs=-1;for(const q of outside){if(Math.abs(q.y-y)>2.5)continue;const dd=Math.hypot(q.x-x,q.z-z);if(dd>=14)continue;
+    const sc=edges.reduce((t,e)=>t+(e.a===q.id||e.b===q.id?1:0),0)-dd*.01;if(sc>bs){bs=sc;bn=q;}}return bn;};
   // the doors out: to the ground outside, the depths, the roof, or a named stair's landing
   const CORE=new Map(),norm=s=>s.replace(/\s*\([^)]*\)/g,'').replace(/^the /i,'').trim();
   rooms.forEach(r=>r.doors.forEach((d,j)=>{if(!d.out)return;const id=mk('O:'+r.id+'#'+j,d.x,r.y,d.z,'idoor',r.building);via(r,j,id);
@@ -145,7 +149,8 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
    // a named stair carries the storeys whatever the door also opens on: its landing, as well
    if(stairs)(CORE.get(k)||CORE.set(k,[]).get(k)).push({id,r,d});
    const q=beyond(r,d);if(q){edge(id,rid(q),'door',2);return;}
-   const o=nearOut(d.x,r.y,d.z,9,2.5);if(o){edge(id,o.id,'door',2);return;}
+   /* a ward house's door on an alley too narrow for a cell of the ward's grid (the paper mill's, 2.6 m behind the Grand Library): the alley's mouth */
+   const o=nearOut(d.x,r.y,d.z,9,2.5)||(/^ward\./.test(r.id)?alleyOut(d.x,r.y,d.z):null);if(o){edge(id,o.id,'door',2);return;}
    if(!stairs)(CORE.get(k)||CORE.set(k,[]).get(k)).push({id,r,d});}));
   CORE.forEach((L,k)=>{const by=new Map();L.forEach(e=>{(by.get(e.r.storey)||by.set(e.r.storey,[]).get(e.r.storey)).push(e);});
    const ks=[...by.keys()].sort((a,b)=>a-b);let prev=null;
@@ -220,7 +225,7 @@ const LSS=(function(){const P=LS,O={inited:false,problems:[],places:0,CELL:4};
   servant:'lay-houses',scholar:'lay-houses',artisan:'lay-houses',trader:'lay-houses',caravan:'caravanserai',pilgrim:'hostel',festgoer:'away'};
  O.world=function(){const acts=new Set(),F=P.FESTIVAL,NV=F.cycle;for(const Pn of P.PEOPLE){Pn.schedule.forEach(a=>acts.add(a));for(let v=0;v<NV;v++)festOf(Pn,v).forEach(a=>acts.add(a));}
   const ORG={'The Order of Historians':'order','Oidong':'town','Xanadu Sultanate':'pilgrims'};
-  return {activities:[...acts].sort().map(id=>({id,indoor:/^(SLEEP|EAT|STUDY_IN|WORK|REST|REST_W|REST_C|LODGE|TEA|PRAY|AWAY)$/.test(id)})),
+  return {activities:[...acts].sort().map(id=>({id,indoor:/^(SLEEP|EAT|STUDY_IN|READ_IN|WORK|REST|REST_W|REST_C|LODGE|TEA|PRAY|AWAY)$/.test(id)})),
    factions:[{id:'historians',name:'The Order of Historians'},{id:'oidong',name:'The people of the Oidong Valley'},{id:'xanadu',name:'The Xanadu Sultanate'}],
    orgs:[{id:'order',faction:'historians',name:'The Order at Longsong'},{id:'town',faction:'oidong',name:'The town in the ward'},
     {id:'pilgrims',faction:'xanadu',name:'Pilgrims',resident:false},{id:'caravans',faction:'xanadu',name:'A caravan from Xanadu',resident:false}],

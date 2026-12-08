@@ -15,3 +15,25 @@ python kits/korona/build.py
 node kits/korona/verify.js
 python kits/korona/verify.py kits/korona/dist/korona.html --assert
 ```
+
+## The Order's chapterhouse at Silkhead (HM-14)
+
+`core/hall/PLAN-CHAPTERHOUSES.md` (C4) owed Silkhead a kit ("timber galleries on a stone drum, palisaded court, a press house"); the
+`KH6` set is it. `extra/61-sh-chapter.js` draws core/hall's record (`SHHALL.hall({node:'HM-14', seed:39761})`: a regional chapter of
+140 monks, its ward with the workshop and the mule stable across a lane, its own room the expedition yard store for the Ria Valley
+parties' kit) with `KHALL.drawChapter` through the catalog engine's adapter (`core/hall/host/91-hall-catalog-chapter.js`, `hccDraw`)
+in Silkhead's dress: an ashlar ground storey under a cedar-framed, potash-limewashed upper storey; `shHipRoof` terracotta hips on
+crimson-lacquer fascias; cedar galleries (piers and parabolic arches) under a terracotta pent roof with dyed spider-silk veils; the
+drum hall in dressed ashlar under the Order's cone and lantern; the tower a fortified timber watch tower (ashlar base, braced cedar
+shaft, a jettied fighting gallery carrying the Order's bell frame); stake palisades on the street wall, two timber corner bastions and
+a palisaded expedition yard before the ward; an open press house with a bronze-screwed press; a bronze-and-jade lodestone
+benchmark in the gate passage. No ferrous family in the structure (Silkhead is iron-poor: the drawer's 'metal' is cast bronze). One
+`ASSET`, `sh_order_chapter`, variants whole, ground cut and upper cut; the cuts carry the Order's Oidong catalog pieces (`F.furn`).
+It is on its own page, so `dist/korona.html` is unchanged:
+
+```
+python3 tools/build.py kits/korona --chapters                                   # dist/korona-chapters.html
+python3 kits/korona/verify.py kits/korona/dist/korona-chapters.html --assert     # the sheet's checks + hall-records, hall-layouts, chapterhouses
+```
+
+`--shots DIR` also takes seven close views (gate and palisade, court and drum, watch tower, expedition yard, press house, both cuts).

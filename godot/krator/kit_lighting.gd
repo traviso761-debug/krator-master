@@ -57,6 +57,7 @@ const ELECTRIFIED_DEFAULT_KITS := {
 # Pre-industrial / vernacular / monastic / nomad sub-styles when running in traditional mode
 const TRADITIONAL_STYLE_BY_KIT := {
 	"qiblai": "butter_lamp",
+	"xanadu-temples": "butter_lamp",
 	"yonni": "butter_lamp",
 	"yeti": "butter_lamp",
 	"dzagh-vardzi": "butter_lamp",

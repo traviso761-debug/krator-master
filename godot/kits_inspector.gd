@@ -784,6 +784,7 @@ func _load_kit(kit_id: String) -> void:
 	var rows: Array = []
 	var street_gap := 16.0
 	var lot_gap := 6.0
+	var mod_missing: Array = []   # modular keys the manifest lists that the loaded pack lacks
 
 	if active_mod_mode:
 		# Dedicated Multi-Variant Modular Showcase: 1 avenue row per modular archetype showing all exported seeds (#0..#5) side by side!
@@ -813,7 +814,10 @@ func _load_kit(kit_id: String) -> void:
 				if ok and builder.protos.has("%s:%s#%d" % [kit_id, key_m, cand_v]):
 					avail_vars.append(cand_v)
 			if avail_vars.is_empty():
-				avail_vars = [0, 1]
+				# the manifest (tracked) lists the piece but this checkout's pack (gitignored) predates it: an empty row of
+				# lots drew as an invisible kit; leave it out and say which pack to export
+				mod_missing.append(key_m)
+				continue
 			if modular_seed != 0 and avail_vars.size() > 1:
 				var rng_s := RandomNumberGenerator.new()
 				rng_s.seed = int(abs(modular_seed * 2654435761 + key_m.hash()))
@@ -1070,6 +1074,8 @@ func _load_kit(kit_id: String) -> void:
 
 	if kit_summary_lbl != null:
 		var mode_tag := " · ★ MODULAR SHOWCASE" if active_mod_mode else ((" · ★ %d mod" % mod_cnt) if mod_cnt > 0 else "")
+		if not mod_missing.is_empty():
+			mode_tag += " · %d modular pieces not in this pack: python tools/kit_pack.py --export-glb %s --out godot/data/kits" % [mod_missing.size(), kit_id]
 		kit_summary_lbl.text = "  [%s · %s · %d lots%s · default: %s]" % [
 			str(kmeta.get("lineage", "")), str(kmeta.get("culture", "")),
 			placed_lots.size(), mode_tag, str(prof["default_mode"])

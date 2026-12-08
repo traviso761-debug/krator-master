@@ -56,6 +56,20 @@ catalog's `eternian`, `generic`, `generic-goods`, `jobs` and `scrap` furniture a
   silver, bronze, gunmetal; stone for humans' ancestors; terracotta or lead at the canal town's doors; titanium for a
   colossus), each face seeded by a hash of where it stands, and noted on its building's record. The toolkit's stand-in
   mask is gone; the pier bundle's niches carry heads.
+- **The cast heads** (`src/42b-et-head-cast.js`, 2026-12-07; `heads/HEADS.md`): twelve heads cut from MakeHuman (MPFB2)
+  bodies, six men and six women, at two levels (the planar pass, ~1300 triangles, for heads; 400 for the figures').
+  With the fragment loaded every closed-eyed head and figure is one of them (`etHeadParams` `style: 'cast'`, picked
+  by seed; `style: 'faceted'` keeps the old head), its headdress seated on its own crown; masks and open-eyed faces
+  stay faceted. A build that reads `42-et-head.js` alone (the Sanctum, the Podium) draws faceted exactly as before
+  (`heads/faceted-hash.js`).
+- **The cast statues** (`src/43b-et-statue-cast.js`, 2026-12-07; `heads/HEADS.md`, "Statues"): the cast people posed on
+  the MakeHuman rig, eyes closed, in a robe cut in large planes (the Deco robe: a 24-sided column with pleats fanning
+  from the hip, a mantle and ring collar, sleeves mitred at the elbow); 26 statues in nine poses: `stand` and `folded`
+  on six people each, `offer`, `pray`, `orans` (arms raised), `cross` (arms crossed on the breast, the head bowed),
+  `heart`, `bless` and `tablet` on a man and a woman each, about 1800 triangles a statue. With the fragment loaded,
+  `etFigure` draws a closed-eyed `stand`, `folded` or any of those poses as a statue (picked by seed, `o.sex` to hold
+  to one), its headdress set on its own head (`etHeaddressGeo` in the statue's head frame); `seat`, `lintel`, open
+  eyes and `style: 'faceted'` stay the generator's figure. The sample `et_sample_statue_poses` stands the nine poses.
 - **The sheet's statuary row:** fifty heads by rank (three open-eyed, three veiled), the figures in the four poses, the
   door masks. `verify.py --assert` `closed-eyes`: open-eyed faces under a tenth (3 of 64).
 - **The Sanctum** (`kits/ancients/targets/sanctum`) reads the generator in place: twelve instanced variants, a head's
@@ -179,3 +193,21 @@ Next: the capital's page (PLAN.md section 8) as its own plan; the second pass (K
 The owner: "remove all dark voids and make all windows, doors and portals actual doors or windows that have transparency". The page loads `core/door` (KDOOR, KGLASS, KDOORHOST) and the engine draws it (`core/engine/36o-open.js`: `svLeaf`, `svDoorway`, `svPane`, `svRoom`). A door leaf is a KDOOR record with a stable id (`<def key>.<placement>.d<n>`), shut unless the builder drew it standing open; **E** opens or shuts the one within reach (walking or flying), and `KDOOR.open(id, {by: 'npc'})` does the same for a quest or an NPC. A door on a body with nothing behind it is locked. `_api.openings()`, `_api.doorExport()` and `_api.doorState()` are on the probe. Where the page has `core/walk`, each door's doorway is blocked while it is shut and clear while open (`KDOOR.walk`), and any wall box standing in an unlocked doorway is switched off (`svOpenWalk`).
 
 What it changed here: `etWall` hangs each door as a leaf in the wall's middle that opens into the room (locked on a facade over a solid pier bundle: `o.solid`), its glass is KGLASS (`clear`, `lit`, the Deco steel grid over `smoked`), an unglazed poor window is a clear hole (a room card on a solid facade); glazed lancets and the oculus are glass over the room card; the civic doors are bronze double leaves (locked on the pier bundles; the Registry's opens, its front wall now cut for it); the fort's tower doors are locked and their slits room cards. The onyx and alabaster lights stay stone (they are the State's lights, not voids).
+
+## The Order of Historians at Lux (HM-16; core/hall, 2026-12-07)
+
+`python3 tools/build.py kits/eternian --chapters` writes `dist/eternian-chapters.html` (manifest `build-manifest-chapters.json`;
+the kit's sheet `dist/eternian.html` and the modular page are unchanged): the Order's chapterhouse at Lux
+(`core/hall/PLAN-CHAPTERHOUSES.md`, the row HM-16), core/hall's record (`KHALL.chapter`, node HM-16, seed 39311) drawn by
+`KHALL.drawChapter` through the core/engine adapter (`core/hall/host/90-hall-engine-chapter.js`, `hceDraw`) in Lux's dress
+(`extra/chapter/73-et-hall-chapter.js`: `ETHALL`, the kit's spec on core/hall; `etHcDress`; the def `et_hall_chapter`, seed
+39301). Muted, as the plan asks: no tower (the whisper cell sealed in a plain block, no bell frame: `D.noTower`), no band
+(`D.noBand`), no glyph panels, banners or blue plaques (`D.noGlyphs`): the gate keeps its parabolic curve between dark stone
+pylons, and the drum, in the Historians' house's pale brick under a grey tile cone and lantern. Dressed block walls on dark
+stone plinths, grey tile hips with their rolls (`etHip`), lancets (`etLancet`) for windows, the pool a grey stone basin, the
+Censorate's sentry box outside the gate. `et_historians_house` (`src/63-et-faith.js`) is unchanged; the chapters page lays it
+out beside the chapter. The files are in `extra/chapter/`, not `extra/`, because `--modular` reads every `extra/*.js`. Variants:
+whole, ground cut, upper cut (the Order's Oidong pieces placed with FURNISH; the page bundles `oidong`). The page's one row is
+`extra/chapter/89-et-chapter-rows.js`. `python3 verify.py dist/eternian-chapters.html --assert` runs the kit's checks less those
+that need the whole sheet (every def placed, the statues' eyes and poses) and the halls' own (`kits/iziz-vernacular/hall_verify.py`,
+chapters mode).

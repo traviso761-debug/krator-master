@@ -924,6 +924,9 @@ func _build_ui() -> void:
 	ui.btn_builds.tooltip_text = "Show / hide settlement pins, wayhouses, stops & landforms"
 	ui.btn_ride.text = "Ride Route (R)"
 	ui.btn_ride.tooltip_text = "Autopilot along nearest Catch-Bowl highway or graben trail"
+	# the scene's own keys (it handles them itself: handle_key false), clickable in the Shortcuts menu too
+	ui.register_shortcut("cb_interact", "Settlement & Simulation", "Interact with the nearest node", "E", KEY_E, _interact_nearest, false, false)
+	ui.register_shortcut("cb_traffic_pause", "Settlement & Simulation", "Stop / start the traffic", "Space", KEY_SPACE, _toggle_traffic_pause, false, false)
 
 	# Add Catch-Bowl specific layer pills onto Row 4 (Routes, Bores, Outlaws, Shimmer)
 	var r_lay := ui.btn_map.get_parent() as HBoxContainer
@@ -1674,10 +1677,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif kc == KEY_R:
 			_toggle_ride_route()
 		elif kc == KEY_E and network != null:
-			var v_pos := walker_pos if walk_mode else cam.global_position
-			var f_vec := -cam.global_transform.basis.z
-			var f_xz := Vector2(f_vec.x, f_vec.z).normalized() if Vector2(f_vec.x, f_vec.z).length_squared() > 1e-4 else Vector2.ZERO
-			network.interact_nearest(v_pos, f_xz, ui)
+			_interact_nearest()
 		elif kc == KEY_U and network != null and network.under_routes_node != null:
 			network.under_routes_node.visible = not network.under_routes_node.visible
 			if _btn_bores != null:
@@ -1687,13 +1687,29 @@ func _unhandled_input(e: InputEvent) -> void:
 			if _btn_outlaws != null:
 				_btn_outlaws.button_pressed = network.outlaws_node.visible
 		elif kc == KEY_SPACE and network != null:
-			network.paused = not network.paused
+			_toggle_traffic_pause()
 		elif kc == KEY_BRACKETLEFT:
 			minute = fposmod(minute - 30.0, 1440.0 * 365.0)
 			_update_sky_clock(0.0)
 		elif kc == KEY_BRACKETRIGHT:
 			minute = fposmod(minute + 30.0, 1440.0 * 365.0)
 			_update_sky_clock(0.0)
+
+
+## E (and the Shortcuts menu): the nearest network node ahead is dealt with
+func _interact_nearest() -> void:
+	if network == null:
+		return
+	var v_pos := walker_pos if walk_mode else cam.global_position
+	var f_vec := -cam.global_transform.basis.z
+	var f_xz := Vector2(f_vec.x, f_vec.z).normalized() if Vector2(f_vec.x, f_vec.z).length_squared() > 1e-4 else Vector2.ZERO
+	network.interact_nearest(v_pos, f_xz, ui)
+
+
+## Space (and the Shortcuts menu): the traffic network's simulation stopped or started
+func _toggle_traffic_pause() -> void:
+	if network != null:
+		network.paused = not network.paused
 
 
 func _update_sky_clock(dt: float) -> void:

@@ -1,0 +1,152 @@
+{
+ "pages": {
+  "kits/ancients/dist/arckibuz.html ancients": {
+   "door:into a wall": 25,
+   "door:not opened": 72,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 6,
+   "piece:over a void": 0,
+   "reach": 1080,
+   "sparse": 577,
+   "unfurnished": 0
+  },
+  "kits/cascade/dist/cascade.html cascade": {
+   "door:into a wall": 0,
+   "door:not opened": 525,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 945,
+   "piece:over a void": 0,
+   "unfurnished": 44
+  },
+  "kits/marr/dist/marr-kit.html vassal-palace": {
+   "door:into a wall": 8,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 20,
+   "piece:over a void": 0,
+   "reach": 2,
+   "sparse": 0,
+   "unfurnished": 1
+  },
+  "kits/pylon/dist/pylon.html vassal-palace": {
+   "door:into a wall": 1,
+   "door:not opened": 5,
+   "door:onto no room": 2,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 2,
+   "sparse": 0,
+   "unfurnished": 1
+  },
+  "kits/talia/dist/talia.html vassal-palace": {
+   "door:into a wall": 6,
+   "door:not opened": 8,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 4,
+   "sparse": 0,
+   "unfurnished": 1
+  },
+  "settlements/azure-dream/dist/azure-dream.html azure-dream": {
+   "door:into a wall": 80,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 1,
+   "piece:over a void": 10,
+   "unfurnished": 0
+  },
+  "settlements/beacon/dist/beacon.html beacon": {
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "unfurnished": 0
+  },
+  "settlements/drum/dist/drum.html drum --skip-units ^(arcology|forest_ring_arcology)$": {
+   "door:into a wall": 450,
+   "door:not opened": 743,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 142,
+   "piece:over a void": 565,
+   "unfurnished": 12
+  },
+  "settlements/flashing-eye/dist/flashing-eye.html flashing-eye": {
+   "door:into a wall": 38,
+   "door:not opened": 4,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 6,
+   "piece:over a void": 0,
+   "unfurnished": 1
+  },
+  "settlements/iziz/dist/iziz-palace.html iziz-palace": {
+   "door:into a wall": 13,
+   "door:not opened": 10,
+   "door:onto no room": 13,
+   "door:wrong room": 1,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "unfurnished": 3
+  },
+  "settlements/iziz/dist/iziz-vernacular.html vassal-palace": {
+   "door:into a wall": 1,
+   "door:not opened": 3,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 1,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "settlements/longsong/dist/longsong.html longsong": {
+   "door:into a wall": 49,
+   "door:not opened": 18,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 3,
+   "piece:over a void": 10,
+   "unfurnished": 1
+  },
+  "settlements/tempest/dist/tempest.html tempest": {
+   "door:into a wall": 90,
+   "door:not opened": 3,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 7,
+   "unfurnished": 0
+  },
+  "settlements/voth/dist/voth-city.html voth": {
+   "door:into a wall": 1,
+   "door:not opened": 5135,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 8,
+   "piece:over a void": 0,
+   "reach": 3179,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "settlements/xanadu/dist/erewhon.html erewhon": {
+   "door:into a wall": 32,
+   "door:not opened": 208,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "unfurnished": 0
+  }
+ },
+ "what": "K4 (tools/asbuilt/FIX-PLANS.md plan 3): per page (its path, adapter and the nightly run's unit arguments), the gated as-built counts of the last accepted run (tools/asbuilt/asbuilt.py --assert <this file> --accept). A count may only fall: a run over any one fails the nightly. Seeded 2026-12-07 from the reviews' findings.json (the runs before K5 and the furnishing table): a kind missing here (reach and sparse, newer than those runs) only warns until a run is accepted."
+}

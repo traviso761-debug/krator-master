@@ -3,6 +3,7 @@
  "runs": {
   "build.py": {
    "inputs": {
+    "core/catalog/catalog.py": "5d4a79810193b831fc1c686c934990afd10ecb63b5a55d05e0f3d7dd4c84d88a",
     "core/catalog/files.json": "a400e7bf3e1197698d129db83964d883fd9ea2818173fe7df3c7d1b4a054d72f",
     "core/catalog/inspector.js": "7f556b17e88d5f2b05c330acfb199ea551c55fb4542631f7e057e595294987c0",
     "core/catalog/krator-asset-engine.js": "857d45d9a71f62c958eb29dbe273d572b9e8262669c29f9f0433675451e2139d",
@@ -81,11 +82,12 @@
     "kits/beast-riders/towns/girder-ports.js": "8b218d26d03ac965fc77e9480959b629bca4f86223abc85a67acf1849825a775",
     "kits/beast-riders/towns/hook.js": "a922d389ad237ba5d9bf2c9f1fbb26e30755910eed32675c59c93e241b7863ca",
     "kits/beast-riders/towns/mavs-ports.js": "5e372ea147014cfb1a44563adeed3c02ab1a992f6cd9d7ecc9a9c96a7e5f19b9",
+    "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-beast-rider.js": "72f7b740df7f240df88c7ab8662b419fb1463742f5558dc50b30a1b847e598a9",
     "kits/catalog/krator-master-furniture-generic-fruit.js": "858ded98e076a6c6f96b5350718a514da4ecf5b161bcaed0805b837999b5dba5",
     "kits/catalog/krator-master-furniture-generic-goods.js": "1436ca9a4c6d8556cb1c6e1647150f5ec7f80c8ab0ded0ba54638805b6c750de",
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
-    "kits/catalog/krator-master-furniture-lizardmen.js": "4ba942e28afb0f58681967e7e7e438880ec2ada1a0696e825f1412da8d7bd21b",
+    "kits/catalog/krator-master-furniture-lizardmen.js": "bdcbc3c23b8f8d21e216a872d7dcd8c196616f69ced89a7480760222709ec69e",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
     "kits/catalog/src/92-hover.js": "caf2efd0b8e1c16d53f072e89f0cbc4382093bfc94178a3e0fcb06b73d4458dd",
     "kits/catalog/src/93-polygon.js": "999d4f1f1dcc7b8fcf5b48631b6365c4b117c670dfbc35156732a0e88f5be2e1",
@@ -146,7 +148,7 @@
     "kits/catalog/tex/horn.albedo.webp": "c23eb4c888923fbd2b823049f12bfc2d60f7e9b2ce2530450523a0e5edbf9766",
     "kits/catalog/tex/ivory.albedo.webp": "165cf20b95d6520d1c9d48a4a157f41c662e9674db872b81530e8a870f0398da",
     "kits/catalog/tex/jade.albedo.webp": "5a42fba0cfe8d176821fbace890128b86c535d75faafa5fc0f68581f9723ff3c",
-    "kits/catalog/tex/lacquer.albedo.webp": "ed64faea4be12d6551f7425a62ca78edd1a15f7d3bb76f3a08ff74114fa472af",
+    "kits/catalog/tex/lacquer.albedo.webp": "c9ae88214d1604187f933e3bea51d226f4071a953e106f6ff1ab30234e999ab2",
     "kits/catalog/tex/larch.albedo.webp": "835342100de6f5d3551ca646045166b34989a47c43caec57aac9a9193314464a",
     "kits/catalog/tex/leafy.albedo.webp": "169fc590740c86a24a321187a755aef98c66fc49acdef37bf2ef06ee445aac72",
     "kits/catalog/tex/leather.albedo.webp": "a3f729e92eacb33d42ddd14518aa3a11707fb008211e95cecdf4e8533c8f2832",
@@ -158,7 +160,7 @@
     "kits/catalog/tex/nacreB.albedo.webp": "70c2fb01450c6618f93fb8a7a86868cf3b0a9689eb575f76b6e78fd411f58b1b",
     "kits/catalog/tex/nacreC.albedo.webp": "0048931022493759326efb582cecde8d6748b45d225c759c3b7e024c7e2e1315",
     "kits/catalog/tex/obsidian.albedo.webp": "b34eec31f0b19b5cdfd943ff86a4c89bbc77a9a2bfdc3f91cb70819556e0d7a4",
-    "kits/catalog/tex/pack.json": "e7d84f919ff766c528b3ff1dfe6517c5f90f24880b5786e3be3c9a3bdbf09750",
+    "kits/catalog/tex/pack.json": "22df879f97c4e7e500bb6a9e6276f0ac7a43de6ce2ac943cf164e6fcb54df152",
     "kits/catalog/tex/paint.albedo.webp": "aed4efbd44767b230e415f97054f57988465edb44b30a681c0c892e4070653de",
     "kits/catalog/tex/paper.albedo.webp": "cd50cdfaa07ba25c92904845db9fbfc88555ff494a200cb31be38e8ef96edf67",
     "kits/catalog/tex/pewter.albedo.webp": "a67fbeb723ff64e2bb76875d7f133c143227ddd24ad0c97fb29cb7e8625ad938",
@@ -206,16 +208,17 @@
     "kits/catalog/tex/wood.albedo.webp": "bdf1af0b681f77edfadda2ac8e991cbd0b9bb44a8abf65a1a17690da70e7112c",
     "kits/catalog/tex/wool.albedo.webp": "b26c999cf6e2bfb817b17cf9bb0e3b27486624b8fcdaac6d275ef1e6658a37d3",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
+    "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/beast-rider.js": "1559bb1aedcf376198311253e3508292bb1878f6bf10e3f5b86b0173497ab2bd",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
+    "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "f73ae629f044ed76c431f2a365b9591c677d1fdc68be044a7c4c8c22884d9c5d",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "settlements/girder/src/05-palette.js": "d22613e62761dd7234e355a6efd516e114a44c57dd8f31c94b10e0e7e1f8820c",
@@ -347,28 +350,30 @@
     "settlements/mavs-refuge/tex/wall.albedo.webp": "6720ad26b3a53004c4fde80615b23f94188e6d6dc8c5153688169747f972e048",
     "settlements/mavs-refuge/tex/wall.normal.webp": "10538c0561a575ac090eeb9b12658116d7f9a698f4ef2c179e456da435b1f95f",
     "settlements/mavs-refuge/tex/wall.rough.webp": "7b7d15580f9a3172b41867c437c4414b07578e2c381a2a1b19c0c60f65d9d201",
+    "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
+    "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/beast-riders": "f78ab58712105979407856b2ef6f0da0fb1983992707f7d6f33bc3322fcfce42",
     "kits/beast-riders/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/beast-riders/src": "412f8a15ae820ba9e10cfed89956d42d93a8ebe49f6460674b51399764284bc8",
-    "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
-    "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
+    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/beast-riders/build-manifest.json": "1ed4ad3178e66691a7ff144cb603d810a02a880b8699707d27c33d104c97443c",
-    "kits/beast-riders/dist/beast-riders.html": "4ddaa64474398572f50e29da7c63fedc1ef6ca9fa872e5cb34924cfa84dc4842",
+    "kits/beast-riders/build-manifest.json": "31118291a6055cb4866288279314d77232a39271e53fde32edc6614085a169f3",
+    "kits/beast-riders/dist/beast-riders.html": "5936eeae313480002fa59258e8c9c2c7e43c302fca760b5fbace55b264ff9c6a",
     "kits/beast-riders/dist/beast-riders.tex.brtowns.js": "2a68650bfffc0fa100f0b3601197dbcee5d06096eb41bc91644344bd9d41f8fd",
-    "kits/beast-riders/dist/beast-riders.tex.kftex.js": "7564e87e1450164b5fd3aa4ac0c2774f82c05b183f312357aec89bf642b1696f"
+    "kits/beast-riders/dist/beast-riders.tex.kftex.js": "07c6a2c8906310a22f9179b70313b8633a89f2ad285685a0e707ba14b2816f4a"
    },
    "outputs_raw": {
-    "kits/beast-riders/build-manifest.json": "1ed4ad3178e66691a7ff144cb603d810a02a880b8699707d27c33d104c97443c",
-    "kits/beast-riders/dist/beast-riders.html": "4ddaa64474398572f50e29da7c63fedc1ef6ca9fa872e5cb34924cfa84dc4842",
+    "kits/beast-riders/build-manifest.json": "31118291a6055cb4866288279314d77232a39271e53fde32edc6614085a169f3",
+    "kits/beast-riders/dist/beast-riders.html": "5936eeae313480002fa59258e8c9c2c7e43c302fca760b5fbace55b264ff9c6a",
     "kits/beast-riders/dist/beast-riders.tex.brtowns.js": "2a68650bfffc0fa100f0b3601197dbcee5d06096eb41bc91644344bd9d41f8fd",
-    "kits/beast-riders/dist/beast-riders.tex.kftex.js": "7564e87e1450164b5fd3aa4ac0c2774f82c05b183f312357aec89bf642b1696f"
+    "kits/beast-riders/dist/beast-riders.tex.kftex.js": "07c6a2c8906310a22f9179b70313b8633a89f2ad285685a0e707ba14b2816f4a"
    }
   }
  }

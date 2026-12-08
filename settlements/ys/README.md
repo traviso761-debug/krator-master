@@ -16,6 +16,21 @@ target takes the one fragment, `build.py` `TARGET_CORE_FILES`). Its placement di
 record's hash and the refusals' the same before and after). Ys's method is core/city's `frontage-courts` strategy
 for other cities; Ys keeps its own blocks, boxes, clash rule and kit audit.
 
+**The Order's chapterhouse on core/hall** (2026-12-07; `core/hall/PLAN-CHAPTERHOUSES.md`, HM-17b, step C4): `ys_hall_chapter`
+on the kit sheet (`targets/kit/87hr-ys-hall-record.js`, `YSHALL`, a `KHALL.spec`; `87hs-ys-halls.js`, the dress, a `VERN.def`;
+`89zh-ys-chapter.js` places it) is the reef-scriptorium of sixty monks in the Order's common form, drawn by the Iziz Vernacular's
+chapter drawer (`kits/iziz-vernacular/extra/87hc`, `vncDraw`, read in place with the hall drawer 87ha and the halls' furnishing pass
+94h; core/hall and core/modhouse read in place: `build.py` `TARGET_EXTRA`) in Ys's dress: calcareous shell ranges on a barnacled
+socle under shell barrel vaults set with glass lenses, a porous skin of lipped round windows in nacre rings, a nacre inlay band, the
+drum hall a conch body (two helical ribs) grown on an Ancient host (board-formed concrete fins round its foot), nacre inlay on the
+pylons, a scallop fan over the parabolic gate, the forecourt's pool a tide pool (barnacled boulders on a coping of the Order's blue
+mosaic, anemones), and the tower an urchin spire (a violet nacre test bristling with bone spines under the bell and its aerial).
+Whole, cut at the ground and cut at the upper storey, in a row of its own north of the furniture row (no site of the sheet moved).
+The kit page bundles the catalog's `hykkousoi` and `oidong` pieces (the Order's benches and console in the cuts). It is not the
+city's `port_order_chapterhouse` (the vendored port), which stays until C5. Views: `Order chapterhouse on core-hall — whole and
+cuts`, `— gate`, `— three quarter`, `— tower`, `— ground cut above`, `— upper cut above`. Checks: `verify.py dist/kit.html --assert`
+runs `hall-records`, `hall-layouts` and `chapterhouses` (`kits/iziz-vernacular/hall_verify.py`) on the kit page.
+
 ```
 python3 build.py                                    # every target under targets/ -> dist/<name>.html (city -> dist/ys.html)
 python3 build.py --vendor-check                     # what is read in place (every vendored fragment but the adapted), the adapted copies' drift

@@ -66,3 +66,22 @@ mode is a pass in `targets/sheet/` that sets `VERN.interiors`, takes `kits/inter
 that open onto a planned room; the doors are already KDOOR records with core/walk blocks handed to core/door's host, and
 `KDOOR.clearDoorways` (`95-vsheet-doors.js`) already opens a room wall standing in a doorway. The `doors` assert expects every
 door locked: an interiors mode must relax it to "locked unless a room is behind it".
+
+**Guild halls and mercenary halls** (2026-12-07; `core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, step H3): `python3 build.py --halls` writes
+`dist/iziz-vernacular-halls.html`, `python3 verify.py dist/iziz-vernacular-halls.html --assert` checks it (`hall_verify.py`). `extra/87hr-iz-hall-record.js`
+is `IZHALL`, the kit's spec on `core/hall` (`[G data]`: `IZHALL.hall({kind, trade, rank | tradition | bourse, seed, reuse})`, `validate`, `text`,
+`layout`, `lights`); `extra/87hs-iz-halls.js` is its dress (sand plaster, orange stone, copper or thatch) and the defs `vern_hall_lodge`, `_town`,
+`_great`, `_company`, and the two halls in Ancient shells, `vern_hall_watch` (the hiring bourse, or with `o.kind: 'company'` the Watch's own company
+hall, in the police station) and `vern_hall_reliquary` (the Salvagers' hall in the laboratory); `o.cut` `ground`, `upper` or `top` opens a floor.
+`extra/87hc-vnc-chapter-draw.js` is `vncDraw`, the Order of Historians' chapterhouse (core/hall's `chapter` frame) for every kit on this layer; the page
+shows Iziz's (`vern_hall_chapter`, HM-11) solid and cut. `extra/87ha-vnh-hall-draw.js` is `vnhDraw`, the hall drawer for **every kit on this helper layer** (a kit gives a dress; the Republic's page reads
+it in place), with `91v` (the views) and `94h` (the furnishing pass). The shells are drawn to their measure (`KHALL.SHELLS`), not with the Ancients
+kit's pieces: those are Iziz's (`settlements/iziz/src/77-anc-guilds.js`). The kit's fixed halls stay (`vern_farmers_guild`,
+`vern_beast_hunters_guild`, `vern_barracks`, `vern_mustering_ground`). The sheet and the `vernacular.py` list do not take any of this, so no page
+that takes the kit changed; the files are `87*` because `tools/kit_pack.py` takes every `extra/88*.js` into the kit's Godot pack, and the halls are
+not in the packs yet (H5).
+
+**The auto bodies' door search** (`src/69e6-vern-autobody.js`, the 2026-12-07 as-built checks). A door whose room line lay inside
+the face found no face: the fix on `claude/asbuilt-checks-d324df` (cd8c294ce, not on `main` yet) searches outward along the
+normal, 0.2 to 1 m. One door remains on Blakhed: `xa_temple`'s door is "on no hollow face". Highlands, Dalab and Ys check their
+copies against this kit: re-vendor once it lands.

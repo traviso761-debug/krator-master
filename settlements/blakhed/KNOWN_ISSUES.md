@@ -16,3 +16,16 @@
 - **Open-world West Rift cut (step B0):** Blakhed's pin (`441,1400`) and the Stairhead (`24 km` downstream) await the West Rift open-world region cut in `openworld/SITES.json`. On Scale Model `5.1`, `src/69bm-bk-ground.js` shifts `r116` vertex `440.2,1399.5` within its own `2 km` cell to `440.8,1399.8` so the Blak Riba passes `~0.6 km` north-west of the Market.
 - **Rigged characters & fauna:** Stand-in citizens and box-fauna have been removed; rigged `core/charactermodels` citizens (Fellgangs, Travellers, Kradz, Wildcat, Dalab, Xanadui) and rigged `kits/fauna` stock (pack-ponies, herd beasts, Dalab pack-lizards) belong to a dedicated character/fauna rigging pass.
 - **Owner questions (`PLAN.md` section 0):** Naming the rim's herd beasts (folds and pens are drawn empty) and the north-rim Chimes Riba crossing form (off-page route record).
+
+## The Order's chapterhouse (HM-18; `build.py --chapter`, 2026-12-07)
+
+- **Not placed in the town.** The chapter is on its own sheet page (`dist/blakhed-chapter.html`, the Vernacular's kit sheet); the
+  rim priory's site on the rim above the town is core/city's step C5 (core/hall PLAN-CHAPTERHOUSES.md section 4).
+- **The stone-slab cone is laid over the drawer's.** `vncDraw` takes a colour for the cone (`D.cone`, slate here) but not an item,
+  so the dress's court hook lays a slab cone (`bkcCone`, the Tungang pack's basalt) 0.15 m proud of it, with three drip courses
+  (`extra/87hs-bk-halls.js`). The drum's lantern cap is the drawer's cone in slate.
+- **The ice house is the frame's room** (the front range, beside the passage: the desks for the Labyrinth reports); the ice itself
+  is in a corbelled, turfed store drawn by the dress east of the forecourt, outside the record (registered as `the ice store`).
+- **The tower's slits are dark boxes** (`vDarkB`): the sheet's doors check reports them as 12 dark voids (they are not openings).
+- **The porter's lodge's plinth** (the drawer's, 0.15 m proud) shows at the foot of the wind-break wall outside, as on every chapter.
+

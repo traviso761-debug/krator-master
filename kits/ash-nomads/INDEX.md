@@ -29,7 +29,6 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `44-al-large.js` | 7 |  |
 | `46-ac-chief.js` | 7 |  |
 | `48-at-trade.js` | 8 |  |
-| `56-sa-beasts.js` | 8 |  |
 | `59-ah-pens.js` | 4 |  |
 | `60-an-trades.js` | 5 | = (2) |
 | `89-rows.js` | <1 |  |

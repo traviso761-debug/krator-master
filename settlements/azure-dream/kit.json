@@ -10,6 +10,7 @@
   "kits/qiblai/src"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "core/sched/20-core-sched.js",
   "kits/crops/src/10-crop-core.js",
   "kits/crops/src/20-crop-records.js",
@@ -140,6 +141,7 @@
  "packSide": true,
  "packFrom": "kits/qiblai",
  "deterministic": [
+  "10-core-modhouse.js",
   "20-core-walk.js",
   "20-core-sched.js",
   "10-crop-core.js",

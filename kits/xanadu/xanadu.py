@@ -38,6 +38,11 @@ CITADEL = ['78l-xa-moorish-data.js', '78m-xa-moorish.js', '78n-xa-citadel.js']
 SCRAP = ['87s-xs-mat.js', '87t-xs-helpers.js', '87u-xs-build.js', '87v-xs-poor.js']
 EXTRA = os.path.join(HERE, 'extra')
 SCRAP_MOD = ['88s-xs-mod-record.js', '88t-xs-mod-parts.js', '88u-xs-mod-houses.js']
+# the Prismatic Orders' statues and their roadside shrines (extra/, opt-in: settlements/xanadu/statues/STATUES.md): 77a the packed statues
+# ([G data], 823 KB), 77b the image drawn (xnStatue) and the shrines (xa_shrine_*). Not in the sheet nor in kit_bundle (Longsong):
+# a page names them. Erewhon's and the kit's settlement page take both; the temples page (build.py --temples) takes both for
+# the grand sanctums' cult images. In settlements/xanadu/src until 2026-12-07 (a kit may not read a settlement)
+STATUES = ['77a-xa-statue-cast.js', '77b-xa-shrines.js']
 # what the kit draws through, by name, and where each now lives
 ANCIENTS_CORE = ['10-core.js', '12-stats.js', '30-kit.js', '32-surfaces.js', '34-kitdefs.js', '36-decor.js', '38-helpers2.js',
                  '50-registry.js', '54-mat-concrete.js', '69-mat-salvage.js']          # kits/ancients/src

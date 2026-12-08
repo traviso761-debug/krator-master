@@ -273,6 +273,17 @@
     function exempt(P, Q, pairedHost) {      /* a seat and the table it is drawn up to ignore each other's clearance */
       return pairedHost && pairedHost === Q;
     }
+    /* the lowest the room's vaulted ceiling comes over a footprint: its corners, mid-sides and centre */
+    function vaultLow(fp) {
+      const C = G.corners(fp);
+      let lo = 1e9, cx = 0, cz = 0;
+      for (let i = 0; i < C.length; i++) {
+        const a = C[i], b = C[(i + 1) % C.length];
+        lo = Math.min(lo, IX.ceilAt(room, a[0], a[1]), IX.ceilAt(room, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+        cx += a[0] / C.length; cz += a[1] / C.length;
+      }
+      return Math.min(lo, IX.ceilAt(room, cx, cz));
+    }
     function geomOK(P, x, z, ry, hostQ, pairedHost) {
       const fp = G.rect(x, z, ry, P.w, P.d), layer = layerOf(P);
       if (layer === 'surface') {
@@ -281,10 +292,13 @@
         for (const c of G.corners(fp)) if (!G.containsPt(top, c[0], c[1])) return null;
         for (const Q of placed) if (Q.layer === 'surface' && Q.host === hostQ.id && G.overlap(fp, Q.fp, EPS)) return null;
         if (hostQ.top + P.h > room.y + room.h - 0.02) return null;
+        if (room.vault && hostQ.top + P.h > vaultLow(fp) - 0.02) return null;
         return { fp: fp, zones: [] };
       }
       if (!G.rectInPoly(room.poly, fp, 0.02)) return null;
       if (P.h > room.h - 0.02) return null;
+      /* under a vault (20-rooms IX.ceilAt): a standing piece's top clears the ceiling over its whole footprint */
+      if (room.vault && layer !== 'ceiling' && room.y + P.h > vaultLow(fp) - 0.02) return null;
       if (layer === 'ceiling') {
         for (const Q of placed) {
           if (Q.layer === 'ceiling' && G.overlap(fp, Q.fp, EPS)) return null;
@@ -558,7 +572,9 @@
     const placements = furn.map(function (Q, i) {
       const P = Q.P;
       const hostQ = Q.host ? placed.filter(function (H) { return H.id === Q.host; })[0] : null;
-      const y = catalog.anchorY(P.key, P.variant, { floorY: room.y, surfaceY: hostQ ? hostQ.top : null, ceilingY: room.y + room.h });
+      /* under a vault a hung piece hangs from the lowest the ceiling comes over it */
+      const cY = room.vault && Q.layer === 'ceiling' ? vaultLow(Q.fp) : room.y + room.h;
+      const y = catalog.anchorY(P.key, P.variant, { floorY: room.y, surfaceY: hostQ ? hostQ.top : null, ceilingY: cY });
       const p = { id: Q.id, key: P.key, variant: P.variant, seed: 1 + ((seed + i * 7919) % 99991), x: Q.x, z: Q.z, ry: Q.ry, y: R3(y),
         anchor: P.anchor, type: P.type, role: Q.role, catRole: P.desc.role || null, culture: P.culture, need: Q.need || null, host: Q.host,
         w: R3(P.w), d: R3(P.d), h: R3(P.h), clearance: P.clear };
