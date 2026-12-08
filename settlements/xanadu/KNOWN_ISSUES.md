@@ -145,6 +145,16 @@ first. Xanadu re-hooks them (`xUVKey`, 71-xa-mat.js); the vendored file is left 
 building the hook with `Function()` or by setting `mat.customProgramCacheKey=()=>'wuv'+K` (and carrying it across
 the clone in `kbake`).
 
+## The modular page (2026-12-07)
+
+- **Size:** `dist/xanadu-modular.html` reached 15.6 MB of its 16 MB cap. Its furniture detail maps (2.35 MB) now load beside it,
+  `xanadu-modular.tex.catalog-furniture.js` (`build.py` `virtual_bodies(side=...)`, the modular target only): 14.0 MB. The decal
+  pictures (the hangings and tapestries, 5.8 MB) are still inline; `kits/catalog/furniture_bundle.py` has no side option for
+  them, and it reaches every furnished build.
+- **The black band under the horizon** (open): the haze sky's shader takes `pow(h,.6)` of a negative `h` just below the
+  horizon, NaN drawn black, seen where the 3.2 km ground ends short of the horizon. One line in `src/90-scene.js`, but it
+  reaches 23 builds: `TODO.md`, "Ride along with the next all-builds rebuild".
+
 ## Load time (2026-11-11, the load-time pass)
 Erewhon on the RTX 5060, back to back: ready in 15.9 s before, 13.8 s after. Nothing moved: 3,325 of 3,327 drawn objects
 hash the same, and the streets, doors, roads and counts match. The two that differ are an unnamed basic-material pair whose

@@ -111,7 +111,11 @@ process.stdout.write(JSON.stringify(out));
 # --pack <glb>: each room of an item the pack holds (its key#0 prototype) is probed from its middle, 1.2 m over its floor:
 # four horizontal rays (+x, -x, +z, -z) count the prototype's triangles they cross. Inside a hollow building a ray leaves
 # through a wall's two faces (an even count); inside a solid mass it crosses one face (odd). A room is "open" when no more
-# than one ray is odd (a stray roof edge or an awning). An item is "hollow" in that pack when every room is open: a Godot
+# than one ray is odd (a stray roof edge or an awning), or when no more than one ray's FIRST crossing is a back face (the ray
+# leaving a mass it started inside; a ray that meets a front face first starts in the open): a single plane inside a wall's
+# thickness (a blind window's plaster back between the wall's two faces) makes the count odd though the room is open
+# (xa_rich_c's and xa_house_turk_a's upper rooms, 2026-12-07). Over the Xanadu and Qiblai packs the facing test agreed with
+# every room the count called open. An item is "hollow" in that pack when every room is open: a Godot
 # town gives such a lot its walls, floors and stairs as colliders and furnishes its rooms; any other keeps its solid box.
 SCREEN = re.compile(r'jali|glass|glaze', re.I)
 
@@ -182,7 +186,11 @@ def probe_pack(items, glb_path):
         q = np.cross(s, e1)
         v = np.einsum('j,ij->i', d, q) * inv
         t = np.einsum('ij,ij->i', e2, q) * inv
-        return int(np.sum(ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6))) % 2
+        h = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
+        if not h.any():
+            return 0, False
+        i = np.nonzero(h)[0][np.argmin(t[h])]
+        return int(h.sum()) % 2, float(np.dot(np.cross(e1[i], e2[i]), d)) > 0
 
     names = {n.get('name', ''): i for i, n in enumerate(G['nodes'])}
     dirs = [np.array(d, float) for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1))]
@@ -198,7 +206,8 @@ def probe_pack(items, glb_path):
         for R in it['rooms']:
             x0, z0, x1, z1 = R['box']
             o = (m0 @ np.array([(x0 + x1) / 2, R['y'] + 1.2, (z0 + z1) / 2, 1.0]))[:3]
-            R['open'] = sum(odd(T, o, d) for d in dirs) <= 1
+            rays = [odd(T, o, d) for d in dirs]
+            R['open'] = sum(r[0] for r in rays) <= 1 or sum(r[1] for r in rays) <= 1
             n_open += R['open']
         it['hollow'] = n_open == len(it['rooms'])
         probed[key] = (n_open, len(it['rooms']))

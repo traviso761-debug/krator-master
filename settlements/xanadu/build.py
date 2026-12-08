@@ -120,7 +120,7 @@ FURN_CULTURES = ['xanadu', 'iziz', 'generic', 'scrap']
 VIRTUAL = {'69d-furniture-bundle.js'}
 
 
-def virtual_bodies(more_sets=()):
+def virtual_bodies(more_sets=(), side=None):
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle
@@ -129,7 +129,9 @@ def virtual_bodies(more_sets=()):
     # more_sets: a --kit page with no interiors of its own adds its kit.json "interiorSets" here (Stage 8 B9, 2026-11-24:
     # Kirstabal's 'xanadu-lake', which was kits/xanadu/src/87k1 read in place). Without them the bundle is what it was
     sets = ['xanadu', 'xanadu-citadel'] + [s for s in more_sets if s not in ('xanadu', 'xanadu-citadel')]
-    return {'69d-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES, tex=True, decals=True) + kit_bundle.bundle(sets)}
+    # side: the furniture's detail maps beside the page (xanadu-modular.tex.catalog-furniture.js), for the modular page near its
+    # cap (2026-12-07: 15.6 MB of 16); None, the bundle as before
+    return {'69d-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES, tex=True, decals=True, side=side) + kit_bundle.bundle(sets)}
 CORE_OPT = os.path.join(CORE, 'opt')   # opt-in shared fragments: a build takes only the ones it names
 # the material library (core/materials/record: KMAT, the loader and the in-place bind; not 24-tex-def.js, whose TEX
 # clashes with core/materials 20-textures.js): materials.json -> tools/textures/pack.py -> tex/ -> the GENERATED
@@ -405,7 +407,11 @@ def build_one(target, do_checks):
     # (89y, which 99-start.js reads) stays and runs on the kit's bundle, which comes first in the order
     own_ix = bool(KIT and target in KIT.get('interiors', []))
     # a kit with no interiors of its own at all ("interiors": [] or none) puts its "interiorSets" into Xanadu's bundle (69d)
-    vb = {} if own_ix else virtual_bodies((KIT.get('interiorSets') or []) if (KIT and not KIT.get('interiors')) else ())
+    # the pack beside the pages (xanadu.tex.xanadu.js), one file every page of the build shares; --inline-packs puts it back in
+    # each page (2026-10-14: the gallery outgrew an artifact with the pack in every page)
+    side = None if '--inline-packs' in sys.argv else {}
+    vb = {} if own_ix else virtual_bodies((KIT.get('interiorSets') or []) if (KIT and not KIT.get('interiors')) else (),
+                                          side=side if (not KIT and target == 'modular') else None)
     order = sorted(list(paths) + list(vb))
 
     bodies = dict(vb)
@@ -426,9 +432,6 @@ def build_one(target, do_checks):
         own = [p for p in paths.values() if os.path.abspath(p).startswith(os.path.abspath(KIT['dir'] if KIT else tdir) + os.sep)]
         _pp = page_pack.Page(os.path.join(DIST, TARGET_OUT[target]), own)
     _ex = (lambda key, d: _pp.exclude(key, d)) if _pp else (lambda key, d: ())
-    # the pack beside the pages (xanadu.tex.xanadu.js), one file every page of the build shares; --inline-packs puts it back in
-    # each page (2026-10-14: the gallery outgrew an artifact with the pack in every page)
-    side = None if '--inline-packs' in sys.argv else {}
     bodies[MATLIB_PACK] = matlib_pack.fragment(HERE, 'xanadu', side=side, exclude=_ex('xanadu', HERE))
     order = sorted(order + [MATLIB_PACK])
     # the pictures on the citadel's hangings (2026-11-17; citadel/FURNISHING.md): their own pack, KMAT.pack('xanadu-pics'), on the
