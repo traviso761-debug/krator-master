@@ -1,0 +1,70 @@
+{
+  "biome": "opalvalley",
+  "station": "riftmouth",
+  "page": "biomes/opalvalley/dist/opalvalley-riftmouth.html",
+  "box": [
+    592,
+    104,
+    1072,
+    584
+  ],
+  "hero_view": {
+    "name": "The Opal Cataract",
+    "pos": [
+      620,
+      60.9,
+      325.68
+    ],
+    "target": [
+      1500,
+      204.9,
+      364.28
+    ],
+    "agl": 25,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Opal Cataract",
+      "pos": [
+        620,
+        60.9,
+        325.68
+      ],
+      "target": [
+        1500,
+        204.9,
+        364.28
+      ],
+      "agl": 25,
+      "wet": false
+    },
+    {
+      "name": "The plunge pool",
+      "pos": [
+        836,
+        92.9,
+        520.67
+      ],
+      "target": [
+        1196,
+        28.92,
+        375.67
+      ],
+      "agl": 40,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 19,
+    "instances": 6777,
+    "buckets": 2,
+    "triangles": 12838,
+    "materials": 31,
+    "textures": 21,
+    "records": 28,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}

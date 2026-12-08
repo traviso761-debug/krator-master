@@ -8,6 +8,7 @@ render_mode cull_disabled, blend_mix, depth_draw_never, specular_disabled, shado
 #include "res://shaders/kcolour.gdshaderinc"
 
 uniform vec3 box_ext = vec3(14.0, 6.0, 14.0);
+uniform float opaline_mode = 0.0;
 
 varying float v_kind;      // 0 = glowing pollen/dew mote, 1 = curved silk blossom petal
 varying float v_fade;
@@ -50,8 +51,18 @@ void vertex() {
 	float box_edge = max(max(abs(rel.x) / box_ext.x, abs(rel.y) / box_ext.y), abs(rel.z) / box_ext.z);
 	v_fade = smoothstep(1.6, 3.8, dist) * (1.0 - smoothstep(0.70, 0.98, box_edge));
 
-	// Palette: warm golden/opalescent pollen motes, or lotus-rose / saffron-peach / orchid-lavender silk petals
-	if (v_kind < 0.5) {
+	// Palette: warm golden/opalescent pollen motes & silk petals (Xanadu), or peacock-cyan / amethyst / fire-opal silica prism-motes & nacre scales (Opal Valley)
+	if (opaline_mode > 0.5) {
+		if (v_kind < 0.5) {
+			v_tint = mix(vec3(0.44, 1.14, 1.22), vec3(1.18, 0.76, 0.36), smoothstep(0.20, 0.50, h0.x));
+		} else {
+			float pk_o = fract(h0.y * 3.7 + h1.x);
+			vec3 o_cyan = vec3(0.54, 1.12, 1.16);
+			vec3 o_violet = vec3(0.84, 0.56, 1.24);
+			vec3 o_fire = vec3(1.22, 0.64, 0.38);
+			v_tint = pk_o < 0.42 ? o_cyan : (pk_o < 0.74 ? o_violet : o_fire);
+		}
+	} else if (v_kind < 0.5) {
 		v_tint = mix(vec3(1.22, 0.94, 0.44), vec3(0.72, 0.98, 1.12), smoothstep(0.25, 0.50, h0.x));
 	} else {
 		float pk = fract(h0.y * 3.7 + h1.x);

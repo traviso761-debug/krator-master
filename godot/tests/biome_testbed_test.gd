@@ -13,7 +13,7 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
 	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong",
+	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong", "opalvalley",
 	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
 ]
 
@@ -235,6 +235,23 @@ func _check_testbed_scene_and_ecology() -> void:
 		ok("xanadu/%s populates extreme-climate flora across all 5 growth stages (seedling..veteran)" % xa_sid,
 			ok_xs and all5_xa and int(xstats.get("oriental_clusters", 0)) > 15,
 			"stages=%s, clusters=%d" % [str(xstg), int(xstats.get("oriental_clusters", 0))])
+
+	# 5b. Opal Valley stations (glacier periglacial moraines, middlebed opaline-sinter lakes, riftmouth cataract gorge) populate all 5 architectural growth stages
+	for ov_sid: String in ["glacier", "middlebed", "riftmouth"]:
+		var ok_ov := bool(tb.call("load_station", "opalvalley", ov_sid))
+		var opass: Node3D = tb.get("ov_station_pass")
+		var ostats: Dictionary = opass.get("last_stats") if opass != null else {}
+		var ostg: Dictionary = ostats.get("stages", {})
+		var all5_ov := (
+			int(ostg.get("seedling", 0)) > 0
+			and int(ostg.get("sapling", 0)) > 0
+			and int(ostg.get("juvenile", 0)) > 0
+			and int(ostg.get("mature", 0)) > 0
+			and int(ostg.get("veteran", 0)) > 0
+		)
+		ok("opalvalley/%s populates photonic & extreme-climate flora across all 5 growth stages (seedling..veteran)" % ov_sid,
+			ok_ov and all5_ov and int(ostats.get("opal_clusters", 0)) > 15,
+			"stages=%s, clusters=%d" % [str(ostg), int(ostats.get("opal_clusters", 0))])
 
 	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0

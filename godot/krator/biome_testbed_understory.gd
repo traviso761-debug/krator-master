@@ -250,8 +250,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	# alien acacias/carrot/bell trees in rift, lotus-trumpets in xanadu, canyon maples in ebadlands), NEVER crowd out the
 	# native exported flora inside the 480 m core box! Instead, place multi-stage cohorts in the outer transition belt
 	# around the core box (so FarTerrain seamlessly continues the stand and ecological cohort structure stays intact!).
-	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy"))
 	var bid_c: String = str(sampler.get("biome_id"))
+	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley"
 	var sid_c: String = str(sampler.get("station_id")) if sampler.get("station_id") != null else ""
 	var is_xa_ranges := (bid_c == "xanadu" and sid_c == "ranges")
 	var core_bx: Vector4 = sampler.get("core_box")
@@ -532,9 +532,11 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 
 	var bid: String = str(smp.get("biome_id"))
 	var stand: String = str(smp.get("stand_mode"))
-	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu), keep procedural understory subtle so native flora shines!
+	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
 		dens *= 0.34
+	elif bid == "opalvalley":
+		dens *= 0.28
 	var ox := floorf(cam_pos.x / 16.0) * 16.0
 	var oy := floorf(cam_pos.y / 16.0) * 16.0
 	var oz := floorf(cam_pos.z / 16.0) * 16.0
@@ -552,6 +554,8 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 			var wx := (float(i) + (SamplerScript.hash01(i, j, 1103) - 0.5) * 0.88) * u_step
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 1151) - 0.5) * 0.88) * u_step
 			if (wx - cam_pos.x) * (wx - cam_pos.x) + (wz - cam_pos.z) * (wz - cam_pos.z) > ur2:
+				continue
+			if bid == "opalvalley" and bool(smp.call("in_core_box", wx, wz, -10.0)):
 				continue
 			var gh: float = float(smp.call("terrain_h", wx, wz))
 			var wh: float = float(smp.call("water_h", wx, wz))

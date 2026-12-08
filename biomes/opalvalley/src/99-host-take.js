@@ -42,9 +42,12 @@ const FLOATS={'biome:oppad':1};   /* floating, not rooted */
 const ICE_ITEMS={'biome:serac':1};
 const HCHK={
  // the station's species placed (the kin and the kit's own)
- placed(st){const need=(GL?['cushions','tussock']:['tussock','ferns']).concat(SKEY==='middlebed'?['pads','chalices']:[]).concat(SKEY==='lowerbed'?['pads']:[]);
+ placed(st){const need=(GL?['cushions','tussock','cryospire']:['tussock','ferns']).concat(SKEY==='upperbed'?['cryospire']:[]).concat(SKEY==='middlebed'?['pads','chalices','sintercandelabra','nacrepagoda']:[]).concat(SKEY==='lowerbed'?['pads','sintercandelabra','nacrepagoda']:[]).concat(SKEY==='riftmouth'?['nacrepagoda']:[]);
   const zero=need.filter(k=>!(st&&st[k]>0));if(!GL&&!(st&&st.kin&&st.kin.trees>0))zero.push('kin trees');
   return{ok:!zero.length,detail:zero.length?'none: '+zero.join(', '):need.map(k=>k+' '+st[k]).join(', ')+(st.kin?', kin trees '+st.kin.trees:'')};},
+ stages(st){const ks=(st&&st.kin&&st.kin.stages)||{},os=(st&&st.ownStages)||{},names=['seedling','sapling','juvenile','mature','veteran'];
+  const tot={};names.forEach(n=>{tot[n]=(ks[n]==null?0:ks[n])+(os[n]==null?0:os[n]);});const miss=names.filter(n=>!(tot[n]>0));
+  return{ok:!miss.length,detail:miss.length?'missing stages '+miss.join(', '):names.map(n=>n+' '+tot[n]).join(', ')};},
  // the kin are Xanadu's species grown by Xanadu's own builders (the Rift's at the mouth): BIO.kin's record names its source; nothing of Xanadu copied
  kin(K,st){const keys=Object.keys(K);if(GL&&!keys.length)return{ok:true,detail:'no kin on the glacier station (by design: nothing grows on the ice, the moraines are Oidong\'s high country)'};const bad=keys.filter(k=>!K[k]||(K[k].kit!=='xanadu'&&K[k].kit!=='rift')),grown=keys.filter(k=>st&&st.kin&&st.kin[k]>0);
   return{ok:keys.length>0&&!bad.length&&grown.length>=Math.min(2,keys.length),detail:keys.length?keys.map(k=>k+' <- '+(K[k]?K[k].from:'?')+' x'+((st&&st.kin&&st.kin[k])||0)).join(', '):'no kin made'};},
@@ -80,6 +83,7 @@ const WATER_PT=()=>{if(LAKES.length){const x=(LAKES[0].x0+LAKES[0].x1)/2,z=axisZ
 const MATS=()=>{const s=new Set(Object.values(OPAL.M));scene.traverse(o=>{const m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(x=>s.add(x));});return[...s];};
 function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P=instPoints(),w=window._water||{};
  add('the station\'s species placed',HCHK.placed(window._station));
+ add('all five flora growth stages placed',HCHK.stages(window._station));
  add('the kin grown by their source kits\' builders (BIO.kin)',HCHK.kin(OPAL.KINS,window._station));
  add('nothing grows on the glacier\'s ice',HCHK.ice(P,ICE));
  add('nothing rooted under the water',HCHK.dry(P));
@@ -95,6 +99,7 @@ function hostChecks(){const R=[],add=(name,r)=>R.push(Object.assign({name},r)),P
  return R;}
 function hostNegatives(){const R=[],add=(name,r)=>R.push({name,failed:!r.ok,detail:r.detail});
  add('no tussock',HCHK.placed(Object.assign({},window._station,{tussock:0})));
+ add('a station missing seedlings',HCHK.stages({kin:{stages:{seedling:0,sapling:4,juvenile:6,mature:9,veteran:3}},ownStages:{seedling:0}}));
  add('a kin grown by this kit, not its source',HCHK.kin({fake:{kit:'opalvalley',from:'opalvalley.fake'}},{kin:{fake:3}}));
  add('a plant on the ice',HCHK.ice([[0,0,0,'biome:optuss']],()=>1));
  {const q=WATER_PT();add('a plant under the water',HCHK.dry([[q[0],q[1]-3,q[2],'biome:optuss']]));}
