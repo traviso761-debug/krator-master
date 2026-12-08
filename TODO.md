@@ -282,6 +282,13 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
   ground-floor doorway either, so making them hollow needs `xnDoorway`s under the arcade in `kits/xanadu/src/88c` (reaches
   217 pages) or the match widened in `kits/iziz-vernacular/src/69e6` (253 pages). Qiblai's `qb_gate_market`, `qb_hall_decree`
   and `qb_monastery` have rooms in solid blocks the same way. Re-export the packs and `tools/kit_rooms.py` after.
+- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
+  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
+  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
+  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
+  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
+  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
+  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
 - **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
   scopes, `kits/lizardmen/PLAN-MODULAR-HOUSES.md`, `kits/tungang/PLAN-MODULAR-HOUSES.md`): one line in
   `core/engine/91i-interiors.js` so a placed record's own set item (`rec.ix`, as Xanadu's 89y takes `G.userData.xmod.interior`)
