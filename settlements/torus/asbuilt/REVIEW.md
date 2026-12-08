@@ -1,5 +1,32 @@
 # Torus (Voth's vassal city), as built: review (2026-12-07)
 
+## Status after the fixes (2026-12-08, branch `claude/asbuilt-arcologies-f98e9e`)
+
+Rerun of the same tool (338f400b1, adapter `torus`, `--no-png`, `--skip-units '_arcology$'`) on the page built with the fixes;
+`FINDINGS.md` and `findings.json` here are that rerun.
+
+| finding | before | after |
+|---|---|---|
+| reach: cut off | 701 | 108 |
+| door: not opened | 363 | 22 |
+| door: into a wall | 241 | 85 |
+| piece over a void | 235 | 76 |
+| height: floor / no floor | 114 / 30 | 65 / 0 |
+| unfurnished: no record | 343 | 0 |
+
+- **Sections 0 and 1, doors: fixed for most** (`kits/post-apoc/src/91g-door-cut.js`, as Drum). The 108 still cut off are mostly
+  the buses (26), the wind sheds (20), the tank pods (19) and the shamans' domes (16).
+- **Section 5, the Crown's lowest band and the Wheel's sector 3: fixed.** The Wheel's decks and the Crown's rings are drawn from
+  the plan 0.08 m under it where 71c has no deck (`8bf-torus-arcology-3d.js`, `UNDER_RING`); no finding is left on a `wheel_*`
+  or `crown_*` room (30 "no floor", 25 "floor" and 17 pieces before).
+- **Section 5, the catwalks: still open.** 25 `barrel_catwalk` rooms (and 5 hoist landings, 4 tie galleries) read "drawn floor at
+  112 (mesh in ?), the record's at 111 (+1 m)". The catwalk slab itself is now drawn 0.05 m over the plan (landings 0.07,
+  was 0.18); the floor the tool finds is an unnamed mesh about 1 m over it, which nothing tags, so its builder is not known yet.
+  The build checks the slabs against the plan (`KBUILDCHECK['slabs-drawn']['torus-arcology']`): 479 slabs checked, 0 off by
+  more than 0.1 m, on the committed page. The as-built rerun above was taken before the landing, catwalk and tie-gallery
+  offsets were trimmed to 0.05-0.07 m; the 1 m finding is the unnamed mesh, which the trim does not touch.
+- **The named rooms (the owner's call): open**, untouched. Sections 3 and 4: open.
+
 `tools/asbuilt` (adapter `torus`) on `settlements/torus/dist/torus.html?interiors=1` (origin/main dfee8f43c): the interiors sets
 on the vernacular buildings; the arcology from its plan (`TORUS_STAGE4.arcology`, `src/34-torus-stage4-arcology.js`: a room
 record per walkable slab, linked by shared edges and stairs, the plan's pieces on the slab under them, a unit per level
