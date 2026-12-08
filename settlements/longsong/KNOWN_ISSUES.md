@@ -68,3 +68,23 @@
       (`has_tex`), the drawn ground through every sample including the last row and column, the stage, the 196 glows and
       the two still waters, each with a negative; all 46 pass. Godot's glTF import compresses the buckets' vertices to 16
       bits, which moves them by up to 7 mm (every case: `krator/world_import.gd` could turn it off if seams show).
+- [ ] **From the 2026-12-07 sweep** (`claude/longsong-drum-fill`; the blueprint fixer e68191cea; the village interiors aef597ca7;
+      none on `main` yet):
+      - **Verify fails two checks after the 12-06/07 merges**: wood and brick faces wound downward (57 % and 53 %), and
+        `colpaint` and `mural` packed but never sampled. Re-check after the Longsong merge (73fd04ab5) and its rebuild.
+      - **Seven rooms log "door has no walkable cell"** in the bake, the same on the fixer's branch, so older than the merges.
+      - **The Hall of Pillars' walker stops** (Godot `oidong_test` 100/101, link `W:base.k-1.pillars#0#2→#0#3`): 57a's 0.7 m
+        column fixture is smaller than 87's 0.84 m plinth, and the walker steps onto it. The fix makes a column's fixture 1.04 m
+        everywhere but the ward's posts (57a `colW`); rebuilding, not committed.
+      - **Inside-out ceramic**: the caravan folding tea table's bowls (`kits/catalog/krator-master-furniture-xanadu.js`) were open
+        lathe profiles and failed "no mesh drawn inside out" on the village rooms; closed profiles are rebuilding into 43 pages,
+        not committed.
+      - **Still open from the fixer**: the gatehouse pylons, the Eastern Watch's roof storeys and the drum's cone are space no
+        room record claims; two stair rooms have their exit under the low end of the flight; the navmesh misses `base.k-2.*` and
+        the keepers' cells, and must bake on 80 m tiles (a 160 m tile over the palaces passes Recast's vertex limit and bakes
+        empty).
+      - **The Qiblai orrery is left out of the village rooms**: Longsong's furniture bundle has no Qiblai culture, and adding one
+        would change the monastery's furnishing (57a falls back to any culture).
+      - **The Grand Library and the village rooms both took fragment `85i`** in a merge; renamed to `85j` (7f70d9833).
+      - **`godot/data/world-longsong/world.glb` keeps showing as modified**: it is a raw file under the LFS pattern. Never commit
+        it; `git checkout --` it.

@@ -156,6 +156,9 @@ lamps in the windows; `89x`).
   placer's free cells (a hub, a path from each door round the furniture, standing spots: the walk graph's, `40d`). The
   ward's courts have a gallery round each upper storey and a stair down to the yard (`40c` records them, `64` draws them),
   and a stair room's flight (`r.flight`) is the one its walkers climb.
+  **Order of a rebuild** (2026-12-07): `bake_interiors.py` (about 7 minutes under the rtx lock) before the build, or verify
+  fails "the interiors from the bake: none" (0 of 696 rooms); then `export-godot-sim.js`, whose walk graph is the bake's free
+  cells (`B.w`); then the Godot tests, or they test the old walks.
 - **The crowd** (2026-10-20, the owner: "the crowd detail issues"): past the 24 nearest people (figures), everyone out to
   170 m is drawn in one of the 16 commonest outfits, a figure baked still standing, at four frames of the walk and sitting
   (`69`, on core/charactermodels' new `KCharCrowd`) and drawn instanced, one draw a look and pose; people are kept

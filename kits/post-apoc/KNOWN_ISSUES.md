@@ -70,3 +70,18 @@ The owner: "remove all dark voids and make all windows, doors and portals actual
       "KDOORHOST is not defined" at build there (the page drew nothing). It now skips `KDOORHOST.instanced`/`pose` when the
       page has no host: the Post-Apoc leaves on those pages stand shut and do not open. Hosting them needs Iziz's 95j to pose
       them, or the page to take the core host.
+
+- [ ] (2026-12-07 sweep) **Merged arcology shells are drawn uncut at their planned doors** (Drum, Torus, every post-apoc host):
+      the planner's `PO.opens` never reaches the merged per-material buckets. `src/91g-door-cut.js` (on
+      `claude/asbuilt-arcologies-f98e9e`, not on `main`) cuts the shell at each door after `place()`, taken into every host
+      through `apoc_bundle.GLUE_AFTER` (which `tools/kit_pack.py` includes there): Drum then had 1,834 of 1,894 doors cut and 60
+      kept for cause. `tools/reach.py` under-reports what the bundle glue reaches (Hook, Screamers and Span grew about 12 KB each).
+      The same fault can live wherever walls are merged by material before the doors are known: the `core/engine` kits
+      (Scyvoi, nomads, Eternian, Islanders, Lizardmen, Yeti), the Zeijani and Noah's Regret forks, Locus's Yuni fork.
+- [ ] (2026-12-07 sweep) **Uncut doors recorded as expected failures** on `claude/asbuilt-checks-d324df` (every one "no opening of
+      the kit at it", the 91f hook): Drum 1,406 of 1,466 planned, Torus 690 of 715, Screamers 25 of 26. The counts predate 91g
+      above; recount once both branches are in.
+- [ ] (2026-12-07 sweep) **`verify.py --assert` printed every assert PASS and "OK", then exited 1.** Cause unknown; rerun with
+      `--no-cache` next.
+- [ ] (2026-12-07 sweep) **A change to `kits/interiors/sets/post-apoc.js` reaches 99 builds**: fix this kit's interiors in its
+      own floor geometry (40-dw-small, 42-lg-dwell, as the arcologies session did) and run `tools/reach.py` before touching the set.

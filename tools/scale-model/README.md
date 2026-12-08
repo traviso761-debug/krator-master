@@ -91,11 +91,46 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - When a site moves, scale its linked costs (edit 47: caravan leg N6 40 -> 65 km, cost 65 -> 106) and re-check forts and towns
   against the new polygon edge.
 
+**Marks, rivers and lakes (edit 51, 2026-12-07; `edit_551_erehwon_rivers.py`).**
+- **A mark on xs01's drawn map is in drawn metres** (`openworld/xanadu-sphere`): `world_map`'s forward map of real metres, a warp
+  round the town anchor, not a linear scale. To get model px, invert `W.forward` by Newton's method from the linear guess
+  `anchor + (d - anchor) * WM.K`, with a 5 m finite-difference Jacobian, to 1e-3 m; then `px = 960 + x/2000`, `py = 1540 + z/2000`
+  (`drawn_to_px()`). Check the result against a known feature (a river end, a town pin) before using it.
+- **A natural river: let the land choose.** Priority-flood with flow accumulation over a box; trace downhill from the source,
+  breach each hollow at its spill point and make it a silted lake whose surface is the outlet's bed; measure the cut as the real
+  lowering of the course's cells (`natural_river()`, `drainage()`).
+- **`T32.valley()` floors only the course points, not the cells under them**, so course cells can stay above the bed: stamp the
+  bed into every course cell after (`channel()`). Stamp with the bed of the course point nearest the cell's centre, not the
+  minimum bed per cell (that gave phantom over-cuts of about 100 m on steep reaches), and read the land bilinearly
+  (`map_coordinates(order=1)`), not as the minimum of a 3-point mean.
+- **A river re-routed into another's head** leaves the head cell under its new upstream bed (Swīt's head under Solṭ's 123 m bed),
+  and edit 50's ensemble check fails: set the receiving river's `bed_m[0] = min(old, upstream bed[-1])` and assert it stays above
+  `bed_m[1]`.
+- **Add a lake by setting `whas`, `wlev` and `W1` together** for its cells, then `T32.finish(...)` with those arrays; one of the
+  three alone leaves the water and the level out of step.
+- **Distances from px: one cell is 2 km.** Compute them; an eyeballed "about 4 km" was 11.8 km.
+- **Re-cut after a model edit:** `cut_site.py <region>` (it keeps the pinned `origin_px` from SITES.json), `core/world/bake_sites.py
+  <region>` and again with `--resources`, `tools/build.py openworld/<region>`, then every settlement that reads the region
+  (Lightwall reads `xanadu-lake-shore`). Commit the data apart from the pages, so a session baking from the data can start before
+  the GPU verifies finish. An edit's hand-off lists the regions to re-cut: xs01's X1 bake lays `xanadu-lake-shore`,
+  `xanadu-north-shore` (500 m) and `xanadu-oidong-highrift` (1 km) over the model, so an edit inside them is hidden by the old
+  rasters until they are re-cut.
+
 **Tests.**
 - Build the page first (`python tools/scale-model/model/build.py`), then run test_smodel: the tests read the built page.
 - test_smodel's output is buffered: an empty log is not a hang. Wait, or run `python -u`.
 - test_smodel is memory-hungry and died of low memory beside parallel agents: run it alone. A Hill Talei failure was data
-  differing between branches, not the check code.
+  differing between branches, not the check code. Under concurrent Chromium verifies free RAM fell to 0.5 GB and it died again
+  (edit 51): check free memory first, and run it beside at most one or two verifies.
+- **A one-cell dam is a weak negative for "the river runs"**: the water goes round it and the faulted copy still passes. Dam the
+  whole width of the course (5 columns for edit 51).
+- **Find an edit's lake by level, not by connected label or a fixed window**: labelling the `whas` cells kept one piece of a lake a
+  higher cell splits, and a ±6 window missed column 800 (section 42; fixed in befdd2c25 on `claude/map-edit-51-erehwon-rivers`:
+  the `whas` cells within ±10 whose `wlev` is within 1 m of `lake_m`, 24 of 24). Edits 46-50's lake and floor checks, and openworld
+  lake extraction from `whas`, may share the fault.
+- **A later edit through a hashed window changes its hash**: edit 51's stream crosses edit 50's isle window, so that check takes
+  the new hash when `D.get('edit_551')` is set (befdd2c25). Every section that hashes a window needs the same when an edit
+  crosses it.
 - In a skip-smudge worktree edit 44's test crashes reading an LFS pointer: `git lfs pull` that file (`model/data` is not in LFS).
 
 **Open (2026-12-03).**
