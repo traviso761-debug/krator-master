@@ -41,6 +41,11 @@ const R = ROOM({
   id: 'voth_tavern_01.room.0',    // optional; default building + '.room.' + n
   seed: 1234,                     // optional; default a hash of id
   level: 0,                       // optional; the storey (planBuilding sets it)
+  vault: { rise, span, axis: [ax, az], c: [x, z] },   // optional: a pointed barrel springing rise under the
+                                  //   top, span wide across the line through c along axis; or { cornice, band }:
+                                  //   a cornice hanging cornice under the top within band of every wall.
+                                  //   IX.ceilAt(room, x, z) is the ceiling over a point; no standing piece's top
+                                  //   passes it over its footprint, and a hung piece hangs from its lowest there
   fixtures: [{ id, kind: 'stair', x, z, ry, w, d, h?, clearance: { front: 0.9 }, reach: true }]
                                   // optional: what the building already put in the room (a stair's
                                   //   flight, the well a stair rises through): furniture keeps off it

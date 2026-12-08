@@ -139,6 +139,12 @@
         })
       };
       if (r.seed != null) def.seed = r.seed;
+      /* a vaulted ceiling (20-rooms IX.normVault): its line and axis turned with the item */
+      if (r.vault) {
+        const v = Object.assign({}, r.vault);
+        if (v.c) { const c = T(v.c), a = T([v.c[0] + v.axis[0], v.c[1] + v.axis[1]]); v.c = c; v.axis = [a[0] - c[0], a[1] - c[1]]; }
+        def.vault = v;
+      }
       const R = o.register !== false ? IX.ROOM(def) : IX.normRoom(def);
       R.setItem = item; R.setBody = r.id || 'r' + ri; R.explicit = true;
       out.rooms.push(R);

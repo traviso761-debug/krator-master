@@ -111,14 +111,14 @@
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/tents.js": "74e6c3ba8174a5434495152af7c8ec550ccb646f5a9cbb593a1625f7e1ef566e",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/scyvoi/src/40-tk-tentkit.js": "3e889f0a53217c64ee1c6b23711c32ddb140dfd9593f1babd5a29a74b57750ee",
@@ -401,7 +401,8 @@
     "kits/tents/tex/wood.rough.webp": "2598d0e9751dc7b27ce9329cf95a859076a13f386a9d97027b62ba63362205b2",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -423,14 +424,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tents/build-manifest.json": "ba53a969e1ea2f89f59e26847f1e6539405f666e72bb0d0bbb55f2637e83d85b",
-    "kits/tents/dist/tents.html": "3d78d124a89a606c91fcb966709821f02f45c5dc130622d3836c60b8052dd932",
+    "kits/tents/build-manifest.json": "69f085bdc4be4b4536033fab06feccb11efa29e8346004f86d7c53a33a70fb7c",
+    "kits/tents/dist/tents.html": "e73bd7d3d27c0599792b90f946366a1202386c025aa2646e99b389cf683efc69",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    },
    "outputs_raw": {
-    "kits/tents/build-manifest.json": "ba53a969e1ea2f89f59e26847f1e6539405f666e72bb0d0bbb55f2637e83d85b",
-    "kits/tents/dist/tents.html": "3d78d124a89a606c91fcb966709821f02f45c5dc130622d3836c60b8052dd932",
+    "kits/tents/build-manifest.json": "69f085bdc4be4b4536033fab06feccb11efa29e8346004f86d7c53a33a70fb7c",
+    "kits/tents/dist/tents.html": "e73bd7d3d27c0599792b90f946366a1202386c025aa2646e99b389cf683efc69",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    }

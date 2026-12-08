@@ -287,23 +287,24 @@
     "kits/interiors/sets/highlands.js": "10c548663f0dfd9afdf8780bb66323005114e6709fb86adc30d6685f3acda314",
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/ancients-interiors/src": "909eb0c4a1cb98caa84bc495cc9410b3ecd5c2a0ca2e36d4b1e59d7447d9f89d",
-    "kits/cascade": "c26faf364cd280a960149ecbf8c398f0ccd0d9c5667cf7211e162dc1f8e4db8b",
+    "kits/cascade": "a8f9ee51d9564141e54a3428a48dde9f75d7f9d095cd05e2e2f07dd44d357772",
     "kits/cascade/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/cascade/src": "3298be6aab2e27d982154768b02f39c3b7c48c40853564461918257215b4572a",
     "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
@@ -312,11 +313,11 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/cascade/dist/cascade.html": "cc0df29771154d60f08fff9708344631809da46c439eb789e8a759a05185b2d3",
+    "kits/cascade/dist/cascade.html": "88912ea8c255ec3435f65f31d1a0ccbcf5d1b2c58fdbcd439f0b426e2bce899d",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    },
    "outputs_raw": {
-    "kits/cascade/dist/cascade.html": "cc0df29771154d60f08fff9708344631809da46c439eb789e8a759a05185b2d3",
+    "kits/cascade/dist/cascade.html": "88912ea8c255ec3435f65f31d1a0ccbcf5d1b2c58fdbcd439f0b426e2bce899d",
     "kits/cascade/dist/cascade.tex.cascade.js": "524798df40e29146996170397611687e2f2a3ccd4335d4d336b1e05d3ef76cb5"
    }
   }

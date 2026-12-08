@@ -45,8 +45,8 @@ const xaCitOwn=key=>/^xa_cit_|^xa_pleasure_dome/.test(key);
   if(top&&G&&XAF.interiors&&(!o||((o.scale==null?1:o.scale))===1)){const it=KratorInteriors.sets.find(key)||(G.userData.xmod&&G.userData.xmod.interior)||null;   // a modular house (kits/xanadu 88p-88r) carries its own
    if(it&&!it.skip){const pre='xa.'+XAF.buildings.length+'.';
     // the Pleasure Dome's precinct stands XPDOME.OZ south of its lot's centre (kits/xanadu 78c): its rooms are planned there
-    // and only furnished: the builder writes its own walls, floors and doors into core/walk (78d), while the item's rooms are each
-    // the largest rectangle of a room (sets/xanadu.js), whose walls would cut the L-shaped rooms off (xdomeReach 72 of 78 with them)
+    // and only furnished: the builder writes its own walls, floors and doors into core/walk (78d), so the item's rooms (each on its
+    // plan outline since 2026-12-07, sets/xanadu.js) take a walk of their own: their planned walls are not the builder's
     const dome=key==='xa_pleasure_dome',oz=dome&&typeof XPDOME!=='undefined'&&XPDOME.OZ!=null?XPDOME.OZ*((o&&o.scale!=null)?o.scale:1):0,at=oz?loc(x,z,0,oz,ry||0):[x,z];
     try{const r=XAF.interior(it,at[0],at[1],ry||0,XAF.adapter,Object.assign({baseY:(o&&o.y!=null?o.y:0),prefix:pre,seed:xafPlanSeed(it,pre)},dome?{walk:KWALK.create()}:{})).summary;
      if(it.house&&!dome)xafDecks(it,at[0],at[1],ry||0,(o&&o.y!=null?o.y:0),pre);

@@ -204,14 +204,14 @@
     "kits/interiors/sets/reedlake.js": "f1f2d17524ea8eae67929e7ba6724cb6ce5c80426b451bf48856ee2265bb2da4",
     "kits/interiors/sets/yuni.js": "55d22c69f1e5f67b5cf5ae9d10540128c2269fcf33459c3fed8c375ab02532de",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
-    "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
+    "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "0e4488f4725e7beca58e539f566e97907d3e2944393457fce7e07fa00edffcf5",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "d36553b1eeb9e0d52b62970224efe30864cd87d409363f3511dd6a5d53f68a70",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
-    "kits/interiors/src/48b-sets.js": "9da457a25bc3e0fd5732c13b569f63ccd0138ac50d84ddc02c47e005709e8889",
+    "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
     "kits/locus/locuskit.py": "2dedde09d91a0220789000a6375811b9886fbda99da13357c2011f7f7dc0edc0",
@@ -745,7 +745,8 @@
     "settlements/reedlake/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/atmos": "2670157232c499822affa33cde36bdaacced6abe2f74ebe41e47851350b35fec",
@@ -781,8 +782,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mungo/build-manifest.json": "986887c2c38111119518e915086ae1bff5b8e9063dd877518e5e476e09221b85",
-    "settlements/mungo/dist/mungo.html": "f2d94fd512a8b2aacb210e5d54974b8b84b24513f67046007b25badd7aca4eed",
+    "settlements/mungo/build-manifest.json": "6a751c0c6e699b4d08c7502283db8b9d5b792efebda80f51b2396593809a4266",
+    "settlements/mungo/dist/mungo.html": "5e426f632a44a62bb3fbcfbb10aa9e16f1ae34539984fd2b9dd9672303268299",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
@@ -791,8 +792,8 @@
     "settlements/mungo/dist/mungo.tex.tabisti.js": "c575624fe837197bfdfff9edbdf285009f0daca366468d10de85fc11cd087fd1"
    },
    "outputs_raw": {
-    "settlements/mungo/build-manifest.json": "986887c2c38111119518e915086ae1bff5b8e9063dd877518e5e476e09221b85",
-    "settlements/mungo/dist/mungo.html": "f2d94fd512a8b2aacb210e5d54974b8b84b24513f67046007b25badd7aca4eed",
+    "settlements/mungo/build-manifest.json": "6a751c0c6e699b4d08c7502283db8b9d5b792efebda80f51b2396593809a4266",
+    "settlements/mungo/dist/mungo.html": "5e426f632a44a62bb3fbcfbb10aa9e16f1ae34539984fd2b9dd9672303268299",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
