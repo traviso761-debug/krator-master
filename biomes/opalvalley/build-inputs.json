@@ -37,7 +37,7 @@
     "biomes/opalvalley/tex/stone.geyserite.albedo.webp": "c15e4530beb363f9ba78f7dc4f7ee8201c4faedfdc70400641221437554c3d8a",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "1753022c3b8afcbba5914edeadeebdfd157a6b468fb21e3e3cebca849cf0f5d8",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/broad.albedo.webp": "e10bbb0f4897e5e23699268e1906440c5703318a7e23f1251ab3f7672bbfc8a2",
@@ -150,10 +150,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley.html": "4472ba47c8919a6db473008c1409a8028e895ecc71ec6d13a6e4ae6d975eaf97"
+    "biomes/opalvalley/dist/opalvalley.html": "0a9ba0b632404dae2fb7ebfc6d40638e48fe386e7d51c3fb8cb0a710239b781b"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley.html": "4472ba47c8919a6db473008c1409a8028e895ecc71ec6d13a6e4ae6d975eaf97"
+    "biomes/opalvalley/dist/opalvalley.html": "0a9ba0b632404dae2fb7ebfc6d40638e48fe386e7d51c3fb8cb0a710239b781b"
    }
   },
   "build.py --station glacier": {
@@ -197,7 +197,7 @@
     "biomes/opalvalley/tex/rock.lichen.iris.albedo.webp": "fe7810f5467f365681a25f2681338a1e0c5ff8f0bfc0817af2b9fe24631db066",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "1753022c3b8afcbba5914edeadeebdfd157a6b468fb21e3e3cebca849cf0f5d8",
     "biomes/xanadu/tex/pack.json": "042a0bdc98adc544d770f8c2d37974f28d515e2eb1edd2f7714dc7448560902b",
     "core/atmos/89-atmos-0-core.js": "66ba61929c02bfff724870bdd4ecd3c4d1ac81a083afe687a7d7e072dda39a5d",
     "core/atmos/89-atmos-0p-presets.js": "1b55a3fc68023876348af4fcca6c19eafb623657a906089694c89767ea47abc0",
@@ -306,10 +306,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "bcdfc2fd6f0600a11acd9078193402f42b8ddb87d9a7e51652958074a5de31f0"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "81887ba9b7f46c4515fe99f1e01634f3c74273da04eb66dc61493b88852b34c0"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-glacier.html": "bcdfc2fd6f0600a11acd9078193402f42b8ddb87d9a7e51652958074a5de31f0"
+    "biomes/opalvalley/dist/opalvalley-glacier.html": "81887ba9b7f46c4515fe99f1e01634f3c74273da04eb66dc61493b88852b34c0"
    }
   },
   "build.py --station lowerbed": {
@@ -348,7 +348,7 @@
     "biomes/opalvalley/tex/rock.tuff.rough.webp": "aae5dea0db83e1c4d081f577dd22931a2497a2576a1ab63c569a616fee6c5f2a",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "1753022c3b8afcbba5914edeadeebdfd157a6b468fb21e3e3cebca849cf0f5d8",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/broad.albedo.webp": "e10bbb0f4897e5e23699268e1906440c5703318a7e23f1251ab3f7672bbfc8a2",
@@ -460,10 +460,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "85b1b95df81c44491cb6d7dffa7c138eb80f7e821c9df87727b020afe331b4b6"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "e6e1c7e232138800df050a9e2c0c0c28a36f03d38c507197e15ce9ecc1fb5e41"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "85b1b95df81c44491cb6d7dffa7c138eb80f7e821c9df87727b020afe331b4b6"
+    "biomes/opalvalley/dist/opalvalley-lowerbed.html": "e6e1c7e232138800df050a9e2c0c0c28a36f03d38c507197e15ce9ecc1fb5e41"
    }
   },
   "build.py --station riftmouth": {
@@ -506,7 +506,7 @@
     "biomes/rift/src/55-biome-rift-trees.js": "014b68fecd496dae054a4cb7901f3abc44e88728d0b9923b83b2f982f275dacc",
     "biomes/rift/tex/pack.json": "b693c021ef60527f816ab3ee8726a0f9da6801b686bac01f3385d0d7ddc85922",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "1753022c3b8afcbba5914edeadeebdfd157a6b468fb21e3e3cebca849cf0f5d8",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/feather.albedo.webp": "e4e03638ef7c68bbcb703fc8a9484b84625f050d6a6736678f4586ab634df045",
@@ -617,10 +617,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "86028417b5175785b53dfdd438818727fe62258eb1686dd03879dc43029582f3"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "46542201da58e5b19aeffb3ed49b5e1385a08be227ce02a13dac8125ebec1c74"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "86028417b5175785b53dfdd438818727fe62258eb1686dd03879dc43029582f3"
+    "biomes/opalvalley/dist/opalvalley-riftmouth.html": "46542201da58e5b19aeffb3ed49b5e1385a08be227ce02a13dac8125ebec1c74"
    }
   },
   "build.py --station upperbed": {
@@ -662,7 +662,7 @@
     "biomes/opalvalley/tex/rock.lichen.iris.albedo.webp": "fe7810f5467f365681a25f2681338a1e0c5ff8f0bfc0817af2b9fe24631db066",
     "biomes/opalvalley/tex/tussock.albedo.webp": "ddc080a2fe2d492631cd3dd58fc9d94b16b8698539c801b241a66411788843ce",
     "biomes/xanadu/src/50-biome-xanadu-species.js": "e237bfed92c0ece4dd6714d4653eee967ffe4d48fe7c2f09d42c70c4f95ae3a3",
-    "biomes/xanadu/src/55-biome-xanadu-trees.js": "bb2598ccae4eaf890514885c452530d7fd1d697c35f14e1dd57eb4e3443c99ed",
+    "biomes/xanadu/src/55-biome-xanadu-trees.js": "1753022c3b8afcbba5914edeadeebdfd157a6b468fb21e3e3cebca849cf0f5d8",
     "biomes/xanadu/tex/bark0.albedo.webp": "188b15d2877bb2456bff480e14405337ee894e905623ad4faf4daa6f0c91355d",
     "biomes/xanadu/tex/bark3.albedo.webp": "3d6574e22a50eb98eae2bb67cf52194f23d6d83540f8a3e741caa776cdadc140",
     "biomes/xanadu/tex/feather.albedo.webp": "e4e03638ef7c68bbcb703fc8a9484b84625f050d6a6736678f4586ab634df045",
@@ -773,10 +773,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "871409e854b18df147e53e4398ae00520308278b2d49e52cf718c9316ccc4d44"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "52f2b1a3f0c08a801bfeb65a5dec6b3e8829c9d49903c74266f33382491bab8c"
    },
    "outputs_raw": {
-    "biomes/opalvalley/dist/opalvalley-upperbed.html": "871409e854b18df147e53e4398ae00520308278b2d49e52cf718c9316ccc4d44"
+    "biomes/opalvalley/dist/opalvalley-upperbed.html": "52f2b1a3f0c08a801bfeb65a5dec6b3e8829c9d49903c74266f33382491bab8c"
    }
   }
  }

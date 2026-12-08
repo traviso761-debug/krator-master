@@ -143,7 +143,7 @@
     "core/world/43b-world-landforms.js": "5381bf5e647b96473007caabf7be87be35b52997924b29a0546168102b6e0070",
     "core/world/43m-world-micro.js": "d985aca11c95b11be4d19a8c626658081e15fe97cc12dc8efd9abba033380b1b",
     "core/world/44-world-streams.js": "30dd78741a14355b6d9d40a03a439253d7316a89023fe84d59fb7a353fb9390d",
-    "core/world/45-world-host.js": "d6b991611ce62406aa619479145e0de870be316e1d3e619cd1eb395048d41595",
+    "core/world/45-world-host.js": "2d58abdcbdd1575806737a76ba9e089d228949ecd6ce8a4596ce154c728aa374",
     "core/world/48s-world-sites.js": "c709027fdb3ff6f5f54a17a1bea339416fefdf7dc4ccce6a865594d147e0cb83",
     "core/world/49r-world-resources.js": "343730ebd01e41fc0bcfc02677a249398a80ceb2bf524f99e98410da9e1c6e00",
     "core/world/80-world-sky.js": "7101a54a9d965a4b5b121756ec53e32fc5892a069c7ea2e12a32f47469daaa5f",
@@ -444,14 +444,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "7898e0ff6ee19bcd1a7cd906f6054180f65b67ed7a48c9ac8281b84307e700db",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "f7bcea39ddea84830899f084bb493b65d0c7f7109397a27b9f93399f351ab8e0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.catalog-furniture.js": "765eda555c2e31e77b67fc57a5cbfb60d1fb7af73a539fa05daea62a1ac10cc0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"
    },
    "outputs_raw": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "7898e0ff6ee19bcd1a7cd906f6054180f65b67ed7a48c9ac8281b84307e700db",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "f7bcea39ddea84830899f084bb493b65d0c7f7109397a27b9f93399f351ab8e0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.catalog-furniture.js": "765eda555c2e31e77b67fc57a5cbfb60d1fb7af73a539fa05daea62a1ac10cc0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
@@ -600,7 +600,7 @@
     "core/world/43b-world-landforms.js": "5381bf5e647b96473007caabf7be87be35b52997924b29a0546168102b6e0070",
     "core/world/43m-world-micro.js": "d985aca11c95b11be4d19a8c626658081e15fe97cc12dc8efd9abba033380b1b",
     "core/world/44-world-streams.js": "30dd78741a14355b6d9d40a03a439253d7316a89023fe84d59fb7a353fb9390d",
-    "core/world/45-world-host.js": "d6b991611ce62406aa619479145e0de870be316e1d3e619cd1eb395048d41595",
+    "core/world/45-world-host.js": "2d58abdcbdd1575806737a76ba9e089d228949ecd6ce8a4596ce154c728aa374",
     "core/world/48s-world-sites.js": "c709027fdb3ff6f5f54a17a1bea339416fefdf7dc4ccce6a865594d147e0cb83",
     "core/world/49r-world-resources.js": "343730ebd01e41fc0bcfc02677a249398a80ceb2bf524f99e98410da9e1c6e00",
     "core/world/80-world-sky.js": "7101a54a9d965a4b5b121756ec53e32fc5892a069c7ea2e12a32f47469daaa5f",
@@ -898,14 +898,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "7898e0ff6ee19bcd1a7cd906f6054180f65b67ed7a48c9ac8281b84307e700db",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "f7bcea39ddea84830899f084bb493b65d0c7f7109397a27b9f93399f351ab8e0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.catalog-furniture.js": "765eda555c2e31e77b67fc57a5cbfb60d1fb7af73a539fa05daea62a1ac10cc0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.xanadu.js": "94f40ad8585a38bcc880c8d3e0636e2c837d9a29fe5b41400d37fc87fef8bfaa"
    },
    "outputs_raw": {
-    "openworld/oidong-highrift/dist/oidong-highrift.html": "7898e0ff6ee19bcd1a7cd906f6054180f65b67ed7a48c9ac8281b84307e700db",
+    "openworld/oidong-highrift/dist/oidong-highrift.html": "f7bcea39ddea84830899f084bb493b65d0c7f7109397a27b9f93399f351ab8e0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.catalog-furniture.js": "765eda555c2e31e77b67fc57a5cbfb60d1fb7af73a539fa05daea62a1ac10cc0",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.highrift.js": "7d48047dc89a8e018b23255e55ef0979bec052475e64728eb3e3ec620e5234c4",
     "openworld/oidong-highrift/dist/oidong-highrift.tex.oidong.js": "d2611d928d720396dfafab2b267862f7eb58e3b8335e87736d2fe95900a4e29d",

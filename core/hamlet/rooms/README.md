@@ -56,7 +56,9 @@ its terrace, 3 storeys; two wings of cells, 2).
 Hosts: `settlements/longsong` (85h seats, 85i draws; `verify.py --assert` checks the floor, the walk and the door, with a
 negative), the Oidong valley (`godot/oidong/ov_village.gd`; `oidong_test`), the open world's stream villages
 (`godot/krator/stream_villages.gd`; `tests/export/oidong_village_rooms_test.gd`), and the open world's page
-(`openworld/oidong-highrift` 88t: its villages seated and furnished; its place export is to carry them to Godot's places: owed, its `KNOWN_ISSUES.md`).
+(`openworld/oidong-highrift` 88t: its villages seated and furnished; its place export is to carry them to Godot's places: owed, its `KNOWN_ISSUES.md`),
+and `openworld/xanadu-oidong-highrift`, which reads that 88t in place over the same `KHAMLET_ROOMS_DATA` (the Xanadu kit's rooms) and
+runs the same `_hamletRooms` checks in its `verify.py --assert` (the owner, 2026-12-08).
 
 ## Known limits
 

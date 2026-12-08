@@ -44,7 +44,7 @@
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/xan-tune.js": "e79cf7c3839d0d634ea25703ad1bd34b7460941218048d7d4c2f250011117beb",
+    "core/region/data/xan-tune.js": "83c807907b70da7c0b59437833f654115d64ff4efe7809d060b058be1a8f6e12",
     "core/ruins/20-core-ruins.js": "6f04bcc47c08c41ffcfe160fe9b21aa33a0f543ee27284153ce4af3cfac73005",
     "core/ruins/21-core-ruins-host.js": "016c618d09cd8fff1fb1666cf6c01f3f4e76cdad4cb0d956cb2bf3f928d302dc",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
@@ -423,16 +423,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/marches/build-manifest-forts.json": "3d0cbc07ec24b319ee97f554d8ee2b5af17084f4daacc637fef49b33841183c6",
-    "settlements/marches/dist/marches.html": "7436115f800ba0660f182fb7040825bb3eba83513fe98c81987cfae6be5ebcf8",
+    "settlements/marches/build-manifest-forts.json": "60e32ba2b66b4afa7ee242af54e787e04ff845b02db3cb17b5adab24d0bf29b0",
+    "settlements/marches/dist/marches.html": "936b7a64fe9b47a46700ad2787372a7ebef16aee5f216c8d800decd7f5153e76",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e",
-    "settlements/marches/gen/69m-mr-tune.js": "105c70f0189139f39523c446ef60d9818d6cb7820631fa0c026e4857f2ee42b9"
+    "settlements/marches/gen/69m-mr-tune.js": "9b2ec7000e9cb9d9a19fd4eb59e7d74cb00cf9411c79c2463ddc3110a3a0f00d"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "3d0cbc07ec24b319ee97f554d8ee2b5af17084f4daacc637fef49b33841183c6",
-    "settlements/marches/dist/marches.html": "7436115f800ba0660f182fb7040825bb3eba83513fe98c81987cfae6be5ebcf8",
+    "settlements/marches/build-manifest-forts.json": "60e32ba2b66b4afa7ee242af54e787e04ff845b02db3cb17b5adab24d0bf29b0",
+    "settlements/marches/dist/marches.html": "936b7a64fe9b47a46700ad2787372a7ebef16aee5f216c8d800decd7f5153e76",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e",
-    "settlements/marches/gen/69m-mr-tune.js": "105c70f0189139f39523c446ef60d9818d6cb7820631fa0c026e4857f2ee42b9"
+    "settlements/marches/gen/69m-mr-tune.js": "9b2ec7000e9cb9d9a19fd4eb59e7d74cb00cf9411c79c2463ddc3110a3a0f00d"
    }
   }
  }
