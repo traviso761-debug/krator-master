@@ -372,10 +372,17 @@ const DAM_W1 := 300.0                 # its downstream end (the page's 600)
 const DAM_UI := 215.0                 # |u| inside which the floor stands (the page's 430: its faces at 290 to 415)
 const DAM_WALL := 8.0                 # the cut's rise past DAM_UI (behind the faces: the rim within 28 m of them)
 const DAM_UO := 385.0                 # |u| to which the page's plateau sheets run (its XEND 770): the ground held under them
-const DAM_EASE := 140.0               # past DAM_UO the plateau's fill eases into the drawn ground
+const DAM_EASE := 420.0               # past DAM_UO the plateau's fill eases into the drawn ground (a shoulder, never a cliff: at 140 m
+                                      # its 100-200 m rise over the drawn V drew white walls down the gorge)
+const DAM_FILL_RAMP := 360.0          # past the block's ends the fill eases out along the gorge over this
 const DAM_CH := 440.0                 # the page's canyon depth (77-dam.js CH): its rim the foot + DAM_CH x DAM_S
 const DAM_RAMP := 160.0               # the block's ends eased into the drawn ground over this
 const DAM_SILL := 136.5               # the Notch's sill over the foot (the page's 273: 77c-theodiga-water.js)
+const DAM_OPEN := 600.0               # past the block's ends the cut eases out into the drawn V over this
+const DAM_OPEN_WALL := 1.3            # the cut's walls' rise past the ends (the drawn V's sides run about 1.2 to 1.5)
+const DAM_LEAN := 400.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
+const DAM_FILL_IN := 120.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
+const DAM_BURY := 1.5                 # the ground over the page's rim under its plateau sheets (they are buried)
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
 
 
@@ -383,17 +390,214 @@ var dam := {}                         # {c: the axis (scene), d: the river's way
 func set_dam(c: Vector2, way: Vector2, b: float) -> Dictionary:
 	var d := way.normalized()
 	var n := Vector2(d.y, -d.x)          # the page's +x when its +z runs along d (a turn about y)
-	var rr := DAM_UI + 600.0             # past this the cut's DAM_WALL rise stands over any ground here
+	var rr := DAM_UO + DAM_EASE + 60.0   # past this the cut's DAM_WALL rise stands over any ground here, and the fill is out
 	var corners: Array = []
 	for su: float in [-rr, rr]:
-		for sw: float in [DAM_W0 - DAM_RAMP, DAM_W1 + DAM_RAMP]:
+		for sw: float in [DAM_W0 - DAM_OPEN, DAM_W1 + DAM_OPEN]:
 			corners.append(c + n * su + d * sw)
 	var bx := Rect2(corners[0], Vector2.ZERO)
 	for q: Vector2 in corners:
 		bx = bx.expand(q)
 	dam = {"c": c, "d": d, "n": n, "b": b, "box": bx, "yaw": atan2(d.x, d.y)}
-	_invalidate_box(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
 	return dam
+
+
+## _invalidate_box on every level: the cut reaches the wide layer's levels (128 m and up) too, which eh_region_ground leaves
+## alone (its cuts are fine-ring cuts). Built before set_dam, the wide chunks kept the uncut V beside the cut rings: from a
+## kilometre out the gorge drew sheer walls where the two met (the 2026-12-08 dam shots)
+func _invalidate_box_all(x0: float, z0: float, x1: float, z1: float) -> void:
+	for k_v: Variant in chunks.keys():
+		var c: Dictionary = chunks[k_v]
+		if int(c["state"]) != 1:
+			continue
+		var cm := chunk_m(int(c["lv"]))
+		var cx0: float = float(c["i"]) * cm
+		var cz0: float = float(c["j"]) * cm
+		if cx0 > x1 or cx0 + cm < x0 or cz0 > z1 or cz0 + cm < z0:
+			continue
+		c["stale"] = true
+
+
+## SMALL LAKES DRAWN TO THE GROUND'S CONTOUR (the owner, 2026-12-08: "make the smaller lakes on abora's island less blocky").
+## The bake writes a lake as rows LAKE_BAND deep (bake_drawn_ground.py lake_rows), each drawn as its own flat rectangle, and a
+## row's side is stepped back wherever it would stand over dry ground under the level: a small lake's water ended in the rows'
+## straight steps. A lake under SHEET_MAX_M2 (its rows' area) is drawn instead as one sheet: the cells of a fine grid over its rows
+## whose ground lies under the level, flooded from the rows (4-connected, never past SHEET_REACH of a row, so it cannot run
+## down a slope out of its basin), and one ring of cells more, under the bank: the shore is then where the ground meets the
+## water, the ground's own contour. Lake Erehwon and the big lakes keep their rows (their shores are the bake's banks).
+##   --lake-rows draws every lake as its rows (the before)
+const SHEET_MAX_M2 := 10.0e6
+const SHEET_REACH := 40.0            # metres past a row's box the flood may reach (the bake's grown cells and a cell's slack)
+const SHEET_CELLS := 160.0           # the grid's cells across the lake's longest side (between 4 and 10 m a cell)
+var _sheet_of := {}                  # row id -> the lake's key ("xd.lake.<k>"), for rows of lakes drawn as one sheet
+var _sheet_rows := {}                # lake key -> its rows
+var sheet_stats := {}                # lake key -> {cells, cell, ms}
+
+
+func _sheet_index() -> void:
+	if not _sheet_rows.is_empty() or OS.get_cmdline_user_args().has("--lake-rows"):
+		return
+	var groups := {}
+	for L_v: Variant in region_lakes:
+		var L: Dictionary = L_v
+		if not bool(L.get("model_lake", false)):
+			continue
+		var parts := str(L["id"]).split(".")
+		if parts.size() < 4:
+			continue
+		var key := "%s.%s.%s" % [parts[0], parts[1], parts[2]]
+		if not groups.has(key):
+			groups[key] = []
+		(groups[key] as Array).append(L)
+	for key: String in groups.keys():
+		var area := 0.0
+		for L2: Dictionary in groups[key]:
+			var b: Array = L2["box"]
+			area += (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
+		if area > SHEET_MAX_M2:
+			continue
+		_sheet_rows[key] = groups[key]
+		for L3: Dictionary in groups[key]:
+			_sheet_of[str(L3["id"])] = key
+
+
+func _lake(parent: Node3D, L: Dictionary) -> void:
+	_sheet_index()
+	var key := str(_sheet_of.get(str(L.get("id", "")), ""))
+	if key == "":
+		super._lake(parent, L)
+		return
+	var rows: Array = _sheet_rows[key]
+	if str((rows[0] as Dictionary)["id"]) != str(L["id"]):
+		# the lake's other rows: drawn by its first row's sheet (a node all the same, so the water's scan holds them drawn)
+		var stub := Node3D.new()
+		stub.name = str(L["id"])
+		parent.add_child(stub)
+		return
+	_lake_sheet(parent, key, rows)
+
+
+## one lake's sheet (the header above): a mesh of the flooded cells at the level, under the lake's first row's name
+func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
+	var t0 := Time.get_ticks_msec()
+	var level := float((rows[0] as Dictionary)["level"])
+	var x0 := INF
+	var z0 := INF
+	var x1 := -INF
+	var z1 := -INF
+	for R_v: Variant in rows:
+		var b: Array = (R_v as Dictionary)["box"]
+		x0 = minf(x0, float(b[0]))
+		z0 = minf(z0, float(b[1]))
+		x1 = maxf(x1, float(b[2]))
+		z1 = maxf(z1, float(b[3]))
+	var cell := clampf(maxf(x1 - x0, z1 - z0) / SHEET_CELLS, 4.0, 10.0)
+	x0 -= SHEET_REACH + cell
+	z0 -= SHEET_REACH + cell
+	x1 += SHEET_REACH + cell
+	z1 += SHEET_REACH + cell
+	var nx := int(ceil((x1 - x0) / cell))
+	var nz := int(ceil((z1 - z0) / cell))
+	var under := PackedByteArray()
+	under.resize(nx * nz)
+	var reach := PackedByteArray()
+	reach.resize(nx * nz)
+	var seeds: Array = []
+	for j in nz:
+		for i in nx:
+			var cx := x0 + (float(i) + 0.5) * cell
+			var cz := z0 + (float(j) + 0.5) * cell
+			var near := false
+			var inside := false
+			for R2_v: Variant in rows:
+				var b2: Array = (R2_v as Dictionary)["box"]
+				if cx >= float(b2[0]) - SHEET_REACH and cx <= float(b2[2]) + SHEET_REACH and cz >= float(b2[1]) - SHEET_REACH and cz <= float(b2[3]) + SHEET_REACH:
+					near = true
+					if cx >= float(b2[0]) and cx <= float(b2[2]) and cz >= float(b2[1]) and cz <= float(b2[3]):
+						inside = true
+						break
+			if not near:
+				continue
+			reach[j * nx + i] = 1
+			if height_at(cx, cz) < level:
+				under[j * nx + i] = 1
+				if inside:
+					seeds.append(j * nx + i)
+	# the flood from the rows over ground under the level
+	var wet := PackedByteArray()
+	wet.resize(nx * nz)
+	var stack: Array = seeds.duplicate()
+	for s_v: Variant in seeds:
+		wet[int(s_v)] = 1
+	while not stack.is_empty():
+		var k: int = stack.pop_back()
+		var ci := k % nx
+		var cj := k / nx
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var ni := ci + d.x
+			var nj := cj + d.y
+			if ni < 0 or nj < 0 or ni >= nx or nj >= nz:
+				continue
+			var kk := nj * nx + ni
+			if wet[kk] == 0 and under[kk] == 1 and reach[kk] == 1:
+				wet[kk] = 1
+				stack.append(kk)
+	# the sheet: the flooded cells and one ring under the bank
+	var draw := wet.duplicate()
+	var n_wet := 0
+	for j2 in nz:
+		for i2 in nx:
+			if wet[j2 * nx + i2] == 0:
+				continue
+			n_wet += 1
+			for dj in range(-1, 2):
+				for di in range(-1, 2):
+					var a := i2 + di
+					var c := j2 + dj
+					if a >= 0 and c >= 0 and a < nx and c < nz:
+						draw[c * nx + a] = 1
+	var cxm := (x0 + x1) * 0.5
+	var czm := (z0 + z1) * 0.5
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV := PackedVector2Array()
+	for j3 in nz:
+		for i3 in nx:
+			if draw[j3 * nx + i3] == 0:
+				continue
+			var ax := x0 + float(i3) * cell - cxm
+			var az := z0 + float(j3) * cell - czm
+			for q: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+				var p := Vector3(ax + q.x * cell, 0.0, az + q.y * cell)
+				V.append(p)
+				N.append(Vector3.UP)
+				UV.append(Vector2(p.x, p.z) / 64.0)
+	if V.is_empty():
+		super._lake(parent, rows[0])
+		return
+	# Godot's front faces wind clockwise ((v1 - v0) x (v2 - v0) . N < 0): (0,0),(1,0),(1,1) in (x, z) gives -y, so these face up
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = UV
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := ShaderMaterial.new()
+	mat.shader = STILL_SHADER
+	mat.set_shader_parameter("colour", lake_colour)
+	mat.set_shader_parameter("roughness", 0.05)
+	var mi := MeshInstance3D.new()
+	mi.name = str((rows[0] as Dictionary)["id"])
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(cxm, level, czm)
+	mi.set_meta("lake_sheet", key)
+	parent.add_child(mi)
+	sheet_stats[key] = {"cells": n_wet, "cell": cell, "ms": Time.get_ticks_msec() - t0}
+	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
 ## the reservoir: a laguna at a level over an axis-aligned box (the page's own lake fills its canyon)
@@ -422,26 +626,37 @@ func dam_uw(x: float, z: float) -> Vector2:
 func dam_h(x: float, z: float, h: float) -> float:
 	var q := dam_uw(x, z)
 	var b: float = dam["b"]
-	var t := 1.0
-	if q.y < DAM_W0:
-		t = 1.0 - smoothstep(0.0, DAM_RAMP, DAM_W0 - q.y)
-	elif q.y > DAM_W1:
-		t = 1.0 - smoothstep(0.0, DAM_RAMP, q.y - DAM_W1)
-	if t <= 0.0:
+	# s: how far past the block's ends (0 inside it)
+	var s := maxf(DAM_W0 - q.y, q.y - DAM_W1)
+	s = maxf(s, 0.0)
+	if s >= DAM_OPEN:
 		return h
+	var t := 1.0 - smoothstep(0.0, DAM_RAMP, s)
 	var au := absf(q.x)
-	var prof := b + maxf(au - DAM_UI, 0.0) * DAM_WALL
-	var g := minf(h, lerpf(h, prof, t))
+	# THE CANYON OPENS INTO THE GORGE (the owner, 2026-12-08: "blend canyon into gorge"): inside the block the cut's walls are
+	# sheer behind the page's faces; past its ends no face hides them, so there they lean back to a gorge's (DAM_OPEN_WALL) over
+	# DAM_LEAN while the whole cut eases out over DAM_OPEN. Leaning a wall back cuts the wedge behind it: over DAM_LEAN its depth
+	# (at most about 300 m) changes about 1.5 m a metre along the gorge, where the 2026-12-08 dam shots' 100 m lean drew grey walls
+	# facing down it; and the section starts as the block's own, so its notch does not end square at the block's ends either
+	var f := smoothstep(0.0, DAM_OPEN, s)
+	# (its run, metres out a metre up, eased: the slope itself eased stood near-sheer most of the way, the run eased linearly
+	# cut 40 m within 10 m of the ends)
+	var wall := 1.0 / lerpf(1.0 / DAM_WALL, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
+	var g := minf(h, lerpf(h, b + maxf(au - DAM_UI, 0.0) * wall, 1.0 - f))
 	# the page's floor is the ground: where the drawn bed dips under the foot (the reach's -660 near the downstream end) it is
 	# set to the foot, so the floor never stands over air
-	if au <= DAM_UI:
-		g = lerpf(h, b, t)
-	# under the page's plateau sheets the ground holds them: raised to just under the rim where the drawn gorge's walls are lower
-	# (its ends: the V's walls fall to 98 m under the rim at the downstream corners), eased out past DAM_UO
-	if au > DAM_UI:
-		var rim := b + DAM_CH * DAM_S - 0.5
+	if au <= DAM_UI and t > 0.0:
+		g = lerpf(g, b, t)
+	# the page's plateau sheets are buried: the ground stands just over the rim under them, so the plateau is the ground's
+	# (its rock and grass, eased out past DAM_UO and past the block's ends), never the sheets' flat shelves and their cut edges
+	var tf := 1.0 - smoothstep(0.0, DAM_FILL_RAMP, s)
+	if au > DAM_UI and tf > 0.0:
+		var rim := b + DAM_CH * DAM_S + DAM_BURY
 		var e := 1.0 - smoothstep(DAM_UO, DAM_UO + DAM_EASE, au)
-		g = maxf(g, lerpf(g, rim, e * t))
+		# past the block's ends no face stands at DAM_UI to hide the fill's edge: there it rises from the floor's edge over 150 m
+		# (eased in over DAM_FILL_IN: the faces' line goes on as a wall that lays back; at 20 m it dropped 200 m in 20 m)
+		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + 150.0, au), smoothstep(0.0, DAM_FILL_IN, s))
+		g = maxf(g, lerpf(g, rim, e * tf))
 	return g
 
 

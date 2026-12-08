@@ -13,6 +13,7 @@ extends "res://erehwon_vale/ev_flora.gd"
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
+const XaStationFlora := preload("res://xanadu/xa_station_flora.gd")
 const TRAIL_BIN := 4.0
 const TOWN_K := 0.92                # the footprint's reach (its edge grows into the country)
 const CORE_K := 0.45                # the share of it kept clear: the town's core. Between core and edge its gardens and orchards
@@ -74,6 +75,9 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
 				if not skip_w.has("oriental"):
 					h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species")))
+				if not skip_w.has("stations"):
+					h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species")))
+					h.call("_add_kin")
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -111,6 +115,9 @@ func _adopt_lib() -> void:
 	ribbon_stats = _lib_helper.get("ribbon_stats")
 	crown_stats = _lib_helper.get("crown_stats")
 	oriental_stats = _lib_helper.get("oriental_stats")
+	station_stats = _lib_helper.get("station_stats")
+	if not station_stats.is_empty():
+		print("xa_flora: built %d station-species prototypes (%d species) and %d kin in %d ms" % [station_stats["protos"], station_stats["species"], station_stats.get("kin", 0), station_stats["ms"]])
 	if not soft_stats.is_empty():
 		print("xa_flora: softened %d solid/bark meshes (%d vertices) in %d ms" % [soft_stats["meshes"], soft_stats["vertices"], soft_stats["ms"]])
 	if not trumpet_stats.is_empty():
@@ -157,7 +164,58 @@ var trumpet_stats := {}
 var ribbon_stats := {}
 var crown_stats := {}
 var oriental_stats := {}
+var station_stats := {}
 var _dream_air: Node3D = null
+
+
+## THE STATIONS' KIN (xa_station_flora.gd's header): kin -> [base, crown (xz) scale, height scale], BIO.kin's own scales.
+## The cloud forest (stations/cloud/87-host-cloud.js), the Rift floor's tall Vale cousins x1.35 to 2.2 (stations/floor/
+## 87-host-floor.js), the cloud cherry (oidong's cherry: _take_proto takes it into the library under that name)
+const KIN := {
+	"cloudtrumpet": ["lotustrumpet", 1.1, 1.3],
+	"cloudhaze": ["hazeblossom", 0.8, 1.25],
+	"mistfern": ["cloudfern", 1.15, 1.35],
+	"talldawnredwood": ["dawnredwood", 1.5, 1.8],
+	"tallwingnut": ["wingnut", 1.6, 1.7],
+	"tallhazeblossom": ["hazeblossom", 1.5, 1.6],
+	"talllotustrumpet": ["lotustrumpet", 1.7, 2.0],
+	"tallwisteria": ["wisteria", 1.6, 1.5],
+	"tallagatetree": ["agatetree", 1.8, 2.2],
+	"tallhyrcanoak": ["hyrcanoak", 1.6, 1.6],
+	"tallcloudfern": ["cloudfern", 1.4, 1.8],
+	"tallcacao": ["cacao", 1.3, 1.35],
+	"tallvioletplantain": ["violetplantain", 1.5, 1.9],
+}
+## the floor's tall cousins stand where the Vale's species have come down to the Rift's floor: under this (drawn metres: height
+## version c draws the floor's -1,362 to -1,706 m between -730 m, Lake Qiblai, and -907 m, the drawn region's lowest ground)
+const FLOOR_Y := -700.0
+const TALL := {"dawnredwood": "talldawnredwood", "wingnut": "tallwingnut", "hazeblossom": "tallhazeblossom",
+	"lotustrumpet": "talllotustrumpet", "wisteria": "tallwisteria", "agatetree": "tallagatetree", "hyrcanoak": "tallhyrcanoak",
+	"cloudfern": "tallcloudfern", "cacao": "tallcacao", "violetplantain": "tallvioletplantain"}
+const CLOUDKIN := {"lotustrumpet": "cloudtrumpet", "hazeblossom": "cloudhaze", "cloudfern": "mistfern"}
+
+
+## the library's prototypes: the Xanadu kit's, and oidong's cherry as the cloud cherry (EXCHANGES.md "oidong <-> xanadu")
+func _take_proto(pr: Dictionary) -> bool:
+	if str(pr.get("kit", "")) == "oidong" and str(pr.get("species", "")) == "cherry":
+		pr["species"] = "cloudcherry"
+		return true
+	return super._take_proto(pr)
+
+
+## each kin a view of its base's prototypes with its scale (on the library's worker, after the stations' species)
+func _add_kin() -> void:
+	var n := 0
+	for k: String in KIN.keys():
+		var row: Array = KIN[k]
+		if not by_species.has(str(row[0])):
+			continue
+		var rec: Dictionary = (by_species[str(row[0])] as Dictionary).duplicate()
+		rec["kin_scale"] = Vector2(float(row[1]), float(row[2]))
+		by_species[k] = rec
+		n += 1
+	var st: Dictionary = get("station_stats")
+	st["kin"] = n
 # Six clean, 100% disjoint, balanced-luminance (195..235) botanical lotus blossom cells from biomes/xanadu/tex/lotus.albedo.webp
 const LOTUS_CELLS := [
 	Rect2(0.027, 0.039, 0.314, 0.291),
@@ -1646,6 +1704,19 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var arid := float(Z.get("arid", 0.0))
 	var crag := float(Z["crag"])
 
+	# 0. THE RANGES' BELTS (stations/ranges): the conifer belt under the treeline, the agate pine where the summer is dry (Dsc,
+	# Dsb), the mist spruce where it is wet (Dfc, ~830 mm); the agate pine's krummholz at the treeline itself
+	var has_st := by_species.has("agatepine") and OS.get_environment("KRATOR_XA_STATIONS") != "0"
+	if has_st and sl < 0.7:
+		var belt := subalpine * (1.0 - smoothstep(0.35, 0.8, alpine))
+		if belt > 0.2:
+			var bp := smoothstep(0.25, 0.65, Smp.vnoise2(x / 160.0, z / 160.0, 401))
+			if u < (0.18 + 0.32 * bp) * belt * (1.0 - smoothstep(0.5, 0.7, sl)):
+				return "mistspruce" if float(Z.get("rain", 0.0)) >= 600.0 else "agatepine"
+		var tl := alpine * (1.0 - smoothstep(0.6, 0.95, alpine))
+		if tl > 0.15 and u < 0.22 * tl * smoothstep(0.2, 0.6, Smp.vnoise2(x / 90.0, z / 90.0, 409)):
+			return "krummholz"
+
 	# 1. Cold high-alpine / subnival extreme (above ev_flora's treeline): frostlantern pagodas & windbonsai krummholz
 	if has_ext and alpine > 0.42 and sl < 0.72:
 		var alp_patch := smoothstep(0.24, 0.72, Smp.vnoise2(x / 115.0, z / 115.0, 311))
@@ -1654,6 +1725,31 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			return "frostlantern" if u2 < lerpf(0.54, 0.82, alpine) else "windbonsai"
 
 	var base := super._tree_species(x, z, y, u, u2)
+	# the stations' kin of the country's species: the floor's tall cousins, the cloud forest's (in the fog belt and the wettest
+	# cool air: Cfb, ~1,300 mm), the cloud cherry among them
+	if has_st and base != "":
+		if y < FLOOR_Y and TALL.has(base) and by_species.has(str(TALL[base])):
+			return str(TALL[base])
+		# the floor's damp ground (by its lakes and creeks) takes the tall tree fern and the tall violet plantain, whose own
+		# bases grow in cooler, cloudier air than the floor's and so never reach it to be swapped
+		if y < FLOOR_Y and maxf(float(Z["rip"]) + float(Z["shore"]), smoothstep(0.5, 0.8, float(Z["wet"]))) > 0.25 and u2 < 0.3:
+			var fl := "tallcloudfern" if u2 < 0.15 else "tallvioletplantain"
+			if by_species.has(fl):
+				return fl
+		var cloudy := maxf(float(Z["cloud"]), smoothstep(950.0, 1300.0, float(Z.get("rain", 0.0))) * _sm(17.0, 9.0, float(Z.get("temp", 20.0))))
+		if cloudy > 0.35:
+			if CLOUDKIN.has(base) and by_species.has(str(CLOUDKIN[base])):
+				return str(CLOUDKIN[base])
+			if by_species.has("cloudcherry") and KRand.unit(KRand.cell(SEED + 913, int(floor(x / 5.0)), int(floor(z / 5.0)))) < 0.16 * cloudy:
+				return "cloudcherry"
+		# the ring beech (the kit's record: temperate, humid, riparian both), which ev_flora's passes never seat: a share of the
+		# trees by the water and in the humid temperate forest
+		if by_species.has("ringbeech") and base not in ["lotustrumpet", "veiloak"]:
+			var tmp := float(Z.get("temp", 20.0))
+			var rb := maxf(smoothstep(0.2, 0.6, float(Z["rip"]) + float(Z["shore"])),
+				_sm(3.0, 6.0, tmp) * _sm(22.0, 18.0, tmp) * smoothstep(700.0, 1000.0, float(Z.get("rain", 0.0))))
+			if rb > 0.0 and KRand.unit(KRand.cell(SEED + 917, int(floor(x / 7.0)), int(floor(z / 7.0)))) < 0.14 * rb:
+				return "ringbeech"
 
 	# 2. Sparse climate margins where base pass returned empty: cold subalpine treeline spurs & hot arid rain-shadow benches
 	if base == "":
@@ -1737,6 +1833,12 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var alpine := float(Z.get("alpine", 0.0))
 	var subalpine := float(Z.get("subalpine", 0.0))
 	var arid := float(Z.get("arid", 0.0))
+
+	# the ranges' dwarf frost willow (stations/ranges, ET): creeping mats on the fell-field over the treeline, among the fell-field's
+	# own floor plants (a share of them, and of the bare cells)
+	if base != "xa_lotus" and base != "xa_boulder" and alpine > 0.3 and by_species.has("xa_dwarfwillow") and OS.get_environment("KRATOR_XA_STATIONS") != "0":
+		if (u if base == "" else u2) < 0.12 * alpine * smoothstep(0.3, 0.7, Smp.vnoise2(x / 37.0, z / 37.0, 419)):
+			return "xa_dwarfwillow"
 
 	# Cold alpine / subnival cushion mats & hot arid halophyte coral drifts where base floor flora thins out
 	if has_ext and (alpine > 0.32 or (subalpine > 0.45 and float(Z["crag"]) > 0.35)):
@@ -1894,6 +1996,11 @@ func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: flo
 
 	if pkey == "":
 		return false
+	if rec.has("kin_scale"):
+		var ks: Vector2 = rec["kin_scale"]
+		sxz *= ks.x
+		sy *= ks.y
+		sink *= ks.y
 	if not out.has(pkey):
 		out[pkey] = PackedFloat32Array()
 	_xform_3d(out[pkey], x, y - sink, z, yaw, sxz, sy)

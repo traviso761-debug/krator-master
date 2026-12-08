@@ -7,9 +7,14 @@ extends SceneTree
 ##   - nothing floats: behind the faces (|u| 250 to 385, the plateau's sheets) the ground at or over the rim (negative: the
 ##     ruin set 120 m higher has its sheets over air);
 ##   - the ground raised only under the page's plateau sheets, never on its floor (negative: a floor filled would be);
+##   - the canyon opens into the gorge: past the block's ends no sheer step along the gorge or across it where the ground is
+##     changed (negatives: the cut ended square 60 m out has walls facing down the gorge; inside the block the walls behind
+##     the faces are sheer, and the check sees them);
 ##   - the page's lake stands over the reservoir's laguna, which is Lake Erehwon's level up the arm, and no reservoir below the
 ##     dam (negative: the floor below the dam lies under the reservoir's level, so a box reaching it would drown it);
-##   - the region's Ālph stops in the block, runs again below it
+##   - the region's Ālph stops in the block, runs again below it;
+##   - the page's faces and plateau sheets drawn in the ground's material with its rock colour where they stand (negative: the
+##     page's own brown is off it)
 
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -137,6 +142,59 @@ func _process(_dt: float) -> bool:
 				over += 1
 	ok("the ground is raised only under the page's plateau, and on the floor never over the foot (where the drawn bed dips under it)",
 		over == 0 and floor_raise < 5.0, "%d of %d samples; the floor raised at most %.2f m" % [over, nc, floor_raise])
+	# the canyon opens into the gorge: past the block's ends (both, out to DAM_OPEN) no sheer step (over 3 m a metre across 10 m)
+	# where the ground is changed: along the gorge from the block's end, across it from DAM_LEAN (nearer, the faces' line goes
+	# on as a wall laying back). The 2026-12-08 shots' grey walls faced down the gorge (a 100 m deeper cut within 60 m)
+	var steep := 0
+	var steep_w := 0
+	var ns := 0
+	var steep_neg := 0
+	for se: float in [-1.0, 1.0]:
+		for sk in range(0, int(XaRegion.DAM_OPEN) + 1, 20):
+			var wk: float = (XaRegion.DAM_W1 + sk) if se > 0.0 else (XaRegion.DAM_W0 - sk)
+			var wn: float = wk + se * 10.0
+			for uk in range(-800, 800, 20):
+				var pa := c + n * float(uk) + d * wk
+				var pb := c + n * float(uk + 10) + d * wk
+				var pw := c + n * float(uk) + d * wn
+				var ga := float(region.call("height_at", pa.x, pa.y))
+				var gb := float(region.call("height_at", pb.x, pb.y))
+				var gw := float(region.call("height_at", pw.x, pw.y))
+				region.set("dam", {})
+				var ra := float(region.call("height_at", pa.x, pa.y))
+				var rb := float(region.call("height_at", pb.x, pb.y))
+				var rw := float(region.call("height_at", pw.x, pw.y))
+				region.set("dam", keep)
+				# the negative: the block's cut ended square 60 m past its end (the block's end section, then the drawn V)
+				var pe := c + n * float(uk) + d * ((XaRegion.DAM_W1 if se > 0.0 else XaRegion.DAM_W0))
+				var ge := float(region.call("height_at", pe.x, pe.y))
+				var na := ge if sk <= 60 else ra
+				var nw := ge if sk + 10 <= 60 else rw
+				if absf(nw - na) > 30.0 and (absf(na - ra) > 0.5 or absf(nw - rw) > 0.5):
+					steep_neg += 1
+				var changed_w := absf(ga - ra) > 0.5 or absf(gw - rw) > 0.5
+				var changed_u := absf(ga - ra) > 0.5 or absf(gb - rb) > 0.5
+				if not changed_w and not changed_u:
+					continue
+				ns += 1
+				if changed_w and absf(gw - ga) > 30.0:
+					steep_w += 1
+					if OS.get_cmdline_user_args().has("--where"):
+						print("    steep along: s %+d u %d  %.1f m (raw %.1f)" % [int(se * sk), uk, gw - ga, rw - ra])
+				if changed_u and sk >= int(XaRegion.DAM_LEAN) and absf(gb - ga) > 30.0:
+					steep += 1
+					if OS.get_cmdline_user_args().has("--where"):
+						print("    steep across: s %+d u %d  %.1f m (raw %.1f)" % [int(se * sk), uk, gb - ga, rb - ra])
+	ok("the canyon opens into the gorge: past the block's ends no sheer step where the ground is changed (along it or across it)",
+		steep == 0 and steep_w == 0, "%d along, %d across of %d changed samples over 3 m/m" % [steep_w, steep, ns])
+	ok("  negative: the block's cut ended square 60 m past its ends has walls facing down the gorge", steep_neg >= 10, "%d steps" % steep_neg)
+	var steep_in := 0
+	for uk2 in range(-500, 500, 10):
+		var pa2 := c + n * float(uk2) + d * (XaRegion.DAM_W1 - 20.0)
+		var pb2 := c + n * float(uk2 + 10) + d * (XaRegion.DAM_W1 - 20.0)
+		if absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa2.x, pa2.y))) > 30.0:
+			steep_in += 1
+	ok("  negative: inside the block the cut's walls behind the faces are sheer (the check sees them)", steep_in >= 2, "%d steps" % steep_in)
 	var fill: float = b + 300.0
 	var fill_over := 0
 	for k in range(30):
@@ -171,6 +229,39 @@ func _process(_dt: float) -> bool:
 	ok("the region's streams stop in the block", bool(region.call("_stream_cut", c.x, c.y)))
 	var below := c + d * 600.0
 	ok("  and run again 600 m below the axis", not bool(region.call("_stream_cut", below.x, below.y)))
+
+	# the page's rock drawn as the ground: its faces' and sheets' buckets in the ground's material, each vertex's rock colour the
+	# ground's where it stands (within 40 of 255 a channel: an 8 m cell's read against the vertex's own); the negative, the
+	# page's own brown against the same colours
+	var dressed: Array = W.get_meta("dam_ground_dressed", [])
+	var off_n := 0
+	var off_page := 0
+	var nv_all := 0
+	var mat_ok := not dressed.is_empty()
+	var page_rock := Color("#8a5a42")
+	var groot: Node3D = region.get("root")
+	for nm_v: Variant in dressed:
+		var mi := W.find_child(str(nm_v), true, false) as MeshInstance3D
+		if mi == null or mi.material_override != region.get("mat_ground"):
+			mat_ok = false
+			continue
+		var A: Array = mi.mesh.surface_get_arrays(0)
+		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+		var LC: PackedByteArray = A[Mesh.ARRAY_CUSTOM0]
+		var xf: Transform3D = groot.global_transform.affine_inverse() * mi.global_transform
+		for k in range(0, V.size(), maxi(1, V.size() / 400)):
+			var p := xf * V[k]
+			var cl: Vector3 = region.call("clim_at", p.x, p.z)
+			var rc: Color = region.call("rock_colour_at", p.x, p.z, cl)
+			nv_all += 1
+			var dv := maxf(maxf(absf(LC[k * 4] / 255.0 - rc.r), absf(LC[k * 4 + 1] / 255.0 - rc.g)), absf(LC[k * 4 + 2] / 255.0 - rc.b))
+			if dv > 40.0 / 255.0:
+				off_n += 1
+			if maxf(maxf(absf(page_rock.r - rc.r), absf(page_rock.g - rc.g)), absf(page_rock.b - rc.b)) > 40.0 / 255.0:
+				off_page += 1
+	ok("the page's faces and plateau sheets drawn as the ground: its material, the ground's rock colour where they stand", mat_ok and off_n * 20 <= nv_all,
+		"%s; %d of %d vertices off" % [str(dressed), off_n, nv_all])
+	ok("  negative: the page's own brown is off the ground's colour there", off_page * 2 > nv_all, "%d of %d" % [off_page, nv_all])
 	print("%d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

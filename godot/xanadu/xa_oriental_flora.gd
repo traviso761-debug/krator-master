@@ -1689,6 +1689,14 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	mats["card_wind_juniper"] = make_fol.call(lib_dir + "card.juniper/albedo.png", 2.15, 0.30, 0.44, Vector4(0.38, 0.96, 0.86, 0.32), 0.036)
 	mats["card_coral_chalice"] = make_fol.call(lib_dir + "card.petal.coral/albedo.png", 2.05, 0.28, 0.64, Vector4(1.08, 0.36, 0.92, 0.48), 0.042)
 	mats["card_salt_samphire"] = make_fol.call(lib_dir + "card.samphire/albedo.png", 2.65, 0.30, 0.48, Vector4(1.12, 0.54, 0.28, 0.38), 0.038)
+	# the ranges' conifers (xa_station_flora.gd): the agate pine's chalk-white bark and pine needles, the mist spruce's scaled bark
+	# and spruce sprays (the library's own conifer cards; the agate bark and the juniper card read as bare red spikes)
+	mats["bark_station_pale"] = make_bark.call(lib_dir + "bark.ghostwood/albedo.jpg", lib_dir + "bark.ghostwood/normal.jpg", lib_dir + "bark.ghostwood/roughness.png",
+		0.0, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.030, 1.0, 0.12)
+	mats["bark_station_spruce"] = make_bark.call(lib_dir + "bark.spruce/albedo.jpg", lib_dir + "bark.spruce/normal.png", lib_dir + "bark.spruce/roughness.png",
+		0.0, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.030, 1.0, 0.12)
+	mats["card_station_pine"] = make_fol.call(lib_dir + "card.pine/albedo.png", 0.0, 0.32, 0.40, Vector4(0.0, 0.0, 0.0, 0.0), 0.030)
+	mats["card_station_spruce"] = make_fol.call(lib_dir + "card.spruce/albedo.png", 0.0, 0.32, 0.40, Vector4(0.0, 0.0, 0.0, 0.0), 0.030)
 
 	var bound := 0
 	for pkey: String in protos.keys():

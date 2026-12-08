@@ -74,6 +74,8 @@ ABORA_FLANK_R = 2400.0                  # drawn metres
 ABORA_NOTCH = 130.0                     # drawn metres: the crater's floor at least this far under the rim's lowest notch
 ABORA_LAKE_FREE = 8.0                   # drawn metres: the crater lake's level under the rim's lowest notch
 ABORA_LAKE_MIN = 15.0                   # drawn metres: the least depth a crater lake is drawn at
+ABORA_LAKE_FILL = 0.45                  # the share of the crater's depth to its lowest notch the lake fills (the owner, 2026-12-08:
+                                        # "reduce fill of Abora's summit caldera, idk if this lake would be this full"; was full to 8 m under the notch)
 POND_SPILL = 2.0                        # drawn metres: a pond whose level stands this far over its lowest bank is breached
 POND_COLUMN = 10.0                      # drawn metres: check 12e, a pond this far over its lowest bank on the tiles stands as a column
 POND_DRAIN = 50                         # cells: a breached pond this small is drained (the bigger ones are reported)
@@ -601,6 +603,9 @@ class World(BC.Drawn):
 
     def bake(self):
         super().bake()
+        # FLOOD_LAKES' basins taken into their water and their outlines rounded (Lake Qiblai's bite), before the banks
+        for nm, na, nd, nf in flood_basins(self.H, self.wet, self.L, self.cell, self.s0, self.t0):
+            print('  %s: %d hollows flooded, %d cells of water added, %d dropped (the outline rounded)' % (nm, nf, na, nd))
         # the lake's bed under its one level (inside the lens a cell's own version could stand over the lake's median)
         w = self.wet
         self.H[w] = np.minimum(self.H[w], self.L[w] - 0.5)
@@ -807,7 +812,7 @@ class World(BC.Drawn):
             m = (np.abs(np.angle(np.exp(1j * (th - a)))) < math.pi / 72) & (r <= 1.6 * ABORA_CRATER_R)
             if m.any():
                 rim_low = min(rim_low, float(G[m].max()))
-        level = rim_low - ABORA_LAKE_FREE
+        level = min(rim_low - ABORA_LAKE_FREE, floor + ABORA_LAKE_FILL * (rim_low - floor))
         lake_cells = 0
         if level - floor >= ABORA_LAKE_MIN:
             inn = (r < Rc) & (self.H[win] < level)
@@ -1465,6 +1470,14 @@ DRY_RISE = 0.015        # the lifted ground's rise off the water (a shore plain,
 DRY_RIVER = 80.0        # drawn metres either side of a river's line kept as they are (the outlet's channel, cut again by the beds)
 DRY_MIN = 102400.0      # square metres: the smallest lake dry_basins holds in a bank (400 cells of 16 m; the ponds are POND_SPILL's)
 DRY_LIP = 3.0          # metres over a lake's level a lip may stand and the hollow behind it still count as the lake's (dry_reached)
+# THE LAKES WHOSE BASINS ARE FLOODED, NOT BANKED (the owner, 2026-12-08: "Fix Lake Qiblai"): dry_basins lifted the bed south
+# of Lake Qiblai (2.5 by 1 km, 20-30 m under its level behind a one-cell lip) to a shelf just over the water, which kept the
+# scale model's straight pixel edges: the rectangle still bit the lake. The bed is the lake's own basin, so the water takes it:
+# flood_basins adds to the lake every hollow under its level joined to it that closes within FLOOD_REACH (a valley that runs
+# on past it, the outlet's, is left to the banks), the lip between them, and rounds the whole outline (FLOOD_ROUND)
+FLOOD_LAKES = [('Lake Qiblai', (-228000.0, -59400.0))]
+FLOOD_REACH = 1600.0    # drawn metres from the lake: a hollow reaching past this is a valley falling away, not a basin
+FLOOD_ROUND = 96.0      # drawn metres: the outline's smoothing (a Gaussian of the mask, cut at a half)
 # THE ĀLPH BELOW THEODIGA'S DAM (scale model edit 52; side-session note xs01-edit-alph-theodiga.md): the half-scale ruin's axis
 # across the gorge, its foot (Erehwon's level less the Notch's 137 m sill), and Qiblai's lakeside lookout that sees it
 ALPH_AXIS = np.array([-231127.0, -63303.0])
@@ -1524,6 +1537,78 @@ def dry_reached(H, wet, lv, d, cell, river=None):
     lab, _n = ndimage.label(cand | wet, np.ones((3, 3), bool))
     hit = np.unique(lab[wet])
     return cand & np.isin(lab, hit[hit > 0])
+
+
+def flood_basins(H, wet, L, cell, s0, t0, lakes=None):
+    """FLOOD_LAKES' basins taken into their water (in place on wet, L, H): for each named lake (its point in the sphere frame,
+    or the nearest water within 1 km), the land under its level less a half metre, 8-joined, in a window FLOOD_REACH round the
+    lake; each such hollow joined to the lake within three cells (across its lip) and closing inside FLOOD_REACH of the water is
+    flooded with the lip; then the lake's mask is rounded (a Gaussian of FLOOD_ROUND, cut at a half) where the ground is under
+    the level plus DRY_LIP (never over a headland), the water's cells at the lake's level and its bed under it. Returns
+    [(name, cells added, cells dropped, hollows flooded)]"""
+    lakes = FLOOD_LAKES if lakes is None else lakes
+    lab, _n = ndimage.label(wet, np.ones((3, 3), bool))
+    ny, nx = wet.shape
+    rep = []
+    for name, (s, t) in lakes:
+        i, j = int(round((s - s0) / cell)), int(round((t - t0) / cell))
+        if not (0 <= i < nx and 0 <= j < ny):
+            continue
+        k = int(lab[j, i])
+        if k == 0:
+            r = int(1000.0 / cell)
+            win = lab[max(0, j - r):j + r + 1, max(0, i - r):i + r + 1]
+            ks = win[win > 0]
+            if not ks.size:
+                continue
+            k = int(np.bincount(ks).argmax())
+        m = lab == k
+        lv = float(np.median(L[m]))
+        sl = ndimage.find_objects(m.astype(int))[0]
+        pad = int(FLOOD_REACH / cell) + 4
+        a0, a1 = max(0, sl[0].start - pad), min(ny, sl[0].stop + pad)
+        b0, b1 = max(0, sl[1].start - pad), min(nx, sl[1].stop + pad)
+        mw, Hw = m[a0:a1, b0:b1], H[a0:a1, b0:b1]
+        d = ndimage.distance_transform_edt(~mw) * cell
+        low = (~wet[a0:a1, b0:b1]) & (Hw < lv - 0.5)
+        hl, nh = ndimage.label(low, np.ones((3, 3), bool))
+        near = ndimage.binary_dilation(mw, np.ones((7, 7), bool))
+        add = np.zeros(mw.shape, bool)
+        nflood = 0
+        for q, so in enumerate(ndimage.find_objects(hl), start=1):
+            if so is None:
+                continue
+            hq = hl[so] == q
+            if not (near[so] & hq).any():
+                continue
+            if float(d[so][hq].max()) >= FLOOD_REACH or hq.sum() < 4:
+                continue
+            add[so] |= hq
+            nflood += 1
+        # the lip between a flooded hollow and the water: the land cells within three cells of both
+        lip = ndimage.binary_dilation(add, np.ones((7, 7), bool)) & near & ~mw & (Hw < lv + DRY_LIP)
+        new = mw | add | lip
+        # the outline rounded, never onto ground over the level and DRY_LIP
+        g = ndimage.gaussian_filter(new.astype(np.float64), FLOOD_ROUND / cell, mode='nearest')
+        rnd = (g >= 0.5) & ((Hw < lv + DRY_LIP) | new)
+        rnd = ndimage.binary_fill_holes(rnd)
+        # keep the lake's own piece (the rounding can strand a speck)
+        rl, _rn = ndimage.label(rnd, np.ones((3, 3), bool))
+        ks = rl[mw & rnd]
+        if ks.size:
+            rnd = rl == int(np.bincount(ks[ks > 0]).argmax())
+        others = wet[a0:a1, b0:b1] & ~mw
+        rnd &= ~others
+        added, dropped = rnd & ~mw, mw & ~rnd
+        W = wet[a0:a1, b0:b1]
+        W[added] = True
+        W[dropped] = False
+        Lw = L[a0:a1, b0:b1]
+        Lw[added] = lv
+        Lw[dropped] = np.nan
+        Hw[added] = np.minimum(Hw[added], lv - 0.5 - np.minimum(ndimage.distance_transform_edt(rnd)[added] * cell * 0.02, 6.0))
+        rep.append((name, int(added.sum()), int(dropped.sum()), nflood))
+    return rep
 
 
 def steep_shores(H, wet, cell, exempt=None):
@@ -2010,6 +2095,15 @@ def check():
         rl_n, _rm, fl_n = crater(np.where(rr < R_, np.maximum(hs, rm), hs))
         ok('negative: the crater filled to its rim is a plain summit (the check catches it)', rl_n - fl_n < 100.0,
            '(%.0f m)' % (rl_n - fl_n))
+        # 7b. the crater lake fills the lower half of the crater at most (the owner, 2026-12-08: "reduce fill"): its level at
+        # most ABORA_LAKE_FILL + 0.05 of the way from the floor to the lowest notch; the negative, the old level 8 m under it
+        lv_ = ab.get('lake_level')
+        fill = lambda v: (v - ab['floor']) / max(ab['rim_low'] - ab['floor'], 1.0)
+        ok('Mount Abora\'s crater lake fills at most the lower half of its crater (ABORA_LAKE_FILL)',
+           lv_ is not None and fill(lv_) <= ABORA_LAKE_FILL + 0.05,
+           '(%s m: %.0f%% of the floor %.0f to the notch %.0f)' % (lv_, 100 * fill(lv_ or 0.0), ab['floor'], ab['rim_low']))
+        ok('negative: the lake full to 8 m under the notch would fail it', fill(ab['rim_low'] - ABORA_LAKE_FREE) > ABORA_LAKE_FILL + 0.05,
+           '(%.0f%%)' % (100 * fill(ab['rim_low'] - ABORA_LAKE_FREE)))
     else:
         ok("the bake records Mount Abora's crater (World._abora_caldera)", False)
     # 8. the river banks are smooth: the ground 12 m either side of each river, every 4 m along it, has no teeth (its second
@@ -2448,6 +2542,48 @@ def check():
     ok('every lake stands in a bank: no land within %.0f m of the water (off the rivers) over 2 m under its level' % DRY_FULL,
        n_sk == 0, '(%d samples in patches, worst %.1f m; %d one-sample pits)' % (n_sk, d_sk, pits))
     ok("negative: a 20 m pit dug 200 m off Lake Qiblai's shore is sunk (the check catches it)", n_skn > n_sk, '(%d)' % n_skn)
+    # 12h. Lake Qiblai's outline is rounded (flood_basins; the owner, 2026-12-08: "Fix Lake Qiblai"): its bite (the bed south of it
+    # that dry_basins had lifted to a shelf, the scale model's straight pixel edges) is water, and no stretch of its shore runs
+    # straight along a row or a column of the tiles for over STRAIGHT_MAX; the negative, a 1.6 by 0.4 km bite cut from its
+    # south shore again, fails it
+    STRAIGHT_MAX = 640.0
+    labq, _nq = ndimage.label(wet16, np.ones((3, 3), bool))
+    qi, qj = int(round((FLOOD_LAKES[0][1][0] - s0) / TCELL)), int(round((FLOOD_LAKES[0][1][1] - t0) / TCELL))
+    kq = int(labq[qj, qi]) if 0 <= qj < labq.shape[0] and 0 <= qi < labq.shape[1] else 0
+
+    def longest_straight(Q):
+        best = 0
+        for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            E = Q & ~np.roll(Q, sh, axis=ax)
+            Ev = E if ax == 0 else E.T
+            for row in Ev:
+                if not row.any():
+                    continue
+                r = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
+                st, en = np.flatnonzero(r == 1), np.flatnonzero(r == -1)
+                best = max(best, int((en - st).max()))
+        return best * TCELL
+    if kq:
+        Q = labq == kq
+        bq = ndimage.find_objects(Q.astype(int))[0]
+        Qw = Q[bq[0].start - 2:bq[0].stop + 2, bq[1].start - 2:bq[1].stop + 2]
+        run = longest_straight(Qw)
+        bj, bi = int(round((-59050.0 - t0) / TCELL)) - (bq[0].start - 2), int(round((-228200.0 - s0) / TCELL)) - (bq[1].start - 2)
+        bite_wet = bool(Qw[bj, bi]) if 0 <= bj < Qw.shape[0] and 0 <= bi < Qw.shape[1] else False
+        Qn = Qw.copy()
+        cols = np.flatnonzero(Qn.any(axis=0))
+        mid = int(cols.mean())
+        half = int(800.0 / TCELL)
+        # one straight line across the span: 400 m in from the shallowest of its columns' south shores
+        sh_ = [int(np.flatnonzero(Qn[:, ci]).max()) for ci in range(mid - half, mid + half) if Qn[:, ci].any()]
+        if sh_:
+            Qn[max(min(sh_) - int(400.0 / TCELL), 0):, mid - half:mid + half] = False
+        run_n = longest_straight(Qn)
+    else:
+        run, bite_wet, run_n = 1e9, False, 0.0
+    ok("Lake Qiblai's bite is water and its shore never runs straight along the tiles' rows or columns for over %.0f m" % STRAIGHT_MAX,
+       bite_wet and run <= STRAIGHT_MAX, '(bite %s; longest straight %.0f m)' % ('water' if bite_wet else 'DRY', run))
+    ok("negative: a 1.6 km straight bite cut from its south shore fails it", run_n > STRAIGHT_MAX, '(%.0f m)' % run_n)
     # 12g. the Ālph's gorge below Theodiga's dam (scale model edit 52, 5.1e52; owner 2026-12-08, "the cascade ... near the
     # original theodiga position but ... distant sightline from qiblai"): the dam's reach (the 700 m of the Ālph below its axis)
     # floored at Erehwon's level less the half-scale ruin's 137 m (ALPH_FOOT, within 6 m), the arm above the axis still at the
