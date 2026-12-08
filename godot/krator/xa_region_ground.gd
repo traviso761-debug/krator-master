@@ -388,6 +388,14 @@ const DAM_OPEN_WALL := 1.3            # the cut's walls' rise past the ends (the
 const DAM_LEAN := 400.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
 const DAM_FILL_IN := 200.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
 const DAM_BURY := 1.5                 # the ground over the page's rim under its plateau sheets (they are buried)
+## THE WALLS LAY BACK AWAY FROM THE DAM (open terrain, 2026-12-08): with the page's faces removed the block's walls were the
+## fill's step at DAM_UI, 309 m in one 8 m cell, zigzagging along the oblique grid (pale corrugated planes, xs01-shots/wall1).
+## Only where the dam meets them (w DAM_D0..DAM_D1: the arch's abutments to its toe) need they stand sheer; away from it the
+## fill's rise blends to a DAM_IN_RUN ramp over DAM_IN_LEAN (as past the block's ends), and the cut's wall leans with it
+const DAM_D0 := -40.0                 # the dam's reach along w where it meets the walls (the abutments' upstream face, a margin)
+const DAM_D1 := 130.0                 # (its downstream toe, page 160 x 0.7, a margin)
+const DAM_IN_LEAN := 200.0            # away from the dam the walls lay back over this
+const DAM_IN_RUN := 150.0             # to this run (the fill's rise over the floor's edge; past the block's ends the same)
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
 
 
@@ -748,7 +756,10 @@ func dam_h(x: float, z: float, h: float) -> float:
 	var f := smoothstep(0.0, DAM_OPEN, s)
 	# (its run, metres out a metre up, eased: the slope itself eased stood near-sheer most of the way, the run eased linearly
 	# cut 40 m within 10 m of the ends)
-	var wall := 1.0 / lerpf(1.0 / DAM_WALL, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
+	# lay: away from the dam inside the block (THE WALLS LAY BACK), 0 where it meets the walls
+	var lay := smoothstep(0.0, DAM_IN_LEAN, maxf(maxf(DAM_D0 - q.y, q.y - DAM_D1), 0.0))
+	var inv_in := lerpf(1.0 / DAM_WALL, 1.0 / (DAM_CH * DAM_S / DAM_IN_RUN), lay)
+	var wall := 1.0 / lerpf(inv_in, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
 	var g := minf(h, lerpf(h, b + maxf(au - DAM_UI, 0.0) * wall, 1.0 - f))
 	# the page's floor is the ground: where the drawn bed dips under the foot (the reach's -660 near the downstream end) it is
 	# set to the foot, so the floor never stands over air
@@ -762,7 +773,8 @@ func dam_h(x: float, z: float, h: float) -> float:
 		var e := 1.0 - smoothstep(DAM_UO, DAM_UO + DAM_EASE, au)
 		# past the block's ends no face stands at DAM_UI to hide the fill's edge: there it rises from the floor's edge over 150 m
 		# (eased in over DAM_FILL_IN: the faces' line goes on as a wall that lays back; at 20 m it dropped 200 m in 20 m)
-		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + 150.0, au), smoothstep(0.0, DAM_FILL_IN, s))
+		# and inside it away from the dam (THE WALLS LAY BACK): at the dam the rim at DAM_UI (its ends in the walls)
+		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + DAM_IN_RUN, au), maxf(lay, smoothstep(0.0, DAM_FILL_IN, s)))
 		g = maxf(g, lerpf(g, rim, e * tf))
 	return g
 

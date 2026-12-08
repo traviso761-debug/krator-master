@@ -525,6 +525,11 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("slope_soft", 2.0)
 	mat.set_shader_parameter("slope_soft_far", 3.0)          # 6 on the far levels: no sawtooth stripe on their coarse triangles
 	mat.set_shader_parameter("rock_triplanar", 1.0)
+	# THE BEDS ON THE FACES (open terrain, 2026-12-08): the sphere's cliffs and the dam's cut walls drew as smooth pale planes,
+	# corrugated by the heightfield's columns (the rock's 4.2 m grain mips flat from a few hundred metres); the beds the other
+	# open sites take (Airuna, the Eastern Highlands, Guari, Oidong) on the faces only (the shader gates them by slope)
+	mat.set_shader_parameter("strata_k", 1.0)
+	mat.set_shader_parameter("strata_m", 9.0)
 	var clim: Dictionary = meta.get("climate", {})
 	if clim.is_empty():
 		return

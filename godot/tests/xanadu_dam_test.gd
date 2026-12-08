@@ -4,8 +4,8 @@ extends SceneTree
 ## Each check has a negative. The look is judged on GPU shots on the RTX lane, not here.
 ##   - placed on the drawn Ālph at edit 52's axis, turned down the river (negative: a point 2 km off finds no river);
 ##   - the page's canyon floor is the ground: the block's floor within 0.5 m of the foot (negative: the drawn ground uncut, the V);
-##   - nothing floats: behind the faces (|u| 250 to 385, the plateau's sheets) the ground at or over the rim (negative: the
-##     ruin set 120 m higher has its sheets over air);
+##   - nothing floats: where the dam meets the walls (|u| 250 to 385) the ground at or over the rim (negative: the ruin set
+##     120 m higher has its sheets over air); away from the dam the walls lay back, under 6 m/m (negative: at the dam, sheer);
 ##   - the ground raised only under the page's plateau sheets, never on its floor (negative: a floor filled would be);
 ##   - the canyon opens into the gorge: past the block's ends no sheer step along the gorge or across it where the ground is
 ##     changed (negatives: the cut ended square 60 m out has walls facing down the gorge; inside the block the walls behind
@@ -104,7 +104,8 @@ func _process(_dt: float) -> bool:
 	var under_neg := 0
 	var nb := 0
 	var low := INF
-	for wi3 in range(int(XaRegion.DAM_W0) + 10, int(XaRegion.DAM_W1) - 9, 25):
+	# (where the dam meets the walls, DAM_D0..DAM_D1: away from it the walls lay back, the check below)
+	for wi3 in range(int(XaRegion.DAM_D0), int(XaRegion.DAM_D1) + 1, 17):
 		for sg: float in [-1.0, 1.0]:
 			for ui3 in range(250, 386, 15):
 				var p3 := c + n * (sg * ui3) + d * float(wi3)
@@ -117,9 +118,27 @@ func _process(_dt: float) -> bool:
 						print("    under: u %+d w %d  %.1f m" % [int(sg * ui3), wi3, g3 - rim])
 				if g3 < rim + 120.0 - 5.0:
 					under_neg += 1
-	ok("nothing floats: behind the faces (|u| 250 to 385) the ground at or over the rim (5 m)", under == 0,
+	ok("nothing floats: where the dam meets the walls (|u| 250 to 385) the ground at or over the rim (5 m)", under == 0,
 		"%d of %d under; lowest %.1f m from the rim" % [under, nb, low])
 	ok("  negative: the ruin 120 m higher has its sheets over air", under_neg > nb / 4, "%d of %d" % [under_neg, nb])
+
+	# THE WALLS LAY BACK AWAY FROM THE DAM: 250 m up and down the canyon from the dam's reach the walls' steepest 8 m step across
+	# the floor's edge is under 6 m/m (no 309 m step in one cell); negative: at the dam's reach the walls still stand sheer
+	var steep_away := 0.0
+	var steep_at := 0.0
+	for wl: float in [XaRegion.DAM_D0 - 250.0, XaRegion.DAM_D1 + 250.0, 0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1)]:
+		for sgl: float in [-1.0, 1.0]:
+			var stl := 0.0
+			for ul in range(int(XaRegion.DAM_UI) - 16, int(XaRegion.DAM_UI) + 200, 4):
+				var pa := c + n * (sgl * ul) + d * wl
+				var pb2 := c + n * (sgl * (ul + 8)) + d * wl
+				stl = maxf(stl, absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa.x, pa.y))) / 8.0)
+			if wl == 0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1):
+				steep_at = maxf(steep_at, stl)
+			else:
+				steep_away = maxf(steep_away, stl)
+	ok("the walls lay back away from the dam (250 m up and down the canyon: steepest under 6 m/m)", steep_away < 6.0, "%.1f m/m" % steep_away)
+	ok("  negative: where the dam meets them they stand sheer", steep_at > 15.0, "%.1f m/m" % steep_at)
 
 	# the cut only cuts
 	var over := 0
