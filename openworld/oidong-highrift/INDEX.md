@@ -19,3 +19,4 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `48-world-site.js` | 17 |  |
 | `49-world-highrift.js` | 3 |  |
 | `83c-world-cataract.js` | 4 |  |
+| `88t-world-hamlet-rooms.js` | 7 |  |

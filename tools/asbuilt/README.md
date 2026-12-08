@@ -12,7 +12,8 @@ spots").
 $env:KRATOR_GL='gpu'; python tools/harness.py lock --lane arc -- python tools/asbuilt/asbuilt.py settlements/longsong/dist/longsong.html --adapter longsong --out settlements/longsong/asbuilt
 ```
 
-`--units white-palace,red-palace` limits the run to some units, `--skip-units <regex>` leaves out the units whose id matches; `--no-snap` skips the pictures (the plans still draw the
+`--units white-palace,red-palace` limits the run to some units, `--skip-units <regex>` leaves out the units whose id matches; `--index-per-unit` indexes each unit's own rect
+(30 m round it) before probing it, not the whole run's region at once (a city as Voth's runs the browser out of memory otherwise); `--no-snap` skips the pictures (the plans still draw the
 cut walls); `--ppm` sets the pictures' pixels a metre; `--no-png` skips the PNG copies of the sheets, and `--png-only` redraws them
 from the SVGs already in `--out` (no page opened). A whole Longsong run takes about six minutes on either lane (`arc` or
 `rtx`): the page about a minute, the pictures (57 storeys) under two, the probe under a minute, the PNGs about two.
@@ -50,6 +51,7 @@ against the drawn floors. No check reads a pixel (the pictures are only pictures
 | piece | P | per piece the furnisher placed: a drawn floor under it (within its height over the room's floor + 0.7 m), and inside its room's outline |
 | overlap | O | records only: two rooms that share more than 0.3 m of height and 0.3 m² of plan |
 | reach | R | records only, after the probe: a walk from every room with a way out (a door `out`, or `entry`) through the doors between rooms and the adapter's `links` (stairs, open deck edges), both ways; a door the probe found `not opened` or `into a wall`, or a `locked` one, is no way through. A room the walk never reaches is reported with the size of the cut-off group it is in (roof records left out) |
+| sparse | S | a furnished room of 60 m² or more with more floor per piece than the adapter's `sparseTarget(room)` gives for its kind (m² per piece; null: kept empty on purpose). No adapter target, no check |
 | unfurnished | F | a room its record furnishes (the adapter's `shouldFurnish`) that holds no piece, or that the furnisher has no record for |
 
 What it cannot see: a space with a window or an open door straight along one of its four rays reads as open, not
@@ -92,7 +94,14 @@ once built, so `xanadu.init.js` hooks `KratorInteriors` (`sets.furnish`, `planBu
 and keeps each room and its pieces. `xanadu.base.js` is the shared adapter: a page's adapter sets `window.ASBUILT_XA =
 {name, trigger(), lots(), unitName(), keepBuilding(), extraUnits(), extraRooms()}` and names `xanadu` as its init and base. The walls are the kit's
 instanced items in the `chunk:` groups and the `interior:` groups, never their LOD copies, glow cards or door leaves
-(core/door's leaves are unlocked doors).
+(core/door's leaves are unlocked doors). The plan's stairs and ladders (`planBuilding`'s and a set's `stairs[].rooms`:
+[lower, upper]) become `links` between the two rooms, so the reach check climbs them; runs before 2026-12-07 had no stair
+links and counted every upper storey of these pages as cut off. The stairs a page registers only in core/walk (`KWALK.strip`
+with `stair` in its tag or name) are linked too: the room the strip's foot stands in to the room its top lands in (a room
+whose floor is within 0.6 m of the end and whose outline holds it or comes within 1 m; `walkStairs: false` turns it off).
+A page whose walls are not in Xanadu's chunk groups sets `classify: 'generic'`: every mesh is a wall but furniture (by name
+or userData, up the parents), door leaves, glow cards, sprites, points, the ground, people, flora and LOD copies. The sets
+core/furnish places (`KFURN` `interior()`) go through `KratorInteriors.sets.furnish`, so they are kept as any set is.
 
 | adapter | page | rooms from |
 |---|---|---|
@@ -103,6 +112,13 @@ instanced items in the `chunk:` groups and the `interior:` groups, never their L
 | `tempest` | `settlements/tempest/dist/tempest.html` | the `xanadu-tempest` set's wards (the walls: the group `The House of the Tempest`) |
 | `drum` | `settlements/drum/dist/drum.html` (`?interiors=1`) | the interiors sets, and the stage-4 landmarks as units with no rooms (`DRUM_CUTAWAY_UNITS`) |
 | `torus` | `settlements/torus/dist/torus.html` (`?interiors=1`) | as `drum` (`TORUS_CUTAWAY_UNITS`); the arcology from its plan (`TORUS_STAGE4.arcology`): a room per walkable slab, linked by shared edges and stairs, the plan's pieces on the slab under them, a unit per level (`arc_L1`..`arc_L5`) |
+| `vassal-palace` | `settlements/iziz/dist/iziz-vernacular.html`, `kits/pylon/dist/pylon.html`, `kits/talia/dist/talia.html`, `kits/marr/dist/marr-kit.html` | the governor's palaces (`*_governor_palace`) as each page furnishes them; the walls are every mesh but furniture, door leaves (`KIT.meshes['vDoorLeaf.*']`, unnamed instanced items: each kit mesh is named by its item) and glow cards |
+| `strongwall` | `settlements/strongwall/dist/strongwall.html` (`--index-per-unit`) | the fort's set (`xanadu-fort`; interiors on by default) |
+| `opal-ford` | `settlements/opal-ford/dist/opal-ford.html` | `OF_IX.lots` (every type built and placed), as `azure-dream` |
+| `qiblai-city` | `settlements/qiblai/dist/qiblai.html` (`--index-per-unit`) | `QC_LIX.lots` (every type built and placed) and the walk-in rooms of `QC_IX.buildAll()` |
+| `jimjam` | `settlements/jimjam/dist/jimjam.html` (`--index-per-unit`) | the palace's, temples' and landmarks' rooms from `furnishRoom` (90-jj-interiors), the storeys joined by core/walk's stairs; generic walls |
+| `dalab` | `settlements/dalab/dist/dalab-set.html` | the sets core/furnish places (`DAF.interior`); generic walls |
+| `highlands` | `kits/highlands/dist/highlands.html` | the sets core/furnish places (`HLF.interior`: the fortress, the hall and the rest); generic walls |
 
 ### Other pages
 
@@ -113,6 +129,10 @@ instanced items in the `chunk:` groups and the `interior:` groups, never their L
 | `strongbow` | `kits/ancients/dist/strongbow-today.html` | `sbRoomsPlan()` (13,800 rooms, no furniture); the trigger builds every bucket of `strongbow:rooms` and pins it shown |
 | `ancients` | `kits/ancients/dist/arckibuz.html`, `theodiga-today.html` | `AIK.sites[].plan` (and on Theodiga, the town's quarters: `S.town.buildings`, drawn by the trigger without their furniture) |
 | `cascade` | `kits/cascade/dist/cascade.html` | `AV.IX.recordsByState[site].byDeck` (every deck drawn by the trigger) |
+| `arcoforte` | `kits/arcoforte/dist/arcoforte.html` | `ARCOFORTE_HOST.built.units[].storeys[].rooms` (kits/ancients-interiors plates); the trigger opens every cutaway unit at its top storey so every storey's partitions (`af:storey:*`, probeSkip on the page) are drawn and read; pieces from `furnishRoom` |
+
+Dilihan (`settlements/dilihan`) keeps no room records: its landmarks (the governor's palace, `buildDlGovPalace`) are drawn
+whole and furnished by KFURN pieces with no rooms, so it has nothing for this tool to read until it plans rooms.
 
 The Ancients-kit pages load the texture packs `kits/ancients/dist/ancients.tex.*.js` beside them: in a skip-smudge checkout
 pull them first (`git lfs pull --include="kits/ancients/dist/ancients.tex.*.js"`), or the page reports `Unexpected

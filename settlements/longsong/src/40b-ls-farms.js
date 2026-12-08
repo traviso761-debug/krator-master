@@ -97,7 +97,9 @@ F.strips=function(o){const R=[];if(o.kind==='strips'){const ns=o.run!=='ew',L=ns
  else if(o.kind==='pools'||o.kind==='beds'){const nx=Math.max(1,Math.floor((o.x1-o.x0)/o.cell[0])),nz=Math.max(1,Math.floor((o.z1-o.z0)/o.cell[1])),
    cw=(o.x1-o.x0)/nx,cd=(o.z1-o.z0)/nz,gap=o.kind==='beds'?Math.min(1,cd*.3):.6;
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;
-   R.push({i:k,x0:o.x0+i*cw+gap/2,x1:o.x0+(i+1)*cw-gap/2,z0:o.z0+j*cd+gap/2,z1:o.z0+(j+1)*cd-gap/2,crop:o.crop||o.crops[(j+i*3)%o.crops.length]});}}
+   const c={i:k,x0:o.x0+i*cw+gap/2,x1:o.x0+(i+1)*cw-gap/2,z0:o.z0+j*cd+gap/2,z1:o.z0+(j+1)*cd-gap/2,crop:o.crop||o.crops[(j+i*3)%o.crops.length]};
+   /* no bed under a building (2026-12-07, the as-built run: the physic terraces' east beds lay in the Closed Ward's rooms) */
+   if(!(LS.BUILDINGS||[]).some(B=>c.x1>B.x-B.w/2-1&&c.x0<B.x+B.w/2+1&&c.z1>B.z-B.d/2-1&&c.z0<B.z+B.d/2+1))R.push(c);}}
  return R;};
 // the trees of an orchard or a grove: [{x, z, crop, s}] (a grove's are seeded per 10 m cell: core/rand's rule)
 F.trees=function(o){const T=[];

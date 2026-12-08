@@ -2056,7 +2056,7 @@
               22.8
             ],
             "kind": "interior",
-            "label": "The Library's reading rooms",
+            "label": "The Order's archives (the reading rooms)",
             "room": "wp.k2.library",
             "target": [
               8.8,
@@ -2112,7 +2112,7 @@
           {
             "eye": [
               -71,
-              69.4,
+              71.64,
               111.8
             ],
             "kind": "interior",
@@ -2120,7 +2120,7 @@
             "room": "lr.hours",
             "target": [
               -71,
-              68.4,
+              70.64,
               120
             ]
           },
@@ -2396,6 +2396,21 @@
           },
           {
             "eye": [
+              -37.6,
+              4.5,
+              -145
+            ],
+            "kind": "monastery_ext",
+            "label": "The Grand Library of Longsong (its door east, the tower of stacks)",
+            "room": null,
+            "target": [
+              -89.6,
+              6.5,
+              -175
+            ]
+          },
+          {
+            "eye": [
               0,
               70,
               -30
@@ -2516,6 +2531,606 @@
           },
           {
             "eye": [
+              -208.53,
+              9.06,
+              -127.73
+            ],
+            "kind": "monastery_ext",
+            "label": "The granaries (outside)",
+            "room": null,
+            "target": [
+              -160,
+              0.54,
+              -98
+            ]
+          },
+          {
+            "eye": [
+              -219.42,
+              4.5,
+              -90.69
+            ],
+            "kind": "monastery_ext",
+            "label": "The smiths and the lens workshop (outside)",
+            "room": null,
+            "target": [
+              -150,
+              -2.5,
+              -62
+            ]
+          },
+          {
+            "eye": [
+              -133.75,
+              6.54,
+              -163.47
+            ],
+            "kind": "monastery_ext",
+            "label": "The wardens barracks (outside)",
+            "room": null,
+            "target": [
+              -90,
+              -1.14,
+              -110
+            ]
+          },
+          {
+            "eye": [
+              -116.7,
+              4.5,
+              -88.24
+            ],
+            "kind": "monastery_ext",
+            "label": "The carpenters (outside)",
+            "room": null,
+            "target": [
+              -82,
+              -2.5,
+              -62
+            ]
+          },
+          {
+            "eye": [
+              204.31,
+              3.54,
+              -231.55
+            ],
+            "kind": "monastery_ext",
+            "label": "The caravanserai (outside)",
+            "room": null,
+            "target": [
+              150,
+              -4.14,
+              -170
+            ]
+          },
+          {
+            "eye": [
+              104.7,
+              6.06,
+              -227.27
+            ],
+            "kind": "monastery_ext",
+            "label": "The pilgrims hostel (outside)",
+            "room": null,
+            "target": [
+              82,
+              -2.46,
+              -178
+            ]
+          },
+          {
+            "eye": [
+              212.4,
+              6.54,
+              -156.5
+            ],
+            "kind": "monastery_ext",
+            "label": "The Geomancers lodge (outside)",
+            "room": null,
+            "target": [
+              152,
+              -1.14,
+              -112
+            ]
+          },
+          {
+            "eye": [
+              111.69,
+              6.54,
+              -174.35
+            ],
+            "kind": "monastery_ext",
+            "label": "The lay servants houses (outside)",
+            "room": null,
+            "target": [
+              82,
+              -1.14,
+              -128
+            ]
+          },
+          {
+            "eye": [
+              119.57,
+              4.5,
+              -133.47
+            ],
+            "kind": "monastery_ext",
+            "label": "The market hall and the tea houses (outside)",
+            "room": null,
+            "target": [
+              86,
+              -2.5,
+              -96
+            ]
+          },
+          {
+            "eye": [
+              208.34,
+              6.54,
+              -86.11
+            ],
+            "kind": "monastery_ext",
+            "label": "The wards infirmary (outside)",
+            "room": null,
+            "target": [
+              150,
+              -1.14,
+              -62
+            ]
+          },
+          {
+            "eye": [
+              -58.46,
+              4.02,
+              -144.2
+            ],
+            "kind": "monastery_ext",
+            "label": "The dye house (outside)",
+            "room": null,
+            "target": [
+              -45,
+              -2.82,
+              -111
+            ]
+          },
+          {
+            "eye": [
+              124.7,
+              7.2,
+              -81.2
+            ],
+            "kind": "monastery_ext",
+            "label": "The dairy (outside)",
+            "room": null,
+            "target": [
+              86,
+              0.3,
+              -56
+            ]
+          },
+          {
+            "eye": [
+              -79.43,
+              0.78,
+              -172.88
+            ],
+            "kind": "monastery_ext",
+            "label": "The gardeners shed (outside)",
+            "room": null,
+            "target": [
+              -68,
+              -5.98,
+              -148
+            ]
+          },
+          {
+            "eye": [
+              0,
+              4.5,
+              -254.53
+            ],
+            "kind": "monastery_ext",
+            "label": "The Great Gate the parabolic arch between two pylons (outside)",
+            "room": null,
+            "target": [
+              0,
+              -3.5,
+              -200
+            ]
+          },
+          {
+            "eye": [
+              -67.89,
+              51.4,
+              56.57
+            ],
+            "kind": "monastery_ext",
+            "label": "The Lower Gate and the hall of pillars (outside)",
+            "room": null,
+            "target": [
+              -30,
+              43.6,
+              25
+            ]
+          },
+          {
+            "eye": [
+              0,
+              70,
+              119
+            ],
+            "kind": "monastery_ext",
+            "label": "The Great Assembly Hall (outside)",
+            "room": null,
+            "target": [
+              0,
+              56,
+              80
+            ]
+          },
+          {
+            "eye": [
+              0,
+              70.3,
+              239.32
+            ],
+            "kind": "monastery_ext",
+            "label": "The Red Palace (outside)",
+            "room": null,
+            "target": [
+              0,
+              56.2,
+              122
+            ]
+          },
+          {
+            "eye": [
+              0,
+              62.2,
+              276.98
+            ],
+            "kind": "monastery_ext",
+            "label": "The Red Palaces wings (outside)",
+            "room": null,
+            "target": [
+              0,
+              50.8,
+              128
+            ]
+          },
+          {
+            "eye": [
+              86.28,
+              80.64,
+              143.8
+            ],
+            "kind": "monastery_ext",
+            "label": "The Observatory (outside)",
+            "room": null,
+            "target": [
+              72,
+              72.84,
+              120
+            ]
+          },
+          {
+            "eye": [
+              -90.08,
+              48.16,
+              216.19
+            ],
+            "kind": "monastery_ext",
+            "label": "The masters meditation cells (outside)",
+            "room": null,
+            "target": [
+              -70,
+              41.44,
+              168
+            ]
+          },
+          {
+            "eye": [
+              63.36,
+              48.7,
+              207.14
+            ],
+            "kind": "monastery_ext",
+            "label": "The rear shrine and the spring house (outside)",
+            "room": null,
+            "target": [
+              52,
+              41.8,
+              170
+            ]
+          },
+          {
+            "eye": [
+              -193.7,
+              51.04,
+              104.3
+            ],
+            "kind": "monastery_ext",
+            "label": "The Closed Ward (outside)",
+            "room": null,
+            "target": [
+              -130,
+              43.36,
+              70
+            ]
+          },
+          {
+            "eye": [
+              -169.66,
+              51.04,
+              154.24
+            ],
+            "kind": "monastery_ext",
+            "label": "The specimen hall (outside)",
+            "room": null,
+            "target": [
+              -132,
+              43.36,
+              120
+            ]
+          },
+          {
+            "eye": [
+              -164.73,
+              48.28,
+              118.33
+            ],
+            "kind": "monastery_ext",
+            "label": "The herbalists shelter (outside)",
+            "room": null,
+            "target": [
+              -142,
+              41.52,
+              102
+            ]
+          },
+          {
+            "eye": [
+              830,
+              58.82,
+              155
+            ],
+            "kind": "monastery_ext",
+            "label": "The village of Shar from above",
+            "room": null,
+            "target": [
+              760,
+              9.35,
+              60
+            ]
+          },
+          {
+            "eye": [
+              -810,
+              48.28,
+              155
+            ],
+            "kind": "monastery_ext",
+            "label": "The village of Nub from above",
+            "room": null,
+            "target": [
+              -880,
+              0.23,
+              60
+            ]
+          },
+          {
+            "eye": [
+              550,
+              58.89,
+              745
+            ],
+            "kind": "monastery_ext",
+            "label": "The village of Dzo-ling from above",
+            "room": null,
+            "target": [
+              480,
+              17.33,
+              650
+            ]
+          },
+          {
+            "eye": [
+              775.52,
+              14.16,
+              102.84
+            ],
+            "kind": "monastery_ext",
+            "label": "Shar - the set, its theodiga",
+            "room": null,
+            "target": [
+              770.22,
+              13.56,
+              98.25
+            ]
+          },
+          {
+            "eye": [
+              774.78,
+              18.81,
+              105
+            ],
+            "kind": "monastery_ext",
+            "label": "Shar - the set, its prism work",
+            "room": null,
+            "target": [
+              769.4,
+              18.21,
+              100.66
+            ]
+          },
+          {
+            "eye": [
+              774.78,
+              22.86,
+              105
+            ],
+            "kind": "monastery_ext",
+            "label": "Shar - the set, its shrine",
+            "room": null,
+            "target": [
+              769.99,
+              22.26,
+              98.9
+            ]
+          },
+          {
+            "eye": [
+              810.17,
+              8.67,
+              4.64
+            ],
+            "kind": "monastery_ext",
+            "label": "Shar - the shop (inside)",
+            "room": null,
+            "target": [
+              812.88,
+              7.72,
+              11.1
+            ]
+          },
+          {
+            "eye": [
+              -916.93,
+              0.72,
+              33.32
+            ],
+            "kind": "monastery_ext",
+            "label": "Nub - the set, its theodiga",
+            "room": null,
+            "target": [
+              -909.96,
+              0.12,
+              34.13
+            ]
+          },
+          {
+            "eye": [
+              -917.54,
+              5.37,
+              31.11
+            ],
+            "kind": "monastery_ext",
+            "label": "Nub - the set, its prism work",
+            "room": null,
+            "target": [
+              -910.64,
+              4.77,
+              31.68
+            ]
+          },
+          {
+            "eye": [
+              -917.54,
+              9.42,
+              31.11
+            ],
+            "kind": "monastery_ext",
+            "label": "Nub - the set, its shrine",
+            "room": null,
+            "target": [
+              -910.15,
+              8.82,
+              33.47
+            ]
+          },
+          {
+            "eye": [
+              -890.33,
+              3.7,
+              133.99
+            ],
+            "kind": "monastery_ext",
+            "label": "Nub - the shop (inside)",
+            "room": null,
+            "target": [
+              -896.21,
+              2.75,
+              130.18
+            ]
+          },
+          {
+            "eye": [
+              465.42,
+              17.8,
+              693.16
+            ],
+            "kind": "monastery_ext",
+            "label": "Dzo-ling - the set, its theodiga",
+            "room": null,
+            "target": [
+              464.14,
+              17.2,
+              686.27
+            ]
+          },
+          {
+            "eye": [
+              463.49,
+              22.45,
+              694.4
+            ],
+            "kind": "monastery_ext",
+            "label": "Dzo-ling - the set, its prism work",
+            "room": null,
+            "target": [
+              461.99,
+              21.85,
+              687.64
+            ]
+          },
+          {
+            "eye": [
+              463.49,
+              26.5,
+              694.4
+            ],
+            "kind": "monastery_ext",
+            "label": "Dzo-ling - the set, its shrine",
+            "room": null,
+            "target": [
+              463.56,
+              25.9,
+              686.64
+            ]
+          },
+          {
+            "eye": [
+              553.74,
+              16.95,
+              638.01
+            ],
+            "kind": "monastery_ext",
+            "label": "Dzo-ling - the shop (inside)",
+            "room": null,
+            "target": [
+              551.84,
+              16,
+              644.75
+            ]
+          },
+          {
+            "eye": [
+              680.07,
+              18.19,
+              783.39
+            ],
+            "kind": "monastery_ext",
+            "label": "Dzo-ling - the kitchen (inside)",
+            "room": null,
+            "target": [
+              681.68,
+              17.24,
+              786.61
+            ]
+          },
+          {
+            "eye": [
               -34.5,
               42.28,
               29.5
@@ -2581,7 +3196,7 @@
               93.5
             ],
             "kind": "interior",
-            "label": "The Library's second reading room",
+            "label": "The Order's archives: the second reading room",
             "room": "wp.k2.e.out.library-2",
             "target": [
               35.6,
@@ -2683,7 +3298,7 @@
             "eye": [
               48.7,
               42.28,
-              96.7
+              125.3
             ],
             "kind": "interior",
             "label": "The Archivist and the Keepers' Door",
@@ -2691,7 +3306,7 @@
             "target": [
               57.95,
               41.2,
-              125.2
+              96.8
             ]
           },
           {
@@ -3267,7 +3882,7 @@
           {
             "eye": [
               74.06,
-              69.4,
+              71.64,
               116.23
             ],
             "kind": "interior",
@@ -3275,14 +3890,14 @@
             "room": "lr.observatory",
             "target": [
               70.63,
-              68.2,
+              70.44,
               122.5
             ]
           },
           {
             "eye": [
               93.51,
-              71.22,
+              71.26,
               116.64
             ],
             "kind": "interior",

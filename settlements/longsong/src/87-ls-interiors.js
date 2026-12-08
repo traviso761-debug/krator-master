@@ -107,6 +107,10 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
    for(const w of LS_WINS){if(w[3]*-nx+w[4]*-nz<.9||w[1]<y0+.25||w[1]+w[6]>y1-.55)continue;
     const dd=(w[0]-a[0])*-nx+(w[2]-a[1])*-nz,u=(w[0]-a[0])*tx+(w[2]-a[1])*tz,hw=w[5];
     if(dd<.05||dd>4||u<hw+.12||u>L-hw-.12)continue;
+    /* not through another room: a facade's window 4 m off stood for the next cell's wall too, and its reveal ran across the
+       passage between (the L3 passages to the front range, 1.4 m over the floor: no walker passed) */
+    {const qx=a[0]+tx*u-nx*.4,qz=a[1]+tz*u-nz*.4;
+     if(LS.ROOMS.list.some(q=>q!==r&&!q.outdoor&&Math.abs(q.y-r.y)<1.2&&(q.circle?Math.hypot(qx-q.circle.x,qz-q.circle.z)<q.circle.r:qx>q.x0&&qx<q.x1&&qz>q.z0&&qz<q.z1)))continue;}
     out.push({edge:i,u0:u-hw,u1:u+hw,v0:w[1],v1:w[1]+w[6],dd,x:a[0]+tx*u,y:w[1]+w[6]/2,z:a[1]+tz*u,nx,nz,round:w[7]||0});}}
   return (WIN_OF[r.id]=out);}
  // the daylight behind the panes: one unlit material for every floor, its colour the hour's sky (89x: LSIXD.PANE)
@@ -362,7 +366,11 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
     bar(um-.022,um+.022,v0,v1);bar(u0,u1,vm-.022,vm+.022);
     for(const e of [u0,u1])bar(e-.035,e+.035,v0,v1);bar(u0,u1,v0,v0+.055);bar(u0,u1,v1-.055,v1);});}
   const SH=[.43,.6,0,.67],BR=[.33,.69,.67,1],BRs=[.42,.61,.67,1];
-  (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0+.025,y0+.3,z-.42,z+.42,FLAG,false);
+  /* the ward's houses: a plain timber post on a stone pad, a bracket under the beam (FURNISH-PLAN.md) */
+  const plainCol=r.id.indexOf('ward.')===0;
+  if(plainCol)(r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.3,x+.3,y0+.025,y0+.2,z-.3,z+.3,FLAG,false);
+   box(B,'wood',x-.15,x+.15,y0+.2,y1-.36,z-.15,z+.15,DARK);box(B,'wood',x-.5,x+.5,y1-.36,y1-.02,z-.17,z+.17,DARK);});
+  else (r.columns||[]).forEach(c=>{const x=c[0],z=c[1];box(B,'ashlar',x-.42,x+.42,y0+.025,y0+.3,z-.42,z+.42,FLAG,false);
    obox(B,'colpaint',x,y0+.3,z,0,-.26,.26,0,y1-.55-y0-.3,-.26,.26,PAINT,{'+z':SH,'-z':SH,'+x':SH,'-x':SH});
    obox(B,'colpaint',x,y1-.55,z,0,-.55,.55,0,.54,-.3,.3,PAINT,{'+z':BR,'-z':BR,'+x':BRs,'-x':BRs});});
   if(r.subject==='cataclysm'){let best=null;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -484,7 +492,7 @@ const LSIXD=(function(){const RM=LS.ROOMS,G={},ORDER=[],KEEP=6;
   DOOR_SEEN=new Set();
   const rooms=RM.list.filter(r=>drawn(r)&&(open?r.outdoor:!r.outdoor&&UNIT_OF[r.building]===uid&&Math.abs(r.y-y)<.05));
   const grp=new THREE.Group();grp.name='interiors:'+key;grp.userData.interiors=true;
-  const B={};if(!open)rooms.forEach(r=>{if(r.layout==='pillars'&&!r.columns)LSIX.record(r.id);roomShell(B,r);});
+  const B={};if(!open)rooms.forEach(r=>{LSIX.columns(r);roomShell(B,r);});
   let pieces=0;
   if(LSIX.on){const bt=shellsOnly?null:KratorFurniture.batch({indexed:true});
    rooms.forEach(r=>{const R=LSIX.record(r.id),yLift=r.outdoor?.10:.02;if(!R)return;R.pieces.forEach(p=>{pieces++;if(RUGS[p.key]||CASES[p.key]){if(!open)ownPiece(B,p);return;}

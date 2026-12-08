@@ -22,7 +22,8 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
  V['From afar (the valley and its walls)']=[-1400,260,-2600,0,40,0];
  // the exterior revision and the farms (ROOMS.md sections 1, 2, 5)
  {const C=LS.COURT;V['The Chapterhouse Court (inside the gate)']=[C.x+26,gh(C.x,C.z,9),C.z-22,C.x,gh(C.x,C.z,1),C.z+6];}
- {const P=LS.building('printing-house'),H=LS.building('hall-of-forms');
+ {const L=LS.building('grand-library');if(L)V['The Grand Library of Longsong (its door east, the tower of stacks)']=[L.x+52,LS.baseY(L)+12,L.z+30,L.x,LS.baseY(L)+14,L.z];}
+{const P=LS.building('printing-house'),H=LS.building('hall-of-forms');
   V['The Printing House (a small Archive)']=[P.x+48,LS.baseY(P)+16,P.z-34,P.x,LS.baseY(P)+5,P.z];
   V['The Hall of Forms (the School)']=[H.x-30,LS.baseY(H)+9,H.z-26,H.x,LS.baseY(H)+4,H.z];}
  V['The Assembly drum and the Debate Court\'s arcades']=[0,T+30,-30,0,T+14,70];
@@ -35,6 +36,29 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
  V['The paper mill\'s wheel and its race']=[-130,gh(-130,-184,6),-184,-150,gh(-150,-193.5,1),-193.5];
  V['The stream from the bridge']=[0,BRIDGE.deck+5,BRIDGE.z,-320,BRIDGE.water,-280];
  V['The yak pastures']=[-600,gh(-600,876,2.6),876,-626,gh(-626,904,.8),904];
+ /* EVERY LANDMARK (2026-12-07, the owner: "camera views for all landmarks and notable rooms"): each building of the plan
+    no view above names yet, from outside: the eye out from the rock's middle, over its eaves, on its middle. Then the
+    villages (85h): each from above its square, and its notable rooms (85i: a set's rooms, the chapel's and the chapter
+    house's, and one of each trade's house), in from its door. A view name is a screenshot's file name and is spliced into
+    single-quoted JS (tools/check_views.py), so no apostrophe or colon. */
+ {const safe=s=>String(s).split(' (')[0].replace(/[’':]/g,'').replace(/[\\/*?"<>|]/g,' ').replace(/\s+/g,' ').trim(),
+   have=Object.keys(V).map(k=>k.toLowerCase());
+  for(const B of LS.BUILDINGS){const nm=safe(B.name||B.id),low=nm.toLowerCase();if(!nm||/^the gilded roof/i.test(nm)||have.some(k=>k.indexOf(low)>=0))continue;
+   const y=LS.baseY(B),h=(B.floors||1)*(B.storey||4.5)+(B.cone||0),R=B.r?B.r:Math.hypot(B.w||10,B.d||10)/2,l=Math.hypot(B.x,B.z);
+   const dx=l>5?B.x/l:0,dz=l>5?B.z/l:1,e=R*1.5+18,ex=B.x+dx*e,ez=B.z+dz*e;
+   V[nm+' (outside)']=[ex,Math.max(gh(ex,ez,1.7),y+h*.6+6),ez,B.x,y+h*.4,B.z];have.push(low);}
+  if(typeof LSHAMLETS!=='undefined'){const vname={};
+   for(const Vl of LSHAMLETS.villages){vname[Vl.id]=safe(Vl.name.split(',')[0]);const s=Vl.site;V['The village of '+vname[Vl.id]+' from above']=[s.x+70,gh(s.x+70,s.z+95,45),s.z+95,s.x,gh(s.x,s.z,2),s.z];}
+   if(typeof LSHROOMS!=='undefined'&&typeof KHROOMS!=='undefined'){const nice=k=>String(k).replace(/^(xa|qb)_/,'').replace(/_/g,' '),homes=/^xa_(poor|mid|rich)_|^xa_farmhouse$|^qb_row_/,seen=new Set(),dull=/^(store|antechamber|bedroom\d*|kitchen|dormitory|study)$/;
+    for(const E of LSHAMLETS.rooms){const lot=E.lot,R=KHROOMS.room(lot.key);if(!R||R.open||homes.test(lot.key))continue;const vn=vname[E.village]||safe(E.village);
+     if(KHROOMS.isSet(lot.key)){for(const r of R.rooms){const k=r.kind||r.id.split('.').pop();if(dull.test(k)||seen.has(E.village+'|'+lot.key+'|'+k))continue;seen.add(E.village+'|'+lot.key+'|'+k);
+       const b=r.box,cu=(b[0]+b[2])/2,cv=(b[1]+b[3])/2,a=KHROOMS.toWorld(lot,b[0]+.6,r.floor+1.6,b[1]+.6),t=KHROOMS.toWorld(lot,cu+(cu-b[0])*.4,r.floor+1,cv+(cv-b[1])*.4);
+       V[vn+' - the '+nice(R.kind||lot.key)+', its '+nice(k)]=[a[0],a[1],a[2],t[0],t[1],t[2]];}
+      continue;}
+     if(seen.has(E.village+'|'+lot.key))continue;seen.add(E.village+'|'+lot.key);
+     const D=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[D.side],bx=R.box,c=[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2];
+     const a=KHROOMS.toWorld(lot,D.x-n[0]*.5,R.floor+1.55,D.z-n[1]*.5),t=KHROOMS.toWorld(lot,c[0]-n[0]*2,R.floor+.6,c[1]-n[1]*2);
+     V[vn+' - the '+nice(R.kind||lot.key)+' (inside)']=[a[0],a[1],a[2],t[0],t[1],t[2]];}}}}
  // the interiors (P4, 2026-10-19): the eye in a room draws its floor (87); the cutaway (X) opens a palace storey by storey
  {const R=LS.ROOMS.byId,I=(id,f)=>{const r=R[id];return f(r,(r.x0+r.x1)/2,(r.z0+r.z1)/2);};
   V['Inside the Great Assembly Hall (the skylight columns)']=I('wp.assembly',(r,x,z)=>[r.circle.x-3,r.y+3.4,r.circle.z-r.circle.r+1.6,r.circle.x+1,r.y+2.2,r.circle.z+8]);
@@ -42,9 +66,8 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
   V['The Chapel of the Lost Monastery']=I('rp.k0.lost-chapel',(r,x,z)=>[r.x1-1,r.y+2.4,r.z1-1,r.x0,r.y+1.3,z]);
   V['Archive Stacks I: the Peoples']=I('rp.k2.stacks-peoples',(r,x,z)=>[r.x1-1.2,r.y+2.6,r.z0+1.2,r.x0+10,r.y+.8,r.z1-12]);
   V['The Catalogue of the Archive']=I('rp.k0.catalogue',(r,x,z)=>[x,r.y+2.4,r.z0+1,x,r.y+1,r.z1-6]);
-  V['A lecture hall of the School (the Cataclysm)']=I('wp.k0.w.out.cataclysm',(r,x,z)=>[x+4,r.y+2.8,r.z1-1,x-1,r.y+1,r.z0+1]);
   V['A monk\'s cell']=I('wp.k1.cells-w.a06',(r,x,z)=>[r.x1-.5,r.y+1.7,z+1.2,r.x0,r.y+.6,z-.6]);
-  V['The Library\'s reading rooms']=I('wp.k2.library',(r,x,z)=>[r.x0+1,r.y+2.6,r.z0+1,r.x0+20,r.y+1,r.z1-1]);
+  V['The Order\'s archives (the reading rooms)']=I('wp.k2.library',(r,x,z)=>[r.x0+1,r.y+2.6,r.z0+1,r.x0+20,r.y+1,r.z1-1]);
   V['The refectory']=I('wp.k1.refectory',(r,x,z)=>[r.x1-1,r.y+3,r.z0+1,x-3,r.y+.4,r.z0+22]);
   V['The Council of the Order']=I('rp.k5.council.council',(r,x,z)=>[r.x1-2,r.y+3.4,r.z0+2,x,r.y+.8,z]);
   V['The Chronicle Hall']=I('rp.k7.chronicle',(r,x,z)=>[x+8,r.y+4,r.z1-1.5,x,r.y+1.2,r.z0+4]);
@@ -52,7 +75,11 @@ const VIEWS=(function(){const V={},PR=LS.PROCRASTINATOR,T=LS.ROCK.top;
   V['The Assembly thangka hall (over the hall)']=I('wp.assembly.upper',(r,x,z)=>[r.circle.x-3,r.y+3.2,r.circle.z-r.circle.r+1.6,r.circle.x+2,r.y+2.2,r.circle.z+9]);
   V['The Register reading room (the lower round windows)']=I('wp.assembly.top',(r,x,z)=>[r.circle.x-3,r.y+1.9,r.circle.z-5,r.circle.x+12,r.y+2,r.circle.z+3]);
   V['The Register reading room (the upper round windows)']=I('wp.assembly.top',(r,x,z)=>[r.circle.x+2,r.y+5.4,r.circle.z-6,r.circle.x-12.5,r.y+6.4,r.circle.z+2]);
-  V['The Hall of Hours (the clocks)']=I('lr.hours',(r,x,z)=>[r.circle.x,r.y+2.4,r.circle.z-r.circle.r+1,r.circle.x,r.y+1.4,r.circle.z+2]);}
+  V['The Hall of Hours (the clocks)']=I('lr.hours',(r,x,z)=>[r.circle.x,r.y+2.4,r.circle.z-r.circle.r+1,r.circle.x,r.y+1.4,r.circle.z+2]);
+  /* last, so a tour of the views ends with their floors drawn (87 keeps six floors): the Cataclysm's mural and the Hall
+     of Pillars' painted columns are the only things drawn in colpaint and mural, and the pack guard runs after the tour */
+  V['A lecture hall of the School (the Cataclysm)']=I('wp.k0.w.out.cataclysm',(r,x,z)=>[x+4,r.y+2.8,r.z1-1,x-1,r.y+1,r.z0+1]);
+  V['The Hall of Pillars (40 painted lotus columns)']=I('base.k-1.pillars',r=>[-22,r.y+2,14.9,18,r.y+1.6,14.9]);}
  return V;})();
 
 // ---------------------------------------------------------------- the inspector's words: the record under the hit (a

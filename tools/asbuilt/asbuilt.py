@@ -35,8 +35,8 @@ CATS = [(r'stair', '#c3b2e0'), (r'corridor|passage|gallery|kora|loggia|landing|p
         (r'office|master|clerk|study|secretary|seal|council|abbot|antechamber|vestibule', '#d3e5a6'),
         (r'workshop|restoration|lab|forge|smith|press|mill|carpent|dye|model|drawing', '#ebc3a3'),
         (r'hall|assembly|lecture|court|testimony|drill|pillars|chronicle', '#f2d88f')]
-KIND_CODE = {'unclaimed': 'U', 'height': 'H', 'door': 'D', 'piece': 'P', 'reach': 'R', 'unfurnished': 'F', 'overlap': 'O'}
-ORDER = ['unclaimed', 'height', 'door', 'piece', 'reach', 'overlap', 'unfurnished']
+KIND_CODE = {'unclaimed': 'U', 'height': 'H', 'door': 'D', 'piece': 'P', 'reach': 'R', 'unfurnished': 'F', 'overlap': 'O', 'sparse': 'S'}
+ORDER = ['unclaimed', 'height', 'door', 'piece', 'reach', 'overlap', 'unfurnished', 'sparse']
 
 
 def reach(info, results):
@@ -113,7 +113,7 @@ def fold(uid):
     return re.sub(r'[<>:"/\\|?*]', '_', str(uid))
 
 
-KIND_COL = {'unclaimed': '#d0219b', 'height': '#e07b00', 'door': '#d81b1b', 'piece': '#8a1bd8', 'reach': '#008a7a', 'unfurnished': '#555555', 'overlap': '#0050d0'}
+KIND_COL = {'unclaimed': '#d0219b', 'height': '#e07b00', 'door': '#d81b1b', 'piece': '#8a1bd8', 'reach': '#008a7a', 'unfurnished': '#555555', 'overlap': '#0050d0', 'sparse': '#7a7a3a'}
 
 
 def colour(r):
@@ -186,10 +186,14 @@ async def run(a):
                         for L in u['levels']:
                             snaps[(u['id'], L['y'])] = await snap(pg, out, u, L['y'], a, show=True)
                     print('asbuilt: %d snapshots (%.0f s)' % (len(snaps), time.time() - t0), flush=True)
-                prep = await pg.evaluate('()=>ASBUILT.prepare()')
+                prep = await pg.evaluate('(p)=>ASBUILT.prepare(p)', bool(a.index_per_unit))
                 print('asbuilt: index %s (%.0f s)' % (json.dumps(prep['index']), time.time() - t0), flush=True)
                 results = []
                 for u in units:
+                    if a.index_per_unit:
+                        ix = await pg.evaluate('(id)=>ASBUILT.indexUnit(id,30)', u['id'])
+                        for k in ('tris', 'arch', 'shell', 'ground', 'meshes'):
+                            prep['index'][k] = max(prep['index'].get(k, 0), ix.get(k, 0))
                     R = await pg.evaluate('([id,o])=>ASBUILT.unit(id,o)', [u['id'], {'probe': 1.5}])
                     for P in R['planes']:
                         if P['real'] or P['parts']:
@@ -345,7 +349,7 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
     lvl = P['name'] or ''
     o.append('<text x="%d" y="34" font-size="24" font-weight="bold">%s, as built: y %.2f%s</text>' % (ML, e(u['name']), P['y'], (' and ' + ', '.join('%.2f' % q for q in P['also'])) if P['also'] else ''))
     o.append('<text x="%d" y="60" font-size="14" fill="#444">%s%s. Plan cut at y %.2f (walls black, the outer shells grey); rooms from the records, coloured by use; '
-             'findings numbered (U unclaimed volume, H height, D door, P piece, O overlap, F unfurnished). Page metres, north up (-z).</text>'
+             'findings numbered (U unclaimed volume, H height, D door, P piece, O overlap, F unfurnished, S sparse). Page metres, north up (-z).</text>'
              % (ML, e(lvl), '' if P['real'] else ' (no storey recorded here)', P['y'] + 1.2))
     o.append('<text x="%d" y="80" font-size="12" fill="#777">tools/asbuilt/asbuilt.py, adapter %s; x %.0f..%.0f, z %.0f..%.0f</text>' % (ML, e(a.adapter), r['x0'], r['x1'], r['z0'], r['z1']))
     o.append('<g clip-path="url(#plan)"><clipPath id="plan"><rect x="%d" y="%d" width="%.1f" height="%.1f"/></clipPath>' % (ML, MT, w * s, d * s))
@@ -399,7 +403,7 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
                 continue
             bad = (q['id'], dd['id']) in bad_doors
             o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="0.8"><title>%s</title></circle>'
-                     % (X(dd['x']), Z(dd['z']), max(2.2, min(5, dd['w'] * s / 3)), '#d81b1b' if bad else '#1d8a3a', e('%s -> %s' % (dd['id'], dd['to']))))
+                     % (X(dd['x']), Z(dd['z']), max(2.2, min(5, (dd['w'] or 1) * s / 3)), '#d81b1b' if bad else '#1d8a3a', e('%s -> %s' % (dd['id'], dd['to']))))
     # the labels
     for q in here:
         if q['y'] < P['y'] - .5:
@@ -493,7 +497,8 @@ def report(out, info, results, sheets, allf, prep, a, page):
              'door': 'a doorway not cut in the drawn wall, running into a wall, or coming out on no room (or another room)',
              'piece': 'a piece over no drawn floor, or outside its room', 'overlap': 'two room records sharing volume',
              'reach': 'a room no entrance reaches through doors that are cut and open, and the adapter\'s links (stairs, open deck edges)',
-             'unfurnished': 'a room the record furnishes that holds no piece'}
+             'unfurnished': 'a room the record furnishes that holds no piece',
+             'sparse': 'a furnished room with more floor per piece than its kind\'s target (the adapter\'s sparseTarget)'}
     for k in ORDER:
         L.append('| %s | %d | %s |' % (k, tot.get(k, 0), means[k]))
     L += ['', '## Sheets', '']
@@ -517,6 +522,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--units')
     ap.add_argument('--skip-units', help='a regex: leave out the units whose id matches')
+    ap.add_argument('--index-per-unit', action='store_true', help='index each unit rect (and 30 m round it) before it, not the whole page at once: a city whose index runs out of memory (Voth)')
     ap.add_argument('--no-snap', action='store_true')
     ap.add_argument('--ppm', type=float, default=12)
     ap.add_argument('--no-png', action='store_true', help='write the sheets as SVG only')
