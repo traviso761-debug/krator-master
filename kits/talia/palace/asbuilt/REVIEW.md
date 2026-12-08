@@ -6,7 +6,7 @@ on `claude/iziz-palaces-asbuilt-83a1b1` (from origin/main 8d0f8b7eb): Talia's pa
 section 3). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
 
 The run: 54 rooms (the 49 of 2026-12-07, the loggia, the two stair wells now recorded as stair rooms, and the hall's two
-aisles); 248,896 triangles; 40 findings, down from 61 on the same tool before the fixes: no reach finding, no unfurnished
+aisles); 248,896 triangles; 39 findings, down from 61 on the same tool before the fixes: no reach finding, no unfurnished
 room, no overlap, no planned door uncut.
 
 ## What was fixed (2026-12-08)
@@ -30,8 +30,11 @@ room, no overlap, no planned door uncut.
   both storeys to its coffered ceiling over the well (10.63), and the set's record now says so (`kits/interiors/sets/talia.js`,
   top LV[1].y + LV[1].h - 0.32), so the drawing stands and the +4.18 m finding is gone. The record is the well between the
   upper galleries (v -5.5 .. 5.5); the strips under the galleries are two one-storey aisles open to it (`hallAL`, `hallAR`),
-  so the hall overlaps no gallery record. The open sides leave the well fewer walls: the three records hold 9 pieces (the one
-  record held 21).
+  so the hall overlaps no gallery record. The open sides have no leaf (`swing: 'none'`): a 13.6 m door's swing would cover
+  the whole well, and the seat of state and the council table found no place (kits/interiors `verify.py`). The well holds 21
+  pieces, as the one record did.
+- **The stair rooms' doors had no walkable cell inside them** (kits/interiors `verify.py`): the stairwell fixture covered the
+  whole room. It now stops 0.9 m short of every side a door is on; the stair top keeps none.
 
 ## Accepted by the owner (2026-12-08, "by design")
 
@@ -44,4 +47,4 @@ room, no overlap, no planned door uncut.
 - 29 unclaimed pockets: closets between the pavilions and the main block, the roofs and the towers' tops.
 - "Shell inside" in the hall (the dais, 13.6 m²) and in the two stair rooms (the stairs' stringers and treads): the tool reads
   the plan's own stairs as outer architecture.
-- 6 sparse rooms (the loggia among them: an open arcade with a few benches).
+- 5 sparse rooms (the loggia among them: an open arcade with a few benches).

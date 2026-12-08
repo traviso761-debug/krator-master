@@ -16,7 +16,8 @@ The run: Pylon's palace 33 rooms (the two stairs now recorded as stair rooms); 1
   rooms on they are four bodies, one per storey each (`74p`).
 - **The governor's antechamber's and the robing room's ways out** led onto the stair: the set (`kits/interiors/sets/pylon.js`)
   sent any door to a stair room `'street'`. A door to the stair is now a door to that room, and the stairs (`pstair`,
-  `pstair-up`) are stair rooms with a full `stairwell` fixture.
+  `pstair-up`) are stair rooms with a `stairwell` fixture, stopped 0.9 m short of each side a door is on (over the whole
+  room no door had a walkable cell inside it: kits/interiors `verify.py`).
 - **The bath held no piece**: the culture's families (iziz, post-apoc, scrap, generic) had no tub, toilet or basin. The owner
   (2026-12-08: "yes, add Iziz bath pieces"): the Iziz catalogue file now has the court's bath, `iziz_vassal_bath_tub`,
   `_closet`, `_basin` and `_bench` (kits/catalog `krator-master-furniture-iziz.js`, contact marble, teal glaze, bronze and

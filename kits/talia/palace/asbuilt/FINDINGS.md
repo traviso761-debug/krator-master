@@ -13,7 +13,7 @@ Index: 248896 triangles (248896 outer shell, 0 interior shell, 0 ground) from 48
 | reach | 0 | a room no entrance reaches through doors that are cut and open, and the adapter's links (stairs, open deck edges) |
 | overlap | 0 | two room records sharing volume |
 | unfurnished | 0 | a room the record furnishes that holds no piece |
-| sparse | 6 | a furnished room with more floor per piece than its kind's target (the adapter's sparseTarget) |
+| sparse | 5 | a furnished room with more floor per piece than its kind's target (the adapter's sparseTarget) |
 
 ## Sheets
 
@@ -68,13 +68,12 @@ Index: 248896 triangles (248896 outer shell, 0 interior shell, 0 ground) from 48
 | iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | D1 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.serv | 9.3 | 1.2 | 676.4 | the way out iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.serv>out#2 ("outside") comes out in enclosed space no room claims (under kit taMarble in ?, 9.06 m up) |
 | iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | D2 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.shrA | -17.6 | 1.2 | 689.0 | the way out iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.shrA>out#1 ("outside") comes out in enclosed space no room claims (under kit taMarble in ?, 9.06 m up) |
 
-## sparse (6)
+## sparse (5)
 
 | sheet | code | room | x | y | z | finding |
 |---|---|---|---|---|---|---|
 | iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S1 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.customs | 14.8 | 1.2 | 696.1 | 60.94 m² holds 7 pieces: one per 8.71 m² (the target for study: 7) |
-| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S2 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall | 0.0 | 1.2 | 690.0 | 152.24 m² holds 3 pieces: one per 50.75 m² (the target for iz_vassal_hall: 14) |
-| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S3 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.loggia | 0.0 | 1.2 | 706.1 | 100.62 m² holds 7 pieces: one per 14.37 m² (the target for antechamber: 9) |
-| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S4 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavCh0 | 18.0 | 1.2 | 708.0 | 65.36 m² holds 7 pieces: one per 9.34 m² (the target for study: 7) |
-| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S5 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.vest | 0.0 | 1.2 | 700.3 | 64.16 m² holds 7 pieces: one per 9.17 m² (the target for antechamber: 9) |
+| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S2 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.loggia | 0.0 | 1.2 | 706.1 | 100.62 m² holds 7 pieces: one per 14.37 m² (the target for antechamber: 9) |
+| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S3 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavCh0 | 18.0 | 1.2 | 708.0 | 65.36 m² holds 7 pieces: one per 9.34 m² (the target for study: 7) |
+| iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg | S4 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.vest | 0.0 | 1.2 | 700.3 | 64.16 m² holds 7 pieces: one per 9.17 m² (the target for antechamber: 9) |
 | iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg | S1 | iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galV | 0.0 | 6.7 | 700.3 | 64.16 m² holds 7 pieces: one per 9.17 m² (the target for antechamber: 9) |

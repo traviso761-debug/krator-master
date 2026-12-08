@@ -79,7 +79,7 @@
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/iziz.js": "a1e4be119cf7c1fb3cabd62015844ba362d8162c28c08e7271e90f033bed7169",
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
-    "kits/interiors/sets/pylon.js": "c4e609d64906fea2e27193c811c7c092befefa48383ada3b80a3bf1b8295e225",
+    "kits/interiors/sets/pylon.js": "a42a02954065880b7f713330c8af0c898d757497457152f134ba936b791b178e",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
     "kits/interiors/src/30-programs.js": "84bcf3f9334a160e88be5d87fdac7f4c7d8ba10b799f1c1ea02ec7a3bd3cf93e",
@@ -496,18 +496,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/pylon/build-manifest-kit.json": "89527569ea7f869cfc695a7f13d866e23b49cf4b8cdab1c7cfd00daa6e277ae3",
+    "kits/pylon/build-manifest-kit.json": "012679fa9b219923bf79bf9f05f26568b87f7333a55fd317464c858910809f4e",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "1e43546e518b4e756af740e84d506471bd3997ce7402539a9c3926ba976a54e1"
+    "kits/pylon/dist/pylon.html": "0ff63bb67d54878cb6165f3359351e0a68358bacee77dac8b5c5549ca36dd04b"
    },
    "outputs_raw": {
-    "kits/pylon/build-manifest-kit.json": "78a0c0faeda6502216643c19755492eb40b1319fc4bd30cb877169bd370db5fe",
+    "kits/pylon/build-manifest-kit.json": "6ba8b380523280cca752270f1ec50eb3bfb1288ec6b892c7ab03fc789245bdd0",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "1e43546e518b4e756af740e84d506471bd3997ce7402539a9c3926ba976a54e1"
+    "kits/pylon/dist/pylon.html": "0ff63bb67d54878cb6165f3359351e0a68358bacee77dac8b5c5549ca36dd04b"
    }
   }
  }

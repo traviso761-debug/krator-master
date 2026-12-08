@@ -6,7 +6,7 @@ shared vassal palace blueprint (`settlements/iziz/VASSAL-KITS.md` section 3), th
 (`kits/talia/palace/asbuilt/REVIEW.md`). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
 
 The run: 53 rooms (the 49 of 2026-12-07, the two stair wells now recorded as stair rooms, and the hall's two aisles);
-140,346 triangles; 44 findings, down from 101 on the same tool before the fixes: no reach finding, no unfurnished room, no
+140,346 triangles; 43 findings, down from 101 on the same tool before the fixes: no reach finding, no unfurnished room, no
 overlap, no planned door uncut, and the storeys on the plan.
 
 ## What was fixed (2026-12-08)
@@ -25,7 +25,11 @@ overlap, no planned door uncut, and the storeys on the plan.
 - **The hall is double height in its record** (the owner, 2026-12-08: "records say double"): the audience hall rises through
   both storeys to the block's roof ceiling (10.98; the decks hid it before), and the set's record now says so
   (`kits/interiors/sets/marr.js`, top LV[1].y + LV[1].h + 0.03), so the drawing stands and the +4.53 m finding is gone. As at Talia's, the record is the
-  well between the upper galleries, with two one-storey aisles under them (`hallAL`, `hallAR`), so no record overlaps.
+  well between the upper galleries, with two one-storey aisles under them (`hallAL`, `hallAR`), so no record overlaps. The
+  open sides have no leaf (`swing: 'none'`): a 13.6 m door's swing covered the whole well and the table and seats found no
+  place (kits/interiors `verify.py`).
+- **The stair rooms' doors had no walkable cell inside them** (kits/interiors `verify.py`): the stairwell fixture covered the
+  whole room. It now stops 0.9 m short of every side a door is on; the stair top keeps none.
 
 ## Accepted by the owner (2026-12-08, "by design")
 
@@ -37,4 +41,4 @@ overlap, no planned door uncut, and the storeys on the plan.
 
 - 32 unclaimed pockets: closets between the pavilions and the block, the roofs and the towers' tops.
 - "Shell inside" in the hall (the dais and the ring) and the two stair rooms (the plan's own stairs).
-- 6 sparse rooms.
+- 5 sparse rooms.

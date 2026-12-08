@@ -520,8 +520,10 @@
         (doorsOf[d.to.slice(1)] || []).forEach(function (e) { if (e.to === '.hall' && Math.hypot(e.at[0] - d.at[0], e.at[1] - d.at[1]) < 0.6) e.to = '.' + to; });
       });
       const zm = (b[2] + b[3]) / 2, ow = b[3] - b[2] - 0.2;
-      own.hall.push({ at: [-S, zm], w: ow, to: '.hallAL' }, { at: [S, zm], w: ow, to: '.hallAR' });
-      own.hallAL.push({ at: [-S, zm], w: ow, to: '.hall' }); own.hallAR.push({ at: [S, zm], w: ow, to: '.hall' });
+      /* the well's open sides onto the aisles: no leaf (swing 'none'), or the furnisher sweeps a 13.6 m door's arc over the
+         whole well and nothing fits (kits/interiors verify.py: the seat and the table no-fit) */
+      own.hall.push({ at: [-S, zm], w: ow, to: '.hallAL', swing: 'none' }, { at: [S, zm], w: ow, to: '.hallAR', swing: 'none' });
+      own.hallAL.push({ at: [-S, zm], w: ow, to: '.hall', swing: 'none' }); own.hallAR.push({ at: [S, zm], w: ow, to: '.hall', swing: 'none' });
       const rect = function (x0, x1) { return [[x0, b[2]], [x1, b[2]], [x1, b[3]], [x0, b[3]]]; };
       rooms.push({ id: 'hall', name: C[6], kind: kind, level: C[1], y: L.y, h: hh, poly: rect(-S, S), doors: own.hall, fixtures: fx });
       rooms.push({ id: 'hallAL', name: 'Aisle of the hall, under its gallery', kind: 'antechamber', level: C[1], y: L.y, h: L.h, poly: rect(b[0], -S), doors: own.hallAL, fixtures: [] });
@@ -533,7 +535,16 @@
       if (C[0] === 'hall') fx.push({ id: 'dais', kind: 'dais', x: 0, z: -13.35, w: 6, d: 1.5, ry: 0, reach: false });
       if (C[0] === 'pstG') fx.push({ id: 'stair', kind: 'stair', x: 6.85, z: -19.25, w: 1.3, d: 4.5, ry: 0, reach: false });
       if (C[0] === 'serv') fx.push({ id: 'stair', kind: 'stair', x: 14.25, z: -16.7, w: 4.5, d: 1.1, ry: 0, reach: false });
-      if (C[7] === 'stair' || C[7] === 'stair_landing') fx.push({ id: 'well', kind: 'stairwell', x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2, w: b[1] - b[0], d: b[3] - b[2], ry: 0, reach: false });
+      if (C[7] === 'stair' || C[7] === 'stair_landing') {
+        /* the well stops 0.9 m short of every side a door is on, so each door's first cells stay walkable (the furnisher's
+           door check; over the whole room no door had a cell inside it, kits/interiors verify.py); the landing keeps none */
+        const M = 0.9, w = b.slice(0, 4);
+        (doorsOf[C[0]] || []).forEach(function (d) {
+          if (Math.abs(d.at[0] - b[0]) < 0.05) w[0] = b[0] + M; else if (Math.abs(d.at[0] - b[1]) < 0.05) w[1] = b[1] - M;
+          else if (Math.abs(d.at[1] - b[2]) < 0.05) w[2] = b[2] + M; else if (Math.abs(d.at[1] - b[3]) < 0.05) w[3] = b[3] - M;
+        });
+        if (w[1] - w[0] > 0.3 && w[3] - w[2] > 0.3) fx.push({ id: 'well', kind: 'stairwell', x: (w[0] + w[1]) / 2, z: (w[2] + w[3]) / 2, w: w[1] - w[0], d: w[3] - w[2], ry: 0, reach: false });
+      }
       if (C[0] === 'hall') { hallRooms(C, b, L, fx, C[7], LV[1].y + LV[1].h + 0.03 - L.y); return; }
       rooms.push({ id: C[0], name: C[6], kind: C[7], level: C[1], y: L.y, h: L.h, poly: [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]],
         doors: doorsOf[C[0]] || [], fixtures: fx });
