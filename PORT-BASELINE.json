@@ -1685,12 +1685,12 @@
    "sha256": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68"
   },
   "kits/highlands/dist/highlands-halls.html": {
-   "bytes": 2616955,
-   "sha256": "d5887bbebc0c731f758bf69c753c55a32c98e41999f2856af37ddf43c3f5a1e8"
+   "bytes": 2646197,
+   "sha256": "5a5a976253494bac029e9764e4ccb4304de5dfe6869b8e72abb0b4519cc24f09"
   },
   "kits/highlands/dist/highlands.html": {
-   "bytes": 2360230,
-   "sha256": "0fecb3a941e19b0d50844db4002144c991ae408fc51e0c630a94c50ce5a764e1"
+   "bytes": 2389472,
+   "sha256": "2aae8a9e8f08f7a1630c31ecbd28f2e4133ca372838db5e40b8fe22c6b9be6e9"
   },
   "kits/hueru-kuran/dist/hueru-kuran.html": {
    "bytes": 1365423,

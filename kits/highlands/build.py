@@ -50,6 +50,9 @@ def furniture_bundle(extra=()):
 ksheet.port_lint(HERE)
 paths = khl.paths()
 paths.update({f: os.path.join(VERN, f) for f in VERNACULAR})
+# the hollow walls (69e, 69e6; README.md "Hollow walls"): with ?interiors=1 a furnished def's blocks are hollow and cut at its
+# doors. Without them the sheet's rooms stood inside solid blocks (2026-12-08, asbuilt REVIEW section 0: 19 of 829 rooms reached)
+paths.update(khl.HOLLOW)
 paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
 generative = [f for s in khl.SETS.values() for f in s]
 if '--halls' in sys.argv:

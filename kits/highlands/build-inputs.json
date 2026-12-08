@@ -68,7 +68,7 @@
     "kits/catalog/krator-master-furniture-rustic.js": "f11e9715a872703ded03b715526aa5def11b96a405193c7f62c35e570a0e4c58",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/highlands/PORT.md": "a4d96cac11dcb046d9fcc6381a1ca263b581b1096a5f3db917804a3b8b477e1e",
-    "kits/highlands/build.py": "df307cd803351cad2179f3c3ff133077dc0739c36227edeede824d2c687f6f8b",
+    "kits/highlands/build.py": "35c3a709034aefb4ffa95742eb43b3bfc40e5e4efec541c9d25e64d0dbe47a5f",
     "kits/highlands/highlands.py": "bb294852a0f6f1a0007d88a17813c46d83cfe368b6371e38f229a5ddff2310c6",
     "kits/highlands/src/70-hl-tex.js": "0e7c981c45a7dc94d8618eb0eb9600f71a7431304df80b74b32b325baaef69bc",
     "kits/highlands/src/71-hl-mat.js": "dbfdcacc58ea29d937b043aa79d26b22afd23b74a0f0e4e761b94b2f96d39d51",
@@ -272,14 +272,17 @@
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
+    "kits/iziz-vernacular/src/69e6-vern-autobody.js": "fc18b40ba7af67c103a7c22e3d4248bf4cb186690d433b5608c9ff2d2554ffb3",
     "kits/iziz-vernacular/src/90-vsheet-scene.js": "1989a5fb4f5e4924136dbb1850c11ac9c6f5c0eeb534ea4d6271f44c86f5343b",
     "kits/iziz-vernacular/src/95-vsheet-doors.js": "98b80832fa2390e2bcb9e53e924fc476afa8e7790ee89a0f4385e52775660fb2",
     "kits/iziz-vernacular/src/99-vsheet-start.js": "a407551d4ed4030bfd0bfb3e92f087008b480c0eecd35725dcf0b084f6c6fe92",
     "kits/iziz-vernacular/src/99-vsheet-tail.html": "893cb35f3016a3523c33b676c4dfbe5686c4b99a1e7128d78e2e3fa271cd4829",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
@@ -294,14 +297,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands.html": "0fecb3a941e19b0d50844db4002144c991ae408fc51e0c630a94c50ce5a764e1",
+    "kits/highlands/build-manifest.json": "5dbeac3208fda150154e2719aaac4296caecc56006f83ebece464ec52ee08d32",
+    "kits/highlands/dist/highlands.html": "2aae8a9e8f08f7a1630c31ecbd28f2e4133ca372838db5e40b8fe22c6b9be6e9",
     "kits/highlands/dist/highlands.tex.highlands-2.js": "25a9945a169426d2693472dadbb1583751d39024df6cd34823529f08f9f46402",
     "kits/highlands/dist/highlands.tex.highlands.js": "df60ad857abd8218e04848aa44ed1746287c8b58edc90e03b6d2b92243f83c14"
    },
    "outputs_raw": {
-    "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands.html": "0fecb3a941e19b0d50844db4002144c991ae408fc51e0c630a94c50ce5a764e1",
+    "kits/highlands/build-manifest.json": "5dbeac3208fda150154e2719aaac4296caecc56006f83ebece464ec52ee08d32",
+    "kits/highlands/dist/highlands.html": "2aae8a9e8f08f7a1630c31ecbd28f2e4133ca372838db5e40b8fe22c6b9be6e9",
     "kits/highlands/dist/highlands.tex.highlands-2.js": "25a9945a169426d2693472dadbb1583751d39024df6cd34823529f08f9f46402",
     "kits/highlands/dist/highlands.tex.highlands.js": "df60ad857abd8218e04848aa44ed1746287c8b58edc90e03b6d2b92243f83c14"
    }
@@ -381,7 +384,7 @@
     "kits/catalog/krator-master-furniture-rustic.js": "f11e9715a872703ded03b715526aa5def11b96a405193c7f62c35e570a0e4c58",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/highlands/PORT.md": "a4d96cac11dcb046d9fcc6381a1ca263b581b1096a5f3db917804a3b8b477e1e",
-    "kits/highlands/build.py": "df307cd803351cad2179f3c3ff133077dc0739c36227edeede824d2c687f6f8b",
+    "kits/highlands/build.py": "35c3a709034aefb4ffa95742eb43b3bfc40e5e4efec541c9d25e64d0dbe47a5f",
     "kits/highlands/extra/87hr-rep-hall-record.js": "834d1558beed1377ab984ce20dfcfbd5034da8e4192d32f0067f33b25450b540",
     "kits/highlands/extra/87hs-rep-halls.js": "44b011dce70e1576dc84d5c1e5a5ddf407c6a4dc65adcaa63c3631864fd243b3",
     "kits/highlands/highlands.py": "bb294852a0f6f1a0007d88a17813c46d83cfe368b6371e38f229a5ddff2310c6",
@@ -591,14 +594,17 @@
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
+    "kits/iziz-vernacular/src/69e-vern-hollow.js": "4fe31af9b4a5019fdc58397e2e1f786c7e4e66919fff51258d90973802b3b160",
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
+    "kits/iziz-vernacular/src/69e6-vern-autobody.js": "fc18b40ba7af67c103a7c22e3d4248bf4cb186690d433b5608c9ff2d2554ffb3",
     "kits/iziz-vernacular/src/90-vsheet-scene.js": "1989a5fb4f5e4924136dbb1850c11ac9c6f5c0eeb534ea4d6271f44c86f5343b",
     "kits/iziz-vernacular/src/95-vsheet-doors.js": "98b80832fa2390e2bcb9e53e924fc476afa8e7790ee89a0f4385e52775660fb2",
     "kits/iziz-vernacular/src/99-vsheet-start.js": "a407551d4ed4030bfd0bfb3e92f087008b480c0eecd35725dcf0b084f6c6fe92",
     "kits/iziz-vernacular/src/99-vsheet-tail.html": "893cb35f3016a3523c33b676c4dfbe5686c4b99a1e7128d78e2e3fa271cd4829",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
@@ -613,16 +619,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/highlands/build-manifest-halls.json": "ab71c86adef18b80d785ebc48b3aa378e3a75eaf9d78aaabd7f743ca43d5bf3d",
-    "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands-halls.html": "d5887bbebc0c731f758bf69c753c55a32c98e41999f2856af37ddf43c3f5a1e8",
+    "kits/highlands/build-manifest-halls.json": "9c5092af24e41e4bbef2fb23f56fb9363aede9ebe9ad46bb3560019ca916acfb",
+    "kits/highlands/build-manifest.json": "5dbeac3208fda150154e2719aaac4296caecc56006f83ebece464ec52ee08d32",
+    "kits/highlands/dist/highlands-halls.html": "5a5a976253494bac029e9764e4ccb4304de5dfe6869b8e72abb0b4519cc24f09",
     "kits/highlands/dist/highlands-halls.tex.highlands-2.js": "671e801d6ed1ef491a8c61b1fb7c1ad475569d4004a66c8fce64f4bdafacddf5",
     "kits/highlands/dist/highlands-halls.tex.highlands.js": "98086d34ba45df6e0a87a3aad507af409af06e4ce603ca317eb93db3d9c19b55"
    },
    "outputs_raw": {
-    "kits/highlands/build-manifest-halls.json": "ab71c86adef18b80d785ebc48b3aa378e3a75eaf9d78aaabd7f743ca43d5bf3d",
-    "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands-halls.html": "d5887bbebc0c731f758bf69c753c55a32c98e41999f2856af37ddf43c3f5a1e8",
+    "kits/highlands/build-manifest-halls.json": "9c5092af24e41e4bbef2fb23f56fb9363aede9ebe9ad46bb3560019ca916acfb",
+    "kits/highlands/build-manifest.json": "5dbeac3208fda150154e2719aaac4296caecc56006f83ebece464ec52ee08d32",
+    "kits/highlands/dist/highlands-halls.html": "5a5a976253494bac029e9764e4ccb4304de5dfe6869b8e72abb0b4519cc24f09",
     "kits/highlands/dist/highlands-halls.tex.highlands-2.js": "671e801d6ed1ef491a8c61b1fb7c1ad475569d4004a66c8fce64f4bdafacddf5",
     "kits/highlands/dist/highlands-halls.tex.highlands.js": "98086d34ba45df6e0a87a3aad507af409af06e4ce603ca317eb93db3d9c19b55"
    }
