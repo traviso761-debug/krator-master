@@ -41,7 +41,7 @@ function tnGear(role,trade,zf){const L=(trade&&TN_GEAR[trade])||TN_GEAR[role]||[
  return n;}
 function tnTags(role,trade,D,form){const R=TN_ROLES[role]||TN_ROLES.family,T=trade&&TN_TRADES[trade],w=tnWealthOf(role,D);
  const t={culture:D.culture,types:(T&&T.types)||R.types,role:trade?role+':'+trade:role,style:TN_FORMS[form].style,wealth:w<.35?'poor':w<.7?'middle':'rich'};
- const job=(T&&T.job)||R.job;if(job)t.job=job;return t;}
+ const job=(T&&T.job)||R.job;if(job)t.job=job;if(D.guild)t.guild=D.guild;return t;}
 /* the furniture wealth a role keeps (the catalog's tiers: poor < .35 < common < .7 < court), moved by the dress */
 const TN_WEALTH={chief:.85,council:.72,trade:.6,family:.5,supply:.45,workshop:.45,mess:.45,sleeping:.35,guard:.3,stable:.3,latrine:.2};
 function tnWealthOf(role,D){let w=TN_WEALTH[role]==null?.45:TN_WEALTH[role];if(D.key==='postapoc'||D.key==='generic')w-=.15;if(D.key==='xanadu')w+=.1;return clamp(w,.12,.95);}

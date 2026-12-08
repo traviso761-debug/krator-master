@@ -129,7 +129,7 @@ const plan = furnishRoom(R, catalog, {
   nbr: 8,               // 8 (default, no corner cutting) | 4; { cell: 0.2, nbr: 4 } is the old grid
   cutCorners: false,    // true: a diagonal may squeeze past a corner
   passes: 3,            // orders tried when a required piece finds no fit (that piece first)
-  backtrack: 48         // then at most this many limited-discrepancy runs; 0 = greedy only
+  backtrack: 48         // then at most this many limited-discrepancy runs, and as many piece-search runs; 0 = greedy only
 });
 IX.buildRoom(plan, catalog, R);          // build every placement through catalog.build(); plan.objects
 const json = IX.exportPlan(plan);        // plain JSON for a game export
@@ -157,7 +157,7 @@ const audit = IX.audit(R, plan, catalog); // { ok, fails[], pieces, usable, reac
   fallbacks: [{ need, wanted, used, key }],          // every required piece from another culture
   missing: [{ need, types, reason: 'none-in-catalog' | 'no-fit', scope, item }],
   optional, placed, lights, tries, passes,
-  backtrack: { skips: { itemIndex: n } | null, tried? } }   // only when greedy left a no-fit
+  backtrack: { skips: { itemIndex: n } | null, refuse?: { item, keys }, tried? } }   // only when greedy left a no-fit
 ```
 
 The order is SPEC's: filter (setting `indoor|both`, `rooms` contains the kind, fits under the
@@ -173,7 +173,13 @@ with that requirement first (up to `passes` orders). If one still finds none, th
 **backtracks** by limited-discrepancy search over the required pieces placed before it: a
 discrepancy tells piece i to refuse the first slot(s) greedy gave it, and anything within 0.6 m
 of them, so it lands elsewhere and leaves room. Vectors are tried fewest discrepancies first,
-earliest piece first (1–2 skips a piece, 3 in all), at most `backtrack` runs; every run reseeds
+earliest piece first (1–2 skips a piece, 3 in all), at most `backtrack` runs. Slots never change
+which piece an item took, so if the room is still short a **piece search** follows (at most `backtrack`
+runs more): each required item before the one that failed, latest first, refuses the piece it took,
+then the one it took instead, each refusal tried with the same discrepancy vectors, until the room
+is whole or that item's pool is spent (`backtrack.refuse` names the keys refused: a bedroll row that
+fills a small tent's back wall gives way to a single bed). Only a room still short reaches either
+search, so a room that furnishes whole is unchanged by both. Every run reseeds
 from the room, so the result is deterministic. `plan.stats = { ms, runs }` is the time it took
 (not exported: it is not deterministic). Optional groups may filter by anchor instead of type:
 `{ anchor: 'surface', max: 2 }` (`IX.SURFACE_GROUP`) ends most programmes, so the catalog's

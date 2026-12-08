@@ -23,7 +23,13 @@
    pieces placed before the one that failed: a discrepancy tells piece i to refuse the first
    slot(s) greedy gave it (and anything within 0.6 m of them), so it lands somewhere else and
    leaves room. Discrepancy vectors are tried in a fixed order (fewest first, earliest piece
-   first), at most opts.backtrack runs (default 48; 0 = greedy only). Deterministic: every run
+   first), at most opts.backtrack runs (default 48; 0 = greedy only). The poses never change WHICH
+   piece a requirement took, so when they fail too, a PIECE search follows (at most opts.backtrack
+   runs more): each required item placed before the one that failed, latest first, is told to
+   refuse the piece it took, and then the one it took instead (each refusal tried with the same
+   pose discrepancies), until the room is whole or that item's pool is spent (a bedroll row that fills a small tent's back wall gives way to a single
+   bed, so the second bed fits). Only a room still missing a required piece reaches either
+   search, so a room that furnished whole furnishes as before. Deterministic: every run
    reseeds from the room. plan.stats = { ms, runs } says what it cost (not exported: timing).
    A room's fixtures (a stair, a stairwell: 20-rooms.js) are in place before anything else.
    Ported from Yuni's furnishGroup (settlements/yuni/src/64-interiors.js): its anchors (back,
@@ -141,13 +147,44 @@
           if (!nf) break;
         }
       }
+      /* the piece search (header): refuse what the items before the failing one took, latest item first */
+      if (best.nofit) {
+        const trace = [];
+        const plan0 = furnishOnce(room, catalog, opts, best.order, null, null, trace); runs++;
+        const fail0 = nofitOf(plan0)[0];
+        let n = 0;
+        for (let j = fail0 ? fail0.item - 1 : -1; j >= 0 && best.nofit && n < budget; j--) {
+          const refuse = {};
+          let k = trace[j];
+          while (k && best.nofit && n < budget) {
+            (refuse[j] = refuse[j] || []).push(k);
+            let next = null;
+            /* the piece refused, then the same pose discrepancies again (the piece it takes instead may need moving too) */
+            for (const vec of [null].concat(vecs)) {
+              if (n >= budget || !best.nofit) break;
+              const tr = [];
+              const plan = furnishOnce(room, catalog, opts, best.order, vec, refuse, tr); runs++; n++;
+              if (!vec) next = tr[j];
+              const nf = nofitOf(plan).length;
+              if (nf < best.nofit) {
+                plan.report.passes = best.plan.report.passes;
+                plan.report.backtrack = { skips: vec, refuse: { item: j, keys: refuse[j].slice() } };
+                best = { plan: plan, nofit: nf, order: best.order };
+              }
+            }
+            k = next;
+          }
+        }
+      }
       if (!best.plan.report.backtrack) best.plan.report.backtrack = { skips: null, tried: vecs.length };
     }
     best.plan.stats = { ms: Math.round((now() - t0) * 100) / 100, runs: runs };
     return best.plan;
   };
 
-  function furnishOnce(room, catalog, opts, reqs, skips) {
+  /* refuse: { item: [keys] } pieces a required item may not take (the piece search); trace: when given, trace[item] = the key
+     each required item took */
+  function furnishOnce(room, catalog, opts, reqs, skips, refuse, trace) {
     const seed = ((room.seed ^ (opts.seed || 0)) >>> 0);
     const rng = IX.rng(seed);
     const fallback = opts.fallback || 'any';
@@ -433,8 +470,8 @@
     /* ---- 2. REQUIRE, then optional */
     const used = {};
     function offRole(d) { return d.anchor === 'wall' && (IX.ROLES[d.type] || 'centre') === 'centre' ? 1 : 0; }
-    function attempt(list, need, preferKey, ban) {
-      const order = rng.shuffle(list.slice());
+    function attempt(list, need, preferKey, ban, refused) {
+      const order = rng.shuffle(refused ? list.filter(function (d) { return refused.indexOf(d.key) < 0; }) : list.slice());
       if (preferKey) order.sort(function (a, b) { return (b.key === preferKey) - (a.key === preferKey); });
       else order.sort(function (a, b) { return (used[a.key] || 0) - (used[b.key] || 0); });   /* variety first */
       /* a type that stands free (a table) prefers pieces that can: a wall-anchored console comes last */
@@ -465,9 +502,9 @@
       for (let i = 0; i < rec.n; i++) {
         let Q = null;
         const item = nItem++;
-        const ban = skips && skips[item] ? { left: skips[item], poses: [] } : null;
+        const ban = skips && skips[item] ? { left: skips[item], poses: [] } : null, refused = refuse && refuse[item] || null;
         for (const lv of L) {
-          Q = attempt(lv.list, rq.need, lastKey, ban);
+          Q = attempt(lv.list, rq.need, lastKey, ban, refused);
           if (Q) {
             if (lv.culture !== room.culture) report.fallbacks.push({ need: rq.need, wanted: room.culture, used: Q.P.culture, key: Q.P.key });
             break;
@@ -475,6 +512,7 @@
         }
         if (!Q) { report.missing.push({ need: rq.need, types: rq.types, reason: 'no-fit', index: i, item: item }); nItem += rec.n - i - 1; break; }
         lastKey = Q.P.key; rec.placed++;
+        if (trace) trace[item] = Q.P.key;
       }
     }
     if (opts.optional !== false) {
