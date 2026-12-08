@@ -19,7 +19,7 @@ function qnMedPlant(kind,x,z,h,hex){if(qnMedPlant.use&&qnMedPlant.use(kind,x,z,h
  if(kind==='shrub'){xnSkipRng(12);if(typeof kFloraSocket==='function')kFloraSocket('shrub',x,0,z,0,{h:+(h||1.2).toFixed(2)});return;}
  if(kind==='pad'){xnSkipRng(2);if(typeof kFloraSocket==='function')kFloraSocket('shrub',x,.33,z,0,{r:+(h||.5).toFixed(2),hint:'lotus_pad'});return;}
  if(kind==='reed'){xnSkipRng(15);if(typeof kFloraSocket==='function')kFloraSocket('reed',x,0,z,0,{h:+(h||1.5).toFixed(2)});return;}
- /* a bed: a low mound of flowers */for(let k=0;k<4;k++)kput('xLeaf',[x+rr(-.6,.6),.18,z+rr(-.6,.6)],qEuler(rng()*3,rng()*3,0),[.5,.22,.5],c);}
+ /* a bed: a low mound of flowers (its colour: 9280ab8dd took the shared c with the stand-ins and left the bed reading it) */const c=xC(hex);for(let k=0;k<4;k++)kput('xLeaf',[x+rr(-.6,.6),.18,z+rr(-.6,.6)],qEuler(rng()*3,rng()*3,0),[.5,.22,.5],c);}
 // the wall: a low washed wall with a band of the two colours (each colour on the two sides nearest its monastery's quarter),
 // a gate in the front and the left side, each gate flanked by the two monasteries' banners turned toward them
 function qnMedWall(V,ry){const W=QMED_W,h=1.9,sp=QMED[V].sp,wash=xC(xPick(XPAL.wash)),stone=xC(xPick(QSTONE)),gap=6;
