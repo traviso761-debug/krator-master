@@ -835,6 +835,21 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
     court on each gate axis (three for the State, three for the Heirs), two bureau yards under each of the Six
     Ministries, six islands of the Heirs in a moat. Its names, its five strata and their dates are that plan's
     proposals (its section 9 lists the forks); nothing in them is fact until the owner rules.
+  - **The city of Fulcrum** [the owner, 2026-12-08; scoped in `settlements/fulcrum/PLAN.md`, whose own detail is
+    *proposed*]. The imperial capital and **the centre of the State's canal network**, laid out on **a hexagonal grid**
+    and built by preference from the Eternians' hexagonal buildings. **Much of the Ancient city was destroyed, and more
+    of it was torn down over the centuries for scrap; the core was unscathed.** A few well-maintained Ancient buildings
+    stand among the dense city. A few districts hold low-rise skyscrapers and smaller buildings, often accessory
+    government or the suites of **the favoured human caste**. **About 75,000 people.** The districts are distinct and
+    varied. **The Geomancers and the Seers keep sealed resident delegations** there (no state keeps an embassy in
+    Fulcrum; these are orders the State buys from). **The Order of Historians has no house in Fulcrum**: its only
+    chapterhouse in the State is at Lux, **but it runs an intelligence network in the city.**
+    *Proposed by the plan:* a lot of 12 m, a block (a comb) of 84 m and a ward of 420 m, each a hexagon; three straight
+    hexagonal ring canals (the Waters) and six trunk canals on the axes between the Forbidden City's gates; six closes
+    inside the first ring (the Suites, the Offices, the Examination Close, the Sealed Close, the Wardens' Close, the
+    Quiet Close) and six sextants beyond it named for the gates; the Fill, the Old Straight, the Unbuilt Ward and the
+    Scrapfields as what is left of the Ancient city; eight kept Ancient buildings, each kept for a job the State cannot
+    rebuild; the cause and date of the destruction are open.
 - **Farside, where the sea comes ashore** [the owner's idea, 2026-10-23; `biomes/farside/PLAN.md`]: the wettest coast on the
   map, warm and fogbound, where **the sea's plants are invading the land**: land kelp standing in forests on the coast's
   slopes, wrack draped over everything in the spray, spray coral building lime terraces above the waterline, red weed

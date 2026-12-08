@@ -310,5 +310,5 @@ people and floor inside the brief.
 3. The Sanctum in full in place of its stand-in (the target's own fragments read in place), and its interiors:
    `kits/ancients/targets/sanctum/PLAN-INTERIORS.md` (2026-12-08), written from what this kit's as-built runs taught. The stand-in is now drawn
    from the target's star records (tiers, faces, terraces, bands, windows), so it follows the target as it changes.
-4. Fulcrum itself: a `core/city` plan round the outer moat joined at `FC.portals()` (six ramp feet, one of them out only), on ground cut from the scale model.
+4. Fulcrum itself (scoped 2026-12-08: `settlements/fulcrum/PLAN.md`): a `core/city` plan round the outer moat joined at `FC.portals()` (six ramp feet, one of them out only), on ground cut from the scale model.
 5. A Godot exporter for the plan records (they are engine-neutral already).
