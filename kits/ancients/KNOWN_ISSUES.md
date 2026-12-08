@@ -1269,7 +1269,17 @@ Iris, the Hive, the Star, the Abacus), north of the first ten on the engines she
   over each other, and no stack reaches a storey with a street door. The plans need stairs (`B.stairs[].rooms`) or stacked cores;
   kits/interiors' life nav needs them too. Every target on the plates: Arckibuz, Theodiga, Arcoforte, the interiors row.
 - [ ] **The ruin pass closes doorways**: `8zz-interiors.js` `interiorPass` draws a broken partition's stub with `door: null`
-  (Arckibuz 66, Arcodiga 259, Stonebow 374 "not opened"). A build fix, not made.
+  (Arckibuz 66, Arcodiga 259, Stonebow 374 "not opened"). Fixed on `claude/peaceful-sanderson-f67235` (c3a23b153, not on main
+  yet): the stub keeps its gap with no leaf, no stub rubble within the door's half-width + 0.8 m, and the interiors pass clears
+  ruin scatter and rehab salvage (`rubble`, `shantyBox`/`shantyRoof`, `waterButt`) from every planned doorway in any state
+  (`AIK.DOORWAY`). The same `door = W.broken ? null : W.door` is still in `kits/arcoforte` and `kits/cascade` (their
+  KNOWN_ISSUES). Arckibuz still has 130 door findings: 106 "way out comes out in enclosed space no room claims" and 25 "runs
+  into mesh beyond its own wall line", mostly the dormant wing's grid-plate bays (`akb.pe.s1.b*`).
+- [ ] **Arckibuz does not go through `interiorPass` the way other targets do**: `8zz4-arckibuz-host.js` wraps it, the refurbished
+  core is passed as `d:5` (intact, so `d>=1&&d<=4` ruin-only logic skips it), and the dormant wing was passed `mark: {}` (nothing
+  the builder dropped there could be cleared). Read a target's host before assuming which state's path it takes.
+- [ ] **`build-manifest-*.json` come out modified by line endings alone after a rebuild on Windows** (`git diff` empty): don't
+  stage them.
 - [ ] **Arcoforte draws a cutaway unit's partitions only when the unit is opened** (`ensureUnitView`) and marks them probeSkip: a
   probe must open every unit (`ARCOFORTE_HOST.showUnit(cu, top)`) and read `af:storey:*` despite probeSkip.
 - [x] **`kput` threw on the retired `figB`/`figH`**: 9280ab8dd removed the `kdef`s but about 85 `kput` callers remained across 28

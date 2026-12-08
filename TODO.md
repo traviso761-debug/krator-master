@@ -265,6 +265,12 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 
 ## Ride along with the next all-builds rebuild
 
+- **Two baked box townsfolk left after the folk helpers came out** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks'
+  verify, 2026-12-07): `kits/xanadu/src/88m-xa-beast-stable.js:40` still calls `vnFolk(0,D/2+2.4,1,1)` in the caravan stable,
+  and `settlements/nulab/targets/town/90o-nl-build.js:32` calls `dnFolk`. Replace each with `xnSkipRng(n)` (n = the `rng()`
+  draws the helper made; `kits/xanadu/src/72-xa-helpers.js` says why) so every builder's stream stays as it was. 88m reaches
+  every page that takes kits/xanadu (about 213), so it goes in with this rebuild.
+
 - **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
   scopes, `kits/lizardmen/PLAN-MODULAR-HOUSES.md`, `kits/tungang/PLAN-MODULAR-HOUSES.md`): one line in
   `core/engine/91i-interiors.js` so a placed record's own set item (`rec.ix`, as Xanadu's 89y takes `G.userData.xmod.interior`)
