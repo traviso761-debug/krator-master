@@ -263,6 +263,36 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 - `kits/shumari --modular --inline-packs` at 22.2 MB; Marr's halls target and plain build clobber each other's record
   (each kit's `KNOWN_ISSUES.md`).
 
+## Open after the 2026-12-08 rounds *(the as-built, Hub, edit 52, Longsong and xs01 sessions; `SWEEP-2026-12-08.md`)*
+
+Tools:
+- `tools/asbuilt`: "shell inside" insets the room's bbox, not its polygon (772 false findings on Theodiga's arc gallery; check
+  Hub, Ring, Crescent, Drum, Torus); the `ancients` adapter has no stair links (every upper storey "cut off"); a `--query` mode and
+  a `--diff <old findings.json>` flag (`tools/asbuilt/README.md`).
+- `tools/reach.py` under-reports what `apoc_bundle.GLUE_AFTER` reaches (Hook, Screamers and Span changed unlisted).
+- `tools/scale-model`: `E51.held_cells(setts)` ignores another edit's pins (`edit_551_erehwon_rivers.py:215`); test_smodel's edit-44
+  checks fail for every later edit in their window until they exclude every later report's `changed_box_px` (`README.md`, Tests).
+- kits/interiors: warn on a door with `swing: 'in'` and w > 2.5 m; grep the sets for full-room stairwell fixtures.
+- The catalog: a lint for open `F.lathe` profiles; the Xanadu caravan tea table's kettle is still open.
+
+Builds:
+- Torus's unnamed `?` mesh about 1 m over the catwalks; Drum's tank pods (153 pieces, 29 floor findings); Strongbow's gallery and
+  ring doors; arcoindian3's empty Conservatory volumes (each build's `KNOWN_ISSUES.md`).
+- The Xanadu scrap set's doors through solid blocks, fixed for Theodiga only: move `settlements/theodiga/src/8ay1b-th-town-doors.js`
+  into kits/xanadu and call it from every scrap proto (Scrap Xanadu, Drum's vernacular; `kits/xanadu/KNOWN_ISSUES.md`).
+- Theodiga: 370 opened town doors under a `vDoorLeaf`/`xPaint`; the Long Gallery's floor, ceiling and door.
+- Hub 01 / Hub 02: a GPU verify (SwiftShader only so far) and a full Ancients rebuild to clear hub01's STALE PASS.
+- The half-scale Theodiga dam on edit 52's new floor in the open world: unassigned, for whoever merges `claude/map-edit-52-alph`.
+- Voth (`claude/voth-asbuilt-fixes`, unpushed): the steps from the walk onto the garden band (wants the owner's look), the Palace's
+  28 records with no way in, five uncut gallery doors, lintels.
+- Godot furnishers copied from `XaFurnish` (Erewhon's interiors, `es_interiors`): the bed fix of eb83f32e6.
+
+Reported red on `main` by the sessions, not checked by the sweep (no `test_all`): `tools/dep_graph.py` (an edge flashing-eye →
+longsong), `check_vendor` (settlements/xanadu against 30-kit.js), `kits/interiors/tests/test-xanadu-scrap.js --xak`, `check_core_use`
+(1 new), `check_source` (28 over baseline), the catalog verify's declared-size and tags (Dalab, Vrivolci, Islander, Hook fleet,
+pirate, Xanadu pieces); from a skip-smudge worktree: korona core/tags, mantis/qoripata ORNUM, the `peoples.json` twin, `kit_pack`'s
+Longsong sealer crash, the audio / rooms / east-rift / catch tests. For the integration session.
+
 ## Ride along with the next all-builds rebuild
 
 - **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,

@@ -124,3 +124,11 @@ start, `harness.py cloud status` checks it; the SSH port can change, then `cloud
   another.
 - `create instance` can return `success: false` with a contract number: check `show instance` before renting again.
 - Stopped machines bill their storage, which can run the credit down to $0, and that blocks every start.
+
+**What runs where, and reading a failure** (the arcologies and Xanadu modular sessions, 2026-12-08):
+- The cloud lanes take `verify.py` only, through `auto`; probes and as-built runs stay on `arc`. With the machine off, `auto` is
+  local only.
+- A cloud verify can fail on the git push, not the page: when vast22 dropped, Drum's verify died in `cloud_lane.push`
+  ("Connection ... closed by remote host", exit 1). Read the traceback before treating an exit 1 as a page failure, and rerun on
+  `arc` or `rtx`.
+- Verifies stalled on the vast lanes; the rerun on `rtx` passed.

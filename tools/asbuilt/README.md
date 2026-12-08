@@ -192,3 +192,40 @@ identifier 'https'` (the LFS pointer read as a script) and draws untextured. Arc
   (name, `p`, `s`) within 3 m. The culprit (`rubble`, `shantyBox`, `waterButt`) is named directly; no screenshot needed.
 - **A grid plate's bay doors live on the room (`R.doors`), not on a partition (`st.walls[].door`).** A check that collects
   doorways from walls alone misses them (`AI.gridPlate`).
+
+## Recipes and known gaps (sweep 2026-12-08: `SWEEP-2026-12-08.md`)
+
+- **Publish a builder's check on a plain load.** The harness asserts `planned-<check>` only when the default verify run sees
+  the hook, so a `KBUILDCHECK` set only behind `?interiors=1` is never asserted. Torus's `slabs-drawn` (8bf, `SLAB_TOL = 0.1`),
+  Strongbow's `floor-undersides` (8ax4), post-apoc's `storey-y` (`lgStoreyCheck`, 42-lg-dwell) and Marr's `storey-y` (69n) were
+  confirmed on a plain load. An expected failure in `checks_expected.json` may only fall; drop the entry at 0.
+- **A probe's query needs its leading `?`.** `verify.py` adds it, but `harness.verify_page(query=...)` takes the string as
+  given: `'interiors=1'` timed out twice with "ready False" (about 70 minutes of the arc lane).
+- **Query the loaded page instead of guessing from the findings.** One scratch script that loads the page through the lane lock,
+  runs a JS function and returns JSON plus named camera shots answered every "what is that stone" question of Voth's round in one
+  page load (4.5 to 5 minutes). Print summaries, never whole dumps. (A `--query file.js` mode would save each fix session writing
+  its own: a follow-up.)
+- **Tally a rerun against the committed `findings.json` by kind/sub and per unit** before reading any single finding: the counts
+  show at once whether a fix moved what it should and nothing else. (A `--diff <old findings.json>` flag: a follow-up.)
+- **Read a "doorless room" finding as an adapter question first.** Voth's Ancestry had 53 rooms with no door: gallery copies of
+  a hall record (one rect, two records) and the tombs opening onto them. The adapter now reads them as one record (on
+  `claude/voth-asbuilt-fixes`).
+- **"overlap" from a double-height record under gallery records**: split the tall record into a well and aisles rather than
+  lowering it (the vassal palaces).
+- **Which pieces a room got**: load the page with `adapters/xanadu.init.js` as the init script and read
+  `window.__ASB_ROOMS[].pieces[].key`; the sheets and `findings.json` don't name pieces.
+- **Settle "shell inside" with triangle dumps**: patch a scratch copy of `probe.js` to print 3 triangles per finding and to split
+  the area on the room's edge from the area inside it; make the final run with the unmodified tool.
+- **A step in a chained script can exit 1 with no output** (the as-built step did, straight after verify released the lane; the
+  rerun passed). Check each step's log length and the output files' timestamps, not the chain's last exit code: a previous
+  cycle's `findings.json` is easy to read as this one's.
+- **Commit only the three text files** (`REVIEW.md`, `FINDINGS.md`, `findings.json`); `**/asbuilt/**` is ignored otherwise, and
+  branches whose history holds the renders (`claude/longsong-drum-fill`, `claude/longsong-asbuilt`) are not merged whole.
+- **Open: "shell inside" on rotated rooms.** The 0.3 m inset is applied to the room's bbox, not its polygon, so a room's own
+  partitions on its edges count as outer architecture on any room that is not axis-aligned (772 findings on Theodiga's arc
+  gallery); the `ancients` adapter also classes the interiors pass's partitions (`aiPartW`, kits/ancients-interiors 8zz) as arch.
+  Inset by polygon distance, or class partitions as shell. Check Hub, Ring, Crescent, Drum and Torus readings with this in mind.
+- **Open: the `ancients` adapter has no stair links**, so every upper storey reads "cut off" (Theodiga: 1,556 on the dam, 2,189
+  in the town); Strongbow's 13,450 reach findings are likely missing adapter links too.
+- **Open: an untagged mesh shows as `?`** (Torus's catwalks: "drawn floor 112, record 111" from an unnamed mesh about 1 m up): it
+  can't be traced to its builder until the builder names it.
