@@ -4,7 +4,8 @@
 hexagonal grid, making preferential use of the Eternian kit's hexagonal buildings, as the imperial capital and center of
 the canal network", with a few kept Ancient buildings, a city rebuilt from severe destruction, districts of low-rise
 skyscrapers for accessory government and the favoured human caste, quest hooks in the fabric, resident delegations, and
-an embodied sim layer planned ahead. What the owner said is marked `[the owner, date]`; everything else is* proposed.
+an embodied sim layer planned ahead. What the owner said is marked `[the owner, date]`; everything else was* proposed,
+*and the owner ruled on its forks the same day (section 15).*
 
 The centre is already scoped and built as a kit: the Sanctum (`kits/ancients/targets/sanctum`, its interiors
 `PLAN-INTERIORS.md`) inside the Forbidden City (`kits/forbidden-city`). This plan starts at the Forbidden City's six
@@ -56,8 +57,8 @@ a new `core/city` grid, drawn in chunks); Fulcrum starts from them and from `too
 **Not taken:** `core/hamlet` and `core/camp` (the city is a `core/city` plan; the villages that feed it are the region's),
 `core/coast`, `core/biome` beyond the sward and the trees `KGCOVER` binds.
 
-**Needs a go-ahead:** `KCITY.hex` is a new file in `core/city` (it adds fragments and edits none). CLAUDE.md says to
-keep out of that module's files or ask; this plan asks (fork 1).
+**`KCITY.hex` is a new file in `core/city`** (it adds a fragment and edits none), written with the owner's leave
+[2026-12-08].
 
 ## 2. The site
 
@@ -197,7 +198,7 @@ its water axis):
 
 | Ground | Character | Grammars | Height |
 |---|---|---|---|
-| **The Suites** (east, between Call and Household) | The favoured caste's quarter: suite towers in threes and sevens over gardens and a basin promenade. The skyline of the city after the Sanctum | `tower`, `garden`, `void` | to 16 storeys |
+| **The Suites** (east, between Call and Household) | The quarter of the Favored, the Dutiful, the Preceptors: suite towers in threes and sevens over gardens and a basin promenade. The skyline of the city after the Sanctum | `tower`, `garden`, `void` | to 16 storeys |
 | **The Offices** (south-south-east, between Household and Petitions) | Accessory government: bureau towers for what the six ministries cannot hold, the Canal Intendancy with its table model of the State's eight canals, the granary board, the customs court | `tower`, `hall` | to 12 storeys |
 | **The Examination Close** (south-south-west, between Petitions and Brush) | The examination hall, a thousand candidates' cells in combs, and the Registry's stack towers: windowless shafts of paper with alabaster seams | `hall`, `dense`, `tower` | stacks to 10 storeys |
 | **The Sealed Close** (west, between Brush and Wardens) | Strangers by leave: the two delegations, the Censorate's house, the bonded basin, the strangers' lodge (section 9) | `sealed`, `hall`, `store` | 3 storeys |
@@ -448,27 +449,36 @@ settles the unit before anything is tuned.
 | **F9** | The export profile, and one ward embodied in Godot with its scows and carts | the Godot invariants (`godot/CLAUDE.md`) on one ward |
 | **F10** | Its seat in the open world (`openworld/PLAN-SITES.md`) | |
 
-## 15. Forks for the owner
+## 15. Rulings
 
-Each has the default this plan took.
+The owner ruled on this plan's forks on 2026-12-08 (thirty-nine questions; an answer of "agree" took the default).
 
-1. **`KCITY.hex` in `core/city`.** Default: a new fragment there, written by this work with the layout session's leave.
-2. **The measures.** Default: lot 12 m, comb 84 m, ward 420 m. A 10 m lot gives a denser, lower city (comb 70 m, ward
-   350 m, the First Water at 875 m: too close to the ramps at 918 m, so the ward would stay 420 m and hold six combs
-   across).
-3. **Where the 75,000 live.** Default: 4,400 in the core, 13,600 in the Close, 52,000 in the Belt, 5,000 beyond.
-4. **The river's side.** Default: south-west, until F0.
-5. **A city wall.** Default: none. The Second Water, six lock forts and the customs are the boundary; the walls are
-   the Forbidden City's. A curtain on the Second Water is 10.2 km of `et_wall`.
-6. **What destroyed the city, and when.** Default: the Cataclysm; the plan needs no more than "long ago".
-7. **The favoured caste's name.** The lore has the Mandarinate, the examined, the ministers in black with the
-   closed-eyed gold badge, and masked proxies; it has no word for a caste. Default: the examined officials and their
-   houses, called the favoured in this plan until named.
-8. **The Seers' house.** Default: State-built to their rule on Eternian frames. A Seers kit of their own is owed
-   elsewhere (`NORTHERN-CARTELS-SCOPE.md`) and would replace it.
-9. **`FC.LOD` into `core/lod`.** Default: lift it before F3.
-10. **The raftsmen's quarter in `kits/hayrant`.** Default: yes, one ward-edge of it, if the kit bundles.
-11. **How much is embodied.** Default: seven combs and every vessel. A whole ward (2,170 people) is three times the
-    largest embodied town so far.
-12. **The Third Water.** Default: decreed, partly dug, mostly gardens: the city has room to grow by 32 wards without a
-    new plan.
+| # | Ruled [the owner, 2026-12-08] |
+|---|---|
+| 1 | `KCITY.hex` is written in `core/city` |
+| 2 | Order of work: the grid, the new models, then one ward |
+| 3 | The measures stand: lot 12 m, comb 84 m, ward 420 m |
+| 4 | Every ward edge is a canal: a ward is an island |
+| 5 | No city wall: the Second Water, the lock forts and the customs are the boundary |
+| 6 | The city was decreed larger than it was built: the Third Water dug in parts, lots staked, gardens on them |
+| 7 | The river passes on the south-west (*tentative*, until F0) |
+| 8 | 4,400 in the core, 13,600 in the Close, 52,000 in the Belt, 5,000 beyond |
+| 9 | The favoured human caste: **the Favored, the Dutiful, the Preceptors** (recorded as given; read here as the caste's three names, in use together, until the owner says they are three grades) |
+| 10 | Their suites are ranked by floor: the higher, the higher the grade |
+| 11 | A few Heirs live in the city itself |
+| 12 | The Hayrant raftsmen have a quarter at the Timber Basin in their own style |
+| 13-18 | Six closes and six sextants; towers in the Suites, the Offices and the Examination Close only; 9 to 16 storeys, a storey under the Sanctum podium's parapet; the sextants' trades as section 6 has them; electricity in the Call sextant only; handcarts and porters in the wards, carts on the Ways only |
+| 19 | The Cataclysm destroyed the Ancient city |
+| 20-21 | The eight kept buildings, each kept for a job the State cannot rebuild |
+| 22 | The Fill (2.4 m), the sunken forecourts, the old bearing |
+| 23 | The Unbuilt Ward and the Frame Ward |
+| 24 | The basins are the pits the Ancient frames were scrapped out of |
+| 25 | Both delegations in the one Sealed Close, the Seers on an island in its basin |
+| 26 | The Geomancers' house is their own chapterhouse behind an Eternian wall |
+| 27 | The Seers' house is State-built to their rule |
+| 28 | 30 Geomancers, 18 Seers |
+| 29 | The Order's network: eleven cells, paper by barge to Lux, no radio |
+| 30-39 | As the plan had them: the Censorate suspects the network and hunts it; all sixteen hooks, four of them able to arise from the books; the planning figures until the sim's tables replace them; seven combs and every vessel embodied; night soil as the return cargo; the unit question left to F7; `FC.LOD` lifted into `core/lod` before F3; the Forbidden City a far form on this page; the new models in `kits/eternian` |
+
+Still open: the name of the favoured caste's three words (one caste or three grades); the river's side and the old
+city's bearing, which F0 reads off the ground.

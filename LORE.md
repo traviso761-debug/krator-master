@@ -844,12 +844,19 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
     varied. **The Geomancers and the Seers keep sealed resident delegations** there (no state keeps an embassy in
     Fulcrum; these are orders the State buys from). **The Order of Historians has no house in Fulcrum**: its only
     chapterhouse in the State is at Lux, **but it runs an intelligence network in the city.**
-    *Proposed by the plan:* a lot of 12 m, a block (a comb) of 84 m and a ward of 420 m, each a hexagon; three straight
-    hexagonal ring canals (the Waters) and six trunk canals on the axes between the Forbidden City's gates; six closes
+    **The favoured caste is the Favored, the Dutiful, the Preceptors** [the owner, 2026-12-08; whether that is one
+    caste under three names or three grades is open]; their suites are ranked by floor. **The Cataclysm destroyed the
+    Ancient city.** A few Heirs live in the city itself.
+    **Ruled from the plan's proposals** [the owner, 2026-12-08]: a lot of 12 m, a block (a comb) of 84 m and a ward of
+    420 m, each a hexagon, every ward an island; three straight hexagonal ring canals (the Waters), the third decreed
+    and only partly dug, and six trunk canals on the axes between the Forbidden City's gates; no city wall; six closes
     inside the first ring (the Suites, the Offices, the Examination Close, the Sealed Close, the Wardens' Close, the
-    Quiet Close) and six sextants beyond it named for the gates; the Fill, the Old Straight, the Unbuilt Ward and the
-    Scrapfields as what is left of the Ancient city; eight kept Ancient buildings, each kept for a job the State cannot
-    rebuild; the cause and date of the destruction are open.
+    Quiet Close) and six sextants beyond it named for the gates; towers of 9 to 16 storeys in three closes only; the
+    Fill, the Old Straight, the Unbuilt Ward, the Frame Ward and the Scrapfields as what is left of the Ancient city,
+    its basins the pits the Ancient frames were scrapped out of; eight kept Ancient buildings, each kept for a job the
+    State cannot rebuild; both delegations in the Sealed Close (30 Geomancers in their own chapterhouse, 18 Seers in a
+    State-built house on an island, no iron within 60 m); the Order's network of eleven cells, by paper on the Lux
+    barges and never by radio; a quarter of Hayrant raftsmen at the Timber Basin.
 - **Farside, where the sea comes ashore** [the owner's idea, 2026-10-23; `biomes/farside/PLAN.md`]: the wettest coast on the
   map, warm and fogbound, where **the sea's plants are invading the land**: land kelp standing in forests on the coast's
   slopes, wrack draped over everything in the spray, spray coral building lime terraces above the waterline, red weed
