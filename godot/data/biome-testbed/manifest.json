@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-06T03:50:33",
-  "biome_count": 20,
-  "station_count": 92,
+  "generated": "2026-12-08T17:52:56",
+  "biome_count": 21,
+  "station_count": 97,
   "biomes": [
     {
       "id": "batteredisle",
@@ -5315,6 +5315,355 @@
             "textures": 2,
             "records": 181,
             "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "opalvalley",
+      "name": "Opal Valley",
+      "source": "biomes/opalvalley",
+      "default_station": "middlebed",
+      "region_note": "Glaciated three-terraced rift-relay valley: Prism Glacier ice-caves, milky silica-flour tarns, harlequin opaline-sinter lakes & black-opal adits, fire-opal tuff pools, and the 220 m Opal Cataract.",
+      "sky_preset": {
+        "turbidity": 2.35,
+        "mie": 0.0085,
+        "hour": 15.1,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.34,
+          0.56,
+          0.44
+        ]
+      },
+      "stations": [
+        {
+          "id": "lowerbed",
+          "name": "Fire-Opal Canyon Pools & Tuff Galleries",
+          "summary": "Warm mist-veiled canyon-bench lakes behind cherry-orange fire-opal tuff sills with nacre lotus trumpets, floating opal pads, and cliffside galleries.",
+          "source_page": "biomes/opalvalley/dist/opalvalley-lowerbed.html",
+          "world_path": "res://data/biome-testbed/opalvalley/lowerbed/world.json",
+          "far_terrain_path": "res://data/biome-testbed/opalvalley/lowerbed/far_terrain.json",
+          "ready": true,
+          "box": [
+            528,
+            112,
+            1008,
+            592
+          ],
+          "hero_view": {
+            "name": "A tuff sill",
+            "pos": [
+              680,
+              304.12,
+              314.37
+            ],
+            "target": [
+              910,
+              317.49,
+              404.37
+            ],
+            "agl": 14,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A tuff sill",
+              "pos": [
+                680,
+                304.12,
+                314.37
+              ],
+              "target": [
+                910,
+                317.49,
+                404.37
+              ],
+              "agl": 14,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.78,
+          "understory_density": 0.9,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 25,
+            "instances": 25906,
+            "buckets": 5,
+            "triangles": 9752,
+            "materials": 29,
+            "textures": 18,
+            "records": 68,
+            "errors": 0,
+            "hazards": 1
+          }
+        },
+        {
+          "id": "middlebed",
+          "name": "Harlequin Sinter Lakes & Black-Opal Adits",
+          "summary": "Four stepped rift lakes dammed behind iridescent opaline-sinter rimstone terraces, steaming vents, titanium-basalt black-opal adits, and photonic opal-bark groves.",
+          "source_page": "biomes/opalvalley/dist/opalvalley.html",
+          "world_path": "res://data/biome-testbed/opalvalley/middlebed/world.json",
+          "far_terrain_path": "res://data/biome-testbed/opalvalley/middlebed/far_terrain.json",
+          "ready": true,
+          "box": [
+            -40,
+            -616,
+            440,
+            -136
+          ],
+          "hero_view": {
+            "name": "The warm seeps crust",
+            "pos": [
+              214,
+              1386.75,
+              -384
+            ],
+            "target": [
+              180,
+              1374.16,
+              -360
+            ],
+            "agl": 11,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The warm seeps crust",
+              "pos": [
+                214,
+                1386.75,
+                -384
+              ],
+              "target": [
+                180,
+                1374.16,
+                -360
+              ],
+              "agl": 11,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.82,
+          "understory_density": 0.92,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 10,
+            "instances": 4136,
+            "buckets": 2,
+            "triangles": 2200,
+            "materials": 31,
+            "textures": 20,
+            "records": 17,
+            "errors": 0,
+            "hazards": 2
+          }
+        },
+        {
+          "id": "upperbed",
+          "name": "Milk-Opal Subalpine Tarns & Placer Bars",
+          "summary": "Three subalpine rift tarns shining milky-turquoise with colloidal silica rock-flour, framed by prism cloud pines, glass-plume frost willows, and placer sluices.",
+          "source_page": "biomes/opalvalley/dist/opalvalley-upperbed.html",
+          "world_path": "res://data/biome-testbed/opalvalley/upperbed/world.json",
+          "far_terrain_path": "res://data/biome-testbed/opalvalley/upperbed/far_terrain.json",
+          "ready": true,
+          "box": [
+            416,
+            176,
+            896,
+            656
+          ],
+          "hero_view": {
+            "name": "A moraine bar",
+            "pos": [
+              565,
+              2567.87,
+              384.19
+            ],
+            "target": [
+              795,
+              2594.7,
+              474.19
+            ],
+            "agl": 14,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A moraine bar",
+              "pos": [
+                565,
+                2567.87,
+                384.19
+              ],
+              "target": [
+                795,
+                2594.7,
+                474.19
+              ],
+              "agl": 14,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.72,
+          "understory_density": 0.82,
+          "landform": "tor",
+          "stats": {
+            "items": 22,
+            "instances": 22625,
+            "buckets": 3,
+            "triangles": 6196,
+            "materials": 19,
+            "textures": 11,
+            "records": 39,
+            "errors": 0,
+            "hazards": 1
+          }
+        },
+        {
+          "id": "riftmouth",
+          "name": "Opal Cataract Gorge & Xanadu Threshold",
+          "summary": "Two-drop 220 m iridescent sinter cataract plunging into a mist-drenched gorge of nacre pagodas, fire-opal breaker crowns, and Xanadu threshold palms.",
+          "source_page": "biomes/opalvalley/dist/opalvalley-riftmouth.html",
+          "world_path": "res://data/biome-testbed/opalvalley/riftmouth/world.json",
+          "far_terrain_path": "res://data/biome-testbed/opalvalley/riftmouth/far_terrain.json",
+          "ready": true,
+          "box": [
+            592,
+            104,
+            1072,
+            584
+          ],
+          "hero_view": {
+            "name": "The Opal Cataract",
+            "pos": [
+              620,
+              60.9,
+              325.68
+            ],
+            "target": [
+              1500,
+              204.9,
+              364.28
+            ],
+            "agl": 25,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Opal Cataract",
+              "pos": [
+                620,
+                60.9,
+                325.68
+              ],
+              "target": [
+                1500,
+                204.9,
+                364.28
+              ],
+              "agl": 25,
+              "wet": false
+            },
+            {
+              "name": "The plunge pool",
+              "pos": [
+                836,
+                92.9,
+                520.67
+              ],
+              "target": [
+                1196,
+                28.92,
+                375.67
+              ],
+              "agl": 40,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.84,
+          "understory_density": 0.94,
+          "landform": "breccia",
+          "stats": {
+            "items": 19,
+            "instances": 6777,
+            "buckets": 2,
+            "triangles": 12838,
+            "materials": 31,
+            "textures": 21,
+            "records": 28,
+            "errors": 0
+          }
+        },
+        {
+          "id": "glacier",
+          "name": "Prism Glacier Snout & Opaline Ice-Caves",
+          "summary": "Crevassed eastern glacier tongue ending in glowing blue meltwater ice-caves, terminal moraine bars, hyalite glasshouse spires, and frosted silica cushions.",
+          "source_page": "biomes/opalvalley/dist/opalvalley-glacier.html",
+          "world_path": "res://data/biome-testbed/opalvalley/glacier/world.json",
+          "far_terrain_path": "res://data/biome-testbed/opalvalley/glacier/far_terrain.json",
+          "ready": true,
+          "box": [
+            -544,
+            -344,
+            -64,
+            136
+          ],
+          "hero_view": {
+            "name": "The snout and its ice caves",
+            "pos": [
+              -330,
+              4099.11,
+              -112.96
+            ],
+            "target": [
+              -252,
+              4104.77,
+              -84.96
+            ],
+            "agl": 5.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The snout and its ice caves",
+              "pos": [
+                -330,
+                4099.11,
+                -112.96
+              ],
+              "target": [
+                -252,
+                4104.77,
+                -84.96
+              ],
+              "agl": 5.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.36,
+          "landform": "opal_glacier",
+          "stats": {
+            "items": 14,
+            "instances": 2216,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 11,
+            "textures": 6,
+            "records": 18,
+            "errors": 0,
+            "hazards": 1
           }
         }
       ]

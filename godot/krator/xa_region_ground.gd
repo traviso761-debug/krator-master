@@ -388,6 +388,14 @@ const DAM_OPEN_WALL := 1.3            # the cut's walls' rise past the ends (the
 const DAM_LEAN := 400.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
 const DAM_FILL_IN := 200.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
 const DAM_BURY := 1.5                 # the ground over the page's rim under its plateau sheets (they are buried)
+## THE WALLS LAY BACK AWAY FROM THE DAM (open terrain, 2026-12-08): with the page's faces removed the block's walls were the
+## fill's step at DAM_UI, 309 m in one 8 m cell, zigzagging along the oblique grid (pale corrugated planes, xs01-shots/wall1).
+## Only where the dam meets them (w DAM_D0..DAM_D1: the arch's abutments to its toe) need they stand sheer; away from it the
+## fill's rise blends to a DAM_IN_RUN ramp over DAM_IN_LEAN (as past the block's ends), and the cut's wall leans with it
+const DAM_D0 := -40.0                 # the dam's reach along w where it meets the walls (the abutments' upstream face, a margin)
+const DAM_D1 := 130.0                 # (its downstream toe, page 160 x 0.7, a margin)
+const DAM_IN_LEAN := 200.0            # away from the dam the walls lay back over this
+const DAM_IN_RUN := 150.0             # to this run (the fill's rise over the floor's edge; past the block's ends the same)
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
 
 
@@ -468,6 +476,9 @@ func _sheet_index() -> void:
 
 
 func _lake(parent: Node3D, L: Dictionary) -> void:
+	if L.has("clip"):
+		_lake_clipped(parent, L)
+		return
 	_sheet_index()
 	var key := str(_sheet_of.get(str(L.get("id", "")), ""))
 	if key == "":
@@ -481,6 +492,100 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 		parent.add_child(stub)
 		return
 	_lake_sheet(parent, key, rows)
+
+
+## whether a clipped laguna leaves (x, z) out (add_laguna's clip)
+static func _clipped_out(L: Dictionary, x: float, z: float, slack: float = 0.0) -> bool:
+	if not L.has("clip"):
+		return false
+	return _clip_f(L["clip"], Vector2(x, z)) > slack
+
+
+## the clip's signed distance down its way past the edge at (x, z): the clip is [c, d, w_max] (a line) or [c, d, n, profile]
+## (profile: a PackedVector2Array of (|u|, w_edge), |u| rising; an arch's edge, the end values held past its ends)
+static func _clip_f(K: Array, p: Vector2) -> float:
+	var q := p - (K[0] as Vector2)
+	var w := q.dot(K[1] as Vector2)
+	if K.size() == 3:
+		return w - float(K[2])
+	var au := absf(q.dot(K[2] as Vector2))
+	var P: PackedVector2Array = K[3]
+	if au <= P[0].x:
+		return w - P[0].y
+	for k in range(1, P.size()):
+		if au <= P[k].x:
+			return w - lerpf(P[k - 1].y, P[k].y, (au - P[k - 1].x) / maxf(P[k].x - P[k - 1].x, 1e-6))
+	return w - P[P.size() - 1].y
+
+
+func lake_at(x: float, z: float) -> Dictionary:
+	var L := super.lake_at(x, z)
+	if not L.is_empty() and _clipped_out(L, x, z):
+		return {}
+	return L
+
+
+## a clipped laguna: its box's cells (LAGUNA_CELL), each cut exactly at the line (whole cells past it drew a band of water out
+## of the dam's downstream face); the ground above the level hides the rest, as for any laguna
+const LAGUNA_CELL := 24.0
+
+
+func _lake_clipped(parent: Node3D, L: Dictionary) -> void:
+	var b: Array = L["box"]
+	var x0 := float(b[0])
+	var z0 := float(b[1])
+	var nx := int(ceil((float(b[2]) - x0) / LAGUNA_CELL))
+	var nz := int(ceil((float(b[3]) - z0) / LAGUNA_CELL))
+	var cxm := x0 + nx * LAGUNA_CELL * 0.5
+	var czm := z0 + nz * LAGUNA_CELL * 0.5
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV := PackedVector2Array()
+	var K: Array = L["clip"]
+	for j in nz:
+		for i in nx:
+			# the cell's square cut where the clip's distance crosses 0 (Sutherland-Hodgman on _clip_f, exact for a line, within a
+			# cell's chord of an arch's profile), its polygon fanned; wound clockwise seen from
+			# above ((0,0),(1,0),(1,1) in (x, z), as the sheets: they face up)
+			var poly := PackedVector2Array()
+			var sq := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+			for e in 4:
+				var a: Vector2 = Vector2(x0, z0) + (Vector2(i, j) + (sq[e] as Vector2)) * LAGUNA_CELL
+				var bq: Vector2 = Vector2(x0, z0) + (Vector2(i, j) + (sq[(e + 1) % 4] as Vector2)) * LAGUNA_CELL
+				var da := _clip_f(K, a)
+				var db := _clip_f(K, bq)
+				if da <= 0.0:
+					poly.append(a)
+				if (da <= 0.0) != (db <= 0.0):
+					poly.append(a + (bq - a) * (da / (da - db)))
+			if poly.size() < 3:
+				continue
+			for t in range(1, poly.size() - 1):
+				for pv: Vector2 in [poly[0], poly[t], poly[t + 1]]:
+					V.append(Vector3(pv.x - cxm, 0.0, pv.y - czm))
+					N.append(Vector3.UP)
+					UV.append(pv / 64.0)
+	if V.is_empty():
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = UV
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := ShaderMaterial.new()
+	mat.shader = STILL_SHADER
+	mat.set_shader_parameter("colour", lake_colour)
+	mat.set_shader_parameter("roughness", 0.05)
+	var mi := MeshInstance3D.new()
+	mi.name = str(L.get("id", "Laguna"))
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(cxm, float(L["level"]), czm)
+	parent.add_child(mi)
+	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
 ## one lake's sheet (the header above): a mesh of the flooded cells at the level, under the lake's first row's name
@@ -606,8 +711,13 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 
 
 ## the reservoir: a laguna at a level over an axis-aligned box (the page's own lake fills its canyon)
-func add_laguna(id: String, level: float, box: Array) -> void:
+## a laguna over `box` at `level`; `clip` keeps it upstream of an edge, in lake_at and in its drawing: [c, d, w_max] (a point, a
+## unit way and a distance: (p - c) . d <= w_max) or [c, d, n, profile] (the edge's w by |(p - c) . n|, _clip_f; Theodiga's
+## reservoir: up to the arch dam's face, never on the floor below it)
+func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	var L := {"id": id, "level": level, "box": box, "x": (float(box[0]) + float(box[2])) * 0.5, "z": (float(box[1]) + float(box[3])) * 0.5}
+	if clip.size() == 3 or clip.size() == 4:
+		L["clip"] = clip
 	var li := region_lakes.size()
 	region_lakes.append(L)
 	for cj in range(int(floor(float(box[1]) / 2000.0)), int(floor(float(box[3]) / 2000.0)) + 1):
@@ -646,7 +756,10 @@ func dam_h(x: float, z: float, h: float) -> float:
 	var f := smoothstep(0.0, DAM_OPEN, s)
 	# (its run, metres out a metre up, eased: the slope itself eased stood near-sheer most of the way, the run eased linearly
 	# cut 40 m within 10 m of the ends)
-	var wall := 1.0 / lerpf(1.0 / DAM_WALL, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
+	# lay: away from the dam inside the block (THE WALLS LAY BACK), 0 where it meets the walls
+	var lay := smoothstep(0.0, DAM_IN_LEAN, maxf(maxf(DAM_D0 - q.y, q.y - DAM_D1), 0.0))
+	var inv_in := lerpf(1.0 / DAM_WALL, 1.0 / (DAM_CH * DAM_S / DAM_IN_RUN), lay)
+	var wall := 1.0 / lerpf(inv_in, 1.0 / DAM_OPEN_WALL, smoothstep(0.0, DAM_LEAN, s))
 	var g := minf(h, lerpf(h, b + maxf(au - DAM_UI, 0.0) * wall, 1.0 - f))
 	# the page's floor is the ground: where the drawn bed dips under the foot (the reach's -660 near the downstream end) it is
 	# set to the foot, so the floor never stands over air
@@ -660,7 +773,8 @@ func dam_h(x: float, z: float, h: float) -> float:
 		var e := 1.0 - smoothstep(DAM_UO, DAM_UO + DAM_EASE, au)
 		# past the block's ends no face stands at DAM_UI to hide the fill's edge: there it rises from the floor's edge over 150 m
 		# (eased in over DAM_FILL_IN: the faces' line goes on as a wall that lays back; at 20 m it dropped 200 m in 20 m)
-		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + 150.0, au), smoothstep(0.0, DAM_FILL_IN, s))
+		# and inside it away from the dam (THE WALLS LAY BACK): at the dam the rim at DAM_UI (its ends in the walls)
+		e *= lerpf(1.0, smoothstep(DAM_UI, DAM_UI + DAM_IN_RUN, au), maxf(lay, smoothstep(0.0, DAM_FILL_IN, s)))
 		g = maxf(g, lerpf(g, rim, e * tf))
 	return g
 

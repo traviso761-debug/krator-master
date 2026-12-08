@@ -131,11 +131,12 @@ function glacierLand(x,z){const u=G.uOf(x,z),p=G.pOf(x,z)-GCEN(G.uOf(x,z)),aa=Ma
  if(OUT)h-=OUT.drop*smooth(OUT.bar+18,OUT.bar-18,u)*smooth(700,300,aa);   /* the rock bar: the outwash's first cascade */
  h=G.bed(x,z,h);if(FROST)h+=FROST.h(x,z);
  return h;}
-function iceAt(x,z){if(!G)return 0;let t=G.iceAt(x,z);if(t<=0)return 0;for(const C of GCAVES){const dx=x-C.x,dz=z-C.z,al=dx*Math.cos(C.face)+dz*Math.sin(C.face),pp=-dx*Math.sin(C.face)+dz*Math.cos(C.face),
- d=Math.hypot(al>0?pp*.5:pp,al>0?al*.3:al);if(d<C.R*1.4)t*=smooth(C.R*.9,C.R*1.3,d);}return t;}
-// the ice caves: shells at the snout's margins, the mouths facing down the ice
-const GCAVES=GL?(GL.caves||[]).map(C=>{const c=G.at(C.u,GCEN(C.u)+C.aw*G.W(C.u)),sg=Math.sign(C.aw),ox=-GL.up[0]*.94+sg*GL.up[1]*.34,oz=-GL.up[1]*.94-sg*GL.up[0]*.34;
- return{x:c[0],z:c[1],R:C.R,H:C.R*.82,face:Math.atan2(oz,ox),mouth:.2,name:'An ice cave at the snout (meltwater portal; peacock-blue inside)',u:C.u,aw:C.aw};}):[];
+function iceAt(x,z){if(!G)return 0;let t=G.iceAt(x,z);if(t<=0)return 0;for(const C of GCAVES){const dx=x-C.x,dz=z-C.z,al=dx*Math.cos(C.face)+dz*Math.sin(C.face),pp=-dx*Math.sin(C.face)+dz*Math.cos(C.face);
+ /* carve a clean narrow subglacial meltwater floor corridor into the snout (roofed over at full glacier height by the 3D snow-corniced cliff & vault) */
+ if(Math.abs(pp)<C.R*1.22&&al>-40&&al<38)t*=Math.max(smooth(C.R*.60,C.R*1.20,Math.abs(pp)),smooth(-27,-39,al),smooth(28,38,al));}return t;}
+// the ice caves: meltwater portals set directly in the thick central glacier snout face, facing down-glacier
+const GCAVES=GL?(GL.caves||[]).map(C=>{const c=G.at(C.u,GCEN(C.u)+C.aw*G.W(C.u)),sg=Math.sign(C.aw),ox=-GL.up[0]*.98+sg*GL.up[1]*.18,oz=-GL.up[1]*.98-sg*GL.up[0]*.18;
+ return{x:c[0],z:c[1],R:C.R,H:C.R*.84,face:Math.atan2(oz,ox),mouth:.24,name:'An ice cave at the snout (meltwater portal; peacock-blue inside)',u:C.u,aw:C.aw};}):[];
 GCAVES.forEach(C=>{C.floor=glacierLand(C.x,C.z);});
 // THE POOL behind the terminal moraine (KGLACIER's basin) and THE OUTWASH (from the breach, graded: it never climbs; the rock bar a fall)
 const POND=GL?(function(){const TM=G.TERM,u=G.termU(TM.breach),c=G.at(u+6,TM.breach);return{level:glacierLand(c[0],c[1])+iceAt(c[0],c[1])-.6,name:'The proglacial pool (behind the terminal moraine: milky turquoise with rock flour)'};})():null;

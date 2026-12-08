@@ -1,0 +1,56 @@
+{
+  "biome": "opalvalley",
+  "station": "middlebed",
+  "page": "biomes/opalvalley/dist/opalvalley.html",
+  "box": [
+    -40,
+    -616,
+    440,
+    -136
+  ],
+  "hero_view": {
+    "name": "The warm seeps crust",
+    "pos": [
+      214,
+      1386.75,
+      -384
+    ],
+    "target": [
+      180,
+      1374.16,
+      -360
+    ],
+    "agl": 11,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The warm seeps crust",
+      "pos": [
+        214,
+        1386.75,
+        -384
+      ],
+      "target": [
+        180,
+        1374.16,
+        -360
+      ],
+      "agl": 11,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 4136,
+    "buckets": 2,
+    "triangles": 2200,
+    "materials": 31,
+    "textures": 20,
+    "records": 17,
+    "errors": 0,
+    "hazards": 2
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}

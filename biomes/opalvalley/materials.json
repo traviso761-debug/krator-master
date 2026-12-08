@@ -75,18 +75,18 @@
    "mapOnly": true
   },
   "ground.sinter": {
-   "lib": "ground.sinter",
-   "_note": "owed: ground.sinter.opaline (PROMPTS-NEEDED.md section 46); until it comes the kit's sheen (84) carries the play-of-colour",
+   "lib": "ground.sinter.opaline",
+   "_note": "opaline sinter with play-of-colour flecks (PLAN.md section 11; wired from core/materials/library/ground.sinter.opaline)",
    "scale": [
-    3.0,
-    3.0
+    2.6,
+    2.6
    ],
    "tint": {
-    "keep": 1.0,
+    "keep": 0.9,
     "mean": null
    },
-   "roughLift": 0.3,
-   "specular": 0.25,
+   "roughLift": 0.22,
+   "specular": 0.28,
    "mapOnly": true
   },
   "ground.mat.thermal": {
@@ -309,6 +309,96 @@
    },
    "roughLift": 0.2,
    "specular": 0.25
+  },
+  "rock.opal.matrix": {
+   "lib": "rock.opal.matrix",
+   "_note": "boulder ironstone and rhyolite breccia veined with precious opal (PLAN.md section 11): vug matrix and sinter candelabra columns",
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.14,
+   "specular": 0.32
+  },
+  "pad": {
+   "lib": "card.giantpad",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.55,
+    "mean": 0.72
+   },
+   "roughLift": 0,
+   "specular": 0.22,
+   "cell": [
+    0.013,
+    0.018,
+    0.985,
+    0.98
+   ],
+   "base": "centre"
+  },
+  "irislily": {
+   "lib": "card.lily.iridescent",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.9,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.25,
+   "cell": [
+    0.028,
+    0.02,
+    0.972,
+    0.96
+   ],
+   "base": "centre"
+  },
+  "prismribbon": {
+   "lib": "card.prismgum",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.725
+   },
+   "roughLift": 0,
+   "specular": 0.22,
+   "stems": [
+    {
+     "cell": [
+      0.034,
+      0.005,
+      0.968,
+      0.956
+     ],
+     "stem": [
+      0.46,
+      0.04
+     ],
+     "tip": [
+      0.4987,
+      0.9502
+     ],
+     "w": [
+      -0.4073,
+      0.3722
+     ]
+    }
+   ],
+   "rise": -0.5
   }
  }
 }
