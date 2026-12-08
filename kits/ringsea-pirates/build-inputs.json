@@ -214,7 +214,7 @@
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/islanders.js": "8d7d4f8d68f566041d5ab779fca9cc5a469f42602cf09271d1ccaf1ee3dd2982",
-    "kits/interiors/sets/marr.js": "6bdccba81726bc2fb0ad6db09a3c38cfaca93b2f7a107db3e0bf149cde47c200",
+    "kits/interiors/sets/marr.js": "2057455b531d60b715bcb12f6579ca9cb12e61d624a6ee7b5c992b28797f2a46",
     "kits/interiors/sets/noahs-regret.js": "d1b9e238f14d0447021b9545b967770a082dd088252a5153541e090e61d0f2d9",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
@@ -378,14 +378,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ringsea-pirates/build-manifest.json": "081750affd7348c2f1d00355ad40e2cbd49c3d6a6f28199ca9d49a419d50fe20",
-    "kits/ringsea-pirates/dist/ringsea-pirates.html": "35cad6de86399cb436c115867abb6790d454d6e5ce508cf647d958add609af8d",
+    "kits/ringsea-pirates/build-manifest.json": "6d1469e22e7bb5a934c167e4f4b5aab1d7b5b6c862eccbd8bc57ab66a514d5d5",
+    "kits/ringsea-pirates/dist/ringsea-pirates.html": "9c3b90377a8f5b79e836213eb0829d698622bcb5e6bc6744e2522006b79ce018",
     "kits/ringsea-pirates/dist/ringsea-pirates.tex.ringsea-pirates-2.js": "b13823ae42cd1578771ca80e0d9bd568f2e5f41ae99e34990fa6d4ef7b738e62",
     "kits/ringsea-pirates/dist/ringsea-pirates.tex.ringsea-pirates.js": "c9457b7bcf37d50019755d960640a72c8f7a7fba207f566642b8f21e2e8d5ab0"
    },
    "outputs_raw": {
-    "kits/ringsea-pirates/build-manifest.json": "081750affd7348c2f1d00355ad40e2cbd49c3d6a6f28199ca9d49a419d50fe20",
-    "kits/ringsea-pirates/dist/ringsea-pirates.html": "35cad6de86399cb436c115867abb6790d454d6e5ce508cf647d958add609af8d",
+    "kits/ringsea-pirates/build-manifest.json": "6d1469e22e7bb5a934c167e4f4b5aab1d7b5b6c862eccbd8bc57ab66a514d5d5",
+    "kits/ringsea-pirates/dist/ringsea-pirates.html": "9c3b90377a8f5b79e836213eb0829d698622bcb5e6bc6744e2522006b79ce018",
     "kits/ringsea-pirates/dist/ringsea-pirates.tex.ringsea-pirates-2.js": "b13823ae42cd1578771ca80e0d9bd568f2e5f41ae99e34990fa6d4ef7b738e62",
     "kits/ringsea-pirates/dist/ringsea-pirates.tex.ringsea-pirates.js": "c9457b7bcf37d50019755d960640a72c8f7a7fba207f566642b8f21e2e8d5ab0"
    }
