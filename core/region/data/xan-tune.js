@@ -362,13 +362,18 @@ T.dues={day:T.clockDay(215),bills:{skm4jjo2vl:{grain:120000,cacao:4000,honey:800
    for the gateways */
 T.chain={cacaoPress:{in:{cacao:1.25},out:{cacaocake:1},hours:4},   /* Phēr's cacao house: beans roasted, ground and pressed into cakes (the owner, 2026-11-16) */
  assay:{in:{goldore:30},out:{gold:1},hours:20},goldsmith:{in:{gold:.1},out:{goldwork:1},hours:600},mint:{in:{gold:1},out:{coin:250},hours:12},
- wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2},out:{brocade:1},hours:110},
+ wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2,gold:.002},out:{brocade:1},hours:110},
  smelt:{in:{scrap:1,charcoal:1},out:{iron:1},hours:2},smith:{in:{iron:1},out:{tools:1},hours:3},
  dynamo:{in:{petroleum:1},out:{power:3}},
  latex:{in:{latex:1.25},out:{opium:1},hours:2},   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */
  lacquerRefine:{in:{lacquersap:1.25},out:{lacquer:1},hours:6},   /* raw vale-lacquer sap strained and stirred to refined lacquer (0.25 kg water/dross lost) */
  lacquerWork:{in:{timber:1.0,lacquer:.12},out:{lacquerware:1},hours:32}};   /* turned/joined timber core + multi-coat damp-cured lacquer (1.12 kg in -> 1.0 kg out; 0.12 kg turning shavings/offcuts) */   /* a kg of oil to 3 kWh (a generator's hours set by what it burns, in valley()) */
-T.mine={goldore:6400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' milled concentrate (about 210 kg of gold), the salvagers' scrap, Opal Valley's opal */
+/* weave's gold (the owner, 2026-12-07: settlements/xanadu/GOLD-PROPS-SCOPE.md answer 3: gold is an input to what uses gold
+   thread; the thread itself is a prop, not a good): the brocade's gold-shot weft is gilt-wrapped silk, a silk core wound
+   with a strip of gilt membrane, its gold about 0.8 % of the thread's weight; the gold thread is about a quarter of the
+   cloth's, so 2 g of gold a kg of brocade (real zari and membrane gold thread run 1 to 3 g a kg). The weavers' guilds buy it at
+   Erehwon's landing as it comes in from Qiblai (road.er-qb's cuts, below), before the goldsmiths' quarter takes the rest */
+T.mine={goldore:8400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' milled concentrate (about 280 kg of gold; 6,400 until the owner's 2026-12-07 call for more gold, so the brocade's gold leaves the goldsmiths theirs), the salvagers' scrap, Opal Valley's opal */
 T.fifth=.2;
 T.lodeYears=40;    /* X1: the March's copper band's ore in the ground, in years of its make */
 /* X2 (the owner, 2026-11-16: the gold and opal lodes collectively last over 200 years, a lode may dry up in 2-3 years): a field
@@ -573,7 +578,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  ringOf(T.alph,null,'on the Alph',1.3);
  /* ---- THE INTERNAL ROADS (net51's xanadu class and Gemini's barge links; minutes at 25 km a day by road, 60 by barge) */
  const road=(id,a,b,km,mode,goods,o3)=>R.push(Object.assign({id,from:a,to:b,minutes:Math.round(km/(mode==='barge'?60:25)*1440),cap:mode==='barge'?60000:30000,carriers:o3&&o3.carriers!=null?o3.carriers:3,stagger:Math.round(km/25*1440/3),want:o3&&o3.want!=null?o3.want:30,goods},o3&&o3.expect?{expect:o3.expect}:{}));
- road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.4,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
+ road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.6,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
  road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','lacquersap','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330},s57bkv9741:{lacquersap:1.2}}});   /* rarities: the bore's, for the Great Caravan; lacquersap from p2 (Vale) */
  road('road.qb-th','skm4jjo2vl','s4zvgepuru',155,'barge',{skm4jjo2vl:['charcoal','grain','salt'],s4zvgepuru:['iron','tools']},{carriers:3,expect:{s4zvgepuru:{charcoal:330},skm4jjo2vl:{iron:40}}});
  road('road.qb-sw','skm4jjo2vl','sxan7r1sln',83,'road',{skm4jjo2vl:['grain','salt','tea','tools','dairy','arms','powder'],sxan7r1sln:['copper']},{carriers:3,expect:{skm4jjo2vl:{copper:20}}});   /* G1: the gold goes to Gihon now (road.sw-gh) */
@@ -855,6 +860,11 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  S.forEach(c=>{const p=up[c.id];if(!p)return;if(!S.some(k=>up[k.id]===c.id))return;   /* only the seats that feed others */
   const Rd=R.find(r=>(r.from===p&&r.to===c.id)||(r.to===p&&r.from===c.id));if(!Rd)return;
   Rd.expect=Rd.expect||{};Rd.expect[c.id]=Object.assign({},Rd.expect[c.id]||{},subOf(c.id));});
+ /* the brocade's gold (2026-12-07): the weavers' guilds buy their share of the gold landed at Erehwon from Qiblai, into their
+    own looms' stores (a cut's place), so the goldsmiths' quarter, which would take every kilo, takes the rest: Wībhar's
+    across the lake, Erehwon's own in the town (a cut within the town books no trade) */
+ cutOn('road.er-qb',[{at:'s57bkv9741',to:'lk.weaver',place:'lk.weaver.looms',share:.1,goods:['gold'],why:'Wībhar\'s weavers\' gold for the brocade'},
+  {at:'s57bkv9741',to:'s57bkv9741',place:'er.weavers',share:.1,goods:['gold'],why:'Erehwon\'s weavers\' gold for the brocade'}]);
  /* the capital's market gathers the country's exports: the roads into it expect the gateways' take (a floor; the seats keep
     their own days first) */
  ['road.er-qb','road.er-th','lake.cross'].forEach(id=>{const Rd=R.find(r=>r.id===id),from=Rd.from==='s57bkv9741'?Rd.to:Rd.from,list=Rd.goods[from]||[],e={};

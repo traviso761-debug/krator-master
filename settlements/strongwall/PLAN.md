@@ -276,7 +276,7 @@ and the Tears' washed concentrate, not raw ore; its id and every number stay as 
 
 | Flow | The tune | The year's figure |
 |---|---|---|
-| Gold concentrate in from the mines | `mine.gold`: 50 km, all the mill's concentrate (`T.mine.goldore` 6,400 kg a year, a field of 85 veins, 212 years) | **8.3 t of concentrate** landed in all |
+| Gold concentrate in from the mines | `mine.gold`: 50 km, all the mill's concentrate (`T.mine.goldore` 6,400 kg a year, a field of 85 veins, 212 years; 8,400 since 2026-12-07, below the table) | **8.3 t of concentrate** landed in all |
 | Gold concentrate in from the Golden Tears | `tears.rift` lands at their house; its `cut` sells all the washed concentrate to the Sultan's assay | about 2.1 t of concentrate (70 kg of gold a year at 30 kg of concentrate a kg) |
 | **The assay** | `sw.assay`: 20 crew, 30 kg of concentrate to 1 kg of gold in 20 hours (`T.chain.assay`) | **277 kg of gold** |
 | **The Sultan's Fifth** | `fifth`: a 0.2 share of the gold to `xan.citadel`, 404 km | about **55 kg a year** |
@@ -284,6 +284,9 @@ and the Tears' washed concentrate, not raw ore; its id and every number stay as 
 | Copper | P4's countryside's copper (240 t a year, the band's lode) passes through | 203 t in, mostly on to Qiblai and Erehwon |
 | Opal | `mine.opal`: Opal Valley Mines' opal less its Fifth, 260 km | 136 kg in. **No longer through Strongwall** (below: Lāiṭwāl's ferry) |
 | Food | grain, salt, tea and tools up from Qiblai (`road.qb-sw`) and on to the mines (`road.sw-gold`) | 231 t of grain in. The fort eats about 45 t; the rest feeds the mines' 950 |
+
+**2026-12-07, the brocade's gold** (`settlements/xanadu/GOLD-PROPS-SCOPE.md` answer 5): `T.mine.goldore` is 8,400 kg of
+concentrate a year, so the assay makes about **343 kg of gold** a year (the table is the tune before W1).
 
 **W1, done 2026-11-16** (`core/region/data/xan-tune.js`; the test, `core/region/tests/test-xan-economy.js`, 48 passed,
 with a new check and its negative, now number 29: "Strongwall's W1"):

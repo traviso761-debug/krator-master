@@ -42,7 +42,7 @@
     "core/minimap/88-core-minimap.js": "34298e883feac23b71ea2c77593d7359c93f1f46a6bbb231f09f6028e59ff50c",
     "core/minimap/88a-core-minimap-host.js": "af98407f9b7bbec2742cb7bbbb9f8ff2d8c18952d5a35a02d023273a0d7e6fcc",
     "core/rand/08-core-rand.js": "74a7f6ab96bc27a68097ac2cd81606460b1386fdb12c7506543ed967e78d5d7a",
-    "core/region/data/xan-tune.js": "b197bae90a1db62aa48d03e1361204345858ca05cef0b13e5f24b879f1e3fde4",
+    "core/region/data/xan-tune.js": "e79cf7c3839d0d634ea25703ad1bd34b7460941218048d7d4c2f250011117beb",
     "core/ruins/20-core-ruins.js": "6f04bcc47c08c41ffcfe160fe9b21aa33a0f543ee27284153ce4af3cfac73005",
     "core/ruins/21-core-ruins-host.js": "016c618d09cd8fff1fb1666cf6c01f3f4e76cdad4cb0d956cb2bf3f928d302dc",
     "core/shader/06-core-khook.js": "6e4ee748eb8928c4dd19c937d0229e0a90366627f8c98b200f08d926aa9b801e",
@@ -243,7 +243,6 @@
     "settlements/marches/KNOWN_ISSUES.md": "8c1c6f7bd5cfbcbeec1d76e5f01f41d11f2fe73682aca818e7239ca93143b512",
     "settlements/marches/PORT.md": "2bd341c1c97fe826c00e2040926fe5e39bd1824a8b2e2af57c50d4ff34aa60bd",
     "settlements/marches/build.py": "233caa7966a9428890ec119191652c52347d30b12ba6f6bfe6f1044050b676fa",
-    "settlements/marches/gen/69m-mr-tune.js": "e0b9ff4a7fd93852619b0e7416ea39bb4d096fb2a62767ea9d52017249f6b5d2",
     "settlements/marches/kit.json": "eeb5870c4c1aec7fc52bbb2fc92537390600b0b76dae785c1d561aff83209118",
     "settlements/marches/src/80m-mr-works.js": "051124c67d8230644d272fbdedd072d2bf8af5fedf5b34944aac0b2bcabba998",
     "settlements/marches/src/80n-mr-forts.js": "bf4d87ef65fc4845bd491b3c98441ea05ea42b8774a80adb9636ba467bee6a59",
@@ -403,7 +402,7 @@
     "kits/catalog": "bc0d0aa42ac46660320f70c4b32700da8520bf1bc95ae15d100d5619a0e1827f",
     "kits/interiors/sets": "24f1afe3db45539790b51cdd8be077ae24e54ec3d6d4f608e74eb33b4d4a66af",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/marches": "5bc6ff7adad8ebf7c35cdbba32dd8bc5198fb5bb9e9f7f4e9e6b37313599b598",
+    "settlements/marches": "cc3987c8e68d75a51c4fad62774610ebe950862da134739ad4f323efed609e85",
     "settlements/marches/src": "b6f832d98581185a3a1086c580457b298e0c95e7047aa7aed1f270797d2cda43",
     "settlements/marches/targets": "4a862c41b133dc69ca7753dbf95f4f52474ef6c3088c1bf018ce2b5b123a919d",
     "settlements/marches/targets/forts": "196feaab77d5fed881b73113fe22231d4536d81388e41741b3570a1e8ce00a1a",
@@ -416,14 +415,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/marches/build-manifest-forts.json": "cd0e9b9673b53605d11f9bc81f20ff15282bb11171f34206f55bd52a7f3fc307",
-    "settlements/marches/dist/marches.html": "eeb51d161c85c475c3177d30050558b7a682bb53a4b067a4c23f47cd877e94f8",
-    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
+    "settlements/marches/build-manifest-forts.json": "9d6b889673ce6c9ae1dc3f74b5fbeffeddb9de4c972dbc19ee5a9569a8339125",
+    "settlements/marches/dist/marches.html": "ff8633b8d7d9a53e68c78b0afc6ba4aff1cf6b7c45c11ec52a89858520638b7d",
+    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e",
+    "settlements/marches/gen/69m-mr-tune.js": "105c70f0189139f39523c446ef60d9818d6cb7820631fa0c026e4857f2ee42b9"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "cd0e9b9673b53605d11f9bc81f20ff15282bb11171f34206f55bd52a7f3fc307",
-    "settlements/marches/dist/marches.html": "eeb51d161c85c475c3177d30050558b7a682bb53a4b067a4c23f47cd877e94f8",
-    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
+    "settlements/marches/build-manifest-forts.json": "9d6b889673ce6c9ae1dc3f74b5fbeffeddb9de4c972dbc19ee5a9569a8339125",
+    "settlements/marches/dist/marches.html": "ff8633b8d7d9a53e68c78b0afc6ba4aff1cf6b7c45c11ec52a89858520638b7d",
+    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e",
+    "settlements/marches/gen/69m-mr-tune.js": "105c70f0189139f39523c446ef60d9818d6cb7820631fa0c026e4857f2ee42b9"
    }
   }
  }

@@ -147,11 +147,11 @@
     "core/simulation/77-sim-4-nav.js": "6df968f7431980a4e8d9d84948765e61b6fb3888b94f499f00641041b1880d26",
     "core/simulation/77-sim-5-motion.js": "3d4fa00f7741695851926bb241a7f3593090d76721269aa31caea003d931c6ee",
     "core/simulation/77-sim-5r-routes.js": "1b9aa6be405b573d53d38a99be3c3117bd5b34f47fa53737d38cb388f6259e7f",
-    "core/simulation/77-sim-6-economy.js": "8cdd13a56234830109421cc0ede6ef8f56a77aeb390d96d8b3c8814a8f8c5055",
+    "core/simulation/77-sim-6-economy.js": "e8af0ab330d23191fd6068fe830246a53e22fb038cb59528390cb0f44e3cfa37",
     "core/simulation/77-sim-6-items.js": "1a585669cfc508b8c5ca8cf4e97f6b3b0bb4e694694b9a6f35cef6d474dd0182",
     "core/simulation/77-sim-6-needs.js": "14520bb1ccf451419b3661f5985fdd0bbc73092f6fc3bfb55c28ac52db412e01",
     "core/simulation/77-sim-6-population.js": "2f0146a3328350874fcb36fbb7d5eb759296d2be1898d3039c7f59cbb0917a0f",
-    "core/simulation/77-sim-6-trade.js": "ced3841cbb3d739fe919885353de501947e4615206662ec36a1d006d501db674",
+    "core/simulation/77-sim-6-trade.js": "486dbfa6ce57b9582d6e0b023bb3e21c17dc6b9da3410743cad2741cab8d1ce6",
     "core/simulation/77-sim-7-stocks.js": "3ab7ea6dd2094b2df6883d241c40e7bd9fe8c9d8cdf7bb711e167a8146606cde",
     "core/simulation/77-sim-8-export.js": "a8d9da5e4624472ad638978581b2d64be72c82ab3ddda49385a3041ae99d4dea",
     "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
@@ -319,7 +319,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/battered-port/dist/battered-port.html": "455825c3d61d5bf8771253eb63356c744c1fafbe6478daa991b3b191f7a5a2e5",
+    "settlements/battered-port/dist/battered-port.html": "cd430de8fd5f700dc66a20a3da49350743ee11708084f4db39c3b40a731ee149",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",
@@ -327,7 +327,7 @@
     "settlements/battered-port/dist/battered-port.tex.farside.js": "76250ff5d8d1543294f6b43b5c6f1feda42e0d66a28dc019e6cc8af21e740deb"
    },
    "outputs_raw": {
-    "settlements/battered-port/dist/battered-port.html": "455825c3d61d5bf8771253eb63356c744c1fafbe6478daa991b3b191f7a5a2e5",
+    "settlements/battered-port/dist/battered-port.html": "cd430de8fd5f700dc66a20a3da49350743ee11708084f4db39c3b40a731ee149",
     "settlements/battered-port/dist/battered-port.tex.arch.js": "d852f1839f67c85baaf0490f911680e95ca79b210878aeee0d6d75b07baf8ed6",
     "settlements/battered-port/dist/battered-port.tex.battered_port.js": "e6da8e59c4434c03a5d2aeb3fe3d234cc8b21c782e12aae124d032741be1baa3",
     "settlements/battered-port/dist/battered-port.tex.batteredisle.js": "cad051c84a9e3ec576d2b950f855657833b002b202e5bf9be52eea4b37bb24ec",

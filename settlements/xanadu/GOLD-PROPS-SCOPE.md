@@ -30,6 +30,13 @@ The chain, as the sim and the plans have it:
    its thread). `xau_gold_leaf_packet_crate` and `xau_gold_thread_spool_case` stay as props drawn at the goldbeaters' and
    the weavers', holding no sim stock.
 4. **Kōlḍ-Lōḍ gets a small Godot scene**: the adit camp and the mill camp, where the mine, mill and placer pieces stand.
+5. **The brocade's gold (the owner, 2026-12-07: "we can ship more gold, make the mine more productive or add a second
+   mine")**: the weave takes 2 g of gold a kg of brocade. Erehwon's goldsmiths took every kilo that landed, so the gold
+   alone cut the brocade by 72 %. Done: Kōlḍ-Lōḍ's make rises from 6,400 to 8,400 kg of concentrate a year (about 280 kg
+   of gold), `road.er-qb` brings 0.6 kg of gold a day to Erehwon (was 0.4), and the weavers' guilds take a tenth each of
+   what lands there into their looms' own stores (`cutOn('road.er-qb', ...)` with a `place`, earmarked by `SIM.earmark` so
+   the goldsmiths cannot draw it). A year: Strongwall's assay 343 kg of gold (was 277), brocade 10,800 kg as before (Erehwon
+   4,320, Wībhar 6,480), Erehwon's goldwork 880 pieces (was 822), Qiblai's 700 as before.
 
 Ids are `xau_` (Au) for hand props, stations and cargo. Hand props are palm-centred in `pieces/props/`, registered in
 `godot_native_props.json`, and bound in both `activities.json` twins. Stations go on `KratorHeroStationRig` and are built
