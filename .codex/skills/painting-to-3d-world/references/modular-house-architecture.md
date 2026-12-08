@@ -39,3 +39,13 @@ Every modular kit must ship and pass three headless Node suites in `kits/<kit>/t
 1. **`test-modular.js` (`10,000–30,000` seeds)**: Asserts schema completeness, `lockedSlots`, caste/ideology orthodoxy (`0` forbidden motifs across `10k` seeds), signature diversity (`>= 60%` unique), and `detailMix` donor graft firing.
 2. **`test-modular-draw.js`**: Runs headless `THREE` draw across all modular keys × `6+` seeds + donor grafts, checking finite vertex coordinates, `0` `NaN`s, `pieceMinY <= 0.15 m`, footprint containment, `0` unflushed hollows, and `0` unassigned materials.
 3. **`test-modular-interiors.js` (`1,000+` seeds)**: Verifies seed-qualified `H.interior` (`<key>@<seed>`), `KWALK` stair/door reachability across all storeys, furniture orthodoxy (`auditOrthodoxy`), and non-clipping room polygon insets (`>= 0.25 m` inside polygonal/hex walls).
+
+## 4. Deploying a Modular Kit in a Settlement (Fulcrum, 2026-12-08)
+
+- Bundling the kit is not deploying it: name its defs in the grammars. Spread each house and shop weight over the fixed
+  piece and the frames (`o: {frame}` per piece), and keep some fixed pieces among them.
+- Seed each house from its lot, `o.seed = KRAND.child(world, site.id)` and `o.id = site.id`: the def's `nv` variants give
+  six houses per frame, so a ward repeats them.
+- A modular def's `w`/`d` is its frames' lot with the yard. A fit or footprint check reads the drawn record's frame
+  (`REG` record `.etmod.frame`: `hex.R`/`hex.ap`, `rect`, `podium`, plus the stair and a bay), not `DEFS[key]`.
+- Test the mix: the modular share of dwellings and shops, and the number of frames used.
