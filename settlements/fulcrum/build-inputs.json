@@ -24,7 +24,7 @@
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/catalog/krator-furniture-runtime.js": "13f925c248ad22b03aa13d1065b1b1bdbb58574398c72561c519d880ed79515e",
     "core/city/hex/38-city-hex.js": "26bbc7813cdaaf7d3ee12f8c03c76ba671297657cb5084676f07b8f24cf7cef7",
-    "core/city/hex/39-city-hex-infill.js": "5ac2a7713987021d4feca0c8003973ae0fc62c6a2f3fcbc84084956eafe09f19",
+    "core/city/hex/39-city-hex-infill.js": "57bb539d0b5dc212fddbb7a576bbb1e7ffcf90d71bcdd4cac336b02e83dee158",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
     "core/door/20-core-glass.js": "17f20fc659de9954d1f0ce5f8dece35834b575ae342a68c66af71c05949b3ea2",
@@ -109,6 +109,8 @@
     "kits/eternian/extra/88r-et-mod-houses.js": "bd36df444a962b2ea6bb8c3645e8cb56be42a11efa1c1ea4fa9d941d04e45594",
     "kits/eternian/extra/88t-et-tower-record.js": "9ecc5e405fdd2162e6ba92753e65b6b3828882d9c7a71f7c614a5facb0f88c7d",
     "kits/eternian/extra/88u-et-tower-draw.js": "fdcc64eb23c47a0c4468b2d370ab9af7c1d48cba609c1427cabff00dee6030d3",
+    "kits/eternian/extra/88v-et-comb-record.js": "0a071c38b2df985ba414dd17c9ad10023294310cf823c64e28f02e7f6333272e",
+    "kits/eternian/extra/88w-et-comb-draw.js": "e3565476b8926b3c96944ac292ee6e21d0d67663d14e886b0d30e528cccb551f",
     "kits/eternian/src/26k-kit.js": "0813cc346bebf907936b82a0f6763706cd9a2c2b51b3148bf61a22ae78a25031",
     "kits/eternian/src/28-et-mat.js": "39a60caf4be3f88c3a010d3c39cd4a0316696d7b415f7287599708f81090a40a",
     "kits/eternian/src/38-et-alt.js": "b93f5b757e9f4ed21a935113801a751dcc4877766a5853a01288b2cd1c87e1c9",
@@ -311,13 +313,14 @@
     "kits/transit/src/42-tr-transit.js": "4ed949eac15864a08d49076a5d9a722e4af455517a195ce293ded2859ef19f6f",
     "kits/transit/src/70-tr-canal-draw.js": "050ae66d2ec9d12791c4a678ebcc4df2706abe3de24e9c4c6f7251f28ab47786",
     "kits/transit/src/72-tr-canal-vessels.js": "c2f4d062d99079cac909a7d451e6ec43aa1f459254e290886cb43cc827768ac9",
-    "settlements/fulcrum/build.py": "8057008a9606662cafb63319d51821ef9a84f9f39245297ad1f9a27d1d9be5d7",
+    "settlements/fulcrum/PORT.md": "992efbe5b87dfc29df0b9aaffbccc3123052c5d71a641a43b9bb7e02a0a24ccf",
+    "settlements/fulcrum/build.py": "f7b15014439f7ab653b07e49aa898e369190b3bc2540992960beb069f815b920",
     "settlements/fulcrum/src/00-head.html": "1a48f198d41a82a58da4278df7abbf9ea8ddadf265e14396b47dc97d0b894e44",
     "settlements/fulcrum/src/26z-fu-kit.js": "031a3ec1a591642c2f82536522fcaa22947b7d79375321470719bc490d11ed5f",
-    "settlements/fulcrum/src/40-fu-plan.js": "dc259104dbd0c6138329b798fab9be51ec2348190abbdd6d633d097df269bca4",
-    "settlements/fulcrum/src/89-rows.js": "3f989e556cb94e8c5428887ffea6d4fb0d16a50ac3b720ac85be75e5dd014244",
+    "settlements/fulcrum/src/40-fu-plan.js": "8980e8e8843e914c974204759a34d94262415c0ab75faec36f82424202b41b81",
+    "settlements/fulcrum/src/89-rows.js": "d14aeaddd0a7fdd1c479ec5c7f4644072df3ef36f5b6327beb6b679a9d4c257e",
     "settlements/fulcrum/src/90z-fu-world.js": "055426ac98cb33bd507c69d0c1ba5dd98f92496a05adf5ce995c27f8878d8518",
-    "settlements/fulcrum/src/99-host-z-fu-api.js": "6f9a849f7f5de21aa99598fa531c6bf2724060c20bc53384cbe3b21fa385e6fd",
+    "settlements/fulcrum/src/99-host-z-fu-api.js": "e1f2edc8e693497b259f28974f1d783e770e9b694695c870179e6ede521e2986",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -338,19 +341,19 @@
     "kits/eternian/src": "23886d6fe68c68d4b01a2c05bd11ef1c6744d59346f4d5bbba5f00161d239a18",
     "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/fulcrum": "613ce58b9c866083dced8e58bc5b39370d3052441bad356aa32dec8d9accdfd2",
+    "settlements/fulcrum": "c4e14b54aefbdc77682753a904bcae8b5ea92415e753840804a423521c1ecf4b",
     "settlements/fulcrum/src": "ede9c59d3de774cf972c52f86ea5fa29ed4400ecf76913c4174f9ac24f2bd2d7"
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/fulcrum/build-manifest.json": "8340770ccfe390c138f16ddba7e6ffb8b4feab5f9552ed2a1f2cbd29e47e5a87",
-    "settlements/fulcrum/dist/fulcrum.html": "94ea4d7ee14bf1d119f7eec4373ba9210994917f43d33f1fc14ce259aa9e1bd4",
+    "settlements/fulcrum/build-manifest.json": "387468987ab46e00b4440302be99a36ab45436a519ce07df6d698f5467c0937f",
+    "settlements/fulcrum/dist/fulcrum.html": "acefe8368a3cd642ae7e6db79a5239ccd77f4cf619a8dd773d822bc5cb0cf819",
     "settlements/fulcrum/dist/fulcrum.tex.eternian-2.js": "c6217be23ebaf133fe2a57b291106005ebddfbbf84cc19ff1a4c14ec695e21ea",
     "settlements/fulcrum/dist/fulcrum.tex.eternian.js": "3dfe93b084f28188ef18f8723a52af18e9200a3c7c599d4bf5a178fb4332cf15"
    },
    "outputs_raw": {
-    "settlements/fulcrum/build-manifest.json": "8340770ccfe390c138f16ddba7e6ffb8b4feab5f9552ed2a1f2cbd29e47e5a87",
-    "settlements/fulcrum/dist/fulcrum.html": "94ea4d7ee14bf1d119f7eec4373ba9210994917f43d33f1fc14ce259aa9e1bd4",
+    "settlements/fulcrum/build-manifest.json": "387468987ab46e00b4440302be99a36ab45436a519ce07df6d698f5467c0937f",
+    "settlements/fulcrum/dist/fulcrum.html": "acefe8368a3cd642ae7e6db79a5239ccd77f4cf619a8dd773d822bc5cb0cf819",
     "settlements/fulcrum/dist/fulcrum.tex.eternian-2.js": "c6217be23ebaf133fe2a57b291106005ebddfbbf84cc19ff1a4c14ec695e21ea",
     "settlements/fulcrum/dist/fulcrum.tex.eternian.js": "3dfe93b084f28188ef18f8723a52af18e9200a3c7c599d4bf5a178fb4332cf15"
    }

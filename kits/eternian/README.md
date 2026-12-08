@@ -224,6 +224,24 @@ on one hexagonal shaft, on the modular page (`python3 tools/build.py kits/eterni
 - **Measured** (the modular page, 2026-12-08): the 16-storey suite tower about 61,000 triangles and 79 pieces of furniture, the
   12-storey bureau about 83,000 and 98, the 10-storey stack about 6,300 and 41.
 
+## The comb house of Fulcrum (ETCOMB on core/modhouse, 2026-12-08)
+
+Fulcrum's dense dwelling (`settlements/fulcrum/PLAN.md` sections 6 and 8): six houses in a hexagonal ring round a light
+court, on a flower of seven 12 m lots, on the modular page (the row "The comb houses of Fulcrum").
+
+| | |
+|---|---|
+| Def | `et_mod_comb`: variants 0, 1 and 3 the `common` dress (cast block or brick below, lime above, grey tile or celadon), 2 the `poor` (silt brick, reed or tile); `o.dress` overrides |
+| Shape | a ring 13.4 to 14.6 m to its corner, a court 8.7 to 9.7 m across, wings 6.7 to 8.3 m deep, three storeys, the ridge under 14 m |
+| A wing | a house: a shop, a workroom or a dwelling on the ground (wing 0 holds the gate hall), a household a storey above, a flight a storey against its party wall; its roof a tiled loft with a dormer, a drying roof or a roof garden |
+| The ring | party walls on the six radial lines, each with a low firewall and a chimney stack at the ridge (the stoves stand against it); corner piers; one gate through the ring, its bay carried past the eaves under a stepped head |
+| The record | `ETCOMB.house({seed, wealth: 'common' \| 'poor'})`: slots `gate`, `court`, `upper`, `ground.0`-`ground.5`, `roof.0`-`roof.5`; `H.need` gives households (12 to 17), people (60 to 85, the poor 72 to 102), jobs, shops, workrooms; `ETCOMB.roomsOf(H)` the eighteen rooms |
+| Size | 15,000 to 21,000 triangles, about 95 pieces of furniture |
+
+Files: `extra/88v-et-comb-record.js` (`[G data]`), `extra/88w-et-comb-draw.js` (the drawer and the def), `tests/test-comb.js`
+(21 checks, six paired with a fault). A city lays it with `KCITY.hex.infill`'s `blocks` (three a comb). What it leaves out
+is in `KNOWN_ISSUES.md`.
+
 ## The Order of Historians at Lux (HM-16; core/hall, 2026-12-07)
 
 `python3 tools/build.py kits/eternian --chapters` writes `dist/eternian-chapters.html` (manifest `build-manifest-chapters.json`;

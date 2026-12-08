@@ -23,7 +23,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 /* the kit's footprints (kits/eternian's defs: w, d), as the page reads them from DEFS */
 const DIMS = { et_hex_house: [11, 11], et_hex_hut: [8, 8], et_mod_poor: [9, 9], et_shophouse: [10, 10], et_bakehouse: [11, 11], et_brewhouse: [12, 11],
   et_weaver: [12, 12], et_smithy: [11, 10], et_printer: [11, 11], et_tube_station: [10, 10], et_shrine_niche: [2.4, 1.6], et_tea_house: [14, 14],
-  et_hex_villa: [24, 24], et_tower_suite: [29, 29], et_tower_stack: [20, 20], et_market_hall: [26, 26], et_warehouse: [20, 22] };
+  et_hex_villa: [24, 24], et_tower_suite: [29, 29], et_tower_stack: [20, 20], et_market_hall: [26, 26], et_warehouse: [20, 22], et_mod_comb: [30, 28] };
 const dims = k => DIMS[k] ? { w: DIMS[k][0], d: DIMS[k][1] } : null;
 
 /* ---- the ward ---- */
@@ -41,15 +41,19 @@ T.ok('sites and yards account for every lot', Object.keys(taken).length + F.yard
 const okFill = f => H.fillCheck(S, f, { dims }).length === 0;
 T.ok('the fill keeps the rules (KCITY.hex.fillCheck)', okFill(F), JSON.stringify(H.fillCheck(S, F, { dims }).slice(0, 3)));
 const gram = {}; Object.keys(FU.gmap).forEach(k => { gram[FU.gmap[k]] = (gram[FU.gmap[k]] || 0) + 1; });
-T.ok('one store comb, one tower comb, one garden comb, the rest common', gram.store === 1 && gram.tower === 1 && gram.garden === 1, JSON.stringify(gram));
+T.ok('one store comb, one tower comb, one garden comb, two dense, the rest common', gram.store === 1 && gram.tower === 1 && gram.garden === 1 && gram.dense === 2, JSON.stringify(gram));
+const ringsOf = {}; F.sites.filter(s => s.kind === 'block').forEach(s => { ringsOf[s.comb] = (ringsOf[s.comb] || 0) + 1; });
+T.ok('a dense comb holds three comb houses round its court, no other comb any', Object.keys(FU.gmap).every(k => (FU.gmap[k] === 'dense') === (ringsOf[k] === 3)) &&
+  F.sites.filter(s => s.kind === 'block').every(s => s.key === 'et_mod_comb'), JSON.stringify(ringsOf));
+T.ok('a dense comb houses 230 or more', F.combs.filter(c => c.grammar === 'dense').every(c => c.people >= 230), F.combs.filter(c => c.grammar === 'dense').map(c => c.people).join(', '));
 const byKey = {}; F.sites.forEach(s => { byKey[s.key] = (byKey[s.key] || 0) + 1; });
 T.ok('one suite tower on a flower, in the tower comb', byKey.et_tower_suite === 1 && F.sites.some(s => s.key === 'et_tower_suite' && s.kind === 'flower' && FU.gmap[s.comb] === 'tower'), byKey.et_tower_suite);
 T.ok('the market stands in the comb nearest the landing', F.sites.some(s => s.key === 'et_market_hall' && FU.gmap[s.comb] === 'store'), byKey.et_market_hall);
-T.ok('hexagonal houses are most of the ward', (byKey.et_hex_house + (byKey.et_hex_hut || 0)) / F.sites.length > 0.5, JSON.stringify(byKey));
+T.ok('hexagonal houses and comb houses are most of the ward', (byKey.et_hex_house + (byKey.et_hex_hut || 0) + (byKey.et_mod_comb || 0)) / F.sites.length > 0.5, JSON.stringify(byKey));
 T.ok('every trade piece is the hexagonal variant', F.sites.filter(s => /et_(bakehouse|brewhouse|weaver|smithy|shophouse)/.test(s.key)).every(s => s.v === 1));
 T.ok('every piece is one the kit defines', F.sites.every(s => DIMS[s.key]), F.sites.filter(s => !DIMS[s.key]).map(s => s.key).join(' '));
 const people = F.sites.reduce((n, s) => n + (s.people || 0), 0), jobs = F.sites.reduce((n, s) => n + (s.jobs || 0), 0);
-T.ok('the ward houses 900 to 1,500, a comb about 150', people >= 900 && people <= 1500, people + ' people, ' + jobs + ' jobs');
+T.ok('the ward houses 1,100 to 1,700, over the belt\'s 148 a comb', people >= 1100 && people <= 1700 && people / FU.combs.length > 148, people + ' people, ' + jobs + ' jobs');
 T.ok('the same world gives the same fill', JSON.stringify(vm.runInContext('FU.F', world())) === JSON.stringify(F));
 
 /* ---- the ground and the waters ---- */

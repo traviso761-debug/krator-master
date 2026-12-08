@@ -125,3 +125,19 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
 - [ ] **The record bar is solid.** The bureau's bar is a block of record store with no rooms and no way through between the
   two shafts above the ground.
 - [ ] **`extra/88t` and `extra/88u` are not in PORT.md** (`tools/audit_port.py` reads `src/` only): `88t` is `[G data]`, `88u` `[draw]`.
+  The same holds for the comb house: `88v` is `[G data]`, `88w` `[draw]`.
+
+### The comb house (`ETCOMB`, `et_mod_comb`, 2026-12-08)
+
+- [ ] **A household's floor is one room.** A wing's storey is a single trapezoid of about 75 m2 with a stove, two beds, a
+  table and a chest; no partitions, no kitchen apart.
+- [ ] **No gallery round the court** and no way onto the flat roofs: the drying racks and the roof gardens are seen, not
+  reached. The flights stop at the second floor.
+- [ ] **The gate hall is a plain room.** The gate's wing has a leaf on the street and an open passage to the court; no
+  porter's lodge, no letter tubes on the wall beyond one rack.
+- [ ] **The party wall is drawn once a line**, by the wing on its right: a cut-away of one wing shows the next wing's
+  party wall as its own.
+- [ ] **No level of detail**, as the towers: a dense comb of three comb houses is about 60,000 triangles and 220 pieces of
+  furniture at any distance.
+- [ ] **The record's people are households times five (six in the poor dress)**: planning figures until the sim's tables
+  replace them (`settlements/fulcrum/PLAN.md` section 12).

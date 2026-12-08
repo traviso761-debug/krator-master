@@ -31,16 +31,27 @@ var FU = (function () {
     villa:   { key: 'et_hex_villa', use: 'dwelling', people: 12 },
     suite:   { key: 'et_tower_suite', v: [0, 1, 2], use: 'dwelling', people: 80, jobs: 30 },
     stack:   { key: 'et_tower_stack', v: [0, 1], use: 'civic', jobs: 12 },
+    comb:    { key: 'et_mod_comb', v: [0, 1, 3], use: 'dwelling', people: 65, jobs: 10 },
+    combP:   { key: 'et_mod_comb', v: 2, use: 'dwelling', people: 85, jobs: 8 },
     market:  { key: 'et_market_hall', use: 'market', jobs: 40 },
     store:   { key: 'et_warehouse', use: 'store', jobs: 12 }
   };
-  /* the comb grammars this ward uses (PLAN.md section 6 names eleven; `dense` waits on the comb house) */
+  /* the comb grammars this ward uses (PLAN.md section 6 names eleven) */
   var G = {
     comb: {
       court: [[P.shrine, 55], [null, 45]],
       quota: [{ piece: P.bake, n: 1, ring: 'rim' }, { piece: P.brew, n: 1, ring: 'rim' }, { piece: P.weave, n: 1, ring: 'inner' }],
       rim:   [[P.house, 58], [P.shop, 22], [P.cell, 8], [P.hut, 6], [null, 6]],
       inner: [[P.house, 52], [P.hut, 16], [P.cell, 12], [null, 20]]
+    },
+    /* the Petitions' own: three comb houses round the court (a comb of 37 lots holds three flowers beside its middle
+       lot, not the five PLAN.md first wrote), shops and houses on the street lots left, cells and yards inside */
+    dense: {
+      blocks: [[P.comb, 70], [P.combP, 30]],
+      court: [[P.shrine, 50], [null, 50]],
+      quota: [{ piece: P.bake, n: 1, ring: 'rim' }, { piece: P.print, n: 1, ring: 'rim' }],
+      rim:   [[P.shop, 45], [P.house, 40], [P.cell, 15]],
+      inner: [[null, 60], [P.cell, 25], [P.hut, 15]]
     },
     tower: {
       flower: [[P.suite, 1]],
@@ -73,6 +84,8 @@ var FU = (function () {
       return KRAND.hash(WORLD, 31, a.a, a.b) - KRAND.hash(WORLD, 31, b.a, b.b) || (a.id < b.id ? -1 : 1); });
     if (rest[0]) gmap[rest[0].id] = 'tower';
     if (rest[1]) gmap[rest[1].id] = 'garden';
+    if (rest[2]) gmap[rest[2].id] = 'dense';
+    if (rest[3]) gmap[rest[3].id] = 'dense';
   })();
   var grammarOf = function (w, c) { return gmap[c.id] || 'comb'; };
   var F = H.infill(S, { world: WORLD, wards: [WARD], grammars: G, grammarOf: grammarOf });

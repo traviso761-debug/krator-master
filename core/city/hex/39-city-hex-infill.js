@@ -11,6 +11,8 @@
           along the water, not this pass's
        G  a grammar: what a comb of 37 lots holds
           {big:     P or null. One piece on the comb's middle nineteen lots (slots 0 to 18), when the comb kept them all
+           blocks:  [[P or null, weight]]. Up to three pieces of seven lots each (kind 'block'), on alternate corners of
+                    the second ring: a trefoil round the middle lot. Drawn a corner; laid before the quota
            flower:  [[P or null, weight]]. One piece on the middle seven (slots 0 to 6), when the comb kept them all and
                     no big piece took them; it stands turned 30 degrees from the lots, as a comb is
            court:   [[P or null, weight]]. The centre lot otherwise (null: an open court)
@@ -21,7 +23,7 @@
        P  a piece: {key, v (a variant, or a list to draw from), use, people, jobs, o (passed to the builder)}
        F  {format, version, plan (S.id), world, sites, yards, combs, count}
           site  {id, ward, comb, lot (the lot it stands on, or its middle lot), lots (every lot it takes), kind ('lot' |
-                'flower' | 'big'), key, v, use, x, z, ry, people, jobs, o}
+                'flower' | 'block' | 'big'), key, v, use, x, z, ry, people, jobs, o}
           yard  a lot id left open
           comb  {id, ward, grammar, sites, yards, people, jobs}
        A site's ry faces out, as a lot's does: its front looks along [sin ry, cos ry]. A lot's piece turns by sixths so
@@ -40,7 +42,7 @@
   var PI = Math.PI, dflt = function (x, d) { return x == null ? d : x; };
   var r3 = function (v) { var w = Math.round(v * 1000) / 1000; return w === 0 ? 0 : w; };
   H.FLOWER = 30; H.BIG = [30, 54];
-  var SALT = { grammar: 11, flower: 12, court: 13, quota: 14, lot: 15, v: 16, turn: 17 };
+  var SALT = { grammar: 11, flower: 12, court: 13, quota: 14, lot: 15, v: 16, turn: 17, block: 18 };
 
   /* a weighted draw from [[value, weight]] by a unit number */
   function pick(list, u) {
@@ -87,7 +89,7 @@
       var put = function (P, kind, lot, own, ry) {
         var v = P.v == null ? 0 : (P.v instanceof Array ? P.v[Math.floor(u(SALT.v, lot.slot) * P.v.length)] : P.v);
         var x = lot.x, z = lot.z;
-        if (kind !== 'lot') { x = cc[0]; z = cc[1]; }
+        if (kind === 'flower' || kind === 'big') { x = cc[0]; z = cc[1]; }
         var st = { id: lot.id + ':s', ward: W.id, comb: C.id, lot: lot.id, lots: own.map(function (l) { return l.id; }), kind: kind, key: P.key, v: v,
           use: P.use || 'dwelling', x: r3(x), z: r3(z), ry: r3(ry), people: dflt(P.people, 0), jobs: dflt(P.jobs, 0) };
         if (P.o) st.o = P.o;
@@ -102,6 +104,26 @@
         var fl = g.flower && has(7) ? pick(g.flower, u(SALT.flower, 0)) : null;
         if (fl) put(fl, 'flower', bySlot[0], mid(7), PI / 6 + Math.floor(u(SALT.turn, 0) * 6) * PI / 3);
         else if (bySlot[0]) { var ct = pick(g.court, u(SALT.court, 0)); if (ct) put(ct, 'lot', bySlot[0], [bySlot[0]], Math.floor(u(SALT.turn, 0) * 6) * PI / 3); else taken[0] = 2; }
+      }
+      /* the blocks: up to three pieces of seven lots each, on alternate corners of the second ring (a trefoil round the
+         court; a comb of 37 lots holds no more than three such flowers beside its middle lot). The seed picks which
+         three corners; a corner whose seven lots are not all there and free is left to the single lots */
+      if (g.blocks && !(g.big && has(19))) {
+        var pitch = S.lot, corners = [], bi;
+        for (i = 0; i < lots.length; i++) { var cl = lots[i], cd = Math.hypot(cl.x - cc[0], cl.z - cc[1]);
+          if (Math.abs(cd - 2 * pitch) < 0.05) corners.push([Math.atan2(cl.z - cc[1], cl.x - cc[0]), cl]); }
+        corners.sort(function (a, b) { return a[0] - b[0]; });
+        var par = u(SALT.block, 0) < 0.5 ? 0 : 1;
+        for (bi = 0; bi < corners.length; bi++) {
+          var ang = Math.round((corners[bi][0] + PI) / (PI / 3) - 0.5);
+          if ((((ang % 2) + 2) % 2) !== par) continue;
+          var bc = corners[bi][1], own = [bc], okb = !taken[bc.slot];
+          for (i = 0; i < lots.length; i++) { var nl = lots[i]; if (nl === bc) continue;
+            if (Math.hypot(nl.x - bc.x, nl.z - bc.z) < pitch + 0.05) { own.push(nl); if (taken[nl.slot]) okb = false; } }
+          if (!okb || own.length !== 7) continue;
+          var bp = pick(g.blocks, u(SALT.block, bc.slot));
+          if (bp) put(bp, 'block', bc, own, PI / 6 + Math.floor(u(SALT.turn, bc.slot) * 6) * PI / 3);
+        }
       }
       /* how a lot's piece turns: on the edge it faces out to the street, inside it faces the court */
       var turn = function (lot) {
@@ -138,20 +160,21 @@
     for (i = 0; i < F.sites.length; i++) {
       var st = F.sites[i], C = combBy[st.comb];
       if (!C) { bad.push(st.id + ': no comb ' + st.comb); continue; }
-      if (st.lots.length !== (st.kind === 'big' ? 19 : st.kind === 'flower' ? 7 : 1)) bad.push(st.id + ': a ' + st.kind + ' on ' + st.lots.length + ' lots');
+      if (st.lots.length !== (st.kind === 'big' ? 19 : st.kind === 'flower' || st.kind === 'block' ? 7 : 1)) bad.push(st.id + ': a ' + st.kind + ' on ' + st.lots.length + ' lots');
       for (j = 0; j < st.lots.length; j++) { var L = lotBy[st.lots[j]];
         if (!L) { bad.push(st.id + ': no lot ' + st.lots[j]); continue; }
         if (L.comb !== st.comb) bad.push(st.id + ': lot ' + L.id + ' is another comb\'s');
         if (used[L.id]) bad.push('lot ' + L.id + ' taken twice (' + used[L.id] + ', ' + st.id + ')'); used[L.id] = st.id;
-        if (st.kind !== 'lot' && L.slot !== j) bad.push(st.id + ': its middle is not slots 0 to ' + (st.lots.length - 1)); }
+        if ((st.kind === 'flower' || st.kind === 'big') && L.slot !== j) bad.push(st.id + ': its middle is not slots 0 to ' + (st.lots.length - 1));
+        if (st.kind === 'block' && Math.hypot(L.x - st.x, L.z - st.z) > S.lot + 0.05) bad.push(st.id + ': lot ' + L.id + ' is not its middle lot or a neighbour of it'); }
       var d = o.dims ? o.dims(st.key) : null;
       if (o.dims && !d) { bad.push(st.id + ': the kit has no ' + st.key); continue; }
       if (d) { var w = Math.max(d.w, d.d), n = Math.min(d.w, d.d);
         if (st.kind === 'lot' && w > S.lot - lane + 1e-9) bad.push(st.id + ': ' + st.key + ' is ' + w + ' m wide on a lot of ' + S.lot + ' m' + (lane ? ' less a lane of ' + lane : ''));
-        if (st.kind === 'flower' && w > H.FLOWER + 1e-9) bad.push(st.id + ': ' + st.key + ' is ' + w + ' m wide on a flower (' + H.FLOWER + ' m)');
+        if ((st.kind === 'flower' || st.kind === 'block') && w > H.FLOWER + 1e-9) bad.push(st.id + ': ' + st.key + ' is ' + w + ' m wide on a flower (' + H.FLOWER + ' m)');
         if (st.kind === 'big' && (n > H.BIG[0] + 1e-9 || w > H.BIG[1] + 1e-9)) bad.push(st.id + ': ' + st.key + ' is ' + n + ' by ' + w + ' m on nineteen lots (' + H.BIG.join(' by ') + ' m)'); }
       var k = st.ry / (PI / 6), odd = Math.abs(k - Math.round(k)) > 1e-3 ? -1 : ((Math.round(k) % 2) + 2) % 2;
-      if (odd < 0 || (st.kind === 'flower') !== (odd === 1)) bad.push(st.id + ': turned ' + r3(st.ry * 180 / PI) + ' degrees (a lot\'s piece by sixths, a flower\'s a twelfth off)');
+      if (odd < 0 || (st.kind === 'flower' || st.kind === 'block') !== (odd === 1)) bad.push(st.id + ': turned ' + r3(st.ry * 180 / PI) + ' degrees (a lot\'s piece by sixths, a flower\'s a twelfth off)');
       if (st.kind === 'lot') { var lot = lotBy[st.lot];
         if (lot && lot.rim && C.c) { var dx = lot.x - C.c[0], dz = lot.z - C.c[1], f = Math.sin(st.ry) * dx + Math.cos(st.ry) * dz;
           if (f <= 0) bad.push(st.id + ': on the comb\'s edge and facing in'); } }

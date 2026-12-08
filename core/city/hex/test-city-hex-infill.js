@@ -64,5 +64,19 @@ T.neg('a lane asked for is held', f => H.fillCheck(S, f, { dims, lane: 2 }).leng
 T.neg('a rim piece turned to face in is caught', okFill, (() => { const f = clone(F), s = f.sites.find(x => x.kind === 'lot' && lotBy[x.lot].rim); s.ry += Math.PI; return f; })(), F);
 T.neg('a flower turned as a lot is caught', okFill, (() => { const f = clone(F), s = f.sites.find(x => x.kind === 'flower'); s.ry += Math.PI / 6; return f; })(), F);
 T.neg('a site on another comb\'s lot is caught', okFill, (() => { const f = clone(F), s = f.sites.find(x => x.kind === 'lot'), o2 = S.lots.find(l => l.comb !== s.comb); f.yards = f.yards.filter(y => y !== o2.id); f.sites = f.sites.filter(x => x.lots.indexOf(o2.id) < 0 || x === s); s.lots = [o2.id]; s.lot = o2.id; return f; })(), F);
+/* ---- blocks: a trefoil of seven-lot pieces round the court ---- */
+const PB = { key: 'ring', people: 60 }, GB = { dense: { blocks: [[PB, 1]], court: [[null, 1]], rim: [[P.house, 1]], inner: [[null, 1]] } };
+const DB = k => k === 'ring' ? { w: 30, d: 28 } : DIMS[k];
+const FB = H.infill(S, { world: 75000, grammars: GB, grammarOf: () => 'dense' }), okB = f => H.fillCheck(S, f, { dims: DB }).length === 0;
+const blocks = FB.sites.filter(s => s.kind === 'block'), wholeC = S.combs.filter(c => c.whole), perComb = {};
+blocks.forEach(b => { perComb[b.comb] = (perComb[b.comb] || 0) + 1; });
+T.ok('a whole comb takes three blocks, no comb more', wholeC.every(c => perComb[c.id] === 3) && Object.keys(perComb).every(k => perComb[k] <= 3), blocks.length + ' blocks');
+T.ok('a block is seven lots: its middle lot and the six round it', blocks.every(b => b.lots.length === 7 && b.lots.every(id => Math.hypot(lotBy[id].x - b.x, lotBy[id].z - b.z) < S.lot + 0.05)));
+T.ok('a block stands a twelfth off the lots, as a flower does', blocks.every(b => { const k = b.ry / (Math.PI / 6); return Math.abs(k - Math.round(k)) < 1e-3 && Math.round(k) % 2 === 1; }));
+T.ok('the blocks of a comb stand 41 m apart, on alternate corners', blocks.every(a => blocks.every(b => a === b || a.comb !== b.comb || Math.hypot(a.x - b.x, a.z - b.z) > 2 * Math.sqrt(3) * S.lot - 0.05)));
+T.ok('a dense fill keeps the rules, the comb\'s middle lot left a court', okB(FB) && wholeC.every(c => FB.yards.indexOf(S.lots.find(l => l.comb === c.id && l.slot === 0).id) >= 0));
+T.ok('a whole dense comb holds 230 people or more', FB.combs.filter(c => perComb[c.id] === 3).every(c => c.people >= 230), Math.min.apply(null, FB.combs.filter(c => perComb[c.id] === 3).map(c => c.people)));
+T.neg('a block on lots that are not its neighbours is caught', okB, (() => { const f = clone(FB), b = f.sites.find(x => x.kind === 'block'); b.x += 30; return f; })(), FB);
+T.neg('a block turned as a lot is caught', okB, (() => { const f = clone(FB), b = f.sites.find(x => x.kind === 'block'); b.ry += Math.PI / 6; return f; })(), FB);
 T.neg('a grammar that is not given is refused', g => { try { H.infill(S, { world: 1, grammars: g, grammarOf: () => 'comb' }); return true; } catch (e) { return false; } }, { garden: G.garden }, G);
 T.done();

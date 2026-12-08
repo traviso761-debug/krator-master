@@ -27,6 +27,8 @@ const FU_VIEWS = (function () {
     'A comb street': [st[0], 1.7, st[1], st[0] + (look.x - st[0]) / ld * 30, 6, st[1] + (look.z - st[1]) / ld * 30],
     'Ward canal and bridge': [br.x + 34, 9, br.z - 26, br.x, 1.5, br.z]
   };
+  var D = null; for (i = 0; i < FU.F.sites.length; i++) if (FU.F.sites[i].kind === 'block') { if (!D || FU.F.sites[i].z < D.z) D = FU.F.sites[i]; }
+  if (D) V['A dense comb'] = [D.x + 30, 30, D.z - 62, D.x - 6, 4, D.z + 12];
   if (T) V['The suite tower'] = [T.x + 58, 26, T.z + 64, T.x, 22, T.z];
   return V;
 })();

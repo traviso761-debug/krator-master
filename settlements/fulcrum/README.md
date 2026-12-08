@@ -16,12 +16,12 @@ node settlements/fulcrum/tests/test-fulcrum.js            # the records, no page
 | | |
 |---|---|
 | The ward | `fu:w.n1.3.b.s`, a quay ward of the belt: 7.64 ha, 7 combs, 259 lots of 12 m pitch |
-| The fill | 192 buildings and 49 yards. Four common combs, one `store` comb (the market hall on a flower, nearest the landing), one `tower` comb (a suite tower of the Favored on a flower), one `garden` comb (a villa or a tea house) |
-| The pieces | `et_hex_house` 110, `et_shophouse` 38, `et_hex_hut` 16, `et_mod_poor` (the silt cell) 8, bakehouse, brewhouse and weaver 4 each, 2 tube stations, a printer, a smithy, a shrine, a tea house, the market hall, the suite tower. Every trade is its hexagonal variant |
-| The people | 1,106 residents and 225 jobs: 158 a comb (the belt needs 148 a comb to hold its 52,000) |
+| The fill | 159 buildings and 46 yards. Two `dense` combs (three comb houses each round a court, shops and cells on the lots left), two common combs, one `store` comb (the market hall on a flower, nearest the landing), one `tower` comb (a suite tower of the Favored on a flower), one `garden` comb (a villa or a tea house) |
+| The pieces | `et_hex_house` 82, `et_shophouse` 29, `et_hex_hut` 13, `et_mod_poor` (the silt cell) 11, `et_mod_comb` (the comb house) 6, 4 bakehouses, 3 printers, 2 each of brewhouse, weaver and tube station, a smithy, a shrine, a tea house, the market hall, the suite tower. Every trade is its hexagonal variant |
+| The people | 1,307 residents and 251 jobs: 187 a comb (the belt needs 148 a comb to hold its 52,000). A dense comb holds about 250 |
 | The waters | the First Water (a trunk) and the ward canals round the ward: 11 reaches, 4 basins, at -1.4 m under the quay, bed at -3.6 m |
 | The works | quay walls to the bed, 4 bridges (`KCANAL.draw.bridge`), the landing's quay with an `et_canal_barge` and an `et_tow_scow` moored |
-| The size | about 1.56 M triangles in 119 calls, 1,120 pieces of furniture, a 3.3 MB page; every building at full detail |
+| The size | about 1.71 M triangles in 119 calls, 1,464 pieces of furniture, a 3.3 MB page; every building at full detail |
 
 ## Files
 
@@ -32,20 +32,21 @@ node settlements/fulcrum/tests/test-fulcrum.js            # the records, no page
 | `src/89-rows.js` | `[G data]` | the ground hook and the views (the street view finds the widest gap between combs) |
 | `src/90z-fu-world.js` | `[draw]` | the ground, the water sheets, the quay walls, the bridges, the landing and its craft, the yards' trees; `SITES` from `FU.F.sites` |
 | `src/99-host-z-fu-api.js` | `[web]` | the page's checks (`_api.fuChecks()`) and the camera's reach |
-| `tests/test-fulcrum.js` | | 23 checks on the records, three of them paired with a fault |
+| `tests/test-fulcrum.js` | | 25 checks on the records, three of them paired with a fault |
 
 ## The grammars
 
 A comb grammar says what stands where in a comb of 37 lots (`core/city/hex/README.md`, "The fill"): a `flower` piece on
 the seven centre lots, a `court` piece on the centre lot, `quota` pieces a comb must have, then weighted draws for the
 `rim` (which faces the street) and the `inner` lots (which face the court). A `null` in a draw is a yard. `PLAN.md`
-section 6 names eleven grammars; this ward uses four. `dense`, the grammar of the inner wards, waits on the comb house
-(`et_mod_comb`), which is not built yet.
+section 6 names eleven grammars; this ward uses five. `dense` lays `blocks`: three comb houses (`et_mod_comb`, six houses
+in a ring round a court on seven lots) on alternate corners of the comb's second ring, which is all a comb of 37 lots
+holds beside its middle lot.
 
 ## Checks
 
-`verify.py --assert` runs the harness's universal and survey asserts and the page's own nine: `fill-rules` (the fill
-against the kit's declared footprints), `every-site-drawn`, `no-site-on-water`, `ward-grammars`, `suite-tower` (under the
+`verify.py --assert` runs the harness's universal and survey asserts and the page's own ten: `fill-rules` (the fill
+against the kit's declared footprints), `every-site-drawn`, `no-site-on-water`, `ward-grammars`, `dense-combs` (six comb houses, each a valid record), `suite-tower` (under the
 62 m cap), `waters-drawn`, `bridges-and-landing` (the craft lie in the water), `landing-reach` (no building farther than
 300 m from the landing), `people`.
 

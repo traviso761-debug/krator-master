@@ -4,7 +4,7 @@ The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says wha
 
 1. **One ward of 127.** Only `fu:w.n1.3.b.s` is filled and drawn. Its neighbours are bare ground past the canals. The
    city is drawn in cells by distance (`PLAN.md` section 13) from step F4 on.
-2. **No far forms.** Every building is drawn at full detail with its furniture: 1.56 M triangles for 7.6 ha. The whole
+2. **No far forms.** Every building is drawn at full detail with its furniture: 1.71 M triangles for 7.6 ha. The whole
    city cannot be drawn this way. `FC.LOD` (the Forbidden City's cells) is to be lifted into `core/lod` before F3 is
    called done; it is not lifted yet.
 3. **The ground is a plain vertex-coloured heightfield** on a 1.5 m grid: flagged pads, grey streets, green yards, a
@@ -13,9 +13,10 @@ The first ward (step F3 of `PLAN.md`) as built on 2026-12-08. Each item says wha
 4. **Streets are the gaps between combs.** The plan's strips (the lots along the avenues and the quays) have a count but
    no lot records, so nothing stands on them: the quay side of the ward is open paving. `core/city/hex/README.md`, "Not
    written yet".
-5. **The `dense` grammar waits on the comb house** (`et_mod_comb`). This ward's combs are single houses on single lots
-   with yards between, which reads as a garden suburb, not the dense city of the plan. The belt's target of 148 people a
-   comb is met by the planning figures (158), not by the look.
+5. **Two of the seven combs are dense.** A dense comb is three comb houses (`et_mod_comb`) round a court with single lots
+   between: about 250 people, not the 320 `PLAN.md` first wrote for five comb houses a comb (five flowers do not fit in
+   37 lots; three do). The other combs are single houses on single lots with yards between, which still reads as a
+   garden suburb. The Petitions should be dense throughout: decide the share when the second ward is laid.
 6. **The landing is `KCANAL`'s quay**, not the kit's `et_canal_landing`, and the basins are plain round sheets with a
    stone rim: the canal fork (`et_canal_fork`) is not built.
 7. **No flora beyond the yards' cone trees**, which are placeholders: `KGCOVER.fromCity` and `CROPS.forBiome` are not

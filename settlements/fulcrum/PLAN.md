@@ -197,16 +197,22 @@ grammar, not from noise.
 | Grammar | What stands on its 37 lots | People |
 |---|---|---|
 | `comb` | 30 houses and 6 huts round a court lot with a well and a tree | 180 |
-| `dense` | five comb houses (seven lots each) and two court lots | 320 |
-| `garden` | five villas on flowers of seven lots, two lots of shared garden | 45 |
+| `dense` | three comb houses (seven lots each, a trefoil on alternate corners of the second ring: all a comb of 37 lots holds beside its middle lot), the court lot, fifteen single lots of shops, cells and yards. *First written as five comb houses and 320 people; five flowers do not pack* | 250 |
+| `garden` | three villas on flowers of seven lots (the trefoil), or one on the middle flower; the lots between a shared garden | 30 |
 | `yard` | one works on the centre flower, twelve shophouses on the rim with rooms over, yards between | 60 |
 | `hall` | one building and its forecourt: a ministry, a hall, a market, a guild's house | 10 |
-| `tower` | three or seven towers on a podium (section 8) | 250 to 600 |
+| `tower` | one tower on the middle flower, or three on the trefoil (section 8) | 100 to 350 |
 | `row` | a quay row on the canal side, houses behind | 150 |
 | `store` | a comb granary or warehouses on a crane quay | 20 |
 | `sealed` | walled, one gate, a watch loft over it | by its programme |
 | `frame` | a stripped Ancient frame with houses hung in it (section 8) | 260 |
 | `void` | a garden, a pond, a memorial, a market garden, a staked and empty comb | 0 |
+
+**A packing correction (2026-12-08, found when `KCITY.hex.infill`'s `blocks` was written).** A comb of 37 lots holds one
+flower on its middle seven lots, or three on alternate corners of its second ring (a trefoil round the middle lot), never
+five or seven: the rows for `dense`, `garden` and `tower` above are corrected to that. A dense comb is then about 250
+people, not 320. The Belt's average of 148 a comb is still cleared where the Petitions and Brush are dense, but the
+district sums below were made with the first figures and **are owed a recount** before the 75,000 is claimed.
 
 **The Close** (inside the First Water; each ground lies between two of the Forbidden City's courts and has a basin on
 its water axis):
@@ -292,7 +298,7 @@ oculus in the stepped crown).
 | **Suite tower** (`et_tower_suite`, **built**) | a hexagonal shaft of radius 9 to 12 m, 9 to 16 storeys | podium (two storeys, arcade); suite storey (one suite, or three); setback; crown (stepped, lantern, roof garden); bridge (to a neighbour at a setback) | The Suites. A suite by rank, as the Heirs' are in the Sanctum: the higher floor is the higher grade |
 | **Bureau tower** (`et_tower_bureau`, **built**) | two shafts and a link bar, 8 to 12 storeys | podium with a public hall; office storey (rooms off a ring corridor); record storey; crown with a clock or a tube head | The Offices |
 | **Stack tower** (`et_tower_stack`, **built**) | a windowless shaft of radius 8 m, 8 to 10 storeys, alabaster seams | plinth with a reading room; stack storey; crown | The Examination Close. Its stock is paper by the tonne in drawn presses (section 12) |
-| **Comb house** (`et_mod_comb`) | six dwellings round a light court on seven lots, three storeys, party walls | ground (shop or workroom); dwelling storey; roof (loft, drying rack, garden) | `dense` combs |
+| **Comb house** (`et_mod_comb`, **built**) | six dwellings round a light court on seven lots, three storeys, party walls | ground (shop or workroom); dwelling storey; roof (loft, drying rack, garden) | `dense` combs |
 | **Comb granary** (`et_mod_granary`) | seven or nineteen hexagonal bins of radius 5 m under one roof, a crane and a quay | bin; head house; crane bay | `store` combs. 2,100 t of grain in seven bins |
 | **Frame house** (`et_mod_frame`) | a stripped Ancient frame (a kept builder's skeleton) with timber dwellings hung in its bays | bay dwelling; stair; walkway | The Frame Ward |
 | **Canal fork** (`et_canal_fork`) | three canals meeting at 120° round a hexagonal basin, in the three gauges | arm; basin; corner stair | every ward corner |
@@ -463,8 +469,8 @@ settles the unit before anything is tuned.
 |---|---|---|
 | **F0** | The site at 1:1: ground, river, the two State canals, the old city's bearing. The river's side settled | a site sheet; the city pound's level and the lock drops known |
 | **F1** | `KCITY.hex` as records, and `core/city/hex/test-city-hex.js` (`tools/ktest.js`). **The records half is done** (2026-12-08): 28 checks. **The infill by grammar is done** (`KCITY.hex.infill` and `fillCheck`, `core/city/hex/39-city-hex-infill.js`, 24 checks). Owed: the steps that stamp the plan on a bound `KCITY` instance, and lot records for the strips | 49 cells inside the Second Water; no two lots overlap; no lot on a canal, a Way or the core; every ward a landing and a bridge; the six ramp feet met within 0.5 m; one plan, one hash |
-| **F2** | The new models on the Eternian kit's sheet (section 8), interiors furnished, an as-built run each. **Done: the suite, bureau and stack towers (`ETTOWER`).** Owed: the comb house, comb granary, frame house, canal fork, seal wall and gate | `kits/eternian` `verify.py --assert`; the height cap read and held |
-| **F3** | One common ward drawn whole: combs, canal, forks, bridges, landing, interiors by distance. **The first ward is drawn** (2026-12-08; `README.md`): a quay ward of the Petitions, 192 buildings on 7 combs, its waters, 4 bridges, a landing with two craft; `verify.py --assert` and `tests/test-fulcrum.js` pass. Owed before it is called done: interiors by distance (`FC.LOD` into `core/lod`), the `dense` grammar (the comb house), the strips, a textured ground on the site's `WORLD.H`, `BUDGETS.json`, the as-built run (`KNOWN_ISSUES.md`) | budgets set from it; `tools/asbuilt` clean |
+| **F2** | The new models on the Eternian kit's sheet (section 8), interiors furnished, an as-built run each. **Done: the suite, bureau and stack towers (`ETTOWER`) and the comb house (`ETCOMB`).** Owed: the comb granary, frame house, canal fork, seal wall and gate, the Seers' dress and needle | `kits/eternian` `verify.py --assert`; the height cap read and held |
+| **F3** | One common ward drawn whole: combs, canal, forks, bridges, landing, interiors by distance. **The first ward is drawn** (2026-12-08; `README.md`): a quay ward of the Petitions, 159 buildings on 7 combs (two of them dense: six comb houses), its waters, 4 bridges, a landing with two craft; `verify.py --assert` and `tests/test-fulcrum.js` pass. Owed before it is called done: interiors by distance (`FC.LOD` into `core/lod`), the strips, a textured ground on the site's `WORLD.H`, `BUDGETS.json`, the as-built run (`KNOWN_ISSUES.md`) | budgets set from it; `tools/asbuilt` clean |
 | **F4** | The grammars: one comb of each on a district sheet, then one ward of each district | each district told apart in a plain render at 400 m |
 | **F5** | The Close: the towers, the Sealed Close and both houses, the eight kept buildings in their sunken forecourts | the seal's two exits only; no iron in the cordon; every kept building on the old bearing |
 | **F6** | The whole city by ward, the far forms, the Outer Belt, the views | `verify.py --assert`; nothing on a street, in water or across a ward's edge |

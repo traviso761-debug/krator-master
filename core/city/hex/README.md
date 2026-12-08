@@ -59,13 +59,20 @@ var F = KCITY.hex.infill(S, {
     quota: [{ piece: { key: 'et_bakehouse', v: 1, use: 'food', jobs: 4 }, n: 1, ring: 'rim' }],
     rim:   [[{ key: 'et_hex_house', people: 6 }, 70], [{ key: 'et_shophouse', use: 'shop' }, 20], [null, 10]],
     inner: [[{ key: 'et_hex_house', people: 6 }, 60], [null, 40]] } } });
-F.sites;   /* {id, ward, comb, lot, lots, kind: 'lot' | 'flower' | 'big', key, v, use, x, z, ry, people, jobs} */
+F.sites;   /* {id, ward, comb, lot, lots, kind: 'lot' | 'flower' | 'block' | 'big', key, v, use, x, z, ry, people, jobs} */
 KCITY.hex.fillCheck(S, F, { dims: function (key) { return { w: 11, d: 11 }; }, lane: 0 });   /* [] */
 ```
 
 A grammar may also give `flower` (a weighted list: one piece on the comb's middle seven lots, turned 30° from the lots as a
 comb is, no wider than `KCITY.hex.FLOWER`, 30 m) and `big` (one piece on the middle nineteen, `KCITY.hex.BIG`). A lot's
 piece turns by sixths so its hexagon lies on the lot's: on the comb's edge it faces the street, inside it faces the court.
+
+`blocks` (a weighted list) lays up to three pieces of seven lots each, kind `block`, on alternate corners of the comb's
+second ring: a trefoil round the middle lot, each block its corner lot and the six round it, turned as a flower is. A comb
+of 37 lots holds no more than three such flowers beside its middle lot (21 lots; the middle lot and fifteen single lots are
+left to `court`, `quota`, `rim` and `inner`). The seed picks which three corners; a corner whose seven lots are not all
+there and free (a cut comb) is left to the single lots. `fillCheck` holds a block to `FLOWER`, to its seven neighbouring
+lots and to the flower's turn. Fulcrum's `dense` combs are three comb houses (`et_mod_comb`) laid this way.
 
 ## Not written yet
 

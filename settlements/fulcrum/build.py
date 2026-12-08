@@ -80,7 +80,8 @@ PLAIN = {
     '39-city-hex-infill.js': 'core/city/hex/39-city-hex-infill.js',
 }
 # the Eternian kit's modular extras: the record engines and their drawers, not the sheet's rows or views
-ET_EXTRA_FILES = ['88p-et-mod-record.js', '88q-et-mod-parts.js', '88r-et-mod-houses.js', '88t-et-tower-record.js', '88u-et-tower-draw.js']
+ET_EXTRA_FILES = ['88p-et-mod-record.js', '88q-et-mod-parts.js', '88r-et-mod-houses.js', '88t-et-tower-record.js', '88u-et-tower-draw.js',
+                  '88v-et-comb-record.js', '88w-et-comb-draw.js']
 ET_SKIP = {'00-head.html', '89-rows.js'}
 TR_DATA_SET = set(ktransit.DATA_FILES)
 

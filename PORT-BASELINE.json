@@ -1653,8 +1653,8 @@
    "sha256": "0c5fe6b2bc20d71ef0e5ba10f92106114474cd16e21813edffba6266d1d3028b"
   },
   "kits/eternian/dist/eternian-modular.html": {
-   "bytes": 2836119,
-   "sha256": "8b161b35fa454054e83962c5afc95bef8fe69007bbb80763434d359732de5d14"
+   "bytes": 2854623,
+   "sha256": "a8c29646686d8f1bdd9ebf52bbdda5c1c3d6b23dbed4bba66ba050c5e04fc60d"
   },
   "kits/eternian/dist/eternian.html": {
    "bytes": 2626735,
@@ -2201,8 +2201,8 @@
    "sha256": "6238efed30454b60f723f259f3a9eb641eb606bd27319b3c89318eada5a4bb3d"
   },
   "settlements/fulcrum/dist/fulcrum.html": {
-   "bytes": 3335011,
-   "sha256": "94ea4d7ee14bf1d119f7eec4373ba9210994917f43d33f1fc14ce259aa9e1bd4"
+   "bytes": 3356988,
+   "sha256": "acefe8368a3cd642ae7e6db79a5239ccd77f4cf619a8dd773d822bc5cb0cf819"
   },
   "settlements/gihon/dist/gihon.html": {
    "bytes": 16269994,
