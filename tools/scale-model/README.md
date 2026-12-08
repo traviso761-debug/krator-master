@@ -1956,6 +1956,67 @@ it whole, as a warp in y over the north shore at x 838-846 (half the shift at x 
   Re-cut the same four regions as edit 49 (`xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift`, the Azure
   Dream's region), after edit 49 or with it.
 
+## 5.1 edit 51 (2026-12-07, key 5.1e51): Lake Erehwon's rivers and inland villages; Thalaba's river joined
+
+The owner, in the xs01 session: "I want to add a couple more rivers with realistic erosion. We'll also have e a few inland
+villages of 750-1k plus 2 associated hamlets each. Also, look at Thalaba's river - it looks disconnected and I doubt it's
+taking the most direct path to the lake". The marks were drawn on xs01's map (drawn metres east and south of px 960,1540).
+`edit_551_erehwon_rivers.py` takes each to model px by inverting `openworld/xanadu-sphere/tools/world_map.py`'s forward
+map, which reads the pins exactly. The owner chose each option the findings left open (Qorī: "Natural mouth"; Erehwon:
+"Short stream to Erehwon"; V3: the gentlest cell within 1-2 cells).
+
+- **Thalaba's river.** Solṭ Siṭrīm ran west from Red Drāi's confluence (838.7,1457.6) and stopped 5.7 km short of Qol
+  Siṭrīm's head. The land falls the whole way south to Swīṭ Siṭrīm's springs (842,1477), but the 837 column beside that
+  line stands about 40 m lower, so the water went west. Solṭ now turns south down the 838 column and the valley already
+  falling into Swīṭ Siṭrīm's ravine (40.8 km). The channel was cut 10 m, then deepened where a priority-flood drainage
+  still left it (up to 60 m more, nine rounds), until the confluence's water reaches Phēr's cove. Its cells are lowered
+  91 m at most.
+  - Solṭ ends at Swīṭ Siṭrīm's head (`to: r_pher_swit`; 113 km, was 94.8). Its old west reach (22.5 km) is a dry valley,
+    which no tributary joins.
+  - **Swīṭ Siṭrīm and Phēr's cove now take Solṭ's whole flow**: 140.6 m³/s at the mouth, width 25 m or more. Phēr's plans
+    are affected.
+- **Phish-Mārkit's river** (`r_e51_phish`, to be named). It runs from the owner's mark (766,1506) down the land's own
+  drainage to the lake at Phish-Mārkit (814,1497): 111.6 km, in a U-valley cut 8-45 m (54 m at most). Its catchment is
+  7,468 km², 63.5 m³/s.
+  - The river crosses three closed hollows and breached each: it filled the hollow to its spill, cut the spill down, and
+    left a small lake at the outlet's bed, silted 12 m deep over the old floor.
+  - The largest is the pit by the first village, which the owner asked to become a lake or marsh: 29 cells, floor -507 m,
+    spill 120 m. It is now a 17-cell lake at 84 m. The others: 786,1497, a 5-cell lake at 122 m; 777,1502, 2 cells at 650 m.
+- **Qorī's river** (`r_e51_qori`): the owner's mark down its natural drainage to the lake about 18 km west of Qorī
+  (823,1500). 61.1 km, cut 50 m at most, 26.5 m³/s; no gorge.
+- **Erehwon's stream** (`r_e51_erehwon`): from the high ground behind the city (836,1512, 547 m) to the lake beside it.
+  14.1 km, cut 36 m at most. The owner's mark south-east of the city drains away from the lake, so no river is drawn from it.
+- Every new river's catchment and flow come from the drainage: the cells that reach its mouth, the rain on its course,
+  30 % run off. Every river kept downhill.
+- **Three inland villages** of about 900 (`se51vill001`-`003`), each with two hamlets (`se51h0011`-`0032`) on
+  core/hamlet's rules: at most 500 people each, sited on the resource worked.
+  - One hamlet is on low ground by the water (farming, irrigated in BSk); the other is on the upland (ranching).
+  - Hamlets stand 4-8 km from their village, on dry ground of at most 8 % a cell, 6 km or more from any pin.
+  - Each pin is "(to be named)", in `defSetts` and `SETT_ADDED['5.1e51']`.
+
+  | Village | Px | Ground, slope | Climate | Farming hamlet | Ranching hamlet |
+  |---|---|---|---|---|---|
+  | west of Phish-Mārkit | 795,1504 | 163 m, 2.6 % | Cfb | 793,1501 (by the new lake) | 799,1504 |
+  | south of Erehwon | 865,1525 | 452 m, 4.8 % | Cfb | 868,1527 | 865,1529 |
+  | east of Ālph-Hēd | 916,1497 | 1,659 m, 2.2 % | Csb | 920,1497 (rain-fed) | 914,1494 |
+
+  The third village's mark (911.8,1501.2) is on the scarp face over the lake (about 100 m a km). The owner chose "Plateau
+  rim": it stands on the plateau's nearest cell at 1,600-1,720 m and 4 % or less, 11.8 km north-east of the mark, at the
+  rim's edge (the scarp falls away a cell south of it).
+- Thalaba's, Phēr's, Erehwon's, Grēt-Āil's and Ōld-Thalaba's cells are held. 101 cells change. 19 are raised: the silt in
+  the hollows. The rasters follow through edit 32's `finish`; 39 cells change climate class.
+- test_smodel section 42 runs five checks, each with a faulted-copy negative:
+  - the water runs from Solṭ's confluence to Phēr's cove, and down each new course to the lake, with no hollow on the way;
+  - Solṭ's and Swīṭ's records;
+  - the hollows' lakes;
+  - the nine pins;
+  - the held cells.
+- Owed downstream:
+  - xs01 re-bakes the drawn ground;
+  - Phēr's plans (Swīṭ Siṭrīm's new flow);
+  - Thalaba's plans (its river now runs past the town's west side to the south);
+  - the regions that cover the lake (`xanadu-lake-shore`, `xanadu-north-shore`) are to be re-cut.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and
