@@ -101,3 +101,11 @@ Built in step **L4** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py orchard`), the plan and its verify (`verify.py --assert ?town=orchard` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py orchard --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Bees.** Ōrcharḍ's 420 t of fruit a year depend on the hives along the orchard edges. This spring the bees are dying in the hives. Hāibh's beekeepers, at the other end of the lake, sell new swarms, and some in Ōrcharḍ say Hāibh sold them the sickness with the last lot (hive hook 1).
+2. **Fruit That Will Not Keep.** The fruit barges leave from the landing on the west round. Twice this season a barge has reached Erehwon with its fruit rotten in the crates, and the round's master says it was loaded bad. The packing sheds say the barge sat a week at Phish-Mārkiṭ (fish-market hook 1).

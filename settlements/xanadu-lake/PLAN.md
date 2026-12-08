@@ -69,6 +69,8 @@ The small isles (Wesṭ-Āil 400, Bē-Āil 300, Lāiṭ-Hāus 200) are under 500
   week) loop the north shore's towns to Phēr and back.
 - **The faith**: every town has a temple of the Decree (LORE.md 6.13, the Broken Wheel) by its landing and a wayside
   shrine on each terrace stair (`xa_wayside_shrine`, the kit's gap closed in wave 0.1).
+- **Quest hooks** (*proposed*, 2026-12-08): each town's plan, section 10; Erewhon's, the ones that span the lake, and
+  the index in `settlements/xanadu/QUEST-HOOKS.md`.
 - **Electric light** (the owner, 2026-11-16): "elsewhere in Xanadu only the major avenues of large settlements, for
   defense, and in the richest of homes". **No lake town is lit** (`T.lit` lists none of them): lamps are oil and candle.
   *Proposed:* Ālph-Hēḍ and Phish-Mārkiṭ, the two of 4,000, are left unlit too until the owner says otherwise.

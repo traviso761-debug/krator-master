@@ -101,3 +101,11 @@ Built in step **L0** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py mouth`), the plan and its verify (`verify.py --assert ?town=mouth` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py mouth --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **A Stream Without a Source.** Māuṭh is named for the mouth of the stream down its ravine. This summer the stream dried up for the first time anyone remembers, though it rained in the hills. The town's water comes from it. Following it up the rim plain finds where it went.
+2. **The Launch Aground.** Māuṭh is a stop on the fair's east loop. In fair week a launch runs aground on the bar off the town with a court messenger aboard who will not let his satchel out of his sight, and who asks the first stranger ashore to get him to Phēr before the launch is floated off (Erewhon hook 4).
