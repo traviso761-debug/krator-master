@@ -321,10 +321,10 @@
     "settlements/fulcrum/build.py": "b9337f404ae7a8311ba0e896f1b1f9baccb1c8ef24a899164eda3847e39d8426",
     "settlements/fulcrum/src/00-head.html": "1a48f198d41a82a58da4278df7abbf9ea8ddadf265e14396b47dc97d0b894e44",
     "settlements/fulcrum/src/26z-fu-kit.js": "031a3ec1a591642c2f82536522fcaa22947b7d79375321470719bc490d11ed5f",
-    "settlements/fulcrum/src/40-fu-plan.js": "ff9384ead9f130c4ce93a3311b2d914d099d81b3d30e5ad358cf7e48b654d659",
+    "settlements/fulcrum/src/40-fu-plan.js": "fcc4614cf26555e4a4468aa61389a945b18b9b7086dd8c5d2b1bb74de7f6ecba",
     "settlements/fulcrum/src/89-rows.js": "af10dcf8e34303759fa9f848edbb0e49b1fc35688b9dfd7d9406046c2417ed0a",
-    "settlements/fulcrum/src/90z-fu-world.js": "055426ac98cb33bd507c69d0c1ba5dd98f92496a05adf5ce995c27f8878d8518",
-    "settlements/fulcrum/src/99-host-z-fu-api.js": "7b177cb8098e6a62aae7d67d97309e6d578102d0f0f623d2cbae051f3408d742",
+    "settlements/fulcrum/src/90z-fu-world.js": "13a3f711bf0699e159952838289fe86a437525b87019085d0a6751885c577359",
+    "settlements/fulcrum/src/99-host-z-fu-api.js": "29183921d556634b9dde318086bf22eed47a4868364113802b2a21337beabb60",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -351,14 +351,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/fulcrum/build-manifest.json": "d852ea50141ae5c6d3ff10d3b8d35f86f42f07394324062b73699696b2646182",
-    "settlements/fulcrum/dist/fulcrum.html": "77a616e3a8d6fdabf70e630fff9b59f108289fac04cfa3ccdfeac7add3cd6e05",
+    "settlements/fulcrum/build-manifest.json": "2ac0fc1b511cceeadfe6dd429c5978bf35a46a11e63860da8803d748b376692c",
+    "settlements/fulcrum/dist/fulcrum.html": "06063e9819595781aecba83981df8bc2c2a8fa4df84bb83f557de6b217df51e8",
     "settlements/fulcrum/dist/fulcrum.tex.eternian-2.js": "c6217be23ebaf133fe2a57b291106005ebddfbbf84cc19ff1a4c14ec695e21ea",
     "settlements/fulcrum/dist/fulcrum.tex.eternian.js": "3dfe93b084f28188ef18f8723a52af18e9200a3c7c599d4bf5a178fb4332cf15"
    },
    "outputs_raw": {
-    "settlements/fulcrum/build-manifest.json": "d852ea50141ae5c6d3ff10d3b8d35f86f42f07394324062b73699696b2646182",
-    "settlements/fulcrum/dist/fulcrum.html": "77a616e3a8d6fdabf70e630fff9b59f108289fac04cfa3ccdfeac7add3cd6e05",
+    "settlements/fulcrum/build-manifest.json": "2ac0fc1b511cceeadfe6dd429c5978bf35a46a11e63860da8803d748b376692c",
+    "settlements/fulcrum/dist/fulcrum.html": "06063e9819595781aecba83981df8bc2c2a8fa4df84bb83f557de6b217df51e8",
     "settlements/fulcrum/dist/fulcrum.tex.eternian-2.js": "c6217be23ebaf133fe2a57b291106005ebddfbbf84cc19ff1a4c14ec695e21ea",
     "settlements/fulcrum/dist/fulcrum.tex.eternian.js": "3dfe93b084f28188ef18f8723a52af18e9200a3c7c599d4bf5a178fb4332cf15"
    }

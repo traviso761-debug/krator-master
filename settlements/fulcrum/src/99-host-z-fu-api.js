@@ -6,7 +6,21 @@ if (qs.get('night') === '1') nightSet(true);
 /* what verify.py --assert reads: the plan, the fill against the kit's own footprints, the water and the works */
 function fuChecks() {
   var H = KCITY.hex, R = [], F = FU.F, S = FU.S;
-  var dims = function (k) { var d = DEFS[k]; return d ? { w: d.w, d: d.d, h: d.h } : null; };
+  /* a modular house's def declares its frames' whole lot, the yard with it (88r: 14.2 by 15.6 for a common house); what stands on
+     Fulcrum's lot is the frame's plan, so a modular key is measured by the largest plan its drawn records hold (ETMOD's frame: the
+     hex's corners and flats, a canal house's rect, a palace's podium; the approach stair and a Deco bay on top) */
+  var modPlan = {};
+  REG.forEach(function (r) {
+    var F = r.etmod && r.etmod.frame; if (!F) return;
+    var w = 0, d = 0, bay = F.decoBay ? F.decoBay.proj : 0;
+    if (F.hex) { w = 2 * F.hex.R; d = 2 * F.hex.ap; }
+    if (F.rect) { w = Math.max(w, F.rect.w); d = Math.max(d, F.rect.d); }
+    if (F.podium) { w = Math.max(w, F.podium.w); d = Math.max(d, F.podium.d); }
+    w += 2 * bay; d += 1.2 + 2 * bay;
+    var m = modPlan[r.key] || (modPlan[r.key] = { w: 0, d: 0 });
+    m.w = Math.max(m.w, w); m.d = Math.max(m.d, d);
+  });
+  var dims = function (k) { var m = modPlan[k], d = DEFS[k]; return m ? { w: m.w, d: m.d, h: d.h } : d ? { w: d.w, d: d.d, h: d.h } : null; };
   var bad = H.fillCheck(S, F, { dims: dims });
   R.push({ name: 'fill-rules', ok: bad.length === 0, detail: bad.length ? bad.slice(0, 6).join(' | ') : F.sites.length + ' sites on ' + F.combs.length + ' combs pass KCITY.hex.fillCheck against the kit’s declared footprints' });
   var placed = REG.filter(function (r) { return r.cls === 'building'; }).length;

@@ -35,7 +35,27 @@ var FU = (function () {
     combP:   { key: 'et_mod_comb', v: 2, use: 'dwelling', people: 85, jobs: 8 },
     market:  { key: 'et_market_hall', use: 'market', jobs: 40 },
     granary: { key: 'et_mod_granary', v: [0, 1], use: 'store', jobs: 14 },
-    store:   { key: 'et_warehouse', use: 'store', jobs: 12 }
+    store:   { key: 'et_warehouse', use: 'store', jobs: 12 },
+    /* the modular houses (kits/eternian/extra/88p, ETMOD on core/modhouse): a frame each, the slots seeded per lot by the page
+       (90z), so no two come out alike. They stand among the kit's fixed houses, not in place of them */
+    houseL:  { key: 'et_mod_common', use: 'dwelling', people: 7, o: { frame: 'hex_lantern_house' } },
+    houseD:  { key: 'et_mod_common', use: 'dwelling', people: 7, o: { frame: 'deco_buttress_hex' } },
+    houseE:  { key: 'et_mod_poor', use: 'dwelling', people: 6, o: { frame: 'elongated_hex_row' } },
+    arcade:  { key: 'et_mod_common', use: 'shop', people: 4, jobs: 2, o: { frame: 'canal_arcade_infill' } },
+    slot:    { key: 'et_mod_poor', use: 'shop', people: 3, jobs: 2, o: { frame: 'canal_infill_shophouse' } },
+    palace:  { key: 'et_mod_ministry', use: 'dwelling', people: 12, o: { frame: 'double_eave_hex_palace' } },
+    organ:   { key: 'et_mod_ministry', use: 'dwelling', people: 12, o: { frame: 'gothic_organ_hex_tower' } }
+  };
+  /* a grammar's house and shop weights spread over the fixed piece and the modular frames, in these shares */
+  var SPREAD = [[P.house, [[P.house, 0.25], [P.houseL, 0.3], [P.houseD, 0.25], [P.houseE, 0.2]]],
+                [P.shop, [[P.shop, 0.3], [P.arcade, 0.45], [P.slot, 0.25]]]];
+  var spread = function (list) {
+    var out = [];
+    list.forEach(function (e) {
+      var sp = null; SPREAD.forEach(function (s) { if (s[0] === e[0]) sp = s[1]; });
+      if (sp) sp.forEach(function (s) { out.push([s[0], e[1] * s[1]]); }); else out.push(e);
+    });
+    return out;
   };
   /* the comb grammars this ward uses (PLAN.md section 6 names eleven) */
   var G = {
@@ -61,7 +81,7 @@ var FU = (function () {
       inner: [[null, 55], [P.house, 45]]
     },
     garden: {
-      flower: [[P.villa, 3], [P.tea, 1]],
+      flower: [[P.villa, 1], [P.palace, 1], [P.organ, 1], [P.tea, 1]],
       rim:   [[P.house, 70], [P.shop, 10], [null, 20]],
       inner: [[null, 50], [P.house, 50]]
     },
@@ -85,6 +105,7 @@ var FU = (function () {
       inner: [[null, 45], [P.house, 35], [P.hut, 20]]
     }
   };
+  Object.keys(G).forEach(function (g) { ['rim', 'inner', 'row', 'back'].forEach(function (r) { if (G[g][r]) G[g][r] = spread(G[g][r]); }); });
   /* which grammar a comb of this ward takes: the comb nearest the landing is the store (the granary by its quay), the next the market, the
      comb the seed ranks first of the rest holds the suite tower, the next a garden; the others are common */
   var landings = S.landings.filter(function (l) { return l.ward === WARD; });

@@ -186,6 +186,8 @@ function fuBuildWorks(world) {
       if (!DEFS[s.key]) { reportErr('fulcrum: the kit has no ' + s.key); continue; }
       var o = { y: FU.level.quay, v: s.v, name: s.id };
       if (s.o) for (var k in s.o) o[k] = s.o[k];
+      /* a modular house takes its slots from its own lot's seed, not from one of the def's six variants */
+      if (/^et_mod_(poor|common|ministry)$/.test(s.key) && o.seed == null) { o.seed = KRAND.child(FU.world, s.id); o.id = s.id; }
       SITES.push({ key: s.key, x: s.x, z: s.z, ry: s.ry, o: o }); }
     var w = fuBaseBuildWorld.apply(this, arguments), world = w || WORLD;
     fuBuildTerrain(world); fuBuildWater(world); fuBuildWorks(world);
