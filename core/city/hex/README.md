@@ -8,6 +8,8 @@ pages; a build that wants it names `core/city/hex/38-city-hex.js`.
 | File | Tag | What |
 |---|---|---|
 | `38-city-hex.js` | [G data] | `KCITY.hex.plan(o)`: lots, combs, wards, the ring canals (waters), trunks, inlets, harbours, reaches and their basins, bridges, landings, gate squares, Ways, closes; `norm`, `cellOf`, `partOf`. Nothing random, no THREE, no DOM. The record shapes are in its header |
+| `39-city-hex-infill.js` | [G data] | `KCITY.hex.infill(S, o)`: which kit piece stands on which lot, by the grammar of its comb (a big piece on the middle nineteen lots, a flower on seven, the court, a quota, then the edge and the inside by weighted draws), every choice seeded from (world, the comb's id numbers, the lot's slot, a salt); `KCITY.hex.fillCheck`, the rules. Needs `core/rand` |
+| `test-city-hex-infill.js` | test | 24 checks: determinism, a ward filled alone equal to the ward in the whole city, the grammars, seven negatives |
 | `test-city-hex.js` | test | 28 checks on Fulcrum's numbers, each fault with its fix (`tools/ktest.js`); `--write` rewrites `golden-hex.json` |
 
 ## The grid
@@ -46,14 +48,35 @@ S.count;                                     /* {cells: 55, wards: 72, combs: 54
 KCITY.hex.partOf(S, x, z);                   /* {part: 'belt', sector: 'sw'} */
 ```
 
+## The fill
+
+```js
+var F = KCITY.hex.infill(S, {
+  world: 75000, wards: ['fu:w.n1.3.b.s'],              /* one ward, or leave out for the whole city (21 ms) */
+  grammarOf: function (ward, comb, S) { return 'comb'; },
+  grammars: { comb: {
+    court: [[{ key: 'et_shrine_niche', use: 'faith' }, 60], [null, 40]],        /* the centre lot; null an open court */
+    quota: [{ piece: { key: 'et_bakehouse', v: 1, use: 'food', jobs: 4 }, n: 1, ring: 'rim' }],
+    rim:   [[{ key: 'et_hex_house', people: 6 }, 70], [{ key: 'et_shophouse', use: 'shop' }, 20], [null, 10]],
+    inner: [[{ key: 'et_hex_house', people: 6 }, 60], [null, 40]] } } });
+F.sites;   /* {id, ward, comb, lot, lots, kind: 'lot' | 'flower' | 'big', key, v, use, x, z, ry, people, jobs} */
+KCITY.hex.fillCheck(S, F, { dims: function (key) { return { w: 11, d: 11 }; }, lane: 0 });   /* [] */
+```
+
+A grammar may also give `flower` (a weighted list: one piece on the comb's middle seven lots, turned 30° from the lots as a
+comb is, no wider than `KCITY.hex.FLOWER`, 30 m) and `big` (one piece on the middle nineteen, `KCITY.hex.BIG`). A lot's
+piece turns by sixths so its hexagon lies on the lot's: on the comb's edge it faces the street, inside it faces the court.
+
 ## Not written yet
 
-The laying half: the steps that stamp the plan on a bound `KCITY` instance's raster, and the infill that gives each
-comb a grammar and each lot a kit piece (`settlements/fulcrum/PLAN.md` section 6, step F3). Lanes between lots are
-the gaps between buildings and have no records. A comb other than 7 lots across, or a ward other than 5 combs, throws.
+The steps that stamp the plan on a bound `KCITY` instance's raster (the city host's three levels). Lanes between lots
+are the gaps between buildings and have no records. A strip (a comb a corridor cut below `minLots`) has a count and no lot
+records: its rows and quays are the city's to lay along the water. A comb other than 7 lots across, or a ward other than
+5 combs, throws.
 
 ## The test
 
 ```
 node core/city/hex/test-city-hex.js
+node core/city/hex/test-city-hex-infill.js
 ```
