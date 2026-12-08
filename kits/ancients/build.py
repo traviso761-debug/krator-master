@@ -240,7 +240,7 @@ TH_SIM_FILES = ('77-sim-0-core.js', '77-sim-1-world.js', '77-sim-2-places.js', '
 TARGET_READS['theodiga-today'] = (TARGET_READS['theodiga']
                                   + [(THEO_TARGET, f) for f in ('77-dam.js', '77a-theodiga-dome-plan.js', '77b-theodiga-dome-draw.js',
                                                                 '77c-theodiga-water.js', '90w-theodiga-water.js')]
-                                  + [(os.path.join(ROOT, 'settlements', 'theodiga', 'src'), f) for f in ('41-th-descent.js', '42-th-works.js', '43-th-arc-program.js', '43-th-arc.js', '8ay1-th-town.js', '8ay2-th-descent.js', '8ay3-th-works.js', '44-th-dome-today.js', '8ay4-th-dome-today.js', '45-th-life.js', '8ay5-th-life.js', '46-th-town-rooms.js', '47-th-sim.js', '48-th-walk.js', '49-th-econ.js', '49m-th-money.js', '8ay9-th-walkers.js', '8zz1-th-arc-host.js', '8zz2-th-town-rooms.js')]
+                                  + [(os.path.join(ROOT, 'settlements', 'theodiga', 'src'), f) for f in ('41-th-descent.js', '42-th-works.js', '43-th-arc-program.js', '43-th-arc.js', '8ay1-th-town.js', '8ay1b-th-town-doors.js', '8ay2-th-descent.js', '8ay3-th-works.js', '44-th-dome-today.js', '8ay4-th-dome-today.js', '45-th-life.js', '8ay5-th-life.js', '46-th-town-rooms.js', '47-th-sim.js', '48-th-walk.js', '49-th-econ.js', '49m-th-money.js', '8ay9-th-walkers.js', '8zz0-th-arc-shell.js', '8zz1-th-arc-host.js', '8zz2-th-town-rooms.js')]
                                   + [(os.path.join(ROOT, 'core', 'simulation'), f) for f in TH_SIM_FILES]   # the census on core/simulation (T-sim-1)
                                   + [(os.path.join(ROOT, 'core', 'terrain'), '37c-core-rubble.js'),   # the works' salvage heaps (KRUBBLE)
                                      (os.path.join(ROOT, 'settlements', 'isle-demo', 'src'), '58-isle-protos.js')])
@@ -455,10 +455,11 @@ DETERMINISTIC = {
     '8av0-slice-plan.js', '8av2-slice-water.js', '90w-slice-water.js',                     # targets/slice: KRAND plan, core/water records and host
     '89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js',   # core/atmos (IIFE, no rnd())
     '20-core-water.js', '22-core-water-flow.js', '50-core-water-draw.js', '51-core-water-kinds.js',      # core/water (IIFE, no rnd())
-    '8ay1-th-town.js', '58-isle-protos.js', '8ay7-th-xanadu-pack.js', '8ay6-th-qiblai-pack.js',   # theodiga-today: the town drawn from core/city's records (KRAND), the flattener, the packs
+    '8ay1-th-town.js', '8ay1b-th-town-doors.js', '58-isle-protos.js', '8ay7-th-xanadu-pack.js', '8ay6-th-qiblai-pack.js',   # theodiga-today: the town drawn from core/city's records (KRAND), the flattener, the packs
     '41-th-descent.js', '8ay2-th-descent.js',          # theodiga-today: the ways down from the rim, records on the drawn wall and their drawing (no rng())
     '42-th-works.js', '8ay3-th-works.js', '37c-core-rubble.js',   # theodiga-today: the works below (KRAND by index) and their drawing; core/terrain's heaps
     '43-th-arc-program.js', '43-th-arc.js', '8zz1-th-arc-host.js',   # theodiga-today: the arcology's levels as plates (hashed by AI, no rng()) and their host
+    '8zz0-th-arc-shell.js',                            # theodiga-today: the dam's inhabited parts drawn round the plan's storeys (no rng())
     '44-th-dome-today.js', '8ay4-th-dome-today.js',    # theodiga-today: the Dome as the faith keeps it (stairs, glazing: KRAND by cell, no rng())
     '45-th-life.js', '8ay5-th-life.js',                # theodiga-today: people and lamps (KRAND by place and slot, no rng())
     '46-th-town-rooms.js', '8zz2-th-town-rooms.js',    # theodiga-today: the town's interiors (the scrap set's plans, no rng())

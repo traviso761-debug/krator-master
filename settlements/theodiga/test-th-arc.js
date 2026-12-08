@@ -52,6 +52,6 @@ for(const name of Object.keys(CHECKS)){const [pass,detail]=CHECKS[name](B);T.ok(
  T.ok('the Dome\'s rooms are pavilions with their doors downstream, the big halls with their recipes ('+(bad.join('; ')||dome.length+' rooms')+')',bad.length===0,bad.join('; '));
  const neg=JSON.parse(JSON.stringify(dome[3].storeys[0]));neg.walls=[];
  T.ok('negative: a pavilion without its wall is caught',!TH_ARC.OPEN[dome[3].kind]&&!neg.walls.find(w=>w.pavilion));}
-const L=TH_ARC.levels();T.ok('the cut-away has '+L.length+' levels, 370 to 420 m',L.length>=20&&Math.abs(L[0]-370)<.01&&Math.abs(L[L.length-1]-420)<.01,L.join(' '));
+const L=TH_ARC.levels();T.ok('the cut-away has '+L.length+' levels, 368.4 (the fin heads, on their drawn slab) to 420 m',L.length>=20&&Math.abs(L[0]-368.4)<.01&&Math.abs(L[L.length-1]-420)<.01,L.join(' '));
 T.ok('the plan reruns the same',JSON.stringify(TH_ARC.buildings(AI).map(b=>b.storeys))===JSON.stringify(B.map(b=>b.storeys)));
 T.done();
