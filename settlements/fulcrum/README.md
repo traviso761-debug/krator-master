@@ -22,7 +22,8 @@ node settlements/fulcrum/tests/test-fulcrum.js            # the records, no page
 | The store | 2,031 t of grain in the granary's seven bins: ten years of this ward's bread at 165 kg a head a year, or about 60 days for a city of 75,000 (which needs six such for a year's reserve) |
 | The waters | the First Water (a trunk) and the ward canals round the ward: 11 reaches, 4 basins, at -1.4 m under the quay, bed at -3.6 m |
 | The works | quay walls to the bed, 4 bridges (`KCANAL.draw.bridge`), the landing's quay with an `et_canal_barge` and an `et_tow_scow` moored |
-| The size | about 1.67 M triangles in 122 calls, 1,414 pieces of furniture, a 3.4 MB page; every building at full detail |
+| The size | about 1.67 M triangles in 122 calls at full detail, 1,414 pieces of furniture, a 3.3 MB page |
+| Level of detail | `core/lod` (2026-12-08): 101 meshes managed in 140 chunks, applied in 0.6 s (SwiftShader). Off and on, triangles drawn: Overview 1.67 M to 0.81 M (52% fewer), A comb street 1.66 M to 1.46 M (12%), From the First Water 1.67 M to 1.53 M (8%); calls within four either way. `?lod=0` or the `l` key turns it off |
 
 ## Files
 

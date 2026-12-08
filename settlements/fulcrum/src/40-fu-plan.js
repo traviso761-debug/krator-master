@@ -97,7 +97,9 @@ var FU = (function () {
     if (rest[3]) gmap[rest[3].id] = 'dense';
   })();
   var grammarOf = function (w, c) { return gmap[c.id] || 'comb'; };
-  var F = H.infill(S, { world: WORLD, wards: [WARD], grammars: G, grammarOf: grammarOf });
+  /* the granary and the market hall face the landing: the granary's leg and the hall's front look to the quay */
+  var faceOf = function (w, c) { var g = gmap[c.id]; return (g === 'store' || g === 'market') && landings[0] ? [landings[0].x, landings[0].z] : null; };
+  var F = H.infill(S, { world: WORLD, wards: [WARD], grammars: G, grammarOf: grammarOf, faceOf: faceOf });
 
   /* the ground the page draws: the ward and 90 m round it */
   var xs = ward.poly.map(function (p) { return p[0]; }), zs = ward.poly.map(function (p) { return p[1]; });

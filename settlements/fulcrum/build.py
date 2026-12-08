@@ -32,7 +32,7 @@ CORE_TAKEN = (
     'core/shader', 'core/rand', 'core/mask', 'core/drawn', 'core/sched',
     'core/materials', 'core/tags', 'core/furnish', 'core/water', 'core/atmos',
     'core/door', 'core/walk', 'core/export', 'core/host', 'core/engine',
-    'core/space', 'core/city', 'core/modhouse',
+    'core/space', 'core/city', 'core/modhouse', 'core/lod',
 )
 
 BUILD_ID = 'fulcrum'
@@ -63,7 +63,7 @@ import matlib_pack as _mp                           # noqa: E402
 CORE_DIRS = [
     os.path.join(ROOT, 'core', *d.split('/'))
     for d in ('shader', 'rand', 'mask', 'drawn', 'sched', 'materials/record', 'tags',
-              'furnish', 'water', 'atmos', 'door', 'walk', 'walk/box')
+              'furnish', 'water', 'atmos', 'door', 'walk', 'walk/box', 'lod')
 ]
 EXPORT_FILES = ['core/export/07-core-export.js', 'core/export/09-core-export-adapters.js']
 MODHOUSE_HOST = ['11-modhouse-seed.js', '96m-modhouse-host.js']

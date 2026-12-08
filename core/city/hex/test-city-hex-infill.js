@@ -78,5 +78,14 @@ T.ok('a dense fill keeps the rules, the comb\'s middle lot left a court', okB(FB
 T.ok('a whole dense comb holds 230 people or more', FB.combs.filter(c => perComb[c.id] === 3).every(c => c.people >= 230), Math.min.apply(null, FB.combs.filter(c => perComb[c.id] === 3).map(c => c.people)));
 T.neg('a block on lots that are not its neighbours is caught', okB, (() => { const f = clone(FB), b = f.sites.find(x => x.kind === 'block'); b.x += 30; return f; })(), FB);
 T.neg('a block turned as a lot is caught', okB, (() => { const f = clone(FB), b = f.sites.find(x => x.kind === 'block'); b.ry += Math.PI / 6; return f; })(), FB);
+/* faceOf: a comb's middle piece turned to face a point (Fulcrum's granary its landing) */
+const PT = [400, -250], faces = f => f.sites.filter(s => s.kind === 'flower' || s.kind === 'big').every(s => {
+  const want = Math.atan2(PT[0] - s.x, PT[1] - s.z), d = Math.abs(Math.atan2(Math.sin(want - s.ry), Math.cos(want - s.ry)));
+  return d <= Math.PI / 6 + 1e-6; });
+const FF = fill({ faceOf: () => PT });
+T.ok('a middle piece given a point faces it, within its half step', faces(FF) && FF.sites.some(s => s.kind === 'flower') && FF.sites.some(s => s.kind === 'big'));
+T.ok('a fill with faceOf keeps the rules and moves only the middle pieces\' turns', H.fillCheck(S, FF, { dims }).length === 0 &&
+  JSON.stringify(FF.sites.map(s => s.kind === 'lot' ? s : Object.assign({}, s, { ry: 0 }))) === JSON.stringify(F.sites.map(s => s.kind === 'lot' ? s : Object.assign({}, s, { ry: 0 }))));
+T.neg('a middle piece left to the seed is caught facing away', faces, F, FF);
 T.neg('a grammar that is not given is refused', g => { try { H.infill(S, { world: 1, grammars: g, grammarOf: () => 'comb' }); return true; } catch (e) { return false; } }, { garden: G.garden }, G);
 T.done();

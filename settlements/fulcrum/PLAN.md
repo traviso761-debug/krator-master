@@ -59,11 +59,11 @@ a new `core/city` grid, drawn in chunks); Fulcrum starts from them and from `too
 
 **What the first ward's page takes so far (2026-12-08; `build.py` `CORE_TAKEN`):** `core/shader`, `core/rand`, `core/tags`, `core/space`,
 `core/mask`, `core/drawn`, `core/sched`, `core/materials`, `core/furnish`, `core/water` (`WATER.still`), `core/atmos`,
-`core/door`, `core/walk`, `core/export`, `core/host`, `core/engine`, `core/modhouse`, `core/city` (`KCITY.hex` only),
+`core/door`, `core/walk`, `core/export`, `core/host`, `core/engine`, `core/modhouse`, `core/city` (`KCITY.hex` only), `core/lod`,
 `kits/transit` and `kits/interiors`. The Eternian kit is read in place on `core/engine`, as `settlements/eternian-canal`
 reads it, not bundled as `ETK`: one page, one kit, no second copy of the engine. Owed from the table above: `core/world`,
 `core/terrain`, `WATER.flow`, `core/hall`, `kits/ancients`, `kits/forbidden-city`, `core/groundcover`, `core/ruins`,
-`kits/construction`, `kits/crops`, `core/lod`, `core/minimap`, `core/simulation`, `core/region`, `tools/asbuilt`.
+`kits/construction`, `kits/crops`, `core/minimap`, `core/simulation`, `core/region`, `tools/asbuilt`.
 
 **`KCITY.hex` is a new file in `core/city`** (it adds a fragment and edits none), written with the owner's leave
 [2026-12-08].

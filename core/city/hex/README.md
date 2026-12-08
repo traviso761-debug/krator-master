@@ -74,6 +74,11 @@ left to `court`, `quota`, `rim` and `inner`). The seed picks which three corners
 there and free (a cut comb) is left to the single lots. `fillCheck` holds a block to `FLOWER`, to its seven neighbouring
 lots and to the flower's turn. Fulcrum's `dense` combs are three comb houses (`et_mod_comb`) laid this way.
 
+`faceOf(ward, comb, kind, S)` (an option of `infill`, 2026-12-08) gives a point a comb's middle piece (a flower or a big
+piece) is to face: of the turns its kind allows (a flower's odd twelfths, a big piece's sixths) it takes the one whose front
+points nearest the point, in place of the seed's. Nothing else in the fill moves. Fulcrum turns its granary's leg and its
+market hall's front to the landing this way.
+
 ## Not written yet
 
 The steps that stamp the plan on a bound `KCITY` instance's raster (the city host's three levels). Lanes between lots

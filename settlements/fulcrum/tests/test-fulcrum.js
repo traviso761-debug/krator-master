@@ -51,7 +51,12 @@ T.ok('one suite tower on a flower, in the tower comb', byKey.et_tower_suite === 
 T.ok('the granary stands in the comb nearest the landing, the market in the next', byKey.et_mod_granary === 1 && byKey.et_market_hall === 1 &&
   F.sites.some(s => s.key === 'et_mod_granary' && s.kind === 'flower' && FU.gmap[s.comb] === 'store') && F.sites.some(s => s.key === 'et_market_hall' && FU.gmap[s.comb] === 'market'));
 { const L = FU.landings[0], g = F.sites.find(s => s.key === 'et_mod_granary'), d = F.sites.filter(s => s.kind !== 'lot').map(s => Math.hypot(s.x - L.x, s.z - L.z));
-  T.ok('no other great building stands nearer the landing than the granary', Math.hypot(g.x - L.x, g.z - L.z) <= Math.min.apply(null, d) + 1e-6, Math.hypot(g.x - L.x, g.z - L.z).toFixed(0) + ' m'); }
+  T.ok('no other great building stands nearer the landing than the granary', Math.hypot(g.x - L.x, g.z - L.z) <= Math.min.apply(null, d) + 1e-6, Math.hypot(g.x - L.x, g.z - L.z).toFixed(0) + ' m');
+  /* the granary's leg (its front, along [sin ry, cos ry]) and the market hall's front look to the landing, within half a step of their turns */
+  const off = s => { const w = Math.atan2(L.x - s.x, L.z - s.z); return Math.abs(Math.atan2(Math.sin(w - s.ry), Math.cos(w - s.ry))); };
+  const mk = F.sites.find(s => s.key === 'et_market_hall');
+  T.ok('the granary and the market hall face the landing', off(g) <= Math.PI / 6 + 1e-6 && off(mk) <= Math.PI / 6 + 1e-6,
+    (off(g) * 180 / Math.PI).toFixed(0) + ' and ' + (off(mk) * 180 / Math.PI).toFixed(0) + ' degrees off'); }
 T.ok('hexagonal houses and comb houses are most of the ward', (byKey.et_hex_house + (byKey.et_hex_hut || 0) + (byKey.et_mod_comb || 0)) / F.sites.length > 0.5, JSON.stringify(byKey));
 T.ok('every trade piece is the hexagonal variant', F.sites.filter(s => /et_(bakehouse|brewhouse|weaver|smithy|shophouse)/.test(s.key)).every(s => s.v === 1));
 T.ok('every piece is one the kit defines', F.sites.every(s => DIMS[s.key]), F.sites.filter(s => !DIMS[s.key]).map(s => s.key).join(' '));

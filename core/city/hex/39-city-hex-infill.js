@@ -6,7 +6,9 @@
 
      KCITY.hex.infill(S, o) -> F     the fill of a plan's lots (format 'krator-hex-fill')
        o  {world (the seed), wards ([ward ids]: default every ward), grammars ({name: G}), grammarOf (function (ward,
-           comb, S) -> a grammar's name; default 'comb')}
+           comb, S) -> a grammar's name; default 'comb'), faceOf (function (ward, comb, kind, S) -> [x, z] or null:
+           a point a comb's flower or big piece is to face; it takes the turn of those its kind allows (a flower's odd
+           twelfths, a big piece's sixths) whose front points nearest it, in place of the seed's)}
           A strip (a comb a corridor cut below minLots) has no lot records: its rows and quays are the city's to lay
           along the water, not this pass's
        G  a grammar: what a comb of 37 lots holds
@@ -98,11 +100,18 @@
         uses[st.use] = (uses[st.use] || 0) + 1; keys[st.key] = (keys[st.key] || 0) + 1;
       };
       var mid = function (n) { var a = []; for (var s = 0; s < n; s++) a.push(bySlot[s]); return a; };
-      /* the middle: a big piece on nineteen lots, or a flower on seven, or the court */
-      if (g.big && has(19)) put(g.big, 'big', bySlot[0], mid(19), Math.floor(u(SALT.turn, 0) * 6) * PI / 3);
+      /* the middle: a big piece on nineteen lots, or a flower on seven, or the court. Its turn is the seed's, or the one
+         facing o.faceOf's point */
+      var midTurn = function (kind, base) {
+        var pt = o.faceOf ? o.faceOf(W, C, kind, S) : null;
+        if (!pt) return base + Math.floor(u(SALT.turn, 0) * 6) * PI / 3;
+        var k = Math.round((Math.atan2(pt[0] - cc[0], pt[1] - cc[1]) - base) / (PI / 3));
+        return base + (((k % 6) + 6) % 6) * PI / 3;
+      };
+      if (g.big && has(19)) put(g.big, 'big', bySlot[0], mid(19), midTurn('big', 0));
       else {
         var fl = g.flower && has(7) ? pick(g.flower, u(SALT.flower, 0)) : null;
-        if (fl) put(fl, 'flower', bySlot[0], mid(7), PI / 6 + Math.floor(u(SALT.turn, 0) * 6) * PI / 3);
+        if (fl) put(fl, 'flower', bySlot[0], mid(7), midTurn('flower', PI / 6));
         else if (bySlot[0]) { var ct = pick(g.court, u(SALT.court, 0)); if (ct) put(ct, 'lot', bySlot[0], [bySlot[0]], Math.floor(u(SALT.turn, 0) * 6) * PI / 3); else taken[0] = 2; }
       }
       /* the blocks: up to three pieces of seven lots each, on alternate corners of the second ring (a trefoil round the
