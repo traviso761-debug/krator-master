@@ -529,7 +529,10 @@ ELSEWHERE = {'biomes/throne': 'gallery/build_throne.py',
              # the Voth catalog (voth-catalog) shares the folder and stays in the parts
              'settlements/voth/dist/voth-city.html': 'settlements/voth/build.py',
              # the Isle Demo: about 84 MB with its packs, its own artifact since the live I-S index was edited in place
-             'openworld/isle-demo': 'openworld/isle-demo/build.py'}
+             'openworld/isle-demo': 'openworld/isle-demo/build.py',
+             # the Hubs: Hub 01 and Hub 02 with the Ancient Mines, about 29 MB with the kit's pack and the robots' pieces
+             # (<page>-kchar/); Krator Worlds G-H, where they sort, was at 229 MiB (2026-12-08). Pages, not a build folder
+             'kits/ancients/dist/hub01.html': 'gallery/build_hubs.py', 'kits/ancients/dist/hub02.html': 'gallery/build_hubs.py'}
 # Pages a build's own build.py does not write: made by another command in the build's folder, before the page is
 # copied. Girder Hero is too big for the gallery as build_hero.py writes it (20.5 MB, over 16 MB a file), so the
 # gallery takes the --slim one, written outside the committed pages (hero/dist/ is not committed).
@@ -537,6 +540,17 @@ ELSEWHERE = {'biomes/throne': 'gallery/build_throne.py',
 # under its letter in its section like any other and opens the build's artifact (href) instead of a page in worlds/.
 # section, slug, name, blurb, the artifact, the build's files that make up its size (globs under the build folder, or
 # under the page's folder when the key is a page: Voth's page and its pack, dist/voth-city.tex.voth.js)
+# the Hubs (gallery/build_hubs.py makes their site): slug, name, blurb
+HUBS = [
+    ('hub01', 'Hub 01',
+     "A robot hub of the Ancients in a vast open-pit mine: a works tower rising out of the pit, buttress legs, bridges "
+     "and the collar round the rim, the concentrator, tank farm, domes and hangars, and the robot hamlets at the resource "
+     "nodes, worked by walking robots. Two states: running, and abandoned."),
+    ('hub02', 'Hub 02 and the Ancient Mines',
+     "Hub 01's sister hub and the Ancient Mines, joined by the Line's tunnels, both gone through by fire: the tower "
+     "broken at 150 m, stacks, bridges and the collar fallen, hangars open on charred hulls, the mines' pit drowned "
+     "under their fallen headframes, and the worker robots lying dead where they worked."),
+]
 THRONE_URL = 'https://claude.ai/artifact/TJaH7TYHoZf4p56C1i5xcX'   # the Throne Stations (gallery/README.md)
 LINKED = {
     'kits/eternian': ('kit', 'eternian', 'Eternian Kit',
@@ -557,6 +571,11 @@ LINKED = {
     'openworld/isle-demo': ('world', 'isle-demo', 'Isle Demo (open world)',
                             next(e[4] for e in ENTRIES if e[1] == 'isle-demo') + ' Its own artifact.',
                             'https://claude.ai/artifact/8Gwe3uUG9Ex86Mp3YbHXEM', ['dist/isle-demo.html', 'dist/isle-demo.tex.*.js']),
+    # the Hubs' artifact (gallery/build_hubs.py): a card for each page, both opening it
+    **{'kits/ancients/dist/%s.html' % slug: ('arcology', slug, name, blurb + ' Its own artifact (the Hubs).',
+                                             'https://claude.ai/artifact/BPEm1ScRgyh9s5Q37dRJbC',
+                                             ['%s.html' % slug, 'ancients.tex.ancients.js', '%s-kchar/*' % slug])
+       for slug, name, blurb in HUBS},
 }
 
 MADE = {}   # Girder Hero's --slim page lived here until its page was retired to archive/girder-hero (2026-11-10)

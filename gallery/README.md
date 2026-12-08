@@ -5,6 +5,17 @@ The shareable gallery of every built world, in twenty-two parts (below); it star
 Eight parts are shared as anyone-with-the-link (the first four world parts, Krator Biomes A–C to K–O, Krator Objects); the other
 fourteen are private until the owner shares them from their Share menus.
 
+## The Hubs: their own artifact (2026-12-08)
+
+Hub 01 (`kits/ancients` target `hub01`) and Hub 02 with the Ancient Mines (target `hub02`) are published as their own
+artifact, **Krator Worlds: the Hubs**, https://claude.ai/artifact/BPEm1ScRgyh9s5Q37dRJbC (private until the owner shares
+it). They sort into Krator Worlds G–H, which was at 228.8 MiB; the two are about 29 MB (the pages, the kit's pack
+`ancients.tex.ancients.js`, and the robots' pieces in `hub01-kchar/` and `hub02-kchar/`), past the 256 MiB a version.
+So G–H's live index got a card for each under Arcologies, both opening the Hubs (`LINKED`; G–H version 1796720062-fb4d,
+an edit in place, its files unchanged), and `ELSEWHERE` keeps the two pages out of the parts. To update it:
+`python3 build.py` in `kits/ancients`, `python3 gallery/build_hubs.py` (writes `gallery/hubs-site/`, git-ignored), then
+`publish_files` the folder to that URL. The card text is `HUBS` in `build_gallery.py`.
+
 ## Twenty-two artifacts: Stage 8 + the godot-unity merge (2026-12-04)
 
 Republished from `main` 10d0792fd (Stage 8 plus the godot-unity merge; the owner's "yes" in the Integration 2 session,
