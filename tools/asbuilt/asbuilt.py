@@ -49,7 +49,7 @@ def reach(info, results):
     for _, R in results:
         for rr in R['rooms']:
             for f in rr['findings']:
-                if f['kind'] == 'door' and f.get('sub') in ('not opened', 'into a wall'):
+                if f['kind'] == 'door' and f.get('sub') in ('not opened', 'into a wall', 'barred by decoration'):
                     bad.add((rr['id'], f.get('id')))
     adj = {i: set() for i in rooms}
     starts = set()
@@ -522,7 +522,7 @@ def report(out, info, results, sheets, allf, prep, a, page):
 # The real-fault kinds, counted per page: a door not cut or running into a wall, a piece over a void, a floor not where its
 # record is, a room no entrance reaches, an unfurnished or a sparse room. The noisier readings (shell inside, taller, shorter,
 # unclaimed volume, overlap) are reported, never gated.
-GATED = {('door', 'not opened'), ('door', 'into a wall'), ('door', 'onto no room'), ('door', 'wrong room'), ('piece', 'over a void'),
+GATED = {('door', 'not opened'), ('door', 'into a wall'), ('door', 'barred by decoration'), ('door', 'onto no room'), ('door', 'wrong room'), ('piece', 'over a void'),
          ('height', 'floor'), ('reach', None), ('unfurnished', None), ('sparse', None)}
 
 

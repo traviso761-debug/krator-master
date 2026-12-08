@@ -104,6 +104,14 @@ T.neg('a named door leaf in its gap is a closed door, not a wall (K5)',
     KIT => doorFindings(probe(S, {KIT})).length === 0, {meshes: {}}, {meshes: {anLeaf: L}});
 }
 
+/* 4b: N1: a dado band (userData.decor) run across a cut doorway is decoration barring it, not an uncut wall */
+{
+  const dado = decor => { const m = box(3.9, 3.96, .61, 1.05, -.2, 4.2, 'panels'); if (decor) m.userData.decor = true; return m; };
+  T.neg('a dado across a doorway reads barred by decoration, not "not opened" (N1)',
+    decor => { const S = room(); S.add(dado(decor)); const D = doorFindings(probe(S)); return D.length === 1 && D[0].sub === 'barred by decoration'; },
+    false, true);
+}
+
 /* 5: Voth: furniture known only by its own userData.kind under an interior group (the tag flags read parent last) */
 {
   globalThis.ASBUILT_ADAPTER = null; vm.runInThisContext(ADAPTER('voth.js'), {filename: 'voth.js'});

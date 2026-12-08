@@ -25,7 +25,9 @@
 // pictures only).
 (function(){'use strict';
 const AB=window.ASBUILT={};
-const KIND={arch:1,shell:2,ground:4},ALL=7,WALLS=3;
+/* decor (N1): wall-run decoration (dados, skirting, panels: a mesh with userData.decor, or an adapter's 'decor'), never a wall
+   and never a floor; a doorway it crosses reads "barred by decoration" (Voth's dado band, never gapped at its 5,083 doors) */
+const KIND={arch:1,shell:2,ground:4,decor:8},ALL=7,WALLS=3;
 let T=null;          // the index: {tri Float32Array (9 a triangle), kind Uint8Array, n, x0, z0, cs, nx, nz, start, items, stamp}
 let ROOMS=null,RG=null,UNITS=null,A=null;
 const R2=v=>Math.round(v*100)/100;
@@ -82,7 +84,7 @@ let DIAG=null;AB.index=function(roi,cs){try{return index0(roi,cs);}catch(e){cons
 function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};AB.leafMeshes=0;const t0=performance.now();scene.updateMatrixWorld(true);
  const box=new THREE.Box3(new THREE.Vector3(roi.x0,-1e5,roi.z0),new THREE.Vector3(roi.x1,1e5,roi.z1)),meshes=[],byKind={};
  scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;const f=flags(o);if(f._hidden&&!A.indexHidden)return;
-  if(isLeaf(o,f)){AB.leafMeshes++;return;}const k=A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+  if(isLeaf(o,f)){AB.leafMeshes++;return;}const k=f.decor?'decor':A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
    if(!o.isInstancedMesh){const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(!bb.intersectsBox(box))return;meshes.push([o,KIND[k],null]);return;}
    /* an instanced mesh: only its instances whose bounds meet the region (a city's instanced kit, all of it, ran Voth's index out of memory) */
    const L=[],IM0=new THREE.Matrix4(),W=new THREE.Matrix4(),bb=new THREE.Box3();for(let q=0;q<o.count;q++){o.getMatrixAt(q,IM0);W.multiplyMatrices(o.matrixWorld,IM0);
@@ -247,6 +249,8 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
   const sx=d.x-nx*.6,sz=d.z-nz*.6,want=.6+gap+(d.out?1.2:.6),h=cast(sx,yy,sz,nx,0,nz,want+.01,WALLS);
   if(h&&h.t<.75){F.push(Object.assign({kind:'door',sub:'not opened',y:R2(y0),text:'the doorway '+d.id+' is not cut in the drawn wall ('+what(h)+', '+R2(h.t-.6)+' m from the record\'s door line)'},o));return;}
   if(h){F.push(Object.assign({kind:'door',sub:'into a wall',y:R2(y0),text:'the doorway '+d.id+' runs into '+what(h)+' '+R2(h.t-.6)+' m beyond its own wall line'+(gap?' (the gap to '+d.to+' is '+R2(gap)+' m)':'')},o));return;}
+  {const hd=cast(sx,yy,sz,nx,0,nz,want+.01,KIND.decor);
+   if(hd){F.push(Object.assign({kind:'door',sub:'barred by decoration',y:R2(y0),text:'the doorway '+d.id+' is cut, but '+what(hd)+' runs across it '+R2(hd.t-.6)+' m from the record\'s door line'},o));return;}}
   const fx=d.x+nx*(gap+.6),fz=d.z+nz*(gap+.6),cl=claims(fx,yy,fz).filter(q=>q!==r);
   if(!d.out){if(!cl.length)F.push(Object.assign({kind:'door',sub:'onto no room',y:R2(y0),text:'the doorway '+d.id+' comes out on no room (the record says '+d.to+')'},o));
    else if(!cl.some(q=>q.id===d.to))F.push(Object.assign({kind:'door',sub:'wrong room',y:R2(y0),text:'the doorway '+d.id+' comes out in '+cl[0].id+', not '+d.to},o));}
