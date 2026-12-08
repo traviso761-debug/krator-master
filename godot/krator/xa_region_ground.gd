@@ -468,6 +468,9 @@ func _sheet_index() -> void:
 
 
 func _lake(parent: Node3D, L: Dictionary) -> void:
+	if L.has("clip"):
+		_lake_clipped(parent, L)
+		return
 	_sheet_index()
 	var key := str(_sheet_of.get(str(L.get("id", "")), ""))
 	if key == "":
@@ -481,6 +484,100 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 		parent.add_child(stub)
 		return
 	_lake_sheet(parent, key, rows)
+
+
+## whether a clipped laguna leaves (x, z) out (add_laguna's clip)
+static func _clipped_out(L: Dictionary, x: float, z: float, slack: float = 0.0) -> bool:
+	if not L.has("clip"):
+		return false
+	return _clip_f(L["clip"], Vector2(x, z)) > slack
+
+
+## the clip's signed distance down its way past the edge at (x, z): the clip is [c, d, w_max] (a line) or [c, d, n, profile]
+## (profile: a PackedVector2Array of (|u|, w_edge), |u| rising; an arch's edge, the end values held past its ends)
+static func _clip_f(K: Array, p: Vector2) -> float:
+	var q := p - (K[0] as Vector2)
+	var w := q.dot(K[1] as Vector2)
+	if K.size() == 3:
+		return w - float(K[2])
+	var au := absf(q.dot(K[2] as Vector2))
+	var P: PackedVector2Array = K[3]
+	if au <= P[0].x:
+		return w - P[0].y
+	for k in range(1, P.size()):
+		if au <= P[k].x:
+			return w - lerpf(P[k - 1].y, P[k].y, (au - P[k - 1].x) / maxf(P[k].x - P[k - 1].x, 1e-6))
+	return w - P[P.size() - 1].y
+
+
+func lake_at(x: float, z: float) -> Dictionary:
+	var L := super.lake_at(x, z)
+	if not L.is_empty() and _clipped_out(L, x, z):
+		return {}
+	return L
+
+
+## a clipped laguna: its box's cells (LAGUNA_CELL), each cut exactly at the line (whole cells past it drew a band of water out
+## of the dam's downstream face); the ground above the level hides the rest, as for any laguna
+const LAGUNA_CELL := 24.0
+
+
+func _lake_clipped(parent: Node3D, L: Dictionary) -> void:
+	var b: Array = L["box"]
+	var x0 := float(b[0])
+	var z0 := float(b[1])
+	var nx := int(ceil((float(b[2]) - x0) / LAGUNA_CELL))
+	var nz := int(ceil((float(b[3]) - z0) / LAGUNA_CELL))
+	var cxm := x0 + nx * LAGUNA_CELL * 0.5
+	var czm := z0 + nz * LAGUNA_CELL * 0.5
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV := PackedVector2Array()
+	var K: Array = L["clip"]
+	for j in nz:
+		for i in nx:
+			# the cell's square cut where the clip's distance crosses 0 (Sutherland-Hodgman on _clip_f, exact for a line, within a
+			# cell's chord of an arch's profile), its polygon fanned; wound clockwise seen from
+			# above ((0,0),(1,0),(1,1) in (x, z), as the sheets: they face up)
+			var poly := PackedVector2Array()
+			var sq := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+			for e in 4:
+				var a: Vector2 = Vector2(x0, z0) + (Vector2(i, j) + (sq[e] as Vector2)) * LAGUNA_CELL
+				var bq: Vector2 = Vector2(x0, z0) + (Vector2(i, j) + (sq[(e + 1) % 4] as Vector2)) * LAGUNA_CELL
+				var da := _clip_f(K, a)
+				var db := _clip_f(K, bq)
+				if da <= 0.0:
+					poly.append(a)
+				if (da <= 0.0) != (db <= 0.0):
+					poly.append(a + (bq - a) * (da / (da - db)))
+			if poly.size() < 3:
+				continue
+			for t in range(1, poly.size() - 1):
+				for pv: Vector2 in [poly[0], poly[t], poly[t + 1]]:
+					V.append(Vector3(pv.x - cxm, 0.0, pv.y - czm))
+					N.append(Vector3.UP)
+					UV.append(pv / 64.0)
+	if V.is_empty():
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = UV
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mat := ShaderMaterial.new()
+	mat.shader = STILL_SHADER
+	mat.set_shader_parameter("colour", lake_colour)
+	mat.set_shader_parameter("roughness", 0.05)
+	var mi := MeshInstance3D.new()
+	mi.name = str(L.get("id", "Laguna"))
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(cxm, float(L["level"]), czm)
+	parent.add_child(mi)
+	stats["lakes"] = int(stats.get("lakes", 0)) + 1
 
 
 ## one lake's sheet (the header above): a mesh of the flooded cells at the level, under the lake's first row's name
@@ -606,8 +703,13 @@ func _lake_sheet(parent: Node3D, key: String, rows: Array) -> void:
 
 
 ## the reservoir: a laguna at a level over an axis-aligned box (the page's own lake fills its canyon)
-func add_laguna(id: String, level: float, box: Array) -> void:
+## a laguna over `box` at `level`; `clip` keeps it upstream of an edge, in lake_at and in its drawing: [c, d, w_max] (a point, a
+## unit way and a distance: (p - c) . d <= w_max) or [c, d, n, profile] (the edge's w by |(p - c) . n|, _clip_f; Theodiga's
+## reservoir: up to the arch dam's face, never on the floor below it)
+func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	var L := {"id": id, "level": level, "box": box, "x": (float(box[0]) + float(box[2])) * 0.5, "z": (float(box[1]) + float(box[3])) * 0.5}
+	if clip.size() == 3 or clip.size() == 4:
+		L["clip"] = clip
 	var li := region_lakes.size()
 	region_lakes.append(L)
 	for cj in range(int(floor(float(box[1]) / 2000.0)), int(floor(float(box[3]) / 2000.0)) + 1):

@@ -10,8 +10,10 @@ extends SceneTree
 ##   - the canyon opens into the gorge: past the block's ends no sheer step along the gorge or across it where the ground is
 ##     changed (negatives: the cut ended square 60 m out has walls facing down the gorge; inside the block the walls behind
 ##     the faces are sheer, and the check sees them);
-##   - the page's lake stands over the reservoir's laguna, which is Lake Erehwon's level up the arm, and no reservoir below the
-##     dam (negative: the floor below the dam lies under the reservoir's level, so a box reaching it would drown it);
+##   - one water: the page's lake removed, the reservoir (Lake Erehwon's level up the arm) reaching the dam's face and clipped
+##     there, none below the dam (negatives: past the clip its box reaches ground under the level; the floor below the dam lies
+##     under the level, so a box reaching it would drown it); the page's pool at the foot in the lakes' material (negative: the
+##     page's own colour is off it);
 ##   - the region's Ālph stops in the block, runs again below it;
 ##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
 ##     short of them)
@@ -212,8 +214,59 @@ func _process(_dt: float) -> bool:
 		for w_v: Variant in ((J["water"] as Dictionary)["surfaces"] as Array):
 			if str((w_v as Dictionary).get("kind")) == "still" and float((w_v as Dictionary).get("level", 0)) > 100.0:
 				page_lake = b + float(w_v["level"]) * XaRegion.DAM_S
-	ok("the page's lake stands just over the reservoir (no two planes at one height)", page_lake > XaDam.LAKE + 0.05 and page_lake < XaDam.LAKE + 0.5,
-		"%.2f over %.2f" % [page_lake, XaDam.LAKE])
+	ok("the page's lake (%.2f) is the reservoir's: its plane removed, one water at the sill" % page_lake,
+		str(W.get_meta("dam_lake_removed", "")) != "" and absf(page_lake - XaDam.LAKE) < 0.5, "removed %s" % str(W.get_meta("dam_lake_removed", "-")))
+	# the reservoir runs on to the page's lake's edge, in the canyon, and is clipped there: not on the floor below the dam
+	var edge: PackedVector2Array = XaDam.lake_edge()
+	var at_face := c + d * (edge[0].y - 10.0)
+	# the band: at the arch's crown between its face and the abutments' line, under the level (a straight clip's water)
+	var n_band := 0
+	var wet_band := 0
+	for uq in range(-160, 161, 20):
+		var eu := edge[edge.size() - 1].y
+		for k in range(1, edge.size()):
+			if absf(uq) <= edge[k].x:
+				eu = lerpf(edge[k - 1].y, edge[k].y, (absf(uq) - edge[k - 1].x) / (edge[k].x - edge[k - 1].x))
+				break
+		for wq in range(int(ceil(eu)) + 3, int(XaDam.LAKE_EDGE * XaRegion.DAM_S), 6):
+			var pb := c + n * float(uq) + d * float(wq)
+			if float(region.call("height_at", pb.x, pb.y)) >= XaDam.LAKE:
+				continue
+			n_band += 1
+			var Lw: Dictionary = region.call("lake_at", pb.x, pb.y)
+			if not Lw.is_empty():
+				wet_band += 1
+				if wet_band <= 3:
+					print("    wet: u %d w %d %s" % [uq, wq, str(Lw.get("id"))])
+	ok("the reservoir stops at the arch's face (no water between the crown and the abutments' line)", wet_band == 0 and edge.size() >= 5,
+		"%d of %d wet; edge %.1f at the crown, %.1f at |u| %.0f" % [wet_band, n_band, edge[0].y, edge[edge.size() - 1].y, edge[edge.size() - 1].x])
+	ok("  negative: that zone lies under the level and short of a straight clip (it would be water)", n_band >= 10 and edge[0].y < XaDam.LAKE_EDGE * XaRegion.DAM_S - 50.0,
+		"%d points" % n_band)
+	var at_side := c + n * 200.0 + d * (XaRegion.DAM_W0 + 30.0)
+	var below_d := c + d * 160.0
+	var Lf: Dictionary = region.call("lake_at", at_face.x, at_face.y)
+	var Ls: Dictionary = region.call("lake_at", at_side.x, at_side.y)
+	var Lb: Dictionary = region.call("lake_at", below_d.x, below_d.y)
+	ok("the reservoir reaches the dam's face and the canyon's sides, and stops at the dam (none 160 m below the axis)",
+		not Lf.is_empty() and not Ls.is_empty() and Lb.is_empty(), "face %s, side %s, below %s" % [not Lf.is_empty(), not Ls.is_empty(), not Lb.is_empty()])
+	# past the clip (the page's lake's edge) inside the reservoir's box and under its level: dry; the negative, such points exist
+	# (unclipped, the box would draw water there, toward the floor below the dam)
+	var Lraw: Dictionary = (region.get("region_lakes") as Array).filter(func(x): return str(x["id"]) == "xd.theodiga.reservoir")[0]
+	var bxr: Array = Lraw["box"]
+	var n_past := 0
+	var wet_past := 0
+	for wq in range(int(XaDam.LAKE_EDGE * XaRegion.DAM_S) + 2, 200, 6):
+		for uq in range(-260, 261, 20):
+			var pq := c + n * float(uq) + d * float(wq)
+			if pq.x < float(bxr[0]) or pq.x > float(bxr[2]) or pq.y < float(bxr[1]) or pq.y > float(bxr[3]):
+				continue
+			if float(region.call("height_at", pq.x, pq.y)) >= XaDam.LAKE:
+				continue
+			n_past += 1
+			if not (region.call("lake_at", pq.x, pq.y) as Dictionary).is_empty():
+				wet_past += 1
+	ok("  and past the clip inside its box no water", wet_past == 0, "%d of %d" % [wet_past, n_past])
+	ok("  negative: past the clip the box reaches ground under the level (unclipped it would be water)", n_past >= 5, "%d points" % n_past)
 	var up := c + d * -1500.0
 	var Lu: Dictionary = region.call("lake_at", up.x, up.y)
 	var gu := float(region.call("height_at", up.x, up.y))
@@ -261,6 +314,28 @@ func _process(_dt: float) -> bool:
 		"removed %s; the wall u %.0f..%.0f (floor to %.0f); %d of %d end vertices over the ground" % [str(removed), umin, umax, XaRegion.DAM_UI, hang, nend])
 	var half_old := maxf(-umin, umax) * 0.5 / XaRegion.DAM_S
 	ok("  negative: at the old 0.5 the dam stops short of the walls", half_old < XaRegion.DAM_UI, "half-width %.0f m" % half_old)
+
+	# the page's still water as the region's lakes: each takes the lake colour and roughness and stands under the region's water
+	# node (where the wind pass roughens the lakes); the negative, the page's own colour, the shader's default green, is off it
+	var matched: Array = W.get_meta("dam_water_matched", [])
+	var wn: Node3D = region.get("water_node")
+	var lc: Variant = region.get("lake_colour")
+	var lcv: Vector3 = Vector3(lc.r, lc.g, lc.b) if lc is Color else (lc as Vector3)
+	var bad_w := 0
+	for nm_w: Variant in matched:
+		var mw := wn.get_node_or_null(NodePath(str(nm_w))) as MeshInstance3D
+		var sm := (mw.material_override as ShaderMaterial) if mw != null else null
+		if sm == null:
+			bad_w += 1
+			continue
+		var cv: Variant = sm.get_shader_parameter("colour")
+		var cc := Vector3(cv.r, cv.g, cv.b) if cv is Color else (cv as Vector3)
+		if cc.distance_to(lcv) > 1e-4 or absf(float(sm.get_shader_parameter("roughness")) - 0.05) > 1e-6:
+			bad_w += 1
+	ok("the page's still water drawn as the region's lakes (their colour and roughness, under the region's water node)",
+		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
+	var page_col := Vector3(0.018, 0.058, 0.05)
+	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
 	print("%d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true
