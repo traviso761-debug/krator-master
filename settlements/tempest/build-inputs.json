@@ -98,7 +98,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
+    "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -327,11 +327,9 @@
     "kits/xanadu/src/88m-xa-beast-stable.js": "20d5c5aa6f952ea0c9956a18c8cc42f55d4f2802ae71e624d00653c49ad4676e",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
-    "settlements/tempest/KNOWN_ISSUES.md": "8810ca7502c77bda9120c6604d55047178cdb779a54364e2db5aae8430381a48",
+    "settlements/tempest/KNOWN_ISSUES.md": "bdf1f71331172ca34ff82604fbd8f3c431e933fc944c1a1ba05c2ce557a6cdbe",
     "settlements/tempest/PORT.md": "bfc7351f6ff1aae25eb45aeb0a7a79b0db6a0d80de6acc20f0631726c7d9bd93",
     "settlements/tempest/build.py": "e3d1c954d05f435617dd9a34d80f0a04e657182367ac590847c6cb29948e53cb",
-    "settlements/tempest/gen/69t-tp-ground.js": "913bc9efc722f3654bfc061ec2480f8a625abc232ac5f9eb9fb391957c2187f4",
-    "settlements/tempest/gen/69u-tp-fauna.js": "6f31c55af328f19122571bafcbf22fe968019f249286609bc2065d85a46cae58",
     "settlements/tempest/kit.json": "57e116db5e1e24e2818c8e4a896a00d4aeae596075d3f5da189ecab16a1bac7b",
     "settlements/tempest/src/80t-tp-plan-data.js": "ca4d1077ade19d74afd26e4f9a018bc1ecd1c65d17d349348e1d0c476004bb8a",
     "settlements/tempest/src/80u-tp-house.js": "ef4b398520566bd29b3e46c44cc4b0e7f2d6f5ce29376101689846fbb185bd32",
@@ -544,6 +542,7 @@
     "tools/scale-model/model/data/h.png": "d983af130f94db60977957d30b04c491bcdbfa894d59ff36212f56fd46aea8ab",
     "tools/scale-model/model/data/rivers.json": "d298580f52d3901169fdfcf4825ffbfc7e9d6992b977f8858507b18f95f42b46",
     "tools/scale_ground.py": "05f894553bb5f0a0cd5d41b2928da54a10e62423d022eb22583f2938bcd97948",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -558,7 +557,7 @@
     "kits/fauna": "9787d879cae545b86c8c1d89085727ca3a163c72c7e5f90a5aa07c47e6f9bced",
     "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/tempest": "d91b4be7379a0521457e2c0d32492e2a02ccc7df848e53c5fe6866e1f07383c7",
+    "settlements/tempest": "8b191c32ff2822c2aedb7bb334a1cfe996169615e3166432004a898992c3052b",
     "settlements/tempest/src": "a7d456b800538bfc379f5faac67a291b427c61acedc861000897236758939353",
     "settlements/tempest/targets": "3fb24450c61c25327fd6dbc1eda0b7763635d6086d73895c6de89015e0346e7f",
     "settlements/tempest/targets/house": "797d3781d45b50df726dbcca63f96ce558a45b0224bee6e0f9e5902d2149d937",
@@ -574,28 +573,32 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/tempest/build-manifest-house.json": "727db93adea6798012875c3ca4c72766d4ab08fd27843eff9593dd5bad27755b",
-    "settlements/tempest/build-manifest-states.json": "eb5e34a52c368bfc9f303990c8ee4f581182523da24d1b4b8b0a22a5bcd8aa44",
-    "settlements/tempest/dist/tempest-states.html": "4dda01b418308e747ac406f82c8cf8fedf3f325a13add36dd65b01cfd836866c",
+    "settlements/tempest/build-manifest-house.json": "5e9967649b204d410fa53f9f3b9ed018d83ca15e52a32a3cfd4466291fdba9d5",
+    "settlements/tempest/build-manifest-states.json": "caf71f25d86248ce531b0c44d3aed9916f7dbb8bb59ac999f921f8f99d8fa603",
+    "settlements/tempest/dist/tempest-states.html": "c45cddc22bfa84e6f175d0625892683a747e8a4370a9637cd3c2d9c5701363d1",
     "settlements/tempest/dist/tempest-states.tex.qiblai.js": "c02cea6365ce578c871214bb1fd7b68b9103b54398b3a35c98140d0f7806059a",
     "settlements/tempest/dist/tempest-states.tex.xanadu-2.js": "3ca5bcc208fc31fca47ef5abbdd1da65de564a469e142076a9ac1053dfb04b8a",
     "settlements/tempest/dist/tempest-states.tex.xanadu.js": "4948c21977d5c6b9109d6be0f0237808ca3ce5d4bc6d90cc9e5079e642e49ab6",
-    "settlements/tempest/dist/tempest.html": "6b3917a0b9bc92267e54b96bc32dddde233f2dc6201b79384161d6cf0658326c",
+    "settlements/tempest/dist/tempest.html": "b18ecaf4519b29771cc52f0d3f79535f9a6536d7e289e15efe01488b137c13e8",
     "settlements/tempest/dist/tempest.tex.qiblai.js": "89eb0961665dba7f3cbf9c0309e2ab05ce00a7fcb723a357c94350b32ade6a02",
     "settlements/tempest/dist/tempest.tex.xanadu-2.js": "4d7bdedd09784f5fd32a4aae8925bd5d6082092c20996957c64bb6a016b6859e",
-    "settlements/tempest/dist/tempest.tex.xanadu.js": "9575ffa5c94be801382f1e7df6fadbc3e0e80533696826997069c0964630d809"
+    "settlements/tempest/dist/tempest.tex.xanadu.js": "9575ffa5c94be801382f1e7df6fadbc3e0e80533696826997069c0964630d809",
+    "settlements/tempest/gen/69t-tp-ground.js": "913bc9efc722f3654bfc061ec2480f8a625abc232ac5f9eb9fb391957c2187f4",
+    "settlements/tempest/gen/69u-tp-fauna.js": "6f31c55af328f19122571bafcbf22fe968019f249286609bc2065d85a46cae58"
    },
    "outputs_raw": {
-    "settlements/tempest/build-manifest-house.json": "727db93adea6798012875c3ca4c72766d4ab08fd27843eff9593dd5bad27755b",
-    "settlements/tempest/build-manifest-states.json": "eb5e34a52c368bfc9f303990c8ee4f581182523da24d1b4b8b0a22a5bcd8aa44",
-    "settlements/tempest/dist/tempest-states.html": "4dda01b418308e747ac406f82c8cf8fedf3f325a13add36dd65b01cfd836866c",
+    "settlements/tempest/build-manifest-house.json": "5e9967649b204d410fa53f9f3b9ed018d83ca15e52a32a3cfd4466291fdba9d5",
+    "settlements/tempest/build-manifest-states.json": "caf71f25d86248ce531b0c44d3aed9916f7dbb8bb59ac999f921f8f99d8fa603",
+    "settlements/tempest/dist/tempest-states.html": "c45cddc22bfa84e6f175d0625892683a747e8a4370a9637cd3c2d9c5701363d1",
     "settlements/tempest/dist/tempest-states.tex.qiblai.js": "c02cea6365ce578c871214bb1fd7b68b9103b54398b3a35c98140d0f7806059a",
     "settlements/tempest/dist/tempest-states.tex.xanadu-2.js": "3ca5bcc208fc31fca47ef5abbdd1da65de564a469e142076a9ac1053dfb04b8a",
     "settlements/tempest/dist/tempest-states.tex.xanadu.js": "4948c21977d5c6b9109d6be0f0237808ca3ce5d4bc6d90cc9e5079e642e49ab6",
-    "settlements/tempest/dist/tempest.html": "6b3917a0b9bc92267e54b96bc32dddde233f2dc6201b79384161d6cf0658326c",
+    "settlements/tempest/dist/tempest.html": "b18ecaf4519b29771cc52f0d3f79535f9a6536d7e289e15efe01488b137c13e8",
     "settlements/tempest/dist/tempest.tex.qiblai.js": "89eb0961665dba7f3cbf9c0309e2ab05ce00a7fcb723a357c94350b32ade6a02",
     "settlements/tempest/dist/tempest.tex.xanadu-2.js": "4d7bdedd09784f5fd32a4aae8925bd5d6082092c20996957c64bb6a016b6859e",
-    "settlements/tempest/dist/tempest.tex.xanadu.js": "9575ffa5c94be801382f1e7df6fadbc3e0e80533696826997069c0964630d809"
+    "settlements/tempest/dist/tempest.tex.xanadu.js": "9575ffa5c94be801382f1e7df6fadbc3e0e80533696826997069c0964630d809",
+    "settlements/tempest/gen/69t-tp-ground.js": "913bc9efc722f3654bfc061ec2480f8a625abc232ac5f9eb9fb391957c2187f4",
+    "settlements/tempest/gen/69u-tp-fauna.js": "6f31c55af328f19122571bafcbf22fe968019f249286609bc2065d85a46cae58"
    }
   }
  }

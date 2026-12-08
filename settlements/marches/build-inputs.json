@@ -59,7 +59,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/catalog/krator-master-furniture-xanadu.js": "5996f9582a6848bebfbb53fd584ea638407959d7f3f172e0682ce7c5f5620f33",
+    "kits/catalog/krator-master-furniture-xanadu.js": "957d3cdf6b747293ee45145760a611abade6dbcdd6fce536a523fcda1b8bc03e",
     "kits/catalog/tex/abalone.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/abaloneSoft.albedo.webp": "0862814768d6644cb86159bc018f874eb8d17b3d037f59e50e5977d51e080ea1",
     "kits/catalog/tex/adobe.albedo.webp": "ad7114a5c655c2d6eb7b42daf5dbdd307e3bd798684760bd457aa4fffdfdec37",
@@ -246,9 +246,8 @@
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "settlements/marches/KNOWN_ISSUES.md": "8c1c6f7bd5cfbcbeec1d76e5f01f41d11f2fe73682aca818e7239ca93143b512",
-    "settlements/marches/PORT.md": "2bd341c1c97fe826c00e2040926fe5e39bd1824a8b2e2af57c50d4ff34aa60bd",
+    "settlements/marches/PORT.md": "b02b11667b1a97ea39ba1904dbd4f7503a4e71861d7e1a9392137c2e4e054d77",
     "settlements/marches/build.py": "233caa7966a9428890ec119191652c52347d30b12ba6f6bfe6f1044050b676fa",
-    "settlements/marches/gen/69m-mr-tune.js": "e0b9ff4a7fd93852619b0e7416ea39bb4d096fb2a62767ea9d52017249f6b5d2",
     "settlements/marches/kit.json": "eeb5870c4c1aec7fc52bbb2fc92537390600b0b76dae785c1d561aff83209118",
     "settlements/marches/src/80m-mr-works.js": "051124c67d8230644d272fbdedd072d2bf8af5fedf5b34944aac0b2bcabba998",
     "settlements/marches/src/80n-mr-forts.js": "bf4d87ef65fc4845bd491b3c98441ea05ea42b8774a80adb9636ba467bee6a59",
@@ -256,7 +255,7 @@
     "settlements/marches/targets/forts/91u-mr-ruins.js": "3813db3905ac0a2c6339e06e654b9d1affa1ffd134c7171d64f19668c6c11536",
     "settlements/marches/targets/forts/91v-mr-drawn.js": "9f2ec7a3636120a88ce7177f36a537ef632f48c770c9623229ed62ec40852db1",
     "settlements/marches/targets/forts/91z-views.js": "a9597a6349d21897cf4941d2051ddfa9624ea1e87b398b71b97a806908a351c4",
-    "settlements/xanadu/PORT.md": "c04e49fe3ebfb2781020a9b604761f2f384dc80cb2210c44deb07b0f6039c1f0",
+    "settlements/xanadu/PORT.md": "fd2c866e1279d435144a7ff701e1d6b4cefb8f8610002adddcefced4f2f48dee",
     "settlements/xanadu/build.py": "8896ce257e4dcc76cc1f59b24d95265c04ddefdb9a08d21b5d70bc9068f9c7ab",
     "settlements/xanadu/page-packs.json": "6985b72d2e3ff97eff060427620426ce2daadc01600bfd0f0c29fd4bf1f55b69",
     "settlements/xanadu/src/00-head.html": "d84d1b9dcb330ed808adb6f76edc7630736d3b91250ee188af2d532a3429434f",
@@ -398,6 +397,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -411,7 +411,7 @@
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/marches": "b498fa2941331db675a7c9e12135299196ca6935d70519babcbf0749ca64d428",
+    "settlements/marches": "7cd4c7242faefc47d59c65c2d7539afdccba7dca36fbd20076eec7b5ecc95f41",
     "settlements/marches/src": "b6f832d98581185a3a1086c580457b298e0c95e7047aa7aed1f270797d2cda43",
     "settlements/marches/targets": "4a862c41b133dc69ca7753dbf95f4f52474ef6c3088c1bf018ce2b5b123a919d",
     "settlements/marches/targets/forts": "196feaab77d5fed881b73113fe22231d4536d81388e41741b3570a1e8ce00a1a",
@@ -424,14 +424,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/marches/build-manifest-forts.json": "709523f5fe2964c6ec34c8e52b8b99976b50c7078cef47374ad3460405202061",
-    "settlements/marches/dist/marches.html": "b5bd80b474c5a42d2f6c55654f352edb8d53c004cd5a0e46520c190cb01af939",
-    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
+    "settlements/marches/build-manifest-forts.json": "72d7b6b70ee41e54c11f1cc5729b6774ca632cef183eaae4c6699aff03395f19",
+    "settlements/marches/dist/marches.html": "d24b80914c2c4ce595c3e097a950d73149eb2dc1182f402ead3e2e3257f922dc",
+    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e",
+    "settlements/marches/gen/69m-mr-tune.js": "e0b9ff4a7fd93852619b0e7416ea39bb4d096fb2a62767ea9d52017249f6b5d2"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "709523f5fe2964c6ec34c8e52b8b99976b50c7078cef47374ad3460405202061",
-    "settlements/marches/dist/marches.html": "b5bd80b474c5a42d2f6c55654f352edb8d53c004cd5a0e46520c190cb01af939",
-    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
+    "settlements/marches/build-manifest-forts.json": "72d7b6b70ee41e54c11f1cc5729b6774ca632cef183eaae4c6699aff03395f19",
+    "settlements/marches/dist/marches.html": "d24b80914c2c4ce595c3e097a950d73149eb2dc1182f402ead3e2e3257f922dc",
+    "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e",
+    "settlements/marches/gen/69m-mr-tune.js": "e0b9ff4a7fd93852619b0e7416ea39bb4d096fb2a62767ea9d52017249f6b5d2"
    }
   }
  }
