@@ -269,9 +269,9 @@
     "kits/interiors/sets/eternian.js": "adff8d0f170ac144e3199d5b02c07b5437fc0e15f07be158e4cd3cf7cbdcbab1",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -299,14 +299,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/eternian/build-manifest.json": "f8c483fa2bd85bec8d1b11f6adacaa0c6676854395e0c4f21c10f5bd5d696081",
-    "kits/eternian/dist/eternian.html": "a2337a14a55db1dcab1bbcd298c05689e0e46b798517f6a1912a944078b7e240",
+    "kits/eternian/build-manifest.json": "1dc3e5f5a109e4a26aa56d4918484306b3f5488d45b8962ae328a8abaa1131d7",
+    "kits/eternian/dist/eternian.html": "e273ea8c55eab2994ce7972a1b3dd1dfdedaf1c7653761e9845cb44d35d7851c",
     "kits/eternian/dist/eternian.tex.eternian-2.js": "69f3c241a1386a14a36e3925918cde1562ca828dede007951d88dddbc3e1fc30",
     "kits/eternian/dist/eternian.tex.eternian.js": "508528df2e1941e904812357a1f84e3221f2b1773bfca7a82dc55dfe623533f8"
    },
    "outputs_raw": {
-    "kits/eternian/build-manifest.json": "f8c483fa2bd85bec8d1b11f6adacaa0c6676854395e0c4f21c10f5bd5d696081",
-    "kits/eternian/dist/eternian.html": "a2337a14a55db1dcab1bbcd298c05689e0e46b798517f6a1912a944078b7e240",
+    "kits/eternian/build-manifest.json": "1dc3e5f5a109e4a26aa56d4918484306b3f5488d45b8962ae328a8abaa1131d7",
+    "kits/eternian/dist/eternian.html": "e273ea8c55eab2994ce7972a1b3dd1dfdedaf1c7653761e9845cb44d35d7851c",
     "kits/eternian/dist/eternian.tex.eternian-2.js": "69f3c241a1386a14a36e3925918cde1562ca828dede007951d88dddbc3e1fc30",
     "kits/eternian/dist/eternian.tex.eternian.js": "508528df2e1941e904812357a1f84e3221f2b1773bfca7a82dc55dfe623533f8"
    }
@@ -589,9 +589,9 @@
     "kits/interiors/sets/eternian.js": "adff8d0f170ac144e3199d5b02c07b5437fc0e15f07be158e4cd3cf7cbdcbab1",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -620,12 +620,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/eternian/dist/eternian-modular.html": "801c121b2990356e116e2d6a238adefacee0aca42f50b75518439349694f83aa",
+    "kits/eternian/dist/eternian-modular.html": "f13859a9a81c509ed2c65c02434fd68a510709afa8d58d0c7a2e8236d044c454",
     "kits/eternian/dist/eternian.tex.eternian-2.js": "69f3c241a1386a14a36e3925918cde1562ca828dede007951d88dddbc3e1fc30",
     "kits/eternian/dist/eternian.tex.eternian.js": "508528df2e1941e904812357a1f84e3221f2b1773bfca7a82dc55dfe623533f8"
    },
    "outputs_raw": {
-    "kits/eternian/dist/eternian-modular.html": "801c121b2990356e116e2d6a238adefacee0aca42f50b75518439349694f83aa",
+    "kits/eternian/dist/eternian-modular.html": "f13859a9a81c509ed2c65c02434fd68a510709afa8d58d0c7a2e8236d044c454",
     "kits/eternian/dist/eternian.tex.eternian-2.js": "69f3c241a1386a14a36e3925918cde1562ca828dede007951d88dddbc3e1fc30",
     "kits/eternian/dist/eternian.tex.eternian.js": "508528df2e1941e904812357a1f84e3221f2b1773bfca7a82dc55dfe623533f8"
    }

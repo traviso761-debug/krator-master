@@ -359,6 +359,15 @@ requires a chest and `kitchen` a food container. `IX.KIND_ALIAS[kind]` lists the
 catalog pieces a new kind also takes (a `cottage` furnishes from pieces listing `hall`, `bedroom`
 or `kitchen`). Building programmes added: `cottage house smithy stable`.
 
+**Own pieces first (`own: true`).** Own and alias pieces are normally one pool, so a kind with
+generic aliases gets generic pieces as often as its own. A program that sets `own: true` (the ten
+gold kinds: `mine_tally_house mine_searching_house mine_bunkhouse mill_floor assay_furnace_hall
+assay_weighing_hall strongroom mint_workshop goldbeaters_shop tears_gold_room`) tries every
+`require` slot on the pieces whose `rooms` list the kind itself, through the whole culture chain,
+before the alias-only pieces; its optional pieces fill in two passes, own pieces first (each at most
+`IX.OWN_REPEAT` times, 2) and alias pieces only in the budget left. A kind without the flag draws
+exactly as before (the same pieces from the same random stream).
+
 **Roles.** A `require` entry may carry `roles: [...]`: only catalog pieces whose `role` is listed
 fill it. `IX.FOOD_ROLES` (`store larder pantry sacks pots crates bin barrel basket cold`) and
 `IX.ITEM_ROLES` (`chest cabinet trunk locker coffer strongbox wardrobe footlocker`) are the food and

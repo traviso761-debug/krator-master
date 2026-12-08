@@ -175,7 +175,7 @@ const XMW_IX=[
   bodies:[xmwInset(XMW_SEARCH,'search',[[XMW_SEARCH.x-XMW_SEARCH.w/2,XMW_SEARCH.z]],['mine_searching_house'],{windows:false})],
   note:'the searching house in the east bay; the shed and its benches are open'},
  {key:'xa_mine_bunkhouse',name:'Mine bunkhouse',culture:'xanadu',wealth:.2,types:['industry'],lot:[22,9],
-  bodies:[xmwInset(XMW_BUNK,'bunks',XMW_BUNK.doors.map(x=>[x,XMW_BUNK.d/2]),['mine_bunkhouse','mine_bunkhouse'])],
-  note:'two rooms of bunks, a door each; the v 1 lean-to (boots and coats) is not planned'}];
+  bodies:[xmwInset(XMW_BUNK,'bunks',XMW_BUNK.doors.map(x=>[x,XMW_BUNK.d/2]),['mine_bunkhouse','mine_bunkhouse'],{windows:false})],
+  note:'two rooms of bunks, a door each; no planned windows (the builder\'s two shuttered ones are on the front, and the planner\'s four a room left no 2.6 m of wall for the bunk tier); the v 1 lean-to (boots and coats) is not planned'}];
 if(typeof KratorInteriors!=='undefined'&&KratorInteriors.sets&&!KratorInteriors.sets.byName['xanadu-mine-works'])
  KratorInteriors.sets.add({set:'xanadu-mine-works',title:'Xanadu: the mines\' works (88l)',culture:'xanadu',items:XMW_IX});

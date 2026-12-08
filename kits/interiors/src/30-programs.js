@@ -12,6 +12,12 @@
                                            as) type: SURFACE below puts whatever the catalog has
                                            for a table, counter or shelf top into most rooms
      extra:    m2 per optional piece       wealth scales it: a rich room fills more
+     own:      true                         OPT-IN: the kind's OWN pieces first (rooms lists the kind itself): every
+                                           require slot and optional group is tried on them before on the pieces that
+                                           only list one of its KIND_ALIAS kinds, and the alias pieces only fill what
+                                           budget is left. Without it (every other kind) own and alias pieces are one
+                                           pool, drawn as before (the gold rooms, 2026-12-08: a mill floor got coin
+                                           shelving and a still before its strakes)
    }
    A candidate for either list must pass SPEC "Placement" 1: setting in {indoor, both}, rooms
    contains the kind, and it fits under the ceiling. Culture is tried in FALLBACK order.
@@ -99,7 +105,8 @@
        changer's counter, the Golden Tears' desk and arms, the Rare Devisers' register and vitrine, the goldsmith's case */
     counting_house: ['study', 'treasury'],
     /* gold, from the lode to the leaf (2026-12-07, settlements/xanadu/GOLD-PROPS-SCOPE.md): Kold-Lod's mine and mill, the
-       Golden Tears' gold room, Strongwall's assay furnace and weighing halls, the strongroom, the Sultan's Mint, the goldbeaters */
+       Golden Tears' gold room, Strongwall's assay furnace and weighing halls, the strongroom, the Sultan's Mint, the goldbeaters.
+       Their PROGRAMS take `own: true`: the gold pieces fill the room before any alias's workshop, store or barracks piece */
     mine_tally_house: ['store', 'counting_house'],
     mine_searching_house: ['guard', 'store'],
     mine_bunkhouse: ['barracks', 'dormitory'],
@@ -387,34 +394,34 @@
     counting_house: { require: [{ need: 'counter or counting desk', types: ['counter', 'desk'], n: 1 }, { need: 'strongbox, vitrine or case', types: ['storage'], n: 1 }],
                       optional: [{ types: ['desk', 'counter'], max: 1 }, { types: ['storage', 'shelf'], max: 2 }, { types: ['weapon', 'rack'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['art', 'banner', 'screen'], max: 1 }, SURFACE],
                       extra: 5 },
-    mine_tally_house:     { require: [{ need: 'tally scale bench', types: ['workstation', 'counter', 'table'], n: 1 }, { need: 'shelf or rack', types: ['shelf', 'rack', 'storage'], n: 1 }],
+    mine_tally_house:     { own: true, require: [{ need: 'tally scale bench', types: ['workstation', 'counter', 'table'], n: 1 }, { need: 'shelf or rack', types: ['shelf', 'rack', 'storage'], n: 1 }],
                             optional: [{ types: ['shelf', 'rack', 'storage', 'stack'], max: 3 }, { types: ['shrine'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
                             extra: 5 },
-    mine_searching_house: { require: [{ need: 'searching booth', types: ['workstation'], n: 1 }],
+    mine_searching_house: { own: true, require: [{ need: 'searching booth', types: ['workstation'], n: 1 }],
                             optional: [{ types: ['shelf', 'rack', 'storage'], max: 3 }, { types: ['shrine'], max: 1 }, { types: SEATS, max: 2 }, { types: ['weapon', 'lamp'], max: 1 }, SURFACE],
                             extra: 5 },
-    mine_bunkhouse:       { require: [{ need: 'bunks', types: ['bed'], n: 1 }],
+    mine_bunkhouse:       { own: true, require: [{ need: 'bunks', types: ['bed'], n: 1 }],
                             optional: [{ types: ['bed'], max: 2 }, { types: ['shelf', 'rack', 'storage'], max: 2 }, { types: ['stove', 'shrine'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
                             extra: 5 },
-    mill_floor:           { require: [{ need: 'strakes or mill bench', types: ['workstation'], n: 1 }, { need: 'ore bin, screens or samples', types: ['storage', 'rack', 'shelf'], n: 1 }],
+    mill_floor:           { own: true, require: [{ need: 'strakes or mill bench', types: ['workstation'], n: 1 }, { need: 'ore bin, screens or samples', types: ['storage', 'rack', 'shelf'], n: 1 }],
                             optional: [{ types: ['storage', 'rack', 'shelf', 'stack'], max: 3 }, { types: ['workstation'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
                             extra: 5 },
-    assay_furnace_hall:   { require: [{ need: 'assay furnace', types: ['stove'], n: 1 }, { need: 'cupel or mould bench', types: ['workstation'], n: 1 }],
+    assay_furnace_hall:   { own: true, require: [{ need: 'assay furnace', types: ['stove'], n: 1 }, { need: 'cupel or mould bench', types: ['workstation'], n: 1 }],
                             optional: [{ types: ['storage', 'shelf', 'rack'], max: 4 }, { types: ['table'], max: 1 }, { types: SEATS, max: 1 }, SURFACE],
                             extra: 5 },
-    assay_weighing_hall:  { require: [{ need: 'weighing table', types: ['workstation', 'table'], n: 1 }, { need: 'pyx cabinet or chest', types: ['storage', 'shelf'], n: 1 }],
+    assay_weighing_hall:  { own: true, require: [{ need: 'weighing table', types: ['workstation', 'table'], n: 1 }, { need: 'pyx cabinet or chest', types: ['storage', 'shelf'], n: 1 }],
                             optional: [{ types: ['counter', 'desk'], max: 1 }, { types: ['storage', 'shelf'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['art', 'banner', 'screen'], max: 1 }, SURFACE],
                             extra: 5 },
-    strongroom:           { require: [{ need: 'bullion or coin shelving', types: ['shelf'], n: 1 }, { need: 'strongbox', types: ['storage'], roles: ITEM, n: 1 }],
+    strongroom:           { own: true, require: [{ need: 'bullion or coin shelving', types: ['shelf'], n: 1 }, { need: 'strongbox', types: ['storage'], roles: ITEM, n: 1 }],
                             optional: [{ types: ['shelf', 'storage'], max: 3 }, { types: ['lamp'], max: 1 }],
                             extra: 4 },
-    mint_workshop:        { require: [{ need: 'blank sorting table', types: ['table', 'workstation'], n: 1 }, { need: 'die chest or pyx', types: ['storage'], roles: ITEM, n: 1 }],
+    mint_workshop:        { own: true, require: [{ need: 'blank sorting table', types: ['table', 'workstation'], n: 1 }, { need: 'die chest or pyx', types: ['storage'], roles: ITEM, n: 1 }],
                             optional: [{ types: ['workstation', 'table'], max: 1 }, { types: ['rack', 'shelf', 'storage'], max: 3 }, { types: ['stove'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
                             extra: 5 },
-    goldbeaters_shop:     { require: [{ need: 'goldbeaters bench', types: ['workstation'], n: 1 }],
+    goldbeaters_shop:     { own: true, require: [{ need: 'goldbeaters bench', types: ['workstation'], n: 1 }],
                             optional: [{ types: ['workstation'], max: 2 }, { types: ['shelf', 'storage', 'rack'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp', 'shrine'], max: 1 }, SURFACE],
                             extra: 5 },
-    tears_gold_room:      { require: [{ need: 'gold-room chest', types: ['storage'], roles: ITEM, n: 1 }],
+    tears_gold_room:      { own: true, require: [{ need: 'gold-room chest', types: ['storage'], roles: ITEM, n: 1 }],
                             optional: [{ types: ['table', 'desk'], max: 1 }, { types: ['stack', 'storage', 'shelf'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp', 'rug'], max: 2 }, SURFACE],
                             extra: 4 },
     kl_karum_counting: { require: [{ need: 'counting table or desk', types: ['table', 'desk', 'counter'], n: 1 }, { need: 'ampala pigeonholes or chest', types: ['shelf', 'storage'], n: 1 }],

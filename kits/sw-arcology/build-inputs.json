@@ -45,9 +45,9 @@
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -144,12 +144,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/sw-arcology/build-manifest.json": "a9283980eed1d7c2c26565310a4159b3e60a7418adc3ff6b7ced09007acfa2e6",
-    "kits/sw-arcology/dist/sw-arcology.html": "a271953d9c02dedb25075e2405c06518f742bd30c3380a394b04712e3ebe52f0"
+    "kits/sw-arcology/build-manifest.json": "4d2035415d5b953ac071d41392635627443dd0ae6144e860405b5b8e11f43ec7",
+    "kits/sw-arcology/dist/sw-arcology.html": "449fc895a52cb72760c240f31dc5d67a0cab3ffd8159579e42da1b0eaddd46fc"
    },
    "outputs_raw": {
-    "kits/sw-arcology/build-manifest.json": "a9283980eed1d7c2c26565310a4159b3e60a7418adc3ff6b7ced09007acfa2e6",
-    "kits/sw-arcology/dist/sw-arcology.html": "a271953d9c02dedb25075e2405c06518f742bd30c3380a394b04712e3ebe52f0"
+    "kits/sw-arcology/build-manifest.json": "4d2035415d5b953ac071d41392635627443dd0ae6144e860405b5b8e11f43ec7",
+    "kits/sw-arcology/dist/sw-arcology.html": "449fc895a52cb72760c240f31dc5d67a0cab3ffd8159579e42da1b0eaddd46fc"
    }
   }
  }

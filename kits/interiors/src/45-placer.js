@@ -5,6 +5,9 @@
    1. FILTER  setting in {indoor, both}, rooms contains room.kind (or one of IX.KIND_ALIAS[kind]), fits under the ceiling;
               culture tried along the chain own -> CULTURE_FAMILY -> any (opts.fallback:
               'any' default | 'family' | 'none'); every step down the chain is reported.
+              A kind whose program says own: true (30-programs.js) runs the chain twice: first over the pieces
+              whose rooms list the kind itself, then over those that only list an alias; the optional pieces
+              likewise, the alias pass taking only the budget the own pass left. Any other kind: one pool.
    2. REQUIRE the room kind's PROGRAMS[kind].require slots first, then its optional pieces.
               Each piece goes where its anchor and ROLES ask: against a wall (back to the wall,
               clear of its back clearance), free-standing, beside a table, hung, or on a top.
@@ -204,12 +207,22 @@
        its court ones, and a court room never lacks a bed for want of a court bed. */
     const BAND = IX.WEALTH_MARGIN == null ? 0.1 : IX.WEALTH_MARGIN;
     function inBand(d) { return !d.wealth || (room.wealth >= d.wealth[0] - BAND && room.wealth <= d.wealth[1] + BAND); }
-    function levels(scope) {
-      const L = chain.map(function (c) { return { culture: c, list: base.filter(function (d) { return d.culture === c && inBand(d); }) }; });
-      const off = chain.map(function (c) { return { culture: c, offTier: true, list: base.filter(function (d) { return d.culture === c && !inBand(d); }) }; });
+    function levelsOf(scope, pool) {
+      const L = chain.map(function (c) { return { culture: c, list: pool.filter(function (d) { return d.culture === c && inBand(d); }) }; });
+      const off = chain.map(function (c) { return { culture: c, offTier: true, list: pool.filter(function (d) { return d.culture === c && !inBand(d); }) }; });
       if (scope === 'none') return [L[0], off[0]];
       if (scope === 'family') return L.concat(off);
-      return L.concat(off, [{ culture: '*', list: base.filter(function (d) { return chain.indexOf(d.culture) < 0; }) }]);
+      return L.concat(off, [{ culture: '*', list: pool.filter(function (d) { return chain.indexOf(d.culture) < 0; }) }]);
+    }
+    /* own: true (the program's opt-in): the kind's own pieces, the whole chain, before the alias-only pieces */
+    const ownFirst = !!prog.own && kinds.length > 1;
+    const ownPool = ownFirst ? base.filter(function (d) { return (d.rooms || []).indexOf(room.kind) >= 0; }) : null;
+    const aliasPool = ownFirst ? base.filter(function (d) { return (d.rooms || []).indexOf(room.kind) < 0; }) : null;
+    function levels(scope, part) {
+      if (!ownFirst) return levelsOf(scope, base);
+      if (part === 'own') return levelsOf(scope, ownPool);
+      if (part === 'alias') return levelsOf(scope, aliasPool);
+      return levelsOf(scope, ownPool).concat(levelsOf(scope, aliasPool));
     }
     function pickVariant(d) {
       const n = d.variants || 1;
@@ -466,30 +479,37 @@
     }
     if (opts.optional !== false) {
       const budget = Math.max(0, Math.floor(room.area / prog.extra * (0.5 + room.wealth)));
-      const own = levels('family');
       const counts = prog.optional.map(function () { return 0; });
-      const dead = prog.optional.map(function () { return false; });
-      let added = 0, guard = 0;
-      while (added < budget && guard++ < 60) {
-        let any = false;
-        for (let gi = 0; gi < prog.optional.length && added < budget; gi++) {
-          const O = prog.optional[gi];
-          if (dead[gi] || counts[gi] >= O.max) continue;
-          any = true;
-          let Q = null;
-          for (const lv of own) {
-            const list = lv.list.filter(function (d) {
-              return (!O.types || O.types.indexOf(d.type) >= 0) && (!O.anchor || (d.anchor || 'floor') === O.anchor);
-            });
-            if (list.length && (Q = attempt(list, null))) break;
+      let added = 0;
+      /* one pass over the pool; own: true makes it two, the kind's own pieces then the alias pieces in what is left
+         (in the own pass a piece is taken at most IX.OWN_REPEAT times, 2: not three pyx cabinets in one weighing hall) */
+      const OWN_REPEAT = IX.OWN_REPEAT == null ? 2 : IX.OWN_REPEAT;
+      for (const part of ownFirst ? ['own', 'alias'] : [null]) {
+        const own = levels('family', part);
+        const dead = prog.optional.map(function () { return false; });
+        let guard = 0;
+        while (added < budget && guard++ < 60) {
+          let any = false;
+          for (let gi = 0; gi < prog.optional.length && added < budget; gi++) {
+            const O = prog.optional[gi];
+            if (dead[gi] || counts[gi] >= O.max) continue;
+            any = true;
+            let Q = null;
+            for (const lv of own) {
+              const list = lv.list.filter(function (d) {
+                return (!O.types || O.types.indexOf(d.type) >= 0) && (!O.anchor || (d.anchor || 'floor') === O.anchor) &&
+                  (part !== 'own' || (used[d.key] || 0) < OWN_REPEAT);   /* the own pass: a piece at most twice, then the aliases' */
+              });
+              if (list.length && (Q = attempt(list, null))) break;
+            }
+            if (Q) {
+              counts[gi]++; added++;
+              /* a desk is used from a chair: one is tried at once (a seat stands at a placed desk, IX.ROLES) */
+              if (Q.P.type === 'desk') for (const lv of own) { const chairs = lv.list.filter(function (d) { return d.type === 'chair'; }); if (chairs.length && attempt(chairs, null)) break; }
+            } else dead[gi] = true;
           }
-          if (Q) {
-            counts[gi]++; added++;
-            /* a desk is used from a chair: one is tried at once (a seat stands at a placed desk, IX.ROLES) */
-            if (Q.P.type === 'desk') for (const lv of own) { const chairs = lv.list.filter(function (d) { return d.type === 'chair'; }); if (chairs.length && attempt(chairs, null)) break; }
-          } else dead[gi] = true;
+          if (!any) break;
         }
-        if (!any) break;
       }
       report.optional = added;
     }

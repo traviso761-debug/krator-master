@@ -106,9 +106,9 @@
     "kits/interiors/sets/tents.js": "888ce3b5bdd5a40e6b94912759fc5596dae52ccdee7d1bc3f92a17b35b986fe7",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -415,14 +415,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/tents/build-manifest.json": "c73b8a0d00a07356ace159d52f5192cdc4500aa5bc4222af87ae5a7c1cf80512",
-    "kits/tents/dist/tents.html": "21b6b0bda9b715db61ddc400f47f433aa880135c0d6b9f24c04871bc84c441f1",
+    "kits/tents/build-manifest.json": "fcd8102746d4dc8f01e260526b54d754973102f081cfeb943cd604721952d5a5",
+    "kits/tents/dist/tents.html": "a7137d023bdc0db52abdeec9960fb1778c171c55a9b3aae9aa3d222f2a7a4272",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    },
    "outputs_raw": {
-    "kits/tents/build-manifest.json": "c73b8a0d00a07356ace159d52f5192cdc4500aa5bc4222af87ae5a7c1cf80512",
-    "kits/tents/dist/tents.html": "21b6b0bda9b715db61ddc400f47f433aa880135c0d6b9f24c04871bc84c441f1",
+    "kits/tents/build-manifest.json": "fcd8102746d4dc8f01e260526b54d754973102f081cfeb943cd604721952d5a5",
+    "kits/tents/dist/tents.html": "a7137d023bdc0db52abdeec9960fb1778c171c55a9b3aae9aa3d222f2a7a4272",
     "kits/tents/dist/tents.tex.tents-2.js": "1d58c0ee1fbc76e36efe6d2ebe9205c31abcab5fd924619ed3b5fcb406268626",
     "kits/tents/dist/tents.tex.tents.js": "9d50d5c1293d57d6a3afd3805bc70a4658303e29b9326818d8beb10659ceb9db"
    }

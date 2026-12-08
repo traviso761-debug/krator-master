@@ -65,9 +65,9 @@
     "kits/interiors/sets/iziz.js": "a1e4be119cf7c1fb3cabd62015844ba362d8162c28c08e7271e90f033bed7169",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -423,14 +423,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/iziz-ancient/build-manifest-kit.json": "88e40f562d211cf8e3485df03a9d98f7b7b463aa84ddcef1f6c8d1b255ba40a5",
-    "kits/iziz-ancient/dist/iziz-ancient.html": "4e3a6cbca2b6113dea3d1dd0847f1b64be97c923406a0e6cbd5d036492252fef",
+    "kits/iziz-ancient/build-manifest-kit.json": "080d08432c0731526a3be2986865ef268b006f3c4bc01c276ac0cfffdd66dbd1",
+    "kits/iziz-ancient/dist/iziz-ancient.html": "5080a8045fa216c5cdfc83e9e540ed4eb6f050af0da96b6f14281b5a59a434e6",
     "kits/iziz-ancient/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/iziz-ancient/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23"
    },
    "outputs_raw": {
-    "kits/iziz-ancient/build-manifest-kit.json": "88e40f562d211cf8e3485df03a9d98f7b7b463aa84ddcef1f6c8d1b255ba40a5",
-    "kits/iziz-ancient/dist/iziz-ancient.html": "4e3a6cbca2b6113dea3d1dd0847f1b64be97c923406a0e6cbd5d036492252fef",
+    "kits/iziz-ancient/build-manifest-kit.json": "080d08432c0731526a3be2986865ef268b006f3c4bc01c276ac0cfffdd66dbd1",
+    "kits/iziz-ancient/dist/iziz-ancient.html": "5080a8045fa216c5cdfc83e9e540ed4eb6f050af0da96b6f14281b5a59a434e6",
     "kits/iziz-ancient/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/iziz-ancient/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23"
    }

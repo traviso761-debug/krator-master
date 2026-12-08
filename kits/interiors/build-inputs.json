@@ -142,9 +142,9 @@
     "kits/interiors/src/00-head.html": "9c7b0f051b1015faf47363f92d1b859129c90a4bfbc387ca136cbcddd4a9ec69",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -177,18 +177,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "addfe8715456d4b6786bdac02db5e2cba8d797ccac7064a01c76339a26cd4444",
-    "kits/interiors/dist/interiors-core.js": "921911a5b9b7dd4aee606c919f7d21131975822c67c91fb182b5ae8a8828de78",
-    "kits/interiors/dist/interiors-sets.html": "30c2bc1af1e84ac5f73157c29a99432c32b99846957b32e54012dbcadf0dc3ca",
-    "kits/interiors/dist/interiors-walk.html": "9257355fdfdcc4c42496840094e6ab476e25c71efcbc13aa61b79a953c7a3785",
-    "kits/interiors/dist/interiors.html": "09cadac70aabbd7a60c4f53bf225755e0a11cbe9d69d2ced49267108e3b277e6"
+    "kits/interiors/build-manifest.json": "b178a6f0ca9c85b1e7934444e50d1086827d37f7dad2444727953cdfe296d5d9",
+    "kits/interiors/dist/interiors-core.js": "990c3f286b52bb3699e9514b4288e08fbff8c0d0eb02a66a83f43c79eddcdd2b",
+    "kits/interiors/dist/interiors-sets.html": "3d8d028923db355a57f12865d6b2d0521907ee53bfeb0414f6e8f2db8a43632d",
+    "kits/interiors/dist/interiors-walk.html": "a4919496e64c88294eb942b185d9e7497737842cfa88fbd881032d95d66c78d6",
+    "kits/interiors/dist/interiors.html": "cd33a7e8989f3666ea10a39c46c788cddceaaf7ec621015ef8b56d50b527e85c"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "addfe8715456d4b6786bdac02db5e2cba8d797ccac7064a01c76339a26cd4444",
-    "kits/interiors/dist/interiors-core.js": "921911a5b9b7dd4aee606c919f7d21131975822c67c91fb182b5ae8a8828de78",
-    "kits/interiors/dist/interiors-sets.html": "30c2bc1af1e84ac5f73157c29a99432c32b99846957b32e54012dbcadf0dc3ca",
-    "kits/interiors/dist/interiors-walk.html": "9257355fdfdcc4c42496840094e6ab476e25c71efcbc13aa61b79a953c7a3785",
-    "kits/interiors/dist/interiors.html": "09cadac70aabbd7a60c4f53bf225755e0a11cbe9d69d2ced49267108e3b277e6"
+    "kits/interiors/build-manifest.json": "b178a6f0ca9c85b1e7934444e50d1086827d37f7dad2444727953cdfe296d5d9",
+    "kits/interiors/dist/interiors-core.js": "990c3f286b52bb3699e9514b4288e08fbff8c0d0eb02a66a83f43c79eddcdd2b",
+    "kits/interiors/dist/interiors-sets.html": "3d8d028923db355a57f12865d6b2d0521907ee53bfeb0414f6e8f2db8a43632d",
+    "kits/interiors/dist/interiors-walk.html": "a4919496e64c88294eb942b185d9e7497737842cfa88fbd881032d95d66c78d6",
+    "kits/interiors/dist/interiors.html": "cd33a7e8989f3666ea10a39c46c788cddceaaf7ec621015ef8b56d50b527e85c"
    }
   },
   "build.py --sets-page lizardmen": {
@@ -331,9 +331,9 @@
     "kits/interiors/src/00-head.html": "9c7b0f051b1015faf47363f92d1b859129c90a4bfbc387ca136cbcddd4a9ec69",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -366,10 +366,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/dist/interiors-sets.lizardmen.html": "a4d5fc4d988f3468255fa409b9b69ff3fd70b2f573a0be16cc38145e38e787b0"
+    "kits/interiors/dist/interiors-sets.lizardmen.html": "540e64f00318fd1ea20f71ef742f002fa7d14c69e67dcb2773e894012f20bce4"
    },
    "outputs_raw": {
-    "kits/interiors/dist/interiors-sets.lizardmen.html": "a4d5fc4d988f3468255fa409b9b69ff3fd70b2f573a0be16cc38145e38e787b0"
+    "kits/interiors/dist/interiors-sets.lizardmen.html": "540e64f00318fd1ea20f71ef742f002fa7d14c69e67dcb2773e894012f20bce4"
    }
   },
   "build.py --sets-page xanadu": {
@@ -512,9 +512,9 @@
     "kits/interiors/src/00-head.html": "9c7b0f051b1015faf47363f92d1b859129c90a4bfbc387ca136cbcddd4a9ec69",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -547,10 +547,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/dist/interiors-sets.xanadu.html": "2b9a5788afe0a58d3edac26f1fde84dccf542fa482b0a40ca14ffbd30950e490"
+    "kits/interiors/dist/interiors-sets.xanadu.html": "f83f2dd8737c85c6606f7fd82f4d238e2aedb655bcaa95eeeab9990e67c36eca"
    },
    "outputs_raw": {
-    "kits/interiors/dist/interiors-sets.xanadu.html": "2b9a5788afe0a58d3edac26f1fde84dccf542fa482b0a40ca14ffbd30950e490"
+    "kits/interiors/dist/interiors-sets.xanadu.html": "f83f2dd8737c85c6606f7fd82f4d238e2aedb655bcaa95eeeab9990e67c36eca"
    }
   }
  }

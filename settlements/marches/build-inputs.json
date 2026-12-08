@@ -188,9 +188,9 @@
     "kits/interiors/sets/xanadu.js": "e54602ad2766a7ffdb75858268fde682c334877b47a9a7bf5a01c34e96300fda",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -237,8 +237,8 @@
     "kits/xanadu/src/88g-xa-works.js": "59bcbc4b2fe36b6e24c091ced46e3c37863ecd1590a3b0a29dddbaa87d3362a0",
     "kits/xanadu/src/88h-xa-gihon.js": "4879a89d230e730c30ff29072e1fd815a3b6aee01b5ec34b5e4affc37f427a35",
     "kits/xanadu/src/88k-xa-landing.js": "6c6cc036398f7b15b91056339eaaf09fc4acc47df62081a191d7a1d1d71e634c",
-    "kits/xanadu/src/88l-xa-mine-works.js": "1104fc774653144082d784ba15b9ed9d70d79886e6e4c10e6ae6baf50fe372d5",
-    "kits/xanadu/src/88m-xa-beast-stable.js": "20d5c5aa6f952ea0c9956a18c8cc42f55d4f2802ae71e624d00653c49ad4676e",
+    "kits/xanadu/src/88l-xa-mine-works.js": "e24e4f28cbd0ca7189328798cc94aae72163a8443e20eb6887bef2f760de7a95",
+    "kits/xanadu/src/88m-xa-beast-stable.js": "75190578830e9b91dc902ed7ad6be9cc47456c6d008f4609b9134be04f343d15",
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "settlements/marches/KNOWN_ISSUES.md": "8c1c6f7bd5cfbcbeec1d76e5f01f41d11f2fe73682aca818e7239ca93143b512",
     "settlements/marches/PORT.md": "2bd341c1c97fe826c00e2040926fe5e39bd1824a8b2e2af57c50d4ff34aa60bd",
@@ -416,13 +416,13 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/marches/build-manifest-forts.json": "64930c9f7c80937e021e558edf456bc5b4bbe2bc18748f4e2da3459a2a3a3b53",
-    "settlements/marches/dist/marches.html": "18a6b74d4503bd56aa83ac76f50d061ea5808d0ee5b4edae1a7530c5bddf9578",
+    "settlements/marches/build-manifest-forts.json": "63a6325d2bce2720d8bc2e89143211126d4899de88e94f085d4c4bac356bdb0f",
+    "settlements/marches/dist/marches.html": "87a50d7e41ea0e283ad8cf58d69942a868e2352a9b19c1addcec19650bd84702",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    },
    "outputs_raw": {
-    "settlements/marches/build-manifest-forts.json": "64930c9f7c80937e021e558edf456bc5b4bbe2bc18748f4e2da3459a2a3a3b53",
-    "settlements/marches/dist/marches.html": "18a6b74d4503bd56aa83ac76f50d061ea5808d0ee5b4edae1a7530c5bddf9578",
+    "settlements/marches/build-manifest-forts.json": "63a6325d2bce2720d8bc2e89143211126d4899de88e94f085d4c4bac356bdb0f",
+    "settlements/marches/dist/marches.html": "87a50d7e41ea0e283ad8cf58d69942a868e2352a9b19c1addcec19650bd84702",
     "settlements/marches/dist/marches.tex.xanadu.js": "3cd9568404c8a1db3756172c434433cabfab842134590873a42291cc2ba4350e"
    }
   }

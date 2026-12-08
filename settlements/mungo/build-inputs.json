@@ -198,9 +198,9 @@
     "kits/interiors/sets/yuni.js": "55d22c69f1e5f67b5cf5ae9d10540128c2269fcf33459c3fed8c375ab02532de",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "4db66a007362d8de8fe661ae6f48f6fb36e29789a83ab2c31d768972bfa68555",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -768,8 +768,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/mungo/build-manifest.json": "606d79ca591b62745f6ccbc62dbd324c05086b9b44d6226f7563c1bdc5832584",
-    "settlements/mungo/dist/mungo.html": "101f7a1f58b20971c24b6b769d7f91e1bfa3f70c2537e1152ed2e55d83b829aa",
+    "settlements/mungo/build-manifest.json": "fd7cc59337775a085f6eebbaaaae8f80e4114f54a39c9b26db8c9705e8414d98",
+    "settlements/mungo/dist/mungo.html": "79adc007286ee90060b451b637cdca61fca9a62efdcebfe8fbd250cacdd4a66c",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",
@@ -778,8 +778,8 @@
     "settlements/mungo/dist/mungo.tex.tabisti.js": "c575624fe837197bfdfff9edbdf285009f0daca366468d10de85fc11cd087fd1"
    },
    "outputs_raw": {
-    "settlements/mungo/build-manifest.json": "606d79ca591b62745f6ccbc62dbd324c05086b9b44d6226f7563c1bdc5832584",
-    "settlements/mungo/dist/mungo.html": "101f7a1f58b20971c24b6b769d7f91e1bfa3f70c2537e1152ed2e55d83b829aa",
+    "settlements/mungo/build-manifest.json": "fd7cc59337775a085f6eebbaaaae8f80e4114f54a39c9b26db8c9705e8414d98",
+    "settlements/mungo/dist/mungo.html": "79adc007286ee90060b451b637cdca61fca9a62efdcebfe8fbd250cacdd4a66c",
     "settlements/mungo/dist/mungo.tex.eastabyss.js": "2554b4e5a9dc604b4ebd3c43be881ffbedc5c6393abf13f03b84798e4a4acc93",
     "settlements/mungo/dist/mungo.tex.locus.js": "d54d818fecfc9c5c32feb714a3f7568bc1d03aade459b83553271d22a142c330",
     "settlements/mungo/dist/mungo.tex.reedlake-2.js": "8bfecb53c2f4e62fe89a865610df54b5ca7c806f0e1fde71087b3685f6fa3c95",

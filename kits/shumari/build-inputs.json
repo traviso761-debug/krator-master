@@ -118,9 +118,9 @@
     "kits/interiors/sets/shumari.js": "ef721a4c9bba188d6bfcf9864a879bcfb9e03e700a4d9df29cae5e1700fd4d9a",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "4b54dca9f15014c721897d598a55f88c9e9dace32568faab59f10ca771694498",
-    "kits/interiors/src/30-programs.js": "8322bd62a4264692469502d8256aa5c7bc0b8239afe16155ca9a2e172d3e0f92",
+    "kits/interiors/src/30-programs.js": "bd0064df1068aab70a345d4d857bf4cc70c0ded3e7bf90bd00ecf89318c1abab",
     "kits/interiors/src/40-grid.js": "a69dadb0ff525a510e51739e92b442a0f7269d4fdab164d19ca410d8f360b098",
-    "kits/interiors/src/45-placer.js": "3bb089432d4ace2fe30dad5b84d4a11de18dadcd3e47eaad14bce27ddb6ecd26",
+    "kits/interiors/src/45-placer.js": "c3ae0511bdf8e6440fd0ec3cc566a2a198c43b37fb9b8c010c1612a34197d008",
     "kits/interiors/src/46-planner.js": "acfb0a52c6f533a53a4df2519d8598ff11b80ad430b978cd9d9707c05dfe43e0",
     "kits/interiors/src/47-life.js": "a4d65b15bcb00041797887dc037a7f6fb751bbb4d6accca807ad5cdcf5a4c28b",
     "kits/interiors/src/48-audit.js": "4ccf3274479fb4e3c66501e02205b8aec77ee6e54749c516b311431939572c2e",
@@ -291,15 +291,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shumari/build-manifest.json": "ed760b48911fa3703a8ad3321c2adfc43b3b0cce9a6800c468479457b4faa389",
-    "kits/shumari/dist/shumari.html": "7940094dd5e1e1021b5bf6c9c94a1a20a942f6070f29d4fa6a61eaf071c2b8fa",
+    "kits/shumari/build-manifest.json": "44c7bcf376293e93cd47fa164213d5ecf0d39485b0a8fcb9dc9c93bba7f4bef8",
+    "kits/shumari/dist/shumari.html": "05d01e76bcb68c6d5626aa169c419e521cf2a0f6cb11b9a7cf1839e3aa85a09e",
     "kits/shumari/dist/shumari.tex.shigh.js": "919d5cd9119388039d6bf483cb6458d17b92926456a7194e56d4de5837554c10",
     "kits/shumari/dist/shumari.tex.shumari-2.js": "bd1b3f653d10989b4168acf82541a63cbf085d414af758ac86abcda96a1cac5d",
     "kits/shumari/dist/shumari.tex.shumari.js": "c8227006befb8ed08b225e13d8f272e6616bc94d90b0941a6e35afedfee50c27"
    },
    "outputs_raw": {
-    "kits/shumari/build-manifest.json": "ed760b48911fa3703a8ad3321c2adfc43b3b0cce9a6800c468479457b4faa389",
-    "kits/shumari/dist/shumari.html": "7940094dd5e1e1021b5bf6c9c94a1a20a942f6070f29d4fa6a61eaf071c2b8fa",
+    "kits/shumari/build-manifest.json": "44c7bcf376293e93cd47fa164213d5ecf0d39485b0a8fcb9dc9c93bba7f4bef8",
+    "kits/shumari/dist/shumari.html": "05d01e76bcb68c6d5626aa169c419e521cf2a0f6cb11b9a7cf1839e3aa85a09e",
     "kits/shumari/dist/shumari.tex.shigh.js": "919d5cd9119388039d6bf483cb6458d17b92926456a7194e56d4de5837554c10",
     "kits/shumari/dist/shumari.tex.shumari-2.js": "bd1b3f653d10989b4168acf82541a63cbf085d414af758ac86abcda96a1cac5d",
     "kits/shumari/dist/shumari.tex.shumari.js": "c8227006befb8ed08b225e13d8f272e6616bc94d90b0941a6e35afedfee50c27"

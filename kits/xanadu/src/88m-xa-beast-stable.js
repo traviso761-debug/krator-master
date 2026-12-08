@@ -36,6 +36,5 @@ function buildXaBeastStable(G,o){reseed(33301+(o.v|0));const S=XA_STABLE,W=S.W,D
  // by the front gate: a stone trough and a hitching rail
  vB('vStone',W/2-2.6,0,D/2+1.1,2.4,.6,.8,0,rub);vB('xPaint',W/2-2.6,.52,D/2+1.1,2.1,.06,.55,0,xC(XPAL.water));
  for(const x of[-W/2+1.2,-W/2+4.4])vPst('vPost',x,0,D/2+1.2,.08,1.25,aged);
- beam('vWood',[-W/2+1.2,1.1,D/2+1.2],[-W/2+4.4,1.1,D/2+1.2],.09,.09,aged);
- vnFolk(0,D/2+2.4,1,1);}
+ beam('vWood',[-W/2+1.2,1.1,D/2+1.2],[-W/2+4.4,1.1,D/2+1.2],.09,.09,aged);}   /* no static folk (the kit's helpers retired them: 72-xa-helpers.js); the stable's grooms come from the life layer */
 XA.def({key:'xa_beast_stable',name:'Caravan stable',family:'Trade',tags:{type:['farm','industry'],wealth:'middle',lit:false},w:20,d:23,h:8,fw:15.2,fd:17.4,nv:2,build:buildXaBeastStable});
