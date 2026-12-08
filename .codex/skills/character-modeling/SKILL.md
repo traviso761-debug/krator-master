@@ -49,7 +49,8 @@ Keep Meshy for what it is good at: **individual rigid hero pieces** (carved mask
 
 1. **One skeleton for everything.** Bodies, clothes, hair, props and clips all bind to the same named joints. A
    giant or a four-armed body is the same skeleton scaled and extended, not a new one: extra arms are extra joints
-   that every body carries (`Left2Shoulder`, `Left2Arm`... down to the fingers), unused until a mod or a four-armed torso turns them on. Ask before
+   that every body carries (`Left2Shoulder`, `Left2Arm`... down to the fingers), unused until a mod or a four-armed torso turns them on. A machine
+   (Hub 01's worker robot) is the same skeleton too, under a frame mod that hides the whole body. Ask before
    inventing a second rig.
 2. **Data, not code, for everything tunable.** Slider ranges, peoples (a culture's ancestry, skin stops, hair, beard
    odds, outfits per class), clip lists, prop grips, posture angles: JSON files both runtimes read. When the user
