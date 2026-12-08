@@ -1170,11 +1170,11 @@
     "kits/motor-vehicles/vehicles-core.js": "3f64404868277d8bda1c063d82b188d4c4893f3ac4624441a690eb38ed8de724",
     "kits/scyvoi/src/40-tk-tentkit.js": "3e889f0a53217c64ee1c6b23711c32ddb140dfd9593f1babd5a29a74b57750ee",
     "kits/tents/src/26k-kit.js": "d595faa452318625946476d2f63b0cfc0ce9e89b119469ab954c1469ef01c8d2",
-    "kits/tents/src/33-tn-table.js": "65328b56780f85252eb4623857f97b2fe39d741955f50b3a5bef35fde04adf78",
-    "kits/tents/src/41-tn-dress.js": "6a2f462a978d277fe3933e8dccded30ff2f16c7e4e7ea274d4f9ef4a7783b8ef",
+    "kits/tents/src/33-tn-table.js": "d03869758f73e8d97cbd498ca8f2125a6589b34555f3fdacfa883fcb57e8845b",
+    "kits/tents/src/41-tn-dress.js": "abcd7dbb8781925a869c9ca64b292f44cd10d1c9445498f6e3a90386245b96de",
     "kits/tents/src/42-tn-parts.js": "d64dfd8e7889a98474184479c42620e0b78d4efc56c522b0ee18385013051c16",
     "kits/tents/src/44-tn-forms.js": "d20fa9465051d8919f7fe4533bc68a5e00c78abf31c52956f5ab05cce3b823f0",
-    "kits/tents/src/46-tn-roles.js": "0db299fe8ff8d9b375caf1769eea67cede1979daa44035bde4438ab5d779671f",
+    "kits/tents/src/46-tn-roles.js": "71e08ce7ab7ecb4ecf61e9642244fc888e3ef545b005999ddfc47d610f1d6fad",
     "kits/tents/src/47-tn-defs.js": "cb86af18534befcbe40f1dffb14ab48ae2787ad5d202f3d028c72c20b06a35e2",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
@@ -1183,7 +1183,7 @@
     "biomes/catch/stations/oasis": "ed872ff29cb5e431e04aeda378ef2fdac94285e64c14f18f4a2db7405f0f8d05",
     "core/lod": "ce04505dcf0d6e6739a489ddb83f6692b9c08a79cfbe7ef33f6cf4585055624a",
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
-    "core/simulation": "91d575d1d9faa288b5c5644925ad41b89b073f0befcfa0ab871de5662d4349bf",
+    "core/simulation": "33f1481497abcf009affe1f62db393b900e4a99e3f179dc8ebf3d4256eb98991",
     "kits/ancients/src": "e24f9965b7d131d3edfe4c72a6d390edcf4fed158ce0a64b01fd54ed9558c1ad",
     "kits/ancients/targets": "18e7af23835beffa87b75d0499711fe19607edabdc6a3e706328069806846aeb",
     "kits/ancients/targets/alt-civic": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
@@ -1280,10 +1280,10 @@
    },
    "listed_by": "code",
    "outputs": {
-    "biomes/catch/dist/catch-oasis.html": "ab4458bb7a3aa0ec8cc59b3ea63e9ae34cb8dde6149ffe1f887d43d5ed97e108"
+    "biomes/catch/dist/catch-oasis.html": "a00469a3147c65a530f6e7519aaae5bcf4c9bc75214c77f06c1f74b6659f6385"
    },
    "outputs_raw": {
-    "biomes/catch/dist/catch-oasis.html": "ab4458bb7a3aa0ec8cc59b3ea63e9ae34cb8dde6149ffe1f887d43d5ed97e108"
+    "biomes/catch/dist/catch-oasis.html": "a00469a3147c65a530f6e7519aaae5bcf4c9bc75214c77f06c1f74b6659f6385"
    }
   }
  }

@@ -44,7 +44,10 @@ const TN_TRADES={
  smith:{name:'smithy',kind:'smithy',job:'smithing'},
  hide:{name:'hidemaker',kind:'workshop',job:'tanning'},
  seer:{name:"seer's tent",kind:'shrine',job:'worship',types:['religious']},
- weaver:{name:'weaver',kind:'workshop',job:'weaving'}
+ weaver:{name:'weaver',kind:'workshop',job:'weaving'},
+ /* the Golden Tears' gold room on the Rift floor (2026-12-07, settlements/xanadu/GOLD-PROPS-SCOPE.md 4.3): the clean-up's chest,
+    weigh stand and claim stakes; a trade of this kit only (core/camp's TRADES do not deal it yet) */
+ gold:{name:'gold room',kind:'tears_gold_room',job:'mining',types:['industry']}
 };
 const TN_SIZE_NAMES={s:'small',m:'medium',l:'large'};
 function tnKey(form,size){return 'tn-'+form+'-'+size;}

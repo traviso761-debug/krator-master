@@ -20,6 +20,7 @@ const TN_GEAR={
  seer:[{k:['{c}_spirit_pole','htalei_landmark_warrior_stele','scyvoi_spirit_pole'],at:[1.5,1.0],ry:PI},{k:['{c}_herb_bundles','htalei_sacred_seer_stool','ashnomad_herb_bundles','scyvoi_herb_bundles'],at:[-1.5,.9],ry:PI},
   {k:['{c}_incense_burner','htalei_sacred_offering_table','nomad_incense_burner'],at:[1.5,2.1],ry:PI}],
  weaver:[{k:['{c}_ground_loom','nomad_ground_loom','{c}_common_loom','scyvoi_common_loom'],at:[2,1.6],ry:PI}],
+ gold:[{k:['{c}_tears_claim_post_bundle'],at:[1.8,1.2],ry:PI},{k:['{c}_tears_camp_weigh_stand','{t}_trade_display','generic_trade_display'],at:[-1.6,1.1],ry:PI}],
  chief:[{k:['{c}_fire_pit','scyvoi_fire_pit','ashnomad_fire_pit'],at:[-2,1.8],ry:0},{k:['{c}_tying_post','htalei_landmark_warrior_stele','scyvoi_tying_post','nomad_hobble_post','nomad_tying_stone'],at:[2.2,1.4],ry:PI}],
  family:[{k:['{c}_water_jars','htalei_work_cheese_press','nomad_water_jars','{c}_water_gourds','ashnomad_water_gourds','{c}_water_skins','scyvoi_water_skins'],at:[1.3,.8],ry:PI},
   {k:['{c}_works_churn','htalei_common_kneading_trough','nomad_works_churn','scyvoi_works_churn'],at:[-1.4,.9],ry:PI}],
@@ -40,7 +41,7 @@ function tnGear(role,trade,zf){const L=(trade&&TN_GEAR[trade])||TN_GEAR[role]||[
  return n;}
 function tnTags(role,trade,D,form){const R=TN_ROLES[role]||TN_ROLES.family,T=trade&&TN_TRADES[trade],w=tnWealthOf(role,D);
  const t={culture:D.culture,types:(T&&T.types)||R.types,role:trade?role+':'+trade:role,style:TN_FORMS[form].style,wealth:w<.35?'poor':w<.7?'middle':'rich'};
- const job=(T&&T.job)||R.job;if(job)t.job=job;return t;}
+ const job=(T&&T.job)||R.job;if(job)t.job=job;if(D.guild)t.guild=D.guild;return t;}
 /* the furniture wealth a role keeps (the catalog's tiers: poor < .35 < common < .7 < court), moved by the dress */
 const TN_WEALTH={chief:.85,council:.72,trade:.6,family:.5,supply:.45,workshop:.45,mess:.45,sleeping:.35,guard:.3,stable:.3,latrine:.2};
 function tnWealthOf(role,D){let w=TN_WEALTH[role]==null?.45:TN_WEALTH[role];if(D.key==='postapoc'||D.key==='generic')w-=.15;if(D.key==='xanadu')w+=.1;return clamp(w,.12,.95);}

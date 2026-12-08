@@ -1,0 +1,523 @@
+{
+ "compiler_version": 2,
+ "culture": "xanadu",
+ "module": "xanadu_guild_props",
+ "prop_count": 30,
+ "total_glb_mb": 15.29,
+ "people": "xanadu",
+ "props": [
+  {
+   "id": "xg_chasing_hammer",
+   "label": "Goldsmith's Walnut Pistol-Grip Chasing Hammer",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_chasing_hammer.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Goldsmith's Walnut Pistol-Grip Chasing Hammer",
+   "godot_native": true
+  },
+  {
+   "id": "xg_burnisher",
+   "label": "Goldsmith's Bloodstone-Agate Burnisher on a Turned Handle",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_burnisher.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Goldsmith's Bloodstone-Agate Burnisher on a Turned Handle",
+   "godot_native": true
+  },
+  {
+   "id": "xg_gold_leaf_book",
+   "label": "Saffron-Boarded Book of Beaten Gold Leaf, Tied with Maroon Silk",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_gold_leaf_book.glb",
+   "grip": "flat",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Saffron-Boarded Book of Beaten Gold Leaf, Tied with Maroon Silk",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_mouth_blowpipe",
+   "label": "Goldsmith's Brass Mouth Blowpipe with Horn Mouthpiece",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_mouth_blowpipe.glb",
+   "grip": "pinch",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Goldsmith's Brass Mouth Blowpipe with Horn Mouthpiece",
+   "godot_native": true
+  },
+  {
+   "id": "xg_ring_mandrel",
+   "label": "Goldsmith's Graduated Steel Ring Mandrel with Gold-Inlaid Sizes",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_ring_mandrel.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Goldsmith's Graduated Steel Ring Mandrel with Gold-Inlaid Sizes",
+   "godot_native": true
+  },
+  {
+   "id": "xg_spice_scoop",
+   "label": "Spicer's Slant-Mouthed Brass Scoop Heaped with Saffron-Red Powder",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_spice_scoop.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Spicer's Slant-Mouthed Brass Scoop Heaped with Saffron-Red Powder",
+   "godot_native": true
+  },
+  {
+   "id": "xg_saffron_casket",
+   "label": "Parcel-Gilt Silver Saffron Casket, Lid Ajar on Red Threads",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_saffron_casket.glb",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Parcel-Gilt Silver Saffron Casket, Lid Ajar on Red Threads",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_spice_balance",
+   "label": "Spicer's Brass Hand Balance with Saffron and a Weight in Its Pans",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_spice_balance.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Spicer's Brass Hand Balance with Saffron and a Weight in Its Pans",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.07,
+    0.05,
+    0.22
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_mortar_pestle",
+   "label": "Spicer's Flanged Bronze Mortar and Pestle with Lion-Ring Handles",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_mortar_pestle.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Spicer's Flanged Bronze Mortar and Pestle with Lion-Ring Handles",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "support": [
+    0.0,
+    -0.235,
+    -0.072,
+    0.0,
+    -0.165,
+    -0.078
+   ],
+   "two_hand": true,
+   "godot_native": true
+  },
+  {
+   "id": "xg_alembic_flask",
+   "label": "Alchemist's Glass Cucurbit and Beaked Still-Head, Luted with Red Wax",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_alembic_flask.glb",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Alchemist's Glass Cucurbit and Beaked Still-Head, Luted with Red Wax",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_crucible_tongs",
+   "label": "Alchemist's Bow-Jawed Iron Tongs Holding a Crucible of Molten Gold",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_crucible_tongs.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Alchemist's Bow-Jawed Iron Tongs Holding a Crucible of Molten Gold",
+   "godot_native": true
+  },
+  {
+   "id": "xg_reagent_vial",
+   "label": "Alchemist's Stoppered Phial of Blue Vitriol, Sealed in Red Wax",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_reagent_vial.glb",
+   "grip": "pinch",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Alchemist's Stoppered Phial of Blue Vitriol, Sealed in Red Wax",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_mason_mallet",
+   "label": "Mason's Round Lignum Carving Mallet",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_mason_mallet.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Mason's Round Lignum Carving Mallet",
+   "godot_native": true
+  },
+  {
+   "id": "xg_bolster_chisel",
+   "label": "Mason's Octagonal Steel Bolster Chisel with a Hide Grip Wrap",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_bolster_chisel.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Mason's Octagonal Steel Bolster Chisel with a Hide Grip Wrap",
+   "godot_native": true
+  },
+  {
+   "id": "xg_plumb_bob",
+   "label": "Mason's Brass Plumb Bob on a Boxwood Cord Toggle",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_plumb_bob.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Mason's Brass Plumb Bob on a Boxwood Cord Toggle",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.022,
+    0.24,
+    0.33
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_dye_stick",
+   "label": "Dyer's Indigo-Stained Ash Lifting Stick with a Wet Indigo Hank",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_dye_stick.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Dyer's Indigo-Stained Ash Lifting Stick with a Wet Indigo Hank",
+   "support": [
+    0.0,
+    -0.12,
+    0.0,
+    0.0,
+    -0.32,
+    0.0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_silk_skein",
+   "label": "Twisted Hank of Saffron Reeled Silk with Madder Ties",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_silk_skein.glb",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Twisted Hank of Saffron Reeled Silk with Madder Ties",
+   "godot_native": true
+  },
+  {
+   "id": "xg_brocade_shuttle",
+   "label": "Brocade Weaver's Brass-Tipped Boxwood Shuttle with a Pirn of Gold Thread",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_brocade_shuttle.glb",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Brocade Weaver's Brass-Tipped Boxwood Shuttle with a Pirn of Gold Thread",
+   "godot_native": true
+  },
+  {
+   "id": "xg_lacquer_brush",
+   "label": "Lacquerer's Flat Hair Brush, Its Tip Wet with Red Lacquer",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_lacquer_brush.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Lacquerer's Flat Hair Brush, Its Tip Wet with Red Lacquer",
+   "godot_native": true
+  },
+  {
+   "id": "xg_cacao_paddle",
+   "label": "Cacao House Fermenting Paddle, Its Blade Dark with Mash",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_cacao_paddle.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Cacao House Fermenting Paddle, Its Blade Dark with Mash",
+   "support": [
+    0.0,
+    -0.18,
+    0.0,
+    0.0,
+    -0.45,
+    0.0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_tea_picking_basket",
+   "label": "Tea Picker's Cane-Bailed Wicker Basket Heaped with Fresh Leaf",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_tea_picking_basket.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Tea Picker's Cane-Bailed Wicker Basket Heaped with Fresh Leaf",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.08,
+    0.05,
+    0.2
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_repousse_punch",
+   "label": "Wheel-Works Steel Repousse Punch with a Lotus Tip",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_repousse_punch.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Wheel-Works Steel Repousse Punch with a Lotus Tip",
+   "godot_native": true
+  },
+  {
+   "id": "xg_qud_purse",
+   "label": "Drawstring Qud Purse of Polished Leather with Gilt Wheels",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_qud_purse.glb",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Drawstring Qud Purse of Polished Leather with Gilt Wheels",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.055,
+    0.02,
+    0.14
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_changers_tray",
+   "label": "Money Changer's Brass-Rimmed Tray: Balance, Touchstone, Coin Pans and Qud",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_changers_tray.glb",
+   "grip": "flat",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Money Changer's Brass-Rimmed Tray: Balance, Touchstone, Coin Pans and Qud",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_factor_fifth_ledger",
+   "label": "Sultan's Factor's Ledger of the Fifth in Maroon Brocade Boards",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_factor_fifth_ledger.glb",
+   "grip": "flat",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Sultan's Factor's Ledger of the Fifth in Maroon Brocade Boards",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_toll_seal",
+   "label": "Toll House Bronze Seal Matrix with the Eight-Spoked Wheel",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_toll_seal.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Toll House Bronze Seal Matrix with the Eight-Spoked Wheel",
+   "godot_native": true
+  },
+  {
+   "id": "xg_tears_counting_ledger",
+   "label": "Golden Tears Counting-Room Ledger, Open, with the House's Gold Tear",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_tears_counting_ledger.glb",
+   "grip": "flat",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Golden Tears Counting-Room Ledger, Open, with the House's Gold Tear",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_deviser_licence_plaque",
+   "label": "Rare Devisers' Engraved Brass Licence Plaque on a Chain",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/xg_deviser_licence_plaque.glb",
+   "grip": "wide",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Rare Devisers' Engraved Brass Licence Plaque on a Chain",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.048,
+    0.03,
+    0.115
+   ],
+   "godot_native": true
+  },
+  {
+   "id": "xg_twohorns_badge_tally",
+   "label": "Two Horns Factor's Notched Split Tally with the Two-Horn Badge",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_twohorns_badge_tally.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Two Horns Factor's Notched Split Tally with the Two-Horn Badge",
+   "godot_native": true
+  },
+  {
+   "id": "xg_salvage_cutting_bar",
+   "label": "Salvagers' Guild Hooked Iron Hull-Cutting Bar",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/xg_salvage_cutting_bar.glb",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu (Guilds & Merchant Houses)",
+   "subset": "Xanadu Guilds & Merchant Houses",
+   "name": "Salvagers' Guild Hooked Iron Hull-Cutting Bar",
+   "support": [
+    0.0,
+    0.16,
+    0.0,
+    0.0,
+    0.46,
+    0.0
+   ],
+   "godot_native": true
+  }
+ ]
+}

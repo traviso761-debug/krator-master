@@ -503,7 +503,7 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"cotton": {"prop": "cotton_bale", "kg_m3": 400},
 	"dried-fruit": {"prop": "date_dragonblood_fardel", "kg_m3": 700},
 	"reagent": {"prop": "korona_reagent_herb_bale", "kg_m3": 700},
-	"tea": {"prop": "tea_chest", "kg_m3": 350},
+	"tea": {"prop": "ord_viridian_tea_brick_stack", "fallback": "tea_chest", "kg_m3": 350},
 	"cacao": {"prop": "throne_clove_cacao_fardel", "kg_m3": 550},
 	"incense": {"prop": "frankincense_resin_sack", "kg_m3": 500},
 	"spice-tropical": {"prop": "throne_clove_cacao_fardel", "kg_m3": 450},
@@ -512,7 +512,7 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"dye-temperate": {"prop": "blitrit_purple_dye_vat_cask", "kg_m3": 600},
 	"pearls": {"prop": "pearl_nacre_ambergris_strongbox", "kg_m3": 1500},
 	"wine": {"prop": "mepe_qvevri_wax_amphora", "kg_m3": 990},
-	"silk": {"prop": "spider_silk_hawser_reel", "kg_m3": 350},
+	"silk": {"prop": "silk_bolt_stack", "fallback": "container_corded_bale", "kg_m3": 350},
 	"ria-amber": {"prop": "north_rim_amber_strongbox", "kg_m3": 700, "unit_kg": 1.0},
 	"frost-coral": {"prop": "frost_coral_brine_carboy", "kg_m3": 600, "unit_kg": 5.0},
 	"ranjrum": {"prop": "port_mira_ranjrum_cask_pallet", "kg_m3": 950},
@@ -532,7 +532,11 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"potash": {"prop": "farside_kelp_potash_coral_lime_barrel", "kg_m3": 1000},
 	"machine-wax": {"prop": "machine_wax_ingot_crate", "kg_m3": 900},
 	"silver": {"prop": "zeijani_silbaru_silver_tuff_coffer", "kg_m3": 5000},
-	"gold": {"prop": "placer_gold_pouch", "kg_m3": 9000},
+	# gold is bullion (T7, godot/tools/trade_goods_t7.py; settlements/xanadu/GOLD-PROPS-SCOPE.md 8): the assay court's 1 kg bars
+	# on a tray (a stack: each bar its own 1 kg of fine gold), and the bullion road's sealed chest (a twin, 40 bars). kg_m3 is
+	# bars packed in a chest's felt well, about 70 % of solid gold's 19,300. placer_gold_pouch stays the placer dust's prop
+	# (Skywatch's placer_gold item draws it; its rule names gold, so it is drawn by its own id too)
+	"gold": {"prop": "xau_bullion_bar_stack", "fallback": "placer_gold_pouch", "kg_m3": 13500},
 	"gems": {"prop": "emerald_turquoise_ore_box", "kg_m3": 1800},
 	"scrap": {"prop": "ancient_salvage_crate", "kg_m3": 900},
 	"isle-spice": {"prop": "throne_wild_ranj_resin_fardel", "kg_m3": 450, "unit_kg": 20.0},
@@ -620,6 +624,28 @@ const CANONICAL_TRADE_GOOD_MAP: Dictionary = {
 	"inferior-biogel": {"prop": "dalab_vat_biogel_carboy_crate", "fallback": "container_banded_barrel", "kg_m3": 1000},
 	"processor-cores": {"prop": "assembled_processor_core_case", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 0.5},
 	"genecraft": {"prop": "dalab_genecraft_coldchain_chest", "fallback": "container_optic_strongbox", "kg_m3": 400, "unit_kg": 1.0},
+	# T5 (godot/tools/trade_goods_t5.py): the Xanadu sphere's region-sim goods (core/region/data/xan-tune.js T.goods).
+	# coin is the qud, 4 g a coin (the owner, 2026-12-07): the Mint strikes 250 from a kilo of gold (T.chain.mint), in bags in a chest
+	"brocade": {"prop": "brocade_bolt_stack", "fallback": "container_corded_bale", "kg_m3": 450},
+	"coin": {"prop": "coin_bag_strongchest", "fallback": "container_treasury_coffer", "kg_m3": 8000, "unit_kg": 0.004},
+	"saffron": {"prop": "saffron_thread_casket", "fallback": "container_treasury_coffer", "kg_m3": 200},
+	"opal": {"prop": "rough_opal_padded_crate", "fallback": "container_optic_strongbox", "kg_m3": 700},
+	"moonglass": {"prop": "moonglass_pane_crate", "fallback": "container_slatted_crate", "kg_m3": 500},
+	"cacaocake": {"prop": "cacao_cake_stack", "fallback": "container_larder_chest", "kg_m3": 700},
+	"wheels": {"prop": "prayer_wheel_crate", "fallback": "container_slatted_crate", "kg_m3": 430, "unit_kg": 6.0},
+	# goldore keeps its id but is the stamp mill's sorted concentrate (the owner, 2026-12-07: GOLD-PROPS-SCOPE.md answer 1),
+	# the small guarded load down mine.gold to Strongwall's assay, in a sealed hide-lined sack (T7): heavy sulphide and
+	# black-sand concentrate packs at about 2,800 kg/m3. gold_ore_sack (raw quartz ore) is its twin, the ore at the adit
+	"goldore": {"prop": "xau_concentrate_sack_sealed", "fallback": "gold_ore_sack", "kg_m3": 2800},
+	"honey": {"prop": "honey_jar_crate", "fallback": "stone_honey_jar_crate", "kg_m3": 1400},
+	"wax": {"prop": "beeswax_cake_stack", "fallback": "container_slatted_crate", "kg_m3": 700},
+	"latex": {"prop": "poppy_latex_pot_crate", "fallback": "container_larder_chest", "kg_m3": 1250},
+	# T6 (godot/tools/trade_goods_t6.py): the Rift war's cargo (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.5, 3.6). tools and
+	# powder are xan-tune's goods: iron tools rolled in rawhide (a raid's plunder, any parcel of tools), and the forts' field
+	# powder keg (the big corned_gunpowder_hazard_keg stays the trade's gunpowder). Round shot (xw_round_shot_stack, iron) and
+	# arrow sheaves (xw_arrow_sheaf, weapons) are twins: drawn by their own id with instantiate_cargo
+	"tools": {"prop": "plunder_iron_tools_bundle", "fallback": "guild_tool_chest", "kg_m3": 2500},
+	"powder": {"prop": "xw_powder_keg", "fallback": "corned_gunpowder_hazard_keg", "kg_m3": 950},
 }
 
 var vehicles_loader: RefCounted = null
@@ -997,13 +1023,30 @@ func cargo_mode(id: String) -> String:
 	return str(cargo_rule(str(cargo_prop_ids(id)[1]))["mode"])
 
 
-## the good's packed density (kg/m3): the goods map's, else its item spec's; 0 when nothing says (an error to fix)
+## the good a cargo prop carries when it is drawn by its own id: its cargo_amounts.json rule's `good`, else the first good
+## the map draws with it ("" for neither)
+static func prop_good(prop: String) -> String:
+	cargo_rule(prop)
+	var g := str((_cargo_rules.get(prop, {}) as Dictionary).get("good", ""))
+	if CANONICAL_TRADE_GOOD_MAP.has(g):
+		return g
+	for k: String in CANONICAL_TRADE_GOOD_MAP:
+		if str((CANONICAL_TRADE_GOOD_MAP[k] as Dictionary)["prop"]) == prop:
+			return k
+	return ""
+
+
+## the good's packed density (kg/m3): the goods map's, else its item spec's, else (a cargo prop drawn by its own id) its
+## good's; 0 when nothing says (an error to fix)
 func good_density(id: String) -> float:
 	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary
 	if e.has("kg_m3"):
 		return float(e["kg_m3"])
 	var s: Dictionary = item_specs.get(id, {}) as Dictionary
-	return float(s.get("density_kg_m3", 0.0))
+	if s.has("density_kg_m3"):
+		return float(s["density_kg_m3"])
+	var g := prop_good(id)
+	return float((CANONICAL_TRADE_GOOD_MAP[g] as Dictionary).get("kg_m3", 0.0)) if g != "" else 0.0
 
 
 ## the mass of one of the good's units, for a good counted in units (a book, a bale of spice); 0 for a good sold by weight
@@ -1011,6 +1054,9 @@ func good_unit_kg(id: String) -> float:
 	var e: Dictionary = CANONICAL_TRADE_GOOD_MAP.get(id, {}) as Dictionary
 	if e.has("unit_kg"):
 		return float(e["unit_kg"])
+	if e.is_empty() and not item_specs.has(id):
+		var g := prop_good(id)
+		return float((CANONICAL_TRADE_GOOD_MAP[g] as Dictionary).get("unit_kg", 0.0)) if g != "" else 0.0
 	return float((item_specs.get(id, {}) as Dictionary).get("unit_kg", 0.0)) if not e.is_empty() else 0.0
 
 

@@ -1,0 +1,63 @@
+{
+  "format": "krator-vehicles-glb-meta",
+  "version": 1,
+  "collectionId": "rift_war_carts",
+  "category": "vehicle",
+  "waterline": false,
+  "texDirs": [
+    "core/materials/library",
+    "core/materials/patterns"
+  ],
+  "glbFile": "rift_war_carts.glb",
+  "bytes": 4780556,
+  "protoCount": 2,
+  "totalTris": 13740,
+  "prototypes": {
+    "xw_gun_limber#0": {
+      "node": "xw_gun_limber__v0",
+      "key": "xw_gun_limber",
+      "v": 0,
+      "variantName": "Standing",
+      "w": 2.12,
+      "d": 4.0,
+      "h": 1.48,
+      "airH": 1.48,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -1.06,
+        -0.0,
+        -0.9,
+        1.06,
+        1.48,
+        3.1
+      ],
+      "tris": 8632,
+      "fixtures": [],
+      "surfaces": []
+    },
+    "lzw_war_sledge#0": {
+      "node": "lzw_war_sledge__v0",
+      "key": "lzw_war_sledge",
+      "v": 0,
+      "variantName": "Standing",
+      "w": 1.52,
+      "d": 5.074,
+      "h": 1.287,
+      "airH": 1.287,
+      "draft": 0,
+      "deckY": 0,
+      "bounds": [
+        -0.76,
+        0.0,
+        -1.98,
+        0.76,
+        1.287,
+        3.094
+      ],
+      "tris": 5108,
+      "fixtures": [],
+      "surfaces": []
+    }
+  }
+}
