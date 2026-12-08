@@ -1285,6 +1285,22 @@ Iris, the Hive, the Star, the Abacus), north of the first ten on the engines she
 - [x] **`kput` threw on the retired `figB`/`figH`**: 9280ab8dd removed the `kdef`s but about 85 `kput` callers remained across 28
   fragments and their vendored copies (the Podium among them). Fixed in 9691a2eb8: a guard in `kput` in the 10 copies of
   `30-kit.js`, each caller keeping its `rng()` draws (`check_vendor`: 0 over baseline).
-- [ ] **Theodiga today: the scrap houses' interiors were planned inside solid battered blocks** (the leaf stood on the face): the
-  XAK bundle was built without hollow walls. `th_xak()` in `build.py` asks `hollow=True` on `claude/asbuilt-arcologies-f98e9e`,
-  not on `main` yet.
+- [x] **Theodiga today: the scrap houses' interiors were planned inside solid battered blocks** (the leaf stood on the face).
+  `hollow=True` in `th_xak()` changed no finding and was reverted (hollow mode does not cover the scrap set's `xBatW`:
+  `kits/xanadu/README.md`); fixed by door cuts on the flattened prototypes, `settlements/theodiga/src/8ay1b-th-town-doors.js`
+  (6f5265dbc). `settlements/theodiga/KNOWN_ISSUES.md` holds the dam's open items.
+
+## Sweep 2026-12-08 (`SWEEP-2026-12-08.md`)
+
+- [ ] **arcoindian3 fails `registered-volumes-non-empty`**: the Great Barrel-Vault Conservatory, intact and ruined, are empty
+  volumes. Pre-existing (the page matches the baseline). Look for any target that registers a volume before its builder draws it,
+  or skips drawing it.
+- [ ] **Hub 01's verify reads STALE PASS after a single-target build**: `build-inputs.json` records only on a full kit build (a
+  `--target` build writes it short). Hub 01 and Hub 02 are verified on SwiftShader only: a GPU verify and a full Ancients rebuild
+  are owed.
+- [x] **Fixed in 73298b6c7 (Hub 02)**, each a pattern to check elsewhere: the dome-hole seed changed per state
+  (`src/8aq-hub01.js:645`, `12125+(bd?k:0)`: a variant branch must not reuse a seeded call differently between states); the
+  `dead` clip posed at t = 0 kneels (`targets/hub02/91x-hub02-dead.js:17`: take `.999`); BUILD RULES' "generative fragment with no
+  builder" for a new non-rng draw fragment (`build.py:483`, the `DETERMINISTIC` list); VIEW-NAME FAIL on an apostrophe in a preset
+  name (`targets/hub02/91z-views.js`).
+- [ ] **The kit's door voids (`drVoid`) and lids stay pale in a burnt variant** unless remapped (Hub 02; `targets/hub02/NOTES.md`).

@@ -463,3 +463,26 @@ pieces from the page's core/tags registry (class `furniture`, `tags.room`, `at`)
 
 **`core_test.js` needs `dist/interiors-core.js`**, which a fresh worktree lacks (LFS or unbuilt): build kits/interiors
 first, or run the test on a concatenated copy.
+
+## Pitfalls (sweep 2026-12-08: the vassal palaces, Longsong, Xanadu modular)
+
+**Check a set in node before the GPU**: `kit_bundle.bundle([...])` + `IX.sets.instantiate` +
+`IX.furnishRoom(R, {list: () => [], get: () => null}, {})` reports the door, walk and reach findings with no catalog. A set's
+records change only the furnisher and the as-built tool when the builders (74t, 74m) read `plan` alone. Then verify every page
+the change rebuilds: `dist/interiors-sets.html` (its verify asserts all 52 sets' furnishers; it is the one that catches a
+set-record fault) and `interiors-walk.html`, not `interiors.html` alone.
+
+**A stairwell fixture over a whole stair room**: no door has a walkable cell (`src/45-placer.js`, "door has no walkable cell
+inside it"; the reach audit's "cut off from door 0"). Stop the well 0.9 m short of each side a door is on and give a landing none
+(e900af828: `sets/talia.js:464`, `marr.js:539`, `pylon.js:244`). Grep other sets for `kind: 'stairwell'` with `w: b[1] - b[0]`.
+
+**A wide opening recorded as a door**: a door with no `swing` swings `'in'` (`src/40-grid.js:42`), and its clearance is a quarter
+disc of radius w, so a 13.6 m opening between a hall's well and its aisles covered the room and the required seat and table went
+no-fit. Give arches `swing: 'none'` (e900af828, `sets/talia.js:450`, `marr.js`). A warning for `swing: 'in'` with w > 2.5 m is
+worth adding.
+
+**A double-height record under gallery records** reads "overlap" in the as-built tool: split the tall record into a well and aisles.
+
+**Rooms probes on single-faced walls** (`tools/kit_rooms.py`, 62a32460d): a room is open if at most one ray has an odd hit count
+OR at most one ray's first hit is a back face; parity alone read single-faced plaster rooms as solid. Any parity probe over
+single-sided meshes can make the same mistake.
