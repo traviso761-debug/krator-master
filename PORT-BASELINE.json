@@ -2469,8 +2469,8 @@
    "sha256": "cd71660d6b8cb21a188d20e0a9030b730c4dbb4de02a447900dfa0507a406f0c"
   },
   "settlements/xanadu/dist/xanadu-modular.html": {
-   "bytes": 16384608,
-   "sha256": "4cff365e9e310b245b5944bfdd77274bcd4ab8a554ec2f18ba5326635e4f0baf"
+   "bytes": 14035373,
+   "sha256": "a22aaae5aea0ead8b316a9c3832fefac9280dfb0cf6fbab5f06fa5a44cee1417"
   },
   "settlements/xanadu/dist/xanadu-scrap.html": {
    "bytes": 10553839,

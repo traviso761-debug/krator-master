@@ -165,12 +165,16 @@ ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack m
   older houses' single furnished room (capped at `MAX_ROOM`) and the temples' monks, not the stairwell case: a poor family
   of five in one room has two pallets. Whether the rest sleep on floor mats or the lot's head-count is too high is a call
   for the sim (`core/simulation`), not the placer.
-- **Partly solid in the probe, not a screen:** `xa_caravanserai` 12/21 rooms open, `xa_rich_c` 6/8, `xa_house_turk_a` 5/6,
-  and Qiblai's `qb_gate_market` 6/26, `qb_hall_decree` 3/9, `qb_monastery` 22/27. Probed ray by ray (2026-12-07): the odd
-  crossings are on plaster and wash faces, not panes (skipping `warmPane` and `void` moved no room), and three jittered
-  origins per room give the same answer, so it is no ray grazing an edge. The upper storeys' plan rooms meet a single-faced
-  surface in the drawing (a parapet or roof skin, or a storey the drawing sets back where the plan does not). Those lots keep
-  their solid box in Godot until the drawers close the faces or the plans follow the drawing.
+- **The probe reads facing as well as count** (2026-12-07). Two causes kept rooms shut:
+  - **A plane inside a wall** (fixed in `tools/kit_rooms.py`): a blind window's plaster back, a single plane between the
+    wall's two faces, made the count odd in `xa_rich_c`'s and `xa_house_turk_a`'s upper rooms. A room is now open also when
+    no more than one ray's first crossing is a back face (the ray leaving a mass it started in). Over both packs the facing
+    test agreed with every room the count called open; `xa_rich_c` and `xa_house_turk_a` are hollow in Godot now.
+  - **Rooms in solid blocks** (not fixed): `xa_caravanserai` 18/21 rooms open, Qiblai's `qb_gate_market` 6/26,
+    `qb_hall_decree` 4/9, `qb_monastery` 22/27. The caravanserai's ground storeys are 6.4 m longer a side than their inset
+    plan (69e6 `VAUTO.match` allows 5 m) and its front ranges stand 1.75 m off the plan's centre, so they are drawn solid; its
+    drawer cuts no ground-floor doorway either. The fix reaches 217 to 253 pages: `TODO.md`, "Ride along with the next
+    all-builds rebuild".
 - **Option entries in the seed menu.** `kits/xanadu/mod-menu.json` lists the town options (frame, trade, small) packed as
   their own entries, `<key>~<tag>#v`. The pack runner sets `XMOD_PROTO_OPTS` in its sandbox around an option's proto call,
   and 88r's `xmodBuild` takes frame, trade, small and mix from it (`XAK.proto` passes no options, and `kit_bundle.py` reaches
