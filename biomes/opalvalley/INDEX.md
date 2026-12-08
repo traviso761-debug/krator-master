@@ -29,8 +29,8 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `40-biome-opal-sites.js` | 14 |  |
 | `45-host-stage.js` | 24 | the land (42); the diggings (40: OPAL_DIGGINGS), put on this gr (170); the heat (the middle bed's seeps; KTHERM in 48): (196); the climate fields (the field contract's units:  (199); the host binding (240) |
 | `48-host-therm.js` | 2 |  |
-| `50-biome-opal-species.js` | 20 | palettes (sRGB hex). c2: the second colour, at g (18); the Xanadu kin (data: the source, the delta, whe (32); the kit's own 18 species (61); textures and materials (the procedural map is th (121); the items (144) |
-| `55-biome-opal-place.js` | 12 |  |
+| `50-biome-opal-species.js` | 23 | palettes (sRGB hex). c2: the second colour, at g (18); the Xanadu kin (data: the source, the delta, whe (36); the kit's own 18 species (65); textures and materials (the procedural map is th (134); the items (166) |
+| `55-biome-opal-place.js` | 23 |  |
 | `70-biome-opal.js` | <1 |  |
 | `84-host-ground.js` | 13 |  |
 | `85-host-far.js` | 5 |  |
@@ -42,7 +42,7 @@ From `core/space/` (shared; see `core/README.md`): `20-core-space.js`
 | `89b-host-spray.js` | 1 |  |
 | `89w-host-water.js` | 9 |  |
 | `89z-host-build.js` | 5 |  |
-| `99-host-take.js` | 18 |  |
+| `99-host-take.js` | 19 |  |
 | `99-tail.html` | <1 |  |
 
 ## stations/

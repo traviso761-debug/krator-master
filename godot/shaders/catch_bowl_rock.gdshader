@@ -35,6 +35,7 @@ uniform float varnish_strength = 0.60;
 uniform vec4 weather_amt = vec4(1.0, 0.85, 0.65, 0.55);
 uniform bool crease_uv2 = false;
 uniform float edge_bevel = 0.11;
+uniform float opal_vein_mode = 0.0; // 0 = off, 1 = Opal-Rhyolite / Queensland Boulder-Opal, 2 = Fire-Opal Canyon Tuff
 
 varying vec3 v_wpos;
 varying vec3 v_cam_rel;
@@ -250,7 +251,61 @@ void fragment() {
 		spec = mix(spec, 0.34, varn * 0.55);
 	}
 
-	// --- 4. TIGHT SLOPE-AWARE BASAL TALUS COLLAR (queries exact pixel ground height so slopes match 360 deg,
+	// --- 4. OPAL VALLEY BOULDER-OPAL LIESEGANG RINGS, PALEO-WATER-TABLE LENSES & PLAY-OF-COLOR VEINS
+	float opal_gem_w = 0.0;
+	if (opal_vein_mode > 0.5 && mid_str > 0.02) {
+		bool is_fire_op = (opal_vein_mode > 1.5);
+		float host_sel = km_n(vec3(wp_exact / 7.5, 71.0));
+		float dip_op = lp.y + 0.022 * lp.x - 0.018 * lp.z + (km_n(vec3(lp.xz / 14.0, 73.0)) - 0.5) * 2.2;
+		float opal_rind = 0.0;
+
+		if (family_mode == 1 || family_mode == 2) {
+			// 3D Stratified Cliff Ribs, Canyon Buttresses & Sinter Benches: horizontal pinching-and-swelling opal seams in ironstone selvages
+			float cyc_s = abs(fract(dip_op * 0.34 + 0.22) - 0.5) * 2.0;
+			float lens_s = smoothstep(0.24, 0.66, km_n(vec3(lp.xz / 11.0, floor(dip_op * 0.34 + 0.22) * 3.1 + 79.0)));
+			opal_rind = (1.0 - smoothstep(0.14 * lens_s, 0.34 * lens_s + 0.03, cyc_s)) * step(0.05, lens_s) * steep;
+			opal_gem_w = (1.0 - smoothstep(0.05 * lens_s, 0.17 * lens_s + 0.015, cyc_s)) * step(0.05, lens_s) * steep;
+		} else if (family_mode == 0 && host_sel > 0.34) {
+			// Split Queensland Boulder-Opal Nodules & Crags: concentric Liesegang chocolate-ironstone shells + crackle opal veins!
+			float nod_f = km_n(vec3(lp / 1.85 + 11.3)) * 0.68 + km_n(vec3(lp / 0.72 + 23.7)) * 0.32;
+			float lies_shell = abs(fract(nod_f * 4.4) - 0.5) * 2.0;
+			float lies_iron = (1.0 - smoothstep(0.08, 0.32, lies_shell)) * smoothstep(0.34, 0.55, host_sel);
+			c = mix(c, vec3(0.11, 0.052, 0.030), lies_iron * 0.68 * near_str);
+
+			float vein_u = abs(fract(dip_op * 0.58 + (nod_f - 0.5) * 1.15) - 0.5) * 2.0;
+			float crackle = abs(fract((lp.x * 0.38 - lp.z * 0.34 + lp.y * 0.26) + nod_f * 1.4) - 0.5) * 2.0;
+			float v_pocket = smoothstep(0.46, 0.76, host_sel) * (1.0 - smoothstep(0.05, 0.19, min(vein_u, crackle * 1.25)));
+			opal_rind = smoothstep(0.40, 0.68, host_sel) * (1.0 - smoothstep(0.14, 0.36, min(vein_u, crackle * 1.15)));
+			opal_gem_w = clamp(v_pocket * near_str, 0.0, 1.0);
+		}
+
+		if (opal_rind > 0.01) {
+			c = mix(c, vec3(0.050, 0.032, 0.026), clamp(opal_rind * mid_str, 0.0, 1.0) * 0.78);
+		}
+		if (opal_gem_w > 0.005) {
+			vec3 v_dir_o = rk_safe_n(-v_cam_rel, wn);
+			float fres_r = 1.0 - clamp(dot(wn, v_dir_o), 0.0, 1.0);
+			float dom1 = km_n(vec3(lp * 0.85 + 5.1));
+			float dom2 = km_n(vec3(lp * 3.20 + 17.9));
+			float ph_r = fres_r * 1.75 + dom1 * 1.40 + dom2 * 0.75 + dip_op * 0.15;
+			vec3 oa = is_fire_op ? vec3(0.04, 0.84, 0.74) : vec3(0.03, 0.80, 0.97);
+			vec3 ob = is_fire_op ? vec3(0.98, 0.34, 0.06) : vec3(0.03, 0.26, 0.95);
+			vec3 oc = is_fire_op ? vec3(0.98, 0.76, 0.10) : vec3(0.04, 0.88, 0.50);
+			vec3 od = is_fire_op ? vec3(0.06, 0.42, 0.94) : vec3(0.38, 0.18, 0.92);
+			float cp = fract(ph_r);
+			vec3 pl = mix(oa, ob, smoothstep(0.05, 0.30, cp));
+			pl = mix(pl, oc, smoothstep(0.34, 0.58, cp));
+			pl = mix(pl, od, smoothstep(0.62, 0.84, cp));
+			pl = mix(pl, oa, smoothstep(0.86, 0.99, cp));
+			float fl = 0.74 + 0.55 * smoothstep(0.30, 0.82, dom2 * 0.6 + dom1 * 0.4) + 0.30 * fres_r;
+			vec3 core_p = is_fire_op ? vec3(0.16, 0.09, 0.07) : vec3(0.10, 0.28, 0.44);
+			c = mix(c, mix(core_p, pl * fl, 0.85), opal_gem_w * 0.94);
+			rough = mix(rough, 0.15, opal_gem_w);
+			spec = mix(spec, 0.74, opal_gem_w);
+		}
+	}
+
+	// --- 5. TIGHT SLOPE-AWARE BASAL TALUS COLLAR (queries exact pixel ground height so slopes match 360 deg,
 	//         and keeps small boulders crisp & opaque instead of washing them out!)
 	float g_y = has_height_tex ? sample_terr_height(wp_exact) : v_ground.a;
 	if (g_y > -90000.0 && skirt_height > 0.05) {
@@ -260,18 +315,18 @@ void fragment() {
 			* (1.0 - smoothstep(0.85, 0.98, -wn.y));
 		if (skirt > 0.005) {
 			vec3 g_lin = k_s2l(max(v_ground.rgb, vec3(0.0)));
-			c = mix(c, g_lin, skirt * 0.72);
+			c = mix(c, g_lin, skirt * 0.72 * (1.0 - opal_gem_w * 0.65));
 			wn = rk_safe_n(mix(wn, vec3(0.0, 1.0, 0.0), skirt * 0.35), wn);
-			rough = mix(rough, 0.93, skirt * 0.80);
-			spec = mix(spec, 0.16, skirt);
+			rough = mix(rough, 0.93, skirt * 0.80 * (1.0 - opal_gem_w * 0.75));
+			spec = mix(spec, 0.16, skirt * (1.0 - opal_gem_w * 0.75));
 		}
 	}
 
 	c = clamp(c, vec3(0.0), vec3(2.5));
 	ALBEDO = k_albedo(c);
 	NORMAL = rk_safe_n((VIEW_MATRIX * vec4(wn, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
-	ROUGHNESS = clamp(rough, 0.42, 1.0);
-	SPECULAR = clamp(spec, 0.05, 0.42);
+	ROUGHNESS = clamp(rough, mix(0.42, 0.14, opal_gem_w), 1.0);
+	SPECULAR = clamp(spec, 0.05, mix(0.42, 0.76, opal_gem_w));
 	AO = clamp(ao, 0.28, 1.0);
 	AO_LIGHT_AFFECT = 0.42;
 }

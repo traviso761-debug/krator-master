@@ -1,0 +1,56 @@
+{
+  "biome": "opalvalley",
+  "station": "glacier",
+  "page": "biomes/opalvalley/dist/opalvalley-glacier.html",
+  "box": [
+    -544,
+    -344,
+    -64,
+    136
+  ],
+  "hero_view": {
+    "name": "The snout and its ice caves",
+    "pos": [
+      -330,
+      4099.11,
+      -112.96
+    ],
+    "target": [
+      -252,
+      4104.77,
+      -84.96
+    ],
+    "agl": 5.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The snout and its ice caves",
+      "pos": [
+        -330,
+        4099.11,
+        -112.96
+      ],
+      "target": [
+        -252,
+        4104.77,
+        -84.96
+      ],
+      "agl": 5.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 14,
+    "instances": 2216,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 11,
+    "textures": 6,
+    "records": 18,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}
