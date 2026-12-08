@@ -1,0 +1,15 @@
+{
+ "hash": "2410d54",
+ "count": {
+  "cells": 55,
+  "wards": 72,
+  "combs": 543,
+  "strips": 315,
+  "lots": 19778,
+  "streets": 2362,
+  "reaches": 120,
+  "forks": 72,
+  "bridges": 102,
+  "landings": 48
+ }
+}

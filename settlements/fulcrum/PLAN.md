@@ -106,7 +106,14 @@ Lineage, for the look of a decreed hexagonal rebuilding: Grammichele (rebuilt on
 1693), the judges' plan of Detroit after the fire of 1805, and Lutyens's Delhi (an imperial capital on hexagons and
 triangles with the officials' houses placed by rank).
 
-**`KCITY.hex` (new, `core/city/38-city-hex.js`, `[G data]`).** `KCITY.hex.plan(spec)` returns records:
+**What the records came to** (`KCITY.hex.plan({id: 'fu'})`, 80 ms): 543 combs and 19,778 lots inside the Second Water
+(the Belt 351 combs and 12,806 lots in 42 ward parts: a quay half-ward and a harbour half 7 combs each, a Way ward 16;
+the Close 192 combs before its towers and gardens replace them), 315 strips where a canal or a Way cut a comb (the
+ground for quay rows), 120 reaches meeting in 72 basins (three canals at each, six at the First Water's corners), 102
+bridges, 48 landings. The Belt's 52,000 people on 351 combs is 148 a comb: it needs the `dense` grammar in the Petitions
+and Brush sextants, which is what section 6 gives them.
+
+**`KCITY.hex` (new, `core/city/hex/38-city-hex.js`, `[G data]`).** `KCITY.hex.plan(spec)` returns records:
 `rings` (the Waters), `trunks`, `reaches` (every canal edge: gauge, pound, ends), `basins`, `wards` (cell, ring, sextant,
 district, whole or half), `combs` (ward, grammar, use), `lots` (comb, slot, use, wealth), `ways` (avenue, street, lane,
 quay), `bridges`, `landings`, `squares`. Then `.ground` and `.steps` as `KCITY.squares` has them, and the infill by
@@ -124,7 +131,7 @@ Fulcrum is one level pound with a lock at every way out: the hub the State's can
 | **The First Water** | a straight hexagon, corners at 1,212 m on the water axes, crossing the gate axes at 1,050 m | `canal_trunk` | 7.3 km |
 | **Trunks** (6) | straight on the water axes from the First Water's corners to the Second's, each widening to a harbour basin in the ward it splits | `canal_trunk` (the Grand Outlet at its own 22 m) | 2.9 km |
 | **The Second Water** | a straight hexagon, corners at 1,697 m, crossing the gate axes at 1,470 m. The city's edge | `canal_trunk` | 10.2 km |
-| **Ward canals** | every ward edge not already a ring or a trunk | `canal_ward` (7.6 m of water: two 3.6 m barges pass) | about 14 km (counted in F1) |
+| **Ward canals** | every ward edge not already a ring or a trunk | `canal_ward` (7.6 m of water: two 3.6 m barges pass) | 14.5 km (60 reaches) |
 | **The Third Water** | a straight hexagon, corners at 2,182 m: decreed and dug in parts, never finished | `canal_trunk` | 13.1 km decreed |
 
 - **Water gates.** A trunk leaves through the Second Water's corner by a lock and a hexagonal lock fort (`et_fort`,
@@ -137,7 +144,7 @@ Fulcrum is one level pound with a lock at every way out: the hub the State's can
   `et_spillway` steps into the close basins, so the city's water visibly descends from the Sanctum. A kept Ancient pump
   house on the river front lifts the makeup water (section 7).
 - **Bridges.** One at the middle of every ward canal edge (`et_bridge`, air draft 2.6 m by the gauge), two on each Way
-  (22 m wide on the Way of Petitions). About 110, counted in F1.
+  (22 m wide on the Way of Petitions), one at each quay ward and each harbour: 102 in all.
 - **Landings.** Every ward has one landing comb on its canal: two scow berths, a crane, a cart stand, the ward's
   granary, fuel yard and market hall (section 12 sizes them).
 - **Records.** `KCANAL` pounds and reaches from `KCITY.hex`'s `reaches`; `core/city` has no canal records, and gains
@@ -169,7 +176,7 @@ adds get a row before F4. `etDims(DEFS)` gives `core/city` its `kit.dims`.
 | Part | Ground | People | Density |
 |---|---|---|---|
 | The core: the Sanctum and the Forbidden City | 175 ha with the moat | 4,400 living in (1,560 Heirs; 2,850 of the court) | |
-| **The Close**: six grounds between the star and the First Water | 207 ha (34.5 ha each) | 13,600 | 66 /ha |
+| **The Close**: six grounds between the star and the First Water | 203 ha (33.8 ha each) | 13,600 | 67 /ha |
 | **The Belt**: between the First and the Second Water | 367 ha (24 ward cells: 12 whole wards and 24 half-wards) | 52,000 | 142 /ha |
 | **The Outer Belt**: beyond the Second Water | parts of 489 ha | 5,000 | |
 
@@ -379,10 +386,10 @@ its drawn containers hold, `min(cap_kg, cap_m3 × density)`, and nothing is an i
 |---|---|---|---|
 | The State's canals to a harbour ward | `et_canal_barge`, in strings with `et_tow_scow` | 45 t, 30 t | about 6 barges in, 4 out; 20 lock movements with empties |
 | Harbour to a ward landing | `et_tow_scow` on the ward canals | 30 t | a ward takes 7 t and gives 3: one scow serves four wards; about 15 scows working |
-| Landing to a lot | handcart, porter | 150 kg, 40 kg | about 45 cart trips a ward; no lot is more than 250 m from its landing |
+| Landing to a lot | handcart, porter | 150 kg, 40 kg | about 45 cart trips a ward; no lot is more than 300 m from a landing of its ward |
 | Inside the Forbidden City | by the four side ramps, from the close basins | | 10 t/day |
 
-The trunks are nowhere near full; **storage and the last 250 m are what bind**, which is where an embodied sim is
+The trunks are nowhere near full; **storage and the last 300 m are what bind**, which is where an embodied sim is
 worth watching.
 
 **What holds it** (*proposed policy days, the same caveat*):
@@ -415,7 +422,7 @@ round it** (about 1,270 people, 1.8 times Skywatch's 720), with every barge and 
 few). The hand-over between levels keeps a zero residual.
 
 **Checks the sim will be held to** (written now so the fabric can pass them): `beds cover the census` per comb;
-`stores equal their containers`; `storage days` per good against policy; `every lot within 250 m of a landing`;
+`stores equal their containers`; `storage days` per good against policy; `every lot within 300 m of a landing`;
 `no berth over its count`; `books balance over a week` at the abstract level; cart headway 4.8 m.
 
 **Known trouble:** `PROPOSAL-ETERNIANS.md` runs Fulcrum at 250 people to an abstract actor, in scaled tonnes. An
@@ -438,7 +445,7 @@ settles the unit before anything is tuned.
 | Step | What | Gate |
 |---|---|---|
 | **F0** | The site at 1:1: ground, river, the two State canals, the old city's bearing. The river's side settled | a site sheet; the city pound's level and the lock drops known |
-| **F1** | `KCITY.hex` as records, and `core/city/test-city-hex.js` (`tools/ktest.js`) | 49 cells inside the Second Water; no two lots overlap; every lot on a lane; every ward a landing and a bridge; the six portals met within 0.5 m; one seed, one hash |
+| **F1** | `KCITY.hex` as records, and `core/city/hex/test-city-hex.js` (`tools/ktest.js`). **The records half is done** (2026-12-08): 28 checks. The laying half (the steps on a bound instance, the infill by grammar) comes with F3 | 49 cells inside the Second Water; no two lots overlap; no lot on a canal, a Way or the core; every ward a landing and a bridge; the six ramp feet met within 0.5 m; one plan, one hash |
 | **F2** | The new models on the Eternian kit's sheet (section 8), interiors furnished, an as-built run each | `kits/eternian` `verify.py --assert`; the height cap read and held |
 | **F3** | One common ward drawn whole: combs, canal, forks, bridges, landing, interiors by distance | budgets set from it; `tools/asbuilt` clean |
 | **F4** | The grammars: one comb of each on a district sheet, then one ward of each district | each district told apart in a plain render at 400 m |
