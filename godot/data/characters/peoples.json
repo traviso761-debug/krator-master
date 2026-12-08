@@ -15556,7 +15556,7 @@
   {
    "id": "lizardmen",
    "name": "Lizardmen",
-   "note": "Hypertropic ectothermic saurian autarky of the Great Rift (LORE.md §6.20): six biological size/role castes at 1.25x scale wearing reptile heads and counterbalancing tails (`mod_head_lizard`, `mod_tail`). Zero trade, zero iron/steel, and zero woven cloth — all regalia and panoply are archaic Shang/Zhou verdigris cast bronze (`leiwen` thunder-spirals, `whorl` coils, `taotie` masks), oxblood & ebony beetle-wing lacquer, butchered hexapod chitin, carved bone, and bundled marsh-reed (6 castes at 100% M/F parity; tools/garments/cultures/lizardmen.py).",
+   "note": "Hypertropic ectothermic saurian autarky of the Great Rift (LORE.md §6.20): six biological size/role castes at 1.25x scale wearing reptile heads and counterbalancing tails (`mod_head_lizard`, `mod_tail`). Zero trade, zero iron/steel, and zero woven cloth — all regalia and panoply are archaic Shang/Zhou verdigris cast bronze (`leiwen` thunder-spirals, `whorl` coils, `taotie` masks), oxblood & ebony beetle-wing lacquer, butchered hexapod chitin, carved bone, and bundled marsh-reed (6 castes at 100% M/F parity; tools/garments/cultures/lizardmen.py). Two war roles drawn from those castes (the Rift war, 2026-12-08): the raid drover (drover caste, the catch-pole) and the tunnel sapper (maker caste, pick and pavise), dressed in the castes' own pieces.",
    "scale": 1.25,
    "mods": [
     "mod_head_lizard",
@@ -15623,15 +15623,15 @@
    "tiers": [
     [
      "skink_forager",
-     0.24
+     0.21
     ],
     [
      "iguana_fisher",
-     0.22
+     0.19
     ],
     [
      "gila_venom_spitter",
-     0.16
+     0.15
     ],
     [
      "basilisk_stalker",
@@ -15644,6 +15644,14 @@
     [
      "tuatara_crest_priest",
      0.08
+    ],
+    [
+     "raid_drover",
+     0.04
+    ],
+    [
+     "tunnel_sapper",
+     0.03
     ]
    ],
    "tier_labels": {
@@ -15652,7 +15660,9 @@
     "gila_venom_spitter": "Drover Caste · Gila-Lacquer Sledge-Drover & Venom-Spitter",
     "basilisk_stalker": "Basilisk Vanguard · Sail-Crest Harpoon Skirmisher",
     "komodo_juggernaut": "Line-Warrior / Bulwark · Taotie Cast-Bronze Juggernaut",
-    "tuatara_crest_priest": "Interpreter Caste · 7-Turn Leiwen Spiral Crest-Priest"
+    "tuatara_crest_priest": "Interpreter Caste · 7-Turn Leiwen Spiral Crest-Priest",
+    "raid_drover": "Drover Caste at War · Raid Drover with the Catch-Pole (the herds driven home: RAID_DRIVE)",
+    "tunnel_sapper": "Maker Caste at War · Tunnel Sapper with Pick and Pavise (the tunnel wars: SAP)"
    },
    "outfits": {
     "male": {
@@ -15727,6 +15737,28 @@
        "R": "msh_lizardman_fang_macuahuitl",
        "L": "msh_lizardman_tall_shield"
       }
+     },
+     "raid_drover": {
+      "head": "liz_m_gila_bead_crest",
+      "torso": "liz_m_gila_yoke_harness",
+      "gloves": "liz_m_gila_venom_bracers",
+      "legs": "liz_m_gila_sledge_kilt",
+      "feet": "liz_m_basilisk_fen_greaves",
+      "back": "liz_m_iguana_ingot_creel",
+      "hold": {
+       "R": "lzw_catch_pole"
+      }
+     },
+     "tunnel_sapper": {
+      "head": "liz_m_komodo_taotie_casque",
+      "torso": "liz_m_iguana_carapace_harness",
+      "gloves": "liz_m_iguana_chitin_bracers",
+      "legs": "liz_m_iguana_hip_scutes",
+      "feet": "liz_m_iguana_marsh_sandals",
+      "hold": {
+       "R": "lzw_tunnel_pick",
+       "L": "lzw_tunnel_pavise"
+      }
      }
     },
     "female": {
@@ -15800,6 +15832,28 @@
       "hold": {
        "R": "msh_lizardman_fang_macuahuitl",
        "L": "msh_lizardman_tall_shield"
+      }
+     },
+     "raid_drover": {
+      "head": "liz_f_gila_bead_crest",
+      "torso": "liz_f_gila_yoke_harness",
+      "gloves": "liz_f_gila_venom_bracers",
+      "legs": "liz_f_gila_sledge_kilt",
+      "feet": "liz_f_basilisk_fen_greaves",
+      "back": "liz_f_iguana_ingot_creel",
+      "hold": {
+       "R": "lzw_catch_pole"
+      }
+     },
+     "tunnel_sapper": {
+      "head": "liz_f_komodo_taotie_casque",
+      "torso": "liz_f_iguana_carapace_harness",
+      "gloves": "liz_f_iguana_chitin_bracers",
+      "legs": "liz_f_iguana_hip_scutes",
+      "feet": "liz_f_iguana_marsh_sandals",
+      "hold": {
+       "R": "lzw_tunnel_pick",
+       "L": "lzw_tunnel_pavise"
       }
      }
     }

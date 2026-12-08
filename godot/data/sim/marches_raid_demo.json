@@ -1,5 +1,5 @@
 {
- "about": "One raid of the Lizardmen on the Marches as core/region/52-region-raid.js records it (core/region/tools/export-raid-demo.js, 400 days of core/region/data/lz-tune.js): take {good: n} (arms in pieces, the rest kg), driven {beast: head}, carry.loads [[carrier, good, n a carrier, count]] (raidCarry: back = a warrior's back, else a driven beast's pack; one good to a carrier), chase (the Violet Storm, raidChase). godot/krator/raid_party.gd draws it.",
+ "about": "One raid of the Lizardmen (prov.p8, The Marches' villages (the Vale's southern countryside)) as core/region/52-region-raid.js records it (core/region/tools/export-raid-demo.js, 400 days of core/region/data/lz-tune.js): take {good: n} (arms in pieces, the rest kg), driven {beast: head}, carry.loads [[carrier, good, n a carrier, count]] (raidCarry: back = a warrior's back, else a driven beast's pack; one good to a carrier), chase (the Violet Storm, raidChase: catch, meet and atKm where the riders cut the column off on its road home, else home, the minute it got there). godot/krator/raid_party.gd draws it.",
  "raid": {
   "id": "raid.1",
   "party": "tuatara.warband",
@@ -15,7 +15,8 @@
   "km": 29.5,
   "leave": 60,
   "arrive": 1760,
-  "back": 3459,
+  "back": 4952,
+  "pace_day": 15,
   "take": {
    "tools": 81,
    "grain": 18435
@@ -70,9 +71,13 @@
    "from": "xan.tempest",
    "riders": 60,
    "km": 198,
-   "leave": 1820,
-   "meet": 10002,
-   "catch": false
+   "leave": 1940,
+   "homeKm": 29.5,
+   "paceDay": 15,
+   "home": 4952,
+   "catch": false,
+   "meet": null,
+   "atKm": null
   }
  },
  "unit_kg": {

@@ -31,12 +31,22 @@
                                      pack: {good: kg}}: the cargo props' own, godot/krator/CARGO.md): {carried {good: n}, left {good: n}, room, used, loads [[carrier,
                                      good, n, count]]}; o.unitKg {good: kg} for a good counted in pieces (arms: 2.5 kg).
                                      Nothing is carried that the backs and packs cannot hold
+     KCAMP.raidPace(driven, o)       the column's pace home, km a day: the war band's own (o.kmDay: 25) slowed to the slowest
+                                     kind it drives (o.paceDay {beast: km a day}, R.paceDay: sheep and goats 15, yaks 18, a
+                                     horse 40; a kind it drives none of does not slow it)
      KCAMP.raidChase(r, o)           the chase a raid draws (the Violet Storm makes no war and rides out only to chase a raid:
                                      LORE.md 6.5): null unless the raid took something from a target the chasers keep
                                      (o.factions) within o.reachKm of their house (o.from {x, z}); else {order, from, riders
                                      (o.riders, at most twice the raiders left), km, leave (minute: the alarm reaches the
-                                     house at o.alarmKmH), catch (true when the riders reach the column before it is home:
-                                     o.kmH riders, the column at o.raidKmH; meet the minute they would)}
+                                     house at o.alarmKmH, the riders mount in o.musterH), homeKm, paceDay, catch, meet, atKm}.
+                                     The column leaves the raided place o.lingerH after the assault (rounding up the herd,
+                                     loading) for its home (r.home {x, z}, r.homeKm along the straight road; without it the
+                                     tail chase alone, toward r.back) at its pace (r.paceDay, else raidPace of r.driven); the
+                                     riders (o.kmDay a day, o.days at most in the saddle) ride to cut it off: catch is true when
+                                     they can reach some point of its road no later than the column does, before it is home
+                                     (meet: that minute; atKm: how far along its road). A raid that drives sheep from a place
+                                     far from the house and near its own home gets away; one that must cross the riders' ground
+                                     does not
    The balance (rules 1-3): caps per raid and a recovering standing keep a raided town above about 0.7; only something else
    (the player, a war, a famine) brings it to the broken threshold 0.4, and only then can it be sacked. */
 (function () {
@@ -128,17 +138,45 @@
     });
     return { carried: carried, left: left, room: room, used: +used.toFixed(3), loads: loads };
   };
+  /* a driven herd's pace, km a day, pushed hard by raiders (a drover's sheep make 10 to 16; cattle and yaks 15 to 25) */
+  R.paceDay = { sheep: 15, goat: 15, yak: 18, cattle: 18, 'water-buffalo': 15, pig: 12, horse: 40, mule: 30, donkey: 25, 'bactrian-camel': 30, dromedary: 35 };
+  K.raidPace = function (driven, o) {
+    o = o || {};
+    var pace = D(o.kmDay, 25), P = o.paceDay || R.paceDay;
+    Object.keys(driven || {}).forEach(function (k) { if (D(driven[k], 0) > 0 && P[k] != null) pace = Math.min(pace, P[k]); });
+    return pace;
+  };
   K.raidChase = function (r, o) {
     if (!o || !r || !r.band || r.band === 'repulsed') return null;
     var took = Object.keys(r.take || {}).some(function (g) { return r.take[g] > 0; }) || Object.keys(r.driven || {}).some(function (k) { return r.driven[k] > 0; });
     if (!took || (o.factions || []).indexOf(r.faction) < 0 || !r.at) return null;
     var km = Math.hypot(r.at.x - o.from.x, r.at.z - o.from.z) / 1000; if (km > D(o.reachKm, 60)) return null;
     var left = Math.max(0, D(r.warriors, 0) - D(r.lost, 0)), riders = Math.min(D(o.riders, 60), Math.max(1, 2 * left));
-    var leave = D(r.arrive, 0) + Math.ceil(km / D(o.alarmKmH, 12) * 60), home = D(r.back, Infinity);
-    /* the riders reach the raided place, then close on the column homeward: its head start at their closing speed */
-    var kmH = D(o.kmH, 14), rk = D(o.raidKmH, 3), there = leave + Math.ceil(km / kmH * 60), head = (there - D(r.arrive, 0)) / 60 * rk;
-    var meet = there + Math.ceil(head / Math.max(0.5, kmH - rk) * 60);
-    return { order: D(o.order, 'violet_storm'), from: D(o.house, null), riders: riders, km: +km.toFixed(1), leave: leave, meet: meet, catch: meet < home };
+    var arrive = D(r.arrive, 0), leave = arrive + Math.ceil((km / D(o.alarmKmH, 12) + D(o.musterH, 2)) * 60);
+    /* the column: it leaves the raided place lingerH after the assault, at its pace, for its home; without a home point it is
+       followed down its own track (the tail chase), home at r.back */
+    var pace = D(r.paceDay, K.raidPace(r.driven, { kmDay: o.raidKmDay, paceDay: o.paceDay })), go = arrive + D(o.lingerH, 6) * 60;
+    var ux = 0, uz = 0, dk = 0;
+    if (r.home) { var hx = r.home.x - r.at.x, hz = r.home.z - r.at.z, hl = Math.hypot(hx, hz); dk = D(r.homeKm, hl / 1000); if (hl > 0) { ux = hx / hl; uz = hz / hl; } }
+    else dk = Math.max(0, (D(r.back, Infinity) - go) / 1440 * pace);
+    if (!isFinite(dk)) dk = D(o.days, 4) * pace;
+    var colAt = function (s) { return go + s / pace * 1440; };
+    /* the riders reach the point s km along the column's road at leave + its distance / their pace; they cut the column off
+       at the first point they reach no later than it does, within o.days in the saddle. The gap (column's minute less the
+       riders') is concave in s, so the first point it turns non-negative is found by a scan and a bisection */
+    var rk = D(o.kmDay, 80), maxM = D(o.days, 4) * 1440;
+    var ridersAt = function (s) {
+      var px = r.at.x + ux * s * 1000 - o.from.x, pz = r.at.z + uz * s * 1000 - o.from.z;
+      if (!r.home) { px = r.at.x - o.from.x; pz = r.at.z - o.from.z; return leave + (Math.hypot(px, pz) / 1000 + s) / rk * 1440; }   /* down the track behind it */
+      return leave + Math.hypot(px, pz) / 1000 / rk * 1440;
+    };
+    var gap = function (s) { var m = ridersAt(s); return m - leave > maxM ? -Infinity : colAt(s) - m; };
+    var N = 200, s0 = null, i;
+    for (i = 0; i <= N; i++) { var s = dk * i / N; if (gap(s) >= 0) { s0 = s; break; } }
+    if (s0 != null && s0 > 0) { var lo = dk * (i - 1) / N, hi = s0, k; for (k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (gap(mid) >= 0) hi = mid; else lo = mid; } s0 = hi; }
+    var homeM = Math.ceil(colAt(dk)), caught = s0 != null && s0 < dk;
+    return { order: D(o.order, 'violet_storm'), from: D(o.house, null), riders: riders, km: +km.toFixed(1), leave: leave, homeKm: +dk.toFixed(1), paceDay: pace,
+      home: homeM, catch: caught, meet: caught ? Math.ceil(colAt(s0)) : null, atKm: caught ? +s0.toFixed(1) : null };
   };
   K.raidChoose = function (o) {
     var best = null, now = D(o.now, 0), cd = D(o.cooldown, R.cooldown) * 1440, reach = D(o.kmDay, 25) * D(o.supplyDays, 20) / 2;

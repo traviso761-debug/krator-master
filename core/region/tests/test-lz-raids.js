@@ -103,5 +103,17 @@ T.neg('Z4: with the caps off a target falls under 0.7', balanced, N.rep, Y.rep);
   T.neg('carried: without the carrying limit a village\'s take outweighs its raiders', carried, N.R, Y.R);
   T.ok('chase: ' + ch.length + ' chases by the Violet Storm from the House of the Tempest (' + ch.filter(e => e.catch).length + ' caught the column), each after a raid that took something',
     ch.length > 0 && ch.every(e => e.order === 'violet_storm' && e.riders > 0) && ch.length === took.filter(r => r.chase).length);
+  // the chase is a real one (2026-12-08: it caught 0 of 10): the riders cut the column off on its road home, the column slowed
+  // to its herd's pace (KCAMP.raidPace); the Tears' camp, whose raiders' road runs past the Tempest, is caught; the Marches'
+  // villages, 30 km from Tuatara and 200 from the Tempest, are not (the head start)
+  const chased = took.filter(r => r.chase), cRate = chased.filter(r => r.chase.catch).length / Math.max(1, chased.length);
+  const fair = R => { const c = R.raids.filter(r => r.chase); const n = c.filter(r => r.chase.catch).length;
+    return c.length > 0 && n >= c.length * 0.3 && n < c.length && c.every(r => !r.chase.catch || (r.chase.meet <= r.chase.home && r.chase.meet <= r.back)) &&
+      c.filter(r => r.target === 'exp.rift-gold').every(r => r.chase.catch) && c.filter(r => r.target === 'prov.p8').every(r => !r.chase.catch); };
+  const slowed = took.filter(r => (r.driven.sheep || 0) > 0).every(r => r.paceDay === 15 && r.back - r.arrive >= r.km / 15 * 1440);
+  T.ok('chase: the riders caught ' + chased.filter(r => r.chase.catch).length + ' of ' + chased.length + ' columns (' + chased.map(r => r.target + (r.chase.catch ? ' caught at ' + r.chase.atKm + ' km' : ' home first')).slice(0, 4).join(', ') +
+    '); a column driving sheep walks home at 15 km a day', fair(Y.R) && slowed && cRate > 0, JSON.stringify(chased.map(r => r.chase)).slice(0, 400));
+  const NC = JSON.parse(JSON.stringify(Y.R)); NC.raids.forEach(r => { if (r.chase) r.chase.catch = false; });
+  T.neg('chase: a chase that never catches fails the check', fair, NC, Y.R);
 }
 T.done();

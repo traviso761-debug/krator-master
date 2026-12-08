@@ -2,7 +2,8 @@ extends SceneTree
 ## A raid of the sim becomes a drawn party, headless (godot/krator/raid_party.gd; settlements/marches/RIFT-WAR-PROPS-SCOPE.md
 ## 2.5 and 3.6):
 ##   <godot> --headless --path godot --script res://tests/raid_party_test.gd
-## The record is core/region/52-region-raid.js's (core/region/tools/export-raid-demo.js -> res://data/sim/marches_raid_demo.json).
+## The record is core/region/52-region-raid.js's (core/region/tools/export-raid-demo.js -> res://data/sim/marches_raid_demo.json, and
+## res://data/sim/tears_raid_demo.json, a raid the chase catches).
 ## Its loads go on their carriers within the beds (KratorItemCatalog.cargo_bed_kg) with no overflow, what is loaded is
 ## what was taken, the herd walks as fauna, the chase rides the Tempest's horses; the war activities resolve. Negatives:
 ## a load past its bed, and more pack beasts loaded than were driven, must fail.
@@ -79,6 +80,17 @@ func _initialize() -> void:
 	var ch: Variant = r.get("chase")
 	ok("the chase: %d of the Violet Storm's %d riders' horses in the Tempest's tack" % [int(st["chase_horses"]), int((ch as Dictionary).get("riders", 0)) if ch is Dictionary else 0],
 		ch is Dictionary and int(st["chase_horses"]) == 6)
+	# the chase as the sim runs it (core/camp raidChase: the riders cut the column off on its road home): the Marches' villages
+	# are 30 km from Tuatara and 200 from the Tempest, so that column is home first; the Tears' camp's raiders are caught
+	var tdoc := KratorRaidParty.load_demo("res://data/sim/tears_raid_demo.json")
+	var tr: Dictionary = tdoc.get("raid", {}) as Dictionary
+	var tch: Dictionary = tr.get("chase", {}) as Dictionary if tr.get("chase") is Dictionary else {}
+	var PT := KratorRaidParty.plan(tdoc, cat)
+	var mch: Dictionary = ch as Dictionary if ch is Dictionary else {}
+	var at_km := float(tch["atKm"]) if tch.get("atKm") != null else -1.0
+	ok("the chase caught the Tears' raiders %.1f km along their road home (minute %d, home %d); the Marches' raid got home first (home %d)" % [at_km, int(tch.get("meet", -1)) if tch.get("meet") != null else -1, int(tch.get("home", -1)), int(mch.get("home", -1))],
+		bool(tch.get("catch", false)) and tch.get("meet") != null and float(tch["meet"]) <= float(tch.get("home", 0)) and not bool(mch.get("catch", true)) and
+		(PT["bad"] as Array).is_empty() and float(PT["overflow_kg"]) == 0.0, "; ".join(PT["bad"] as Array))
 	var y0 := (party.column[0]["root"] as Node3D).position
 	party.step(2.0)
 	var y1 := (party.column[0]["root"] as Node3D).position
@@ -102,6 +114,23 @@ func _initialize() -> void:
 	var blade := JSON.stringify(bf["prop"]).to_lower()
 	ok("BUTCHER_FALLEN is marked offstage and its own entry holds no blade", not ("knife" in blade or "cleaver" in blade or "sword" in blade or "axe" in blade) and
 		bool((acts["activities"]["BUTCHER_FALLEN"] as Dictionary).get("offstage", false)), JSON.stringify(bf))
+	# the raid roles are the Lizardmen's own tiers (data/peoples.json): RAID_TIERS draws none that is not there
+	var peoples: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/peoples.json"))
+	var lz_tiers: Array = []
+	for pv: Variant in (peoples["peoples"] as Array):
+		if str((pv as Dictionary).get("id", "")) == "lizardmen":
+			for tv: Variant in ((pv as Dictionary)["tiers"] as Array):
+				lz_tiers.append(str((tv as Array)[0]))
+	var no_tier: Array = []
+	for tv: Variant in KratorRaidParty.RAID_TIERS:
+		if not lz_tiers.has(str((tv as Array)[0])):
+			no_tier.append(str((tv as Array)[0]))
+	for role: String in ["raid_drover", "tunnel_sapper"]:
+		if not lz_tiers.has(role):
+			no_tier.append(role)
+	var drv := KChar.activity(acts, "RAID_DRIVE", {"seed": 1, "people": "lizardmen", "role": "raid_drover"})
+	ok("the raid drover and the tunnel sapper are Lizardmen tiers, and RAID_TIERS draws only Lizardmen tiers; the drover drives with the catch-pole",
+		no_tier.is_empty() and JSON.stringify(drv["prop"]).contains("lzw_catch_pole"), ", ".join(no_tier) + " " + JSON.stringify(drv))
 	var cr := KChar.activity(acts, "CHASE_RAID", {"seed": 1, "people": "xanadu", "role": "monk_violet_storm"})
 	ok("CHASE_RAID for the Violet Storm: the dao and the recurve bow", JSON.stringify(cr["prop"]).contains("ord_violet_dao"), JSON.stringify(cr))
 	KratorItemCatalog.clear_static_caches()

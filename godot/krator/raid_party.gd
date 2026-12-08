@@ -27,9 +27,10 @@ const SIM_TO_CARGO := {
 ## a carrier's bed (W, D m) and load depth: a pack saddle's two panniers and its top, a warrior's back frame
 const PACK_BED := {"bed": Vector2(0.95, 0.85), "height": 0.55}
 const BACK_BED := {"bed": Vector2(0.62, 0.44), "height": 0.34}
-## the Lizardmen's war tiers (data/peoples.json) by their share of a war band: the drovers first
-const RAID_TIERS := [["skink_forager", "RAID_DRIVE"], ["basilisk_stalker", "PATROL"], ["komodo_juggernaut", "PATROL"],
-	["gila_venom_spitter", "PATROL"], ["basilisk_stalker", "RAID_DRIVE"]]
+## the Lizardmen's war tiers (data/peoples.json) by their share of a war band: the raid drovers first (their own tier,
+## the catch-pole; RAID_DRIVE's by_role entry), the line behind them
+const RAID_TIERS := [["raid_drover", "RAID_DRIVE"], ["basilisk_stalker", "PATROL"], ["komodo_juggernaut", "PATROL"],
+	["gila_venom_spitter", "PATROL"], ["raid_drover", "RAID_DRIVE"]]
 
 var record: Dictionary = {}
 var manifest: Dictionary = {}

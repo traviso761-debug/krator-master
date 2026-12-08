@@ -71,8 +71,23 @@ const K = KCAMP;
     c.carried.arms === 9 && fits(c, o) && Math.abs(kg(c.loads) - c.used) < 1e-6 && c.left.grain > 0 && !c.carried.sheep, JSON.stringify(c.loads));
   T.neg('a load past its carrier fails the check', x => fits(x, o), { loads: [['back', 'grain', 40, 1]] }, c);
   const r = { band: 'success', take: { tools: 10 }, driven: {}, faction: 'xanadu', at: { x: 0, z: 0 }, warriors: 100, lost: 5, arrive: 0, back: 20000, km: 50 };
-  const ch = K.raidChase(r, { from: { x: 30000, z: 0 }, factions: ['xanadu'], riders: 60, reachKm: 240, alarmKmH: 200, kmH: 2.5, raidKmH: 1.04 });
-  T.ok('the Violet Storm rides after a raid that took something, 30 km from its house', ch && ch.riders === 60 && ch.km === 30 && ch.meet > ch.leave, JSON.stringify(ch));
+  const ch = K.raidChase(r, { from: { x: 30000, z: 0 }, factions: ['xanadu'], riders: 60, reachKm: 240, alarmKmH: 200, kmDay: 80 });
+  T.ok('the Violet Storm rides after a raid that took something, 30 km from its house', ch && ch.riders === 60 && ch.km === 30 && ch.catch && ch.meet > ch.leave, JSON.stringify(ch));
+  // the pace home and the cut-off (2026-12-08: the chase caught nothing; the riders now ride to cut the column off on its road home,
+  // and a driven herd slows the column to its slowest kind's pace)
+  T.ok('a column driving sheep and yaks walks at 15 km a day, one driving nothing at its war band\'s 25, a few horses do not slow it',
+    K.raidPace({ sheep: 480, yak: 180 }) === 15 && K.raidPace({}) === 25 && K.raidPace({ horse: 4 }) === 25 && K.raidPace({ sheep: 0, horse: 4 }) === 25);
+  const CH = { from: { x: 0, z: 0 }, factions: ['xanadu'], riders: 60, reachKm: 240, alarmKmH: 200, musterH: 2, kmDay: 80, days: 4, lingerH: 6 };
+  const raid = (at, home, driven) => ({ band: 'success', take: { grain: 100 }, driven, faction: 'xanadu', at, home, homeKm: Math.hypot(home.x - at.x, home.z - at.z) / 1000, warriors: 170, lost: 7, arrive: 0 });
+  // the demo's geometry: the villages 200 km from the house, the raiders' town 30 km beyond them and 188 from the house
+  const near = raid({ x: 0, z: 198000 }, { x: 0, z: 168000 }, { sheep: 480 });
+  const crossed = raid({ x: 0, z: 74000 }, { x: 0, z: -37000 }, { horse: 4 }), headStart = raid({ x: 0, z: 198000 }, { x: 0, z: 228000 }, { horse: 4 });
+  const caught = x => { const c = K.raidChase(x, CH); return !!(c && c.catch && c.meet <= c.home && c.atKm < c.homeKm); };
+  T.ok('a column driving sheep 200 km from the house toward the riders is cut off on its road', caught(near), JSON.stringify(K.raidChase(near, CH)));
+  T.ok('a column whose road home crosses the riders\' ground is cut off before home', caught(crossed), JSON.stringify(K.raidChase(crossed, CH)));
+  T.neg('a column 200 km off whose home lies 30 km further away gets home first (too great a head start)', caught, headStart, near);
+  const sheep120 = raid({ x: 0, z: 120000 }, { x: 0, z: 150000 }, { sheep: 480 }), horses120 = raid({ x: 0, z: 120000 }, { x: 0, z: 150000 }, { horse: 4 });
+  T.neg('120 km off with its home 30 km further away: driving a few horses the column is home first, driving sheep it is caught', caught, horses120, sheep120);
   T.ok('no chase after a repulse, nor on another faction\'s ground', K.raidChase(Object.assign({}, r, { band: 'repulsed' }), { from: { x: 0, z: 0 }, factions: ['xanadu'] }) === null &&
     K.raidChase(Object.assign({}, r, { faction: 'shumar' }), { from: { x: 0, z: 0 }, factions: ['xanadu'] }) === null);
 }
