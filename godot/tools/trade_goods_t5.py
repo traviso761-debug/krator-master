@@ -83,6 +83,12 @@ HOLDS = {
 LONG: dict = {}
 
 
+# Tiles that hold light (build_trade_goods_wave reads EMISSIVE: tile -> multiplier on its own albedo, which the export
+# doubles). Moonglass is milky and translucent and holds light ("the softest light a Tungang can bear"): drawn opaque and
+# unlit, panes packed on edge shade each other to a dark grey, so its tile glows faintly in its own colour.
+EMISSIVE = {"t5_moonglass": (0.30, 0.30, 0.32)}
+
+
 # ---------------------------------------------------------------- surfaces
 def tiles(surf, noise) -> None:
     grain = noise["grain"]
@@ -107,7 +113,7 @@ def tiles(surf, noise) -> None:
     surf("t5_opal_rough", "#7A6A55", 0.62, "rock.opal.matrix", tint=0.30, nrm=2.6)
     surf("t5_opal_fire", "#D6E6EA", 0.14, "inlay.opal", tint=0.15, nrm=0.8)
     surf("t5_wadding", "#EEE8DA", 0.92, "cloth.cotton.coarse", tint=0.55, nrm=2.0)
-    surf("t5_moonglass", "#E6E4DC", 0.50, "glass.moonglass", tint=0.78, nrm=0.6)
+    surf("t5_moonglass", "#E6E4DC", 0.30, "glass.moonglass", tint=0.78, nrm=0.6)
     surf("t5_cacao_cake", "#4A2A1A", 0.58, "food.crust", tint=0.75, nrm=1.6)
     surf("t5_cacao_leaf", "#8E7A4A", 0.80, "leaf.palm.thatch", tint=0.55, nrm=2.2)
     surf("t5_basket", "#8E6A3C", 0.80, "fibre.wicker", tint=0.90, nrm=2.6)

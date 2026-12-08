@@ -1011,7 +1011,9 @@ def build_iridescent_light_bowl() -> Dict[str, Any]:
             y0 = H * (0.70 + k * 0.022)
             dc.rectangle([0, y0, W, y0 + H * 0.018], fill=WHEEL_RGB[k])
             dh.rectangle([0, y0, W, y0 + H * 0.018], fill=150)
-    slots = [M("#c6e6ec", "glass.moonglass", 0.08, 0.0, ""), M("#9cc6cc", "glass.clear", 0.03, 0.0, "", art(water, (256, 256), flip_v=False), 0.6),
+    # moonglass is milky and holds light: unlit, the bowl's shaded underside read dark grey, so it glows faintly in its own colour
+    slots = [M("#c6e6ec", "glass.moonglass", 0.08, 0.0, "", emissive="#c6e6ec", e_en=0.22),
+             M("#9cc6cc", "glass.clear", 0.03, 0.0, "", art(water, (256, 256), flip_v=False), 0.6),
              M("#1f9e9a", "metal.copper.mantra", 0.30, 0.86, "")]
     return export("ord_iridescent_light_bowl", m, slots, rec(
         "Iridescent Moonglass Light Bowl (it throws the sun's spectrum)", "L", "flat", upright=[0, 1, 0]))

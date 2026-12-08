@@ -757,9 +757,13 @@ def main() -> None:
         specs = [s for s in specs if s[0] in keep]
         parts = [p for p in parts if p[0].split("__")[0] in keep]
         rules = {k: v for k, v in rules.items() if k in keep}
+    # tiles that hold light (a batch's EMISSIVE: tile -> emissive multiplier on its own albedo; the export doubles it)
+    emissive: Dict[str, Tuple[float, float, float]] = {}
+    for mod in batches().values():
+        emissive.update(getattr(mod, "EMISSIVE", {}))
     fails = []
     for idx, (pname, wdh, mb, sockets) in enumerate(specs, 1):
-        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, {})
+        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, emissive)
         span = bmax - bmin
         cx, cz = 0.5 * (bmin[0] + bmax[0]), 0.5 * (bmin[2] + bmax[2])
         print(f"  [{idx:>2}/{len(specs)}] {pname + '.glb':<42} {tris:>5} tris  {span[0]:.3f} x {span[2]:.3f} x {span[1]:.3f} m"
@@ -786,7 +790,7 @@ def main() -> None:
                 fails.append(f"{pname}: ferrous tiles {bad}")
     # the stack and storage parts, in their full prop's frame (pieces in their own: slot origin, bottom at y 0)
     for pname, mb, sockets in parts:
-        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, {})
+        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, emissive)
         print(f"        {pname + '.glb':<42} {tris:>5} tris  {nbytes / 1024.0:6.1f} KB")
         if tris < 8:
             fails.append(f"{pname}: {tris} tris")

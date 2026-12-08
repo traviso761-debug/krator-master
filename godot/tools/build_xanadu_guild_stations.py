@@ -77,7 +77,9 @@ def build_materials() -> Dict[str, PBRMatSpec]:
         "cedar": M("cedar", "wood.timber", tint=(0.72, 0.46, 0.30), keep=0.58, rough_bias=0.04, tile_m=0.55, out_res=1024),
         "tarred": M("tarred", "wood.tarred", tint=(0.28, 0.22, 0.18), keep=0.56, rough_bias=0.04, tile_m=0.80, out_res=1024),
         "lacquer": M("lacquer", "wood.lacquer.crimson", tint=(0.62, 0.16, 0.12), keep=0.55, rough_bias=-0.10, tile_m=0.60, out_res=1024),
-        "lacquer_violet": M("lacquer_violet", "wood.lacquer", tint=(0.24, 0.10, 0.36), keep=0.50, rough_bias=-0.10, tile_m=0.60, out_res=1024),
+        # the library has no violet lacquer: wood.lacquer is red (#8a2f2a), and keeping half of it turned the Violet Storm's
+        # violet into magenta, so only its grain is kept and the colour is the tint's
+        "lacquer_violet": M("lacquer_violet", "wood.lacquer", tint=(0.26, 0.11, 0.40), keep=0.04, rough_bias=-0.10, tile_m=0.60, out_res=1024),
         "bamboo": M("bamboo", "wood.bamboo001c", tint=(0.80, 0.70, 0.46), keep=0.58, rough_bias=0.02, tile_m=0.60, out_res=1024),
         "iron": M("iron", "metal.iron", tint=(0.30, 0.31, 0.33), keep=0.55, rough_bias=0.02, metallic=0.88, tile_m=0.55, out_res=1024),
         "steel": M("steel", "metal.steel.hammered", tint=(0.62, 0.65, 0.68), keep=0.52, rough_bias=-0.06, metallic=0.92, tile_m=0.45, out_res=1024),
@@ -93,7 +95,10 @@ def build_materials() -> Dict[str, PBRMatSpec]:
         "brick": M("brick", "brick.buff", tint=(0.78, 0.60, 0.44), keep=0.60, rough_bias=0.08, tile_m=1.00, out_res=1024),
         "ashlar": M("ashlar", "stone.sandstone.ashlar", tint=(0.82, 0.72, 0.56), keep=0.60, rough_bias=0.06, tile_m=1.20, out_res=1024),
         "alabaster": M("alabaster", "stone.alabaster", tint=(0.94, 0.91, 0.84), keep=0.56, rough_bias=-0.02, tile_m=1.10, out_res=1024),
-        "moonglass": M("moonglass", "glass.moonglass", tint=(0.84, 0.90, 0.98), keep=0.60, rough_bias=-0.20, metallic=0.05, tile_m=0.60, out_res=1024),
+        # moonglass is a milky glass that holds light: unlit and opaque, a pane in shade (the assay balance case's) read dark
+        # grey, so it glows faintly in its own colour (the albedo is the emissive map)
+        "moonglass": M("moonglass", "glass.moonglass", tint=(0.84, 0.90, 0.98), keep=0.60, rough_bias=-0.12, metallic=0.0, tile_m=0.60,
+                       emissive_factor=[0.26, 0.27, 0.29], out_res=1024),
         "soapstone": M("soapstone", "stone.soapstone", tint=(0.56, 0.60, 0.56), keep=0.60, rough_bias=0.00, tile_m=0.60, out_res=1024),
         "grind": M("grind", "rock.sandstone", tint=(0.66, 0.62, 0.55), keep=0.58, rough_bias=0.10, tile_m=0.45, out_res=1024),
         "terracotta": M("terracotta", "ceramic.terracotta", tint=(0.78, 0.48, 0.32), keep=0.58, rough_bias=0.04, tile_m=0.50, out_res=1024),
