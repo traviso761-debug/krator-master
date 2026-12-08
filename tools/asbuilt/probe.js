@@ -51,30 +51,38 @@ function claims(x,y,z){const L=RG.G.get(Math.floor(x/RG.cs)+','+Math.floor(z/RG.
 // ---------------------------------------------------------------- the drawn structure: triangles on an XZ grid
 function flags(o){let a=o;const f={};while(a){Object.assign(f,Object.fromEntries(Object.keys(a.userData||{}).map(k=>[k,a.userData[k]])));if(a.visible===false)f._hidden=true;a=a.parent;}return f;}
 AB.flags=flags;
-AB.index=function(roi,cs){cs=cs||1;const t0=performance.now();scene.updateMatrixWorld(true);
+/* DIAG: what the index held when an allocation failed (Voth's cantons), thrown with the error */
+let DIAG=null;AB.index=function(roi,cs){try{return index0(roi,cs);}catch(e){const d=DIAG||{};throw new Error('index: '+e.message+' kept '+d.m+' triangles (room for '+d.cap+'), cells '+d.cells+', items '+d.items+'; the most: '+JSON.stringify((d.tops||[]).sort((a,b)=>b[1]-a[1]).slice(0,10)));}};
+function index0(roi,cs){cs=cs||1;DIAG={m:0,cap:0,tops:[]};const t0=performance.now();scene.updateMatrixWorld(true);
  const box=new THREE.Box3(new THREE.Vector3(roi.x0,-1e5,roi.z0),new THREE.Vector3(roi.x1,1e5,roi.z1)),meshes=[],byKind={};
  scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;const f=flags(o);if(f._hidden&&!A.indexHidden)return;
-  const k=A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!o.isInstancedMesh){if(!g.boundingBox)g.computeBoundingBox();
-   const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(!bb.intersectsBox(box))return;}meshes.push([o,KIND[k]]);});
- let n=0;meshes.forEach(([o])=>{const g=o.geometry;n+=Math.floor((g.index?g.index.count:g.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1);});
+  const k=A.classify(o,f);if(!k||!KIND[k])return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+   if(!o.isInstancedMesh){const bb=g.boundingBox.clone().applyMatrix4(o.matrixWorld);if(!bb.intersectsBox(box))return;meshes.push([o,KIND[k],null]);return;}
+   /* an instanced mesh: only its instances whose bounds meet the region (a city's instanced kit, all of it, ran Voth's index out of memory) */
+   const L=[],IM0=new THREE.Matrix4(),W=new THREE.Matrix4(),bb=new THREE.Box3();for(let q=0;q<o.count;q++){o.getMatrixAt(q,IM0);W.multiplyMatrices(o.matrixWorld,IM0);
+    bb.copy(g.boundingBox).applyMatrix4(W);if(bb.intersectsBox(box))L.push(q);}if(L.length)meshes.push([o,KIND[k],L]);});
+ let n=0;meshes.forEach(([o,,L])=>{const g=o.geometry;n+=Math.floor((g.index?g.index.count:g.attributes.position.count)/3)*(L?L.length:1);});
  // side per triangle: 0 seen from its front (winding) only, 1 from its back only, 2 both (the material's side; a mirrored instance flips it)
- const tri=new Float32Array(n*9),kind=new Uint8Array(n),mesh=new Uint16Array(n),side=new Uint8Array(n),labels=[];let m=0;const M=new THREE.Matrix4(),IM=new THREE.Matrix4();
- for(const [o,kk] of meshes){const mi=labels.length;labels.push((((A.label&&A.label(o))||o.userData.inspectLabel||flags(o).inspectLabel||o.name||'?')+'').slice(0,80));
-  const mats=Array.isArray(o.material)?o.material:[o.material],ms=mats.some(q=>q&&q.side===THREE.DoubleSide)?2:mats[0]&&mats[0].side===THREE.BackSide?1:0;const g=o.geometry,P=g.attributes.position,I=g.index,cnt=I?I.count:P.count,inst=o.isInstancedMesh?o.count:1;let mine=0;
-  for(let q=0;q<inst;q++){if(o.isInstancedMesh){o.getMatrixAt(q,IM);M.multiplyMatrices(o.matrixWorld,IM);}else M.copy(o.matrixWorld);const e=M.elements,sd=ms===2?2:(M.determinant()<0?1-ms:ms);
-   for(let i=0;i+2<cnt;i+=3){const b=m*9;let xa=1e9,xb=-1e9,za=1e9,zb=-1e9;
+ /* the arrays grow as triangles inside the region are kept: a merged city mesh whose bounds span the region counts all its
+    triangles in n, and allocating n up front ran Voth's index out of memory */
+ let cap=Math.max(1024,Math.min(n,1<<20)),tri=new Float32Array(cap*9),kind=new Uint8Array(cap),mesh=new Uint32Array(cap),side=new Uint8Array(cap);const labels=[];let m=0;const M=new THREE.Matrix4(),IM=new THREE.Matrix4();
+ const grow=()=>{cap*=2;const t2=new Float32Array(cap*9);t2.set(tri);tri=t2;const k2=new Uint8Array(cap);k2.set(kind);kind=k2;const m2=new Uint32Array(cap);m2.set(mesh);mesh=m2;const s2=new Uint8Array(cap);s2.set(side);side=s2;};
+ for(const [o,kk,L] of meshes){const mi=labels.length;labels.push((((A.label&&A.label(o))||o.userData.inspectLabel||flags(o).inspectLabel||o.name||'?')+'').slice(0,80));
+  const mats=Array.isArray(o.material)?o.material:[o.material],ms=mats.some(q=>q&&q.side===THREE.DoubleSide)?2:mats[0]&&mats[0].side===THREE.BackSide?1:0;const g=o.geometry,P=g.attributes.position,I=g.index,cnt=I?I.count:P.count,inst=L?L.length:1;let mine=0;
+  for(let qi=0;qi<inst;qi++){const q=L?L[qi]:0;if(o.isInstancedMesh){o.getMatrixAt(q,IM);M.multiplyMatrices(o.matrixWorld,IM);}else M.copy(o.matrixWorld);const e=M.elements,sd=ms===2?2:(M.determinant()<0?1-ms:ms);
+   for(let i=0;i+2<cnt;i+=3){if(m>=cap)grow();const b=m*9;let xa=1e9,xb=-1e9,za=1e9,zb=-1e9;
     for(let j=0;j<3;j++){const a=I?I.getX(i+j):i+j,x=P.getX(a),y=P.getY(a),z=P.getZ(a),wx=e[0]*x+e[4]*y+e[8]*z+e[12],wz=e[2]*x+e[6]*y+e[10]*z+e[14];
      tri[b+j*3]=wx;tri[b+j*3+1]=e[1]*x+e[5]*y+e[9]*z+e[13];tri[b+j*3+2]=wz;if(wx<xa)xa=wx;if(wx>xb)xb=wx;if(wz<za)za=wz;if(wz>zb)zb=wz;}
     if(xb<roi.x0||xa>roi.x1||zb<roi.z0||za>roi.z1||!(xa===xa))continue;kind[m]=kk;mesh[m]=mi;side[m]=sd;m++;mine++;}}
-  byKind[kk]=(byKind[kk]||0)+mine;}
+  byKind[kk]=(byKind[kk]||0)+mine;DIAG.m=m;DIAG.cap=cap;if(mine)DIAG.tops.push([labels[mi],mine,L?L.length:1]);}
  const nx=Math.ceil((roi.x1-roi.x0)/cs),nz=Math.ceil((roi.z1-roi.z0)/cs),cnt=new Uint32Array(nx*nz+1);
  const cell=(i,fn)=>{const b=i*9,xa=Math.min(tri[b],tri[b+3],tri[b+6]),xb=Math.max(tri[b],tri[b+3],tri[b+6]),za=Math.min(tri[b+2],tri[b+5],tri[b+8]),zb=Math.max(tri[b+2],tri[b+5],tri[b+8]);
   const i0=Math.max(0,Math.floor((xa-roi.x0)/cs)),i1=Math.min(nx-1,Math.floor((xb-roi.x0)/cs)),j0=Math.max(0,Math.floor((za-roi.z0)/cs)),j1=Math.min(nz-1,Math.floor((zb-roi.z0)/cs));
   for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++)fn(jz*nx+ix);};
- for(let i=0;i<m;i++)cell(i,c=>cnt[c+1]++);for(let c=0;c<nx*nz;c++)cnt[c+1]+=cnt[c];
+ for(let i=0;i<m;i++)cell(i,c=>cnt[c+1]++);for(let c=0;c<nx*nz;c++)cnt[c+1]+=cnt[c];DIAG.cells=nx*nz;DIAG.items=cnt[nx*nz];
  const items=new Uint32Array(cnt[nx*nz]),fill=cnt.slice(0,nx*nz);for(let i=0;i<m;i++)cell(i,c=>{items[fill[c]++]=i;});
  T={tri,kind,mesh,side,labels,n:m,x0:roi.x0,z0:roi.z0,cs,nx,nz,start:cnt,items,stamp:new Uint32Array(m),st:1,roi};
- return {meshes:meshes.length,tris:m,arch:byKind[1]||0,shell:byKind[2]||0,ground:byKind[4]||0,cells:nx*nz,items:items.length,ms:Math.round(performance.now()-t0)};};
+ return {meshes:meshes.length,tris:m,arch:byKind[1]||0,shell:byKind[2]||0,ground:byKind[4]||0,cells:nx*nz,items:items.length,ms:Math.round(performance.now()-t0)};}
 
 // a double-sided ray-triangle test: t or -1
 function hit(i,ox,oy,oz,dx,dy,dz){const b=i*9,t=T.tri,ax=t[b],ay=t[b+1],az=t[b+2],e1x=t[b+3]-ax,e1y=t[b+4]-ay,e1z=t[b+5]-az,e2x=t[b+6]-ax,e2y=t[b+7]-ay,e2z=t[b+8]-az;
@@ -226,8 +234,12 @@ AB.snapshot=function(rect,yCut,ppm,quality){const W=Math.min(4096,Math.round((re
  if(A.afterSnap)A.afterSnap();
  renderer.setSize(size.x,size.y,false);renderer.setPixelRatio(pr);scene.fog=fog;scene.background=bg;hid.forEach(o=>{o.visible=true;});
  return {url,W,H};};
-AB.prepare=function(){const p=A.prepare?A.prepare():null;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;UNITS.forEach(u=>{x0=Math.min(x0,u.rect.x0);x1=Math.max(x1,u.rect.x1);z0=Math.min(z0,u.rect.z0);z1=Math.max(z1,u.rect.z1);});
- const roi={x0:Math.floor(x0)-4,x1:Math.ceil(x1)+4,z0:Math.floor(z0)-4,z1:Math.ceil(z1)+4};return {prepared:p,roi,index:AB.index(roi,1)};};
+/* perUnit: no index here; asbuilt.py indexes each unit's rect before it (AB.indexUnit): Voth's city indexed whole ran out of
+   memory ("Array buffer allocation failed") */
+AB.prepare=function(perUnit){const p=A.prepare?A.prepare():null;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;UNITS.forEach(u=>{x0=Math.min(x0,u.rect.x0);x1=Math.max(x1,u.rect.x1);z0=Math.min(z0,u.rect.z0);z1=Math.max(z1,u.rect.z1);});
+ const roi={x0:Math.floor(x0)-4,x1:Math.ceil(x1)+4,z0:Math.floor(z0)-4,z1:Math.ceil(z1)+4};return {prepared:p,roi,index:perUnit?{tris:0,arch:0,shell:0,ground:0,meshes:0,perUnit:true}:AB.index(roi,1)};};
+AB.indexUnit=function(uid,pad){const u=UNITS.find(q=>q.id===uid),r=u.rect,d=pad==null?30:pad;T=null;
+ return AB.index({x0:Math.floor(r.x0)-d,x1:Math.ceil(r.x1)+d,z0:Math.floor(r.z0)-d,z1:Math.ceil(r.z1)+d},1);};
 // the top of the drawn structure over a rect (the highest arch triangle with a vertex inside it)
 function topOf(rect){let y=-1e9;const i0=Math.max(0,Math.floor((rect.x0-T.x0)/T.cs)),i1=Math.min(T.nx-1,Math.floor((rect.x1-T.x0)/T.cs)),j0=Math.max(0,Math.floor((rect.z0-T.z0)/T.cs)),j1=Math.min(T.nz-1,Math.floor((rect.z1-T.z0)/T.cs));
  for(let jz=j0;jz<=j1;jz++)for(let ix=i0;ix<=i1;ix++){const c=jz*T.nx+ix;for(let k=T.start[c],e=T.start[c+1];k<e;k++){const i=T.items[k];if(T.kind[i]!==KIND.arch)continue;const b=i*9;

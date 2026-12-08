@@ -186,10 +186,14 @@ async def run(a):
                         for L in u['levels']:
                             snaps[(u['id'], L['y'])] = await snap(pg, out, u, L['y'], a, show=True)
                     print('asbuilt: %d snapshots (%.0f s)' % (len(snaps), time.time() - t0), flush=True)
-                prep = await pg.evaluate('()=>ASBUILT.prepare()')
+                prep = await pg.evaluate('(p)=>ASBUILT.prepare(p)', bool(a.index_per_unit))
                 print('asbuilt: index %s (%.0f s)' % (json.dumps(prep['index']), time.time() - t0), flush=True)
                 results = []
                 for u in units:
+                    if a.index_per_unit:
+                        ix = await pg.evaluate('(id)=>ASBUILT.indexUnit(id,30)', u['id'])
+                        for k in ('tris', 'arch', 'shell', 'ground', 'meshes'):
+                            prep['index'][k] = max(prep['index'].get(k, 0), ix.get(k, 0))
                     R = await pg.evaluate('([id,o])=>ASBUILT.unit(id,o)', [u['id'], {'probe': 1.5}])
                     for P in R['planes']:
                         if P['real'] or P['parts']:
@@ -399,7 +403,7 @@ def sheet_svg(u, P, F, info, rooms, sn, a):
                 continue
             bad = (q['id'], dd['id']) in bad_doors
             o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="0.8"><title>%s</title></circle>'
-                     % (X(dd['x']), Z(dd['z']), max(2.2, min(5, dd['w'] * s / 3)), '#d81b1b' if bad else '#1d8a3a', e('%s -> %s' % (dd['id'], dd['to']))))
+                     % (X(dd['x']), Z(dd['z']), max(2.2, min(5, (dd['w'] or 1) * s / 3)), '#d81b1b' if bad else '#1d8a3a', e('%s -> %s' % (dd['id'], dd['to']))))
     # the labels
     for q in here:
         if q['y'] < P['y'] - .5:
@@ -518,6 +522,7 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--units')
     ap.add_argument('--skip-units', help='a regex: leave out the units whose id matches')
+    ap.add_argument('--index-per-unit', action='store_true', help='index each unit rect (and 30 m round it) before it, not the whole page at once: a city whose index runs out of memory (Voth)')
     ap.add_argument('--no-snap', action='store_true')
     ap.add_argument('--ppm', type=float, default=12)
     ap.add_argument('--no-png', action='store_true', help='write the sheets as SVG only')

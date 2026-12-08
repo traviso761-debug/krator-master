@@ -1,0 +1,3442 @@
+{
+"page": "marr-kit.html",
+"adapter": "vassal-palace",
+"index": {
+"meshes": 31,
+"tris": 141810,
+"arch": 141810,
+"shell": 0,
+"ground": 0,
+"cells": 4096,
+"items": 348840,
+"ms": 77
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -20.57,
+"y": 1.2,
+"z": 785.64,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 7 m² enclosed and claimed by no room (x -22.9..-17.9, z 784.0..787.0); under kit maCantera in ? 3.2 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa0, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.famH",
+"code": "U1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 7,
+"bbox": [
+-22.93,
+-17.93,
+784,
+787
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa0",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.famH"
+],
+"up": 3.25,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -20.56,
+"y": 1.2,
+"z": 808.87,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 8 m² enclosed and claimed by no room (x -22.9..-17.9, z 807.0..811.0); under kit maCantera in ? 3.2 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP",
+"code": "U2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 8,
+"bbox": [
+-22.93,
+-17.93,
+807,
+811
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP"
+],
+"up": 3.25,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -19.87,
+"y": 1.2,
+"z": 797.1,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 25 m² enclosed and claimed by no room (x -23.9..-17.9, z 791.0..802.0); under kit maCantera in ? 3.5 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavSh0",
+"code": "U3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 25,
+"bbox": [
+-23.93,
+-17.93,
+791,
+802
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavSh0"
+],
+"up": 3.53,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -19.07,
+"y": 1.2,
+"z": 778.13,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 11 m² enclosed and claimed by no room (x -22.9..-14.9, z 777.0..780.0); under kit maDrumC in ? 8.5 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa0",
+"code": "U4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 11,
+"bbox": [
+-22.93,
+-14.93,
+777,
+780
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa0"
+],
+"up": 8.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -11.43,
+"y": 1.2,
+"z": 812,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 4 m² enclosed and claimed by no room (x -11.9..-10.9, z 810.0..814.0); under kit maCantera in ? 3.7 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP",
+"code": "U5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 4,
+"bbox": [
+-11.93,
+-10.93,
+810,
+814
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP"
+],
+"up": 3.68,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.43,
+"y": 1.2,
+"z": 800.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 25 m² enclosed and claimed by no room (x -11.9..-6.9, z 798.0..803.0); under kit vWood in ? 1.7 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hallP",
+"code": "U6",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 25,
+"bbox": [
+-11.93,
+-6.93,
+798,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hallP"
+],
+"up": 1.67,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -5.43,
+"y": 1.2,
+"z": 813.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 7 m² enclosed and claimed by no room (x -5.9..-4.9, z 810.0..817.0); under kit maCantera in ? 3.7 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest",
+"code": "U7",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 7,
+"bbox": [
+-5.93,
+-4.93,
+810,
+817
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest"
+],
+"up": 3.68,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -1.43,
+"y": 1.2,
+"z": 813,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 4 m² enclosed and claimed by no room (x -1.9..-0.9, z 811.0..815.0); under kit maCantera in ? 3.7 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest",
+"code": "U8",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 4,
+"bbox": [
+-1.93,
+-0.93,
+811,
+815
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest"
+],
+"up": 3.68,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 4.57,
+"y": 1.2,
+"z": 812.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 5 m² enclosed and claimed by no room (x 4.1..5.1, z 810.0..815.0); under kit maCantera in ? 3.7 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardR",
+"code": "U9",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 5,
+"bbox": [
+4.07,
+5.07,
+810,
+815
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardR"
+],
+"up": 3.68,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 9.57,
+"y": 1.2,
+"z": 800.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 25 m² enclosed and claimed by no room (x 7.1..12.1, z 798.0..803.0); under kit vWood in ? 1.7 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerkP",
+"code": "U10",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 25,
+"bbox": [
+7.07,
+12.07,
+798,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerkP"
+],
+"up": 1.67,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.57,
+"y": 1.2,
+"z": 795.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 9 m² enclosed and claimed by no room (x 18.1..19.1, z 791.0..800.0); under kit maCantera in ? 4.0 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerk, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0",
+"code": "U11",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 9,
+"bbox": [
+18.07,
+19.07,
+791,
+800
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerk",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0"
+],
+"up": 4.05,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 20.69,
+"y": 1.2,
+"z": 808.87,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 8 m² enclosed and claimed by no room (x 18.1..23.1, z 807.0..811.0); under kit maCantera in ? 8.5 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP",
+"code": "U12",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 8,
+"bbox": [
+18.07,
+23.07,
+807,
+811
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP"
+],
+"up": 8.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 21.57,
+"y": 1.2,
+"z": 804.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 9 m² enclosed and claimed by no room (x 20.1..23.1, z 803.0..806.0); under kit maCantera in ? 1.9 m over the probe, over kit maCantera in ? 1.5 m under it; beside no room",
+"code": "U13",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 9,
+"bbox": [
+20.07,
+23.07,
+803,
+806
+],
+"beside": [],
+"up": 1.87,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.07,
+"y": 1.2,
+"z": 794.83,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 6 m² enclosed and claimed by no room (x 20.1..24.1, z 794.0..796.0); under kit vPlaster in ? 3.5 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0",
+"code": "U14",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 6,
+"bbox": [
+20.07,
+24.07,
+794,
+796
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0"
+],
+"up": 3.53,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.14,
+"y": 1.2,
+"z": 801.07,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"text": "about 7 m² enclosed and claimed by no room (x 20.1..24.1, z 800.0..802.0); under kit maCantera in ? 3.5 m over the probe, over kit maCantera in ? 1.5 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0",
+"code": "U15",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg",
+"area": 7,
+"bbox": [
+20.07,
+24.07,
+800,
+802
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0"
+],
+"up": 3.53,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 0,
+"y": 6.45,
+"z": 785.66,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cab",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 14.84,
+"y": 6.45,
+"z": 808.69,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -14.84,
+"y": 6.45,
+"z": 808.69,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 14.84,
+"y": 6.45,
+"z": 792.75,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerk",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 9.5,
+"y": 6.45,
+"z": 793.5,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerkP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 14.84,
+"y": 6.45,
+"z": 802.1,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H6",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -14.84,
+"y": 6.45,
+"z": 785.66,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.famH",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H7",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -10,
+"y": 6.45,
+"z": 785.66,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.gardP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H8",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -8.5,
+"y": 6.45,
+"z": 806.34,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H9",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 8.5,
+"y": 6.45,
+"z": 806.34,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardR",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H10",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 0,
+"y": 4.43,
+"z": 795.97,
+"text": "the outer architecture stands inside the room: 1938.42 m² of faces at about y 4.43 (kit vWood in ? 1917.37 m², kit maCantera in ? 12.38 m², kit maRing in ? 7.33 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H11",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 0,
+"y": 6.45,
+"z": 796,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H12",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -9.5,
+"y": 6.45,
+"z": 793.5,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hallP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H13",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -14.84,
+"y": 6.45,
+"z": 802.1,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H14",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 17.35,
+"y": 4.28,
+"z": 809.99,
+"text": "the outer architecture stands inside the room: 15.42 m² of faces at about y 4.28 (kit vPlaster in ? 12 m², kit maCantera in ? 3.42 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H15",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -16.73,
+"y": 4.27,
+"z": 809.99,
+"text": "the outer architecture stands inside the room: 15.42 m² of faces at about y 4.27 (kit vPlaster in ? 12 m², kit maCantera in ? 3.42 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H16",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 17.96,
+"y": 4.39,
+"z": 783.88,
+"text": "the outer architecture stands inside the room: 35.09 m² of faces at about y 4.39 (kit vPlaster in ? 30.5 m², kit maCantera in ? 4.59 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavDi0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H17",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -17.66,
+"y": 3.41,
+"z": 782.07,
+"text": "the outer architecture stands inside the room: 4.6 m² of faces at about y 3.41 (kit maCantera in ? 4.6 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H18",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 4.8,
+"y": 6.45,
+"z": 785.66,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstG",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H19",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 6.59,
+"y": 3.81,
+"z": 785.27,
+"text": "the outer architecture stands inside the room: 28.1 m² of faces at about y 3.81 (kit maCantera in ? 24.41 m², kit vWood in ? 3.7 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstG",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H20",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -5,
+"y": 6.45,
+"z": 785.66,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.sec",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H21",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 12.64,
+"y": 6.45,
+"z": 785.66,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H22",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 14.73,
+"y": 3.81,
+"z": 788.06,
+"text": "the outer architecture stands inside the room: 25.58 m² of faces at about y 3.81 (kit maCantera in ? 21.89 m², kit vWood in ? 3.7 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H23",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -14.84,
+"y": 6.45,
+"z": 792.75,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H24",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 0,
+"y": 6.45,
+"z": 806.34,
+"text": "drawn ceiling at 4.37 (kit vWood in ?), the record's top at 6.45 (-2.08 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "H25",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 1.2,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP>mar_governor_palace.pavCh0#2 runs into kit maCantera in ? 0.32 m beyond its own wall line",
+"x": 15,
+"z": 809.6,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP>mar_governor_palace.pavCh0#2",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 1.2,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP>mar_governor_palace.pavCo0#2 runs into kit maCantera in ? 0.32 m beyond its own wall line",
+"x": -15,
+"z": 809.6,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP>mar_governor_palace.pavCo0#2",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 1.2,
+"text": "the way out iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.kitch0>out (\"outside\") comes out in enclosed space no room claims (under kit maDomeTile in ?, 4.43 m up)",
+"x": 6,
+"z": 778.003,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.kitch0>out",
+"to": "outside",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.kitch0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 1.2,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0>mar_governor_palace.chanP runs into kit maCantera in ? 0.2 m beyond its own wall line",
+"x": 15.212,
+"z": 810.368,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0>mar_governor_palace.chanP",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 1.2,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0>mar_governor_palace.cityP runs into kit maCantera in ? 0.2 m beyond its own wall line",
+"x": -15.212,
+"z": 810.368,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0>mar_governor_palace.cityP",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 1.2,
+"text": "the way out iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv>out#2 (\"outside\") comes out in enclosed space no room claims (under kit maCantera in ?, 3.98 m up)",
+"x": 9.3,
+"z": 782.4,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv>out#2",
+"to": "outside",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D6",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 1.2,
+"text": "the way out iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA>out#1 (\"outside\") comes out in enclosed space no room claims (under kit maCantera in ?, 4.05 m up)",
+"x": -17.6,
+"z": 795,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA>out#1",
+"to": "outside",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 1.2,
+"code": "D7",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -22.43,
+"y": 6.7,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 8 m² enclosed and claimed by no room (x -23.9..-20.9, z 796.0..800.0); under kit maDomeAz in ? 2.0 m over the probe, over kit maDrum in ? 0.4 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 8,
+"bbox": [
+-23.93,
+-20.93,
+796,
+800
+],
+"beside": [],
+"up": 2.02,
+"down": 0.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.43,
+"y": 6.7,
+"z": 800.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 25 m² enclosed and claimed by no room (x -11.9..-6.9, z 798.0..803.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.lib, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envA, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL",
+"code": "U2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 25,
+"bbox": [
+-11.93,
+-6.93,
+798,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.lib",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envA",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -4.93,
+"y": 6.7,
+"z": 790.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 6 m² enclosed and claimed by no room (x -5.9..-3.9, z 789.0..792.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.child, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL",
+"code": "U3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 6,
+"bbox": [
+-5.93,
+-3.93,
+789,
+792
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.child",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -4.93,
+"y": 6.7,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 20 m² enclosed and claimed by no room (x -5.9..-3.9, z 793.0..803.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envA",
+"code": "U4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 20,
+"bbox": [
+-5.93,
+-3.93,
+793,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envA"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -1.93,
+"y": 6.7,
+"z": 790.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 6 m² enclosed and claimed by no room (x -2.9..-0.9, z 789.0..792.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.ant, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.child",
+"code": "U5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 6,
+"bbox": [
+-2.93,
+-0.93,
+789,
+792
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.ant",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.child"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -1.93,
+"y": 6.7,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 20 m² enclosed and claimed by no room (x -2.9..-0.9, z 793.0..803.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV",
+"code": "U6",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 20,
+"bbox": [
+-2.93,
+-0.93,
+793,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 2.07,
+"y": 6.7,
+"z": 790.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 6 m² enclosed and claimed by no room (x 1.1..3.1, z 789.0..792.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.ant, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU",
+"code": "U7",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 6,
+"bbox": [
+1.07,
+3.07,
+789,
+792
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.ant",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 2.07,
+"y": 6.7,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 20 m² enclosed and claimed by no room (x 1.1..3.1, z 793.0..803.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV",
+"code": "U8",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 20,
+"bbox": [
+1.07,
+3.07,
+793,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 5.07,
+"y": 6.7,
+"z": 790.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 6 m² enclosed and claimed by no room (x 4.1..6.1, z 789.0..792.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop",
+"code": "U9",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 6,
+"bbox": [
+4.07,
+6.07,
+789,
+792
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 5.07,
+"y": 6.7,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 20 m² enclosed and claimed by no room (x 4.1..6.1, z 793.0..803.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pet",
+"code": "U10",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 20,
+"bbox": [
+4.07,
+6.07,
+793,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pet"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 5.85,
+"y": 6.7,
+"z": 775,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 14 m² enclosed and claimed by no room (x 4.1..8.1, z 773.0..777.0); under kit maDomeTile in ? 0.7 m over the probe, over kit vPlaster in ? 1.5 m under it; beside no room",
+"code": "U11",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 14,
+"bbox": [
+4.07,
+8.07,
+773,
+777
+],
+"beside": [],
+"up": 0.71,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.02,
+"y": 6.7,
+"z": 785.22,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 11 m² enclosed and claimed by no room (x 6.1..8.1, z 782.0..788.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.bath, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop",
+"code": "U12",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 11,
+"bbox": [
+6.07,
+8.07,
+782,
+788
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.bath",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 9.57,
+"y": 6.7,
+"z": 800.5,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 25 m² enclosed and claimed by no room (x 7.1..12.1, z 798.0..803.0); under kit vPlaster in ? 2.8 m over the probe, over kit vWood in ? 0.3 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.petH, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pet, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR",
+"code": "U13",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 25,
+"bbox": [
+7.07,
+12.07,
+798,
+803
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.petH",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pet",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR"
+],
+"up": 2.78,
+"down": 0.31
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.77,
+"y": 6.7,
+"z": 797.7,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 5 m² enclosed and claimed by no room (x 18.1..20.1, z 796.0..800.0); under kit maCantera in ? 2.2 m over the probe, over kit maCantera in ? 1.4 m under it; beside iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.petH, iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.csec",
+"code": "U14",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 5,
+"bbox": [
+18.07,
+20.07,
+796,
+800
+],
+"beside": [
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.petH",
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.csec"
+],
+"up": 2.25,
+"down": 1.38
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 21.23,
+"y": 6.7,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"text": "about 6 m² enclosed and claimed by no room (x 20.1..22.1, z 796.0..800.0); under kit maCantera in ? 2.2 m over the probe, over kit maCantera in ? 1.5 m under it; beside no room",
+"code": "U15",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg",
+"area": 6,
+"bbox": [
+20.07,
+22.07,
+796,
+800
+],
+"beside": [],
+"up": 2.25,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 0,
+"y": 6.7,
+"z": 785.66,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.ant",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 9.8,
+"y": 6.7,
+"z": 785.66,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.bath",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -7,
+"y": 6.7,
+"z": 785.66,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.child",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 14.84,
+"y": 6.7,
+"z": 792.75,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.csec",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 14.84,
+"y": 6.7,
+"z": 785.01,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.dress",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -8.5,
+"y": 6.7,
+"z": 806.34,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envA",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H6",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -14.84,
+"y": 6.7,
+"z": 808.69,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H7",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -9.5,
+"y": 6.7,
+"z": 793.5,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H8",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 9.5,
+"y": 6.7,
+"z": 793.5,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H9",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -6.25,
+"y": 6.7,
+"z": 796,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H10",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 6.25,
+"y": 6.7,
+"z": 796,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H11",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 0,
+"y": 6.7,
+"z": 806.34,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H12",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -14.84,
+"y": 6.7,
+"z": 802.1,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.lib",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H13",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -14.84,
+"y": 6.7,
+"z": 792.75,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.map",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H14",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 16.85,
+"y": 7.96,
+"z": 809.98,
+"text": "the outer architecture stands inside the room: 17.22 m² of faces at about y 7.96 (kit vPlaster in ? 14 m², kit maCantera in ? 3.22 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H15",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -17.31,
+"y": 7.96,
+"z": 809.99,
+"text": "the outer architecture stands inside the room: 15.22 m² of faces at about y 7.96 (kit vPlaster in ? 12 m², kit maCantera in ? 3.22 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H16",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 17.7,
+"y": 8.26,
+"z": 782.12,
+"text": "the outer architecture stands inside the room: 6.14 m² of faces at about y 8.26 (kit maCantera in ? 4.14 m², kit vPlaster in ? 2 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavDi1",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H17",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -17.61,
+"y": 8.46,
+"z": 782.05,
+"text": "the outer architecture stands inside the room: 4.15 m² of faces at about y 8.46 (kit maCantera in ? 4.15 m²)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa1",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H18",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 8.5,
+"y": 6.7,
+"z": 806.34,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pet",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H19",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 14.84,
+"y": 6.7,
+"z": 802.1,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.petH",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H20",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 6.9,
+"y": 6.7,
+"z": 788.5,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H21",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 14.84,
+"y": 6.7,
+"z": 808.69,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.recP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H22",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": -14.84,
+"y": 6.7,
+"z": 785.66,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.spoA",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H23",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "height",
+"sub": "floor",
+"x": 4.1,
+"y": 6.7,
+"z": 785.66,
+"text": "drawn floor at 7.89 (kit vWood in ?), the record's at 6.7 (+1.19 m)",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "H24",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 6.7,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envP>mar_governor_palace.pavCo1#1 runs into kit maCantera in ? 0.32 m beyond its own wall line",
+"x": -15,
+"z": 809.6,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envP>mar_governor_palace.pavCo1#1",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "D1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 6.7,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1>mar_governor_palace.recP runs into kit maCantera in ? 0.2 m beyond its own wall line",
+"x": 15.212,
+"z": 810.368,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1>mar_governor_palace.recP",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.recP",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "D2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 6.7,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1>mar_governor_palace.envP runs into kit maCantera in ? 0.2 m beyond its own wall line",
+"x": -15.212,
+"z": 810.368,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1>mar_governor_palace.envP",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envP",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "D3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 6.7,
+"text": "the way out iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop>out#1 (\"outside\") comes out in enclosed space no room claims (under kit vPlaster in ?, 2.78 m up)",
+"x": 6.9,
+"z": 788.08,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop>out#1",
+"to": "outside",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "D4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "door",
+"sub": "into a wall",
+"y": 6.7,
+"text": "the doorway iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.recP>mar_governor_palace.pavCh1#1 runs into kit maCantera in ? 0.32 m beyond its own wall line",
+"x": 15,
+"z": 809.6,
+"id": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.recP>mar_governor_palace.pavCh1#1",
+"to": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.recP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "D5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1",
+"x": 18,
+"y": 6.7,
+"z": 814,
+"text": "no way in from any entrance: one of 1 rooms cut off together; 1 door, 0 links; blocked: iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1>mar_governor_palace.recP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "R1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "reach",
+"sub": "cut off",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1",
+"x": -18,
+"y": 6.7,
+"z": 814,
+"text": "no way in from any entrance: one of 1 rooms cut off together; 1 door, 0 links; blocked: iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1>mar_governor_palace.envP",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "R2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "unfurnished",
+"sub": "antechamber",
+"x": 6.9,
+"y": 6.7,
+"z": 788.5,
+"text": "furnished by the record (antechamber, 1.04 m²) but holds no piece",
+"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop",
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 6.7,
+"code": "F1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -18.14,
+"y": 11.2,
+"z": 814,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 11.2,
+"text": "about 48 m² enclosed and claimed by no room (x -21.9..-13.9, z 810.0..818.0); under kit maDomeTile in ? 3.2 m over the probe, over kit maDrum in ? 0.4 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/02-y11_2.svg",
+"area": 48,
+"bbox": [
+-21.93,
+-13.93,
+810,
+818
+],
+"beside": [],
+"up": 3.22,
+"down": 0.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -17.93,
+"y": 11.2,
+"z": 782,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 11.2,
+"text": "about 24 m² enclosed and claimed by no room (x -20.9..-14.9, z 779.0..785.0); under kit maDomeAz in ? 2.8 m over the probe, over kit maDrum in ? 0.4 m under it; beside no room",
+"code": "U2",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/02-y11_2.svg",
+"area": 24,
+"bbox": [
+-20.93,
+-14.93,
+779,
+785
+],
+"beside": [],
+"up": 2.8,
+"down": 0.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -0.01,
+"y": 11.2,
+"z": 796,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 11.2,
+"text": "about 122 m² enclosed and claimed by no room (x -5.9..6.1, z 790.0..802.0); under kit maDisc in ? 4.4 m over the probe, over kit maDiscC in ? 0.0 m under it; beside no room",
+"code": "U3",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/02-y11_2.svg",
+"area": 122,
+"bbox": [
+-5.93,
+6.07,
+790,
+802
+],
+"beside": [],
+"up": 4.4,
+"down": 0.02
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 17.86,
+"y": 11.2,
+"z": 814,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 11.2,
+"text": "about 48 m² enclosed and claimed by no room (x 14.1..22.1, z 810.0..818.0); under kit maDomeTile in ? 3.2 m over the probe, over kit maDrum in ? 0.4 m under it; beside no room",
+"code": "U4",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/02-y11_2.svg",
+"area": 48,
+"bbox": [
+14.07,
+22.07,
+810,
+818
+],
+"beside": [],
+"up": 3.22,
+"down": 0.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.07,
+"y": 11.2,
+"z": 782,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 11.2,
+"text": "about 24 m² enclosed and claimed by no room (x 15.1..21.1, z 779.0..785.0); under kit maDomeTile in ? 2.8 m over the probe, over kit maDrum in ? 0.4 m under it; beside no room",
+"code": "U5",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/02-y11_2.svg",
+"area": 24,
+"bbox": [
+15.07,
+21.07,
+779,
+785
+],
+"beside": [],
+"up": 2.8,
+"down": 0.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 21.57,
+"y": 11.2,
+"z": 798,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 11.2,
+"text": "about 8 m² enclosed and claimed by no room (x 20.1..23.1, z 796.0..800.0); under kit maDomeTile in ? 2.0 m over the probe, over kit maDrum in ? 0.4 m under it; beside no room",
+"code": "U6",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/02-y11_2.svg",
+"area": 8,
+"bbox": [
+20.07,
+23.07,
+796,
+800
+],
+"beside": [],
+"up": 2.02,
+"down": 0.43
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 15.7,
+"z": 796,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 15.7,
+"text": "about 16 m² enclosed and claimed by no room (x -3.9..4.1, z 795.0..797.0); under kit maDomeAz in ? 6.9 m over the probe, over kit maDisc in ? 0.0 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/03-y15_7.svg",
+"area": 16,
+"bbox": [
+-3.93,
+4.07,
+795,
+797
+],
+"beside": [],
+"up": 6.94,
+"down": 0.02
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 20.2,
+"z": 796,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 20.2,
+"text": "about 76 m² enclosed and claimed by no room (x -4.9..5.1, z 791.0..801.0); under kit maDomeAz in ? 1.7 m over the probe, over kit maDisc in ? 4.5 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/04-y20_2.svg",
+"area": 76,
+"bbox": [
+-4.93,
+5.07,
+791,
+801
+],
+"beside": [],
+"up": 1.73,
+"down": 4.52
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.07,
+"y": 24.7,
+"z": 796,
+"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
+"plane": 24.7,
+"text": "about 4 m² enclosed and claimed by no room (x -0.9..1.1, z 795.0..797.0); under kit maDrum in ? 1.5 m over the probe, over kit maRib in ? 1.3 m under it; beside no room",
+"code": "U1",
+"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/05-y24_7.svg",
+"area": 4,
+"bbox": [
+-0.93,
+1.07,
+795,
+797
+],
+"beside": [],
+"up": 1.53,
+"down": 1.3
+}
+],
+"rooms": {
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+2.26,
+804.84
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardR": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 9,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+10.07,
+804.84
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.guardL": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 9,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-6.93,
+804.84
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.chanP": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 2,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+16.11,
+808.27
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cityP": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 2,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-13.57,
+808.27
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 5,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+16.11,
+799.56
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerk": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+16.11,
+791.06
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.clerkP": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+10.61,
+791.47
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 13,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+3.18,
+792.82
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hallP": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-8.39,
+791.47
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.magA": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-13.57,
+799.56
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+809.61,
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-13.57,
+791.06
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.cab": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+0.88,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstG": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 9,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+6.05,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 8,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+14.92,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.sec": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 5,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-3.66,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.gardP": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 5,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-9.12,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.famH": {
+"floor": 1.22,
+"ceiling": 4.37,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-17.61,
+1.22,
+782.39,
+-17.61,
+1.22,
+809.61,
+17.61,
+1.22,
+782.39
+],
+"ceilTri": [
+-17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+782.39,
+17.61,
+4.37,
+809.61
+],
+"ceilAt": [
+-13.57,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+2.26,
+804.84
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pet": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+10.07,
+804.84
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envA": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-6.93,
+804.84
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.recP": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 2,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+16.11,
+808.27
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.envP": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 2,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-13.57,
+808.27
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.petH": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+16.11,
+799.56
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.csec": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+16.11,
+791.06
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSR": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+6.56,
+792.82
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galSL": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 4,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-5.94,
+792.82
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galR": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+10.61,
+791.47
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galL": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-8.39,
+791.47
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.lib": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 13,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-13.57,
+799.56
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.map": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 12,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+809.61,
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-13.57,
+791.06
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.ant": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+0.88,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.wardU": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+5.03,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pstTop": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 0,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+7.19,
+788.31
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.bath": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 5,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+10.78,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.dress": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+16.11,
+783.81
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.child": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 11,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-4.74,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.spoA": {
+"floor": 7.89,
+"ceiling": 10.98,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vPlaster in ?",
+"floorTri": [
+-17.61,
+7.89,
+782.39,
+-17.61,
+7.89,
+809.61,
+17.61,
+7.89,
+782.39
+],
+"ceilTri": [
+-17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+782.39,
+17.61,
+10.98,
+809.61
+],
+"ceilAt": [
+-13.57,
+784.16
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0": {
+"floor": 1.2,
+"ceiling": 5.95,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+12.13,
+5.95,
+811.7,
+23.87,
+5.95,
+811.7,
+23.87,
+5.95,
+812.2
+],
+"ceilAt": [
+20.09,
+811.91
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh1": {
+"floor": 6.7,
+"ceiling": 10.45,
+"pieces": 12,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+12.13,
+6.7,
+812.2,
+23.87,
+6.7,
+812.2,
+23.87,
+6.7,
+811.7
+],
+"ceilTri": [
+12.13,
+10.45,
+811.7,
+23.87,
+10.45,
+811.7,
+23.87,
+10.45,
+812.2
+],
+"ceilAt": [
+20.09,
+811.91
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo0": {
+"floor": 1.2,
+"ceiling": 5.95,
+"pieces": 13,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+-23.87,
+5.95,
+811.7,
+-12.13,
+5.95,
+811.7,
+-12.13,
+5.95,
+812.2
+],
+"ceilAt": [
+-15.91,
+811.91
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCo1": {
+"floor": 6.7,
+"ceiling": 10.45,
+"pieces": 10,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-23.87,
+6.7,
+812.2,
+-12.13,
+6.7,
+812.2,
+-12.13,
+6.7,
+811.7
+],
+"ceilTri": [
+-23.87,
+10.45,
+811.7,
+-12.13,
+10.45,
+811.7,
+-12.13,
+10.45,
+812.2
+],
+"ceilAt": [
+-15.91,
+811.91
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavDi0": {
+"floor": 1.2,
+"ceiling": 5.95,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+13.42,
+5.95,
+780.5,
+13.42,
+5.95,
+780,
+22.58,
+5.95,
+780.5
+],
+"ceilAt": [
+19.51,
+780.49
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavDi1": {
+"floor": 6.7,
+"ceiling": 10.45,
+"pieces": 8,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+18,
+6.7,
+783.5,
+18,
+6.7,
+784,
+22.58,
+6.7,
+783.5
+],
+"ceilTri": [
+13.42,
+10.45,
+780.5,
+13.42,
+10.45,
+780,
+22.58,
+10.45,
+780.5
+],
+"ceilAt": [
+19.51,
+780.49
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa0": {
+"floor": 1.2,
+"ceiling": 5.95,
+"pieces": 7,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-25.6,
+1.2,
+771.4,
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+-22.58,
+5.95,
+780.5,
+-22.58,
+5.95,
+780,
+-13.42,
+5.95,
+780.5
+],
+"ceilAt": [
+-16.49,
+780.49
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavFa1": {
+"floor": 6.7,
+"ceiling": 10.45,
+"pieces": 8,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-22.58,
+6.7,
+783.5,
+-22.58,
+6.7,
+784,
+-18,
+6.7,
+783.5
+],
+"ceilTri": [
+-22.58,
+10.45,
+780.5,
+-22.58,
+10.45,
+780,
+-13.42,
+10.45,
+780.5
+],
+"ceilAt": [
+-16.49,
+780.49
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavGu0": {
+"floor": 1.2,
+"ceiling": 5.95,
+"pieces": 2,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+18.57,
+5.95,
+796.9,
+25.43,
+5.95,
+796.9,
+25.43,
+5.95,
+797.4
+],
+"ceilAt": [
+22.89,
+797.11
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavSh0": {
+"floor": 1.2,
+"ceiling": 5.95,
+"pieces": 3,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maCantera in ?",
+"floorTri": [
+-25.6,
+1.2,
+771.4,
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+-25.43,
+5.95,
+796.9,
+-18.57,
+5.95,
+796.9,
+-18.57,
+5.95,
+797.4
+],
+"ceilAt": [
+-21.11,
+797.11
+]
+},
+"iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.kitch0": {
+"floor": 1.2,
+"ceiling": 6.47,
+"pieces": 8,
+"floorWhat": "kit maCantera in ?",
+"ceilWhat": "kit maRing in ?",
+"floorTri": [
+-25.6,
+1.2,
+771.4,
+-25.6,
+1.2,
+814.5,
+25.6,
+1.2,
+771.4
+],
+"ceilTri": [
+4.06,
+6.38,
+773.73,
+3.96,
+6.7,
+773.67,
+4.99,
+6.38,
+773.58
+],
+"ceilAt": [
+4.62,
+773.62
+]
+}
+}
+}
