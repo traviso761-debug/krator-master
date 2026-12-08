@@ -1,0 +1,13 @@
+{
+ "what": "K1's expected failures (tools/asbuilt/FIX-PLANS.md plan 3): per page (its file name), per hollow-wall builder (the key it publishes in globalThis.KDOORCUT), the uncut planned doors accepted for now. The verify harness's universal assert `doors-cut` (tools/harness.py) passes such a page as EXPECTED FAILURE while its count is at or under this one, and fails it over it. A count may only fall: lower it (or drop the entry) when a fix cuts doors. The doors are counted only when the page plans its interiors (Drum and Torus: verify.py --assert --query interiors=1).",
+ "pages": {
+  "drum.html": {
+   "_why": "the merged Post-Apoc/SW-Arcology shell (src/8bi-drum-vernacular.js through kits/post-apoc 91f) is drawn whole; the interiors plan a street door the kit cut no opening at. The hook's own count (verify.py --assert --query interiors=1, 2026-12-07): 1,466 planned, 60 cut, 1,406 uncut, every one 'no opening of the kit at it'. The as-built review read 1,193 (743 not opened + 450 into a wall): the probe sees a door into another room's gap as opened, the hook does not. Shut leaves (K5) do not move the hook's count: it reads the kit's openings, not the drawing.",
+   "post-apoc": 1406
+  },
+  "torus.html": {
+   "_why": "Drum's kit and cause (src/8bh-torus-vernacular.js). The hook's own count (verify.py --assert --query interiors=1, 2026-12-07): 715 planned, 25 cut, 690 uncut, every one 'no opening of the kit at it'. The review read 604 (363 not opened + 241 into a wall). Shut leaves do not move it.",
+   "post-apoc": 690
+  }
+ }
+}

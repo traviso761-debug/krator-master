@@ -17,6 +17,12 @@
 // is on no slab, pieces on no slab) for a peval afterwards.
 window.ASBUILT_XA=(function(){
  const R3=v=>Math.round(v*1000)/1000;
+ // the land (K5): the stage's terrain (userData.ground, flagged probeSkip for the page's own probe), the city earth, the
+ // lot plinths, the terrace benches, roads and lanes: indexed as ground, so a dome on the terrain stands on a floor
+ const GROUND_NAME=/lot_plinths|terrace_(loam|pasture|orchard_soil|grain_tilth|built_aprons|roads)|farm_lanes/;
+ const isGround=(o,f)=>{if(f.ground||f.isGround)return true;let p=o;while(p){if(GROUND_NAME.test(p.name||''))return true;p=p.parent;}
+  const D=typeof DRUM_DRAW!=='undefined'?DRUM_DRAW:typeof TORUS_DRAW!=='undefined'?TORUS_DRAW:null,M=D&&D.MATS,m=Array.isArray(o.material)?o.material[0]:o.material;
+  return !!(M&&m&&(m===M.cityEarth||m===M.plazaPave));};
  const ex=o=>{let p=o;while(p){if(/furniture|doors_root|lot_plinths/i.test(p.name||''))return true;p=p.parent;}return false;};
  const unitOf=U=>{let r;if(U.r)r={x0:U.x-U.r,x1:U.x+U.r,z0:U.z-U.r,z1:U.z+U.r};else{const e=Math.hypot(U.w||20,U.d||20)/2+2;r={x0:U.x-e,x1:U.x+e,z0:U.z-e,z1:U.z+e};}
   return {id:U.id,name:U.name||U.id,rect:r,levels:(U.levels||[]).map(L=>({y:L.y!=null?L.y:L.y0,name:L.name||''})).filter(L=>L.y!=null)};};
@@ -67,6 +73,6 @@ window.ASBUILT_XA=(function(){
   extraUnits:()=>(typeof TORUS_CUTAWAY_UNITS!=='undefined'?TORUS_CUTAWAY_UNITS:[]).filter(U=>U.id!=='forest_ring_arcology').map(unitOf).concat(arc().units),
   extraRooms:()=>({rooms:arc().rooms,pieces:arc().pieces}),
   unitName:u=>u,
-  classify(o,f){if(f.furniture||f.probeSkip||f.biome||f.people||f.lodCopy||ex(o))return null;if(f.isGround)return 'ground';
+  classify(o,f){if(f.furniture||f.biome||f.people||f.lodCopy)return null;if(isGround(o,f))return 'ground';if(f.probeSkip||ex(o))return null;
    const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&(m.type==='MeshBasicMaterial'||m.type==='SpriteMaterial'))return null;return 'arch';},
   snapKeep(o,f){return !(f.probeSkip||f.biome||f.people||f.lodCopy);}};})();

@@ -18,6 +18,9 @@
  const R3=v=>v==null?v:Math.round(v*1000)/1000;
  const room=r=>({id:r.id,building:r.building,kind:r.kind,name:r.name||null,y:R3(r.y),h:R3(r.h),level:r.level||0,
   poly:(r.poly||[]).map(p=>[R3(p[0]),R3(p[1])]),doors:(r.doors||[]).map(d=>({id:d.id||null,at:[R3(d.at[0]),R3(d.at[1])],w:R3(d.w),to:d.to}))});
+ // a planned stair (kits/interiors planBuilding's stairs): centre, dir (up), run, w, y0, y1; the probe leaves its faces out of
+ // "shell inside" (K5)
+ const stair=s=>({centre:[R3(s.centre[0]),R3(s.centre[1])],dir:s.dir?[R3(s.dir[0]),R3(s.dir[1])]:[1,0],run:R3(s.run||0),w:R3(s.w||1),y0:R3(s.y0),y1:R3(s.y1)});
  const piece=p=>({key:p.key,x:R3(p.x),y:R3(p.y==null?0:p.y),z:R3(p.z),ry:R3(p.ry||0)});
  function hook(obj,name,wrap){let f=obj[name];const W=g=>typeof g==='function'&&!g.__asb?Object.assign(wrap(g),{__asb:true}):g;
   Object.defineProperty(obj,name,{configurable:true,enumerable:true,get(){return f;},set(v){f=W(v);}});if(f)f=W(f);}
@@ -34,7 +37,7 @@
  let sets=IX.sets||null;
  const wrapSets=S=>{if(S&&!S.__asbSets){hook(S,'furnish',f0=>function(item,x,z,ry,adapter,opt){const r=f0.apply(this,arguments);
    try{if(item&&ok(item.key)){const P={};Object.keys(r.plans||{}).forEach(k=>{P[k]=r.plans[k].placements.map(piece);});
-    stairs(r.inst);window.__ASB_SETS.push({key:item.key,name:item.name||null,x,z,ry:ry||0,baseY:(opt&&opt.baseY)||0,rooms:r.inst.rooms.map(room),plans:P});}}catch(e){}
+    stairs(r.inst);window.__ASB_SETS.push({key:item.key,name:item.name||null,x,z,ry:ry||0,baseY:(opt&&opt.baseY)||0,rooms:r.inst.rooms.map(room),plans:P,stairs:(r.inst.stairs||[]).filter(s=>s&&s.centre).map(stair)});}}catch(e){}
    return r;});
   /* IX.sets.instantiate (the Iziz-lineage pages' hollow buildings, 95i): its buildings' stairs name the plan's rooms, which
      the instance may prefix; each is matched to the instance's room by id or by its id's end */

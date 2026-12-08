@@ -46,17 +46,37 @@ against the drawn floors. No check reads a pixel (the pictures are only pictures
 | kind | code | the test |
 |---|---|---|
 | unclaimed | U | at every storey (probe at floor + 1.5 m), on a 1 m grid over the unit: a point no room record claims, with drawn structure above it (not the ground: under the ground is rock), walls in all four directions within 80 m, at least 2 m clear on each axis, and at least 2 m between the structure over it and the floor under it (wall cores, the gaps between ranges and the inside of a thick roof slab drop out). Joined into 4-connected parts; parts of 4 m² and more are reported with their extent, the structure's height over them and the floor's depth under them, and the rooms beside them |
-| height | H | per room, at its centre and four inner points: the drawn floor (down) and ceiling (up, walls only), each against the record (0.35 m and 0.5 m tolerance); and the room's own interior walls above its top: horizontal rays from its centre at 1 m steps over the top, finding the shell at the room's wall line round space no room claims; and outer architecture standing inside the room (`shell inside`: faces of `arch` whose centres fall 0.3 m inside the room's outline and between its floor and top, 0.5 m² or more, named by material) |
-| door | D | per doorway (not the in-room wall stairs): a ray from 0.6 m inside, through the door at floor + 1 m: the room's own wall must be open (`not opened`), nothing may stand within the gap and 0.6 m beyond it (1.2 m for a way out) (`into a wall`); a door between rooms must come out in the room its record names (`onto no room`, `wrong room`); a way out must not come out in enclosed space no room claims (`onto unclaimed`) |
+| height | H | per room, at its centre and four inner points: the drawn floor (down) and ceiling (up, walls only), each against the record (0.35 m and 0.5 m tolerance; a floor met only from behind, a pod's one-sided skin seen from inside, still counts, and a curved floor, sloped under half the samples or more, is right when the record lies within its range of heights); and the room's own interior walls above its top: horizontal rays from its centre at 1 m steps over the top, finding the shell at the room's wall line round space no room claims; and outer architecture standing inside the room (`shell inside`: faces of `arch` whose centres fall 0.3 m inside the room's outline and between its floor and top, 0.5 m² or more, named by material; the faces on a stair's footprint, the adapter's `stairs()`, are the room's own way up and left out) |
+| door | D | per doorway (not the in-room wall stairs, nor a door standing more than 0.6 m inside its room's outline: a portal in the middle of a slab, counted per room as `midDoors`): a ray from 0.6 m inside, through the door at floor + 1 m: the room's own wall must be open (`not opened`), nothing may stand within the gap and 0.6 m beyond it (1.2 m for a way out) (`into a wall`); a door between rooms must come out in the room its record names (`onto no room`, `wrong room`); a way out must not come out in enclosed space no room claims (`onto unclaimed`) |
 | piece | P | per piece the furnisher placed: a drawn floor under it (within its height over the room's floor + 0.7 m), and inside its room's outline |
 | overlap | O | records only: two rooms that share more than 0.3 m of height and 0.3 m² of plan |
 | reach | R | records only, after the probe: a walk from every room with a way out (a door `out`, or `entry`) through the doors between rooms and the adapter's `links` (stairs, open deck edges), both ways; a door the probe found `not opened` or `into a wall`, or a `locked` one, is no way through. A room the walk never reaches is reported with the size of the cut-off group it is in (roof records left out) |
-| sparse | S | a furnished room of 60 m² or more with more floor per piece than the adapter's `sparseTarget(room)` gives for its kind (m² per piece; null: kept empty on purpose). No adapter target, no check |
+| sparse | S | a furnished room of 60 m² or more with more floor per piece than the adapter's `sparseTarget(room)` gives for its kind (m² per piece; null: kept empty on purpose). With no adapter target, the table `furnish_targets.json` (by kind, after Longsong's) gives it |
 | unfurnished | F | a room its record furnishes (the adapter's `shouldFurnish`) that holds no piece, or that the furnisher has no record for |
 
 What it cannot see: a space with a window or an open door straight along one of its four rays reads as open, not
 enclosed (its neighbours still catch most of a room-sized void); a fault smaller than the 1 m grid; walls drawn by
 something the adapter does not call structure (a flag line over a court does not close it, on purpose).
+
+## The checks that keep the faults from coming back (FIX-PLANS.md plan 3)
+
+- **K4, the nightly gate.** `asbuilt.py <page> --adapter <name> ... --assert budgets.json` counts the real-fault kinds of the
+  run (door not opened, into a wall, onto no room, wrong room; piece over a void; floor and no floor, as one; reach;
+  unfurnished; sparse) and fails when one rises over the page's entry in `budgets.json` (a page's key: its path, adapter and
+  `--units`/`--skip-units`). `--accept` writes the run's counts as the budget (every gated kind, 0 too; a kind missing from a
+  budget only warns), `--gate-only` reads `--out`'s `findings.json` without opening the page. `tools/test_all.py --nightly`
+  runs every page of `ASBUILT_NIGHTLY` so (no pictures, to `shots/asbuilt/<adapter>`, under the lane lock with KRATOR_GL=gpu).
+  The budgets were seeded from the reviews' runs of 2026-12-07 (before K5): accept a page's first nightly run once checked.
+- **K1, planned doors cut.** `globalThis.KDOORCUT` and the harness's `doors-cut` assert: `kits/interiors/API.md` section 7;
+  the expected failures (Drum's and Torus's merged vernacular) and their counts are `doors_expected.json`.
+- **K2, K3 on the records.** `kits/interiors/tests/test-asbuilt-records.js` (doors on outlines, reach, floor against rooms)
+  and `test-furnish-floor.js` (the table `furnish_targets.json` on every set's rooms furnished in node), both in `test_all`.
+- **K5, less noise.** The stair footprints, the back-face and curved floors and the mid-slab doors above; Drum's and Torus's
+  adapters index the terrain (`userData.ground`, the city earth, the plinths, the terrace benches and lanes) as ground.
+  Door leaves are closed doors, never walls, on every page (`AB.isLeaf`, before the adapter's `classify`): a mesh named
+  `door leaves|glass|hardware ...`, one with `userData.doorLeaves`, or the kit's leaf items by geometry (`KIT.defs`
+  `vDoorLeaf`/`vDoorGlass`/`vDoorHw`, the Vernacular's unnamed 0.08 m leaves; `KIT.meshes` `anLeaf`/`anLeafG`). A shut
+  leaf in a cut gap then reads as opened; a leaf hung on an uncut wall still hits the wall. `index()` reports `leaves`.
 
 ## An adapter
 
@@ -68,7 +88,9 @@ something the adapter does not call structure (a flag line over a court does not
 - `rooms()`: `[{id, name, use, building, unit, drawn, y, h, poly | circle | box, doors: [{id, x, z, w, to, out, gap, inner, locked}], area,
   furnish, outdoor, roof, stair, noCeil, links, entry}]` (`noCeil`: an open deck, its floor checked and not its ceiling; `links`: the ids of
   rooms a walker reaches from it without a door; `entry`: a way in from outside without a door record);
-- `pieces(id)`: the furnisher's pieces of a room `[{key, x, y, z, ry}]`, or null; `shouldFurnish(room)`;
+- `pieces(id)`: the furnisher's pieces of a room `[{key, x, y, z, ry}]`, or null; `shouldFurnish(room)`; `sparseTarget(room)` (optional:
+  m² of floor per piece, null not checked; else `furnish_targets.json`); `stairs()` (optional: `[{poly: [[x, z]..], y0, y1}]`, the planned
+  stairs' footprints in world metres, left out of `shell inside`; `xanadu.base.js` gives the plans' stairs);
 - `showFloor(unit, y)`: draw that storey's interiors (for the picture); `prepare()`: build every floor's interior shells
   at once (for the probe; it may leave the page in an export state);
 - `classify(mesh, flags)` -> `'arch' | 'shell' | 'ground' | null` (flags: the userData of the mesh and its parents);
