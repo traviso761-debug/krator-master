@@ -379,7 +379,10 @@ function compute(r){const t0=performance.now(),seed=parseInt(hash(r.id),16)%1000
  if(r.ix&&r.ix!=='none'&&IX.PROGRAMS[r.ix]){
   const fixtures=pieces.filter(p=>p.y<r.y+2.4&&!p.on).map(p=>({id:p.id,kind:'piece',x:p.x,z:p.z,ry:p.ry,w:p.w,d:p.d,h:p.h,clearance:{front:p.key.indexOf('cushion')>=0?.35:.5}}));
   // the columns of a hall (the Hall of Pillars), any room stairwell flight, and the slow-water central basin stand before anything is placed
-  (r.columns||[]).forEach((c,i)=>fixtures.push({id:r.id+'.col'+i,kind:'column',x:c[0],z:c[1],ry:0,w:.7,d:.7,h:r.h}));
+  /* a column's fixture is the plinth 87 draws (0.84 m square; a ward house's post its 0.6 m pad, kept at 0.7) and 0.1 m
+     round it: the placer's agent is 0.25 m and a walker's body 0.30 m (godot/oidong.gd), so a walk past it clears the stone */
+  const colW=r.id.indexOf('ward.')===0?.7:1.04;
+  (r.columns||[]).forEach((c,i)=>fixtures.push({id:r.id+'.col'+i,kind:'column',x:c[0],z:c[1],ry:0,w:colW,d:colW,h:r.h}));
   /* a flight stands on its room's floor only where a head does not pass under it: the slab's underside is open (87), so the
      fixture ends where the underside is 2.3 m up, and a door beside the flight's head opens under it */
   if(r.flight){const F=r.flight,fL=Math.hypot(F.b[0]-F.a[0],F.b[1]-F.a[1]),alongZ=Math.abs(F.b[1]-F.a[1])>Math.abs(F.b[0]-F.a[0]),uc=Math.min(1,2.52/(F.rise||r.h)),
