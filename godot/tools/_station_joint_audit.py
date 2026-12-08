@@ -26,6 +26,25 @@ def classify_pivot_mode(nm: str) -> str:
         return "cam_stamp"
     if low == "pivot_platenblock":
         return "platen_drop_y"
+    # the gold set (godot/tools/build_xanadu_gold_stations.py, 2026-12-07): its own tokens, matched before the generic substrings
+    if low in ("pivot_rocker", "pivot_hopper"):
+        return "rock_z"
+    if "whimdrum" in low or low == "pivot_sweep":
+        return "spin_y"
+    if "headsheave" in low or low.startswith("pivot_roller_") or low == "pivot_windlass":
+        return "spin_x"
+    if "kibble" in low or "dipbasket" in low or low in ("pivot_chain", "pivot_hoist"):
+        return "hoist_y"
+    if "headgate" in low:
+        return "hoist_tiny_y"
+    if "bellowsboard" in low or low.startswith("pivot_hammer"):
+        return "lever_osc_x_tiny"
+    if low == "pivot_punch":
+        return "platen_drop_y"
+    if "riddleshaker" in low or "drawtongs" in low or low == "pivot_tray":
+        return "slide_z"
+    if "casedoor" in low or "furnacedoor" in low:
+        return "door_osc_y"
     if "flybar" in low:
         return "whip_bar_y"
     if "pullbar" in low or "capstanbar" in low or "presslever" in low:
@@ -91,7 +110,10 @@ def _non_joint_mask(mode: str, lpts: np.ndarray) -> np.ndarray:
     if mode in ("yaw_osc_y", "press_bar_y"):
         # Pure Y-axis rotation: pintle sleeves (`hypot(x, z) <= 0.165`) & flat azimuth turntable seats (`|y| <= 0.055`)
         return (np.hypot(x, z) > 0.165) & (np.abs(y) > 0.055)
-    if mode == "lever_osc_z":
+    if mode == "cam_stamp":
+        # the stem (`hypot(x, z) <= 0.065`) rides in its guides; the shoe, boss and tappet must stay clear
+        return np.hypot(x, z) > 0.065
+    if mode in ("lever_osc_z", "rock_z"):
         # Z-axis fulcrum trunnion shaft (`hypot(x, y) <= 0.11`) rides in fulcrum cheeks; outer beam sweeps clear
         return np.hypot(x, y) > 0.115
     # X-axis levers (`lever_osc_x`, `lever_osc_x_tiny`): X-axis trunnion shaft (`hypot(y, z) <= 0.11`) rides in clevis
@@ -169,7 +191,10 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
             pts = _sample_mesh_surface(ch.visual, 900)
             mode = classify_pivot_mode(ch.name)
             mask = _non_joint_mask(mode, pts)
-            pivots.append((ch.name, mode, len(pivots), np.asarray(ch.translation, np.float32), pts, mask))
+            # a stamp's phase is its own number (Pivot_Stamp_<n>), as the rig reads it
+            pidx = int(ch.name.split("_")[-1]) if ch.name.lower().startswith("pivot_stamp_") else len(pivots)
+            pivots.append((ch.name, mode, pidx, np.asarray(ch.translation, np.float32), pts, mask))
+    n_stamps = sum(1 for p in pivots if p[1] == "cam_stamp")
 
     assert len(pivots) >= 2, f"{sid}: expected >= 2 animated Pivot_* nodes, got {len(pivots)}"
 
@@ -203,6 +228,11 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
                 rmat = rot_z(clock_sec * 1.65)
             elif mode == "spin_x":
                 rmat = rot_x(clock_sec * 1.85)
+            elif mode == "cam_stamp":
+                # 1:1 with the rig: stamps spaced round the cycle by TAU / max(4, n), so a five-stamp battery drops out of phase
+                pos[1] += max(0.0, math.sin(clock_sec * 2.8 + idx * TAU / max(4, n_stamps))) * 0.16
+            elif mode == "rock_z":
+                rmat = rot_z(math.sin(clock_sec * 2.2) * 0.14)
             elif mode == "platen_drop_y":
                 pos[1] -= (0.5 - 0.5 * math.cos(clock_sec * 2.4)) * 0.08
             elif mode == "press_bar_y":

@@ -236,12 +236,14 @@ func load_post(key: String) -> bool:
 		if assay != null:
 			town_root.add_child(assay)
 	_place_field_guns(key)
+	_place_gold_stations(key, hy)
 	# the garrison's gear (XaFurnish's hall program): bows, saddles, arrows and the fletcher's bench round the pieces above
 	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
 	var taken := [[3.0, 9.2, 1.2, 0.4], [0.0, 12.6, 2.3, 2.3], [-5.6, 11.4, 1.1, 0.6], [-5.6, 14.6, 1.1, 0.6], [5.4, 11.8, 1.0, 0.5],
 		[5.4, 14.8, 0.9, 0.4], [0.0, 16.5, 0.9, 0.9], [-5.2, 17.2, 0.6, 0.5], [5.2, 17.2, 0.5, 0.5]]
 	if key == "strongwall":
 		taken.append([4.2, 13.5, 1.1, 0.9])
+		taken.append([-5.3, 9.25, 0.7, 0.6])     # the Sultan's assay balance case (GOLD_STATIONS below)
 	var gp: Dictionary = xa_furnish.call("plan_hall", "garrison", {"name": "GarrisonWatchHall", "origin": Vector3(0.0, hy, 14.0),
 		"w": 16.0, "d": 12.0, "h": 5.2, "back_wall": "north"}, taken)
 	for r_v: Variant in (gp["records"] as Array):
@@ -340,6 +342,44 @@ func _place_field_guns(key: String) -> void:
 		# the kit's deck has no collider of its own: a slab under the gun's footprint, its top the deck
 		add_box_collider(p + b * Vector3(0.0, -0.15, -1.2), Vector3(2.4, 0.3, 4.0), float(g[3]))
 		i += 1
+
+
+## the gold stations (settlements/xanadu/GOLD-PROPS-SCOPE.md 4.1 and 5.1; godot/tools/build_xanadu_gold_stations.py):
+## [station, x, z, yaw, half-extent, indoor]. Strongwall's assay court: the parting still, the cementation kiln and the tilting
+## crucible furnace in the yard beside the assay house's muffle furnace (-30, 11), their mouths to the court (+x); the Sultan's
+## balance in its case against the watch hall's back wall between two pillars, on the hall's floor. South Watch Fort: a rocker
+## and a long tom on the cistern's east side, where the placer crews draw their water. An outdoor station is set on the lowest
+## ground under its footprint, so no corner floats.
+const GOLD_STATIONS := {
+	"strongwall": [
+		["xau_parting_still", -30.0, 7.0, PI * 0.5, 1.3, false],
+		["xau_cementation_kiln", -30.0, 15.2, PI * 0.5, 1.4, false],
+		["xau_crucible_tilting_furnace", -35.5, 11.0, PI * 0.5, 1.7, false],
+		["xau_sultans_assay_balance_case", -5.3, 9.25, 0.0, 0.6, true],
+	],
+	"march-south": [
+		["xau_rocker_cradle", -16.0, 25.0, 0.0, 1.8, false],
+		["xau_long_tom", -16.0, 32.5, 0.0, 3.9, false],
+	],
+}
+
+
+func _place_gold_stations(key: String, hall_y: float) -> void:
+	for g_v: Variant in (GOLD_STATIONS.get(key, []) as Array):
+		var g: Array = g_v
+		var x := float(g[1])
+		var z := float(g[2])
+		var e := float(g[4])
+		var y := hall_y + 0.03
+		if not bool(g[5]):
+			y = height_at(x, z)
+			for o: Vector2 in [Vector2(-e, -e), Vector2(e, -e), Vector2(e, e), Vector2(-e, e)]:
+				y = minf(y, height_at(x + o.x, z + o.y))
+			y -= 0.02
+		var rig: Node3D = KratorHeroStationRig.make(str(g[0]), Transform3D(Basis(Vector3.UP, float(g[3])), Vector3(x, y, z)))
+		if rig == null:
+			continue
+		(interiors_root if bool(g[5]) else town_root).add_child(rig)
 
 
 func _on_batch_hook(job: Dictionary) -> void:

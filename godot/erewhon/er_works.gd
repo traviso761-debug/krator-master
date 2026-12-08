@@ -86,6 +86,8 @@ func _build_hero_props(ground: RefCounted, root: Node3D) -> void:
 ## ground under its footprint, so no corner floats.
 const GUILD_STATIONS := [
 	["xg_goldsmith_bench_rig", 102.0, 5.0, PI, 1.7],           # south of the shops' row (er.lot.48), the goldsmiths' bench
+	["xau_goldbeaters_block", 97.0, 4.8, PI, 1.1],             # the goldbeaters beside the goldsmiths (GOLD-PROPS-SCOPE.md 7.1)
+	["xau_wire_draw_bench", 107.0, 4.8, PI, 1.5],              # and the gold-thread drawers on the other side
 	["xg_drawloom_rig", 154.0, 22.0, -PI * 0.5, 1.8],          # west of the loom house (er.lot.54)
 	["xg_dye_vat_rig", 222.0, -19.0, PI, 1.9],                 # south of the dye works (er.lot.53)
 	["xg_cacao_press_rig", -220.0, 32.0, PI * 0.5, 1.3],       # east of the fermentary (er.lot.58), the cacao house's press

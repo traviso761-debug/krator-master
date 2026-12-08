@@ -214,6 +214,21 @@ func build(host: Node3D) -> void:
 	}, mats)
 	metrics["interiors"] += 1
 
+	# the gilder's scaffold (settlements/xanadu/GOLD-PROPS-SCOPE.md 7.1) against the sanctum's east eaves (the roof slab's edge
+	# at x = w / 2 + 0.925), its platform (8.0 m up) level with the roof's top (h + 0.79) so the gilders step onto the roof to
+	# lay the gilt crown; where the ground stands higher than that its poles are sunk to meet it
+	var gild_top := decree_y + 6.8 + 0.79
+	var gsx := decree_x + 11.0 + 0.925 + 0.06 + 0.92
+	var gsz := decree_z - 4.0
+	var g_min := float(host.call("height_at", gsx, gsz))
+	for o: Vector2 in [Vector2(-1.0, -1.7), Vector2(1.7, -1.7), Vector2(1.7, 1.4), Vector2(-1.0, 1.4)]:
+		g_min = minf(g_min, float(host.call("height_at", gsx + o.x, gsz + o.y)))
+	var gild: Node3D = KratorHeroStationRig.make("xau_gilders_roof_scaffold",
+		Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(gsx, minf(gild_top - 8.0, g_min - 0.02), gsz)))
+	if gild != null:
+		gild.set_meta("roof_top_y", gild_top)
+		town_root.add_child(gild)
+
 	var hospice_x := 128.0
 	var hospice_z := 0.0
 	var hospice_y := float(host.call("height_at", hospice_x, hospice_z)) + 0.42

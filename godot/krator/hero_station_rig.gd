@@ -2481,6 +2481,241 @@ const STATION_SPECS: Dictionary = {
 		"ambient_idle": 0.3,
 		"audio_kind": "winch",
 	},
+	# --- Gold (settlements/xanadu/GOLD-PROPS-SCOPE.md 2.2-7.1; godot/tools/build_xanadu_gold_stations.py) ---
+	"xau_stamp_battery_rig": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_stamp_battery_rig.glb",
+		"culture": "xanadu",
+		"title": "Five-Stamp Battery",
+		"prompt": "Open the Gate to the Wheel & Feed the Mortar",
+		"lore": "The water wheel turns the cam shaft; five iron-shod stamps rise on their cams and drop in turn on the quartz in the iron mortar. What passes the screen goes over the fleeces; the concentrate is sealed for Strongwall.",
+		"npc_clip": "ual_push",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.3),
+		"operator_yaw": PI,
+		"ambient_idle": 0.5,
+		"audio_kind": "stamp",
+	},
+	"xau_horse_whim_hoist": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_horse_whim_hoist.glb",
+		"culture": "xanadu",
+		"title": "Yak Whim over the Shaft",
+		"prompt": "Drive the Yak Round & Land the Kibble",
+		"lore": "A yak walks the ring and the great drum winds the rope over the head-frame sheave; the banksman at the collar lands each kibble of ore and tallies it for the house.",
+		"npc_clip": "walk_lead",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 4.3),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"xau_adit_ventilation_bellows": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_adit_ventilation_bellows.glb",
+		"culture": "xanadu",
+		"title": "Adit Bellows",
+		"prompt": "Work the Beam & Blow Air into the Drift",
+		"lore": "Two tall hide bellows on a rocking beam drive fresh air down the plank duct to the face, where the fire-set smoke would otherwise lie till morning.",
+		"npc_clip": "forge_pump_bellows",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.55, 0.0, 0.35),
+		"operator_yaw": -PI * 0.5,
+		"ambient_idle": 0.4,
+		"audio_kind": "winch",
+	},
+	"xau_rag_and_chain_pump": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_rag_and_chain_pump.glb",
+		"culture": "xanadu",
+		"title": "Rag-and-Chain Pump",
+		"prompt": "Turn the Cranks & Draw the Sump Dry",
+		"lore": "Rag balls on an endless chain climb the wooden pipe and bring the water up from the sump; two men on the cranks keep the drift dry through the thaw.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(1.05, 0.0, 0.0),
+		"operator_yaw": -PI * 0.5,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"xau_arrastra": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_arrastra.glb",
+		"culture": "xanadu",
+		"title": "Arrastra",
+		"prompt": "Lead the Mule Round & Grind the Ore",
+		"lore": "The poor man's mill: a mule walks the sweep and the chained drag stones grind the ore on the paved floor of the pit, the gold settling into the cracks of the paving.",
+		"npc_clip": "walk_lead",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 3.3),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "press",
+	},
+	"xau_rocker_cradle": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_rocker_cradle.glb",
+		"culture": "xanadu",
+		"title": "Rocker",
+		"prompt": "Rock the Cradle & Pour",
+		"lore": "The Tears' rocker: gravel in the punched-iron hopper, water poured on, the cradle rocked until the fines run over the apron and the riffles hold the colour.",
+		"npc_clip": "ual_push",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.85, 0.0, -0.1),
+		"operator_yaw": -PI * 0.5,
+		"ambient_idle": 0.4,
+		"audio_kind": "winch",
+	},
+	"xau_long_tom": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_long_tom.glb",
+		"culture": "xanadu",
+		"title": "Long Tom",
+		"prompt": "Lift the Head Gate & Shake the Riddle",
+		"lore": "Water from the wadi ditch runs down the long trough; the crew shovel gravel in at the head and the riddle at the foot drops the fines into the riffle box.",
+		"npc_clip": "ual_push",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 2.75),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"xau_crucible_tilting_furnace": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_crucible_tilting_furnace.glb",
+		"culture": "xanadu",
+		"title": "Tilting Crucible Furnace",
+		"prompt": "Tilt the Crucible & Pour the Bars",
+		"lore": "The refiners melt the cupelled gold in the wind furnace and pour it from the tilting cradle into the row of iron moulds: one kilo to the bar, weighed and sealed with the wheel.",
+		"npc_clip": "smelt_blowpipe",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.55, 0.0, -1.1),
+		"operator_yaw": 0.0,
+		"ambient_idle": 0.35,
+		"audio_kind": "flame",
+	},
+	"xau_parting_still": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_parting_still.glb",
+		"culture": "xanadu",
+		"title": "Parting Still",
+		"prompt": "Bank the Sand Bath & Draw the Damper",
+		"lore": "Gold is parted from silver in the acid the powder makers' saltpeter yields: the stoneware still sits in hot sand, the fumes go up the hood and its damper is never left shut.",
+		"npc_clip": "inspect_device",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.05),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "flame",
+	},
+	"xau_cementation_kiln": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_cementation_kiln.glb",
+		"culture": "xanadu",
+		"title": "Cementation Kiln",
+		"prompt": "Seal the Kiln Door & Stoke",
+		"lore": "The old refinery: gold foil packed in salt and brick dust in earthen pots, kept at a red heat for days until the silver is drawn out into the cement.",
+		"npc_clip": "smelt_blowpipe",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.3),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "flame",
+	},
+	"xau_sultans_assay_balance_case": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_sultans_assay_balance_case.glb",
+		"culture": "xanadu",
+		"title": "The Sultan's Assay Balance",
+		"prompt": "Open the Case & Weigh the Button",
+		"lore": "The weighing hall's balance in its gilt glass case: the assay button against the Sultan's weights from the velvet tray, every reading written and sealed before the bullion leaves.",
+		"npc_clip": "craft_bench",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 0.85),
+		"operator_yaw": PI,
+		"ambient_idle": 0.2,
+		"audio_kind": "bell",
+	},
+	"xau_mint_rolling_mill": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_mint_rolling_mill.glb",
+		"culture": "xanadu",
+		"title": "Mint Rolling Mill",
+		"prompt": "Turn the Crank & Roll the Strip",
+		"lore": "Cast gold strips pass the iron rolls again and again until they are the thickness of a qud; the moneyers anneal them between passes.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(-0.7, 0.0, 0.75),
+		"operator_yaw": PI * 0.5,
+		"ambient_idle": 0.35,
+		"audio_kind": "press",
+	},
+	"xau_mint_blank_cutter": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_mint_blank_cutter.glb",
+		"culture": "xanadu",
+		"title": "Mint Blank Cutter",
+		"prompt": "Swing the Fly & Cut the Blanks",
+		"lore": "The fly lever spins the screw down and the punch cuts a round blank from the strip at every swing: two hundred and fifty to the kilo.",
+		"npc_clip": "ual_push",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 0.9),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "press",
+	},
+	"xau_mint_annealing_furnace": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_mint_annealing_furnace.glb",
+		"culture": "xanadu",
+		"title": "Mint Annealing Furnace",
+		"prompt": "Slide the Tray In & Stoke",
+		"lore": "Blanks hardened by the rolls and the punch are softened again on an iron tray in the muffle before the die strikes them.",
+		"npc_clip": "smelt_blowpipe",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.25),
+		"operator_yaw": PI,
+		"ambient_idle": 0.3,
+		"audio_kind": "flame",
+	},
+	"xau_mint_blanching_vats": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_mint_blanching_vats.glb",
+		"culture": "xanadu",
+		"title": "Mint Blanching Vats",
+		"prompt": "Dip the Basket in the Pickle",
+		"lore": "The annealed blanks come out dark; a dip in the pickle vat and a rinse in clean water bring up the bright gold before striking.",
+		"npc_clip": "cook_stir",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 1.0),
+		"operator_yaw": PI,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"xau_goldbeaters_block": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_goldbeaters_block.glb",
+		"culture": "xanadu",
+		"title": "Goldbeater's Block",
+		"prompt": "Beat the Packet",
+		"lore": "Two beaters strike in turn on the skin packet laid on the marble block, hours to a packet, until the leaf is thin enough to float on a breath.",
+		"npc_clip": "hammer_anvil",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, 0.72),
+		"operator_yaw": PI,
+		"ambient_idle": 0.4,
+		"audio_kind": "press",
+	},
+	"xau_wire_draw_bench": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_wire_draw_bench.glb",
+		"culture": "xanadu",
+		"title": "Wire-Draw Bench",
+		"prompt": "Wind the Windlass & Draw the Wire",
+		"lore": "Gold rod is drawn through the plate's holes, each smaller than the last, the tongs pulled down the bench by the windlass strap, until it is thread for the brocade.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.0, 0.0, -1.55),
+		"operator_yaw": 0.0,
+		"ambient_idle": 0.35,
+		"audio_kind": "winch",
+	},
+	"xau_gilders_roof_scaffold": {
+		"glb_path": "res://data/stations/xanadu_gold/xau_gilders_roof_scaffold.glb",
+		"culture": "xanadu",
+		"title": "Gilder's Scaffold",
+		"prompt": "Hoist the Size Pot & Lay the Leaf",
+		"lore": "A light scaffold of poles against the gilt crown: the size pot and the leaf books go up in the bucket, and the gilder lays the leaf on the size with his tip.",
+		"npc_clip": "crank_windlass",
+		"npc_prop": "",
+		"operator_offset": Vector3(0.05, 0.0, 1.4),
+		"operator_yaw": PI * 0.5,
+		"ambient_idle": 0.3,
+		"audio_kind": "winch",
+	},
 }
 
 const WORLD_STATION_PLACEMENTS: Dictionary = {
@@ -3006,6 +3241,7 @@ var _idle_clip: String = ""
 var _active_clip: String = ""
 var _playing_active: bool = false
 var _pivots: Array = []          # [{node, base_pos, base_rot, mode, idx}]
+var _stamp_step: float = PI * 0.5   # phase between stamps on one cam shaft (set when the pivots bind)
 var _lights: Array = []          # [{light, base_energy}]
 var _audio_player: AudioStreamPlayer3D = null
 var _collider_count: int = 0
@@ -3355,6 +3591,12 @@ func _bind_animation_or_pivots(inst: Node3D) -> void:
 				"idx": stamp_i,
 			})
 			p_idx += 1
+	# stamps are spaced round the cam cycle by TAU / max(4, n): a four-stamp battery keeps its quarter phases, five drop out of phase
+	var n_st := 0
+	for pv_v: Variant in _pivots:
+		if str((pv_v as Dictionary)["mode"]) == "cam_stamp":
+			n_st += 1
+	_stamp_step = TAU / maxf(4.0, float(n_st))
 
 
 static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
@@ -3363,6 +3605,25 @@ static func _classify_pivot_mode(nm: String, _st_id: String = "") -> String:
 		return "cam_stamp"
 	if low == "pivot_platenblock":
 		return "platen_drop_y"
+	# the gold set (godot/tools/build_xanadu_gold_stations.py, 2026-12-07): its own tokens, matched before the generic substrings
+	if low == "pivot_rocker" or low == "pivot_hopper":
+		return "rock_z"
+	if low.contains("whimdrum") or low == "pivot_sweep":
+		return "spin_y"
+	if low.contains("headsheave") or low.begins_with("pivot_roller_") or low == "pivot_windlass":
+		return "spin_x"
+	if low.contains("kibble") or low.contains("dipbasket") or low == "pivot_chain" or low == "pivot_hoist":
+		return "hoist_y"
+	if low.contains("headgate"):
+		return "hoist_tiny_y"
+	if low.contains("bellowsboard") or low.begins_with("pivot_hammer"):
+		return "lever_osc_x_tiny"
+	if low == "pivot_punch":
+		return "platen_drop_y"
+	if low.contains("riddleshaker") or low.contains("drawtongs") or low == "pivot_tray":
+		return "slide_z"
+	if low.contains("casedoor") or low.contains("furnacedoor"):
+		return "door_osc_y"
 	if low.contains("flybar"):
 		return "whip_bar_y"
 	if low.contains("pullbar") or low.contains("capstanbar") or low.contains("presslever"):
@@ -3546,7 +3807,7 @@ func step_station(dt: float) -> void:
 			"spin_x":
 				n3.rotation = Vector3(wrapf(brot.x + clock_sec * 1.85, -PI, PI), brot.y, brot.z)
 			"cam_stamp":
-				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * PI * 0.5)) * 0.16 * activity_amp
+				var lift := maxf(0.0, sin(clock_sec * 2.8 + float(idx) * _stamp_step)) * 0.16 * activity_amp
 				n3.position = Vector3(bpos.x, bpos.y + lift, bpos.z)
 			"platen_drop_y":
 				var p_drop := (0.5 - 0.5 * cos(clock_sec * 2.4)) * 0.08 * activity_amp
@@ -3600,6 +3861,9 @@ func step_station(dt: float) -> void:
 				n3.rotation = Vector3(brot.x, brot.y + sin(ph * 0.65) * 0.34 * maxf(activity_amp, 0.30), brot.z)
 			"lever_osc_z":
 				n3.rotation = Vector3(brot.x, brot.y, brot.z + sin(ph) * 0.14 * activity_amp)
+			"rock_z":
+				# one phase for every node in this mode, so a hopper rides its rocker
+				n3.rotation = Vector3(brot.x, brot.y, brot.z + sin(clock_sec * 2.2) * 0.14 * activity_amp)
 			"pdoom_needle_z":
 				# Hover trembling inside the 80-99% crimson right-hand p(doom) arc (-1.10 .. -1.38 rad)
 				var jitter := (sin(clock_sec * 3.7) * 0.09 + sin(clock_sec * 8.3) * 0.035) * maxf(activity_amp, 0.55)
