@@ -51,6 +51,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
 		h.set("lib_ok", h.call("_load_lib"))
+		if bool(h.get("lib_ok")) and OS.get_environment("KRATOR_XA_PASS") != "0" and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("soft"):
+			h.call("_soften_lib")
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -69,6 +71,9 @@ func _adopt_lib() -> void:
 	lib_ms = int(_lib_helper.get("lib_ms"))
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
+	soft_stats = _lib_helper.get("soft_stats")
+	if not soft_stats.is_empty():
+		print("xa_flora: softened %d solid meshes (%d vertices) in %d ms" % [soft_stats["meshes"], soft_stats["vertices"], soft_stats["ms"]])
 	_lib_helper.free()
 	_lib_helper = null
 	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
@@ -85,20 +90,140 @@ func _adopt_lib() -> void:
 		push_warning("flora: the library at %s did not load" % _lib_dir())
 
 
-const CROWN_N := 0.55               # how far a crown's cards turn toward the crown's outward normal (foliage.gdshader crown_c.w)
-const CROWN_SHADE := 0.42           # the depth of a crown's inner shade (crown_b.w)
+const CROWN_N := 0.25               # how far a crown's cards turn toward the crown's outward normal (foliage.gdshader crown_c.w)
+const CROWN_SHADE := 0.35           # the depth of a crown's inner shade (crown_b.w: on the ambient light only, AO)
+const CROWN_GLOW := 0.55            # a crown's leaves' translucency (foliage.gdshader back_light; 0.30 by default)
+const PETAL_GLOW := 0.75            # a flower card's: a petal is thinner than a leaf
 var dressed := {}                   # what _dress_lib did: {"crowns": parts given a crown}
 
 
 ## THE LOOK PASS ON THE LIBRARY (2026-12-08): each prototype's leaves are one whole crown, so the card's own normal and the
 ## clump AO (both made for a single clump) light it as a flat sheet. Each leaf part gets its own copy of its material with
 ## the crown's box from its mesh: shaded as a mass, darker low and deep inside. Other scenes on the library keep theirs
+const SOFT_COS := 0.57              # cos 55 deg: faces meeting at less than this share their normal at the seam
+var soft_stats := {}
+
+
+## THE SOFTENED EDGES (the owner's bevelling, 2026-12-08): the kit's solids (the topiary's and the moss's mounds, the parasol
+## pines' dishes, rocks, rods) come flat-shaded, each facet its own normal, and read as low-poly. On the library's worker
+## (after _load_lib, before any lattice) every solid part's vertices that share a place average the normals of the faces
+## meeting there within 55 degrees: the mounds round, a real crease (a dish's rim, a rock's break) stays. Leaves are left
+func _soften_lib() -> void:
+	var t0 := Time.get_ticks_msec()
+	var done := {}
+	var nv := 0
+	var nm := 0
+	for pkey: String in protos.keys():
+		for pt_v: Variant in (protos[pkey]["parts"] as Array):
+			var pt: Dictionary = pt_v
+			var mesh := pt.get("mesh") as ArrayMesh
+			var sm := pt.get("material") as ShaderMaterial
+			# the kit's solids are on the library surface; leaves and bark tubes (smooth already, their seams the UV's) are left
+			if mesh == null or (sm != null and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK)):
+				continue
+			if done.has(mesh):
+				pt["mesh"] = done[mesh]
+				continue
+			var out := ArrayMesh.new()
+			var changed := false
+			for s in mesh.get_surface_count():
+				var arr := mesh.surface_get_arrays(s)
+				if mesh.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES and arr[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+					var k := _soft_normals(arr)
+					if k > 0:
+						changed = true
+						nv += k
+				out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arr, [], _surface_lods(mesh, s))
+				out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+			var use: ArrayMesh = out if changed else mesh
+			done[mesh] = use
+			pt["mesh"] = use
+			if changed:
+				nm += 1
+	soft_stats = {"meshes": nm, "vertices": nv, "ms": Time.get_ticks_msec() - t0}
+
+
+## a surface's LOD index lists as add_surface_from_arrays takes them ({edge length: indices}). A mesh rebuilt from its arrays
+## alone loses the LODs the import made: the softened library drew 6.2M primitives at the meadow stop for 4.0M (47.6 fps).
+## Only the normals change, so the old lists index the same vertices
+static func _surface_lods(mesh: ArrayMesh, s: int) -> Dictionary:
+	var out := {}
+	var sd: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), s)
+	var lods: Array = sd.get("lods", [])
+	var ic := int(sd.get("index_count", 0))
+	var ib: PackedByteArray = sd.get("index_data", PackedByteArray())
+	if lods.is_empty() or ic <= 0 or ib.is_empty():
+		return out
+	var wide := ib.size() >= ic * 4     # 32-bit indices past 65535 vertices, else 16-bit
+	for l_v: Variant in lods:
+		var l: Dictionary = l_v
+		var b: PackedByteArray = l.get("index_data", PackedByteArray())
+		var idx := PackedInt32Array()
+		if wide:
+			idx = b.to_int32_array()
+		else:
+			idx.resize(b.size() / 2)
+			for i in idx.size():
+				idx[i] = b.decode_u16(i * 2)
+		out[float(l.get("edge_length", 0.0))] = idx
+	return out
+
+
+## the normals of the vertices that share a place averaged over the faces that meet there within SOFT_COS; returns how many moved
+static func _soft_normals(arr: Array) -> int:
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var at := {}
+	for i in V.size():
+		var key := Vector3i(roundi(V[i].x * 2000.0), roundi(V[i].y * 2000.0), roundi(V[i].z * 2000.0))
+		if not at.has(key):
+			at[key] = PackedInt32Array([i])
+		else:
+			# a packed array is a value: append to a local and store it back (a cast would append to a copy)
+			var g: PackedInt32Array = at[key]
+			g.append(i)
+			at[key] = g
+	var N2 := N.duplicate()
+	var moved := 0
+	for g_v: Variant in at.values():
+		var g: PackedInt32Array = g_v
+		if g.size() < 2:
+			continue
+		for i in g:
+			var s := Vector3.ZERO
+			for j in g:
+				if N[i].dot(N[j]) >= SOFT_COS:
+					s += N[j]
+			if s.length_squared() > 1e-8:
+				var n := s.normalized()
+				if n.dot(N[i]) < 0.9999:
+					moved += 1
+				N2[i] = n
+	arr[Mesh.ARRAY_NORMAL] = N2
+	# a tangent made for the facet's normal is turned square to the new one (its handedness kept)
+	if moved > 0 and arr[Mesh.ARRAY_TANGENT] is PackedFloat32Array and (arr[Mesh.ARRAY_TANGENT] as PackedFloat32Array).size() == V.size() * 4:
+		var T: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+		for i in V.size():
+			var t := Vector3(T[i * 4], T[i * 4 + 1], T[i * 4 + 2])
+			var t2 := t - N2[i] * N2[i].dot(t)
+			if t2.length_squared() > 1e-10:
+				t2 = t2.normalized()
+				T[i * 4] = t2.x
+				T[i * 4 + 1] = t2.y
+				T[i * 4 + 2] = t2.z
+		arr[Mesh.ARRAY_TANGENT] = T
+	return moved
+
+
 ## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown)
 func _dress_lib() -> void:
 	var skip := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
+	var want := OS.get_environment("KRATOR_XA_WANT").split(",", false)   # steps off by default (glow: CROWN_GLOW read muddy)
 	var n := 0
 	var nv := 0
 	var lin := {}                   # a material -> its copy that reads the vertex colours as linear
+	var petal := {}                 # a flower material -> its copy with a petal's translucency
+	var np := 0
 	for pkey: String in protos.keys():
 		for pt_v: Variant in (protos[pkey]["parts"] as Array):
 			var pt: Dictionary = pt_v
@@ -125,15 +250,36 @@ func _dress_lib() -> void:
 			# a crown, not a ground card or a sprig: taller than a man and wider than a bush
 			if bb.size.y < 2.5 or maxf(bb.size.x, bb.size.z) < 2.5:
 				continue
+			# THE FLOWERS ARE NOT A CROWN (2026-12-08, the owner: "trumpet tree flowers need quality pass"). A tree's bloom
+			# cards (the lotus trumpet's rim of lotuses, the bloom, orchid, star, swirl and ruffle cards: the kit's irid
+			# flower materials) are merged per tree into one part whose box is the tree's, so the crown pass turned every
+			# petal to face out of the tree and shaded the low ones as a crown's deep inside: the rim's flowers went flat and
+			# dull. They keep their own card normal and take a petal's translucency instead. The flora export carries no irid
+			# or aN flag (every leaf record reads false: a gap for its exporter) and the same sway for all; a flower is told by
+			# its cut, alphaTest .4 (the leaves' default is .42). In a tree-sized part (the test above) that is a bloom card or a hanging
+			# strand (beads, hair), and neither belongs to the crown's mass
+			if absf(float(sm.get_shader_parameter("alpha_test")) - 0.4) < 0.004:
+				if not skip.has("petal"):
+					if not petal.has(sm):
+						var mp := sm.duplicate() as ShaderMaterial
+						mp.set_shader_parameter("back_light", PETAL_GLOW)
+						petal[sm] = mp
+					pt["material"] = petal[sm]
+					np += 1
+				continue
 			var m2 := sm.duplicate() as ShaderMaterial
 			var c := bb.get_center()
 			m2.set_shader_parameter("crown_c", Vector4(c.x, c.y, c.z, CROWN_N))
 			m2.set_shader_parameter("crown_b", Vector4(bb.position.y, bb.end.y, 0.5 * maxf(bb.size.x, bb.size.z), CROWN_SHADE))
+			# the sun through the leaves seen from under the crown (foliage.gdshader BACKLIGHT, gated to the faces turned from it)
+			if want.has("glow"):
+				m2.set_shader_parameter("back_light", CROWN_GLOW)
 			pt["material"] = m2
 			n += 1
 	dressed["crowns"] = n
 	dressed["linear_vcol"] = nv
-	print("xa_flora: the look pass dressed %d crown parts, %d materials read linear" % [n, nv])
+	dressed["petals"] = np
+	print("xa_flora: the look pass dressed %d crown parts, %d flower parts, %d materials read linear" % [n, np, nv])
 
 
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it

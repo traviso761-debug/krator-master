@@ -204,21 +204,17 @@ void fragment() {
 		ALBEDO = k_albedo(lin_leaf);
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
 		vec3 vn_safe = fol_safe_n(NORMAL, vec3(0.0, 0.0, 1.0));
-		// a crown's card is lit by the crown's outward normal on both its faces: Godot turns a back face's normal to the eye,
-		// which on a whole crown seen from below or across set half its cards facing into the crown, in the dark
-		if (crown_c.w > 0.0 && !FRONT_FACING) {
-			vn_safe = -vn_safe;
-		}
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
 		ROUGHNESS = mix(0.52, 0.72, dry_k);
 		SPECULAR = mix(0.22, 0.14, dry_k);
 		AO = fol_crown_ao(v_sn_p);
 		AO_LIGHT_AFFECT = 0.48;
 		if (crown_b.w > 0.0) {
-			// the crown's own shade: by height in it and by reach from its axis (lib/foliage.gdshaderinc fol_crown_shade)
+			// the crown's own shade: by height in it and by reach from its axis (lib/foliage.gdshaderinc fol_crown_shade), on the
+			// ambient light only. Darkening the albedo too, and lighting a card's back face by the crown's outward normal, read
+			// muddy in the RTX shots (2026-12-08, xa-look/c6 against c6-nocrown): the leaves lost their edges
 			float cs = fol_crown_shade(v_sn_p, crown_c.xyz, crown_b);
 			AO = min(AO, cs);
-			ALBEDO *= mix(1.0, cs, 0.55);
 		}
 		// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d/650, 0, 1.1))
 		if (thin_turf) {
@@ -236,7 +232,7 @@ void fragment() {
 		ALPHA_TEXTURE_COORDINATE = flat_uv ? (v_wp.xz * 16.0 + vec2(v_wp.y * 8.0)) : tuv * vec2(textureSize(albedo_tex, 0));
 		// B1: gated by the leaf's normal: the clump's own (use_an), else the card's turned to the face drawn (as the page does)
 		vec3 bn = fol_safe_n(v_bn, vec3(0.0, 1.0, 0.0));
-		if (!use_an && !FRONT_FACING && crown_c.w <= 0.0) {
+		if (!use_an && !FRONT_FACING) {
 			bn = -bn;
 		}
 		BACKLIGHT = fol_transmittance(lin_leaf, back_light) * fol_back_gate(dot(bn, fol_safe_n(atm_sun_dir, vec3(0.0, 1.0, 0.0))));
