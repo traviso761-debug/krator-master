@@ -131,7 +131,10 @@ if (typeof KratorAncientsInteriors !== 'undefined' && typeof AKB_INTERIORS !== '
         /* 2. Bulkheaded expansion wing: d = 3, state = 'rehab', 20% broken partitions, unfurnished socket (pieces = 0) */
         filterMode = 'dormant';
         try {
-          origPass({ k: 'arckibuz', d: 3, gx: m.gx, gz: m.gz, mark: {} }, G);
+          /* only the doorway marks: the salvage dropped in a planned doorway is cleared here too (8zz-interiors.js AIK.DOORWAY) */
+          const dm = {};
+          for (const n in (AIK.DOORWAY || {})) if (m.mark && m.mark[n] != null) dm[n] = m.mark[n];
+          origPass({ k: 'arckibuz', d: 3, gx: m.gx, gz: m.gz, mark: dm }, G);
         } finally {
           filterMode = null;
         }
