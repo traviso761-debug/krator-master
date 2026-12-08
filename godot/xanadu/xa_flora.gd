@@ -11,15 +11,17 @@ extends "res://erehwon_vale/ev_flora.gd"
 ##     rivers' channels (the wet field, as the Vale's).
 
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
+const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
+const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
 const TRAIL_BIN := 4.0
 const TOWN_K := 0.92                # the footprint's reach (its edge grows into the country)
 const CORE_K := 0.45                # the share of it kept clear: the town's core. Between core and edge its gardens and orchards
                                     # (the kit's XPLANT trees) stand among the country's: no bare 2 km disc round Erehwon
 const GARDEN := 0.45                # the chance a planted cell of the ring is a garden tree
-const SHADOW_R := 80.0              # the hero trees that cast shadows: those within this of the lattice's centre, in quadrants
+const SHADOW_R := 72.0              # the hero trees that cast shadows: those within this of the lattice's centre, in quadrants
                                     # round it (the sun's cascades reach 160 m and cull a quadrant behind the eye). The whole
                                     # 260 m hero ring in one shadowed node cost the meadow 10 ms once the crowns were whole
-const XHERO_R := 110.0             # past this a hero tree draws as its mid prototype (ov_flora's 260 m cost the meadow ~2 ms
+const XHERO_R := 90.0               # past this a hero tree draws as its mid prototype (ov_flora's 260 m cost the meadow ~2 ms
                                     # of leaves once the crowns were whole; the Oidong scenes keep theirs)
 const XMOVE := 50.0                 # the eye's move that recomputes the lattice (ov_flora's 220 m left the shadowed heroes behind)
 
@@ -61,6 +63,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					h.call("_upgrade_trumpets", not skip_w.has("libtex"))
 				h.call("_stretch_ribbons", not skip_w.has("libtex"))
 				h.call("_upgrade_crowns", not skip_w.has("libtex") and not skip_w.has("libleaf"))
+				if not skip_w.has("oriental"):
+					h.set("oriental_stats", XaOrientalFlora.build_prototypes(h.get("protos"), h.get("by_species")))
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -97,6 +101,7 @@ func _adopt_lib() -> void:
 	trumpet_stats = _lib_helper.get("trumpet_stats")
 	ribbon_stats = _lib_helper.get("ribbon_stats")
 	crown_stats = _lib_helper.get("crown_stats")
+	oriental_stats = _lib_helper.get("oriental_stats")
 	if not soft_stats.is_empty():
 		print("xa_flora: softened %d solid/bark meshes (%d vertices) in %d ms" % [soft_stats["meshes"], soft_stats["vertices"], soft_stats["ms"]])
 	if not trumpet_stats.is_empty():
@@ -105,11 +110,14 @@ func _adopt_lib() -> void:
 		print("xa_flora: stretched %d hanging ribbon parts (%d chains) in %d ms" % [ribbon_stats["meshes"], ribbon_stats["chains"], ribbon_stats["ms"]])
 	if not crown_stats.is_empty():
 		print("xa_flora: seated %d floating crown clumps and de-gridded %d broadleaf meshes in %d ms" % [crown_stats["seated"], crown_stats["meshes"], crown_stats["ms"]])
+	if not oriental_stats.is_empty():
+		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
 	_lib_helper.free()
 	_lib_helper = null
 	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
 		_dress_lib()
+		_ensure_dream_air()
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again
 	if _task != -1:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -137,6 +145,8 @@ var soft_stats := {}
 var trumpet_stats := {}
 var ribbon_stats := {}
 var crown_stats := {}
+var oriental_stats := {}
+var _dream_air: Node3D = null
 # Six clean, 100% disjoint, balanced-luminance (195..235) botanical lotus blossom cells from biomes/xanadu/tex/lotus.albedo.webp
 const LOTUS_CELLS := [
 	Rect2(0.027, 0.039, 0.314, 0.291),
@@ -966,11 +976,26 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 			var C0: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 			var has_col := C0.size() == V_work.size()
 			var nq := int(V_work.size() / 6)
-			if not is_hero:
-				# Mid tier (>110 m): 0 extra triangles, 1 rotated bush cell per quad (completely eliminates the 3x3 grid!)
+			if not is_hero or not (sp_idx in [6, 11, 37]):
+				# Mid tier (>96 m) & medium broadleaf crowns: 0 extra triangles, 1 rotated bush cell per quad + 3D corner camber
 				var UV_mid := UV0.duplicate()
 				for q in nq:
 					var qb := q * 6
+					var p00_m := V_work[qb]
+					var p10_m := V_work[qb + 1]
+					var p11_m := V_work[qb + 2]
+					var p01_m := V_work[qb + 5]
+					var ex_m := 0.25 * ((p10_m - p00_m) + (p11_m - p01_m))
+					var ey_m := 0.25 * ((p01_m - p00_m) + (p11_m - p10_m))
+					var qn_m := ex_m.cross(ey_m)
+					qn_m = qn_m.normalized() if qn_m.length_squared() > 1e-6 else N0[qb]
+					var cam_m := qn_m * (0.10 * maxf(ex_m.length(), ey_m.length()))
+					V_work[qb] = p00_m - cam_m
+					V_work[qb + 1] = p10_m + cam_m
+					V_work[qb + 2] = p11_m - cam_m
+					V_work[qb + 3] = p00_m - cam_m
+					V_work[qb + 4] = p11_m - cam_m
+					V_work[qb + 5] = p01_m + cam_m
 					var hq := KRand.cell(seed_base + 9137, q, nq)
 					var rc_m: Rect2 = cells[int(KRand.unit(hq) * cells.size()) % cells.size()]
 					var rot_q := int(KRand.unit(KRand.mix32(hq + 1)) * 4.0) & 3
@@ -995,7 +1020,8 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 				pt["broad_sheet"] = true
 				meshes_built += 1
 			else:
-				# Hero tier (<=110 m): subdivide wide clump quads into 2x2 overlapping rotated bush cards for fine close-up leaves without grid lanes
+				# Hero tier (<=110 m): splay 2x2 sub-cards around a 3D spherical dome (~28 deg out of parent quad plane) with
+				# 3D saddle camber & true per-subcard normals so looking up into crowns never aligns flat coplanar sheets!
 				var out_v := PackedVector3Array()
 				var out_n := PackedVector3Array()
 				var out_uv := PackedVector2Array()
@@ -1011,38 +1037,52 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 					var qc := 0.25 * (p00 + p10 + p11 + p01)
 					var ex := 0.25 * ((p10 - p00) + (p11 - p01))
 					var ey := 0.25 * ((p01 - p00) + (p11 - p10))
+					var ex_len := ex.length()
+					var ey_len := ey.length()
+					var q_rad := maxf(ex_len, ey_len)
 					var qn := N0[qb]
 					var qn_face := ex.cross(ey)
 					qn_face = qn_face.normalized() if qn_face.length_squared() > 1e-6 else qn
 					var qcol := C0[qb] if has_col else Color.WHITE
 					var hq := KRand.cell(seed_base + 9137, q, nq)
-					if maxf(ex.length(), ey.length()) < 2.35:
+					if q_rad < 2.95:
 						var rc_s: Rect2 = cells[int(KRand.unit(hq) * cells.size()) % cells.size()]
+						var cam_s := qn_face * (0.11 * q_rad)
 						var bv0 := out_v.size()
-						out_v.append_array([p00, p10, p11, p01])
-						out_n.append_array([N0[qb], N0[qb + 1], N0[qb + 2], N0[qb + 5]])
+						out_v.append_array([p00 - cam_s, p10 + cam_s, p11 - cam_s, p01 + cam_s])
+						out_n.append_array([qn_face, qn_face, qn_face, qn_face])
 						out_uv.append_array([rc_s.position, Vector2(rc_s.end.x, rc_s.position.y), rc_s.end, Vector2(rc_s.position.x, rc_s.end.y)])
 						if has_col:
 							out_c.append_array([C0[qb], C0[qb + 1], C0[qb + 2], C0[qb + 5]])
 						out_idx.append_array([bv0, bv0 + 1, bv0 + 2, bv0, bv0 + 2, bv0 + 3])
 					else:
+						var ex_u := ex / maxf(ex_len, 1e-4)
+						var ey_u := ey / maxf(ey_len, 1e-4)
+						var flip_dome := 1.0 if KRand.unit(KRand.mix32(hq + 91)) < 0.5 else -1.0
 						for si in 4:
 							var hs := KRand.mix32(hq + si * 17 + 3)
 							var off2: Vector2 = sub_offs[si]
-							var jx := (KRand.unit(hs) - 0.5) * 0.20
-							var jy := (KRand.unit(KRand.mix32(hs + 1)) - 0.5) * 0.20
-							var jz := (float(si) - 1.5) * 0.055
-							var sc_sub := lerpf(0.55, 0.65, KRand.unit(KRand.mix32(hs + 2)))
+							var jx := (KRand.unit(hs) - 0.5) * 0.22
+							var jy := (KRand.unit(KRand.mix32(hs + 1)) - 0.5) * 0.22
+							var jz := (KRand.unit(KRand.mix32(hs + 6)) - 0.5) * 0.14 * q_rad
+							var sc_sub := lerpf(0.56, 0.66, KRand.unit(KRand.mix32(hs + 2)))
 							var ang := KRand.unit(KRand.mix32(hs + 3)) * TAU
 							var ca := cos(ang)
 							var sa := sin(ang)
-							var sx := (ex * ca + ey * sa) * sc_sub
-							var sy := (-ex * sa + ey * ca) * sc_sub
-							var sctr := qc + ex * (off2.x + jx) + ey * (off2.y + jy) + qn_face * jz
+							var splay := (ex_u * (off2.x + jx) + ey_u * (off2.y + jy)) * (0.72 * flip_dome)
+							var n_sub := (qn_face + splay).normalized()
+							var u_sub := (ex_u - n_sub * n_sub.dot(ex_u))
+							u_sub = u_sub.normalized() if u_sub.length_squared() > 1e-6 else _ortho_fallback(n_sub)
+							var v_sub := n_sub.cross(u_sub).normalized()
+							var sx := (u_sub * ca + v_sub * sa) * (ex_len * sc_sub)
+							var sy := (-u_sub * sa + v_sub * ca) * (ey_len * sc_sub)
+							var dome_bow := (0.20 - 0.16 * off2.length_squared()) * q_rad * flip_dome + jz
+							var sctr := qc + ex * (off2.x + jx) + ey * (off2.y + jy) + qn_face * dome_bow
+							var camber := n_sub * (0.11 * q_rad * sc_sub)
 							var rc_h: Rect2 = cells[int(KRand.unit(KRand.mix32(hs + 4)) * cells.size()) % cells.size()]
 							var bv := out_v.size()
-							out_v.append_array([sctr - sx - sy, sctr + sx - sy, sctr + sx + sy, sctr - sx + sy])
-							out_n.append_array([qn, qn, qn, qn])
+							out_v.append_array([sctr - sx - sy - camber, sctr + sx - sy + camber, sctr + sx + sy - camber, sctr - sx + sy + camber])
+							out_n.append_array([n_sub, n_sub, n_sub, n_sub])
 							out_uv.append_array([rc_h.position, Vector2(rc_h.end.x, rc_h.position.y), rc_h.end, Vector2(rc_h.position.x, rc_h.end.y)])
 							if has_col:
 								var c_var := lerpf(0.93, 1.07, KRand.unit(KRand.mix32(hs + 5)))
@@ -1059,10 +1099,15 @@ func _upgrade_crowns(use_libleaf: bool) -> void:
 				h_arr[Mesh.ARRAY_INDEX] = out_idx
 				var out_h := ArrayMesh.new()
 				out_h.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h_arr)
-				pt["mesh"] = out_h
+				pt["mesh"] = KratorCook.cook_mesh(out_h)
 				pt["broad_sheet"] = true
 				meshes_built += 1
 	crown_stats = {"seated": seated_total, "meshes": meshes_built, "ms": Time.get_ticks_msec() - t0}
+
+
+static func _ortho_fallback(n: Vector3) -> Vector3:
+	var ref := Vector3.RIGHT if absf(n.x) < 0.82 else Vector3.BACK
+	return (ref - n * n.dot(ref)).normalized()
 
 
 const BARK_PBR := {
@@ -1075,6 +1120,7 @@ const BARK_PBR := {
 	"bark5": ["xa:bark5.albedo.webp", "bark.smooth/normal.jpg", "bark.smooth/roughness.png", Vector3.ONE, 0.95, 0.18],
 	"bark6": ["xa:bark6.albedo.webp", "skin.cactus/normal.jpg", "skin.cactus/roughness.png", Vector3.ONE, 1.0, 0.18],
 	"rock": ["xa:rock.albedo.webp", "rock.limestone.karst/normal.png", "rock.limestone.karst/roughness.png", Vector3.ONE, 1.15, 0.20],
+	"cushion": ["grey:foliage.tea.clipped/albedo.jpg", "foliage.tea.clipped/normal.jpg", "foliage.tea.clipped/roughness.png", Vector3(1.82, 1.82, 1.82), 1.15, 0.12],
 }
 
 const CARD_LIB := {
@@ -1097,6 +1143,12 @@ const CARD_LIB := {
 	"beard": ["beard.albedo.webp", Rect2(0.375, 0.348, 0.250, 0.309), false, 0.0],
 	"willow": ["willow.albedo.webp", Rect2(0.408, 0.336, 0.184, 0.330), false, 0.0],
 	"hang": ["hang.albedo.webp", Rect2(0.184, 0.016, 0.631, 0.936), false, 0.0],
+	"moss": ["moss.albedo.webp", Rect2(0.024, 0.042, 0.952, 0.912), false, 0.0],
+	"grass": ["grass.albedo.webp", Rect2(0.332, 0.332, 0.316, 0.332), false, 0.0],
+	"plume": ["reed.albedo.webp", Rect2(0.666, 0.031, 0.314, 0.299), false, 0.0],
+	"reed": ["reed.albedo.webp", Rect2(0.666, 0.332, 0.307, 0.320), false, 0.0],
+	"sword_grass": ["reed.albedo.webp", Rect2(0.332, 0.666, 0.332, 0.307), false, 0.0],
+	"frond": ["frond.albedo.webp", Rect2(0.089, 0.046, 0.822, 0.949), false, 0.0],
 }
 
 
@@ -1109,13 +1161,32 @@ static func _cook_tex(path: String, role: String, cache: Dictionary) -> Texture2
 	return t
 
 
+static func _cook_grey_tex(path: String, cache: Dictionary) -> Texture2D:
+	var key := path + "|grey_albedo"
+	if cache.has(key):
+		return cache[key]
+	var img := Image.load_from_file(path)
+	if img == null or img.is_empty():
+		return null
+	img.convert(Image.FORMAT_L8)
+	img.convert(Image.FORMAT_RGB8)
+	img.generate_mipmaps()
+	var t := ImageTexture.create_from_image(img)
+	cache[key] = t
+	return t
+
+
 static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 	var bark_of := {}
 	var card_of := {}
 	for pkey: String in p_protos.keys():
 		var sp_idx := int(pkey.get_slice("|", 1)) if pkey.begins_with("0|") else -1
+		if sp_idx >= 38:
+			continue
 		for pt_v: Variant in (p_protos[pkey]["parts"] as Array):
 			var pt: Dictionary = pt_v
+			if pt.has("ori_mat"):
+				continue
 			var sm := pt.get("material") as ShaderMaterial
 			if sm == null:
 				continue
@@ -1137,7 +1208,9 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					elif sp_idx in [7, 16, 17]:
 						bark_of[sm] = "bark5"
 			elif KratorKmat.is_lib(sm.shader) and bool(sm.get_shader_parameter("has_albedo")) and not bark_of.has(sm):
-				if sp_idx == 24:
+				if sp_idx == 4 or pkey.begins_with("ug|xa_box"):
+					bark_of[sm] = "std:cushion"
+				elif sp_idx == 24:
 					bark_of[sm] = "std:bark0"
 				elif sp_idx in [22, 23, 25, 36]:
 					bark_of[sm] = "std:bark3"
@@ -1147,6 +1220,7 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					bark_of[sm] = "std:rock"
 			elif sm.shader == KratorBiome.FOLIAGE and bool(sm.get_shader_parameter("has_tex")) and not card_of.has(sm):
 				var at := float(sm.get_shader_parameter("alpha_test"))
+				var swa := float(sm.get_shader_parameter("sway_a"))
 				var atex_c := sm.get_shader_parameter("albedo_tex") as Texture2D
 				var cw := atex_c.get_width() if atex_c != null else 0
 				if sp_idx == 2 and absf(at - 0.40) < 0.004:
@@ -1175,7 +1249,7 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					card_of[sm] = "needle"
 				elif sp_idx == 18 and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "blossom"
-				elif sp_idx in [6, 7, 10, 11] and absf(at - 0.42) < 0.004 and cw == 512:
+				elif sp_idx in [6, 7, 8, 10, 11, 12, 32, 37] and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "broad_oak"
 				elif sp_idx == 5 and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "olive"
@@ -1185,20 +1259,31 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					card_of[sm] = "beard"
 				elif sp_idx in [23, 36] and absf(at - 0.42) < 0.004 and cw == 256:
 					card_of[sm] = "bigfrond"
+				elif pkey.begins_with("ug|xa_"):
+					if absf(at - 0.30) < 0.004:
+						card_of[sm] = "moss"
+					elif pkey.begins_with("ug|xa_fern") and absf(at - 0.42) < 0.004:
+						card_of[sm] = "frond"
+					elif absf(at - 0.40) < 0.004 and absf(swa - 0.12) < 0.004:
+						card_of[sm] = "grass"
+					elif absf(at - 0.40) < 0.004 and absf(swa - 0.11) < 0.004:
+						card_of[sm] = "reed"
 	return {"bark": bark_of, "card": card_of}
 
 
-## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown, petal, bark, libtex, libleaf, trumpet)
+## Each step can be left out for a before/after pair: KRATOR_XA_SKIP=<step>[,<step>] (vcol, crown, petal, bark, libtex, libleaf, trumpet, dream, oriental)
 func _dress_lib() -> void:
 	var skip := OS.get_environment("KRATOR_XA_SKIP").split(",", false)
 	var want := OS.get_environment("KRATOR_XA_WANT").split(",", false)   # steps off by default (glow: CROWN_GLOW read muddy)
+	var dream_val := 0.0 if skip.has("dream") else 1.0
 	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var xa_tex := repo + "/biomes/xanadu/tex/"
 	var lib_dir := repo + "/core/materials/library/"
+	var tex_cache := {}
+	var ori_bound := XaOrientalFlora.dress_materials(protos, repo, tex_cache, dream_val)
 	var slots := _discover_slots(protos)
 	var bark_of: Dictionary = slots["bark"]
 	var card_of: Dictionary = slots["card"]
-	var tex_cache := {}
 	var dressed_mat := {}           # (orig_sm, variant_tag) -> dressed ShaderMaterial
 	var crown_bark_cache := {}      # (bark_sm, q_foot, q_mid) -> ShaderMaterial with crown_ao
 	var n := 0
@@ -1210,10 +1295,14 @@ func _dress_lib() -> void:
 	for pkey: String in protos.keys():
 		var is_ug := pkey.begins_with("ug|")
 		var sp_idx := int(pkey.get_slice("|", 1)) if pkey.begins_with("0|") else -1
+		if sp_idx >= 38:
+			continue
 		var crown_bb := AABB()
 		var has_crown_bb := false
 		for pt_v: Variant in (protos[pkey]["parts"] as Array):
 			var pt: Dictionary = pt_v
+			if bool(pt.get("oriental_dressed", false)):
+				continue
 			var orig_sm := pt.get("material") as ShaderMaterial
 			var mesh := pt.get("mesh") as Mesh
 			if orig_sm == null:
@@ -1227,20 +1316,28 @@ func _dress_lib() -> void:
 				sm = dressed_mat[mkey]
 			else:
 				sm = orig_sm.duplicate() as ShaderMaterial
+				if sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK:
+					sm.set_shader_parameter("dream_k", dream_val)
 				# 1. Linear vertex colours on non-ug foliage and bark (ug| ground clusters keep sRGB byte decode)
 				if not skip.has("vcol") and not is_ug and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
 					sm.set_shader_parameter("srgb_vcol", false)
 					if not lin_seen.has(orig_sm):
 						lin_seen[orig_sm] = true
 						nv += 1
-				# 2. Real 1K PBR bark & rock albedo, normal and roughness maps from biomes/xanadu/tex + core/materials/library
+				# 2. Real 1K PBR bark, cushion & rock albedo, normal and roughness maps from biomes/xanadu/tex + core/materials/library
 				if not skip.has("bark") and bark_of.has(orig_sm):
 					var bslot := str(bark_of[orig_sm])
 					var is_std := bslot.begins_with("std:")
 					var bkey := bslot.trim_prefix("std:")
 					var spec: Array = BARK_PBR[bkey]
-					var apath := (xa_tex + str(spec[0]).trim_prefix("xa:")) if str(spec[0]).begins_with("xa:") else (lib_dir + str(spec[0]).trim_prefix("lib:"))
-					var atex := _cook_tex(apath, "albedo", tex_cache)
+					var asrc := str(spec[0])
+					var atex: Texture2D = null
+					if asrc.begins_with("grey:"):
+						atex = _cook_grey_tex(lib_dir + asrc.trim_prefix("grey:"), tex_cache)
+					elif asrc.begins_with("xa:"):
+						atex = _cook_tex(xa_tex + asrc.trim_prefix("xa:"), "albedo", tex_cache)
+					else:
+						atex = _cook_tex(lib_dir + asrc.trim_prefix("lib:"), "albedo", tex_cache)
 					var ntex := _cook_tex(lib_dir + str(spec[1]), "normal", tex_cache)
 					var rtex := _cook_tex(lib_dir + str(spec[2]), "data", tex_cache)
 					if not skip.has("libtex") and atex != null:
@@ -1248,6 +1345,9 @@ func _dress_lib() -> void:
 						var c_mul: Vector3 = spec[3]
 						if c_mul != Vector3.ONE:
 							sm.set_shader_parameter("colour", c_mul)
+						if bkey == "cushion":
+							sm.set_shader_parameter("use_nrc", false)
+							sm.set_shader_parameter("uv_scale", Vector3(5.0, 5.0, 1.0))
 					if ntex != null:
 						sm.set_shader_parameter("normal_tex", ntex)
 						sm.set_shader_parameter("has_normal", true)
@@ -1257,6 +1357,8 @@ func _dress_lib() -> void:
 						sm.set_shader_parameter("has_rough", true)
 						if not is_std:
 							sm.set_shader_parameter("rough_lift", float(spec[5]))
+						elif bkey == "cushion":
+							sm.set_shader_parameter("roughness_k", 0.92)
 					nb += 1
 				if sp_idx == 2 and sm.shader == KratorBiome.BARK and int(sm.get_shader_parameter("mode")) == 1 and not skip.has("trumpet"):
 					sm.set_shader_parameter("leaf_cup_k", 1.0)
@@ -1343,7 +1445,15 @@ func _dress_lib() -> void:
 	dressed["petals"] = np
 	dressed["bark_pbr"] = nb
 	dressed["lib_cards"] = nc
-	print("xa_flora: the look pass dressed %d crown parts, %d flower parts, %d materials read linear (%d bark/rock PBR, %d library cards)" % [n, np, nv, nb, nc])
+	dressed["oriental_parts"] = ori_bound
+	print("xa_flora: the look pass dressed %d crown parts, %d flower parts, %d materials read linear (%d bark/rock PBR, %d library cards, %d orientalist parts)" % [n, np, nv, nb, nc, ori_bound])
+
+
+func _ensure_dream_air() -> void:
+	if _dream_air != null or cam == null or OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("dream"):
+		return
+	_dream_air = XaDreamAir.new()
+	cam.add_child(_dream_air)
 
 
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it
@@ -1440,17 +1550,82 @@ func _in_ring(x: float, z: float) -> bool:
 	return false
 
 
+const GARDEN_TREES := {
+	"orchard": ["hazeblossom", "wisteria", "silkparasol", "pagodabell"],
+	"shade": ["ginkgo", "lotustrumpet", "silkparasol", "peacockfan"],
+	"tree": ["hazeblossom", "wisteria", "lanterntree", "braidcloud", "peacockfan", "chrysanthemum", "royalmusa"],
+}
+
+
 ## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees)
 func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
-	if _in_ring(x, z) and not _in_house(x, z, 0.0) and (ground.call("lake_at", x, z) as Dictionary).is_empty() 			and Vector2(x, z).length() >= CITY_R and _slope(x, z, y) < 0.3:
+	var has_ori := by_species.has("silkparasol") and OS.get_environment("KRATOR_XA_PASS") != "0"
+	if _in_ring(x, z) and not _in_house(x, z, 0.0) and (ground.call("lake_at", x, z) as Dictionary).is_empty() \
+			and Vector2(x, z).length() >= CITY_R and _slope(x, z, y) < 0.3:
 		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))
 		if KRand.unit(h) < GARDEN and u < 0.6:
 			var kinds: Array = ["orchard", "shade", "tree"]
-			var list: Array = XPLANT[kinds[int(KRand.unit(KRand.mix32(h + 1)) * 3.0) % 3]]
+			var gmap: Dictionary = GARDEN_TREES if has_ori else XPLANT
+			var list: Array = gmap[kinds[int(KRand.unit(KRand.mix32(h + 1)) * 3.0) % 3]]
 			var sp := str(list[int(u2 * list.size()) % list.size()])
 			if by_species.has(sp):
 				return sp
-	return super._tree_species(x, z, y, u, u2)
+	var base := super._tree_species(x, z, y, u, u2)
+	if base == "" or not has_ori or base in ["lotustrumpet", "veiloak"]:
+		return base
+	var Z := zones(x, z, y)
+	if float(Z["crag"]) > 0.55:
+		return base
+	var ho := KRand.cell(SEED + 909, int(floor(x / 6.0)), int(floor(z / 6.0)))
+	var ori_drift := smoothstep(0.30, 0.72, Smp.vnoise2(x / 185.0, z / 185.0, 93))
+	var share := (0.09 + 0.14 * ori_drift) * (0.65 + 0.55 * float(Z["grove"]))
+	if KRand.unit(ho) > share:
+		return base
+	var up_p := KRand.unit(KRand.mix32(ho + 1))
+	var wet_z := float(Z["shore"]) + float(Z["rip"]) + float(Z["chasm"])
+	if float(Z["dry"]) > 0.35:
+		return "chrysanthemum" if up_p < 0.62 else ("peacockfan" if up_p < 0.88 else "silkparasol")
+	if wet_z > 0.35:
+		if up_p < 0.30:
+			return "silkparasol"
+		if up_p < 0.56:
+			return "pagodabell"
+		if up_p < 0.80:
+			return "royalmusa"
+		return "peacockfan"
+	# Vale meadows, groves & forest flanks
+	if up_p < 0.30:
+		return "silkparasol"
+	if up_p < 0.56:
+		return "peacockfan"
+	if up_p < 0.74:
+		return "chrysanthemum"
+	if up_p < 0.88:
+		return "pagodabell"
+	return "royalmusa"
+
+
+func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:
+	var base := super._cluster_species(x, z, y, u, u2)
+	if base == "" or base == "xa_lotus" or base == "xa_boulder":
+		return base
+	if not by_species.has("xa_rainbowfern") or OS.get_environment("KRATOR_XA_PASS") == "0":
+		return base
+	var hc := KRand.cell(SEED + 947, int(floor(x / 2.5)), int(floor(z / 2.5)))
+	var drift := smoothstep(0.34, 0.68, Smp.vnoise2(x / 95.0, z / 95.0, 107))
+	if KRand.unit(hc) > (0.11 + 0.17 * drift):
+		return base
+	var pick := KRand.unit(KRand.mix32(hc + 1))
+	if base in ["xa_fern", "xa_giantfern", "xa_moss", "xa_cobra"]:
+		return "xa_rainbowfern" if pick < 0.52 else ("xa_jewelbells" if pick < 0.84 else "xa_chalicebloom")
+	if base == "xa_reed":
+		return "xa_chalicebloom" if pick < 0.58 else "xa_jewelbells"
+	# Vale flower drifts, blood grass & boxwood glades
+	if pick < 0.38:
+		return "xa_chalicebloom"
+	if pick < 0.72:
+		return "xa_rainbowfern"
+	return "xa_jewelbells"
 
 
 ## THE TILES (P5 perf gate, 2026-12-07). The Vale's placer draws each prototype as one MultiMesh over the lattice's whole
@@ -1536,21 +1711,20 @@ func _compute(centre: Vector2) -> Dictionary:
 			elif pkey.ends_with("|2") and d <= SHADOW_R:
 				tkey = "%s@s%d" % [pkey, quad]
 			if not T.has(tkey):
-				T[tkey] = [draw, [], AABB(Vector3(x, y, z), Vector3.ZERO), buf]
+				T[tkey] = [draw, [], AABB(Vector3(x, y, z), Vector3.ZERO)]
 			var e: Array = T[tkey]
-			# the instance's index (an Array is shared; a packed array taken out of one is a copy, and appending to it
-			# filled nothing: every tile drew empty, perf8)
-			(e[1] as Array).append(k)
+			(e[1] as Array).append([buf, k])
 			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - 2.0, z - reach), Vector3(2.0 * reach, reach + 2.0, 2.0 * reach)))
-	# each tile's buffer filled once from its indices
+	# each tile's buffer filled once from its [src_buf, index] pairs
 	for tkey: String in T.keys():
 		var e: Array = T[tkey]
-		var idx: Array = e[1]
-		var src: PackedFloat32Array = e[3]
+		var pairs: Array = e[1]
 		var out := PackedFloat32Array()
-		out.resize(idx.size() * 12)
-		for n in idx.size():
-			var k := int(idx[n])
+		out.resize(pairs.size() * 12)
+		for n in pairs.size():
+			var pr_entry: Array = pairs[n]
+			var src: PackedFloat32Array = pr_entry[0]
+			var k := int(pr_entry[1])
 			for q in 12:
 				out[n * 12 + q] = src[k * 12 + q]
 		T[tkey] = [e[0], out, e[2]]
@@ -1618,3 +1792,10 @@ func _process(_dt: float) -> void:
 	var c := _eye()
 	if _centre.x == INF or c.distance_to(_centre) > XMOVE:
 		_request(c)
+
+
+func _exit_tree() -> void:
+	if _dream_air != null and is_instance_valid(_dream_air):
+		_dream_air.queue_free()
+		_dream_air = null
+	super._exit_tree()
