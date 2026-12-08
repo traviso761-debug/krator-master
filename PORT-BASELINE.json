@@ -1361,12 +1361,12 @@
    "sha256": "cd7a248134e16a4da89fb50bf6ef84468bb819d97271a208da6fff891ce2ee85"
   },
   "kits/ancients/dist/arckibuz.html": {
-   "bytes": 2457307,
-   "sha256": "b7a5cba9ae66ba3682d337ae458a3ce5b18e24b97dddb6017d144c063a1f58ec"
+   "bytes": 2462467,
+   "sha256": "9ca5cebe10b0d78d5198649b11acdf582618426eafc8e02d40e5e2428c34f00e"
   },
   "kits/ancients/dist/arcodiga.html": {
-   "bytes": 2415995,
-   "sha256": "3c518dbd2d8c1e025f4531d6cff359d1c1248ceb6ae638ddb59217036238046c"
+   "bytes": 2420899,
+   "sha256": "1645209e8dd01adc812c6751fb861cc98966385ea1b4dae059dea399fea9b8dd"
   },
   "kits/ancients/dist/arcoindian.html": {
    "bytes": 518234,
@@ -1441,8 +1441,8 @@
    "sha256": "1c0b746ff34ca883918d0807a6587bc201df6de686437c3deca4a277a3636d56"
   },
   "kits/ancients/dist/interiors.html": {
-   "bytes": 1637156,
-   "sha256": "8173ee22d34692ddc1c0046553135248d93820ba9d68001bbf64bb42794b6acb"
+   "bytes": 1642060,
+   "sha256": "51d8f1e1ba5a56997a19378a41c6829c1b203330b842b234715c5a130458d4dd"
   },
   "kits/ancients/dist/iziz-style.html": {
    "bytes": 416403,
@@ -1529,8 +1529,8 @@
    "sha256": "6b5a6e0c86d95e2803f3e29be52f6fb808cc6c7e21ff72abb1021b08d2afd246"
   },
   "kits/ancients/dist/stonebow.html": {
-   "bytes": 2102353,
-   "sha256": "e983c2296508d132e2dfb3167f6f209d49a701720b990c99a62fdbbca3096405"
+   "bytes": 2107257,
+   "sha256": "cf36ea8ad842dba009b8deb60824cb5f3043741556b59c93604abfa8423ce347"
   },
   "kits/ancients/dist/strongbow-today.html": {
    "bytes": 2375768,
@@ -1545,8 +1545,8 @@
    "sha256": "b4a0744868b9882391abe734d979779fb1f4209ad558b0dcba702ea5249cd2e6"
   },
   "kits/ancients/dist/theodiga-today.html": {
-   "bytes": 4261363,
-   "sha256": "8ba9b163cc1d75c4f187ab45802cba9b3ad2927dd4e979b7c35cc187eef247c0"
+   "bytes": 4266267,
+   "sha256": "c76ffb910ded6db92aebe14b1a989e5da98a9276adf0a4f2c6073d99a632f818"
   },
   "kits/ancients/dist/theodiga.html": {
    "bytes": 588723,
@@ -2105,8 +2105,8 @@
    "sha256": "be44286548cea1a9e98f60ee7ad09a2279dea70ea0d198ef58903605d3f189a8"
   },
   "settlements/arcodiga/dist/arcodiga.html": {
-   "bytes": 6098948,
-   "sha256": "47edca637ec57caf22421e6fc13f94ad87ff0ef2b01167272d69a11346286fdb"
+   "bytes": 6103852,
+   "sha256": "ba5e895da45cef13002769064c2b1726ff584f716ad55f6766ff80e8f757d915"
   },
   "settlements/ardent/dist/ardent.html": {
    "bytes": 5673028,
@@ -2437,8 +2437,8 @@
    "sha256": "66a45394bed8b580e218983e2c5735ebf39647a7d63a5c4d13e01de7e2bc86ab"
   },
   "settlements/verge/dist/verge.html": {
-   "bytes": 4256846,
-   "sha256": "b0fa4e13e72260da2743d4ae8354f5e6756e622a59cf6cbfdeb7aeb731289da1"
+   "bytes": 4259448,
+   "sha256": "855a6a58bc7c1575ef25fab265f54ee345d9526c6e26c956c83aa498b547c5e4"
   },
   "settlements/viridian/dist/viridian-sheet.html": {
    "bytes": 11083451,

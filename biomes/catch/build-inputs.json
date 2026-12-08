@@ -627,7 +627,7 @@
   "build.py --station oasis": {
    "inputs": {
     "biomes/catch/KNOWN_ISSUES.md": "393c0852c33682bdaa71138b3da83e5dd72ae2022d1db239279b9d4c1952e52a",
-    "biomes/catch/PORT.md": "bfa64568618b62ceea21db3702aa79eca40c5e6808b62fd77eca29da19c882f9",
+    "biomes/catch/PORT.md": "1ae528ca87f48dd802e2af479ccd72a6704656b834ce4931bcafb85ce9028a34",
     "biomes/catch/build.py": "c4310b6c901bde3f58459aa0b7567200232097c2b8d793c0c0cfc256cec9acd4",
     "biomes/catch/caravan/tents/tex/goat.albedo.webp": "a585332c0738e9f65c1db0998be6b160348086b3d63947a6dc9386e57e76c87c",
     "biomes/catch/caravan/tents/tex/goat.normal.webp": "f5f87465990d1d166445ce89b5d53a083c70ff183e841c778e1cf3e7ee8981ba",
@@ -863,7 +863,7 @@
     "core/water/ext/58-core-water-mirror.js": "abf23c31ba18ba7f4890646bb539fa41652a3331977cc0c6ed6bcda9c646083f",
     "core/water/ext/60-core-water-fields.js": "8e877798226558edf744fccd1e6e92edf28bf059af5f087a10d733eaf5ecac2a",
     "kits/ancients/KNOWN_ISSUES.md": "f3e8947a9e315177f199e287eaa2127c27e1a2c9b233a4cfbf62d1ff40df831a",
-    "kits/ancients/PORT.md": "a7028e93ababdc18265772b287ebed10089bb222ad21b7ddbc28ad4154741c6d",
+    "kits/ancients/PORT.md": "51c24abdc992778e28f362844efb9bac5dd9fe3c9c2e1b5de0f97c5aa788faec",
     "kits/ancients/build.py": "0b859b90fb44a3c08d89b20a32d8ab05b90366c60de8ede601145eb69e2cfe95",
     "kits/ancients/kit_bundle.py": "f05f5f636336d24e0442e37822851d576f782ef60fba1c45401d9b736fb940c9",
     "kits/ancients/src/00-head.html": "0943bbc0cfb9e39df9a2d653ced3bd64adf319eda202c2a1574fa422dca301f4",
@@ -1000,7 +1000,7 @@
     "kits/ancients/src/8ap-host-e-bellhall.js": "53a3a533ed57514e7f0194f8e889a3cec98a5da4b9224338855b61e4c4551518",
     "kits/ancients/src/8au-quintagon.js": "c2553453452c802655d71ceab360eeae7ea529626cd1c48aad3ea4f0cf965554",
     "kits/ancients/src/8zo-anc-open.js": "d8ed886b9ab091fa75036c30fb424d594bf32fae45740caa952347c7a9f64fa5",
-    "kits/ancients/src/8zz-interiors.js": "8503b97a9040c4d972f3e52cda2fcddd6216bd0ef325c45877f8cedfb64aa176",
+    "kits/ancients/src/8zz-interiors.js": "036dbfe358c13f1988f4859cdaf5e8fdf3fe8d94386f90e61edd53ebf0e2f360",
     "kits/ancients/src/90-scene.js": "6d7c39fbcc34db16a914ae47d451e36981b424161c7e8b02246f7985538b47ce",
     "kits/ancients/src/91-probe.js": "5d19cab80a95a8840544b3e40c045c0481ba58243bee426d9384210d43494a02",
     "kits/ancients/src/92-camera.js": "7c73c32a3dbccd8921941d3cab73e4aad67615725c733c6b1aab38aba2a13e44",
@@ -1179,7 +1179,8 @@
     "kits/tents/tents_bundle.py": "f5134fbb3955697e4fe0b7751472efd64a20397276d56fd6a39f0ae6b3831858",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "biomes/catch/src": "34bfb62e51dcdd0c64f60f266ed3d78b5a58b63a26b9a87e5b808816fd3784ff",
