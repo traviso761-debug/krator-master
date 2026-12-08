@@ -13,7 +13,7 @@ Index: 140346 triangles (140346 outer shell, 0 interior shell, 0 ground) from 30
 | reach | 0 | a room no entrance reaches through doors that are cut and open, and the adapter's links (stairs, open deck edges) |
 | overlap | 0 | two room records sharing volume |
 | unfurnished | 0 | a room the record furnishes that holds no piece |
-| sparse | 6 | a furnished room with more floor per piece than its kind's target (the adapter's sparseTarget) |
+| sparse | 5 | a furnished room with more floor per piece than its kind's target (the adapter's sparseTarget) |
 
 ## Sheets
 
@@ -72,13 +72,12 @@ Index: 140346 triangles (140346 outer shell, 0 interior shell, 0 ground) from 30
 | iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | D2 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv | 9.3 | 1.2 | 782.4 | the way out iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv>out#2 ("outside") comes out in enclosed space no room claims (under kit maCantera in ?, 3.98 m up) |
 | iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | D3 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA | -17.6 | 1.2 | 795.0 | the way out iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.shrA>out#1 ("outside") comes out in enclosed space no room claims (under kit maCantera in ?, 4.05 m up) |
 
-## sparse (6)
+## sparse (5)
 
 | sheet | code | room | x | y | z | finding |
 |---|---|---|---|---|---|---|
 | iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S1 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.customs | 14.8 | 1.2 | 802.1 | 60.94 m² holds 5 pieces: one per 12.19 m² (the target for study: 7) |
-| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S2 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall | 0.0 | 1.2 | 796.0 | 152.24 m² holds 2 pieces: one per 76.12 m² (the target for hall: 14) |
-| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S3 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0 | 18.0 | 1.2 | 814.0 | 65.36 m² holds 7 pieces: one per 9.34 m² (the target for study: 7) |
-| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S4 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv | 12.6 | 1.2 | 785.7 | 64.68 m² holds 8 pieces: one per 8.08 m² (the target for kitchen: 7) |
-| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S5 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest | 0.0 | 1.2 | 806.3 | 64.16 m² holds 7 pieces: one per 9.17 m² (the target for antechamber: 9) |
+| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S2 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0 | 18.0 | 1.2 | 814.0 | 65.36 m² holds 7 pieces: one per 9.34 m² (the target for study: 7) |
+| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S3 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv | 12.6 | 1.2 | 785.7 | 64.68 m² holds 8 pieces: one per 8.08 m² (the target for kitchen: 7) |
+| iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg | S4 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest | 0.0 | 1.2 | 806.3 | 64.16 m² holds 7 pieces: one per 9.17 m² (the target for antechamber: 9) |
 | iziz.mar_governor_palace.62.mar_governor_palace/01-y6_7.svg | S1 | iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.galV | 0.0 | 6.7 | 806.3 | 64.16 m² holds 7 pieces: one per 9.17 m² (the target for antechamber: 9) |

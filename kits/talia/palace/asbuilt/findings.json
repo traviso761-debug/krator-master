@@ -11,7 +11,7 @@
 "ground": 0,
 "cells": 4096,
 "items": 491539,
-"ms": 89
+"ms": 77
 },
 "findings": [
 {
@@ -400,19 +400,6 @@
 },
 {
 "kind": "sparse",
-"sub": "iz_vassal_hall",
-"x": 0,
-"y": 1.2,
-"z": 690,
-"text": "152.24 m² holds 3 pieces: one per 50.75 m² (the target for iz_vassal_hall: 14)",
-"room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall",
-"unit": "iziz.tal_governor_palace.35.tal_governor_palace",
-"plane": 1.2,
-"code": "S2",
-"sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
-},
-{
-"kind": "sparse",
 "sub": "antechamber",
 "x": 0,
 "y": 1.2,
@@ -421,7 +408,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.loggia",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "S3",
+"code": "S2",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -434,7 +421,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavCh0",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "S4",
+"code": "S3",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -447,7 +434,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.vest",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "S5",
+"code": "S4",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -1136,7 +1123,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall": {
 "floor": 1.22,
 "ceiling": 10.63,
-"pieces": 3,
+"pieces": 21,
 "floorWhat": "kit taMarble in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [
@@ -1169,7 +1156,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAL": {
 "floor": 1.22,
 "ceiling": 6.45,
-"pieces": 3,
+"pieces": 4,
 "floorWhat": "kit taMarble in ?",
 "ceilWhat": "kit taMarble in ?",
 "floorTri": [
@@ -1202,7 +1189,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAR": {
 "floor": 1.22,
 "ceiling": 6.45,
-"pieces": 3,
+"pieces": 4,
 "floorWhat": "kit taMarble in ?",
 "ceilWhat": "kit taMarble in ?",
 "floorTri": [

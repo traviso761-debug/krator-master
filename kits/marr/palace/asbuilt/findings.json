@@ -11,7 +11,7 @@
 "ground": 0,
 "cells": 4096,
 "items": 339312,
-"ms": 86
+"ms": 71
 },
 "findings": [
 {
@@ -489,19 +489,6 @@
 },
 {
 "kind": "sparse",
-"sub": "hall",
-"x": 0,
-"y": 1.2,
-"z": 796,
-"text": "152.24 m² holds 2 pieces: one per 76.12 m² (the target for hall: 14)",
-"room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall",
-"unit": "iziz.mar_governor_palace.62.mar_governor_palace",
-"plane": 1.2,
-"code": "S2",
-"sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
-},
-{
-"kind": "sparse",
 "sub": "study",
 "x": 18,
 "y": 1.2,
@@ -510,7 +497,7 @@
 "room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.pavCh0",
 "unit": "iziz.mar_governor_palace.62.mar_governor_palace",
 "plane": 1.2,
-"code": "S3",
+"code": "S2",
 "sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
 },
 {
@@ -523,7 +510,7 @@
 "room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.serv",
 "unit": "iziz.mar_governor_palace.62.mar_governor_palace",
 "plane": 1.2,
-"code": "S4",
+"code": "S3",
 "sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
 },
 {
@@ -536,7 +523,7 @@
 "room": "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.vest",
 "unit": "iziz.mar_governor_palace.62.mar_governor_palace",
 "plane": 1.2,
-"code": "S5",
+"code": "S4",
 "sheet": "iziz.mar_governor_palace.62.mar_governor_palace/00-y1_2.svg"
 },
 {
@@ -1218,7 +1205,7 @@
 "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hall": {
 "floor": 1.22,
 "ceiling": 10.98,
-"pieces": 2,
+"pieces": 13,
 "floorWhat": "kit maCantera in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [
@@ -1251,7 +1238,7 @@
 "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hallAL": {
 "floor": 1.22,
 "ceiling": 6.45,
-"pieces": 3,
+"pieces": 4,
 "floorWhat": "kit maCantera in ?",
 "ceilWhat": "kit maCantera in ?",
 "floorTri": [
@@ -1284,7 +1271,7 @@
 "iziz.mar_governor_palace.62.mar_governor_palace:mar_governor_palace.hallAR": {
 "floor": 1.22,
 "ceiling": 6.45,
-"pieces": 3,
+"pieces": 4,
 "floorWhat": "kit maCantera in ?",
 "ceilWhat": "kit maCantera in ?",
 "floorTri": [

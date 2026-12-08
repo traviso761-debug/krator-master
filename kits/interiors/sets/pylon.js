@@ -228,7 +228,7 @@
       return out;
     };
     /* the private stair's square is the spiral's (the builder's): a room of kind 'stair' on each storey (no slab over it, 74p), a
-       fixture over the whole of it so the furnisher stands nothing there. Until 2026-12-08 it was no room and its doors were ways
+       fixture over it (short of its doors) so the furnisher stands nothing there. Until 2026-12-08 it was no room and its doors were ways
        out of the rooms beside it, which the as-built review read as ways out into space no room claims. The bath is the 'bath'
        programme, furnished from the Iziz court's bath pieces (kits/catalog krator-master-furniture-iziz.js, iziz_vassal_bath_*,
        2026-12-08: Pylon's culture family had no tub, closet or basin and the room stood empty) */
@@ -240,7 +240,16 @@
       const v0 = c[9] ? c[6] : inset('v', c[6], 1), v1 = c[9] ? c[7] : inset('v', c[7], -1);
       const r = { id: id, kind: PYL_PAL_KINDS[id] || c[2], name: c[3], level: lv, y: lv ? R1 : T, h: c[8] != null ? c[8] : (lv ? UH : GH),
         poly: rect(v1 - v0, u1 - u0, -(v0 + v1) / 2, 1 - (u0 + u1) / 2), doors: doorOf(id) };
-      if (STAIR[id]) r.fixtures = [{ id: 'well', kind: 'stairwell', x: -(v0 + v1) / 2, z: 1 - (u0 + u1) / 2, w: v1 - v0, d: u1 - u0, ry: 0, reach: false }];
+      if (STAIR[id]) {
+        /* the well stops 0.9 m short of every side a door is on, so each door's first cells stay walkable (the furnisher's
+           door check; over the whole square no door had a cell inside it, kits/interiors verify.py) */
+        const M = 0.9, e = [-v1, -v0, 1 - u1, 1 - u0], w = e.slice();
+        r.doors.forEach(function (d) {
+          if (Math.abs(d.at[0] - e[0]) < 0.05) w[0] = e[0] + M; else if (Math.abs(d.at[0] - e[1]) < 0.05) w[1] = e[1] - M;
+          else if (Math.abs(d.at[1] - e[2]) < 0.05) w[2] = e[2] + M; else if (Math.abs(d.at[1] - e[3]) < 0.05) w[3] = e[3] - M;
+        });
+        r.fixtures = w[1] - w[0] > 0.3 && w[3] - w[2] > 0.3 ? [{ id: 'well', kind: 'stairwell', x: (w[0] + w[1]) / 2, z: (w[2] + w[3]) / 2, w: w[1] - w[0], d: w[3] - w[2], ry: 0, reach: false }] : [];
+      }
       rooms.push(r);
     });
     return { rooms: rooms, plan: { T: T, R1: R1, R2: R2, cells: C, voids: VOIDS, doors: D, stair: [17, 20, -6, -3] } };
