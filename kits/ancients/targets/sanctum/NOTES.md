@@ -19,6 +19,11 @@ valleys stand at 0.70 of the points (a hexagon's are 0.866, a true hexagram's 0.
 volume under Plymouth's 45.8 Mm³ (the node test proves it as a negative), so 0.70 is the sharpest star the owner's
 ruling on the mass allows at this height; a sharper star needs more storeys or a ruling.
 
+**Its interiors are planned, not built** (the owner, 2026-12-08): `PLAN-INTERIORS.md` beside this file zones the
+building by height and by point (suites with machine servants, cybernetics bays, funerary chambers, ancestor galleries,
+meeting and public space, infrastructure, government), each function with its own plan grammar, from what the
+Forbidden City's as-built runs taught. Proposed throughout; its section 11 lists the forks.
+
 ## The form (the owner's brief, from the bottom)
 
 | | |

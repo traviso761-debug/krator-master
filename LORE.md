@@ -857,7 +857,9 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
 - The ruling caste: **descendants of the Ancients' highest caste**, marked by **metallic tones of skin and hair: gold,
   silver, bronze, gunmetal**. The mark is descent and **genetic compatibility with Ancient systems**, not a device (not
   cybernetic). It is perhaps not the only such lineage on Krator, and Dalab's genepriests (§6.1) would very much like to know.
-- **Few.** About **1,000 to 1,500** in the whole State. **Long-lived**; only a handful are alive who remember the Cataclysm,
+- **Few.** About **5,000** in the whole State [the owner, 2026-12-08; it was 1,000 to 1,500]. **Each has a suite in the
+  Sanctum by right, but many live in an arcology in Lux or elsewhere in the State** [the owner, 2026-12-08], so most of the
+  Sanctum's suites are held for someone who is not there (`kits/ancients/targets/sanctum/PLAN-INTERIORS.md`). **Long-lived**; only a handful are alive who remember the Cataclysm,
   and they are mostly in no condition to talk about it.
 - **Aloof** from ordinary humanity, the most cybernetically modified most of all. They call themselves **the True Heirs**,
   and some delude themselves that they can still put things back together and recapture the Ancients' glory.
