@@ -711,3 +711,13 @@ their pages, and the two nomad kits can replace the earlier live copies Krator W
 artifact, is now its page (9.6 MB) and `voth-city.tex.voth.js` (9.5 MB): publish both to the Voth City Plan, side by side;
 its card's size counts both (`LINKED`). The fauna sheet already loaded its models beside it; `kits/fauna/dist/krator-fauna.js`
 (the bundle alone, which no part publishes) now reads the same `fauna.tex.models*.js` files.
+
+## Fulcrum, the Forbidden City and the Star Arcology (2026-12-08)
+
+Three new builds, from `main` 4a23167b9 (Fulcrum with its modular houses). **Krator Worlds D–F** (public) took
+`worlds/fulcrum.html` with `fulcrum.tex.eternian.js` and `-2.js`, and `worlds/forbidden-city.html` with
+`forbidden-city.tex.catalog-furniture.js` and `forbidden-city.tex.forbidden-city.js` (version 1796759831-881d, about 241 MiB):
+both sort under F, but Krator Worlds F–G (about 226 MiB) had no room for them. **Krator Worlds S** (owner only) took
+`worlds/star-arcology.html` with `star-arcology.tex.star-arcology.js` (version 1796759853-23b6, about 223 MiB). Each live
+index was edited in place: Fulcrum's card after Erewhon's and the Forbidden City's after it in D–F, the Star Arcology's
+appended to S's entries (its arcology register), as `build_gallery.py`'s three new `ENTRIES` lines give them.

@@ -48,7 +48,7 @@
  "39i-interiors-bundle.js": "9781c215501b",
  "40-core-edits.js": "4fe1cc66ffe3",
  "40-et-kit.js": "faf6edd58489",
- "40-fu-plan.js": "75791cde4885",
+ "40-fu-plan.js": "19fff0317377",
  "40-tr-canal.js": "0352475d11c2",
  "41-et-profile.js": "d85f100d4e48",
  "41-tr-locks.js": "8c03300759e1",
@@ -119,7 +119,7 @@
  "90-core-door-host.js": "3c11f1f2a963",
  "90-host-camera.js": "a5b23e5ab7ed",
  "90-scene.js": "2f3c059d04c7",
- "90z-fu-world.js": "b7903d14e90c",
+ "90z-fu-world.js": "1b948f2fab38",
  "91-host-loop.js": "4657ccd3ed37",
  "91c-et-clock.js": "433e84697e20",
  "91d-et-water.js": "b0e7c61ec4db",
@@ -143,6 +143,6 @@
  "98-host-edit.js": "69a7c3bf6d0f",
  "99-host-cutaway.js": "a319fa846023",
  "99-host-take.js": "cd0b265d8c87",
- "99-host-z-fu-api.js": "6f98c523f79f",
+ "99-host-z-fu-api.js": "cd198142bb07",
  "99-tail.html": "bf3a2481959e"
 }

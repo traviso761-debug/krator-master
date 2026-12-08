@@ -20,8 +20,9 @@ function world() {
 const C = world(), FU = vm.runInContext('FU', C), H = C.KCITY.hex, S = FU.S, F = FU.F;
 const clone = x => JSON.parse(JSON.stringify(x));
 
-/* the kit's footprints (kits/eternian's defs: w, d), as the page reads them from DEFS */
-const DIMS = { et_hex_house: [11, 11], et_hex_hut: [8, 8], et_mod_poor: [9, 9], et_shophouse: [10, 10], et_bakehouse: [11, 11], et_brewhouse: [12, 11],
+/* the kit's footprints (kits/eternian's defs: w, d), as the page reads them from DEFS; a modular house's are its frames' largest
+   drawn plan (88p: a common hex R 5.15 with its stair, a ministry palace's podium 20.6 by 17.8), not its def's lot with the yard */
+const DIMS = { et_hex_house: [11, 11], et_hex_hut: [8, 8], et_mod_poor: [9, 9], et_mod_common: [11, 11], et_mod_ministry: [21, 18], et_shophouse: [10, 10], et_bakehouse: [11, 11], et_brewhouse: [12, 11],
   et_weaver: [12, 12], et_smithy: [11, 10], et_printer: [11, 11], et_tube_station: [10, 10], et_shrine_niche: [2.4, 1.6], et_tea_house: [14, 14],
   et_hex_villa: [24, 24], et_tower_suite: [29, 29], et_tower_stack: [20, 20], et_market_hall: [26, 26], et_warehouse: [20, 22], et_mod_comb: [30, 28], et_mod_granary: [27, 30] };
 const dims = k => DIMS[k] ? { w: DIMS[k][0], d: DIMS[k][1] } : null;
@@ -43,7 +44,7 @@ T.ok('sites and yards account for every lot', Object.keys(taken).length + F.yard
 const okFill = f => H.fillCheck(S, f, { dims }).length === 0;
 { const rows = F.sites.filter(s => s.kind === 'row'), rowBy = {}; S.rows.forEach(r => { rowBy[r.id] = r; });
   T.ok('the strips are built: shops and houses along the quay, every one facing the water', rows.length >= 20 && rows.every(s => s.strip && rowBy[s.lot] && Math.abs(s.ry - rowBy[s.lot].ry) < 1e-6) &&
-    rows.filter(s => rowBy[s.lot].on).length > rows.length / 2 && rows.some(s => s.key === 'et_shophouse'), rows.length + ' on ' + F.strips.length + ' strips'); }
+    rows.filter(s => rowBy[s.lot].on).length > rows.length / 2 && rows.some(s => s.key === 'et_shophouse') && rows.some(s => /^et_mod_/.test(s.key)), rows.length + ' on ' + F.strips.length + ' strips'); }
 T.ok('the fill keeps the rules (KCITY.hex.fillCheck)', okFill(F), JSON.stringify(H.fillCheck(S, F, { dims }).slice(0, 3)));
 const gram = {}; Object.keys(FU.gmap).forEach(k => { gram[FU.gmap[k]] = (gram[FU.gmap[k]] || 0) + 1; });
 T.ok('one store comb, one market comb, one tower comb, one garden comb, two dense, the rest common', gram.store === 1 && gram.market === 1 && gram.tower === 1 && gram.garden === 1 && gram.dense === 2, JSON.stringify(gram));
@@ -62,7 +63,13 @@ T.ok('the granary stands in the comb nearest the landing, the market in the next
   const mk = F.sites.find(s => s.key === 'et_market_hall');
   T.ok('the granary and the market hall face the landing', off(g) <= Math.PI / 6 + 1e-6 && off(mk) <= Math.PI / 6 + 1e-6,
     (off(g) * 180 / Math.PI).toFixed(0) + ' and ' + (off(mk) * 180 / Math.PI).toFixed(0) + ' degrees off'); }
-T.ok('hexagonal houses and comb houses are most of the ward', (byKey.et_hex_house + (byKey.et_hex_hut || 0) + (byKey.et_mod_comb || 0)) / F.sites.length > 0.5, JSON.stringify(byKey));
+/* a hexagonal house: the kit's fixed ones, a comb house, or a modular house on a hex frame (not a canal-infill one) */
+const isHex = st => /^et_hex_(house|hut)$/.test(st.key) || st.key === 'et_mod_comb' || (/^et_mod_(poor|common)$/.test(st.key) && !/^canal_/.test((st.o || {}).frame || ''));
+T.ok('hexagonal houses and comb houses are most of the ward', F.sites.filter(isHex).length / F.sites.length > 0.5, JSON.stringify(byKey));
+/* the modular houses stand among the fixed ones: both kinds on the ward, the modular ones over a third of its dwellings and shops */
+{ const ds = F.sites.filter(st => st.use === 'dwelling' || st.use === 'shop'), mod = ds.filter(st => /^et_mod_(poor|common|ministry)$/.test(st.key));
+  T.ok('the modular houses stand among the fixed ones', mod.length > ds.length / 3 && ds.some(st => /^et_(hex_house|shophouse)$/.test(st.key)) &&
+    new Set(mod.map(st => (st.o || {}).frame)).size >= 5, mod.length + ' of ' + ds.length + ', frames ' + Array.from(new Set(mod.map(st => (st.o || {}).frame))).join(' ')); }
 T.ok('every trade piece is the hexagonal variant', F.sites.filter(s => /et_(bakehouse|brewhouse|weaver|smithy|shophouse)/.test(s.key)).every(s => s.v === 1));
 T.ok('every piece is one the kit defines', F.sites.every(s => DIMS[s.key]), F.sites.filter(s => !DIMS[s.key]).map(s => s.key).join(' '));
 const people = F.sites.reduce((n, s) => n + (s.people || 0), 0), jobs = F.sites.reduce((n, s) => n + (s.jobs || 0), 0);
