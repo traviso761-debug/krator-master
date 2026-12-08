@@ -1,0 +1,7 @@
+{
+ "what": "settlements/voth/tests/test-voth-int-records.js (N5, tools/asbuilt/FIX-PLANS.md plan 3): the record faults of Voth's canton interiors when the test was written (2026-12-08, origin/main e28e98461), per canton; overlap in m2. A count may only fall: lower it when the Voth fix lays them right.",
+ "cantons": {
+  "Ancestry": {"_why": "the catacomb galleries (Ancestry.g0, the t24 tombs) laid over their halls", "overlap": 192},
+  "Palace": {"_why": "the blueprint's rooms laid over its passages (the Warders' Room over the Dungeon Gallery, and on), and 30 doors that open 0.6 m out onto no room, hall or tunnel (Palace.bp0.4, bp2.13.0.1, bp2.13.0.2 ...)", "ontoNothing": 30, "overlap": 6243}
+ }
+}
