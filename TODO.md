@@ -275,6 +275,16 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
   STALE). What proves the palace pages: `verify.py --assert` on each, the kits' node tests (`kits/{talia,marr,pylon,
   iziz-vernacular}/tests/test-modular*.js`, `kits/interiors/tests/*`), `tools/asbuilt/asbuilt.py <page> --adapter
   vassal-palace` (each `palace/asbuilt/REVIEW.md`), and Marr's hook `KBUILDCHECK['storey-y'].marr` (0 bad).
+  A second commit on the branch (the owner's answers, "Iziz bath pieces and double-height halls") adds four court bath pieces to
+  `kits/catalog/krator-master-furniture-iziz.js` (`iziz_vassal_bath_tub`, `_closet`, `_basin`, `_bench`) and makes Talia's and
+  Marr's audience halls double height in the sets: every page that bundles the catalog is behind its sources too until this
+  rebuild. Rebuilt and verified there: kits/catalog (`verify.py --assert`; its other failures are other cultures' pieces, as
+  before), kits/interiors and the same palace and halls pages as above. Godot: re-export `godot/data/vehicles/catalog-props.glb`
+  with this rebuild (`tools/vehicles_pack.py`). `tools/check_stale_baseline.json` records the five catalog-reach keys the
+  catalog change newly makes STALE (kits/ancients-interiors, kits/highlands `--halls`, kits/talovolci, kits/tents,
+  settlements/dalab): take them out once those builds are rebuilt. The same commit fixes kits/marr's `build.py`: every target
+  ran its post-pass on `dist/marr.html`, so `--target=halls` put the sim and Ring Sea bundle in a second time (7.76 MB, now
+  6.95 MB) and the two targets' records of the page disagreed.
 
 - **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
   warehouse with the least of its good and unloads all of its load there, however full the warehouse is

@@ -17,14 +17,15 @@ The run: Pylon's palace 33 rooms (the two stairs now recorded as stair rooms); 1
 - **The governor's antechamber's and the robing room's ways out** led onto the stair: the set (`kits/interiors/sets/pylon.js`)
   sent any door to a stair room `'street'`. A door to the stair is now a door to that room, and the stairs (`pstair`,
   `pstair-up`) are stair rooms with a full `stairwell` fixture.
-- **The bath held no piece**: the culture's families (iziz, post-apoc, scrap, generic) have no tub, toilet or basin. It is
-  furnished as the vassal court's bath impluvium (`iz_vassal_court`) until the catalogue gives the Iziz a bath.
+- **The bath held no piece**: the culture's families (iziz, post-apoc, scrap, generic) had no tub, toilet or basin. The owner
+  (2026-12-08: "yes, add Iziz bath pieces"): the Iziz catalogue file now has the court's bath, `iziz_vassal_bath_tub`,
+  `_closet`, `_basin` and `_bench` (kits/catalog `krator-master-furniture-iziz.js`, contact marble, teal glaze, bronze and
+  gilt), and the bath is the `bath` programme again, furnished with them.
 
-## Left for the owner
+## Accepted by the owner (2026-12-08, "by design")
 
 - **The stair landing's way out** (`landing > out#1`) comes out under the block's cornice, 0.5 m out at 11.2, read by the tool
-  as enclosed space: by design (a door onto the roof walk).
-- **The bath's furnishing** is the court's pool kind: say if the Iziz should have bath pieces of their own (a catalogue gap).
+  as enclosed space: a door onto the roof walk. It stays as it is.
 
 ## Smaller (unchanged)
 

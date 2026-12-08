@@ -14,7 +14,7 @@
     "core/catalog/krator-furniture-kit.js": "589f6365e65a846fb2cb13d7138c26d458a310aea3558e6f30cffca3d53c7da5",
     "core/sockets/38-symbols.js": "58b025a8e613cbd04121b42dd1dce531cd35b9a0ad07a02cf3ded1e9e9136454",
     "kits/catalog/KNOWN_ISSUES.md": "8051b58217e39a06f8aea4964126a9e24386ff209b2212794d85c47745333a1e",
-    "kits/catalog/PORT.md": "9f467573ada9a07e0063874661f40331c9bf3ad25dfc88a9492d6c34e0a4621c",
+    "kits/catalog/PORT.md": "c1cc46d7c0cd97c279f7fc47fe7209de94be4f85dc533600e222fdd1ef457c53",
     "kits/catalog/build.py": "ae18683478debc629b0d7f7a6876c3a92337bd555132fbea83f6d3f6fac0304e",
     "kits/catalog/furniture_bundle.py": "16066b29d08c813505122b65c808fb1f04bf365538a80a941849934a68782cba",
     "kits/catalog/krator-master-furniture-arms.js": "5d1f2ee60bcfc1db0bc4d7ad69bdcc1d66c157e7dd2171521207e139cbe71ab3",
@@ -38,7 +38,7 @@
     "kits/catalog/krator-master-furniture-hookfleet.js": "c093138f5ba1bff267f4ad788e0f265b71b4296bca6b859e2a1d4ed462a1fc92",
     "kits/catalog/krator-master-furniture-hykkousoi.js": "45088793492fce16275d92a0e95e5e3f05777d4ecc2eeba49df824987ed62f71",
     "kits/catalog/krator-master-furniture-islander.js": "60b862e615a491111d20184869193c9761835b8436dd552538a39e8548472b34",
-    "kits/catalog/krator-master-furniture-iziz.js": "9730c675e9dca6a6e47e56ca704b3af39e4aae9acbfee00b2de49d2f5ff48aee",
+    "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-izpalace-depot.js": "ff9ac025f884b078853cd26972a5951ba6363fb4737ae4f67c914327ed2188a6",
     "kits/catalog/krator-master-furniture-izpalace.js": "149fc75a4f7fc5450e22cc5da77c039adc05879d8687b1668a5e4aba61d73b7b",
     "kits/catalog/krator-master-furniture-jimjam.js": "07347867aa49c6e7bc917cad4e3febdafc128153291e52c2e9d4e2acdde417c9",
@@ -104,12 +104,12 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/catalog/build-manifest.json": "7c7fa9fa3271d45cb6be816755ef235b1d4e7d9981d88986ba29560c53a58c7d",
-    "kits/catalog/dist/catalog.html": "7aff136f356663dead78dc38b2fa1d115c1d71da4cba10ff16d9196ebbd4057a"
+    "kits/catalog/build-manifest.json": "75fb3bc07d2bbbd76d81b082fe78ae333eaa33df9cb92cb512166f2d6bf4ba1f",
+    "kits/catalog/dist/catalog.html": "d95d6b568d8b1ca736620b06fa27b54fe6ca390cc4870c6731f2234e7c54c059"
    },
    "outputs_raw": {
-    "kits/catalog/build-manifest.json": "79eef8118c0b11f8650d03973ac43faf69e967204b078dd1aa42e90cbd1f55c3",
-    "kits/catalog/dist/catalog.html": "7aff136f356663dead78dc38b2fa1d115c1d71da4cba10ff16d9196ebbd4057a"
+    "kits/catalog/build-manifest.json": "7b65fc7f61ede11ef0c2486cc46d38f88342e5821103fa6fd68864509622daa2",
+    "kits/catalog/dist/catalog.html": "d95d6b568d8b1ca736620b06fa27b54fe6ca390cc4870c6731f2234e7c54c059"
    }
   }
  }

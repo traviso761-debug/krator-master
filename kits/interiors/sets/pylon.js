@@ -229,11 +229,11 @@
     };
     /* the private stair's square is the spiral's (the builder's): a room of kind 'stair' on each storey (no slab over it, 74p), a
        fixture over the whole of it so the furnisher stands nothing there. Until 2026-12-08 it was no room and its doors were ways
-       out of the rooms beside it, which the as-built review read as ways out into space no room claims. The bath takes the Iziz
-       vassal bath-court programme (the bath impluvium, kits/interiors/sets/iziz.js): Pylon's culture family (iziz, post-apoc,
-       scrap, generic) has no tub, toilet or basin for the 'bath' programme, and the room stood empty */
+       out of the rooms beside it, which the as-built review read as ways out into space no room claims. The bath is the 'bath'
+       programme, furnished from the Iziz court's bath pieces (kits/catalog krator-master-furniture-iziz.js, iziz_vassal_bath_*,
+       2026-12-08: Pylon's culture family had no tub, closet or basin and the room stood empty) */
     const STAIR = { pstair: 1, 'pstair-up': 1 };
-    const PYL_PAL_KINDS = { bath: 'iz_vassal_court', hall: 'iz_vassal_hall', 'court-r': 'iz_vassal_court', 'court-l': 'iz_vassal_court', 'guard-r': 'iz_vassal_lockup', secretary: 'iz_vassal_signals', assay: 'pyl_assay', 'shrine-ante': 'shrine', maps: 'iz_vassal_map' };
+    const PYL_PAL_KINDS = { hall: 'iz_vassal_hall', 'court-r': 'iz_vassal_court', 'court-l': 'iz_vassal_court', 'guard-r': 'iz_vassal_lockup', secretary: 'iz_vassal_signals', assay: 'pyl_assay', 'shrine-ante': 'shrine', maps: 'iz_vassal_map' };
     Object.keys(byId).forEach(function (id) {
       const c = byId[id], lv = c[1];
       const u0 = c[9] ? c[4] : inset('u', c[4], 1), u1 = c[9] ? c[5] : inset('u', c[5], -1);

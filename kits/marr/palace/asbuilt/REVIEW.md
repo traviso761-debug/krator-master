@@ -5,9 +5,9 @@ on `claude/iziz-palaces-asbuilt-83a1b1` (from origin/main 8d0f8b7eb): Marr's pal
 shared vassal palace blueprint (`settlements/iziz/VASSAL-KITS.md` section 3), the same plan as Talia's
 (`kits/talia/palace/asbuilt/REVIEW.md`). `FINDINGS.md` lists every finding; `<unit>/NN-y<level>.svg` are the sheets.
 
-The run: 51 rooms (the 49 of 2026-12-07 and the two stair wells now recorded as stair rooms); 140,346 triangles; 52 findings,
-down from 101 on the same tool before the fixes: no reach finding, no unfurnished room, no planned door uncut, and the storeys
-on the plan.
+The run: 53 rooms (the 49 of 2026-12-07, the two stair wells now recorded as stair rooms, and the hall's two aisles);
+140,346 triangles; 44 findings, down from 101 on the same tool before the fixes: no reach finding, no unfurnished room, no
+overlap, no planned door uncut, and the storeys on the plan.
 
 ## What was fixed (2026-12-08)
 
@@ -22,17 +22,19 @@ on the plan.
   (`kits/interiors/sets/marr.js`), inside the drum's disc. (Marr's own column-cut flush never had Talia's stacking fault.)
 - **The stair top's way out led into a stairwell**: the wells `pstV`, `bstV` are stair rooms (a full `stairwell` fixture), and
   `pstTop` is a `stair_landing`, not a 1 m² antechamber left unfurnished.
+- **The hall is double height in its record** (the owner, 2026-12-08: "records say double"): the audience hall rises through
+  both storeys to the block's roof ceiling (10.98; the decks hid it before), and the set's record now says so
+  (`kits/interiors/sets/marr.js`, top LV[1].y + LV[1].h + 0.03), so the drawing stands and the +4.53 m finding is gone. As at Talia's, the record is the
+  well between the upper galleries, with two one-storey aisles under them (`hallAL`, `hallAR`), so no record overlaps.
 
-## Left for the owner
+## Accepted by the owner (2026-12-08, "by design")
 
-- **The hall is drawn double height** (ceiling 10.98, the record's top 6.45: +4.53 m), as at Talia's: the decks hid it before.
-  The record says one storey; the builder draws the audience hall through both.
 - **Three ways out "into enclosed space"**, inside the walled grounds: the kitchen's (`kitch0 > out`, under the kitchen dome's
   rim 4.4 m up), the service room's and the A shrine's (`serv > out#2`, `shrA > out#1`, under the balcony and the mirador,
-  1.0 to 1.2 m deep, 4 m up). Read as by design: covered doors onto the yard.
+  1.0 to 1.2 m deep, 4 m up): covered doors onto the yard. They stay as they are.
 
 ## Smaller (unchanged)
 
-- 39 unclaimed pockets: closets between the pavilions and the block, the roofs and the towers' tops.
+- 32 unclaimed pockets: closets between the pavilions and the block, the roofs and the towers' tops.
 - "Shell inside" in the hall (the dais and the ring) and the two stair rooms (the plan's own stairs).
 - 6 sparse rooms.

@@ -11,7 +11,7 @@
 "ground": 0,
 "cells": 5994,
 "items": 297871,
-"ms": 64
+"ms": 50
 },
 "findings": [
 {
@@ -1936,7 +1936,7 @@
 "iziz.pyl_governor_palace.31.pyl_governor_palace:pyl_governor_palace.bath": {
 "floor": 6.7,
 "ceiling": 11.2,
-"pieces": 9,
+"pieces": 4,
 "floorWhat": "kit vStone in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [
@@ -1969,7 +1969,7 @@
 "iziz.pyl_governor_palace.31.pyl_governor_palace:pyl_governor_palace.children": {
 "floor": 6.7,
 "ceiling": 11.2,
-"pieces": 12,
+"pieces": 11,
 "floorWhat": "kit vStone in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [

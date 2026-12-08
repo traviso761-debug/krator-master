@@ -11,7 +11,7 @@
 "ground": 0,
 "cells": 4096,
 "items": 491539,
-"ms": 77
+"ms": 89
 },
 "findings": [
 {
@@ -196,7 +196,7 @@
 "z": 694.5,
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"text": "about 25 m² enclosed and claimed by no room (x -11.9..-6.9, z 692.0..697.0); under kit vPlaster in ? 8.3 m over the probe, over kit taMarble in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.magA, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.guardL, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallP",
+"text": "about 25 m² enclosed and claimed by no room (x -11.9..-6.9, z 692.0..697.0); under kit vPlaster in ? 8.3 m over the probe, over kit taMarble in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.magA, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.guardL, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallP, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAL",
 "code": "U8",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg",
 "area": 25,
@@ -209,8 +209,8 @@
 "beside": [
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.magA",
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.guardL",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallP"
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallP",
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAL"
 ],
 "up": 8.28,
 "down": 1.48
@@ -223,7 +223,7 @@
 "z": 694.5,
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"text": "about 25 m² enclosed and claimed by no room (x 7.1..12.1, z 692.0..697.0); under kit vPlaster in ? 8.3 m over the probe, over kit taMarble in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.customs, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.guardR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.clerkP",
+"text": "about 25 m² enclosed and claimed by no room (x 7.1..12.1, z 692.0..697.0); under kit vPlaster in ? 8.3 m over the probe, over kit taMarble in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.customs, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.guardR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.clerkP",
 "code": "U9",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg",
 "area": 25,
@@ -236,7 +236,7 @@
 "beside": [
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.customs",
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.guardR",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall",
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAR",
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.clerkP"
 ],
 "up": 8.28,
@@ -331,19 +331,6 @@
 },
 {
 "kind": "height",
-"sub": "taller",
-"x": 0,
-"y": 6.45,
-"z": 690,
-"text": "drawn ceiling at 10.63 (kit vPlaster in ?), the record's top at 6.45 (+4.18 m, the space over the record no room claims)",
-"room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall",
-"unit": "iziz.tal_governor_palace.35.tal_governor_palace",
-"plane": 1.2,
-"code": "H2",
-"sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
-},
-{
-"kind": "height",
 "sub": "shell inside",
 "x": 6.57,
 "y": 3.87,
@@ -352,7 +339,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pstG",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "H3",
+"code": "H2",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -365,7 +352,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.serv",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "H4",
+"code": "H3",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -413,6 +400,19 @@
 },
 {
 "kind": "sparse",
+"sub": "iz_vassal_hall",
+"x": 0,
+"y": 1.2,
+"z": 690,
+"text": "152.24 m² holds 3 pieces: one per 50.75 m² (the target for iz_vassal_hall: 14)",
+"room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall",
+"unit": "iziz.tal_governor_palace.35.tal_governor_palace",
+"plane": 1.2,
+"code": "S2",
+"sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
+},
+{
+"kind": "sparse",
 "sub": "antechamber",
 "x": 0,
 "y": 1.2,
@@ -421,7 +421,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.loggia",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "S2",
+"code": "S3",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -434,7 +434,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavCh0",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "S3",
+"code": "S4",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -447,7 +447,7 @@
 "room": "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.vest",
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 1.2,
-"code": "S4",
+"code": "S5",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/00-y1_2.svg"
 },
 {
@@ -504,65 +504,11 @@
 "sub": "enclosed",
 "x": 0.07,
 "y": 6.7,
-"z": 684.5,
-"unit": "iziz.tal_governor_palace.35.tal_governor_palace",
-"plane": 6.7,
-"text": "about 36 m² enclosed and claimed by no room (x -5.9..6.1, z 683.0..686.0); under kit vPlaster in ? 2.4 m over the probe, over kit taMarble in ? 7.0 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.ant, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.child, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.wardU, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR",
-"code": "U3",
-"sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
-"area": 36,
-"bbox": [
--5.93,
-6.07,
-683,
-686
-],
-"beside": [
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.ant",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.child",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.wardU",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR"
-],
-"up": 2.43,
-"down": 6.98
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 0.07,
-"y": 6.7,
-"z": 692,
-"unit": "iziz.tal_governor_palace.35.tal_governor_palace",
-"plane": 6.7,
-"text": "about 120 m² enclosed and claimed by no room (x -5.9..6.1, z 687.0..697.0); under kit vPlaster in ? 2.4 m over the probe, over kit taMarble in ? 7.0 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galV, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSL, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galR",
-"code": "U4",
-"sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
-"area": 120,
-"bbox": [
--5.93,
-6.07,
-687,
-697
-],
-"beside": [
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galV",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSL",
-"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galR"
-],
-"up": 2.43,
-"down": 6.98
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 0.07,
-"y": 6.7,
 "z": 705.5,
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 6.7,
 "text": "about 24 m² enclosed and claimed by no room (x -11.9..12.1, z 705.0..706.0); under kit taMarble in ? 3.0 m over the probe, over kit vPlaster in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galV, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pet, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.envA, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.recP",
-"code": "U5",
+"code": "U3",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
 "area": 24,
 "bbox": [
@@ -589,7 +535,7 @@
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 6.7,
 "text": "about 24 m² enclosed and claimed by no room (x -11.9..12.1, z 707.0..708.0); under kit taMarble in ? 3.0 m over the probe, over kit vPlaster in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavCh1",
-"code": "U6",
+"code": "U4",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
 "area": 24,
 "bbox": [
@@ -607,13 +553,40 @@
 {
 "kind": "unclaimed",
 "sub": "enclosed",
+"x": 5.57,
+"y": 6.7,
+"z": 692,
+"unit": "iziz.tal_governor_palace.35.tal_governor_palace",
+"plane": 6.7,
+"text": "about 10 m² enclosed and claimed by no room (x 5.1..6.1, z 687.0..697.0); under kit vPlaster in ? 2.8 m over the probe, over kit taMarble in ? 0.4 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pet",
+"code": "U5",
+"sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
+"area": 10,
+"bbox": [
+5.07,
+6.07,
+687,
+697
+],
+"beside": [
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall",
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR",
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galR",
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pet"
+],
+"up": 2.78,
+"down": 0.42
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
 "x": 6.07,
 "y": 6.7,
 "z": 669,
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 6.7,
 "text": "about 12 m² enclosed and claimed by no room (x 4.1..8.1, z 667.0..671.0); under kit taDomeP in ? 0.7 m over the probe, over kit vPlaster in ? 1.5 m under it; beside no room",
-"code": "U7",
+"code": "U6",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
 "area": 12,
 "bbox": [
@@ -635,7 +608,7 @@
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 6.7,
 "text": "about 5 m² enclosed and claimed by no room (x 7.1..8.1, z 677.0..682.0); under kit vPlaster in ? 2.8 m over the probe, over kit taMarble in ? 0.4 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.bath, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.wardU, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pstV, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galR",
-"code": "U8",
+"code": "U7",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
 "area": 5,
 "bbox": [
@@ -662,7 +635,7 @@
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 6.7,
 "text": "about 25 m² enclosed and claimed by no room (x 7.1..12.1, z 692.0..697.0); under kit vPlaster in ? 2.8 m over the probe, over kit taMarble in ? 7.0 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.petH, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pet, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galR, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.galSR",
-"code": "U9",
+"code": "U8",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
 "area": 25,
 "bbox": [
@@ -689,7 +662,7 @@
 "unit": "iziz.tal_governor_palace.35.tal_governor_palace",
 "plane": 6.7,
 "text": "about 19 m² enclosed and claimed by no room (x 18.1..24.1, z 690.0..694.0); under kit vPlaster in ? 2.2 m over the probe, over kit vPlaster in ? 1.5 m under it; beside iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.petH, iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.csec",
-"code": "U10",
+"code": "U9",
 "sheet": "iziz.tal_governor_palace.35.tal_governor_palace/01-y6_7.svg",
 "area": 19,
 "bbox": [
@@ -1163,7 +1136,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hall": {
 "floor": 1.22,
 "ceiling": 10.63,
-"pieces": 21,
+"pieces": 3,
 "floorWhat": "kit taMarble in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [
@@ -1189,7 +1162,73 @@
 696.9
 ],
 "ceilAt": [
-3.18,
+2.53,
+686.82
+]
+},
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAL": {
+"floor": 1.22,
+"ceiling": 6.45,
+"pieces": 3,
+"floorWhat": "kit taMarble in ?",
+"ceilWhat": "kit taMarble in ?",
+"floorTri": [
+-17.61,
+1.22,
+676.39,
+-17.61,
+1.22,
+703.61,
+17.61,
+1.22,
+676.39
+],
+"ceilTri": [
+-7,
+6.45,
+683,
+-5.5,
+6.45,
+683,
+-5.5,
+6.45,
+697
+],
+"ceilAt": [
+-5.88,
+686.82
+]
+},
+"iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.hallAR": {
+"floor": 1.22,
+"ceiling": 6.45,
+"pieces": 3,
+"floorWhat": "kit taMarble in ?",
+"ceilWhat": "kit taMarble in ?",
+"floorTri": [
+-17.61,
+1.22,
+703.61,
+17.61,
+1.22,
+703.61,
+17.61,
+1.22,
+676.39
+],
+"ceilTri": [
+5.5,
+6.45,
+683,
+7,
+6.45,
+683,
+7,
+6.45,
+697
+],
+"ceilAt": [
+6.54,
 686.82
 ]
 },
@@ -1691,7 +1730,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.csec": {
 "floor": 6.7,
 "ceiling": 10.98,
-"pieces": 11,
+"pieces": 10,
 "floorWhat": "kit taMarble in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [
@@ -2351,7 +2390,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavCo1": {
 "floor": 6.7,
 "ceiling": 10.4,
-"pieces": 10,
+"pieces": 11,
 "floorWhat": "kit vPlaster in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [
@@ -2483,7 +2522,7 @@
 "iziz.tal_governor_palace.35.tal_governor_palace:tal_governor_palace.pavFa1": {
 "floor": 6.7,
 "ceiling": 10.4,
-"pieces": 9,
+"pieces": 8,
 "floorWhat": "kit vPlaster in ?",
 "ceilWhat": "kit vPlaster in ?",
 "floorTri": [

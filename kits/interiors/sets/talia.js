@@ -433,6 +433,25 @@
       P.arch.forEach(function (A) { const a = yaw(P, A[1]); addDoor(P.id + A[0], { at: [P.c[0] + Math.sin(a) * P.ri, P.c[1] + Math.cos(a) * P.ri], w: P.ww, to: 'terrace' }); });
     });
     const VASSAL_KINDS = { hall: 'iz_vassal_hall', guardR: 'iz_vassal_lockup', sec: 'iz_vassal_signals', serv: 'iz_vassal_kitchen', famH: 'iz_vassal_court', map: 'iz_vassal_map', shrA: 'shrine' };
+    /* the audience hall (the owner, 2026-12-08: "records say double"): it rises through both storeys to the coffered ceiling over
+       its well (74t: LV[1].y + LV[1].h - .32), between the upper galleries galSL and galSR (v 5.5 .. 7 and -7 .. -5.5) that run
+       along its sides. So its record is the well, double height, and the strips under the galleries are two one-storey aisles open
+       to it; a door of the hall's in an aisle's strip is the aisle's (and its other side is retargeted) */
+    const hallRooms = function (C, b, L, fx, kind, hh) {
+      const S = 5.5, all = doorsOf[C[0]] || [], own = { hall: [], hallAL: [], hallAR: [] };
+      all.forEach(function (d) {
+        const to = d.at[0] < -S + 1e-6 ? 'hallAL' : d.at[0] > S - 1e-6 ? 'hallAR' : 'hall'; own[to].push(d);
+        if (to === 'hall' || !d.to || d.to.charAt(0) !== '.') return;
+        (doorsOf[d.to.slice(1)] || []).forEach(function (e) { if (e.to === '.hall' && Math.hypot(e.at[0] - d.at[0], e.at[1] - d.at[1]) < 0.6) e.to = '.' + to; });
+      });
+      const zm = (b[2] + b[3]) / 2, ow = b[3] - b[2] - 0.2;
+      own.hall.push({ at: [-S, zm], w: ow, to: '.hallAL' }, { at: [S, zm], w: ow, to: '.hallAR' });
+      own.hallAL.push({ at: [-S, zm], w: ow, to: '.hall' }); own.hallAR.push({ at: [S, zm], w: ow, to: '.hall' });
+      const rect = function (x0, x1) { return [[x0, b[2]], [x1, b[2]], [x1, b[3]], [x0, b[3]]]; };
+      rooms.push({ id: 'hall', name: C[6], kind: kind, level: C[1], y: L.y, h: hh, poly: rect(-S, S), doors: own.hall, fixtures: fx });
+      rooms.push({ id: 'hallAL', name: 'Aisle of the hall, under its gallery', kind: 'antechamber', level: C[1], y: L.y, h: L.h, poly: rect(b[0], -S), doors: own.hallAL, fixtures: [] });
+      rooms.push({ id: 'hallAR', name: 'Aisle of the hall, under its gallery', kind: 'antechamber', level: C[1], y: L.y, h: L.h, poly: rect(S, b[1]), doors: own.hallAR, fixtures: [] });
+    };
     CELLS.forEach(function (C) {
       if (!C[7]) return;
       const b = inner(C), L = LV[C[1]], fx = [];
@@ -440,6 +459,7 @@
       if (C[0] === 'pstG') fx.push({ id: 'stair', kind: 'stair', x: 6.85, z: -19.73, w: 1.3, d: 5.5, ry: 0, reach: false });
       if (C[0] === 'serv') fx.push({ id: 'stair', kind: 'stair', x: 14.73, z: -16.7, w: 5.5, d: 1.1, ry: 0, reach: false });
       if (C[7] === 'stair' || C[7] === 'stair_landing') fx.push({ id: 'well', kind: 'stairwell', x: (b[0] + b[1]) / 2, z: (b[2] + b[3]) / 2, w: b[1] - b[0], d: b[3] - b[2], ry: 0, reach: false });
+      if (C[0] === 'hall') { hallRooms(C, b, L, fx, VASSAL_KINDS.hall, LV[1].y + LV[1].h - 0.32 - L.y); return; }
       rooms.push({ id: C[0], name: C[6], kind: VASSAL_KINDS[C[0]] || C[7], level: C[1], y: L.y, h: L.h, poly: [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]],
         doors: doorsOf[C[0]] || [], fixtures: fx });
     });
