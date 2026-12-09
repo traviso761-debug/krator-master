@@ -789,24 +789,24 @@
    "sha256": "62989a275b452fabbee41f6ce36f0ab3e1f2653d11958e69b6ed19a02f167c3b"
   },
   "biomes/opalvalley/dist/opalvalley-glacier.html": {
-   "bytes": 3090403,
-   "sha256": "81887ba9b7f46c4515fe99f1e01634f3c74273da04eb66dc61493b88852b34c0"
+   "bytes": 3115818,
+   "sha256": "55ec4552b87ec1978a4cac7aed297cead99a032c8c2f8067e93fb7ebc4fe7546"
   },
   "biomes/opalvalley/dist/opalvalley-lowerbed.html": {
-   "bytes": 4302065,
-   "sha256": "e6e1c7e232138800df050a9e2c0c0c28a36f03d38c507197e15ce9ecc1fb5e41"
+   "bytes": 4294249,
+   "sha256": "49df5bc13e1e05e885db3e18d8c180e8ea33a81d1f50b08383e39b8615012d2e"
   },
   "biomes/opalvalley/dist/opalvalley-riftmouth.html": {
-   "bytes": 4324543,
-   "sha256": "46542201da58e5b19aeffb3ed49b5e1385a08be227ce02a13dac8125ebec1c74"
+   "bytes": 4316727,
+   "sha256": "a2519e8501d05fc8f0d79b81146ca72365a40a576588dcecd7422abe61ce9bbd"
   },
   "biomes/opalvalley/dist/opalvalley-upperbed.html": {
-   "bytes": 3921893,
-   "sha256": "52f2b1a3f0c08a801bfeb65a5dec6b3e8829c9d49903c74266f33382491bab8c"
+   "bytes": 3939889,
+   "sha256": "e08f349d830cc267927818038b37f8ca578e2dc8a5a5f7ed5640a62a8d6c571f"
   },
   "biomes/opalvalley/dist/opalvalley.html": {
-   "bytes": 4696347,
-   "sha256": "0a9ba0b632404dae2fb7ebfc6d40638e48fe386e7d51c3fb8cb0a710239b781b"
+   "bytes": 4688531,
+   "sha256": "ba6fd6e06a59a36e79b76ad9dcb796756cd5b65f3b40e11a53e6945ed06040b6"
   },
   "biomes/outlands/dist/outlands.html": {
    "bytes": 2055762,
@@ -2301,8 +2301,8 @@
    "sha256": "a46f79d526d7aed8011cac915074e14298391fe6fbff62fd3f3a232c1e22d4e3"
   },
   "settlements/lightwall/dist/lightwall.html": {
-   "bytes": 7798663,
-   "sha256": "6335bbf3d336b99eb1ab01883e3f7186f434706a21adef9daa1d76a2951a5e1a"
+   "bytes": 7813850,
+   "sha256": "be3b2d8a646cca6a228b5450562d986399505cb7c39463439b6d631e9b722599"
   },
   "settlements/locus/abyss-kit.html": {
    "bytes": 10835374,
@@ -2377,8 +2377,8 @@
    "sha256": "b414c380c22aeaedd2a010d1551ecee9f52e3d5a14061e406b4bb3477cc7c63c"
   },
   "settlements/qiblai/dist/qiblai.html": {
-   "bytes": 7327880,
-   "sha256": "dc2d0371eea286bb91d42b01778a4700e7ad0e2edcc77e2af2942c332b95f8ab"
+   "bytes": 7343067,
+   "sha256": "813073da1182258bce2742c19d3dc74c01ea4daa95b45186999c77f30f16ae94"
   },
   "settlements/reedlake/dist/reedlake-village.html": {
    "bytes": 883996,
@@ -2473,8 +2473,8 @@
    "sha256": "a9ffb0839c935bd401f26ee10404daa83c402ddb53c9ac66ace163cbca05d2c8"
   },
   "settlements/voth/dist/voth-city.html": {
-   "bytes": 10353742,
-   "sha256": "039f18b475b1b0bdda670ae0a457fec7ff4748317c03b7f0a94dd4bb174a0f23"
+   "bytes": 10383698,
+   "sha256": "0a09271346852c4f47454903922bd0034b22e31dfc520eec9dfa957398c5c2bc"
   },
   "settlements/voth/dist/voth-site.html": {
    "bytes": 3669809,
