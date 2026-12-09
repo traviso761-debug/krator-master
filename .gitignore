@@ -105,7 +105,9 @@ godot/data/xanadu-strip/
 !tools/asbuilt/**
 # the corridor (bake_corridor.py) and the drawn world (bake_drawn_ground.py): generated, rebuilt from the X1 bake
 godot/data/xanadu-corridor/
+godot/data/xanadu-corridor-*/
 godot/data/xanadu-drawn/
+godot/data/xanadu-drawn-*/
 # bake_drawn_ground.py's cached stages (stage_cache.py): about 1.5 GB of pickles
 openworld/xanadu-sphere/.cache/
 # the lake towns' Godot pack (tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits: the seed menu's protos, regenerated)

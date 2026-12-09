@@ -323,7 +323,8 @@ func tick(dt: float) -> void:
 	var sky: Node = scene.get("sky")
 	var cam: Camera3D = scene.get("cam")
 	var gi_now: bool = (sky.get("env") as Environment).sdfgi_enabled if (sky != null and sky.get("env") is Environment) else false
-	var site_lbl: String = str(scene.call("site_title")).split("—")[0].strip_edges() if scene.has_method("site_title") else "ESPER (+763 m)"
+	# the panel's title is the scene's: its host_title, else its site_title's first part (Esper's by default)
+	var site_lbl: String = str(scene.call("host_title")) if scene.has_method("host_title") else (str(scene.call("site_title")).split("—")[0].strip_edges() if scene.has_method("site_title") else "ESPER (+763 m)")
 	ui.sync_standalone_state(site_lbl, float(sky.get("hour")), float(scene.get("clock_rate")), gi_now, false)
 	ui._syncing = true
 	var wm_now := bool(scene.get("walk_mode"))
@@ -345,7 +346,13 @@ func tick(dt: float) -> void:
 		_sim_acc = 0.0
 		_sim_extra = _sim_lines(scene.get("sim"))
 	var p: Vector3 = cam.global_position
-	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, _sim_extra)
+	var extra := _sim_extra
+	if scene.has_method("hud_line"):
+		var hl := str(scene.call("hud_line"))
+		if hl != "":
+			extra = hl + ("
+" + extra if extra != "" else "")
+	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, extra)
 	_tick_walker_heat()
 	_refresh_status()
 	_update_minimap()

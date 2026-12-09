@@ -2,7 +2,7 @@
  "format": "krator-xanadu-town-table",
  "version": 1,
  "from": "openworld/xanadu-sphere/tools/bake_town_table.py",
- "scale_model": "5.1e48",
+ "scale_model": "5.1e53",
  "frame": {
   "origin_px": [
    960.0,
@@ -65,7 +65,7 @@
    ],
    "x": -76000.0,
    "z": 110000.0,
-   "seat_m": -1868.39,
+   "seat_m": -1869.67,
    "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 9000.0,
    "drop_r": 16000,
@@ -85,12 +85,12 @@
    "name": "Theodiga",
    "kind": "arcology",
    "pin_px": [
-    908.0,
-    1535.0
+    927.046,
+    1538.812
    ],
-   "x": -104000.0,
-   "z": -10000.0,
-   "seat_m": -601.65,
+   "x": -65908.0,
+   "z": -2376.0,
+   "seat_m": 1658.64,
    "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 9000.0,
    "drop_r": 16000,
@@ -103,7 +103,7 @@
    "parts": [],
    "polity_node": "theodiga_city",
    "in_sultanate": true,
-   "note": "the Vale seat (D5); no Godot scene yet"
+   "note": "the Vale seat (D5); the modern town on the east bench above the dam (edit 53, the owner's A+), mounted by xa_dam.gd"
   },
   {
    "id": "sgihon00001",

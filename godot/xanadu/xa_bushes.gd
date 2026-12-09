@@ -18,8 +18,7 @@ const LIFT := 1.5                     # es_ground's bc is a ground albedo before
 
 var sampler: RefCounted = null        # xanadu/xa_sampler.gd: terrain_h, slope, water_h, kept_out (scene frame)
 var cam: Camera3D = null
-var _mm: MultiMesh = null
-var _mmi: MultiMeshInstance3D = null
+var _mms: Array[MultiMesh] = []         # one a shape (SHAPES): the cell's hash picks it
 var _last := Vector2(INF, INF)
 var count := 0
 var placed: Array[Transform3D] = []   # the last build's transforms (a headless renderer keeps no MultiMesh data to read back)
@@ -49,7 +48,7 @@ static func vn(px: float, pz: float) -> float:
 	return lerpf(lerpf(a, b, ux), lerpf(c, d, ux), uz)
 
 
-## the painted bush of a cell (cell indices in the shader's lattice), or an empty array: [x, z, radius m, colour mix]
+## the painted bush of a cell (cell indices in the shader's lattice), or an empty array: [x, z, radius m, colour mix, family]
 static func bush_of(ci: float, cj: float) -> Array:
 	var ox := hsh(ci + 5.0, cj + 74.0) * 0.7 + 0.15
 	var oz := hsh(ci + 83.0, cj + 9.0) * 0.7 + 0.15
@@ -58,22 +57,39 @@ static func bush_of(ci: float, cj: float) -> Array:
 	if hsh(ci + 47.0, cj + 29.0) >= bden:
 		return []
 	var rad := (0.30 + 0.22 * hsh(ci + 19.0, cj + 3.0)) * CELL
-	return [sq.x, sq.y, rad, hsh(ci + 9.0, cj + 9.0)]
+	return [sq.x, sq.y, rad, hsh(ci + 9.0, cj + 9.0), hsh(ci + 13.0, cj + 57.0)]
+
+
+## THE COLOUR (es_ground.gdshader's bc, the same function): three families of shrub, a deep olive (half of them), a blue-green
+## and a yellow-green, k a bush's own shade within its family; linear albedo before the near meshes' LIFT
+static func bush_colour(k: float, fam: float) -> Color:
+	var a := Vector3(0.040, 0.072, 0.028)
+	var b := Vector3(0.066, 0.084, 0.034)
+	if fam > 0.8:
+		a = Vector3(0.060, 0.080, 0.022)
+		b = Vector3(0.090, 0.098, 0.030)
+	elif fam > 0.5:
+		a = Vector3(0.030, 0.066, 0.046)
+		b = Vector3(0.046, 0.080, 0.058)
+	var c := a.lerp(b, k)
+	return Color(c.x, c.y, c.z)
 
 
 func _ready() -> void:
-	_mm = MultiMesh.new()
-	_mm.transform_format = MultiMesh.TRANSFORM_3D
-	_mm.use_colors = true
-	_mm.mesh = _bush_mesh()
-	_mmi = MultiMeshInstance3D.new()
-	_mmi.name = "NearBushes"
-	_mmi.multimesh = _mm
-	_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	_mmi.visibility_range_end = NEAR + 10.0
-	_mmi.visibility_range_end_margin = 20.0
-	_mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	add_child(_mmi)
+	for q in range(SHAPES.size()):
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = _bush_mesh(q)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "NearBushes%d" % q
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mmi.visibility_range_end = NEAR + 10.0
+		mmi.visibility_range_end_margin = 20.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mmi)
+		_mms.append(mm)
 
 
 func _process(_dt: float) -> void:
@@ -90,7 +106,9 @@ func _process(_dt: float) -> void:
 ## the bushes round a scene-frame point
 func rebuild(at: Vector2) -> void:
 	var xs: Array[Transform3D] = []
-	var cs: Array[Color] = []
+	var per: Array = []
+	for q in range(SHAPES.size()):
+		per.append([[], []])
 	var s0 := at / CELL + OFF
 	var n := int(ceil(NEAR / CELL)) + 1
 	var gmax: float = sampler.get("grass_slope_max") if sampler.get("grass_slope_max") != null else 0.42
@@ -114,33 +132,55 @@ func rebuild(at: Vector2) -> void:
 			var y: float = sampler.call("terrain_h", x, z)
 			if float(sampler.call("water_h", x, z)) > y - 0.2:
 				continue
+			var shape := int(hsh(ci + 23.0, cj + 37.0) * SHAPES.size()) % SHAPES.size()
+			var sh: Vector2 = SHAPES[shape]
 			var yaw := hsh(ci + 61.0, cj + 17.0) * TAU
-			var basis := Basis(Vector3.UP, yaw).scaled(Vector3(r, HEIGHT * (0.8 + 0.4 * hsh(ci + 3.0, cj + 41.0)), r * (0.8 + 0.25 * hsh(ci + 71.0, cj + 2.0))))
-			xs.append(Transform3D(basis, Vector3(x, y - 0.25, z)))
-			# es_ground's bc, the dome's mid tone (linear)
-			var k: float = b[3]
-			cs.append(Color(lerpf(0.030, 0.052, k), lerpf(0.056, 0.066, k), lerpf(0.022, 0.026, k)) * LIFT)
-	_mm.instance_count = xs.size()
-	for q in range(xs.size()):
-		_mm.set_instance_transform(q, xs[q])
-		_mm.set_instance_color(q, cs[q])
+			var hgt := HEIGHT * sh.y * (0.8 + 0.4 * hsh(ci + 3.0, cj + 41.0))
+			var rw := r * sh.x
+			var basis := Basis(Vector3.UP, yaw).scaled(Vector3(rw, hgt, rw * (0.8 + 0.25 * hsh(ci + 71.0, cj + 2.0))))
+			var tf := Transform3D(basis, Vector3(x, y - 0.25, z))
+			xs.append(tf)
+			(per[shape][0] as Array).append(tf)
+			(per[shape][1] as Array).append(bush_colour(float(b[3]), float(b[4])) * LIFT)
+	for q in range(SHAPES.size()):
+		var tl: Array = per[q][0]
+		var cl: Array = per[q][1]
+		_mms[q].instance_count = tl.size()
+		for m in range(tl.size()):
+			_mms[q].set_instance_transform(m, tl[m])
+			_mms[q].set_instance_color(m, cl[m])
 	count = xs.size()
 	placed = xs
 
 
-## a shrub of unit radius and height: five lumps merged (a mound of foliage, not a ball), a leafy roughness on its normals
-static func _bush_mesh() -> Mesh:
+## the shapes: (width, height) against the painted bush's radius and HEIGHT. A domed mound, an upright shrub, a low spreading one
+const SHAPES: Array[Vector2] = [Vector2(1.0, 1.0), Vector2(0.78, 1.35), Vector2(1.08, 0.86)]
+## each shape's lumps (x, y, z, radius) in a unit bush
+const LUMPS := [
+	[Vector4(0.0, 0.55, 0.0, 0.62), Vector4(0.42, 0.42, 0.18, 0.46), Vector4(-0.36, 0.40, 0.30, 0.44),
+		Vector4(0.10, 0.38, -0.45, 0.44), Vector4(-0.25, 0.70, -0.15, 0.40)],
+	[Vector4(0.0, 0.45, 0.0, 0.52), Vector4(0.12, 0.78, 0.05, 0.42), Vector4(-0.22, 0.62, -0.10, 0.38),
+		Vector4(0.30, 0.40, -0.20, 0.36), Vector4(-0.05, 1.00, -0.08, 0.30), Vector4(-0.28, 0.32, 0.26, 0.34)],
+	[Vector4(0.0, 0.35, 0.0, 0.55), Vector4(0.55, 0.28, 0.10, 0.42), Vector4(-0.50, 0.30, -0.12, 0.44),
+		Vector4(0.15, 0.30, 0.52, 0.38), Vector4(-0.12, 0.28, -0.55, 0.40), Vector4(0.30, 0.50, -0.30, 0.34)],
+]
+const CARDS_PER_LUMP := 26
+
+
+## a shrub of unit radius and height: its lumps merged into a mound of foliage (shaded darker toward the base and the inside,
+## where the leaves shade each other), and round it a fringe of leaf-cluster cards cut out of a leaf texture, so its edge is
+## leaves against the sky and the sward, not the smooth rim of a ball. Both lit by the mound's own normals (a crown lit as one)
+static func _bush_mesh(shape: int) -> Mesh:
+	var lumps: Array = LUMPS[shape]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lumps := [Vector4(0.0, 0.55, 0.0, 0.62), Vector4(0.42, 0.42, 0.18, 0.46), Vector4(-0.36, 0.40, 0.30, 0.44),
-		Vector4(0.10, 0.38, -0.45, 0.44), Vector4(-0.25, 0.70, -0.15, 0.40)]
 	for L_v: Variant in lumps:
 		var L: Vector4 = L_v
 		var sph := SphereMesh.new()
 		sph.radius = 1.0
 		sph.height = 2.0
-		sph.radial_segments = 10
-		sph.rings = 6
+		sph.radial_segments = 12
+		sph.rings = 7
 		var arr := sph.get_mesh_arrays()
 		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var N: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
@@ -149,11 +189,62 @@ static func _bush_mesh() -> Mesh:
 			for m in [0, 1, 2]:
 				var v: Vector3 = V[I[t + m]]
 				var nn: Vector3 = N[I[t + m]]
-				var w := 1.0 + 0.12 * sin(v.x * 7.0 + v.z * 5.0) * cos(v.y * 6.0)
+				var w := 1.0 + 0.16 * sin(v.x * 7.0 + v.z * 5.0) * cos(v.y * 6.0) + 0.06 * sin(v.x * 17.0 - v.y * 13.0)
+				var p := Vector3(L.x, maxf(L.y + v.y * L.w * w, 0.0), L.z) + Vector3(v.x, 0.0, v.z) * L.w * w
+				st.set_color(_shade(p, v.y))
 				st.set_normal(nn)
-				st.add_vertex(Vector3(L.x, maxf(L.y + v.y * L.w * w, 0.0), L.z) + Vector3(v.x, 0.0, v.z) * L.w * w)
+				st.add_vertex(p)
 	st.generate_normals()
 	var mesh := st.commit()
+	mesh.surface_set_material(0, _mound_mat())
+	# the fringe
+	var sc := SurfaceTool.new()
+	sc.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7741 + shape * 131
+	for L_v: Variant in lumps:
+		var L: Vector4 = L_v
+		for q in range(CARDS_PER_LUMP):
+			# a point on the lump's upper three quarters (a Fibonacci sphere), pushed a little out of the mound
+			var fy := 1.0 - (float(q) + 0.5) / float(CARDS_PER_LUMP) * 1.55
+			var fr := sqrt(maxf(1.0 - fy * fy, 0.0))
+			var fa := float(q) * 2.39996 + rng.randf() * 0.6
+			var d := Vector3(cos(fa) * fr, fy, sin(fa) * fr)
+			var c := Vector3(L.x, L.y, L.z) + d * L.w * rng.randf_range(0.92, 1.08)
+			if c.y < 0.06:
+				continue
+			var sz := L.w * rng.randf_range(0.55, 0.8)
+			# the card's plane: random about the outward direction, half of it toward the sky
+			var ax := d.cross(Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1))).normalized()
+			if ax.length_squared() < 0.5:
+				ax = Vector3.RIGHT
+			var ay := ax.cross(d).normalized().lerp(Vector3.UP, 0.35).normalized()
+			var corners := [c - ax * sz - ay * sz, c + ax * sz - ay * sz, c + ax * sz + ay * sz, c - ax * sz + ay * sz]
+			var uvs := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+			for tri in [[0, 1, 2], [0, 2, 3]]:
+				for m: int in tri:
+					var pc: Vector3 = corners[m]
+					pc.y = maxf(pc.y, 0.0)
+					st_add(sc, pc, (pc - Vector3(L.x, L.y * 0.6, L.z)).normalized(), uvs[m], _shade(pc, d.y) * rng.randf_range(0.9, 1.12))
+	sc.commit(mesh)
+	mesh.surface_set_material(1, _leaf_mat())
+	return mesh
+
+
+static func st_add(st: SurfaceTool, p: Vector3, n: Vector3, uv: Vector2, c: Color) -> void:
+	st.set_color(c)
+	st.set_normal(n)
+	st.set_uv(uv)
+	st.add_vertex(p)
+
+
+## the leaves' self-shading: darker at the foot and on the underside (multiplies the bush's own colour, MultiMesh instance colour)
+static func _shade(p: Vector3, up: float) -> Color:
+	var k := lerpf(0.5, 1.12, smoothstep(0.0, 0.9, p.y)) * lerpf(0.8, 1.0, clampf(up * 0.5 + 0.5, 0.0, 1.0))
+	return Color(k, k, k)
+
+
+static func _mound_mat() -> Material:
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.95
@@ -167,8 +258,7 @@ static func _bush_mesh() -> Mesh:
 	mat.normal_enabled = true
 	mat.normal_texture = nt
 	mat.normal_scale = 1.4
-	# the leaves' clusters and the dark gaps between them (a lumpy mound read as a rock without them), and the light through
-	# the leaves on the side away from the sun
+	# the leaves' clusters and the dark gaps between them (a lumpy mound read as a rock without them)
 	var at := NoiseTexture2D.new()
 	at.seamless = true
 	var an := FastNoiseLite.new()
@@ -176,7 +266,7 @@ static func _bush_mesh() -> Mesh:
 	an.fractal_octaves = 3
 	at.noise = an
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.38, 0.40, 0.34))
+	ramp.set_color(0, Color(0.34, 0.36, 0.30))
 	ramp.set_color(1, Color(1.0, 1.0, 1.0))
 	at.color_ramp = ramp
 	mat.albedo_texture = at
@@ -184,5 +274,59 @@ static func _bush_mesh() -> Mesh:
 	mat.backlight = Color(0.10, 0.16, 0.05)
 	mat.uv1_triplanar = true
 	mat.uv1_scale = Vector3(3.2, 3.2, 3.2)
-	mesh.surface_set_material(0, mat)
-	return mesh
+	return mat
+
+
+static var _leaf_cache: Material = null
+
+
+## the fringe's cards: a cluster of small pointed leaves, each lighter along its midrib, cut out at alpha 0.5; two-sided
+static func _leaf_mat() -> Material:
+	if _leaf_cache != null:
+		return _leaf_cache
+	var S := 128
+	var img := Image.create(S, S, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90210
+	for q in range(46):
+		var cx := rng.randf_range(14.0, S - 14.0)
+		var cy := rng.randf_range(14.0, S - 14.0)
+		# a round cluster: leaves further from the middle are fewer
+		if Vector2(cx, cy).distance_to(Vector2(S, S) * 0.5) > S * 0.46:
+			continue
+		var ang := rng.randf() * TAU
+		var ln := rng.randf_range(9.0, 16.0)
+		var wd := ln * rng.randf_range(0.32, 0.45)
+		var tone := rng.randf_range(0.72, 1.0)
+		var dx := Vector2(cos(ang), sin(ang))
+		var dy := Vector2(-dx.y, dx.x)
+		for py in range(int(cy - ln - 1), int(cy + ln + 2)):
+			for px in range(int(cx - ln - 1), int(cx + ln + 2)):
+				if px < 0 or py < 0 or px >= S or py >= S:
+					continue
+				var rel := Vector2(px - cx, py - cy)
+				var u := rel.dot(dx) / ln            # -1 at the stalk, 1 at the tip
+				var v := rel.dot(dy) / wd
+				var half := sqrt(maxf(1.0 - u * u, 0.0)) * (1.0 - 0.25 * u)   # a pointed leaf
+				if absf(v) > half or absf(u) > 1.0:
+					continue
+				var rib := 1.0 + 0.18 * (1.0 - smoothstep(0.0, 0.18, absf(v)))
+				var edge := 0.82 + 0.18 * (1.0 - absf(v) / maxf(half, 0.01))
+				var k := tone * rib * edge
+				img.set_pixel(px, py, Color(k, k, k, 1.0))
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = tex
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold = 0.5
+	mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.9
+	mat.backlight_enabled = true
+	mat.backlight = Color(0.12, 0.18, 0.05)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_leaf_cache = mat
+	return mat

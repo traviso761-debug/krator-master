@@ -475,6 +475,52 @@ void fragment() {
 					opal_seam_mask = opal_w;
 				}
 			}
+		} else if (strata_palette == 4) {
+			// God's Hearth Ring-Fault Caldera Stratigraphy (`biomes/godshearth/PLAN.md` §2 & Scale-Model 5.1 Obsidian-Pancake Note):
+			// Thin black ilmenite-sheen titanium-basalt (`tibasalt`) flows interleaved with blazing "Pele's Amber" orange volcanic
+			// glass-bead horizons, ochre palagonite tuff, vitreous mahogany-banded `obsidian-pancake` sills, and sulfur fracture crusts!
+			float dip_g = p_cliff.y + 0.011 * (0.64 * p_cliff.x + 0.76 * p_cliff.z)
+				+ (kg_vn(p_cliff.xz * 0.008, 137.0) - 0.5) * 12.0
+				+ (kg_vn(p_cliff.xz * 0.036, 139.0) - 0.5) * 2.4;
+			float b_idx = fract(dip_g * 0.056 + kg_vn(vec2(dip_g * 0.09, 5.2), 149.0) * 0.34);
+			float fine_lam = 0.85 + 0.30 * kg_vn(vec2(dip_g * 0.82, 9.3), 151.0);
+
+			vec3 c_tibas = vec3(0.048, 0.050, 0.062); // black titanium-basalt with cool ilmenite sheen
+			vec3 c_palag = vec3(0.46, 0.29, 0.095);   // altered ochre-amber palagonite tuff
+			vec3 c_obsid = vec3(0.024, 0.022, 0.028); // vitreous black obsidian-pancake carapace
+			vec3 c_mahog = vec3(0.26, 0.092, 0.042);  // mahogany-bronze obsidian flow swirl
+			vec3 c_sinter = vec3(0.62, 0.58, 0.48);   // pale hydrothermal geyserite bench
+
+			float swirl = smoothstep(0.36, 0.78, kg_vn(vec2(dip_g * 0.42, (p_cliff.x - p_cliff.z) * 0.085), 157.0));
+			vec3 obs_flow = mix(c_obsid, c_mahog, swirl * 0.65);
+
+			vec3 sc_g = mix(c_tibas, c_palag, smoothstep(0.08, 0.22, b_idx));
+			sc_g = mix(sc_g, obs_flow, smoothstep(0.28, 0.44, b_idx));
+			sc_g = mix(sc_g, c_tibas,  smoothstep(0.50, 0.64, b_idx));
+			sc_g = mix(sc_g, c_sinter, smoothstep(0.68, 0.76, b_idx));
+			sc_g = mix(sc_g, c_tibas,  smoothstep(0.80, 0.94, b_idx));
+			rock_col = mix(c, sc_g * fine_lam * cliff_tint, 0.92);
+
+			if (snow_ice_cliff < 0.85) {
+				// Blazing "Pele's Amber" translucent orange glass-bead horizons between tibasalt eruption flows
+				float cyc_a1 = abs(fract(dip_g * 0.074 + 0.18) - 0.5) * 2.0;
+				float lens_a1 = smoothstep(0.22, 0.66, kg_vn(p_cliff.xz * 0.016 + vec2(floor(dip_g * 0.074 + 0.18) * 3.7, 1.9), 163.0));
+				float amber1 = (1.0 - smoothstep(0.04 * lens_a1, 0.15 * lens_a1 + 0.014, cyc_a1)) * step(0.04, lens_a1);
+
+				float cyc_a2 = abs(fract(dip_g * 0.195 + 0.57) - 0.5) * 2.0;
+				float lens_a2 = smoothstep(0.34, 0.74, kg_vn(p_cliff.xz * 0.042 + vec2(floor(dip_g * 0.195 + 0.57) * 2.3, -2.7), 167.0));
+				float amber2 = (1.0 - smoothstep(0.035 * lens_a2, 0.13 * lens_a2 + 0.01, cyc_a2)) * step(0.05, lens_a2) * (1.0 - smoothstep(240.0, 720.0, dist));
+
+				float amber_w = clamp(max(amber1, amber2) * smoothstep(0.14, 0.36, steep) * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				// Sub-vertical canary-sulfur solfatara fracture veins along tectonic fissures
+				float sulf_vein = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.045 + 4.1, 173.0)) * nyq * 0.78 * (1.0 - snow_ice_cliff);
+				float obs_band = smoothstep(0.28, 0.42, b_idx) * (1.0 - smoothstep(0.44, 0.54, b_idx)) * (1.0 - snow_ice_cliff);
+
+				vec3 bead_grain = mix(vec3(0.76, 0.24, 0.03), vec3(1.02, 0.56, 0.09), kg_vn(p_cliff.xz * 1.35 + p_cliff.y * 1.1, 179.0));
+				rock_col = mix(rock_col, bead_grain, amber_w * 0.90);
+				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
+				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
+			}
 		} else {
 			vec3 mineral_warm = mix(c, vec3(luma_c) * vec3(1.18, 1.05, 0.88), 0.55) * cliff_tint;
 			vec3 mineral_cool = mix(c, vec3(luma_c) * vec3(0.74, 0.78, 0.86), 0.55) * cliff_tint;

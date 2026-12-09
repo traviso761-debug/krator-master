@@ -21,6 +21,7 @@ const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const XaStationLookScript := preload("res://xanadu/xa_station_look.gd")
 const OvStationLookScript := preload("res://opalvalley/ov_station_look.gd")
+const GhStationLookScript := preload("res://godshearth/gh_station_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -44,6 +45,7 @@ var landform_pass: Node3D = null
 var micro_fauna_pass: Node3D = null
 var xa_station_pass: Node3D = null
 var ov_station_pass: Node3D = null
+var gh_station_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -292,6 +294,10 @@ func _setup_passes() -> void:
 	ov_station_pass = OvStationLookScript.new()
 	ov_station_pass.name = "OvStationLookPass"
 	add_child(ov_station_pass)
+
+	gh_station_pass = GhStationLookScript.new()
+	gh_station_pass.name = "GhStationLookPass"
+	add_child(gh_station_pass)
 
 
 func _setup_ui() -> void:
@@ -543,6 +549,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = ov_cam["eye"]
 			tgt_v = ov_cam["target"]
 			used_curated = true
+	elif current_biome_id == "godshearth":
+		var gh_cam := GhStationLookScript.curated_hero_override(current_station_id, sampler)
+		if gh_cam.has("eye") and gh_cam.has("target"):
+			eye_v = gh_cam["eye"]
+			tgt_v = gh_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -582,6 +594,15 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			ov_station_pass.call("clear_pass")
+	if gh_station_pass != null:
+		if current_biome_id == "godshearth" and OS.get_environment("KRATOR_GH_PASS") != "0":
+			var gst: Dictionary = gh_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("gh_station_look (%s): dressed %d buckets, %d items, %d springs (%d hearth trees, %d clusters)" % [
+				current_station_id, int(gst.get("buckets_dressed", 0)), int(gst.get("items_dressed", 0)),
+				int(gst.get("springs_dressed", 0)), int(gst.get("hearth_trees", 0)), int(gst.get("hearth_clusters", 0))
+			])
+		else:
+			gh_station_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -993,10 +1014,14 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		return 1
 	if bid == "opalvalley":
 		return 3 if sid in ["lowerbed", "riftmouth"] else 2
+	if bid == "godshearth":
+		return 4
 	return 0
 
 
 func _cliff_tint_for_biome(bid: String) -> Vector3:
+	if bid == "godshearth":
+		return Vector3(1.00, 0.94, 0.88) # titanium-basalt scarps striped with blazing Pele's-Amber volcanic glass horizons
 	if bid == "opalvalley":
 		return Vector3(1.00, 0.96, 0.92) # warm rhyolite / ironstone / fire-opal tuff beds
 	if bid == "throne":
@@ -1100,7 +1125,7 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 				pmat.set_shader_parameter("nc_dims", Vector2(float(sampler.get("c_nx")), float(sampler.get("c_nz"))))
 			pmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(bid, stand))
 			pmat.set_shader_parameter("strata_palette", _strata_palette_for_station(bid, current_station_id))
-			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.84 if bid == "ringisles" else 0.78))
+			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "godshearth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.84 if bid == "ringisles" else 0.78))
 			pmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(bid))
 			t_mi.material_override = pmat
 			_core_terrain_mat = pmat
@@ -1567,7 +1592,7 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("use_vc", false)
 	fmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(current_biome_id, str(current_station_rec.get("stand_mode", "open"))))
 	fmat.set_shader_parameter("strata_palette", _strata_palette_for_station(current_biome_id, current_station_id))
-	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.82 if current_biome_id == "ringisles" else 0.76))
+	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "godshearth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.82 if current_biome_id == "ringisles" else 0.76))
 	fmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(current_biome_id))
 
 	var fmi := MeshInstance3D.new()
@@ -1694,6 +1719,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(XaStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id == "opalvalley":
 		pois.append_array(OvStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "godshearth":
+		pois.append_array(GhStationLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -1918,6 +1945,8 @@ func _apply_exported_flora_visibility() -> void:
 		xa_station_pass.visible = exported_flora_visible
 	if ov_station_pass != null and current_biome_id == "opalvalley":
 		ov_station_pass.visible = exported_flora_visible
+	if gh_station_pass != null and current_biome_id == "godshearth":
+		gh_station_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2031,6 +2060,9 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass]:
+		if extra_pass != null and extra_pass.visible:
+			roots.append(extra_pass)
 	var ctx := {
 		"exclude_rids": [walker.get_rid()] if walker != null else [],
 		"biome_id": current_biome_id,

@@ -253,6 +253,28 @@ func _check_testbed_scene_and_ecology() -> void:
 			ok_ov and all5_ov and int(ostats.get("opal_clusters", 0)) > 15,
 			"stages=%s, clusters=%d" % [str(ostg), int(ostats.get("opal_clusters", 0))])
 
+	# 5c. God's Hearth stations (prismbasin, ventgrove, amberheadwall, terraces, xanaduspill) populate all 5 Hearth growth stages, 3D sinter aprons/rimstone dams, and all 7 endemic & resident caldera hexapod species
+	for gh_sid: String in ["prismbasin", "ventgrove", "amberheadwall", "terraces", "xanaduspill"]:
+		var ok_gh := bool(tb.call("load_station", "godshearth", gh_sid))
+		var ghpass: Node3D = tb.get("gh_station_pass")
+		var gstats: Dictionary = ghpass.get("last_stats") if ghpass != null else {}
+		var gstg: Dictionary = gstats.get("stages", {})
+		var all5_gh := (
+			int(gstg.get("seedling", 0)) > 0
+			and int(gstg.get("sapling", 0)) > 0
+			and int(gstg.get("juvenile", 0)) > 0
+			and int(gstg.get("mature", 0)) > 0
+			and int(gstg.get("veteran", 0)) > 0
+		)
+		var geo_ok := int(gstats.get("rimstone_dams", 0)) >= 10 if gh_sid == "terraces" else int(gstats.get("sinter_aprons", 0)) >= 1
+		var fauna_ok := int(gstats.get("fauna_species", 0)) == 7 and int(gstats.get("fauna_total", 0)) >= 18
+		ok("godshearth/%s populates 5-stage climax guild, 3D sinter/rimstone landforms & all 7 endemic fauna species" % gh_sid,
+			ok_gh and all5_gh and int(gstats.get("hearth_clusters", 0)) > 15 and int(gstats.get("springs_dressed", 0)) >= 3 and geo_ok and fauna_ok,
+			"stages=%s, springs=%d, aprons=%d, dams=%d, fauna=%d (%d spp)" % [
+				str(gstg), int(gstats.get("springs_dressed", 0)), int(gstats.get("sinter_aprons", 0)),
+				int(gstats.get("rimstone_dams", 0)), int(gstats.get("fauna_total", 0)), int(gstats.get("fauna_species", 0)),
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:

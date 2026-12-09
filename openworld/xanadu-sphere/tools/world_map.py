@@ -28,7 +28,9 @@ sys.path.insert(0, HERE)
 import hscale as HS          # noqa: E402
 
 TOWNS_JSON = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'towns.json')
-K = 30.0                                 # the world's factor (k30: the Sim master's travel.compress, the owner's pace)
+K = 20.0                                 # the world's factor: 1:20 (the owner, 2026-12-08, on the k20 and k30 shots side by side:
+                                         # "let's do things in 1:20"; it was 30, the Sim master's travel.compress, whose pace band
+                                         # core/simulation/params/test-params.js still holds at 30: re-picked there, not here)
 ANCHOR = 's57bkv9741'                    # Erehwon
 ABORA = np.array([(840.0 - 960.0) * 2000.0, (1498.0 - 1540.0) * 2000.0])
 # the adopted lens set k30L95k4 (bake_strip.py LENSES; the owner, 2026-12-04)

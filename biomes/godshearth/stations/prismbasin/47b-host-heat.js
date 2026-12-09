@@ -16,4 +16,4 @@ const GH_HEAT=(x,z)=>x>THERM_BOX[0]&&x<THERM_BOX[2]&&z>THERM_BOX[1]&&z<THERM_BOX
 const GH_FUM=(function(){const out=[];let k=0;for(let i=0;i<GH_VLINE.length-1;i++){const a=GH_VLINE[i],b=GH_VLINE[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/90));
  for(let j=0;j<n;j++,k++){const t=(j+.5)/n,u=KRAND.unit(KRAND.hash(8122,k,1))-.5,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;out.push({x:a[0]+(b[0]-a[0])*t+nx*u*14,z:a[1]+(b[1]-a[1])*t+nz*u*14});}}return out;})();
 GH_FUM.forEach((f,i)=>REGISTER({name:'A fumarole on the vent line (92 degC; the ground over 25 degC is the hearth trees\')',x:f.x,z:f.z,y:landH(f.x,f.z)-2,r:9,h:6,
- tags:{hazard:{kind:'heat',danger:.55,falloff:'linear',shape:{type:'cyl',r:7,h:4},radiant:{reach:4}}}}));
+ tags:{hazard:{kind:'heat',danger:.55,falloff:'linear',shape:{type:'cyl',r:7,h:4}}}}));

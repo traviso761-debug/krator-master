@@ -1,0 +1,71 @@
+{
+  "biome": "godshearth",
+  "station": "xanaduspill",
+  "page": "biomes/godshearth/dist/godshearth-xanaduspill.html",
+  "box": [
+    -152,
+    -264,
+    328,
+    216
+  ],
+  "hero_view": {
+    "name": "Sinter-striders & gorge fauna",
+    "pos": [
+      93.96,
+      13.18,
+      -30.95
+    ],
+    "target": [
+      81.96,
+      6.67,
+      -20.95
+    ],
+    "agl": 4.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Gorge-bench climax hearths & mud cauldrons",
+      "pos": [
+        185,
+        28.61,
+        110
+      ],
+      "target": [
+        45,
+        6,
+        -60
+      ],
+      "agl": 18,
+      "wet": false
+    },
+    {
+      "name": "Sinter-striders & gorge fauna",
+      "pos": [
+        93.96,
+        13.18,
+        -30.95
+      ],
+      "target": [
+        81.96,
+        6.67,
+        -20.95
+      ],
+      "agl": 4.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 42,
+    "instances": 9614,
+    "buckets": 1,
+    "triangles": 1296,
+    "materials": 31,
+    "textures": 20,
+    "records": 449,
+    "errors": 0,
+    "hazards": 120
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}

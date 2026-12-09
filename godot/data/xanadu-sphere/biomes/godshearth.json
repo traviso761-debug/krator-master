@@ -1,0 +1,76 @@
+{
+ "biome": "godshearth",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -245296.0,
+  -86000.0,
+  -230496.0,
+  -71904.0
+ ],
+ "cell": 16.0,
+ "n": [
+  925,
+  881
+ ],
+ "scale": 16.0,
+ "encoding": "L8: 128 + signed distance / scale (negative inside), clamped",
+ "inside_cells": 102110,
+ "neighbours": {
+  "godthrone": 449,
+  "xanadu": 67,
+  "(none)": 14
+ },
+ "stations": {
+  "amberheadwall": {
+   "px": [
+    848,
+    1375
+   ],
+   "drawn": [
+    -237387.7,
+    -82524.7
+   ]
+  },
+  "ventgrove": {
+   "px": [
+    836,
+    1388
+   ],
+   "drawn": [
+    -238844.8,
+    -81228.4
+   ]
+  },
+  "prismbasin": {
+   "px": [
+    842,
+    1394
+   ],
+   "drawn": [
+    -238103.7,
+    -80629.6
+   ]
+  },
+  "terraces": {
+   "px": [
+    844,
+    1396
+   ],
+   "drawn": [
+    -237853.0,
+    -80428.1
+   ]
+  },
+  "xanaduspill": {
+   "px": [
+    848,
+    1422
+   ],
+   "drawn": [
+    -237286.6,
+    -77816.1
+   ]
+  }
+ },
+ "tool": "openworld/xanadu-sphere/tools/bake_biome_mask.py"
+}

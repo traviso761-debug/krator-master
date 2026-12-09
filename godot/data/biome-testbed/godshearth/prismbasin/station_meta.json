@@ -3,69 +3,84 @@
   "station": "prismbasin",
   "page": "biomes/godshearth/dist/godshearth.html",
   "box": [
-    -432,
-    -240,
-    48,
-    240
+    -456,
+    -120,
+    24,
+    360
   ],
   "hero_view": {
     "name": "Across the lake",
     "pos": [
-      -171.08,
-      5.87,
-      0
+      -85,
+      18,
+      165
     ],
     "target": [
-      -231.08,
-      -1.52,
-      0
+      -420,
+      1,
+      40
     ],
-    "agl": 4,
+    "agl": 15.33,
     "wet": true
   },
   "views": [
     {
-      "name": "The west wall across the lake",
+      "name": "The great prismatic spring",
       "pos": [
-        -263.89,
-        5.45,
-        -200
+        -5.38,
+        60.67,
+        259.18
       ],
       "target": [
-        -14000,
-        700,
-        -1500
+        -101.38,
+        2.67,
+        169.18
       ],
-      "agl": 5,
+      "agl": 58.05,
+      "wet": false
+    },
+    {
+      "name": "The shore geyser",
+      "pos": [
+        -181.99,
+        6.78,
+        268.76
+      ],
+      "target": [
+        -268.92,
+        19.24,
+        159.22
+      ],
+      "agl": 6,
       "wet": false
     },
     {
       "name": "Across the lake",
       "pos": [
-        -171.08,
-        5.87,
-        0
+        -85,
+        18,
+        165
       ],
       "target": [
-        -231.08,
-        -1.52,
-        0
+        -420,
+        1,
+        40
       ],
-      "agl": 4,
+      "agl": 15.33,
       "wet": true
     }
   ],
   "stats": {
-    "items": 18,
-    "instances": 1062,
-    "buckets": 0,
-    "triangles": 0,
-    "materials": 14,
-    "textures": 4,
-    "records": 57,
+    "items": 22,
+    "instances": 1649,
+    "buckets": 1,
+    "triangles": 864,
+    "materials": 30,
+    "textures": 19,
+    "records": 71,
     "errors": 0,
-    "hazards": 35
+    "hazards": 37
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-08"
 }

@@ -1,6 +1,7 @@
 """THE DRAWN WORLD'S GROUND (X1-C steps 3 and 4: openworld/xanadu-sphere/handoffs/01-TERRAIN-WORLD.md, "Next step").
 
-    python openworld/xanadu-sphere/tools/bake_drawn_ground.py [--k=30]     bake -> godot/data/xanadu-drawn/ (git-ignored)
+    python openworld/xanadu-sphere/tools/bake_drawn_ground.py [--k=20]     bake -> godot/data/xanadu-drawn/ (git-ignored)
+    python openworld/xanadu-sphere/tools/bake_drawn_ground.py --k=30 --out=xanadu-drawn-k30    another scale, beside it
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py --check      the checks on the bake, each with its negative
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py --terraces   only the terrace weights again, on the cached stages
 
@@ -80,6 +81,18 @@ POND_SPILL = 2.0                        # drawn metres: a pond whose level stand
 POND_COLUMN = 10.0                      # drawn metres: check 12e, a pond this far over its lowest bank on the tiles stands as a column
 POND_DRAIN = 50                         # cells: a breached pond this small is drained (the bigger ones are reported)
 RIM_SLOPE_REACH = 1200.0                # drawn metres from the water the cap holds, fading out over the next 400 m
+
+# LAKE EREHWON'S SOUTH RIM (the owner, 2026-12-08: "make the south shore of lake erewhon have some taller perpendicular ridges
+# rising toward a parallel one forming the south caldera rim"): the ground between the rim's valleys raised into spurs that run
+# up from the water, rising to a crest along the shore SOUTH_CREST_D back; past it the outer flank falls away
+SOUTH_CREST_D = 2600.0                  # drawn metres from the water to the crest (it wavers 15% along the shore)
+SOUTH_CREST_H = 520.0                   # drawn metres the crest is raised (it wavers: saddles and summits)
+SOUTH_OUT = 1500.0                      # drawn metres over which the crest's outer flank falls back to the ground
+SOUTH_ARC = 75.0                        # degrees either side of due south (+z) of the lake's centre, fading over 15 more
+SPUR_L = 850.0                          # drawn metres of shoreline from one spur to the next
+SPUR_SMOOTH = 500.0                     # drawn metres over which the nearest shore point's bearing is smoothed
+SPUR_FLOOR = 0.3                        # the ground between two spurs, as a share of the crest profile's rise there
+SPUR_CLEAR = (900.0, 1600.0)            # drawn metres round Erehwon's seat: its bench keeps its ground, the spurs rising past it
 VALLEY_GAP = 700.0                      # drawn metres: every stretch of the rim this near a valley's mouth (valleys 0.7-1.4 km apart)
 VALLEY_LEN = (1300.0, 2400.0)           # drawn metres up from the mouth to the valley's head, by the valley's hash
 VALLEY_HALF = (70.0, 140.0)             # drawn metres: the floor's half-width at the mouth (the fan a lake town sits on)
@@ -859,6 +872,108 @@ class World(BC.Drawn):
             drained += 1
             cells += int(comp.sum())
         print('  %d breached ponds drained (%d cells); %d bigger left' % (drained, cells, big), flush=True)
+
+    def _south_rim(self, paths=()):
+        """Lake Erehwon's south rim (SOUTH_CREST_D): on the rim within SOUTH_ARC of due south of the lake's centre (by each
+        cell's nearest shore point), the ground raised by a crest profile, rising from the water to SOUTH_CREST_H at the crest
+        and falling over SOUTH_OUT outside it, times a spur profile along the shore: ridges every SPUR_L metres of shoreline
+        (each cell takes the arc length of its nearest shore point, so a ridge runs straight out from the water, perpendicular
+        to the shore), their crests rounded, the ground between them held at SPUR_FLOOR of the crest profile, each ridge's
+        height and line wavering; the spurs merge into the crest over its last 700 m. (The first pass took the spurs from the
+        rim valleys' cut: those cuts are bowls, and the spurs came out as round pockmarks, 2026-12-09.) It only raises; it
+        fades out round other water, rivers (their notches through the crest), the trails, and Erehwon's seat (SPUR_CLEAR),
+        each over a wide ease, so no fade cuts a groove"""
+        lake, rim = self.caldera_mask()
+        if lake is None:
+            return
+        c = self.cell
+        dl, (nj, ni) = ndimage.distance_transform_edt(~lake, return_indices=True)
+        dl = dl * c
+        lj, li = np.nonzero(lake)
+        cj, ci = float(lj.mean()), float(li.mean())
+        th = np.arctan2(ni - ci, nj - cj)               # the nearest shore point's bearing: 0 due south (+z), +-pi north
+        del nj, ni
+        # the nearest shore point jumps where the shore is jagged (a cove, a point): its bearing, smoothed over SPUR_SMOOTH,
+        # so no spur is creased along the seams between two shore points' reaches
+        sg = SPUR_SMOOTH / c
+        th = np.arctan2(ndimage.gaussian_filter(np.sin(th), sg), ndimage.gaussian_filter(np.cos(th), sg))
+
+        def ss(x):
+            x = np.clip(x, 0.0, 1.0)
+            return x * x * (3.0 - 2.0 * x)
+        a = np.abs(np.degrees(th))
+        other = self.wet & ~lake
+        w = (1.0 - ss((a - SOUTH_ARC) / 15.0)) * ((rim & ~self.wet) | (other & ndimage.binary_dilation(rim, iterations=2)))
+        if not (w > 0).any():
+            return
+        # the arc length along the south shore by bearing: on the shore's outline smoothed (each 1-degree bearing's median
+        # radius from the lake's centre, averaged over 9 degrees), so the coves do not lengthen it
+        edge = lake & ~ndimage.binary_erosion(lake)
+        ej, ei = np.nonzero(edge)
+        phi = np.arctan2(ei - ci, ej - cj)
+        rad = np.hypot(ei - ci, ej - cj) * c
+        bins = np.radians(np.arange(-(SOUTH_ARC + 20.0), SOUTH_ARC + 21.0, 1.0))
+        k = np.searchsorted(bins, phi) - 1
+        rb = np.array([np.median(rad[k == b]) if (k == b).any() else np.nan for b in range(len(bins) - 1)])
+        bc = 0.5 * (bins[:-1] + bins[1:])
+        ok = ~np.isnan(rb)
+        rb = np.interp(bc, bc[ok], rb[ok])
+        rb = np.convolve(np.pad(rb, 4, mode='edge'), np.ones(9) / 9.0, mode='valid')
+        seg = np.hypot(rb[1:] * np.diff(bc), np.diff(rb))
+        arc = np.concatenate([[0.0], np.cumsum(seg)])
+        s_arc = np.interp(th, bc, arc)
+        dc = SOUTH_CREST_D * (1.0 + 0.10 * np.sin(5.0 * th + 1.3) + 0.05 * np.sin(11.0 * th + 0.4))
+        hc = SOUTH_CREST_H * (1.0 + 0.16 * np.sin(7.0 * th + 2.1) + 0.09 * np.sin(17.0 * th + 0.9))
+        r = np.clip(dl / dc, 0.0, None)
+        up = np.where(r <= 1.0, hc * np.power(np.minimum(r, 1.0), 1.15), hc * (1.0 - ss((dl - dc) / SOUTH_OUT)))
+        # the spacing wanders (1.3 + 0.6 rad of phase over 1.1 and 0.53 km of shore: spurs from ~500 to ~1300 m apart), each
+        # spur bends as it climbs, and its height varies from 0.55 to 1 of the profile, so the rim is not a comb
+        ph = (2.0 * np.pi * s_arc / SPUR_L + 0.9 * np.sin(s_arc / 1700.0 + 0.6) + 1.3 * np.sin(s_arc / 1100.0 + 2.0)
+              + 0.6 * np.sin(s_arc / 530.0 + 0.3) + 0.45 * np.sin(dl / 900.0 + s_arc / 2300.0) + 0.3 * np.sin(dl / 430.0 + s_arc / 800.0))
+        g = np.power(0.5 + 0.5 * np.cos(ph), 0.7)       # rounded crests, narrower valleys between
+        amp = 0.55 + 0.45 * (0.5 + 0.5 * np.sin(s_arc / SPUR_L * 2.3 + 1.1)) * (0.75 + 0.25 * np.sin(s_arc / 2900.0 + 0.4))
+        mix = ss((dl - (dc - 700.0)) / 700.0)
+        sp = SPUR_FLOOR + (1.0 - SPUR_FLOOR) * g * amp
+        up = up * (sp + (1.0 - sp) * mix)
+        del s_arc, ph, g, amp, sp, mix
+        w = w * ss((self.river_d - RIVER_HALF - 150.0) / 700.0)
+        tmask = np.zeros(self.H.shape, bool)
+        ny, nx = self.H.shape
+        for P_, _h in paths:
+            tmask[np.clip(np.round((P_[:, 1] - self.t0) / c).astype(int), 0, ny - 1),
+                  np.clip(np.round((P_[:, 0] - self.s0) / c).astype(int), 0, nx - 1)] = True
+        if tmask.any():
+            w = w * ss((ndimage.distance_transform_edt(~tmask) * c - 120.0) / 600.0)
+        er = getattr(self, 'seats', {}).get('s57bkv9741')
+        if er is not None:
+            jj, ii = np.mgrid[0:ny, 0:nx]
+            de = np.hypot(self.s0 + ii * c - er[0], self.t0 + jj * c - er[1])
+            w = w * ss((de - SPUR_CLEAR[0]) / (SPUR_CLEAR[1] - SPUR_CLEAR[0]))
+            del jj, ii, de
+        lift = w * up
+        # the ponds on the rim rise with it, whole: each pond's floor and level by the least lift on its banks, so its water
+        # stays held and flat (a fade round each pond punched a hole in the spurs)
+        lab, n_p = ndimage.label(other & (lift > 0.0))
+        n_up = 0
+        for k_p, sl in enumerate(ndimage.find_objects(lab), start=1):
+            if sl is None:
+                continue
+            sl2 = tuple(slice(max(q.start - 2, 0), q.stop + 2) for q in sl)
+            comp = lab[sl2] == k_p
+            bank = ndimage.binary_dilation(comp, np.ones((3, 3), bool)) & ~self.wet[sl2]
+            lk = float(lift[sl2][bank].min()) if bank.any() else 0.0
+            lw = lift[sl2]
+            lw[comp] = lk
+            self.L[sl2][comp] += lk
+            n_up += 1 if lk > 1.0 else 0
+        self.H = self.H + lift
+        if os.environ.get('KRATOR_RIM_DUMP'):
+            np.savez_compressed(os.environ['KRATOR_RIM_DUMP'], lift=lift.astype(np.float32), w=w.astype(np.float32),
+                                s0=self.s0, t0=self.t0, c=c)
+        print("  Lake Erehwon's south rim: spurs and a crest raised over %d cells, up to %.0f m (the crest %.0f m back, %.1f km "
+              "of shore, a spur every %.0f m; %d ponds raised with it)" % (int((lift > 1.0).sum()), float(lift.max()), SOUTH_CREST_D,
+              arc[-1] / 1000.0, SPUR_L, n_up),
+              flush=True)
 
     def _cap_rim_slopes(self, floor=None):
         """Lake Erehwon's rim near the water no steeper than RIM_SLOPE (the owner, 2026-12-07, on the RTX shots: a 185 m
@@ -1766,6 +1881,7 @@ def _stage_shores(D, k, W):
     D._gentle_shores(floor=TF)
     D._caldera_second(floor=TF, paths=paths)
     D._drain_breached()
+    D._south_rim(paths=paths)
     D._cap_rim_slopes(floor=TF)
     D._abora_caldera()          # last: no valley or shore pass reaches into the crater after it
     del TF
@@ -2652,10 +2768,14 @@ def check():
 
 
 def main():
-    k = 30
+    global OUT
+    k = int(BC.WM.K)               # the adopted world's (world_map.K: 1:20 since 2026-12-08)
     for a in sys.argv[1:]:
         if a.startswith('--k='):
             k = int(a.split('=')[1])
+        # another world beside the adopted one (a scale to compare: xanadu_open.gd --drawn-dir=res://data/<dir>/)
+        if a.startswith('--out='):
+            OUT = os.path.join(ROOT, 'godot', 'data', a.split('=', 1)[1])
     if '--check' in sys.argv:
         return check()
     if '--terraces' in sys.argv:

@@ -71,6 +71,11 @@ func _count(n: Node, out: Dictionary) -> void:
 		out["labels"] = int(out.get("labels", 0)) + 1
 	if n is CollisionShape3D and (n as CollisionShape3D).shape is ConcavePolygonShape3D:
 		out["concave"] = int(out.get("concave", 0)) + 1
+		# where they are: the first few nodes' paths, so a fail names its builder
+		if (out.get("concave_at", []) as Array).size() < 4:
+			var at: Array = out.get("concave_at", [])
+			at.append(str(n.get_path()).right(110))
+			out["concave_at"] = at
 	for c in n.get_children():
 		_count(c, out)
 
@@ -237,6 +242,7 @@ func _drawn_trails() -> void:
 	var n := 0
 	var offs: Array = []
 	var neg := 0
+	var worst_at: Array = []
 	for tr_v: Variant in trails:
 		for p_v: Variant in ((tr_v as Dictionary)["pts"] as Array):
 			var p: Array = p_v
@@ -249,15 +255,18 @@ func _drawn_trails() -> void:
 				continue                                 # a bridge's span
 			n += 1
 			offs.append(absf(g - float(p[2])))
+			if absf(g - float(p[2])) > 3.0 and worst_at.size() < 6:
+				worst_at.append("%s (%.0f, %.0f) %+.1f" % [str((tr_v as Dictionary).get("id", "?")), sx, sz, g - float(p[2])])
 			if absf(g - float(p[2]) - 3.0) > 1.0:
 				neg += 1
 	offs.sort()
 	var p95: float = offs[int(offs.size() * 0.95)] if not offs.is_empty() else 99.0
 	var tread := scene.find_child("TrailTread", true, false) as MeshInstance3D
 	var decks := scene.find_child("TrailBridges", true, false) as MeshInstance3D
-	ok("the trails are drawn: a tread, and every bridge on posts", trails.size() == 2 and tread != null and tread.mesh != null
+	# (the corridor's two, and Abora's trail, laid at run time: xanadu_open.gd)
+	ok("the trails are drawn: a tread, and every bridge on posts", trails.size() >= 2 and tread != null and tread.mesh != null
 		and int(mt.get("posts", 0)) >= 2 * int(mt.get("bridges", 0)) and (int(mt.get("bridges", 0)) == 0 or decks != null), str(mt))
-	ok("the trails lie on their benches (the ground within 1 m of the profile, p95, off the bridges; a 16 m cell on a 0.14 grade)", n > 500 and p95 < 1.0, "%d points, p95 %.2f m" % [n, p95])
+	ok("the trails lie on their benches (the ground within 1 m of the profile, p95, off the bridges; a 16 m cell on a 0.14 grade)", n > 500 and p95 < 1.0, "%d points, p95 %.2f m; off over 3 m: %s" % [n, p95, ", ".join(worst_at)])
 	ok("negative: the profiles 3 m high are off the ground (the check catches it)", neg > n / 2, "%d of %d" % [neg, n])
 
 
@@ -331,7 +340,10 @@ func _phase_seams_rivers() -> void:
 			var sz := float((pts[k] as Array)[1]) - off.y
 			if not _baked(sx, sz):
 				continue
-			var gh: float = region.call("height_at", sx, sz)
+			# the baked tiles' own ground (_region_h, sphere frame): the runtime's cuts (krator/xa_region_ground.gd carve_rivers,
+			# _meander_rivers, the Theodiga fill, the dam) re-lay and re-carve the rivers, which tests/xanadu_rivers_test.gd checks
+			var ro: Vector2 = region.get("off")
+			var gh: float = region.call("_region_h", sx + ro.x, sz + ro.y, 0, null)
 			n += 1
 			if gh > float(bed[k]) + 1.0:
 				above += 1
@@ -397,7 +409,8 @@ func _phase_origin() -> void:
 		scene.call("jump_to", 0.0, 60.0, 150.0)
 		var o0: Vector2 = region.get("origin")
 		set_meta("rb0", int(region.get("rebases")))
-		cam.global_position = Vector3(4100.0, cam.global_position.y, cam.global_position.z)
+		# (3 km up: clear of any ground there, or the camera's ground clamp moves it, as on Lake Erehwon's south rim at 1:20)
+		cam.global_position = Vector3(4100.0, 3000.0, cam.global_position.z)
 		set_meta("eye_scene", (region.call("local_to_scene", cam.global_position) as Vector3))
 		set_meta("o0", o0)
 	wait += 1

@@ -3,7 +3,7 @@ footprint; "we can shoot for 20 min to Theodiga then from there 15 ish min to Qi
 scenic and have good views of the cascades and terraces").
 
     python openworld/xanadu-sphere/tools/bake_corridor.py --tune          the walk at several k (20 m cells): pick K
-    python openworld/xanadu-sphere/tools/bake_corridor.py [--k=30]        bake the corridor at 10 m -> godot/data/xanadu-corridor/
+    python openworld/xanadu-sphere/tools/bake_corridor.py [--k=20]        bake the corridor at 10 m -> godot/data/xanadu-corridor/
     python openworld/xanadu-sphere/tools/bake_corridor.py --check         the checks on the bake, each with its negative
 
 THE GROUND. world_map's adopted world (no held place, Abora's lens) over the box round Erehwon, Theodiga and Qiblai: each drawn

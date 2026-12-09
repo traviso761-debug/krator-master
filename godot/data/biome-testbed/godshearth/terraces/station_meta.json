@@ -3,54 +3,69 @@
   "station": "terraces",
   "page": "biomes/godshearth/dist/godshearth.html",
   "box": [
-    -320,
-    288,
-    160,
-    768
+    -368,
+    304,
+    112,
+    784
   ],
   "hero_view": {
-    "name": "The terraces down to the lake",
+    "name": "Sinter-striders wading the terraces",
     "pos": [
-      -5,
-      28.74,
-      505
+      -121.47,
+      9.24,
+      542.87
     ],
     "target": [
-      -197.89,
-      3.2,
-      561
+      -131.47,
+      5.42,
+      551.87
     ],
-    "agl": 26,
+    "agl": 4.2,
     "wet": false
   },
   "views": [
     {
       "name": "The terraces down to the lake",
       "pos": [
-        -5,
-        28.74,
-        505
+        -12,
+        26.69,
+        506
       ],
       "target": [
-        -197.89,
+        -193.3,
         3.2,
-        561
+        560.3
       ],
-      "agl": 26,
+      "agl": 24,
+      "wet": false
+    },
+    {
+      "name": "Sinter-striders wading the terraces",
+      "pos": [
+        -121.47,
+        9.24,
+        542.87
+      ],
+      "target": [
+        -131.47,
+        5.42,
+        551.87
+      ],
+      "agl": 4.2,
       "wet": false
     }
   ],
   "stats": {
-    "items": 18,
-    "instances": 7204,
+    "items": 23,
+    "instances": 7700,
     "buckets": 0,
     "triangles": 0,
-    "materials": 14,
-    "textures": 4,
-    "records": 22,
+    "materials": 30,
+    "textures": 19,
+    "records": 46,
     "errors": 0,
     "hazards": 4
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-08"
 }

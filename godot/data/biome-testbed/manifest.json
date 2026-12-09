@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-08T17:57:37",
+  "generated": "2026-12-09T00:08:31",
   "biome_count": 21,
-  "station_count": 97,
+  "station_count": 99,
   "biomes": [
     {
       "id": "batteredisle",
@@ -2928,217 +2928,263 @@
       "name": "God's Hearth",
       "source": "biomes/godshearth",
       "default_station": "prismbasin",
-      "region_note": "Super-caldera hydrothermal basin: boiling cobalt springs, thermophilic bacterial mats, silica sinter terraces, and ghost-pine margins.",
+      "region_note": "Climax Alien-Yellowstone super-caldera: Grand Prismatic boiling sapphire springs, Pele's-Amber glass-bead shores & stratified ring-fault walls, Mammoth travertine rimstone terraces, obsidian-pancake coulees, and 5-stage 10-22 m Climax Caldera & Cathedral Organ-Hearth forests.",
       "sky_preset": {
-        "turbidity": 2.6,
-        "mie": 0.01,
-        "hour": 14.8,
-        "fog_density": 0.00028,
+        "turbidity": 2.4,
+        "mie": 0.009,
+        "hour": 15.2,
+        "fog_density": 0.00018,
         "grass_tint": [
-          0.44,
-          0.52,
-          0.3
+          0.46,
+          0.5,
+          0.26
         ]
       },
       "stations": [
         {
-          "id": "prismbasin",
-          "name": "Grand Prismatic Spring & Hot Lake",
-          "summary": "Steaming deep-blue boiling spring ringed by ochre-orange thermophile mats and white geyserite crust.",
-          "source_page": "biomes/godshearth/dist/godshearth.html",
-          "world_path": "res://data/biome-testbed/godshearth/prismbasin/world.json",
-          "far_terrain_path": "res://data/biome-testbed/godshearth/prismbasin/far_terrain.json",
-          "ready": true,
-          "box": [
-            -432,
-            -240,
-            48,
-            240
-          ],
-          "hero_view": {
-            "name": "Across the lake",
-            "pos": [
-              -171.08,
-              5.87,
-              0
-            ],
-            "target": [
-              -231.08,
-              -1.52,
-              0
-            ],
-            "agl": 4,
-            "wet": true
-          },
-          "views": [
-            {
-              "name": "The west wall across the lake",
-              "pos": [
-                -263.89,
-                5.45,
-                -200
-              ],
-              "target": [
-                -14000,
-                700,
-                -1500
-              ],
-              "agl": 5,
-              "wet": false
-            },
-            {
-              "name": "Across the lake",
-              "pos": [
-                -171.08,
-                5.87,
-                0
-              ],
-              "target": [
-                -231.08,
-                -1.52,
-                0
-              ],
-              "agl": 4,
-              "wet": true
-            }
-          ],
-          "stand_mode": "treeless",
-          "tree_guild": "none",
-          "grass_density": 0.0,
-          "understory_density": 0.3,
-          "landform": "hydrothermal",
-          "stats": {
-            "items": 18,
-            "instances": 1062,
-            "buckets": 0,
-            "triangles": 0,
-            "materials": 14,
-            "textures": 4,
-            "records": 57,
-            "errors": 0,
-            "hazards": 35
-          }
-        },
-        {
           "id": "ventgrove",
-          "name": "Hearth Vent Grove & Ghost-Pine Margin",
-          "summary": "Cooler outer sinter margin where pioneer lodgepole seedlings, saplings, and silica-socked elders colonize dry hummocks.",
-          "source_page": "biomes/godshearth/dist/godshearth.html",
+          "name": "Climax Cathedral Hearth Forest & Solfatara",
+          "summary": "Merged 25-60 degC solfatara fissures supporting a continuous 5-stage Climax Caldera & Multi-Pipe Cathedral Organ-Hearth forest, obsidian-pancake coulees, and Bobby-Sock ghost rings.",
+          "source_page": "biomes/godshearth/dist/godshearth-climaxgrove.html",
           "world_path": "res://data/biome-testbed/godshearth/ventgrove/world.json",
           "far_terrain_path": "res://data/biome-testbed/godshearth/ventgrove/far_terrain.json",
           "ready": true,
           "box": [
-            344,
-            -600,
-            824,
-            -120
+            -128,
+            -152,
+            352,
+            328
           ],
           "hero_view": {
-            "name": "The hearth grove on the vent line",
+            "name": "The climax cathedral hearth forest",
             "pos": [
-              508.28,
-              20.28,
-              -294.38
+              48,
+              14.34,
+              24
             ],
             "target": [
-              700,
-              12.34,
-              -470
+              225,
+              11.47,
+              195
             ],
             "agl": 14,
             "wet": false
           },
           "views": [
             {
-              "name": "The hearth grove on the vent line",
+              "name": "The climax cathedral hearth forest",
               "pos": [
-                508.28,
-                20.28,
-                -294.38
+                48,
+                14.34,
+                24
               ],
               "target": [
-                700,
-                12.34,
-                -470
+                225,
+                11.47,
+                195
               ],
               "agl": 14,
               "wet": false
             },
             {
-              "name": "A hearth tree",
+              "name": "A cathedral organ-hearth elder",
               "pos": [
-                698.56,
-                10.23,
-                -447.85
+                114.31,
+                3.87,
+                152.79
               ],
               "target": [
-                689.56,
-                12.82,
-                -454.85
+                98.31,
+                12.63,
+                139.79
               ],
-              "agl": 2.02,
+              "agl": 3.44,
+              "wet": false
+            },
+            {
+              "name": "Obsidian-pancake coulee & west headwall",
+              "pos": [
+                240,
+                24.54,
+                180
+              ],
+              "target": [
+                -900,
+                180,
+                -380
+              ],
+              "agl": 24,
               "wet": false
             }
           ],
-          "stand_mode": "sparse_margin",
-          "tree_guild": "conifer",
-          "grass_density": 0.26,
-          "understory_density": 0.58,
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.28,
+          "understory_density": 0.36,
           "landform": "hydrothermal",
           "stats": {
-            "items": 25,
-            "instances": 27475,
+            "items": 40,
+            "instances": 19957,
             "buckets": 0,
             "triangles": 0,
-            "materials": 14,
-            "textures": 4,
-            "records": 749,
-            "errors": 1
+            "materials": 30,
+            "textures": 19,
+            "records": 790,
+            "errors": 0,
+            "hazards": 22
+          }
+        },
+        {
+          "id": "prismbasin",
+          "name": "Grand Prismatic Spring & Hot Lake",
+          "summary": "Steaming Grand Prismatic boiling sapphire spring ringed by dendritic orange-gold bacterial mats, Boil Cups, Brimstone-Lilies, Pele's-Amber shore, and Climax Hearths.",
+          "source_page": "biomes/godshearth/dist/godshearth.html",
+          "world_path": "res://data/biome-testbed/godshearth/prismbasin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godshearth/prismbasin/far_terrain.json",
+          "ready": true,
+          "box": [
+            -456,
+            -120,
+            24,
+            360
+          ],
+          "hero_view": {
+            "name": "Across the lake",
+            "pos": [
+              -85,
+              18,
+              165
+            ],
+            "target": [
+              -420,
+              1,
+              40
+            ],
+            "agl": 15.33,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The great prismatic spring",
+              "pos": [
+                -5.38,
+                60.67,
+                259.18
+              ],
+              "target": [
+                -101.38,
+                2.67,
+                169.18
+              ],
+              "agl": 58.05,
+              "wet": false
+            },
+            {
+              "name": "The shore geyser",
+              "pos": [
+                -181.99,
+                6.78,
+                268.76
+              ],
+              "target": [
+                -268.92,
+                19.24,
+                159.22
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "Across the lake",
+              "pos": [
+                -85,
+                18,
+                165
+              ],
+              "target": [
+                -420,
+                1,
+                40
+              ],
+              "agl": 15.33,
+              "wet": true
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.28,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 22,
+            "instances": 1649,
+            "buckets": 1,
+            "triangles": 864,
+            "materials": 30,
+            "textures": 19,
+            "records": 71,
+            "errors": 0,
+            "hazards": 37
           }
         },
         {
           "id": "terraces",
-          "name": "Silica Sinter Rimstone Terraces",
-          "summary": "Stepped travertine and opaline silica rimstone pools cascading down steaming hydrothermal benches.",
+          "name": "Mammoth Sinter & Jade-Iron Rimstone Terraces",
+          "summary": "Eighteen scalloped multi-lobed travertine & opaline geyserite rimstone basins cascading into the steaming turquoise hot lake, colonized by Boil-Cup reef chalices.",
           "source_page": "biomes/godshearth/dist/godshearth.html",
           "world_path": "res://data/biome-testbed/godshearth/terraces/world.json",
           "far_terrain_path": "res://data/biome-testbed/godshearth/terraces/far_terrain.json",
           "ready": true,
           "box": [
-            -320,
-            288,
-            160,
-            768
+            -368,
+            304,
+            112,
+            784
           ],
           "hero_view": {
-            "name": "The terraces down to the lake",
+            "name": "Sinter-striders wading the terraces",
             "pos": [
-              -5,
-              28.74,
-              505
+              -121.47,
+              9.24,
+              542.87
             ],
             "target": [
-              -197.89,
-              3.2,
-              561
+              -131.47,
+              5.42,
+              551.87
             ],
-            "agl": 26,
+            "agl": 4.2,
             "wet": false
           },
           "views": [
             {
               "name": "The terraces down to the lake",
               "pos": [
-                -5,
-                28.74,
-                505
+                -12,
+                26.69,
+                506
               ],
               "target": [
-                -197.89,
+                -193.3,
                 3.2,
-                561
+                560.3
               ],
-              "agl": 26,
+              "agl": 24,
+              "wet": false
+            },
+            {
+              "name": "Sinter-striders wading the terraces",
+              "pos": [
+                -121.47,
+                9.24,
+                542.87
+              ],
+              "target": [
+                -131.47,
+                5.42,
+                551.87
+              ],
+              "agl": 4.2,
               "wet": false
             }
           ],
@@ -3148,15 +3194,201 @@
           "understory_density": 0.22,
           "landform": "hydrothermal",
           "stats": {
-            "items": 18,
-            "instances": 7204,
+            "items": 23,
+            "instances": 7700,
             "buckets": 0,
             "triangles": 0,
-            "materials": 14,
-            "textures": 4,
-            "records": 22,
+            "materials": 30,
+            "textures": 19,
+            "records": 46,
             "errors": 0,
             "hazards": 4
+          }
+        },
+        {
+          "id": "amberheadwall",
+          "name": "Pele's-Amber Ring-Fault Headwall & Plunge Pools",
+          "summary": "Towering black titanium-basalt collapse scarp striped with blazing Pele's-Amber volcanic glass-bead strata, glacial meltwater waterfall, steaming cliff-foot pools, and ring-fault Climax Hearths.",
+          "source_page": "biomes/godshearth/dist/godshearth-amberheadwall.html",
+          "world_path": "res://data/biome-testbed/godshearth/amberheadwall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godshearth/amberheadwall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -280,
+            -272,
+            200,
+            208
+          ],
+          "hero_view": {
+            "name": "Slump-bench geyser field looking south",
+            "pos": [
+              -90,
+              30.49,
+              -140
+            ],
+            "target": [
+              40,
+              2,
+              140
+            ],
+            "agl": 28,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Pele's-Amber headwall & steaming plunge pools",
+              "pos": [
+                145,
+                21.5,
+                75
+              ],
+              "target": [
+                -20,
+                52,
+                -310
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "Ring-fault climax hearths below the scarp",
+              "pos": [
+                -185,
+                17.95,
+                -55
+              ],
+              "target": [
+                40,
+                34,
+                -240
+              ],
+              "agl": 16,
+              "wet": false
+            },
+            {
+              "name": "Cliff-foot waterfall & jade-iron pools",
+              "pos": [
+                68,
+                15.7,
+                -75
+              ],
+              "target": [
+                -12,
+                12,
+                -215
+              ],
+              "agl": 14,
+              "wet": false
+            },
+            {
+              "name": "Slump-bench geyser field looking south",
+              "pos": [
+                -90,
+                30.49,
+                -140
+              ],
+              "target": [
+                40,
+                2,
+                140
+              ],
+              "agl": 28,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.34,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 41,
+            "instances": 13282,
+            "buckets": 1,
+            "triangles": 1296,
+            "materials": 30,
+            "textures": 19,
+            "records": 526,
+            "errors": 0,
+            "hazards": 54
+          }
+        },
+        {
+          "id": "xanaduspill",
+          "name": "Spillway Breach Gorge & Mud-Cauldron Cataract",
+          "summary": "Incised outlet gorge cut through tibasalt & Pele's-Amber strata toward the Vale of Xanadu, with 6 stepped emerald hydrothermal pools, bubbling acid mud-cauldrons, and gorge-bench Climax Hearths.",
+          "source_page": "biomes/godshearth/dist/godshearth-xanaduspill.html",
+          "world_path": "res://data/biome-testbed/godshearth/xanaduspill/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godshearth/xanaduspill/far_terrain.json",
+          "ready": true,
+          "box": [
+            -152,
+            -264,
+            328,
+            216
+          ],
+          "hero_view": {
+            "name": "Sinter-striders & gorge fauna",
+            "pos": [
+              93.96,
+              13.18,
+              -30.95
+            ],
+            "target": [
+              81.96,
+              6.67,
+              -20.95
+            ],
+            "agl": 4.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Gorge-bench climax hearths & mud cauldrons",
+              "pos": [
+                185,
+                28.61,
+                110
+              ],
+              "target": [
+                45,
+                6,
+                -60
+              ],
+              "agl": 18,
+              "wet": false
+            },
+            {
+              "name": "Sinter-striders & gorge fauna",
+              "pos": [
+                93.96,
+                13.18,
+                -30.95
+              ],
+              "target": [
+                81.96,
+                6.67,
+                -20.95
+              ],
+              "agl": 4.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.34,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 42,
+            "instances": 9614,
+            "buckets": 1,
+            "triangles": 1296,
+            "materials": 31,
+            "textures": 20,
+            "records": 449,
+            "errors": 0,
+            "hazards": 120
           }
         }
       ]

@@ -42,6 +42,23 @@ uniform float site_rain = 800.0;
 uniform float site_temp = 7.0;
 uniform float site_h = 3500.0;
 uniform float lapse = 0.0065;
+// THE TEMPERATURE OVERLAY (xanadu/xa_climate_hud.gd): every fragment tinted by its air temperature now, the site's mean by the
+// lapse rate plus temp_shift (the hour's and the season's warmth, set every frame), banded every 5 degC
+uniform float temp_overlay = 0.0;
+uniform float temp_shift = 0.0;
+vec3 temp_ramp(float t) {
+	// the stops of xa_climate_hud.gd temp_colour (sRGB there, linear here)
+	vec3 c0 = vec3(0.35, 0.15, 0.55); vec3 c1 = vec3(0.15, 0.30, 0.85); vec3 c2 = vec3(0.20, 0.75, 0.85);
+	vec3 c3 = vec3(0.30, 0.75, 0.25); vec3 c4 = vec3(0.95, 0.85, 0.20); vec3 c5 = vec3(0.90, 0.25, 0.10); vec3 c6 = vec3(0.55, 0.05, 0.10);
+	vec3 c = c0;
+	c = mix(c, c1, smoothstep(-20.0, -5.0, t));
+	c = mix(c, c2, smoothstep(-5.0, 5.0, t));
+	c = mix(c, c3, smoothstep(5.0, 15.0, t));
+	c = mix(c, c4, smoothstep(15.0, 25.0, t));
+	c = mix(c, c5, smoothstep(25.0, 35.0, t));
+	c = mix(c, c6, smoothstep(35.0, 45.0, t));
+	return pow(c, vec3(2.2));
+}
 // how widely the ground turns to scree and rock with the slope (1: Esper's); a heightfield's cliff is long thin triangles, and a
 // sharp threshold on their blended normals draws a sawtooth, so a site of cliffs widens it (the contour then has no edge to kink)
 uniform float slope_soft = 1.0;
@@ -57,6 +74,16 @@ uniform float slope_shift = 0.0;
 // bedding (CUSTOM1: its gradient), so they run straight and unbroken across the triangles
 uniform float strata_m = 7.0;
 uniform float strata_k = 0.0;
+// THE OPAL VALLEY'S CLIFFS (xanadu/xa_opal.gd; the station's strata_palette 2 and 3, shaders/biome_testbed_ground.gdshader):
+// inside the valley's mask (L8: 128 + signed distance / 16 m, negative inside; its box in the scene frame) the rock is the
+// valley's banded rhyolite, perlitic tuff, Liesegang ironstone and basalt sills, the fire-opal tuff downstream of opal_fire
+// (scene x, upper to lower), with pinch-and-swell opal lenses playing colour. Off unless opal_on
+uniform float opal_on = 0.0;
+uniform sampler2D opal_mask : filter_linear, repeat_disable;
+uniform vec4 opal_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float opal_band = 150.0;
+uniform vec2 opal_fire = vec2(13800.0, 12800.0);
+uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
 // the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
@@ -118,7 +145,20 @@ uniform float terrace_riser = 0.3;
 uniform vec3 terrace_tread = vec3(0.085, 0.185, 0.026);   // linear: the paddy's young green, brighter than the sward
 uniform vec3 terrace_wall = vec3(0.060, 0.052, 0.040);    // linear: the dry-stone riser, mostly in its own shade
 
+// the geomorph (krator/eh_region_ground.gd geomorph): CUSTOM3.x the parent ring's surface less this one, .y the cell. A ring
+// reaches 256 cells from its centre, which stands within a quarter ring (and the 24 m re-plan step) of the eye: by the main
+// camera's distance, nothing moves up to 0.655 of the ring (its inner edge, the hole, lies inside that) and every vertex is on
+// the parent's surface from 0.725 (its outer edge lies past that). The main camera's, so the shadow pass draws the same ground
+uniform float morph_on = 0.0;
+
 void vertex() {
+	if (morph_on > 0.5 && CUSTOM3.y > 0.0) {
+		vec3 wv = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 ce = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
+		float ring_e = 256.0 * CUSTOM3.y;
+		float dc = max(abs(wv.x - ce.x), abs(wv.z - ce.z));
+		VERTEX.y += CUSTOM3.x * smoothstep(0.655 * ring_e, 0.725 * ring_e, dc);
+	}
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_c = COLOR;
 	v_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -295,6 +335,80 @@ vec2 forest_tilt = vec2(0.0);
 			shade *= mix(0.80 + 0.20 * part, 1.0, smoothstep(250.0, 900.0, ed));
 			rockc *= mix(1.0, shade, strata_k * smoothstep(0.15, 0.6, max(rocky, steep)));
 		}
+		if (opal_on > 0.5) {
+			vec3 ps0 = vec3(v_w.x + noise_off.x, v_w.y, v_w.z + noise_off.y);
+			vec2 muv = (ps0.xz - opal_box.xy) / (opal_box.zw - opal_box.xy);
+			vec3 ps = ps0 / opal_scale;
+			float ow = 0.0;
+			if (muv.x > 0.0 && muv.x < 1.0 && muv.y > 0.0 && muv.y < 1.0) {
+				float od = (texture(opal_mask, muv).r * 255.0 - 128.0) * 16.0;
+				ow = 1.0 - smoothstep(-opal_band, opal_band, od);
+			}
+			float face = smoothstep(0.15, 0.6, max(rocky, steep));
+			if (ow * face > 0.002) {
+				float fire = smoothstep(opal_fire.x, opal_fire.y, ps0.x);
+				float dip_y = ps.y + 0.014 * (0.56 * ps.x - 0.82 * ps.z)
+					+ (vn(ps.xz * 0.0075 + vec2(7.9, 1.3)) - 0.5) * 14.0
+					+ (vn(ps.xz * 0.034 + vec2(3.3, 8.3)) - 0.5) * 2.8;
+				float b_idx = fract(dip_y * 0.046 + vn(vec2(dip_y * 0.085, 4.3)) * 0.38);
+				float fine_lam = 0.84 + 0.32 * vn(vec2(dip_y * 0.74, 8.1));
+				vec3 c_ignim = mix(vec3(0.45, 0.35, 0.24), vec3(0.48, 0.19, 0.095), fire);
+				vec3 c_tuff = mix(vec3(0.63, 0.56, 0.45), vec3(0.62, 0.43, 0.23), fire);
+				vec3 c_ochre = mix(vec3(0.44, 0.24, 0.11), vec3(0.54, 0.27, 0.13), fire);
+				vec3 c_iron = vec3(0.15, 0.078, 0.048);
+				vec3 c_bas = vec3(0.062, 0.066, 0.082);
+				vec3 c_potch = mix(vec3(0.56, 0.62, 0.68), vec3(0.66, 0.58, 0.50), fire);
+				vec3 sc_o = mix(c_ignim, c_tuff, smoothstep(0.06, 0.22, b_idx));
+				sc_o = mix(sc_o, c_ochre, smoothstep(0.24, 0.40, b_idx));
+				sc_o = mix(sc_o, c_bas, smoothstep(0.42, 0.53, b_idx));
+				sc_o = mix(sc_o, c_potch, smoothstep(0.55, 0.63, b_idx));
+				sc_o = mix(sc_o, c_iron, smoothstep(0.66, 0.78, b_idx));
+				sc_o = mix(sc_o, c_ignim, smoothstep(0.82, 0.96, b_idx));
+				float lies_phase = dip_y * 0.52 + vn(ps.xz * 0.055 + dip_y * 0.04) * 3.4;
+				float lies_ring = smoothstep(0.58, 0.92, sin(lies_phase * 3.14159) * 0.5 + 0.5) * smoothstep(0.32, 0.72, steep)
+					* (1.0 - smoothstep(400.0, 1400.0, length(v_w - INV_VIEW_MATRIX[3].xyz)));
+				sc_o = mix(sc_o * fine_lam, c_iron * 0.85, lies_ring * 0.38);
+				// the texture's grain kept (its luminance about the library's mid grey)
+				float gl = clamp(rgrain, 0.6, 1.4);
+				vec3 oc = sc_o * gl;
+				// the lenses: two scales of paleo-water-table horizons, each a seam in a dark selvage; their play of colour by
+				// the view and a broad and a pin field
+				float ed_o = length(v_w - INV_VIEW_MATRIX[3].xyz);
+				float h1 = floor(dip_y * 0.062 + 0.25);
+				float cy1 = abs(fract(dip_y * 0.062 + 0.25) - 0.5) * 2.0;
+				float l1 = smoothstep(0.28, 0.68, vn(ps.xz * 0.015 + vec2(h1 * 4.1, h1 * 1.7)));
+				float s1 = (1.0 - smoothstep(0.035 * l1, 0.135 * l1 + 0.012, cy1)) * step(0.04, l1);
+				float r1 = (1.0 - smoothstep(0.11 * l1, 0.26 * l1 + 0.02, cy1)) * step(0.04, l1);
+				float h2 = floor(dip_y * 0.175 + 0.61);
+				float cy2 = abs(fract(dip_y * 0.175 + 0.61) - 0.5) * 2.0;
+				float l2 = smoothstep(0.40, 0.76, vn(ps.xz * 0.038 + vec2(h2 * 2.9, -h2 * 3.3)));
+				float nearf = 1.0 - smoothstep(220.0, 680.0, ed_o);
+				float s2 = (1.0 - smoothstep(0.03 * l2, 0.12 * l2 + 0.01, cy2)) * step(0.05, l2) * nearf;
+				float r2 = (1.0 - smoothstep(0.10 * l2, 0.24 * l2 + 0.02, cy2)) * step(0.05, l2) * nearf;
+				float snowk = clamp(snow, 0.0, 1.0);
+				oc = mix(oc, vec3(0.052, 0.034, 0.028), clamp(max(r1, r2), 0.0, 1.0) * 0.76 * (1.0 - snowk));
+				float opw = clamp(max(s1, s2) * smoothstep(0.14, 0.36, steep) * (1.0 - snowk), 0.0, 1.0);
+				if (opw > 0.005) {
+					vec3 ve = normalize(INV_VIEW_MATRIX[3].xyz - v_w);
+					float fres = 1.0 - clamp(dot(normalize(v_n), ve), 0.0, 1.0);
+					float db = vn(ps.xz * 0.28 + vec2(ps.y * 0.35, 2.7));
+					float dp = vn(ps.xz * 1.45 + vec2(-ps.y * 1.15, 6.3));
+					float cyc = fract(fres * 1.65 + db * 1.45 + dp * 0.72 + dip_y * 0.09);
+					vec3 oa = mix(vec3(0.03, 0.80, 0.96), vec3(0.04, 0.84, 0.74), fire);
+					vec3 ob = mix(vec3(0.03, 0.26, 0.94), vec3(0.98, 0.34, 0.06), fire);
+					vec3 occ = mix(vec3(0.04, 0.88, 0.50), vec3(0.98, 0.76, 0.10), fire);
+					vec3 od2 = mix(vec3(0.38, 0.18, 0.92), vec3(0.06, 0.42, 0.94), fire);
+					vec3 play = mix(oa, ob, smoothstep(0.05, 0.30, cyc));
+					play = mix(play, occ, smoothstep(0.34, 0.58, cyc));
+					play = mix(play, od2, smoothstep(0.62, 0.84, cyc));
+					play = mix(play, oa, smoothstep(0.86, 0.99, cyc));
+					float flash = 0.72 + 0.52 * smoothstep(0.32, 0.82, dp * 0.6 + db * 0.4) + 0.28 * fres;
+					vec3 potch = mix(vec3(0.14, 0.34, 0.48), vec3(0.18, 0.10, 0.08), fire);
+					oc = mix(oc, mix(potch, play * flash, 0.82), opw * 0.92);
+				}
+				rockc = mix(rockc, oc, ow * face);
+			}
+		}
 		float cover = smoothstep(-4.0, 5.0, temp) * smoothstep(250.0, 700.0, rain);
 		float bare = 1.0 - cover;
 		// THE PUNA: the tussocks' gold and straw in patches (a 125 m and a 20 m field), the dark soil and rubble between the
@@ -386,7 +500,11 @@ vec2 forest_tilt = vec2(0.0);
 								shd = max(shd, step(hsh(c + vec2(47.0, 29.0)), bden) * smoothstep(1.1, 0.8, dn));
 							}
 						}
-						vec3 bc = mix(vec3(0.030, 0.056, 0.022), vec3(0.052, 0.066, 0.026), hsh(ci + vec2(9.0, 9.0)));
+						// three families of shrub (xanadu/xa_bushes.gd bush_colour, the same): deep olive, blue-green, yellow-green
+						float bfam = hsh(ci + vec2(13.0, 57.0));
+						vec3 bca = bfam > 0.8 ? vec3(0.060, 0.080, 0.022) : (bfam > 0.5 ? vec3(0.030, 0.066, 0.046) : vec3(0.040, 0.072, 0.028));
+						vec3 bcb = bfam > 0.8 ? vec3(0.090, 0.098, 0.030) : (bfam > 0.5 ? vec3(0.046, 0.080, 0.058) : vec3(0.066, 0.084, 0.034));
+						vec3 bc = mix(bca, bcb, hsh(ci + vec2(9.0, 9.0)));
 						alb = mix(alb, alb * 0.55, shd * (1.0 - bush) * caa * sw);
 						alb = mix(alb, bc * mix(0.7, 1.3, sqrt(dome)), bush * caa * sw);
 						alb = mix(alb, alb * (1.0 - 0.45 * bden), (1.0 - caa) * sw);   // a far pixel: the bushes' and their shadows' mean
@@ -606,6 +724,13 @@ vec2 forest_tilt = vec2(0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ROUGHNESS = mix(clamp(mix(0.92, nr.b, 0.6) - wet * wet_gloss, 0.3, 1.0), 1.0, forest_k);
 	SPECULAR = mix(0.35, 0.15, forest_k);
+	if (temp_overlay > 0.5) {
+		float t_air = site_temp - lapse * (v_w.y - site_h) + temp_shift;
+		float d5 = abs(fract(t_air / 5.0 + 0.5) - 0.5) * 5.0;          // degC from the nearest 5
+		float w5 = max(fwidth(t_air), 1e-4);
+		float band = 1.0 - 0.45 * (1.0 - smoothstep(0.5 * w5, 1.5 * w5, d5));
+		ALBEDO = mix(ALBEDO, temp_ramp(t_air) * band * 0.6, 0.75);
+	}
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }
