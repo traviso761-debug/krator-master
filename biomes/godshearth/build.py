@@ -137,12 +137,29 @@ SIDE=None if '--inline-packs' in sys.argv else {}
 _pjg=os.path.join(GEY,'tex','pack.json')
 with open(_pjg,encoding='utf-8') as _fh: _famg=sorted(_json.load(_fh).get('families',{})) if os.path.isfile(_pjg) else []
 _stx=[f for f in _famg if f.startswith('st.') and f not in SJ.get('tex',[])]
+_pjh=os.path.join(HERE,'tex','pack.json')
 VIRTUAL={'44-host-matlib-pack.js':_mp.fragment(GEY,'geyser',exclude=_stx,side=SIDE),khost.EDITS_JS:khost.edits_js(HERE,'godshearth-'+STATION)}
+if os.path.isfile(_pjh):
+    VIRTUAL['44b-host-matlib-godshearth.js']=_mp.fragment(HERE,'godshearth',side=SIDE)
 # THE MODEL round the site (model_site.py, read at build time from tools/scale-model/model/data): the vent records (5.1 edit 2) in the page's metres and the
 # heights over +-112 km at 2 km cells, as GH_MODEL (44r: before the site, 44s, which reads them). The far field and the caldera's walls are the model's
 import model_site as _ms
 _px,_py=SJ['site']
-VIRTUAL['44r-host-model.js']='\n// the scale model round this station (model_site.py, build time)\nconst GH_MODEL='+_json.dumps(_ms.site(_px,_py),separators=(',',':'))+';\n'
+VIRTUAL['44r-host-model.js']='\n// the scale model round this station (model_site.py, build time)\nconst GH_STATION='+_json.dumps(STATION)+';\nconst GH_MODEL='+_json.dumps(_ms.site(_px,_py),separators=(',',':'))+';\n'
+# THE FAUNA (kits/fauna read in place + biomes/godshearth/fauna-godshearth.js spliced into the KratorFauna closure before krator-fauna-runtime.js,
+# so endemic God's Hearth hexapods live in KratorFauna without touching kits/fauna/*)
+sys.path.insert(0,J('kits','fauna'))
+import fauna_bundle as _fb
+_gh_fauna_js=open(os.path.join(HERE,'fauna-godshearth.js'),encoding='utf-8').read()
+_fa_fs=_fb.files(['hyperjungle','wild'])
+_fa_body=''.join('/* ---- kits/fauna/%s ---- */\n%s\n'%(f,_fb.read(f)) for f in _fa_fs[:-1])
+_fa_body+='/* ---- biomes/godshearth/fauna-godshearth.js ---- */\n'+_gh_fauna_js+'\n'
+_fa_body+='/* ---- the packed detail maps (tex/) ---- */\n'+_fb.textures(False)
+_fa_body+='/* ---- the packed baked models ---- */\nconst FA_MODELS = null;\n'
+_fa_body+='/* ---- kits/fauna/%s ---- */\n%s\n'%(_fa_fs[-1],_fb.read(_fa_fs[-1]))
+VIRTUAL['86f-host-fauna-bundle.js']=_fb.safe('/* kits/fauna + godshearth endemic fauna bundle */\nvar KratorFauna = (function () {\n%s\nreturn KratorFaunaAPI;\n})();\n'%_fa_body)
+PATH.setdefault('86g-fauna-lands.js',J('kits','fauna','fauna-lands.js'))
+PATH.setdefault('86h-fauna-lands-host.js',J('kits','fauna','fauna-lands-host.js'))
 # THE NEIGHBOURS' KITS read in place (the geyser kit's lines): station.json "kin": {"<kit>": [[fragments], "<API>", [pack families kept]]}; each kit's
 # fragments slot after the host stage (45, 47) and before the geyser kit (50), in their own registry, closed by a one-line kitEnd
 NEIGH={k:tuple(v) for k,v in SJ.get('kin',{}).items()}

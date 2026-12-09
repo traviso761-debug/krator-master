@@ -44,7 +44,7 @@ python settlements/theodiga/theodiga_blueprint.py --export --scale 0.7
 python settlements/theodiga/world/bake_arc.py
 ```
 ```powershell
-& $godot --headless --path godot --script res://tools/theodiga_town_ground.gd '--' --drawn --no-flora --no-grass --no-life
+& $godot --headless --path godot --script res://tools/theodiga_town_ground.gd '--' --drawn --no-flora --no-grass --no-life --no-dam-town
 ```
 ```powershell
 node settlements/theodiga/world/lay_town.js
@@ -62,8 +62,18 @@ Tests: `node settlements/theodiga/world/test-th-arc-world.js` (the plan at 0.7 a
 `'--' --drawn --no-flora --no-grass --no-life`); the town: `node settlements/theodiga/world/test-th-town-world.js` (the laid
 records) and `res://tests/xa_theodiga_town_test.gd` (drawn from the kits, seated, collided, walked).
 
+## When the sphere's ground changes (a new bake, a new foot or lake, a new scale)
+
+The town is laid on the ground, so it is re-laid with the ground. In order: rebake the ground (the command above, with
+`--no-dam-town`, or the exit hangs), then `node settlements/theodiga/world/lay_town.js --search-census` and set `PLACE` to a
+placement that keeps every quarter within 35%, then `lay_town.js` and `test-th-town-world.js`, then the Godot tests. The
+dam, the levels and the crest terrace are in the dam's frame (the foot, the axis, the river's way), so they follow the dam;
+check the terrace's floor and ease in `xanadu_dam_test`. The terrace's u and w bounds are page metres x DAM_S and hold while
+DAM_S does.
+
 ## Not done yet
 
-- The crest terrace (waits on xs01's cut), the descent from the bench, the salvage yards and silt fields on the gorge
+- The crest terrace is cut (`xa_region_ground.gd` `set_theodiga_terrace`); Gate Square, the Warden's House and the hostels are
+  not yet moved onto it. The descent from the bench, the salvage yards and silt fields on the gorge
   floor, and the table entry's seat (`../KNOWN_ISSUES.md`, "The Godot port").
 - The gallery's six units without a core have no stair: they are reached by their own doors at each level.

@@ -17,9 +17,11 @@ const PATH := "res://data/theodiga/dam/world.json"
 ## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
 ## foot follows), and the page's lake this far
 ## over the reservoir's laguna (the two planes meet at the page's canyon's upstream end: the page's on top, never co-planar)
-const AXIS_SPHERE := Vector2(-231127.0, -63303.0)
+## (in the 1:20 world since 2026-12-08: the 1:30 point -231127, -63303 carried through the real ground)
+const AXIS_SPHERE := Vector2(-228908.0, -62151.0)
 const LAKE := XaRegion.THEO_LEVEL
 const PAGE_OVER := 0.2
+const PAGE_CREST := 400.0             # the page's crest over its foot (77-dam.js H; TH_ARC_FRAME h = 280 at DAM_S)
 ## the reservoir's box (scene frame): Lake Theodiga's outline's (until 2026-12-08 the Ālph's arm from Lake Erehwon's last rows,
 ## x 4672, at Erehwon's level: one straight sheet over the basin)
 ## ONE WATER (the owner, 2026-12-08: "parity/continuity between the model's water and the lake water"): the page's own lake at the
@@ -104,6 +106,8 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 		return null
 	var D: Dictionary = region.call("set_dam", s["c"], s["way"], float(s["foot"]))
 	region.call("add_laguna", "xd.theodiga.reservoir", LAKE, reservoir_box(D), [D["c"], D["d"], D["n"], lake_edge()])
+	# the crest terrace (A+: Gate Square, the Warden's House, the hostels) cut at the crest's level beside its east end
+	region.call("set_theodiga_terrace", float(s["foot"]) + PAGE_CREST * XaRegion.DAM_S)
 	if not FileAccess.file_exists(PATH):
 		push_warning("xa_dam: no export at %s (openworld/xanadu-sphere/tools/theodiga-export.js)" % PATH)
 		return null

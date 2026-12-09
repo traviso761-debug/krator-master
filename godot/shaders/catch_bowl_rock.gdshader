@@ -35,7 +35,7 @@ uniform float varnish_strength = 0.60;
 uniform vec4 weather_amt = vec4(1.0, 0.85, 0.65, 0.55);
 uniform bool crease_uv2 = false;
 uniform float edge_bevel = 0.11;
-uniform float opal_vein_mode = 0.0; // 0 = off, 1 = Opal-Rhyolite / Queensland Boulder-Opal, 2 = Fire-Opal Canyon Tuff
+uniform float opal_vein_mode = 0.0; // 0 = off, 1 = Opal-Rhyolite, 2 = Fire-Opal Canyon Tuff, 3 = God's Hearth Obsidian-Pancake & Pele's-Amber Tibasalt
 
 varying vec3 v_wpos;
 varying vec3 v_cam_rel;
@@ -251,9 +251,40 @@ void fragment() {
 		spec = mix(spec, 0.34, varn * 0.55);
 	}
 
-	// --- 4. OPAL VALLEY BOULDER-OPAL LIESEGANG RINGS, PALEO-WATER-TABLE LENSES & PLAY-OF-COLOR VEINS
+	// --- 4. OPAL VALLEY BOULDER-OPAL VEINS (`1..2`) & GOD'S HEARTH OBSIDIAN-PANCAKE / PELE'S-AMBER TIBASALT (`3`)
 	float opal_gem_w = 0.0;
-	if (opal_vein_mode > 0.5 && mid_str > 0.02) {
+	if (opal_vein_mode > 2.5 && mid_str > 0.02) {
+		float host_sel = km_n(vec3(wp_exact / 8.5, 83.0));
+		float dip_gh = lp.y + 0.018 * lp.x + 0.015 * lp.z + (km_n(vec3(lp.xz / 12.0, 89.0)) - 0.5) * 1.9;
+		if (family_mode == 1 || family_mode == 2) {
+			// Stratified tibasalt cliff ribs interleaved with blazing Pele's-Amber orange glass-bead horizons
+			c = mix(c, vec3(0.045, 0.046, 0.058), 0.62 * mid_str);
+			float cyc_a = abs(fract(dip_gh * 0.36 + 0.21) - 0.5) * 2.0;
+			float lens_a = smoothstep(0.20, 0.64, km_n(vec3(lp.xz / 10.0, floor(dip_gh * 0.36 + 0.21) * 2.7 + 97.0)));
+			float amb_w = (1.0 - smoothstep(0.05 * lens_a, 0.19 * lens_a + 0.015, cyc_a)) * step(0.05, lens_a) * steep;
+			vec3 amb_col = mix(vec3(0.76, 0.24, 0.03), vec3(1.02, 0.56, 0.09), km_n(vec3(lp * 2.4 + 13.0)));
+			c = mix(c, amb_col, amb_w * 0.90);
+			opal_gem_w = amb_w * 0.82;
+		} else if (family_mode == 0) {
+			if (host_sel > 0.36) {
+				// Vitreous flow-banded `obsidian-pancake` coulee crags (conchoidal black volcanic glass + mahogany flow swirls)
+				float flow_n = km_n(vec3(lp.xz / 2.2, lp.y / 0.85 + 19.3)) * 0.65 + km_n(vec3(lp / 0.65 + 31.1)) * 0.35;
+				float band_m = smoothstep(0.42, 0.76, sin(dip_gh * 2.6 + flow_n * 5.2) * 0.5 + 0.5);
+				vec3 obs_c = mix(vec3(0.022, 0.020, 0.026), vec3(0.26, 0.090, 0.038), band_m * 0.68);
+				vec3 v_dir_g = rk_safe_n(-v_cam_rel, wn);
+				float fres_g = pow(1.0 - clamp(dot(wn, v_dir_g), 0.0, 1.0), 3.0);
+				obs_c += vec3(0.10, 0.12, 0.15) * fres_g;
+				c = mix(c, obs_c, 0.88 * mid_str);
+				opal_gem_w = 0.86 * mid_str;
+			} else {
+				// Hydrothermal sulfur-and-iron encrusted solfatara boulder
+				float sulf_n = smoothstep(0.48, 0.80, km_n(vec3(lp / 1.15 + 41.7)));
+				c = mix(c, vec3(0.84, 0.72, 0.14), sulf_n * 0.65 * near_str);
+			}
+		}
+		rough = mix(rough, 0.16, opal_gem_w);
+		spec = mix(spec, 0.72, opal_gem_w);
+	} else if (opal_vein_mode > 0.5 && mid_str > 0.02) {
 		bool is_fire_op = (opal_vein_mode > 1.5);
 		float host_sel = km_n(vec3(wp_exact / 7.5, 71.0));
 		float dip_op = lp.y + 0.022 * lp.x - 0.018 * lp.z + (km_n(vec3(lp.xz / 14.0, 73.0)) - 0.5) * 2.2;
