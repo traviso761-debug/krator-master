@@ -222,7 +222,15 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 
 
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
-	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
+	var in_block := not dam.is_empty() and _in_dam_block(x, z)
+	var in_dam := not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z))
+	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
+	# passed -566..-544, a 6 m/m step 250 m above the dam. Past the block's ends, in the dam's box, the fill is laid on the ground
+	# before the dam's cut: laid after it, the cut easing out up the gorge passed through the gate and the fill stood 20 m up in
+	# 10 m, 480 m above the block's upstream end)
+	if fill_on and not in_block and in_dam:
+		h = theo_fill_h(x, z, h)
+	if in_dam:
 		h = dam_h(x, z, h)
 	if not terrace.is_empty():
 		h = terrace_h(x, z, h)
@@ -230,10 +238,7 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 		h = step_h(S, x, z, h)
 	for B: Dictionary in basins:
 		h = minf(h, basin_h(B, x, z))
-	var in_block := not dam.is_empty() and _in_dam_block(x, z)
-	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
-	# passed -566..-544, a 6 m/m step 250 m above the dam)
-	if fill_on and not in_block:
+	if fill_on and not in_block and not in_dam:
 		h = theo_fill_h(x, z, h)
 	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
 	if lake_carves.size() > 0 and not in_block:

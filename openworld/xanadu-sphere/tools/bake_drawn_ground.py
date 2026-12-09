@@ -1884,7 +1884,14 @@ def _stage_shores(D, k, W):
     D._south_rim(paths=paths)
     D._cap_rim_slopes(floor=TF)
     D._abora_caldera()          # last: no valley or shore pass reaches into the crater after it
-    del TF
+    # the channels cut again, the channel only (river_d within a cell of the bed): the passes after _banks (the shores, the
+    # rim, the drains) stood the ground up to 3 m over two rivers' recorded beds (Barāiṭ Ḍrāi's head, Keb Riwā's flats;
+    # tests/xanadu_open_test.gd "water falls all the way down"); the banks' cones again everywhere would lower the benches
+    H1 = D.H.copy()
+    D._banks()
+    D.H = np.where(D.river_d < RIVER_HALF + TCELL, D.H, H1)
+    print('  the channels cut again: %d cells lowered, up to %.1f m' % (int((D.H < H1 - 0.01).sum()), float((H1 - D.H).max())), flush=True)
+    del H1, TF
     return D, trails, paths
 
 
