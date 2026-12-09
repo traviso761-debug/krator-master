@@ -9,7 +9,7 @@ const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const XsLakeFlora := preload("res://xsphere/xs_lake_flora.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
-const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
+const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaSceneBase := preload("res://xanadu/xa_scene_base.gd")
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
@@ -478,13 +478,7 @@ func _foot_y(x: float, z: float, ry: float, w: float, d: float) -> float:
 ## entry <key>~<tag>, kits/xanadu/mod-menu.json) and v, its kit, its turn and its floor over the lake. Empty when the town has
 ## none (Grēt-Āil keeps the procedural layout below).
 func _page_lots() -> Array:
-	var out: Array = []
-	for L_v: Variant in (current_town.get("lots", []) as Array):
-		var L: Dictionary = (L_v as Dictionary).duplicate()
-		L["y"] = LAKE_LVL + float(L.get("y", 0.0))
-		if L.has("base"):
-			L["base"] = LAKE_LVL + float(L["base"])
-		out.append(L)
+	var out: Array = XsLakeTownBuild.page_lots(current_town)
 	stats["page_lots"] = out.size()
 	return out
 
@@ -612,85 +606,33 @@ func _build_town_architecture() -> void:
 	var lots := _plan_town_lots()
 	# the lake towns' own pack (the fixed pieces they use, the modular menu with its option entries, the Orders' temples:
 	# tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits, git-ignored) when it is there, else Erewhon's
-	var kdir := LAKE_KIT_DIR if FileAccess.file_exists(LAKE_KIT_DIR + "/xanadu.glb.json") else KIT_DIR
+	var kdir := XsLakeTownBuild.kit_dir()
 	stats["kit_dir"] = kdir
 	# one city for every page-laid town (the lake pack is 0.5 GB: parsed once, not once a town), its protos every town's lots';
 	# a procedural town (Grēt-Āil) takes a city of its own
 	var paged := bool(stats.get("page_lots", 0))
 	var city: KratorMultikitCity = town_city if (paged and town_city != null and town_city.kit_dir == kdir and _city_paged) else null
-	var kits_needed := {}
 	if city == null:
-		city = KratorMultikitCity.new(kdir, "xanadu")
 		_city_paged = paged
 		var every: Array = lots
 		if paged:
 			every = []
 			for t_v: Variant in towns_by_key.values():
 				every.append_array((t_v as Dictionary).get("lots", []) as Array)
-		for L_v: Variant in every:
-			var L: Dictionary = L_v
-			var kit := str(L["kit"])
-			city.only_protos["%s:%s#%d" % [kit, str(L["key"]), int(L["v"])]] = true
-			kits_needed[kit] = true
-		for kid_v: Variant in kits_needed.keys():
-			city.ensure_kit(str(kid_v))
+		city = XsLakeTownBuild.new_city(kdir, every)
 	town_city = city
 	town_lots = lots
-
-	var city_root := city.build_plan({"lots": lots}, {})
-	city_root.name = "Buildings"
-	town_root.add_child(city_root)
-	var rep: Dictionary = city_root.get_meta("report", {})
-	stats["lots_placed"] = int(rep.get("standing_lots", 0))
-	stats["massing_lots"] = int(rep.get("massing_lots", 0))
-	stats["kit_lots"] = stats["lots_placed"] - stats["massing_lots"]
-
-	# Volumetric BoxShape3D colliders per building
-	var body := StaticBody3D.new()
-	body.name = "TownColliders"
-	town_root.add_child(body)
-	for L_v: Variant in lots:
-		var L2: Dictionary = L_v
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = Vector3(float(L2["w"]) * 0.9, float(L2["h"]), float(L2["d"]) * 0.9)
-		cs.shape = bs
-		cs.transform = Transform3D(Basis(Vector3.UP, float(L2["ry"])), Vector3(float(L2["x"]), float(L2["y"]) + float(L2["h"]) * 0.5, float(L2["z"])))
-		body.add_child(cs)
-		stats["box_colliders"] += 1
-
-	# the plinths: a house on the slope (its base at its highest corner) on coursed stone down to the ground (xsphere/xs_lake_plinths.gd)
-	var pl: Dictionary = XsLakePlinths.build(lots, Callable(self, "height_at"), XaPbrMaterials.get_palette()["rubble_limewash"] as Material)   # limewashed rubble: a Tibetan house's whitewashed stone base (Weaver's shots, 2026-12-09; slate read as a dark box)
-	if pl["mesh"] != null:
-		town_root.add_child(pl["mesh"] as Node)
-		town_root.add_child(pl["body"] as Node)
-	stats["plinths"] = int(pl["n"])
-	stats["plinth_max_drop"] = snappedf(float(pl["max_drop"]), 0.1)
+	# the buildings, their colliders and plinths: the lake towns' one builder (xsphere/xs_lake_town_build.gd), as the open world's
+	var st: Dictionary = XsLakeTownBuild.build_buildings(town_root, lots, city, Callable(self, "height_at"))
+	for k: String in st.keys():
+		stats[k] = st[k]
 
 
 
 ## the page's ways (settlements/xanadu-lake: the shore road, the side roads up the slope, the lanes along each bench), draped
-## on the page's ground in packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar) through a ground
-## adapter on this scene's height_at
-class _LakeGround extends RefCounted:
-	var host: Node = null
-	var meta := {}
-	func height_at(x: float, z: float) -> float:
-		return float(host.call("height_at", x, z))
-
-
+## on the page's ground in packed earth (xsphere/xs_lake_town_build.gd: EsTown.build_streets on this scene's height_at)
 func _build_page_ways() -> void:
-	var ways: Array = current_town.get("ways", []) as Array
-	if ways.is_empty():
-		return
-	var g := _LakeGround.new()
-	g.host = self
-	var es: RefCounted = EsTown.new()
-	es.set("repo_root", ProjectSettings.globalize_path("res://").path_join("..").simplify_path())
-	es.set("ground", g)
-	es.set("laid", {"ways": ways})
-	es.call("build_streets", town_root)
-	stats["street_strips"] = int((es.get("stats") as Dictionary).get("street_strips", 0))
+	stats["street_strips"] = XsLakeTownBuild.build_ways(town_root, current_town.get("ways", []) as Array, Callable(self, "height_at"))
 func _build_azure_dream_monastery() -> void:
 	# Grēt-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
 	var hx := 0.0

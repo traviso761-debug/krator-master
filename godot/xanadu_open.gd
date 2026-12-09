@@ -24,6 +24,7 @@ const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
 const XaBushes := preload("res://xanadu/xa_bushes.gd")
 const XaDam := preload("res://xanadu/xa_dam.gd")
+const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -62,6 +63,7 @@ var towns_table: Array = []            # towns.json's records, each with "sx", "
 var _cli_start := ""
 var _settle_ms := 0
 var drawn := false                     # --drawn: the drawn world's bake
+var lake_towns: RefCounted = null      # the lake towns' mount (xsphere/xs_lake_towns_mount.gd)
 
 
 func _settlement_polity_id() -> String:
@@ -179,6 +181,9 @@ func _setup_life() -> void:
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
+		# the lake towns' lots and ways kept clear of the plants and the sward (into their trail bins)
+		if lake_towns != null:
+			lake_towns.call("keep_plants", flora)
 		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, the towns' cores and the trails kept bare), in
 		# the scene's frame under the anchor as the plants are. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
@@ -318,6 +323,12 @@ func _setup_world() -> void:
 		region.call("carve_rivers")
 		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / 7, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
 	_load_towns()
+	# THE LAKE TOWNS (xsphere/xs_lake_towns_mount.gd): each fitted to this world's ground, its page ground cut in before the
+	# first chunks; built on a worker as the eye comes near. --no-lake-towns
+	if not OS.get_cmdline_user_args().has("--no-lake-towns"):
+		lake_towns = XsLakeTownsMount.new()
+		lake_towns.call("setup", region, anchor, towns_table, "drawn" if drawn else "xs01")
+		metrics["lake_towns"] = lake_towns.get("stats")
 	if drawn:
 		_build_trails()
 	# the first look: the origin at the start, the rings round it built before the scene is shown
@@ -699,6 +710,9 @@ func _process(dt: float) -> void:
 	_wind_water()
 	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
 	XaDam.update_town(anchor, cam.global_position)
+	# the lake towns: mounted from the town table on a worker (xsphere/xs_lake_towns_mount.gd)
+	if lake_towns != null:
+		lake_towns.call("update", cam.global_position)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -795,6 +809,21 @@ func _next_batch_job() -> void:
 			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
 			if dw.has_meta("town_mount"):
 				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
+		# "lake_town": "<key>": eye, at and walk_pos in that lake town's frame (towns.json's, xanadu_lake_town.gd's: the lake toward
+		# -z, its heights absolute), turned into the scene frame by its mount (xsphere/xs_lake_towns_mount.gd)
+		if j.has("lake_town") and lake_towns != null:
+			var LT: Dictionary = lake_towns.call("town_of", str(j["lake_town"]))
+			if not LT.is_empty():
+				var lx: Transform3D = LT["xf"]
+				for key: String in ["eye", "at"]:
+					if j.has(key):
+						var q: Array = j[key]
+						var s3: Vector3 = lx * Vector3(float(q[0]), float(q[1]), float(q[2]))
+						j[key] = [s3.x, s3.y, s3.z]
+				if j.has("walk_pos"):
+					var w2: Array = j["walk_pos"]
+					var s2: Vector3 = lx * Vector3(float(w2[0]), 0.0, float(w2[1]))
+					j["walk_pos"] = [s2.x, s2.z]
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():
@@ -839,6 +868,9 @@ func _next_batch_job() -> void:
 		((hui as Object).get("show_pill") as Control).visible = false
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
+	# a shot's jump: the lake towns within their mount_r of the eye built at once (the worker is for the camera's approach)
+	if lake_towns != null:
+		lake_towns.call("mount_now", "", cam.global_position)
 	if flora != null:
 		# the plants round the new eye stand before the frames are counted
 		flora.call("settle")

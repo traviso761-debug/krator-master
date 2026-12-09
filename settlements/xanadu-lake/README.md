@@ -95,6 +95,15 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
 - **The town cut.** In the open world each town fitted so lays the page's own ground round its lots and ways, eased into xs01's
   over 250 m (`godot/xsphere/xs_lake_mount.gd` cut_records, `xa_region_ground.gd` set_town_cuts): the ground under every lot is
   the page's to the millimetre, and the rim meets xs01's exactly.
+- **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
+  `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
+  in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
+  `xanadu_lake_town.gd` runs too) on a worker at the table's `mount_r`, dropped past `drop_r`. The 0.5 GB pack takes 110-140 s
+  to parse, so it is parsed on the worker from 2.5 x `mount_r` on; the town then builds in about a second. Shot jobs take
+  `"lake_town": "<key>"` to give eye, at and walk_pos in the town's frame. Test: `tests/xs_lake_towns_mount_test.gd` (`--sphere`
+  for xs01's). On the drawn world only Weaver is fitted so far: the other towns' profile layouts fail the site checks there
+  (2026-12-09), and eleven overlap a neighbour at the drawn points' 1.1 km spacing. Not yet in the open world: the scene's
+  craft, crowd and garden placer (`xs_lake_flora.gd`; the world's plants plant the ring round each town instead).
 - **Not fitted.** Cocoa (Milk-Pāradāis) and Net stand on 833 m and 1,074 m of xs01's ground with no water by their pins: they keep
   the region's fit and get no cut until the table re-pins them. Orchard (Sīdarn-Kabhar) is fitted and cut, but its plan's bearing
   (90) and one cross-shore profile cannot hold both xs01's ridge on its west and an inlet on its east: its page ground drops 200 m
