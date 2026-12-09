@@ -4,9 +4,9 @@
   "format": "krator-theodiga-town-ground",
   "frame": "the dam's at scale 1: x east across the span from the axis, z downstream, y up from the foot",
   "from": "godot/tools/theodiga_town_ground.gd",
-  "hi": 628.316794935377,
+  "hi": 724.132202519946,
   "lake": 200.890024414063,
-  "lo": -0.99627685546875,
+  "lo": -0.99658203125,
   "nx": 526,
   "nz": 501,
   "site": [

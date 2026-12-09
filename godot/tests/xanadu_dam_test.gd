@@ -425,7 +425,8 @@ func _process(_dt: float) -> bool:
 	var tf_off := 0.0
 	var tf_n := 0
 	var tf_raw_over := 0
-	var t_steep := 0.0
+	var t_steep := -INF
+	var t_where := ""
 	for iu in range(0, 9):
 		for iw in range(0, 7):
 			var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
@@ -457,12 +458,28 @@ func _process(_dt: float) -> bool:
 			var b2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * (st + 1) * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * (st + 1) * 8.0)
 			var ha := float(region.call("height_at", a2.x, a2.y))
 			var hb := float(region.call("height_at", b2.x, b2.y))
-			# (not where the ground falls to the reservoir or the river: the cut is cut only, its slope is the climb back up)
-			if ha >= crest_y - 1.0:
-				t_steep = maxf(t_steep, absf(hb - ha) / 8.0)
+			# only where the cut changed the ground (the drawn walls past it keep their own slope: the ease is what is checked)
+			var trk: Dictionary = region.get("terrace")
+			region.set("terrace", {})
+			var ra := float(region.call("height_at", a2.x, a2.y))
+			var rb := float(region.call("height_at", b2.x, b2.y))
+			region.set("terrace", trk)
+			# the step the cut made, over 3 m/m and steeper than the drawn ground's own there (+0.5): the 1:20 abutment's
+			# slopes run over 3 m/m where the ease meets them, and the cut is not asked to be gentler than the hill it leaves
+			if (absf(ra - ha) > 0.5 or absf(rb - hb) > 0.5) and ha >= crest_y - 1.0:
+				var t_over := absf(hb - ha) / 8.0 - maxf(3.0, absf(rb - ra) / 8.0 + 0.5)
+				if t_over > t_steep:
+					t_steep = t_over
+					t_where = "side %d, u %.0f w %.0f, %.1f m out, cut %.1f m: %.2f m/m, the drawn %.2f" % [side, u2 + du2.x * st * 8.0, w2 + du2.y * st * 8.0, st * 8.0, ra - ha, absf(hb - ha) / 8.0, absf(rb - ra) / 8.0]
 	# the raw ground there (the dam's cut and the rest, the terrace off): over the floor, or the cut did nothing
 	var keep_tr: Dictionary = TR
 	region.set("terrace", {})
+	# the negative for the ease: cut sheer (no ease), the step from the floor's far edge to the drawn ground 8 m on
+	var sheer := 0.0
+	for iw in range(0, 7):
+		var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
+		var pe: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (XaRegion.TH_TERRACE_U1 + 8.0) + (D["d"] as Vector2) * ww
+		sheer = maxf(sheer, (float(region.call("height_at", pe.x, pe.y)) - crest_y) / 8.0 - 3.0)
 	for iu in range(0, 9):
 		var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
 		var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * 30.0
@@ -472,7 +489,9 @@ func _process(_dt: float) -> bool:
 	ok("the terrace's floor is level at the crest (within 0.5 m over u %.0f..%.0f, w %.0f..%.0f)" % [XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1],
 		tf_n == 63 and tf_off < 0.5, "worst %.2f m" % tf_off)
 	ok("  negative: without the cut the abutment stands over it", tf_raw_over >= 5, "%d of 9" % tf_raw_over)
-	ok("the terrace's cut eases out at no more than 3 m/m", t_steep <= 3.0, "steepest %.2f m/m" % t_steep)
+	ok("the terrace's cut eases out at no more than 3 m/m, or the drawn ground's own slope there + 0.5 (where it changed the ground)", t_steep <= 0.0,
+		"worst %.2f m/m over its limit at %s" % [t_steep, t_where])
+	ok("  negative: cut sheer at its far edge it would stand over the limit", sheer > 0.0, "%.1f m/m over 3" % sheer)
 	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
 	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
 	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it
