@@ -660,7 +660,7 @@ func _build_town_architecture() -> void:
 		stats["box_colliders"] += 1
 
 	# the plinths: a house on the slope (its base at its highest corner) on coursed stone down to the ground (xsphere/xs_lake_plinths.gd)
-	var pl: Dictionary = XsLakePlinths.build(lots, Callable(self, "height_at"), XaPbrMaterials.get_palette()["sandstone_ashlar"] as Material)
+	var pl: Dictionary = XsLakePlinths.build(lots, Callable(self, "height_at"), XaPbrMaterials.get_palette()["slate_wall"] as Material)   # dark coursed stone: a terrace wall under the house, not a pale pedestal (Weaver's shots, 2026-12-09)
 	if pl["mesh"] != null:
 		town_root.add_child(pl["mesh"] as Node)
 		town_root.add_child(pl["body"] as Node)

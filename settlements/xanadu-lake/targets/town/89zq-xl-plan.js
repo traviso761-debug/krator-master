@@ -58,6 +58,11 @@ XL.ATL=typeof XAT_LOTS!=='undefined'?XAT_LOTS:null;
 if(XL.ATL)Object.assign(XL.MOD_DIMS,XL.ATL.MOD_DIMS);
 XL.modKey=(S,c)=>S&&S.layout.atitlan&&XL.ATL?XL.ATL.MOD[c]:XL.MOD[c];
 XL.ATL_GAPS={harbour:[0,0],market:[0,0],residential:[0,0],industry:[0,.6]};
+/* an Atitlan town's courts (the owner, 2026-12-09, "pack the rows"): plots that may stand wall to wall (5 cm apart), the blocks'
+   middles filled on a 6 m lattice with no jitter and no yards; with the town's contour streets 28 m apart (its spec's rows) a
+   block is two rows back to back, each fronting its street, and the lattice only closes what is left. No turn (XL.TURN): a
+   row stands square to its street */
+XL.ATL_COURTS={margin:.05,setback:.6,infill:{step:6,jitter:0,yard:0,yardR:5,yardReach:22,dooryard:.6,reach:34}};
 /* the share of a town's poor and middling houses that keep its trade's yard (the rest are labourers, boatmen and shops) */
 XL.TRADE_SHARE=.5;
 /* the poor modular weight's factor: the small 10 m lot fits gaps a middling house does not, so frontage-courts draws more of them\n   than their share; this brings the towns' poor back to the spec's (test-xl-towns.js, within .12) */
@@ -230,7 +235,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
       metre) holds its households with a margin: the bench quarters the benches' strips, the stream's the column against the
       stream, the shore's the two lowest rows and the slope's the rows above, each nearest its anchor (the market's square,
       the temple, else the landing); the rest quarter (xlRest) what is left */
-   const tq=xlQuarterTargets(key),room=b=>{let n=0;k.SL.R.eachInPoly(b.poly,kk=>{if(k.SL.R.occ[kk]===k.OCC.FREE)n++;});return n*C.tune.cell*C.tune.cell*XL.DENSITY;};
+   const tq=xlQuarterTargets(key),room=b=>{let n=0;k.SL.R.eachInPoly(b.poly,kk=>{if(k.SL.R.occ[kk]===k.OCC.FREE)n++;});return n*C.tune.cell*C.tune.cell*(Lay.density==null?XL.DENSITY:Lay.density);};   /* layout.density: an Atitlan town packs a house to some 150 m2 of block, not 520 */
    const free=blocks.slice(),capQ={},take=(q,list)=>{let cap=capQ[q.id]||0;const want=tq[q.id]*XL.MARGIN*((T.marginQ||{})[q.id]||1);for(const b of list){if(cap>=want)break;b.quarter=q.id;b.kind=q.id;cap+=room(b);free.splice(free.indexOf(b),1);}capQ[q.id]=cap;return cap>=want;};
    const temple=T.civic.find(l=>l.key==='xa_temple'),main=xlMain(Lay);
    const anchor=q=>q.role==='market'&&mk?[mk.x,md0+mk.d/2]:q.role==='civic'&&temple?[temple.x+L.o[0],xlShoreZ(key,temple.x+L.o[0])-(temple.z+L.o[1])]:[main,R0];
@@ -286,8 +291,16 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    T.blocks=blocks;
    const pools=xlPools(S),small={},gaps={},garden={};
    for(const q of S.quarters){if(q.role==='ruin')pools[q.id]=XL.RUIN_POOL;gaps[q.id]=(S.layout.atitlan&&XL.ATL_GAPS[q.role])||XL.GAPS[q.role]||[3,7];garden[q.id]=XL.GARDEN[q.role]==null?.1:XL.GARDEN[q.role];}
+   /* an Atitlan town's regular Xanadu houses by the block (the owner, 2026-12-09: "sprinkle in some regular xanadu style buildings
+      too, like 25%"): drawn into the same run, a wide fixed house the row could not take left a 6 m hole and broke every row,
+      so a seeded share of the blocks (layout.fixedBlocks) takes only the quarter's fixed houses (kind <quarter>:x), the rest
+      only its Atitlan houses, each wall to wall */
+   if(S.layout.atitlan&&XL.ATL){const atl=([kk])=>/^xa_atl_/.test(kk),fb=S.layout.fixedBlocks==null?.3:S.layout.fixedBlocks;
+    for(const q of S.quarters){const pq=pools[q.id];if(!pq||q.role==='ruin')continue;const A=pq.filter(atl),X=pq.filter(e=>!atl(e));if(!A.length||!X.length)continue;
+     pools[q.id]=A;pools[q.id+':x']=X;gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
+    for(const b of blocks)if(pools[b.quarter+':x']&&KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0)<fb)b.kind=b.quarter+':x';}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
-   T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
+   T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,S.layout.atitlan&&XL.ATL?XL.ATL_COURTS:{},{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
    /* the census: each quarter kept to its households, the farthest from the landing let go first */
    const byQ={},blockQ={};for(const b of blocks)blockQ[b.id]=b.quarter;
    for(const lot of k.plan().lots){if(lot.died!=null||lot.civic||!lot.court)continue;const q=blockQ[lot.court];(byQ[q]=byQ[q]||[]).push(lot);}
@@ -297,7 +310,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const bD={};for(const b of blocks){const c=xlPolyC(b.poly);bD[b.id]=Math.hypot(c[0]+L.o[0]-main,c[1]+L.o[1]);}
    for(const q in byQ){const list=byQ[q].map(l=>({l,b:bD[l.court],d:Math.hypot(l.x+L.o[0]-main,l.z+L.o[1])})).sort((a,b)=>a.b-b.b||a.d-b.d||a.l.id-b.l.id);
     list.slice(tq[q]==null?list.length:tq[q]).forEach(e=>{e.l.died=13;e.l.why='let go: the quarter is full (the tune\'s households)';});}
-   xlTurn(T.seed,k,C.tune);}}];}
+   if(!(S.layout.atitlan&&XL.ATL))xlTurn(T.seed,k,C.tune);}}];}
 /* THE TURN (the owner, 2026-12-08: "more chaotic"): every court house turned off its street's square by up to XL.TURN radians (a
    seeded draw by its lot id, KRAND), kept only where the turned box still clears every standing footprint (core/city's exact
    overlap, SL.pen, with XL.TURN_GAP between) and every street (SL.streetHit); else half the turn, else square. Its plot turns with it */
