@@ -71,9 +71,17 @@ dam, the levels and the crest terrace are in the dam's frame (the foot, the axis
 check the terrace's floor and ease in `xanadu_dam_test`. The terrace's u and w bounds are page metres x DAM_S and hold while
 DAM_S does.
 
+**The corridor trails read the laid town** (xs01's `bake_corridor.theodiga_arrival`, 2026-12-09). They arrive at the outer
+kora's point nearest Gate Square's middle, and keep off the lots. Keep these stable in `town-laid.json`:
+- the landmark ids `th.town.square`, `th.town.head.silt` and `th.town.head.salvage`;
+- the way tagged `the outer kora`;
+- the lots' `x`, `z`, `w`, `d` and `ry` fields.
+
+After a re-lay, ask the sphere's terrain session (xs01) for a new drawn bake, so the trails meet the new gate.
+
 ## Not done yet
 
 - The crest terrace is cut (`xa_region_ground.gd` `set_theodiga_terrace`); Gate Square, the Warden's House and the hostels are
-  not yet moved onto it. The descent from the bench, the salvage yards and silt fields on the gorge
+  not yet moved onto it (moving Gate Square moves the trails' arrival: rebake the corridors with it). The descent from the bench, the salvage yards and silt fields on the gorge
   floor, and the table entry's seat (`../KNOWN_ISSUES.md`, "The Godot port").
 - The gallery's six units without a core have no stair: they are reached by their own doors at each level.
