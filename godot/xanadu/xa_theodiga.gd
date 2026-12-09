@@ -90,8 +90,9 @@ static func box_b(st: SurfaceTool, p: Vector3, B: Basis, s: Vector3) -> Transfor
 	return Transform3D(B, p)
 
 
-## a slab: the polygon (x, z) from y0 to y0 + t; its top triangles go to `top` (the walking surface's collider)
-static func slab(st: SurfaceTool, poly: Array, y0: float, t: float, top: PackedVector3Array) -> int:
+## a slab: the polygon (x, z) from y0 to y0 + t; its collider goes to `top` as convex prisms (the polygon cut into convex
+## pieces, each y0..y0 + t): volumetric, never a trimesh (the open world allows no ConcavePolygonShape3D: xanadu_open_test)
+static func slab(st: SurfaceTool, poly: Array, y0: float, t: float, top: Array) -> int:
 	var P := PackedVector2Array()
 	for q_v: Variant in poly:
 		P.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[1])))
@@ -107,7 +108,16 @@ static func slab(st: SurfaceTool, poly: Array, y0: float, t: float, top: PackedV
 		var c := P[idx[i + 2]]
 		_tri(st, Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(c.x, y1, c.y), Vector3.UP)
 		_tri(st, Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(c.x, y0, c.y), Vector3.DOWN)
-		top.append_array([Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(c.x, y1, c.y)])
+	var pieces: Array = Geometry2D.decompose_polygon_in_convex(P)
+	if pieces.is_empty():
+		for i in range(0, idx.size(), 3):
+			pieces.append(PackedVector2Array([P[idx[i]], P[idx[i + 1]], P[idx[i + 2]]]))
+	for pc_v: Variant in pieces:
+		var pts := PackedVector3Array()
+		for q: Vector2 in (pc_v as PackedVector2Array):
+			pts.append(Vector3(q.x, y1, q.y))
+			pts.append(Vector3(q.x, y0, q.y))
+		top.append(pts)
 	var area := 0.0
 	for i in range(P.size()):
 		area += P[i].x * P[(i + 1) % P.size()].y - P[(i + 1) % P.size()].x * P[i].y
@@ -231,7 +241,7 @@ func build(parent: Node3D, mat: Material = null) -> Node3D:
 	var s_st := SurfaceTool.new()
 	s_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var s_shapes: Array = []
-	var s_top := PackedVector3Array()
+	var s_top: Array = []
 	for w_v: Variant in (shell.get("walls", []) as Array):
 		var w: Dictionary = w_v
 		var p: Array = w["p"]
@@ -250,7 +260,7 @@ func build(parent: Node3D, mat: Material = null) -> Node3D:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var shapes: Array = []
-		var top := PackedVector3Array()
+		var top: Array = []
 		for s_v: Variant in (b["storeys"] as Array):
 			var sd: Dictionary = s_v
 			var y := float(sd["y"])
@@ -283,7 +293,7 @@ func build(parent: Node3D, mat: Material = null) -> Node3D:
 	return root
 
 
-func _finish(root: Node3D, nm: String, st: SurfaceTool, mat: Material, shapes: Array, top: PackedVector3Array, vis: float, indoor: bool) -> void:
+func _finish(root: Node3D, nm: String, st: SurfaceTool, mat: Material, shapes: Array, top: Array, vis: float, indoor: bool) -> void:
 	var mesh := st.commit()
 	if mesh.get_surface_count() > 0:
 		mesh.surface_set_material(0, mat)
@@ -307,13 +317,13 @@ func _finish(root: Node3D, nm: String, st: SurfaceTool, mat: Material, shapes: A
 		cs.shape = bs
 		cs.transform = sh[0]
 		body.add_child(cs)
-	if not top.is_empty():
+	for pts_v: Variant in top:
 		var cs := CollisionShape3D.new()
-		var cp := ConcavePolygonShape3D.new()
-		cp.backface_collision = true
-		cp.set_faces(top)
-		cs.shape = cp
+		var cv := ConvexPolygonShape3D.new()
+		cv.points = pts_v
+		cs.shape = cv
 		body.add_child(cs)
+		stats["floor_prisms"] = int(stats.get("floor_prisms", 0)) + 1
 	stats["bodies"] += 1
 	stats["box_shapes"] += shapes.size()
 
