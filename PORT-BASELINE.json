@@ -404,9 +404,21 @@
    "bytes": 1662579,
    "sha256": "b8f98e7480444c80fae829964d5dca351720a8b41b34d51f3341bf44721d1e01"
   },
+  "biomes/godshearth/dist/godshearth-amberheadwall.html": {
+   "bytes": 2154422,
+   "sha256": "561e7f517bc042a57fee22912d84ab2bc1c6ab913bb3b7bd28158e793263030d"
+  },
+  "biomes/godshearth/dist/godshearth-climaxgrove.html": {
+   "bytes": 2153015,
+   "sha256": "06126b5263469e17caeb2dc675e59406f7900afb6385f810032a81c06ee6a779"
+  },
+  "biomes/godshearth/dist/godshearth-xanaduspill.html": {
+   "bytes": 2155326,
+   "sha256": "e2e10fc7e7c8ad6bab4364f127eabb88b67902c20857dabbbfa3ee73dad6d77f"
+  },
   "biomes/godshearth/dist/godshearth.html": {
-   "bytes": 1700445,
-   "sha256": "a5a85d481fe34d641453a2d19d7cad620f5cf3a83ada9d98d72cd81627ba3d31"
+   "bytes": 2183942,
+   "sha256": "e9cab33116abbcd02e45795dc966884034f7cf94b5f177a24bcc68dbe9ec3ebe"
   },
   "biomes/godstep/dist/godstep-hearths.html": {
    "bytes": 2695974,
