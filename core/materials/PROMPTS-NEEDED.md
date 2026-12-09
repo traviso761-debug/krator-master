@@ -730,3 +730,31 @@ When it is delivered: point the catalog's `lacquer` row (`kits/catalog/materials
 `f_lacquer`, and the station builders' black and violet lacquers (`godot/tools/build_xanadu_guild_stations.py`
 `lacquer_violet`, `godot/tools/build_rift_war_carts.py` `RiftCart_BlackLacquer`) at it, and delete this section.
 
+
+---
+
+## 98. Diatomite blocks: the north-basin frontier (`kits/north-basin`, 2026-12-09)
+
+The drained dam beds of the north basin (`biomes/nsemiarid/PLAN.md` section 3: "pale diatomite" among the bed sediments)
+give a light, chalky stone that the frontier settlers cut into blocks for walls and dugout fronts (`kits/dilihan/PLAN-FRONTIER.md`
+section 4; the highlander frontier kit reads the same family). No library set shows it. The owner asked for it to be
+generated on Meshy (2026-12-09): `python3 tools/textures/gen_meshy.py plan --ids rock.diatomite`. **1 prompt.**
+
+`rock.diatomite` (tintable; the shared family `diatomite` in `kits/north-basin/materials.json`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a wall of rough-sawn diatomite blocks about 40 by
+25 cm in irregular courses with thin mud mortar; the stone is very pale,
+chalky, porous and light, off-white to pale cream (#e8e2d2), soft and
+powdery, with faint fine horizontal laminations, saw and chisel marks,
+crumbled edges and corners, a few darker fossil-reed streaks. Keep colours
+natural but slightly muted and even, so the texture can be tinted to
+different palettes without looking stained.
+```
+
+When it is delivered: add `diatomite` to `kits/north-basin/materials.json`, pack it, and delete this section.

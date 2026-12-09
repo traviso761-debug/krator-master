@@ -1,0 +1,229 @@
+# Dilihan/Jimjam frontier homesteads and Boatmurder: the plan (2026-12-09)
+
+A frontier tier of Dilihan houses for the **north basin**: the drained dam-lake beds and the walking steppe north of Jimjam
+(`biomes/nsemiarid`, overlays `biomes/dambasins` and `biomes/scablands`), both the west and the east bed. A second spec on
+`core/modhouse` (`DLFMOD`) beside `DILMOD` (`extra/88p`-`88r`), as the Yuni frontier's `YFMOD` sits beside `YMOD`. It also
+builds **Boatmurder**, the free town in a pile of boats. The pieces both north-basin frontier kits use (the hulk parts and
+the material table) go in a new shared kit, `kits/north-basin`, which the highlander frontier kit reads too. This is a plan
+only: no source, page or baseline changes until a step is taken (section 9). The owner's working copy is the doc
+"Dilihan/Jimjam frontier homesteads: north basin kit proposal" (https://claude.ai/artifact/1dYgEN1zQ86TB2N5NGYMk6).
+
+**The owner's decisions (2026-12-09).** The basin is the north basin, both beds. Hulks: 1 house in 2 on the strandlines,
+1 in 10 elsewhere on the bed; no wooden hulks. One shared set of hulk parts for this kit and the highlander frontier kit,
+in a new kit both read. The fire house lights from Jimjam's fire, carried upstream. Diatomite is added, its texture from
+Meshy. Boatmurder is an anarchic free settlement of about 2,000, ruled by an elected "Admiral" who takes the title tongue in
+cheek on a dry lakebed, and increasingly taken over by the Hull-Breakers, to many settlers' consternation. Everything else
+as proposed: the settlers, brick vaults and domes, the occupants, the civic plans and the steps.
+
+## 1. The idea
+
+The beds give endless silt and marl, and the dense low air (about 1.45 to 1.6 atm) lets a clamp kiln fire brick on dung,
+reed and poplar trimmings (LORE.md 6.14: in dense air a kiln burns hot on little fuel). Timber is short. So the frontier
+builds as Jimjam's masons would with no timber: **mud-brick and clinker-brick vaults and domes laid without centring**, on a
+cell grid one vault wide. Dilihan brings the courtyard, the zeer jars, the jali screen and the wind-catcher, which suit a
+hot, windy steppe (BSh, 228 W/m2 of wind). Jimjam's white marble trim becomes **gypsum plaster** burnt from the beds' own
+gypsum. The stranded steel lake boats (`biomes/dambasins/src/50-db-wrecks.js`: trawler, coaster, barge, tug, 18 to 82 m)
+give plate, fittings and, now and then, a whole hull section to live in.
+
+**Who settles (owner: as proposed).** Jimjam plot-takers (*hanḍu*), boat-breakers who cut steel from the hulks for Jimjam's
+smiths (Jimjam's salvage frontier, LORE.md 6.14), and the younger sons of Dilihan's veterans taking plots as their fathers did.
+
+## 2. Where it sits
+
+**Ground, shared with the highlander frontier kit** (split agreed between the two plans, unconfirmed by the owner): this kit
+takes the trough's east shore and the beds round Jimjam; the highlanders the west basin's south shore, the scablands coulees
+and the uplands; they meet at the trough's west shore and the west remnant lake. Domes, vaults and whole-hull dwellings are
+this kit's; the highlanders take only small hulk parts. Boatmurder (px 766,404 on the 5.1 map, 769 m, the west basin's
+fast-drain band) is on the highlanders' side but drawn by this kit.
+
+| File (new) | What | Tag |
+|---|---|---|
+| `kits/north-basin/materials.json` | the shared material table (section 4) | data |
+| `kits/north-basin/src/40-nb-hulk-record.js` | `NBHULK`: the hulk parts as records (section 5) | `[G data]` |
+| `kits/north-basin/src/41-nb-hulk-draw.js` | `NBHULK_DRAW`: their drawing | draw |
+| `kits/dilihan/extra/88s-dil-frontier-record.js` | `DLFMOD`: parts, menus by wealth, cell frames, style, rules, interior item, Boatmurder's frames | `[G data]` |
+| `kits/dilihan/extra/88t-dil-frontier-parts.js` | vaults, domes, gypsum trim, the bandit parts | draw |
+| `kits/dilihan/extra/88u-dil-frontier-houses.js` | the drawer; defs `dil_fr_poor`, `dil_fr_middle`, `dil_fr_rich`, `dil_fr_civic` | draw |
+| `kits/dilihan/tests/test-frontier*.js` | record, draw and interiors tests on `tools/ktest.js` | test |
+
+- A page of its own: `python3 tools/build.py kits/dilihan --frontier` writes `dist/dilihan-frontier.html`, as `--halls` does.
+  The sheet page is unchanged.
+- `hullSection` reuses the wrecks' hull shape: `DBW` exports `hullOf` (one line in `biomes/dambasins/src/50-db-wrecks.js`),
+  read in place, so a house's hull matches the wrecks on the bed.
+- Wealth keys stay `poor` / `middle` / `rich`.
+
+## 3. Snapping grid
+
+The Yuni frontier's grid, so the frontier kits snap alike: a **0.6 m plan module**, a **0.3 m course**. Spans come from brick.
+
+| Measure | Value | Why |
+|---|---|---|
+| Vault span | 2.4 / 3.0 / 3.6 m | a vault without centring stays under about 3.6 m (guess) |
+| Dome span | 3.0 to 4.2 m; 4.8 m rich and civic, on squinches | Jimjam's domes scaled to mud |
+| Poplar span | 2.4 / 3.0 m | short, crooked poles |
+| Hull span | the hull's beam, 6 to 9 m | the hull carries itself |
+| Storey | 2.7 m to the springing (poor), 3.0 m (middle, rich) | heat |
+| Storeys | 1; 2 on rich, the tower and civic | vaulted floors are heavy |
+| Wall | mud brick 0.6, fired 0.45, rubble footing 0.6, reed 0.12, plate 0.02 m | the shell insets rooms by it |
+| Door | 0.8-0.9 x 1.9 m, arched or under a poplar lintel | |
+| Window | slit 0.2 x 0.6 to 0.6 x 0.9 m; jali panels up to 0.9 x 1.2 m | heat and dust |
+
+**Sockets.** `<cell>.<edge>.<n>` for openings, `<cell>.roof`, `<cell>.top.<n>`, `yard.<edge>.<n>`, `ann.<n>`, `cool.<n>`,
+`dress.<n>`; a hull's ends are `hull.N` / `hull.S`, its roof `hull.roof`.
+
+## 4. Materials
+
+One north-basin table in `kits/north-basin/materials.json`, shared with the highlander frontier kit and named as its plan names
+them. Dilihan's own brick and tile families (`dlBrick`, `dlBrickOchre`, `dlTile`, ...) stay in `kits/dilihan/materials.json`.
+
+| Family | Used for | Library set |
+|---|---|---|
+| `adobe` | sun-dried mud brick and mud plaster: walls, vaults and domes of the poor | `brick.mud.coursed`, `earth.adobe`, `earth.banco` |
+| `brick` | clamp-fired red (silt) and yellow (marl) brick: middle walls, arches, dome rings | `brick.red`, `brick.ochre` (Dilihan's `dlBrick*` on its pages) |
+| `clinker` | over-fired, warped clamp brick: plinths, patches | `brick.dark` |
+| `plaster` | gypsum plaster and alabaster: the white trim, sills, string courses, cast jali | `rock.gypsum.bedded`, `stone.alabaster`, `plaster` |
+| `diatomite` | pale light blocks for walls and dugout fronts | `rock.diatomite` (**new, Meshy**) |
+| `reed` | reed bundles and mats on poplar, screens, fences | `reed.bundle`, `reed.mat.woven`, `roof.thatch.reed` |
+| `poplar` | lintels, short spans, pergolas | `bark.poplar.euphrates`, `wood.lash` |
+| `salvage` | rusted hull plate, riveted and painted | `metal.rust.plate`, `metal.plate.riveted.painted`, `metal.painted.chipped` |
+| `basalt`, `rammed`, `turf`, `wattle`, `felt`, `salt` | the highlander kit's families, in the same table | as its plan says |
+
+Also used as they are: `timber` (imported Jimjam planks, middle and rich doors), `tarp` and `cloth` (`cloth.canvas.sail`,
+`cloth.oilskin.tarred_seams`), `stone` and `rubbleK` (footings), zeer jars on `dlTile`, `earth.dung.stack`. Every hulk is
+steel: no deck timber. **By site:** on the bed, mud brick and diatomite; on the strandlines, plate and clinker; on basalt
+benches, rubble footings under brick; by the lakes, poplar and reed.
+
+## 5. The shared hulk parts (`kits/north-basin`, `NBHULK`)
+
+| Key | What | Who uses it |
+|---|---|---|
+| `hullSection` | a cut length (6 to 14 m) of trawler, tug or barge hull stood on its keel, ends walled with a door and a slit | this kit |
+| `wheelhouse` | a wheelhouse set on a plinth as a room, windows kept or boarded | this kit |
+| `plateLean` | a one-pitch roof of hull plate | both |
+| `plateLeaf`, `plateShutter` | a door leaf and a shutter cut from plate, on strap hinges | both |
+| `plateFence`, `platePalisade` | plate on posts: a yard fence, a defensive palisade | both; palisade on outlaw and Boatmurder houses |
+| `porthole`, `hatch` | a ship's scuttle as a window, a watertight door | both |
+| `funnelChimney`, `boilerStove` | a funnel as a chimney, a ship's boiler as a stove | both |
+| `gangway`, `crowsNest` | plank or ladder between decks, a lookout on a mast stump | Boatmurder |
+
+Each part is a record (`NBHULK.part(key, {seed, size, wear})`: dimensions, sockets it fits, tris, material keys) and a
+drawer; a kit's spec names the keys in its menus. A part may carry a painted hull name or number (`dress`).
+
+## 6. Kit pieces (8 frames, 54 parts)
+
+| Frame | Cells | Site | Wealth | Reads as |
+|---|---|---|---|---|
+| `vaultRow` | 1-4 barrel-vaulted cells in a row | bed | poor, middle | the plain frontier house |
+| `domeCourt` | 3-6 domed and vaulted cells round a walled court, zeer jars, a cistern | bed, bench | middle, rich | Dilihan's courtyard house in mud, a Jimjam dome over the main room |
+| `windTower` | 2-4 cells and a brick malqaf | east bed | middle, rich | the hot bed's house |
+| `reedHouse` | 1-3 cells, mud walls, poplar and reed roofs | lake margins | poor | fishers and reed-cutters |
+| `hulkStead` | a hull section or a wheelhouse, plus 0-3 brick cells | strandlines, bed | any | the hulk house |
+| `claim` | 1 cell: tarp or plate on poplar, or a single vault | any | poor | a first shelter, a salvager's camp |
+| `musterTower` | a 2-3 storey brick tower with vaulted floors, plus 1-3 low cells | bench, bed edge | middle, rich | a veteran's strongpoint; an outlaw's hold |
+| `civic` | a fixed plan per building | any | civic | section 7 |
+
+| Slot | Parts |
+|---|---|
+| wall body (6) | `mud`, `fired`, `bandedFired`, `clinker`, `reed`, `plate` |
+| door (7) | `poplarLintel`, `brickArch`, `curtain`, `plateLeaf`, `hatch`, `barred`, `zaguan` (DILMOD, rich) |
+| window (6) | `slit`, `jaliMud`, `jaliGypsum`, `porthole`, `plateShutter`, `louver` (DILMOD, rich) |
+| roof (7) | `vault`, `dome`, `domeBanded`, `flatReed`, `plateLean`, `hullSection`, `tile` (DILMOD `roof_tile_hip`, rich) |
+| roof top (7) | `vent`, `malqaf` (DILMOD, scaled), `funnelChimney`, `chimney`, `clusterChimney` (rich), `ladder`, `pennant` (veterans) |
+| cooling (5) | `zeer`, `jaliYard`, `sail`, `cistern`, `windwell` (DILMOD, rich) |
+| annex (6) | `leanTo`, `byre`, `granary`, `clamp`, `salvageYard`, `wheelhouse` |
+| yard (5) | `mudWall`, `plateFence`, `reedFence`, `gate`, `pen` |
+| dress (5) | `dungStack`, `gypsumBand`, `sunDisc`, `patch`, `rustVine` (the n semiarid kit's vine; guess) |
+
+**Style axes:** `site` (bed, strand, bench, lake); `age` (claim, settled, old); `wear` (sound, patched, failing); `faction`
+(`free` or `BF-01`, Boatmurder only, section 8).
+
+## 7. Occupants and civic buildings
+
+| Occupant | Where | Frames (weight) | Must have |
+|---|---|---|---|
+| farmer | springs and channels on the bed | vaultRow 4, domeCourt 3, reedHouse 1 | granary, cistern, pen |
+| herder | the steppe off the bed | vaultRow 3, claim 3, domeCourt 1 | pen, yard wall |
+| boat-breaker | the strandlines | hulkStead 5, claim 3, vaultRow 2 | salvageYard |
+| fisher, reed-cutter | the remnant lakes' margins | reedHouse 5, hulkStead 2, vaultRow 2 | drying rack, boat drawn up |
+| brick-burner | where clay and fuel meet | vaultRow 4, domeCourt 2 | clamp |
+| veteran's family | benches, road crossings | musterTower 4, domeCourt 4 | barred door, cistern, pennant |
+| outlaw | far strandlines | hulkStead 4, musterTower 3, claim 3 | barred door, no window under 1.8 m |
+
+Hulks (owner): `hulkStead` is 1 house in 2 on the strandlines and 1 in 10 elsewhere on the bed; none off the bed. A plate
+scrap or porthole in about 1 house in 3 within a day's walk of the bed (guess).
+
+**Civic.** The **fire house**: a small banded-brick dome over a hearth lit from Jimjam's fire, carried upstream; every
+frontier fire is lit from it; a gypsum sun disc over the door. The **muster hall**: a vaulted hall, a brick tower, orange
+pennants and an Iziz shade sail. The **granary and clamp yard**: domed granaries round a common clamp. The **hulk hall**: a
+whole barge hull on its keel, ends walled, a market or meeting hall in the larger villages by the beds (guess).
+
+## 8. Boatmurder
+
+An anarchic free settlement of about 2,000 in the pile of boats at the east breach's mouth, ruled by an elected Admiral who
+takes the title tongue in cheek, and increasingly taken over by the **Hull-Breakers** (`BF-01`,
+`core/region/BANDITS-PIRATES-BOUNTIES-SCOPE.md`: rotten naval coats, ship ranks, a brass pass-token sold as "Dry-Dock Tonnage
+Dues", hull scrap fenced, spirits run), to many settlers' consternation.
+
+| Frame | What |
+|---|---|
+| `shipPile` | the town's core: the graveyard pile's hulks, holds and cabins as rooms, decks joined by gangways into streets on two or three levels |
+| `admiralty` | the Admiral's hall in the biggest hulk: an assembly deck where the town votes, the Admiral's cabin, the pass-token office (civic) |
+| `wreckCamp` | a Hull-Breaker outpost of 12 to 30: one or two hulks, claims and a toll gate on a road |
+| settler frames | section 6's houses round the pile's edge and on the bed below |
+
+Bandit parts (in `88t`, with `NBHULK`'s): `boardingNet`, `rampCut` (a door cut low in a hull), `gunPort`, `tollHouse` (a
+wheelhouse at the gate), `still`, `cuttingShed`, `ensign`, `nameBoard`, `rankLamps`, `bellPost`.
+
+- **The kit does not place hulks.** Boatmurder's hulks are `biomes/dambasins`' graveyard hulks (its `graveyard` station
+  piles 13 in a notch); the town takes those records and fits rooms, gangways and parts into them on `core/sockets`, as the
+  dam basins plan says.
+- **Two peoples in one town.** Each house carries `faction`: `free` (mixed origins, Jimjam and Dilihan touches, painted hull
+  names kept as house names) or `BF-01` (ensigns, rank lamps, palisades). A quarter's `breakerShare` (0 to 1, guess) sets how
+  many have gone over: settlers' houses get new bars, shutters and yard walls against their neighbours; taken houses have
+  ensigns over settler doors and settler dress half stripped. The scope doc's five-stage bandit lifecycle can drive it.
+- **The naval joke** (guess): quarters called decks, the gate a "harbour" with a harbourmaster for caravans, a ship's bell
+  for the assembly, the Admiral's coat a size too grand.
+
+## 9. Rules, record, interiors
+
+- no vault over 3.6 m, no dome over 4.2 m (4.8 m rich and civic, on squinches), no poplar span over 3.0 m;
+- a vault or dome stands only on `mud`, `fired`, `bandedFired` or `clinker` walls;
+- a `hullSection` sits on its keel on level ground, both ends walled, its keel within 0.3 m of the ground (nothing floats);
+- hulk parts only with `nearBed`; at most one `hullSection` and one `wheelhouse` a house;
+- fired brick on middle and above, or as a door arch; `tile` and `louver` only on rich;
+- every house has a fuel stack, a zeer or a cistern, and a yard wall on its windward side;
+- outlaw and `BF-01` houses have no window under 1.8 m; veterans' houses have a barred door;
+- in Boatmurder, every room inside a hull or a cell, every gangway joining two decks;
+- caps (guess; measured in D1): poor 3,500, middle 8,000, rich 16,000, civic 22,000 triangles.
+
+```js
+DLFMOD.house({id:'df-5120', world:0, wealth:'poor', seed:5120, occupant:'breaker', site:'strand', nearBed:true}) ->
+{id:'df-5120', wealth:'poor', seed:5120, lot:{w:16,d:12},
+ frame:{kind:'hulkStead', module:.6, hull:{kind:'trawler', len:9.6, beam:7.2, depth:4.6, cut:[.38,.62]},
+   cells:[{id:'c0', x:-6.6, z:0, len:3.0, span:3.0, h:2.7, wall:'mud', use:'hearth'}]},
+ style:{site:'strand', age:'settled', wear:'patched', faction:'free', occupant:'breaker'},
+ slots:{'hull.N':'plateLeaf', 'hull.S':'curtain', 'hull.roof':'hullSection', 'c0.S.0':'poplarLintel', 'c0.W.0':'porthole',
+        'c0.roof':'vault', 'c0.top.0':'funnelChimney', 'ann.0':'salvageYard', 'yard.W.0':'plateFence', 'cool.0':'zeer',
+        'dress.0':'dungStack', 'dress.1':'patch'},
+ need:{front:1.2}, tris:3100}
+```
+
+The record's key and hash take `occupant`, `site`, `nearBed` and `faction`. **Interiors:** `DLFMOD.interior(H)`, a
+kits/interiors item keyed `dil_fr_<wealth>@<seed>`, one body per cell inset by its wall, a door at every door slot, culture
+`dilihan-frontier`, `residence: true`; a hull section is one room on a floor laid flat at the bilge. Furniture from the
+catalog's generic and Iziz pieces, and likely a frontier set of 12 to 15 (a ship's bunk, a cut-down chart table, a plate
+stove, zeer stands). The kit has interiors, so `tools/asbuilt` runs on its page before it is called done (CLAUDE.md).
+
+## 10. Steps
+
+| Step | What | Done when |
+|---|---|---|
+| D0 | `88s` record; `tests/test-frontier.js` (`T.neg`: a dome on reed walls, a 4.8 m vault, a hull off the bed) | every rule holds over 10,000 seeds a wealth |
+| D1 | `kits/north-basin` (materials table, `NBHULK` records); the diatomite set from Meshy; `88t`, `88u` for `vaultRow`, `domeCourt`, `claim`; the `--frontier` page; headless draw test | 24 seeds a wealth draw, under the caps |
+| D2 | `hulkStead` and `NBHULK_DRAW` (`DBW` exports `hullOf`; `biomes/dambasins` rebuilt and verified); `reedHouse` | keels on the ground; the dam basins page changed only by the export |
+| D3 | `windTower`, `musterTower`, the four civic plans; interiors, `tests/test-frontier-interiors.js`, `tools/asbuilt`; `verify.py --assert` on a GPU lane | every door into a room, every room reached; the owner looks at one shot a row |
+| D4 | a hamlet extension (`core/hamlet/ext/2x-hamlet-dilihan.js`) so north-basin villages draw `dil_fr_*` by lot, occupant and site | a lot draws the same house build after build |
+| D5 | Boatmurder: `shipPile`, `admiralty`, `wreckCamp`, the bandit parts, `faction` and `breakerShare`, fitted to the graveyard hulks on `core/sockets`; a Boatmurder view on the frontier page | every room in a hull or cell, every gangway joins two decks, nothing floats |
+
+D1 changes only the Dilihan kit's pages (checked with `tools/reach.py` first). D2 touches `biomes/dambasins`, a shared file:
+its page is rebuilt and verified in the same commit. The highlander frontier kit reads `kits/north-basin` in place.
