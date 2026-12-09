@@ -93,6 +93,7 @@ SPUR_L = 850.0                          # drawn metres of shoreline from one spu
 SPUR_SMOOTH = 500.0                     # drawn metres over which the nearest shore point's bearing is smoothed
 SPUR_FLOOR = 0.3                        # the ground between two spurs, as a share of the crest profile's rise there
 SPUR_CLEAR = (900.0, 1600.0)            # drawn metres round Erehwon's seat: its bench keeps its ground, the spurs rising past it
+RIM_POND_TILT = 6.0     # metres: a rim pond whose banks rise more unevenly than this is drained, not raised whole (_south_rim)
 VALLEY_GAP = 700.0                      # drawn metres: every stretch of the rim this near a valley's mouth (valleys 0.7-1.4 km apart)
 VALLEY_LEN = (1300.0, 2400.0)           # drawn metres up from the mouth to the valley's head, by the valley's hash
 VALLEY_HALF = (70.0, 140.0)             # drawn metres: the floor's half-width at the mouth (the fan a lake town sits on)
@@ -848,7 +849,7 @@ class World(BC.Drawn):
         """the ponds the cuts breached drained (the owner, 2026-12-07, on the RTX shots: "this peak sticks out"): a pond of
         POND_DRAIN cells or fewer whose level stands POND_SPILL over its lowest bank would spill, and drawn it stood as a pale
         column over its banks (two cells 55 m over the ground 500 m west of Sitaq, the valleys and shores cut round them and
-        never under water). Its water goes and its ground comes down to its banks' median. Lake Erehwon is never drained"""
+        never under water). Its water goes and its ground comes down to its banks' median (never up). Lake Erehwon is never drained"""
         lake, _rim = self.caldera_mask()
         other = self.wet & ~lake if lake is not None else self.wet.copy()
         lab, n = ndimage.label(other)
@@ -866,7 +867,9 @@ class World(BC.Drawn):
                 big += 1
                 continue
             Hs, Ws, Ls = self.H[s2], self.wet[s2], self.L[s2]
-            Hs[comp] = float(np.median(Hs[ring]))
+            # (only ever down: a pond in a hollow under its banks, as in a trail's cutting, keeps its floor; raised to the banks'
+            # median it filled the Erehwon-Theodiga trail's cutting 64 m deep for 250 m)
+            Hs[comp] = np.minimum(Hs[comp], float(np.median(Hs[ring])))
             Ws[comp] = False
             Ls[comp] = np.nan
             drained += 1
@@ -954,7 +957,7 @@ class World(BC.Drawn):
         # the ponds on the rim rise with it, whole: each pond's floor and level by the least lift on its banks, so its water
         # stays held and flat (a fade round each pond punched a hole in the spurs)
         lab, n_p = ndimage.label(other & (lift > 0.0))
-        n_up = 0
+        n_up, n_dry = 0, 0
         for k_p, sl in enumerate(ndimage.find_objects(lab), start=1):
             if sl is None:
                 continue
@@ -962,6 +965,13 @@ class World(BC.Drawn):
             comp = lab[sl2] == k_p
             bank = ndimage.binary_dilation(comp, np.ones((3, 3), bool)) & ~self.wet[sl2]
             lk = float(lift[sl2][bank].min()) if bank.any() else 0.0
+            if bank.any() and float(lift[sl2][bank].max()) - lk > RIM_POND_TILT:
+                # a pond the rim tilts (its banks raised unevenly, onto a spur's flank) is drained and rises with the ground: raised
+                # whole by its least bank it stood as a perched pool 10 to 78 m over its lowest bank (11 of them, the --check)
+                self.wet[sl2][comp] = False
+                self.L[sl2][comp] = np.nan
+                n_dry += 1
+                continue
             lw = lift[sl2]
             lw[comp] = lk
             self.L[sl2][comp] += lk
@@ -971,8 +981,8 @@ class World(BC.Drawn):
             np.savez_compressed(os.environ['KRATOR_RIM_DUMP'], lift=lift.astype(np.float32), w=w.astype(np.float32),
                                 s0=self.s0, t0=self.t0, c=c)
         print("  Lake Erehwon's south rim: spurs and a crest raised over %d cells, up to %.0f m (the crest %.0f m back, %.1f km "
-              "of shore, a spur every %.0f m; %d ponds raised with it)" % (int((lift > 1.0).sum()), float(lift.max()), SOUTH_CREST_D,
-              arc[-1] / 1000.0, SPUR_L, n_up),
+              "of shore, a spur every %.0f m; %d ponds raised with it, %d tilted ones drained)" % (int((lift > 1.0).sum()), float(lift.max()),
+              SOUTH_CREST_D, arc[-1] / 1000.0, SPUR_L, n_up, n_dry),
               flush=True)
 
     def _cap_rim_slopes(self, floor=None):
@@ -1590,14 +1600,16 @@ DRY_LIP = 3.0          # metres over a lake's level a lip may stand and the holl
 # scale model's straight pixel edges: the rectangle still bit the lake. The bed is the lake's own basin, so the water takes it:
 # flood_basins adds to the lake every hollow under its level joined to it that closes within FLOOD_REACH (a valley that runs
 # on past it, the outlet's, is left to the banks), the lip between them, and rounds the whole outline (FLOOD_ROUND)
-FLOOD_LAKES = [('Lake Qiblai', (-228000.0, -59400.0))]
+# (the points below are in the 1:20 world since 2026-12-09, carried from 1:30 through the real ground: world_map.build(k=30)
+# .inverse, then build(k=20).forward. At their 1:30 places Lake Qiblai's seed fell 4 km off its water and its bite stayed dry)
+FLOOD_LAKES = [('Lake Qiblai', (-224096.0, -56475.0))]     # 1:30 -228000, -59400
 FLOOD_REACH = 1600.0    # drawn metres from the lake: a hollow reaching past this is a valley falling away, not a basin
 FLOOD_ROUND = 96.0      # drawn metres: the outline's smoothing (a Gaussian of the mask, cut at a half)
 # THE ĀLPH BELOW THEODIGA'S DAM (scale model edit 52; side-session note xs01-edit-alph-theodiga.md): the half-scale ruin's axis
 # across the gorge, its foot (Erehwon's level less the Notch's 137 m sill), and Qiblai's lakeside lookout that sees it
-ALPH_AXIS = np.array([-231127.0, -63303.0])
+ALPH_AXIS = np.array([-228908.0, -62151.0])     # 1:30 -231127, -63303 (godot/xanadu/xa_dam.gd AXIS_SPHERE)
 ALPH_FOOT = -657.0
-ALPH_LOOKOUT = (-230886.0, -59558.0)
+ALPH_LOOKOUT = (-228261.0, -56891.0)     # 1:30 -230886, -59558
 ALPH_FOOTING = 150.0     # metres round the lookout left out of its sightline: the ground the viewer stands on
 
 
@@ -1883,6 +1895,9 @@ def _stage_shores(D, k, W):
     D._drain_breached()
     D._south_rim(paths=paths)
     D._cap_rim_slopes(floor=TF)
+    # and the ponds drained again: the rim raised its ponds whole, by the least lift on their banks, and the cap (it only lowers)
+    # then cut banks under them (11 ponds stood 10 to 78 m over their lowest banks between the lake and the crest)
+    D._drain_breached()
     D._abora_caldera()          # last: no valley or shore pass reaches into the crater after it
     # the channels cut again, the channel only (river_d within a cell of the bed): the passes after _banks (the shores, the
     # rim, the drains) stood the ground up to 3 m over two rivers' recorded beds (Barāiṭ Ḍrāi's head, Keb Riwā's flats;
@@ -1892,7 +1907,40 @@ def _stage_shores(D, k, W):
     D.H = np.where(D.river_d < RIVER_HALF + TCELL, D.H, H1)
     print('  the channels cut again: %d cells lowered, up to %.1f m' % (int((D.H < H1 - 0.01).sum()), float((H1 - D.H).max())), flush=True)
     del H1, TF
+    seats_dry(D)
     return D, trails, paths
+
+
+def seats_dry(D):
+    """the shore places on dry ground: drawn_seats seats them before the shores are graded, which lowered the flats under two
+    (xl.hive and xl.mulberry stood 1 and 3 m under Lake Erehwon's level, bake_drawn_ground --check 4b). A seat within 2 km of
+    the lake whose ground stands under its level + 1 m steps straight away from the water, 16 m at a time (at most 640 m),
+    until it does not"""
+    lake, _rim = D.caldera_mask()
+    seats = getattr(D, 'seats', None)
+    if lake is None or not seats:
+        return
+    c = D.cell
+    dl = ndimage.distance_transform_edt(~lake) * c
+    gz, gx = np.gradient(ndimage.gaussian_filter(dl, 3.0))
+
+    def at(F, s, t):
+        return float(ndimage.map_coordinates(F, [[(t - D.t0) / c], [(s - D.s0) / c]], order=1, mode='nearest')[0])
+    moved = {}
+    for tid, (s, t) in list(seats.items()):
+        if at(dl, s, t) > 2000.0 or at(D.H, s, t) >= CALDERA_LEVEL + 1.0:
+            continue
+        s0_, t0_ = s, t
+        for _k in range(40):
+            v = np.array([at(gx, s, t), at(gz, s, t)])
+            v /= (np.hypot(*v) or 1.0)
+            s, t = s + v[0] * 16.0, t + v[1] * 16.0
+            if at(D.H, s, t) >= CALDERA_LEVEL + 1.0:
+                break
+        seats[tid] = (float(s), float(t))
+        moved[tid] = round(math.hypot(s - s0_, t - t0_))
+        D.seat_report.setdefault('moves', {})[tid] = seats[tid]
+    print('  the shore seats on dry ground: %s' % (moved or 'none moved'), flush=True)
 
 
 def _tile_grid(i, j):
@@ -2595,6 +2643,7 @@ def check():
     def breached(G):
         labp, npd = ndimage.label(wet16)
         out, first = 0, None
+        breached.at = []
         for q, sl_ in enumerate(ndimage.find_objects(labp), 1):
             s2 = tuple(slice(max(a.start - 1, 0), a.stop + 1) for a in sl_)
             comp = labp[s2] == q
@@ -2604,8 +2653,13 @@ def check():
             if ring.any() and float(lev16[s2][comp].max()) - float(G[s2][ring].min()) > POND_COLUMN:
                 out += 1
                 first = first or (s0 + sl_[1].start * TCELL, t0 + sl_[0].start * TCELL)
+                breached.at.append((s0 + sl_[1].start * TCELL, t0 + sl_[0].start * TCELL,
+                                    float(lev16[s2][comp].max()) - float(G[s2][ring].min()), int(comp.sum())))
         return out, first
     n_br, at_br = breached(M)
+    if os.environ.get('KRATOR_CHECK_WHERE'):
+        for a_ in breached.at:
+            print('    breached pond at %.0f, %.0f: %.1f m over its lowest bank, %d cells' % a_)
     Mn = M.copy()
     labp, _np = ndimage.label(wet16)
     szp = ndimage.sum(np.ones(labp.shape), labp, np.arange(1, _np + 1))
@@ -2653,7 +2707,7 @@ def check():
     sunk.pits = 0
     n_sk, d_sk = sunk(M)
     pits = sunk.pits
-    qb = (int(round((-229800.0 - s0) / TCELL)), int(round((-59300.0 - t0) / TCELL)))
+    qb = (int(round((-226691.0 - s0) / TCELL)), int(round((-56446.0 - t0) / TCELL)))     # 1:30 -229800, -59300
     Mn = M.copy()
     if 0 <= qb[1] < M.shape[0] and 0 <= qb[0] < M.shape[1]:
         jj_, ii_ = np.ogrid[:M.shape[0], :M.shape[1]]
@@ -2691,7 +2745,7 @@ def check():
         bq = ndimage.find_objects(Q.astype(int))[0]
         Qw = Q[bq[0].start - 2:bq[0].stop + 2, bq[1].start - 2:bq[1].stop + 2]
         run = longest_straight(Qw)
-        bj, bi = int(round((-59050.0 - t0) / TCELL)) - (bq[0].start - 2), int(round((-228200.0 - s0) / TCELL)) - (bq[1].start - 2)
+        bj, bi = int(round((-55987.0 - t0) / TCELL)) - (bq[0].start - 2), int(round((-224365.0 - s0) / TCELL)) - (bq[1].start - 2)     # 1:30 -228200, -59050
         bite_wet = bool(Qw[bj, bi]) if 0 <= bj < Qw.shape[0] and 0 <= bi < Qw.shape[1] else False
         Qn = Qw.copy()
         cols = np.flatnonzero(Qn.any(axis=0))
@@ -2708,10 +2762,10 @@ def check():
        bite_wet and run <= STRAIGHT_MAX, '(bite %s; longest straight %.0f m)' % ('water' if bite_wet else 'DRY', run))
     ok("negative: a 1.6 km straight bite cut from its south shore fails it", run_n > STRAIGHT_MAX, '(%.0f m)' % run_n)
     # 12g. the Ālph's gorge below Theodiga's dam (scale model edit 52, 5.1e52; owner 2026-12-08, "the cascade ... near the
-    # original theodiga position but ... distant sightline from qiblai"): the dam's reach (the 700 m of the Ālph below its axis)
-    # floored at Erehwon's level less the half-scale ruin's 137 m (ALPH_FOOT, within 6 m), the arm above the axis still at the
-    # lake; the line from Qiblai's lookout (2 m over its ground) to the dam's mid-height clear of the ground by 30 m. Negatives:
-    # the reach's test on the arm above the axis fails it, and the same line swung 900 m west onto the gorge's wall is blocked
+    # original theodiga position but ... distant sightline from qiblai"): the dam's axis on the drawn Ālph (its floor below is
+    # xanadu_dam_test's, see below); the line from Qiblai's lookout (2 m over its ground) to the dam's mid-height clear of the
+    # ground by 30 m. Negatives: the axis 2 km east is off the river, and the line swung 900 m west onto the gorge's wall is
+    # blocked
     al = [r for r in idx['rivers'] if r.get('id') == 'xd.river.0']
     if al:
         P = np.array(al[0]['pts'], float)[:, :2]
@@ -2719,15 +2773,12 @@ def check():
         s_ = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
         ax = int(np.argmin(np.hypot(P[:, 0] - ALPH_AXIS[0], P[:, 1] - ALPH_AXIS[1])))
         ax_d = float(np.hypot(*(P[ax] - ALPH_AXIS)))
-        reach = (s_ > s_[ax] + 60.0) & (s_ < s_[ax] + 700.0)
-        arm = (s_ < s_[ax] - 300.0) & (s_ > s_[ax] - 1000.0)
-        gr = tiles_at(P[reach, 0], P[reach, 1])
-        ga = tiles_at(P[arm, 0], P[arm, 1])
-        r_med, a_med = float(np.nanmedian(gr)) if reach.any() else 0.0, float(np.nanmedian(ga)) if arm.any() else 0.0
-        ok("the Ālph's dam reach is floored at the ruin's foot (700 m below the axis, median ground within 6 m of %.0f)" % ALPH_FOOT,
-           ax_d < 300.0 and abs(r_med - ALPH_FOOT) < 6.0, '(%.1f m; the axis %.0f m off the river; bed %.1f to %.1f)' % (
-               r_med, ax_d, float(bed[reach].max()) if reach.any() else 0.0, float(bed[reach].min()) if reach.any() else 0.0))
-        ok('negative: the arm above the axis is not (the check catches it)', abs(a_med - ALPH_FOOT) > 60.0, '(%.1f m)' % a_med)
+        # (the reach's floor at ALPH_FOOT was the 1:30 world's half-scale ruin; the dam stands at 0.7 since 2026-12-08 and its
+        # canyon, cut at run time down to its own foot, replaces the drawn reach: godot/tests/xanadu_dam_test.gd owns that floor.
+        # Here only what the bake owns: the dam's axis lies on the drawn Ālph; the negative, the axis 2 km east, does not)
+        ax_neg = float(np.min(np.hypot(P[:, 0] - ALPH_AXIS[0] - 2000.0, P[:, 1] - ALPH_AXIS[1])))
+        ok("the dam's axis (godot/xanadu/xa_dam.gd AXIS_SPHERE) lies on the drawn Ālph (within 300 m)", ax_d < 300.0, '(%.0f m)' % ax_d)
+        ok('negative: the axis 2 km east is off it (the check catches it)', ax_neg > 300.0, '(%.0f m)' % ax_neg)
         dam = (P[ax, 0], P[ax, 1], ALPH_FOOT + 100.0)
 
         def clear(eye_xz, tgt):
