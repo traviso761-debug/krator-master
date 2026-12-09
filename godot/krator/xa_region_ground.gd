@@ -222,7 +222,15 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 
 
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
-	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
+	var in_block := not dam.is_empty() and _in_dam_block(x, z)
+	var in_dam := not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z))
+	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
+	# passed -566..-544, a 6 m/m step 250 m above the dam. Past the block's ends, in the dam's box, the fill is laid on the ground
+	# before the dam's cut: laid after it, the cut easing out up the gorge passed through the gate and the fill stood 20 m up in
+	# 10 m, 480 m above the block's upstream end)
+	if fill_on and not in_block and in_dam:
+		h = theo_fill_h(x, z, h)
+	if in_dam:
 		h = dam_h(x, z, h)
 	if not terrace.is_empty():
 		h = terrace_h(x, z, h)
@@ -230,29 +238,29 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 		h = step_h(S, x, z, h)
 	for B: Dictionary in basins:
 		h = minf(h, basin_h(B, x, z))
-	var in_block := not dam.is_empty() and _in_dam_block(x, z)
-	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
-	# passed -566..-544, a 6 m/m step 250 m above the dam)
-	if fill_on and not in_block:
+	if fill_on and not in_block and not in_dam:
 		h = theo_fill_h(x, z, h)
 	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
 	if lake_carves.size() > 0 and not in_block:
 		for K: Dictionary in lake_carves:
 			h = lake_h(K, x, z, h)
 	var h_dry := h
-	if riv_on:
-		h = river_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
+	var h_riv := river_h(x, z, h) if riv_on else h
+	# the gullies and the river's channel share one floor: the lower of the two, never the gully's cut again under the river's
+	# (carve_rivers laid its beds on the ground with the gullies in; cut again under the bed and its banks, a bank 12 m out
+	# fell up to 2 m under the bed where a gully ran beside the channel: xd.river.7 and 15 at 88% channelled)
+	h = minf(h_riv, h_dry - cut)
 	if trail_n > 0 and lv <= TRAIL_LV:
 		var tn := trail_near(x, z)
 		if tn.x < BENCH_OUT:
 			# the trail's bench: level across its tread (cut into the slope above, built up below), the gullies eased out
 			# where it crosses them, the slope's own ground again a few metres off
-			var hb := lerpf(tn.y, h - cut * smoothstep(4.0, 14.0, tn.x), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
+			var hb := lerpf(tn.y, minf(h_riv, h_dry - cut * smoothstep(4.0, 14.0, tn.x)), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
 			# a river's bed (carve_rivers) under the bench keeps its channel: the trail fords it (at 1:20, where the corridor's
 			# trails are first drawn, their benches filled the Āis Drāi's and others' channels where they ran beside them)
-			return minf(hb, h) if h < h_dry - 0.3 else hb
-	return h - cut
+			return minf(hb, h_riv) if h_riv < h_dry - 0.3 else hb
+	return h
 
 
 ## THE THEODIGA LAKES (the owner, 2026-12-08: "make the lake behind theodiga a smaller, third lake that's about 20m lower than
@@ -552,8 +560,61 @@ func carve_rivers() -> void:
 	var pad := 400.0
 	riv_box = Rect2(bx0 - pad, bz0 - pad, bx1 - bx0 + 2.0 * pad, bz1 - bz0 + 2.0 * pad)
 	riv_on = true
+	# each bed was laid on its own, so where a tributary's cone (its mouth walked onto this river) or a bend's inner bank dug
+	# under the river's own running minimum, its water then climbed out of that pit (xd.river.2: +0.58 m where a cone crossed
+	# it). Walked again on the carved ground, every knot over the lowest ground upstream of it, or less than RIV_SINK under its
+	# banks, is cut down; twice, as one river's cut can dig a pit in another's
+	# and a last walk keeping only the fall, as the banks' cuts can dig a pit in a river already walked
+	stats["river_relaid"] = [_riv_monotone(true), _riv_monotone(true), _riv_monotone(false)]
 	stats["river_segments"] = riv_seg.size() / 7
 	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
+
+
+func _riv_monotone(banks: bool) -> int:
+	var added := 0
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("xd.river."):
+			continue
+		var pts: Array = S["pts"]
+		var lo := INF
+		var prev := Vector3(0.0, 0.0, NAN)
+		for q in range(pts.size() - 1):
+			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
+			var b := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
+			var L := a.distance_to(b)
+			if L < 0.01:
+				continue
+			var d := (b - a) / L
+			var n := maxi(int(ceil(L / RIV_STEP)), 1)
+			for k in range(n + (1 if q == pts.size() - 2 else 0)):
+				var p := a + d * (L * float(k) / float(n))
+				var hc := height_at(p.x, p.y)
+				var bed := NAN
+				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
+					lo = INF
+				elif not lake_at(p.x, p.y).is_empty():
+					lo = INF
+				else:
+					# and 1 m under its banks as they now stand (another river's banks beside it lowered the ground between them:
+					# xd.river.7 beside xd.river.5's lower course)
+					var nrm := Vector2(-d.y, d.x)
+					var hl := height_at(p.x + nrm.x * RIV_SECT, p.y + nrm.y * RIV_SECT) if banks else INF
+					var hr := height_at(p.x - nrm.x * RIV_SECT, p.y - nrm.y * RIV_SECT) if banks else INF
+					var want := minf(minf(hl, hr) - RIV_SINK, lo) if banks else lo
+					if hc > want + 0.05:
+						bed = want
+						lo = want
+					else:
+						lo = minf(lo, hc)
+				if not is_nan(bed):
+					var pb := prev.z if not is_nan(prev.z) else bed
+					var depth := maxf(hc - bed, 1.0)
+					_riv_add(prev.x if not is_nan(prev.z) else p.x, prev.y if not is_nan(prev.z) else p.y, p.x, p.y, pb, bed,
+						depth / RIV_GRADE + RIV_HALF + 40.0 + RIV_FADE + RIV_FADE_K * depth)
+					added += 1
+				prev = Vector3(p.x, p.y, bed if not is_nan(bed) else (hc if lo == hc else NAN))
+	return added
 
 
 func _riv_add(ax: float, az: float, bx: float, bz: float, ha: float, hb: float, reach: float) -> void:
@@ -671,6 +732,18 @@ func _connect_rivers() -> Dictionary:
 				e = Vector2(float(pts[-1][0]), float(pts[-1][1]))
 				added = 0
 				reached = "a hollow"
+			if added > 2:
+				# the walk turns in sixteenths of a circle, 12 m a step: on a steep slope a 22-degree kink put the inner bank 12 m
+				# out on the bed a few metres on and lower (xd.river.15's walked mouth: 88% channelled). Eased over three passes
+				var i0 := pts.size() - added
+				for _pass in 3:
+					var sm: Array = []
+					for q in range(i0, pts.size() - 1):
+						var pa: Array = pts[q - 1]
+						var pc: Array = pts[q + 1]
+						sm.append([(float(pa[0]) + 2.0 * float(pts[q][0]) + float(pc[0])) * 0.25, (float(pa[1]) + 2.0 * float(pts[q][1]) + float(pc[1])) * 0.25])
+					for q in range(i0, pts.size() - 1):
+						pts[q] = sm[q - i0]
 			if reached == "a hollow":
 				# a river with no way on ends in a pond (a closed basin's water): a bowl dug at its end, a laguna in it
 				var lvl := height_at(e.x, e.y) + 0.6
@@ -720,6 +793,21 @@ func _connect_rivers() -> Dictionary:
 					break
 			if hit != Vector2.INF:
 				var into := hit + (hit - s0).normalized() * SOURCE_INTO
+				# where the river's first course runs back alongside the outlet's line (xd.river.7 ran 300 m down beside it and
+				# back, its bank on its own other arm), the outlet joins it at the last such point and the loop is dropped
+				var j := 0
+				var run := 0.0
+				for q in range(1, pts.size()):
+					var pq := Vector2(float(pts[q][0]), float(pts[q][1]))
+					run += pq.distance_to(Vector2(float(pts[q - 1][0]), float(pts[q - 1][1])))
+					if run > 1500.0:
+						break
+					if Geometry2D.get_closest_point_to_segment(pq, into, s0).distance_to(pq) < RIVER_NEAR:
+						j = q
+				if j > 0:
+					pts = pts.slice(j)
+					s0 = Vector2(float(pts[0][0]), float(pts[0][1]))
+					rec["source_trim"] = j
 				var L2 := s0.distance_to(into)
 				var n := int(ceil(L2 / 8.0))
 				var pre: Array = []
@@ -821,7 +909,10 @@ func river_h(x: float, z: float, h: float) -> float:
 		var bed := lerpf(riv_seg[o + 4], riv_seg[o + 5], t)
 		# the bank at RIV_GRADE, faded back to the ground over the reach's last RIV_FADE metres (a 400 m lift over 24 m there
 		# stood a wall up wherever the ground beside the bed rose over the bank's line: the dam's canyon below it)
-		var cone := bed + maxf(d - RIV_HALF, 0.0) * RIV_GRADE
+		# a reach falling faster than RIV_GRADE (a cascade: xd.river.15's walked mouth falls 0.6 m/m) has its banks rise faster
+		# than it falls, or a knot's bank 12 m out lies on the cones of the knots a few metres on, under its bed
+		var g := maxf(RIV_GRADE, 1.5 * absf(riv_seg[o + 4] - riv_seg[o + 5]) / maxf(sqrt(ll), 1.0))
+		var cone := bed + maxf(d - RIV_HALF, 0.0) * g
 		var fade := RIV_FADE + RIV_FADE_K * (reach - RIV_HALF - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
 		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
 	return h

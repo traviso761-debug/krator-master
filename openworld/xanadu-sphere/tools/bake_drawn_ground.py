@@ -93,6 +93,7 @@ SPUR_L = 850.0                          # drawn metres of shoreline from one spu
 SPUR_SMOOTH = 500.0                     # drawn metres over which the nearest shore point's bearing is smoothed
 SPUR_FLOOR = 0.3                        # the ground between two spurs, as a share of the crest profile's rise there
 SPUR_CLEAR = (900.0, 1600.0)            # drawn metres round Erehwon's seat: its bench keeps its ground, the spurs rising past it
+RIM_POND_TILT = 6.0     # metres: a rim pond whose banks rise more unevenly than this is drained, not raised whole (_south_rim)
 VALLEY_GAP = 700.0                      # drawn metres: every stretch of the rim this near a valley's mouth (valleys 0.7-1.4 km apart)
 VALLEY_LEN = (1300.0, 2400.0)           # drawn metres up from the mouth to the valley's head, by the valley's hash
 VALLEY_HALF = (70.0, 140.0)             # drawn metres: the floor's half-width at the mouth (the fan a lake town sits on)
@@ -848,7 +849,7 @@ class World(BC.Drawn):
         """the ponds the cuts breached drained (the owner, 2026-12-07, on the RTX shots: "this peak sticks out"): a pond of
         POND_DRAIN cells or fewer whose level stands POND_SPILL over its lowest bank would spill, and drawn it stood as a pale
         column over its banks (two cells 55 m over the ground 500 m west of Sitaq, the valleys and shores cut round them and
-        never under water). Its water goes and its ground comes down to its banks' median. Lake Erehwon is never drained"""
+        never under water). Its water goes and its ground comes down to its banks' median (never up). Lake Erehwon is never drained"""
         lake, _rim = self.caldera_mask()
         other = self.wet & ~lake if lake is not None else self.wet.copy()
         lab, n = ndimage.label(other)
@@ -866,7 +867,9 @@ class World(BC.Drawn):
                 big += 1
                 continue
             Hs, Ws, Ls = self.H[s2], self.wet[s2], self.L[s2]
-            Hs[comp] = float(np.median(Hs[ring]))
+            # (only ever down: a pond in a hollow under its banks, as in a trail's cutting, keeps its floor; raised to the banks'
+            # median it filled the Erehwon-Theodiga trail's cutting 64 m deep for 250 m)
+            Hs[comp] = np.minimum(Hs[comp], float(np.median(Hs[ring])))
             Ws[comp] = False
             Ls[comp] = np.nan
             drained += 1
@@ -954,7 +957,7 @@ class World(BC.Drawn):
         # the ponds on the rim rise with it, whole: each pond's floor and level by the least lift on its banks, so its water
         # stays held and flat (a fade round each pond punched a hole in the spurs)
         lab, n_p = ndimage.label(other & (lift > 0.0))
-        n_up = 0
+        n_up, n_dry = 0, 0
         for k_p, sl in enumerate(ndimage.find_objects(lab), start=1):
             if sl is None:
                 continue
@@ -962,6 +965,13 @@ class World(BC.Drawn):
             comp = lab[sl2] == k_p
             bank = ndimage.binary_dilation(comp, np.ones((3, 3), bool)) & ~self.wet[sl2]
             lk = float(lift[sl2][bank].min()) if bank.any() else 0.0
+            if bank.any() and float(lift[sl2][bank].max()) - lk > RIM_POND_TILT:
+                # a pond the rim tilts (its banks raised unevenly, onto a spur's flank) is drained and rises with the ground: raised
+                # whole by its least bank it stood as a perched pool 10 to 78 m over its lowest bank (11 of them, the --check)
+                self.wet[sl2][comp] = False
+                self.L[sl2][comp] = np.nan
+                n_dry += 1
+                continue
             lw = lift[sl2]
             lw[comp] = lk
             self.L[sl2][comp] += lk
@@ -971,8 +981,8 @@ class World(BC.Drawn):
             np.savez_compressed(os.environ['KRATOR_RIM_DUMP'], lift=lift.astype(np.float32), w=w.astype(np.float32),
                                 s0=self.s0, t0=self.t0, c=c)
         print("  Lake Erehwon's south rim: spurs and a crest raised over %d cells, up to %.0f m (the crest %.0f m back, %.1f km "
-              "of shore, a spur every %.0f m; %d ponds raised with it)" % (int((lift > 1.0).sum()), float(lift.max()), SOUTH_CREST_D,
-              arc[-1] / 1000.0, SPUR_L, n_up),
+              "of shore, a spur every %.0f m; %d ponds raised with it, %d tilted ones drained)" % (int((lift > 1.0).sum()), float(lift.max()),
+              SOUTH_CREST_D, arc[-1] / 1000.0, SPUR_L, n_up, n_dry),
               flush=True)
 
     def _cap_rim_slopes(self, floor=None):
@@ -1542,6 +1552,75 @@ def leave_wall(D, P, AV=None):
     return P, wins
 
 
+STEEP_CUT = 6.0          # metres: a run of trail whose graded profile cuts or fills more than this on land is routed again
+STEEP_PAD = 300.0       # metres of trail either side of such a run searched again with it
+STEEP_CAP = 0.11        # the search's grade (bake_corridor.trail's cap: over it a move costs PEN), under the bench's 0.14
+CROWD_R = 40.0          # metres: a trail's stretches nearer than this one another are crowded ...
+CROWD_ARC = 120.0       # ... if this far apart along it ...
+CROWD_DH = 3.0          # ... and their benches this far apart in height
+STEEP_COARSE = 4        # the search's grid in the bake's cells (64 m): a switchback's legs stand four cells apart. On the 16 m
+                        # cells they ran a cell or two apart, the cells between took whichever leg was nearer and the ground
+                        # under each leg stood up to 5 m off its bench (bake_drawn_ground --check, p99 2.9 m, 2026-12-09)
+
+
+def leave_steep(D, P, keep0=0.0, pinf=None, keepE=0.0):
+    """the corridor routes its trails on its own ground; on the drawn ground the last 900 m into Theodiga climb at 0.18 to
+    0.19, over the cap, and the bench (bake_corridor.bench, the cap's two envelopes averaged) stood the Erehwon leg 25 to 60 m
+    in a cut and the Qiblai leg up to 40 m on a fill along the same line (bake_drawn_ground --check: the bench's p99 37 m).
+    Each run of trail whose profile cuts or fills over STEEP_CUT off the rivers (a bridge is a fill) is searched again,
+    STEEP_PAD either side of it and the trail's own ends included, on the drawn ground at STEEP_CAP, so it winds up the slope,
+    and spliced in smoothed. KEEP0, KEEPE: metres at the start and the end left as they are (a town's ways) (a stretch shared with another trail); PINF(P): the
+    bench's pinned heights on P ({index: height}, bake_corridor.bench). Returns the trail and the re-routed runs' (start,
+    end) arcs"""
+    P = resample(P)
+    c = D.cell
+    nz, nx = D.H.shape
+    wins = []
+    for _round in range(3):
+        _h, cut = BC.bench(D, P, pin=None if pinf is None else pinf(P))
+        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+        bad = (np.abs(cut) > STEEP_CUT) & ~BC.river_near(D, P)
+        # crowded: another stretch of the trail (CROWD_ARC along it or more) within CROWD_R, its bench over CROWD_DH higher or
+        # lower: two benches 24 m wide on 16 m cells leave no room for the bank between them (the corridor's own switchbacks
+        # ran 13 to 20 m apart, 10 to 18 m apart in height: the ground under them stood up to 7 m off, 2026-12-09)
+        from scipy.spatial import cKDTree
+        for i, js in enumerate(cKDTree(P).query_ball_point(P, CROWD_R)):
+            if not bad[i] and any(abs(arc[j] - arc[i]) > CROWD_ARC and abs(_h[j] - _h[i]) > CROWD_DH for j in js):
+                bad[i] = True
+        bad &= (arc > keep0 + STEEP_PAD) & (arc < arc[-1] - keepE - STEEP_PAD)
+        if not bad.any():
+            break
+        ed = np.flatnonzero(np.diff(np.concatenate([[0], bad.astype(int), [0]])))
+        ws = []
+        for a, b in zip(ed[::2], ed[1::2]):
+            lo, hi = max(arc[a] - STEEP_PAD, keep0), min(arc[b - 1] + STEEP_PAD, arc[-1] - keepE)
+            if ws and lo <= ws[-1][1]:
+                ws[-1] = (ws[-1][0], hi)
+            else:
+                ws.append((lo, hi))
+        for lo, hi in ws[::-1]:
+            a, b = int(np.searchsorted(arc, lo)), min(int(np.searchsorted(arc, hi)), len(P) - 1)
+            seg = P[a:b + 1]
+            m = 1500.0
+            i0 = max(int((seg[:, 0].min() - m - D.s0) / c), 0)
+            i1 = min(int((seg[:, 0].max() + m - D.s0) / c) + 1, nx)
+            j0 = max(int((seg[:, 1].min() - m - D.t0) / c), 0)
+            j1 = min(int((seg[:, 1].max() + m - D.t0) / c) + 1, nz)
+            sub = type('Sub', (), {})()
+            sub.H, sub.wet, sub.rivers, sub.cell = D.H[j0:j1, i0:i1], D.wet[j0:j1, i0:i1], D.rivers, c
+            sub.s0, sub.t0 = D.s0 + i0 * c, D.t0 + j0 * c
+            R = BC.trail(sub, P[a], P[b], coarse=STEEP_COARSE, cap=STEEP_CAP)
+            if R is None:
+                print('  leave_steep: no route %.0f-%.0f m; kept' % (lo, hi))
+                continue
+            R = np.vstack([P[a], R[1:-1], P[b]])
+            R = BC.smooth(R, step=5.0, passes=2)
+            P = resample(np.vstack([P[:a], R, P[b + 1:]]))
+            arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+            wins.append((round(lo), round(hi)))
+    return P, wins
+
+
 def lay_trails(D, k):
     """the corridor's trails (bake_corridor's routes, Erehwon to Theodiga to Qiblai, chosen there for the views at the same k
     and in the same drawn frame) benched on this world's ground: each graded to the cap along its length (bake_corridor.bench)
@@ -1556,20 +1635,91 @@ def lay_trails(D, k):
         return [], []
     recs, paths = [], []
     AV = wall_cost(D)
+    gate = BC.theodiga_arrival(D.rivers)
+    town = BC.theodiga_town(D.rivers)
+    D.trail_skip = []
+    if gate is None:
+        print('  no Theodiga town record or no Ālph: the trails end at its seat', flush=True)
+    shared = None           # the Erehwon leg's last ARRIVE_SHARE metres: (points, heights), the Qiblai leg starts on them
     for q, (leg, tr) in enumerate(zip(e['legs'], e['trails'])):
         if not tr:
             continue
         P, wins = leave_wall(D, np.array(tr, float)[:, :2], AV)
         for lo, hi in wins:
-            print('  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon\'s wall' % (leg['from'], leg['to'], lo, hi), flush=True)
+            print("  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon's wall" % (leg['from'], leg['to'], lo, hi), flush=True)
         P = clear_rivers(D, P)
-        nums, h = BC.walk_numbers(D, P)
+        keep0, pinf = 0.0, None
+        if gate is not None and leg['to'] == 'Theodiga':
+            A = None
+            for g in (gate, BC.theodiga_arrival(D.rivers, BC.ARRIVE_FALLBACK)):
+                A = None if g is None else BC.arrive(D, P, g, town=town)
+                if A is not None:
+                    gate = g
+                    break
+            if A is None:
+                print('  trail %s-%s: no route into Theodiga; it ends at the seat' % (leg['from'], leg['to']), flush=True)
+            else:
+                P = resample(A)
+                gy = gate['y']
+                pinf = lambda P_, gy=gy: {len(P_) - 1: gy}
+                print('  trail %s-%s: arrives at %s (u %.0f, w %.0f; %.0f, %.0f at %.1f m)' % (
+                    leg['from'], leg['to'], gate['id'], gate['u'], gate['w'], gate['s'], gate['t'], gy), flush=True)
+        elif shared is not None and leg['from'] == 'Theodiga':
+            SP, SH = shared
+            A = BC.arrive(D, P[::-1], {'s': SP[-1, 0], 't': SP[-1, 1]}, town=town)     # (SP runs from the square down to the junction)
+            if A is None:
+                print('  trail %s-%s: no route from the shared stretch; it starts at the seat' % (leg['from'], leg['to']), flush=True)
+            else:
+                P = resample(np.vstack([SP, A[::-1][1:]]))
+                keep0 = BC.ARRIVE_SHARE
+                # the shared stretch is the Erehwon leg's last metres reversed: its heights by distance from the square
+                # (by the nearest point they skipped along it and stood a 0.17 grade, 2026-12-09)
+                sarc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(SP, axis=0).T))])
+
+                def pinf(P_, sarc=sarc, SH=SH):
+                    arc_ = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P_, axis=0).T))])
+                    ii = np.flatnonzero(arc_ <= min(BC.ARRIVE_SHARE, sarc[-1]))
+                    return {int(i): float(np.interp(arc_[i], sarc, SH)) for i in ii}
+                print("  trail %s-%s: starts on the Erehwon leg's last %.0f m" % (leg['from'], leg['to'], BC.ARRIVE_SHARE), flush=True)
+        # by the town (within the bench's reach of a lot) the trail stands on the ground the lots were seated on: its profile
+        # that ground, nothing cut under it (carve_bench's skip), and no re-route among the lots
+        def town_pins(P_, base=pinf):
+            pins = {} if base is None else dict(base(P_))
+            it = BC.in_town(P_, town)
+            if it.any():
+                for i, v in zip(np.flatnonzero(it), BC.h_at(D, P_[it])):
+                    if int(i) not in pins:
+                        pins[int(i)] = float(v)
+            return pins
+        it0 = BC.in_town(P, town)
+        arc0 = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+        keepE = 0.0
+        if it0.any() and it0[-1]:
+            keepE = float(arc0[-1] - arc0[np.flatnonzero(~it0)[-1] + 1]) if (~it0).any() else float(arc0[-1])
+        if it0.any() and it0[0]:
+            keep0 = max(keep0, float(arc0[np.flatnonzero(~it0)[0]]) if (~it0).any() else float(arc0[-1]))
+        pinf = town_pins if town is not None else pinf
+        P, swins = leave_steep(D, P, keep0, pinf, keepE)
+        for lo, hi in swins:
+            print('  trail %s-%s: %.0f-%.0f m re-routed up the slope (its bench cut or filled over %.0f m, or crowded its own)' % (
+                leg['from'], leg['to'], lo, hi, STEEP_CUT), flush=True)
+        if swins:
+            P = clear_rivers(D, P)          # (a new run may lie along a channel)
+        nums, h = BC.walk_numbers(D, P, pin=None if pinf is None else pinf(P))
+        D.trail_skip.append(BC.in_town(P, town))
+        if D.trail_skip[-1].any():
+            print("  trail %s-%s: %d points (%.0f m) by Theodiga's lots, its ground left as the town was laid on it" % (
+                leg['from'], leg['to'], int(D.trail_skip[-1].sum()), 5.0 * int(D.trail_skip[-1].sum())), flush=True)
+        if gate is not None and leg['to'] == 'Theodiga' and pinf is not None:
+            arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+            k0 = int(np.searchsorted(arc, arc[-1] - BC.ARRIVE_SHARE))
+            shared = (P[k0:][::-1], h[k0:][::-1])     # from the square down the bench
         paths.append((P, h))
         recs.append({'id': 'xd.trail.%d' % q, 'from': leg['from'], 'to': leg['to'], 'w': 2.0 * BC.BENCH_W,
                      'pts': [[round(float(a), 1), round(float(b), 1), round(float(c), 2)] for (a, b), c in zip(P, h)],
                      'walk': nums})
         print('  trail %s-%s: %s' % (leg['from'], leg['to'], nums), flush=True)
-        _h, cut = BC.bench(D, P)
+        _h, cut = BC.bench(D, P, pin=None if pinf is None else pinf(P))
         big = np.flatnonzero(np.abs(cut) > 6.0)
         if big.size:
             arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
@@ -1590,14 +1740,16 @@ DRY_LIP = 3.0          # metres over a lake's level a lip may stand and the holl
 # scale model's straight pixel edges: the rectangle still bit the lake. The bed is the lake's own basin, so the water takes it:
 # flood_basins adds to the lake every hollow under its level joined to it that closes within FLOOD_REACH (a valley that runs
 # on past it, the outlet's, is left to the banks), the lip between them, and rounds the whole outline (FLOOD_ROUND)
-FLOOD_LAKES = [('Lake Qiblai', (-228000.0, -59400.0))]
+# (the points below are in the 1:20 world since 2026-12-09, carried from 1:30 through the real ground: world_map.build(k=30)
+# .inverse, then build(k=20).forward. At their 1:30 places Lake Qiblai's seed fell 4 km off its water and its bite stayed dry)
+FLOOD_LAKES = [('Lake Qiblai', (-224096.0, -56475.0))]     # 1:30 -228000, -59400
 FLOOD_REACH = 1600.0    # drawn metres from the lake: a hollow reaching past this is a valley falling away, not a basin
 FLOOD_ROUND = 96.0      # drawn metres: the outline's smoothing (a Gaussian of the mask, cut at a half)
 # THE ĀLPH BELOW THEODIGA'S DAM (scale model edit 52; side-session note xs01-edit-alph-theodiga.md): the half-scale ruin's axis
 # across the gorge, its foot (Erehwon's level less the Notch's 137 m sill), and Qiblai's lakeside lookout that sees it
-ALPH_AXIS = np.array([-231127.0, -63303.0])
+ALPH_AXIS = np.array([-228908.0, -62151.0])     # 1:30 -231127, -63303 (godot/xanadu/xa_dam.gd AXIS_SPHERE)
 ALPH_FOOT = -657.0
-ALPH_LOOKOUT = (-230886.0, -59558.0)
+ALPH_LOOKOUT = (-228261.0, -56891.0)     # 1:30 -230886, -59558
 ALPH_FOOTING = 150.0     # metres round the lookout left out of its sightline: the ground the viewer stands on
 
 
@@ -1866,7 +2018,7 @@ def _stage_shores(D, k, W):
     trails, paths = lay_trails(D, k)
     if paths:
         H0 = D.H.copy()
-        BC.carve_bench(D, paths)
+        BC.carve_bench(D, paths, skip=getattr(D, 'trail_skip', None))
         # a bench's fill never dams a river: where it filled, the channel and its banks are cut again (the trail bridges
         # it) within a cell of the channel's bed, the bridge's span (wider, a trail running beside a river lost its fill for
         # hundreds of metres and stood on a deck), past which the fill stands as its abutment or a raised path; where it
@@ -1883,9 +2035,60 @@ def _stage_shores(D, k, W):
     D._drain_breached()
     D._south_rim(paths=paths)
     D._cap_rim_slopes(floor=TF)
+    # and the ponds drained again: the rim raised its ponds whole, by the least lift on their banks, and the cap (it only lowers)
+    # then cut banks under them (11 ponds stood 10 to 78 m over their lowest banks between the lake and the crest)
+    D._drain_breached()
     D._abora_caldera()          # last: no valley or shore pass reaches into the crater after it
-    del TF
+    # the benches again: the passes after them cut down to the trail floor, a spur falling from the bench, and between a
+    # bench's cells the floor's step stood the ground 3 to 4 m under the Erehwon-Theodiga trail for 900 m by Lake Erehwon
+    # (bake_drawn_ground --check, the bench's p99 2.8 m, 2026-12-09); the channels are cut again below, after them
+    if paths:
+        Hb = D.H.copy()
+        BC.carve_bench(D, paths, skip=getattr(D, 'trail_skip', None))
+        print('  the benches again: %d cells moved, up to %.1f m' % (int((np.abs(D.H - Hb) > 0.01).sum()), float(np.abs(D.H - Hb).max())), flush=True)
+        del Hb
+    # the channels cut again, the channel only (river_d within a cell of the bed): the passes after _banks (the shores, the
+    # rim, the drains) stood the ground up to 3 m over two rivers' recorded beds (Barāiṭ Ḍrāi's head, Keb Riwā's flats;
+    # tests/xanadu_open_test.gd "water falls all the way down"); the banks' cones again everywhere would lower the benches
+    H1 = D.H.copy()
+    D._banks()
+    D.H = np.where(D.river_d < RIVER_HALF + TCELL, D.H, H1)
+    print('  the channels cut again: %d cells lowered, up to %.1f m' % (int((D.H < H1 - 0.01).sum()), float((H1 - D.H).max())), flush=True)
+    del H1, TF
+    seats_dry(D)
     return D, trails, paths
+
+
+def seats_dry(D):
+    """the shore places on dry ground: drawn_seats seats them before the shores are graded, which lowered the flats under two
+    (xl.hive and xl.mulberry stood 1 and 3 m under Lake Erehwon's level, bake_drawn_ground --check 4b). A seat within 2 km of
+    the lake whose ground stands under its level + 1 m steps straight away from the water, 16 m at a time (at most 640 m),
+    until it does not"""
+    lake, _rim = D.caldera_mask()
+    seats = getattr(D, 'seats', None)
+    if lake is None or not seats:
+        return
+    c = D.cell
+    dl = ndimage.distance_transform_edt(~lake) * c
+    gz, gx = np.gradient(ndimage.gaussian_filter(dl, 3.0))
+
+    def at(F, s, t):
+        return float(ndimage.map_coordinates(F, [[(t - D.t0) / c], [(s - D.s0) / c]], order=1, mode='nearest')[0])
+    moved = {}
+    for tid, (s, t) in list(seats.items()):
+        if at(dl, s, t) > 2000.0 or at(D.H, s, t) >= CALDERA_LEVEL + 1.0:
+            continue
+        s0_, t0_ = s, t
+        for _k in range(40):
+            v = np.array([at(gx, s, t), at(gz, s, t)])
+            v /= (np.hypot(*v) or 1.0)
+            s, t = s + v[0] * 16.0, t + v[1] * 16.0
+            if at(D.H, s, t) >= CALDERA_LEVEL + 1.0:
+                break
+        seats[tid] = (float(s), float(t))
+        moved[tid] = round(math.hypot(s - s0_, t - t0_))
+        D.seat_report.setdefault('moves', {})[tid] = seats[tid]
+    print('  the shore seats on dry ground: %s' % (moved or 'none moved'), flush=True)
 
 
 def _tile_grid(i, j):
@@ -2356,6 +2559,60 @@ def check():
     ok('the ground under each trail is its bench (p95 within 1 m, p99 within 1.6 m, off the bridges)', n_tp > 0 and p95 < 1.0 and p99 < 1.6,
        '(%d points, p95 %.2f m, p99 %.2f m)' % (n_tp, p95, p99))
     ok('negative: the profile 3 m high is off the ground (the check catches it)', off_neg > 2.0, '(%.2f m)' % off_neg)
+    # 10a2. the trails arrive at Theodiga's Gate Square (the owner, 2026-12-09): the Erehwon leg ends and the Qiblai leg starts
+    # on the outer kora's point by the square (bake_corridor.theodiga_arrival, from the town's record by landmark id), at its
+    # height, sharing their last ARRIVE_SHARE metres; the negatives, the Salvage Road's head and the old seat, are not it
+    gate = BC.theodiga_arrival(idx.get('rivers', []))
+    ends = {}
+    for tr in trs:
+        a = np.array(tr['pts'], float)
+        if tr.get('to') == 'Theodiga':
+            ends['in'] = a[-1]
+            ends['in_pts'] = a
+        elif tr.get('from') == 'Theodiga':
+            ends['out'] = a[0]
+            ends['out_pts'] = a
+    if gate is None or 'in' not in ends or 'out' not in ends:
+        ok("the trails arrive at Theodiga's Gate Square", False, '(gate %s, ends %s)' % (gate is not None, sorted(ends)))
+    else:
+        g = np.array([gate['s'], gate['t'], gate['y']])
+        di = [float(np.hypot(*(ends[k][:2] - g[:2]))) for k in ('in', 'out')]
+        dy = [abs(float(ends[k][2] - g[2])) for k in ('in', 'out')]
+        ok("the trails arrive at Theodiga's Gate Square (%s, the outer kora; both legs' ends within 10 m and 1 m of its height)" % gate['id'],
+           max(di) < 10.0 and max(dy) < 1.0, '(%.1f, %.1f m off; %.1f, %.1f m in height; at %.1f m)' % (di[0], di[1], dy[0], dy[1], g[2]))
+        from scipy.spatial import cKDTree
+        tin = cKDTree(ends['in_pts'][:, :2])
+        Po = ends['out_pts']
+        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(Po[:, :2], axis=0).T))])
+        sh = arc <= BC.ARRIVE_SHARE - 20.0
+        dd, jx = tin.query(Po[sh, :2])
+        dh = np.abs(Po[sh, 2] - ends['in_pts'][jx, 2])
+        ok('the two legs share their last %.0f m up to the square (on one line within 6 m, one profile within 0.5 m)' % BC.ARRIVE_SHARE,
+           float(dd.max()) < 6.0 and float(dh.max()) < 0.5, '(%.1f m apart, %.2f m in height at most)' % (float(dd.max()), float(dh.max())))
+        T_ = json.load(open(BC.THEO_TOWN, encoding='utf-8'))
+        salv = [l for l in T_.get('landmarks', []) if 'salvage' in str(l.get('id', '')).lower()]
+        neg = BC.theodiga_arrival(idx.get('rivers', []), salv[0]['id']) if salv else None
+        dn = float(np.hypot(*(ends['in'][:2] - np.array([neg['s'], neg['t']])))) if neg else 0.0
+        ok("negative: the Salvage Road's head is not the arrival (the check tells the two apart)", neg is not None and dn > 10.0, '(%.0f m)' % dn)
+        # no trail crosses the town's lots (bake_corridor.arrive round them; routed on the bare ground the arrival crossed 51
+        # lots, one 0.5 m from its middle): no point on a lot grown by 2 m; the negative, the straight line from the point
+        # 600 m before the square to the square, crosses some
+        town = BC.theodiga_town(idx.get('rivers', []))
+        if town is None:
+            ok("no trail crosses Theodiga's lots", False, '(no town record)')
+        else:
+            n_on = sum(int(BC.on_lots(np.array(tr['pts'], float)[:, :2], town, 2.0).sum()) for tr in trs)
+            ok("no trail crosses Theodiga's lots (no point on a lot grown by 2 m)", n_on == 0, '(%d points on lots)' % n_on)
+            a = ends['in_pts'][:, :2]
+            arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(a, axis=0).T))])
+            q0 = a[int(np.searchsorted(arc, arc[-1] - 600.0))]
+            line = q0 + np.outer(np.linspace(0.0, 1.0, 240), a[-1] - q0)
+            n_neg = int(BC.on_lots(line, town, 2.0).sum())
+            # (a line may miss them: then a line across the town's middle stands in)
+            if n_neg == 0:
+                line = a[-1] + np.outer(np.linspace(0.0, 1.0, 240), town['lot_c'].mean(0) - a[-1]) * 2.0
+                n_neg = int(BC.on_lots(line, town, 2.0).sum())
+            ok('negative: a line from the trail into the town crosses lots (the check catches it)', n_neg > 0, '(%d points)' % n_neg)
     # 10b. no trail runs in a river's channel: its longest stretch within the re-cut (RIVER_HALF + a cell) of a river's line
     # under 80 m (a crossing, 2 TRAIL_CROSS and the bench's turn); the negative, the corridor's own routes (the Theodiga-Qiblai
     # leg 834 m along the Alph)
@@ -2588,6 +2845,7 @@ def check():
     def breached(G):
         labp, npd = ndimage.label(wet16)
         out, first = 0, None
+        breached.at = []
         for q, sl_ in enumerate(ndimage.find_objects(labp), 1):
             s2 = tuple(slice(max(a.start - 1, 0), a.stop + 1) for a in sl_)
             comp = labp[s2] == q
@@ -2597,8 +2855,13 @@ def check():
             if ring.any() and float(lev16[s2][comp].max()) - float(G[s2][ring].min()) > POND_COLUMN:
                 out += 1
                 first = first or (s0 + sl_[1].start * TCELL, t0 + sl_[0].start * TCELL)
+                breached.at.append((s0 + sl_[1].start * TCELL, t0 + sl_[0].start * TCELL,
+                                    float(lev16[s2][comp].max()) - float(G[s2][ring].min()), int(comp.sum())))
         return out, first
     n_br, at_br = breached(M)
+    if os.environ.get('KRATOR_CHECK_WHERE'):
+        for a_ in breached.at:
+            print('    breached pond at %.0f, %.0f: %.1f m over its lowest bank, %d cells' % a_)
     Mn = M.copy()
     labp, _np = ndimage.label(wet16)
     szp = ndimage.sum(np.ones(labp.shape), labp, np.arange(1, _np + 1))
@@ -2646,7 +2909,7 @@ def check():
     sunk.pits = 0
     n_sk, d_sk = sunk(M)
     pits = sunk.pits
-    qb = (int(round((-229800.0 - s0) / TCELL)), int(round((-59300.0 - t0) / TCELL)))
+    qb = (int(round((-226691.0 - s0) / TCELL)), int(round((-56446.0 - t0) / TCELL)))     # 1:30 -229800, -59300
     Mn = M.copy()
     if 0 <= qb[1] < M.shape[0] and 0 <= qb[0] < M.shape[1]:
         jj_, ii_ = np.ogrid[:M.shape[0], :M.shape[1]]
@@ -2684,7 +2947,7 @@ def check():
         bq = ndimage.find_objects(Q.astype(int))[0]
         Qw = Q[bq[0].start - 2:bq[0].stop + 2, bq[1].start - 2:bq[1].stop + 2]
         run = longest_straight(Qw)
-        bj, bi = int(round((-59050.0 - t0) / TCELL)) - (bq[0].start - 2), int(round((-228200.0 - s0) / TCELL)) - (bq[1].start - 2)
+        bj, bi = int(round((-55987.0 - t0) / TCELL)) - (bq[0].start - 2), int(round((-224365.0 - s0) / TCELL)) - (bq[1].start - 2)     # 1:30 -228200, -59050
         bite_wet = bool(Qw[bj, bi]) if 0 <= bj < Qw.shape[0] and 0 <= bi < Qw.shape[1] else False
         Qn = Qw.copy()
         cols = np.flatnonzero(Qn.any(axis=0))
@@ -2701,10 +2964,10 @@ def check():
        bite_wet and run <= STRAIGHT_MAX, '(bite %s; longest straight %.0f m)' % ('water' if bite_wet else 'DRY', run))
     ok("negative: a 1.6 km straight bite cut from its south shore fails it", run_n > STRAIGHT_MAX, '(%.0f m)' % run_n)
     # 12g. the Ālph's gorge below Theodiga's dam (scale model edit 52, 5.1e52; owner 2026-12-08, "the cascade ... near the
-    # original theodiga position but ... distant sightline from qiblai"): the dam's reach (the 700 m of the Ālph below its axis)
-    # floored at Erehwon's level less the half-scale ruin's 137 m (ALPH_FOOT, within 6 m), the arm above the axis still at the
-    # lake; the line from Qiblai's lookout (2 m over its ground) to the dam's mid-height clear of the ground by 30 m. Negatives:
-    # the reach's test on the arm above the axis fails it, and the same line swung 900 m west onto the gorge's wall is blocked
+    # original theodiga position but ... distant sightline from qiblai"): the dam's axis on the drawn Ālph (its floor below is
+    # xanadu_dam_test's, see below); the line from Qiblai's lookout (2 m over its ground) to the dam's mid-height clear of the
+    # ground by 30 m. Negatives: the axis 2 km east is off the river, and the line swung 900 m west onto the gorge's wall is
+    # blocked
     al = [r for r in idx['rivers'] if r.get('id') == 'xd.river.0']
     if al:
         P = np.array(al[0]['pts'], float)[:, :2]
@@ -2712,15 +2975,12 @@ def check():
         s_ = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
         ax = int(np.argmin(np.hypot(P[:, 0] - ALPH_AXIS[0], P[:, 1] - ALPH_AXIS[1])))
         ax_d = float(np.hypot(*(P[ax] - ALPH_AXIS)))
-        reach = (s_ > s_[ax] + 60.0) & (s_ < s_[ax] + 700.0)
-        arm = (s_ < s_[ax] - 300.0) & (s_ > s_[ax] - 1000.0)
-        gr = tiles_at(P[reach, 0], P[reach, 1])
-        ga = tiles_at(P[arm, 0], P[arm, 1])
-        r_med, a_med = float(np.nanmedian(gr)) if reach.any() else 0.0, float(np.nanmedian(ga)) if arm.any() else 0.0
-        ok("the Ālph's dam reach is floored at the ruin's foot (700 m below the axis, median ground within 6 m of %.0f)" % ALPH_FOOT,
-           ax_d < 300.0 and abs(r_med - ALPH_FOOT) < 6.0, '(%.1f m; the axis %.0f m off the river; bed %.1f to %.1f)' % (
-               r_med, ax_d, float(bed[reach].max()) if reach.any() else 0.0, float(bed[reach].min()) if reach.any() else 0.0))
-        ok('negative: the arm above the axis is not (the check catches it)', abs(a_med - ALPH_FOOT) > 60.0, '(%.1f m)' % a_med)
+        # (the reach's floor at ALPH_FOOT was the 1:30 world's half-scale ruin; the dam stands at 0.7 since 2026-12-08 and its
+        # canyon, cut at run time down to its own foot, replaces the drawn reach: godot/tests/xanadu_dam_test.gd owns that floor.
+        # Here only what the bake owns: the dam's axis lies on the drawn Ālph; the negative, the axis 2 km east, does not)
+        ax_neg = float(np.min(np.hypot(P[:, 0] - ALPH_AXIS[0] - 2000.0, P[:, 1] - ALPH_AXIS[1])))
+        ok("the dam's axis (godot/xanadu/xa_dam.gd AXIS_SPHERE) lies on the drawn Ālph (within 300 m)", ax_d < 300.0, '(%.0f m)' % ax_d)
+        ok('negative: the axis 2 km east is off it (the check catches it)', ax_neg > 300.0, '(%.0f m)' % ax_neg)
         dam = (P[ax, 0], P[ax, 1], ALPH_FOOT + 100.0)
 
         def clear(eye_xz, tgt):
