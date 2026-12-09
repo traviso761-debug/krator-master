@@ -306,11 +306,12 @@ func _ride() -> void:
 			is_equal_approx(ride_s, foot_s) and is_equal_approx(ride_s * KGamePace.game_min_per_s(), foot_s * KGamePace.game_min_per_s()))
 	var foot30 := (W / 30.0) / v_r
 	ok("negative: the world length at the hull's speed (the inverted rule, 7b8bad095) reads 30 times too slow at 1:30", absf(W / v_r / foot30 - 30.0) < 1e-6 and absf(XsRide.leg_s(W / 30.0, v_r) - XsRide.ACCEL_S - W / v_r) > 1000.0)
-	var round30 := 0.0
+	var round30 := 0.0   # (on the sphere's drawn ground: travel.compress far, 1:20 since 2026-12-09)
+	var kf := float((KGamePace.read("travel.compress", {"far": 20.0}) as Dictionary)["far"])
 	for lg: Dictionary in legs:
-		round30 += XsRide.leg_s(float(lg["d"]) / 30.0, v_r)
+		round30 += XsRide.leg_s(float(lg["d"]) / kf, v_r)
 	round30 += R.period - float(legs.reduce(func(acc: float, lg: Dictionary) -> float: return acc + float(lg["t"]), 0.0))
-	print("      the round on 01's 1:30 ground: %.0f real s = %.1f real min at 1x (%.1f at 5x), %.1f game h; on the 1:1 dev sphere %.1f real h" % [round30, round30 / 60.0, round30 / 300.0, round30 * KGamePace.game_min_per_s() / 60.0, R.period / 3600.0])
+	print("      the round on 01's 1:%.0f ground: %.0f real s = %.1f real min at 1x (%.1f at 5x), %.1f game h; on the 1:1 dev sphere %.1f real h" % [kf, round30, round30 / 60.0, round30 / 300.0, round30 * KGamePace.game_min_per_s() / 60.0, R.period / 3600.0])
 	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
 	var opened := 0
 	for g in R.stops.size() * 2:
