@@ -303,7 +303,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
         19 m): a deeper one is refused and its 6 m step leaves a hole (Weaver's regular blocks thinned to a house or two) */
      const gapR=Math.min(...Lay.rows.slice(1).map((r,i)=>r-Lay.rows[i])),dMax=Math.max(12,gapR-12),fit=([kk])=>{const D=xlDims(kk,0);return D&&D.d<=dMax&&D.w<=22;};
      const X2=X.filter(fit);
-     pools[q.id]=A;pools[q.id+':x']=X2.length?X2:X;gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
+     pools[q.id]=A;pools[q.id+':x']=(X2.length?X2:X).concat(S.layout.fixedMix?A.map(e=>[e[0],(e[1]==null?1:e[1])*S.layout.fixedMix].concat(e.slice(2))):[]);   /* layout.fixedMix: a regular block may take Atitlan houses where a regular one does not fit (Weaver's thin terrace bands) */gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
     /* only on gentle ground (layout.fixedGrade: the block's median gradient, 0.45): a fixed house 13-16 m deep on Weaver's
        40-degree flanks falls 12-16 m, past the stance's drop, and its block stood near empty (2026-12-09) */
     const grade=b=>{const xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]),g=[];for(let x=Math.min(...xs);x<=Math.max(...xs);x+=8)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=8)
@@ -311,7 +311,10 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
     const gMax=S.layout.fixedGrade==null?.45:S.layout.fixedGrade;
     /* fb under 1: the regular blocks by area, a share fb of the eligible blocks' ground, taken in seeded order, each block only
        where it brings the share nearer (a town of few blocks, old Thalaba's, jumped 15-51 % on a per-block coin, 2026-12-09) */
-    const ok=blocks.filter(b=>pools[b.quarter+':x']&&grade(b)<gMax);
+    /* and only a block deep enough for a regular house on each side (layout.fixedMinD, 0 by default): Weaver's 24-27 m terrace bands
+       held a regular house on one side only, one every 30 m, a wide street through the grass (2026-12-09); an Atitlan row packs them */
+    const depth=b=>{const xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]);return Math.min(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));};
+    const ok=blocks.filter(b=>pools[b.quarter+':x']&&grade(b)<gMax&&depth(b)>=(S.layout.fixedMinD||0)&&!(S.layout.fixedSkip||[]).includes(b.quarter));
     /* weighed by the houses each block holds once the census has cut the town (a probe run with no regular block: area alone
        missed, the census keeps only the blocks nearest the landing; Romantik-Kazam drew 0 %) */
     if(fb>=1)for(const b of ok)b.kind=b.quarter+':x';
