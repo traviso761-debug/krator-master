@@ -377,23 +377,26 @@ static func _add_hearth_pipe_and_crown(stalk_b: Dictionary, fan_b: Dictionary, w
 			var az := float(fi) * TAU / float(f_cnt) + float(ti) * 0.42 + (u_j - 0.5) * 0.14
 			_add_radiator_fan_blade(fan_b, hinge, az, tilt, fl, fw, 0.52, ribs, 0.48, float(pipe_idx) + float(fi) * 0.3, u_j)
 
-	# Golden hearth-wax tallow beads & stalactites clinging to the warm heat-pipe
+	# Golden hearth-wax tallow beads & stalactites clinging snugly to the warm heat-pipe
 	if add_wax:
 		var n_wax := 4 if is_hero else 2
-		var cw_top := Color(0.98, 0.84, 0.46, 1.0)
-		var cw_bot := Color(0.92, 0.62, 0.22, 1.0)
+		var cw_top := Color(1.0, 0.76, 0.24, 1.0)
+		var cw_bot := Color(0.92, 0.50, 0.10, 1.0)
 		for wi in n_wax:
 			var hw := KRand.mix32(h_seed + 500 + pipe_idx * 41 + wi * 13)
-			var vf := lerpf(0.28, 0.82, KRand.unit(hw))
+			var vf := lerpf(0.26, 0.80, KRand.unit(hw))
 			var waz := KRand.unit(KRand.mix32(hw + 7)) * TAU
-			var wr := lerpf(0.08, 0.15, KRand.unit(KRand.mix32(hw + 19))) * (r_pipe / 0.22)
-			var wp_c := base_p + Vector3(lean_vec.x * vf + cos(waz) * r_pipe * 0.92, H * vf, lean_vec.y * vf + sin(waz) * r_pipe * 0.92)
+			var wr := lerpf(0.048, 0.088, KRand.unit(KRand.mix32(hw + 19))) * clampf(r_pipe / 0.24, 0.75, 1.35)
+			var r_here := r_pipe * lerpf(1.25, 0.78, vf)
+			var wp_c := base_p + Vector3(lean_vec.x * vf + cos(waz) * r_here * 0.82, H * vf, lean_vec.y * vf + sin(waz) * r_here * 0.82)
 			_add_lathe_shell(wax_b, wp_c, Vector3.UP, [
-				[0.01, -wr * 1.8, cw_bot],
-				[wr * 0.95, -wr * 0.7, cw_bot],
-				[wr * 0.72, wr * 0.3, cw_top],
-				[0.02, wr * 0.9, cw_top],
-			], 7, 4, 0.10, 0.65, float(wi))
+				[0.008, -wr * 1.65, cw_bot],
+				[wr * 0.55, -wr * 1.15, cw_bot],
+				[wr * 0.96, -wr * 0.52, cw_bot],
+				[wr * 0.88, wr * 0.08, cw_top],
+				[wr * 0.52, wr * 0.55, cw_top],
+				[0.012, wr * 0.92, cw_top],
+			], 12, 6, 0.04, 0.65, float(wi))
 
 
 # ==============================================================================
@@ -599,45 +602,45 @@ static func _build_bobbysock_ghost(variant: int, is_hero: bool, stage_idx := 3) 
 	}
 
 
-## Species 4: Thermosynthetic Boil-Cup Reef Chalice (`boil_cup`, stages 0..4, 0.35 m -> 2.1 m colony).
+## Species 4: Thermosynthetic Boil-Cup Reef Chalice (`boil_cup`, stages 0..4, 0.24 m -> 0.86 m colony).
 ## Rooted in 40–80 °C hot-pool & Mammoth rimstone-terrace lips, bathing a sunken convection cup in scalding water.
 static func _build_boil_cup(variant: int, is_hero: bool, stage_idx := 3) -> Dictionary:
 	var h_seed := 2027711 + variant * 73 + stage_idx * 29
 	var bowl_b := _new_buf()
 	var lip_b := _new_buf()
 
-	var sc := 0.38 if stage_idx == 0 else (0.65 if stage_idx == 1 else (0.98 if stage_idx == 2 else (1.36 if stage_idx == 3 else 1.78)))
+	var sc := 0.22 if stage_idx == 0 else (0.36 if stage_idx == 1 else (0.52 if stage_idx == 2 else (0.68 if stage_idx == 3 else 0.86)))
 	var n_cups := 1 if stage_idx <= 2 else (2 if stage_idx == 3 else 3)
-	var c_throat := Color(0.96, 0.44, 0.22, 1.0)
-	var c_lip := Color(0.84, 0.68, 0.52, 1.0)
-	var c_wall := Color(0.48, 0.52, 0.42, 1.0)
+	var c_throat := Color(1.0, 0.48, 0.16, 1.0)
+	var c_lip := Color(0.98, 0.86, 0.68, 1.0)
+	var c_wall := Color(0.92, 0.86, 0.74, 1.0)
 
 	for ci in n_cups:
 		var ca := float(ci) * TAU / float(n_cups) + 0.4
-		var cd := 0.0 if ci == 0 else (sc * 0.78)
+		var cd := 0.0 if ci == 0 else (sc * 0.76)
 		var csc := sc if ci == 0 else (sc * lerpf(0.54, 0.72, KRand.unit(KRand.mix32(h_seed + ci * 19))))
-		var ctr := Vector3(cos(ca) * cd, 0.0 if ci == 0 else -0.06 * sc, sin(ca) * cd)
+		var ctr := Vector3(cos(ca) * cd, 0.0 if ci == 0 else -0.04 * sc, sin(ca) * cd)
 		_add_lathe_shell(bowl_b, ctr, Vector3.UP, [
-			[0.04 * csc, 0.08 * csc, c_throat],
-			[0.34 * csc, 0.16 * csc, c_throat],
-			[0.56 * csc, 0.46 * csc, c_lip],
-			[0.64 * csc, 0.42 * csc, c_lip],
-			[0.58 * csc, 0.14 * csc, c_wall],
-			[0.68 * csc, -0.26 * csc, c_wall],
+			[0.05 * csc, 0.06 * csc, c_throat],
+			[0.36 * csc, 0.12 * csc, c_throat],
+			[0.58 * csc, 0.32 * csc, c_lip],
+			[0.68 * csc, 0.28 * csc, c_lip],
+			[0.64 * csc, 0.08 * csc, c_wall],
+			[0.74 * csc, -0.22 * csc, c_wall],
 		], 16 if is_hero else 10, 7, 0.10, 0.95, float(ci), 1.6)
 
 		var n_fans := 5 if stage_idx == 0 else (7 if ci == 0 else 5)
 		for fi in n_fans:
 			var faz := float(fi) * TAU / float(n_fans) + float(ci) * 0.5
-			var hp := ctr + Vector3(cos(faz) * 0.56 * csc, 0.42 * csc, sin(faz) * 0.56 * csc)
-			_add_radiator_fan_blade(lip_b, hp, faz, 0.98, 0.56 * csc, 0.36 * csc, 0.42,
-				4 if is_hero else 3, 0.62, float(ci + fi), 0.35)
+			var hp := ctr + Vector3(cos(faz) * 0.58 * csc, 0.28 * csc, sin(faz) * 0.58 * csc)
+			_add_radiator_fan_blade(lip_b, hp, faz, 1.32, 0.46 * csc, 0.30 * csc, 0.28,
+				4 if is_hero else 3, 0.55, float(ci + fi), 0.25)
 
 	return {
-		"H": sc * 0.95, "crown_r": sc * 1.45, "stage": STAGES[stage_idx],
+		"H": sc * 0.62, "crown_r": sc * 1.25, "stage": STAGES[stage_idx],
 		"parts": _pack_parts([
-			[_commit_mesh(bowl_b, true), "chalice_foot"],
-			[_commit_mesh(lip_b, true), "pleat_radiator"],
+			[_commit_mesh(bowl_b, true), "geyserite_sinter"],
+			[_commit_mesh(lip_b, true), "waxy_parasol"],
 		]),
 	}
 

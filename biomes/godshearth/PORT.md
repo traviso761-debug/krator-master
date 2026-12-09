@@ -6,14 +6,15 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 7 (17%) | 0 (0%) | 0 (0%) | 0 (0%) | 37 (83%) |
+| KB | 7 (12%) | 0 (0%) | 0 (0%) | 18 (29%) | 37 (59%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/75a-biome-godshearth-species.js` | 7.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/75b-biome-godshearth-turf.js` | 37.1 | [draw] | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/75b-biome-godshearth-turf.js` | 37.5 | [draw] | 0 | 1 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/89z-host-fauna.js` | 18.1 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | endemic & caldera hexapods (FAUNALANDS + KratorFauna + KHAZ hunter) |
 
 ## Notes
 

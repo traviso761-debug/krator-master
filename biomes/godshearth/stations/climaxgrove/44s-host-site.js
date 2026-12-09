@@ -65,17 +65,20 @@ const STATION_SITE={
     'The boiling solfatara cauldron':[s.x+s.r+38,s.level+34,s.z+s.r+34,s.x,s.level+2,s.z],
     'Dormant cone & opalized bobby-sock rings':[GH_DORMANT.x+118,terrainH(GH_DORMANT.x+118,GH_DORMANT.z-88)+18,GH_DORMANT.z-88,GH_DORMANT.x,terrainH(GH_DORMANT.x,GH_DORMANT.z)+4,GH_DORMANT.z],
     'Obsidian-pancake coulee & west headwall':[240,terrainH(240,180)+24,180,-900,180,-380],
+    'Endemic fauna: hearth-stalker & frost-trunkers':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['hearth-stalker'])||[org.x+14,org.y,org.z+12];return[p[0]+8.5,terrainH(p[0]+8.5,p[2]+7.5)+3.2,p[2]+7.5,p[0],p[1]+.8,p[2]];})(),
     'From above':[920,760,960,0,10,0]
    };},
   erupt:{'The climax cathedral hearth forest':'g0','The boiling solfatara cauldron':'g1'},
   checks:(add,P)=>{const F=window._field||{trees:[],counts:{}};
    add('the merged climax grove placed across all 5 hearth stages with cathedral organ-hearths, boil cups, shade caps & bobby-sock rings',GHC.climax(window._climax));
+   add('endemic & caldera fauna across all 7 species in strict thermal niches + KHAZ hunter territories',GHC.fauna());
    add('hearth trees strictly on 25-60 degC thermal ground (KTHERM)',GHC.trees(F.trees));
    add('the ember mat strictly on 60-95 degC fissure aprons',GHC.ember(P));
    add('the scale model\'s station-2 grove vent line drives the KTHERM field',GHC.vents());
    add('the 3.6 km ring-fault caldera walls stand over 5.5 km in >= 3 quarters',GHC.walls());},
   negatives:(add)=>{
    add('missing veteran organ-hearths',GHC.climax({stages:{seedling:4,sapling:4,juvenile:4,mature:4,veteran:0},siphonOrgans:0,boilCups:5,shadeCaps:5,brimstoneLilies:5,bobbySocks:5}));
+   add('missing fin-owl thermal glider',GHC.fauna({animals:[{key:'fin-mouse',nicheTemp:36}],byKey:{'fin-mouse':2,'fin-owl':0,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
    add('a hearth tree on cold meadow',GHC.trees([{x:-900,z:900,heat:6.5}]));
    add('an ember mat on cold ground',GHC.ember([[-900,0,900,'biome:hember']]));
    add('missing model vent record',GHC.vents([]));

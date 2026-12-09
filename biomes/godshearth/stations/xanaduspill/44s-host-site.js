@@ -87,17 +87,20 @@ const STATION_SITE={
    'Gorge-bench climax hearths & mud cauldrons':[185,terrainH(185,110)+18,110,45,6,-60],
    'Looking up the stepped mineral cataract':[72,terrainH(72,330)+20,330,-8,10,-120],
    'Xanadu brink overlook south':[115,terrainH(115,210)+26,210,0,-25,780],
+   'Sinter-striders & gorge fauna':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['sinter-strider'])||[12,8,-65];return[p[0]+12,terrainH(p[0]+12,p[2]-10)+4.5,p[2]-10,p[0],p[1]+1.0,p[2]];})(),
    'From above':[720,640,740,0,0,0]
   }),
   erupt:{'Spillway cataract pools & stratified gorge':'g0','Gorge-bench climax hearths & mud cauldrons':'g0'},
   checks:(add,P)=>{const F=window._field||{trees:[],counts:{}};
    add('gorge-bench climax hearths across all 5 stages with organ-hearths, boil cups, shade caps & brimstone lilies',GHC.climax(window._climax));
+   add('endemic & caldera fauna across all 7 species in strict thermal niches + KHAZ hunter territories',GHC.fauna());
    add('hearth trees strictly on 25-60 degC gorge-bench ground',GHC.trees(F.trees));
    add('all 6 stepped spillway cataract pools descend monotonically north-to-south',GHC.pools());
    add('incised gorge walls rise > 110 m above the cataract floor',GHC.gorge());
    add('outer caldera & Godthrone walls stand > 5.5 km from the model',GHC.walls());},
   negatives:(add)=>{
    add('missing juvenile stage',GHC.climax({stages:{seedling:4,sapling:4,juvenile:0,mature:4,veteran:4},siphonOrgans:3,boilCups:6,shadeCaps:5,brimstoneLilies:6,bobbySocks:6}));
+   add('fin-mouse on cold gorge rim',GHC.fauna({animals:[{key:'fin-mouse',nicheTemp:9}],byKey:{'fin-mouse':2,'fin-owl':2,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
    add('a hearth tree on cold rim rock',GHC.trees([{x:450,z:0,heat:8}]));
    add('inverted cataract pools',GHC.pools(25));
    add('flat gorge walls',GHC.gorge(15));

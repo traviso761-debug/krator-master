@@ -1,7 +1,7 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-08T19:09:44",
+  "generated": "2026-12-08T20:59:20",
   "biome_count": 20,
   "station_count": 95,
   "biomes": [
@@ -3029,7 +3029,7 @@
             "triangles": 0,
             "materials": 30,
             "textures": 19,
-            "records": 785,
+            "records": 790,
             "errors": 0,
             "hazards": 22
           }
@@ -3122,7 +3122,7 @@
             "triangles": 864,
             "materials": 30,
             "textures": 19,
-            "records": 67,
+            "records": 71,
             "errors": 0,
             "hazards": 37
           }
@@ -3136,24 +3136,24 @@
           "far_terrain_path": "res://data/biome-testbed/godshearth/terraces/far_terrain.json",
           "ready": true,
           "box": [
-            -320,
-            288,
-            160,
-            768
+            -368,
+            304,
+            112,
+            784
           ],
           "hero_view": {
-            "name": "The terraces down to the lake",
+            "name": "Sinter-striders wading the terraces",
             "pos": [
-              -12,
-              26.69,
-              506
+              -121.47,
+              9.24,
+              542.87
             ],
             "target": [
-              -193.3,
-              3.2,
-              560.3
+              -131.47,
+              5.42,
+              551.87
             ],
-            "agl": 24,
+            "agl": 4.2,
             "wet": false
           },
           "views": [
@@ -3171,6 +3171,21 @@
               ],
               "agl": 24,
               "wet": false
+            },
+            {
+              "name": "Sinter-striders wading the terraces",
+              "pos": [
+                -121.47,
+                9.24,
+                542.87
+              ],
+              "target": [
+                -131.47,
+                5.42,
+                551.87
+              ],
+              "agl": 4.2,
+              "wet": false
             }
           ],
           "stand_mode": "treeless",
@@ -3180,12 +3195,12 @@
           "landform": "hydrothermal",
           "stats": {
             "items": 23,
-            "instances": 8271,
+            "instances": 7700,
             "buckets": 0,
             "triangles": 0,
             "materials": 30,
             "textures": 19,
-            "records": 28,
+            "records": 46,
             "errors": 0,
             "hazards": 4
           }
@@ -3293,7 +3308,7 @@
             "triangles": 1296,
             "materials": 30,
             "textures": 19,
-            "records": 510,
+            "records": 526,
             "errors": 0,
             "hazards": 54
           }
@@ -3307,24 +3322,24 @@
           "far_terrain_path": "res://data/biome-testbed/godshearth/xanaduspill/far_terrain.json",
           "ready": true,
           "box": [
-            -112,
-            -192,
-            368,
-            288
+            -152,
+            -264,
+            328,
+            216
           ],
           "hero_view": {
-            "name": "Gorge-bench climax hearths & mud cauldrons",
+            "name": "Sinter-striders & gorge fauna",
             "pos": [
-              185,
-              28.61,
-              110
+              93.96,
+              13.18,
+              -30.95
             ],
             "target": [
-              45,
-              6,
-              -60
+              81.96,
+              6.67,
+              -20.95
             ],
-            "agl": 18,
+            "agl": 4.5,
             "wet": false
           },
           "views": [
@@ -3344,18 +3359,18 @@
               "wet": false
             },
             {
-              "name": "Xanadu brink overlook south",
+              "name": "Sinter-striders & gorge fauna",
               "pos": [
-                115,
-                28.1,
-                210
+                93.96,
+                13.18,
+                -30.95
               ],
               "target": [
-                0,
-                -25,
-                780
+                81.96,
+                6.67,
+                -20.95
               ],
-              "agl": 26,
+              "agl": 4.5,
               "wet": false
             }
           ],
@@ -3365,15 +3380,15 @@
           "understory_density": 0.34,
           "landform": "hydrothermal",
           "stats": {
-            "items": 41,
-            "instances": 7123,
+            "items": 42,
+            "instances": 9614,
             "buckets": 1,
             "triangles": 1296,
             "materials": 31,
             "textures": 20,
-            "records": 317,
+            "records": 449,
             "errors": 0,
-            "hazards": 98
+            "hazards": 120
           }
         }
       ]

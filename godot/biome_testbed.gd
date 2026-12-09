@@ -2007,6 +2007,9 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass]:
+		if extra_pass != null and extra_pass.visible:
+			roots.append(extra_pass)
 	var ctx := {
 		"exclude_rids": [walker.get_rid()] if walker != null else [],
 		"biome_id": current_biome_id,

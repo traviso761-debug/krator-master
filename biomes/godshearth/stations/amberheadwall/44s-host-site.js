@@ -84,17 +84,20 @@ const STATION_SITE={
    'Ring-fault climax hearths below the scarp':[-185,terrainH(-185,-55)+16,-55,40,34,-240],
    'Cliff-foot waterfall & jade-iron pools':[68,terrainH(68,-75)+14,-75,-12,12,-215],
    'Slump-bench geyser field looking south':[-90,terrainH(-90,-140)+28,-140,40,2,140],
+   'Frost-trunker herd below the headwall':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['frost-trunker'])||[-80,terrainH(-80,40),40];return[p[0]+14,terrainH(p[0]+14,p[2]+12)+4.5,p[2]+12,p[0],p[1]+1.2,p[2]];})(),
    'From above':[780,680,760,0,40,-160]
   }),
   erupt:{'Pele\'s-Amber headwall & steaming plunge pools':'g0','Slump-bench geyser field looking south':'g0'},
   checks:(add,P)=>{const F=window._field||{trees:[],counts:{}};
    add('ring-fault climax hearths across all 5 stages with boil cups, shade caps & brimstone lilies',GHC.climax(window._climax));
+   add('endemic & caldera fauna across all 7 species in strict thermal niches + KHAZ hunter territories',GHC.fauna());
    add('hearth trees strictly on 25-60 degC ring-fault ground',GHC.trees(F.trees));
    add('the ring-fault headwall rises > 220 m above the slump bench on the northern scarp',GHC.scarp());
    add('cliff-foot meltwater waterfall & 3 stepped mixing pools drawn',{ok:!!(window._water&&window._water.pools===3),detail:'3 cliff-foot mixing pools + headwall waterfall'});
    add('the caldera\'s outer walls rise > 5.5 km from the model',GHC.walls());},
   negatives:(add)=>{
    add('missing sapling stage',GHC.climax({stages:{seedling:3,sapling:0,juvenile:3,mature:3,veteran:3},siphonOrgans:2,boilCups:5,shadeCaps:4,brimstoneLilies:5,bobbySocks:5}));
+   add('cinder-crawler on frozen scree',GHC.fauna({animals:[{key:'cinder-crawler',nicheTemp:4}],byKey:{'fin-mouse':2,'fin-owl':2,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
    add('a hearth tree on frozen scree',GHC.trees([{x:0,z:-600,heat:2}]));
    add('flat northern scarp',GHC.scarp(12));
    add('flat walls',GHC.walls({tris:5000,top:[0,1,2,3].map(()=>({abs:4200,km:20,deg:.1}))}));}}

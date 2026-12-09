@@ -693,6 +693,12 @@ const GHTURF=(function(){
     const tiltQ=qEuler((u1-.5)*.18,a,(u2-.5)*.18);
     BIO.put('gh_gsock',[gx,gy-.04,gz],qEuler(0,u3*TAU,0),[sockR,sockH,sockR],C(0xf4efe4).lerp(C(0xd8c49c),u1*.45));
     BIO.put('gh_gstalk',[gx,gy-.05,gz],tiltQ,[sockR*.92,H,sockR*.92],C(0xece8de).lerp(C(0xc8c2b4),u2*.4));
+    if(snapped){
+     const fa=a+(u1-.5)*1.4,fLen=mix(3.2,6.4,u3),fx=gx+Math.cos(fa)*(sockR*.6+.6),fz=gz+Math.sin(fa)*(sockR*.6+.6),fy=BIO.terrainH(fx,fz);
+     if(waterFn(fx,fz)<=fy-.05){
+      BIO.put('gh_gstalk',[fx,fy+.22,fz],qEuler(Math.PI*.485,fa,(u2-.5)*.16),[sockR*.74,fLen,sockR*.74],C(0xe6e0d2).lerp(C(0xc4b89e),u1*.5));
+     }
+    }
     st.bobbySocks++;
    }
    BIO.register({name:'Opalized bobby-sock ghost-hearth walk rings',key:'bobbysock',kit:'godshearth',x:dc.x,z:dc.z,y:BIO.terrainH(dc.x,dc.z)-2,r:dc.r1+6,h:18});

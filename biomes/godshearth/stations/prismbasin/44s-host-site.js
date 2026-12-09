@@ -152,12 +152,15 @@ const STATION_SITE={region:'Godshearth: the hot lake\'s sinter shore (station 1,
     'The shore geyser':fieldView(g.x,g.z,.9,g.H*2.4+46,6,g.H*.45),'The hearth grove on the vent line':[m[0]-115,terrainH(m[0]-115,m[1]+95)+16,m[1]+95,m[0]+25,terrainH(m[0],m[1])+9,m[1]-35],
     'A hearth tree':[near.x+16,near.y+3.4,near.z+13,near.x,near.y+Math.max(7,near.H*.68),near.z],'Ghost rings round the dead spring':fieldView(GH_DEAD.x,GH_DEAD.z,2.6,125,6,2),
     'The terraces down to the lake':(function(){const T=GH_TER,cx=T.A[0]+48,cz=T.A[1]-34,tx=T.A[0]+(T.B[0]-T.A[0])*.58,tz=T.A[1]+(T.B[1]-T.A[1])*.58;return[cx,terrainH(cx,cz)+24,cz,tx,T.lv(T.L*.58).y,tz];})(),
+    'Endemic fauna: hearth-stalker & fin-owls':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['hearth-stalker'])||[near.x+14,near.y,near.z+12];return[p[0]+8.5,terrainH(p[0]+8.5,p[2]+7.5)+3.2,p[2]+7.5,p[0],p[1]+.8,p[2]];})(),
+    'Sinter-striders wading the terraces':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['sinter-strider'])||[GH_TER.A[0]+20,2,GH_TER.A[1]+10];return[p[0]+10,terrainH(p[0]+10,p[2]-9)+4.2,p[2]-9,p[0],p[1]+.9,p[2]];})(),
     'The west wall across the lake':(function(){const x=shoreX(-200)+30;return[x,terrainH(x,-200)+5,-200,-14000,700,-1500];})(),
     'Across the lake':[-85,18,165,-420,1,40],'From above':[1100,900,1300,100,0,-100]};},
   erupt:{'The shore geyser':'g0','The hot lake\'s shore':'g0'},
   checks:(add,P)=>{const F=window._field||{trees:[],counts:{}};
    add('the grove placed: hearth trees, fans, ember mat, coal moss, stokers, tallow, dead stalks',GHC.field(F.counts));
    add('the climax caldera guild: all 5 hearth growth stages, organ-hearths, boil cups, shade caps, brimstone lilies, bobby-sock rings',GHC.climax(window._climax));
+   add('endemic & caldera fauna: fin-mouse, fin-owl, hearth-stalker (KHAZ hunter), sinter-strider, frost-trunker, cinder-crawler & cavern-leaper in thermal niches',GHC.fauna());
    add('hearth trees on 25-60 degC ground only (KTHERM)',GHC.trees(F.trees));
    add('the ember mat on 60-95 degC ground only',GHC.ember(P));
    add('no hearth tree in a spring, on the sinter or in the lake',GHC.wet(F.trees));
@@ -173,6 +176,8 @@ const STATION_SITE={region:'Godshearth: the hot lake\'s sinter shore (station 1,
    add('the hot lake drawn, its level the model\'s 3,642 m',{ok:!!(window._water&&window._water.lake),detail:window._water&&window._water.lake?'a still WATER.open at 3,642 m over the shore\'s west':'no lake'});},
   negatives:(add,P)=>{add('no stokers',GHC.field(Object.assign({},(window._field||{}).counts,{stoker:0})));
    add('missing climax veteran stage',GHC.climax({stages:{seedling:4,sapling:4,juvenile:4,mature:4,veteran:0},siphonOrgans:0,boilCups:8,shadeCaps:6,brimstoneLilies:8,bobbySocks:8}));
+   add('hearth-stalker on frozen meadow',GHC.fauna({animals:[{key:'hearth-stalker',nicheTemp:4}],byKey:{'fin-mouse':2,'fin-owl':2,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
+   add('frost-trunker on scalding vent',GHC.fauna({animals:[{key:'frost-trunker',nicheTemp:72}],byKey:{'fin-mouse':2,'fin-owl':2,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
    add('a hearth tree on cold ground',GHC.trees([{x:-900,z:900,heat:7}]));add('an ember mat on cool ground',GHC.ember([[-900,0,900,'biome:hember']]));
    add('a tuft of turf on the vent line',GHC.meadow([[GH_VLINE[1][0],0,GH_VLINE[1][1],'biome:gturf']]));add('a terrace pool over its rim',GHC.terr(1.5));add('an air with no night',GHC.air(()=>12));
    add('no vent records',GHC.vents([]));add('a cold lake vent',GHC.lake(12));add('a wind that never turns',GHC.wind(()=>[.3,.15]));

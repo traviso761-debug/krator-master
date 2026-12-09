@@ -3,24 +3,24 @@
   "station": "xanaduspill",
   "page": "biomes/godshearth/dist/godshearth-xanaduspill.html",
   "box": [
-    -112,
-    -192,
-    368,
-    288
+    -152,
+    -264,
+    328,
+    216
   ],
   "hero_view": {
-    "name": "Gorge-bench climax hearths & mud cauldrons",
+    "name": "Sinter-striders & gorge fauna",
     "pos": [
-      185,
-      28.61,
-      110
+      93.96,
+      13.18,
+      -30.95
     ],
     "target": [
-      45,
-      6,
-      -60
+      81.96,
+      6.67,
+      -20.95
     ],
-    "agl": 18,
+    "agl": 4.5,
     "wet": false
   },
   "views": [
@@ -40,31 +40,31 @@
       "wet": false
     },
     {
-      "name": "Xanadu brink overlook south",
+      "name": "Sinter-striders & gorge fauna",
       "pos": [
-        115,
-        28.1,
-        210
+        93.96,
+        13.18,
+        -30.95
       ],
       "target": [
-        0,
-        -25,
-        780
+        81.96,
+        6.67,
+        -20.95
       ],
-      "agl": 26,
+      "agl": 4.5,
       "wet": false
     }
   ],
   "stats": {
-    "items": 41,
-    "instances": 7123,
+    "items": 42,
+    "instances": 9614,
     "buckets": 1,
     "triangles": 1296,
     "materials": 31,
     "textures": 20,
-    "records": 317,
+    "records": 449,
     "errors": 0,
-    "hazards": 98
+    "hazards": 120
   },
   "page_errors": [],
   "exported": "2026-12-08"
