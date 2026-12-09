@@ -89,7 +89,7 @@ func _initialize() -> void:
 	ok("every building is seated on its footprint's lowest ground", off == 0, "%d off" % off)
 	ok("  negative: 2 m up, every one would be off", off_neg == lots.size(), "%d" % off_neg)
 	var C: Dictionary = T.census()
-	ok("the census is the bake's (the page's quarters)", int(C.get("people", 0)) == 3673 and (C.get("byQuarter", {}) as Dictionary).size() == 7, str(C.get("byQuarter", {})))
+	ok("the census is the bake's (the page's quarters)", int(C.get("people", 0)) == int(((T.laid.get("counts", {}) as Dictionary)).get("people", -1)) and int(C.get("people", 0)) > 3000 and (C.get("byQuarter", {}) as Dictionary).size() == 7, str(C.get("byQuarter", {})))
 	# walkers on the avenues
 	await physics_frame
 	await physics_frame

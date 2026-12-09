@@ -16,7 +16,10 @@ var drop_r := 16000.0
 var town: RefCounted = null
 var node: Node3D = null
 var _task := -1
-var auto := true             # driven by the camera each frame (xanadu_open); a test drives it itself
+## driven by the camera each frame (xanadu_open); a test drives it itself. Off in a headless run (the tools, the tests): a scene
+## that quits while the worker builds never exits (the build's RenderingServer calls wait on a main thread that has stopped:
+## settlements/theodiga/KNOWN_ISSUES.md), and a headless run that wants the town calls mount_now or drives update itself
+var auto := DisplayServer.get_name() != "headless"
 var _job: Dictionary = {}
 var stats := {"mounted": 0, "dropped": 0, "build_ms": 0, "failed": 0}
 var _failed := false   # a build that failed is not retried (its records or packs are missing: the warning says which)

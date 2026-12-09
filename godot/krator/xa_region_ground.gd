@@ -39,10 +39,16 @@ var drawn := false                    # the drawn world's bake (use_drawn)
 func _init() -> void:
 	idx_dir = XA_IDX_DIR
 	data_dir = STATION_DIR
+	# the rings morph into their parents' surfaces across their outer bands (eh_region_ground.gd geomorph); --no-geomorph off
+	geomorph = not OS.get_cmdline_user_args().has("--no-geomorph")
 
 
 func use_drawn() -> void:
 	idx_dir = DRAWN_DIR
+	# another scale's bake beside the adopted one (bake_drawn_ground.py --k=20 --out=xanadu-drawn-k20): --drawn-dir=res://data/<dir>/
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--drawn-dir="):
+			idx_dir = a.split("=", true, 1)[1].trim_suffix("/") + "/"
 	drawn = true
 
 
@@ -115,6 +121,63 @@ const GULLY_STEEP := 0.055                                # the deepest a gully 
 const GULLY_D: Array[float] = [15.0, 5.0, 1.5]          # depth, metres (es_ground.gdshader gully() keeps these in step)
 
 
+## OPAL VALLEY'S BASINS (xanadu/xa_opal_sites.gd: the upper bed's tarns, the lower bed's canyon pools, the cataract's plunge
+## pool). The drawn ground holds no closed hollows at the valley's scale, so each basin is dug: a bowl `depth` under its water
+## `level` out to `r`, a bank rising BASIN_BANK a metre beyond it until it meets the ground. The level is the lowest ground round
+## its rim (add_basin's caller reads it), so the water never runs over the bank; the laguna drawn at it fills the bowl
+const BASIN_BANK := 0.45
+var basins: Array = []                # {c: Vector2, r, level, depth, out (the bank's reach)}
+
+
+func add_basin(c: Vector2, r: float, level: float, depth: float, reach: float) -> void:
+	basins.append({"c": c, "r": r, "level": level, "depth": depth, "out": r + reach})
+	_invalidate_box(c.x - r - reach, c.y - r - reach, c.x + r + reach, c.y + r + reach)
+
+
+## the dug bowl's height at a point (INF beyond its bank)
+static func basin_h(B: Dictionary, x: float, z: float) -> float:
+	var d := Vector2(x, z).distance_to(B["c"])
+	if d >= float(B["out"]):
+		return INF
+	var r: float = B["r"]
+	if d < r:
+		var q := d / r
+		return float(B["level"]) - float(B["depth"]) * (1.0 - q * q)
+	return float(B["level"]) + BASIN_BANK * (d - r)
+
+
+## THE CATARACT'S STEP (xa_opal_sites.gd): the drawn bed falls gently where the Opal Valley meets the rift, so its fall is cut:
+## from the lip line down-valley the floor is held `depth` under the lip (the fall's face within two metres, its plunge hollow
+## `pool` deeper still against the face and shoaling over `pool_run`), the floor flat until the bed's own ground falls under it,
+## eased back to the bed over the last 40% of `run`; `half` metres either side of the line, the gorge's walls over the outer 30%
+var steps: Array = []                 # {lip: Vector2, lip_h, d: Vector2 (down-valley), half, depth, pool, pool_run, run}
+
+
+func add_step(lip: Vector2, lip_h: float, d: Vector2, half: float, depth: float, pool: float, pool_run: float, run: float) -> void:
+	steps.append({"lip": lip, "lip_h": lip_h, "d": d.normalized(), "half": half, "depth": depth, "pool": pool, "pool_run": pool_run, "run": run})
+	var r := run + half + depth * 1.6
+	_invalidate_box(lip.x - r, lip.y - r, lip.x + r, lip.y + r)
+
+
+static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
+	var p := Vector2(x, z) - (S["lip"] as Vector2)
+	var d: Vector2 = S["d"]
+	var a := p.dot(d)
+	var run: float = S["run"]
+	if a <= -2.0 or a >= run:
+		return h
+	var half: float = S["half"]
+	var c := absf(p.dot(Vector2(-d.y, d.x)))
+	# the gorge's flanks lean back at about 1 in 1.6 from its floor's edge (a box cut's walls read as a trench, not a gorge)
+	var flank := float(S["depth"]) * 1.6
+	if c >= half + flank:
+		return h
+	var target := float(S["lip_h"]) - float(S["depth"]) - float(S["pool"]) * (1.0 - smoothstep(4.0, float(S["pool_run"]), a))
+	var k := smoothstep(-2.0, 2.0, a) * (1.0 - smoothstep(run * 0.6, run, a))
+	var side := clampf((c - half) / flank, 0.0, 1.0)
+	return lerpf(h, minf(h, target + side * (h - target)), k)
+
+
 func set_carve(c: Vector2, r: float) -> void:
 	carve_c = c
 	carve_r = r
@@ -123,12 +186,35 @@ func set_carve(c: Vector2, r: float) -> void:
 
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
+	if riv_on and x1 > riv_box.position.x and x0 < riv_box.end.x and z1 > riv_box.position.y and z0 < riv_box.end.y:
+		if _riv_cells(x0, z0, x1, z1):
+			return true
 	if not dam.is_empty():
 		var db: Rect2 = dam["box"]
 		if x1 > db.position.x and x0 < db.end.x and z1 > db.position.y and z0 < db.end.y:
 			return true
+	if not terrace.is_empty():
+		var tb: Rect2 = terrace["box"]
+		if x1 > tb.position.x and x0 < tb.end.x and z1 > tb.position.y and z0 < tb.end.y:
+			return true
 	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
 		return true
+	for S: Dictionary in steps:
+		var sl: Vector2 = S["lip"]
+		var sr: float = float(S["run"]) + float(S["half"]) + float(S["depth"]) * 1.6
+		if x1 > sl.x - sr and x0 < sl.x + sr and z1 > sl.y - sr and z0 < sl.y + sr:
+			return true
+	for B: Dictionary in basins:
+		var c: Vector2 = B["c"]
+		var o: float = B["out"]
+		if x1 > c.x - o and x0 < c.x + o and z1 > c.y - o and z0 < c.y + o:
+			return true
+	if fill_on and x1 > FILL_BOX[0] and x0 < FILL_BOX[2] and z1 > FILL_BOX[1] and z0 < FILL_BOX[3]:
+		return true
+	for K: Dictionary in lake_carves:
+		var kb: Rect2 = K["bb"]
+		if x1 > kb.position.x and x0 < kb.end.x and z1 > kb.position.y and z0 < kb.end.y:
+			return true
 	if carve_r <= 0.0:
 		return false
 	var rr := carve_r * 1.35
@@ -138,6 +224,23 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
 		h = dam_h(x, z, h)
+	if not terrace.is_empty():
+		h = terrace_h(x, z, h)
+	for S: Dictionary in steps:
+		h = step_h(S, x, z, h)
+	for B: Dictionary in basins:
+		h = minf(h, basin_h(B, x, z))
+	var in_block := not dam.is_empty() and _in_dam_block(x, z)
+	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
+	# passed -566..-544, a 6 m/m step 250 m above the dam)
+	if fill_on and not in_block:
+		h = theo_fill_h(x, z, h)
+	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
+	if lake_carves.size() > 0 and not in_block:
+		for K: Dictionary in lake_carves:
+			h = lake_h(K, x, z, h)
+	if riv_on:
+		h = river_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
 	if trail_n > 0 and lv <= TRAIL_LV:
 		var tn := trail_near(x, z)
@@ -146,6 +249,560 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 			# where it crosses them, the slope's own ground again a few metres off
 			return lerpf(tn.y, h - cut * smoothstep(4.0, 14.0, tn.x), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
 	return h - cut
+
+
+## THE THEODIGA LAKES (the owner, 2026-12-08: "make the lake behind theodiga a smaller, third lake that's about 20m lower than
+## Lake Erewhon; rework the shoreline of Lake Theodiga to get rid of the awkward straight channel and make it a river running from
+## an even smaller 4th lake that's about 100m over lake theodiga"; the 4th lake "the area directly north of the east bench").
+## The reservoir was a laguna at Lake Erehwon's level over a box: it flooded the Ālph's flat basin east of the lake (the bake's
+## ground 7-12 m under Erehwon's level there) in one sheet, the rivers drawn straight across it. Now:
+##   - the basin's floor is raised just over Erehwon's level at its west end, falling gently to Lake Theodiga, a valley about
+##     the Ālph's line (theo_fill_h), so Erehwon holds its level and the Ālph leaves it as a river and falls 10 m to Theodiga;
+##     the fill eases off inside Erehwon's water by a wavering margin (its shore follows the raised ground, not its rows' steps)
+##   - Lake Theodiga (THEO_LEVEL) is dug as a bowl inside a wavering outline at the canyon's head (lake_h), its water running on
+##     down the canyon to the dam's face (xanadu/xa_dam.gd: its laguna, the dam's sill at its level)
+##   - the 4th lake is dug where the Ḍhom Ḍrāi (xd.river.6) comes down the valley north of the shelf east of the basin through
+##     THEO_LEVEL + UPPER_OVER: a bowl upstream of that point (its sill), its laguna clipped at the sill, the river running on
+##     from it to Theodiga
+const THEO_LEVEL := -530.0            # Lake Theodiga, 10 m under Lake Erehwon (the owner, 2026-12-08: "10m lower than lake erewhon instead")
+const ERE_LEVEL := -520.01
+const THEO_C := Vector2(6230.0, -120.0)
+const THEO_A := 640.0                 # the outline's half-length along the Ālph (THEO_AX) and half-width
+const THEO_B := 360.0
+const THEO_DEPTH := 24.0
+const SHORE_GRADE := 0.22
+const SHORE_RUN := 50.0
+const UPPER_RIVER := "xd.river.6"
+const UPPER_OVER := 100.0
+const UPPER_A := 200.0
+const UPPER_B := 120.0
+const UPPER_DEPTH := 9.0
+const FILL_FROM := Vector2(4746.0, -1726.0)   # the Ālph's start in Lake Erehwon (the reservoir's west end)
+const FILL_BOX := [4350.0, -2500.0, 8000.0, 900.0]     # to x 8000: the Āis Drāi's floor east of Theodiga lay 10 m under its level
+const FILL_CELL := 16.0
+var lake_carves: Array = []           # {c, ax, a, b, level, depth, seed, bb: Rect2}
+var fill_on := false
+var _fill_sd := PackedFloat32Array()  # metres to Erehwon's water (negative inside it) over FILL_BOX, FILL_CELL cells
+var _fill_n := Vector2i.ZERO
+var theo_info := {}
+
+
+static func theo_ax() -> Vector2:
+	return (THEO_C - FILL_FROM).normalized()
+
+
+## the outline's radius factor at an angle (a lake's shore wavers: three harmonics)
+static func _wob(ang: float, sd: float) -> float:
+	return 1.0 + 0.12 * sin(2.0 * ang + sd) + 0.08 * sin(3.0 * ang + sd * 2.3) + 0.05 * sin(5.0 * ang + sd * 3.7)
+
+
+## a dug lake: under its level inside its outline (a bowl), its shore rising at SHORE_GRADE outside it; only ever lowers
+static func lake_h(K: Dictionary, x: float, z: float, h: float) -> float:
+	var kb: Rect2 = K["bb"]
+	if not kb.has_point(Vector2(x, z)):
+		return h
+	var p := Vector2(x, z) - (K["c"] as Vector2)
+	var ax: Vector2 = K["ax"]
+	var a: float = K["a"]
+	var b: float = K["b"]
+	var u := p.dot(ax) / a
+	var v := p.dot(Vector2(-ax.y, ax.x)) / b
+	var rr := sqrt(u * u + v * v)
+	var q := rr / _wob(atan2(v, u), float(K["seed"]))
+	var lvl: float = K["level"]
+	if q < 1.0:
+		return minf(h, lvl - float(K["depth"]) * (1.0 - q * q))
+	# the shore: a beach at SHORE_GRADE for SHORE_RUN metres, then steep, so it meets the hills round it within a stone's throw
+	# (at the beach's grade all the way out it shaved every hill to the carve's box, a square scar)
+	var dist := (q - 1.0) * sqrt(a * b)
+	return minf(h, lvl + minf(dist, SHORE_RUN) * SHORE_GRADE + maxf(dist - SHORE_RUN, 0.0) * 2.5)
+
+
+func _add_lake_carve(c: Vector2, ax: Vector2, a: float, b: float, level: float, depth: float, seed: float) -> Dictionary:
+	var R := maxf(a, b) * 1.3 + SHORE_RUN + 300.0 / 2.5
+	var K := {"c": c, "ax": ax.normalized(), "a": a, "b": b, "level": level, "depth": depth, "seed": seed,
+		"bb": Rect2(c.x - R, c.y - R, 2.0 * R, 2.0 * R)}
+	lake_carves.append(K)
+	_invalidate_box_all(c.x - R, c.y - R, c.x + R, c.y + R)
+	return K
+
+
+## the basin raised over Erehwon's level (see THE THEODIGA LAKES): only ever raises, never inside a dug lake
+func theo_fill_h(x: float, z: float, h: float) -> float:
+	if x <= FILL_BOX[0] or x >= FILL_BOX[2] or z <= FILL_BOX[1] or z >= FILL_BOX[3]:
+		return h
+	var e := minf(minf(x - FILL_BOX[0], FILL_BOX[2] - x), minf(z - FILL_BOX[1], FILL_BOX[3] - z))
+	# the distance to Erehwon's water, wavered: the fill eases in over 40 m inside it to 80 m outside
+	var i := clampi(int((x - FILL_BOX[0]) / FILL_CELL), 0, _fill_n.x - 1)
+	var j := clampi(int((z - FILL_BOX[1]) / FILL_CELL), 0, _fill_n.y - 1)
+	# the wavering edge only on the dry side: Erehwon's own water (sd <= 0) is never filled, so its shore stays the bake's and
+	# the Ālph's source stays in it (the owner, 2026-12-08: "red alph origin does not lie appropriately in lake erehwon")
+	var sd0 := _fill_sd[j * _fill_n.x + i]
+	var sd := sd0 + (34.0 * sin(x * 0.0093 + z * 0.0061) + 22.0 * sin(x * 0.021 - z * 0.017 + 1.3)) * smoothstep(0.0, 120.0, sd0)
+	var w := smoothstep(0.0, 180.0, e) * smoothstep(8.0, 110.0, sd) * smoothstep(-566.0, -544.0, h)
+	if w <= 0.0:
+		return h
+	var ax := theo_ax()
+	var L := (THEO_C - FILL_FROM).length()
+	var p := Vector2(x, z) - FILL_FROM
+	var t := clampf(p.dot(ax) / L, 0.0, 1.0)
+	var across := absf(p.dot(Vector2(-ax.y, ax.x)))
+	var F := lerpf(ERE_LEVEL + 2.5, THEO_LEVEL + 3.0, t) + across * 0.035 + (sin(x * 0.011 + z * 0.007) * 0.6 + sin(x * 0.023 - z * 0.017) * 0.4) * 1.6
+	# off the Ālph's line, beyond Theodiga (the Āis Drāi's floor to its east): a floor a little over Theodiga rising gently away
+	# from it, not the axis' tilt (which would bury that valley tens of metres)
+	F = minf(F, THEO_LEVEL + 3.0 + maxf(Vector2(x, z).distance_to(THEO_C) - THEO_A, 0.0) * 0.012)
+	return h + maxf(F - h, 0.0) * w
+
+
+## Erehwon's water over FILL_BOX: a grid of its cells (lake_at is Erehwon's, the ground under its level), then the distance to
+## its edge (a two-pass chamfer), signed: negative inside
+func _fill_field() -> void:
+	var nx := int(ceil((FILL_BOX[2] - FILL_BOX[0]) / FILL_CELL))
+	var nz := int(ceil((FILL_BOX[3] - FILL_BOX[1]) / FILL_CELL))
+	_fill_n = Vector2i(nx, nz)
+	var inside := PackedByteArray()
+	inside.resize(nx * nz)
+	for j in nz:
+		for i in nx:
+			var x := FILL_BOX[0] + (i + 0.5) * FILL_CELL
+			var z := FILL_BOX[1] + (j + 0.5) * FILL_CELL
+			var L := lake_at(x, z)
+			inside[j * nx + i] = 1 if (not L.is_empty() and str(L["id"]).begins_with("xd.lake.333.") and height_at(x, z) < float(L["level"])) else 0
+	var D := PackedFloat32Array()
+	for pass_in: int in [1, 0]:
+		D.resize(nx * nz)
+		for k in nx * nz:
+			D[k] = 0.0 if inside[k] == pass_in else 1e9
+		var c1 := FILL_CELL
+		var c2 := FILL_CELL * 1.4142
+		for j in nz:
+			for i in nx:
+				var k := j * nx + i
+				if i > 0: D[k] = minf(D[k], D[k - 1] + c1)
+				if j > 0: D[k] = minf(D[k], D[k - nx] + c1)
+				if i > 0 and j > 0: D[k] = minf(D[k], D[k - nx - 1] + c2)
+				if i < nx - 1 and j > 0: D[k] = minf(D[k], D[k - nx + 1] + c2)
+		for j in range(nz - 1, -1, -1):
+			for i in range(nx - 1, -1, -1):
+				var k := j * nx + i
+				if i < nx - 1: D[k] = minf(D[k], D[k + 1] + c1)
+				if j < nz - 1: D[k] = minf(D[k], D[k + nx] + c1)
+				if i < nx - 1 and j < nz - 1: D[k] = minf(D[k], D[k + nx + 1] + c2)
+				if i > 0 and j < nz - 1: D[k] = minf(D[k], D[k + nx - 1] + c2)
+		if pass_in == 1:
+			_fill_sd = D.duplicate()            # (from the water's cells) every cell's distance to the water
+		else:
+			for k in nx * nz:
+				if inside[k] == 1:
+					_fill_sd[k] = -D[k]          # (from the dry cells) inside the water: minus the distance to dry ground
+
+
+## the lakes, the fill and the 4th lake's laguna (Theodiga's laguna is the dam's, clipped at its face: xanadu/xa_dam.gd; with no
+## dam, `own_laguna` adds it here, unclipped). Call before the dam and before carve_rivers
+func set_theodiga_lakes(own_laguna: bool) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	# the 4th lake's sill: where the Ḍhom Ḍrāi's ground (before any of this) comes down through its level
+	var up := {}
+	var target := THEO_LEVEL + UPPER_OVER
+	for S_v: Variant in region_streams:
+		if str((S_v as Dictionary)["id"]) != UPPER_RIVER:
+			continue
+		var pts: Array = (S_v as Dictionary)["pts"]
+		for q in range(pts.size() - 4, 3, -1):
+			var p := Vector2(float(pts[q][0]), float(pts[q][1]))
+			if height_at(p.x, p.y) >= target:
+				var dn := (Vector2(float(pts[q + 3][0]), float(pts[q + 3][1])) - Vector2(float(pts[q - 3][0]), float(pts[q - 3][1]))).normalized()
+				up = {"sill": p, "dir": dn, "ground": height_at(p.x, p.y)}
+				break
+	_fill_field()
+	fill_on = true
+	_invalidate_box_all(FILL_BOX[0], FILL_BOX[1], FILL_BOX[2], FILL_BOX[3])
+	var K := _add_lake_carve(THEO_C, theo_ax(), THEO_A, THEO_B, THEO_LEVEL, THEO_DEPTH, 1.7)
+	theo_info = {"theodiga": {"level": THEO_LEVEL, "c": THEO_C, "a": THEO_A, "b": THEO_B}}
+	if own_laguna:
+		var tb := theodiga_box()
+		add_laguna("xd.theodiga.lake", THEO_LEVEL, tb)
+	if not up.is_empty():
+		var sill: Vector2 = up["sill"]
+		var dn: Vector2 = up["dir"]
+		var c := sill - dn * UPPER_A * 0.82
+		_add_lake_carve(c, dn, UPPER_A, UPPER_B, target, UPPER_DEPTH, 4.1)
+		var R := maxf(UPPER_A, UPPER_B) * 1.35
+		add_laguna("xd.theodiga.upper", target, [c.x - R, c.y - R, c.x + R, c.y + R], [sill, dn, 0.0])
+		theo_info["upper"] = {"level": target, "c": c, "sill": sill, "ground_at_sill": up["ground"]}
+	stats["theodiga_lakes_ms"] = Time.get_ticks_msec() - t0
+	return theo_info
+
+
+## Lake Theodiga's outline's box (its waver's reach)
+func theodiga_box() -> Array:
+	var R := maxf(THEO_A, THEO_B) * 1.3
+	return [THEO_C.x - R, THEO_C.y - R, THEO_C.x + R, THEO_C.y + R]
+
+
+## THE RIVERS' BEDS (the owner, 2026-12-08: "run audit on rivers to make sure they only run downhill and erode properly";
+## tests/xanadu_rivers_test.gd). The drawn bake carves its rivers at 16 m cells, and the chunks add the fine rubble octave and the
+## dam's, the cataract's and the sites' cuts after it, so a river's water (its ribbon rides the ground) climbed ~1 m over the
+## rubble everywhere, and 48 m out of the dam's gorge below Theodiga (the dam's foot is 48 m under the drawn gorge's floor). Each
+## drawn river is walked every RIV_STEP m from source to mouth: its bed lies RIV_SINK under the lowest ground RIV_SECT either side
+## (a channel with two banks, also where it runs across a slope) and never above the lowest bed upstream of it (a running
+## minimum: where the ground rises across its course it cuts through); in a lake or a pool (lake_at) its water is the level, and
+## where a settlement's or the dam's own ground takes it (_site_at, _stream_cut) that ground is the bed it leaves from. The
+## ground is held under the bed's flat (RIV_HALF either side) and banks rising at RIV_GRADE (the bake's BANK_GRADE) out to a
+## reach that ends steep, so the cut joins the ground it leaves. Every height passes through it (_carve_h): the chunks, the
+## collision, the sampler, the ribbons. --no-river-carve leaves the bake's beds alone
+const RIV_STEP := 8.0
+const RIV_SECT := 12.0
+const RIV_SINK := 1.0
+const RIV_HALF := 4.0
+const RIV_GRADE := 0.45
+const RIV_CELL := 128.0
+const RIV_FADE := 60.0                 # the banks fade back to the ground over this, and RIV_FADE_K a metre of the bed's depth more
+const RIV_FADE_K := 1.7                # (a flat 60 stood 3 m/m steps on the dam canyon's walls, over the 58 m slot below it)
+var riv_on := false
+var riv_seg := PackedFloat32Array()     # a segment: ax, az, bx, bz, bed a, bed b, reach (7 floats)
+var riv_grid := {}                      # cell key -> PackedInt32Array of segment indices
+var riv_box := Rect2()
+var riv_stats := {}                     # river id -> {cut: deepest metres the bed lies under the ground, n: knots}
+
+
+## the beds, from the ground as it stands (the dam, the sites, the steps and the lagunas already in). Call once those are placed
+func carve_rivers() -> void:
+	if OS.get_cmdline_user_args().has("--no-river-carve"):
+		return
+	riv_on = false
+	riv_seg = PackedFloat32Array()
+	riv_grid.clear()
+	riv_stats.clear()
+	riv_ends = _connect_rivers()
+	if fill_on:
+		_meander_rivers()
+	var bx0 := INF
+	var bz0 := INF
+	var bx1 := -INF
+	var bz1 := -INF
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("xd.river."):
+			continue
+		var pts: Array = S["pts"]
+		var lo := INF
+		var prev := Vector3(0.0, 0.0, NAN)          # x, z, bed of the last knot (bed NAN: none yet, or not carved there)
+		var deepest := 0.0
+		var nk := 0
+		for q in range(pts.size() - 1):
+			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
+			var b := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
+			var L := a.distance_to(b)
+			if L < 0.01:
+				continue
+			var d := (b - a) / L
+			var nrm := Vector2(-d.y, d.x)
+			var n := maxi(int(ceil(L / RIV_STEP)), 1)
+			for k in range(n + (1 if q == pts.size() - 2 else 0)):
+				var p := a + d * (L * float(k) / float(n))
+				var bed := NAN
+				var hc := height_at(p.x, p.y)
+				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
+					lo = minf(lo, hc)
+				else:
+					var lk := lake_at(p.x, p.y)
+					if not lk.is_empty():
+						lo = minf(lo, float(lk["level"]))
+					else:
+						var hl := height_at(p.x + nrm.x * RIV_SECT, p.y + nrm.y * RIV_SECT)
+						var hr := height_at(p.x - nrm.x * RIV_SECT, p.y - nrm.y * RIV_SECT)
+						bed = minf(minf(minf(hc, hl), hr) - RIV_SINK, lo)
+						lo = bed
+						deepest = maxf(deepest, hc - bed)
+						nk += 1
+				if not is_nan(bed) and not is_nan(prev.z):
+					var depth := maxf(hc - bed, 1.0)
+					_riv_add(prev.x, prev.y, p.x, p.y, prev.z, bed, depth / RIV_GRADE + RIV_HALF + 40.0 + RIV_FADE + RIV_FADE_K * depth)
+					bx0 = minf(bx0, minf(p.x, prev.x))
+					bz0 = minf(bz0, minf(p.y, prev.y))
+					bx1 = maxf(bx1, maxf(p.x, prev.x))
+					bz1 = maxf(bz1, maxf(p.y, prev.y))
+				prev = Vector3(p.x, p.y, bed)
+		riv_stats[str(S["id"])] = {"cut": snappedf(deepest, 0.1), "n": nk}
+	if bx0 == INF:
+		return
+	var pad := 400.0
+	riv_box = Rect2(bx0 - pad, bz0 - pad, bx1 - bx0 + 2.0 * pad, bz1 - bz0 + 2.0 * pad)
+	riv_on = true
+	stats["river_segments"] = riv_seg.size() / 7
+	_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)
+
+
+func _riv_add(ax: float, az: float, bx: float, bz: float, ha: float, hb: float, reach: float) -> void:
+	var si := riv_seg.size() / 7
+	riv_seg.append_array([ax, az, bx, bz, ha, hb, reach])
+	for cj in range(floori((minf(az, bz) - reach) / RIV_CELL), floori((maxf(az, bz) + reach) / RIV_CELL) + 1):
+		for ci in range(floori((minf(ax, bx) - reach) / RIV_CELL), floori((maxf(ax, bx) + reach) / RIV_CELL) + 1):
+			var key := ci * 65536 + cj
+			if not riv_grid.has(key):
+				riv_grid[key] = PackedInt32Array()
+			var arr: PackedInt32Array = riv_grid[key]
+			arr.append(si)
+			riv_grid[key] = arr
+
+
+func _riv_cells(x0: float, z0: float, x1: float, z1: float) -> bool:
+	# a far chunk (kilometres of cells): its overlap with the beds' box answers (scanning every cell under it cost 7 ms)
+	if (x1 - x0) * (z1 - z0) > 64.0 * RIV_CELL * RIV_CELL:
+		return true
+	for cj in range(floori(z0 / RIV_CELL), floori(z1 / RIV_CELL) + 1):
+		for ci in range(floori(x0 / RIV_CELL), floori(x1 / RIV_CELL) + 1):
+			if riv_grid.has(ci * 65536 + cj):
+				return true
+	return false
+
+
+## THE RIVERS REACH THEIR ENDS (the owner, 2026-12-08: "make sure all rivers reach their destination / origin completely, i spy
+## some disconnected segments too esp alph at lake erehwon"). A river's mouth that is not in water (a lake's, under its level) or
+## on another river is walked on downhill (the steepest of 16 ways within 70 degrees of its course, 12 m a step) until it is,
+## for at most 5 km; a river whose source lies within 400 m of a lake no lower than its source is that lake's outlet, and is run
+## back to the lake's water (and 16 m into it). Returns {id: {mouth: metres added, mouth_to: what it reached, source: metres}}
+var riv_ends := {}
+const END_STEP := 12.0
+const END_MAX := 170                 # 2 km: a mouth that finds no water by then ends where it was, in a pond
+const POND_R := 16.0
+const FLATS_PAD := 80.0
+const OUTLET_SILL := 6.0                # in the raised basin an outlet may start this far over its lake (the Ālph's sill: 2.3 m over Erehwon)
+const SOURCE_INTO := 60.0               # an outlet's line starts this far out in its lake's water
+const RIVER_NEAR := 24.0
+
+
+func _wet(p: Vector2) -> bool:
+	var L := lake_at(p.x, p.y)
+	return not L.is_empty() and height_at(p.x, p.y) < float(L["level"])
+
+
+func _near_river(p: Vector2, skip: String) -> bool:
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if str(S["id"]) == skip or not str(S["id"]).begins_with("xd.river."):
+			continue
+		var b: Array = S["box"]
+		if p.x < float(b[0]) - RIVER_NEAR or p.x > float(b[2]) + RIVER_NEAR or p.y < float(b[1]) - RIVER_NEAR or p.y > float(b[3]) + RIVER_NEAR:
+			continue
+		var pts: Array = S["pts"]
+		for q in range(pts.size() - 1):
+			var a := Vector2(float(pts[q][0]), float(pts[q][1]))
+			var c := Vector2(float(pts[q + 1][0]), float(pts[q + 1][1]))
+			if Geometry2D.get_closest_point_to_segment(p, a, c).distance_to(p) < RIVER_NEAR:
+				return true
+	return false
+
+
+func _connect_rivers() -> Dictionary:
+	var out := {}
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		var id := str(S["id"])
+		if not id.begins_with("xd.river."):
+			continue
+		var pts: Array = S["pts"]
+		if pts.size() < 2:
+			continue
+		var rec := {"mouth": 0.0, "mouth_to": "water", "source": 0.0}
+		# the mouth
+		var e := Vector2(float(pts[-1][0]), float(pts[-1][1]))
+		var dirv := (e - Vector2(float(pts[-3][0]), float(pts[-3][1]))).normalized()
+		if _wet(e):
+			rec["mouth_to"] = "water"
+		elif _near_river(e, id):
+			rec["mouth_to"] = "river"
+		else:
+			var added := 0
+			var h := height_at(e.x, e.y)
+			var reached := "none"
+			while added < END_MAX:
+				var best := Vector2.INF
+				var bh := INF
+				for k in 16:
+					var ang := TAU * float(k) / 16.0
+					var dv := Vector2(cos(ang), sin(ang))
+					if dv.dot(dirv) < cos(deg_to_rad(70.0)):
+						continue
+					var q := e + dv * END_STEP
+					var hq := height_at(q.x, q.y)
+					if hq < bh:
+						bh = hq
+						best = q
+				if best == Vector2.INF or bh > h + 0.3:
+					reached = "a hollow"
+					break
+				dirv = (best - e).normalized()
+				e = best
+				h = minf(h, bh)
+				pts.append([e.x, e.y])
+				added += 1
+				if _wet(e):
+					reached = "water"
+					break
+				if _near_river(e, id):
+					reached = "river"
+					break
+			if reached == "none":
+				pts.resize(pts.size() - added)       # walked 2 km and met no water: back to its own end
+				e = Vector2(float(pts[-1][0]), float(pts[-1][1]))
+				added = 0
+				reached = "a hollow"
+			if reached == "a hollow":
+				# a river with no way on ends in a pond (a closed basin's water): a bowl dug at its end, a laguna in it
+				var lvl := height_at(e.x, e.y) + 0.6
+				add_basin(e, POND_R, lvl, 2.4, 30.0)
+				add_laguna("xd.pond.%s" % id, lvl - 0.3, [e.x - POND_R * 2.0, e.y - POND_R * 2.0, e.x + POND_R * 2.0, e.y + POND_R * 2.0])
+				reached = "a pond"
+			rec["mouth"] = added * END_STEP
+			rec["mouth_to"] = reached
+		# THE FLATS: a river whose last stretch runs on ground under the level of the lake it ends in (the bake's rows stop short
+		# of the low shore: Lake Erehwon's at rivers 3 and 4 lie 2-5 m under its level for over a kilometre) runs in that lake's
+		# water there: the lake laid over the stretch, up to where the ground rises over its level
+		var em := Vector2(float(pts[-1][0]), float(pts[-1][1]))
+		var LM := lake_at(em.x, em.y)
+		if not LM.is_empty() and str(rec["mouth_to"]) == "water":
+			var lvl := float(LM["level"])
+			var fb := [INF, INF, -INF, -INF]
+			var nf := 0
+			for q in range(pts.size() - 1, -1, -1):
+				var pq := Vector2(float(pts[q][0]), float(pts[q][1]))
+				var lq := lake_at(pq.x, pq.y)
+				if not lq.is_empty():
+					continue
+				if height_at(pq.x, pq.y) >= lvl:
+					break
+				fb = [minf(fb[0], pq.x), minf(fb[1], pq.y), maxf(fb[2], pq.x), maxf(fb[3], pq.y)]
+				nf += 1
+			if nf > 0:
+				add_laguna("xd.flats.%s" % id, lvl, [fb[0] - FLATS_PAD, fb[1] - FLATS_PAD, fb[2] + FLATS_PAD, fb[3] + FLATS_PAD])
+				rec["flats"] = nf
+		# the source: a lake's outlet
+		var s0 := Vector2(float(pts[0][0]), float(pts[0][1]))
+		if not _wet(s0):
+			var hs := height_at(s0.x, s0.y)
+			# the raised basin's sill (theo_fill_h) stands a few metres over Erehwon where the Ālph leaves it: there an outlet may
+			# start over its lake's level (the bed is cut through the sill to the lake); elsewhere only a lake at or over the source
+			var sill := OUTLET_SILL if fill_on and s0.x > FILL_BOX[0] and s0.x < FILL_BOX[2] and s0.y > FILL_BOX[1] and s0.y < FILL_BOX[3] else 0.5
+			var hit := Vector2.INF
+			for r in range(16, 416, 16):
+				for k in 32:
+					var ang := TAU * float(k) / 32.0
+					var q := s0 + Vector2(cos(ang), sin(ang)) * float(r)
+					var L := lake_at(q.x, q.y)
+					if not L.is_empty() and float(L["level"]) >= hs - sill and height_at(q.x, q.y) < float(L["level"]):
+						hit = q
+						break
+				if hit != Vector2.INF:
+					break
+			if hit != Vector2.INF:
+				var into := hit + (hit - s0).normalized() * SOURCE_INTO
+				var L2 := s0.distance_to(into)
+				var n := int(ceil(L2 / 8.0))
+				var pre: Array = []
+				for k in range(n):
+					var t := float(k) / float(n)
+					var q2 := into.lerp(s0, t)
+					pre.append([q2.x, q2.y])
+				pts = pre + pts
+				rec["source"] = L2
+		S["pts"] = pts
+		var bx := [INF, INF, -INF, -INF]
+		for p_v: Variant in pts:
+			bx = [minf(bx[0], float(p_v[0])), minf(bx[1], float(p_v[1])), maxf(bx[2], float(p_v[0])), maxf(bx[3], float(p_v[1]))]
+		S["box"] = bx
+		out[id] = rec
+	# the ribbons are drawn again from the lines as they are now
+	for sid_v: Variant in _stream_nodes.keys():
+		(_stream_nodes[sid_v] as Node).queue_free()
+	_stream_nodes.clear()
+	_last_water = Vector2(INF, INF)
+	return out
+
+
+## the rivers across the raised basin wander (the bake drew them straight under the reservoir's water): a sideways sway of
+## MEANDER_A metres a MEANDER_L, eased in from the basin's edges and kept off the lakes' water
+const MEANDER_A := 30.0
+const MEANDER_L := 380.0
+const GORGE_SWAY := 2.0                # the Ḍhom Ḍrāi's gorge: 60 m a bend
+const MEANDER_BOX := [4350.0, -2600.0, 8300.0, 900.0]    # the basin and the slopes east of it (the Āis Drāi's lower course)
+
+
+func _meander_rivers() -> void:
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		if not str(S["id"]).begins_with("xd.river."):
+			continue
+		var pts: Array = S["pts"]
+		var acc := 0.0
+		var outp: Array = []
+		var w_prev := 0.0
+		for q in range(pts.size()):
+			var p := Vector2(float(pts[q][0]), float(pts[q][1]))
+			if q > 0:
+				acc += p.distance_to(Vector2(float(pts[q - 1][0]), float(pts[q - 1][1])))
+			var e := minf(minf(p.x - MEANDER_BOX[0], MEANDER_BOX[2] - p.x), minf(p.y - MEANDER_BOX[1], MEANDER_BOX[3] - p.y))
+			var w := smoothstep(0.0, 300.0, e)
+			if w > 0.0 and _wet(p):
+				w = 0.0
+			# eased along the line too, so a lake's edge does not kink it
+			w = lerpf(w_prev, w, 0.08) if q > 0 else w
+			w_prev = w
+			if w <= 0.001 or q == 0 or q == pts.size() - 1:
+				outp.append([p.x, p.y])
+				continue
+			var a := Vector2(float(pts[maxi(q - 2, 0)][0]), float(pts[maxi(q - 2, 0)][1]))
+			var b := Vector2(float(pts[mini(q + 2, pts.size() - 1)][0]), float(pts[mini(q + 2, pts.size() - 1)][1]))
+			var d := (b - a).normalized()
+			# the Ḍhom Ḍrāi's gorge from the 4th lake down to Lake Theodiga winds more (the owner, 2026-12-08: "make the
+			# straight-running river that carves a gorge to lake theodiga be a bit more sinuous")
+			var amp := MEANDER_A * (GORGE_SWAY if str(S["id"]) == UPPER_RIVER else 1.0)
+			var wl := MEANDER_L * (1.35 if str(S["id"]) == UPPER_RIVER else 1.0)
+			var off := amp * w * (sin(TAU * acc / wl) + 0.35 * sin(TAU * acc / (wl * 0.43) + 1.1) + 0.2 * sin(TAU * acc / (wl * 2.7) + 2.3))
+			var m := p + Vector2(-d.y, d.x) * off
+			outp.append([m.x, m.y])
+		S["pts"] = outp
+
+
+## inside the dam's canyon block (its ends, out to the plateau sheets' edge): the river carve leaves it to the page
+func _in_dam_block(x: float, z: float) -> bool:
+	var q := dam_uw(x, z)
+	return q.y > DAM_W0 and q.y < DAM_W1 and absf(q.x) < DAM_UO
+
+
+## the ground at (x, z) under every bed near it: its flat, its banks, a steep foot at the reach (the cut's edge meets the ground)
+func river_h(x: float, z: float, h: float) -> float:
+	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
+	var lst: Variant = riv_grid.get(key)
+	if lst == null:
+		return h
+	# the dam's block is the page's canyon: its floor is the Ālph's bed there and its walls stand sheer behind the faces
+	if not dam.is_empty() and _in_dam_block(x, z):
+		return h
+	var segs: PackedInt32Array = lst
+	var h0 := h
+	for si in segs:
+		var o := si * 7
+		var ax := riv_seg[o]
+		var az := riv_seg[o + 1]
+		var dx := riv_seg[o + 2] - ax
+		var dz := riv_seg[o + 3] - az
+		var ll := dx * dx + dz * dz
+		var t := clampf(((x - ax) * dx + (z - az) * dz) / maxf(ll, 1e-6), 0.0, 1.0)
+		var px := ax + dx * t - x
+		var pz := az + dz * t - z
+		var d := sqrt(px * px + pz * pz)
+		var reach := riv_seg[o + 6]
+		if d >= reach:
+			continue
+		var bed := lerpf(riv_seg[o + 4], riv_seg[o + 5], t)
+		# the bank at RIV_GRADE, faded back to the ground over the reach's last RIV_FADE metres (a 400 m lift over 24 m there
+		# stood a wall up wherever the ground beside the bed rose over the bank's line: the dam's canyon below it)
+		var cone := bed + maxf(d - RIV_HALF, 0.0) * RIV_GRADE
+		var fade := RIV_FADE + RIV_FADE_K * (reach - RIV_HALF - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
+		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
+	return h
 
 
 ## ABORA'S TRAIL (the owner, 2026-12-08: "a single winding, scenic trail to the top"). One footpath from the shore on
@@ -355,9 +1012,9 @@ func trail_near(x: float, z: float) -> Vector2:
 
 ## THEODIGA'S BROKEN DAM IN THE ĀLPH'S GORGE (the owner, 2026-12-08: "a formerly functional dam now broken with water pouring
 ## through, ... visible from qiblai"; "we can shrink it plus rework the alph with model work"; scale-model edit 52, 5.1e52): the
-## ruin of kits/ancients' theodiga page at 0.7 (DAM_S) (godot/data/theodiga-dam, a stand-in for massing and staging until the
-## Theodiga session's model lands: xanadu/xa_dam.gd places it), its axis across the Ālph 500 m below Theodiga's drawn point, its
-## foot where its lake is Lake Erehwon's level (the Notch's sill, 273 m on the page, 191 here). The drawn gorge is a V (the bake's
+## ruin of kits/ancients' theodiga page at 0.7 (DAM_S) (godot/data/theodiga/dam, theodiga-today with ?thworld=1, and the clergy's
+## levels: xanadu/xa_dam.gd places it), its axis across the Ālph 500 m below Theodiga's drawn point, its foot where its lake is
+## Lake Theodiga's level (the Notch's sill, 273 m on the page, 191 here; Theodiga 10 m under Erehwon since 2026-12-08). The drawn gorge is a V (the bake's
 ## 480 m averaging holds no 290 m floor): the ground is CUT to take the page's canyon block (its floor and the feet of its faces),
 ## and raised only under its plateau's sheets; the faces, the plateau's sheets and the dam are the page's meshes. The frame: u across the canyon from the axis
 ## (the page's +x turned with it), w down it (the river's way at the axis, the page's +z).
@@ -383,9 +1040,9 @@ const DAM_FILL_RAMP := 360.0          # past the block's ends the fill eases out
 const DAM_CH := 440.0                 # the page's canyon depth (77-dam.js CH): its rim the foot + DAM_CH x DAM_S
 const DAM_RAMP := 160.0               # the block's ends eased into the drawn ground over this
 const DAM_SILL := 273.0 * DAM_S       # the Notch's sill over the foot (the page's 273: 77c-theodiga-water.js)
-const DAM_OPEN := 600.0               # past the block's ends the cut eases out into the drawn V over this
+const DAM_OPEN := 820.0               # past the block's ends the cut eases out into the drawn V over this (600 until the foot fell 10 m with Lake Theodiga, 2026-12-08)
 const DAM_OPEN_WALL := 1.3            # the cut's walls' rise past the ends (the drawn V's sides run about 1.2 to 1.5)
-const DAM_LEAN := 400.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
+const DAM_LEAN := 560.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
 const DAM_FILL_IN := 200.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
 const DAM_BURY := 1.5                 # the ground over the page's rim under its plateau sheets (they are buried)
 ## THE WALLS LAY BACK AWAY FROM THE DAM (open terrain, 2026-12-08): with the page's faces removed the block's walls were the
@@ -397,6 +1054,7 @@ const DAM_D1 := 130.0                 # (its downstream toe, page 160 x 0.7, a m
 const DAM_IN_LEAN := 200.0            # away from the dam the walls lay back over this
 const DAM_IN_RUN := 150.0             # to this run (the fill's rise over the floor's edge; past the block's ends the same)
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
+var terrace := {}                     # Theodiga's crest terrace: {y: its floor, box: Rect2} (set_theodiga_terrace)
 
 
 ## the site: the axis (scene frame), the river's way there and the foot. The chunks over it are rebuilt
@@ -729,6 +1387,53 @@ func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	if Vector2(float(L["x"]), float(L["z"])).length() < 40000.0:
 		lakes.append(L)
 	_last_water = Vector2(INF, INF)
+
+
+## THEODIGA'S CREST TERRACE (the owner, 2026-12-08: A+; settlements/theodiga/world): Gate Square, the Warden's House and the
+## hostels on a level cut into the east abutment at the dam's crest, beside its east end. Cut only (minf): a floor at `y`
+## (the crest: the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) over u TH_TERRACE_U0..U1 (u east
+## of the axis, the page's +x, the town's side) and w TH_TERRACE_W0..W1, eased back into the ground over TH_TERRACE_EASE
+## past its edges (no sheer cut: under 3 m/m, xanadu_dam_test). Its near edge reaches into the
+## canyon's wall past the dam's end (|u| 224), so the crest's east end opens onto it at grade.
+const TH_TERRACE_U0 := 205.0
+const TH_TERRACE_U1 := 450.0
+const TH_TERRACE_W0 := -60.0
+const TH_TERRACE_W1 := 120.0
+const TH_TERRACE_EASE := 150.0
+
+
+func set_theodiga_terrace(y: float) -> Dictionary:
+	if dam.is_empty():
+		return {}
+	var c: Vector2 = dam["c"]
+	var n: Vector2 = dam["n"]
+	var d: Vector2 = dam["d"]
+	var bx := Rect2(c, Vector2.ZERO)
+	var corners: Array = []
+	for su: float in [TH_TERRACE_U0 - TH_TERRACE_EASE, TH_TERRACE_U1 + TH_TERRACE_EASE]:
+		for sw: float in [TH_TERRACE_W0 - TH_TERRACE_EASE, TH_TERRACE_W1 + TH_TERRACE_EASE]:
+			corners.append(c + n * su + d * sw)
+	bx = Rect2(corners[0], Vector2.ZERO)
+	for q: Vector2 in corners:
+		bx = bx.expand(q)
+	terrace = {"y": y, "box": bx, "c": c, "n": n, "d": d}   # the dam's frame kept: the terrace stands without `dam`
+	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	return terrace
+
+
+## the ground at (x, z) given h (pure: the chunk workers call it): the terrace's floor, eased out past its edges; cut only
+func terrace_h(x: float, z: float, h: float) -> float:
+	if not (terrace["box"] as Rect2).has_point(Vector2(x, z)):
+		return h
+	var p := Vector2(x, z) - (terrace["c"] as Vector2)
+	var q := Vector2(p.dot(terrace["n"]), p.dot(terrace["d"]))
+	var du := maxf(maxf(TH_TERRACE_U0 - q.x, q.x - TH_TERRACE_U1), 0.0)
+	var dw := maxf(maxf(TH_TERRACE_W0 - q.y, q.y - TH_TERRACE_W1), 0.0)
+	var dist := Vector2(du, dw).length()
+	if dist >= TH_TERRACE_EASE:
+		return h
+	var y: float = terrace["y"]
+	return minf(h, lerpf(y, maxf(h, y), smoothstep(0.0, TH_TERRACE_EASE, dist)))
 
 
 ## (u, w) of a scene point in the dam's frame

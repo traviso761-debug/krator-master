@@ -1553,6 +1553,43 @@ if D.get('edit_552'):
         check('5.1e52 ' + _say52, _f52(E, whas, _R52))
         _Ef, _Wf, _Rf = _faults52[_n52](E.copy(), whas.copy(), dict(_R52))
         check('5.1e52 negative: the %s check fails on a faulted copy' % _n52, not _f52(_Ef, _Wf, _Rf))
+# ---- 44. 5.1 edit 53 (records): Theodiga's pin re-seated on the east bench above its dam (the owner's site A+, 2026-12-08), where
+#          the Theodiga port session laid the modern town. The target is in xs01's drawn metres; the pin is model px. Each check
+#          also runs on a faulted copy (the old pin, or a table row left behind).
+_src53 = open(os.path.join(TOOL, 'model', 'src', '60-settlements.js'), encoding='utf-8').read()
+if "'5.1e53':" in _src53:
+    import json   # noqa: E402
+    import edit_553_theodiga_pin as E553   # noqa: E402
+    from matplotlib.path import Path as _Path53   # noqa: E402
+    _PIN53 = (927.046, 1538.812)
+    _sult53 = _Path53(next(r_ for r_ in P.regions() if r_['id'] == 'rmufcgvtxatfx')['points'])
+    _T53 = json.load(open(os.path.join(TOOL, '..', '..', 'godot', 'data', 'xanadu-sphere', 'towns.json'), encoding='utf-8'))
+
+    def _pin53(s_, txt_):
+        p_ = (s_['px'], s_['py'])
+        return (p_ == _PIN53 and not bool(whas[int(round(p_[1])), int(round(p_[0]))]) and _sult53.contains_point(p_)
+                and '"px": 908, "py": 1535' not in txt_[txt_.index('"id": "s4zvgepuru"') - 2:][:120])
+
+    def _drawn53(s_):
+        d_ = E553.forward(s_['px'], s_['py'])
+        return np.hypot(d_[0] - E553.TARGET[0], d_[1] - E553.TARGET[1]) <= E553.TOL_M
+
+    def _table53(t_):
+        r_ = next(r_ for r_ in t_['towns'] if r_['id'] == 's4zvgepuru')
+        return (r_['pin_px'] == list(_PIN53) and abs(r_['x'] - (_PIN53[0] - 960) * 2000) < 0.2
+                and abs(r_['z'] - (_PIN53[1] - 1540) * 2000) < 0.2 and r_['seat_m'] > 1000 and t_['scale_model'] == '5.1e53')
+
+    _th53 = next(s_ for s_ in P.settlements() if s_['id'] == 's4zvgepuru')
+    _old53 = dict(_th53, px=908, py=1535)
+    _neg53 = json.loads(json.dumps(_T53))
+    next(r_ for r_ in _neg53['towns'] if r_['id'] == 's4zvgepuru').update(pin_px=[908.0, 1535.0], x=-104000.0, z=-10000.0)
+    check('5.1e53 Theodiga pinned at %g,%g on the east bench (%.0f m), dry, in the Sultanate; the old pin gone from the source'
+          % (_PIN53 + (E[1539, 927],)), _pin53(_th53, _src53))
+    check('5.1e53 negative: the pin check fails on the old pin', not _pin53(_old53, _src53))
+    check('5.1e53 the pin draws within %g m of the laid town\'s centre (%d,%d drawn)' % ((E553.TOL_M,) + E553.TARGET), _drawn53(_th53))
+    check('5.1e53 negative: the old pin draws away from it', not _drawn53(_old53))
+    check('5.1e53 the town table (towns.json) carries the new pin, its frame and a real seat, on 5.1e53', _table53(_T53))
+    check('5.1e53 negative: a table left on the old pin fails', not _table53(_neg53))
 print('%d checks passed' % ok)
 
 

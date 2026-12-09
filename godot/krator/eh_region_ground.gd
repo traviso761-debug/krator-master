@@ -35,6 +35,13 @@ const STREAM_R := 6000.0             # streams drawn within this
 const MAX_TASKS := 10                # chunks building on workers at once
 const WIDE_TASKS := 5                # of them, kept for the wide layer's chunks while the tile levels are busy
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
+## THE GEOMORPH (opt-in: geomorph; the Xanadu sphere's, the owner, 2026-12-08: "mid/near/far LOD transitions are clunky ...
+## slopes shift back and forth particularly on mt abora island and in the theodiga gorge"). A ring's chunk switched between
+## its cells and its parent's (4 m and 8 m) as the eye moved, and on a steep slope the two surfaces are metres apart. Each vertex
+## carries the parent's surface at its point (CUSTOM3.x: the coarse height less its own, from its chunk's own heights and the
+## parent's flatter diagonal; .y its cell) and es_ground.gdshader moves it there across the outer band of its ring, by the
+## camera's own distance (continuous as the eye moves): a ring's outer edge is the parent's surface, its inner edge its own
+var geomorph := false
 const FALLBACK_LV := 5               # the first level on the wide layer: quick to build, drawn under the slow rings until they land
 
 var idx: Dictionary = {}
@@ -288,7 +295,8 @@ func load_data() -> bool:
 			var z := float(p[1]) - off.y
 			pts.append([x, z])
 			x0 = minf(x0, x); z0 = minf(z0, z); x1 = maxf(x1, x); z1 = maxf(z1, z)
-		region_streams.append({"id": str(S["id"]), "w": float(S.get("w", 2.0)), "km2": float(S.get("km2", 4.0)), "pts": pts, "box": [x0, z0, x1, z1]})
+		region_streams.append({"id": str(S["id"]), "name": str(S.get("name", "")), "river": bool(S.get("river", false)),
+			"w": float(S.get("w", 2.0)), "km2": float(S.get("km2", 4.0)), "pts": pts, "box": [x0, z0, x1, z1]})
 	# the lagunas the fauna and the host read (within 40 km of the scene's origin)
 	lakes = []
 	for L2_v: Variant in region_lakes:
@@ -628,6 +636,8 @@ func lake_at(x: float, z: float) -> Dictionary:
 # ------------------------------------------------------------------------------------------------------------- the build
 func build(terrain_root: Node3D, water_root: Node3D) -> void:
 	mat_ground = _layers_material()
+	if geomorph:
+		mat_ground.set_shader_parameter("morph_on", 1.0)
 	root = Node3D.new()
 	root.name = "RegionGround"
 	terrain_root.add_child(root)
@@ -677,7 +687,7 @@ func _update_sites(cam_x: float, cam_z: float) -> void:
 					pts.append([px, pz])
 					bx = [minf(bx[0], px), minf(bx[1], pz), maxf(bx[2], px), maxf(bx[3], pz)]
 				region_streams.append({"id": "%s.%s" % [s["site"], str(S.get("id", "stream"))], "w": float(S.get("w", 2.0)),
-					"pts": pts, "box": bx, "own": true})
+					"name": str(S.get("name", "")), "pts": pts, "box": bx, "own": true})
 			_last_water = Vector2(INF, INF)
 		else:
 			s["state"] = 3
@@ -956,6 +966,8 @@ func _drain_results() -> void:
 		var fl: int = _custom_flags(true)
 		if arr[Mesh.ARRAY_CUSTOM2] != null:
 			fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
+		if arr[Mesh.ARRAY_CUSTOM3] != null:
+			fl |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
 		var mi := MeshInstance3D.new()
 		mi.name = "L%d_%d_%d" % [lv, int((c as Dictionary)["i"]), int((c as Dictionary)["j"])]
@@ -1188,6 +1200,30 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			for ii in range(-1, nx + 1):
 				H[ro + ii] = level_h(x0 + ii * cell, z, lv, lt, sites_on)
 	var nv := nx * nx
+	var MO := PackedFloat32Array()        # CUSTOM3 (geomorph): x the parent's surface less this one, y the cell
+	if geomorph:
+		MO.resize(nv * 4)
+		for jj in range(nx):
+			var hr := (jj + 1) * nb + 1
+			var oj := jj % 2 == 1
+			for ii in range(nx):
+				var oi := ii % 2 == 1
+				var h := H[hr + ii]
+				var hc := h
+				if oi and not oj:
+					hc = 0.5 * (H[hr + ii - 1] + H[hr + ii + 1])
+				elif oj and not oi:
+					hc = 0.5 * (H[hr + ii - nb] + H[hr + ii + nb])
+				elif oi and oj:
+					var ha := H[hr + ii - nb - 1]
+					var hb := H[hr + ii - nb + 1]
+					var hcc := H[hr + ii + nb - 1]
+					var hd := H[hr + ii + nb + 1]
+					# the parent's quad split as its chunk splits it (the flatter diagonal, below)
+					hc = 0.5 * (ha + hd) if absf(hb - hcc) > absf(ha - hd) else 0.5 * (hb + hcc)
+				var m4 := (jj * nx + ii) * 4
+				MO[m4] = hc - h
+				MO[m4 + 1] = cell
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var C := PackedColorArray()
@@ -1381,6 +1417,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	BD.resize((nv + ne) * 4)
 	if terr_on:
 		TR.resize((nv + ne) * 4)
+	if geomorph:
+		MO.resize((nv + ne) * 4)
 	for ek in range(ne):
 		var e: int = edge[ek]
 		var dst := nv + ek
@@ -1394,6 +1432,9 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			BD[dst * 4 + q] = BD[e * 4 + q]
 		if terr_on:
 			TR[dst * 4] = TR[e * 4]
+		if geomorph:
+			MO[dst * 4] = MO[e * 4]
+			MO[dst * 4 + 1] = MO[e * 4 + 1]
 	I.resize(iw + ne * 12)
 	var si := iw
 	for ek in range(ne):
@@ -1418,6 +1459,8 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	arr[Mesh.ARRAY_CUSTOM1] = BD
 	if terr_on:
 		arr[Mesh.ARRAY_CUSTOM2] = TR
+	if geomorph:
+		arr[Mesh.ARRAY_CUSTOM3] = MO
 	arr[Mesh.ARRAY_INDEX] = I
 	return arr
 

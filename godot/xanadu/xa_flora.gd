@@ -78,6 +78,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 				if not skip_w.has("stations"):
 					h.set("station_stats", XaStationFlora.build_prototypes(h.get("protos"), h.get("by_species")))
 					h.call("_add_kin")
+				if not skip_w.has("opal") and XaOpal.load_mask():
+					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -116,6 +118,9 @@ func _adopt_lib() -> void:
 	crown_stats = _lib_helper.get("crown_stats")
 	oriental_stats = _lib_helper.get("oriental_stats")
 	station_stats = _lib_helper.get("station_stats")
+	opal_stats = _lib_helper.get("opal_stats")
+	if not opal_stats.is_empty():
+		print("xa_flora: Opal Valley: %d prototypes (%d native species, %d floor species, %d features) in %d ms" % [opal_stats["protos"], opal_stats["native"], opal_stats["floor"], opal_stats["features"], opal_stats["ms"]])
 	if not station_stats.is_empty():
 		print("xa_flora: built %d station-species prototypes (%d species) and %d kin in %d ms" % [station_stats["protos"], station_stats["species"], station_stats.get("kin", 0), station_stats["ms"]])
 	if not soft_stats.is_empty():
@@ -165,6 +170,7 @@ var ribbon_stats := {}
 var crown_stats := {}
 var oriental_stats := {}
 var station_stats := {}
+var opal_stats := {}                # Opal Valley's prototypes (xa_opal.gd): natives in their stages, the stations' floor
 var _dream_air: Node3D = null
 
 
@@ -1350,6 +1356,8 @@ func _dress_lib() -> void:
 	var lib_dir := repo + "/core/materials/library/"
 	var tex_cache := {}
 	var ori_bound := XaOrientalFlora.dress_materials(protos, repo, tex_cache, dream_val)
+	if not opal_stats.is_empty():
+		opal_stats["dressed"] = XaOpal.OvOpalFlora.dress_materials(protos, repo, tex_cache, dream_val)
 	var slots := _discover_slots(protos)
 	var bark_of: Dictionary = slots["bark"]
 	var card_of: Dictionary = slots["card"]
@@ -1370,7 +1378,7 @@ func _dress_lib() -> void:
 		var has_crown_bb := false
 		for pt_v: Variant in (protos[pkey]["parts"] as Array):
 			var pt: Dictionary = pt_v
-			if bool(pt.get("oriental_dressed", false)):
+			if bool(pt.get("oriental_dressed", false)) or bool(pt.get("opal_dressed", false)):
 				continue
 			var orig_sm := pt.get("material") as ShaderMaterial
 			var mesh := pt.get("mesh") as Mesh
@@ -1675,6 +1683,73 @@ const GARDEN_TREES := {
 }
 
 
+## OPAL VALLEY (xa_opal.gd): inside the valley's dithered weight, its own trees by the station a point falls to ("" where it
+## grows none); "?" leaves the point to Xanadu's (outside the valley, or the kin's share inside it)
+## the opal lotus pads float on the lake, as Xanadu's lotus does
+func _cluster_y(sp: String, x: float, z: float, y: float) -> float:
+	if sp == "oppad":
+		var L: Dictionary = ground.call("lake_at", x, z)
+		if not L.is_empty():
+			return float(L["level"]) + 0.01
+	return super._cluster_y(sp, x, z, y)
+
+
+func _opal_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if opal_stats.is_empty() or not XaOpal.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaOpal.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hw := KRand.cell(SEED + 1201, int(floor(x / 3.0)), int(floor(z / 3.0)))
+	if KRand.unit(hw) >= w:
+		return "?"
+	if y > snow_m:
+		return ""
+	var st := XaOpal.station_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 1)))
+	var max_sl := 0.66 if st == "glacier" else (0.54 if st == "upperbed" else 0.5)
+	if float(Z["sl"]) > max_sl:
+		return ""
+	var p := (0.11 if st == "glacier" else 0.2) * (0.55 + 0.9 * smoothstep(0.25, 0.75, Smp.vnoise2(x / 140.0, z / 140.0, 7711)))
+	if u > p:
+		return ""
+	if u2 >= XaOpal.OWN_SHARE:
+		return "?"
+	var sp := XaOpal.pick(XaOpal.TREES[st], KRand.unit(KRand.mix32(hw + 2)))
+	return sp if by_species.has(sp) else "?"
+
+
+## the valley's floor: the station's own mix of floor species (its page's), the wet ones only by the water
+func _opal_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary, base: String) -> String:
+	if opal_stats.is_empty() or not XaOpal.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaOpal.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hc := KRand.cell(SEED + 1203, int(floor(x / 2.0)), int(floor(z / 2.0)))
+	if KRand.unit(hc) >= w:
+		return "?"
+	# the lakes' still margins: the lower beds' opal lotus pads in place of Xanadu's lotus
+	if base == "xa_lotus":
+		var st_w := XaOpal.station_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 1)))
+		return "oppad" if st_w in ["middlebed", "lowerbed", "riftmouth"] and u2 < 0.7 and u < 0.4 and by_species.has("oppad") else "?"
+	if y > snow_m:
+		return ""
+	if u > 0.5:
+		return ""
+	if u2 >= XaOpal.FLOOR_SHARE:
+		return "?"
+	var st := XaOpal.station_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 1)))
+	var damp := maxf(float(Z["rip"]) + float(Z["shore"]), smoothstep(0.4, 0.8, float(Z["wet"])))
+	var sp := ""
+	for k in 3:
+		sp = XaOpal.floor_species(st, KRand.unit(KRand.mix32(hc + 2 + k)))
+		if not XaOpal.WET.has(sp) or damp > 0.25:
+			break
+	return sp if by_species.has(sp) else "?"
+
+
 ## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees),
 ## extended to Xanadu's cold high-alpine/subnival & hot arid/saline climate extremes where ev_flora previously placed little.
 func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
@@ -1688,6 +1763,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var sl: float = Z["sl"]
 	if sl > 0.75 or float(Z["wet"]) > 0.985:
 		return ""
+	var ov := _opal_tree(x, z, y, u, u2, Z)
+	if ov != "?":
+		return ov
 
 	if _in_ring(x, z) and sl < 0.3:
 		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))
@@ -1817,7 +1895,10 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var has_ori := by_species.has("xa_rainbowfern") and OS.get_environment("KRATOR_XA_PASS") != "0"
 	var has_ext := has_ori and by_species.has("xa_frostcushion")
 	var base := super._cluster_species(x, z, y, u, u2)
-	if base == "xa_lotus" or base == "xa_boulder":
+	if base == "xa_lotus":
+		var pad0 := _opal_cluster(x, z, y, u, u2, {}, "xa_lotus")
+		return pad0 if pad0 != "?" else base
+	if base == "xa_boulder":
 		return base
 	if not has_ori:
 		return base
@@ -1825,11 +1906,16 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	if _in_house(x, z, 0.0) or Vector2(x, z).length() < CITY_R * 0.85:
 		return base
 	if not (ground.call("lake_at", x, z) as Dictionary).is_empty():
-		return base
+		# the Opal Valley's lower lakes and pools: its opal lotus pads (xa_opal.gd)
+		var pad := _opal_cluster(x, z, y, u, u2, {}, "xa_lotus")
+		return pad if pad != "?" else base
 	var Z := zones(x, z, y)
 	var sl := float(Z["sl"])
 	if sl > 0.8 or float(Z["wet"]) > 0.985:
 		return base
+	var ov := _opal_cluster(x, z, y, u, u2, Z, base)
+	if ov != "?":
+		return ov
 	var alpine := float(Z.get("alpine", 0.0))
 	var subalpine := float(Z.get("subalpine", 0.0))
 	var arid := float(Z.get("arid", 0.0))
@@ -2013,6 +2099,7 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	var out := {}
 	var stg_n := {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0}
 	var n := {"trees": 0, "clusters": 0, "planted": 0}
+	var opal_tally := {}            # Opal Valley's species placed in this lattice (the audit's: xa_opal.gd)
 
 	# 1. Town/hamlet planted stand-ins
 	for e_v: Variant in planted:
@@ -2095,6 +2182,8 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			if _append_staged_tree(out, sp, stage_name, d, x, y, z, yaw, u_var, u_sz, dist_boost):
 				n["trees"] += 1
 				stg_n[stage_name] = int(stg_n[stage_name]) + 1
+				if XaOpal.TREE_SPECIES.has(sp):
+					opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 
 				# Seed-parent dispersal halo: mature & veteran parents within 90 m recruit 1-2 seedlings/saplings at their feet
 				if d <= XHERO_R and stage_name in ["mature", "veteran"]:
@@ -2146,9 +2235,14 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				out[pkey] = PackedFloat32Array()
 			var u_cg := KRand.unit(KRand.mix32(h + 6))
 			var sc_c := lerpf(0.48, 0.74, u_cg / 0.28) if u_cg < 0.28 else (lerpf(0.78, 1.10, (u_cg - 0.28) / 0.46) if u_cg < 0.74 else lerpf(1.12, 1.42, (u_cg - 0.74) / 0.26))
+			# the Opal stations' floor species keep their pages' own size (their instances' median scale), a narrower spread
+			if (by_species[sp] as Dictionary).has("ug_scale"):
+				sc_c = float(by_species[sp]["ug_scale"]) * lerpf(0.8, 1.2, u_cg)
+			if sp.begins_with("op") or sp.begins_with("ov_"):
+				opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
 			n["clusters"] += 1
-	return {"centre": centre, "pools": out, "n": n, "stages": stg_n}
+	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally}
 
 
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
@@ -2250,6 +2344,7 @@ func _apply(R: Dictionary) -> void:
 	counts["planted"] = int((R["n"] as Dictionary).get("planted", 0))
 	if R.has("stages"):
 		counts["stages"] = R["stages"]
+	counts["opal"] = R.get("opal", {})
 	ready_once = true
 
 

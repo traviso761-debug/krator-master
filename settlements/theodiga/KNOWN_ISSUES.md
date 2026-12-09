@@ -12,9 +12,9 @@ The pages are built by `kits/ancients` (`--target theodiga`, `--target theodiga-
 
 ## The Godot port (the Xanadu sphere; `claude/theodiga-port-ee8ddd`, 2026-12-08; `world/README.md`)
 
-- [ ] **The crest terrace is not cut yet.** The owner's A+ ruling puts Gate Square, the Warden's House and the hostels on a
-  terrace at crest level, cut into the east abutment. For now they stand with the rest of the town on the east bench, about
-  560 m over the foot. The terrace (a `TH_TERRACE_*` carve, cut only, u +230..+450) is xs01's ground and waits on its answer.
+- [ ] **The crest terrace is cut, but nothing stands on it yet.** It is a floor at crest level beside the dam's east end
+  (`xa_region_ground.gd` `TH_TERRACE_*`, xs01's agreement 2026-12-08). Gate Square, the Warden's House and the hostels still
+  stand with the town on the east bench.
 - [ ] **No way down from the bench yet**: the switchbacks, the cliff stair and the hoist to the crest are not built.
 - [ ] **The salvage yards and silt fields on the gorge floor** are not laid. The town's salvage and silt heads stand on the
   bench's edge.
@@ -23,6 +23,12 @@ The pages are built by `kits/ancients` (`--target theodiga`, `--target theodiga-
   move its x, z and seat to the bench.
 - [ ] **The town is about 9% short of the page's**: 3,673 people against 4,019, with salvage at 915 of 1,250. A gully crosses
   the bench where the salvagers' quarter falls. Every quarter is within 35% (`world/test-th-town-world.js`).
+- [ ] **Quitting while the town builds on its worker hangs the exit**: the build's RenderingServer calls wait on a main thread
+  that has stopped. Found when the ground bake `godot/tools/theodiga_town_ground.gd` wrote its files and never exited, and the
+  same thing happened when a test held the main thread. For now the mount does not auto-start in a headless run, and shots build
+  the town at once (`mount_now`). Krator.exe quit within about 30 s of coming in range may still hang. The real fix is a build
+  whose worker part makes no RenderingServer call, with the kit loads and materials done on the main thread.
+  **It could also hide** in `ehighlands_open.gd`'s `_update_towns` (the same pattern) and in any WorkerThreadPool scene build.
 - [ ] `godot/krator/xa_region_ground.gd` (xs01's file) still names the retired stand-in `godot/data/theodiga-dam` in a comment.
 - Fixed here, and the same bug could be elsewhere (see the godot-worldbuilding pitfalls, section 35):
   - A town kit pack linked without its `.glb.json` drew 405 of 405 lots as massing boxes.
