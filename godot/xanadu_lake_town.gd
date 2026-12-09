@@ -19,8 +19,8 @@ const KIT_DIR := "res://data/erewhon/kits"
 const EsTown := preload("res://esper/es_town.gd")
 const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
 const GRID_CELL := 10.0
-const GRID_HALF := 1200.0
-const GRID_N := 241
+const GRID_HALF := 2000.0
+const GRID_N := 401
 const LAKE_LVL := -520.0
 
 var catalog: Dictionary = {}

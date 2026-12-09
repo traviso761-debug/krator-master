@@ -236,12 +236,22 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const mkC=mkP?xlPolyC(mkP):null,clash=(c,D)=>{const SLx=k.SL,o={c,u:[1,0],v:[0,1],hw:D.w/2+3,hd:D.d/2+3};
      if(mkC&&Math.abs(c[0]+L.o[0]-mkC[0])<mk.w/2+D.w/2+3&&Math.abs(c[1]+L.o[1]-mkC[1])<mk.d/2+D.d/2+3)return true;
      return T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0);};
-   /* deep: only a block whose rows stand far enough apart for the piece's depth (its insets and 4 m): the Orders' temples */
+   /* the piece as placed (turned to the shore's line there, which bends at a town's edge on xs01's ground: Sēkrid-Rībhar's drying
+      floors, 2026-12-08) clear of every civic piece by 3 m */
+   const placedClash=(b,D)=>{const SLx=k.SL,x=b.at[0],hw0=D.w/2+10,sl=(xlShoreZ(key,x+hw0)-xlShoreZ(key,x-hw0))/(2*hw0),
+     rt=Math.max(-1.2,Math.min(1.2,Math.atan2(-sl,1))),bc=L.P(x,xlShoreZ(key,x)-b.at[1]),bu=[Math.cos(rt),-Math.sin(rt)],v=[-bu[1],bu[0]],
+     bo={c:bc,u:bu,hw:D.w/2,hd:D.d/2},o={c:bc,u:bu,v,hw:bo.hw+3,hd:bo.hd+3};   /* xlPlaceCivic's turn for a piece in a block */
+     if(T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0))return true;
+     if(b.j==null||rows[b.j+1]==null)return false;
+     for(const sx of [-1,1])for(const sz of [-1,1]){const X=bc[0]+bu[0]*bo.hw*sx+v[0]*bo.hd*sz+L.o[0],Z=bc[1]+bu[1]*bo.hw*sx+v[1]*bo.hd*sz+L.o[1],d=xlShoreZ(key,X)-Z;
+      if(d<rows[b.j]+4.5||d>rows[b.j+1]-4.5)return true;}
+     return false;};
+   /* deep: only a block whose rows stand far enough apart for the piece's depth (its insets and 4 m): the Orders' temples and the\n      slope's works (on xs01's ground, 2026-12-08, Sēkrid-Rībhar's drying floors outgrew their rows onto the street) */
    const host=(wk,qid,a,why,v,deep)=>{const D=xlDims(wk,v|0);if(!D)return false;const fits=b=>!deep||(b.j<rows.length-1&&rows[b.j+1]-rows[b.j]-9-4>=D.d);
     /* its quarter's blocks, the rest quarter's, then any slope block (MC3: the small houses moved the re-runs' margins, and
        Dānsing-Rāk's rest quarter came out with fewer blocks than its eight slope works) */
     for(const q2 of [qid,rest&&rest.id,'*']){if(!q2)continue;const cand=blocks.filter(b=>(q2==='*'?b.quarter&&b.quarter!==qid&&(!rest||b.quarter!==rest.id):b.quarter===q2)&&!b.host&&!b.bench&&fits(b)).sort((u,w)=>far(u,a)-far(w,a)||u.i-w.i||u.j-w.j);
-     for(const b of cand){const c=L.P(b.at[0],xlShoreZ(key,b.at[0])-b.at[1]);if(clash(c,D))continue;   /* at the block's own middle: its x, its mid-depth */
+     for(const b of cand){const c=L.P(b.at[0],xlShoreZ(key,b.at[0])-b.at[1]);if(clash(c,D)||placedClash(b,D))continue;   /* at the block's own middle: its x, its mid-depth */
       const lot=xlPlaceCivic(key,C,L,[[wk,b.at[0],b.at[1],0,why,v|0,false,true]])[0];if(lot&&lot.bo){b.host={c:lot.bo.c,u:lot.bo.u,hw:lot.bo.hw,hd:lot.bo.hd};T.civic.push(lot);return true;}}}
     return false;};
    const streamQ=S.quarters.find(q=>q.at==='stream'&&q.role==='industry')||S.quarters.find(q=>q.at==='stream');

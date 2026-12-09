@@ -40,7 +40,8 @@ for (const row of (ctx.XAN_TUNE.islands || [])) {
    The frame: Godot's is the page's turned half a turn about the vertical (x' = -x, z' = -z, ry' = ry + PI): the lake toward -Z,
    the slope toward +Z, as xanadu_lake_town.gd draws it; a turn, not a mirror, so the houses keep their hand. */
 const XLN = require('./xl_node.js');
-const GROUND_CELL = 10, GROUND_HALF = 1200, GROUND_N = GROUND_HALF * 2 / GROUND_CELL + 1;
+const GROUND_CELL = 10, GROUND_HALF = 2000,   /* 2000: the furthest lots stand 1.18 km out (Sēkrid-Rībhar), the open world's town cut eases out past them */
+  GROUND_N = GROUND_HALF * 2 / GROUND_CELL + 1;
 const GROUND_DIR = path.join(OUT_DIR, 'ground');
 fs.mkdirSync(GROUND_DIR, { recursive: true });
 const KIT_OF = k => (k === 'xa_timber_yard' ? 'xanadu-citadel' : /^xa_temple_(town|chapel)$/.test(k) ? 'xanadu-temples' : 'xanadu');
@@ -77,7 +78,9 @@ function layTown(key) {
      the lots and ways above are the page's turned a half-turn (-x, -z), so the open world's mount (godot/xsphere/xs_lake_mount.gd)
      turns them back first */
   const WF = xlWorldFrame(key);
-  const frame = { rot: WF.rot, centre: WF.centre, level: WF.y0 };
+  /* fit: the ground the page's was fitted to (tools/fit_lake_town.py --ground xs01: the open world's, which then lays the page's
+     ground round the town, krator/xa_region_ground.gd's town cut; 'region': core/world's region, not the open world's) */
+  const frame = { rot: WF.rot, centre: WF.centre, level: WF.y0, fit: (XL.FIT[key] && XL.FIT[key].ground) || 'region' };
   return { lots, ways, frame, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
     ground: { file: 'res://data/xanadu-lake/ground/' + key + '.f32', n: GROUND_N, cell: GROUND_CELL, half: GROUND_HALF } };
 }

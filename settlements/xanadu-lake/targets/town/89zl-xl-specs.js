@@ -341,7 +341,7 @@ XL.SPECS={
     the fermentary and the packing sheds */
  orchard:{key:'orchard',bearing:90,   /* 90 (was 45): the re-run's shore runs north-south a kilometre east of the pin (2026-11-24; world.brg) */
  shore:'shingle',wall:{rise:682,benches:2},
-  world:{region:'xanadu-lake-shore',site:'sxanlkorchard01',R:2000,band:600,brg:90,at:[0,-100],smooth:40},
+  world:{region:'xanadu-lake-shore',site:'sxanlkorchard01',R:2000,band:600,brg:90,at:[0,-100],smooth:25},
   quarters:[{id:'landing',role:'harbour',share:.10,at:'shore'},{id:'town',role:'residential',share:.50,at:'slope',rest:true},
    {id:'orchards',role:'farm',share:.25,at:'bench'},{id:'market',role:'market',share:.10,at:'shore'},{id:'hives',role:'farm',share:.05,at:'slope'}],
   landmarks:[{id:'ghat',key:'xa_ghat',at:'shore'},{id:'quay',key:'xa_quay',at:'shore'},{id:'temple',key:'xa_temple',at:'shore'},
@@ -359,7 +359,7 @@ XL.SPECS={
  /* the reed and lotus town (lotus/PLAN.md): the town on its knoll, the mat sheds and reed racks along the shallows' edge; the
     reed beds and the walled lotus ponds in the shallows wait for core/mask's beds and the fishponds' water seat */
  lotus:{key:'lotus',bearing:45,shore:'marsh',wall:{rise:336,benches:2},
-  world:{region:'xanadu-lake-shore',site:'sxanlklotus01',R:2600,band:600},
+  world:{region:'xanadu-lake-shore',site:'sxanlklotus01',R:2600,band:600,smooth:50},
   quarters:[{id:'knoll',role:'residential',share:.45,at:'slope',rest:true},{id:'sheds',role:'industry',share:.20,at:'shore'},
    {id:'ponds',role:'farm',share:.15,at:'bench'},{id:'market',role:'market',share:.10,at:'slope'},{id:'landing',role:'harbour',share:.10,at:'shore'}],
   landmarks:[{id:'ghat',key:'xa_ghat',at:'shore'},{id:'quay',key:'xa_quay',at:'shore'},{id:'governor',key:'xa_governor',at:'shore'},

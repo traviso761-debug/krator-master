@@ -122,10 +122,35 @@ func set_carve(c: Vector2, r: float) -> void:
 		_invalidate_box(c.x - r * 1.4, c.y - r * 1.4, c.x + r * 1.4, c.y + r * 1.4)
 
 
+## THE LAKE TOWNS' GROUND (xsphere/xs_lake_mount.gd's town cut): round each lake town fitted to this ground, the page's own
+## ground (its benches and terraces under the houses), eased into this one past its lots and ways. Set once, before the towns
+## mount; read on the chunk workers (the records never change after)
+const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
+var town_cuts: Array = []
+
+
+func set_town_cuts(recs: Array) -> void:
+	town_cuts = recs
+	for r_v: Variant in recs:
+		var b: Rect2 = (r_v as Dictionary)["box"]
+		_invalidate_box_all(b.position.x, b.position.y, b.end.x, b.end.y)
+
+
+func _town_cut_h(x: float, z: float, h: float) -> float:
+	for r_v: Variant in town_cuts:
+		var r: Dictionary = r_v
+		if (r["box"] as Rect2).has_point(Vector2(x, z)):
+			h = XsLakeMount.cut_h(r, x, z, h)
+	return h
+
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 	if not dam.is_empty():
 		var db: Rect2 = dam["box"]
 		if x1 > db.position.x and x0 < db.end.x and z1 > db.position.y and z0 < db.end.y:
+			return true
+	for r_v: Variant in town_cuts:
+		var tb: Rect2 = (r_v as Dictionary)["box"]
+		if x1 > tb.position.x and x0 < tb.end.x and z1 > tb.position.y and z0 < tb.end.y:
 			return true
 	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
 		return true
@@ -136,6 +161,8 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 
 
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
+	if not town_cuts.is_empty():
+		h = _town_cut_h(x, z, h)
 	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
 		h = dam_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0

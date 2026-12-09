@@ -4,6 +4,9 @@
     python3 tools/fit_lake_town.py mouth            # fit Māuṭh: rewrite its row of settlements/xanadu-lake/targets/town/89zm-xl-fit.js
     python3 tools/fit_lake_town.py mouth --check    # fit again and compare with the row (exit 1 if stale)
     python3 tools/fit_lake_town.py --list           # the towns with a spec and whether each has a fit
+    python3 tools/fit_lake_town.py mouth --ground xs01   # fit to the open world's ground (Godot's: the dump of godot/tests/export/
+                                                         # xs_lake_ground_dump.gd), not the region's
+    python3 tools/fit_lake_town.py --all --ground xs01   # every fitted town so (a town with no water by its pin is skipped)
 
 A lake town's page draws its ground in closed form (89zp-xl-site.js xlH(key, x, z)); the open world takes that ground
 inside the town's footprint (core/world/bake_towns.py) and eases back to its own across the band. So the page's ground has
@@ -130,11 +133,83 @@ def sample(region, args):
     return json.loads(r.stdout)
 
 
+# ---- THE OPEN WORLD'S GROUND (--ground xs01; the owner, 2026-12-08: the towns fitted to the ground the player walks, Godot being
+# canonical). godot/tests/export/xs_lake_ground_dump.gd dumps krator/xa_region_ground.gd's height_at round each town's pin (the
+# town table's, the sphere's frame) into settlements/xanadu-lake/ground-xs01/<key>.f32 (git-ignored; dump again after xs01 bakes);
+# the same fit as the region's, sampled every XS_GS m (the dump is 10 m: the bake's 16 m tiles, bicubic, hold no finer form).
+# The row keeps its region's frame (pin and landing moved back by the region's offset from the sphere's: a translation, so rot and
+# centre hold), so core/world and the page read it as before; `ground` names the source.
+XS_DIR = os.path.join(LAKE, 'ground-xs01')
+XS_GS = 10
+TABLE = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'towns.json')
+
+
+def sample_xs01(key, args, old_row):
+    m = json.load(open(os.path.join(XS_DIR, key + '.json'), encoding='utf-8'))
+    n, half, cell = m['n'], m['half'], m['cell']
+    A = np.fromfile(os.path.join(XS_DIR, key + '.f32'), dtype='<f4').reshape(n, n).astype(np.float64)
+    px, pz = m['pin']
+    lv = float(args['level'])
+
+    def H(wx, wz):
+        u = np.clip((np.asarray(wx, float) - (px - half)) / cell, 0, n - 1.0001)
+        v = np.clip((np.asarray(wz, float) - (pz - half)) / cell, 0, n - 1.0001)
+        i, j = u.astype(int), v.astype(int)
+        fu, fv = u - i, v - j
+        return (A[j, i] * (1 - fu) + A[j, i + 1] * fu) * (1 - fv) + (A[j + 1, i] * (1 - fu) + A[j + 1, i + 1] * fu) * fv
+    # the bearing: a plane fitted to the land above the level within 1.2 km of the pin (as SAMPLE)
+    d = np.arange(-1200, 1201, 50.0)
+    DX, DZ = np.meshgrid(d, d)
+    k = DX * DX + DZ * DZ <= 1440000
+    DX, DZ = DX[k], DZ[k]
+    Hh = H(px + DX, pz + DZ)
+    up = Hh >= lv
+    if up.sum() < 10:
+        sys.exit('fit_lake_town: %s has no land above the level within 1.2 km of its pin on xs01\'s ground' % key)
+    M = np.c_[DX[up], DZ[up], np.ones(up.sum())]
+    gx, gz, _ = np.linalg.lstsq(M, Hh[up], rcond=None)[0]
+    brg = math.degrees(math.atan2(-gx, gz))
+    brg = round((brg % 360 + 360) % 360, 1)
+    if args.get('brg') is not None:
+        brg = args['brg']
+    b = math.radians(brg)
+    ez, ex = (math.sin(b), -math.cos(b)), (-math.cos(b), -math.sin(b))
+    at_ = args.get('at')
+    P0 = (px + at_[0], pz + at_[1]) if at_ else (px, pz)
+    t = 0.0
+    prev = float(H(P0[0], P0[1])) - lv
+    if prev < 0:
+        t = -1.0
+    else:
+        s = np.arange(1, 20000) * 0.5
+        hs = H(P0[0] + ez[0] * s, P0[1] + ez[1] * s) - lv
+        wet = np.nonzero(hs < 0)[0]
+        if not wet.size:
+            sys.exit('fit_lake_town: %s finds no water along its bearing %.1f on xs01\'s ground' % (key, brg))
+            # (a pin on a mountainside: the town table's row wants moving; xs01 owns it)
+        q = int(wet[0])
+        hp = float(hs[q - 1]) if q > 0 else prev
+        t = float(s[q]) - .5 + .5 * hp / (hp - float(hs[q]))
+    L = (P0[0] + ez[0] * t, P0[1] + ez[1] * t)
+    GS_ = args['GS']
+    nx = int(round(2 * args['GX'] / GS_)) + 1
+    nz = int(round((args['GZ1'] - args['GZ0']) / GS_)) + 1
+    xg = -args['GX'] + np.arange(nx) * GS_
+    zg = args['GZ0'] + np.arange(nz) * GS_
+    XX, ZZ = np.meshgrid(xg, zg)
+    G = H(L[0] + ex[0] * XX + ez[0] * ZZ, L[1] + ex[1] * XX + ez[1] * ZZ) - lv
+    # back to the row's region frame: the old row's pin against the table's (a translation; the same for a region's every town)
+    tab = next(r for r in json.load(open(TABLE, encoding='utf-8'))['towns'] if r.get('tune_key') == key)
+    off = (tab['x'] - old_row['pin'][0], tab['z'] - old_row['pin'][1])
+    return {'pin': [px - off[0], pz - off[1]], 'level': lv, 'bearing': brg, 'landing': [L[0] - off[0], L[1] - off[1]], 'run': t,
+            'nx': nx, 'nz': nz, 'G': G.ravel().round(3).tolist(), 'G2': G.ravel().round(3).tolist(), 'coast': old_row.get('coast'),
+            'pin_xs': [px, pz], 'landing_xs': list(L)}
+
 def r1(v, k=1):
     return float(round(float(v), k))
 
 
-def fit(key):
+def fit(key, ground='region'):
     D = specs()
     sp = D['specs'].get(key)
     if not sp:
@@ -146,8 +221,19 @@ def fit(key):
     # a town's own grids (XL.SPECS[key].world.gs, .resStep): finer where the region's shore has an inlet narrower than the
     # default rest step (Hot-Bath's, 2026-11-23); the page reads the step from the row (89zp xlRes)
     GS_, RS_ = W.get('gs') or GS, W.get('resStep') or RES_STEP
-    S = sample(W['region'], {'site': W['site'], 'px': [tune['px'], tune['py']], 'level': -520, 'GX': GX, 'GZ0': GZ0, 'GZ1': GZ1, 'GS': GS_, 'MW': MINWAVE,
-                             'brg': W.get('brg'), 'at': W.get('at')})   # the frame's own bearing and landing, where a town sets them
+    sargs = {'site': W['site'], 'px': [tune['px'], tune['py']], 'level': -520, 'GX': GX, 'GZ0': GZ0, 'GZ1': GZ1, 'GS': GS_, 'MW': MINWAVE,
+             'brg': W.get('brg'), 'at': W.get('at')}   # the frame's own bearing and landing, where a town sets them
+    if ground == 'xs01':
+        # a town's own bearing and landing on the open world's ground (XL.SPECS[key].world.xs01: {brg, at}, null to take the land's
+        # own), where the region's (world.brg, world.at) were chosen for the region's shore (a town's plan is laid on its bearing:
+        # Sīdarn-Kabhar's 90, where xs01's land falls toward 22.5, kept: its quarters and census fall apart on the land's own)
+        for k_, v_ in (W.get('xs01') or {}).items():
+            sargs[k_] = v_
+        GS_ = XS_GS
+        sargs['GS'] = GS_
+        S = sample_xs01(key, sargs, json.loads(read_rows()[key]))
+    else:
+        S = sample(W['region'], sargs)
     nx, nz = S['nx'], S['nz']
     G = np.array(S['G'], dtype=np.float64).reshape(nz, nx)
     G2 = np.array(S['G2'], dtype=np.float64).reshape(nz, nx)
@@ -255,6 +341,8 @@ def fit(key):
            'prof': {'d': KNOTS, 'y': [r1(v, 2) for v in prof]},
            'res': {'x0': int(rx[0]), 'z0': int(rz[0]), 'step': int(RS_), 'nx': len(rx), 'nz': len(rz), 'v': [int(round(v * 10)) for v in res.ravel()]},
            'check': {'shore': chk_shore, 'ring': rings}}
+    if ground == 'xs01':
+        row['ground'] = 'xs01'   # fitted to the open world's ground (godot/data/xanadu-ground through the dump), not the region's
     # how the fit stands: the smoothed shore against the raw within the footprint, the profile's own error at the band
     inR = [p for p in chk_shore]
     sd = max((abs(float(shoreAt(p[0])) - p[1]) for p in inR), default=0)
@@ -298,8 +386,27 @@ def main():
         for k in sorted(specs()['specs']):
             print('%-12s %s' % (k, 'fitted' if k in rows else 'no fit'))
         return
+    ground = 'xs01' if '--ground' in a and a[a.index('--ground') + 1] == 'xs01' else 'region'
+    if a[0] == '--all':
+        bad = []
+        for k in sorted(specs()['specs']):
+            if k not in read_rows():
+                continue
+            try:
+                row, stats = fit(k, ground)
+            except SystemExit as e:
+                bad.append(k)
+                print('skipped %s: %s' % (k, e))
+                continue
+            rows = read_rows()
+            rows[k] = json.dumps(row, separators=(',', ':'), ensure_ascii=False)
+            write(rows)
+            print('fitted %s: %s' % (k, json.dumps(stats)))
+        if bad:
+            print('not fitted: ' + ', '.join(bad))
+        return
     key = a[0]
-    row, stats = fit(key)
+    row, stats = fit(key, ground)
     txt = json.dumps(row, separators=(',', ':'), ensure_ascii=False)
     rows = read_rows()
     if '--check' in a:

@@ -75,6 +75,36 @@ Written before the first fragment (CLAUDE.md, "Start a new build from the neares
   `godot/xanadu_lake_town.gd` draws them from the lake pack (`godot/data/xanadu-lake/kits/`, git-ignored: `python3
   tools/kit_pack.py --export-glb xanadu --only <the towns' keys> --variants 4 --out godot/data/xanadu-lake/kits`).
 
+## Fitted to the open world's ground (2026-12-08)
+
+Godot is canonical, so the towns are fitted to the ground the player walks: xs01's bake (`godot/data/xanadu-ground`,
+git-ignored; hard-link it from xs01's worktree), read through `krator/xa_region_ground.gd`, not core/world's region rasters.
+
+```
+& <godot> --headless --path godot --script res://tests/export/xs_lake_ground_dump.gd     # -> ground-xs01/ (git-ignored)
+python3 tools/fit_lake_town.py --all --ground xs01                                     # every fitted town; a row says `ground:'xs01'`
+node settlements/xanadu-lake/tools/export_godot_lake_towns.js                          # towns.json's frame.fit, ground/<key>.f32 at +-2 km
+& <godot> --headless --path godot --script res://tests/xs_lake_town_ground_test.gd
+```
+
+- **What a fit holds.** The 40 m rest grid reproduces xs01's ground to 0.2-0.4 m (p90) round every town: the bake's 16 m tiles
+  hold nothing finer, so a denser grid buys nothing. What departs from it is the page's core, where the profile and the benches
+  stand in for the land. On xs01's ground the core is drawn in to the town (`89zp` xlGeo: the layout's or benches' half-width
+  and 60 m, faded over 150 m), and its depth is measured from the shore at the town's own stretch (a shore bending up a valley
+  beyond it moved the rest in by a step). After the refit, the page's ground sits a median of 0.1-2 m off xs01's in most towns.
+- **The town cut.** In the open world each town fitted so lays the page's own ground round its lots and ways, eased into xs01's
+  over 250 m (`godot/xsphere/xs_lake_mount.gd` cut_records, `xa_region_ground.gd` set_town_cuts): the ground under every lot is
+  the page's to the millimetre, and the rim meets xs01's exactly.
+- **Not fitted.** Cocoa (Milk-Pāradāis) and Net stand on 833 m and 1,074 m of xs01's ground with no water by their pins: they keep
+  the region's fit and get no cut until the table re-pins them. Orchard (Sīdarn-Kabhar) is fitted and cut, but its plan's bearing
+  (90) and one cross-shore profile cannot hold both xs01's ridge on its west and an inlet on its east: its page ground drops 200 m
+  at its east edge (the ground test's KNOWN_STEP). It wants re-siting along xs01's shore.
+- **The plan's guard.** A host (a work, a landmark) is placed only where its box, turned as `xlPlaceCivic` will turn it to the
+  shore's line, clears every civic piece by 3 m and stays between its block's rows (`89zq` placedClash): on a bent shore the box
+  at the block's middle unturned had let drying floors overlap and reach the streets.
+- **A town's own bearing on xs01.** `world.xs01: {brg, at}` overrides `world.brg`/`world.at` for the open world's fit (none set:
+  a plan is laid on its bearing, and Orchard's census fell apart on the land's own).
+
 ## Build and verify
 
 ```
