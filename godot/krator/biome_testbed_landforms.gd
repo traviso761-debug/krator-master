@@ -142,6 +142,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.52 else "mesa_rib"
 			elif is_gh:
 				key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.64 else "mesa_rib"
+			elif bid == "riftrim" and sid in ["barrens", "pass"]:
+				key = "mesa_rib"
 			# Keep tall pointed spires on ridge crests, shoulders & valley benches; steep gorge walls take horizontal strata ledges
 			if sl > 0.36 and key in ["karst_spire", "hoodoo"]:
 				key = "mesa_rib"
@@ -408,6 +410,12 @@ static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb:
 		return gcol_srgb.lerp(Color(0.72, 0.52, 0.38, 1.0), 0.45 + 0.25 * r)
 	if lkind == "evaporite":
 		return gcol_srgb.lerp(Color(0.82, 0.80, 0.75, 1.0), 0.55)
+	if bid == "riftrim":
+		if r < 0.48:
+			return Color(0.18, 0.17, 0.23, 1.0) # dark pseudotachylite / black quartzite
+		elif r < 0.78:
+			return Color(0.32, 0.30, 0.36, 1.0) # slate-violet rim granite
+		return Color(0.46, 0.42, 0.38, 1.0)
 	if bid == "xanadu":
 		var xa_limestone := Color(0.55, 0.54, 0.48, 1.0) if key != "gills_pipe" else Color(0.90, 0.89, 0.84, 1.0)
 		var xa_base := gcol_srgb.lerp(xa_limestone, 0.38 + 0.16 * r)

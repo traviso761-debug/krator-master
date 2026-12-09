@@ -37,6 +37,7 @@ var _active_sampler: RefCounted = null
 var _active_cam: Camera3D = null
 var _active_station := ""
 var _water_mats: Array[ShaderMaterial] = []
+var _fog_mats: Array[FogMaterial] = []
 var last_stats := {}
 
 
@@ -52,6 +53,7 @@ func clear_pass() -> void:
 	_active_cam = null
 	_active_station = ""
 	_water_mats.clear()
+	_fog_mats.clear()
 	if _fauna != null:
 		_fauna.call("clear_fauna")
 	if _rf_root != null:
@@ -66,6 +68,8 @@ func clear_pass() -> void:
 		if sky_v is Object and (sky_v as Object).get("env") is Environment:
 			var env := (sky_v as Object).get("env") as Environment
 			env.volumetric_fog_enabled = false
+			env.fog_aerial_perspective = 0.0
+			env.fog_light_energy = 0.85
 
 
 func _process(delta: float) -> void:
@@ -645,70 +649,94 @@ static func _build_radial_alpha_texture(sz: int, power: float) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+func _sky_horizon_fog_linear(fallback_day_srgb: Color, night_k: float) -> Color:
+	var host_p := get_parent()
+	if host_p != null:
+		var sky_v: Variant = host_p.get("sky")
+		if sky_v is Object:
+			var lnow: Variant = (sky_v as Object).get("look_now")
+			if lnow is Dictionary and (lnow as Dictionary).has("fogC"):
+				var fc: Array = (lnow as Dictionary)["fogC"]
+				if fc.size() >= 3:
+					return Color(float(fc[0]), float(fc[1]), float(fc[2])).srgb_to_linear()
+	return fallback_day_srgb.srgb_to_linear() * lerpf(1.0, 0.004, night_k)
+
+
 func _sync_station_env(env: Environment, station_id: String, night_k: float) -> void:
 	if env == null or station_id == "":
 		return
 	var is_cloud := is_cloud_island_station(station_id)
+	var day_k := clampf(1.0 - night_k, 0.0, 1.0)
+	var allow_vol := (RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless")
 	env.fog_enabled = true
+	env.ambient_light_sky_contribution = 0.96
+	for fm: FogMaterial in _fog_mats:
+		if fm != null and is_instance_valid(fm):
+			var bd := float(fm.get_meta("base_d", 0.003))
+			fm.density = bd * lerpf(1.0, 0.08, night_k)
+
 	if is_cloud:
-		# TEMPERATE CLOUD-FOREST SKY-ISLAND (`highland`, `plateau` — 1.24–1.65 atm, +12..+18 °C, cool silver-celadon mist!)
-		var day_mist := Color(0.68, 0.78, 0.82) if station_id == "highland" else Color(0.66, 0.76, 0.82)
-		var night_mist := Color(0.10, 0.16, 0.24)
-		env.fog_light_color = day_mist.lerp(night_mist, night_k)
-		env.fog_light_energy = lerpf(1.12, 0.48, night_k)
-		env.fog_sun_scatter = 0.28
-		env.fog_density = 0.0028 if station_id == "highland" else 0.0014
-		env.fog_aerial_perspective = 0.58
-		env.ambient_light_color = Color(0.66, 0.76, 0.82).lerp(Color(0.16, 0.24, 0.34), night_k)
-		env.ambient_light_energy = lerpf(1.34, 0.72, night_k)
-		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless":
+		# TEMPERATE CLOUD-FOREST SKY-ISLAND (`highland`, `plateau` — 1.24–1.65 atm, cool silver-celadon mist coupled to live sky horizon!)
+		var sky_fog := _sky_horizon_fog_linear(Color(0.66, 0.76, 0.82), night_k)
+		var day_tint := Color(0.64, 0.75, 0.80).srgb_to_linear()
+		env.fog_light_color = sky_fog.lerp(day_tint, 0.24 * day_k)
+		env.fog_light_energy = lerpf(0.84, 0.10, night_k)
+		env.fog_sun_scatter = lerpf(0.15, 0.0, night_k)
+		env.fog_density = lerpf(0.00088 if station_id == "highland" else 0.00050, 0.00018, night_k)
+		env.fog_aerial_perspective = lerpf(0.14, 0.0, night_k)
+		env.ambient_light_energy = lerpf(1.04, 0.44, night_k)
+		if allow_vol:
 			env.volumetric_fog_enabled = true
-			env.volumetric_fog_density = 0.0105 if station_id == "highland" else 0.0052
-			env.volumetric_fog_albedo = Color(0.84, 0.92, 0.94)
-			env.volumetric_fog_emission = Color(0.14, 0.22, 0.28).lerp(Color(0.03, 0.07, 0.11), night_k)
-			env.volumetric_fog_emission_energy = 0.24
-			env.volumetric_fog_anisotropy = 0.38
-			env.volumetric_fog_length = 260.0
-	elif station_id in ["jungle", "floor"]:
-		# STEAMY ABYSSAL HYPERJUNGLE FLOOR (`jungle`, `floor` — 1.91–2.3 atm, +30 °C, dense sultry emerald-gold & biolum-cyan haze!)
-		var day_haze := Color(0.42, 0.56, 0.44)
-		var night_bio := Color(0.07, 0.22, 0.24)
-		env.fog_light_color = day_haze.lerp(night_bio, night_k)
-		env.fog_light_energy = lerpf(1.05, 0.82, night_k)
-		env.fog_sun_scatter = 0.52
-		env.fog_density = 0.0022
-		env.fog_aerial_perspective = 0.46
-		env.ambient_light_color = Color(0.56, 0.68, 0.56).lerp(Color(0.12, 0.34, 0.36), night_k)
-		env.ambient_light_energy = lerpf(1.28, 0.92, night_k)
-		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless":
-			env.volumetric_fog_enabled = true
-			env.volumetric_fog_density = 0.0085
-			env.volumetric_fog_albedo = Color(0.68, 0.86, 0.72)
-			env.volumetric_fog_emission = Color(0.12, 0.24, 0.18).lerp(Color(0.06, 0.32, 0.30), night_k)
-			env.volumetric_fog_emission_energy = lerpf(0.22, 0.55, night_k)
-			env.volumetric_fog_anisotropy = 0.56
+			env.volumetric_fog_density = lerpf(0.0028 if station_id == "highland" else 0.0015, 0.00025, night_k)
+			env.volumetric_fog_albedo = Color(0.82, 0.90, 0.94)
+			env.volumetric_fog_emission = Color.BLACK
+			env.volumetric_fog_emission_energy = 0.0
+			env.volumetric_fog_anisotropy = 0.34
 			env.volumetric_fog_length = 240.0
+	elif station_id in ["jungle", "floor"]:
+		# STEAMY ABYSSAL HYPERJUNGLE FLOOR (`jungle`, `floor` — 1.91–2.3 atm: crisp sunlit contrast by day, pitch-dark horizon match at night so ONLY bioluminescence glows!)
+		var sky_fog_j := _sky_horizon_fog_linear(Color(0.44, 0.56, 0.46), night_k)
+		var day_haze := Color(0.40, 0.54, 0.42).srgb_to_linear()
+		env.fog_light_color = sky_fog_j.lerp(day_haze, 0.26 * day_k)
+		env.fog_light_energy = lerpf(0.82, 0.08, night_k)
+		env.fog_sun_scatter = lerpf(0.18, 0.0, night_k)
+		env.fog_density = lerpf(0.00068, 0.00018, night_k)
+		env.fog_aerial_perspective = lerpf(0.12, 0.0, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.42, night_k)
+		if allow_vol:
+			env.volumetric_fog_enabled = true
+			env.volumetric_fog_density = lerpf(0.0022, 0.00025, night_k)
+			env.volumetric_fog_albedo = Color(0.64, 0.80, 0.68)
+			env.volumetric_fog_emission = Color.BLACK
+			env.volumetric_fog_emission_energy = 0.0
+			env.volumetric_fog_anisotropy = 0.44
+			env.volumetric_fog_length = 220.0
 	else:
-		# ABYSSAL RIFT SAVANNA (`savannah` — 1.94 atm, +28 °C, hot gold-violet dense trough air!)
-		env.fog_light_color = Color(0.68, 0.58, 0.54).lerp(Color(0.12, 0.10, 0.18), night_k)
-		env.fog_light_energy = lerpf(1.02, 0.45, night_k)
-		env.fog_sun_scatter = 0.44
-		env.fog_density = 0.00075
-		env.fog_aerial_perspective = 0.40
+		# ABYSSAL RIFT SAVANNA (`savannah` — 1.94 atm, +28 °C, crisp warm gold-violet trough air!)
+		var sky_fog_s := _sky_horizon_fog_linear(Color(0.66, 0.56, 0.52), night_k)
+		env.fog_light_color = sky_fog_s.lerp(Color(0.64, 0.54, 0.50).srgb_to_linear(), 0.22 * day_k)
+		env.fog_light_energy = lerpf(0.80, 0.08, night_k)
+		env.fog_sun_scatter = lerpf(0.16, 0.0, night_k)
+		env.fog_density = lerpf(0.00038, 0.00012, night_k)
+		env.fog_aerial_perspective = lerpf(0.10, 0.0, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.44, night_k)
 		env.volumetric_fog_enabled = false
 
 
-func _spawn_fog_bank(pos: Vector3, sz: Vector3, dens: float, alb: Color, em: Color) -> void:
+func _spawn_fog_bank(pos: Vector3, sz: Vector3, dens: float, alb: Color, _em: Color) -> void:
 	var fv := FogVolume.new()
 	fv.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
 	fv.size = sz
 	fv.position = pos
 	var fm := FogMaterial.new()
-	fm.density = dens
+	var eff_d := dens * 0.24
+	fm.density = eff_d
+	fm.set_meta("base_d", eff_d)
 	fm.albedo = alb
-	fm.emission = em
-	fm.edge_fade = 0.38
+	fm.emission = Color.BLACK
+	fm.edge_fade = 0.44
 	fv.material = fm
+	_fog_mats.append(fm)
 	_rf_root.add_child(fv)
 
 

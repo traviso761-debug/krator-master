@@ -248,13 +248,13 @@ void fragment() {
 		if (dream_k > 0.0) {
 			float fr_d = pow(clamp(1.0 - abs(dot(N_world, V_dir)), 0.0, 1.0), 2.1);
 			float sun_fw = smoothstep(-0.25, 0.85, dot(-V_dir, sdir_w));
-			float day_d = clamp(sdir_w.y * 2.8 + 0.15, 0.0, 1.0);
+			float day_d = clamp(sdir_w.y * 2.4, 0.0, 1.0);
 			vec3 rim_tint = mix(vec3(0.24, 0.35, 0.50), vec3(0.96, 0.72, 0.44), sun_fw);
-			lin_leaf += rim_tint * (fr_d * 0.085 * day_d * dream_k * (petal_irid.w > 0.0 ? 1.45 : 1.0));
-			float air_t = smoothstep(68.0, 1150.0, v_depth) * dream_k;
+			lin_leaf += rim_tint * (fr_d * 0.052 * day_d * dream_k * (petal_irid.w > 0.0 ? 1.35 : 1.0));
+			float air_t = smoothstep(95.0, 1250.0, v_depth) * dream_k * day_d;
 			if (air_t > 0.001) {
-				vec3 haze_col = mix(vec3(0.20, 0.30, 0.44), vec3(0.45, 0.38, 0.30), sun_fw * 0.68) * mix(0.22, 1.0, day_d);
-				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.35);
+				vec3 haze_col = mix(vec3(0.18, 0.27, 0.40), vec3(0.40, 0.34, 0.27), sun_fw * 0.65) * day_d;
+				lin_leaf = mix(lin_leaf, haze_col, air_t * 0.15);
 			}
 		}
 		ALBEDO = k_albedo(lin_leaf);

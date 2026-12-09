@@ -22,6 +22,7 @@ const XaStationLookScript := preload("res://xanadu/xa_station_look.gd")
 const OvStationLookScript := preload("res://opalvalley/ov_station_look.gd")
 const GhStationLookScript := preload("res://godshearth/gh_station_look.gd")
 const RfStationLookScript := preload("res://rift/rf_station_look.gd")
+const RrStationLookScript := preload("res://riftrim/rr_station_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -46,6 +47,7 @@ var xa_station_pass: Node3D = null
 var ov_station_pass: Node3D = null
 var gh_station_pass: Node3D = null
 var rf_station_pass: Node3D = null
+var rr_station_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -182,15 +184,15 @@ func _setup_sky() -> void:
 		sky.sun.directional_shadow_blend_splits = true
 	if sky.env != null:
 		sky.env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		sky.env.tonemap_agx_contrast = 1.18
-		sky.env.ambient_light_sky_contribution = 0.86
-		sky.env.ambient_light_color = Color(0.74, 0.72, 0.66)
-		sky.env.ambient_light_energy = 1.26
+		sky.env.tonemap_agx_contrast = 1.24
+		sky.env.ambient_light_sky_contribution = 0.96
+		sky.env.ambient_light_color = Color(0.56, 0.55, 0.52)
+		sky.env.ambient_light_energy = 1.02
 		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless":
 			sky.env.ssao_enabled = true
 			sky.env.ssao_radius = 1.05
-			sky.env.ssao_intensity = 1.18
-			sky.env.ssao_power = 1.35
+			sky.env.ssao_intensity = 1.22
+			sky.env.ssao_power = 1.38
 
 
 func _setup_walker_and_camera() -> void:
@@ -298,6 +300,10 @@ func _setup_passes() -> void:
 	rf_station_pass = RfStationLookScript.new()
 	rf_station_pass.name = "RfStationLookPass"
 	add_child(rf_station_pass)
+
+	rr_station_pass = RrStationLookScript.new()
+	rr_station_pass.name = "RrStationLookPass"
+	add_child(rr_station_pass)
 
 
 func _setup_ui() -> void:
@@ -560,6 +566,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = rf_cam["eye"]
 			tgt_v = rf_cam["target"]
 			used_curated = true
+	elif current_biome_id == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		var rr_cam := RrStationLookScript.curated_hero_override(current_station_id, sampler)
+		if rr_cam.has("eye") and rr_cam.has("target"):
+			eye_v = rr_cam["eye"]
+			tgt_v = rr_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -618,6 +630,16 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			rf_station_pass.call("clear_pass")
+	if rr_station_pass != null:
+		if current_biome_id == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+			var rrst: Dictionary = rr_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("rr_station_look (%s [%s]): dressed %d buckets, %d items, %d water (%d rim trees, %d clusters, %d fauna)" % [
+				current_station_id, str(rrst.get("rim", "")), int(rrst.get("buckets_dressed", 0)),
+				int(rrst.get("items_dressed", 0)), int(rrst.get("water_surfaces_built", 0)),
+				int(rrst.get("rim_trees", 0)), int(rrst.get("rim_clusters", 0)), int(rrst.get("fauna_total", 0))
+			])
+		else:
+			rr_station_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1666,9 +1688,12 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 		KratorWeather.apply({"weather": 0.55, "wet": 0.12, "aridity": 0.10})
 	else:
 		KratorWeather.apply({"weather": 0.50, "wet": 0.05, "aridity": 0.30})
-	if sky.env != null:
-		sky.env.fog_density = float(sp.get("fog_density", 0.00018))
 	sky._update()
+	if sky.env != null:
+		sky.env.fog_light_energy = 0.85
+		sky.env.fog_aerial_perspective = 0.0
+		sky.env.volumetric_fog_enabled = false
+		sky.env.fog_density = minf(float(sp.get("fog_density", 0.00018)), 0.00055)
 
 
 func _refresh_station_ui(station_center: Vector3) -> void:
@@ -1696,6 +1721,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(GhStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id == "rift":
 		pois.append_array(RfStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		pois.append_array(RrStationLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -1920,6 +1947,8 @@ func _apply_exported_flora_visibility() -> void:
 		gh_station_pass.visible = exported_flora_visible
 	if rf_station_pass != null and current_biome_id == "rift":
 		rf_station_pass.visible = exported_flora_visible
+	if rr_station_pass != null and current_biome_id == "riftrim":
+		rr_station_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2033,7 +2062,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {

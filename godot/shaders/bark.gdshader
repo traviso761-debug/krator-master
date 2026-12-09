@@ -257,12 +257,12 @@ void fragment() {
 	EMISSION = clamp(em_out, vec3(0.0), vec3(16.0));
 	c = clamp(c * bar.z, vec3(0.0), vec3(8.0));
 	if (dream_k > 0.0) {
-		float air_b = smoothstep(75.0, 1180.0, depth) * dream_k;
+		float day_b = clamp(sdir_safe.y * 2.4, 0.0, 1.0);
+		float air_b = smoothstep(100.0, 1280.0, depth) * dream_k * day_b;
 		if (air_b > 0.001) {
 			float sun_fb = smoothstep(-0.25, 0.85, dot(-V, sdir_safe));
-			float day_b = clamp(sdir_safe.y * 2.8 + 0.15, 0.0, 1.0);
-			vec3 haze_b = mix(vec3(0.20, 0.30, 0.44), vec3(0.45, 0.38, 0.30), sun_fb * 0.68) * mix(0.22, 1.0, day_b);
-			c = mix(c, haze_b, air_b * 0.33);
+			vec3 haze_b = mix(vec3(0.18, 0.27, 0.40), vec3(0.40, 0.34, 0.27), sun_fb * 0.65) * day_b;
+			c = mix(c, haze_b, air_b * 0.14);
 		}
 	}
 	ALBEDO = k_albedo(c);

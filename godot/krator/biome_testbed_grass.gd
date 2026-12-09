@@ -326,6 +326,10 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		if sid in ["jungle", "floor"]:
 			return 1.0 if moist > 0.22 else 0.0 # lush emerald-teal hyperjungle moss & sedge sward
 		return 1.0 if moist > 0.30 else 2.0 # abyssal gold-violet savanna thatch (`savannah`)
+	if bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		if sid in ["escarpment", "gorge"]:
+			return 1.0 if moist > 0.25 else 0.0 # copper-moss & cloud-belt bog sward (West Veiled Rim)
+		return 3.0 # subalpine glass-rim & high black-barrens fellfield turf (North & South Rim)
 	if moist > 0.35:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong", "catch"]:
@@ -352,6 +356,11 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	var wh: float = float(smp.call("water_h", wx, wz))
 	if wh > gh - 0.05 or (bid0 == "rift" and sid0 in ["savannah", "jungle", "floor"] and gh < 0.18):
 		return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		if sid0 in ["barrens", "pass"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if sid0 == "hearths" and Vector2(wx, wz).length() < 68.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
 	# talus); 0.27 otherwise, as every station had it
@@ -390,6 +399,14 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			prob *= 0.68
 		elif sid0 in ["highland", "plateau"]:
 			sy *= 0.72
+	elif bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		if sid0 in ["barrens", "pass"]:
+			sy *= 0.52
+			prob *= (0.44 if sid0 == "barrens" else 0.28)
+		elif sid0 in ["lakes", "hearths"]:
+			sy *= 0.72
+		else:
+			sy *= 0.80
 	elif bid in ["ebadlands", "seouterwall", "highrift", "riftrim"]:
 		sy *= 0.86
 	return Vector4(prob, sy, eco, 0.0 if prob > 0.03 else 1.0)
@@ -434,12 +451,20 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 	var gtint: Vector3 = smp.get("grass_tint")
 	var bid_g: String = str(smp.get("biome_id"))
 	var sid_g: String = str(smp.get("station_id"))
+	var rr_on := (bid_g == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	if bid_g == "rift":
 		if sid_g in ["highland", "plateau"]:
 			gtint = Vector3(0.18, 0.46, 0.28) # cool dew-emerald & sage cloud-forest moss sward
 		elif sid_g in ["jungle", "floor"]:
 			gtint = Vector3(0.10, 0.42, 0.28) # deep emerald-teal hyperjungle moss turf
-	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"])
+	elif rr_on:
+		if sid_g in ["lakes", "hearths"]:
+			gtint = Vector3(0.14, 0.44, 0.36) # North Glass Rim frosted teal-emerald turf
+		elif sid_g in ["barrens", "pass"]:
+			gtint = Vector3(0.24, 0.16, 0.24) # South Black Rim dark violet-charcoal & rust high fellfield
+		else:
+			gtint = Vector3(0.26, 0.44, 0.20) # West Veiled Rim copper-moss & olive cloud-belt bog sward
+	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on
 
 	if base_dens > 0.01:
 		# 1. Near ring (0..NEAR_R)
@@ -603,6 +628,8 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 			var col := Color(gcol.r, gcol.g, gcol.b, 0.5)
 			var sc := 0.85 + 0.55 * SamplerScript.hash01(i, j, 947)
 
+			if rr_on and sid_g in ["barrens", "pass"]:
+				continue
 			if stand == "treeless":
 				var on_ov_glacier_snow := (bid == "opalvalley" and str(smp.get("station_id")) == "glacier" and ((wx > -356.0 and absf(wz) < 340.0) or (gcol.b > 0.34 and gcol.b > gcol.r * 1.03)))
 				if not on_ov_glacier_snow and roll < 0.34:

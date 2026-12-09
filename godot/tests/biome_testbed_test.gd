@@ -324,6 +324,55 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(rstats.get("fauna_floor_count", 0)), int(rstats.get("fauna_cloud_count", 0)),
 			])
 
+	# 5e. Rift Rim stations keep North Glass Rim (lakes, hearths), South Black Rim (barrens, pass), and West Veiled Rim (escarpment, gorge) distinct across 5 flora stages, water/landforms & native fauna
+	for rr_pair: Array in [
+		["lakes", "north"],
+		["hearths", "north"],
+		["barrens", "south"],
+		["pass", "south"],
+		["escarpment", "west"],
+		["gorge", "west"],
+	]:
+		var rr_sid := str(rr_pair[0])
+		var exp_rim := str(rr_pair[1])
+		var ok_rr := bool(tb.call("load_station", "riftrim", rr_sid))
+		var rrpass: Node3D = tb.get("rr_station_pass")
+		var rrs: Dictionary = rrpass.get("last_stats") if rrpass != null else {}
+		var rrstg: Dictionary = rrs.get("stages", {})
+		var all5_rr := (
+			int(rrstg.get("seedling", 0)) > 0
+			and int(rrstg.get("sapling", 0)) > 0
+			and int(rrstg.get("juvenile", 0)) > 0
+			and int(rrstg.get("mature", 0)) > 0
+			and int(rrstg.get("veteran", 0)) > 0
+		)
+		var nt := int(rrs.get("north_trees", 0))
+		var st := int(rrs.get("south_trees", 0))
+		var wt := int(rrs.get("west_trees", 0))
+		var nf := int(rrs.get("fauna_north_count", 0))
+		var sf := int(rrs.get("fauna_south_count", 0))
+		var wf := int(rrs.get("fauna_west_count", 0))
+		var rim_seg_ok := false
+		if exp_rim == "north":
+			rim_seg_ok = (nt >= 15 and st == 0 and wt == 0 and nf >= 15 and sf == 0 and wf == 0)
+		elif exp_rim == "south":
+			rim_seg_ok = (st >= 10 and nt == 0 and wt == 0 and sf >= 15 and nf == 0 and wf == 0)
+		else:
+			rim_seg_ok = (wt >= 20 and nt == 0 and st == 0 and wf >= 15 and nf == 0 and sf == 0)
+		ok("riftrim/%s populates distinct %s-rim 5-stage flora, water/landforms & segregated native fauna" % [rr_sid, exp_rim],
+			ok_rr
+			and str(rrs.get("rim", "")) == exp_rim
+			and all5_rr
+			and int(rrs.get("rim_clusters", 0)) >= 20
+			and int(rrs.get("water_surfaces_built", 0)) >= 1
+			and int(rrs.get("landforms_built", 0)) >= 3
+			and int(rrs.get("fauna_species", 0)) == 3
+			and rim_seg_ok,
+			"rim=%s, stages=%s, trees(N=%d S=%d W=%d), clusters=%d, water=%d, landforms=%d, fauna(N=%d S=%d W=%d)" % [
+				str(rrs.get("rim", "")), str(rrstg), nt, st, wt, int(rrs.get("rim_clusters", 0)),
+				int(rrs.get("water_surfaces_built", 0)), int(rrs.get("landforms_built", 0)), nf, sf, wf,
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
