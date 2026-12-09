@@ -1,10 +1,40 @@
 {
-  "about": "The modular houses' seed menu for Godot (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9). n: the entries v = 0..n-1 of each modular def, packed as <key>#v (tools/kit_pack.py) with their rooms (tools/kit_rooms.py --xa-mod). options: the town options packed as their own entries, <key>~<tag>#v (tag: frame, trade, 'small', joined by '+', in that order; XMODCITY.menuTag), each option_n of them. A lot whose options are not listed here is written with the plain key and menuApprox (XMODCITY.lotPick): Godot draws the plain house. MC3 lists the lake towns' combinations.",
+  "about": "The modular houses' seed menu for Godot (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9). n: the entries v = 0..n-1 of each modular def, packed as <key>#v (tools/kit_pack.py) with their rooms (tools/kit_rooms.py --xa-mod). options: the town options packed as their own entries, <key>~<tag>#v (tag: frame, trade, 'small', joined by '+', in that order; XMODCITY.menuTag), each option_n of them. A lot whose options are not listed here is written with the plain key and menuApprox (XMODCITY.lotPick): Godot draws the plain house. MC3 lists the lake towns' combinations. The Atitlan block houses (xa_atl_<wealth>, extra/88ob-88od, ATITLAN.md) list their party-wall frames: row (wall to wall), end (a lane on the east), step, free.",
   "n": 24,
   "option_n": 8,
   "options": {
     "xa_mod_poor": [],
     "xa_mod_middle": [],
-    "xa_mod_rich": []
+    "xa_mod_rich": [],
+    "xa_atl_poor": [
+      {
+        "frame": "row"
+      },
+      {
+        "frame": "end"
+      }
+    ],
+    "xa_atl_middle": [
+      {
+        "frame": "row"
+      },
+      {
+        "frame": "end"
+      },
+      {
+        "frame": "step"
+      }
+    ],
+    "xa_atl_rich": [
+      {
+        "frame": "end"
+      },
+      {
+        "frame": "step"
+      },
+      {
+        "frame": "free"
+      }
+    ]
   }
 }

@@ -1,0 +1,48 @@
+{
+ "about": "The Atitlan block houses' lot table (kits/xanadu/extra/88ob-xat-record.js XATMOD.MOD, MOD_DIMS, LOTS; kits/xanadu/ATITLAN.md): what a lake town's plan reads in place of XL.MOD and XL.MOD_DIMS, and Godot's copy. w x d the lot (a party wall stands on its side lines, so lots abut), h the tallest house the def draws, nv the seed menu's entries. tests/test-atitlan.js checks it against the record.",
+ "MOD": {
+  "poor": "xa_atl_poor",
+  "middle": "xa_atl_middle",
+  "rich": "xa_atl_rich"
+ },
+ "MOD_DIMS": {
+  "xa_atl_poor": {
+   "w": 6,
+   "d": 8,
+   "h": 12,
+   "nv": 24
+  },
+  "xa_atl_middle": {
+   "w": 8,
+   "d": 10,
+   "h": 15,
+   "nv": 24
+  },
+  "xa_atl_rich": {
+   "w": 10,
+   "d": 12,
+   "h": 16,
+   "nv": 24
+  }
+ },
+ "LOTS": {
+  "poor": {
+   "w": 6,
+   "d": 8
+  },
+  "middle": {
+   "w": 8,
+   "d": 10
+  },
+  "rich": {
+   "w": 10,
+   "d": 12
+  }
+ },
+ "frames": [
+  "row",
+  "end",
+  "free",
+  "step"
+ ]
+}
