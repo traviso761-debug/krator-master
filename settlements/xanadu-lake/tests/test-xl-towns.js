@@ -156,7 +156,7 @@ for (const key of keys.filter(k => XL.FIT[k])) {
   if (key === 'mouth') T.neg(N + ': ...its negative: fish racks #2 (the def has two) is caught', L => overV(L).length === 0,
     [{ key: 'xa_fish_racks', v: 2 }], [{ key: 'xa_fish_racks', v: 1 }]);
   // the fields on their benches
-  const offBench = Tn.fields.filter(f => { const b = G.benches[f.bench]; return f.poly.some(p => { const d = xlShoreZ(key, p[0]) - p[1]; return d < b.d0 - .5 || d > b.d1 + .5 || p[0] < b.x0 - .5 || p[0] > b.x1 + .5; }); });
+  const offBench = Tn.fields.filter(f => { const b = G.benches[f.bench]; return f.poly.some(p => { const d = xlDwInv(key, p[0], xlShoreZ(key, p[0]) - p[1]);   /* its nominal depth (layout.hug) */ return d < b.d0 - .5 || d > b.d1 + .5 || p[0] < b.x0 - .5 || p[0] > b.x1 + .5; }); });
   T.ok(N + ': ' + Tn.fields.length + ' fields, each on its bench', Tn.fields.length >= G.benches.length && offBench.length === 0, offBench.map(f => f.id).join(', '));
   // the ruins: the spec's count of ruined houses (within 10 %), the ruined quarter holding them, none counted in the census
   if (S.ruins) {

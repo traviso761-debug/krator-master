@@ -55,7 +55,7 @@ const xlSlope=(x,z)=>{const e=4;return Math.hypot(xlH(XLK,x+e,z)-xlH(XLK,x-e,z),
  // the benches' fields: tilled earth, the furrows along the bench, a crop's green in rows
  for(const F of XLT.fields){g.fillStyle=F.bucket==='dye'?'#7e6a4c':F.crop==='amaranth'?'#8a6a48':'#7a7448';path(F.poly,true);g.fill();
   g.save();path(F.poly,true);g.clip();g.strokeStyle=XL_CROP_RGBA[F.colour]||'rgba(96,140,64,.7)';g.lineWidth=1.1*XL_PX;
-  const B=XLG.benches[F.bench];for(let d=B.d0+44;d<B.d1;d+=2.4){const P=[];for(let x=B.x0;x<=B.x1;x+=20)P.push([x,xlShoreZ(XLK,x)-d]);path(P,false);g.stroke();}g.restore();}
+  const B=XLG.benches[F.bench];for(let d=B.d0+44;d<B.d1;d+=2.4){const P=[];for(let x=B.x0;x<=B.x1;x+=20)P.push([x,xlRowZ(XLK,x,d)]);path(P,false);g.stroke();}g.restore();}
  // the stream's bed and its water's line
  {const S_=xlStream(XLK);if(S_){g.strokeStyle='#5a6a60';line(S_.pts,9);g.strokeStyle='#3f6f78';line(S_.pts,3.5);}}
  // the market square (packed earth), the ways at their widths: the shore road in setts, the rows and stairs in cobbles

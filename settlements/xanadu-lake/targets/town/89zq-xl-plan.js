@@ -87,11 +87,11 @@ const xlTune=(half,ms,md)=>({cell:2.5,rasterHalf:half,maxSlope:ms==null?.3:ms,ex
  civic:[],civicSpacing:120,voidMax:40,voidIters:0,voidBatch:0,sideSpacing:48,sideMax:200,alleyFrac:.25,blindMax:90,interiorDepth:9,interiorRounds:0,
  avenueSnap:60,ringGap:8,verge:7,wall:{},plazaArt:{},mapHalf:half,stance:'high',stanceOpt:{maxDrop:md==null?9:md}});
 // a page point at (x, d): d metres inland of the waterline at x
-const xlAt=(key,x,d)=>[x,xlShoreZ(key,x)-d];
+const xlAt=(key,x,d)=>[x,xlRowZ(key,x,d)];
 // a block between two contours (dA < dB inland) from x0 to x1, inset from its streets, in the level's frame
 function xlBand(key,L,dA,dB,x0,x1,inset){const P=[],n=Math.max(1,Math.ceil((x1-x0)/90));
- for(let i=0;i<=n;i++){const x=x0+inset+(x1-x0-2*inset)*i/n;P.push(L.P(x,xlShoreZ(key,x)-dA-inset));}
- for(let i=n;i>=0;i--){const x=x0+inset+(x1-x0-2*inset)*i/n;P.push(L.P(x,xlShoreZ(key,x)-dB+inset));}
+ for(let i=0;i<=n;i++){const x=x0+inset+(x1-x0-2*inset)*i/n;P.push(L.P(x,xlHugT(key)?xlRowZ(key,x,dA+inset):xlShoreZ(key,x)-dA-inset));}
+ for(let i=n;i>=0;i--){const x=x0+inset+(x1-x0-2*inset)*i/n;P.push(L.P(x,xlHugT(key)?xlRowZ(key,x,dB-inset):xlShoreZ(key,x)-dB+inset));}
  return P;}
 // the stream's east edge of the town at d: its line less the corridor
 const xlEast=(G,d)=>xlStreamXd(G,d)-24;
@@ -156,7 +156,7 @@ function xlPlaceCivic(key,C,L,list){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),ou
    const lot={id:PLAN_.lots.length,cls:'landmark',role:why,key:k,v,slot:0,wealth:1,x:q[0],z:q[1],y:0,ry:r,w:D.w,d:D.d,h:D.h,lot:o,bo:o,way:-1,side:0,s:0,born:1,died:null,civic:true,why};
    const st=KCITY.stance(o,(a,b)=>L.h(a,b),{maxDrop:12});lot.y=st?st.y:L.h(q[0],q[1]);if(st)lot.drop=st.drop;
    PLAN_.lots.push(lot);SLx.hashLot(lot);SLx.register(lot);SLx.R.stampPoly(K.obbCorners(K.obb(q,u,D.w/2+3,D.d/2+3)),K.OCC.HARD,lot.id);out.push(lot);continue;}
-  const zs=xlShoreZ(key,x),hw=D.w/2+10,sl=(xlShoreZ(key,x+hw)-xlShoreZ(key,x-hw))/(2*hw),R0=XL.SPECS[key].layout.road;
+  const num=typeof dd==='number'&&!!xlHugT(key),zs=num?xlRowZ(key,x,dd)+dd:xlShoreZ(key,x),hw=D.w/2+10,sl=num?xlRowSl(key,x,dd,hw):(xlShoreZ(key,x+hw)-xlShoreZ(key,x-hw))/(2*hw),R0=XL.SPECS[key].layout.road;   /* a piece at a depth stands on its row (xlRowZ: layout.hug's contour rows) and turns with it */
   /* a beach piece turns no further than its swing leaves it clear of the water and of the shore road (its depth plus 5 m in
      front and 5 m behind) */
   /* a host in a block between two contour rows turns with them whatever the shore does (the rows follow the shore's line):
@@ -168,7 +168,7 @@ function xlPlaceCivic(key,C,L,list){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),ou
      2026-11-24: Phlōting-Hēr's han) a corner stands where the shore lies nearer; stepped inland until every corner, measured at
      its own x, clears the road's line by 5 m (the road's half width and a metre) */
   if(swing)for(let it=0;it<8;it++){const c=Math.cos(ry+rt),s=Math.sin(ry+rt);let dmin=1e9;
-   for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const cx=x1+c*a*D.w/2+s*b*D.d/2,cz=z-s*a*D.w/2+c*b*D.d/2;dmin=Math.min(dmin,xlShoreZ(key,cx)-cz);}
+   for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const cx=x1+c*a*D.w/2+s*b*D.d/2,cz=z-s*a*D.w/2+c*b*D.d/2;dmin=Math.min(dmin,xlDwInv(key,cx,xlShoreZ(key,cx)-cz));}
    const need=R0+5-dmin;if(need<=.05)break;z-=need;}
   ry=ry+rt;
   const q=L.P(x1,z),u=[Math.cos(ry),-Math.sin(ry)],o=K.obb(q,u,D.w/2,D.d/2);
@@ -204,7 +204,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
  const eastAt=d=>G.stream?Math.min(Lay.half,xlEast(G,d)):Lay.half;
  return[
  {name:'the ground',run(C){const k=K(),R=k.SL.R=new k.Raster(C.tune.rasterHalf,C.tune.cell);R.occ.fill(k.OCC.OUT);
-   const Z=[];for(let x=west-60;x<=eastAll;x+=30)Z.push(L.P(x,xlShoreZ(key,x)-4));for(let x=eastAll;x>=west-60;x-=30)Z.push(L.P(x,xlShoreZ(key,x)-top-12));
+   const Z=[];for(let x=west-60;x<=eastAll;x+=30)Z.push(L.P(x,xlShoreZ(key,x)-4));for(let x=eastAll;x>=west-60;x-=30)Z.push(L.P(x,xlHugT(key)?xlRowZ(key,x,top+12):xlShoreZ(key,x)-top-12));
    k.SL.R.land=KCITY.site.zoneRaster(R,Z,{dry:1,h:L.h});k.SL.minSpacing=KCITY.site.minSpacing();k.plan().zone=Z;
    xlStreamClear(key,G,R,L,k.OCC);
    if(mkP){const mq=mkP.map(p=>L.P(p[0],p[1]));R.stampPoly(mq,k.OCC.GREEN,-1);k.plan().greens.push({id:0,kind:'plaza',poly:mq,district:'the market square',born:2});}
@@ -221,10 +221,10 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
       bent shore a work and the plot behind it stay apart (Phlōting-Hēr's west end on the re-run's model, 2026-11-24) */
    T.civic=T.civic.concat(xlPlaceCivic(key,C,L,xlBenchWorks(key).map(([k,x,d])=>[k,x,d,0,XL.WHY[k]||'a work of the town\'s trade',0,false,true])));
    const FS=Lay.fields||{};if(FS.orchard)for(const F of T.fields)T.civic=T.civic.concat(xlPlaceCivic(key,C,L,(F.plots||[]).map(([x,d])=>['xa_orchard_plot',x,d,0,'the '+(F.crop||'orchard')+' plot on bench '+(F.bench+1),FS.plot|0,false,true])));}},
- {name:'the streets',run(C){const S_=K().SL,line=(d,x0,x1,st)=>{const P=[];for(let x=x0;x<=x1+.1;x+=st)P.push(L.P(x,xlShoreZ(key,x)-d));return P;};
+ {name:'the streets',run(C){const S_=K().SL,line=(d,x0,x1,st)=>{const P=[];for(let x=x0;x<=x1+.1;x+=st)P.push(L.P(x,xlRowZ(key,x,d)));return P;};
    S_.addWay('main',line(R0,west-40,G.stream?G.stream.x+70:Lay.half+40,15),3,{tag:'the shore road'});
    for(let i=1;i<rows.length;i++){const d=rows[i];S_.addWay('side',line(d,west,eastAt(d)-(G.stream?6:0),15),3,{tag:'row '+i});}
-   for(const x of Lay.stairs){const P=[];for(let d=R0;d<=top+.1;d+=15)P.push(L.P(x,xlShoreZ(key,x)-d));S_.addWay('side',P,3,{tag:'the terrace stair x'+x});}
+   for(const x of Lay.stairs){const P=[];for(let d=R0;d<=top+.1;d+=15)P.push(L.P(x,xlRowZ(key,x,d)));S_.addWay('side',P,3,{tag:'the terrace stair x'+x});}
    for(const B of G.benches)S_.addWay('lane',line(B.d0+7,B.x0+6,B.x1-6,15),3,{tag:'the lane on bench '+(B.i+1)});}},
  {name:'frontage and courts',run(C){const blocks=[],k=K();
    /* the blocks between the rows, cut by the stairs, the last column up against the stream (or the town's east edge) */
@@ -240,7 +240,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const tq=xlQuarterTargets(key),room=b=>{let n=0;k.SL.R.eachInPoly(b.poly,kk=>{if(k.SL.R.occ[kk]===k.OCC.FREE)n++;});return n*C.tune.cell*C.tune.cell*(Lay.density==null?XL.DENSITY:Lay.density);};   /* layout.density: an Atitlan town packs a house to some 150 m2 of block, not 520 */
    const free=blocks.slice(),capQ={},take=(q,list)=>{let cap=capQ[q.id]||0;const want=tq[q.id]*XL.MARGIN*((T.marginQ||{})[q.id]||1);for(const b of list){if(cap>=want)break;b.quarter=q.id;b.kind=q.id;cap+=room(b);free.splice(free.indexOf(b),1);}capQ[q.id]=cap;return cap>=want;};
    const temple=T.civic.find(l=>l.key==='xa_temple'),main=xlMain(Lay);
-   const anchor=q=>q.role==='market'&&mk?[mk.x,md0+mk.d/2]:q.role==='civic'&&temple?[temple.x+L.o[0],xlShoreZ(key,temple.x+L.o[0])-(temple.z+L.o[1])]:[main,R0];
+   const anchor=q=>q.role==='market'&&mk?[mk.x,md0+mk.d/2]:q.role==='civic'&&temple?[temple.x+L.o[0],xlDwInv(key,temple.x+L.o[0],xlShoreZ(key,temple.x+L.o[0])-(temple.z+L.o[1]))]:[main,R0];
    const rest=xlRest(S),rank={bench:0,stream:1,shore:2,slope:3};
    const order=S.quarters.filter(q=>q!==rest).sort((a,b)=>(rank[a.at]-rank[b.at])||(a.role==='market'?-1:b.role==='market'?1:0));
    const near=(a)=>(u,v)=>(Math.hypot(u.at[0]-a[0],u.at[1]-a[1])-Math.hypot(v.at[0]-a[0],v.at[1]-a[1]))||u.i-v.i;
@@ -253,7 +253,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    for(let i=blocks.length-1;i>=0;i--)if(!blocks[i].quarter)blocks.splice(i,1);
    /* the hosts: the landmarks on the slope (in their quarter's block nearest its anchor) and the slope's works (in the rest
       quarter's blocks nearest the landing), a block each; the piece placed at the block's middle, the houses ring it */
-   const far=(b,a)=>{const c=xlPolyC(b.poly),x=c[0]+L.o[0],z=c[1]+L.o[1];return Math.hypot(x-a[0],(xlShoreZ(key,x)-z)-a[1]);};
+   const far=(b,a)=>{const c=xlPolyC(b.poly),x=c[0]+L.o[0],z=c[1]+L.o[1];return Math.hypot(x-a[0],xlDwInv(key,x,xlShoreZ(key,x)-z)-a[1]);};
    /* a host stands in a block of its quarter (else of the rest quarter) with no host yet, clear of the market square and of every
       civic piece already placed (core/city's exact overlap, SL.pen, with 3 m between) */
    const mkC=mkP?xlPolyC(mkP):null,clash=(c,D)=>{const SLx=k.SL,o={c,u:[1,0],v:[0,1],hw:D.w/2+3,hd:D.d/2+3};
@@ -261,12 +261,12 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
      return T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0);};
    /* the piece as placed (turned to the shore's line there, which bends at a town's edge on xs01's ground: Sēkrid-Rībhar's drying
       floors, 2026-12-08) clear of every civic piece by 3 m */
-   const placedClash=(b,D)=>{const SLx=k.SL,x=b.at[0],hw0=D.w/2+10,sl=(xlShoreZ(key,x+hw0)-xlShoreZ(key,x-hw0))/(2*hw0),
-     rt=Math.max(-1.2,Math.min(1.2,Math.atan2(-sl,1))),bc=L.P(x,xlShoreZ(key,x)-b.at[1]),bu=[Math.cos(rt),-Math.sin(rt)],v=[-bu[1],bu[0]],
+   const placedClash=(b,D)=>{const SLx=k.SL,x=b.at[0],hw0=D.w/2+10,sl=xlHugT(key)?xlRowSl(key,x,b.at[1],hw0):(xlShoreZ(key,x+hw0)-xlShoreZ(key,x-hw0))/(2*hw0),
+     rt=Math.max(-1.2,Math.min(1.2,Math.atan2(-sl,1))),bc=L.P(x,xlRowZ(key,x,b.at[1])),bu=[Math.cos(rt),-Math.sin(rt)],v=[-bu[1],bu[0]],
      bo={c:bc,u:bu,hw:D.w/2,hd:D.d/2},o={c:bc,u:bu,v,hw:bo.hw+3,hd:bo.hd+3};   /* xlPlaceCivic's turn for a piece in a block */
      if(T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0))return true;
      if(b.j==null||rows[b.j+1]==null)return false;
-     for(const sx of [-1,1])for(const sz of [-1,1]){const X=bc[0]+bu[0]*bo.hw*sx+v[0]*bo.hd*sz+L.o[0],Z=bc[1]+bu[1]*bo.hw*sx+v[1]*bo.hd*sz+L.o[1],d=xlShoreZ(key,X)-Z;
+     for(const sx of [-1,1])for(const sz of [-1,1]){const X=bc[0]+bu[0]*bo.hw*sx+v[0]*bo.hd*sz+L.o[0],Z=bc[1]+bu[1]*bo.hw*sx+v[1]*bo.hd*sz+L.o[1],d=xlDwInv(key,X,xlShoreZ(key,X)-Z);
       if(d<rows[b.j]+4.5||d>rows[b.j+1]-4.5)return true;}
      return false;};
    /* deep: only a block whose rows stand far enough apart for the piece's depth (its insets and 4 m): the Orders' temples and the\n      slope's works (on xs01's ground, 2026-12-08, Sēkrid-Rībhar's drying floors outgrew their rows onto the street) */
@@ -274,7 +274,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
     /* its quarter's blocks, the rest quarter's, then any slope block (MC3: the small houses moved the re-runs' margins, and
        Dānsing-Rāk's rest quarter came out with fewer blocks than its eight slope works) */
     for(const q2 of [qid,rest&&rest.id,'*']){if(!q2)continue;const cand=blocks.filter(b=>(q2==='*'?b.quarter&&b.quarter!==qid&&(!rest||b.quarter!==rest.id):b.quarter===q2)&&!b.host&&!b.bench&&fits(b)).sort((u,w)=>far(u,a)-far(w,a)||u.i-w.i||u.j-w.j);
-     for(const b of cand){const c=L.P(b.at[0],xlShoreZ(key,b.at[0])-b.at[1]);if(clash(c,D)||placedClash(b,D))continue;   /* at the block's own middle: its x, its mid-depth */
+     for(const b of cand){const c=L.P(b.at[0],xlRowZ(key,b.at[0],b.at[1]));if(clash(c,D)||placedClash(b,D))continue;   /* at the block's own middle: its x, its mid-depth */
       const lot=xlPlaceCivic(key,C,L,[[wk,b.at[0],b.at[1],0,why,v|0,false,true]])[0];if(lot&&lot.bo){b.host={c:lot.bo.c,u:lot.bo.u,hw:lot.bo.hw,hd:lot.bo.hd};T.civic.push(lot);return true;}}}
     return false;};
    const streamQ=S.quarters.find(q=>q.at==='stream'&&q.role==='industry')||S.quarters.find(q=>q.at==='stream');

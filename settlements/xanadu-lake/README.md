@@ -95,6 +95,13 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
 - **The town cut.** In the open world each town fitted so lays the page's own ground round its lots and ways, eased into xs01's
   over 250 m (`godot/xsphere/xs_lake_mount.gd` cut_records, `xa_region_ground.gd` set_town_cuts): the ground under every lot is
   the page's to the millimetre, and the rim meets xs01's exactly.
+- **Contour rows (layout.hug, 2026-12-09; the owner: "less grid-like, hugging its canyon as it slopes upward").** On an
+  own-ground town the plan's row depths are nominal: `xlDw(key, x, d)` (`89zp`) moves each row to where the land at x reaches
+  the height depth d has across the town, so the rows, stairs, blocks and benches run up a valley and round a spur as contours
+  do (`hug.k` the share, `hug.max` the most a row moves, `hug.smooth` the bend's smoothing along the shore). Weaver takes it
+  (`{k:.85,max:160,smooth:70}`): its rows climb up to 155 m up the canyon and draw back up to 60 m round the spurs. A town
+  without `hug` is laid as before, bit for bit (its export unchanged). A check measuring a depth takes `xlDwInv` (the nominal
+  depth of a point).
 - **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
   `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
   in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
