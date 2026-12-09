@@ -758,3 +758,30 @@ different palettes without looking stained.
 ```
 
 When it is delivered: add `diatomite` to `kits/north-basin/materials.json`, pack it, and delete this section.
+
+---
+
+## 99. Sod-block walls: the north-basin frontier (`kits/north-basin`, 2026-12-09)
+
+The highlander frontier kit's soddies (`kits/highlands`, its frontier plan) lay walls of cut sod; `roof.turf` covers roofs
+but no set shows a sod-block wall. Shared through `kits/north-basin/materials.json` (family `turf`, walls). Asked by the
+highlander frontier thread with the diatomite set (section 98); same Meshy run. **1 prompt.**
+
+`wall.sod.blocks` (tintable; family `turf` for walls, `roof.turf` stays for roofs):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a wall laid of cut prairie sod blocks in staggered
+courses, each block about 60 cm long and 25 cm high, grass side down; dark
+brown loam faces matted with pale dry grass roots, the joints packed with
+loose soil, a few dry grass tufts sprouting from the joints, edges slightly
+slumped and rounded by weather. Keep colours natural but slightly muted and
+even, so the texture can be tinted to different palettes without looking
+stained.
+```
+
+When it is delivered: add it to the `turf` family in `kits/north-basin/materials.json`, pack it, and delete this section.

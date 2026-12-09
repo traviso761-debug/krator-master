@@ -86,7 +86,8 @@ them. Dilihan's own brick and tile families (`dlBrick`, `dlBrickOchre`, `dlTile`
 | `reed` | reed bundles and mats on poplar, screens, fences | `reed.bundle`, `reed.mat.woven`, `roof.thatch.reed` |
 | `poplar` | lintels, short spans, pergolas | `bark.poplar.euphrates`, `wood.lash` |
 | `salvage` | rusted hull plate, riveted and painted | `metal.rust.plate`, `metal.plate.riveted.painted`, `metal.painted.chipped` |
-| `basalt`, `rammed`, `turf`, `wattle`, `felt`, `salt` | the highlander kit's families, in the same table | as its plan says |
+| `turf` | sod: `roof.turf` on roofs, cut sod-block walls (highlander soddies) | `roof.turf`, `wall.sod.blocks` (**new, Meshy**) |
+| `basalt`, `rammed`, `wattle`, `felt`, `salt` | the highlander kit's families, in the same table | as its plan says |
 
 Also used as they are: `timber` (imported Jimjam planks, middle and rich doors), `tarp` and `cloth` (`cloth.canvas.sail`,
 `cloth.oilskin.tarred_seams`), `stone` and `rubbleK` (footings), zeer jars on `dlTile`, `earth.dung.stack`. Every hulk is
@@ -99,9 +100,9 @@ benches, rubble footings under brick; by the lakes, poplar and reed.
 |---|---|---|
 | `hullSection` | a cut length (6 to 14 m) of trawler, tug or barge hull stood on its keel, ends walled with a door and a slit | this kit |
 | `wheelhouse` | a wheelhouse set on a plinth as a room, windows kept or boarded | this kit |
-| `plateLean` | a one-pitch roof of hull plate | both |
+| `plateLean` | a one-pitch roof of hull plate; a plate byre or shed | both |
 | `plateLeaf`, `plateShutter` | a door leaf and a shutter cut from plate, on strap hinges | both |
-| `plateFence`, `platePalisade` | plate on posts: a yard fence, a defensive palisade | both; palisade on outlaw and Boatmurder houses |
+| `plateFence`, `platePalisade` | plate on posts: a yard fence, a defensive palisade | both |
 | `porthole`, `hatch` | a ship's scuttle as a window, a watertight door | both |
 | `funnelChimney`, `boilerStove` | a funnel as a chimney, a ship's boiler as a stove | both |
 | `gangway`, `crowsNest` | plank or ladder between decks, a lookout on a mast stump | Boatmurder |
@@ -219,7 +220,7 @@ stove, zeer stands). The kit has interiors, so `tools/asbuilt` runs on its page 
 | Step | What | Done when |
 |---|---|---|
 | D0 | `88s` record; `tests/test-frontier.js` (`T.neg`: a dome on reed walls, a 4.8 m vault, a hull off the bed) | every rule holds over 10,000 seeds a wealth |
-| D1 | `kits/north-basin` (materials table, `NBHULK` records); the diatomite set from Meshy; `88t`, `88u` for `vaultRow`, `domeCourt`, `claim`; the `--frontier` page; headless draw test | 24 seeds a wealth draw, under the caps |
+| D1 | `kits/north-basin` (materials table, `NBHULK` records); the diatomite and sod-block sets from Meshy; `88t`, `88u` for `vaultRow`, `domeCourt`, `claim`; the `--frontier` page; headless draw test | 24 seeds a wealth draw, under the caps |
 | D2 | `hulkStead` and `NBHULK_DRAW` (`DBW` exports `hullOf`; `biomes/dambasins` rebuilt and verified); `reedHouse` | keels on the ground; the dam basins page changed only by the export |
 | D3 | `windTower`, `musterTower`, the four civic plans; interiors, `tests/test-frontier-interiors.js`, `tools/asbuilt`; `verify.py --assert` on a GPU lane | every door into a room, every room reached; the owner looks at one shot a row |
 | D4 | a hamlet extension (`core/hamlet/ext/2x-hamlet-dilihan.js`) so north-basin villages draw `dil_fr_*` by lot, occupant and site | a lot draws the same house build after build |
