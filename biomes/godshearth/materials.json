@@ -1,0 +1,308 @@
+{
+ "build": "godshearth",
+ "note": "Godshearth's adapter onto the material library (core/materials/PLAN.md; biomes/godshearth/PLAN.md sections 2, 4, 8). The geyser kit's KGROUND layers stay on the geyser pack (biomes/geyser/tex/, keeping MAT_GROUND within 15 WebGL fragment samplers). This pack supplies the 1K PBR & card sets for Godshearth's climax Caldera Hearth & Cathedral Organ-Hearth guild, Boil Cups, Shade Caps, Brimstone Lilies, Opalized Bobby-Sock Ghost-Stalks, 15 high-caldera meadow flora species, intracaldera obsidian-pancake coulee domes, Pele's-Amber glass-bead bars, and sulfide/sulfur vent chimneys. Run python3 tools/textures/pack.py biomes/godshearth after any change, then python3 tools/build.py biomes/godshearth.",
+ "size": 512,
+ "families": {
+  "pleatskin": {
+   "lib": "organic.pleat.skin",
+   "scale": [
+    1.2,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.72,
+    "mean": 0.68
+   },
+   "roughLift": 0.08,
+   "specular": 0.36
+  },
+  "chalicecap": {
+   "lib": "organic.chalicecap",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.65,
+    "mean": 0.62
+   },
+   "roughLift": 0.12,
+   "specular": 0.32
+  },
+  "waxy": {
+   "lib": "organic.tube.waxy",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.75,
+    "mean": 0.78
+   },
+   "roughLift": 0.05,
+   "specular": 0.44
+  },
+  "ghostbark": {
+   "lib": "stone.geyserite",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.55,
+    "mean": 0.82
+   },
+   "roughLift": 0.22,
+   "specular": 0.28
+  },
+  "cushion": {
+   "lib": "surface.cushion",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.35,
+    "mean": 0.72
+   },
+   "roughLift": 0.25,
+   "specular": 0.18
+  },
+  "obsidian": {
+   "lib": "stone.obsidian.pancake_flaked",
+   "size": 1024,
+   "scale": [
+    3.2,
+    3.2
+   ],
+   "tint": {
+    "keep": 0.9,
+    "mean": null
+   },
+   "roughLift": 0.02,
+   "specular": 0.62
+  },
+  "tibasalt": {
+   "lib": "rock.basalt.titanium",
+   "size": 1024,
+   "scale": [
+    4.5,
+    4.5
+   ],
+   "tint": {
+    "keep": 0.9,
+    "mean": null
+   },
+   "roughLift": 0.16,
+   "specular": 0.36
+  },
+  "sulfide": {
+   "lib": "rock.sulfide.chimney",
+   "size": 1024,
+   "scale": [
+    2.2,
+    2.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.18,
+   "specular": 0.38
+  },
+  "sulfurcrust": {
+   "lib": "ground.sulfur.crust",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.22,
+   "specular": 0.26
+  },
+  "beads": {
+   "lib": "ground.beads.orange",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.12,
+   "specular": 0.42
+  },
+  "jadeiron": {
+   "lib": "ground.travertine.jadeiron",
+   "size": 1024,
+   "scale": [
+    2.6,
+    2.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.16,
+   "specular": 0.36
+  },
+  "finmem": {
+   "lib": "card.fin.membrane",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.18,
+    "mean": 0.82
+   },
+   "roughLift": 0,
+   "specular": 0.3,
+   "cell": [
+    0.34,
+    0.01,
+    0.66,
+    0.325
+   ]
+  },
+  "hearthring": {
+   "lib": "card.rosette.hearthring",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.26,
+   "cell": [
+    0.34,
+    0.34,
+    0.66,
+    0.66
+   ],
+   "base": "centre"
+  },
+  "embercard": {
+   "lib": "card.ember",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.92,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.25,
+   "cell": [
+    0.02,
+    0.02,
+    0.98,
+    0.98
+   ],
+   "base": "centre"
+  },
+  "brimreed": {
+   "lib": "card.reed.brimstone",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.92,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.22,
+   "cell": [
+    0.34,
+    0.34,
+    0.66,
+    0.668
+   ]
+  },
+  "gentian": {
+   "lib": "card.flower.bloom.highland",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.2,
+   "cell": [
+    0.01,
+    0.01,
+    0.32,
+    0.32
+   ]
+  },
+  "buttercup": {
+   "lib": "card.flower.bloom.highland",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.2,
+   "cell": [
+    0.68,
+    0.34,
+    0.99,
+    0.66
+   ]
+  },
+  "primrose": {
+   "lib": "card.flower.bloom.highland",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.2,
+   "cell": [
+    0.68,
+    0.68,
+    0.99,
+    0.99
+   ]
+  },
+  "edel": {
+   "lib": "card.edelweiss",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0,
+   "specular": 0.22,
+   "cell": [
+    0.3333,
+    0.3333,
+    0.6667,
+    0.6667
+   ]
+  }
+ }
+}

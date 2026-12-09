@@ -6,7 +6,7 @@ Godshearth, the caldera in the Godthrone's south flank (PLAN.md): no engine of i
 
 Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/godshearth.html`
+Built output (never open it; edit `src/` and rebuild): `dist/godshearth-amberheadwall.html`, `dist/godshearth-climaxgrove.html`, `dist/godshearth-xanaduspill.html`, `dist/godshearth.html`
 
 Build: `cd biomes/godshearth && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -17,11 +17,21 @@ From `core/clock/` (shared; see `core/README.md`): `20-core-clock.js`
 
 From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-loop.js`, `92-host-panel.js`, `95-host-probe.js`, `94-host-polytool.js`
 
+## Top-level sources
+
+Read by `build.py` in its own order (`SOURCES`), and loaded by path by other builds, so they stay here.
+
+| File | KB | Sections (line) |
+|---|---|---|
+| `fauna-godshearth.js` | 10 |  |
+
 ## src/
 
 | Fragment | KB | Sections (line) |
 |---|---|---|
-| `75a-biome-godshearth-species.js` | 4 |  |
+| `75a-biome-godshearth-species.js` | 7 |  |
+| `75b-biome-godshearth-turf.js` | 37 **big** |  |
+| `89z-host-fauna.js` | 18 |  |
 
 ## stations/
 
@@ -29,4 +39,7 @@ Each station builds one page (`build.py --station <name>`) from its own fragment
 
 | Station | Fragments | KB |
 |---|---|---|
-| prismbasin | 44s-host-site.js, 47b-host-heat.js, 75b-biome-godshearth-turf.js, 87-host-hearths.js, 89w-host-water.js, 89x-host-air.js, 89y-host-walls.js | 52 |
+| amberheadwall | 44s-host-site.js, 47b-host-heat.js, 87-host-hearths.js, 89w-host-water.js, 89x-host-air.js, 89y-host-walls.js | 24 |
+| climaxgrove | 44s-host-site.js, 47b-host-heat.js, 87-host-hearths.js, 89w-host-water.js, 89x-host-air.js, 89y-host-walls.js | 22 |
+| prismbasin | 44s-host-site.js, 47b-host-heat.js, 87-host-hearths.js, 89w-host-water.js, 89x-host-air.js, 89y-host-walls.js | 52 |
+| xanaduspill | 44s-host-site.js, 47b-host-heat.js, 87-host-hearths.js, 89w-host-water.js, 89x-host-air.js, 89y-host-walls.js | 24 |

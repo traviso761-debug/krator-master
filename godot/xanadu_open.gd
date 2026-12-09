@@ -50,6 +50,7 @@ var weather_fx: Node3D = null
 var air: Node = null
 var flora: Node3D = null
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
+var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
 var bushes: Node3D = null              # xanadu/xa_bushes.gd
@@ -264,9 +265,12 @@ func _setup_world() -> void:
 					var tp: PackedVector2Array = tr[0]
 					region.call("set_trail", tp)
 					var spts: Array = []
-					for q in tp:
+					var thc: PackedFloat32Array = region.get("trail_hc")
+					for k_t in tp.size():
+						var q := tp[k_t]
 						var sp: Vector2 = region.call("scene_to_sphere", q.x, q.y)
-						spts.append([sp.x, sp.y, float(region.call("level_h", q.x, q.y, 0))])
+						# its graded profile (set_trail's trail_hc: the bench it is cut to), not the uncut ground under it
+						spts.append([sp.x, sp.y, float(thc[k_t]) if k_t < thc.size() else float(region.call("level_h", q.x, q.y, 0))])
 					((region.get("idx") as Dictionary).get_or_add("trails", []) as Array).append({"id": "xd.trail.abora", "from": "Abora's shore", "to": "Abora's rim", "w": 2.8, "pts": spts})
 					metrics["abora_trail"] = {"points": tp.size(), "summit": [snappedf((tr[1] as Vector2).x, 1.0), snappedf((tr[1] as Vector2).y, 1.0)]}
 			# and its gullies cut into the ground (krator/xa_region_ground.gd gully_cut): to the foot of its cone, not the plain
@@ -295,6 +299,16 @@ func _setup_world() -> void:
 			anchor.add_child(opal_sites)
 			opal_sites.call("place", region)
 			metrics["opal_sites"] = {"placed": opal_sites.get("placed"), "notes": opal_sites.get("notes"), "ms": Time.get_ticks_msec() - t_op}
+		# GOD'S HEARTH'S STATIONS (xanadu/xa_godshearth_sites.gd: each station's own builder, gh_station_look.gd, run in place on
+		# the drawn ground; its pools dug as basins before the rivers and registered as the caldera's vents). --no-gh
+		if not OS.get_cmdline_user_args().has("--no-gh"):
+			var t_gh := Time.get_ticks_msec()
+			gh_sites = (load("res://xanadu/xa_godshearth_sites.gd") as GDScript).new()
+			gh_sites.name = "GodsHearthSites"
+			anchor.add_child(gh_sites)
+			gh_sites.call("place", region, sky)
+			metrics["gh_sites"] = {"placed": gh_sites.get("placed"), "outside": gh_sites.get("outside"), "notes": gh_sites.get("notes"),
+				"ms": Time.get_ticks_msec() - t_gh}
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -330,6 +344,23 @@ func _build_trails() -> void:
 	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
 	if trails.is_empty():
 		return
+	# the corridor's profiles are the bake's; where the run time raised the ground over them (the Theodiga lakes' fill of the
+	# basin between Erehwon and Theodiga: krator/xa_region_ground.gd theo_fill_h, up to 10 m over the trail at 1:20), the trail
+	# rides up with it: each point by what the ground there gained over the baked tiles. Where a cut lowered it, the profile
+	# stays (a deck spans it). Abora's trail is the run time's own (set_trail), laid on the ground as it stands
+	var ro: Vector2 = region.get("off")
+	var raised := 0
+	for tr_v: Variant in trails:
+		if str((tr_v as Dictionary).get("id", "")) == "xd.trail.abora":
+			continue
+		for p_v: Variant in ((tr_v as Dictionary)["pts"] as Array):
+			var p: Array = p_v
+			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			var gain := float(region.call("level_h", s.x, s.y, 0)) - float(region.call("_region_h", s.x + ro.x, s.y + ro.y, 0, null))
+			if gain > 0.05:
+				p[2] = float(p[2]) + gain
+				raised += 1
+	metrics["trails_raised"] = raised
 	var tread := SurfaceTool.new()
 	tread.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var deck := SurfaceTool.new()

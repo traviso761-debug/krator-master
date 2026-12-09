@@ -103,7 +103,16 @@ function ghTer(x,z,h){const q=GH_TER.at(x,z),aa=Math.abs(q.a);if(q.s<-72||q.s>GH
  return out;}
 function ghLand(x,z){return ghTer(x,z,ghLand0(x,z));}
 function ghLand0(x,z){const d=x-shoreX(z),n=fbm(x*.0016+4,z*.0016-2,8102,3)-.5,n2=fbm(x*.008,z*.008,8103,2)-.5;
- if(d>=0)return .3+d*.0042+3*smooth(40,520,d)+6*n*smooth(80,600,d)+.5*n2*smooth(0,60,d)+.004*Math.max(0,Math.abs(z)-3000);   /* the floor rises gently inland */
+ if(d>=0){
+  let h=.3+d*.0042+3*smooth(40,520,d)+6*n*smooth(80,600,d)+.5*n2*smooth(0,60,d)+.004*Math.max(0,Math.abs(z)-3000);
+  /* Intracaldera resurgent obsidian-pancake coulee benches & fault ridges inland (east of x > 860, keeping shore cold-air pools & terraces untouched) */
+  const domeNE=Math.exp(-((x-1080)*(x-1080)+(z+640)*(z+640))/190000);
+  const domeSE=Math.exp(-((x-1040)*(x-1040)+(z-480)*(z-480))/175000);
+  const rimBench=smooth(920,1360,x)*(18+14*fbm(x*.0032,z*.0032,8106,3));
+  const stepF=Math.floor((domeNE*34+domeSE*26)*0.45)/0.45;
+  h+=domeNE*30+domeSE*24+stepF*.16+rimBench;
+  return h;
+ }
  const w=x-westX(z);   /* the lake: shelving fast at the shore, then a flat bed at about 6-9 m; up again at its west shore */
  if(w>0)return .3+Math.max(-9.3,d*.02)+.6*n2*smooth(-40,0,d);
  return .3+Math.min(-w*.004,40)+.004*Math.max(0,Math.abs(z)-3000);}
@@ -125,28 +134,33 @@ const STATION_SITE={region:'Godshearth: the hot lake\'s sinter shore (station 1,
    let c=m(L([96,92,60]),L([112,108,70]),n);c=m(c,L([82,76,64]),smooth(300,900,y));c=m(c,L([60,58,60]),smooth(900,1600,y));   /* turf, the benches' scree, tibasalt */
    return m(c,L([226,232,238]),smooth(2500,3000,y)*(.75+.25*n));}},   /* the ice over ~6.2 km (the plan's EF) */
  thermal:()=>FIELD_SPEC({seed:81,r:430,e:.72,amb:7,
-  geysers:{n:5,H:[8,34],period:[2400,21600],dur:[90,900],kinds:['cone','fountain','cone'],names:['The shore geyser (a cone geyser)','The lake fountain (a fountain geyser)']},spouters:3,
-  springs:{n:14,r:[2.5,7.5],temp:[.4,1],big:38,minerals:['sinter','sinter','iron','sulfur'],names:['The great prismatic spring on the lake\'s shore (TBD)']},
-  acid:{n:1,r:80,mud:6,fumaroles:10},fumaroles:{n:4},runLen:560}),
+  geysers:{n:6,H:[12,40],period:[2400,21600],dur:[110,900],kinds:['cone','fountain','cone'],names:['The shore geyser (a cone geyser)','The lake fountain (a fountain geyser)']},spouters:4,
+  springs:{n:16,r:[3.0,9.0],temp:[.45,1],big:42,minerals:['sinter','sinter','iron','sulfur'],names:['The great prismatic spring on the lake\'s shore (TBD)']},
+  acid:{n:1,r:82,mud:7,fumaroles:12},fumaroles:{n:5},runLen:590}),
  passes:[],floor:false,   /* none of the geyser kit's hot-country trees or floor: the floor is the high meadow's turf (75b); its life is the Hearths' (87) */
  /* the yareta cushions (the field stage's FIELDFLORA); the geyser kit's ichu is pale straw on the library (st.ichu), white dots on this dark turf */
- flora:{yareta:{cell:7,R:1250,accept:(x,z)=>ghMeadow(x,z)*.22}},
- take:{build:'godshearth',hour:15,guards:false,title:'Krator biome — Godshearth: the hot lake (station 1)',
-  types:{'hearths/field':'pass','field/flora':'pass','godshearth/turf':'pass'},
+ flora:{yareta:{cell:9,R:1250,accept:(x,z)=>ghMeadow(x,z)*.16}},
+ take:{build:'godshearth',hour:15,guards:false,title:'Krator biome — Godshearth: the hot lake & Grand Prismatic basin (station 1)',
+  types:{'hearths/field':'pass','field/flora':'pass','godshearth/turf':'pass','godshearth/climax':'pass'},
   exportProfile:['registry','items','buckets','materials','textures','terrain','stage','atmos','water'],
-  hint:"Godshearth, station 1: the hot lake's east shore on the caldera floor (3,642 m, 1.01 atm: sea-level air inside walls 3-4 km high, out of sight 40-90 km off). The owner's climate: mild days, frosty nights (mean +7 °C; 24 °C summer days, -10 °C winter nights). A geyser field on the lake's sinter shore (geysers, a great prismatic spring, hot pools, an acid field), and inland the Hearths' grove along a vent line: hearth trees on the 25-60 °C ground, their black fans open flat to the night sky and folded into silver spindles by day, the ember mat on the hottest ground, coal moss, stokers, and rings of dead stalks round a dead spring. Try #hour=22 (the fans open) (ideal type)",
-  plant:it=>it==='gturf'?GHTURF.plantOfItem(it):typeof HEARTH!=='undefined'?HEARTH.plantOfItem(it):null,
-  views:()=>{const g=biggest(LAYOUT.geysers.filter(q=>q.kind!=='spouter'),'H'),s=biggest(LAYOUT.springs,'r'),T=(window._field&&window._field.trees)||[],m=GH_VLINE[1];
-   const near=T.slice().sort((a,b)=>Math.hypot(a.x-m[0],a.z-m[1])-Math.hypot(b.x-m[0],b.z-m[1]))[0]||{x:m[0],z:m[1],y:terrainH(m[0],m[1]),H:6};
-   return{'The hot lake\'s shore':fieldView(40,120,.35,900,90,0),'The great prismatic spring':[s.x+s.r+70,s.level+80,s.z+s.r+60,s.x,s.level,s.z],
-    'The shore geyser':fieldView(g.x,g.z,.9,g.H*3+60,6,g.H*.5),'The hearth grove on the vent line':fieldView(m[0],m[1],2.4,260,14,4),
-    'A hearth tree':[near.x+9,near.y+2,near.z+7,near.x,near.y+near.H*.85,near.z],'Ghost rings round the dead spring':fieldView(GH_DEAD.x,GH_DEAD.z,2.6,170,5,1),
-    'The terraces down to the lake':(function(){const T=GH_TER,cx=T.A[0]+55,cz=T.A[1]-35,tx=T.A[0]+(T.B[0]-T.A[0])*.6,tz=T.A[1]+(T.B[1]-T.A[1])*.6;return[cx,terrainH(cx,cz)+26,cz,tx,T.lv(T.L*.6).y,tz];})(),
+  hint:"Godshearth, station 1: the hot lake's east shore on the caldera floor (3,642 m, 1.01 atm: sea-level air inside walls 3-4 km high). Mild days, frosty nights (mean +7 °C; 24 °C summer days, -10 °C winter nights). A Grand Prismatic geyser field on the sinter shore ringed by Boil Cups and Brimstone-Lilies, Mammoth travertine terraces stepping into the steaming lake, and inland the 5-stage Climax Caldera Hearth & Cathedral Organ-Hearth forest along a 92 °C sulfur fissure over obsidian-pancake coulees. Try #hour=22 (the fans open) (ideal type)",
+  plant:it=>GHTURF.plantOfItem(it)||(typeof HEARTH!=='undefined'?HEARTH.plantOfItem(it):null),
+  views:()=>{const g=biggest(LAYOUT.geysers.filter(q=>q.kind!=='spouter'),'H'),s=biggest(LAYOUT.springs,'r'),CT=(window._climax&&window._climax.trees)||[],T=(window._field&&window._field.trees)||[],m=GH_VLINE[1];
+   const pool=CT.filter(t=>t.H>14).length?CT.filter(t=>t.H>14):T;
+   const near=pool.slice().sort((a,b)=>Math.hypot(a.x-m[0],a.z-m[1])-Math.hypot(b.x-m[0],b.z-m[1]))[0]||{x:m[0],z:m[1],y:terrainH(m[0],m[1]),H:15};
+   return{'The hot lake\'s shore':[365,68,360,-20,4,95],'The great prismatic spring':[s.x+s.r+54,s.level+58,s.z+s.r+48,s.x,s.level,s.z],
+    'The shore geyser':fieldView(g.x,g.z,.9,g.H*2.4+46,6,g.H*.45),'The hearth grove on the vent line':[m[0]-115,terrainH(m[0]-115,m[1]+95)+16,m[1]+95,m[0]+25,terrainH(m[0],m[1])+9,m[1]-35],
+    'A hearth tree':[near.x+16,near.y+3.4,near.z+13,near.x,near.y+Math.max(7,near.H*.68),near.z],'Ghost rings round the dead spring':fieldView(GH_DEAD.x,GH_DEAD.z,2.6,125,6,2),
+    'The terraces down to the lake':(function(){const T=GH_TER,cx=T.A[0]+48,cz=T.A[1]-34,tx=T.A[0]+(T.B[0]-T.A[0])*.58,tz=T.A[1]+(T.B[1]-T.A[1])*.58;return[cx,terrainH(cx,cz)+24,cz,tx,T.lv(T.L*.58).y,tz];})(),
+    'Endemic fauna: hearth-stalker & fin-owls':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['hearth-stalker'])||[near.x+14,near.y,near.z+12];return[p[0]+8.5,terrainH(p[0]+8.5,p[2]+7.5)+3.2,p[2]+7.5,p[0],p[1]+.8,p[2]];})(),
+    'Sinter-striders wading the terraces':(function(){const p=(window._fauna&&window._fauna.bySpeciesPos&&window._fauna.bySpeciesPos['sinter-strider'])||[GH_TER.A[0]+20,2,GH_TER.A[1]+10];return[p[0]+10,terrainH(p[0]+10,p[2]-9)+4.2,p[2]-9,p[0],p[1]+.9,p[2]];})(),
     'The west wall across the lake':(function(){const x=shoreX(-200)+30;return[x,terrainH(x,-200)+5,-200,-14000,700,-1500];})(),
-    'Across the lake':fieldView(shoreX(0)+40,0,0,60,4,-2),'From above':[1100,900,1300,100,0,-100]};},
-  erupt:{'The shore geyser':'g0'},
+    'Across the lake':[-85,18,165,-420,1,40],'From above':[1100,900,1300,100,0,-100]};},
+  erupt:{'The shore geyser':'g0','The hot lake\'s shore':'g0'},
   checks:(add,P)=>{const F=window._field||{trees:[],counts:{}};
    add('the grove placed: hearth trees, fans, ember mat, coal moss, stokers, tallow, dead stalks',GHC.field(F.counts));
+   add('the climax caldera guild: all 5 hearth growth stages, organ-hearths, boil cups, shade caps, brimstone lilies, bobby-sock rings',GHC.climax(window._climax));
+   add('endemic & caldera fauna: fin-mouse, fin-owl, hearth-stalker (KHAZ hunter), sinter-strider, frost-trunker, cinder-crawler & cavern-leaper in thermal niches',GHC.fauna());
    add('hearth trees on 25-60 degC ground only (KTHERM)',GHC.trees(F.trees));
    add('the ember mat on 60-95 degC ground only',GHC.ember(P));
    add('no hearth tree in a spring, on the sinter or in the lake',GHC.wet(F.trees));
@@ -161,28 +175,54 @@ const STATION_SITE={region:'Godshearth: the hot lake\'s sinter shore (station 1,
    add('the caldera\'s walls from the model\'s heights, 3 of 4 quarters over 5.5 km',GHC.walls());
    add('the hot lake drawn, its level the model\'s 3,642 m',{ok:!!(window._water&&window._water.lake),detail:window._water&&window._water.lake?'a still WATER.open at 3,642 m over the shore\'s west':'no lake'});},
   negatives:(add,P)=>{add('no stokers',GHC.field(Object.assign({},(window._field||{}).counts,{stoker:0})));
+   add('missing climax veteran stage',GHC.climax({stages:{seedling:4,sapling:4,juvenile:4,mature:4,veteran:0},siphonOrgans:0,boilCups:8,shadeCaps:6,brimstoneLilies:8,bobbySocks:8}));
+   add('hearth-stalker on frozen meadow',GHC.fauna({animals:[{key:'hearth-stalker',nicheTemp:4}],byKey:{'fin-mouse':2,'fin-owl':2,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
+   add('frost-trunker on scalding vent',GHC.fauna({animals:[{key:'frost-trunker',nicheTemp:72}],byKey:{'fin-mouse':2,'fin-owl':2,'hearth-stalker':1,'sinter-strider':2,'frost-trunker':4,'cinder-crawler':2,'cavern-leaper':2},hunters:1,missing:[]}));
    add('a hearth tree on cold ground',GHC.trees([{x:-900,z:900,heat:7}]));add('an ember mat on cool ground',GHC.ember([[-900,0,900,'biome:hember']]));
    add('a tuft of turf on the vent line',GHC.meadow([[GH_VLINE[1][0],0,GH_VLINE[1][1],'biome:gturf']]));add('a terrace pool over its rim',GHC.terr(1.5));add('an air with no night',GHC.air(()=>12));
    add('no vent records',GHC.vents([]));add('a cold lake vent',GHC.lake(12));add('a wind that never turns',GHC.wind(()=>[.3,.15]));
    add('frost at noon',GHC.frost(()=>.3));add('flat walls',GHC.walls({tris:5000,top:[0,1,2,3].map(()=>({abs:3700,km:20,deg:.1}))}));
    const s=LAYOUT.springs[0];add('a hearth tree in the great spring',GHC.wet([{x:s.x,z:s.z}]));add('an engine open at noon',GHC.work(()=>1));}}};
-// THE GROUND (84, the field stage's STATION_GROUND): the floor's turf (the `grass` channel, everywhere the kit's paint leaves it), the washed glass-bead
-// sand of the shore (the `sand` channel: Pele's amber, ochre and black, PLAN.md section 2), the coal moss's dark ground on the warm discs (47b's heat),
-// the kit's sinter, acid clay and mud; the run-off's mats in the cool field's colours (olive and brown more than orange)
-const GH_TURF=new THREE.Color(.36,.34,.2),GH_BEAD=new THREE.Color(.42,.3,.16),GH_COAL=new THREE.Color(.09,.085,.08);
+// THE GROUND (84, the field stage's STATION_GROUND): rich Lhasa-caldera golden-sage Kobresia meadow, fiery Pele's-Amber orange & black glass-bead beach,
+// obsidian-velvet coal-moss discs with canary-yellow & sienna native-sulfur fumarole collars, opaline white geyserite sinter aprons, and full Grand Prismatic
+// thermophile bacterial mat streamers (cinnabar -> blazing carotene-tangerine -> saffron-gold -> emerald-cyan, 0 extra WebGL samplers).
+const GH_TURF=new THREE.Color(.38,.43,.22),GH_TURF2=new THREE.Color(.50,.46,.25),GH_BEAD=new THREE.Color(.62,.32,.11),GH_COAL=new THREE.Color(.08,.075,.08),GH_SULFUR=new THREE.Color(.84,.72,.16),GH_OBSID=new THREE.Color(.12,.11,.13);
 const STATION_GROUND={
- /* the fine meshes: the field's (the field stage's default: its ellipse's box, 2 m) and, abutting it south (the showcase's floor and Stair abut so), the
-    terraces' (1 m: 22 m pools on 25 m treads) */
  patches:[{name:'The hot lake\'s sinter shore',x0:-536,z0:-296,x1:616,z1:536,cs:2,tol:.04,fine:true},
-  {name:'The terraces',x0:Math.floor(Math.min(GH_TER.A[0],GH_TER.B[0])-56),z0:488,x1:Math.ceil(Math.max(GH_TER.A[0],GH_TER.B[0])+56),z1:Math.ceil(Math.max(GH_TER.A[1],GH_TER.B[1])+64),cs:1,tol:.03,fine:true}],
- paint:(x,z,y,g,c,GA,slope)=>{const tq=GH_TER.at(x,z),ter=smooth(44,18,Math.abs(tq.a))*smooth(-54,-10,tq.s)*smooth(GH_TER.L+34,GH_TER.L,tq.s);g=ter>0?Object.assign({},g,{terr:Math.max(g.terr||0,ter),sinter:Math.max(g.sinter,ter*.6)}):g;const d=x-shoreX(z),beach=smooth(70,8,d)*(1-g.sinter)*(1-g.terr)*(1-g.spring),t=typeof GH_HEAT==='function'?GH_HEAT(x,z):STATION_SITE.amb;
-  const rock=smooth(.55,.8,slope),warm=smooth(14,30,t),turf=clamp((1-rock)*(1-beach)*(1-g.sinter)*(1-g.acid)*(1-g.mud)*(1-g.terr)*(1-g.spring)*(1-warm),0,1);
-  c.lerp(GH_TURF,turf*.75);   /* the high meadow's turf, cured yellow-green */
-  c.lerp(GH_BEAD,beach*.85);   /* the bead sand: amber glass and black, washed and sorted by the lake */
-  c.lerp(GH_COAL,warm*(1-g.spring)*.8);   /* the warm discs: the coal moss's black ground */
-  GA.terr=Math.max(GA.terr||0,ter*.95);GA.sinter=Math.max(GA.sinter||0,ter*.45);GA.r=c.r;GA.g=c.g;GA.b=c.b;GA.grass=Math.max(GA.grass||0,turf);GA.sand=Math.max(GA.sand||0,beach);},
- layers:[['litter','0.5'],['grass','grass*0.9','mix(vec3(1.0),base*3.0,0.35)','turf'],
-  ['moss','grass*smoothstep(0.03,0.09,heat)*(1.0-smoothstep(0.2,0.32,heat))*0.8'],['rock','rock'],['sand','sand','mix(vec3(1.0),base*2.6,0.55)','bead sand'],
-  ['sinter','dead*0.7','vec3(0.78,0.76,0.72)','dead sinter'],['sinter','sin_','mix(vec3(0.74,0.72,0.68),vec3(1.0,0.98,0.94),_sk)'],
-  ['clay','acid*0.9','mix(vec3(1.0),base*1.4,0.6)'],['mud','mud*0.95']],
- mats:'vec3 c=vec3(0.3,0.28,0.14);c=mix(c,vec3(0.46,0.28,0.12),smoothstep(0.1,0.17,h));c=mix(c,vec3(0.7,0.42,0.14),smoothstep(0.25,0.32,h));c=mix(c,vec3(0.72,0.66,0.24),smoothstep(0.42,0.47,h));c=mix(c,vec3(0.56,0.66,0.36),smoothstep(0.5,0.55,h));return pow(c,vec3(2.2));'};
+  {name:'The terraces',x0:Math.floor(Math.min(GH_TER.A[0],GH_TER.B[0])-88),z0:456,x1:Math.ceil(Math.max(GH_TER.A[0],GH_TER.B[0])+88),z1:Math.ceil(Math.max(GH_TER.A[1],GH_TER.B[1])+84),cs:1,tol:.03,fine:true}],
+ paint:(x,z,y,g,c,GA,slope)=>{const tq=GH_TER.at(x,z),terLob=16*(fbm(x*.032+3.1,z*.032-1.7,8117,3)-.5)+7*Math.sin(tq.s*.09)+8*(fbm(x*.011-1.2,z*.011+2.4,8119,2)-.5),terA=Math.max(0,Math.abs(tq.a)+terLob),ter=smooth(48,16,terA)*smooth(-58,-10,tq.s+terLob*.5)*smooth(GH_TER.L+38,GH_TER.L,tq.s-terLob*.4);g=ter>0?Object.assign({},g,{terr:Math.max(g.terr||0,ter),sinter:Math.max(g.sinter,ter*.65)}):g;const d=x-shoreX(z),beach=smooth(78,6,d)*(1-g.sinter)*(1-g.terr)*(1-g.spring),t=typeof GH_HEAT==='function'?GH_HEAT(x,z):STATION_SITE.amb;
+  /* Wide dendritic Grand Prismatic thermophile bacterial outflow aprons radiating around every hot spring & down the travertine terrace flanks */
+  let prFilm=0,prHeat=0,prDx=GA.dx,prDz=GA.dz;
+  const SP=LAYOUT.springs||[];
+  for(let i=0;i<SP.length;i++){
+   const sp=SP[i],dx=x-sp.x,dz=z-sp.z,dist=Math.hypot(dx,dz);
+   const reach=sp.r*1.85+22;
+   if(dist>sp.r*.92&&dist<sp.r+reach){
+    const ang=Math.atan2(dz,dx),tend=.55+.45*Math.sin(ang*7+i*1.9)*.6+.45*fbm(x*.035+i,z*.035-i,8114,2);
+    const u=(dist-sp.r)/(reach*Math.max(.35,tend));
+    if(u<1){
+     const w=(1-smooth(.35,1,u))*smooth(0,.08,u);
+     if(w>prFilm){prFilm=w;prHeat=clamp((sp.temp==null?.8:sp.temp)*(.56-.48*u),0.04,0.54);prDx=dx/(dist||1)*.5+.5;prDz=dz/(dist||1)*.5+.5;}
+    }
+   }
+  }
+  if(ter>.12&&tq.s>-8&&tq.s<GH_TER.L+18){
+   const flank=smooth(8,26,Math.abs(tq.a))*(1-smooth(30,44,Math.abs(tq.a)));
+   if(flank*.75>prFilm){prFilm=flank*.75;prHeat=clamp(.44-.28*(tq.s/Math.max(1,GH_TER.L)),.08,.48);}
+  }
+  const rock=Math.max(smooth(.42,.74,slope),smooth(940,1180,x)*.65),warm=smooth(14,30,t),sulf=smooth(56,82,t)*(1-g.spring);
+  const turf=clamp((1-rock)*(1-beach)*(1-g.sinter)*(1-g.acid)*(1-g.mud)*(1-g.terr)*(1-g.spring)*(1-warm),0,1);
+  const swale=clamp(fbm(x*.006+1.7,z*.006-2.3,8109,2)*1.3-.15,0,1);
+  c.lerp(GH_TURF.clone().lerp(GH_TURF2,swale),turf*.82);
+  c.lerp(GH_BEAD,beach*.92);
+  c.lerp(GH_OBSID,rock*.82);
+  c.lerp(GH_COAL,warm*(1-g.spring)*.84);
+  c.lerp(GH_SULFUR,sulf*.72);
+  if(prFilm>GA.film){GA.film=prFilm;GA.heat=Math.max(GA.heat,prHeat);GA.dx=prDx;GA.dz=prDz;}
+  GA.terr=Math.max(GA.terr||0,ter*.96);GA.sinter=Math.max(GA.sinter||0,ter*.52);GA.rock=Math.max(GA.rock||0,rock);GA.vent=Math.max(GA.vent||0,sulf*.85);
+  GA.r=c.r;GA.g=c.g;GA.b=c.b;GA.grass=Math.max(GA.grass||0,turf);GA.sand=Math.max(GA.sand||0,beach);},
+ layers:[['litter','0.45'],['grass','grass*0.92','mix(vec3(1.0),base*3.1,0.38)','turf'],
+  ['moss','grass*smoothstep(0.03,0.09,heat)*(1.0-smoothstep(0.2,0.32,heat))*0.85'],['rock','rock'],['sand','sand','vec3(2.4,1.22,0.44)+base*3.4','bead sand'],
+  ['sinter','dead*0.75','vec3(0.86,0.84,0.80)','dead sinter'],['sinter','sin_','mix(vec3(0.84,0.82,0.78),vec3(1.04,1.01,0.96),_sk)'],
+  ['clay','acid*0.9','mix(vec3(1.0),base*1.45,0.62)'],['mud','mud*0.95']],
+ mats:'vec3 c=vec3(0.54,0.18,0.07);c=mix(c,vec3(0.92,0.38,0.07),smoothstep(0.08,0.19,h));c=mix(c,vec3(0.98,0.64,0.09),smoothstep(0.22,0.34,h));c=mix(c,vec3(0.95,0.84,0.18),smoothstep(0.37,0.46,h));c=mix(c,vec3(0.26,0.82,0.52),smoothstep(0.48,0.54,h));c=mix(c,vec3(0.18,0.80,0.86),smoothstep(0.54,0.59,h));return pow(c,vec3(2.2));'};

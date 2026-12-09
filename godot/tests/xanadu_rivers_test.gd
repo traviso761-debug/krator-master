@@ -208,12 +208,12 @@ func _process(_dt: float) -> bool:
 	for k in 12:
 		var q := s0 + Vector2(cos(TAU * k / 12.0), sin(TAU * k / 12.0)) * 25.0
 		var lq: Dictionary = region.call("lake_at", q.x, q.y)
-		if not lq.is_empty() and str(lq["id"]).begins_with("xd.lake.333.") and float(region.call("height_at", q.x, q.y)) < float(lq["level"]):
+		if not lq.is_empty() and _is_erehwon(lq) and float(region.call("height_at", q.x, q.y)) < float(lq["level"]):
 			wet_ring += 1
 	var l0: Dictionary = region.call("lake_at", s0.x, s0.y)
-	ok("the Ālph's source lies in Lake Erehwon's water (and 25 m round it: %d of 12)" % wet_ring, not l0.is_empty() and str(l0["id"]).begins_with("xd.lake.333.")
+	ok("the Ālph's source lies in Lake Erehwon's water (and 25 m round it: %d of 12)" % wet_ring, not l0.is_empty() and _is_erehwon(l0)
 		and float(region.call("height_at", s0.x, s0.y)) < float(l0["level"]) and wet_ring >= 10, "at (%.0f, %.0f)" % [s0.x, s0.y])
-	var land := Vector2(4746.0, -1726.0) + Vector2(300.0, 0.0)
+	var land := Vector2(5757.0, -1561.0) + Vector2(300.0, 0.0)     # the bake's start in the 1:20 world (1:30: 4746, -1726)
 	var ll: Dictionary = region.call("lake_at", land.x, land.y)
 	ok("  negative: 300 m east of the bake's start is dry ground (the check tells water from land)", ll.is_empty() or float(region.call("height_at", land.x, land.y)) >= float(ll["level"]))
 	ok("the backwater (a channel under the level of the lake it enters) reaches at most %.0f m up a river (longest %.0f m)" % [BACKWATER_MAX,
@@ -226,3 +226,8 @@ func _process(_dt: float) -> bool:
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
+
+
+## a row of Lake Erehwon (its id changes with the bake's scale: xd.lake.333 at 1:30, 478 at 1:20): a model lake at its level
+func _is_erehwon(l: Dictionary) -> bool:
+	return not l.is_empty() and str(l["id"]).begins_with("xd.lake.") and absf(float(l["level"]) + 520.0) < 0.1

@@ -1,0 +1,30 @@
+{
+ "name": "Station 2, the Climax Grove (climaxgrove): merging thermal fault-discs forming a cathedral organ-hearth forest, obsidian-pancake coulee ridges, boiling solfatara pools, and a dormant sinter cone in rings of opalized bobby-sock ghost stalks",
+ "site": [
+  836,
+  1388
+ ],
+ "base": "field",
+ "tex": [
+  "st.cushion"
+ ],
+ "core": {
+  "39-core-lean.js": "core/biome/39-core-lean.js",
+  "47-core-therm.js": "core/terrain/47-core-therm.js"
+ },
+ "kin": {
+  "hearths": [
+   [
+    "src/50-biome-hearths-species.js",
+    "src/55-biome-hearths-place.js"
+   ],
+   "HEARTH",
+   []
+  ]
+ },
+ "fx": [
+  "89-atmos-fx-smokegroups.js",
+  "89-atmos-fx-snowcover.js",
+  "89-atmos-fx-katabatic.js"
+ ]
+}

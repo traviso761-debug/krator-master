@@ -9851,6 +9851,25 @@
   {
     "biome": "godshearth",
     "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
+    "key": "bobbysock",
+    "name": "Opalized bobby-sock stalk",
+    "harvest": {
+      "wood": "silicified chimes; pipes",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rings like porcelain when struck; marks centuries of shifting vent plumbing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
     "key": "calderagentian",
     "name": "Prism gentian",
     "harvest": {
@@ -9865,6 +9884,25 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
+    "key": "calderahearth",
+    "name": "Caldera climax hearth",
+    "harvest": {
+      "wood": "heat-pipe tubes (fallen)",
+      "edible": "['hearth wax']",
+      "medicinal": true,
+      "notes": "The climax caldera form Dalab genepriests cross the rim to study.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -10049,6 +10087,25 @@
     "misc_domains": [
       "dyes_pigments"
     ]
+  },
+  {
+    "biome": "godshearth",
+    "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
+    "key": "siphonorgan",
+    "name": "Cathedral organ-hearth",
+    "harvest": {
+      "wood": "great siphon pipes (fallen)",
+      "edible": "['amber hearth wax']",
+      "medicinal": true,
+      "notes": "Multi-pipe veteran elders over deep ring-fracture heat junctions.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "godshearth",

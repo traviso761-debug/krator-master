@@ -64,6 +64,35 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 
 ## Settled
 
+- **The world is drawn at 1:20** (the owner, 2026-12-08, on the 1:30 and 1:20 shots side by side from Erehwon, Qiblai,
+  Theodiga and Abora, `xs01-shots/scale/pairs`: "let's do things in 1:20"). `world_map.K` is 20 and every bake takes it.
+  The hand-placed points in the scene frame (Lake Theodiga, the fill and meander boxes, the dam's axis) were carried
+  from 1:30 through the real ground. Not changed here: the sim's `travel.compress` (still 30;
+  `core/simulation/params/test-params.js` holds the owner's pace band, which 1:20 misses at one pace: 14 real min a
+  55 km gap) is the Sim master's to re-pick. The 1:30 bake is kept beside it (`--k=30 --out=xanadu-drawn-k30`).
+- **Lake Erehwon's south rim** (the owner, 2026-12-08: "taller perpendicular ridges rising toward a parallel one
+  forming the south caldera rim"): `bake_drawn_ground.py` `_south_rim` raises spurs every 850 m of shoreline, each running
+  straight out from the water, rising to a crest about 2.6 km back, and fades them out round Erehwon's seat, rivers, ponds
+  and trails over wide eases. A first pass took the spurs from the rim valleys' cut; those cuts are bowls, and on the
+  shaded map the spurs came out as round pockmarks, with grooves where the fades were narrow.
+- **God's Hearth in the open world** (the owner, 2026-12-09: "gods hearth once we have xanadu rebaked"; on Opal Valley's
+  pattern, `godot/BIOME_OPENWORLD_HANDOFF.md`): its mask baked by `bake_biome_mask.py` (`godshearth.{json,png}`, 1:20).
+  - `godot/xanadu/xa_godshearth.gd`: the mask, a 400 m dithered border, and the soil's heat (the floor's fissures plus each
+    hot pool the stations place), which sets the trees: none over 62 C, the climax hearths from 26 C, the ghost fringe from
+    10 C, Xanadu's own on the cool rim. Its prototypes are the station's own (`gh_hearth_flora.gd`), hooked into
+    `xa_flora.gd` as Opal's are.
+  - `godot/xanadu/xa_godshearth_sites.gd`: each of the five stations built by its own builder, `gh_station_look.gd
+    apply_station`, in place on the drawn ground through a sampler on the region (rule 8). Its pools are not dug: the
+    station seats its discs and aprons on the ground it reads. `--no-gh` leaves it out.
+  - `godot/tests/xanadu_godshearth_test.gd` 18/18, each check with a negative. RTX shots in the coordinator's notes,
+    `xs01-shots/k20/gh-*.png`.
+  - Five stations' hearth trees, each its own node with the bark and foliage shaders' instance uniform, overflowed the
+    global shader variables' buffer: `project.godot` now holds 262144 slots (4x the default).
+- **The runtime's cuts against the baked trails and places** (found when the 1:20 corridor first laid trails): the
+  Theodiga fill keeps 150 to 400 m off every recorded place; a corridor trail rides up where the run time raised the
+  ground over it (`xanadu_open.gd _build_trails`); a river's carved bed wins under a trail's bench (it fords).
+- **The Opal glacier cave's colliders**: the station's builder makes trimesh ones; `xa_opal_sites.gd` replaces them
+  with convex decompositions (walking into the cave on them is not checked yet).
 - **The compressed ground and Abora's lens** (the owner, 2026-12-04, relayed by the coordinator: "Abora looks good, we
   can proceed to next step of terrain build", judged on `far-abora-k30L95k4-eye-nozigzag.png`, commit 789996fba).
   - The overland ground is drawn at 1:30 under height version c. Each town's footprint stays 1:1 and rides with its seat
