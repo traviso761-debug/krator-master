@@ -2,18 +2,20 @@
 name: godot-worldbuilding
 description: >-
   Workflow, architecture patterns, and bug-prevention runbook for building Godot-native
-  Krator settlements, porting and fixing Three.js building kits/vehicles to Godot 4.7.2,
+  Krator settlements, Biome Testbed & natural-world biome punch-ups (godot/biome_testbed.*,
+  godot/<biome>/), porting and fixing Three.js building kits/vehicles to Godot 4.7.2,
   authoring Longsong-grade PBR interiors, canonical Krator script signage, real-time
-  fountains, and telescopic sky/planet shaders. Activate whenever working on godot/ scenes,
-  godot/skywatch/, godot/kits_inspector.*, tools/kit_pack.py, or fixing roof rotations,
-  Z-fighting, gaps, walker collisions, interiors, or sky shaders in Godot.
+  fountains, sky-coupled zero-night-glow atmosphere, and telescopic sky/planet shaders.
+  Activate whenever working on godot/ scenes, godot/biome_testbed.*, godot/skywatch/,
+  godot/kits_inspector.*, tools/kit_pack.py, or fixing roof rotations, Z-fighting, gaps,
+  walker collisions, floating flora/boulders, day/night fog haze, interiors, or sky shaders in Godot.
 ---
 
 # Godot 4.7.2 Worldbuilding & Kit Porting
 
-This skill distills the hybrid workflow and failure catalog from porting all 75 Krator building kits, universal `core/water` fountains, the 10 vehicle/object collections, and the Godot-native **Skywatch** settlement (`godot/skywatch/`).
+This skill distills the hybrid workflow and failure catalog from porting all 75 Krator building kits, universal `core/water` fountains, the 10 vehicle/object collections, the 25-biome Godot Biome Testbed, and the Godot-native **Skywatch** settlement (`godot/skywatch/`).
 
-Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugging geometry, roof helpers, UVs, colliders, or sky shaders — every recurring trap and its exact formula is documented there.
+Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugging geometry, roof helpers, UVs, colliders, or sky shaders — every recurring trap and its exact formula is documented there. When sealing JS kits to `.glb`, debugging missing walls/doors/PBR maps, or wiring modular showcases, also read [references/modular-kits-and-sealing.md](./references/modular-kits-and-sealing.md). For Godot Biome Testbed and natural-world passes (`godot/biome_testbed.gd`, `godot/<biome>/`, 5-stage flora, geology/glacier landforms, sky-coupled day/night haze, and terrain seating), read [references/biomes-flora-and-atmosphere.md](./references/biomes-flora-and-atmosphere.md); when deploying biomes onto continuous floating-origin sphere maps (`xanadu_open.gd`), also activate `open-world-deployment`.
 
 ## 1. Choosing the Right Architecture
 
@@ -55,3 +57,4 @@ Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugg
 - [ ] **Interiors & Signage**: `1:1` world-metre triplanar masonry (`~1.92 m` brick), Longsong `books.*` & articulated furniture, object-UV swinging doors, and canonical `lore/tongues-of-krator.html` plaques (`0` English `Label3D`s) ([pitfalls.md §5–7](./references/pitfalls.md)).
 - [ ] **Tectonics, Sightlines & Sky**: Broad natural bedrock mesas instead of overhanging "cake-stand" slabs, gravity-fed springs + `core/water` fountains, tall dome tambours visible from steep ground angles, and windup-free 32-bit quintic sky shaders ([pitfalls.md §8–12](./references/pitfalls.md)).
 - [ ] **Tests, Perf & Sims**: Headless GUI tests set `content_scale_size` and `push_input`; character pieces and kit packs are linked in (or figure tests only skip); per-part script ms, not fps, judge a perf change; figures are posed once per frame; sim clocks, cart timers and vehicle spacing follow [pitfalls.md §22–27](./references/pitfalls.md).
+- [ ] **Biomes, 5-Stage Flora & Zero-Glow Night Sky**: `volumetric_fog_emission_energy == 0.0` at all hours; all 5 growth stages (`seedling`..`veteran`) built from curved alpha-scissored leaf-spray cards (`0` spherical bubble crowns, `0` detached streamers); 8-point perimeter slope plinths & dry-shore checks (`terrain_h > water_h + 0.6 m`); 3-tier Near/Mid/Far rock/glacier LOD ([biomes-flora-and-atmosphere.md](./references/biomes-flora-and-atmosphere.md)).
