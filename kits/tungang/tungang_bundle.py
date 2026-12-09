@@ -101,11 +101,20 @@ def safe(js):
     return js.replace('</script', '<\\/script').replace('<script', '<\\x73cript')
 
 
-def files():
+def files(modular=False):
     """the closure's files in the page's filename order (a name sorts where the kit's build.py sorts it)"""
     fs = {f: os.path.join(ROOT, 'core', 'engine', f) for f in ENGINE}
     fs.update({f: os.path.join(ROOT, *d.split('/'), f) for d, f in CORE})
     fs.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit() and f.endswith('.js') and f not in KIT_SKIP})
+    if modular:
+        fs['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        fs['20-modhouse-donors.js'] = os.path.join(ROOT, 'core', 'modhouse', '20-modhouse-donors.js')
+        opt_dir = os.path.join(HERE, 'opt')
+        if os.path.isdir(opt_dir):
+            for mf in ('51m-fg-mod-record.js', '51n-fg-mod-parts.js', '51p-fg-mod-houses.js'):
+                mp = os.path.join(opt_dir, mf)
+                if os.path.isfile(mp):
+                    fs[mf] = mp
     return fs
 
 
@@ -167,14 +176,14 @@ TG.res={ORE:RES_ORE,source:resSource,rate:resRate,
 '''
 
 
-def bundle(tex=True, with_files=False, furniture=False, side=None, res=False, cultures=None, furniture_tex=False):
+def bundle(tex=True, with_files=False, furniture=False, side=None, res=False, cultures=None, furniture_tex=False, modular=False):
     """furniture=True seals the catalog's fellgang, generic and generic-goods pieces in (about 0.4 MB more: README.md, "For
     another world"), so TG.fg.draw furnishes what it draws; off by default. res=True seals the Resources kit's ore rule and
     node defs in (kits/resources/src, read in place: about 40 KB) as TG.res; off by default, so the bundle is as before.
     cultures: the catalog cultures sealed in with the furniture (default FURN_CULTURES; a Tungang hold passes
     ['tungang', 'generic', 'generic-goods'] for TG.tg.draw). furniture_tex=True: the catalog's library detail maps with
     the furniture (Loj Twenny; off by default, byte for byte)"""
-    fs = files()
+    fs = files(modular=modular)
     names = sorted(list(fs) + ['26-matlib-pack.js'])
     body = ''
     for n in names:

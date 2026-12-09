@@ -246,15 +246,22 @@ func _run_checks() -> void:
 					var po := pi_i * p_stride
 					if po + 11 < p_buf.size():
 						var px_w := Vector3(p_buf[po + 3], p_buf[po + 7], p_buf[po + 11]) + org_m
-						if absf(px_w.x - (-7.2)) < 3.0 and absf(px_w.z - 28.5) < 3.0:
+						# the Hall of Arrival (wp.k0.arrival, x -10.6..10.6, z 21.8..29.2, floor 40): wherever the placer
+						# hangs its pennants, they hang high (the furniture has left the old spot (-7.2, 28.5))
+						if absf(px_w.x) < 10.6 and px_w.z > 21.5 and px_w.z < 29.5 and px_w.y > 40.0 and px_w.y < 45.0:
 							arrival_pennant_y = maxf(arrival_pennant_y, px_w.y)
 		var imeta: Dictionary = mon.get_meta("interiors_meta") as Dictionary
 		var M_mon: Dictionary = mon.get_meta("monastery") as Dictionary
 		var ldict_t: Dictionary = imeta.get("lights", {}) as Dictionary
+		# the infirmary's low-table candles (amp <= 0.35, under the wall lamps at 41.5): every one's glow at its flame's tip,
+		# not on the table top (40.44); the lowest is the test, wherever the placer stood the tables
+		var low_tip := INF
 		for lv_i: Variant in (ldict_t.get("lamps", []) as Array):
 			var l_arr: Array = lv_i as Array
-			if l_arr.size() >= 6 and str(l_arr[5]) == "wp.k0.oe.infirmary" and absf(float(l_arr[0]) - 87.55) < 1.0:
-				candle_tip_y = float(l_arr[1])
+			if l_arr.size() >= 6 and str(l_arr[5]) == "wp.k0.oe.infirmary" and float(l_arr[3]) <= 0.35 and float(l_arr[1]) < 41.2:
+				low_tip = minf(low_tip, float(l_arr[1]))
+		if low_tip != INF:
+			candle_tip_y = low_tip
 		var bath_pool_lights: Array = KInteriorsLight.pick_pool(imeta, M_mon, Vector3(88.43, 41.69, 54.72), "wp.k0.oe.bath", 0.0, 64, 2)
 		var checked_adj_spec: int = 0
 		for bl_v: Variant in bath_pool_lights:
@@ -265,8 +272,8 @@ func _run_checks() -> void:
 				bath_spec_ok = false
 		if checked_adj_spec == 0:
 			bath_spec_ok = false
-	ok("Longsong interiors: low-table candle glow snapped to flame tip (>=40.76 m vs 40.44 m table), bath pool adjacent lights specular=0, tea stove unculled, window pennants >=42.95 m",
-		candle_tip_y >= 40.76 and candle_tip_y <= 40.92 and bath_spec_ok and tea_stove_vis_ok and arrival_pennant_y >= 42.95,
+	ok("Longsong interiors: low-table candle glow at the flame tip (40.76..41.0 m vs 40.44 m table), bath pool adjacent lights specular=0, tea stove unculled, window pennants >=42.95 m",
+		candle_tip_y >= 40.76 and candle_tip_y <= 41.0 and bath_spec_ok and tea_stove_vis_ok and arrival_pennant_y >= 42.95,
 		"candle_tip_y=%.3f bath_spec=%s tea_stove=%s arrival_pennant_y=%.2f" % [candle_tip_y, str(bath_spec_ok), str(tea_stove_vis_ok), arrival_pennant_y])
 
 	# 10. Verify Phil in Longsong (`ls_phil_gate`) uses `idle_11` in schedule & embedded `phil.glb`

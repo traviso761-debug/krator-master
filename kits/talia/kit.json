@@ -1,29 +1,64 @@
 {
  "targets": {
-  "kit": "talia.html"
+  "kit": "talia.html",
+  "keepwell": "keepwell.html"
  },
  "interiors": [
-  "kit"
+  "kit",
+  "keepwell"
  ],
  "core": {
   "kit": [
    "furnish",
    "export"
+  ],
+  "keepwell": [
+   "hall"
   ]
  },
  "deterministic": [
+  "10-core-modhouse.js",
+  "11-modhouse-seed.js",
+  "20-modhouse-donors.js",
   "69t-tal-mat.js",
   "69u-tal-helpers.js",
+  "88g-iziz-graft-draw.js",
+  "88p-tal-mod-record.js",
+  "88q-tal-mod-parts.js",
   "88yt-tal-matlib.js",
   "94-city-export.js",
+  "96m-modhouse-host.js",
   "44-core-stage.js",
-  "20-core-walk.js"
+  "20-core-walk.js",
+  "87kw-kw-plan.js",
+  "10-core-hall.js",
+  "20-core-hall-plan.js",
+  "30-core-hall-layout.js",
+  "40-core-hall-spec.js",
+  "50-core-hall-town.js",
+  "60-core-hall-chapter.js",
+  "70-core-hall-chapter-plan.js",
+  "80-core-hall-chapter-draw.js",
+  "94h-vnh-hall-furnish.js"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
+  "core/modhouse/host/11-modhouse-seed.js",
+  "core/modhouse/20-modhouse-donors.js",
+  "kits/iziz-vernacular/extra/88g-iziz-graft-draw.js",
+  "kits/talia/extra/88p-tal-mod-record.js",
+  "kits/talia/extra/88q-tal-mod-parts.js",
+  "kits/talia/extra/88r-tal-mod-houses.js",
+  "core/modhouse/host/96m-modhouse-host.js",
   "settlements/iziz/targets/city/94-city-export.js",
   "core/biome/44-core-stage.js"
  ],
  "pack": "talia",
+ "targetFurniture": {
+  "keepwell": [
+   "oidong"
+  ]
+ },
  "furniture": [
   "iziz",
   "talia",
@@ -35,5 +70,12 @@
  "interiorSets": [
   "iziz",
   "talia"
- ]
+ ],
+ "targetExternal": {
+  "keepwell": [
+   "kits/iziz-vernacular/extra/87ha-vnh-hall-draw.js",
+   "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js",
+   "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js"
+  ]
+ }
 }

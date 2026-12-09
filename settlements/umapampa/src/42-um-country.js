@@ -373,7 +373,7 @@ var UM_COUNTRY = (function () {
       };
       const nearStream = (x, z, minD) => (o.streams || []).some(S => (S.pts || []).some(p => hypot(x - p[0], z - p[1]) < minD));
       const nearMaidanStruct = (x, z, minD) => (o.maidan || []).some(m => hypot(x - m.x, z - m.z) < minD) ||
-        (o.fixed || []).some(f => hypot(x - f.x, z - f.z) < Math.max(f.hx || 8, f.hz || 8) + minD);
+        (o.fixed || []).some(f => hypot(x - f.x, z - f.z) < Math.max((f.hx == null ? 8 : f.hx), (f.hz == null ? 8 : f.hz)) + minD);
       const okMaidanGround = (x, z) =>
         !inPoly(o.zone, x, z) &&
         !lakeAt(x, z) &&

@@ -404,6 +404,12 @@ func _run() -> void:
 				["30_ls_great_assembly_hall_stage7.png", 0.95, Vector3(-0.18, -0.76, 0.62), "wp.assembly", Vector3(-3.0, 43.4, 68.4), Vector3(1.0, 42.2, 88.0), false],
 				["31_ls_archive_stacks_shadowed_lamps.png", 0.12, Vector3(-0.72, -0.18, 0.67), "rp.k2.stacks-peoples", Vector3(-13.2, 51.6, 97.2), Vector3(-48.52, 49.8, 136.53), false],
 				["32_ls_slow_water_corner_ao.png", 1.0, Vector3(0.22, -0.78, 0.58), "ward.hall-of-forms.slow-water", Vector3(32.8, -2.3, -95.2), Vector3(35.9, -3.0, -88.0), false],
+				# the Assembly drum over the hall (2026-12-06): the owner's eye (it was 18 m of empty drum), the thangka hall, the
+				# reading room at each ring of round windows
+				["33_ls_drum_owner_eye.png", 0.95, Vector3(-0.18, -0.76, 0.62), "wp.assembly.top", Vector3(2.63, 64.16, 68.06), Vector3(-6.27, 40.86, 111.65), false],
+				["34_ls_drum_thangka_hall.png", 0.95, Vector3(-0.18, -0.76, 0.62), "wp.assembly.upper", Vector3(-3.0, 52.2, 68.54), Vector3(2.0, 51.2, 89.0), false],
+				["35_ls_drum_reading_room_lower_windows.png", 0.95, Vector3(-0.18, -0.76, 0.62), "wp.assembly.top", Vector3(-3.0, 59.9, 75.0), Vector3(12.0, 60.0, 83.0), false],
+				["36_ls_drum_reading_room_upper_windows.png", 0.95, Vector3(-0.18, -0.76, 0.62), "wp.assembly.top", Vector3(2.0, 63.4, 74.0), Vector3(-12.5, 64.4, 82.0), false],
 			]
 			for sp in shot_specs:
 				var fn := shots_dir.path_join(str(sp[0]))

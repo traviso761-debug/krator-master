@@ -109,7 +109,7 @@ function buildXaKilnYard(G,o){reseed(34601+(o.v|0));const V=xV(o),earth=xC(xPick
  xwHeap(-9.6,1.4,1.3,1.1,.7,xC(0x9a7656),4);xwHeap(-9,7.2,1.9,1.5,.75,fired.clone().multiplyScalar(.8),10);
  for(let k=0;k<12;k++)kput('xPaint',[-9+rr(-2.4,2.4),.03,7.2+rr(-1.9,1.9)],qEuler(rr(-.4,.4),rng()*3,0),[rr(.12,.3),.03,rr(.1,.22)],fired.clone().multiplyScalar(rr(.7,1.05)));
  for(let k=0;k<3;k++)vPst('vClayPot',-1+k*.8,0,-3.8,.32,.75,fired.clone().multiplyScalar(.9));
- xnFolk(0,0,1,3,5);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_kiln_yard',name:'Kiln yard (the potters\')',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:24,d:20,h:5,fw:22,fd:18,nv:3,build:buildXaKilnYard});
 
 /* ---------------------------------------------------------------- the dye works: 26 x 22, the store at the back west, the lines in front */
@@ -140,7 +140,7 @@ function buildXaDyeWorks(G,o){reseed(34611+(o.v|0));const V=xV(o),earth=xC(xPick
  vnSacks(-9,0,-2.4,5);for(let k=0;k<4;k++)vPst('vClayPot',-11.5+k*.75,0,-2.6,.25,.6,xC(0xb08a6a));
  /* the wash channel along the front, the spent dye going out with it */
  vB('xWaterB',0,0,10.2,24,.12,.8,0,xC(V===1?0x3a5a7a:0x5a6a7a));for(const s of[-1,1])vB('vStone',0,0,10.2+s*.52,24,.25,.24,0,stone);
- xnFolk(2,0,4,4,6);}
+ xnSkipRng((4)*4);}
 XA.def({key:'xa_dye_works',name:'Dye works',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:26,d:22,h:8,fw:24,fd:20,nv:3,build:buildXaDyeWorks});
 
 /* ---------------------------------------------------------------- the loom house: 32 x 16, the hall on z = -2, its portico to +z */
@@ -163,7 +163,7 @@ function buildXaLoomHouse(G,o){reseed(34621+(o.v|0));const V=xV(o),stone=xC(xPic
  for(const x of[9,15])vPst('vPost',x,0,7.2,.06,2.2,timD);xwLine([9,2.15,7.2],[15,2.15,7.2],.02,xC(0xb8a888));
  for(let i=0;i<10;i++)kput('vCloth',[9.4+i*.58,1.8,7.2],null,[.22,.6,1],xC(xPick(XPAL.cloth)));
  for(let i=0;i<4;i++)vB('vClothB',-14+i*1.15,0,5.6,1.0,.8,1.0,0,xC(xPick([0xe8e0cc,0xd8ccb0,0xc8b898])));
- xnFolk(0,0,6.6,4,6);}
+ xnSkipRng((4)*4);}
 XA.def({key:'xa_loom_house',name:'Loom house',family:'Works',tags:{type:['industry'],wealth:'middle',lit:false},w:32,d:16,h:8,fw:29,fd:11,nv:2,build:buildXaLoomHouse});
 
 /* ---------------------------------------------------------------- the saffron house: 14 x 13, the loft over the sorting floor */
@@ -187,7 +187,7 @@ function buildXaSaffronHouse(G,o){reseed(34631+(o.v|0));const V=xV(o),stone=xC(x
  for(const x of[-3,0,3]){xwTable(x,4.6,2.2,1.0,.8,0,timD);for(let n=0;n<7;n++)kput('xPaintBall',[x+rr(-.8,.8),.84,4.6+rr(-.3,.3)],null,[.12,.07,.12],xC(xPick(crocus)));vB('xPaint',x+.6,.8,4.6,.6,.03,.5,0,red);}
  for(let n=0;n<4;n++){const z=3.4+n*.75;vPst('vBarrel',-6.2,0,z,.3,.5,wicker);kput('xPaintBall',[-6.2,.52,z],null,[.27,.12,.27],xC(xPick(crocus)));}
  vPst('vClayPot',5.0,0,5.6,.3,.45,xC(0x6a5040));vBall('vEmber',5,.48,5.6,.2,null,.08);
- xnFolk(0,0,4.8,3,4);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_saffron_house',name:'Saffron house',family:'Works',tags:{type:['industry','farm'],wealth:'middle',lit:false},w:14,d:13,h:8,fw:13,fd:9,nv:2,build:buildXaSaffronHouse});
 
 /* ---------------------------------------------------------------- the apiary: 18 x 14, the hive wall at the back facing the morning (+z) */
@@ -213,7 +213,7 @@ function buildXaApiary(G,o){reseed(34641+(o.v|0));const V=xV(o),rub=xC(xPick(XPA
  /* the bee pasture: thyme and lavender in low beds; the smoker */
  for(let k=0;k<14;k++)kput('xLeaf',[-5+(k%7)*1.0+rr(-.2,.2),.22,.8+Math.floor(k/7)*1.6+rr(-.2,.2)],null,[.38,.3,.38],xC(xPick([0x8a6aa8,0x7a8a4a,0xe8e0f0,0x9a7ab8])));
  vPst('vClayPot',-3,0,-3.4,.16,.3,xC(0x6a5a48));
- xnFolk(0,0,1.5,2,3);}
+ xnSkipRng((2)*4);}
 XA.def({key:'xa_apiary',name:'Apiary',family:'Works',tags:{type:['farm','industry'],wealth:'poor',lit:false},w:18,d:14,h:4,fw:16,fd:12,nv:2,build:buildXaApiary});
 
 /* ---------------------------------------------------------------- the reeling house (silk): 22 x 16, the shed open to +z */
@@ -245,7 +245,7 @@ function buildXaReelingHouse(G,o){reseed(34651+(o.v|0));const V=xV(o),earth=xC(x
  for(const x of[-6,6])vPst('vPost',x,0,5.2,.06,2.3,timD);xwLine([-6,2.25,5.2],[6,2.25,5.2],.02,xC(0xb8a888));
  for(let k=0;k<16;k++)kput('vCloth',[-5.6+k*.75,1.85,5.2],null,[.2,.75,1],silk.clone().multiplyScalar(rr(.92,1.05)));
  vB('xRubB',6.9,0,-4.3,1.0,5.6,.9,0,brick);
- xnFolk(0,0,0,4,5);}
+ xnSkipRng((4)*4);}
 XA.def({key:'xa_reeling_house',name:'Reeling house (silk)',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:22,d:16,h:6,fw:17,fd:8,nv:2,build:buildXaReelingHouse});
 
 /* ---------------------------------------------------------------- the mat shed and reed racks: 18 x 14, the shed at the back */
@@ -265,7 +265,7 @@ function buildXaMatShed(G,o){reseed(34661+(o.v|0));const V=xV(o),reed=xC(0xb8a86
  /* the stooks along the front, the soaking trough */
  const ns=V===1?6:4;for(let k=0;k<ns;k++)kput('vConeT',[-6+k*12/(ns-1),0,6.3],null,[.5,2.0,.5],reed.clone().multiplyScalar(rr(.9,1.1)));
  vB('vWood',7.6,0,-2.4,1.0,.6,4.2,0,timD);vB('xWaterB',7.6,.45,-2.4,.8,.12,4.0,0,water);kput('vThatchB',[7.6,.55,-2.4],null,[.5,.2,3.6],reedD);
- xnFolk(0,0,-1,3,4);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_mat_shed',name:'Mat shed and reed racks',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:18,d:14,h:4.5,fw:16,fd:12,nv:2,build:buildXaMatShed});
 
 /* ---------------------------------------------------------------- the quarry and the masons' yard: 28 x 26, the face at the back (-z) */
@@ -293,7 +293,7 @@ function buildXaQuarryYard(G,o){reseed(34671+(o.v|0));const V=xV(o),rock=xC(xPic
  /* the tool hut and its water butt */
  const hk=xnWall(11.2,0,1.5,3.6,2.4,3.2,0,rub,'stone');xnFlatRoof(11.2,2.4,1.5,3.6*hk,3.2*hk,0,rub,{parapet:.35});vnDoor(9.4,0,1.5,-Math.PI/2,.9,1.9,'vWood',tim,timD,false);
  vnBarrel(12.4,0,4,.35,.8,tim);
- xnFolk(0,0,3,4,6);}
+ xnSkipRng((4)*4);}
 XA.def({key:'xa_quarry_yard',name:'Quarry and masons\' yard',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:28,d:26,h:9,fw:26,fd:24,nv:2,build:buildXaQuarryYard});
 
 /* ---------------------------------------------------------------- the sulfur works: 28 x 22, the hot spring at the back west */
@@ -319,7 +319,7 @@ function buildXaSulfurWorks(G,o){reseed(34681+(o.v|0));const V=xV(o),sinter=xC(0
  for(const x of[3.2,7.8]){xwTable(x,9.3,3.2,1.0,.8,0,timD);for(let k=0;k<12;k++)vB('xPaint',x-1.3+(k%6)*.52,.8,9.1+Math.floor(k/6)*.42,.36,.12,.26,0,yel.clone().multiplyScalar(rr(.9,1.06)));}
  for(let j=0;j<3;j++)for(let i=0;i<4;i++)for(let r=0;r<3;r++)vB('xPaint',-3.2+i*.4,j*.13,7.6+r*.3,.36,.12,.26,0,yel.clone().multiplyScalar(rr(.88,1.05)));
  vnSacks(-1.2,0,8.6,5);xwHeap(-11,7,1.5,1.2,.7,xC(0x2a2624),5);
- xnFolk(2,0,1.5,3,5);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_sulfur_works',name:'Sulfur works',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:28,d:22,h:6,fw:26,fd:20,nv:2,build:buildXaSulfurWorks});
 
 /* ---------------------------------------------------------------- the customs house: 22 x 18, the house on z = -3; v 0 its quay at +z */
@@ -356,7 +356,7 @@ function buildXaCustomsHouse(G,o){reseed(34691+(o.v|0));const V=xV(o),stone=xC(x
  xnFlagpole(-4,0,4.6,9,xC(XPAL.saffron));
  for(let k=0;k<4;k++)vB('vClothB',-9.4+k*1.15,0,6.4,1.0,.8,1.0,0,xC(xPick([0xc8b898,0xb8a080,0xa89070])));
  vnCrate(-1.5,0,6.6,1.0,.2);vnBarrel(1,0,6.8,.36,.9,xC(0x8a6a48));vnBarrel(1.9,0,6.6,.36,.9,xC(0x8a6a48));
- xnFolk(0,0,5.5,4,6);}
+ xnSkipRng((4)*4);}
 XA.def({key:'xa_customs_house',name:'Customs house',family:'Dockyard',tags:{type:['civic','infrastructure'],wealth:'civic',lit:true},w:22,d:18,h:10,fw:21,fd:12,nv:2,build:buildXaCustomsHouse});
 
 /* ---------------------------------------------------------------- the fishponds: 30 x 26, the bank at the back, the pens out to z = +12.
@@ -391,7 +391,7 @@ function buildXaFishponds(G,o){reseed(34701+(o.v|0));const V=xV(o),rub=xC(xPick(
  for(const x of[1,7])vPst('vPost',x,.6,-10.6,.06,2.2,timD);xwLine([1,2.75,-10.6],[7,2.75,-10.6],.02,xC(0xb8a888));
  for(let k=0;k<6;k++)kput('vCloth',[1.5+k*.95,1.95,-10.6],null,[.9,1.4,1],net);
  vnSacks(-3,.6,-11.2,4);for(let k=0;k<3;k++)vPst('vBarrel',11,.6,-11.6+k*.8,.3,.45,wicker);
- xnFolk(0,.6,-10.5,3,6);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_fishponds',name:'Fishponds',family:'Works',tags:{type:['farm','fishing'],wealth:'poor',lit:false},w:30,d:26,h:4,fw:28,fd:24,nv:2,build:buildXaFishponds});
 
 /* ---------------------------------------------------------------- the slipway: xa_slip's shipyard (88f), on a 24 m lot
@@ -416,7 +416,7 @@ XA.def({key:'xa_fishponds',name:'Fishponds',family:'Works',tags:{type:['farm','f
   vB('vDarkB',-9,-.01,1,1.2,.03,5,0);for(const s of[-1,1]){vB('vWood',-9+s*.75,0,1,.3,.2,5.4,0,timD);vB('vWood',-9,0,1+s*2.65,1.8,.2,.3,0,timD);}
   for(const z of[-.8,2.8])vB('vWood',-9,.2,z,1.6,.5,.25,0,timD);vB('vWood',-9,.7,1,.55,.55,6,0,tim);vB('vIron',-9,-.9,1.6,.04,2.6,.22,0,iron);
   xwHeap(-10.8,3,.8,.7,.25,dust,3);
-  xnFolk(-9,0,-2,2,2);};
+  xnSkipRng((2)*4);};
  XA.def({key:'xa_slipway',baseKey:'xa_slip',name:'Slipway (the shipyard)',family:'Dockyard',tags:{type:['industry'],wealth:'poor',job:'shipwrighting',lit:false},w:24,d:32,h:6,fw:D.fw,fd:D.fd,nv:2,build:buildXaSlipway});}}
 
 /* ---------------------------------------------------------------- the mine head: 22 x 20, the hill at the back, the adit into it */
@@ -447,7 +447,7 @@ function buildXaMineHead(G,o){reseed(34721+(o.v|0));const V=xV(o),rock=xC(xPick(
  xwTable(8.3,7.7,1.8,.7,.8,0,timD);
  if(V===1){for(let k=0;k<9;k++)kput('xPaintBall',[7.6+rr(0,1.4),.83,7.5+rr(0,.4)],null,[.05,.04,.05],xC(xPick([0x7ab8c8,0x9ad0a0,0xd0a0c8,0xe8e0d0])));vB('vWood',9,.8,7.7,.5,.12,.5,0,timD);}
  else{vB('vIron',8.3,.8,7.7,.03,.45,.03,0,iron);vB('vIron',8.3,1.24,7.7,.6,.03,.03,0,iron);for(const s of[-1,1])kput('xDiscG',[8.3+s*.3,1.0,7.7],null,[.12,.02,.12],xC(xPick(XPAL.gold)));}
- xnFolk(0,0,1,3,4);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_mine_head',name:'Mine head',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:22,d:20,h:9,fw:20,fd:18,nv:2,build:buildXaMineHead});
 
 /* ---------------------------------------------------------------- the placer sluice: 12 x 32, the head on the bank at -z, the tail at +z */
@@ -471,7 +471,7 @@ function buildXaPlacerSluice(G,o){reseed(34731+(o.v|0));const V=xV(o),earth=xC(x
  vnBarrel(rx+.7,0,rz-1.6,.35,.8,tim);for(let k=0;k<3;k++)kput('xDisc',[rx-.9,.03,rz+1.2+k*.5],null,[.22,.04,.22],iron);
  /* the diggers' fly: a canvas sheet on four poles by the bank */
  for(const x of[-5,-2])for(const z of[-9.6,-7.2])vPst('vPost',x,0,z,.05,z<-8?1.9:1.3,timD);kput('vTarpB',[-3.5,1.6,-8.4],qEuler(.24,0,0),[3.4,.04,2.6],canvas);
- xnFolk(2,0,0,3,4);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_placer_sluice',name:'Placer sluice',family:'Works',tags:{type:['industry'],wealth:'poor',lit:false},w:12,d:32,h:3,fw:11,fd:30,nv:2,build:buildXaPlacerSluice});
 
 /* ---------------------------------------------------------------- the wayside shrine: 6 x 6, three takes */
@@ -499,7 +499,7 @@ function buildXaWaysideShrine(G,o){reseed(34741+(o.v|0));const V=xV(o)%3,wash=xC
   for(let k=0;k<6;k++)vB('xPaint',-2.4+k*.6,.35,.11,.42,.3,.02,0,xC(xPick([0xf4efe4,0x2a5aa8,0xa8382a])));
   xnShrine(2.0,0,-.4,.5,wash);vB('vStone',2.0,0,.75,1.0,.45,.4,0,stone);lamps(2.0,.45,.75,3);
   vPst('vPost',-2.7,0,-1.6,.05,3.0,timD);vPst('vPost',2.7,0,-1.8,.05,3.0,timD);xwFlags([-2.7,2.9,-1.6],[2.7,2.9,-1.8],12);}
- xnFolk(0,0,2.0,1,.6);}
+ xnSkipRng((1)*4);}
 XA.def({key:'xa_wayside_shrine',name:'Wayside shrine',family:'Sacred',tags:{type:['religious'],wealth:'civic',lit:false},w:6,d:6,h:4,fw:3,fd:3,nv:3,build:buildXaWaysideShrine});
 
 /* ---------------------------------------------------------------- the lacquer workshop: 22 x 18, humid curing chamber + polishing portico */
@@ -573,5 +573,5 @@ function buildXaLacquerWorks(G,o){reseed(34751+(o.v|0));const V=xV(o)%2,wash=xC(
  kput('xBulbG',[6.6,1.86,2.8],null,[.12,.18,.12],gold);
  /* gilded literary cartouche lintel over the curing-chamber doorway */
  vB('xGoldB',-4.2,2.48,-1.06,1.45,.24,.08,0,gold);vB('xPaint',-4.2,2.52,-1.02,1.28,.16,.05,0,lacR);
- xnFolk(1.5,0,3.2,3,5);}
+ xnSkipRng((3)*4);}
 XA.def({key:'xa_lacquer_works',name:'Lacquer workshop',family:'Works',tags:{type:['industry'],wealth:'middle',lit:false},w:22,d:18,h:7.5,fw:20,fd:16,nv:2,build:buildXaLacquerWorks});

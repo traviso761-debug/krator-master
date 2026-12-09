@@ -120,7 +120,7 @@ function buildAncSalvagers(G,o){reseed(7901+(o.v|0));
  vqScales(-9,YB,YZ+7,.2);vqCart(-22,YB,YZ+7,.35,wood,1);vqCart(20,YB,YZ+10,-.5,wood,0);vqCart(-6,YB,z0+4,1.4,wood,2);
  vnWaterButt(hx-1.6,YB,z0+2,.55,1.2);vnCrate(-hx+2,YB,YZ+11,1.0,.3,wood);vnSacks(-hx+3.5,YB,YZ+11,3);
  for(const p of[[-hx+1.6,z1-1.6],[hx-1.6,z1-1.6],[-hx+1.6,z0+1.6],[hx-1.6,z0+1.6],[-9,z1-1.2],[9,z1-1.2]])vnLampPost(p[0],YB,p[1],4.2);
- vnFolk(-2,YZ+2,8,9);vnFolk(0,z1+4,3,3);}
+ }
 
 // ---------------------------------------------------------------- THE MERCENARY GUILD — the Watch
 // The hex police block at repaired decay with its tower, vehicle wing and perimeter wall; the guild's muster yard in
@@ -166,7 +166,7 @@ function buildAncMercenaries(G,o){reseed(7911+(o.v|0));
  // hitching rail and troughs by the gate on the east, a water butt, lamp posts, folk
  vqHitch(hx-8,YB,z1-6,Math.PI/2,10);vqTrough(hx-11,YB,z1-3.2,Math.PI/2);vqTrough(hx-11,YB,z1-9,Math.PI/2);vnWaterButt(hx-2.2,YB,z1-2.2,.55,1.2);
  for(const p of[[-hx+1.8,z1-1.8],[hx-1.8,z1-1.8],[-hx+1.8,z0+1.8],[hx-1.8,z0+1.8],[-20,YZ],[20,YZ]])vnLampPost(p[0],YB,p[1],4.4);
- vnFolk(-4,YZ+4,10,11);vnFolk(4,z0+9,5,4);vnFolk(0,z1+5,3,3);}
+ }
 
 const VTAG_ANC_GUILD={culture:'ancients-reclaimed',wealth:'civic',lit:true,role:'guild'};
 VERN.def({key:'anc_salvagers_guild',name:"Salvagers' Guild (the Reliquary)",family:'ancients-reclaimed',tags:Object.assign({type:['civic','industry']},VTAG_ANC_GUILD),w:174,d:140,h:87,build:buildAncSalvagers});

@@ -176,7 +176,7 @@ function assetFrame(x,z,ry,opt){
     var q=F.p(lx,lz), n=F.dir(nlx,nlz), a=Math.atan2(n[0],n[1]), y0=F.y+(ly||0), ux=Math.cos(a), uz=-Math.sin(a);
     var style=o.style||(w>1.75?'double':'plank'), fam=style==='mat'?'cloth':'plank', c=col!=null?col:PLANKC[3];
     var hinge=o.hinge||(phash(q[0],y0,q[1],3.1)<0.5?'left':'right'), leaves=style==='double'?2:1, sw=o.swing==='out'?-1:1;
-    var rv=kitIndex('rvl','dark'); push('rvl','dark',[q[0]-n[0]*0.12, y0, q[1]-n[1]*0.12, w+0.3, h+0.2, 0.34, a, ROOMC]);   /* the reveal: the room's colour, not a void */
+    var rv=null; if(!o.noReveal){ rv=kitIndex('rvl','dark'); push('rvl','dark',[q[0]-n[0]*0.12, y0, q[1]-n[1]*0.12, w+0.3, h+0.2, 0.34, a, ROOMC]); }   /* the reveal: omitted when hollow */
     var L=[], hz=[q[0]+n[0]*0.04, q[1]+n[1]*0.04];
     function leaf(side, lw){ /* side -1: hinge on the viewer's left, leaf runs +x; +1: hinge right, leaf runs -x */
       var hx=hz[0]+ux*side*w/2, hzz=hz[1]+uz*side*w/2, base=side<0?a:a+Math.PI, k=kitIndex('leaf',fam);

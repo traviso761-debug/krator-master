@@ -4,9 +4,9 @@
 
 The Warden cliff-town kit: the Warden Tribe (the Hall of Heroes' offshoot) on the South Rim's risers. Seven pieces on core/engine: the eight-sided ochre-roofed platform (everyday shingles, civic glazed tile; one or two roofs), the rock-cut chaitya portal and its hall, the alcove pueblo (core/pueblo rooms under an overhang), the cliff kiva (the Hall's round_kiva, kits/kimr/src/45-km-kiva.js read in place), the stilt gallery, the suspension bridge, the counterweight hoist. Verified: build.py, verify.py --assert. Read PLAN.md, README.md
 
-Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
+Docs: `KNOWN_ISSUES.md`, `PLAN-MODULAR-HOUSES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/warden-cliff.html`
+Built output (never open it; edit `src/` and rebuild): `dist/warden-cliff-modular.html`, `dist/warden-cliff.html`
 
 Build: `cd kits/warden-cliff && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.

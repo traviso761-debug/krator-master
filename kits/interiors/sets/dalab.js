@@ -21,7 +21,7 @@
 
   if (!IX.CULTURE_FAMILY.dalab) IX.CULTURE_FAMILY.dalab = ['generic', 'scrap'];
 
-  /* Custom room kind for Dalab's Scribes' Hall, Halls of Reformation, and sacred prompt chambers */
+  /* Custom room kinds for Dalab's Scribes' Hall, Halls of Reformation, Flesh-shapers, Biogel Vats, Cryo-sanctums, Giant Hormone Dispensaries & Court of Return */
   if (!IX.PROGRAMS.dalab_prompt) {
     IX.KIND_ALIAS.dalab_prompt = ['shrine', 'study', 'hall'];
     IX.KIND_WEIGHT.dalab_prompt = 1.6;
@@ -39,14 +39,97 @@
       extra: 6
     };
   }
+  if (!IX.PROGRAMS.dalab_flesh_clinic) {
+    IX.KIND_ALIAS.dalab_flesh_clinic = ['dalab_prompt', 'lab', 'workshop', 'temple'];
+    IX.KIND_WEIGHT.dalab_flesh_clinic = 1.8;
+    IX.PROGRAMS.dalab_flesh_clinic = {
+      require: [
+        { need: 'grafting surgical table', types: ['table'], roles: ['surgery'], n: 1 },
+        { need: 'reformation couch', types: ['workstation'], roles: ['reformation'], n: 1 },
+        { need: 'seats', types: IX.SEAT_TYPES, n: 2 }
+      ],
+      optional: [
+        { types: ['workstation'], max: 1 },
+        { types: ['shelf', 'storage', 'desk'], max: 2 },
+        { types: ['lamp', 'banner'], max: 2 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 7
+    };
+  }
+  if (!IX.PROGRAMS.dalab_vat_hall) {
+    IX.KIND_ALIAS.dalab_vat_hall = ['workshop', 'lab', 'store'];
+    IX.KIND_WEIGHT.dalab_vat_hall = 1.6;
+    IX.PROGRAMS.dalab_vat_hall = {
+      require: [
+        { need: 'biogel culture vats', types: ['workstation'], roles: ['vat'], n: 2 }
+      ],
+      optional: [
+        { types: ['workstation'], max: 2 },
+        { types: ['table', 'counter'], max: 1 },
+        { types: ['storage', 'vessel', 'shelf'], max: 3 },
+        { types: ['lamp', 'chair'], max: 2 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 7
+    };
+  }
+  if (!IX.PROGRAMS.dalab_cryo) {
+    IX.KIND_ALIAS.dalab_cryo = ['dalab_prompt', 'shrine', 'temple', 'lab'];
+    IX.KIND_WEIGHT.dalab_cryo = 1.8;
+    IX.PROGRAMS.dalab_cryo = {
+      require: [
+        { need: 'cryo dewar cradle', types: ['shrine'], roles: ['cryo'], n: 3 },
+        { need: 'cabinet bank', types: ['shrine'], n: 2 },
+        { need: 'examination stone table', types: ['table'], n: 2 },
+        { need: 'seats', types: IX.SEAT_TYPES, n: 2 }
+      ],
+      optional: [
+        { types: ['workstation', 'desk'], max: 2 },
+        { types: ['lamp', 'banner', 'monument'], max: 4 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 8
+    };
+  }
+  if (!IX.PROGRAMS.dalab_hormone) {
+    IX.KIND_ALIAS.dalab_hormone = ['study', 'barracks', 'hall'];
+    IX.KIND_WEIGHT.dalab_hormone = 1.5;
+    IX.PROGRAMS.dalab_hormone = {
+      require: [
+        { need: 'hormone ration dispensary', types: ['table'], roles: ['hormone'], n: 1 },
+        { need: 'storage or shelf', types: ['storage', 'shelf'], n: 1 }
+      ],
+      optional: [
+        { types: IX.SEAT_TYPES, max: 2 },
+        { types: ['lamp', 'vessel'], max: 2 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 6
+    };
+  }
+  if (!IX.PROGRAMS.dalab_tholos) {
+    IX.KIND_ALIAS.dalab_tholos = ['shrine', 'temple', 'hall'];
+    IX.KIND_WEIGHT.dalab_tholos = 1.7;
+    IX.PROGRAMS.dalab_tholos = {
+      require: [
+        { need: 'Thracian kline of Return', types: ['table'], roles: ['bier'], n: 1 },
+        { need: 'sacred light or stele', types: ['lamp', 'monument', 'banner'], n: 2 }
+      ],
+      optional: [
+        { types: ['vessel', 'chair'], max: 2 }
+      ],
+      extra: 7
+    };
+  }
 
   /* Round drum room with inner radius r - wall, door at builder angle `a` (0 = +z, +a toward +x) */
   function drumRoom(id, kind, cx, cz, r, y, h, doorA, doorW, o) {
-    const ri = r3(r - 0.32);
+    const ri = r3(r - 0.32), n = r >= 10 ? 24 : 16;
     const sx = Math.sin(doorA || 0), cz0 = Math.cos(doorA || 0);
     return Object.assign({
       id: id, kind: kind,
-      poly: circle(ri, 12, cx, cz),
+      poly: circle(ri, n, cx, cz),
       y: r3(y), h: h,
       doors: [{ at: [r3(cx + sx * ri), r3(cz + cz0 * ri)], w: doorW || 1.0, swing: 'none' }]
     }, o || {});
@@ -110,8 +193,8 @@
   add({
     key: 'dalab_noble_c', name: 'Earth-walled manor', wealth: NOBLE, types: SF, lot: [30, 28],
     bodies: [{
-      id: 'manor_hall', poly: rect(13, 8, 0, -4.8), y: 0.7, levels: [{ h: 3.8 }], wall: 0.32, roof: 'gable', pitch: pt(0.75),
-      doors: [{ at: [0, -0.8], w: 1.4 }], program: ['living', 'bedroom', 'study']
+      id: 'manor_hall', poly: rect(12.8, 7.8, 0, -4.8), y: 0.7, inset: true, levels: [{ h: 4.2 }], wall: 0.32, roof: 'gable', pitch: pt(0.75),
+      doors: [{ at: [0, -0.9], w: 1.4 }], program: ['living', 'bedroom', 'study']
     }],
     rooms: [drumRoom('tower', 'bedroom', 8.8, 1.5, 2.8, 0, 3.6, Math.PI * 0.5 + 0.9, 1.0)],
     note: 'timber-and-stone noble hall at the back of the compound and the stone drum tower on +x'
@@ -129,38 +212,36 @@
   add({
     key: 'dalab_warehouse', name: 'Warehouse', wealth: MID, types: ['industry'], lot: [28, 20],
     bodies: [{
-      id: 'warehouse', poly: rect(20.6, 9.4), y: 0.4, levels: [{ h: 4.2 }], wall: 0.45, roof: 'gable', pitch: pt(0.64),
-      doors: [{ at: [0, 4.7], w: 2.2 }, { at: [-10.3, 0], w: 1.0 }], program: ['store', 'store']
+      id: 'warehouse', poly: rect(20.2, 9.2), y: 0.4, inset: true, levels: [{ h: 4.2 }], wall: 0.45, roof: 'gable', pitch: pt(0.64),
+      doors: [{ at: [0, 4.6], w: 2.2 }, { at: [-10.1, 0], w: 1.0 }], program: ['store', 'store']
     }],
     note: 'battered rammed-earth warehouse with Ancient scrap-plate double doors and loading platform'
   });
   add({
     key: 'dalab_smithy', name: 'Scrap smithy', wealth: PEASANT, types: ['industry'], lot: [20, 14],
-    bodies: [{
-      id: 'smithy', poly: rect(11.0, 6.8, 0, -0.6), y: 0.05, levels: [{ h: 3.2 }], wall: 0.35, roof: 'flat',
-      doors: [{ at: [0, 2.8], w: 2.0, swing: 'none' }], program: ['smithy']
+    rooms: [{
+      id: 'smithy', kind: 'smithy', poly: rect(9.6, 5.4, 0, -0.8), y: 0.05, h: 3.1,
+      doors: [{ at: [0, 1.9], w: 2.2, swing: 'none' }]
     }],
-    note: 'rammed-earth three-wall smithy shed under stone-weighted corrugate with beehive kiln and scrap anvil'
+    note: 'rammed-earth three-wall open-fronted smithy shed under stone-weighted corrugate with beehive kiln and scrap anvil'
   });
   add({
     key: 'dalab_workshop', name: 'Workshop', wealth: MID, types: ['industry', 'market/shop'], lot: [17, 12],
     bodies: [{
-      id: 'workshop', poly: rect(8.5, 6.6), y: 0.3, levels: [{ h: 3.0 }], wall: 0.35, roof: 'hip', pitch: pt(0.67),
-      doors: [{ at: [-1.2, 3.3], w: 1.1 }], program: ['workshop']
+      id: 'workshop', poly: rect(8.2, 6.4), y: 0.3, inset: true, levels: [{ h: 3.0 }], wall: 0.35, roof: 'hip', pitch: pt(0.67),
+      doors: [{ at: [-1.2, 3.2], w: 1.1 }], program: ['workshop']
     }],
     note: 'rammed-earth craft block with drum back corners; the corrugate drying lean-to on +x is open'
   });
   add({
     key: 'dalab_shops', name: 'Shop row', wealth: MID, types: ['market/shop'], lot: [20, 14],
-    bodies: [-5, 0, 5].map(function (x, i) {
-      return {
-        id: 'shop' + (i + 1), poly: rect(4.8, 6.4, x, 0), y: 0.3,
-        levels: i === 1 ? [{ h: 3.2 }, { h: 2.6 }] : [{ h: 3.2 }],
-        wall: 0.32, roof: 'hip', pitch: pt(0.62),
-        doors: [{ at: [r3(x + 1.5), 3.2], w: 0.9 }],
-        program: i === 1 ? [['shop'], ['store']] : ['shop']
-      };
-    }),
+    bodies: [{
+      id: 'shops', poly: rect(11.4, 6.4), y: 0.3, inset: true,
+      levels: [{ h: 3.2 }, { h: 2.6, poly: rect(4.8, 5.6) }],
+      wall: 0.32, roof: 'hip', pitch: pt(0.62),
+      doors: [{ at: [-3.5, 3.2], w: 0.9 }, { at: [1.5, 3.2], w: 0.9 }, { at: [5.4, 3.2], w: 0.9 }],
+      program: [['shop', 'shop', 'shop'], ['store']]
+    }],
     note: 'three awninged counter shops in one rammed-earth block, the middle bay rising two storeys'
   });
   add({
@@ -170,17 +251,17 @@
   });
   add({
     key: 'dalab_weaver', name: "Weaver's workshop", wealth: MID, types: ['industry', 'market/shop'], lot: [16, 18],
-    bodies: [{
-      id: 'loom_hall', poly: rect(10, 7), y: 0.3, levels: [{ h: 3.0 }], wall: 0.32, roof: 'hip', pitch: pt(0.68),
-      doors: [{ at: [1.5, 3.5], w: 1.6, swing: 'none' }], program: ['workshop']
+    rooms: [{
+      id: 'loom_hall', kind: 'workshop', poly: rect(8.6, 5.8, 0.4, 0.2), y: 0.3, h: 3.0,
+      doors: [{ at: [1.5, 3.1], w: 1.8, swing: 'none' }]
     }],
     note: 'half-open post-and-earth loom hall with dyed cloth lines out front'
   });
   add({
     key: 'dalab_dyer', name: "Dyer's yard", wealth: PEASANT, types: ['industry'], lot: [18, 12],
     bodies: [{
-      id: 'dye_store', poly: rect(5.6, 4.7, -4.0, -2.0), y: 0, levels: [{ h: 2.9 }], wall: 0.32, roof: 'hip', pitch: pt(0.68),
-      doors: [{ at: [-4.0, 0.35], w: 1.0 }], program: ['store']
+      id: 'dye_store', poly: rect(5.5, 4.6, -4.0, -2.0), y: 0, inset: true, levels: [{ h: 2.9 }], wall: 0.32, roof: 'hip', pitch: pt(0.68),
+      doors: [{ at: [-4.0, 0.3], w: 1.0 }], program: ['store']
     }],
     note: 'the battered rammed-earth dye store; the six colour vats stand under an open corrugate shed on +x'
   });
@@ -193,34 +274,21 @@
   /* ================================================================ 3. TOWN GRID TYPES (71c-dalab-town.js) */
   add({
     key: 'dalab_rowhouse', name: 'Terrace row', wealth: PEASANT, types: MF, units: 3, lot: [20, 14],
-    bodies: [-5.6, 0, 5.6].map(function (x, i) {
-      return {
-        id: 'cell' + (i + 1), poly: rect(5.4, 6.4, x, 0), y: 0.3, levels: [{ h: 2.6 }], wall: 0.3, roof: 'hip', pitch: pt(0.94),
-        doors: [{ at: [r3(x - 1.2), 3.2], w: 0.9 }], program: ['cottage']
-      };
-    }),
+    bodies: [{
+      id: 'terrace', poly: rect(16.0, 6.4), y: 0.3, inset: true, levels: [{ h: 2.6 }], wall: 0.3, roof: 'hip', pitch: pt(0.94),
+      doors: [{ at: [-6.8, 3.2], w: 0.9 }, { at: [-1.2, 3.2], w: 0.9 }, { at: [4.4, 3.2], w: 0.9 }],
+      program: ['cottage', 'cottage', 'cottage']
+    }],
     note: 'three joined rammed-earth peasant cells separated by proud party walls under one shared thatch hip'
   });
   add({
     key: 'dalab_tenement', name: 'Stacked house', wealth: PEASANT, types: MF, units: 4, lot: [16, 14],
-    bodies: [
-      {
-        id: 'ground_west', poly: rect(5.4, 7.8, -2.7, 0), y: 0.3, levels: [{ h: 2.8 }], wall: 0.32, roof: 'flat',
-        doors: [{ at: [-3.2, 3.9], w: 1.0 }], program: ['cottage']
-      },
-      {
-        id: 'ground_east', poly: rect(5.4, 7.8, 2.7, 0), y: 0.3, levels: [{ h: 2.8 }], wall: 0.32, roof: 'flat',
-        doors: [{ at: [2.6, 3.9], w: 1.0 }], program: ['cottage']
-      },
-      {
-        id: 'upper_west', poly: rect(5.3, 7.6, -2.65, 0), y: 3.1, levels: [{ h: 2.6 }], wall: 0.28, roof: 'hip', pitch: pt(0.68),
-        doors: [{ at: [-3.6, 3.8], w: 0.9 }], program: ['cottage']
-      },
-      {
-        id: 'upper_east', poly: rect(5.3, 7.6, 2.65, 0), y: 3.1, levels: [{ h: 2.6 }], wall: 0.28, roof: 'hip', pitch: pt(0.68),
-        doors: [{ at: [3.6, 3.8], w: 0.9 }], program: ['cottage']
-      }
-    ],
+    bodies: [{
+      id: 'tenement', poly: rect(10.4, 7.6), y: 0.3, inset: true,
+      levels: [{ h: 2.8 }, { h: 2.6 }], wall: 0.3, roof: 'hip', pitch: pt(0.68),
+      doors: [{ at: [-3.2, 3.8], w: 1.0 }, { at: [2.6, 3.8], w: 1.0 }],
+      program: [['cottage', 'cottage'], ['cottage', 'cottage']]
+    }],
     note: 'two-storey stacked rammed-earth house with external timber gallery and end stair'
   });
   skip('dalab_well', 'Well court', 'open paved court round a stone well-drum and sweep pole', ['infrastructure'], [10, 10]);
@@ -232,23 +300,19 @@
   add({
     key: 'dalab_scribes', name: "Scribes' hall", wealth: CIVIC, types: ['civic', 'religious'], lot: [24, 20],
     bodies: [{
-      id: 'scribes', poly: rect(18, 9), y: 0.9, levels: [{ h: 4.0 }], wall: 0.34, roof: 'gable', pitch: pt(0.71),
-      doors: [{ at: [0, 4.5], w: 1.5 }], program: ['dalab_prompt', 'library', 'study']
+      id: 'scribes', poly: rect(17.8, 8.8), y: 0.9, inset: true, levels: [{ h: 4.0 }], wall: 0.34, roof: 'gable', pitch: pt(0.71),
+      doors: [{ at: [0, 4.4], w: 1.5 }], program: ['dalab_prompt', 'library', 'study']
     }],
     note: 'God-lit timber-and-stone hall behind the stele court where scribes copy reformed fixed-width prompts'
   });
   add({
     key: 'dalab_inn', name: "Travellers' inn", wealth: MID, types: ['market/shop', 'multi-family dwelling'], residence: false, lot: [32, 30],
-    bodies: [
-      {
-        id: 'lodge_ground', poly: rect(15.6, 6.8, 0, -7.3), y: 0, levels: [{ h: 2.7 }], wall: 0.34, roof: 'flat',
-        doors: [{ at: [0, -3.9], w: 1.6 }], program: ['tavern', 'kitchen']
-      },
-      {
-        id: 'lodge_upper', poly: rect(15.4, 6.6, 0, -7.3), y: 2.7, levels: [{ h: 2.4 }], wall: 0.3, roof: 'hip', pitch: pt(0.85),
-        doors: [{ at: [-5.0, -4.0], w: 0.9 }, { at: [1.7, -4.0], w: 0.9 }], program: ['dormitory', 'dormitory']
-      }
-    ],
+    bodies: [{
+      id: 'lodge', poly: rect(15.2, 6.6, 0, -7.3), y: 0, inset: true,
+      levels: [{ h: 2.8 }, { h: 2.4 }], wall: 0.32, roof: 'hip', pitch: pt(0.85),
+      doors: [{ at: [0, -4.0], w: 1.6 }],
+      program: [['tavern', 'kitchen'], ['dormitory', 'dormitory']]
+    }],
     note: 'two-storey lodge at the back of the walled court; the open lizard-tether stalls stand along the +x wall'
   });
   skip('dalab_earthyard', 'Earth yard', 'fenced brickyard with an open four-post ramming shed and mud mixing pit', ['industry'], [20, 15]);
@@ -263,10 +327,10 @@
   add({
     key: 'dalab_barracks', name: "Guard's barracks", wealth: CIVIC, types: ['civic', 'military'], lot: [36, 30],
     bodies: [{
-      id: 'guard_hall', poly: rect(17.4, 7.6, 0, -6.4), y: 0.4, levels: [{ h: 4.8 }], wall: 0.4, roof: 'gable', pitch: pt(0.84),
-      doors: [{ at: [0, -2.6], w: 2.0 }], program: ['barracks', 'armoury']
+      id: 'guard_hall', poly: rect(16.8, 7.4, 0, -6.4), y: 0.5, inset: true, levels: [{ h: 5.4 }], wall: 0.4, roof: 'gable', pitch: pt(0.84),
+      doors: [{ at: [-1.95, -2.7], w: 2.1 }], program: ['barracks', 'armoury']
     }],
-    rooms: [drumRoom('giant_hut', 'barracks', 9.0, 3.0, 4.2, 0, 4.0, -Math.PI / 2, 1.6)],
+    rooms: [drumRoom('giant_hut', 'barracks', 9.0, 3.0, 4.4, 0, 4.8, -Math.PI / 2, 1.8)],
     note: 'the God-lit main guard hall with giant-height portal and the round giant-scale quarters on +x'
   });
   add({
@@ -308,21 +372,34 @@
   });
   add({
     key: 'dalab_chapterhouse', name: "Historians' chapterhouse", culture: 'order', wealth: NOBLE, types: ['civic', 'religious'], lot: [40, 38],
-    rooms: [
-      drumRoom('rotunda', 'library', 0, -3.0, 7.2, 0.5, 5.0, 0, 1.6),
-      drumRoom('scriptorium_w', 'study', -10.5, 4.5, 3.4, 0, 3.5, Math.PI * 0.5, 1.1),
-      drumRoom('scriptorium_e', 'study', 10.5, 4.5, 3.4, 0, 3.5, -Math.PI * 0.5, 1.1)
+    bodies: [
+      {
+        id: 'reading_hall', poly: rect(20.6, 10.2, 0, -8.5), y: 0.45, inset: true, levels: [{ h: 8.2 }], wall: 0.45, roof: 'flat',
+        doors: [{ at: [0, -3.4], w: 2.6 }], program: ['library', 'study', 'hall']
+      },
+      {
+        id: 'archive_wing', poly: rect(4.8, 10.2, -15.3, 1.5), y: 0.45, inset: true, levels: [{ h: 4.4 }], wall: 0.36, roof: 'flat',
+        doors: [{ at: [-12.9, 1.5], w: 1.5 }], program: ['library', 'store']
+      },
+      {
+        id: 'scriptorium_wing', poly: rect(4.8, 10.2, 15.3, 1.5), y: 0.45, inset: true, levels: [{ h: 4.4 }], wall: 0.36, roof: 'flat',
+        doors: [{ at: [12.9, 1.5], w: 1.5 }], program: ['study', 'study']
+      }
     ],
-    note: 'the Order of Historians\' ported laterite rotunda and twin scriptorium drums'
+    rooms: [
+      drumRoom('drum_w', 'study', -14.6, 10.0, 3.1, 0.45, 5.2, Math.PI * 0.5 + 0.4, 1.2),
+      drumRoom('drum_e', 'study', 14.6, 10.0, 3.1, 0.45, 5.2, -Math.PI * 0.5 - 0.4, 1.2)
+    ],
+    note: 'the Order of Historians\' battered reading hall, arcaded archive & scriptorium wings, and twin front drum pavilions'
   });
   add({
     key: 'dalab_halls', name: 'Halls of Reformation', wealth: PRIEST, types: ['civic', 'religious', 'industry'], lot: [146, 146],
     rooms: [
-      drumRoom('great_rotunda', 'dalab_prompt', 0, 0, 17.5, 1.35, 9.0, 0, 3.0),
-      drumRoom('wing_ne', 'workshop', 30, 26, 7.0, 0, 5.2, Math.atan2(-30, -26), 1.5),
-      drumRoom('wing_nw', 'workshop', -30, 26, 7.0, 0, 5.2, Math.atan2(30, -26), 1.5),
-      drumRoom('wing_se', 'workshop', 30, -26, 7.0, 0, 5.2, Math.atan2(-30, 26), 1.5),
-      drumRoom('wing_sw', 'workshop', -30, -26, 7.0, 0, 5.2, Math.atan2(30, 26), 1.5),
+      drumRoom('great_rotunda', 'dalab_prompt', 0, 0, 18.0, 1.35, 9.0, 0, 3.0),
+      drumRoom('wing_ne', 'dalab_flesh_clinic', 30, 26, 7.0, 0, 5.2, Math.atan2(-30, -26), 1.5),
+      drumRoom('wing_nw', 'dalab_flesh_clinic', -30, 26, 7.0, 0, 5.2, Math.atan2(30, -26), 1.5),
+      drumRoom('wing_se', 'dalab_vat_hall', 30, -26, 7.0, 0, 5.2, Math.atan2(-30, 26), 1.5),
+      drumRoom('wing_sw', 'dalab_vat_hall', -30, -26, 7.0, 0, 5.2, Math.atan2(30, 26), 1.5),
       drumRoom('archive', 'library', 0, -46, 7.0, 0, 5.6, 0, 1.4)
     ],
     bodies: [-1, 1].map(function (s) {
@@ -342,8 +419,8 @@
   add({
     key: 'dalab_temple', name: "Priests' temple", wealth: PRIEST, types: ['religious', 'civic'], lot: [26, 30],
     bodies: [{
-      id: 'sanctum', poly: rect(10, 8), y: 1.35, levels: [{ h: 4.6 }], wall: 0.45, roof: 'hip', pitch: pt(0.8),
-      doors: [{ at: [0, 4.0], w: 1.8 }], program: ['dalab_prompt']
+      id: 'sanctum', poly: rect(9.8, 7.8), y: 1.35, inset: true, levels: [{ h: 4.8 }], wall: 0.42, roof: 'hip', pitch: pt(0.8),
+      doors: [{ at: [-1.8, 3.9], w: 2.0 }], program: ['dalab_prompt']
     }],
     note: 'terracotta-and-cream temple on a three-course stepped platform with trilithon portal and God-lamps'
   });
@@ -356,50 +433,50 @@
   add({
     key: 'dalab_mound', name: 'Ceremonial mound', wealth: PRIEST, types: ['religious', 'civic'], lot: [76, 90],
     bodies: [{
-      id: 'summit_temple', poly: rect(7.2, 5.76, 0, -3.5), y: 13.97, levels: [{ h: 3.3 }], wall: 0.38, roof: 'hip', pitch: pt(0.8),
-      doors: [{ at: [0, -0.62], w: 1.3 }], program: ['shrine']
+      id: 'summit_temple', poly: rect(7.1, 5.65, 0, -3.5), y: 15.97, inset: true, levels: [{ h: 3.6 }], wall: 0.36, roof: 'hip', pitch: pt(0.8),
+      doors: [{ at: [0, -0.68], w: 1.3 }], program: ['shrine']
     }],
-    rooms: [drumRoom('summit_priest', 'study', -8.5, 4.5, 2.6, 13.0, 2.7, Math.PI * 0.6, 1.0)],
-    note: 'summit temple (0.72x) and priest\'s drum house atop the 13 m ceremonial earth mound'
+    rooms: [drumRoom('summit_priest', 'study', -8.5, 4.5, 2.6, 15.0, 2.7, Math.PI * 0.6, 1.0)],
+    note: 'summit temple (0.72x) and priest\'s drum house atop the 15 m dual-stair ceremonial earth mound'
   });
   add({
     key: 'dalab_high_mound', name: "High Priest's mound", wealth: PRIEST, types: ['religious', 'civic'], lot: [160, 170],
     bodies: [{
-      id: 'high_temple', poly: rect(10, 8, 0, -6.0), y: 21.35, levels: [{ h: 4.6 }], wall: 0.45, roof: 'hip', pitch: pt(0.8),
-      doors: [{ at: [0, -2.0], w: 1.8 }], program: ['dalab_prompt']
+      id: 'high_temple', poly: rect(9.8, 7.8, 0, -6.0), y: 27.35, inset: true, levels: [{ h: 4.8 }], wall: 0.42, roof: 'hip', pitch: pt(0.8),
+      doors: [{ at: [-1.8, -2.1], w: 2.0 }], program: ['dalab_prompt']
     }],
     rooms: [
-      drumRoom('west_priest', 'study', -13, 6, 3.2, 20.0, 2.9, Math.PI * 0.55, 1.1),
-      drumRoom('east_priest', 'bedroom', 13, 6, 3.2, 20.0, 2.9, -Math.PI * 0.55, 1.1)
+      drumRoom('west_priest', 'study', -13, 6, 3.2, 26.0, 2.9, Math.PI * 0.55, 1.1),
+      drumRoom('east_priest', 'bedroom', 13, 6, 3.2, 26.0, 2.9, -Math.PI * 0.55, 1.1)
     ],
-    note: 'the High Priest\'s summit temple and twin flanking drum halls atop the 20 m earthwork-ringed mound'
+    note: 'the High Priest\'s summit temple and twin flanking drum halls atop the 26 m Cahokian earthwork-ringed mound'
   });
   add({
     key: 'dalab_palace_mound', name: "High Priest's palace mound", wealth: PRIEST, types: ['religious', 'civic'], lot: [100, 110],
     bodies: [
       {
-        id: 'lower_terrace', poly: rect(26, 6.5, 0, 30.25), y: 3.2, levels: [{ h: 4.2 }], wall: 0.48, roof: 'flat',
-        doors: [{ at: [0, 33.5], w: 2.4 }], program: ['audience', 'guard', 'antechamber']
+        id: 'lower_terrace', poly: rect(25.6, 6.3, 0, 30.25), y: 3.2, inset: true, levels: [{ h: 4.2 }], wall: 0.45, roof: 'flat',
+        doors: [{ at: [0, 33.4], w: 2.4 }], program: ['audience', 'guard', 'antechamber']
       },
       {
-        id: 'mid_terrace', poly: rect(20, 6.0, 0, 26.0), y: 7.8, levels: [{ h: 4.0 }], wall: 0.45, roof: 'flat',
-        doors: [{ at: [0, 29.0], w: 1.8 }], program: ['hall', 'study']
+        id: 'mid_terrace', poly: rect(19.6, 5.8, 0, 26.0), y: 7.8, inset: true, levels: [{ h: 4.0 }], wall: 0.42, roof: 'flat',
+        doors: [{ at: [0, 28.9], w: 1.8 }], program: ['hall', 'study']
       },
       {
-        id: 'upper_terrace', poly: rect(16, 5.5, 0, 22.25), y: 12.2, levels: [{ h: 3.8 }], wall: 0.45, roof: 'flat',
-        doors: [{ at: [0, 25.0], w: 1.8 }], program: ['living', 'bedroom']
+        id: 'upper_terrace', poly: rect(15.6, 5.3, 0, 22.25), y: 12.2, inset: true, levels: [{ h: 3.8 }], wall: 0.42, roof: 'flat',
+        doors: [{ at: [0, 24.9], w: 1.8 }], program: ['living', 'bedroom']
       },
       {
-        id: 'palace_sanctum', poly: rect(10.5, 8.4, 0, -7.0), y: 18.42, levels: [{ h: 4.8 }], wall: 0.45, roof: 'hip', pitch: pt(0.8),
-        doors: [{ at: [0, -2.8], w: 1.9 }], program: ['dalab_prompt']
+        id: 'palace_sanctum', poly: rect(10.3, 8.2, 0, -7.0), y: 18.42, inset: true, levels: [{ h: 4.8 }], wall: 0.42, roof: 'hip', pitch: pt(0.8),
+        doors: [{ at: [-1.85, -2.9], w: 2.0 }], program: ['dalab_prompt']
       },
       {
-        id: 'west_wing', poly: rect(7, 12, -12.5, -2.0), y: 17.0, levels: [{ h: 4.4 }], wall: 0.4, roof: 'hip', pitch: pt(0.6),
-        doors: [{ at: [-9.0, 1.5], w: 1.3 }], program: ['bedroom', 'study']
+        id: 'west_wing', poly: rect(6.8, 11.8, -12.5, -2.0), y: 17.0, inset: true, levels: [{ h: 4.4 }], wall: 0.4, roof: 'hip', pitch: pt(0.6),
+        doors: [{ at: [-9.1, 1.5], w: 1.3 }], program: ['bedroom', 'study']
       },
       {
-        id: 'east_wing', poly: rect(7, 12, 12.5, -2.0), y: 17.0, levels: [{ h: 4.4 }], wall: 0.4, roof: 'hip', pitch: pt(0.6),
-        doors: [{ at: [9.0, 1.5], w: 1.3 }], program: ['library', 'store']
+        id: 'east_wing', poly: rect(6.8, 11.8, 12.5, -2.0), y: 17.0, inset: true, levels: [{ h: 4.4 }], wall: 0.4, roof: 'hip', pitch: pt(0.6),
+        doors: [{ at: [9.1, 1.5], w: 1.3 }], program: ['library', 'store']
       }
     ],
     note: 'three stepped stone ranges cut into the mound\'s front slope and the summit palace sanctum with its two wings'
@@ -417,25 +494,167 @@
   add({
     key: 'dalab_healers', name: "Healers' hall", wealth: CIVIC, types: ['civic', 'religious'], lot: [36, 28],
     bodies: [{
-      id: 'ward', poly: rect(20, 9), y: 0.6, levels: [{ h: 4.4 }], wall: 0.4, roof: 'hip', pitch: pt(0.62),
-      doors: [{ at: [0, 4.5], w: 1.8 }], program: ['dormitory', 'study']
+      id: 'ward', poly: rect(19.8, 8.8), y: 0.6, inset: true, levels: [{ h: 4.4 }], wall: 0.4, roof: 'hip', pitch: pt(0.62),
+      doors: [{ at: [0, 4.4], w: 1.8 }], program: ['dormitory', 'dalab_flesh_clinic']
     }],
     rooms: [drumRoom('dispensary', 'workshop', 13.2, -1.0, 2.8, 0.6, 3.8, 0.9, 1.0)],
     note: 'God-lit stone ward hall and adjoining round herb dispensary drum on a raised platform'
   });
   add({
     key: 'dalab_ranch', name: 'Ranch', wealth: MID, types: ['farm'], residence: true, units: 1, lot: [126, 126],
+    bodies: [{
+      id: 'ranch_house', poly: rect(9.4, 6.9, -30, 34), y: 0.7, inset: true, levels: [{ h: 2.8 }], wall: 0.24, roof: 'hip', pitch: pt(0.74),
+      doors: [{ at: [-31.0, 37.45], w: 0.95 }], program: ['cottage']
+    }],
+    rooms: [{
+      id: 'barn_front', kind: 'stable', poly: rect(20.6, 5.2, -30, 10.8), y: 0.3, h: 3.6,
+      doors: [{ at: [-30, 13.4], w: 3.0, swing: 'none' }]
+    }],
+    note: 'the ranch house on its plinth and the open-sided thatch lizard barn; the four rail paddocks and stone monster pen are open'
+  });
+
+  /* ================================================================ 6. REVAMP GROWN WORKS, CLINICS, GIANT ORDER, LOGISTICS & CENSUS TRADES (74b..74f) */
+  add({
+    key: 'dalab_biogel_vat', name: 'Crop-vat biogel hall', wealth: MID, types: ['industry', 'civic'], lot: [30, 28],
+    bodies: [{
+      id: 'vat_hall', poly: rect(22.6, 15.2), y: 0.4, inset: true, levels: [{ h: 4.8 }], wall: 0.42, roof: 'gable', pitch: pt(0.31),
+      doors: [{ at: [0, 7.6], w: 2.2 }], program: ['dalab_vat_hall', 'store']
+    }],
+    note: 'rammed-earth fermentation hall behind the open-slatted glazed stoneware biogel tun gallery'
+  });
+  add({
+    key: 'dalab_cryo_sanctum', name: 'Cryo-sanctum', wealth: PRIEST, types: ['religious', 'civic'], lot: [30, 32],
+    rooms: [drumRoom('cryo_rotunda', 'dalab_cryo', 0, 0, 11.5, 1.1, 6.2, 0, 2.2)],
+    note: 'polygonal cyclopean rotunda housing salvaged Ancient cryo-vats under a two-order portal'
+  });
+  add({
+    key: 'dalab_gene_garden', name: 'Gene garden', wealth: PRIEST, types: ['farm', 'civic'], lot: [34, 28],
+    rooms: [drumRoom('specimen_drum', 'study', 8.0, -6.0, 3.8, 0, 3.2, -0.6, 1.1)],
+    note: 'glazed stoneware specimen drum inside the walled cultivar beds, cultured-hide shades, and living root bridge'
+  });
+  add({
+    key: 'dalab_seed_bank', name: 'Seed and specimen bank', wealth: PRIEST, types: ['civic', 'farm', 'infrastructure'], lot: [18, 20],
+    rooms: [drumRoom('cold_store', 'store', 0, 0, 5.6, 0.65, 4.4, 0, 1.25)],
+    note: 'sealed battered earth and glazed stoneware cold-vault storing seed amphorae and Dagod\'s Tokens'
+  });
+  add({
+    key: 'dalab_specimen_house', name: 'Specimen and conditioning compound', wealth: PRIEST, types: ['civic'], lot: [38, 34],
+    bodies: [{
+      id: 'exp_ward', poly: rect(22.4, 9.6, 0, -7.45), y: 0.5, inset: true, levels: [{ h: 4.8 }], wall: 0.42, roof: 'flat',
+      doors: [{ at: [-1.35, -2.65], w: 2.1 }], program: ['guard', 'dormitory', 'dalab_flesh_clinic']
+    }],
+    note: 'high-walled experimental ward and shock-troop conditioning compound'
+  });
+  add({
+    key: 'dalab_reformation_clinic', name: "Flesh-shaper's clinic", wealth: CIVIC, types: ['civic', 'religious'], lot: [36, 28],
+    rooms: [
+      drumRoom('grafting_rotunda', 'dalab_flesh_clinic', 0, -3.2, 5.6, 0.65, 4.8, 0, 2.0),
+      drumRoom('reagent_drum', 'dalab_vat_hall', 9.8, -3.4, 3.6, 0.65, 3.6, -0.55, 1.1)
+    ],
+    bodies: [{
+      id: 'recovery_ward', poly: rect(7.6, 9.0, -9.8, -3.4), y: 0.65, inset: true, levels: [{ h: 3.9 }], wall: 0.36, roof: 'hip', pitch: pt(0.5),
+      doors: [{ at: [-9.8, 1.1], w: 1.2 }], program: ['dormitory', 'study']
+    }],
+    note: 'cream-and-teal glazed grafting rotunda (flesh_shaper fitter), recovery ward, and copper-hooded reagent drum'
+  });
+  add({
+    key: 'dalab_giant_hall', name: 'Giant clan longhouse', wealth: CIVIC, types: MF, residence: true, units: 4, lot: [36, 24],
+    bodies: [{
+      id: 'giant_longhouse', poly: rect(27.6, 11.8, 0, -1.2), y: 0.96, inset: true, levels: [{ h: 5.8 }], wall: 0.45, roof: 'gable', pitch: pt(0.62),
+      doors: [{ at: [-2.85, 4.7], w: 2.1 }], program: ['barracks', 'hall', 'kitchen']
+    }],
+    rooms: [drumRoom('hormone_dispensary', 'dalab_hormone', 12.2, 5.2, 3.1, 0, 3.2, -Math.PI * 0.45, 1.0)],
+    note: 'cyclopean-footed Giant batch longhouse and the priests\' exogenous hormone-ration dispensary drum'
+  });
+  add({
+    key: 'dalab_giant_household', name: 'Giant lineage compound', wealth: CIVIC, types: MF, residence: true, units: 2, lot: [38, 34],
+    rooms: [
+      drumRoom('giant_drum_w', 'barracks', -8.2, -5.6, 5.4, 0.4, 5.2, 0.38, 2.0),
+      drumRoom('giant_drum_e', 'bedroom', 8.2, -5.6, 5.4, 0.4, 5.2, -0.38, 2.0),
+      drumRoom('steward_drum', 'dalab_hormone', 10.2, 6.8, 3.0, 0, 2.8, -Math.PI * 0.6, 1.0)
+    ],
+    note: 'four-armed Giant clan drums around a cyclopean yard with a human steward and ration house'
+  });
+  skip('dalab_capstan_yard', 'Giant capstan yard', 'open-air Giant capstan, greased megalith sledgeway, and shear-legs hoist', ['industry', 'civic'], [32, 28]);
+  add({
+    key: 'dalab_caravan_yard', name: 'Great Caravan staging yard', wealth: MID, types: ['market', 'infrastructure'], lot: [42, 36],
+    bodies: [{
+      id: 'weigh_house', poly: rect(11.8, 7.2, -9.5, -10.2), y: 0.4, inset: true, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.35, roof: 'hip', pitch: pt(0.58),
+      doors: [{ at: [-9.5, -6.6], w: 1.6 }], program: [['shop', 'store'], ['study', 'bedroom']]
+    }],
+    note: 'two-storey caravan counting house inside the walled pack-lizard staging court'
+  });
+  add({
+    key: 'dalab_road_station', name: 'Road relay station', wealth: CIVIC, types: ['civic', 'infrastructure'], residence: true, units: 1, lot: [30, 26],
+    bodies: [{
+      id: 'relay_lodge', poly: rect(10.2, 6.2, -4.8, -6.4), y: 0, inset: true, levels: [{ h: 3.1 }], wall: 0.32, roof: 'hip', pitch: pt(0.62),
+      doors: [{ at: [-4.8, -3.3], w: 1.25 }], program: ['cottage', 'store']
+    }],
+    note: 'courier lodge beside the changing stalls, granary pit, and 13.5 m heliograph signal-mirror mast'
+  });
+  add({
+    key: 'dalab_tithe_barn', name: 'Realm tithe barn', wealth: CIVIC, types: ['civic', 'industry'], lot: [44, 24],
     bodies: [
       {
-        id: 'ranch_house', poly: rect(9.5, 7.0, -30, 34), y: 0.7, levels: [{ h: 2.8 }], wall: 0.24, roof: 'hip', pitch: pt(0.74),
-        doors: [{ at: [-31.0, 37.5], w: 0.95 }], program: ['cottage']
+        id: 'tithe_barn', poly: rect(27.0, 13.0, -5.2, -1.0), y: 0.6, inset: true, levels: [{ h: 5.8 }], wall: 0.45, roof: 'gable', pitch: pt(0.58),
+        doors: [{ at: [-5.2, 5.5], w: 2.1 }], program: ['store', 'store', 'workshop']
       },
       {
-        id: 'barn', poly: rect(22.0, 12.0, -30, 8), y: 0.3, levels: [{ h: 4.0 }], wall: 0.28, roof: 'gable', pitch: pt(0.6),
-        doors: [{ at: [-30.0, 14.0], w: 2.4, swing: 'none' }], program: ['stable', 'store']
+        id: 'counting_house', poly: rect(10.4, 14.6, 14.2, -0.5), y: 0.6, inset: true, levels: [{ h: 4.2 }, { h: 3.4 }], wall: 0.42, roof: 'hip', pitch: pt(0.4),
+        doors: [{ at: [14.2, 6.8], w: 1.8 }], program: [['hall', 'study'], ['study', 'library']]
       }
     ],
-    note: 'the ranch house on its plinth and the great thatch lizard barn; the four rail paddocks and stone monster pen are open'
+    note: '30 m aisled tithe barn with Giant haulage doors and two-storey stone Counting House'
+  });
+  skip('dalab_causeway', 'Raised earth causeway', 'open raised ceremonial and caravan earth embankment with stone culverts', ['infrastructure', 'religious'], [16, 36]);
+  add({
+    key: 'dalab_bakehouse', name: 'Bake house', wealth: PEASANT, types: ['shop', 'industry'], lot: [20, 18],
+    rooms: [drumRoom('knead_drum', 'kitchen', -4.4, -2.0, 3.8, 0, 2.8, 0.35, 1.1)],
+    note: 'round earth kneading drum beside twin outdoor beehive clay ovens and slatted loaf-cooling pergola'
+  });
+  add({
+    key: 'dalab_butcher', name: "Butcher's shop and yard", wealth: PEASANT, types: ['shop', 'industry'], lot: [20, 18],
+    bodies: [{
+      id: 'butcher_shop', poly: rect(7.0, 5.0, -4.2, 2.6), y: 0, inset: true, levels: [{ h: 3.0 }], wall: 0.28, roof: 'hip', pitch: pt(0.73),
+      doors: [{ at: [-4.2, 5.1], w: 1.15 }], program: ['shop']
+    }],
+    note: 'front butcher shop in a walled lizard-dressing yard'
+  });
+  add({
+    key: 'dalab_brewhouse', name: 'Brewhouse', wealth: MID, types: ['industry', 'shop'], lot: [24, 18],
+    bodies: [{
+      id: 'mash_hall', poly: rect(18.8, 8.0, 0, -2.8), y: 0.38, inset: true, levels: [{ h: 3.9 }], wall: 0.38, roof: 'gable', pitch: pt(0.56),
+      doors: [{ at: [-2.5, 1.2], w: 1.5 }], program: ['dalab_vat_hall', 'store']
+    }],
+    note: 'mash and copper-kettle hall behind four glazed stoneware fermentation tuns'
+  });
+  skip('dalab_tannery', 'Tannery pit shed', 'open sunken mordant-pit court and open-sided fleshing shed', ['industry'], [24, 20]);
+  skip('dalab_boatyard', 'River boatyard', 'open-fronted boatbuilding berth and greased launch skids', ['industry'], [20, 26]);
+  add({
+    key: 'dalab_guildhall', name: "Traders' guild hall", wealth: CIVIC, types: ['civic', 'market'], lot: [26, 20],
+    bodies: [{
+      id: 'guild_hall', poly: rect(20.6, 12.6), y: 0.85, inset: true, levels: [{ h: 4.0 }, { h: 3.2 }], wall: 0.42, roof: 'hip', pitch: pt(0.38),
+      doors: [{ at: [0, 6.3], w: 1.75 }], program: [['hall', 'shop', 'store'], ['study', 'library', 'study']]
+    }],
+    note: 'two-storey colonnaded Traders\' and Caravaneers\' Guild Hall'
+  });
+  add({
+    key: 'dalab_funerary_court', name: 'Court of Return', wealth: PRIEST, types: ['religious', 'civic'], lot: [34, 32],
+    rooms: [drumRoom('return_tholos', 'dalab_tholos', 0, -7.8, 5.4, 0, 3.2, 0, 1.9)],
+    note: 'Thracian crepis-ringed tumulus tholos chamber approached by a dromos inside the walled biocompost grove court'
+  });
+  skip('dalab_fishdock', 'River fishing dock', 'open timber pile-landing, drying racks, and beehive smoker', ['industry', 'farm'], [18, 24]);
+  skip('dalab_minehead', 'Mine head', 'hillside adit portal, open shaft windlass, and ore sorting bins', ['industry'], [24, 22]);
+  skip('dalab_quarry', 'Stone quarry', 'open stepped andesite quarry benches and open-sided masons\' shed', ['industry'], [28, 24]);
+  add({
+    key: 'dalab_dairy', name: 'Spring-house dairy', wealth: PEASANT, types: ['farm', 'industry'], lot: [20, 18],
+    rooms: [drumRoom('spring_dairy', 'workshop', -3.6, -1.6, 3.8, 0.44, 2.8, 0, 1.1)],
+    note: 'thick-walled turfed earth spring-house dairy beside the slatted cheese-press porch'
+  });
+  add({
+    key: 'dalab_fowl_yard', name: 'Swine sty and duck yard', wealth: PEASANT, types: ['farm'], residence: true, units: 1, lot: [22, 20],
+    rooms: [drumRoom('keeper_hut', 'cottage', -5.4, -4.4, 2.8, 0, 2.4, 0.5, 0.95)],
+    note: 'keeper\'s round earth hut inside the walled swine sty and stilt-coop duck pond yard'
   });
 
   IX.sets.add({ set: 'dalab', title: 'Dalab: Theocracy of the Lowlands and Mound Cities', culture: 'dalab', items: L });

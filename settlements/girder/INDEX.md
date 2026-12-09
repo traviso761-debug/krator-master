@@ -44,7 +44,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `45-kit.js` | 30 **big** | 10. KIT (1); NIGHT LIGHT VOLUME (176) |
 | `47-texture.js` | 15 | 11. TEXTURES (1) |
 | `48-detail.js` | 7 | 11b. DETAIL MAPS: the library on meshes without  (1) |
-| `50-structure.js` | 19 | 12. STRUCTURE — GIRDER (1) |
+| `50-structure.js` | 20 | 12. STRUCTURE — GIRDER (1) |
 | `53-furnish.js` | 12 | 13b. FURNITURE (CATALOG PIECES AS DATA) (1) |
 | `54-openings.js` | 7 | 13d. OPENINGS: real doors and real glass on core (1) |
 | `55-arch.js` | 58 **big** | 14. ARCHITECTURE — GIRDER (1) |
@@ -57,7 +57,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `65-gi-trades.js` | 6 | = (1) |
 | `72-lights.js` | 3 | 18. FIXED LAMPS (1) |
 | `75-terrain.js` | 9 | 20. EMIT + GROUND + RIVER (1) |
-| `78-life.js` | 61 **big** | 78. LIFE — GIRDER (2) |
+| `78-life.js` | 62 **big** | 78. LIFE — GIRDER (2) |
 | `80-camera.js` | 8 | 25. CAMERA: GIRDER ON core/host (1) |
 | `81-glow.js` | 8 | 26. NIGHT GLOW (1) |
 | `82-daynight.js` | 2 | 27. DAY / NIGHT (1) |

@@ -127,6 +127,12 @@ func build(host: Node3D) -> void:
 	host.call("place_runtime_glb", interiors_root, "res://data/xanadu/gihon_qud_coin_press.glb",
 		"GihonQudCoinPress_B", Vector3(mint_x + 4.2, mint_y + 0.03, mint_z + 1.8), -0.3, 1.0, Vector3(2.0, 2.2, 2.0), ibody)
 	metrics["mint_props"] = 3
+	# Qud counting trays & ingot barrow, and the mint guard's matchlock rack on the west wall (ASSETS-NEEDED B)
+	host.call("place_runtime_glb_node", interiors_root, "res://data/props/world/xanadu_frontier_props_kit.glb",
+		"Gihon_MintQudCountingTrays", "MintQudCountingTrays", Vector3(mint_x + 4.6, mint_y + 0.03, mint_z + 4.6), 0.0, 1.0, Vector3(1.6, 0.9, 1.2), ibody)
+	host.call("place_runtime_glb_node", interiors_root, "res://data/props/world/xanadu_frontier_props_kit.glb",
+		"Marches_MatchlockArmoryRack", "MintGuardMatchlockRack", Vector3(mint_x - 9.0, mint_y + 0.03, mint_z - 5.0), PI * 0.5, 1.0, Vector3(2.2, 1.5, 0.7), ibody)
+	metrics["mint_props"] += 2
 
 	# Golden Tears Head House Counting Room inside SW corner of Forbidden City (-48, 72)
 	var tears_x := -48.0
@@ -176,6 +182,12 @@ func build(host: Node3D) -> void:
 		Vector3(-165.0, CITY_Y, 145.0),
 	])
 	host.call("add_caravan_train", "pack-glyptodont", 4, 6.0, gh_pts, 1.05, ["Slot_Tack_Howdah"])
+
+	# Treadwheel wharf crane on the Lake Gate quay, its jib out over the barges (ASSETS-NEEDED A)
+	var crane: Node3D = KratorHeroStationRig.make("gihon_opal_barge_wharf_crane",
+		Transform3D(Basis(Vector3.UP, PI), Vector3(7.0, LAKE_Y + 2.2, -268.5)))
+	if crane != null:
+		town_root.add_child(crane)
 
 	# 4. Lower Xanadu Lake Harbour & Opal River Watercraft (`KratorWatercraftSpline`)
 	vessels.clear()

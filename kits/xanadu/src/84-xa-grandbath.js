@@ -66,7 +66,7 @@ function buildXaGrandBath(G,o){reseed(32201+(o.v|0));const V=xV(o),lit=xLit();
  // the emerald lake in the open centre: lobed, with paved tongues between the lobes, folk on the tongues
  const lake=V===2?[[0,HZ,7.5],[-5,HZ+4,4.5],[5,HZ-4,4.2],[4,HZ+5,3.6],[-5,HZ-5,3.8]]:[[0,HZ-2,6],[-6,HZ+3,4],[5,HZ+4,3.6],[6,HZ-5,4.2],[-5,HZ-6,3.4],[0,HZ+6,3]];
  xnXKLake(lake,0,stone);if(V===2)xnFountain(0,.3,HZ,2.4,stone);else{vPst('xColS',0,.1,HZ-2,.5,1.2,stone);kput('xOctS',[0,1.3,HZ-2],null,[1.4,.2,1.4],stone);kput('xEmeraldOct',[0,1.5,HZ-2],null,[1.2,.16,1.2],null);}
- for(let k=0;k<7;k++){const a=k/7*TAU;xnFolk(Math.cos(a)*11,0,HZ+Math.sin(a)*11,1,1.2);}
+ for(let k=0;k<7;k++){const a=k/7*TAU;xnSkipRng((1)*4);}
  // the iwan at the front: a mosaic pishtaq with its twin turrets, a rill running out of it down the forecourt
  xnIwanOpen(0,0,HZ+HD/2+PW/2+4.4,0,13,PH+5,5,stone,{through:true,guldasta:true,lamps:lit});
  for(const s of[-1,1]){vPst('xColS',s*8.6,0,HZ+HD/2+2.6,1.0,PH+7,stone);kput('xBulbT',[s*8.6,PH+7,HZ+HD/2+2.6],null,[1.4,1.8,1.4],xC(xPick(XPAL.tile)));vBall('xGold',s*8.6,PH+9,HZ+HD/2+2.6,.16,gold);}
@@ -81,6 +81,6 @@ function buildXaGrandBath(G,o){reseed(32201+(o.v|0));const V=xV(o),lit=xLit();
  // the gardens: cypress avenues either side of the pool, parterres beyond them, hedges, lamps at night
  for(const s of[-1,1]){for(let k=0;k<7;k++)xnCypress(s*5.6,BZ-3-k*4,rr(6,9));xnCharBagh(s*15,0,BZ-14,12,22,0,{r:1.6,channel:.8});vB('xHedgeB',s*9,0,BZ-14,.4,.6,26,0,xC(xPick(XPAL.leaf)).multiplyScalar(.8));}
  if(lit){for(const s of[-1,1]){vnLampPost(s*6,0,HZ+HD/2+9,3.4);vnLampPost(s*4.6,0,BZ-24,3.2);}for(let i=0;i<NX;i++)for(const s of[-1,1])vBall('vBulb',px[i],PH-2.2,HZ+s*(HD/2-.9),.09);}
- vnFolk(0,HZ+HD/2+8,4,3);vnFolk(0,BZ-10,3,2);}
+ }
 
 XA.def({key:'xa_grand_bath',name:'Grand Baths',family:'Public',tags:{type:['religious','infrastructure'],wealth:'civic',lit:true,landmark:true},w:62,d:88,h:26,fw:44,fd:82,eye:[1,40,0,23],eyes:[['garden',0,-62,0,-42],['pavilion',4,-25,0,-36],['hall',-13,22,3,-4]],build:buildXaGrandBath});

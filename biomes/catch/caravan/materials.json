@@ -1,0 +1,176 @@
+{
+ "build": "caravan",
+ "note": "Stair's oasis's set pieces (biomes/catch station 2, stations/oasis/45d-host-caravan-plan.js and 80c-host-caravan.js): the caravans' halts, the merchants' row, the spring's watering line and the divers' camp at the Theodiga tunnel's mouth. One page only, so its own pack (registered as 'caravan', station.json packs), at 256 px: the props are small and the page has a 16 MB cap. Regenerate with python3 tools/textures/pack.py biomes/catch/caravan.",
+ "size": 256,
+ "families": {
+  "sack": {
+   "lib": "cloth.weave.burlap",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "palmmat": {
+   "lib": "weave.matting.palm",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "plank": {
+   "lib": "wood.weathered_brown_planks",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "timber": {
+   "lib": "wood.timber",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "rope": {
+   "lib": "fibre.rope",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "stone": {
+   "lib": "stone.cut",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "leather": {
+   "lib": "hide.leather008",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "terracotta": {
+   "lib": "ceramic.terracotta",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "alloy": {
+   "lib": "metal.ancient.white",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "iron": {
+   "lib": "metal.iron.pitted",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "straw": {
+   "lib": "straw.bedding",
+   "scale": [
+    0.8,
+    0.8
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "rug": {
+   "lib": "cloth.rug.wool",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  },
+  "horn": {
+   "lib": "bone.horn",
+   "scale": [
+    0.4,
+    0.4
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.2
+  }
+ }
+}

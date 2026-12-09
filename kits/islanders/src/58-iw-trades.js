@@ -52,7 +52,7 @@ defBuilding({key:'iw-butcher',name:"Butcher's and smokehouse (West)",seed:5361,c
  build(o){const rf=iwShed({L:7.4,D:5.4,back:true,roof:{patch:.25}});iwSpikes(rf,.7);
   isFurn([['islander_common_counter',0,.12,2.0,PI],['generic_cured_meat',-1.4,.12,1.8,0],['generic_roast',1.4,.12,1.8,0],['generic_hanging_larder',-2.6,.12,-2.2,0],
    ['islander_common_workbench',2.4,.12,-1.9,0],['generic_fish',0,.12,-1.8,0],['generic_barrel',-3,.12,.2,0]]);
-  isNoCut(()=>{isSmokeRack(0,-5,0,6);place('pig',5.4,2.4,1.2,{sub:'west'});W(5.4,0,2.4,0,()=>isPen(0,0,3.4,3,{}));});
+  isNoCut(()=>{isSmokeRack(0,-5,0,6);svFaunaSocket('pig',5.4,0,2.4,1.2,{sub:'west'});W(5.4,0,2.4,0,()=>isPen(0,0,3.4,3,{}));});
   door(0,.12,2.8,0,3.0);}});
 /* ---------------------------------------------------------------- the tannery and tapa house */
 defBuilding({key:'iw-tannery',name:'Tannery and tapa house (West)',seed:5362,cut:true,w:16,d:13,h:8.5,budget:110000,
@@ -125,10 +125,10 @@ defBuilding({key:'iw-saltworks',name:'Salt works (West)',seed:5368,w:20,d:15,h:7
 defBuilding({key:'iw-pens',name:'Stock pens (West)',seed:5369,cut:true,w:16,d:12,h:6,budget:80000,
  tags:{types:['farm'],wealth:'poor',style:'west',role:'swineherd',job:'herding'},
  note:'the swineherds\' and fowlers\' pens: a pig sty fenced in bamboo, a hen house on stilts, a duck pond in a fenced yard, the keepers\' hut',
- build(o){isPen(-4,-1.4,6,6,{});place('pig',-4.4,-2,.4,{sub:'west'});place('pig',-3,-.4,2.2,{sub:'west'});
+ build(o){isPen(-4,-1.4,6,6,{});svFaunaSocket('pig',-4.4,0,-2,.4,{sub:'west'});svFaunaSocket('pig',-3,0,-.4,2.2,{sub:'west'});
   W(3.4,0,-2.4,0,()=>{isPiles(isSpan(-1,1,2),isSpan(-.8,.8,2),1.2,{r:.08,mk:'bamboo',col:P('bamboo'),beams:false});isDeck(2.4,2,1.2,{col:P('planks'),beam:false});
    box('mat',0,1.2,0,2.2,1.2,1.8,P('bamboo'));const rf=isSaddle({L:2.2,W:1.8,eaveY:2.4,ridgeY:3.4,sag:.2,hornRise:.7,hornOut:.3,taper:.6,over:.4,th:.14,nu:12,mk:'thatch',col:P('thatchW')});isLogLadder(0,1.0,0,1.2);});
-  W(4,0,3,0,()=>{ellip('water',0,0,0,2.2,.05,1.5,0x4a6a5a,0,14);isPen(0,0,6,4.4,{});});place('duck',3.6,2.6,.4,{sub:'west'});place('hen',2.4,-.6,1,{sub:'west'});
+  W(4,0,3,0,()=>{ellip('water',0,0,0,2.2,.05,1.5,0x4a6a5a,0,14);isPen(0,0,6,4.4,{});});svFaunaSocket('duck',3.6,0,2.6,.4,{sub:'west'});svFaunaSocket('hen',2.4,0,-.6,1,{sub:'west'});
   isCutFloor(0);W(-4,0,4.2,0,()=>{iwShed({L:2.8,D:2.2,postH:2,carved:false,back:true,roof:{ridgeH:1.1,hornRise:.5,hornOut:.25,taper:.4,over:.5,patch:.5}});
    isFurn([['generic_poor_bed',0,.12,-.5,0],['generic_poor_stool',.8,.12,.3,0],['generic_eggs',-.9,.12,.4,0],['generic_basket',-.4,.12,.6,0]]);});
   door(-4,.12,5.3,0,2);}});
@@ -137,7 +137,7 @@ defBuilding({key:'iw-byre',name:'Buffalo byre (West)',seed:5370,cut:true,w:16,d:
  note:'the water buffalo\'s byre: a long open shed under a horned roof, hay racks and troughs, the milking stools and the milk jars, a wallow beside it',
  build(o){iwShed({L:9,D:5,postH:2.4,roof:{ridgeH:2.2,hornRise:1.8,hornOut:.9}});
   isFurn([['generic_trade_hayrack',-3,.12,-2,0],['generic_trade_trough',0,.12,-2,0],['generic_trade_hayrack',3,.12,-2,0],['generic_dairy',3.6,.12,1.6,0],['generic_churn',2.6,.12,1.8,0],['generic_poor_stool',1.6,.12,1.4,0]]);
-  place('buffalo',-2,.4,PI/2,{sub:'west'});
+  svFaunaSocket('water-buffalo',-2,0,.4,PI/2,{sub:'west'});
   isNoCut(()=>{ellip('earth',-5.6,0,4.2,2.0,.06,1.4,0x4a3a2a,0,12);ellip('water',-5.6,.03,4.2,1.5,.04,1,0x5a5a48,0,12);});
   door(0,.12,2.6,0,3);}});
 /* ---------------------------------------------------------------- the harbour's new trades (shore row: land at z > 0, the sea at z < 0) */

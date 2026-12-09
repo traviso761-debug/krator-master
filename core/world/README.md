@@ -192,6 +192,24 @@ draws only the towns that have one (2026-11-12).
 **A new region in `openworld/SITES.json` makes every region page that lists `SITES.json` stale** (2026-12-03 sweep), though
 only their `build-inputs.json` changes: plan the rebuilds with the row.
 
+**The nursery's keep-clear list leaked between prototypes** (2026-12-07 sweep). The nursery (`84`) grows every prototype at the
+stage origin, and the world host kept one `BIO.host.obstacles` list for all of them: a floor patch's rocks at the origin made the
+next tree's `limbOk` (`BIO.clearOf3`) refuse its boughs and crowns (bare trunks, floating crowns, by what grew first). Fixed in
+1e1daed80 on `claude/xs01-terrain-d60096` (`45-world-host.js`: each grow starts on an empty list, and `world()` hands the world's
+back; `test-nursery.js`, with a negative), not on `main` yet. Every kit that checks `clearOf3` / `host.obstacles` while growing
+is fixed by it once its region pages are rebuilt and its Godot libraries re-exported (libraries exported before it may carry
+the fault: oidong-flora, ehighlands, isle-demo). Hosts that grow at a fixed point without the nursery may share it:
+`core/biome/34-core-impostor.js` (impostor bakes) and the vendored copies in `settlements/xanadu/src/86-bio-*`,
+`settlements/screamers` 75/76, `kits/ancients` 75/76 and `kits/ancients/biomes-available`.
+
+**The mid level's bough rods vanish at distance** (2026-12-07 sweep; open). The biome kits' lv 1 boughs are `rod` beams tapering to
+8 cm (`rodsAlong(pts, n, r0, .08)`), drawn from about 110 m, where a pixel is 15 cm or more, so the 2-6 m leaf clumps float. The
+xs01 branch wraps the Xanadu kit's grow in `49-world-xanadu.js` so a rod keeps at least 1 % of the tree's height (20 cm at most;
+`test-xanadu-rods.js`), uncommitted at the sweep. Every kit drawing mid boughs with `rodsAlong` or a thin `beam('rod')` at lv 1
+has it (oidong, hyperjungle, swbay, nwbay, the lowlands, highlands, nsemiarid, sedesert, ebadlands, eastabyss, rift,
+crater-drylands, throne, nwouterwall). The general fix is a floor in the nursery or in `BIO.beam` keyed on the level, not one per
+kit. A world-side wrapper like this one keeps a kit change's reach small (`49` reaches 3 builds; `biomes/xanadu`'s `55`, 16).
+
 **Bridges** (2026-11-11; `42b` plans, `88b` draws; `tools/tests/test_bridges.py`). A region opts in with
 `SITE_SPEC.bridges` (`true` or the planner's options: `{culture, clear, approach, ...}`). Every road and link it lays is
 then bridged where it crosses a named river:

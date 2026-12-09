@@ -25,7 +25,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `27z-tk-matfix.js` | 2 |  |
 | `34-tk-trades.js` | 11 |  |
 | `39-tk-furn.js` | 15 |  |
-| `40-tk-kit.js` | 25 |  |
+| `40-tk-kit.js` | 26 |  |
 | `41-tk-formline.js` | 13 |  |
 | `50-tk-dwell.js` | 23 |  |
 | `52z-tk-vocab.js` | <1 |  |

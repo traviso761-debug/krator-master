@@ -1,6 +1,6 @@
 {
  "00-head.html": "aa75e2859b89",
- "50-mechs-bundle.js": "e38b4c421e83",
+ "50-mechs-bundle.js": "3e9f4280de55",
  "55-mechs-tex.js": "ffa14662e7a8",
  "80-sky-hash.js": "67919cbcd4fa",
  "81-sky.js": "b13975f23277",
@@ -8,8 +8,8 @@
  "92-hover.js": "06a54c314f90",
  "93-polygon.js": "725febf3b2e2",
  "99-tail.html": "737d92a580d5",
- "bundle:core/catalog/krator-furniture-core.js": "18071f1fb3da",
- "bundle:core/sockets/38-symbols.js": "3f597f4bb2f6",
+ "bundle:core/catalog/krator-furniture-core.js": "2f359543969a",
+ "bundle:core/sockets/38-symbols.js": "cb3b8af2c45b",
  "bundle:kits/mechs/krator-mechs-ancient-courier.js": "2ce05ecbcd6c",
  "bundle:kits/mechs/krator-mechs-ancient-gardener.js": "98e4eddab82c",
  "bundle:kits/mechs/krator-mechs-ancient-lamplighter.js": "4c749aa1cdfa",
@@ -45,8 +45,8 @@
  "bundle:kits/mechs/krator-mechs-stalker-harpooner.js": "c074e57fba9b",
  "bundle:kits/mechs/krator-mechs-stalker.js": "50dbfaa0b446",
  "bundle:kits/mechs/mechs-core.js": "ba649d29c4d2",
- "bundle:kits/mechs/mechs-parts.js": "1a7ae7725f27",
- "bundle:kits/mechs/mechs-runtime.js": "7ded2a7f8391",
+ "bundle:kits/mechs/mechs-parts.js": "bcda7821927a",
+ "bundle:kits/mechs/mechs-runtime.js": "c4c42b40b5d2",
  "bundle:kits/motor-vehicles/vehicles-core.js": "6f1850717431",
  "krator-asset-engine.js": "ea11ad7890ea"
 }

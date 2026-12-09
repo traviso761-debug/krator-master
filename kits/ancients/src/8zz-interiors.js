@@ -21,7 +21,10 @@ const AIK={on:false,sites:[],byId:{},T:null,F:null,furnished:0,pieces:0,walls:0,
  PART_H:.12,DOOR_H:2.15,DARK:{boxD:1},
  /* what a ruin's civRooms (42-offices.js) puts in a shell to fake rooms: machinery silhouettes, touch panels, conduit,
     and floor discs in CIV_FLOOR. Inside a planned building the plan's rooms replace it */
- FAKE:{boxD:1,cell:1,cellD:1,'cellD~c':1,tube:1,slab:1}};   /* cellD~c: a dead cell's room card (8zo-anc-open.js) */
+ FAKE:{boxD:1,cell:1,cellD:1,'cellD~c':1,tube:1,slab:1},   /* cellD~c: a dead cell's room card (8zo-anc-open.js) */
+ /* what the builder dropped in a doorway the plan cuts (a ruin's debris, a refurbished site's salvage shanties and water
+    butts: 69-mat-salvage.js): cleared, so the door stays a way through. 2: goes with a cleared shanty (its roof) */
+ DOORWAY:{rubble:1,waterButt:1,shantyBox:1,shantyRoof:2}};
 function interiorBegin(k,d,gx,gz){
  if(typeof KratorAncientsInteriors==='undefined')return null;
  const AI=KratorAncientsInteriors;if(!AI.KIT[k])return null;
@@ -33,6 +36,7 @@ function interiorBegin(k,d,gx,gz){
   AIK.adapter=KratorInteriors.runtimeAdapter(KratorFurniture,KratorFurniture.batch());}
  const mark={};for(const n in AIK.DARK)mark[n]=KIT.items[n]?KIT.items[n].length:0;
  for(const n in AIK.FAKE)mark[n]=KIT.items[n]?KIT.items[n].length:0;
+ for(const n in AIK.DOORWAY)mark[n]=KIT.items[n]?KIT.items[n].length:0;
  return {k,d,gx,gz,mark};}
 /* a polygon (x, z) as a slab from y0 to y0+t, in the group's frame */
 function aikSlab(poly,y0,t,hole){const sh=new THREE.Shape(poly.map(p=>new THREE.Vector2(p[0],-p[1])));
@@ -75,6 +79,23 @@ function interiorPass(m,G){
      const fake=y>=y0&&y<=y1&&B.inside(x,z,y)&&(nm!=='slab'||(o.c&&o.c.equals&&o.c.equals(CIV_FLOOR)));
      if(fake){const t=tcur();if(t){t.inst--;t.tris-=ktri(nm);}AIK.cleared++;}else keep.push(o);}
     KIT.items[nm]=keep;}}
+  {/* the builder's debris in a planned doorway (a ruin's scatter, a refurbished site's salvage, which fall where they will):
+      cleared, by its footprint, in any state */
+   /* a partition's door, and a room's own (a grid plate's bays keep theirs on the room: AI.gridPlate) */
+   const DW=[];for(const st of B.storeys){for(const W of st.walls)if(W.door&&W.door.at)DW.push([W.door.at[0],W.door.at[1],W.door.w/2,st.y]);
+    for(const R of st.rooms)for(const D of (R.doors||[]))if(D.at)DW.push([D.at[0],D.at[1],(D.w==null?1:D.w)/2,st.y]);}
+   const gone=[];   /* the shanties cleared: their roofs (the same x, z) go with them */
+   if(DW.length)for(const nm in AIK.DOORWAY){const it=KIT.items[nm];if(!it||m.mark[nm]==null)continue;const keep=it.slice(0,m.mark[nm]),roof=AIK.DOORWAY[nm]===2;
+    for(let i=m.mark[nm];i<it.length;i++){const o=it[i],x=o.p[0]-m.gx,y=o.p[1],z=o.p[2]-m.gz;let hit;
+     if(roof)hit=gone.some(g=>Math.abs(g[0]-x)<.01&&Math.abs(g[1]-z)<.01);
+     else{const box=Array.isArray(o.s),hx=box?o.s[0]/2:(o.s==null?.5:o.s),hz=box?o.s[2]/2:hx,
+       yaw=o.q?Math.atan2(2*(o.q.w*o.q.y+o.q.x*o.q.z),1-2*(o.q.y*o.q.y+o.q.z*o.q.z)):0,c=Math.cos(yaw),sn=Math.sin(yaw);
+      /* the door's centre in the piece's frame, against its footprint widened by half the door and a margin */
+      hit=DW.some(D=>{if(!(y>D[3]-1&&y<D[3]+AIK.DOOR_H))return false;const dx=D[0]-x,dz=D[1]-z,lx=c*dx-sn*dz,lz=sn*dx+c*dz;
+       return Math.abs(lx)<hx+D[2]+.3&&Math.abs(lz)<hz+D[2]+.3;});
+      if(hit&&nm==='shantyBox')gone.push([x,z]);}
+     if(hit){const t=tcur();if(t){t.inst--;t.tris-=ktri(nm);}AIK.cleared++;}else keep.push(o);}
+    KIT.items[nm]=keep;}}
   /* core/tags: the building, then its rooms as its children */
   let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9,by1=0;
   for(const st of B.storeys){for(const p of st.outline){bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);bz0=Math.min(bz0,p[1]);bz1=Math.max(bz1,p[1]);}by1=Math.max(by1,st.y+st.h);}
@@ -93,9 +114,13 @@ function interiorPass(m,G){
    for(const W of st.walls){
     if(!W.broken){aikPolyWall(partN,W,st.h,ruin?null:site.id);continue;}
     if(!(W.stub>0))continue;
-    const S=Object.assign({},W,{door:null});aikPolyWall(partN,S,W.stub);AIK.stubs++;
+    /* the stub keeps its doorway's gap (as a whole partition does), with no leaf: a broken wall's door is gone */
+    aikPolyWall(partN,W,W.stub);AIK.stubs++;
     const q=W.pts[W.pts.length>>1],hh=AI.h01(W.id+'r');
-    for(let j=0;j<3;j++){const a=AI.h01(W.id+'a'+j)*TAU,r=.4+1.2*AI.h01(W.id+'d'+j);kput('rubble',[q[0]+Math.cos(a)*r,st.y+.15,q[1]+Math.sin(a)*r],qEuler(0,a,0),.35+.4*hh,null);}}
+    for(let j=0;j<3;j++){const a=AI.h01(W.id+'a'+j)*TAU,r=.4+1.2*AI.h01(W.id+'d'+j);
+     /* no heap in the doorway the stub keeps (its radius is up to .75 m) */
+     if(W.door&&Math.hypot(q[0]+Math.cos(a)*r-W.door.at[0],q[1]+Math.sin(a)*r-W.door.at[1])<W.door.w/2+.8)continue;
+     kput('rubble',[q[0]+Math.cos(a)*r,st.y+.15,q[1]+Math.sin(a)*r],qEuler(0,a,0),.35+.4*hh,null);}}
    /* the rooms in core/tags */
    for(const R of st.rooms){if(!R.poly)continue;const n=R.poly.length,c=R.poly.reduce((s,p)=>[s[0]+p[0]/n,s[1]+p[1]/n],[0,0]);
     AIK.T.child(brec.id,{'class':'part',kind:'room',key:R.kind,name:R.id,at:[m.gx+c[0],R.y,m.gz+c[1]],

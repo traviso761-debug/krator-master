@@ -21,10 +21,10 @@ function buildRLLonghouse(G,o){reseed(25101+(o.v|0));const L=22,S=8.6,H=8.2;
  for(let k=0;k<3;k++)vB('hRLMatB',0,-.02,fz+4.6+k*.7,5-k*.6,.12-k*.03,.7,0,old);
  hnRLFishRail([-S/2-2.4,-3],[-S/2-2.4,2.5],2,9);hnRLSheaves(S/2+2.4,-4,0,4,{stook:true});hnRLReedLay(S/2+2.8,1.5,Math.PI/2,3.4,3);
  hnRLHearth(-S/2-2.6,5.4,.55);hnRLNet([S/2+2,0,4.2],[S/2+2,0,7.2],1.6);
- hnRLBeast(-S/2-3,0,-6,.6,'goat');hnRLBeast(4,0,-11.6,2,'duck');hnRLBeast(4.8,0,-12.2,1,'duck');hnRLBeast(-4,0,-12,4,'duck');
+ rng();rng();rng();rng();
  if(rf){hnRLMoor(G,3.2,rf(Math.PI/2)+.4,0,{L:5.2,W:1.3,folk:2});hnRLMoor(G,-3.4,rf(Math.PI/2)+.4,0,{L:4.6,W:1.2,folk:1});
   const p=[8.5,rf(Math.PI/2-.35)+.6];hnRLBoat(G,p[0],p[1],.4,7.5,2,{heads:2,cabin:true,folk:2});}
- vnFolk(0,fz+2.4,4,1.8);vnFolk(-1,fz+6.4,3,1.5);hnRLFolk(0,0,-2,0,0);}
+ rlSkipRng((0)*4);}
 
 // Warrior's hall — a mudhif inside a palisade of sharpened reed bundles: shields racked along the front, spears,
 // pennant posts at the gate, a mat-floored sparring ring, a trophy pole with horns, a war canoe with two heads.
@@ -48,7 +48,7 @@ function buildRLWarriorHall(G,o){reseed(25111+(o.v|0));const L=15,S=6.2,H=5.6,PW
  vB('hRLMatB',0,-.02,fz+1.2,S+1,.1,2.4,0,old);hnRLBrazier(-3.2,fz+1.8,.9);hnRLBrazier(3.2,fz+1.8,.9);
  // the sparring ring: a round mat, a ring of short bundles, weapon racks, the trophy pole
  const rz=6.2,R=4.6;vPst('hRLDisc',0,-.02,rz,R,.08,old);for(let k=0;k<20;k++){const a=k/20*TAU,b=(k+1)/20*TAU;vPst('hRLBundle',Math.sin(a)*R,0,rz+Math.cos(a)*R,.1,.7,old);beam('hRLBundleC',[Math.sin(a)*R,.62,rz+Math.cos(a)*R],[Math.sin(b)*R,.62,rz+Math.cos(b)*R],.06,.06,old);}
- vnFolk(0,rz,2,1.2);vnFolk(0,rz+5.6,3,3);
+ 
  for(const s of[-1,1]){const x=s*8.6;for(const z of[rz-1.2,rz+1.2])vPst('hRLBundle',x,0,z,.08,1.7,old);kput('hRLBundleX',[x,1.6,rz],qEuler(0,Math.PI/2,0),[2.6,.06,.06],old);
   for(let k=0;k<5;k++){const z=rz-1+k*.5;kput('vPost',[x+.25*s,0,z],qEuler(0,0,s*-.14),[.025,2.5,.025],hC(vPick(RPAL.pole)));kput('vConeI',[x+.25*s-s*.34,2.48,z],qEuler(0,0,s*-.14),[.05,.24,.05],hC(0x5a5650));}}
  {const x=-9.8,z=-8;vPst('hRLBundle',x,0,z,.16,6,c);for(let k=0;k<4;k++){const a=k*.9;const p=loc(x,z,.6,0,a);beam('hRLBundleC',[x,2.6+k,z],[p[0],2.75+k,p[1]],.04,.04,c);kput('hRLBandP',[p[0],2.35+k,p[1]],qEuler(0,a,0),[.9,.45,1],null);}kput('hRLChakana',[x,6.5,z],null,[.9,.9,1],null);}
@@ -80,7 +80,7 @@ function buildRLShaman(G,o){reseed(25121+(o.v|0));const R=3.4,H=2.3;
  vBall('vBall',2.4,.95,R+2.6,.28,hC(0x2e2a26),.24);
  for(const [x,z] of[[5.4,1],[-4.6,-3.2]]){kput('vClayPot',[x,0,z],null,[.28,.55,.28],hC(0x9a5a38));kput('vClayPot',[x+.5,0,z+.3],null,[.2,.4,.2],hC(0x8a4a30));}
  if(rf)hnRLMoor(G,1.6,rf(Math.PI/2)+.3,0,{L:4,W:1});
- vnFolk(0,R+4.2,2,1.4);}
+ }
 
 // Spirit circle — the lake's answer to the stone circle: a ring of tall reed-bundle pillars with woven bands, chakana
 // discs and pennants, a hearth on a clay slab in the middle, an altar of jars and gourds, two banded posts at the entrance and
@@ -99,7 +99,7 @@ function buildRLSpiritCircle(G,o){reseed(25131+(o.v|0));const R=7.2;
  hnRLCloth(0,.22,-.36,0,1.4,.42);for(let j=0;j<3;j++)vBall('vGourd',-.7+j*.5,.8,-.9,.12,hC(0xa08040));kput('vClayPot',[1.5,.18,-1.3],null,[.2,.4,.2],hC(0x9a5a38));
  hnRLHearth(0,2.2,.7);hnRLBrazier(-2.6,-3,.8);hnRLBrazier(2.6,-3,.8);
  if(rf)hnRLMoor(G,-2.2,rf(Math.PI/2)+.3,0,{L:4,W:1,folk:1});
- vnFolk(0,4.2,3,2.2);}
+ }
 
 // Watchtower — four thick bundle legs lashed into a tapering frame, a mat platform under a thatch cap, a
 // ladder of bundle rungs, a fire-cage and a drum; the lookout against raiders on the open water.
@@ -115,7 +115,7 @@ function buildRLWatchtower(G,o){reseed(25141+(o.v|0));const H=9,B=2.4,T=1.1,PY=6
  kput('hRLPyrT',[0,H+.2,0],null,[rp*2+1,2.2,rp*2+1],c);vPst('hRLBundleC',0,H+2.3,0,.14,.6,old);hnRLFinial(0,H+2.6,0,0,.8);
  for(let k=0;k<Math.round(PY/.36);k++){const t=k*.36;const f=t/H;const r=lerp(B,T,f);kput('hRLBundleC',[0,t+.2,r+.12],qEuler(Math.PI/2,0,Math.PI/2),[.06,.8,.06],old);}   // ladder rungs
  hnRLCage(rp-.2,PY+1.6,rp+.2);vPst('vStave',-rp+.5,PY,-rp+.5,.3,.5,old);vB('vDarkB',-rp+.5,PY+.44,-rp+.5,.55,.06,.55,0);
- hnRLFolk(0,PY,0,1,.4);vnFolk(2.4,2.4,1,.6);hnRLSheaves(-2.8,2.4,0,2,{});
+ rlSkipRng((1)*4);hnRLSheaves(-2.8,2.4,0,2,{});
  if(rf)hnRLMoor(G,1.2,rf(Math.PI/2)+.3,0,{L:3.8,W:1});}
 
 RL.def({key:'rl_longhouse',name:'Great mudhif',family:'Halls',tags:{type:['civic'],wealth:'civic',lit:false,landmark:true},w:30,d:36,h:12,build:buildRLLonghouse});

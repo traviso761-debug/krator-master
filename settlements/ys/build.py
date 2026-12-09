@@ -125,6 +125,31 @@ TARGET_CORE = {'city': ['rand']}
 # candidates and lays its lattice infill with core/city's shared primitives (33-city-strategies.js: KCITY.prim
 # frontageRun, gridCands, packPolygon, faceNearestStreet), the same functions core/city's strategies run on
 TARGET_CORE_FILES = {'city': ['city/33-city-strategies.js']}
+# The Order's chapterhouse on the kit sheet (core/hall PLAN-CHAPTERHOUSES.md, HM-17b, the reef-scriptorium; 2026-12-07; targets/kit
+# 87hr-ys-hall-record.js, 87hs-ys-halls.js, 89zh-ys-chapter.js): core/modhouse and core/hall, the Iziz Vernacular's hall and chapter
+# drawers and its halls' furnishing pass, read in place under the names the other chapter pages give them; the Vernacular's helpers are
+# on every target already. The catalog's Hykkousoi and Oidong pieces bundled (KHALL.ORDER_PIECES: the Order's furniture in its rooms).
+_HALL = os.path.join(ROOT, 'core', 'hall')
+_VEX = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra')
+TARGET_EXTRA = {'kit': {
+    '10-core-modhouse.js': os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+    '11-core-hall.js': os.path.join(_HALL, '10-core-hall.js'), '12-core-hall-plan.js': os.path.join(_HALL, '20-core-hall-plan.js'),
+    '13-core-hall-layout.js': os.path.join(_HALL, '30-core-hall-layout.js'), '14-core-hall-spec.js': os.path.join(_HALL, '40-core-hall-spec.js'),
+    '15-core-hall-chapter.js': os.path.join(_HALL, '60-core-hall-chapter.js'), '16-core-hall-chapter-plan.js': os.path.join(_HALL, '70-core-hall-chapter-plan.js'),
+    '87ha-vnh-hall-draw.js': os.path.join(_VEX, '87ha-vnh-hall-draw.js'), '87hc-vnc-chapter-draw.js': os.path.join(_VEX, '87hc-vnc-chapter-draw.js'),
+    '94h-vnh-hall-furnish.js': os.path.join(_VEX, '94h-vnh-hall-furnish.js'),
+}}
+FURN_BUNDLE = '69f-furniture-bundle.js'
+TARGET_FURN = {'kit': ['hykkousoi', 'oidong']}
+
+
+def furn_bundle(cultures):
+    if BSRC.LISTING:
+        return ''
+    for d in (('kits', 'catalog'), ('kits', 'interiors')):
+        sys.path.insert(0, os.path.join(ROOT, *d))
+    import furniture_bundle  # noqa: E402
+    return furniture_bundle.bundle(cultures)
 
 
 def srcpath(f, base=None):
@@ -260,12 +285,13 @@ DETERMINISTIC = {
 DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no rnd())
 DETERMINISTIC |= set(CORE_ATMOS) | set(CORE_WATER) | set(CORE_WATER_EXT)   # core/atmos and core/water: IIFE-scoped, their own PRNG, nothing placed
 DETERMINISTIC |= set(CORE_HOST) | set(TAGS_FILES) | {'91t-ys-tags.js', '99-start.js'}   # core/host, core/tags (no rnd()); the records; the take
+DETERMINISTIC |= set(TARGET_EXTRA['kit']) | {'87hr-ys-hall-record.js', '89zh-ys-chapter.js'}   # core/modhouse, core/hall (records: KRAND, no rnd()); the drawers (reseeded by their callers); the furnishing pass; the chapter's record and its placing
 
 # IIFE-scoped by contract (the biome core and biome fragments): their column-0
 # declarations live inside a closure and they keep their own PRNG.
 SCOPED_PREFIXES = ('86-bio-',)
 def scoped(f):
-    return f.startswith(SCOPED_PREFIXES) or f in CORE_HOST or f in TAGS_FILES   # core/host, core/tags: each file one IIFE
+    return f.startswith(SCOPED_PREFIXES) or f in CORE_HOST or f in TAGS_FILES or f == FURN_BUNDLE   # core/host, core/tags: each file one IIFE; the furniture bundle one closure
 
 
 RE_BUILDER = re.compile(r'^function\s+(build[A-Za-z0-9_]*)\s*\(([^)]*)\)\s*\{(.{0,80})', re.M)
@@ -372,6 +398,8 @@ def build_one(target, do_checks):
         f = rel.split('/')[-1]
         if f not in src:
             src[f] = os.path.join(ROOT, 'core', *rel.split('/'))
+    for f, p in TARGET_EXTRA.get(target, {}).items():
+        src.setdefault(f, p)
     tgt ={f: os.path.join(tdir, f) for f in os.listdir(tdir) if f[0].isdigit()}
     clash = set(src) & set(tgt)
     if clash:
@@ -380,8 +408,11 @@ def build_one(target, do_checks):
     order = sorted(list(paths) + [PACK_FRAGMENT])
     SIDE.clear()   # this target's packs only (each target writes its own sidecars; they share names, so no pruning)
     bodies = {PACK_FRAGMENT: matlib_pack()}
+    if target in TARGET_FURN:   # the catalog's pieces, bundled (generated: no file on disk)
+        bodies[FURN_BUNDLE] = furn_bundle(TARGET_FURN[target])
+        order = sorted(order + [FURN_BUNDLE])
     for f in order:
-        if f == PACK_FRAGMENT:
+        if f == PACK_FRAGMENT or f == FURN_BUNDLE:
             continue
         with open(paths[f], encoding='utf-8', newline='') as fh:
             bodies[f] = subst(f, fh.read())   # VENDOR_SUBST: the recorded renames, on the body only

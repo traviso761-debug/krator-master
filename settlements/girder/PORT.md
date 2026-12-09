@@ -6,14 +6,14 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 137 (24%) | 7 (1%) | 41 (7%) | 35 (6%) | 352 (62%) |
+| KB | 138 (24%) | 7 (1%) | 37 (6%) | 39 (7%) | 352 (62%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/00-head.html` | 6.0 | [web] | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
-| `src/05-palette.js` | 11.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/05-palette.js` | 11.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/10-core.js` | 8.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/20-stage.js` | 2.2 | [web] | 12 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: renderer, scene and lights (the sky dome went with W7: the shared sky draws the sky) |
 | `src/21-sky.js` | 5.1 | [G native] | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the page clock and SKY_STATE filled from the shared sky (W7): the clock is core/clock's in Godot; the sky is core/atmos's |
@@ -22,7 +22,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/45-kit.js` | 30.1 | [draw] | 37 | 0 | 0 | 0 | 0 | 14 | 13 | 2 | 0 | 0 | 0 | the geometry kit (BOX, SECTOR, emitBuckets, emitMerged). REGISTER writes each site into core/tags too (2026-10-15; class from the kind, its id on the site as rid). The night light volume (nlv*, canvas bake) is [web]/[G native] and goes to the host |
 | `src/47-texture.js` | 14.7 | [draw] | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Phase 3 pilot (2026-10-03): every painter is a TEX.def kind (pure pixel functions; web and ghostwood are canvas kinds, baked at export); library families take materials.json's sets from the generated pack; the adapter KMAT.adapter('girder') gives window._materials, the table an exporter writes |
 | `src/48-detail.js` | 6.6 | [G shader] | 5 | 3 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 |  |
-| `src/50-structure.js` | 19.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 41 | 0 | 0 | 0 | 0 | 0 | towers, decks, bridges, lifts, palisade and roads drawn from the layout records. rnd() here only varies concrete, rust and missing beams, so no data pass; REGISTER is not called here |
+| `src/50-structure.js` | 19.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 43 | 0 | 0 | 0 | 0 | 0 | towers, decks, bridges, lifts, palisade and roads drawn from the layout records. rnd() here only varies concrete, rust and missing beams, so no data pass; REGISTER is not called here |
 | `src/53-furnish.js` | 11.5 | [draw] | 4 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | split: the furniture glue. gfAt, FURNISH, FURNISHW, gfPlace write placement records: the placement pass in core/furnish (Phase 2). gfEmitKit, gfMergeGeos, gfFlush, gfDecal are the per-build draw adapter. gwAdd, gwBox, gwSeg, gwDisc (GWALK) collect the walk solids: [G data], export as collision |
 | `src/54-openings.js` | 6.9 | [draw] | 3 | 0 | 0 | 0 | 0 | 6 | 0 | 1 | 0 | 0 | 0 | the doors and glass on core/door: goLeaf registers a KDOOR record (stable id; the leaf an instance of its bucket), goSectorWins cuts windows in a SECTOR wall. The records export through KDOOR.export(); the leaves cross over as meshes |
 | `src/55-arch.js` | 58.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | split: buildDwelling, roundHut, the house, plot and stall builders also decide identity: kind, name (N_FAM, N_CRAFT, STALL_GOODS), label and the REGISTER call. Data pass: building records (kind, name, programme, wealth) from SLOTS, HOUSES, PLOTS; draw pass reads them. yardLine and FURNISH calls go with the furnish pass |
@@ -35,7 +35,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/65-gi-trades.js` | 6.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Voth census table GI_TRADES (2026-10-19): plain data, a row per census trade; checked by tools/check_trades.py |
 | `src/72-lights.js` | 3.4 | [G native] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/75-terrain.js` | 8.7 | [draw] | 12 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | split: the ground and brook. terrGeo from terrainH (core/terrain bake), brookStations, brookLevelAt, brookBed and groundTone are [G data]; terrMat is draw and [G shader]; the brook's water left for `90w-brook-water.js` (2026-10-20) |
-| `src/78-life.js` | 60.8 | [G data] | 30 | 0 | 0 | 0 | 13 | 38 | 7 | 6 | 0 | 0 | 0 | split: life layer (GODOT-PLAN.md section 5, Phase 5; core/simulation/PLAN.md section 1). NAV use, lifeAstar, lifeActiveAt, LIFE_DEST, lifeChooseDest, the agent schedule and the lift sim are [G data]: they become SIM places, roles and routes. lifeGeo, lifeMesh, lifeHook are the draw adapter. performance.now and 12 Math.random calls at run time are not reproducible from the clock |
+| `src/78-life.js` | 61.6 | [G data] | 30 | 0 | 0 | 0 | 13 | 42 | 7 | 6 | 0 | 0 | 0 | split: life layer (GODOT-PLAN.md section 5, Phase 5; core/simulation/PLAN.md section 1). NAV use, lifeAstar, lifeActiveAt, LIFE_DEST, lifeChooseDest, the agent schedule and the lift sim are [G data]: they become SIM places, roles and routes. lifeGeo, lifeMesh, lifeHook are the draw adapter. performance.now and 12 Math.random calls at run time are not reproducible from the clock |
 | `src/80-camera.js` | 7.5 | [web] | 1 | 0 | 2 | 9 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | Girder on core/host (2026-10-15): what the rest of Girder and the hero still call by name (ctl over the host's orbit, applyCam, setView, VIEWS, keys, pickWorld) and the day/night slider; the camera, loop and panel are core/host's |
 | `src/81-glow.js` | 8.2 | [G native] | 13 | 2 | 0 | 0 | 0 | 2 | 3 | 2 | 0 | 0 | 0 | shader hook inside |
 | `src/82-daynight.js` | 1.9 | [G native] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the lamps' night factor and the ambient fill from the shared sky's day (W7) |
@@ -49,7 +49,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/86-inspect.js` | 4.0 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: Girder's words for core/host's inspector (the smallest SITES volume, its level, the record's KTAGS.label); the inspector itself is core/host 93 |
 | `src/87-pathviz.js` | 3.0 | [web] | 5 | 0 | 4 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/90-atmos-host.js` | 1.6 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds core/atmos (init, the frame hook, the sky's light): host shell, moves to core/host/ |
-| `src/90s-host-sky.js` | 3.9 | [web] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the shared sky at Girder's site (ATMOS.sky, W7): its preset (site, air, the far land cast from the model, the night fill) is data for core/atmos's Godot sky |
+| `src/90s-host-sky.js` | 3.8 | [web] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the shared sky at Girder's site (ATMOS.sky, W7): its preset (site, air, the far land cast from the model, the night fill) is data for core/atmos's Godot sky |
 | `src/90w-brook-water.js` | 1.7 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the brook as a `WATER.flow` through `WATER.drawFlow` (core/water, 2026-10-20): the station line from 75-terrain's `brookStations` and `JUNGLE_BROOK.level` is data, the ribbon is core/water's draw; loads after `90-atmos-host.js` |
 | `src/98-start.js` | 9.4 | [web] | 1 | 0 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | KHOST.take: Girder's views, records, inspector words, palette, editor world (pieces drawn on their own; batched ones deferred), cutaway units, minimap, and its own frame (the sky's clock and two-pass draw, the ticks, the sun, atmos): host shell |
 | `src/99-tail.html` | 0.1 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |

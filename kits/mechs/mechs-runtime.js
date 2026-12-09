@@ -700,7 +700,7 @@ const KM_API = (function () {
         board: board.toArray() };
     });
   };
-  function A_w(g) { return g.userData.w || 2; }
+  function A_w(g) { return (g.userData.w == null ? 2 : g.userData.w); }
   API.lights = function (g, on) {
     const st = S(g);
     if (!st) return false;

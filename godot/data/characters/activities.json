@@ -19,7 +19,30 @@
     "idle_13",
     "idle_14",
     "idle_15"
-   ]
+   ],
+   "by_role": {
+    "monk_violet_storm": {
+     "prop": {
+      "L": "ord_violet_vow_cord"
+     }
+    },
+    "interpreter_war_seer": {
+     "prop": {
+      "R": "lzw_coil_rod"
+     },
+     "clips": [
+      "idle"
+     ]
+    },
+    "tuatara_crest_priest": {
+     "prop": {
+      "R": "lzw_coil_rod"
+     },
+     "clips": [
+      "idle"
+     ]
+    }
+   }
   },
   "WAIT": {
    "alias": "IDLE"
@@ -30,7 +53,14 @@
     "idle_13",
     "mirror",
     "ual_arms_folded"
-   ]
+   ],
+   "by_role": {
+    "monk_iridescent": {
+     "prop": {
+      "L": "ord_iridescent_light_bowl"
+     }
+    }
+   }
   },
   "MOVE": {
    "clips": [
@@ -73,7 +103,75 @@
    "clips": [
     "walk",
     "ual_talk"
-   ]
+   ],
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "pil_lacquered_pilgrim_gourd",
+      "L": "pil_token_xanadu_broken_wheel"
+     }
+    },
+    "jimjam": {
+     "prop": {
+      "R": "pil_lacquered_pilgrim_gourd",
+      "L": "pil_token_jimjam_double_dark_ecliptic"
+     }
+    },
+    "voth": {
+     "prop": {
+      "R": "pil_butter_votive_lamp",
+      "L": "pil_token_voth_ash_sun_medallion"
+     }
+    },
+    "chichani": {
+     "prop": {
+      "R": "pil_butter_votive_lamp",
+      "L": "pil_token_voth_ash_sun_medallion"
+     }
+    },
+    "dalabites": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_dalab_solar_eye_ampoule"
+     }
+    },
+    "historians": {
+     "prop": {
+      "R": "Sip_HistorianSaffronThermosFlask",
+      "L": "pil_token_order_singing_gjar_pipe"
+     }
+    },
+    "coyote_men": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_coyote_gods_road_paw"
+     }
+    },
+    "izani": {
+     "prop": {
+      "R": "pil_nacre_amphitriton_flask",
+      "L": "pil_token_iziz_civic_orb_tessera"
+     }
+    },
+    "yuni": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_yuni_aquifer_well_drop"
+     }
+    },
+    "beast_riders": {
+     "prop": {
+      "R": "pil_carved_horn_sky_flask",
+      "L": "pil_token_beastrider_deeproot_fang"
+     }
+    },
+    "hykkousoi": {
+     "prop": {
+      "R": "pil_nacre_amphitriton_flask",
+      "L": "pil_token_hykkousoi_amphitriton_nacre"
+     }
+    }
+   }
   },
   "DEPART": {
    "alias": "MOVE"
@@ -409,6 +507,36 @@
      "prop": {
       "R": "Bite_SailorSaltedSeaLionHardtack"
      }
+    },
+    "screamers": {
+     "prop": {
+      "R": "Bite_ScreamerRoastMillipede",
+      "L": "Bite_ScreamerShadeManiocCake"
+     }
+    },
+    "bandits": {
+     "prop": {
+      "R": "Bite_BanditStolenHardtackJerky",
+      "L": "Bite_BanditRansomSaltCone"
+     }
+    },
+    "mercenaries": {
+     "prop": {
+      "R": "Bite_MercHardtackSaltPork",
+      "L": "Bite_LegionBucellatumHardtack"
+     }
+    },
+    "iron_republic": {
+     "prop": {
+      "R": "Bite_RepFrostoatMeatPirog",
+      "L": "Bite_RepAlpineGruyereWheelWedge"
+     }
+    },
+    "republican": {
+     "prop": {
+      "R": "Bite_RepFrostoatMeatPirog",
+      "L": "Bite_RepCloudberryRyeKvassBread"
+     }
     }
    }
   },
@@ -643,6 +771,33 @@
      "prop": {
       "R": "Sip_PirateStonewareGrogJug"
      }
+    },
+    "screamers": {
+     "prop": {
+      "R": "Sip_ScreamerKavaWarBeerGourd"
+     }
+    },
+    "bandits": {
+     "prop": {
+      "R": "qirba_waterskin"
+     }
+    },
+    "mercenaries": {
+     "prop": {
+      "R": "Sip_MercTeaBrickCanteen",
+      "L": "Sip_MercSpiritsFlask"
+     }
+    },
+    "iron_republic": {
+     "prop": {
+      "R": "Sip_RepIvanchaiBrassSamovarCup",
+      "L": "Sip_RepLavauxCanyonWineFlagon"
+     }
+    },
+    "republican": {
+     "prop": {
+      "R": "Sip_RepFootfallPeatScotchFlask"
+     }
     }
    }
   },
@@ -834,6 +989,14 @@
       "R": "Sip_PirateStonewareGrogJug"
      }
     }
+   },
+   "by_role": {
+    "monk_viridian": {
+     "prop": {
+      "R": "ord_viridian_council_kettle",
+      "L": "celadon_tea_bowl"
+     }
+    }
    }
   },
   "SOCIALIZE": {
@@ -916,7 +1079,14 @@
     "give",
     "ual_pickup_table"
    ],
-   "gap": "coin and goods to hand (props)"
+   "gap": "coin and goods to hand (props)",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "L": "xg_qud_purse"
+     }
+    }
+   }
   },
   "SELL": {
    "clips": [
@@ -926,7 +1096,27 @@
     "take",
     "ual_pickup_table"
    ],
-   "gap": "coin and goods to hand (props)"
+   "gap": "coin and goods to hand (props)",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "L": "xg_qud_purse"
+     }
+    }
+   },
+   "by_role": {
+    "money_changer": {
+     "prop": {
+      "L": "xg_changers_tray"
+     }
+    },
+    "guild_spicer": {
+     "prop": {
+      "R": "xg_spice_scoop",
+      "L": "xg_spice_balance"
+     }
+    }
+   }
   },
   "TRADE": {
    "clips": [
@@ -940,7 +1130,38 @@
     "ual_arms_folded",
     "ual_talk",
     "ual_pickup_table"
-   ]
+   ],
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "L": "xg_qud_purse"
+     }
+    }
+   },
+   "by_role": {
+    "guild_spicer": {
+     "prop": {
+      "R": "xg_spice_scoop",
+      "L": "xg_saffron_casket"
+     }
+    },
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xg_burnisher",
+      "L": "xg_gold_leaf_book"
+     }
+    },
+    "money_changer": {
+     "prop": {
+      "L": "xg_changers_tray"
+     }
+    },
+    "merchant_guild": {
+     "prop": {
+      "L": "xg_qud_purse"
+     }
+    }
+   }
   },
   "KEEP_INN": {
    "clips": [
@@ -979,6 +1200,13 @@
      "prop": {
       "L": "sk_salted_sill_mullet_cake",
       "R": "sk_fermented_palm_brine_gourd"
+     }
+    }
+   },
+   "by_role": {
+    "monk_crimson": {
+     "prop": {
+      "L": "ord_crimson_watch_cloak_roll"
      }
     }
    }
@@ -1086,6 +1314,17 @@
      "clips": [
       "slave_chaingang_trudge_haul"
      ]
+    }
+   },
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "walk_bucket"
+     ],
+     "prop": {
+      "R": "xau_kibble_bucket",
+      "L": "xau_tallow_lamp_clay"
+     }
     }
    }
   },
@@ -1237,6 +1476,14 @@
       "R": "guari_foot_plough"
      }
     }
+   },
+   "by_role": {
+    "monk_viridian": {
+     "prop": {
+      "R": "ord_viridian_pruning_knife",
+      "L": "ord_viridian_plucking_basket"
+     }
+    }
    }
   },
   "GATHER": {
@@ -1315,6 +1562,27 @@
    ],
    "prop": {
     "R": "pickaxe"
+   },
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "quarry_wedge_maul",
+      "quarry_pick_face"
+     ],
+     "prop": {
+      "R": "xau_single_jack",
+      "L": "xau_moil_and_gad"
+     }
+    },
+    "fire_setter": {
+     "clips": [
+      "kiln_rake_ash"
+     ],
+     "prop": {
+      "R": "xau_fire_setting_rake",
+      "both": true
+     }
+    }
    }
   },
   "QUARRY": {
@@ -1508,6 +1776,51 @@
       "R": "sk_byssus_drop_spindle"
      }
     }
+   },
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xg_mouth_blowpipe",
+      "L": "xg_ring_mandrel"
+     }
+    },
+    "craft_wheelwright_qiblai": {
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xg_repousse_punch"
+     }
+    },
+    "guild_mason": {
+     "prop": {
+      "R": "xg_mason_mallet",
+      "L": "xg_bolster_chisel"
+     }
+    },
+    "monk_viridian": {
+     "prop": {
+      "L": "ord_viridian_brick_press_mould"
+     },
+     "clips": [
+      "craft_bench"
+     ]
+    },
+    "mint_roller": {
+     "clips": [
+      "crank_windlass"
+     ],
+     "prop": {
+      "L": "xau_coin_strip"
+     }
+    },
+    "mint_die_sinker": {
+     "clips": [
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xau_coin_die_pair"
+     }
+    }
    }
   },
   "SMITH": {
@@ -1570,6 +1883,109 @@
      ],
      "prop": {
       "R": "torch"
+     }
+    },
+    "goldsmiths": {
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xg_ring_mandrel"
+     }
+    },
+    "spicers": {
+     "prop": {
+      "R": "xg_mortar_pestle",
+      "both": true
+     }
+    },
+    "alchemists": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xg_alembic_flask"
+     }
+    },
+    "masons": {
+     "prop": {
+      "R": "xg_mason_mallet",
+      "L": "xg_bolster_chisel"
+     }
+    },
+    "weavers": {
+     "prop": {
+      "R": "xg_brocade_shuttle",
+      "L": "xg_silk_skein"
+     }
+    },
+    "dyers": {
+     "prop": {
+      "R": "xg_dye_stick"
+     }
+    },
+    "silk growers": {
+     "prop": {
+      "L": "xg_tea_picking_basket"
+     }
+    },
+    "wheel-works": {
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xg_repousse_punch"
+     }
+    },
+    "lacquerers": {
+     "prop": {
+      "R": "xg_lacquer_brush"
+     }
+    },
+    "cacao-house": {
+     "prop": {
+      "R": "xg_cacao_paddle"
+     }
+    },
+    "tea-terraces": {
+     "prop": {
+      "L": "xg_tea_picking_basket"
+     }
+    },
+    "assay-house": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xg_reagent_vial"
+     }
+    },
+    "salvagers": {
+     "prop": {
+      "R": "xg_salvage_cutting_bar"
+     }
+    },
+    "money changers": {
+     "prop": {
+      "L": "xg_changers_tray"
+     }
+    },
+    "merchants' guild": {
+     "prop": {
+      "L": "xg_qud_purse"
+     }
+    },
+    "toll and customs": {
+     "prop": {
+      "R": "xg_toll_seal",
+      "L": "xg_factor_fifth_ledger"
+     }
+    },
+    "golden tears": {
+     "prop": {
+      "L": "xg_tears_counting_ledger"
+     }
+    },
+    "rare devisers": {
+     "prop": {
+      "L": "xg_deviser_licence_plaque"
+     }
+    },
+    "two horns": {
+     "prop": {
+      "R": "xg_twohorns_badge_tally"
      }
     }
    },
@@ -1689,6 +2105,106 @@
       "R": "rsm_caulking_mallet_pin"
      }
     }
+   },
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xg_ring_mandrel"
+     }
+    },
+    "guild_spicer": {
+     "prop": {
+      "R": "xg_mortar_pestle",
+      "both": true
+     }
+    },
+    "guild_alchemist": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xg_alembic_flask"
+     }
+    },
+    "guild_mason": {
+     "prop": {
+      "R": "xg_mason_mallet",
+      "L": "xg_bolster_chisel"
+     }
+    },
+    "craft_weaver_dyer": {
+     "prop": {
+      "R": "xg_brocade_shuttle",
+      "L": "xg_silk_skein"
+     }
+    },
+    "craft_silk_grower": {
+     "prop": {
+      "L": "xg_tea_picking_basket"
+     }
+    },
+    "craft_wheelwright_qiblai": {
+     "prop": {
+      "R": "xg_chasing_hammer",
+      "L": "xg_repousse_punch"
+     }
+    },
+    "craft_lacquerer": {
+     "prop": {
+      "R": "xg_lacquer_brush"
+     }
+    },
+    "craft_cacao_tea_hand": {
+     "prop": {
+      "R": "xg_cacao_paddle"
+     }
+    },
+    "salvager_xanadui": {
+     "prop": {
+      "R": "xg_salvage_cutting_bar"
+     }
+    },
+    "merchant_guild": {
+     "prop": {
+      "L": "xg_qud_purse"
+     }
+    },
+    "money_changer": {
+     "prop": {
+      "L": "xg_changers_tray"
+     }
+    },
+    "sultan_factor": {
+     "prop": {
+      "L": "xg_factor_fifth_ledger"
+     }
+    },
+    "toll_officer": {
+     "prop": {
+      "R": "xg_toll_seal",
+      "L": "xg_factor_fifth_ledger"
+     }
+    },
+    "assayer_strongwall": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xg_reagent_vial"
+     }
+    },
+    "tears_clerk": {
+     "prop": {
+      "L": "xg_tears_counting_ledger"
+     }
+    },
+    "deviser_licence_keeper": {
+     "prop": {
+      "L": "xg_deviser_licence_plaque"
+     }
+    },
+    "twohorns_factor": {
+     "prop": {
+      "R": "xg_twohorns_badge_tally"
+     }
+    }
    }
   },
   "REPAIR": {
@@ -1733,6 +2249,20 @@
       "R": "hf_salvage_cutting_torch"
      }
     }
+   },
+   "by_role": {
+    "guild_mason": {
+     "prop": {
+      "R": "xg_mason_mallet",
+      "L": "xg_plumb_bob"
+     }
+    },
+    "monk_beacon": {
+     "prop": {
+      "L": "ord_beacon_lamp_trimmer_kit",
+      "R": "ord_beacon_oil_ewer"
+     }
+    }
    }
   },
   "MAINTAIN": {
@@ -1761,6 +2291,15 @@
      ],
      "prop": {
       "R": "sk_byssus_drop_spindle"
+     }
+    },
+    "xanadu": {
+     "clips": [
+      "weave"
+     ],
+     "prop": {
+      "R": "xg_brocade_shuttle",
+      "L": "xg_silk_skein"
      }
     }
    }
@@ -1806,6 +2345,26 @@
       "R": "paddle"
      }
     }
+   },
+   "by_role": {
+    "monk_viridian": {
+     "prop": {
+      "R": "ord_viridian_council_kettle"
+     },
+     "clips": [
+      "pour_high_chai",
+      "craft_bench"
+     ]
+    },
+    "monk_azure": {
+     "prop": {
+      "L": "ord_azure_lotus_mortar"
+     },
+     "clips": [
+      "craft_bench",
+      "cook_stir"
+     ]
+    }
    }
   },
   "ALCHEMY": {
@@ -1820,6 +2379,26 @@
      ],
      "prop": {
       "R": "paddle"
+     }
+    },
+    "xanadu": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xg_alembic_flask"
+     }
+    }
+   },
+   "by_role": {
+    "guild_alchemist": {
+     "prop": {
+      "R": "xg_reagent_vial",
+      "L": "xg_alembic_flask"
+     }
+    },
+    "assayer_strongwall": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xg_reagent_vial"
      }
     }
    }
@@ -1955,6 +2534,23 @@
       "R": "msh_lich_voltaic_phylactery_crozier"
      }
     }
+   },
+   "by_role": {
+    "xan_saffron_prismarch": {
+     "prop": {
+      "L": "ord_saffron_chronicle_codex"
+     }
+    },
+    "monk_azure": {
+     "prop": {
+      "R": "soundgrid_stylus",
+      "L": "ord_azure_dream_ledger"
+     },
+     "clips": [
+      "write",
+      "read"
+     ]
+    }
    }
   },
   "STUDY_IN": {
@@ -1986,6 +2582,14 @@
      "clips": [
       "eternian_calling_visor_commune"
      ]
+    }
+   },
+   "by_role": {
+    "monk_white_lily": {
+     "prop": {
+      "R": "ord_lily_dosing_spoon_set",
+      "L": "ord_lily_bandage_roll"
+     }
     }
    }
   },
@@ -2104,6 +2708,18 @@
       "L": "fb_phonolite_lithophone_mallet"
      }
     }
+   },
+   "by_role": {
+    "monk_beacon": {
+     "prop": {
+      "L": "ord_beacon_salvage_lens_shard"
+     }
+    },
+    "monk_iridescent": {
+     "prop": {
+      "L": "ord_iridescent_offering_opal_dish"
+     }
+    }
    }
   },
   "PRAY": {
@@ -2202,6 +2818,18 @@
      ],
      "prop": {
       "R": "sk_byssus_drop_spindle"
+     }
+    }
+   },
+   "by_role": {
+    "monk_iridescent": {
+     "prop": {
+      "L": "ord_iridescent_light_bowl"
+     }
+    },
+    "monk_azure": {
+     "prop": {
+      "L": "ord_azure_bathing_ewer"
      }
     }
    }
@@ -2338,7 +2966,96 @@
     "ual_arms_folded"
    ],
    "by_role": {
-    "operative": "combat_idle"
+    "operative": "combat_idle",
+    "monk_violet_storm": {
+     "prop": {
+      "R": "ord_violet_dao"
+     },
+     "clips": [
+      "ual_sword_idle",
+      "ual_arms_folded"
+     ]
+    },
+    "hired_musketeer": {
+     "prop": {
+      "L": "xw_match_cord_coil"
+     },
+     "clips": [
+      "ual_arms_folded",
+      "combat_idle"
+     ]
+    },
+    "strongwall_gunner": {
+     "prop": {
+      "R": "xw_linstock",
+      "both": true
+     },
+     "clips": [
+      "guard_spear_rest"
+     ]
+    },
+    "icewarden": {
+     "prop": {
+      "R": "xw_bulwark_bill",
+      "both": true
+     },
+     "clips": [
+      "guard_spear_rest"
+     ]
+    },
+    "march_watchman": {
+     "prop": {
+      "R": "xw_watch_rattle"
+     },
+     "clips": [
+      "ual_arms_folded",
+      "wave_big"
+     ]
+    },
+    "askari": {
+     "prop": {
+      "L": "xw_caltrop_bag"
+     },
+     "clips": [
+      "ual_arms_folded"
+     ]
+    },
+    "ge_halberd_phalanx": {
+     "prop": {
+      "R": "lzw_bronze_ji",
+      "both": true
+     },
+     "clips": [
+      "guard_spear_rest"
+     ]
+    },
+    "basilisk_stalker": {
+     "prop": {
+      "R": "lzw_relic_club"
+     },
+     "clips": [
+      "combat_idle"
+     ]
+    },
+    "tunnel_sapper": {
+     "prop": {
+      "R": "lzw_tunnel_pick",
+      "L": "lzw_tunnel_pavise"
+     },
+     "clips": [
+      "ual_crouch",
+      "combat_idle"
+     ]
+    },
+    "bulwark_breacher": {
+     "prop": {
+      "R": "lzw_bulwark_ram_log",
+      "both": true
+     },
+     "clips": [
+      "combat_idle"
+     ]
+    }
    },
    "gap": "standing to attention",
    "by_people": {
@@ -2455,6 +3172,15 @@
      "prop": {
       "R": "msh_xanadu_spear"
      }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "lzw_bronze_ji",
+      "both": true
+     },
+     "clips": [
+      "guard_spear_rest"
+     ]
     }
    }
   },
@@ -2491,6 +3217,27 @@
       "L": "hf_port_mira_truce_charter_seal"
      }
     }
+   },
+   "by_role": {
+    "monk_crimson": {
+     "prop": {
+      "L": "ord_crimson_sighting_board"
+     },
+     "clips": [
+      "look",
+      "idle_5",
+      "ual_crouch_walk"
+     ]
+    },
+    "monk_beacon": {
+     "prop": {
+      "R": "ord_beacon_watch_hourglass"
+     },
+     "clips": [
+      "idle_5",
+      "look"
+     ]
+    }
    }
   },
   "WATCH": {
@@ -2503,6 +3250,68 @@
    "by_trade": {
     "soldiers": "spear_walk",
     "Ordinator garrison": "spear_walk"
+   },
+   "by_role": {
+    "monk_iridescent": {
+     "prop": {
+      "R": "ord_iridescent_ford_pole",
+      "both": true
+     },
+     "clips": [
+      "walk"
+     ]
+    },
+    "monk_violet_storm": {
+     "prop": {
+      "L": "ord_violet_recurve_bow"
+     },
+     "clips": [
+      "bow_walk",
+      "walk"
+     ]
+    },
+    "march_rider": {
+     "prop": {
+      "R": "xw_march_lance"
+     },
+     "clips": [
+      "spear_walk"
+     ]
+    },
+    "march_watchman": {
+     "prop": {
+      "L": "xw_patrol_lantern"
+     },
+     "clips": [
+      "ual_lantern"
+     ]
+    },
+    "askari": {
+     "prop": {
+      "L": "xw_patrol_lantern"
+     },
+     "clips": [
+      "ual_lantern"
+     ]
+    }
+   },
+   "by_people": {
+    "lizardmen": {
+     "clips": [
+      "spear_walk"
+     ],
+     "prop": {
+      "R": "msh_lizardman_spear"
+     }
+    },
+    "xanadu": {
+     "clips": [
+      "spear_walk"
+     ],
+     "prop": {
+      "R": "msh_xanadu_spear"
+     }
+    }
    }
   },
   "SCOUT": {
@@ -2510,7 +3319,15 @@
     "ual_crouch_walk",
     "walk"
    ],
-   "gap": "looking around; crouch and inspect"
+   "gap": "looking around; crouch and inspect",
+   "by_role": {
+    "monk_crimson": {
+     "prop": {
+      "R": "ord_crimson_sighting_board",
+      "L": "ord_crimson_tally_cord"
+     }
+    }
+   }
   },
   "EXPLORE": {
    "alias": "SCOUT"
@@ -2519,7 +3336,14 @@
    "clips": [
     "pick_up",
     "ual_crouch"
-   ]
+   ],
+   "by_role": {
+    "monk_beacon": {
+     "prop": {
+      "L": "ord_beacon_salvage_lens_shard"
+     }
+    }
+   }
   },
   "INVESTIGATE": {
    "alias": "SEARCH"
@@ -2567,6 +3391,11 @@
       "kick_front"
      ],
      "prop": null
+    },
+    "monk_violet_storm": {
+     "prop": {
+      "R": "ord_violet_practice_sword"
+     }
     }
    }
   },
@@ -2594,6 +3423,84 @@
       "warden_spar_pair"
      ],
      "prop": null
+    },
+    "askari": {
+     "prop": {
+      "R": "xw_karnay_war_trumpet",
+      "both": true
+     },
+     "clips": [
+      "wave_big"
+     ]
+    },
+    "hired_musketeer": {
+     "prop": {
+      "R": "xw_powder_flask",
+      "L": "xw_match_cord_coil"
+     },
+     "clips": [
+      "reload",
+      "ual_pistol_reload"
+     ]
+    },
+    "strongwall_gunner": {
+     "prop": {
+      "R": "xw_gun_rammer_sponge",
+      "both": true
+     },
+     "clips": [
+      "spear_thrust",
+      "guard_spear_rest"
+     ]
+    },
+    "icewarden": {
+     "prop": {
+      "R": "xw_bulwark_bill",
+      "both": true
+     },
+     "clips": [
+      "spear_thrust",
+      "guard_spear_rest"
+     ]
+    },
+    "xnn_kaman_horse_archer": {
+     "prop": {
+      "L": "xw_naqqara_drum_pair"
+     },
+     "clips": [
+      "txalaparta_play",
+      "walk_carry"
+     ]
+    },
+    "ge_halberd_phalanx": {
+     "prop": {
+      "R": "lzw_bronze_ji",
+      "both": true
+     },
+     "clips": [
+      "spear_thrust",
+      "guard_spear_rest"
+     ]
+    },
+    "bulwark_breacher": {
+     "prop": {
+      "R": "lzw_bulwark_ram_log",
+      "both": true
+     },
+     "clips": [
+      "shield_push",
+      "push"
+     ]
+    },
+    "komodo_juggernaut": {
+     "prop": {
+      "R": "lzw_bulwark_ram_log",
+      "both": true
+     },
+     "clips": [
+      "shield_push",
+      "push"
+     ]
     }
    },
    "by_people": {
@@ -2604,6 +3511,26 @@
      ],
      "prop": {
       "R": "spear"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "lzw_bronze_ji",
+      "both": true
+     },
+     "clips": [
+      "spear_thrust",
+      "guard_spear_rest"
+     ]
+    },
+    "xanadu": {
+     "clips": [
+      "spear_thrust",
+      "guard_spear_rest",
+      "spear_walk"
+     ],
+     "prop": {
+      "R": "msh_xanadu_spear"
      }
     }
    }
@@ -2826,6 +3753,14 @@
      "enter": null,
      "exit": null
     }
+   },
+   "by_role": {
+    "xan_saffron_prismarch": {
+     "prop": {
+      "R": "ord_council_tally_rod",
+      "L": "ord_abbot_seal_case"
+     }
+    }
    }
   },
   "GOVERN": {
@@ -2835,7 +3770,22 @@
    "clips": [
     "ual_talk",
     "ual_arms_folded"
-   ]
+   ],
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "xg_toll_seal",
+      "L": "xg_factor_fifth_ledger"
+     }
+    }
+   },
+   "by_role": {
+    "xan_saffron_prismarch": {
+     "prop": {
+      "L": "ord_saffron_eighth_coffer"
+     }
+    }
+   }
   },
   "JAIL": {
    "clips": [
@@ -3002,6 +3952,18 @@
     "net_heap_l": {
      "clips": [
       "net_stack_l"
+     ]
+    }
+   },
+   "by_role": {
+    "monk_azure": {
+     "prop": {
+      "R": "ord_azure_fish_spear",
+      "both": true
+     },
+     "clips": [
+      "spear_thrust",
+      "idle_5"
      ]
     }
    }
@@ -3787,7 +4749,49 @@
    "clips": [
     "monk_chant_seated"
    ],
-   "about": "cross-legged Assembly Hall overtone chanting between dhyana and anjali mudras"
+   "about": "cross-legged Assembly Hall overtone chanting between dhyana and anjali mudras",
+   "by_role": {
+    "monk_crimson": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "xan_saffron_prismarch": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "monk_beacon": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "monk_viridian": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "monk_iridescent": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "monk_azure": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "monk_violet_storm": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    },
+    "monk_white_lily": {
+     "prop": {
+      "L": "ord_song_fragment_scroll"
+     }
+    }
+   }
   },
   "KORA_WHEEL": {
    "clips": [
@@ -3938,6 +4942,84 @@
      "enter": "sit_down",
      "exit": "stand_up"
     }
+   },
+   "by_people": {
+    "xanadu": {
+     "clips": [
+      "count_coins"
+     ],
+     "prop": {
+      "L": "xg_changers_tray"
+     }
+    }
+   },
+   "by_role": {
+    "money_changer": {
+     "prop": {
+      "L": "xg_changers_tray"
+     }
+    },
+    "sultan_factor": {
+     "prop": {
+      "L": "xg_factor_fifth_ledger"
+     }
+    },
+    "tears_clerk": {
+     "prop": {
+      "L": "xg_tears_counting_ledger"
+     }
+    },
+    "twohorns_factor": {
+     "prop": {
+      "R": "xg_twohorns_badge_tally"
+     }
+    },
+    "deviser_licence_keeper": {
+     "prop": {
+      "L": "xg_deviser_licence_plaque"
+     }
+    },
+    "xan_saffron_prismarch": {
+     "prop": {
+      "R": "ord_council_tally_rod",
+      "L": "ord_saffron_chronicle_codex"
+     }
+    },
+    "monk_white_lily": {
+     "prop": {
+      "L": "ord_lily_share_ledger"
+     }
+    },
+    "koldlod_tallyman": {
+     "prop": {
+      "L": "xau_tally_stick_bundle"
+     }
+    },
+    "assayer_strongwall": {
+     "prop": {
+      "L": "xau_bullion_bar"
+     }
+    },
+    "sealer_strongwall": {
+     "prop": {
+      "L": "xau_seal_matrix_strongwall"
+     }
+    },
+    "mint_assessor": {
+     "prop": {
+      "L": "xau_pyx_box"
+     }
+    },
+    "mint_pyx_keeper": {
+     "prop": {
+      "L": "xau_pyx_box"
+     }
+    },
+    "mint_blank_sorter": {
+     "prop": {
+      "L": "xau_blank_tray"
+     }
+    }
    }
   },
   "MARKET": {
@@ -3971,7 +5053,14 @@
    "prop": {
     "R": "strongbow_porter_yoke"
    },
-   "about": "a porter under a shoulder pole, loads slung at both ends"
+   "about": "a porter under a shoulder pole, loads slung at both ends",
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "R": "pil_reliquary_procession_litter"
+     }
+    }
+   }
   },
   "BURY": {
    "clips": [
@@ -4009,6 +5098,1013 @@
      "prop": {
       "R": "msh_xanadu_spear"
      }
+    }
+   }
+  },
+  "PROCESS": {
+   "clips": [
+    "walk",
+    "monk_kora_walk_wheel"
+   ],
+   "about": "walking in a procession, a banner or a relic carried (the Prismatic Orders' spoke banners at the kora's monk escort)",
+   "gap": "a slow processional step with a staff held upright in both hands",
+   "by_role": {
+    "monk_crimson": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_crimson",
+      "both": true
+     }
+    },
+    "xan_saffron_prismarch": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_saffron",
+      "both": true
+     }
+    },
+    "monk_beacon": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_gold",
+      "both": true
+     }
+    },
+    "monk_viridian": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_green",
+      "both": true
+     }
+    },
+    "monk_iridescent": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_turquoise",
+      "both": true
+     }
+    },
+    "monk_azure": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_blue",
+      "both": true
+     }
+    },
+    "monk_violet_storm": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_violet",
+      "both": true
+     }
+    },
+    "monk_white_lily": {
+     "prop": {
+      "R": "ord_spoke_banner_staff_white",
+      "both": true
+     }
+    }
+   }
+  },
+  "SIGNAL": {
+   "clips": [
+    "zeijani_skylight_mirror_signal",
+    "cflit_semaphore_wave"
+   ],
+   "about": "signalling to a far post: heliograph mirrors, flags",
+   "gap": "tilting a hand mirror to flash a relay",
+   "by_role": {
+    "monk_crimson": {
+     "prop": {
+      "R": "ord_crimson_signal_mirror_pair"
+     }
+    },
+    "monk_violet_storm": {
+     "clips": [
+      "wave_big"
+     ],
+     "prop": {
+      "R": "ord_violet_raid_horn"
+     },
+     "gap": "the raid horn put to the mouth and blown (wave_big lifts it)"
+    },
+    "march_rider": {
+     "prop": {
+      "R": "xw_scout_report_tube"
+     },
+     "clips": [
+      "ual_interact",
+      "ual_talk"
+     ]
+    },
+    "march_watchman": {
+     "prop": {
+      "R": "xw_signal_flag_pair",
+      "L": "xw_signal_flag_pair"
+     },
+     "clips": [
+      "cflit_semaphore_wave",
+      "wave_big"
+     ]
+    },
+    "askari": {
+     "prop": {
+      "R": "xw_karnay_war_trumpet",
+      "both": true
+     },
+     "clips": [
+      "wave_big"
+     ]
+    }
+   },
+   "by_people": {
+    "xanadu": {
+     "clips": [
+      "zeijani_skylight_mirror_signal",
+      "wave_big"
+     ],
+     "prop": {
+      "R": "ord_crimson_signal_mirror_pair"
+     }
+    },
+    "lizardmen": {
+     "clips": [
+      "combat_idle"
+     ],
+     "prop": null
+    }
+   }
+  },
+  "FISH_NIGHT": {
+   "clips": [
+    "ual_lantern",
+    "fish_rod",
+    "idle_5"
+   ],
+   "about": "fishing by night from a dugout under a prow lamp (the Azure Dream's fishermonks)",
+   "gap": "holding the lamp pole out over the water; spearing in its light",
+   "by_role": {
+    "monk_azure": {
+     "prop": {
+      "R": "ord_azure_night_fishing_lamp"
+     }
+    }
+   }
+  },
+  "HARVEST_TEA": {
+   "clips": [
+    "ual_harvest",
+    "pick_fruit",
+    "collect"
+   ],
+   "about": "plucking the spring flush (two leaves and a bud) into a hip basket",
+   "gap": "a two-handed pluck at bush height",
+   "by_role": {
+    "monk_viridian": {
+     "prop": {
+      "L": "ord_viridian_plucking_basket"
+     }
+    }
+   }
+  },
+  "ARCHERY": {
+   "clips": [
+    "bow_draw",
+    "bow_shot",
+    "bow_scan"
+   ],
+   "about": "shooting at the butts or on watch with a bow",
+   "by_role": {
+    "monk_violet_storm": {
+     "prop": {
+      "L": "ord_violet_recurve_bow",
+      "R": "arrow"
+     }
+    },
+    "xnn_kaman_horse_archer": {
+     "prop": {
+      "L": "msh_xanadu_composite_bow",
+      "R": "arrow"
+     },
+     "clips": [
+      "bow_draw",
+      "bow_shot",
+      "bow_scan"
+     ]
+    },
+    "gila_venom_spitter": {
+     "prop": {
+      "R": "msh_lizardman_crossbow",
+      "L": "lzw_bolt_case",
+      "both": true
+     },
+     "clips": [
+      "voth_tufek_kneel_aim_fire",
+      "reload_kneel",
+      "walk_shoot"
+     ]
+    }
+   },
+   "prop": {
+    "L": "bow"
+   },
+   "by_furniture": {
+    "archery_butt": {
+     "clips": [
+      "bow_shot",
+      "bow_draw"
+     ]
+    }
+   },
+   "by_people": {
+    "xanadu": {
+     "prop": {
+      "L": "msh_xanadu_composite_bow"
+     }
+    },
+    "lizardmen": {
+     "prop": {
+      "R": "msh_lizardman_crossbow",
+      "L": "lzw_bolt_case",
+      "both": true
+     },
+     "clips": [
+      "voth_tufek_kneel_aim_fire",
+      "reload_kneel",
+      "walk_shoot"
+     ]
+    }
+   }
+  },
+  "ALARM": {
+   "clips": [
+    "wave_big",
+    "look"
+   ],
+   "about": "sounding the alarm: a horn blown to call riders out, a shout to the post",
+   "gap": "blowing a long horn",
+   "by_role": {
+    "monk_violet_storm": {
+     "prop": {
+      "R": "ord_violet_raid_horn"
+     }
+    }
+   }
+  },
+  "HARVEST_LATEX": {
+   "clips": [
+    "tap_frankincense_bark",
+    "collect"
+   ],
+   "about": "scoring poppy heads and scraping the dried latex tears into a cup (the White Lily's latex house)",
+   "by_role": {
+    "monk_white_lily": {
+     "prop": {
+      "R": "ord_lily_poppy_scoring_knife",
+      "L": "ord_lily_latex_scraper_cup"
+     }
+    }
+   }
+  },
+  "VISIT_SICK": {
+   "clips": [
+    "ual_talk",
+    "kneel",
+    "ual_repair"
+   ],
+   "about": "a nurse visiting the sick at home: herbs, a word, a dose",
+   "gap": "kneeling at a sickbed",
+   "by_role": {
+    "monk_white_lily": {
+     "prop": {
+      "L": "ord_lily_herb_satchel"
+     }
+    }
+   }
+  },
+  "SPAR": {
+   "clips": [
+    "ual_sword_a",
+    "ual_sword_b",
+    "block",
+    "guard_block_1",
+    "ual_sword_idle"
+   ],
+   "prop": {
+    "R": "sword"
+   },
+   "about": "two fighters at practice, blades or poles, in the yard",
+   "gap": "a partner's own answering clip (each figure spars with the air)",
+   "by_people": {
+    "lizardmen": {
+     "prop": {
+      "R": "msh_lizardman_jian_sword",
+      "L": "msh_lizardman_round_shield"
+     }
+    },
+    "xanadu": {
+     "prop": {
+      "R": "msh_xanadu_shamshir",
+      "L": "msh_xanadu_sipar"
+     }
+    }
+   },
+   "by_role": {
+    "monk_violet_storm": {
+     "clips": [
+      "ual_sword_a",
+      "ual_sword_b",
+      "block"
+     ],
+     "prop": {
+      "R": "ord_violet_practice_sword"
+     }
+    },
+    "warden_spar": {
+     "clips": [
+      "warden_spar_pair"
+     ],
+     "prop": null
+    }
+   }
+  },
+  "RAID_DRIVE": {
+   "clips": [
+    "walk_herd_goad",
+    "sprint"
+   ],
+   "prop": {
+    "R": "goad"
+   },
+   "about": "a raid driving off the beasts it took (core/camp raidDrive's herd; the Lizardmen: LORE.md 6.20)",
+   "gap": "a run behind the herd at the raid's pace, the goad swung",
+   "by_people": {
+    "lizardmen": {
+     "prop": {
+      "R": "lzw_bronze_bolas",
+      "L": "lzw_plunder_sack"
+     },
+     "clips": [
+      "walk_herd_goad",
+      "walk_sack"
+     ]
+    }
+   },
+   "by_role": {
+    "raid_drover": {
+     "prop": {
+      "R": "lzw_catch_pole",
+      "both": true
+     },
+     "clips": [
+      "walk_herd_goad",
+      "walk"
+     ]
+    },
+    "gila_venom_spitter": {
+     "prop": {
+      "R": "lzw_bronze_bolas",
+      "L": "lzw_plunder_sack"
+     },
+     "clips": [
+      "walk_herd_goad",
+      "walk_sack",
+      "throw"
+     ]
+    }
+   }
+  },
+  "CHASE_RAID": {
+   "clips": [
+    "camel_ride_walk",
+    "sprint"
+   ],
+   "about": "the Violet Storm's riders out after a raid: the Order makes no war and rides only to chase one (LORE.md 6.5)",
+   "gap": "a horse's saddle at the gallop, a bow drawn from it (the camel's ride stands in)",
+   "by_people": {
+    "xanadu": {
+     "clips": [
+      "camel_ride_walk"
+     ],
+     "prop": {
+      "R": "msh_xanadu_shamshir"
+     }
+    }
+   },
+   "by_role": {
+    "monk_violet_storm": {
+     "clips": [
+      "camel_ride_walk"
+     ],
+     "prop": {
+      "R": "ord_violet_dao",
+      "L": "ord_violet_recurve_bow"
+     }
+    },
+    "xnn_kaman_horse_archer": {
+     "prop": {
+      "L": "xw_naqqara_drum_pair"
+     },
+     "clips": [
+      "walk_carry"
+     ]
+    },
+    "march_rider": {
+     "prop": {
+      "R": "xw_march_lance"
+     },
+     "clips": [
+      "spear_walk",
+      "spear_thrust"
+     ]
+    }
+   }
+  },
+  "FIELD_TREAT": {
+   "clips": [
+    "kneel",
+    "ual_repair"
+   ],
+   "prop": {
+    "R": "ord_lily_bandage_roll"
+   },
+   "about": "a wound bound on the field, kneeling by the hurt",
+   "gap": "binding a wound over a lying man (kneel and repair stand in)",
+   "by_role": {
+    "monk_white_lily": {
+     "prop": {
+      "R": "xw_hakim_instrument_roll",
+      "L": "xw_cautery_iron"
+     },
+     "clips": [
+      "kneel",
+      "ual_repair"
+     ]
+    },
+    "tender_field_carrier": {
+     "prop": {
+      "L": "lzw_lacquer_wound_pot"
+     },
+     "clips": [
+      "kneel"
+     ]
+    },
+    "war_hakim": {
+     "prop": {
+      "R": "xw_hakim_instrument_roll",
+      "L": "xw_cautery_iron"
+     },
+     "clips": [
+      "kneel",
+      "ual_repair"
+     ]
+    },
+    "skink_forager": {
+     "prop": {
+      "L": "lzw_lacquer_wound_pot"
+     },
+     "clips": [
+      "kneel"
+     ]
+    }
+   },
+   "by_people": {
+    "lizardmen": {
+     "prop": {
+      "L": "lzw_lacquer_wound_pot"
+     },
+     "clips": [
+      "kneel"
+     ]
+    }
+   }
+  },
+  "BUTCHER_FALLEN": {
+   "clips": [
+    "kneel",
+    "pick_up",
+    "walk_carry"
+   ],
+   "prop": {
+    "R": "sack"
+   },
+   "about": "the Lizardmen's dead of both sides taken for hide and bone (LORE.md 6.20). NEVER in close-up: off to the side, by implication: a figure kneels and gathers, back turned, and carries a sack away; no blade is held and nothing is cut on screen. A host places it out of the camera's near field (offstage)",
+   "offstage": true,
+   "by_people": {
+    "lizardmen": {
+     "prop": {
+      "R": "lzw_flaying_cleaver",
+      "L": "lzw_flaying_cleaver_sheath"
+     },
+     "clips": [
+      "kneel",
+      "ual_chop"
+     ]
+    }
+   },
+   "by_role": {
+    "iguana_fisher": {
+     "prop": {
+      "R": "lzw_flaying_cleaver",
+      "L": "lzw_flaying_cleaver_sheath"
+     },
+     "clips": [
+      "kneel",
+      "ual_chop"
+     ]
+    },
+    "calamine_crucible_founder": {
+     "prop": {
+      "R": "lzw_flaying_cleaver",
+      "L": "lzw_flaying_cleaver_sheath"
+     },
+     "clips": [
+      "kneel",
+      "ual_chop"
+     ]
+    }
+   }
+  },
+  "MEND_ARMS": {
+   "clips": [
+    "craft_bench",
+    "ual_repair",
+    "hammer_anvil"
+   ],
+   "prop": {
+    "R": "hammer"
+   },
+   "about": "arms and armour mended: a blade ground, a lace re-strung, a plate hammered out",
+   "by_furniture": {
+    "anvil": {
+     "clips": [
+      "hammer_anvil"
+     ]
+    },
+    "workbench": {
+     "clips": [
+      "craft_bench",
+      "ual_repair"
+     ]
+    }
+   },
+   "by_role": {
+    "hired_musketeer": {
+     "prop": {
+      "R": "xw_powder_flask"
+     },
+     "clips": [
+      "craft_bench",
+      "ual_repair"
+     ]
+    },
+    "strongwall_gunner": {
+     "prop": {
+      "R": "xw_gun_rammer_sponge",
+      "both": true
+     },
+     "clips": [
+      "ual_repair"
+     ]
+    }
+   }
+  },
+  "SAP": {
+   "clips": [
+    "dig",
+    "quarry_pick_face",
+    "shovel_salt"
+   ],
+   "prop": {
+    "R": "pickaxe"
+   },
+   "about": "a tunnel dug under a wall, or a countermine dug to meet it (the tunnel wars, LORE.md 6.20)",
+   "gap": "digging crouched in a low gallery",
+   "by_role": {
+    "tunnel_sapper": {
+     "prop": {
+      "R": "lzw_tunnel_pick",
+      "L": "lzw_tunnel_pavise"
+     },
+     "clips": [
+      "quarry_pick_face",
+      "dig",
+      "ual_crouch"
+     ]
+    },
+    "iguana_fisher": {
+     "prop": {
+      "R": "lzw_tunnel_pick",
+      "L": "lzw_tunnel_pavise"
+     },
+     "clips": [
+      "quarry_pick_face",
+      "dig"
+     ]
+    },
+    "calamine_crucible_founder": {
+     "prop": {
+      "R": "lzw_tunnel_pick",
+      "L": "lzw_tunnel_pavise"
+     },
+     "clips": [
+      "quarry_pick_face",
+      "dig"
+     ]
+    }
+   },
+   "by_people": {
+    "lizardmen": {
+     "prop": {
+      "R": "lzw_tunnel_pick",
+      "L": "lzw_tunnel_pavise"
+     },
+     "clips": [
+      "quarry_pick_face",
+      "dig",
+      "ual_crouch"
+     ]
+    }
+   }
+  },
+  "DRILL_ROCK": {
+   "clips": [
+    "quarry_wedge_maul",
+    "hammer_anvil"
+   ],
+   "prop": {
+    "R": "xau_single_jack",
+    "L": "xau_drill_steel_set"
+   },
+   "about": "hand drilling a shot hole: hammer and steel, one miner holding and turning the steel, one striking with the double jack; single-handed a miner holds the steel and strikes with the single jack (Kold-Lod)",
+   "gap": "the holder turning the steel a quarter between blows, crouched at the face, the pair's blows in time",
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "quarry_wedge_maul"
+     ],
+     "prop": {
+      "R": "xau_single_jack",
+      "L": "xau_drill_steel_set"
+     }
+    },
+    "drill_holder": {
+     "clips": [
+      "ual_crouch",
+      "kneel"
+     ],
+     "prop": {
+      "L": "xau_drill_steel_set"
+     }
+    },
+    "drill_striker": {
+     "clips": [
+      "quarry_wedge_maul",
+      "dig"
+     ],
+     "prop": {
+      "R": "xau_double_jack",
+      "both": true
+     }
+    },
+    "vein_splitter": {
+     "clips": [
+      "quarry_wedge_maul"
+     ],
+     "prop": {
+      "R": "xau_single_jack",
+      "L": "xau_plug_and_feathers"
+     }
+    }
+   }
+  },
+  "TRAM_ORE": {
+   "clips": [
+    "push",
+    "ual_push"
+   ],
+   "prop": null,
+   "about": "pushing a loaded ore car along the adit's rails to the tally house (both hands on the car)",
+   "gap": "the ore car itself is the adit's (xa_mine_head); before the rails a drift hauler drags the ore sledge",
+   "by_furniture": {
+    "ore_car": {
+     "clips": [
+      "push"
+     ]
+    }
+   },
+   "by_role": {
+    "koldlod_miner": {
+     "clips": [
+      "push",
+      "ual_push"
+     ],
+     "prop": null
+    },
+    "drift_hauler": {
+     "clips": [
+      "pull_handcart",
+      "walk_back"
+     ],
+     "prop": {
+      "R": "xau_ore_hand_sledge"
+     }
+    }
+   }
+  },
+  "PAN_GOLD": {
+   "clips": [
+    "cook_stir",
+    "ual_crouch",
+    "kneel"
+   ],
+   "prop": {
+    "L": "xau_gold_pan_iron"
+   },
+   "about": "panning: the iron pan swirled and dipped at the water's edge, the light gravel washed over the lip (the Golden Tears on the Rift floor)",
+   "gap": "crouched at water, the pan held in both hands and swirled",
+   "by_role": {
+    "house_golden_tears": {
+     "prop": {
+      "L": "xau_gold_pan_iron"
+     }
+    },
+    "tears_escort": {
+     "prop": {
+      "L": "xau_gold_pan_iron"
+     }
+    },
+    "tears_prospector": {
+     "clips": [
+      "kneel",
+      "collect"
+     ],
+     "prop": {
+      "R": "xau_horn_spoon",
+      "L": "xau_prospect_sample_bag"
+     }
+    },
+    "koldlod_miner": {
+     "prop": {
+      "L": "xau_gold_pan_iron"
+     }
+    }
+   }
+  },
+  "ROCK_CRADLE": {
+   "clips": [
+    "ual_push",
+    "ual_water"
+   ],
+   "prop": {
+    "R": "xau_pulp_ladle"
+   },
+   "about": "rocking a cradle by its handle while ladling water over the hopper's gravel",
+   "gap": "one hand rocking the cradle's handle side to side, the other pouring water from a dipper",
+   "by_furniture": {
+    "rocker_cradle": {
+     "clips": [
+      "ual_push",
+      "ual_water"
+     ]
+    }
+   },
+   "by_role": {
+    "house_golden_tears": {
+     "prop": {
+      "R": "xau_pulp_ladle"
+     }
+    },
+    "tears_washer": {
+     "clips": [
+      "collect",
+      "ual_pickup_table"
+     ],
+     "prop": {
+      "L": "xau_grizzly_sieve"
+     }
+    }
+   }
+  },
+  "FEED_STAMPS": {
+   "clips": [
+    "shovel_salt",
+    "dig"
+   ],
+   "prop": {
+    "R": "xau_vanning_shovel",
+    "both": true
+   },
+   "about": "shovelling broken ore from the bin into the stamp battery's mortar (Kold-Lod's mill camp)",
+   "by_furniture": {
+    "stamp_battery": {
+     "clips": [
+      "shovel_salt"
+     ]
+    }
+   },
+   "by_role": {
+    "millman_sampler": {
+     "clips": [
+      "ual_water",
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xau_pulp_ladle"
+     },
+     "gap": "vanning: a sample of pulp tossed in water on the shovel's blade"
+    }
+   }
+  },
+  "ASSAY_CUPEL": {
+   "clips": [
+    "forge_quench_tongs",
+    "craft_bench"
+   ],
+   "prop": {
+    "R": "xau_cupel_tongs",
+    "L": "xau_cupel"
+   },
+   "about": "setting a cupel in the muffle with the tongs, drawing it out and reading the button (Strongwall)",
+   "gap": "the tongs reaching into a muffle at chest height",
+   "by_furniture": {
+    "assay_furnace": {
+     "clips": [
+      "forge_quench_tongs"
+     ]
+    },
+    "assay_balance": {
+     "clips": [
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xau_cupel_tongs",
+      "L": "xau_assay_button"
+     }
+    }
+   },
+   "by_role": {
+    "assayer_strongwall": {
+     "prop": {
+      "R": "xau_cupel_tongs",
+      "L": "xau_cupel"
+     }
+    },
+    "refiner_strongwall": {
+     "prop": {
+      "R": "xau_cupel_tongs",
+      "L": "xau_scorifier_dish"
+     }
+    }
+   }
+  },
+  "POUR_INGOT": {
+   "clips": [
+    "forge_quench_tongs",
+    "pour_high_chai"
+   ],
+   "prop": {
+    "R": "xg_crucible_tongs",
+    "L": "xau_ingot_mould_hand"
+   },
+   "about": "pouring the melt from the crucible into the ingot mould",
+   "gap": "the crucible tipped slowly over a mould on the floor",
+   "by_role": {
+    "assayer_strongwall": {
+     "prop": {
+      "R": "xg_crucible_tongs",
+      "L": "xau_ingot_mould_hand"
+     }
+    },
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xau_crucible_clay",
+      "L": "xau_ingot_mould_hand"
+     }
+    }
+   }
+  },
+  "BEAT_LEAF": {
+   "clips": [
+    "hammer_anvil"
+   ],
+   "prop": {
+    "R": "xau_goldbeaters_hammer",
+    "L": "xau_skin_packet"
+   },
+   "about": "goldbeating: the heavy hammer on the packet of skins on its stone block, the packet turned between blows",
+   "gap": "the beater seated at the block, the heavy hammer swung two-handed",
+   "by_furniture": {
+    "goldbeaters_block": {
+     "clips": [
+      "hammer_anvil"
+     ]
+    }
+   },
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xau_goldbeaters_hammer",
+      "L": "xau_skin_packet"
+     }
+    },
+    "goldbeater": {
+     "prop": {
+      "R": "xau_goldbeaters_hammer",
+      "L": "xau_skin_packet"
+     }
+    }
+   }
+  },
+  "DRAW_WIRE": {
+   "clips": [
+    "crank_windlass",
+    "craft_bench"
+   ],
+   "prop": {
+    "L": "xau_draw_plate"
+   },
+   "about": "drawing gold wire through the plate's holes, finer each pass, and winding the thread for the drawloom",
+   "gap": "the wire gripped in tongs and pulled through a plate in a vice",
+   "by_furniture": {
+    "wire_draw_bench": {
+     "clips": [
+      "crank_windlass"
+     ]
+    }
+   },
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "L": "xau_draw_plate"
+     }
+    },
+    "wire_drawer": {
+     "prop": {
+      "L": "xau_draw_plate"
+     }
+    },
+    "craft_weaver_dyer": {
+     "clips": [
+      "sk_byssus_spindle_twist",
+      "weave"
+     ],
+     "prop": {
+      "L": "xau_gold_thread_spool"
+     }
+    }
+   }
+  },
+  "GILD": {
+   "clips": [
+    "plaster_paint_frieze",
+    "craft_bench"
+   ],
+   "prop": {
+    "R": "xau_gilders_tip",
+    "L": "xau_gilders_cushion"
+   },
+   "about": "gilding: a leaf cut on the cushion, lifted on the tip and laid on the sized surface (no mercury)",
+   "gap": "the tip touched to the cheek, then laid flat on a roof finial",
+   "by_role": {
+    "guild_goldsmith": {
+     "prop": {
+      "R": "xau_gilders_tip",
+      "L": "xau_gilders_cushion"
+     }
+    },
+    "gilder": {
+     "prop": {
+      "R": "xau_gilders_tip",
+      "L": "xau_gilders_cushion"
+     }
+    },
+    "gilder_cutter": {
+     "clips": [
+      "craft_bench"
+     ],
+     "prop": {
+      "R": "xau_gilders_knife",
+      "L": "xau_gilders_cushion"
+     }
+    }
+   }
+  },
+  "SEARCH_WORKER": {
+   "clips": [
+    "ual_interact",
+    "take",
+    "ual_talk"
+   ],
+   "prop": {
+    "R": "xau_searchers_wand"
+   },
+   "about": "the searching house at the adit mouth: the searcher pats down a miner at the shift's end (high-grading)",
+   "gap": "the searcher's hands run down a standing miner; the miner's answering stance, arms out",
+   "by_role": {
+    "koldlod_searcher": {
+     "prop": {
+      "R": "xau_searchers_wand"
+     }
+    },
+    "koldlod_miner": {
+     "clips": [
+      "ual_arms_folded"
+     ],
+     "prop": null
     }
    }
   }

@@ -6,6 +6,5 @@ const FAMILIES=[
  {name:'Large tents',keys:['tent-spire-great','tent-star','tent-twin-peak','tent-long-black','tent-great-dome']},
  {name:'Chieftain and assembly',keys:['tent-chieftain','tent-assembly']},
  {name:'Shaman and trades',keys:['hut-shaman','tent-smithy','tent-chitinworker','tent-supply']},
- {name:'Beetles and millipedes',keys:['beetle-riding',{key:'beetle-riding',o:{v:1}},'beetle-war','beetle-pack','millipede-pack']},
- {name:'Herds and tethering',keys:['millipede-corral','runner-pen','millipede','runner','runner-young','tether-post','beetle-line']}
+ {name:'Herds and tethering',keys:['millipede-corral','runner-pen','tether-post','beetle-line']}
 ];

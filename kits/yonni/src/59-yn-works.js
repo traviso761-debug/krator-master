@@ -175,8 +175,8 @@ defBuilding({key:'yn-byre-stock',name:'Ship-Bir Coastal Sheep & Goat Byre',seed:
    sector('cobble',fx,fz,3.45,3.85,-PI*.85,PI*.68,.006,1.05,P('cobble'),14);
    sector('earth',fx,fz,.05,3.42,0,TAU,.014,.06,P('earth'),14);
   });
-  place('ynb-sheep',fx-.6,fz+.4,.4,{sub:'freestanding'});
-  place('ynb-goat',fx+.95,fz-.6,2.1,{sub:'freestanding'});
+  svFaunaSocket('sheep',fx-.6,0,fz+.4,.4,{sub:'freestanding'});
+  svFaunaSocket('goat',fx+.95,0,fz-.6,2.1,{sub:'freestanding'});
   FURNISH('yonni_trade_trough',fx-.5,.065,fz-1.85,0,{setting:'outdoor'});
   ynFurn([
    ['yonni_works_churn',bx,y0,bz-1.55,0],

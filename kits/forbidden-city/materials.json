@@ -1,0 +1,22 @@
+{
+ "build": "forbidden-city",
+ "note": "kits/forbidden-city adapter onto the material library (core/materials/PLAN.md). Two ends and what lies between (src/42-fc-style.js): the Star Arcology's dark Ancient hull, brushed steel and gold (hull, steel, gold: the kept Ancient stratum), the Sanctum's Ancient white (white: the proxy), and the Heirs' own thousand years: cyclopean basalt, ashlar, pale brick, board-marked concrete; bronze fish-scale roofing (tinted gunmetal, bronze or gilt by rank), green copper, celadon tile for the bureaus, plain bronze sheet. A neutral family (low keep) is brought to its stratum's colour by the material colour (src/51-fc-kit.js FAM: keep its mean in step with tint.mean here). Run python3 tools/textures/pack.py kits/forbidden-city after any change.",
+ "size": 512,
+ "families": {
+  "hull": {"lib": "metal.ancient", "scale": [8.0, 8.0], "tint": {"keep": 0.2, "mean": 0.30}, "metal": 0.55, "roughLift": 0.05, "specular": 0.5},
+  "steel": {"lib": "metal.steel.brushed", "scale": [6.0, 6.0], "tint": {"keep": 0.2, "mean": 0.42}, "metal": 0.5, "roughLift": 0.0, "specular": 0.5},
+  "gold": {"lib": "metal.gold", "scale": [2.0, 2.0], "tint": {"keep": 0.85, "mean": 0.55}, "metal": 0.85, "roughLift": 0.0, "specular": 0.6},
+  "white": {"lib": "metal.ancient.white", "scale": [12.0, 12.0], "tint": {"keep": 0.3, "mean": 0.70}, "metal": 0.1, "roughLift": 0.1, "specular": 0.4},
+  "basalt": {"lib": "stone.fortress.block", "scale": [5.0, 5.0], "tint": {"keep": 0.2, "mean": 0.50}, "metal": 0, "roughLift": 0.05, "specular": 0.3},
+  "ashlar": {"lib": "stone.marble.ashlar", "scale": [5.0, 5.0], "tint": {"keep": 0.2, "mean": 0.60}, "metal": 0, "roughLift": 0.08, "specular": 0.35},
+  "brick": {"lib": "brick.buff", "scale": [4.0, 4.0], "tint": {"keep": 0.25, "mean": 0.60}, "metal": 0, "roughLift": 0.1, "specular": 0.25},
+  "concrete": {"lib": "concrete.board", "scale": [6.0, 6.0], "tint": {"keep": 0.2, "mean": 0.58}, "metal": 0, "roughLift": 0.1, "specular": 0.25},
+  "scale": {"lib": "metal.bronze.leafscale", "scale": [4.0, 4.0], "tint": {"keep": 0.15, "mean": 0.50}, "metal": 0.6, "roughLift": 0.0, "specular": 0.55},
+  "copper": {"lib": "metal.bronze.verdigris", "scale": [5.0, 5.0], "tint": {"keep": 0.15, "mean": 0.50}, "metal": 0.4, "roughLift": 0.05, "specular": 0.45},
+  "bronze": {"lib": "metal.bronze", "scale": [4.0, 4.0], "tint": {"keep": 0.15, "mean": 0.50}, "metal": 0.6, "roughLift": 0.0, "specular": 0.55},
+  "celadon": {"lib": "roof.tile.celadon", "scale": [3.0, 3.0], "tint": {"keep": 0.15, "mean": 0.55}, "metal": 0.05, "roughLift": 0.0, "specular": 0.6},
+  "pave": {"lib": "paving.flagstone", "scale": [6.0, 6.0], "tint": {"keep": 0.2, "mean": 0.60}, "metal": 0, "roughLift": 0.1, "specular": 0.35},
+  "turf": {"lib": "ground.grass.lush", "scale": [4.0, 4.0], "tint": {"keep": 0.8, "mean": 0.40}, "metal": 0, "roughLift": 0.1, "specular": 0.2},
+  "ground": {"lib": "ground.gravelly_sand", "scale": [7.0, 7.0], "tint": {"keep": 0.2, "mean": 0.55}, "metal": 0, "roughLift": 0.05, "specular": 0.25}
+ }
+}

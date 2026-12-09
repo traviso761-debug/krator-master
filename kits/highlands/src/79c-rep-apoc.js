@@ -34,7 +34,8 @@ function hnMast(x,y,z,w,h,c){c=c||hC(0x4a4440);for(const sx of[-1,1])for(const s
  const n=Math.round(h/2.2);for(let k=1;k<n;k++){const t=k/n,hw=w/2*(1-.8*t)+w*.1*t,yy=y+h*t;for(const [a,b] of[[[-1,-1],[1,-1]],[[1,-1],[1,1]],[[1,1],[-1,1]],[[-1,1],[-1,-1]]])beam('vIron',[x+a[0]*hw,yy,z+a[1]*hw],[x+b[0]*hw,yy,z+b[1]*hw],.05,.05,c);}}
 // a paper lantern hung from (x,y,z): furniture, the catalog's (its paper drew a colour); its hook rope ends at y+.3
 function hnLantern(x,y,z){rng();return FURNISH('hl_rep_paper_lantern',x,y-.45,z,0,{v:0});}
-function hnBunting(a,b,n){hnCable(a,b,hC(0x3a3028));for(let i=1;i<n;i++){const t=i/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*.4,a[2]+(b[2]-a[2])*t];
+function hnBunting(a,b,n){let q=a;for(let i=1;i<=n;i++){const t=i/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*.4,a[2]+(b[2]-a[2])*t];hnCable(q,p,hC(0x3a3028));q=p;}   // the cord sags through the pennants' points
+ for(let i=1;i<n;i++){const t=i/n,p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*.4,a[2]+(b[2]-a[2])*t];
  kput('hPaint',[p[0],p[1]-.18,p[2]],qEuler(0,Math.atan2(b[0]-a[0],b[2]-a[2])+Math.PI/2,0),[.3,.36,.02],hC(vPick([0xc0302a,0xd8a030,0x2e8a88,0x3a6aa8,0xefe7d6])));}}
 function hnPole(x,z,h,to){vPst('vPost',x,0,z,.14,h,hC(0x5a4636));vB('vWood',x,h-.6,z,1.4,.12,.12,0,hC(0x5a4636));for(const t of to||[])hnCable([x,h-.55,z],t,null);}
 
@@ -138,8 +139,8 @@ function buildHlRepTankRow(G,o){reseed(21881+(o.v|0));const lit=vLit()?'lit':'gl
 // house with a steep gable, a carved balustrade round the deck, a ladder down, bunting from a mast with a dish.
 function buildHlRepCrawler(G,o){reseed(21891+(o.v|0));const rust=hC(vPick(HSV.rust)),dark=hC(0x3a3028),iron=hC(0x3a3430),lit=vLit()?'lit':'glass',log=hC(vPick(HPAL.aged));
  vnReg('Crawler house',0,0,9,11);
- for(const s of[-1,1]){const z=s*2.5;vB('vRustB',0,.25,z,10,1.5,1.2,0,dark);for(const e of[-1,1])kput('hTankC',[e*5,1,z],qEuler(Math.PI/2,0,0),[.78,1.2,.78],dark);
-  for(let k=0;k<6;k++)kput('vHoop',[-3.8+k*1.5,.75,z+s*.62],null,[.5,.5,2],iron);for(let k=0;k<20;k++)vB('vIron',-5+k*.52,1.72,z,.2,.06,1.25,0,iron);}
+ for(const s of[-1,1]){const z=s*2.5;vB('vRustB',0,0,z,10,1.5,1.2,0,dark);for(const e of[-1,1])kput('hTankC',[e*5,.78,z],qEuler(Math.PI/2,0,0),[.78,1.2,.78],dark);
+  for(let k=0;k<6;k++)kput('vHoop',[-3.8+k*1.5,.55,z+s*.62],null,[.5,.5,2],iron);for(let k=0;k<20;k++)vB('vIron',-5+k*.52,1.5,z,.2,.06,1.25,0,iron);}
  vB('vRustB',-.4,1.3,0,10.2,1.5,4,0,rust);vB('vRustB',5.8,1.1,0,2.4,1.9,3.6,0,rust);for(let k=0;k<6;k++)vB('vIron',7.02,1.4+k*.24,0,.05,.1,3,0,iron);   // hull and hood, the grille
  vPst('vPipeR',5,3,1.4,.12,2.2,null);kput('vConeI',[5,5.2,1.4],null,[.14,.3,.14],iron);
  vB('vWood',-.4,2.8,0,10.4,.14,4.6,0,log);

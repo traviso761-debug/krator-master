@@ -30,6 +30,19 @@
       caps showed through the roofs (every roof is lifted over the wall's outer edge by its own slope: `etRoofLift`;
       cornices 3 cm out); the hexagonal roofs' tiles ran straight across the hexagon (`etOgee` is drawn face by face, each
       face's courses along its own eave, as `etHexHip` and `etHip` already were).
+- [ ] **The cast heads (2026-12-07, `heads/HEADS.md`)**: the women are bald (MakeHuman hair is alpha cards, which a
+      cast statue cannot be: sculpted hair shells are owed); at the 400 level a dark crease stays between some heads' lips
+      (a fold of the decimation, not a hole); they cost the page 246 KB and the sheet about 164k triangles (494k to
+      658k); the Podium still draws faceted heads (it reads `42-et-head.js` alone: add
+      `42b-et-head-cast.js` to its `TARGET_READS` to give it cast heads; the Sanctum and the Forbidden City took them
+      on 2026-12-08); the Godot export of the sheet was not rerun
+      (its buckets take whatever the page draws).
+- [ ] **The cast statues (2026-12-07, `heads/HEADS.md`, "Statues")**: they cost the page 569 KB (1296 to 1881 KB) and
+      the sheet about 34k triangles; trim by packing fewer people per pose or a lower `--body` budget. Each pose but
+      `stand` and `folded` is on two people only. Statues in `stone` take the kit's stone record (`stone.cut.b`), whose
+      ashlar courses read as masonry on a robe: a statuary stone (`stone.alabaster` or `stone.chiselled`) would suit it.
+      The Podium draws the generator's figures (it does not read `43b`; the Sanctum and the Forbidden City do, since
+      2026-12-08). The Godot export was not rerun.
 - [ ] **The frontier fort (`et_fort`, 2026-10-22)**: the corner towers are solid (no rooms inside the towers; a door from
       the court on each, locked, and no stair up). Its gatehouse is the city gate, so the fort carries the gate's colossi.
       The stairs pass (2026-11-03, below) gave the wall walk its two stairs and the keep a stair a storey.
@@ -86,3 +99,57 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
 - [ ] 16 doors are locked: the facades on the pier bundles (`etWall` `o.solid`: the gate fronts, the harbour's), the ministry's and
       the faith house's civic doors on their bundles, the fort's six tower doors (solid towers). The onyx and alabaster lights stay
       stone; the mine shaft's and the reservoir mouth's dark boxes are not openings into a room and stay.
+
+## The Order's chapterhouse at Lux (HM-16, `--chapters`, 2026-12-07)
+
+- [ ] **The plan's "keep `et_historians_house` and give it the walled court" is drawn as core/hall's full chapter record, muted**
+  (no tower, band or glyphs; Eternian stone): the house itself is not inside the court. Fitting the existing hall and its archive
+  tower into the record (a reuse frame, as core/hall 20's Ancient shells) would need a frame core/hall does not have.
+- [ ] **The whisper cell is the record's sealed block at the back corner**, not a cellar behind a false wall: core/hall's chapter
+  has no cellar storey. The own room "the bricked cellar" is a ground-floor room of the front range.
+- [ ] **The chapter is on its own page only** (`dist/eternian-chapters.html`), not on the kit's sheet or the modular page.
+- [ ] **`extra/chapter/` is not in PORT.md** (`tools/audit_port.py` reads `src/` only); both files are `[draw]`.
+
+## The towers of Fulcrum (ETTOWER, 2026-12-08)
+
+- [ ] **A floor is one room.** A suite's floor has no walls inside it (a suite of three a floor is three beds in one hexagon), an
+  office floor no ring corridor: the record's floors carry the use and the count, the drawer furnishes the hexagon. Rooms as
+  `kits/interiors` items from the record are owed (`core/modhouse` `interior`), as ETMOD's houses have them.
+- [ ] **No way out onto a garden crown.** The last flight ends at the top storey; the roof garden is seen from outside only.
+- [ ] **The bridge is a stub.** `bridge_stub` is a railed deck shut by a bronze gate at the first setback; joining two towers
+  of a comb is the city's (`settlements/fulcrum/PLAN.md` step F3), which will need the two ledges at one level.
+- [ ] **The height cap is a placeholder.** `ETTOWER.CAP_H` is 62 m; the rule is a storey under the Sanctum podium's parapet,
+  to be read from `kits/ancients/targets/sanctum` when Fulcrum's site is laid (step F0).
+- [ ] **No level of detail.** A suite tower draws every storey's glass, floor, flight and furniture at any distance; a ward of
+  towers needs `FC.LOD` lifted into `core/lod` first (ruled, step F3).
+- [ ] **The record bar is solid.** The bureau's bar is a block of record store with no rooms and no way through between the
+  two shafts above the ground.
+- [ ] **`extra/88t` and `extra/88u` are not in PORT.md** (`tools/audit_port.py` reads `src/` only): `88t` is `[G data]`, `88u` `[draw]`.
+  The same holds for the comb house: `88v` is `[G data]`, `88w` `[draw]`.
+
+### The comb granary (`ETGRAN`, `et_mod_granary`, 2026-12-08)
+
+- [ ] **The bins are solid as drawn.** A bin is a shut prism: the grain in it is the record's number, not a heap. The sim
+  is to lay the heap (`godot/krator/CARGO.md`, the "storage" kind) and the gauge is to show its level.
+- [ ] **The grain's density is a default** (`ETGRAN.GRAIN_KG_M3`, 770): `ETGRAN.holds(H, kgM3)` takes the good's own
+  `kg_m3` from `CANONICAL_TRADE_GOOD_MAP`, which has no bulk grain row yet.
+- [ ] **No way up.** No stair or ladder to the head house; the leg and the chutes are shapes, with no buckets or belt.
+- [ ] **Seven bins only.** The plan's nineteen-bin granary (on a comb's middle nineteen lots) is not drawn.
+- [ ] **The leg faces +z**, a piece's front: a city must turn the granary so the leg meets its quay. `KCITY.hex.infill`
+  turns a flower by the seed, not toward the water.
+- [ ] `extra/88x` is `[G data]`, `88y` `[draw]`; neither is in PORT.md (as the towers').
+
+### The comb house (`ETCOMB`, `et_mod_comb`, 2026-12-08)
+
+- [ ] **A household's floor is one room.** A wing's storey is a single trapezoid of about 75 m2 with a stove, two beds, a
+  table and a chest; no partitions, no kitchen apart.
+- [ ] **No gallery round the court** and no way onto the flat roofs: the drying racks and the roof gardens are seen, not
+  reached. The flights stop at the second floor.
+- [ ] **The gate hall is a plain room.** The gate's wing has a leaf on the street and an open passage to the court; no
+  porter's lodge, no letter tubes on the wall beyond one rack.
+- [ ] **The party wall is drawn once a line**, by the wing on its right: a cut-away of one wing shows the next wing's
+  party wall as its own.
+- [ ] **No level of detail**, as the towers: a dense comb of three comb houses is about 60,000 triangles and 220 pieces of
+  furniture at any distance.
+- [ ] **The record's people are households times five (six in the poor dress)**: planning figures until the sim's tables
+  replace them (`settlements/fulcrum/PLAN.md` section 12).

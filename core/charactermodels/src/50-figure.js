@@ -1149,6 +1149,8 @@ function KCharFigure(body, sliders, load){
           var wd = worn.filter(function(m){ return m.digitigrade; })[0];
           if(!DG || !wd || DG.spec !== wd.digitigrade) digiSetup(wd);
           var hide = KCHAR.hidden(rec, kit), hideParts = KCHAR.hiddenParts(rec, kit), head = KCHAR.headOf(rec, kit);
+          /* a machine frame in place of the body (Hub 01's robot) has no mouth: the ball, teeth and tongue behind the lips go too */
+          self._noMouth = !!(mpfb && KCHAR.replacesBody(rec, kit));
           var top = rec.armour && rec.armour.torso && kit.items && kit.items.filter(function(it){ return it.id === rec.armour.torso && (!mpfb || KCHAR.fits(it, rec, kit)); })[0];
           pushU.kcT.value = top && top.tucks ? TUCK : 0;
           // trousers (legs, not loose) under a loose top: the top's push clears them too (PAD_OVER more)
@@ -4475,6 +4477,7 @@ function KCharFigure(body, sliders, load){
   }
   function talk(dt){
     mouthBag();
+    if(bag && bag.parent) bag.parent.visible = !self._noMouth;
     var str = talkStrength();
     var xl = self.exprLive;
     if(str <= 0 && self.talkHold == null && self.talkOpen <= 0.001 && !xl){ if(talkSet) talkReset(); return; }

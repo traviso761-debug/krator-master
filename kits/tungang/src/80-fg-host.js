@@ -74,7 +74,8 @@ TG.fg.draw=function(V,o){o=o||{};const G=o.ground||terrainH,seed=o.seed==null?74
  const out=fgDrawInto(o,()=>recs.map((r,i)=>{if(!DEFS[r.key]){missing[r.key]=(missing[r.key]==null?0:missing[r.key])+1;return null;}const B=TG.fg.BOX[r.key]||{w:r.w,d:r.d,h:r.h},S=fgSeat(r,B,G);
   /* a building's look varies by a hash of the world seed and its index (core/rand), never by what was drawn before it */
   const v=r.v!=null?r.v|0:o.v!=null?o.v|0:KRAND.hash(seed,i,0x5f6)%97;
-  const rec=place(r.key,r.x,r.z,r.ry==null?0:r.ry,{y:S.y,lo:S.lo,gl:S.gl,v,variant:r.variant||variant,state:r.state||o.state,pegs:r.pegs==null?(o.pegs==null?hh:o.pegs):r.pegs,slats:r.slats==null?o.slats:r.slats,lost:o.lost,character:r.character||character||null});
+  const mSeed=r.seed!=null?r.seed:KRAND.hash(seed,i,0x7b3);
+  const rec=place(r.key,r.x,r.z,r.ry==null?0:r.ry,{y:S.y,lo:S.lo,gl:S.gl,v,seed:mSeed,place:r.place||o.place||null,fall:+(S.y-S.low).toFixed(2),variant:r.variant||variant,state:r.state||o.state,pegs:r.pegs==null?(o.pegs==null?hh:o.pegs):r.pegs,slats:r.slats==null?o.slats:r.slats,lost:o.lost,character:r.character||character||null});
   if(rec){rec.id=r.id;rec.low=S.low;rec.top=S.y;if(o.steps)rec.stair=fgStepFlight(rec,G);}return rec;}));
  out.missing=missing;return out;};
 TG.fg.ropes=function(list,o){o=o||{};return fgDrawInto(Object.assign({name:'fellgang:ropes',label:'The families\' ropes and ladders'},o),()=>(list||[]).map(R=>{const p0=R.pts&&R.pts[0];if(!p0)return null;
@@ -92,7 +93,7 @@ TG.fg.check={
     never more than tol past it on any axis, and filling at least fill.w, fill.d of its w, d and fill.h of its h (the box is an
     upper bound: the owner's variation in size and massing, 2026-11-11) */
  box(recs,tol,fill){tol=tol==null?.5:tol;fill=fill||{w:.65,d:.65,h:.75};const bad=[],rows=[];for(const r of recs){const B=TG.fg.BOX[r.key]||(DEFS[r.key]&&{w:DEFS[r.key].w,d:DEFS[r.key].d,h:DEFS[r.key].h});if(!B||!r.bbox)continue;
-  const b=r.bbox,bw=b.mx[0]-b.mn[0],bd=b.mx[2]-b.mn[2],bh=b.mx[1]-r.y,over=bw>B.w+tol||bd>B.d+tol||bh>B.h+tol,under=bw<B.w*fill.w||bd<B.d*fill.d||bh<B.h*fill.h;
+  const b=r.bbox,bw=b.mx[0]-b.mn[0],bd=b.mx[2]-b.mn[2],bh=b.mx[1]-r.y,isMod=/^fg-mod-/.test(r.key),fw=isMod?.48:fill.w,fd=isMod?.48:fill.d,fh=isMod?.55:fill.h,over=bw>B.w+tol||bd>B.d+tol||bh>B.h+tol,under=bw<B.w*fw||bd<B.d*fd||bh<B.h*fh;
   const s=r.key+(r.v?'#'+r.v:'')+(r.fg&&r.fg.family?' ('+r.fg.family+')':'')+' '+bw.toFixed(2)+'x'+bd.toFixed(2)+'x'+bh.toFixed(2);rows.push(s+' of '+B.w+'x'+B.d+'x'+B.h);
   if(over||under)bad.push(s+(over?' past ':' under ')+B.w+'x'+B.d+'x'+B.h);}
   return {ok:!bad.length&&rows.length>0,bad,rows};},

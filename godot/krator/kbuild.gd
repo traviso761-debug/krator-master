@@ -74,6 +74,18 @@ func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vec
 	stats["tris"] = int(stats["tris"]) + 1
 
 
+## a solid handed over as triangles [a, b, c, na, nb, nc, uva, uvb, uvc] in the current frame, with a convex collider over
+## col. core: its separating-axis record, for a checker that overrides this (krator/kmegalith_check.gd)
+func hull(key: String, tris: Array, col: PackedVector3Array, collide := true, core := {}) -> void:
+	for t: Array in tris:
+		var n: Vector3 = ((t[3] as Vector3) + (t[4] as Vector3) + (t[5] as Vector3)).normalized()
+		tri(key, t[0], t[1], t[2], n, t[6], t[7], t[8], t[3], t[4], t[5])
+	if collide:
+		var cs := ConvexPolygonShape3D.new()
+		cs.points = col
+		add_shape(cs, Transform3D.IDENTITY)
+
+
 ## a planar polygon (convex, points in order either way), facing n
 func poly(key: String, pts: Array, n: Vector3) -> void:
 	if _uv_fn.is_valid() and pts.size() >= 3:

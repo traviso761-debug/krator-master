@@ -16,6 +16,7 @@ const EXPECTED_ELECTRIFIED := {
 	"marr": true, "locus": true, "eastern-abyssal": true, "abyss-salvage": true,
 	"post-apoc": true, "beast-riders": true, "voth": true, "voth-scrap": true,
 	"iziz-capital": true, "pylon-ancients": true, "noahs-regret": true, "girder": true, "mavs-refuge": true,
+	"iziz-ancient": true, "shell": true, "yusar": true,
 }
 
 var fails := 0
@@ -45,8 +46,14 @@ func _init() -> void:
 	var kits_dict: Dictionary = manifest.get("kits", {})
 	var kit_ids: Array = kits_dict.keys()
 	kit_ids.sort()
-
-	check(kit_ids.size() >= 50, "kits-manifest.json contains >= 50 ported building kits (got %d)" % kit_ids.size())
+	var filter_kits: PackedStringArray = PackedStringArray()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--kits="):
+			filter_kits = arg.trim_prefix("--kits=").split(",", false)
+	if filter_kits.is_empty():
+		check(kit_ids.size() >= 50, "kits-manifest.json contains >= 50 ported building kits (got %d)" % kit_ids.size())
+	else:
+		kit_ids = kit_ids.filter(func(k: Variant) -> bool: return filter_kits.has(str(k)))
 
 	print("==============================================================================================")
 	print("%-22s %6s %6s %8s %-12s %-20s %s" % ["KIT ID", "PROTOS", "LIT", "FIXTURES", "MODE", "STYLE", "STATUS"])

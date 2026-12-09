@@ -51,7 +51,7 @@ function buildMarTownhouseIron(G,o){reseed(9871+(o.v|0));
  // tall French doors opening onto both upper iron galleries
  for(const yy of[Y0+H1+.1,Y0+H1+H2+.1])for(const x of[-3.6,0,3.6]){
   maArch(x,yy,ZF,0,1.45,2.55,{fill:'G',band:st,shutters:wood,bw:.12});}
- vnFolk(1.4,ZF+1.2,1,1.1);}
+ }
 
 // ---------------------------------------------------------------- 3. FRENCH QUARTER CORNER BUILDING (middle): wrap-around NOLA iron gallery
 function buildMarCornerFrench(G,o){reseed(9876+(o.v|0));
@@ -179,7 +179,7 @@ function buildMarBoardingHouse(G,o){reseed(9896+(o.v|0));
  for(const x of[-5.2,-2.6,2.6,5.2]){
   maShutterWin(x,Y0+.8,ZF,0,1.25,1.65,false,st,wood,iron);
   for(const yy of[Y0+H1+.1,Y0+H1+H2+.1])maArch(x,yy,ZF,0,1.3,2.35,{fill:'G',band:st,shutters:wood,bw:.12});}
- vnSign(2.2,Y0+2.9,ZF+1.85,0,or);vnFolk(-1.6,ZF+1.2,2,1.2);}
+ vnSign(2.2,Y0+2.9,ZF+1.85,0,or);}
 
 // ---------------------------------------------------------------- 8. BARRIO CHAPEL & SHRINE (civic/middle, lit): espadaña bell-gable & azulejo dome
 function buildMarChapelBarrio(G,o){reseed(9901+(o.v|0));
@@ -230,7 +230,7 @@ function buildMarPosada(G,o){reseed(9906+(o.v|0));
   maArcade(s*6.2,Y0,ZF,0,2,2.3,2.95,.55,st,or,{fill:'G',leafC:wood});
   maIronGallery(s*6.2,Y0+H1,ZF,0,6.4,1.45,H2,iron,wood,{storeys:1,roof:true,tileC:tile});
   for(const dx of[-1.6,1.6])maArch(s*6.2+dx,Y0+H1+.15,ZF,0,1.35,2.45,{fill:'G',band:st,shutters:wood,bw:.12});}
- vnSign(2.6,Y0+3.1,ZF+.4,0,or);vnFolk(0,ZF+1.5,2,1.2);}
+ vnSign(2.6,Y0+3.1,ZF+.4,0,or);}
 
 VERN.def({key:'mar_casa_patio',name:'Casa de patio',family:'dwellings',tags:{type:['residence'],wealth:'middle',lit:false},w:18,d:16,h:9.2,build:buildMarCasaPatio});
 VERN.def({key:'mar_townhouse_iron',name:'Iron-gallery townhouse',family:'dwellings',tags:{type:['residence','trade'],wealth:'middle',lit:false,role:'trader',job:'trade'},w:13,d:15,h:12.5,build:buildMarTownhouseIron});

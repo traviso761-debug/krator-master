@@ -221,14 +221,21 @@ func _test_lizardman_towns() -> void:
 			and int(arep.get("shops", 1)) == 0 and int(arep.get("coins", 1)) == 0,
 			"meshes=%d, lots=%d, res=%.6f" % [int(aud["meshes"]), int((lzt.get("stats") as Dictionary)["kit_lots"]), float(arep.get("ledger_res", 99.0))])
 
-		if pk == "gila":
+		if pk in ["gila", "skink", "caiman", "draco"]:
 			var wcs: KratorWatercraftSpline = lzt.get("watercraft_spline")
-			var b_body: Node = (wcs.vessels[0] as Dictionary).get("body") if (wcs != null and not wcs.vessels.is_empty()) else null
+			var b_body: Node = (wcs.vessels[0] as Dictionary).get("body") if (wcs != null and wcs.vessels.size() == 3) else null
+			var b_hull: Node3D = (wcs.vessels[0] as Dictionary).get("hull") if (wcs != null and wcs.vessels.size() == 3) else null
 			var vtag: Dictionary = b_body.get_meta("krator_tag", {}) if b_body != null else {}
-			ok("Gila Narrows reed barge carries canonical class='vessel' & propulsion='paddles' tags",
-				b_body != null and str(b_body.get_meta("class", "")) == "vessel"
+			var crun: Node = lzt.get("cargo_run")
+			ok("%s mounts 3-craft Rift lake fleet (cargo ferry + fishing boat + canoe) with stowed Allotment cargo & LzCargoRun" % pk,
+				b_body != null and b_hull != null and crun != null
+				and str((wcs.vessels[0] as Dictionary).get("hull_id", "")) == "lizardman_cargo_ferry"
+				and str((wcs.vessels[1] as Dictionary).get("hull_id", "")) == "lizardman_fishing_boat"
+				and str((wcs.vessels[2] as Dictionary).get("hull_id", "")) == "lizardman_canoe"
+				and b_hull.get_node_or_null("Cargo") != null
+				and str(b_body.get_meta("class", "")) == "vessel"
 				and str(vtag.get("propulsion", "")) == "paddles" and int(vtag.get("sails", 1)) == 0)
-		elif pk == "caiman":
+		if pk == "caiman":
 			lzt.call("trigger_chimes_ley5_surge", true)
 			var mmats: Dictionary = lzt.get("mega_mats")
 			var sm := mmats.get("mega_glow_amber") as ShaderMaterial
@@ -286,9 +293,15 @@ func _test_the_tubes() -> void:
 		walker.global_position.y < -112.0, "end_y=%.2f" % walker.global_position.y)
 
 	var wcs: KratorWatercraftSpline = tb.get("watercraft_spline")
-	var sw_body: Node = (wcs.vessels[0] as Dictionary).get("body") if (wcs != null and not wcs.vessels.is_empty()) else null
-	ok("The Tubes Narrows SW slip mounts class='vessel' paddled reed barge",
-		sw_body != null and str(sw_body.get_meta("class", "")) == "vessel")
+	var sw_body: Node = (wcs.vessels[0] as Dictionary).get("body") if (wcs != null and wcs.vessels.size() == 3) else null
+	var sw_hull: Node3D = (wcs.vessels[0] as Dictionary).get("hull") if (wcs != null and wcs.vessels.size() == 3) else null
+	ok("The Tubes Narrows SW slip mounts 3-craft Lizardman fleet with stowed cargo & LzCargoRun",
+		sw_body != null and sw_hull != null and tb.get("cargo_run") != null
+		and str((wcs.vessels[0] as Dictionary).get("hull_id", "")) == "lizardman_cargo_ferry"
+		and str((wcs.vessels[1] as Dictionary).get("hull_id", "")) == "lizardman_fishing_boat"
+		and str((wcs.vessels[2] as Dictionary).get("hull_id", "")) == "lizardman_canoe"
+		and sw_hull.get_node_or_null("Cargo") != null
+		and str(sw_body.get_meta("class", "")) == "vessel")
 
 	root.remove_child(tb)
 	tb.free()

@@ -6,6 +6,7 @@
   "kits/qiblai/src"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "settlements/verge/src/77-verge-rigs.js",
   "settlements/qiblai/gen/69q-kcity-bundle.js",
   "settlements/qiblai/gen/69r-flora-bundle.js",
@@ -21,6 +22,7 @@
  "packSide": true,
  "packFrom": "kits/qiblai",
  "deterministic": [
+  "10-core-modhouse.js",
   "20-core-walk.js",
   "89q0-qb-helpers.js",
   "89q0x-qb-xanadui.js",
@@ -37,6 +39,8 @@
   "89q5f-qb-furnish.js",
   "90t-qc-interiors.js",
   "89q5s-qb-shells.js",
+  "89q6a-qb-mod-record.js",
+  "89q6b-qb-mod-parts.js",
   "90u-qc-lot-interiors.js",
   "90v-qc-oilfield.js",
   "77-verge-rigs.js",

@@ -55,6 +55,37 @@
     optional: [{ types: ['weapon', 'storage', 'shelf'], max: 3 }, { types: ['table'], max: 1 }, { types: ['art', 'banner', 'monument'], max: 3 }, { types: ['brazier', 'lamp'], max: 2 }, SURFACE],
     extra: 5
   }, ['guard', 'barracks', 'hall', 'study', 'office', 'store', 'workshop'], 1.5);
+  /* modular house room kinds (F-M1b; owner 2026-12-05: village head room renamed fg_hearing, keeping fg_bigun_hall for bands) */
+  fgKind('fg_hearth', {
+    require: [{ need: 'hearth', types: ['stove', 'brazier'], n: 1 }, { need: 'food', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }, { need: 'seats', types: SEATS, n: 2 }],
+    optional: [{ types: ['table'], max: 1 }, { types: ['shelf', 'rack'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+    extra: 4.5
+  }, ['living', 'kitchen', 'cottage'], 1.5);
+  fgKind('fg_inner', {
+    require: [{ need: 'bed', types: ['bed'], n: 1 }, { need: 'chest', types: ['storage'], roles: ITEM, n: 1 }],
+    optional: [{ types: ['bed'], max: 1 }, { types: ['lamp'], max: 1 }, { types: ['shelf'], max: 1 }, SURFACE],
+    extra: 4
+  }, ['bedroom', 'cottage'], 1.4);
+  fgKind('fg_byre', {
+    require: [{ need: 'feed', types: ['storage', 'vessel', 'stack'], n: 1 }],
+    optional: [{ types: ['rack', 'storage'], max: 2 }],
+    extra: 5
+  }, ['stable', 'store', 'storage'], 1.3);
+  fgKind('fg_loft', {
+    require: [{ need: 'stores', types: ['storage', 'vessel', 'stack'], n: 1 }],
+    optional: [{ types: ['bed'], max: 1 }, { types: ['storage'], max: 2 }],
+    extra: 4
+  }, ['store', 'storage', 'bedroom'], 1.2);
+  fgKind('fg_trade', {
+    require: [{ need: 'counter', types: ['table', 'workstation'], n: 1 }, { need: 'goods', types: ['shelf', 'storage', 'rack'], n: 2 }],
+    optional: [{ types: SEATS, max: 1 }, { types: ['lamp', 'board'], max: 2 }, SURFACE],
+    extra: 4.5
+  }, ['shop', 'store', 'storage'], 1.5);
+  fgKind('fg_hearing', {
+    require: [{ need: 'head bench', types: SEATS, n: 2 }, { need: 'table', types: ['table'], n: 1 }, { need: 'rulebook', types: ['shrine', 'board'], n: 1 }],
+    optional: [{ types: ['brazier', 'lamp'], max: 2 }, { types: ['storage', 'shelf'], max: 2 }, SURFACE],
+    extra: 5
+  }, ['hall', 'office', 'court'], 1.8);
 
   const kivaRing = circle(3.2, 12);
   const roundHall = circle(9.8, 16);

@@ -583,6 +583,7 @@ function tkDryingLine(x0,z0,x1,z1,y,o){
  const yaw=Math.atan2(dx,dz),mk=o.mk||'hide',sag=o.sag==null?.24:o.sag,segs=12;
  W(x0,y,z0,yaw,()=>{
   svNoWalk(()=>{
+   for(const pz of [0,L])cyl('cypress',0,-y,pz,.04,y+.12,hc(SVPAL.cypressD[0]),6);
    const pos=[],nor=[],uv=[],idx=[],bandH=.28;
    for(let i=0;i<=segs;i++){
     const u=i/segs,pz=u*L,py=-Math.sin(PI*u)*sag;

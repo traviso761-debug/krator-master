@@ -315,11 +315,15 @@ function hkChise(cx,cz,y0,rOut,wallT,wallH,domeRise,o){
      const p=hkRigMath.whaleRibArc(rIn-.08,ySpring,rSmoke+.04,yCrown-.06,t);
      return [cs*p[0],p[1],sn*p[0]];
     },t=>[.085-.025*t,.13-.035*t],10,6,P('whalebone'),{caps:true});
-    /* Proud exterior whale-rib clamping turf & bark courses against gale winds */
+    /* Proud exterior whale-rib seated in a cypress/bronze wall-plate shoe & clamping turf/bark courses snugly to the smoke-collar */
     if(i%2===0){
+     W(cs*(rSpring+.20),yPlate,sn*(rSpring+.20),PI/2-a,()=>{
+      box('cypress',0,0,0,.18,.18,.28,P('cypressD'));
+      box('bronze',0,.10,.02,.20,.05,.24,P('bronze'));
+     });
      tube('whalebone',t=>{
-      const p=hkRigMath.whaleRibArc(rOut-.14,ySpring+.04,rSmoke+.16,yCrown+.06,t);
-      return [cs*(p[0]+.09),p[1]+.07,sn*(p[0]+.09)];
+      const p=hkRigMath.whaleRibArc(rSpring+.16,ySpring-.04,rSmoke+.12,yCrown+.02,t);
+      return [cs*(p[0]+.04),p[1]+.025,sn*(p[0]+.04)];
      },t=>[.065-.02*t,.095-.025*t],10,6,P('whaleboneAged'),{caps:true});
     }
    }

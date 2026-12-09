@@ -347,6 +347,34 @@ func _setup_hud() -> void:
 		sky._update()
 	)
 	host_ui.clock_rate_selected.connect(func(rv: float) -> void: clock_rate = rv)
+	host_ui.speed_selected.connect(func(m: float) -> void: speed_mult = m)
+	host_ui.layer_toggled.connect(func(lname: String, on: bool) -> void:
+		if lname == "flora" and flora_root != null:
+			flora_root.visible = on
+		elif lname == "buildings" and zones_root != null:
+			zones_root.visible = on
+	)
+	host_ui.gi_toggled.connect(func(on: bool) -> void:
+		if sky != null and sky.env != null:
+			sky.env.sdfgi_enabled = on
+	)
+	host_ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void:
+		var gy_w := height_at(xz.x, xz.y)
+		if shift_p:
+			walk_mode = true
+			place_walker_on_surface(xz.x, xz.y)
+		else:
+			walk_mode = false
+			_look_from(Vector3(xz.x - 36.0, maxf(gy_w, current_tide_y) + 28.0, xz.y + 42.0), Vector3(xz.x, maxf(gy_w, current_tide_y) + 2.0, xz.y))
+	)
+	if host_ui.minimap != null:
+		host_ui.minimap.set_frame(-260.0, 260.0, -260.0, 260.0)
+		host_ui.minimap.build_relief_from_callable(func(x: float, z: float) -> float: return height_at(x, z), 0.0, 84, true)
+		if host_ui.minimap_title != null:
+			host_ui.minimap_title.text = "MAP — DEEP-WARD (qDīp-cWād)"
+	host_ui.register_shortcut("dw_interact", "Settlement & Simulation", "Interact (Diving Bell / 260 Hz Gong)", "E", KEY_E, _interact_nearest)
+	host_ui.register_shortcut("dw_bell", "Settlement & Simulation", "Lower / Raise -52 m Diving Bell", "B", KEY_B, toggle_diving_bell)
+	host_ui.register_shortcut("dw_drill", "Settlement & Simulation", "260 Hz Tsunami Trench Haul-Out Drill", "U", KEY_U, toggle_tsunami_drill)
 
 	# Deep-Ward Pelagic Telemetry & Interactive Drill Panel (bottom-right, hidden on `--hide-ui`)
 	dw_hud_layer = CanvasLayer.new()
@@ -842,6 +870,23 @@ func _update_underwater_optics() -> void:
 
 
 func _update_hud_readout() -> void:
+	if host_ui != null and sky != null and cam != null and host_ui.chrome_visible:
+		var gi_on_dw: bool = sky.env.sdfgi_enabled if sky.env != null else false
+		host_ui.sync_standalone_state("DEEP-WARD · qDīp-cWād (1.60 atm · 0.75 g)", float(sky.hour), clock_rate, gi_on_dw, false)
+		host_ui._syncing = true
+		if host_ui.btn_walk != null:
+			host_ui.btn_walk.button_pressed = walk_mode
+			host_ui.btn_walk.text = "Walk (F)" if walk_mode else "Free Fly (F)"
+		if host_ui.btn_fp != null:
+			host_ui.btn_fp.disabled = not walk_mode
+			host_ui.btn_fp.button_pressed = first_person
+			host_ui.btn_fp.text = "1st Person (V)" if first_person else "3rd Person (V)"
+		host_ui._syncing = false
+		var p_dw := cam.global_position
+		host_ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, height_at(p_dw.x, p_dw.z), null, "Tide: %+.2f m" % current_tide_y)
+		if host_ui.minimap_open and host_ui.minimap != null:
+			var cf_dw := -cam.global_transform.basis.z
+			host_ui.minimap.set_viewer(Vector2(p_dw.x, p_dw.z), Vector2(cf_dw.x, cf_dw.z))
 	if dw_telemetry_lbl == null or not dw_hud_layer.visible:
 		return
 	var t_sec: float = (float(sky.day) * 24.0 + float(sky.hour)) * 3600.0

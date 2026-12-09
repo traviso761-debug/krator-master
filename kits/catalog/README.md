@@ -431,10 +431,13 @@ tapestries (`banner`) and wall art (`art`) for its rich and court rooms. The set
 | `zeijani` | common, court | Cappadocia; Petra; Ethiopian rock churches; fantasy dwarves; Pueblo and kiva (style only); Ashlander; Varanasi; Babylon (the cave-dwellers of the Throne, `kits/zeijani`) | carved tuff and basalt, polished oxide stone, kipuka hardwood, fleece, hide, felt, terracotta and turquoise glaze, copper, obsidian, bone; court: polished red and purple oxide, bronze | zeijani |
 | `ashnomad` | common, court | Nazca; Morrowind Ashlander and Dunmer; Bedouin (the Ash Nomads, beetle riders of the ash plains: kits/ash-nomads) | beetle carapace and millipede plate (glossy chitin, hide-bound), hide, felt, black and ash-grey cloth with ochre, saffron and vermilion, bone, black iron, red clay, paper lanterns; court: lacquered amber chitin, gold, red and yellow silk | – |
 | `hykkousoi` | (14 bespoke pieces) | Greek; Polynesian; organic | nacre and mother-of-pearl, olive wood, sea-linen, bronze | hykkousoi |
+| `oidong` | (24 bespoke pieces, common and court) | Tibetan monastic joinery; Xanadu lacquer; the Order of Historians' instruments and salvaged Ancient radio (the Order at Longsong, ported 2026-12-07 from the Godot builders `godot/tools/build_longsong_*.py` and the Oidong trailside kit; the file's header lists what was not ported) | mahogany, rosewood, teak, crimson and Order-blue lacquer, brass, bronze, paktong, lead, granite, basalt, obsidian, bakelite, quartz glass, saffron silk, parchment | xanadu |
 
 The harvested cultures (`yuni-*`, `sahelian`, `order`, `ancient`, `ancients-salvage`) keep their
 pieces; Yuni's own tiers are its culture tags. Hykkousoi has fourteen bespoke pieces ported from the Ys settlement and no kit style sheets yet;
-its file says what is still to add.
+its file says what is still to add. Oidong is bespoke too (no style sheet): its instruments, shrine, scriptorium, map table, seals, tribute and
+trade pieces and four outdoor trailside pieces; `kits/interiors/sets/oidong.js` furnishes the Order's rooms from it (room kinds `oi_*`),
+and its `IX.CULTURE_FAMILY` chain (`order`, `xanadu`, `qiblai`, `yuni-court`, `generic`) fills the ordinary roles.
 
 **Tiers and wealth.** Every piece carries `tier` (`poor | common | court`) and `wealth: [lo, hi]`
 (`FURN_TIERS`: poor 0–0.35, common 0.3–0.75, court 0.7–1). The sheet is 1051 pieces: 86 generic goods and biome fruit, 731 kit and bespoke

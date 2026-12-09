@@ -30,7 +30,7 @@ function buildXaBarracks(G,o){reseed(31401+(o.v|0));const V=xV(o),W=28,D=10,lit=
  xnFlagpole(0,0,15.5,7,xC(XPAL.saffron));for(const s of[-1,1])xnXGTent(s*11.5,14,2.2);
  for(let k=0;k<4;k++){const x=-4.5+k*3;vPst('vPost',x,0,15.5,.1,1.9,xC(xPick(XPAL.aged)));kput('vThatchB',[x,1.2,15.5],null,[.5,.9,.4],xC(xPick(VPAL.thatch)));}
  if(xLit())for(const s of[-1,1])vnLampPost(s*6,0,D/2+4,3.4);
- vnFolk(-6,10,4,1.5);vnFolk(6,10,4,1.5);}
+ }
 // ---------------------------------------------------------------- a length of the city wall
 function buildXaWall(G,o){reseed(31411+(o.v|0));const V=xV(o),L=24,H=V===2?5.5:8;
  const stone=xC(xPick(XPAL.stone)),aged=xC(xPick(XPAL.aged));
@@ -40,7 +40,7 @@ function buildXaWall(G,o){reseed(31411+(o.v|0));const V=xV(o),L=24,H=V===2?5.5:8
  // the walk behind the merlons: a stair up from the inside, a guard's hut on the walk, a torch bracket
  xnFlight(8,0,-2.3,Math.PI/2,1.4,H-.1,'vStone',stone);
  vB('xWashB',6,H,-.6,3,2.4,2,0,xC(xPick(XPAL.wash)));xnFlatRoof(6,H+2.4,-.6,3,2,0,xC(xPick(XPAL.wash)),{parapet:.3});vnDoor(6,H,.4,0,.8,1.8,'vWood',aged,aged,false);
- xnFlagpole(-6,H+.2,-.6,3.2,xC(XPAL.red));vnFolk(0,-4,2,2);}
+ xnFlagpole(-6,H+.2,-.6,3.2,xC(XPAL.red));}
 // ---------------------------------------------------------------- the gate
 function buildXaGate(G,o){reseed(31421+(o.v|0));const V=xV(o),TH=V===2?17:13,GW=11,GH=10,GD=7;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),tile=xC(xPick(XPAL.tile)),tim=xC(xPick(XPAL.dark)),gold=xC(xPick(XPAL.gold));
@@ -68,7 +68,7 @@ function buildXaGate(G,o){reseed(31421+(o.v|0));const V=xV(o),TH=V===2?17:13,GW=
  // a stub of wall each side, the road through, lamps on the towers
  for(const s of[-1,1])xnXECurtain(s>0?[GW/2+6.8,0]:[-GW/2-11.8,0],s>0?[GW/2+11.8,0]:[-GW/2-6.8,0],8,stone,1);
  xnPave(0,GD/2+6,9,10,0,stone,2.6);if(xLit())for(const s of[-1,1])vnLamp(s*(GW/2+3.4),4.6,3.8,0);
- vnFolk(0,GD/2+7,4,2.5);}
+ }
 // ---------------------------------------------------------------- the fortress (dzong)
 function buildXaFortress(G,o){reseed(31431+(o.v|0));const V=xV(o),RH=4,CW=42,CD=34,CH=6.5,lit=xLit()?'lit':'glass',UT=V===2?26:20;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),red=xC(xPick(XPAL.redwall)),tile=xC(xPick(XPAL.tile)),rock=xC(0xa89880),tim=xC(xPick(XPAL.dark)),gold=xC(xPick(XPAL.gold));
@@ -93,7 +93,7 @@ function buildXaFortress(G,o){reseed(31431+(o.v|0));const V=xV(o),RH=4,CW=42,CD=
  xnPave(0,RH,8,20,10,0,stone,2.4);vPst('vPostS',-8,RH,6,.8,.8,stone);vB('vDarkB',-8,RH+.8,6,1,.03,1,0);
  vB('xWashB',-14,RH,-4,6,3.2,14,0,wash);vnShedRoof(-14,RH+3.2,-4,14.4,6.4,1,Math.PI/2,'xTilesB',tile,.4);for(const z of[-8,-4,0])vnDoor(-11,RH,-4+z,Math.PI/2,1.4,2.2,'vWood',tim,tim,false);
  for(const s of[-1,1])xnXGSpears(s*5,RH,10,0,7);for(const s of[-1,1]){xnPennants([0,RH+UT+2,-12.5],[s*(cx-1),RH+CH+2.6,cz-1.6],14);}
- if(xLit()){for(const s of[-1,1])vnLampPost(s*4,RH,cz-4,3.4);}xnFolk(0,RH,8,4,3);vnFolk(0,CD/2+6,3,2);}
+ if(xLit()){for(const s of[-1,1])vnLampPost(s*4,RH,cz-4,3.4);}xnSkipRng((4)*4);}
 // ---------------------------------------------------------------- the city watch
 function buildXaWatch(G,o){reseed(31441+(o.v|0));const V=xV(o),W=10,D=10,lit=xLit()?'lit':'glass';
  const wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),trim=xC(XPAL.red),tim=xC(xPick(XPAL.dark)),tile=xC(xPick(XPAL.tile)),iron=xC(0x2e2a26);
@@ -111,8 +111,8 @@ function buildXaWatch(G,o){reseed(31441+(o.v|0));const V=xV(o),W=10,D=10,lit=xLi
  // the cells: a low barred block at the side; stocks in front; the watch's banner
  vB('xWashB',-W/2-3.2,0,-1,5.4,2.8,7,0,wash);xnFlatRoof(-W/2-3.2,2.8,-1,5.4,7,0,wash,{parapet:.4});for(const z of[-3,-1,1])for(let k=0;k<3;k++)vB('vIron',-W/2-5.92,1.4,z-.25+k*.25,.04,.9,.03,0,iron);
  for(const z of[-3,-1,1])xnRoom(-W/2-5.9,1.4,z,.06,.9,.7,0);vnDoor(-W/2-3.2,0,2.5,0,1,2,'vIron',iron,iron,true);
- vB('vWood',3.5,.9,D/2+3,1.8,.24,.3,0,tim);for(const s of[-1,1])vPst('vPost',3.5+s*.7,0,D/2+3,.08,.9,tim);vnFolk(3.5,D/2+3.4,1,.2);
- xnFlagpole(-2,top-.6,-2,3.6,xC(XPAL.red));if(xLit()){vnLampPost(3,0,D/2+2,3.4);}vnFolk(-1,D/2+4,2,1.5);}
+ vB('vWood',3.5,.9,D/2+3,1.8,.24,.3,0,tim);for(const s of[-1,1])vPst('vPost',3.5+s*.7,0,D/2+3,.08,.9,tim);
+ xnFlagpole(-2,top-.6,-2,3.6,xC(XPAL.red));if(xLit()){vnLampPost(3,0,D/2+2,3.4);}}
 // ---------------------------------------------------------------- the mustering ground
 function buildXaMuster(G,o){reseed(31451+(o.v|0));const V=xV(o),W=40,D=30;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),gold=xC(xPick(XPAL.gold));
@@ -121,15 +121,15 @@ function buildXaMuster(G,o){reseed(31451+(o.v|0));const V=xV(o),W=40,D=30;
  // the reviewing stand: a stone platform with a gilt pavilion, the Sultan's roundel, banners
  {const z=-D/2+3;vB('vStone',0,.2,z,V===2?22:14,1.6,6,0,stone);xnFlight(0,.2,z+3+2.7,0,6,1.6,'vStone',stone);
   if(V===1)xnPavilion(0,1.8,z,9,4,4,0,{c:xC(XPAL.red),tileC:xC(xPick(XPAL.tile)),over:1.0});else if(V===2){xnPortico(0,1.8,z-2,0,18,4,4.6,wash,{band:true,valC:xC(XPAL.saffron)});}else xnPavilion(0,1.8,z,9,4,4,0,{gilt:true,rise:1.6,over:1.0});
-  xnRoundel(0,1.2,z+3.02,0,1.2);for(const s of[-1,1]){xnFlagpole(s*(V===2?10.4:6.4),1.8,z-1.8,5,xC(XPAL.saffron));xnFolk(s*2.5,1.8,z,2,1.2);}}
+  xnRoundel(0,1.2,z+3.02,0,1.2);for(const s of[-1,1]){xnFlagpole(s*(V===2?10.4:6.4),1.8,z-1.8,5,xC(XPAL.saffron));xnSkipRng((2)*4);}}
  // the ring of flag poles, the drill posts, spear racks, tents and the troops in their ranks
  for(let k=0;k<10;k++){const t=k/10;xnFlagpole(-W/2+1+ (W-2)*t,0,D/2-1,5.5+rng(),xC(xPick([XPAL.red,XPAL.saffron,XPAL.lapis])));}
  for(let k=0;k<5;k++){const x=-12+k*6;vPst('vPost',x,0,-6,.12,2.2,xC(xPick(XPAL.aged)));kput('vThatchB',[x,1.3,-6],null,[.55,1.0,.45],xC(xPick(VPAL.thatch)));kput('xPaintBall',[x,2.15,-6],null,[.2,.22,.2],xC(0xd8c8a0));}
  for(const s of[-1,1])xnXGSpears(s*(W/2-2),0,0,Math.PI/2,10);if(V!==2)for(const s of[-1,1])for(const z of[4,9])xnXGTent(s*(W/2-3.5),z,2.4);
  if(V===2)for(const s of[-1,1]){vB('xWashB',s*(W/2-4),0,8,6,3,9,0,wash);xnFlatRoof(s*(W/2-4),3,8,6,9,0,wash,{parapet:.4});}   // v2: stone barrack sheds instead of tents
- for(let r=0;r<3;r++)for(let c=0;c<8;c++){const x=-8+c*2.2,z=4+r*2.4;kput('figB',[x,0,z],qEuler(0,Math.PI,0),1,xC(xPick([0xa8382a,0xa8382a,0x1e3f8a])));kput('figH',[x,0,z],null,1,xC(0xc9a17e));}
+ for(let _i=0;_i<24;_i++)rng();
  vPst('vPostS',-W/2+4,0,-10,.8,.8,stone);vB('vDarkB',-W/2+4,.8,-10,1,.03,1,0);
- if(xLit())for(const s of[-1,1]){vnLampPost(s*(W/2-1),0,-D/2+1,4);vnLampPost(s*(W/2-1),0,D/2-1,4);}vnFolk(4,12,3,2);}
+ if(xLit())for(const s of[-1,1]){vnLampPost(s*(W/2-1),0,-D/2+1,4);vnLampPost(s*(W/2-1),0,D/2-1,4);}}
 
 const XTAG_MIL=(more,lit)=>({type:['military'].concat(more||[]),wealth:'civic',lit:lit!==false});
 XA.def({key:'xa_barracks',name:'Barracks',family:'Military',tags:XTAG_MIL(['multi-family dwelling']),w:36,d:34,h:11,fw:29,fd:11,build:buildXaBarracks});

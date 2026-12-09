@@ -176,7 +176,7 @@ function korPlinth(F, x0, x1, z0, z1, h, o) {
   F.box(cx, h - floorH, cz, (x1 - x0) + pad * 0.6, floorH, (z1 - z0) + pad * 0.6, 0, o.topCol == null ? KOR.flagstone[0] : o.topCol, o.topFam || KF.flag);
   if (o.steps !== false && h > 0.22) {
     const n = Math.max(1, Math.ceil(h / 0.20));
-    const sw = o.stepW || 2.0, sx = o.stepX == null ? cx : o.stepX, run = o.stepRun || 0.34;
+    const sw = (o.stepW == null ? 2.0 : o.stepW), sx = o.stepX == null ? cx : o.stepX, run = (o.stepRun == null ? 0.34 : o.stepRun);
     for (let i = 0; i < n; i++) {
       const sh = h * (n - i) / n;
       F.box(sx, 0, z1 + pad + (i + 0.5) * run, sw, sh, run + 0.02, 0, rockCol, rockFam);
@@ -377,7 +377,7 @@ function korCatenary(F, A, B, sag, r, col, fam, segs) {
 /* Tensioned catenary spider-silk / wild-silk canopy sheet over [x0..x1, z0..z1] */
 function korSilkCanopy(F, x0, x1, z0, z1, yCorner, sag, col, fam, o) {
   o = o || {};
-  const nu = o.nu || 8, nv = o.nv || 8;
+  const nu = (o.nu == null ? 8 : o.nu), nv = (o.nv == null ? 8 : o.nv);
   const c = Math.cos(F.ry), s = Math.sin(F.ry);
   const lift = o.ridgeLift || 0;
   const geo = _surfGeo(nu, nv, function (u, v) {
@@ -462,7 +462,7 @@ function korReedVault(F, cx, y0, cz, w, lenZ, archH, nRibs) {
 /* Grounded hardwood stilt-pile deck (min_y === 0.000) with diagonal liana cross-bracing */
 function korPileDeck(F, x0, x1, z0, z1, deckY, nx, nz, o) {
   o = o || {};
-  const rPile = o.r || 0.16;
+  const rPile = (o.r == null ? 0.16 : o.r);
   for (let ix = 0; ix < nx; ix++) {
     const px = x0 + (nx === 1 ? (x1 - x0) / 2 : (ix / (nx - 1)) * (x1 - x0));
     for (let iz = 0; iz < nz; iz++) {
@@ -543,7 +543,7 @@ function korLantern(F, x, yTop, z, drop, o) {
   const metalFree = o.metalFree !== false;
   const capCol = metalFree ? KOR.coinWood[1] : KOR.bronze[0];
   const capFam = metalFree ? KF.wood : KF.bronze;
-  const bodyH = o.h || 0.42, bodyR = o.r || 0.16;
+  const bodyH = (o.h == null ? 0.42 : o.h), bodyR = (o.r == null ? 0.16 : o.r);
   const yBot = yTop - drop;
   F.rod(x, yTop, z, x, yBot + bodyH + 0.06, z, 0.018, KOR.wildSilk[0], KF.rope);
   F.cone(x, yBot + bodyH, z, bodyR * 1.28, 0.12, 0, capCol, capFam);

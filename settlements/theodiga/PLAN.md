@@ -286,7 +286,7 @@ spring, sealed deep inside). Theodiga's end:
     qud"). The open-world line was merged first (LORE is a shared file). `src/49m-th-money.js` runs core's money (M0
     and M1) for one town, as the isle demo does.
     - **The currency.** The qud is the Sultanate's coin, with the Izani Talent beside it. Proposed, then agreed by
-      the owner (2026-11-16; LORE 6.13): a thin struck gold coin of about a gram, twenty to the Talent (0.05), a day's wage about 54
+      the owner (2026-11-16; LORE 6.13): a struck gold coin of 4 g (the owner, 2026-12-07; first proposed at about a gram), twenty to the Talent (0.05), a day's wage about 54
       quds. The treasury opens with 120 quds a person.
     - **The accounts.** The town's treasury owns every workplace. Every household opens with an endowment by its home:
       the square's and the bazaar's merchants are middle class, the Devisers' lodge rich, the rest poor.

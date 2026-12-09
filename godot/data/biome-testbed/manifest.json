@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-08T14:34:21",
-  "biome_count": 20,
-  "station_count": 93,
+  "generated": "2026-12-08T17:57:37",
+  "biome_count": 21,
+  "station_count": 97,
   "biomes": [
     {
       "id": "batteredisle",
@@ -4434,6 +4434,304 @@
             "materials": 21,
             "textures": 7,
             "records": 20,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "hyperjungle",
+      "name": "Hyperjungle",
+      "source": "biomes/hyperjungle",
+      "default_station": "belt",
+      "region_note": "Perhumid 1.9 atm equatorial-basin hyperjungle: 400 m buttressed ironbark, ghostwood, prism-gum, and hollow baobab emergents over multi-bough banyan/cecropia sub-canopy, bamboo, fan-bananas, and river cataracts.",
+      "sky_preset": {
+        "turbidity": 3.6,
+        "mie": 0.016,
+        "hour": 15.6,
+        "fog_density": 0.00034,
+        "grass_tint": [
+          0.24,
+          0.48,
+          0.2
+        ]
+      },
+      "stations": [
+        {
+          "id": "lake",
+          "name": "Flooded Forest & Oxbow Confluence",
+          "summary": "Flooded varzea forest, stilt-rooted kapoks and screwpines, floating sedge meadows, and blackwater confluence.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-lake.html",
+          "world_path": "res://data/biome-testbed/hyperjungle/lake/world.json",
+          "far_terrain_path": "res://data/biome-testbed/hyperjungle/lake/far_terrain.json",
+          "ready": true,
+          "box": [
+            -760,
+            -336,
+            -280,
+            144
+          ],
+          "hero_view": {
+            "name": "The v\u00e1rzea",
+            "pos": [
+              -640,
+              7,
+              -120
+            ],
+            "target": [
+              -330,
+              14,
+              -60
+            ],
+            "agl": 4.15,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The v\u00e1rzea",
+              "pos": [
+                -640,
+                7,
+                -120
+              ],
+              "target": [
+                -330,
+                14,
+                -60
+              ],
+              "agl": 4.15,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.84,
+          "understory_density": 0.95,
+          "landform": "karst",
+          "stats": {
+            "items": 86,
+            "instances": 18652,
+            "buckets": 14,
+            "triangles": 71924,
+            "materials": 49,
+            "textures": 33,
+            "records": 61,
+            "errors": 0
+          }
+        },
+        {
+          "id": "belt",
+          "name": "Hyperjungle Belt & Emergent Boles",
+          "summary": "Closed 400 m hypertree canopy over multi-bough mahogany, strangler banyan, candelabra cecropia, tree ferns, and mossy fallen trunks.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle.html",
+          "world_path": "res://data/biome-testbed/hyperjungle/belt/world.json",
+          "far_terrain_path": "res://data/biome-testbed/hyperjungle/belt/far_terrain.json",
+          "ready": true,
+          "box": [
+            -824,
+            536,
+            -344,
+            1016
+          ],
+          "hero_view": {
+            "name": "A herd",
+            "pos": [
+              -559.17,
+              0.76,
+              790.13
+            ],
+            "target": [
+              -629.17,
+              -9.24,
+              750.13
+            ],
+            "agl": 14.3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Krator rising",
+              "pos": [
+                -600,
+                120,
+                600
+              ],
+              "target": [
+                1900,
+                900,
+                -2100
+              ],
+              "agl": 131.68,
+              "wet": false
+            },
+            {
+              "name": "A herd",
+              "pos": [
+                -559.17,
+                0.76,
+                790.13
+              ],
+              "target": [
+                -629.17,
+                -9.24,
+                750.13
+              ],
+              "agl": 14.3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.78,
+          "understory_density": 0.98,
+          "landform": "karst",
+          "stats": {
+            "items": 52,
+            "instances": 5618,
+            "buckets": 7,
+            "triangles": 18285,
+            "materials": 44,
+            "textures": 30,
+            "records": 46,
+            "errors": 0
+          }
+        },
+        {
+          "id": "savanna",
+          "name": "Hyperjungle \u2014 Termite Savanna Edge",
+          "summary": "Burn-mosaic gallery forest margin meeting red-earth termite cathedrals, umbrella acacias, and tall savanna grass.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-savanna.html",
+          "world_path": "res://data/biome-testbed/hyperjungle/savanna/world.json",
+          "far_terrain_path": "res://data/biome-testbed/hyperjungle/savanna/far_terrain.json",
+          "ready": true,
+          "box": [
+            104,
+            -784,
+            584,
+            -304
+          ],
+          "hero_view": {
+            "name": "The savanna edge",
+            "pos": [
+              556,
+              20.6,
+              -700
+            ],
+            "target": [
+              -900,
+              70,
+              -300
+            ],
+            "agl": 11.32,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The savanna edge",
+              "pos": [
+                556,
+                20.6,
+                -700
+              ],
+              "target": [
+                -900,
+                70,
+                -300
+              ],
+              "agl": 11.32,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.92,
+          "understory_density": 0.74,
+          "landform": "hoodoo",
+          "stats": {
+            "items": 12,
+            "instances": 47765,
+            "buckets": 4,
+            "triangles": 10450,
+            "materials": 60,
+            "textures": 42,
+            "records": 28,
+            "errors": 0
+          }
+        },
+        {
+          "id": "savage",
+          "name": "Savage Old-Growth & Carnivorous Understory",
+          "summary": "Ancient old-growth hyperjungle with giant sky-pitchers, carrion arums, snare lianas, and dense epiphyte gardens.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-savage.html",
+          "world_path": "res://data/biome-testbed/hyperjungle/savage/world.json",
+          "far_terrain_path": "res://data/biome-testbed/hyperjungle/savage/far_terrain.json",
+          "ready": true,
+          "box": [
+            160,
+            -624,
+            640,
+            -144
+          ],
+          "hero_view": {
+            "name": "The bai",
+            "pos": [
+              254,
+              -14.79,
+              -268
+            ],
+            "target": [
+              634,
+              19.34,
+              -572
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bai",
+              "pos": [
+                254,
+                -14.79,
+                -268
+              ],
+              "target": [
+                634,
+                19.34,
+                -572
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "A herd in the bai",
+              "pos": [
+                192.55,
+                -17.26,
+                -505.35
+              ],
+              "target": [
+                252.55,
+                -17.73,
+                -460.35
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.72,
+          "understory_density": 1.0,
+          "landform": "karst",
+          "stats": {
+            "items": 46,
+            "instances": 49132,
+            "buckets": 2,
+            "triangles": 8964,
+            "materials": 54,
+            "textures": 33,
+            "records": 42,
             "errors": 0
           }
         }

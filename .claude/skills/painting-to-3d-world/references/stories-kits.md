@@ -268,3 +268,33 @@ times. What held up, and what cost hours:
   files of every part before restoring it: here Pylon had moved from I-S to S-Z with its packs when Talia was added.
   Read a part's URL just before publishing to it; another session may have published since, and the tool refuses a
   file you did not see last.
+
+## 5af. One building on seven engines: the Order's chapterhouses (core/hall, Dec 2026)
+
+The owner asked for the Order of Historians' chapterhouse in every host that keeps one: nineteen nodes in eleven kits running
+four engines (the Ancients core with the Vernacular helpers, the Yuni engine and Locus's fork of it, core/engine, the catalog's
+asset engine), plus Keepwell, an 800-resident monastery. What worked and what bit:
+
+- **The record first, then one drawing against an adapter.** `KHALL.chapter` is plain data (rank, rooms, headcounts) and frame
+  'chapter' sets it out; the Vernacular hosts got a drawer with dress hooks (`vncDraw`), and every other engine the SAME drawing
+  written once against an adapter of a dozen primitives (`core/hall/80`, `KHALL.drawChapter`: box, cyl, cone, ball, beam, disc,
+  window, door). Each engine then needs only its adapter (core/hall/host/90, 91; kits/yuni/extra/59w), and the Order's forms and
+  colours live in one place. The drawer touches no three.js, so it is `[G data]` and Godot can take it.
+- **Test the drawing in node through a recording adapter**: every chapter to be built, whole and cut, draws finite, non-empty
+  shapes inside its own footprint, hands over every catalog piece of the storey it opens, seats every monk; a muted dress is a
+  negative. It found nothing wrong only after the test's own extent maths stopped treating long boxes as circles.
+- **Engine traps** (each cost a rebuild): a page that wraps its code in `BUILD()` hides the spec from the checks (put it on
+  `window`); an engine that centres a building on its origin needs the record's z shifted (`KHALL.chapterFoot`'s `oz`); an engine
+  whose cylinders are capped draws an open drum as a ring of staves; a fork that demands a culture tag on every asset refuses
+  one without; catalog-engine colours are linear, the drawer's sRGB; a beam from y 0 dips below the ground at its corners.
+- **A geometry bug shows only at the extremes**: the lantern stood at 0.62 of the cone's height, inside the cone on every drum,
+  and nobody saw it until Silkhead's 10 m drum made it obvious. Check a drawing at the largest and smallest record it takes.
+- **A second page of a kit**: its own `--chapters`/`--halls` output, its own build manifest (swap `build-manifest.json` back),
+  the kit's sheet left byte-identical; a new page inherits the shell's baselined `check_assembly` findings (record the same
+  finding for it) but not unbaselined ones (leave those visible).
+- **A new catalog culture is a core/tags change**: the vocabulary copies the catalog core's list and pins a digest, and both reach
+  every page, so a new culture waits for the all-builds rebuild (TODO.md's ride-along list) and its pieces are tagged an existing
+  culture with a style until then (`order`/`oidong`, as the Warden Tribe's are `kimr`/`warden`).
+- **Fan-out to subagents**: one brief per host group, naming the worked examples to copy and the files not to touch; they do not
+  commit; the shared drawer may be edited only for a bug or an optional hook. Three edited it at once and one dropped another's
+  header lines: after the last report, rebuild and re-verify every page the shared drawer reaches before committing the pages.

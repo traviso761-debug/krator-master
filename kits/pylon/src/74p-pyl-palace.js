@@ -74,8 +74,12 @@ function buildPylGovernorPalace(G,o){reseed(9271+(o.v|0));const T=1.2,G1=5.5,U1=
  // behind the screen are hollow bodies, and the rooms' partitions, the upper floor and the private stair are drawn from the
  // item's plan (pypInterior); without, the solid block as before.
  const ix=VERN.cur&&VERN.cur.hollow&&VERN.cur.ixItem&&VERN.cur.ixItem.plan?VERN.cur.ixItem.plan:null;
- if(ix){const [bx,bz]=P(10,0),[lx,lz]=P(-6.45,0);vnBody('vPlaster',bx,T,bz,36,G1+U1,28,0,wh,{t:.4,floor:'vStone',floorC:vC(PYPAL.stoneGrey[0])});
-  vnBody('vPlaster',lx,T,lz,23.4,G1+U1,4.9,0,wh,{t:.6,floor:'vStone',floorC:vC(PYPAL.stoneGrey[0])});}
+ // Each is two bodies, a storey each, the upper ones first (vnFaceOf takes the first body whose height holds an opening's foot,
+ // and the upper doors stand at the ground bodies' top): a body's wall is cut round each opening up to the body's top, so in a
+ // body two storeys tall the loggia's ground door shut the gallery's door over it (2026-12-08, the as-built review)
+ if(ix){const [bx,bz]=P(10,0),[lx,lz]=P(-6.45,0),fl={floor:'vStone',floorC:vC(PYPAL.stoneGrey[0])};
+  vnBody('vPlaster',bx,R1,bz,36,U1,28,0,wh,Object.assign({t:.4},fl));vnBody('vPlaster',lx,R1,lz,23.4,U1,4.9,0,wh,Object.assign({t:.6},fl));
+  vnBody('vPlaster',bx,T,bz,36,G1,28,0,wh,Object.assign({t:.4},fl));vnBody('vPlaster',lx,T,lz,23.4,G1,4.9,0,wh,Object.assign({t:.6},fl));}
  else box('vPlaster',-4,24,-18,18,T,G1+U1,wh);
  box('vPlaster',-4.5,24.5,-18.5,18.5,R2,.35,or);box('vPlaster',-4,24,-18,18,R2+.35,.6,wh);
  // the front arcade: a rendered screen at u -8.5 across v -11.7..11.7, two storeys of tombstone bays on a 4 m bay,

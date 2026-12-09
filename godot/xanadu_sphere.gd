@@ -1277,10 +1277,56 @@ func _build_tuner_hud() -> void:
 	top_bar.add_theme_stylebox_override("panel", top_style)
 	hud_layer.add_child(top_bar)
 
+	var top_hb := HBoxContainer.new()
+	top_hb.add_theme_constant_override("separation", 8)
+	top_bar.add_child(top_hb)
+
+	var btn_gal_xs := Button.new()
+	btn_gal_xs.text = "<< Gallery (F2)"
+	btn_gal_xs.pressed.connect(func() -> void:
+		if ResourceLoader.exists("res://home.tscn"):
+			get_tree().change_scene_to_file("res://home.tscn")
+	)
+	top_hb.add_child(btn_gal_xs)
+
 	status_lbl = Label.new()
-	status_lbl.text = "XANADU SPHERE (6 Polygons) | [T] Tuner  [P] Trade & Diplomacy  [V] Walk/Fly  [WASD+RMB] Fly  [F2] Home"
+	status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_lbl.text = "XANADU SPHERE (6 Polygons) | [T] Tuner  [P] Trade & Diplomacy  [V] Walk/Fly  [WASD+RMB] Fly"
 	status_lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.68))
-	top_bar.add_child(status_lbl)
+	top_hb.add_child(status_lbl)
+
+	var btn_sc_xs := MenuButton.new()
+	btn_sc_xs.name = "ShortcutsMenu"
+	btn_sc_xs.text = "Shortcuts ▾"
+	btn_sc_xs.flat = false
+	var pop_xs := btn_sc_xs.get_popup()
+	pop_xs.add_separator("XANADU SPHERE SHORTCUTS")
+	pop_xs.add_item("Toggle Subregion Tuner Drawer   [T]", 1)
+	pop_xs.add_item("Governance, Trade & Diplomacy   [P]", 2)
+	pop_xs.add_item("Toggle Low-Skim Walk / Free-Fly   [V]", 3)
+	pop_xs.add_item("Toggle Party / Dev Mode   [F9]", 4)
+	pop_xs.add_item("Hide / Restore HUD Chrome   [H]", 5)
+	pop_xs.add_item("Return to Worlds Gallery   [F2]", 6)
+	pop_xs.id_pressed.connect(func(pid: int) -> void:
+		match pid:
+			1:
+				if tuner_panel != null:
+					tuner_panel.visible = not tuner_panel.visible
+			2:
+				if polity_hud != null:
+					polity_hud.toggle_panel()
+			3:
+				walk_mode = not walk_mode
+			4:
+				if game_mode != null:
+					game_mode.toggle()
+			5:
+				hud_layer.visible = not hud_layer.visible
+			6:
+				if ResourceLoader.exists("res://home.tscn"):
+					get_tree().change_scene_to_file("res://home.tscn")
+	)
+	top_hb.add_child(btn_sc_xs)
 
 	# Right-side Live Subregion Look & Terrain Tuner drawer ([T])
 	tuner_panel = PanelContainer.new()
@@ -1597,6 +1643,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			polity_hud.toggle_panel()
 		elif kc == KEY_V:
 			walk_mode = not walk_mode
+		elif kc == KEY_H and hud_layer != null:
+			hud_layer.visible = not hud_layer.visible
 		elif kc == KEY_F2:
 			if ResourceLoader.exists("res://home.tscn"):
 				get_tree().change_scene_to_file("res://home.tscn")

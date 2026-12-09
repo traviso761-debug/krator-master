@@ -129,9 +129,16 @@ function fgText(s,x,y,z,ry,ch,col){const px=ch/5,w=fgTextW(s,ch);col=col||P('red
  W(x,y,z,ry,()=>{let cx=-w/2;for(const c of s.toUpperCase()){const G=FG_FONT[c];if(G){for(let r=0;r<5;r++){const row=G[r];let k=0;
    while(k<3){if(row[k]!=='1'){k++;continue;}let e=k;while(e<3&&row[e]==='1')e++;quad('plain',cx+(k+e)/2*px,(4-r)*px+px*.48,.016,(e-k)*px*.96,px*.96,col);k=e;}}}
   cx+=4*px;}});}
-/* a slogan on a lashed plate: the plate sized to the words, white or rust, the letters red or black */
-function fgSign(s,x,y,z,ry,C,o){o=o||{};const ch=o.ch==null?.22:o.ch,w=fgTextW(s,ch)+ch*1.2,h=ch*1.9,kind=o.kind||'plate';
- W(x,y,z,ry,()=>{box(kind,0,0,0,w,h,.04,fgCol(kind,C));fgText(s,0,(h-ch)/2,.02,0,ch,C.worn?fgCol('rust',C):P(o.ink||(kind==='plate'?'red':'white')));
+/* painted tally bars centred on (x,y) on the local +z face: 1..5 vertical strokes, the fifth crossed diagonally */
+function fgSignHash(s,v){let h=2166136261^((v|0)*2654435761);const t=String(s||'');for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function fgTally(n,x,y,z,ch,col){n=Math.max(1,Math.min(5,n|0));const sw=ch*.17,sp=ch*.32,m=Math.min(n,4),w=(m-1)*sp;
+ W(x,y,z,0,()=>{for(let i=0;i<m;i++)quad('plain',-w/2+i*sp,0,.002,sw,ch,col);
+  if(n>=5)quad('plain',0,0,.004,sw*.9,Math.hypot(w+sp*.6,ch*.85),col,0,0,-.62);});}
+/* a clan mark and tally painted on a lashed salvage plate (non-literate Fellgang door & lintel plaque) */
+function fgSign(s,x,y,z,ry,C,o){o=o||{};const ch=o.ch==null?.22:o.ch,hv=fgSignHash(s,C&&C.v),nt=2+((hv>>>3)%4),w=ch*(3.2+nt*.34),h=ch*1.95,kind=o.kind||'plate';
+ const ink=C&&C.worn?fgCol('rust',C):P(o.ink||(kind==='plate'?'red':'white'));
+ W(x,y,z,ry,()=>{box(kind,0,0,0,w,h,.04,fgCol(kind,C));
+  fgMark(hv%6,-w*.23,h*.5,.02,0,ch*1.12,ink);fgTally(nt,w*.19,h*.5,.02,ch*.96,ink);
   for(const sx of [-1,1]){fgLash([sx*(w/2-.08),h+.05,-.03],[sx*(w/2-.08),-.05,.05]);fgSpike([sx*(w/2+.02),h*.5,.02],[sx,.2,.3],.18);}});}
 /* the family marks (PLAN.md 3.3.1: "the family's mark painted at the foot and at each peg, so the rope reads as a claim"): six
    signs (the wheel, the cross, the chevron, the bars, the triangle, the ring and dot) in a family colour, i the family */
@@ -171,8 +178,8 @@ function fgShell(B,C,o){o=o||{};const hw=B.w/2,hd=B.d/2,th=o.th==null?.7:o.th,wh
  doors.forEach((d,i)=>fgDoor(d[0],zf,d[1],d[2],C,{rust:o.rust,name:i?'a side door':'the house door'}));
  if(C.worn)fgRubble(rr(-hw*.6,hw*.6),hd+.02,4,C);
  return {hw,hd,th,wh,rid,zf,x0:-hw+th,x1:hw-th,z0:-hd+th,z1:hd-th-(o.setback==null?0:o.setback)};}
-/* a family's slogan, by the house's seed (the union's words kept, PLAN.md 1.3) */
-const FG_SLOGANS=['NO SKABS','ALL OUT','HOLD FAST','STAND','OWT FOR NOWT','ONE OUT ALL OUT','NO SKABS'];
+/* a family's plaque token, by the house's seed (hashed by fgSign into clan marks & tallies; Fellgangs are non-literate) */
+const FG_SLOGANS=['mark-wheel','mark-cross','mark-chevron','mark-bars','mark-tri','mark-ring','mark-tally'];
 function fgSlogan(){return pick(FG_SLOGANS);}
 /* a few fallen stones at a wall's foot (the worn state) */
 function fgRubble(x,z,n,C){const col=fgCol('stone',C);for(let k=0;k<n;k++)ellip('stone',x+rr(-1,1),.05,z+rr(-.08,.08),rr(.12,.2),rr(.08,.14),rr(.1,.16),col,rr(0,PI),6);}

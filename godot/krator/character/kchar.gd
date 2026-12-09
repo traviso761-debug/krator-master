@@ -105,6 +105,15 @@ static func replaces_feet(rec: Dictionary, kit: Dictionary) -> bool:
 	return false
 
 
+# a worn mod is a machine frame in place of the whole body (kit item replaces_body: tools/robot.py, Hub 01's worker
+# robot): its hide and hide_parts leave out all of the base, and nothing is worn over it (fits)
+static func replaces_body(rec: Dictionary, kit: Dictionary) -> bool:
+	for m in mods(rec, kit):
+		if m.get("replaces_body", false):
+			return true
+	return false
+
+
 static func arms(rec: Dictionary, kit: Dictionary) -> int:
 	for m in mods(rec, kit):
 		if int(m.get("grants", {}).get("arms", 2)) >= 4:
@@ -116,6 +125,8 @@ static func arms(rec: Dictionary, kit: Dictionary) -> int:
 # cannot equip each others' boots/footwear (slot "feet", kit item digitigrade vs replaces_feet); digitigrade legs also
 # leave off fitted ankle-length trousers while keeping kilts, skirts and loincloths (KCHAR.fits)
 static func fits(it: Dictionary, rec: Dictionary, kit: Dictionary) -> bool:
+	if it["slot"] != "mods" and replaces_body(rec, kit):
+		return false
 	if it["slot"] == "torso":
 		return int(it.get("arms", 2)) == arms(rec, kit)
 	if it["slot"] == "feet":

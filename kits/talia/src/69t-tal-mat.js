@@ -67,6 +67,9 @@ kdef('taEgg',TAEGG,MAT.plaster);kdef('taEggT',TAEGG,MAT.taTile);kdef('taOnion',T
 kdef('taCone',TACONE,MAT.taTile);kdef('taConeCu',TACONE,MAT.verdigris);
 kdef('taVault',TAVAULT,MAT.plaster);kdef('taVaultT',TAVAULT,MAT.taTile);
 kdef('taGiltBall',VBALL,MAT.taGilt);kdef('taGiltPost',VPOSTB,MAT.taGilt);kdef('taBallM',VBALL,MAT.taMarble);
+// a draped marble statue body (lathe, base at y = 0, height 1.5, neck meeting taBallM head at 1.62)
+const TASTATUE=new THREE.LatheGeometry([[.22,0],[.22,.08],[.19,.35],[.17,.72],[.21,.95],[.25,1.25],[.24,1.38],[.11,1.45],[.09,1.5]].map(p=>new THREE.Vector2(p[0],p[1])),10);
+kdef('taStatueBody',TASTATUE,MAT.taMarble);
 // the pointed heads: wedges in the fill materials, double-sided (the wedge's faces are wound for roofs)
 kdef('taGableD',VGABLE,MAT.taRoom);kdef('taGableG',VGABLE,MAT.taGlass);kdef('taGableL',VGABLE,MAT.taLit);kdef('taGableM',VGABLE,MAT.taMarble);kdef('taGableTile',VGABLE,MAT.taTile);
 kdef('taHipTile',VHIP,MAT.taTile);kdef('taPyrTile',VPYR,MAT.taTile);

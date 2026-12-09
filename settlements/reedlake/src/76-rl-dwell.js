@@ -12,10 +12,10 @@ function buildRLSmallA(G,o){reseed(25001+(o.v|0));const W=4.4,D=3.6,H=1.9;
  for(let k=0;k<3;k++)hnRLGourd(-W/2+.8+k*1.2,H-.12,D/2+.55);
  hnRLHearth(2.9,2.6,.45);vB('hRLMatB',-3,-.02,2.4,1.6,.1,1,0,old);vnSacks(-3,.08,2.4,2);
  hnRLReedLay(0,-3.6,0,4,1.4);hnRLSheaves(3.6,-1,Math.PI/2,3,{});
- hnRLBeast(-3.4,0,-1.4,1.2,'duck');hnRLBeast(-2.6,0,-2.2,2.4,'duck');
+ rng();rng();
  hnRLPost(1.9,0,D/2+.9,.13,2.2,0,{});
  if(rf)hnRLMoor(G,1.2,rf(Math.PI/2)+.3,0,{L:4,W:1,folk:1});
- vnFolk(-1,3.2,2,1);}
+ }
 
 // B — cone hut: tiers of thatch to the ground with fringes at every step and a splayed topknot; a smaller cone
 // beside it for stores; a stook of sheaves, ducks, a hearth.
@@ -24,10 +24,10 @@ function buildRLSmallB(G,o){reseed(25011+(o.v|0));const R=2.4,H=4.6;
  const rf=hnRLPad(8,8,o,2);
  hnRLConeHut(-.6,-.4,R,H,0,{tiers:3});hnRLConeHut(3,-1.6,1.15,2.3,-.5,{tiers:2});
  hnRLSheaves(-3.4,1.4,Math.PI/2,2,{stook:true});hnRLHearth(2.2,2.4,.4);
- for(let k=0;k<3;k++)hnRLBeast(-2.6+k*.7,0,3.2-k*.4,rr(0,6),'duck');
+ for(let k=0;k<3;k++)rng();
  vB('hRLMatB',3.2,-.02,1.2,1.4,.1,1,.3,hC(vPick(RPAL.strawOld)));kput('vClayPot',[3.2,.08,1.2],null,[.24,.4,.24],hC(0x9a5a38));kput('vClayPot',[3.6,.08,1.5],null,[.18,.3,.18],hC(0x8a4a30));
  if(rf)hnRLMoor(G,-1.6,rf(Math.PI/2)+.3,0,{L:3.8,W:1});
- vnFolk(.5,3.4,2,1);}
+ }
 
 // C — small mudhif: a three-column reed arch house, a mat terrace at the door, a banded post, a hearth.
 function buildRLSmallC(G,o){reseed(25021+(o.v|0));const L=5.6,S=3.6,H=3.1;
@@ -36,10 +36,10 @@ function buildRLSmallC(G,o){reseed(25021+(o.v|0));const L=5.6,S=3.6,H=3.1;
  hnRLMudhif(G,{x:0,z:-.4,L,S,H,cols:3,rib:.12,col:.17,back:'mat'});
  vB('hRLMatB',0,-.02,L/2+.6,S+1,.08,1.6,0,hC(vPick(RPAL.strawOld)));
  hnRLPost(-S/2-.5,0,L/2-.6,.13,2.4,0,{});hnRLHearth(2.9,2.2,.4);
- hnRLReedLay(-3.4,-.5,Math.PI/2,3,1.2);vnSacks(2.6,0,-1.6,2);hnRLBeast(-2.4,0,2.8,.8,'goat');
+ hnRLReedLay(-3.4,-.5,Math.PI/2,3,1.2);vnSacks(2.6,0,-1.6,2);rng();
  for(let k=0;k<2;k++)hnRLGourd(-1.1+k*2.2,H*.4+.3,L/2-.35);
  if(rf)hnRLMoor(G,1.4,rf(Math.PI/2)+.3,0,{L:4,W:1,folk:1});
- vnFolk(-.5,3.6,2,1);}
+ }
 
 // Large A — the family mudhif: five columns each end, a bundle-edged terrace along the front with braziers,
 // banded posts flanking the door, woven cloths on the mat band, a fish rail, a canoe at the landing.
@@ -51,10 +51,10 @@ function buildRLLargeA(G,o){reseed(25031+(o.v|0));const L=10,S=5.4,H=4.8;
  vB('hRLMatB',0,-.02,fz+1.4,S+2,.1,2.8,0,old);kput('hRLBundleX',[0,.06,fz+2.85],null,[S+2.2,.12,.12],old);
  for(const s of[-1,1]){hnRLPost(s*(S/2+.4),0,fz+.9,.24,3.6,0,{disc:true,pennant:true});hnRLCloth(s*1.75,.35,fz+.2,0,1.6,M.hl-.6);hnRLBrazier(s*2.3,fz+2.3,.8);}
  hnRLFishRail([-S/2-1.2,-2.4],[-S/2-1.2,1.6],1.9,7);hnRLReedLay(S/2+1.6,-1,Math.PI/2,3,2.2);hnRLSheaves(S/2+1.4,3.2,0,3,{});
- hnRLHearth(-S/2-1.6,3.4,.45);hnRLBeast(S/2+2.2,0,3.2,2.2,'goat');hnRLBeast(-2.6,0,-5.4,.4,'duck');hnRLBeast(-1.8,0,-5.9,3,'duck');
+ hnRLHearth(-S/2-1.6,3.4,.45);rng();rng();rng();
  for(let k=0;k<4;k++)hnRLGourd(-1.8+k*1.2,M.hl-.1,fz+.22);
  if(rf){hnRLMoor(G,2.2,rf(Math.PI/2)+.3,0,{L:4.6,W:1.15,folk:1});hnRLMoor(G,-2.4,rf(Math.PI/2)+.3,0,{L:4,W:1});}
- vnFolk(0,fz+1.6,3,1.4);hnRLFolk(0,0,fz+4.2,1,.5);}
+ rlSkipRng((1)*4);}
 
 // Large B — long dwelling: a bundle deck half a metre above the island, a long thatch hut for several families
 // with three doors under a lean-to veranda on bundle posts, fish and herbs drying, ladders of a step or two.
@@ -76,9 +76,9 @@ function buildRLLargeB(G,o){reseed(25041+(o.v|0));const W=13,D=4.6,H=2.3,DK=.5,V
  vB('hRLMatB',0,-.02,D/2+V+.9,3,DK-.05,.8,0,old);vB('hRLMatB',0,-.02,D/2+V+1.3,3,DK*.5,.6,0,old);   // the step up
  hnRLHearth(-W/2-1.6,1.6,.45);hnRLReedLay(W/2+1.6,-1,Math.PI/2,3,2.6);hnRLNet([-W/2-1,0,-1.5],[-W/2-1,0,-4],1.5);
  hnRLPost(4.2,0,D/2+V+1.6,.22,4.2,0,{disc:true,pennant:true});
- hnRLBeast(W/2+1.2,0,3,1.2,'goat');hnRLBeast(-4,0,-4,.5,'duck');
+ rng();rng();
  if(rf){hnRLMoor(G,-1,rf(Math.PI/2)+.3,0,{L:4.4,W:1.1,folk:1});hnRLMoor(G,3,rf(Math.PI/2)+.3,0,{L:4,W:1});}
- hnRLFolk(0,DK,D/2+1,3,2);vnFolk(0,D/2+V+2.6,2,1.2);}
+ rlSkipRng((3)*4);}
 
 RL.def({key:'rl_small_a',name:'Thatch hut',family:'Dwellings',tags:{type:['single-family dwelling'],wealth:'poor',lit:false},w:12,d:12,h:6,build:buildRLSmallA});
 RL.def({key:'rl_small_b',name:'Cone hut',family:'Dwellings',tags:{type:['single-family dwelling'],wealth:'poor',lit:false},w:12,d:12,h:6,build:buildRLSmallB});

@@ -90,3 +90,8 @@ Lift them into the tune when a culture needs them otherwise.
 
   The salt runs about 8 % short in the first year (38 % before X1 staged the gateways); the owner expects a shortfall
   until the caravans from the north are built (2026-11-16).
+
+**Wall-clock limits are load-sensitive** (the 2026-12-07 sweep; not fixed). `test-east-rift.js`'s "a year of the East Rift in
+under four minutes" took 375 s with 1,750 actors while `test_all` ran beside other sessions' jobs (its other 12 checks passed);
+`test-dome-imports` took 1,694 s and `test-south-integration` 742 s. It may be load, or real growth since the limits were set.
+Make each limit relative to a calibrated baseline, or move the timing checks to the nightly run.

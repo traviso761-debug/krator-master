@@ -38,6 +38,7 @@ func _ready() -> void:
 	gh_city.build(self)
 	stats["interior_halls"] = int(gh_city.get("metrics")["interiors"])
 	stats["watercraft_count"] = int(gh_city.get("metrics")["watercraft_count"])
+	_place_gold_mint_stations()
 
 	sim = GhSim.new()
 	sim.name = "GihonSim"
@@ -53,6 +54,28 @@ func _ready() -> void:
 	]
 	_setup_standard_hud(pois)
 	_apply_cli_view_or_batch(Vector2(0.0, 44.0), 0.0)
+
+
+## the Mint's working stations (settlements/xanadu/GOLD-PROPS-SCOPE.md 6.1; godot/tools/build_xanadu_gold_stations.py) on the
+## floor of the Sultan's Mint & Fifth Hall (gihon/gh_city.gd: origin (0, h + 0.42, 28), 22 x 16 m, back wall north) round the
+## two qud coin presses at (4.2, 25.6) and (4.2, 29.8): the rolling mill and the blank cutter by the back wall, the annealing
+## furnace against the east wall, its mouth to the hall, the blanching vats in the south-west corner. [station, x, z, yaw]
+const GOLD_MINT_STATIONS := [
+	["xau_mint_rolling_mill", 1.6, 23.2, 0.0],
+	["xau_mint_blank_cutter", -1.6, 22.6, 0.0],
+	["xau_mint_annealing_furnace", 8.9, 27.8, -PI * 0.5],
+	["xau_mint_blanching_vats", -7.6, 33.6, 0.0],
+]
+
+
+func _place_gold_mint_stations() -> void:
+	var floor_y := height_at(0.0, 28.0) + 0.42 + 0.03
+	for g_v: Variant in GOLD_MINT_STATIONS:
+		var g: Array = g_v
+		var rig: Node3D = KratorHeroStationRig.make(str(g[0]), Transform3D(Basis(Vector3.UP, float(g[3])),
+			Vector3(float(g[1]), floor_y, float(g[2]))))
+		if rig != null:
+			interiors_root.add_child(rig)
 
 
 func _physics_process(dt: float) -> void:

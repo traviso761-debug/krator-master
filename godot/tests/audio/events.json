@@ -1905,6 +1905,13 @@
    "none": "loop-on-state",
    "notes": "the kiln's fire is the place's, not the person's: a soundscape track where kilns stand"
   },
+  "BURY": {
+   "cue": [
+    "sfx.tool.dig"
+   ],
+   "none": "gap-event",
+   "on": "clip.tool.strike (the shovel)"
+  },
   "BUY": {
    "cue": [
     "sfx.coin.pay"
@@ -1920,12 +1927,27 @@
    "none": "gap-event",
    "on": "clip.tool.strike (tent_peg_hammer, tent_pole_raise, tent_cloth_fold)"
   },
+  "CARRY": {
+   "cue": [
+    "sfx.foot.step",
+    "sfx.load.lift"
+   ],
+   "on": "clip.foot.plant"
+  },
   "CARRY_BASKET": {
    "cue": [
     "sfx.foot.step",
     "sfx.load.lift"
    ],
    "on": "clip.foot.plant"
+  },
+  "CARRY_BODY": {
+   "cue": [
+    "sfx.foot.step",
+    "sfx.load.lift"
+   ],
+   "on": "clip.foot.plant",
+   "notes": "a body on the shoulder (carry_body_shoulder): a laden walk"
   },
   "CARRY_TUMPLINE": {
    "cue": [
@@ -1989,6 +2011,14 @@
    ],
    "none": "gap-event",
    "on": "clip.contact (stir, chop)"
+  },
+  "COUNT": {
+   "cue": [
+    "sfx.coin.pay",
+    "sfx.tool.write"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (coins on the table, the pen)"
   },
   "CRAFT": {
    "cue": [
@@ -2104,6 +2134,12 @@
     "sfx.foot.step"
    ],
    "on": "clip.foot.plant"
+  },
+  "FAIR": {
+   "cue": [
+    "sfx.voice.crowd-cheer"
+   ],
+   "none": "loop-on-state"
   },
   "FARM": {
    "cue": [
@@ -2416,6 +2452,18 @@
    "none": "gap-event",
    "on": "clip.contact (stylus, seal)"
   },
+  "MARKET": {
+   "cue": [
+    "sfx.coin.pay"
+   ],
+   "on": "item.trade"
+  },
+  "MEND": {
+   "cue": [
+    "sfx.tool.net"
+   ],
+   "none": "loop-on-state"
+  },
   "MEND_NETS": {
    "cue": [
     "sfx.tool.net"
@@ -2515,6 +2563,14 @@
    ],
    "none": "gap-event",
    "on": "clip.contact (baton strikes)"
+  },
+  "PORTER": {
+   "cue": [
+    "sfx.foot.step",
+    "sfx.load.lift"
+   ],
+   "on": "clip.foot.plant",
+   "notes": "the porter's yoke (walk_yoke): a laden walk, as HAUL"
   },
   "PRAY": {
    "cue": [
@@ -2662,6 +2718,10 @@
     "sfx.coin.pay"
    ],
    "on": "item.trade"
+  },
+  "SENTRY": {
+   "none": "silent-by-design",
+   "notes": "a sentry at rest on his spear (guard_spear_rest) stands still"
   },
   "SHEAR_SHEEP": {
    "cue": [
@@ -2816,6 +2876,13 @@
    "none": "loop-on-state",
    "notes": "the kiln's fire is the place's, not the person's: a soundscape track where kilns stand"
   },
+  "THROW": {
+   "cue": [
+    "sfx.combat.windup-whoosh"
+   ],
+   "none": "gap-event",
+   "on": "clip.release"
+  },
   "TRADE": {
    "cue": [
     "sfx.coin.pay"
@@ -2882,6 +2949,14 @@
   },
   "WATCH_CHAM": {
    "none": "silent-by-design"
+  },
+  "WATER": {
+   "cue": [
+    "sfx.water.splash",
+    "sfx.tool.windlass"
+   ],
+   "none": "gap-event",
+   "on": "clip.contact (bucket in, well rope)"
   },
   "WATER_CAMELS": {
    "cue": [

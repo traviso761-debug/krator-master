@@ -20,7 +20,7 @@ function buildRLDock(G,o){reseed(25201+(o.v|0));const PL=13,PW=2.2,ZP=-8;
  for(let k=0;k<4;k++){const x=-1.4+k*.9;kput('vStave',[x,0,ZP+.4],null,[.3,.4,.3],old);for(let j=0;j<3;j++)kput('hPaintBall',[x+rr(-.1,.1),.42,ZP+.4+rr(-.1,.1)],qEuler(0,rng()*3,0),[.05,.08,.16],hC(0xa8b0a8));}
  vnSacks(2.2,0,ZP-1.6,2);hnRLHearth(-2.4,ZP-2.2,.4);
  vPst('vPost',PW/2+.3,RL.WATER-.5,z0+PL-.6,.06,3.9,pole);hnRLCage(PW/2+.3,3.4,z0+PL-.3);
- hnRLFolk(0,0,z0+PL/2,2,.8);hnRLFolk(0,0,z0+PL-.2,2,1.2);vnFolk(0,ZP+1.2,2,1.2);
+ rlSkipRng((2)*4);rlSkipRng((2)*4);
  hnRLReedClump(-6,z0+PL-3,5,1.4);hnRLReedClump(6.5,z0+5,5,1.4);}
 
 // Reed weaver's workshop — an open thatch shed on bundle posts: the loom frame with a half-woven mat, the
@@ -36,7 +36,7 @@ function buildRLWeaver(G,o){reseed(25211+(o.v|0));const W=9,D=6,PH=2.6;
  vB('hRLMatB',0,-.02,0,W+.4,.08,D+.4,0,old);vB('hRLMatB',0,0,-D/2+.05,W,PH-.4,.08,0,old.clone().multiplyScalar(.95));   // a mat back wall
  // the loom: a frame of bundles, warp threads, a mat woven half-way up
  {const x=-2.4,z=-1.2;for(const s of[-1,1])vPst('hRLBundle',x+s*1.3,0,z,.08,2.3,old);kput('hRLBundleX',[x,2.25,z],null,[2.8,.07,.07],old);kput('hRLBundleX',[x,.3,z],null,[2.8,.07,.07],old);
-  for(let k=0;k<14;k++)vPst('vRope',x-1.15+k*.18,.3,z,.008,1.95,hC(0xd8c27e));vB('hRLMatB',x,.32,z,2.4,1,.05,0,c);hnRLFolk(x,0,z+.8,1,.2);}
+  for(let k=0;k<14;k++)vPst('vRope',x-1.15+k*.18,.3,z,.008,1.95,hC(0xd8c27e));vB('hRLMatB',x,.32,z,2.4,1,.05,0,c);rlSkipRng((1)*4);}
  // the bench and the tools, the soaking bath
  vB('vWood',2,0,-1.6,2.4,.75,.8,0,hC(vPick(RPAL.pole)));for(let k=0;k<5;k++)kput('hRLBundleX',[2+rr(-.9,.9),.8,-1.6+rr(-.3,.3)],qEuler(0,rr(-.2,.2),0),[rr(.8,1.4),.05,.05],c);
  kput('vWood',[2.6,.8,-1.3],qEuler(0,.4,0),[.3,.04,.08],hC(0x3a3430));
@@ -45,9 +45,9 @@ function buildRLWeaver(G,o){reseed(25211+(o.v|0));const W=9,D=6,PH=2.6;
  hnRLRolls(-2.2,1.6,0,6);for(let k=0;k<3;k++)kput('hRLLattice',[W/2-.3+k*.08,1,-1+k*.6],qEuler(0,Math.PI/2,0).multiply(qEuler(-.18,0,0)),[1.4,1.9,1],null);
  hnRLSheaves(-6.4,-1,Math.PI/2,4,{stook:true});hnRLSheaves(6.2,2.5,Math.PI/2,3,{});hnRLReedLay(0,5,0,7,2.2);hnRLReedLay(-6.2,3.6,Math.PI/2,3.2,1.6);
  vB('hRLMatB',5.6,-.02,-3.4,2.2,.6,1.4,0,c);vB('hRLMatB',5.6,.58,-3.4,2,.5,1.2,0,c.clone().multiplyScalar(.95));
- hnRLPost(-W/2-.6,0,D/2+.4,.13,2.4,0,{});hnRLHearth(4.8,4.6,.4);hnRLBeast(-4.6,0,4.8,1,'duck');
+ hnRLPost(-W/2-.6,0,D/2+.4,.13,2.4,0,{});hnRLHearth(4.8,4.6,.4);rng();
  if(rf)hnRLMoor(G,1.5,rf(Math.PI/2)+.3,0,{L:4.2,W:1.1,folk:1});
- vnFolk(0,D/2+1.4,2,1.2);}
+ }
 
 // Warehouse — the village store, on a raised bundle deck to keep the stock above the damp: mat walls with a
 // bundle frame, a heavy thatch hip roof, wide double doors, a ramp; bales of matting, sacks, jars, baskets and
@@ -77,7 +77,7 @@ function buildRLWarehouse(G,o){reseed(25221+(o.v|0));const W=12,D=8,H=3.2,DK=.7;
   beam('vRope',[x+.4,3.6,z+3.4],[x+.4,.9,z+3.4],.02,.02,hC(vPick(RPAL.rope)));kput('vSack',[x+.4,.7,z+3.4],null,[.4,.3,.36],hC(0xb8a080));}
  hnRLPost(-W/2-1,0,D/2+1.2,.14,2.6,0,{});hnRLHearth(-5.6,-5.2,.4);
  if(rf){hnRLMoor(G,-1.6,rf(Math.PI/2)+.4,0,{L:6.2,W:1.6,folk:1});const p=[5.8,rf(Math.PI/2-.3)+1];hnRLBoat(G,p[0],p[1],.3,7,1.9,{heads:2,cabin:true,folk:1});}
- hnRLFolk(0,DK,D/2+.9,2,1);vnFolk(0,D/2+3.4,2,1.4);}
+ rlSkipRng((2)*4);}
 
 // Scrap smithy — fire on a floating island: a thick clay platform, a fieldstone hearth under a hood of rusted
 // plate, a thatch shelter on bundle posts patched with salvaged sheet, bellows, an anvil of scrap iron on a
@@ -103,7 +103,7 @@ function buildRLSmithy(G,o){reseed(25231+(o.v|0));const W=7,D=5.4,PH=2.6;
   for(let k=0;k<3;k++)kput('vPipeR',[x+rr(-1,1),.3,z+rr(-.9,.9)],qEuler(0,rng()*TAU,Math.PI/2),[.1,rr(1.2,2),.1],null);for(let k=0;k<4;k++)vB('vRustB',x+rr(-1.1,1.1),.18,z+rr(-1.2,1.2),rr(.2,.6),rr(.15,.4),rr(.2,.5),rng()*3,null);}
  hnRLPost(-W/2-.7,0,D/2+.4,.14,2.6,0,{});hnRLSheaves(-W/2-1.2,-1.6,Math.PI/2,2,{});
  if(rf){hnRLMoor(G,1,rf(Math.PI/2)+.4,0,{L:5.4,W:1.4,folk:1});}
- vnFolk(0,.3,1,.5);vnFolk(2,D/2+1.6,1,1);}
+ }
 
 // Boats — a row of the lake's craft: the fishing canoe, the great two-headed boat with its mat cabin, the reed raft.
 function buildRLBoatCanoe(G,o){reseed(25241+(o.v|0));vnReg('Reed canoe',0,0,3.5,2.2,{});
@@ -112,7 +112,7 @@ function buildRLBoatGreat(G,o){reseed(25251+(o.v|0));vnReg('Great reed boat',0,0
  hnRLBoat(G,0,0,0,9,2.3,{heads:2,cabin:true,folk:3,rise:1.6});hnRLReedClump(-4.4,-2,4,1);}
 function buildRLBoatRaft(G,o){reseed(25261+(o.v|0));vnReg('Reed raft',0,0,3.6,2.2,{});
  const y=hnRLRaft(0,0,0,5,2.6);vnSacks(-.8,y,0,3);kput('hRLBundleX',[1.2,y+.12,-.2],qEuler(0,.1,0),[3,.12,.12],hC(vPick(RPAL.straw)));kput('hRLBundleX',[1.4,y+.36,.1],qEuler(0,-.1,0),[3,.12,.12],hC(vPick(RPAL.straw)));
- hnRLFolk(0,y,1.6,1,.3);kput('vWood',[1.9,y+.1,1.8],qEuler(.7,0,0),[.05,3,.05],hC(vPick(RPAL.pole)));hnRLReedClump(3.6,1,4,1);}
+ rlSkipRng((1)*4);kput('vWood',[1.9,y+.1,1.8],qEuler(.7,0,0),[.05,3,.05],hC(vPick(RPAL.pole)));hnRLReedClump(3.6,1,4,1);}
 
 RL.def({key:'rl_dock',name:'Fishing dock',family:'Work',tags:{type:['infrastructure','industry'],wealth:'poor',lit:false},w:16,d:28,h:6,build:buildRLDock});
 RL.def({key:'rl_weaver',name:"Reed weaver's workshop",family:'Work',tags:{type:['industry','market/shop'],wealth:'poor',lit:false},w:20,d:18,h:7,build:buildRLWeaver});

@@ -41,10 +41,11 @@ function maArch(x,y,z,ry,w,h,o){o=o||{};const r=w/2,hb=Math.max(.1,h-r),yc=y+hb/
  const bandC=o.band||MA_CANT(),bi=o.bandItem||'maCantera',wood=o.leafC||MA_WOOD();
  if(fill==='DOOR'&&o.sill==null&&!o.attic&&!o.gate&&y<1.5)vnStoopLater(x,y,z,ry,w,'maCantera',bandC);
  let cut=false;
+ const hasHole=typeof vnHole==='function';
  if(fill==='O'){
-  cut=o.card===false||((!!o.cut||!!F)&&vnHole(x,y,z,ry,w,h,false));
+  cut=o.card===false||((!!o.cut||!!F)&&hasHole&&vnHole(x,y,z,ry,w,h,false));
  }else if(fill==='DOOR'){
-  cut=o.card===false||(!o.attic&&!o.gate&&vnHole(x,y,z,ry,w,h,true));
+  cut=o.card===false||(!o.attic&&!o.gate&&hasHole&&vnHole(x,y,z,ry,w,h,true));
   const open=cut||o.gate||(o.open&&!o.attic),dz=cut?.04-wt/2:.05;
   if(open){const s=loc(x,z,0,cut?-wt/2:0,ry);vB('maCantera',s[0],y-.02,s[1],w+.1,.06,wt+.12,ry,bandC);}
   else{const b=loc(x,z,0,.02,ry);vB(o.attic?'vWood':'vPlaster',b[0],y,b[1],w,hb,.04,ry,o.attic?wood:IZ_ROOMC);}
@@ -64,7 +65,7 @@ function maArch(x,y,z,ry,w,h,o){o=o||{};const r=w/2,hb=Math.max(.1,h-r),yc=y+hb/
   if(open&&leaf&&o.front)leaf._front=true;
  }else{
   const lit=fill==='L';
-  cut=o.card===false||(!o.blind&&vnHole(x,y,z,ry,w,h,false));
+  cut=o.card===false||(!o.blind&&hasHole&&vnHole(x,y,z,ry,w,h,false));
   const gz=cut?.04-wt/2:.05,g=loc(x,z,0,gz,ry);
   if(!cut){
    const b=loc(x,z,0,.015,ry);
@@ -132,7 +133,7 @@ function maShutterWin(x,y,z,ry,w,h,lit,frameC,shutterC,rejaC){
 
 // circular rose window or oculus on a face: cuts hollow wall, fills upper & lower spandrels, places clear/lit glass + wheel spokes + stone ring
 function maOculus(x,yc,z,ry,r,lit,bandC,spokeC){
- const F=typeof vnOnHollow==='function'?vnOnHollow(x,yc,z,ry):null,cut=!!F&&vnHole(x,yc-r,z,ry,2*r,2*r,false),wt=F?F.B.t:.24,gz=cut?.04-wt/2:.05;
+ const F=typeof vnOnHollow==='function'?vnOnHollow(x,yc,z,ry):null,cut=!!F&&typeof vnHole==='function'&&vnHole(x,yc-r,z,ry,2*r,2*r,false),wt=F?F.B.t:.24,gz=cut?.04-wt/2:.05;
  const sc=spokeC||MA_WOOD(),bc=bandC||MA_CANT();
  if(cut){
   const spItem=(F.B.item==='maCantera'||F.B.item==='vStone')?'maSpandrelC':'maSpandrelP';
@@ -269,7 +270,7 @@ function maBalcony(x,y,z,ry,w,depth,stoneC,ironC){const d=depth==null?.78:depth,
 // Barcelona-style projecting glazed bay window (mirador / tribuna) on carved stone corbels
 function maMirador(x,y,z,ry,w,h,out,frameC,stoneC,tileC,lit){
  const d=out==null?.85:out,f=loc(x,z,0,d/2,ry),F=typeof vnOnHollow==='function'?vnOnHollow(x,y+.85,z,ry):null;
- const cut=!!F&&vnHole(x,y+.85,z,ry,w-.16,h-.95,false),wt=F?F.B.t:.24,gh=h-.98;
+ const cut=!!F&&typeof vnHole==='function'&&vnHole(x,y+.85,z,ry,w-.16,h-.95,false),wt=F?F.B.t:.24,gh=h-.98;
  // stone corbelled base & moulded apron (embedded into wall)
  const fb=loc(x,z,0,d*.4,ry);
  vB('maCantera',fb[0],y-.2,fb[1],w+.16,.2,d+.24,ry,stoneC);
@@ -386,27 +387,13 @@ function maBaroqueDome(x,y,z,r,drumH,drumC,domeItem,domeC,ribC,lantern){
 // 3. maPatioWorking   — Yarda de Guorka (lean-to summer kitchen with chimney, beehive bread oven, laundry pila, clotheslines)
 
 function vnTree(x,y,z,h){
- const cols=[0,1,2,3,4].map(()=>vC(vPick(MPAL.foliage)));
- const th=h*.64,r=h*.34,r0=Math.max(.11,h*.048),bark=vC(0x684a32);
- // If in city mode with real biome plants enabled, register this spot for real HYPERJUNGLE palm/fern/aroid planting
+ for(let k=0;k<5;k++)rng();
+ // Register biome-flora socket (and legacy city hook when in city mode)
  if(typeof window!=='undefined'&&window.CITY&&VERN.cur){
   const C=VERN.cur,sc=C.o.scale==null?1:C.o.scale,wp=loc(C.x,C.z,x*sc,z*sc,C.ry);
   (window.MARR_COURTYARD_FLORA=window.MARR_COURTYARD_FLORA||[]).push({x:wp[0],y:(C.o.y||0)+y*sc,z:wp[1],h:h*sc,kind:'palm'});
  }
- // Tapered ringed palm/citrus trunk (3 segments with slight natural lean)
- const aLean=((Math.round(x*13+z*17)&7)/8)*TAU,dx=Math.cos(aLean)*h*.06,dz=Math.sin(aLean)*h*.06;
- for(let s=0;s<3;s++){
-  const f0=s/3,f1=(s+1)/3,sx=x+dx*f0*f0,sz=z+dz*f0*f0,sy=y+th*f0;
-  vPst('vPostB',sx,sy,sz,r0*(1-.22*f0),th/3+.05,bark);}
- const tx=x+dx,ty=y+th,tz=z+dz;
- // Date/coconut cluster under the crown + 8 radiating arched palm fronds
- vBall('vGourd',tx,ty-.08,tz,r0*1.45,vC(0x8e6228),.9);
- for(let k=0;k<8;k++){
-  const a=aLean+k*TAU/8,fl=r*1.18,c=cols[k%5];
-  const fx=tx+Math.sin(a)*fl*.52,fz=tz+Math.cos(a)*fl*.52;
-  vBq('vLeaf',fx,ty+.18,fz,r*.28,.08,fl,vQ(a,.28,0),c);
-  const fx2=tx+Math.sin(a)*fl*.92,fz2=tz+Math.cos(a)*fl*.92;
-  vBq('vLeaf',fx2,ty-.06,fz2,r*.22,.06,fl*.65,vQ(a,.62,0),c);}}
+ if(typeof kFloraSocket==='function')kFloraSocket('palm',x,y,z,0,{h:+(h||5).toFixed(2)});}
 
 function maPatioPleasure(x,y,z,w,d,ry,o){o=o||{};
  const st=MA_CANT(),az=MA_AZ(),wat=vC(vPick(MPAL.water)),or=MA_OR(),iron=MA_IRON();
@@ -522,18 +509,25 @@ function maHollowTidy(C,snap){const H=C.hollow;if(!H||!H.length)return;
     if(Math.abs(wp[1]-r.p[1])<ry&&Math.abs(wp[0]-r.p[0])<rx&&Math.abs(wp[2]-r.p[2])<rx&&s[1]>1.1&&(s[0]>1.1||s[2]>1.1))return true;}}
   return false;};
  const ibs=(C.ixItem&&C.ixItem.bodies)||[];
+ /* a building whose item carries a storey plan (the governor's palace, kits/interiors/sets/marr.js `plan.LV`) draws its own
+    floors from it (74m marpInterior): no storey decks guessed from the body's height here. The as-built review (2026-12-07)
+    found two whole-block timber decks at 4.55 and 7.89 over the plan's one floor at 6.7. SL: every slab drawn in such a
+    building, for the storey-y check (KBUILDCHECK, published below) */
+ const PLV=C.ixItem&&C.ixItem.plan&&C.ixItem.plan.LV,SL=PLV?(C._slabs||[]):null;
  for(const B of H){
   vB(B.item,B.x,B.y+B.h-.22,B.z,B.w-2*B.t+.02,.2,B.d-2*B.t+.02,B.ry,B.c);
+  if(SL)SL.push({id:'ceiling under the roof',x:B.x,z:B.z,under:B.y+B.h-.22});
   const ib=ibs.find(b=>{if(!b.poly||!b.poly.length)return false;
    const bx=b.poly.map(p=>p[0]),bz=b.poly.map(p=>p[1]),cx=(Math.min(...bx)+Math.max(...bx))/2,cz=(Math.min(...bz)+Math.max(...bz))/2;
    return Math.hypot(B.x-cx,B.z-cz)<1.2&&Math.abs((b.y||0)-B.y)<1.0;});
   const lvs=[];
   if(ib&&ib.levels&&ib.levels.length){let yy=B.y;for(const L of ib.levels){lvs.push({y:yy,h:L.h});yy+=L.h;}}
+  else if(PLV){for(const L of PLV)lvs.push({y:L.y,h:L.h});}
   else{
    if(B.y>y0+1)vB('vWood',B.x,B.y,B.z,B.w-2*B.t+.02,.16,B.d-2*B.t+.02,B.ry,woodC);
    const ns=B.h>=8.5?3:B.h>=5.5?2:1,sh=B.h/ns;
    for(let s=0;s<ns;s++){lvs.push({y:B.y+s*sh,h:sh});
-    if(s>0)vB('vWood',B.x,B.y+s*sh-.16,B.z,B.w-2*B.t+.02,.18,B.d-2*B.t+.02,B.ry,woodC);}}
+    if(s>0){vB('vWood',B.x,B.y+s*sh-.16,B.z,B.w-2*B.t+.02,.18,B.d-2*B.t+.02,B.ry,woodC);if(SL)SL.push({id:'storey deck',x:B.x,z:B.z,top:B.y+s*sh+.02,under:B.y+s*sh-.16});}}}
   if(C.D&&C.D.key==='mar_governor_palace')continue;
   for(let f=0;f<4;f++){const along=f<2,L=along?B.w:B.d;if(L<3.4||B.h<2.4)continue;
    const n=f===0?[0,1]:f===1?[0,-1]:f===2?[1,0]:[-1,0],fr=along?B.d/2:B.w/2;
@@ -550,7 +544,20 @@ function maHollowTidy(C,snap){const H=C.hollow;if(!H||!H.length)return;
      if(H.some(B2=>B2!==B&&wy+wh/2>=B2.y-.2&&wy+wh/2<=B2.y+B2.h+.2&&(inB(B2,outP[0],outP[1],ww/2+.35)||inB(B2,wp[0],wp[1],ww/2+.2))))continue;
      if(hitSolid(outP[0],wy+wh/2,outP[1]))continue;
      if(li>0||lit)maArch(wp[0],wy,wp[1],ryF,ww,wh,{fill:lit?'L':'G',band:stC,shutters:woodC,bw:.12});
-     else maShutterWin(wp[0],wy,wp[1],ryF,ww,wh,false,stC,woodC,poor?null:ironC);}}}}}
+     else maShutterWin(wp[0],wy,wp[1],ryF,ww,wh,false,stC,woodC,poor?null:ironC);}}}}
+ if(SL)maStoreyCheck(C,PLV,SL);}
+/* the as-built N2 storey-y check (tools/asbuilt, asbuilt-N-hook-specs.md), from the builder's own numbers: every slab drawn in a
+   planned building (SL: {id, x, z in the placement's frame, top: a floor's top, under: a ceiling's underside, lv: its own levels
+   where they are not the block's, a pavilion's}) against the plan's
+   levels (LV: [{y, h}]): a floor's top more than 0.35 m off every level's y, or a ceiling's underside more than 0.35 m off every
+   level's top, is bad. Published as KBUILDCHECK['storey-y'].marr ({checked, bad, first}), summed over the page's buildings */
+function maStoreyCheck(C,LV,SL){const K=(globalThis.KBUILDCHECK=globalThis.KBUILDCHECK||{}),R=(K['storey-y']=K['storey-y']||{});
+ const M=R.marr||(R.marr={checked:0,bad:0,first:[]}),by=C.o.y||0,off=(v,ys)=>Math.min(...ys.map(y=>Math.abs(v-y)));
+ for(const S of SL){M.checked++;const why=[],L=S.lv||LV,ys=L.map(l=>l.y),tops=L.map(l=>l.y+l.h);
+  if(S.top!=null&&off(S.top,ys)>.35)why.push('floor top at '+(by+S.top).toFixed(2)+', '+off(S.top,ys).toFixed(2)+' m off the plan');
+  if(S.under!=null&&off(S.under,tops)>.35)why.push('ceiling at '+(by+S.under).toFixed(2)+', '+off(S.under,tops).toFixed(2)+' m off the plan');
+  if(!why.length)continue;M.bad++;
+  if(M.first.length<5){const w=loc(C.x,C.z,S.x,S.z,C.ry);M.first.push({id:C.D.key+' '+S.id,at:[+w[0].toFixed(2),+w[1].toFixed(2)],why:why.join('; ')});}}}
 
 function maWalkOn(){return typeof KWALK!=='undefined'&&typeof window!=='undefined'&&!!window.MARR_WALK;}
 function maWalkFloor(x,y,z,w,d,ry,name,tag){if(!maWalkOn()||!VERN.cur)return;
@@ -662,6 +669,9 @@ function maFinishReg(C,D,d0,j0){if(!REG||C.r0>=REG.length)return;
   return best;};
  vnHollowFlush=function(C){
   if(!C||!C.hollow||!C.hollow.length||!C.D||typeof C.D.key!=='string'||C.D.key.indexOf('mar_')!==0)return _flush0.apply(this,arguments);
+  const _prevBusy=(typeof VAUTO!=='undefined'&&VAUTO)?VAUTO.busy:false;
+  if(typeof VAUTO!=='undefined'&&VAUTO)VAUTO.busy=true;
+  try{
   if(C.ixItem&&typeof vaPlanDoors==='function'){try{vaPlanDoors(C);}catch(e){reportErr('vaPlanDoors '+(C.D&&C.D.key)+': '+e);}}
   // Propagate openings across overlapping/coplanar hollow bodies (e.g. corner pavilions overlapping main hall walls)
   for(const B1 of C.hollow){for(const o of B1.ops.slice()){
@@ -695,7 +705,8 @@ function maFinishReg(C,D,d0,j0){if(!REG||C.r0>=REG.length)return;
      let vy=0;
      for(const o of col){if(o.y0>vy+.02)at(xm,B.y+vy,xw,o.y0-vy);vy=Math.max(vy,o.y1);}
      if(vy<B.h-.02)at(xm,B.y+vy,xw,B.h-vy);}}
-   if(B.floor)vB(B.floor,B.x,B.y-.02,B.z,B.w-2*t+.02,.04,B.d-2*t+.02,B.ry,B.floorC||vC(VPAL.woodMid[0]).multiplyScalar(.82));}};
+   if(B.floor)vB(B.floor,B.x,B.y-.02,B.z,B.w-2*t+.02,.04,B.d-2*t+.02,B.ry,B.floorC||vC(VPAL.woodMid[0]).multiplyScalar(.82));}
+  }finally{if(typeof VAUTO!=='undefined'&&VAUTO)VAUTO.busy=_prevBusy;}};
  const prev=VERN.def;
  VERN.def=function(D){if(D&&typeof D.key==='string'&&D.key.indexOf('mar_')===0&&typeof D.build==='function'){const b=D.build;
    D.build=function(G,o){const C=VERN.cur,snap=KIT.order.filter(n=>KIT.defs[n].geo===VBOX||n==='maDrum'||n==='maDrumC').map(n=>[n,KIT.items[n].length]);

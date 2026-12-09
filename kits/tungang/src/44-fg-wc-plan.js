@@ -22,7 +22,7 @@ const FG_WC={
   {id:'wildcat-pens',world:14532,shape:'L',pw:24,pd:20,rows:4,sideRows:3,maxStoreys:3,ragged:.2,taperLen:4.2,people:2.4,kivas:{great:[],small:1}}],
  /* one block alone, for the sheet's row: five seeds, the hero's crest on the even ones */
  block(v){v=v|0;return {id:'wcblock'+v,world:14600+v,shape:'line',segs:[6,5,6,5,6][v%5],rows:3,maxStoreys:3,ragged:.15,hero:v%2===0,yard:5};},
- SLOGANS:['NO SKABS','NO SKABS','ALL OUT','HOLD FAST','DEEDS NOT WORDS'],
+ MARKS:[0,1,2,3,4,5],
  cache:{}};
 /* a plan, built once per spec id (the great house takes ~150 ms) */
 /* furnished as it is built (45-fg-wc-furn.js: the table by a room's use; KPUEBLO.furnish places the pieces) */
@@ -56,14 +56,12 @@ function fgWcDress(P){const D={crest:[],trophies:[],deeds:[],slogans:[],shells:[
   if(runs.length){const run=runs[0],E0=fgWcEdge(run[0],'front'),E2=fgWcEdge(run[1],'front'),n=18,boasts=[];
    for(let i=0;i<n;i++)boasts.push({made:fgWcU(P,i,3,73)<.62,mark:Math.floor(fgWcU(P,i,4,73)*6)});
    const x=(E0.m[0]+E2.m[0])/2,z=(E0.m[1]+E2.m[1])/2;D.deeds.push({id:P.id+':deeds',x:x+E0.n[0]*.03,z:z+E0.n[1]*.03,ry:E0.ry,w:Math.hypot(E2.m[0]-E0.m[0],E2.m[1]-E0.m[1])+E0.L*.8,y:.5,h:1.9,boasts,cells:run.map(c=>c.id)});}}
- /* NO SKABS on the outer walls: the tallest back faces, a few of them, an aurochs beside some */
+ /* man-high painted clan war-marks and raid tallies on the outer walls: the tallest back faces, an aurochs beside some */
  {const outer=P.cells.filter(c=>!c.nb.back&&c.storeys>=Math.max(2,P.census.maxStoreys-1)).sort((a,b)=>fgWcU(P,a.seg,a.row*7+a.bi,74)-fgWcU(P,b.seg,b.row*7+b.bi,74));
   const used=[];for(const c of outer){if(D.slogans.length>=(P.cells.length>150?5:1))break;if(used.some(u=>Math.hypot(u.cx-c.cx,u.cz-c.cz)<24))continue;used.push(c);
-   /* man-high (1.7 m letters) where the wall runs on far enough each way; smaller, or none, near a block's end (the words and
-      the aurochs beside them never pass the wall: 3 x 5 letters are (4n - 1) / 5 of their height long) */
-   const E=fgWcEdge(c,'back'),i=D.slogans.length,text=FG_WC.SLOGANS[i%FG_WC.SLOGANS.length],aur=i%2===0,half=Math.min(c.t,c.len-c.t)*.92-(aur?1.6:0);
-   const ch=Math.min(1.7,2*half/((text.length*4-1)/5));if(ch<.7){used.pop();continue;}
-   D.slogans.push({id:c.id+':slogan',text,x:E.m[0]+E.n[0]*.05,z:E.m[1]+E.n[1]*.05,y:h*.9,ry:E.ry,ch:+ch.toFixed(2),aurochs:aur});}}
+   const E=fgWcEdge(c,'back'),i=D.slogans.length,mark=FG_WC.MARKS[i%FG_WC.MARKS.length],bars=3+(i%3),aur=i%2===0,half=Math.min(c.t,c.len-c.t)*.92-(aur?1.6:0);
+   const span=3.6,ch=Math.min(1.7,2*half/span);if(ch<.7){used.pop();continue;}
+   D.slogans.push({id:c.id+':slogan',mark,bars,span:+(span*ch).toFixed(2),x:E.m[0]+E.n[0]*.05,z:E.m[1]+E.n[1]*.05,y:h*.9,ry:E.ry,ch:+ch.toFixed(2),aurochs:aur});}}
  /* glyptodont shells: cisterns on a few low terraces (a roof with a taller roof behind it), and one in each plaza */
  P.cells.filter(c=>c.storeys<=3&&c.nb.back&&byId[c.nb.back].storeys>c.storeys&&fgWcU(P,c.seg,c.row*7+c.bi,75)<.05).slice(0,8).forEach(c=>
   D.shells.push({id:c.id+':shell',x:c.cx,z:c.cz,y:c.storeys*h+.14,r:1.05+fgWcU(P,c.seg,1,75)*.35,ry:fgWcU(P,c.seg,2,75)*6.283}));

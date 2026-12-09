@@ -22,10 +22,10 @@ function wdBeds(C,x0,x1,z0,zf,ylo,yhi){let n=0;for(const b of C.beds){const y0=M
  const zb=zf-b.set;if(zb-z0<.05)continue;box('cliff',(x0+x1)/2,y0,(z0+zb)/2,x1-x0,y1-y0,zb-z0,wdPal(b.dark?'cliffD':'cliff'));n++;}return n;}
 function wdRail(a,b,y,o){o=o||{};const h=o.h==null?1.05:o.h,step=o.step==null?.3:o.step,k=o.key||'pole',col=()=>wdPal(o.col||k);
  const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
- beam(k,[a[0],y+h,a[1]],[b[0],y+h,b[1]],o.top||.09,col(),false);beam(k,[a[0],y+.12,a[1]],[b[0],y+.12,b[1]],.08,col(),false);
+ beam(k,[a[0],y+h,a[1]],[b[0],y+h,b[1]],(o.top == null ? .09 : o.top),col(),false);beam(k,[a[0],y+.12,a[1]],[b[0],y+.12,b[1]],.08,col(),false);
  if(o.mid)beam(k,[a[0],y+h*.55,a[1]],[b[0],y+h*.55,b[1]],.05,col(),false);
  const n=Math.max(1,Math.round(L/step));for(let i=o.ends?0:1;i<=(o.ends?n:n-1);i++){const t=i/n,x=a[0]+ux*L*t,z=a[1]+uz*L*t;
-  if(o.post&&i%o.post===0)box(k,x,y,z,.12,h+.06,.12,col());else cyl(k,x,y+.12,z,o.r||.04,h-.12,col(),6);}}
+  if(o.post&&i%o.post===0)box(k,x,y,z,.12,h+.06,.12,col());else cyl(k,x,y+.12,z,(o.r == null ? .04 : o.r),h-.12,col(),6);}}
 /* the horseshoe's points: half-width s about (cx, cy) in the x-y plane at z, from gap below the horizontal round over the top */
 function wdShoePts(cx,cy,z,s,gap,n){const out=[];for(let i=0;i<=n;i++){const a=-gap+(Math.PI+2*gap)*i/n;out.push([cx+Math.cos(a)*s,cy+Math.sin(a)*s,z]);}return out;}
 function wdGav(x,y,z,s){const cy=y+s*1.25,dk=wdPal('cave');

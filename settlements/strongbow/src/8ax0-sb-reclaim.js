@@ -93,15 +93,13 @@ function sbReclaim(gx,gz){const L=sbLayout(),P={},h=(a,b,c,e)=>STRONGBOW.h(1647,
    kput('acPane',[c[0]+Math.cos(a)*r,y,c[2]+Math.sin(a)*r],qFacing([Math.cos(a),0,Math.sin(a)]),[9.6,8,1],col);}
   const lob=P['sb.lobby'],r0=lob.shape[3]+3,r1=lob.shape[4]-4,cloth=[0xa83a2a,0xd8a040,0x2a5a8a,0xe8dcc0,0x6a8a3a];
   for(let i=0;i<46;i++){const a=h(4,i)*Math.PI*2,rr=lerp(r0,r1,h(5,i)),x=c[0]+Math.cos(a)*rr,z=c[2]+Math.sin(a)*rr;
-   kput('acBox',[x,3.2,z],qEuler(0,-a,.1),[5,.15,4],new THREE.Color(cloth[i%5]));kput('acBox',[x,.6,z],qEuler(0,-a,0),[2.4,1.2,1.6],new THREE.Color(0x8a6a44));
-   kput('figB',[x+1.5,0,z+1],qEuler(0,h(6,i)*6.28,0),1,new THREE.Color().setHSL(.03+.1*h(7,i),.45,.36));kput('figH',[x+1.5,0,z+1],null,1,new THREE.Color(0xa87a56));}
+   kput('acBox',[x,3.2,z],qEuler(0,-a,.1),[5,.15,4],new THREE.Color(cloth[i%5]));kput('acBox',[x,.6,z],qEuler(0,-a,0),[2.4,1.2,1.6],new THREE.Color(0x8a6a44));}
   REGISTER({name:'Strongbow today — the bazaar in the lobby',x:c[0],z:c[2],r:lb.r,y:0,h:6});}
  // ---- the serai on the hall's platforms (a stand-in for the scrap set's xa_scrap_serai, drawn by 8ax1 where XAK is on the page)
  if(!sbTownKit()){const p=P['sb.hall.serai'],s=p.shape,cx=(s[1]+s[2])/2,cz=(s[3]+s[4])/2,w=s[2]-s[1]-8,d=s[4]-s[3]-8;
   for(const [ox,oz,bw,bd] of [[0,-d/2+4,w,8],[0,d/2-4,w,8],[-w/2+4,0,8,d-16],[w/2-4,0,8,d-16]]){
    kput('acBox',[cx+ox,4,cz+oz],null,[bw,8,bd],new THREE.Color(0xe6dcc6));kput('acBox',[cx+ox,8.3,cz+oz],null,[bw+.6,.6,bd+.6],SB_RED);}
   kput('acBox',[cx+w/2,6,cz],null,[2,12,12],SB_GOLD);
-  for(let i=0;i<12;i++)kput('figB',[cx+(h(8,i)-.5)*w*.6,0,cz+(h(9,i)-.5)*d*.5],qEuler(Math.PI/2,h(10,i)*6,0),[2.2,1.6,2.2],new THREE.Color(0x6a4a2e));
   REGISTER({name:'Strongbow today — the terminus serai (stand-in)',x:cx,z:cz,r:Math.hypot(w,d)/2,y:0,h:9});}
  // ---- the plaza's gate, shrine and pavilion (stand-ins for the scrap set's, drawn by 8ax1 where XAK is on the page) -----------
  if(!sbTownKit()){const g=P['sb.plaza.gate'],s=g.shape,c=ctr(g);for(const dz of [-1,1])kput('acBox',[c[0],g.y+8,c[2]+dz*12],null,[10,16,6],new THREE.Color(0xe2d8c2));
@@ -132,7 +130,6 @@ function sbReclaim(gx,gz){const L=sbLayout(),P={},h=(a,b,c,e)=>STRONGBOW.h(1647,
   const yd=P['sb.lip.yard'],t=yd.shape;if(!SW)for(const [a,b] of [[[t[1],t[3]],[t[2],t[3]]],[[t[2],t[3]],[t[2],t[4]]],[[t[2],t[4]],[t[1],t[4]]],[[t[1],t[4]],[t[1],t[3]]]])
    beam('acBox',[a[0],yd.y+1,a[1]],[b[0],yd.y+1,b[1]],.4,2,new THREE.Color(0xc8b896));
   kput('acBox',[t[1]+10,yd.y+3,(t[3]+t[4])/2],null,[16,6,(t[4]-t[3])*.8],new THREE.Color(0xd8c8a8));
-  for(let i=0;i<10;i++)kput('figB',[lerp(t[1]+24,t[2]-6,h(11,i)),yd.y,lerp(t[3]+6,t[4]-6,h(12,i))],qEuler(Math.PI/2,h(13,i)*6,0),[2.4,1.8,2.4],new THREE.Color(0x4a3a2e));
   REGISTER({name:'Strongbow today — the Sultanate\'s post at the lip',x:c[0],z:c[2],r:30,y:po.y,h:22});}
  // ---- the Order's banners at its gatehouse --------------------------------------------------------------------------------
  {const g=P['sb.lip.gatehouse'],s=g.shape;for(let i=0;i<3;i++){const x=lerp(s[1]+10,s[2]-10,i/2);

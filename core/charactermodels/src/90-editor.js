@@ -68,6 +68,15 @@
     return r;
   }
   var FROG_START = /[?&#]frog\b/.test(location.search + location.hash);
+  /* Hub 01's worker robot (tools/robot.py): the frame in place of the body, nothing worn. ?robot in the page's address
+     starts each body with it, ?robot=ruin with the ruined finish, ?robot=four with the loader arms below */
+  var ROBOT_START = (/[?&#]robot(=\w+)?/.exec(location.search + location.hash) || [])[0];
+  function robot(r, kit, how){
+    var id = /ruin/.test(how || '') ? 'mod_robot_hub_ruin' : 'mod_robot_hub';
+    if(!kit.items.some(function(it){ return it.id === id; })) return r;
+    r.mods = [id].concat(/four/.test(how || '') ? ['mod_arms_loader'] : []);
+    return r;
+  }
   var saved = {};
   function figScale(){ return fig ? fig.scale || 1 : 1; }
 
@@ -276,6 +285,7 @@
       rec = saved[b] || JSON.parse(JSON.stringify(start[b] || KCHAR.blank(D.bodies[b].kit)));
       if(!saved[b] && LIZARD_START) lizard(rec, D.bodies[b].kit);
       if(!saved[b] && FROG_START) frog(rec, D.bodies[b].kit);
+      if(!saved[b] && ROBOT_START) robot(rec, D.bodies[b].kit, ROBOT_START);
     }
     Object.keys(D.bodies).forEach(function(x){ $('body-' + x).setAttribute('aria-pressed', x === b); });
     view(cam.face);                 // a giant's camera stands further back

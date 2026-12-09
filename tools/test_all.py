@@ -53,6 +53,37 @@ NIGHTLY_VERIFY = [
     ('settlements/verge', 'dist/verge.html', ['--assert']),
     ('settlements/yuni', 'yuni.html', ['--assert']),   # its export profile (registry, fixtures, interiors) since 2026-10-18
 ]
+# K4 (tools/asbuilt/FIX-PLANS.md plan 3): the as-built tool as a nightly gate, one page at a time (under the GPU lane lock
+# when KRATOR_GL=gpu): every page with an adapter whose gated counts (doors not cut or into a wall, pieces over a void,
+# floors, reach, unfurnished, sparse) may not rise over tools/asbuilt/budgets.json. The pictures are skipped (--no-snap
+# --no-png) and the run writes to shots/asbuilt/<adapter>, never over a build's committed review. (page, adapter, args)
+ASBUILT_NIGHTLY = [
+    ('settlements/longsong/dist/longsong.html', 'longsong', []),
+    ('settlements/flashing-eye/dist/flashing-eye.html', 'flashing-eye', []),
+    ('settlements/azure-dream/dist/azure-dream.html', 'azure-dream', []),
+    ('settlements/beacon/dist/beacon.html', 'beacon', []),
+    ('settlements/tempest/dist/tempest.html', 'tempest', []),
+    ('settlements/iziz/dist/iziz-palace.html', 'iziz-palace', []),
+    ('settlements/xanadu/dist/erewhon.html', 'erewhon', []),   # about nine minutes to load
+    # the arcology units have no rooms (unclaimed volume only, never gated) and outrun the stall watchdog alone
+    ('settlements/drum/dist/drum.html', 'drum', ['--skip-units', '^(arcology|forest_ring_arcology)$']),
+    ('kits/cascade/dist/cascade.html', 'cascade', []),
+    # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
+    # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
+    ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),
+    ('kits/pylon/dist/pylon.html', 'vassal-palace', []),
+    ('kits/talia/dist/talia.html', 'vassal-palace', []),
+    ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
+    ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+]
+
+
+def asbuilt_step(page, adapter, args):
+    cmd = [PY, 'tools/asbuilt/asbuilt.py', page, '--adapter', adapter, '--out', 'shots/asbuilt/' + adapter, '--no-snap', '--no-png'] + args +           ['--assert', 'tools/asbuilt/budgets.json']
+    gpu = os.environ.get('KRATOR_GL', '').lower() == 'gpu'
+    return [PY, 'tools/harness.py', 'lock', '--lane', 'auto', '--'] + cmd if gpu else cmd
+
+
 GODOT_TESTS = ['res://tests/rand/krand_test.gd', 'res://tests/names/knames_test.gd', 'res://tests/clock/kseason_test.gd', 'res://tests/clock/kseason_flush_test.gd', 'res://tests/fire/kfire_test.gd', 'res://tests/tags/ktags_test.gd', 'res://tests/tags/ksound_test.gd',
                'res://tests/mask/kmask_test.gd', 'res://tests/mask/kmask_distance_test.gd', 'res://tests/atmos/atmos_test.gd',
                'res://tests/verge/verge_sim_test.gd', 'res://tests/dhelv/dhelv_sim_test.gd', 'res://tests/ride/kride_test.gd', 'res://tests/ride/ride_cars_test.gd', 'res://tests/isle/isle_books_test.gd', 'res://tests/export/isle_test.gd', ('res://tests/export/isle_test.gd', '--case=world-isle-valapo', '--town=valapo'),
@@ -104,9 +135,12 @@ NODE_AFTER_BUILD = ['settlements/isle-demo/tests/test-isle-city.js', 'settlement
                     'settlements/isle-demo/tests/test-isle-crime.js', 'settlements/isle-demo/tests/test-isle-money.js',
                     'settlements/isle-demo/tests/test-isle-unrest.js', 'settlements/isle-demo/tests/test-isle-build.js',
                     'settlements/isle-demo/tests/test-isle-refugees.js',   # dist/isle-city.plan.js
-                    'kits/interiors/tests/test-walk.js',   # dist/interiors-core.js
+                    'kits/interiors/tests/test-walk.js', 'kits/interiors/tests/test-xanadu-scrap.js',   # dist/interiors-core.js
                     'core/simulation/ride/test-ride.js', 'core/simulation/ride/test-ride-cargo.js',
                     'core/simulation/ride/test-ride-r6.js']   # kits/motor-vehicles/dist/krator-vehicles.js (the Line's cars)
+# A node test's own arguments. test-xanadu-scrap.js --xak seals the Scrap Xanadu bundle (kits/xanadu/kit_bundle.py) and
+# checks every door keeps its own lock (the owner, 2026-12-05: doors lock and unlock; 345aaaee8 had forced them open).
+NODE_ARGS = {'kits/interiors/tests/test-xanadu-scrap.js': ['--xak']}
 
 
 def builds():
@@ -287,6 +321,9 @@ def steps(nightly, build):
          ('botany census in step (tools/check_botany.py)', [PY, 'tools/check_botany.py', '--check']),
          ('godot vendored core in step', [PY, 'godot/tools/sync_core.py', '--check']),
          ('godot export hygiene (tools/check_godot_exports.py)', [PY, 'tools/check_godot_exports.py']),
+         # the skin's cover table (pieces/<body>/base_godot_native.gshapes.bin, git-ignored) agrees with the kit: a stale
+         # one hid the Bus Wizard's hands (2026-12-07); passes, saying so, where the bin is absent (CI)
+         ('character skin cover in step with the kit (refresh_base_cover.py --check)', [PY, 'godot/tools/godot_native_garments/refresh_base_cover.py', '--check']),
          ('core/rand GDScript transliteration', [PY, 'core/rand/test_rand.py']),
          # tools/check_source.py: trailing // that swallow statements, `|| <number>` option reads, cameraPosition, bare GLSL splices
          # and raw texture2D in hooks (CORE-IMPROVEMENTS.md 17, 14, 8b, 9b); a ratchet
@@ -297,14 +334,17 @@ def steps(nightly, build):
          # passes, saying so, while the library cards are LFS pointers (CI pulls only tex/)
          ('card cells (ratchet; tools/textures/check_cells.py)', [PY, 'tools/textures/check_cells.py', '--ratchet']),
          # its fences pair up and its count line is right (BUGS-2026-11-15.md T19; item 50)
-         ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py'])]
+         ('PROMPTS-NEEDED.md fences and count (tools/textures/check_prompts.py)', [PY, 'tools/textures/check_prompts.py']),
+         ('settlement kit proxies: no baked mannequins or stand-in/embedded fauna (tools/check_kit_proxies.py)', [PY, 'tools/check_kit_proxies.py']),
+         ('settlement kit manifest in sync & free of cls:life (tools/kit_pack.py --check-manifest)', [PY, 'tools/kit_pack.py', '--check-manifest']),
+         ('settlement kit floating geometry, whole-float & hollow-flush gate (tools/check_kit_floating.py)', [PY, 'tools/check_kit_floating.py'])]
     for t in sorted(glob.glob(os.path.join(ROOT, 'tools', 'tests', 'test_*.py'))):
         s.append(('tools ' + os.path.relpath(t, ROOT).replace(os.sep, '/'), [PY, t]))
     n = node()
     late = [t for t in node_tests() if build and t.replace(os.sep, '/') in NODE_AFTER_BUILD]
     for t in node_tests():
         if t not in late:
-            s.append(('node ' + t, [n, t] if n else None))
+            s.append(('node ' + t + ''.join(' ' + x for x in NODE_ARGS.get(t.replace(os.sep, '/'), [])), [n, t] + NODE_ARGS.get(t.replace(os.sep, '/'), []) if n else None))
     # read the pages and the manifests, so after the rebuild when there is one (with --no-build: the committed pages; an
     # LFS pointer page counts as NOT BUILT in the first and as its oid in the second)
     pages = [('page assembly: clash, order, missing, needs (tools/check_assembly.py)', [PY, 'tools/check_assembly.py']),
@@ -317,7 +357,7 @@ def steps(nightly, build):
             script = os.path.basename(cmd[1])
             s.append((name, [PY, 'tools/build.py', cwd] + cmd[2:] + ([] if script == 'build.py' else ['--script', script])))
         for t in late:
-            s.append(('node ' + t, [n, t] if n else None))
+            s.append(('node ' + t + ''.join(' ' + x for x in NODE_ARGS.get(t.replace(os.sep, '/'), [])), [n, t] + NODE_ARGS.get(t.replace(os.sep, '/'), []) if n else None))
         s += pages
         s.append(('hash baseline (PORT-BASELINE.json)', [PY, 'tools/port_baseline.py']))
     else:
@@ -333,6 +373,11 @@ def steps(nightly, build):
                 s.append(('verify ' + b, [PY, 'verify.py', page] + args if ok else None, b))
             else:
                 s.append(('verify ' + b, [PY, 'tools/verify_cache.py', b, page] + args if ok else None))
+        for page, adapter, args in ASBUILT_NIGHTLY:
+            ok = pw and os.path.isfile(os.path.join(ROOT, page))
+            s.append(('as-built gate ' + adapter + ' (tools/asbuilt --assert budgets.json)', asbuilt_step(page, adapter, args) if ok else None))
+        # the K3 furnishing floor on every room (the default test_all run takes a fixed sample: kits/interiors/tests/test-furnish-floor.js)
+        s.append(('furnishing floor, every room (test-furnish-floor.js --all)', [n, 'kits/interiors/tests/test-furnish-floor.js', '--all'] if n else None))
         # the scripted walk (ROADMAP.md stage 0j): real keys held for 20 frames from open ground; the walker must
         # cover 2 m forward, stay up, and leave the console clean
         s.append(('walk settlements/girder', [PY, 'tools/harness.py', 'walk', 'settlements/girder/girder.html', '--route', 'KeyW:20f',

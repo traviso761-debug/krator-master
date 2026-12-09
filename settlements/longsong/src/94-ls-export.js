@@ -142,7 +142,7 @@ function assemble(ctx){const C=collect(),own=owners(),T=KTAGS.page,box=ctx.box,i
    material:mid,lod:null,count:1,dynamic:true,visible:true,owners:[own(ww.x,ww.y,ww.z)],geometry:gg,matrices:P(mats),colours:null,extras:{},wheel:ww});}
  const groups=new Map(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),nm=new THREE.Matrix3(),nv=new THREE.Vector3();
  for(const o of meshes){const u=o.userData||{};
-  if(u.waterwheel||!(u.arch||u.vault||u.interiors||u.hamlet)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
+  if(u.waterwheel||!(u.arch||u.vault||u.interiors||u.hamlet||u.orderhouse)||o.isInstancedMesh||lodCopy(o)||o.isSkinnedMesh)continue;
   if(u.interiors&&!o.visible){C.drop('an interiors floor not shown');continue;}
   const m0=Array.isArray(o.material)?o.material[0]:o.material;
   if(!m0||(m0.blending===THREE.AdditiveBlending&&!(u.vault&&m0.isShaderMaterial))){C.drop('additive');continue;}
@@ -180,13 +180,30 @@ function exportMetadata(){
  [['Inside the Great Assembly Hall (the skylight columns)','wp.assembly'],['The Hall of the Founders (the chortens)','rp.k0.founders'],
   ['The Chapel of the Lost Monastery','rp.k0.lost-chapel'],['Archive Stacks I: the Peoples','rp.k2.stacks-peoples'],
   ['The Catalogue of the Archive','rp.k0.catalogue'],['A lecture hall of the School (the Cataclysm)','wp.k0.w.out.cataclysm'],
-  ['A monk\'s cell','wp.k1.cells-w.a06'],['The Library\'s reading rooms','wp.k2.library'],['The refectory','wp.k1.refectory'],
+  ['A monk\'s cell','wp.k1.cells-w.a06'],['The Order\'s archives (the reading rooms)','wp.k2.library'],['The refectory','wp.k1.refectory'],
   ['The Council of the Order','rp.k5.council.council'],['The Chronicle Hall','rp.k7.chronicle'],['The Hall of Hours (the clocks)','lr.hours']].forEach(([k,rm])=>addV(k,'interior',V[k],rm));
  {const pl=LS.ROOMS.byId['base.k-1.pillars'];if(pl)addV('The Hall of Pillars (40 painted lotus columns)','interior',[-22,pl.y+2,14.9,18,pl.y+1.6,14.9],pl.id);
   const sw=LS.ROOMS.byId['ward.hall-of-forms.slow-water'];if(sw)addV('The Room of Slow Water (held droplets)','interior',[sw.x0+1.4,sw.y+2.2,sw.z0+2.4,(sw.x0+sw.x1)/2,sw.y+1.5,(sw.z0+sw.z1)/2],sw.id);}
  [['Through the Warden\'s gate into the open vault','lv.wardens-gate'],['The open vault (the forbidden depths)','lv.open-vault'],
   ['Down the Long Stair\'s foot into the hall','lv.procrastinator'],['The Procrastinator','lv.procrastinator'],
   ['The Procrastinator from below','lv.procrastinator']].forEach(([k,rm])=>addV(k,'vault',V[k],rm));
+ // every other place of interest (2026-12-06, the owner: "set new camera presets for all areas of interest that dont have
+ // one yet"): the drum's storeys over the Assembly; the page's other views (the festival's two need ?festival=1, which
+ // the export does not draw); then every rich room (tier 3 and 4) with no view yet, its eye in the corner on its door's
+ // side at eye height, looking across it
+ [['The Assembly thangka hall (over the hall)','wp.assembly.upper'],['The Register reading room (the lower round windows)','wp.assembly.top'],
+  ['The Register reading room (the upper round windows)','wp.assembly.top']].forEach(([k,rm])=>addV(k,'interior',V[k],rm));
+ {const done=new Set(views.map(v=>v.label));
+  Object.keys(V).forEach(k=>{if(done.has(k)||/festival/i.test(k))return;addV(k,'monastery_ext',V[k]);done.add(k);});
+  const seen=new Set(views.map(v=>v.room).filter(Boolean)),names=new Set(views.map(v=>v.label));
+  LS.ROOMS.list.forEach(r=>{if(seen.has(r.id)||r.tier<3||r.outdoor||r.roof||r.furnish==='vault'||r.furnish===false||r.stair||/corridor|stair|gallery_void/.test(r.use||''))return;
+   let nm=r.name.replace(/\s*\(.*$/,'').trim();if(names.has(nm))nm=r.name.length<90?r.name:nm+' ('+r.id+')';if(names.has(nm))return;names.add(nm);
+   const eh=Math.min(2.4,r.h*.55),th=Math.min(1.2,r.h*.3);
+   if(r.circle){const C=r.circle,d=r.doors.find(q=>!q.inner)||{x:C.x,z:C.z-C.r},a=Math.atan2(d.z-C.z,d.x-C.x)+.5,rr=C.r-1.4;
+    addV(nm,'interior',[C.x+Math.cos(a)*rr,r.y+eh,C.z+Math.sin(a)*rr,C.x-Math.cos(a)*C.r*.5,r.y+th,C.z-Math.sin(a)*C.r*.5],r.id);return;}
+   const d=r.doors[0],near=d?[d.x<(r.x0+r.x1)/2?r.x0:r.x1,d.z<(r.z0+r.z1)/2?r.z0:r.z1]:[r.x0,r.z0],
+    ex=near[0]===r.x0?r.x0+.7:r.x1-.7,ez=near[1]===r.z0?r.z0+.7:r.z1-.7,tx=near[0]===r.x0?r.x1-.8:r.x0+.8,tz=near[1]===r.z0?r.z1-.8:r.z0+.8;
+   addV(nm,'interior',[ex,r.y+eh,ez,tx,r.y+th,tz],r.id);});}
  const rooms=[],tableRooms=[];
  LS.ROOMS.list.forEach(r=>{if(r.roof||r.furnish==='vault')return;
   tableRooms.push(r);

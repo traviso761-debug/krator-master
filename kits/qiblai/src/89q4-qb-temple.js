@@ -37,7 +37,7 @@ function buildQbTemple(G,o){reseed(33701+(o.v|0));const V=xV(o),TH=6;
  for(let i=0;i<8;i++){const d=qnSpokeDir(i),r=i%2?26.9:19.6,side=i%2?0:5.4;qnSpokeBanner(d[0]*r-d[1]*side,y,d[1]*r+d[0]*side,i,15);}
  // the great court at the foot: paving round the platform, pilgrims on the kora round it
  for(const a of[0,1,2,3]){const ry=a*Math.PI/2,p=loc(0,0,0,45+run+6,ry);qnPave(p[0],p[1],a%2?10:96,a%2?96:10,0);}
- xnFolk(0,0,45+run+5,10,30);xnFolk(-45-run-5,0,0,8,30);if(V===1)for(let i=0;i<12;i++)vBall('xGold',-30+i*5.4,TH+1.4,45.4,.12,xC(0xe8a030));}   // the festival's butter lamps along the first terrace
+ xnSkipRng((10)*4);xnSkipRng((8)*4);if(V===1)for(let i=0;i<12;i++)vBall('xGold',-30+i*5.4,TH+1.4,45.4,.12,xC(0xe8a030));}   // the festival's butter lamps along the first terrace
 
 // ---------------------------------------------------------------- the Hall of the Decree
 // The seat of the Prismarchy, the council of the eight abbots (the Prismarchs; the owner, 2026-11-11): a red hall on a high
@@ -57,7 +57,7 @@ function buildQbHallDecree(G,o){reseed(33711+(o.v|0));const V=xV(o),W=40,D=28,P=
  kput('qPlaqueHall',[0,t-.42,ZB+S.d/2+.16],null,[4.8,1.2,1],null);   /* the Decree, in its script, on the front parapet */
  for(let i=0;i<8;i++){const u=-S.w/2+2+i*(S.w-4)/7;qnBanner(u,t,ZB+S.d/2-.4,3.2,null,xC(QSPOKE[i].wall));}   /* one per Prismarch, in his colour */
  for(const s of[-1,1])for(const sz of[-1,1])qnBanner(s*(S.w/2-.4),t,ZB+sz*(S.d/2-.4)-(sz>0?0:0),2.4);
- qnPave(0,F+4+4.5,W,3,0);xnFolk(0,0,F+9,6,10);}
+ qnPave(0,F+4+4.5,W,3,0);xnSkipRng((6)*4);}
 
 // ---------------------------------------------------------------- the treasury: the faith's gold behind blank walls
 function buildQbTreasury(G,o){reseed(33721+(o.v|0));const V=xV(o),W=24,D=20,P=1.6,hs=[5,4.2,3.8];
@@ -93,7 +93,7 @@ function buildQbGreatWheel(G,o){reseed(33731+(o.v|0));const V=xV(o),W=20,P=1.4,H
  for(const a of[0,1,2,3]){const ry=a*Math.PI/2,p=loc(0,0,0,W/2-1,ry);qnWheelDeer(p[0],t,p[1],ry,1.1,g);}
  // the race that turns it, under the plinth on the east side (V 1: dry; the wheel turned by hand)
  if(V!==1){vB('xWaterB',W/2+4,0.05,0,6,.15,3,0,xC(XPAL.water));vB('vStone',W/2+4,0,-1.8,6,.5,.5,0,stone);vB('vStone',W/2+4,0,1.8,6,.5,.5,0,stone);}
- xnFolk(0,P,W/2-4,4,4);}
+ xnSkipRng((4)*4);}
 const qnRun=h=>Math.max(2,Math.round(h/.17))*.34;   // a flight's run for a rise h (xnFlight's treads: 0.17 high, 0.34 deep)
 
 // ---------------------------------------------------------------- the walls (each ring walled; a full wall on the outer square)
@@ -144,7 +144,7 @@ function qnStairPlan(rise,o){o=o||{};const rh=.17,td=.34,every=o.every==null?3:o
  while(left>1e-6){const r=Math.min(every,left),n=Math.max(1,Math.round(r/rh)),run=n*td;segs.push({k:'flight',z0:z,z1:z+run,y0:y,y1:y-r,n});z+=run;y-=r;left-=r;
   if(left>1e-6){segs.push({k:'land',z0:z,z1:z+land,y});z+=land;}}
  segs.push({k:'land',z0:z,z1:z+1,y});return{segs,len:z+1};}
-function buildQbTerraceStair(G,o){reseed(33791+(o.v|0));const rise=o.rise==null?4:o.rise,w=o.w==null?8:o.w,stone=xC(xPick(QSTONE)),base=-rise-1.5,S=qnStairPlan(rise);
+function buildQbTerraceStair(G,o){reseed(33791+(o.v|0));const rise=o.rise==null?4:o.rise,w=(o.w==null||o.w<=2.5)?8:o.w,stone=xC(xPick(QSTONE)),base=-rise-1.5,S=qnStairPlan(rise);
  vnReg('Terrace stair',0,S.len/2,Math.max(w,S.len)/2+1,1.2);{const R=REG[REG.length-1],s=o.scale==null?1:o.scale;R.y-=rise*s;R.h+=rise*s;}   /* the volume spans the stair's whole fall, from its foot (rise below the head) to 1.2 m above it */
  const mass=(x,ww,zc,d,top)=>vB('qAshB',x,base,zc,ww,top-base,d,0,stone);
  for(const s of S.segs){if(s.k==='land'){mass(0,w,(s.z0+s.z1)/2,s.z1-s.z0,s.y);for(const e of[-1,1])mass(e*(w/2+.3),.6,(s.z0+s.z1)/2,s.z1-s.z0,s.y+.9);continue;}

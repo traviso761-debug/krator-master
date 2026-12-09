@@ -119,7 +119,7 @@ INTERIOR_CORE = [(CORE_RAND, '08-core-rand.js'), (CORE_TAGS, '50-core-tags.js'),
                  (CORE_FURNISH, '53-core-furnish-host.js')]
 # A target listed here takes the shared core/rand and core/tags (no interiors): its placement draws from KRAND and it
 # registers what it places with KTAGS before drawing it (CLAUDE.md, "Write code that is the same on every machine").
-TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz'}
+TAGS_TARGETS = {'podium', 'sanctum', 'span', 'arcpile', 'strongbow', 'strongbow-today', 'theodiga', 'theodiga-today', 'gatearc', 'parabola', 'stonebow', 'arcoindian3', 'slice', 'tethis', 'arcodiga', 'arckibuz', 'hub01', 'hub02'}
 TAGS_CORE = INTERIOR_CORE[:4]
 _WATER_RUINS_READS = ([(os.path.join(ROOT, 'core', 'ruins'), '20-core-ruins.js'), (os.path.join(ROOT, 'core', 'ruins'), '21-core-ruins-host.js')]
                       + [(os.path.join(ROOT, 'core', 'atmos'), f) for f in ('89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js')]
@@ -189,7 +189,8 @@ def sb_xak():
     return js
 
 
-TARGET_READS = {'podium': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js')],
+TARGET_READS = {'hill': [(CORE_RAND, '08-core-rand.js')],   # the Hill's rooms (targets/hill/8ay0, 8ay1): KRAND-hashed records
+                'podium': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js')],
                 # Strongbow today (settlements/strongbow, SB2): the arcology's fragments and the settlement's layout and reclamation, read in place
                 'strongbow-today': SB_TODAY_READS + [(os.path.join(ROOT, 'core', 'terrain'), '37c-core-rubble.js')] + SB_TOWN_READS,
                 # Strongbow's rubble is core/terrain's KRUBBLE heaps (the Ancient's Valley's method), read in place
@@ -203,7 +204,11 @@ TARGET_READS = {'podium': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-e
                 'arcodiga': list(_WATER_RUINS_READS),
                 'arckibuz': list(_WATER_RUINS_READS),
                 # the Sanctum (2026-10-22) shares the Podium's skins and materials (MAT.sn*), read in place
+                # and (2026-12-08) the Eternian kit's cast heads and statues (heads/HEADS.md): with 42b and 43b loaded the
+                # generator gives MakeHuman heads and deco-robed statues, so the Podium's head kit comes out cast here
                 'sanctum': [(os.path.join(ROOT, 'kits', 'eternian', 'src'), '42-et-head.js'),
+                            (os.path.join(ROOT, 'kits', 'eternian', 'src'), '42b-et-head-cast.js'),
+                            (os.path.join(ROOT, 'kits', 'eternian', 'src'), '43b-et-statue-cast.js'),
                             (os.path.join(HERE, 'targets', 'podium'), '8aq2-podium-skins.js')],
                 # the Hall of Heroes' stacks (2026-11-11) are core/terrain's KSTACKS rock bodies, read in place
                 'gatearc': [(os.path.join(ROOT, 'core', 'terrain'), '37-core-stacks.js')],
@@ -239,13 +244,47 @@ TH_SIM_FILES = ('77-sim-0-core.js', '77-sim-1-world.js', '77-sim-2-places.js', '
 TARGET_READS['theodiga-today'] = (TARGET_READS['theodiga']
                                   + [(THEO_TARGET, f) for f in ('77-dam.js', '77a-theodiga-dome-plan.js', '77b-theodiga-dome-draw.js',
                                                                 '77c-theodiga-water.js', '90w-theodiga-water.js')]
-                                  + [(os.path.join(ROOT, 'settlements', 'theodiga', 'src'), f) for f in ('41-th-descent.js', '42-th-works.js', '43-th-arc-program.js', '43-th-arc.js', '8ay1-th-town.js', '8ay2-th-descent.js', '8ay3-th-works.js', '44-th-dome-today.js', '8ay4-th-dome-today.js', '45-th-life.js', '8ay5-th-life.js', '46-th-town-rooms.js', '47-th-sim.js', '48-th-walk.js', '49-th-econ.js', '49m-th-money.js', '8ay9-th-walkers.js', '8zz1-th-arc-host.js', '8zz2-th-town-rooms.js')]
+                                  + [(os.path.join(ROOT, 'settlements', 'theodiga', 'src'), f) for f in ('41-th-descent.js', '42-th-works.js', '43-th-arc-program.js', '43-th-arc.js', '8ay1-th-town.js', '8ay1b-th-town-doors.js', '8ay2-th-descent.js', '8ay3-th-works.js', '44-th-dome-today.js', '8ay4-th-dome-today.js', '45-th-life.js', '8ay5-th-life.js', '46-th-town-rooms.js', '47-th-sim.js', '48-th-walk.js', '49-th-econ.js', '49m-th-money.js', '8ay9-th-walkers.js', '8zz0-th-arc-shell.js', '8zz1-th-arc-host.js', '8zz2-th-town-rooms.js')]
                                   + [(os.path.join(ROOT, 'core', 'simulation'), f) for f in TH_SIM_FILES]   # the census on core/simulation (T-sim-1)
                                   + [(os.path.join(ROOT, 'core', 'terrain'), '37c-core-rubble.js'),   # the works' salvage heaps (KRUBBLE)
                                      (os.path.join(ROOT, 'settlements', 'isle-demo', 'src'), '58-isle-protos.js')])
 TH_CITY, TH_XAK, TH_XPACK, TH_QPACK = '8ay8-th-city.js', '8ay9-th-xak.js', '8ay7-th-xanadu-pack.js', '8ay6-th-qiblai-pack.js'
 SEALED = {TH_CITY, TH_XAK}   # generated closures: the build rules' scans do not reach inside them
 SEALED |= {SB_CITY, SB_XAK, SB_AI}   # Strongbow today's sealed bodies (core/city with the town, the Xanadu kit, the interiors' plates)
+# HUB 01 (targets/hub01, 2026-12-07): the robot hamlets are core/hamlet villages (KHAMLET, read in place, with core/space and
+# the one core/city fragment it takes, 33: KCITY.prim, standalone); the machines' economy runs on core/simulation (every
+# 77-sim fragment); the mines dig kits/resources's ore deposits (42r: RES_ORE, resSource, [G data])
+HB_SIM_FILES = sorted(f for f in os.listdir(os.path.join(ROOT, 'core', 'simulation')) if re.match(r'77-sim-.*\.js$', f))
+TARGET_READS['hub01'] = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'), (os.path.join(ROOT, 'core', 'city'), '33-city-strategies.js')]
+                         + [(os.path.join(ROOT, 'core', 'hamlet'), f) for f in ('10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js')]
+                         + [(os.path.join(ROOT, 'core', 'simulation'), f) for f in HB_SIM_FILES]
+                         + [(os.path.join(ROOT, 'kits', 'resources', 'src'), '42r-res-ore.js')])
+# HUB 02 AND THE ANCIENT MINES (targets/hub02, 2026-12-08): Hub 01's builder at d = 2 (burnt out), twice, with Hub 01's robot
+# hamlets read in place from targets/hub01 (burnt: no live robots, no economy, so no core/simulation and no figures)
+TARGET_READS['hub02'] = ([(os.path.join(ROOT, 'core', 'space'), '20-core-space.js'), (os.path.join(ROOT, 'core', 'city'), '33-city-strategies.js')]
+                         + [(os.path.join(ROOT, 'core', 'hamlet'), f) for f in ('10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js')]
+                         + [(os.path.join(ROOT, 'kits', 'resources', 'src'), '42r-res-ore.js')]
+                         + [(os.path.join(TARGETS, 'hub01'), f) for f in ('8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js')])
+# MECHS (kits/mechs): a target listed here gets the GENERATED 8ap9-mechs-bundle.js, the Mechs kit as one closure
+# (KratorMechs, mech_bundle.bundle(cultures)), built from the kit's files at build time. Hub 01 takes the Stalkers: its
+# hangar apron stands them in rows.
+MECH_TARGETS = {'hub01': ['stalker']}
+MECH_BUNDLE = '8ap9-mechs-bundle.js'
+# CHARACTERS (core/charactermodels, read in place as Longsong's page reads it): Hub 01's worker robot (tools/robot.py, a body
+# mod that replaces the body). The r128 GLTFLoader, KCHAR (10-rig), KCharFigure (50-figure) and KCharCrowd (60-crowd), and the
+# GENERATED data (tools/kchar_page.fragment: the man's body and the two robot frames); the pieces are sidecars beside the
+# page in dist/<target>-kchar/, each loaded the first time a figure needs it. The build stops if a piece is missing
+# (build core/charactermodels: python3 tools/robot.py, then its build.py).
+CM_DIR = os.path.join(ROOT, 'core', 'charactermodels')
+KCHAR_TARGETS = {'hub01': {'name': 'HB_KCHAR', 'mods': ('mod_robot_hub', 'mod_robot_hub_ruin'), 'bodies': ('mpfb_male',),
+                           'props': ('pickaxe', 'hammer'), 'clips': ('idle', 'quarry_pick_face', 'ual_repair')},
+                  # Hub 02 and the Ancient Mines (burnt): the rusted frame only, lying dead (targets/hub02/91x-hub02-dead.js)
+                  'hub02': {'name': 'HB_KCHAR', 'mods': ('mod_robot_hub_ruin',), 'bodies': ('mpfb_male',),
+                            'props': (), 'clips': ('idle', 'dead', 'die', 'ual_death', 'knock_down')}}
+KCHAR_FILES = [('8ap4-kchar-gltf.js', ('tools', 'vendor', 'GLTFLoader.r128.js')), ('8ap5-kchar-rig.js', ('src', '10-rig.js')),
+               ('8ap6-kchar-figure.js', ('src', '50-figure.js')), ('8ap7-kchar-crowd.js', ('src', '60-crowd.js'))]
+KCHAR_DATA = '8ap8-kchar-data.js'
+SEALED |= {MECH_BUNDLE, KCHAR_DATA} | {f for f, _ in KCHAR_FILES}   # modules and generated data: no kit stream, no kit names
 
 
 def th_city_files():
@@ -375,6 +414,8 @@ TARGET_OUT = {
     'tethis': 'tethis.html',                   # the pelagic saucer arcology in the shallow sea (targets/tethis)
     'arcodiga': 'arcodiga.html',               # Soleri's Arcodiga dam arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arcodiga)
     'arckibuz': 'arckibuz.html',               # Soleri's Arckibuz desert arcology: intact, ruined, refurbished centerpiece with socketed interiors (targets/arckibuz)
+    'hub01': 'hub01.html',
+    'hub02': 'hub02.html',                     # Hub 02 and the Ancient Mines, burnt out (targets/hub02)                     # Hub 01: the tower in the industrial pit (Stalker Peaks), its robot hamlets and their economy (targets/hub01)
 }
 
 # Fragments with no builder in them: helpers, materials, the scene, the shell.
@@ -399,6 +440,7 @@ DETERMINISTIC = {
     '8aq0-podium-plan.js', '8aq1-podium-kept.js', '8aq2-podium-skins.js',      # targets/podium: KRAND-hashed records, no rng()
     '8ar0-sanctum-plan.js',                                                     # targets/sanctum: KRAND-hashed records, no rng()
     '42-et-head.js',                                   # kits/eternian's head generator, read by the Sanctum: seeded by KRAND
+    '42b-et-head-cast.js', '43b-et-statue-cast.js',    # its cast heads and statues: data, and a pick hashed by KRAND
     '8aq5-kept-pass.js',                               # targets/kept: a material pass, no placement
     '8at0-arcpile-plan.js',                            # targets/arcpile: KRAND-hashed records, no rng()
     '8aw0-strongbow-plan.js', '8aw1-strongbow-parts.js', '8aw3-strongbow-foot.js',   # targets/strongbow: KRAND-hashed records; the drawing's parts and the foot, hashed, no rng()
@@ -407,6 +449,7 @@ DETERMINISTIC = {
     '8ax1-sb-town.js', '8ax2-sb-cutaway.js', '32-sb-walk.js', '8ax3-sb-walk.js', '33-sb-rooms.js', '8ax4-sb-rooms.js', '8ax5-sb-ai.js', '20-core-walk.js', '8ax7-sb-xanadu-pack.js', '58-isle-protos.js', '8ax8-sb-city.js', '8ax9-sb-xak.js',   # Strongbow's town (SB3): drawn from core/city's records (core/rand streams), the isle demo's flattener, the two sealed bundles
     '8av0-arcodiga-plan.js', '8av1-arcodiga-interiors.js', '8av2-arcodiga-water.js', '8av2b-arcodiga-parts.js', '8zz3-arcodiga-host.js', '90w-arcodiga-water.js',   # targets/arcodiga
     '8aw0-arckibuz-plan.js', '8aw1-arckibuz-interiors.js', '8aw2-arckibuz-water.js', '8aw2b-arckibuz-parts.js', '8zz4-arckibuz-host.js', '90w-arckibuz-water.js',   # targets/arckibuz
+    '8ay0-hill-rooms-plan.js', '8ay1-hill-rooms-draw.js',   # targets/hill: the Hill's rooms, KRAND records, no rng()
     '77a-theodiga-dome-plan.js', '77b-theodiga-dome-draw.js',   # targets/theodiga: the Dome on the Water, KRAND records, no rng()
     '8av0-gatearc-plan.js', '8av2-gatestacks-plan.js', # targets/gatearc: KRAND-hashed records, no rng()
     '37-core-stacks.js',                               # core/terrain's KSTACKS (gatearc): KRAND-hashed, no rng()
@@ -417,10 +460,11 @@ DETERMINISTIC = {
     '8av0-slice-plan.js', '8av2-slice-water.js', '90w-slice-water.js',                     # targets/slice: KRAND plan, core/water records and host
     '89-atmos-0-core.js', '89-atmos-0p-presets.js', '89-atmos-a-waves.js', '89-atmos-b-skylight.js',   # core/atmos (IIFE, no rnd())
     '20-core-water.js', '22-core-water-flow.js', '50-core-water-draw.js', '51-core-water-kinds.js',      # core/water (IIFE, no rnd())
-    '8ay1-th-town.js', '58-isle-protos.js', '8ay7-th-xanadu-pack.js', '8ay6-th-qiblai-pack.js',   # theodiga-today: the town drawn from core/city's records (KRAND), the flattener, the packs
+    '8ay1-th-town.js', '8ay1b-th-town-doors.js', '58-isle-protos.js', '8ay7-th-xanadu-pack.js', '8ay6-th-qiblai-pack.js',   # theodiga-today: the town drawn from core/city's records (KRAND), the flattener, the packs
     '41-th-descent.js', '8ay2-th-descent.js',          # theodiga-today: the ways down from the rim, records on the drawn wall and their drawing (no rng())
     '42-th-works.js', '8ay3-th-works.js', '37c-core-rubble.js',   # theodiga-today: the works below (KRAND by index) and their drawing; core/terrain's heaps
     '43-th-arc-program.js', '43-th-arc.js', '8zz1-th-arc-host.js',   # theodiga-today: the arcology's levels as plates (hashed by AI, no rng()) and their host
+    '8zz0-th-arc-shell.js',                            # theodiga-today: the dam's inhabited parts drawn round the plan's storeys (no rng())
     '44-th-dome-today.js', '8ay4-th-dome-today.js',    # theodiga-today: the Dome as the faith keeps it (stairs, glazing: KRAND by cell, no rng())
     '45-th-life.js', '8ay5-th-life.js',                # theodiga-today: people and lamps (KRAND by place and slot, no rng())
     '46-th-town-rooms.js', '8zz2-th-town-rooms.js',    # theodiga-today: the town's interiors (the scrap set's plans, no rng())
@@ -435,6 +479,10 @@ DETERMINISTIC = {
 DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no rnd())
 DETERMINISTIC |= set(TH_SIM_FILES)   # core/simulation (its own seeded stream, SIM.rng)
 DETERMINISTIC |= set(PB_ATMOS) | set(PB_WATER)   # core/atmos and core/water, read by targets/parabola: nothing placed
+DETERMINISTIC |= {'8aq7-hub01-hamlet-plan.js', '8aq8-hub01-hamlet-draw.js',   # targets/hub01: core/hamlet records, KRAND-hashed, no rng()
+                  '8aq9-hub01-sim.js', '91y-hub01-sim-page.js', '91x-hub01-workers.js', '91x-hub02-dead.js',   # the machines' economy and the worker robots, no rng()
+                  '20-core-space.js', '33-city-strategies.js', '10-hamlet-wood.js', '20-hamlet-cultures.js', '30-hamlet-village.js',   # read by hub01
+                  '42r-res-ore.js'} | set(HB_SIM_FILES)   # kits/resources's ore rule (plain data); core/simulation (SIM.rng)
 
 # PARTS: a fragment cut at its section markers so it can be read (ROADMAP 3.4: none over 80 KB) -> the fragment it
 # continues. A part may open in the middle of a builder: the rules read it joined to the fragment it continues, as one
@@ -751,7 +799,9 @@ def prune(target, order, bodies, paths):
     return kept
 
 
-def build_one(target, do_checks, assert_origin):
+def target_sources(target):
+    """A target's fragments as its page takes them, pruned: (order, bodies, paths, late). build_one() starts here; a
+    bundle that seals a target's builders for another world's page (kit_bundle.py) reads the same list."""
     tdir = os.path.join(TARGETS, target)
     if not os.path.isdir(tdir):
         sys.exit('no such target: %s (expected %s)' % (target, tdir))
@@ -794,6 +844,11 @@ def build_one(target, do_checks, assert_origin):
     if '--no-prune' not in sys.argv:          # PRUNE: only the fragments this target's page reaches
         order = prune(target, order, bodies, paths)
         bodies = {f: bodies[f] for f in order}
+    return order, bodies, paths, late
+
+
+def build_one(target, do_checks, assert_origin):
+    order, bodies, paths, late = target_sources(target)
     sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
     import matlib_pack
     # the pack's maps go in ONE file beside the pages, dist/ancients.tex.ancients.js, that every target loads by <script src>
@@ -833,6 +888,22 @@ def build_one(target, do_checks, assert_origin):
         bodies[TH_XPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'xanadu'), 'xanadu', side=side)
         bodies[TH_QPACK] = matlib_pack.fragment(os.path.join(ROOT, 'kits', 'qiblai'), 'qiblai', side=side)
         order = sorted(order + [TH_CITY, TH_XAK, TH_XPACK, TH_QPACK])
+    if target in MECH_TARGETS:   # the Mechs kit as one closure (MECHS above)
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'mechs'))
+        import mech_bundle
+        bodies[MECH_BUNDLE] = mech_bundle.bundle(MECH_TARGETS[target])
+        order = sorted(order + [MECH_BUNDLE])
+    if target in KCHAR_TARGETS:  # core/charactermodels read in place, its data cut, its pieces beside the page (CHARACTERS above)
+        K = KCHAR_TARGETS[target]
+        sys.path.insert(0, os.path.join(CM_DIR, 'tools'))
+        import kchar_page
+        for f, rel in KCHAR_FILES:
+            with open(os.path.join(CM_DIR, *rel), encoding='utf-8', newline='') as fh:
+                bodies[f] = fh.read()
+        bodies[KCHAR_DATA] = kchar_page.fragment(K['name'], peoples=(), items=[], mods=K['mods'], bodies=K['bodies'],
+                                                 props=K.get('props', ()), clips=K.get('clips'),
+                                                 out=os.path.join(DIST, target + '-kchar'))
+        order = sorted(order + [f for f, _ in KCHAR_FILES] + [KCHAR_DATA])
 
     if do_checks:
         errs = check(order, bodies)

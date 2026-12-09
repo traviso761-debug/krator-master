@@ -1,0 +1,200 @@
+{
+ "build": "talovolci",
+ "note": "Talovolci kit library families (kits/talovolci/PLAN.md): Gaulish oak, wattle-and-daub, wicker, thatch, turf, tartan, Ogham hem, clockwise triskele, murus gallicus granite/basalt, and Gallo-Izani sandstone ashlar, brick-band, terracotta pantile, slate, mosaic, and cast bronze. Run python tools/textures/pack.py kits/talovolci after any change.",
+ "size": 512,
+ "families": {
+  "granite": {
+   "lib": "rock.granite.tor",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.25, "mean": 0.52 },
+   "metal": 0
+  },
+  "rubble": {
+   "lib": "rock.old_stone_wall",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.3, "mean": 0.48 },
+   "metal": 0
+  },
+  "basalt": {
+   "lib": "rock.basalt.polygonal",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.3, "mean": 0.36 },
+   "metal": 0
+  },
+  "ashlar": {
+   "lib": "stone.sandstone.ashlar",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.25, "mean": 0.72 },
+   "metal": 0
+  },
+  "marble": {
+   "lib": "stone.marble.ashlar",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.2, "mean": 0.8 },
+   "metal": 0
+  },
+  "chiselled": {
+   "lib": "stone.chiselled",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.2, "mean": 0.68 },
+   "metal": 0
+  },
+  "brickBand": {
+   "lib": "brick.red.band",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.45, "mean": 0.52 },
+   "metal": 0
+  },
+  "pantile": {
+   "lib": "roof.clay_roof_tiles",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.45, "mean": 0.54 },
+   "metal": 0
+  },
+  "slate": {
+   "lib": "roof.scale.slate",
+   "scale": [1.5, 1.5],
+   "tint": { "keep": 0.25, "mean": 0.42 },
+   "metal": 0
+  },
+  "thatch": {
+   "lib": "roof.thatch",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.3, "mean": 0.56 },
+   "metal": 0
+  },
+  "turf": {
+   "lib": "roof.turf",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.4, "mean": 0.44 },
+   "metal": 0
+  },
+  "oak": {
+   "lib": "wood.timber",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.48 },
+   "metal": 0
+  },
+  "carvedWood": {
+   "lib": "wood.carved",
+   "scale": [1.4, 1.4],
+   "tint": { "keep": 0.25, "mean": 0.5 },
+   "metal": 0
+  },
+  "endgrain": {
+   "lib": "wood.endgrain",
+   "scale": [0.8, 0.8],
+   "tint": { "keep": 0.35, "mean": 0.52 },
+   "metal": 0
+  },
+  "tarred": {
+   "lib": "wood.tarred",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.3 },
+   "metal": 0
+  },
+  "wicker": {
+   "lib": "fibre.wicker",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.3, "mean": 0.58 },
+   "metal": 0
+  },
+  "daub": {
+   "lib": "plaster.patterned_clay_plaster",
+   "scale": [1.8, 1.8],
+   "tint": { "keep": 0.25, "mean": 0.68 },
+   "metal": 0
+  },
+  "plaster": {
+   "lib": "plaster.ochre",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.2, "mean": 0.74 },
+   "metal": 0
+  },
+  "paving": {
+   "lib": "paving.flagstone",
+   "scale": [2.2, 2.2],
+   "tint": { "keep": 0.2, "mean": 0.58 },
+   "metal": 0
+  },
+  "cobble": {
+   "lib": "paving.grassy_cobblestone",
+   "scale": [2.0, 2.0],
+   "tint": { "keep": 0.35, "mean": 0.5 },
+   "metal": 0
+  },
+  "mosaic": {
+   "lib": "patterns/iziz/mosaic",
+   "scale": [1.6, 1.6],
+   "tint": { "keep": 0.85, "mean": 0.56 },
+   "metal": 0
+  },
+  "tartan": {
+   "lib": "patterns/talovolci/gaulish-tartan",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.88, "mean": 0.52 },
+   "metal": 0
+  },
+  "triskele": {
+   "lib": "patterns/talovolci/right-spiral-triskele",
+   "scale": [1.1, 1.1],
+   "tint": { "keep": 0.85, "mean": 0.54 },
+   "metal": 0.2
+  },
+  "ogham": {
+   "lib": "patterns/talovolci/ogham-stave-hem",
+   "scale": [1.2, 1.2],
+   "tint": { "keep": 0.8, "mean": 0.52 },
+   "metal": 0
+  },
+  "bronze": {
+   "lib": "metal.bronze",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.55, "mean": 0.52 },
+   "metal": 0.75
+  },
+  "bronzeCast": {
+   "lib": "metal.bronze.cast",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.55, "mean": 0.48 },
+   "metal": 0.7
+  },
+  "gold": {
+   "lib": "metal.gold",
+   "scale": [0.8, 0.8],
+   "tint": { "keep": 0.65, "mean": 0.62 },
+   "metal": 0.88
+  },
+  "iron": {
+   "lib": "metal.iron",
+   "scale": [0.9, 0.9],
+   "tint": { "keep": 0.35, "mean": 0.38 },
+   "metal": 0.65
+  },
+  "earth": {
+   "lib": "earth.floor.packed",
+   "scale": [3.2, 3.2],
+   "tint": { "keep": 0.25, "mean": 0.5 },
+   "metal": 0
+  },
+  "bone": {
+   "lib": "bone.antler",
+   "scale": [0.6, 0.6],
+   "tint": { "keep": 0.25, "mean": 0.76 },
+   "metal": 0
+  },
+  "f_plant": {
+   "lib": "card.strap.pandan",
+   "cell": [0.421, 0.335, 0.501, 0.667],
+   "scale": [0.6, 0.6],
+   "tint": { "keep": 0.35, "mean": 0.52 },
+   "metal": 0
+  },
+  "f_fruitSkin": {
+   "lib": "fruit.skin.amber",
+   "scale": [0.2, 0.2],
+   "tint": { "keep": 0.35, "mean": 0.58 },
+   "metal": 0
+  }
+ }
+}

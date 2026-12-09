@@ -38,6 +38,8 @@ CORE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core')
 CORE_DIRS = [os.path.join(CORE, d) for d in ('sockets', 'furnish', 'rand', 'tags')]
 ENGINE = ['10-core.js', '20-tex.js', '22-mat.js', '30-geo.js', '32-cores.js', '34-adds.js', '35-pa-open.js', '36-def.js']   # 35: the openings, a guest in the host's core/door
 GLUE = '91f-furnish.js'
+# after the glue: the planned doors cut through the kit's shell (?interiors=1; it wraps 91f's place and PAF.interior)
+GLUE_AFTER = ('91g-door-cut.js',)
 
 
 def shared():
@@ -128,7 +130,8 @@ def bundle(defs=('40-dw-small.js', '42-lg-dwell.js'), extra=()):
             parts.append('/* ---- %s (the host\'s) ---- */\n%s\n' % (
                 os.path.relpath(p, os.path.dirname(os.path.dirname(HERE))).replace(os.sep, '/'), fh.read()))
     parts.append(SHIM_SCENE)
-    parts.append('/* ---- kits/post-apoc/src/%s ---- */\n%s\n' % (GLUE, read(GLUE)))
+    for g in (GLUE,) + GLUE_AFTER:
+        parts.append('/* ---- kits/post-apoc/src/%s ---- */\n%s\n' % (g, read(g)))
     parts.append(SHIM_TAIL)
     return safe('/* kits/post-apoc bundle (apoc_bundle.py): the engine, the sockets and cultures, %s, the furniture glue. '
                 'GENERATED; edit kits/post-apoc. */\nvar KratorPostApoc = (function () {\n%s})();\n'

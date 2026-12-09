@@ -36,13 +36,9 @@ function xnXPPot(x,y,z,r,c,plant){vPst('xDrumS',x,y,z,r,r*1.4,xC(c));kput('xDisc
  if(plant!==false&&!(typeof xaPlant==='function'&&xaPlant('shrub',x,y+r*1.4,z,r*3)))kput('xLeaf',[x,y+r*1.7,z],null,[r*1.6,r*1.4,r*1.6],xC(xPick(XPAL.leaf)));}
 // a hedge ribbon L long, run along ry's local z (as xnRill runs): until 2026-11-10 it ran across, so the jet allée's and the
 // parterre's 8 m hedges stood 3-4 m out over their neighbours' tiles
-function xnXPHedge(x,y,z,ry,L){const p=loc(x,z,0,0,ry);vB('xHedgeB',p[0],y,p[1],.5,.8,L,ry,xC(XGP.hedge));}   // leaves, not paint (86b, 2026-11-12)
-// a garden palm: the Vale's (xaPlant fits its crown to the lot), else a trunk of drums and seven fronds, the fronds' reach
-// (3 m at full size) shrunk to the crown room as xnTree's leaves are
-function xnXPPalm(x,z,h){if(typeof xaPlant==='function'&&xaPlant('palm',x,0,z,h))return;const k=Math.min(1,xaRoom(x,z)/3),t=xC(0x8a6a48);
- for(let i=0;i<Math.round(h/.5);i++)vPst('xDrumS',x,i*.5,z,.16-.004*i,.5,t.clone().multiplyScalar(rr(.9,1.05)));
- for(let i=0;i<7;i++){const a=i/7*TAU+rr(-.2,.2);kput('xLeaf',[x+Math.cos(a)*1.1*k,h+.1-Math.abs(Math.sin(i))*.2,z+Math.sin(a)*1.1*k],qEuler(.3,-a,.5),[2.2*k,.18,.6*k],xC(xPick([0x3a8a3a,0x4a9a44,0x2f7a34])));}
- vBall('xPaintBall',x,h,z,.3,xC(0x6a4a30));}
+function xnXPHedge(x,y,z,ry,L){const p=loc(x,z,0,0,ry);if(typeof kFloraSocket==='function')kFloraSocket('hedge',p[0],y,p[1],ry||0,{w:.5,d:+L.toFixed(2),h:.8});}
+// a garden palm: the Vale's (xaPlant fits its crown to the lot), else a biome-flora socket
+function xnXPPalm(x,z,h){if(typeof xaPlant==='function'&&xaPlant('palm',x,0,z,h))return;xnSkipRng(Math.round(h/.5)+14);if(typeof kFloraSocket==='function')kFloraSocket('palm',x,0,z,0,{h:+(h||6).toFixed(2)});}
 // a jet: a thin white column and a splash
 function xnXPJet(x,y,z,h){vPst('vTankW',x,y,z,.04,h,xC(0xe8f4f8));for(let k=0;k<4;k++)vBall('vBallW',x+rr(-.2,.2),y+rr(.1,h*.5),z+rr(-.2,.2),rr(.04,.09),xC(0xe8f4f8));}
 // a stone bowl fountain: pedestal, bowl, a small upper bowl, a jet
@@ -126,7 +122,7 @@ xaGardenDef('xa_vault_pavilion','Painted-vault pavilion',function(G,o){reseed(32
  for(const s of[-1,1])for(const z of[-3.4,0]){vB('vPlaster',s*2.8,0,z,1.0,4.6,1.0,0,wash);}
  for(const s of[-1,1]){xnArch('xArchP',s*2.8,0,-1.7,s*Math.PI/2,3.4,4.6,1,wash,{open:true});}xnArch('xArchP',0,0,0,0,5.6,4.6,1,wash,{open:true});xnArch('xArchP',0,0,-3.4,Math.PI,5.6,4.6,.6,wash,{open:true});
  vB('vPlaster',0,4.6,-1.7,6.6,.5,4.4,0,wash);kput('xMosA',[0,4.58,-1.7],qEuler(Math.PI/2,0,0),[5.2,3.2,1],null);xvFr(0,5.1,-1.7,6.8,.5,4.6,0);
- for(const s of[-1,1])xnXPPot(s*2.8,0,3.4,.34,XGP.turq);vnFolk(0,-1.5,2,1);},{h:7});
+ for(const s of[-1,1])xnXPPot(s*2.8,0,3.4,.34,XGP.turq);},{h:7});
 // 12 the bath pool: a five-metre hot pool with a checker floor, three wide steps down on one side, a colonnade of
 // pointed plaster arches on two sides, milky pale water, steam, a bench slab, a cobalt-and-white dashed rim
 xaGardenDef('xa_bath_pool','Bath pool',function(G,o){reseed(32811+(o.v|0));const V=xV(o),c=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash));vnReg('Bath pool',0,0,4.2,6);xnPave(0,0,8,8,0,c,2);
@@ -134,7 +130,7 @@ xaGardenDef('xa_bath_pool','Bath pool',function(G,o){reseed(32811+(o.v|0));const
  for(let k=0;k<3;k++)vB('xCheckerB',-1.2,-.2-k*.36,1.4+k*.4,2.4,.2,.42,0,null);
  xnArcade(-3.3,0,-.3,-Math.PI/2,7.2,4.2,3,'xArchP',wash,.6,{open:true});xnArcade(.3,0,-3.3,Math.PI,7.2,4.2,3,'xArchP',wash,.6,{open:true});
  vB('vStone',3.3,0,-.5,.9,.5,6,0,xC(XGP.cream));for(let k=0;k<8;k++)vBall('vBallW',rr(-2.2,2.2),rr(.15,.6),rr(-2.8,1.6),rr(.2,.45),xC(0xf4f8fa));
- vB('xWaterB',0,-.02,3.5,1.2,.16,1.0,0,xC(XPAL.water));vnFolk(2.4,2.6,2,.8);},{h:6});
+ vB('xWaterB',0,-.02,3.5,1.2,.16,1.0,0,xC(XPAL.water));},{h:6});
 // 13 the gate waterfall: a sandstone gate-building at a terrace edge, water sheeting from a high slot into a round
 // boulder-ringed basin and over a second lip into the rill; a mosaic roundel on its wall. 4 m rise
 xaGardenDef('xa_gate_fall','Gate waterfall (4 m)',function(G,o){reseed(32821+(o.v|0));const V=xV(o),c=xC(xPick(XPAL.stone)),sand=xC(xPick([0xc8a878,0xb8986a,0xd0b080])),R=4;vnReg('Gate waterfall',0,1,4.2,R+8);

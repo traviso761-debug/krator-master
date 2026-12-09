@@ -239,9 +239,6 @@ func build_buildings(town_root: Node3D) -> void:
 	for L_v: Variant in lots:
 		var Lq: Dictionary = L_v
 		city.only_protos[str(Lq.get("kit", default_kit)) + ":" + str(Lq["key"]) + "#" + str(int(Lq.get("v", 0)))] = true
-	if preload_camel_protos:
-		city.only_protos["desert-nomads:camel-pack#0"] = true   # the caravans' camels (es_sim_layer.gd), prepared in the same load
-		city.only_protos["desert-nomads:camel-riding#0"] = true # the raiders' mounts
 	var prog := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
@@ -249,7 +246,7 @@ func build_buildings(town_root: Node3D) -> void:
 			prog[str(L["id"])] = 0.72   # the fired east range: its roofs and upper courses gone
 	var tk := Time.get_ticks_msec()
 	# the kits the lots name (Esper's four; Solta's Dasri alone; Mantis's three with Yuni's; Erehwon's Xanadu/Citadel)
-	var kits_used := {"desert-nomads": true} if preload_camel_protos else {}
+	var kits_used := {}
 	for L_v: Variant in lots:
 		kits_used[str((L_v as Dictionary).get("kit", default_kit))] = true
 	var ordered_kits: Array = kit_order.filter(func(k: String) -> bool: return kits_used.has(k))
@@ -882,6 +879,12 @@ func build_tanks(water_root: Node3D) -> void:
 
 
 # ------------------------------------------------------------------------------------------------------------ colliders
+## a town's hook for a hollow lot: add its wall boxes with add_box.call(centre, size, ry) or its own shapes to body, and
+## return how many (0 = the lot takes the one solid footprint box)
+func _lot_colliders(_L: Dictionary, _add_box: Callable, _body: StaticBody3D) -> int:
+	return 0
+
+
 ## volumetric colliders (godot/CLAUDE.md rule 3: never a one-sided trimesh for walls): a box per building on its footprint,
 ## the gate-houses as two boxes either side of a 4.4 m passage, a box along every wall run (the built 5.4 m, the footing 0.9 m)
 func build_colliders(parent: Node3D) -> void:
@@ -913,6 +916,10 @@ func build_colliders(parent: Node3D) -> void:
 				var off := Vector3((2.2 + side * 0.5) * sgn, 0, 0).rotated(Vector3.UP, ry)
 				add_box.call(Vector3(float(L["x"]), y + h * 0.5, float(L["z"])) + off, Vector3(side, h, d), ry)
 				n += 1
+			continue
+		var own := _lot_colliders(L, add_box, body)
+		if own > 0:
+			n += own   # a hollow building a town collides by its walls (er_town: the caravan stable)
 			continue
 		add_box.call(Vector3(float(L["x"]), y + h * 0.5, float(L["z"])), Vector3(w * 0.92, h, d * 0.92), ry)
 		n += 1

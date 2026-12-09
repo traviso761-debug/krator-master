@@ -3,6 +3,7 @@
   "town": "opal-ford.html"
  },
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "settlements/opal-ford/gen/69p-kcity-bundle.js",
   "settlements/opal-ford/gen/69m-of-tune.js",
   "settlements/opal-ford/gen/86-bio-31b-core-leafset.js",
@@ -13,6 +14,7 @@
   "69p-kcity-bundle.js"
  ],
  "deterministic": [
+  "10-core-modhouse.js",
   "69p-kcity-bundle.js",
   "69m-of-tune.js",
   "10-core-drawn.js",
@@ -39,7 +41,7 @@
   "22-core-water-flow.js",
   "50-core-water-draw.js",
   "51-core-water-kinds.js",
-  "56-core-water-breakup.js"
+  "56-core-water-breakup.js", "89q6a-qb-mod-record.js", "89q6b-qb-mod-parts.js"
  ],
  "interiors": [
   "town"

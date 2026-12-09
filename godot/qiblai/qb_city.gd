@@ -153,6 +153,30 @@ func build(host: Node3D) -> void:
 			_add_pbr_box(oil_root, static_body, "PitchCistern_%d" % di, Vector3(dx - 11.0, dy + 0.9, dz + 10.0), Vector3(6.2, 2.2, 6.2), m_sand)
 			metrics["oil_seeps"] += 1
 
+	# Walking-beam pump & bitumen still between the two derrick rows (ASSETS-NEEDED A)
+	var still_y := float(host.call("height_at", -490.0, -12.0))
+	var pump: Node3D = KratorHeroStationRig.make("qiblai_oilfield_pump_and_still",
+		Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-490.0, still_y, -12.0)))
+	if pump != null:
+		oil_root.add_child(pump)
+
+	# Guild and Order stations (GUILDS-FITS-PROPS-SCOPE.md sections 4 and 8), clear of every lot above by >= 3 m. The spokes
+	# take the Hall's colour order (spoke 3 violet: the Tempest's daughter house; spoke 4 white: the White Lily's house).
+	var wa := TAU * 2.0 / 16.0 + 0.08   # the first great-wheel lot of the rich ring: the wheel works
+	var guild_st := [
+		["xg_prayer_wheel_lathe_rig", Vector3(sin(wa) * 218.0 + cos(wa) * 11.0, 0.0, cos(wa) * 218.0 - sin(wa) * 11.0), wa],
+		["xg_spice_quern_rig", Vector3(17.0, 0.0, 338.0), PI],                                  # beside the north gate market
+		["tempest_archery_butts_and_target_wheel", Vector3(sin(TAU * 3.0 / 8.0) * 200.0, 0.0, cos(TAU * 3.0 / 8.0) * 200.0), TAU * 3.0 / 8.0 + PI],
+		["lily_opium_cake_press", Vector3(14.0, 0.0, -197.0), PI],                             # behind the White house, off the avenue
+	]
+	for gs_v: Variant in guild_st:
+		var gs: Array = gs_v
+		var gp: Vector3 = gs[1]
+		gp.y = float(host.call("height_at", gp.x, gp.z)) - 0.02
+		var grig: Node3D = KratorHeroStationRig.make(str(gs[0]), Transform3D(Basis(Vector3.UP, float(gs[2])), gp))
+		if grig != null:
+			town_root.add_child(grig)
+
 	# 5. Gap-Free World-PBR Interiors (Hall of Decree with 8 Prismarchy Pillar Colors + Pilgrim Hospice)
 	var ibody := StaticBody3D.new()
 	ibody.name = "QiblaiInteriorColliders"
@@ -189,6 +213,21 @@ func build(host: Node3D) -> void:
 		"dado_mat": "teal_tile", "carpet_mat": "crimson_carpet",
 	}, mats)
 	metrics["interiors"] += 1
+
+	# the gilder's scaffold (settlements/xanadu/GOLD-PROPS-SCOPE.md 7.1) against the sanctum's east eaves (the roof slab's edge
+	# at x = w / 2 + 0.925), its platform (8.0 m up) level with the roof's top (h + 0.79) so the gilders step onto the roof to
+	# lay the gilt crown; where the ground stands higher than that its poles are sunk to meet it
+	var gild_top := decree_y + 6.8 + 0.79
+	var gsx := decree_x + 11.0 + 0.925 + 0.06 + 0.92
+	var gsz := decree_z - 4.0
+	var g_min := float(host.call("height_at", gsx, gsz))
+	for o: Vector2 in [Vector2(-1.0, -1.7), Vector2(1.7, -1.7), Vector2(1.7, 1.4), Vector2(-1.0, 1.4)]:
+		g_min = minf(g_min, float(host.call("height_at", gsx + o.x, gsz + o.y)))
+	var gild: Node3D = KratorHeroStationRig.make("xau_gilders_roof_scaffold",
+		Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(gsx, minf(gild_top - 8.0, g_min - 0.02), gsz)))
+	if gild != null:
+		gild.set_meta("roof_top_y", gild_top)
+		town_root.add_child(gild)
 
 	var hospice_x := 128.0
 	var hospice_z := 0.0

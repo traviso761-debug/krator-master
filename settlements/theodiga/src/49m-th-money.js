@@ -3,7 +3,7 @@
    core/simulation's money (77-sim-6-money.js, PLAN-MONEY.md M0 and M1) on Theodiga's economy (src/49-th-econ.js), as the
    isle demo keeps it (settlements/isle-demo/src/47m-isle-money.js, core/region 47m-region-money.js), for one town:
      THE CURRENCY  the qud, the Sultanate's coin; the Izani Talent beside it (the caravans' and the changers'). The qud's
-                   coin and its rate are the owner's (2026-11-16: named the coin, then agreed this proposal): a thin struck gold coin of about a gram,
+                   coin and its rate are the owner's (2026-11-16: named the coin, then agreed this proposal): a struck gold coin of 4 g (the owner, 2026-12-07),
                    twenty to the Talent (0.05, the Kautoan shell's worth, so a day's wage reads alike across the nations)
      THE ACCOUNTS  the town's TREASURY (`treasury:theodiga`), `treasury` quds a person, owning every workplace to start; a
                    WORKPLACE account for every place with a recipe or wares; a HOUSEHOLD account for every home with

@@ -92,9 +92,8 @@ VENDORED = {}
 VENDORED.update({f: os.path.join(ROOT, 'kits', 'scyvoi', 'src', f) for f in ('40-tk-tentkit.js',)})
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['nomad', 'eastabyss', 'generic', 'generic-goods']   # the desert nomads' pieces (Eastern Nomads), the Abyssal for fallbacks, the shared goods
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '39-fauna-bundle.js'}
-BUNDLE_GLOBALS = ('KratorFurniture', 'KratorFauna')
-FAUNA_GROUPS = ['livestock', 'farm', 'abyss', 'hyperjungle', 'wild']   # kits/fauna: goats; camels (dromedary), horses, sheep, cattle; riding lizards, emus; donkeys (wild needs hyperjungle's faHiMix)
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'}
+BUNDLE_GLOBALS = ('KratorFurniture',)
 
 
 # the library pack beside the page (dist/desert-nomads.tex.desert-nomads.js, split under 15 MB a file: the gallery takes no
@@ -113,12 +112,8 @@ def matlib_pack():
 
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
-    sys.path.insert(0, os.path.join(ROOT, 'kits', 'fauna'))
-    import furniture_bundle, fauna_bundle
-    _fc = os.path.join(ROOT, 'kits', 'fauna', 'tex', 'coat.albedo.webp')
-    _ftex = os.path.isfile(_fc) and os.path.getsize(_fc) > 256
-    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES),
-            '39-fauna-bundle.js': fauna_bundle.bundle(FAUNA_GROUPS, tex=_ftex)}
+    import furniture_bundle
+    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
 
 
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)

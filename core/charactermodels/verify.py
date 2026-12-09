@@ -21,6 +21,9 @@ through window._kchar:
   nonhuman     the Lizardman test (tools/nonhuman.py): the head leaves out the hair and the head's skin; the tail's skin
                keeps to its joints under the morphs; in idle, walk and a crouch its points stay out of the legs and above
                the floor and lag behind the hips; the jaw opens
+  robot        Hub 01's worker robot (tools/robot.py), alone and with the loader arms: nothing worn or of the base drawn,
+               the soles on the floor at both height ends, the plates unmoved by weight and muscle, at its bind in the
+               A-pose, the eye slits glowing, walk and dig finite
 The Animation Lab (window._lab) is checked instead for: six figures dressed, each body's short one shorter than its
 neutral one and its tall one taller; a clip plays on all six in step; a review mark is kept; and on the six, the hand
 props (the owner's review, 2026-10-20): the bucket hangs plumb in Carry bucket; Draw from quiver has the arrow on the
@@ -57,7 +60,7 @@ UI_INV = r'''async () => { const out = {};
   return out; }'''
 
 CHECKS = r'''async () => {
-  const K = window._kchar, D = KCHAR_DATA, out = { pieces: [], rest: { worst: 0, at: '' }, feet: [], morph: [], clips: 0, random: true, ranges: [], hide: [], props: [], fold: {}, nonhuman: [] };
+  const K = window._kchar, D = KCHAR_DATA, out = { pieces: [], rest: { worst: 0, at: '' }, feet: [], morph: [], clips: 0, random: true, ranges: [], hide: [], props: [], fold: {}, nonhuman: [], robot: [] };
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   for (const body of Object.keys(D.bodies)) {
     await K.body(body);
@@ -292,6 +295,48 @@ CHECKS = r'''async () => {
         if ((c === 'walk' || c === 'run') && (angMax - angMin) < 0.16) NH.push(body + ' coyote ' + c + ': hock angle barely flexes (' + (angMax - angMin).toFixed(3) + ' rad)');
         if (c === 'ual_crouch' && idleHock > 0 && hMin > idleHock - 0.02) NH.push(body + ' coyote crouch: hock did not coil (' + hMin.toFixed(3) + ' vs ' + idleHock.toFixed(3) + ')');
         if (pawBad || tailBad || snapBad) NH.push(body + ' coyote ' + c + ': ' + pawBad + ' bad paw, ' + tailBad + ' bad tail, ' + snapBad + ' hock snap frames');
+      }
+      await fig.play('idle'); await k2.set(dressed);
+    }
+    // Hub 01's worker robot (tools/robot.py): the frame in place of the body, alone and with the loader arms below. It
+    // draws the base (all of it left out) and its mods, never the clothes or hair; no base part shows; its plates keep
+    // their size under weight and muscle (they follow the joints, not the skin) and its soles stay where the skin's do at
+    // both height ends; it sits at its bind in the A-pose; its eye slits glow; a walk and a dig stay finite
+    if (kit.items.some(it => it.id === 'mod_robot_hub')) {
+      const RB = out.robot;
+      for (const ids of [['mod_robot_hub'], ['mod_robot_hub_ruin', 'mod_arms_loader']]) {
+        const rb = Object.assign(JSON.parse(JSON.stringify(dressed)), { mods: ids }), tag = body + ' ' + ids.join('+');
+        await k2.set(rb); fig.play(null); await new Promise(r => setTimeout(r, 50));
+        if (JSON.stringify(shownKeys()) !== JSON.stringify(keys(rb)) || keys(rb).length !== 1 + ids.length) RB.push(tag + ' shows ' + shownKeys());
+        const sk = skin();
+        if (sk && sk.geometry.index.count) RB.push(tag + ': ' + sk.geometry.index.count / 3 + ' skin triangles drawn');
+        const parts = shown().filter(m => m.userData.part.role === 'base' && m.userData.srcMaterial !== kit.base_material);
+        if (parts.length) RB.push(tag + ': base parts drawn: ' + parts.map(m => m.userData.srcMaterial));
+        const frame = () => shown().filter(m => m.userData.part.key.endsWith('/' + ids[0]));
+        if (!frame().length) { RB.push(tag + ': the frame is not drawn'); continue; }
+        const eyes = frame().filter(m => /robot_hub_eye/.test(m.userData.srcMaterial || m.material.name));
+        if (!eyes.length || !eyes.every(m => m.material.emissive && m.material.emissive.r + m.material.emissive.g + m.material.emissive.b > 0.5)) RB.push(tag + ': the eye slits do not glow');
+        const lowF = () => Math.min(...frame().map(m => { const P = m.geometry.attributes.position.array; let y = 1e9; for (let i = 1; i < P.length; i += 3) y = Math.min(y, P[i]); return y; })) + fig.inner.position.y;
+        const flat = () => frame().map(m => Array.from(m.geometry.attributes.position.array));
+        const sc = fig.scale || 1;
+        rest('robot ' + ids[0]);
+        const f0 = flat();
+        for (const mo of [{ height: -1 }, { height: 1 }]) {
+          await k2.set(Object.assign({}, rb, { morph: mo }));
+          if (Math.abs(lowF() - low()) > 0.012 * sc) RB.push(tag + ' ' + JSON.stringify(mo) + ': the soles at ' + (lowF() - low()).toFixed(3) + ' m from the skin\'s');
+        }
+        await k2.set(Object.assign({}, rb, { morph: { weight: 1, muscle: 1 } }));
+        const f1 = flat();
+        let mv = 0; f0.forEach((a, i) => a.forEach((x, k) => { mv = Math.max(mv, Math.abs(f1[i][k] - x)); }));
+        if (mv > 0.025 * sc) RB.push(tag + ': weight and muscle +1 moved a plate ' + mv.toFixed(3) + ' m');
+        rest('robot heavy ' + ids[0]);
+        await k2.set(rb);
+        for (const c of ['walk', 'dig', 'idle']) {
+          await fig.play(c); for (let k = 0; k < 10; k++) fig.update(0.1);
+          if (nan()) RB.push(tag + ' ' + c + ': NaN');
+        }
+        const mouth = fig.group.getObjectByName('mouth');
+        if (mouth && mouth.visible) RB.push(tag + ': the mouth (ball, teeth, tongue) is drawn inside the helm');
       }
       await fig.play('idle'); await k2.set(dressed);
     }
@@ -734,6 +779,7 @@ async def run(page_path, do_assert, out_dir):
                 fails.append('clips: walk did not move the thigh')
             fails += ['props: ' + m for m in r['props']]
             fails += ['nonhuman: ' + m for m in r['nonhuman']]
+            fails += ['robot: ' + m for m in r.get('robot', [])]
             if not r['random']:
                 fails.append('random: one seed, two strangers')
             if r['ranges']:

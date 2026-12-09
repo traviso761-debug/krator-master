@@ -34,18 +34,19 @@ defBuilding({
     lathe('brick', 0, 0, [[0.92, 0.18], [1.14, 0.18], [1.16, 1.16], [0.92, 1.16]], 18, P('brick'), {});
     lathe('brick', 0, 0, [[0.92, 0.18], [0.92, 1.16]], 18, P('brick'), { inward: true });
     cyl('basalt', 0, 0.16, 0, 0.91, 0.08, P('basaltD'), 16);
-    /* the bone sweep-pole (shaduf): two leaning bone uprights lashed at the fork, a long bone arm, basalt stone at the tail */
+    /* the bone sweep-pole (shaduf): two leaning bone uprights lashed at the fork, a collinear bone arm pivoting right through the fork, basalt stone at the tail */
     for (const s of [-1, 1]) {
-      beam('bones', [s * 0.55 - 1.35, 0.16, -0.9], [s * 0.12 - 1.35, 2.85, -0.6], 0.09, P('boneO'), true, 7);
+      beam('bones', [s * 0.55 - 1.35, 0.16, -0.9], [s * 0.11 - 1.35, 2.86, -0.62], 0.09, P('boneO'), true, 7);
     }
-    ring('rope', -1.35, 2.75, -0.62, 0.19, 0.03, P('reedD'), 0, 0, PI / 2, 12);
-    beam('bones', [-1.35, 2.05, -2.55], [0, 4.45, 0.05], 0.075, P('bone'), true, 7, 0.04);
-    /* basalt counterweight lashed to the tail of the sweep */
-    box('basalt', -1.35, 1.55, -2.48, 0.52, 0.46, 0.44, P('basaltD'), 0.2);
-    beam('rope', [-1.35, 2.02, -2.48], [-1.35, 2.08, -2.48], 0.03, P('reedD'), true, 5);
-    ring('rope', -1.35, 1.82, -2.48, 0.28, 0.025, P('reedD'), 0, PI / 2, 0, 12);
-    /* rope down to the lacquered bucket poised over the shaft */
-    beam('rope', [0, 4.42, 0.05], [0, 1.88, 0.05], 0.016, P('reedD'), true, 5);
+    beam('bronze', [-1.52, 2.78, -0.62], [-1.18, 2.78, -0.62], 0.032, P('bronze'), true, 6);
+    ring('rope', -1.35, 2.78, -0.62, 0.17, 0.032, P('reedD'), 0, 0, PI / 2, 12);
+    beam('bones', [-2.27, 1.83, -1.08], [0, 4.18, 0.05], 0.075, P('bone'), true, 7, 0.04);
+    /* basalt counterweight lashed directly under the tail of the sweep */
+    box('basalt', -2.27, 1.20, -1.08, 0.52, 0.46, 0.44, P('basaltD'), 0.2);
+    beam('rope', [-2.27, 1.66, -1.08], [-2.27, 1.84, -1.08], 0.03, P('reedD'), true, 5);
+    ring('rope', -2.27, 1.43, -1.08, 0.28, 0.025, P('reedD'), 0, PI / 2, 0, 12);
+    /* rope down from the sweep tip to the lacquered bucket poised over the shaft */
+    beam('rope', [0, 4.16, 0.05], [0, 1.88, 0.05], 0.016, P('reedD'), true, 5);
     glBucket(0, 1.22, 0.05);
     FURNISH('generic_storage_jar', 1.75, 0.16, 1.45, 0.4, { setting: 'outdoor' });
     FURNISH('lizardmen_common_jug', 1.35, 0.16, 1.85, -0.6, { setting: 'outdoor' });

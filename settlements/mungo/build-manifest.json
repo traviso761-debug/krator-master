@@ -5,7 +5,7 @@
  ],
  "01-reedkit.html": [
   "virtual",
-  "2cb28ad195cf"
+  "2f970abb1b34"
  ],
  "01b-build-open.html": [
   "mungo",
@@ -141,7 +141,7 @@
  ],
  "45-kit.js": [
   "locus",
-  "7725926b3af8"
+  "e35766d3f6ad"
  ],
  "46-matlib-pack.js": [
   "virtual",
@@ -185,11 +185,11 @@
  ],
  "52-core-tags-vocab.js": [
   "core/tags",
-  "839ed4e54ebb"
+  "081a7b50363c"
  ],
  "53-assets.js": [
   "locus",
-  "0e05b4f6669f"
+  "d37cbffe4385"
  ],
  "53-core-furnish-host.js": [
   "core/furnish",
@@ -293,7 +293,7 @@
  ],
  "65-abyss-50-civic.js": [
   "kits/eastern-abyssal",
-  "f65f9d5dbfd5"
+  "497962edc61f"
  ],
  "65-abyss-60-temple.js": [
   "kits/eastern-abyssal",
@@ -321,11 +321,11 @@
  ],
  "65s-abyss-salvage.js": [
   "kits/abyss-salvage",
-  "61b80d6d0dbb"
+  "5ca86934e2d9"
  ],
  "65t-tabisti-bundle.js": [
   "virtual",
-  "72fb7cc41d5a"
+  "e2ae36ad6ede"
  ],
  "65u-mungo-tabisti.js": [
   "mungo",
@@ -333,11 +333,11 @@
  ],
  "65y-vehicles-bundle.js": [
   "virtual",
-  "9664974f1ebf"
+  "c2c0b899e792"
  ],
  "65z-furniture-bundle.js": [
   "virtual",
-  "fd77f5525f7d"
+  "38162bcdb7c3"
  ],
  "66-locus-furnish.js": [
   "locus",
@@ -461,7 +461,7 @@
  ],
  "77-sim-6-economy.js": [
   "core/simulation",
-  "1ef038eaafea"
+  "4ff41e18195f"
  ],
  "77-sim-6-govern.js": [
   "core/simulation",
@@ -493,7 +493,7 @@
  ],
  "77-sim-6-trade.js": [
   "core/simulation",
-  "62b6a89dd776"
+  "87d6dfed427f"
  ],
  "77-sim-6-transfer.js": [
   "core/simulation",

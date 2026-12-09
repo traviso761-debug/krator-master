@@ -51,8 +51,22 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
  // ---- the main block: battered podium, two stone storeys with stepped cornices, a copper hip roof
  const W=30,D=14,ZC=-7,P=1.4,Y0=P,H1=4.8,H2=4.2,YD=P+.23;   // YD: the floor, flush with the podium's cap band
  vnPlinth('vBatterS',0,0,ZC,(W+.8)/.86,P,(D+.8)/.86,0,stD);
- vnBody('vStone',0,Y0,ZC,W,H1,D,0,st,{t:.45});const c1=vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,2);
- vnBody('vStone',0,c1,ZC,W-.4,H2,D-.4,0,st.clone().multiplyScalar(1.03),{t:.45});const c2=vnCornice('vStone',0,c1+H2,ZC,W-.4,D-.4,0,st,3);
+ // hollow (the rooms of kits/interiors/sets/iziz.js on): the cornice between the storeys is a ring (ring, below), so the ground
+ // rooms' ceiling is the plan's upper floor (6.85), not the cornice's solid slab at 6.2; the front pavilion's bodies start at the
+ // block's face and the face between them is open, so no pavilion wall stands inside the T-plan's rooms (2026-12-08, the
+ // as-built review: the kitchen's and the study's doors ran into the pavilion's walls). Solid, the house is drawn as it was
+ const HOL=!!(VERN.cur&&VERN.cur.hollow);
+ // the cornice as a ring (vnCornice's steps and cap), its inner edge on the wall's inner face (t), with no side `skip` (0 +z, 1 -z)
+ // and an opening of `gap` metres across the middle of its +z side
+ const ring=(x,y,z,w,d,c,steps,t,skip,gap)=>{let yy=y;const lay=(o,h,cc)=>{const tt=o+t,ww=w+2*o,dd=d+2*o;
+   for(const s of[1,-1]){if(skip===(s>0?0:1))continue;const zz=z+s*(dd/2-tt/2);
+    if(s>0&&gap){const g=(ww-gap)/2;for(const e of[-1,1])vB('vStone',x+e*(ww/2-g/2),yy,zz,g,h,tt,0,cc);}else vB('vStone',x,yy,zz,ww,h,tt,0,cc);}
+   const z0=skip===1?z-d/2-o:z-dd/2+tt,z1=skip===0?z+d/2+o:z+dd/2-tt;
+   for(const s of[-1,1])vB('vStone',x+s*(ww/2-tt/2),yy,(z0+z1)/2,tt,h,z1-z0,0,cc);};
+  for(let k=0;k<steps;k++){lay(.18+.22*k,.32,c);yy+=.32;}lay(.05,.26,c&&c.clone().multiplyScalar(1.08));return yy+.26;};
+ const PW=11,PD=8,PZ=.4,PF=PZ+PD/2;
+ const B1=vnBody('vStone',0,Y0,ZC,W,H1,D,0,st,{t:.45});const c1=HOL?ring(0,Y0+H1,ZC,W,D,st,2,.45,-1,PW-.9):vnCornice('vStone',0,Y0+H1,ZC,W,D,0,st,2);
+ const B2=vnBody('vStone',0,c1,ZC,W-.4,H2,D-.4,0,st.clone().multiplyScalar(1.03),{t:.45});const c2=vnCornice('vStone',0,c1+H2,ZC,W-.4,D-.4,0,st,3);
  vnHipRoof('vHipCu',0,c2,ZC,W-.4,D-.4,3.4,0,cu,1.2);
  const FZ=ZC+D/2;   // front face of the main block (z = 0)
  for(const s of[-1,1]){for(const x of[7.4,10.4,13.3]){vnWin(s*x,Y0+1.2,FZ,0,1.3,2.3,'lit','vStone',st);vnWin(s*x,c1+.9,FZ-.2,0,1.2,2.0,'lit','vStone',st);}
@@ -63,10 +77,16 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
  // the east side door onto the service yard, steps down the podium
  vnDoor(W/2,YD,-10,Math.PI/2,1.4,2.8,'vStone',st,leaf,false);vfSteps(W/2+.5+1.19,0,-10,Math.PI/2,2.0,YD,7,'vStone',stD);
  // ---- the front pavilion: three storeys (each a touch taller than the block's, so the cornices never share a plane), a drum and a copper dome
- const PW=11,PD=8,PZ=.4,PF=PZ+PD/2;
  vnPlinth('vBatterS',0,0,1.79,(PW+.8)/.86,P,7,0,stD);
- vnBody('vStone',0,Y0,PZ,PW,H1+.08,PD,0,st,{t:.45});const p1=vnCornice('vStone',0,Y0+H1+.08,PZ,PW,PD,0,st,2);
- vnBody('vStone',0,p1,PZ,PW-.3,H2,PD-.3,0,st.clone().multiplyScalar(1.03),{t:.42});const p2=vnCornice('vStone',0,p1+H2,PZ,PW-.3,PD-.3,0,st,2);
+ let p1;
+ if(HOL){   // the two planned storeys of the pavilion from the block's face out, the faces between them open, its cornice a U
+  const P1=vnBody('vStone',0,Y0,PF/2,PW,H1+.08,PF,0,st,{t:.45});p1=ring(0,Y0+H1+.08,PF/2,PW,PF,st,2,.45,1,0);
+  const Z2=FZ-.2,F2=PF-.15,P2=vnBody('vStone',0,p1,(Z2+F2)/2,PW-.3,H2,F2-Z2,0,st.clone().multiplyScalar(1.03),{t:.42});
+  B1.ops.push({face:0,u:0,w:PW-.9,y0:0,y1:B1.h,door:true});P1.ops.push({face:1,u:0,w:PW-.9,y0:0,y1:P1.h,door:true});
+  B2.ops.push({face:0,u:0,w:PW-.3-.84,y0:0,y1:B2.h,door:true});P2.ops.push({face:1,u:0,w:PW-.3-.84,y0:0,y1:P2.h,door:true});}
+ else{vnBody('vStone',0,Y0,PZ,PW,H1+.08,PD,0,st,{t:.45});p1=vnCornice('vStone',0,Y0+H1+.08,PZ,PW,PD,0,st,2);
+  vnBody('vStone',0,p1,PZ,PW-.3,H2,PD-.3,0,st.clone().multiplyScalar(1.03),{t:.42});}
+ const p2=vnCornice('vStone',0,p1+H2,PZ,PW-.3,PD-.3,0,st,2);
  vnBody('vStone',0,p2,PZ,PW-.6,3.8,PD-.6,0,st.clone().multiplyScalar(1.06),{t:.4});const p3=vnCornice('vStone',0,p2+3.8,PZ,PW-.6,PD-.6,0,st,3);
  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*((PW-.6)/2-.7),z=PZ+sz*((PD-.6)/2-.7);vB('vStone',x,p3,z,1.4,1.0,1.4,0,st);kput('vPyrCu',[x,p3+1.0,z],null,[1.7,1.2,1.7],cu);}
  vPst('vPostS',0,p3,PZ,3.0,1.7,st);vB('vStone',0,p3+1.7,PZ,6.6,.3,6.6,0,stD);for(let k=0;k<12;k++){const a=k/12*TAU;vnPlate(Math.cos(a)*3.0,p3+.5,PZ+Math.sin(a)*3.0,.5,.8,.2,-a+Math.PI/2);}
@@ -93,7 +113,7 @@ function buildVernGovernorPalace(G,o){reseed(8001+(o.v|0));const st=vC(vPick(VPA
   vnPlanter(s*18.9,0,-3,1.0,3.4,0,wood);}
  {const lx=-15.5,lz=12.6;vnBody('vStone',lx,0,lz,4.0,3.0,3.6,0,st,{t:.32});vnCornice('vStone',lx,3.0,lz,4.0,3.6,0,st,1);kput('vPyrCu',[lx,3.5,lz],null,[4.6,1.6,4.2],cu);
   vnDoor(lx+2.0,0,lz,Math.PI/2,1.0,2.2,'vStone',st,trim,false);vnWin(lx,1.2,lz+1.8,0,.9,1.0,'lit','vStone',st);vnWin(lx,1.2,lz-1.8,Math.PI,.9,1.0,'glass','vStone',st);}
- vnFolk(0,10,5,3.2);vnFolk(0,ZF+.8,2,.4);}
+ }
 
 // ---------------------------------------------------------------- the guard tower and barracks: a square stone tower of three storeys with a crenellated roof platform and a beacon, a two-storey barrack block beside it
 function buildVernGuardTower(G,o){reseed(8011+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),pl=vC(vPick(VPAL.sand)),cu=vC(0xffffff),iron=vC(0x2e2a26),org=vC(0xe07a2a),leaf=vC(0x5a3a24);
@@ -135,7 +155,7 @@ function buildVernGuardTower(G,o){reseed(8011+(o.v|0));const st=vC(vPick(VPAL.st
  vnPaving(-1,.02,6.4,22,6.0,0,stD,40);
  vgSpearRack(-11.6,6.2,Math.PI/2,6,wood);vgSpearRack(11.8,5.4,Math.PI/2,5,wood);vnWaterButt(11.6,0,8.6,.48,1.1);vnCrate(-11.4,0,9.0,.9,.2,wood);vnBarrel(-10.3,0,9.2,.42,1.0,wood);
  for(const x of[-2.6,8.8])vnLampPost(x,0,8.6,3.6);
- vfFormation(3.2,7.2,2,3,0);vnFolk(-6.5,7.6,2,1.4);}
+ vfFormation(3.2,7.2,2,3,0);}
 
 // ---------------------------------------------------------------- the watch house: a two-storey city-watch post, stone below and timber-framed plaster above, a copper pyramid roof, a lantern, a notice board, an alarm bell
 function buildVernWatchHouse(G,o){reseed(8021+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),pl=vC(vPick(VPAL.sand)),cu=vC(0xffffff),iron=vC(0x2e2a26);
@@ -155,7 +175,7 @@ function buildVernWatchHouse(G,o){reseed(8021+(o.v|0));const st=vC(vPick(VPAL.st
  // the lantern on its post at the corner, the alarm bell on a bracket, a bench along the east wall
  vnLampPost(-4.2,0,3.4,3.6);
  {const bx=W/2+.05,by=c1+H2-.4,bz=FZ-.6;vBeam([bx,by,bz],[bx+.7,by,bz],.06,iron,'vIron');vBq('vBall',bx+.62,by-.32,bz,.24,.3,.24,null,vC(0x7a6a2a));vPst('vRope',bx+.62,Y0+1.6,bz,.015,by-.6-(Y0+1.6),vC(0xa89878));}
- vB('vWood',W/2+.38,0,ZC-.6,.45,.45,2.0,0,wood);vnFolk(.6,FZ+1.3,2,.7);}
+ vB('vWood',W/2+.38,0,ZC-.6,.45,.45,2.0,0,wood);}
 
 // ---------------------------------------------------------------- the toll house: at the trailhead, a toll window and counter facing the road on its +x side under a canopy, a covered bench, a stone strongroom, the toll bar
 function buildVernTollHouse(G,o){reseed(8031+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),trim=vC(vPick(VPAL.trim)),pl=vC(vPick(VPAL.adobe)),cu=vC(0xffffff),iron=vC(0x2e2a26),cream=vC(0xf0e6cc);
@@ -188,7 +208,7 @@ function buildVernTollHouse(G,o){reseed(8031+(o.v|0));const st=vC(vPick(VPAL.sto
   for(let k=0;k<5;k++){const t=(k+.5)/5*L;kput('vWood',[px-t*Math.sin(a),py+t*Math.cos(a),pz],qEuler(0,0,a),[.16,L/5+.01,.16],k%2?cream:vC(0xe07a2a));}
   kput('vWood',[px+.35*Math.sin(a),py-.35*Math.cos(a),pz],qEuler(0,0,a),[.14,.7,.14],wood);vB('vStone',px+.12,py-.95,pz,.36,.4,.4,0,stD);}
  vnLampPost(6.3,0,-3.6,3.4);vnBarrel(-4.6,0,3.9,.4,1.0,wood);vnCrate(-5.6,0,3.6,.8,.2,wood);
- vnFolk(EX+1.4,-.4,1,.3);vnFolk(-1,4.3,2,.5);}
+ }
 
 // ---------------------------------------------------------------- the palisade: ONE modular segment, o.len metres (default 6) along local x, every part inside x = ±len/2
 // Sharpened stakes on a low stone footing, two rails and raking braces behind (-z); +z is the outer face. The stake pitch
@@ -297,7 +317,7 @@ function buildVernRestStop(G,o){reseed(8071+(o.v|0));const wood=vC(vPick(VPAL.wo
   for(const s of[-1,1]){vPst('vPost',s*4.8,0,z1,.07,y1+.05,wood);vBeam([s*4.8,y1,z1],[s*5.6,0,5.6],.025,vC(0xa89878),'vRope');vB('vWood',s*5.6,0,5.6,.12,.25,.12,0,wood);}
   for(let k=0;k<5;k++)vB('vIron',-4.8+k*2.4,y0-.05,FZ+.08,.1,.1,.16,0,vC(0x2e2a26));}
  vfHitch(-5.8,4.4,5.0,0,wood);vnSacks(-2.6,0,2.4,4);kput('vThatchB',[-7.6,.35,2.2],qEuler(0,.3,0),[1.4,.7,1.0],vC(vPick(VPAL.thatch)));for(let k=0;k<3;k++)vPst('vClayPot',2.4+k*.5,0,1.1,.2,.6,vC(vPick([0x9a5a38,0xb87a4a])));
- vnPaving(0,.02,1.6,10,3.4,0,fl,14);vnFolk(-1,2.8,3,1.6);}
+ vnPaving(0,.02,1.6,10,3.4,0,fl,14);}
 // variant 1: the platform built out on the cliff edge (+z is the drop)
 function vfRestStopCliff(o,wood,trim,org,rock,rockD,rockL,fl){const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),sh=vC(vPick([0x8a6a4a,0x7a5a3e,0x9a7a56]));
  vnReg('Rest stop (cliff platform)',0,0,9.5,6,{type:['infrastructure'],part:'cliff platform'});
@@ -321,7 +341,7 @@ function vfRestStopCliff(o,wood,trim,org,rock,rockD,rockL,fl){const st=vC(vPick(
  vfHitch(2.4,-2.4,7.0,0,wood);
  {for(const x of[.4,5.8])for(const z of[1.8,4.6])vPst('vPost',x,0,z,.08,2.8,wood);for(const z of[1.8,4.6])vB('vWood',3.1,2.7,z,5.6,.14,.14,0,wood);
   kput('vClothB',[3.1,2.95,3.2],vQ(0,-.08,0),[6.0,.05,3.4],org);vB('vStone',3.1,0,4.75,5.4,.45,.5,0,rockL);vB('vWood',3.1,0,3.2,1.6,.75,.9,0,wood);}
- vnBarrel(-1.6,0,1.2,.4,.95,wood);vnSacks(-1.0,0,-.4,3);vnFolk(2.6,.6,3,1.6);}
+ vnBarrel(-1.6,0,1.2,.4,.95,wood);vnSacks(-1.0,0,-.4,3);}
 
 VERN.def({key:'vern_governor_palace',name:"Governor's House",family:'civic',tags:{type:['civic','single-family dwelling'],wealth:'civic',lit:true},w:42,d:36,h:24,build:buildVernGovernorPalace});
 VERN.def({key:'vern_guard_tower',name:'Guard tower and barracks',family:'civic',tags:{type:['military','civic'],wealth:'civic',lit:true},w:26,d:20,h:19,build:buildVernGuardTower});

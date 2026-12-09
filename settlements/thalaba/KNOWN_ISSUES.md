@@ -69,3 +69,9 @@
   the Great Caravan's phase. The turn needs all three tunes re-phased together and the caravan's starting stop chosen: proposed
   as its own piece of work. This page already runs the expedition in the southern summer (302-57).
 - [ ] **Not yet:** the Godot export, the gallery.
+- [ ] **`thalaba-laid` counts 5 Dalab pieces against an expected 3** (found by the map session's edit 51 verify, 2026-12-07; only
+  Thalaba's ground fragment changed there). Likely the 12-06 Dalab revamp added pieces and the assert's expected count was not
+  updated. Any verify asserting a fixed piece count from a kit may be stale the same way (Dalab's other users; Ys's copies of
+  the Highlands kit).
+- [ ] **The page is at 16.50 MB** (its build passes: its own cap is higher than 16 MB): it takes a kit's `src/` whole, so shared
+  growth reaches it (`settlements/beacon/KNOWN_ISSUES.md`).
