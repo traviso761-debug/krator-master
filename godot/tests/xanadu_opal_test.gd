@@ -80,6 +80,10 @@ func _picks(fl: Node, region: RefCounted, c: Vector2, r: float, n: int, seed: in
 
 
 func _audit(fl: Node) -> void:
+	# xanadu_open builds its flora only on the drawn world: run with '--' --drawn (PowerShell drops an unquoted --)
+	if fl == null:
+		ok("the drawn world's flora is built (run with '--' --drawn --no-grass)", false, "no flora node: were the arguments passed?")
+		return
 	var region: RefCounted = scene.get("region")
 	var st: Dictionary = fl.get("opal_stats")
 	ok("the Opal library read", not st.is_empty() and XaOpal.loaded(), str(st))
