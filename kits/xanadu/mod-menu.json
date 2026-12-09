@@ -1,5 +1,5 @@
 {
-  "about": "The modular houses' seed menu for Godot (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9). n: the entries v = 0..n-1 of each modular def, packed as <key>#v (tools/kit_pack.py) with their rooms (tools/kit_rooms.py --xa-mod). options: the town options packed as their own entries, <key>~<tag>#v (tag: frame, trade, 'small', joined by '+', in that order; XMODCITY.menuTag), each option_n of them. A lot whose options are not listed here is written with the plain key and menuApprox (XMODCITY.lotPick): Godot draws the plain house. MC3 lists the lake towns' combinations.",
+  "about": "The modular houses' seed menu for Godot (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9). n: the entries v = 0..n-1 of each modular def, packed as <key>#v (tools/kit_pack.py) with their rooms (tools/kit_rooms.py --xa-mod). options: the town options packed as their own entries, <key>~<tag>#v (tag: frame, trade, 'small', joined by '+', in that order; XMODCITY.menuTag), each option_n of them. A lot whose options are not listed here is written with the plain key and menuApprox (XMODCITY.lotPick): Godot draws the plain house. MC3 lists the lake towns' combinations. The Atitlan stone houses (xa_atl_<wealth>, extra/88ob-88od, ATITLAN.md) list their party-wall frames (row: wall to wall, end: a lane on the east, step, free) and their slope forms on the row and end frames (drop: cellar, one, one-tall, two, two-tall; n 4 seeds each), packed as <key>~<frame>+<drop>#v; the plan picks the form whose take (atitlan-lots.json DROPS) holds the lot's measured drop. xa_atl_wall is the retaining wall, one piece a length, height and finish (<key>~<len>m+<hgt>m+<fin>#0). An option's n is its own count.",
   "n": 24,
   "option_n": 8,
   "options": {
@@ -155,6 +155,335 @@
         "trade": "weaver"
       }
     ],
-    "xa_mod_rich": []
+    "xa_mod_rich": [],
+    "xa_atl_poor": [
+      {
+        "frame": "row"
+      },
+      {
+        "frame": "end"
+      },
+      {
+        "frame": "row",
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "two-tall",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_atl_middle": [
+      {
+        "frame": "row"
+      },
+      {
+        "frame": "end"
+      },
+      {
+        "frame": "step"
+      },
+      {
+        "frame": "row",
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "two-tall",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_atl_rich": [
+      {
+        "frame": "row"
+      },
+      {
+        "frame": "end"
+      },
+      {
+        "frame": "step"
+      },
+      {
+        "frame": "free"
+      },
+      {
+        "frame": "row",
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "frame": "row",
+        "drop": "two-tall",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "cellar",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "one",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "one-tall",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "two",
+        "n": 4
+      },
+      {
+        "frame": "end",
+        "drop": "two-tall",
+        "n": 4
+      }
+    ],
+    "xa_atl_wall": [
+      {
+        "len": 2,
+        "hgt": 1,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 2,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 3,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 4,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 1,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 2,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 3,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 4,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 1,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 2,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 3,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 4,
+        "fin": "rubble",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 1,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 2,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 3,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 2,
+        "hgt": 4,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 1,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 2,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 3,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 4,
+        "hgt": 4,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 1,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 2,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 3,
+        "fin": "render",
+        "n": 1
+      },
+      {
+        "len": 8,
+        "hgt": 4,
+        "fin": "render",
+        "n": 1
+      }
+    ]
   }
 }

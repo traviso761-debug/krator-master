@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.964,
+    0.982
+   ],
+   "seam_before": [
+    0.971,
+    1.063
+   ],
+   "source_size": [
+    1024,
+    512
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/rays-green",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   8,
+   4
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "rays-green.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe rays, palette favelag), procedural",
+  "licence": "generated for this project",
+  "sha1": "da996f5a15138ac32f6afb7ea0064fcd6e74ee59"
+ }
+}

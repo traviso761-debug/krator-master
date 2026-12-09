@@ -268,7 +268,10 @@ function roomCheck(r){const F=[],y0=r.y,top=r.y+r.h,S=samplesOf(r);
     if(E.s===2)F.push(Object.assign({kind:'door',sub:'onto unclaimed',y:R2(y0),text:'the way out '+d.id+' ("'+d.to+'") comes out in enclosed space no room claims (under '+what(u)+', '+R2(u.t)+' m up)'},o));}}});
  // the pieces
  const P=A.pieces(r.id);out.pieces=P?P.length:null;
- if(P)P.forEach(p=>{const lift=Math.max(0,p.y-y0),h=cast(p.x,p.y+.25,p.z,0,-1,0,lift+.25+.45,ALL);
+ /* a ray down a shared edge of two floor boxes misses both (a piece centred on the seam of Xanadu Atitlan's floor rows, 2026-12-09):
+    a miss is tried again 2 cm round the piece before it is a void */
+ if(P)P.forEach(p=>{const lift=Math.max(0,p.y-y0),dn=(x,z)=>cast(x,p.y+.25,z,0,-1,0,lift+.25+.45,ALL),
+   h=dn(p.x,p.z)||[[.02,0],[-.02,0],[0,.02],[0,-.02]].reduce((a,[u,v])=>a||dn(p.x+u,p.z+v),null);
   if(!h)F.push({kind:'piece',sub:'over a void',x:p.x,y:p.y,z:p.z,key:p.key,text:p.key+' stands over no drawn floor (nothing within '+R2(lift+.7)+' m under it)'});
   else if(!r.outdoor&&!inRoom(r,p.x,p.z)&&!r.P.some(([qx,qz])=>Math.hypot(qx-p.x,qz-p.z)<.3)){const ins=[[.25,0],[-.25,0],[0,.25],[0,-.25]].some(([a,b])=>inRoom(r,p.x+a,p.z+b));
    if(!ins)F.push({kind:'piece',sub:'outside its room',x:p.x,y:p.y,z:p.z,key:p.key,text:p.key+' stands outside its room\'s outline'});}});

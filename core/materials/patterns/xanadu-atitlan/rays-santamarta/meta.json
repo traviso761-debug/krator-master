@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.948,
+    0.97
+   ],
+   "seam_before": [
+    0.999,
+    0.978
+   ],
+   "source_size": [
+    1024,
+    512
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/rays-santamarta",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   8,
+   4
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "rays-santamarta.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe rays, palette favela), procedural",
+  "licence": "generated for this project",
+  "sha1": "7dd752fcf0fbd4c73954b97b633f581b3b2fbf69"
+ }
+}
