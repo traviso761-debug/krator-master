@@ -311,6 +311,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **The Yuni frontier's four families into both forks' palettes** (2026-12-09; `kits/yuni/PLAN-FRONTIER.md` section 0): move basalt,
+  rammed, turf and felt from `kits/yuni/src/06-yf-families.js` into `settlements/yuni/src/05-palette.js` and Locus's fork (`PAL`, `FAMMAT`),
+  add their library sets to both `materials.json` and run `tools/textures/pack.py`, then drop `06-yf-families.js` from `yunikit.FRONTIER`.
+  Changes the Yuni, Locus, Mungo and Verge pages.
 - **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
   2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws
   the helper made (as `kits/xanadu/src/72-xa-helpers.js` `xnSkipRng` does) so the builder's stream stays as it was. The

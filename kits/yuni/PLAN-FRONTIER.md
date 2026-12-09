@@ -2,8 +2,8 @@
 
 A frontier tier of Yuni modular houses for the tectonic SE basin: the Loom-Chasms rift basin (`biomes/loom-chasms`), the
 Slabfields (`biomes/slabfields`) and the Siphon Pits (`biomes/siphon-pits`). Yuni-referenced, but ramshackle and built from
-what the basin gives. A second spec on `core/modhouse` (`YFMOD`) beside `YMOD` (`PLAN-MODULAR-HOUSES.md`). This is a plan
-only: no source, page or baseline changes until a step is taken (section 8). The owner's working copy of this plan is the doc
+what the basin gives. A second spec on `core/modhouse` (`YFMOD`) beside `YMOD` (`PLAN-MODULAR-HOUSES.md`). Steps F0 to F4 are built (2026-12-09);
+section 0 says where the build differs from the plan below. The owner's working copy of this plan is the doc
 "Yuni frontier homesteads: modular kit proposal" (https://claude.ai/artifact/6byJxr4YK4iTF8XPSAV6ww).
 
 **The owner's decisions (2026-12-09).** The basin is all three regions. Timber is a few stands of introduced trees and
@@ -13,6 +13,25 @@ Yuni modular-house engine. Ancient salvage is scarce (the basin was an afterthou
 The four new palette families are approved. Glass is a rich-only import; gut panes and shutters everywhere else. The biome
 pages do not bundle the Yuni kit: their farms stay stand-ins. Failing houses stand on abandoned sites and, now and then, on
 struggling farms.
+
+## 0. As built (2026-12-09)
+
+F0 to F4 are done: `src/59f-yu-frontier-record.js`, `59g-yu-frontier-parts.js`, `59h-yu-frontier-houses.js`, `06-yf-families.js`;
+`dist/yuni-frontier.html` (`build.py --frontier`), which `verify.py --assert` passes; `tests/test-frontier.js` (10,000 seeds),
+`test-frontier-interiors.js`, `test-frontier-draw.js`; `core/hamlet/ext/23-hamlet-yuni-frontier.js` and its test. Where it differs:
+
+- **The families are on the frontier page only.** `06-yf-families.js` adds basalt, rammed, turf and felt to `FAMMAT` and their colours
+  to `PAL` when absent, with procedural fallbacks (rock, adobe, thatch, cloth). Putting them in both forks' palettes and
+  `materials.json` changes the Yuni, Locus, Mungo and Verge pages, so it rides with the next all-builds rebuild (TODO.md).
+- **Slot keys** are `<cell>.<edge>.<storey>.<n>` for openings, `<cell>.wall`, `<cell>.roof`, `<cell>.top.<n>`, `ann.<n>`,
+  `yard.wall`, `yard.gate`, `yard.pen` and `dress.<n>`.
+- **59 parts**, not 50: tuff walls, the parabolic door and gate, the oculus, the vault, the bellcote, trencadis and the wavy
+  parapet were added for the civic records. `59g` draws its own parts; it does not reuse `59n`.
+- **Patched wear** is a `patch` dress piece over the wall, not a mismatched wall part.
+- **The pen** stands only with the longhouse, corbel, claim and tower-house frames.
+- **F4 is a new opt-in row** (`KHAMLET.CULTURES.yuni_frontier`, ext/23), not a change to ext/21: ext/21 stays the colonists' town
+  row and its page (the Cradle station) does not change. The row's `frontier` table names each focus's occupant, the variant that
+  draws it and the site; a lot draws the same house build after build because each variant's seed is fixed (`seedFor(base, v)`).
 
 ## 1. The idea
 

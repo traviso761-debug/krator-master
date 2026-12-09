@@ -2080,6 +2080,10 @@
    "bytes": 1013574,
    "sha256": "3dae599ff2fb368751deb45c8c8a8f41ce4844363817ac4fd0ffba415c259d68"
   },
+  "kits/yuni/dist/yuni-frontier.html": {
+   "bytes": 550136,
+   "sha256": "d1d6bbf9a87f5e8c9143cf536948595796cb737886c922b992ff9665da5517e5"
+  },
   "kits/yuni/dist/yuni.html": {
    "bytes": 752776,
    "sha256": "881886de1762c64b5a9a4fb8d9e1ebb9f394e29d713fc805147bad01e382b14d"

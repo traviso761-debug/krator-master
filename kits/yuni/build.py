@@ -94,6 +94,26 @@ if __name__ == '__main__' and '--chapters' in sys.argv:
                 fh.write(prev_mf)
     sys.exit(0)
 
+# THE FRONTIER HOMESTEADS (PLAN-FRONTIER.md; 2026-12-09): python3 build.py --frontier writes dist/yuni-frontier.html, the YFMOD
+# records (src/59f-59h) drawn through Yuni's engine, with the four new families (src/06-yf-families.js). Only these assets are laid
+# out; the kit's own and the modular town houses are not on this page, so no other page changes.
+FRONTIER_CONFIG = dict(CONFIG, YS_BUILD='yuni-frontier', YS_LIM=120, YS_FAM_ORDER=['frontier'],
+                       YS_FAM_NAME={'frontier': 'Frontier homesteads of the SE basin', 'furn': "The Order's furniture (FURN)"})
+FRONTIER_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — Frontier Homesteads', '__LOADING__': 'Laying out the frontier homesteads…'})
+
+if __name__ == '__main__' and '--frontier' in sys.argv:
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    sheetbuild.build(HERE, 'yuni-frontier', FRONTIER_CONFIG, FRONTIER_HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FRONTIER), CORE_MODULES,
+                     core_files=WALK_FILES, pack_key='yuni', shell_extra=['30-ys-world.js'])
+    if os.path.isfile(mf):   # the kit's sheet keeps build-manifest.json; this page's is build-manifest-frontier.json
+        with open(os.path.join(HERE, 'build-manifest-frontier.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
+
 if __name__ == '__main__':
     sheetbuild.build(HERE, 'yuni', CONFIG, HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FILES + yunikit.MOD), CORE_MODULES, core_files=WALK_FILES,
                      pack_key='yuni', shell_extra=['30-ys-world.js'])
