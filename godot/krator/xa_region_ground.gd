@@ -1415,13 +1415,14 @@ func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 ## hostels on a level cut into the east abutment at the dam's crest, beside its east end. Cut only (minf): a floor at `y`
 ## (the crest: the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) over u TH_TERRACE_U0..U1 (u east
 ## of the axis, the page's +x, the town's side) and w TH_TERRACE_W0..W1, eased back into the ground over TH_TERRACE_EASE
-## past its edges (no sheer cut: under 3 m/m, xanadu_dam_test). Its near edge reaches into the
+## past its edges (no sheer cut: under 3 m/m where it changed the ground, xanadu_dam_test). Its near edge reaches into the
 ## canyon's wall past the dam's end (|u| 224), so the crest's east end opens onto it at grade.
 const TH_TERRACE_U0 := 205.0
 const TH_TERRACE_U1 := 450.0
 const TH_TERRACE_W0 := -60.0
 const TH_TERRACE_W1 := 120.0
-const TH_TERRACE_EASE := 150.0
+const TH_TERRACE_EASE := 400.0       # one ease all round (an ease that varied with the ground's height cut a point further out
+                                      # and left a nearer one: a 5 m/m step); the 1:20 abutment stands up to 440 m over the crest; 350 left 3.23 m/m on a 2.69 slope
 
 
 func set_theodiga_terrace(y: float) -> Dictionary:
@@ -1452,9 +1453,9 @@ func terrace_h(x: float, z: float, h: float) -> float:
 	var du := maxf(maxf(TH_TERRACE_U0 - q.x, q.x - TH_TERRACE_U1), 0.0)
 	var dw := maxf(maxf(TH_TERRACE_W0 - q.y, q.y - TH_TERRACE_W1), 0.0)
 	var dist := Vector2(du, dw).length()
+	var y: float = terrace["y"]
 	if dist >= TH_TERRACE_EASE:
 		return h
-	var y: float = terrace["y"]
 	return minf(h, lerpf(y, maxf(h, y), smoothstep(0.0, TH_TERRACE_EASE, dist)))
 
 

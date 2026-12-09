@@ -13,7 +13,7 @@ so there are fewer storeys.
 | The clergy's levels: floors, partitions, shell, roofs, stairs | `bake_arc.py` → `godot/data/theodiga/theodiga-arc.json` | `godot/xanadu/xa_theodiga.gd`, beside the ruin, at scale 1 |
 | Their furniture (6,673 pieces, 164 kinds) | the same bake (`AI.furnishPlan`, culture xanadu) | `XaFurnish.draw` with its own subset pack `godot/data/theodiga/props` |
 | The ground over the east bench, in the dam frame (4 m, int16 dm) | `godot/tools/theodiga_town_ground.gd` → `godot/data/theodiga/town-ground.json/.bin` | read by the bake and the drawer |
-| Today's town (405 lots, 3,673 people) on the east bench | `lay_town.js` → `godot/data/theodiga/town-laid.json` (`src/40-th-town.js` unchanged, set down at (1140, 40) turned −30°) | `godot/xanadu/xa_theodiga_town.gd` (on `esper/es_town.gd`: the scrap Xanadu set and Qiblai through `KratorMultikitCity`), mounted by `xa_theodiga_mount.gd` |
+| Today's town (423 lots, 3,941 people on the 1:20 ground) on the east bench | `lay_town.js` → `godot/data/theodiga/town-laid.json` (`src/40-th-town.js` unchanged, set down at (1260, −40) turned −35° on the 1:20 ground) | `godot/xanadu/xa_theodiga_town.gd` (on `esper/es_town.gd`: the scrap Xanadu set and Qiblai through `KratorMultikitCity`), mounted by `xa_theodiga_mount.gd` |
 
 **The town.** The page's `TH_TOWN.make` runs in its own frame on the bench's ground, fed through a rigid placement, so the
 page's design (the kora, the quarters, the farms beyond it) is kept whole and every lot stands on the drawn ground. The
