@@ -1272,7 +1272,7 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 			var sm := pt.get("material") as ShaderMaterial
 			if sm == null:
 				continue
-			if sm.shader == KratorBiome.BARK and bool(sm.get_shader_parameter("has_tex")) and not bark_of.has(sm):
+			if sm.shader == KratorBiome.BARK and (sm.get_shader_parameter("has_tex") == true) and not bark_of.has(sm):
 				var atex := sm.get_shader_parameter("albedo_tex") as Texture2D
 				if atex != null and atex.get_width() < atex.get_height():
 					if sp_idx in [1, 3, 4, 5, 9, 18, 19, 29, 31, 33, 34]:
@@ -1289,7 +1289,7 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 						bark_of[sm] = "bark4_rib"
 					elif sp_idx in [7, 16, 17]:
 						bark_of[sm] = "bark5"
-			elif KratorKmat.is_lib(sm.shader) and bool(sm.get_shader_parameter("has_albedo")) and not bark_of.has(sm):
+			elif KratorKmat.is_lib(sm.shader) and (sm.get_shader_parameter("has_albedo") == true) and not bark_of.has(sm):
 				if sp_idx == 4 or pkey.begins_with("ug|xa_box"):
 					bark_of[sm] = "std:cushion"
 				elif sp_idx == 24:
@@ -1300,14 +1300,14 @@ static func _discover_slots(p_protos: Dictionary) -> Dictionary:
 					bark_of[sm] = "std:bark6"
 				elif pkey.begins_with("ug|xa_boulder"):
 					bark_of[sm] = "std:rock"
-			elif sm.shader == KratorBiome.FOLIAGE and bool(sm.get_shader_parameter("has_tex")) and not card_of.has(sm):
+			elif sm.shader == KratorBiome.FOLIAGE and (sm.get_shader_parameter("has_tex") == true) and not card_of.has(sm):
 				var at := float(sm.get_shader_parameter("alpha_test"))
 				var swa := float(sm.get_shader_parameter("sway_a"))
 				var atex_c := sm.get_shader_parameter("albedo_tex") as Texture2D
 				var cw := atex_c.get_width() if atex_c != null else 0
 				if sp_idx == 2 and absf(at - 0.40) < 0.004:
 					card_of[sm] = "lotus"
-				elif sp_idx in [2, 34] and not bool(sm.get_shader_parameter("use_an")) and absf(at - 0.42) < 0.004 and cw == 512:
+				elif sp_idx in [2, 34] and not (sm.get_shader_parameter("use_an") == true) and absf(at - 0.42) < 0.004 and cw == 512:
 					card_of[sm] = "hang"
 				elif sp_idx == 32 and absf(at - 0.40) < 0.004:
 					card_of[sm] = "bloom"
