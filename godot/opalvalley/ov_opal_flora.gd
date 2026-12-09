@@ -958,6 +958,9 @@ static func _tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 	if cache.has(key):
 		return cache[key]
 	if not FileAccess.file_exists(path):
+		# (a library set not in this checkout: Git LFS's `git lfs pull --include="core/materials/library/<set>/*"`); the
+		# material goes untextured with its has_ flag false, never unset (xa_flora's slot pass read an unset flag as null)
+		push_warning("ov_opal_flora: no texture %s" % path)
 		cache[key] = null
 		return null
 	var t := KratorCook.texture_file(path, role)
@@ -984,18 +987,18 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		sm.set_shader_parameter("silk_back_k", silk_back)
 		sm.set_shader_parameter("flip_v", false)
 		var at := _tex(albedo_p, "albedo", tex_cache)
+		sm.set_shader_parameter("has_tex", at != null)
 		if at != null:
 			sm.set_shader_parameter("albedo_tex", at)
-			sm.set_shader_parameter("has_tex", true)
 		var nt := _tex(norm_p, "normal", tex_cache)
+		sm.set_shader_parameter("has_normal", nt != null)
 		if nt != null:
 			sm.set_shader_parameter("normal_tex", nt)
-			sm.set_shader_parameter("has_normal", true)
 			sm.set_shader_parameter("normal_scale", n_scale)
 		var rt := _tex(rough_p, "data", tex_cache)
+		sm.set_shader_parameter("has_rough", rt != null)
 		if rt != null:
 			sm.set_shader_parameter("rough_tex", rt)
-			sm.set_shader_parameter("has_rough", true)
 			sm.set_shader_parameter("rough_lift", r_lift)
 		return sm
 
@@ -1013,9 +1016,9 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		sm.set_shader_parameter("sway_c", 0.0)
 		sm.set_shader_parameter("sway_w", Vector3(0.0, 0.11, 0.0))
 		var at := _tex(albedo_p, "albedo", tex_cache)
+		sm.set_shader_parameter("has_tex", at != null)
 		if at != null:
 			sm.set_shader_parameter("albedo_tex", at)
-			sm.set_shader_parameter("has_tex", true)
 		return sm
 
 	mats["bark_opal_matrix"] = make_bark.call(lib_dir + "rock.opal.matrix/albedo.jpg", lib_dir + "rock.opal.matrix/normal.jpg", lib_dir + "rock.opal.matrix/roughness.png",
