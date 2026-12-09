@@ -17,7 +17,7 @@ const BIN := 16.0
 ## bin of a house (its yard, the open ground between a row's podiums and the next street), off its lot and the ways, takes the
 ## kit's yard and orchard trees (XPLANT) at GARDEN_KEEP and its flowers, on the town's terraced slopes up to GARDEN_SL (the wild
 ## placer stops trees at 0.75: Weaver's flanks are 0.76-1.0 and stood bare)
-const GARDEN_KEEP := 0.5
+const GARDEN_KEEP := 0.8
 const GARDEN_SL := 1.05
 const GARDEN_FLOWERS := 0.55
 var _town_cells: Dictionary = {}

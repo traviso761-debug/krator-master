@@ -335,7 +335,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
 /* THE TURN (the owner, 2026-12-08: "more chaotic"): every court house turned off its street's square by up to XL.TURN radians (a
    seeded draw by its lot id, KRAND), kept only where the turned box still clears every standing footprint (core/city's exact
    overlap, SL.pen, with XL.TURN_GAP between) and every street (SL.streetHit); else half the turn, else square. Its plot turns with it */
-XL.TURN=.14;XL.TURN_GAP=.3;XL.ROW_REACH=14;
+XL.TURN=.14;XL.TURN_GAP=.3;XL.ROW_REACH=14;XL.GAP_MAX=50;XL.TRACK_W=2.4;
 function xlTurn(seed,k,tune){const SL=k.SL,live=k.plan().lots.filter(l=>l.died==null&&l.bo),I=(k.KSPACE||KSPACE).create({cell:40});
  live.forEach(l=>I.insert(l,l.bo.c[0],l.bo.c[1],Math.hypot(l.bo.hw,l.bo.hd)));
  const box=(l,ry)=>{const f=[Math.sin(ry),Math.cos(ry)],u=[f[1],-f[0]];return{c:l.bo.c,u,v:[-u[1],u[0]],hw:l.bo.hw,hd:l.bo.hd};};
@@ -463,6 +463,14 @@ XL.CUT=.35;XL.CUT_MAX=2.4;XL._bcount={};XL._probing=null;
 function xlCutLots(key,place){const S=XL.SPECS[key];if(!S||!S.layout.own)return;
  for(const P of place){if(P.kind!=='house'||/^xa_atl_/.test(P.key)||!P.o||P.o.y==null||!(P.drop>0))continue;
   const c=+Math.min(XL.CUT_MAX,P.drop*XL.CUT).toFixed(2);if(c<.2)continue;P.o.y=+(P.o.y-c).toFixed(3);P.drop=+(P.drop-c).toFixed(2);P.cut=c;}}
+/* how many separate pieces a town's streets fall into (ways touching within half their widths and 4 m): its cuts may not raise it */
+function xlWayParts(ways){const pts=[],par=ways.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+ ways.forEach((w,wi)=>{for(let i=0;i<w.pts.length;i++){const a=w.pts[i],b=w.pts[Math.min(i+1,w.pts.length-1)],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));
+  for(let k=0;k<n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,wi]);}});
+ const G=new Map(),C=24,key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C);for(const p of pts){const k=key(p[0],p[1]);if(!G.has(k))G.set(k,[]);G.get(k).push(p);}
+ for(const p of pts){const cx=Math.floor(p[0]/C),cz=Math.floor(p[1]/C);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const L=G.get((cx+dx)+','+(cz+dz));if(!L)continue;
+  for(const q of L){if(q[2]===p[2]||f(q[2])===f(p[2]))continue;if(Math.hypot(q[0]-p[0],q[1]-p[1])<(ways[p[2]].w+ways[q[2]].w)/2+4)par[f(q[2])]=f(p[2]);}}}
+ return new Set(ways.map((_,i)=>f(i))).size;}
 function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);
  /* the regular blocks' probe (layout.fixedBlocks under 1): the town once with no regular block, its houses counted by block, before
     this run (a run inside a run spoiled the outer's plan) */
@@ -506,12 +514,31 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
     the census lets the farthest blocks go whole (2026-12-08), and a row on through them was a street across the grass */
  const stand=(KCITY.lib.KSPACE||KSPACE).create({cell:40});for(const p of place)if(!p.water&&p.kind!=='stall')stand.insert(p,p.x,p.z,Math.hypot(p.bo.hw,p.bo.hd));
  const lined=(x,z)=>stand.query(x,z,XL.ROW_REACH+30).some(p=>Math.hypot(p.x-x,p.z-z)-Math.hypot(p.bo.hw,p.bo.hd)<XL.ROW_REACH);
- const ways=[];for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);
-  if(/^row \d+$/.test(w.tag||'')){const on=pts.map(p=>lined(p[0],p[1])),a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;pts=pts.slice(Math.max(0,a-1),Math.min(pts.length,b+2));if(pts.length<2)continue;
-}
-  /* an Atitlan town's terrace stair trimmed to its lined reach (it climbed on past the town's top rows) */
-  if(S.layout.atitlan&&/^the terrace stair/.test(w.tag||'')){const on=pts.map(p=>lined(p[0],p[1])),a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;pts=pts.slice(a,Math.min(pts.length,b+2));if(pts.length<2)continue;}
-  ways.push({cls:w.cls,w:w.w,tag:w.tag,pts,closed:w.closed});}
+ /* THE STREETS ONLY WHERE THE TOWN IS (the owner, 2026-12-09: "we shouldn't have long stretches of street with no buildings"):
+    a row, a bench lane, a terrace stair and the shore road run only as far as the buildings and fields that line them (XL.ROW_REACH
+    m from one), and a stretch inside one longer than XL.GAP_MAX with nothing beside it is cut out, each cut kept only if it leaves
+    the town's streets as joined as they were (xlWayParts: a house is never cut off from the market) */
+ const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z);};
+ const fieldAt=(x,z)=>(T.fields||[]).some(f=>f.poly&&(xlInPoly([x,z],f.poly)||f.poly.some((p,i)=>segD(x,z,p,f.poly[(i+1)%f.poly.length])<XL.ROW_REACH+6)));
+ const lin=(x,z)=>lined(x,z)||fieldAt(x,z);
+ const trimTag=tg=>/^row \d+$/.test(tg)||/^the lane on bench/.test(tg)||/^the terrace stair/.test(tg)||tg==='the shore road';
+ const W=[],gaps=[];
+ for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);const tg=w.tag||'';
+  if(trimTag(tg)&&!w.closed){let on=pts.map(p=>lin(p[0],p[1]));const a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;
+   const s0=a,s1=b+1;pts=pts.slice(s0,s1);on=on.slice(s0,s1);if(pts.length<2)continue;
+   const wi=W.length;let k=0;while(k<on.length){if(on[k]){k++;continue;}let e=k;while(e<on.length&&!on[e])e++;
+    let len=0;for(let q=Math.max(1,k);q<=Math.min(on.length-1,e);q++)len+=Math.hypot(pts[q][0]-pts[q-1][0],pts[q][1]-pts[q-1][1]);
+    if(k>0&&e<on.length&&len>XL.GAP_MAX)gaps.push({wi,k,e,len});k=e;}}
+  W.push({cls:w.cls,w:w.w,tag:w.tag,pts,closed:w.closed});}
+ /* a stretch whose cut would split the town (a stair across the empty belt to the bench fields) stays as a footpath: XL.TRACK_W wide,
+    a lane, its tag "(track)" */
+ const cut=new Set(),parts=(track)=>{const out=[];W.forEach((w,wi)=>{const g=gaps.filter(g=>g.wi===wi&&(cut.has(g)||track)).sort((p,q)=>p.k-q.k);
+   if(!g.length){out.push(w);return;}let s=0;for(const c of g){const pts=w.pts.slice(s,c.k+1);if(pts.length>=2)out.push(Object.assign({},w,{pts}));s=c.e-1;
+    if(!cut.has(c)){const tp=w.pts.slice(c.k,c.e);if(tp.length>=2)out.push(Object.assign({},w,{pts:tp,w:Math.min(w.w,XL.TRACK_W),cls:'lane',tag:(w.tag||'')+' (track)'}));s=c.e-1;}}
+   const pts=w.pts.slice(Math.max(0,s));if(pts.length>=2)out.push(Object.assign({},w,{pts}));});return out;};
+ const base=xlWayParts(parts());
+ for(const g of gaps.slice().sort((p,q)=>q.len-p.len)){cut.add(g);if(xlWayParts(parts())>base)cut.delete(g);}
+ const ways=parts(true);
  const houses=place.filter(p=>p.kind==='house'),byQuarter={},wealth={poor:0,middle:0,rich:0};
  for(const q of S.quarters)byQuarter[q.id]=[0,T.quarterTarget?T.quarterTarget[q.id]:0];
  for(const h of houses){if(byQuarter[h.quarter])byQuarter[h.quarter][0]++;wealth[h.wealth]++;}
