@@ -79,11 +79,13 @@ function xlPools(S){const W=xlWealth(S),a=S.andean,P={},F=S.layout.fixed==null?X
  return P;}
 /* maxSlope: core/city's steepest lot, 0.3 unless the town's layout sets its own (layout.maxSlope: Insens-Bēring's steeper wall on the
    re-run's model, 2026-11-24) */
-const xlTune=(half,ms)=>({cell:2.5,rasterHalf:half,maxSlope:ms==null?.3:ms,exact:true,
+/* md: the stance's largest drop under a lot (9 m; an Atitlan town 12 m: its houses step down in their own walls, the plinth
+   only under what their slope forms do not take, Weaver's 40-degree flanks, 2026-12-09) */
+const xlTune=(half,ms,md)=>({cell:2.5,rasterHalf:half,maxSlope:ms==null?.3:ms,exact:true,
  width:{avenue:10,main:8,side:5.5,alley:3,highway:10,lane:4.5},lot:{side:1.6,setback:1.4,rear:3,inset:1,step:3},
  classes:{rich:[['xa_rich_a',0]],middle:[['xa_mid_a',0],['xa_mid_c',0]],poor:[['xa_poor_c',0]]},fallback:{rich:'middle',middle:'poor',poor:null},
  civic:[],civicSpacing:120,voidMax:40,voidIters:0,voidBatch:0,sideSpacing:48,sideMax:200,alleyFrac:.25,blindMax:90,interiorDepth:9,interiorRounds:0,
- avenueSnap:60,ringGap:8,verge:7,wall:{},plazaArt:{},mapHalf:half,stance:'high',stanceOpt:{maxDrop:9}});
+ avenueSnap:60,ringGap:8,verge:7,wall:{},plazaArt:{},mapHalf:half,stance:'high',stanceOpt:{maxDrop:md==null?9:md}});
 // a page point at (x, d): d metres inland of the waterline at x
 const xlAt=(key,x,d)=>[x,xlShoreZ(key,x)-d];
 // a block between two contours (dA < dB inland) from x0 to x1, inset from its streets, in the level's frame
@@ -302,7 +304,12 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
      const gapR=Math.min(...Lay.rows.slice(1).map((r,i)=>r-Lay.rows[i])),dMax=Math.max(12,gapR-12),fit=([kk])=>{const D=xlDims(kk,0);return D&&D.d<=dMax&&D.w<=22;};
      const X2=X.filter(fit);
      pools[q.id]=A;pools[q.id+':x']=X2.length?X2:X;gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
-    for(const b of blocks)if(pools[b.quarter+':x']&&KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0)<fb)b.kind=b.quarter+':x';}
+    /* only on gentle ground (layout.fixedGrade: the block's median gradient, 0.45): a fixed house 13-16 m deep on Weaver's
+       40-degree flanks falls 12-16 m, past the stance's drop, and its block stood near empty (2026-12-09) */
+    const grade=b=>{const xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]),g=[];for(let x=Math.min(...xs);x<=Math.max(...xs);x+=8)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=8)
+      if(KCITY.lib.pointInPoly?KCITY.lib.pointInPoly([x,z],b.poly):true)g.push(Math.hypot(L.h(x+2,z)-L.h(x-2,z),L.h(x,z+2)-L.h(x,z-2))/4);g.sort((a,c)=>a-c);return g.length?g[g.length>>1]:1;};
+    const gMax=S.layout.fixedGrade==null?.45:S.layout.fixedGrade;
+    for(const b of blocks)if(pools[b.quarter+':x']&&grade(b)<gMax&&KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0)<fb)b.kind=b.quarter+':x';}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
    T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,S.layout.atitlan&&XL.ATL?XL.ATL_COURTS:{},{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
    /* the census: each quarter kept to its households, the farthest from the landing let go first */
@@ -447,7 +454,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  let T=null,best=null,marginQ={};
  for(let attempt=0;attempt<4;attempt++){
  T={key,seed:XL.seed(key),L,civic:[],blocks:[],fields:xlFields(key),marginQ:Object.assign({},marginQ)};
- const C=KCITY.create({name:'xanadu-lake:'+key,tune:xlTune(Math.ceil(Math.max(Lay.half+260,G.stream?G.stream.x+220:0,(Lay.rows[Lay.rows.length-1]+400)))/10*10,Lay.maxSlope),seed:T.seed,ground:{h:L.h},kit:{dims:xlDims},
+ const C=KCITY.create({name:'xanadu-lake:'+key,tune:xlTune(Math.ceil(Math.max(Lay.half+260,G.stream?G.stream.x+220:0,(Lay.rows[Lay.rows.length-1]+400)))/10*10,Lay.maxSlope,Lay.atitlan&&XL.ATL?12:null),seed:T.seed,ground:{h:L.h},kit:{dims:xlDims},
   rand:'krand',index:{order:'insertion'},steps:xlSteps(key,T)});
  T.C=C;T.plan=C.run();
  const got={};for(const l of T.plan.lots){if(l.died!=null||l.civic||!l.court)continue;const b=T.blocks.find(b=>b.id===l.court);if(b)got[b.quarter]=(got[b.quarter]||0)+1;}
