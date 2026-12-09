@@ -69,7 +69,7 @@ if (args.includes('--search')) {
    --search-census (the laid census against the page's quarters) chose x 1140, z 40, turn -30: 3,673 people, every quarter
    within test-th-town.js's 35% of the page's (the salvagers 915, the shortest: the gully). The bench holds about 9% fewer
    than the page's rim plateau (4,019). */
-let PLACE = {x: 1260, z: 200, ry: -60 * Math.PI / 180};   /* --search-census on the ground with the foot at -720.9 (xs01 a2c7b7dff, 2026-12-09); (1140, 40, -30) before */
+let PLACE = {x: 1260, z: -40, ry: -35 * Math.PI / 180};   /* --search-census on the 1:20 ground with the crest terrace cut (xs01 5b8eae4d6, 2026-12-09); (1260, 200, -60) on 1:30 with the foot at -720.9, (1140, 40, -30) before */
 /* --search-census: lay the town at each placement near the land search's best and keep the one whose census is nearest the
    page's quarters (src/40-th-town.js's design: test-th-town.js WANT) */
 if (args.includes('--search-census')) {

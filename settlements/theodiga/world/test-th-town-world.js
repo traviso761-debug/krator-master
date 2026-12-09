@@ -2,7 +2,7 @@
    godot/data/theodiga/town-laid.json, src/40-th-town.js set down on the east bench). Each check with a negative (tools/ktest.js):
    no two buildings overlap; none stands on a street; none on ground steeper than core/city's 0.22 under its box, none in
    the reservoir or off the sampled ground; every quarter within 35% of the page's people (test-th-town.js WANT) and the town
-   3,400 to 4,500 (the bench holds about 9% fewer than the page's rim: a gully crosses the salvagers' quarter); the farms
+   3,400 to 4,500 (the page's rim held 4,019; the bench holds fewer as its gullies fall: 3,941 on the 1:20 ground); the farms
    beyond the kora with their fields; the same twice (the bake reruns to the same bytes). Run lay_town.js first. */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
