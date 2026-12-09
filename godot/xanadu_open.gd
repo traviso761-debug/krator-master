@@ -599,6 +599,8 @@ func _process(dt: float) -> void:
 	last["us_region"] = Time.get_ticks_usec() - u1
 	_update_air(dt)
 	_wind_water()
+	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
+	XaDam.update_town(anchor, cam.global_position)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -678,6 +680,23 @@ func _next_batch_job() -> void:
 	var nxt := _batch_i + 1
 	if region != null and nxt < _batch_jobs.size():
 		var j: Dictionary = (_batch_jobs[nxt] as Dictionary).duplicate(true)
+		# "dam_frame": true: eye, at and walk_pos in Theodiga's dam frame (metres from the dam's foot at its axis, +z down the
+		# Alph: settlements/theodiga/world, its levels and its town), turned into the scene frame (the anchor's frame is the scene's)
+		var dw: Node3D = anchor.get_node_or_null("TheodigaDam") if anchor != null else null
+		if bool(j.get("dam_frame", false)) and dw != null:
+			var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var q: Array = j[key]
+					var s3: Vector3 = dx * Vector3(float(q[0]), float(q[1]), float(q[2]))
+					j[key] = [s3.x, s3.y, s3.z]
+			if j.has("walk_pos"):
+				var w2: Array = j["walk_pos"]
+				var s2: Vector3 = dx * Vector3(float(w2[0]), 0.0, float(w2[1]))
+				j["walk_pos"] = [s2.x, s2.z]
+			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
+			if dw.has_meta("town_mount"):
+				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():

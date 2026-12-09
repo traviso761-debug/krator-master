@@ -24,7 +24,7 @@ var TH_ARC_SHELL=(function(){
  function inside(x,y,z,pad){pad=pad==null?0:pad;if(!BOX){BOX=[];for(const id in units()){const u=UNITS[id],O=TH_ARC.outline(u),xs=O.map(q=>q[0]),zs=O.map(q=>q[1]);
     BOX.push([Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs),u.y0-SLAB,u.y0+u.n*u.h,u.shape==='arc'?u:null]);}}
   for(const b of BOX){if(y<b[4]-pad||y>b[5]+pad||x<b[0]-pad||x>b[1]+pad||z<b[2]-pad||z>b[3]+pad)continue;
-   if(b[6]){const zc=-140*(1-Math.pow(x/320,2));if(z<zc+b[6].za-pad||z>zc+Math.max(...(b[6].zbs||[b[6].zb]))+pad)continue;}
+   if(b[6]){const zc=TH_ARC.zc(x);if(z<zc+b[6].za-pad||z>zc+Math.max(...(b[6].zbs||[b[6].zb]))+pad)continue;}
    return true;}
   return false;}
  const area=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1];}return a/2;};

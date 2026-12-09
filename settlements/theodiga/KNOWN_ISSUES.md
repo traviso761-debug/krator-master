@@ -32,3 +32,22 @@ Constraints met fixing the dam (keep them in step when the plan changes):
   light-tunnel slots `boxD`, which KRUINS catches; the cultural domes at H+12).
 - Remove dressing without moving the stream: mark `KIT.items[name].length` before the call, filter after, decrement `tcur()`
   (77-dam.js).
+
+## The Godot port (the Xanadu sphere; `claude/theodiga-port-ee8ddd`, 2026-12-08; `world/README.md`)
+
+- [ ] **The crest terrace is not cut yet.** The owner's A+ ruling puts Gate Square, the Warden's House and the hostels on a
+  terrace at crest level, cut into the east abutment. For now they stand with the rest of the town on the east bench, about
+  560 m over the foot. The terrace (a `TH_TERRACE_*` carve, cut only, u +230..+450) is xs01's ground and waits on its answer.
+- [ ] **No way down from the bench yet**: the switchbacks, the cliff stair and the hoist to the crest are not built.
+- [ ] **The salvage yards and silt fields on the gorge floor** are not laid. The town's salvage and silt heads stand on the
+  bench's edge.
+- [ ] **The town table's seat for Theodiga** (`towns.json` `s4zvgepuru`: x -104000, z -10000, seat -601.65) lies under the
+  reservoir. The mount measures from the laid town's centre instead; the entry's owner (the sphere's towns table) should
+  move its x, z and seat to the bench.
+- [ ] **The town is about 9% short of the page's**: 3,673 people against 4,019, with salvage at 915 of 1,250. A gully crosses
+  the bench where the salvagers' quarter falls. Every quarter is within 35% (`world/test-th-town-world.js`).
+- [ ] `godot/krator/xa_region_ground.gd` (xs01's file) still names the retired stand-in `godot/data/theodiga-dam` in a comment.
+- Fixed here, and the same bug could be elsewhere (see the godot-worldbuilding pitfalls, section 36):
+  - A town kit pack linked without its `.glb.json` drew 405 of 405 lots as massing boxes.
+  - Variants missing from the pack fell to massing in `es_town` subclasses.
+  - A test that held the main thread while a worker built the town deadlocked.

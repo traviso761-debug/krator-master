@@ -1146,7 +1146,7 @@
     "kits/ancients/targets/tethis/8az1-tethis-water.js": "71166db22bf373ee1961ac580cd0ccece2887553c1326ca530fa2d6ac9171d5b",
     "kits/ancients/targets/tethis/91z-views.js": "b772b3954271ff34c2e03429cd3e33e24d2ec897fc548125b096a3b0e6a5f3c1",
     "kits/ancients/targets/tethis/test-tethis.js": "646021461ddf512ad49804b57f8bec678e4352594c76aa488db1b3f9b2d504e7",
-    "kits/ancients/targets/theodiga-today/89z-rows.js": "3e5d88c576fe201159dee491b2ec6de946870248b275b2c3afb009958efa9af7",
+    "kits/ancients/targets/theodiga-today/89z-rows.js": "c22af09d9b20de7dae536a794196a5ea845f66471c99069f82bd7f8ef4a9f04f",
     "kits/ancients/targets/theodiga-today/91z-views.js": "7fa2f1e3d03cc1f86f79d67c5c1729092b12b60e4e26ad0f34c0028eae7d7a4b",
     "kits/ancients/targets/theodiga/77a-theodiga-dome-plan.js": "fa05207538504406946d62999a2246877816d03f98dff0b93e857e527ed4bd59",
     "kits/ancients/targets/theodiga/77c-theodiga-water.js": "5ec4fe721ae0dcbc5354865a73aff137c282ae093a2c59a2d3f72401498ccc71",
@@ -1183,7 +1183,8 @@
     "kits/tents/tents_bundle.py": "f5134fbb3955697e4fe0b7751472efd64a20397276d56fd6a39f0ae6b3831858",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "biomes/catch/src": "34bfb62e51dcdd0c64f60f266ed3d78b5a58b63a26b9a87e5b808816fd3784ff",

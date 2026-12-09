@@ -1553,12 +1553,12 @@
    "sha256": "b4a0744868b9882391abe734d979779fb1f4209ad558b0dcba702ea5249cd2e6"
   },
   "kits/ancients/dist/theodiga-today.html": {
-   "bytes": 4521726,
-   "sha256": "85cb92650367bf89d8688a3d6d92efe2e945fd21771e4f62839f2e67aa381d32"
+   "bytes": 4523006,
+   "sha256": "c0853c3abd7a472f49a1d698239be7ec8b5424c4a6abd2525a1b0f0b7616bcae"
   },
   "kits/ancients/dist/theodiga.html": {
-   "bytes": 591765,
-   "sha256": "3b405b0d9291669b128327e0a43cbc28765daa278812098d074c253296c989fe"
+   "bytes": 592212,
+   "sha256": "19ec241c97ceb3c1f0d813909aa7f97868774d5172f8d963944fb6c57e21359a"
   },
   "kits/ancients/dist/trigon.html": {
    "bytes": 570872,
