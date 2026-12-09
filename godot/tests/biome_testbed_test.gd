@@ -13,7 +13,7 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
 	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong", "opalvalley",
+	"firebliss", "galvanic", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong", "opalvalley",
 	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
 ]
 
@@ -420,7 +420,49 @@ func _check_testbed_scene_and_ecology() -> void:
 				str(airless_ok), str(no_emissive_fog),
 			])
 
-	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
+	# 5g. Galvanic ("The Rift Battery") stations (`strand`, `deep`, `gossan`):
+	#     Verifies 5-stage <= 3.2 m electro-trophic flora, geochemical water & landmarks, Ochre Wader hexapod fauna,
+	#     0 marine cathode towers & 0 iron-hat battery items on upland `gossan`, and STRICTLY 0 emissive materials (`noGlow`)!
+	for gv_sid: String in ["strand", "deep", "gossan"]:
+		var ok_gv := bool(tb.call("load_station", "galvanic", gv_sid))
+		var gv_p: Node3D = tb.get("gv_station_pass")
+		var gs: Dictionary = gv_p.get("last_stats") if gv_p != null else {}
+		var gstg: Dictionary = gs.get("stages", {})
+		var all5_gv := (
+			int(gstg.get("seedling", 0)) > 0
+			and int(gstg.get("sapling", 0)) > 0
+			and int(gstg.get("juvenile", 0)) > 0
+			and int(gstg.get("mature", 0)) > 0
+			and int(gstg.get("veteran", 0)) > 0
+		)
+		var ct := int(gs.get("cathode_towers", -1))
+		var marine_ok := (ct == 0) if gv_sid == "gossan" else (ct > 0)
+		var hat_ok := int(gs.get("iron_hat_battery_items", -1)) == 0
+		var stature_ok := float(gs.get("max_stature_m", 99.0)) > 0.2 and float(gs.get("max_stature_m", 99.0)) <= 3.2
+		var wr_gv: Node3D = tb.get("world_root")
+		var emissive_cnt := _count_emissive_materials(wr_gv) + _count_emissive_materials(gv_p)
+		var sky_g: Node3D = tb.get("sky")
+		var env_g: Environment = sky_g.get("env") if sky_g != null else null
+		var fog_no_glow := env_g == null or env_g.volumetric_fog_emission_energy == 0.0
+		ok("galvanic/%s populates 5-stage <=3.2m electro-flora, water/landmarks, hexapod fauna & strictly 0 emissive materials (noGlow)" % gv_sid,
+			ok_gv
+			and all5_gv
+			and stature_ok
+			and marine_ok
+			and hat_ok
+			and int(gs.get("items_dressed", 0)) >= 30
+			and int(gs.get("water_surfaces", 0)) >= 5
+			and int(gs.get("landmarks_built", 0)) >= 2
+			and int(gs.get("fauna_total", 0)) >= 11
+			and emissive_cnt == 0
+			and fog_no_glow,
+			"stages=%s, max_h=%.2fm, cathode_towers=%d, hat_items=%d, items=%d, water=%d, lm=%d, fauna=%d, emissive_mats=%d" % [
+				str(gstg), float(gs.get("max_stature_m", 0.0)), ct, int(gs.get("iron_hat_battery_items", -1)),
+				int(gs.get("items_dressed", 0)), int(gs.get("water_surfaces", 0)), int(gs.get("landmarks_built", 0)),
+				int(gs.get("fauna_total", 0)), emissive_cnt,
+			])
+
+	# 6. Smoke-load default station of every remaining biome to guarantee 21/21 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):
@@ -432,3 +474,41 @@ func _check_testbed_scene_and_ecology() -> void:
 		"%d / %d loaded with ground" % [loaded_all, REQUIRED_BIOMES.size()])
 
 	tb.queue_free()
+
+
+static func _is_mat_emissive(m: Material) -> bool:
+	if m == null:
+		return false
+	if m is StandardMaterial3D:
+		var sm := m as StandardMaterial3D
+		return sm.emission_enabled and sm.emission_energy_multiplier > 0.001 and (sm.emission.r + sm.emission.g + sm.emission.b > 0.003)
+	if m is ShaderMaterial:
+		var shm := m as ShaderMaterial
+		if shm.shader != null and (shm.shader.code.contains("EMISSION =") or shm.shader.code.contains("EMISSION=") or shm.shader.code.contains("EMISSION +=")):
+			var ee: Variant = shm.get_shader_parameter("emit_energy")
+			if ee != null and float(ee) > 0.001:
+				return true
+			var eg: Variant = shm.get_shader_parameter("emissive_gain")
+			if eg != null and float(eg) > 0.001:
+				return true
+			if ee == null and eg == null and not shm.shader.resource_path.ends_with("bark.gdshader") and not shm.shader.resource_path.ends_with("foliage.gdshader"):
+				return true
+	return false
+
+
+static func _count_emissive_materials(n: Node) -> int:
+	if n == null:
+		return 0
+	var cnt := 0
+	if n is GeometryInstance3D and (n as Node3D).visible:
+		var gi := n as GeometryInstance3D
+		if _is_mat_emissive(gi.material_override):
+			cnt += 1
+		elif gi.material_override == null and n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			var msh := (n as MeshInstance3D).mesh
+			for si in msh.get_surface_count():
+				if _is_mat_emissive(msh.surface_get_material(si)):
+					cnt += 1
+	for ch: Node in n.get_children():
+		cnt += _count_emissive_materials(ch)
+	return cnt

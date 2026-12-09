@@ -24,6 +24,7 @@ const GhStationLookScript := preload("res://godshearth/gh_station_look.gd")
 const RfStationLookScript := preload("res://rift/rf_station_look.gd")
 const RrStationLookScript := preload("res://riftrim/rr_station_look.gd")
 const MvgRegionLookScript := preload("res://mountain_volcano_glacier/mvg_region_look.gd")
+const GvStationLookScript := preload("res://galvanic/gv_station_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -50,6 +51,7 @@ var gh_station_pass: Node3D = null
 var rf_station_pass: Node3D = null
 var rr_station_pass: Node3D = null
 var mvg_region_pass: Node3D = null
+var gv_station_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -310,6 +312,10 @@ func _setup_passes() -> void:
 	mvg_region_pass = MvgRegionLookScript.new()
 	mvg_region_pass.name = "MvgRegionLookPass"
 	add_child(mvg_region_pass)
+
+	gv_station_pass = GvStationLookScript.new()
+	gv_station_pass.name = "GvStationLookPass"
+	add_child(gv_station_pass)
 
 
 func _setup_ui() -> void:
@@ -584,6 +590,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = mvg_cam["eye"]
 			tgt_v = mvg_cam["target"]
 			used_curated = true
+	elif current_biome_id == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+		var gv_cam := GvStationLookScript.curated_hero_override(current_station_id, sampler)
+		if gv_cam.has("eye") and gv_cam.has("target"):
+			eye_v = gv_cam["eye"]
+			tgt_v = gv_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -662,6 +674,16 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			mvg_region_pass.call("clear_pass")
+	if gv_station_pass != null:
+		if current_biome_id == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+			var gvst: Dictionary = gv_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("gv_station_look (%s): dressed %d buckets, %d items, %d water, %d landmarks (%d colonies, %d clusters, %d fauna)" % [
+				current_station_id, int(gvst.get("buckets_dressed", 0)), int(gvst.get("items_dressed", 0)),
+				int(gvst.get("water_surfaces", 0)), int(gvst.get("landmarks_built", 0)),
+				int(gvst.get("arch_colonies", 0)), int(gvst.get("clusters", 0)), int(gvst.get("fauna_total", 0))
+			])
+		else:
+			gv_station_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1777,6 +1799,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(RrStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0":
 		pois.append_array(MvgRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	elif current_biome_id == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+		pois.append_array(GvStationLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -2005,6 +2029,8 @@ func _apply_exported_flora_visibility() -> void:
 		rr_station_pass.visible = exported_flora_visible
 	if mvg_region_pass != null and current_biome_id in ["godthrone", "copperglacier", "firebliss"]:
 		mvg_region_pass.visible = exported_flora_visible
+	if gv_station_pass != null and current_biome_id == "galvanic":
+		gv_station_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2118,7 +2144,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {

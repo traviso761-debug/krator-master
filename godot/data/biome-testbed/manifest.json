@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-08T20:59:20",
-  "biome_count": 20,
-  "station_count": 95,
+  "generated": "2026-12-09T02:59:15",
+  "biome_count": 21,
+  "station_count": 98,
   "biomes": [
     {
       "id": "batteredisle",
@@ -2920,6 +2920,232 @@
             "errors": 0,
             "hazards": 38
           }
+        }
+      ]
+    },
+    {
+      "id": "galvanic",
+      "name": "Galvanic",
+      "source": "biomes/galvanic",
+      "default_station": "strand",
+      "region_note": "The Rift Battery (-2,599 m, 2.21 atm, +36 degC): terminal-sea sulfide muds oxidising into pH 2 wine-red acid streams, orange schwertmannite terraces, hot metal brine craters, and 18 zero-emissive electro-trophic native species living on the pyrite-sphalerite galvanic couple.",
+      "sky_preset": {
+        "turbidity": 3.6,
+        "mie": 0.016,
+        "hour": 14.6,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.46,
+          0.34,
+          0.18
+        ]
+      },
+      "stations": [
+        {
+          "id": "deep",
+          "name": "The Deep \u2014 Hot Brine Crater & Relict Black-Smoker Chimneys",
+          "summary": "Submarine-relict 60 degC anoxic metal-brine crater ringed by a 4-band mineral bathtub shelf, 16 dead galvanic sulfide chimneys, cathode towers, and terraced acid inflow streams. Strictly zero glow.",
+          "source_page": "biomes/galvanic/dist/galvanic-deep.html",
+          "world_path": "res://data/biome-testbed/galvanic/deep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/galvanic/deep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -312,
+            -1152,
+            168,
+            -672
+          ],
+          "hero_view": {
+            "name": "The brine edge",
+            "pos": [
+              -175,
+              -2595.01,
+              -1005
+            ],
+            "target": [
+              100,
+              -2651.49,
+              -760
+            ],
+            "agl": 3.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The brine edge",
+              "pos": [
+                -175,
+                -2595.01,
+                -1005
+              ],
+              "target": [
+                100,
+                -2651.49,
+                -760
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "The north stream falls in",
+              "pos": [
+                -102.09,
+                -2596.81,
+                -910.25
+              ],
+              "target": [
+                -124.09,
+                -2601.01,
+                -858.25
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "gills",
+          "stats": {
+            "items": 50,
+            "instances": 3291,
+            "buckets": 1,
+            "triangles": 640,
+            "materials": 22,
+            "textures": 18,
+            "records": 35,
+            "errors": 0,
+            "hazards": 3
+          },
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "gossan",
+          "name": "The Gossan Hills \u2014 Iron-Hat Rib & Water-Table Seeps",
+          "summary": "Sato-and-Mooney geobattery hillside (-2,173 m, 2.10 atm): barren leached rust-red iron-hat gossan rib above the seasonal water table, pH 2 turgite seep collars at the redox toe, store-jar flood flats, and Rift savanna trees past the zinc-toxicity line.",
+          "source_page": "biomes/galvanic/dist/galvanic-gossan.html",
+          "world_path": "res://data/biome-testbed/galvanic/gossan/world.json",
+          "far_terrain_path": "res://data/biome-testbed/galvanic/gossan/far_terrain.json",
+          "ready": true,
+          "box": [
+            -208,
+            48,
+            272,
+            528
+          ],
+          "hero_view": {
+            "name": "The seeps on the line",
+            "pos": [
+              54.96,
+              -2187.94,
+              270.29
+            ],
+            "target": [
+              -10.04,
+              -2193.16,
+              310.29
+            ],
+            "agl": 2.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The seeps on the line",
+              "pos": [
+                54.96,
+                -2187.94,
+                270.29
+              ],
+              "target": [
+                -10.04,
+                -2193.16,
+                310.29
+              ],
+              "agl": 2.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "mesa",
+          "stats": {
+            "items": 54,
+            "instances": 5094,
+            "buckets": 1,
+            "triangles": 10108,
+            "materials": 20,
+            "textures": 17,
+            "records": 118,
+            "errors": 0,
+            "hazards": 3
+          },
+          "outcrop_density": 0.28
+        },
+        {
+          "id": "strand",
+          "name": "The Gossan Strand & Ochre Terraces",
+          "summary": "Terminal-sea sulfide strand cut by wine-red pH 2 acid streams laying orange iron rimstone terraces: yellow sulfur runners, printed-circuit wire crusts, brass masts, millennial peacock-tarnished cell reefs, and mixed-valence store jars.",
+          "source_page": "biomes/galvanic/dist/galvanic.html",
+          "world_path": "res://data/biome-testbed/galvanic/strand/world.json",
+          "far_terrain_path": "res://data/biome-testbed/galvanic/strand/far_terrain.json",
+          "ready": true,
+          "box": [
+            -400,
+            -328,
+            80,
+            152
+          ],
+          "hero_view": {
+            "name": "A stream's iron terraces",
+            "pos": [
+              -153.52,
+              -2596.63,
+              -100.97
+            ],
+            "target": [
+              -173.52,
+              -2599.73,
+              -74.97
+            ],
+            "agl": 2.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A stream's iron terraces",
+              "pos": [
+                -153.52,
+                -2596.63,
+                -100.97
+              ],
+              "target": [
+                -173.52,
+                -2599.73,
+                -74.97
+              ],
+              "agl": 2.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 54,
+            "instances": 4239,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 21,
+            "textures": 18,
+            "records": 25,
+            "errors": 0
+          },
+          "outcrop_density": 0.24
         }
       ]
     },
