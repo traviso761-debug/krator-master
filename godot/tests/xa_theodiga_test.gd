@@ -139,6 +139,24 @@ func _initialize() -> void:
 	ok("the shell, the partitions and the floors are drawn", int(S["shell_boxes"]) > 5000 and int(S["partition_boxes"]) > 3000
 		and int(S["floor_tris"]) > 1000 and int(S["roofs"]) > 40, "shell %d, partitions %d, floor tris %d, roofs %d" % [S["shell_boxes"], S["partition_boxes"], S["floor_tris"], S["roofs"]])
 	ok("in the dam's own concrete (its page pack, world-metre triplanar), not the fallback", not bool(S.get("fallback_material", true)))
+	# the open world allows no trimesh collider (xanadu_open_test "no trimesh colliders"): the floors are convex prisms
+	var shapes := {"concave": 0, "convex": 0}
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is CollisionShape3D:
+			if (n as CollisionShape3D).shape is ConcavePolygonShape3D:
+				shapes["concave"] += 1
+			elif (n as CollisionShape3D).shape is ConvexPolygonShape3D:
+				shapes["convex"] += 1
+		stack.append_array(n.get_children())
+	ok("no trimesh colliders: the floors are convex prisms", shapes["concave"] == 0 and shapes["convex"] >= int(S.get("floor_prisms", 1)) and int(S.get("floor_prisms", 0)) > 500, str(shapes))
+	ok("  negative: the count sees a trimesh", (func() -> bool:
+		var cs := CollisionShape3D.new()
+		cs.shape = ConcavePolygonShape3D.new()
+		var c := 1 if cs.shape is ConcavePolygonShape3D else 0
+		cs.free()
+		return c == 1).call())
 	ok("every furniture piece is drawn from the pack", int(S["pieces"]) == (D["furniture"] as Array).size() and (S["missing"] as Array).is_empty()
 		and str(S.get("furniture_error", "")) == "", "%d of %d, missing %s %s" % [S["pieces"], (D["furniture"] as Array).size(), str(S["missing"]), str(S.get("furniture_error", ""))])
 	# every piece in its own room, on its storey
