@@ -113,3 +113,4 @@ godot/data/xanadu-lake/kits/
 
 # the open world's ground round each lake town (godot/tests/export/xs_lake_ground_dump.gd; tools/fit_lake_town.py --ground xs01)
 settlements/xanadu-lake/ground-xs01/
+settlements/xanadu-lake/ground-drawn/
