@@ -710,7 +710,7 @@ func _lake(parent: Node3D, L: Dictionary) -> void:
 	pm.subdivide_depth = int(clampf(d / 24.0, 1.0, 64.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = STILL_SHADER
-	mat.set_shader_parameter("colour", lake_colour)
+	mat.set_shader_parameter("colour", L.get("colour", lake_colour))
 	mat.set_shader_parameter("roughness", 0.05)
 	var mi := MeshInstance3D.new()
 	mi.name = str(L.get("id", "Laguna"))

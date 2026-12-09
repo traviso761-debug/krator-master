@@ -33,6 +33,68 @@ func _init(p_ground: RefCounted, p_flora: Node = null) -> void:
 				(core_bins.get_or_add(Vector2i(i, j), []) as Array).append([float(t[0]), float(t[1]), r])
 
 
+## THE HEIGHT LATTICE: the sward's ring build asked the full height field (the drawn bake, its carves, the dam, the basins:
+## 10-36 us a call) about ten times a blade sample, ~80k samples a rebuild: 5-7 s, so the grass trailed anyone moving by
+## hundreds of metres (the owner, 2026-12-08: "large chunks of xanadu biome lack grass as it spawns in very slowly"). The
+## heights are read once on a 1 m lattice in 32 m tiles and interpolated across each cell's two triangles (as the drawn
+## ground is); a move fills only the tiles it reaches. Both the worker and the main thread read it, under a mutex
+const H_TILE := 32
+const H_CELL := 1.0
+const H_TILES_MAX := 900             # tiles kept (~4 MB); the oldest go first
+var _ht := {}                        # Vector2i -> PackedFloat32Array (H_TILE + 1)^2
+var _ht_order: Array = []
+var _ht_mutex := Mutex.new()
+var ht_fills := 0
+var exact_heights := false           # a test's negative: every call to the height field itself
+
+
+func terrain_h(x: float, z: float) -> float:
+	if exact_heights or monastery != null:
+		return super.terrain_h(x, z)
+	var fx := x / H_CELL
+	var fz := z / H_CELL
+	var ix := floori(fx)
+	var iz := floori(fz)
+	var key := Vector2i(floori(float(ix) / H_TILE), floori(float(iz) / H_TILE))
+	_ht_mutex.lock()
+	var t: Variant = _ht.get(key)
+	_ht_mutex.unlock()
+	if t == null:
+		t = _fill_tile(key)
+	var T: PackedFloat32Array = t
+	var li := ix - key.x * H_TILE
+	var lj := iz - key.y * H_TILE
+	var n := H_TILE + 1
+	var a := lj * n + li
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var h00 := T[a]
+	var h11 := T[a + n + 1]
+	if tx >= tz:
+		return h00 + tx * (T[a + 1] - h00) + tz * (h11 - T[a + 1])
+	return h00 + tz * (T[a + n] - h00) + tx * (h11 - T[a + n])
+
+
+func _fill_tile(key: Vector2i) -> PackedFloat32Array:
+	var n := H_TILE + 1
+	var T := PackedFloat32Array()
+	T.resize(n * n)
+	var x0 := float(key.x * H_TILE) * H_CELL
+	var z0 := float(key.y * H_TILE) * H_CELL
+	for j in n:
+		for i in n:
+			T[j * n + i] = float(ground.call("height_at", x0 + float(i) * H_CELL, z0 + float(j) * H_CELL))
+	_ht_mutex.lock()
+	if not _ht.has(key):
+		_ht[key] = T
+		_ht_order.append(key)
+		ht_fills += 1
+		if _ht_order.size() > H_TILES_MAX:
+			_ht.erase(_ht_order.pop_front())
+	_ht_mutex.unlock()
+	return T
+
+
 ## the drawn world's slopes are about 3x the real ones (xanadu_open ground_look): the sward climbs what reads as a hill
 var grass_slope_max := 0.42
 

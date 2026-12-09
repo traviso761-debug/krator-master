@@ -10,7 +10,7 @@ extends SceneTree
 ##   - the canyon opens into the gorge: past the block's ends no sheer step along the gorge or across it where the ground is
 ##     changed (negatives: the cut ended square 60 m out has walls facing down the gorge; inside the block the walls behind
 ##     the faces are sheer, and the check sees them);
-##   - one water: the page's lake removed, the reservoir (Lake Erehwon's level up the arm) reaching the dam's face and clipped
+##   - one water: the page's lake removed, the reservoir (Lake Theodiga, 10 m under Lake Erehwon) reaching the dam's face and clipped
 ##     there, none below the dam (negatives: past the clip its box reaches ground under the level; the floor below the dam lies
 ##     under the level, so a box reaching it would drown it); the page's pool at the foot in the lakes' material (negative: the
 ##     page's own colour is off it);
@@ -290,11 +290,12 @@ func _process(_dt: float) -> bool:
 				wet_past += 1
 	ok("  and past the clip inside its box no water", wet_past == 0, "%d of %d" % [wet_past, n_past])
 	ok("  negative: past the clip the box reaches ground under the level (unclipped it would be water)", n_past >= 5, "%d points" % n_past)
-	var up := c + d * -1500.0
+	# the reservoir is Lake Theodiga (2026-12-08): at its centre its water at its level, 10 m under Lake Erehwon's, over the ground
+	var up: Vector2 = XaRegion.THEO_C
 	var Lu: Dictionary = region.call("lake_at", up.x, up.y)
 	var gu := float(region.call("height_at", up.x, up.y))
-	ok("up the arm (1.5 km above the axis) the reservoir at Lake Erehwon's level over the ground", not Lu.is_empty() and absf(float(Lu.get("level", 0)) - XaDam.LAKE) < 0.01 and gu < XaDam.LAKE,
-		"level %s, ground %.1f" % [str(Lu.get("level", "-")), gu])
+	ok("Lake Theodiga's middle: the reservoir at its level (10 m under Lake Erehwon's) over the ground", not Lu.is_empty() and absf(float(Lu.get("level", 0)) - XaDam.LAKE) < 0.01 and gu < XaDam.LAKE
+		and absf(XaRegion.ERE_LEVEL - XaDam.LAKE - 10.0) < 0.1, "level %s, ground %.1f" % [str(Lu.get("level", "-")), gu])
 	var dn := c + d * 400.0
 	var Ld: Dictionary = region.call("lake_at", dn.x, dn.y)
 	var gd := float(region.call("height_at", dn.x, dn.y))

@@ -1,0 +1,105 @@
+extends SceneTree
+## THE RINGS MORPH (krator/eh_region_ground.gd geomorph; the owner, 2026-12-08: "mid/near/far LOD transitions are clunky and
+## large chunks of land seem to redraw in close distance. slopes shift back and forth particularly on mt abora island and in
+## the theodiga gorge"). Headless, on the drawn Xanadu sphere:
+##   & <godot> --headless --path <abs godot> --script res://tests/xanadu_geomorph_test.gd '--' --drawn --no-grass --no-flora
+## Checks, each with a negative:
+##   - every vertex of a ring's chunk, moved by its morph offset (CUSTOM3.x), lies on its parent ring's surface (the parent
+##     chunk's own triangles, split on its flatter diagonal), on a steep valley wall and on the meadow, for the 4 m -> 8 m and
+##     the 16 m -> 32 m steps (negative: unmoved, the same vertices are off the parent's surface by a slope's metres)
+##   - the shader takes it: es_ground.gdshader moves VERTEX.y by CUSTOM3.x (negative: the region without it carries none)
+
+var scene: Node3D = null
+var frame := 0
+var fails := 0
+var passes := 0
+const PLACES := [Vector2(14983, 9700), Vector2(300, 400), Vector2(10300, 7860)]
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+
+
+## the parent chunk's surface at (x, z): its quad's two triangles, on the diagonal its arrays chose
+func parent_h(V: PackedVector3Array, cellp: float, x0: float, z0: float, x: float, z: float) -> float:
+	var nx := 65
+	var fx := (x - x0) / cellp
+	var fz := (z - z0) / cellp
+	var i := clampi(floori(fx), 0, nx - 2)
+	var j := clampi(floori(fz), 0, nx - 2)
+	var tx := fx - i
+	var tz := fz - j
+	var a := V[j * nx + i].y
+	var b := V[j * nx + i + 1].y
+	var c := V[(j + 1) * nx + i].y
+	var d := V[(j + 1) * nx + i + 1].y
+	if absf(b - c) > absf(a - d):
+		# a-d diagonal: triangles (a, b, d) and (a, d, c)
+		if tx >= tz:
+			return a + (b - a) * tx + (d - b) * tz
+		return a + (d - c) * tx + (c - a) * tz
+	# b-c diagonal: (a, b, c) and (b, d, c)
+	if tx + tz <= 1.0:
+		return a + (b - a) * tx + (c - a) * tz
+	return d + (c - d) * (1.0 - tx) + (b - d) * (1.0 - tz)
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	if frame < 5:
+		return false
+	var region: RefCounted = scene.get("region")
+	if region == null or not bool(region.get("geomorph")):
+		ok("the Xanadu region morphs its rings", false)
+		return _end()
+	ok("the Xanadu region morphs its rings", true)
+	for lv: int in [0, 2]:
+		var worst := 0.0
+		var worst_raw := 0.0
+		var n := 0
+		var cell: float = region.LEVEL_CELLS[lv]
+		var cm := cell * 64.0
+		var cellp: float = region.LEVEL_CELLS[lv + 1]
+		var cmp := cellp * 64.0
+		for pt: Vector2 in PLACES:
+			var ci := floori(pt.x / cm)
+			var cj := floori(pt.y / cm)
+			var arr: Array = region.call("_chunk_arrays", lv, ci, cj)
+			var pi := floori(float(ci) / 2.0)
+			var pj := floori(float(cj) / 2.0)
+			var parr: Array = region.call("_chunk_arrays", lv + 1, pi, pj)
+			var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var MO: Variant = arr[Mesh.ARRAY_CUSTOM3]
+			var PV: PackedVector3Array = parr[Mesh.ARRAY_VERTEX]
+			if MO == null:
+				ok("level %d's chunk carries its morph" % lv, false)
+				return _end()
+			var mo: PackedFloat32Array = MO
+			for k in range(65 * 65):
+				var x := ci * cm + V[k].x
+				var z := cj * cm + V[k].z
+				var hp := parent_h(PV, cellp, pi * cmp, pj * cmp, x, z)
+				worst = maxf(worst, absf(V[k].y + mo[k * 4] - hp))
+				worst_raw = maxf(worst_raw, absf(V[k].y - hp))
+				n += 1
+		ok("level %d (%d m) moved by its morph lies on level %d's surface: worst %.3f m over %d vertices" % [lv, int(cell), lv + 1, worst, n], worst < 0.05)
+		ok("  negative: unmoved, it is off it by %.2f m" % worst_raw, worst_raw > 0.3)
+	var sh := FileAccess.get_file_as_string("res://esper/es_ground.gdshader")
+	ok("es_ground.gdshader moves the vertex by CUSTOM3.x", sh.contains("VERTEX.y += CUSTOM3.x"))
+	ok("  negative: the base region (geomorph off) carries no morph", not bool(load("res://krator/eh_region_ground.gd").new().get("geomorph")))
+	return _end()
+
+
+func _end() -> bool:
+	print("%d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+	return true

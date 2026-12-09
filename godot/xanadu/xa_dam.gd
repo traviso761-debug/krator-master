@@ -4,7 +4,8 @@ extends RefCounted
 ## ruin, its canyon's faces and plateau sheets, its water: the lake at the Notch's sill, the overflow, the cascade, the plunge pool,
 ## the river) at 0.7 (DAM_S), the clergy's levels beside it (xa_theodiga.gd). The export's meshes stand about the ruin's foot, the
 ## page's +z down its canyon: placed at the axis on the foot, turned so +z runs down the Ālph, scaled DAM_S. The ground is cut to
-## take it (set_dam) and the reservoir upstream of the page's canyon is a laguna at Lake Erehwon's level (add_laguna).
+## take it (set_dam) and the reservoir upstream of the page's canyon is Lake Theodiga, a laguna at its own level 10 m under
+## Lake Erehwon's (add_laguna; its bowl and the basin between the two lakes: krator/xa_region_ground.gd THE THEODIGA LAKES).
 ##   xanadu_open.gd --drawn places it; --no-dam leaves it out
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 ## THE REAL PORT (settlements/theodiga/world, 2026-12-08): theodiga-today exported with ?thworld=1 (the ruin and the Dome today,
@@ -13,14 +14,14 @@ const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
 const XaTheodigaMount := preload("res://xanadu/xa_theodiga_mount.gd")
 const PATH := "res://data/theodiga/dam/world.json"
-## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Erehwon's level, and the page's lake this far
+## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
+## foot follows), and the page's lake this far
 ## over the reservoir's laguna (the two planes meet at the page's canyon's upstream end: the page's on top, never co-planar)
 const AXIS_SPHERE := Vector2(-231127.0, -63303.0)
-const LAKE := -520.01
+const LAKE := XaRegion.THEO_LEVEL
 const PAGE_OVER := 0.2
-## the reservoir's box (scene frame): the Ālph's arm from Lake Erehwon's last rows (x 4672 at z -1744..-1672) to the page's canyon,
-## its +z edge short of the floor below the dam (w > 0 starts at z 826 for |u| <= DAM_UI)
-const RESERVOIR := [4700.0, -1800.0, 7150.0, 800.0]
+## the reservoir's box (scene frame): Lake Theodiga's outline's (until 2026-12-08 the Ālph's arm from Lake Erehwon's last rows,
+## x 4672, at Erehwon's level: one straight sheet over the basin)
 ## ONE WATER (the owner, 2026-12-08: "parity/continuity between the model's water and the lake water"): the page's own lake at the
 ## sill (0.2 m over the reservoir) fought the reservoir's plane for depth at a distance, in blotches; it is removed and the
 ## reservoir runs on to where it ended, the arch dam's upstream face (the page's lake's edge: w -113 at the crown, 33 at the
@@ -64,7 +65,8 @@ static func reservoir_box(D: Dictionary) -> Array:
 	var c: Vector2 = D["c"]
 	var d: Vector2 = D["d"]
 	var n: Vector2 = D["n"]
-	var bx := Rect2(RESERVOIR[0], RESERVOIR[1], RESERVOIR[2] - RESERVOIR[0], RESERVOIR[3] - RESERVOIR[1])
+	var R := maxf(XaRegion.THEO_A, XaRegion.THEO_B) * 1.3
+	var bx := Rect2(XaRegion.THEO_C.x - R, XaRegion.THEO_C.y - R, 2.0 * R, 2.0 * R)
 	for su: float in [-LAKE_HALF, LAKE_HALF]:
 		for sw: float in [XaRegion.DAM_W0 / XaRegion.DAM_S - 40.0, LAKE_EDGE + 40.0]:
 			bx = bx.expand(c + n * su * XaRegion.DAM_S + d * sw * XaRegion.DAM_S)
