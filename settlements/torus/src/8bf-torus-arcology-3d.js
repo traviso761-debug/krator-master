@@ -408,17 +408,38 @@ const TORUS_ARCOLOGY_GROUP = (function buildTorusArcology3D() {
     }
   }
 
-  // 5. Stage 4 Interior Floor Decks + Ceiling Soffits, Hoist/Crown Stairs & Bulkhead Partitions (skipping coplanar 71c-ring.js decks!)
+  // 5. Stage 4 Interior Floor Decks + Ceiling Soffits, Hoist/Crown Stairs & Bulkhead Partitions
+  // The bridges stay 71c-ring.js's (the Rinkvolk walkways above ride on them). The Wheel's decks and the Crown's rings were skipped
+  // as coplanar with 71c's, but 71c leaves gaps (the as-built review, settlements/torus/asbuilt/REVIEW.md section 5: no floor under
+  // 22 of crown_ring_0's wedges, 8 of crown_ring_1's, the Wheel's sector 3): they are drawn from the plan UNDER_RING m under its
+  // height, so 71c's deck stays on top where it has one and the plan's floor is there where it has none
   const SKIP_COPLANAR_SLABS = {
+    wheel_radial_bridge: true
+  };
+  const UNDER_RING = 0.08;
+  const UNDER_RING_KINDS = {
     wheel_main_deck: true,
     wheel_cider_apron_in: true,
     wheel_cider_apron_out: true,
-    wheel_radial_bridge: true,
     crown_ring_0: true,
     crown_ring_1: true,
     crown_ring_2: true
   };
   const A4 = TORUS_STAGE4.arcology;
+  /* N3 slabs-drawn (the as-built checks, 2026-12-08): every plan slab has a drawn top within SLAB_TOL of its height; the
+     harness asserts it as "planned-slabs-drawn torus-arcology". The skipped kinds are drawn by 71c at the plan's height */
+  const SLAB_TOL = 0.1;
+  const N3 = { checked: 0, bad: 0, first: [] };
+  function n3(sl, yTop, why) {
+    N3.checked++;
+    const dy = yTop == null ? null : yTop - sl.y;
+    if (dy != null && Math.abs(dy) <= SLAB_TOL + 1e-6) return;
+    N3.bad++;
+    if (N3.first.length < 5) {
+      const p = sl.pts && sl.pts[0];
+      N3.first.push({ id: sl.id || (sl.kind + '#' + N3.checked), at: p ? [p[0], p[p.length > 2 ? 2 : 1]] : null, why: why || ('top ' + (dy == null ? 'not drawn' : dy.toFixed(2) + ' m off the plan')) });
+    }
+  }
   for (let lv = 0; lv <= 5; lv++) {
     const lvGrp = new THREE.Group();
     lvGrp.name = 'arc_level_L' + lv;
@@ -431,14 +452,18 @@ const TORUS_ARCOLOGY_GROUP = (function buildTorusArcology3D() {
     }
     for (let i = 0; i < A4.slabs.length; i++) {
       const sl = A4.slabs[i];
-      if (sl.level !== lv || SKIP_COPLANAR_SLABS[sl.kind]) continue;
+      if (sl.level !== lv) continue;
+      if (SKIP_COPLANAR_SLABS[sl.kind]) { n3(sl, sl.y); continue; }
       let yTop = sl.y;
       let thick = sl.thick;
-      // Offset overlapping junction landings slightly above adjacent concourses so zero Z-fighting occurs
-      if (sl.kind === 'foot_portal_avenue') { yTop = 44.16; thick = 0.14; }
-      else if (sl.kind === 'hoist_landing') { yTop = sl.y + 0.18; thick = 0.16; }
-      else if (sl.kind === 'hoist_tie_gallery' || sl.kind === 'barrel_catwalk') { yTop = sl.y + 0.10; thick = 0.18; }
+      // Offset overlapping junction landings slightly above adjacent concourses so zero Z-fighting occurs (within N3's 0.1 m:
+      // the landings were 0.18 m up, the catwalks and tie galleries 0.10)
+      if (sl.kind === 'foot_portal_avenue') { yTop = sl.y + 0.07; thick = 0.14; }
+      else if (sl.kind === 'hoist_landing') { yTop = sl.y + 0.07; thick = 0.16; }
+      else if (sl.kind === 'hoist_tie_gallery' || sl.kind === 'barrel_catwalk') { yTop = sl.y + 0.05; thick = 0.18; }
+      else if (UNDER_RING_KINDS[sl.kind]) { yTop = sl.y - UNDER_RING; }
       const sp = TORUS_DRAW.quadSlabGeoSplit(sl.pts, thick, yTop);
+      n3(sl, sp && sp.top ? yTop : null);
       pushGeo(sl.mat, sp.top);
       pushGeo('ceilingSoffit', sp.bottom);
     }
@@ -459,6 +484,11 @@ const TORUS_ARCOLOGY_GROUP = (function buildTorusArcology3D() {
       lvGrp.add(new THREE.Mesh(mg, mat));
     });
     if (lvGrp.children.length > 0) root.add(lvGrp);
+  }
+  {
+    const KC = (globalThis.KBUILDCHECK = globalThis.KBUILDCHECK || {});
+    KC['slabs-drawn'] = KC['slabs-drawn'] || {};
+    KC['slabs-drawn']['torus-arcology'] = N3;
   }
 
   function addArcMesh(list, mat, name) {

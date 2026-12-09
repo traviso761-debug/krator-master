@@ -111,6 +111,11 @@ func build(host: Node3D) -> void:
 	var nock_y := FOOT_Y + 520.0
 	_add_pbr_box(arco, static_body, "NockDeck", Vector3(-78.0, nock_y - 1.5, -18.0), Vector3(62.0, 3.0, 36.0), m_anc)
 	_add_pbr_box(arco, static_body, "NockBalloonPad", Vector3(-62.0, nock_y + 0.2, -16.0), Vector3(24.0, 0.4, 24.0), m_gold)
+	# Moored signal balloon on the pad (ASSETS-NEEDED A: godot/tools/build_xanadu_frontier_assets.py)
+	var balloon: Node3D = KratorHeroStationRig.make("strongbow_nock_balloon_rig",
+		Transform3D(Basis(Vector3.UP, 0.4), Vector3(-62.0, nock_y + 0.4, -16.0)))
+	if balloon != null:
+		arco.add_child(balloon)
 	_add_pbr_cyl(arco, static_body, "LeaningOrderTower", Vector3(-52.0, nock_y + 92.0, -34.0), 11.5, 195.0, m_anc, 0.065)
 	_add_pbr_cyl(arco, static_body, "TowerCrown", Vector3(-64.0, nock_y + 194.0, -34.0), 12.8, 12.0, m_roof, 0.065)
 

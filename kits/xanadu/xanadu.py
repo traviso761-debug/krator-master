@@ -24,7 +24,7 @@ BUILDINGS = ['74-xa-dwell.js', '75-xa-trade.js', '76-xa-farm.js', '77-xa-sacred.
              # landing and the governor's house, 88l the mines' works) join every page of the kit and XAK. 87k1's rooms are
              # kits/interiors/sets/xanadu-lake.js now; 87k2 (the slate wall) stays opt-in. extra/ keeps 88i, 88j and 69dy
              '87k-xa-lake-trades.js', '88c-xa-caravanserai.js', '88d-xa-lakecraft.js', '88e-xa-stall.js', '88f-xa-harbour.js',
-             '88g-xa-works.js', '88h-xa-gihon.js', '88k-xa-landing.js', '88l-xa-mine-works.js']
+             '88g-xa-works.js', '88h-xa-gihon.js', '88k-xa-landing.js', '88l-xa-mine-works.js', '88m-xa-beast-stable.js']
 FILES = sorted(FOUNDATION + BUILDINGS)
 # Erewhon's citadel (2026-11-09; settlements/xanadu/citadel/BLUEPRINT.md and refs/citadel/STYLE.md): the Moorish and Mughal
 # parameters (78l, [G data]: XMOOR), the vocabulary (78m: the materials owed in PROMPTS-NEEDED.md section 41, the arch heads, muqarnas, star
@@ -36,6 +36,13 @@ CITADEL = ['78l-xa-moorish-data.js', '78m-xa-moorish.js', '78n-xa-citadel.js']
 # cable and bronze. Opt-in: not in FILES, so the pages that take the kit stay as they are. The sheet is settlements/xanadu's
 # `scrap` target; kit_bundle.bundle(scrap=True) seals it into XAK (with core/rand, whose hash varies its panels).
 SCRAP = ['87s-xs-mat.js', '87t-xs-helpers.js', '87u-xs-build.js', '87v-xs-poor.js']
+EXTRA = os.path.join(HERE, 'extra')
+SCRAP_MOD = ['88s-xs-mod-record.js', '88t-xs-mod-parts.js', '88u-xs-mod-houses.js']
+# the Prismatic Orders' statues and their roadside shrines (extra/, opt-in: settlements/xanadu/statues/STATUES.md): 77a the packed statues
+# ([G data], 823 KB), 77b the image drawn (xnStatue) and the shrines (xa_shrine_*). Not in the sheet nor in kit_bundle (Longsong):
+# a page names them. Erewhon's and the kit's settlement page take both; the temples page (build.py --temples) takes both for
+# the grand sanctums' cult images. In settlements/xanadu/src until 2026-12-07 (a kit may not read a settlement)
+STATUES = ['77a-xa-statue-cast.js', '77b-xa-shrines.js']
 # what the kit draws through, by name, and where each now lives
 ANCIENTS_CORE = ['10-core.js', '12-stats.js', '30-kit.js', '32-surfaces.js', '34-kitdefs.js', '36-decor.js', '38-helpers2.js',
                  '50-registry.js', '54-mat-concrete.js', '69-mat-salvage.js']          # kits/ancients/src
@@ -56,3 +63,7 @@ def path(f):
 
 def paths(names=None):
     return {f: path(f) for f in (FILES if names is None else names)}
+
+
+def extra_paths(names):
+    return {f: os.path.join(EXTRA, f) for f in names}

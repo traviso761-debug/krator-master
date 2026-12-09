@@ -118,9 +118,9 @@ function buildTalGlasshouse(G,o){reseed(9741+(o.v|0));const R=7.5,DH=4,Y0=.8,ZC=
  kput('taDomeGl',[0,Y0+DH,ZC],null,[R+.1,DGH,R+.1],pane);
  /* the planting (simple stand-ins: the botanic species are a later pass, KNOWN_ISSUES.md) */
  const trunk=vC(0x8a7a5a),soil=vC(0x4a3a2a),G1=vC(0x4e7a3a),G2=vC(0x5f8f44),G3=vC(0x3f6b32);
- const palm=(x,y,z,h,r)=>{vPst('vPostB',x,y,z,.16,h,trunk);for(let k=0;k<8;k++){const a=k*TAU/8+rr(-.2,.2),p=[x+Math.sin(a)*r*.55,z+Math.cos(a)*r*.55];kput('vLeaf',[p[0],y+h-.15,p[1]],vQ(a,.45,0),[r*.22,.08,r*.6],k%2?G1:G2);}};
- const banana=(x,y,z)=>{vPst('vPostB',x,y,z,.12,1.6,G3);for(let k=0;k<5;k++){const a=k*TAU/5+rr(-.3,.3),p=[x+Math.sin(a)*.5,z+Math.cos(a)*.5];kput('vLeaf',[p[0],y+1.9,p[1]],vQ(a,-.6,0),[.35,.06,.95],G2);}};
- const shrub=(x,y,z,r)=>{for(let k=0;k<3;k++)kput('vLeaf',[x+rr(-r*.4,r*.4),y+r*.6+k*r*.25,z+rr(-r*.4,r*.4)],null,[r,r*.7,r],vPick([G1,G2,G3]));};
+ const palm=(x,y,z,h,r)=>{for(let k=0;k<8;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('palm',x,y,z,0,{h:+h.toFixed(2),r:+r.toFixed(2)});};
+ const banana=(x,y,z)=>{for(let k=0;k<5;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('shrub',x,y,z,0,{h:2.0,hint:'banana'});};
+ const shrub=(x,y,z,r)=>{for(let k=0;k<9;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('shrub',x,y,z,0,{r:+r.toFixed(2)});};
  vPst('taDrumM',0,Y0,ZC,3.2,.45,mb);vPst('vPostS',0,Y0,ZC,3.0,.5,soil);palm(0,Y0+.5,ZC,7.6,3.4);
  for(let k=0;k<4;k++){const a=k*TAU/4+.4;shrub(Math.sin(a)*1.8,Y0+.5,ZC+Math.cos(a)*1.8,.55);}
  for(let k=0;k<8;k++){const a=k*TAU/8+.2,x=Math.sin(a)*5.4,z=ZC+Math.cos(a)*5.4;if(k%2)banana(x,Y0,z);else palm(x,Y0,z,4.2,2.2);shrub(Math.sin(a+.4)*6.3,Y0,ZC+Math.cos(a+.4)*6.3,.45);}

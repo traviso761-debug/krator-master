@@ -9,8 +9,7 @@
 
 // a clipped tea hedge along local x, length L, its top at y+h: a row of overlapping leaf masses (the Qiblai city house's
 // tea beds are the same form: qnTeaTouches)
-function vtHedge(x,y,z,ry,L,h,C){const n=Math.max(2,Math.round(L/.8));for(let i=0;i<n;i++){const u=-L/2+L*(i+.5)/n,p=loc(x,z,u,0,ry);
- kput('qGiltBall',[p[0],y+h*.55,p[1]],null,[.55,h*.55,.6],(i+Math.round(x))%3?C.leaf:C.leaf2);}}
+function vtHedge(x,y,z,ry,L,h){if(typeof kFloraSocket==='function')kFloraSocket('hedge',x,y,z,ry||0,{w:.6,d:+L.toFixed(2),h:+(h||1).toFixed(2)});}
 // a prayer-flag pole (a darchor): a pole h tall with the five colours hung down it in a column, base at the ground at (x,z).
 // Stands in for qnFlags on the small records: xnPennants' rope is drawn half its length past its far end (a vRope geometry
 // based at 0 under beam(), which centres; PLAN.md, "Found on the way")

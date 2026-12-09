@@ -28,7 +28,7 @@ function buildXaShops(G,o){reseed(30401+(o.v|0));const V=xV(o),N=V===1?4:V===3?5
  for(const u of[-5,-2,1,4])vnWin(u,H1+.9,-D/2,Math.PI,.8,1.0,'shut','xPaint',trim);
  const top=xnFlatRoof(0,H1+H2,-1.3,S.w,S.d,0,wash,{eave:true,eaveC:tim,parapet:.6,corner:'flag'});
  xnPennants([-S.w/2+.3,top+.3,S.d/2-1.6],[S.w/2-.3,top+.3,S.d/2-1.6],14);if(V===2)xnPavilion(0,top-.6,-1.3,3.2,2.6,2.4,0,{c:xC(XPAL.red)});
- for(let k=0;k<3;k++)vPst('vClayPot',-W/2-.8,0,-2+k*1.2,.3,.6,xC(0x9a5a38));vnBarrel(W/2+.8,0,-1,.35,.9,tim);vnFolk(0,D/2+3.5,5,4);}
+ for(let k=0;k<3;k++)vPst('vClayPot',-W/2-.8,0,-2+k*1.2,.3,.6,xC(0x9a5a38));vnBarrel(W/2+.8,0,-1,.35,.9,tim);}
 // ---------------------------------------------------------------- the workshop: dyer and potter round a yard
 function buildXaWorkshop(G,o){reseed(30411+(o.v|0));const V=xV(o),W=10,D=7,X=-4,Z=-4;
  const earth=xC(xPick(XPAL.earth)),wash=xC(xPick(XPAL.wash)),trim=xC(xPick(XPAL.trim)),tim=xC(xPick(XPAL.timber)),stone=xC(xPick(XPAL.stone)),rub=xC(xPick(XPAL.rubble));
@@ -41,13 +41,13 @@ function buildXaWorkshop(G,o){reseed(30411+(o.v|0));const V=xV(o),W=10,D=7,X=-4,
  // the open workroom on the +x side: posts, a shed roof, the potter's wheel and the shelves of pots
  for(const z of[-6.5,-3.5,-.5])vPst('vPost',6,0,z,.12,2.8,tim);vnShedRoof(3.6,2.8,-3.5,6.4,5,.6,Math.PI/2,'vShingleB',xC(0x9a8a78),.4);
  vB('vWood',3,0,-6.4,4,1.6,.4,0,tim);for(let k=0;k<8;k++)vPst('vClayPot',1.4+k*.45,1.6,-6.4,.14,rr(.25,.45),xC(xPick([0x9a5a38,0xb87050,0x2aa5a0,0xe8d0b0])));
- vPst('vBarrel',4.5,0,-2.5,.3,.5,tim);vPst('xDiscS',4.5,.6,-2.5,.42,.06,stone);vnFolk(4.6,-1.2,1,.1);
+ vPst('vBarrel',4.5,0,-2.5,.3,.5,tim);vPst('xDiscS',4.5,.6,-2.5,.42,.06,stone);
  // the yard: dye vats, a kiln, drying racks hung with coloured cloth, a well
  xnPave(2,3,12,8,0,stone,2.2);
  for(let k=0;k<3;k++){vPst('vClayPot',-3+k*1.6,0,4.5,.55,.8,xC(0x8a5a40));kput('xDisc',[-3+k*1.6,.78,4.5],null,[.46,.06,.46],xC(xPick([XPAL.lapis,XPAL.red,XPAL.saffron])));}
  {const kx=7,kz=5,ks=V===4?1.6:1;vB('xRubB',kx,0,kz,2.6*ks,1.4*ks,2.6*ks,0,rub);kput('xDomeS',[kx,1.4*ks,kz],null,[1.3*ks,1.3*ks,1.3*ks],rub);vB('vDarkB',kx,.3,kz+1.3,.8,.7,.06,0);vBall('vEmber',kx,.6,kz+1.2,.24,null,.14);vnChimney(kx,2.6,kz-.5,1.4,.14,true);}
  for(const z of[1.4,8])vnDryingRack(1,0,z,0,7);for(let k=0;k<6;k++)kput('vCloth',[-2+k*1.2,1.5,1.4],null,[.7,1.1,1],xC(xPick(XPAL.cloth)));for(let k=0;k<6;k++)kput('vCloth',[-2+k*1.2,1.5,8],null,[.7,1.1,1],xC(xPick(XPAL.cloth)));
- vPst('vPostS',-6,0,4,.7,.8,rub);vB('vDarkB',-6,.8,4,.9,.03,.9,0);vnCrate(6.5,0,1,.8,.3);vnFolk(2,6,2,1.5);}
+ vPst('vPostS',-6,0,4,.7,.8,rub);vB('vDarkB',-6,.8,4,.9,.03,.9,0);vnCrate(6.5,0,1,.8,.3);}
 // ---------------------------------------------------------------- the scrap smithy
 function buildXaSmithy(G,o){reseed(30421+(o.v|0));const V=xV(o),W=V===4?12:9,D=7,H=3.2;
  const rub=xC(xPick(XPAL.rubble)),earth=xC(xPick(XPAL.earth)),aged=xC(xPick(XPAL.aged)),iron=xC(0x2e2a26),trim=xC(XPAL.red);
@@ -69,7 +69,7 @@ function buildXaSmithy(G,o){reseed(30421+(o.v|0));const V=xV(o),W=V===4?12:9,D=7
  const hx=6,hz=3;for(let k=0;k<9;k++){const a=h3(k,1,2),b=h3(k,3,4);kput(['vPlate','vSheet','vPlateW'][k%3],[hx+(a-.5)*3,.3+k*.06,hz+(b-.5)*2.4],qEuler(-Math.PI/2+(a-.5)*.7,a*3,(b-.5)*.5),[rr(1,1.9),rr(.8,1.5),1],null);}
  vPst('vTankR',hx+1.6,0,hz-1.6,.4,1,null);vPst('vPipeR',hx-1.8,0,hz+1.4,.14,1.2,null);for(let k=0;k<6;k++)kput('vIron',[-4.2+k*.12,.06+k*.05,3.6],qEuler(0,.1*k,0),[.08,.08,2.6],iron);
  vnFence(0,0,.4,W+8,D+7,0,aged,3,1.1);xnPennants([-W/2,H+1.9,D/2+.3],[-W/2-4,2.4,D/2+4],7,[0x8a6a48,0xa8382a,0x8a7e70,0x6e2a2a]);vPst('vPost',-W/2-4,0,D/2+4,.06,2.4,aged);
- vnFolk(1,D/2+2.6,2,1.5);vnFolk(hx,hz+3,1,.5);}
+ }
 
 XA.def({key:'xa_shops',name:'Bazaar row',family:'Trade',tags:{type:['market/shop','multi-family dwelling'],wealth:'middle',lit:false},w:22,d:16,h:9,build:buildXaShops});
 XA.def({key:'xa_workshop',name:'Workshop',family:'Trade',tags:{type:['industry','market/shop'],wealth:'poor',lit:false},w:22,d:18,h:8,build:buildXaWorkshop});

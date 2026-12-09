@@ -29,6 +29,11 @@ const SECTIONS := [
 		"note": "Flora, geology, water, and wind-animated ecosystems of Krator's climate zones, independent of any settlement."
 	},
 	{
+		"key": "modular",
+		"title": "Modular Showcases",
+		"note": "Procedural KMODHOUSE multi-variant building & catacomb showcases laying out 6 distinct seeds per wealth, regional, and ideological archetype side by side."
+	},
+	{
 		"key": "kit",
 		"title": "Building Kits",
 		"note": "Architectural kit sheets laying out a culture's buildings, materials, and form studies side by side."
@@ -56,6 +61,20 @@ const ALIASES := {
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
+	# Xanadu sphere 01's drawn world (openworld/xanadu-sphere/handoffs/01-TERRAIN-WORLD.md: the drawn ground, Theodiga's dam in the
+	# Alph's gorge, the lakes in their banks, the station flora and the maquis): xanadu_open.tscn with --drawn, which it reads from
+	# this entry's "args" as from the command line. Its data is the git-ignored bake (bake_drawn_ground.py), so the row shows only
+	# where that has been baked (the owner, 2026-12-08: "the xanadu sphere page in the exe pulls up the old uninterated version")
+	"native:xanadu-sphere-01": {
+		"name": "Xanadu Sphere 01 — the drawn world: Erehwon, Theodiga's dam, Lake Qiblai & Abora",
+		"section": "openworld",
+		"source": "openworld/xanadu-sphere",
+		"tag": "New",
+		"scene": "res://xanadu_open.tscn",
+		"args": ["--drawn"],
+		"data_dir": "res://data/xanadu-drawn",
+		"blurb": "Sphere 01's drawn world at 1:30 with Abora's lens: the drawn ground and its gorges, Theodiga's dam spanning the Alph's cut, the lakes held in their banks, the station flora, the uplands' maquis, the trails and the towns at their drawn points.",
+	},
 	"native:xanadu-sphere": {
 		"name": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal, Oidong, Twins, God's Hearth & Catch",
 		"section": "openworld",
@@ -172,6 +191,15 @@ const CURATED := {
 		"scene": "res://lightwall.tscn",
 		"data_dir": "res://data/lightwall",
 		"blurb": "Opal Valley's two-halves town (1,290..1,650 m): glowing Glazier moonglass scarp facades over a Xanadui lakeshore bench, Great Potch opal adit, Assay Hall, and sinter-lake ferries.",
+	},
+	"native:koldlod": {
+		"name": "Kōlḍ-Lōḍ — The Cold Lode Gold Mines",
+		"section": "world",
+		"source": "settlements/xanadu/WORKS-PLAN.md",
+		"tag": "Godot Native · Work Camp",
+		"scene": "res://koldlod.tscn",
+		"data_dir": "res://data/koldlod",
+		"blurb": "The Sultanate's gold mines on the high tundra (~4,800 m): the adit camp on the lode's outcrop (mine heads, ore shed, tally and searching houses, bunkhouses) and the mill camp at the melt stream (stamp mill, ore yard, placer sluice, Golden Tears' watch), with the concentrate's mule train leaving for Strongwall.",
 	},
 	"native:gihon": {
 		"name": "Gihon — Sultan's Mint & Forbidden City",
@@ -359,6 +387,32 @@ const CURATED := {
 		"tag": "Godot Native · Pelagic + -85 m Trench",
 		"scene": "res://deep_ward.tscn",
 		"blurb": "Home storm roadstead of the Fleet-Born (cFlīt-qBōn, px 148,492; 1.60 atm, 0.75 g): 6 coupled 89g Ark-Wards on 1.881 m KTIDE diurnal heave, zero land cottages, paktong Smelt-Reach, -85 m Lost-City brucite dive grotto, 260 Hz tsunami haul-out drill & 5 sea-nomad fleets."
+	},
+	"native:mavs-refuge": {
+		"name": "Mav's Refuge (Maabin Erepyuj) — Hyperjungle Canopy Capital",
+		"section": "world",
+		"source": "godot/mavs_refuge",
+		"tag": "Godot Native · 4,400-Citizen Sim",
+		"scene": "res://mavs_refuge.tscn",
+		"blurb": "Seat of the Beast Rider Confederacy & Quetzal High Council (-1,463 m ASL, 1.92 atm): 175 hypertrees, 79 canopy platforms, 82 rope bridges, 4 working trunk/moot lifts, leaf-thatch Crown Market (109 stalls), Mav's Coterie Quetzal-Izani quay village, 4,400-citizen vertical logistics & F9 Game Mode."
+	},
+	"native:girder": {
+		"name": "Girder (Gördar) — Cyclopean Steel-Ruin Refuge, Market & Rural Hub",
+		"section": "world",
+		"source": "godot/girder",
+		"tag": "Godot Native · 2,600-Citizen Sim",
+		"scene": "res://girder.tscn",
+		"data_dir": "res://data/girder",
+		"blurb": "Central fortified refuge & scrap-iron market town (600 residents inside R = 210 m palisade, 4 cyclopean 30-storey rusted steel-frame towers, +180 m Sky-Roost flyer decks, 4 working capstan lifts & Round Tajug Hall) serving 4 rural hamlets & 6 beast-ranches (2,000 pop) plus the Migratory Band Moot [N]."
+	},
+	"native:pinnacle-rock": {
+		"name": "Pinnacle Rock (Tsé-Íí'áh) — 3-Tier Sandstone Mesa, Flyer Roosts & 18-Band Seat",
+		"section": "world",
+		"source": "godot/pinnacle_rock",
+		"tag": "Godot Native · 3,916-Citizen Sim",
+		"scene": "res://pinnacle_rock.tscn",
+		"data_dir": "res://data/pinnacle_rock",
+		"blurb": "Northern Beast Rider Confederacy seat (-1,287 m ASL, 1.88 atm): 3-tier red sandstone mesa (+250/+305/+415 m) & 26 fins/spires, Deep Root cavern, 4 roofed counterweight lifts, Great South Stair, 6-terrace farms, 4 clearing hamlets (916 pop), 18 seasonal nomad/flyer bands [N/U], & playable flying mounts."
 	},
 	"case:world-isle-kautoa": {
 		"name": "Kautoa — Ring Sea Port Capital",
@@ -605,6 +659,10 @@ const SKIP_DIRS := {
 	"strongbow": true,
 	"vehicles": true,
 	"west-rift-sphere": true,
+	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
+	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); sphere 01's row is curated
+	"xanadu-ground": true,
+	"xanadu-strip": true,
 	"world-lod": true,
 }
 
@@ -702,8 +760,8 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists(lk_case) and not is_lfs_pointer(lk_case)
 	if id == "kit:inspector" or id == "lab:kits":
 		return res_exists("res://data/kits/kits-manifest.json") and res_exists("res://data/kits/islanders.glb") and res_exists("res://data/kits/xanadu.glb") and not is_lfs_pointer("res://data/kits/islanders.glb")
-	if id.begins_with("kit:"):
-		var kid := str(e.get("kit_id", id.trim_prefix("kit:")))
+	if id.begins_with("kit:") or id.begins_with("modular:"):
+		var kid := str(e.get("kit_id", id.trim_prefix("kit:").trim_prefix("modular:")))
 		var kglb := "res://data/kits/%s.glb" % kid
 		return res_exists(kglb) and not is_lfs_pointer(kglb)
 	if id == "vehicle:inspector" or id == "lab:objects":
@@ -718,6 +776,11 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 			return false
 		var binfo := inspect_data_dir("res://data/biome-testbed")
 		return bool(binfo["ready"]) if bool(binfo["exists"]) else true
+	if id.begins_with("biome:"):
+		var bid_chk := str(e.get("biome_id", id.trim_prefix("biome:")))
+		var bdir_chk := "res://data/biome-testbed/" + bid_chk
+		var binfo2 := inspect_data_dir(bdir_chk)
+		return bool(binfo2["ready"]) if bool(binfo2["exists"]) else res_exists("res://data/biome-testbed/manifest.json")
 	if id == "native:skywatch" or id == "lab:skywatch":
 		return res_exists("res://skywatch.tscn")
 	if id == "native:deep-ward":
@@ -730,6 +793,10 @@ static func _is_entry_ready(e: Dictionary) -> bool:
 		return res_exists(scene_p) and res_exists("res://data/kits/warden-cliff.glb") and not is_lfs_pointer("res://data/kits/warden-cliff.glb")
 	if id == "native:the-pile":
 		return res_exists("res://the_pile.tscn") and res_exists("res://data/west-rift-arcologies/arcpile.glb") and not is_lfs_pointer("res://data/west-rift-arcologies/arcpile.glb") and res_exists("res://data/kits/tungang.glb") and not is_lfs_pointer("res://data/kits/tungang.glb")
+	if id == "native:mavs-refuge":
+		return res_exists("res://mavs_refuge.tscn")
+	if id == "native:pinnacle-rock":
+		return res_exists("res://pinnacle_rock.tscn")
 	var data_dir := str(e.get("data_dir", ""))
 	if data_dir == "":
 		return true
@@ -910,6 +977,35 @@ static func discover_entries() -> Array:
 					"blurb": "Jump directly to %s's deployed %s location bookmark in The Catch, the Bowl & Stalker Range open world." % [sname, stype.to_lower()],
 				}))
 
+	# 3b. Auto-discover every individual walkable Biome in `res://data/biome-testbed/manifest.json` (`biome:<id>`)
+	if res_exists("res://biome_testbed.tscn") and FileAccess.file_exists("res://data/biome-testbed/manifest.json") and not is_lfs_pointer("res://data/biome-testbed/manifest.json"):
+		var bm_doc = KData.read_json("res://data/biome-testbed/manifest.json")
+		if bm_doc is Dictionary and (bm_doc as Dictionary).get("biomes") is Array:
+			for b_v in (bm_doc as Dictionary)["biomes"]:
+				if not (b_v is Dictionary):
+					continue
+				var b_rec: Dictionary = b_v
+				var bid := str(b_rec.get("id", ""))
+				if bid == "" or CURATED.has("biome:" + bid):
+					continue
+				var bname := str(b_rec.get("name", bid))
+				var b_sts: Array = b_rec.get("stations", []) if b_rec.get("stations") is Array else []
+				var def_st := str(b_rec.get("default_station", ""))
+				if def_st == "" and not b_sts.is_empty() and b_sts[0] is Dictionary:
+					def_st = str((b_sts[0] as Dictionary).get("id", ""))
+				entries.append(_finalize_entry("biome:" + bid, {
+					"name": "%s — %d Stations" % [bname, b_sts.size()],
+					"section": "biome",
+					"source": str(b_rec.get("source", "biomes/" + bid)),
+					"tag": "%d Stations · Walkable Biome" % b_sts.size(),
+					"scene": "res://biome_testbed.tscn",
+					"biome_id": bid,
+					"station_id": def_st,
+					"data_dir": "res://data/biome-testbed/" + bid,
+					"records": b_sts.size(),
+					"blurb": str(b_rec.get("region_note", "Walkable Krator biome ecosystem with 5-stage tree cohorts, 3D grass, understory, landforms, and micro-fauna.")),
+				}))
+
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
 	if res_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):
 		var km_raw = KData.read_json("res://data/kits/kits-manifest.json")
@@ -937,13 +1033,22 @@ static func discover_entries() -> Array:
 				if kit_lighting_script != null:
 					var lprof: Dictionary = kit_lighting_script.kit_profile(kid, cult)
 					lmode_lbl = "Electrified" if str(lprof.get("default_mode", "")) == "electrified" else "Flame/Lantern"
+				var kp_dict: Dictionary = kinfo.get("pieces", {}) if kinfo.get("pieces") is Dictionary else {}
+				var mod_keys := PackedStringArray()
+				for pk0 in kp_dict:
+					var pks := str(pk0)
+					var pmeta0: Dictionary = kp_dict[pk0] if kp_dict[pk0] is Dictionary else {}
+					if pks.contains("_mod_") or pks.contains("-mod-") or pks.ends_with("_mod") or pks.ends_with("-mod") or pks.begins_with("zj_catacomb") or str(pmeta0.get("family", "")).to_lower() == "modular":
+						mod_keys.append(pks)
+				var mod_cnt := mod_keys.size()
+				var kit_tag := ("%d pcs · ★ %d mod · %s" % [pcnt, mod_cnt, lmode_lbl]) if mod_cnt > 0 else ("%d pcs · %s" % [pcnt, lmode_lbl])
 				entries.append({
 					"id": "kit:" + kid,
 					"kit_id": kid,
 					"name": "%s" % str(kinfo.get("name", kid)),
 					"section": "kit",
 					"source": "kits/" + kid,
-					"tag": "%d pcs · %s" % [pcnt, lmode_lbl],
+					"tag": kit_tag,
 					"scene": "res://kits_inspector.tscn",
 					"data_dir": "",
 					"records": pcnt,
@@ -952,10 +1057,33 @@ static func discover_entries() -> Array:
 					"mb": mb_sz,
 					"pointers": PackedStringArray(),
 					"lfs_hint": "python3 tools/kit_pack.py --export-glb %s --out godot/data/kits" % kid,
-					"blurb": "Ported %s building kit (%s culture, %s pack): %d walkable prototypes, %d census trade mappings, %s interior lighting." % [
-						lin, cult, str(kinfo.get("pack", "-")), pcnt, tcnt, lmode_lbl.to_lower()
+					"blurb": "Ported %s building kit (%s culture, %s pack): %d walkable prototypes%s, %d census trade mappings, %s interior lighting." % [
+						lin, cult, str(kinfo.get("pack", "-")), pcnt,
+						(" (including %d procedural modular archetypes)" % mod_cnt) if mod_cnt > 0 else "",
+						tcnt, lmode_lbl.to_lower()
 					],
 				})
+				if mod_cnt > 0:
+					entries.append({
+						"id": "modular:" + kid,
+						"kit_id": kid,
+						"modular_only": true,
+						"name": "%s — Modular Showcase" % str(kinfo.get("name", kid)),
+						"section": "modular",
+						"source": "kits/" + kid,
+						"tag": "★ %d archetypes · %d variants" % [mod_cnt, mod_cnt * 6],
+						"scene": "res://kits_inspector.tscn",
+						"data_dir": "",
+						"records": mod_cnt * 6,
+						"exists": true,
+						"ready": glb_ok,
+						"mb": mb_sz,
+						"pointers": PackedStringArray(),
+						"lfs_hint": "python3 tools/kit_pack.py --export-glb %s --variants 2 --out godot/data/kits" % kid,
+						"blurb": "Walkable 3D Modular Showcase for %s (%s): %d procedural archetypes × 6 distinct seed variants (%d buildings side by side)." % [
+							str(kinfo.get("name", kid)), cult, mod_cnt, mod_cnt * 6
+						],
+					})
 
 	# 5. Auto-discover all ported vessel, mech & vehicle collections in `res://data/vehicles/vehicles-manifest.json`
 	if res_exists("res://vehicles_inspector.tscn") and FileAccess.file_exists("res://data/vehicles/vehicles-manifest.json"):

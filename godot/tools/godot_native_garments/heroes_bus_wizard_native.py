@@ -448,6 +448,61 @@ def push_over(Q: np.ndarray, host_pts: np.ndarray, clr: float, rows: Sequence[in
     return Q
 
 
+def _smooth_closed_grid(Q: np.ndarray, row_start: int, iters: int = 3, alpha: float = 0.40) -> np.ndarray:
+    """Gentle Laplacian smoothing along columns (closed) and interior rows to remove push_over kinks."""
+    Q = Q.copy()
+    R_ = Q.shape[0]
+    for _ in range(iters):
+        Qn = Q.copy()
+        for r in range(row_start, R_):
+            prev_c = np.roll(Q[r], 1, axis=0)
+            next_c = np.roll(Q[r], -1, axis=0)
+            avg_c = 0.5 * (prev_c + next_c)
+            if row_start < r < R_ - 1:
+                avg_r = 0.5 * (Q[r - 1] + Q[r + 1])
+                avg = 0.65 * avg_c + 0.35 * avg_r
+            else:
+                avg = avg_c
+            Qn[r] = Q[r] * (1.0 - alpha) + avg * alpha
+        Q = Qn
+    return Q
+
+
+def _push_band_over(P: np.ndarray, host_pts: np.ndarray, clr: float) -> np.ndarray:
+    """Push a waist belt grid radially outward from spine_at(z) to clear every nearby host point by `clr`."""
+    from scipy.spatial import cKDTree
+    tree = cKDTree(host_pts)
+    Q = P.copy()
+    for r in range(Q.shape[0]):
+        for c in range(Q.shape[1]):
+            p = Q[r, c]
+            c2 = spine_at(float(min(max(p[2], 0.1), core.TOP)))
+            ref = np.array([c2[0], c2[1], float(p[2])])
+            v = p - ref
+            L_ = float(np.linalg.norm(v))
+            if L_ < 1e-6:
+                continue
+            u = v / L_
+            idx = tree.query_ball_point(p, 0.09)
+            if not idx:
+                continue
+            nb = host_pts[idx]
+            # Filter to points within +/- 2.8cm vertically of this belt vertex
+            dz = np.abs(nb[:, 2] - p[2])
+            nb = nb[dz <= 0.028]
+            if not len(nb):
+                continue
+            rel = nb - ref
+            rel[:, 2] = 0.0
+            nl = np.linalg.norm(rel, axis=1)
+            ok = (rel @ u) / np.maximum(nl, 1e-6) >= math.cos(0.32)
+            if ok.any():
+                need = float((rel[ok] @ u).max()) + clr
+                if need > L_:
+                    Q[r, c] = ref + u * need
+    return _smooth_closed_grid(Q, 0, iters=2, alpha=0.35)
+
+
 def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
     """The cream shawl collar: a closed ring of rows from a stand behind the neck, down the neck line, out over the
     shoulders to a V in front and behind; pushed off the body by its padding, and out over the coat and sleeves."""
@@ -495,8 +550,11 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
     host_pts = lib.dense_surface_pts(list(hosts)) if hosts else None
     if host_pts is not None and len(host_pts):
         host_pts = host_pts[host_pts[:, 2] > float(core.WAIST)]
-        Q = push_over(Q, host_pts, 0.011, range(2, len(Q)))
-    sh = Part(f"{px}_star_collar", Q, True, ["body"] * len(Q), p_cream, role="band")
+        Q = push_over(Q, host_pts, 0.018, range(1, len(Q)))
+        Q = _smooth_closed_grid(Q, 3, iters=3, alpha=0.42)
+        Q = push_over(Q, host_pts, 0.017, range(1, len(Q)))
+        Q = _smooth_closed_grid(Q, 3, iters=1, alpha=0.25)
+    sh = Part(f"{px}_star_collar", Q, True, ["body"] * len(Q), p_cream, rigid_joint="Spine2", role="band")
     sh.no_conform = True
     sh.keep_high = True
     # four times the plain share of the torso atlas: the stars want ~1.5 mm texels, not 4 (the share reads lengths()[1])
@@ -510,25 +568,23 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
         g = braid_mask(x, y_out - y, 0.004, 0.022, period=0.030, w=0.0018)
         g = np.maximum(g, 1.0 - _ss(0.0012, 0.0026, np.abs(y - float(met.row_y[2]) - 0.006)))
         red = np.zeros_like(x)
-        specs = [(math.pi, 0.74, 0.036), (0.0, 0.58, 0.028), (2.0 * math.pi, 0.58, 0.028)]
+        specs = [(math.pi, 0.72, 0.034), (0.0, 0.58, 0.027), (2.0 * math.pi, 0.58, 0.027)]
         # the front: seven stars in one bent row along the collar's edge, the big one at the point (the owner)
         for dphi in (0.30, 0.62, 0.98):
             for sgn in (-1.0, 1.0):
-                specs.append((math.pi + sgn * dphi, 0.66 - 0.02 * (dphi > 0.9), 0.027 if dphi < 0.9 else 0.025))
-                specs.append(((sgn * dphi) % (2 * math.pi), 0.60, 0.025))
-        # the stars are laid out on the collar's own surface, not in its grid: the grid's rows converge to the neck
-        # and bend at the points, which stretched every star (each texel's rest position, projected on the plane
-        # touching the collar at the star's centre; the star points toward the neck)
+                specs.append((math.pi + sgn * dphi, 0.64 - 0.02 * (dphi > 0.9), 0.026 if dphi < 0.9 else 0.024))
+                specs.append(((sgn * dphi) % (2 * math.pi), 0.58, 0.024))
+        # Project each star using a smooth local tangent frame + per-texel normal alignment check
+        # so stars never smear or stretch across curved shoulder/back folds!
         sh_h_, W_ = x.shape
         xyz, _ = hog.sample_part_xyz_on_uv(sh, sh_h_, W_)
         Puv = np.concatenate([sh.P, sh.P[:, :1]], axis=1)
         Rn, Cn = Puv.shape[:2]
-        # the stand (rows 0-3) folds up behind the back star: keep it out, and keep to a thin slab round the plane
-        below_stand = (np.linspace(0.0, Rn - 1.0, sh_h_)[:, None] >= 3.2).astype(np.float64)
+        below_stand = (np.linspace(0.0, Rn - 1.0, sh_h_)[:, None] >= 3.4).astype(np.float64)
 
         def at(ri: float, cj: float) -> np.ndarray:
             ri = min(max(ri, 0.0), Rn - 1.001)
-            cj = min(max(cj, 0.0), Cn - 1.001)
+            cj = cj % (Cn - 1.0)
             i0, j0 = int(ri), int(cj)
             ti, tj = ri - i0, cj - j0
             r0 = Puv[i0, j0] * (1 - tj) + Puv[i0, j0 + 1] * tj
@@ -539,8 +595,9 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
             ri = 3.0 + s * (Rn - 1 - 3.0)
             cj = (phi / (2 * math.pi)) * (Cn - 1)
             c3 = at(ri, cj)
-            tu = at(ri, cj + 0.5) - at(ri, cj - 0.5)
-            tv = at(ri + 0.5, cj) - at(ri - 0.5, cj)
+            # Wider smooth finite differences (+/-1.5 cells) on the smoothed collar prevent local tilt
+            tu = at(ri, cj + 1.5) - at(ri, cj - 1.5)
+            tv = at(ri + 1.5, cj) - at(ri - 1.5, cj)
             nn = np.cross(tu, tv)
             nn /= max(float(np.linalg.norm(nn)), 1e-9)
             e1 = tu / max(float(np.linalg.norm(tu)), 1e-9)
@@ -549,16 +606,17 @@ def build_collar(px: str, hosts: Sequence[Part] = ()) -> List[Part]:
                 e2 = -e2
             d = xyz - c3
             uu, vv, ww = d @ e1, d @ e2, np.abs(d @ nn)
-            near = (ww < 0.010).astype(np.float64) * below_stand
+            dist3 = np.linalg.norm(d, axis=2)
+            near = ((ww < 0.018) & (dist3 < R_ * 1.40)).astype(np.float64) * below_stand
             red = np.maximum(red, near * star_mask(uu, vv, 0.0, 0.0, R_, R_ * 0.46, n=6, aa=0.0012))
             ring = star_mask(uu, vv, 0.0, 0.0, R_ + 0.0035, (R_ + 0.0035) * 0.46, n=6, aa=0.0010) - star_mask(uu, vv, 0.0, 0.0, R_ + 0.0008, (R_ + 0.0008) * 0.46, n=6, aa=0.0010)
             g = np.maximum(g, near * np.clip(ring, 0.0, 1.0) * 0.9)
         return [("#c9a24f", g, "gold"), ("#b5262b", red, "color")]
 
     sh.custom_pbr_fn = lambda sh_h, W: paint_fabric(sh_h, W, met, "#e4d6bd", "cloth.weave.plain", 0.78, motifs, tex_m=0.05, weave_k=0.18, normal_strength=0.6, normal_blend=0.30)
-    edge = ring_tube(f"{px}_collar_edge", Q[-1] + np.array([_outward(p) for p in Q[-1]]) * 0.002, 0.0055, p_gold, n=8)
+    edge = ring_tube(f"{px}_collar_edge", Q[-1] + np.array([_outward(p) for p in Q[-1]]) * 0.0035, 0.0055, p_gold, n=8, rigid_joint="Spine2")
     edge.keep_high = True
-    top = ring_tube(f"{px}_collar_stand_edge", Q[0], 0.0045, p_gold, n=8)
+    top = ring_tube(f"{px}_collar_stand_edge", Q[0] + np.array([_outward(p) for p in Q[0]]) * 0.0020, 0.0045, p_gold, n=8, rigid_joint="Spine2")
     top.keep_high = True
     return [sh, edge, top]
 
@@ -591,8 +649,17 @@ def build_belts(px: str, hosts: Sequence[Part]) -> List[Part]:
     w = float(core.WAIST)
     belt_a = lib.proud_waist_belt(f"{px}_belt_upper", w - 0.004, w + 0.040, p_belt, list(hosts))
     belt_b = lib.proud_waist_belt(f"{px}_belt_lower", w - 0.044, w - 0.008, p_belt, list(hosts) + [belt_a])
-    # the lower belt slants down toward the figure's right (x < 0), where the large pouch hangs
-    belt_b.P[..., 2] += 0.055 * np.clip(belt_b.P[..., 0], -0.25, 0.25)
+    # the lower belt slants gently down toward the figure's right (x < 0), where the large pouch hangs
+    belt_b.P[..., 2] += 0.032 * np.clip(belt_b.P[..., 0], -0.25, 0.25)
+    # Re-push BOTH belts cleanly outside the coat (and belt_b outside belt_a) AFTER slanting so
+    # the coat never pokes through the back waist and the lowered right side clears the coat flare!
+    host_pts = lib.dense_surface_pts(list(hosts)) if hosts else None
+    if host_pts is not None and len(host_pts):
+        host_waist = host_pts[(host_pts[:, 2] >= w - 0.14) & (host_pts[:, 2] <= w + 0.12)]
+        if len(host_waist):
+            belt_a.P = _push_band_over(belt_a.P, host_waist, 0.015)
+            belt_a_pts = lib.dense_surface_pts([belt_a])
+            belt_b.P = _push_band_over(belt_b.P, np.vstack([host_waist, belt_a_pts]), 0.018)
     parts: List[Part] = [belt_a, belt_b]
     # the buckle: a square brass frame on the upper belt's front, with a bar
     fr = belt_a.P.reshape(-1, 3)
@@ -723,30 +790,25 @@ def under_parts(px: str, coat: Optional[Part] = None) -> List[Part]:
     """What of the under-robe goes in the coat's piece (BWZ_UNDER: all, apron, none)."""
     sk, ap = build_under_robe(px)
     if coat is not None:
-        keep_inside(sk, coat)
-    # only what shows: the band below the coat's hem, and the front panel in the coat's gap (hidden under the coat,
-    # the rest of it was pushed out by the robe's shader as far as the coat and showed through it in patches)
+        keep_inside(sk, coat, gap=0.024)
+    # Overlap the under-robe hem band ~5 cm UP INSIDE the coat's hem (z <= COAT_HEM + 0.070)
+    # using role="drape" (not "sash_tail", which forces an outward push over the coat) so there
+    # is ZERO transparent gap between the navy coat hem (0.351) and the periwinkle under-robe band!
     zr = sk.P[:, :, 2].mean(axis=1)
-    # (below the coat's hem only: the assembly lays a sash_tail part 14 mm outside any trunk at its height, so a row
-    # up inside the coat came out through it; the hem row lies at 0.351-0.354)
-    lo = [i for i in range(len(zr)) if zr[i] <= COAT_HEM - 0.010]
-    # (an open ring, its seam column repeated, in the role the assembly gives the coat's own weights to: each vertex
-    # takes the nearest coat triangle's, so the band swings with the coat's hem chains. Rigid to the hips it stood
-    # still as a drum round the striding legs)
+    lo = [i for i in range(len(zr)) if zr[i] <= COAT_HEM + 0.070]
     ringP = sk.P[lo].copy()
-    ringP[0][:, 2] = COAT_HEM - 0.010
-    # (its top rows drawn in under the coat's hem, so the hem, swinging, never has them through it)
+    # Tuck the upper overlap rows cleanly inside the coat hem so they never poke through during stride
     for i in range(len(ringP)):
         zi = float(ringP[i][:, 2].mean())
-        k_in = 0.014 * float(_ss(COAT_HEM - 0.07, COAT_HEM - 0.01, np.array(zi)))
+        k_in = 0.024 * float(_ss(COAT_HEM - 0.08, COAT_HEM - 0.005, np.array(zi)))
         if k_in > 0.0:
             c2 = spine_at(zi)
             v = ringP[i][:, :2] - np.array([c2[0], c2[1]])
             rr = np.linalg.norm(v, axis=1, keepdims=True)
             ringP[i][:, :2] = np.array([c2[0], c2[1]]) + v * (np.maximum(rr - k_in, 0.05) / np.maximum(rr, 1e-6))
     ringP = np.concatenate([ringP, ringP[:, :1]], axis=1)
-    band = Part(f"{px}_under_robe_hem", ringP, False, ["helper-skirt"] * len(lo), sk.paint, role="sash_tail")
-    band.no_conform = False    # (the weight transfer skips no_conform parts)
+    band = Part(f"{px}_under_robe_hem", ringP, False, ["helper-skirt"] * len(lo), sk.paint, role="drape")
+    band.no_conform = False
     bm = GridMetric(band.P, False)
     yl = float(bm.row_y[-1])
 
@@ -760,11 +822,11 @@ def under_parts(px: str, coat: Optional[Part] = None) -> List[Part]:
         return [("#c9a24f", g, "gold")]
 
     band.custom_pbr_fn = lambda sh_h, W: paint_fabric(sh_h, W, bm, "#6370a6", "cloth.linen.sea", 0.80, band_motifs, tex_m=0.10)
-    hi = [i for i in range(len(zr)) if zr[i] >= COAT_HEM - 0.01]
+    hi = [i for i in range(len(zr)) if zr[i] >= COAT_HEM - 0.06]
     ring = sk.P[hi[0]]
     c2 = spine_at(float(zr[hi[0]]))
     ang = np.arctan2(ring[:, 0] - c2[0], ring[:, 1] - c2[1])
-    front = np.abs(np.abs(ang) - math.pi) <= 0.50
+    front = np.abs(np.abs(ang) - math.pi) <= 0.58
     cols = np.nonzero(front)[0]
     # (the front sector's columns in order across, the seam between them closed)
     cols = cols[np.argsort(ang[cols] % (2 * math.pi))]

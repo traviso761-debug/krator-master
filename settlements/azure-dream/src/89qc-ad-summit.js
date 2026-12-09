@@ -33,7 +33,7 @@ function buildAdStationWatch(G,o){reseed(34131);const W=22,D=22,P=.7,hs=[3.2,3.0
  // over the gate
  vPst('vPostB',-W/2+2,top,-D/2+2,.12,7,xC(0x5a4632));qnFlags([-W/2+2,top+6.8,-D/2+2],[tx-tw/2+.3,ptop+.9,tz-tw/2+.3]);
  qnWheelDeer(0,P+2.6,D/2+.05,0,.6,g);
- xnFolk(0,P,2,3,4);}
+ xnSkipRng((3)*4);}
 // ---------------------------------------------------------------- the relay lamp
 // qb_ad_relay_lamp: the Station's signal relayed. At 1:1 the isle's dome hides the summit from the monastery (PLAN.md Q15,
 // the owner: "you can move the relay lamp"), so the Watch's lamp is answered from a tower on the shoulder by the Dream Road's

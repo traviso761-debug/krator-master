@@ -31,8 +31,8 @@ const FAMILIES=[
   {key:'dv-aul-cot-shepherd',o:{v:1}},{key:'dv-aul-house-terrace',o:{v:1}},
   {key:'dv-aul-house-koshki',o:{v:1}},{key:'dv-manor-gumbat',o:{v:1}},{key:'dv-tower-vovnashki',o:{v:1}}
  ]},
- {name:'Livestock & Vardzieti Gorge Flora',keys:[
-  'dvb-sheep','dvb-goat','dvb-horse','dvb-hen','dvb-apricot-tree','dvb-red-cypress','dvb-gorge-barley','dvb-dyer-madder'
+ {name:'Vardzieti Gorge Flora',keys:[
+  'dvb-apricot-tree','dvb-red-cypress','dvb-gorge-barley','dvb-dyer-madder'
  ]},
  {name:'Resource Nodes (kits-resources)',keys:DV_RES_KEYS},
  {name:'Crookwash Chasm, Duel Sky-Bridge, Chasm-Organ & Waterwheel Mills',chasm:true,keys:[

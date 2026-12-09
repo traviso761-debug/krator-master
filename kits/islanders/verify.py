@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Headless check for the Islanders kit.
 
+  python3 verify.py dist/islanders-chapters.html --assert   (build.py --chapters: the Order's chapterhouse, the halls' checks)
   python3 verify.py dist/islanders.html [--views "Opening|Small tents"] [--cut] [--night] [--cam cx,cy,cz,tx,ty,tz]
                                      [--assert] [--eval "()=>..."] [--out shots] [--size 1280x800] [--only key1,key2] [--all-views]
 
@@ -63,7 +64,13 @@ async def run(a):
         if e.strip() or errs: bad = True
         for x in errs[:8]: print('pageerror:', x)
         if a.assert_:
-            for r in await pg.evaluate(ASSERT_JS):
+            res = await pg.evaluate(ASSERT_JS)
+            if CHAPTERS:   # build.py --chapters: the page lays out the chapter only, so the whole-sheet checks give way to the halls' own
+                res = [r for r in res if r['name'] not in CHAPTER_SKIP]
+                miss = await pg.evaluate("()=>window._api.kitCoverage().filter(k=>/chapter/.test(k))")
+                res.append({'name': 'kit-coverage', 'ok': not miss, 'detail': ('not placed: ' + ', '.join(miss)) if miss else 'every chapter def placed (the chapters page lays out only those; the sheet is dist/islanders.html)'})
+                res += await pg.evaluate(hall_verify.hall_js('ISHALL', chapters=True))
+            for r in res:
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700]); bad |= not r['ok']
         if a.cut: await pg.evaluate("cutSet(true)")
         if a.night: await pg.evaluate("nightSet(true)")
@@ -80,6 +87,14 @@ async def run(a):
         if e2.strip() and e2 != e: print('ERROR PANEL after views:', e2); bad = True
         if bad: fails.append('kit checks (error panel, page errors or an assert)')
     sys.exit(V.exit())
+# build.py --chapters (dist/islanders-chapters.html): the Order's chapterhouse at Kautoa alone; the checks that need the whole sheet
+# (every def placed, the mines on their nodes, the fauna) are left to dist/islanders.html, and the halls' checks run
+# (kits/iziz-vernacular/hall_verify.py, chapters mode: hall-records, hall-layouts, chapterhouses)
+CHAPTERS = any(os.path.basename(x).startswith('islanders-chapters') for x in sys.argv[1:])
+CHAPTER_SKIP = {'kit-coverage', 'mine-sources', 'life-records'}
+if CHAPTERS:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'iziz-vernacular'))
+    import hall_verify
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('html'); ap.add_argument('--views'); ap.add_argument('--all-views', action='store_true'); ap.add_argument('--only')
     ap.add_argument('--cut', action='store_true'); ap.add_argument('--night', action='store_true')

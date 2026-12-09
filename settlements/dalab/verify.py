@@ -38,7 +38,8 @@ import harness as _harness
 from check_trades import trades_check   # the Voth census table (tools/check_trades.py)
 
 def _voth_trades():
-    ok, detail, _ = trades_check(os.path.dirname(os.path.abspath(__file__)))
+    kit_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'kits', 'dalab')
+    ok, detail, _ = trades_check(kit_dir if os.path.isdir(kit_dir) else os.path.dirname(os.path.abspath(__file__)))
     return {'name': 'voth-trades', 'ok': ok, 'detail': detail}
 from harness import GL_ARGS, LOAD_MS, CHROME_ENV, launch_chromium, parse_views, verify_page, Abort
 local_three = lambda folder: _harness.local_three(folder, os.path.dirname(os.path.abspath(__file__)))
@@ -102,11 +103,19 @@ const R=[];
 return R;}"""
 
 
+# the Order's chapterhouse (kits/dalab/extra/87hs, dalab_hall_chapter): the halls' checks in their chapters-only mode
+# (kits/iziz-vernacular/hall_verify.py): every rule of the record, every room's things and lamps, the drum's seats, the sealed cell
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'kits', 'iziz-vernacular'))
+import hall_verify   # noqa: E402
+HALL_JS = hall_verify.hall_js('DAHALL', chapters=True)
+
+
 async def run(a):
     from playwright.async_api import async_playwright
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(a.out, exist_ok=True)
-    async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size) as V:
+    q = a.query or ('?interiors=1' if a.interiors else '')
+    async with verify_page(a.html, here=os.path.dirname(os.path.abspath(__file__)), size=a.size, query=q) as V:
         pg, errs, fails, b, port = V.page, V.errs, V.fails, V.browser, V.port
         if not V.ready:
             print("timed out waiting for the kit to build")
@@ -130,7 +139,9 @@ async def run(a):
 
         if a.assert_:
             print("\n--- invariants ---")
-            for r in (await pg.evaluate(ASSERT_JS)) + [_voth_trades()]:
+            # the chapterhouse's record is built into the set page only (build.py's 'set' target, HM-17): the city page has no halls
+            halls = (await pg.evaluate(HALL_JS)) if os.path.basename(a.html).startswith('dalab-set') else []
+            for r in (await pg.evaluate(ASSERT_JS)) + halls + [_voth_trades()]:
                 # Budget ceilings are a target to optimise toward on this
                 # showcase, not a gate: over-budget is reported loudly but
                 # only fails the run under --strict-budget. Correctness
@@ -241,5 +252,7 @@ if __name__ == "__main__":
     ap.add_argument("--cam", action="append", help="custom shot: cx,cy,cz,tx,ty,tz (repeatable)")
     ap.add_argument("--cam-name", default="cam")
     ap.add_argument("--eval", action="append", help="JS arrow function source to evaluate (repeatable)")
+    ap.add_argument("--interiors", action="store_true", help="open with ?interiors=1")
+    ap.add_argument("--query", default="", help="custom query string, e.g. ?modseed=12345")
     ap.add_argument("--size", default="1280x800")
     sys.exit(asyncio.run(run(ap.parse_args())))

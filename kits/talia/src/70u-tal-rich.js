@@ -96,7 +96,7 @@ function buildTalPeristyleVilla(G,o){reseed(9481+(o.v|0));const CW=27,CD=23,WH=2
  // the pavilion in the court, the pool with its medallion, palms and lamps
  tanKiosk(CW/2-PR-4.2,Y0-.4,CD/2-PR-5.0,2.0,3.4,8,mb,{order:'corinthian',capC:gi,domeC:tile,ribC:gi,ribItem:'taRibGi',finial:gi,fr:.08});
  vB('taMarble',-3,Y0-.4,1.6,7,.4,5,0,mb);vB('vWinGlass',-3,Y0-.4+.3,1.6,6.4,.08,4.4,0,null);tanMosaicRing(-3,Y0-.4+.1,-2.4,1.3,or,wh);
- for(const [x,z] of[[-9,-5],[6,2],[-8,6]]){vPst('vPostB',x,Y0-.4,z,.16,4.2,vC(0x8a7a5a));for(let k=0;k<6;k++){const a=k*TAU/6;kput('vLeaf',[x+Math.sin(a)*.9,Y0+3.9,z+Math.cos(a)*.9],vQ(a,0,0),[1.6,.3,.7],vC(vPick([0x4e7a3a,0x5a8a44])));}}
+ for(const [x,z] of[[-9,-5],[6,2],[-8,6]]){for(let k=0;k<6;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('palm',x,Y0-.4,z,0,{h:4.2});}
  for(const s of[-1,1]){vnLampPost(s*2.4,0,CD/2+1.2,3);vnLampPost(s*6,Y0-.4,CD/2-PR-3,2.6);}
  vnPaving(0,.04,CD/2+1.6,8,1.6,0,st,6);}
 

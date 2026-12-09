@@ -46,6 +46,13 @@ STATS_JS = """()=>{const w={};for(const k of Object.keys(window)){if(!k.startsWi
 return {errs:document.getElementById('errs')?document.getElementById('errs').textContent:'(no #errs)',
         calls:renderer.info.render.calls,tris:renderer.info.render.triangles,counters:w};}"""
 
+# the Order's chapterhouse on the kit sheet (targets/kit/87hs-ys-halls.js, ys_hall_chapter): the halls' checks in their chapters-only
+# mode (kits/iziz-vernacular/hall_verify.py): every rule of the record, every room's things and lamps, the drum's seats, the sealed cell.
+# Only the kit page draws it: on another page they are not run.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'kits', 'iziz-vernacular'))
+import hall_verify   # noqa: E402
+HALL_JS = hall_verify.hall_js('YSHALL', chapters=True)
+
 # --------------------------------------------------------------------------
 # Geometric invariants. Each returns {name, ok, detail}.
 ASSERT_JS = r"""()=>{
@@ -134,7 +141,8 @@ async def run(a):
 
         if a.assert_:
             print("\n--- invariants ---")
-            for r in await pg.evaluate(ASSERT_JS):
+            hall = await pg.evaluate(HALL_JS) if await pg.evaluate("()=>typeof YSHALL!=='undefined'") else []
+            for r in (await pg.evaluate(ASSERT_JS)) + hall:
                 # Budget ceilings are a target to optimise toward on this
                 # showcase, not a gate: over-budget is reported loudly but
                 # only fails the run under --strict-budget. Correctness

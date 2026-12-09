@@ -89,7 +89,8 @@ Manchus over a Han bureaucracy, as the Heirs are over the Eternians. What it tea
 ## The suites of the Heirs (the owner, 2026-10-20)
 
 The Ancients built the drum for a hundred thousand: about **9 km² of floor** in 153 storeys of 4 m (45,000 m² a floor at
-400 m). The Heirs are 1,000 to 1,500, so most of that interior becomes **large suites of rooms, one to each Heir**, the
+400 m). The Heirs are 1,000 to 1,500 (5,000 since the owner's ruling of 2026-12-08; this sheet is the first form's and is
+not recomputed: `kits/ancients/targets/sanctum/PLAN-INTERIORS.md` is), so most of that interior becomes **large suites of rooms, one to each Heir**, the
 private houses the arches and their courts front:
 
 - **A suite** is about 2,000 to 4,000 m² over two or three storeys of the Ancients' floors knocked through: an

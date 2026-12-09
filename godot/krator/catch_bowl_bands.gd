@@ -22,6 +22,7 @@ var cam: Camera3D = null
 var data: Dictionary = {}
 var bands: Array = []
 var city: KratorMultikitCity = null
+var fauna_loader: KratorVehiclesLoader = null
 var stats := {"bands": 0, "camps": 0, "built": 0, "rebuilds": 0, "ms_kits": 0}
 var forced_minute := -1.0       # tests and shots: the year's minute to show (else the host's clock)
 
@@ -53,15 +54,16 @@ func bind(p_host: Node3D, p_cam: Camera3D) -> void:
 		for t_v: Variant in ((b_v as Dictionary)["tents"] as Array):
 			var t: Dictionary = t_v
 			city.only_protos["%s:%s#0" % [t["kit"], t["key"]]] = true
-	for k: String in ["camel-pack", "camel-riding", "goat", "sheep"]:
-		city.only_protos["desert-nomads:%s#0" % k] = true
-		city.only_protos["desert-nomads:%s#1" % k] = true
+	fauna_loader = KratorVehiclesLoader.new("res://data/vehicles")
+	fauna_loader.bevel = false
+	for k: String in ["dromedary", "goat", "sheep"]:
+		fauna_loader.only_protos["fauna:%s#0" % k] = true
 	stats["ms_bind"] = Time.get_ticks_msec() - t0
 	_clear_camp_grounds()
 	_loads = BandLoads.new()
 	_loads.name = "Loads"
 	add_child(_loads)
-	_loads.setup(self, city)
+	_loads.setup(self, city, fauna_loader)
 	living = BandLiving.new()
 	living.name = "Living"
 	add_child(living)
@@ -260,6 +262,7 @@ func ensure_kits() -> void:
 	var t0 := Time.get_ticks_msec()
 	city.ensure_kit("desert-nomads")
 	city.ensure_kit("tents")
+	fauna_loader.ensure_collection("fauna")    # the camels, goats and sheep (res://data/vehicles/fauna.glb) with the kits, not at bind
 	stats["ms_kits"] = Time.get_ticks_msec() - t0
 	stats["kits_ready"] = true
 

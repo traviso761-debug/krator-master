@@ -18,7 +18,7 @@ const XA={
  // families in definition order: [{family, keys:[…]}]
  families(){const out=[],idx={};for(const k of XA.keys()){const f=VERN.defs[k].family;if(idx[f]===undefined){idx[f]=out.length;out.push({family:f,keys:[]});}out[idx[f]].keys.push(k);}return out;},
 };
-const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','figB','figH','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
+const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
 const _xnGeoBB=new Map();
 function xnItemBB(name){
  if(_xnGeoBB.has(name))return _xnGeoBB.get(name);
@@ -198,10 +198,17 @@ function xnParapet(x,y,z,w,d,ry,h,c,capC){h=h||.6;const t=.3;
 // a flat roof: the slab with its mud top, the twig band under it (o.band = colour or true), timber corbel eave
 // (o.eave), parapet (o.parapet height, false for none), a finial at each corner (o.corner: 'gold' | 'flag' |
 // 'pinnacle'). Returns the parapet top.
+// a slab (a box w x h x d at (x,z), turned ry) with an optional rectangular hole [x0,x1,z0,z1] in its own frame, drawn as the
+// boxes round it: a stair's well through a flat roof (kits/xanadu extra/88r, a roof stair hut's ladder)
+function xnSlab(item,x,y,z,w,h,d,ry,c,hole){if(!hole){vB(item,x,y,z,w,h,d,ry,c);return;}
+ const a=-w/2,b=w/2,e=-d/2,f=d/2,hx0=Math.max(a,hole[0]),hx1=Math.min(b,hole[1]),hz0=Math.max(e,hole[2]),hz1=Math.min(f,hole[3]);
+ if(hx1<=hx0||hz1<=hz0){vB(item,x,y,z,w,h,d,ry,c);return;}
+ for(const r of[[a,b,e,hz0],[a,b,hz1,f],[a,hx0,hz0,hz1],[hx1,b,hz0,hz1]]){const pw=r[1]-r[0],pd=r[3]-r[2];if(pw<.01||pd<.01)continue;
+  const p=loc(x,z,(r[0]+r[1])/2,(r[2]+r[3])/2,ry);vB(item,p[0],y,p[1],pw,h,pd,ry,c);}}
 function xnFlatRoof(x,y,z,w,d,ry,c,o){o=o||{};let yy=y;
  if(o.eave)xnEave(x,yy-.55,z,w,d,ry,o.eaveC||xC(xPick(XPAL.timber)),.5);
  if(o.band){xnBand(x,yy-.75,z,w,d,ry,.75,o.band===true?null:o.band,{gold:o.gold});}
- vB('xWashB',x,yy,z,w+.24,.3,d+.24,ry,c);yy+=.3;vB('xEarthB',x,yy,z,w-.5,.05,d-.5,ry,xC(0x9a8462));
+ xnSlab('xWashB',x,yy,z,w+.24,.3,d+.24,ry,c,o.hole);yy+=.3;xnSlab('xEarthB',x,yy,z,w-.5,.05,d-.5,ry,xC(0x9a8462),o.hole);
  const ph=o.parapet===false?0:(o.parapet||.6);if(ph)xnParapet(x,yy,z,w+.24,d+.24,ry,ph,c);
  if(o.corner){for(const sx of[-1,1])for(const sz of[-1,1]){const p=loc(x,z,sx*(w/2-.1),sz*(d/2-.1),ry);
   if(o.corner==='gold'){vB('xPaint',p[0],yy+ph,p[1],.5,.3,.5,ry,xC(XPAL.white));vBall('xGold',p[0],yy+ph+.55,p[1],.26,xC(xPick(XPAL.gold)));}
@@ -396,7 +403,8 @@ function xnShrine(x,y,z,s,c){s=s||1;c=c||xC(XPAL.white);const st=xC(xPick(XPAL.s
  vB('xWashB',x,b,z,1.7*s,.5*s,1.7*s,0,c);kput('xDomeW',[x,b+.5*s,z],null,[.95*s,1.0*s,.95*s],c);
  vB('xPaint',x,b+1.45*s,z,.6*s,.45*s,.6*s,0,xC(XPAL.red));vB('xPaint',x,b+1.9*s,z,.72*s,.1*s,.72*s,0,xC(XPAL.saffron));
  for(let k=0;k<7;k++)vB('xGoldB',x,b+2.0*s+k*.17*s,z,(.62-k*.07)*s,.12*s,(.62-k*.07)*s,0,xC(xPick(XPAL.gold)));
- vBall('xGold',x,b+3.3*s,z,.14*s,xC(XPAL.gold[0]));xnRoundel(x,b+3.62*s,z+.3*s,0,.4*s);}
+ /* the sun-and-moon on the spire's axis, through the gold ball (xnRoundel stands it .08 out: take that back) */
+ vBall('xGold',x,b+3.3*s,z,.14*s,xC(XPAL.gold[0]));xnRoundel(x,b+3.62*s,z-.08,0,.4*s);}
 // a stair of solid stone steps rising toward -z of ry from (x,z) (the foot of the flight); returns the run
 function xnFlight(x,y,z,ry,w,rise,item,c){const n=Math.max(2,Math.round(rise/.17)),tr=.34;for(let k=0;k<n;k++){const p=loc(x,z,0,-(k+.5)*tr,ry);vB(item||'vStone',p[0],y,p[1],w,rise*(k+1)/n,tr+.01,ry,c);}return n*tr;}
 // crenellated parapet round a roof or a wall top: a low wall with merlons every ~1.3 m (o.pointed: arched caps)
@@ -421,12 +429,12 @@ function xnTerrace(x,y,z,w,d,ry,h,c,topC){kput('xBatS92',[x,y,z],ry?qEuler(0,ry,
 function xaRoom(x,z){const c=VERN.cur;if(!c||!c.D||!(c.D.w>0)||!(c.D.d>0))return Infinity;return Math.max(.3,Math.min(c.D.w/2-Math.abs(x),c.D.d/2-Math.abs(z)));}
 // trees and cypresses stand on the ground unless a y is given (terraces, roof gardens); without the Vale biome a tree's five
 // leaf balls reach 2.1 m from its trunk and a cypress's cones h*.2, both shrunk to the crown room
-function xnTree(x,z,h,c,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('tree',x,y,z,h))return;const k=Math.min(1,xaRoom(x,z)/2.1);vPst('vPostB',x,y,z,.14,h*.5,xC(0x5a4632));c=c||xC(xPick(XPAL.leaf));for(let i=0;i<5;i++)kput('xLeaf',[x+rr(-.7,.7)*k,y+h*.62+rr(-.3,.5),z+rr(-.7,.7)*k],qEuler(rng(),rng(),0),[rr(.9,1.4)*k,rr(.8,1.1)*k,rr(.9,1.4)*k],c.clone().multiplyScalar(rr(.85,1.1)));}
-function xnCypress(x,z,h,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('cypress',x,y,z,h))return;const k=Math.min(1,xaRoom(x,z)/(h*.2)),c=xC(xPick(XPAL.cypress));vPst('vPostB',x,y,z,.08,.6,xC(0x3a2a20));kput('xConeL',[x,y+.4,z],null,[h*.16*k,h,h*.16*k],c);kput('xConeL',[x,y+.3,z],null,[h*.2*k,h*.5,h*.2*k],c.clone().multiplyScalar(.9));}
+function xnTree(x,z,h,c,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('tree',x,y,z,h))return;xnSkipRng((c?0:1)+45);if(typeof kFloraSocket==='function')kFloraSocket('tree',x,y,z,0,{h:+(h||5).toFixed(2)});}
+function xnCypress(x,z,h,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('cypress',x,y,z,h))return;rng();if(typeof kFloraSocket==='function')kFloraSocket('cypress',x,y,z,0,{h:+(h||6).toFixed(2)});}
 // townsfolk at a given height (vnFolk stands them on y=0). A page whose life layer draws the people sets XA_NO_FOLK = true
 // (a global, before the kit draws; Stage 8 D19, S3-79a): the static figures stand down. Their draws are made all the same,
-// so every builder's stream, and every other piece it draws, stays as it was
-function xnFolk(x,y,z,n,spread){const off=typeof XA_NO_FOLK!=='undefined'&&XA_NO_FOLK===true;for(let i=0;i<n;i++){const px=x+rr(-spread,spread),pz=z+rr(-spread,spread),ry=rng()*TAU,c=xPick([0xe8d9b8,0xa8382a,0x2aa5a0,0x6e2a2a,0xe8a030,0x1e3f8a,0xf4efe4]);if(off)continue;kput('figB',[px,y,pz],qEuler(0,ry,0),1,xC(c));kput('figH',[px,y,pz],null,1,xC(0xc9a17e));}}
+// consume n rng() draws where removed ambient folk/yak helpers previously drew, so every builder's stream stays as it was
+function xnSkipRng(n){for(let i=0;i<n;i++)rng();}
 // a stone-edged pool of water (y = ground); the rim sits proud, the water a little below the rim
 function xnPool(x,y,z,w,d,ry,c){c=c||xC(xPick(XPAL.stone));vB('vStone',x,y,z,w+.6,.35,d+.6,ry,c);vB('xWaterB',x,y+.08,z,w,.2,d,ry,xC(XPAL.water));}
 // a water channel from a to b (local [x,z]), w wide, stone edges (the chahar bagh rill)
@@ -450,11 +458,6 @@ function xnCharBagh(x,y,z,w,d,ry,o){o=o||{};const P=(u,v)=>loc(x,z,u,v,ry);const
 // paving: a bed with flags on a grid (no overlaps)
 function xnPave(x,z,w,d,ry,c,cell,y){cell=cell||2.2;y=y||0;c=c||xC(xPick(XPAL.stone));const nx=Math.max(1,Math.round(w/cell)),nz=Math.max(1,Math.round(d/cell));vB('vStone',x,y,z,w,.03,d,ry,c.clone().multiplyScalar(.6));
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const p=loc(x,z,-w/2+(i+.5)*w/nx,-d/2+(j+.5)*d/nz,ry);vB('vFlag',p[0],y+.03,p[1],w/nx-.08,.04+rng()*.012,d/nz-.08,ry,c.clone().multiplyScalar(rr(.9,1.06)));}}
-// a yak (the valley's beast): a shaggy box, a low head with wide horns
-function xnYak(x,z,ry,y){y=y||0;const c=xC(xPick([0x2a221c,0x3a2c22,0x4a3a2c,0x6a5040]));const P=(u,v)=>loc(x,z,u,v,ry);
- vB('xPaint',x,y+.55,z,.9,.9,1.9,ry,c);let p=P(0,1.15);vB('xPaint',p[0],y+.6,p[1],.5,.5,.6,ry,c);p=P(0,1.5);vB('xPaint',p[0],y+.55,p[1],.34,.3,.2,ry,c.clone().multiplyScalar(.8));
- for(const s of[-1,1]){const h=P(s*.3,1.05);kput('vConeI',[h[0],y+1.15,h[1]],vQ(ry,0,-s*1.3),[.05,.5,.05],xC(0xd8d0c0));}
- for(const sx of[-1,1])for(const sz of[-1,1]){const l=P(sx*.3,sz*.7);vPst('vPost',l[0],y,l[1],.08,.6,c);}}
 // a stack of firewood / fodder on a parapet or a roof edge (the Tibetan roofline)
 function xnFodder(x,y,z,w,ry,c){const q=ry?qEuler(0,ry,0):null;kput('vThatchB',[x,y+.35,z],q,[w,.7,.6],c||xC(xPick(VPAL.thatch)));}
 // a wall-hung mosaic panel (item xMosA | xMosB) on a face, a thin painted frame round it

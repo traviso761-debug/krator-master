@@ -130,21 +130,7 @@ function lwGroveTree(x, z, h, seedOff) {
   W(x, 0, z, seedOff * 1.1, () => {
     cyl('brick', 0, 0, 0, 1.15, 0.14, P('brick'), 10);
     cyl('earth', 0, 0.14, 0, 0.98, 0.05, P('earth'), 10);
-    tube('wood', t => [Math.sin(t * 2.4 + seedOff) * 0.18 * t, t * h * 0.58, Math.cos(t * 1.9) * 0.14 * t],
-      t => { const r = 0.22 * (1 - 0.48 * t); return [r, r]; }, 8, 7, P('reedD'), {caps: true});
-    const cy = h * 0.56;
-    for (let k = 0; k < 5; k++) {
-      const a = k * TAU / 5 + 0.35, lx = Math.cos(a) * 1.35, lz = Math.sin(a) * 1.35, ly = cy + 0.65 + (k % 2) * 0.22;
-      beam('wood', [0, cy - 0.15, 0], [lx, ly, lz], 0.075, P('reedD'), true, 6);
-      W(lx * 0.92, ly + 0.08, lz * 0.92, a, () => {
-        cone('matW', 0, 0, 0, 1.18, 0.52, P(k % 2 ? 'jade' : 'moss'), 8);
-        for (let p = 0; p < 3; p++) {
-          const pa = p * TAU / 3 + k;
-          sph(p === 0 ? 'lacqR' : 'cane', Math.cos(pa) * 0.45, -0.14 - p * 0.05, Math.sin(pa) * 0.45, 0.13, P(p === 0 ? 'oxblood' : 'reedL'), 1.25, 7);
-        }
-      });
-    }
-    cone('thatch', 0, cy + 0.85, 0, 1.45, 0.68, P('moss'), 9);
+    if (typeof svFloraSocket === 'function') svFloraSocket('orchard', 0, 0.19, 0, 0, { h: +(h || 5).toFixed(2), hint: 'rift_fruit_tree' });
   });
 }
 

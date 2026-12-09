@@ -41,14 +41,15 @@ T.neg('the alpha check sees a colour map without alpha (an RGB WebP is not a hei
     for (const f of fs.readdirSync(d)) if (/\.albedo\.webp$/.test(f)) { const x = fs.readFileSync(path.join(d, f)); if (!webpHasAlpha(x)) return x; } } return Buffer.alloc(32); })(),
   (() => { const d = path.join(ROOT, 'kits', 'eternian', 'tex'); return fs.readFileSync(path.join(d, 'block.albedo.webp')); })());
 
-/* the bevel tables: every BEVEL_KEYS key is one the kit draws as boxes */
+/* the bevel tables: every BEVEL_KEYS key is one the kit draws as boxes, by name (box('stone', ...)) or through a helper that
+   takes it as its material (Ring Sea Pirates' walls and plinths: prPlinth(..., {mk:'stone'}) draws box(mk, ...)) */
 const BEVEL = [];
 for (const k of fs.readdirSync(path.join(ROOT, 'kits'))) {
   const src = path.join(ROOT, 'kits', k, 'src');
   if (!fs.existsSync(src)) continue;
   const text = fs.readdirSync(src).filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
   for (const m of text.matchAll(/BEVEL_KEYS\.(\w+)\s*=\s*([\d.]+)/g))
-    BEVEL.push({ kit: k, key: m[1], bev: +m[2], boxes: (text.match(new RegExp("\\bbox\\('" + m[1] + "'", 'g')) || []).length });
+    BEVEL.push({ kit: k, key: m[1], bev: +m[2], boxes: (text.match(new RegExp("\\bbox\\('" + m[1] + "'|\\bmk\\s*:\\s*'" + m[1] + "'", 'g')) || []).length });
 }
 T.ok('five kits name bevel keys (Lizardmen, Eternian, Islanders, Yeti, Tungang)', new Set(BEVEL.map(b => b.kit)).size >= 5, BEVEL.map(b => b.kit + '.' + b.key).join(', '));
 T.neg('every bevel key is drawn as boxes by its kit, its chamfer between 1 and 6 cm',

@@ -54,7 +54,7 @@
   }, ['still-room', 'apothecary', 'treasury', 'vault', 'workshop', 'study'], 1.4);
   xaKind('xa_fort_guard', {
     require: [{ need: 'arms', types: ['rack', 'weapon'], n: 1 }, { need: 'garrison monument', types: ['monument'], n: 1 }],
-    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+    optional: [{ types: ['monument'], max: 2 }, { types: ['workstation'], max: 2 }, { types: ['rack', 'weapon', 'storage'], max: 3 }, { types: ['stack'], max: 1 }, { types: SEATS, max: 2 }, { types: ['table'], max: 1 }, { types: ['banner', 'art'], max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
     extra: 5
   }, ['gatehouse deep', 'gatehouse', 'muster', 'watch', 'drill court', 'bowyers', 'guard', 'barracks', 'armoury', 'vault', 'school'], 1.4);
   /* the kit's batter (72-xa-helpers.js xnBatterK): the top of a w x h x d block is k times its base */
@@ -182,36 +182,135 @@
   skip('xa_palace', "Sultan's Palace", ['civic', 'military', 'single-family dwelling'], 'the kit\'s solid palace; Erewhon\'s citadel stands on xa_cit_palace (sets/xanadu-citadel.js)');
   /* the Pleasure Dome (the owner's references, 2026-11-09: settlements/xanadu/citadel/refs/pleasure-dome/STYLE.md; the hold is
      lifted for this def only). The builder draws the palace itself, hollow (kits/xanadu/src/78c-xa-dome-plan.js is the plan,
-     78d draws it: walls, floors, stairs, doors and core/walk), so the item is explicit rooms only: each furnished room of the
-     blueprint's sheets E3 and E4 as the inner face of its largest rectangle, its doors where the plan cuts them (no leaf: the
-     builder hangs its own). The Hall of Feasts is furnished inside its arcades, under the dome. The courts, the stair halls,
-     the gallery, the checkered door and the great pool are left to the builder's own few objects. Regenerate the list from
-     the plan when the plan's rooms or doors change. */
+     78d draws it: walls, floors, stairs, doors and core/walk), so the item is explicit rooms only: every roofed room of the
+     blueprint's sheets E3 and E4 on its plan outline (below), its doors where the plan cuts them (no leaf: the builder hangs
+     its own). The two open courts are left to the builder's own few objects. Regenerate the list from the plan when the
+     plan's rooms or doors change. */
+  /* the rooms on the plan's own outlines (2026-12-07, the as-built review's C2: settlements/xanadu/citadel/asbuilt/REVIEW.md):
+     each room the inner face of its plan rects (0.32 m in from a wall's line), L- and C-shaped where the plan is; the Hall of
+     Feasts split at its pier line into the hall under the dome (to the crown) and the arcade round it, with the gallery over
+     the arcade; the stairs, the North Door's passage and the great pool recorded as rooms of their own. Inner doors name the
+     room they open into (the plan's doors, 78c XPDOME.doors); a door with no `to` opens onto a court or the garden. The
+     builder's own objects (the piers, the planters, the pool, the flights) are fixtures, so nothing is placed into them.
+     Rooms and furniture only: the builder (78d) draws the walls, so these rooms take a walk of their own (89y). */
+  const PD = (function () {
+    const I = 0.32, B = function (x0, x1, z0, z1) { return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; };
+    const fx = function (id, x, z, w, d) { return { id: id, kind: 'fixture', x: x, z: z, w: w, d: d, reach: false }; };
+    const dr = function (x, z, w, to) { const d = { at: [x, z], w: w, swing: 'none' }; if (to) d.to = '.' + to; return d; };
+    /* the Hall of Feasts' piers (78d xdomeHall: the dome's square, half 14 round (0, -20), five bays a face, 1.6 m piers) */
+    const piers = [];
+    for (let i = 0; i <= 5; i++) {
+      const t = -14 + i * 5.6;
+      [[t, -34], [t, -6], [-14, -20 + t], [14, -20 + t]].forEach(function (p) {
+        if (!piers.some(function (q) { return Math.abs(q[0] - p[0]) < 0.05 && Math.abs(q[1] - p[1]) < 0.05; })) piers.push(p);
+      });
+    }
+    const pierFx = piers.map(function (p, k) { return fx('pier' + k, r3(p[0]), r3(p[1]), 1.8, 1.8); });
+    /* the arcade (ground) and the gallery (upper) round the dome's square: the aisles west, east and south of the pier line */
+    const ring = function (ins) {
+      return [[-20 + I, -40 + I], [-14 - ins, -40 + I], [-14 - ins, -6 + ins], [14 + ins, -6 + ins], [14 + ins, -40 + I], [20 - I, -40 + I],
+        [20 - I, -I], [-20 + I, -I]];
+    };
+    const L = function (x0, x1, z0, z1, ax0, ax1, az0, az1) {   /* a rect and an arm along its z1 side: the music room's, the kitchen's */
+      return ax0 > x0 ? [[x0, z0], [x1, z0], [x1, az1], [ax0, az1], [ax0, az0], [x0, az0]]
+        : [[x0, z0], [x1, z0], [x1, az0], [ax1, az0], [ax1, az1], [x0, az1]];
+    };
+    return { I: I, B: B, fx: fx, dr: dr, pierFx: pierFx, ring: ring, L: L };
+  })();
+  xaKind('xc_dome_feast', {   /* the Feast hall's own programme (xc_feast, sets/xanadu-citadel.js) less its hung lamps: under the dome they would
+                                 hang at its crown, 40 m up; the builder hangs the chandeliers (78d xdomeHall) */
+    require: [{ need: 'the Great Divan', types: ['monument'], roles: ['great_divan'], n: 1 }, { need: 'the musicians', types: ['seating'], roles: ['musicians_dais'], n: 1 },
+      { need: 'the caves of ice', types: ['table'], roles: ['sorbet_table'], n: 1 }, { need: 'dining couches', types: ['seating'], roles: ['dining_couch'], n: 6 },
+      { need: 'tray tables', types: ['table'], roles: ['low_table'], n: 4 }],
+    optional: [{ types: ['seating'], max: 8 }, { types: ['table'], max: 2 }, { types: ['brazier'], max: 6 }, { types: ['lamp'], anchor: 'floor', max: 6 },
+      { types: ['fountain'], max: 3 }, { types: ['statue'], max: 4 }, { types: ['workstation'], max: 1 }, { types: ['rug'], max: 4 }, { types: ['planter'], max: 4 },
+      { anchor: 'surface', max: 12 }], extra: 5
+  }, ['xc_feast'], 1);
+  xaKind('xc_dome_pool', {   /* the great pool's hall: seats and planters round the water (the builder draws the pool, its columns and fonts) */
+    require: [], optional: [{ types: ['seating', 'bench'], max: 6 }, { types: ['planter'], max: 4 }, { types: ['lamp'], anchor: 'floor', max: 4 }, { types: ['brazier'], max: 2 }],
+    extra: 4
+  }, ['xc_bath', 'xc_court'], 1);
+  xaKind('xc_dome_pass', { require: [], optional: [], extra: 0 }, [], 1);   /* the gallery stairs and the rotunda (the flights fill them) and the vestibule's two alcoves (passages from the music room and the kitchen to the North Door, closed off by the barrel: the builder draws no floor there): nothing is placed */
   add({ key: 'xa_pleasure_dome', name: 'Garden Pleasure Dome', wealth: 0.9, types: ['civic'], lot: [106, 112],
     rooms: [
-      { id: 'hall', kind: 'xc_feast', poly: rect(19, 19, 0, -20), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-9.5, -14], w: 2.4, swing: 'none' }, { at: [9.5, -17], w: 1.5, swing: 'none' }, { at: [0, -10.5], w: 2.4, swing: 'none' }, { at: [0, -10.5], w: 2.4, swing: 'none' }, { at: [0, -29.5], w: 2.4, swing: 'none' }] },   // E3.4 The Dome: Hall of Feasts
-      { id: 'music', kind: 'xc_music', poly: rect(12.36, 6.36, -13.5, -49.5), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-7.32, -50], w: 1.3, swing: 'none' }, { at: [-15, -52.68], w: 1.1, swing: 'none' }] },   // E3.5 Hall of the Musicians
-      { id: 'kitchen', kind: 'kitchen', poly: rect(12.36, 6.36, 13.5, -49.5), y: 0.3, h: 7.5, level: 0, doors: [{ at: [19.68, -50], w: 1.3, swing: 'none' }, { at: [7.32, -50], w: 1.3, swing: 'none' }] },   // E3.6 Harem Kitchens and Confectionery
-      { id: 'treasury', kind: 'xc_treasury', poly: rect(9.36, 3.36, -15, -55), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-15, -53.32], w: 1.1, swing: 'none' }] },   // E3.20 Harem Treasury and Wardrobe
-      { id: 'cage', kind: 'xc_cage', poly: rect(30.36, 24.36, -35.5, -40.5), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-20.32, -34], w: 1.5, swing: 'none' }, { at: [-38, -28.32], w: 1.5, swing: 'none' }] },   // E3.11 Cage of the Princes
-      { id: 'valide', kind: 'xc_harem', poly: rect(7.36, 27.36, -24, -14), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-20.32, -14], w: 2.4, swing: 'none' }, { at: [-27.68, -14], w: 2.4, swing: 'none' }] },   // E3.10 Valide's Apartments
-      { id: 'consorts', kind: 'xc_harem', poly: rect(30.36, 17.36, -35.5, 9), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-20.32, 10], w: 1.7, swing: 'none' }, { at: [-38, 0.32], w: 1.5, swing: 'none' }, { at: [-44, 17.68], w: 2.4, swing: 'none' }] },   // E3.8 Consorts' Apartments
-      { id: 'hospital', kind: 'dormitory', poly: rect(30.36, 17.36, -35.5, 41), y: 0.3, h: 7.5, level: 0, doors: [{ at: [-20.32, 41], w: 1.7, swing: 'none' }, { at: [-44, 32.32], w: 2.4, swing: 'none' }] },   // E3.7 Hospital of the Harem
-      { id: 'eunuchs', kind: 'dormitory', poly: rect(9.36, 27.36, 45, -39), y: 0.3, h: 7.5, level: 0, doors: [{ at: [40.32, -40], w: 1.3, swing: 'none' }] },   // E3.16 Eunuchs' Dormitory and the Chief Eunuch
-      { id: 'school', kind: 'school', poly: rect(29.36, 14.36, 35, -17.5), y: 0.3, h: 7.5, level: 0, doors: [{ at: [20.32, -17], w: 1.5, swing: 'none' }, { at: [35, -10.32], w: 1.3, swing: 'none' }, { at: [30, -24.68], w: 1.3, swing: 'none' }] },   // E3.14 Harem School
-      { id: 'concubines', kind: 'xc_dorm', poly: rect(29.36, 12.36, 35, -3.5), y: 0.3, h: 7.5, level: 0, doors: [{ at: [20.32, -4], w: 1.5, swing: 'none' }, { at: [35, -9.68], w: 1.3, swing: 'none' }, { at: [26, 2.68], w: 2.2, swing: 'none' }] },   // E3.13 Concubines' Dormitories
-      { id: 'baths', kind: 'xc_bath', poly: rect(28, 12, 35, 22), y: 0.3, h: 7.5, level: 0, doors: [{ at: [26, 16], w: 2.2, swing: 'none' }, { at: [35, 28], w: 2.4, swing: 'none' }] },   // E3.12 Baths of the Dome: warm and hot rooms
-      { id: 'box', kind: 'xc_musicbox', poly: rect(12.36, 6.36, -13.5, -49.5), y: 8.3, h: 6.5, level: 1, doors: [{ at: [-10.5, -46.32], w: 2.4, swing: 'none' }] },   // E4.3 Musicians' Box
-      { id: 'stores', kind: 'store', poly: rect(12.36, 6.36, 13.5, -49.5), y: 8.3, h: 6.5, level: 1, doors: [{ at: [10.5, -46.32], w: 2.4, swing: 'none' }] },   // E4.4 Confectionery Stores
-      { id: 'cageU', kind: 'xc_cage', poly: rect(30.36, 24.36, -35.5, -40.5), y: 8.3, h: 6.5, level: 1, doors: [{ at: [-24, -28.32], w: 1.2, swing: 'none' }] },   // E4.8 Cage: upper apartments
-      { id: 'valideU', kind: 'xc_harem', poly: rect(7.36, 27.36, -24, -14), y: 8.3, h: 6.5, level: 1, doors: [{ at: [-20.32, -14], w: 1.4, swing: 'none' }, { at: [-24, -27.68], w: 1.2, swing: 'none' }, { at: [-24, -0.32], w: 1.3, swing: 'none' }] },   // E4.7 Valide's Upper Rooms
-      { id: 'favourites', kind: 'xc_harem', poly: rect(30.36, 17.36, -35.5, 9), y: 8.3, h: 6.5, level: 1, doors: [{ at: [-24, 0.32], w: 1.3, swing: 'none' }] },   // E4.5 Favourites' Apartments
-      { id: 'eunuchsU', kind: 'dormitory', poly: rect(9.36, 27.36, 45, -39), y: 8.3, h: 6.5, level: 1, doors: [{ at: [45, -25.32], w: 1.2, swing: 'none' }] },   // E4.12 Eunuchs (upper)
-      { id: 'mistress', kind: 'xc_study', poly: rect(29.36, 14.36, 35, -17.5), y: 8.3, h: 6.5, level: 1, doors: [{ at: [20.32, -17], w: 1.4, swing: 'none' }, { at: [35, -10.32], w: 1.3, swing: 'none' }, { at: [45, -24.68], w: 1.2, swing: 'none' }] },   // E4.11 Mistress of the Harem
-      { id: 'concubinesU', kind: 'xc_dorm', poly: rect(29.36, 12.36, 35, -3.5), y: 8.3, h: 6.5, level: 1, doors: [{ at: [35, -9.68], w: 1.3, swing: 'none' }, { at: [47.5, 2.68], w: 1.4, swing: 'none' }] },   // E4.10 Concubines' Dormitories (upper)
-      { id: 'rest', kind: 'xc_harem', poly: rect(29.36, 14.36, 35, 22.5), y: 8.3, h: 6.5, level: 1, doors: [{ at: [47.5, 15.32], w: 1.4, swing: 'none' }] },   // E4.9 Baths: rest rooms
+      /* ---- ground (E3) */
+      { id: 'hall', kind: 'xc_dome_feast', poly: PD.B(-14, 14, -40 + PD.I, -6), y: 0.3, h: 41.6, level: 0,   // E3.4 The Dome: Hall of Feasts, under the dome to its crown
+        doors: [PD.dr(0, -40 + PD.I, 4, 'vest'), PD.dr(-10.5, -40 + PD.I, 1.8, 'music'), PD.dr(10.5, -40 + PD.I, 1.5, 'kitchen'),
+          PD.dr(-14, -20, 4, 'arcade'), PD.dr(14, -20, 4, 'arcade'), PD.dr(0, -6, 4, 'arcade')],
+        fixtures: PD.pierFx.concat([PD.fx('planterNW', -10.6, -30.6, 2.4, 2.4), PD.fx('planterNE', 10.6, -30.6, 2.4, 2.4), PD.fx('planterSW', -10.6, -9.4, 2.4, 2.4),
+          PD.fx('planterSE', 10.6, -9.4, 2.4, 2.4), PD.fx('table', 0, -36.4, 3.8, 1.7)]) },
+      { id: 'arcade', kind: 'xc_hall', poly: PD.ring(0), y: 0.3, h: 7.5, level: 0,   // E3.4 the Hall of Feasts' arcade: the aisles under the gallery
+        doors: [PD.dr(-14, -20, 4, 'hall'), PD.dr(14, -20, 4, 'hall'), PD.dr(0, -6, 4, 'hall'), PD.dr(-20 + PD.I, -14, 2.6, 'valide'), PD.dr(-20 + PD.I, -34, 1.5, 'cage'),
+          PD.dr(20 - PD.I, -32, 1.6), PD.dr(20 - PD.I, -17, 1.5, 'school'), PD.dr(20 - PD.I, -4, 1.5, 'concubines'), PD.dr(0, -PD.I, 4.4)],
+        fixtures: PD.pierFx },
+      /* E3.17 North Door (the Golden Way): the way through is the checkered orders' funnel (78d: eight rings stepping in from 11 m
+         to the barrel's 4 m, their jambs to the floor) and the barrel; the plan's room round it is two alcoves beside the barrel,
+         each reached only by the music room's or the kitchen's door (a dead end: the review, C2) */
+      { id: 'vest', kind: 'xc_lobby', poly: [[-2, -57 + PD.I], [2, -57 + PD.I], [2, -45.3], [5.5, -40 - PD.I], [-5.5, -40 - PD.I], [-2, -45.3]], y: 0.3, h: 14.5, level: 0,
+        doors: [PD.dr(0, -57 + PD.I, 3.4), PD.dr(0, -40 - PD.I, 4, 'hall')] },
+      { id: 'alcoveW', kind: 'xc_dome_pass', poly: [[-7 + PD.I, -57 + PD.I], [-2.4, -57 + PD.I], [-2.4, -45.3], [-6, -40 - PD.I], [-7 + PD.I, -40 - PD.I]], y: 0.3, h: 14.5, level: 0,
+        doors: [PD.dr(-7 + PD.I, -50, 1.3, 'music')] },
+      { id: 'alcoveE', kind: 'xc_dome_pass', poly: [[2.4, -57 + PD.I], [7 - PD.I, -57 + PD.I], [7 - PD.I, -40 - PD.I], [6, -40 - PD.I], [2.4, -45.3]], y: 0.3, h: 14.5, level: 0,
+        doors: [PD.dr(7 - PD.I, -50, 1.3, 'kitchen')] },
+      { id: 'music', kind: 'xc_music', poly: PD.L(-20 + PD.I, -7 - PD.I, -53 + PD.I, -46 - PD.I, -14 + PD.I, -7 - PD.I, -46 - PD.I, -40 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.5 Hall of the Musicians
+        doors: [PD.dr(-7 - PD.I, -50, 1.3, 'alcoveW'), PD.dr(-15, -53 + PD.I, 1.1, 'treasury'), PD.dr(-10.5, -40 - PD.I, 1.8, 'hall'), PD.dr(-14 + PD.I, -40.75, 1.0, 'stairW')] },
+      { id: 'kitchen', kind: 'kitchen', poly: PD.L(7 + PD.I, 20 - PD.I, -53 + PD.I, -46 - PD.I, 7 + PD.I, 14 - PD.I, -46 - PD.I, -40 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.6 Harem Kitchens and Confectionery
+        doors: [PD.dr(20 - PD.I, -50, 1.3), PD.dr(7 + PD.I, -50, 1.3, 'alcoveE'), PD.dr(10.5, -40 - PD.I, 1.5, 'hall'), PD.dr(14 - PD.I, -40.75, 1.0, 'stairK')] },
+      { id: 'stairW', kind: 'xc_dome_pass', poly: PD.B(-20 + PD.I, -14 - PD.I, -46 + PD.I, -40 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.19 Gallery Stair (west), both storeys
+        doors: [PD.dr(-14 - PD.I, -40.75, 1.0, 'music')],   /* its upper doors (the gallery, the box) are the upper rooms' records: a door has no height */
+        },
+      { id: 'stairK', kind: 'xc_dome_pass', poly: PD.B(14 + PD.I, 20 - PD.I, -46 + PD.I, -40 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.18 Gallery Stair (east), both storeys
+        doors: [PD.dr(14 + PD.I, -40.75, 1.0, 'kitchen')],
+        },
+      { id: 'treasury', kind: 'xc_treasury', poly: PD.B(-20 + PD.I, -10 - PD.I, -57 + PD.I, -53 - PD.I), y: 0.3, h: 7.5, level: 0, doors: [PD.dr(-15, -53 - PD.I, 1.1, 'music')] },   // E3.20 Harem Treasury and Wardrobe
+      { id: 'cage', kind: 'xc_cage', poly: PD.B(-51 + PD.I, -20 - PD.I, -53 + PD.I, -28 - PD.I), y: 0.3, h: 7.5, level: 0, doors: [PD.dr(-20 - PD.I, -34, 1.5, 'arcade'), PD.dr(-38, -28 - PD.I, 1.5)] },   // E3.11 Cage of the Princes
+      { id: 'valide', kind: 'xc_harem', poly: PD.B(-28 + PD.I, -20 - PD.I, -28 + PD.I, -PD.I), y: 0.3, h: 7.5, level: 0, doors: [PD.dr(-20 - PD.I, -14, 2.4, 'arcade'), PD.dr(-28 + PD.I, -14, 2.4)] },   // E3.10 Valide's Apartments
+      { id: 'consorts', kind: 'xc_harem', poly: [[-51 + PD.I, PD.I], [-20 - PD.I, PD.I], [-20 - PD.I, 25 - PD.I], [-37 + PD.I, 25 - PD.I], [-37 + PD.I, 18 - PD.I], [-51 + PD.I, 18 - PD.I]], y: 0.3, h: 7.5, level: 0,   // E3.8 Consorts' Apartments
+        doors: [PD.dr(-20 - PD.I, 10, 1.7), PD.dr(-38, PD.I, 1.5), PD.dr(-44, 18 - PD.I, 2.4, 'stairR')] },
+      { id: 'stairR', kind: 'xc_dome_pass', poly: PD.B(-51 + PD.I, -37 - PD.I, 18 + PD.I, 32 - PD.I), y: 0.3, h: 14.5, level: 0,   // the Stair Rotunda: the grand spiral stair, both storeys
+        doors: [PD.dr(-44, 18 + PD.I, 2.4, 'consorts'), PD.dr(-44, 32 - PD.I, 2.4, 'hospital')],
+        },
+      { id: 'hospital', kind: 'dormitory', poly: [[-37 + PD.I, 25 + PD.I], [-20 - PD.I, 25 + PD.I], [-20 - PD.I, 50 - PD.I], [-51 + PD.I, 50 - PD.I], [-51 + PD.I, 32 + PD.I], [-37 + PD.I, 32 + PD.I]], y: 0.3, h: 7.5, level: 0,   // E3.7 Hospital of the Harem
+        doors: [PD.dr(-20 - PD.I, 41, 1.7), PD.dr(-44, 32 + PD.I, 2.4, 'stairR')] },
+      { id: 'eunuchs', kind: 'dormitory', poly: PD.B(40 + PD.I, 50 - PD.I, -53 + PD.I, -25 - PD.I), y: 0.3, h: 7.5, level: 0, doors: [PD.dr(40 + PD.I, -40, 1.3)] },   // E3.16 Eunuchs' Dormitory and the Chief Eunuch
+      { id: 'school', kind: 'school', poly: PD.B(20 + PD.I, 50 - PD.I, -25 + PD.I, -10 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.14 Harem School
+        doors: [PD.dr(20 + PD.I, -17, 1.5, 'arcade'), PD.dr(35, -10 - PD.I, 1.3, 'concubines'), PD.dr(30, -25 + PD.I, 1.3)] },
+      { id: 'concubines', kind: 'xc_dorm', poly: PD.B(20 + PD.I, 50 - PD.I, -10 + PD.I, 3 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.13 Concubines' Dormitories
+        doors: [PD.dr(20 + PD.I, -4, 1.5, 'arcade'), PD.dr(35, -10 + PD.I, 1.3, 'school'), PD.dr(26, 3 - PD.I, 2.2, 'stairE')] },
+      { id: 'stairE', kind: 'xc_lobby', poly: PD.B(20 + PD.I, 50 - PD.I, 3 + PD.I, 15 - PD.I), y: 0.3, h: 14.5, level: 0,   // the Stair Hall: the sweeping stair, its landing (E4) inside it
+        doors: [PD.dr(26, 3 + PD.I, 2.2, 'concubines'), PD.dr(20 + PD.I, 9, 2.6), PD.dr(26, 15 - PD.I, 2.2, 'baths')],
+        fixtures: [PD.fx('flight', 37.5, 9, 15.6, 5.8), PD.fx('landing', 47.5, 9, 4.6, 11.2), PD.fx('p1', 23.5, 5.2, 1.9, 1.9), PD.fx('p2', 23.5, 12.8, 1.9, 1.9),
+          PD.fx('p3', 28, 12.9, 1.9, 1.9), PD.fx('p4', 34, 12.9, 1.9, 1.9), PD.fx('p5', 40, 12.9, 1.9, 1.9), PD.fx('p6', 34, 5.1, 1.9, 1.9), PD.fx('p7', 40, 5.1, 1.9, 1.9)] },
+      { id: 'baths', kind: 'xc_bath', poly: PD.B(20 + PD.I, 50 - PD.I, 15 + PD.I, 30 - PD.I), y: 0.3, h: 7.5, level: 0,   // E3.12 Baths of the Dome: warm and hot rooms
+        doors: [PD.dr(26, 15 + PD.I, 2.2, 'stairE'), PD.dr(35, 30 - PD.I, 3.2, 'pool')],
+        fixtures: [PD.fx('platform', 35, 22.5, 6.4, 6.4), PD.fx('b1', 24, 29, 1.2, 1.2), PD.fx('b2', 29, 29, 1.2, 1.2), PD.fx('b3', 41, 29, 1.2, 1.2), PD.fx('b4', 46, 29, 1.2, 1.2)] },
+      { id: 'pool', kind: 'xc_dome_pool', poly: PD.B(20 + PD.I, 50 - PD.I, 30 + PD.I, 50 - PD.I), y: 0.3, h: 14.5, level: 0,   // E3.12 Baths of the Dome: the great pool under its three domes
+        doors: [PD.dr(35, 30 + PD.I, 3.2, 'baths'), PD.dr(20 + PD.I, 40, 1.7)],
+        fixtures: [PD.fx('water', 35, 40, 18.6, 11.2), PD.fx('c1', 26.4, 33.4, 1.2, 1.2), PD.fx('c2', 43.6, 33.4, 1.2, 1.2), PD.fx('c3', 26.4, 46.6, 1.2, 1.2), PD.fx('c4', 43.6, 46.6, 1.2, 1.2),
+          PD.fx('f1', 24, 31, 1, 1), PD.fx('f2', 46, 31, 1, 1), PD.fx('f3', 24, 49, 1, 1), PD.fx('f4', 46, 49, 1, 1)] },
+      /* ---- upper (E4) */
+      { id: 'gallery', kind: 'xc_hall', poly: PD.ring(0), y: 8.3, h: 8, level: 1,   // E4.2 Hall of Feasts: the gallery over the arcade, open to the hall at its balustrade
+        doors: [{ at: [-14.75, -40 + PD.I], w: 1.0, swing: 'none', to: '.stairW' }, { at: [14.75, -40 + PD.I], w: 1.0, swing: 'none', to: '.stairK' },
+          PD.dr(-20 + PD.I, -14, 1.4, 'valideU'), PD.dr(20 - PD.I, -17, 1.4, 'mistress')],
+        fixtures: PD.pierFx },
+      { id: 'box', kind: 'xc_musicbox', poly: PD.L(-20 + PD.I, -7 - PD.I, -53 + PD.I, -46 - PD.I, -14 + PD.I, -7 - PD.I, -46 - PD.I, -40 - PD.I), y: 8.3, h: 6.5, level: 1,   // E4.3 Musicians' Box
+        doors: [PD.dr(-14 + PD.I, -40.75, 1.0, 'stairW')] },
+      { id: 'stores', kind: 'store', poly: PD.L(7 + PD.I, 20 - PD.I, -53 + PD.I, -46 - PD.I, 7 + PD.I, 14 - PD.I, -46 - PD.I, -40 - PD.I), y: 8.3, h: 6.5, level: 1,   // E4.4 Confectionery Stores
+        doors: [PD.dr(14 - PD.I, -40.75, 1.0, 'stairK')] },
+      { id: 'cageU', kind: 'xc_cage', poly: PD.B(-51 + PD.I, -20 - PD.I, -53 + PD.I, -28 - PD.I), y: 8.3, h: 6.5, level: 1, doors: [PD.dr(-24, -28 - PD.I, 1.2, 'valideU')] },   // E4.8 Cage: upper apartments
+      { id: 'valideU', kind: 'xc_harem', poly: PD.B(-28 + PD.I, -20 - PD.I, -28 + PD.I, -PD.I), y: 8.3, h: 6.5, level: 1,   // E4.7 Valide's Upper Rooms
+        doors: [PD.dr(-20 - PD.I, -14, 1.4, 'gallery'), PD.dr(-24, -28 + PD.I, 1.2, 'cageU'), PD.dr(-24, -PD.I, 1.3, 'favourites')] },
+      { id: 'favourites', kind: 'xc_harem', poly: [[-51 + PD.I, PD.I], [-20 - PD.I, PD.I], [-20 - PD.I, 50 - PD.I], [-51 + PD.I, 50 - PD.I], [-51 + PD.I, 32 + PD.I],
+        [-37 + PD.I, 32 + PD.I], [-37 + PD.I, 18 - PD.I], [-51 + PD.I, 18 - PD.I]], y: 8.3, h: 6.5, level: 1,   // E4.5 Favourites' Apartments, round the rotunda's well
+        doors: [PD.dr(-24, PD.I, 1.3, 'valideU'), PD.dr(-37 + PD.I, 25, 2.2, 'stairR')] },
+      { id: 'eunuchsU', kind: 'dormitory', poly: PD.B(40 + PD.I, 50 - PD.I, -53 + PD.I, -25 - PD.I), y: 8.3, h: 6.5, level: 1, doors: [PD.dr(45, -25 - PD.I, 1.2, 'mistress')] },   // E4.12 Eunuchs (upper)
+      { id: 'mistress', kind: 'xc_study', poly: PD.B(20 + PD.I, 50 - PD.I, -25 + PD.I, -10 - PD.I), y: 8.3, h: 6.5, level: 1,   // E4.11 Mistress of the Harem
+        doors: [PD.dr(20 + PD.I, -17, 1.4, 'gallery'), PD.dr(35, -10 - PD.I, 1.3, 'concubinesU'), PD.dr(45, -25 + PD.I, 1.2, 'eunuchsU')] },
+      { id: 'concubinesU', kind: 'xc_dorm', poly: PD.B(20 + PD.I, 50 - PD.I, -10 + PD.I, 3 - PD.I), y: 8.3, h: 6.5, level: 1,   // E4.10 Concubines' Dormitories (upper)
+        doors: [PD.dr(35, -10 + PD.I, 1.3, 'mistress'), PD.dr(47.5, 3 - PD.I, 1.4, 'stairE')] },
+      { id: 'rest', kind: 'xc_harem', poly: PD.B(20 + PD.I, 50 - PD.I, 15 + PD.I, 30 - PD.I), y: 8.3, h: 6.5, level: 1, doors: [PD.dr(47.5, 15 + PD.I, 1.4, 'stairE')] },   // E4.9 Baths: rest rooms
     ],
-    note: 'the harem palace of Erewhon\'s citadel (BLUEPRINT.md E3, E4), drawn hollow by its own builder in the black-and-white pattern system; the rooms here are for the furniture, on the citadel\'s room kinds xc_* (sets/xanadu-citadel.js; settlements/xanadu/citadel/FURNISHING.md, 2026-11-16)' });
+    note: 'the harem palace of Erewhon\'s citadel (BLUEPRINT.md E3, E4), drawn hollow by its own builder in the black-and-white pattern system; the rooms here are for the furniture and the audits, each on its plan outline (78c XPDOME), on the citadel\'s room kinds xc_* (sets/xanadu-citadel.js; settlements/xanadu/citadel/FURNISHING.md, 2026-11-16)' });
   skip('xa_pleasure_dome_bay', 'Pleasure Dome of the Bay', ['civic'], 'one rotunda round a pool, drawn hollow by its own builder (kits/xanadu 78d xbayBuild): its few objects are the builder\'s, no catalog furniture');
   skip('xa_vizier', "Grand Vizier's palace", ['civic', 'single-family dwelling'], 'the kit\'s solid palace; Erewhon\'s citadel stands on xa_cit_vizier (sets/xanadu-citadel.js)');
   skip('xa_palace_gate', 'Palace gate', ['military', 'civic'], HELD);
@@ -222,17 +321,35 @@
     add(Object.assign({ key: key, name: name, wealth: CIVIC, types: ['civic', 'industry'], bodies: [stack(0, 0, w, d, hs, { y: 0.8, doors: [{ at: door, w: 1.8 }], program: prog })], note: note }, extra || {}));
   };
   guild('xa_guild_farm', "Farmers' Guild", 16, 11, [3.6, 3.2], [0, 5.5], [['hall', 'study', 'store'], ['library', 'study']]);
-  guild('xa_guild_mine', "Miners' Guild", 15, 11, [3.8, 3.4], [0, 5.5], [['hall', 'study', 'store'], ['library', 'study']]);
-  guild('xa_guild_gold', "Goldsmiths' Guild", 14, 11, [4, 3.6], [0, 5.5], [['hall', 'xa_assay', 'store'], ['study', 'xa_prism_work']],
-    'the hall and the workshop of the guild\'s masters; the dressed strong tower beside it (5 x 5 x 12) is left solid');
+  guild('xa_guild_mine', "Miners' Guild", 15, 11, [3.8, 3.4], [0, 5.5], [['hall', 'mine_tally_house', 'store'], ['library', 'study']],
+    'the hall, the tally room where the camps\' ore and gold are booked (GOLD-PROPS-SCOPE.md 2), the store; the library and study above');
+  guild('xa_guild_gold', "Goldsmiths' Guild", 14, 11, [4, 3.6], [0, 5.5], [['hall', 'xa_assay', 'store'], ['goldbeaters_shop', 'xa_prism_work']],
+    'the hall and the workshop of the guild\'s masters, the goldbeaters\' shop over them (GOLD-PROPS-SCOPE.md 7); the dressed strong tower beside it (5 x 5 x 12) is left solid');
   guild('xa_guild_alch', "Alchemists' Guild", 12, 9, [3.6, 3.2], [0, 4.5], [['hall', 'xa_apothecary'], ['study', 'library']],
     'the guild house; the laboratory shed at -12 is left out');
   guild('xa_guild_mason', "Masons' Guild", 16, 11, [3.6, 3.2], [0, 5.5], [['hall', 'workshop'], ['study', 'library']]);
   skip('xa_generator', 'Generator', ['industry', 'infrastructure'], 'the turbine hall is open at the front round the machine (three rubble walls): no enclosed room');
   add({ key: 'xa_guild_spicer', name: "Spicers' Guild", wealth: CIVIC, types: ['civic', 'industry'], lot: [54, 40],
     bodies: [blocks(-9, 0, [[20, 14, 3.3, -9, 0], [17.6, 12.8, 3.3, -9, -0.6], [15.2, 11.6, 3.3, -9, -1.2], [12.8, 10.4, 3.3, -9, -1.8]], { id: 'tower', y: 1.3, flat: true,
-      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['study', 'store'], ['library', 'study'], ['study']] })],
+      doors: [{ at: [-9, 7], w: 2.2 }], program: [['hall', 'shop', 'xa_apothecary'], ['counting_house', 'store'], ['library', 'study'], ['study']] })],
     note: 'the stepped guild tower (each storey set back toward the back); its top stage and the spice market\'s open hall are left out' });
+
+  /* ================================================================ Gihon's gold (88h-xa-gihon.js; 2026-12-07, settlements/xanadu/
+     GOLD-PROPS-SCOPE.md 6): the Sultan's Mint, the treasury and the assessors' hall, each the builder's xnStack on its dressed
+     plinth (the plinth under 2.2 m, so not a body); their doors the builder's (the Mint's iwan door, the treasury's iron door,
+     the assessors' portico door), moved in onto the stack's top footprint */
+  add({ key: 'xa_mint_hall', name: "The Sultan's Mint", wealth: CIVIC, types: ['industry', 'civic'], lot: [36, 28],
+    bodies: [stack(0, 0, 30, 20, [4.8, 4.2], { y: 1.2, doors: [{ at: [0, 10], w: 2.6 }],
+      program: [['mint_workshop', 'assay_furnace_hall', 'strongroom'], ['assay_weighing_hall', 'counting_house', 'store']] })],
+    note: 'the striking floor, the furnaces under the stacks along the back, the die room; above, the pyx and the clerks; the stacks and the gilt lantern stay solid' });
+  add({ key: 'xa_treasury', name: 'The treasury', wealth: CIVIC, types: ['civic'], lot: [26, 24],
+    bodies: [stack(0, 0, 20, 16, [4.4, 3.8], { y: 1.6, doors: [{ at: [0, 8], w: 2.2 }],
+      program: [['assay_weighing_hall', 'strongroom', 'strongroom'], ['counting_house', 'strongroom']] })],
+    note: 'the weighing room by the iron door, the strongrooms behind it; the gilt kiosk on the roof stays solid' });
+  add({ key: 'xa_assessors_hall', name: "The assessors' hall", wealth: CIVIC, types: ['civic'], lot: [32, 32],
+    bodies: [stack(0, -2, 26, 22, [5.2, 4.4], { y: 1.2, doors: [{ at: [0, 9], w: 2.4 }],
+      program: [['assay_weighing_hall', 'counting_house', 'strongroom'], ['counting_house', 'study']] })],
+    note: 'the weighing hall under the dome, the assessors\' counting rooms; the dome, its drum and the portico stay solid' });
 
   /* ================================================================ military (80-xa-military.js, 87c-xa-erewhon.js) */
   add({ key: 'xa_barracks', name: 'Barracks', wealth: CIVIC, types: ['military', 'multi-family dwelling'], units: 1, lot: [36, 34],
@@ -304,8 +421,8 @@
   skip('xa_quay', 'Quay', ['infrastructure', 'industry'], 'a stone quay');
   skip('xa_boatshed', 'Boat shed', ['industry'], 'an open shed on posts over the slip');
   add({ key: 'xa_warehouse', name: 'Warehouse', wealth: POOR, types: ['industry', 'market/shop'], lot: [30, 20],
-    bodies: [stack(0, 0, 20, 12, [6], { y: 0.4, doors: [{ at: [-6.67, 6], w: 2.8 }, { at: [0, 6], w: 2.8 }, { at: [6.67, 6], w: 2.8 }], program: ['store', 'store', 'study'], windows: false })],
-    note: 'one 6 m storey: two bays of goods and the factor\'s counting room' });
+    bodies: [stack(0, 0, 20, 12, [6], { y: 0.4, doors: [{ at: [-6.67, 6], w: 2.8 }, { at: [0, 6], w: 2.8 }, { at: [6.67, 6], w: 2.8 }], program: ['store', 'store', 'counting_house'], windows: false })],
+    note: 'one 6 m storey: two bays of goods and the factor\'s counting room (30-programs.js counting_house, 2026-12-07)' });
   skip('xa_lighthouse', 'Lighthouse', ['infrastructure', 'civic'], 'an octagonal tower drawn as one lathe body (xOctS), not a block the auto bodies hollow; its stair would be a newel in a 2.8 m shaft');
   skip('xa_teahouse', 'Teahouse', ['tavern/inn'], 'an open garden pavilion');
   skip('xa_ice_cave', 'The Caves of Ice', ['religious', 'infrastructure'], 'a cave');
@@ -332,6 +449,12 @@
       range('front_e', 11.5, 20.5, 11, 7, SERAI_HS, [['store'], ['bedroom']]),
       range('front_w', -11.5, 20.5, 11, 7, SERAI_HS, [['store'], ['bedroom']])],
     note: 'five ranges round the court: the common room, its kitchen and the stores below, the travellers\' rooms above; the gate block and the corner towers solid' });
+  /* the caravan stable (88m-xa-beast-stable.js, 2026-12-05): one tall room inside its upright walls (the builder draws them
+     hollow: 15.2 x 17.4 m outside, 0.6 m thick), the 3.4 m gates at both ends of the aisle; its stalls are the catalog's
+     xanadu_trade_glyptodont_stall */
+  add({ key: 'xa_beast_stable', name: 'Caravan stable', wealth: MID, types: ['farm', 'industry'], lot: [20, 23],
+    rooms: [{ id: 'stable', kind: 'stable', poly: rect(14, 16.2), y: 0.07, h: 4.6,
+      doors: [{ at: [0, 8.1], w: 3.4, swing: 'none' }, { at: [0, -8.1], w: 3.4, swing: 'none' }] }] });
 
   /* ================================================================ the Palopó repaints (88-xa-dress.js): the base's rooms */
   ['xa_poor_a', 'xa_poor_b', 'xa_poor_c', 'xa_mid_a', 'xa_mid_b', 'xa_mid_c', 'xa_rich_a', 'xa_rich_b', 'xa_rich_c', 'xa_shops', 'xa_bath', 'xa_temple',

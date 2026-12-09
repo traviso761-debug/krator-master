@@ -28,7 +28,7 @@ const FAMILIES=[
  {name:'Cliff-Flush Engaged Scarp Mode',cliff:true,keys:[
   'yn-cliff-dwelling-poor','yn-cliff-cluster','yn-cliff-rotunda','yn-cliff-lanternhold','yn-cliff-viaduct-hall','yn-border-fort','yn-cliff-bridge','yn-cliff-smithy','yn-cliff-watch'
  ]},
- {name:'Livestock & Wet-Coastal Flora',keys:['ynb-sheep','ynb-goat','ynb-horse','ynb-hen','ynb-hill-oat','ynb-sea-kale','ynb-amber-pine','ynb-creek-alder']},
+ {name:'Wet-Coastal Flora',keys:['ynb-hill-oat','ynb-sea-kale','ynb-amber-pine','ynb-creek-alder']},
  {name:'Resource Nodes (kits/resources)',keys:YN_RES_KEYS},
  {name:'Coastal Harbour & War-Galley Quays',shore:true,keys:['yn-fishquay','yn-dockyard','yn-customs-quay','yn-canoeshed-guard']}
 ];

@@ -53,7 +53,7 @@ def safe(js):
     return js.replace('</script', '<\\/script').replace('<script', '<\\x73cript')
 
 
-def files(resources=True):
+def files(resources=True, modular=False):
     sys.path.insert(0, HERE)
     import shumari as ksm
     sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
@@ -64,6 +64,12 @@ def files(resources=True):
     if resources:
         for f in ('42r-res-ore.js', '44r-res-nodes.js'):
             fs[f] = os.path.join(ROOT, 'kits', 'resources', 'src', f)
+    if modular:
+        edir = os.path.join(HERE, 'extra')
+        if os.path.isdir(edir):
+            for f in sorted(os.listdir(edir)):
+                if f.startswith('88') and f.endswith('.js'):
+                    fs[f] = os.path.join(edir, f)
     return [fs[f] for f in sorted(fs)]
 
 
@@ -189,8 +195,8 @@ def pack_fragment(side=None):
     return matlib_pack.fragment(HERE, 'shumari', side=side, own=True)
 
 
-def bundle(key='SMK', resources=True):
-    fs = files(resources=resources)
+def bundle(key='SMK', resources=True, modular=False):
+    fs = files(resources=resources, modular=modular)
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) for f in fs)
     js = (
         '/* %s: the Shumari building kit in one closure (kits/shumari/kit_bundle.py). '

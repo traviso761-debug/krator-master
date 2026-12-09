@@ -40,10 +40,9 @@
       `goods` (an input: no change to the trade is needed, but the isle demo's page must pass it).
 - [ ] Stone and clay have prospectivity bytes but no node kind (the ledger reads them); salt pans stay RES_FIELD fields
       (biome `gather` tags), beside the rock salt nodes.
-- [ ] **Gypsum and rock salt draw on vertex colours** (2026-10-26): the efflorescence set reads as dark marble on their slabs.
-      Owed: a pale bedded gypsum crust with selenite (`ground.gypsum.crust`) and a cut rock-salt face (`rock.halite.cut`);
-      their prompts are in `core/materials/PROMPTS-NEEDED.md`, section 32 (2026-10-26).
-      2026-11-08: that section is pruned and its number reused; both sets are in `core/materials/library` now: what is owed is wiring them.
+- [x] **Gypsum and rock salt wired to library sets** (resolved 2026-12-06; originally 2026-10-26): `rock.gypsum.bedded`,
+      `mineral.selenite`, and `rock.halite.cut` are packed in `materials.json` and wired in `26k-kit.js` (`gypsum`, `selenite`,
+      `halite`) across bedded basin-rim gypsum ledges, selenite pockets, halite pressure-ridge polygons and salt-dome spires.
 - [x] **potash, soda and marble never drew their sets** (found 2026-11-16): they were packed (`materials.json`, `tex/`) but missing
       from `SV_LIB` (`26k-kit.js`), and the engine makes a material only for an `SV_LIB` key, so their nodes drew the fallback
       (vertex colours). Added to `SV_LIB` with the mined goods' sets; the resources page's look of those three changes.
@@ -52,9 +51,11 @@
 - [ ] **The ledger does not take the mined goods:** `tests/test-res.js` loads `42r` only, so `data/ledger.json` (and the
       trade's `RES_LEDGER.tradeGoods`) leaves out the ten new kinds. Taking them means loading `42s` in the test and rewriting
       the ledger: every polity's imports move, so it waits for the trade work.
-- [ ] **Four of the mined goods draw on vertex colours:** lodestone (`rock.magnetite`), opal
-      (`rock.opal.matrix`), jade (`rock.serpentinite`, `stone.nephrite`) and amber (`rock.amber.blueearth`); prompts in
-      `core/materials/PROMPTS-NEEDED.md` sections 46, 52 and 53.
+- [x] **All mined goods and ores draw on full PBR library sets** (resolved 2026-12-06; originally 2026-11-16): 63 mineral,
+      evaporite, rock and ground sets are packed in `materials.json` and wired through `26k-kit.js` and `27z-res-mat.js`,
+      including `rock.magnetite`, `rock.opal.matrix`, `inlay.opal`, `ground.sinter.opaline`, `stone.ammolite.opalshell`,
+      `rock.serpentinite`, `stone.nephrite`, `rock.amber.blueearth`, `rock.sphalerite`, `stone.marble.calacatta`,
+      `rock.skarn.banded`, and `stone.marble.black` (0 bare opaque meshes on `resources.html`).
 - [ ] **Building kits do not see the mined goods' kinds:** kits/islanders, kits/construction and the isle demo read `42r` and
       `44r` in place, not `42s` and `44s`-`44u` (kept apart so their pages did not move). A works there that should take lodestone or
       peat needs those four fragments added to its build's list, and a rebuild.

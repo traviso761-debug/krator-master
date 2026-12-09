@@ -207,17 +207,24 @@ var LIFE_GEO = {};
   G.box(0,1.28,-0.17, 0.62,0.06,0.07, PAL.timber[2], 0, 3, 2, [0,0,0.5]);  /* crossbow on the back (bit 2) */
   G.box(0,1.22,-0.17, 0.07,0.62,0.07, PAL.timber[0], 0, 3, 2, [0,0,0.5]);
   LIFE_GEO.soldier = G.build();
-  /* lift cage: 3 x 3 x 2.6, open on both x faces (tower side and court side); the rope's top vertices are part 5 */
+  /* lift cage: 3 x 3 x 2.6 with pitched shingled roof canopy & overhead hoist crosshead, open on both x faces; rope top vertices are part 5 */
   G = lifeGeo();
   G.box(0,0.06,0, 3.0,0.12,3.0, PAL.plank[1], 0, 3);
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(c){ G.box(c[0]*1.43,1.3,c[1]*1.43, 0.14,2.6,0.14, PAL.timber[0], 0, 3); });
   [-1,1].forEach(function(s){
     G.box(0,2.6,s*1.43, 3.0,0.14,0.14, PAL.timber[1], 0, 3); G.box(s*1.43,2.6,0, 0.14,0.14,3.0, PAL.timber[1], 0, 3);
     G.box(0,1.0,s*1.43, 2.8,0.08,0.08, PAL.timber[3], 0, 3); G.box(0,0.5,s*1.43, 2.8,0.06,0.06, PAL.rope[0], 0, 3);
+    G.box(0,2.86,s*0.80, 3.30,0.10,1.72, (PAL.shingle||PAL.timber)[0], 0, 3, 0, [s*0.30,0,0]);
   });
-  G.box(0,2.62,0, 0.16,0.16,4.0, PAL.timber[2], 0, 3, 0, [0,0.785,0]); G.box(0,2.62,0, 0.16,0.16,4.0, PAL.timber[2], 0, 3, 0, [0,-0.785,0]);
-  G.box(0,3.2,0, 0.09,1.0,0.09, PAL.rope[0], 0, 3, 0, null, 5);
+  G.box(0,3.16,0, 3.10,0.18,0.28, PAL.timber[2], 0, 3);
+  G.box(0,3.70,0, 0.09,1.0,0.09, PAL.rope[0], 0, 3, 0, null, 5);
   LIFE_GEO.cage = G.build();
+  /* guided counterweight block w/ top & bottom iron guide shoes + live hoist rope (part 5) */
+  G = lifeGeo();
+  G.box(0,0,0, 0.88,1.9,0.40, PAL.rock[2], 0, 3);
+  [-0.82,0.82].forEach(function(sy){ G.box(0,sy,0, 1.24,0.22,0.50, PAL.timber[0], 0, 3); });
+  G.box(0,1.45,0, 0.07,1.0,0.07, PAL.rope[0], 0, 3, 0, null, 5);
+  LIFE_GEO.cweight = G.build();
   /* one millipede segment, faces +z: body, tergite plate, a leg pair; bit 1 = head, bit 2 = saddle */
   G = lifeGeo();
   var MB = PAL.beast.millipede[0], MA = PAL.beast.millipede[1];
@@ -498,6 +505,7 @@ var LIFT_SLOT = [[-0.75,-0.8],[0.75,-0.8],[-0.75,0],[0.75,0],[-0.75,0.8],[0.75,0
 var M_PED = lifeMesh(LIFE_GEO.ped, MESH_N[0], 'Ped', 0.9, 1.45);
 var M_SOL = lifeMesh(LIFE_GEO.soldier, MESH_N[1], 'Sol', 0.9, 1.45);
 var M_CAGE = lifeMesh(LIFE_GEO.cage, LIFTSIM.length, 'Cage', 0.9, 1.45);
+var M_CW = lifeMesh(LIFE_GEO.cweight, LIFTSIM.length, 'CWeight', 0.9, 1.45);
 var M_SEG = lifeMesh(LIFE_GEO.seg, LIFTSIM.length*SEG_N, 'Seg', 0.55, 0.55);
 var M_LAN = (function(){
   var mat = new THREE.MeshBasicMaterial({ color:0xffffff, vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false, side:THREE.DoubleSide });
@@ -889,13 +897,16 @@ function lifeTick(dt, hour, nightK){
     M_LAN.instanceMatrix.needsUpdate=true; M_LAN.visible = lk>0.01;
   }
 
-  /* cages + beasts */
-  var cm=M_CAGE.instanceMatrix.array, ca2=M_CAGE.userData.A.anim, sm=M_SEG.instanceMatrix.array, sa2=M_SEG.userData.A.anim, anyDirty=false;
+  /* cages, guided counterweights + beasts */
+  var cm=M_CAGE.instanceMatrix.array, ca2=M_CAGE.userData.A.anim, cwm=M_CW.instanceMatrix.array, cwa2=M_CW.userData.A.anim, sm=M_SEG.instanceMatrix.array, sa2=M_SEG.userData.A.anim, anyDirty=false;
   for(i=0;i<LIFTSIM.length;i++){
     var Lq=LIFTSIM[i]; if(!Lq.dirty && lifeFrame>2) continue; Lq.dirty=0; anyDirty=true;
     var Lf2=Lq.lf;
     lifeWriteMatrix(cm, i*16, Lf2.x, Lq.y, Lf2.z, -Lf2.a, 1,1,1);
-    ca2[i*4] = (Lf2.y1+6.75) - Lq.y;
+    ca2[i*4] = Math.max(0.2, (Lf2.y1+6.75) - (Lq.y+0.5));
+    var cwy = (Lq.yt + Lq.yb) - Lq.y + 1.4;
+    lifeWriteMatrix(cwm, i*16, Lf2.x, cwy, Lf2.z+3.55, 0, 1,1,1);
+    cwa2[i*4] = Math.max(0.2, (Lf2.y1+6.75) - cwy);
     for(var k=0;k<SEG_N;k++){
       var d=0.35+k*SEG_D, p0=lifeTrailAt(Lq, Math.max(0,d-0.3)), ax=p0[0], az=p0[1], p1=lifeTrailAt(Lq, d+0.3), bx2=p1[0], bz2=p1[1];
       var sx=(ax+bx2)*0.5, sz=(az+bz2)*0.5, hd2=Math.atan2(ax-bx2, az-bz2);
@@ -904,7 +915,7 @@ function lifeTick(dt, hour, nightK){
       var qq=(i*SEG_N+k)*4; sa2[qq]=Lq.walked*5.0 - k*0.95; sa2[qq+1]=Lq.beastMoving?0.5:0.0;
     }
   }
-  if(anyDirty){ M_CAGE.instanceMatrix.needsUpdate=true; M_CAGE.userData.A.animAttr.needsUpdate=true; M_SEG.instanceMatrix.needsUpdate=true; M_SEG.userData.A.animAttr.needsUpdate=true; }
+  if(anyDirty){ M_CAGE.instanceMatrix.needsUpdate=true; M_CAGE.userData.A.animAttr.needsUpdate=true; M_CW.instanceMatrix.needsUpdate=true; M_CW.userData.A.animAttr.needsUpdate=true; M_SEG.instanceMatrix.needsUpdate=true; M_SEG.userData.A.animAttr.needsUpdate=true; }
 
   pfWindow+=dt; if(pfWindow>2){ LIFE_STAT.pfRate=(LIFE_STAT.pathfinds-pfCount0)/pfWindow; pfCount0=LIFE_STAT.pathfinds; pfWindow=0; }
   var ms=performance.now()-t0; LIFE_STAT.tickMs += (ms-LIFE_STAT.tickMs)*0.05; if(ms>LIFE_STAT.tickMax && lifeFrame>5){ LIFE_STAT.tickMax=ms; LIFE_STAT.spike=[lifeFrame, +tServe.toFixed(1), +ms.toFixed(1)]; }

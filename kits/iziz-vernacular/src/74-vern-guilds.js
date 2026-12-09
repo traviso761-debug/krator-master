@@ -136,7 +136,7 @@ function buildVernFarmersGuild(G,o){reseed(7701+(o.v|0));const wood=vC(vPick(VPA
   vnPaving(0,.02,(FZ+2.7+YF)/2,4.2,YF-FZ-2.7,0,stD,10);vnPaving(0,.02,YF+1.6,6,2.6,0,stD,8);
   vgScale(6.8,5.6,wood);vnSacks(9.2,0,7.6,6);vnSacks(4.6,0,8.4,3);vnCrate(11.2,0,4.6,.95,.2,wood);vnCrate(11.2,.76,4.6,.7,.5,wood);vnCrate(9.6,0,3.4,.8,-.3,wood);
   vnPlanter(-6.2,0,YF-1.0,2.8,.9,0,wood);vnPlanter(-3.6,0,FZ+1.2,1.6,.7,0,wood);vnPlanter(5.4,0,FZ+1.2,1.6,.7,0,wood);vnBarrel(-8.6,0,4.2,.42,1.0,wood);vnWaterButt(-8.4,0,6.4,.5,1.1);}
- vnFolk(0,7,4,2.5);vnFolk(0,14,3,2);}
+ }
 
 // ---------------------------------------------------------------- Beast Hunters' Guild: trophy hall with a towering porch, the great skull, a palisaded beast pen, hide racks, a watch platform, a roost on the ridge
 function buildVernBeastHunters(G,o){reseed(7711+(o.v|0));const wood=vC(vPick(VPAL.woodRich)),wd2=vC(vPick(VPAL.woodMid)),sh=vC(vPick([0x6a4e38,0x5a4030,0x7a5a44])),st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),trim=vC(vPick(VPAL.trim)),iron=vC(0x2e2a26),bone=vC(0xe8dfcc);
@@ -186,7 +186,7 @@ function buildVernBeastHunters(G,o){reseed(7711+(o.v|0));const wood=vC(vPick(VPA
   vnLadder(tx+.9,0,tz+1.8,0,5.0,wood);}
  vnPaving(HX+3,.02,FZ+5.2,20,7,0,stD,32);vnLampPost(HX-6.5,0,FZ+6.5,3.6);vnLampPost(8.4,0,6.6,3.6);
  vnBannerPole(HX-5.8,0,FZ+3.2,0,7,vC(vPick(VPAL.awning)));vnBannerPole(HX+5.8,0,FZ+3.2,0,7,vC(0x9c2d2d));vnCrate(-10.5,0,FZ+3.5,.9,.3,wd2);vnBarrel(-9.6,0,FZ+3.8,.4,1,wd2);
- vnFolk(HX,FZ+6.5,4,2.5);vnFolk(8,8.5,2,1.2);}
+ }
 
 // ---------------------------------------------------------------- caravanserai: walled court, gatehouse with a two-storey block, arcades of posts under corrugate shed roofs, well, stables, stalls
 function buildVernCaravanserai(G,o){reseed(7721+(o.v|0));const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.sand)),pl2=vC(vPick(VPAL.adobe)),st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),trim=vC(vPick(VPAL.trim)),iron=vC(0x2e2a26),th=vC(vPick(VPAL.thatch));
@@ -234,7 +234,7 @@ function buildVernCaravanserai(G,o){reseed(7721+(o.v|0));const wood=vC(vPick(VPA
  // outside: a hitching rail and a trough by the gate, high shut windows on the blank walls
  for(const s of[-1,1]){vPst('vPost',s*7.5,0,CD/2+3.0,.08,1.1,wood);}vB('vWood',0,1.0,CD/2+3.0,15.2,.1,.1,0,wood);vgTrough(-10.5,0,CD/2+2.2,2.6,0,wood);
  for(const s of[-1,1])for(const z of[-8,0,8])vnWin(s*CW/2,Y0+2.6,z,s*Math.PI/2,.8,.7,'shut','vWood',wood);
- vnFolk(0,3,6,4);vnFolk(0,CD/2+4.5,3,2.5);}
+ }
 
 // ---------------------------------------------------------------- Forgemaster's Hall: tall stone hall with a 9 m opening, copper gable, the gantry and the mech in its cradle, forge, yard
 function buildVernForgemasters(G,o){reseed(7731+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodRich)),cu=vC(0xffffff),iron=vC(0x2e2a26),dark=vC(0x3a3632),chain=vC(0x2a2622);
@@ -280,7 +280,7 @@ function buildVernForgemasters(G,o){reseed(7731+(o.v|0));const st=vC(vPick(VPAL.
  vnBannerPole(-13.5,0,FZ+10,0,9.5,vC(0xe07a2a));vB('vStone',-13.5,0,FZ+10,1.4,.6,1.4,0,stD);
  for(const s of[-1,1]){vnLampPost(s*7.5,0,FZ+3.2,4.0);vnLampPost(s*14,0,FZ+9.5,4.0);}
  for(let k=0;k<6;k++)vB('vStone',-12.5+k*5,0,FZ+11.0,.6,.9,.6,0,stD);vnCrate(5.2,0,FZ+2.4,1.0,.2,wood);vnCrate(6.4,0,FZ+2.0,.8,.5,wood);
- vnFolk(-6,FZ+6,4,2.5);vnFolk(-7,HZ+6,2,1.2);}
+ }
 
 VERN.def({key:'vern_farmers_guild',name:"Farmers' Guild",family:'civic',tags:{type:['civic','farm'],wealth:'civic',lit:true},w:30,d:22,h:14,build:buildVernFarmersGuild});
 VERN.def({key:'vern_beast_hunters_guild',name:"Beast Hunters' Guild",family:'civic',tags:{type:['civic','military'],wealth:'civic',lit:true},w:28,d:22,h:15,build:buildVernBeastHunters});

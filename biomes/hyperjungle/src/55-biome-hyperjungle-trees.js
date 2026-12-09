@@ -280,6 +280,16 @@ function buildSapling(Sd,si,q,st){
   BIO.put('clump'+sp,P,qEuler(rr(-.3,.3),rr(0,TAU),rr(-.3,.3)),[size,size*Hb.flat,size],bright(c1,1.3*ao),
    {n:[nx/nn,ny/nn,nz/nn],c2:sp===2?bright(LC[2+ri(0,1)],1.3*ao):null});
   st.sapClumps++;});
+ // Coordinate-seeded apical crown cap (zero outer PRNG drift!) so lodK/clear3 never leave a bare blunt sapling pole sticking above its crown!
+ const srCap=KRAND.stream(KRAND.hash(0x551901,Math.round(Sd.x*4),Math.round(Sd.z*4))).next;
+ const srrC=(a2,b2)=>a2+(b2-a2)*srCap();
+ const capCol=C(LC[0]).lerp(C(sapLeaf[si%2]),sp===1?.18:.35);
+ for(let ck=0;ck<4;ck++){
+  const ca=ck*1.5708+srrC(-.35,.35),cd=ck===0?0:size0*srrC(.18,.38),csz=size0*(ck===0?1.24:srrC(.98,1.16));
+  const cpx=tp.x+Math.cos(ca)*cd,cpz=tp.z+Math.sin(ca)*cd,cpy=tp.y+(ck===0?.35:-H*srrC(.02,.07));
+  BIO.put('clump'+sp,[cpx,cpy,cpz],qEuler(srrC(-.24,.24),ca*2.1,srrC(-.24,.24)),[csz,csz*Hb.flat*1.08,csz],bright(capCol,1.28),
+   {n:[Math.cos(ca)*.35,.92,Math.sin(ca)*.35],c2:sp===2?bright(LC[2],1.28):null});
+  st.sapClumps++;}
 }
 
 // ---------------------------------------------------------------- the far forest: impostors

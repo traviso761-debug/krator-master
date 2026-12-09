@@ -120,8 +120,10 @@ TOWN_SPECS = [
         "ferry": {
             "id": "narrows_ne_ferry",
             "route": "narrows_ferry",
-            "hull_id": "liz_eleven_rib_reed_barge",
-            "skiff_id": "liz_fen_harpoon_skiff",
+            "hull_id": "lizardman_cargo_ferry",
+            "fisher_id": "lizardman_fishing_boat",
+            "canoe_id": "lizardman_canoe",
+            "initial_cargo": {"lakecake": 18, "evaporites": 20, "salt": 16, "relics": 4, "water": 8},
             "waypoints": [
                 [120.0, 318.0], [260.0, 368.0], [310.0, 445.0],
                 [140.0, 472.0], [-40.0, 448.0], [-65.0, 342.0],
@@ -172,7 +174,18 @@ TOWN_SPECS = [
             {"key": "lz-wayhalt", "x": 208.0, "z": -42.0, "ry": -1.57, "role": "coil_halt"},
         ],
         "megalith": None,
-        "ferry": None,
+        "ferry": {
+            "id": "skink_halite_ferry",
+            "route": "skink_soda_lake",
+            "hull_id": "lizardman_cargo_ferry",
+            "fisher_id": "lizardman_fishing_boat",
+            "canoe_id": "lizardman_canoe",
+            "initial_cargo": {"salt": 32, "evaporites": 18, "grain": 12, "water": 10},
+            "waypoints": [
+                [-95.0, 298.0], [55.0, 316.0], [155.0, 368.0],
+                [35.0, 412.0], [-115.0, 376.0],
+            ],
+        },
     },
     {
         "key": "iguana",
@@ -275,8 +288,10 @@ TOWN_SPECS = [
         "ferry": {
             "id": "caiman_patrol_barge",
             "route": "western_sea_head",
-            "hull_id": "liz_eleven_rib_reed_barge",
-            "skiff_id": "liz_fen_harpoon_skiff",
+            "hull_id": "lizardman_cargo_ferry",
+            "fisher_id": "lizardman_fishing_boat",
+            "canoe_id": "lizardman_canoe",
+            "initial_cargo": {"relics": 6, "bronze_ware": 14, "meat_hide": 12, "bone": 14, "water": 8},
             "waypoints": [
                 [-95.0, 278.0], [55.0, 295.0], [165.0, 340.0],
                 [60.0, 395.0], [-110.0, 368.0],
@@ -324,8 +339,10 @@ TOWN_SPECS = [
         "ferry": {
             "id": "draco_shore_barge",
             "route": "draco_narrows",
-            "hull_id": "liz_eleven_rib_reed_barge",
-            "skiff_id": "liz_fen_harpoon_skiff",
+            "hull_id": "lizardman_cargo_ferry",
+            "fisher_id": "lizardman_fishing_boat",
+            "canoe_id": "lizardman_canoe",
+            "initial_cargo": {"grain": 22, "fish": 10, "bronze": 12, "reed_lacquer": 14, "water": 8},
             "waypoints": [
                 [-110.0, -272.0], [45.0, -288.0], [160.0, -335.0],
                 [30.0, -382.0], [-125.0, -345.0],

@@ -359,6 +359,34 @@ def _build_resources_sources():
         'pack': 'resources',
         'needs_door_tags': True,
     })
+    pj = os.path.join(ROOT, 'kits', 'resources', 'tex', 'pack.json')
+    if os.path.isfile(pj):
+        pack = json.load(open(pj, encoding='utf-8'))
+        tiny = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC'
+        fams = {}
+        for fam, e in sorted((pack.get('families') or {}).items()):
+            fams[fam] = {
+                'lib': e['lib'],
+                'scale': e['scale'],
+                'metal': e.get('metal', 0),
+                'normalScale': e.get('normalScale', 1.0),
+                'specular': e.get('specular', 0.5),
+                'breakup': e.get('breakup'),
+                'tint': (e.get('tint') or {}).get('keep', 0.0),
+                'mean': (e.get('tint') or {}).get('mean', 0.5),
+                'map': tiny,
+                'normalMap': tiny,
+                'roughnessMap': tiny,
+            }
+        pack_js = 'KMAT.pack("resources", %s);\n' % json.dumps(fams, sort_keys=True)
+        marker = '/* ---- core/engine/27-mat.js ---- */'
+        if marker in js:
+            js = js.replace(marker, pack_js + marker, 1)
+    tail_marker = 'return _API;'
+    if tail_marker in js:
+        idx = js.rfind(tail_marker)
+        expose_js = '_API.sources = typeof RES_SOURCES !== "undefined" ? RES_SOURCES : {}; _API.SV_LIB = typeof SV_LIB !== "undefined" ? SV_LIB : {};\n'
+        js = js[:idx] + expose_js + js[idx:]
     return js
 
 
@@ -2312,9 +2340,9 @@ function loadResourcesCollection() {
   vm.runInContext(fs.readFileSync(cfg.sources.resources, 'utf8'), sb);
   const api = sb.KRATOR_KITS.getLoaded('resources');
   const resPack = readPack('kits/resources/tex');
+  const svLib = api.SV_LIB || {};
+  const srcMap = api.sources || {};
   const dmMap = api.dims() || {};
-  const grades = ['high', 'medium', 'low'];
-  const gradeLabels = ['High Grade (x2.0)', 'Medium Grade (x1.0)', 'Low Grade (x0.5)'];
 
   const kinds = [];
   for (const k of Object.keys(dmMap)) {
@@ -2331,22 +2359,31 @@ function loadResourcesCollection() {
     const dm = dmMap['node-' + kind + '-high'] || { w: 7, d: 7, h: 3.5 };
     const pretty = kind.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
     const works = kind === 'oil' ? 'derrick' : 'mine';
+    const srcs = Array.isArray(srcMap[kind]) && srcMap[kind].length ? srcMap[kind] : [{ id: 'outcrop', name: 'Natural Outcrop' }];
+    const vSpecs = [
+      { grade: 'high', srcV: 0, label: 'High Grade (x2.0) — ' + srcs[0].name },
+      { grade: 'medium', srcV: 0, label: 'Medium Grade (x1.0) — ' + srcs[0].name },
+      { grade: 'low', srcV: 0, label: 'Low Grade (x0.5) — ' + srcs[0].name }
+    ];
+    for (let si = 1; si < srcs.length; si++) {
+      vSpecs.push({ grade: 'high', srcV: si, label: 'High Grade (x2.0) — ' + srcs[si].name });
+    }
     pieces.push({
       key: outKey,
       name: pretty + (kind === 'oil' ? ' Seep' : ' Deposit'),
       culture: works,
       family: 'resource-node',
       role: works + ' deposit',
-      blurb: `Placeable ${pretty.toLowerCase()} resource node (${works}, High/Medium/Low grades).`,
+      blurb: `Unworked natural ${pretty.toLowerCase()} geological formations (${srcs.map(s => s.name).join('; ')}).`,
       w: r3(dm.w || 6), d: r3(dm.d || 6), h: r3(dm.h || 3),
       draft: 0, deckY: 0,
-      variants: 3,
-      variantNames: gradeLabels,
+      variants: vSpecs.length,
+      variantNames: vSpecs.map(s => s.label),
       waterline: false
     });
     builders[outKey] = (v, THREE_OUT) => {
-      const gName = grades[Math.min(2, v | 0)];
-      const grp = api.proto('node-' + kind + '-' + gName, 0);
+      const spec = vSpecs[Math.min(vSpecs.length - 1, Math.max(0, v | 0))];
+      const grp = api.proto('node-' + kind + '-' + spec.grade, spec.srcV);
       if (!grp) return null;
       const flat = sb.KCITY.flattenProto(grp, { pack: 'resources' });
       if (!flat || !flat.parts.length) return null;
@@ -2355,7 +2392,9 @@ function loadResourcesCollection() {
         const srcMat = pt.mat;
         const mud = (srcMat && srcMat.userData) || {};
         const rawFam = String(mud.fam || (srcMat && srcMat.name) || 'stone');
-        const F = resPack[rawFam] || null;
+        const packFam = svLib[rawFam] || rawFam;
+        const F = resPack[packFam] || null;
+        const isGlass = rawFam === 'glass' || rawFam === 'water';
         const geo = new THREE_OUT.BufferGeometry();
         for (const an of ['position', 'normal', 'uv', 'color']) {
           if (pt.geo.attributes[an]) geo.setAttribute(an, new THREE_OUT.BufferAttribute(new Float32Array(pt.geo.attributes[an].array), pt.geo.attributes[an].itemSize));
@@ -2366,27 +2405,32 @@ function loadResourcesCollection() {
           geo.setAttribute('uv', new THREE_OUT.BufferAttribute(makeBoxUVs(geo.attributes.position.array, geo.attributes.normal ? geo.attributes.normal.array : null), 2));
         }
         const mc = (srcMat && srcMat.color) ? srcMat.color : { r: 1, g: 1, b: 1 };
+        const keep = (F && F.tint && F.tint.keep != null) ? F.tint.keep : 0.0;
+        const mean = (F && F.tint && F.tint.mean) ? F.tint.mean : 0.5;
+        const gain = (F && keep > 0 && keep < 0.85) ? r3(1 / Math.max(0.05, Math.pow(mean, 2.2))) : 1.0;
         const cmat = new THREE_OUT.MeshStandardMaterial({
           color: new THREE_OUT.Color(mc.r, mc.g, mc.b),
           roughness: (srcMat && srcMat.roughness != null) ? srcMat.roughness : 0.85,
           metalness: F && F.metal != null ? F.metal : ((srcMat && srcMat.metalness != null) ? srcMat.metalness : 0.0),
           side: THREE_OUT.DoubleSide,
+          transparent: isGlass,
+          opacity: isGlass ? (rawFam === 'water' ? 0.8 : 0.76) : 1.0,
           vertexColors: true
         });
-        cmat.name = 'res.' + rawFam;
+        cmat.name = 'res.' + (F ? packFam : rawFam);
         cmat.userData = {
           collection: 'resources',
           texDir: F ? 'kits/resources/tex' : null,
-          fam: rawFam,
+          fam: F ? packFam : rawFam,
           lib: F ? F.lib : null,
-          uvScale: F && F.scale ? [r3(1 / F.scale[0]), r3(1 / F.scale[1])] : [0.5, 0.5],
-          gain: 1.0,
+          uvScale: F ? [1.0, 1.0] : [0.5, 0.5],
+          gain,
           tint: true,
           doubleSided: true,
           alphaCutout: 0.0,
-          glass: false,
+          glass: isGlass,
           emissive: false,
-          nonStructural: false
+          nonStructural: isGlass
         };
         outParts.push({ geo, mat: cmat });
       }
@@ -2535,12 +2579,19 @@ function loadCatalogPropsCollection(genTexDir) {
   const seen = new Set();
   const byCulture = {};
   const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin', 'islander', 'hookfleet', 'pirates']);
+  // --only names its pieces outright: any catalog key, not just the showcase's picks (the Xanadu sphere's interiors take
+  // 150 Xanadu pieces the showcase leaves out)
+  const onlyPick = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
   for (const A of KF.FURNS) {
     if (!A || !A.key || seen.has(A.key)) continue;
+    if (onlyPick) {
+      if (onlyPick.has(A.key)) { seen.add(A.key); picked.push(A); }
+      continue;
+    }
     // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
     if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
     const cu = A.culture || 'generic';
-    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key) && !/_training_/.test(A.key)) {
+    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|xanadu_(guild|tears|devisers|serai|order|war|mine|mill|assay|strongroom|mint|treasury)_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_|oidong_)/.test(A.key) && !/_training_/.test(A.key)) {
       seen.add(A.key);
       picked.push(A);
       continue;

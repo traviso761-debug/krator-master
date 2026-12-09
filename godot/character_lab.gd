@@ -835,6 +835,11 @@ func _build_ui() -> void:
 	_debug_opt.item_selected.connect(func(idx: int): set_debug_view_mode(idx))
 	top_hb.add_child(_debug_opt)
 
+	# R as a button: a new seed in the anim, arms and trade tabs (the wardrobe rolls a stranger, combat resets the duel)
+	var roll_btn := _nofocus(KratorHostUI._make_btn("Roll (R)", "A new roll in this tab (R): a new seed; in the wardrobe a stranger, in combat the duel reset")) as Button
+	roll_btn.pressed.connect(_roll)
+	top_hb.add_child(roll_btn)
+
 	_btn_insp = _nofocus(KratorHostUI._make_btn("Inspect", "Hover figure to inspect body, outfit, stats & clip status (I)", true)) as Button
 	_btn_insp.toggled.connect(func(on: bool):
 		_inspect_on = on

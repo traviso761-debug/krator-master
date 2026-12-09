@@ -15,13 +15,13 @@
                          a camp's bunkhouse, beds and a chest, whose sleepers eat at the mess or their household's tent
                          (core/camp deals them), so the residence rule (a bed, food and a chest a unit) is not its
    Uses only room kinds IX.PROGRAMS already has (cottage dormitory hall kitchen workshop smithy shrine store shop barracks
-   stable): this file adds no programme. */
+   stable; the Golden Tears' gold room, tears_gold_room, 2026-12-07): this file adds no programme. */
 (function (IX) {
   'use strict';
   const RES = { cottage: ['dwelling-single'], dormitory: ['dwelling-multi'], living: ['dwelling-single'], bedroom: ['dwelling-single'] };
   IX.TENTS = {
     KINDS: { family: 'cottage', sleeping: 'dormitory', chief: 'hall', council: 'hall', workshop: 'workshop', supply: 'store', trade: 'shop', guard: 'barracks',
-      mess: 'kitchen', stable: 'stable', smith: 'smithy', hide: 'workshop', seer: 'shrine', weaver: 'workshop' },
+      mess: 'kitchen', stable: 'stable', smith: 'smithy', hide: 'workshop', seer: 'shrine', weaver: 'workshop', gold: 'tears_gold_room' },
     item: function (key, o) {
       o = o || {};
       const set = IX.sets.byName.tents, base = set && set.byKey[key];

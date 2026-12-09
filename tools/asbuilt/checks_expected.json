@@ -1,0 +1,4 @@
+{
+ "what": "N1-N3 and N6's expected failures (tools/asbuilt/FIX-PLANS.md plan 3; asbuilt-fix-briefs-2.md): per page (its file name), per '<check> <builder>' (a builder publishes globalThis.KBUILDCHECK[check][builder] = {checked, bad, first}), the count off the plan accepted for now. The verify harness asserts each as `planned-<check> <builder>` (tools/harness.py) and passes a page as EXPECTED FAILURE while its count is at or under this one. A count may only fall: lower it, or drop the entry, when a fix lands. The checks: decor-gaps (N1: a wall-run decoration crossing a planned door's interval), storey-y (N2: a drawn storey's slab more than 0.35 m off its plan level), slabs-drawn (N3: a walkable slab of the plan with no drawn face within 0.1 m of its height), floor-undersides (N6: a storey's floor over a room with no underside: not DoubleSide and no soffit).",
+ "pages": {}
+}

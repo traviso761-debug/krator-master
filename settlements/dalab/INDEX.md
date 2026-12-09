@@ -4,7 +4,7 @@
 
 Dalab: the mound settlement of the southwestern lowlands, and its building set.
 
-Docs: `API.md`, `BUILD-OUT.md`, `DESIGN.md`, `KNOWN_ISSUES.md`, `NOTES.md`, `PLAN.md`, `PORT.md`, `README.md`
+Docs: `API.md`, `BUILD-OUT.md`, `DESIGN.md`, `KNOWN_ISSUES.md`, `NOTES.md`, `PLAN-REVAMP.md`, `PLAN.md`, `PORT.md`, `README.md`
 
 Built output (never open it; edit `src/` and rebuild): `dist/dalab-set.html`, `dist/dalab.html`
 
@@ -35,25 +35,15 @@ From `core/minimap/` (shared; see `core/README.md`): `88-core-minimap.js`, `88a-
 | `54-mat-concrete.js` | 4 | v4: concrete, brick, glass panes (1) |
 | `69-mat-salvage.js` | 17 | salvage (decay level 3) (1); FIRELIGHT (54) |
 | `69b-vern-mat.js` | 14 | textures (world units: a 128px tile = 2 m) (30); world-unit UVs (93); materials (116); geometry (133); kit items (153) |
-| `69c-vern-helpers.js` | 19 | primitives (local frame; y = BASE of the piece) (51); walls, frames, plinths (60); roofs (ridge along local x unless noted) (87); openings (108); porches, stairs, yards (134) |
-| `69d-dalab-mat.js` | 24 | textures (39); materials (179); geometry (216); kit items (223) |
-| `69e-dalab-helpers.js` | 27 | The God's light (night) and hearth fire (night) (16); relief, murals, banners, gates, steles (34); the sacred deco (round 4) (64); the round house (79); the earth mound (99); people (178); furniture (198); fauna (round 6) (224) |
-| `70-dalab-dwellings.js` | 12 | PEASANT (8); NOBLE (56) |
+| `69c-vern-helpers.js` | 20 | primitives (local frame; y = BASE of the piece) (63); walls, frames, plinths (72); roofs (ridge along local x unless noted) (99); openings (120); porches, stairs, yards (146) |
 | `70-hl-tex.js` | 27 | formline palette (NW-coast inspired) (13); wood: round logs (horizontal), 2 m tile, 6 cours (16); fish-scale shingle / slate: 2 m tile, 0.25 m sca (26); fieldstone (rubble) socle: 4 m tile (35); turf (sod roofs): 2 m tile (45); bamboo: culm (vertical, nodes every ~0.45 m) and (53); the painted carving: formline primitives (67); the animals (the kit's default subjects) (122); crest panels (colour-carrying, plane UV 0..1) (170); totem column (colour-carrying, wraps a cylinder) (194) |
-| `71-dalab-trade.js` | 18 |  |
 | `71-hl-mat.js` | 9 | world UV with separate u/v tile sizes (26); materials (41); geometry (60); kit items (80) |
 | `71b-hl-motif.js` | 33 **big** | Celtic drawing kit (16); motifs (unit box 100 x 100 unless noted) (50); shop-sign symbols (unit 100, drawn inside a roun (148); composing the textures (193); the textures and kit items (238) |
-| `71c-dalab-town.js` | 18 | TERRACE ROW: three joined earth cells under one  (8); STACKED HOUSE: two storeys of rammed earth, an o (26); WELL COURT: a paved court round a stone well-dru (45); BATH HOUSE: a stone drum under a low dome, a ste (55); SCRIBES' HALL: a long timber hall on a stone pli (74); TRAVELLERS' INN: an earth-walled court with liza (91); EARTH YARD: where the walls come from — block st (115); ORCHARD PLOT: a fenced plot of manzanita and ski (132); WATCH TOWER: a tall battered earth tower with a  (143) |
-| `72-dalab-civic.js` | 21 |  |
 | `72-hl-helpers.js` | 14 | vectors in the local frame (23); walls (39); roofs (113) |
-| `72b-dalab-marks.js` | 4 |  |
-| `73-dalab-sacred.js` | 20 |  |
 | `73-hl-carve.js` | 30 | totems and painted posts (9); round 2: branch rules, pillars, signs, emblem (30); dougong (painted bracket sets under eaves) (74); bargeboards, gable finials, horns (94); windows, porches, balconies (119); towers (Peles, clocktowers, wall towers) (152); bamboo (tribal and the poorest Republican/Rustic (181); cliff walkways (tribal cliff settlements) (194); yard furniture of the highlands (218); round 4: fitting murals and bracket rows (hlFlus (228) |
-| `74-dalab-ranch.js` | 5 |  |
 | `74-rep-dwell.js` | 33 **big** | R-A kit items and helpers (prefix hRA / hnRA) (9); POOR (65); MIDDLE (96); RICH (135); RICH (cont.) (237) |
 | `75-port-embassy.js` | 24 | textures (near-grey, tinted per instance; 128 px (10); materials (35); geometry (43); kit items (58); local helpers (vp prefix) (68); the embassy (84) |
-| `76-port-chapterhouse.js` | 17 |  |
-| `77-dalab-trades.js` | 5 |  |
+| `76-port-chapterhouse.js` | 16 |  |
 | `81-sky.js` | 10 |  |
 | `86-bio-45-init.js` | 2 |  |
 | `88y-dalab-matlib.js` | 2 |  |
@@ -72,5 +62,5 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `city` | `63-anc-dalab.js`, `84-city-geo.js`, `85-city-paint.js`, `87-city-layout.js`, `88-city-place.js`, `89z-rows.js`, `90a-city-world.js`, `90b-city-build.js`, `91z-views.js`, `93-city-ui.js`, `95-city-life.js` | 76 |
-| `set` | `89z-rows.js`, `91z-views.js` | 6 |
+| `city` | `63-anc-dalab.js`, `84-city-geo.js`, `85-city-paint.js`, `87-city-layout.js`, `88-city-place.js`, `89z-rows.js`, `90a-city-world.js`, `90b-city-build.js`, `91z-views.js`, `93-city-ui.js`, `95-city-life.js` | 80 |
+| `set` | `89y-dalab-interiors.js`, `89z-rows.js`, `91z-views.js` | 15 |

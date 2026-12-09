@@ -97,3 +97,13 @@ palace is the solid exterior it was.
 
 **Next** (PLAN.md section 8): the interiors the set still skips (the library's rotunda, the anatomy theatre, the glasshouse:
 KNOWN_ISSUES.md), the palace's undercroft, the owner's eye-level review of P2.
+
+## Keepwell (the Order of Historians' second house; 2026-12-07)
+
+`python3 build.py --target keepwell` writes `dist/keepwell.html`; `python3 verify.py dist/keepwell.html --assert` checks it;
+`node tests/test-keepwell.js` checks the plan. The house the owner scoped (`core/region/KEEPWELL-SCOPE.md`: about 800 residents, a
+mixed Talia, Order and Oidong style, on the rise in Talia where the pass road leaves): `targets/keepwell/87kw-kw-plan.js` is the plan
+(`KEEPWELL`: the 800 by role; the core, the School of Operatives, the lay ward and the Gate Court set out by `core/hall`, the Command
+on its terrace; the house's rules), `87kx-kw-draw.js` draws it (the Talei dress for the Vernacular layer's hall and chapter drawers,
+read in place from `kits/iziz-vernacular/extra/87ha`, `87hc` through `kit.json`'s `targetExternal`; the Oidong Command and the
+switchboard's tower; the precinct wall). `core/hall` comes in as this target's core module. The kit sheet does not take any of it.

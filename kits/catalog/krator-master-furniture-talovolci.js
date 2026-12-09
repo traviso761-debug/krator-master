@@ -413,3 +413,149 @@ FURN({
       for (const dy of [-0.42, 0.42]) TALOVOLCI_FX.spiral(F, x, 0.8 + dy, -0.025, 0.12, 1.8, 0.01, F.col('bronze'), 'bronze', 'z'); }
   }
 });
+
+/* ---------------------------------------------------------------- Gallo-Izani & Southern Highland hero pieces (kits/talovolci) */
+FURN({
+  key: 'talovolci_hero_fanum_altar', name: 'Gallo-Izani fanum spiral and horned-god altar', culture: 'talovolci', tier: 'court',
+  type: 'table', role: 'fanum_altar', surface: false, setting: 'both',
+  rooms: ['tv_fanum', 'temple', 'shrine', 'court'], anchor: 'floor', clearance: { front: 1.0, back: 0.8, left: 0.8, right: 0.8 },
+  materials: ['stone', 'bronze', 'gold', 'terracotta', 'emissive'], w: 1.65, d: 1.65, h: 2.15, variants: 1,
+  build: function (F) {
+    /* Stepped Gallo-Izani ashlar plinth + carved Jupiter-column / horned-god four-face drum */
+    F.box(0, 0, 0, 1.62, 0.16, 1.62, 0, F.col('stone'), 'stone');
+    F.box(0, 0.16, 0, 1.32, 0.14, 1.32, 0, F.shade(F.col('stone'), 0.08), 'stone');
+    F.box(0, 0.30, 0, 0.96, 1.04, 0.96, 0, F.col('stone'), 'stone');
+    /* Izani cyma cornice + 4 clockwise bronze spirals on the four cardinal faces */
+    F.box(0, 1.34, 0, 1.18, 0.12, 1.18, 0, F.shade(F.col('stone'), 0.12), 'stone');
+    TALOVOLCI_FX.spiral(F, 0, 0.82, 0.486, 0.28, 2.2, 0.016, F.col('bronze'), 'bronze', 'z');
+    TALOVOLCI_FX.spiral(F, 0, 0.82, -0.486, 0.28, 2.2, 0.016, F.col('bronze'), 'bronze', 'z');
+    for (const sx of [-1, 1]) {
+      F.box(sx * 0.486, 0.82, 0, 0.016, 0.54, 0.54, 0, F.col('bronzeDark'), 'bronze');
+      F.ball(sx * 0.496, 0.82, 0, 0.06, F.col('gold'), 'gold');
+    }
+    /* Cast bronze libation basin crowned with sacred fire & gold torc ring */
+    F.lathe(0, 1.46, 0, [[0.22, 0], [0.42, 0.12], [0.46, 0.24], [0.40, 0.30]], 0, F.col('bronze'), 'bronze', { nu: 20 });
+    F.cyl(0, 1.72, 0, 0.34, 0.03, 0, F.col('ember'), 'glow');
+    F.cone(0, 1.75, 0, 0.18, 0.32, 0, F.col('flame'), 'glow');
+    for (const [cx, cz] of [[-0.44, 0.44], [0.44, 0.44], [-0.44, -0.44], [0.44, -0.44]]) {
+      F.frustum(cx, 1.46, cz, 0.055, 0.075, 0.09, 0, F.col('clayPot'), 'terracotta', 10);
+      F.cone(cx, 1.55, cz, 0.024, 0.08, 0, F.col('flame'), 'glow');
+    }
+    F.lamp(0, 1.92, 0, 0.85, 7);
+  }
+});
+
+FURN({
+  key: 'talovolci_hero_legion_lararium', name: 'Izani Legion-veteran household lararium and diploma shrine', culture: 'talovolci', tier: 'court',
+  type: 'shrine', role: 'lararium', setting: 'indoor',
+  rooms: ['tv_veteran_hall', 'hall', 'court', 'shrine', 'study'], anchor: 'wall', clearance: { front: 0.9 },
+  materials: ['stone', 'timber', 'bronze', 'gold', 'metal', 'cloth', 'emissive'], w: 1.58, d: 0.62, h: 2.38, variants: 1,
+  build: function (F) {
+    /* Dressed sandstone aedicula podium with fluted Izani pilasters & triangular pediment */
+    F.box(0, 0, -0.02, 1.54, 0.82, 0.56, 0, F.col('stone'), 'stone');
+    F.box(0, 0.82, -0.01, 1.58, 0.08, 0.58, 0, F.shade(F.col('stone'), 0.10), 'stone');
+    F.box(0, 0.90, -0.25, 1.46, 1.12, 0.08, 0, F.col('oakDark'), 'wood');
+    F.box(0, 0.94, -0.20, 1.12, 1.00, 0.02, 0, F.col('madder'), 'cloth');
+    for (const sx of [-0.62, 0.62]) {
+      F.cyl(sx, 0.90, 0.16, 0.075, 1.06, 0, F.shade(F.col('stone'), 0.08), 'stone');
+      F.box(sx, 1.96, 0.16, 0.20, 0.06, 0.20, 0, F.col('bronze'), 'bronze');
+    }
+    F.box(0, 2.02, 0.0, 1.54, 0.10, 0.56, 0, F.shade(F.col('stone'), 0.10), 'stone');
+    F.box(0, 2.12, 0.0, 1.24, 0.12, 0.52, 0, F.col('stone'), 'stone');
+    F.box(0, 2.24, 0.0, 0.78, 0.12, 0.48, 0, F.shade(F.col('stone'), 0.08), 'stone');
+    TALOVOLCI_FX.triskele(F, 0, 2.20, 0.265, 0.12, 0.009, F.col('gold'), 'gold');
+    /* Twin hinged bronze militaryhonesta missio diploma tablets + Giant-hilted Legion spatha & plumed helm */
+    for (const sx of [-0.30, -0.12]) {
+      F.box(sx, 1.08, -0.17, 0.15, 0.24, 0.016, 0, F.col('bronze'), 'bronze');
+    }
+    F.ell(0.24, 1.14, 0.02, 0.15, 0.18, 0.15, 0, F.col('bronze'), 'bronze');
+    F.box(0.24, 1.32, 0.0, 0.06, 0.16, 0.26, 0, F.col('madder'), 'cloth');
+    F.rod(-0.42, 0.96, 0.08, 0.42, 0.96, 0.08, 0.022, F.col('iron'), 'metal');
+    F.cone(0, 0.94, 0.18, 0.03, 0.09, 0, F.col('flame'), 'glow');
+    F.lamp(0, 1.12, 0.18, 0.55, 5);
+  }
+});
+
+FURN({
+  key: 'talovolci_hero_combocacos_press', name: 'Cliff-lung combocacos screw-press and bronze vat', culture: 'talovolci', tier: 'common',
+  type: 'workstation', role: 'comb_press', job: 'farming', surface: false, setting: 'both',
+  rooms: ['tv_comb_press', 'workshop', 'kitchen', 'store', 'yard'], anchor: 'floor', clearance: { front: 0.9, back: 0.5, left: 0.5, right: 0.5 },
+  materials: ['timber', 'stone', 'bronze', 'metal', 'food'], w: 2.15, d: 1.15, h: 2.35, variants: 1,
+  build: function (F) {
+    /* Heavy basalt press-bed with runnel channel + twin Ogham-notched Giant oak cheek-posts */
+    F.box(-0.22, 0, 0, 1.48, 0.38, 1.04, 0, F.col('stone'), 'stone');
+    for (const sx of [-0.82, 0.38]) {
+      F.box(sx, 0.38, 0, 0.20, 1.92, 0.24, 0, F.col('oakDark'), 'wood');
+      for (let k = 0; k < 5; k++) F.box(sx, 0.65 + k * 0.26, 0.125, 0.08, 0.018, 0.016, 0.25, F.col('oakPale'), 'wood');
+    }
+    F.box(-0.22, 2.10, 0, 1.56, 0.22, 0.28, 0, F.col('oak'), 'wood');
+    /* Vertical spiral-cut oak screw, pressing beam,comb-cake stack, and bronze catch-cauldron on right */
+    F.cyl(-0.22, 0.88, 0, 0.085, 1.24, 0, F.col('oakPale'), 'wood');
+    F.rod(-0.62, 1.28, 0, 0.18, 1.28, 0, 0.032, F.col('oakDark'), 'wood');
+    F.box(-0.22, 0.78, 0, 0.96, 0.14, 0.68, 0, F.col('oak'), 'wood');
+    for (let i = 0; i < 3; i++) F.cyl(-0.22, 0.40 + i * 0.12, 0, 0.36, 0.10, 0, F.col(i % 2 ? 'bread' : 'mead'), 'food');
+    F.lathe(0.76, 0, 0.06, [[0.18, 0], [0.28, 0.14], [0.26, 0.38], [0.29, 0.44]], 0, F.col('bronze'), 'bronze', { nu: 16 });
+    F.cyl(0.76, 0.40, 0.06, 0.24, 0.02, 0, F.col('mead'), 'food');
+  }
+});
+
+FURN({
+  key: 'talovolci_hero_hypocaust_brazier', name: 'Gallo-Izani thermae bronze tripod brazier and strigil stand', culture: 'talovolci', tier: 'court',
+  type: 'brazier', role: 'hypocaust_brazier', setting: 'indoor',
+  rooms: ['tv_thermae', 'bath', 'hall', 'court'], anchor: 'floor', clearance: { front: 0.7, left: 0.6, right: 0.6 },
+  materials: ['bronze', 'metal', 'stone', 'terracotta', 'emissive'], w: 1.15, d: 1.15, h: 1.48, variants: 1,
+  build: function (F) {
+    F.cyl(0, 0, 0, 0.52, 0.08, 0, F.col('stone'), 'stone');
+    for (let i = 0; i < 3; i++) {
+      const a = i * F.TAU / 3 + 0.25;
+      F.rod(Math.cos(a) * 0.44, 0.08, Math.sin(a) * 0.44, Math.cos(a) * 0.26, 0.86, Math.sin(a) * 0.26, 0.032, F.col('bronzeDark'), 'bronze');
+      F.ball(Math.cos(a) * 0.45, 0.11, Math.sin(a) * 0.45, 0.045, F.col('bronze'), 'bronze');
+    }
+    F.lathe(0, 0.78, 0, [[0.18, 0], [0.42, 0.10], [0.48, 0.24], [0.52, 0.28]], 0, F.col('bronze'), 'bronze', { nu: 20 });
+    F.cyl(0, 1.02, 0, 0.42, 0.04, 0, F.col('ember'), 'glow');
+    F.cone(0, 1.06, 0, 0.22, 0.28, 0, F.col('flame'), 'glow');
+    /* Side ring holding bronze oil aryballoi and curved bath strigils */
+    F.rod(0.32, 0.96, 0, 0.48, 1.36, 0, 0.016, F.col('bronze'), 'bronze');
+    for (const dz of [-0.08, 0.08]) {
+      F.rod(0.48, 1.34, dz, 0.44, 1.10, dz + 0.04, 0.010, F.col('bronze'), 'bronze');
+    }
+    F.lamp(0, 1.24, 0, 0.75, 6);
+  }
+});
+
+FURN({
+  key: 'talovolci_hero_ogham_stele', name: 'Ogham stave-notched clan law stele with clockwise spirals', culture: 'talovolci', tier: 'court',
+  type: 'monument', setting: 'both',
+  rooms: ['tv_fanum', 'hall', 'court', 'shrine', 'school', 'library'], anchor: 'floor', clearance: { front: 0.8 },
+  materials: ['stone', 'bronze', 'gold'], w: 0.88, d: 0.66, h: 2.68, variants: 1,
+  build: function (F) {
+    F.box(0, 0, 0, 0.86, 0.22, 0.64, 0, F.shade(F.col('stone'), -0.12), 'stone');
+    F.frustum(0, 0.22, 0, 0.28, 0.22, 2.32, Math.PI / 4, F.col('stone'), 'stone', 4);
+    F.cone(0, 2.54, 0, 0.22, 0.14, Math.PI / 4, F.col('stone'), 'stone');
+    /* Bookending start (bottom) and end (top) clockwise spirals + edge-notched Ogham stave strokes along front arrises */
+    TALOVOLCI_FX.spiral(F, 0, 0.56, 0.195, 0.14, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');
+    TALOVOLCI_FX.spiral(F, 0, 2.18, 0.168, 0.12, 2.0, 0.012, F.col('gold'), 'gold', 'z');
+    for (let k = 0; k < 11; k++) {
+      const y = 0.80 + k * 0.115, side = (k % 3) - 1;
+      F.box(side * 0.14, y, 0.18, 0.11, 0.016, 0.018, side * 0.28, F.col('bronzeDark'), 'bronze');
+    }
+  }
+});
+
+/* Talovolci Giant-scaled trade, works & training sets (serving smithies, ropewalks, dye-halls, bakeries, mills & barracks) */
+const TALOVOLCI_COMMON_KIT = {
+  emblem: { field: 'weld', edge: 'madder', band: 'woad', ink: 'bronze', ink2: 'oakDark' },
+  wood: 'oak', woodDark: 'oakDark', woodLight: 'oakPale', woodFam: 'wood',
+  cloth: ['weld', 'woad', 'madder', 'woolUndyed'], clothFam: 'cloth',
+  accent: 'bronze', accentFam: 'bronze', metal: 'iron', metalFam: 'metal',
+  clay: 'clayPot', clayFam: 'terracotta', stone: 'stone', stoneFam: 'stone', rope: 'straw',
+  flame: 'flame', ember: 'ember',
+  legs: 'trestle', motif: 'spiral', bedBase: 'plank', seat: 'hide', finial: 'ball',
+  hearth: 'stone', fire: 'tripod', lamp: 'oil', rug: 'woven', screen: 'carved', store: 'barrels'
+};
+FK.set({ culture: 'talovolci', tier: 'common', roles: 'training', prefix: 'talovolci_training_', S: TALOVOLCI_COMMON_KIT, names: {
+  training_dummy: 'Giant oak pell post', archery_butt: 'Gaulish javelin wicker target' } });
+FK.set({ culture: 'talovolci', tier: 'common', roles: 'trade', prefix: 'talovolci_trade_', S: TALOVOLCI_COMMON_KIT, names: {
+  forge: 'Highland bloomery smith-hearth', anvil: 'Horned iron anvil on oak stump', trough: 'Carved stone cattle trough', stall: 'Checked-awning magos market stall', hayrack: 'Paramo hay heck', display: 'Plaid and bronze brooch counter', armour_stand: 'Mail shirt and horned-helm stand', weapon_rack: 'Long-sword and oval-shield rack', vat: 'Weld, woad and madder dye vat', still: 'Honey-mead copper still', bin: 'Oat and barley chest-bin', larder: 'Smoked boar and cheese larder', bunk: 'Auxiliary Giant timber bunk', locker: 'Iron-strapped kit chest', lathe: 'Pole-turned hub lathe', press: 'Tallow and linseed press', kiln: 'Stone-banked pottery kiln', grindstone: 'Stream-grit wheel stone', altar: 'Household clockwise-spiral hearth shrine', barrel: 'Iron-hooped oak mead tun' } });
+FK.set({ culture: 'talovolci', tier: 'common', roles: 'works', prefix: 'talovolci_works_', S: TALOVOLCI_COMMON_KIT, names: {
+  bread_oven: 'Domed clay roundhouse bread oven', butcher_block: 'Boar-carving oak block', meat_rack: 'Peat-smoke meat rack', herb_bench: 'Druidic cloud-herb bench', sickbed: 'Fleece-lined recovery bed', scribe_desk: 'Ogham stave-carving bench', hull_stocks: 'Lake-pass curragh stocks', quarry_block: 'Dressed highland ashlar block', weigh_scale: 'Tin-ingot steelyard beam', tally_board: 'Ogham notch tally board', churn: 'Upland butter churn', cheese_press: 'Highland wheel-cheese press' } });

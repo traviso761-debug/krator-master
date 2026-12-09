@@ -2,6 +2,8 @@ extends SceneTree
 ## R1 Exit Gate Test: Erehwon + Parameterized Lake Towns + Gallery Registration.
 ##   & godot_console --headless --path godot --script res://tests/erewhon_test.gd
 
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+
 const REQUIRED_FILES := [
 	"res://data/erewhon/ground.json",
 	"res://data/erewhon/near.bin",
@@ -193,6 +195,43 @@ func _check_erewhon_town_and_interiors() -> void:
 		ok("Interiors and Works nodes attached cleanly", er_interiors != null and wr.find_child("HeroPropColliders", true, false) != null)
 		var er_untex := _count_untextured_arch_meshes(er_interiors)
 		ok("Zero untextured StandardMaterial3D meshes in Erehwon Interiors", er_untex == 0, "untextured=%d" % er_untex)
+	# the Xanadu furnishing pass (XaFurnish): kit buildings' ground floors, hall programs, street furniture
+	ok("Xanadu furnishing: rooms furnished from the subset pack, no piece missing",
+		int(ist.get("furnished_rooms", 0)) >= 100 and int(ist.get("furniture", 0)) >= 700 and (ist.get("furnish_missing", ["?"]) as Array).is_empty()
+			and str(ist.get("furnish_pack", "")).ends_with("xanadu/props"),
+		"rooms=%d pieces=%d dropped=%d missing=%s pack=%s" % [int(ist.get("furnished_rooms", 0)), int(ist.get("furniture", 0)),
+			int(ist.get("furniture_dropped", 0)), str(ist.get("furnish_missing", [])), str(ist.get("furnish_pack", ""))])
+	ok("Xanadu street furniture on the square, the halt and the shrines", int(ist.get("street_props", 0)) >= 14,
+		"placed=%d skipped=%d" % [int(ist.get("street_props", 0)), int(ist.get("street_skipped", 0))])
+	var bed_pts: Array = []
+	for r_v: Variant in (ist.get("records", []) as Array):
+		if str((r_v as Dictionary).get("use", "")) == "bed":
+			bed_pts.append(Vector2(float(r_v["x"]), float(r_v["z"])))
+	var sim: Node = er_scene.get("sim")
+	var off_bed := 0
+	var on_bed := 0
+	if sim != null:
+		var places: Dictionary = sim.get("places")
+		for pid: String in places.keys():
+			var p: Dictionary = places[pid]
+			if not p.has("lot"):
+				continue
+			for b_v: Variant in (p.get("beds", []) as Array):
+				var b: Vector2 = b_v
+				var near := false
+				for q_v: Variant in bed_pts:
+					if b.distance_to(q_v) < 0.6:
+						near = true
+						break
+				if near:
+					on_bed += 1
+				elif not XaFurnish.ROOMS.has(str(p.get("key", ""))):
+					pass   # a lot the pass does not furnish keeps the sim's grid
+				elif (XaFurnish.plan_lot(p["lot"])["beds"] as Array).is_empty():
+					pass   # nor does one it furnishes with no bed (a workplace: the smithy, the teahouse, the baths)
+				else:
+					off_bed += 1
+	ok("Sim beds in furnished houses lie on drawn beds", on_bed >= 300 and off_bed == 0, "on=%d off=%d" % [on_bed, off_bed])
 
 
 func _check_erewhon_sim() -> void:

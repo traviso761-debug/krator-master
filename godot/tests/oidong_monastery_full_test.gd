@@ -1,7 +1,7 @@
 extends SceneTree
 ## Full integration test for Longsong Monastery in the Oidong Valley (PLAN-MONASTERY.md M1-M5):
 ##   M1/M2: monastery seated, 16-light live OmniLight3D lamp pool, meadow sward mask
-##   M3:    embodied sim layer (1,494 people, 651 beds, 28 places, 20 roles, keepers at wheel,
+##   M3:    embodied sim layer (1,494 people, 692 beds, 28 places, 20 roles, keepers at wheel,
 ##          real rigged KratorSimCrowd characters, zero box NPCs, schedule occupancy shift morning -> night)
 ##   M4:    3 hero stations (Hall of Hours clocks, woodblock press, great prayer wheel) + trailside setpieces
 ##   M5:    Procrastinator wheel turning + 8 seals + 3 real extraplanar.glb entities + 7 lattice colliders
@@ -21,6 +21,24 @@ func ok(label: String, cond: bool, detail: String = "") -> void:
 	else:
 		fails += 1
 		print("  FAIL  %s%s" % [label, (" — " + detail) if detail != "" else ""])
+
+
+## a world point inside the named room of the case (its interiors.json box, and its circle where it is round): rooms
+## overlap (the Procrastinator's hall and its floor), so room_at's first match is not the test
+func _in_room(m: RefCounted, rid: String, p: Vector3) -> bool:
+	var lp: Vector3 = m.call("to_page", p)
+	for r_v: Variant in ((m.get("imeta") as Dictionary).get("rooms", []) as Array):
+		var r: Dictionary = r_v
+		if str(r.get("id", "")) != rid or not (r.get("box") is Array):
+			continue
+		var b: Array = r["box"]
+		if lp.x < float(b[0]) or lp.x > float(b[3]) or lp.y < float(b[1]) or lp.y > float(b[4]) or lp.z < float(b[2]) or lp.z > float(b[5]):
+			return false
+		if r.get("circle") is Array:
+			var c: Array = r["circle"]
+			return Vector2(lp.x - float(c[0]), lp.z - float(c[1])).length() <= float(c[2])
+		return true
+	return false
 
 
 func _initialize() -> void:
@@ -44,6 +62,38 @@ func _physics_process(_dt: float) -> bool:
 		int(st.get("rooms", 0)) >= 690 and int(st.get("deep_stair_verts", 0)) > 0)
 	ok("M1: navmesh tiles & links loaded (polys=%d, links=%d)" % [int(st.get("nav_polygons", 0)), int(st.get("nav_links", 0))],
 		int(st.get("nav_polygons", 0)) > 100000 and int(st.get("nav_links", 0)) >= 10)
+
+	# M1: the camera views of what this scene adds (data/game/monastery_views.json): in views() after the case's, in the
+	# camera menu (site_pois), each indoor eye in the room it names, the lodge's eye over the valley's ground
+	var extra: Array = ((KData.read_json("res://data/game/monastery_views.json") as Dictionary).get("sq80bzd7ep-monastery", []) as Array)
+	var mviews: Array = m.call("views")
+	var vlabels := {}
+	for v_v: Variant in mviews:
+		vlabels[str((v_v as Dictionary)["label"])] = v_v
+	var menu := {}
+	for p_v: Variant in (scene.call("site_pois") as Array):
+		menu[str((p_v as Dictionary)["label"])] = p_v
+	var missing: Array = []
+	var off_room: Array = []
+	for x_v: Variant in extra:
+		var X: Dictionary = x_v
+		var lb := str(X["label"])
+		if not vlabels.has(lb) or not menu.has("Longsong: " + lb):
+			missing.append(lb)
+			continue
+		if X.get("room") is String and not bool(X.get("ground", false)) and not _in_room(m, str(X["room"]), (vlabels[lb] as Dictionary)["eye"]):
+			off_room.append("%s not in %s" % [lb, str(X["room"])])
+	var seals_seen := 0
+	for lb: String in vlabels:
+		if lb.begins_with("The sealed things: LS-"):
+			seals_seen += 1
+	var lodge_ok := false
+	if menu.has("Longsong: Shingkha: the Yuni Geomancers' lodge (outside the walls)"):
+		var le: Vector3 = (menu["Longsong: Shingkha: the Yuni Geomancers' lodge (outside the walls)"] as Dictionary)["eye"]
+		lodge_ok = le.y > float(scene.call("height_at", le.x, le.z)) + 2.0
+	ok("M1: camera views of the scene's additions (extra=%d, views=%d, seals=%d, missing=%s, off_room=%s, lodge_over_ground=%s)" % [
+		extra.size(), mviews.size(), seals_seen, str(missing), str(off_room), str(lodge_ok)],
+		extra.size() >= 18 and missing.is_empty() and off_room.is_empty() and seals_seen == 8 and lodge_ok)
 
 	# M2: Live lamp pool & meadow mask
 	var vault_eye: Vector3 = m.call("to_world", Vector3(0.0, -58.0, 145.0))
@@ -72,8 +122,8 @@ func _physics_process(_dt: float) -> bool:
 	ok("M3: MonasterySim present", sim != null)
 	if sim != null:
 		var sm: Dictionary = sim.get("metrics")
-		ok("M3: 1,494 people & 651 beds loaded (pop=%d, beds=%d, mats=%d)" % [int(sm.get("population", 0)), int(sm.get("beds_assigned", 0)), int(sm.get("mat_sleepers", 0))],
-			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) == 651)
+		ok("M3: 1,494 people & 692 beds loaded (pop=%d, beds=%d, mats=%d)" % [int(sm.get("population", 0)), int(sm.get("beds_assigned", 0)), int(sm.get("mat_sleepers", 0))],
+			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) == 692)
 		ok("M3: zero box NPCs drawn", int(sm.get("box_npcs_vis", -1)) == 0)
 		var debate_w: Vector3 = m.call("to_world", Vector3(0.0, 40.0, 51.0))
 		sim.call("step", 0.6, 0, 10.0, debate_w)

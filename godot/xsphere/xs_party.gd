@@ -1473,6 +1473,9 @@ func _new_mount(species: String, who: Node3D, town: String, hired: bool) -> KMou
 	if k == null:
 		_say("The stable has no %s to give" % species)
 		return null
+	# a Sultanate stable's horse comes saddled and bridled (godot/tools/build_rift_war_fauna_tack.py)
+	if species == "horse" and k.creature.rig != null:
+		KratorCaravanSpawner.apply_slot_visibility(k.creature.rig, ["Slot_Tack_XanaduRiding"])
 	_mount_n += 1
 	k.id = "mount.%d" % _mount_n
 	k.hired = hired

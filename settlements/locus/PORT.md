@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 108 (26%) | 5 (1%) | 18 (4%) | 114 (27%) | 174 (41%) |
+| KB | 107 (25%) | 5 (1%) | 19 (4%) | 117 (27%) | 183 (42%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -19,18 +19,18 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/21-sky.js` | 4.7 | [G native] | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the page clock and SKY_STATE filled from the shared sky (W7): the clock is core/clock's in Godot, the sky core/atmos's |
 | `src/30-layout.js` | 40.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/40-ground.js` | 7.4 | [draw] | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | canvas painters: TEX.def or bake |
-| `src/45-kit.js` | 27.8 | [draw] | 38 | 0 | 0 | 0 | 0 | 14 | 7 | 2 | 0 | 0 | 0 | REGISTER: every site also a core/tags record (rid; queued until the vocabulary loads, regFlush; not in Verge's YKIT), 2026-10-15 |
+| `src/45-kit.js` | 27.9 | [draw] | 38 | 0 | 0 | 0 | 0 | 14 | 7 | 2 | 0 | 0 | 0 | REGISTER: every site also a core/tags record (rid; queued until the vocabulary loads, regFlush; not in Verge's YKIT), 2026-10-15 |
 | `src/47-texture.js` | 17.0 | [draw] | 4 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/50-structure.js` | 9.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/50-structure.js` | 9.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/53-assets.js` | 23.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws; 2026-10-15: buildAsset's site carries key, family, culture and its turned box for its core/tags record |
 | `src/60-flora.js` | 1.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/62-plants.js` | 4.4 | [draw] | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/63-furniture.js` | 9.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 61 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/65u-locus-tabisti.js` | 4.5 | [draw] | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | adapter registering kits/tabisti (TBK) into ASSET_BY_KEY and batching placed masonry by material |
-| `src/66-locus-furnish.js` | 13.3 | [draw] | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | the draw adapter onto core/furnish (2026-10-05): the placement pass is core/furnish/50-core-furnish.js. Kept here: the seed rule (frame seed and spot), the frame stack round every ASSET build, the open rooms deferred to the interiors, the interior-set item per variant, night lamps, inspector entries, the linear colours at the flush; 2026-10-15: locfVetoed (the owner's edits log vetoes a moved or removed piece at draw); interior pieces registered (ixf_) |
+| `src/65u-locus-tabisti.js` | 6.0 | [draw] | 9 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | adapter registering kits/tabisti (TBK) into ASSET_BY_KEY and batching placed masonry by material |
+| `src/66-locus-furnish.js` | 16.0 | [draw] | 7 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | the draw adapter onto core/furnish (2026-10-05): the placement pass is core/furnish/50-core-furnish.js. Kept here: the seed rule (frame seed and spot), the frame stack round every ASSET build, the open rooms deferred to the interiors, the interior-set item per variant, night lamps, inspector entries, the linear colours at the flush; 2026-10-15: locfVetoed (the owner's edits log vetoes a moved or removed piece at draw); interior pieces registered (ixf_) |
 | `src/66r-locus-roomlight.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/67-lo-trades.js` | 6.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Voth census table LO_TRADES (2026-10-19): plain data, a row per census trade; checked by tools/check_trades.py |
-| `src/68-place.js` | 17.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/67-lo-trades.js` | 6.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the Voth census table LO_TRADES (2026-10-19): plain data, a row per census trade; checked by tools/check_trades.py |
+| `src/68-place.js` | 19.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/68c-locus-crossings.js` | 10.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/69b-locus-biohost.js` | 3.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/69z-locus-flora.js` | 5.0 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |

@@ -1,0 +1,176 @@
+extends RefCounted
+## The Xanadu sphere's kit rooms (2026-12-05): the rooms of the Xanadu and Qiblai kit buildings, now that their packs are
+## exported hollow (tools/kit_pack.py, the specs' 'hollow': kits/xanadu/kit_bundle.py hollow=True draws each def that has an
+## interior set item with four walls round its rooms, cut at its doors and windows, the doors unlocked).
+##
+## The records are `res://data/xanadu/rooms/xanadu-rooms.json` (tools/kit_rooms.py: kits/interiors/sets/xanadu.js and
+## qiblai.js instantiated at the origin as the hollow bodies were planned, with the walk records IX.walk.register writes,
+## and each room probed in the pack: `open` when it is not inside a solid mass). In a lot's frame (+z its front, u along x).
+##   walkable(key, v)        at least MIN_OPEN of the item's rooms are open in the pack (the rest are filled solid)
+##   add_colliders(L, body)  the lot's walls (runs gapped at their doors), floors, stairs and entry flights, and a box for
+##                           each room still in a solid mass; 0 (nothing added) when the lot is not walkable
+##   plan_rooms(L, ...)      the lot's open rooms furnished by their kind (XaFurnish.plan_lot calls it)
+
+const PATH := "res://data/xanadu/rooms/xanadu-rooms.json"
+const MIN_OPEN := 0.5
+const FLOOR_T := 0.2      # a storey's floor slab under its walking surface
+const STAIR_T := 0.25     # a flight's slab under its pitch line
+const ROOM_PAD := 0.12    # a room's furnished box inside its poly (the plaster and the skirting)
+
+static var _doc: Dictionary = {}
+static var _loaded := false
+
+
+static func items() -> Dictionary:
+	if not _loaded:
+		_loaded = true
+		if FileAccess.file_exists(PATH):
+			var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+			if j is Dictionary:
+				_doc = j
+	return _doc.get("items", {})
+
+
+## the set item of a def (its variant's own item first: the sets key some variants as key#v)
+static func item(key: String, v: int = 0) -> Dictionary:
+	var it := items()
+	if it.has("%s#%d" % [key, v]):
+		return it["%s#%d" % [key, v]]
+	return it.get(key, {})
+
+
+## defs whose builder draws its own walls, floors and doors (kits/xanadu 78c/78d: the Pleasure Domes), where the set item's
+## rooms are only each room's largest rectangle: their walk records would wall the L-shaped rooms off
+const OWN_WALLS := ["xa_pleasure_dome", "xa_pleasure_dome_bay"]
+
+
+static func walkable(key: String, v: int = 0) -> bool:
+	if key in OWN_WALLS:
+		return false
+	var it := item(key, v)
+	var rooms: Array = it.get("rooms", [])
+	if rooms.is_empty():
+		return false
+	var n_open := 0
+	for R_v: Variant in rooms:
+		var R: Dictionary = R_v
+		if not R.has("open"):
+			return false   # never probed: not in a hollow pack
+		if bool(R["open"]):
+			n_open += 1
+	return float(n_open) >= MIN_OPEN * float(rooms.size())
+
+
+static func _xf(L: Dictionary) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L.get("y", 0.0)), float(L["z"])))
+
+
+static func _box(body: Node, xf: Transform3D, c: Vector3, size: Vector3, nm: String) -> void:
+	var cs := CollisionShape3D.new()
+	cs.name = nm
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(maxf(size.x, 0.05), maxf(size.y, 0.05), maxf(size.z, 0.05))
+	cs.shape = bs
+	cs.transform = xf * Transform3D(Basis.IDENTITY, c)
+	body.add_child(cs)
+
+
+static func _convex(body: Node, xf: Transform3D, pts: PackedVector3Array, nm: String) -> void:
+	var cs := CollisionShape3D.new()
+	cs.name = nm
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = pts
+	cs.shape = sh
+	cs.transform = xf
+	body.add_child(cs)
+
+
+## the lot's hollow colliders into `body` (volumetric: boxes and convex slabs, godot/CLAUDE.md rule 3); how many shapes
+static func add_colliders(L: Dictionary, body: Node) -> int:
+	var key := str(L.get("key", ""))
+	var v := int(L.get("v", 0))
+	if body == null or not walkable(key, v):
+		return 0
+	var it := item(key, v)
+	var xf := _xf(L)
+	var n := 0
+	var walk: Dictionary = it.get("walk", {})
+	for b_v: Variant in (walk.get("blocks", []) as Array):
+		var b: Array = b_v   # [x0, x1, z0, z1, y0, y1]
+		_box(body, xf, Vector3((float(b[0]) + float(b[1])) * 0.5, (float(b[4]) + float(b[5])) * 0.5, (float(b[2]) + float(b[3])) * 0.5),
+			Vector3(float(b[1]) - float(b[0]), float(b[5]) - float(b[4]), float(b[3]) - float(b[2])), "RoomWall")
+		n += 1
+	for f_v: Variant in (walk.get("floors", []) as Array):
+		var f: Dictionary = f_v
+		var y: float = float(f["y"])
+		var poly := PackedVector2Array()
+		for p_v: Variant in (f["pts"] as Array):
+			poly.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
+		var tri := Geometry2D.triangulate_polygon(poly)
+		for t in range(0, tri.size(), 3):
+			var pts := PackedVector3Array()
+			for k in range(3):
+				var q: Vector2 = poly[tri[t + k]]
+				pts.append(Vector3(q.x, y, q.y))
+				pts.append(Vector3(q.x, y - FLOOR_T, q.y))
+			_convex(body, xf, pts, "RoomFloor")
+			n += 1
+	for s_v: Variant in (walk.get("strips", []) as Array):
+		var s: Dictionary = s_v   # a: [x, z, y], b: [x, z, y]
+		var a: Array = s["a"]
+		var b: Array = s["b"]
+		var run := Vector2(float(b[0]) - float(a[0]), float(b[1]) - float(a[1]))
+		if run.length() < 0.05:
+			continue
+		var side := Vector2(-run.y, run.x).normalized() * float(s.get("w", 0.8)) * 0.5
+		var pts := PackedVector3Array()
+		for e: Array in [a, b]:
+			for sg: float in [-1.0, 1.0]:
+				var q := Vector2(float(e[0]), float(e[1])) + side * sg
+				pts.append(Vector3(q.x, float(e[2]), q.y))
+				pts.append(Vector3(q.x, float(e[2]) - STAIR_T, q.y))
+		_convex(body, xf, pts, "RoomStair")
+		n += 1
+	# a room the pack still draws inside a solid mass (its builder's block did not match a shell): filled
+	for R_v: Variant in (it.get("rooms", []) as Array):
+		var R: Dictionary = R_v
+		if bool(R.get("open", true)):
+			continue
+		var bx: Array = R["box"]
+		_box(body, xf, Vector3((float(bx[0]) + float(bx[2])) * 0.5, float(R["y"]) + float(R["h"]) * 0.5, (float(bx[1]) + float(bx[3])) * 0.5),
+			Vector3(float(bx[2]) - float(bx[0]), float(R["h"]), float(bx[3]) - float(bx[1])), "RoomSolid")
+		n += 1
+	return n
+
+
+## the furnished box of a room [x0, floor, z0, x1, ceiling, z1] in the lot's frame
+static func room_box(R: Dictionary) -> Array:
+	var bx: Array = R["box"]
+	var y: float = float(R["y"])
+	return [float(bx[0]) + ROOM_PAD, y, float(bx[1]) + ROOM_PAD, float(bx[2]) - ROOM_PAD, y + float(R["h"]), float(bx[3]) - ROOM_PAD]
+
+
+## what a piece in this room must keep clear of, as [u, v, half_u, half_v]: its doors' swing (1.4 m into the room each side
+## of the wall, the opening's width and 0.45 m more along it) and every flight that rises in it or lands in it
+static func keepouts(it: Dictionary, R: Dictionary) -> Array:
+	var out: Array = []
+	for d_v: Variant in (R.get("doors", []) as Array):
+		var d: Dictionary = d_v
+		var at: Array = d["at"]
+		var nrm: Array = d.get("n", [0, 1])
+		var hw: float = float(d.get("w", 1.0)) * 0.5 + 0.45
+		var across := absf(float(nrm[0])) > 0.7   # the wall runs along z: the swing goes along x
+		out.append([float(at[0]), float(at[1]), 1.4 if across else hw, hw if across else 1.4])
+	var y0: float = float(R["y"]) - 0.1
+	var y1: float = float(R["y"]) + float(R["h"])
+	for s_v: Variant in ((it.get("walk", {}) as Dictionary).get("strips", []) as Array):
+		var s: Dictionary = s_v
+		var a: Array = s["a"]
+		var b: Array = s["b"]
+		if maxf(float(a[2]), float(b[2])) < y0 or minf(float(a[2]), float(b[2])) > y1:
+			continue
+		var hw: float = float(s.get("w", 0.8)) * 0.5 + 0.3
+		var cu: float = (float(a[0]) + float(b[0])) * 0.5
+		var cv: float = (float(a[1]) + float(b[1])) * 0.5
+		out.append([cu, cv, absf(float(b[0]) - float(a[0])) * 0.5 + hw, absf(float(b[1]) - float(a[1])) * 0.5 + hw])
+	return out

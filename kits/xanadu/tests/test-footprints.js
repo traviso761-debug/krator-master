@@ -65,9 +65,10 @@ for (const py of ['python3', 'python']) {
   try {
     /* the opt-in pieces in extra/ (88*: kits/xanadu/README.md, "Opt-in pieces") are sealed with the kit and measured too
        (2026-11-17): the test wraps kit_bundle.files to append them, so kit_bundle.py, and every page it seals, is unchanged.
-       --no-extra measures the kit alone */
-    const ext = process.argv.includes('--no-extra') ? '' : 'import glob, os; f0 = kit_bundle.files; ex = sorted(glob.glob(os.path.join(sys.argv[1], "extra", "88*.js"))); kit_bundle.files = lambda *a, **k: f0(*a, **k) + ex; ';
-    js = cp.execFileSync(py, ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle; ' + ext + 'sys.stdout.buffer.write(kit_bundle.bundle()[0].encode("utf-8"))', KIT],
+       --no-extra measures the kit alone. The extras' modular records and houses (88p-88w) draw through core/rand, core/modhouse
+       and the Vernacular's hollow bodies, so with them the bundle is sealed modular with the scrap set (its 88s/88u houses read XS_*), each file once */
+    const ext = process.argv.includes('--no-extra') ? '' : 'import glob, os; f0 = kit_bundle.files; ex = sorted(glob.glob(os.path.join(sys.argv[1], "extra", "88*.js"))); kit_bundle.files = lambda *a, **k: (lambda fs: fs + [e for e in ex if os.path.basename(e) not in {os.path.basename(f) for f in fs}])(f0(*a, **k)); ';
+    js = cp.execFileSync(py, ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import kit_bundle; ' + ext + 'sys.stdout.buffer.write(kit_bundle.bundle(' + (ext ? 'modular=True, scrap=True' : '') + ')[0].encode("utf-8"))', KIT],
       { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'inherit'] });
     break;
   } catch (e) { /* the next name */ }
@@ -80,6 +81,9 @@ const ctx = () => new Proxy({}, { get: (t, k) => (k === 'createImageData' || k =
 global.document = { createElement: () => ({ getContext: ctx, width: 0, height: 0, style: {} }), getElementById: () => null, body: { appendChild() {} } };
 global.addEventListener = () => {};
 global.requestAnimationFrame = () => {};
+/* the extras fall back on require for an engine no page put beside them (core/hall's KHALL for 88wb): an indirect eval has none,
+   so the test's own is given (kits/xanadu/tests and kits/xanadu/extra are the same depth: their '../../../core' paths agree) */
+global.require = require;
 (0, eval)(js + ';global.XAK=XAK;');
 
 const dims = XAK.dims(), m = new THREE.Matrix4(), b = new THREE.Box3(), p = new THREE.Vector3();

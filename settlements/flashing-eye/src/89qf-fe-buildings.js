@@ -21,13 +21,14 @@ const feWash=()=>xC(xPick(XPAL.wash)),feCrimson=()=>xC(FE_SP.wall);
 // a white block of storeys with its windows, a teal frieze, a crimson cornice and a red hip roof; returns the roof's top
 function feBlock(x,z,w,d,ry,hs,o){o=o||{};const wash=o.wash||feWash(),y0=o.y==null?0:o.y;
  const S=qnStack(x,y0,z,w,d,ry,hs,wash,'wash',false);
- if(o.wins!==false)qnWins(x,y0,z,w,d,ry,hs,S.k,{pitch:o.pitch==null?3:o.pitch,ww:.7,wh:1.05,kind:o.lit?'lit':'glass',trim:feCrimson(),skip:o.skip});
+ if(o.wins!==false)qnWins(x,y0,z,w,d,ry,hs,S.k,{pitch:o.pitch==null?3:o.pitch,ww:.7,wh:1.05,kind:o.lit?'lit':'glass',trim:feCrimson(),
+  front:o.front,back:o.back,left:o.left,right:o.right,skip:o.skip,skipUp:o.skipUp,skipBack:o.skipBack,skipBackUp:o.skipBackUp});
  feFrieze(x,S.y-.95,z,S.w,S.d,ry,.5,!!o.roundels);vB('xPaint',x,S.y-.3,z,S.w+.35,.3,S.d+.35,ry,feCrimson());
  return feRoof(x,S.y,z,S.w+2.6,S.d+2.6,ry,Math.min(S.w,S.d)*(o.pitchK==null?.22:o.pitchK)+.6);}
 
 // ---------------------------------------------------------------- a range sized to its layout box (the bench's lesser buildings)
-// o.w across (x), o.d deep (z), o.st storeys
-function buildFeRange(G,o){reseed(34401+(o.v|0));const W=o.w==null?20:o.w,D=o.d==null?12:o.d,st=o.st==null?1:o.st,P=.5;
+// o.w across (x; > 2.5 m so VERN.place's default wealth w:0..2 never collapses width), o.d deep (z), o.st storeys
+function buildFeRange(G,o){reseed(34401+(o.v|0));const W=(o.w==null||o.w<=2.5)?20:o.w,D=o.d==null?12:o.d,st=o.st==null?1:o.st,P=.5;
  vnReg(o.name==null?'A range of the Flashing Eye':o.name,0,0,Math.hypot(W,D)/2,P+st*3.6+4);
  qnPlinth(0,0,W,D,P,0,xC(xPick(QSTONE)));const hs=[];for(let i=0;i<st;i++)hs.push(3.6);
  const top=feBlock(0,0,W,D,0,hs,{y:P,skip:[[-1.8,1.8]],roundels:W>24}),eave=P+hs.reduce((x,y)=>x+y,0),k=o.kind,dark=feCol(FE_DARK);
@@ -46,11 +47,14 @@ QB.def({key:'qb_fe_range',name:'A range of the Flashing Eye',family:'The Flashin
 
 // ---------------------------------------------------------------- a court: four ranges round a yard (the novices' court)
 // o.w across, o.d deep, o.st storeys; the ranges 7 m deep, the front one with its gate passage, a small chorten in the paved yard
-function buildFeCourt(G,o){reseed(34492);const W=o.w==null?30:o.w,D=o.d==null?40:o.d,st=o.st==null?2:o.st,R=7,P=.5,hs=[];for(let i=0;i<st;i++)hs.push(3.6);
+function buildFeCourt(G,o){reseed(34492);const W=(o.w==null||o.w<=2.5)?30:o.w,D=o.d==null?40:o.d,st=o.st==null?2:o.st,R=7,P=.5,hs=[];for(let i=0;i<st;i++)hs.push(3.6);
  vnReg(o.name==null?'A court of the Flashing Eye':o.name,0,0,Math.hypot(W,D)/2,P+st*3.6+4);
  qnPlinth(0,0,W,D,P,0,xC(xPick(QSTONE)));vB('qAshB',0,P-.02,0,W-2*R,.05,D-2*R,0,xC(0x8c8984));
- feBlock(0,D/2-R/2,W,R,0,hs,{y:P,skip:[[-2,2]],roundels:true});feBlock(0,-D/2+R/2,W,R,Math.PI,hs,{y:P});
- for(const s of[-1,1])feBlock(s*(W/2-R/2),0,D-2*R,R,s<0?Math.PI/2:-Math.PI/2,hs,{y:P});
+ const cw=W/2-R-1.25,cd=(D-2*R)/2-1.25;
+ const fbClip=[[-W,Math.min(0,-cw)],[Math.max(0,cw),W]],sdClip=[[-(D-2*R),Math.min(0,-cd)],[Math.max(0,cd),D-2*R]];
+ feBlock(0,D/2-R/2,W,R,0,hs,{y:P,skip:[[-2,2]],skipBack:[[-2,2]],skipBackUp:fbClip,roundels:true});
+ feBlock(0,-D/2+R/2,W,R,Math.PI,hs,{y:P,skipBackUp:fbClip});
+ for(const s of[-1,1])feBlock(s*(W/2-R/2),0,D-2*R,R,s<0?Math.PI/2:-Math.PI/2,hs,{y:P,left:false,right:false,skipBackUp:sdClip});
  qnDoor(0,P,D/2,0,2.2,3,{c:xC(XPAL.red),valC:feCrimson()});qnDoor(0,P,D/2-R,Math.PI,2.2,3,{c:xC(XPAL.red),valC:feCrimson()});
  qnChorten(0,P,0,.42);}
 QB.def({key:'qb_fe_court',name:'A court of the Flashing Eye',family:'The Flashing Eye',tags:QTAG('civic',['religious','civic']),w:30,d:40,h:12,nv:1,build:buildFeCourt});
@@ -133,7 +137,7 @@ function buildFeHut(G,o){reseed(34441);vnReg('The Watch\'s Hut',0,0,6,7);qnPlint
  feBlock(0,0,8,8,0,[3.2],{y:.4,lit:true,skip:[[-1,1]],pitch:2.6});qnDoor(0,.4,4,0,1.1,2.1,{c:xC(XPAL.red),valC:feCrimson()});}
 QB.def({key:'qb_fe_hut',name:'The Watch\'s Hut',family:'The Flashing Eye',tags:QTAG('poor',['religious']),w:9,d:9,h:7,nv:1,build:buildFeHut});
 // a gatehouse through the precinct's wall: o.w across, o.d deep, o.st storeys (1 or 2); the passage front to back; two red tiers
-function buildFeGate(G,o){reseed(34451);const W=o.w==null?10:o.w,D=o.d==null?8:o.d,st=o.st==null?2:o.st,wash=feWash();
+function buildFeGate(G,o){reseed(34451);const W=(o.w==null||o.w<=2.5)?10:o.w,D=o.d==null?8:o.d,st=o.st==null?2:o.st,wash=feWash();
  vnReg(o.name==null?'A gate of the Flashing Eye':o.name,0,0,Math.hypot(W,D)/2,st*3.8+8);
  qnPlinth(0,0,W,D,.4,0,xC(xPick(QSTONE)));const S=qnStack(0,.4,0,W,D,0,st>1?[4,3.6]:[4.2],wash,'wash',false);
  for(const s of[-1,1])qnDoor(0,.4,s*D/2,s<0?Math.PI:0,2.4,3.2,{c:xC(XPAL.red),valC:feCrimson()});

@@ -4,7 +4,7 @@
 
 Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/dilihan.html`
+Built output (never open it; edit `src/` and rebuild): `dist/dilihan-halls.html`, `dist/dilihan-modular.html`, `dist/dilihan.html`
 
 Build: `cd kits/dilihan && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -17,7 +17,7 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `69s-dil-helpers.js` | 24 |  |
 | `70d-dil-dwell.js` | 26 |  |
 | `71d-dil-trade.js` | 33 **big** |  |
-| `72d-dil-civic.js` | 31 **big** | = (290) |
+| `72d-dil-civic.js` | 32 **big** | = (305) |
 | `73d-dil-trades.js` | 6 |  |
 
 ## targets/
@@ -26,4 +26,6 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
+| `halls` | `89z-rows.js` | <1 |
+| `modular` | `88y-dlmod-matlib.js`, `89z-rows.js`, `91t-dlmod-tags.js`, `95j-dlmod-doors.js` | 7 |
 | `sheet` | `88y-dlsheet-matlib.js`, `89z-rows.js`, `91t-dlsheet-tags.js` | 7 |

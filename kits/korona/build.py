@@ -5,7 +5,12 @@
 K7 Hoar-Table Cold-Turf, K4/K5 Inner-Lake Toad-Men Stilt & Reed, and KH6 Silkhead Guild Entrepôt)
 on the Master Catalog ASSET engine (core/catalog/krator-furniture-core.js), matching kits/beast-riders/build.py.
 
-Usage:  python3 build.py [--no-checks] [--list-sources] [--inline-packs]
+Usage:  python3 build.py [--no-checks] [--list-sources] [--inline-packs] [--chapters]
+
+--chapters writes dist/korona-chapters.html instead (dist/korona.html and build-manifest.json untouched): the Order's chapterhouse
+at Silkhead (HM-14; core/hall/PLAN-CHAPTERHOUSES.md, C4), core/hall's record drawn by KHALL.drawChapter through the catalog
+engine's adapter (core/hall/host/91) in Silkhead's dress (extra/61-sh-chapter.js), on its own sheet (extra/92-sh-chapter-sheet.js),
+with the catalog's oidong culture for the Order's pieces. Its manifest is build-manifest-chapters.json.
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools'))
@@ -32,9 +37,15 @@ CAT = os.path.join(ROOT, 'kits', 'catalog')
 sys.path.insert(0, os.path.join(ROOT, 'core', 'catalog'))
 import catalog as kcat                            # noqa: E402
 
-OUT = 'korona'
+CHAPTERS = '--chapters' in sys.argv
+OUT = 'korona-chapters' if CHAPTERS else 'korona'
 CORE_JS = [
     'core/rand/08-core-rand.js',
+    # core/tags (README.md, "Core modules are not optional"): KTAGS, its vocabulary and the inspector's label, as
+    # kits/ancient-transit reads them; the catalog engine does not tag its pieces yet
+    'core/tags/50-core-tags.js',
+    'core/tags/52-core-tags-vocab.js',
+    'core/tags/53-core-tags-host.js',
     'core/door/10-core-door.js',
     'core/door/90-core-door-host.js',
 ]
@@ -57,9 +68,21 @@ OWN = [
 ]
 OWN_PREFIX = ('kor_', 'sh_')
 AFTER = ['krator-furniture-runtime.js']
+# the chapters page: core/hall (and KMODHOUSE, which KHALL.spec stands on) after core/rand, the Order's catalog culture with the
+# catalog's files, the adapter and the chapter after the kit's own fragments, its own sheet in place of the kit's
+HALL_JS = ['core/modhouse/10-core-modhouse.js'] + ['core/hall/' + f for f in (
+    '10-core-hall.js', '20-core-hall-plan.js', '30-core-hall-layout.js', '40-core-hall-spec.js',
+    '60-core-hall-chapter.js', '70-core-hall-chapter-plan.js', '80-core-hall-chapter-draw.js')]
+CHAPTER_FURN = ['krator-master-furniture-oidong.js']
+CHAPTER_OWN = [('core/hall/host/91-hall-catalog-chapter.js', os.path.join(ROOT, 'core', 'hall', 'host', '91-hall-catalog-chapter.js')),
+               ('extra/61-sh-chapter.js', os.path.join(HERE, 'extra', '61-sh-chapter.js'))]
 DETAIL = 'krator-furniture-detail.js'
 SHEET = ['90-kor-sheet.js']
 TOOLS = ['inspector.js', 'src/92-hover.js', 'src/93-polygon.js']
+if CHAPTERS:
+    CORE_JS = CORE_JS + HALL_JS
+    BEFORE = BEFORE + CHAPTER_FURN
+    SHEET = []
 
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)
 RE_REG = re.compile(r'^(FURN|PLANT|ASSET)\(\s*\{\s*key\s*:\s*[\'"]([^\'"]+)[\'"]', re.M)
@@ -102,10 +125,12 @@ def main():
         [(f, read(os.path.join(ROOT, f))) for f in CORE_JS] +
         [(kcat.rel(f), read(kcat.path(f))) for f in BEFORE] +
         [('src/' + f, read(os.path.join(SRC, f))) for f in OWN] +
+        ([(n, read(p)) for n, p in CHAPTER_OWN] if CHAPTERS else []) +
         [(kcat.rel(f), read(kcat.path(f))) for f in AFTER] +
         [('KF_TEX (GENERATED)', kf_tex(SIDE))] +
         [(kcat.rel(DETAIL), read(kcat.path(DETAIL)))] +
         [('src/' + f, read(os.path.join(SRC, f))) for f in SHEET] +
+        ([('extra/92-sh-chapter-sheet.js', read(os.path.join(HERE, 'extra', '92-sh-chapter-sheet.js')))] if CHAPTERS else []) +
         [(kcat.rel(f) if '/' not in f else 'kits/catalog/' + f,
           read(kcat.path(f) if '/' not in f else os.path.join(CAT, f))) for f in TOOLS]
     )
@@ -124,11 +149,12 @@ def main():
                  for n, fs in sorted(decl.items()) if len(fs) > 1]
         errs += ['%s key %r registered more than once: %s' % (k[0], k[1], ', '.join(fs))
                  for k, fs in sorted(keys.items()) if len(fs) > 1]
-        own = [k for (kind, k), fs in keys.items() if any(f.startswith('src/') for f in fs)]
+        own = [k for (kind, k), fs in keys.items() if any(f.startswith(('src/', 'extra/')) for f in fs)]
         errs += ['%s: kit keys must start with %s' % (k, ' or '.join(OWN_PREFIX))
                  for k in own if not k.startswith(OWN_PREFIX)]
-        if len(own) != 20:
-            errs.append('expected exactly 20 Korona/Silkhead ASSET keys, found %d' % len(own))
+        want = 21 if CHAPTERS else 20   # the chapters page adds sh_order_chapter
+        if len(own) != want:
+            errs.append('expected exactly %d Korona/Silkhead ASSET keys, found %d' % (want, len(own)))
         if errs:
             print('BUILD RULES FAILED:')
             for e in errs:
@@ -145,7 +171,7 @@ def main():
         html = _mp.write_sidecar(SIDE, html, DIST, OUT + '.tex.js')
     with open(out, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(html)
-    with open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
+    with open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
         man = {n: hashlib.sha1(b.encode('utf-8')).hexdigest()[:12] for n, b in parts}
         json.dump(man, fh, indent=1, sort_keys=True)
 

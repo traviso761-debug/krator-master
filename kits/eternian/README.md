@@ -56,6 +56,20 @@ catalog's `eternian`, `generic`, `generic-goods`, `jobs` and `scrap` furniture a
   silver, bronze, gunmetal; stone for humans' ancestors; terracotta or lead at the canal town's doors; titanium for a
   colossus), each face seeded by a hash of where it stands, and noted on its building's record. The toolkit's stand-in
   mask is gone; the pier bundle's niches carry heads.
+- **The cast heads** (`src/42b-et-head-cast.js`, 2026-12-07; `heads/HEADS.md`): twelve heads cut from MakeHuman (MPFB2)
+  bodies, six men and six women, at two levels (the planar pass, ~1300 triangles, for heads; 400 for the figures').
+  With the fragment loaded every closed-eyed head and figure is one of them (`etHeadParams` `style: 'cast'`, picked
+  by seed; `style: 'faceted'` keeps the old head), its headdress seated on its own crown; masks and open-eyed faces
+  stay faceted. A build that reads `42-et-head.js` alone (the Sanctum, the Podium) draws faceted exactly as before
+  (`heads/faceted-hash.js`).
+- **The cast statues** (`src/43b-et-statue-cast.js`, 2026-12-07; `heads/HEADS.md`, "Statues"): the cast people posed on
+  the MakeHuman rig, eyes closed, in a robe cut in large planes (the Deco robe: a 24-sided column with pleats fanning
+  from the hip, a mantle and ring collar, sleeves mitred at the elbow); 26 statues in nine poses: `stand` and `folded`
+  on six people each, `offer`, `pray`, `orans` (arms raised), `cross` (arms crossed on the breast, the head bowed),
+  `heart`, `bless` and `tablet` on a man and a woman each, about 1800 triangles a statue. With the fragment loaded,
+  `etFigure` draws a closed-eyed `stand`, `folded` or any of those poses as a statue (picked by seed, `o.sex` to hold
+  to one), its headdress set on its own head (`etHeaddressGeo` in the statue's head frame); `seat`, `lintel`, open
+  eyes and `style: 'faceted'` stay the generator's figure. The sample `et_sample_statue_poses` stands the nine poses.
 - **The sheet's statuary row:** fifty heads by rank (three open-eyed, three veiled), the figures in the four poses, the
   door masks. `verify.py --assert` `closed-eyes`: open-eyed faces under a tenth (3 of 64).
 - **The Sanctum** (`kits/ancients/targets/sanctum`) reads the generator in place: twelve instanced variants, a head's
@@ -179,3 +193,85 @@ Next: the capital's page (PLAN.md section 8) as its own plan; the second pass (K
 The owner: "remove all dark voids and make all windows, doors and portals actual doors or windows that have transparency". The page loads `core/door` (KDOOR, KGLASS, KDOORHOST) and the engine draws it (`core/engine/36o-open.js`: `svLeaf`, `svDoorway`, `svPane`, `svRoom`). A door leaf is a KDOOR record with a stable id (`<def key>.<placement>.d<n>`), shut unless the builder drew it standing open; **E** opens or shuts the one within reach (walking or flying), and `KDOOR.open(id, {by: 'npc'})` does the same for a quest or an NPC. A door on a body with nothing behind it is locked. `_api.openings()`, `_api.doorExport()` and `_api.doorState()` are on the probe. Where the page has `core/walk`, each door's doorway is blocked while it is shut and clear while open (`KDOOR.walk`), and any wall box standing in an unlocked doorway is switched off (`svOpenWalk`).
 
 What it changed here: `etWall` hangs each door as a leaf in the wall's middle that opens into the room (locked on a facade over a solid pier bundle: `o.solid`), its glass is KGLASS (`clear`, `lit`, the Deco steel grid over `smoked`), an unglazed poor window is a clear hole (a room card on a solid facade); glazed lancets and the oculus are glass over the room card; the civic doors are bronze double leaves (locked on the pier bundles; the Registry's opens, its front wall now cut for it); the fort's tower doors are locked and their slits room cards. The onyx and alabaster lights stay stone (they are the State's lights, not voids).
+
+## The towers of Fulcrum (ETTOWER on core/modhouse, 2026-12-08)
+
+The owner, scoping Fulcrum (`settlements/fulcrum/PLAN.md` sections 6 and 8): "a few lower rise skyscrapers ... accessory govt
+buildings or suites of the favored human caste - we may want to make some additional modular models for this". Three programmes
+on one hexagonal shaft, on the modular page (`python3 tools/build.py kits/eternian --modular`, the row "The towers of Fulcrum"):
+
+| Def | Programme | Storeys | Roof | What |
+|---|---|---|---|---|
+| `et_tower_suite` | `suite` | 9 to 16 (variants 9, 12, 16) | 36 to 60 m | suites of the favoured caste: a podium hall, the shaft stepping back twice behind ledges (planted or lamped), one suite a floor or three, the grade rising with the floor; a crown stepped in alabaster, a lantern, an ogee or a roof garden |
+| `et_tower_bureau` | `bureau` | 8 to 12 (variants 8, 12) | 31 to 44 m | accessory government: two shafts of offices back to back on a solid record bar, a door on each street |
+| `et_tower_stack` | `stack` | 8 to 10 (variants 8, 10) | 29 to 35 m | the Registry's paper: a windowless shaft, an alabaster seam up each face, a reading room over the hall |
+
+- **The record** is `extra/88t-et-tower-record.js` (`ETTOWER`, `[G data]`): `ETTOWER.house({seed, wealth: 'suite' | 'bureau' |
+  'stack', storeys, capH})` on `KMODHOUSE.create`, the wealth axis carrying the programme (as `kits/iziz-ancient` carries its
+  scale tier on it). A frame (plinth, a podium of two storeys, the shaft's bands and their radii, the crown), a style, a part a
+  slot (`podium`, `door`, `flutes`, `band.<i>`, `terrace.<i>`, `crown`, `bridge`); an edit is a delta by slot id.
+  `ETTOWER.floorsOf(H)` is the floors as data (level, radius, use, suites, grade): what a city's census and the sim's beds and
+  desks read. `H.need` gives suites, people, jobs and the stack's floor area.
+- **The rules** (`ETTOWER.validate`): the roof under the cap (`ETTOWER.CAP_H`, 62 m until the Sanctum podium's parapet is read:
+  the Fulcrum plan's rule is a storey under it), the storeys in the programme's range, the shaft stepping back and never out, the
+  podium on a flower of seven 12 m lots (`FLOWER_R` 16 m), every slot holding a part of its own slot and programme, a suite's
+  grade rising with its floor, no window on a stack.
+- **The drawer** is `extra/88u-et-tower-draw.js` (`etTowerDraw(H)`, `[draw]`): `etWall` faces on `etHexFaces`, window strips with
+  verdigris spandrels between lime pilasters, a hollow floor a storey (`svFloor`), a straight flight a storey along the back face
+  in one well through the setbacks, `FURNISH` by a floor's use. It draws a record and decides nothing; a city passes
+  `{house: H}` or `{storeys, seed}` to the def.
+- **Test:** `node kits/eternian/tests/test-tower.js` (24 checks: the sweep, the floors, determinism, an edit, six negatives).
+- **Measured** (the modular page, 2026-12-08): the 16-storey suite tower about 61,000 triangles and 79 pieces of furniture, the
+  12-storey bureau about 83,000 and 98, the 10-storey stack about 6,300 and 41.
+
+## The comb house of Fulcrum (ETCOMB on core/modhouse, 2026-12-08)
+
+Fulcrum's dense dwelling (`settlements/fulcrum/PLAN.md` sections 6 and 8): six houses in a hexagonal ring round a light
+court, on a flower of seven 12 m lots, on the modular page (the row "The comb houses of Fulcrum").
+
+| | |
+|---|---|
+| Def | `et_mod_comb`: variants 0, 1 and 3 the `common` dress (cast block or brick below, lime above, grey tile or celadon), 2 the `poor` (silt brick, reed or tile); `o.dress` overrides |
+| Shape | a ring 13.4 to 14.6 m to its corner, a court 8.7 to 9.7 m across, wings 6.7 to 8.3 m deep, three storeys, the ridge under 14 m |
+| A wing | a house: a shop, a workroom or a dwelling on the ground (wing 0 holds the gate hall), a household a storey above, a flight a storey against its party wall; its roof a tiled loft with a dormer, a drying roof or a roof garden |
+| The ring | party walls on the six radial lines, each with a low firewall and a chimney stack at the ridge (the stoves stand against it); corner piers; one gate through the ring, its bay carried past the eaves under a stepped head |
+| The record | `ETCOMB.house({seed, wealth: 'common' \| 'poor'})`: slots `gate`, `court`, `upper`, `ground.0`-`ground.5`, `roof.0`-`roof.5`; `H.need` gives households (12 to 17), people (60 to 85, the poor 72 to 102), jobs, shops, workrooms; `ETCOMB.roomsOf(H)` the eighteen rooms |
+| Size | 15,000 to 21,000 triangles, about 95 pieces of furniture |
+
+Files: `extra/88v-et-comb-record.js` (`[G data]`), `extra/88w-et-comb-draw.js` (the drawer and the def), `tests/test-comb.js`
+(21 checks, six paired with a fault). A city lays it with `KCITY.hex.infill`'s `blocks` (three a comb). What it leaves out
+is in `KNOWN_ISSUES.md`.
+
+## The comb granary of Fulcrum (ETGRAN on core/modhouse, 2026-12-08)
+
+Fulcrum's bulk store (`settlements/fulcrum/PLAN.md` sections 8 and 12): seven hexagonal bins in a honeycomb on a flower of
+seven lots, on the modular page (the row "The comb granary of Fulcrum").
+
+| | |
+|---|---|
+| Def | `et_mod_granary`: variants 0 and 1 the Granary Office's (`state`), 2 a ward's own (`ward`, lower bins, plain head, timber leg); `o.owner` overrides |
+| Shape | seven bins of 4.4 to 5.0 m to the corner, face to face (their walls are one wall), on piers over a paved discharge floor 3.2 to 3.5 m clear; a hopper and a spout under each bin; a head house over the middle bin; the elevator leg, its boot and a jib crane on the quay side (+z); a chute from the head house to each outer bin's cap |
+| The holding | real (`godot/krator/CARGO.md`): a bin's inner hexagon times its fill height (0.6 m of freeboard), and its hopper. `ETGRAN.binsOf(H)` gives each bin's place and cubic metres; `ETGRAN.holds(H, kgM3)` the tonnes of a good of that bulk density. At 770 kg/m3 the State's holds 1,950 to 2,350 t of grain, a ward's 1,250 to 1,650 t |
+| The record | `ETGRAN.house({seed, wealth: 'state' \| 'ward'})`: slots `bins`, `head`, `leg`, `floor`; `H.need` gives `binM3`, `storeM3`, `grainT`, jobs |
+| Size | 5,500 to 7,000 triangles |
+
+Files: `extra/88x-et-granary-record.js` (`[G data]`), `extra/88y-et-granary-draw.js` (the drawer and the def),
+`tests/test-granary.js` (19 checks, five paired with a fault). What it leaves out is in `KNOWN_ISSUES.md`.
+
+## The Order of Historians at Lux (HM-16; core/hall, 2026-12-07)
+
+`python3 tools/build.py kits/eternian --chapters` writes `dist/eternian-chapters.html` (manifest `build-manifest-chapters.json`;
+the kit's sheet `dist/eternian.html` and the modular page are unchanged): the Order's chapterhouse at Lux
+(`core/hall/PLAN-CHAPTERHOUSES.md`, the row HM-16), core/hall's record (`KHALL.chapter`, node HM-16, seed 39311) drawn by
+`KHALL.drawChapter` through the core/engine adapter (`core/hall/host/90-hall-engine-chapter.js`, `hceDraw`) in Lux's dress
+(`extra/chapter/73-et-hall-chapter.js`: `ETHALL`, the kit's spec on core/hall; `etHcDress`; the def `et_hall_chapter`, seed
+39301). Muted, as the plan asks: no tower (the whisper cell sealed in a plain block, no bell frame: `D.noTower`), no band
+(`D.noBand`), no glyph panels, banners or blue plaques (`D.noGlyphs`): the gate keeps its parabolic curve between dark stone
+pylons, and the drum, in the Historians' house's pale brick under a grey tile cone and lantern. Dressed block walls on dark
+stone plinths, grey tile hips with their rolls (`etHip`), lancets (`etLancet`) for windows, the pool a grey stone basin, the
+Censorate's sentry box outside the gate. `et_historians_house` (`src/63-et-faith.js`) is unchanged; the chapters page lays it
+out beside the chapter. The files are in `extra/chapter/`, not `extra/`, because `--modular` reads every `extra/*.js`. Variants:
+whole, ground cut, upper cut (the Order's Oidong pieces placed with FURNISH; the page bundles `oidong`). The page's one row is
+`extra/chapter/89-et-chapter-rows.js`. `python3 verify.py dist/eternian-chapters.html --assert` runs the kit's checks less those
+that need the whole sheet (every def placed, the statues' eyes and poses) and the halls' own (`kits/iziz-vernacular/hall_verify.py`,
+chapters mode).

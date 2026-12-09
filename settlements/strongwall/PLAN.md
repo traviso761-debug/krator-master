@@ -175,8 +175,9 @@ gorge's mouth so the road and the wadi both pass under it. North is downhill and
   - the keep's chapel, with **the fort's gold**: the gilt finial on the chapel and the gilt pavilion over the Gold Gate
     (the owner, 2026-11-16).
 - **The outer ward** (about 140 by 70 m), north of the inner ward, holds:
-  - the caravan yard and the **ore yard**, where the trains coming down from the mines are counted before the ore goes
-    into the assay court;
+  - the caravan yard and the **ore yard**, where the trains coming down from the mines are counted before their load goes
+    into the assay court (the load is the stamp mill's sealed concentrate, the sim's `goldore`, not raw ore: the owner,
+    2026-12-07, `settlements/xanadu/GOLD-PROPS-SCOPE.md` answer 1);
   - the stables (horses for the garrison, donkeys for the ore trains);
   - the granary;
   - the smithy and armoury;
@@ -269,18 +270,23 @@ Xanadu's last high ground before the Rift, between the two low roads.
 
 ## 4. The economy (tied to `XAN_TUNE`)
 
-What the tune did before W1, from `test-xan-economy.js` on this branch:
+What the tune did before W1, from `test-xan-economy.js` on this branch. The good `goldore` is the mills' **concentrate**
+(the owner, 2026-12-07, `settlements/xanadu/GOLD-PROPS-SCOPE.md` answer 1): Kōlḍ-Lōḍ's stamp mill's sorted concentrate
+and the Tears' washed concentrate, not raw ore; its id and every number stay as they were.
 
 | Flow | The tune | The year's figure |
 |---|---|---|
-| Gold ore in from the mines | `mine.gold`: 50 km, all the ore (`T.mine.goldore` 6,400 kg a year, a field of 85 veins, 212 years) | **8.3 t of ore** landed in all |
-| Gold ore in from the Golden Tears | `tears.rift` lands at their house; its `cut` sells all the ore to the Sultan's assay | about 2.1 t of ore (70 kg of gold a year at 30 kg of ore a kg) |
-| **The assay** | `sw.assay`: 20 crew, 30 kg of ore to 1 kg of gold in 20 hours (`T.chain.assay`) | **277 kg of gold** |
+| Gold concentrate in from the mines | `mine.gold`: 50 km, all the mill's concentrate (`T.mine.goldore` 6,400 kg a year, a field of 85 veins, 212 years; 8,400 since 2026-12-07, below the table) | **8.3 t of concentrate** landed in all |
+| Gold concentrate in from the Golden Tears | `tears.rift` lands at their house; its `cut` sells all the washed concentrate to the Sultan's assay | about 2.1 t of concentrate (70 kg of gold a year at 30 kg of concentrate a kg) |
+| **The assay** | `sw.assay`: 20 crew, 30 kg of concentrate to 1 kg of gold in 20 hours (`T.chain.assay`) | **277 kg of gold** |
 | **The Sultan's Fifth** | `fifth`: a 0.2 share of the gold to `xan.citadel`, 404 km | about **55 kg a year** |
 | The rest of the gold | `road.sw-er` to Erehwon (404 km) and `road.qb-sw` to Qiblai (83 km) | 275 kg exported |
 | Copper | P4's countryside's copper (240 t a year, the band's lode) passes through | 203 t in, mostly on to Qiblai and Erehwon |
 | Opal | `mine.opal`: Opal Valley Mines' opal less its Fifth, 260 km | 136 kg in. **No longer through Strongwall** (below: Lāiṭwāl's ferry) |
 | Food | grain, salt, tea and tools up from Qiblai (`road.qb-sw`) and on to the mines (`road.sw-gold`) | 231 t of grain in. The fort eats about 45 t; the rest feeds the mines' 950 |
+
+**2026-12-07, the brocade's gold** (`settlements/xanadu/GOLD-PROPS-SCOPE.md` answer 5): `T.mine.goldore` is 8,400 kg of
+concentrate a year, so the assay makes about **343 kg of gold** a year (the table is the tune before W1).
 
 **W1, done 2026-11-16** (`core/region/data/xan-tune.js`; the test, `core/region/tests/test-xan-economy.js`, 48 passed,
 with a new check and its negative, now number 29: "Strongwall's W1"):
@@ -380,7 +386,7 @@ The drawing fragment draws only what the plan says.
 | `xa_fort_cistern` | A cistern under the court, with a well head and its cover | 1 | 1, plus wells in the fan's gravels |
 | `xa_fort_granary` | `xa_granary`'s stone store on a plinth, sized by the plan's `stores.grain_t` | small | about 60 t |
 | `xa_fort_stables` | The stable range: horse stalls along a curtain, an open donkey shed, a hay loft, a trough (horses and donkeys: the owner, 2026-11-16) | 1 | 1, with the caravan yard |
-| **`xa_fort_assay`** (**Strongwall only**) | **The assay court**, which has four parts. **The furnace hall**: cupellation hearths, crucible furnaces, bone-ash and charcoal bins, a tall chimney. **The weighing hall**: the Sultan's scales on a stone table, the seal press, the tally boards. **The strongroom**: a blind-walled vault under the keep, reached only from the hall, with an iron door, the ingots and the Fifth's chests (as Qiblai's treasury: "the faith's gold behind blank wall"). **The ore shed**: the trains unload at the ore yard and the ore comes through a single gate | — | in the inner ward against the keep |
+| **`xa_fort_assay`** (**Strongwall only**) | **The assay court**, which has four parts. **The furnace hall**: cupellation hearths, crucible furnaces, bone-ash and charcoal bins, a tall chimney. **The weighing hall**: the Sultan's scales on a stone table, the seal press, the tally boards. **The strongroom**: a blind-walled vault under the keep, reached only from the hall, with an iron door, the ingots and the Fifth's chests (as Qiblai's treasury: "the faith's gold behind blank wall"). **The ore shed**: the trains unload at the ore yard and the sealed concentrate comes through a single gate | — | in the inner ward against the keep |
 
 ### 5.4 The sizes
 

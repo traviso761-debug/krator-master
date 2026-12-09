@@ -18,7 +18,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/32-drum-city-plan.js` | 23.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/33-drum-rules.js` | 14.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/34-drum-stage4-arcology.js` | 34.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/35-drum-stage4-landmarks.js` | 30.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 30 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/35-drum-stage4-landmarks.js` | 30.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 26 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/36-drum-city-kcity.js` | 12.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/45-drum-stage.js` | 36.9 | [web] | 83 | 0 | 1 | 0 | 0 | 10 | 0 | 1 | 0 | 0 | 0 |  |
 | `src/78-drum-sim.js` | 59.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
@@ -32,7 +32,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/8bk-drum-life.js` | 11.7 | [draw] | 24 | 0 | 0 | 0 | 0 | 8 | 0 | 2 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/8bl-drum-flora.js` | 9.6 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |  |
 | `src/94-drum-export.js` | 7.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/99-main-drum.js` | 25.3 | [web] | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
+| `src/99-main-drum.js` | 25.5 | [web] | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
 | `src/99-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 
 ## Notes

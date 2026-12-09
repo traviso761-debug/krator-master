@@ -20,6 +20,8 @@
 //                                                           a number depletes by a unit made, `regen` back a night up to the start;
 //                                                           a recipe's `site` draws on it; an emptied site blocks ('depleted: id')
 //   SIM.stockpile(settlement|null, {good: {min, target, max, reserve}})   the policy on a good: see 77-sim-6-govern.js
+//   SIM.earmark(store, goods)                              goods a store holds for its own work only (no other draw, road or
+//                                                           count sees them; its own batches claim them first)
 //   SIM.sitesReport(settlement?) -> [{id, kind, grade, yield, amount, start, taken, capacity, regrown}]
 //   SIM.siteRestore(id, amount, settlement?)               a site grown back while nobody worked it (a work camp's stand, core/camp
 //                                                           40): its amount raised to `amount`, booked `regrown` (the ledger allows it)
@@ -110,7 +112,12 @@
     var k=Math.max(0, Math.min(Math.floor(n), P.cap-held(P))); if(k<Math.floor(n)) stat(E.blocked, 'full: '+P.kind); if(k){ P.stock[g]=(P.stock[g]||0)+k; dayStat('made', g, k); } return k; };
   SIM.cart = function(a){ var E=SIM.ECON; a.driven=true; a.cart={ phase:'idle' }; E.carts.push(a); return a; };
   function held(P){ var n=0; for(var g in P.stock) n+=P.stock[g]; return n; }
-  SIM.stockOf = function(g){ var E=SIM.ECON, n=0; E.warehouses.forEach(function(W){ n+=W.stock[g]||0; }); return n; };
+  /* a store's EARMARK (SIM.earmark): a good it holds for its own work only. Its own batches claim it (own store first); no
+     other draw, road or stock count sees it. Opt-in: with none set, every warehouse's stock is the town's */
+  function pooled(P, g){ return P.own && P.own[g] ? 0 : (P.stock[g]||0); }
+  SIM.pooled = pooled;
+  SIM.earmark = function(id, goods){ var E=SIM.ECON, P=E && E.stores[id]; if(!P) return false; P.own=P.own||{}; [].concat(goods).forEach(function(g){ P.own[g]=true; }); return true; };
+  SIM.stockOf = function(g){ var E=SIM.ECON, n=0; E.warehouses.forEach(function(W){ n+=pooled(W, g); }); return n; };
   /* what a good is used a day, over the last `window` whole days and today so far (from its second hour). With
      `useShort` (opt-in) its unmet draws count too, at most once more its use (a shortfall's repeated attempts count each
      time; 77-sim-6-trade.js reads a town's want the same way): a good its buyers could not get is then wanted, its days
@@ -130,14 +137,14 @@
   function shortStat(g, n){ var E=SIM.ECON, d=today(), D=E.day[d]||(E.day[d]={ made:{}, used:{}, imported:{}, exported:{} }); stat(D.short||(D.short={}), g, n); stat(E.short, g, n); }
   SIM.supply = function(g, n, whole){ var E=SIM.ECON; if(!E || !E.goods[g]) return n;
     if(whole && SIM.stockOf(g)<n){ shortStat(g, n); return 0; }
-    var want=n, got=0, W=E.warehouses.filter(function(P){ return (P.stock[g]||0)>0; }).sort(byMost(g));
+    var want=n, got=0, W=E.warehouses.filter(function(P){ return pooled(P, g)>0; }).sort(byMost(g));
     for(var i=0;i<W.length && want>0;i++){ var t=Math.min(want, W[i].stock[g]); W[i].stock[g]-=t; want-=t; got+=t; }
     if(got){ dayStat('used', g, got); if(E.dlAt!=null) E.dl[g]=null; } if(got<n) shortStat(g, n-got);
     return got; };
   /* for 77-sim-6-trade.js, on SIM.ECON: a flow booked by the day; n taken from the warehouses (the fullest first), booked
      by the caller; n landed into a place's store (when it keeps one) else the emptiest warehouse -> the store's id */
   SIM.economyBook = function(kind, g, n){ dayStat(kind, g, n); var E=SIM.ECON; if(E.dlAt!=null) E.dl[g]=null; };
-  SIM.economyTake = function(g, n){ var E=SIM.ECON, left=n, W=E.warehouses.filter(function(P){ return (P.stock[g]||0)>0; }).sort(byMost(g));
+  SIM.economyTake = function(g, n){ var E=SIM.ECON, left=n, W=E.warehouses.filter(function(P){ return pooled(P, g)>0; }).sort(byMost(g));
     for(var i=0;i<W.length && left>0;i++){ var k=Math.min(left, W[i].stock[g]); W[i].stock[g]-=k; left-=k; } return n-left; };
   SIM.economyLand = function(g, n, id){ var E=SIM.ECON, W=id!=null && E.stores[id] ? E.stores[id] : emptiest(g); if(!W) return null; W.stock[g]=(W.stock[g]||0)+n; return W.id; };
   SIM.economyMeal = function(){ var E=SIM.ECON, M=E && E.meal; if(!M) return true; var per=M.per||2, left=per;
@@ -260,7 +267,7 @@
     Object.keys(E.goods).forEach(function(g){ if(E.goods[g].export===false || (E.exports.made && !(D.made[g]>0))) return; var dl=daysOf(g); if(dl!==Infinity && dl>=E.exports.minDays && dl>bd){ bd=dl; best=g; } });
     if(!best) return; var surplus=Math.max(0, (D.made[best]||0)-((D.used||{})[best]||0))*(E.exports.days||2);   /* no more than the last day's surplus over `days` */
     var n=Math.min(S.cap||0, surplus, Math.floor(SIM.stockOf(best)-E.exports.minDays*useRate(best))); if(n<=0) return;
-    var left=n, W=E.warehouses.filter(function(P){ return (P.stock[best]||0)>0; }).sort(byMost(best));
+    var left=n, W=E.warehouses.filter(function(P){ return pooled(P, best)>0; }).sort(byMost(best));
     for(var i=0;i<W.length && left>0;i++){ var k=Math.min(left, W[i].stock[best]); W[i].stock[best]-=k; left-=k; }
     G.cargo={ good:best, n:n-left }; if(E.settlement!=null) G.cargo.settlement=E.settlement; dayStat('exported', best, n-left); if(E.dlAt!=null) E.dl[best]=null; SIM.logEvent('export', { group:G.id, good:best, n:n-left });
   };

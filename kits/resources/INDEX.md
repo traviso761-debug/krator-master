@@ -20,14 +20,16 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | Fragment | KB | Sections (line) |
 |---|---|---|
 | `00-head.html` | 1 |  |
-| `26k-kit.js` | 2 |  |
+| `26k-kit.js` | 3 |  |
+| `27z-res-mat.js` | 1 |  |
 | `42r-res-ore.js` | 7 |  |
 | `42s-res-ore-mined.js` | 3 |  |
+| `42t-res-sources.js` | 17 |  |
 | `43r-res-fields.js` | 5 |  |
-| `44r-res-nodes.js` | 26 |  |
+| `44r-res-nodes.js` | 60 **big** |  |
 | `44s-res-nodes-metal.js` | 3 |  |
-| `44t-res-nodes-gem.js` | 8 |  |
-| `44u-res-nodes-ground.js` | 6 |  |
+| `44t-res-nodes-gem.js` | 13 |  |
+| `44u-res-nodes-ground.js` | 9 |  |
 | `45r-res-field.js` | 9 |  |
 | `46r-res-ledger.js` | 10 |  |
 | `89-rows.js` | 3 |  |

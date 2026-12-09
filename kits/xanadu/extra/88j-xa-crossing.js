@@ -26,7 +26,7 @@ function buildXaFerryRaft(G,o){reseed(33731+(o.v|0));const L=6.4,W=4.5,wood=xC(0
  for(const s of[-1,1]){vB('vWood',s*(W/2-.2),.75,0,.1,.08,L-.8,0,dark);for(const z of[-2.6,0,2.6])vB('vWood',s*(W/2-.2),.45,z,.1,.6,.1,0,dark);}   /* the rails */
  xnMember('vWood',[0,.55,L/2-1.6],[0,.3,3.85],.08,.06,[0,1,0],dark);        /* the steering sweep over the stern, its blade inside the lot */
  xnMember('vWood',[1.2,.2,-1],[1.6,3.8,-1.6],.05,.04,[1,0,0],deck);          /* the pole */
- xnFolk(0,.16,0,2,1.2);}
+ xnSkipRng((2)*4);}
 // the mill's weir: a low wall of dressed stone across the river, its crest half a metre over the water above it (its origin
 // the water's surface there), a sluice at one end where the race leaves; 56 m by 3
 function buildXaWeir(G,o){reseed(33741+(o.v|0));const L=o.len==null?56:o.len,stone=xC(0x9a9484),cap=xC(0x8a8476),wood=xC(0x6b5640);

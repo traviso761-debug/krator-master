@@ -136,7 +136,17 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
 - Build the page first (`python tools/scale-model/model/build.py`), then run test_smodel: the tests read the built page.
 - test_smodel's output is buffered: an empty log is not a hang. Wait, or run `python -u`.
 - test_smodel is memory-hungry and died of low memory beside parallel agents: run it alone. A Hill Talei failure was data
-  differing between branches, not the check code.
+  differing between branches, not the check code. Under concurrent Chromium verifies free RAM fell to 0.5 GB and it died again
+  (edit 51): check free memory first, and run it beside at most one or two verifies.
+- **A one-cell dam is a weak negative for "the river runs"**: the water goes round it and the faulted copy still passes. Dam the
+  whole width of the course (5 columns for edit 51).
+- **Find an edit's lake by level, not by connected label or a fixed window**: labelling the `whas` cells kept one piece of a lake a
+  higher cell splits, and a ±6 window missed column 800 (section 42; fixed in befdd2c25 on `claude/map-edit-51-erehwon-rivers`:
+  the `whas` cells within ±10 whose `wlev` is within 1 m of `lake_m`, 24 of 24). Edits 46-50's lake and floor checks, and openworld
+  lake extraction from `whas`, may share the fault.
+- **A later edit through a hashed window changes its hash**: edit 51's stream crosses edit 50's isle window, so that check takes
+  the new hash when `D.get('edit_551')` is set (befdd2c25). Every section that hashes a window needs the same when an edit
+  crosses it.
 - In a skip-smudge worktree edit 44's test crashes reading an LFS pointer: `git lfs pull` that file (`model/data` is not in LFS).
 
 **Open (2026-12-03).**

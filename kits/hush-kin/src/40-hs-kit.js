@@ -277,10 +277,10 @@ function hsSignGallery(x,y,z,w,d,h,yaw,o){
    box('slate',0,h+.18,0,w+.36,.1,sD,P('slate'),0,rAng,0);
   });
   if(o.walk!==false)wkPad(0,0,w-.16,d-.16,0);
-  /* Chest-height (y = 1.25 m) crystal-diffused Handspeak reflector lamps facing signers */
-  const zLamp=d/2-.42;
-  hsHandLamp(-w*.3,HS.HAND_LAMP_Y,zLamp,PI,{mountH:HS.HAND_LAMP_Y});
-  if(w>=5.6)hsHandLamp(w*.3,HS.HAND_LAMP_Y,zLamp,PI,{mountH:HS.HAND_LAMP_Y});
+  /* Chest-height (y = 1.25 m) crystal-diffused Handspeak reflector lamps mounted on the loggia columns */
+  const zLamp=d/2-.22-colR;
+  hsHandLamp(-w/2+.24,HS.HAND_LAMP_Y,zLamp,PI,{mountH:HS.HAND_LAMP_Y});
+  if(w>=5.6)hsHandLamp(w/2-.24,HS.HAND_LAMP_Y,zLamp,PI,{mountH:HS.HAND_LAMP_Y});
   if(o.banner!==false){
    withCloth((p,out)=>{
     const wgt=hsRigMath.hangPin(clamp(-p.y/1.1,0,1));

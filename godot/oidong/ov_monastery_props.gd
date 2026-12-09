@@ -19,9 +19,11 @@ const ECON_GLB := "res://data/oidong/longsong_econ_kit.glb"
 const AFFAIRS_KIT := "res://data/oidong/longsong_affairs_kit.glb"
 ## [root, page position, yaw]: the econ kit at the sites ov_monastery_econ.gd books (its DEPOTS table)
 const ECON_DRESSING := [
-	# Restoration Halls & Artisans' Bench (-118, -112): the chrono-artisans' benches before the hall
-	["ChronoArtisanWorkbench", Vector3(-112.0, -7.5, -114.0), PI * 0.5],
-	["ChronoArtisanWorkbench", Vector3(-112.0, -7.5, -118.0), PI * 0.5],
+	# Restoration Halls & Artisans' Bench (-118, -112): the chrono-artisans' benches on the ward's ground at the depot, clear
+	# of the barracks court's west wall (x -112: standing on it they found no floor and drew in a void); the valley's ground there
+	# lies 1.6 m over the ward's -7.5, above the 1.4 m snap ray's start, so they drop from 4 m (an optional 4th field: snap_from)
+	["ChronoArtisanWorkbench", Vector3(-120.0, -7.5, -110.0), PI * 0.5, 4.0],
+	["ChronoArtisanWorkbench", Vector3(-120.0, -7.5, -114.0), PI * 0.5, 4.0],
 	# Caravanserai dock (bay 140, -162): the customs tally desk; the cart yard's shelter bay beyond it
 	["CartYard_CustomsTallyDesk", Vector3(144.0, -7.5, -160.0), -PI * 0.5],
 	["CartYard_Bay", Vector3(132.0, -7.5, -194.0), 0.0],
@@ -72,7 +74,7 @@ func build(monastery_node: Node3D, height_fn: Callable = Callable()) -> Dictiona
 	var kit_n := 0
 	for d_v: Variant in ECON_DRESSING:
 		var d: Array = d_v
-		if KitPiece.place(econ_holder, ECON_GLB, str(d[0]), d[1] as Vector3, float(d[2]), false) != null:
+		if KitPiece.place(econ_holder, ECON_GLB, str(d[0]), d[1] as Vector3, float(d[2]), false, true, float(d[3]) if d.size() > 3 else 0.0) != null:
 			kit_n += 1
 	stats["econ_kit"] = kit_n
 	stats["hall_of_hours"] = _dress_hall_of_hours()

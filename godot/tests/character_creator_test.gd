@@ -47,6 +47,8 @@ func _initialize() -> void:
 	_cleanup_test_store_file()
 	PlayerAvatar.set_store_path_override(TEST_STORE_PATH)
 
+	_test_0_stored_pcs_match_their_specs()
+	_cleanup_test_store_file()
 	_test_1_allowed_human_cultures()
 	_test_2_all_cultures_male_and_female_kchar_apply()
 	_test_3_preset_persistence_roundtrip()
@@ -100,6 +102,87 @@ func _unmount_scene() -> void:
 		root.remove_child(_active_scene_node)
 		_active_scene_node.queue_free()
 		_active_scene_node = null
+
+
+# A Recruitable PC's saved copy must draw as its spec says (2026-12-07: Coyote, the Toad-Lake Pathfinder and the
+# Hoar-Table Hunter were saved while their culture was unknown, fell to jimjam and drew as plain humans in the creator).
+# 1. every spec survives sanitize_preset with its identity whole (culture, tier, gender, kind, hold, outfit): a people
+#    the creator does not list must still be kept for a PC, never turned to jimjam;
+# 2. a saved copy older than its spec's "rev" (here: culture spoiled, rev taken away) is replaced by the spec on load;
+# 3. the owner's own store (user://character_presets.json, read only) is scanned: a PC copy at its spec's rev that
+#    differs in culture or tier will never be replaced, so its spec wants a higher rev. Reported as WARN, not failed:
+#    it is this machine's state, not the code's.
+const PC_IDENTITY_KEYS := ["culture", "tier", "gender", "preset_kind", "hold", "outfit"]
+
+
+func _pc_identity_diff(a: Dictionary, b: Dictionary, keys: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: String in keys:
+		if not b.has(k):
+			continue
+		var bv: Variant = b[k]
+		var av: Variant = a.get(k)
+		if bv is Dictionary:
+			# key by key, over the spec's keys (sanitize adds defaults such as hold's "both", and may reorder)
+			var ad: Dictionary = av if av is Dictionary else {}
+			for kk: Variant in (bv as Dictionary):
+				if str(ad.get(kk, "")) != str((bv as Dictionary)[kk]):
+					out.append("%s.%s %s != %s" % [k, str(kk), str(ad.get(kk, "")), str((bv as Dictionary)[kk])])
+		elif str(av if av != null else "") != str(bv):
+			out.append("%s %s != %s" % [k, str(av), str(bv)])
+	return out
+
+
+func _test_0_stored_pcs_match_their_specs() -> void:
+	var specs := PlayerAvatar.RECRUITABLE_PC_SPECS
+	var bad := PackedStringArray()
+	for spec: Dictionary in specs:
+		var d := _pc_identity_diff(PlayerAvatar.sanitize_preset(spec), spec, PC_IDENTITY_KEYS)
+		if not d.is_empty():
+			bad.append("%s: %s" % [String(spec.get("id", "")), ", ".join(d)])
+	ok("Every Recruitable PC spec keeps its culture, tier, gender, hold and outfit through sanitize_preset (%d specs)" % specs.size(),
+		bad.is_empty(), "; ".join(bad))
+
+	# a store of stale copies: each PC with a rev, saved with its culture spoiled and no rev
+	var stale: Array = []
+	var revised := {}
+	for spec: Dictionary in specs:
+		if int(spec.get("rev", 0)) <= 0:
+			continue
+		var cp := PlayerAvatar.sanitize_preset(spec)
+		cp.erase("rev")
+		cp["culture"] = "jimjam"
+		stale.append(cp)
+		revised[String(spec["id"])] = spec
+	PlayerAvatar.save_store({"presets": stale, "selected_id": String(stale[0]["id"]) if not stale.is_empty() else ""})
+	var loaded: Array = PlayerAvatar.load_store().get("presets", [])
+	var not_replaced := PackedStringArray()
+	for pv: Variant in loaded:
+		if pv is Dictionary and revised.has(String((pv as Dictionary).get("id", ""))):
+			var sp: Dictionary = revised[String(pv["id"])]
+			if not _pc_identity_diff(pv, sp, ["culture", "tier"]).is_empty():
+				not_replaced.append(String(pv["id"]))
+	ok("A saved PC copy older than its spec's rev is replaced on load (%d revised PCs)" % revised.size(),
+		not revised.is_empty() and not_replaced.is_empty(), "kept stale: " + ", ".join(not_replaced))
+
+	# the owner's store, read only
+	var own_path := ProjectSettings.globalize_path(PlayerAvatar.DEFAULT_STORE_PATH)
+	if FileAccess.file_exists(own_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(own_path))
+		var by_id := {}
+		for spec: Dictionary in specs:
+			by_id[String(spec["id"])] = spec
+		var stuck := PackedStringArray()
+		for pv: Variant in (parsed.get("presets", []) if parsed is Dictionary and parsed.get("presets") is Array else []):
+			if not (pv is Dictionary) or not by_id.has(String((pv as Dictionary).get("id", ""))):
+				continue
+			var sp: Dictionary = by_id[String(pv["id"])]
+			if int((pv as Dictionary).get("rev", 0)) >= int(sp.get("rev", 0)):
+				var d := _pc_identity_diff(pv, sp, ["culture", "tier"])
+				if not d.is_empty():
+					stuck.append("%s (%s)" % [String(pv["id"]), ", ".join(d)])
+		print(("WARN  " if not stuck.is_empty() else "PASS  ") + "The owner's saved PCs match their specs" +
+			("  (raise the rev of: " + "; ".join(stuck) + ")" if not stuck.is_empty() else ""))
 
 
 func _test_1_allowed_human_cultures() -> void:

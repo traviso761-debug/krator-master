@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "dasri",
  "module": "z_heroes_dasri_silkhead_jimjam",
- "compile_seconds": 224.35,
+ "compile_seconds": 240.07,
  "male_count": 24,
  "female_count": 24,
  "prop_count": 1,
  "avg_garment_kb": 426.6,
- "total_glb_mb": 20.16,
+ "total_glb_mb": 20.17,
  "people": null,
  "male_items": [
   {

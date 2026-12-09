@@ -41,8 +41,8 @@ func _build_ui() -> void:
 	panel.anchor_bottom = 0.0
 	panel.offset_left = -380.0
 	panel.offset_right = -14.0
-	panel.offset_top = 48.0
-	panel.offset_bottom = 590.0
+	panel.offset_top = 188.0
+	panel.offset_bottom = 696.0
 	panel.visible = panel_open
 
 	var style := StyleBoxFlat.new()
@@ -59,7 +59,7 @@ func _build_ui() -> void:
 	panel.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "LONGSONG MONASTERY — ORDER OPS [M]"
+	title.text = "LONGSONG MONASTERY — ORDER OPS [O]"
 	title.add_theme_color_override("font_color", Color(0.95, 0.76, 0.30))
 	vbox.add_child(title)
 

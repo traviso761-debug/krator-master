@@ -2,7 +2,9 @@
 // ================================================================= THE DRESS: one tent record, many peoples ([G data])
 // A def draws a FORM (ridge, bell, yurt, ...); the dress says what it is made of and how it is marked, so the same record
 // serves every people that pitches tents. Plain data and pure functions: no three.js, no DOM.
-//   TN_DRESS[key]   {key, name, culture (core/tags), furn (the catalog's furniture culture for the interiors and the gear),
+//   TN_DRESS[key]   {key, name, culture (core/tags: a people the vocabulary knows, or an alias of one), guild (optional: a
+//                    fleet or company that is no people of its own, carried as core/tags' free guild key), furn (the
+//                    catalog's furniture culture for the interiors and the gear: hookfleet and pirates are catalog sets, not peoples),
 //                    cover {key: the MAT key, cols: [sRGB hex]}, alt (the second colour of stripes and panels), roof (a
 //                    separate roof cloth), pattern ('none' | 'stripes' | 'panels' | 'border'), band (a pattern MAT key for the
 //                    wall band and the yurt's band), lining, valance {cols, tassels} | null, pole {key, col}, finial {kind:
@@ -154,13 +156,13 @@ const TN_DRESS={
   valance:{cols:[0xc83828,0x1c1a18],tassels:0x9c7a3c},pole:{key:'lacq',col:null},finial:{kind:'ball',key:'brass',col:0x9c7a3c},
   emblem:'closedeye',field:'#c83828',ink:'#f2efe8',ink2:'#1c1a18',door:'tieback',rope:0x6e7278,stake:{key:'iron',col:0x4a5058},floor:{key:'mat',col:0xb8a476},
   wear:{new:2,worn:3,patched:1,ragged:0}},
- hookfleet:{name:'Hookfleet & Port Mira (mira-truce-signal pennants, salvage-buoy & ranjrum cask dress)',culture:'hookfleet',furn:'hookfleet',
+ hookfleet:{name:'Hookfleet & Port Mira (mira-truce-signal pennants, salvage-buoy & ranjrum cask dress)',culture:'islander',guild:'Hookfleet',furn:'hookfleet',
   signal:'mira-truce-signal',dressProps:['salvage-buoy','ranjrum-cask'],
   cover:{key:'canvas',cols:[0xecf0f2,0xdce4ec,0xf2f0e8]},alt:[0x1f4e78,0xcfa43e],pattern:'stripes',band:'patFret',lining:null,
   valance:{cols:[0x1f4e78,0xf0eee6],tassels:0xcfa43e},pole:{key:'wood',col:0x5f4228},finial:{kind:'ball',key:'brass',col:0xe6c25e},
   emblem:'windwave',field:'#1f4e78',ink:'#f0eee6',ink2:'#cfa43e',door:'tieback',rope:0xb49662,stake:{key:'iron',col:0x768288},floor:{key:'mat',col:0xb89c68},
   wear:{new:2,worn:3,patched:1,ragged:0}},
- pirate:{name:'Ring Sea Pirates & Noah\'s Regret (hooked-sun-jack Gold-on-Black banner, lantaka crate & grog keg dress)',culture:'pirates',furn:'pirates',
+ pirate:{name:'Ring Sea Pirates & Noah\'s Regret (hooked-sun-jack Gold-on-Black banner, lantaka crate & grog keg dress)',culture:'post-apoc',guild:'Ring Sea Pirates',furn:'pirates',
   banner:'hooked-sun-jack',dressProps:['lantaka-crate','grog-keg'],
   cover:{key:'tarp',cols:[0x2b2520,0x382e26,0x221d1a]},alt:[0xe2af34,0x9e2824],pattern:'panels',band:'patFret',lining:null,
   valance:{cols:[0x1a1817,0x9e2824],tassels:0xe2af34},pole:{key:'wood',col:0x2b211a},finial:{kind:'spear',key:'brass',col:0xb6863c},

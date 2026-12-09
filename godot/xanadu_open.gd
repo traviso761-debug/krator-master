@@ -108,7 +108,12 @@ func _ready() -> void:
 
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
-	for a: String in OS.get_cmdline_user_args():
+	# opened from the gallery (KratorGalleryNav.open_entry): its entry's "args" too, as the command line's (sphere 01's row: --drawn)
+	var args: Array = Array(OS.get_cmdline_user_args())
+	var pend_args: Variant = KratorGalleryNav.pending_entry.get("args", [])
+	if pend_args is Array:
+		args.append_array(pend_args)
+	for a: String in args:
 		if a.begins_with("--start="):
 			_cli_start = a.get_slice("=", 1)
 		elif a == "--drawn":

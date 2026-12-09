@@ -26,6 +26,8 @@ NL = '\n'
 BUILDS = [
     {   # Dalab, Iziz, Republic
         'name': 'dalab', 'src': os.path.join(ROOT, 'settlements', 'dalab', 'src'),
+        # Dalab's own fragments moved to kits/dalab/src with the kit (3dfc6d2bf, 2026-12-05): read them there
+        'up': [os.path.join(ROOT, 'kits', 'dalab', 'src')],
         'files': ['10-core.js', '12-stats.js', '20-textures.js', '22-materials.js', '30-kit.js', '32-surfaces.js', '34-kitdefs.js',
                   '36-decor.js', '38-helpers2.js', '50-registry.js', '54-mat-concrete.js', '68-mat-v5.js', '69-mat-salvage.js',
                   '69b-vern-mat.js', '69c-vern-helpers.js', '69d-dalab-mat.js', '69e-dalab-helpers.js',

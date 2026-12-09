@@ -94,15 +94,26 @@ function vaWrapPane(f0,items){return function(x,y,z,w,h,d,ry,kind){kind=kind||'g
    const f=VERN.interiors;VERN.interiors=false;try{return b.apply(this,arguments);}finally{VERN.interiors=f;}};return r;};}
 // the item's planned doors that no builder drew: a body door (the set item's, on its footprint) standing on a hollow face
 // with no opening cut within its width is cut and given a leaf (unlocked), so a room the plan enters by a door has one
+// K1 (tools/asbuilt/FIX-PLANS.md plan 3): every planned door is counted, planned against cut (cut by a kit's own helper, or
+// here), in VAUTO.doors, which globalThis.KDOORCUT.vauto names for the verify harness's `doors-cut` assert (tools/harness.py):
+// an uncut one (off its footprint's edges, or on no hollow face) is listed with why, and fails the page's verify --assert
+VAUTO.doors={planned:0,cut:0,uncut:0,first:[]};
+(globalThis.KDOORCUT=globalThis.KDOORCUT||{}).vauto=VAUTO.doors;
+function vaDoorUncut(C,b,d,why){const T=VAUTO.doors;T.uncut++;if(T.first.length<12)T.first.push({key:C.D&&C.D.key,body:b.id||null,door:d.id||d.to||null,at:d.at,why});}
 function vaPlanDoors(C){const it=C.ixItem;if(!it)return;
- for(const b of it.bodies||[])for(const d of b.doors||[]){if(!d.at)continue;const y=b.y==null?0:b.y,P=b.poly;
+ for(const b of it.bodies||[])for(const d of b.doors||[]){if(!d.at)continue;VAUTO.doors.planned++;const y=b.y==null?0:b.y,P=b.poly;
   // the door's face: the edge of the footprint it stands on, its outward yaw
   let best=null,bd=1e9;for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length],ex=q[0]-a[0],ez=q[1]-a[1],L2=ex*ex+ez*ez||1,
    t=Math.max(0,Math.min(1,((d.at[0]-a[0])*ex+(d.at[1]-a[1])*ez)/L2)),dd=Math.hypot(d.at[0]-a[0]-ex*t,d.at[1]-a[1]-ez*t);if(dd<bd){bd=dd;best=[ex,ez];}}
-  if(!best||bd>.6)continue;const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cz=P.reduce((s,p)=>s+p[1],0)/P.length;
+  if(!best||bd>.6){vaDoorUncut(C,b,d,'off the footprint ('+(best?Math.round(bd*100)/100+' m from its nearest edge':'no edge')+')');continue;}const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cz=P.reduce((s,p)=>s+p[1],0)/P.length;
   let nx=best[1],nz=-best[0];const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;if(nx*(d.at[0]-cx)+nz*(d.at[1]-cz)<0){nx=-nx;nz=-nz;}
-  const ry=Math.atan2(nx,nz),F=vnFaceOf(d.at[0],y+.1,d.at[1],ry);if(!F)continue;const w=(d.w==null?1:d.w);
-  if(F.B.ops.some(o=>o.door&&o.face===F.face&&Math.abs(o.u-F.u)<(o.w+w)/2+.3))continue;
-  vaOpen(d.at[0],y,d.at[1],ry,w,(d.h==null?2.2:d.h),true);const m=loc(d.at[0],d.at[1],0,-F.B.t/2,ry);IZDOOR.leaf(m[0],y,m[1],ry,w*.96,((d.h==null?2.2:d.h))-.04,.07,null);VAUTO.planDoors=((VAUTO.planDoors==null?0:VAUTO.planDoors))+1;}}
+  const ry=Math.atan2(nx,nz),F=vnFaceOf(d.at[0],y+.1,d.at[1],ry);const w=(d.w==null?1:d.w);
+  // an INSET body's room line stands 0.46-0.86 m inside the battered block's base face, past vnFaceOf's 0.4 m: the face is
+  // looked for outward along the door's normal, and a door its builder cut there (xfRange) counts as cut (counting only)
+  if(!F){let G=null;for(let s=.2;s<=1.01&&!G;s+=.2)G=vnFaceOf(d.at[0]+nx*s,y+.1,d.at[1]+nz*s,ry);
+   if(G&&G.B.ops.some(o=>o.door&&o.face===G.face&&Math.abs(o.u-G.u)<(o.w+w)/2+.3)){VAUTO.doors.cut++;continue;}
+   vaDoorUncut(C,b,d,G?'its face, outward of the room line, holds no opening':'on no hollow face (the block it stands on was drawn solid)');continue;}
+  if(F.B.ops.some(o=>o.door&&o.face===F.face&&Math.abs(o.u-F.u)<(o.w+w)/2+.3)){VAUTO.doors.cut++;continue;}
+  if(!vaOpen(d.at[0],y,d.at[1],ry,w,(d.h==null?2.2:d.h),true)){vaDoorUncut(C,b,d,'the cut found no face');continue;}VAUTO.doors.cut++;const m=loc(d.at[0],d.at[1],0,-F.B.t/2,ry);IZDOOR.leaf(m[0],y,m[1],ry,w*.96,((d.h==null?2.2:d.h))-.04,.07,null);VAUTO.planDoors=((VAUTO.planDoors==null?0:VAUTO.planDoors))+1;}}
 {const fl1=vnHollowFlush;vnHollowFlush=function(C){if(C.ixItem)try{vaPlanDoors(C);}catch(e){reportErr('vaPlanDoors '+(C.D&&C.D.key)+': '+e);}return fl1.apply(this,arguments);};}
 function vaWrapRoom(f0){return function(x,y,z,w,h,d,ry){if(vaOpen(x,y,z,ry,w,h,false))return;return f0.apply(this,arguments);};}

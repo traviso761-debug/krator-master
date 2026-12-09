@@ -10,12 +10,9 @@ const XVZ=[ // the three dresses: cobalt (Majorelle) / brick (Qajar) / cream (Er
  {wall:0xb08a5c,trim:0xf0e6d2,acc:0x2a6a5a,col:0xf0e6d2,rail:0x7a4a22,mosaic:true,arch:'xArchP',glass:false},
  {wall:0xd8c4a0,trim:0xf4eee0,acc:0x36b0b8,col:0xf4eee0,rail:0x7a2a2a,mosaic:true,arch:'xArchP',glass:false}];
 // a palm: a leaning trunk of stacked rings and a crown of fronds
-function xnXMPalm(x,z,h,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('palm',x,y,z,h))return;const lean=rr(-.12,.12),t=xC(0x8a6a48);for(let k=0;k<Math.round(h/.5);k++)vPst('xDrumS',x+lean*k*.5,y+k*.5,z,.16-.004*k,.5,t.clone().multiplyScalar(rr(.9,1.05)));
- const top=[x+lean*h,y+h,z];for(let k=0;k<9;k++){const a=k/9*TAU+rr(-.2,.2);kput('xLeaf',[top[0]+Math.cos(a)*1.1,top[1]+.1-Math.abs(Math.sin(k))*.2,top[2]+Math.sin(a)*1.1],qEuler(.3,-a,.5),[2.4,.18,.6],xC(xPick([0x3a8a3a,0x4a9a44,0x2f7a34])));}
- vBall('xPaintBall',top[0],top[1],top[2],.35,xC(0x6a4a30));}
-// a marigold bed: an earth bed, a low hedge, yellow and orange heads
-function xnXMBed(x,z,w,d,ry,y){y=y||0;vB('xEarthB',x,y-.04,z,w,.14,d,ry,xC(0x5a4a34));const n=Math.round(w*d*1.6);for(let k=0;k<n;k++){const p=loc(x,z,rr(-w/2+.2,w/2-.2),rr(-d/2+.2,d/2-.2),ry);
- kput('xLeaf',[p[0],y+.16,p[1]],null,[.34,.26,.34],xC(0x3f7a34));vBall('xPaintBall',p[0],y+.34,p[1],.09,xC(xPick([0xf2c12e,0xf0a020,0xe87a20,0xf8d848])));}}
+function xnXMPalm(x,z,h,y){y=y||0;if(typeof xaPlant==='function'&&xaPlant('palm',x,y,z,h))return;xnSkipRng(1+Math.round(h/.5)+18);if(typeof kFloraSocket==='function')kFloraSocket('palm',x,y,z,0,{h:+(h||6).toFixed(2)});}
+// a marigold bed: an earth bed with a biome-flora flower-bed socket
+function xnXMBed(x,z,w,d,ry,y){y=y||0;vB('xEarthB',x,y-.04,z,w,.14,d,ry,xC(0x5a4a34));const n=Math.round(w*d*1.6);xnSkipRng(n*3);if(typeof kFloraSocket==='function')kFloraSocket('planter',x,y+.1,z,ry||0,{w:+w.toFixed(2),d:+d.toFixed(2),hint:'marigold_bed'});}
 // one loggia storey of a wing: an open arcade of n pointed arches on slender columns in front of a set-back wall,
 // a rail between the columns on the upper floor, the wall behind with doors / mosaic panels
 function xnXMLoggia(x,y,z,ry,w,h,n,dep,D,upper,lit){const P=(u,v)=>loc(x,z,u,v,ry);const bw=w/n,trim=xC(D.trim),col=xC(D.col),wall=xC(D.wall),acc=xC(D.acc),mid=Math.floor(n/2);
@@ -64,5 +61,5 @@ function buildXaVizier(G,o){reseed(32401+(o.v|0));const V=xV(o),D=XVZ[V%3],lit=x
  for(const s of[-1,1]){vB('vStone',s*((W+14)/4+2),0,20,(W+14)/2-4,1.4,.5,0,stone);vB('vStone',s*(W/2+7),0,3,.5,1.4,34.5,0,stone);vB('vStone',s*4,0,20,1.1,2.6,1.1,0,stone);kput('xBulbT',[s*4,2.6,20],null,[.9,1.0,.9],xC(xPick(XPAL.tile)));}   // the wall, open 7 m at the gate between two piers
  xnPave(0,20,7,3,0,stone,1.6);for(const s of[-1,1])vPst('vClayPot',s*2.4,0,17.5,.4,.8,xC(0x9a5a38));
  if(lit){for(const s of[-1,1]){vnLampPost(s*6.4,0,Z0+DP/2+4,3.4);vnLampPost(s*6.4,0,16,3.4);}}
- vnFolk(0,17,3,2);vnFolk(0,Z0+DP/2+5,2,2);}
+ }
 XA.def({key:'xa_vizier',name:"Grand Vizier's palace",family:'The Sultan',tags:{type:['civic','single-family dwelling'],wealth:'civic',lit:true,landmark:true},w:44,d:56,h:20,fw:30,fd:17,eye:[3,32,0,-6],eyes:[['pool',0,14,0,-8],['loggia',-14,-1,-9,-8]],build:buildXaVizier});

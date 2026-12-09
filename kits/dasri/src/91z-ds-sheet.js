@@ -93,41 +93,6 @@ function dsCliffMesh(def,step,colHex){
  return m;
 }
 
-/* 1.75 m Dasri human scale figure (instanced/merged into one clean Group for zero draw-call bloat!) */
-function dsScaleFigures(sites){
- const G=new THREE.Group();G.name='scale-figures';G.userData.probeSkip=true;
- const mRobe=new THREE.MeshStandardMaterial({color:hc(0x284664),roughness:.85});
- const mSash=new THREE.MeshStandardMaterial({color:hc(0xb84a32),roughness:.8});
- const mSkin=new THREE.MeshStandardMaterial({color:hc(0xb68662),roughness:.78});
- const mWrap=new THREE.MeshStandardMaterial({color:hc(0xf2ede0),roughness:.82});
- const gLegs=new THREE.CylinderGeometry(.11,.13,.72,8);gLegs.translate(0,.36,0);
- const gTorso=new THREE.CylinderGeometry(.17,.22,.68,10);gTorso.translate(0,1.04,0);
- const gSash=new THREE.CylinderGeometry(.185,.19,.11,10);gSash.translate(0,.98,0);
- const gHead=new THREE.SphereGeometry(.115,10,8);gHead.translate(0,1.51,0);
- const gTurban=new THREE.CylinderGeometry(.135,.125,.14,10);gTurban.translate(0,1.68,0); /* Top = 1.75 m! */
-
- const n=sites.length;
- if(!n)return G;
- const iLegs=new THREE.InstancedMesh(gLegs,mWrap,n);
- const iTorso=new THREE.InstancedMesh(gTorso,mRobe,n);
- const iSash=new THREE.InstancedMesh(gSash,mSash,n);
- const iHead=new THREE.InstancedMesh(gHead,mSkin,n);
- const iTurb=new THREE.InstancedMesh(gTurban,mWrap,n);
- const M=new THREE.Matrix4();
- sites.forEach((S,idx)=>{
-  const D=DEFS[S.key];
-  const fx=S.x-D.w/2-1.15,fz=S.z+D.d/2-.35;
-  M.makeTranslation(fx,0,fz);
-  iLegs.setMatrixAt(idx,M);iTorso.setMatrixAt(idx,M);iSash.setMatrixAt(idx,M);iHead.setMatrixAt(idx,M);iTurb.setMatrixAt(idx,M);
- });
- for(const im of [iLegs,iTorso,iSash,iHead,iTurb]){
-  im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;
-  im.frustumCulled=false;im.userData.probeSkip=true;
-  G.add(im);
- }
- return G;
-}
-
 /* Crisp ground-plinth label boards in front of each standalone building (never uses getImageData!) */
 function dsRowLabels(sites){
  const G=new THREE.Group();G.name='row-labels';G.userData.probeSkip=true;
@@ -187,8 +152,7 @@ function dsBuildSheetExtras(W){
   if(typeof groundM!=='undefined')KDRAWN.add(KDRAWN.fromObject(groundM));
  }
 
- /* 1. 1.75 m scale figures & label cards on all standalone inspection row sites */
- W.add(dsScaleFigures(SITES));
+ /* 1. Label cards on all standalone inspection row sites */
  W.add(dsRowLabels(SITES));
 
  /* 2. Scene A: Dar al-Hajar Rock Pinnacle & Jabal Cliff Escarpment (Urban cliff-locked composition!) */

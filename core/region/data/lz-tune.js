@@ -198,15 +198,33 @@ T.raids={faction:'lizardmen',season:91.25,budget:2,kmDay:25,supplyDays:20,cooldo
     a strong roll now and then makes it a skirmish */
  parties:[{id:'tuatara.warband',from:'tuatara',warriors:170,arms:3.4,mounts:1,morale:1.2,store:'tuatara.plunder'},
   {id:'komodo.warband',from:'komodo',warriors:140,arms:3.4,mounts:1,morale:1.2,store:'komodo.plunder'}],
+ /* the livestock and what goes home (2026-12-07, settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.5; LORE 6.20: they raid for
+    livestock, tools and valuables): a raid drives off up to a fifth of a target's herd (core/camp raidDrive; each target's
+    `herd` below), and carries home only what its warriors' backs (25 kg each) and the driven yaks', horses' and mules' packs
+    hold, the valuables first and the grain last (raidCarry); the rest of the take stays. The Violet Storm (LORE 6.5: it
+    rides out only to chase a raid) answers a raid on the Sultan's or the Tears' ground from the House of the Tempest
+    (886,1619): the mirror line carries the alarm (200 km an hour), sixty riders mount in two hours and ride with remounts at
+    80 km a day for at most four days, to cut the column off on its road home; the column leaves six hours after the assault
+    and walks home at its slowest driven kind's pace (sheep and goats 15 km a day, yaks 18: core/camp raidPace), its war
+    band's 25 when it drives nothing. The chase is recorded (whether it catches the column before it is home), the raid's
+    outcome unchanged: a raid on the Tears' camp, whose road home runs past the Tempest, is caught; one on the Marches'
+    villages, 30 km from Tuatara and 200 from the Tempest, gets home first */
+ drive:.2,carry:{back:25,order:['goldwork','goldore','arms','tools','grain'],unitKg:{arms:2.5},
+  /* what a back frame and a pack saddle's bed take of a good where that is less than the carrier's strength: the cargo props'
+     own (godot/krator/raid_party.gd's beds, KratorItemCatalog.cargo_bed_kg; godot/tests/raid_party_test.gd checks them) */
+  bedKg:{back:{goldwork:15},pack:{tools:75,arms:55,goldwork:30}}},
+ lingerH:6,
+ chase:{order:'violet_storm',house:'xan.tempest',px:886,py:1619,factions:['xanadu','tears'],riders:60,reachKm:240,alarmKmH:200,musterH:2,kmDay:80,days:4},
  targets:[
-  {id:'march.w',name:'The west watch fort',faction:'xanadu',px:818,py:1531,people:150,garrison:120,militia:.2,walls:2.5,state:'kept',stock:{grain:10800,tools:40,arms:20}},
-  {id:'march.s',name:'The south watch fort',faction:'xanadu',px:843,py:1546,people:150,garrison:120,militia:.2,walls:2.5,state:'kept',stock:{grain:10800,tools:40,arms:20}},
-  {id:'march.e',name:'The beacon fort over the Rift',faction:'xanadu',px:853,py:1540,people:150,garrison:120,militia:.2,walls:2.5,state:'kept',stock:{grain:10800,tools:40,arms:20}},
-  {id:'prov.p8',name:'The Marches\' villages (the Vale\'s southern countryside)',faction:'xanadu',px:825,py:1541,people:3600,garrison:0,militia:.06,walls:1,stock:{grain:420000,tools:540}},
-  {id:'exp.rift-gold',name:'The Golden Tears\' armed prospecting camp',faction:'tears',px:850,py:1628,people:120,garrison:30,militia:.3,walls:1.6,stock:{grain:12000,tools:60,arms:40,goldore:900}}]};
+  {id:'march.w',name:'The west watch fort',faction:'xanadu',px:818,py:1531,people:150,garrison:120,militia:.2,walls:2.5,state:'kept',stock:{grain:10800,tools:40,arms:20},herd:{horse:12,yak:20,goat:40}},
+  {id:'march.s',name:'The south watch fort',faction:'xanadu',px:843,py:1546,people:150,garrison:120,militia:.2,walls:2.5,state:'kept',stock:{grain:10800,tools:40,arms:20},herd:{horse:12,yak:20,goat:40}},
+  {id:'march.e',name:'The beacon fort over the Rift',faction:'xanadu',px:853,py:1540,people:150,garrison:120,militia:.2,walls:2.5,state:'kept',stock:{grain:10800,tools:40,arms:20},herd:{horse:12,yak:20,goat:40}},
+  {id:'prov.p8',name:'The Marches\' villages (the Vale\'s southern countryside)',faction:'xanadu',px:825,py:1541,people:3600,garrison:0,militia:.06,walls:1,stock:{grain:420000,tools:540},herd:{yak:900,sheep:2400,goat:1600,horse:120}},
+  {id:'exp.rift-gold',name:'The Golden Tears\' armed prospecting camp',faction:'tears',px:850,py:1628,people:120,garrison:30,militia:.3,walls:1.6,stock:{grain:12000,tools:60,arms:40,goldore:900},herd:{mule:30,horse:20}}]};
 /* the spec the valley host takes: o.offMap (true unless the targets are settlements of the same valley), o.caps (false: the
    negative), any field of T.raids to override */
 T.raidSpec=function(o){o=o||{};const R=JSON.parse(JSON.stringify(T.raids));Object.keys(o).forEach(k=>{if(k!=='offMap')R[k]=o[k];});
+ if(R.chase&&R.chase.px!=null){const p=T.px(R.chase.px,R.chase.py);R.chase.from={x:p.x,z:p.z};delete R.chase.px;delete R.chase.py;}
  if(R.punitive&&R.punitive.forces)Object.keys(R.punitive.forces).forEach(f=>{const F=R.punitive.forces[f],p=T.px(F.px,F.py);F.x=p.x;F.z=p.z;delete F.px;delete F.py;});
  R.targets=R.targets.map(t=>{const p=T.px(t.px,t.py),q=Object.assign({},t,{x:p.x,z:p.z});delete q.px;delete q.py;if(o.offMap===false){delete q.stock;delete q.people;}return q;});
  return R;};

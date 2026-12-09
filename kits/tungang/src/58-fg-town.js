@@ -59,7 +59,7 @@ defBuilding({key:'fg-doublehall',name:'The double meeting hall',seed:9151,cut:tr
    box('wood',ecx,1.4,zb+.03,L2+.36,1.68,.06,wc);
    for(let i=0;i<ns;i++){const x=ecx-L2/2+(i+.5)*L2/ns,nn=3+Math.floor(fgU(C,600+i)*7);box('wood',x,1.5,zb+.08,.1,1.48,.04,wc);fgNote('slats');
     for(let k=0;k<nn;k++){quad('plain',x+.02,1.6+k*.15,zb+.105,.065,.024,P('dark'));fgNote('notches');}}
-   fgText('OWED',Math.min(S.x1-.45,ecx+L2/2+.42),2.42,zb+.04,0,.14,P('white'));},
+   {const tx=Math.min(S.x1-.45,ecx+L2/2+.36);fgMark(5,tx,2.52,zb+.04,0,.22,P('white'));fgTally(4,tx,2.22,zb+.04,.14,P('white'));}},
   {doorW:1.85,doorH:2.2,noHood:true,doors:S0=>{const dx=Math.min(5.8,S0.w*.23),dh=Math.min(2.2,S0.wh-.3);return [[-dx,1.85,dh],[dx,1.85,dh]];}});}});
 
 defBuilding({key:'fg-halting-house',name:'A halting house',seed:9152,cut:true,w:18,d:9.5,h:5.8,budget:10500,

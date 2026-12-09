@@ -22,10 +22,21 @@ Batches written so far:
        `oil` (openworld/trade-gemini.json: "crude oil & petrol", class fuel) is the petroleum.
   T1   bulk, fuels, metals and industrial minerals (13): ship-timber, coal, fireclay, alkali, timber, peat, copper, zinc,
        gunpowder, silica-sand, clay, brick, tin.
-  T2-T4 in their own modules beside this one (trade_goods_t2.py, _t3, _t4), each with GOODS, SOLIDS, HOLDS, LONG,
-       tiles(surf, noise) and build(props, stacks, storages); this file assembles and exports them.
+  T2-T5 in their own modules beside this one (trade_goods_t2.py, _t3, _t4, _t5), each with GOODS, SOLIDS, HOLDS, LONG,
+       tiles(surf, noise) and build(props, stacks, storages); this file assembles and exports them. A module may also
+       have TWINS {prop: good}: a cargo prop that carries a good another prop draws (T5's lamp-oil ewer for `oil`).
+  T5   the Xanadu sphere's goods (silk, brocade, coin, saffron, opal, moonglass, cacaocake, wheels, honey, wax, latex),
+       tea as pressed bricks, and the Beacon's lamp-oil ewer (a twin of `oil`).
+  T6   the Rift war's cargo (tools, powder; round shot and arrow sheaves as twins).
+  T7   the Sultanate's gold (settlements/xanadu/GOLD-PROPS-SCOPE.md 8): gold as 1 kg bars on a tray (a stack), goldore as
+       the mill's sealed concentrate sack, the bullion road's sealed chest (a twin of `gold`), and two drawn props that hold
+       no stock (PROPS: the gold leaf crate and the gold thread case).
+  A module may also have PROPS [name]: props it draws and exports that are not cargo (no good, no amount rule).
 
-  python godot/tools/build_trade_goods_wave.py --only T3  # one batch's props only (cargo_amounts.json is not written)
+Every rule written to cargo_amounts.json names the good its prop carries (`good`), so the catalog knows the density of a
+prop drawn by its own id.
+
+  python godot/tools/build_trade_goods_wave.py --only T3  # one batch's props only, and only its rules upserted
 """
 
 from __future__ import annotations
@@ -67,7 +78,7 @@ GOODS: Dict[str, str] = {
 }
 
 
-BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4")
+BATCH_MODULES = ("trade_goods_t2", "trade_goods_t3", "trade_goods_t4", "trade_goods_t5", "trade_goods_t6", "trade_goods_t7")
 
 
 ONLY = ""   # --only T<N>: that batch alone is read (the others may be half-written by their builders)
@@ -90,6 +101,22 @@ def all_goods() -> Dict[str, str]:
     for mod in batches().values():
         g.update(mod.GOODS)
     return g
+
+
+def all_plain() -> List[str]:
+    """props a batch draws that are not cargo: no good, no amount rule (instantiate_cargo refuses them)"""
+    out: List[str] = []
+    for mod in batches().values():
+        out += list(getattr(mod, "PROPS", []))
+    return out
+
+
+def all_twins() -> Dict[str, str]:
+    """cargo props that are not a good's drawing, each with the good it carries: {prop: good}"""
+    t: Dict[str, str] = {}
+    for mod in batches().values():
+        t.update(getattr(mod, "TWINS", {}))
+    return t
 
 
 # ---------------------------------------------------------------- tiles: the library's maps, tinted
@@ -697,6 +724,12 @@ def build_props():
                            "holds_m3": round(sto.room[0] * sto.room[1] * sto.room[2], 5), "holds_kg": sto.holds_kg}
     for pname, (m3, kg) in holds.items():
         rules[pname] = {"mode": "parcels", "holds_m3": m3, "holds_kg": kg}
+    # each rule names the good its prop carries (a prop drawn by its own id takes that good's density)
+    carried = {p: g for g, p in reversed(list(all_goods().items()))}
+    carried.update(all_twins())
+    for pname, rule in rules.items():
+        if pname in carried:
+            rule["good"] = carried[pname]
     return props, parts, rules
 
 
@@ -714,18 +747,23 @@ def main() -> None:
     register_wave_tiles(tile_lib)
     specs, parts, rules = build_props()
     names = [s[0] for s in specs]
-    assert sorted(names) == sorted(set(goods.values())), f"the props and GOODS differ: {sorted(set(names) ^ set(goods.values()))}"
+    want = set(goods.values()) | set(all_twins()) | set(all_plain())
+    assert sorted(names) == sorted(want), f"the props and GOODS (and TWINS) differ: {sorted(set(names) ^ want)}"
     long_ok: Dict[str, Tuple[float, float]] = {}
     for mod in batches().values():
         long_ok.update(getattr(mod, "LONG", {}))
     if only:
-        keep = set(batches()[only].GOODS.values())
+        keep = set(batches()[only].GOODS.values()) | set(getattr(batches()[only], "TWINS", {})) | set(getattr(batches()[only], "PROPS", []))
         specs = [s for s in specs if s[0] in keep]
         parts = [p for p in parts if p[0].split("__")[0] in keep]
         rules = {k: v for k, v in rules.items() if k in keep}
+    # tiles that hold light (a batch's EMISSIVE: tile -> emissive multiplier on its own albedo; the export doubles it)
+    emissive: Dict[str, Tuple[float, float, float]] = {}
+    for mod in batches().values():
+        emissive.update(getattr(mod, "EMISSIVE", {}))
     fails = []
     for idx, (pname, wdh, mb, sockets) in enumerate(specs, 1):
-        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, {})
+        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, emissive)
         span = bmax - bmin
         cx, cz = 0.5 * (bmin[0] + bmax[0]), 0.5 * (bmin[2] + bmax[2])
         print(f"  [{idx:>2}/{len(specs)}] {pname + '.glb':<42} {tris:>5} tris  {span[0]:.3f} x {span[2]:.3f} x {span[1]:.3f} m"
@@ -752,7 +790,7 @@ def main() -> None:
                 fails.append(f"{pname}: ferrous tiles {bad}")
     # the stack and storage parts, in their full prop's frame (pieces in their own: slot origin, bottom at y 0)
     for pname, mb, sockets in parts:
-        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, {})
+        tris, nbytes, bmin, bmax = B.export_ringsea_throne_cargo_glb_1k(B.OUT_TRADE_DIR / f"{pname}.glb", pname, mb, sockets, tile_lib, emissive)
         print(f"        {pname + '.glb':<42} {tris:>5} tris  {nbytes / 1024.0:6.1f} KB")
         if tris < 8:
             fails.append(f"{pname}: {tris} tris")
@@ -765,12 +803,9 @@ def main() -> None:
                 fails.append(f"{pname}: slot {sl} outside the prop")
     if fails:
         raise SystemExit("build_trade_goods_wave: FAILED\n  " + "\n  ".join(fails))
-    if only:
-        print(f"build_trade_goods_wave --only {only}: {len(specs)} props and {len(parts)} parts written; cargo_amounts.json "
-              f"not written (run without --only for that). Its rules: " + json.dumps(rules))
-        return
     # the amount rules, merged into the shared file (other builders and older props add theirs; a prop not listed is drawn
-    # as parcels and must have a container spec saying what it holds)
+    # as parcels and must have a container spec saying what it holds): read fresh, upserted by prop, written at once.
+    # With --only, that batch's rules alone
     jp = B.OUT_TRADE_DIR / AMOUNTS_JSON
     doc = json.loads(jp.read_text(encoding="utf-8")) if jp.exists() else {}
     doc.setdefault("about", "What each cargo prop holds and how it shows an amount: godot/krator/CARGO.md")
@@ -779,8 +814,8 @@ def main() -> None:
     with open(jp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1)
         fh.write("\n")
-    print(f"build_trade_goods_wave: {len(specs)} props and {len(parts)} parts written to {B.OUT_TRADE_DIR}; "
-          f"{len(rules)} amount rules in {AMOUNTS_JSON}")
+    print(f"build_trade_goods_wave{' --only ' + only if only else ''}: {len(specs)} props and {len(parts)} parts written to "
+          f"{B.OUT_TRADE_DIR}; {len(rules)} amount rules upserted in {AMOUNTS_JSON}")
 
 
 if __name__ == "__main__":

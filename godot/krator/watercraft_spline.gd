@@ -219,7 +219,8 @@ func step(dt: float) -> void:
 
 		var right := tangent.cross(Vector3.UP).normalized()
 		var up := right.cross(tangent).normalized()
-		var basis := Basis(right, up, -tangent)
+		var plus_z := (RideCarsScript.WATERCRAFT_SPECS.get(str(v["hull_id"]), {}) as Dictionary).has("native")
+		var basis := Basis(-right, up, tangent) if plus_z else Basis(right, up, -tangent)
 		basis = basis * Basis(Vector3.FORWARD, roll_rad) * Basis(Vector3.RIGHT, pitch_rad)
 		basis = basis.orthonormalized()
 

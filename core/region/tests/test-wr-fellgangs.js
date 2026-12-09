@@ -52,18 +52,18 @@ function runSpec(V, days) {
 }
 const landed = (tr, r, leg) => ((tr[r] || {}).landed || {})[leg] || {};
 
-/* ---- 1-6. Full 365-day West Rift & 12,250-Fellgang run ---- */
+/* ---- 1-6. Full 365-day West Rift & 16,740-Fellgang run ---- */
 const t0 = Date.now(), Y = runSpec(WR_TUNE.valley(), 365), B = Y.B.towns;
 console.log('West Rift full year in ' + ((Date.now() - t0) / 1000).toFixed(2) + ' s: ' + Y.S.order.length + ' settlements, ' + Y.actors + ' actors, Fellgang pop ' + Y.V.meta.fellgangPop);
 
 // 1. Population accounting & ledger conservation
-const rosterOk = V => V.meta && V.meta.fellgangPop === 12250 && V.settlements.length === 37 &&
+const rosterOk = V => V.meta && V.meta.fellgangPop === 16740 && V.settlements.length === 37 &&
   WR_TUNE.fellgangIds.every(id => V.settlements.some(s => s.id === id));
-T.ok('all 12,250 Fellgangs across 25 Fellgang groups + 12 West Rift neighbours declared, 0 SIM problems, 365-day ledger balances',
+T.ok('all 16,740 Fellgangs across 25 Fellgang groups + 12 West Rift neighbours declared, 0 SIM problems, 365-day ledger balances',
   rosterOk(Y.V) && !Y.S.problems.length && Y.ledger.ok,
   'fellgangPop ' + Y.V.meta.fellgangPop + ', settlements ' + Y.S.order.length + ', ledger: ' + (Y.ledger.ok ? 'clean' : Y.ledger.problems.slice(0, 3).join('; ')));
-T.neg('dropping a Fellgang settlement breaks the 12,250 roster check', rosterOk,
-  Object.assign({}, Y.V, { meta: { fellgangPop: 11850 }, settlements: Y.V.settlements.slice(0, 36) }), Y.V);
+T.neg('dropping a Fellgang settlement breaks the 16,740 roster check', rosterOk,
+  Object.assign({}, Y.V, { meta: { fellgangPop: 16340 }, settlements: Y.V.settlements.slice(0, 36) }), Y.V);
 
 // 2. Everyone fed (< 1% hungry across all 35 settlements; Blakhed and Stairhead 0 hungry)
 const fedOk = Bk => {

@@ -168,9 +168,10 @@ H.simValley = function (V) {
   if (SS.length) SIM.stepHooks.push(function (minute) {
     SS.forEach(function (o) { o.st.regen = SIM.inSeason && SIM.inSeason(o.q.window, minute) ? o.base * o.q.regen : o.base; }); });
   (V.transfers || []).forEach(function (Tr) { SIM.transfer(Tr); });
-  /* X2: the cuts: what a road landed at a stop since the last hour, a share of it moved on */
+  /* X2: the cuts: what a road landed at a stop since the last hour, a share of it moved on (to a town's first works, or c.place) */
   var CUTS = (V.roads || []).filter(function (Rd) { return Rd.cut && Rd.cut.length && SIM.TRADE && SIM.TRADE.routes[Rd.id]; });
   CUTS.forEach(function (Rd) { S.cuts[Rd.id] = { taken: {}, seen: {} }; });
+  CUTS.forEach(function (Rd) { Rd.cut.forEach(function (c) { if (c.place && S.towns[c.to] && c.goods) SIM.withEcon(c.to, function () { SIM.earmark(c.place, c.goods); }); }); });   /* a works' cut is its own: no other works draws on it (SIM.earmark) */
   if (CUTS.length) SIM.stepHooks.push(function () {
     CUTS.forEach(function (Rd) { var L = SIM.TRADE.routes[Rd.id].landed, Cx = S.cuts[Rd.id];
       Rd.cut.forEach(function (c, ci) { if (!S.towns[c.at] || !S.towns[c.to]) return;
@@ -178,9 +179,10 @@ H.simValley = function (V) {
           Object.keys(got).sort().forEach(function (g) { if (c.goods && c.goods.indexOf(g) < 0) return;
             var k = ci + '|' + leg + '|' + g, d = (got[g] || 0) - (Cx.seen[k] || 0); if (d <= 0) return; Cx.seen[k] = got[g];
             var owe = (Cx.carry && Cx.carry[k] || 0) + d * c.share, n = Math.floor(owe); (Cx.carry || (Cx.carry = {}))[k] = owe - n; if (n <= 0) return;
-            var took = 0; SIM.withEcon(c.at, function () { took = SIM.economyTake(g, n); if (took > 0) SIM.economyBook('exported', g, took); });
-            if (took <= 0) return;
-            SIM.withEcon(c.to, function () { SIM.economyLand(g, took, S.towns[c.to].spec.works[0].id); SIM.economyBook('imported', g, took); });
+            var own = c.at === c.to, took = 0; SIM.withEcon(c.at, function () { took = SIM.economyTake(g, n); if (took > 0 && !own) SIM.economyBook('exported', g, took); });
+            if (c.place && took < n) Cx.carry[k] += n - took;   /* a works' cut (c.place) stays owed until the stock is there */
+            if (took <= 0) return;   /* c.place: the store it lands in (a works' own, which no other works draws on); a cut within one town books no trade */
+            SIM.withEcon(c.to, function () { SIM.economyLand(g, took, c.place || S.towns[c.to].spec.works[0].id); if (!own) SIM.economyBook('imported', g, took); });
             Cx.taken[c.to + ':' + g] = (Cx.taken[c.to + ':' + g] || 0) + took; }); }); }); });
   });
   /* W5: road cargo raids: on a road's landing at `at` (optionally from `from`, while `window` is open), of every `every`

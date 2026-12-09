@@ -15,6 +15,9 @@ const MAR_ROWS=[
  ['Middle — Sailors\' boarding house, Barrio chapel, Posada courtyard inn',['mar_boarding_house','mar_chapel_barrio','mar_posada']],
  ['Rich — Qartar de Gardonz (Garden Quarter) mansions & Baroque palacios',['mar_garden_mansion','mar_palacio_baroque','mar_azulejo_villa']],
  ['Rich — Sea-captain\'s house, Consulado factor\'s house, suburban Hacienda finca',['mar_captains_house','mar_consulado_house','mar_hacienda']],
+ ['Modular Houses (MARMOD) — Poor (6 seeds) — Creole cottages, shotgun doubles, Shades rookery tenements',[['mar_mod_poor',{v:0}],['mar_mod_poor',{v:1}],['mar_mod_poor',{v:2}],['mar_mod_poor',{v:3}],['mar_mod_poor',{v:4}],['mar_mod_poor',{v:5}]]],
+ ['Modular Houses (MARMOD) — Middle (6 seeds) — Arcaded rows, zaguan patios, Barcelona xamfra, Bruges canal',[['mar_mod_middle',{v:0}],['mar_mod_middle',{v:1}],['mar_mod_middle',{v:2}],['mar_mod_middle',{v:3}],['mar_mod_middle',{v:4}],['mar_mod_middle',{v:5}]]],
+ ['Modular Houses (MARMOD) — Rich (6 seeds) — NOLA cast-iron gallery mansions & Baroque courtyard palacios',[['mar_mod_rich',{v:0}],['mar_mod_rich',{v:1}],['mar_mod_rich',{v:2}],['mar_mod_rich',{v:3}],['mar_mod_rich',{v:4}],['mar_mod_rich',{v:5}]]],
  ['Trade & Vice — Smuggler\'s warehouse, Cantina, Lantern gambling house, Ship chandlery',['mar_smuggler_warehouse','mar_cantina','mar_lantern_house','mar_chandlery']],
  ['Trade & Maritime Industry — Rum distillery bodega, Mercado de Hierro, Portal arcade, Boatyard slip',['mar_rum_bodega','mar_mercado_hall','mar_portal_arcade','mar_boatyard_slip']],
  ['Iziz Vernacular Harbour Set (73d) — Quays, piers, crane wharf, ferry slip',['vern_quay','vern_pier','vern_crane_wharf','vern_ferry_slip']],
@@ -31,6 +34,16 @@ const MAR_MIXED=[
  ['Mixed street — docks',['vern_quay','mar_smuggler_warehouse','vern_crane_wharf','vern_port_warehouse','mar_boatyard_slip','vern_customs_house','vern_sailors_tavern']],
  ['Mixed street — civic',['vern_school','mar_chapel_barrio','vern_watch_house','mar_aduana','vern_hospital','mar_sea_temple']],
  ['Mixed street — rich',['vern_house_rich_a','mar_garden_mansion','vern_house_rich_b','mar_palacio_baroque','mar_captains_house','mar_azulejo_villa']],
+ ['Mixed Colonial & Vernacular — MARMOD detailMix street',[
+  ['mar_mod_poor',{v:0,detailMix:{rate:.65,donors:{'iziz-vernacular':.7,dilihan:.3}}}],
+  'vern_house_poor_c',
+  ['mar_mod_middle',{v:0,detailMix:{rate:.65,donors:{'iziz-vernacular':.7,talia:.3}}}],
+  'vern_house_mid_b',
+  ['mar_mod_middle',{v:2,detailMix:{rate:.65,donors:{'iziz-vernacular':.6,dilihan:.4}}}],
+  ['mar_mod_rich',{v:0,detailMix:{rate:.65,donors:{'iziz-vernacular':.5,talia:.5}}}],
+  'vern_house_rich_a',
+  ['mar_mod_rich',{v:1,detailMix:{rate:.65,donors:{'iziz-vernacular':.5,talia:.5}}}]
+ ]],
 ];
 const ROWZ=[];const ROWNAME=[];const SITES=[];const MAR_OPT={};
 {let z=0;

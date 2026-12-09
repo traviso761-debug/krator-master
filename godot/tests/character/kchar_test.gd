@@ -91,6 +91,21 @@ func _init() -> void:
 			var hp := KChar.hidden_parts(pl["record"], kit).keys()
 			hp.sort()
 			ok(hp == pl.get("hidden_parts", []), "hidden parts %s vs %s" % [hp, pl.get("hidden_parts", [])])
+		# 3b. Hub 01's worker robot replaces the body: every garment slot refused, mods still fit (10-rig.js replacesBody)
+		var rb_item = null
+		var plain := {"sex": "male", "items": {}}
+		for it in kit["items"]:
+			if it["slot"] == "torso" and KChar.fits(it, plain, kit):
+				rb_item = it
+				break
+		var robo := {"sex": "male", "items": {}, "mods": ["mod_robot_hub", "mod_arms_loader"]}
+		var loader = null
+		for it in kit["items"]:
+			if it["id"] == "mod_arms_loader":
+				loader = it
+		ok(KChar.replaces_body(robo, kit) and not KChar.replaces_body(plain, kit), body + ": the robot frame replaces the body")
+		ok(rb_item != null and not KChar.fits(rb_item, robo, kit) and (loader == null or KChar.fits(loader, robo, kit)),
+			body + ": the robot frame refuses the shirt and takes the loader arms")
 
 	# activities (data/activities.json): KChar.activity against KCHAR.activity
 	var at = j("activities.json")

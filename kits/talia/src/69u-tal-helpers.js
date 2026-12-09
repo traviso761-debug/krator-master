@@ -285,9 +285,9 @@ function tanRoundBox(x,y,z,w,h,d,ry,c,r){r=(r==null?.3:r);
 // a flat roof's parapet: a low wall round the block with a coping (poor and middle: no balusters)
 function tanParapetWall(x,y,z,w,d,ry,c,h,capC){h=(h==null?.7:h);for(const [lx,lz,a,L] of[[0,d/2-.12,0,w],[0,-d/2+.12,0,w],[w/2-.12,0,Math.PI/2,d],[-w/2+.12,0,Math.PI/2,d]]){const p=loc(x,z,lx,lz,ry);vB('vPlaster',p[0],y,p[1],L,h,.24,ry+a,c);vB('vPlaster',p[0],y+h,p[1],L+.06,.08,.32,ry+a,capC||c);}}
 // a potted plant: a terracotta pot with leaves, on poor and middle terraces
-function tanPot(x,y,z,r,c){kput('vClayPot',[x,y,z],null,[r,r*1.5,r],c||vC(vPick(TAPAL.tile)));for(let k=0;k<3;k++)kput('vLeaf',[x+rr(-r*.4,r*.4),y+r*1.7,z+rr(-r*.4,r*.4)],null,[r*.9,r*.7,r*.9],vC(vPick([0x4e7a3a,0x5a8a44,0x3f6b32])));}
-// hanging plants over a rail: n clumps of leaves trailing down a face from y
-function tanTrail(x,y,z,ry,w,n){for(let k=0;k<n;k++){const p=loc(x,z,rr(-w/2,w/2),.18,ry);for(let j=0;j<3;j++)kput('vLeaf',[p[0],y-j*.28,p[1]],null,[.26,.2,.2],vC(vPick([0x4e7a3a,0x5a8a44,0x6a9a4a])));}}
+function tanPot(x,y,z,r,c){kput('vClayPot',[x,y,z],null,[r,r*1.5,r],c||vC(vPick(TAPAL.tile)));for(let k=0;k<9;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('planter',x,y+r*1.5,z,0,{r:+(r*1.1).toFixed(2)});}
+// hanging plants over a rail: biome-flora vine sockets along a face from y
+function tanTrail(x,y,z,ry,w,n){for(let k=0;k<n*4;k++)rng();if(typeof kFloraSocket==='function')kFloraSocket('vine',x,y,z,ry||0,{w:+w.toFixed(2),n});}
 
 // ---------------------------------------------------------------- vaults, courts, shop fronts (the trade buildings, 71t)
 // a barrel vault: its springing at y, centred at (x, z), radius r, len long along local z (ry turns it), the shell in
@@ -350,7 +350,7 @@ function tanCoffers(x,y,z,w,d,ry,c,gridC,pitch){pitch=pitch==null?1.1:pitch;vB('
  for(let k=0;k<=nx;k++){const p=loc(x,z,-w/2+k*w/nx,0,ry);vB('vPlaster',p[0],y-.14,p[1],.12,.14,d,ry,gridC);}
  for(let k=0;k<=nz;k++){const p=loc(x,z,0,-d/2+k*d/nz,ry);vB('vPlaster',p[0],y-.14,p[1],w,.14,.12,ry,gridC);}}
 // a statue on a plinth (a figure of marble), standing at (x, y, z) facing ry; s its scale (1: life size)
-function tanStatue(x,y,z,ry,s,c,plinthC){s=s==null?1:s;vB('taMarble',x,y,z,.7*s,.6*s,.7*s,ry,plinthC||c);kput('figB',[x,y+.6*s,z],qEuler(0,ry,0),[s*1.05,s,s*1.05],c);kput('taBallM',[x,y+.6*s+1.62*s,z],null,[.16*s,.2*s,.16*s],c);}
+function tanStatue(x,y,z,ry,s,c,plinthC){s=s==null?1:s;vB('taMarble',x,y,z,.7*s,.6*s,.7*s,ry,plinthC||c);kput('taStatueBody',[x,y+.6*s,z],qEuler(0,ry,0),[s*1.05,s,s*1.05],c);kput('taBallM',[x,y+.6*s+1.62*s,z],null,[.16*s,.2*s,.16*s],c);}
 // a statue niche on a face: a round-headed recess (fill marble in a shade darker than the wall) in a band, a statue in it
 function tanNiche(x,y,z,ry,w,h,c,bandC,statueC){tanArch(x,y,z,ry,w,h,{fill:'M',fc:c.clone().multiplyScalar(.8),band:bandC,bw:.12,sill:bandC});
  const p=loc(x,z,0,.38,ry);tanStatue(p[0],y,p[1],ry,Math.min(1,(h-.8)/2.4),statueC||c);}
@@ -391,7 +391,7 @@ function tanHollowTidy(C,snap){const H=C.hollow;if(!H||!H.length)return;
     L.splice(i,1);
     const strip=(a0,a1,b0,b1)=>{if(a1-a0<.01||b1-b0<.01)return;const p=loc(B.x,B.z,(a0+a1)/2,(b0+b1)/2,B.ry);vB(name,p[0],y0,p[1],a1-a0,s[1],b1-b0,B.ry,r.c);};
     strip(x0,x1,id,z1);strip(x0,x1,z0,-id);strip(x0,-iw,-id,id);strip(iw,x1,-id,id);break;}}}
- for(const B of H)vB(B.item,B.x,B.y+B.h-.22,B.z,B.w-2*B.t+.02,.2,B.d-2*B.t+.02,B.ry,B.c);}
+ for(const B of H)if(!B.noCeil)vB(B.item,B.x,B.y+B.h-.22,B.z,B.w-2*B.t+.02,.2,B.d-2*B.t+.02,B.ry,B.c);}   /* noCeil: a storey with its own storey on it (the palace's block, split per storey), whose wells the plan's floor leaves open */
 // every Talia def's builder runs the tidy inside 69e's wrapper (wrapped before 69e wraps it, so the hollow list is open)
 (function(){const prev=VERN.def;
  VERN.def=function(D){if(D&&typeof D.key==='string'&&D.key.indexOf('tal_')===0&&typeof D.build==='function'){const b=D.build;

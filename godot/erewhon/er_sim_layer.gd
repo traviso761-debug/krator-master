@@ -9,6 +9,7 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 
 const WALK_M_MIN := 72.0
 const GLYP_M_MIN := 48.0
@@ -42,6 +43,7 @@ const ROLE := {
 	"xa_boatshed": {"kind": "works", "acts": ["WORK"], "hours": [6, 19], "posts": 3},
 	"xa_fish_racks": {"kind": "works", "acts": ["BUY", "WORK"], "hours": [5, 19], "posts": 3, "outdoor": true, "shop": ["fish"], "recipe": {"in": {"salt": 0.1}, "out": {"fish": 1.8}, "per_hour": 14.0}},
 	"xa_net_loft": {"kind": "works", "acts": ["WORK"], "hours": [6, 18], "posts": 2},
+	"xa_beast_stable": {"kind": "works", "acts": ["WORK"], "hours": [5, 20], "posts": 3},   # the caravan stable: grooms, no sleepers
 	"xa_shops": {"kind": "shop", "acts": ["BUY", "WORK", "SOCIALIZE"], "hours": [7, 21], "posts": 3, "shop": ["grain", "fruit", "fish", "tea", "pottery", "mats"]},
 	"xa_shop_turk_a": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 3, "shop": ["silk", "brocade", "saffron", "cacao"]},
 	"xa_shop_turk_b": {"kind": "shop", "acts": ["BUY", "WORK"], "hours": [7, 21], "posts": 3, "shop": ["grain", "salt", "honey", "tools"]},
@@ -304,8 +306,14 @@ func _register_places() -> void:
 		var cen := Vector2(float(L["x"]), float(L["z"]))
 		var ppl_cap := maxi(2, int(L.get("people", 4)))
 		var beds: Array = []
-		for bi in range(ppl_cap):
-			beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
+		# the drawn beds of the furnishing plan (XaFurnish, the records er_interiors lays), a place a sleeper; the grid
+		# only for a lot with none drawn
+		var fbeds: Array = XaFurnish.plan_lot(L)["beds"]
+		if not fbeds.is_empty():
+			beds = fbeds.duplicate()
+		else:
+			for bi in range(ppl_cap):
+				beds.append(_lot_local(L, (float(bi % 3) - 1.0) * 1.8, (float(bi / 3) - 0.5) * 1.6))
 		var spots: Array = []
 		for si in range(6):
 			spots.append(_lot_local(L, (float(si) - 2.5) * 1.6, float(L.get("d", 10.0)) * 0.5 + 2.4))

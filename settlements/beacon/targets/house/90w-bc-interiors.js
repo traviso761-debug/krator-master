@@ -92,6 +92,9 @@ const BC_IX=(function(){const S={on:false,buildings:[],rooms:0,pieces:0,fails:[]
    const pt=g.getObjectByName('portal');if(pt){const q=P(f1+.03,dr.t);pt.position.x=q[0];pt.position.z=q[1];}
    B.passage={from:f0,to:f1};}
   g.position.set(pose.x,pose.y,pose.z);g.rotation.y=pose.ry;scene.add(g);g.updateMatrixWorld(true);
+  /* the kit's block cut at every door the plan makes (89q5s qnIxCut; the as-built plan's M1) */
+  if(typeof qnIxCut==='function')try{B.cut=qnIxCut(T,g);}catch(e){B.fails.push('cut: '+(e&&e.message||e));}
+  if(typeof qnIxExcavate==='function')try{B.dug=qnIxExcavate(T,g,{name:id});}catch(e){B.fails.push('dig: '+(e&&e.message||e));}
   B.levels=T.plan.levels.length;B.rooms=T.plan.rooms.length;B.kinds=T.plan.rooms.map(r=>r.kind);B.fails=(T.F.fails||[]).slice(0,4);S.rooms+=B.rooms;
   for(const q of T.F.placed||[]){const w=loc(pose.x,pose.z,q.x,q.z,pose.ry);B.pieces++;S.pieces++;S.placed[q.key]=(S.placed[q.key]|0)+1;if(BC_IX_OWN.indexOf(q.key)>=0)B.keys[q.key]=(B.keys[q.key]|0)+1;
    T0.add({prefix:'ixf','class':'furniture',kind:q.kind,key:q.key,name:q.name,at:[w[0],pose.y+q.y,w[1]],ry:q.ry+pose.ry,size:q.size,tags:Object.assign({},q.tags,{building:id}),frag:'90w-bc-interiors.js'});}

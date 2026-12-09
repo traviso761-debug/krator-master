@@ -28,6 +28,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `61-jj-helpers.js` | 43 **big** |  |
 | `62-jj-culture.js` | 15 | JIMJAM CULTURE PACK (sockets: awning, banner, fl (1) |
 | `63-jj-zfix.js` | 12 |  |
+| `69a5-jj-xf-keep.js` | <1 | JIMJAM: the sheet's group transform, kept round  (1) |
+| `69c5-jj-xf-restore.js` | <1 | JIMJAM: the sheet's group transform, restored af (1) |
 | `70-jj-housing.js` | 72 **big** | geometry cache and small utilities (13); masses: hollow blocks, cornices, parapets, wall  (35); arched wall panels and colonnades (real openings (148); windows, doors, lamps, portholes (184); domes, vaults, finials (221); stairs, oriels, kiosks, spire (230); planting spots (local points; plants are never p (289); POOR A: party-wall pair (301); POOR B: narrow house, external + internal stairs (348); POOR C: L-plan round a yard (377) |
 | `70b-jj-housing-more.js` | 20 | POOR D: stepped cistern-court duplex (6); POOR E: three-storey alley tenement (chawl) (31); POOR F: twin-vault potter's yard house (53); MID D: four-family gallery haveli-chawl (75); MID E: alabaster-jali breezeway townhouse (102); MID F: corner arcade & sundial notary house (128); RICH D: stepped lotus-tank villa (Kulam-Manai) (155); RICH E: Kauntavan master-astronomer's mansion (184); RICH F: twin-dome silk & caravan factor's haveli (214); register the nine additional housing varieties (239) |
 | `71-jj-shops.js` | 51 **big** | JIMJAM SHOPS (row 'Shops', seeds 9200-9299, pref (1) |
@@ -45,6 +47,8 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `81-sky.js` | 10 |  |
 | `84-jj-furniture.js` | 7 |  |
 | `85-jj-flora-placeholder.js` | 2 |  |
+| `87hr-jj-hall-record.js` | 2 | JIMJAM: the Order's chapterhouse, the record (JJ (1) |
+| `87hs-jj-halls.js` | 8 | JIMJAM: the Order's chapterhouse, drawn (jj_hall (1) |
 | `90-scene.js` | 4 |  |
 | `91-probe.js` | 6 |  |
 | `91t-jj-tags.js` | 2 | CORE TAGS: JIMJAM'S REG (1) |
@@ -60,4 +64,4 @@ Each target adds its own fragments to `src/` and builds one output.
 | Target | Fragments | KB |
 |---|---|---|
 | `city` | `00-head.html`, `28-jj-model.js`, `30-jj-ground.js`, `32-jj-layout.js`, `34-jj-rules.js`, `45-jj-stage.js`, `78-jj-sim.js`, `82-jj-cityglue.js`, `89z-jj-sky.js`, `89zp-jj-place.js`, `90-jj-interiors.js`, `92-jj-life.js`, `94-jj-export.js`, `99-jj-host.js`, `99-tail.html` | 376 |
-| `kit` | `89z-rows.js`, `91z-views.js` | 5 |
+| `kit` | `89z-rows.js`, `91z-views.js` | 6 |

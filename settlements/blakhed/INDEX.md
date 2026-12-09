@@ -4,10 +4,14 @@
 
 Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/blakhed.html`
+Built output (never open it; edit `src/` and rebuild): `dist/blakhed-chapter.html`, `dist/blakhed.html`
 
 Build: `cd settlements/blakhed && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
+
+From `core/clock/` (shared; see `core/README.md`): `20-core-clock.js`
+
+From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-loop.js`, `92-host-panel.js`, `95-host-probe.js`, `94-host-polytool.js`, `92k-host-keys.js`, `99-host-cutaway.js`
 
 ## Top-level sources
 
@@ -16,18 +20,25 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | File | KB | Sections (line) |
 |---|---|---|
 | `test-bk-economy.js` | 9 |  |
-| `test-bk-town.js` | 16 |  |
+| `test-bk-town.js` | 18 |  |
 
 ## src/
 
 | Fragment | KB | Sections (line) |
 |---|---|---|
+| `00-head.html` | 1 |  |
 | `69bm-bk-ground.js` | 9 |  |
-| `69bn-bk-town.js` | 38 **big** |  |
-| `69bo-bk-ring.js` | 6 |  |
+| `69bn-bk-town.js` | 41 **big** |  |
+| `69bo-bk-ring.js` | 7 |  |
 | `78-bk-sim.js` | 33 **big** |  |
-| `89b0-bk-matlib.js` | 1 |  |
-| `89b1-bk-interiors.js` | 3 |  |
+| `89-rows.js` | <1 | BLAKHED SETTLEMENT PAGE HEADER (1) |
+| `89zb-bk-site.js` | 8 | BLAKHED — SITE RECORDS, FIELDS & FLORA MASK (1) |
+| `90s-bk-world.js` | 47 **big** | BLAKHED — WORLD, KGROUND, WATER, TRI-KIT HOLLOW  (1) |
+| `90u-bk-life.js` | 3 | BLAKHED — SIMULATION CLOCK & STATE HOST (`BK_LIF (1) |
+| `91z-bk-cut.js` | <1 | BLAKHED TRI-CULTURE CUTAWAY & INTERIORS BRIDGE (1) |
+| `92s-bk-views.js` | 4 | BLAKHED CAMERA VIEWS (1) |
+| `93e-bk-export.js` | 4 | BLAKHED GODOT EXPORT ADAPTER (1) |
+| `99-host-z-blakhed.js` | 4 | BLAKHED HOST CAMERA, INSPECTOR & HUD EXTENSIONS (1) |
 
 ## targets/
 
@@ -35,4 +46,4 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `town` | `89z-rows.js`, `89zb-bk-site.js`, `90b-bk-world.js`, `90c-bk-build.js`, `90d-bk-flora.js`, `90e-bk-life.js`, `91z-views.js` | 66 |
+| `chapter` | `88y-bkch-matlib.js`, `89z-rows.js`, `91w-bkch-views.js` | 3 |

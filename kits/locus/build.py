@@ -47,6 +47,44 @@ HEAD = {'__TITLE__': 'Locus Building Kit', '__LOADING__': 'Laying out the Locus 
         '__HINT__': "The Locus kit (kits/locus) on Locus's fork of the Yuni engine, on core/host: I hovers the inspector, a click "
                     'inspects, P marks, F walks, E opens a door within reach; ?interiors=1 plans the rooms. The blue tab marks a FRONT.'}
 
+# THE ORDER'S CELL (core/hall/PLAN-CHAPTERHOUSES.md, C3; 2026-12-07): python3 build.py --chapters writes dist/locus-chapters.html, the cell at
+# Locus (HM-08b): core/hall's record drawn through the fork's frame F by the Yuni adapter (kits/yuni/extra/59w, read in place) in Locus's
+# dress (extra/59y), the cut's Order pieces built by the halls' furnishing pass (kits/iziz-vernacular/extra/94h, read in place)
+HALL_DIR = os.path.join(ROOT, 'core', 'hall')
+HALL_FILES = {n: os.path.join(HALL_DIR, f) for n, f in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'),
+              ('13-core-hall-layout.js', '30-core-hall-layout.js'), ('14-core-hall-spec.js', '40-core-hall-spec.js'),
+              ('15-core-hall-chapter.js', '60-core-hall-chapter.js'), ('16-core-hall-chapter-plan.js', '70-core-hall-chapter-plan.js'),
+              ('17-core-hall-chapter-draw.js', '80-core-hall-chapter-draw.js'))}
+HALL_FILES['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')   # KHALL.spec stands on KMODHOUSE
+CHAPTER_FILES = {'59w-yu-chapter-adapter.js': os.path.join(ROOT, 'kits', 'yuni', 'extra', '59w-yu-chapter-adapter.js'),
+                 '59y-lc-chapter.js': os.path.join(HERE, 'extra', '59y-lc-chapter.js'),
+                 '94h-vnh-hall-furnish.js': os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '94h-vnh-hall-furnish.js')}
+CHAPTER_CONFIG = dict(CONFIG, YS_SUBKIT='locus-chapter', YS_BUILD='locus-chapters', YS_LIM=80)
+CHAPTER_HEAD = dict(HEAD, **{'__TITLE__': "Locus — the Order's Cell", '__LOADING__': 'Laying out the cell…'})
+
+
+def chapter_bundles():
+    """65z-furniture-bundle.js: Locus's catalog with the Order's culture (oidong) and its interiors, as the kit page's."""
+    def gen():
+        sys.path[:0] = [os.path.join(ROOT, 'kits', 'catalog'), os.path.join(ROOT, 'kits', 'interiors')]
+        import furniture_bundle, kit_bundle
+        return furniture_bundle.bundle(sheetbuild.LOCUS_FURN_CULTURES + ['oidong'], harvested=True) + kit_bundle.bundle(sheetbuild.LOCUS_INTERIOR_SETS)
+    return {'65z-furniture-bundle.js': gen}
+
+
+if __name__ == '__main__' and '--chapters' in sys.argv:
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    sheetbuild.build(HERE, 'locus-chapters', CHAPTER_CONFIG, CHAPTER_HEAD, 'locus', sheetbuild.LOCUS_ENGINE, CHAPTER_FILES, CORE_MODULES,
+                     core_files=dict(sheetbuild.locus_record_files(), **HALL_FILES), pack_key='locus', bundles=chapter_bundles())
+    if os.path.isfile(mf):   # the kit's sheet keeps build-manifest.json; this page's is build-manifest-chapters.json
+        with open(os.path.join(HERE, 'build-manifest-chapters.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
+
 if __name__ == '__main__':
     kits = dict(locuskit.paths()); kits.update(abysskit.paths())
     sheetbuild.build(HERE, 'locus', CONFIG, HEAD, 'locus', sheetbuild.LOCUS_ENGINE, kits, CORE_MODULES,

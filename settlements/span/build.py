@@ -85,10 +85,12 @@ PATH['8as0-span-parts.js'] = os.path.join(ANC, 'targets', 'span', '8as0-span-par
 # its library pack. Not taken: the ranch (74), the trades table (77), its light (94: no night here yet), its tags (91t:
 # Span registers the layout's records), its biome (86-bio-*: Span's flora is the SW highlands kit's).
 DALAB = os.path.join(ROOT, 'settlements', 'dalab')
+DALAB_KIT = os.path.join(ROOT, 'kits', 'dalab', 'src')
 DALAB_SET = ['69b-vern-mat.js', '69c-vern-helpers.js', '69d-dalab-mat.js', '69e-dalab-helpers.js', '70-dalab-dwellings.js',
              '71-dalab-trade.js', '71c-dalab-town.js', '72-dalab-civic.js', '72b-dalab-marks.js', '73-dalab-sacred.js', '88y-dalab-matlib.js']
 for f in DALAB_SET:
-    PATH[f] = os.path.join(DALAB, 'src', f)
+    kp = os.path.join(DALAB_KIT, f)
+    PATH[f] = kp if os.path.isfile(kp) else os.path.join(DALAB, 'src', f)
 # THE POST-APOC KIT (kits/post-apoc), as one closure (apoc_bundle.py: its own MAT, TEX and stream never meet the page's): the
 # arena, the highlanders' salvage houses and the barricade (Dalab's Line) with the compound's wall pieces it is built from. Its
 # furniture glue needs the catalog's furniture and the interiors core as globals (kits/catalog/furniture_bundle.py,

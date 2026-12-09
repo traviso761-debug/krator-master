@@ -26,7 +26,7 @@ const SRC = fs.readdirSync(path.join(HERE, 'src')).filter(f => /^\d\d[\w-]*\.js$
 /* the bundle: kit_bundle.files() with this folder's fragments added, sorted by name as the kit's own are */
 const PY = 'import os, sys; sys.path.insert(0, sys.argv[1]); import kit_bundle as kb\n' +
   'extra = sys.argv[2:]\norig = kb.files\n' +
-  'kb.files = lambda scrap=False, qiblai=False: sorted(orig(scrap, qiblai) + extra, key=os.path.basename)\n' +
+  'kb.files = lambda *a, **k: sorted(orig(*a, **k) + extra, key=os.path.basename)\n' +   // files() takes modular=, temples= too
   'sys.stdout.buffer.write(kb.bundle(qiblai=True)[0].encode("utf-8"))';
 let js = null;
 for (const py of ['python3', 'python']) {

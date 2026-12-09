@@ -3,13 +3,18 @@
   "kit": "qiblai.html"
  },
  "deterministic": [
+  "10-core-modhouse.js",
+  "11-modhouse-seed.js",
+  "96m-modhouse-host.js",
   "89q0-qb-helpers.js",
   "89q0x-qb-xanadui.js",
   "89q0y-qb-script.js",
   "89q0z-qb-matlib.js",
   "89q5f-qb-furnish.js",
   "90q-qb-furnish.js",
-  "89q5s-qb-shells.js"
+  "89q5s-qb-shells.js",
+  "89q6a-qb-mod-record.js",
+  "89q6b-qb-mod-parts.js"
  ],
  "pack": "qiblai",
  "packSide": true,
@@ -27,6 +32,19 @@
  "interiorSets": [],
  "files": {
   "kit": [
+   [
+    "core/modhouse",
+    [
+     "10-core-modhouse.js"
+    ]
+   ],
+   [
+    "core/modhouse/host",
+    [
+     "11-modhouse-seed.js",
+     "96m-modhouse-host.js"
+    ]
+   ],
    [
     "core/atmos",
     [

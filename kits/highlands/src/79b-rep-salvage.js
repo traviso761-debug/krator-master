@@ -12,7 +12,9 @@ const HSV={rust:[0x8a5a3a,0x7a4e34,0x96643e,0x6e4a36],conc:[0x9a968c,0x8e8a80,0x
 function hnRotor(x,y,z,ry,r,c){kput('hGold',[x,y,z],null,[.16,.16,.16],hC(0x3a3430));for(let k=0;k<3;k++){const a=k*TAU/3+.4;const p=loc(x,z,Math.cos(a)*r*.55,.08,ry);
  kput('vPlate',[p[0],y+Math.sin(a)*r*.55,p[1]],qEuler(0,ry,a-Math.PI/2),[.3,r,1],c);}vB('vIron',x,y-.1,z,.14,.2,.9,ry,hC(0x3a3430));}
 // a cable between two points (guy wires, crane chains)
-function hnCable(a,b,c){beam('vRope',a,b,.025,.025,c||hC(0x2e2a26));}
+/* vRope is base-anchored and beam() centres its item, which slid every cable half its length past b: stand it on a instead */
+function hnCable(a,b,c){const d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length();if(L<1e-6)return;
+ kput('vRope',[a[0],a[1],a[2]],new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.divideScalar(L)),[.025,L,.025],c||hC(0x2e2a26));}
 
 // ---------------------------------------------------------------- R1 — the tank house
 // A spent Ancient fuel tank on three concrete cradles is the ground floor: lattice windows cut into its flank, a plank

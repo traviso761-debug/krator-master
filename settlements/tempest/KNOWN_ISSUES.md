@@ -51,3 +51,10 @@
 - **The ground baker** is `tools/scale_ground.py` (new, 2026-11-23); Strongwall's and Thalaba's `build.py` keep their own copies
   of the same bake (theirs to move over).
 - **The open world** (step 5) waits on the vertical stack: the House on the world's ground at 1:1, the lookout re-seated there and its relay sited.
+- **The utse as built (diagnosed 2026-12-07, not fixed)**: a strip across storey 4, two inner doors blocked, seven pieces over a
+  void. The utse is a hollow keep (80v `stack`, an inset body), but `xfDrawPlan` in `kits/xanadu/src/80g-xa-fort.js` draws each
+  curtain whole from 0 to 1, cut only at breaches, and assumes towers solid: the inner front curtain runs through the keep's
+  storeys. The fix is a gap in the curtain under hollow towers, in 80g (every Xanadu fort) or in this page's plan records
+  (`kits/xanadu/KNOWN_ISSUES.md`). Storey 5's wall offset and bedroom pieces are still to probe. The review is in
+  `asbuilt/REVIEW.md` on `claude/monastery-asbuilt-fixes-8f96c0`.
+- **The page is at 15.8 MB** of its 16 MB cap: shared growth in a kit's `src/` reaches it (`settlements/beacon/KNOWN_ISSUES.md`).

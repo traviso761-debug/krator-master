@@ -20,5 +20,5 @@ const FAMILIES=[
  {name:'Hydraulics and harbour (P6)',keys:['et_lock','et_reservoir_wall','et_spillway','et_canal_landing','et_ferry_landing','et_fish_landing','et_quay','et_dock','et_lighthouse','et_factory_quarter']},
  {name:'Disposable wooden harbour (tsunami moles & Farport)',keys:['et_wood_transit_shed','et_wood_hex_warehouse','et_wood_coaling_bunker','et_wood_boat_shed','et_wood_net_loft',{key:'et_wood_chandlery',o:{v:0}},{key:'et_wood_chandlery',o:{v:1}},'et_wood_tally_kiosk','et_wood_crane_stage']},
  {name:'Profile helpers (P1)',keys:['et_sample_piers','et_sample_lancets',{key:'et_sample_screens',o:{v:0}},{key:'et_sample_screens',o:{v:1}},{key:'et_sample_screens',o:{v:2}},'et_sample_block']},
- {name:'Statuary (P2): the head generator',keys:['et_sample_heads','et_sample_figures','et_sample_masks']}
+ {name:'Statuary (P2): the head generator',keys:['et_sample_heads','et_sample_figures','et_sample_statue_poses','et_sample_masks']}
 ];

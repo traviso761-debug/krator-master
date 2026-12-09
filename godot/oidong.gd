@@ -724,7 +724,7 @@ func site_pois() -> Array:
 			e.y = maxf(e.y, float(y.call(e.x, e.z)) + 4.0)
 			mv.append({"label": str(q[0]), "eye": e, "target": top})
 		for v_v: Variant in (monastery.call("views") as Array):
-			mv.append({"label": str((v_v as Dictionary)["label"]), "eye": (v_v as Dictionary)["eye"], "target": (v_v as Dictionary)["target"]})
+			mv.append(_monastery_view(v_v, ""))
 		return mv
 	var hill := summit_near(0.0, 0.0, 9000.0)
 	var out := [
@@ -841,7 +841,25 @@ func site_pois() -> Array:
 	var rv := river_near()
 	if rv.x != INF:
 		out.append({"label": "The river", "eye": Vector3(rv.x + 90.0, rv.y + 9.0, rv.z + 60.0), "target": Vector3(rv.x - 600.0, rv.y + 40.0, rv.z - 300.0)})
+	# the camera menu (not the --shot-pois batch, which keeps its list) also takes the monastery's own views: the case's
+	# courts, halls and vault, and what this scene adds to it (the dojo, the Radio Room, the sealed things, the lodge)
+	if monastery != null and shot_pois_dir == "":
+		for v_v: Variant in (monastery.call("views") as Array):
+			out.append(_monastery_view(v_v, "Longsong: "))
 	return out
+
+
+## one of the monastery's views (ov_monastery.gd views) as a POI; one standing on the valley's ground (`ground_dy`, the
+## Shingkha lodge) has the ground's height put under its eye and target
+func _monastery_view(v_v: Variant, prefix: String) -> Dictionary:
+	var v: Dictionary = v_v
+	var e: Vector3 = v["eye"]
+	var t: Vector3 = v["target"]
+	if v.get("ground_dy") is Array:
+		var dy: Array = v["ground_dy"]
+		e.y = height_at(e.x, e.z) + float(dy[0])
+		t.y = height_at(t.x, t.z) + float(dy[1])
+	return {"label": prefix + str(v["label"]), "eye": e, "target": t}
 
 
 func _process(dt: float) -> void:
@@ -884,7 +902,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).keycode
-		if k == KEY_M and monastery_hud != null:
+		if k == KEY_O and monastery_hud != null:
 			monastery_hud.call("toggle_panel")
 		elif k == KEY_E and monastery_interact != null and str(get("mode")) != "fly":
 			var actor_pos := (walker as Node3D).global_position if walker is Node3D else (cam.global_position if cam != null else Vector3.ZERO)

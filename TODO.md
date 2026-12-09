@@ -247,12 +247,85 @@ Applied with that merge (the rebuild after it left check_stale at 0): the Sim ma
 `WATER.audit` (opt-in; calibration data in `C:\Users\travi\Documents\krator-water-junctions\`), the nine linked names' renames
 with the typed spellings (`core/names/audit.js --apply`), map edit 5.1e50 with Phēr re-laid at 843,1489, and the Eternian signage.
 
+## Open after the 2026-12-07 rounds *(the integration session `claude/merge-1205` and the as-built sessions; `SWEEP-2026-12-07.md`)*
+
+Pre-existing reds carried through every merge, each left to its owner (besides those listed for 12-04 above, still red):
+- `kchar_test`: "activities: 2 of 3560 differ".
+- `godot_native_kits_test`: "scyvoi defines 13 tiers (expected 12)".
+- `kits/qiblai/tests/test-modular-draw.js` fails three ways (`kits/qiblai/KNOWN_ISSUES.md`); the kits/qiblai sheet's
+  `qnMedPlant` "c is not defined" (89q3m), which reaches kits/ancients.
+- `kits/xanadu/tests/test-scrap-modular-draw.js` (`vBeam` not defined in 88u); `godot/tests/erewhon_test.gd`, two lake towns.
+- From the as-built checks' stopped `test_all`: stale entries in the dep allowlist and its flashing-eye to longsong edge; the Godot
+  copy of `peoples.json` out of step; ORNUM in umapampa and others; talovolci's card cells; FOLK_HELPER (88m); kits-manifest
+  (an Eternal statue); floating kit geometry (Dalab, Highlands, iziz-ancient, talovolci, vrivolci).
+- `core/region/tests/test-east-rift.js`'s four-minute limit (375 s under load; `core/region/README.md`).
+- Voth left stale on purpose: its rebuilt page fails verify (`settlements/voth/KNOWN_ISSUES.md`).
+- `kits/shumari --modular --inline-packs` at 22.2 MB; Marr's halls target and plain build clobber each other's record
+  (each kit's `KNOWN_ISSUES.md`).
+
 ## Ride along with the next all-builds rebuild
 
+- **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
+  2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws
+  the helper made (as `kits/xanadu/src/72-xa-helpers.js` `xnSkipRng` does) so the builder's stream stays as it was. The
+  Xanadu caravan stable's `vnFolk` (88m) came out on 2026-12-08 (merge-1205): the helper was gone, so the call only threw.
+- **The haze sky's black band under the horizon** (2026-12-07; seen on `settlements/xanadu/dist/xanadu-modular.html`, where the
+  3.2 km ground ends short of the horizon): the sky dome's fragment shader clamps `h` down to -0.05 and then takes `pow(h, .5)`
+  or `pow(h, .6)`, and a negative base is NaN, drawn black. Make it `pow(max(h,0.),...)`, as `kits/ancients/src/90-scene.js` and
+  `kits/port/src/90-scene.js` already have, in `settlements/xanadu/src/90-scene.js` (reaches 23 builds, 110 pages),
+  `settlements/dalab/src/90-scene.js`, `settlements/highlands/src/90-scene.js`, `settlements/iziz/src/90-scene.js` and
+  `settlements/reedlake/src/90-rl-scene.js`.
+- **Xanadu ranges and Qiblai blocks still solid in the Godot packs** (2026-12-07; `kits/xanadu/KNOWN_ISSUES.md`, "Modular houses
+  in Godot"): the caravanserai's ground storeys are 6.4 m longer a side than their inset plan (69e6 `VAUTO.match` allows 5 m)
+  and its front ranges stand 1.75 m off the plan's centre, so the nine ground rooms stay in solid blocks; its drawer cuts no
+  ground-floor doorway either, so making them hollow needs `xnDoorway`s under the arcade in `kits/xanadu/src/88c` (reaches
+  217 pages) or the match widened in `kits/iziz-vernacular/src/69e6` (253 pages). Qiblai's `qb_gate_market`, `qb_hall_decree`
+  and `qb_monastery` have rooms in solid blocks the same way. Re-export the packs and `tools/kit_rooms.py` after.
+- **The vassal palaces' interior sets** (2026-12-08, the as-built fixes on `claude/iziz-palaces-asbuilt-83a1b1`, the commit
+  "Iziz vassal palaces: the as-built review's faults fixed"): `kits/interiors/sets/talia.js`, `marr.js` and `pylon.js` changed
+  (the pavilion doors moved, the stairwells stair rooms, the stair top a `stair_landing`, Talia's loggia a room, Pylon's stair
+  doors and bath), and the kits/interiors bundle carries them into 107 builds (579 pages). Rebuilt and verified in that commit:
+  kits/interiors, kits/talia (with keepwell), kits/marr (with its halls page and settlements/marr's pages it writes),
+  kits/pylon, settlements/iziz, and the halls pages 74b reaches (kits/iziz-vernacular `--halls`, kits/dilihan `--halls`).
+  Every other page that bundles the sets is behind its sources until this rebuild (check_stale already lists those builds as
+  STALE). What proves the palace pages: `verify.py --assert` on each, the kits' node tests (`kits/{talia,marr,pylon,
+  iziz-vernacular}/tests/test-modular*.js`, `kits/interiors/tests/*`), `tools/asbuilt/asbuilt.py <page> --adapter
+  vassal-palace` (each `palace/asbuilt/REVIEW.md`), and Marr's hook `KBUILDCHECK['storey-y'].marr` (0 bad).
+  A second commit on the branch (the owner's answers, "Iziz bath pieces and double-height halls") adds four court bath pieces to
+  `kits/catalog/krator-master-furniture-iziz.js` (`iziz_vassal_bath_tub`, `_closet`, `_basin`, `_bench`) and makes Talia's and
+  Marr's audience halls double height in the sets: every page that bundles the catalog is behind its sources too until this
+  rebuild. Rebuilt and verified there: kits/catalog (`verify.py --assert`; its other failures are other cultures' pieces, as
+  before), kits/interiors and the same palace and halls pages as above. Godot: re-export `godot/data/vehicles/catalog-props.glb`
+  with this rebuild (`tools/vehicles_pack.py`). `tools/check_stale_baseline.json` records the five catalog-reach keys the
+  catalog change newly makes STALE (kits/ancients-interiors, kits/highlands `--halls`, kits/talovolci, kits/tents,
+  settlements/dalab): take them out once those builds are rebuilt. The same commit fixes kits/marr's `build.py`: every target
+  ran its post-pass on `dist/marr.html`, so `--target=halls` put the sim and Ring Sea bundle in a second time (7.76 MB, now
+  6.95 MB) and the two targets' records of the page disagreed.
+
+- **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
+  warehouse with the least of its good and unloads all of its load there, however full the warehouse is
+  (`77-sim-6-economy.js` `cartStep`, phases `loading` and `toWarehouse`; `SIM.economyLand` is the same). The fix:
+  - Choose only among warehouses with room for the load. If none has room, wait, and count the wait in `E.blocked`.
+  - Unload only what fits. Keep the rest on the cart and send it on to the next warehouse with room.
+  Hub 01 works round this with a throttle (its mines stop while its bins are over 80% full) and its own `land()`
+  (`kits/ancients/targets/hub01/8aq9-hub01-sim.js`): drop both once core does it.
+- **core/engine takes an interior the record carries** (owner, 2026-12-05; the Lizardmen's and the Fellgangs' modular-house
+  scopes, `kits/lizardmen/PLAN-MODULAR-HOUSES.md`, `kits/tungang/PLAN-MODULAR-HOUSES.md`): one line in
+  `core/engine/91i-interiors.js` so a placed record's own set item (`rec.ix`, as Xanadu's 89y takes `G.userData.xmod.interior`)
+  is used before the def's fixed item. It reaches every core/engine kit, so it goes in with this rebuild, not on its own: rebuild
+  those kits and run `python3 core/engine/fingerprint.py` (every page `same`).
 - **A `warden` culture in core/tags** (`kits/warden-cliff`, 2026-12-05): the Warden Tribe's pieces are tagged culture `kimr`,
   style `warden`, because a new culture in `core/tags/52-core-tags-vocab.js` reaches every page that carries core/tags. Add
   `'warden': 'Warden Tribe'` to `CULTURE_NAMES` and to `NO_CATALOG`, then set `KIT.culture` and the tags in
   `kits/warden-cliff/src` (`26k-kit.js`, `46-wd-common.js`, `49-wd-alcove.js`) to `warden`.
+- **An `oidong` culture in core/tags** (2026-12-07; the Order's furniture, `kits/catalog/krator-master-furniture-oidong.js`): the
+  catalog culture is `oidong`, but core/tags does not know it, so the halls' furnishing pass
+  (`kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js`) tags those pieces culture `order`, style `oidong`. Add `'oidong'` to
+  `FURN_CULTURES` in `core/catalog/krator-furniture-core.js` and to its copy in `core/tags/52-core-tags-vocab.js`, with the name
+  `'Oidong (the Order of Historians at Longsong)'` in `CULTURE_NAMES`. In `core/tags/test-tags.js`, change 58 to 59 cultures and set
+  `DIGEST` to `f1b53c53`. Then drop the mapping in 94h. The new catalog culture and the interiors core's Oidong room kinds also
+  leave the builds that bundle the whole catalog or the interiors core stale (about 130: `python3 tools/reach.py
+  kits/catalog/krator-master-furniture-oidong.js`) until this rebuild.
 - **The survey checks' ratchet: 111 pages** (2026-12-03, Stage 8 Phase F step 33). `samplers`, `drawn-ground`, `water-mouths`
   and `leaf-stems` went to `"*"`; `harness.py ratchet --write` over the 567 pages not yet opted in (both lanes) recorded 111 in
   `tools/verify_ratchet.json`: samplers over 16 on 58 pages (the Ring Isles at 17, the KSHADOW pages), water-mouths 39, leaf-stems

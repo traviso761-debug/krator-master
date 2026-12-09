@@ -2256,6 +2256,7 @@ Every prompt then owed: PROMPTS-NEEDED sections 88-92 and section 78's chasm-web
 
 | `wool.fleece.soft` | Seamless tileable texture, square, 2048x2048. Orthographic close-up view of raw unwashed sheep's fleece pressed flat into a bale, filling the whole frame edge to edge: soft crimped staples of wool lying in loose overlapping locks, each lock about 4 to 6 cm long, fine wavy crimp visible along the fibres, fluffy tips catching the light softly. Colour: one even soft cream, hex #E6DDC6, with only gentle variation between locks from warm cream to pale oatmeal; the gaps between locks only slightly darker than the wool, never grey or brown, no dark creases, no veins, no marbled pattern, no dirt patches, no straw. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no background showing through, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. |
 - Delivered 2026-12-05. For `godot/tools/trade_goods_t2.py` the wool bale: wired 2026-12-05.
+
 ---
 
 ## 93. Delivered 2026-12-05 by Meshy (gpt-image-2, the owner's credits): the Warden Tribe's cliff towns (`kits/warden-cliff`)
@@ -2280,4 +2281,20 @@ Seamless tileable texture, square, 2048x2048. Orthographic front-on elevation of
 earth and cave-madder in pine-resin oil; full colour, 1.2 m a tile):
 ```
 Seamless tileable texture, square, 2048x2048. Orthographic front-on view of flat planed wooden boards filling the whole frame edge to edge, the grain running vertically. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no knots larger than 3 cm, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: straight-grained mountain cedar boards about 18 cm wide, stained deep terracotta red with an iron-oxide earth and madder pigment in resin oil (#a8442c, #8e3624), the open grain darker where the stain soaked in, the stain worn thin to warm brown wood (#7a4a2e) along the board edges and a few rubbed places, fine checking in the end grain of one or two boards, a soft satin oil sheen kept low; not glossy lacquer, not plastic. Full colour: not tinted.
+```
+
+## 95. Delivered 2026-12-07 by Meshy (gpt-image-2, the owner's credits): the Catch's dune shrub (`biomes/catch`)
+
+Generated 2026-12-07 on Meshy (gpt-image-2, task 01a24f99-8681, 9 credits; the short prompt sent is in the set's `meta.json`), keyed
+with `tools/textures/cards.py` (`tools/textures/batches/meshy-cards-2026-12-07.json`: spill `vlahos`, no choke, since the switches
+are one or two pixels wide and `all` with a choke ate them) and wired as the `broom` family in `biomes/catch/materials.json`
+(four cells as tufts, `src/50-biome-catch-species.js`). The switches came back olive-brown more than green: usable.
+
+The Catch's dune shrub (*Calligonum*, the eastern desert's jointed-twig shrub on the dunes and the caravans' fuel) is drawn as procedural
+twigs with no card (`biomes/catch/KNOWN_ISSUES.md`, "The dune shrub has no library card"); a card reads finer at the hero range, and the
+oasis station's caravan halts now bring the camera close to it. **1 prompt.** Wire it as the shrub's crown card in `biomes/catch/materials.json`.
+
+`card.calligonum` (a card sheet of the shrub's switches, keyed by `tools/textures/cards.py`):
+```
+Flat sheet of nine separate cut-outs arranged in a clean 3 x 3 grid, each whole with a clear margin of background all round it, square, 2048x2048, on a solid flat bright magenta background (#ff00ff); no magenta, pink or purple anywhere in the subject; no grey or white background; no shadow on the background. Flat, even, shadowless lighting. Subject: nine sprigs of Calligonum comosum, the leafless desert shrub of the dunes, seen front-on: each a short woody grey-brown twig (#6e5c48) branching into a loose broom of thin jointed green switches (#7a8a48), segmented at their nodes, bending outward; six bare, three carrying small round fruits covered in soft brick-red bristles (#a04428, never pink). Full colour: not tinted. No text, no border, no watermark.
 ```

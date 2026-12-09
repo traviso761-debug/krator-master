@@ -21,7 +21,10 @@ what is new): `check_assembly` (clashes, order and missing fragments on the buil
 needs), `check_source` (trailing `//`, `|| <number>`, shader text), `check_vendor`, `check_views`, `check_cells --ratchet`, `check_stale`, with `check_budgets`
 hard. **Build with `python3 tools/build.py <build>`**: the same build, plus the LFS refusal, the page cap, the fragment needs and its
 `build-inputs.json`; `python3 tools/reach.py <file>` says which pages a shared file reaches before you change it. CI runs it on pushes to `main`
-and on pull requests, not on working branches, so run it yourself before a merge (`.github/workflows/`); the nightly job runs on `main`. A `verify.py` takes the shared harness (`tools/harness.py`:
+and on pull requests, not on working branches, so run it yourself before a merge (`.github/workflows/`); the nightly job runs on `main`.
+**A branch session does not run the full `test_all.py`** (owner, 2026-12-07): it runs the lints (`check_port`, `check_insulation`,
+`check_encoding`, `check_core_use`), the node tests for what it touched, a rebuild and `verify.py --assert` of every build its change
+reaches (`tools/reach.py`), and `port_baseline.py`. The integration session runs the full `test_all.py` before each push. A `verify.py` takes the shared harness (`tools/harness.py`:
 the Chromium launcher, the local three.js, `smoke`, `walk`, `export`); do not paste a launcher into one. Every
 `build*.py` imports `tools/build_sources.py` and calls `report()` before its first write, so `--list-sources` prints
 what it reads; `tools/dep_graph.py` builds `DEPS.json` from those lists (a new build copies the pattern from the
@@ -39,6 +42,13 @@ page whose sources moved since it was built prints "STALE PASS"; `check_stale` c
 everywhere"). In a fresh worktree run `python3 tools/lfs_needs.py <build> --pull` first. Node tests: `tools/ktest.js`
 (`T.ok`, `T.neg` with a fault and a fix, `T.done()`), never a local `ok`. Commit with `python3 tools/commit.py -F msg.txt`
 (a message file, the staged text checked for a BOM, mojibake and CRLF). No apostrophe or colon in a view or check name.
+
+**Interiors are read back as built (2026-12-07; `tools/asbuilt/FIX-PLANS.md` plan 3).** A build with interiors runs `tools/asbuilt`
+on its page before it is called done, keeps `<build>/asbuilt/REVIEW.md` current, and joins `ASBUILT_NIGHTLY` in `test_all.py` with
+its counts in `tools/asbuilt/budgets.json` (a count may only fall). A builder that draws walls round planned rooms cuts every
+planned door and counts them in `globalThis.KDOORCUT` (`kits/interiors/API.md` section 7): `verify.py --assert` fails an uncut
+door (`doors-cut`) unless `tools/asbuilt/doors_expected.json` records it. The set records pass `kits/interiors/tests/test-asbuilt-records.js`
+and `test-furnish-floor.js` (both in `test_all`; their expected lists may only shrink). `README.md` has the rule.
 
 **Merging and committing (the 2026-12-03 sweep; `HANDOFF-SESSION-ARCHITECTURE.md` section 9).** Merge with `git merge
 --no-commit`, then `commit.py -F` (`--no-edit` skips it, and the merge loses its Co-Authored-By line). Generated files
@@ -122,7 +132,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `kits/ancients/` | the Ancients building kit and its per-site targets |
 | `kits/port/` | the Ancient Port kit (`settlements/port` until 2026-11-03): the Ancient Port segments and vessels (a sibling of `kits/ancients`), which will build Hook and may be reused on other coasts. Call it the Ancient Port kit |
 | `kits/ringsea/` | the Ring Sea watercraft kit: 31 vessels, one fragment each |
-| `kits/catalog/` | master catalog: 1696 furniture pieces in the furniture SPEC shape, one file per culture (plus generic containers, food, drink, supplies and biome fruit). Verified: `build.py`, `verify.py --assert` |
+| `kits/catalog/` | master catalog: 1883 furniture pieces (and the arms kit's racks and stands, made per culture) in the furniture SPEC shape, one file per culture (plus generic containers, food, drink, supplies and biome fruit). Verified: `build.py`, `verify.py --assert` |
 | `kits/interiors/` | `ROOM()` and the furniture placer (engine-neutral, ported from Yuni), a catalog adapter, outline view and cut-away: a verified demo. Read `API.md` |
 | `kits/ancients-interiors/` | the Ancients' ship interiors (backported from Noah's Regret) on `kits/interiors`: the ship's room kinds, ship's rooms and cabins, fourteen hall recipes in two dresses, each audited; bundled as `KratorAncientsInteriors` (`kit_bundle.bundle()`). Verified: `build.py`, `verify.py --assert`. Read `API.md` |
 | `kits/furniture/` | scaffolding only: read `SPEC.md` |
@@ -160,6 +170,8 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `core/camp/` | `KCAMP` (`PLAN.md`, owner's answers 2026-10-26; `README.md`): built so far the census and the ring/horseshoe pitch (`node core/camp/test-camp.js`) and the first camp, a Raptor band in the isle demo's east jungle (`openworld/isle-demo` 48k/88k, on the sim). Planned: the bands that move (nomad bands of 40-70 with their beasts, leaders' camps, the Beast Riders' bands and their seasonal homes, the flyers' canopy camps in trees) and the ventures (raids with balance caps, caravans as land `SIM.trade` carriers, expeditions, later armies); camp formations and pitch/strike as plain records; a world tick under the sim's levels; the record kinds go in `core/simulation/SCHEMA.md`. House names: `tools/names/izani.py` |
 | `core/pueblo/` | `KPUEBLO` (2026-11-11, the owner: "we'll need it again for kimr"): pueblos as plain records (`[G data]`): room cells keyed by stable ids in blocks round plazas (shapes D, rect, U, L, line), storeys stepping back into terraces, doors onto terraces and roof hatches, ladders and a reach graph proving every room reachable, kivas, a stockade's ring, the census; the bar (a wall across a pass, gate and culvert passages under its rooms); each room's frame and its furniture as records (`KPUEBLO.furnish`); `KPUEBLO.register` into core/tags. Wildcat and Barricade (`kits/tungang`) draw it; the Kimr's pueblos next. Read `README.md`; test `node core/pueblo/test-pueblo.js` |
 | `core/groundcover/` | `KGCOVER` (2026-11-29, HANDOFF-REBUILD.md B1): where grass grows inside a settlement, as data (`[G data]`): a cover grid of classes (open, yard, lawn, verge, orchard; bare; court, street, foot, floor, water never), from a core/city plan (`fromCity`: a lot split into footprint, front court or path and yard) or core/tags records (`fromTags`), every point of a grass cell clear of the denied shapes, exported for Godot; `KGCOVER.sward` binds it to core/biome's sward after the bake, `auditSward` is the verify check. Voth and Roketstad take it. Read `README.md`; test `node core/groundcover/test-gcover.js` |
+| `core/hall/` | `KHALL` (2026-12-07; `core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, steps H0-H3 and the groundwork for H4): guild halls and mercenary halls (`[G data]`). A hall is a programme: the rooms and yards a guild needs by its trade and rank (lodge, hall, great hall, by the census of its masters) or a mercenary band by its tradition (`core/region/MERCENARIES-SCOPE.md`, `MC-01` to `MC-12`), each sized by a count, and the ten hiring bourses (`10`); set out as ranges round a yard or fitted into an Ancient shell (`20`: the Watch's police station, the Reliquary's laboratory, at Iziz's measures); every counted thing laid in its room and lit (`30`); a kit's halls are `KHALL.spec(def)` on `core/modhouse` (`40`: Xanadu `XHALL`, the Iziz Vernacular `IZHALL`, the Iron Republic `RHALL`; the two on the Vernacular's helpers share one drawer, `kits/iziz-vernacular/extra/87ha` `vnhDraw`); `50` is the town groundwork (halls by a census, as a city's kit pieces, a band's lodging, a board of notices), called by no page yet. Read `README.md`; tests `node core/hall/test-hall.js`, `test-hall-plan.js`, `test-hall-town.js` |
+| `core/modhouse/` | `KMODHOUSE` (2026-12-05, the owner's ruling): the modular-house record engine every kit's ordinary houses share. A house is a frame cut into slots, a style, one part per slot, rules as plain functions, an edit as a delta by slot id, and the interior as a kits/interiors item from the record. A kit writes its spec with `KMODHOUSE.create(spec)` (Xanadu's `kits/xanadu/extra/88p` is the worked example; Qiblai, Yuni, the Fellgangs, the Lizardmen and Dalab are planned). Modular houses mix with each kit's fixed houses (`[G data]`). Read `README.md`; test `node core/modhouse/test-modhouse.js` |
 | `godot/` | the Godot project (the port spike): importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
 | `gallery/` | the shareable gallery page and the script that publishes it |
 | `host/` | the LAN site server: the gallery plus the World Menagerie's pages (`host/README.md`). The Menagerie is embedded at `host/WorldMenagerie/` as a git subtree. Core never references it: `tools/check_insulation.py` |
@@ -197,6 +209,9 @@ and then open the few you need, not a folder. Never read every `meta.json`; read
 
 **The images are in Git LFS** (`core/materials/**/*.png` and `*.jpg`, about 570 MB). A clone for non-graphics work can skip them:
 `GIT_LFS_SKIP_SMUDGE=1 git clone <url>` leaves small pointer files, and `git lfs pull --include="core/materials/library/<set>/*"` fetches only the sets a task needs.
+**A session worktree the app creates is fully smudged** (about 18.6 GB). Re-point it in place: delete its smudged LFS files and check
+them out again as pointers (about 3 GB; `HANDOFF-SESSION-ARCHITECTURE.md` section 9 has the commands), then `git lfs pull --include`
+only what the task needs.
 History was cleaned on 2026-10-05 (old built pages, screenshots and past image versions were dropped); the pre-cleanup history lives in the
 owner's `krator-before-cleanup.bundle` and in the other branches on the remote, which were left on the old history.
 
@@ -231,10 +246,8 @@ the browser. New browser-side code goes in the host fragments, not in data or bu
 
 ## Publishing
 
-Update and republish the Krator Worlds gallery automatically only when a brand new
-settlement, kit or biome goes to `main` (see the end of `README.md` and `gallery/README.md`).
-A fix to one settlement or biome republishes only that build's files. A wider change
-(several builds, shared `core/`): ask the user whether to update the gallery.
+Godot is the canonical version of Krator (owner, 2026-12-07): do not update or republish the Krator Worlds
+gallery any more, and do not ask whether to. The HTML builds are still rebuilt and checked as the rules above say.
 
 ## Shared and vendored code
 
