@@ -50,6 +50,7 @@ var weather_fx: Node3D = null
 var air: Node = null
 var flora: Node3D = null
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
+var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
@@ -309,6 +310,15 @@ func _setup_world() -> void:
 			gh_sites.call("place", region, sky)
 			metrics["gh_sites"] = {"placed": gh_sites.get("placed"), "outside": gh_sites.get("outside"), "notes": gh_sites.get("notes"),
 				"ms": Time.get_ticks_msec() - t_gh}
+		# THE OIDONG ESCARPMENT (xanadu/xa_oidong_sites.gd): the Great Cataract where Keb Riwā leaves the table, its cauldron cut
+		# before the rivers' beds and its water oidong/ov_cataract.gd's. --no-oidong
+		if not OS.get_cmdline_user_args().has("--no-oidong"):
+			var t_oi := Time.get_ticks_msec()
+			oidong_sites = (load("res://xanadu/xa_oidong_sites.gd") as GDScript).new()
+			oidong_sites.name = "OidongSites"
+			anchor.add_child(oidong_sites)
+			oidong_sites.call("place", region)
+			metrics["oidong_sites"] = {"placed": oidong_sites.get("placed"), "notes": oidong_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oi}
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)

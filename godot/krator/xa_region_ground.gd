@@ -150,11 +150,15 @@ static func basin_h(B: Dictionary, x: float, z: float) -> float:
 ## from the lip line down-valley the floor is held `depth` under the lip (the fall's face within two metres, its plunge hollow
 ## `pool` deeper still against the face and shoaling over `pool_run`), the floor flat until the bed's own ground falls under it,
 ## eased back to the bed over the last 40% of `run`; `half` metres either side of the line, the gorge's walls over the outer 30%
-var steps: Array = []                 # {lip: Vector2, lip_h, d: Vector2 (down-valley), half, depth, pool, pool_run, run}
+## `flank_k`: the walls' lean, metres out a metre down (1.6 for Opal's gorge; the Great Cataract's cauldron stands near sheer).
+## `rough`: the walls' and the face's wander in plan, metres (buttresses and bays, two octaves of the ground's value noise, at
+## 70 m and 22 m along the rim; 0 a ruled wall, which a near-sheer cut 260 m high read as a sheet). The face holds still
+## within 40 m of the lip's line, where the fall leaves it
+var steps: Array = []                 # {lip: Vector2, lip_h, d: Vector2 (down-valley), half, depth, pool, pool_run, run, flank_k}
 
 
-func add_step(lip: Vector2, lip_h: float, d: Vector2, half: float, depth: float, pool: float, pool_run: float, run: float) -> void:
-	steps.append({"lip": lip, "lip_h": lip_h, "d": d.normalized(), "half": half, "depth": depth, "pool": pool, "pool_run": pool_run, "run": run})
+func add_step(lip: Vector2, lip_h: float, d: Vector2, half: float, depth: float, pool: float, pool_run: float, run: float, flank_k: float = 1.6, rough: float = 0.0) -> void:
+	steps.append({"lip": lip, "lip_h": lip_h, "d": d.normalized(), "half": half, "depth": depth, "pool": pool, "pool_run": pool_run, "run": run, "flank_k": flank_k, "rough": rough})
 	var r := run + half + depth * 1.6
 	_invalidate_box(lip.x - r, lip.y - r, lip.x + r, lip.y + r)
 
@@ -163,13 +167,20 @@ static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	var p := Vector2(x, z) - (S["lip"] as Vector2)
 	var d: Vector2 = S["d"]
 	var a := p.dot(d)
+	var cs := p.dot(Vector2(-d.y, d.x))
+	var rough := float(S.get("rough", 0.0))
+	if rough > 0.0:
+		# the face wanders along the rim (cs), the walls along the gorge (a); each side's wall its own field
+		var fw := rough * smoothstep(40.0, 90.0, absf(cs))
+		a += fw * (2.0 * vnoise(cs / 70.0, 3.1, 811) - 1.0 + 0.45 * (2.0 * vnoise(cs / 22.0, 7.7, 812) - 1.0))
+		cs += rough * (2.0 * vnoise(a / 70.0, signf(cs) * 5.3, 813) - 1.0 + 0.45 * (2.0 * vnoise(a / 22.0, signf(cs) * 9.1, 814) - 1.0))
 	var run: float = S["run"]
 	if a <= -2.0 or a >= run:
 		return h
 	var half: float = S["half"]
-	var c := absf(p.dot(Vector2(-d.y, d.x)))
+	var c := absf(cs)
 	# the gorge's flanks lean back at about 1 in 1.6 from its floor's edge (a box cut's walls read as a trench, not a gorge)
-	var flank := float(S["depth"]) * 1.6
+	var flank := float(S["depth"]) * float(S.get("flank_k", 1.6))
 	if c >= half + flank:
 		return h
 	var target := float(S["lip_h"]) - float(S["depth"]) - float(S["pool"]) * (1.0 - smoothstep(4.0, float(S["pool_run"]), a))
