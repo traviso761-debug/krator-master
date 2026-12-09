@@ -26,6 +26,9 @@ const RrStationLookScript := preload("res://riftrim/rr_station_look.gd")
 const MvgRegionLookScript := preload("res://mountain_volcano_glacier/mvg_region_look.gd")
 const GvStationLookScript := preload("res://galvanic/gv_station_look.gd")
 const LbStationLookScript := preload("res://labyrinth/lb_station_look.gd")
+const CtStationLookScript := preload("res://catch_twins_bowl/ct_station_look.gd")
+const TwStationLookScript := preload("res://catch_twins_bowl/tw_station_look.gd")
+const BcRegionLookScript := preload("res://catch_twins_bowl/bc_region_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -54,6 +57,9 @@ var rr_station_pass: Node3D = null
 var mvg_region_pass: Node3D = null
 var gv_station_pass: Node3D = null
 var lb_station_pass: Node3D = null
+var ct_station_pass: Node3D = null
+var tw_station_pass: Node3D = null
+var bc_region_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -129,6 +135,8 @@ func _ready() -> void:
 			sky._update()
 		if _init_hide_ui and host_ui != null:
 			host_ui.set_chrome_visible(false)
+			if _shot_path != "":
+				host_ui.visible = false
 		if _init_open_nav:
 			toggle_nav_drawer(true)
 
@@ -322,6 +330,18 @@ func _setup_passes() -> void:
 	lb_station_pass = LbStationLookScript.new()
 	lb_station_pass.name = "LbStationLookPass"
 	add_child(lb_station_pass)
+
+	ct_station_pass = CtStationLookScript.new()
+	ct_station_pass.name = "CtStationLookPass"
+	add_child(ct_station_pass)
+
+	tw_station_pass = TwStationLookScript.new()
+	tw_station_pass.name = "TwStationLookPass"
+	add_child(tw_station_pass)
+
+	bc_region_pass = BcRegionLookScript.new()
+	bc_region_pass.name = "BcRegionLookPass"
+	add_child(bc_region_pass)
 
 
 func _setup_ui() -> void:
@@ -608,6 +628,24 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = lb_cam["eye"]
 			tgt_v = lb_cam["target"]
 			used_curated = true
+	elif current_biome_id == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		var ct_cam := CtStationLookScript.curated_hero_override(current_station_id, sampler)
+		if ct_cam.has("eye") and ct_cam.has("target"):
+			eye_v = ct_cam["eye"]
+			tgt_v = ct_cam["target"]
+			used_curated = true
+	elif current_biome_id == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		var tw_cam := TwStationLookScript.curated_hero_override(current_station_id, sampler)
+		if tw_cam.has("eye") and tw_cam.has("target"):
+			eye_v = tw_cam["eye"]
+			tgt_v = tw_cam["target"]
+			used_curated = true
+	elif current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
+		var bc_cam := BcRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if bc_cam.has("eye") and bc_cam.has("target"):
+			eye_v = bc_cam["eye"]
+			tgt_v = bc_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -708,6 +746,36 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			lb_station_pass.call("clear_pass")
+	if ct_station_pass != null:
+		if current_biome_id == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+			var ctst: Dictionary = ct_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("ct_station_look (%s): %d compounds, %d hero stations, %d caravan rigs, %d trees, %d understory, %d fauna (stalkers pruned=%d)" % [
+				current_station_id, int(ctst.get("compounds_placed", 0)), int(ctst.get("hero_stations_placed", 0)),
+				int(ctst.get("caravan_rigs", 0)), int(ctst.get("trees_placed", 0)), int(ctst.get("understory_placed", 0)),
+				int(ctst.get("fauna_total", 0)), int(ctst.get("stalkers_pruned", 0))
+			])
+		else:
+			ct_station_pass.call("clear_pass")
+	if tw_station_pass != null:
+		if current_biome_id == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+			var twst: Dictionary = tw_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("tw_station_look (%s): %d compounds, %d hero stations, %d caravan rigs, %d trees, %d understory, %d fauna (erebus=%d)" % [
+				current_station_id, int(twst.get("compounds_placed", 0)), int(twst.get("hero_stations_placed", 0)),
+				int(twst.get("caravan_rigs", 0)), int(twst.get("trees_placed", 0)), int(twst.get("understory_placed", 0)),
+				int(twst.get("fauna_total", 0)), int(twst.get("erebus_chimneys", 0))
+			])
+		else:
+			tw_station_pass.call("clear_pass")
+	if bc_region_pass != null:
+		if current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
+			var bcst: Dictionary = bc_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("bc_region_look (%s/%s): %d compounds, %d hero stations, %d caravan rigs, %d trees, %d understory, %d fauna" % [
+				current_biome_id, current_station_id, int(bcst.get("compounds_placed", 0)), int(bcst.get("hero_stations_placed", 0)),
+				int(bcst.get("caravan_rigs", 0)), int(bcst.get("trees_placed", 0)), int(bcst.get("understory_placed", 0)),
+				int(bcst.get("fauna_total", 0))
+			])
+		else:
+			bc_region_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1061,11 +1129,11 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
-	if stand == "treeless" or bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth", "galvanic"]:
+	if stand == "treeless" or bid in ["bowl-sedesert", "catch", "twins", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth", "galvanic"]:
 		if bid == "throne" and stand == "climax":
 			return 1 # kipuka forest humus pocket surrounded by basalt/lapilli
 		return 3 # gravel / scree / mineral crust / welded tuff regolith
-	if bid in ["xanadu", "oidong", "catch", "ehighlands", "ringisles"] and stand == "climax":
+	if bid in ["xanadu", "oidong", "ehighlands", "ringisles"] and stand == "climax":
 		return 1 # forest moss & rich tropical/montane humus
 	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands", "firebliss", "labyrinth"]:
 		return 2 # alpine / montane / mammoth-steppe loess turf
@@ -1093,6 +1161,14 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		return 10
 	if bid == "labyrinth":
 		return 11
+	if bid == "catch":
+		return 12
+	if bid == "twins":
+		return 13
+	if bid == "bowl-sedesert":
+		return 14
+	if bid in ["seouterwall", "stalker-gate"]:
+		return 15
 	return 0
 
 
@@ -1109,6 +1185,14 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(1.02, 0.88, 0.80) # red leached iron-hat gossan & oxidized pyrite sulfide beds
 	if bid == "labyrinth":
 		return Vector3(1.00, 0.94, 0.86) # ponded flood-basalt, impact megabreccia & warm golden-buff aeolian loess
+	if bid == "catch":
+		return Vector3(1.00, 0.96, 0.88) # aragonite/trona lacustrine strand beds & White-Dragon evaporite marl
+	if bid == "twins":
+		return Vector3(0.92, 0.93, 0.96) # columnar titanium-basalt, vitreous obsidian & hydrothermal sinter veins
+	if bid == "bowl-sedesert":
+		return Vector3(1.02, 0.88, 0.76) # cross-bedded red-ochre sandstone, desert varnish & rose-halite Kaluts
+	if bid in ["seouterwall", "stalker-gate"]:
+		return Vector3(0.95, 0.94, 0.92) # Outer Wall impact megabreccia, suevite glass & pseudotachylite veins
 	if bid == "opalvalley":
 		return Vector3(1.00, 0.96, 0.92) # warm rhyolite / ironstone / fire-opal tuff beds
 	if bid == "throne":
@@ -1436,8 +1520,10 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.18, 0.54, 0.60, 0.86) # pearlescent opaline silica-flour tarn water
 	elif bid == "labyrinth":
 		mat.albedo_color = Color(0.10, 0.30, 0.36, 0.82) # clear canyon-graben lake & Gowd Warra mineral water
+	elif bid == "twins":
+		mat.albedo_color = Color(0.16, 0.56, 0.58, 0.84) # mineralized turquoise hydrothermal & sinter pool water
 	elif bid in ["eastabyss", "bowl-sedesert", "catch"]:
-		mat.albedo_color = Color(0.10, 0.28, 0.30, 0.82)
+		mat.albedo_color = Color(0.14, 0.34, 0.36, 0.84)
 	else:
 		mat.albedo_color = Color(0.08, 0.22, 0.28, 0.82)
 	return mat
@@ -1833,6 +1919,12 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(GvStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
 		pois.append_array(LbStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		pois.append_array(CtStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		pois.append_array(TwStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
+		pois.append_array(BcRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -2065,6 +2157,12 @@ func _apply_exported_flora_visibility() -> void:
 		gv_station_pass.visible = exported_flora_visible
 	if lb_station_pass != null and current_biome_id == "labyrinth":
 		lb_station_pass.visible = exported_flora_visible
+	if ct_station_pass != null and current_biome_id == "catch":
+		ct_station_pass.visible = exported_flora_visible
+	if tw_station_pass != null and current_biome_id == "twins":
+		tw_station_pass.visible = exported_flora_visible
+	if bc_region_pass != null and current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"]:
+		bc_region_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2178,7 +2276,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -2418,7 +2516,9 @@ func _apply_batch_job(job: Dictionary) -> void:
 		sky.hour = fposmod(float(job["hour"]), 24.0)
 		sky._update()
 	if host_ui != null:
-		host_ui.set_chrome_visible(not bool(job.get("hide_ui", false)))
+		var hide_u := bool(job.get("hide_ui", false))
+		host_ui.set_chrome_visible(not hide_u)
+		host_ui.visible = not hide_u
 		if job.has("tool"):
 			host_ui.set_active_tool(str(job["tool"]))
 			_refresh_detail_panel()

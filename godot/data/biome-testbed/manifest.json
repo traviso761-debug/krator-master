@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-09T04:33:10",
-  "biome_count": 21,
-  "station_count": 98,
+  "generated": "2026-12-09T06:39:50",
+  "biome_count": 22,
+  "station_count": 117,
   "biomes": [
     {
       "id": "batteredisle",
@@ -490,63 +490,93 @@
       "id": "bowl-sedesert",
       "name": "Bowl / SE Desert",
       "source": "biomes/sedesert",
-      "default_station": "oasis",
-      "region_note": "Rain-shadow desert basin, yardang salt pans, rim scrub steppe, and spring-fed oasis gorges.",
+      "default_station": "bowl",
+      "region_note": "Abyssal -1,206 m hypersaline salt basin under dense 1.86 atm air, wind-carved Kalut yardangs, Train of Jabal salt pans, Mantis's Socotran monsoon forest pocket, Parabola's mustering bench, and Dasri rim thorn-steppe.",
       "sky_preset": {
-        "turbidity": 3.4,
-        "mie": 0.014,
+        "turbidity": 3.05,
+        "mie": 0.011,
         "hour": 15.6,
-        "fog_density": 0.00018,
+        "fog_density": 0.00012,
         "grass_tint": [
-          0.58,
           0.56,
-          0.34
+          0.54,
+          0.32
         ]
       },
       "stations": [
         {
           "id": "mantis",
-          "name": "Mantis \u2014 Seep Pocket & Relict Woods",
-          "summary": "Sheltered cliff-base spring pocket supporting dense relict broadleaf canopy over shaded fern ledges.",
+          "name": "Mantis \u2014 Socotran Monsoon Pocket & Three-Fabric Edge",
+          "summary": "Lush -978 m spring-fed monsoon pocket (1,553 mm rain, 1.83 atm): dense-air Socotran dragon's-blood, bottle and cucumber trees, gallery figs, Mantis's Dasri/Yuni/Izani walled date-garden edge, and Bowl praying mantises.",
           "source_page": "biomes/sedesert/dist/sedesert-mantis.html",
           "world_path": "res://data/biome-testbed/bowl-sedesert/mantis/world.json",
           "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/mantis/far_terrain.json",
           "ready": true,
           "box": [
-            -2568,
-            1368,
-            -2088,
-            1848
+            -1400,
+            400,
+            -840,
+            960
           ],
           "hero_view": {
-            "name": "The edge of Mantis",
+            "name": "station_hero",
             "pos": [
-              -2295.81,
-              -942.3,
-              1585.31
+              -1113.8,
+              -969.5,
+              733
             ],
             "target": [
-              -2373.81,
-              -943.82,
-              1648.31
+              -1152,
+              -976.8,
+              704
             ],
-            "agl": 6,
+            "agl": 8.5,
             "wet": false
           },
           "views": [
             {
-              "name": "The edge of Mantis",
+              "name": "station_hero",
               "pos": [
-                -2295.81,
-                -942.3,
-                1585.31
+                -1113.8,
+                -969.5,
+                733
               ],
               "target": [
-                -2373.81,
-                -943.82,
-                1648.31
+                -1152,
+                -976.8,
+                704
               ],
-              "agl": 6,
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "A spring",
+              "pos": [
+                -1030.4,
+                -975.27,
+                764.4
+              ],
+              "target": [
+                -1173,
+                -978.47,
+                681.6
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Under a Mantis fig",
+              "pos": [
+                -1123.39,
+                -976.67,
+                648.88
+              ],
+              "target": [
+                -1128.99,
+                -968.13,
+                641.83
+              ],
+              "agl": 1.8,
               "wet": false
             }
           ],
@@ -556,20 +586,112 @@
           "understory_density": 0.86,
           "landform": "pedestal",
           "stats": {
-            "items": 29,
-            "instances": 22010,
-            "buckets": 6,
-            "triangles": 116417,
-            "materials": 38,
+            "items": 42,
+            "instances": 63969,
+            "buckets": 7,
+            "triangles": 320257,
+            "materials": 39,
             "textures": 28,
-            "records": 84,
+            "records": 222,
+            "errors": 0
+          }
+        },
+        {
+          "id": "parabola-apron",
+          "name": "Parabola \u2014 North Bore Portal & Mustering Apron",
+          "summary": "Elevated +1,716 m western Bowl escarpment bench below Parabola Arcology: north mouth of the ruined Parabola-Stair bore, sheared 30 m Ancient highway kerbstones, Four-Tongue water-stage board, and Izani caravans forming up for the Godsgate climb.",
+          "source_page": "biomes/sedesert/dist/sedesert-steppe.html",
+          "world_path": "res://data/biome-testbed/bowl-sedesert/parabola-apron/world.json",
+          "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/parabola-apron/far_terrain.json",
+          "ready": true,
+          "box": [
+            -820,
+            -468,
+            -300,
+            52
+          ],
+          "hero_view": {
+            "name": "A balanced tor",
+            "pos": [
+              -673.16,
+              715.27,
+              -263.64
+            ],
+            "target": [
+              -705.21,
+              718.19,
+              -287.68
+            ],
+            "agl": 3.39,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A balanced tor",
+              "pos": [
+                -673.16,
+                715.27,
+                -263.64
+              ],
+              "target": [
+                -705.21,
+                718.19,
+                -287.68
+              ],
+              "agl": 3.39,
+              "wet": false
+            },
+            {
+              "name": "Honeycomb in the granite",
+              "pos": [
+                -689.18,
+                713.3,
+                -275.66
+              ],
+              "target": [
+                -705.21,
+                714.54,
+                -287.68
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "A gnamma pool",
+              "pos": [
+                -717.02,
+                711.61,
+                -298.25
+              ],
+              "target": [
+                -730.12,
+                706.86,
+                -309.33
+              ],
+              "agl": 1.7,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "acacia",
+          "grass_density": 0.28,
+          "understory_density": 0.52,
+          "landform": "tor",
+          "stats": {
+            "items": 25,
+            "instances": 10782,
+            "buckets": 7,
+            "triangles": 183349,
+            "materials": 29,
+            "textures": 20,
+            "records": 93,
             "errors": 0
           }
         },
         {
           "id": "oasis",
-          "name": "Rain-Shadow Oasis & Palm Gorge",
-          "summary": "Spring-fed desert oasis pond, date-palm and tamarisk recruitment rings, and wind-carved sandstone ledges.",
+          "name": "Rain-Shadow Oasis & Wind-Tower Gorge",
+          "summary": "Spring-fed red-sandstone desert gorge with wadi date-palm and tamarisk recruitment rings, desert-varnish clast pavement, and resting Dasri resin caravans.",
           "source_page": "biomes/sedesert/dist/sedesert.html",
           "world_path": "res://data/biome-testbed/bowl-sedesert/oasis/world.json",
           "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/oasis/far_terrain.json",
@@ -634,7 +756,7 @@
           "landform": "hoodoo",
           "stats": {
             "items": 82,
-            "instances": 18343,
+            "instances": 18349,
             "buckets": 10,
             "triangles": 125441,
             "materials": 46,
@@ -645,125 +767,202 @@
         },
         {
           "id": "steppe",
-          "name": "SE Rim Steppe & Scrubland",
-          "summary": "Elevated semi-arid rim steppe with bunchgrasses, xerophytic thorn scrub, and flat-topped mesa caprock.",
+          "name": "SE Rim Steppe, Kopjes & Dasri Nomad Camp",
+          "summary": "Semi-arid +670 m rim steppe (1.50 atm, 330 mm rain): golden bunchgrass, fairy circles, frankincense and flat-top thorn acacia, tafoni granite kopjes, seasonal pan water, and a pitched Dasri black goat-hair bayt & thorn-zariba camp.",
           "source_page": "biomes/sedesert/dist/sedesert-steppe.html",
           "world_path": "res://data/biome-testbed/bowl-sedesert/steppe/world.json",
           "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/steppe/far_terrain.json",
           "ready": true,
           "box": [
-            -2240,
-            -2064,
-            -1760,
-            -1584
+            280,
+            -1040,
+            840,
+            -480
           ],
           "hero_view": {
-            "name": "The desert's edge",
+            "name": "station_hero",
             "pos": [
-              -1788,
-              681.4,
-              -1612
+              586,
+              675,
+              -772
             ],
             "target": [
-              -2500,
-              708.16,
-              -2350
+              624,
+              668.7,
+              -816
             ],
-            "agl": 8,
+            "agl": 8.5,
             "wet": false
           },
           "views": [
             {
-              "name": "The desert's edge",
+              "name": "station_hero",
               "pos": [
-                -1788,
-                681.4,
-                -1612
+                586,
+                675,
+                -772
               ],
               "target": [
-                -2500,
-                708.16,
-                -2350
+                624,
+                668.7,
+                -816
               ],
-              "agl": 8,
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "Whistle reeds at the pan",
+              "pos": [
+                313,
+                669.22,
+                -577.5
+              ],
+              "target": [
+                528,
+                667.52,
+                -771
+              ],
+              "agl": 1.8,
               "wet": false
             }
           ],
           "stand_mode": "sparse_margin",
           "tree_guild": "acacia",
-          "grass_density": 0.3,
+          "grass_density": 0.34,
           "understory_density": 0.56,
-          "landform": "mesa",
+          "landform": "tor",
           "stats": {
-            "items": 22,
-            "instances": 1146,
-            "buckets": 4,
-            "triangles": 10762,
-            "materials": 28,
+            "items": 15,
+            "instances": 4950,
+            "buckets": 2,
+            "triangles": 37462,
+            "materials": 29,
             "textures": 20,
-            "records": 40,
+            "records": 37,
             "errors": 0
           }
         },
         {
-          "id": "bowl",
-          "name": "The Bowl \u2014 Salt Flat & Yardangs",
-          "summary": "Hyper-arid endorheic salt crust, halite polygons, and wind-planed evaporite yardangs at basin floor.",
+          "id": "jabal-solta",
+          "name": "Solta & Train of Jabal \u2014 Salt-Pan Wakala",
+          "summary": "Bunded pink-halite evaporite pans, saqiya salt-rake rig, tamarisk-log sabkha plankways, and Dasri zabur salt-wakala sheds beneath 30 m wind-fluted Kalut yardangs where the Train of Jabal loads salt dromedaries.",
           "source_page": "biomes/sedesert/dist/sedesert-bowl.html",
-          "world_path": "res://data/biome-testbed/bowl-sedesert/bowl/world.json",
-          "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/bowl/far_terrain.json",
+          "world_path": "res://data/biome-testbed/bowl-sedesert/jabal-solta/world.json",
+          "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/jabal-solta/far_terrain.json",
           "ready": true,
           "box": [
-            416,
-            -1584,
-            896,
-            -1104
+            -940,
+            100,
+            -420,
+            620
           ],
           "hero_view": {
-            "name": "The shore at the delta",
+            "name": "station_hero",
             "pos": [
-              740,
-              -981,
-              -1132
+              -609.8,
+              -975,
+              373
             ],
             "target": [
-              520,
-              -990,
-              -1840.73
+              -648,
+              -981.2,
+              344
             ],
-            "agl": 9,
+            "agl": 8.5,
             "wet": false
           },
           "views": [
             {
-              "name": "The shore at the delta",
+              "name": "station_hero",
               "pos": [
-                740,
-                -981,
-                -1132
+                -609.8,
+                -975,
+                373
               ],
               "target": [
-                520,
-                -990,
-                -1840.73
+                -648,
+                -981.2,
+                344
               ],
-              "agl": 9,
+              "agl": 8.5,
               "wet": false
             }
           ],
           "stand_mode": "treeless",
           "tree_guild": "none",
           "grass_density": 0.0,
-          "understory_density": 0.14,
+          "understory_density": 0.18,
           "landform": "evaporite",
           "stats": {
-            "items": 8,
-            "instances": 257,
-            "buckets": 0,
-            "triangles": 0,
-            "materials": 38,
+            "items": 11,
+            "instances": 4641,
+            "buckets": 1,
+            "triangles": 64678,
+            "materials": 39,
             "textures": 28,
-            "records": 9,
+            "records": 11,
+            "errors": 0
+          }
+        },
+        {
+          "id": "bowl",
+          "name": "The Bowl \u2014 Salt Flat, Kaluts & Delta",
+          "summary": "Abyssal -990 m hypersaline lake shore (1.83 atm): polygonal halite pressure crusts, ochre/pink/teal brine shallows, braided delta levees with saxaul, brine-lamps and crimson glasswort, and marching Dasri salt caravans.",
+          "source_page": "biomes/sedesert/dist/sedesert-bowl.html",
+          "world_path": "res://data/biome-testbed/bowl-sedesert/bowl/world.json",
+          "far_terrain_path": "res://data/biome-testbed/bowl-sedesert/bowl/far_terrain.json",
+          "ready": true,
+          "box": [
+            -120,
+            40,
+            440,
+            600
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              262.2,
+              -974.9,
+              413
+            ],
+            "target": [
+              224,
+              -981.5,
+              384
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                262.2,
+                -974.9,
+                413
+              ],
+              "target": [
+                224,
+                -981.5,
+                384
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.04,
+          "understory_density": 0.2,
+          "landform": "evaporite",
+          "stats": {
+            "items": 29,
+            "instances": 19689,
+            "buckets": 3,
+            "triangles": 102518,
+            "materials": 39,
+            "textures": 28,
+            "records": 520,
             "errors": 0
           }
         }
@@ -773,33 +972,33 @@
       "id": "catch",
       "name": "Catch",
       "source": "biomes/catch",
-      "default_station": "oasis",
-      "region_note": "Monsoon-fed piedmont basin spanning lush gallery oases, bajada acacia fans, terminal lakes, and salt chotts.",
+      "default_station": "stair",
+      "region_note": "Krator's most sealed hyperarid interior basin (18 mm floor rain, 1.55 atm): the five Four-Tongue caravan oases (Kolli, Arfwai, Stair, Bitta, Lasso), Salt al-Ban potash & alkali pans, Lop-Nur White Dragon yardangs, Taklamakan star-dune erg, and the lowest White Gills pipe field.",
       "sky_preset": {
-        "turbidity": 3.0,
-        "mie": 0.011,
+        "turbidity": 2.85,
+        "mie": 0.01,
         "hour": 15.2,
-        "fog_density": 0.0002,
+        "fog_density": 0.00012,
         "grass_tint": [
-          0.4,
-          0.56,
-          0.28
+          0.46,
+          0.54,
+          0.3
         ]
       },
       "stations": [
         {
-          "id": "fan",
-          "name": "Bajada Alluvial Fan & Acacia Scrub",
-          "summary": "Braided gravel bajada channels with multi-age umbrella acacias, boulders, and seasonal bunchgrass.",
+          "id": "kolli",
+          "name": "Oasis 1: Kolli \u2014 North Fan Seep & Rival Truce Well",
+          "summary": "First water south of the Godsgate (+1,446 m): cold snowmelt surfacing at the braided gravel fan's toe, tugai Euphrates poplars and reed pool, Four-Tongue truce kerb between two rival Iziz merchant compounds sharing one well, and arriving camel trains.",
           "source_page": "biomes/catch/dist/catch-fan.html",
-          "world_path": "res://data/biome-testbed/catch/fan/world.json",
-          "far_terrain_path": "res://data/biome-testbed/catch/fan/far_terrain.json",
+          "world_path": "res://data/biome-testbed/catch/kolli/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/kolli/far_terrain.json",
           "ready": true,
           "box": [
-            72,
-            1856,
-            552,
-            2336
+            92,
+            1788,
+            612,
+            2308
           ],
           "hero_view": {
             "name": "Kolli, the first oasis",
@@ -849,48 +1048,112 @@
             }
           ],
           "stand_mode": "open",
-          "tree_guild": "acacia",
-          "grass_density": 0.42,
-          "understory_density": 0.66,
+          "tree_guild": "broadleaf",
+          "grass_density": 0.36,
+          "understory_density": 0.62,
           "landform": "pedestal",
           "stats": {
             "items": 20,
-            "instances": 17974,
-            "buckets": 2,
-            "triangles": 73098,
-            "materials": 7,
+            "instances": 19048,
+            "buckets": 4,
+            "triangles": 73288,
+            "materials": 9,
             "textures": 5,
             "records": 188,
             "errors": 0
-          }
+          },
+          "outcrop_density": 0.25
         },
         {
-          "id": "oasis",
-          "name": "Monsoon Oasis & Climax Gallery Forest",
-          "summary": "Closed-canopy monsoon gallery woods with emergent veterans, shaded fern understory, and wet glade swards.",
-          "source_page": "biomes/catch/dist/catch-oasis.html",
-          "world_path": "res://data/biome-testbed/catch/oasis/world.json",
-          "far_terrain_path": "res://data/biome-testbed/catch/oasis/far_terrain.json",
+          "id": "arfwai",
+          "name": "Oasis 2: Arfwai \u2014 Gravel-Reg Deep Well & Palm Sablah",
+          "summary": "Halfway to Stair (+1,074 m, 31 mm rain), kept by the Train of Jabal: stone-curbed deep gravel-reg well, breezy date-palm arish sablah pavilion, wind-baffle manzil court, three living Euphrates poplars amid century-old dead snags, and resting salt strings.",
+          "source_page": "biomes/catch/dist/catch.html",
+          "world_path": "res://data/biome-testbed/catch/arfwai/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/arfwai/far_terrain.json",
           "ready": true,
           "box": [
-            -88,
-            -120,
-            392,
-            360
+            -900,
+            -1660,
+            -380,
+            -1140
           ],
           "hero_view": {
-            "name": "Stair's spring from the Hill's foot",
+            "name": "Tugai at a seep (Euphrates poplars)",
             "pos": [
-              330,
-              1020.43,
-              140
+              -625.08,
+              355.69,
+              -1363.51
+            ],
+            "target": [
+              -636.88,
+              359.06,
+              -1386.69
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Tugai at a seep (Euphrates poplars)",
+              "pos": [
+                -625.08,
+                355.69,
+                -1363.51
+              ],
+              "target": [
+                -636.88,
+                359.06,
+                -1386.69
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.08,
+          "understory_density": 0.28,
+          "landform": "pedestal",
+          "stats": {
+            "items": 18,
+            "instances": 15322,
+            "buckets": 2,
+            "triangles": 74032,
+            "materials": 17,
+            "textures": 4,
+            "records": 226,
+            "errors": 0
+          },
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "stair",
+          "name": "Oasis 3: Stair \u2014 Hill-Foot Campground, Guildhouse & Theodiga Bore",
+          "summary": "The Catch's one inhabited oasis (~750 people, +1,000-1,379 m): Turpan-style spring hollow beneath the dead 111-terrace Hill arcology slope, Brotherhood of the Two Horns Guildhouse, Four-Tongue caravan lines, and the open Stair mouth of the sealed Theodiga bore with arcology divers' winch camp.",
+          "source_page": "biomes/catch/dist/catch-oasis.html",
+          "world_path": "res://data/biome-testbed/catch/stair/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/stair/far_terrain.json",
+          "ready": true,
+          "box": [
+            -472,
+            -896,
+            648,
+            224
+          ],
+          "hero_view": {
+            "name": "The pool and its reeds",
+            "pos": [
+              -92,
+              1009.89,
+              40
             ],
             "target": [
               -140,
-              1001.2,
+              997.4,
               80
             ],
-            "agl": 12,
+            "agl": 9,
             "wet": false
           },
           "views": [
@@ -910,6 +1173,21 @@
               "wet": false
             },
             {
+              "name": "The pool and its reeds",
+              "pos": [
+                -92,
+                1009.89,
+                40
+              ],
+              "target": [
+                -140,
+                997.4,
+                80
+              ],
+              "agl": 9,
+              "wet": false
+            },
+            {
               "name": "The caravans' campground",
               "pos": [
                 280,
@@ -925,151 +1203,215 @@
               "wet": false
             },
             {
-              "name": "A salt cedar at the fringe",
+              "name": "The Theodiga tunnel's mouth and the divers' camp",
               "pos": [
-                -46.45,
-                999.35,
-                278.33
+                220,
+                1013.47,
+                -700
               ],
               "target": [
-                -53.91,
-                999.2,
-                268.93
+                330,
+                1018.57,
+                -760
               ],
-              "agl": 1.6,
+              "agl": 5,
+              "wet": false
+            },
+            {
+              "name": "Tugai, a Euphrates poplar",
+              "pos": [
+                -219.17,
+                1001.82,
+                131.2
+              ],
+              "target": [
+                -206.22,
+                1006.92,
+                113.42
+              ],
+              "agl": 2.5,
               "wet": false
             }
           ],
-          "stand_mode": "climax",
+          "stand_mode": "open",
           "tree_guild": "broadleaf",
-          "grass_density": 0.88,
-          "understory_density": 0.96,
-          "landform": "karst",
+          "grass_density": 0.44,
+          "understory_density": 0.7,
+          "landform": "mesa",
           "stats": {
             "items": 33,
-            "instances": 11528,
-            "buckets": 3,
-            "triangles": 53762,
-            "materials": 29,
+            "instances": 31161,
+            "buckets": 10,
+            "triangles": 106162,
+            "materials": 31,
             "textures": 19,
-            "records": 193,
+            "records": 342,
             "errors": 0
-          }
+          },
+          "outcrop_density": 0.24
         },
         {
-          "id": "chotts",
-          "name": "Salt Chotts & Evaporite Pans",
-          "summary": "Crusty seasonal salt chotts rimmed by halophyte scrub and blistered gypsum-mirabilite polygons.",
-          "source_page": "biomes/catch/dist/catch.html",
-          "world_path": "res://data/biome-testbed/catch/chotts/world.json",
-          "far_terrain_path": "res://data/biome-testbed/catch/chotts/far_terrain.json",
+          "id": "bitta",
+          "name": "Oasis 4: Bitta \u2014 Bitter Alkali Seep, Ash Hearths & Soap Works",
+          "summary": "Brackish southern seep (+1,576 m, ~40 hands): alkaline water drinkable by beasts directly and boiled with tamarisk ash for people, qadad alkali-ash leach mill & olive-soap works, sunken boiling hearths, corduroy salt plankway, and potash keg stacks.",
+          "source_page": "biomes/catch/dist/catch-oasis.html",
+          "world_path": "res://data/biome-testbed/catch/bitta/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/bitta/far_terrain.json",
           "ready": true,
           "box": [
-            -64,
-            -688,
-            416,
-            -208
+            -196,
+            484,
+            324,
+            1004
           ],
           "hero_view": {
-            "name": "The sand sea from a star dune",
+            "name": "Seeps and the salt crust",
             "pos": [
-              388,
-              372.5,
-              -660
+              190,
+              1007.53,
+              700
             ],
             "target": [
-              -962.32,
-              330,
-              644.13
+              130,
+              987.16,
+              1050
             ],
-            "agl": 4,
+            "agl": 16,
             "wet": false
           },
           "views": [
             {
-              "name": "The sand sea from a star dune",
+              "name": "Seeps and the salt crust",
               "pos": [
-                388,
-                372.5,
-                -660
+                190,
+                1007.53,
+                700
               ],
               "target": [
-                -962.32,
-                330,
-                644.13
+                130,
+                987.16,
+                1050
               ],
-              "agl": 4,
-              "wet": false
-            },
-            {
-              "name": "Something under the sand",
-              "pos": [
-                193.94,
-                354.56,
-                -253
-              ],
-              "target": [
-                211.94,
-                352.62,
-                -289
-              ],
-              "agl": 2.2,
+              "agl": 16,
               "wet": false
             }
           ],
-          "stand_mode": "treeless",
-          "tree_guild": "none",
-          "grass_density": 0.04,
-          "understory_density": 0.18,
+          "stand_mode": "sparse_margin",
+          "tree_guild": "acacia",
+          "grass_density": 0.12,
+          "understory_density": 0.34,
           "landform": "evaporite",
           "stats": {
-            "items": 2,
-            "instances": 125,
-            "buckets": 10,
-            "triangles": 15320,
-            "materials": 17,
-            "textures": 4,
-            "records": 5,
-            "errors": 0,
-            "hazards": 1
-          }
+            "items": 41,
+            "instances": 26549,
+            "buckets": 3,
+            "triangles": 128094,
+            "materials": 31,
+            "textures": 19,
+            "records": 401,
+            "errors": 0
+          },
+          "outcrop_density": 0.18
         },
         {
-          "id": "lake",
-          "name": "Terminal Monsoon Lake & Reed Shore",
-          "summary": "Broad monsoon lake margin with sedge meadows, shoreline palms, and stratified sandstone bluffs.",
-          "source_page": "biomes/catch/dist/catch-lake.html",
-          "world_path": "res://data/biome-testbed/catch/lake/world.json",
-          "far_terrain_path": "res://data/biome-testbed/catch/lake/far_terrain.json",
+          "id": "lasso",
+          "name": "Oasis 5: Lasso \u2014 Twins-Foot Perennial Braids & Freight Transfer Yard",
+          "summary": "The last and sweetest water before the Twins (+1,509 m, ~100 people), kept jointly by Yuni's Merchants' Guild and Geomancers: cold mountain-foot spring channel, heavy juniper shear-legs crane yard where wide-footed Catch camels transfer freight onto Xanadui yaks and basalt-mules.",
+          "source_page": "biomes/catch/dist/catch-fan.html",
+          "world_path": "res://data/biome-testbed/catch/lasso/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/lasso/far_terrain.json",
           "ready": true,
           "box": [
-            728,
-            624,
-            1208,
-            1104
+            -640,
+            -2232,
+            -80,
+            -1672
           ],
           "hero_view": {
-            "name": "The soda lake",
+            "name": "The gorge's mouth",
             "pos": [
-              756,
-              332.3,
-              652
+              -150,
+              1707.91,
+              -2050
             ],
             "target": [
-              1683.33,
-              318,
-              1300
+              -400,
+              2111,
+              -2750
             ],
-            "agl": 14,
+            "agl": 10,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The gorge's mouth",
+              "pos": [
+                -150,
+                1707.91,
+                -2050
+              ],
+              "target": [
+                -400,
+                2111,
+                -2750
+              ],
+              "agl": 10,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.32,
+          "understory_density": 0.58,
+          "landform": "pedestal",
+          "stats": {
+            "items": 2,
+            "instances": 2721,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 9,
+            "textures": 5,
+            "records": 2,
+            "errors": 0
+          },
+          "outcrop_density": 0.28
+        },
+        {
+          "id": "salt-al-ban",
+          "name": "Salt al-Ban \u2014 Soda-Lake Strand & Pink Halite Pans",
+          "summary": "Krator's great potash & alkali-salt field (+318-458 m): pink archaeal, teal and ochre terminal soda-lake shallows, concentric aragonite/trona strandlines, bunded rose-halite evaporite pans, saqiya salt-rake rig, brine-lamps, and Train of Jabal potash strings.",
+          "source_page": "biomes/catch/dist/catch-lake.html",
+          "world_path": "res://data/biome-testbed/catch/salt-al-ban/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/salt-al-ban/far_terrain.json",
+          "ready": true,
+          "box": [
+            420,
+            260,
+            1020,
+            860
+          ],
+          "hero_view": {
+            "name": "Pink shallows and algal mats",
+            "pos": [
+              743.33,
+              320.75,
+              600
+            ],
+            "target": [
+              843.33,
+              318.13,
+              640
+            ],
+            "agl": 2.2,
             "wet": false
           },
           "views": [
             {
               "name": "The soda lake",
               "pos": [
-                756,
-                332.3,
-                652
+                533.33,
+                336.56,
+                600
               ],
               "target": [
                 1683.33,
@@ -1078,69 +1420,196 @@
               ],
               "agl": 14,
               "wet": false
+            },
+            {
+              "name": "Pink shallows and algal mats",
+              "pos": [
+                743.33,
+                320.75,
+                600
+              ],
+              "target": [
+                843.33,
+                318.13,
+                640
+              ],
+              "agl": 2.2,
+              "wet": false
             }
           ],
-          "stand_mode": "open",
-          "tree_guild": "palm",
-          "grass_density": 0.7,
-          "understory_density": 0.78,
-          "landform": "mesa",
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.02,
+          "understory_density": 0.2,
+          "landform": "evaporite",
           "stats": {
-            "items": 0,
-            "instances": 0,
-            "buckets": 0,
-            "triangles": 0,
+            "items": 14,
+            "instances": 3286,
+            "buckets": 1,
+            "triangles": 12768,
             "materials": 11,
             "textures": 6,
-            "records": 0,
+            "records": 64,
             "errors": 0
-          }
+          },
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "sand-sea",
+          "name": "Sand Sea \u2014 Star Dunes, Seif Erg & Nebkha Channel",
+          "summary": "Heart of the Catch floor (~350-448 m, 16 mm rain): 110-160 m multi-arm star dunes and wind-aligned linear seif ridges, salt-cedar nebkha sand cones along a dead river channel, and a marching Four-Tongue Silk-Road camel caravan.",
+          "source_page": "biomes/catch/dist/catch.html",
+          "world_path": "res://data/biome-testbed/catch/sand-sea/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/sand-sea/far_terrain.json",
+          "ready": true,
+          "box": [
+            -580,
+            220,
+            20,
+            820
+          ],
+          "hero_view": {
+            "name": "Salt cedars on their sand cones (nebkhas)",
+            "pos": [
+              -133.73,
+              356.81,
+              716
+            ],
+            "target": [
+              -155.84,
+              355.66,
+              706.66
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Salt cedars on their sand cones (nebkhas)",
+              "pos": [
+                -133.73,
+                356.81,
+                716
+              ],
+              "target": [
+                -155.84,
+                355.66,
+                706.66
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.16,
+          "landform": "evaporite",
+          "stats": {
+            "items": 18,
+            "instances": 13616,
+            "buckets": 2,
+            "triangles": 69462,
+            "materials": 17,
+            "textures": 4,
+            "records": 214,
+            "errors": 0
+          },
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "white-dragon",
+          "name": "White Dragon Mounds \u2014 Wind-Carved Yardangs & Storm Slot Refuge",
+          "summary": "Lop-Nur wind-fluted lacustrine yardangs and castellated evaporite-strand mesas: tarred-canvas slot storm refuge with a century of caravan fire-scars, dry-stone windbreaks, and a stage out on the salt flat, the sheared wagon & taut harpoon cable aftermath of a sand ambush.",
+          "source_page": "biomes/catch/dist/catch-lake.html",
+          "world_path": "res://data/biome-testbed/catch/white-dragon/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/white-dragon/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1452,
+            -1548,
+            -852,
+            -948
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -1081.8,
+              360.7,
+              -1187
+            ],
+            "target": [
+              -1120,
+              355.1,
+              -1216
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -1081.8,
+                360.7,
+                -1187
+              ],
+              "target": [
+                -1120,
+                355.1,
+                -1216
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.16,
+          "landform": "mesa",
+          "stats": {
+            "items": 16,
+            "instances": 1021,
+            "buckets": 4,
+            "triangles": 176749,
+            "materials": 11,
+            "textures": 6,
+            "records": 41,
+            "errors": 0
+          },
+          "outcrop_density": 0.22
         },
         {
           "id": "gills-candles",
-          "name": "White Gills & Gypsum Candles",
-          "summary": "Mineralized White Gills breath-pipe chimneys and towering crystalline gypsum candles.",
+          "name": "White Gills Hermitage \u2014 Brucite Pipe Field & Blue Candles",
+          "summary": "Lowest White Gills (+3,746 m, 1.00 atm) above the Catch floor: hundreds of bone-white brucite breath-pipes (Phlu), dry throats burning blue Qadal candle flames, History Monks' drill-core ring archive & travertine salt-cup water apron, and caravans halting for lung salt.",
           "source_page": "biomes/catch/dist/catch-gills-candles.html",
           "world_path": "res://data/biome-testbed/catch/gills-candles/world.json",
           "far_terrain_path": "res://data/biome-testbed/catch/gills-candles/far_terrain.json",
           "ready": true,
           "box": [
-            -576,
+            -400,
             -520,
-            -96,
-            -40
+            400,
+            280
           ],
           "hero_view": {
-            "name": "The pipe field at dusk from the caravan bench",
+            "name": "Up the flank toward the live fissure",
             "pos": [
-              -548,
-              3721.7,
-              -420
+              -120,
+              3728.5,
+              -210
             ],
             "target": [
-              260,
-              3749.86,
-              -60
+              -200,
+              4466.19,
+              2400
             ],
-            "agl": 2.6,
+            "agl": 3,
             "wet": false
           },
           "views": [
-            {
-              "name": "The pipe field at dusk from the caravan bench",
-              "pos": [
-                -548,
-                3721.7,
-                -420
-              ],
-              "target": [
-                260,
-                3749.86,
-                -60
-              ],
-              "agl": 2.6,
-              "wet": false
-            },
             {
               "name": "Up the flank toward the live fissure",
               "pos": [
@@ -1163,15 +1632,16 @@
           "understory_density": 0.14,
           "landform": "gills",
           "stats": {
-            "items": 7,
-            "instances": 1413,
-            "buckets": 4,
-            "triangles": 101146,
+            "items": 10,
+            "instances": 3485,
+            "buckets": 8,
+            "triangles": 188984,
             "materials": 132,
             "textures": 4,
-            "records": 48,
+            "records": 76,
             "errors": 0
-          }
+          },
+          "outcrop_density": 0.18
         }
       ]
     },
@@ -6989,6 +7459,84 @@
             "records": 19,
             "errors": 0
           }
+        },
+        {
+          "id": "babalhawa",
+          "name": "The Godsgate & Bab al-Hawa Vent-Shaft Sanctuary",
+          "summary": "Trans-cordilleran Godsgate saddle (+3,590 m, 1.02 atm) between the Bowl and the Catch: broken 30 m Ancient cyclopean highway & parabolic wind-baffles, 40 m warm-drafting Bab al-Hawa bore shaft collar, Four-Tongue rime stele, and sheltering caravans.",
+          "source_page": "biomes/seouterwall/dist/seouterwall.html",
+          "world_path": "res://data/biome-testbed/seouterwall/babalhawa/world.json",
+          "far_terrain_path": "res://data/biome-testbed/seouterwall/babalhawa/far_terrain.json",
+          "ready": true,
+          "box": [
+            -280,
+            -280,
+            280,
+            280
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              38.2,
+              5.8,
+              29
+            ],
+            "target": [
+              0,
+              -0.2,
+              0
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                38.2,
+                5.8,
+                29
+              ],
+              "target": [
+                0,
+                -0.2,
+                0
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The saddle from the divide moraine",
+              "pos": [
+                -200,
+                8.42,
+                150
+              ],
+              "target": [
+                -300,
+                40.74,
+                -2600
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.3,
+          "understory_density": 0.5,
+          "landform": "breccia",
+          "stats": {
+            "items": 34,
+            "instances": 95525,
+            "buckets": 2,
+            "triangles": 6872,
+            "materials": 42,
+            "textures": 32,
+            "records": 410,
+            "errors": 0,
+            "hazards": 1
+          }
         }
       ]
     },
@@ -6999,10 +7547,10 @@
       "default_station": "defiles",
       "region_note": "Strike-slip fault corridor slicing the 10 km Stalker Range between Catch and Bowl: Snaky Defiles, Gatehouse junction, and Lake Vapora.",
       "sky_preset": {
-        "turbidity": 2.6,
-        "mie": 0.009,
+        "turbidity": 2.5,
+        "mie": 0.0085,
         "hour": 15.1,
-        "fog_density": 0.00018,
+        "fog_density": 0.00013,
         "grass_tint": [
           0.4,
           0.52,
@@ -7080,8 +7628,8 @@
         },
         {
           "id": "north-col",
-          "name": "North Col & Stalker Horst Overlook",
-          "summary": "High fault saddle and Gate Tarn (+2,460 m) beneath sheer Stalker Range breccia ramparts and stunted krummholz.",
+          "name": "North Col & Rangers' Last Cairn Overlook",
+          "summary": "High fault saddle and Gate Tarn (+2,460 m) beneath sheer Stalker Range breccia ramparts: Rangers' Last Cairn sill-stones, unmanned day-march stone bothy, stunted krummholz, and Yuni Ranger scouts.",
           "source_page": "biomes/stalker-gate",
           "world_path": "res://data/biome-testbed/stalker-gate/north-col/world.json",
           "far_terrain_path": "res://data/biome-testbed/stalker-gate/north-col/far_terrain.json",
@@ -7148,8 +7696,8 @@
         },
         {
           "id": "gatehouse",
-          "name": "The Gatehouse Four-Way Pass",
-          "summary": "Tectonic X-junction (+1,520 m) where main W-E and NE-SW strike-slip faults cross around spring pools and pines.",
+          "name": "The Gatehouse Four-Way Pass & Kept Wayhouse",
+          "summary": "Tectonic X-junction (+1,520 m) where main W-E and NE-SW strike-slip faults cross around spring pools: fortified Kept Wayhouse & riveted cistern, pneumatic gate-gun turret, and converging Yuni/Dasri caravans.",
           "source_page": "biomes/stalker-gate",
           "world_path": "res://data/biome-testbed/stalker-gate/gatehouse/world.json",
           "far_terrain_path": "res://data/biome-testbed/stalker-gate/gatehouse/far_terrain.json",
@@ -7217,7 +7765,7 @@
         {
           "id": "defiles",
           "name": "The Snaky Defiles & Wayhouse Floor",
-          "summary": "85 m wide strike-slip canyon floor (+1,480 m) winding between sheer stepped breccia walls, brook braids, and lee groves.",
+          "summary": "85 m wide strike-slip canyon floor (+1,480 m) winding between sheer stepped breccia walls, brook braids, Kept Wayhouse refuge, and heavily escorted caravan trains.",
           "source_page": "biomes/stalker-gate",
           "world_path": "res://data/biome-testbed/stalker-gate/defiles/world.json",
           "far_terrain_path": "res://data/biome-testbed/stalker-gate/defiles/far_terrain.json",
@@ -7281,6 +7829,1300 @@
           "understory_density": 0.72,
           "landform": "breccia",
           "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "twins",
+      "name": "Twins / Two Horns",
+      "source": "biomes/twins",
+      "default_station": "route-b-brazier",
+      "region_note": "Active twin-stratovolcano cordillera (Al-Qaranan, +3,690-5,880 m) dividing Xanadu and The Catch, crossed only with sworn Brotherhood of the Two Horns (Dalil al-Qaranayn) guides via Route A (the Dark-Tube Road), Route B (the Five Steaming Stones), or betrayed into frozen box-vales and 1,150 degC lava sumps.",
+      "sky_preset": {
+        "turbidity": 2.15,
+        "mie": 0.0065,
+        "hour": 15.0,
+        "fog_density": 0.00011,
+        "grass_tint": [
+          0.38,
+          0.5,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "trap-shroud-vale",
+          "name": "Guide Trap F1: Valley of the Iron Shroud & Guide's Needle",
+          "summary": "Dead-end glaciated box-canyon (+4,720 m, -34 degC nocturnal cold-air sink behind a 38 m reverse moraine): rime-locked wagon wrecks of forty betrayed caravans under hanging blue seracs, and the hidden 0.7 m Guide's Needle escape chimney on the east cliff.",
+          "source_page": "biomes/twins/dist/twins-shroudvale.html",
+          "world_path": "res://data/biome-testbed/twins/trap-shroud-vale/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/trap-shroud-vale/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1116,
+            -2236,
+            -356,
+            -1476
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -649.8,
+              4722.5,
+              -1811
+            ],
+            "target": [
+              -688,
+              4716.4,
+              -1840
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -649.8,
+                4722.5,
+                -1811
+              ],
+              "target": [
+                -688,
+                4716.4,
+                -1840
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The wreckage on the ice",
+              "pos": [
+                -779.75,
+                4715.35,
+                -1784.25
+              ],
+              "target": [
+                -789.44,
+                4714.45,
+                -1792.92
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The headwall from the sink",
+              "pos": [
+                -1001.39,
+                4720.54,
+                -2015.18
+              ],
+              "target": [
+                -1241.94,
+                5328.78,
+                -2742.54
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The Guide's Needle",
+              "pos": [
+                -555.77,
+                4716.76,
+                -1928.85
+              ],
+              "target": [
+                -474.12,
+                4780.51,
+                -1990.02
+              ],
+              "agl": 1.7,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.08,
+          "landform": "basalt",
+          "stats": {
+            "items": 12,
+            "instances": 1660,
+            "buckets": 2,
+            "triangles": 18534,
+            "materials": 15,
+            "textures": 7,
+            "records": 26,
+            "errors": 0,
+            "hazards": 1
+          },
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "trap-red-cistern",
+          "name": "Guide Trap L1: The Red Cistern \u2014 Active Lava-Sump Pond",
+          "summary": "Decoy pyroduct trap (+4,890 m) descending into a blind collapse amphitheatre over a churning 1,150 degC basaltic-andesite lava lake: paper-thin pahoehoe blister crust cracking red underfoot, counterweighted drop-portcullis, abandoned strongboxes, and the guide's escape ledge.",
+          "source_page": "biomes/twins/dist/twins-lavasump.html",
+          "world_path": "res://data/biome-testbed/twins/trap-red-cistern/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/trap-red-cistern/far_terrain.json",
+          "ready": true,
+          "box": [
+            -276,
+            -276,
+            244,
+            244
+          ],
+          "hero_view": {
+            "name": "The Red Cistern from the rim",
+            "pos": [
+              81.76,
+              4971.07,
+              73.59
+            ],
+            "target": [
+              0,
+              4890,
+              0
+            ],
+            "agl": 14,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Red Cistern from the rim",
+              "pos": [
+                81.76,
+                4971.07,
+                73.59
+              ],
+              "target": [
+                0,
+                4890,
+                0
+              ],
+              "agl": 14,
+              "wet": false
+            },
+            {
+              "name": "The blister crust",
+              "pos": [
+                -48.39,
+                4894.57,
+                -44.89
+              ],
+              "target": [
+                -41.33,
+                4890,
+                -18.36
+              ],
+              "agl": 1.6,
+              "wet": false
+            },
+            {
+              "name": "Strongboxes on the rim",
+              "pos": [
+                -120.04,
+                4959.37,
+                -31.51
+              ],
+              "target": [
+                -115.2,
+                4957.89,
+                -30.24
+              ],
+              "agl": 1.6,
+              "wet": false
+            },
+            {
+              "name": "The NW Twin",
+              "pos": [
+                222.99,
+                4972.06,
+                200.69
+              ],
+              "target": [
+                -8000,
+                6480,
+                -14000
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.06,
+          "landform": "basalt",
+          "stats": {
+            "items": 46,
+            "instances": 829,
+            "buckets": 53,
+            "triangles": 22040,
+            "materials": 104,
+            "textures": 3,
+            "records": 23,
+            "errors": 0,
+            "hazards": 6
+          },
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "route-a-choke-portal",
+          "name": "Route A Stop 1: Vale Portal & 3.5 m Choke-Gauge",
+          "summary": "Dark-Tube Road entrance (+4,240 m): 190 m collapsed basalt trench ramping down into Tube A2, suspended bronze 3.50x3.20 m pack-clearance choke gauge, juniper rockfall timber gallery, cliff-cut passing bay, and Strongbow basalt-mule trains entering the warm +13 degC bore.",
+          "source_page": "biomes/twins/dist/twins.html",
+          "world_path": "res://data/biome-testbed/twins/route-a-choke-portal/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-a-choke-portal/far_terrain.json",
+          "ready": true,
+          "box": [
+            1220,
+            -996,
+            1740,
+            -476
+          ],
+          "hero_view": {
+            "name": "The dive-ramp",
+            "pos": [
+              1445.5,
+              4352.27,
+              -790.6
+            ],
+            "target": [
+              1571.23,
+              4341.79,
+              -782.13
+            ],
+            "agl": 2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The dive-ramp",
+              "pos": [
+                1445.5,
+                4352.27,
+                -790.6
+              ],
+              "target": [
+                1571.23,
+                4341.79,
+                -782.13
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.18,
+          "landform": "basalt",
+          "stats": {
+            "items": 20,
+            "instances": 4420,
+            "buckets": 37,
+            "triangles": 19824,
+            "materials": 211,
+            "textures": 5,
+            "records": 16,
+            "errors": 0
+          },
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "route-a-first-breath",
+          "name": "Route A Stop 2: First Skylight Break & Three-Breaths Sprint",
+          "summary": "Collapsed lava-tube skylight shaft (+4,240 m): bolted juniper cribbing & iron breakdown ladder climbing out of warm +13 degC Tube A1 into the howling obsidian boulder-field sprint, low corbelled Three-Breaths windbreak bothy, fumarole-fern rim wreath, and sprinting yak trains.",
+          "source_page": "biomes/twins/dist/twins.html",
+          "world_path": "res://data/biome-testbed/twins/route-a-first-breath/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-a-first-breath/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1792,
+            472,
+            -1232,
+            1032
+          ],
+          "hero_view": {
+            "name": "The First Skylight Break",
+            "pos": [
+              -1585.77,
+              4327.53,
+              815
+            ],
+            "target": [
+              -1563.04,
+              4281.84,
+              780.6
+            ],
+            "agl": 22,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The First Skylight Break",
+              "pos": [
+                -1585.77,
+                4327.53,
+                815
+              ],
+              "target": [
+                -1563.04,
+                4281.84,
+                780.6
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "The First Breath",
+              "pos": [
+                -1528.66,
+                4303.11,
+                759.2
+              ],
+              "target": [
+                -1347.7,
+                4294.74,
+                675.03
+              ],
+              "agl": 1.7,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.2,
+          "landform": "basalt",
+          "stats": {
+            "items": 18,
+            "instances": 6099,
+            "buckets": 37,
+            "triangles": 36256,
+            "materials": 211,
+            "textures": 5,
+            "records": 18,
+            "errors": 0
+          },
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "route-a-tally-hall",
+          "name": "Route A Stop 3: Hall of the Tally-Marks & Drip Cistern",
+          "summary": "Overnight subterranean vault inside Tube A1 (+13 degC) and Route A's Split-Tally pay point: 18 m titanium-basalt pyroduct with glazed lavacicles, golden/teal cave-lichens, drip-fed basalt cistern etched with 1,000 years of caravan tallies, torch brackets, and resting Two-Horns bivouacs.",
+          "source_page": "biomes/twins/dist/twins.html",
+          "world_path": "res://data/biome-testbed/twins/route-a-tally-hall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-a-tally-hall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1940,
+            652,
+            -1420,
+            1172
+          ],
+          "hero_view": {
+            "name": "The First Skylight Break",
+            "pos": [
+              -1585.77,
+              4327.53,
+              815
+            ],
+            "target": [
+              -1563.04,
+              4281.84,
+              780.6
+            ],
+            "agl": 22,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The First Skylight Break",
+              "pos": [
+                -1585.77,
+                4327.53,
+                815
+              ],
+              "target": [
+                -1563.04,
+                4281.84,
+                780.6
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "The First Breath",
+              "pos": [
+                -1528.66,
+                4303.11,
+                759.2
+              ],
+              "target": [
+                -1347.7,
+                4294.74,
+                675.03
+              ],
+              "agl": 1.7,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.12,
+          "landform": "basalt",
+          "stats": {
+            "items": 18,
+            "instances": 4240,
+            "buckets": 67,
+            "triangles": 58501,
+            "materials": 211,
+            "textures": 5,
+            "records": 24,
+            "errors": 0
+          },
+          "outcrop_density": 0.12
+        },
+        {
+          "id": "route-a-north-arch",
+          "name": "Route A Stop 4: 18 m North Basalt Arch & Stair Fan Exit",
+          "summary": "Northern daylight mouth of the Dark-Tube Road (+3,690 m) bursting through a 45 m columnar titanium-basalt scarp onto the Catch-facing talus ramp: 18 m hexagonal organ-pipe arch, cantilevered passing-bay gong, rockfall shed, and pack-yaks emerging toward Stair.",
+          "source_page": "biomes/twins/dist/twins-catchlookout.html",
+          "world_path": "res://data/biome-testbed/twins/route-a-north-arch/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-a-north-arch/far_terrain.json",
+          "ready": true,
+          "box": [
+            172,
+            -228,
+            692,
+            292
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              494.2,
+              3669.3,
+              61
+            ],
+            "target": [
+              456,
+              3674.2,
+              32
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                494.2,
+                3669.3,
+                61
+              ],
+              "target": [
+                456,
+                3674.2,
+                32
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The Catch from the lookout",
+              "pos": [
+                324.81,
+                3676.67,
+                -202.86
+              ],
+              "target": [
+                11718.79,
+                2789.9,
+                -8226.17
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The lookout cairn",
+              "pos": [
+                318.47,
+                3676.87,
+                -194.74
+              ],
+              "target": [
+                329.41,
+                3676.46,
+                -204.81
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Route B down the breach",
+              "pos": [
+                394.73,
+                3676.49,
+                60.76
+              ],
+              "target": [
+                669.54,
+                3643.04,
+                -34.01
+              ],
+              "agl": 1.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.14,
+          "understory_density": 0.26,
+          "landform": "basalt",
+          "stats": {
+            "items": 32,
+            "instances": 3674,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 13,
+            "textures": 6,
+            "records": 15,
+            "errors": 0
+          },
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "route-b-sinter-gate",
+          "name": "Route B Stop 1: Sinter-Gate Toll Compound & Heated Corrals",
+          "summary": "South-west gateway of the Steaming-Stone Dash (+3,777 m, 1.00 atm, +15 degC oasis) where the first 4% half of the Split Tally falls due: travertine toll arch & drop-boom, sinter-block weighbridge rig, geothermally heated stone corrals, 4 m dwarf Xanadu agate-pines, and high-frame wagons.",
+          "source_page": "biomes/twins/dist/twins-catchlookout.html",
+          "world_path": "res://data/biome-testbed/twins/route-b-sinter-gate/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-b-sinter-gate/far_terrain.json",
+          "ready": true,
+          "box": [
+            -436,
+            -284,
+            84,
+            236
+          ],
+          "hero_view": {
+            "name": "The Lookout Spring",
+            "pos": [
+              -43.81,
+              3685.75,
+              55.5
+            ],
+            "target": [
+              -19.81,
+              3682.59,
+              30.12
+            ],
+            "agl": 2.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Lookout Spring",
+              "pos": [
+                -43.81,
+                3685.75,
+                55.5
+              ],
+              "target": [
+                -19.81,
+                3682.59,
+                30.12
+              ],
+              "agl": 2.4,
+              "wet": false
+            },
+            {
+              "name": "Dwarf agate-pines",
+              "pos": [
+                -223.55,
+                3687.89,
+                -58.85
+              ],
+              "target": [
+                -223.52,
+                3688.14,
+                -66.47
+              ],
+              "agl": 1.6,
+              "wet": false
+            },
+            {
+              "name": "Night at the spring",
+              "pos": [
+                -66.15,
+                3687.1,
+                125.79
+              ],
+              "target": [
+                -19.81,
+                3683.59,
+                30.12
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.34,
+          "understory_density": 0.48,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 70,
+            "instances": 47484,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 13,
+            "textures": 6,
+            "records": 27,
+            "errors": 0,
+            "hazards": 4
+          },
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "route-b-mud-kettle",
+          "name": "Route B Stop 2: Mud-Kettle Hollow & Scald-Plank Laundry",
+          "summary": "First night's thermal maar hollow (+4,327 m, 0.93 atm, +12 degC oasis): plopping 78 degC grey-rose kaolinite mud pots, driven-post timber duckboards over fragile scald crust, stacked-slab laundry bathhouse, half-swallowed wagon bones, warm sand-rolling beds, and 2 m dwarf pocket-hearths.",
+          "source_page": "biomes/twins/dist/twins-brazier.html",
+          "world_path": "res://data/biome-testbed/twins/route-b-mud-kettle/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-b-mud-kettle/far_terrain.json",
+          "ready": true,
+          "box": [
+            -36,
+            -44,
+            484,
+            476
+          ],
+          "hero_view": {
+            "name": "Fissure Vent NW from the oasis",
+            "pos": [
+              229.9,
+              4680.82,
+              226.16
+            ],
+            "target": [
+              -18000,
+              5152.97,
+              -14000
+            ],
+            "agl": 2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Chatterer (a spouter)",
+              "pos": [
+                119.06,
+                4679.16,
+                101.12
+              ],
+              "target": [
+                122.8,
+                4680.47,
+                86.35
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The Horn-Spout's cone",
+              "pos": [
+                -23.5,
+                4678.07,
+                -10.42
+              ],
+              "target": [
+                -13.78,
+                4679.3,
+                -23.13
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The mud pots",
+              "pos": [
+                208.87,
+                4680.3,
+                228.96
+              ],
+              "target": [
+                218.31,
+                4678.17,
+                224.85
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The Shrine of the Split Horn",
+              "pos": [
+                60.89,
+                4678.32,
+                -30.23
+              ],
+              "target": [
+                66.35,
+                4678.68,
+                -37.38
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Fissure Vent NW from the oasis",
+              "pos": [
+                229.9,
+                4680.82,
+                226.16
+              ],
+              "target": [
+                -18000,
+                5152.97,
+                -14000
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.38,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 67,
+            "instances": 42287,
+            "buckets": 3,
+            "triangles": 864,
+            "materials": 26,
+            "textures": 7,
+            "records": 145,
+            "errors": 0,
+            "hazards": 10
+          },
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "route-b-brazier",
+          "name": "Route B Stop 3: The Brazier & Shrine of the Split Horn",
+          "summary": "Highest mid-pass geothermal crossroads (+4,680 m, 0.89 atm, +14 degC in -7 degC freeze) where the guide's second coin falls due: steaming El Tatio geyser cones, orange/black cyanobacterial mats, bobby-sock sedge turf, velvet-black pocket-hearth parasols over felt yurts, and the split-horn basalt shrine.",
+          "source_page": "biomes/twins/dist/twins-brazier.html",
+          "world_path": "res://data/biome-testbed/twins/route-b-brazier/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-b-brazier/far_terrain.json",
+          "ready": true,
+          "box": [
+            -296,
+            -264,
+            264,
+            296
+          ],
+          "hero_view": {
+            "name": "The Brazier's Eye",
+            "pos": [
+              -121.23,
+              4678.69,
+              -48.9
+            ],
+            "target": [
+              -103.83,
+              4676.5,
+              -61.77
+            ],
+            "agl": 2.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Brazier's Eye",
+              "pos": [
+                -121.23,
+                4678.69,
+                -48.9
+              ],
+              "target": [
+                -103.83,
+                4676.5,
+                -61.77
+              ],
+              "agl": 2.2,
+              "wet": false
+            },
+            {
+              "name": "The Chatterer (a spouter)",
+              "pos": [
+                119.06,
+                4679.16,
+                101.12
+              ],
+              "target": [
+                122.8,
+                4680.47,
+                86.35
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The Horn-Spout's cone",
+              "pos": [
+                -23.5,
+                4678.07,
+                -10.42
+              ],
+              "target": [
+                -13.78,
+                4679.3,
+                -23.13
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The mats down the runoff",
+              "pos": [
+                -192.09,
+                4677.89,
+                63.34
+              ],
+              "target": [
+                -138.64,
+                4676.09,
+                -16.64
+              ],
+              "agl": 1.71,
+              "wet": false
+            },
+            {
+              "name": "The mud pots",
+              "pos": [
+                208.87,
+                4680.3,
+                228.96
+              ],
+              "target": [
+                218.31,
+                4678.17,
+                224.85
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "Pocket-hearths over the sedge",
+              "pos": [
+                -107.09,
+                4677.92,
+                52.32
+              ],
+              "target": [
+                -104.39,
+                4678.34,
+                58.78
+              ],
+              "agl": 1.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.32,
+          "understory_density": 0.44,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 82,
+            "instances": 87359,
+            "buckets": 3,
+            "triangles": 864,
+            "materials": 26,
+            "textures": 7,
+            "records": 294,
+            "errors": 0,
+            "hazards": 13
+          },
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "route-b-brimstone-tarn",
+          "name": "Route B Stop 4: Brimstone-Tarn & Crystalline Sulfur Stage",
+          "summary": "North-east shoulder thermal tarn (+4,418 m, 0.92 atm, +13 degC oasis): 38 degC milky-turquoise colloidal-sulfur tarn rimmed by bright yellow brimstone needles and borate crusts, stilted clean-water drawing stage, cut sulfur block stacks & barrows, and Fissure-Ibex licking salts.",
+          "source_page": "biomes/twins/dist/twins-brazier.html",
+          "world_path": "res://data/biome-testbed/twins/route-b-brimstone-tarn/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-b-brimstone-tarn/far_terrain.json",
+          "ready": true,
+          "box": [
+            -476,
+            -436,
+            44,
+            84
+          ],
+          "hero_view": {
+            "name": "The Brazier's Eye",
+            "pos": [
+              -121.23,
+              4678.69,
+              -48.9
+            ],
+            "target": [
+              -103.83,
+              4676.5,
+              -61.77
+            ],
+            "agl": 2.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Brazier's Eye",
+              "pos": [
+                -121.23,
+                4678.69,
+                -48.9
+              ],
+              "target": [
+                -103.83,
+                4676.5,
+                -61.77
+              ],
+              "agl": 2.2,
+              "wet": false
+            },
+            {
+              "name": "The Horn-Spout's cone",
+              "pos": [
+                -23.5,
+                4678.07,
+                -10.42
+              ],
+              "target": [
+                -13.78,
+                4679.3,
+                -23.13
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The mats down the runoff",
+              "pos": [
+                -192.09,
+                4677.89,
+                63.34
+              ],
+              "target": [
+                -138.64,
+                4676.09,
+                -16.64
+              ],
+              "agl": 1.71,
+              "wet": false
+            },
+            {
+              "name": "Pocket-hearths over the sedge",
+              "pos": [
+                -107.09,
+                4677.92,
+                52.32
+              ],
+              "target": [
+                -104.39,
+                4678.34,
+                58.78
+              ],
+              "agl": 1.6,
+              "wet": false
+            },
+            {
+              "name": "Night: the pocket-hearths open",
+              "pos": [
+                -107.09,
+                4677.92,
+                52.32
+              ],
+              "target": [
+                -104.39,
+                4678.34,
+                58.78
+              ],
+              "agl": 1.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.34,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 69,
+            "instances": 48102,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 26,
+            "textures": 7,
+            "records": 174,
+            "errors": 0,
+            "hazards": 8
+          },
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "route-b-catch-lookout",
+          "name": "Route B Stop 5: Catch-Lookout Spring & Eye-Wash Terraces",
+          "summary": "North-east descent ledge above Stair (+3,690 m, 1.01 atm, +17 degC oasis): eight cascading 70 degC alkaline-travertine soaking & eye-wash basins with stone troughs and fluttering rag-lines, wind-flagged dwarf agate-pines, sulfur-capped lip cairn, and outbound alkali-goggled caravans.",
+          "source_page": "biomes/twins/dist/twins-catchlookout.html",
+          "world_path": "res://data/biome-testbed/twins/route-b-catch-lookout/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/route-b-catch-lookout/far_terrain.json",
+          "ready": true,
+          "box": [
+            -200,
+            -384,
+            440,
+            256
+          ],
+          "hero_view": {
+            "name": "The soaking basins",
+            "pos": [
+              135.83,
+              3681.76,
+              -35.71
+            ],
+            "target": [
+              36.84,
+              3681.63,
+              12.61
+            ],
+            "agl": 2.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Lookout Spring",
+              "pos": [
+                -43.81,
+                3685.75,
+                55.5
+              ],
+              "target": [
+                -19.81,
+                3682.59,
+                30.12
+              ],
+              "agl": 2.4,
+              "wet": false
+            },
+            {
+              "name": "The soaking basins",
+              "pos": [
+                135.83,
+                3681.76,
+                -35.71
+              ],
+              "target": [
+                36.84,
+                3681.63,
+                12.61
+              ],
+              "agl": 2.2,
+              "wet": false
+            },
+            {
+              "name": "The Catch from the lookout",
+              "pos": [
+                324.81,
+                3676.67,
+                -202.86
+              ],
+              "target": [
+                11718.79,
+                2789.9,
+                -8226.17
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The lookout cairn",
+              "pos": [
+                318.47,
+                3676.87,
+                -194.74
+              ],
+              "target": [
+                329.41,
+                3676.46,
+                -204.81
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Route B down the breach",
+              "pos": [
+                394.73,
+                3676.49,
+                60.76
+              ],
+              "target": [
+                669.54,
+                3643.04,
+                -34.01
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "Night at the spring",
+              "pos": [
+                -66.15,
+                3687.1,
+                125.79
+              ],
+              "target": [
+                -19.81,
+                3683.59,
+                30.12
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.3,
+          "understory_density": 0.46,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 77,
+            "instances": 36265,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 13,
+            "textures": 6,
+            "records": 30,
+            "errors": 0,
+            "hazards": 4
+          },
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "erebus-rime-twin",
+          "name": "The Rime Twin \u2014 Erebus Fumarolic Ice Towers & Steam Caves",
+          "summary": "Glaciated SE Twin summit caldera (+5,420-5,880 m, 0.81 atm, -18 degC): 6-12 m hollow Mount Erebus fumarolic rime-ice chimneys venting volcanic steam, blue-lit subglacial steam caves at the upper mouth of Tube 10, and 86 degC boiling snow-slush cauldrons.",
+          "source_page": "biomes/twins/dist/twins-erebustwin.html",
+          "world_path": "res://data/biome-testbed/twins/erebus-rime-twin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/twins/erebus-rime-twin/far_terrain.json",
+          "ready": true,
+          "box": [
+            -156,
+            -532,
+            604,
+            228
+          ],
+          "hero_view": {
+            "name": "The inner vent",
+            "pos": [
+              198,
+              5396.41,
+              -188
+            ],
+            "target": [
+              320,
+              5345.5,
+              -200
+            ],
+            "agl": 2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Inside a steam cave",
+              "pos": [
+                82.89,
+                5394.73,
+                -437.58
+              ],
+              "target": [
+                93.28,
+                5396.39,
+                -426.22
+              ],
+              "agl": 1.72,
+              "wet": false
+            },
+            {
+              "name": "A steam cave's mouth",
+              "pos": [
+                104.07,
+                5394.62,
+                -414.41
+              ],
+              "target": [
+                86.58,
+                5396.02,
+                -433.55
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "A slush cauldron",
+              "pos": [
+                302.49,
+                5395.33,
+                -411.43
+              ],
+              "target": [
+                302.68,
+                5393.79,
+                -427.98
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The inner vent",
+              "pos": [
+                198,
+                5396.41,
+                -188
+              ],
+              "target": [
+                320,
+                5345.5,
+                -200
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.06,
+          "landform": "basalt",
+          "stats": {
+            "items": 34,
+            "instances": 30303,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 14,
+            "textures": 4,
+            "records": 79,
+            "errors": 0,
+            "hazards": 53
+          },
+          "outcrop_density": 0.2
         }
       ]
     },

@@ -265,7 +265,12 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 		# South-Rim Black Barrens / 7.5 km Outer Wall Crossing & Winter Hearth Field use bespoke alien beacons (`rr_rim_flora.gd`), never generic Earth pines!
 		return
 	var lb_active := (bid_c == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
-	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley" or rr_active or lb_active
+	var ct_active := (bid_c == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0")
+	var tw_active := (bid_c == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0")
+	var bc_active := (bid_c in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0")
+	if tw_active or (ct_active and sid_c in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active and bid_c == "bowl-sedesert" and sid_c in ["bowl", "jabal-solta"]):
+		return
+	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley" or rr_active or lb_active or ct_active or bc_active
 	var is_xa_ranges := (bid_c == "xanadu" and sid_c == "ranges")
 	var core_bx: Vector4 = sampler.get("core_box")
 	var station_ctr := Vector2(0.5 * (core_bx.x + core_bx.z), 0.5 * (core_bx.y + core_bx.w))
@@ -553,11 +558,16 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 		dens = 0.0
 	var rr_active_u := (bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	var lb_active_u := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
+	var ct_active_u := (bid == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0")
+	var tw_active_u := (bid == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0")
+	var bc_active_u := (bid in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0")
+	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta"]):
+		dens = 0.0
 	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley, riftrim, labyrinth), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
 		dens *= 0.34
-	elif bid in ["opalvalley", "firebliss"] or rr_active_u or lb_active_u:
-		dens *= 0.28
+	elif bid in ["opalvalley", "firebliss"] or rr_active_u or lb_active_u or ct_active_u or bc_active_u:
+		dens *= 0.24
 	var ox := floorf(cam_pos.x / 16.0) * 16.0
 	var oy := floorf(cam_pos.y / 16.0) * 16.0
 	var oz := floorf(cam_pos.z / 16.0) * 16.0
@@ -576,7 +586,7 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 1151) - 0.5) * 0.88) * u_step
 			if (wx - cam_pos.x) * (wx - cam_pos.x) + (wz - cam_pos.z) * (wz - cam_pos.z) > ur2:
 				continue
-			if (bid == "opalvalley" or rr_active_u or lb_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
+			if (bid == "opalvalley" or rr_active_u or lb_active_u or ct_active_u or bc_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
 				continue
 			var gh: float = float(smp.call("terrain_h", wx, wz))
 			var wh: float = float(smp.call("water_h", wx, wz))

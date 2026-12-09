@@ -545,7 +545,19 @@ static func apply(mat: ShaderMaterial, w: KWater, spacing := 2.0) -> void:
 
 
 static func _lin(hex) -> Vector3:
-	var c := Color(str(hex))   # the hex as written: no conversion (linear already)
+	if hex is Color:
+		return Vector3((hex as Color).r, (hex as Color).g, (hex as Color).b)
+	if hex is Array and (hex as Array).size() >= 3:
+		return Vector3(float(hex[0]), float(hex[1]), float(hex[2]))
+	if hex is int or hex is float:
+		var iv := int(hex)
+		if iv > 255:
+			return Vector3(float((iv >> 16) & 0xff) / 255.0, float((iv >> 8) & 0xff) / 255.0, float(iv & 0xff) / 255.0)
+		return Vector3(0.08, 0.24, 0.28)
+	var s := str(hex).strip_edges()
+	if s == "" or s.is_valid_float():
+		return Vector3(0.08, 0.24, 0.28)
+	var c := Color.from_string(s, Color(0.08, 0.24, 0.28))
 	return Vector3(c.r, c.g, c.b)
 
 

@@ -14,7 +14,7 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 const REQUIRED_BIOMES := [
 	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
 	"firebliss", "galvanic", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong", "opalvalley",
-	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
+	"rift", "riftrim", "seouterwall", "stalker-gate", "twins", "xanadu",
 ]
 
 var fails := 0
@@ -517,7 +517,107 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(ls.get("fauna_total", 0)), str(f_by_sp), int(ls.get("two_snout_vignettes", 0)), lb_emissive,
 			])
 
-	# 6. Smoke-load default station of every remaining biome to guarantee 21/21 load with zero errors
+	# 5i. Catch Oases & Crossing Stops (9 microstations): compounds, 5-stage flora, live caravans, fauna, 0 visible Stalkers & 0 fog emission
+	for ct_sid: String in ["kolli", "arfwai", "stair", "bitta", "lasso", "salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]:
+		var ok_ct := bool(tb.call("load_station", "catch", ct_sid))
+		var ct_p: Node3D = tb.get("ct_station_pass")
+		var cs: Dictionary = ct_p.get("last_stats") if ct_p != null else {}
+		var cstg: Dictionary = cs.get("stages", {})
+		var all5_ct := (
+			int(cstg.get("seedling", 0)) > 0
+			and int(cstg.get("sapling", 0)) > 0
+			and int(cstg.get("juvenile", 0)) > 0
+			and int(cstg.get("mature", 0)) > 0
+			and int(cstg.get("veteran", 0)) > 0
+		)
+		var wr_ct: Node3D = tb.get("world_root")
+		var vis_stalkers := _count_visible_stalker_nodes(wr_ct) + _count_visible_stalker_nodes(ct_p)
+		var sky_ct: Node3D = tb.get("sky")
+		var env_ct: Environment = sky_ct.get("env") if sky_ct != null else null
+		var ct_fog_ok := env_ct == null or env_ct.volumetric_fog_emission_energy == 0.0
+		ok("catch/%s populates bespoke oasis/stop compounds, 5-stage flora, caravans, fauna, 0 visible Stalkers & 0 fog glow" % ct_sid,
+			ok_ct
+			and int(cs.get("compounds_placed", 0)) >= 1
+			and int(cs.get("caravan_rigs", 0)) >= 3
+			and int(cs.get("fauna_total", 0)) >= 2
+			and all5_ct
+			and vis_stalkers == 0
+			and ct_fog_ok,
+			"compounds=%d, caravans=%d, fauna=%d, stages=%s, vis_stalkers=%d" % [
+				int(cs.get("compounds_placed", 0)), int(cs.get("caravan_rigs", 0)),
+				int(cs.get("fauna_total", 0)), str(cstg), vis_stalkers
+			])
+
+	# 5j. Twins / Two Horns Guide-Path Stops & Traps (12 microstations)
+	for tw_sid: String in [
+		"route-a-choke-portal", "route-a-first-breath", "route-a-tally-hall", "route-a-north-arch",
+		"route-b-sinter-gate", "route-b-mud-kettle", "route-b-brazier", "route-b-brimstone-tarn", "route-b-catch-lookout",
+		"trap-red-cistern", "trap-shroud-vale", "erebus-rime-twin",
+	]:
+		var ok_tw := bool(tb.call("load_station", "twins", tw_sid))
+		var tw_p: Node3D = tb.get("twins_station_pass") if tb.get("twins_station_pass") != null else tb.get("tw_station_pass")
+		var ts: Dictionary = tw_p.get("last_stats") if tw_p != null else {}
+		var tstg: Dictionary = ts.get("stages", {})
+		var expect_flora := not (tw_sid in ["route-a-tally-hall", "trap-red-cistern", "trap-shroud-vale"])
+		var all5_tw := (not expect_flora) or (
+			int(tstg.get("seedling", 0)) > 0
+			and int(tstg.get("sapling", 0)) > 0
+			and int(tstg.get("juvenile", 0)) > 0
+			and int(tstg.get("mature", 0)) > 0
+			and int(tstg.get("veteran", 0)) > 0
+		)
+		var erebus_ok := (tw_sid != "erebus-rime-twin") or int(ts.get("erebus_chimneys", 0)) >= 10
+		var sky_tw: Node3D = tb.get("sky")
+		var env_tw: Environment = sky_tw.get("env") if sky_tw != null else null
+		var tw_fog_ok := env_tw == null or env_tw.volumetric_fog_emission_energy == 0.0
+		ok("twins/%s populates Two-Horns guide stop/trap setpieces, caravans, fauna, geothermal flora & 0 fog glow" % tw_sid,
+			ok_tw
+			and int(ts.get("compounds_placed", 0)) >= 1
+			and int(ts.get("caravan_rigs", 0)) >= 2
+			and int(ts.get("fauna_total", 0)) >= 1
+			and all5_tw
+			and erebus_ok
+			and tw_fog_ok,
+			"compounds=%d, caravans=%d, fauna=%d, stages=%s, erebus=%d" % [
+				int(ts.get("compounds_placed", 0)), int(ts.get("caravan_rigs", 0)),
+				int(ts.get("fauna_total", 0)), str(tstg), int(ts.get("erebus_chimneys", 0))
+			])
+
+	# 5k. Bowl Desert, Godsgate / Bab al-Hawa & Stalker-Gate Caravan Corridor
+	for bc_pair: Array in [
+		["bowl-sedesert", "bowl"], ["bowl-sedesert", "jabal-solta"], ["bowl-sedesert", "mantis"],
+		["bowl-sedesert", "oasis"], ["bowl-sedesert", "parabola-apron"], ["bowl-sedesert", "steppe"],
+		["seouterwall", "babalhawa"], ["stalker-gate", "defiles"], ["stalker-gate", "vapora"],
+	]:
+		var b_id := str(bc_pair[0])
+		var s_id := str(bc_pair[1])
+		var ok_bc := bool(tb.call("load_station", b_id, s_id))
+		var bc_p: Node3D = tb.get("bc_region_pass")
+		var bs: Dictionary = bc_p.get("last_stats") if bc_p != null else {}
+		var bstg: Dictionary = bs.get("stages", {})
+		var all5_bc := (
+			int(bstg.get("seedling", 0)) > 0
+			and int(bstg.get("sapling", 0)) > 0
+			and int(bstg.get("juvenile", 0)) > 0
+			and int(bstg.get("mature", 0)) > 0
+			and int(bstg.get("veteran", 0)) > 0
+		)
+		var sky_bc: Node3D = tb.get("sky")
+		var env_bc: Environment = sky_bc.get("env") if sky_bc != null else null
+		var bc_fog_ok := env_bc == null or env_bc.volumetric_fog_emission_energy == 0.0
+		ok("%s/%s populates regional compounds, 5-stage flora, live caravans, endemic fauna & 0 fog glow" % [b_id, s_id],
+			ok_bc
+			and int(bs.get("compounds_placed", 0)) >= 2
+			and int(bs.get("caravan_rigs", 0)) >= 3
+			and int(bs.get("fauna_total", 0)) >= 2
+			and all5_bc
+			and bc_fog_ok,
+			"compounds=%d, caravans=%d, fauna=%d, stages=%s" % [
+				int(bs.get("compounds_placed", 0)), int(bs.get("caravan_rigs", 0)),
+				int(bs.get("fauna_total", 0)), str(bstg)
+			])
+
+	# 6. Smoke-load default station of every remaining biome to guarantee 22/22 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):
@@ -571,4 +671,19 @@ static func _count_emissive_materials(n: Node) -> int:
 					cnt += 1
 	for ch: Node in n.get_children():
 		cnt += _count_emissive_materials(ch)
+	return cnt
+
+
+static func _count_visible_stalker_nodes(n: Node) -> int:
+	if n == null:
+		return 0
+	var cnt := 0
+	if n is Node3D and (n as Node3D).visible:
+		var low := String(n.name).to_lower()
+		# `Catch_StalkerAmbushWreckAndHarpoonLine` is an overturned caravan wagon & cable aftermath (no creature mesh);
+		# forbid actual Stalker creature/mech nodes (`st_harpooner`, `st_blade`, `mech.st_`, `stalker_mech`).
+		if low.contains("st_harpoon") or low.contains("st_blade") or low.contains("harpooner") or low.contains("stalker_mech"):
+			cnt += 1
+	for ch: Node in n.get_children():
+		cnt += _count_visible_stalker_nodes(ch)
 	return cnt

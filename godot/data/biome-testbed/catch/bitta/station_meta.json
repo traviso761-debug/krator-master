@@ -1,0 +1,55 @@
+{
+  "biome": "catch",
+  "station": "bitta",
+  "page": "biomes/catch/dist/catch-oasis.html",
+  "box": [
+    -196,
+    484,
+    324,
+    1004
+  ],
+  "hero_view": {
+    "name": "Seeps and the salt crust",
+    "pos": [
+      190,
+      1007.53,
+      700
+    ],
+    "target": [
+      130,
+      987.16,
+      1050
+    ],
+    "agl": 16,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Seeps and the salt crust",
+      "pos": [
+        190,
+        1007.53,
+        700
+      ],
+      "target": [
+        130,
+        987.16,
+        1050
+      ],
+      "agl": 16,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 41,
+    "instances": 26549,
+    "buckets": 3,
+    "triangles": 128094,
+    "materials": 31,
+    "textures": 19,
+    "records": 401,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

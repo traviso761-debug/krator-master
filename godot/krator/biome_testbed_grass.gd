@@ -336,11 +336,15 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		if sid == "mesas":
 			return 2.0 # dry golden feather-grass & wormwood steppe (BSk)
 		return 1.0 if moist > 0.28 else 2.0 # riparian sedge along Graben Lake / Gowd Warra -> golden mammoth-steppe
+	if bid == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		return 3.0 # geothermal bobby-sock sedge & alpine fumarole turf
+	if bid == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		return 1.0 if moist > 0.36 else 2.0 # spring-margin sedge -> dry alkali-steppe bunchgrass
 	if moist > 0.35:
 		return 1.0 # moist sedge
-	if bid in ["xanadu", "oidong", "catch"]:
+	if bid in ["xanadu", "oidong"]:
 		return 0.0 # valley lush
-	if bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godstep"]:
+	if bid in ["bowl-sedesert", "catch", "ebadlands", "eastabyss", "godstep"]:
 		return 2.0 # golden steppe / savanna
 	return 3.0 # alpine / montane turf (highrift, riftrim, seouterwall, stalker-gate, godthrone, godshearth)
 
@@ -380,6 +384,15 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		if sid0 == "gate" and Vector2(wx, wz).length() < 245.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 		if sid0 == "mesas" and Vector2(wx + 685.0, wz - 250.0).length() < 64.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		if sid0 in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		if sid0 in ["route-a-tally-hall", "trap-red-cistern", "trap-shroud-vale", "erebus-rime-twin", "route-a-choke-portal"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "bowl-sedesert" and OS.get_environment("KRATOR_BC_PASS") != "0":
+		if sid0 in ["bowl", "jabal-solta"]:
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'

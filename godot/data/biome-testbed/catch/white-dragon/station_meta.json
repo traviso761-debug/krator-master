@@ -1,0 +1,55 @@
+{
+  "biome": "catch",
+  "station": "white-dragon",
+  "page": "biomes/catch/dist/catch-lake.html",
+  "box": [
+    -1452,
+    -1548,
+    -852,
+    -948
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      -1081.8,
+      360.7,
+      -1187
+    ],
+    "target": [
+      -1120,
+      355.1,
+      -1216
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        -1081.8,
+        360.7,
+        -1187
+      ],
+      "target": [
+        -1120,
+        355.1,
+        -1216
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 16,
+    "instances": 1021,
+    "buckets": 4,
+    "triangles": 176749,
+    "materials": 11,
+    "textures": 6,
+    "records": 41,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

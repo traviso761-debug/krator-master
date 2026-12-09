@@ -1,0 +1,55 @@
+{
+  "biome": "catch",
+  "station": "arfwai",
+  "page": "biomes/catch/dist/catch.html",
+  "box": [
+    -900,
+    -1660,
+    -380,
+    -1140
+  ],
+  "hero_view": {
+    "name": "Tugai at a seep (Euphrates poplars)",
+    "pos": [
+      -625.08,
+      355.69,
+      -1363.51
+    ],
+    "target": [
+      -636.88,
+      359.06,
+      -1386.69
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Tugai at a seep (Euphrates poplars)",
+      "pos": [
+        -625.08,
+        355.69,
+        -1363.51
+      ],
+      "target": [
+        -636.88,
+        359.06,
+        -1386.69
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 18,
+    "instances": 15322,
+    "buckets": 2,
+    "triangles": 74032,
+    "materials": 17,
+    "textures": 4,
+    "records": 226,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

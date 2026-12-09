@@ -1,0 +1,885 @@
+extends Node3D
+## TWINS / TWO HORNS (*DALĪL AL-QARANAYN*) GUIDE-PATH MICROSTATIONS PASS (`godot/catch_twins_bowl/tw_station_look.gd`).
+## Upgrades all 12 walkable Twins microstations into dedicated guide-path stops, subterranean lava-tube halls,
+## geothermal temperature oases, treacherous decoy traps, and Mount Erebus fumarolic ice-chimney summit setpieces:
+##
+##   Route A — The Dark-Tube Road (*Darb al-Anfāq*):
+##     1. `route-a-choke-portal`  (Vale Portal & 3.50 x 3.20 m bronze tell-tale Choke-Gauge into Tube A2)
+##     2. `route-a-first-breath`  (First Skylight Break ladder + Three-Breaths obsidian scree sprint & windbreak bothy)
+##     3. `route-a-tally-hall`    (Subterranean Hall of the Tally-Marks inside Tube A1, drip cistern, noon sun-shaft & bivouac)
+##     4. `route-a-north-arch`    (18 m hexagonal columnar titanium-basalt North Arch & Stair fan switchbacks)
+##
+##   Route B — The Steaming-Stone Dash (*Darb al-Manāwir*):
+##     5. `route-b-sinter-gate`   (Stop 1: Sinter-Gate toll arch, weighbridge, heated corrals & 4 m dwarf agate-pines)
+##     6. `route-b-mud-kettle`    (Stop 2: 78 °C kaolinite mud-pots, driven-post scald duckboards, bathhouse & 2 m pocket-hearths)
+##     7. `route-b-brazier`       (Stop 3: Mid-col Horn-Spout geysers, felt yurts under black pocket-hearth parasols & Split-Horn Shrine)
+##     8. `route-b-brimstone-tarn`(Stop 4: 38 °C milky-turquoise colloidal-sulfur tarn, stilted drawing stage & sulfur stacks)
+##     9. `route-b-catch-lookout` (Stop 5: 8 cascading 70 °C travertine eye-wash/soaking basins & Catch overlook cairn)
+##
+##   Treacherous Decoy Guide Traps & Summit Rime Twin:
+##    10. `trap-red-cistern`      (Trap L1: Decoy tube portcullis court over a 1,150 °C degassing lava pond & abandoned strongboxes)
+##    11. `trap-shroud-vale`      (Trap F1: -34 °C blue-ice katabatic sink, rimed betrayed wagon wrecks & 0.7 m Guide's Needle chimney)
+##    12. `erebus-rime-twin`      (+5,420 m SE Twin glacier, 6-12 m hollow Erebus fumarolic ice chimneys & blue subglacial steam caves)
+
+const CtbFlora := preload("res://catch_twins_bowl/ctb_flora.gd")
+const CtbLiving := preload("res://catch_twins_bowl/ctb_caravans_and_fauna.gd")
+const RfGeo := preload("res://rift/rf_alien_flora.gd")
+const KRand := preload("res://tests/rand/krand.gd")
+
+var _tex_cache := {}
+var _flora_ready := false
+var _flora_protos := {}
+var _flora_by_species := {}
+var _flora_mats := {}
+var _pbr_mats := {}
+var _living: RefCounted = null
+var _tw_root: Node3D = null
+var _active_sampler: RefCounted = null
+var _active_cam: Camera3D = null
+var _active_station := ""
+var last_stats := {}
+
+
+func _ready() -> void:
+	_tw_root = Node3D.new()
+	_tw_root.name = "TwinsTwoHornsGuidePathsPass"
+	add_child(_tw_root)
+	set_process(true)
+
+
+func clear_pass() -> void:
+	_active_sampler = null
+	_active_cam = null
+	_active_station = ""
+	if _living != null:
+		_living.call("clear_all")
+	if _tw_root != null:
+		for ch: Node in _tw_root.get_children():
+			_tw_root.remove_child(ch)
+			ch.queue_free()
+		_tw_root.visible = false
+	var host_p := get_parent()
+	if host_p != null:
+		var sky_v: Variant = host_p.get("sky")
+		if sky_v is Object and (sky_v as Object).get("env") is Environment:
+			var env := (sky_v as Object).get("env") as Environment
+			env.volumetric_fog_enabled = false
+			env.volumetric_fog_emission = Color.BLACK
+			env.volumetric_fog_emission_energy = 0.0
+			env.fog_aerial_perspective = 0.0
+
+
+func _process(delta: float) -> void:
+	if _tw_root == null or not _tw_root.visible:
+		return
+	var cam_pos := _active_cam.global_position if (_active_cam != null and is_instance_valid(_active_cam)) else Vector3.ZERO
+	if _living != null:
+		_living.call("step", clampf(delta, 0.0, 0.1), _active_sampler, cam_pos)
+	var host_p := get_parent()
+	if host_p != null:
+		var sky_v: Variant = host_p.get("sky")
+		if sky_v is Object and (sky_v as Object).get("hour") != null and (sky_v as Object).get("env") is Environment:
+			var hr := float((sky_v as Object).get("hour"))
+			var night_k := maxf(smoothstep(17.2, 20.2, hr), 1.0 - smoothstep(4.6, 7.4, hr))
+			_sync_twins_env((sky_v as Object).get("env") as Environment, sky_v as Object, _active_station, night_k)
+
+
+func _repo_root() -> String:
+	return ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+
+
+func _tex(abs_path: String, role: String) -> Texture2D:
+	return RfGeo._tex(abs_path, role, _tex_cache)
+
+
+func _ensure_shared_assets() -> void:
+	var repo := _repo_root()
+	var lib_dir := repo + "/core/materials/library/"
+	if not _flora_ready:
+		_flora_ready = true
+		_flora_mats = CtbFlora.dress_materials(_flora_protos, repo, _tex_cache)
+		_pbr_mats["tibasalt"] = CtbLiving._make_pbr(lib_dir + "rock.basalt.titanium", Callable(self, "_tex"), Color(0.56, 0.58, 0.63), 0.78, 0.08, Vector3(0.18, 0.18, 0.18), true)
+		_pbr_mats["obsidian"] = CtbLiving._make_pbr(lib_dir + "stone.obsidian", Callable(self, "_tex"), Color(0.20, 0.21, 0.25), 0.18, 0.12, Vector3(0.35, 0.35, 0.35), true)
+		_pbr_mats["sinter"] = CtbLiving._make_pbr(lib_dir + "ground.sinter", Callable(self, "_tex"), Color(0.92, 0.89, 0.82), 0.76, 0.0, Vector3(0.26, 0.26, 0.26), true)
+		_pbr_mats["sulfur_crust"] = CtbLiving._make_pbr(lib_dir + "ground.sulfur.crust", Callable(self, "_tex"), Color(0.95, 0.88, 0.28), 0.68, 0.0, Vector3(0.42, 0.42, 0.42), true)
+		_pbr_mats["glacier_ice"] = CtbLiving._make_pbr(lib_dir + "ice.glacier", Callable(self, "_tex"), Color(0.76, 0.90, 0.98), 0.22, 0.04, Vector3(0.24, 0.24, 0.24), true)
+		_pbr_mats["rime_snow"] = CtbLiving._make_pbr(lib_dir + "ground.travertine.white", Callable(self, "_tex"), Color(0.92, 0.96, 1.0), 0.62, 0.0, Vector3(0.35, 0.35, 0.35), true)
+		_pbr_mats["lava_crust"] = CtbLiving._make_pbr(lib_dir + "ground.lava.crust", Callable(self, "_tex"), Color(0.28, 0.24, 0.23), 0.82, 0.04, Vector3(0.22, 0.22, 0.22), true)
+
+		var molten := CtbLiving._make_pbr(lib_dir + "ground.lava.veins", Callable(self, "_tex"), Color(1.0, 0.48, 0.12), 0.45, 0.02, Vector3(0.18, 0.18, 0.18), true)
+		molten.emission_enabled = true
+		molten.emission = Color(1.0, 0.30, 0.04)
+		molten.emission_texture = molten.albedo_texture
+		molten.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		molten.emission_energy_multiplier = 3.4
+		_pbr_mats["molten_lava"] = molten
+
+		var turq_w := StandardMaterial3D.new()
+		turq_w.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		turq_w.albedo_color = Color(0.22, 0.78, 0.76, 0.88)
+		turq_w.roughness = 0.08
+		turq_w.metallic = 0.06
+		_pbr_mats["brimstone_water"] = turq_w
+
+		var cave_ice := StandardMaterial3D.new()
+		cave_ice.albedo_color = Color(0.16, 0.56, 0.88)
+		cave_ice.roughness = 0.16
+		cave_ice.subsurf_scatter_enabled = true
+		cave_ice.subsurf_scatter_strength = 0.65
+		_pbr_mats["blue_cave_ice"] = cave_ice
+
+	if _living == null:
+		_living = CtbLiving.new()
+	_living.call("ensure_materials", lib_dir, Callable(self, "_tex"))
+
+
+func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, cam: Camera3D) -> Dictionary:
+	clear_pass()
+	if world_root == null or sampler == null:
+		return {}
+	_ensure_shared_assets()
+	_tw_root.visible = true
+	_active_sampler = sampler
+	_active_cam = cam
+	_active_station = station_id
+
+	var stats := {
+		"station": station_id,
+		"buckets_dressed": 0,
+		"compounds_placed": 0,
+		"hero_stations_placed": 0,
+		"cargo_clusters": 0,
+		"caravan_rigs": 0,
+		"erebus_chimneys": 0,
+		"trees_placed": 0,
+		"understory_placed": 0,
+		"stages": {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0},
+		"fauna_total": 0,
+		"fauna_species": 0,
+	}
+
+	_dress_twins_world(station_id, world_root, stats)
+	_stage_twins_stop(station_id, sampler, stats)
+	_populate_twins_flora(station_id, sampler, stats)
+	stats["fauna_species"] = (_living.get("species_anchors") as Dictionary).size()
+
+	var host_p := get_parent()
+	if host_p != null:
+		var sky_v: Variant = host_p.get("sky")
+		if sky_v is Object and (sky_v as Object).get("env") is Environment:
+			var hr := float((sky_v as Object).get("hour")) if (sky_v as Object).get("hour") != null else 14.8
+			var nk := maxf(smoothstep(17.2, 20.2, hr), 1.0 - smoothstep(4.6, 7.4, hr))
+			_sync_twins_env((sky_v as Object).get("env") as Environment, sky_v as Object, station_id, nk)
+
+	last_stats = stats
+	return stats
+
+
+# ==============================================================================
+# 1. CURATED HERO CAMERAS & EXTRA POIS FOR ALL 12 TWINS MICROSTATIONS
+# ==============================================================================
+
+static func curated_hero_override(station_id: String, sampler: RefCounted) -> Dictionary:
+	if sampler == null:
+		return {}
+	# Exact interior / amphitheatre overrides for subterranean lava tubes & collapse pits!
+	if station_id == "route-a-tally-hall":
+		return {
+			"eye": Vector3(-1854.0, 4286.6, 1038.0),
+			"target": Vector3(-1892.0, 4283.6, 1080.0),
+		}
+	if station_id == "route-a-choke-portal":
+		return {
+			"eye": Vector3(1532.0, 4342.4, -790.5),
+			"target": Vector3(1562.0, 4338.4, -783.2),
+		}
+	if station_id == "trap-red-cistern":
+		return {
+			"eye": Vector3(-52.0, 4904.5, -46.0),
+			"target": Vector3(4.0, 4888.5, 4.0),
+		}
+
+	var bx: Vector4 = sampler.get("core_box")
+	var cx := 0.5 * (bx.x + bx.z)
+	var cz := 0.5 * (bx.y + bx.w)
+	var ex := cx - 44.0
+	var ez := cz + 44.0
+	var tx := cx
+	var tz := cz
+	var eh := 8.8
+	var th := 3.6
+
+	match station_id:
+		"route-a-first-breath":
+			ex = -1512.0; ez = 738.0; eh = 9.0
+			tx = -1564.0; tz = 782.0; th = 1.5
+		"route-a-north-arch":
+			ex = 434.0; ez = -10.0; eh = 9.2
+			tx = 488.0; tz = 20.0; th = 5.4
+		"route-b-sinter-gate":
+			ex = -218.0; ez = 18.0; eh = 9.2
+			tx = -166.0; tz = -22.0; th = 3.8
+		"route-b-mud-kettle":
+			ex = 176.0; ez = 252.0; eh = 8.6
+			tx = 226.0; tz = 214.0; th = 2.8
+		"route-b-brazier":
+			ex = 6.0; ez = 14.0; eh = 9.4
+			tx = 58.0; tz = -34.0; th = 3.8
+		"route-b-brimstone-tarn":
+			ex = -258.0; ez = -136.0; eh = 8.6
+			tx = -210.0; tz = -174.0; th = 2.4
+		"route-b-catch-lookout":
+			ex = -38.0; ez = 30.0; eh = 9.5
+			tx = 24.0; tz = -22.0; th = 2.8
+		"trap-shroud-vale":
+			ex = -792.0; ez = -1812.0; eh = 9.2
+			tx = -716.0; tz = -1874.0; th = 3.2
+		"erebus-rime-twin":
+			ex = 122.0; ez = -86.0; eh = 10.2
+			tx = 196.0; tz = -154.0; th = 5.2
+
+	ex = clampf(ex, bx.x + 18.0, bx.z - 18.0)
+	ez = clampf(ez, bx.y + 18.0, bx.w - 18.0)
+	tx = clampf(tx, bx.x + 14.0, bx.z - 14.0)
+	tz = clampf(tz, bx.y + 14.0, bx.w - 14.0)
+	var eg := maxf(float(sampler.call("terrain_h", ex, ez)), float(sampler.call("water_h", ex, ez)))
+	var tg := maxf(float(sampler.call("terrain_h", tx, tz)), float(sampler.call("water_h", tx, tz)))
+	return {"eye": Vector3(ex, eg + eh, ez), "target": Vector3(tx, tg + th, tz)}
+
+
+static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array:
+	if sampler == null:
+		return []
+	var out: Array = []
+	match station_id:
+		"route-b-catch-lookout":
+			var cy := float(sampler.call("terrain_h", 292.0, -176.0))
+			var cty := float(sampler.call("terrain_h", 326.0, -202.0))
+			out.append({
+				"label": "Sulfur-Capped Lip Cairn & Catch Basin Vista",
+				"eye": Vector3(292.0, cy + 6.5, -176.0),
+				"target": Vector3(326.0, cty + 2.5, -202.0),
+			})
+		"trap-shroud-vale":
+			var ny := float(sampler.call("terrain_h", -576.0, -1932.0))
+			var nty := float(sampler.call("terrain_h", -532.0, -1956.0))
+			out.append({
+				"label": "Guide's Needle 0.7 m Escape Chimney",
+				"eye": Vector3(-576.0, ny + 6.8, -1932.0),
+				"target": Vector3(-532.0, nty + 4.5, -1956.0),
+			})
+		"route-b-brazier":
+			var gy := float(sampler.call("terrain_h", -48.0, 12.0))
+			var gty := float(sampler.call("terrain_h", -14.0, -23.0))
+			out.append({
+				"label": "Horn-Spout Geyser & Sinter Terraces",
+				"eye": Vector3(-48.0, gy + 6.4, 12.0),
+				"target": Vector3(-14.0, gty + 2.8, -23.0),
+			})
+	return out
+
+
+# ==============================================================================
+# 2. EXPORTED `KCAVERN` / SINTER / SERAC PBR MATERIAL DRESSING
+# ==============================================================================
+
+static func _node_tag(n: Node) -> String:
+	var s := String(n.name).to_lower()
+	if n.has_meta("krator"):
+		var km: Variant = n.get_meta("krator")
+		if km is Dictionary:
+			var d := km as Dictionary
+			s += " " + String(d.get("id", "")).to_lower() + " " + String(d.get("name", "")).to_lower() + " " + String(d.get("kit", "")).to_lower()
+	return s
+
+
+func _dress_twins_world(station_id: String, world_root: Node3D, stats: Dictionary) -> void:
+	for n: Node in world_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			continue
+		var low := _node_tag(mi)
+		if low.contains("serac"):
+			mi.material_override = _pbr_mats["glacier_ice"]
+			stats["buckets_dressed"] = int(stats["buckets_dressed"]) + 1
+		elif low.contains("host_solid"):
+			var has_vcol := (int(mi.mesh.surface_get_format(0)) & Mesh.ARRAY_FORMAT_COLOR) != 0
+			var ref_key := "sinter" if station_id.begins_with("route-b") else "tibasalt"
+			var ref_m := _pbr_mats[ref_key] as StandardMaterial3D
+			if not has_vcol:
+				mi.material_override = ref_m
+			else:
+				var up := StandardMaterial3D.new()
+				up.vertex_color_use_as_albedo = true
+				up.vertex_color_is_srgb = true
+				up.albedo_color = Color(0.95, 0.95, 0.95)
+				var grain_m := _pbr_mats["sinter"] as StandardMaterial3D
+				up.albedo_texture = grain_m.albedo_texture
+				up.roughness = ref_m.roughness
+				up.metallic = ref_m.metallic
+				up.normal_enabled = ref_m.normal_enabled
+				up.normal_texture = ref_m.normal_texture
+				up.normal_scale = 0.82
+				up.roughness_texture = ref_m.roughness_texture
+				up.uv1_triplanar = true
+				up.uv1_world_triplanar = true
+				up.uv1_scale = ref_m.uv1_scale
+				up.cull_mode = BaseMaterial3D.CULL_DISABLED
+				mi.material_override = up
+			stats["buckets_dressed"] = int(stats["buckets_dressed"]) + 1
+
+
+# ==============================================================================
+# 3. BESPOKE STOP & TRAP SETPIECES, CARAVANS, CARGO & ENDEMIC FAUNA
+# ==============================================================================
+
+func _place_sp(root_name: String, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary, exact_y: float = NAN, warm_lamp: bool = false) -> Node3D:
+	var n := _living.call("place_setpiece", _tw_root, sampler, root_name, wx, wz, yaw, exact_y, 1.0, warm_lamp) as Node3D
+	if n != null:
+		stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
+	return n
+
+
+func _place_hs(station_key: String, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary, exact_y: float = NAN) -> void:
+	if _living.call("place_hero_station", _tw_root, sampler, station_key, wx, wz, yaw, exact_y) != null:
+		stats["hero_stations_placed"] = int(stats["hero_stations_placed"]) + 1
+
+
+func _place_cg(keys: Array, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary, exact_y: float = NAN) -> void:
+	if _living.call("place_cargo_cluster", _tw_root, sampler, keys, wx, wz, yaw, exact_y) != null:
+		stats["cargo_clusters"] = int(stats["cargo_clusters"]) + 1
+
+
+func _build_erebus_ice_chimney(wx: float, wz: float, h_m: float, r_base: float, sampler: RefCounted) -> void:
+	var gy := CtbLiving._min_corner_y(sampler, wx, wz, r_base) - 0.35
+	var grp := Node3D.new()
+	grp.name = "ErebusFumarolicIceChimney"
+	grp.position = Vector3(wx, gy, wz)
+	# Tiered fluted rime-ice tower (`6-12 m` tall) with hollow dark steaming fumarole throat!
+	for seg: int in range(3):
+		var frac0 := float(seg) / 3.0
+		var frac1 := float(seg + 1) / 3.0
+		var seg_h := h_m / 3.0 + 0.25
+		var mi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.bottom_radius = lerpf(r_base, r_base * 0.44, frac0)
+		cm.top_radius = lerpf(r_base, r_base * 0.40, frac1)
+		cm.height = seg_h
+		cm.radial_segments = 12
+		mi.mesh = cm
+		mi.material_override = _pbr_mats["glacier_ice" if seg < 2 else "rime_snow"]
+		mi.position = Vector3(0.0, frac0 * h_m + seg_h * 0.48, 0.0)
+		mi.rotation.y = float(seg) * 0.45
+		grp.add_child(mi)
+	var throat := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = r_base * 0.26
+	tm.bottom_radius = r_base * 0.22
+	tm.height = 0.5
+	throat.mesh = tm
+	throat.material_override = _pbr_mats["obsidian"]
+	throat.position = Vector3(0.0, h_m - 0.1, 0.0)
+	grp.add_child(throat)
+	_tw_root.add_child(grp)
+	_living.call("build_steam_or_flame_plume", _tw_root, wx, gy + h_m + 0.2, wz, "steam", 6.2, r_base * 0.72)
+
+
+func _build_subglacial_steam_cave(wx: float, wz: float, yaw_rad: float, sampler: RefCounted) -> void:
+	var gy := CtbLiving._min_corner_y(sampler, wx, wz, 3.6) - 0.25
+	var grp := Node3D.new()
+	grp.name = "BlueSubglacialSteamCave"
+	grp.transform = Transform3D(Basis(Vector3.UP, yaw_rad), Vector3(wx, gy, wz))
+	var arch := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.outer_radius = 4.2
+	tm.inner_radius = 2.4
+	arch.mesh = tm
+	arch.material_override = _pbr_mats["blue_cave_ice"]
+	arch.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	arch.position = Vector3(0.0, 1.8, 0.0)
+	grp.add_child(arch)
+	var bore := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 2.5
+	sm.height = 3.8
+	bore.mesh = sm
+	bore.material_override = _pbr_mats["obsidian"]
+	bore.position = Vector3(0.0, 1.5, -1.2)
+	grp.add_child(bore)
+	_tw_root.add_child(grp)
+	_living.call("build_steam_or_flame_plume", _tw_root, wx, gy + 1.4, wz, "steam", 4.8, 1.3)
+
+
+func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
+	match station_id:
+		"route-a-choke-portal":
+			# Route A Stop 1: Open sunlit Vale collapse trench approaching the 3.50 x 3.20 m bronze Choke-Gauge & dark Tube A2 portal!
+			_place_sp("Twins_ChokeGaugeAndValePortal", 1558.0, -784.2, 1.78, sampler, stats, 4336.6, true)
+			_place_sp("Twins_RockfallTimberGallery", 1516.0, -794.0, -1.36, sampler, stats, 4336.7)
+			_place_sp("Twins_CliffCutPassingBay", 1544.0, -791.5, -1.36, sampler, stats, 4336.7)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 1550.0, -780.5, -0.7, sampler, stats, 4336.8)
+			_place_cg(["tea_chest", "prayer_chest", "talent_coffer", "alkali_keg"], 1552.0, -789.2, -1.36, sampler, stats, 4336.8)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_tube_pack", "xanadu_silk_tea_train", "two_horns_tube_pack"],
+				[Vector2(1516.0, -794.0), Vector2(1540.0, -788.5), Vector2(1560.0, -783.8), Vector2(1588.0, -777.5)],
+				1.05, 10.5, PackedFloat32Array([4336.8, 4336.8, 4336.7, 4337.6]), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 1544.0, -772.0, -0.8, 6.0)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", 1552.0, -786.0, 0.5, 12.0, 4345.0, 3.0)
+			stats["fauna_total"] = 2
+
+		"route-a-first-breath":
+			# Route A Stop 2: First Skylight Break (`SKYL` at [-1565.2, 782.6], y = 4276.8) + Three-Breaths obsidian scree sprint!
+			_place_sp("Twins_SkylightBreakdownLadder", -1565.2, 782.6, 0.72, sampler, stats, 4276.8, true)
+			_place_sp("Twins_ThreeBreathsWindbreakBothy", -1534.0, 754.0, -0.85, sampler, stats)
+			_place_sp("Twins_CliffCutPassingBay", -1546.0, 766.0, 0.75, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -1552.0, 772.0, 0.65, sampler, stats)
+			_place_cg(["tea_chest", "salt_bale", "talent_coffer"], -1530.0, 750.0, -0.8, sampler, stats)
+			_living.call("build_steam_or_flame_plume", _tw_root, -1565.0, 4278.0, 782.6, "steam", 8.5, 2.2)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_tube_pack", "two_horns_sinter_convoy", "two_horns_tube_pack"],
+				[Vector2(-1502.0, 726.0), Vector2(-1524.0, 744.0), Vector2(-1544.0, 762.0), Vector2(-1558.0, 774.0)],
+				1.38, 10.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -1562.0, 780.0, 0.3, 12.0, NAN, 9.0)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "viscacha", -1526.0, 764.0, -0.5, 4.5)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", -1542.0, 732.0, 0.9, 6.5)
+			stats["fauna_total"] = 3
+
+		"route-a-tally-hall":
+			# Route A Stop 3: SUBTERRANEAN Hall of the Tally-Marks inside `Tube A1` (`y = 4281..4288 m` beneath roof `4297.3 m`)!
+			_place_sp("Twins_HallOfTallyMarksVault", -1891.0, 1080.0, 0.82, sampler, stats, 4281.0, true)
+			_place_sp("Twins_HallOfTallyMarksCistern", -1883.0, 1072.0, -0.75, sampler, stats, 4282.2)
+			_place_sp("Twins_RockfallTimberGallery", -1864.0, 1052.0, 0.82, sampler, stats, 4284.8, true)
+			_place_cg(["prayer_chest", "tea_chest", "talent_coffer", "alkali_keg"], -1887.0, 1076.0, 0.8, sampler, stats, 4281.6)
+			# Noon roof-crack sun-shaft & drip feeding the cool basalt cistern!
+			_living.call("build_steam_or_flame_plume", _tw_root, -1895.0, 4296.8, 1084.0, "cave_sun_shaft", 15.5, 2.3)
+			# Warm guide torchlight chain illuminating the KCAVERN lavacicles, golden/teal cave-lichens & 1,000 years of tally strokes
+			for tp: Vector3 in [
+				Vector3(-1856.0, 4288.2, 1042.0),
+				Vector3(-1874.0, 4286.2, 1061.0),
+				Vector3(-1892.0, 4285.4, 1081.0),
+				Vector3(-1910.0, 4288.5, 1096.0),
+			]:
+				var tl := OmniLight3D.new()
+				tl.light_color = Color(1.0, 0.72, 0.36)
+				tl.light_energy = 1.65
+				tl.omni_range = 18.0
+				tl.shadow_enabled = false
+				tl.position = tp
+				_tw_root.add_child(tl)
+			# Subterranean Split-Tally payment handover + sleeping-ledge yak/mule bivouac!
+			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", -1886.0, 1075.0, 0.6, 4281.8)
+			_living.call("spawn_guide_or_drover", _tw_root, sampler, "xanadu_factor", -1884.5, 1076.5, -2.4, 4281.8)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_tube_pack", "two_horns_sinter_convoy", "two_horns_tube_pack"],
+				[Vector2(-1846.0, 1030.0), Vector2(-1868.0, 1054.0), Vector2(-1888.0, 1076.0), Vector2(-1912.0, 1096.0)],
+				0.72, 9.5, PackedFloat32Array([4286.0, 4284.2, 4281.6, 4286.8]), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -1882.0, 1068.0, 0.4, 6.5, 4291.2, 0.5)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -1896.0, 1084.0, -1.1, 5.5, 4291.8, 0.5)
+			stats["fauna_total"] = 2
+
+		"route-a-north-arch":
+			# Route A Stop 4: 18 m hexagonal columnar titanium-basalt North Arch (`[496, 18]`) & Stair switchbacks
+			_place_sp("Twins_NorthBasaltArchMouth", 482.0, 18.0, 0.42, sampler, stats, NAN, true)
+			_place_sp("Twins_CliffCutPassingBay", 464.0, 10.0, 0.42, sampler, stats)
+			_place_sp("Twins_RockfallTimberGallery", 474.0, 14.5, 0.42, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 452.0, 4.0, -0.85, sampler, stats)
+			_place_cg(["tea_chest", "prayer_chest", "salt_bale"], 468.0, 12.0, 0.42, sampler, stats)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_tube_pack", "xanadu_silk_tea_train", "two_horns_sinter_convoy", "donkey"],
+				[Vector2(506.0, 28.0), Vector2(482.0, 18.0), Vector2(456.0, 6.0), Vector2(428.0, -8.0)],
+				1.18, 11.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 472.0, 38.0, -0.6, 6.5)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "condor", 458.0, 12.0, 0.4, 22.0, NAN, 24.0)
+			stats["fauna_total"] = 2
+
+		"route-b-sinter-gate":
+			# Route B Stop 1: Sinter-Gate Toll Compound, 4% gate weighbridge, heated corrals & 4 m dwarf agate-pines
+			_place_sp("Twins_SinterGateTollCompound", -168.0, -22.0, -0.68, sampler, stats, NAN, true)
+			_place_hs("twins_sinter_weighbridge_rig", -154.0, -14.0, -0.68, sampler, stats)
+			_place_sp("Xanadu_ExpatFactorCompoundGate", -186.0, -34.0, -0.68, sampler, stats, NAN, true)
+			_place_sp("Catch_FourTongueWaterRationBoard", -160.0, -28.0, 0.25, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -146.0, -6.0, -0.45, sampler, stats)
+			_place_cg(["tea_chest", "prayer_chest", "talent_coffer", "alkali_keg"], -162.0, -16.0, -0.6, sampler, stats)
+			for sp_pt: Vector2 in [Vector2(-176.0, -28.0), Vector2(-152.0, -24.0), Vector2(-138.0, -10.0)]:
+				var sy := float(sampler.call("terrain_h", sp_pt.x, sp_pt.y))
+				_living.call("build_steam_or_flame_plume", _tw_root, sp_pt.x, sy + 0.8, sp_pt.y, "steam", 5.4, 1.4)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["yuni_high_wagon", "two_horns_sinter_convoy", "xanadu_heavy_vault"],
+				[Vector2(-228.0, 26.0), Vector2(-192.0, -2.0), Vector2(-158.0, -24.0), Vector2(-122.0, -48.0)],
+				1.15, 14.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", -142.0, -38.0, 0.7, 6.5)
+			_living.call("spawn_cinder_viper", _tw_root, sampler, -158.0, -8.0, 0.5)
+			stats["fauna_total"] = 2
+
+		"route-b-mud-kettle":
+			# Route B Stop 2: 78 °C kaolinite mud-pots, driven-post scald duckboards, slab laundry bathhouse & sunk careless wagon!
+			_place_sp("Twins_MudKettleLaundryHollow", 224.0, 214.0, -0.58, sampler, stats, NAN, true)
+			_place_sp("Twins_MudKettleAndLookoutBasins", 238.0, 224.0, 0.42, sampler, stats)
+			_place_sp("Catch_SaltCrustTimberPlankway", 208.0, 222.0, -0.62, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 198.0, 232.0, 0.35, sampler, stats)
+			# Half-sunk wagon frame warning beside boiling mudpot!
+			var wy_sunk := float(sampler.call("terrain_h", 246.0, 204.0)) - 0.68
+			_place_sp("Catch_YardangStormShelterAndWreck", 246.0, 204.0, 0.92, sampler, stats, wy_sunk)
+			_place_cg(["alkali_keg", "tea_chest", "salt_bale"], 218.0, 220.0, -0.5, sampler, stats)
+			for mp: Vector2 in [Vector2(236.0, 222.0), Vector2(244.0, 208.0), Vector2(216.0, 204.0), Vector2(228.0, 232.0)]:
+				var my := float(sampler.call("terrain_h", mp.x, mp.y))
+				_living.call("build_steam_or_flame_plume", _tw_root, mp.x, my + 0.6, mp.y, "steam", 6.2, 1.6)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_sinter_convoy", "two_horns_tube_pack", "yuni_high_wagon"],
+				[Vector2(168.0, 258.0), Vector2(202.0, 232.0), Vector2(234.0, 206.0), Vector2(268.0, 180.0)],
+				1.12, 13.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_cinder_viper", _tw_root, sampler, 212.0, 226.0, -0.4)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "viscacha", 192.0, 218.0, 0.6, 5.0)
+			stats["fauna_total"] = 2
+
+		"route-b-brazier":
+			# Route B Stop 3: Mid-col Horn-Spout geysers, felt yurts under 2.5 m black pocket-hearth parasols & Split-Horn Shrine!
+			_place_sp("Twins_BrazierSplitHornSanctuary", 66.0, -37.0, -0.72, sampler, stats, NAN, true)
+			_place_sp("Frontier_RangersLastCairnAndSillStones", 82.0, -48.0, -0.72, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 54.0, -28.0, 0.35, sampler, stats)
+			# 3 alpine felt yurts pitched under live black pocket-hearth thermal radiator parasols!
+			for yp: Vector2 in [Vector2(38.0, -20.0), Vector2(26.0, -38.0), Vector2(52.0, -52.0)]:
+				_living.call("build_vernacular_structure", _tw_root, sampler, "twins_felt_yurt", yp.x, yp.y, 0.45, 1.0)
+				stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
+			_place_cg(["prayer_chest", "tea_chest", "sulfur_stack", "talent_coffer"], 60.0, -32.0, -0.6, sampler, stats)
+			# Horn-Spout geyser & sinter apron steam plumes
+			for gp: Vector2 in [Vector2(-14.0, -23.0), Vector2(12.0, -12.0), Vector2(46.0, -14.0), Vector2(72.0, -26.0)]:
+				var gy := float(sampler.call("terrain_h", gp.x, gp.y))
+				_living.call("build_steam_or_flame_plume", _tw_root, gp.x, gy + 0.9, gp.y, "steam", 7.8 if gp.x < 0.0 else 5.2, 1.8)
+			# Split-Tally second coin handover vignette at the mid-col Shrine!
+			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", 62.0, -34.0, 0.5)
+			_living.call("spawn_guide_or_drover", _tw_root, sampler, "yuni_merchant", 60.2, -32.4, -2.5)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_sinter_convoy", "yuni_high_wagon", "xanadu_heavy_vault", "two_horns_tube_pack"],
+				[Vector2(-4.0, 22.0), Vector2(28.0, -6.0), Vector2(62.0, -30.0), Vector2(98.0, -58.0)],
+				1.14, 13.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 18.0, -54.0, 0.6, 7.0)
+			_living.call("spawn_cinder_viper", _tw_root, sampler, 48.0, -24.0, -0.8)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", 34.0, -26.0, 0.3, 18.0, NAN, 16.0)
+			stats["fauna_total"] = 3
+
+		"route-b-brimstone-tarn":
+			# Route B Stop 4: 38 °C milky-turquoise colloidal-sulfur tarn, yellow brimstone rim, stilted drawing stage & sulfur stacks
+			var tx0 := -212.0
+			var tz0 := -174.0
+			var ty0 := CtbLiving._min_corner_y(sampler, tx0, tz0, 12.0)
+			var tarn := Node3D.new()
+			tarn.name = "BrimstoneColloidalTarn"
+			tarn.position = Vector3(tx0, ty0, tz0)
+			CtbLiving._add_box(tarn, Vector3(28.0, 0.55, 22.0), Vector3(0.0, 0.12, 0.0), _pbr_mats["sulfur_crust"])
+			CtbLiving._add_box(tarn, Vector3(24.0, 0.20, 18.0), Vector3(0.0, 0.36, 0.0), _pbr_mats["brimstone_water"])
+			_tw_root.add_child(tarn)
+			_place_sp("Twins_BrimstoneTarnSulfurStage", -196.0, -166.0, -0.65, sampler, stats)
+			_place_sp("Twins_ThreeBreathsWindbreakBothy", -182.0, -182.0, -1.15, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -228.0, -162.0, 0.45, sampler, stats)
+			_place_cg(["sulfur_stack", "sulfur_stack", "sulfur_stack", "alkali_keg"], -192.0, -172.0, -0.5, sampler, stats)
+			_living.call("build_steam_or_flame_plume", _tw_root, tx0, ty0 + 0.8, tz0, "sulfur_fume", 5.8, 2.2)
+			_living.call("build_steam_or_flame_plume", _tw_root, tx0 + 8.0, ty0 + 0.8, tz0 - 5.0, "steam", 4.8, 1.5)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["two_horns_sinter_convoy", "two_horns_tube_pack", "donkey"],
+				[Vector2(-264.0, -128.0), Vector2(-232.0, -152.0), Vector2(-196.0, -178.0), Vector2(-162.0, -204.0)],
+				1.12, 12.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", -230.0, -192.0, 0.5, 6.5)
+			_living.call("spawn_cinder_viper", _tw_root, sampler, -188.0, -164.0, 0.7)
+			stats["fauna_total"] = 2
+
+		"route-b-catch-lookout":
+			# Route B Stop 5: 8 cascading 70 °C travertine soaking/eye-wash basins + sulfur-capped Catch overlook lip cairn!
+			_place_sp("Twins_CatchLookoutSpringTerraces", 18.0, -18.0, -0.62, sampler, stats, NAN, true)
+			_place_sp("Twins_MudKettleAndLookoutBasins", 40.0, -34.0, -0.62, sampler, stats)
+			_place_sp("Catch_DomedSabilAndBirka", -2.0, -6.0, 0.35, sampler, stats)
+			_place_sp("Catch_FourTongueWaterRationBoard", 8.0, -24.0, -0.45, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 326.0, -202.0, -0.65, sampler, stats)
+			_place_cg(["tea_chest", "prayer_chest", "alkali_keg", "salt_bale"], 12.0, -12.0, -0.5, sampler, stats)
+			for tp2: Vector2 in [Vector2(16.0, -18.0), Vector2(36.0, -32.0), Vector2(56.0, -46.0)]:
+				var ty2 := float(sampler.call("terrain_h", tp2.x, tp2.y))
+				_living.call("build_steam_or_flame_plume", _tw_root, tp2.x, ty2 + 0.8, tp2.y, "steam", 5.5, 1.5)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _tw_root, sampler,
+				["yuni_high_wagon", "xanadu_camel_caravan", "two_horns_sinter_convoy"],
+				[Vector2(-46.0, 36.0), Vector2(-6.0, 4.0), Vector2(34.0, -26.0), Vector2(78.0, -58.0)],
+				1.18, 13.5, PackedFloat32Array(), "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 52.0, -14.0, -0.9, 6.5)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "condor", 64.0, -42.0, 0.4, 24.0, NAN, 22.0)
+			stats["fauna_total"] = 2
+
+		"trap-red-cistern":
+			# Trap L1: Decoy Tube & Red Cistern — drop-portcullis ambush ledge at (-38, -33, y = 4890.5) above 1,150 °C molten lava pond!
+			_place_sp("Twins_RedCisternAmbushCourt", -38.0, -33.0, 0.78, sampler, stats, 4890.4, true)
+			_place_hs("twins_red_cistern_portcullis_rig", -43.0, -37.5, 0.78, sampler, stats, 4891.2)
+			_place_cg(["talent_coffer", "prayer_chest", "tea_chest", "talent_coffer"], -33.5, -29.5, 0.6, sampler, stats, 4890.1)
+			# 62 x 56 m incandescent 1,150 °C degassing lava pond + blistering dark pahoehoe crust plates across (0, 4888.0, 0)!
+			var lava_grp := Node3D.new()
+			lava_grp.name = "RedCisternMoltenLavaPond"
+			lava_grp.position = Vector3(0.0, 4888.05, 0.0)
+			var lake_mi := MeshInstance3D.new()
+			var lake_cm := CylinderMesh.new()
+			lake_cm.top_radius = 31.0
+			lake_cm.bottom_radius = 31.0
+			lake_cm.height = 0.35
+			lake_cm.radial_segments = 32
+			lake_mi.mesh = lake_cm
+			lake_mi.material_override = _pbr_mats["molten_lava"]
+			lava_grp.add_child(lake_mi)
+			for plate: Array in [[-10.0, -6.0, 7.5, 0.3], [11.0, 8.0, 8.8, 1.1], [-4.0, 14.0, 6.4, 2.0], [15.0, -11.0, 7.0, 0.7], [1.0, -1.0, 5.2, 1.6]]:
+				var pl_mi := MeshInstance3D.new()
+				var pl_cm := CylinderMesh.new()
+				pl_cm.top_radius = float(plate[2])
+				pl_cm.bottom_radius = float(plate[2]) * 1.06
+				pl_cm.height = 0.24
+				pl_cm.radial_segments = 9
+				pl_mi.mesh = pl_cm
+				pl_mi.material_override = _pbr_mats["lava_crust"]
+				pl_mi.position = Vector3(float(plate[0]), 0.14, float(plate[1]))
+				pl_mi.rotation.y = float(plate[3])
+				lava_grp.add_child(pl_mi)
+			_tw_root.add_child(lava_grp)
+			# Radiant 1,150 °C molten lava lake illumination & rising sulfurous fume columns over `[0, 4888.5, 0]`
+			for lp: Vector3 in [Vector3(0.0, 4893.5, 0.0), Vector3(-20.0, 4892.5, -18.0), Vector3(20.0, 4892.5, 18.0)]:
+				var lava_lgt := OmniLight3D.new()
+				lava_lgt.light_color = Color(1.0, 0.36, 0.08)
+				lava_lgt.light_energy = 3.6
+				lava_lgt.omni_range = 72.0
+				lava_lgt.shadow_enabled = false
+				lava_lgt.position = lp
+				_tw_root.add_child(lava_lgt)
+				_living.call("build_steam_or_flame_plume", _tw_root, lp.x, 4888.4, lp.z, "sulfur_fume", 8.5, 2.5)
+			# Lone rogue guide watching from the high lateral basalt escape bench + panicked pack-mule left behind at the gate
+			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", -30.0, -44.0, 0.4, 4893.5)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_halted_caravan", _tw_root, sampler,
+				["two_horns_tube_pack", "donkey"], -36.0, -31.0, 3.6, 0.78, 4890.2, ""
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", -16.0, -14.0, 0.5, 18.0, 4908.0, 2.0)
+			stats["fauna_total"] = 1
+
+		"trap-shroud-vale":
+			# Trap F1: Shroud-Vale Ice-Choke — -34 °C blue-ice katabatic sink, rimed betrayed wagon wrecks & 0.7 m Guide's Needle!
+			_place_sp("Twins_GuidesNeedleRimeSlot", -532.0, -1956.0, -2.25, sampler, stats, NAN, true)
+			var rng_sv := KRand.Stream.new(0x53485256)
+			for wi: int in range(7):
+				var wx_w := -758.0 + float(wi) * 14.5 + (rng_sv.next() - 0.5) * 8.0
+				var wz_w := -1832.0 - float(wi % 3) * 22.0 + (rng_sv.next() - 0.5) * 8.0
+				var wy_w := float(sampler.call("terrain_h", wx_w, wz_w)) - 0.35
+				_place_sp("Catch_YardangStormShelterAndWreck", wx_w, wz_w, rng_sv.next() * TAU, sampler, stats, wy_w)
+				if wi % 2 == 0:
+					_place_cg(["talent_coffer", "prayer_chest", "tea_chest"], wx_w + 3.5, wz_w - 2.5, rng_sv.next() * TAU, sampler, stats)
+			# Hanging blue glacier serac ribs framing the sink + rogue guide disappearing into Guide's Needle
+			for si2: int in range(4):
+				_build_subglacial_steam_cave(-706.0 + float(si2) * 24.0, -1896.0 - float(si2 % 2) * 16.0, float(si2) * 0.8, sampler)
+			_living.call("spawn_guide_or_drover", _tw_root, sampler, "two_horns_guide", -538.0, -1952.0, -2.2)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_halted_caravan", _tw_root, sampler,
+				["two_horns_tube_pack", "two_horns_sinter_convoy"], -742.0, -1846.0, 6.5, 0.4, NAN, ""
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "condor", -720.0, -1860.0, 0.6, 26.0, NAN, 26.0)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "scree_runner", -764.0, -1828.0, -0.5, 6.0)
+			stats["fauna_total"] = 2
+
+		"erebus-rime-twin":
+			# Erebus Rime Twin (+5,420 m SE Twin summit): 11 hollow 6-12 m Mount Erebus fumarolic ice chimneys, blue subglacial steam caves & slush cauldrons!
+			_place_sp("Twins_ThreeBreathsWindbreakBothy", 158.0, -124.0, -0.75, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 148.0, -114.0, 0.45, sampler, stats)
+			_place_cg(["sulfur_stack", "tea_chest", "alkali_keg"], 162.0, -120.0, -0.6, sampler, stats)
+			var chimney_specs := [
+				[182.0, -142.0, 9.8, 2.5],
+				[204.0, -162.0, 11.6, 2.9],
+				[226.0, -148.0, 8.6, 2.2],
+				[194.0, -184.0, 10.4, 2.6],
+				[242.0, -176.0, 12.0, 3.1],
+				[168.0, -166.0, 7.4, 1.9],
+				[216.0, -126.0, 8.2, 2.1],
+				[258.0, -152.0, 9.4, 2.4],
+				[146.0, -148.0, 6.8, 1.8],
+				[234.0, -202.0, 10.8, 2.7],
+				[176.0, -198.0, 8.8, 2.3],
+			]
+			for cs: Array in chimney_specs:
+				_build_erebus_ice_chimney(float(cs[0]), float(cs[1]), float(cs[2]), float(cs[3]), sampler)
+				stats["erebus_chimneys"] = int(stats["erebus_chimneys"]) + 1
+			for cave_pt: Array in [[188.0, -152.0, -0.7], [218.0, -170.0, -2.3], [248.0, -164.0, 0.8]]:
+				_build_subglacial_steam_cave(float(cave_pt[0]), float(cave_pt[1]), float(cave_pt[2]), sampler)
+				stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_halted_caravan", _tw_root, sampler,
+				["two_horns_sinter_convoy", "two_horns_tube_pack"], 152.0, -118.0, 6.5, -0.6, NAN, "two_horns_guide"
+			))
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "slot_glider", 198.0, -154.0, 0.4, 16.0, NAN, 14.0)
+			_living.call("spawn_wild_fauna", _tw_root, sampler, "dv_crookwash_tur", 138.0, -134.0, 0.8, 6.0)
+			stats["fauna_total"] = 2
+
+
+# ==============================================================================
+# 4. 5-STAGE (`seedling`..`veteran`) GEOTHERMAL POCKET-HEARTH & KRUMMHOLZ FLORA
+# ==============================================================================
+
+func _populate_twins_flora(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
+	# Subterranean lava-tube hall & Red Cistern collapse pit & -34 °C Shroud-Vale have minimal/rim-only flora;
+	# Route B temperature oases & skylight lips burst with 5-stage dwarf agate-pines, pocket-hearths & bobby-sock turf!
+	if station_id in ["route-a-tally-hall", "trap-red-cistern", "trap-shroud-vale"]:
+		return
+	var bx: Vector4 = sampler.get("core_box")
+	var cx := 0.5 * (bx.x + bx.z)
+	var cz := 0.5 * (bx.y + bx.w)
+	var rng := KRand.Stream.new(0x54574E00 + station_id.hash())
+	var stages := CtbFlora.STAGES
+	var placements := {}
+
+	var focus := Vector2(cx, cz)
+	var woody_pool: Array = ["twins_agate_krummholz", "twins_pocket_hearth"]
+	var under_pool: Array = ["twins_bobbysock_turf", "twins_skylight_ferns"]
+	var max_rad := 88.0
+	var tree_goal := 70
+	var under_goal := 135
+
+	match station_id:
+		"route-a-choke-portal":
+			focus = Vector2(1610.0, -772.0); woody_pool = ["twins_agate_krummholz"]; tree_goal = 50; under_goal = 95
+		"route-a-first-breath":
+			focus = Vector2(-1560.0, 778.0); woody_pool = ["twins_agate_krummholz"]; under_pool = ["twins_skylight_ferns", "twins_bobbysock_turf"]; max_rad = 64.0; tree_goal = 55; under_goal = 120
+		"route-a-north-arch":
+			focus = Vector2(468.0, 14.0); woody_pool = ["twins_agate_krummholz"]; tree_goal = 65; under_goal = 115
+		"route-b-sinter-gate":
+			focus = Vector2(-166.0, -22.0); woody_pool = ["twins_agate_krummholz", "twins_agate_krummholz", "twins_pocket_hearth"]; tree_goal = 90; under_goal = 155
+		"route-b-mud-kettle":
+			focus = Vector2(224.0, 214.0); woody_pool = ["twins_pocket_hearth", "twins_pocket_hearth", "twins_agate_krummholz"]; tree_goal = 80; under_goal = 150
+		"route-b-brazier":
+			focus = Vector2(46.0, -30.0)
+			# Canonical Brazier: Veteran 2.8 m black pocket-hearth radiator parasols directly sheltering the 3 felt yurts!
+			for yp2: Vector2 in [Vector2(41.5, -18.5), Vector2(29.5, -36.5), Vector2(55.5, -50.5)]:
+				_queue_twins_plant(placements, "twins_pocket_hearth", "veteran", yp2.x, yp2.y, sampler, rng, stats, true)
+			woody_pool = ["twins_pocket_hearth", "twins_pocket_hearth", "twins_agate_krummholz"]
+			tree_goal = 95; under_goal = 175
+		"route-b-brimstone-tarn":
+			focus = Vector2(-206.0, -172.0); woody_pool = ["twins_pocket_hearth", "twins_agate_krummholz"]; tree_goal = 65; under_goal = 135
+		"route-b-catch-lookout":
+			focus = Vector2(18.0, -18.0); woody_pool = ["twins_agate_krummholz", "twins_pocket_hearth"]; tree_goal = 85; under_goal = 155
+		"erebus-rime-twin":
+			# Warm steam-cave lip micro-oases ONLY!
+			focus = Vector2(198.0, -156.0); woody_pool = ["twins_pocket_hearth"]; under_pool = ["twins_skylight_ferns", "twins_bobbysock_turf"]; max_rad = 46.0; tree_goal = 30; under_goal = 85
+
+	var tries := 0
+	while int(stats["trees_placed"]) < tree_goal and tries < tree_goal * 8:
+		tries += 1
+		var rad := 10.0 + pow(rng.next(), 0.75) * max_rad
+		var ang := rng.next() * TAU
+		var px := clampf(focus.x + cos(ang) * rad, bx.x + 12.0, bx.z - 12.0)
+		var pz := clampf(focus.y + sin(ang) * rad, bx.y + 12.0, bx.w - 12.0)
+		var sp := String(woody_pool[int(rng.next() * float(woody_pool.size())) % woody_pool.size()])
+		var st_idx := int(stats["trees_placed"]) % 5 if int(stats["trees_placed"]) < 25 else int(rng.next() * 5.0) % 5
+		_queue_twins_plant(placements, sp, String(stages[st_idx]), px, pz, sampler, rng, stats, true)
+
+	var utries := 0
+	while int(stats["understory_placed"]) < under_goal and utries < under_goal * 6:
+		utries += 1
+		var rad2 := 6.0 + pow(rng.next(), 0.8) * (max_rad * 0.95)
+		var ang2 := rng.next() * TAU
+		var ux := clampf(focus.x + cos(ang2) * rad2, bx.x + 10.0, bx.z - 10.0)
+		var uz := clampf(focus.y + sin(ang2) * rad2, bx.y + 10.0, bx.w - 10.0)
+		var usp := String(under_pool[int(rng.next() * float(under_pool.size())) % under_pool.size()])
+		var ust := String(stages[int(rng.next() * 5.0) % 5])
+		_queue_twins_plant(placements, usp, ust, ux, uz, sampler, rng, stats, false)
+
+	var flora_grp := Node3D.new()
+	flora_grp.name = "Twins5StageFlora"
+	_tw_root.add_child(flora_grp)
+	for key_v: Variant in placements.keys():
+		var key := String(key_v)
+		var xfs: Array = placements[key]
+		if xfs.is_empty() or not _flora_protos.has(key):
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _flora_protos[key] as Mesh
+		mm.instance_count = xfs.size()
+		for i: int in range(xfs.size()):
+			mm.set_instance_transform(i, xfs[i] as Transform3D)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = ("MM_" + key).validate_node_name()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		flora_grp.add_child(mmi)
+
+
+func _queue_twins_plant(
+	placements: Dictionary,
+	species: String,
+	stage: String,
+	px: float,
+	pz: float,
+	sampler: RefCounted,
+	rng: RefCounted,
+	stats: Dictionary,
+	is_woody: bool
+) -> void:
+	var th := float(sampler.call("terrain_h", px, pz))
+	var wh := float(sampler.call("water_h", px, pz))
+	if not is_finite(th) or th < wh - 0.08:
+		return
+	var sl := float(sampler.call("slope_deg", px, pz)) if sampler.has_method("slope_deg") else 0.0
+	if sl > 32.0:
+		return
+	var key := species + ":" + stage
+	if not _flora_protos.has(key):
+		return
+	if not placements.has(key):
+		placements[key] = []
+	var sc := 0.86 + float(rng.call("next")) * 0.28
+	(placements[key] as Array).append(Transform3D(Basis(Vector3.UP, float(rng.call("next")) * TAU).scaled(Vector3.ONE * sc), Vector3(px, th - 0.05, pz)))
+	var st_dict := stats["stages"] as Dictionary
+	st_dict[stage] = int(st_dict.get(stage, 0)) + 1
+	if is_woody:
+		stats["trees_placed"] = int(stats["trees_placed"]) + 1
+	else:
+		stats["understory_placed"] = int(stats["understory_placed"]) + 1
+
+
+# ==============================================================================
+# 5. SKY-COUPLED VOLCANIC / FUMAROLIC / RIME ATMOSPHERE (ZERO NIGHT GLOW)
+# ==============================================================================
+
+func _sync_twins_env(env: Environment, _sky_obj: Object, station_id: String, night_k: float) -> void:
+	if env == null:
+		return
+	var day_k := 1.0 - night_k
+	var is_sub := station_id in ["route-a-tally-hall", "trap-red-cistern"]
+	var haze_col := Color(0.74, 0.78, 0.84)
+	var dens := 0.00048
+	if station_id in ["trap-shroud-vale", "erebus-rime-twin"]:
+		haze_col = Color(0.80, 0.88, 0.96)
+		dens = 0.00062
+	elif station_id == "trap-red-cistern":
+		haze_col = Color(0.32, 0.20, 0.14)
+		dens = 0.00009
+	elif station_id == "route-a-tally-hall":
+		haze_col = Color(0.18, 0.18, 0.20)
+		dens = 0.00006
+	env.fog_enabled = true
+	env.fog_light_color = haze_col.lerp(Color(0.03, 0.04, 0.06), night_k)
+	env.fog_light_energy = lerpf(0.28 if is_sub else 0.74, 0.04, night_k)
+	env.fog_sun_scatter = 0.0 if is_sub else lerpf(0.10, 0.0, night_k)
+	env.fog_density = lerpf(dens, dens * 0.40, night_k)
+	env.fog_aerial_perspective = 0.0 if is_sub else lerpf(0.20, 0.0, night_k)
+	env.fog_sky_affect = 0.04 if is_sub else lerpf(0.18, 0.0, night_k)
+	env.volumetric_fog_enabled = (not is_sub) and (day_k > 0.08)
+	env.volumetric_fog_density = 0.0 if is_sub else lerpf(0.0016, 0.0, night_k)
+	env.volumetric_fog_albedo = haze_col.lerp(Color(0.04, 0.05, 0.07), night_k)
+	env.volumetric_fog_emission = Color.BLACK
+	env.volumetric_fog_emission_energy = 0.0
