@@ -115,8 +115,14 @@ if ATITLAN:
     XAT = ['88oa-xat-mat.js', '88ob-xat-record.js', '88oc-xat-parts.js', '88od-xat-houses.js']
     paths.update({f: os.path.join(HERE, 'extra', f) for f in XAT})
     paths.update({f: os.path.join(HERE, 'targets', 'sheet', f) for f in ('88y-xasheet-matlib.js', '91t-xasheet-tags.js')})
+    # the interiors (2026-12-09): the Vernacular's hollow bodies (69e, read in place) draw the storeys round the record's planned
+    # rooms; the catalog's furniture (the xanadu culture through its chain, one closure) furnishes them (targets/atitlan/94a)
+    paths['69e-vern-hollow.js'] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', '69e-vern-hollow.js')
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    import furniture_bundle
     S = ksheet.compose(HERE, paths, generative=generative + ['88od-xat-houses.js'], pack='xanadu',
-                       virtual={'69d-interiors-bundle.js': interiors_bundle()}, target='atitlan')
+                       virtual={'69d-interiors-bundle.js': interiors_bundle(),
+                                '69d2-furniture-bundle.js': furniture_bundle.bundle(['xanadu'], tex=True)}, target='atitlan')
     BSRC.report()
     mf = os.path.join(HERE, 'build-manifest.json')
     prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None

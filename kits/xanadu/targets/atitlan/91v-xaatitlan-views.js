@@ -10,5 +10,12 @@
   if(s.key==='xa_atl_hill'){VIEWS[s.label+' from the lake']=[s.x-10,6,s.z+44,s.x+2,10,s.z-4];VIEWS[s.label+' side']=[s.x+34,12,s.z+30,s.x+4,9,s.z-4];VIEWS[s.label+' above']=[s.x+26,40,s.z+40,s.x,8,s.z-6];continue;}
   if(s.key==='xa_atl_street'){VIEWS[s.label+' lane']=[s.x-6,3.2,s.z+24,s.x+2,7,s.z];VIEWS[s.label+' above']=[s.x+22,30,s.z+34,s.x,4,s.z];continue;}
   const m=Math.max(D.w,D.h*.8);VIEWS[s.label+' portrait']=[s.x-m*.9,D.h*.45,s.z+D.d/2+m*1.25,s.x+m*.05,D.h*.38,s.z];
-  VIEWS[s.label+' back']=[s.x+m*.8,D.h*.55,s.z-D.d/2-m*1.1,s.x,D.h*.42,s.z-D.d/2+1];}
+  VIEWS[s.label+' back']=[s.x+m*.8,D.h*.55,s.z-D.d/2-m*1.1,s.x,D.h*.42,s.z-D.d/2+1];
+  /* inside (the interiors on): at eye height in the street floor, by the back wall, looking at the street door */
+  const W=/^xa_atl_(poor|middle|rich)$/.exec(s.key);
+  /* the roof stair's foot: behind the house's west corner, at eye height, looking at the back door off the foot's landing */
+  if(W&&!(s.o&&s.o.frame)){const H=XATMOD.forDef(W[1],s.o?s.o.v|0:0),F=H.frame;if(F.stair){const xw=s.x+F.cx-F.W/2,zb=s.z+F.cz-F.D/2;
+   VIEWS[s.label+' stair foot']=[xw-1.2,F.plinth+2.2,zb-5.5,xw+1.2,F.plinth+1.2,zb];}}
+  if(W&&VERN.interiors&&s.o&&!s.o.frame&&(s.o.v|0)<2){const H=XATMOD.forDef(W[1],s.o.v|0),F=H.frame,y=F.plinth+1.6,zb=F.cz-F.D/2+.55;
+   VIEWS[s.label+' inside']=[s.x+F.cx+F.W/2-.7,y,s.z+zb,s.x+F.cx-.3,F.plinth+1.1,s.z+F.cz+F.D/2];}}
  const cx=(X0+X1)/2,cz=(Z0+Z1)/2,span=Math.max(X1-X0,Z1-Z0);VIEWS['All Atitlan']=[cx+span*.42,span*.42,Z1+span*.12,cx,0,cz+span*.04];})();

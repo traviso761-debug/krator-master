@@ -70,16 +70,34 @@ from 0 to about 8.7 m: a 35 degree slope across an 11 m lot drops 7.7 m.
 ## The roof stair and the roof garden
 
 Every walked roof (flat, terrace, half) has a stair to it, so a pavilion, pergola, garden, laundry line or cistern can be
-reached on foot from the street floor (the owner, 2026-12-08). The stair is an open masonry switchback in the back light
-well, across the lot's width (`XATMOD.STAIR`, `XATMOD.stairN`). It has two lanes of 0.9 m either side of a newel wall. Each
-storey is two half flights:
+reached on foot from the street floor (the owner, 2026-12-08). The stair is an open switchback in the back light well, across
+the lot's width (`XATMOD.STAIR`, `XATMOD.stairN`), two lanes of 0.9 m side by side. **It is a timber back porch** (the owner,
+2026-12-09: the first take's concrete read too modern; the wooden alley porches of the photos), drawn by `88od` `xatStair`:
+- posts from the yard: four on the open edge, two on the line between the lanes;
+- plank landings on two joists and a rim beam;
+- open flights, a tread on every step on two stringers;
+- rails: picket rails on the landings' open edges, top and mid rails on the flights and ends, a top rail between the lanes;
+- **a lean-to roof over the top landing**, sheeted as the house's sheet roofs on header beams, 2.4 m clear at its outer
+  edge. Every post ends under a deck or that roof, never bare above the porch (the owner, 2026-12-09).
+
+It costs about 650 triangles a storey, the stone stair's 560 (`extraTris`): under the 800 a middle house's cap leaves it. The
+path, the landings' tops and the flights' lines are the stone stair's, so the walk audit and the as-built read did not move.
+Each storey is two half flights:
 - **Steps.** Every flight of a stair has the same count of steps, so the flights stack. That count is as many as the run
   allows up to an easy 0.13 m riser, and never a riser over 0.18 m. The treads are 0.29 m.
-- **Waist.** Each flight's steps sit on a sloping waist slab, a riser and 2 cm thick upright. Its soffit parallels the flight,
-  so the flight above clears it by its storey less the waist.
-- **Landings.** A 0.15 m landing at each end, 0.95 m at least, running 2 cm into the wall.
-- **The way on.** The stair lands on the roof deck through a gap at the back parapet's west end. On a flat lot, stone steps
+- **Stringers.** Each flight's two stringers run under its nosings, 0.3 m deep. The flight above clears them by its storey
+  less 0.17 m.
+- **Landings.** A plank landing at each end, 0.95 m at least, running 2 cm into the wall.
+- **The way on.** The stair lands on the roof deck through a gap at the back parapet's west end. On a flat lot, timber steps
   rise from the yard to the foot landing. A slope house's uphill door opens onto the stair's foot.
+- **The porch at each floor.** The flights stand at the lot's east end, so the landing at each floor takes the lot's spare
+  width: a porch deck level with that floor, before its back door (the owner, 2026-12-09). The half landing between floors
+  is the least, 0.95 m.
+- **A rear door on every floor** (the owner, 2026-12-09). The foot has the ground floor's back door, and every upper floor has
+  one onto its porch. On a poor or middle house each upper storey is a flat entered there. On a rich house they are the
+  house's own back doors. kits/interiors plans a body's outside doors on its ground level only, so the record carries them
+  as the body's `exits`; the furnishing pass (`94a`) gives each to the room whose wall holds it, so its furniture keeps it
+  clear. `KDOORCUT` counts them: 359 planned, 359 cut.
 - **Back windows.** They stand at the west end over the landings, 0.6 m wide, clear of the flights and the newel.
 
 A walked roof keeps its light well at least 2.1 m deep for the stair. A sheet roof is not walked, so it has no stair. Poor
@@ -111,8 +129,21 @@ The audit's first run found 82 of 84 stairs faulty. Each fault is now fixed in t
 All 84 now pass, with at least 2.21 m of headroom and risers of 0.18 m at most.
 
 A rich house may have a roof garden (top `garden`) on a parapeted roof. The garden is raised stone beds along the front
-parapet and down both sides, with shrubs, flowers and a small tree at each front corner. It never shares a roof with the
-pots top.
+parapet and down both sides. It never shares a roof with the pots top.
+
+**The plants are sockets** (the owner, 2026-12-09: every stand-in plant becomes a socket for the biome's plants). The kit draws
+only the clay pot or the bed and its earth. `xatPlant` (`88oc`) records where the plant stands through `kFloraSocket`
+(`FLORA_SOCKETS`), each socket with:
+- `kind`: potted, shrub, flower or tree
+- `pos`: its soil, through the group transform
+- `h` and `r`: how tall and how wide its crown may grow
+- `holder`: pot or bed
+- `culture`: xanadu
+
+The garden's sockets are shrubs along the beds, flowers between them, and a small tree at each front corner. The world's biome
+kit fills the sockets. The Godot pack carries them as each house's `floraSockets` (`tools/kit_pack.py`), and nothing in Godot
+reads them yet. The verify check `atitlan-plant-sockets` holds that no leaf stand-in is drawn and every socket is held and
+sized: the page has 636.
 
 ## The retaining wall
 
@@ -166,7 +197,31 @@ This kit does not change the lake plan: `settlements/xanadu-lake/targets/town/` 
    named `<key>#v`, `<key>~<frame>#v` and `<key>~<frame>+<form>#v` (four seeds a slope form) from `mod-menu.json`, and
    `xa_atl_wall~<len>m+<hgt>m+<fin>#0`. `godot/tests/xanadu_lake/atitlan_shots.gd` stands them on a 35 degree hill as a plan would.
 
+## Interiors (2026-12-09)
+
+`XATMOD.interior(H)` (`88ob`) makes each house a kits/interiors set item. Its bodies are:
+- the undercroft;
+- a flat per storey on a poor or middle house with a roof stair, each reached from its landing by a back door;
+- otherwise, the house.
+
+The rooms come from `homeOf`:
+- poor: a cottage, and a bedroom or store above;
+- middle: living and kitchen, then bedrooms;
+- rich: living, kitchen and hall, then a bedroom and a study, with a shop first when the house has a tienda.
+
+The cellar is not planned and stays solid stone. The drawer (`88od`) builds the storeys hollow on the Vernacular's `69e`. The
+skins are cut round every opening, a tienda's counter leaves a 0.9 m way in (`88oc`), and `KDOORCUT` counts the doors
+(310 of 310 cut). `targets/atitlan/94a` furnishes the rooms from the Xanadu catalog:
+- the residence rule: a bed, food and a chest for each household;
+- the drawn windows on each room;
+- 553 rooms and 3743 pieces on the sheet.
+
+It plans with the drawn plan's `local.` prefix, because the planner seeds from the rooms' ids, then renames every id to the
+house's own. A piece standing over an inside stair's well is taken out before the residence audit (the placer can set one
+there). On a slope lot, the earth under a house stops at its ground floor, so the undercroft stands in the cut. The as-built
+read (`asbuilt/REVIEW.md`) reaches all 1737 rooms. `?interiors=0` turns the interiors off.
+
 ## Follow-ups
 
-- No interiors yet: a door is a leaf before a dark recess. The owner's rule against dark void openings (M1b) wants them,
-  and `tools/kit_rooms.py` skips the `xa_atl_*` options until they come.
+- `tools/kit_rooms.py` still skips the `xa_atl_*` options: the Godot pack's rooms want wiring now that the interiors exist.
+- Godot reads no `floraSockets` yet: a lake town's plan fills them from its biome.

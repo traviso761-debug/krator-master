@@ -49,10 +49,10 @@ const XATMOD=(function(){
   laundry: {slot:'top',wealth:ALL,walked:true,tris:160,name:'washing line'},
   flags:   {slot:'top',wealth:ALL,tris:170,name:'prayer flags'},
   stairbox:{slot:'top',wealth:ALL,walked:true,tris:180,name:'roof stair box'},
-  pots:    {slot:'top',wealth:MR,walked:true,tris:260,name:'potted plants'},
+  pots:    {slot:'top',wealth:MR,walked:true,tris:160,name:'potted plants (their plants biome sockets)'},
   pergola: {slot:'top',wealth:MR,walked:true,tris:300,name:'pergola'},
   pavilion:{slot:'top',wealth:MR,walked:true,tris:700,name:'roof pavilion (chhatri)'},
-  garden:  {slot:'top',wealth:['rich'],walked:true,tris:900,name:'roof garden'},
+  garden:  {slot:'top',wealth:['rich'],walked:true,tris:120,name:'roof garden (its plants biome sockets)'},
   sheetawn:{slot:'awn',over:1.0,wealth:ALL,tris:80,name:'sheet awning'},
   cloth:   {slot:'awn',over:1.2,wealth:ALL,tris:60,name:'cloth awning'}
  };
@@ -246,6 +246,11 @@ const XATMOD=(function(){
   /* a slope house: nothing in the buried undercrofts' back, the door onto the uphill street on the street floor */
   for(let s=F.nd+1;s<F.storeys;s++)slots['B.'+s+'.0']=wealth==='rich'?'glass':S.gwin==='vent'?'vent':'glass';
   if(F.nd)slots['B.'+F.nd+'.0']='door';
+  /* the roof stair's doors (the interiors, 2026-12-09): a flat house's ground floor opens onto the stair's foot in the yard; every
+     upper storey has a door onto the porch at its floor (the owner, 2026-12-09: a rear door on each floor on each porch): a poor or
+     middle house's upper storeys are flats of their own, entered there; a rich house's are its own rooms' back doors (the body's exits) */
+  if(F.stair&&!F.nd)slots['B.0.0']='bdoor';
+  if(F.stair)for(let s=F.nd+1;s<F.storeys;s++)slots['B.'+s+'.0']='bdoor';
   if(F.kind==='step')slots['F.terr']=wealth==='poor'?'ironrail':S.feature==='balcony'||wealth==='rich'?'balus':'ironrail';
   slots['F.roof']=S.roof;S.top.forEach((t,i)=>{slots['top.'+i]=t;});
   /* the awnings: over the door or the tienda, and over the other ground bays of a shop front; none under a first-floor balcony */
@@ -261,7 +266,58 @@ const XATMOD=(function(){
  function heightOf(H){const F=H.frame,y=F.plinth+F.hs.reduce((a,b)=>a+b,0)+.2;let t=ROOF_H[H.slots['F.roof']]||1;
   for(const k in H.slots)if(k.startsWith('top.'))t=Math.max(t,(TOP_H[H.slots[k]]||1)+(H.slots['F.roof']==='sheet'?0:.15));
   return r2(y+t);}
- const extraTris=H=>(H.frame.stair?560*(H.frame.storeys-H.frame.nd)+200:0)+(H.style.mural!=='none'?60:0)+(H.style.plants!=='none'?300*H.style.balStoreys.length:0)+(H.style.band!=='none'?120:0)+(H.style.dado!=='none'?40:0)+(H.style.finish!=='render'?80*H.frame.storeys:0);
+ const extraTris=H=>(H.frame.stair?650*(H.frame.storeys-H.frame.nd)+300:0)+(H.style.mural!=='none'?60:0)+(H.style.plants!=='none'?150*H.style.balStoreys.length:0)+(H.style.band!=='none'?120:0)+(H.style.dado!=='none'?40:0)+(H.style.finish!=='render'?80*H.frame.storeys:0);
+
+ /* ---------------------------------------------------------------- the interior (the owner, 2026-12-09: "do interiors")
+    A kits/interiors set item made from the record (kits/interiors/sets/README.md, the item's shape), as Xanadu's modular houses
+    make theirs (88p XMOD.interior): the storeys are drawn hollow round it (88od, with the Vernacular's hollow bodies, 69e), so the
+    walls are hollow by construction. In the house's own frame (the lot centred on the origin, +z the street, y from the
+    downhill ground). The bodies, each a household:
+      the undercroft  a slope house's downhill storeys below its street floor (not a cellar: 1.2 m, a store lit by grilles, not a
+                      room), entered by the front door, an inside stair between two
+      the house       the street floor and up, entered by the front door (the back door on a slope house); a flat house with a
+                      roof stair also opens onto the stair's foot. A rich house is one household, its storeys joined by an inside
+                      stair; a poor or middle house with a roof stair is a stack of flats, one a storey, each entered from the
+                      stair's landing at its floor (the open stair is the stair, as up the lake's hillsides), and without one a
+                      single household with its stair inside.
+    A storey's clear height is its own less the slab over it (0.2 m, the band drawn at its top); the top storey's ceiling is the
+    roof slab. Rooms: the programme by wealth and floor area (IX.PROGRAMS); a shop front opens into a shop. */
+ const IXW={poor:.25,middle:.5,rich:.8},WALL_T={poor:.3,middle:.35,rich:.4},SLAB=.2,r3=v=>Math.round(v*1000)/1000;
+ const DOOR_W={door:1.0,door2:1.6,store:1.9,bdoor:.9};
+ function storeysOf(F){const S=[];let y=F.plinth;
+  for(let i=0;i<F.storeys;i++){const h=F.hs[i],sb=F.kind==='step'&&i===F.storeys-1?F.setback:0;S.push({y:r3(y),h,cz:r3(F.cz-sb/2),d:r3(F.D-sb)});y+=h;}return S;}
+ /* a household's rooms by storey (its first kind takes the door or the stair's top) */
+ function homeOf(H,areas,shop){const W=H.wealth,one=areas.length===1;
+  return areas.map((a,i)=>{
+   /* a flat of one storey keeps its bed whatever the planner drops: the cottage first (a bed, a hearth, food, a chest), its other
+      rooms after it; a shop takes the door, the cottage behind it */
+   if(one){const L=a>=34?['cottage',W==='poor'?'store':'bedroom']:['cottage'];return shop&&a>=30&&W!=='poor'?['shop'].concat(L):L;}
+   if(i===0){const L=W==='poor'?['cottage']:W==='middle'?['living','kitchen']:(a>=46?['living','kitchen','hall']:['living','kitchen']);return shop&&W!=='poor'?['shop'].concat(L):L;}
+   return W==='poor'?(a>=30?['bedroom','store']:['bedroom']):W==='middle'?(a>=30?['bedroom','bedroom']:['bedroom']):(a>=34?['bedroom','study']:['bedroom']);});}
+ function interior(H){const F=H.frame,ST=storeysOf(F),t=WALL_T[H.wealth],W=F.W,cx=F.cx,n=F.bays,bw=W/n;
+  const area=s=>(W-2*t)*(s.d-2*t),bodies=[],skipped=[];
+  /* the doors on a storey, as 88od/88oc draw them: the front's door at its bay, the back's at the west end with a stair */
+  const doorsOn=s=>{const st=ST[s],D=[];for(let b=0;b<n;b++){const id=H.slots['F.'+s+'.'+b],p=PARTS[id];if(!p||p.slot!=='door')continue;
+    /* a tienda's counter runs across its opening but for the way in at its east end (88oc): that 0.9 m is its door */
+    const x=cx-W/2+bw*(b+.5),tw=Math.min(2.6,bw-.45);if(id==='tienda'){D.push({at:[r3(x+tw/2-.525),r3(st.cz+st.d/2)],w:.9,shop:true});continue;}
+    D.push({at:[r3(x),r3(st.cz+st.d/2)],w:r3(DOOR_W[id]||1),shop:id==='store'});}
+   const bk=H.slots['B.'+s+'.0'];if(bk==='door'||bk==='bdoor')D.push({at:[r3(F.stair?cx-W/2+.5:cx+W*.2),r3(st.cz-st.d/2)],w:DOOR_W[bk],to:'street',id:H.id+'.back.'+s});
+   return D;};
+  const body=(id,s0,s1)=>{const lv=[],ar=[];let doors=doorsOn(s0);if(!doors.length)return null;
+   for(let s=s0;s<=s1;s++){const st=ST[s],L={h:r3(s===F.storeys-1?st.h:st.h-SLAB)};if(st.d!==ST[s0].d||st.cz!==ST[s0].cz)L.poly=KMH.rect(W,st.d,cx,st.cz);lv.push(L);ar.push(area(st));}
+   const shop=doors.some(d=>d.shop);doors=doors.map(d=>{const o={at:d.at,w:d.w};if(d.to){o.to=d.to;o.id=d.id;}return o;});
+   /* an upper storey's outside doors (a rich house's porch doors): kits/interiors plans a body's outside doors on its ground level
+      only, so they ride as exits {level, at, w, id}, each given to the room whose wall holds it by the furnishing pass (94a) */
+   const exits=[];for(let s=s0+1;s<=s1;s++)for(const d of doorsOn(s))if(d.to)exits.push({level:s-s0,at:d.at,w:d.w,id:d.id});
+   return{id,poly:KMH.rect(W,ST[s0].d,cx,ST[s0].cz),y:ST[s0].y,levels:lv,wall:t,slab:SLAB,roof:'flat',doors,exits,program:homeOf(H,ar,shop),storeys:[s0,s1]};};
+  const push=b=>{if(b)bodies.push(b);};
+  if(F.nd){if(F.cellar)skipped.push('the cellar (1.2 m, a store under the street floor lit by grilles)');else push(body('under',0,F.nd-1));}
+  if(F.stair&&H.wealth!=='rich')for(let s=F.nd;s<F.storeys;s++)push(body('flat'+(s-F.nd+1),s,s));
+  else push(body('house',F.nd,F.storeys-1));
+  const key='xa_atl_'+H.wealth+'@'+H.seed+'~'+(KMH.u(H.seed,signature(H),0)*1e9>>>0).toString(36);
+  return{key,set:'xanadu-atitlan',name:'Atitlan stone house, '+H.wealth+' ('+F.kind+(F.nd?', '+F.dropKind:'')+')',culture:'xanadu',wealth:IXW[H.wealth],
+   types:[bodies.length>1?'multi-family dwelling':'single-family dwelling'],lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:bodies.length,residence:true,house:H.id,
+   note:'made from the record (XATMOD.interior): '+bodies.map(b=>b.id+' (storeys '+b.storeys[0]+'-'+b.storeys[1]+')').join(', ')+(skipped.length?'; not planned: '+skipped.join(', '):'')};}
 
  /* ---------------------------------------------------------------- the rules: plain functions on the record */
  const parse=k=>{const a=k.split('.');return{face:a[0],storey:+a[1],bay:+a[2]};};
@@ -272,7 +328,7 @@ const XATMOD=(function(){
    if(k==='F.roof')return p.slot!=='roof';if(k.startsWith('top.'))return p.slot!=='top';if(k.startsWith('F.awn.'))return p.slot!=='awn';
    if(k.startsWith('F.bal.'))return p.slot!=='balcony';if(k==='F.terr')return p.slot!=='rail';if(!isWin(k))return true;
    const s=parse(k);if(p.slot==='door')return!((s.storey===0&&s.face==='F')||(s.face==='B'&&H.frame.nd>0&&s.storey===H.frame.nd));if(p.slot!=='window')return true;
-   if(p.storeys==='upper'&&s.storey<1)return true;if(p.storeys==='ground'&&s.storey>0)return true;return false;}),
+   if(H.slots[k]==='bdoor'&&s.face==='B')return!H.frame.stair;if(p.storeys==='upper'&&s.storey<1)return true;if(p.storeys==='ground'&&s.storey>0)return true;return false;}),
   'wealth':H=>Object.keys(H.slots).filter(k=>{const p=PARTS[H.slots[k]];return p&&p.wealth.indexOf(H.wealth)<0;}),
   'bay width':H=>Object.keys(H.slots).filter(k=>{const p=PARTS[H.slots[k]];if(!p||p.minBay==null||!isWin(k)||k[0]!=='F')return false;return p.minBay>H.frame.bayW+1e-9;}),
   'one front door':H=>{const d=Object.keys(H.slots).filter(k=>k.startsWith('F.0.')&&PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');const want=H.frame.cellar?0:1;return d.length===want?[]:['front doors: '+d.length+', want '+want];},
@@ -286,7 +342,7 @@ const XATMOD=(function(){
    if(PARTS[id]&&PARTS[id].slot!=='window'||id==='bdoor'||id==='blank')continue;const s=k.split('.')[1];if(fam[s]==null)fam[s]=id;else if(fam[s]!==id)bad.push(k+' '+id+' beside '+fam[s]);}return bad;},
   'a balcony has its door':H=>{const bad=[];for(const k in H.slots){if(!k.startsWith('F.bal.'))continue;const s=k.split('.')[2];
    if(!Object.keys(H.slots).some(q=>q.startsWith('F.'+s+'.')&&H.slots[q]==='bdoor'))bad.push(k+' with no door onto it');}
-   for(const k in H.slots)if(H.slots[k]==='bdoor'&&!H.slots['F.bal.'+k.split('.')[1]])bad.push(k+' a balcony door with no balcony');return bad;},
+   for(const k in H.slots)if(k[0]==='F'&&H.slots[k]==='bdoor'&&!H.slots['F.bal.'+k.split('.')[1]])bad.push(k+' a balcony door with no balcony');return bad;},
   'no balcony on the top storey':H=>Object.keys(H.slots).filter(k=>k.startsWith('F.bal.')&&+k.split('.')[2]>=H.frame.storeys-(H.frame.kind==='step'?1:0)),
   'no awning under a balcony':H=>H.slots['F.bal.1']?Object.keys(H.slots).filter(k=>k.startsWith('F.awn.')):[],
   'a stepped house keeps its terrace rail':H=>(H.frame.kind==='step')!==!!H.slots['F.terr']?['F.terr on a '+H.frame.kind]:[],
@@ -322,10 +378,10 @@ const XATMOD=(function(){
   return[H.wealth,F.kind,F.dropKind,F.bays,F.storeys,S.finish,S.wall,S.trim,S.base,S.sheet,S.dado,S.band,S.mural,S.muralSet,S.muralSpan,S.frieze,S.plants].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
  const E=KMH.create({name:'XATMOD',idPrefix:'xatmod-',defaultWealth:'middle',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
-  frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature});
+  frameOf,styleOf,fill,needOf,extraTris,interior:H=>interior(H),rules:RULES,signature});
  /* the def's record for (wealth, v, options): what 88od's defs draw and the Godot pack's menu entry <key>#v names */
  E.forDef=(wealth,v,o)=>{const wi=['poor','middle','rich'].indexOf(wealth);o=o||{};
   return E.house(Object.assign({},o,{wealth,seed:o.seed!=null?o.seed:KMH.seedFor(SEED0,wi,v|0),id:o.id!=null?o.id:MOD[wealth]+(o.frame||o.drop?'~'+[o.frame,o.drop].filter(Boolean).join('+'):'')+'#'+(v|0)}));};
- return Object.assign(E,{MURALS,MURAL,LOTS,MOD,MOD_DIMS,SEED0,KINDS,SIDE,WALLS,TRIMS,heightOf,ROOF_H,TOP_H,DROPS,dropOf,takes,RETAIN,STAIR,flightSteps,stairN});
+ return Object.assign(E,{MURALS,MURAL,LOTS,MOD,MOD_DIMS,SEED0,KINDS,SIDE,WALLS,TRIMS,heightOf,ROOF_H,TOP_H,DROPS,dropOf,takes,RETAIN,STAIR,flightSteps,stairN,interior,storeysOf,WALL_T,SLAB:SLAB});
 })();
 if(typeof module!=='undefined')module.exports=XATMOD;

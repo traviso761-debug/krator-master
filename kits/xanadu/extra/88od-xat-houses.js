@@ -9,7 +9,14 @@
    A def's origin is its street floor: a flat house's front ground, a slope form's uphill street (its downhill front F.drop below).
    xa_atl_wall is the retaining wall (o.len, o.hgt, o.fin: XATMOD.RETAIN). The record rides
    on the group (G.userData.xatmod). xa_atl_street is the sheet's showcase: two rows of houses wall to wall climbing a slope, a
-   retaining wall between them. No interiors yet (ATITLAN.md, "Follow-ups"): a door is its leaf before a dark recess.
+   retaining wall between them.
+   HOLLOW (the owner, 2026-12-09: "do interiors"): with the interiors on (VERN.interiors, the Vernacular's hollow bodies 69e on the
+   page: targets/atitlan/89z-rows.js), every storey a body of the record's interior holds (88ob XATMOD.interior: the undercroft, the
+   house or its flats) is drawn through vnBody, four rubble walls cut where its doors and windows stand, and the item's planned
+   storeys (floors, partitions, the inside stair) are drawn inside it (69e vnIxStructure); the render and mural skins are cut round
+   the same openings, a slab closes each flat's floor over the one below. A cellar stays solid. The item is the record's moved to
+   the house's place in the def (xatIxAt), keyed by it; the furnishing pass (targets/atitlan/94a) takes VHOLLOW.jobs. Every
+   planned outside door is counted cut in KDOORCUT['xanadu-atitlan'] (kits/interiors/API.md section 7).
    Seeds 36201-36299 (the helpers' own picks, by the house's seed). */
 function xatCols(H){const S=H.style,K=KRAND.child(H.seed,'xat-col'),pick=(a,s)=>a[Math.floor(KRAND.unit(KRAND.hash(K,s))*a.length)%a.length];
  const iron=xC(pick([0xb83228,0xe07a2a,0x1a1614,0x2a5aa8],1));
@@ -20,6 +27,21 @@ function xatCols(H){const S=H.style,K=KRAND.child(H.seed,'xat-col'),pick=(a,s)=>
   cloth:xC(pick(XPAL.cloth,6)),tim:xC(pick(XPAL.timber,7))};}
 const xatRendered=(H,i)=>H.style.finish==='render'||(H.style.finish==='part'&&i<H.frame.storeys-1);
 const XAT_DOOR_W={door:1.0,door2:1.6,store:1.9,tienda:2.6};
+/* the record's interior moved to the house's place in the def (O: its lot's centre; y the street ground at its front), keyed by it */
+function xatIxAt(H,O){const it=JSON.parse(JSON.stringify(H.interior)),q=v=>Math.round(v*1000)/1000,mv=p=>[q(p[0]+O.x),q(p[1]+O.z)];
+ for(const B of it.bodies){B.poly=B.poly.map(mv);B.y=q(B.y+O.y);for(const L of B.levels)if(L.poly)L.poly=L.poly.map(mv);for(const d of B.doors)d.at=mv(d.at);for(const d of B.exits||[])d.at=mv(d.at);}
+ if(O.x||O.y||O.z)it.key+='@'+[O.x,O.y,O.z].map(q).join(',');return it;}
+/* a skin (render or mural, a thin box proud of a face) over a hollow storey, cut round the openings the slots made in that face of its
+   body (B.ops: u along the face as 69e's vnFaceOf measures it, y0 and y1 over the body's floor); face 0 front +z, 1 back, 2 east, 3 west */
+function xatSkinCut(S){const B=S.B,along=S.face<2,sg=S.face===0||S.face===3?1:-1,c0=along?S.x-B.x:S.z-B.z,half=(along?S.w:S.d)/2;
+ const lo=sg>0?c0-half:-(c0+half),hi=lo+2*half,y0=S.y-B.y,y1=y0+S.h;
+ const ops=B.ops.filter(o=>o.face===S.face&&o.u+o.w/2>lo&&o.u-o.w/2<hi&&o.y1>y0&&o.y0<y1);
+ const box=(a,b,ya,yb)=>{if(b-a<.02||yb-ya<.02)return;const m=(a+b)/2,cu=sg>0?m:-m;
+  if(along)vB(S.item,B.x+cu,B.y+ya,S.z,b-a,yb-ya,S.d,0,S.c);else vB(S.item,S.x,B.y+ya,B.z+cu,S.w,yb-ya,b-a,0,S.c);};
+ if(!ops.length){vB(S.item,S.x,S.y,S.z,S.w,S.h,S.d,0,S.c);return;}
+ const cuts=[lo,hi];for(const o of ops){cuts.push(Math.max(lo,o.u-o.w/2),Math.min(hi,o.u+o.w/2));}cuts.sort((a,b)=>a-b);
+ for(let i=0;i+1<cuts.length;i++){const a=cuts[i],b=cuts[i+1];if(b-a<.02)continue;const m=(a+b)/2,hs=ops.filter(o=>o.u-o.w/2<m&&o.u+o.w/2>m).map(o=>[Math.max(y0,o.y0),Math.min(y1,o.y1)]).sort((p,q)=>p[0]-q[0]);
+  let y=y0;for(const h of hs){box(a,b,y,h[0]);y=Math.max(y,h[1]);}box(a,b,y,y1);}}
 
 function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
  const F=H.frame,S=H.style,col=xatCols(H),P=F.plinth,g=O.y,W=F.W,n=F.bays,cx=F.cx+O.x,cz=F.cz+O.z,mural=S.muralSet?xatMurKey(S.muralSet)+'B':null;
@@ -29,17 +51,27 @@ function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
  vnReg('Atitlan stone house, '+H.wealth+' ('+F.kind+(F.nd?', '+F.dropKind+' down the slope':'')+', '+n+' bays, '+F.storeys+' storeys, '+S.finish+')',cx,cz,Math.max(W,F.D)/2,g+XATMOD.heightOf(H));
  /* the skirt and the plinth */
  vB(baseIt,cx,g-F.skirt,cz,W,F.skirt,F.D,0,col.base);vB(baseIt,cx,g,cz,W,P,F.D,0,col.base);
- /* the storeys */
+ /* the storeys: hollow where the record's interior plans them (the interiors on, 69e on the page), else a solid block */
+ const C=VERN.cur,HX=C&&C.hollow&&H.interior&&typeof vnBody==='function'?xatIxAt(H,O):null,BOD={},SKIN=[];
+ /* 69e5 queues a stoop for every door on a hollow face (drawn at the def's end by 71c's vnStoop, a step at the sill, after the door's
+    own step:false is forgotten): a house's doors have their own flights (88oc xatFlight) or the roof stair's landings, so the stoops
+    it queued are dropped at its end (a stoop under an upper flat's door hung 3 cm under its landing, over the flight below) */
+ const stoop0=C&&C._stoops?C._stoops.length:0;
+ if(HX){C.hollow.length=0;for(const B of HX.bodies)for(let s=B.storeys[0];s<=B.storeys[1];s++)BOD[s]={B,t:B.wall};}
+ const sk=(item,s,face,x,yy,z,w,h,d,c)=>{if(BOD[s])SKIN.push({item,s,face,x,y:yy,z,w,h,d,c});else vB(item,x,yy,z,w,h,d,0,c);};
  const ST=[];let y=g+P;
  for(let i=0;i<F.storeys;i++){const h=F.hs[i],top=i===F.storeys-1,sb=F.kind==='step'&&top?F.setback:0,d=F.D-sb,z=cz-sb/2,fz=z+d/2;
   ST.push({y,h,cx,cz:z,w:W,d});
-  vB('xatBlockB',cx,y,z,W,h,d,0,col.block);
+  if(BOD[i]){BOD[i].body=vnBody('xatBlockB',cx,y,z,W,h,d,0,col.block,{t:BOD[i].t,floor:false});
+   /* a flat's floor over the storey below it (the planned floors inside one household are 69e's, a cellar's top is solid) */
+   if(i>0&&BOD[i-1]&&BOD[i-1].B!==BOD[i].B){const tt=BOD[i].t-.01;vB('xatSlabB',cx,y-.2,z,W-2*tt,.2,d-2*tt,0,col.slab);}}
+  else vB('xatBlockB',cx,y,z,W,h,d,0,col.block);
   const ren=xatRendered(H,i),painted=ren&&mural&&S.mural==='wall'&&(S.muralSpan==='all'||i===0);
   if(ren){/* the front's skin: the render, or the wall mural; the open sides render; a rich house's back */
-   if(painted)vB(mural,cx,y,fz+.015,W,h-.2,.03,0,xC(0xffffff));else vB('xatRenderB',cx,y,fz+.015,W,h-.2,.03,0,col.wall);
-   if(!partyW)vB('xatRenderB',cx-W/2-.015,y,z,.03,h-.2,d,0,col.wall);
-   if(!partyE)vB('xatRenderB',cx+W/2+.015,y,z,.03,h-.2,d,0,col.wall);
-   if(H.wealth==='rich')vB('xatRenderB',cx,y,z-d/2-.015,W,h-.2,.03,0,col.wall);}
+   if(painted)sk(mural,i,0,cx,y,fz+.015,W,h-.2,.03,xC(0xffffff));else sk('xatRenderB',i,0,cx,y,fz+.015,W,h-.2,.03,col.wall);
+   if(!partyW)sk('xatRenderB',i,3,cx-W/2-.015,y,z,.03,h-.2,d,col.wall);
+   if(!partyE)sk('xatRenderB',i,2,cx+W/2+.015,y,z,.03,h-.2,d,col.wall);
+   if(H.wealth==='rich')sk('xatRenderB',i,1,cx,y,z-d/2-.015,W,h-.2,.03,col.wall);}
   else{/* a bare storey: dressed quoins at its open corners, long and short in turn, proud of the rubble */
    for(const sd of[-1,1]){if(sd<0?partyW:partyE)continue;for(let q=0;q<Math.floor((h-.2)/.3);q++){const L=q%2?.32:.52;vB('xatSlabB',cx+sd*(W/2-L/2+.02),y+q*.3,fz+.02,L,.29,.05,0,col.slab);}}}
   /* the slab's edge at the storey's top (the next storey's floor, or the roof's), the stripe band on a painted house */
@@ -48,8 +80,12 @@ function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
   if(!partyE)vB('xatSlabB',cx+W/2+.05,y+h-.2,z,.1,.2,d,0,ren?col.wall:col.slab);
   y+=h;}
  const T=ST[ST.length-1],front0=ST[0].cz+ST[0].d/2;
+ if(HX){C.hollow.reverse();
+  /* a stepped house's terrace: the slab over the storey below's front strip, where the top storey stands back */
+  if(F.kind==='step'&&BOD[F.storeys-2]){const s0=ST[F.storeys-2],tt=BOD[F.storeys-2].t-.01,z0=T.cz+T.d/2-tt,z1=s0.cz+s0.d/2-tt;
+   if(z1-z0>.05)vB('xatSlabB',cx,s0.y+s0.h-.2,(z0+z1)/2,W-2*tt,.2,z1-z0,0,col.slab);}}
  /* the dado on a painted ground storey; the frieze mural at the painted span's top; the panel beside the door */
- if(xatRendered(H,0)&&S.dado!=='none'){const r=run(.03);vB('xatRenderB',r[0],ST[0].y,front0+.04,r[1],.95,.03,0,col.trim2);}
+ if(xatRendered(H,0)&&S.dado!=='none'){const r=run(.03);sk('xatRenderB',0,0,r[0],ST[0].y,front0+.04,r[1],.95,.03,col.trim2);}
  if(S.frieze){const m=XATMOD.MURAL[S.frieze],th=m.tile[1],top=S.mural==='wall'&&S.muralSpan==='all'?ST.filter((s,i)=>xatRendered(H,i)).pop():ST[0],r=run(.04);
   if(top){vnReg('painted frieze ('+S.frieze+')',cx,top.cz+top.d/2,W/2,top.y+top.h);vB(xatMurKey(S.frieze)+'B',r[0],top.y+top.h-.2-th-.06,top.cz+top.d/2+.05,r[1],th,.03,0,xC(0xffffff));}}
  if(S.mural==='panel'&&n>=2){const m=XATMOD.MURAL[S.muralSet],db=S.doorBay,nb=db===n-1?db-1:db+1,bw=F.bayW,dw=Math.min(XAT_DOOR_W[H.slots['F.0.'+db]]||1,bw-.45),ww=Math.min(1.2,bw-.9);
@@ -79,6 +115,13 @@ function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
  vnReg(XATMOD.PARTS[H.slots['F.roof']].name+' (F.roof)',cx,T.cz,Math.max(W,T.d)/2,R.y+XATMOD.ROOF_H[H.slots['F.roof']]);
  const D=xatRoofs[H.slots['F.roof']](rc,R);xatTops(rc,R,D);
  if(F.stair)xatStair(H,ST,D.y,cx,cz,O,col);
+ if(HX){for(const s of SKIN){const b=BOD[s.s].body;if(b)xatSkinCut(Object.assign(s,{B:b}));else vB(s.item,s.x,s.y,s.z,s.w,s.h,s.d,0,s.c);}
+  /* every planned outside door against the openings the slots cut in its storey's face (within 0.3 m along it, or inside a wider one) */
+  const K=(globalThis.KDOORCUT=globalThis.KDOORCUT||{})['xanadu-atitlan']=(globalThis.KDOORCUT||{})['xanadu-atitlan']||{planned:0,cut:0,uncut:0,first:[]};
+  for(const B of HX.bodies)for(const d of B.doors.concat(B.exits||[])){const s=B.storeys[0]+(d.level|0),b=BOD[s].body;K.planned++;
+   const f=Math.abs(d.at[1]-(ST[s].cz+ST[s].d/2))<.05?0:1,u=f===0?d.at[0]-b.x:-(d.at[0]-b.x);
+   if(b.ops.some(o=>o.door&&o.face===f&&Math.abs(o.u-u)<=Math.max(.3,o.w/2-d.w/2+.05)))K.cut++;else{K.uncut++;if(K.first.length<12)K.first.push({key:HX.key,room:B.id,door:d.id||'street',at:d.at,why:'no door drawn in the '+(f?'back':'front')+' wall'});}}
+  vnHollowFlush(C);if(typeof KratorInteriors!=='undefined'&&KratorInteriors.sets)vnIxStructure(C,HX);C.hollow.length=0;if(C._stoops)C._stoops.length=stoop0;}
  return ST;}
 
 /* the roof stair (XATMOD.STAIR; the owner, 2026-12-08: a used roof is walked to): an open masonry switchback in the back light well,
@@ -88,34 +131,56 @@ function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
    step is a stone slab (0.12 m under its tread), so the flight above clears the one below by its storey less a riser */
 function xatStair(H,ST,Dy,cx,cz,O,col){const F=H.frame,S=XATMOD.STAIR,W=F.W,zb=cz-F.D/2,lotW=O.x-H.lot.w/2,lotE=O.x+H.lot.w/2,xW=cx-W/2;
  /* the landings run 2 cm into the back wall: no crack at the wall to step through */
- const xs=xW+S.landing,t=S.tread,zA=zb-.05-S.lane/2,zAw=zA-.05,zW=zb-.1-S.lane,zB=zb-.15-S.lane*1.5,zO=zb-.15-2*S.lane,zL=(zb+.02+zO)/2,dL=zb+.02-zO,it='xatSlabB',stone=col.slab;
+ /* the flights stand at the lot's east end: the landing at each floor takes the lot's spare width, a porch at the floor's level before
+    its back door (the owner, 2026-12-09), the half landing between floors the least, 0.95 m (XATMOD.stairN fits the run) */
+ const t=S.tread,n=XATMOD.stairN(H).n,xs=Math.max(xW+S.landing,lotE-S.landing-n*t),zA=zb-.05-S.lane/2,zAw=zA-.05,zW=zb-.1-S.lane,zB=zb-.15-S.lane*1.5,zO=zb-.15-2*S.lane,zL=(zb+.02+zO)/2,dL=zb+.02-zO,it='xatSlabB',stone=col.slab;
  vnReg('roof stair',(lotW+lotE)/2,zL,(lotE-lotW)/2,Dy+1);
  /* every flight of the stair takes the same count of steps (the tallest storey's), so the flights stack: a shorter storey's steps
     stand under the next one's, never a step short (the walk audit found 1.94 m of headroom where they did not) */
- const n=XATMOD.stairN(H).n,xe=xs+n*t;
- const post=(x,y,z)=>vB('xatIronB',x,y,z,.04,1.0,.04,0,col.iron),rail=(a,b)=>{post(a[0],a[1],a[2]);post(b[0],b[1],b[2]);vBeam([a[0],a[1]+1,a[2]],[b[0],b[1]+1,b[2]],.025,col.iron,'xatIronB');};
- /* the foot: a pad at the street floor, the yard's (or the uphill street's) level */
+ const xe=xs+n*t;
+ /* a timber back porch (the owner, 2026-12-09: the concrete stair read too modern; the wooden alley porches of the photos): posts from
+    the yard to the roof, plank landings on joists, open flights of treads on two stringers, picket rails. The path, the landings'
+    tops, the flights' lines and the rooms are the stone stair's (the walk audit, the as-built read): only what carries them changed */
+ const wood='vWood',wc=xC(H.wealth==='poor'?0x8a8275:H.wealth==='middle'?0xa38a60:0xbfa271),PK=.3,TT=.045;
+ const post=(x,y0p,y1p,z)=>vB(wood,x,y0p,z,.1,y1p-y0p,.1,0,wc);
+ /* a rail: a top rail and a mid rail; between the lanes (pk 0) the top rail alone; a landing's open edge (pk 1) a picket rail, a bottom
+    rail and a baluster every PK. The porch costs about 650 triangles a storey (the stone stair's 560), under the 800 the middle
+    house's cap leaves it (88ob extraTris; test-atitlan.js 'every house under its cap') */
+ const rail=(a,b,pk)=>{vBeam([a[0],a[1]+1,a[2]],[b[0],b[1]+1,b[2]],.05,wc,wood);if(pk!==0)vBeam([a[0],a[1]+(pk?.1:.5),a[2]],[b[0],b[1]+(pk?.1:.5),b[2]],.04,wc,wood);if(!pk)return;
+  const L=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.round(L/PK));for(let i=1;i<n;i++){const u=i/n;vB(wood,lerp(a[0],b[0],u),lerp(a[1],b[1],u)+.1,lerp(a[2],b[2],u),.035,.9,.035,0,wc);}};
+ /* a deck of planks, its top at y, on joists across it (1.2 m apart at most) and a rim beam on its open edge */
+ const deck=(x0,x1,y)=>{const w=x1-x0;if(w<=.05)return;vB(wood,(x0+x1)/2,y-TT,zL,w,TT,dL,0,wc);vB(wood,(x0+x1)/2,y-TT-.18,zO+.05,w,.18,.1,0,wc);
+  const nj=Math.max(2,Math.ceil(w/1.2)+1);for(let j=0;j<nj;j++)vB(wood,x0+.04+(w-.08)*j/(nj-1),y-TT-.18,zL,.05,.18,dL-.1,0,wc);};
+ /* a flight: a tread on every step (its top the stone step's), two stringers under the nosings */
+ const flight=(xa,ya_,xb,yb_,zc)=>{const sg=Math.sign(xb-xa),run=Math.abs(xb-xa),rise=yb_-ya_,r=rise/n;
+  for(let i=0;i<n;i++)vB(wood,xa+sg*(i+.5)*t,ya_+(i+1)*r-TT,zc,t+.03,TT,S.lane-.04,0,wc);
+  const th=Math.atan2(rise,run),L=Math.hypot(run,rise),dd=r*Math.cos(th)-.15,mx=(xa+xb)/2,my=(ya_+yb_)/2;
+  for(const e of[-1,1])kput(wood,[mx-sg*Math.sin(th)*dd,my+Math.cos(th)*dd,zc+e*(S.lane/2-.03)],qEuler(0,0,sg*th),[L,.3,.05],wc);};
  /* the foot: a slope house's is level with the uphill street (its street floor); a flat lot's yard lies the plinth below, so the
-    foot rises to the back door in stone steps toward the wall, the top one the landing */
+    foot rises to the back door in timber steps toward the wall, the top one the landing */
  const y0=ST[F.nd].y,gb=F.nd?y0:O.y,nf=Math.max(0,Math.ceil((y0-gb)/S.riser-1e-9)),rf=nf?(y0-gb)/nf:0;
- if(!nf)vB(it,(lotW+xs)/2,y0-.2,zL,xs-lotW,.2,dL,0,stone);
- else for(let k=0;k<nf;k++){const z0=zO+k*t;vB(it,(lotW+xs)/2,gb,(z0+zb+.02)/2,xs-lotW,(k+1)*rf,zb+.02-z0,0,stone);}
+ if(!nf)vB(wood,(lotW+xs)/2,y0-TT,zL,xs-lotW,TT,dL,0,wc);
+ else for(let k=0;k<nf;k++){const z0=zO+k*t,z1=k<nf-1?z0+t:zb+.02;vB(wood,(lotW+xs)/2,gb+(k+1)*rf-TT,(z0+z1)/2,xs-lotW,TT,z1-z0,0,wc);
+  for(const sx of[lotW+.03,xs-.03])vB(wood,sx,gb,(z0+z1)/2,.05,(k+1)*rf-TT,z1-z0,0,wc);}
+ /* the posts: the porch's four corners on its open edge, and the newel line's two, from the yard up past every deck they carry to the
+    porch roof over the top landing (the owner, 2026-12-09: a post carries a deck or a roof, never ends bare above the porch): a lean-to
+    against the back wall, 2.4 m clear over the roof landing at its outer edge, sheeted as the house's sheet roofs, on a header beam */
+ const rL=Dy+2.4,rH=Dy+2.7,rY=z=>rL+(rH-rL)*(z-zO)/(zb-zO);
+ for(const px of[lotW+.06,xs,xe,lotE-.06])post(px,gb,rL,zO+.06);for(const px of[xs,xe])post(px,gb,rY(zW),zW);
+ vB(wood,(lotW+lotE)/2,rL-.16,zO+.06,lotE-lotW,.16,.12,0,wc);vB(wood,(lotW+lotE)/2,rY(zW)-.16,zW,lotE-lotW,.16,.1,0,wc);
+ {const a=Math.atan2(rH-rL,zb-zO);kput(col.sheetItem||'vCorr',[(lotW+lotE)/2,(rL+rH)/2+.02,(zO+zb)/2-.1],qEuler(-a,0,0),[lotE-lotW+.2,.04,Math.hypot(zb-zO,rH-rL)+.3],col.sheet||wc);}
  /* the walk the audit takes (verify.py atitlan-stair-walk): the foot, each storey's two flights and landings, out through the
     parapet's gap onto the deck and across it toward the roof's middle (a pavilion, pergola or garden), in the group's frame */
  const xp=(lotW+xs)/2,xm=(lotE+xe)/2,xg=xW+.5,pts=nf?[[xp,gb+rf,zO+t/2],[xp,y0,zO+(nf-.5)*t],[xp,y0,zAw]]:[[xp,y0,zO+.1],[xp,y0,zAw]];
- for(let s=F.nd;s<F.storeys;s++){const ya=ST[s].y,yb=s<F.storeys-1?ST[s+1].y:Dy,half=(yb-ya)/2,r=half/n,ym=ya+half;
-  /* each flight: solid steps on a sloping waist slab (S.slab thick) whose top runs through the steps' inner corners (thick enough upright, 0.19 m, to take\n     a riser's 0.18 m: no step pokes below it): its soffit
-     parallels the flight, so the flight above clears this one by its storey less the waist (2.2 m at least: the walk audit) */
-  for(let i=0;i<n;i++){vB(it,xs+(i+.5)*t,ya+i*r-.005,zA,t+.01,r+.005,S.lane,0,stone);vB(it,xe-(i+.5)*t,ym+i*r-.005,zB,t+.01,r+.005,S.lane,0,stone);}
-  {const run=n*t,th=Math.atan2(half,run),L=Math.hypot(run,half),wt=(r+S.waist)*Math.cos(th),ox=Math.sin(th)*wt/2,oy=Math.cos(th)*wt/2;
-   kput(it,[(xs+xe)/2+ox,(ya+ym)/2-oy,zAw],qEuler(0,0,th),[L,wt,S.lane],stone);kput(it,[(xs+xe)/2-ox,(ym+yb)/2-oy,zB],qEuler(0,0,-th),[L,wt,S.lane],stone);}
+ for(let s=F.nd;s<F.storeys;s++){const ya=ST[s].y,yb=s<F.storeys-1?ST[s+1].y:Dy,half=(yb-ya)/2,ym=ya+half;
+  flight(xs,ya,xe,ym,zA);flight(xe,ym,xs,yb,zB);
   pts.push([xs,ya,zAw],[xe,ym,zAw],[xm,ym,zAw],[xm,ym,zB],[xe,ym,zB],[xs,yb,zB],[xp,yb,zB]);if(s<F.storeys-1)pts.push([xp,yb,zAw]);
   /* the east landing, the west landing at the next floor (the roof deck at the top) */
-  vB(it,(xe+lotE)/2,ym-S.land,zL,lotE-xe,S.land,dL,0,stone);vB(it,(lotW+xs)/2,yb-S.land,zL,xs-lotW,S.land,dL,0,stone);
-  /* the newel wall between the lanes along the flights; the rails: the outer flight, the landings' open edges and ends */
-  vB('xatBlockB',(xs+xe)/2,ya,zW,xe-xs,yb-ya+(s===F.storeys-1?1.0:0),.1,0,col.block);
-  rail([xe,ym,zO+.03],[xs,yb,zO+.03]);rail([xe,ym,zO+.03],[lotE,ym,zO+.03]);rail([lotE-.03,ym,zO],[lotE-.03,ym,zb-.05]);
-  rail([xs,yb,zO+.03],[lotW,yb,zO+.03]);rail([lotW+.03,yb,zO],[lotW+.03,yb,zb-.05]);}
+  deck(xe,lotE,ym);deck(lotW,xs,yb);
+  /* the rails: between the lanes (each flight's own), the outer flight, the landings' open edges and ends */
+  rail([xs,ya,zW],[xe,ym,zW],0);rail([xe,ym,zW-.06],[xs,yb,zW-.06],0);
+  rail([xe,ym,zO+.03],[xs,yb,zO+.03]);rail([xe,ym,zO+.03],[lotE,ym,zO+.03],1);rail([lotE-.03,ym,zO],[lotE-.03,ym,zb-.05]);
+  rail([xs,yb,zO+.03],[lotW,yb,zO+.03],1);rail([lotW+.03,yb,zO],[lotW+.03,yb,zb-.05]);}
  /* through the parapet's gap onto the deck; from there the audit floods the deck for each walked top's reach (XAT_TOPS) */
  pts.push([xg+.1,Dy,zB],[xg+.1,Dy,zb+.6]);const dk=XAT_DECK||{cx,cz,w:W,d:F.D};
  /* the stair's rooms for the as-built read-back (tools/asbuilt/adapters/xanadu-atitlan.js), in the group's frame: the landings and
@@ -131,7 +196,7 @@ function xatStair(H,ST,Dy,cx,cz,O,col){const F=H.frame,S=XATMOD.STAIR,W=F.W,zb=c
  rm('deck','roof deck',Dy,dk.cx-dk.w/2,dk.cx+dk.w/2,dk.cz-dk.d/2,dk.cz+dk.d/2,{links:['wtop'],roof:true});
  if(XAT_WALKS)XAT_WALKS.push({rooms:RM,house:{x0:lotW,x1:lotE,z0:Math.min(zO,O.z-H.lot.d/2),z1:O.z+H.lot.d/2,ys:ST.map(q=>q3(q.y)).concat([q3(Dy)])},name:'roof stair, '+H.wealth+' '+F.kind+(F.nd?' +'+F.dropKind:'')+' #'+H.seed,pts:pts.map(p=>p.map(v=>Math.round(v*1000)/1000)),
   deck:[dk.cx-dk.w/2,dk.cz-dk.d/2,dk.cx+dk.w/2,dk.cz+dk.d/2,Dy],tops:(XAT_TOPS||[]).map(q=>({k:q.k,at:q.at.map(v=>Math.round(v*1000)/1000),r:q.r})),
-  box:[lotW-.2,y0-2,zO-.3,lotE+.2,Dy+3,cz+F.D/2],well:[lotW-.2,y0-1,zO-.3,lotE+.2,Dy+1.5,zb+.1],out:[0,0,-1]});}
+  box:[lotW-.2,y0-2,zO-.3,lotE+.2,Dy+3,cz+F.D/2],well:[lotW-.2,y0-1,zO-.3,lotE+.2,Dy+1.5,zb+.5],out:[0,0,-1]});}
 let XAT_WALKS=null;   /* the open builder's list of stair walks (G.userData.xatwalks) */
 
 /* a packer's town options for the next proto (tools/kit_pack.py's _xProto sets XMOD_PROTO_OPTS around one XAK.proto call: the
@@ -203,8 +268,13 @@ function buildXatHill(G,o){const v=o.v|0,s=XAT_HILL.grade,out=[];reseed(36295+v)
   row.forEach((w,i)=>{const L=XATMOD.LOTS[w],drop=s*L.d,T=XATMOD.takes(w);let form='flat';for(const k in T)if(T[k].take[0]<=drop+1e-9&&drop<T[k].take[1])form=k;
    const frame=i===row.length-1?'end':'row',H=XATMOD.forDef(w,(v*29+ri*11+i*5)%24,{frame,drop:form,id:'xa_atl_hill#'+v+'.'+ri+'.'+i});out.push(H);
    const lx=x+L.w/2,lz=zf-L.d/2,street=y0+drop;
-   /* the earth under the lot, stepped up the slope a metre at a time */
-   for(let k=0;k<Math.ceil(L.d);k++){const d0=k,d1=Math.min(L.d,k+1),top=y0+s*d1;vB('xEarthB',lx,y0-1,zf-(d0+d1)/2,L.w,top-y0+1,d1-d0,0,xC(0x7a6650));}
+   /* the earth under the lot, stepped up the slope a metre at a time; under the house it stops at its ground floor (the undercroft's
+      rooms stand in the cut: the interiors, 2026-12-09), round it (an end house's open side) it climbs on */
+   const HF=H.frame,hx0=lx+HF.cx-HF.W/2,hx1=lx+HF.cx+HF.W/2,hz0=lz+HF.cz-HF.D/2,hz1=lz+HF.cz+HF.D/2,floor=street-HF.drop+HF.plinth;
+   const earth=(x0,x1,z0,z1,top)=>{if(x1-x0>.01&&z1-z0>.01&&top>y0-1+.01)vB('xEarthB',(x0+x1)/2,y0-1,(z0+z1)/2,x1-x0,top-y0+1,z1-z0,0,xC(0x7a6650));};
+   for(let k=0;k<Math.ceil(L.d);k++){const d0=k,d1=Math.min(L.d,k+1),top=y0+s*d1,z0=zf-d1,z1=zf-d0,a=Math.max(z0,hz0),b=Math.min(z1,hz1);
+    if(b<=a){earth(x,x+L.w,z0,z1,top);continue;}
+    earth(x,x+L.w,z0,a,top);earth(x,x+L.w,b,z1,top);earth(x,hx0,a,b,top);earth(hx1,x+L.w,a,b,top);earth(hx0,hx1,a,b,Math.min(top,floor));}
    vnReg('lot ('+ri+'.'+i+', '+form+', drop '+Math.round(drop*100)/100+' m)',lx,lz,L.w/2,street);
    xatDraw(H,{x:lx,y:street-H.frame.drop,z:lz});dmax=Math.max(dmax,drop);x+=L.w;});
   /* the retaining walls at the row's open east end: a garden terrace stepping up beside the end house */

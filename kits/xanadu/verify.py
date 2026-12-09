@@ -77,12 +77,14 @@ HALL_JS = r"""()=>{const R=[];if(typeof XHALL==='undefined'||typeof XH_SITES==='
 #                    a negative: a window cut into a party wall is caught
 #   atitlan-drawn    every frame (row, end, step, free), every roof, every finish and every mural kind is drawn somewhere
 #   atitlan-murals   every mural set the records name has its material bound to its library set (the page's pack), none a flat stand-in
+#   atitlan-plant-sockets  every plant is a biome plant's socket (FLORA_SOCKETS, the owner 2026-12-09): no leaf stand-in drawn, each
+#                    socket held by a pot or a bed and sized (h, r), every kind (potted, shrub, flower, tree) on the page
 # atitlan-stair-walk  the walk audit of every roof stair (the owner, 2026-12-08: a used roof is walked to, no walkway over a window).
 #   A walker follows each stair's recorded path (G.userData.xatwalks: the foot, each storey's two flights and landings, out through
 #   the parapet's gap) every 0.1 m on the drawn mesh: a floor under the foot within 0.3 m of the path, each rise 0.22 m at most,
 #   2.2 m of headroom (godot/CLAUDE.md), 0.25 m of shoulder room each side at 0.3, 1.0 and 1.6 m. From the arrival it floods the
 #   roof deck on a 0.2 m grid and reaches each walked top (pavilion, pergola, garden beds, laundry line, stairbox door). Every pane
-#   in the stair's light well, facing out, sees nothing within 1.2 m. The negatives: a post put on a landing, a window put behind a
+#   in the stair's light well (to the back wall's depth: a hollow wall's pane sits mid-wall), facing out, sees nothing within 1.2 m. The negatives: a post put on a landing, a window put behind a
 #   flight, each caught.
 ATITLAN_JS = r"""()=>{const R=[],Hs=[];if(typeof XATMOD==='undefined')return [{name:'atitlan-records',ok:false,detail:'XATMOD missing (extra/88ob-xat-record.js)'}];
  scene.traverse(o=>{const x=o.userData&&o.userData.xatmod;if(!x)return;(Array.isArray(x)?x:[x]).forEach(h=>Hs.push(h));});
@@ -96,6 +98,11 @@ ATITLAN_JS = r"""()=>{const R=[],Hs=[];if(typeof XATMOD==='undefined')return [{n
  {const sets=new Set();for(const H of Hs){if(H.style.muralSet)sets.add(H.style.muralSet);if(H.style.frieze)sets.add(H.style.frieze);}
   const bad=[...sets].filter(id=>{const m=MAT['xatM_'+id.replace(/-/g,'_')];return !(m&&m.userData&&m.userData.lib);});
   R.push({name:'atitlan-murals',ok:sets.size>0&&!bad.length,detail:bad.length?'unbound: '+bad.join(', '):sets.size+' mural sets drawn, each bound to its library set'});}
+ /* the plants are biome plants' sockets (88oc xatPlant): no leaf stand-in drawn, every socket held by a pot or a bed and sized */
+ {const S=(typeof FLORA_SOCKETS!=='undefined'?FLORA_SOCKETS:[]).filter(s=>s.culture==='xanadu'),by={};for(const s of S)by[s.kind+'/'+s.holder]=(by[s.kind+'/'+s.holder]||0)+1;
+  const leaf=(KIT.items.xLeaf||[]).length,bad=S.filter(s=>!(s.holder==='pot'||s.holder==='bed')||!(s.h>0&&s.r>0)||!s.pos.every(isFinite));
+  const kinds=['potted/pot','shrub/bed','flower/bed','tree/bed'].filter(k=>!by[k]);
+  R.push({name:'atitlan-plant-sockets',ok:S.length>0&&!leaf&&!bad.length&&!kinds.length,detail:(leaf?leaf+' leaf stand-ins drawn; ':'')+(bad.length?bad.length+' sockets unheld or unsized; ':'')+(kinds.length?'no '+kinds.join(', ')+'; ':'')+S.length+' plant sockets ('+Object.entries(by).map(e=>e[0]+' '+e[1]).join(', ')+')'});}
  return R;}"""
 
 WALK_JS = r"""()=>{const R=[],W=[],V=THREE.Vector3;scene.updateMatrixWorld(true);
@@ -110,7 +117,9 @@ const insert=(id,x)=>{const i0=Math.floor(Math.max(tb2.min.x,x.min.x)),i1=Math.f
  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(let k=k0;k<=k1;k++){const kk=K(i,j,k);let L=grid.get(kk);if(!L)grid.set(kk,L=[]);if(L[L.length-1]!==id)L.push(id);}};
 const addTri=(a,b,c,win,src)=>{tb2.makeEmpty();tb2.expandByPoint(a);tb2.expandByPoint(b);tb2.expandByPoint(c);if(!all.intersectsBox(tb2))return;let id=-1;
  for(const x of boxes){if(!x.intersectsBox(tb2))continue;if(id<0){id=T.length;T.push([a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,win,src]);}insert(id,x);}return id;};
-scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||!o.visible)return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;
+/* the furnishing pass's meshes (targets/atitlan/94a: inside the rooms, never on a stair; their glass is no window) are left out */
+const inFurn=o=>{for(let p=o;p;p=p.parent)if(p.userData&&(p.userData.interiors||p.name==='interiors-furniture'))return true;return false;};
+scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||!o.visible||inFurn(o))return;const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;
  const mt=Array.isArray(o.material)?o.material[0]:o.material,win=mt&&mt.transparent&&mt.opacity<.95?1:0,src=SRC.length;SRC.push((o.isInstancedMesh?'instanced ':'merged ')+(mt&&mt.color?'#'+mt.color.getHexString():''));if(!g.boundingBox)g.computeBoundingBox();
  const ms=[];if(o.isInstancedMesh){for(let j=0;j<o.count;j++){o.getMatrixAt(j,IM);M.multiplyMatrices(o.matrixWorld,IM);tb.copy(g.boundingBox).applyMatrix4(M);if(all.intersectsBox(tb)&&boxes.some(x=>x.intersectsBox(tb)))ms.push(M.clone());}}
  else{tb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(all.intersectsBox(tb))ms.push(o.matrixWorld);}
@@ -164,7 +173,7 @@ const bad=[];for(const w of W){const f=walkOne(w);if(f.length)bad.push(w.name+':
 /* the negatives: a post on a landing, and a window behind a flight, put into the first stair's mesh, are each caught */
 const sum={minHead,maxRise,minSide,ns};const w0=W[0],box=(lx,ly,lz,sx,sy,sz,win)=>{const ids=[],c=[];for(const X of[-1,1])for(const Y of[-1,1])for(const Z of[-1,1])c.push(new V(lx+X*sx/2,ly+Y*sy/2,lz+Z*sz/2).applyMatrix4(w0.m));
  const F=[[0,1,3],[0,3,2],[4,6,7],[4,7,5],[0,4,5],[0,5,1],[2,3,7],[2,7,6],[0,2,6],[0,6,4],[1,5,7],[1,7,3]];for(const t of F){const id=addTri(c[t[0]].clone(),c[t[1]].clone(),c[t[2]].clone(),win,-1);if(id>=0)ids.push(id);}return ids;};
-const unbox=ids=>{for(const id of ids)T[id]=null;},lp=w0.w.pts,zb=w0.w.well[5]-.1;SRC[-1]='the negative';
+const unbox=ids=>{for(const id of ids)T[id]=null;},lp=w0.w.pts,zb=w0.w.well[5]-.5;SRC[-1]='the negative';
 const fi=lp.findIndex((p,i)=>i+1<lp.length&&lp[i+1][1]-p[1]>.5&&Math.abs(lp[i+1][2]-p[2])<1e-6&&lp[i+1][0]>p[0]),e2=lp[fi+2];
 let ids=box(e2[0],e2[1]+1,e2[2],.12,2,.12,0);const negPost=walkOne(w0).some(s=>/blocked|headroom|floor/.test(s));unbox(ids);
 ids=box((lp[fi][0]+lp[fi+1][0])/2,(lp[fi][1]+lp[fi+1][1])/2+1.2,zb-.01,.8,1.0,.005,1);const negWin=walkOne(w0).some(s=>/window behind/.test(s));unbox(ids);

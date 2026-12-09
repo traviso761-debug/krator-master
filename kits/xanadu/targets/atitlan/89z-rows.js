@@ -1,6 +1,8 @@
 // TARGET: atitlan - the lake towns' stone houses (build.py --atitlan: dist/xanadu-atitlan.html; kits/xanadu/ATITLAN.md), laid out by
 // kits/iziz-vernacular/src/90-vsheet-scene.js, front (+z) toward the camera. A row a wealth as the seed menu draws it, then the
 // same wealth in each frame (row houses, end houses, stepped, free), then the slope: two rows of lots wall to wall up a hillside.
+// the interiors ON (2026-12-09): hollow storeys round the record's planned rooms, furnished (94a); ?interiors=0 draws the solid houses
+VERN.interiors=typeof KratorInteriors!=='undefined'&&typeof vnBody==='function'&&!/[?&]interiors=0/.test(location.search);
 const XAT_KEYS=(key,lbl,o,n,v0)=>{const out=[];for(let i=0;i<n;i++){const v=(v0||0)+i;out.push({key,o:Object.assign({v},o||{}),label:lbl+' '+v});}return out;};
 const SHEET={title:'Xanadu - Atitlan stone houses',build:'xanadu-atitlan',ground:'xMeadow',groundRepeat:400,haze:.00042,exposure:1.05,gap:3,
  owns:k=>/^xa_atl_(poor|middle|rich|street|hill|wall)$/.test(k),

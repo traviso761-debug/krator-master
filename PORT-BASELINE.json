@@ -2044,6 +2044,10 @@
    "bytes": 912687,
    "sha256": "dc6ba422e053f23f85705d5017e1bd0493e198eb0499c4c71bc7e9737592ceb2"
   },
+  "kits/xanadu/dist/xanadu-atitlan.html": {
+   "bytes": 5018481,
+   "sha256": "77ac4718c266bfd4068d54208f550da0a53d8f1fb41932310d1e3632458abcf2"
+  },
   "kits/xanadu/dist/xanadu-halls.html": {
    "bytes": 5243683,
    "sha256": "4096dadd97bef5101c599d6faad6febf1d0afe89db27ed5303cf05fe01dede26"

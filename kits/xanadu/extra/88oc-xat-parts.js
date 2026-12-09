@@ -52,10 +52,14 @@ XATMOD_DRAW.door=c=>xatDoor(c,1.0,2.15);
 XATMOD_DRAW.door2=c=>xatDoor(c,1.6,2.3);
 XATMOD_DRAW.store=c=>{xatDoor(c,1.9,2.35);const p=xatAt(c,0,.1);vB('xatIronB',p[0],c.y+2.5,p[1],2.1,.32,.12,c.ry,c.col.frame);};
 /* the tienda: a wide opening with its counter across, the rolled steel shutter over it, the painted sign band, a step */
+/* on a hollow storey (88od, the interiors on) the opening is cut in the wall (an op on its face, as vnDoor makes one: 69e) and opens
+   into the shop; the counter then runs across all but a 0.9 m way in at its east end */
 XATMOD_DRAW.tienda=c=>{const w=Math.min(2.6,c.bw-.45),h=2.4,y=c.y;xatReg(c,w/2+.2,y+h+.6);
- const f=xatAt(c,0,.02);vB('vDarkB',f[0],y,f[1],w,h,.06,c.ry);
+ const FC=typeof vnFaceOf==='function'?vnFaceOf(c.x,y,c.z,c.ry):null,gap=FC?.9:0;
+ if(FC)FC.B.ops.push({face:FC.face,u:FC.u,w,y0:y-FC.B.y,y1:y-FC.B.y+h,door:true});
+ else{const f=xatAt(c,0,.02);vB('vDarkB',f[0],y,f[1],w,h,.06,c.ry);}
  for(const s of[-1,1]){const q=xatAt(c,s*(w/2+.08),.08);vB('xatSlabB',q[0],y,q[1],.16,h+.1,.16,c.ry,c.col.slab);}
- const k=xatAt(c,0,.1);vB('xatBlockB',k[0],y,k[1],w-.3,.95,.3,c.ry,c.col.trim);vB('xatSlabB',k[0],y+.95,k[1],w-.2,.05,.42,c.ry,c.col.slab);
+ const k=xatAt(c,-gap/2,.1);vB('xatBlockB',k[0],y,k[1],w-.3-gap,.95,.3,c.ry,c.col.trim);vB('xatSlabB',k[0],y+.95,k[1],w-.2-gap,.05,.42,c.ry,c.col.slab);
  const r=xatAt(c,0,.12);vB(c.col.sheetItem,r[0],y+h-.05,r[1],w+.1,.38,.24,c.ry,c.col.sheet);
  const sg=xatAt(c,0,.06);vB('xatRenderB',sg[0],y+h+.38,sg[1],w+.2,.42,.05,c.ry,c.col.trim);
  xatFlight(c,w);};
@@ -73,8 +77,12 @@ function xatRail(c,kind,x,y,z,w,d){const ry=c.ry,ends=[];
   else{const n=Math.max(2,Math.round(L/.12));
    for(let i=0;i<=n;i++){const t=i/n;vB('xatIronB',lerp(a[0],b[0],t),y,lerp(a[1],b[1],t),.025,.98,.025,0,c.col.iron);}
    for(const hy of[.06,.96])vB('xatIronB',mx,y+hy,mz,L,.045,.05,yaw,c.col.iron);}}}
+/* a plant is a biome plant's socket, never a drawn stand-in (owner, 2026-12-09): the kit draws the pot or the bed and its earth, and
+   kFloraSocket (69c) records where the plant stands (its soil, through the group transform), what holds it and how big it may grow
+   (h its height, r its crown's radius); the world's biome kit fills it (the pack carries them as each house's floraSockets) */
+function xatPlant(kind,x,y,z,h,r,holder){return kFloraSocket(kind,x,y,z,0,{h:+h.toFixed(2),r:+r.toFixed(2),holder,culture:'xanadu'});}
 function xatPots(c,x,y,z,w,d,n){for(let i=0;i<n;i++){const p=loc(x,z,-w/2+w*(i+.5)/n,d-.2,c.ry);
- vPst('vClayPot',p[0],y,p[1],.14,.32,xC(0x9a5a38));vBall('xLeaf',p[0],y+.42,p[1],.22,xC(XPAL.leaf[i%XPAL.leaf.length]),.2);}}
+ vPst('vClayPot',p[0],y,p[1],.14,.32,xC(0x9a5a38));xatPlant('potted',p[0],y+.3,p[1],.5,.22,'pot');}}
 function xatBalcony(c,kind){const d=XATMOD.PARTS[c.H.slots[c.slot]].over,y=c.y;xatReg(c,c.w/2,y+1.1);
  const p=loc(c.x,c.z,0,d/2,c.ry);vB('xatSlabB',p[0],y-.18,p[1],c.w,.18,d,c.ry,c.col.slab);
  xatRail(c,kind,c.x,y,c.z,c.w,d);if(c.H.style.plants==='pots')xatPots(c,c.x,y,c.z,c.w,d,3);};
@@ -143,16 +151,17 @@ function xatTops(c,R,D){const spots={FL:[-1,1],FR:[1,1],BL:[-1,-1],BR:[1,-1],C:[
    for(const p of[a,b])vB('xatIronB',p[0],y,p[1],.04,1.8,.04,0,col.iron);vBeam([a[0],y+1.75,a[1]],[b[0],y+1.75,b[1]],.012,col.iron,'xatIronB');
    reach('laundry line',(a[0]+b[0])/2,a[1],1.1);for(let i=0;i<4;i++){const t=(i+.5)/4,x=lerp(a[0],b[0],t);kput('xPaintPl',[x,y+1.45,a[1]],null,[.45,.6,1],xC(XPAL.cloth[(i*3+c.H.seed)%XPAL.cloth.length]));}}
   else if(id==='pots'){const k=take(['FR','FL']);if(!k)continue;const p=at(k,.55);vnReg(nm,p[0],p[1],.8,y+1.0);
-   for(let i=0;i<4;i++)vPst('vClayPot',p[0]+(i%2?-.4:.4)*(p[0]<R.cx?-1:1)*(i>1?2:1),y,p[1]-(i>1?.5:0),.16,.34,xC(0x9a5a38)),vBall('xLeaf',p[0]+(i%2?-.4:.4)*(p[0]<R.cx?-1:1)*(i>1?2:1),y+.48,p[1]-(i>1?.5:0),.26,xC(XPAL.leaf[i%XPAL.leaf.length]),.24);}
+   for(let i=0;i<4;i++){const px=p[0]+(i%2?-.4:.4)*(p[0]<R.cx?-1:1)*(i>1?2:1),pz=p[1]-(i>1?.5:0);vPst('vClayPot',px,y,pz,.16,.34,xC(0x9a5a38));xatPlant('potted',px,y+.32,pz,.7,.26,'pot');}}
   else if(id==='garden'){/* the roof garden (a rich house's): raised stone beds along the front parapet and up both sides to mid-roof,
-     earth, clipped shrubs, flowers, two small trees at the front corners */
+     earth; their plants are sockets: shrubs along the beds, flowers between them, two small trees at the front corners */
    if(used.FL||used.FR)continue;used.FL=used.FR=true;const bh=.5,bd=.8,zf=R.cz+R.d/2-.15-bd/2,w=R.w-.4,sl=Math.min(R.d*.42,3.4);vnReg(nm,R.cx,zf,R.w/2,y+2.6);
    const bed=(x,z,bw,bdd)=>{vB('xatSlabB',x,y,z,bw,bh,bdd,0,col.slab);vB('xEarthB',x,y+bh,z,bw-.12,.03,bdd-.12,0,xC(0x4a3a28));};
    bed(R.cx,zf,w,bd);for(const sd of[-1,1])bed(R.cx+sd*(w/2-bd/2),zf-bd/2-sl/2,bd,sl);reach('garden beds',R.cx,zf-bd/2-.35,.45);for(const sd of[-1,1])reach('garden beds',R.cx+sd*(w/2-bd-.35),zf-bd/2-sl/2,.45);
-   const K=KRAND.child(c.H.seed,'xat-garden'),fl=[0xe8483a,0xf2c12e,0xf07aa8,0xf4f2ea,0x8a4ad0];
-   for(let i=0;i*.55<w-1.6;i++){const x=R.cx-w/2+.8+i*.55,lc=xC(XPAL.leaf[i%XPAL.leaf.length]);vBall('xLeaf',x,y+bh+.22,zf,.26,lc,.22);
-    if(KRAND.unit(KRAND.hash(K,i))<.5)vBall('xLeaf',x+.2,y+bh+.12,zf+.22,.1,xC(fl[i%fl.length]),.08);}
-   for(const sd of[-1,1]){for(let j=1;j*.6<sl;j++)vBall('xLeaf',R.cx+sd*(w/2-bd/2),y+bh+.2,zf-bd/2-j*.6+.3,.24,xC(XPAL.leaf[(j+2)%XPAL.leaf.length]),.2);
-    const tx=R.cx+sd*(w/2-bd/2),tz=zf;vB('vWood',tx,y+bh,tz,.12,1.3,.12,0,col.tim);vBall('xLeaf',tx,y+bh+1.6,tz,.62,xC(XPAL.leaf[sd>0?1:3]),.5);}}
+   const K=KRAND.child(c.H.seed,'xat-garden');
+   const ys=y+bh+.03;
+   for(let i=0;i*.55<w-1.6;i++){const x=R.cx-w/2+.8+i*.55;xatPlant('shrub',x,ys,zf,.55,.26,'bed');
+    if(KRAND.unit(KRAND.hash(K,i))<.5)xatPlant('flower',x+.2,ys,zf+.22,.3,.1,'bed');}
+   for(const sd of[-1,1]){for(let j=1;j*.6<sl;j++)xatPlant('shrub',R.cx+sd*(w/2-bd/2),ys,zf-bd/2-j*.6+.3,.5,.24,'bed');
+    xatPlant('tree',R.cx+sd*(w/2-bd/2),ys,zf,2.3,.65,'bed');}}
   else if(id==='flags'){const k=take(['FR','FL','C','BC']);if(!k)continue;const p=at(k,.4);vnReg(nm,p[0],p[1],.5,y+3.1);
    xnFlagpole(p[0],y,p[1],2.8,col.cloth);const q=at(k==='FR'?'FL':'FR',.3);xnPennants([p[0],y+2.7,p[1]],[q[0],y+.9,q[1]],8);}}}
