@@ -259,7 +259,7 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	# alien acacias/carrot/bell trees in rift, lotus-trumpets in xanadu, canyon maples in ebadlands), NEVER crowd out the
 	# native exported flora inside the 480 m core box! Instead, place multi-stage cohorts in the outer transition belt
 	# around the core box (so FarTerrain seamlessly continues the stand and ecological cohort structure stays intact!).
-	var bid_c: String = str(sampler.get("biome_id"))
+	# bid_c: the biome id read at the top (two merged changes each declared it here: a parse error, 2026-12-08)
 	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley"
 	var sid_c: String = str(sampler.get("station_id")) if sampler.get("station_id") != null else ""
 	var is_xa_ranges := (bid_c == "xanadu" and sid_c == "ranges")
