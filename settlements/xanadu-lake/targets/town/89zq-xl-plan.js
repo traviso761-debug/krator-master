@@ -309,7 +309,17 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
     const grade=b=>{const xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]),g=[];for(let x=Math.min(...xs);x<=Math.max(...xs);x+=8)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=8)
       if(KCITY.lib.pointInPoly?KCITY.lib.pointInPoly([x,z],b.poly):true)g.push(Math.hypot(L.h(x+2,z)-L.h(x-2,z),L.h(x,z+2)-L.h(x,z-2))/4);g.sort((a,c)=>a-c);return g.length?g[g.length>>1]:1;};
     const gMax=S.layout.fixedGrade==null?.45:S.layout.fixedGrade;
-    for(const b of blocks)if(pools[b.quarter+':x']&&grade(b)<gMax&&KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0)<fb)b.kind=b.quarter+':x';}
+    /* fb under 1: the regular blocks by area, a share fb of the eligible blocks' ground, taken in seeded order, each block only
+       where it brings the share nearer (a town of few blocks, old Thalaba's, jumped 15-51 % on a per-block coin, 2026-12-09) */
+    const ok=blocks.filter(b=>pools[b.quarter+':x']&&grade(b)<gMax);
+    /* weighed by the houses each block holds once the census has cut the town (a probe run with no regular block: area alone
+       missed, the census keeps only the blocks nearest the landing; Romantik-Kazam drew 0 %) */
+    if(fb>=1)for(const b of ok)b.kind=b.quarter+':x';
+    else if(XL._probing!==key&&XL._bcount[key]){
+     const cnt=XL._bcount[key],ar=b=>cnt[b.id]||0;
+     const tot=ok.reduce((s,b)=>s+ar(b),0)||1;let got=0;
+     const ord=ok.map(b=>[KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0),b]).sort((p,q)=>p[0]-q[0]);
+     for(const[,b]of ord){const n=(got+ar(b))/tot;if(Math.abs(n-fb)<Math.abs(got/tot-fb)){b.kind=b.quarter+':x';got+=ar(b);}}}}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
    T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,S.layout.atitlan&&XL.ATL?XL.ATL_COURTS:{},{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
    /* the census: each quarter kept to its households, the farthest from the landing let go first */
@@ -449,11 +459,16 @@ function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P
 /* a regular house on an own-ground town's slope (layout.own; the owner, 2026-12-09: "keep shrinking" the podiums) is cut into the
    hill: its floor lowered from the uphill corner by XL.CUT of its drop (at most XL.CUT_MAX m), its back sunk into the slope as a
    hillside house's is, so the plinth under its downhill side stands that much lower. P.cut records it */
-XL.CUT=.35;XL.CUT_MAX=2.4;
+XL.CUT=.35;XL.CUT_MAX=2.4;XL._bcount={};XL._probing=null;
 function xlCutLots(key,place){const S=XL.SPECS[key];if(!S||!S.layout.own)return;
  for(const P of place){if(P.kind!=='house'||/^xa_atl_/.test(P.key)||!P.o||P.o.y==null||!(P.drop>0))continue;
   const c=+Math.min(XL.CUT_MAX,P.drop*XL.CUT).toFixed(2);if(c<.2)continue;P.o.y=+(P.o.y-c).toFixed(3);P.drop=+(P.drop-c).toFixed(2);P.cut=c;}}
-function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);const G=xlGeo(key),Lay=S.layout;
+function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);
+ /* the regular blocks' probe (layout.fixedBlocks under 1): the town once with no regular block, its houses counted by block, before
+    this run (a run inside a run spoiled the outer's plan) */
+ if(S.layout.atitlan&&XL.ATL&&S.layout.fixedBlocks!=null&&S.layout.fixedBlocks<1&&!XL._bcount[key]&&XL._probing!==key){XL._probing=key;let T0;try{T0=xlRun(key);}finally{XL._probing=null;}
+      const c={},pip=(q,p)=>{let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>q[1])!==(p[j][1]>q[1])&&q[0]<(p[j][0]-p[i][0])*(q[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])o=!o;return o;};for(const P of T0.place)if(P.kind==='house'){const B=T0.blocks.find(B=>pip([P.x,P.z],B.poly));if(B)c[B.id]=(c[B.id]||0)+1;}
+      XL._bcount[key]=c;}const G=xlGeo(key),Lay=S.layout;
  const mid=[0,xlShoreZ(key,0)-(G.benches.length?G.benches[G.benches.length-1].d1:Lay.rows[Lay.rows.length-1])/2];
  const L={o:mid,h:(x,z)=>xlH(key,x+mid[0],z+mid[1]),P:(x,z)=>[x-mid[0],z-mid[1]]};
  /* the plan, run again (at most four times) with a larger share of blocks for any quarter that came out short of its
