@@ -3,53 +3,52 @@
   "station": "mirrorscarp",
   "page": "biomes/seouterwall/dist/seouterwall-mirrorscarp.html",
   "box": [
-    144,
-    496,
-    624,
-    976
+    -220,
+    140,
+    460,
+    820
   ],
   "hero_view": {
-    "name": "Along the mirror's foot",
+    "name": "station_hero",
     "pos": [
-      596,
-      8.8,
-      700
+      118.2,
+      10.4,
+      653
     ],
     "target": [
-      -1600,
-      26.66,
-      800
+      80,
+      3.7,
+      624
     ],
-    "agl": 6,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "Along the mirror's foot",
+      "name": "station_hero",
       "pos": [
-        596,
-        8.8,
-        700
+        118.2,
+        10.4,
+        653
       ],
       "target": [
-        -1600,
-        26.66,
-        800
+        80,
+        3.7,
+        624
       ],
-      "agl": 6,
+      "agl": 8.5,
       "wet": false
     }
   ],
   "stats": {
-    "items": 17,
-    "instances": 40853,
-    "buckets": 1,
-    "triangles": 588,
+    "items": 26,
+    "instances": 103734,
+    "buckets": 0,
+    "triangles": 0,
     "materials": 26,
     "textures": 20,
-    "records": 39,
-    "errors": 0,
-    "hazards": 1
+    "records": 66,
+    "errors": 0
   },
   "page_errors": [],
   "exported": "2026-12-09"

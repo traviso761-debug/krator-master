@@ -521,10 +521,11 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
-		} else if (strata_palette >= 5 && strata_palette <= 15) {
+		} else if (strata_palette >= 5 && strata_palette <= 17) {
 			// Mountainous / Volcanic / Glacier (`5..9`), Galvanic (`10`), Labyrinth (`11`),
 			// Catch Evaporite-Strand (`12`), Twins Ti-Basalt/Obsidian/Sinter (`13`),
-			// Bowl Kalut/Red-Sandstone (`14`), & SE Outer Wall / Stalker-Gate Megabreccia (`15`) Cliff Stratigraphy:
+			// Bowl Kalut/Red-Sandstone (`14`), SE Outer Wall / Stalker-Gate Megabreccia (`15`),
+			// Oidong Tibetan Granite & White Marble (`16`), & High Rift Hematite/Redbed/Amethyst (`17`):
 			//   5 = Godthrone Shield (`tibasalt` ilmenite flows + Apollo-17 orange/black volcanic glass-bead horizons & ochre palagonite)
 			//   6 = Godthrone Rim (`megabreccia` polychrome overturned-flap angular blocks in dark pseudotachylite matrix)
 			//   7 = Godthrone Bloodfalls (`ice.rust` ferric-stained glacier cliff contacts, stepped `rust.terrace` & dark tibasalt)
@@ -635,18 +636,46 @@ void fragment() {
 				sc_m = mix(c_redss, c_ochss, smoothstep(0.18, 0.48, b_idx));
 				sc_m = mix(sc_m, c_varn, smoothstep(0.54, 0.64, b_idx) * (1.0 - smoothstep(0.66, 0.76, b_idx)) * 0.70);
 				sc_m = mix(sc_m, c_pinkh, smoothstep(0.80, 0.92, b_idx) * 0.82);
+			} else if (strata_palette == 15) {
+				// strata_palette == 15: SE Outer Wall & Stalker Gate stratified cordilleran alpine gneiss, dark pseudotachylite shear beds & fine angular megabreccia ribs
+				float fine_clast = kg_vn(p_cliff.xz * 0.34 + vec2(p_cliff.y * 0.28, 5.3), 251.0);
+				float shear_w = kg_vn(bt_rot(p_cliff.xz) * 0.085 + vec2(dip_m * 0.16, 1.7), 257.0);
+				vec3 c_pseudo = vec3(0.085, 0.092, 0.108);
+				vec3 c_gneiss = vec3(0.28, 0.27, 0.26);
+				vec3 c_gran   = vec3(0.48, 0.45, 0.41);
+				vec3 c_suev   = vec3(0.20, 0.29, 0.26);
+				vec3 bed_rock = mix(c_gneiss, c_gran, smoothstep(0.22, 0.62, b_idx));
+				bed_rock = mix(bed_rock, c_gran * 1.12, smoothstep(0.58, 0.82, fine_clast) * 0.35);
+				float pseudo_seam = (1.0 - smoothstep(0.02, 0.11, abs(b_idx - 0.34))) + (1.0 - smoothstep(0.015, 0.08, abs(b_idx - 0.78)));
+				sc_m = mix(bed_rock, c_pseudo, clamp(pseudo_seam, 0.0, 1.0) * 0.82);
+				sc_m = mix(sc_m, c_suev, smoothstep(0.68, 0.88, shear_w) * fissure * 0.55);
+				opal_seam_mask = clamp(pseudo_seam * 0.42 * (1.0 - snow_ice_cliff), 0.0, 1.0);
+			} else if (strata_palette == 16) {
+				// strata_palette == 16: Oidong Sino-Himalayan pale Tibetan biotite-granite veined with jade-white contact marble & damp lichen-moss clefts
+				vec3 c_gran_lt = vec3(0.58, 0.56, 0.53);
+				vec3 c_gran_dk = vec3(0.30, 0.31, 0.33);
+				vec3 c_marble  = vec3(0.84, 0.85, 0.82);
+				vec3 c_jade_m  = vec3(0.34, 0.48, 0.40);
+				float g_mottle = kg_vn(p_cliff.xz * 0.075 + vec2(p_cliff.y * 0.065, 2.9), 263.0);
+				sc_m = mix(c_gran_dk, c_gran_lt, smoothstep(0.28, 0.72, g_mottle));
+				float marb_band = (1.0 - smoothstep(0.02, 0.10, abs(b_idx - 0.64))) + (1.0 - smoothstep(0.015, 0.07, abs(b_idx - 0.24)));
+				sc_m = mix(sc_m, c_marble, clamp(marb_band, 0.0, 1.0) * 0.82);
+				float jade_fiss = fissure * smoothstep(0.42, 0.76, kg_vn(p_cliff.xz * 0.055 + 1.3, 269.0)) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_jade_m, jade_fiss * 0.68);
+				opal_seam_mask = clamp(marb_band * 0.45 * (1.0 - snow_ice_cliff), 0.0, 1.0);
 			} else {
-				// strata_palette == 15: SE Outer Wall & Stalker Gate impact `megabreccia` (granite, red sandstone & bottle-green suevite clasts in pseudotachylite friction-glass matrix)
-				float mblk = kg_vn(p_cliff.xz * 0.092 + vec2(p_cliff.y * 0.082, 5.3), 251.0);
-				float mblk2 = kg_vn(bt_rot(p_cliff.xz) * 0.14 + vec2(-p_cliff.y * 0.11, 1.7), 257.0);
-				vec3 c_pseudo = vec3(0.052, 0.054, 0.064);
-				vec3 c_gran   = vec3(0.54, 0.50, 0.45);
-				vec3 c_redb   = vec3(0.46, 0.22, 0.14);
-				vec3 c_suev   = vec3(0.16, 0.34, 0.26);
-				sc_m = mix(c_pseudo, c_gran, smoothstep(0.36, 0.52, mblk));
-				sc_m = mix(sc_m, c_redb, smoothstep(0.66, 0.78, mblk));
-				sc_m = mix(sc_m, c_suev, smoothstep(0.72, 0.86, mblk2) * 0.78);
-				opal_seam_mask = clamp((1.0 - smoothstep(0.18, 0.34, mblk)) * 0.55 * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				// strata_palette == 17: High Rift tilted redbed arkose, specular steel-black hematitic fault-mirror & epithermal amethyst/opaline veins
+				vec3 c_hem_steel = vec3(0.055, 0.062, 0.076);
+				vec3 c_redbed    = vec3(0.46, 0.21, 0.15);
+				vec3 c_opal_tuff = vec3(0.72, 0.74, 0.70);
+				vec3 c_amethyst  = vec3(0.38, 0.22, 0.54);
+				sc_m = mix(c_hem_steel, c_redbed, smoothstep(0.18, 0.44, b_idx));
+				sc_m = mix(sc_m, c_hem_steel, smoothstep(0.52, 0.68, b_idx) * (1.0 - smoothstep(0.74, 0.86, b_idx)));
+				float opal_band = (1.0 - smoothstep(0.018, 0.075, abs(b_idx - 0.84))) * (1.0 - snow_ice_cliff);
+				float am_fiss = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.062 + 4.9, 271.0)) * nyq * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_opal_tuff, opal_band * 0.82);
+				sc_m = mix(sc_m, c_amethyst, am_fiss * 0.76);
+				opal_seam_mask = clamp(max(opal_band * 0.72, (1.0 - smoothstep(0.05, 0.22, b_idx)) * 0.68) * (1.0 - snow_ice_cliff), 0.0, 1.0);
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {

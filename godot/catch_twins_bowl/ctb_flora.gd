@@ -241,16 +241,21 @@ static func _build_woody_species(sp: String, stage_i: int, variant_i: int) -> Ar
 				Vector3(flag_dir.x * H * 0.92, H * 0.94, flag_dir.y * H * 0.92),
 			]
 			_add_tapered_limb(B_wood, pts, [rb * 1.25, rb * 0.82, rb * 0.48, rb * 0.18], 6, w_col)
-			var n_pads := 2 + stage_i * 2
+			var n_pads := 3 + stage_i * 2
+			var full_cell := Rect2(0.04, 0.04, 0.92, 0.92)
 			for pi: int in range(n_pads):
-				var u := 0.32 + 0.68 * (float(pi) / float(maxi(1, n_pads - 1)))
+				var u := 0.28 + 0.72 * (float(pi) / float(maxi(1, n_pads - 1)))
 				var pa := float(pi) * 2.15 + float(rng.call("range_f", -0.25, 0.25))
 				var base_p: Vector3 = (pts[1] as Vector3).lerp(pts[3] as Vector3, u)
-				var off := Vector3(cos(pa) * H * 0.28 + flag_dir.x * H * 0.18, float(rng.call("range_f", -0.08, 0.18)) * H, sin(pa) * H * 0.28 + flag_dir.y * H * 0.18)
+				var off := Vector3(cos(pa) * H * 0.26 + flag_dir.x * H * 0.16, float(rng.call("range_f", -0.06, 0.16)) * H, sin(pa) * H * 0.26 + flag_dir.y * H * 0.16)
 				var p_tip := base_p + off
 				_add_tapered_limb(B_wood, [base_p, p_tip], [rb * 0.34, rb * 0.10], 4, w_col)
-				var sz := (0.42 + 0.18 * float(stage_i)) * float(rng.call("range_f", 0.85, 1.15))
-				_add_crossed_foliage_sprig(B_fol, p_tip - Vector3(0, sz * 0.28, 0), Vector3(flag_dir.x * 0.35, 1.0, flag_dir.y * 0.35), sz * 1.38, sz * 0.74, CELL_MID, Color(0.18, 0.34, 0.22), Color(0.28, 0.48, 0.32), rng)
+				var sz := (0.62 + 0.26 * float(stage_i)) * float(rng.call("range_f", 0.88, 1.15))
+				for frac: float in [0.55, 0.95]:
+					var sp_p := base_p.lerp(p_tip, frac)
+					_add_crossed_foliage_sprig(B_fol, sp_p - Vector3(0, sz * 0.30, 0), Vector3(flag_dir.x * 0.30, 1.0, flag_dir.y * 0.30), sz * 1.48, sz * 0.88, full_cell, Color(0.24, 0.44, 0.28), Color(0.38, 0.60, 0.38), rng)
+			var top_sz := 0.68 + 0.24 * float(stage_i)
+			_add_crossed_foliage_sprig(B_fol, (pts[3] as Vector3) - Vector3(0, top_sz * 0.30, 0), Vector3(flag_dir.x * 0.25, 1.0, flag_dir.y * 0.25), top_sz * 1.45, top_sz * 0.92, full_cell, Color(0.26, 0.46, 0.30), Color(0.42, 0.64, 0.40), rng)
 
 		"twins_pocket_hearth":
 			# Dwarf Pocket-Hearth (`Caloridendron nanum-geminum`, 0.45–3.1 m): copper-ribbed heat-pipe stems & velvet-black/ember radiator parasols!
@@ -355,20 +360,25 @@ static func _build_woody_species(sp: String, stage_i: int, variant_i: int) -> Ar
 				_add_crossed_foliage_sprig(B_fol, p_end - Vector3(0, sz * 0.22, 0), Vector3(0, 1, 0), sz * 1.65, sz * 0.58, CELL_TOP_MID, Color(0.32, 0.46, 0.22), Color(0.46, 0.60, 0.30), rng)
 
 		_: # "wall_pass_furlarch"
-			var H := float([0.85, 2.20, 4.80, 8.60, 12.40][stage_i]) * float(rng.call("range_f", 0.90, 1.12))
-			var rb := H * 0.024 + 0.04
+			var H := float([0.95, 2.35, 4.90, 8.60, 12.40][stage_i]) * float(rng.call("range_f", 0.90, 1.12))
+			var rb := H * 0.026 + 0.045
 			var w_col := Color(0.68, 0.56, 0.46)
+			var full_larch := Rect2(0.04, 0.04, 0.92, 0.92)
 			_add_tapered_limb(B_wood, [Vector3(0, -0.14, 0), Vector3(0.08, H * 0.48, -0.05), Vector3(0.16, H * 0.96, -0.10)], [rb * 1.25, rb * 0.65, rb * 0.12], 6, w_col)
-			var n_tiers := 3 + stage_i * 2
+			var n_tiers := 4 + stage_i * 3
 			for ti: int in range(n_tiers):
-				var u := 0.28 + 0.68 * (float(ti) / float(maxi(1, n_tiers - 1)))
+				var u := 0.24 + 0.72 * (float(ti) / float(maxi(1, n_tiers - 1)))
 				var ta := float(ti) * 2.399
-				var rad_t := H * 0.26 * (1.15 - 0.72 * u) + 0.32
-				var p_b := Vector3(0.12 * u, H * u, -0.08 * u)
-				var p_t := p_b + Vector3(cos(ta) * rad_t, -0.08 * rad_t, sin(ta) * rad_t)
+				var rad_t := H * 0.22 * (1.15 - 0.72 * u) + 0.30
+				var p_b := Vector3(0.14 * u, H * u, -0.09 * u)
+				var p_t := p_b + Vector3(cos(ta) * rad_t, -0.10 * rad_t, sin(ta) * rad_t)
 				_add_tapered_limb(B_wood, [p_b, p_t], [rb * 0.32, rb * 0.08], 4, w_col)
-				var sz := 0.46 + 0.18 * float(stage_i)
-				_add_crossed_foliage_sprig(B_fol, p_t - Vector3(0, sz * 0.30, 0), Vector3(cos(ta) * 0.2, 1.0, sin(ta) * 0.2), sz * 1.25, sz * 0.82, CELL_TOP_MID, Color(0.30, 0.42, 0.22), Color(0.54, 0.60, 0.28), rng)
+				var sz := (0.64 + 0.24 * float(stage_i)) * (1.12 - 0.38 * u)
+				for frac: float in [0.42, 0.78, 1.0]:
+					var sp_p := p_b.lerp(p_t, frac)
+					_add_crossed_foliage_sprig(B_fol, sp_p - Vector3(0, sz * 0.32, 0), Vector3(cos(ta) * 0.18, 1.0, sin(ta) * 0.18), sz * 1.48, sz * 0.95, full_larch, Color(0.42, 0.56, 0.26), Color(0.78, 0.74, 0.34), rng)
+			var apex_sz := 0.68 + 0.20 * float(stage_i)
+			_add_crossed_foliage_sprig(B_fol, Vector3(0.16, H * 0.90, -0.10), Vector3.UP, apex_sz * 1.25, apex_sz * 1.15, full_larch, Color(0.46, 0.60, 0.28), Color(0.84, 0.78, 0.36), rng)
 
 	var m_wood := RfGeo._commit_mesh(B_wood, false)
 	var m_fol := RfGeo._commit_mesh(B_fol, false) if (B_fol["v"] as PackedVector3Array).size() >= 3 else null

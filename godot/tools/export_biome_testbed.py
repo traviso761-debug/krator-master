@@ -931,63 +931,83 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         "name": "High Rift",
         "source": "biomes/highrift",
         "default_station": "valley",
-        "region_note": "Elevated axial rift valley: subalpine mirror tarns, geothermal sedge fens, obsidian coulees, tectonic gjár, and conifer recruitment.",
-        "sky_preset": {"turbidity": 2.2, "mie": 0.006, "hour": 14.9, "fog_density": 0.00015, "grass_tint": [0.34, 0.52, 0.28]},
+        "region_note": "Elevated axial rift relay (+2,580-4,200 m) descending westward toward Oidong: the 4-tier Opaline Cataract & steaming Caldron, Lake Verdigris beneath its specular Hematitic Fault-Mirror & Golden Rift Larch parkland, the +4,200 m Dorsal Wedge horst, Fire-and-Ice Andesite Coulee, and the 310 m Singing Gjar crystal fissures.",
+        "sky_preset": {"turbidity": 2.15, "mie": 0.006, "hour": 14.9, "fog_density": 0.00013, "grass_tint": [0.38, 0.50, 0.28]},
         "stations": [
             {
                 "id": "valley",
-                "name": "High Rift Floor & Geothermal Fen",
+                "name": "The Caldron & Four-Tier Opaline Cataract",
                 "page": "biomes/highrift/dist/highrift.html",
-                "summary": "Axial graben meadow with warm spring streams, sedge tussocks, and multi-age montane conifers.",
-                "stand_mode": "open",
-                "tree_guild": "conifer",
-                "grass_density": 0.84,
-                "understory_density": 0.82,
-                "landform": "basalt",
+                "summary": "Steaming +2,580 m hydrothermal Caldron Pool fed by Verdigris Beck's 4-tier Opaline Sinter Cataract, rimstone outlet steps, Opal Cane stands, Bead-Cap geyserite, and wading Shangri-La cranes.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.34,
+                "landform": "hydrothermal",
+                "host_export": "all",
+                "box_center": [160, 20],
+                "box_half": 340,
+                "target_hint": [120, -40],
             },
             {
                 "id": "wedge",
-                "name": "Horst Wedge & Montane Conifers",
+                "name": "The Dorsal Wedge — +4,200 m Median Horst & Periglacial Tarn",
                 "page": "biomes/highrift/dist/highrift-wedge.html",
-                "summary": "Tilted fault-wedge ridge with active seedling-to-veteran spruce/pine stands and rocky outcrops.",
-                "stand_mode": "open",
-                "tree_guild": "conifer",
-                "grass_density": 0.72,
-                "understory_density": 0.78,
-                "landform": "breccia",
+                "summary": "Cold +4,200 m ET median horst crest dividing the Mirror Graben and Coulee: frost-riven granite-basalt tors, sorted stone polygons, snow-lotus cushions, frozen ridge tarn, pilgrim cairns, and Golden Cloud-Takin.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.26,
+                "landform": "tor",
+                "host_export": "all",
+                "box_center": [120, 220],
+                "box_half": 320,
+                "target_hint": [180, 360],
             },
             {
                 "id": "mirror",
-                "name": "Mirror Tarn & Subalpine Meadow",
+                "name": "Lake Verdigris, Hematitic Fault-Mirror & Rift Larch Parkland",
                 "page": "biomes/highrift/dist/highrift-mirror.html",
-                "summary": "Glacial-tectonic mirror lake ringed by wildflower turf, boulders, and multi-stage subalpine conifers.",
+                "summary": "North Mirror Graben (+2,880 m): specular steel-black Hematitic Fault-Mirror escarpment rising above turquoise Lake Verdigris, steaming shore sinter springs, 5-stage Golden Rift Larch parkland, cranes, and tufted musk-deer.",
                 "stand_mode": "open",
                 "tree_guild": "conifer",
-                "grass_density": 0.90,
-                "understory_density": 0.84,
+                "grass_density": 0.64,
+                "understory_density": 0.68,
                 "landform": "tor",
+                "host_export": "all",
+                "box_center": [-180, 120],
+                "box_half": 340,
+                "target_hint": [-140, 180],
             },
             {
                 "id": "coulee",
-                "name": "Obsidian Coulee & Krummholz Edge",
+                "name": "Fire-and-Ice Andesite Coulee & Brant-Fell Outburst Gill",
                 "page": "biomes/highrift/dist/highrift-coulee.html",
-                "summary": "Blocky rhyolite-obsidian lava flow front colonized at its margins by stunted pines and alpine cushions.",
-                "stand_mode": "sparse_margin",
-                "tree_guild": "subalpine_gnarled",
-                "grass_density": 0.46,
-                "understory_density": 0.64,
+                "summary": "Blocky +3,240 m aa-andesite lava lobes incised by Brant-Fell Gill's braided jokulhlaup cobble bars, laminated blue aufeis ice sheets, steaming hydrothermal vents, pioneer Rift Larch krummholz, and foraging takin.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.30,
                 "landform": "basalt",
+                "host_export": "all",
+                "box_center": [-320, 120],
+                "box_half": 300,
+                "target_hint": [-260, 180],
             },
             {
                 "id": "gjar",
-                "name": "Tectonic Gjar Fissure & Steam Bridge",
+                "name": "The Singing Gjar — 310 m Master Fissure & Amethyst-Quartz Slots",
                 "page": "biomes/highrift/dist/highrift-gjar.html",
-                "summary": "Dilational basaltic rift fissure venting warm mist across mossy columnar walls and tussock rims.",
-                "stand_mode": "sparse_margin",
-                "tree_guild": "subalpine_gnarled",
-                "grass_density": 0.52,
-                "understory_density": 0.62,
+                "summary": "Dilational +3,700 m axial rift chasm (310 m deep) and en-echelon singing crystal fissures lined with bladed-quartz aeolian combs, violet amethyst geode druzes, Silfra-clear floor pools, Wind-Harp Pipes, and Fellgang Vug Shrine.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.24,
                 "landform": "basalt",
+                "host_export": "all",
+                "box_center": [160, 20],
+                "box_half": 320,
+                "target_hint": [80, 40],
             },
         ],
     },
@@ -1069,42 +1089,63 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         "id": "oidong",
         "name": "Oidong",
         "source": "biomes/oidong",
-        "default_station": "valley",
-        "region_note": "Lush monsoon-sheltered river gorges, climax valley woods, bamboo spring terraces, and misty mountain passes.",
-        "sky_preset": {"turbidity": 2.7, "mie": 0.009, "hour": 14.7, "fog_density": 0.00019, "grass_tint": [0.30, 0.56, 0.25]},
+        "default_station": "lotus-mirror",
+        "region_note": "Sacred Shangri-La stepped lake valley of the History Monks east of Xanadu (+1,890-5,050 m): four giant-lotus mirror pools below Longsong's Rock, haze-blossom & jade-bamboo shores, 300 m eastern headwall cataract, +4,330 m Cold Hearth thermal oasis, and +5,050 m Tibetan granite pilgrim passes.",
+        "sky_preset": {"turbidity": 2.45, "mie": 0.0075, "hour": 14.8, "fog_density": 0.00014, "grass_tint": [0.30, 0.54, 0.26]},
         "stations": [
             {
-                "id": "passes",
-                "name": "High Oidong Cloud Passes & Conifers",
-                "page": "biomes/oidong/dist/oidong-passes.html",
-                "summary": "Wind-swept mountain saddle with rich multi-age conifer recruitment, rhododendron scrub, and karst crags.",
+                "id": "lotus-mirror",
+                "name": "Stepped Mirror & Giant-Lotus Pools below Longsong's Rock",
+                "page": "biomes/oidong/dist/oidong.html",
+                "summary": "Mid-valley Lotus Pool (+1,909 m) and raked pale-gravel shore beneath the 62 m granite cliff knoll of Longsong's Rock: blooming giant lotus pads, pink haze-blossom cherry & jade bamboo groves, whitewashed Chortens with prayer flags, red pandas, Shangri-La cranes, and tufted musk-deer.",
                 "stand_mode": "open",
-                "tree_guild": "conifer",
-                "grass_density": 0.76,
-                "understory_density": 0.84,
+                "tree_guild": "broadleaf",
+                "grass_density": 0.68,
+                "understory_density": 0.78,
                 "landform": "karst",
+                "host_export": "all",
+                "box_center": [430, 30],
+                "box_half": 340,
+                "target_hint": [380, 140],
             },
             {
                 "id": "valley",
-                "name": "Oidong River Valley & Climax Woods",
+                "name": "Eastern 300 m Headwall Cataract, Plunge Pool & Climax Moss Woods",
                 "page": "biomes/oidong/dist/oidong.html",
-                "summary": "Mature closed-canopy valley forest with tall veterans, shaded fern floor, and riverbank meadow swards.",
+                "summary": "Upper Oidong gorge head (+1,922-2,220 m) where High Rift waters plunge 300 m into the mist-drenched Plunge Pool: mossy giant evergreens, blossom & bamboo banks, Zen Granite Triad & Courier Relay Stele, eared pheasants, and red pandas.",
                 "stand_mode": "climax",
                 "tree_guild": "broadleaf",
-                "grass_density": 0.94,
-                "understory_density": 0.95,
+                "grass_density": 0.76,
+                "understory_density": 0.86,
                 "landform": "karst",
+                "host_export": "all",
+                "box_center": [1880, 60],
+                "box_half": 300,
+                "target_hint": [1925, 85],
+            },
+            {
+                "id": "passes",
+                "name": "High Oidong Pilgrim Saddle (+5,050 m), Mani Walls & Snow Lotuses",
+                "page": "biomes/oidong/dist/oidong-passes.html",
+                "summary": "Wind-scoured +5,050 m Tibetan granite & white-marble pilgrim saddle on the high cordilleran divide: frost-riven granite tors, carved mani walls, saffron Chortens & catenary 5-color prayer-flag lines, glass-bract snow lotuses, and Golden Cloud-Takin.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.08,
+                "understory_density": 0.24,
+                "landform": "tor",
+                "host_export": "all",
             },
             {
                 "id": "hearths",
-                "name": "Valley Hearth Springs & Bamboo Terraces",
+                "name": "The Cold Hearths — +4,330 m Boiling Sinter Disc & Thermal Oasis",
                 "page": "biomes/oidong/dist/oidong-hearths.html",
-                "summary": "Warm travertine spring terraces framed by bamboo clumps, lush grass glades, and multi-stage trees.",
-                "stand_mode": "open",
-                "tree_guild": "broadleaf",
-                "grass_density": 0.88,
-                "understory_density": 0.92,
+                "summary": "Isolated +4,330 m geothermal vent disc in the high cold desert: 96 degC steaming sapphire-turquoise spring, scalloped white geyserite rimstone apron, concentric thermal hearth-spindle & sedge rings, pilgrim prayer wheel shrine, yaks, and wading Shangri-La cranes.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.28,
                 "landform": "hydrothermal",
+                "host_export": "all",
             },
         ],
     },
@@ -1319,63 +1360,95 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         "name": "SE Outer Wall",
         "source": "biomes/seouterwall",
         "default_station": "gatetarn",
-        "region_note": "Crystalline ring-fault rampart bounding the south-east crater rim: mineral cirque tarns, slickenside mirror scarps, and cloud scrub.",
-        "sky_preset": {"turbidity": 2.5, "mie": 0.008, "hour": 15.2, "fog_density": 0.00016, "grass_tint": [0.44, 0.52, 0.30]},
+        "region_note": "Crystalline ring-fault cordillera (+3,590-5,200 m) dividing the Bowl and the Catch: the Godsgate & Bab al-Hawa Vent-Shaft, five Highland Tarn Oases (Gate-Bell, Amber-Sinter, Mirror-Slump, Jade-Karst Polje, Copper-Vein), and rime-swept megabreccia ramparts.",
+        "sky_preset": {"turbidity": 2.35, "mie": 0.007, "hour": 15.15, "fog_density": 0.00013, "grass_tint": [0.44, 0.52, 0.30]},
         "stations": [
             {
                 "id": "ambertarn",
-                "name": "Amber Tarn & Peat Sedge Hollow",
+                "name": "Oasis 2: Amber-Sinter Tarn & Steaming Rimstone Steps",
                 "page": "biomes/seouterwall/dist/seouterwall-ambertarn.html",
-                "summary": "Tannin-tinted mountain tarn with golden sedge tussocks, heath shrubs, and gnarled treeline cohorts.",
+                "summary": "Geothermal cordilleran tarn (+3,940 m) fed by 92 degC amber and ochre fault springs spilling west down 12 scalloped opaline-iron rimstone terraces, rim-form Hearth trees, puya rosettes, and caravan halt.",
                 "stand_mode": "open",
                 "tree_guild": "subalpine_gnarled",
-                "grass_density": 0.58,
-                "understory_density": 0.70,
-                "landform": "tor",
+                "grass_density": 0.46,
+                "understory_density": 0.62,
+                "landform": "hydrothermal",
+                "host_export": "all",
+                "box_center": [120, -280],
+                "box_half": 320,
+                "target_hint": [180, -310],
             },
             {
                 "id": "coppertarn",
-                "name": "Copper Tarn & Mineral Cirque",
+                "name": "Oasis 5: Copper-Vein Tarn & Malachite Skarn Waterfall",
                 "page": "biomes/seouterwall/dist/seouterwall-coppertarn.html",
-                "summary": "Mineral-green cirque tarn below copper-bearing fault breccia cliffs with sparse sheltered scrub.",
+                "summary": "Peacock-blue mineral cirque tarn (+3,820 m, headwaters of Waita Guli) beneath a 150 m megabreccia headwall veined with malachite, azurite, and chalcopyrite, verdigris waterfall, terminal moraine dam, and stone-pine krummholz.",
                 "stand_mode": "sparse_margin",
                 "tree_guild": "subalpine_gnarled",
-                "grass_density": 0.30,
-                "understory_density": 0.54,
+                "grass_density": 0.32,
+                "understory_density": 0.50,
                 "landform": "breccia",
+                "host_export": "all",
+                "box_center": [-60, -320],
+                "box_half": 340,
+                "target_hint": [-140, -280],
             },
             {
                 "id": "gatetarn",
-                "name": "Gate Tarn & Montane Woodland",
+                "name": "Oasis 1: Tarn of the Gate-Bell & Titanium-Basalt Cirque",
                 "page": "biomes/seouterwall/dist/seouterwall-gatetarn.html",
-                "summary": "Sheltered fault-bench tarn supporting full multi-stage conifer recruitment and montane grass glades.",
+                "summary": "Glacial cirque tarn (+3,680 m) dammed by black basalt till beneath a 140 m bowed titanium-basalt & orange palagonite headwall, Gate-Bell waterfall & meltwater brook, feather-grass steppe, and leeward larch stands.",
                 "stand_mode": "open",
                 "tree_guild": "conifer",
-                "grass_density": 0.64,
-                "understory_density": 0.76,
-                "landform": "tor",
+                "grass_density": 0.58,
+                "understory_density": 0.70,
+                "landform": "basalt",
+                "host_export": "all",
+                "box_center": [-360, -320],
+                "box_half": 320,
+                "target_hint": [-340, -260],
+            },
+            {
+                "id": "jadecrest",
+                "name": "Oasis 4: Jade-Karst Polje, Limestone Cliffs & Resurgence Cave",
+                "page": "biomes/seouterwall/dist/seouterwall-jadecrest.html",
+                "summary": "Sunken +4,380 m ET reef-limestone karst amphitheatre rafted into the crater rim: fluted 110 m pale karst cliffs, +9 degC cave resurgence brook, milky-emerald Jade Tarn, felsenmeer limestone blocks, and hardy alpine cushions.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.34,
+                "landform": "karst",
+                "host_export": "all",
+                "box_center": [-20, -420],
+                "box_half": 340,
+                "target_hint": [-110, -360],
             },
             {
                 "id": "mirrorscarp",
-                "name": "Mirror Scarp & Fault Ledges",
+                "name": "Oasis 3: Mirror-Slump Tarn & 150 m Pseudotachylite Fault-Mirror",
                 "page": "biomes/seouterwall/dist/seouterwall-mirrorscarp.html",
-                "summary": "Polished silica-slickenside fault mirror wall with narrow rock-bench xerophytes and stunted pines.",
+                "summary": "Back-tilted slump-trench tarn (+4,120 m) beneath a 150 m uphill-facing fault mirror of polished black friction-melt pseudotachylite glass throwing noon light onto sunny puya talus, spall heaps, and willow strand.",
                 "stand_mode": "sparse_margin",
                 "tree_guild": "subalpine_gnarled",
                 "grass_density": 0.24,
                 "understory_density": 0.48,
                 "landform": "breccia",
+                "host_export": "all",
+                "box_center": [120, 480],
+                "box_half": 340,
+                "target_hint": [80, 620],
             },
             {
                 "id": "crest",
-                "name": "Outer Wall Escarpment & Cloud Scrub",
+                "name": "SE Outer Wall High Divide, Rime Crags & Cloud Scrub",
                 "page": "biomes/seouterwall/dist/seouterwall.html",
-                "summary": "Main SE Outer Wall divide where mist-fed shrubs, bunchgrass, and wind-sculpted trees cling to ledges.",
-                "stand_mode": "open",
+                "summary": "Main SE Outer Wall cordilleran crest (+4,450 m) where rime-feathered megabreccia buttresses, scree chutes, wind-flagged krummholz, and bunchgrass ledges command the divide.",
+                "stand_mode": "sparse_margin",
                 "tree_guild": "subalpine_gnarled",
-                "grass_density": 0.48,
-                "understory_density": 0.68,
+                "grass_density": 0.36,
+                "understory_density": 0.56,
                 "landform": "breccia",
+                "host_export": "all",
             },
             {
                 "id": "babalhawa",
@@ -2709,6 +2782,11 @@ def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[s
         n_macro = _fbm2(x * 0.0014, z * 0.0014, 411)
         n_med = _fbm2(x * 0.0065, z * 0.0065, 823)
         n_fine = _fbm2(x * 0.028, z * 0.028, 1297)
+        # Ridged mountain crag & couloir terms for sharp Stalker Horst buttresses
+        ridge_a = 1.0 - abs(_fbm2(x * 0.0052 + 1.7, z * 0.0052 - 2.3, 1777))
+        ridge_b = 1.0 - abs(_fbm2(x * 0.0145 - 3.1, z * 0.0145 + 0.9, 2311))
+        crag_rib = (ridge_a ** 2.2) * 34.0 + (ridge_b ** 2.6) * 13.0 - 11.0
+        couloir = max(0.0, 1.0 - abs(_fbm2(x * 0.0085 + z * 0.0022, z * 0.0085 - x * 0.0022, 2903)) * 3.2)
 
         if kind == "defiles":
             # 85 m wide strike-slip canyon floor at +1480 m meandering E-W between sheer stepped fault breccia walls
@@ -2716,28 +2794,29 @@ def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[s
             dist = abs(z - meander)
             floor_h = 1480.0 + x * 0.012 + n_fine * 0.85
             wall_t = max(0.0, dist - 42.0)
-            # Stepped fault benches at +95 m and +230 m
             rise = 0.0
             if wall_t > 0.0:
-                u = min(1.0, wall_t / 135.0)
-                steep = (u * u * (3.0 - 2.0 * u)) * 285.0 + max(0.0, wall_t - 135.0) * 0.58
-                bench = -11.0 * math.sin(steep * 0.068)
-                rise = steep + bench + n_med * 14.0 + n_fine * 2.8
+                u = min(1.0, wall_t / 130.0)
+                talus_toe = min(18.0, wall_t * 0.42) * (0.65 + 0.35 * couloir)
+                steep = (u * u * (3.0 - 2.0 * u)) * 305.0 + max(0.0, wall_t - 130.0) * 0.64
+                bench = -12.0 * math.sin(steep * 0.072)
+                crag_w = min(1.0, wall_t / 55.0)
+                rise = steep + bench + talus_toe + crag_rib * crag_w - couloir * 16.0 * crag_w + n_med * 11.0 + n_fine * 2.8
             h = floor_h + rise
-            # Braided seasonal brook along meandering thalweg
             brook_d = abs(z - (meander - 8.0 * math.sin(x * 0.019)))
             if brook_d < 8.5 and wall_t <= 0.0:
                 h -= (1.0 - (brook_d / 8.5) ** 2) * 1.45
             w = 1480.0 + x * 0.012 - 0.35 if brook_d < 12.0 and wall_t <= 0.0 else -1e9
-            # Linear RGB ground tint
             if w > h:
-                col = (0.14, 0.16, 0.15)
+                col = (0.12, 0.17, 0.16)
             elif rise < 6.0:
                 grass_k = max(0.0, min(1.0, 0.55 + 0.35 * n_med))
                 col = (0.20 * (1 - grass_k) + 0.11 * grass_k, 0.18 * (1 - grass_k) + 0.21 * grass_k, 0.14 * (1 - grass_k) + 0.09 * grass_k)
+            elif rise > 360.0 + 35.0 * n_med:
+                col = (0.58 + 0.08 * n_fine, 0.60 + 0.08 * n_fine, 0.64 + 0.07 * n_fine)
             else:
-                strata = 0.5 + 0.5 * math.sin(h * 0.14 + n_med * 2.0)
-                col = (0.22 + 0.06 * strata, 0.19 + 0.04 * strata, 0.16 + 0.03 * strata)
+                strata = 0.5 + 0.5 * math.sin(h * 0.14 + n_med * 1.6)
+                col = (0.18 + 0.06 * strata, 0.16 + 0.05 * strata, 0.15 + 0.04 * strata)
             return h, w, col
 
         if kind == "gatehouse":
@@ -2747,26 +2826,28 @@ def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[s
             corridor = min(d_we, d_nesw * 1.08)
             junction_bowl = math.hypot(x * 0.85, z * 0.95)
             open_r = max(0.0, min(corridor - 58.0, junction_bowl - 155.0))
-            base_h = 1520.0 + n_med * 3.2 + n_fine * 0.9
-            # Spring tarn right near (-28, -22)
+            base_h = 1520.0 + n_med * 3.0 + n_fine * 0.85
             pond_d = math.hypot(x + 28.0, z + 22.0)
             if pond_d < 46.0:
                 base_h -= (1.0 - (pond_d / 46.0) ** 2) * 3.4
-            scarp = (min(1.0, open_r / 150.0) ** 1.45) * 260.0 + max(0.0, open_r - 150.0) * 0.52
-            h = base_h + scarp + (n_macro * 18.0 if open_r > 20.0 else 0.0)
+            crag_w = min(1.0, open_r / 70.0)
+            scarp = (min(1.0, open_r / 145.0) ** 1.42) * 285.0 + max(0.0, open_r - 145.0) * 0.60
+            h = base_h + scarp + crag_rib * crag_w - couloir * 18.0 * crag_w + (n_macro * 22.0 if open_r > 20.0 else 0.0)
             w = 1519.1 if pond_d < 50.0 else -1e9
             if w > h:
-                col = (0.10, 0.18, 0.18)
+                col = (0.10, 0.18, 0.19)
             elif scarp < 12.0:
                 gk = max(0.0, min(1.0, 0.62 + 0.30 * n_med))
                 col = (0.18 * (1 - gk) + 0.10 * gk, 0.17 * (1 - gk) + 0.22 * gk, 0.13 * (1 - gk) + 0.08 * gk)
+            elif scarp > 360.0 + 35.0 * n_med:
+                col = (0.58 + 0.08 * n_fine, 0.60 + 0.08 * n_fine, 0.64 + 0.07 * n_fine)
             else:
-                st = 0.5 + 0.5 * math.sin(h * 0.11 + n_fine * 1.6)
-                col = (0.24 + 0.05 * st, 0.20 + 0.04 * st, 0.17 + 0.03 * st)
+                st = 0.5 + 0.5 * math.sin(h * 0.11 + n_fine * 1.4)
+                col = (0.19 + 0.06 * st, 0.17 + 0.05 * st, 0.16 + 0.04 * st)
             return h, w, col
 
         if kind == "vapora":
-            # Lake Vapora (+1910 m): warm geothermal pull-apart caldera basin in eastern Stalker Gate
+            # Lake Vapora (+1910 m): warm geothermal pull-apart caldera basin ringed by craggy Stalker Range walls
             rx = x + 22.0 * n_med
             rz = z * 1.12 - 18.0 * n_macro
             r = math.hypot(rx, rz)
@@ -2775,41 +2856,65 @@ def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[s
                 u = r / 118.0
                 h = lake_lvl - 6.5 * (1.0 - u * u) + n_fine * 0.35
             elif r < 235.0:
-                # Sinter shore terrace + gentle meadow bench
                 u = (r - 118.0) / 117.0
-                terrace = 0.8 * math.floor(u * 5.0) + 14.5 * (u ** 1.35)
-                h = lake_lvl + 0.35 + terrace + n_med * 2.4 + n_fine * 0.6
+                terrace = 0.85 * math.floor(u * 5.0) + 14.5 * (u ** 1.35)
+                h = lake_lvl + 0.45 + terrace + n_med * 2.2 + n_fine * 0.6
             else:
                 u = r - 235.0
-                h = lake_lvl + 16.0 + (min(1.0, u / 260.0) ** 1.4) * 240.0 + max(0.0, u - 260.0) * 0.48 + n_macro * 22.0 + n_med * 6.0
+                crag_w = min(1.0, u / 85.0)
+                h = (
+                    lake_lvl
+                    + 16.0
+                    + (min(1.0, u / 245.0) ** 1.35) * 275.0
+                    + max(0.0, u - 245.0) * 0.56
+                    + crag_rib * 1.15 * crag_w
+                    - couloir * 20.0 * crag_w
+                    + n_macro * 26.0
+                    + n_med * 6.0
+                )
             w = lake_lvl if r < 145.0 else -1e9
             if w > h:
-                col = (0.08, 0.22, 0.23)
-            elif r < 142.0:
-                # Pale golden-white hydrothermal sinter apron
-                col = (0.38 + 0.06 * n_fine, 0.34 + 0.05 * n_fine, 0.26 + 0.04 * n_fine)
+                col = (0.07, 0.22, 0.24)
+            elif r < 144.0:
+                col = (0.40 + 0.06 * n_fine, 0.36 + 0.05 * n_fine, 0.28 + 0.04 * n_fine)
             elif r < 255.0:
-                col = (0.10, 0.23 + 0.04 * n_med, 0.09)
+                col = (0.11, 0.23 + 0.04 * n_med, 0.10)
+            elif h > lake_lvl + 285.0 + 30.0 * n_med:
+                col = (0.60 + 0.08 * n_fine, 0.62 + 0.08 * n_fine, 0.66 + 0.07 * n_fine)
             else:
-                col = (0.21 + 0.05 * n_med, 0.19 + 0.04 * n_med, 0.17 + 0.03 * n_med)
+                st = 0.5 + 0.5 * math.sin(h * 0.10 + n_med * 1.5)
+                col = (0.18 + 0.06 * st, 0.16 + 0.05 * st, 0.15 + 0.04 * st)
             return h, w, col
 
-        # north-col: +2460 m high saddle & Gate Tarn overlooking Stalker Horst ramparts
+        # north-col: +2460 m high saddle & Gate Tarn beneath sheer rime-capped Stalker Horst ramparts
         tarn_d = math.hypot((x - 36.0) * 0.9, (z + 18.0) * 1.15)
-        ridge = 0.0014 * (x * x * 0.65 - z * z * 0.32) + max(0.0, (abs(x) - 145.0)) * 0.52
-        h = 2462.0 + ridge + n_macro * 26.0 + n_med * 6.5 + n_fine * 1.2
+        wall_east = max(0.0, x - 115.0)
+        wall_west = max(0.0, -x - 135.0)
+        wall_north = max(0.0, -z - 125.0)
+        rampart = (
+            (min(1.0, wall_east / 210.0) ** 1.38) * 310.0
+            + max(0.0, wall_east - 210.0) * 0.62
+            + (min(1.0, wall_west / 230.0) ** 1.42) * 265.0
+            + max(0.0, wall_west - 230.0) * 0.54
+            + (min(1.0, wall_north / 260.0) ** 1.5) * 190.0
+        )
+        crag_w = min(1.0, max(wall_east, wall_west, wall_north) / 70.0)
+        h = 2462.0 + rampart + crag_rib * 1.25 * crag_w - couloir * 22.0 * crag_w + n_macro * 24.0 + n_med * 5.5 + n_fine * 1.2
         if tarn_d < 62.0:
-            h = min(h, 2460.0 - 4.2 * (1.0 - (tarn_d / 62.0) ** 2) + n_fine * 0.3)
+            h = min(h, 2460.0 - 4.4 * (1.0 - (tarn_d / 62.0) ** 2) + n_fine * 0.3)
         elif tarn_d < 115.0:
             u = (tarn_d - 62.0) / 53.0
-            h = (2460.4 + 4.0 * u) * (1.0 - u) + h * u
+            h = (2460.5 + 4.2 * u) * (1.0 - u) + h * u
         w = 2460.0 if tarn_d < 68.0 else -1e9
         if w > h:
-            col = (0.09, 0.17, 0.22)
+            col = (0.08, 0.17, 0.23)
         elif h < 2476.0:
             col = (0.15 + 0.04 * n_med, 0.20 + 0.04 * n_med, 0.11)
+        elif h > 2665.0 + 28.0 * n_med:
+            col = (0.62 + 0.08 * n_fine, 0.64 + 0.08 * n_fine, 0.68 + 0.07 * n_fine)
         else:
-            col = (0.23 + 0.05 * n_fine, 0.21 + 0.04 * n_fine, 0.19 + 0.04 * n_fine)
+            st = 0.5 + 0.5 * math.sin(h * 0.11 + n_med * 1.5)
+            col = (0.19 + 0.05 * st, 0.17 + 0.05 * st, 0.16 + 0.04 * st)
         return h, w, col
 
     # Core grid ([-240..240], step 4 m -> 121 x 121)

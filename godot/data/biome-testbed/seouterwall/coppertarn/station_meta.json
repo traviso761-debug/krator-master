@@ -3,52 +3,53 @@
   "station": "coppertarn",
   "page": "biomes/seouterwall/dist/seouterwall-coppertarn.html",
   "box": [
-    4632,
-    328,
-    5112,
-    808
+    -396,
+    -660,
+    284,
+    20
   ],
   "hero_view": {
-    "name": "East to the Stalker Range",
+    "name": "The peacock tarn from its shore",
     "pos": [
-      4660,
-      153.4,
-      356
+      -300,
+      2.7,
+      -250
     ],
     "target": [
-      12000,
-      4614.79,
-      1500
+      -4500,
+      -15.79,
+      600
     ],
-    "agl": 10,
-    "wet": false
+    "agl": 2.7,
+    "wet": true
   },
   "views": [
     {
-      "name": "East to the Stalker Range",
+      "name": "The peacock tarn from its shore",
       "pos": [
-        4660,
-        153.4,
-        356
+        -300,
+        2.7,
+        -250
       ],
       "target": [
-        12000,
-        4614.79,
-        1500
+        -4500,
+        -15.79,
+        600
       ],
-      "agl": 10,
-      "wet": false
+      "agl": 2.7,
+      "wet": true
     }
   ],
   "stats": {
-    "items": 0,
-    "instances": 0,
+    "items": 20,
+    "instances": 8212,
     "buckets": 0,
     "triangles": 0,
     "materials": 38,
     "textures": 30,
-    "records": 0,
-    "errors": 1
+    "records": 26,
+    "errors": 0,
+    "hazards": 1
   },
   "page_errors": [],
   "exported": "2026-12-09"

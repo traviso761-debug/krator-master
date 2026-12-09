@@ -20,6 +20,7 @@ extends Node3D
 
 const CtbFlora := preload("res://catch_twins_bowl/ctb_flora.gd")
 const CtbLiving := preload("res://catch_twins_bowl/ctb_caravans_and_fauna.gd")
+const SwMountainRelief := preload("res://catch_twins_bowl/sw_mountain_relief.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
@@ -30,6 +31,7 @@ var _flora_by_species := {}
 var _flora_mats := {}
 var _pbr_mats := {}
 var _living: RefCounted = null
+var _mtn_relief: RefCounted = null
 var _bc_root: Node3D = null
 var _active_biome := ""
 var _active_station := ""
@@ -117,6 +119,9 @@ func _ensure_shared_assets() -> void:
 	if _living == null:
 		_living = CtbLiving.new()
 	_living.call("ensure_materials", lib_dir, Callable(self, "_tex"))
+	if _mtn_relief == null:
+		_mtn_relief = SwMountainRelief.new()
+	_mtn_relief.call("ensure_assets", lib_dir, Callable(self, "_tex"))
 
 
 func apply_station(biome_id: String, station_id: String, world_root: Node3D, sampler: RefCounted, cam: Camera3D) -> Dictionary:
@@ -139,6 +144,9 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		"hero_stations_placed": 0,
 		"cargo_clusters": 0,
 		"caravan_rigs": 0,
+		"mountain_near_boulders": 0,
+		"mountain_mid_massifs": 0,
+		"mountain_far_peaks": 0,
 		"trees_placed": 0,
 		"understory_placed": 0,
 		"stages": {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0},
@@ -147,6 +155,10 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	}
 
 	_dress_exported_world(biome_id, station_id, world_root, stats)
+	if biome_id in ["seouterwall", "stalker-gate"] and _mtn_relief != null:
+		var hero := curated_hero_override(biome_id, station_id, sampler)
+		_mtn_relief.call("build_station_relief", _bc_root, biome_id, station_id, sampler, hero.get("eye", Vector3.ZERO), hero.get("target", Vector3.ZERO), stats)
+
 	if biome_id == "bowl-sedesert":
 		_stage_bowl_station(station_id, sampler, stats)
 	elif biome_id == "seouterwall":
@@ -211,20 +223,40 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 			"babalhawa":
 				ex = -54.0; ez = 48.0; eh = 9.8
 				tx = 8.0; tz = -6.0; th = 4.5
-			_:
-				ex = cx - 48.0; ez = cz + 48.0; eh = 9.6
-				tx = cx + 6.0; tz = cz - 6.0; th = 3.8
+			"gatetarn":
+				ex = -346.0; ez = -256.0; eh = 8.4
+				tx = -346.0; tz = -468.0; th = 22.0
+			"ambertarn":
+				ex = 248.0; ez = -268.0; eh = 6.8
+				tx = 162.0; tz = -318.0; th = 3.2
+			"mirrorscarp":
+				ex = 110.0; ez = 372.0; eh = 7.2
+				tx = 148.0; tz = 660.0; th = 26.0
+			"jadecrest":
+				ex = 152.0; ez = -512.0; eh = 7.2
+				tx = 190.0; tz = -645.0; th = 16.0
+			"coppertarn":
+				ex = 228.0; ez = -356.0; eh = 7.6
+				tx = 146.0; tz = -505.0; th = 20.0
+			"crest":
+				ex = -278.0; ez = -842.0; eh = 7.8
+				tx = -224.0; tz = -1012.0; th = 22.0
 	elif biome_id == "stalker-gate":
 		match station_id:
-			"defiles", "gatehouse":
-				ex = -52.0; ez = 46.0; eh = 9.2
-				tx = 8.0; tz = -6.0; th = 4.0
+			"defiles":
+				ex = -48.0; ez = -28.0; eh = 7.6
+				tx = 22.0; tz = -10.0; th = 12.0
+			"gatehouse":
+				ex = 68.0; ez = 58.0; eh = 8.6
+				tx = -24.0; tz = -18.0; th = 8.0
 			"north-col":
-				ex = -46.0; ez = 42.0; eh = 8.8
-				tx = 6.0; tz = -4.0; th = 3.4
+				# Dry NW saddle overlooking Stone Bothy, Ranger Cairn, Caravan, Gate Tarn & 175 m Stalker Horst Rampart
+				ex = -84.0; ez = 62.0; eh = 7.6
+				tx = 64.0; tz = -22.0; th = 16.0
 			"vapora":
-				ex = -48.0; ez = 44.0; eh = 8.8
-				tx = 8.0; tz = -8.0; th = 2.8
+				# Dry SW hydrothermal sinter terrace overlooking Kept Wayhouse, Steaming Sinter & Lake Vapora Caldera
+				ex = -156.0; ez = 98.0; eh = 8.2
+				tx = -36.0; tz = 18.0; th = 6.0
 
 	ex = clampf(ex, bx.x + 18.0, bx.z - 18.0)
 	ez = clampf(ez, bx.y + 18.0, bx.w - 18.0)
@@ -307,6 +339,8 @@ func _dress_exported_world(biome_id: String, station_id: String, world_root: Nod
 		if n3 is MultiMeshInstance3D:
 			if biome_id == "seouterwall" and station_id == "babalhawa":
 				_filter_mm_box_or_disc(n3 as MultiMeshInstance3D, "box", 0.0, 0.0, 22.0, 34.0)
+			elif biome_id == "seouterwall" and station_id == "ambertarn" and (low.contains("hstalk") or low.contains("hfan") or low.contains("hfin") or low.contains("hfoot")):
+				_filter_mm_box_or_disc(n3 as MultiMeshInstance3D, "disc", 236.0, -280.0, 26.0, 26.0)
 			elif biome_id == "bowl-sedesert" and station_id == "mantis":
 				_filter_mm_box_or_disc(n3 as MultiMeshInstance3D, "disc", -1138.5, 758.5, 5.5, 5.5)
 			continue
@@ -352,9 +386,11 @@ func _dress_exported_world(biome_id: String, station_id: String, world_root: Nod
 # 3. STAGING: BOWL DESERT (`bowl-sedesert`, 6 STATIONS)
 # ==============================================================================
 
-func _place_sp(root_name: String, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary, warm_lamp: bool = false) -> void:
-	if _living.call("place_setpiece", _bc_root, sampler, root_name, wx, wz, yaw, NAN, 1.0, warm_lamp) != null:
+func _place_sp(root_name: String, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary, warm_lamp: bool = false) -> Node3D:
+	var n := _living.call("place_setpiece", _bc_root, sampler, root_name, wx, wz, yaw, NAN, 1.0, warm_lamp) as Node3D
+	if n != null:
 		stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
+	return n
 
 
 func _place_hs(station_key: String, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary) -> void:
@@ -362,9 +398,11 @@ func _place_hs(station_key: String, wx: float, wz: float, yaw: float, sampler: R
 		stats["hero_stations_placed"] = int(stats["hero_stations_placed"]) + 1
 
 
-func _place_cg(keys: Array, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary) -> void:
-	if _living.call("place_cargo_cluster", _bc_root, sampler, keys, wx, wz, yaw) != null:
+func _place_cg(keys: Array, wx: float, wz: float, yaw: float, sampler: RefCounted, stats: Dictionary) -> Node3D:
+	var n := _living.call("place_cargo_cluster", _bc_root, sampler, keys, wx, wz, yaw) as Node3D
+	if n != null:
 		stats["cargo_clusters"] = int(stats["cargo_clusters"]) + 1
+	return n
 
 
 func _build_halite_polygon_crust(cx: float, cz: float, count: int, rad_m: float, sampler: RefCounted) -> void:
@@ -585,62 +623,94 @@ func _stage_seouterwall_station(station_id: String, sampler: RefCounted, stats: 
 			stats["fauna_total"] = 3
 
 		"gatetarn":
-			_place_sp("SEWall_GateBellFoghornCache", cx + 6.0, cz - 6.0, -0.65, sampler, stats)
-			_place_sp("Godsgate_FourTongueRimeShrine", cx - 10.0, cz + 8.0, 0.45, sampler, stats)
+			var gx := -342.0
+			var gz := -284.0
+			_place_sp("SEWall_GateBellFoghornCache", gx + 6.0, gz - 8.0, -0.45, sampler, stats)
+			_place_sp("Godsgate_FourTongueRimeShrine", gx - 10.0, gz + 6.0, 0.35, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["two_horns_sinter_convoy", "two_horns_tube_pack"],
-				[Vector2(cx - 42.0, cz + 38.0), Vector2(cx, cz), Vector2(cx + 42.0, cz - 38.0)],
+				[Vector2(gx - 34.0, gz + 26.0), Vector2(gx, gz), Vector2(gx + 34.0, gz - 28.0)],
 				1.15, 12.0, PackedFloat32Array(), "two_horns_guide"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", cx + 22.0, cz + 14.0, 0.5, 8.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", gx + 20.0, gz - 16.0, 0.5, 8.0)
 			stats["fauna_total"] = 1
 
 		"ambertarn":
-			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", cx + 4.0, cz - 4.0, -0.55, sampler, stats)
-			_place_sp("Twins_ThreeBreathsWindbreakBothy", cx - 14.0, cz + 10.0, 0.65, sampler, stats)
-			var ay := float(sampler.call("terrain_h", cx + 8.0, cz - 8.0))
-			_living.call("build_steam_or_flame_plume", _bc_root, cx + 8.0, ay + 0.8, cz - 8.0, "steam", 6.0, 1.6)
+			var ax := 228.0
+			var az := -236.0
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", ax + 4.0, az - 6.0, -0.55, sampler, stats)
+			_place_sp("Twins_ThreeBreathsWindbreakBothy", ax + 16.0, az + 8.0, -2.25, sampler, stats)
+			var ay := float(sampler.call("terrain_h", 242.0, -312.0))
+			_living.call("build_steam_or_flame_plume", _bc_root, 242.0, ay + 0.8, -312.0, "steam", 6.8, 2.1)
+			_living.call("build_steam_or_flame_plume", _bc_root, 196.0, ay + 0.6, -302.0, "steam", 5.4, 1.8)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_halted_caravan", _bc_root, sampler,
-				["two_horns_sinter_convoy", "two_horns_tube_pack"], cx - 8.0, cz + 6.0, 6.5, 0.4, NAN, "two_horns_guide"
+				["two_horns_sinter_convoy", "two_horns_tube_pack"], ax - 6.0, az - 10.0, 6.5, -0.8, NAN, "two_horns_guide"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", cx + 24.0, cz + 12.0, -0.6, 7.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", ax - 18.0, az - 24.0, -0.6, 7.0)
 			stats["fauna_total"] = 1
 
 		"mirrorscarp":
-			_place_sp("SEWall_MirrorSlumpAndSeismoVault", cx + 4.0, cz - 4.0, -0.65, sampler, stats)
-			_place_sp("Frontier_RangersLastCairnAndSillStones", cx - 12.0, cz + 10.0, 0.45, sampler, stats)
+			var mx := 132.0
+			var mz := 424.0
+			_place_sp("SEWall_MirrorSlumpAndSeismoVault", mx + 6.0, mz + 8.0, 0.25, sampler, stats)
+			_place_sp("Frontier_RangersLastCairnAndSillStones", mx - 10.0, mz - 6.0, 0.45, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["two_horns_tube_pack", "two_horns_sinter_convoy"],
-				[Vector2(cx - 40.0, cz + 36.0), Vector2(cx, cz), Vector2(cx + 40.0, cz - 36.0)],
+				[Vector2(mx - 36.0, mz - 12.0), Vector2(mx, mz + 12.0), Vector2(mx + 38.0, mz + 28.0)],
 				1.12, 12.0, PackedFloat32Array(), "two_horns_guide"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", cx + 20.0, cz - 18.0, 0.7, 8.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", mx + 20.0, mz + 24.0, 0.7, 8.0)
+			stats["fauna_total"] = 1
+
+		"jadecrest":
+			# Oasis 4: +4,380 m Jade-Karst Polje & +9 degC Resurgence Cave Halt on Dry Karst Shore Terrace `(180, -555)`
+			var jx := 180.0
+			var jz := -555.0
+			var j_top := 1.25
+			var sp1 := _place_sp("Frontier_RangersLastCairnAndSillStones", jx - 10.0, jz - 12.0, -0.35, sampler, stats)
+			if sp1 != null:
+				sp1.position.y = j_top
+			var sp2 := _place_sp("Godsgate_FourTongueRimeShrine", jx + 12.0, jz - 16.0, -0.55, sampler, stats)
+			if sp2 != null:
+				sp2.position.y = j_top
+			var cg_j := _place_cg(["tea_chest", "salt_bale", "talent_coffer"], jx + 2.0, jz - 10.0, 0.4, sampler, stats)
+			if cg_j != null:
+				cg_j.position.y = j_top
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_halted_caravan", _bc_root, sampler,
+				["two_horns_tube_pack", "two_horns_sinter_convoy"], jx - 4.0, jz - 4.0, 6.2, -0.4, j_top, "two_horns_guide"
+			))
+			var j_tur := _living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", jx + 18.0, jz - 8.0, -0.6, 0.0) as Node3D
+			if j_tur != null:
+				j_tur.position.y = j_top
 			stats["fauna_total"] = 1
 
 		"coppertarn":
-			_place_sp("SEWall_CopperVeinFrozenStalker", cx + 6.0, cz - 6.0, -0.58, sampler, stats)
-			_place_sp("Frontier_RangersLastCairnAndSillStones", cx - 12.0, cz + 10.0, 0.45, sampler, stats)
-			_place_cg(["memory_alloy", "energy_cell", "talent_coffer"], cx - 4.0, cz + 4.0, 0.3, sampler, stats)
+			var cpx := 204.0
+			var cpz := -396.0
+			_place_sp("SEWall_CopperVeinFrozenStalker", cpx - 6.0, cpz - 12.0, -0.58, sampler, stats)
+			_place_sp("Frontier_RangersLastCairnAndSillStones", cpx + 10.0, cpz - 4.0, -0.85, sampler, stats)
+			_place_cg(["memory_alloy", "energy_cell", "talent_coffer"], cpx + 2.0, cpz - 8.0, 0.3, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_halted_caravan", _bc_root, sampler,
-				["two_horns_tube_pack", "xanadu_heavy_vault"], cx - 10.0, cz + 8.0, 6.8, 0.5, NAN, "yuni_merchant"
+				["two_horns_tube_pack", "xanadu_heavy_vault"], cpx + 6.0, cpz - 16.0, 6.8, -0.7, NAN, "yuni_merchant"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", cx + 22.0, cz + 16.0, -0.4, 8.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", cpx - 16.0, cpz - 26.0, -0.4, 8.0)
 			stats["fauna_total"] = 1
 
 		"crest":
-			_place_sp("Godsgate_FourTongueRimeShrine", cx + 4.0, cz - 4.0, -0.65, sampler, stats)
-			_place_sp("Frontier_RangersLastCairnAndSillStones", cx - 10.0, cz + 8.0, 0.45, sampler, stats)
+			_place_sp("Godsgate_FourTongueRimeShrine", cx + 4.0, cz - 8.0, -0.35, sampler, stats)
+			_place_sp("Frontier_RangersLastCairnAndSillStones", cx - 10.0, cz + 6.0, 0.45, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["two_horns_tube_pack", "two_horns_sinter_convoy"],
-				[Vector2(cx - 38.0, cz + 34.0), Vector2(cx, cz), Vector2(cx + 38.0, cz - 34.0)],
+				[Vector2(cx - 34.0, cz + 28.0), Vector2(cx, cz), Vector2(cx + 34.0, cz - 28.0)],
 				1.10, 11.5, PackedFloat32Array(), "two_horns_guide"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", cx, cz, 0.4, 24.0, NAN, 24.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", cx, cz - 24.0, 0.4, 24.0, NAN, 24.0)
 			stats["fauna_total"] = 1
 
 
@@ -650,63 +720,82 @@ func _stage_seouterwall_station(station_id: String, sampler: RefCounted, stats: 
 
 func _stage_stalker_gate_station(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
 	match station_id:
-		"defiles", "gatehouse":
-			# Kept Wayhouse & Fortified Yuni Ranger Gate-Gun Defile (strictly zero Stalker mechs!)
-			_place_sp("StalkerGate_KeptWayhouseAndTank", 8.0, -8.0, -0.68, sampler, stats, true)
-			_place_hs("stalker_pneumatic_gategun_turret", -6.0, 4.0, -0.68, sampler, stats)
-			_place_sp("SEWall_GateBellFoghornCache", 20.0, -18.0, -0.95, sampler, stats)
-			_place_sp("Godsgate_FourTongueRimeShrine", -16.0, 14.0, 0.45, sampler, stats)
-			_place_cg(["tea_chest", "alkali_keg", "talent_coffer", "salt_bale"], 2.0, -2.0, -0.5, sampler, stats)
+		"defiles":
+			# 85 m Strike-Slip Defile Floor & Kept Wayhouse on the Dry North Riverbank (`z = -18..-28`, strictly out of the stream & zero Stalkers!)
+			_place_sp("StalkerGate_KeptWayhouseAndTank", 14.0, -24.0, -0.25, sampler, stats, true)
+			_place_hs("stalker_pneumatic_gategun_turret", -4.0, -20.0, -0.25, sampler, stats)
+			_place_sp("SEWall_GateBellFoghornCache", 28.0, -24.0, -0.45, sampler, stats)
+			_place_sp("Godsgate_FourTongueRimeShrine", -16.0, -22.0, 0.25, sampler, stats)
+			_place_cg(["tea_chest", "alkali_keg", "talent_coffer", "salt_bale"], 6.0, -20.0, -0.2, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["yuni_high_wagon", "xanadu_heavy_vault", "two_horns_sinter_convoy", "two_horns_tube_pack"],
-				[Vector2(-56.0, 50.0), Vector2(-18.0, 16.0), Vector2(18.0, -16.0), Vector2(56.0, -50.0)],
+				[Vector2(-38.0, -18.0), Vector2(-10.0, -16.0), Vector2(20.0, -15.0), Vector2(52.0, -18.0)],
 				1.18, 13.5, PackedFloat32Array(), "yuni_merchant"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", 28.0, 22.0, -0.6, 8.5)
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", -32.0, -22.0, 0.7, 7.5)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", 28.0, 22.0, -0.6, 7.5)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", -28.0, -26.0, 0.7, 6.5)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", 12.0, -10.0, 0.4, 24.0, NAN, 24.0)
+			stats["fauna_total"] = 3
+
+		"gatehouse":
+			# Four-Way Tectonic Pass Junction on Dry SE Bank Overlooking the (-28, -22) Spring Tarn!
+			_place_sp("StalkerGate_KeptWayhouseAndTank", 38.0, 30.0, -2.35, sampler, stats, true)
+			_place_hs("stalker_pneumatic_gategun_turret", 24.0, 20.0, -2.35, sampler, stats)
+			_place_sp("SEWall_GateBellFoghornCache", 48.0, 18.0, -2.55, sampler, stats)
+			_place_sp("Godsgate_FourTongueRimeShrine", 22.0, 36.0, -1.95, sampler, stats)
+			_place_cg(["tea_chest", "alkali_keg", "talent_coffer", "salt_bale"], 32.0, 26.0, -2.2, sampler, stats)
+			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
+				"spawn_moving_convoy", _bc_root, sampler,
+				["yuni_high_wagon", "xanadu_heavy_vault", "two_horns_sinter_convoy", "two_horns_tube_pack"],
+				[Vector2(-8.0, 58.0), Vector2(22.0, 38.0), Vector2(48.0, 14.0), Vector2(74.0, -12.0)],
+				1.18, 13.5, PackedFloat32Array(), "yuni_merchant"
+			))
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", 16.0, 44.0, -1.8, 7.5)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", 54.0, 6.0, -2.4, 7.5)
 			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", 12.0, -10.0, 0.4, 24.0, NAN, 24.0)
 			stats["fauna_total"] = 3
 
 		"north-col":
-			# High North Col Unmanned Day-March Stone Bothy & Ranger Sill Cairn
-			_place_sp("Frontier_RangersLastCairnAndSillStones", 4.0, -4.0, -0.62, sampler, stats)
-			_place_sp("Twins_ThreeBreathsWindbreakBothy", 14.0, -12.0, -0.85, sampler, stats)
-			_place_sp("Godsgate_FourTongueRimeShrine", -10.0, 8.0, 0.45, sampler, stats)
-			_place_cg(["tea_chest", "salt_bale", "alkali_keg"], 8.0, -8.0, -0.5, sampler, stats)
+			# High North Col Unmanned Day-March Stone Bothy & Ranger Sill Cairn on Dry NW Saddle Overlooking Gate Tarn!
+			_place_sp("Frontier_RangersLastCairnAndSillStones", -46.0, 36.0, 1.15, sampler, stats)
+			_place_sp("Twins_ThreeBreathsWindbreakBothy", -58.0, 46.0, 0.95, sampler, stats)
+			_place_sp("Godsgate_FourTongueRimeShrine", -40.0, 48.0, 1.35, sampler, stats)
+			_place_cg(["tea_chest", "salt_bale", "alkali_keg"], -52.0, 42.0, 1.0, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["two_horns_tube_pack", "xanadu_camel_caravan", "two_horns_sinter_convoy"],
-				[Vector2(-48.0, 42.0), Vector2(-14.0, 12.0), Vector2(18.0, -16.0), Vector2(52.0, -46.0)],
+				[Vector2(-78.0, 68.0), Vector2(-52.0, 44.0), Vector2(-28.0, 32.0), Vector2(-2.0, 42.0)],
 				1.16, 13.0, PackedFloat32Array(), "two_horns_guide"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", 26.0, 18.0, -0.7, 7.0)
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", 0.0, 0.0, 0.5, 24.0, NAN, 24.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", -34.0, 26.0, 1.2, 6.5)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", 24.0, -12.0, 0.5, 24.0, NAN, 24.0)
 			stats["fauna_total"] = 2
 
 		"vapora":
-			# Lake Vapora Steaming Sinter Shore & Caravan Watering Halt
-			var vy := CtbLiving._min_corner_y(sampler, 10.0, -10.0, 11.0)
+			# Lake Vapora Steaming Sinter Shore & Caravan Watering Halt on Dry SW Hydrothermal Apron (`r ~ 130-155 m`)!
+			var vy := maxf(1910.45, CtbLiving._min_corner_y(sampler, -108.0, 66.0, 9.0))
 			var sinter := Node3D.new()
 			sinter.name = "VaporaSinterTerrace"
-			sinter.position = Vector3(10.0, vy, -10.0)
-			CtbLiving._add_box(sinter, Vector3(24.0, 0.55, 18.0), Vector3(0.0, 0.12, 0.0), _pbr_mats["sinter_bench"])
-			CtbLiving._add_box(sinter, Vector3(20.0, 0.18, 14.0), Vector3(0.0, 0.36, 0.0), _pbr_mats["thermal_water"])
+			sinter.position = Vector3(-108.0, vy, 66.0)
+			sinter.rotation.y = 0.98
+			CtbLiving._add_box(sinter, Vector3(24.0, 0.65, 18.0), Vector3(0.0, 0.12, 0.0), _pbr_mats["sinter_bench"])
+			CtbLiving._add_box(sinter, Vector3(20.0, 0.18, 14.0), Vector3(0.0, 0.38, 0.0), _pbr_mats["thermal_water"])
 			_bc_root.add_child(sinter)
-			_living.call("build_steam_or_flame_plume", _bc_root, 10.0, vy + 0.8, -10.0, "steam", 6.2, 2.0)
-			_living.call("build_steam_or_flame_plume", _bc_root, 16.0, vy + 0.8, -14.0, "steam", 4.8, 1.5)
-			_place_sp("StalkerGate_KeptWayhouseAndTank", -12.0, 8.0, 0.48, sampler, stats, true)
-			_place_sp("Catch_DomedSabilAndBirka", -2.0, 2.0, -0.45, sampler, stats)
-			_place_cg(["tea_chest", "salt_bale", "frankincense"], -6.0, 4.0, 0.3, sampler, stats)
+			_living.call("build_steam_or_flame_plume", _bc_root, -108.0, vy + 0.8, 66.0, "steam", 6.6, 2.2)
+			_living.call("build_steam_or_flame_plume", _bc_root, -98.0, vy + 0.6, 58.0, "steam", 5.2, 1.8)
+			_place_sp("StalkerGate_KeptWayhouseAndTank", -128.0, 82.0, 0.95, sampler, stats, true)
+			_place_sp("Catch_DomedSabilAndBirka", -118.0, 74.0, 1.05, sampler, stats)
+			_place_cg(["tea_chest", "salt_bale", "frankincense"], -122.0, 78.0, 0.9, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["yuni_high_wagon", "xanadu_camel_caravan", "donkey"],
-				[Vector2(-52.0, 46.0), Vector2(-18.0, 16.0), Vector2(18.0, -16.0), Vector2(52.0, -46.0)],
+				[Vector2(-152.0, 106.0), Vector2(-124.0, 86.0), Vector2(-94.0, 96.0), Vector2(-64.0, 114.0)],
 				1.18, 13.0, PackedFloat32Array(), "yuni_merchant"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "vapora_wader", 14.0, -12.0, 0.5, 4.5)
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "vapora_wader", 8.0, -8.0, -0.7, 4.5)
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", -26.0, -18.0, 0.8, 8.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "vapora_wader", -102.0, 62.0, 0.9, 4.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "vapora_wader", -96.0, 68.0, 1.2, 4.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "crater_caribou", -136.0, 64.0, 0.8, 7.5)
 			stats["fauna_total"] = 3
 
 
@@ -764,18 +853,46 @@ func _populate_region_flora(biome_id: String, station_id: String, sampler: RefCo
 	elif biome_id == "seouterwall":
 		woody_pool = ["wall_pass_furlarch", "twins_agate_krummholz"]
 		under_pool = ["wall_alpine_goldroot", "twins_bobbysock_turf"]
-		if station_id == "ambertarn":
-			woody_pool = ["twins_pocket_hearth", "wall_pass_furlarch"]
-		elif station_id == "babalhawa":
-			focus = Vector2(0.0, 0.0)
-		tree_goal = 78; under_goal = 145
+		tree_goal = 68; under_goal = 145
+		match station_id:
+			"babalhawa":
+				focus = Vector2(0.0, 0.0)
+			"gatetarn":
+				focus = Vector2(-342.0, -284.0)
+			"ambertarn":
+				focus = Vector2(228.0, -236.0)
+				woody_pool = ["twins_pocket_hearth", "wall_pass_furlarch"]
+			"mirrorscarp":
+				focus = Vector2(132.0, 424.0)
+				tree_goal = 48
+			"jadecrest":
+				# Treeless +4,380 m ET alpine karst polje: 0 trees, rich 5-stage alpine cushions on dry karst terrace!
+				focus = Vector2(180.0, -555.0)
+				woody_pool = []
+				tree_goal = 0; under_goal = 95; max_rad = 64.0
+			"coppertarn":
+				focus = Vector2(204.0, -396.0)
+				tree_goal = 54
 	elif biome_id == "stalker-gate":
 		focus = Vector2(0.0, 0.0)
 		woody_pool = ["wall_pass_furlarch", "twins_agate_krummholz"]
 		under_pool = ["wall_alpine_goldroot", "twins_bobbysock_turf"]
-		if station_id == "vapora":
-			woody_pool = ["wall_pass_furlarch", "twins_agate_krummholz", "twins_pocket_hearth"]
-		tree_goal = 92; under_goal = 155
+		tree_goal = 82; under_goal = 155
+		match station_id:
+			"gatehouse":
+				focus = Vector2(36.0, 28.0)
+			"north-col":
+				focus = Vector2(-52.0, 42.0)
+				tree_goal = 48
+			"vapora":
+				focus = Vector2(-118.0, 78.0)
+				woody_pool = ["wall_pass_furlarch", "twins_agate_krummholz", "twins_pocket_hearth"]
+
+	var hero_f := curated_hero_override(biome_id, station_id, sampler)
+	var hcam_2d := Vector2((hero_f["eye"] as Vector3).x, (hero_f["eye"] as Vector3).z) if hero_f.has("eye") else focus
+	var htgt_2d := Vector2((hero_f["target"] as Vector3).x, (hero_f["target"] as Vector3).z) if hero_f.has("target") else focus
+	var hseg := htgt_2d - hcam_2d
+	var hsl2 := maxf(hseg.length_squared(), 1.0)
 
 	var tries := 0
 	while int(stats["trees_placed"]) < tree_goal and tries < tree_goal * 8:
@@ -784,6 +901,9 @@ func _populate_region_flora(biome_id: String, station_id: String, sampler: RefCo
 		var ang := rng.next() * TAU
 		var px := clampf(focus.x + cos(ang) * rad, bx.x + 12.0, bx.z - 12.0)
 		var pz := clampf(focus.y + sin(ang) * rad, bx.y + 12.0, bx.w - 12.0)
+		var hu := clampf((Vector2(px, pz) - hcam_2d).dot(hseg) / hsl2, 0.0, 1.0)
+		if Vector2(px, pz).distance_to(hcam_2d + hseg * hu) < 13.5 and hu < 0.65:
+			continue
 		var sp := String(woody_pool[int(rng.next() * float(woody_pool.size())) % woody_pool.size()])
 		var st_idx := int(stats["trees_placed"]) % 5 if int(stats["trees_placed"]) < 25 else int(rng.next() * 5.0) % 5
 		_queue_region_plant(placements, sp, String(stages[st_idx]), px, pz, sampler, rng, stats, true)
@@ -796,7 +916,8 @@ func _populate_region_flora(biome_id: String, station_id: String, sampler: RefCo
 		var ux := clampf(focus.x + cos(ang2) * rad2, bx.x + 10.0, bx.z - 10.0)
 		var uz := clampf(focus.y + sin(ang2) * rad2, bx.y + 10.0, bx.w - 10.0)
 		var usp := String(under_pool[int(rng.next() * float(under_pool.size())) % under_pool.size()])
-		var ust := String(stages[int(rng.next() * 5.0) % 5])
+		var ust_i := int(stats["understory_placed"]) % 5 if int(stats["understory_placed"]) < 25 else int(rng.next() * 5.0) % 5
+		var ust := String(stages[ust_i])
 		_queue_region_plant(placements, usp, ust, ux, uz, sampler, rng, stats, false)
 
 	var flora_grp := Node3D.new()
@@ -837,6 +958,8 @@ func _queue_region_plant(
 		return
 	var th := float(sampler.call("terrain_h", px, pz))
 	var wh := float(sampler.call("water_h", px, pz))
+	if _active_biome == "seouterwall" and _active_station == "jadecrest" and Vector2(px - 180.0, pz + 555.0).length() < 64.5:
+		th = maxf(th, 1.25)
 	if not is_finite(th) or th < wh - 0.08:
 		return
 	var sl := float(sampler.call("slope_deg", px, pz)) if sampler.has_method("slope_deg") else 0.0

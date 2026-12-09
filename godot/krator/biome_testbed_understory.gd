@@ -561,12 +561,13 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 	var ct_active_u := (bid == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0")
 	var tw_active_u := (bid == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0")
 	var bc_active_u := (bid in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0")
+	var oh_active_u := (bid in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0")
 	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta"]):
 		dens = 0.0
 	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley, riftrim, labyrinth), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
 		dens *= 0.34
-	elif bid in ["opalvalley", "firebliss"] or rr_active_u or lb_active_u or ct_active_u or bc_active_u:
+	elif bid in ["opalvalley", "firebliss"] or rr_active_u or lb_active_u or ct_active_u or bc_active_u or oh_active_u:
 		dens *= 0.24
 	var ox := floorf(cam_pos.x / 16.0) * 16.0
 	var oy := floorf(cam_pos.y / 16.0) * 16.0
@@ -586,7 +587,7 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 1151) - 0.5) * 0.88) * u_step
 			if (wx - cam_pos.x) * (wx - cam_pos.x) + (wz - cam_pos.z) * (wz - cam_pos.z) > ur2:
 				continue
-			if (bid == "opalvalley" or rr_active_u or lb_active_u or ct_active_u or bc_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
+			if (bid == "opalvalley" or rr_active_u or lb_active_u or ct_active_u or bc_active_u or oh_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
 				continue
 			var gh: float = float(smp.call("terrain_h", wx, wz))
 			var wh: float = float(smp.call("water_h", wx, wz))
@@ -630,13 +631,14 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 					col = Color(0.58, 0.62, 0.44, 1.0)
 					sc_xz = lerpf(0.55, 1.15, u_sz); sc_y = lerpf(0.35, 0.72, u_sz)
 				else:
-					if bid == "ebadlands" and str(smp.get("station_id")) == "tundra":
-						ut = "cushion" if roll < 0.68 else "forb"
-						col = Color(0.64, 0.76, 0.46, 1.0)
+					if (bid == "ebadlands" and str(smp.get("station_id")) == "tundra") or bid in ["oidong", "highrift", "seouterwall"]:
+						ut = "cushion" if roll < 0.74 else "forb"
+						col = Color(0.62, 0.74, 0.48, 1.0)
+						sc_xz = lerpf(0.55, 1.15, u_sz); sc_y = lerpf(0.32, 0.66, u_sz)
 					else:
 						ut = "shrub" if roll < 0.58 else "forb"
 						col = Color(0.72, 0.76, 0.60, 1.0)
-					sc_xz = lerpf(0.65, 1.35, u_sz); sc_y = lerpf(0.50, 1.05, u_sz)
+						sc_xz = lerpf(0.65, 1.35, u_sz); sc_y = lerpf(0.50, 1.05, u_sz)
 			elif stand == "climax":
 				if roll < 0.36:
 					ut = "fern"

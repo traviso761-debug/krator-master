@@ -13,6 +13,7 @@ extends Node3D
 
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
+const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 
 const LOTUS_CELL := Rect2(0.021, 0.361, 0.314, 0.273)
@@ -32,6 +33,8 @@ var _ori_protos := {}
 var _ori_by_species := {}
 var _ori_root: Node3D = null
 var _dream_air: Node3D = null
+var _serene_fauna: RefCounted = null
+var _active_sampler: RefCounted = null
 var last_stats := {}
 
 var _lotus_cup_mesh: ArrayMesh = null
@@ -43,9 +46,13 @@ func _ready() -> void:
 	_ori_root = Node3D.new()
 	_ori_root.name = "XanaduOrientalFlora"
 	add_child(_ori_root)
+	set_process(true)
 
 
 func clear_pass() -> void:
+	_active_sampler = null
+	if _serene_fauna != null:
+		_serene_fauna.call("clear_all")
 	if _ori_root != null:
 		for ch: Node in _ori_root.get_children():
 			_ori_root.remove_child(ch)
@@ -53,6 +60,11 @@ func clear_pass() -> void:
 		_ori_root.visible = false
 	if _dream_air != null:
 		_dream_air.visible = false
+
+
+func _process(delta: float) -> void:
+	if _ori_root != null and _ori_root.visible and _serene_fauna != null:
+		_serene_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler)
 
 
 func _repo_root() -> String:
@@ -99,6 +111,9 @@ func _ensure_shared_assets() -> void:
 		_ori_ready = true
 		XaOrientalFlora.build_prototypes(_ori_protos, _ori_by_species)
 		XaOrientalFlora.dress_materials(_ori_protos, _repo_root(), _tex_cache, 0.95)
+	if _serene_fauna == null:
+		_serene_fauna = OhSereneFauna.new()
+	_serene_fauna.call("ensure_materials", _repo_root() + "/core/materials/library/", Callable(self, "_tex"))
 
 
 ## Main entry point called by `biome_testbed.gd` when `current_biome_id == "xanadu"`.
@@ -107,6 +122,8 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	if world_root == null or sampler == null:
 		return {}
 	_ensure_shared_assets()
+	_active_sampler = sampler
+	_ori_root.visible = true
 
 	var repo := _repo_root()
 	var xa_tex := repo + "/biomes/xanadu/tex/"
@@ -120,15 +137,77 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 		"pipes_grounded": 0,
 		"oriental_trees": 0,
 		"oriental_clusters": 0,
+		"fauna_total": 0,
+		"fauna_species": 0,
 	}
 
 	_dress_buckets(station_id, world_root, sampler, xa_tex, lib_dir, dream_k, stats)
 	_dress_items(station_id, world_root, sampler, xa_tex, lib_dir, dream_k, stats)
 	_populate_oriental_flora(station_id, sampler, stats)
+	_populate_shared_serene_fauna(station_id, sampler, stats)
 	_ensure_dream_air(cam, station_id)
 	last_stats = stats
 
 	return stats
+
+
+func _populate_shared_serene_fauna(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
+	if _serene_fauna == null or sampler == null:
+		return
+	var fgrp := Node3D.new()
+	fgrp.name = "XanaduSharedSereneFauna"
+	_ori_root.add_child(fgrp)
+	var total := 0
+	match station_id:
+		"steppe":
+			# Shared with Oidong & High Rift: Shangri-La cranes, tufted cloud musk-deer & white-eared pheasants in the orchard meadow
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -468.0, 1928.0, -0.55, 0.8, 1.08)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -464.5, 1925.5, -0.35, 0.8, 1.02)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", -466.5, 1925.0, -0.75, 0.8, 1.08)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", -459.0, 1922.0, -0.45, 3.5, 0.98)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -470.2, 1929.4, -0.65, 0.6, 1.08)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -469.0, 1927.2, -0.25, 1.2, 1.02)
+			total = 6
+		"floor":
+			# Shared with Oidong: Cloud-bamboo red pandas, Shangri-La cranes, tufted musk-deer & eared pheasants
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", -1291.5, -117.6, 0.85, 0.5, 1.18)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", -1293.2, -119.0, 0.55, 0.5, 1.10)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -1297.5, -122.5, 0.75, 1.5, 1.06)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", -1296.0, -119.8, 0.95, 1.5, 1.05)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -1290.0, -116.4, 0.70, 0.5, 1.10)
+			total = 5
+		"cloud":
+			# Cloud-belt karst & moss woods: red pandas, tufted musk-deer, golden takin & eared pheasants
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", 396.0, 1230.0, 1.35, 3.5, 1.06)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", 408.0, 1234.0, 1.55, 5.0, 1.0)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", 424.0, 1239.0, 1.25, 5.5, 0.98)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", 392.0, 1228.5, 1.75, 3.0, 1.02)
+			total = 4
+		"descent":
+			# Terraced river descent: Shangri-La cranes, red pandas, eared pheasants & giant oasis terrapin
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -994.0, -1072.0, -2.15, 4.5, 1.04)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -1001.0, -1077.0, -1.85, 4.5, 0.98)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", -986.0, -1066.0, -2.35, 3.5, 1.05)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -983.0, -1064.0, -1.95, 3.0, 1.02)
+			if _serene_fauna.call("spawn_peaceful_herbivore", fgrp, sampler, "thermal_macaque", -1008.0, -1082.0, -2.0, 3.5) != null:
+				total += 1
+			total += 4
+		"ranges":
+			# High limestone pinnacles & subalpine: Golden Cloud-Takin, chamois & eared pheasants
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", -88.0, 1974.0, 0.35, 5.5, 1.04)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", -80.0, 1984.0, -0.25, 5.5, 0.96)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -94.0, 1966.0, 0.55, 3.5, 1.02)
+			if _serene_fauna.call("spawn_peaceful_herbivore", fgrp, sampler, "vicuna", -72.0, 1994.0, 0.15, 6.5) != null:
+				total += 1
+			total += 3
+		"gills":
+			# Karst White Gills benches: Golden Cloud-Takin & Imperial Eared Pheasants on gentle travertine terraces
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", 196.0, -1194.0, -2.45, 4.0, 1.0)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", 201.0, -1186.0, -2.20, 3.0, 1.02)
+			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", 190.0, -1204.0, -2.55, 4.5, 0.98)
+			total = 3
+	stats["fauna_total"] = total
+	stats["fauna_species"] = (_serene_fauna.get("species_counts") as Dictionary).size()
 
 
 ## Curated sightlines & extra POIs for Xanadu stations where raw HTML coordinates sat in a narrow ditch or behind a convex brow.
@@ -162,10 +241,29 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 		var ez := 1936.0
 		var tx := -352.0
 		var tz := 1888.0
+		var f_eye := OhSereneFauna._safe_ground_point(sampler, -474.5, 1931.5, false)
+		var f_tgt := OhSereneFauna._safe_ground_point(sampler, -464.5, 1925.5, false)
+		return [
+			{
+				"label": "[View] Orchard Meadow & Chasm Rim",
+				"eye": Vector3(ex, float(sampler.call("terrain_h", ex, ez)) + 5.8, ez),
+				"target": Vector3(tx, float(sampler.call("terrain_h", tx, tz)) + 6.5, tz),
+				"walk": false,
+			},
+			{
+				"label": "[Fauna] Shangri-La Cranes & Tufted Musk-Deer Glade",
+				"eye": f_eye + Vector3(0.0, 1.65, 0.0),
+				"target": f_tgt + Vector3(0.0, 0.95, 0.0),
+				"walk": false,
+			},
+		]
+	if station_id == "floor":
+		var p_eye := OhSereneFauna._safe_ground_point(sampler, -1287.5, -114.5, false)
+		var p_tgt := OhSereneFauna._safe_ground_point(sampler, -1293.0, -119.0, false)
 		return [{
-			"label": "[View] Orchard Meadow & Chasm Rim",
-			"eye": Vector3(ex, float(sampler.call("terrain_h", ex, ez)) + 5.8, ez),
-			"target": Vector3(tx, float(sampler.call("terrain_h", tx, tz)) + 6.5, tz),
+			"label": "[Fauna] Cloud-Bamboo Red Pandas & Eared Pheasant",
+			"eye": p_eye + Vector3(0.0, 1.35, 0.0),
+			"target": p_tgt + Vector3(0.0, 0.45, 0.0),
 			"walk": false,
 		}]
 	return []

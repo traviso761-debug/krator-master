@@ -440,6 +440,21 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			sy *= 0.72
 		else:
 			sy *= 0.80
+	elif bid == "oidong" and OS.get_environment("KRATOR_OH_PASS") != "0":
+		if sid0 in ["passes", "hearths"]:
+			sy *= 0.46
+			prob *= 0.34
+		else:
+			sy *= 0.84
+	elif bid == "highrift" and OS.get_environment("KRATOR_OH_PASS") != "0":
+		if sid0 in ["wedge", "gjar", "coulee"]:
+			sy *= 0.48
+			prob *= 0.36
+		elif sid0 == "valley":
+			sy *= 0.62
+			prob *= 0.52
+		else:
+			sy *= 0.78
 	elif bid in ["ebadlands", "seouterwall", "highrift", "riftrim"]:
 		sy *= 0.86
 	return Vector4(prob, sy, eco, 0.0 if prob > 0.03 else 1.0)

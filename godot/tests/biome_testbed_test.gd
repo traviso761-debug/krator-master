@@ -617,6 +617,87 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(bs.get("fauna_total", 0)), str(bstg)
 			])
 
+	# 5l. Cohesive Oidong + High Rift Graphical/Station Pass & Shared Serene Terrestrial Fauna with Xanadu
+	for oh_pair: Array in [
+		["oidong", "lotus-mirror"], ["oidong", "valley"], ["oidong", "passes"], ["oidong", "hearths"],
+		["highrift", "valley"], ["highrift", "mirror"], ["highrift", "wedge"], ["highrift", "coulee"], ["highrift", "gjar"],
+	]:
+		var ob_id := str(oh_pair[0])
+		var os_id := str(oh_pair[1])
+		var ok_oh := bool(tb.call("load_station", ob_id, os_id))
+		var oh_p: Node3D = tb.get("oh_region_pass")
+		var ohs: Dictionary = oh_p.get("last_stats") if oh_p != null else {}
+		var ohstg: Dictionary = ohs.get("stages", {})
+		var all5_oh := (
+			int(ohstg.get("seedling", 0)) > 0
+			and int(ohstg.get("sapling", 0)) > 0
+			and int(ohstg.get("juvenile", 0)) > 0
+			and int(ohstg.get("mature", 0)) > 0
+			and int(ohstg.get("veteran", 0)) > 0
+		)
+		var treeless_ok := (not (os_id in ["passes", "wedge"])) or int(ohs.get("trees_placed", 0)) == 0
+		var sky_oh: Node3D = tb.get("sky")
+		var env_oh: Environment = sky_oh.get("env") if sky_oh != null else null
+		var oh_fog_ok := env_oh == null or env_oh.volumetric_fog_emission_energy == 0.0
+		ok("%s/%s builds cohesive 3D landmarks, 5-stage flora, serene terrestrial fauna & 0 fog glow" % [ob_id, os_id],
+			ok_oh
+			and int(ohs.get("landmarks_built", 0)) >= 2
+			and int(ohs.get("fauna_total", 0)) >= 2
+			and all5_oh
+			and treeless_ok
+			and oh_fog_ok,
+			"landmarks=%d, shrines=%d, fauna=%d, trees=%d, stages=%s" % [
+				int(ohs.get("landmarks_built", 0)), int(ohs.get("shrines_placed", 0)),
+				int(ohs.get("fauna_total", 0)), int(ohs.get("trees_placed", 0)), str(ohstg)
+			])
+
+	for xa_sid: String in ["steppe", "floor", "ranges"]:
+		var ok_xa := bool(tb.call("load_station", "xanadu", xa_sid))
+		var xa_p: Node3D = tb.get("xa_station_pass")
+		var xas: Dictionary = xa_p.get("last_stats") if xa_p != null else {}
+		ok("xanadu/%s shares peaceful terrestrial fauna guild with Oidong & High Rift" % xa_sid,
+			ok_xa and int(xas.get("fauna_total", 0)) >= 3 and int(xas.get("fauna_species", 0)) >= 2,
+			"fauna_total=%d, fauna_species=%d" % [int(xas.get("fauna_total", 0)), int(xas.get("fauna_species", 0))])
+
+	# 5m. SE Outer Wall (7 stations incl. jadecrest) & Stalker Range/Gate (4 stations) Near/Mid/Far Mountain Pass
+	for mtn_pair: Array in [
+		["seouterwall", "babalhawa"], ["seouterwall", "gatetarn"], ["seouterwall", "ambertarn"],
+		["seouterwall", "mirrorscarp"], ["seouterwall", "jadecrest"], ["seouterwall", "coppertarn"], ["seouterwall", "crest"],
+		["stalker-gate", "defiles"], ["stalker-gate", "gatehouse"], ["stalker-gate", "north-col"], ["stalker-gate", "vapora"],
+	]:
+		var mb_id := str(mtn_pair[0])
+		var ms_id := str(mtn_pair[1])
+		var ok_mtn := bool(tb.call("load_station", mb_id, ms_id))
+		var m_p: Node3D = tb.get("bc_region_pass")
+		var ms: Dictionary = m_p.get("last_stats") if m_p != null else {}
+		var mstg: Dictionary = ms.get("stages", {})
+		var all5_mtn := (
+			int(mstg.get("seedling", 0)) > 0
+			and int(mstg.get("sapling", 0)) > 0
+			and int(mstg.get("juvenile", 0)) > 0
+			and int(mstg.get("mature", 0)) > 0
+			and int(mstg.get("veteran", 0)) > 0
+		)
+		var stalker_zero_ok := (mb_id != "stalker-gate") or _count_visible_stalker_nodes(tb) == 0
+		var sky_mtn: Node3D = tb.get("sky")
+		var env_mtn: Environment = sky_mtn.get("env") if sky_mtn != null else null
+		var mtn_fog_ok := env_mtn == null or env_mtn.volumetric_fog_emission_energy == 0.0
+		ok("%s/%s builds Near/Mid/Far 3D cordilleran relief, dry-shore staging, 5-stage flora & 0 fog glow" % [mb_id, ms_id],
+			ok_mtn
+			and int(ms.get("mountain_near_boulders", 0)) >= 40
+			and int(ms.get("mountain_mid_massifs", 0)) >= 4
+			and int(ms.get("mountain_far_peaks", 0)) >= 7
+			and int(ms.get("compounds_placed", 0)) >= 2
+			and int(ms.get("caravan_rigs", 0)) >= 1
+			and all5_mtn
+			and stalker_zero_ok
+			and mtn_fog_ok,
+			"near=%d, mid=%d, far=%d, compounds=%d, caravans=%d, stages=%s" % [
+				int(ms.get("mountain_near_boulders", 0)), int(ms.get("mountain_mid_massifs", 0)),
+				int(ms.get("mountain_far_peaks", 0)), int(ms.get("compounds_placed", 0)),
+				int(ms.get("caravan_rigs", 0)), str(mstg)
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 22/22 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:

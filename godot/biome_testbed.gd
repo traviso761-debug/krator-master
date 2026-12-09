@@ -29,6 +29,7 @@ const LbStationLookScript := preload("res://labyrinth/lb_station_look.gd")
 const CtStationLookScript := preload("res://catch_twins_bowl/ct_station_look.gd")
 const TwStationLookScript := preload("res://catch_twins_bowl/tw_station_look.gd")
 const BcRegionLookScript := preload("res://catch_twins_bowl/bc_region_look.gd")
+const OhRegionLookScript := preload("res://oidong_highrift/oh_region_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -60,6 +61,7 @@ var lb_station_pass: Node3D = null
 var ct_station_pass: Node3D = null
 var tw_station_pass: Node3D = null
 var bc_region_pass: Node3D = null
+var oh_region_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -342,6 +344,10 @@ func _setup_passes() -> void:
 	bc_region_pass = BcRegionLookScript.new()
 	bc_region_pass.name = "BcRegionLookPass"
 	add_child(bc_region_pass)
+
+	oh_region_pass = OhRegionLookScript.new()
+	oh_region_pass.name = "OhRegionLookPass"
+	add_child(oh_region_pass)
 
 
 func _setup_ui() -> void:
@@ -646,6 +652,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = bc_cam["eye"]
 			tgt_v = bc_cam["target"]
 			used_curated = true
+	elif current_biome_id in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0":
+		var oh_cam := OhRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if oh_cam.has("eye") and oh_cam.has("target"):
+			eye_v = oh_cam["eye"]
+			tgt_v = oh_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -776,6 +788,16 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			bc_region_pass.call("clear_pass")
+	if oh_region_pass != null:
+		if current_biome_id in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0":
+			var ohst: Dictionary = oh_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("oh_region_look (%s/%s): dressed %d buckets, %d items, %d landmarks, %d shrines, %d trees, %d understory, %d fauna" % [
+				current_biome_id, current_station_id, int(ohst.get("buckets_dressed", 0)), int(ohst.get("items_dressed", 0)),
+				int(ohst.get("landmarks_built", 0)), int(ohst.get("shrines_placed", 0)), int(ohst.get("trees_placed", 0)),
+				int(ohst.get("understory_placed", 0)), int(ohst.get("fauna_total", 0))
+			])
+		else:
+			oh_region_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1167,12 +1189,28 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		return 13
 	if bid == "bowl-sedesert":
 		return 14
-	if bid in ["seouterwall", "stalker-gate"]:
+	if bid == "seouterwall":
+		if sid == "gatetarn":
+			return 5
+		if sid == "coppertarn":
+			return 8
+		if sid == "jadecrest":
+			return 16
 		return 15
+	if bid == "stalker-gate":
+		return 15
+	if bid == "oidong":
+		return 16
+	if bid == "highrift":
+		return 17
 	return 0
 
 
 func _cliff_tint_for_biome(bid: String) -> Vector3:
+	if bid == "oidong":
+		return Vector3(0.98, 0.98, 0.96) # pale Tibetan biotite-granite, jade-white marble & mossy clefts
+	if bid == "highrift":
+		return Vector3(0.96, 0.94, 0.96) # tilted redbeds, specular hematitic fault-mirror & epithermal amethyst/opal tuff
 	if bid == "godshearth":
 		return Vector3(1.00, 0.94, 0.88) # titanium-basalt scarps striped with blazing Pele's-Amber volcanic glass horizons
 	if bid == "godthrone":
@@ -1522,6 +1560,12 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.10, 0.30, 0.36, 0.82) # clear canyon-graben lake & Gowd Warra mineral water
 	elif bid == "twins":
 		mat.albedo_color = Color(0.16, 0.56, 0.58, 0.84) # mineralized turquoise hydrothermal & sinter pool water
+	elif bid == "oidong":
+		mat.albedo_color = Color(0.10, 0.36, 0.42, 0.84) # serene jade-mirror & giant-lotus Shangri-La lake water
+	elif bid == "highrift":
+		mat.albedo_color = Color(0.12, 0.48, 0.54, 0.85) # Silfra-clear & Lake Verdigris turquoise mineral water
+	elif bid in ["seouterwall", "stalker-gate"]:
+		mat.albedo_color = Color(0.10, 0.40, 0.46, 0.85) # mineral cirque tarn & Lake Vapora caldera water
 	elif bid in ["eastabyss", "bowl-sedesert", "catch"]:
 		mat.albedo_color = Color(0.14, 0.34, 0.36, 0.84)
 	else:
@@ -1925,6 +1969,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(TwStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
 		pois.append_array(BcRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	elif current_biome_id in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0":
+		pois.append_array(OhRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -2163,6 +2209,8 @@ func _apply_exported_flora_visibility() -> void:
 		tw_station_pass.visible = exported_flora_visible
 	if bc_region_pass != null and current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"]:
 		bc_region_pass.visible = exported_flora_visible
+	if oh_region_pass != null and current_biome_id in ["oidong", "highrift"]:
+		oh_region_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:

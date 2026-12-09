@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-09T06:39:50",
+  "generated": "2026-12-09T08:53:23",
   "biome_count": 22,
-  "station_count": 117,
+  "station_count": 119,
   "biomes": [
     {
       "id": "batteredisle",
@@ -5012,178 +5012,116 @@
       "name": "High Rift",
       "source": "biomes/highrift",
       "default_station": "valley",
-      "region_note": "Elevated axial rift valley: subalpine mirror tarns, geothermal sedge fens, obsidian coulees, tectonic gj\u00e1r, and conifer recruitment.",
+      "region_note": "Elevated axial rift relay (+2,580-4,200 m) descending westward toward Oidong: the 4-tier Opaline Cataract & steaming Caldron, Lake Verdigris beneath its specular Hematitic Fault-Mirror & Golden Rift Larch parkland, the +4,200 m Dorsal Wedge horst, Fire-and-Ice Andesite Coulee, and the 310 m Singing Gjar crystal fissures.",
       "sky_preset": {
-        "turbidity": 2.2,
+        "turbidity": 2.15,
         "mie": 0.006,
         "hour": 14.9,
-        "fog_density": 0.00015,
+        "fog_density": 0.00013,
         "grass_tint": [
-          0.34,
-          0.52,
+          0.38,
+          0.5,
           0.28
         ]
       },
       "stations": [
         {
-          "id": "valley",
-          "name": "High Rift Floor & Geothermal Fen",
-          "summary": "Axial graben meadow with warm spring streams, sedge tussocks, and multi-age montane conifers.",
-          "source_page": "biomes/highrift/dist/highrift.html",
-          "world_path": "res://data/biome-testbed/highrift/valley/world.json",
-          "far_terrain_path": "res://data/biome-testbed/highrift/valley/far_terrain.json",
+          "id": "coulee",
+          "name": "Fire-and-Ice Andesite Coulee & Brant-Fell Outburst Gill",
+          "summary": "Blocky +3,240 m aa-andesite lava lobes incised by Brant-Fell Gill's braided jokulhlaup cobble bars, laminated blue aufeis ice sheets, steaming hydrothermal vents, pioneer Rift Larch krummholz, and foraging takin.",
+          "source_page": "biomes/highrift/dist/highrift-coulee.html",
+          "world_path": "res://data/biome-testbed/highrift/coulee/world.json",
+          "far_terrain_path": "res://data/biome-testbed/highrift/coulee/far_terrain.json",
           "ready": true,
           "box": [
-            -8,
-            120,
-            472,
-            600
+            -620,
+            -180,
+            -20,
+            420
           ],
           "hero_view": {
-            "name": "Brant-Fell Gill's plume",
+            "name": "station_hero",
             "pos": [
-              380,
-              2599.73,
-              510
+              -217.8,
+              3265.9,
+              213
             ],
             "target": [
-              0,
-              2553.6,
-              120
+              -256,
+              3258.9,
+              184
             ],
-            "agl": 12,
+            "agl": 8.5,
             "wet": false
           },
           "views": [
             {
-              "name": "The pool's sinter shelf",
+              "name": "station_hero",
               "pos": [
-                370,
-                2583.63,
-                180
+                -217.8,
+                3265.9,
+                213
               ],
               "target": [
-                0,
-                2553.6,
-                120
+                -256,
+                3258.9,
+                184
               ],
-              "agl": 1.7,
+              "agl": 8.5,
               "wet": false
             },
             {
-              "name": "Brant-Fell Gill's plume",
+              "name": "A lobe's front",
               "pos": [
-                380,
-                2599.73,
-                510
+                -600,
+                3244.24,
+                -34
               ],
               "target": [
-                0,
-                2553.6,
-                120
+                -600,
+                3279.59,
+                -1100
               ],
-              "agl": 12,
+              "agl": 3,
               "wet": false
             }
           ],
-          "stand_mode": "open",
-          "tree_guild": "conifer",
-          "grass_density": 0.84,
-          "understory_density": 0.82,
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.3,
           "landform": "basalt",
           "stats": {
-            "items": 14,
-            "instances": 11183,
+            "items": 10,
+            "instances": 12082,
             "buckets": 0,
             "triangles": 0,
-            "materials": 18,
-            "textures": 7,
-            "records": 101,
-            "errors": 0
-          }
-        },
-        {
-          "id": "wedge",
-          "name": "Horst Wedge & Montane Conifers",
-          "summary": "Tilted fault-wedge ridge with active seedling-to-veteran spruce/pine stands and rocky outcrops.",
-          "source_page": "biomes/highrift/dist/highrift-wedge.html",
-          "world_path": "res://data/biome-testbed/highrift/wedge/world.json",
-          "far_terrain_path": "res://data/biome-testbed/highrift/wedge/far_terrain.json",
-          "ready": true,
-          "box": [
-            -1128,
-            -200,
-            -648,
-            280
-          ],
-          "hero_view": {
-            "name": "The crest",
-            "pos": [
-              -1100,
-              4216.9,
-              60
-            ],
-            "target": [
-              600,
-              4258.18,
-              0
-            ],
-            "agl": 6,
-            "wet": false
-          },
-          "views": [
-            {
-              "name": "The crest",
-              "pos": [
-                -1100,
-                4216.9,
-                60
-              ],
-              "target": [
-                600,
-                4258.18,
-                0
-              ],
-              "agl": 6,
-              "wet": false
-            }
-          ],
-          "stand_mode": "open",
-          "tree_guild": "conifer",
-          "grass_density": 0.72,
-          "understory_density": 0.78,
-          "landform": "breccia",
-          "stats": {
-            "items": 8,
-            "instances": 15790,
-            "buckets": 0,
-            "triangles": 0,
-            "materials": 7,
-            "textures": 5,
-            "records": 9,
+            "materials": 20,
+            "textures": 8,
+            "records": 10,
             "errors": 0
           }
         },
         {
           "id": "mirror",
-          "name": "Mirror Tarn & Subalpine Meadow",
-          "summary": "Glacial-tectonic mirror lake ringed by wildflower turf, boulders, and multi-stage subalpine conifers.",
+          "name": "Lake Verdigris, Hematitic Fault-Mirror & Rift Larch Parkland",
+          "summary": "North Mirror Graben (+2,880 m): specular steel-black Hematitic Fault-Mirror escarpment rising above turquoise Lake Verdigris, steaming shore sinter springs, 5-stage Golden Rift Larch parkland, cranes, and tufted musk-deer.",
           "source_page": "biomes/highrift/dist/highrift-mirror.html",
           "world_path": "res://data/biome-testbed/highrift/mirror/world.json",
           "far_terrain_path": "res://data/biome-testbed/highrift/mirror/far_terrain.json",
           "ready": true,
           "box": [
-            -424,
-            -504,
-            56,
-            -24
+            -516,
+            -220,
+            164,
+            460
           ],
           "hero_view": {
             "name": "The fault mirror over the lake",
             "pos": [
               -300,
-              2922.4,
-              -52
+              2899.66,
+              234.22
             ],
             "target": [
               0,
@@ -5198,8 +5136,8 @@
               "name": "The fault mirror over the lake",
               "pos": [
                 -300,
-                2922.4,
-                -52
+                2899.66,
+                234.22
               ],
               "target": [
                 0,
@@ -5212,127 +5150,205 @@
           ],
           "stand_mode": "open",
           "tree_guild": "conifer",
-          "grass_density": 0.9,
-          "understory_density": 0.84,
+          "grass_density": 0.64,
+          "understory_density": 0.68,
           "landform": "tor",
           "stats": {
-            "items": 5,
-            "instances": 1290,
+            "items": 17,
+            "instances": 15897,
             "buckets": 0,
             "triangles": 0,
             "materials": 18,
             "textures": 7,
-            "records": 5,
+            "records": 19,
             "errors": 0
           }
         },
         {
-          "id": "coulee",
-          "name": "Obsidian Coulee & Krummholz Edge",
-          "summary": "Blocky rhyolite-obsidian lava flow front colonized at its margins by stunted pines and alpine cushions.",
-          "source_page": "biomes/highrift/dist/highrift-coulee.html",
-          "world_path": "res://data/biome-testbed/highrift/coulee/world.json",
-          "far_terrain_path": "res://data/biome-testbed/highrift/coulee/far_terrain.json",
+          "id": "valley",
+          "name": "The Caldron & Four-Tier Opaline Cataract",
+          "summary": "Steaming +2,580 m hydrothermal Caldron Pool fed by Verdigris Beck's 4-tier Opaline Sinter Cataract, rimstone outlet steps, Opal Cane stands, Bead-Cap geyserite, and wading Shangri-La cranes.",
+          "source_page": "biomes/highrift/dist/highrift.html",
+          "world_path": "res://data/biome-testbed/highrift/valley/world.json",
+          "far_terrain_path": "res://data/biome-testbed/highrift/valley/far_terrain.json",
           "ready": true,
           "box": [
-            -568,
-            -104,
-            -88,
-            376
+            -180,
+            -316,
+            500,
+            364
           ],
           "hero_view": {
-            "name": "The Gill's channel",
+            "name": "station_hero",
             "pos": [
-              -540,
-              3269.3,
-              -4.95
+              82,
+              2588.5,
+              4
             ],
             "target": [
-              600,
-              3261.96,
-              358.78
+              120,
+              2582.2,
+              -40
             ],
-            "agl": 20,
+            "agl": 8.5,
             "wet": false
           },
           "views": [
             {
-              "name": "The Gill's channel",
+              "name": "station_hero",
               "pos": [
-                -540,
-                3269.3,
-                -4.95
+                82,
+                2588.5,
+                4
               ],
               "target": [
-                600,
-                3261.96,
-                358.78
+                120,
+                2582.2,
+                -40
               ],
-              "agl": 20,
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The pool's sinter shelf",
+              "pos": [
+                370,
+                2583.63,
+                180
+              ],
+              "target": [
+                0,
+                2553.6,
+                120
+              ],
+              "agl": 1.7,
               "wet": false
             }
           ],
-          "stand_mode": "sparse_margin",
-          "tree_guild": "subalpine_gnarled",
-          "grass_density": 0.46,
-          "understory_density": 0.64,
-          "landform": "basalt",
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.34,
+          "landform": "hydrothermal",
           "stats": {
-            "items": 10,
-            "instances": 8674,
+            "items": 15,
+            "instances": 25560,
             "buckets": 0,
             "triangles": 0,
-            "materials": 20,
-            "textures": 8,
-            "records": 10,
+            "materials": 18,
+            "textures": 7,
+            "records": 124,
+            "errors": 0,
+            "hazards": 1
+          }
+        },
+        {
+          "id": "wedge",
+          "name": "The Dorsal Wedge \u2014 +4,200 m Median Horst & Periglacial Tarn",
+          "summary": "Cold +4,200 m ET median horst crest dividing the Mirror Graben and Coulee: frost-riven granite-basalt tors, sorted stone polygons, snow-lotus cushions, frozen ridge tarn, pilgrim cairns, and Golden Cloud-Takin.",
+          "source_page": "biomes/highrift/dist/highrift-wedge.html",
+          "world_path": "res://data/biome-testbed/highrift/wedge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/highrift/wedge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -200,
+            -96,
+            440,
+            544
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              155,
+              4203.7,
+              398.2
+            ],
+            "target": [
+              184,
+              4199.5,
+              360
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                155,
+                4203.7,
+                398.2
+              ],
+              "target": [
+                184,
+                4199.5,
+                360
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The tarn",
+              "pos": [
+                278.2,
+                4197.29,
+                461.4
+              ],
+              "target": [
+                200,
+                4191.67,
+                420
+              ],
+              "agl": 1.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.26,
+          "landform": "tor",
+          "stats": {
+            "items": 8,
+            "instances": 31738,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 7,
+            "textures": 5,
+            "records": 11,
             "errors": 0
           }
         },
         {
           "id": "gjar",
-          "name": "Tectonic Gjar Fissure & Steam Bridge",
-          "summary": "Dilational basaltic rift fissure venting warm mist across mossy columnar walls and tussock rims.",
+          "name": "The Singing Gjar \u2014 310 m Master Fissure & Amethyst-Quartz Slots",
+          "summary": "Dilational +3,700 m axial rift chasm (310 m deep) and en-echelon singing crystal fissures lined with bladed-quartz aeolian combs, violet amethyst geode druzes, Silfra-clear floor pools, Wind-Harp Pipes, and Fellgang Vug Shrine.",
           "source_page": "biomes/highrift/dist/highrift-gjar.html",
           "world_path": "res://data/biome-testbed/highrift/gjar/world.json",
           "far_terrain_path": "res://data/biome-testbed/highrift/gjar/far_terrain.json",
           "ready": true,
           "box": [
-            -24,
-            -136,
-            456,
+            -160,
+            -296,
+            480,
             344
           ],
           "hero_view": {
-            "name": "The master gja",
+            "name": "In the gja",
             "pos": [
-              180.79,
-              3649.6,
-              -108
+              28.17,
+              3410.47,
+              -111.77
             ],
             "target": [
-              281.95,
-              3511.6,
-              855.78
+              163.17,
+              3442.37,
+              369.73
             ],
-            "agl": 25,
+            "agl": 3,
             "wet": false
           },
           "views": [
-            {
-              "name": "The master gja",
-              "pos": [
-                180.79,
-                3649.6,
-                -108
-              ],
-              "target": [
-                281.95,
-                3511.6,
-                855.78
-              ],
-              "agl": 25,
-              "wet": false
-            },
             {
               "name": "In the gja",
               "pos": [
@@ -5349,14 +5365,14 @@
               "wet": false
             }
           ],
-          "stand_mode": "sparse_margin",
-          "tree_guild": "subalpine_gnarled",
-          "grass_density": 0.52,
-          "understory_density": 0.62,
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.24,
           "landform": "basalt",
           "stats": {
             "items": 17,
-            "instances": 14652,
+            "instances": 26083,
             "buckets": 0,
             "triangles": 0,
             "materials": 21,
@@ -5677,24 +5693,146 @@
       "id": "oidong",
       "name": "Oidong",
       "source": "biomes/oidong",
-      "default_station": "valley",
-      "region_note": "Lush monsoon-sheltered river gorges, climax valley woods, bamboo spring terraces, and misty mountain passes.",
+      "default_station": "lotus-mirror",
+      "region_note": "Sacred Shangri-La stepped lake valley of the History Monks east of Xanadu (+1,890-5,050 m): four giant-lotus mirror pools below Longsong's Rock, haze-blossom & jade-bamboo shores, 300 m eastern headwall cataract, +4,330 m Cold Hearth thermal oasis, and +5,050 m Tibetan granite pilgrim passes.",
       "sky_preset": {
-        "turbidity": 2.7,
-        "mie": 0.009,
-        "hour": 14.7,
-        "fog_density": 0.00019,
+        "turbidity": 2.45,
+        "mie": 0.0075,
+        "hour": 14.8,
+        "fog_density": 0.00014,
         "grass_tint": [
           0.3,
-          0.56,
-          0.25
+          0.54,
+          0.26
         ]
       },
       "stations": [
         {
+          "id": "valley",
+          "name": "Eastern 300 m Headwall Cataract, Plunge Pool & Climax Moss Woods",
+          "summary": "Upper Oidong gorge head (+1,922-2,220 m) where High Rift waters plunge 300 m into the mist-drenched Plunge Pool: mossy giant evergreens, blossom & bamboo banks, Zen Granite Triad & Courier Relay Stele, eared pheasants, and red pandas.",
+          "source_page": "biomes/oidong/dist/oidong.html",
+          "world_path": "res://data/biome-testbed/oidong/valley/world.json",
+          "far_terrain_path": "res://data/biome-testbed/oidong/valley/far_terrain.json",
+          "ready": true,
+          "box": [
+            1580,
+            -236,
+            2180,
+            364
+          ],
+          "hero_view": {
+            "name": "Moss-ball trees",
+            "pos": [
+              1772.32,
+              1934.11,
+              102.88
+            ],
+            "target": [
+              1758.28,
+              1938.21,
+              110.55
+            ],
+            "agl": 2.57,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The moss garden",
+              "pos": [
+                1650,
+                1933.04,
+                100
+              ],
+              "target": [
+                1668.12,
+                1935.18,
+                53.4
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The marble grove",
+              "pos": [
+                1760.53,
+                1934.11,
+                123.23
+              ],
+              "target": [
+                1750.55,
+                1942.83,
+                103.63
+              ],
+              "agl": 2.7,
+              "wet": false
+            },
+            {
+              "name": "Chalice trees in the mist",
+              "pos": [
+                2164.77,
+                2237.46,
+                170.52
+              ],
+              "target": [
+                2199.05,
+                2246.33,
+                149.9
+              ],
+              "agl": 5.62,
+              "wet": false
+            },
+            {
+              "name": "Moss-ball trees",
+              "pos": [
+                1772.32,
+                1934.11,
+                102.88
+              ],
+              "target": [
+                1758.28,
+                1938.21,
+                110.55
+              ],
+              "agl": 2.57,
+              "wet": false
+            },
+            {
+              "name": "The headwall from the plunge pool",
+              "pos": [
+                1658,
+                1946.28,
+                -5.56
+              ],
+              "target": [
+                2080,
+                2380.98,
+                142.75
+              ],
+              "agl": 15,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.76,
+          "understory_density": 0.86,
+          "landform": "karst",
+          "stats": {
+            "items": 40,
+            "instances": 108624,
+            "buckets": 9,
+            "triangles": 1206184,
+            "materials": 49,
+            "textures": 41,
+            "records": 678,
+            "errors": 0
+          }
+        },
+        {
           "id": "passes",
-          "name": "High Oidong Cloud Passes & Conifers",
-          "summary": "Wind-swept mountain saddle with rich multi-age conifer recruitment, rhododendron scrub, and karst crags.",
+          "name": "High Oidong Pilgrim Saddle (+5,050 m), Mani Walls & Snow Lotuses",
+          "summary": "Wind-scoured +5,050 m Tibetan granite & white-marble pilgrim saddle on the high cordilleran divide: frost-riven granite tors, carved mani walls, saffron Chortens & catenary 5-color prayer-flag lines, glass-bract snow lotuses, and Golden Cloud-Takin.",
           "source_page": "biomes/oidong/dist/oidong-passes.html",
           "world_path": "res://data/biome-testbed/oidong/passes/world.json",
           "far_terrain_path": "res://data/biome-testbed/oidong/passes/far_terrain.json",
@@ -5752,11 +5890,11 @@
               "wet": false
             }
           ],
-          "stand_mode": "open",
-          "tree_guild": "conifer",
-          "grass_density": 0.76,
-          "understory_density": 0.84,
-          "landform": "karst",
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.24,
+          "landform": "tor",
           "stats": {
             "items": 5,
             "instances": 7785,
@@ -5769,116 +5907,86 @@
           }
         },
         {
-          "id": "valley",
-          "name": "Oidong River Valley & Climax Woods",
-          "summary": "Mature closed-canopy valley forest with tall veterans, shaded fern floor, and riverbank meadow swards.",
+          "id": "lotus-mirror",
+          "name": "Stepped Mirror & Giant-Lotus Pools below Longsong's Rock",
+          "summary": "Mid-valley Lotus Pool (+1,909 m) and raked pale-gravel shore beneath the 62 m granite cliff knoll of Longsong's Rock: blooming giant lotus pads, pink haze-blossom cherry & jade bamboo groves, whitewashed Chortens with prayer flags, red pandas, Shangri-La cranes, and tufted musk-deer.",
           "source_page": "biomes/oidong/dist/oidong.html",
-          "world_path": "res://data/biome-testbed/oidong/valley/world.json",
-          "far_terrain_path": "res://data/biome-testbed/oidong/valley/far_terrain.json",
+          "world_path": "res://data/biome-testbed/oidong/lotus-mirror/world.json",
+          "far_terrain_path": "res://data/biome-testbed/oidong/lotus-mirror/far_terrain.json",
           "ready": true,
           "box": [
-            1576,
-            -192,
-            2056,
-            288
+            92,
+            -308,
+            772,
+            372
           ],
           "hero_view": {
-            "name": "The headwall from the plunge pool",
+            "name": "Giant lotuses",
             "pos": [
-              1658,
-              1945.28,
-              -5.56
+              344.7,
+              1919.17,
+              94.86
             ],
             "target": [
-              2080,
-              2380.98,
-              142.75
+              357.65,
+              1917.97,
+              77.08
             ],
-            "agl": 14,
-            "wet": false
+            "agl": 5.05,
+            "wet": true
           },
           "views": [
             {
-              "name": "The moss garden",
+              "name": "Giant lotuses",
               "pos": [
-                1650,
-                1933.04,
-                100
+                344.7,
+                1919.17,
+                94.86
               ],
               "target": [
-                1668.12,
-                1935.18,
-                53.4
+                357.65,
+                1917.97,
+                77.08
               ],
-              "agl": 2,
-              "wet": false
+              "agl": 5.05,
+              "wet": true
             },
             {
-              "name": "The marble grove",
+              "name": "The lotus pool from the rock",
               "pos": [
-                1760.53,
-                1934.11,
-                123.23
+                570,
+                1986.32,
+                -138.1
               ],
               "target": [
-                1750.55,
-                1942.83,
-                103.63
+                350,
+                1915.62,
+                155.29
               ],
-              "agl": 2.7,
-              "wet": false
-            },
-            {
-              "name": "Moss-ball trees",
-              "pos": [
-                1772.32,
-                1934.11,
-                102.88
-              ],
-              "target": [
-                1758.28,
-                1938.21,
-                110.55
-              ],
-              "agl": 2.57,
-              "wet": false
-            },
-            {
-              "name": "The headwall from the plunge pool",
-              "pos": [
-                1658,
-                1945.28,
-                -5.56
-              ],
-              "target": [
-                2080,
-                2380.98,
-                142.75
-              ],
-              "agl": 14,
+              "agl": 5,
               "wet": false
             }
           ],
-          "stand_mode": "climax",
+          "stand_mode": "open",
           "tree_guild": "broadleaf",
-          "grass_density": 0.94,
-          "understory_density": 0.95,
+          "grass_density": 0.68,
+          "understory_density": 0.78,
           "landform": "karst",
           "stats": {
-            "items": 40,
-            "instances": 86997,
-            "buckets": 9,
-            "triangles": 927881,
+            "items": 50,
+            "instances": 83457,
+            "buckets": 10,
+            "triangles": 634010,
             "materials": 49,
             "textures": 41,
-            "records": 500,
+            "records": 513,
             "errors": 0
           }
         },
         {
           "id": "hearths",
-          "name": "Valley Hearth Springs & Bamboo Terraces",
-          "summary": "Warm travertine spring terraces framed by bamboo clumps, lush grass glades, and multi-stage trees.",
+          "name": "The Cold Hearths \u2014 +4,330 m Boiling Sinter Disc & Thermal Oasis",
+          "summary": "Isolated +4,330 m geothermal vent disc in the high cold desert: 96 degC steaming sapphire-turquoise spring, scalloped white geyserite rimstone apron, concentric thermal hearth-spindle & sedge rings, pilgrim prayer wheel shrine, yaks, and wading Shangri-La cranes.",
           "source_page": "biomes/oidong/dist/oidong-hearths.html",
           "world_path": "res://data/biome-testbed/oidong/hearths/world.json",
           "far_terrain_path": "res://data/biome-testbed/oidong/hearths/far_terrain.json",
@@ -5966,10 +6074,10 @@
               "wet": false
             }
           ],
-          "stand_mode": "open",
-          "tree_guild": "broadleaf",
-          "grass_density": 0.88,
-          "understory_density": 0.92,
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.28,
           "landform": "hydrothermal",
           "stats": {
             "items": 13,
@@ -7106,12 +7214,12 @@
       "name": "SE Outer Wall",
       "source": "biomes/seouterwall",
       "default_station": "gatetarn",
-      "region_note": "Crystalline ring-fault rampart bounding the south-east crater rim: mineral cirque tarns, slickenside mirror scarps, and cloud scrub.",
+      "region_note": "Crystalline ring-fault cordillera (+3,590-5,200 m) dividing the Bowl and the Catch: the Godsgate & Bab al-Hawa Vent-Shaft, five Highland Tarn Oases (Gate-Bell, Amber-Sinter, Mirror-Slump, Jade-Karst Polje, Copper-Vein), and rime-swept megabreccia ramparts.",
       "sky_preset": {
-        "turbidity": 2.5,
-        "mie": 0.008,
-        "hour": 15.2,
-        "fog_density": 0.00016,
+        "turbidity": 2.35,
+        "mie": 0.007,
+        "hour": 15.15,
+        "fog_density": 0.00013,
         "grass_tint": [
           0.44,
           0.52,
@@ -7120,33 +7228,95 @@
       },
       "stations": [
         {
+          "id": "gatetarn",
+          "name": "Oasis 1: Tarn of the Gate-Bell & Titanium-Basalt Cirque",
+          "summary": "Glacial cirque tarn (+3,680 m) dammed by black basalt till beneath a 140 m bowed titanium-basalt & orange palagonite headwall, Gate-Bell waterfall & meltwater brook, feather-grass steppe, and leeward larch stands.",
+          "source_page": "biomes/seouterwall/dist/seouterwall-gatetarn.html",
+          "world_path": "res://data/biome-testbed/seouterwall/gatetarn/world.json",
+          "far_terrain_path": "res://data/biome-testbed/seouterwall/gatetarn/far_terrain.json",
+          "ready": true,
+          "box": [
+            -680,
+            -640,
+            -40,
+            0
+          ],
+          "hero_view": {
+            "name": "The tarn from its north-east shore",
+            "pos": [
+              -300,
+              3.74,
+              -250
+            ],
+            "target": [
+              -3500,
+              -31.5,
+              2500
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The tarn from its north-east shore",
+              "pos": [
+                -300,
+                3.74,
+                -250
+              ],
+              "target": [
+                -3500,
+                -31.5,
+                2500
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.58,
+          "understory_density": 0.7,
+          "landform": "basalt",
+          "stats": {
+            "items": 27,
+            "instances": 131396,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 39,
+            "textures": 30,
+            "records": 81,
+            "errors": 0
+          }
+        },
+        {
           "id": "ambertarn",
-          "name": "Amber Tarn & Peat Sedge Hollow",
-          "summary": "Tannin-tinted mountain tarn with golden sedge tussocks, heath shrubs, and gnarled treeline cohorts.",
+          "name": "Oasis 2: Amber-Sinter Tarn & Steaming Rimstone Steps",
+          "summary": "Geothermal cordilleran tarn (+3,940 m) fed by 92 degC amber and ochre fault springs spilling west down 12 scalloped opaline-iron rimstone terraces, rim-form Hearth trees, puya rosettes, and caravan halt.",
           "source_page": "biomes/seouterwall/dist/seouterwall-ambertarn.html",
           "world_path": "res://data/biome-testbed/seouterwall/ambertarn/world.json",
           "far_terrain_path": "res://data/biome-testbed/seouterwall/ambertarn/far_terrain.json",
           "ready": true,
           "box": [
-            88,
-            -568,
-            568,
-            -88
+            -200,
+            -600,
+            440,
+            40
           ],
           "hero_view": {
-            "name": "The amber spring",
+            "name": "Down the sinter terraces to the tarn",
             "pos": [
-              340,
-              5.99,
-              -320
+              200,
+              5.56,
+              -330
             ],
             "target": [
-              300,
-              0.26,
-              -350
+              -1000,
+              -0.01,
+              -140
             ],
-            "agl": 4,
-            "wet": false
+            "agl": 3.76,
+            "wet": true
           },
           "views": [
             {
@@ -7178,206 +7348,67 @@
               ],
               "agl": 3.76,
               "wet": true
-            },
-            {
-              "name": "Hearth trees on the warm ground",
-              "pos": [
-                520,
-                6.08,
-                -200
-              ],
-              "target": [
-                320,
-                6.39,
-                -80
-              ],
-              "agl": 3,
-              "wet": false
             }
           ],
           "stand_mode": "open",
           "tree_guild": "subalpine_gnarled",
-          "grass_density": 0.58,
-          "understory_density": 0.7,
-          "landform": "tor",
+          "grass_density": 0.46,
+          "understory_density": 0.62,
+          "landform": "hydrothermal",
           "stats": {
-            "items": 33,
-            "instances": 54019,
+            "items": 32,
+            "instances": 58095,
             "buckets": 0,
             "triangles": 0,
             "materials": 31,
             "textures": 18,
-            "records": 1260,
+            "records": 1668,
             "errors": 1
-          }
-        },
-        {
-          "id": "coppertarn",
-          "name": "Copper Tarn & Mineral Cirque",
-          "summary": "Mineral-green cirque tarn below copper-bearing fault breccia cliffs with sparse sheltered scrub.",
-          "source_page": "biomes/seouterwall/dist/seouterwall-coppertarn.html",
-          "world_path": "res://data/biome-testbed/seouterwall/coppertarn/world.json",
-          "far_terrain_path": "res://data/biome-testbed/seouterwall/coppertarn/far_terrain.json",
-          "ready": true,
-          "box": [
-            4632,
-            328,
-            5112,
-            808
-          ],
-          "hero_view": {
-            "name": "East to the Stalker Range",
-            "pos": [
-              4660,
-              153.4,
-              356
-            ],
-            "target": [
-              12000,
-              4614.79,
-              1500
-            ],
-            "agl": 10,
-            "wet": false
-          },
-          "views": [
-            {
-              "name": "East to the Stalker Range",
-              "pos": [
-                4660,
-                153.4,
-                356
-              ],
-              "target": [
-                12000,
-                4614.79,
-                1500
-              ],
-              "agl": 10,
-              "wet": false
-            }
-          ],
-          "stand_mode": "sparse_margin",
-          "tree_guild": "subalpine_gnarled",
-          "grass_density": 0.3,
-          "understory_density": 0.54,
-          "landform": "breccia",
-          "stats": {
-            "items": 0,
-            "instances": 0,
-            "buckets": 0,
-            "triangles": 0,
-            "materials": 38,
-            "textures": 30,
-            "records": 0,
-            "errors": 1
-          }
-        },
-        {
-          "id": "gatetarn",
-          "name": "Gate Tarn & Montane Woodland",
-          "summary": "Sheltered fault-bench tarn supporting full multi-stage conifer recruitment and montane grass glades.",
-          "source_page": "biomes/seouterwall/dist/seouterwall-gatetarn.html",
-          "world_path": "res://data/biome-testbed/seouterwall/gatetarn/world.json",
-          "far_terrain_path": "res://data/biome-testbed/seouterwall/gatetarn/far_terrain.json",
-          "ready": true,
-          "box": [
-            -1752,
-            552,
-            -1272,
-            1032
-          ],
-          "hero_view": {
-            "name": "The tarn from its north-east shore",
-            "pos": [
-              -1300,
-              -10.9,
-              580
-            ],
-            "target": [
-              -3500,
-              -31.5,
-              2500
-            ],
-            "agl": 4,
-            "wet": false
-          },
-          "views": [
-            {
-              "name": "The tarn from its north-east shore",
-              "pos": [
-                -1300,
-                -10.9,
-                580
-              ],
-              "target": [
-                -3500,
-                -31.5,
-                2500
-              ],
-              "agl": 4,
-              "wet": false
-            }
-          ],
-          "stand_mode": "open",
-          "tree_guild": "conifer",
-          "grass_density": 0.64,
-          "understory_density": 0.76,
-          "landform": "tor",
-          "stats": {
-            "items": 0,
-            "instances": 0,
-            "buckets": 0,
-            "triangles": 0,
-            "materials": 39,
-            "textures": 30,
-            "records": 0,
-            "errors": 0
           }
         },
         {
           "id": "mirrorscarp",
-          "name": "Mirror Scarp & Fault Ledges",
-          "summary": "Polished silica-slickenside fault mirror wall with narrow rock-bench xerophytes and stunted pines.",
+          "name": "Oasis 3: Mirror-Slump Tarn & 150 m Pseudotachylite Fault-Mirror",
+          "summary": "Back-tilted slump-trench tarn (+4,120 m) beneath a 150 m uphill-facing fault mirror of polished black friction-melt pseudotachylite glass throwing noon light onto sunny puya talus, spall heaps, and willow strand.",
           "source_page": "biomes/seouterwall/dist/seouterwall-mirrorscarp.html",
           "world_path": "res://data/biome-testbed/seouterwall/mirrorscarp/world.json",
           "far_terrain_path": "res://data/biome-testbed/seouterwall/mirrorscarp/far_terrain.json",
           "ready": true,
           "box": [
-            144,
-            496,
-            624,
-            976
+            -220,
+            140,
+            460,
+            820
           ],
           "hero_view": {
-            "name": "Along the mirror's foot",
+            "name": "station_hero",
             "pos": [
-              596,
-              8.8,
-              700
+              118.2,
+              10.4,
+              653
             ],
             "target": [
-              -1600,
-              26.66,
-              800
+              80,
+              3.7,
+              624
             ],
-            "agl": 6,
+            "agl": 8.5,
             "wet": false
           },
           "views": [
             {
-              "name": "Along the mirror's foot",
+              "name": "station_hero",
               "pos": [
-                596,
-                8.8,
-                700
+                118.2,
+                10.4,
+                653
               ],
               "target": [
-                -1600,
-                26.66,
-                800
+                80,
+                3.7,
+                624
               ],
-              "agl": 6,
+              "agl": 8.5,
               "wet": false
             }
           ],
@@ -7387,21 +7418,160 @@
           "understory_density": 0.48,
           "landform": "breccia",
           "stats": {
-            "items": 17,
-            "instances": 40853,
-            "buckets": 1,
-            "triangles": 588,
+            "items": 26,
+            "instances": 103734,
+            "buckets": 0,
+            "triangles": 0,
             "materials": 26,
             "textures": 20,
-            "records": 39,
+            "records": 66,
+            "errors": 0
+          }
+        },
+        {
+          "id": "jadecrest",
+          "name": "Oasis 4: Jade-Karst Polje, Limestone Cliffs & Resurgence Cave",
+          "summary": "Sunken +4,380 m ET reef-limestone karst amphitheatre rafted into the crater rim: fluted 110 m pale karst cliffs, +9 degC cave resurgence brook, milky-emerald Jade Tarn, felsenmeer limestone blocks, and hardy alpine cushions.",
+          "source_page": "biomes/seouterwall/dist/seouterwall-jadecrest.html",
+          "world_path": "res://data/biome-testbed/seouterwall/jadecrest/world.json",
+          "far_terrain_path": "res://data/biome-testbed/seouterwall/jadecrest/far_terrain.json",
+          "ready": true,
+          "box": [
+            -356,
+            -756,
+            324,
+            -76
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -150,
+              8.5,
+              -316
+            ],
+            "target": [
+              -112,
+              2.2,
+              -360
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -150,
+                8.5,
+                -316
+              ],
+              "target": [
+                -112,
+                2.2,
+                -360
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The polje's limestone cliffs",
+              "pos": [
+                -300,
+                4.38,
+                -700
+              ],
+              "target": [
+                -800,
+                175.66,
+                -1800
+              ],
+              "agl": 4.38,
+              "wet": true
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.34,
+          "landform": "karst",
+          "stats": {
+            "items": 12,
+            "instances": 420,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 37,
+            "textures": 30,
+            "records": 13,
+            "errors": 0
+          }
+        },
+        {
+          "id": "coppertarn",
+          "name": "Oasis 5: Copper-Vein Tarn & Malachite Skarn Waterfall",
+          "summary": "Peacock-blue mineral cirque tarn (+3,820 m, headwaters of Waita Guli) beneath a 150 m megabreccia headwall veined with malachite, azurite, and chalcopyrite, verdigris waterfall, terminal moraine dam, and stone-pine krummholz.",
+          "source_page": "biomes/seouterwall/dist/seouterwall-coppertarn.html",
+          "world_path": "res://data/biome-testbed/seouterwall/coppertarn/world.json",
+          "far_terrain_path": "res://data/biome-testbed/seouterwall/coppertarn/far_terrain.json",
+          "ready": true,
+          "box": [
+            -396,
+            -660,
+            284,
+            20
+          ],
+          "hero_view": {
+            "name": "The peacock tarn from its shore",
+            "pos": [
+              -300,
+              2.7,
+              -250
+            ],
+            "target": [
+              -4500,
+              -15.79,
+              600
+            ],
+            "agl": 2.7,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The peacock tarn from its shore",
+              "pos": [
+                -300,
+                2.7,
+                -250
+              ],
+              "target": [
+                -4500,
+                -15.79,
+                600
+              ],
+              "agl": 2.7,
+              "wet": true
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.32,
+          "understory_density": 0.5,
+          "landform": "breccia",
+          "stats": {
+            "items": 20,
+            "instances": 8212,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 38,
+            "textures": 30,
+            "records": 26,
             "errors": 0,
             "hazards": 1
           }
         },
         {
           "id": "crest",
-          "name": "Outer Wall Escarpment & Cloud Scrub",
-          "summary": "Main SE Outer Wall divide where mist-fed shrubs, bunchgrass, and wind-sculpted trees cling to ledges.",
+          "name": "SE Outer Wall High Divide, Rime Crags & Cloud Scrub",
+          "summary": "Main SE Outer Wall cordilleran crest (+4,450 m) where rime-feathered megabreccia buttresses, scree chutes, wind-flagged krummholz, and bunchgrass ledges command the divide.",
           "source_page": "biomes/seouterwall/dist/seouterwall.html",
           "world_path": "res://data/biome-testbed/seouterwall/crest/world.json",
           "far_terrain_path": "res://data/biome-testbed/seouterwall/crest/far_terrain.json",
@@ -7444,10 +7614,10 @@
               "wet": false
             }
           ],
-          "stand_mode": "open",
+          "stand_mode": "sparse_margin",
           "tree_guild": "subalpine_gnarled",
-          "grass_density": 0.48,
-          "understory_density": 0.68,
+          "grass_density": 0.36,
+          "understory_density": 0.56,
           "landform": "breccia",
           "stats": {
             "items": 10,
@@ -7576,7 +7746,7 @@
             "name": "Lake Vapora Sinter Shore",
             "pos": [
               -148.0,
-              1925.3,
+              1925.5,
               74.0
             ],
             "target": [
@@ -7592,7 +7762,7 @@
               "name": "Lake Vapora Sinter Shore",
               "pos": [
                 -148.0,
-                1925.3,
+                1925.5,
                 74.0
               ],
               "target": [
@@ -7607,7 +7777,7 @@
               "name": "East Caldera Grove",
               "pos": [
                 136.0,
-                1925.4,
+                1925.6,
                 -82.0
               ],
               "target": [
@@ -7644,7 +7814,7 @@
             "name": "Gate Tarn & Stalker Rampart",
             "pos": [
               -54.0,
-              2479.6,
+              2478.4,
               72.0
             ],
             "target": [
@@ -7660,7 +7830,7 @@
               "name": "Gate Tarn & Stalker Rampart",
               "pos": [
                 -54.0,
-                2479.6,
+                2478.4,
                 72.0
               ],
               "target": [
@@ -7675,12 +7845,12 @@
               "name": "North Col Crest",
               "pos": [
                 92.0,
-                2473.5,
+                2471.9,
                 -68.0
               ],
               "target": [
                 -20.0,
-                2464.9,
+                2464.8,
                 24.0
               ],
               "agl": 8.5,
@@ -7712,7 +7882,7 @@
             "name": "Four-Way Pass & Spring Tarn",
             "pos": [
               -84.0,
-              1529.3,
+              1529.2,
               58.0
             ],
             "target": [
@@ -7728,7 +7898,7 @@
               "name": "Four-Way Pass & Spring Tarn",
               "pos": [
                 -84.0,
-                1529.3,
+                1529.2,
                 58.0
               ],
               "target": [
@@ -7748,7 +7918,7 @@
               ],
               "target": [
                 -12.0,
-                1522.4,
+                1522.3,
                 10.0
               ],
               "agl": 8.5,

@@ -3,17 +3,17 @@
   "station": "gatetarn",
   "page": "biomes/seouterwall/dist/seouterwall-gatetarn.html",
   "box": [
-    -1752,
-    552,
-    -1272,
-    1032
+    -680,
+    -640,
+    -40,
+    0
   ],
   "hero_view": {
     "name": "The tarn from its north-east shore",
     "pos": [
-      -1300,
-      -10.9,
-      580
+      -300,
+      3.74,
+      -250
     ],
     "target": [
       -3500,
@@ -27,9 +27,9 @@
     {
       "name": "The tarn from its north-east shore",
       "pos": [
-        -1300,
-        -10.9,
-        580
+        -300,
+        3.74,
+        -250
       ],
       "target": [
         -3500,
@@ -41,13 +41,13 @@
     }
   ],
   "stats": {
-    "items": 0,
-    "instances": 0,
+    "items": 27,
+    "instances": 131396,
     "buckets": 0,
     "triangles": 0,
     "materials": 39,
     "textures": 30,
-    "records": 0,
+    "records": 81,
     "errors": 0
   },
   "page_errors": [],
