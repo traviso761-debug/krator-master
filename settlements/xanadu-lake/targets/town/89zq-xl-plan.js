@@ -21,8 +21,11 @@
 //   frontage, courts the blocks between the rows and the stairs, each in its quarter (the spec's), filled by core/city's
 //                    frontage-courts from the quarter's pools; then each quarter kept to its share of the tune's households,
 //                    the farthest from the landing let go first
-const xlDims=(key,v)=>{const D=(typeof VERN!=='undefined'&&VERN.defs&&VERN.defs[key])||(typeof XL_KIT_DIMS!=='undefined'&&XL_KIT_DIMS[key]);
- return D?{key,v:v==null?0:v,w:D.w,d:D.d,h:D.h==null?8:D.h}:null;};
+const xlDims=(key,v)=>{const D=XL.MOD_DIMS[key]||(typeof VERN!=='undefined'&&VERN.defs&&VERN.defs[key])||(typeof XL_KIT_DIMS!=='undefined'&&XL_KIT_DIMS[key]);
+ /* a variant past the def's count (works spread i%3 over a two-variant def) is the def's v mod its count: the page draws, and Godot's
+    pack holds, only the def's own variants */
+ const nv=D?(D.nv==null?(D.variants==null?0:D.variants):D.nv):0;v=v==null?0:v;if(nv>0)v=v%nv;
+ return D?{key,v,w:D.w,d:D.d,h:D.h==null?8:D.h}:null;};
 XL.SEED=20261122;
 XL.DENSITY=1/1100;   /* houses a square metre of a block's free ground (Romāntik-Kāzam's blocks hold about one a 900-1,000 m2) */
 XL.MARGIN=1.4;      /* a quarter takes blocks until their room holds its share x this */
@@ -37,10 +40,24 @@ function xlWealth(S){const W=S.wealth,out={},rest=[W[0],W[1],W[2]];let rs=0;
 // middling are the shop-houses (the Turkish shops, the Palopó shop-house: a household over each)
 XL.HOUSES={poor:['xa_poor_a','xa_poor_b','xa_poor_c'],middle:['xa_mid_a','xa_mid_b','xa_mid_c','xa_house_turk_a'],rich:['xa_rich_a','xa_rich_b','xa_rich_c','xa_house_turk_b'],
  andean:{poor:'xa_andean_poor',middle:'xa_andean_mid',rich:'xa_andean_rich'},shops:['xa_shops','xa_shop_turk_a','xa_shop_turk_b']};
-XL.CLASS=(()=>{const C={};for(const w of['poor','middle','rich']){for(const k of XL.HOUSES[w])C[k]=w;C[XL.HOUSES.andean[w]]=w;}for(const k of XL.HOUSES.shops)C[k]='middle';return C;})();
-function xlPools(S){const W=xlWealth(S),a=S.andean,P={};
+/* the modular houses (PLAN-MODULAR-CITIES.md MC3, section 2.2: the lake towns built small). Each wealth's modular def takes
+   1 - XL.FIXED of the wealth's share in a quarter's pool, the fixed houses above the rest (the owner, 2026-12-07: 25 % fixed).
+   core/city's pool draw makes the fixed-or-modular choice here, not XMODCITY.lotPick's lot-seed draw: a fixed house is drawn on
+   a lot sized for it (the fixed defs are 14-32 m, the modular lots 10-22 m), so the choice has to come before the lot is cut.
+   A modular lot's house is then its lot's (XMODCITY.lotPick on the lot id: the menu entry v, the trade, the frame).
+   The lot boxes: the poor's small 10 x 10 lot (every lake poor house), the middle's 16 and the rich's 22 */
+XL.FIXED=.25;
+XL.MOD={poor:'xa_mod_poor',middle:'xa_mod_middle',rich:'xa_mod_rich'};
+XL.MOD_DIMS={xa_mod_poor:{w:10,d:10,h:9},xa_mod_middle:{w:16,d:16,h:13},xa_mod_rich:{w:22,d:22,h:17}};
+/* the share of a town's poor and middling houses that keep its trade's yard (the rest are labourers, boatmen and shops) */
+XL.TRADE_SHARE=.5;
+/* the poor modular weight's factor: the small 10 m lot fits gaps a middling house does not, so frontage-courts draws more of them\n   than their share; this brings the towns' poor back to the spec's (test-xl-towns.js, within .12) */
+XL.POOR_W=.6;
+XL.CLASS=(()=>{const C={};for(const w of['poor','middle','rich']){for(const k of XL.HOUSES[w])C[k]=w;C[XL.HOUSES.andean[w]]=w;C[XL.MOD[w]]=w;}for(const k of XL.HOUSES.shops)C[k]='middle';return C;})();
+function xlPools(S){const W=xlWealth(S),a=S.andean,P={},F=XL.FIXED;
  for(const q of S.quarters){const w=W[q.id],pool=[];['poor','middle','rich'].forEach((c,i)=>{const share=w[i];if(!(share>0))return;const K=XL.HOUSES[c];
-   K.forEach(k=>pool.push([k,share*(1-a)/K.length]));pool.push([XL.HOUSES.andean[c],share*a]);});
+   pool.push([XL.MOD[c],share*(1-F)*(c==='poor'?XL.POOR_W:1)]);
+   K.forEach(k=>pool.push([k,share*F*(1-a)/K.length]));pool.push([XL.HOUSES.andean[c],share*F*a]);});
   if(q.role==='market')XL.HOUSES.shops.forEach(k=>pool.push([k,.12]));
   P[q.id]=pool.map(([k,v])=>[k,+v.toFixed(4)]);}
  return P;}
@@ -114,7 +131,7 @@ function xlCivicSpec(key){const S=XL.SPECS[key],G=xlGeo(key),L=S.layout,out=[],R
  if(has('xa_bridge')&&G.stream)out.push(['xa_bridge',xlStreamXd(G,R),R,Math.PI/2,XL.WHY.xa_bridge,0]);
  return out;}
 function xlPlaceCivic(key,C,L,list){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),out=[];
- for(let [k,x,dd,ry,why,v0,swing,inBlock] of list){const v=v0|0,D=xlDims(k,v);if(!D){out.push({key:k,err:'no def'});continue;}
+ for(let [k,x,dd,ry,why,v0,swing,inBlock] of list){const D=xlDims(k,v0|0),v=D?D.v:v0|0;if(!D){out.push({key:k,err:'no def'});continue;}
   /* every piece turned to the shore's line across its own width and 10 m either side (at most 20 degrees; its front to the
      lake), so on a curving or jagged shore no corner reaches across the shore road or a contour row; its x kept */
   if(dd&&typeof dd==='object'){const q=L.P(x,dd.z),r=dd.ry+ry,u=[Math.cos(r),-Math.sin(r)],o=K.obb(q,u,D.w/2,D.d/2);   /* a fitted beach piece (xlBeachFit) */
@@ -219,14 +236,26 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const mkC=mkP?xlPolyC(mkP):null,clash=(c,D)=>{const SLx=k.SL,o={c,u:[1,0],v:[0,1],hw:D.w/2+3,hd:D.d/2+3};
      if(mkC&&Math.abs(c[0]+L.o[0]-mkC[0])<mk.w/2+D.w/2+3&&Math.abs(c[1]+L.o[1]-mkC[1])<mk.d/2+D.d/2+3)return true;
      return T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0);};
-   const host=(wk,qid,a,why,v)=>{const D=xlDims(wk,v|0);if(!D)return false;
-    for(const q2 of [qid,rest&&rest.id]){if(!q2)continue;const cand=blocks.filter(b=>b.quarter===q2&&!b.host&&!b.bench).sort((u,w)=>far(u,a)-far(w,a)||u.i-w.i||u.j-w.j);
+   /* deep: only a block whose rows stand far enough apart for the piece's depth (its insets and 4 m): the Orders' temples */
+   const host=(wk,qid,a,why,v,deep)=>{const D=xlDims(wk,v|0);if(!D)return false;const fits=b=>!deep||(b.j<rows.length-1&&rows[b.j+1]-rows[b.j]-9-4>=D.d);
+    /* its quarter's blocks, the rest quarter's, then any slope block (MC3: the small houses moved the re-runs' margins, and
+       Dānsing-Rāk's rest quarter came out with fewer blocks than its eight slope works) */
+    for(const q2 of [qid,rest&&rest.id,'*']){if(!q2)continue;const cand=blocks.filter(b=>(q2==='*'?b.quarter&&b.quarter!==qid&&(!rest||b.quarter!==rest.id):b.quarter===q2)&&!b.host&&!b.bench&&fits(b)).sort((u,w)=>far(u,a)-far(w,a)||u.i-w.i||u.j-w.j);
      for(const b of cand){const c=L.P(b.at[0],xlShoreZ(key,b.at[0])-b.at[1]);if(clash(c,D))continue;   /* at the block's own middle: its x, its mid-depth */
       const lot=xlPlaceCivic(key,C,L,[[wk,b.at[0],b.at[1],0,why,v|0,false,true]])[0];if(lot&&lot.bo){b.host={c:lot.bo.c,u:lot.bo.u,hw:lot.bo.hw,hd:lot.bo.hd};T.civic.push(lot);return true;}}}
     return false;};
    const streamQ=S.quarters.find(q=>q.at==='stream'&&q.role==='industry')||S.quarters.find(q=>q.at==='stream');
    for(const l of S.landmarks)if((l.at==='slope'||l.at==='stream')&&l.key!=='xa_shops'){if(l.key==='xa_river_span'&&!G.stream)continue;   /* a bridge wants the town's stream */
     const q=S.quarters.find(q=>q.id===l.q)||(l.at==='stream'?streamQ:null)||rest;if(q)host(l.key,q.id,anchor(q),XL.WHY[l.key]||'a landmark',0);}
+   /* the lake's temple of an Order, when this town holds one (XL.temple): a civic lot in the temple's quarter (else the rest),
+      hosted before the works; its Order, seed and id ride on the lot to the record (o.order, o.seed, o.id) */
+   /* a temple tier deeper than the town's deepest slope block (its rows' gap less the blocks' insets and 4 m) takes the chapel's\n      plan instead (the lake towns built small, the owner 2026-12-07: Phīsh-Mārkiṭ's 57 m temple reached its upper street) */
+   {const E=XL.temple(key);let tk=E&&XL.TEMPLE_KEY[E.tier];const gapR=Math.max(0,...rows.slice(1).map((r,i)=>r-rows[i]))-9-4;
+    if(tk&&xlDims(tk,0)&&xlDims(tk,0).d>gapR){tk=XL.TEMPLE_KEY.chapel;T.templeTier='chapel';}
+    if(tk&&xlDims(tk,0)){const q=S.quarters.find(q=>q.role==='civic')||rest;
+     const placed=q&&(host(tk,q.id,anchor(q),'the lake\'s temple of the '+E.order+' Order',0,true)||(tk!==XL.TEMPLE_KEY.chapel&&(tk=XL.TEMPLE_KEY.chapel,T.templeTier='chapel',host(tk,q.id,anchor(q),'the lake\'s temple of the '+E.order+' Order',0,true))));
+     if(placed){const lot=T.civic[T.civic.length-1];lot.order=E.order;lot.tseed=E.seed;lot.tid=E.id;}
+     else T.templeMissed=E.id;}}
    S.works.filter(w=>w.at==='slope'||w.at==='stream').forEach(w=>{const q=w.at==='stream'&&streamQ?streamQ:rest;for(let i=0;i<w.n;i++)if(q)host(w.key,q.id,[main,R0+80],XL.WHY[w.key]||'a work of the town\'s trade',0);});
    T.blocks=blocks;
    const pools=xlPools(S),small={},gaps={},garden={};
@@ -296,6 +325,34 @@ function xlBoats(key,T){const S=XL.SPECS[key],c=S.craft,B={moored:[],out:[]},st=
 
 // ---------------------------------------------------------------- run a town
 var XL_TOWN=null,XL_ERR=null;
+/* a modular lot's house (MC3): XMODCITY.lotPick on the lot's id with the town's options, written into the record so the page and
+   Godot draw one house. The options: the poor's small lot; the frame (a harbour quarter's shore row of poor houses the ghat, a boat
+   store under the home; the other poor the row; the middling row or block by the lot's own draw; the rich their own menu); the
+   town's trade's yard (XMODCITY.LAKE_TRADE) on XL.TRADE_SHARE of the poor and middling. The menu (kits/xanadu/mod-menu.json, as
+   XA_MOD_MENU) gives the entry: gkey <key>~<tag> with v, or the plain entry (approx) when the menu does not list the options.
+   P.hid is the house id the sim keys on ('lk.<town>/<lot>'); P.gkey and P.v are what Godot's pack holds */
+XL.MOD_MENU=typeof XA_MOD_MENU!=='undefined'?XA_MOD_MENU:null;
+/* the Orders' temples round Erehwon's lake (PLAN-MODULAR-CITIES.md section 2.7; the owner, 2026-12-07: one temple of each Order a
+   lake, scattered among its towns): one list for the twenty (XAN_TUNE.lake, Phēr apart: its own build), XMODCITY.lakeTemples by
+   the towns' bearings, the affinities the plan proposes (Viridian Thought the tea terraces, the White Lily the baths, the Azure
+   Dream the fish market), the tier by the town's people. XL.temple(key): the town's entry {id, town, order, tier, seed}, or null */
+XL.TEMPLE_AFFINITY={green:['tea-terraces'],white:['hot-bath'],blue:['fish-market','net','mouth']};
+XL.temples=()=>{if(XL._temples)return XL._temples;
+ const towns=XAN_TUNE.lake.filter(r=>r.key!=='pher').map(r=>({key:r.key,brg:r.brg,people:r.people}));
+ return XL._temples=XMODCITY.lakeTemples(towns,{lake:'lk',world:0,affinity:XL.TEMPLE_AFFINITY});};
+XL.temple=key=>XL.temples().find(t=>t.town===key)||null;
+XL.TEMPLE_KEY={temple:'xa_temple_town',chapel:'xa_temple_chapel'};
+XL.modOpts=(key,P,block)=>{const KMH=KMODHOUSE,s=XMODCITY.lotSeed(0,P.id),w=P.wealth,S=XL.SPECS[key],o={};
+ if(w==='poor'){o.small=true;const q=S.quarters.find(q=>q.id===P.quarter);o.frame=q&&q.role==='harbour'&&block&&block.j===0?'ghat':'block';}
+ /* the lake towns' lots stand apart (core/city's gaps, 3 to 7 m), so no party-walled frame (row, arcade, rowend: a row's blind
+    sides stood bare on a detached lot, the RTX shots 2026-12-08): the block, or the middling's ell */
+ else if(w==='middle')o.frame=KMH.u(s,'xl.frame',0)<.5?'ell':'block';
+ const tr=XMODCITY.LAKE_TRADE[key];if(tr&&w!=='rich'&&KMH.u(s,'xl.trade',0)<XL.TRADE_SHARE)o.trade=tr;
+ return o;};
+function xlModLot(key,P,block){const o=XL.modOpts(key,P,block);
+ const pick=XMODCITY.lotPick({id:P.id,cls:P.wealth},Object.assign({world:0,fixedShare:0,menu:XL.MOD_MENU==null?24:XL.MOD_MENU},o));
+ P.v=pick.v;P.o=Object.assign({},pick.opts,{y:P.o.y});P.gkey=pick.gkey;P.approx=!!pick.approx;P.hid='lk.'+key+'/'+String(P.id).slice(key.length+1);
+ P.trade=pick.opts.trade||null;P.frame=pick.opts.frame||null;return P;}
 function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);const G=xlGeo(key),Lay=S.layout;
  const mid=[0,xlShoreZ(key,0)-(G.benches.length?G.benches[G.benches.length-1].d1:Lay.rows[Lay.rows.length-1])/2];
  const L={o:mid,h:(x,z)=>xlH(key,x+mid[0],z+mid[1]),P:(x,z)=>[x-mid[0],z-mid[1]]};
@@ -317,9 +374,12 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  const place=[];
  for(const l of T.plan.lots){if(l.died!=null||!l.bo)continue;const q=[l.x+L.o[0],l.z+L.o[1]];
   const ruinQ=l.court&&S.quarters.some(q=>q.id===blockQ[l.court]&&q.role==='ruin'),kind=l.ruin?'ruin-civic':l.key==='xa_orchard_plot'?'orchard':l.civic?(S.works.some(w=>w.key===l.key)?'work':'civic'):ruinQ?'ruin':'house';
-  place.push({id:key+':'+l.id,key:l.key,v:l.v|0,x:q[0],z:q[1],ry:l.ry,w:l.w,d:l.d,h:l.h,o:{v:l.v|0,y:l.y==null?xlH(key,q[0],q[1]):l.y},kind,
+  const P={id:key+':'+l.id,key:l.key,v:l.v|0,x:q[0],z:q[1],ry:l.ry,w:l.w,d:l.d,h:l.h,o:{v:l.v|0,y:l.y==null?xlH(key,q[0],q[1]):l.y},kind,
    quarter:l.court?blockQ[l.court]:null,wealth:kind==='house'?XL.CLASS[l.key]||'poor':null,why:l.why||l.role||null,water:!!l.water,ruin:kind==='ruin'||kind==='ruin-civic',
-   bo:{c:q,u:l.bo.u,hw:l.bo.hw,hd:l.bo.hd},drop:l.drop||0});}
+   bo:{c:q,u:l.bo.u,hw:l.bo.hw,hd:l.bo.hd},drop:l.drop||0};
+  if(l.order){P.order=l.order;P.o.order=l.order;P.o.seed=l.tseed;P.o.id=l.tid;}
+  if(kind==='house'&&/^xa_mod_/.test(l.key))xlModLot(key,P,T.blocks.find(b=>b.id===l.court));
+  place.push(P);}
  // the market's stalls (opt-in extra/88e): two rows in the square's lower half facing their aisle (the hall at its head), the
  // trade from each stall's own hash
  {const D=xlDims('xa_stall',0),mk=Lay.market;if(D&&mk&&S.stalls>0){const per=Math.ceil(S.stalls/2),dx=Math.min(9,(mk.w-16)/per);
@@ -336,6 +396,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
   greens:(T.plan.greens||[]).map(g=>({kind:g.kind,district:g.district,poly:g.poly.map(p=>[p[0]+L.o[0],p[1]+L.o[1]])})),
   census:{target:XL.households(key),people:tune?tune.people:null,houses:houses.length,byQuarter,wealth,andean:houses.filter(h=>/andean/.test(h.key)).length,hh:XL.HH,peopleHoused:+(houses.length*XL.HH).toFixed(1),
    ruins:place.filter(p=>p.kind==='ruin').length}};
+ XL_TOWN.temple=XL.temple(key)&&Object.assign({},XL.temple(key),T.templeTier?{drawn:T.templeTier}:{});XL_TOWN.templeMissed=T.templeMissed||null;
  XL_TOWN.boats=xlBoats(key,T);
  return XL_TOWN;}
 

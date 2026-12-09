@@ -102,3 +102,12 @@ Built in step **L3** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py boatyard`), the plan and its verify (`verify.py --assert ?town=boatyard` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py boatyard --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Sultan's Launches.** Boṭ-Yārḍ and Erewhon's own Dockyard both bid to build the Sultan's two new state launches (Erewhon hook 9). Somebody has been in the dry dock at night: a hull on the stocks has a crack along a seam that was sound yesterday. The yard master wants to know who, and suspects the Dockyard; the player may already be working for it.
+2. **A Hull Too Big for the Lake.** A buyer who sends his payment through a Phēr merchant has ordered a hull wider and deeper than any market boat, with no name and no mark. The lake has no need of it. The Ālph leaves the lake for Qiblai's lake to the east, and a hull like that could carry a great deal down it without passing the Ālph bridge's toll-keeper.
+3. **The Iridescent's Temple.** The Iridescent Order's lake temple stands at Boṭ-Yārḍ (Erewhon's lake hook 3). The Order keeps its house in Lāiṭwāl among the Glaziers, and it has asked the shipwrights for timber from the Cataracts' next raft for the temple's roof, ahead of the Sultan's launches. The timber comes up by Erehwon, where the Dockyard counts it.

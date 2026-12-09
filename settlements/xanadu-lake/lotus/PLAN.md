@@ -101,3 +101,11 @@ Built in step **L4** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py lotus`), the plan and its verify (`verify.py --assert ?town=lotus` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py lotus --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Blue Lotus.** The Azure Dream's sleepers drink honey, milk and blue lotus in the Hall of Dreaming (LORE.md 6.13), and the blue lotus grows in Lōṭas's walled ponds. This year the Pleasure Dome's stewards have offered three times the Order's price for the whole crop, for the Sultan's feasts. The pond-keepers would take it. The fishermonks from Grēṭ-Āil would rather they did not.
+2. **The Channels.** The reed beds below the knoll are a maze of channels that only Lōṭas's dugouts know. Something is being landed in them at night, from a boat that does not belong to the west round. The mat-makers have seen the lamps and say nothing, because whoever it is pays for silence.

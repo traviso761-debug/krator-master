@@ -3,8 +3,158 @@
   "n": 24,
   "option_n": 8,
   "options": {
-    "xa_mod_poor": [],
-    "xa_mod_middle": [],
+    "xa_mod_poor": [
+      {
+        "frame": "block",
+        "trade": "beekeeper",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "dyer",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "farmer",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "fisher",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "gardener",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "potter",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "silk",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "weaver",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "beekeeper",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "fisher",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "gardener",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "potter",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "silk",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "weaver",
+        "small": true
+      }
+    ],
+    "xa_mod_middle": [
+      {
+        "frame": "block"
+      },
+      {
+        "frame": "block",
+        "trade": "beekeeper"
+      },
+      {
+        "frame": "block",
+        "trade": "dyer"
+      },
+      {
+        "frame": "block",
+        "trade": "farmer"
+      },
+      {
+        "frame": "block",
+        "trade": "fisher"
+      },
+      {
+        "frame": "block",
+        "trade": "gardener"
+      },
+      {
+        "frame": "block",
+        "trade": "potter"
+      },
+      {
+        "frame": "block",
+        "trade": "silk"
+      },
+      {
+        "frame": "block",
+        "trade": "weaver"
+      },
+      {
+        "frame": "ell"
+      },
+      {
+        "frame": "ell",
+        "trade": "beekeeper"
+      },
+      {
+        "frame": "ell",
+        "trade": "dyer"
+      },
+      {
+        "frame": "ell",
+        "trade": "farmer"
+      },
+      {
+        "frame": "ell",
+        "trade": "fisher"
+      },
+      {
+        "frame": "ell",
+        "trade": "gardener"
+      },
+      {
+        "frame": "ell",
+        "trade": "potter"
+      },
+      {
+        "frame": "ell",
+        "trade": "silk"
+      },
+      {
+        "frame": "ell",
+        "trade": "weaver"
+      }
+    ],
     "xa_mod_rich": []
   }
 }

@@ -100,3 +100,11 @@ Built in step **L4** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py garden`), the plan and its verify (`verify.py --assert ?town=garden` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py garden --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **A Summer House's Guests.** Erehwon's merchants keep summer houses in Gārḍan, 10 km from the city. One of them has had guests all winter, when no one summers: men from Phēr, by the fair's launch, who stay a night and leave by the west round. The Vizier's clerks would like a list of names. The heir's friends would like the list never written (Erewhon hook 4).
+2. **The Rill Gardens' Water.** The rich houses' rill gardens on the bench draw the slope's water before it reaches the poor terraces below, which grow three fifths of the town's grain. In a dry year the terraces' headman asks the player to get the sluices opened, by law or by night.

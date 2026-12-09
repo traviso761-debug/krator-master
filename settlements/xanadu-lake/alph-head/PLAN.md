@@ -104,3 +104,12 @@ Built in step **L3** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py alph-head`), the plan and its verify (`verify.py --assert ?town=alph-head` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py alph-head --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Short Measure.** Ālph-Hēḍ sends three fifths of its 900 t of grain to Erehwon on the south-east round, the heaviest barge loads on the lake. Erehwon's granary receipts come up about a twentieth short, every year, and the Grand Vizier wants to know where 30 t a year goes (Erewhon hook 1). The governor's scales, the barge masters' sacks and the great granaries' tallies each tell a different story; the threshing floors on the first bench tell a fourth.
+2. **The Open Rim.** Ālph-Hēḍ stands on the one stretch where the lake's rim opens onto the Vale's floor, the easiest way down to the lake for anyone coming across the Vale. The town has a watch, not a wall. At harvest, with the granaries full and the barges not yet come, smoke is seen from the windmills on the rim. The governor wants riders; the Violet Storm only rides out to chase a raid once it has come.
+3. **Where the River Begins.** The town is named for the Ālph's head, but the lake drains into the Ālph 17 km south, beside Hoṭ-Bāṭh. Ālph-Hēḍ's temple holds that the sacred river is born at its quay, where pilgrims start the kora. Hoṭ-Bāṭh's temple says otherwise (Erewhon's lake hook 5; hot-bath hook 2), and the pilgrims' offerings follow the answer.

@@ -100,3 +100,12 @@ Built in step **L3** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py tea-terraces`), the plan and its verify (`verify.py --assert ?town=tea-terraces` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py tea-terraces --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Grain for the Watchers.** Ṭī-Ṭeras is the landing for the Flashing Eye's head house on the east volcano, whose monks watch the Lizardmen on the Rift floor. The Red Monastery's grain goes up the west road from here by launch and mule, and its dispatches about the Rift come down the same way with its tea. This month the grain went up and no dispatch came down. The Order's house at the landing asks the player to walk the pilgrims' road up and find out why.
+2. **A Death on the Pilgrims' Road.** The pilgrims' road to the Red Monastery leaves from the upper gate past the inn. A pilgrim is found dead below the third zigzag with his eyes open, which the kora forbids. The innkeeper wants it called a fall before the season's pilgrims hear of it; the dead man's companion says he was pushed, and that he was carrying something for the monks.
+3. **Two Teas.** Ṭī-Ṭeras makes 45 t of tea in the spring flush; the Order of Viridian Thought's estate on the scarp makes about 40 t and sends it to Qiblai, five days by road. The Green Order's lake temple is here (Erewhon's lake hook 3), and its monks have begun to say which tea is fit for the temples. The tea factory's master asks the player to take a chest of this year's first flush to Qiblai and get it served at the council before the estate's arrives.

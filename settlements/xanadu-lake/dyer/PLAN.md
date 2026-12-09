@@ -99,3 +99,11 @@ Built in step **L1** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py dyer`), the plan and its verify (`verify.py --assert ?town=dyer` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py dyer --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **A New Purple.** Ḍāiyar's dyers have found a way to set a deep violet with the madder and the indigo together. The Violet Storm wants the colour for itself and no one else; the Pleasure Dome's stewards want it for the Sultan's hangings; the dyers want to sell it to both. The recipe is in one old woman's head.
+2. **The Colour of the Shallows.** The dye works' vats drain into the lake at the north shore's east end, and the fishers at the town's west end say the colour reaches them. They ask the player to take their complaint to Phēr, whose market buys both their fish and the dyers' cloth.

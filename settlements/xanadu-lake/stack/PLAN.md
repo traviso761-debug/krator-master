@@ -98,3 +98,11 @@ Built in step **L4** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py stack`), the plan and its verify (`verify.py --assert ?town=stack` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py stack --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Lamp on the Stack.** Siṭāq is named for the rock stack in the water off the town, with a shrine on top that can only be reached by boat. For a month a lamp has burned on the stack every night, and nobody in Siṭāq lit it. The fishermonks of Grēṭ-Āil fish by night with lamps; the headman thinks it is them, signalling. It is not.
+2. **The Fans.** Siṭāq's terraces stand on the fans of two wadis that come down to the lake. A storm in the hills sends a flood down the Barāiṭ Ḍrāi and buries a third of the terraces in gravel. Nine hundred people need those fields, and the west round's grain cannot make up the loss by itself.

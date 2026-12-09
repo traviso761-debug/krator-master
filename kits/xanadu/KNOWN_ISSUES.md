@@ -216,7 +216,7 @@ ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack m
   and 88r's `xmodBuild` takes frame, trade, small and mix from it (`XAK.proto` passes no options, and `kit_bundle.py` reaches
   99 pages, so it is not edited); the proto is renamed to its menu key, since `KCITY.flattenProto` caches by name. Tested
   with a two-option menu (the fisher's yard and the ghat frame came out with their own triangles, every room hollow). The
-  lists are empty until MC3 names the lake towns' combinations; until then a lot with options draws its plain entry.
+  lists were empty until MC3 named the lake towns' combinations; they hold them now (2026-12-08: 16 poor, 18 middle sets, from\n  `settlements/xanadu-lake/tools/lake_mod_menu.js`). A lot whose options the menu does not list draws its plain entry, and\n  `XMODCITY.lotPick` drops its options and flags it `approx` so the page draws the plain house too.
 - **The probe skips screens.** `tools/kit_rooms.py` no longer counts a jali or a pane (a material matching `jali|glass|glaze`)
   as a crossing: a ray out through a jali window crossed one plane and called seven open houses solid. No earlier item's
   result moved.

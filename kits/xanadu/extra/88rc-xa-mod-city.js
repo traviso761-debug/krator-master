@@ -9,7 +9,10 @@
             and Godot draw one house; none: the lot's own seed), mix (a district's {frame, part} factors), trade, small, frame
        the fixed share draws a fixed house def (weighted to the ones least like a modular house: DISTINCT), the rest the
        wealth's modular def with opts for VERN.place (v, seed, id, world, mix, trade, small, frame)
-     XMODCITY.dims(key, o)                   the lot box a modular key takes ({w, d, h}; the small poor lot 10 x 10)
+       o.menu may be the menu json (kits/xanadu/mod-menu.json): a lot whose options it lists takes gkey <key>~<tag> and v in
+       0..option_n-1; one whose options it does not list takes the plain entry with approx true and its options dropped
+     XMODCITY.menuTag(opts)                  frame, trade, 'small' joined by '+' (tools/kit_pack.py menu_tag)
+     XMODCITY.dims(key, o)                 the lot box a modular key takes ({w, d, h}; the small poor lot 10 x 10)
      XMODCITY.houseId(simId, lotId)          '<town sim_id>/<lot id>' (room ids are '<house id>/<room id>': the sim keys on them)
      XMODCITY.house(pick)                    the record a modular pick draws (XMOD.house), for the sim and the tests
      XMODCITY.check(lot, pick)               what is wrong with a pick on a lot (a modular key on a lot that takes no house, a yard
@@ -62,13 +65,23 @@ const XMODCITY=(function(){
   const world=o.world|0,seed=lotSeed(world,lot.id),share=o.fixedShare==null?.25:o.fixedShare;
   if(KMH.u(seed,'fixed',0)<share){const L=fixedMenu(wealth,o);
    if(L.length){const key=KMH.pickW(seed,'fixedKey',L);return{modular:false,key,v:Math.floor(KMH.u(seed,'fixedV',0)*8),seed,opts:null,lot};}}
-  const key='xa_mod_'+wealth,wi=WEALTHS.indexOf(wealth);let v=null,s=seed;
-  if(o.menu){v=Math.floor(KMH.u(seed,'menu',0)*o.menu);s=KMH.seedFor(MENU_BASE,wi,v);}
-  const opts={v:v==null?0:v,id:o.simId!=null?houseId(o.simId,lot.id):String(lot.id),world};
-  if(v==null)opts.seed=s;
+  const key='xa_mod_'+wealth,wi=WEALTHS.indexOf(wealth);let v=null,s=seed,gkey=key,approx=false;
+  const opts={v:0,id:o.simId!=null?houseId(o.simId,lot.id):String(lot.id),world};
   for(const k of['mix','trade','frame'])if(o[k]!=null)opts[k]=o[k];
   if(o.small&&wealth==='poor')opts.small=true;
-  return{modular:true,key,v,seed:s,opts,lot};}
+  /* the menu: a number (the plain entries) or kits/xanadu/mod-menu.json ({n, option_n, options}): a lot whose options are listed
+     takes the option entry <key>~<tag>#v (v in 0..option_n-1), else the plain entry and approx (Godot draws the plain house; the
+     page draws the plain one too, so the two agree) */
+  if(o.menu){const M=typeof o.menu==='number'?{n:o.menu}:o.menu,tag=menuTag(opts);
+   const listed=tag&&M.options&&(M.options[key]||[]).some(e=>menuTag(e)===tag);
+   const n=listed?(M.option_n||M.n):M.n;
+   v=Math.floor(KMH.u(seed,'menu',0)*n);s=KMH.seedFor(MENU_BASE,wi,v);
+   if(listed)gkey=key+'~'+tag;else if(tag){approx=true;delete opts.frame;delete opts.trade;delete opts.small;delete opts.mix;}}
+  opts.v=v==null?0:v;
+  if(v==null)opts.seed=s;
+  return{modular:true,key,gkey,v,seed:s,opts,lot,approx};}
+ /* a town option's menu tag (tools/kit_pack.py menu_tag): frame, trade, 'small', joined by '+'; '' for none */
+ function menuTag(op){op=op||{};return[op.frame,op.trade,op.small?'small':null].filter(x=>x).join('+');}
  function dims(key,o){const D=DIMS[key];if(!D)return null;return o&&o.small&&key==='xa_mod_poor'?Object.assign({},SMALL):Object.assign({},D);}
  function houseId(simId,lotId){return String(simId)+'/'+String(lotId);}
  function house(p){if(!p||!p.modular)return null;const O=p.opts;
@@ -140,6 +153,6 @@ const XMODCITY=(function(){
   if(n>=2*k){const P=list.map(e=>ix(e.town)).sort((a,b)=>a-b);
    for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],d=((b-a)%n+n)%n;if(d<2&&P.length>1)bad.push('neighbours: '+T[a].key+', '+T[b].key);}}
   return bad;}
- return{lotSeed,lotPick,dims,houseId,house,check,fixedMenu,lakeTemples,lakeCheck,ORDERS,tradeOf,CENSUS_TRADE,MAKE_TRADE,LAKE_TRADE,DISTINCT,DIMS,SMALL,MENU_BASE,idHash};
+ return{lotSeed,lotPick,menuTag,dims,houseId,house,check,fixedMenu,lakeTemples,lakeCheck,ORDERS,tradeOf,CENSUS_TRADE,MAKE_TRADE,LAKE_TRADE,DISTINCT,DIMS,SMALL,MENU_BASE,idHash};
 })();
 if(typeof module!=='undefined')module.exports=XMODCITY;

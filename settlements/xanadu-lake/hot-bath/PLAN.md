@@ -108,3 +108,12 @@ the same, the node tests hold its census to the tune, and `tools/check_core_use.
 **Held 2026-11-23** (step L3): the spec row is written, but the fit's 40 m rest grid cannot carry the 50 m inlet 800 m west
 of the landing, so the shore check fails by 100 m there (`../KNOWN_ISSUES.md`). The town waits for a finer rest grid along the
 shore in `tools/fit_lake_town.py`; its Ālph crossing is the region's at step L6 (`../PLAN.md` section 10).
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Lily's Petition.** The Order of the White Lily, the Sultanate's healers, sends its sick to Hoṭ-Bāṭh's hot pools, and wanted the lake's White Lily temple here. The placer gave it to Saphran (saffron hook 3). The Lily's physicians ask the player to carry their petition to the council at Qiblai, and the bath-keepers, who like the Lily's patients but not the Lily's rules about the pools, would be glad if it went astray.
+2. **The Bridge Every Road Crosses.** The first bridge over the Ālph stands at the outflow, and every road south and east crosses it. The sulfur fumes from the works upstream eat the iron cramps in its piers, and the Sultanate has little iron to spare (Erewhon hook 2). The bridge-keeper has been charging a repair toll for three years and nothing has been repaired. The same bridge is where Hoṭ-Bāṭh says the sacred river begins (alph-head hook 3).
+3. **Sulfur Off the Books.** Hoṭ-Bāṭh scrapes 40 t of sulfur a year from the spring's crust, and the round carries 85 % of it to Erehwon. Sulfur is a third of gunpowder, and Strongwall holds only enough powder for a few cannon. The works' tallies show 40 t; the scrapers say they scraped more. Someone is buying the difference by night, and whoever it is can make powder.
