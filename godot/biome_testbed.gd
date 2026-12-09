@@ -31,6 +31,7 @@ const TwStationLookScript := preload("res://catch_twins_bowl/tw_station_look.gd"
 const BcRegionLookScript := preload("res://catch_twins_bowl/bc_region_look.gd")
 const OhRegionLookScript := preload("res://oidong_highrift/oh_region_look.gd")
 const TbRegionLookScript := preload("res://tectonic_basin/tb_region_look.gd")
+const AeRegionLookScript := preload("res://arid_east/ae_region_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -64,6 +65,7 @@ var tw_station_pass: Node3D = null
 var bc_region_pass: Node3D = null
 var oh_region_pass: Node3D = null
 var tb_region_pass: Node3D = null
+var ae_region_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -354,6 +356,10 @@ func _setup_passes() -> void:
 	tb_region_pass = TbRegionLookScript.new()
 	tb_region_pass.name = "TbRegionLookPass"
 	add_child(tb_region_pass)
+
+	ae_region_pass = AeRegionLookScript.new()
+	ae_region_pass.name = "AeRegionLookPass"
+	add_child(ae_region_pass)
 
 
 func _setup_ui() -> void:
@@ -670,6 +676,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = tb_cam["eye"]
 			tgt_v = tb_cam["target"]
 			used_curated = true
+	elif current_biome_id in ["ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+		var ae_cam := AeRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if ae_cam.has("eye") and ae_cam.has("target"):
+			eye_v = ae_cam["eye"]
+			tgt_v = ae_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -820,6 +832,18 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			tb_region_pass.call("clear_pass")
+	if ae_region_pass != null:
+		if current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+			var aest: Dictionary = ae_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("ae_region_look (%s/%s): %d near/%d mid/%d far landforms, %d trees, %d understory, %d fauna (%.0f%% terr), %d setpieces, shimmer=%s, %d sand devils" % [
+				current_biome_id, current_station_id,
+				int(aest.get("near_landforms", 0)), int(aest.get("mid_landforms", 0)), int(aest.get("far_landforms", 0)),
+				int(aest.get("trees_placed", 0)), int(aest.get("understory_placed", 0)),
+				int(aest.get("fauna_total", 0)), float(aest.get("terrestrial_species_ratio", 1.0)) * 100.0,
+				int(aest.get("setpieces_placed", 0)), str(aest.get("shimmer_active", false)), int(aest.get("sand_devils_spawned", 0))
+			])
+		else:
+			ae_region_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1202,8 +1226,16 @@ func _soil_layer_for_biome(bid: String, stand: String) -> int:
 
 
 func _strata_palette_for_station(bid: String, sid: String) -> int:
-	if bid in ["ebadlands", "rheolith"]:
+	if bid == "ebadlands":
+		if sid in ["hoodoos", "waste"]:
+			return 21 # 7-color polychrome Chinle/Danxia marls + vertical fall-line erosion rills
+		if sid in ["canyons", "slot-escarpment"]:
+			return 22 # cross-bedded Navajo sandstone + vertical dark manganese desert-varnish seep ribbons
+		return 16     # jointed montane / periglacial tundra granite batholith
+	if bid == "rheolith":
 		return 1
+	if bid == "eastabyss":
+		return 23     # dual-zone white aragonite / rose-halite evaporite strand + tilted redbed arkose scarp
 	if bid == "opalvalley":
 		return 3 if sid in ["lowerbed", "riftmouth"] else 2
 	if bid == "godshearth":
@@ -1227,7 +1259,7 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 	if bid == "twins":
 		return 13
 	if bid == "bowl-sedesert":
-		return 14
+		return 12 if sid in ["bowl", "jabal-solta"] else 14
 	if bid == "seouterwall":
 		if sid == "gatetarn":
 			return 5
@@ -1284,6 +1316,10 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(0.92, 0.93, 0.96) # columnar titanium-basalt, vitreous obsidian & hydrothermal sinter veins
 	if bid == "bowl-sedesert":
 		return Vector3(1.02, 0.88, 0.76) # cross-bedded red-ochre sandstone, desert varnish & rose-halite Kaluts
+	if bid == "ebadlands":
+		return Vector3(1.02, 0.90, 0.82) # polychrome Chinle marls, cross-bedded Navajo sandstone & dark desert varnish
+	if bid == "eastabyss":
+		return Vector3(0.98, 0.90, 0.84) # white aragonite / rose-halite evaporite strand benches & tilted redbed arkose scarps
 	if bid in ["seouterwall", "stalker-gate"]:
 		return Vector3(0.95, 0.94, 0.92) # Outer Wall impact megabreccia, suevite glass & pseudotachylite veins
 	if bid == "opalvalley":
@@ -1623,6 +1659,20 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.10, 0.40, 0.46, 0.85) # mineral cirque tarn & Lake Vapora caldera water
 	elif bid == "loom-chasms":
 		mat.albedo_color = Color(0.14, 0.44, 0.42, 0.86) # mineralized Lake Nim brine teal-amber
+	elif bid == "eastabyss":
+		if current_station_id in ["lakes", "delta-sabkha"]:
+			mat.albedo_color = Color(0.56, 0.14, 0.13, 0.88) # hypersaline crimson archaeal Halobacterium / Dunaliella brine
+		else:
+			mat.albedo_color = Color(0.12, 0.32, 0.26, 0.84) # dark tannic coal-swamp & bench stream water
+	elif bid == "ebadlands":
+		if current_station_id == "waste":
+			mat.albedo_color = Color(0.20, 0.56, 0.28, 0.88) # Danakil acid-emerald hydrothermal sulfur-brine pools
+		elif current_station_id == "tundra":
+			mat.albedo_color = Color(0.18, 0.56, 0.62, 0.86) # milky turquoise glacial rock-flour proglacial tarn
+		else:
+			mat.albedo_color = Color(0.16, 0.38, 0.40, 0.82) # mineral red-canyon & montane granite river water
+	elif bid == "bowl-sedesert" and current_station_id in ["bowl", "jabal-solta"]:
+		mat.albedo_color = Color(0.46, 0.22, 0.24, 0.86)     # rose-ochre hypersaline Bowl evaporite brine
 	elif bid == "siphon-pits":
 		mat.albedo_color = Color(0.12, 0.46, 0.50, 0.85) # steaming geothermal Lake Ostrukh & maar teal
 	elif bid == "slabfields":
@@ -2040,6 +2090,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(OhRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	elif current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
 		pois.append_array(TbRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+		pois.append_array(AeRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -2282,6 +2334,8 @@ func _apply_exported_flora_visibility() -> void:
 		oh_region_pass.visible = exported_flora_visible
 	if tb_region_pass != null and current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"]:
 		tb_region_pass.visible = exported_flora_visible
+	if ae_region_pass != null and current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"]:
+		ae_region_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2395,7 +2449,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {

@@ -3,83 +3,53 @@
   "station": "canyons",
   "page": "biomes/ebadlands/dist/ebadlands-canyons.html",
   "box": [
-    -1912,
-    -440,
-    -1432,
-    40
+    144,
+    -112,
+    704,
+    448
   ],
   "hero_view": {
-    "name": "The green valley",
+    "name": "station_hero",
     "pos": [
-      -1884,
-      274.8,
-      -269.93
+      358.2,
+      460.7,
+      181
     ],
     "target": [
-      -1300,
-      259.13,
-      -95.04
+      320,
+      447.7,
+      152
     ],
-    "agl": 14,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "The green valley",
+      "name": "station_hero",
       "pos": [
-        -1884,
-        274.8,
-        -269.93
+        358.2,
+        460.7,
+        181
       ],
       "target": [
-        -1300,
-        259.13,
-        -95.04
+        320,
+        447.7,
+        152
       ],
-      "agl": 14,
-      "wet": false
-    },
-    {
-      "name": "The green valley",
-      "pos": [
-        -1900,
-        265.81,
-        -269.93
-      ],
-      "target": [
-        -1300,
-        259.13,
-        -95.04
-      ],
-      "agl": 14,
-      "wet": false
-    },
-    {
-      "name": "Cottonwoods on the floor",
-      "pos": [
-        -1509.47,
-        259.74,
-        -24.33
-      ],
-      "target": [
-        -1499.25,
-        265.8,
-        -68.15
-      ],
-      "agl": 2.23,
+      "agl": 8.5,
       "wet": false
     }
   ],
   "stats": {
-    "items": 34,
-    "instances": 31841,
-    "buckets": 4,
-    "triangles": 158266,
+    "items": 38,
+    "instances": 41022,
+    "buckets": 5,
+    "triangles": 197216,
     "materials": 28,
-    "textures": 23,
-    "records": 285,
+    "textures": 24,
+    "records": 315,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

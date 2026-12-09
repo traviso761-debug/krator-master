@@ -4,9 +4,9 @@
   "route": "godot/tools/export_biome_testbed.py",
   "stats": {
     "biomes": 25,
-    "stations": 137,
-    "triangles": 9395204,
-    "records": 137
+    "stations": 142,
+    "triangles": 9570130,
+    "records": 142
   },
   "exported": "2026-12-09"
 }

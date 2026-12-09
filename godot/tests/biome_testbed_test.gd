@@ -797,6 +797,82 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(tbs.get("cables_built", 0)), str(tbstg), str(t_fauna), tb_emissive
 			])
 
+	# 5o. Arid East Full Godot Elaboration (SE Desert / Bowl 8 stations, E Badlands 6 stations, East Abyss 5 stations):
+	#     3-Tier 1K-PBR anti-monotony landforms, 5-stage flora, mostly-terrestrial (SE Desert & E Badlands >=75%) vs
+	#     ~50/50 (East Abyss 40..60%) fauna ratios, cultural setpieces, insolation-coupled heat shimmer, 3D swirling
+	#     sand devils, and strict nighttime shutoff (`0` night glow, `0` Stalker mechs).
+	var ae_stations := [
+		["bowl-sedesert", "oasis"], ["bowl-sedesert", "abyss-cataract"], ["bowl-sedesert", "bowl"], ["bowl-sedesert", "jabal-solta"],
+		["bowl-sedesert", "erg-kaluts"], ["bowl-sedesert", "mantis"], ["bowl-sedesert", "parabola-apron"], ["bowl-sedesert", "steppe"],
+		["ebadlands", "hoodoos"], ["ebadlands", "waste"], ["ebadlands", "slot-escarpment"],
+		["ebadlands", "canyons"], ["ebadlands", "montane"], ["ebadlands", "tundra"],
+		["eastabyss", "chasm"], ["eastabyss", "delta-sabkha"], ["eastabyss", "lakes"],
+		["eastabyss", "savanna-belt"], ["eastabyss", "bench"],
+	]
+	for ae_pair: Array in ae_stations:
+		var a_bid := str(ae_pair[0])
+		var a_sid := str(ae_pair[1])
+		var sky_ae: Node3D = tb.get("sky")
+		if sky_ae != null:
+			sky_ae.set("hour", 15.0)
+			sky_ae.call("_update")
+		var ok_ae := bool(tb.call("load_station", a_bid, a_sid))
+		var ae_p: Node3D = tb.get("ae_region_pass")
+		var aes: Dictionary = ae_p.get("last_stats") if ae_p != null else {}
+		var aestg: Dictionary = aes.get("stages", {})
+		var all5_ae := (
+			int(aestg.get("seedling", 0)) > 0
+			and int(aestg.get("sapling", 0)) > 0
+			and int(aestg.get("juvenile", 0)) > 0
+			and int(aestg.get("mature", 0)) > 0
+			and int(aestg.get("veteran", 0)) > 0
+		)
+		var relief_tot := int(aes.get("near_landforms", 0)) + int(aes.get("mid_landforms", 0)) + int(aes.get("far_landforms", 0))
+		var terr_ratio := float(aes.get("terrestrial_species_ratio", 0.0))
+		var fauna_ratio_ok := (
+			(terr_ratio >= 0.40 and terr_ratio <= 0.60 and int(aes.get("terrestrial_species_count", 0)) >= 4 and int(aes.get("alien_species_count", 0)) >= 4)
+			if a_bid == "eastabyss"
+			else (terr_ratio >= 0.75 and int(aes.get("fauna_species", 0)) >= 5)
+		)
+		var ae_spec_ok := true
+		if a_bid == "ebadlands" and a_sid == "canyons":
+			ae_spec_ok = ae_p.find_child("YuniCliffColonnadeArcade", true, false) != null
+		elif a_bid == "ebadlands" and a_sid == "slot-escarpment":
+			ae_spec_ok = ae_p.find_child("YuniSabilSlotCistern", true, false) != null and ae_p.find_child("QanatMotherWellCollar_0", true, false) != null
+		elif a_bid == "ebadlands" and a_sid == "tundra":
+			ae_spec_ok = ae_p.find_child("GlacierSnoutAblationPortal", true, false) != null and not bool(aes.get("shimmer_active", true)) and int(aes.get("sand_devils_spawned", -1)) == 0
+		elif a_sid in ["erg-kaluts", "hoodoos", "lakes", "delta-sabkha"]:
+			var d0 := ae_p.find_child("SandDevil_0", true, false) as Node3D
+			var sh0 := ae_p.find_child("AridEastShimmerFx", true, false) as Node3D
+			ae_spec_ok = bool(aes.get("shimmer_active", false)) and sh0 != null and int(aes.get("sand_devils_spawned", 0)) >= 2 and d0 != null and d0.visible
+		var ae_emissive := _count_emissive_materials(ae_p)
+		var ae_stalkers := _count_visible_stalker_nodes(ae_p)
+		var night_shutoff_ok := true
+		if a_sid in ["erg-kaluts", "lakes"] and sky_ae != null:
+			sky_ae.set("hour", 1.5)
+			sky_ae.call("_update")
+			ae_p.call("_process", 0.032)
+			var d_night := ae_p.find_child("SandDevil_0", true, false) as Node3D
+			var sh_night := ae_p.find_child("AridEastShimmerFx", true, false) as Node3D
+			var sh_quad: MeshInstance3D = sh_night.get("quad") if sh_night != null else null
+			var env_night: Environment = sky_ae.get("env")
+			night_shutoff_ok = (
+				(d_night == null or not d_night.visible)
+				and (sh_quad == null or not sh_quad.visible)
+				and (env_night == null or env_night.volumetric_fog_emission_energy == 0.0)
+			)
+			sky_ae.set("hour", 15.0)
+			sky_ae.call("_update")
+		var env_ae: Environment = sky_ae.get("env") if sky_ae != null else null
+		var ae_fog_ok := env_ae == null or env_ae.volumetric_fog_emission_energy == 0.0
+		ok("%s/%s builds 3-tier anti-flatness landforms, 5-stage flora, ecological fauna ratio, shimmer/sand-devils & 0 night glow" % [a_bid, a_sid],
+			ok_ae and relief_tot >= 20 and all5_ae and fauna_ratio_ok and ae_spec_ok and night_shutoff_ok and ae_emissive == 0 and ae_stalkers == 0 and ae_fog_ok,
+			"relief=%d, trees=%d, under=%d, fauna=%d (terr=%.0f%%), shimmer=%s, devils=%d, emissive=%d" % [
+				relief_tot, int(aes.get("trees_placed", 0)), int(aes.get("understory_placed", 0)),
+				int(aes.get("fauna_total", 0)), terr_ratio * 100.0, str(aes.get("shimmer_active", false)),
+				int(aes.get("sand_devils_spawned", 0)), ae_emissive
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 25/25 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:

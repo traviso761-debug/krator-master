@@ -100,6 +100,11 @@ static func _near_tb_landmark(bid: String, sid: String, wx: float, wz: float) ->
 			return true
 		if sid == "relay-corridor" and (Vector2(wx - (-84.0), wz - 28.0).length() < 95.0 or Vector2(wx - 28.0, wz - (-72.0)).length() < 26.0):
 			return true
+	elif bid == "ebadlands":
+		if sid == "tundra" and wx > 872.0:
+			return true
+		if sid == "canyons" and Vector2(wx - 266.0, wz - 58.0).length() < 44.0:
+			return true
 	return false
 
 
@@ -119,7 +124,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_mvg := (bid in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
 	var is_gv := (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
 	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
-	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0")
+	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0") or (bid == "ebadlands" and OS.get_environment("KRATOR_AE_PASS") != "0")
 	var ov_vein_mode := 0.0
 	if is_ov:
 		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0

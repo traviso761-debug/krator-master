@@ -218,6 +218,14 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 			"steppe":
 				ex = 516.0; ez = -722.0; eh = 8.4
 				tx = 572.0; tz = -768.0; th = 3.2
+			"abyss-cataract":
+				# Gentle north-bench red-sandstone river terrace overlooking the overhanging promontory cataract lip & 730 m East Abyss plunge!
+				ex = 3042.0; ez = 64.0; eh = 11.0
+				tx = 3136.0; tz = -24.0; th = 1.5
+			"erg-kaluts":
+				# Looking NNW down wind-fluted 30 m Kalut yardang & asymmetric barchan dune corridor!
+				ex = -1945.0; ez = 1245.0; eh = 8.2
+				tx = -1870.0; tz = 1135.0; th = 4.5
 	elif biome_id == "seouterwall":
 		match station_id:
 			"babalhawa":
@@ -850,6 +858,16 @@ func _populate_region_flora(biome_id: String, station_id: String, sampler: RefCo
 				woody_pool = ["bowl_frankincense_thorn", "bowl_bottle_tree", "catch_saxaul_shrub"]
 				under_pool = ["bowl_steppe_bunchgrass", "bowl_steppe_bunchgrass"]
 				tree_goal = 80; under_goal = 175
+			"abyss-cataract":
+				focus = Vector2(3105.0, 185.0)
+				woody_pool = ["bowl_frankincense_thorn", "bowl_dragons_blood", "bowl_bottle_tree", "bowl_wadi_palm"]
+				under_pool = ["bowl_steppe_bunchgrass", "catch_oasis_reeds"]
+				tree_goal = 56; under_goal = 120
+			"erg-kaluts":
+				focus = Vector2(-1895.0, 1185.0)
+				woody_pool = ["catch_tamarisk_nebkha", "catch_saxaul_shrub"]
+				under_pool = ["bowl_pan_glasswort", "catch_soda_halophytes"]
+				tree_goal = 34; under_goal = 90
 	elif biome_id == "seouterwall":
 		woody_pool = ["wall_pass_furlarch", "twins_agate_krummholz"]
 		under_pool = ["wall_alpine_goldroot", "twins_bobbysock_turf"]
@@ -963,7 +981,7 @@ func _queue_region_plant(
 	if not is_finite(th) or th < wh - 0.08:
 		return
 	var sl := float(sampler.call("slope_deg", px, pz)) if sampler.has_method("slope_deg") else 0.0
-	if sl > 31.0:
+	if sl > (22.0 if (_active_biome == "bowl-sedesert" and _active_station == "abyss-cataract") else 31.0):
 		return
 	var key := species + ":" + stage
 	if not _flora_protos.has(key):

@@ -263,6 +263,9 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	if bid_c in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
 		# Tectonic Basin biomes are 100% treeless native xeno-ecology (+ introduced Yuni orchard/windbreak trees placed by `tb_region_look.gd`)!
 		return
+	if bid_c in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+		# Arid East biomes (`bowl-sedesert`, `ebadlands`, `eastabyss`) use bespoke 5-stage desert, Great Basin/alpine, and Palaeozoic dense-air flora (`ae_flora.gd` + `ctb_flora.gd`), never generic temperate trees!
+		return
 	var rr_active := (bid_c == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	if rr_active and sid_c in ["barrens", "pass", "hearths"]:
 		# South-Rim Black Barrens / 7.5 km Outer Wall Crossing & Winter Hearth Field use bespoke alien beacons (`rr_rim_flora.gd`), never generic Earth pines!
@@ -565,8 +568,11 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 	var tw_active_u := (bid == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0")
 	var bc_active_u := (bid in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0")
 	var oh_active_u := (bid in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0")
-	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta"]):
+	var ae_active_u := (bid in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0")
+	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta", "erg-kaluts"]) or (ae_active_u and sid_u in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes"]):
 		dens = 0.0
+	elif ae_active_u:
+		dens *= 0.18
 	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley, riftrim, labyrinth), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
 		dens *= 0.34

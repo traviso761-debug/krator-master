@@ -3,47 +3,32 @@
   "station": "waste",
   "page": "biomes/ebadlands/dist/ebadlands-waste.html",
   "box": [
-    -2056,
-    -1856,
-    -1576,
-    -1376
+    -1720,
+    -1720,
+    -1160,
+    -1160
   ],
   "hero_view": {
-    "name": "The sulphur flats",
+    "name": "Brimstone reeds at a sulphur pool",
     "pos": [
-      -1880,
-      164.69,
-      -1570
+      -1692,
+      152.7,
+      -1670.06
     ],
     "target": [
-      -1720,
-      149.69,
-      -1700
+      -1767.52,
+      149.89,
+      -1700.4
     ],
-    "agl": 14.65,
+    "agl": 3,
     "wet": false
   },
   "views": [
     {
-      "name": "The sulphur flats",
-      "pos": [
-        -1880,
-        164.69,
-        -1570
-      ],
-      "target": [
-        -1720,
-        149.69,
-        -1700
-      ],
-      "agl": 14.65,
-      "wet": false
-    },
-    {
       "name": "Brimstone reeds at a sulphur pool",
       "pos": [
-        -1769.77,
-        152.76,
+        -1692,
+        152.7,
         -1670.06
       ],
       "target": [
@@ -72,14 +57,14 @@
   ],
   "stats": {
     "items": 41,
-    "instances": 13938,
+    "instances": 15228,
     "buckets": 2,
-    "triangles": 58564,
+    "triangles": 74904,
     "materials": 39,
     "textures": 31,
-    "records": 238,
+    "records": 309,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

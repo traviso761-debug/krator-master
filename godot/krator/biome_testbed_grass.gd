@@ -348,6 +348,8 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong"]:
 		return 0.0 # valley lush
+	if bid == "ebadlands" and sid == "tundra":
+		return 3.0 # alpine fellfield & glacial-margin tundra turf
 	if bid in ["bowl-sedesert", "catch", "ebadlands", "eastabyss", "godstep"]:
 		return 2.0 # golden steppe / savanna
 	return 3.0 # alpine / montane turf (highrift, riftrim, seouterwall, stalker-gate, godthrone, godshearth)
@@ -365,6 +367,9 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 		var gcol_gl: Color = smp.call("ground_color_linear", wx, wz)
 		if gcol_gl.b > 0.36 and gcol_gl.b >= gcol_gl.r * 1.01:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "ebadlands" and sid0 == "tundra":
+		if Vector2((wx - 944.0) / 56.0, (wz - 146.0) / 60.0).length() < 1.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var gh: float = float(smp.call("terrain_h", wx, wz))
 	var wh: float = float(smp.call("water_h", wx, wz))
@@ -526,7 +531,18 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 		else:
 			gtint = Vector3(0.26, 0.44, 0.20) # West Veiled Rim copper-moss & olive cloud-belt bog sward
 	var tb_no_plume := (bid_g in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0" and not (sid_g in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]))
-	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on and not tb_no_plume
+	var ae_on := (bid_g in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0")
+	if ae_on:
+		if sid_g in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes"]:
+			base_dens = 0.0
+		elif bid_g == "eastabyss" and sid_g in ["savanna-belt", "bench"]:
+			gtint = Vector3(0.56, 0.46, 0.19) # dense-air golden savannah thatch grass
+		elif bid_g == "eastabyss" and sid_g == "chasm":
+			gtint = Vector3(0.14, 0.46, 0.26) # emerald coal-swamp clubmoss floor sward
+		elif bid_g == "bowl-sedesert" and sid_g in ["steppe", "parabola-apron"]:
+			gtint = Vector3(0.54, 0.44, 0.22) # golden semi-arid fairy-circle bunchgrass
+	var ae_no_plume := (ae_on and sid_g in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes", "hoodoos"])
+	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on and not tb_no_plume and not ae_no_plume
 
 	if base_dens > 0.01:
 		# 1. Near ring (0..NEAR_R)

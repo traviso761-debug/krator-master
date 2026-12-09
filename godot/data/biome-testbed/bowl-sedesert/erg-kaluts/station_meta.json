@@ -1,0 +1,55 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "erg-kaluts",
+  "page": "biomes/sedesert/dist/sedesert-bowl.html",
+  "box": [
+    -2160,
+    904,
+    -1600,
+    1464
+  ],
+  "hero_view": {
+    "name": "The kaluts",
+    "pos": [
+      -2000,
+      -945.4,
+      1300
+    ],
+    "target": [
+      -2306.12,
+      -944.32,
+      453.66
+    ],
+    "agl": 5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The kaluts",
+      "pos": [
+        -2000,
+        -945.4,
+        1300
+      ],
+      "target": [
+        -2306.12,
+        -944.32,
+        453.66
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 31,
+    "instances": 5701,
+    "buckets": 7,
+    "triangles": 54455,
+    "materials": 39,
+    "textures": 28,
+    "records": 154,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

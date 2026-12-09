@@ -521,13 +521,15 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
-		} else if (strata_palette >= 5 && strata_palette <= 20) {
+		} else if (strata_palette >= 5 && strata_palette <= 23) {
 			// Mountainous / Volcanic / Glacier (`5..9`), Galvanic (`10`), Labyrinth (`11`),
 			// Catch Evaporite-Strand (`12`), Twins Ti-Basalt/Obsidian/Sinter (`13`),
 			// Bowl Kalut/Red-Sandstone (`14`), SE Outer Wall / Stalker-Gate Megabreccia (`15`),
 			// Oidong Tibetan Granite & White Marble (`16`), High Rift Hematite/Redbed/Amethyst (`17`),
 			// Loom Chasms `chasm-trap` (`18`), Siphon Pits `rift-volcanic` Maar-Diatreme (`19`),
-			// & Slab Fields 7-9 deg Tilted `slab-floodbasalt` (`20`):
+			// Slab Fields 7-9 deg Tilted `slab-floodbasalt` (`20`),
+			// E Badlands Polychrome Chinle Marl & Rills (`21`), E Badlands Navajo Cross-Bedded Varnish (`22`),
+			// & East Abyss Redbed Fault-Shelf + Rose-Halite Evaporite-Strand (`23`):
 			//   5 = Godthrone Shield (`tibasalt` ilmenite flows + Apollo-17 orange/black volcanic glass-bead horizons & ochre palagonite)
 			//   6 = Godthrone Rim (`megabreccia` polychrome overturned-flap angular blocks in dark pseudotachylite matrix)
 			//   7 = Godthrone Bloodfalls (`ice.rust` ferric-stained glacier cliff contacts, stepped `rust.terrace` & dark tibasalt)
@@ -712,7 +714,7 @@ void fragment() {
 				float wax_fiss = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.054 + 6.1, 283.0)) * nyq * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, c_waxsint, wax_fiss * 0.76);
 				opal_seam_mask = clamp(wax_fiss * 0.48, 0.0, 1.0);
-			} else {
+			} else if (strata_palette == 20) {
 				// strata_palette == 20: Slab Fields 7-9 deg South-tilted `slab-floodbasalt` (tilted massive basalt flows, vesicular copper/zeolite flow-tops, red bole slide-planes, tuff & fresh ochre collapse scars)
 				float dip_sl = p_cliff.y - 0.135 * p_cliff.z + 0.035 * p_cliff.x
 					+ (kg_vn(p_cliff.xz * 0.007, 293.0) - 0.5) * 18.0
@@ -730,6 +732,73 @@ void fragment() {
 				// Fresh unweathered rockfall scar & pioneer scar-spore ochre highlight patches
 				float scar_patch = smoothstep(0.68, 0.88, kg_vn(p_cliff.xz * 0.012 + vec2(0.0, p_cliff.y * 0.008), 313.0)) * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, sc_m * 1.48 + vec3(0.09, 0.075, 0.045), scar_patch * 0.65);
+			} else if (strata_palette == 21) {
+				// strata_palette == 21: E Badlands Polychrome Chinle/Danxia Bentonite & Volcanic-Ash Marls + Vertical Fall-Line Erosion Rills
+				float dip_bd = p_cliff.y + 0.006 * p_cliff.x - 0.008 * p_cliff.z
+					+ (kg_vn(p_cliff.xz * 0.009, 317.0) - 0.5) * 7.5
+					+ (kg_vn(p_cliff.xz * 0.042, 331.0) - 0.5) * 1.4;
+				float bd_u = fract(dip_bd * 0.038 + kg_vn(vec2(dip_bd * 0.07, 4.1), 337.0) * 0.20);
+				vec3 c_cream  = vec3(0.74, 0.68, 0.56);
+				vec3 c_ochre  = vec3(0.62, 0.41, 0.16);
+				vec3 c_rose   = vec3(0.56, 0.24, 0.19);
+				vec3 c_maroon = vec3(0.30, 0.082, 0.092);
+				vec3 c_mauve  = vec3(0.36, 0.27, 0.38);
+				vec3 c_sage   = vec3(0.35, 0.39, 0.34);
+				vec3 c_teal   = vec3(0.18, 0.42, 0.38);
+				sc_m = mix(c_maroon, c_rose, smoothstep(0.06, 0.18, bd_u));
+				sc_m = mix(sc_m, c_cream,  smoothstep(0.22, 0.32, bd_u));
+				sc_m = mix(sc_m, c_mauve,  smoothstep(0.36, 0.48, bd_u));
+				sc_m = mix(sc_m, c_ochre,  smoothstep(0.52, 0.64, bd_u));
+				sc_m = mix(sc_m, c_sage,   smoothstep(0.68, 0.80, bd_u));
+				sc_m = mix(sc_m, c_rose,   smoothstep(0.84, 0.94, bd_u));
+				float teal_str = (1.0 - smoothstep(0.008, 0.032, abs(bd_u - 0.72))) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_teal, teal_str * 0.78);
+				// Fall-line badland erosion rills (1.8 m & 4.7 m vertical flutes down steep clay flanks)
+				float lat_u = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				float rill_1 = abs(fract(lat_u * 0.54 + (kg_vn(p_cliff.xz * 0.08, 347.0) - 0.5) * 0.9) * 2.0 - 1.0);
+				float rill_2 = abs(fract(lat_u * 0.21 + (kg_vn(p_cliff.xz * 0.03, 349.0) - 0.5) * 1.1) * 2.0 - 1.0);
+				float rill_g = ((1.0 - smoothstep(0.0, 0.36, rill_1)) * 0.55 + (1.0 - smoothstep(0.0, 0.42, rill_2)) * 0.45) * nyq;
+				sc_m *= 1.0 - 0.26 * rill_g;
+				float r_side = sin(lat_u * 3.39) * rill_g * 0.34 * cliff_w;
+				wn = bt_safe_n(wn + vec3(r_side * w_lat.y, 0.0, r_side * w_lat.x), wn);
+			} else if (strata_palette == 22) {
+				// strata_palette == 22: E Badlands Cross-Bedded Navajo/Wingate Sandstone & Vertical Manganese Desert-Varnish Seep Streaks
+				float lat_c = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				float xbed_set = floor(dip_m * 0.11);
+				float xbed_dir = (fract(xbed_set * 0.618) > 0.5) ? 1.0 : -1.0;
+				float xbed = kg_vn(vec2(lat_c * 0.22 * xbed_dir + dip_m * 0.52, dip_m * 0.95), 353.0);
+				vec3 c_nav_red  = vec3(0.54, 0.23, 0.12);
+				vec3 c_nav_gold = vec3(0.68, 0.46, 0.26);
+				vec3 c_nav_buff = vec3(0.76, 0.67, 0.52);
+				sc_m = mix(c_nav_red, c_nav_gold, smoothstep(0.18, 0.52, b_idx));
+				sc_m = mix(sc_m, c_nav_buff, smoothstep(0.62, 0.86, b_idx) * (1.0 - smoothstep(0.88, 0.96, b_idx)));
+				sc_m *= 0.88 + 0.24 * xbed * nyq;
+				// Vertical manganese-iron desert-varnish water-seep ribbons streaming down sheer canyon walls
+				float v_u = lat_c * 0.095 + (kg_vn(vec2(lat_c * 0.025, p_cliff.y * 0.008), 359.0) - 0.5) * 1.3;
+				float v_rib = smoothstep(0.54, 0.84, kg_vn(vec2(v_u, p_cliff.y * 0.005 + 3.1), 367.0))
+					* smoothstep(0.32, 0.72, steep) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, vec3(0.068, 0.052, 0.062), v_rib * 0.82);
+				opal_seam_mask = clamp(v_rib * 0.42, 0.0, 1.0);
+			} else {
+				// strata_palette == 23: East Abyss Dual-Zone Step-Fault Redbed Shelf + Rose-Halite & Aragonite `evaporite-strand` Tufa Benches
+				float strand_k = 1.0 - smoothstep(14.0, 32.0, p_cliff.y);
+				// Upper redbed arkose & desert-varnished caprock scarp (`bench` 360 m wall & `chasm` shelf foot)
+				vec3 c_ab_red  = vec3(0.48, 0.20, 0.12);
+				vec3 c_ab_buff = vec3(0.62, 0.45, 0.28);
+				vec3 c_ab_varn = vec3(0.11, 0.082, 0.076);
+				vec3 sc_up = mix(c_ab_red, c_ab_buff, smoothstep(0.22, 0.58, b_idx));
+				float cap_v = smoothstep(0.66, 0.78, b_idx) * (1.0 - smoothstep(0.80, 0.90, b_idx));
+				sc_up = mix(sc_up, c_ab_varn, cap_v * 0.72);
+				// Lower shoreline white aragonite tufa steps, green-grey marl & rose-archaeal halite seams (`lakes`, `delta-sabkha`, `savanna-belt`)
+				float tufa_u = fract(p_cliff.y * 0.85 + kg_vn(p_cliff.xz * 0.04, 373.0) * 0.35);
+				vec3 c_aragon = vec3(0.82, 0.78, 0.72);
+				vec3 c_ab_marl = vec3(0.35, 0.38, 0.33);
+				vec3 c_rose_h = vec3(0.80, 0.56, 0.53);
+				vec3 sc_lo = mix(c_ab_marl, c_aragon, smoothstep(0.24, 0.56, tufa_u));
+				float rose_seam = 1.0 - smoothstep(0.02, 0.11, abs(tufa_u - 0.82));
+				sc_lo = mix(sc_lo, c_rose_h, rose_seam * 0.86);
+				sc_m = mix(sc_up, sc_lo, strand_k);
+				opal_seam_mask = clamp(mix(cap_v * 0.30, rose_seam * 0.55, strand_k), 0.0, 1.0);
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {
@@ -870,6 +939,64 @@ void fragment() {
 			wn = bt_safe_n(wn - vec3(g_mc.x, 0.0, g_mc.y) * (4.20 * macro_w), wn);
 			c *= mix(1.0, 0.88 + 0.24 * h_mc0, macro_w * 0.80);
 			ao *= mix(1.0, 0.84 + 0.18 * h_mc0, macro_w * 0.75);
+		}
+	}
+
+	// 4C. Anti-Monotony Arid Desert, Badland & Sabkha Floor Relief (`strata_palette` 12, 14, 21, 22, 23):
+	//   - Erg / Varnished Reg / Salt-Sabkha multi-hundred-metre province mosaic (never a single flat colour wash!)
+	//   - Forking asymmetric sawtooth wind-ripples (`0.56 m` crest-to-crest, `68/32` stoss/slipface, `4.5 cm` raked normal)
+	//   - Polygonal salt-thrust pressure ridges & desiccation-cracked playa polygons (`2.1 m` cells)
+	if ((strata_palette == 12 || strata_palette == 14 || strata_palette >= 21) && cliff_w < 0.62 && wet < 0.45) {
+		float flat_ar = (1.0 - smoothstep(0.18, 0.58, cliff_w)) * (1.0 - smoothstep(0.15, 0.45, wet));
+		float snow_g_ar = smoothstep(0.42, 0.65, c_luma0) * smoothstep(-0.01, 0.07, c.b - c.r * 0.95);
+		flat_ar *= (1.0 - snow_g_ar);
+		if (flat_ar > 0.01) {
+			// 1. Multi-scale Erg (warm sand sheet) vs. Reg (dark ironstone/ventifact pavement) mosaic
+			float pv_ar = kg_vn(v_wp.xz * (1.0 / 165.0), 379.0) * 0.64 + kg_vn(v_wp.xz * (1.0 / 540.0), 383.0) * 0.36;
+			float erg_w = smoothstep(0.46, 0.68, pv_ar) * flat_ar;
+			float reg_w = (1.0 - smoothstep(0.28, 0.48, pv_ar)) * flat_ar;
+			c *= mix(vec3(1.0), vec3(1.08, 1.02, 0.90), erg_w * 0.72);
+			c *= mix(vec3(1.0), vec3(0.82, 0.81, 0.83), reg_w * 0.68);
+			rough = clamp(rough + 0.05 * reg_w - 0.04 * erg_w, 0.25, 1.0);
+
+			// 2. Asymmetric forking eolian wind-ripples on sandy sheets within 155 m (Nyquist-clamped!)
+			float rip_fade = (1.0 - smoothstep(42.0, 155.0, dist)) * (1.0 - smoothstep(0.12, 0.28, px_3d));
+			float warm_sand = smoothstep(0.03, 0.16, c.r - c.b) * (0.45 + 0.55 * erg_w);
+			float rip_w = flat_ar * rip_fade * warm_sand;
+			if (rip_w > 0.015) {
+				vec2 w_dir = normalize(vec2(0.34, 0.94));
+				float r_wl = 0.56;
+				float rd = 0.085;
+				float ru0 = dot(v_wp.xz, w_dir) / r_wl + (kg_vn(v_wp.xz * 0.32, 389.0) - 0.5) * 1.35;
+				float rup = dot(v_wp.xz + w_dir * rd, w_dir) / r_wl + (kg_vn((v_wp.xz + w_dir * rd) * 0.32, 389.0) - 0.5) * 1.35;
+				float rum = dot(v_wp.xz - w_dir * rd, w_dir) / r_wl + (kg_vn((v_wp.xz - w_dir * rd) * 0.32, 389.0) - 0.5) * 1.35;
+				float rf0 = fract(ru0);
+				float rfp = fract(rup);
+				float rfm = fract(rum);
+				float p0 = rf0 < 0.68 ? smoothstep(0.0, 1.0, rf0 / 0.68) : 1.0 - smoothstep(0.0, 1.0, (rf0 - 0.68) / 0.32);
+				float pp = rfp < 0.68 ? smoothstep(0.0, 1.0, rfp / 0.68) : 1.0 - smoothstep(0.0, 1.0, (rfp - 0.68) / 0.32);
+				float pm = rfm < 0.68 ? smoothstep(0.0, 1.0, rfm / 0.68) : 1.0 - smoothstep(0.0, 1.0, (rfm - 0.68) / 0.32);
+				float rg = (pp - pm) * 0.048 / (2.0 * rd);
+				wn = bt_safe_n(wn - vec3(w_dir.x * rg, 0.0, w_dir.y * rg) * rip_w, wn);
+				c *= 1.0 + rip_w * 0.065 * (p0 - 0.5) * 2.0;
+			}
+
+			// 3. Polygonal salt-thrust pressure ridges & mud-playa desiccation cracks (`2.1 m` cells within 190 m)
+			if (strata_palette == 12 || strata_palette == 14 || strata_palette == 23 || strata_palette == 21) {
+				float pan_tone = smoothstep(0.30, 0.55, c_luma0) * (1.0 - smoothstep(0.10, 0.26, abs(c.r - c.b)));
+				float poly_fade = (1.0 - smoothstep(55.0, 195.0, dist)) * (1.0 - smoothstep(0.22, 0.55, px_3d));
+				float poly_w = flat_ar * pan_tone * poly_fade;
+				if (poly_w > 0.02) {
+					vec2 qp = v_wp.xz * 0.46 + vec2(kg_vn(v_wp.xz * 0.14, 397.0), kg_vn(v_wp.xz * 0.14 + 4.3, 401.0)) * 0.85;
+					float e1 = abs(fract(qp.x) - 0.5) * 2.0;
+					float e2 = abs(fract(qp.y * 0.866 + qp.x * 0.5) - 0.5) * 2.0;
+					float e3 = abs(fract(qp.y * 0.866 - qp.x * 0.5) - 0.5) * 2.0;
+					float rim_p = smoothstep(0.76, 0.97, max(max(e1, e2), e3));
+					bool is_mud_crack = (strata_palette == 21);
+					c *= is_mud_crack ? (1.0 - 0.24 * rim_p * poly_w) : (1.0 + 0.16 * rim_p * poly_w);
+					ao *= 1.0 - 0.22 * rim_p * poly_w;
+				}
+			}
 		}
 	}
 
