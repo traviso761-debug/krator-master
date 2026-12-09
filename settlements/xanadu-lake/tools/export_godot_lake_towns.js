@@ -73,7 +73,12 @@ function layTown(key) {
   const ways = (T.ways || []).map(w => { const out = []; let last = null;
     w.pts.forEach((p, i) => { const q = [-p[0], -p[1]]; if (i === w.pts.length - 1 || !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 6) { out.push([+q[0].toFixed(2), +q[1].toFixed(2)]); last = q; } });
     return { cls: w.cls, w: w.w, tag: w.tag || '', pts: out }; }).filter(w => w.pts.length >= 2);
-  return { lots, ways, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
+  /* the page's frame in the world (89zp xlWorldFrame): world = the pin + Ry(rot)(page - centre), heights the page's + level;
+     the lots and ways above are the page's turned a half-turn (-x, -z), so the open world's mount (godot/xsphere/xs_lake_mount.gd)
+     turns them back first */
+  const WF = xlWorldFrame(key);
+  const frame = { rot: WF.rot, centre: WF.centre, level: WF.y0 };
+  return { lots, ways, frame, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
     ground: { file: 'res://data/xanadu-lake/ground/' + key + '.f32', n: GROUND_N, cell: GROUND_CELL, half: GROUND_HALF } };
 }
 
@@ -108,6 +113,7 @@ for (const key of Object.keys(ctx.XL.SPECS)) {
     name: tn.name,
     lots: laid.lots,
     ways: laid.ways,
+    frame: laid.frame,
     ground: laid.ground,
     temple: laid.temple,
     census: laid.census,

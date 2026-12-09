@@ -10817,6 +10817,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 0.003491,
+        "centre": [
+          0,
+          -415.7
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/mouth.f32",
         "n": 241,
@@ -27582,6 +27590,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 0.001745,
+        "centre": [
+          0,
+          -229.6
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/old-thalaba.f32",
         "n": 241,
@@ -39150,6 +39166,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": -0.062832,
+        "centre": [
+          0,
+          -363.8
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/dyer.f32",
         "n": 241,
@@ -55342,6 +55366,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 0.029671,
+        "centre": [
+          0,
+          -498.7
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/cocoa.f32",
         "n": 241,
@@ -66988,6 +67020,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 0.165806,
+        "centre": [
+          0,
+          -434.6
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/net.f32",
         "n": 241,
@@ -85685,6 +85725,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": -0.598648,
+        "centre": [
+          0,
+          -950.7
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/mulberry.f32",
         "n": 241,
@@ -96390,6 +96438,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 0,
+        "centre": [
+          500,
+          -422.8
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/hive.f32",
         "n": 241,
@@ -111131,6 +111187,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 3.141593,
+        "centre": [
+          700,
+          -731.3
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/boatyard.f32",
         "n": 241,
@@ -129914,6 +129978,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": -2.869321,
+        "centre": [
+          0,
+          -482.9
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/weaver.f32",
         "n": 241,
@@ -143838,6 +143910,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 3.035128,
+        "centre": [
+          0,
+          -580.1
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/saffron.f32",
         "n": 241,
@@ -155615,6 +155695,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 3.12763,
+        "centre": [
+          0,
+          -966.2
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/pottery.f32",
         "n": 241,
@@ -170553,6 +170641,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 2.851868,
+        "centre": [
+          0,
+          -956
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/tea-terraces.f32",
         "n": 241,
@@ -185642,6 +185738,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": -2.211332,
+        "centre": [
+          0,
+          -1228.4
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/hot-bath.f32",
         "n": 241,
@@ -218779,6 +218883,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": -0.975639,
+        "centre": [
+          0,
+          -1118.5
+        ],
+        "level": -520.07
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/alph-head.f32",
         "n": 241,
@@ -233587,6 +233699,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 2.785545,
+        "centre": [
+          0,
+          -828.1
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/garden.f32",
         "n": 241,
@@ -244824,6 +244944,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": -2.768092,
+        "centre": [
+          0,
+          -1030.5
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/quarry.f32",
         "n": 241,
@@ -257772,6 +257900,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 1.570796,
+        "centre": [
+          -100,
+          -1019
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/orchard.f32",
         "n": 241,
@@ -270208,6 +270344,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 2.630211,
+        "centre": [
+          0,
+          -473.7
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/lotus.f32",
         "n": 241,
@@ -299925,6 +300069,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 3.141593,
+        "centre": [
+          0,
+          -430.3
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/fish-market.f32",
         "n": 241,
@@ -307789,6 +307941,14 @@
           ]
         }
       ],
+      "frame": {
+        "rot": 3.141593,
+        "centre": [
+          1400,
+          -1099.9
+        ],
+        "level": -520
+      },
       "ground": {
         "file": "res://data/xanadu-lake/ground/stack.f32",
         "n": 241,
