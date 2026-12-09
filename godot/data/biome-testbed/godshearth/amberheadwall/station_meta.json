@@ -1,0 +1,101 @@
+{
+  "biome": "godshearth",
+  "station": "amberheadwall",
+  "page": "biomes/godshearth/dist/godshearth-amberheadwall.html",
+  "box": [
+    -280,
+    -272,
+    200,
+    208
+  ],
+  "hero_view": {
+    "name": "Slump-bench geyser field looking south",
+    "pos": [
+      -90,
+      30.49,
+      -140
+    ],
+    "target": [
+      40,
+      2,
+      140
+    ],
+    "agl": 28,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Pele's-Amber headwall & steaming plunge pools",
+      "pos": [
+        145,
+        21.5,
+        75
+      ],
+      "target": [
+        -20,
+        52,
+        -310
+      ],
+      "agl": 22,
+      "wet": false
+    },
+    {
+      "name": "Ring-fault climax hearths below the scarp",
+      "pos": [
+        -185,
+        17.95,
+        -55
+      ],
+      "target": [
+        40,
+        34,
+        -240
+      ],
+      "agl": 16,
+      "wet": false
+    },
+    {
+      "name": "Cliff-foot waterfall & jade-iron pools",
+      "pos": [
+        68,
+        15.7,
+        -75
+      ],
+      "target": [
+        -12,
+        12,
+        -215
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "Slump-bench geyser field looking south",
+      "pos": [
+        -90,
+        30.49,
+        -140
+      ],
+      "target": [
+        40,
+        2,
+        140
+      ],
+      "agl": 28,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 41,
+    "instances": 13282,
+    "buckets": 1,
+    "triangles": 1296,
+    "materials": 30,
+    "textures": 19,
+    "records": 510,
+    "errors": 0,
+    "hazards": 54
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}

@@ -253,6 +253,23 @@ func _check_testbed_scene_and_ecology() -> void:
 			ok_ov and all5_ov and int(ostats.get("opal_clusters", 0)) > 15,
 			"stages=%s, clusters=%d" % [str(ostg), int(ostats.get("opal_clusters", 0))])
 
+	# 5c. God's Hearth stations (prismbasin Grand Prismatic, ventgrove Climax Cathedral Forest, amberheadwall Pele's-Amber scarp, xanaduspill gorge) populate all 5 Hearth growth stages
+	for gh_sid: String in ["prismbasin", "ventgrove", "amberheadwall", "xanaduspill"]:
+		var ok_gh := bool(tb.call("load_station", "godshearth", gh_sid))
+		var ghpass: Node3D = tb.get("gh_station_pass")
+		var gstats: Dictionary = ghpass.get("last_stats") if ghpass != null else {}
+		var gstg: Dictionary = gstats.get("stages", {})
+		var all5_gh := (
+			int(gstg.get("seedling", 0)) > 0
+			and int(gstg.get("sapling", 0)) > 0
+			and int(gstg.get("juvenile", 0)) > 0
+			and int(gstg.get("mature", 0)) > 0
+			and int(gstg.get("veteran", 0)) > 0
+		)
+		ok("godshearth/%s populates climax hearth & geothermal guild across all 5 growth stages (seedling..veteran)" % gh_sid,
+			ok_gh and all5_gh and int(gstats.get("hearth_clusters", 0)) > 15 and int(gstats.get("springs_dressed", 0)) >= 3,
+			"stages=%s, clusters=%d, springs=%d" % [str(gstg), int(gstats.get("hearth_clusters", 0)), int(gstats.get("springs_dressed", 0))])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:

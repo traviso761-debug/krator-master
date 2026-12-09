@@ -11,46 +11,46 @@
   "hero_view": {
     "name": "The terraces down to the lake",
     "pos": [
-      -5,
-      28.74,
-      505
+      -12,
+      26.69,
+      506
     ],
     "target": [
-      -197.89,
+      -193.3,
       3.2,
-      561
+      560.3
     ],
-    "agl": 26,
+    "agl": 24,
     "wet": false
   },
   "views": [
     {
       "name": "The terraces down to the lake",
       "pos": [
-        -5,
-        28.74,
-        505
+        -12,
+        26.69,
+        506
       ],
       "target": [
-        -197.89,
+        -193.3,
         3.2,
-        561
+        560.3
       ],
-      "agl": 26,
+      "agl": 24,
       "wet": false
     }
   ],
   "stats": {
-    "items": 18,
-    "instances": 7204,
+    "items": 23,
+    "instances": 8271,
     "buckets": 0,
     "triangles": 0,
-    "materials": 14,
-    "textures": 4,
-    "records": 22,
+    "materials": 30,
+    "textures": 19,
+    "records": 28,
     "errors": 0,
     "hazards": 4
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-08"
 }

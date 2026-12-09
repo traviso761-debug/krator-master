@@ -1,0 +1,71 @@
+{
+  "biome": "godshearth",
+  "station": "xanaduspill",
+  "page": "biomes/godshearth/dist/godshearth-xanaduspill.html",
+  "box": [
+    -112,
+    -192,
+    368,
+    288
+  ],
+  "hero_view": {
+    "name": "Gorge-bench climax hearths & mud cauldrons",
+    "pos": [
+      185,
+      28.61,
+      110
+    ],
+    "target": [
+      45,
+      6,
+      -60
+    ],
+    "agl": 18,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Gorge-bench climax hearths & mud cauldrons",
+      "pos": [
+        185,
+        28.61,
+        110
+      ],
+      "target": [
+        45,
+        6,
+        -60
+      ],
+      "agl": 18,
+      "wet": false
+    },
+    {
+      "name": "Xanadu brink overlook south",
+      "pos": [
+        115,
+        28.1,
+        210
+      ],
+      "target": [
+        0,
+        -25,
+        780
+      ],
+      "agl": 26,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 41,
+    "instances": 7123,
+    "buckets": 1,
+    "triangles": 1296,
+    "materials": 31,
+    "textures": 20,
+    "records": 317,
+    "errors": 0,
+    "hazards": 98
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}

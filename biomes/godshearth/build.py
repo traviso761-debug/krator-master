@@ -137,7 +137,10 @@ SIDE=None if '--inline-packs' in sys.argv else {}
 _pjg=os.path.join(GEY,'tex','pack.json')
 with open(_pjg,encoding='utf-8') as _fh: _famg=sorted(_json.load(_fh).get('families',{})) if os.path.isfile(_pjg) else []
 _stx=[f for f in _famg if f.startswith('st.') and f not in SJ.get('tex',[])]
+_pjh=os.path.join(HERE,'tex','pack.json')
 VIRTUAL={'44-host-matlib-pack.js':_mp.fragment(GEY,'geyser',exclude=_stx,side=SIDE),khost.EDITS_JS:khost.edits_js(HERE,'godshearth-'+STATION)}
+if os.path.isfile(_pjh):
+    VIRTUAL['44b-host-matlib-godshearth.js']=_mp.fragment(HERE,'godshearth',side=SIDE)
 # THE MODEL round the site (model_site.py, read at build time from tools/scale-model/model/data): the vent records (5.1 edit 2) in the page's metres and the
 # heights over +-112 km at 2 km cells, as GH_MODEL (44r: before the site, 44s, which reads them). The far field and the caldera's walls are the model's
 import model_site as _ms
