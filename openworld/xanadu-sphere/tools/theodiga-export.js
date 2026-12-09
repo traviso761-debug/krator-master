@@ -15,6 +15,8 @@
 const E=window.EXPORT;
 if(!E||!E.sceneReader||typeof ROWS==='undefined'||typeof THEOWATER==='undefined')throw new Error('theodiga-export: needs core/export 07, 09 and 10 and the theodiga page');
 const R=ROWS.dam,ANCHOR=[R.s,0,R.z];
+/* theodiga-today with ?thworld=1 (TH_WORLD): the real port's dam (settlements/theodiga/world/README.md), its shells and rooms drawn by Godot */
+const THW=typeof TH_WORLD!=='undefined'&&TH_WORLD;
 const up=(m,f)=>{for(let p=m;p;p=p.parent)if(f(p))return true;return false;};
 const hidden=m=>up(m,p=>p.visible===false);
 const huge=m=>{const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const s=m.getWorldScale(new THREE.Vector3());
@@ -24,10 +26,10 @@ const read=ctx=>ctx.memo('theodiga',()=>{
  ctx.out.origin=ANCHOR.slice();
  ctx.out.frame={anchor:ANCHOR.slice(),flows:'+z',H:400,span:640,canyon:440,canyonZ:[-700,600],
   note:'the page\'s ruin about its foot: the dam across the canyon at z 0, the lake upstream (-z) at the Notch\'s sill, the canyon floor at y 0, its rims at y 440. The sphere places the anchor on the site and turns the page so +z runs down its river'};
- return E.sceneReader({name:'theodiga',source:'kits/ancients theodiga (targets/theodiga, the ruin)',scene,tags:null,origin:ANCHOR,
+ return E.sceneReader({name:'theodiga',source:THW?'kits/ancients theodiga-today ?thworld=1 (the ruin and the Dome today, without the shells and rooms of the clergy or the town: settlements/theodiga/world)':'kits/ancients theodiga (targets/theodiga, the ruin)',scene,tags:null,origin:ANCHOR,
   skipInstanced:m=>hidden(m)?'hidden':null,
   skipMesh:m=>hidden(m)?'hidden':huge(m)?'the sky or the page\'s ground (the sphere\'s ground stands there)':
    water(m)?'core/water\'s own mesh (the water section carries its record)':null}).assemble(ctx);});
 ['items','buckets','materials','textures'].forEach(s=>E.register(s,ctx=>read(ctx)[s],{by:'theodiga'}));
-window._thExport={anchor:ANCHOR,ruin:R.s};
+window._thExport={anchor:ANCHOR,ruin:R.s,world:THW};
 })();

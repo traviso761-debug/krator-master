@@ -16,10 +16,12 @@ extends SceneTree
 ##     page's own colour is off it);
 ##   - the region's Ālph stops in the block, runs again below it;
 ##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
-##     short of them)
+##     short of them);
+##   - the clergy's levels (xanadu/xa_theodiga.gd) mounted with it at scale 1, under the Dome's deck and over the cut ground
 
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
 
 var scene: Node3D = null
 var fails := 0
@@ -355,6 +357,51 @@ func _process(_dt: float) -> bool:
 		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
 	var page_col := Vector3(0.018, 0.058, 0.05)
 	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
+	# ---------------------------------------------------------------- the clergy's levels (xanadu/xa_theodiga.gd, 2026-12-08)
+	# mounted with the ruin at the world's scale: the dam's frame at scale 1 (full-size storeys in the 0.7 shell), every unit and
+	# piece drawn; their tops under the Dome's deck (foot + 420 x 0.7); their floors over the ground where the canyon is cut
+	# (|u| under the floor's edge): the levels stand in the dam, not in the rock or over it (negatives: the levels at the page's
+	# scale stand over the crest; dropped to the foot they are under the ground)
+	var holder := W.get_meta("dam_levels", null) as Node3D
+	var RS: Dictionary = W.get_meta("dam_rooms", {})
+	ok("the clergy's levels are mounted with the ruin (its place and turn, scale 1), every unit and piece drawn",
+		holder != null and holder.position.distance_to(W.position) < 0.01 and absf(holder.rotation.y - W.rotation.y) < 1e-5
+		and holder.scale.is_equal_approx(Vector3.ONE) and int(RS.get("units", 0)) == 70 and int(RS.get("pieces", 0)) > 6000
+		and (RS.get("missing", ["?"]) as Array).is_empty(), str(RS).substr(0, 220))
+	if holder != null:
+		var AJ: Dictionary = XaTheodiga.load_data()
+		var Fr: Dictionary = AJ.get("frame", {})
+		# the Dome's deck (420 m on the page, theodiga_blueprint.py): the crest's blocks stand on the 400 m crest under it
+		var crest := holder.position.y + 420.0 * float(Fr.get("s", 0.7))
+		# the crest's blocks, the gallery, the fin heads (the Dome's pavilions stand on its deck)
+		var top := -INF
+		for b_v: Variant in (AJ.get("buildings", []) as Array):
+			if str(b_v["area"]) == "dome":
+				continue
+			for s_v: Variant in (b_v["storeys"] as Array):
+				top = maxf(top, float(s_v["y"]) + float(s_v["h"]))
+		ok("the levels in the dam's body (all but the Dome's pavilions) stand under the Dome's deck", holder.position.y + top <= crest + 0.5, "top %.1f, crest %.1f" % [holder.position.y + top, crest])
+		ok("  negative: at the page's scale (the plan not scaled) they would stand over it", holder.position.y + top / 0.7 > crest + 0.5,
+			"%.1f" % (holder.position.y + top / 0.7))
+		var lv_under := 0
+		var lv_under_neg := 0
+		var n_s := 0
+		for b_v: Variant in (AJ.get("buildings", []) as Array):
+			for s_v: Variant in ((b_v as Dictionary)["storeys"] as Array):
+				for q_v: Variant in (s_v["outline"] as Array).slice(0, 4):
+					var lp := Vector3(float(q_v[0]), float(s_v["y"]), float(q_v[1]))
+					var gp := groot.global_transform.affine_inverse() * holder.global_transform * lp
+					var qu: Vector2 = region.call("dam_uw", gp.x, gp.z)
+					if absf(qu.x) > XaRegion.DAM_UI - 5.0:
+						continue
+					var gh := float(region.call("height_at", gp.x, gp.z))
+					n_s += 1
+					if gp.y < gh - 0.5:
+						lv_under += 1
+					if gp.y - 290.0 < gh - 0.5:
+						lv_under_neg += 1
+		ok("the levels' floors stand over the cut ground (inside the floor's edge)", n_s > 200 and lv_under == 0, "%d of %d under" % [lv_under, n_s])
+		ok("  negative: dropped 290 m (past the foot) they are under it", lv_under_neg > n_s / 4, "%d of %d" % [lv_under_neg, n_s])
 	print("%d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

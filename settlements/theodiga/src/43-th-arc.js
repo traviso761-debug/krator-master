@@ -34,7 +34,10 @@ var TH_ARC=(function(){
   lampStem:'xanadu_common_butter_lamp_rack',bench:'xanadu_common_meditation_cushion',counter:'xanadu_court_altar',servery:'xanadu_court_altar',
   bookcase:'xanadu_common_scroll_rack',books:null,crate:'xanadu_common_relic_crate',drum:'xanadu_court_strongbox',pallet:'xanadu_court_strongbox',
   sacks:null,rug:null,scarecrow:null,stall:null,marketTable:null};   /* the divans and low tables stay the Ancients' (a reception needs two) */
- const zc=x=>-140*(1-Math.pow(x/320,2));
+ /* the dam's frame: the page's (bow 140, half-span 320), or the world's when the program carries one (TH_ARC_FRAME: the
+    program at a scale, theodiga_blueprint.py --export --scale; settlements/theodiga/world) */
+ const FR=()=>typeof TH_ARC_FRAME!=='undefined'?TH_ARC_FRAME:{s:1,bow:140,half:320};
+ const zc=x=>{const F=FR();return -F.bow*(1-Math.pow(x/F.half,2));};
  const prog=u=>PROG[u.kind]===undefined?'store':PROG[u.kind];
  const rnd=v=>Math.round(v*1000)/1000;
  /* THE ONE PLAN (2026-12-08; theodiga_blueprint.py, "THE DAM'S ONE PLAN"): a unit's h is its storey pitch and clear its rooms'
@@ -46,7 +49,7 @@ var TH_ARC=(function(){
     room and the Long Gallery) share its chords, and never cross */
  let BREAKS=null;
  const breaks=()=>{if(BREAKS)return BREAKS;const s=new Set();for(const u of (typeof TH_ARC_PROGRAM!=='undefined'?TH_ARC_PROGRAM:[]))if(u.shape==='arc'){s.add(u.x0);s.add(u.x1);}
-  for(let x=-320;x<=320;x+=4)s.add(x);return BREAKS=[...s].sort((a,b)=>a-b);};
+  {const hs=FR().half;for(let x=-hs;x<=hs;x+=4)s.add(x);}return BREAKS=[...s].sort((a,b)=>a-b);};
  const zbOf=(u,i)=>u.zbs?(i==null?Math.max(...u.zbs):u.zbs[i]):u.zb;
  /* a unit's outline (x, z), counter-clockwise from above; an arc's at storey i (its downstream edge leans in with the face),
     or with no i its widest */
@@ -87,7 +90,7 @@ var TH_ARC=(function(){
   /* an arc's band is cut in z (the dam's faces are z offsets of its line), but a bar is cut across its path: so the bar's
      depth is the band's at the steepest of the arc it crosses (cos of that slope), and its run is trimmed at each end by
      how far its corners swing out there (half the depth times the sine of the slope), so every room stays in the band */
-  if(u.shape==='arc'){const e=u.inset==null?0:u.inset,x0=u.x0+e,x1=u.x1-e,za=u.za+e,zb=zbOf(u,i)-e,zm=(za+zb)/2,sl=x=>Math.atan(Math.abs(2*140*x/(320*320))),th=Math.max(sl(x0),sl(x1));
+  if(u.shape==='arc'){const e=u.inset==null?0:u.inset,x0=u.x0+e,x1=u.x1-e,za=u.za+e,zb=zbOf(u,i)-e,zm=(za+zb)/2,sl=x=>Math.atan(Math.abs(2*FR().bow*x/(FR().half*FR().half))),th=Math.max(sl(x0),sl(x1));
    depth=(zb-za)*Math.cos(th)-.4;const t0=depth/2*Math.sin(sl(x0))+.2,t1=depth/2*Math.sin(sl(x1))+.2,a=x0+t0,b=x1-t1;
    path=t=>{const x=a+(b-a)*t;return [x,zc(x)+zm];};}
   else{const w=u.x1-u.x0,d=u.z1-u.z0;
@@ -112,5 +115,5 @@ var TH_ARC=(function(){
  function entry(AI){return {name:'Theodiga, the inhabited levels',frag:'43-th-arc.js',culture:'xanadu',wealth:.6,
   types:['religious','dwelling-multi','civic'],furnish:true,buildings:()=>buildings(AI)};}
  function levels(){const ys=new Set();for(const u of TH_ARC_PROGRAM)for(let i=0;i<u.n;i++)ys.add(rnd(u.y0+i*u.h));return [...ys].sort((a,b)=>a-b);}
- return {buildings,entry,levels,PROG,HALL,OPEN,RECIPE,DRESS,outline};
+ return {buildings,entry,levels,PROG,HALL,OPEN,RECIPE,DRESS,outline,zc,frame:FR};
 })();

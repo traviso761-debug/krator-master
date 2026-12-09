@@ -244,8 +244,12 @@ function buildDam(scene,gx,gz,d){reseed(9260+d);KOFF=[gx,0,gz];const G=new THREE
  // the ways down from it (T-town-3) hang on the east wall as DRAWN: its face at the grid's nodes (118 along the canyon, 38 up
  // it), bilinear between them; the canyon floor downstream (the mud, the scene's plane beyond it) and the silt upstream
  /* the plan's shells round the clergy's storeys (src/8zz0-th-arc-shell.js), in the dam's frame; no rng() */
- if(PLAN)TH_ARC_SHELL.draw({kput:(n,p,qq,sc)=>kput(n,p,qq,sc,null),wall:BOXC(d),slab:aikSlab,mesh:g=>meshMerged(g,CONC(d),G)});
- if(d>0&&typeof thTownDraw==='function'){const NU=118,NV=38,FC=new Map(),node=(i,j)=>{const k=i*64+j;let f=FC.get(k);if(f==null){f=EAST(i/NU,j/NV);FC.set(k,f);}return f;};
+ /* THE WORLD'S EXPORT (theodiga-today ?thworld=1: settlements/theodiga/world, TH_WORLD in its 89z-rows.js): the open world draws the
+    shells and the clergy's rooms at its own scale (full-size storeys in the 0.7 dam) and lays the town on its own rim, so the
+    page leaves out the shells, the town and everything the town's drawer draws (the ways down, the works, the people) */
+ const THW=typeof TH_WORLD!=='undefined'&&TH_WORLD;
+ if(PLAN&&!THW)TH_ARC_SHELL.draw({kput:(n,p,qq,sc)=>kput(n,p,qq,sc,null),wall:BOXC(d),slab:aikSlab,mesh:g=>meshMerged(g,CONC(d),G)});
+ if(d>0&&!THW&&typeof thTownDraw==='function'){const NU=118,NV=38,FC=new Map(),node=(i,j)=>{const k=i*64+j;let f=FC.get(k);if(f==null){f=EAST(i/NU,j/NV);FC.set(k,f);}return f;};
   const wall=(z,y)=>{const u=clamp((z+700)/1300,0,1)*NU,v=clamp(y/CH,0,1)*NV,i=Math.min(NU-1,Math.floor(u)),j=Math.min(NV-1,Math.floor(v)),a=u-i,b=v-j;
    return (node(i,j)*(1-a)+node(i+1,j)*a)*(1-b)+(node(i,j+1)*(1-a)+node(i+1,j+1)*a)*b;};
   const z0=zf(0)+60,floor=(x,z)=>z>=z0&&z<=z0+500&&Math.abs(x)<(SPAN-40)/2?Math.max(floorY(x,z),0):0;
