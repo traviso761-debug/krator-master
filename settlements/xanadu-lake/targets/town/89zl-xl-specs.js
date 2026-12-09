@@ -198,9 +198,9 @@ XL.SPECS={
   wealth:[.50,.38,.12],andean:.25,ruins:null,
   /* packed onto the drawn world's steep shore (2026-12-08, the owner: "try the steepest case first"): within 450 m of its drawn point,
      the land's own slope (half again as steep as one in two past 100 m), contour rows every 40 m, the houses on their plinths */
-  layout:{own:true,atitlan:true,fixedBlocks:1,fixedGrade:.56,density:1/130,maxSlope:1,half:420,road:30,rows:[30,58,86,114,142,170,198,226,254,282],stairs:[-280,-95,95,280],
+  layout:{own:true,atitlan:true,fixedBlocks:1,fixedGrade:.58,density:1/130,maxSlope:1,half:420,road:40,rows:[40,96,124,180,208,236,264,292],stairs:[-280,-95,95,280],
    market:{x:-200,w:80,d:40},
-   benches:[[380,405],[420,445]],benchHalf:300,stream:null,
+   benches:[[310,380],[392,462]],benchHalf:300,stream:null,
    core:{x:780,d:960,lake:180,fade:300},
    fields:{rows:9}},
   notes:'The busiest of the small towns, all clatter: ten long loom houses in rows up the slope, the dye works by the water staining the shallows, the silk store and the brocade house by the landing.'},

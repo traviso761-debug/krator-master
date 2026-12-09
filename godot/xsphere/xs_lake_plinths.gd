@@ -13,6 +13,8 @@ const PAD := 0.35            # the ledge round the house (m)
 const SINK := 0.6            # under the lowest ground at the plinth's edge (m)
 const MIN_DROP := 0.25       # a drop under this needs no plinth (the house's own base covers it)
 const SAMPLES := 4           # the edge sampled SAMPLES + 1 points a side
+const STRIPS := 3            # the podium in strips across its depth, each down to its own ground
+const BATTER := 0.06         # a regular house's podium faces lean in by this share of their height
 
 
 ## the lowest ground under a footprint of w x d turned by ry about (x, z), PAD round
@@ -55,16 +57,28 @@ static func build(lots: Array, h: Callable, mat: Material) -> Dictionary:
 		if drop < MIN_DROP:
 			continue
 		var top := y - 0.04                       # a hair under the house's floor: its own base hides the seam
-		var bot := g - SINK
-		var sz := Vector3(w + 2.0 * pad, top - bot, d + 2.0 * pad)
-		var xf := Transform3D(Basis(Vector3.UP, ry), Vector3(x, (top + bot) * 0.5, z))
-		_box(st, xf, sz)
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = sz
-		cs.shape = bs
-		cs.transform = xf
-		body.add_child(cs)
+		# the podium stepped down the slope in STRIPS across its depth, each strip down to the ground under it (the uphill part,
+		# buried, is not drawn as a wall face), and a regular house's battered (BATTER of its height in, each outer face: a
+		# Tibetan stone base, not a box; Weaver's GPU shots, 2026-12-09). An Atitlan house's stays flush and plumb: its row abuts
+		var batter := 0.0 if L.has("base") else BATTER
+		var bas := Basis(Vector3.UP, ry)
+		var sd := (d + 2.0 * pad) / float(STRIPS)
+		for k in range(STRIPS):
+			var zc := -(d * 0.5 + pad) + sd * (float(k) + 0.5)
+			var cx := x + bas.z.x * zc
+			var cz := z + bas.z.z * zc
+			var gk := ground_min_strip(h, cx, cz, w, sd, ry)
+			if y - gk < MIN_DROP:
+				continue
+			var bot := gk - SINK
+			var xf := Transform3D(bas, Vector3(cx, (top + bot) * 0.5, cz))
+			_frustum(st, xf, Vector3(w + 2.0 * pad, top - bot, sd), batter, k == 0, k == STRIPS - 1)
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(w + 2.0 * pad, top - bot, sd)
+			cs.shape = bs
+			cs.transform = xf
+			body.add_child(cs)
 		n += 1
 		max_drop = maxf(max_drop, drop)
 	if n == 0:
@@ -76,6 +90,60 @@ static func build(lots: Array, h: Callable, mat: Material) -> Dictionary:
 	mi.mesh = st.commit()
 	mi.material_override = mat
 	return {"mesh": mi, "body": body, "n": n, "max_drop": max_drop}
+
+
+## the lowest ground under a strip w wide (PAD each side) and sd deep about (x, z), turned by ry
+static func ground_min_strip(h: Callable, x: float, z: float, w: float, sd: float, ry: float) -> float:
+	var c := cos(ry)
+	var s := sin(ry)
+	var hw := w * 0.5 + PAD
+	var hd := sd * 0.5
+	var lo := INF
+	for i in range(SAMPLES + 1):
+		for j in range(3):
+			var lx := -hw + 2.0 * hw * float(i) / SAMPLES
+			var lz := -hd + hd * float(j)
+			lo = minf(lo, float(h.call(x + lx * c + lz * s, z - lx * s + lz * c)))
+	return lo
+
+
+## a box of size sz under xf, its bottom grown out by batter x its height on the x faces and on the z faces marked outer (lo: -z,
+## hi: +z): the top flat, the side faces leaning in. Wound clockwise outward; normals from the faces themselves
+static func _frustum(st: SurfaceTool, xf: Transform3D, sz: Vector3, batter: float, lo_outer: bool, hi_outer: bool) -> void:
+	var hx := sz.x * 0.5
+	var hy := sz.y * 0.5
+	var hz := sz.z * 0.5
+	var bx := hx + batter * sz.y
+	var bzl := hz + (batter * sz.y if lo_outer else 0.0)
+	var bzh := hz + (batter * sz.y if hi_outer else 0.0)
+	var T := [Vector3(-hx, hy, -hz), Vector3(hx, hy, -hz), Vector3(hx, hy, hz), Vector3(-hx, hy, hz)]
+	var B := [Vector3(-bx, -hy, -bzl), Vector3(bx, -hy, -bzl), Vector3(bx, -hy, bzh), Vector3(-bx, -hy, bzh)]
+	var quads := [[T[0], T[1], T[2], T[3], Vector3.UP]]
+	for i in range(4):
+		var j := (i + 1) % 4
+		var mid: Vector3 = (T[i] + T[j]) * 0.5
+		quads.append([B[i], B[j], T[j], T[i], Vector3(mid.x, 0.0, mid.z).normalized()])
+	for q_v: Variant in quads:
+		var q: Array = q_v
+		var out: Vector3 = q[4]
+		var p0: Vector3 = q[0]
+		var p1: Vector3 = q[1]
+		var p2: Vector3 = q[2]
+		var nn := (p1 - p0).cross(p2 - p0).normalized()
+		if nn.dot(out) > 0.0:
+			nn = -nn
+		# clockwise from outside: the face normal from the winding points in, so the shading normal is its opposite
+		var nw := (xf.basis * (-nn)).normalized()
+		var order := [[0, 1, 2], [0, 2, 3]] if (p1 - p0).cross(p2 - p0).dot(out) < 0.0 else [[0, 2, 1], [0, 3, 2]]
+		var du := (p1 - p0).length()
+		var dv := ((q[3] as Vector3) - p0).length()
+		var uv := [Vector2(0, 0), Vector2(du, 0), Vector2(du, dv), Vector2(0, dv)]
+		for t_v: Variant in order:
+			for k_v: Variant in (t_v as Array):
+				var k := int(k_v)
+				st.set_normal(nw)
+				st.set_uv(uv[k])
+				st.add_vertex(xf * (q[k] as Vector3))
 
 
 ## a box of size sz under xf: its five visible faces (the bottom is under the ground), wound clockwise outward (Godot's front),

@@ -30,6 +30,7 @@ const SPECS := {
 	"timber_floor": {"fam": "wood.old_wooden_floor_02", "tile": 2.0, "tint": Vector3(0.48, 0.34, 0.22), "grey": false, "ns": 1.00, "macro": 0.07, "metal": 0.0},
 	"dream_mural": {"fam": "wall.mural.dream", "tile": 3.0, "tint": Vector3(0.42, 0.52, 0.72), "grey": false, "ns": 0.90, "macro": 0.04, "metal": 0.0},
 	"temple_mural": {"fam": "wall.mural.temple", "tile": 3.0, "tint": Vector3(0.88, 0.78, 0.60), "grey": false, "ns": 0.85, "macro": 0.04, "metal": 0.05},
+	"rubble_limewash": {"fam": "wall.rubble.limewash", "tile": 2.6, "tint": Vector3(0.68, 0.62, 0.53), "grey": false, "ns": 1.10, "macro": 0.08, "metal": 0.0},
 	"slate_wall": {"fam": "wall.slate.coursed", "tile": 2.4, "tint": Vector3(0.38, 0.40, 0.44), "grey": false, "ns": 1.10, "macro": 0.09, "metal": 0.0},
 	"flagstone": {"fam": "paving.flagstone", "tile": 2.2, "tint": Vector3(0.56, 0.54, 0.50), "grey": false, "ns": 1.05, "macro": 0.08, "metal": 0.0},
 	"alabaster": {"fam": "stone.alabaster", "tile": 2.0, "tint": Vector3(0.90, 0.86, 0.78), "grey": false, "ns": 0.90, "macro": 0.05, "metal": 0.0},
