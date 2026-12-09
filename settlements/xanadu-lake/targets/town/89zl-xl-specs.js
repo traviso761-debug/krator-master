@@ -178,7 +178,7 @@ XL.SPECS={
    {key:'xa_timber_yard',n:2,at:'slope'},{key:'xa_workshop',n:4,at:'slope'},{key:'xa_wayside_shrine',n:2,at:'bench'}],
   craft:{dugouts:0,launches:4,barges:3},stalls:10,
   wealth:[.55,.35,.10],andean:.20,ruins:null,
-  layout:{half:620,road:36,rows:[36,102,168,234,300,366,432],stairs:[-310,0,310],
+  layout:{atitlan:true,fixedBlocks:.4,fixedGrade:99,half:620,road:36,rows:[36,102,168,234,300,366,432],stairs:[-310,0,310],
    market:{x:-170,w:100,d:48},
    benches:[[520,630],[710,820]],benchHalf:600,stream:null,
    core:{x:640,d:880,lake:180,fade:300},
@@ -216,7 +216,7 @@ XL.SPECS={
    {key:'xa_wayside_shrine',n:2,at:'bench'}],
   craft:{dugouts:50,launches:2,barges:1},stalls:10,
   wealth:[.45,.40,.15],andean:.25,ruins:null,
-  layout:{maxSlope:.4,   /* the re-run's wall behind the town rises a third (2026-11-24) */
+  layout:{atitlan:true,fixedBlocks:.5,fixedGrade:99,maxSlope:.4,   /* the re-run's wall behind the town rises a third (2026-11-24) */
    half:580,road:36,rows:[36,102,168,234,300,366,432],stairs:[-290,0,290],
    market:{x:-150,w:96,d:46},
    benches:[[520,630],[710,820]],benchHalf:640,stream:null,
@@ -237,7 +237,7 @@ XL.SPECS={
    {key:'xa_wayside_shrine',n:2,at:'bench'}],
   craft:{dugouts:0,launches:1,barges:2},stalls:12,
   wealth:[.60,.32,.08],andean:.30,ruins:null,
-  layout:{half:480,road:30,rows:[30,96,162,228,294,360,426],stairs:[-240,0,240],
+  layout:{atitlan:true,fixedBlocks:.4,fixedGrade:99,half:480,road:30,rows:[30,96,162,228,294,360,426],stairs:[-240,0,240],
    market:{x:-140,w:96,d:46,d0:96},
    benches:[[500,610],[690,800]],benchHalf:560,
    stream:{x:400,drift:.06,to:960},
@@ -256,7 +256,7 @@ XL.SPECS={
    {key:'xa_workshop',n:4,at:'slope'},{key:'xa_wayside_shrine',n:3,at:'bench'}],
   craft:{dugouts:55,launches:2,barges:1},stalls:12,
   wealth:[.55,.35,.10],andean:.30,ruins:null,
-  layout:{half:620,road:36,rows:[36,102,168,234,300,366,432],stairs:[-310,0,310],
+  layout:{atitlan:true,fixedBlocks:.4,fixedGrade:99,half:620,road:36,rows:[36,102,168,234,300,366,432],stairs:[-310,0,310],
    market:{x:-170,w:100,d:48},
    benches:[[520,630],[710,820]],benchHalf:680,stream:null,
    core:{x:820,d:880,lake:180,fade:300},
@@ -275,7 +275,7 @@ XL.SPECS={
    {key:'xa_sulfur_works',n:3,at:'bench'},{key:'xa_wayside_shrine',n:2,at:'bench'}],
   craft:{dugouts:50,launches:3,barges:1},stalls:14,
   wealth:[.45,.40,.15],andean:.20,ruins:null,
-  layout:{half:500,road:36,rows:[36,102,168,234,300,366,432,498],stairs:[-250,0,250],   /* half 500: the waterfront ends 120 m short of the inlet at x -800, so the waterline eases into the region's own before it */
+  layout:{atitlan:true,fixedBlocks:.75,fixedGrade:99,half:500,road:36,rows:[36,102,168,234,300,366,432,498],stairs:[-250,0,250],   /* half 500: the waterfront ends 120 m short of the inlet at x -800, so the waterline eases into the region's own before it */
    market:{x:-150,w:100,d:48},
    benches:[[590,700],[780,890]],benchHalf:560,stream:null,
    core:{x:520,d:960,lake:180,fade:200},   /* the core's edge 520 m, faded by 720 m: the region's own ground (its inlet) in full at x -800 */
@@ -295,7 +295,7 @@ XL.SPECS={
    {key:'xa_wayside_shrine',n:4,at:'bench'}],
   craft:{dugouts:110,launches:3,barges:8},stalls:24,
   wealth:[.50,.38,.12],andean:.20,ruins:null,
-  layout:{half:900,road:40,rows:[40,106,172,238,304,370,436,502,568,634,700],stairs:[-600,-200,200,600],
+  layout:{atitlan:true,fixedBlocks:.65,fixedGrade:99,half:900,road:40,rows:[40,106,172,238,304,370,436,502,568,634,700],stairs:[-600,-200,200,600],
    market:{x:-460,w:140,d:52},
    benches:[[780,890],[970,1080]],benchHalf:1000,stream:null,
    core:{x:1020,d:1200,lake:180,fade:300},
