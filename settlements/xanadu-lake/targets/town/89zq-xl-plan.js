@@ -446,6 +446,13 @@ function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P
   const n=on(ent&&ent.n!=null?ent.n:(M?M.option_n:4)),s=XMODCITY.lotSeed(0,P.id);
   P.v=Math.floor(KMODHOUSE.u(s,'xl.atl',0)*n)%n;P.gkey=P.key+'~'+tag;P.approx=!ent;P.o=Object.assign({},P.o,{frame:P.frame,drop:P.form});
   P.hid='lk.'+key+'/'+String(P.id).slice(key.length+1);}}
+/* a regular house on an own-ground town's slope (layout.own; the owner, 2026-12-09: "keep shrinking" the podiums) is cut into the
+   hill: its floor lowered from the uphill corner by XL.CUT of its drop (at most XL.CUT_MAX m), its back sunk into the slope as a
+   hillside house's is, so the plinth under its downhill side stands that much lower. P.cut records it */
+XL.CUT=.35;XL.CUT_MAX=2.4;
+function xlCutLots(key,place){const S=XL.SPECS[key];if(!S||!S.layout.own)return;
+ for(const P of place){if(P.kind!=='house'||/^xa_atl_/.test(P.key)||!P.o||P.o.y==null||!(P.drop>0))continue;
+  const c=+Math.min(XL.CUT_MAX,P.drop*XL.CUT).toFixed(2);if(c<.2)continue;P.o.y=+(P.o.y-c).toFixed(3);P.drop=+(P.drop-c).toFixed(2);P.cut=c;}}
 function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);const G=xlGeo(key),Lay=S.layout;
  const mid=[0,xlShoreZ(key,0)-(G.benches.length?G.benches[G.benches.length-1].d1:Lay.rows[Lay.rows.length-1])/2];
  const L={o:mid,h:(x,z)=>xlH(key,x+mid[0],z+mid[1]),P:(x,z)=>[x-mid[0],z-mid[1]]};
@@ -473,7 +480,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
   if(l.order){P.order=l.order;P.o.order=l.order;P.o.seed=l.tseed;P.o.id=l.tid;}
   if(kind==='house'&&/^xa_mod_/.test(l.key))xlModLot(key,P,T.blocks.find(b=>b.id===l.court));
   place.push(P);}
- xlAtlLots(key,place);
+ xlAtlLots(key,place);xlCutLots(key,place);
  // the market's stalls (opt-in extra/88e): two rows in the square's lower half facing their aisle (the hall at its head), the
  // trade from each stall's own hash
  {const D=xlDims('xa_stall',0),mk=Lay.market;if(D&&mk&&S.stalls>0){const per=Math.ceil(S.stalls/2),dx=Math.min(9,(mk.w-16)/per);

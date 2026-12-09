@@ -13,6 +13,14 @@ extends "res://erehwon_vale/ev_flora.gd"
 const LOT_PAD := 3.0
 const WAY_PAD := 2.5
 const BIN := 16.0
+## THE TOWN'S GARDENS (the owner, 2026-12-09: "work on the empty spaces in the shots. We may need more trees"): ground within a
+## bin of a house (its yard, the open ground between a row's podiums and the next street), off its lot and the ways, takes the
+## kit's yard and orchard trees (XPLANT) at GARDEN_KEEP and its flowers, on the town's terraced slopes up to GARDEN_SL (the wild
+## placer stops trees at 0.75: Weaver's flanks are 0.76-1.0 and stood bare)
+const GARDEN_KEEP := 0.5
+const GARDEN_SL := 1.05
+const GARDEN_FLOWERS := 0.55
+var _town_cells: Dictionary = {}
 
 var _bins := {}                     # Vector2i (BIN m) -> Array of keep-out shapes: [0, cx, cz, c, s, hw, hd] a box; [1, ax, az, bx, bz, r] a segment
 
@@ -40,12 +48,19 @@ class LakeGround extends RefCounted:
 ## the town's keep-outs from its lots and ways (towns.json, the scene's frame)
 func set_town(town: Dictionary) -> void:
 	_bins.clear()
+	_town_cells.clear()
 	for L_v: Variant in (town.get("lots", []) as Array):
 		var L: Dictionary = L_v
 		var a := float(L.get("ry", 0.0))
 		var hw := float(L.get("w", 8.0)) * 0.5 + LOT_PAD
 		var hd := float(L.get("d", 8.0)) * 0.5 + LOT_PAD
 		_add([0, float(L["x"]), float(L["z"]), cos(a), sin(a), hw, hd], float(L["x"]), float(L["z"]), maxf(hw, hd) * 1.42)
+		if str(L.get("kind", "")) in ["house", "civic", "work"] and not bool(L.get("water", false)):
+			var ci := int(floor(float(L["x"]) / BIN))
+			var cj := int(floor(float(L["z"]) / BIN))
+			for dj in range(-1, 2):
+				for di in range(-1, 2):
+					_town_cells[Vector2i(ci + di, cj + dj)] = true
 	for w_v: Variant in (town.get("ways", []) as Array):
 		var w: Dictionary = w_v
 		var r := float(w.get("w", 5.0)) * 0.5 + WAY_PAD
@@ -98,6 +113,8 @@ func _in_house(x: float, z: float, pad: float) -> bool:
 func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	if _in_house(x, z, 0.0) or not (ground.call("lake_at", x, z) as Dictionary).is_empty():
 		return ""
+	if _town_cells.has(Vector2i(int(floor(x / BIN)), int(floor(z / BIN)))):
+		return _garden_tree(x, z, y, u, u2)
 	var Z := zones(x, z, y)
 	var sl: float = Z["sl"]
 	if sl > 0.75 or float(Z["wet"]) > 0.985:
@@ -128,6 +145,11 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	if _in_house(x, z, 0.0):
 		return ""
+	if _town_cells.has(Vector2i(int(floor(x / BIN)), int(floor(z / BIN)))) and (ground.call("lake_at", x, z) as Dictionary).is_empty():
+		if u < GARDEN_FLOWERS:
+			var fl: Array = XPLANT["flowers"]
+			return "xa_blood" if u2 > 0.82 else str(fl[int(u2 * 0.999 / 0.82 * fl.size()) % fl.size()])
+		return ""
 	var L: Dictionary = ground.call("lake_at", x, z)
 	if not L.is_empty():
 		var depth := float(L["level"]) - y
@@ -152,3 +174,13 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	if u < 0.40:
 		return "xa_blood" if u2 < 0.6 else ("xa_box" if u2 < 0.8 else "xa_meadow")
 	return ""
+
+
+## a garden tree in the town's cells: the kit's yard trees, orchard and shade by the houses, a cypress now and then (XPLANT)
+func _garden_tree(x: float, z: float, y: float, u: float, u2: float) -> String:
+	var sl: float = zones(x, z, y)["sl"]
+	if sl > GARDEN_SL or u > GARDEN_KEEP:
+		return ""
+	var kind := "orchard" if u2 < 0.35 else ("tree" if u2 < 0.7 else ("shade" if u2 < 0.88 else "conifer"))
+	var L: Array = XPLANT[kind]
+	return str(L[int(Smp.vnoise2(x / 9.0, z / 9.0, 47) * 997.0) % L.size()])
