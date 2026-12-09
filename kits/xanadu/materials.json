@@ -1,6 +1,6 @@
 {
  "build": "xanadu",
- "note": "The Xanadu kit's adapter onto the material library (core/materials/PLAN.md), for the kit's own sheet (build.py, 2026-11-09): settlements/xanadu/materials.json's rows copied unchanged (every family is the kit's). targets/sheet/88y-xasheet-matlib.js binds them (KMAT.bindMat). Longsong's XAK still takes Xanadu's pack. Keep it in step with Xanadu's until the matlib item (MODULARITY-PLAN.md step 4) gives the kit one adapter. (2026-11-09) xMarble (rock.marble012, the colour map only) is the vein map of the Pleasure Dome's black-and-white pattern system (kits/xanadu/src/78b-xa-pattern.js reads it through KMAT.packed, not KMAT.bindMat: the two stones are made from it in the shader); a polished nero and a statuario are owed (core/materials/PROMPTS-NEEDED.md). (2026-11-10) xMarbleB (stone.marble.black), xMarbleW (stone.marble.calacatta) and xOpArt (patterns/xanadu/op-art-arcs) are the Pleasure Domes' owed sets (core/materials/PROMPTS-NEEDED.md section 41), optional until delivered: 78b's xpLib takes the two marbles in place of xMarble's lift and inversion as soon as both are packed; the op-art sheet is not read yet (the wallcovering is the shader's). (2026-12-08) xat*: the Atitlan block houses (kits/xanadu/ATITLAN.md, extra/88oa-88od): xatBlock binds concrete.concrete_wall_009 until the laid block is delivered (core/materials/PROMPTS-NEEDED.md section 98); xatM_<id> are the painted murals (core/materials/patterns/xanadu-atitlan, made by kits/xanadu/tools/xat_murals.js; zigzag, lozenge, bird and deer the kit's own).",
+ "note": "The Xanadu kit's adapter onto the material library (core/materials/PLAN.md), for the kit's own sheet (build.py, 2026-11-09): settlements/xanadu/materials.json's rows copied unchanged (every family is the kit's). targets/sheet/88y-xasheet-matlib.js binds them (KMAT.bindMat). Longsong's XAK still takes Xanadu's pack. Keep it in step with Xanadu's until the matlib item (MODULARITY-PLAN.md step 4) gives the kit one adapter. (2026-11-09) xMarble (rock.marble012, the colour map only) is the vein map of the Pleasure Dome's black-and-white pattern system (kits/xanadu/src/78b-xa-pattern.js reads it through KMAT.packed, not KMAT.bindMat: the two stones are made from it in the shader); a polished nero and a statuario are owed (core/materials/PROMPTS-NEEDED.md). (2026-11-10) xMarbleB (stone.marble.black), xMarbleW (stone.marble.calacatta) and xOpArt (patterns/xanadu/op-art-arcs) are the Pleasure Domes' owed sets (core/materials/PROMPTS-NEEDED.md section 41), optional until delivered: 78b's xpLib takes the two marbles in place of xMarble's lift and inversion as soon as both are packed; the op-art sheet is not read yet (the wallcovering is the shader's). (2026-12-08) xat*: the Atitlan stone houses (kits/xanadu/ATITLAN.md, extra/88oa-88od), of the lake's own stone, no concrete (the owner): xatBlock the rubble walls (rock.old_stone_wall), xatSlab the dressed courses, quoins and copings (stone.cut), xatTank the copper cistern; xatM_<id> are the painted murals (core/materials/patterns/xanadu-atitlan, made by kits/xanadu/tools/xat_murals.js; zigzag, lozenge, bird and deer the kit's own).",
  "size": 512,
  "families": {
   "wood": {
@@ -829,19 +829,18 @@
    "optional": true
   },
   "xatBlock": {
-   "lib": "concrete.concrete_wall_009",
-   "class": "flat",
+   "lib": "rock.old_stone_wall",
+   "class": "relief",
    "scale": [
-    1.6,
-    1.6
+    2.4,
+    2.4
    ],
    "tint": {
-    "keep": 0,
-    "mean": 0.6,
-    "colour": "#9a9890"
+    "keep": 1,
+    "mean": null
    },
    "metal": 0,
-   "normalScale": 0.6
+   "normalScale": 0.9
   },
   "xatRender": {
    "lib": "plaster.white_stucco_02",
@@ -859,33 +858,18 @@
    "normalScale": 0.6
   },
   "xatSlab": {
-   "lib": "concrete.slab",
-   "class": "flat",
+   "lib": "stone.cut",
+   "class": "relief",
    "scale": [
-    1.5,
-    1.5
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.7,
-    "colour": "#b4b0a6"
-   },
-   "metal": 0,
-   "normalScale": 0.6
-  },
-  "xatRebar": {
-   "lib": "metal.rust.heavy",
-   "class": "flat",
-   "scale": [
-    1,
-    1
+    2.0,
+    2.0
    ],
    "tint": {
     "keep": 1,
     "mean": null
    },
-   "metal": 0.3,
-   "normalScale": 0.5
+   "metal": 0,
+   "normalScale": 0.7
   },
   "xatIron": {
    "lib": "metal.painted.chipped",
@@ -930,18 +914,18 @@
    "normalScale": 0.8
   },
   "xatTank": {
-   "lib": "plastic.moulded",
+   "lib": "metal.copper.weathered.streaked",
    "class": "flat",
    "scale": [
-    1,
-    1
+    1.2,
+    1.2
    ],
    "tint": {
-    "keep": 0,
-    "mean": 0.5
+    "keep": 1,
+    "mean": null
    },
-   "metal": 0,
-   "normalScale": 0.4
+   "metal": 0.5,
+   "normalScale": 0.5
   },
   "xatPangden": {
    "lib": "patterns/xanadu/cholet-pangden-stripe",
@@ -1047,34 +1031,6 @@
    "scale": [
     3,
     3
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_chev_sprite": {
-   "lib": "patterns/xanadu-atitlan/chev-sprite",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_chev_sprite_lake": {
-   "lib": "patterns/xanadu-atitlan/chev-sprite-lake",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
    ],
    "tint": {
     "keep": 1,
@@ -1215,6 +1171,132 @@
    "scale": [
     4,
     2.4
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_harl_palopo": {
+   "lib": "patterns/xanadu-atitlan/harl-palopo",
+   "class": "flat",
+   "scale": [
+    3.6,
+    2.88
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_hex_palopo": {
+   "lib": "patterns/xanadu-atitlan/hex-palopo",
+   "class": "flat",
+   "scale": [
+    1.98,
+    1.9
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_rays_santamarta": {
+   "lib": "patterns/xanadu-atitlan/rays-santamarta",
+   "class": "flat",
+   "scale": [
+    8.0,
+    4.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_rays_green": {
+   "lib": "patterns/xanadu-atitlan/rays-green",
+   "class": "flat",
+   "scale": [
+    8.0,
+    4.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_beads_raquira": {
+   "lib": "patterns/xanadu-atitlan/beads-raquira",
+   "class": "flat",
+   "scale": [
+    2.2,
+    1.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_zocalo_guatape": {
+   "lib": "patterns/xanadu-atitlan/zocalo-guatape",
+   "class": "flat",
+   "scale": [
+    2.4,
+    0.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_rombos_catarina": {
+   "lib": "patterns/xanadu-atitlan/rombos-catarina",
+   "class": "flat",
+   "scale": [
+    3.2,
+    2.4
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_waves_catarina": {
+   "lib": "patterns/xanadu-atitlan/waves-catarina",
+   "class": "flat",
+   "scale": [
+    2.7,
+    2.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_stars_catarina": {
+   "lib": "patterns/xanadu-atitlan/stars-catarina",
+   "class": "flat",
+   "scale": [
+    2.8,
+    2.1
    ],
    "tint": {
     "keep": 1,

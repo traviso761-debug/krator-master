@@ -28,9 +28,13 @@ const PAL = {
   sunset:  { ground: 0xf08a2a, a: 0xf2c12e, b: 0xc83a2e, c: 0x2f4fae, d: 0xf2f0ea, e: 0x3aa84a },   /* orange, yellow, red, cobalt */
   frieze:  { ground: 0x2f5fc0, a: 0xf2c12e, b: 0x3aa84a, c: 0xf4f2ea, d: 0x2ab8c0, e: 0xe8483a },   /* blue, yellow, green, white */
   xanadu:  { ground: 0xe8a030, a: 0x6e2a2a, b: 0x2aa5a0, c: 0xd4a030, d: 0xf4efe4, e: 0x1e3f8a },   /* saffron, maroon, turquoise, gold */
-  /* the pixel-sprite wall (the owner, 2026-12-08: "pseudo pixelated pseudo sprites" in the manner of an old terminal game's
-     tiles): a deep teal ground, a faint dot grid, figures in one colour and one detail colour */
-  sprite:  { ground: 0x0f3b3a, a: 0xbcd4cc, b: 0xb59a6a, c: 0x22a82e, d: 0xd8521e, e: 0xd46ad8, g: 0x3aaee0, f: 0x4f7f7a, h: 0xf2f0ea }
+  carnival:{ ground: 0xd8372c, a: 0x3ab04a, b: 0x2a4fc8, c: 0xf2c12e, d: 0x2ab8b0, e: 0xe85aa0, f: 0x2a2420 },   /* the Palopo harlequin: red, green, blue, yellow, teal, pink */
+  guatape: { ground: 0xc8302a, a: 0xf2c12e, b: 0x2f9a5a, c: 0x2f5fc0, d: 0xf4f2ea, e: 0xe8483a },   /* Guatape's dado: red foot, yellow band, green roundels, blue cap */
+  favela:  { ground: 0xf4f2ea, a: 0xf05aa0, b: 0xf08a2a, c: 0xf2c12e, d: 0xf4f2ea, e: 0xd8372c },   /* Santa Marta: pink, orange, yellow, red, white between */
+  favelag: { ground: 0xf4f2ea, a: 0x3ab04a, b: 0x2ab8c0, c: 0xa8d040, d: 0xf4f2ea, e: 0x2f5fc0 },   /* Santa Marta's greens: green, turquoise, lime, blue */
+  catarina:{ ground: 0xf4f2ea, a: 0x1f4fc0, b: 0x22b0c8, c: 0x6a3aa8, d: 0x2aa06a, e: 0x0f2a78 },   /* Santa Catarina Palopo: indigo, turquoise, purple, green on white */
+  catalake:{ ground: 0xf4f2ea, a: 0x0f2a78, b: 0x1f6fd0, c: 0x6a3aa8, d: 0x22b0c8, e: 0x2aa06a },   /* its lake: deep blue to turquoise */
+  raquira: { ground: 0xd8372c, a: 0x2f4fae, b: 0xf2c12e, c: 0x3aa84a, d: 0xf4f2ea, e: 0x1f3f8a }    /* Raquira: red ground, white dot triangles, blue rope */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -59,11 +63,10 @@ const DEER = [
   '..aa....aa..',
   '..a.a..a.a..',
   '.a...a.a..a.'];
-const TUFT = ['c...c..c', '.c.c..c.', '.c.c.c..', '..c..c..'];
 const DIAMOND5 = ['..a..', '.aba.', 'abcba', '.aba.', '..a..'];
 
-/* ---------------------------------------------------------------- the sprite maker (the owner, 2026-12-08: pixel sprites as
-   another Palopo figure, "more cohesive creatures or heroic figures", on San Juan's cobalt ground). Original figures, built from
+/* ---------------------------------------------------------------- the sprite maker (the owner, 2026-12-08: pixel sprites, 
+   "more cohesive creatures or heroic figures", on San Juan's cobalt ground). Original figures, built from
    the kit's own templates below (m the body, x the garment, w white, k the accent) and dressed from a seed: a hero takes a spear,
    a shield, a staff or a banner and a crest, horns or a hood; a creature its markings. The colours are palette keys chosen per
    figure. sprite(seed, 'hero' | 'beast') returns rows of palette keys ('.' none), facing right */
@@ -111,10 +114,6 @@ function sprite(seed, kind) {
   const out = g.map(r => r.map(ch => ch === '.' ? '.' : map[ch] || m).join('')); SPRITES.set(key, out); return out;
 }
 
-/* a sprite's main colour: its most common key */
-const spriteMain = sp => { if (sp._main) return sp._main; const n = {}; for (const r of sp) for (const ch of r) if (ch !== '.') n[ch] = (n[ch] || 0) + 1;
-  return (sp._main = Object.keys(n).sort((p, q) => n[q] - n[p])[0]); };
-
 /* ---------------------------------------------------------------- periodic helpers (metres; a tile W x H) */
 function Tile(W, H, seed) {
   const T = { W, H, seed };
@@ -148,13 +147,9 @@ const PAINT = {
   /* the Palopo wall: concentric stepped diamonds round a brocade bird, each tile's diamonds meeting its neighbours' in chevrons */
   chevron(T, P, x, y) {
     const cx = T.W / 2, cy = T.H / 2, s = .08, du = T.dx(x, cx), dv = T.dy(y, cy);
-    if (T.set.fig === 'sprite') {   /* the pixel sprite in the bird's place (the owner, 2026-12-08: another Palopo figure) */
-      const sp = sprite(KRAND.child(T.seed, 'fig'), 'hero'), k = figure(T, sp, x, y, cx, cy, .075, 1);
-      if (k) return k === spriteMain(sp) ? 'd' : 'e';   /* the palette's dark key, the detail in its accent */
-    } else {
-      const f = figure(T, QUETZAL, x, y, cx, cy - .02, .075, 1);
-      if (f) return f === 'e' ? 'ground' : f === 'c' ? 'e' : f === 'b' ? 'b' : 'a';
-    }
+
+    const f = figure(T, QUETZAL, x, y, cx, cy - .02, .075, 1);
+    if (f) return f === 'e' ? 'ground' : f === 'c' ? 'e' : f === 'b' ? 'b' : 'a';
     const d = (Math.floor(Math.abs(du) / s) + Math.floor(Math.abs(dv) / s)) * s;
     if (d < .62) return 'ground';
     const k = Math.floor((d - .62) / .09) % 6;
@@ -275,6 +270,106 @@ const PAINT = {
     const G = ['dddddddd..', 'd......d..', 'd.dddd.d..', 'd.d..d.d..', 'd.d.dd.d..', 'd.d....ddd'];
     const ch = (G[5 - r] || '........')[k];
     return ch === 'd' ? 'd' : 'ground';
+  },
+  /* the harlequin wall (the Palopo street of diamonds): tall rhombi, each split down its middle into two colours, so the
+     field reads as faceted gems; no outline, the colours meet. Colour per half from the cell, periodic in the tile */
+  harlequin(T, P, x, y) {
+    const n = Math.max(2, Math.round(T.W / 1.2)), m = Math.max(2, Math.round(T.H / .72)), a = T.W / n, b = T.H / m;
+    const u = x / a + y / b, v = x / a - y / b, iu = Math.floor(u), iv = Math.floor(v);
+    const cu = iu + .5, cv = iv + .5, cx = (cu + cv) / 2 * a, side = x < cx ? 0 : 1;
+    /* a cell's key up to the tile's repeat: (W, 0) moves (iu, iv) by (n, n), (0, H) by (m, -m), so s = iu + iv mod 2n, d = iu - iv mod 2m */
+    const K = ['ground', 'a', 'b', 'c', 'd', 'e'], s2 = iu + iv, d2 = iu - iv;
+    const h = KRAND.hash(T.seed, 'harl', ((s2 % (2 * n)) + 2 * n) % (2 * n), ((d2 % (2 * m)) + 2 * m) % (2 * m), side);
+    const k = KRAND.unit(h) * 6 | 0;
+    /* the two halves differ: the right one steps on round the palette */
+    return K[side ? (k + 1 + (KRAND.unit(KRAND.hash(h, 1)) * 4 | 0)) % 6 : k];
+  },
+  /* the honeycomb (the hexes over the Palopo shopfront): bright hexes of every colour, a dark grout line between */
+  hex(T, P, x, y) {
+    const n = Math.max(1, Math.round(T.W / (3 * .11))), r = T.W / (3 * n), m = Math.max(1, Math.round(T.H / (Math.sqrt(3) * r))), rh = T.H / m;
+    const cand = [];
+    for (const off of [0, 1]) {
+      const ox = off * 1.5 * r, oy = off * rh / 2, i = Math.round((x - ox) / (3 * r)), j = Math.round((y - oy) / rh);
+      for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1]) {
+        const cx = ox + (i + di) * 3 * r, cy = oy + (j + dj) * rh;
+        cand.push([Math.hypot(x - cx, (y - cy) * (Math.sqrt(3) * r / rh)), ((i + di) % n + n) % n, ((j + dj) % m + m) % m, off]);
+      }
+    }
+    cand.sort((p, q) => p[0] - q[0]);
+    if (cand[1][0] - cand[0][0] < .012) return 'f';
+    const c = cand[0];
+    return ['a', 'b', 'c', 'd', 'e', 'ground'][KRAND.unit(KRAND.hash(T.seed, 'hex', c[1], c[2], c[3])) * 6 | 0];
+  },
+  /* the zocalo (Guatape's dado): a red foot, a yellow band of panels framed in white, a green spoked roundel in each, a blue
+     cap with a white bead row */
+  zocalo(T, P, x, y) {
+    const H = T.H, w = T.W / Math.max(1, Math.round(T.W / .6)), i = Math.floor(x / w), u = x - (i + .5) * w;
+    if (y < .14 * H) return 'ground';
+    if (y > .84 * H) { const bu = (((x / .1) % 1 + 1) % 1 - .5) * .1, bv = y - .92 * H; return bu * bu + bv * bv < .018 * .018 ? 'd' : 'c'; }
+    if (y < .18 * H || y > .8 * H || Math.abs(u) > w / 2 - .025) return 'd';
+    const v = y - .49 * H, r = Math.hypot(u, v), R = Math.min(w, .62 * H) * .4, an = Math.atan2(v, u);
+    if (r < R && r > R * .8) return 'b';
+    if (r < R * .22) return 'b';
+    if (r < R * .8 && Math.abs(((an / (Math.PI / 4)) % 1 + 1) % 1 - .5) > .4) return 'b';
+    return 'a';
+  },
+  /* the rays (the Santa Marta hill): broad diagonal bands of colour with white bands between, house-sized, rising to the right */
+  rays(T, P, x, y) {
+    const s = x / T.W + y / T.H, f = ((s % 1) + 1) % 1;
+    const B = [['a', .2], ['d', .07], ['b', .2], ['d', .07], ['c', .2], ['d', .07], ['e', .12], ['d', .07]];
+    let t = 0; for (const [k, wd] of B) { t += wd; if (f < t) return k; }
+    return 'd';
+  },
+  /* Santa Catarina Palopo's huipil band, a wall high: rows of stepped brocade diamonds side by side (concentric, colour on
+     colour), a zigzag band between the rows, a thin line under each */
+  rombos(T, P, x, y) {
+    const H = T.H, rows = Math.max(1, Math.round(H / 1.2)), rh = H / rows, rj = Math.floor(y / rh), ry = y - rj * rh;
+    if (ry < .2 * rh) {   /* the zigzag band */
+      const zp = T.W / Math.max(1, Math.round(T.W / .3)), f = ((x / zp) % 1 + 1) % 1, zz = .04 * rh + .12 * rh * Math.abs(f - .5) * 2;
+      if (Math.abs(ry - zz) < .025) return 'b';
+      if (Math.abs(ry - zz - .05) < .012) return 'c';
+      return 'ground';
+    }
+    if (Math.abs(ry - .22 * rh) < .012) return 'a';
+    const n = Math.max(1, Math.round(T.W / .8)), w = T.W / n, i = Math.floor(x / w), u = Math.abs(x - (i + .5) * w), v = Math.abs(ry - .61 * rh);
+    const s = .045, d = (Math.floor(u / s) + Math.floor(v / s)) * s, R = Math.min(w / 2, .38 * rh);
+    if (d > R) return 'ground';
+    const ring = Math.floor(d / (s * 1.5));
+    const K = (i + rj) % 2 ? ['e', 'ground', 'a', 'b', 'ground', 'c'] : ['c', 'ground', 'b', 'a', 'ground', 'd'];
+    return K[ring % 6];
+  },
+  /* Santa Catarina's lake: stacked zigzag bands, the waves, deep blue to turquoise and back, a white line in each trough */
+  waves(T, P, x, y) {
+    const zp = T.W / Math.max(1, Math.round(T.W / .9)), f = ((x / zp) % 1 + 1) % 1, off = .18 * Math.abs(f - .5) * 2;
+    const bh = T.H / Math.max(1, Math.round(T.H / .22)), k = Math.floor((y + off) / bh), fy = (y + off) / bh - k;
+    if (fy < .12) return 'ground';
+    return ['a', 'b', 'd', 'b', 'a', 'c'][((k % 6) + 6) % 6];
+  },
+  /* the huipil's eight-point star flower in a grid, alternate cells in two colourways, a stepped diamond at each crossing */
+  stars(T, P, x, y) {
+    const n = Math.max(1, Math.round(T.W / .7)), m = Math.max(1, Math.round(T.H / .7)), w = T.W / n, h = T.H / m;
+    const i = Math.floor(x / w), j = Math.floor(y / h), u = x - (i + .5) * w, v = y - (j + .5) * h, r = Math.hypot(u, v), a = Math.atan2(v, u);
+    const alt = (i + j) % 2, s = .035;
+    const cu = T.dx(x, 0), cv = T.dy(y, 0), ga = Math.round(x / w) * w, gb = Math.round(y / h) * h, gd = Math.floor(Math.abs(x - ga) / s) + Math.floor(Math.abs(y - gb) / s);
+    if (gd < 3) return gd < 1 ? 'e' : 'd';
+    const R = .26 * Math.min(w, h) / .7 * 1.0, petal = R * (.55 + .45 * Math.abs(Math.cos(4 * a)));
+    if (r < R * .16) return alt ? 'e' : 'c';
+    if (r < petal * .62 && Math.abs(Math.cos(4 * a)) > .5) return alt ? 'b' : 'a';
+    if (r < petal) return alt ? 'a' : 'c';
+    if (r < petal + .02) return 'b';
+    return 'ground';
+  },
+  /* the beads (Raquira's walls): rows of hanging triangles of white dots on a red ground, a blue rope line above each row */
+  beads(T, P, x, y) {
+    const H = T.H, rows = 2, rh = H / rows, rj = Math.floor(y / rh), ry = y - rj * rh;
+    if (Math.abs(ry - .9 * rh) < .02) return 'a';
+    const w = T.W / Math.max(1, Math.round(T.W / .55)), i = Math.floor(x / w), u = x - (i + .5) * w, v = .82 * rh - ry;
+    const p = .045, row = Math.round(v / p);
+    if (row < 0 || row > 7) return 'ground';
+    const half = (7 - row) / 2, col = Math.round(u / p + half) - half;
+    if (Math.abs(col) > half + .01) return 'ground';
+    const du = u - col * p, dv = v - row * p;
+    return du * du + dv * dv < (.014) * (.014) ? (row % 3 === 2 ? 'b' : 'd') : 'ground';
   }
 };
 

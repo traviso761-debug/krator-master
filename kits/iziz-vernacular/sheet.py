@@ -124,9 +124,10 @@ def check(order, bodies, generative, scoped):
     return errs
 
 
-def compose(kit_dir, kit_paths, generative=(), pack=None, virtual=None, target='sheet'):
+def compose(kit_dir, kit_paths, generative=(), pack=None, virtual=None, target='sheet', exclude=()):
     """Read every fragment of the sheet: the shell and core (core_paths()), the kit's (kit_paths: {name: path}) and its
-    targets/<target>/; `virtual` {name: body} GENERATED bodies; `pack` the KMAT pack key of the kit's tex/. A kit file with a
+    targets/<target>/; `virtual` {name: body} GENERATED bodies; `pack` the KMAT pack key of the kit's tex/ (`exclude`: families of
+    it this page leaves out, those only a sibling page draws). A kit file with a
     core file's name stops the build (the sheet reads core in place; nothing is vendored)."""
     paths = core_paths()
     tdir = os.path.join(kit_dir, 'targets', target)
@@ -145,7 +146,7 @@ def compose(kit_dir, kit_paths, generative=(), pack=None, virtual=None, target='
     if pack:
         sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
         import matlib_pack
-        bodies[MATLIB_PACK] = matlib_pack.fragment(kit_dir, pack, side=side)
+        bodies[MATLIB_PACK] = matlib_pack.fragment(kit_dir, pack, exclude=tuple(exclude), side=side)
         virtual[MATLIB_PACK] = bodies[MATLIB_PACK]
     order = sorted(bodies)
     scoped = set(CORE_HOST) | set(khost.SHADER) | set(virtual)
