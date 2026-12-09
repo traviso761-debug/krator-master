@@ -17,7 +17,8 @@ const PATH := "res://data/theodiga/dam/world.json"
 ## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
 ## foot follows), and the page's lake this far
 ## over the reservoir's laguna (the two planes meet at the page's canyon's upstream end: the page's on top, never co-planar)
-const AXIS_SPHERE := Vector2(-231127.0, -63303.0)
+## (in the 1:20 world since 2026-12-08: the 1:30 point -231127, -63303 carried through the real ground)
+const AXIS_SPHERE := Vector2(-228908.0, -62151.0)
 const LAKE := XaRegion.THEO_LEVEL
 const PAGE_OVER := 0.2
 ## the reservoir's box (scene frame): Lake Theodiga's outline's (until 2026-12-08 the Ālph's arm from Lake Erehwon's last rows,

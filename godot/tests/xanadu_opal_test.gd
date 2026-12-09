@@ -2,7 +2,7 @@ extends SceneTree
 ## OPAL VALLEY IN THE OPEN WORLD (xanadu/xa_opal.gd; the owner, 2026-12-08: "implement this biome including all its station
 ## elements; all biome elements must be audited after implementation to make sure they showed up in the open world ... the border
 ## of the two biomes ... seamless"). Headless, on the drawn Xanadu sphere:
-##   & <godot> --headless --path godot --script res://tests/xanadu_opal_test.gd '--' --drawn --no-grass --no-life
+##   & <godot> --headless --path godot --script res://tests/xanadu_opal_test.gd '--' --drawn --no-grass
 ## Checks, each with a negative:
 ##   - the mask reads inside at every station and outside away from the valley (negative: a point 3 km off reads outside)
 ##   - every species the valley places (the natives' trees, each station's floor) is picked inside it, and each station's own

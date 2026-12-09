@@ -580,10 +580,41 @@ func _station_cave(R: Dictionary, s: Vector2, up: Vector2) -> void:
 	if sec != null:
 		sec.get_parent().remove_child(sec)
 		sec.queue_free()
+	_convex_colliders(look)
 	var cave := look.find_child("PrismGlacierSnoutCave_0", true, false)
 	_count("ice_cave", 1 if cave != null else 0)
 	_count("calved_blocks", 1 if look.find_child("CalvedBlueIceBlocks", true, false) != null else 0)
 	notes.append("the glacier cave: the station's, %s" % ("built" if cave != null else "MISSING"))
+
+
+## the station's builder gives its snout's face and its vault trimesh colliders (create_trimesh_collision: one-sided
+## ConcavePolygonShape3D); the open world takes volumetric ones only (godot/CLAUDE.md rule 3, xanadu_open_test "no trimesh
+## colliders"), so each is replaced by its mesh's convex decomposition (MeshInstance3D.create_multiple_convex_collisions).
+## Returns the hulls made
+func _convex_colliders(root: Node) -> int:
+	var n := 0
+	var cs := MeshConvexDecompositionSettings.new()
+	cs.max_convex_hulls = 48
+	cs.resolution = 20000
+	cs.max_concavity = 0.5
+	for body_v: Node in root.find_children("*", "StaticBody3D", true, false):
+		var concave := false
+		for ch: Node in body_v.get_children():
+			if ch is CollisionShape3D and (ch as CollisionShape3D).shape is ConcavePolygonShape3D:
+				concave = true
+		if not concave:
+			continue
+		var mi := body_v.get_parent() as MeshInstance3D
+		body_v.get_parent().remove_child(body_v)
+		body_v.free()
+		if mi == null or mi.mesh == null:
+			continue
+		mi.create_multiple_convex_collisions(cs)
+		for b2: Node in mi.get_children():
+			if b2 is StaticBody3D:
+				n += b2.get_child_count()
+	notes.append("the glacier cave's colliders: %d convex hulls in place of the station's trimesh" % n)
+	return n
 
 
 ## the open world's ground as the station's sampler reads it (terrain_h, water_h in the station's frame): the drawn ground

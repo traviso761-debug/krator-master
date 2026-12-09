@@ -233,6 +233,7 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 	if lake_carves.size() > 0 and not in_block:
 		for K: Dictionary in lake_carves:
 			h = lake_h(K, x, z, h)
+	var h_dry := h
 	if riv_on:
 		h = river_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
@@ -241,7 +242,10 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 		if tn.x < BENCH_OUT:
 			# the trail's bench: level across its tread (cut into the slope above, built up below), the gullies eased out
 			# where it crosses them, the slope's own ground again a few metres off
-			return lerpf(tn.y, h - cut * smoothstep(4.0, 14.0, tn.x), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
+			var hb := lerpf(tn.y, h - cut * smoothstep(4.0, 14.0, tn.x), smoothstep(BENCH_HALF, BENCH_OUT, tn.x))
+			# a river's bed (carve_rivers) under the bench keeps its channel: the trail fords it (at 1:20, where the corridor's
+			# trails are first drawn, their benches filled the Āis Drāi's and others' channels where they ran beside them)
+			return minf(hb, h) if h < h_dry - 0.3 else hb
 	return h - cut
 
 
@@ -260,7 +264,9 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 ##     from it to Theodiga
 const THEO_LEVEL := -530.0            # Lake Theodiga, 10 m under Lake Erehwon (the owner, 2026-12-08: "10m lower than lake erewhon instead")
 const ERE_LEVEL := -520.01
-const THEO_C := Vector2(6230.0, -120.0)
+## the hand-placed points are in the 1:20 world (world_map.K, the owner 2026-12-08: "let's do things in 1:20"), carried from
+## the 1:30 frame through the real ground (k30 drawn -> real -> k20 drawn: THEO_C was 6230, -120; FILL_FROM 4746, -1726)
+const THEO_C := Vector2(8071.0, 629.0)
 const THEO_A := 640.0                 # the outline's half-length along the Ālph (THEO_AX) and half-width
 const THEO_B := 360.0
 const THEO_DEPTH := 24.0
@@ -271,13 +277,15 @@ const UPPER_OVER := 100.0
 const UPPER_A := 200.0
 const UPPER_B := 120.0
 const UPPER_DEPTH := 9.0
-const FILL_FROM := Vector2(4746.0, -1726.0)   # the Ālph's start in Lake Erehwon (the reservoir's west end)
-const FILL_BOX := [4350.0, -2500.0, 8000.0, 900.0]     # to x 8000: the Āis Drāi's floor east of Theodiga lay 10 m under its level
+const FILL_FROM := Vector2(5757.0, -1561.0)   # the Ālph's start in Lake Erehwon (the reservoir's west end)
+const FILL_BOX := [5110.0, -2520.0, 10740.0, 2140.0]   # the 1:30 box [4350, -2500, 8000, 900] carried to 1:20 (to its x 8000: the Āis Drāi's floor east of Theodiga lay 10 m under its level)
 const FILL_CELL := 16.0
 var lake_carves: Array = []           # {c, ax, a, b, level, depth, seed, bb: Rect2}
 var fill_on := false
 var _fill_sd := PackedFloat32Array()  # metres to Erehwon's water (negative inside it) over FILL_BOX, FILL_CELL cells
 var _fill_n := Vector2i.ZERO
+var _fill_places := PackedVector2Array()   # the recorded places (index.json "towns", scene frame) the fill keeps off
+const FILL_PLACE := Vector2(150.0, 400.0)  # the fill fades out round a place between these (metres): it keeps its baked ground
 var theo_info := {}
 
 
@@ -336,6 +344,10 @@ func theo_fill_h(x: float, z: float, h: float) -> float:
 	var w := smoothstep(0.0, 180.0, e) * smoothstep(8.0, 110.0, sd) * smoothstep(-566.0, -544.0, h)
 	if w <= 0.0:
 		return h
+	for pl: Vector2 in _fill_places:
+		w *= smoothstep(FILL_PLACE.x, FILL_PLACE.y, pl.distance_to(Vector2(x, z)))
+	if w <= 0.0:
+		return h
 	var ax := theo_ax()
 	var L := (THEO_C - FILL_FROM).length()
 	var p := Vector2(x, z) - FILL_FROM
@@ -351,6 +363,14 @@ func theo_fill_h(x: float, z: float, h: float) -> float:
 ## Erehwon's water over FILL_BOX: a grid of its cells (lake_at is Erehwon's, the ground under its level), then the distance to
 ## its edge (a two-pass chamfer), signed: negative inside
 func _fill_field() -> void:
+	# the places the fill keeps off (at 1:20 the tea terraces lay inside its reach, raised 5 m off their recorded ground)
+	_fill_places = PackedVector2Array()
+	var tw: Dictionary = idx.get("towns", {})
+	for v_v: Variant in tw.values():
+		var v: Array = v_v
+		var p := Vector2(float(v[0]) - off.x, float(v[1]) - off.y)
+		if p.x > FILL_BOX[0] - FILL_PLACE.y and p.x < FILL_BOX[2] + FILL_PLACE.y and p.y > FILL_BOX[1] - FILL_PLACE.y and p.y < FILL_BOX[3] + FILL_PLACE.y:
+			_fill_places.append(p)
 	var nx := int(ceil((FILL_BOX[2] - FILL_BOX[0]) / FILL_CELL))
 	var nz := int(ceil((FILL_BOX[3] - FILL_BOX[1]) / FILL_CELL))
 	_fill_n = Vector2i(nx, nz)
@@ -361,7 +381,9 @@ func _fill_field() -> void:
 			var x := FILL_BOX[0] + (i + 0.5) * FILL_CELL
 			var z := FILL_BOX[1] + (j + 0.5) * FILL_CELL
 			var L := lake_at(x, z)
-			inside[j * nx + i] = 1 if (not L.is_empty() and str(L["id"]).begins_with("xd.lake.333.") and height_at(x, z) < float(L["level"])) else 0
+			# Lake Erehwon's rows by their level, not their id (xd.lake.333 at 1:30, 478 at 1:20)
+			inside[j * nx + i] = 1 if (not L.is_empty() and str(L["id"]).begins_with("xd.lake.") and absf(float(L["level"]) - ERE_LEVEL) < 0.1
+				and height_at(x, z) < float(L["level"])) else 0
 	var D := PackedFloat32Array()
 	for pass_in: int in [1, 0]:
 		D.resize(nx * nz)
@@ -720,7 +742,7 @@ func _connect_rivers() -> Dictionary:
 const MEANDER_A := 30.0
 const MEANDER_L := 380.0
 const GORGE_SWAY := 2.0                # the Ḍhom Ḍrāi's gorge: 60 m a bend
-const MEANDER_BOX := [4350.0, -2600.0, 8300.0, 900.0]    # the basin and the slopes east of it (the Āis Drāi's lower course)
+const MEANDER_BOX := [5100.0, -2640.0, 11180.0, 2160.0]  # the 1:30 box [4350, -2600, 8300, 900] carried to 1:20: the basin and the slopes east of it (the Āis Drāi's lower course)
 
 
 func _meander_rivers() -> void:

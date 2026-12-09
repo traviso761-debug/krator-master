@@ -27,6 +27,7 @@ const XHERO_R := 90.0               # past this a hero tree draws as its mid pro
 const XMOVE := 50.0                 # the eye's move that recomputes the lattice (ov_flora's 220 m left the shadowed heroes behind)
 
 const XaMaquis := preload("res://xanadu/xa_maquis.gd")
+const XaGH := preload("res://xanadu/xa_godshearth.gd")
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -80,6 +81,8 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					h.call("_add_kin")
 				if not skip_w.has("opal") and XaOpal.load_mask():
 					h.set("opal_stats", XaOpal.build_protos(h.get("protos"), h.get("by_species")))
+				if not skip_w.has("gh") and XaGH.load_mask():
+					h.set("gh_stats", XaGH.build_protos(h.get("protos"), h.get("by_species")))
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	return true
 
@@ -119,6 +122,9 @@ func _adopt_lib() -> void:
 	oriental_stats = _lib_helper.get("oriental_stats")
 	station_stats = _lib_helper.get("station_stats")
 	opal_stats = _lib_helper.get("opal_stats")
+	gh_stats = _lib_helper.get("gh_stats")
+	if not gh_stats.is_empty():
+		print("xa_flora: God's Hearth: %d prototypes (%d species in %d stages) in %d ms" % [gh_stats["protos"], gh_stats["species"], gh_stats["stages"], gh_stats["ms"]])
 	if not opal_stats.is_empty():
 		print("xa_flora: Opal Valley: %d prototypes (%d native species, %d floor species, %d features) in %d ms" % [opal_stats["protos"], opal_stats["native"], opal_stats["floor"], opal_stats["features"], opal_stats["ms"]])
 	if not station_stats.is_empty():
@@ -170,6 +176,7 @@ var ribbon_stats := {}
 var crown_stats := {}
 var oriental_stats := {}
 var station_stats := {}
+var gh_stats := {}                  # God's Hearth's prototypes (xa_godshearth.gd): its four trees in five stages, three floor species
 var opal_stats := {}                # Opal Valley's prototypes (xa_opal.gd): natives in their stages, the stations' floor
 var _dream_air: Node3D = null
 
@@ -1358,6 +1365,8 @@ func _dress_lib() -> void:
 	var ori_bound := XaOrientalFlora.dress_materials(protos, repo, tex_cache, dream_val)
 	if not opal_stats.is_empty():
 		opal_stats["dressed"] = XaOpal.OvOpalFlora.dress_materials(protos, repo, tex_cache, dream_val)
+	if not gh_stats.is_empty():
+		gh_stats["dressed"] = XaGH.dress(protos, repo, tex_cache, dream_val)
 	var slots := _discover_slots(protos)
 	var bark_of: Dictionary = slots["bark"]
 	var card_of: Dictionary = slots["card"]
@@ -1378,7 +1387,7 @@ func _dress_lib() -> void:
 		var has_crown_bb := false
 		for pt_v: Variant in (protos[pkey]["parts"] as Array):
 			var pt: Dictionary = pt_v
-			if bool(pt.get("oriental_dressed", false)) or bool(pt.get("opal_dressed", false)):
+			if bool(pt.get("oriental_dressed", false)) or bool(pt.get("opal_dressed", false)) or bool(pt.get("gh_dressed", false)):
 				continue
 			var orig_sm := pt.get("material") as ShaderMaterial
 			var mesh := pt.get("mesh") as Mesh
@@ -1694,6 +1703,53 @@ func _cluster_y(sp: String, x: float, z: float, y: float) -> float:
 	return super._cluster_y(sp, x, z, y)
 
 
+## GOD'S HEARTH (xa_godshearth.gd): inside the caldera's dithered weight, its trees by the soil's heat (none over the boiling
+## cores, the climax belt, the ghost fringe), its floor by the same; "?" leaves the point to Xanadu's (outside it, the cool rim)
+func _gh_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if gh_stats.is_empty() or not XaGH.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaGH.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hw := KRand.cell(SEED + 1301, int(floor(x / 3.0)), int(floor(z / 3.0)))
+	if KRand.unit(hw) >= w:
+		return "?"
+	if float(Z["sl"]) > 0.34:
+		return ""
+	var sp := XaGH.tree_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 2)), KRand.unit(KRand.mix32(hw + 1)))
+	if sp == "?" or sp == "":
+		return sp
+	# the station's density: the Grove's continuous forest, elsewhere along the warm fissures (gh_station_look.gd: tree_prob x fiss)
+	var grove := XaGH.station_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 1))) == "ventgrove"
+	var p := (0.4 if grove else 0.26) * (0.52 + 0.78 * XaGH.fissure(sp2.x, sp2.y))
+	if u > p:
+		return ""
+	if u2 >= XaGH.OWN_SHARE:
+		return "?"
+	return sp if by_species.has(sp) else "?"
+
+
+func _gh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if gh_stats.is_empty() or not XaGH.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaGH.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hc := KRand.cell(SEED + 1303, int(floor(x / 2.0)), int(floor(z / 2.0)))
+	if KRand.unit(hc) >= w:
+		return "?"
+	if u > 0.5 or float(Z["sl"]) > 0.34:
+		return ""
+	if u2 >= XaGH.FLOOR_SHARE:
+		return "?"
+	var sp := XaGH.floor_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 2)))
+	if sp == "?" or sp == "":
+		return sp
+	return sp if by_species.has(sp) else "?"
+
+
 func _opal_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
 	if opal_stats.is_empty() or not XaOpal.loaded():
 		return "?"
@@ -1763,6 +1819,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var sl: float = Z["sl"]
 	if sl > 0.75 or float(Z["wet"]) > 0.985:
 		return ""
+	var gt := _gh_tree(x, z, y, u, u2, Z)
+	if gt != "?":
+		return gt
 	var ov := _opal_tree(x, z, y, u, u2, Z)
 	if ov != "?":
 		return ov
@@ -1913,6 +1972,9 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var sl := float(Z["sl"])
 	if sl > 0.8 or float(Z["wet"]) > 0.985:
 		return base
+	var gc := _gh_cluster(x, z, y, u, u2, Z)
+	if gc != "?":
+		return gc
 	var ov := _opal_cluster(x, z, y, u, u2, Z, base)
 	if ov != "?":
 		return ov
@@ -2100,6 +2162,7 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	var stg_n := {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0}
 	var n := {"trees": 0, "clusters": 0, "planted": 0}
 	var opal_tally := {}            # Opal Valley's species placed in this lattice (the audit's: xa_opal.gd)
+	var gh_tally := {}              # God's Hearth's (xa_godshearth.gd)
 
 	# 1. Town/hamlet planted stand-ins
 	for e_v: Variant in planted:
@@ -2184,6 +2247,8 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				stg_n[stage_name] = int(stg_n[stage_name]) + 1
 				if XaOpal.TREE_SPECIES.has(sp):
 					opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
+				elif XaGH.GhHearthFlora.TREE_SPECIES.has(sp):
+					gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
 
 				# Seed-parent dispersal halo: mature & veteran parents within 90 m recruit 1-2 seedlings/saplings at their feet
 				if d <= XHERO_R and stage_name in ["mature", "veteran"]:
@@ -2240,9 +2305,11 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				sc_c = float(by_species[sp]["ug_scale"]) * lerpf(0.8, 1.2, u_cg)
 			if sp.begins_with("op") or sp.begins_with("ov_"):
 				opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
+			elif sp.begins_with("gh_"):
+				gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
 			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
 			n["clusters"] += 1
-	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally}
+	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally}
 
 
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
@@ -2345,6 +2412,7 @@ func _apply(R: Dictionary) -> void:
 	if R.has("stages"):
 		counts["stages"] = R["stages"]
 	counts["opal"] = R.get("opal", {})
+	counts["gh"] = R.get("gh", {})
 	ready_once = true
 
 

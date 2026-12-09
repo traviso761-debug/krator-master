@@ -4,7 +4,7 @@ from its border, so the open world plants and colours it as that biome's kit and
   python openworld/xanadu-sphere/tools/bake_biome_mask.py [--biome="opal valley"] [--cell=16] [--check]
 
 The polygon is the model's (openworld/ehighlands/source/regions.json, scale model 5.1 px). Real metres are (px - 960,1540) x 2000;
-the drawn frame is the sphere's (bake_corridor.world(30): the world map, k 30 with its footprints and lenses). The polygon's edges
+the drawn frame is the sphere's (bake_corridor.world(world_map.K): the world map, k 20 with its footprints and lenses). The polygon's edges
 are densified in real metres (every 0.1 px), carried forward to the drawn frame and rasterised there, and the signed distance to
 the border is taken in drawn metres (negative inside). Written:
 
@@ -44,6 +44,11 @@ MARGIN = 3000.0                         # drawn metres round the polygon's box
 STATIONS = {
     'opal valley': {'glacier': (1124, 1676), 'upperbed': (1082, 1672), 'middlebed': (1038, 1662),
                     'lowerbed': (998, 1646), 'riftmouth': (972, 1636)},
+    # God's Hearth (biomes/godshearth PLAN.md section 7), from the North Wall's bench down to the Spillway: the Grove is the
+    # testbed's ventgrove (the climaxgrove page), the terraces a view on the Hot Lake's page, on its sinter shore
+    'godshearth': {'amberheadwall': (848, 1375), 'ventgrove': (836, 1388), 'prismbasin': (842, 1394),
+                   'terraces': (844, 1396), 'xanaduspill': (848, 1422)},     # the Spillway's pin (845, 1422) lies on the
+                   # tail's west edge (the polygon's spike 845,1408-845,1451-854,1411): its station drawn mid-tail, 3 px east
 }
 
 
@@ -101,7 +106,7 @@ def main():
     slug = name.replace(' ', '_').lower()
     polys = polygons()
     P = polys[name]
-    W = BC.world(30)
+    W = BC.world(BC.WM.K)
     Dp = to_drawn(W, dense(P))
     lo = np.floor((Dp.min(0) - MARGIN) / cell) * cell
     hi = np.ceil((Dp.max(0) + MARGIN) / cell) * cell
