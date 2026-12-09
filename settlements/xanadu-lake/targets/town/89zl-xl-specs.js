@@ -186,7 +186,8 @@ XL.SPECS={
   notes:'The shipwrights\' town: slipways with hulls on the stocks, the dry dock and the boat sheds along the beach, the timber yards and the workshops up the slope, the town above them under the steep south wall.'},
  /* the weavers' town (weaver/PLAN.md): 300 looms in ten loom houses up the slope, the dye works by the water; no dugouts */
  weaver:{key:'weaver',bearing:0,shore:'shelf',wall:{rise:769,benches:2},
-  world:{region:'xanadu-lake-shore',site:'sxanlkweaver01',R:1500,band:600},
+  world:{region:'xanadu-lake-shore',site:'sxanlkweaver01',R:1500,band:600,resStep:20,
+   drawn:{brg:341,islet:1300}},   /* the drawn world's shore runs east-north-east here, open water to the north-north-west */
   quarters:[{id:'landing',role:'harbour',share:.10,at:'shore'},{id:'dyes',role:'industry',share:.10,at:'shore'},
    {id:'looms',role:'industry',share:.25,at:'slope'},{id:'town',role:'residential',share:.45,at:'slope',rest:true},{id:'temple',role:'civic',share:.10,at:'bench'}],
   landmarks:[{id:'ghat',key:'xa_ghat',at:'shore'},{id:'quay',key:'xa_quay',at:'shore'},{id:'governor',key:'xa_governor',at:'shore'},
@@ -195,9 +196,11 @@ XL.SPECS={
    {key:'xa_wayside_shrine',n:3,at:'bench'}],
   craft:{dugouts:0,launches:2,barges:2},stalls:12,
   wealth:[.50,.38,.12],andean:.25,ruins:null,
-  layout:{half:700,road:36,rows:[36,102,168,234,300,366,432,498],stairs:[-420,-140,140,420],
-   market:{x:-320,w:100,d:48},
-   benches:[[590,700],[780,890]],benchHalf:760,stream:null,
+  /* packed onto the drawn world's steep shore (2026-12-08, the owner: "try the steepest case first"): within 450 m of its drawn point,
+     the land's own slope (half again as steep as one in two past 100 m), contour rows every 40 m, the houses on their plinths */
+  layout:{own:true,maxSlope:1,half:420,road:30,rows:[30,70,110,150,190,230,270,310,350],stairs:[-280,-95,95,280],
+   market:{x:-200,w:80,d:40},
+   benches:[[380,405],[420,445]],benchHalf:300,stream:null,
    core:{x:780,d:960,lake:180,fade:300},
    fields:{rows:9}},
   notes:'The busiest of the small towns, all clatter: ten long loom houses in rows up the slope, the dye works by the water staining the shallows, the silk store and the brocade house by the landing.'},

@@ -9,6 +9,7 @@ const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const XsLakeFlora := preload("res://xsphere/xs_lake_flora.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaSceneBase := preload("res://xanadu/xa_scene_base.gd")
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
@@ -655,6 +656,14 @@ func _build_town_architecture() -> void:
 		cs.transform = Transform3D(Basis(Vector3.UP, float(L2["ry"])), Vector3(float(L2["x"]), float(L2["y"]) + float(L2["h"]) * 0.5, float(L2["z"])))
 		body.add_child(cs)
 		stats["box_colliders"] += 1
+
+	# the plinths: a house on the slope (its base at its highest corner) on coursed stone down to the ground (xsphere/xs_lake_plinths.gd)
+	var pl: Dictionary = XsLakePlinths.build(lots, Callable(self, "height_at"), XaPbrMaterials.get_palette()["sandstone_ashlar"] as Material)
+	if pl["mesh"] != null:
+		town_root.add_child(pl["mesh"] as Node)
+		town_root.add_child(pl["body"] as Node)
+	stats["plinths"] = int(pl["n"])
+	stats["plinth_max_drop"] = snappedf(float(pl["max_drop"]), 0.1)
 
 
 

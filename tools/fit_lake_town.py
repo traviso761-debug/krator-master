@@ -140,14 +140,17 @@ def sample(region, args):
 # The row keeps its region's frame (pin and landing moved back by the region's offset from the sphere's: a translation, so rot and
 # centre hold), so core/world and the page read it as before; `ground` names the source.
 XS_DIR = os.path.join(LAKE, 'ground-xs01')
+# --ground drawn: the drawn world (xs_lake_ground_dump.gd --drawn: the bake the gallery's open world draws, each town at its drawn
+# point, settlements/xanadu-lake/ground-drawn/); the row's pin is the drawn point carried back by the same offset as xs01's
+DRAWN_DIR = os.path.join(LAKE, 'ground-drawn')
 XS_GS = 10
 TABLE = os.path.join(ROOT, 'godot', 'data', 'xanadu-sphere', 'towns.json')
 
 
-def sample_xs01(key, args, old_row):
-    m = json.load(open(os.path.join(XS_DIR, key + '.json'), encoding='utf-8'))
+def sample_xs01(key, args, old_row, src=XS_DIR):
+    m = json.load(open(os.path.join(src, key + '.json'), encoding='utf-8'))
     n, half, cell = m['n'], m['half'], m['cell']
-    A = np.fromfile(os.path.join(XS_DIR, key + '.f32'), dtype='<f4').reshape(n, n).astype(np.float64)
+    A = np.fromfile(os.path.join(src, key + '.f32'), dtype='<f4').reshape(n, n).astype(np.float64)
     px, pz = m['pin']
     lv = float(args['level'])
 
@@ -223,15 +226,15 @@ def fit(key, ground='region'):
     GS_, RS_ = W.get('gs') or GS, W.get('resStep') or RES_STEP
     sargs = {'site': W['site'], 'px': [tune['px'], tune['py']], 'level': -520, 'GX': GX, 'GZ0': GZ0, 'GZ1': GZ1, 'GS': GS_, 'MW': MINWAVE,
              'brg': W.get('brg'), 'at': W.get('at')}   # the frame's own bearing and landing, where a town sets them
-    if ground == 'xs01':
+    if ground in ('xs01', 'drawn'):
         # a town's own bearing and landing on the open world's ground (XL.SPECS[key].world.xs01: {brg, at}, null to take the land's
         # own), where the region's (world.brg, world.at) were chosen for the region's shore (a town's plan is laid on its bearing:
         # Sīdarn-Kabhar's 90, where xs01's land falls toward 22.5, kept: its quarters and census fall apart on the land's own)
-        for k_, v_ in (W.get('xs01') or {}).items():
+        for k_, v_ in (W.get(ground) or {}).items():   # world.xs01 or world.drawn
             sargs[k_] = v_
         GS_ = XS_GS
         sargs['GS'] = GS_
-        S = sample_xs01(key, sargs, json.loads(read_rows()[key]))
+        S = sample_xs01(key, sargs, json.loads(read_rows()[key]), DRAWN_DIR if ground == 'drawn' else XS_DIR)
     else:
         S = sample(W['region'], sargs)
     nx, nz = S['nx'], S['nz']
@@ -262,7 +265,8 @@ def fit(key, ground='region'):
     # of it (the re-run's model, 2026-11-24: low banks 300-500 m off Saphran's and Gardan's straight shores)
     raw = np.full(nx, np.nan)
     j0 = int(round((-1500 - GZ0) / GS_))
-    kin = int(math.ceil((W.get('islet') or 0) / GS_))
+    isl = (W.get(ground) or {}).get('islet', W.get('islet')) if ground in ('xs01', 'drawn') else W.get('islet')   # world.drawn.islet: the land across a bay
+    kin = int(math.ceil((isl or 0) / GS_))
     for i in range(nx):
         col = G[:, i]
         for j in range(nz - 1, max(j0, 1) - 1, -1):
@@ -341,8 +345,10 @@ def fit(key, ground='region'):
            'prof': {'d': KNOTS, 'y': [r1(v, 2) for v in prof]},
            'res': {'x0': int(rx[0]), 'z0': int(rz[0]), 'step': int(RS_), 'nx': len(rx), 'nz': len(rz), 'v': [int(round(v * 10)) for v in res.ravel()]},
            'check': {'shore': chk_shore, 'ring': rings}}
-    if ground == 'xs01':
-        row['ground'] = 'xs01'   # fitted to the open world's ground (godot/data/xanadu-ground through the dump), not the region's
+    if ground in ('xs01', 'drawn'):
+        row['ground'] = ground   # fitted to the open world's ground (xs01: godot/data/xanadu-ground; drawn: xanadu-drawn), not the region's
+    if ground == 'drawn':
+        row['pin_drawn'] = [r1(v) for v in S['pin_xs']]
     # how the fit stands: the smoothed shore against the raw within the footprint, the profile's own error at the band
     inR = [p for p in chk_shore]
     sd = max((abs(float(shoreAt(p[0])) - p[1]) for p in inR), default=0)
@@ -386,7 +392,7 @@ def main():
         for k in sorted(specs()['specs']):
             print('%-12s %s' % (k, 'fitted' if k in rows else 'no fit'))
         return
-    ground = 'xs01' if '--ground' in a and a[a.index('--ground') + 1] == 'xs01' else 'region'
+    ground = a[a.index('--ground') + 1] if '--ground' in a and a[a.index('--ground') + 1] in ('xs01', 'drawn') else 'region'
     if a[0] == '--all':
         bad = []
         for k in sorted(specs()['specs']):

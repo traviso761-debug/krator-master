@@ -42,11 +42,13 @@ function xlStream(key){const G=xlGeo(key),pts=[];if(!G.stream)return null;for(le
  return{x:G.stream.x,drift:G.stream.drift,to:G.stream.to,pts};}
 // the derived geometry (cached a town): the benches' levels and x extents (kept 60 m clear of the stream), the core
 const XL_GEO={};
+/* a fit to the open world's ground (tools/fit_lake_town.py --ground xs01, or drawn: the drawn world the gallery opens) */
+const xlOwnGround=F=>F.ground==='xs01'||F.ground==='drawn';
 function xlGeo(key){if(XL_GEO[key])return XL_GEO[key];const S=XL.SPECS[key],F=xlFit(key),L=S.layout,st=L.stream;
  /* a town fitted to the open world's ground (F.ground 'xs01': tools/fit_lake_town.py --ground xs01) keeps the land's own relief up
     to the town: its core across the shore drawn in to the layout's half-width or its benches' (the further) and 60 m, faded over 150 m (the owner, 2026-12-08:
     "denser custom fits for the local landscape": Sīdarn-Kabhar's lots stand 24 m from a valley the profile had smoothed away) */
- const cx=F.ground==='xs01'?Math.max(L.half,L.benchHalf)+60:Infinity,core=cx<L.core.x?Object.assign({},L.core,{x:cx,fade:Math.min(L.core.fade,150)}):L.core;
+ const cx=xlOwnGround(F)?Math.max(L.half,L.benchHalf)+60:Infinity,core=cx<L.core.x?Object.assign({},L.core,{x:cx,fade:Math.min(L.core.fade,150)}):L.core;
  const G={key,S,F,L,stream:st?{x:st.x,drift:st.drift,to:st.to}:null,core,benches:[],
   wf:[-L.half-120,Math.max(L.half,st?st.x+60:-1e9)+120]};   /* the town's waterfront (tools/fit_lake_town.py's e0, e1) */
  L.benches.forEach(([d0,d1],i)=>{const x1=st?Math.min(L.benchHalf,st.x+st.drift*d0-60):L.benchHalf,x0=-L.benchHalf;
@@ -54,6 +56,17 @@ function xlGeo(key){if(XL_GEO[key])return XL_GEO[key];const S=XL.SPECS[key],F=xl
  return XL_GEO[key]=G;}
 // the ground
 function xlH(key,x,z){const G=xlGeo(key),F=G.F,C=G.core,d=xlShoreZ(key,x)-z;let y=xlProf(F,d);
+ /* layout.own (a steep town packed onto the drawn world's ground, 2026-12-08: Weaver first): the land's own ground across the whole town
+    (the profile and the rest in full: no smoothed slope cut into the hill), each bench levelled along its contour at the land's own
+    height there; the houses stand on their own plinths (godot/xsphere/xs_lake_plinths.gd), the town's terraces */
+ if(G.L.own){const own=(xx,dd)=>xlProf(F,dd)+xlRes(F,xx,xlShoreZ(key,xx)-dd);y=own(x,d);
+  /* inland of the fitted waterline the land is dry: a cove narrower than the fit's smoothing is filled (a beach 0.4 m over the level,
+     rising 2 m in 100), so no house or stall of the shore stands in it */
+  if(d>0)y=Math.max(y,.4+.02*Math.min(d,100));
+  for(const B of G.benches){const w=xlSm(B.x0-30,B.x0,x)*xlSm(B.x1+30,B.x1,x)*xlSm(B.d0-18,B.d0,d)*xlSm(B.d1+18,B.d1,d);if(w>0)y+=(own(x,(B.d0+B.d1)/2)-y)*w;}
+  if(G.stream){const dx=x-xlStreamXd(G,d),s=G.stream,deep=(1.6+3.6*xlSm(0,260,d))*xlSm(s.to,s.to-160,d),wd=7+9*xlSm(0,300,d);
+   if(deep>0&&Math.abs(dx)<wd*3)y-=deep*Math.exp(-(dx*dx)/(wd*wd))*xlSm(-12,25,d);}
+  return y;}
  for(const B of G.benches){const w=xlSm(B.x0-30,B.x0,x)*xlSm(B.x1+30,B.x1,x)*xlSm(B.d0-18,B.d0,d)*xlSm(B.d1+18,B.d1,d);if(w>0)y+=(B.y-y)*w;}
  // the stream's ravine: 1.6 m at the shore, ~5 m on the slope, easing out to its head
  if(G.stream){const dx=x-xlStreamXd(G,d),s=G.stream,deep=(1.6+3.6*xlSm(0,260,d))*xlSm(s.to,s.to-160,d),wd=7+9*xlSm(0,300,d);
@@ -67,7 +80,7 @@ function xlH(key,x,z){const G=xlGeo(key),F=G.F,C=G.core,d=xlShoreZ(key,x)-z;let 
  /* on the open world's ground the core's depth is measured from the shore at the town's own stretch (|x| within the core): beyond it the
     shore may bend inland up a valley whose floor lies a few metres over the level (Sīdarn-Kabhar's west, 295 m in 50 m), and a
     depth from that line jumped the rest in by 80 m in a step */
- const dc=F.ground==='xs01'?xlShoreZ(key,Math.max(-C.x,Math.min(C.x,x)))-z:d;
+ const dc=xlOwnGround(F)?xlShoreZ(key,Math.max(-C.x,Math.min(C.x,x)))-z:d;
  const f=Math.max(xlSm(C.x,C.x+C.fade,Math.abs(x)),xlSm(C.d,C.d+C.fade,dc),xlSm(-C.lake,-C.lake-C.fade,dc),xlSm(W.R-350,W.R-50,rr),wf);
  if(f>0)y+=f*xlRes(F,x,z);
  return y;}

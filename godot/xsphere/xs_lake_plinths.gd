@@ -1,0 +1,117 @@
+extends RefCounted
+## The lake towns' plinths (2026-12-08, the owner: "try the steepest case first to see if we can get something that will look good
+## at all elevations"). A lake town packed onto the drawn world's steep shore (settlements/xanadu-lake layout.own: Weaver first)
+## stands each house at its footprint's highest corner (core/city KCITY.stance 'high'), so on a slope its downhill side would
+## hang in the air: here every such house gets a plinth of coursed stone under its whole footprint (and PAD m round it, a ledge
+## to walk), from its floor down to SINK m under the lowest ground at its edge. The town's terraces are these plinths, stacked
+## up the hill as Atitlan's houses stand on theirs. One mesh a town (world-metre triplanar stone: no UVs to stretch), and a
+## BoxShape3D each, so the walker climbs them as it climbs a house's steps.
+##   build(lots, h, mat) -> {mesh: MeshInstance3D or null, body: StaticBody3D or null, n, max_drop}
+## `lots` in the frame `h` reads (h: Callable (x, z) -> ground y), each {x, z, y, w, d, ry} (water and ruins skipped).
+
+const PAD := 0.35            # the ledge round the house (m)
+const SINK := 0.6            # under the lowest ground at the plinth's edge (m)
+const MIN_DROP := 0.25       # a drop under this needs no plinth (the house's own base covers it)
+const SAMPLES := 4           # the edge sampled SAMPLES + 1 points a side
+
+
+## the lowest ground under a footprint of w x d turned by ry about (x, z), PAD round
+static func ground_min(h: Callable, x: float, z: float, w: float, d: float, ry: float) -> float:
+	var c := cos(ry)
+	var s := sin(ry)
+	var hw := w * 0.5 + PAD
+	var hd := d * 0.5 + PAD
+	var lo := INF
+	for i in range(SAMPLES + 1):
+		for j in range(SAMPLES + 1):
+			var lx := -hw + 2.0 * hw * float(i) / SAMPLES
+			var lz := -hd + 2.0 * hd * float(j) / SAMPLES
+			lo = minf(lo, float(h.call(x + lx * c + lz * s, z - lx * s + lz * c)))
+	return lo
+
+
+static func build(lots: Array, h: Callable, mat: Material) -> Dictionary:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body := StaticBody3D.new()
+	body.name = "PlinthColliders"
+	var n := 0
+	var max_drop := 0.0
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if bool(L.get("water", false)) or bool(L.get("ruin", false)):
+			continue
+		var x := float(L["x"])
+		var z := float(L["z"])
+		var y := float(L["y"])
+		var w := float(L["w"])
+		var d := float(L["d"])
+		var ry := float(L.get("ry", 0.0))
+		var g := ground_min(h, x, z, w, d, ry)
+		var drop := y - g
+		if drop < MIN_DROP:
+			continue
+		var top := y - 0.04                       # a hair under the house's floor: its own base hides the seam
+		var bot := g - SINK
+		var sz := Vector3(w + 2.0 * PAD, top - bot, d + 2.0 * PAD)
+		var xf := Transform3D(Basis(Vector3.UP, ry), Vector3(x, (top + bot) * 0.5, z))
+		_box(st, xf, sz)
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = sz
+		cs.shape = bs
+		cs.transform = xf
+		body.add_child(cs)
+		n += 1
+		max_drop = maxf(max_drop, drop)
+	if n == 0:
+		body.free()
+		return {"mesh": null, "body": null, "n": 0, "max_drop": 0.0}
+	st.generate_tangents()
+	var mi := MeshInstance3D.new()
+	mi.name = "Plinths"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	return {"mesh": mi, "body": body, "n": n, "max_drop": max_drop}
+
+
+## a box of size sz under xf: its five visible faces (the bottom is under the ground), wound clockwise outward (Godot's front),
+## the UVs in metres (the material is world triplanar; the UVs only seed the tangents)
+static func _box(st: SurfaceTool, xf: Transform3D, sz: Vector3) -> void:
+	var hx := sz.x * 0.5
+	var hy := sz.y * 0.5
+	var hz := sz.z * 0.5
+	# each face: its outward normal, and two axes (u, v) with u x v = -n (so the quad's corners in order wind clockwise from outside)
+	var faces := [
+		[Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0), hx, hz, hy],
+		[Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0), hx, hz, hy],
+		[Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, 1, 0), hz, hx, hy],
+		[Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 1, 0), hz, hx, hy],
+		[Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1), hy, hx, hz],
+	]
+	for f_v: Variant in faces:
+		var f: Array = f_v
+		var nn: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var dn: float = f[3]
+		var du: float = f[4]
+		var dv: float = f[5]
+		var c0 := nn * dn
+		var q := [c0 - u * du - v * dv, c0 + u * du - v * dv, c0 + u * du + v * dv, c0 - u * du + v * dv]
+		var uv := [Vector2(0, 0), Vector2(2.0 * du, 0), Vector2(2.0 * du, 2.0 * dv), Vector2(0, 2.0 * dv)]
+		var nw := (xf.basis * nn).normalized()
+		# two triangles; flipped if their winding is not clockwise seen from outside
+		var tri := [[0, 1, 2], [0, 2, 3]]
+		var p0: Vector3 = q[0]
+		var p1: Vector3 = q[1]
+		var p2: Vector3 = q[2]
+		var cw := ((p1 - p0).cross(p2 - p0)).dot(nn) < 0.0
+		for t_v: Variant in tri:
+			var t: Array = t_v
+			var order: Array = t if cw else [t[0], t[2], t[1]]
+			for k_v: Variant in order:
+				var k := int(k_v)
+				st.set_normal(nw)
+				st.set_uv(uv[k])
+				st.add_vertex(xf * (q[k] as Vector3))

@@ -15,7 +15,7 @@ const HALF := 3600.0
 const CELL := 10.0
 const OUT := "settlements/xanadu-lake/ground-xs01/"
 const OUT_DRAWN := "settlements/xanadu-lake/ground-drawn/"
-const DRAWN_HALF := 2400.0
+const DRAWN_HALF := 3600.0
 
 
 func _initialize() -> void:

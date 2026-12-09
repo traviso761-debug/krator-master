@@ -8,12 +8,15 @@ extends SceneTree
 ##   - it draws the page's lots, every one (its lot count is towns.json's);
 ##   - every lot's exact pack entry is there (<kit>:<key>#v, no #0 fallback, no massing box): the modular houses' menu entries
 ##     <key>~<tag>#v, the Orders' temples, the fixed pieces;
-##   - every floor on its ground: a lot's floor within FLOOR_TOL of the ground under its middle (a water piece's deck over the
+##   - every floor on its ground: a lot's floor within FLOOR_TOL of the ground under its middle, or on its plinth (at most PLINTH_MAX
+##     over the lowest ground round it: xsphere/xs_lake_plinths.gd) (a water piece's deck over the
 ##     lake instead);
 ##   - the page's ways (roads, lanes) drawn, one strip each;
 ##   - the lake's temple of an Order, when the town holds one, is a lot of the temples' pack with its Order.
 
 const FLOOR_TOL := 6.0
+const PLINTH_MAX := 14.0      # a house over its ground stands on its plinth (xsphere/xs_lake_plinths.gd), at most this over its lowest ground
+const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 
 var scene: Node3D = null
 var frame := 0
@@ -75,7 +78,13 @@ func _off_ground(lots: Array) -> Array:
 		if bool(L.get("water", false)):
 			continue
 		var g := float(scene.call("height_at", float(L["x"]), float(L["z"])))
-		if absf(float(L["y"]) - g) > FLOOR_TOL:
+		# over its ground: a plinth fills under it (built for every lot whose floor stands over its lowest ground), up to PLINTH_MAX
+		var y := float(L["y"])
+		if y - g > FLOOR_TOL:
+			var lo := XsLakePlinths.ground_min(Callable(scene, "height_at"), float(L["x"]), float(L["z"]), float(L["w"]), float(L["d"]), float(L.get("ry", 0.0)))
+			if y - lo <= PLINTH_MAX:
+				continue
+		if absf(y - g) > FLOOR_TOL:
 			out.append("%s %s %.1f m" % [str(L.get("id", "")), str(L.get("key", "")), float(L["y"]) - g])
 	return out
 
@@ -170,3 +179,6 @@ func _run() -> void:
 			var fine: Dictionary = sunk.duplicate()
 			fine["y"] = float(scene.call("height_at", float(fine["x"]), float(fine["z"])))
 			neg("%s: ...its negative: a floor sunk 20 m is caught" % key, func(L: Array) -> bool: return _off_ground(L).is_empty(), [sunk], [fine])
+			var high: Dictionary = fine.duplicate()
+			high["y"] = float(high["y"]) + 30.0
+			neg("%s: ...its negative: a floor 30 m up, past any plinth, is caught" % key, func(L: Array) -> bool: return _off_ground(L).is_empty(), [high], [fine])
