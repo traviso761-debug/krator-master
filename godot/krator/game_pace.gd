@@ -22,8 +22,8 @@ const KPARAMS_PATH := "res://krator/sim/kparams.gd"
 static var _reader: Variant = null
 static var _tried := false
 
-## a game day in 48 real minutes (was a game minute a real second, a day in 24 h)
-static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 48.0))
+## a game day in 60 real minutes (48 until 2026-12-09, the owner's 1:20 ground; was a game minute a real second, a day in 24 h)
+static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 60.0))
 ## pause / 1x / 2x / 5x
 static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
 ## the overland run: speed = base x (1 + athletics_span x (athletics - 50) / 50) x (1 - load_k x burden), kept within

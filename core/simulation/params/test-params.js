@@ -105,16 +105,16 @@ T.neg('an accepted bare multiplier is caught', l => ledgerProblems(l).length ===
 T.neg('a ruling with no reason written is caught', l => ledgerProblems(l).length === 0,
   (() => { const l = clone(L); const e = l.entries.find(x => x.id === 'isle-drink-rate'); e.reason = 'none'; return l; })(), clone(L));
 
-/* ---- 6. the pacing (the owner's travel rule, 2026-12-03 and 04): one 55 km gap between major towns ---- */
+/* ---- 6. the pacing (the owner's travel rule, 2026-12-03 and 04; 1:20 ground and a 60-minute day, 2026-12-09): one 55 km gap between major towns ---- */
 const DANGER = JSON.parse(read('core/simulation/params/danger.json'));
 const TRUNK = DANGER.regions['xanadu-sphere'].sources.filter(s => s.id === 'bf07.trunk');
 function pacingProblems(doc) {
   K.load(doc);
   const out = [], mid = K.gap(55, {}), slow = K.gap(55, { athletics: 0 }), fast = K.gap(55, { athletics: 100 }), x5 = K.gap(55, { step: 5 });
   const min = mid.real_s / 60;
-  if (min < 8 || min > 12) out.push('median run ' + min.toFixed(1) + ' real min (band 8-12)');
+  if (min < 12 || min > 16) out.push('median run ' + min.toFixed(1) + ' real min (band 12-16: 1:20 ground at the one pace)');
   if (mid.game_h < 4 || mid.game_h > 6) out.push('median run ' + mid.game_h.toFixed(1) + ' game h (band 4-6)');
-  if (fast.real_s / 60 < 6) out.push('a top runner crosses in ' + (fast.real_s / 60).toFixed(1) + ' min');
+  if (fast.real_s / 60 < 9) out.push('a top runner crosses in ' + (fast.real_s / 60).toFixed(1) + ' min');
   for (const [n, v] of Object.entries(slow.needs)) if (v >= 90) out.push('the slowest runner reaches ' + n + ' ' + v.toFixed(0) + ' in one gap');
   if (Math.abs(x5.game_h - mid.game_h) > 1e-9 || JSON.stringify(x5.needs) !== JSON.stringify(mid.needs)) out.push('the 5x step changes game time or needs');
   if (Math.abs(x5.real_s * 5 - mid.real_s) > 1e-6) out.push('the 5x step is not 5x');
@@ -135,9 +135,11 @@ function pacingProblems(doc) {
   return out;
 }
 const PAC = pacingProblems(P);
-T.ok('a 55 km gap is inside the owner\'s band (10 real min, 4-6 game h, sane needs, a trudge that moves)', PAC.length === 0, PAC.join('; '));
-T.neg('1:20 at one pace is caught (14 real min, the slowest runner at 94)', d => pacingProblems(d).length === 0,
-  (() => { const d = clone(P); d.params['travel.compress'].value.far = 20; return d; })(), clone(P));
+T.ok('a 55 km gap is inside the owner\'s band (14 real min, 4-6 game h, sane needs, a trudge that moves)', PAC.length === 0, PAC.join('; '));
+T.neg('1:20 on the 48-minute day is caught (7 game h, the slowest runner at 94)', d => pacingProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['clock.day_real_min'].value = 48; return d; })(), clone(P));
+T.neg('1:30 ground under the 1:20 band is caught (10.6 real min)', d => pacingProblems(d).length === 0,
+  (() => { const d = clone(P); d.params['travel.compress'].value.far = 30; return d; })(), clone(P));
 T.neg('1:13 with 3 km aprons is caught (27 real min)', d => pacingProblems(d).length === 0,
   (() => { const d = clone(P); d.params['travel.compress'].value = { far: 13, near: 1, near_km: 3 }; return d; })(), clone(P));
 T.neg('a run that thirsts a waterskin dry before nightfall is caught', d => pacingProblems(d).length === 0,

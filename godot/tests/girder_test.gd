@@ -317,8 +317,8 @@ func _run() -> void:
 			int(m.get("hamlets_pop", 0)), int(m.get("ranches_pop", 0)), int(m.get("izani_assimilated_count", 0)),
 		])
 
-	ok("KGamePace One-Pace active (sky.day_seconds=2880, 1x citizen walk=1.65 m/s — zero zooming)",
-		absf(float(sky.get("day_seconds")) - 2880.0) < 1.0
+	ok("KGamePace One-Pace active (sky.day_seconds = clock.day_real_min x 60, 1x citizen walk=1.65 m/s — zero zooming)",
+		absf(float(sky.get("day_seconds")) - KGamePace.DAY_REAL_MIN * 60.0) < 1.0
 		and absf(float(m.get("citizen_walk_mps_1x", 99.0)) - 1.65) < 0.05)
 
 	# Test `[R]` Refuge Muster Bell!
