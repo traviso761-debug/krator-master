@@ -57,8 +57,8 @@ Written before the first fragment (CLAUDE.md, "Start a new build from the neares
   takes `XL.POOR_W` (0.6): the small lot fits gaps a middling house does not, and without it the poor ran 0.1 over the spec.
 - **Built small** (section 2.2): the lot boxes are `XL.MOD_DIMS`, the poor's 10 x 10 small lot, the middle's 16, the rich's 22.
 - **Each modular lot's house** (`xlModLot`): `XMODCITY.lotPick` on the lot's id with the town's options: every poor house
-  `small`, the frame (`ghat` for a harbour quarter's shore row of poor houses, else `row`; the middling `row` or `block` by the
-  lot's own draw; the rich their own menu), and the town's trade's yard (`XMODCITY.LAKE_TRADE`) on `XL.TRADE_SHARE` (half) of
+  `small`, the frame (`ghat` for a harbour quarter's shore row of poor houses, else `block`; the middling `block` or `ell` by the
+  lot's own draw; the rich their own menu: the lots stand apart, so no party-walled `row`, whose blind sides stood bare), and the town's trade's yard (`XMODCITY.LAKE_TRADE`) on `XL.TRADE_SHARE` (half) of
   the poor and middling. The menu entry (`kits/xanadu/mod-menu.json`, sealed as `gen/89zj-xl-mod-menu.js`) gives `gkey`
   (`<key>~<tag>`) and `v`: the page draws `XMOD.house` for exactly the record Godot's pack holds. `P.hid` is the sim's house
   id, `lk.<town>/<lot>`.
@@ -69,8 +69,9 @@ Written before the first fragment (CLAUDE.md, "Start a new build from the neares
   the baths neighbour the tea terraces). The town that holds one hosts `xa_temple_town` (2,000 people and over) or
   `xa_temple_chapel` on a civic block deep enough for it; a town whose slope rows stand too close takes the chapel's plan
   (`XL_TOWN.temple.drawn`).
+- **A fixed piece's variant** is its def's `v` mod its count (`xlDims`): the works spread `i%3` over two-variant defs (the fish racks).
 - **For Godot**: `tools/export_godot_lake_towns.js` lays every town through `tools/xl_node.js` and writes its lots (key and v,
-  the Order on a temple) and the page's ground (`godot/data/xanadu-lake/ground/<key>.f32`) into `towns.json`;
+  the Order on a temple) the page's ground (`godot/data/xanadu-lake/ground/<key>.f32`) and its ways into `towns.json`;
   `godot/xanadu_lake_town.gd` draws them from the lake pack (`godot/data/xanadu-lake/kits/`, git-ignored: `python3
   tools/kit_pack.py --export-glb xanadu --only <the towns' keys> --variants 4 --out godot/data/xanadu-lake/kits`).
 

@@ -24,7 +24,8 @@ global.XL_KIT_DIMS = {};
 for (const d of ['src', 'extra']) for (const f of fs.readdirSync(path.join(ROOT, 'kits', 'xanadu', d)).filter(f => f.endsWith('.js'))) {
   const s = fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', d, f), 'utf8'), re = /XA\.def\(\{/g; let m;
   while ((m = re.exec(s))) { const head = s.slice(m.index, m.index + 1500), k = /key:\s*'([^']+)'/.exec(head), b = /\bw:\s*([\d.]+),\s*d:\s*([\d.]+)(?:,\s*h:\s*([\d.]+))?/.exec(head);
-    if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3] }; }
+    const nv = /\bnv:\s*(\d+)/.exec(head.slice(0, head.indexOf('XA.def({', 8) > 0 ? head.indexOf('XA.def({', 8) : head.length));
+    if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3], nv: nv ? +nv[1] : null }; }
 }
 // the modular houses and the lake's temples (MC3), as test-xl-towns.js and the page load them
 global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));

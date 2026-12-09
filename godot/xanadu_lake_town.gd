@@ -16,6 +16,7 @@ const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
 
 const TOWNS_JSON := "res://data/xanadu-lake/towns.json"
 const KIT_DIR := "res://data/erewhon/kits"
+const EsTown := preload("res://esper/es_town.gd")
 const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
 const GRID_CELL := 10.0
 const GRID_HALF := 1200.0
@@ -41,6 +42,10 @@ var cam: Camera3D = null
 var ui: KratorHostUI = null
 var crowd: Node3D = null
 var manifest_kits := {}
+## the town's KratorMultikitCity (its protos: the lake towns test checks each lot's exact entry, not the #0 fallback)
+var town_city: KratorMultikitCity = null
+var town_lots: Array = []
+var _city_paged := false
 
 var _h_grid := PackedFloat32Array()
 var stats := {
@@ -212,6 +217,7 @@ func load_town(key: String) -> bool:
 	stats["trees"] = 0
 	stats["azure_cots"] = 0
 	stats["box_npcs_vis"] = 0
+	stats["street_strips"] = 0
 
 	_clear_world()
 	var px_a: Array = current_town.get("px", [852.0, 1494.0])
@@ -222,6 +228,7 @@ func load_town(key: String) -> bool:
 	_build_terrain()
 	_build_water()
 	_build_town_architecture()
+	_build_page_ways()
 	_build_flora()
 	if bool(current_town.get("is_monastery", false)):
 		_build_azure_dream_monastery()
@@ -600,15 +607,28 @@ func _build_town_architecture() -> void:
 	# tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits, git-ignored) when it is there, else Erewhon's
 	var kdir := LAKE_KIT_DIR if FileAccess.file_exists(LAKE_KIT_DIR + "/xanadu.glb.json") else KIT_DIR
 	stats["kit_dir"] = kdir
-	var city := KratorMultikitCity.new(kdir, "xanadu")
+	# one city for every page-laid town (the lake pack is 0.5 GB: parsed once, not once a town), its protos every town's lots';
+	# a procedural town (Grēt-Āil) takes a city of its own
+	var paged := bool(stats.get("page_lots", 0))
+	var city: KratorMultikitCity = town_city if (paged and town_city != null and town_city.kit_dir == kdir and _city_paged) else null
 	var kits_needed := {}
-	for L_v: Variant in lots:
-		var L: Dictionary = L_v
-		var kit := str(L["kit"])
-		city.only_protos["%s:%s#%d" % [kit, str(L["key"]), int(L["v"])]] = true
-		kits_needed[kit] = true
-	for kid_v: Variant in kits_needed.keys():
-		city.ensure_kit(str(kid_v))
+	if city == null:
+		city = KratorMultikitCity.new(kdir, "xanadu")
+		_city_paged = paged
+		var every: Array = lots
+		if paged:
+			every = []
+			for t_v: Variant in towns_by_key.values():
+				every.append_array((t_v as Dictionary).get("lots", []) as Array)
+		for L_v: Variant in every:
+			var L: Dictionary = L_v
+			var kit := str(L["kit"])
+			city.only_protos["%s:%s#%d" % [kit, str(L["key"]), int(L["v"])]] = true
+			kits_needed[kit] = true
+		for kid_v: Variant in kits_needed.keys():
+			city.ensure_kit(str(kid_v))
+	town_city = city
+	town_lots = lots
 
 	var city_root := city.build_plan({"lots": lots}, {})
 	city_root.name = "Buildings"
@@ -633,6 +653,29 @@ func _build_town_architecture() -> void:
 		stats["box_colliders"] += 1
 
 
+
+## the page's ways (settlements/xanadu-lake: the shore road, the side roads up the slope, the lanes along each bench), draped
+## on the page's ground in packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar) through a ground
+## adapter on this scene's height_at
+class _LakeGround extends RefCounted:
+	var host: Node = null
+	var meta := {}
+	func height_at(x: float, z: float) -> float:
+		return float(host.call("height_at", x, z))
+
+
+func _build_page_ways() -> void:
+	var ways: Array = current_town.get("ways", []) as Array
+	if ways.is_empty():
+		return
+	var g := _LakeGround.new()
+	g.host = self
+	var es: RefCounted = EsTown.new()
+	es.set("repo_root", ProjectSettings.globalize_path("res://").path_join("..").simplify_path())
+	es.set("ground", g)
+	es.set("laid", {"ways": ways})
+	es.call("build_streets", town_root)
+	stats["street_strips"] = int((es.get("stats") as Dictionary).get("street_strips", 0))
 func _build_azure_dream_monastery() -> void:
 	# Grēt-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
 	var hx := 0.0

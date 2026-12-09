@@ -17,8 +17,9 @@ vm.runInThisContext('(function(){' + ['10-crop-core.js', '20-crop-records.js', '
 global.XL_KIT_DIMS = {};
 for (const d of ['src', 'extra']) for (const f of fs.readdirSync(path.join(ROOT, 'kits', 'xanadu', d)).filter(f => f.endsWith('.js'))) {
   const s = fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', d, f), 'utf8'), re = /XA\.def\(\{/g; let m;
-  while ((m = re.exec(s))) { const head = s.slice(m.index, m.index + 1500), k = /key:\s*'([^']+)'/.exec(head), b = /\bw:\s*([\d.]+),\s*d:\s*([\d.]+)(?:,\s*h:\s*([\d.]+))?/.exec(head);
-    if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3] }; }
+  while ((m = re.exec(s))) { const h0 = s.slice(m.index, m.index + 1500), nx = h0.indexOf('XA.def({', 8), head = nx > 0 ? h0.slice(0, nx) : h0, k = /key:\s*'([^']+)'/.exec(head), b = /\bw:\s*([\d.]+),\s*d:\s*([\d.]+)(?:,\s*h:\s*([\d.]+))?/.exec(head);
+    const nv = /\bnv:\s*(\d+)/.exec(head);   /* the def's variant count: the plan takes a work's v mod it, as the page's VERN.defs */
+    if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3], nv: nv ? +nv[1] : null }; }
 }
 global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
 global.XMOD = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88p-xa-mod-record.js'));

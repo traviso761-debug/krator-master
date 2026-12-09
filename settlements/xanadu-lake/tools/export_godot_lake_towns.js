@@ -68,7 +68,12 @@ function layTown(key) {
     buf[j * GROUND_N + i] = xlH(key, -gx, -gz);
   }
   fs.writeFileSync(path.join(GROUND_DIR, key + '.f32'), Buffer.from(buf.buffer));
-  return { lots, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
+  /* the town's ways (the shore road, the side roads up the slope, the lanes along each bench), in Godot's frame (a half-turn:
+     -x, -z), thinned to a point every 6 m: godot/xanadu_lake_town.gd drapes them on the ground (EsTown.build_streets) */
+  const ways = (T.ways || []).map(w => { const out = []; let last = null;
+    w.pts.forEach((p, i) => { const q = [-p[0], -p[1]]; if (i === w.pts.length - 1 || !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 6) { out.push([+q[0].toFixed(2), +q[1].toFixed(2)]); last = q; } });
+    return { cls: w.cls, w: w.w, tag: w.tag || '', pts: out }; }).filter(w => w.pts.length >= 2);
+  return { lots, ways, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
     ground: { file: 'res://data/xanadu-lake/ground/' + key + '.f32', n: GROUND_N, cell: GROUND_CELL, half: GROUND_HALF } };
 }
 
@@ -102,6 +107,7 @@ for (const key of Object.keys(ctx.XL.SPECS)) {
     key,
     name: tn.name,
     lots: laid.lots,
+    ways: laid.ways,
     ground: laid.ground,
     temple: laid.temple,
     census: laid.census,

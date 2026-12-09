@@ -22,7 +22,10 @@
 //                    frontage-courts from the quarter's pools; then each quarter kept to its share of the tune's households,
 //                    the farthest from the landing let go first
 const xlDims=(key,v)=>{const D=XL.MOD_DIMS[key]||(typeof VERN!=='undefined'&&VERN.defs&&VERN.defs[key])||(typeof XL_KIT_DIMS!=='undefined'&&XL_KIT_DIMS[key]);
- return D?{key,v:v==null?0:v,w:D.w,d:D.d,h:D.h==null?8:D.h}:null;};
+ /* a variant past the def's count (works spread i%3 over a two-variant def) is the def's v mod its count: the page draws, and Godot's
+    pack holds, only the def's own variants */
+ const nv=D?(D.nv==null?(D.variants==null?0:D.variants):D.nv):0;v=v==null?0:v;if(nv>0)v=v%nv;
+ return D?{key,v,w:D.w,d:D.d,h:D.h==null?8:D.h}:null;};
 XL.SEED=20261122;
 XL.DENSITY=1/1100;   /* houses a square metre of a block's free ground (Romāntik-Kāzam's blocks hold about one a 900-1,000 m2) */
 XL.MARGIN=1.4;      /* a quarter takes blocks until their room holds its share x this */
@@ -128,7 +131,7 @@ function xlCivicSpec(key){const S=XL.SPECS[key],G=xlGeo(key),L=S.layout,out=[],R
  if(has('xa_bridge')&&G.stream)out.push(['xa_bridge',xlStreamXd(G,R),R,Math.PI/2,XL.WHY.xa_bridge,0]);
  return out;}
 function xlPlaceCivic(key,C,L,list){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),out=[];
- for(let [k,x,dd,ry,why,v0,swing,inBlock] of list){const v=v0|0,D=xlDims(k,v);if(!D){out.push({key:k,err:'no def'});continue;}
+ for(let [k,x,dd,ry,why,v0,swing,inBlock] of list){const D=xlDims(k,v0|0),v=D?D.v:v0|0;if(!D){out.push({key:k,err:'no def'});continue;}
   /* every piece turned to the shore's line across its own width and 10 m either side (at most 20 degrees; its front to the
      lake), so on a curving or jagged shore no corner reaches across the shore road or a contour row; its x kept */
   if(dd&&typeof dd==='object'){const q=L.P(x,dd.z),r=dd.ry+ry,u=[Math.cos(r),-Math.sin(r)],o=K.obb(q,u,D.w/2,D.d/2);   /* a fitted beach piece (xlBeachFit) */
@@ -340,8 +343,10 @@ XL.temples=()=>{if(XL._temples)return XL._temples;
 XL.temple=key=>XL.temples().find(t=>t.town===key)||null;
 XL.TEMPLE_KEY={temple:'xa_temple_town',chapel:'xa_temple_chapel'};
 XL.modOpts=(key,P,block)=>{const KMH=KMODHOUSE,s=XMODCITY.lotSeed(0,P.id),w=P.wealth,S=XL.SPECS[key],o={};
- if(w==='poor'){o.small=true;const q=S.quarters.find(q=>q.id===P.quarter);o.frame=q&&q.role==='harbour'&&block&&block.j===0?'ghat':'row';}
- else if(w==='middle')o.frame=KMH.u(s,'xl.frame',0)<.5?'row':'block';
+ if(w==='poor'){o.small=true;const q=S.quarters.find(q=>q.id===P.quarter);o.frame=q&&q.role==='harbour'&&block&&block.j===0?'ghat':'block';}
+ /* the lake towns' lots stand apart (core/city's gaps, 3 to 7 m), so no party-walled frame (row, arcade, rowend: a row's blind
+    sides stood bare on a detached lot, the RTX shots 2026-12-08): the block, or the middling's ell */
+ else if(w==='middle')o.frame=KMH.u(s,'xl.frame',0)<.5?'ell':'block';
  const tr=XMODCITY.LAKE_TRADE[key];if(tr&&w!=='rich'&&KMH.u(s,'xl.trade',0)<XL.TRADE_SHARE)o.trade=tr;
  return o;};
 function xlModLot(key,P,block){const o=XL.modOpts(key,P,block);

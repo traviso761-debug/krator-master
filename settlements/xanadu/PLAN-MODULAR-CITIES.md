@@ -436,14 +436,14 @@ Every stage:
   not `lotPick`'s lot-seed draw, because a fixed house needs its lot cut for it; the measured fixed share is 23-26 % a town.
 - Built small: the poor's 10 m lot for every poor house, the middle's 16, the rich's 22. The poor weight takes 0.6 so the small lot
   does not crowd the middling out (the towns' wealth stays within 0.12 of each spec).
-- Each modular lot: `lotPick` with the town's options (small; `row`, or `ghat` on a harbour's shore row; middle `row`/`block`;
+- Each modular lot: `lotPick` with the town's options (small; `block`, or `ghat` on a harbour's shore row; middle `block`/`ell`: the lots stand apart, so no party-walled `row`;
   the trade's yard on half the poor and middling), the menu entry written as `gkey` and `v`. `XMODCITY.lotPick` takes the menu
   json now (`menuTag`, `approx`), which closes MC9's "still open".
 - `kits/xanadu/mod-menu.json` filled from the towns (`settlements/xanadu-lake/tools/lake_mod_menu.js`): 34 option sets, 272 protos.
 - The lake's eight temples placed (`XL.temples`): saffron at Qōqō, gold at Ōlḍ-Thalaba, green at Ṭī-Ṭeras, white at Saphran,
   turquoise at Boṭ-Yārḍ, crimson at Qorī, blue at Phīsh-Mārkiṭ, violet at Hāibh. Two temples took the chapel's plan where the
   slope's rows stand too close for the 57 m temple (Boṭ-Yārḍ, Ṭī-Ṭeras).
-- Godot: `export_godot_lake_towns.js` writes the page's lots and ground; `xanadu_lake_town.gd` draws them from the lake pack.
+- Godot: `export_godot_lake_towns.js` writes the page's lots, ground and ways; the scene drapes the ways in packed earth; `xanadu_lake_town.gd` draws them from the lake pack.
   **Open:** the temples in Godot are `xa_temple_<tier>#<the Order's spoke>` without the Order's dress (the temple menu by Order
   is MC9's second half); the houses' colliders are still boxes (the rooms, `xa_rooms.gd`, come with the furnishing).
 

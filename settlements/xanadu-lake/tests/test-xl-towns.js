@@ -28,7 +28,8 @@ global.XL_KIT_DIMS = {};
 for (const d of ['src', 'extra']) for (const f of fs.readdirSync(path.join(ROOT, 'kits', 'xanadu', d)).filter(f => f.endsWith('.js'))) {
   const s = fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', d, f), 'utf8'), re = /XA\.def\(\{/g; let m;
   while ((m = re.exec(s))) { const head = s.slice(m.index, m.index + 1500), k = /key:\s*'([^']+)'/.exec(head), b = /\bw:\s*([\d.]+),\s*d:\s*([\d.]+)(?:,\s*h:\s*([\d.]+))?/.exec(head);
-    if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3] }; }
+    const nv = /\bnv:\s*(\d+)/.exec(head.slice(0, head.indexOf('XA.def({', 8) > 0 ? head.indexOf('XA.def({', 8) : head.length));
+    if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3], nv: nv ? +nv[1] : null }; }
 }
 // the modular houses (MC3): core/modhouse, XMOD's record and XMODCITY, and the Godot seed menu as the page's gen/89zj holds it
 global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
@@ -144,6 +145,13 @@ for (const key of keys.filter(k => XL.FIT[k])) {
   const miss = S.works.filter(w => P.filter(p => p.key === w.key).length < w.n).map(w => w.key + ' ' + P.filter(p => p.key === w.key).length + '/' + w.n)
     .concat(S.landmarks.filter(l => !P.some(p => p.key === l.key)).map(l => l.key));
   T.ok(N + ': the spec\'s works in their numbers and every landmark placed', miss.length === 0, miss.join(', '));
+  // every fixed piece's variant one its def has (the Godot pack holds only the def's own: xa_fish_racks has two, the works
+  // spread i%3 over it until 2026-12-08)
+  const overV = L => L.filter(p => { const D = XL_KIT_DIMS[p.key]; return D && D.nv != null && !/^xa_mod_/.test(p.key) && (p.v | 0) >= D.nv; });
+  const overP = overV(P);
+  T.ok(N + ': every fixed piece a variant its def has', overP.length === 0, overP.slice(0, 3).map(p => p.key + '#' + p.v).join(', '));
+  if (key === 'mouth') T.neg(N + ': ...its negative: fish racks #2 (the def has two) is caught', L => overV(L).length === 0,
+    [{ key: 'xa_fish_racks', v: 2 }], [{ key: 'xa_fish_racks', v: 1 }]);
   // the fields on their benches
   const offBench = Tn.fields.filter(f => { const b = G.benches[f.bench]; return f.poly.some(p => { const d = xlShoreZ(key, p[0]) - p[1]; return d < b.d0 - .5 || d > b.d1 + .5 || p[0] < b.x0 - .5 || p[0] > b.x1 + .5; }); });
   T.ok(N + ': ' + Tn.fields.length + ' fields, each on its bench', Tn.fields.length >= G.benches.length && offBench.length === 0, offBench.map(f => f.id).join(', '));

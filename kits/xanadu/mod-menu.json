@@ -5,80 +5,80 @@
   "options": {
     "xa_mod_poor": [
       {
-        "frame": "ghat",
+        "frame": "block",
         "trade": "beekeeper",
         "small": true
       },
       {
-        "frame": "ghat",
-        "trade": "fisher",
-        "small": true
-      },
-      {
-        "frame": "ghat",
-        "trade": "gardener",
-        "small": true
-      },
-      {
-        "frame": "ghat",
-        "trade": "potter",
-        "small": true
-      },
-      {
-        "frame": "ghat",
-        "trade": "silk",
-        "small": true
-      },
-      {
-        "frame": "ghat",
-        "small": true
-      },
-      {
-        "frame": "ghat",
-        "trade": "weaver",
-        "small": true
-      },
-      {
-        "frame": "row",
-        "trade": "beekeeper",
-        "small": true
-      },
-      {
-        "frame": "row",
+        "frame": "block",
         "trade": "dyer",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
         "trade": "farmer",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
         "trade": "fisher",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
         "trade": "gardener",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
         "trade": "potter",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
         "trade": "silk",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
         "small": true
       },
       {
-        "frame": "row",
+        "frame": "block",
+        "trade": "weaver",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "beekeeper",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "fisher",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "gardener",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "potter",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "silk",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "small": true
+      },
+      {
+        "frame": "ghat",
         "trade": "weaver",
         "small": true
       }
@@ -120,38 +120,38 @@
         "trade": "weaver"
       },
       {
-        "frame": "row"
+        "frame": "ell"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "beekeeper"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "dyer"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "farmer"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "fisher"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "gardener"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "potter"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "silk"
       },
       {
-        "frame": "row",
+        "frame": "ell",
         "trade": "weaver"
       }
     ],
