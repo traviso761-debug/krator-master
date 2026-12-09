@@ -146,6 +146,14 @@ parts, never as its id. Gihon's fortress is `xan.gihon.fort` likewise.
   across at the run. The encounter odds are unchanged (7.7% on the trunk from 08:00). `movement.fight_run` became
   `movement.run_over` (6 m). **Approved by the owner on 01's k30c cut** (2026-12-04, 01's 19366e218): k30d is refused, and k30c's
   sawtooth skyline, edge rectangles, cliff cells and the 230 m strait at Abora-Phēr are 01's to fix. 06 wired one pace (cdf4c4674). `test-params.js` 26/0, and the old 1:20 is now a negative.
+- **1:20 and a 60-minute day** (the owner, 2026-12-09, through the Master Build Session while no Sim master ran: "Option 2"; ledger
+  `travel-pace-1to20`). 01 drew the sphere at 1:20, so `travel.compress.far` is 20 and a 55 km gap is 14.0 real minutes at 1x
+  whatever the sim does (11.2 the top runner, 18.7 the slowest, 7.0 at 2x). Of four options (a 72-minute day, a 60-minute day,
+  the 48-minute day with a waterskin draught on the road, a lighter run labour) the owner took the 60-minute day:
+  `clock.day_real_min` 60, a gap 5.6 game hours, the slowest runner's needs at most 80, walking 13.0 game hours, a 1 km town
+  1.5 game hours across at the run; encounter odds a gap unchanged. Growth's rates moved by 48/60 (the peak stays 90 game days).
+  Refused: needs slowed on the road alone (two clocks) and a pace band by road (the ground's scale is 01's; one pace).
+  `test-params.js`: the median's band 12-16 real minutes. Branch `claude/travel-pace-1to20-a9cfab`.
 - **The parity test, crime** (step 4, 2026-12-04). `golden-parity.gen.js` lifts `hash`, `inHours`, `seenOdds` and `arrestOdds`
   out of `77-sim-6-crime.js` by name and runs them in a sandbox on the table's `crime.*`, so the page isn't edited. It writes
   91 rows: seen odds over witnesses, guards and hours; arrest odds over distance; and 54 rolls with their sentences.

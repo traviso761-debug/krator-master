@@ -11,7 +11,7 @@ Godot game systems). Line numbers are of `godot-unity` 14b0dc961. **Moved** mark
    `ehighlands_world.gd:856` (`clock_rate` added as game *minutes*: 60x the Catch Bowl's at the same value), `sky.gd:18`
    and `hazard/states/breath.gd:25` (4320 s: a 72-minute day), `kparty_law.gd:35` (a held day is 6 real seconds); the
    JS pages' `secPerMinute` 60 (default), 18 (isle demo, Pinnacle Rock, Theodiga), 3 (Blakhed) and Voth's and Loj
-   Twenny's `timeScale` 6. `clock.day_real_min` (proposed, 48) is the one; ledger `secperminute-per-town`.
+   Twenny's `timeScale` 6. `clock.day_real_min` (proposed, 48; 60 since 2026-12-09, ledger `travel-pace-1to20`) is the one; ledger `secperminute-per-town`.
 3. **Movement**: `kparty_member.gd:10-12` WALK 1.9, RUN 4.4, RUN_OVER 9 against `kfight_body.gd:13-15` WALK 1.9,
    RUN 4.2, RUN_OVER 6 (one quantity, two values: combat to settle); the sphere's walk 1.35 (06); `world_walk.gd:35` 6.0
    (a free camera); `kparty.gd:27` HAUL_PACE 1.25; `kinventory.gd:42` athletic_pace 0.85-1.15; `kinventory.gd:56`

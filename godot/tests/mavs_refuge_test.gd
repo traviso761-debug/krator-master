@@ -313,9 +313,9 @@ func _run() -> void:
 			int(sim.metrics.get("izani_assimilated_count", 0)),
 		])
 
-	# Verify 1x One-Pace (`sky.day_seconds == 2880.0`, citizen walk <= 2.2 m/s at 1x — zero zooming!)
-	ok("KGamePace One-Pace active (sky.day_seconds=2880, 1x citizen walk=1.65 m/s)",
-		sky != null and absf(float(sky.get("day_seconds")) - 2880.0) < 1.0
+	# Verify 1x One-Pace (`sky.day_seconds == clock.day_real_min x 60`, citizen walk <= 2.2 m/s at 1x — zero zooming!)
+	ok("KGamePace One-Pace active (sky.day_seconds = clock.day_real_min x 60, 1x citizen walk=1.65 m/s)",
+		sky != null and absf(float(sky.get("day_seconds")) - KGamePace.DAY_REAL_MIN * 60.0) < 1.0
 		and float(sim.metrics.get("citizen_walk_mps_1x", 99.0)) <= 2.0,
 		"day_s=%.1f mps=%.2f" % [float(sky.get("day_seconds")), float(sim.metrics.get("citizen_walk_mps_1x", 99.0))])
 
