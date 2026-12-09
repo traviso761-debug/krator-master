@@ -373,6 +373,53 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(rrs.get("water_surfaces_built", 0)), int(rrs.get("landforms_built", 0)), nf, sf, wf,
 			])
 
+	# 5f. Combined Mountainous / Volcanic / Glacier Region Pass (`godthrone` + `copperglacier` + `firebliss`):
+	#     Verifies smooth FarTerrain normal/cavity texture (`has_nc_tex`), Tier-3 Far-Horizon Skyline Landforms,
+	#     grounded 3D glaciovolcanic landmarks, airless flora suppression on high `godthrone/flank`, and zero emissive fog!
+	for mvg_pair: Array in [
+		["godthrone", "summit"],
+		["godthrone", "blood"],
+		["godthrone", "flank"],
+		["copperglacier", "snout"],
+		["copperglacier", "azurite"],
+		["firebliss", "vale"],
+		["firebliss", "glen"],
+		["firebliss", "mons"],
+	]:
+		var m_bid := str(mvg_pair[0])
+		var m_sid := str(mvg_pair[1])
+		var ok_mvg := bool(tb.call("load_station", m_bid, m_sid))
+		var mvg_p: Node3D = tb.get("mvg_region_pass")
+		var ms: Dictionary = mvg_p.get("last_stats") if mvg_p != null else {}
+		var ft_root: Node3D = tb.get("far_terrain_root")
+		var ft_mi: MeshInstance3D = ft_root.get_node_or_null("FarTerrain") as MeshInstance3D if ft_root != null else null
+		var ft_mat: ShaderMaterial = ft_mi.material_override as ShaderMaterial if ft_mi != null else null
+		var has_far_nc := ft_mat != null and bool(ft_mat.get_shader_parameter("has_nc_tex"))
+		var lf_p: Node3D = tb.get("landform_pass")
+		var lfc: Dictionary = lf_p.get("landform_counts") if lf_p != null else {}
+		var airless_ok := true
+		if m_bid == "godthrone" and m_sid == "flank":
+			var us_p: Node3D = tb.get("understory_pass")
+			var gr_p: Node3D = tb.get("grass_pass")
+			var cc_f: Dictionary = us_p.get("cohort_counts") if us_p != null else {}
+			var gc_f: Dictionary = gr_p.get("last_counts") if gr_p != null else {}
+			airless_ok = int(cc_f.get("total", -1)) == 0 and int(gc_f.get("near", -1)) == 0
+		var sky_n: Node3D = tb.get("sky")
+		var env_m: Environment = sky_n.get("env") if sky_n != null else null
+		var no_emissive_fog := env_m == null or env_m.volumetric_fog_emission_energy == 0.0
+		ok("%s/%s builds MVG landmarks, FarTerrain normal/cavity LOD, far skyline outcrops & clean atmosphere" % [m_bid, m_sid],
+			ok_mvg
+			and int(ms.get("landmarks_built", 0)) >= 1
+			and has_far_nc
+			and int(lfc.get("far_outcrops", 0)) >= 1
+			and airless_ok
+			and no_emissive_fog,
+			"landmarks=%d, buckets=%d, items=%d, water=%d, has_far_nc=%s, far_outcrops=%d, total_lf=%d, airless_ok=%s, no_emissive_fog=%s" % [
+				int(ms.get("landmarks_built", 0)), int(ms.get("buckets_dressed", 0)), int(ms.get("items_dressed", 0)),
+				int(ms.get("water_surfaces", 0)), str(has_far_nc), int(lfc.get("far_outcrops", 0)), int(lfc.get("total", 0)),
+				str(airless_ok), str(no_emissive_fog),
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:

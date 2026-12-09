@@ -252,6 +252,14 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	# around the core box (so FarTerrain seamlessly continues the stand and ecological cohort structure stays intact!).
 	var bid_c: String = str(sampler.get("biome_id"))
 	var sid_c: String = str(sampler.get("station_id")) if sampler.get("station_id") != null else ""
+	var mvg_active := (bid_c in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
+	if mvg_active and (bid_c in ["godthrone", "copperglacier"] or (bid_c == "firebliss" and sid_c == "mons")):
+		# Airless Godthrone (`0.09..0.82 atm`, PLAN.md §1/§5: zero trees!), Copper Glacier, and 5,485 m Firebliss Mons crater are strictly treeless!
+		return
+	var gv_active := (bid_c == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
+	if gv_active:
+		# Galvanic pH 2-4 battery flats use bespoke electro-trophic towers & high-margin savanna kin (`gv_electro_flora.gd`)!
+		return
 	var rr_active := (bid_c == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	if rr_active and sid_c in ["barrens", "pass", "hearths"]:
 		# South-Rim Black Barrens / 7.5 km Outer Wall Crossing & Winter Hearth Field use bespoke alien beacons (`rr_rim_flora.gd`), never generic Earth pines!
@@ -274,6 +282,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 139) - 0.5) * 0.82) * adult_step
 			var d_cam := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam < 12.5 or d_cam > adult_r:
+				continue
+			if mvg_active and bid_c == "firebliss" and sid_c == "glen" and Vector2(wx + 1200.0, wz - 925.0).length() < 68.0:
 				continue
 			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0)):
 				continue
@@ -535,12 +545,16 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 		return {"origin": Vector3.ZERO, "bufs": bufs, "counts": counts}
 
 	var bid: String = str(smp.get("biome_id"))
+	var sid_u: String = str(smp.get("station_id")) if smp.get("station_id") != null else ""
 	var stand: String = str(smp.get("stand_mode"))
+	var mvg_u := (OS.get_environment("KRATOR_MVG_PASS") != "0")
+	if (mvg_u and (bid in ["godthrone", "copperglacier"] or (bid == "firebliss" and sid_u == "mons"))) or (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0"):
+		dens = 0.0
 	var rr_active_u := (bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley, riftrim), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
 		dens *= 0.34
-	elif bid == "opalvalley" or rr_active_u:
+	elif bid in ["opalvalley", "firebliss"] or rr_active_u:
 		dens *= 0.28
 	var ox := floorf(cam_pos.x / 16.0) * 16.0
 	var oy := floorf(cam_pos.y / 16.0) * 16.0

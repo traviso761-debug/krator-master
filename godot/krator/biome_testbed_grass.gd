@@ -361,6 +361,15 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 		if sid0 == "hearths" and Vector2(wx, wz).length() < 68.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if OS.get_environment("KRATOR_MVG_PASS") != "0":
+		if bid0 in ["godthrone", "copperglacier"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if bid0 == "firebliss" and sid0 == "mons" and Vector2(wx - 450.0, wz - 1205.0).length() < 78.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if bid0 == "firebliss" and sid0 == "glen" and Vector2(wx + 1200.0, wz - 925.0).length() < 56.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+		return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
 	# talus); 0.27 otherwise, as every station had it

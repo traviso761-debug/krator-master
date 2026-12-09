@@ -521,6 +521,76 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
+		} else if (strata_palette >= 5 && strata_palette <= 10) {
+			// Mountainous / Volcanic / Glacier (`5..9`) & Galvanic (`10`) Regional Cliff Stratigraphy:
+			//   5 = Godthrone Shield (`tibasalt` ilmenite flows + Apollo-17 orange/black volcanic glass-bead horizons & ochre palagonite)
+			//   6 = Godthrone Rim (`megabreccia` polychrome overturned-flap angular blocks in dark pseudotachylite matrix)
+			//   7 = Godthrone Bloodfalls (`ice.rust` ferric-stained glacier cliff contacts, stepped `rust.terrace` & dark tibasalt)
+			//   8 = Copper Glacier (`rock.gneiss.banded` + malachite-green & azurite-blue `contact-marble` skarn veins & rust gossan)
+			//   9 = Firebliss Range (bimodal flow-banded basalt + vitreous peacock `obsidian-pancake` coulees + sulfur/sinter veins)
+			//  10 = Galvanic Rift Battery (red leached "iron hat" `rock.gossan` cap over dark oxidized pyrite/sulfide & ochre vitriol bands)
+			float dip_m = p_cliff.y + 0.012 * (0.60 * p_cliff.x - 0.80 * p_cliff.z)
+				+ (kg_vn(p_cliff.xz * 0.0085, 181.0) - 0.5) * 13.0
+				+ (kg_vn(p_cliff.xz * 0.038, 191.0) - 0.5) * 2.6;
+			float b_idx = fract(dip_m * 0.054 + kg_vn(vec2(dip_m * 0.09, 6.1), 193.0) * 0.36);
+			float fine_lam = 0.85 + 0.30 * kg_vn(vec2(dip_m * 0.78, 3.9), 197.0);
+			vec3 sc_m = c;
+			if (strata_palette == 5) {
+				vec3 c_ilmen = vec3(0.042, 0.045, 0.058);
+				vec3 c_palag = vec3(0.42, 0.25, 0.085);
+				vec3 c_orange = vec3(0.82, 0.32, 0.05);
+				sc_m = mix(c_ilmen, c_palag, smoothstep(0.14, 0.30, b_idx));
+				sc_m = mix(sc_m, c_ilmen, smoothstep(0.36, 0.56, b_idx));
+				sc_m = mix(sc_m, c_orange, smoothstep(0.62, 0.70, b_idx) * (1.0 - smoothstep(0.72, 0.80, b_idx)));
+			} else if (strata_palette == 6) {
+				float blk = kg_vn(p_cliff.xz * 0.095 + vec2(p_cliff.y * 0.085, 4.7), 199.0);
+				vec3 c_matx = vec3(0.055, 0.052, 0.068);
+				vec3 c_cl1  = vec3(0.54, 0.25, 0.14);
+				vec3 c_cl2  = vec3(0.56, 0.52, 0.44);
+				sc_m = mix(c_matx, c_cl1, smoothstep(0.38, 0.52, blk));
+				sc_m = mix(sc_m, c_cl2, smoothstep(0.68, 0.80, blk));
+			} else if (strata_palette == 7) {
+				vec3 c_tib  = vec3(0.052, 0.048, 0.058);
+				vec3 c_rust = vec3(0.50, 0.13, 0.032);
+				vec3 c_crim = vec3(0.36, 0.038, 0.018);
+				float streak_r = smoothstep(0.36, 0.78, kg_vn(vec2((w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x) * 0.18, p_cliff.y * 0.025), 211.0));
+				sc_m = mix(c_tib, c_rust, smoothstep(0.24, 0.52, b_idx));
+				sc_m = mix(sc_m, c_crim, streak_r * 0.72);
+			} else if (strata_palette == 8) {
+				vec3 c_gns = vec3(0.18, 0.19, 0.22);
+				vec3 c_mal = vec3(0.06, 0.42, 0.28);
+				vec3 c_azu = vec3(0.05, 0.18, 0.54);
+				vec3 c_gos = vec3(0.44, 0.18, 0.08);
+				sc_m = mix(c_gns, c_gos, smoothstep(0.18, 0.34, b_idx) * 0.65);
+				float skarn_v = smoothstep(0.52, 0.82, kg_vn(p_cliff.xz * 0.048 + dip_m * 0.05, 223.0)) * (1.0 - snow_ice_cliff);
+				float mal_band = (1.0 - smoothstep(0.02, 0.10, abs(b_idx - 0.52))) * skarn_v;
+				float azu_band = (1.0 - smoothstep(0.02, 0.09, abs(b_idx - 0.76))) * skarn_v;
+				sc_m = mix(sc_m, c_mal, mal_band * 0.88);
+				sc_m = mix(sc_m, c_azu, azu_band * 0.88);
+				opal_seam_mask = clamp(max(mal_band, azu_band) * 0.75, 0.0, 1.0);
+			} else if (strata_palette == 9) {
+				vec3 c_fbas = vec3(0.058, 0.056, 0.066);
+				vec3 c_fobs = vec3(0.020, 0.020, 0.026);
+				vec3 c_fmah = vec3(0.24, 0.082, 0.036);
+				vec3 c_fsnt = vec3(0.58, 0.54, 0.46);
+				float sw_f = smoothstep(0.38, 0.78, kg_vn(vec2(dip_m * 0.46, (p_cliff.x + p_cliff.z) * 0.08), 227.0));
+				sc_m = mix(c_fbas, mix(c_fobs, c_fmah, sw_f * 0.65), smoothstep(0.22, 0.46, b_idx));
+				sc_m = mix(sc_m, c_fsnt, smoothstep(0.68, 0.78, b_idx) * (1.0 - smoothstep(0.80, 0.90, b_idx)) * 0.75);
+				float sf_v = fissure * smoothstep(0.48, 0.80, kg_vn(p_cliff.xz * 0.05 + 2.3, 229.0)) * nyq * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, vec3(0.86, 0.78, 0.14), sf_v * 0.80);
+				opal_seam_mask = clamp(smoothstep(0.24, 0.44, b_idx) * (1.0 - smoothstep(0.46, 0.56, b_idx)) * 0.75 * (1.0 - snow_ice_cliff), 0.0, 1.0);
+			} else {
+				// strata_palette == 10: Galvanic leached red "iron hat" gossan over dark oxidized sulfide & ochre vitriol
+				vec3 c_gos_hat = vec3(0.44, 0.12, 0.045);
+				vec3 c_sulfide = vec3(0.065, 0.068, 0.078);
+				vec3 c_ochre_v = vec3(0.64, 0.34, 0.055);
+				vec3 c_vitriol = vec3(0.14, 0.36, 0.34);
+				sc_m = mix(c_sulfide, c_ochre_v, smoothstep(0.16, 0.36, b_idx));
+				sc_m = mix(sc_m, c_gos_hat, smoothstep(0.52, 0.78, b_idx));
+				float vit_seep = fissure * smoothstep(0.45, 0.78, kg_vn(p_cliff.xz * 0.06, 233.0)) * nyq;
+				sc_m = mix(sc_m, c_vitriol, vit_seep * 0.75);
+			}
+			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {
 			vec3 mineral_warm = mix(c, vec3(luma_c) * vec3(1.18, 1.05, 0.88), 0.55) * cliff_tint;
 			vec3 mineral_cool = mix(c, vec3(luma_c) * vec3(0.74, 0.78, 0.86), 0.55) * cliff_tint;
@@ -615,6 +685,50 @@ void fragment() {
 				c = mix(c, moss_tint * s_grain, shelf * 0.68);
 				rough = mix(rough, 0.90, shelf * 0.70);
 			}
+		}
+	}
+
+	// 4B. Mid (90..1450 m, ~14 m) & Far (420..3800 m, ~56 m) Nyquist-antialiased Gentle-Slope Meso/Macro Relief:
+	// Keeps broad volcanic shield flanks, pahoehoe lava lobes, ash ripples, gossan slopes, and wind-sculpted glacial
+	// sastrugi / crevasse ogives crisp and sun-sculpted far past the 265 m hex-detail fade without distant aliasing!
+	if ((strata_palette >= 5 || c_luma0 > 0.34) && dist > 85.0 && cliff_w < 0.92) {
+		float flat_w = 1.0 - cliff_w;
+		float meso_w = smoothstep(85.0, 250.0, dist) * (1.0 - smoothstep(880.0, 1480.0, dist))
+			* (1.0 - smoothstep(3.2, 9.2, px_3d)) * flat_w;
+		float macro_w = smoothstep(380.0, 920.0, dist) * (1.0 - smoothstep(2500.0, 3850.0, dist))
+			* (1.0 - smoothstep(13.0, 36.0, px_3d)) * flat_w;
+		float is_snow_ice = smoothstep(0.36, 0.62, c_luma0) * smoothstep(-0.03, 0.06, c.b - c.r * 0.92);
+		if (meso_w > 0.01) {
+			vec2 p_ms = bt_rot(v_wp.xz) * vec2(0.088, 0.046);
+			float h_ms0 = is_snow_ice > 0.5
+				? (0.64 * abs(kg_vn(p_ms, 211.0) * 2.0 - 1.0) + 0.36 * kg_vn(v_wp.xz * 0.135, 223.0))
+				: (0.58 * kg_vn(p_ms * 1.15, 227.0) + 0.42 * (1.0 - abs(kg_vn(v_wp.xz * 0.095, 229.0) * 2.0 - 1.0)));
+			float eps_m = clamp(px_3d * 0.95, 1.4, 4.8);
+			vec2 p_msx = bt_rot(v_wp.xz + vec2(eps_m, 0.0)) * vec2(0.088, 0.046);
+			vec2 p_msz = bt_rot(v_wp.xz + vec2(0.0, eps_m)) * vec2(0.088, 0.046);
+			float h_msx = is_snow_ice > 0.5
+				? (0.64 * abs(kg_vn(p_msx, 211.0) * 2.0 - 1.0) + 0.36 * kg_vn((v_wp.xz + vec2(eps_m, 0.0)) * 0.135, 223.0))
+				: (0.58 * kg_vn(p_msx * 1.15, 227.0) + 0.42 * (1.0 - abs(kg_vn((v_wp.xz + vec2(eps_m, 0.0)) * 0.095, 229.0) * 2.0 - 1.0)));
+			float h_msz = is_snow_ice > 0.5
+				? (0.64 * abs(kg_vn(p_msz, 211.0) * 2.0 - 1.0) + 0.36 * kg_vn((v_wp.xz + vec2(0.0, eps_m)) * 0.135, 223.0))
+				: (0.58 * kg_vn(p_msz * 1.15, 227.0) + 0.42 * (1.0 - abs(kg_vn((v_wp.xz + vec2(0.0, eps_m)) * 0.095, 229.0) * 2.0 - 1.0)));
+			vec2 g_ms = vec2(h_msx - h_ms0, h_msz - h_ms0) / eps_m;
+			wn = bt_safe_n(wn - vec3(g_ms.x, 0.0, g_ms.y) * (1.55 * meso_w), wn);
+			c *= mix(1.0, 0.90 + 0.20 * h_ms0, meso_w * 0.85);
+			ao *= mix(1.0, 0.86 + 0.16 * h_ms0, meso_w * 0.75);
+		}
+		if (macro_w > 0.01) {
+			vec2 p_mc = bt_rot(v_wp.xz) * vec2(0.021, 0.013);
+			float h_mc0 = 0.62 * kg_vn(p_mc, 233.0) + 0.38 * (1.0 - abs(kg_vn(v_wp.xz * 0.024, 239.0) * 2.0 - 1.0));
+			float eps_c = clamp(px_3d * 0.95, 5.5, 16.0);
+			float h_mcx = 0.62 * kg_vn(bt_rot(v_wp.xz + vec2(eps_c, 0.0)) * vec2(0.021, 0.013), 233.0)
+				+ 0.38 * (1.0 - abs(kg_vn((v_wp.xz + vec2(eps_c, 0.0)) * 0.024, 239.0) * 2.0 - 1.0));
+			float h_mcz = 0.62 * kg_vn(bt_rot(v_wp.xz + vec2(0.0, eps_c)) * vec2(0.021, 0.013), 233.0)
+				+ 0.38 * (1.0 - abs(kg_vn((v_wp.xz + vec2(0.0, eps_c)) * 0.024, 239.0) * 2.0 - 1.0));
+			vec2 g_mc = vec2(h_mcx - h_mc0, h_mcz - h_mc0) / eps_c;
+			wn = bt_safe_n(wn - vec3(g_mc.x, 0.0, g_mc.y) * (4.20 * macro_w), wn);
+			c *= mix(1.0, 0.88 + 0.24 * h_mc0, macro_w * 0.80);
+			ao *= mix(1.0, 0.84 + 0.18 * h_mc0, macro_w * 0.75);
 		}
 	}
 
