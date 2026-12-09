@@ -67,14 +67,30 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 - **The world is drawn at 1:20** (the owner, 2026-12-08, on the 1:30 and 1:20 shots side by side from Erehwon, Qiblai,
   Theodiga and Abora, `xs01-shots/scale/pairs`: "let's do things in 1:20"). `world_map.K` is 20 and every bake takes it.
   The hand-placed points in the scene frame (Lake Theodiga, the fill and meander boxes, the dam's axis) were carried
-  from 1:30 through the real ground. Not changed here: the sim's `travel.compress` (still 30;
-  `core/simulation/params/test-params.js` holds the owner's pace band, which 1:20 misses at one pace: 14 real min a
-  55 km gap) is the Sim master's to re-pick. The 1:30 bake is kept beside it (`--k=30 --out=xanadu-drawn-k30`).
+  from 1:30 through the real ground, and so were `bake_drawn_ground --check`'s (Lake Qiblai's flood seed, its bite, the
+  Ālph's axis, Qiblai's lookout: 2026-12-09; the flood seed is a bake input, and at its 1:30 point Lake Qiblai's bite
+  stayed dry). The sim's `travel.compress` is 20 on the travel-pace branch (claude/travel-pace-1to20-a9cfab: a 60-minute
+  day; the Erehwon ferry's round is 118 real minutes at 1x). The 1:30 bake is kept beside it (`--k=30 --out=xanadu-drawn-k30`).
 - **Lake Erehwon's south rim** (the owner, 2026-12-08: "taller perpendicular ridges rising toward a parallel one
   forming the south caldera rim"): `bake_drawn_ground.py` `_south_rim` raises spurs every 850 m of shoreline, each running
-  straight out from the water, rising to a crest about 2.6 km back, and fades them out round Erehwon's seat, rivers, ponds
-  and trails over wide eases. A first pass took the spurs from the rim valleys' cut; those cuts are bowls, and on the
-  shaded map the spurs came out as round pockmarks, with grooves where the fades were narrow.
+  straight out from the water, rising to a crest about 2.6 km back, and fades them out round Erehwon's seat, rivers and
+  trails over wide eases. A first pass took the spurs from the rim valleys' cut; those cuts are bowls, and on the
+  shaded map the spurs came out as round pockmarks, with grooves where the fades were narrow. The rim's ponds: one whose
+  banks rise evenly is raised whole; one the rim tilts (banks over `RIM_POND_TILT` apart) is drained and rises with the
+  ground (453 of 480: raised whole they stood as perched pools up to 78 m over a bank).
+- **The rivers at 1:20** (`krator/xa_region_ground.gd`, `tests/xanadu_rivers_test.gd` 10/10): after the carve each river is
+  walked again on the carved ground (its bed under the lowest ground upstream and 1 m under its banks), an outlet that
+  doubles back along its river joins it, a cascade's banks rise at 1.5 times its fall, and the gullies are not cut again
+  under a channel. The bake cuts its channels once more after its last pass.
+- **The trails arrive at Theodiga's Gate Square** (the owner, 2026-12-09): `bake_corridor.theodiga_arrival` reads the square
+  from `godot/data/theodiga/town-laid.json` by landmark id (`th.town.square`, the outer kora's nearest point; the Silt Road's
+  head the fallback, never the Salvage Road's) and sets it down through the dam's frame, its constants read from
+  `xa_dam.gd` and `xa_region_ground.gd`. The Erehwon leg is routed into it round the town's lots (`arrive`), its end pinned
+  to the kora's height (`bench(pin=)`); the Qiblai leg starts on its last 500 m. Near a lot the bench is not cut
+  (`carve_bench(skip=)`): the town stays on the ground it was laid on. `leave_steep` routes again on a 64 m grid any stretch
+  whose bench cuts or fills over 6 m or crowds its own switchback (within 40 m, over 3 m apart in height), and the benches
+  are carved again after the last ground pass. The walks: Erehwon-Theodiga 18.9 km (52 min at 6 m/s), Theodiga-Qiblai
+  22.4 km (62 min, winding 3.3: the crowding re-route wound 5.8 km of it). `--check`: all pass.
 - **God's Hearth in the open world** (the owner, 2026-12-09: "gods hearth once we have xanadu rebaked"; on Opal Valley's
   pattern, `godot/BIOME_OPENWORLD_HANDOFF.md`): its mask baked by `bake_biome_mask.py` (`godshearth.{json,png}`, 1:20).
   - `godot/xanadu/xa_godshearth.gd`: the mask, a 400 m dithered border, and the soil's heat (the floor's fissures plus each
@@ -118,7 +134,8 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
 
 - **No town is held 1:1** (the owner, 2026-12-04): towns are continuous with the open world, as in Kenshi. Qiblai,
   Gihon and Erewhon go on the shrunk ground and are rebuilt on it; "the only city that's truly unshrinkable is Voth".
-  `world_map.py` `HELD` is empty. The adopted world is 1:30 everywhere, with Abora's lens, anchored on Erehwon's point.
+  `world_map.py` `HELD` is empty. The adopted world was 1:30 everywhere (1:20 since 2026-12-08: see above; the numbers
+  below are the 1:30 world's), with Abora's lens, anchored on Erehwon's point.
   The all-held world stays as the negative and the test of the machinery. `world_map.py --check` passes, each check with
   its negative.
   - Along every bearing from Abora past its lens band (37 km), the map is exactly 1:30. Across the bearings, the lens's
