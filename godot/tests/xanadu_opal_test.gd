@@ -224,6 +224,38 @@ func _audit(fl: Node) -> void:
 	ok("the valley's cliffs: the ground shader's mask reads inside at every station", on_ok and st_in == 5, "on %s, %d of 5, box %s" % [str(on_ok), st_in, str(box)])
 	var scm: Vector2 = region.call("sphere_to_scene", mid.x, mid.y - 4000.0)
 	ok("  negative: 4 km north of the middle bed it reads outside", float(read_d.call(scm.x, scm.y)) > 0.0)
+	_cave_walk(sites)
+
+
+## the glacier cave can be walked into on its colliders (xa_opal_sites.gd _convex_colliders: the station's trimesh face and
+## vault in small hulls; a convex decomposition of the face closed the mouth): rays at knee and head height (1.0 and 1.7 m
+## over the cave's floor) from 25 m in front of the mouth straight in along its axis reach 10 m inside it unblocked; the
+## negative, the same knee-height ray 10 m to either side of the axis, meets the face's hulls (the mouth is 9.8 m wide)
+func _cave_walk(sites: Node) -> void:
+	var look := sites.find_child("OpalStationGlacierCave", true, false) as Node3D
+	if look == null or not look.has_meta("cave_site"):
+		ok("the glacier cave can be walked into (its colliders leave the mouth open)", false, "no cave or no site")
+		return
+	var st: Dictionary = look.get_meta("cave_site")
+	var fwd: Vector2 = st["fwd"]
+	var right: Vector2 = st["right"]
+	var al := float(st["al_mouth"])
+	var fy := float(st["floor_y"])
+	var space := look.get_world_3d().direct_space_state
+	var cast := func(pp: float, y_up: float) -> float:
+		var a := look.to_global(Vector3(float(st["cx"]) + fwd.x * (al + 25.0) + right.x * pp, fy + y_up, float(st["cz"]) + fwd.y * (al + 25.0) + right.y * pp))
+		var b := look.to_global(Vector3(float(st["cx"]) + fwd.x * (al - 10.0) + right.x * pp, fy + y_up, float(st["cz"]) + fwd.y * (al - 10.0) + right.y * pp))
+		var q := PhysicsRayQueryParameters3D.create(a, b)
+		var hit := space.intersect_ray(q)
+		return 35.0 if hit.is_empty() else a.distance_to(hit["position"])
+	var knee: float = cast.call(0.0, 1.0)
+	var head: float = cast.call(0.0, 1.7)
+	var side_l: float = cast.call(-10.0, 1.0)
+	var side_r: float = cast.call(10.0, 1.0)
+	ok("the glacier cave can be walked into: from 25 m out, knee and head height reach 10 m inside its mouth", knee >= 35.0 and head >= 35.0,
+		"knee %.1f m, head %.1f m of 35" % [knee, head])
+	ok("  negative: the same knee-height ray 10 m to either side of the axis meets the ice face", side_l < 30.0 and side_r < 30.0,
+		"left %.1f m, right %.1f m" % [side_l, side_r])
 
 
 ## sample points along the border's edge (cells where |d| < 20 m), step out along the gradient; share of Opal picks per bin
