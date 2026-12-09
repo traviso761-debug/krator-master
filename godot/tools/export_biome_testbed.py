@@ -1086,6 +1086,108 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "loom-chasms",
+        "name": "Loom Chasms",
+        "source": "biomes/loom-chasms",
+        "default_station": "loom",
+        "region_note": "Extensional flood-basalt rift basin in SE Krator (+240-4,431 m): 1 km-deep conjugate graben chasms and Shuttle Mesas spanned by tensile iron-silica living cables (Chordephytum ferreum) and Cable-Stryders, Mount Caelum's fumarolic shield caldera, Lake Nim's hypersaline White Loom playa, and Yuni terraced loess farms & Spindle Fan homesteads.",
+        "sky_preset": {"turbidity": 2.45, "mie": 0.0085, "hour": 15.2, "fog_density": 0.00011, "grass_tint": [0.46, 0.54, 0.30]},
+        "stations": [
+            {
+                "id": "caelum",
+                "name": "Mount Caelum — Summit Caldera Fumaroles & Parent Cable Colony",
+                "page": "biomes/loom-chasms/dist/loom-chasms-caelum.html",
+                "summary": "Rift-intersection basaltic shield summit (+4,431 m, 0.92 atm, ET, -2 degC): 110 m stepped summit caldera & NE/SW rift fissures, 115 degC sulfur-crusted fumaroles, ancient 20 cm parent cable-spinner spans & H2 pioneer shoots, and brood-cone / silica-crust xeno guild.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.14,
+                "landform": "basalt",
+                "outcrop_density": 0.22,
+                "host_export": "all",
+                "box_center": [340, -280],
+                "box_half": 380,
+                "target_hint": [260, -180],
+            },
+            {
+                "id": "spindle-fan",
+                "name": "Spindle Fan — Yuni Expedition Homestead & Chasm-Rim Relay",
+                "synthetic": "loom_spindle_fan",
+                "summary": "Piedmont-to-chasm transition homestead (+2,150 to +1,860 m, Cwb/BSk, sloomspindle01): loess bajada fan & contour irrigation canal breaking over a flood-basalt monocline rim into an incipient living-cable slot canyon, Yuni Musgum homesteads, spinner-cord cableway hoist, terraced grain/flax/saffron/woad fields, poplar windbreaks, Ghaunt-Ox plough teams, and Yuni camel wagons.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.42,
+                "understory_density": 0.36,
+                "landform": "basalt",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "loom",
+                "name": "The Loom — Shuttle Mesa Slot & Living Cable Canopy",
+                "page": "biomes/loom-chasms/dist/loom-chasms.html",
+                "summary": "Columnar flood-basalt Shuttle Mesa rim (+1,488 m, 1.33 atm, BWk) cleaved by a 230 m-wide, 180 m-deep dilational tension slot spanned by four tiers of taut iron-silica living cables & buoyant H2 bladder shoots, chasm-wall shade curtains, Yuni spinner-cord bollard winch, and 6-hooked Cable-Stryder hexapod predators.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.22,
+                "landform": "basalt",
+                "outcrop_density": 0.20,
+                "host_export": "all",
+                "box_center": [1120, -40],
+                "box_half": 340,
+                "target_hint": [1125, -45],
+            },
+            {
+                "id": "cradle",
+                "name": "The Weavers' Cradle — Aina Bruk Spring, Canal & Yuni Terraces",
+                "page": "biomes/loom-chasms/dist/loom-chasms-cradle.html",
+                "summary": "Loess bajada fan off the Stalker Range (+2,168 m, 1.22 atm, Cwb, 439 mm): fault-line spring of Aina Bruk, 3.6 km stone-kerbed contour irrigation canal, terraced Yuni crop fields (emmer, frostoat, helix-bean, flax, saffron, woad), golden poplar & apricot windbreaks, embodied Yuni Musgum & banco homesteads, and domestic livestock.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.48,
+                "understory_density": 0.38,
+                "landform": "pedestal",
+                "outcrop_density": 0.10,
+                "host_export": "all",
+                "box_center": [-560, 600],
+                "box_half": 420,
+                "target_hint": [-760, 740],
+            },
+            {
+                "id": "monocline",
+                "name": "The Weave-Step — Flood-Basalt Monocline & Yuni Waystation",
+                "page": "biomes/loom-chasms/dist/loom-chasms-monocline.html",
+                "summary": "East-dipping flood-basalt monocline (+1,740 to +1,236 m, 1.33 atm, BSk) eroded into sheer 22 m flow-top cliff risers & yuan box canyons spanned by living cables: notched caravan road, vesicular basalt amethyst geodes, fortified Yuni courtyard waystation, and resting Bactrian camel trains.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.24,
+                "landform": "basalt",
+                "outcrop_density": 0.20,
+                "host_export": "all",
+                "box_center": [-340, -60],
+                "box_half": 360,
+                "target_hint": [-420, -115],
+            },
+            {
+                "id": "whiteloom",
+                "name": "The White Loom — Lake Nim Halite Playa & Danakil Brine Pools",
+                "page": "biomes/loom-chasms/dist/loom-chasms-whiteloom.html",
+                "summary": "1 km-deep terminal chasm floor (+243 m, Lake Nim +240 m, 1.55 atm, XS, +24 degC): polygonal pressure-ridged halite crust, ochre & carmine archaeal-rimmed Danakil brine pools, silica glass-reeds & mirabilite cushions, 2.2-tonne armored Halite-Sifter hexapods, and a seasonal Yuni salt-cutters' camp.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.10,
+                "landform": "evaporite",
+                "outcrop_density": 0.08,
+                "host_export": "all",
+                "box_center": [-520, -480],
+                "box_half": 380,
+                "target_hint": [-680, -630],
+            },
+        ],
+    },
+    {
         "id": "oidong",
         "name": "Oidong",
         "source": "biomes/oidong",
@@ -1464,6 +1566,196 @@ BIOME_CATALOG: list[dict[str, Any]] = [
                 "box_center": [0, 0],
                 "box_half": 280,
                 "target_hint": [0, 0],
+            },
+        ],
+    },
+    {
+        "id": "siphon-pits",
+        "name": "Siphon Pits",
+        "source": "biomes/siphon-pits",
+        "default_station": "pitfloor",
+        "region_note": "Bipartite volcano-tectonic province (+1,850-4,642 m) divided by the 1,850 m Ostrukh Fault Wall: down-dropped NW loess terraces & Lake Ostrukh's steaming winter polynya farmed by Yuni colonists and Ghaunt-Oxen, and the subpolar SE flood-basalt plateau perforated by 420 m-deep cryomagmatic/piston-collapse maars capped by warm amber inversion fog and 30 m machine-wax Woolly Siphon chimney trees.",
+        "sky_preset": {"turbidity": 2.55, "mie": 0.0095, "hour": 14.9, "fog_density": 0.00015, "grass_tint": [0.42, 0.52, 0.30]},
+        "stations": [
+            {
+                "id": "terraces",
+                "name": "Ostrukh Terraces — Meltwater Braids & Yuni Loess Farmsteads",
+                "page": "biomes/siphon-pits/dist/siphon-pits-terraces.html",
+                "summary": "Down-dropped NW loess graben (+2,157 m, 1.22 atm, Cwb, +15 degC): braided Stalker-glacier meltwater channels, 2.4 m contour loess terraces of frostoat, emmer, helix-bean & maar-yam, wax-sheathed braid-straw & dwarf blue willow, yoked Woolly Ghaunt-Ox plough teams, and embodied Yuni Musgum & basalt farmsteads.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.52,
+                "understory_density": 0.38,
+                "landform": "pedestal",
+                "outcrop_density": 0.10,
+                "host_export": "all",
+                "box_center": [180, 110],
+                "box_half": 340,
+                "target_hint": [160, 40],
+            },
+            {
+                "id": "polynya",
+                "name": "Ostrukh-on-Water — Geothermal Polynya Shore, Qanats & Wax Quay",
+                "page": "biomes/siphon-pits/dist/siphon-pits-polynya.html",
+                "summary": "Terraced loess bluffs (+1,925 m) descending 75 m to Lake Ostrukh (+1,850 m, 1.26 atm, Cwb): winter-dawn frost smoke over steaming fault-spring polynya leads, 0.9 m shore-ice fringe melted by daylighting 12 degC qanat outfalls, steam-lead wax bladders, and embodied Yuni + Geomancer lakefront granaries, stone quay, and machine-wax caravan yard.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.46,
+                "understory_density": 0.36,
+                "landform": "pedestal",
+                "outcrop_density": 0.10,
+                "host_export": "all",
+                "box_half": 340,
+            },
+            {
+                "id": "gjar-siphon-hinge",
+                "name": "Singing Gjar to Siphon Rim — Cryomagmatic Pit-Chain & Roper Homestead",
+                "synthetic": "siphon_gjar_hinge",
+                "summary": "SW plateau rift-to-maar transition (+3,480 to +3,920 m, Dfc/ET): boiling-quartz dilational gjar tension fissure propagating onto permafrost flood-basalt and detonating into twin cryomagmatic pit-chain craters, frost-wedge polygons, sheltered leeward Yuni Roper Relay Homestead with fumarole hypocaust & cold-frame maar-yam beds, Ghaunt-Ox corral, and Flenser-Hounds.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.24,
+                "landform": "basalt",
+                "outcrop_density": 0.22,
+            },
+            {
+                "id": "pitfloor",
+                "name": "Siphon Maar Floor — Thermal Inversion Hothouse, Woolly Siphons & Wax Works",
+                "page": "biomes/siphon-pits/dist/siphon-pits.html",
+                "summary": "420 m-deep, 3 km-wide stepped columnar-basalt maar (+2,277 m floor beneath +2,580 m warm amber inversion lid, 1.20 atm, Cfa, +18 degC): 96 degC boiling sinter-cone geyser & mud pots, 5-stage 30 m Woolly Siphon chimney trees & wax-pot/bellows-root guild, walk-in split Amethyst Geode block, Pipe-Borer warrens, and Pit-Head 04 Sulfur-Wax Cauldron Works.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.08,
+                "understory_density": 0.28,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.18,
+                "host_export": "all",
+                "box_center": [210, -190],
+                "box_half": 340,
+                "target_hint": [290, -240],
+            },
+            {
+                "id": "arete",
+                "name": "The Arete Way — Knife-Edge Inter-Maar Bridge & Rim Windlass",
+                "page": "biomes/siphon-pits/dist/siphon-pits-arete.html",
+                "summary": "Subpolar flood-basalt plateau (+4,269 m, 0.94 atm, ET, -5 degC) where two 420 m-deep coalescing maars leave a razor-thin 6.0 m columnar-basalt septum bridge: black-rime iron safety stanchions & catenary chains, Rim Windlass Gantry lowering roper cradles, rim-wax xeno crusts, and stalking Flenser-Hound ambush pairs.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.10,
+                "landform": "basalt",
+                "outcrop_density": 0.16,
+                "host_export": "all",
+                "box_center": [-250, 0],
+                "box_half": 320,
+                "target_hint": [-380, 0],
+            },
+            {
+                "id": "scarp",
+                "name": "The Scarp Pass — Ostrukh Fault Wall, Frost Polygons & Tollhouse",
+                "page": "biomes/siphon-pits/dist/siphon-pits-scarp.html",
+                "summary": "1,850 m hexagonal columnar-basalt Ostrukh dividing fault (+3,289 m, 1.06 atm, Dsc, +4 degC): 16-switchback dry-stone parapet caravan road climbing the notched ravine scree fan, periglacial Voronoi frost polygons & solifluction lobes, rime-feather wirebush, wild Woolly Ghaunt-Ox herds, and rock-cut Yuni/Geomancer toll caravansary.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.22,
+                "landform": "basalt",
+                "outcrop_density": 0.24,
+                "host_export": "all",
+                "box_half": 340,
+            },
+        ],
+    },
+    {
+        "id": "slabfields",
+        "name": "Slab Fields",
+        "source": "biomes/slabfields",
+        "default_station": "foot",
+        "region_note": "Lithospheric flexural stress hinge uniting Siphon Pits and Loom Chasms (+1,350-5,370 m): heat-pipe burial shortening shoves up Io-style asymmetric 2 km tilted flood-basalt crustal slabs (The Anvil, The Leaner, The Halves, The Backstop) with long-runout sturzstrom megablock aprons, bradyseismic paterae, fault-cleaved Siphon-Breach maars, pinching Loom warp heads, and Yuni outlaw fortresses & relay homesteads.",
+        "sky_preset": {"turbidity": 2.25, "mie": 0.0072, "hour": 15.1, "fog_density": 0.00011, "grass_tint": [0.46, 0.52, 0.28]},
+        "stations": [
+            {
+                "id": "relay-corridor",
+                "name": "Ostrukh-Weave Relay — En-Echelon Basalt Ramp & Yuni Qanat Homestead",
+                "synthetic": "slab_relay_corridor",
+                "summary": "Western corridor-to-bench structural transition (+2,020 to +2,480 m, BSk/Cwb) where Siphon Pits' fault scarp transforms via overlapping en-echelon tilted basalt relay ramps into Loom Chasms' monocline: daylighting Yuni qanat & windcatcher, terraced emmer/flax/saffron/woad fields, Musgum & dyer-yard homestead, poplar windbreaks, Ghaunt-Oxen, and camel wagons.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.44,
+                "understory_density": 0.34,
+                "landform": "basalt",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "foot",
+                "name": "The Anvil's Foot — 2 km Tilted Flood-Basalt Slab & Sturzstrom Megablocks",
+                "page": "biomes/slabfields/dist/slabfields.html",
+                "summary": "Middle Bench (+3,290 m, 1.07 atm, Dsc) beneath The Anvil's 1,990 m N-facing KSlab thrust cliff (+5,356 m crest, 7 deg S dip, wandering ledges & fresh collapse scar): 3.6 km sturzstrom rockslide apron with 68-116 m megablocks & walk-in cold talus caves, 9 toe springs, CO2-void lung/chimney xeno guild, and Ghaunt-Ox & Scree-Runner wildlife.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.28,
+                "landform": "basalt",
+                "outcrop_density": 0.26,
+                "host_export": "all",
+                "box_center": [150, 420],
+                "box_half": 360,
+                "target_hint": [150, 580],
+            },
+            {
+                "id": "halves",
+                "name": "The Halves — Strike-Slip Split Slabs, Pull-Apart Patera & Ranjos Outlaw Seat",
+                "page": "biomes/slabfields/dist/slabfields-halves.html",
+                "summary": "Hi'iaka-style strike-slip split flood-basalt slab (+4,674 m NW & +4,875 m SE crests, 9.1 deg S ramps) framing +3,102 m pull-apart Halves' Patera and CO2 pit-chain hollows: sturzstrom collapse apron, fault-seep xeno corals & CO2 bells, and the fortified Yuni Ranjos/Bushis Outlaws' Seat, choke guardhouse, and signal-mirror crow's-nest.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.24,
+                "landform": "basalt",
+                "outcrop_density": 0.26,
+                "host_export": "all",
+                "box_center": [320, 420],
+                "box_half": 360,
+                "target_hint": [460, 560],
+            },
+            {
+                "id": "leaner",
+                "name": "The Leaner — Bradyseismic Tilting Slab, Tilted Strandlines & Leaning Watch-Ruin",
+                "page": "biomes/slabfields/dist/slabfields-leaner.html",
+                "summary": "Actively tilting 30 deg ENE slab (+2,110 m corridor to +3,355 m crest, 1.23 atm, BSk) lifted 25 cm/yr over an inflating magmatic sill: open crest tension cracks, SSE-sloshed ramp ponds, Leaner's Patera (+1,997 m) with 3 ENE-tilted strandline berms & H2S/CO2 springs, visibly leaning Ancient/Yuni masonry watch-station ruins, and passing Spindle-Ostrukh caravans.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.28,
+                "landform": "basalt",
+                "outcrop_density": 0.22,
+                "host_export": "all",
+                "box_half": 340,
+            },
+            {
+                "id": "siphon-breach",
+                "name": "The Siphon-Breach — Fault-Cleaved Maar, Travertine Dam & Yuni Oasis Homestead",
+                "synthetic": "slab_siphon_breach",
+                "summary": "Slabfields Planned Station 4 (+2,040 m warm maar lake, 1.24 atm, Cwb oasis) where pit volcanism and chasm faulting collide: horseshoe phreatomagmatic maar-diatreme cleaved open on the north by a Loom normal fault, dammed by a +2,050 m terraced white travertine sill, spilling south as Ostrukh Riba, northernmost 5-stage Woolly Siphon refuge grove, and Yuni oasis homestead & bathhouse ford.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.48,
+                "understory_density": 0.38,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "warp-head",
+                "name": "The Warp Head — Pinching Chasm Amphitheatre, Living Cables & Silicified Needles",
+                "synthetic": "slab_warp_head",
+                "summary": "Slabfields Planned Station 5 (+1,460 m chasm floor beneath +2,080 m Lower Basalt Bench, 1.33 atm, BWk): southernmost Loom extensional warp graben pinching out southward into a sheer spring-sapped box-canyon amphitheatre, cold red-bole aquifer spring fading into evaporite crust, southernmost living-cable canopy & Cable-Stryders, and 35 m hydrothermal silicified loess/tuff needles.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.24,
+                "landform": "basalt",
+                "outcrop_density": 0.24,
             },
         ],
     },
@@ -2162,6 +2454,10 @@ PRE_EXPORT_PATCH_JS = r"""(opts) => {
         if (!ud.host && !ud.arcadeShell) return;
         const lbl = String(ud.inspectLabel || o.name || '');
         if (/glacier|water|anchor|sky|far/i.test(lbl) || ud.farField || (ud.probeSkip && !opts.hostAll)) return;
+        // Skip HTML geometric stand-in / placeholder boxes so Godot hydrates real 1K-PBR Yuni kits & hero rigs instead
+        if (/stand-in|placeholder/i.test(lbl)) return;
+        if ((typeof window._farms !== 'undefined' || typeof window._nim !== 'undefined' || typeof window._step !== 'undefined') &&
+            /^(Thatch|Poles and frames|Poles|Woven brush \(a windbreak\)|The cistern's kerb|Cut salt slabs|The hearth's stones)$/i.test(lbl)) return;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         if (!m || m.transparent || m.visible === false) return;
         found.push(o);
@@ -2707,6 +3003,15 @@ def _find_pack_dir(pname: str, html_abs: str, families: set[str]) -> str | None:
     if src:
         return src
     import glob
+    for pj in sorted(glob.glob(os.path.join(ROOT, "biomes", "*", "tex", "pack.json"))):
+        b_folder = os.path.basename(os.path.dirname(os.path.dirname(pj)))
+        with open(pj, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        b_val = str(doc.get("build", ""))
+        if (b_val == pname or b_folder == pname or b_folder.startswith(pname + "-")) and (
+            not families or families <= set(doc.get("families", {}))
+        ):
+            return os.path.dirname(pj)
     for pj in sorted(glob.glob(os.path.join(ROOT, "biomes", "*", "stations", "*", "tex", "pack.json"))):
         st_folder = os.path.basename(os.path.dirname(os.path.dirname(pj)))
         with open(pj, encoding="utf-8") as fh:
@@ -3090,6 +3395,613 @@ def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[s
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
 
 
+def _sm01(e0: float, e1: float, x: float) -> float:
+    if abs(e1 - e0) < 1e-9:
+        return 1.0 if x >= e1 else 0.0
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _lerp3(a: tuple[float, float, float], b: tuple[float, float, float], t: float) -> tuple[float, float, float]:
+    k = max(0.0, min(1.0, t))
+    return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k)
+
+
+def _terrace_step(g: float, base_y: float, rise: float, riser_frac: float, bund: float, wob: float) -> tuple[float, float]:
+    """Exact KRELIEF.terraces contour stepper returning (height, tread_weight)."""
+    u = (g - base_y - wob) / rise
+    k = math.floor(u)
+    f = u - k
+    y_ter = base_y + wob + rise * (k + _sm01(1.0 - riser_frac, 1.0, f) + 0.5 * (1.0 - riser_frac))
+    lip = math.exp(-(((f - (1.0 - riser_frac * 0.85)) / 0.065) ** 2))
+    y_ter += bund * lip
+    tread_w = _sm01(0.04, 0.14, f) * (1.0 - _sm01(1.0 - riser_frac - 0.10, 1.0 - riser_frac, f))
+    return y_ter, tread_w
+
+
+def _quilez_amphitheatre_sd(u: float, perp: float, w_outer: float, r_bowl: float, head_len: float) -> float:
+    """Quilez uneven-capsule distance (`38c-core-landforms.js` `scHead`) for pinching chasm & spring-sapped box-canyon heads."""
+    b = max(-0.98, min(0.98, (w_outer - r_bowl) / max(head_len, 1.0)))
+    c = math.sqrt(max(1e-6, 1.0 - b * b))
+    py = head_len - u
+    kk = -b * perp + c * py
+    if kk < 0.0:
+        return math.hypot(perp, py) - w_outer
+    if kk > c * head_len:
+        return math.hypot(perp, py - head_len) - r_bowl
+    return perp * c + py * b - w_outer
+
+
+def _build_tectonic_basin_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize high-resolution (2.0 m core + 32 m FarTerrain) krator-world stations for the 5 native Godot
+    Tectonic Basin stations:
+      - slabfields/siphon-breach (`slab_siphon_breach`, Planned Station 4: fault-cleaved maar + travertine dam + Ostrukh Riba)
+      - slabfields/warp-head (`slab_warp_head`, Planned Station 5: pinching Loom warp amphitheatre + living cables + silicified needles)
+      - slabfields/relay-corridor (`slab_relay_corridor`: en-echelon KRELIEF.relay tilted basalt ramps + Yuni qanat homestead)
+      - loom-chasms/spindle-fan (`loom_spindle_fan`: piedmont loess bajada + contour canal + monocline living-cable slot head)
+      - siphon-pits/gjar-siphon-hinge (`siphon_gjar_hinge`: Singing Gjar tension fissure -> cryomagmatic maar pit-chain + roper homestead)"""
+    os.makedirs(out_dir, exist_ok=True)
+    kind = str(station["synthetic"])
+    half = 320.0
+    step = 2.0
+    box = [-half, -half, half, half]
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0012, z * 0.0012, 5101)
+        n_med = _fbm2(x * 0.0062, z * 0.0062, 5209)
+        n_fin = _fbm2(x * 0.026, z * 0.026, 5303)
+        n_mic = _fbm2(x * 0.075, z * 0.075, 5407)
+
+        if kind == "slab_siphon_breach":
+            # SLABFIELDS STATION 4 — THE SIPHON-BREACH (5.1 px 1584,1340; lake +2,040 m; travertine sill +2,050.5 m; Ostrukh Riba south)
+            plain = 2058.0 - 0.006 * z + 7.5 * n_mac + 2.4 * n_med + 0.6 * n_fin
+            # SSE horizon: The Leaner's 1,250 m NNW-facing tilted flood-basalt slab rising beyond z > +1080 m!
+            lean_d = (0.50 * x + 0.866 * z) - 1180.0 - 140.0 * ((0.866 * x - 0.50 * z) / 1400.0) ** 2
+            if lean_d > -120.0:
+                if lean_d < 360.0:
+                    sh = _sm01(-120.0, 360.0, lean_d) ** 1.35
+                    spur = 28.0 * math.sin((0.866 * x - 0.50 * z) * 0.014 + n_med)
+                    plain += (760.0 + spur) * sh
+                else:
+                    plain += 760.0 - 0.1175 * (lean_d - 360.0) + 18.0 * n_med
+
+            # Horseshoe phreatomagmatic maar-diatreme centered at (18, 12), r_bowl = 152 m, tuff rampart crest ~ +2,185 m
+            dx = x - 18.0 + 16.0 * n_med
+            dz = z - 12.0 + 16.0 * _fbm2(x * 0.007 + 3.1, z * 0.007, 5501)
+            r = math.hypot(dx, dz)
+            r_maar = 195.0
+            rn = r / r_maar
+
+            # Northern Loom normal-fault breach corridor (z < -60, strike x ~ -0.14 * z)
+            f_perp = abs(x - (-0.14 * z + 14.0) + 11.0 * n_med)
+            n_breach = _sm01(-40.0, -145.0, z) * (1.0 - _sm01(48.0, 108.0, f_perp))
+            # Southern Ostrukh Riba spillway notch (z > +115, channel winding around x ~ -26)
+            sp_perp = abs(x - (-26.0 + 18.0 * math.sin(max(0.0, z - 120.0) * 0.011)))
+            s_spill = _sm01(95.0, 165.0, z) * (1.0 - _sm01(11.0, 38.0, sp_perp))
+
+            # Crescentic bedded tuff ring around W / S / E (cleaved on N by Loom fault & notched S by spillway)
+            ring_env = math.exp(-(((rn - 1.18) / 0.34) ** 2)) * (1.0 - 0.92 * n_breach) * (1.0 - 0.84 * s_spill)
+            h = plain + 118.0 * ring_env
+
+            # Stepped maar crater bowl dropping to +2,026 m subaqueous diatreme floor (water at +2,040.0 m)
+            if rn < 1.24:
+                wall_k = _sm01(0.56, 1.18, rn) ** 1.45
+                bench_step = -5.5 * math.sin(wall_k * math.pi * 3.0) * _sm01(0.62, 0.85, rn) * (1.0 - _sm01(1.02, 1.16, rn))
+                y_bowl = 2027.0 + (h - 2027.0) * wall_k + bench_step
+                h = y_bowl * (1.0 - _sm01(1.12, 1.24, rn)) + h * _sm01(1.12, 1.24, rn)
+
+            # Relict dry northern fault gorge dropping north of the travertine sill toward Loom Chasms
+            if z < -155.0 and n_breach > 0.02:
+                gorge_drop = (42.0 + 0.085 * min(1600.0, -155.0 - z)) * n_breach
+                h -= gorge_drop
+
+            # +2,050.5 m White Travertine Sill Dam sealing the northern breach throat (z in [-205..-120])!
+            sill_along = math.exp(-(((z + 156.0) / 34.0) ** 2))
+            sill_across = 1.0 - _sm01(54.0, 96.0, f_perp)
+            sill_w = sill_along * sill_across
+            trav_mask = 0.0
+            if sill_w > 0.02:
+                sill_raw = 2036.0 + 15.2 * sill_w + 0.9 * n_fin
+                sill_ter, _ = _terrace_step(sill_raw, 2036.0, 0.85, 0.22, 0.16, 0.12 * n_fin)
+                if sill_ter > h - 1.0:
+                    trav_mask = _sm01(0.15, 0.55, sill_w)
+                    h = h * (1.0 - _sm01(0.05, 0.35, sill_w)) + max(h, sill_ter) * _sm01(0.05, 0.35, sill_w)
+
+            # Warm SW Yuni Oasis Homestead & maar-yam/grain terraced bench (x in [-235..-88], z in [-55..+165])
+            bench_w = (1.0 - _sm01(95.0, 145.0, math.hypot((x + 156.0) * 0.95, (z - 48.0) * 0.72)))
+            crop_tread = 0.0
+            if bench_w > 0.04:
+                target_b = 2045.5 + 0.085 * max(0.0, -98.0 - x) + 0.025 * abs(z - 42.0)
+                ter_b, tw_b = _terrace_step(target_b, 2044.0, 1.35, 0.20, 0.20, 0.18 * n_med)
+                # Level homestead courtyard pad at (-152, +32)
+                pad_d = math.hypot(x + 152.0, z - 32.0)
+                pad_k = 1.0 - _sm01(24.0, 38.0, pad_d)
+                ter_b = ter_b * (1.0 - pad_k) + 2049.2 * pad_k
+                crop_tread = tw_b * (1.0 - pad_k) * bench_w
+                h = h * (1.0 - bench_w * 0.88) + ter_b * (bench_w * 0.88)
+
+            # Southern Ostrukh Riba spillway channel bed (+2,038.3 m falling gently south)
+            w = -1e9
+            if z > 110.0 and sp_perp < 28.0:
+                sp_bed = 2038.4 - 0.008 * max(0.0, z - 140.0) + 1.8 * ((sp_perp / 14.0) ** 2)
+                ch_k = (1.0 - _sm01(9.0, 24.0, sp_perp)) * _sm01(110.0, 145.0, z)
+                h = h * (1.0 - ch_k) + min(h, sp_bed) * ch_k
+                if sp_perp < 13.5:
+                    w = 2039.6 - 0.008 * max(0.0, z - 140.0)
+
+            # Maar warm oasis lake water at +2,040.0 m inside crater bowl south of travertine sill
+            if rn < 1.05 and z > -152.0:
+                w = max(w, 2040.0)
+
+            # Linear ground colours: white-cream travertine sill, warm golden-olive oasis turf/crops, bedded maar tuff, basalt Leaner
+            c_loess = _lerp3((0.22, 0.19, 0.13), (0.14, 0.21, 0.09), _sm01(2068.0, 2043.0, h))
+            if crop_tread > 0.35:
+                fid = int(math.floor((h - 2044.0) / 1.35)) % 4
+                c_crop = [(0.30, 0.24, 0.09), (0.13, 0.24, 0.09), (0.20, 0.16, 0.24), (0.16, 0.23, 0.11)][fid]
+                c_loess = _lerp3(c_loess, c_crop, crop_tread * 0.78)
+            if ring_env > 0.18:
+                tuff_band = 0.5 + 0.5 * math.sin(h * 0.32 + n_med * 2.4)
+                c_tuff = _lerp3((0.16, 0.14, 0.12), (0.31, 0.27, 0.20), tuff_band)
+                c_loess = _lerp3(c_loess, c_tuff, _sm01(0.18, 0.65, ring_env) * 0.82)
+            if trav_mask > 0.05:
+                c_trav = _lerp3((0.46, 0.41, 0.31), (0.64, 0.60, 0.50), 0.5 + 0.5 * math.sin(h * 2.8))
+                c_loess = _lerp3(c_loess, c_trav, trav_mask * 0.92)
+            if h > 2260.0:
+                c_loess = _lerp3(c_loess, (0.09, 0.085, 0.082), _sm01(2260.0, 2380.0, h))
+            return h, w, c_loess
+
+        if kind == "slab_warp_head":
+            # SLABFIELDS STATION 5 — THE WARP HEAD (5.1 px 1702,1340; +2,080 m Lower Basalt Bench; +1,870 m chasm amphitheatre)
+            bench = 2080.0 + 0.008 * z + 5.5 * n_mac + 2.0 * n_med + 0.55 * n_fin
+            # Far south horizon (z > +1320 m): The Anvil's towering +2,000 m N-facing flood-basalt thrust wall!
+            anv_d = z - (1340.0 + 160.0 * (x / 1600.0) ** 2)
+            if anv_d > -110.0:
+                if anv_d < 420.0:
+                    bench += 980.0 * (_sm01(-110.0, 420.0, anv_d) ** 1.32)
+                else:
+                    bench += 980.0 - 0.123 * (anv_d - 420.0) + 16.0 * n_med
+
+            # Western silicified loess-and-tuff fault terrace (x < -118 m) hosting Kasha-Katuwe tent-rock needles
+            w_fault = _sm01(-105.0, -165.0, x + 18.0 * n_med)
+            bench += 18.0 * w_fault
+
+            # Southernmost Loom warp chasm along NNE-SSW strike x_c(z) = -0.16 * z, pinching at amphitheatre head z_tip = +148 m!
+            z_tip = 148.0
+            x_axis = -0.16 * z + 14.0 * n_med
+            perp = abs(x - x_axis)
+            u_from_tip = z_tip - z  # u > 0 north into chasm, u < 0 south behind headwall
+            w_outer = 116.0
+            r_bowl = 82.0           # amph = 0.71 * w_outer -> broad spring-sapped semicircular box-canyon amphitheatre!
+            head_len = 280.0
+            if u_from_tip <= head_len:
+                sd = _quilez_amphitheatre_sd(u_from_tip, perp, w_outer, r_bowl, head_len)
+                e_in = -sd
+            else:
+                e_in = w_outer - perp
+
+            # Deepens northward from 208 m at amphitheatre head toward 460 m in northern FarTerrain
+            chasm_depth = 208.0 + 0.14 * max(0.0, -z - 220.0)
+            f_head = 0.48 + 0.52 * _sm01(-r_bowl, head_len * 0.85, u_from_tip)
+            h = bench
+            in_floor = 0.0
+            if e_in > -4.0:
+                # 3 sheer columnar flood-basalt risers with two 14 m structural flow-top benches
+                sh1 = 0.42 * _sm01(0.0, 7.0, e_in)
+                sh2 = 0.34 * _sm01(21.0, 28.0, e_in)
+                sh3 = 0.24 * _sm01(42.0, 49.0, e_in)
+                sh = min(1.0, (sh1 + sh2 + sh3) * f_head)
+                lip = 1.4 * _sm01(-4.0, 0.0, e_in) * (1.0 - _sm01(0.0, 4.0, e_in))
+                h = bench - chasm_depth * sh + lip
+                in_floor = _sm01(47.0, 54.0, e_in)
+
+            # Cold confined-aquifer spring pool at amphitheatre headwall foot (x_axis, z ~ +108) & brook fading north into evaporite
+            w = -1e9
+            sp_d = math.hypot(x - (-0.16 * 108.0), z - 108.0)
+            evap_mask = 0.0
+            if in_floor > 0.4:
+                brook_perp = abs(x - x_axis - 7.0 * math.sin(z * 0.025))
+                floor_grade = (bench - chasm_depth * f_head)
+                if sp_d < 22.0:
+                    h -= 1.8 * (1.0 - (sp_d / 22.0) ** 2)
+                    w = floor_grade - 0.25
+                elif z < 112.0 and z > -135.0 and brook_perp < 6.5:
+                    h -= 0.95 * (1.0 - (brook_perp / 6.5) ** 2)
+                    if z > -95.0:
+                        w = h + 0.42 * (1.0 - _sm01(-45.0, -95.0, z))
+                if z < -70.0 and brook_perp < 36.0:
+                    evap_mask = _sm01(-70.0, -145.0, z) * (1.0 - _sm01(14.0, 36.0, brook_perp))
+
+            # Colours: dark flood-basalt bench, red-bole/colonnade wall, silicified buff tuff-loess west terrace, white evaporite pan
+            c = _lerp3((0.14, 0.13, 0.115), (0.20, 0.18, 0.14), 0.5 + 0.4 * n_med)
+            if w_fault > 0.15:
+                c = _lerp3(c, (0.34, 0.30, 0.22), w_fault * 0.82)
+            if 0.02 < in_floor < 0.96:
+                bole = max(0.0, 1.0 - abs(math.sin(h * 0.19)) * 4.0)
+                c_wall = _lerp3((0.085, 0.082, 0.084), (0.26, 0.095, 0.062), bole * 0.75)
+                c = _lerp3(c, c_wall, 0.86)
+            elif in_floor >= 0.96:
+                c = _lerp3((0.18, 0.16, 0.13), (0.12, 0.19, 0.09), _sm01(28.0, 4.0, sp_d))
+                if evap_mask > 0.02:
+                    c = _lerp3(c, (0.56, 0.54, 0.50), evap_mask * 0.88)
+            return h, w, c
+
+        if kind == "slab_relay_corridor":
+            # OSTRUKH-WEAVE RELAY — En-echelon KRELIEF.relay tilted flood-basalt ramps transforming fault scarp -> monocline + Yuni qanat homestead
+            corridor = 2036.0 + 0.032 * x - 0.008 * z + 4.5 * n_mac + 1.6 * n_med + 0.45 * n_fin
+            # Three overlapping NNE-SSW en-echelon normal/monocline fault segments stepping east up to +2,390 m basalt bench:
+            # Segment A (south): s in [-1800..+110], fault trace x_A(z) = 42 + 0.22*z
+            # Segment B (middle overlap -> builds smooth tilted relay ramp between z=-140 and z=+130!): s in [-150..+1600], trace x_B(z) = 138 + 0.22*z
+            # Segment C (upper eastern step): trace x_C(z) = 248 + 0.20*z
+            segs = [
+                (42.0, 0.22, -1900.0, 125.0, 320.0, 118.0, 52.0),
+                (142.0, 0.22, -145.0, 1900.0, 340.0, 124.0, 56.0),
+                (256.0, 0.20, -1900.0, 1900.0, 400.0, 112.0, 48.0),
+            ]
+            relay_lift = 0.0
+            basalt_mask = 0.0
+            for x0_f, sl_z, z_lo, z_hi, tip_l, throw_m, w_face in segs:
+                tp = _sm01(z_lo, z_lo + tip_l, z) * _sm01(z_hi, z_hi - tip_l, z)
+                dd = x - (x0_f + sl_z * z + 12.0 * n_med)
+                face_sh = _sm01(-8.0, w_face, dd) ** 0.62
+                back_tilt = -0.045 * max(0.0, dd - w_face) * math.exp(-max(0.0, dd - w_face) / 260.0)
+                lip_up = 4.5 * math.exp(-(((dd - w_face) / 22.0) ** 2))
+                lift_i = tp * (throw_m * face_sh + back_tilt + lip_up)
+                relay_lift += lift_i
+                basalt_mask = max(basalt_mask, tp * _sm01(-12.0, 26.0, dd))
+
+            h = corridor + relay_lift
+            # Western loess agricultural terraces & Yuni homestead compound (x < +34 m)
+            loess_zone = (1.0 - _sm01(12.0, 54.0, x - 0.20 * z)) * (1.0 - _sm01(230.0, 310.0, abs(z)))
+            crop_w = 0.0
+            if loess_zone > 0.04:
+                y_ter, tw = _terrace_step(h, 2028.0, 1.45, 0.20, 0.20, 0.16 * n_med)
+                # Homestead compound pad at (-84, +28)
+                pad_k = 1.0 - _sm01(28.0, 44.0, math.hypot(x + 84.0, z - 28.0))
+                y_ter = y_ter * (1.0 - pad_k) + 2036.8 * pad_k
+                crop_w = tw * (1.0 - pad_k) * loess_zone
+                h = h * (1.0 - loess_zone * 0.90) + y_ter * (loess_zone * 0.90)
+
+            # Daylighting Yuni qanat canal emerging at relay-ramp toe (+28, -72) and curving SW across the terraces
+            w = -1e9
+            qx_line = 28.0 - 0.58 * max(0.0, z + 72.0) + 12.0 * math.sin((z + 72.0) * 0.022)
+            qd = abs(x - qx_line)
+            if -76.0 <= z <= 220.0 and qd < 9.0:
+                q_water = 2041.2 - 0.022 * (z + 72.0)
+                cut_k = 1.0 - _sm01(2.2, 7.5, qd)
+                h = h * (1.0 - cut_k) + min(h, q_water - 0.65) * cut_k
+                if qd < 2.4:
+                    w = q_water
+
+            c = _lerp3((0.23, 0.20, 0.14), (0.12, 0.115, 0.11), basalt_mask * 0.84)
+            if crop_w > 0.35:
+                fid = int(math.floor((h - 2028.0) / 1.45)) % 5
+                c_crop = [(0.31, 0.25, 0.09), (0.14, 0.24, 0.10), (0.15, 0.21, 0.26), (0.24, 0.16, 0.25), (0.25, 0.23, 0.08)][fid]
+                c = _lerp3(c, c_crop, crop_w * 0.78)
+            return h, w, c
+
+        if kind == "loom_spindle_fan":
+            # LOOM CHASMS — SPINDLE FAN (5.1 px 1561,1140; +2,150 m Yuni fan breaking east over monocline basalt steps into living-cable slot)
+            bajada = 2148.0 - 0.042 * x - 0.009 * z + 5.0 * n_mac + 1.8 * n_med + 0.45 * n_fin
+            # East of x = +25 m: loess thins onto Weave-Step flood-basalt monocline steps (20 m sheer risers!)
+            mono_w = _sm01(10.0, 68.0, x + 16.0 * n_med)
+            y_mono, _ = _terrace_step(bajada - 0.095 * max(0.0, x - 15.0), 1920.0, 19.5, 0.08, 0.0, 2.6 * n_med)
+            # Pack road notch descending from Spindle Fan (-25, +35) across the monocline risers toward (+260, +75)
+            rd_z = 35.0 + 0.14 * max(0.0, x + 25.0) + 14.0 * math.sin(x * 0.014)
+            rd_d = abs(z - rd_z)
+            rd_notch = 1.0 - _sm01(8.0, 28.0, rd_d)
+            h = bajada * (1.0 - mono_w) + (y_mono * (1.0 - rd_notch * 0.85) + (bajada - 0.095 * max(0.0, x - 15.0)) * (rd_notch * 0.85)) * mono_w
+
+            # Western Yuni contour crop terraces & Spindle Fan settlement pad (x < +18 m)
+            fan_w = (1.0 - _sm01(-6.0, 32.0, x)) * (1.0 - _sm01(240.0, 310.0, abs(z)))
+            crop_w = 0.0
+            if fan_w > 0.04 and rd_d > 10.0:
+                y_ter, tw = _terrace_step(h, 2120.0, 1.25, 0.20, 0.18, 0.14 * n_med)
+                pad_k = 1.0 - _sm01(34.0, 52.0, math.hypot(x + 56.0, z + 18.0))
+                y_ter = y_ter * (1.0 - pad_k) + 2150.4 * pad_k
+                crop_w = tw * (1.0 - pad_k) * fan_w
+                h = h * (1.0 - fan_w * 0.90) + y_ter * (fan_w * 0.90)
+
+            # Incipient NNE-SSW living-cable tension slot canyon on the eastern basalt rim (centered around x ~ +168, z < +95)!
+            slot_x = 168.0 - 0.15 * z + 10.0 * n_med
+            s_perp = abs(x - slot_x)
+            u_slot = 105.0 - z  # pinches out southward at z = +105 m right beside the caravan road!
+            in_slot = 0.0
+            if u_slot > -65.0:
+                sd = _quilez_amphitheatre_sd(min(u_slot, 220.0), s_perp, 76.0, 44.0, 220.0) if u_slot <= 220.0 else (s_perp - 76.0)
+                e_in = -sd
+                if e_in > -3.0:
+                    f_dp = 0.35 + 0.65 * _sm01(-44.0, 180.0, u_slot)
+                    sh = (0.56 * _sm01(0.0, 6.0, e_in) + 0.44 * _sm01(18.0, 24.0, e_in)) * f_dp
+                    h -= 154.0 * sh
+                    in_slot = _sm01(2.0, 24.0, e_in)
+
+            # Stone-kerbed contour irrigation canal along x ~ -118 m feeding Spindle Fan fields
+            w = -1e9
+            can_x = -118.0 + 16.0 * math.sin(z * 0.012)
+            can_d = abs(x - can_x)
+            if -260.0 <= z <= 260.0 and can_d < 7.5:
+                can_y = 2153.2 - 0.002 * (z + 260.0)
+                ck = 1.0 - _sm01(2.0, 6.5, can_d)
+                h = h * (1.0 - ck) + min(h, can_y - 0.60) * ck
+                if can_d < 2.2:
+                    w = can_y
+
+            c = _lerp3((0.24, 0.20, 0.14), (0.12, 0.11, 0.105), mono_w * 0.82)
+            if crop_w > 0.35:
+                fid = int(math.floor((h - 2120.0) / 1.25)) % 5
+                c_crop = [(0.32, 0.25, 0.09), (0.14, 0.25, 0.09), (0.14, 0.20, 0.27), (0.24, 0.15, 0.25), (0.26, 0.23, 0.08)][fid]
+                c = _lerp3(c, c_crop, crop_w * 0.80)
+            if in_slot > 0.1:
+                c = _lerp3(c, (0.075, 0.072, 0.074), in_slot * 0.88)
+            if rd_d < 5.5:
+                c = _lerp3(c, (0.28, 0.24, 0.18), 1.0 - _sm01(3.0, 5.5, rd_d))
+            return h, w, c
+
+        # kind == "siphon_gjar_hinge":
+        # SIPHON PITS — SINGING GJAR TO SIPHON RIM TRANSITION (+3,680 m permafrost flood-basalt plateau: dilational gjar -> twin cryomagmatic maars!)
+        plat = 3682.0 + 0.035 * x - 0.028 * z + 9.0 * n_mac + 2.6 * n_med + 0.65 * n_fin
+        # Voronoi-like periglacial frost-polygon micro-relief on gentle plateau ground
+        poly_g = abs(math.sin((x + 4.0 * n_med) * 0.26)) + abs(math.sin((z + 4.0 * n_med) * 0.26))
+        plat -= 0.38 * _sm01(1.55, 1.92, poly_g)
+
+        # 1. SW Dilational Boiling-Quartz Gjar tension fissure propagating from (-420, +360) NE to (-18, +18)!
+        # Project (x, z) onto segment A=(-420, 360) -> B=(-18, 18)
+        ax, az, bx, bz = -420.0, 360.0, -18.0, 18.0
+        vx, vz = bx - ax, bz - az
+        seg_l2 = vx * vx + vz * vz
+        t_seg = max(0.0, min(1.0, ((x - ax) * vx + (z - az) * vz) / seg_l2))
+        px_s = ax + t_seg * vx
+        pz_s = az + t_seg * vz
+        gjar_d = math.hypot(x - px_s + 8.0 * n_med, z - pz_s - 8.0 * n_med)
+        w_gjar = 38.0 * (1.0 - 0.42 * _sm01(0.72, 1.0, t_seg))
+        h = plat
+        in_gjar = 0.0
+        if gjar_d < w_gjar + 6.0:
+            e_g = w_gjar - gjar_d
+            sh_g = 0.58 * _sm01(0.0, 4.5, e_g) + 0.42 * _sm01(11.0, 15.5, e_g)
+            h -= 86.0 * sh_g * (1.0 - 0.25 * _sm01(0.82, 1.0, t_seg))
+            in_gjar = _sm01(0.0, 14.0, e_g)
+
+        # 2. Twin Coalescing Cryomagmatic Maar Pit-Chain Craters erupting along the NE extension of the gjar!
+        # Maar 1 (walkable warm fumarolic hothouse pocket): center (+102, -68), r = 132 m, depth = 138 m (floor ~ +3,550 m)
+        # Maar 2 (deep outer-rim pit separated by a narrow 14 m columnar-basalt septum!): center (+356, -246), r = 166 m, depth = 215 m
+        w = -1e9
+        in_maar = 0.0
+        hot_floor = 0.0
+        for mx, mz, mr, mdepth, has_pool in [(102.0, -68.0, 132.0, 138.0, True), (356.0, -246.0, 166.0, 215.0, False)]:
+            md = math.hypot(x - mx + 6.0 * n_med, z - mz - 6.0 * n_med)
+            # Tuff-breccia ejecta collar outside rim
+            tuff_c = 11.0 * math.exp(-(((md - mr * 1.10) / 24.0) ** 2))
+            h += tuff_c
+            e_m = mr - md
+            if e_m > -3.0:
+                sh_m = 0.44 * _sm01(0.0, 5.5, e_m) + 0.34 * _sm01(18.0, 23.5, e_m) + 0.22 * _sm01(36.0, 41.5, e_m)
+                h -= (mdepth + tuff_c) * sh_m
+                in_maar = max(in_maar, _sm01(1.0, 24.0, e_m))
+                if has_pool and e_m > 42.0:
+                    hot_floor = _sm01(42.0, 62.0, e_m)
+                    pool_d = math.hypot(x - (mx + 14.0), z - (mz - 10.0))
+                    if pool_d < 24.0:
+                        y_fl = 3550.5
+                        h = min(h, y_fl - 2.2 * (1.0 - (pool_d / 24.0) ** 2))
+                        w = y_fl - 0.35
+
+        # 3. Sheltered Leeward Yuni Roper Relay Homestead & geothermal cold-frame terrace bench at (-96, -82)
+        home_d = math.hypot((x + 96.0) * 0.9, (z + 82.0) * 1.0)
+        home_w = 1.0 - _sm01(34.0, 56.0, home_d)
+        crop_w = 0.0
+        if home_w > 0.04:
+            y_ter, tw = _terrace_step(plat - 4.0, 3668.0, 1.15, 0.22, 0.16, 0.12 * n_fin)
+            pad_k = 1.0 - _sm01(18.0, 28.0, math.hypot(x + 96.0, z + 82.0))
+            y_ter = y_ter * (1.0 - pad_k) + 3675.4 * pad_k
+            crop_w = tw * (1.0 - pad_k) * home_w
+            h = h * (1.0 - home_w * 0.90) + y_ter * (home_w * 0.90)
+
+        c = _lerp3((0.12, 0.115, 0.12), (0.20, 0.18, 0.14), 0.35 + 0.4 * n_med)
+        # Rime snow drifts on high subpolar plateau (> +3,695 m, away from warm maar & homestead)
+        snow_k = _sm01(3692.0, 3728.0, h) * _sm01(0.15, 0.55, n_fin + 0.35) * (1.0 - max(hot_floor, home_w))
+        c = _lerp3(c, (0.62, 0.65, 0.70), snow_k * 0.72)
+        if in_gjar > 0.1 or in_maar > 0.1:
+            c = _lerp3(c, (0.072, 0.070, 0.076), max(in_gjar, in_maar) * 0.82)
+        if hot_floor > 0.1:
+            sinter_k = _sm01(42.0, 14.0, math.hypot(x - 116.0, z + 78.0))
+            c_fl = _lerp3((0.15, 0.19, 0.08), (0.48, 0.42, 0.26), sinter_k)
+            c = _lerp3(c, c_fl, hot_floor * 0.90)
+        if crop_w > 0.35:
+            c = _lerp3(c, (0.18, 0.23, 0.10), crop_w * 0.76)
+        return h, w, c
+
+    nx = int(round((box[2] - box[0]) / step)) + 1
+    nz = int(round((box[3] - box[1]) / step)) + 1
+    heights: list[float] = []
+    waters: list[float] = []
+    uvs: list[float] = []
+    cols: list[float] = []
+    wet_any = False
+    for j in range(nz):
+        z = box[1] + j * step
+        for i in range(nx):
+            x = box[0] + i * step
+            h, w, c = eval_hw_col(x, z)
+            heights.append(h)
+            waters.append(w)
+            if w > h + 0.02:
+                wet_any = True
+            uvs.extend([i / float(nx - 1), j / float(nz - 1)])
+            cols.extend([c[0], c[1], c[2]])
+
+    hero_specs = {
+        "slab_siphon_breach": [
+            (-118.0, -78.0, 8.0, -142.0, "Travertine Dam, Warm Maar Lake & Woolly Siphons"),
+            (-188.0, 68.0, -142.0, 24.0, "Yuni Siphon-Breach Oasis Homestead & Terraces"),
+            (-62.0, 178.0, -24.0, 128.0, "Ostrukh Riba Southern Spillway & Leaner Horizon"),
+        ],
+        "slab_warp_head": [
+            (-104.0, 48.0, -6.0, 96.0, "Pinching Warp-Head Amphitheatre & Living Cables"),
+            (-188.0, -24.0, -146.0, -92.0, "Silicified Loess Needles & Chasm Rim"),
+            (-18.0, 56.0, -4.0, 108.0, "Amphitheatre Red-Bole Aquifer Spring Floor"),
+        ],
+        "slab_relay_corridor": [
+            (-136.0, 64.0, 28.0, -24.0, "En-Echelon Basalt Relay Ramp & Yuni Qanat Homestead"),
+            (-42.0, -88.0, 26.0, -68.0, "Daylighting Qanat Windcatcher & Canal Terraces"),
+        ],
+        "loom_spindle_fan": [
+            (-112.0, 24.0, 68.0, -18.0, "Spindle Fan Yuni Homesteads to Monocline Slot"),
+            (84.0, 22.0, 168.0, -28.0, "Spindle Rim Cableway Hoist & Living-Cable Slot"),
+        ],
+        "siphon_gjar_hinge": [
+            (-64.0, -42.0, 96.0, -66.0, "Gjar Fissure Tip Erupting into Steaming Siphon Maar"),
+            (-144.0, -112.0, -92.0, -78.0, "Yuni Roper Relay Homestead & Cold-Frame Terraces"),
+        ],
+    }[kind]
+
+    views: list[dict[str, Any]] = []
+    for ex, ez, tx, tz, vname in hero_specs:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        es = max(eh, ew)
+        ts = max(th, tw)
+        views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(es + 9.5, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ts + 2.8, 1), round(tz, 1)],
+            "agl": 9.5,
+            "wet": False,
+        })
+    hero = views[0]
+
+    world_doc: dict[str, Any] = {
+        "format": "krator-world",
+        "version": 1,
+        "build": f"{biome['id']}-{station['id']}",
+        "box": box,
+        "origin": [0.0, 0.0, 0.0],
+        "convention": {
+            "units": "m",
+            "up": "+Y",
+            "lod": {"cell": 1200},
+            "colours": {"materials": "linear", "stage": "linear"},
+        },
+        "sections": {
+            "terrain": {"status": "ok"},
+            "stage": {"status": "ok"},
+            "items": {"status": "empty"},
+            "buckets": {"status": "empty"},
+        },
+        "errors": [],
+        "stats": {"items": 0, "instances": 0, "buckets": 0, "triangles": 0, "materials": 0, "textures": 0, "records": 0},
+        "textures": [],
+        "materials": [],
+        "items": [],
+        "buckets": [],
+        "terrain": {
+            "grid": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "heights": _pack_float32(heights),
+                "water": _pack_float32(waters) if wet_any else None,
+            }
+        },
+        "stage": {
+            "format": "krator-stage",
+            "version": 1,
+            "renderer": {"toneMapping": "ACESFilmic", "exposure": 1.0, "output": "sRGB"},
+            "lights": {
+                "directional": [{"dir": [-0.52, -0.68, -0.51], "colour": "#fff3dc", "intensity": 2.4, "shadow": True}],
+                "hemisphere": [{"sky": "#8db7e8", "ground": "#4b4134", "intensity": 0.65}],
+                "ambient": [],
+                "points": 0,
+            },
+            "fog": {"type": "exp2", "colour": "#c8c2b6", "density": 0.00014},
+            "background": "#8cb4de",
+            "environment": None,
+            "scenes": 1,
+            "sky": None,
+            "ground": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "uv": _pack_float32(uvs),
+                "colour": _pack_float32(cols),
+                "rays": "9/9",
+                "mesh": f"{biome['id']}_{station['id']}_terrain",
+                "material": {
+                    "type": "MeshStandardMaterial",
+                    "colour": "#ffffff",
+                    "map": None,
+                    "repeat": [1, 1],
+                    "offset": [0, 0],
+                    "flipY": True,
+                    "vertexColours": True,
+                    "roughness": 0.92,
+                    "hooked": False,
+                },
+            },
+        },
+    }
+
+    f_step = 32.0
+    f_half = 2240.0
+    f_nx = int(round((f_half * 2.0) / f_step)) + 1
+    f_nz = f_nx
+    f_h: list[float] = []
+    f_w: list[float] = []
+    f_c = bytearray(f_nx * f_nz * 3)
+    f_wet = 0
+    for j in range(f_nz):
+        z = -f_half + j * f_step
+        for i in range(f_nx):
+            x = -f_half + i * f_step
+            h, w, c = eval_hw_col(x, z)
+            f_h.append(h)
+            if w > h + 0.05:
+                f_w.append(w)
+                f_wet += 1
+            else:
+                f_w.append(-1e9)
+            o = (j * f_nx + i) * 3
+            f_c[o] = int(max(0.0, min(1.0, c[0])) * 255.0)
+            f_c[o + 1] = int(max(0.0, min(1.0, c[1])) * 255.0)
+            f_c[o + 2] = int(max(0.0, min(1.0, c[2])) * 255.0)
+
+    far_doc = {
+        "format": "krator-far-terrain",
+        "x0": -f_half,
+        "z0": -f_half,
+        "step": f_step,
+        "nx": f_nx,
+        "nz": f_nz,
+        "hole_box": box,
+        "heights": _pack_float32(f_h),
+        "water": _pack_float32(f_w) if f_wet > 0 else None,
+        "colour_rgb8": _pack_u8(bytes(f_c)),
+        "wet_cells": f_wet,
+    }
+
+    with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(world_doc, fh, separators=(",", ":"))
+    with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(far_doc, fh, separators=(",", ":"))
+    meta_doc = {
+        "biome": biome["id"],
+        "station": station["id"],
+        "source": f"{biome['source']}/PLAN.md (Godot-native geological & Yuni station)",
+        "synthetic": kind,
+        "box": box,
+        "hero_view": hero,
+        "views": views,
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc, fh, indent=2)
+    return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -3177,10 +4089,62 @@ async def _export_page_group(
             )
             await pg.wait_for_timeout(350)
 
-            g_step = 2.0 if biome["id"] in ("ebadlands", "godshearth") else 4.0
+            g_step = 2.0 if biome["id"] in ("ebadlands", "godshearth", "loom-chasms", "siphon-pits", "slabfields") else 4.0
             opt = {"box": box, "ground": g_step, "sky": 512}
             res = await harness.evaluate_big(pg, harness.EXPORT_JS, [opt, True])
             far_doc = await pg.evaluate(FAR_TERRAIN_JS, box)
+            extra_recs = await pg.evaluate(
+                """(box) => {
+                  const sites = [], fauna = [];
+                  const getH = window.__btGetH || (() => 0);
+                  const pad = 260;
+                  const inBox = (x, z) => Number.isFinite(x) && Number.isFinite(z)
+                    && x >= box[0] - pad && x <= box[2] + pad && z >= box[1] - pad && z <= box[3] + pad;
+                  if (typeof STATION !== 'undefined' && STATION && STATION.VILLAGE && Array.isArray(STATION.VILLAGE.records)) {
+                    for (const r of STATION.VILLAGE.records) {
+                      if (!inBox(r.x, r.z)) continue;
+                      sites.push({ id: String(r.id || ''), key: String(r.key || ''), role: String(r.role || ''), culture: 'yuni',
+                        x: +r.x.toFixed(2), y: +(r.y0 != null ? r.y0 : getH(r.x, r.z)).toFixed(2), z: +r.z.toFixed(2),
+                        ry: +(r.ry || 0).toFixed(4), w: +(r.w || 8).toFixed(2), d: +(r.d || 8).toFixed(2), h: +(r.h || 5).toFixed(2) });
+                    }
+                  }
+                  if (typeof NIM !== 'undefined' && NIM) {
+                    if (Array.isArray(NIM.R)) {
+                      for (const r of NIM.R) {
+                        if (!inBox(r.x, r.z)) continue;
+                        sites.push({ id: String(r.id || ''), key: String(r.key || r.kind || ''), role: String(r.role || ''), culture: 'yuni',
+                          x: +r.x.toFixed(2), y: +(r.y != null ? r.y : getH(r.x, r.z)).toFixed(2), z: +r.z.toFixed(2),
+                          ry: +(r.ry || 0).toFixed(4), w: +(r.w || 5).toFixed(2), d: +(r.d || 4).toFixed(2), h: +(r.h || 2.5).toFixed(2) });
+                      }
+                    }
+                    if (Array.isArray(NIM.SIFT)) {
+                      for (const s of NIM.SIFT) {
+                        if (!inBox(s.x, s.z)) continue;
+                        fauna.push({ species: 'halite-sifter', x: +s.x.toFixed(2), y: +(s.y != null ? s.y : getH(s.x, s.z)).toFixed(2),
+                          z: +s.z.toFixed(2), yaw: +(s.yaw || 0).toFixed(4) });
+                      }
+                    }
+                  }
+                  if (typeof REG !== 'undefined' && Array.isArray(REG)) {
+                    for (const r of REG) {
+                      if (!r || !inBox(r.x, r.z)) continue;
+                      const tg = r.tags || {};
+                      if ((tg.pending || tg.placeholder) && !sites.some(q => Math.hypot(q.x - r.x, q.z - r.z) < 2.0)) {
+                        sites.push({ id: String(r.key || r.name || ''), key: String(tg.kit || tg.kind || ''), role: String(tg.role || tg.kind || ''),
+                          culture: String(tg.culture || 'yuni'), x: +r.x.toFixed(2), y: +getH(r.x, r.z).toFixed(2), z: +r.z.toFixed(2),
+                          ry: 0, r: +(r.r || 8).toFixed(2), h: +(r.h || 6).toFixed(2) });
+                      }
+                      const sp = tg.fauna || (tg.life && tg.life.species) || '';
+                      if (sp && !fauna.some(q => q.species === sp && Math.hypot(q.x - r.x, q.z - r.z) < 2.0)) {
+                        fauna.push({ species: String(sp), x: +r.x.toFixed(2), y: +(r.y != null ? r.y : getH(r.x, r.z)).toFixed(2),
+                          z: +r.z.toFixed(2), yaw: 0 });
+                      }
+                    }
+                  }
+                  return { sites, fauna };
+                }""",
+                box,
+            )
 
             w = res["world"]
             with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
@@ -3233,6 +4197,10 @@ async def _export_page_group(
                 "page_errors": errs[:5],
                 "exported": time.strftime("%Y-%m-%d"),
             }
+            if extra_recs and extra_recs.get("sites"):
+                smeta["site_records"] = extra_recs["sites"]
+            if extra_recs and extra_recs.get("fauna"):
+                smeta["fauna_records"] = extra_recs["fauna"]
             with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(smeta, fh, indent=2)
             glb_mb = os.path.getsize(os.path.join(out_dir, "world.glb")) / 1e6 if os.path.isfile(os.path.join(out_dir, "world.glb")) else 0.0
@@ -3359,10 +4327,13 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
                 pg_rel = str(st["page"])
                 page_groups.setdefault(pg_rel, []).append((b, st, out_dir))
 
-    # 2. Run Stalker Gate synthetic station builds
+    # 2. Run synthetic geological & tectonic station builds
     for b, st, out_dir in synth_jobs:
         t0 = time.time()
-        _build_stalker_gate_station(st, out_dir)
+        if str(b["id"]) in ("loom-chasms", "siphon-pits", "slabfields"):
+            _build_tectonic_basin_station(b, st, out_dir)
+        else:
+            _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic tectonic station) in {time.time() - t0:.1f}s", flush=True)
 
     # 3. Export HTML-backed station groups across `workers` independent GPU Chromium browser instances

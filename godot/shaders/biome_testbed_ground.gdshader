@@ -521,11 +521,13 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
-		} else if (strata_palette >= 5 && strata_palette <= 17) {
+		} else if (strata_palette >= 5 && strata_palette <= 20) {
 			// Mountainous / Volcanic / Glacier (`5..9`), Galvanic (`10`), Labyrinth (`11`),
 			// Catch Evaporite-Strand (`12`), Twins Ti-Basalt/Obsidian/Sinter (`13`),
 			// Bowl Kalut/Red-Sandstone (`14`), SE Outer Wall / Stalker-Gate Megabreccia (`15`),
-			// Oidong Tibetan Granite & White Marble (`16`), & High Rift Hematite/Redbed/Amethyst (`17`):
+			// Oidong Tibetan Granite & White Marble (`16`), High Rift Hematite/Redbed/Amethyst (`17`),
+			// Loom Chasms `chasm-trap` (`18`), Siphon Pits `rift-volcanic` Maar-Diatreme (`19`),
+			// & Slab Fields 7-9 deg Tilted `slab-floodbasalt` (`20`):
 			//   5 = Godthrone Shield (`tibasalt` ilmenite flows + Apollo-17 orange/black volcanic glass-bead horizons & ochre palagonite)
 			//   6 = Godthrone Rim (`megabreccia` polychrome overturned-flap angular blocks in dark pseudotachylite matrix)
 			//   7 = Godthrone Bloodfalls (`ice.rust` ferric-stained glacier cliff contacts, stepped `rust.terrace` & dark tibasalt)
@@ -663,7 +665,7 @@ void fragment() {
 				float jade_fiss = fissure * smoothstep(0.42, 0.76, kg_vn(p_cliff.xz * 0.055 + 1.3, 269.0)) * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, c_jade_m, jade_fiss * 0.68);
 				opal_seam_mask = clamp(marb_band * 0.45 * (1.0 - snow_ice_cliff), 0.0, 1.0);
-			} else {
+			} else if (strata_palette == 17) {
 				// strata_palette == 17: High Rift tilted redbed arkose, specular steel-black hematitic fault-mirror & epithermal amethyst/opaline veins
 				vec3 c_hem_steel = vec3(0.055, 0.062, 0.076);
 				vec3 c_redbed    = vec3(0.46, 0.21, 0.15);
@@ -676,6 +678,58 @@ void fragment() {
 				sc_m = mix(sc_m, c_opal_tuff, opal_band * 0.82);
 				sc_m = mix(sc_m, c_amethyst, am_fiss * 0.76);
 				opal_seam_mask = clamp(max(opal_band * 0.72, (1.0 - smoothstep(0.05, 0.22, b_idx)) * 0.68) * (1.0 - snow_ice_cliff), 0.0, 1.0);
+			} else if (strata_palette == 18) {
+				// strata_palette == 18: Loom Chasms `chasm-trap` (entablature + hexagonal colonnade flood-basalt, vesicular ftop, brick-red baked bole, Lake Nim evaporite & Caelum sulfur)
+				float col_u = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x) * 0.58;
+				float hex_rib = 0.5 + 0.5 * cos(col_u * 3.14159 + kg_vn(vec2(col_u * 0.25, floor(dip_m * 0.054)), 277.0) * 1.4);
+				vec3 c_entab = vec3(0.038, 0.035, 0.034);
+				vec3 c_colon = vec3(0.165, 0.152, 0.132) * (0.84 + 0.28 * hex_rib);
+				vec3 c_ftop  = vec3(0.125, 0.064, 0.044);
+				vec3 c_bole  = vec3(0.32, 0.075, 0.036);
+				sc_m = mix(c_entab, c_colon, smoothstep(0.18, 0.42, b_idx) * (1.0 - smoothstep(0.62, 0.72, b_idx)));
+				sc_m = mix(sc_m, c_ftop, smoothstep(0.66, 0.78, b_idx) * (1.0 - smoothstep(0.84, 0.90, b_idx)));
+				float bole_seam = 1.0 - smoothstep(0.012, 0.055, abs(b_idx - 0.88));
+				sc_m = mix(sc_m, c_bole, bole_seam * 0.88);
+				// Iron-hydroxide / verdigris fracture seep ribbons on sheer slot walls + Caelum high-summit sulfur veins
+				float seep_v = fissure * smoothstep(0.48, 0.80, kg_vn(p_cliff.xz * 0.058 + 2.3, 281.0)) * nyq * (1.0 - snow_ice_cliff);
+				vec3 seep_c = p_cliff.y > 4100.0 ? vec3(0.82, 0.72, 0.14) : vec3(0.46, 0.26, 0.14);
+				sc_m = mix(sc_m, seep_c, seep_v * 0.68);
+				if (p_cliff.y < 265.0) {
+					float hal_band = smoothstep(262.0, 241.0, p_cliff.y);
+					sc_m = mix(sc_m, vec3(0.78, 0.75, 0.68), hal_band * 0.80);
+				}
+			} else if (strata_palette == 19) {
+				// strata_palette == 19: Siphon Pits `rift-volcanic` cryomagmatic maar-diatreme (polygonal flood-basalt, pale base-surge ash-tuff, rust scoria, amber sulfur-wax sinter & amethyst vugs)
+				float col_s = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x) * 0.64;
+				float col_joint = smoothstep(0.72, 0.96, abs(sin(col_s * 1.5708)));
+				vec3 c_bas_p = vec3(0.042, 0.039, 0.042) * (1.0 - 0.26 * col_joint);
+				vec3 c_surge = vec3(0.58, 0.55, 0.48);
+				vec3 c_scoria = vec3(0.24, 0.072, 0.044);
+				vec3 c_waxsint = vec3(0.64, 0.44, 0.16);
+				sc_m = mix(c_bas_p, c_scoria, smoothstep(0.20, 0.36, b_idx) * (1.0 - smoothstep(0.42, 0.54, b_idx)));
+				float surge_band = (1.0 - smoothstep(0.018, 0.078, abs(b_idx - 0.68))) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_surge, surge_band * 0.84);
+				float wax_fiss = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.054 + 6.1, 283.0)) * nyq * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_waxsint, wax_fiss * 0.76);
+				opal_seam_mask = clamp(wax_fiss * 0.48, 0.0, 1.0);
+			} else {
+				// strata_palette == 20: Slab Fields 7-9 deg South-tilted `slab-floodbasalt` (tilted massive basalt flows, vesicular copper/zeolite flow-tops, red bole slide-planes, tuff & fresh ochre collapse scars)
+				float dip_sl = p_cliff.y - 0.135 * p_cliff.z + 0.035 * p_cliff.x
+					+ (kg_vn(p_cliff.xz * 0.007, 293.0) - 0.5) * 18.0
+					+ (kg_vn(p_cliff.xz * 0.032, 307.0) - 0.5) * 3.2;
+				float sl_idx = fract(dip_sl * 0.048 + kg_vn(vec2(dip_sl * 0.08, 2.7), 311.0) * 0.28);
+				vec3 c_flow = vec3(0.056, 0.050, 0.046);
+				vec3 c_vtop = vec3(0.145, 0.082, 0.062);
+				vec3 c_rbole = vec3(0.34, 0.078, 0.040);
+				vec3 c_mtuff = vec3(0.42, 0.37, 0.28);
+				sc_m = mix(c_flow, c_vtop, smoothstep(0.56, 0.72, sl_idx) * (1.0 - smoothstep(0.78, 0.86, sl_idx)));
+				float bole_sl = 1.0 - smoothstep(0.012, 0.050, abs(sl_idx - 0.84));
+				float tuff_sl = 1.0 - smoothstep(0.014, 0.055, abs(sl_idx - 0.34));
+				sc_m = mix(sc_m, c_mtuff, tuff_sl * 0.78);
+				sc_m = mix(sc_m, c_rbole, bole_sl * 0.86);
+				// Fresh unweathered rockfall scar & pioneer scar-spore ochre highlight patches
+				float scar_patch = smoothstep(0.68, 0.88, kg_vn(p_cliff.xz * 0.012 + vec2(0.0, p_cliff.y * 0.008), 313.0)) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, sc_m * 1.48 + vec3(0.09, 0.075, 0.045), scar_patch * 0.65);
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {

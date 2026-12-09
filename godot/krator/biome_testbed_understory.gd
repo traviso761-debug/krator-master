@@ -260,6 +260,9 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	if gv_active:
 		# Galvanic pH 2-4 battery flats use bespoke electro-trophic towers & high-margin savanna kin (`gv_electro_flora.gd`)!
 		return
+	if bid_c in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		# Tectonic Basin biomes are 100% treeless native xeno-ecology (+ introduced Yuni orchard/windbreak trees placed by `tb_region_look.gd`)!
+		return
 	var rr_active := (bid_c == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	if rr_active and sid_c in ["barrens", "pass", "hearths"]:
 		# South-Rim Black Barrens / 7.5 km Outer Wall Crossing & Winter Hearth Field use bespoke alien beacons (`rr_rim_flora.gd`), never generic Earth pines!
@@ -554,7 +557,7 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 	var sid_u: String = str(smp.get("station_id")) if smp.get("station_id") != null else ""
 	var stand: String = str(smp.get("stand_mode"))
 	var mvg_u := (OS.get_environment("KRATOR_MVG_PASS") != "0")
-	if (mvg_u and (bid in ["godthrone", "copperglacier"] or (bid == "firebliss" and sid_u == "mons"))) or (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0"):
+	if (mvg_u and (bid in ["godthrone", "copperglacier"] or (bid == "firebliss" and sid_u == "mons"))) or (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0") or (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0"):
 		dens = 0.0
 	var rr_active_u := (bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	var lb_active_u := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")

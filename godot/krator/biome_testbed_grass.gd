@@ -340,6 +340,10 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		return 3.0 # geothermal bobby-sock sedge & alpine fumarole turf
 	if bid == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
 		return 1.0 if moist > 0.36 else 2.0 # spring-margin sedge -> dry alkali-steppe bunchgrass
+	if bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		if sid in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
+			return 1.0 if moist > 0.30 else 2.0 # Yuni irrigated terrace sedge & golden piedmont loess verge
+		return 3.0 # cold flood-basalt bench & subpolar rim fellfield turf
 	if moist > 0.35:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong"]:
@@ -393,6 +397,9 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 == "bowl-sedesert" and OS.get_environment("KRATOR_BC_PASS") != "0":
 		if sid0 in ["bowl", "jabal-solta"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		if (bid0 == "loom-chasms" and sid0 in ["whiteloom", "caelum"]) or (bid0 == "siphon-pits" and sid0 in ["arete", "pitfloor"]):
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
@@ -455,6 +462,12 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			prob *= 0.52
 		else:
 			sy *= 0.78
+	elif bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		if sid0 in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
+			sy *= 0.82
+		else:
+			sy *= 0.54
+			prob *= 0.46
 	elif bid in ["ebadlands", "seouterwall", "highrift", "riftrim"]:
 		sy *= 0.86
 	return Vector4(prob, sy, eco, 0.0 if prob > 0.03 else 1.0)
@@ -512,7 +525,8 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 			gtint = Vector3(0.24, 0.16, 0.24) # South Black Rim dark violet-charcoal & rust high fellfield
 		else:
 			gtint = Vector3(0.26, 0.44, 0.20) # West Veiled Rim copper-moss & olive cloud-belt bog sward
-	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on
+	var tb_no_plume := (bid_g in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0" and not (sid_g in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]))
+	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"]) and not rr_on and not tb_no_plume
 
 	if base_dens > 0.01:
 		# 1. Near ring (0..NEAR_R)

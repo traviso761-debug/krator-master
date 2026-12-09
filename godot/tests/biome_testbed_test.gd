@@ -13,8 +13,8 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
 	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"firebliss", "galvanic", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong", "opalvalley",
-	"rift", "riftrim", "seouterwall", "stalker-gate", "twins", "xanadu",
+	"firebliss", "galvanic", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "loom-chasms", "oidong", "opalvalley",
+	"rift", "riftrim", "seouterwall", "siphon-pits", "slabfields", "stalker-gate", "twins", "xanadu",
 ]
 
 var fails := 0
@@ -698,7 +698,106 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(ms.get("caravan_rigs", 0)), str(mstg)
 			])
 
-	# 6. Smoke-load default station of every remaining biome to guarantee 22/22 load with zero errors
+	# 5n. SE Tectonic Basin (`loom-chasms`, `siphon-pits`, `slabfields` — 18 walkable stations + TbTerrain geological math):
+	var TbTerrain := load("res://tectonic_basin/tb_terrain.gd")
+	var flex_moat: Dictionary = TbTerrain.flexural_hinge_deflection(12000.0)
+	var flex_hinge: Dictionary = TbTerrain.flexural_hinge_deflection(62831.8)
+	var flex_bulge: Dictionary = TbTerrain.flexural_hinge_deflection(105000.0)
+	var arete_c: Dictionary = TbTerrain.eval_arete_septum(0.0, 0.0, 4269.0, 3850.0)
+	var arete_n: Dictionary = TbTerrain.eval_arete_septum(0.0, -45.0, 4269.0, 3850.0)
+	var cat_hang: Dictionary = TbTerrain.solve_kspan_catenary(Vector3(0.0, 100.0, 0.0), Vector3(180.0, 96.0, 0.0), 0.025, false, 0.09, 0.92)
+	var cat_up: Dictionary = TbTerrain.solve_kspan_catenary(Vector3(0.0, 100.0, 0.0), Vector3(180.0, 96.0, 0.0), 0.038, true, 0.032, 0.92)
+	var cat_mid_hang: Vector3 = TbTerrain.sample_kspan_point(cat_hang, 0.5)
+	var cat_mid_up: Vector3 = TbTerrain.sample_kspan_point(cat_up, 0.5)
+	ok("TbTerrain flexural hinge, 6m arete septum, and 60-step 3D KSPAN catenary/pioneer solvers satisfy physical invariants",
+		str(flex_moat.get("regime", "")) == "compressional_slab"
+		and str(flex_hinge.get("regime", "")) == "hinge_maar"
+		and str(flex_bulge.get("regime", "")) == "tensile_chasm"
+		and float(arete_c.get("h", 0.0)) > 4267.0
+		and float(arete_n.get("h", 5000.0)) < 3900.0
+		and bool(cat_hang.get("ok", false))
+		and bool(cat_up.get("ok", false))
+		and cat_mid_hang.y < 96.0
+		and cat_mid_up.y > 100.0,
+		"moat=%s, hinge=%s, bulge=%s, arete(0)=%.1f, arete(-45)=%.1f, hang_mid=%.1f, up_mid=%.1f" % [
+			str(flex_moat.get("regime", "")), str(flex_hinge.get("regime", "")), str(flex_bulge.get("regime", "")),
+			float(arete_c.get("h", 0.0)), float(arete_n.get("h", 0.0)), cat_mid_hang.y, cat_mid_up.y
+		])
+
+	var tb_stations := [
+		["loom-chasms", "loom"], ["loom-chasms", "cradle"], ["loom-chasms", "spindle-fan"],
+		["loom-chasms", "monocline"], ["loom-chasms", "caelum"], ["loom-chasms", "whiteloom"],
+		["siphon-pits", "pitfloor"], ["siphon-pits", "terraces"], ["siphon-pits", "polynya"],
+		["siphon-pits", "scarp"], ["siphon-pits", "arete"], ["siphon-pits", "gjar-siphon-hinge"],
+		["slabfields", "foot"], ["slabfields", "leaner"], ["slabfields", "halves"],
+		["slabfields", "siphon-breach"], ["slabfields", "warp-head"], ["slabfields", "relay-corridor"],
+	]
+	for tb_pair: Array in tb_stations:
+		var t_bid := str(tb_pair[0])
+		var t_sid := str(tb_pair[1])
+		var ok_tb := bool(tb.call("load_station", t_bid, t_sid))
+		var tb_p: Node3D = tb.get("tb_region_pass")
+		var tbs: Dictionary = tb_p.get("last_stats") if tb_p != null else {}
+		var tbstg: Dictionary = tbs.get("stages", {})
+		var all5_tb := (
+			int(tbstg.get("seedling", 0)) > 0
+			and int(tbstg.get("sapling", 0)) > 0
+			and int(tbstg.get("juvenile", 0)) > 0
+			and int(tbstg.get("mature", 0)) > 0
+			and int(tbstg.get("veteran", 0)) > 0
+		)
+		var cc_tb: Dictionary = upass.get("cohort_counts")
+		var uc_tb: Dictionary = upass.get("understory_counts")
+		var gc_tb: Dictionary = gpass.get("last_counts")
+		var pure_xeno_ok := int(cc_tb.get("total", -1)) == 0 and int(uc_tb.get("total", -1)) == 0
+		var t_fauna: Dictionary = tbs.get("fauna", {})
+		var spec_ok := true
+		var wr_tb: Node3D = tb.get("world_root")
+		if t_bid == "loom-chasms" and t_sid == "loom":
+			var kept_exported_cables := 0
+			var it_n := wr_tb.get_node_or_null("Items") if wr_tb != null else null
+			if it_n != null:
+				for ch_c: Node in it_n.get_children():
+					if ch_c is MultiMeshInstance3D and (ch_c as Node3D).visible:
+						var km_c: Dictionary = ch_c.get_meta("krator", {}) if ch_c.has_meta("krator") else {}
+						if str(km_c.get("id", "")).contains("loom-chasms/cable") and (ch_c as MultiMeshInstance3D).multimesh.instance_count > 0:
+							kept_exported_cables += (ch_c as MultiMeshInstance3D).multimesh.instance_count
+			spec_ok = kept_exported_cables > 0 and int(tbs.get("cables_built", 0)) >= 5 and int(t_fauna.get("cable-stryder", 0)) >= 2
+		elif t_bid == "loom-chasms" and t_sid == "whiteloom":
+			spec_ok = int(t_fauna.get("halite-sifter", 0)) >= 5 and int(gc_tb.get("near", -1)) == 0
+		elif t_sid in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
+			spec_ok = int(tbs.get("homestead_pieces", 0)) >= 4 and int(tbs.get("yuni_flora", 0)) >= 80 and int(t_fauna.get("bactrian-camel", 0)) >= 1
+		elif t_bid == "siphon-pits" and t_sid == "pitfloor":
+			spec_ok = tb_p.find_child("WalkInAmethystGeode", true, false) != null and int(t_fauna.get("pipe-borer", 0)) >= 3 and int(gc_tb.get("near", -1)) == 0
+		elif t_bid == "siphon-pits" and t_sid == "arete":
+			spec_ok = int(tbs.get("homestead_pieces", 0)) >= 1 and int(t_fauna.get("flenser-hound", 0)) >= 3 and int(gc_tb.get("near", -1)) == 0
+		elif t_bid == "slabfields" and t_sid == "foot":
+			spec_ok = tb_p.find_child("SturzstromMegablockCave", true, false) != null and int(t_fauna.get("slabhorn", 0)) >= 2
+		elif t_bid == "slabfields" and t_sid == "leaner":
+			spec_ok = tb_p.find_child("BradyseismicTiltedWatchRuin", true, false) != null and int(t_fauna.get("slabhorn", 0)) >= 2
+		elif t_bid == "slabfields" and t_sid == "halves":
+			spec_ok = tb_p.find_child("RanjosOutlawSeat", true, false) != null and int(tbs.get("homestead_pieces", 0)) >= 5
+		elif t_bid == "slabfields" and t_sid == "warp-head":
+			spec_ok = tb_p.find_child("SilicifiedLoessNeedle_0", true, false) != null and int(tbs.get("cables_built", 0)) >= 5 and int(t_fauna.get("cable-stryder", 0)) >= 2
+		var tb_emissive := _count_emissive_materials(tb_p)
+		var sky_tb: Node3D = tb.get("sky")
+		if t_bid == "siphon-pits" and t_sid == "pitfloor" and sky_tb != null:
+			sky_tb.set("hour", 22.5)
+			sky_tb.call("_update")
+			tb_p.call("_process", 0.016)
+		var env_tb: Environment = sky_tb.get("env") if sky_tb != null else null
+		var tb_fog_ok := env_tb == null or env_tb.volumetric_fog_emission_energy == 0.0
+		if t_bid == "siphon-pits" and t_sid == "pitfloor" and sky_tb != null:
+			sky_tb.set("hour", 15.0)
+			sky_tb.call("_update")
+		ok("%s/%s builds faithful Tectonic Basin geology, 5-stage xeno/Yuni biology, hexapods/homesteads & 0 fog glow" % [t_bid, t_sid],
+			ok_tb and all5_tb and pure_xeno_ok and spec_ok and tb_emissive == 0 and tb_fog_ok,
+			"alien=%d, yuni=%d, home=%d, cables=%d, stages=%s, fauna=%s, emissive=%d" % [
+				int(tbs.get("alien_flora", 0)), int(tbs.get("yuni_flora", 0)), int(tbs.get("homestead_pieces", 0)),
+				int(tbs.get("cables_built", 0)), str(tbstg), str(t_fauna), tb_emissive
+			])
+
+	# 6. Smoke-load default station of every remaining biome to guarantee 25/25 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):

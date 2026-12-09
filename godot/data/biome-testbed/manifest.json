@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-09T08:53:23",
-  "biome_count": 22,
-  "station_count": 119,
+  "generated": "2026-12-09T11:14:37",
+  "biome_count": 25,
+  "station_count": 137,
   "biomes": [
     {
       "id": "batteredisle",
@@ -5690,6 +5690,428 @@
       ]
     },
     {
+      "id": "loom-chasms",
+      "name": "Loom Chasms",
+      "source": "biomes/loom-chasms",
+      "default_station": "loom",
+      "region_note": "Extensional flood-basalt rift basin in SE Krator (+240-4,431 m): 1 km-deep conjugate graben chasms and Shuttle Mesas spanned by tensile iron-silica living cables (Chordephytum ferreum) and Cable-Stryders, Mount Caelum's fumarolic shield caldera, Lake Nim's hypersaline White Loom playa, and Yuni terraced loess farms & Spindle Fan homesteads.",
+      "sky_preset": {
+        "turbidity": 2.45,
+        "mie": 0.0085,
+        "hour": 15.2,
+        "fog_density": 0.00011,
+        "grass_tint": [
+          0.46,
+          0.54,
+          0.3
+        ]
+      },
+      "stations": [
+        {
+          "id": "caelum",
+          "name": "Mount Caelum \u2014 Summit Caldera Fumaroles & Parent Cable Colony",
+          "summary": "Rift-intersection basaltic shield summit (+4,431 m, 0.92 atm, ET, -2 degC): 110 m stepped summit caldera & NE/SW rift fissures, 115 degC sulfur-crusted fumaroles, ancient 20 cm parent cable-spinner spans & H2 pioneer shoots, and brood-cone / silica-crust xeno guild.",
+          "source_page": "biomes/loom-chasms/dist/loom-chasms-caelum.html",
+          "world_path": "res://data/biome-testbed/loom-chasms/caelum/world.json",
+          "far_terrain_path": "res://data/biome-testbed/loom-chasms/caelum/far_terrain.json",
+          "ready": true,
+          "box": [
+            -36,
+            -660,
+            724,
+            100
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              302.2,
+              4328.9,
+              -147
+            ],
+            "target": [
+              264,
+              4321.9,
+              -176
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                302.2,
+                4328.9,
+                -147
+              ],
+              "target": [
+                264,
+                4321.9,
+                -176
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.14,
+          "landform": "basalt",
+          "stats": {
+            "items": 17,
+            "instances": 2206,
+            "buckets": 3,
+            "triangles": 492,
+            "materials": 19,
+            "textures": 10,
+            "records": 19,
+            "errors": 0,
+            "hazards": 6
+          },
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "spindle-fan",
+          "name": "Spindle Fan \u2014 Yuni Expedition Homestead & Chasm-Rim Relay",
+          "summary": "Piedmont-to-chasm transition homestead (+2,150 to +1,860 m, Cwb/BSk, sloomspindle01): loess bajada fan & contour irrigation canal breaking over a flood-basalt monocline rim into an incipient living-cable slot canyon, Yuni Musgum homesteads, spinner-cord cableway hoist, terraced grain/flax/saffron/woad fields, poplar windbreaks, Ghaunt-Ox plough teams, and Yuni camel wagons.",
+          "source_page": "biomes/loom-chasms",
+          "world_path": "res://data/biome-testbed/loom-chasms/spindle-fan/world.json",
+          "far_terrain_path": "res://data/biome-testbed/loom-chasms/spindle-fan/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Spindle Fan Yuni Homesteads to Monocline Slot",
+            "pos": [
+              -112.0,
+              2162.1,
+              24.0
+            ],
+            "target": [
+              68.0,
+              2147.5,
+              -18.0
+            ],
+            "agl": 9.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Spindle Fan Yuni Homesteads to Monocline Slot",
+              "pos": [
+                -112.0,
+                2162.1,
+                24.0
+              ],
+              "target": [
+                68.0,
+                2147.5,
+                -18.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Spindle Rim Cableway Hoist & Living-Cable Slot",
+              "pos": [
+                84.0,
+                2153.2,
+                22.0
+              ],
+              "target": [
+                168.0,
+                1984.9,
+                -28.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.42,
+          "understory_density": 0.36,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "loom",
+          "name": "The Loom \u2014 Shuttle Mesa Slot & Living Cable Canopy",
+          "summary": "Columnar flood-basalt Shuttle Mesa rim (+1,488 m, 1.33 atm, BWk) cleaved by a 230 m-wide, 180 m-deep dilational tension slot spanned by four tiers of taut iron-silica living cables & buoyant H2 bladder shoots, chasm-wall shade curtains, Yuni spinner-cord bollard winch, and 6-hooked Cable-Stryder hexapod predators.",
+          "source_page": "biomes/loom-chasms/dist/loom-chasms.html",
+          "world_path": "res://data/biome-testbed/loom-chasms/loom/world.json",
+          "far_terrain_path": "res://data/biome-testbed/loom-chasms/loom/far_terrain.json",
+          "ready": true,
+          "box": [
+            780,
+            -380,
+            1460,
+            300
+          ],
+          "hero_view": {
+            "name": "A cable anchor",
+            "pos": [
+              1233.86,
+              1486.35,
+              -81.1
+            ],
+            "target": [
+              1243.79,
+              1482.35,
+              -65.24
+            ],
+            "agl": 42.13,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The slot from its lip",
+              "pos": [
+                1240.94,
+                1536.18,
+                27.27
+              ],
+              "target": [
+                1009.37,
+                1478.9,
+                -139.47
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "A cable anchor",
+              "pos": [
+                1233.86,
+                1486.35,
+                -81.1
+              ],
+              "target": [
+                1243.79,
+                1482.35,
+                -65.24
+              ],
+              "agl": 42.13,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.22,
+          "landform": "basalt",
+          "stats": {
+            "items": 57,
+            "instances": 3586,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 24,
+            "textures": 18,
+            "records": 59,
+            "errors": 0,
+            "hazards": 7
+          },
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "monocline",
+          "name": "The Weave-Step \u2014 Flood-Basalt Monocline & Yuni Waystation",
+          "summary": "East-dipping flood-basalt monocline (+1,740 to +1,236 m, 1.33 atm, BSk) eroded into sheer 22 m flow-top cliff risers & yuan box canyons spanned by living cables: notched caravan road, vesicular basalt amethyst geodes, fortified Yuni courtyard waystation, and resting Bactrian camel trains.",
+          "source_page": "biomes/loom-chasms/dist/loom-chasms-monocline.html",
+          "world_path": "res://data/biome-testbed/loom-chasms/monocline/world.json",
+          "far_terrain_path": "res://data/biome-testbed/loom-chasms/monocline/far_terrain.json",
+          "ready": true,
+          "box": [
+            -696,
+            -416,
+            24,
+            304
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -377.8,
+              1539.6,
+              -83
+            ],
+            "target": [
+              -416,
+              1533.3,
+              -112
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -377.8,
+                1539.6,
+                -83
+              ],
+              "target": [
+                -416,
+                1533.3,
+                -112
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.24,
+          "landform": "basalt",
+          "stats": {
+            "items": 14,
+            "instances": 5209,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 24,
+            "textures": 12,
+            "records": 38,
+            "errors": 0
+          },
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "cradle",
+          "name": "The Weavers' Cradle \u2014 Aina Bruk Spring, Canal & Yuni Terraces",
+          "summary": "Loess bajada fan off the Stalker Range (+2,168 m, 1.22 atm, Cwb, 439 mm): fault-line spring of Aina Bruk, 3.6 km stone-kerbed contour irrigation canal, terraced Yuni crop fields (emmer, frostoat, helix-bean, flax, saffron, woad), golden poplar & apricot windbreaks, embodied Yuni Musgum & banco homesteads, and domestic livestock.",
+          "source_page": "biomes/loom-chasms/dist/loom-chasms-cradle.html",
+          "world_path": "res://data/biome-testbed/loom-chasms/cradle/world.json",
+          "far_terrain_path": "res://data/biome-testbed/loom-chasms/cradle/far_terrain.json",
+          "ready": true,
+          "box": [
+            -980,
+            180,
+            -140,
+            1020
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -721.8,
+              2180.7,
+              773
+            ],
+            "target": [
+              -760,
+              2174.4,
+              744
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -721.8,
+                2180.7,
+                773
+              ],
+              "target": [
+                -760,
+                2174.4,
+                744
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.48,
+          "understory_density": 0.38,
+          "landform": "pedestal",
+          "stats": {
+            "items": 10,
+            "instances": 19737,
+            "buckets": 1,
+            "triangles": 57810,
+            "materials": 27,
+            "textures": 21,
+            "records": 411,
+            "errors": 0
+          },
+          "outcrop_density": 0.1
+        },
+        {
+          "id": "whiteloom",
+          "name": "The White Loom \u2014 Lake Nim Halite Playa & Danakil Brine Pools",
+          "summary": "1 km-deep terminal chasm floor (+243 m, Lake Nim +240 m, 1.55 atm, XS, +24 degC): polygonal pressure-ridged halite crust, ochre & carmine archaeal-rimmed Danakil brine pools, silica glass-reeds & mirabilite cushions, 2.2-tonne armored Halite-Sifter hexapods, and a seasonal Yuni salt-cutters' camp.",
+          "source_page": "biomes/loom-chasms/dist/loom-chasms-whiteloom.html",
+          "world_path": "res://data/biome-testbed/loom-chasms/whiteloom/world.json",
+          "far_terrain_path": "res://data/biome-testbed/loom-chasms/whiteloom/far_terrain.json",
+          "ready": true,
+          "box": [
+            -900,
+            -860,
+            -140,
+            -100
+          ],
+          "hero_view": {
+            "name": "The salt-cutters camp",
+            "pos": [
+              -630,
+              243.75,
+              -595
+            ],
+            "target": [
+              -700,
+              242.67,
+              -650
+            ],
+            "agl": 2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The salt-cutters camp",
+              "pos": [
+                -630,
+                243.75,
+                -595
+              ],
+              "target": [
+                -700,
+                242.67,
+                -650
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.1,
+          "landform": "evaporite",
+          "stats": {
+            "items": 10,
+            "instances": 5946,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 11,
+            "textures": 7,
+            "records": 22,
+            "errors": 0,
+            "hazards": 1
+          },
+          "outcrop_density": 0.08
+        }
+      ]
+    },
+    {
       "id": "oidong",
       "name": "Oidong",
       "source": "biomes/oidong",
@@ -7707,6 +8129,905 @@
             "errors": 0,
             "hazards": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "siphon-pits",
+      "name": "Siphon Pits",
+      "source": "biomes/siphon-pits",
+      "default_station": "pitfloor",
+      "region_note": "Bipartite volcano-tectonic province (+1,850-4,642 m) divided by the 1,850 m Ostrukh Fault Wall: down-dropped NW loess terraces & Lake Ostrukh's steaming winter polynya farmed by Yuni colonists and Ghaunt-Oxen, and the subpolar SE flood-basalt plateau perforated by 420 m-deep cryomagmatic/piston-collapse maars capped by warm amber inversion fog and 30 m machine-wax Woolly Siphon chimney trees.",
+      "sky_preset": {
+        "turbidity": 2.55,
+        "mie": 0.0095,
+        "hour": 14.9,
+        "fog_density": 0.00015,
+        "grass_tint": [
+          0.42,
+          0.52,
+          0.3
+        ]
+      },
+      "stations": [
+        {
+          "id": "terraces",
+          "name": "Ostrukh Terraces \u2014 Meltwater Braids & Yuni Loess Farmsteads",
+          "summary": "Down-dropped NW loess graben (+2,157 m, 1.22 atm, Cwb, +15 degC): braided Stalker-glacier meltwater channels, 2.4 m contour loess terraces of frostoat, emmer, helix-bean & maar-yam, wax-sheathed braid-straw & dwarf blue willow, yoked Woolly Ghaunt-Ox plough teams, and embodied Yuni Musgum & basalt farmsteads.",
+          "source_page": "biomes/siphon-pits/dist/siphon-pits-terraces.html",
+          "world_path": "res://data/biome-testbed/siphon-pits/terraces/world.json",
+          "far_terrain_path": "res://data/biome-testbed/siphon-pits/terraces/far_terrain.json",
+          "ready": true,
+          "box": [
+            -156,
+            -228,
+            524,
+            452
+          ],
+          "hero_view": {
+            "name": "Willow on the bars",
+            "pos": [
+              150,
+              2159.15,
+              -135.3
+            ],
+            "target": [
+              450,
+              2156.67,
+              -80.52
+            ],
+            "agl": 2.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Willow on the bars",
+              "pos": [
+                150,
+                2159.15,
+                -135.3
+              ],
+              "target": [
+                450,
+                2156.67,
+                -80.52
+              ],
+              "agl": 2.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.52,
+          "understory_density": 0.38,
+          "landform": "pedestal",
+          "stats": {
+            "items": 38,
+            "instances": 45024,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 12,
+            "textures": 8,
+            "records": 15,
+            "errors": 0,
+            "hazards": 1
+          },
+          "outcrop_density": 0.1
+        },
+        {
+          "id": "polynya",
+          "name": "Ostrukh-on-Water \u2014 Geothermal Polynya Shore, Qanats & Wax Quay",
+          "summary": "Terraced loess bluffs (+1,925 m) descending 75 m to Lake Ostrukh (+1,850 m, 1.26 atm, Cwb): winter-dawn frost smoke over steaming fault-spring polynya leads, 0.9 m shore-ice fringe melted by daylighting 12 degC qanat outfalls, steam-lead wax bladders, and embodied Yuni + Geomancer lakefront granaries, stone quay, and machine-wax caravan yard.",
+          "source_page": "biomes/siphon-pits/dist/siphon-pits-polynya.html",
+          "world_path": "res://data/biome-testbed/siphon-pits/polynya/world.json",
+          "far_terrain_path": "res://data/biome-testbed/siphon-pits/polynya/far_terrain.json",
+          "ready": true,
+          "box": [
+            388,
+            -364,
+            1068,
+            316
+          ],
+          "hero_view": {
+            "name": "The bay at dawn",
+            "pos": [
+              416,
+              1922.3,
+              -80
+            ],
+            "target": [
+              1421.18,
+              1856,
+              60
+            ],
+            "agl": 24,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bay at dawn",
+              "pos": [
+                416,
+                1922.3,
+                -80
+              ],
+              "target": [
+                1421.18,
+                1856,
+                60
+              ],
+              "agl": 24,
+              "wet": false
+            },
+            {
+              "name": "The quay and the granaries",
+              "pos": [
+                1011.1,
+                1857,
+                10
+              ],
+              "target": [
+                812.95,
+                1862.12,
+                -190
+              ],
+              "agl": 7,
+              "wet": true
+            },
+            {
+              "name": "A qanat mouth",
+              "pos": [
+                688.79,
+                1869.01,
+                -71.66
+              ],
+              "target": [
+                629.39,
+                1873.74,
+                -58.22
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.46,
+          "understory_density": 0.36,
+          "landform": "pedestal",
+          "stats": {
+            "items": 15,
+            "instances": 39925,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 9,
+            "textures": 7,
+            "records": 22,
+            "errors": 0
+          },
+          "outcrop_density": 0.1
+        },
+        {
+          "id": "gjar-siphon-hinge",
+          "name": "Singing Gjar to Siphon Rim \u2014 Cryomagmatic Pit-Chain & Roper Homestead",
+          "summary": "SW plateau rift-to-maar transition (+3,480 to +3,920 m, Dfc/ET): boiling-quartz dilational gjar tension fissure propagating onto permafrost flood-basalt and detonating into twin cryomagmatic pit-chain craters, frost-wedge polygons, sheltered leeward Yuni Roper Relay Homestead with fumarole hypocaust & cold-frame maar-yam beds, Ghaunt-Ox corral, and Flenser-Hounds.",
+          "source_page": "biomes/siphon-pits",
+          "world_path": "res://data/biome-testbed/siphon-pits/gjar-siphon-hinge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/siphon-pits/gjar-siphon-hinge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Gjar Fissure Tip Erupting into Steaming Siphon Maar",
+            "pos": [
+              -64.0,
+              3686.7,
+              -42.0
+            ],
+            "target": [
+              96.0,
+              3553.0,
+              -66.0
+            ],
+            "agl": 9.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Gjar Fissure Tip Erupting into Steaming Siphon Maar",
+              "pos": [
+                -64.0,
+                3686.7,
+                -42.0
+              ],
+              "target": [
+                96.0,
+                3553.0,
+                -66.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Yuni Roper Relay Homestead & Cold-Frame Terraces",
+              "pos": [
+                -144.0,
+                3686.0,
+                -112.0
+              ],
+              "target": [
+                -92.0,
+                3678.2,
+                -78.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.24,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "pitfloor",
+          "name": "Siphon Maar Floor \u2014 Thermal Inversion Hothouse, Woolly Siphons & Wax Works",
+          "summary": "420 m-deep, 3 km-wide stepped columnar-basalt maar (+2,277 m floor beneath +2,580 m warm amber inversion lid, 1.20 atm, Cfa, +18 degC): 96 degC boiling sinter-cone geyser & mud pots, 5-stage 30 m Woolly Siphon chimney trees & wax-pot/bellows-root guild, walk-in split Amethyst Geode block, Pipe-Borer warrens, and Pit-Head 04 Sulfur-Wax Cauldron Works.",
+          "source_page": "biomes/siphon-pits/dist/siphon-pits.html",
+          "world_path": "res://data/biome-testbed/siphon-pits/pitfloor/world.json",
+          "far_terrain_path": "res://data/biome-testbed/siphon-pits/pitfloor/far_terrain.json",
+          "ready": true,
+          "box": [
+            -132,
+            -532,
+            548,
+            148
+          ],
+          "hero_view": {
+            "name": "The vent well",
+            "pos": [
+              410,
+              2280,
+              -190
+            ],
+            "target": [
+              320,
+              2292.84,
+              -260
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The vent well",
+              "pos": [
+                410,
+                2280,
+                -190
+              ],
+              "target": [
+                320,
+                2292.84,
+                -260
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.28,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 32,
+            "instances": 35292,
+            "buckets": 1,
+            "triangles": 13568,
+            "materials": 14,
+            "textures": 9,
+            "records": 75,
+            "errors": 0,
+            "hazards": 4
+          },
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "arete",
+          "name": "The Arete Way \u2014 Knife-Edge Inter-Maar Bridge & Rim Windlass",
+          "summary": "Subpolar flood-basalt plateau (+4,269 m, 0.94 atm, ET, -5 degC) where two 420 m-deep coalescing maars leave a razor-thin 6.0 m columnar-basalt septum bridge: black-rime iron safety stanchions & catenary chains, Rim Windlass Gantry lowering roper cradles, rim-wax xeno crusts, and stalking Flenser-Hound ambush pairs.",
+          "source_page": "biomes/siphon-pits/dist/siphon-pits-arete.html",
+          "world_path": "res://data/biome-testbed/siphon-pits/arete/world.json",
+          "far_terrain_path": "res://data/biome-testbed/siphon-pits/arete/far_terrain.json",
+          "ready": true,
+          "box": [
+            -568,
+            -320,
+            72,
+            320
+          ],
+          "hero_view": {
+            "name": "The gantry",
+            "pos": [
+              -370,
+              4069.02,
+              -30
+            ],
+            "target": [
+              -430,
+              4269.48,
+              30
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The knife-edge",
+              "pos": [
+                -260,
+                4270.27,
+                0
+              ],
+              "target": [
+                200,
+                4265.27,
+                0
+              ],
+              "agl": 2.2,
+              "wet": false
+            },
+            {
+              "name": "The gantry",
+              "pos": [
+                -370,
+                4069.02,
+                -30
+              ],
+              "target": [
+                -430,
+                4269.48,
+                30
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.1,
+          "landform": "basalt",
+          "stats": {
+            "items": 44,
+            "instances": 15759,
+            "buckets": 1,
+            "triangles": 17118,
+            "materials": 10,
+            "textures": 3,
+            "records": 19,
+            "errors": 0,
+            "hazards": 4
+          },
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "scarp",
+          "name": "The Scarp Pass \u2014 Ostrukh Fault Wall, Frost Polygons & Tollhouse",
+          "summary": "1,850 m hexagonal columnar-basalt Ostrukh dividing fault (+3,289 m, 1.06 atm, Dsc, +4 degC): 16-switchback dry-stone parapet caravan road climbing the notched ravine scree fan, periglacial Voronoi frost polygons & solifluction lobes, rime-feather wirebush, wild Woolly Ghaunt-Ox herds, and rock-cut Yuni/Geomancer toll caravansary.",
+          "source_page": "biomes/siphon-pits/dist/siphon-pits-scarp.html",
+          "world_path": "res://data/biome-testbed/siphon-pits/scarp/world.json",
+          "far_terrain_path": "res://data/biome-testbed/siphon-pits/scarp/far_terrain.json",
+          "ready": true,
+          "box": [
+            -948,
+            -532,
+            -268,
+            148
+          ],
+          "hero_view": {
+            "name": "The tollhouse",
+            "pos": [
+              -637.3,
+              2620.61,
+              -237.6
+            ],
+            "target": [
+              -562,
+              2685.89,
+              -108
+            ],
+            "agl": 10,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The tollhouse",
+              "pos": [
+                -637.3,
+                2620.61,
+                -237.6
+              ],
+              "target": [
+                -562,
+                2685.89,
+                -108
+              ],
+              "agl": 10,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.22,
+          "landform": "basalt",
+          "stats": {
+            "items": 22,
+            "instances": 39990,
+            "buckets": 1,
+            "triangles": 513,
+            "materials": 10,
+            "textures": 3,
+            "records": 15,
+            "errors": 0
+          },
+          "outcrop_density": 0.24
+        }
+      ]
+    },
+    {
+      "id": "slabfields",
+      "name": "Slab Fields",
+      "source": "biomes/slabfields",
+      "default_station": "foot",
+      "region_note": "Lithospheric flexural stress hinge uniting Siphon Pits and Loom Chasms (+1,350-5,370 m): heat-pipe burial shortening shoves up Io-style asymmetric 2 km tilted flood-basalt crustal slabs (The Anvil, The Leaner, The Halves, The Backstop) with long-runout sturzstrom megablock aprons, bradyseismic paterae, fault-cleaved Siphon-Breach maars, pinching Loom warp heads, and Yuni outlaw fortresses & relay homesteads.",
+      "sky_preset": {
+        "turbidity": 2.25,
+        "mie": 0.0072,
+        "hour": 15.1,
+        "fog_density": 0.00011,
+        "grass_tint": [
+          0.46,
+          0.52,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "relay-corridor",
+          "name": "Ostrukh-Weave Relay \u2014 En-Echelon Basalt Ramp & Yuni Qanat Homestead",
+          "summary": "Western corridor-to-bench structural transition (+2,020 to +2,480 m, BSk/Cwb) where Siphon Pits' fault scarp transforms via overlapping en-echelon tilted basalt relay ramps into Loom Chasms' monocline: daylighting Yuni qanat & windcatcher, terraced emmer/flax/saffron/woad fields, Musgum & dyer-yard homestead, poplar windbreaks, Ghaunt-Oxen, and camel wagons.",
+          "source_page": "biomes/slabfields",
+          "world_path": "res://data/biome-testbed/slabfields/relay-corridor/world.json",
+          "far_terrain_path": "res://data/biome-testbed/slabfields/relay-corridor/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "En-Echelon Basalt Relay Ramp & Yuni Qanat Homestead",
+            "pos": [
+              -136.0,
+              2038.0,
+              64.0
+            ],
+            "target": [
+              28.0,
+              2037.5,
+              -24.0
+            ],
+            "agl": 9.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "En-Echelon Basalt Relay Ramp & Yuni Qanat Homestead",
+              "pos": [
+                -136.0,
+                2038.0,
+                64.0
+              ],
+              "target": [
+                28.0,
+                2037.5,
+                -24.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Daylighting Qanat Windcatcher & Canal Terraces",
+              "pos": [
+                -42.0,
+                2042.5,
+                -88.0
+              ],
+              "target": [
+                26.0,
+                2043.9,
+                -68.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.44,
+          "understory_density": 0.34,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "foot",
+          "name": "The Anvil's Foot \u2014 2 km Tilted Flood-Basalt Slab & Sturzstrom Megablocks",
+          "summary": "Middle Bench (+3,290 m, 1.07 atm, Dsc) beneath The Anvil's 1,990 m N-facing KSlab thrust cliff (+5,356 m crest, 7 deg S dip, wandering ledges & fresh collapse scar): 3.6 km sturzstrom rockslide apron with 68-116 m megablocks & walk-in cold talus caves, 9 toe springs, CO2-void lung/chimney xeno guild, and Ghaunt-Ox & Scree-Runner wildlife.",
+          "source_page": "biomes/slabfields/dist/slabfields.html",
+          "world_path": "res://data/biome-testbed/slabfields/foot/world.json",
+          "far_terrain_path": "res://data/biome-testbed/slabfields/foot/far_terrain.json",
+          "ready": true,
+          "box": [
+            -208,
+            64,
+            512,
+            784
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              190.2,
+              3393.2,
+              613
+            ],
+            "target": [
+              152,
+              3385,
+              584
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                190.2,
+                3393.2,
+                613
+              ],
+              "target": [
+                152,
+                3385,
+                584
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.28,
+          "landform": "basalt",
+          "stats": {
+            "items": 2,
+            "instances": 54,
+            "buckets": 1,
+            "triangles": 32088,
+            "materials": 8,
+            "textures": 6,
+            "records": 8,
+            "errors": 0
+          },
+          "outcrop_density": 0.26
+        },
+        {
+          "id": "halves",
+          "name": "The Halves \u2014 Strike-Slip Split Slabs, Pull-Apart Patera & Ranjos Outlaw Seat",
+          "summary": "Hi'iaka-style strike-slip split flood-basalt slab (+4,674 m NW & +4,875 m SE crests, 9.1 deg S ramps) framing +3,102 m pull-apart Halves' Patera and CO2 pit-chain hollows: sturzstrom collapse apron, fault-seep xeno corals & CO2 bells, and the fortified Yuni Ranjos/Bushis Outlaws' Seat, choke guardhouse, and signal-mirror crow's-nest.",
+          "source_page": "biomes/slabfields/dist/slabfields-halves.html",
+          "world_path": "res://data/biome-testbed/slabfields/halves/world.json",
+          "far_terrain_path": "res://data/biome-testbed/slabfields/halves/far_terrain.json",
+          "ready": true,
+          "box": [
+            -40,
+            64,
+            680,
+            784
+          ],
+          "hero_view": {
+            "name": "The north-west half across the water",
+            "pos": [
+              300,
+              3138.07,
+              700
+            ],
+            "target": [
+              -1000,
+              5047.92,
+              -9000
+            ],
+            "agl": 30,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The north-west half across the water",
+              "pos": [
+                300,
+                3138.07,
+                700
+              ],
+              "target": [
+                -1000,
+                5047.92,
+                -9000
+              ],
+              "agl": 30,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.24,
+          "landform": "basalt",
+          "stats": {
+            "items": 10,
+            "instances": 9275,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 14,
+            "textures": 7,
+            "records": 5,
+            "errors": 0
+          },
+          "outcrop_density": 0.26
+        },
+        {
+          "id": "leaner",
+          "name": "The Leaner \u2014 Bradyseismic Tilting Slab, Tilted Strandlines & Leaning Watch-Ruin",
+          "summary": "Actively tilting 30 deg ENE slab (+2,110 m corridor to +3,355 m crest, 1.23 atm, BSk) lifted 25 cm/yr over an inflating magmatic sill: open crest tension cracks, SSE-sloshed ramp ponds, Leaner's Patera (+1,997 m) with 3 ENE-tilted strandline berms & H2S/CO2 springs, visibly leaning Ancient/Yuni masonry watch-station ruins, and passing Spindle-Ostrukh caravans.",
+          "source_page": "biomes/slabfields/dist/slabfields-leaner.html",
+          "world_path": "res://data/biome-testbed/slabfields/leaner/world.json",
+          "far_terrain_path": "res://data/biome-testbed/slabfields/leaner/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1148,
+            -580,
+            -468,
+            100
+          ],
+          "hero_view": {
+            "name": "The Leaner over its patera",
+            "pos": [
+              -1120,
+              2098.4,
+              -552
+            ],
+            "target": [
+              1071.54,
+              3645.51,
+              655.95
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Leaner over its patera",
+              "pos": [
+                -1120,
+                2098.4,
+                -552
+              ],
+              "target": [
+                1071.54,
+                3645.51,
+                655.95
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.28,
+          "landform": "basalt",
+          "stats": {
+            "items": 20,
+            "instances": 454,
+            "buckets": 1,
+            "triangles": 36728,
+            "materials": 14,
+            "textures": 7,
+            "records": 15,
+            "errors": 0,
+            "hazards": 1
+          },
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "siphon-breach",
+          "name": "The Siphon-Breach \u2014 Fault-Cleaved Maar, Travertine Dam & Yuni Oasis Homestead",
+          "summary": "Slabfields Planned Station 4 (+2,040 m warm maar lake, 1.24 atm, Cwb oasis) where pit volcanism and chasm faulting collide: horseshoe phreatomagmatic maar-diatreme cleaved open on the north by a Loom normal fault, dammed by a +2,050 m terraced white travertine sill, spilling south as Ostrukh Riba, northernmost 5-stage Woolly Siphon refuge grove, and Yuni oasis homestead & bathhouse ford.",
+          "source_page": "biomes/slabfields",
+          "world_path": "res://data/biome-testbed/slabfields/siphon-breach/world.json",
+          "far_terrain_path": "res://data/biome-testbed/slabfields/siphon-breach/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Travertine Dam, Warm Maar Lake & Woolly Siphons",
+            "pos": [
+              -118.0,
+              2060.1,
+              -78.0
+            ],
+            "target": [
+              8.0,
+              2051.9,
+              -142.0
+            ],
+            "agl": 9.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Travertine Dam, Warm Maar Lake & Woolly Siphons",
+              "pos": [
+                -118.0,
+                2060.1,
+                -78.0
+              ],
+              "target": [
+                8.0,
+                2051.9,
+                -142.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Yuni Siphon-Breach Oasis Homestead & Terraces",
+              "pos": [
+                -188.0,
+                2076.6,
+                68.0
+              ],
+              "target": [
+                -142.0,
+                2053.5,
+                24.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Ostrukh Riba Southern Spillway & Leaner Horizon",
+              "pos": [
+                -62.0,
+                2087.0,
+                178.0
+              ],
+              "target": [
+                -24.0,
+                2042.8,
+                128.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.48,
+          "understory_density": 0.38,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "warp-head",
+          "name": "The Warp Head \u2014 Pinching Chasm Amphitheatre, Living Cables & Silicified Needles",
+          "summary": "Slabfields Planned Station 5 (+1,460 m chasm floor beneath +2,080 m Lower Basalt Bench, 1.33 atm, BWk): southernmost Loom extensional warp graben pinching out southward into a sheer spring-sapped box-canyon amphitheatre, cold red-bole aquifer spring fading into evaporite crust, southernmost living-cable canopy & Cable-Stryders, and 35 m hydrothermal silicified loess/tuff needles.",
+          "source_page": "biomes/slabfields",
+          "world_path": "res://data/biome-testbed/slabfields/warp-head/world.json",
+          "far_terrain_path": "res://data/biome-testbed/slabfields/warp-head/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Pinching Warp-Head Amphitheatre & Living Cables",
+            "pos": [
+              -104.0,
+              2082.7,
+              48.0
+            ],
+            "target": [
+              -6.0,
+              1940.4,
+              96.0
+            ],
+            "agl": 9.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Pinching Warp-Head Amphitheatre & Living Cables",
+              "pos": [
+                -104.0,
+                2082.7,
+                48.0
+              ],
+              "target": [
+                -6.0,
+                1940.4,
+                96.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Silicified Loess Needles & Chasm Rim",
+              "pos": [
+                -188.0,
+                2105.1,
+                -24.0
+              ],
+              "target": [
+                -146.0,
+                2095.2,
+                -92.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            },
+            {
+              "name": "Amphitheatre Red-Bole Aquifer Spring Floor",
+              "pos": [
+                -18.0,
+                1926.8,
+                56.0
+              ],
+              "target": [
+                -4.0,
+                1946.6,
+                108.0
+              ],
+              "agl": 9.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.24,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.24
         }
       ]
     },

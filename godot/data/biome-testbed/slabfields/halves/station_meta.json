@@ -1,0 +1,55 @@
+{
+  "biome": "slabfields",
+  "station": "halves",
+  "page": "biomes/slabfields/dist/slabfields-halves.html",
+  "box": [
+    -40,
+    64,
+    680,
+    784
+  ],
+  "hero_view": {
+    "name": "The north-west half across the water",
+    "pos": [
+      300,
+      3138.07,
+      700
+    ],
+    "target": [
+      -1000,
+      5047.92,
+      -9000
+    ],
+    "agl": 30,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The north-west half across the water",
+      "pos": [
+        300,
+        3138.07,
+        700
+      ],
+      "target": [
+        -1000,
+        5047.92,
+        -9000
+      ],
+      "agl": 30,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 9275,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 14,
+    "textures": 7,
+    "records": 5,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -1,0 +1,75 @@
+{
+  "biome": "slabfields",
+  "station": "siphon-breach",
+  "source": "biomes/slabfields/PLAN.md (Godot-native geological & Yuni station)",
+  "synthetic": "slab_siphon_breach",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Travertine Dam, Warm Maar Lake & Woolly Siphons",
+    "pos": [
+      -118.0,
+      2060.1,
+      -78.0
+    ],
+    "target": [
+      8.0,
+      2051.9,
+      -142.0
+    ],
+    "agl": 9.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Travertine Dam, Warm Maar Lake & Woolly Siphons",
+      "pos": [
+        -118.0,
+        2060.1,
+        -78.0
+      ],
+      "target": [
+        8.0,
+        2051.9,
+        -142.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Yuni Siphon-Breach Oasis Homestead & Terraces",
+      "pos": [
+        -188.0,
+        2076.6,
+        68.0
+      ],
+      "target": [
+        -142.0,
+        2053.5,
+        24.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Ostrukh Riba Southern Spillway & Leaner Horizon",
+      "pos": [
+        -62.0,
+        2087.0,
+        178.0
+      ],
+      "target": [
+        -24.0,
+        2042.8,
+        128.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-09"
+}

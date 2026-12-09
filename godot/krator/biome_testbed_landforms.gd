@@ -62,6 +62,47 @@ static func _near_lb_landmark(sid: String, wx: float, wz: float) -> bool:
 	return false
 
 
+static func _near_tb_landmark(bid: String, sid: String, wx: float, wz: float) -> bool:
+	if bid == "loom-chasms":
+		if sid == "loom" and Vector2(wx - 982.0, wz - (-22.0)).length() < 36.0:
+			return true
+		if sid == "cradle" and Vector2(wx - (-725.0), wz - 720.0).length() < 110.0:
+			return true
+		if sid == "spindle-fan" and (Vector2(wx - (-56.0), wz - (-18.0)).length() < 86.0 or Vector2(wx - 94.0, wz - (-20.0)).length() < 28.0):
+			return true
+		if sid == "monocline" and (Vector2(wx - (-415.0), wz - (-110.0)).length() < 68.0 or Vector2(wx - (-328.0), wz - (-142.0)).length() < 24.0):
+			return true
+		if sid == "whiteloom" and (Vector2(wx - (-615.0), wz - (-575.0)).length() < 52.0 or Vector2(wx - (-695.0), wz - (-645.0)).length() < 56.0):
+			return true
+	elif bid == "siphon-pits":
+		if sid == "arete" and absf(wz) < 22.0:
+			return true
+		if sid == "pitfloor" and (Vector2(wx - 236.0, wz - (-192.0)).length() < 42.0 or Vector2(wx - 184.0, wz - (-152.0)).length() < 24.0):
+			return true
+		if sid == "terraces" and Vector2(wx - 185.0, wz - 115.0).length() < 115.0:
+			return true
+		if sid == "polynya" and Vector2(wx - 565.0, wz - (-48.0)).length() < 110.0:
+			return true
+		if sid == "scarp" and Vector2(wx - (-585.0), wz - (-185.0)).length() < 46.0:
+			return true
+		if sid == "gjar-siphon-hinge" and (Vector2(wx - (-96.0), wz - (-82.0)).length() < 64.0 or Vector2(wx - (-26.0), wz - 12.0).length() < 22.0):
+			return true
+	elif bid == "slabfields":
+		if sid == "foot" and (Vector2(wx - 138.0, wz - 438.0).length() < 28.0 or Vector2(wx - 196.0, wz - 505.0).length() < 30.0):
+			return true
+		if sid == "leaner" and Vector2(wx - (-952.0), wz - (-422.0)).length() < 46.0:
+			return true
+		if sid == "halves" and Vector2(wx - 335.0, wz - 435.0).length() < 56.0:
+			return true
+		if sid == "siphon-breach" and (Vector2(wx - (-152.0), wz - 32.0).length() < 92.0 or Vector2(wx - 10.0, wz - (-152.0)).length() < 64.0):
+			return true
+		if sid == "warp-head" and Vector2(wx - (-130.0), wz - 15.0).length() < 120.0:
+			return true
+		if sid == "relay-corridor" and (Vector2(wx - (-84.0), wz - 28.0).length() < 95.0 or Vector2(wx - 28.0, wz - (-72.0)).length() < 26.0):
+			return true
+	return false
+
+
 func rebuild_for_station(center_pos: Vector3) -> void:
 	_clear_all()
 	if sampler == null:
@@ -78,6 +119,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_mvg := (bid in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
 	var is_gv := (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
 	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
+	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0")
 	var ov_vein_mode := 0.0
 	if is_ov:
 		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0
@@ -133,6 +175,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_lb and _near_lb_landmark(sid, wx, wz):
 				continue
+			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
+				continue
 			if is_gv and ((sid == "deep" and dist < 95.0) or (sid == "strand" and dist < 68.0)):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
@@ -167,7 +211,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				p_out = (0.05 + 0.30 * sl) * smoothstep(0.50, 0.84, ridge_n)
 				if dist > 250.0 and ridge_n < 0.56:
 					continue
-			elif is_mvg or is_gv or is_lb:
+			elif is_mvg or is_gv or is_lb or is_tb:
 				# Prevent tall tombstone/wedding-cake pillars on flat lava shields, crater floors, outwash plains & meadows!
 				if sl < 0.14 and ridge_n < 0.70:
 					continue
@@ -208,8 +252,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2267) < 0.62 else ("basalt_column" if SamplerScript.hash01(i, j, 2269) < 0.45 else "breccia_crag")
 				else: # godthrone
 					key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2267) < 0.60 else ("breccia_crag" if sid == "rim" or SamplerScript.hash01(i, j, 2269) < 0.55 else "basalt_column")
-			elif is_gv or is_lb:
-				key = "mesa_rib" if sl < 0.30 or SamplerScript.hash01(i, j, 2267) < 0.68 else ("basalt_column" if (is_lb and SamplerScript.hash01(i, j, 2269) < 0.45) else "breccia_crag")
+			elif is_gv or is_lb or is_tb:
+				key = "mesa_rib" if sl < 0.30 or SamplerScript.hash01(i, j, 2267) < 0.68 else ("basalt_column" if ((is_lb or is_tb) and SamplerScript.hash01(i, j, 2269) < 0.55) else "breccia_crag")
 			elif bid == "riftrim" and sid in ["barrens", "pass"]:
 				key = "mesa_rib"
 			# Keep tall pointed spires on ridge crests, shoulders & valley benches; steep gorge walls take horizontal strata ledges
@@ -267,6 +311,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
 				continue
 			if is_lb and _near_lb_landmark(sid, wx, wz):
+				continue
+			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
 				continue
 			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
 			var wh_c: float = float(sampler.call("water_h", wx, wz))
@@ -334,6 +380,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
 				continue
 			if is_lb and _near_lb_landmark(sid, wx, wz):
+				continue
+			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))
@@ -459,6 +507,16 @@ static func _pick_outcrop_key(bid: String, lkind: String, r: float) -> String:
 		return "mesa_rib" if r < 0.62 else ("basalt_column" if r < 0.84 else "breccia_crag")
 	if bid == "galvanic":
 		return "mesa_rib" if r < 0.68 else "breccia_crag"
+	if bid == "loom-chasms":
+		if lkind == "evaporite":
+			return "sinter_bench" if r < 0.72 else "mesa_rib"
+		return "basalt_column" if r < 0.62 else "mesa_rib"
+	if bid == "siphon-pits":
+		if lkind == "hydrothermal":
+			return "sinter_bench" if r < 0.46 else ("basalt_column" if r < 0.80 else "mesa_rib")
+		return "basalt_column" if r < 0.58 else "breccia_crag"
+	if bid == "slabfields":
+		return "mesa_rib" if r < 0.58 else ("basalt_column" if r < 0.82 else "breccia_crag")
 	if bid == "opalvalley":
 		if lkind == "hydrothermal":
 			return "sinter_bench" if r < 0.54 else ("basalt_column" if r < 0.80 else "mesa_rib")
@@ -540,6 +598,24 @@ static func _rock_color_srgb(bid: String, lkind: String, key: String, gcol_srgb:
 		elif r < 0.80:
 			return Color(0.23, 0.21, 0.20, 1.0)
 		return Color(0.56, 0.35, 0.14, 1.0).lerp(gcol_srgb, 0.22)
+	if bid == "loom-chasms":
+		if lkind == "evaporite":
+			return Color(0.90, 0.87, 0.80, 1.0).lerp(gcol_srgb, 0.22) # Lake Nim halite crust
+		if r < 0.72:
+			return Color(0.22 + 0.07 * r, 0.22 + 0.06 * r, 0.25 + 0.06 * r, 1.0) # flood-basalt entablature/colonnade
+		return Color(0.50, 0.24, 0.17, 1.0).lerp(gcol_srgb, 0.20) # brick-red baked bole horizon
+	if bid == "siphon-pits":
+		if r < 0.54:
+			return Color(0.23 + 0.06 * r, 0.23 + 0.06 * r, 0.26 + 0.06 * r, 1.0) # maar flood-basalt
+		elif r < 0.84:
+			return Color(0.68, 0.64, 0.56, 1.0).lerp(gcol_srgb, 0.24) # pale base-surge ash-tuff
+		return Color(0.78, 0.64, 0.36, 1.0).lerp(gcol_srgb, 0.22)     # sulfur-wax geyserite sinter
+	if bid == "slabfields":
+		if r < 0.62:
+			return Color(0.24 + 0.07 * r, 0.24 + 0.06 * r, 0.27 + 0.06 * r, 1.0) # tilted flood-basalt slab clast
+		elif r < 0.84:
+			return Color(0.48, 0.24, 0.18, 1.0).lerp(gcol_srgb, 0.22) # red bole slide-plane clast
+		return Color(0.64, 0.50, 0.34, 1.0).lerp(gcol_srgb, 0.22)     # fresh ochre collapse-scar breccia
 	if key == "gills_pipe":
 		if bid in ["godthrone", "throne"]:
 			return Color(0.84, 0.78, 0.38, 1.0) # sulphur fumarole chimney
