@@ -88,6 +88,9 @@ const OF_IX=(function(){const S={lots:[],types:{},nTypes:0,built:0,clones:0,noSh
  const T0=()=>KTAGS.page||(KTAGS.page=KTAGS.create({build:'opal-ford'}));
  S.place=function(L){const ty=S.types[L.tk],T=ty&&ty.T;if(!T)return;const p=L.p,y=ofD(p.o.y,0),g=T.G.clone();
   g.name='interior:'+L.id;g.position.set(p.x,y,p.z);g.rotation.y=p.ry;scene.add(g);L.G=g;S.clones++;
+  /* the kit's block cut at every door the plan makes (89q5s qnIxCut, as the Azure Dream's 90ai): without it every street door
+     met the solid block 0.47 m out and no room was reached (as-built, 2026-12-08) */
+  if(typeof qnIxCut==='function')try{L.cut=qnIxCut(T,g);}catch(e){S.fails.push(p.key+' cut: '+(e&&e.message||e));}
   if(S.walk){const D=L.D,on=D?D.blocks.map(b=>!b.off):[];if(D)S.walk.setBlock(D.blocks,false);   /* the flight's climb test walks through the doorway */
    const a=D?[D.at[0]+Math.sin(D.yaw)*1.2,D.at[2]+Math.cos(D.yaw)*1.2]:[p.x,p.z];
    const ga=S.walk.floorBelow(a[0],a[1],L.pose.y+T.plan.levels[0].y,.1);

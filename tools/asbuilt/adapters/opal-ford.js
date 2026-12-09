@@ -8,4 +8,7 @@
 window.ASBUILT_XA={name:'Ōpal-Phōrḍ (the Iridescent Order\'s house)',
  trigger:()=>{if(typeof OF_IX!=='undefined'){Object.values(OF_IX.types).forEach(t=>OF_IX.buildType(t));OF_IX.lots.forEach(L=>{if(!L.G)OF_IX.place(L);});}},
  lots:()=>typeof OF_IX==='undefined'?[]:OF_IX.lots.filter(L=>L.G&&OF_IX.types[L.tk]&&OF_IX.types[L.tk].T).map(L=>({unit:L.id,key:L.p.key,plan:OF_IX.types[L.tk].T.plan,G:L.G})),
- unitName:u=>u};
+ unitName:u=>u,
+ // the town's walls stand in Xanadu's chunk groups (chunk:order:4, :5) and are hidden until the camera comes near them:
+ // read them hidden or not (the first run, 2026-12-08, indexed the ground alone and called every room floorless)
+ indexHidden:true};

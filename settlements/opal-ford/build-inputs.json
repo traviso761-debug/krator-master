@@ -366,7 +366,7 @@
     "settlements/opal-ford/targets/town/89zp-of-site.js": "0443746c8dc9629c5e1f42ef9b3713f3e3e42ca165fc84c9fd4af1e89f566f0c",
     "settlements/opal-ford/targets/town/90q-of-world.js": "9e821928c46de7d19ae2e4e4ce13693cb7ffee47fc4ba3d7eedc398b3634cb1e",
     "settlements/opal-ford/targets/town/90r-of-build.js": "6997c665cfa078011c540abb4503cc1084b9a3920b4388fc0033c81848d0c4ec",
-    "settlements/opal-ford/targets/town/90s-of-interiors.js": "04628b17d1a474e47bb1663dea79e9536194dcef9ab00647437f490c3633396e",
+    "settlements/opal-ford/targets/town/90s-of-interiors.js": "ab1fd24f268bd05a32434f8a630af532116c1c8ebc32d6521b5f2764977dae7a",
     "settlements/opal-ford/targets/town/90w-of-river.js": "edca881e8d34b40f7a6a9304ccfc4bd370086433d34e06bd006fc99e85792411",
     "settlements/opal-ford/targets/town/91z-views.js": "8de950e87bba2e14253e2645351957825a5f7d5a30451cc54df7d96f24c53c5b",
     "settlements/xanadu/PORT.md": "fd2c866e1279d435144a7ff701e1d6b4cefb8f8610002adddcefced4f2f48dee",
@@ -561,6 +561,7 @@
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644",
     "tools/textures/page_pack.py": "9b2c9bb314c01713546f8c42ace5ee1de64111255082d084d5d300a415f25fc8"
    },
    "listings": {
@@ -589,8 +590,8 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/opal-ford/build-manifest-town.json": "bdc020aac8b77a47f166840abba9358ca77caa87f21548ce3f19c122f505d71a",
-    "settlements/opal-ford/dist/opal-ford.html": "55ba8a288e2bd89e722c6c516ad429aa37f388fb5daf33f4538c77dd9a4671a6",
+    "settlements/opal-ford/build-manifest-town.json": "48ebfa4c6af7e12d11ee26964364fa7d84e9c06e1aa920a0ea62338177fa5925",
+    "settlements/opal-ford/dist/opal-ford.html": "6401ed8e6cda01a3740124c3ce35b2cef5e3bc3bd4bd02ce36871021cb289b59",
     "settlements/opal-ford/dist/opal-ford.tex.catalog-furniture.js": "cf94e9ebedd6010421c73a33aab5cc0a42a84bbb92d1272712ce35ceca69d326",
     "settlements/opal-ford/dist/opal-ford.tex.qiblai.js": "75740524e477e300d29de12071aed53910abd62c0ee64c66e2d7511bd3b2b37a",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-2.js": "b66160901a3e204221d7083d32f8232301b51ae8eaf182fd2d13874814289b65",
@@ -598,8 +599,8 @@
     "settlements/opal-ford/dist/opal-ford.tex.xanadu.js": "1d91d2d4f3ea891454644ce04ef035d88ad782a26899d867cc3ef4755ba86e8f"
    },
    "outputs_raw": {
-    "settlements/opal-ford/build-manifest-town.json": "bdc020aac8b77a47f166840abba9358ca77caa87f21548ce3f19c122f505d71a",
-    "settlements/opal-ford/dist/opal-ford.html": "55ba8a288e2bd89e722c6c516ad429aa37f388fb5daf33f4538c77dd9a4671a6",
+    "settlements/opal-ford/build-manifest-town.json": "48ebfa4c6af7e12d11ee26964364fa7d84e9c06e1aa920a0ea62338177fa5925",
+    "settlements/opal-ford/dist/opal-ford.html": "6401ed8e6cda01a3740124c3ce35b2cef5e3bc3bd4bd02ce36871021cb289b59",
     "settlements/opal-ford/dist/opal-ford.tex.catalog-furniture.js": "cf94e9ebedd6010421c73a33aab5cc0a42a84bbb92d1272712ce35ceca69d326",
     "settlements/opal-ford/dist/opal-ford.tex.qiblai.js": "75740524e477e300d29de12071aed53910abd62c0ee64c66e2d7511bd3b2b37a",
     "settlements/opal-ford/dist/opal-ford.tex.xanadu-2.js": "b66160901a3e204221d7083d32f8232301b51ae8eaf182fd2d13874814289b65",
