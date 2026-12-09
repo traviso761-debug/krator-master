@@ -12,6 +12,14 @@ so there are fewer storeys.
 | The ruin and the Dome today, without the clergy's levels or the town | `kits/ancients/dist/theodiga-today.html?thworld=1` (`TH_WORLD` in `targets/theodiga-today/89z-rows.js`; `77-dam.js` and `8zz1-th-arc-host.js` skip their parts), exported to `godot/data/theodiga/dam` (below) | `godot/xanadu/xa_dam.gd` at `DAM_S` |
 | The clergy's levels: floors, partitions, shell, roofs, stairs | `bake_arc.py` → `godot/data/theodiga/theodiga-arc.json` | `godot/xanadu/xa_theodiga.gd`, beside the ruin, at scale 1 |
 | Their furniture (6,673 pieces, 164 kinds) | the same bake (`AI.furnishPlan`, culture xanadu) | `XaFurnish.draw` with its own subset pack `godot/data/theodiga/props` |
+| The ground over the east bench, in the dam frame (4 m, int16 dm) | `godot/tools/theodiga_town_ground.gd` → `godot/data/theodiga/town-ground.json/.bin` | read by the bake and the drawer |
+| Today's town (405 lots, 3,673 people) on the east bench | `lay_town.js` → `godot/data/theodiga/town-laid.json` (`src/40-th-town.js` unchanged, set down at (1140, 40) turned −30°) | `godot/xanadu/xa_theodiga_town.gd` (on `esper/es_town.gd`: the scrap Xanadu set and Qiblai through `KratorMultikitCity`), mounted by `xa_theodiga_mount.gd` |
+
+**The town.** The page's `TH_TOWN.make` runs in its own frame on the bench's ground, fed through a rigid placement, so the
+page's design (the kora, the quarters, the farms beyond it) is kept whole and every lot stands on the drawn ground. The
+placement was chosen by `lay_town.js --search-census`, by the census the laid town keeps (a land-only score lost the
+salvagers to a gully). The mount reads `mount_r` and `drop_r` from the town table's entry and builds the town on a worker,
+adding it whole; a shot job with `"dam_frame": true` (eye and at in this frame) builds it at once.
 
 **One plan.** `theodiga_blueprint.py --export --scale 0.7` writes `world/43-th-arc-program-s0.7.js` from the same
 `arc_units()` the page uses (`--export` alone still writes `src/43-th-arc-program.js` byte for byte). Every extent is
@@ -36,6 +44,12 @@ python settlements/theodiga/theodiga_blueprint.py --export --scale 0.7
 python settlements/theodiga/world/bake_arc.py
 ```
 ```powershell
+& $godot --headless --path godot --script res://tools/theodiga_town_ground.gd '--' --drawn --no-flora --no-grass --no-life
+```
+```powershell
+node settlements/theodiga/world/lay_town.js
+```
+```powershell
 python tools/vehicles_pack.py --export-glb catalog-props --variants 4 --out godot/data/theodiga/props --only <the bake's keys, comma-separated>
 ```
 ```powershell
@@ -44,10 +58,12 @@ $env:KRATOR_GL='gpu'; python tools/harness.py lock --lane rtx '--' python tools/
 
 Tests: `node settlements/theodiga/world/test-th-arc-world.js` (the plan at 0.7 and the bake), Godot
 `res://tests/xa_theodiga_test.gd` (drawn, furnished, walked: doors, ways out, walls, stairs) and
-`res://tests/xanadu_dam_test.gd` (the ruin on the ground).
+`res://tests/xanadu_dam_test.gd` (the ruin on the ground, the levels in it, the town's ground and mount; run it with
+`'--' --drawn --no-flora --no-grass --no-life`); the town: `node settlements/theodiga/world/test-th-town-world.js` (the laid
+records) and `res://tests/xa_theodiga_town_test.gd` (drawn from the kits, seated, collided, walked).
 
 ## Not done yet
 
-- The town re-laid on the east bench and the terrace (waits on xs01's terrace cut), the descent, and the mount from the
-  town table (the old seat `s4zvgepuru` is now under the reservoir).
+- The crest terrace (waits on xs01's cut), the descent from the bench, the salvage yards and silt fields on the gorge
+  floor, and the table entry's seat (`../KNOWN_ISSUES.md`, "The Godot port").
 - The gallery's six units without a core have no stair: they are reached by their own doors at each level.

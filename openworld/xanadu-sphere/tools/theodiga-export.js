@@ -1,7 +1,8 @@
 /* Theodiga's ruined dam as a piece of the Xanadu sphere (the owner, 2026-12-08: "a formerly functional dam now broken with
    water pouring through, ... visible from qiblai"; placed at scale-model edit 52's axis in the Alph's gorge by
    godot/xanadu/xa_dam.gd). Injected into kits/ancients' theodiga page by tools/harness.py export, after core/export 07, 09, 10:
-     python tools/harness.py export kits/ancients/dist/theodiga.html --out godot/data/theodiga-dam --box=330,-760,1970,660
+     python tools/harness.py export kits/ancients/dist/theodiga-today.html --query ?thworld=1 --out godot/data/theodiga/dam --box=330,-760,1970,660
+     (the real port, settlements/theodiga/world/README.md; the plain theodiga page was the stand-in, godot/data/theodiga-dam, retired)
        --sections items,buckets,materials,textures,water --inject core/export/10-core-export-scene.js
        --inject openworld/xanadu-sphere/tools/theodiga-export.js
        --before "(async()=>{await new Promise(r=>setTimeout(r,3000));return window._thExport;})()"

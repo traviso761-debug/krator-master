@@ -44,6 +44,8 @@ func _initialize() -> void:
 
 func _process(_dt: float) -> bool:
 	frame += 1
+	if _tm != null:
+		return _town_poll()
 	if frame != 12:
 		return false
 	var region: RefCounted = scene.get("region")
@@ -402,6 +404,80 @@ func _process(_dt: float) -> bool:
 						lv_under_neg += 1
 		ok("the levels' floors stand over the cut ground (inside the floor's edge)", n_s > 200 and lv_under == 0, "%d of %d under" % [lv_under, n_s])
 		ok("  negative: dropped 290 m (past the foot) they are under it", lv_under_neg > n_s / 4, "%d of %d" % [lv_under_neg, n_s])
+	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
+	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
+	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it
+	var M: RefCounted = W.get_meta("town_mount", null)
+	ok("the town's mount is set up in the dam frame, with the table's radii", M != null and float(M.get("mount_r")) >= 2000.0
+		and float(M.get("drop_r")) > float(M.get("mount_r")), "" if M == null else "mount_r %.0f, drop_r %.0f" % [M.get("mount_r"), M.get("drop_r")])
+	if M != null:
+		var TG = (load("res://xanadu/xa_theodiga_town.gd") as GDScript).new()
+		ok("the town's records and ground load", TG.load_data())
+		var th: Node3D = M.get("holder")
+		var gerr := 0.0
+		var gerr_neg := 0.0
+		var ng := 0
+		for L_v: Variant in (TG.laid["lots"] as Array):
+			var L: Dictionary = L_v
+			var lp := Vector3(float(L["x"]), float(TG.ground.height_at(float(L["x"]), float(L["z"]))), float(L["z"]))
+			var gp := groot.global_transform.affine_inverse() * th.global_transform * lp
+			var gh := float(region.call("height_at", gp.x, gp.z))
+			gerr = maxf(gerr, absf(gp.y - gh))
+			var gp2 := groot.global_transform.affine_inverse() * th.global_transform * (lp + Vector3(25.0, 0.0, 0.0))
+			gerr_neg = maxf(gerr_neg, absf(gp.y - float(region.call("height_at", gp2.x, gp2.z))))
+			ng += 1
+		ok("the town's ground is the drawn ground under every lot (within 0.5 m)", ng == 405 and gerr < 0.5, "%d lots, worst %.2f m" % [ng, gerr])
+		ok("  negative: read 25 m off, it is not", gerr_neg > 2.0, "%.1f m" % gerr_neg)
+		var tc: Vector3 = M.get("centre")
+		# the camera starts at the dam (inside mount_r): a build may be under way; the frames run on while it is dropped (the
+		# worker's loads need the main thread: a test that holds it waiting deadlocks), then _town_poll checks the radii
+		_tm = M
+		M.set("auto", false)
+		_tfar = th.global_transform * (tc + Vector3(float(M.get("mount_r")) + 500.0, 0.0, 0.0))
+		_tnear = th.global_transform * (tc + Vector3(0.0, 40.0, 0.0))
+		_tgone = th.global_transform * (tc + Vector3(float(M.get("drop_r")) + 500.0, 0.0, 0.0))
+		_tt0 = Time.get_ticks_msec()
+		return false
+	print("%d passed, %d failed" % [passes, fails])
+	quit(0 if fails == 0 else 1)
+	return true
+
+
+var _tm: RefCounted = null
+var _tnear := Vector3.ZERO
+var _tgone := Vector3.ZERO
+var _tfar := Vector3.ZERO
+var _tphase := 0
+var _tdrops0 := 0
+var _tt0 := 0
+var _tstarted := false
+
+
+func _town_poll() -> bool:
+	if _tphase == 0:
+		# drop whatever the camera's approach built
+		_tm.call("update", _tgone)
+		if (int(_tm.get("_task")) >= 0 or _tm.get("node") != null) and Time.get_ticks_msec() - _tt0 < 600000:
+			return false
+		_tdrops0 = int((_tm.get("stats") as Dictionary)["dropped"])
+		_tm.call("update", _tfar)
+		ok("past mount_r the town is not built", _tm.get("node") == null and int(_tm.get("_task")) < 0)
+		_tt0 = Time.get_ticks_msec()
+		_tm.call("update", _tnear)
+		_tstarted = int(_tm.get("_task")) >= 0
+		_tphase = 1
+		return false
+	_tm.call("update", _tnear)
+	var tn: Node3D = _tm.get("node")
+	if tn == null and int((_tm.get("stats") as Dictionary).get("failed", 0)) == 0 and Time.get_ticks_msec() - _tt0 < 600000:
+		return false
+	var ts: Dictionary = (_tm.get("stats") as Dictionary).get("town", {})
+	var th: Node3D = _tm.get("holder")
+	ok("within mount_r it is built on a worker and added whole: every lot from its kit, its colliders and streets", _tstarted and tn != null
+		and tn.is_inside_tree() and tn.get_parent() == th and int(ts.get("kit_lots", 0)) == 405 and int(ts.get("colliders", 0)) >= 405,
+		"%d ms, failed %d, %s" % [Time.get_ticks_msec() - _tt0, int((_tm.get("stats") as Dictionary).get("failed", 0)), str(ts).substr(0, 200)])
+	_tm.call("update", _tgone)
+	ok("  negative: past drop_r it is dropped", _tm.get("node") == null and int((_tm.get("stats") as Dictionary)["dropped"]) == _tdrops0 + 1)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

@@ -51,6 +51,27 @@ town), merged families, its own terrain mesh, flora, life, interiors. There are 
 7. **Serving**: the Artifact service serves no binary type (publish tiles as base64 text parts under 16 MB), and a
    gallery frame may block fetch altogether: test for the tiles before laying out the land and run without them.
 
+## Setting a page's town down on the real ground (Theodiga, 2026-12-08)
+
+When the page's town was planned on the page's own ground and the world's ground differs, place the page's plan; do not plan again.
+
+1. **Sample the world's ground in the town's frame first** (`godot/tools/theodiga_town_ground.gd`: the region's `height_at`, with
+   every cut made, written as an int16 grid). The bake and the Godot drawer both read this one ground, so every seat agrees
+   with the drawn ground (Theodiga: within 0.05 m on 405 lots).
+2. **Run the page's town maker unchanged, fed that ground through a rigid placement** (`settlements/theodiga/world/lay_town.js`:
+   centre, turn). Choose the placement by search, scored by the census the laid town keeps rather than by bare land:
+   the land-only score put a gully through the salvagers' quarter and lost about 500 people. Accept a placement when
+   every quarter is within 35% of the page's people, and record why the total falls short.
+3. **Test the laid records with negatives** (`test-th-town-world.js`): no overlaps, none on a street, buildable ground under
+   every box, the census by quarter, a rerun to the same bytes. Test the seat as "between the lowest and highest ground
+   under the box", not "the ground at the centre": core/city seats a lot on its low corner, so a centre test fails most
+   lots on a slope for no fault.
+4. **Mount from the town table on a worker** (`godot/xanadu/xa_theodiga_mount.gd`): built out of the tree, added whole
+   within the entry's `mount_r`, dropped past `drop_r`. A shot jumps the build onto the main thread.
+
+**Where else this applies**: every page town the sphere's sessions port (Qiblai, Gihon, the lake towns), and any town
+whose site moved from where its page placed it.
+
 ## three.js r128: per-instance colour is not in the program cache key
 
 An InstancedMesh WITHOUT `instanceColor` can be given a program compiled for one WITH it (same material settings) and
