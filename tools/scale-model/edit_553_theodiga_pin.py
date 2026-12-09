@@ -17,8 +17,8 @@ THE TARGET, drawn: AXIS + 1140 * (0.94, -0.33) + 40 * (0.33, 0.94), the dam fram
 with the river's bearing (0.33, 0.94) as xa_dam.gd gives it: -230042, -63642.
 
 THE SEAT. The table seats a town on the X1 bake's real ground at its pin (1,658 m here); the drawn bake's ground at the drawn
-point is about -124 m (version c: real = -520 + (drawn + 520) x sqrt(30)); the port session's -151 is Godot's graded bench
-(its town-ground bake of xs01's ground with the dam's cut), so it is reported, not written.
+point is about -124 m (version c: real = -520 + (drawn + 520) x sqrt(30)); the port session's town-ground bake reads
+-122.6 there. The brief's -151 was the mean of the lots' seats, not the ground at the centre; a drawn height is never written.
 
 Writes tools/scale-model/model/src/60-settlements.js (every copy of the record, and SETT_MOVED '5.1e53' for a browser
 holding a saved list) and edit_553_theodiga_pin.report.json. No raster changes, so no model key: test_smodel section 44 is
@@ -129,7 +129,7 @@ def main():
            'drawn_from_axis_m': round(math.hypot(TARGET[0] - AXIS[0], TARGET[1] - AXIS[1]), 1),
            'table_frame_xz': [round((px - 960.0) * 2000.0, 1), round((py - 1540.0) * 2000.0, 1)],
            'model_ground_m': real_g, 'drawn_ground_m': drawn_ground(*TARGET),
-           'drawn_ground_note': 'xs01\'s drawn bake, raw; the port session\'s -151 is Godot\'s graded bench',
+           'drawn_ground_note': 'xs01\'s drawn bake, raw; the port session\'s town-ground bake reads -122.6 (its -151 was the lots\' mean seat)',
            'copies': n}
     print(json.dumps(rep, ensure_ascii=False, indent=1))
     if dry:

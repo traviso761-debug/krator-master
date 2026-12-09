@@ -33,6 +33,6 @@
  ],
  "model_ground_m": 1661.0,
  "drawn_ground_m": -123.9,
- "drawn_ground_note": "xs01's drawn bake, raw; the port session's -151 is Godot's graded bench",
+ "drawn_ground_note": "xs01's drawn bake, raw; the port session's town-ground bake reads -122.6 (its -151 was the lots' mean seat)",
  "copies": 2
 }

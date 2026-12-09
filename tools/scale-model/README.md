@@ -2110,8 +2110,10 @@ dam frame). `edit_553_theodiga_pin.py`:
 - The pin is on dry land at 1,661 m, inside the Sultanate. Both copies of the record in `60-settlements.js` (defSetts and
   the 5.1e14 entry) take the new px, and SETT_MOVED gets `'5.1e53'`.
 - **The seat**: the town table seats it on the X1 bake's real ground, **1,658.6 m**. The drawn bake reads about -124 m at the
-  drawn point (version c's transform of the same ground). The port session's -151 m is Godot's graded bench (its
-  town-ground bake with the dam's cut); it is reported, not written.
+  drawn point (version c's transform of the same ground). The port session's town-ground bake (the drawn region's
+  `height_at`, dam placed and cut) reads -122.6 there, so the two agree. The brief's -151 m was the mean of the lots'
+  seats (the town spans about 86 m of height), not the ground at the centre (the port session, 2026-12-08). A drawn
+  height never goes in `seat_m`.
 - `bake_town_table.py` re-baked: `towns.json` carries Theodiga at x -65908, z -2376 and `scale_model` 5.1e53. The old pin is in
   `STALE`. The re-bake also took xs01's newer X1 seats for Qiblai (-1,869.67, was -1,868.39) and the old Theodiga.
 - test_smodel section 44 is gated on SETT_MOVED's key. It checks the pin (dry, in the Sultanate, the old px gone), the drawn
