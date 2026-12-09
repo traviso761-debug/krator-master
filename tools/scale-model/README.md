@@ -2109,6 +2109,39 @@ gorge's meander spurs hid the dam from Qiblai's lookout by 184 m drawn (to the c
   - `openworld/xanadu-oidong-highrift` (its box 746-1636 x 1384-1714 holds the gorge) is re-cut with this edit;
   - Theodiga's and Qiblai's plans (`settlements/theodiga/PLAN.md`: the town on the east rim; Qiblai's lookout and the falls).
 
+## 5.1 edit 53 (2026-12-08, records only, key 5.1e53): Theodiga's pin on the east bench above its dam
+
+The owner chose site A+ for Theodiga's modern town: the east bench above the broken dam edit 52 seated, about 320 m drawn over
+the crest. The Theodiga port session laid the town there (`settlements/theodiga/world/lay_town.js` PLACE: x 1140, z 40 in the
+dam frame). `edit_553_theodiga_pin.py`:
+- **The target, drawn**: `xa_dam.gd`'s AXIS_SPHERE (-231127,-63303) + 1140 across the river (east) + 40 down it, on the
+  river's bearing (0.33, 0.94): **-230042,-63642**. `drawn_to_px` gives **927.046,1538.812** (was 908,1535); it draws back
+  within 0.04 m. The pin is 1.14 km drawn from the axis; the move is 1.35 km drawn (19.4 px, 39 km, on the model).
+- The pin is on dry land at 1,661 m, inside the Sultanate. Both copies of the record in `60-settlements.js` (defSetts and
+  the 5.1e14 entry) take the new px, and SETT_MOVED gets `'5.1e53'`.
+- **The seat**: the town table seats it on the X1 bake's real ground, **1,658.6 m**. The drawn bake reads about -124 m at the
+  drawn point (version c's transform of the same ground). The port session's -151 m is Godot's graded bench (its
+  town-ground bake with the dam's cut); it is reported, not written.
+- `bake_town_table.py` re-baked: `towns.json` carries Theodiga at x -65908, z -2376 and `scale_model` 5.1e53. The old pin is in
+  `STALE`. The re-bake also took xs01's newer X1 seats for Qiblai (-1,869.67, was -1,868.39) and the old Theodiga.
+- test_smodel section 44 is gated on SETT_MOVED's key. It checks the pin (dry, in the Sultanate, the old px gone), the drawn
+  round trip (5 m) and the table's row, each with a negative.
+- Owed downstream: xs01's drawn bake (`index.json` "towns") still holds Theodiga's old drawn point (-231386,-63749) until
+  `bake_drawn_ground.py` runs again. `openworld/xanadu-oidong-highrift/data/region.json` holds the old pin until its next cut.
+
+**Lessons (edit 53).**
+- **Two frames, one name.** "The sphere's frame" is linear in px in `towns.json` and the X1 bake (`x = (px - 960) * 2000`).
+  It is xs01's drawn metres in the drawn bake, in `xa_dam.gd`'s AXIS_SPHERE and in a Godot `--drawn` scene. The brief's
+  "127 km under the reservoir" compared the table's real x with the drawn axis. On the drawn map the old pin stood 550 m from
+  the axis. Before acting on a distance, say which frame each number is in. Convert drawn to px with `E551.drawn_to_px`,
+  and px to drawn with world_map's `W.forward`.
+- **Seats follow the table's frame**: `seat_m` is real ground (an own bake, the X1 bake, or the model). A drawn height
+  (version c) never goes in it.
+- **A fresh worktree has no X1 or drawn bake** (both git-ignored). Without the X1 bake, `bake_town_table.py` falls back to the
+  2 km model seat for every X1-seated town, and the diff then touches eleven rows. Junction a sibling worktree's
+  `godot/data/xanadu-ground` and `xanadu-drawn` in read-only (`mklink /J`), and re-bake before the edit to see that
+  bake's own drift.
+
 ## Cutting a region out for the open world
 
 `extract_region.py <page.html> <regions> <settlements> "<region name>" <out dir>` reads the same page (no edit) and

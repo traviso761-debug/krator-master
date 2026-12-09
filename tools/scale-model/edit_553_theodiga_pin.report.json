@@ -1,0 +1,38 @@
+{
+ "edit": "5.1 edit 53: Theodiga's pin re-seated on the east bench above its dam (the owner's site A+, 2026-12-08)",
+ "date": "2026-12-08",
+ "key": "5.1e53",
+ "records_only": true,
+ "id": "s4zvgepuru",
+ "from_px": [
+  908,
+  1535
+ ],
+ "to_px": [
+  927.046,
+  1538.812
+ ],
+ "drawn_target": [
+  -230042,
+  -63642
+ ],
+ "drawn_back": [
+  -230041.97,
+  -63642.03
+ ],
+ "drawn_err_m": 0.042,
+ "drawn_old": [
+  -231386.1,
+  -63749.1
+ ],
+ "drawn_move_m": 1348.4,
+ "drawn_from_axis_m": 1136.7,
+ "table_frame_xz": [
+  -65908.0,
+  -2376.0
+ ],
+ "model_ground_m": 1661.0,
+ "drawn_ground_m": -123.9,
+ "drawn_ground_note": "xs01's drawn bake, raw; the port session's -151 is Godot's graded bench",
+ "copies": 2
+}
