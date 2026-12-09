@@ -462,6 +462,61 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(gs.get("fauna_total", 0)), emissive_cnt,
 			])
 
+	# 5h. Labyrinth ("Chaos Canyon & Mammoth-Steppe") stations (`gate`, `paddocks`, `mesas`, `pits`):
+	#     Verifies Hall of Heroes & Kimr Stepped Pueblo architecture, 5-stage browsed Mammoth-Steppe flora,
+	#     strict Giant Wild Melon (warm stations) vs Iridescent Pit Tarn (`pits` only) segregation,
+	#     megafauna wallows/boneyards/rubbing-rocks/Kimr skull totems, Pleistocene megafauna & Two-Snout vignettes,
+	#     and strictly 0 emissive materials / 0 emissive fog!
+	for lb_sid: String in ["gate", "paddocks", "mesas", "pits"]:
+		var ok_lb := bool(tb.call("load_station", "labyrinth", lb_sid))
+		var lb_p: Node3D = tb.get("lb_station_pass")
+		var ls: Dictionary = lb_p.get("last_stats") if lb_p != null else {}
+		var lstg: Dictionary = ls.get("stages", {})
+		var all5_lb := (
+			int(lstg.get("seedling", 0)) > 0
+			and int(lstg.get("sapling", 0)) > 0
+			and int(lstg.get("juvenile", 0)) > 0
+			and int(lstg.get("mature", 0)) > 0
+			and int(lstg.get("veteran", 0)) > 0
+		)
+		var arch_n := int(ls.get("host_arch_buckets", 0))
+		var arch_ok := (arch_n >= 15) if lb_sid == "gate" else ((arch_n >= 10) if lb_sid == "mesas" else true)
+		var melons := int(ls.get("wild_melon_patches", -1))
+		var tarn_ir := int(ls.get("pit_tarn_iridescent", -1))
+		var seg_ok := (melons == 0 and tarn_ir > 0) if lb_sid == "pits" else (melons > 0 and tarn_ir == 0)
+		var sign_ok := (
+			int(ls.get("wallows_built", 0)) > 0
+			and int(ls.get("boneyards_built", 0)) > 0
+			and int(ls.get("rubbing_rocks_built", 0)) > 0
+			and (int(ls.get("kimr_totems_built", 0)) > 0 if lb_sid in ["gate", "mesas"] else true)
+		)
+		var f_by_sp: Dictionary = ls.get("fauna_by_species", {})
+		var fauna_ok := (
+			int(ls.get("fauna_total", 0)) >= 12
+			and int(ls.get("fauna_species", 0)) >= 4
+			and (int(ls.get("two_snout_vignettes", 0)) >= 1 if lb_sid in ["gate", "paddocks"] else true)
+			and (int(f_by_sp.get("woolly-mammoth", 0)) >= 1 and int(f_by_sp.get("woolly-rhino", 0)) >= 1 if lb_sid == "pits" else int(f_by_sp.get("great-aurochs", 0)) >= 1 or lb_sid == "mesas")
+		)
+		var wr_lb: Node3D = tb.get("world_root")
+		var lb_emissive := _count_emissive_materials(wr_lb) + _count_emissive_materials(lb_p)
+		var sky_lb: Node3D = tb.get("sky")
+		var env_lb: Environment = sky_lb.get("env") if sky_lb != null else null
+		var lb_fog_ok := env_lb == null or env_lb.volumetric_fog_emission_energy == 0.0
+		ok("labyrinth/%s populates architecture, 5-stage browsed steppe flora, melon/tarn segregation, megafauna sign, Pleistocene fauna & 0 emissives" % lb_sid,
+			ok_lb
+			and arch_ok
+			and all5_lb
+			and seg_ok
+			and sign_ok
+			and fauna_ok
+			and lb_emissive == 0
+			and lb_fog_ok,
+			"arch=%d, stages=%s, melons=%d, tarn_ir=%d, wallows=%d, bones=%d, rub=%d, totems=%d, fauna=%d (%s), vignettes=%d, emissive=%d" % [
+				arch_n, str(lstg), melons, tarn_ir, int(ls.get("wallows_built", 0)), int(ls.get("boneyards_built", 0)),
+				int(ls.get("rubbing_rocks_built", 0)), int(ls.get("kimr_totems_built", 0)),
+				int(ls.get("fauna_total", 0)), str(f_by_sp), int(ls.get("two_snout_vignettes", 0)), lb_emissive,
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 21/21 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
@@ -491,7 +546,12 @@ static func _is_mat_emissive(m: Material) -> bool:
 			var eg: Variant = shm.get_shader_parameter("emissive_gain")
 			if eg != null and float(eg) > 0.001:
 				return true
-			if ee == null and eg == null and not shm.shader.resource_path.ends_with("bark.gdshader") and not shm.shader.resource_path.ends_with("foliage.gdshader"):
+			var rpath := shm.shader.resource_path
+			if rpath.contains("/water") and int(shm.get_shader_parameter("thermal_mode") if shm.get_shader_parameter("thermal_mode") != null else 0) == 0:
+				var gw: Variant = shm.get_shader_parameter("glow")
+				if gw == null or float(gw) <= 0.001:
+					return false
+			if ee == null and eg == null and not rpath.ends_with("bark.gdshader") and not rpath.ends_with("foliage.gdshader"):
 				return true
 	return false
 

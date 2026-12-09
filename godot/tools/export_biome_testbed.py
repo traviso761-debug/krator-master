@@ -865,52 +865,72 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         "name": "Labyrinth",
         "source": "biomes/labyrinth",
         "default_station": "gate",
-        "region_note": "Flood-carved basalt maze of sunken river canyons, mesa caprocks, reed-choked paddocks, and breached ancient pits.",
-        "sky_preset": {"turbidity": 3.2, "mie": 0.013, "hour": 15.0, "fog_density": 0.00022, "grass_tint": [0.50, 0.54, 0.30]},
+        "region_note": "Jökulhlaup chaos maze of 2-4 km diamond grabens, tilted basalt-capped mesas, Ice Age mammoth-steppe parkland, the ruined Hall of Heroes arcology, Kimr knob-pueblos, and cold pit-chain tarns.",
+        "sky_preset": {"turbidity": 2.65, "mie": 0.0085, "hour": 15.1, "fog_density": 0.00011, "grass_tint": [0.46, 0.52, 0.28]},
         "stations": [
             {
                 "id": "gate",
-                "name": "Labyrinth Gate & Sunken Channels",
+                "name": "Labyrinth Gate & Hall of Heroes Arcology",
                 "page": "biomes/labyrinth/dist/labyrinth.html",
-                "summary": "Braided sunken canyon channels threading stepped basalt coulees and drought-hardy acacia margins.",
+                "summary": "Ruined Paolo Soleri hexagonal Hall of Heroes necropolis in its 900x650 m Gowd Warra reflecting pond, five bridged carved rock stacks, skull-pole funeral causeways, and browsed birch-larch parkland.",
                 "stand_mode": "open",
-                "tree_guild": "acacia",
-                "grass_density": 0.44,
-                "understory_density": 0.58,
+                "tree_guild": "broadleaf",
+                "grass_density": 0.64,
+                "understory_density": 0.68,
                 "landform": "basalt",
+                "outcrop_density": 0.35,
+                "host_export": "all",
+                "box_center": [0, -80],
+                "box_half": 580,
+                "target_hint": [-200, 360],
             },
             {
                 "id": "mesas",
-                "name": "Butte Mesas & Caprock Tiers",
+                "name": "Butte Mesas, Chaos Knobs & Kimr Pueblo",
                 "page": "biomes/labyrinth/dist/labyrinth-mesas.html",
-                "summary": "Towering flat-topped basalt caprock mesas isolated by dry anastomosing gravel chutes.",
+                "summary": "Dry BSk feather-grass and wormwood chaos floor beneath 4 km flood-basalt mesa walls, featuring the Kimr stepped knob-pueblo with horn-capped ladders, glyptodont-shell kiva, and mammoth-bone pen.",
                 "stand_mode": "sparse_margin",
-                "tree_guild": "acacia",
-                "grass_density": 0.28,
-                "understory_density": 0.46,
+                "tree_guild": "conifer",
+                "grass_density": 0.42,
+                "understory_density": 0.52,
                 "landform": "mesa",
+                "outcrop_density": 0.45,
+                "host_export": "all",
+                "box_center": [-680, 250],
+                "box_half": 300,
+                "target_hint": [-636, 286],
             },
             {
                 "id": "paddocks",
-                "name": "Reed-Choked Canyon Paddocks",
+                "name": "Diamond Graben Lake & Mammoth-Steppe Paddocks",
                 "page": "biomes/labyrinth/dist/labyrinth-paddocks.html",
-                "summary": "Enclosed alluvial flood-basins trapped between shear canyon walls, wet reeds, and gallery trees.",
+                "summary": "Sheltered 1,820 m diamond graben lake shore and ravine beck lined with browse-trimmed gallery poplars and willows, tall mammoth-steppe sward, wild melon vines, and 3.2 km benched bastion walls.",
                 "stand_mode": "open",
                 "tree_guild": "broadleaf",
-                "grass_density": 0.68,
-                "understory_density": 0.76,
+                "grass_density": 0.82,
+                "understory_density": 0.78,
                 "landform": "basalt",
+                "outcrop_density": 0.40,
+                "host_export": "all",
+                "box_center": [340, 20],
+                "box_half": 300,
+                "target_hint": [280, 110],
             },
             {
                 "id": "pits",
-                "name": "Breached Sink Pits & Karst Scars",
+                "name": "Breached Pit Chain & Iridescent Cold Tarn",
                 "page": "biomes/labyrinth/dist/labyrinth-pits.html",
-                "summary": "Deep collapsed dissolution and flood-pluck pits ringed by broken rimrock and sparse pioneer scrub.",
+                "summary": "Cold 2,920 m western collapse-pit chain under the glaciated dome wall, holding a three-stepped crater tarn of native iridescent lily pads and glass reeds ringed by Siberian larch and dwarf scrub.",
                 "stand_mode": "sparse_margin",
                 "tree_guild": "subalpine_gnarled",
-                "grass_density": 0.18,
-                "understory_density": 0.36,
+                "grass_density": 0.34,
+                "understory_density": 0.54,
                 "landform": "karst",
+                "outcrop_density": 0.50,
+                "host_export": "all",
+                "box_center": [-1660, -1000],
+                "box_half": 300,
+                "target_hint": [-1510, -810],
             },
         ],
     },
@@ -1362,7 +1382,7 @@ BIOME_CATALOG: list[dict[str, Any]] = [
 ]
 
 
-INSPECT_PAGE_JS = r"""(hint) => {
+INSPECT_PAGE_JS = r"""(arg) => {
   const T = window.THREE;
   const scenes = (window.__kstage && window.__kstage.last && window.__kstage.last.scenes)
     ? window.__kstage.last.scenes
@@ -1494,7 +1514,10 @@ INSPECT_PAGE_JS = r"""(hint) => {
     };
   });
 
-  const half = 240;
+  const argObj = (arg && !Array.isArray(arg) && typeof arg === 'object') ? arg : { hint: arg };
+  const hint = argObj.hint || null;
+  const boxCenter = (Array.isArray(argObj.boxCenter) && argObj.boxCenter.length === 2) ? argObj.boxCenter : null;
+  const half = (typeof argObj.boxHalf === 'number' && argObj.boxHalf >= 120) ? argObj.boxHalf : 240;
   const margin = 16;
   const clampBoxCenter = (cx, cz) => {
     const minCx = groundBB.minX + half + margin, maxCx = groundBB.maxX - half - margin;
@@ -1581,10 +1604,12 @@ INSPECT_PAGE_JS = r"""(hint) => {
     }
   }
 
-  const [cx, cz] = clampBoxCenter(
-    0.62 * hero.pos[0] + 0.38 * hero.target[0],
-    0.62 * hero.pos[2] + 0.38 * hero.target[2]
-  );
+  const [cx, cz] = boxCenter
+    ? clampBoxCenter(boxCenter[0], boxCenter[1])
+    : clampBoxCenter(
+        0.62 * hero.pos[0] + 0.38 * hero.target[0],
+        0.62 * hero.pos[2] + 0.38 * hero.target[2]
+      );
   const box = [cx - half, cz - half, cx + half, cz + half];
   // Ensure hero.pos is comfortably inside box
   const pad = 28;
@@ -1655,11 +1680,25 @@ PRE_EXPORT_PATCH_JS = r"""(opts) => {
   //    (probeSkip: KSTRATA's rock columns, the cavern's rock) and its instanced host meshes, flattened with their
   //    instance colours (terrace walls, ruins, racks, winches)
   let hostMeshes = 0;
+  const boxProjectUV = (g) => {
+    const P = g.attributes.position, N = g.attributes.normal;
+    if (!P) return;
+    const nv = P.count, uv = new Float32Array(nv * 2), sc = 0.22;
+    for (let i = 0; i < nv; i++) {
+      const px = P.getX(i), py = P.getY(i), pz = P.getZ(i);
+      const ax = N ? Math.abs(N.getX(i)) : 0, ay = N ? Math.abs(N.getY(i)) : 1, az = N ? Math.abs(N.getZ(i)) : 0;
+      if (ay >= ax && ay >= az) { uv[i * 2] = px * sc; uv[i * 2 + 1] = pz * sc; }
+      else if (ax >= az) { uv[i * 2] = pz * sc; uv[i * 2 + 1] = py * sc; }
+      else { uv[i * 2] = px * sc; uv[i * 2 + 1] = py * sc; }
+    }
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  };
   const flattenInstanced = (o) => {
     const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
-    const P = src.attributes.position, N = src.attributes.normal, C = src.attributes.color;
+    const P = src.attributes.position, N = src.attributes.normal, C = src.attributes.color, U = src.attributes.uv;
     const n = P.count, cnt = o.count;
     const pos = new Float32Array(n * cnt * 3), nor = new Float32Array(n * cnt * 3), col = new Float32Array(n * cnt * 3);
+    const uv = U ? new Float32Array(n * cnt * 2) : null;
     const mi = new T.Matrix4(), mw = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), ic = new T.Color(1, 1, 1);
     for (let i = 0; i < cnt; i++) {
       o.getMatrixAt(i, mi);
@@ -1676,12 +1715,17 @@ PRE_EXPORT_PATCH_JS = r"""(opts) => {
         }
         const cr = C ? C.getX(k) : 1, cg = C ? C.getY(k) : 1, cb = C ? C.getZ(k) : 1;
         col[q] = cr * ic.r; col[q + 1] = cg * ic.g; col[q + 2] = cb * ic.b;
+        if (uv) {
+          const uq = (i * n + k) * 2;
+          uv[uq] = U.getX(k); uv[uq + 1] = U.getY(k);
+        }
       }
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(pos, 3));
     if (N) g.setAttribute('normal', new T.BufferAttribute(nor, 3));
     g.setAttribute('color', new T.BufferAttribute(col, 3));
+    if (uv) g.setAttribute('uv', new T.BufferAttribute(uv, 2));
     return g;
   };
   if (typeof BIO !== 'undefined' && BIO && Array.isArray(BIO.baked) && !window.__btHostPatched) {
@@ -1714,7 +1758,7 @@ PRE_EXPORT_PATCH_JS = r"""(opts) => {
         }
         const nv = g.attributes.position.count;
         if (!g.attributes.normal) g.computeVertexNormals();
-        if (!g.attributes.uv) g.setAttribute('uv', new T.BufferAttribute(new Float32Array(nv * 2), 2));
+        if (!g.attributes.uv) boxProjectUV(g);
         if (!g.index) {
           const ia = nv > 65535 ? new Uint32Array(nv) : new Uint16Array(nv);
           for (let k = 0; k < nv; k++) ia[k] = k;
@@ -1730,9 +1774,10 @@ PRE_EXPORT_PATCH_JS = r"""(opts) => {
           vertexColors: hasVC,
           side: T.DoubleSide
         });
+        const rawMatNm = String((srcM && (srcM.name || (srcM.userData && srcM.userData.kmatId))) || (o.name || '')).replace(/[^A-Za-z0-9_.-]+/g, '_');
         const lbl = String((o.userData && o.userData.inspectLabel) || o.name || ('host_mesh_' + idx));
         const wrap = new T.Mesh(g, cleanM);
-        wrap.name = 'host_solid_' + idx;
+        wrap.name = rawMatNm ? ('host_solid_' + idx + '__' + rawMatNm) : ('host_solid_' + idx);
         wrap.userData = { kit: 'host', inspectLabel: lbl };
         BIO.baked.push(wrap);
         hostMeshes++;
@@ -2622,8 +2667,14 @@ async def _export_page_group(
         for biome, st, out_dir in jobs:
             t_st = time.time()
             os.makedirs(out_dir, exist_ok=True)
-            hint = st.get("target_hint", None)
-            info = await pg.evaluate(INSPECT_PAGE_JS, hint)
+            info = await pg.evaluate(
+                INSPECT_PAGE_JS,
+                {
+                    "hint": st.get("target_hint", None),
+                    "boxCenter": st.get("box_center", None),
+                    "boxHalf": st.get("box_half", 240),
+                },
+            )
             box = info["box"]
             hero = info["hero"]
             views = info["views"]

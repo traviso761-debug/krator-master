@@ -1,7 +1,7 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-09T02:59:15",
+  "generated": "2026-12-09T04:33:10",
   "biome_count": 21,
   "station_count": 98,
   "biomes": [
@@ -4902,32 +4902,32 @@
       "name": "Labyrinth",
       "source": "biomes/labyrinth",
       "default_station": "gate",
-      "region_note": "Flood-carved basalt maze of sunken river canyons, mesa caprocks, reed-choked paddocks, and breached ancient pits.",
+      "region_note": "J\u00f6kulhlaup chaos maze of 2-4 km diamond grabens, tilted basalt-capped mesas, Ice Age mammoth-steppe parkland, the ruined Hall of Heroes arcology, Kimr knob-pueblos, and cold pit-chain tarns.",
       "sky_preset": {
-        "turbidity": 3.2,
-        "mie": 0.013,
-        "hour": 15.0,
-        "fog_density": 0.00022,
+        "turbidity": 2.65,
+        "mie": 0.0085,
+        "hour": 15.1,
+        "fog_density": 0.00011,
         "grass_tint": [
-          0.5,
-          0.54,
-          0.3
+          0.46,
+          0.52,
+          0.28
         ]
       },
       "stations": [
         {
           "id": "pits",
-          "name": "Breached Sink Pits & Karst Scars",
-          "summary": "Deep collapsed dissolution and flood-pluck pits ringed by broken rimrock and sparse pioneer scrub.",
+          "name": "Breached Pit Chain & Iridescent Cold Tarn",
+          "summary": "Cold 2,920 m western collapse-pit chain under the glaciated dome wall, holding a three-stepped crater tarn of native iridescent lily pads and glass reeds ringed by Siberian larch and dwarf scrub.",
           "source_page": "biomes/labyrinth/dist/labyrinth-pits.html",
           "world_path": "res://data/biome-testbed/labyrinth/pits/world.json",
           "far_terrain_path": "res://data/biome-testbed/labyrinth/pits/far_terrain.json",
           "ready": true,
           "box": [
-            -1816,
-            -1120,
-            -1336,
-            -640
+            -1956,
+            -1300,
+            -1356,
+            -700
           ],
           "hero_view": {
             "name": "Into a pit",
@@ -4963,208 +4963,243 @@
           ],
           "stand_mode": "sparse_margin",
           "tree_guild": "subalpine_gnarled",
-          "grass_density": 0.18,
-          "understory_density": 0.36,
+          "grass_density": 0.34,
+          "understory_density": 0.54,
           "landform": "karst",
           "stats": {
-            "items": 16,
-            "instances": 1302,
-            "buckets": 3,
-            "triangles": 12035,
+            "items": 27,
+            "instances": 3445,
+            "buckets": 6,
+            "triangles": 22476,
             "materials": 67,
             "textures": 19,
-            "records": 50,
+            "records": 65,
             "errors": 0,
             "hazards": 1
-          }
+          },
+          "outcrop_density": 0.5
         },
         {
           "id": "mesas",
-          "name": "Butte Mesas & Caprock Tiers",
-          "summary": "Towering flat-topped basalt caprock mesas isolated by dry anastomosing gravel chutes.",
+          "name": "Butte Mesas, Chaos Knobs & Kimr Pueblo",
+          "summary": "Dry BSk feather-grass and wormwood chaos floor beneath 4 km flood-basalt mesa walls, featuring the Kimr stepped knob-pueblo with horn-capped ladders, glyptodont-shell kiva, and mammoth-bone pen.",
           "source_page": "biomes/labyrinth/dist/labyrinth-mesas.html",
           "world_path": "res://data/biome-testbed/labyrinth/mesas/world.json",
           "far_terrain_path": "res://data/biome-testbed/labyrinth/mesas/far_terrain.json",
           "ready": true,
           "box": [
-            1504,
-            -512,
-            1984,
-            -32
+            -980,
+            -52,
+            -380,
+            548
           ],
           "hero_view": {
-            "name": "The east mesa's face",
+            "name": "A Kimr pueblo on its knob",
             "pos": [
-              1532,
-              2632.2,
-              -200
+              -620.01,
+              1970.69,
+              194.82
             ],
             "target": [
-              3600,
-              6771.61,
-              -400
+              -702,
+              1978.01,
+              250
             ],
-            "agl": 6.04,
+            "agl": 6,
             "wet": false
           },
           "views": [
             {
-              "name": "The east mesa's face",
+              "name": "A Kimr pueblo on its knob",
               "pos": [
-                1532,
-                2632.2,
-                -200
+                -620.01,
+                1970.69,
+                194.82
               ],
               "target": [
-                3600,
-                6771.61,
-                -400
+                -702,
+                1978.01,
+                250
               ],
-              "agl": 6.04,
+              "agl": 6,
               "wet": false
             }
           ],
           "stand_mode": "sparse_margin",
-          "tree_guild": "acacia",
-          "grass_density": 0.28,
-          "understory_density": 0.46,
+          "tree_guild": "conifer",
+          "grass_density": 0.42,
+          "understory_density": 0.52,
           "landform": "mesa",
           "stats": {
-            "items": 8,
-            "instances": 130,
-            "buckets": 0,
-            "triangles": 0,
+            "items": 20,
+            "instances": 5163,
+            "buckets": 16,
+            "triangles": 47504,
             "materials": 85,
             "textures": 16,
-            "records": 8,
-            "errors": 0
-          }
-        },
-        {
-          "id": "gate",
-          "name": "Labyrinth Gate & Sunken Channels",
-          "summary": "Braided sunken canyon channels threading stepped basalt coulees and drought-hardy acacia margins.",
-          "source_page": "biomes/labyrinth/dist/labyrinth.html",
-          "world_path": "res://data/biome-testbed/labyrinth/gate/world.json",
-          "far_terrain_path": "res://data/biome-testbed/labyrinth/gate/far_terrain.json",
-          "ready": true,
-          "box": [
-            -1752,
-            -56,
-            -1272,
-            424
-          ],
-          "hero_view": {
-            "name": "The Gowd Warra",
-            "pos": [
-              -1724,
-              1144.5,
-              253.45
-            ],
-            "target": [
-              -1056.86,
-              1134.8,
-              77.86
-            ],
-            "agl": 8,
-            "wet": false
-          },
-          "views": [
-            {
-              "name": "The Gowd Warra",
-              "pos": [
-                -1724,
-                1144.5,
-                253.45
-              ],
-              "target": [
-                -1056.86,
-                1134.8,
-                77.86
-              ],
-              "agl": 8,
-              "wet": false
-            }
-          ],
-          "stand_mode": "open",
-          "tree_guild": "acacia",
-          "grass_density": 0.44,
-          "understory_density": 0.58,
-          "landform": "basalt",
-          "stats": {
-            "items": 23,
-            "instances": 11563,
-            "buckets": 6,
-            "triangles": 40143,
-            "materials": 85,
-            "textures": 18,
-            "records": 80,
+            "records": 115,
             "errors": 0,
-            "hazards": 4
-          }
+            "hazards": 12
+          },
+          "outcrop_density": 0.45
         },
         {
           "id": "paddocks",
-          "name": "Reed-Choked Canyon Paddocks",
-          "summary": "Enclosed alluvial flood-basins trapped between shear canyon walls, wet reeds, and gallery trees.",
+          "name": "Diamond Graben Lake & Mammoth-Steppe Paddocks",
+          "summary": "Sheltered 1,820 m diamond graben lake shore and ravine beck lined with browse-trimmed gallery poplars and willows, tall mammoth-steppe sward, wild melon vines, and 3.2 km benched bastion walls.",
           "source_page": "biomes/labyrinth/dist/labyrinth-paddocks.html",
           "world_path": "res://data/biome-testbed/labyrinth/paddocks/world.json",
           "far_terrain_path": "res://data/biome-testbed/labyrinth/paddocks/far_terrain.json",
           "ready": true,
           "box": [
-            -576,
-            144,
-            -96,
-            624
+            44,
+            -276,
+            644,
+            324
           ],
           "hero_view": {
-            "name": "The Paddocks",
+            "name": "station_hero",
             "pos": [
-              -548,
-              1844,
-              596
+              318.2,
+              1834.4,
+              141
             ],
             "target": [
-              1400,
-              2962.07,
-              -1600
+              280,
+              1828.6,
+              112
             ],
-            "agl": 24,
-            "wet": true
+            "agl": 8.5,
+            "wet": false
           },
           "views": [
             {
-              "name": "The Paddocks",
+              "name": "station_hero",
               "pos": [
-                -548,
-                1844,
-                596
+                318.2,
+                1834.4,
+                141
               ],
               "target": [
-                1400,
-                2962.07,
-                -1600
+                280,
+                1828.6,
+                112
               ],
-              "agl": 24,
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.82,
+          "understory_density": 0.78,
+          "landform": "basalt",
+          "stats": {
+            "items": 21,
+            "instances": 39636,
+            "buckets": 7,
+            "triangles": 209458,
+            "materials": 65,
+            "textures": 17,
+            "records": 448,
+            "errors": 0,
+            "hazards": 7
+          },
+          "outcrop_density": 0.4
+        },
+        {
+          "id": "gate",
+          "name": "Labyrinth Gate & Hall of Heroes Arcology",
+          "summary": "Ruined Paolo Soleri hexagonal Hall of Heroes necropolis in its 900x650 m Gowd Warra reflecting pond, five bridged carved rock stacks, skull-pole funeral causeways, and browsed birch-larch parkland.",
+          "source_page": "biomes/labyrinth/dist/labyrinth.html",
+          "world_path": "res://data/biome-testbed/labyrinth/gate/world.json",
+          "far_terrain_path": "res://data/biome-testbed/labyrinth/gate/far_terrain.json",
+          "ready": true,
+          "box": [
+            -580,
+            -660,
+            580,
+            500
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -161.8,
+              1140,
+              389
+            ],
+            "target": [
+              -200,
+              1133.3,
+              360
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -161.8,
+                1140,
+                389
+              ],
+              "target": [
+                -200,
+                1133.3,
+                360
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "The funeral road",
+              "pos": [
+                -200,
+                1132.94,
+                362.41
+              ],
+              "target": [
+                -95,
+                1143.5,
+                164.54
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "The fall of the Garden Stack",
+              "pos": [
+                -110.6,
+                1149.5,
+                -178.3
+              ],
+              "target": [
+                -243.71,
+                1250.49,
+                -393.42
+              ],
+              "agl": 20,
               "wet": true
             }
           ],
           "stand_mode": "open",
           "tree_guild": "broadleaf",
-          "grass_density": 0.68,
-          "understory_density": 0.76,
+          "grass_density": 0.64,
+          "understory_density": 0.68,
           "landform": "basalt",
           "stats": {
-            "items": 0,
-            "instances": 0,
-            "buckets": 0,
-            "triangles": 0,
-            "materials": 65,
-            "textures": 17,
-            "records": 2,
+            "items": 82,
+            "instances": 47088,
+            "buckets": 38,
+            "triangles": 390599,
+            "materials": 92,
+            "textures": 18,
+            "records": 309,
             "errors": 0,
-            "hazards": 2
-          }
+            "hazards": 46
+          },
+          "outcrop_density": 0.35
         }
       ]
     },

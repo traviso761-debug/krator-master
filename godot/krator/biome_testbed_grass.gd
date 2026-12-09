@@ -330,6 +330,12 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		if sid in ["escarpment", "gorge"]:
 			return 1.0 if moist > 0.25 else 0.0 # copper-moss & cloud-belt bog sward (West Veiled Rim)
 		return 3.0 # subalpine glass-rim & high black-barrens fellfield turf (North & South Rim)
+	if bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+		if sid == "pits":
+			return 3.0 # subalpine cold-steppe turf around the 2,858 m Pit Tarn
+		if sid == "mesas":
+			return 2.0 # dry golden feather-grass & wormwood steppe (BSk)
+		return 1.0 if moist > 0.28 else 2.0 # riparian sedge along Graben Lake / Gowd Warra -> golden mammoth-steppe
 	if moist > 0.35:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong", "catch"]:
@@ -370,6 +376,11 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
 		return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+		if sid0 == "gate" and Vector2(wx, wz).length() < 245.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		if sid0 == "mesas" and Vector2(wx + 685.0, wz - 250.0).length() < 64.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
 	# talus); 0.27 otherwise, as every station had it

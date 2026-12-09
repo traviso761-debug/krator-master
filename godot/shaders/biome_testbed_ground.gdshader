@@ -579,7 +579,7 @@ void fragment() {
 				float sf_v = fissure * smoothstep(0.48, 0.80, kg_vn(p_cliff.xz * 0.05 + 2.3, 229.0)) * nyq * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, vec3(0.86, 0.78, 0.14), sf_v * 0.80);
 				opal_seam_mask = clamp(smoothstep(0.24, 0.44, b_idx) * (1.0 - smoothstep(0.46, 0.56, b_idx)) * 0.75 * (1.0 - snow_ice_cliff), 0.0, 1.0);
-			} else {
+			} else if (strata_palette == 10) {
 				// strata_palette == 10: Galvanic leached red "iron hat" gossan over dark oxidized sulfide & ochre vitriol
 				vec3 c_gos_hat = vec3(0.44, 0.12, 0.045);
 				vec3 c_sulfide = vec3(0.065, 0.068, 0.078);
@@ -589,6 +589,17 @@ void fragment() {
 				sc_m = mix(sc_m, c_gos_hat, smoothstep(0.52, 0.78, b_idx));
 				float vit_seep = fissure * smoothstep(0.45, 0.78, kg_vn(p_cliff.xz * 0.06, 233.0)) * nyq;
 				sc_m = mix(sc_m, c_vitriol, vit_seep * 0.75);
+			} else {
+				// strata_palette == 11: Labyrinth Chaos 3-tier stratigraphy (ponded flood-basalt, impact megabreccia, warm buff loess)
+				vec3 c_tibas = vec3(0.058, 0.060, 0.070);
+				vec3 c_mbrec = vec3(0.24, 0.21, 0.185);
+				vec3 c_clast = vec3(0.44, 0.37, 0.29);
+				vec3 c_loess = vec3(0.56, 0.44, 0.28);
+				float brec_blk = kg_vn(p_cliff.xz * 0.085 + vec2(p_cliff.y * 0.075, 3.1), 239.0);
+				vec3 brec_mix = mix(c_mbrec, c_clast, smoothstep(0.46, 0.68, brec_blk));
+				sc_m = mix(c_tibas, brec_mix, smoothstep(0.18, 0.42, b_idx));
+				sc_m = mix(sc_m, c_tibas, smoothstep(0.54, 0.68, b_idx) * (1.0 - smoothstep(0.76, 0.86, b_idx)));
+				sc_m = mix(sc_m, c_loess, smoothstep(0.80, 0.93, b_idx));
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {

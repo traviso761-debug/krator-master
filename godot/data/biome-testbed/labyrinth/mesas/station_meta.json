@@ -3,53 +3,54 @@
   "station": "mesas",
   "page": "biomes/labyrinth/dist/labyrinth-mesas.html",
   "box": [
-    1504,
-    -512,
-    1984,
-    -32
+    -980,
+    -52,
+    -380,
+    548
   ],
   "hero_view": {
-    "name": "The east mesa's face",
+    "name": "A Kimr pueblo on its knob",
     "pos": [
-      1532,
-      2632.2,
-      -200
+      -620.01,
+      1970.69,
+      194.82
     ],
     "target": [
-      3600,
-      6771.61,
-      -400
+      -702,
+      1978.01,
+      250
     ],
-    "agl": 6.04,
+    "agl": 6,
     "wet": false
   },
   "views": [
     {
-      "name": "The east mesa's face",
+      "name": "A Kimr pueblo on its knob",
       "pos": [
-        1532,
-        2632.2,
-        -200
+        -620.01,
+        1970.69,
+        194.82
       ],
       "target": [
-        3600,
-        6771.61,
-        -400
+        -702,
+        1978.01,
+        250
       ],
-      "agl": 6.04,
+      "agl": 6,
       "wet": false
     }
   ],
   "stats": {
-    "items": 8,
-    "instances": 130,
-    "buckets": 0,
-    "triangles": 0,
+    "items": 20,
+    "instances": 5163,
+    "buckets": 16,
+    "triangles": 47504,
     "materials": 85,
     "textures": 16,
-    "records": 8,
-    "errors": 0
+    "records": 115,
+    "errors": 0,
+    "hazards": 12
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

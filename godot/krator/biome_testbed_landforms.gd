@@ -54,6 +54,14 @@ static func _near_mvg_landmark(bid: String, sid: String, wx: float, wz: float) -
 	return false
 
 
+static func _near_lb_landmark(sid: String, wx: float, wz: float) -> bool:
+	if sid == "gate" and Vector2(wx, wz).length() < 355.0:
+		return true
+	if sid == "mesas" and Vector2(wx + 685.0, wz - 250.0).length() < 78.0:
+		return true
+	return false
+
+
 func rebuild_for_station(center_pos: Vector3) -> void:
 	_clear_all()
 	if sampler == null:
@@ -69,6 +77,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_gh := (bid == "godshearth")
 	var is_mvg := (bid in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
 	var is_gv := (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
+	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
 	var ov_vein_mode := 0.0
 	if is_ov:
 		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0
@@ -122,6 +131,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					continue
 			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
 				continue
+			if is_lb and _near_lb_landmark(sid, wx, wz):
+				continue
 			if is_gv and ((sid == "deep" and dist < 95.0) or (sid == "strand" and dist < 68.0)):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
@@ -156,7 +167,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				p_out = (0.05 + 0.30 * sl) * smoothstep(0.50, 0.84, ridge_n)
 				if dist > 250.0 and ridge_n < 0.56:
 					continue
-			elif is_mvg or is_gv:
+			elif is_mvg or is_gv or is_lb:
 				# Prevent tall tombstone/wedding-cake pillars on flat lava shields, crater floors, outwash plains & meadows!
 				if sl < 0.14 and ridge_n < 0.70:
 					continue
@@ -197,8 +208,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2267) < 0.62 else ("basalt_column" if SamplerScript.hash01(i, j, 2269) < 0.45 else "breccia_crag")
 				else: # godthrone
 					key = "mesa_rib" if sl < 0.28 or SamplerScript.hash01(i, j, 2267) < 0.60 else ("breccia_crag" if sid == "rim" or SamplerScript.hash01(i, j, 2269) < 0.55 else "basalt_column")
-			elif is_gv:
-				key = "mesa_rib" if sl < 0.30 or SamplerScript.hash01(i, j, 2267) < 0.68 else "breccia_crag"
+			elif is_gv or is_lb:
+				key = "mesa_rib" if sl < 0.30 or SamplerScript.hash01(i, j, 2267) < 0.68 else ("basalt_column" if (is_lb and SamplerScript.hash01(i, j, 2269) < 0.45) else "breccia_crag")
 			elif bid == "riftrim" and sid in ["barrens", "pass"]:
 				key = "mesa_rib"
 			# Keep tall pointed spires on ridge crests, shoulders & valley benches; steep gorge walls take horizontal strata ledges
@@ -254,6 +265,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if is_ov and sid == "glacier" and wx > -358.0 and absf(wz) < 342.0:
 				continue
 			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
+				continue
+			if is_lb and _near_lb_landmark(sid, wx, wz):
 				continue
 			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
 			var wh_c: float = float(sampler.call("water_h", wx, wz))
@@ -319,6 +332,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if is_ov and sid == "glacier" and wx > -358.0 and absf(wz) < 340.0:
 				continue
 			if is_mvg and _near_mvg_landmark(bid, sid, wx, wz):
+				continue
+			if is_lb and _near_lb_landmark(sid, wx, wz):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))
