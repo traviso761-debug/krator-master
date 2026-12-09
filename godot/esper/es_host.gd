@@ -256,7 +256,9 @@ func tick(dt: float) -> void:
 		return
 	var sky: Node = scene.get("sky")
 	var cam: Camera3D = scene.get("cam")
-	ui.sync_standalone_state("ESPER (+763 m, the Bruk cedra)", float(sky.get("hour")), float(scene.get("clock_rate")), false, false)
+	# the panel's title is the scene's (a scene on this host that is not Esper names itself: host_title)
+	var ttl := str(scene.call("host_title")) if scene.has_method("host_title") else "ESPER (+763 m, the Bruk cedra)"
+	ui.sync_standalone_state(ttl, float(sky.get("hour")), float(scene.get("clock_rate")), false, false)
 	_acc += dt
 	if _acc < 0.2:
 		return
@@ -266,7 +268,13 @@ func tick(dt: float) -> void:
 		_sim_acc = 0.0
 		_sim_extra = _sim_lines(scene.get("sim"))
 	var p: Vector3 = cam.global_position
-	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, _sim_extra)
+	var extra := _sim_extra
+	if scene.has_method("hud_line"):
+		var hl := str(scene.call("hud_line"))
+		if hl != "":
+			extra = hl + ("
+" + extra if extra != "" else "")
+	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, extra)
 	_tick_walker_heat()
 	_refresh_status()
 	_update_minimap()

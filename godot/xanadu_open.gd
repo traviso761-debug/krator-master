@@ -49,6 +49,7 @@ var wx: Node = null
 var weather_fx: Node3D = null
 var air: Node = null
 var flora: Node3D = null
+var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
 var bushes: Node3D = null              # xanadu/xa_bushes.gd
@@ -80,6 +81,11 @@ func _site_data_dir() -> String:
 
 func site_title() -> String:
 	return "The Xanadu sphere — open"
+
+
+## the host panel's title (esper/es_host.gd: Esper's own otherwise)
+func host_title() -> String:
+	return "The Xanadu sphere"
 
 
 func site_subtitle() -> String:
@@ -172,6 +178,9 @@ func _setup_life() -> void:
 		if not OS.get_cmdline_user_args().has("--no-grass"):
 			var t1 := Time.get_ticks_msec()
 			sampler = XaSampler.new(region, flora)
+			# --exact-sward: the sward reads the height field itself, not the sampler's lattice (a comparison, a bisection)
+			if OS.get_cmdline_user_args().has("--exact-sward"):
+				sampler.set("exact_heights", true)
 			grass = TestbedGrass.new()
 			grass.name = "MeadowSward"
 			grass.set("parent_frame", true)
@@ -259,15 +268,34 @@ func _setup_world() -> void:
 			if not OS.get_cmdline_user_args().has("--no-gullies"):
 				region.call("set_carve", ac, ABORA_CARVE_R)
 				mg.set_shader_parameter("gully_r", ABORA_CARVE_R)
+		# THE THEODIGA LAKES (krator/xa_region_ground.gd): Lake Theodiga 10 m under Lake Erehwon, the basin between raised, the
+		# 4th lake up the Ḍhom Ḍrāi; before the dam (its reservoir is Lake Theodiga) and before the rivers' beds
+		var t_lk := Time.get_ticks_msec()
+		var li: Dictionary = region.call("set_theodiga_lakes", OS.get_cmdline_user_args().has("--no-dam"))
+		metrics["theodiga_lakes"] = {"ms": Time.get_ticks_msec() - t_lk, "info": str(li)}
 		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at 0.7, the ground cut to
-		# take it, its reservoir at Lake Erehwon's level). --no-dam
+		# take it, its reservoir Lake Theodiga, the sill at its level). --no-dam
 		if not OS.get_cmdline_user_args().has("--no-dam"):
 			var t_dam := Time.get_ticks_msec()
 			var dn: Node3D = XaDam.place(region, anchor)
 			metrics["dam"] = {"placed": dn != null, "ms": Time.get_ticks_msec() - t_dam}
+		# OPAL VALLEY'S STATION FEATURES (xanadu/xa_opal_sites.gd: the glacier's tongue and cave, the tarns, the sinter dams, the
+		# adits, the canyon pools, the cataract), sited on the drawn ground and its basins dug before the first chunks. --no-opal
+		if not OS.get_cmdline_user_args().has("--no-opal"):
+			var t_op := Time.get_ticks_msec()
+			opal_sites = (load("res://xanadu/xa_opal_sites.gd") as GDScript).new()
+			opal_sites.name = "OpalValleySites"
+			anchor.add_child(opal_sites)
+			opal_sites.call("place", region)
+			metrics["opal_sites"] = {"placed": opal_sites.get("placed"), "notes": opal_sites.get("notes"), "ms": Time.get_ticks_msec() - t_op}
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
+	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
+	if drawn:
+		var t_rv := Time.get_ticks_msec()
+		region.call("carve_rivers")
+		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / 7, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
 	_load_towns()
 	if drawn:
 		_build_trails()
@@ -479,6 +507,43 @@ func _apply_initial_view() -> void:
 
 
 ## the ground under a local-frame point (every esper.gd caller passes local metres)
+## THE MAP AND THE PINS (xanadu/xa_map_pins.gd): the host's minimap painted from the ground round the eye, and the owner's pins
+## (double-click the ground; K the list), saved to openworld/xanadu-sphere/pins.json. --no-map leaves the map blank
+var map_pins: Node = null
+
+
+var air_gauges: Control = null
+
+
+func _setup_hud() -> void:
+	super._setup_hud()
+	# THE AIR GAUGES (xanadu/xa_climate_hud.gd): the barometer, the air's temperature, the heat map on the ground (T)
+	if region != null and host != null and host.get("ui") != null:
+		air_gauges = preload("res://xanadu/xa_climate_hud.gd").new()
+		air_gauges.call("setup", self, host.get("ui"))
+	if region == null or OS.get_cmdline_user_args().has("--no-map"):
+		return
+	map_pins = preload("res://xanadu/xa_map_pins.gd").new()
+	map_pins.name = "MapPins"
+	add_child(map_pins)
+	map_pins.call("setup", self)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if air_gauges != null and bool(air_gauges.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
+	if map_pins != null and bool(map_pins.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(ev)
+
+
+## the host's coordinates panel: the eye in the scene and sphere frames (the camera's own are the rebased local frame's), the pin
+func hud_line() -> String:
+	return str(map_pins.call("hud_line")) if map_pins != null else ""
+
+
 func height_at(x: float, z: float) -> float:
 	if region == null or not metrics.get("ground_loaded", false):
 		return -512.0
@@ -686,6 +751,11 @@ func _next_batch_job() -> void:
 					var gy: float = region.call("height_at", sx, sz)
 					j["eye"] = [sx + dx, gy + float(j.get("rise", 160.0)), sz + dz]
 					j["at"] = [sx, gy, sz]
+		# "eye_agl" / "at_agl": [x, metres over the ground, z] (scene frame)
+		for key0: String in ["eye", "at"]:
+			if j.has(key0 + "_agl"):
+				var pa: Array = j[key0 + "_agl"]
+				j[key0] = [float(pa[0]), float(region.call("height_at", float(pa[0]), float(pa[2]))) + float(pa[1]), float(pa[2])]
 		var c := Vector2.INF
 		if j.has("walk_pos"):
 			c = Vector2(float((j["walk_pos"] as Array)[0]), float((j["walk_pos"] as Array)[1]))
