@@ -107,3 +107,11 @@ Built in step **L2** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py mulberry`), the plan and its verify (`verify.py --assert ?town=mulberry` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py mulberry --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Han on the Qol Road.** The road to Thalaba starts up the Qol valley from Malbari's han. The Sultan takes a tenth of every Godshearth haul and a fifth of the rarities (LORE.md 6.13), and Thalaba's hauls come down this road. A party from the Dalab mission at Thalaba has taken rooms at the han with a load they declared as dried meat, and the assessor's man wants someone to look inside before it reaches Phēr.
+2. **The Worms.** Malbari's 16 t of silk come from the spring rearing (year days 60-120). This spring the worms in two of the rearing houses are dying before they spin, and the reelers fear the blight will cross the river. Wībhar's idle looms (weaver hook 1) hang on the answer.

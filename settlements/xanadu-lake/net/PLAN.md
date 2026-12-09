@@ -99,3 +99,11 @@ Built in step **L2** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py net`), the plan and its verify (`verify.py --assert ?town=net` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py net --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Fine Nets.** Nēṭ makes the lake's nets and lines. Its newest net has a finer mesh that takes more fish and smaller ones, and the fleets that have bought it are bringing in more than ever. The lake holds about half a year of its catch in the water, and the old fishers say the small fish are next year's. Erewhon's lake hook 2 starts here.
+2. **Cut Nets.** Nets drying on the frames along the shore road are being cut at night. The net lofts blame the fishers who lost the argument over the fine mesh; the fishers say the lofts cut their own nets to sell new ones.

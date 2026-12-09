@@ -102,3 +102,12 @@ Built in step **L4** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py fish-market`), the plan and its verify (`verify.py --assert ?town=fish-market` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py fish-market --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Buyers' Ring.** Phish-Mārkiṭ is where the west round's towns sell their catch to Erehwon's buyers. The buyers have agreed among themselves on a price, and the fishers of Siṭāq, Lōṭas and Ōrcharḍ are talking of taking their fish to Phēr instead, a longer run. The market's master needs the ring broken before the towns go, and the ring's members are the richest men in the town.
+2. **The West Road.** The west's roads come down to the lake at Phish-Mārkiṭ's caravanserai, and so does whatever comes down them. A caravan in from the west has a sealed load the serai's keeper will not let anyone see. Its drovers paid in Izani Talents, not quds.
+3. **The Azure Dream's Temple.** The Order of the Azure Dream's lake temple is at Phish-Mārkiṭ (Erewhon's lake hook 3), beside the town's great temple of the Decree. Its prayer wheels stop at night, as its Order's do. The town's own temple has begun ringing its bell at midnight to drown the silence. The fishers, who fish by night, like neither.

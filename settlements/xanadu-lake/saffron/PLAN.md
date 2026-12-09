@@ -99,3 +99,12 @@ Built in step **L3** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py saffron`), the plan and its verify (`verify.py --assert ?town=saffron` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py saffron --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Under Guard.** Saphran's 900 kg of saffron a year is the Sultanate's richest crop by weight, and it goes to Erehwon under guard from the factor's strong house. This year the factor wants more guards than the round's launch can carry, because he has heard the crop will be taken on the water. He hires the player to ride with it, and does not say that he heard it from the man he means to sell the crop to.
+2. **Before Dawn.** The whole town picks the crocus stigmas before dawn in the autumn bloom (year days 280-310), on terraces under a wall that rises 770 m in 7 km. Two pickers on the highest strip did not come down. Their baskets were full. The town's headman wants them found before the bloom is over and the picking has to go on without the strip.
+3. **The Lily's Chapel.** The White Lily's lake chapel stands in Saphran, not at the baths it wanted (hot-bath hook 1). Its monks, with nothing to heal in a well-off town, have begun buying saffron as a medicine at the factor's price, which the History Monks, whose colour saffron is, take as an insult. Two Orders want the same crop for different reasons, and the factor wants both to pay.
