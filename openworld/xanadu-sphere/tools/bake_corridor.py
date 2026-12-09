@@ -24,6 +24,7 @@ A cell's view: the targets within VIEW_R drawn metres in its line of sight (an e
 counting more.
 """
 import json
+import re
 import math
 import os
 import sys
@@ -397,23 +398,217 @@ def h_at(D, P):
     return ndimage.map_coordinates(D.H, [(P[:, 1] - D.t0) / D.cell, (P[:, 0] - D.s0) / D.cell], order=1, mode='nearest')
 
 
-def bench(D, P, cap=GRADE_CAP * 0.95, step=5.0):
+def bench(D, P, cap=GRADE_CAP * 0.95, step=5.0, pin=None):
     """THE TRAIL'S OWN PROFILE, as a trail is built: the ground along it (P at STEP metres) graded to CAP along its length (the
     highest profile under the ground whose grade stays under CAP and the lowest over it, averaged: bake_strip.limit_grade's
-    rule in one dimension), so a crossing of a river's channel becomes a bridge and a bump a cut. Returns the profile and the
-    cut (+) and fill (-) at each point"""
+    rule in one dimension), so a crossing of a river's channel becomes a bridge and a bump a cut. PIN ({index: height} or
+    None): heights the profile takes there (a trail's arrival in a town, a stretch shared with another trail), the envelopes
+    grading away from them. Returns the profile and the cut (+) and fill (-) at each point"""
     g = h_at(D, P)
     lo, hi = g.copy(), g.copy()
+    pi = np.array(sorted(pin), int) if pin else np.zeros(0, int)
+    pv = np.array([pin[i] for i in pi], float) if pin else np.zeros(0)
+    lo[pi] = pv
+    hi[pi] = pv
     # each step's own rise: the chord between two points, shorter than STEP round a switchback's corner
     d = cap * np.hypot(*np.diff(P, axis=0).T)
     for _ in range(len(g)):
         lo2 = np.minimum(lo, np.minimum(np.concatenate([[np.inf], lo[:-1] + d]), np.concatenate([lo[1:] + d, [np.inf]])))
         hi2 = np.maximum(hi, np.maximum(np.concatenate([[-np.inf], hi[:-1] - d]), np.concatenate([hi[1:] - d, [-np.inf]])))
+        lo2[pi] = pv
+        hi2[pi] = pv
         if np.array_equal(lo2, lo) and np.array_equal(hi2, hi):
             break
         lo, hi = lo2, hi2
     prof = 0.5 * (lo + hi)
     return prof, g - prof
+
+
+# THE TRAILS ARRIVE AT THEODIGA'S GATE SQUARE (the owner, 2026-12-09, through the coordinator): both legs come up from the
+# lake's side to the outer kora's nearest point to Gate Square, sharing the last ARRIVE_SHARE metres, within the grade. The
+# town is laid again whenever its ground changes, so the square is read by its landmark id from the town's own record
+# (settlements/theodiga/world/lay_town.js), in the dam's frame (u east of the axis, w downstream, y over the dam's foot),
+# and set down through the dam's site as xa_dam.gd does (its axis, the drawn Ālph's way there, its foot). If the square
+# cannot be reached in grade the Silt Road's head is the fallback; never the Salvage Road's (it faces the gorge)
+THEO_TOWN = os.path.join(ROOT, 'godot', 'data', 'theodiga', 'town-laid.json')
+ARRIVE_ID, ARRIVE_WAY, ARRIVE_FALLBACK = 'th.town.square', 'the outer kora', 'th.town.head.silt'
+ARRIVE_REACH = 2500.0     # metres of a leg before its old end routed again into the square
+ARRIVE_SHARE = 500.0      # metres the two legs share up to the square
+ARRIVE_CAP = 0.11         # the search's grade there (trail's cap), under the bench's
+ARRIVE_COARSE = 4         # the search's grid in D's cells: a switchback's legs stand four cells apart (diagonals 45 m)
+
+
+def _gd_const(path, name):
+    """a number from a const in a .gd file (`const NAME := 1.5`, `const NAME := 273.0 * DAM_S` with DAM_S's own), or a
+    Vector2's pair"""
+    src = open(os.path.join(ROOT, 'godot', path), encoding='utf-8').read()
+    m = re.search(r'^const %s\s*:?=\s*([^#\n]+)' % re.escape(name), src, re.M)
+    if m is None:
+        raise KeyError('%s: no const %s' % (path, name))
+    expr = m.group(1).strip()
+    v = re.match(r'Vector2\(([-\d.]+),\s*([-\d.]+)\)', expr)
+    if v:
+        return np.array([float(v.group(1)), float(v.group(2))])
+    for nm in re.findall(r'[A-Z_][A-Z0-9_]+', expr):
+        expr = expr.replace(nm, repr(float(_gd_const(path, nm))))
+    return float(eval(expr, {'__builtins__': {}}))
+
+
+def _dam_frame(rivers):
+    """the dam's frame in drawn metres as xa_dam.gd sets it: (c, n, d, foot), or None without the Ālph"""
+    c = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
+    foot = (_gd_const('krator/xa_region_ground.gd', 'THEO_LEVEL') + _gd_const('xanadu/xa_dam.gd', 'PAGE_OVER')
+            - _gd_const('krator/xa_region_ground.gd', 'DAM_SILL'))
+    rv = [r for r in rivers if r.get('id') == 'xd.river.0']
+    if not rv and rivers and all('id' not in r for r in rivers):
+        rv = [rivers[0]]
+    if not rv:
+        return None
+    R = np.array(rv[0]['pts'], float)[:, :2]
+    k = int(np.argmin(np.hypot(*(R - c).T)))
+    d = R[min(k + 3, len(R) - 1)] - R[max(k - 3, 0)]
+    d = d / np.hypot(*d)
+    return c, np.array([d[1], -d[0]]), d, foot
+
+
+TOWN_LOT_PAD = 4.0        # metres round a lot the arrival's search may not enter
+TOWN_NEAR = 36.0          # metres past a lot's half-diagonal: a trail point this near is by the town, and its bench is not cut
+                          # (BENCH_W + BENCH_EASE: the cut would reach the ground the lot was seated on)
+
+
+def theodiga_town(rivers):
+    """Theodiga's lots and ways in drawn metres (the town's record, by the dam's frame): {'lots': [(4, 2) corners], 'lot_c':
+    (n, 2), 'lot_r': (n,), 'ways': [((m, 2) points, (m,) world heights, half-width)]}, or None"""
+    if not os.path.exists(THEO_TOWN):
+        return None
+    fr = _dam_frame(rivers)
+    if fr is None:
+        return None
+    c, n, d, foot = fr
+    T = json.load(open(THEO_TOWN, encoding='utf-8'))
+    to = lambda u, w: c + np.multiply.outer(u, n) + np.multiply.outer(w, d)
+    lots, lc, lr = [], [], []
+    for L in T.get('lots', []):
+        ry = float(L.get('ry', 0.0))
+        ca, sa = math.cos(ry), math.sin(ry)
+        hw, hd = 0.5 * float(L['w']), 0.5 * float(L['d'])
+        cs = [(float(L['x']) + ca * x + sa * z, float(L['z']) - sa * x + ca * z) for x, z in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]
+        U = np.array(cs)
+        lots.append(to(U[:, 0], U[:, 1]))
+        lc.append(to(float(L['x']), float(L['z'])))
+        lr.append(math.hypot(hw, hd))
+    ways = []
+    for W in T.get('ways', []):
+        K = np.array(W['pts'], float)
+        if len(K) < 2:
+            continue
+        ways.append((to(K[:, 0], K[:, 2]), foot + K[:, 1], 0.5 * float(W.get('w', 4.0))))
+    return {'lots': lots, 'lot_c': np.array(lc), 'lot_r': np.array(lr), 'ways': ways}
+
+
+def on_lots(P, town, pad=0.0):
+    """P's points on a lot (its rectangle grown by PAD)"""
+    from matplotlib.path import Path as MPath
+    out = np.zeros(len(P), bool)
+    if town is None:
+        return out
+    for L, cc, r in zip(town['lots'], town['lot_c'], town['lot_r']):
+        m = np.hypot(P[:, 0] - cc[0], P[:, 1] - cc[1]) < r + pad + 1.0
+        if m.any():
+            Lp = cc + (L - cc) * (1.0 + pad / max(np.hypot(*(L - cc).T).min(), 1.0))
+            out[np.flatnonzero(m)[MPath(Lp).contains_points(P[m])]] = True
+    return out
+
+
+def in_town(P, town):
+    """P's points in the town: within TOWN_NEAR of a lot (its centre's reach plus its half-diagonal)"""
+    if town is None or not len(town['lot_c']):
+        return np.zeros(len(P), bool)
+    from scipy.spatial import cKDTree
+    js = cKDTree(town['lot_c']).query_ball_point(P, TOWN_NEAR + float(town['lot_r'].max()))
+    out = np.zeros(len(P), bool)
+    for i, J in enumerate(js):
+        out[i] = any(math.hypot(*(P[i] - town['lot_c'][j])) < TOWN_NEAR + town['lot_r'][j] for j in J)
+    return out
+
+
+def theodiga_arrival(rivers, which=ARRIVE_ID):
+    """the drawn point (s, t) and world height where the trails arrive in Theodiga: for the square, the outer kora's point
+    nearest its middle; for a road's head, its point. None without the town's record or the Ālph"""
+    if not os.path.exists(THEO_TOWN):
+        return None
+    T = json.load(open(THEO_TOWN, encoding='utf-8'))
+    c = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
+    foot = (_gd_const('krator/xa_region_ground.gd', 'THEO_LEVEL') + _gd_const('xanadu/xa_dam.gd', 'PAGE_OVER')
+            - _gd_const('krator/xa_region_ground.gd', 'DAM_SILL'))
+    # the index names its rivers by place (bake_drawn_ground writes 'xd.river.%d' in the bake's order); the bake's own records
+    # carry no id, and its first is the Ālph
+    rv = [r for r in rivers if r.get('id') == 'xd.river.0']
+    if not rv and rivers and all('id' not in r for r in rivers):
+        rv = [rivers[0]]
+    if not rv:
+        return None
+    R = np.array(rv[0]['pts'], float)[:, :2]
+    k = int(np.argmin(np.hypot(*(R - c).T)))
+    d = R[min(k + 3, len(R) - 1)] - R[max(k - 3, 0)]
+    d = d / np.hypot(*d)
+    n = np.array([d[1], -d[0]])
+    lm = [l for l in T.get('landmarks', []) if l.get('id') == which]
+    if not lm:
+        return None
+    lm = lm[0]
+    if 'corners' in lm:
+        mid = np.mean(np.array(lm['corners'], float), 0)
+        way = [w for w in T.get('ways', []) if w.get('tag') == ARRIVE_WAY]
+        if not way:
+            return None
+        K = np.array(way[0]['pts'], float)
+        j = int(np.argmin(np.hypot(K[:, 0] - mid[0], K[:, 2] - mid[1])))
+        u, y, w = K[j]
+    else:
+        u, y, w = float(lm['x']), float(lm['y']), float(lm['z'])
+    p = c + n * u + d * w
+    return {'id': which, 's': float(p[0]), 't': float(p[1]), 'y': float(foot + y), 'u': float(u), 'w': float(w)}
+
+
+def arrive(D, P, gate, reach=ARRIVE_REACH, cap=ARRIVE_CAP, town=None):
+    """P's end routed again into GATE: from the point REACH metres before its end, the least-cost walk (trail, at CAP) on D's
+    ground to the gate; with TOWN (theodiga_town), round its lots (TOWN_LOT_PAD; the gate on the outer kora faces open ground
+    from the south round to the west): routed on the bare ground the arrival crossed 51 lots, one 0.5 m from its middle
+    (2026-12-09). Returns the new path, or None"""
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+    a = int(np.searchsorted(arc, max(arc[-1] - reach, 0.0)))
+    g = np.array([gate['s'], gate['t']])
+    seg = np.vstack([P[a:], g])
+    m = 1500.0
+    c = D.cell
+    nz, nx = D.H.shape
+    i0 = max(int((seg[:, 0].min() - m - D.s0) / c), 0)
+    i1 = min(int((seg[:, 0].max() + m - D.s0) / c) + 1, nx)
+    j0 = max(int((seg[:, 1].min() - m - D.t0) / c), 0)
+    j1 = min(int((seg[:, 1].max() + m - D.t0) / c) + 1, nz)
+    sub = type('Sub', (), {})()
+    sub.H, sub.wet, sub.rivers, sub.cell = D.H[j0:j1, i0:i1], D.wet[j0:j1, i0:i1], D.rivers, c
+    sub.s0, sub.t0 = D.s0 + i0 * c, D.t0 + j0 * c
+    if town is not None:
+        from matplotlib.path import Path as MPath
+        S_, T_ = np.meshgrid(sub.s0 + np.arange(i1 - i0) * c, sub.t0 + np.arange(j1 - j0) * c)
+        Q = np.stack([S_.ravel(), T_.ravel()], 1)
+        block = np.zeros(len(Q), bool)
+        for L in town['lots']:
+            m = (np.abs(Q[:, 0] - L[:, 0].mean()) < 60.0) & (np.abs(Q[:, 1] - L[:, 1].mean()) < 60.0)
+            if m.any():
+                ctr = L.mean(0)
+                Lp = ctr + (L - ctr) * (1.0 + TOWN_LOT_PAD / max(np.hypot(*(L - ctr).T).min(), 1.0))
+                block[np.flatnonzero(m)[MPath(Lp).contains_points(Q[m])]] = True
+        # the gate's own cell stays open (it stands on the kora, between lots)
+        block[np.hypot(Q[:, 0] - g[0], Q[:, 1] - g[1]) < 1.5 * c] = False
+        sub.wet = sub.wet | block.reshape(S_.shape)
+    R = trail(sub, P[a], g, coarse=ARRIVE_COARSE, cap=cap)
+    if R is None:
+        return None
+    R = smooth(np.vstack([P[a], R[1:-1], g]), step=5.0, passes=2)
+    return np.vstack([P[:a], R, g])
 
 
 def river_near(D, P, r=30.0):
@@ -430,8 +625,8 @@ def river_near(D, P, r=30.0):
     return dist < r
 
 
-def walk_numbers(D, P, seen=None, view=None):
-    h, cut = bench(D, P)
+def walk_numbers(D, P, seen=None, view=None, pin=None):
+    h, cut = bench(D, P, pin=pin)
     nr = river_near(D, P)
     seg = np.hypot(np.hypot(*np.diff(P, axis=0).T), np.diff(h))
     L = float(seg.sum())
@@ -565,16 +760,19 @@ def terrace_weight(D, paths, feather=True):
     return np.clip(m, 0.0, 1.0)
 
 
-def carve_bench(D, paths):
+def carve_bench(D, paths, skip=None):
     """the ground cut and filled to the trails' profiles: at the profile within BENCH_W of the line, eased back to the ground
-    by BENCH_EASE (no ground is moved under a lake)"""
+    by BENCH_EASE (no ground is moved under a lake). SKIP: per path a mask of points whose ground is left as it is (a town's,
+    which its lots were seated on), or None"""
     from scipy.spatial import cKDTree
     P = np.concatenate([p[0] for p in paths if p is not None])
     h = np.concatenate([p[1] for p in paths if p is not None])
+    sk = np.zeros(len(P), bool) if skip is None else np.concatenate([s_ for s_, p in zip(skip, paths) if p is not None])
     tree = cKDTree(P)
     pts = np.stack([D.S.ravel(), D.T.ravel()], 1)
     dist, ix = tree.query(pts, distance_upper_bound=BENCH_W + BENCH_EASE)
     m = np.isfinite(dist)
+    m[m] = ~sk[ix[m]]
     w = 1.0 - HS.smoothstep(BENCH_W, BENCH_W + BENCH_EASE, dist[m])
     H = D.H.ravel()
     sel = np.nonzero(m)[0]

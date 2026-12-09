@@ -575,7 +575,10 @@ func _station_cave(R: Dictionary, s: Vector2, up: Vector2) -> void:
 	look.name = "OpalStationGlacierCave"
 	add_child(look)
 	look.transform = Transform3D(Basis(Vector3(c, 0.0, sn), Vector3.UP, Vector3(-sn, 0.0, c)), Vector3(tx, 0.0, tz))
-	look.call("_build_glacier_ice_portal", StationGround.new(self, R, s, up, c, sn, tx, tz), _repo + "/core/materials/library/")
+	var sg := StationGround.new(self, R, s, up, c, sn, tx, tz)
+	look.call("_build_glacier_ice_portal", sg, _repo + "/core/materials/library/")
+	# the cave's site as the builder read it (its mouth, floor and axis in the look's frame: tests/xanadu_opal_test.gd walks it)
+	look.set_meta("cave_site", OvLook._glacier_cave_site(sg, 0))
 	var sec := look.find_child("PrismGlacierSnoutCave_1", true, false)
 	if sec != null:
 		sec.get_parent().remove_child(sec)
@@ -589,14 +592,15 @@ func _station_cave(R: Dictionary, s: Vector2, up: Vector2) -> void:
 
 ## the station's builder gives its snout's face and its vault trimesh colliders (create_trimesh_collision: one-sided
 ## ConcavePolygonShape3D); the open world takes volumetric ones only (godot/CLAUDE.md rule 3, xanadu_open_test "no trimesh
-## colliders"), so each is replaced by its mesh's convex decomposition (MeshInstance3D.create_multiple_convex_collisions).
-## Returns the hulls made
+## colliders"). A convex decomposition (MeshInstance3D.create_multiple_convex_collisions) of the face, a sheet with the cave's
+## notch cut in it, filled the notch: the mouth was closed (tests/xanadu_opal_test.gd "the glacier cave can be walked into",
+## 2026-12-09). So each mesh's triangles are binned in HULL_CELL cubes and each bin is one hull of its triangles' corners
+## thickened HULL_THICK along their normals: a hull spans only the surface it holds and cannot bridge an opening wider than
+## a cell. Returns the hulls made
+const HULL_CELL := 2.5
+const HULL_THICK := 0.6
 func _convex_colliders(root: Node) -> int:
 	var n := 0
-	var cs := MeshConvexDecompositionSettings.new()
-	cs.max_convex_hulls = 48
-	cs.resolution = 20000
-	cs.max_concavity = 0.5
 	for body_v: Node in root.find_children("*", "StaticBody3D", true, false):
 		var concave := false
 		for ch: Node in body_v.get_children():
@@ -605,15 +609,41 @@ func _convex_colliders(root: Node) -> int:
 		if not concave:
 			continue
 		var mi := body_v.get_parent() as MeshInstance3D
+		var bname := body_v.name
 		body_v.get_parent().remove_child(body_v)
 		body_v.free()
 		if mi == null or mi.mesh == null:
 			continue
-		mi.create_multiple_convex_collisions(cs)
-		for b2: Node in mi.get_children():
-			if b2 is StaticBody3D:
-				n += b2.get_child_count()
-	notes.append("the glacier cave's colliders: %d convex hulls in place of the station's trimesh" % n)
+		var F: PackedVector3Array = mi.mesh.get_faces()
+		var bins := {}
+		for t in range(0, F.size() - 2, 3):
+			var a := F[t]
+			var b := F[t + 1]
+			var c := F[t + 2]
+			var nn := (b - a).cross(c - a)
+			if nn.length_squared() < 1e-10:
+				continue
+			nn = nn.normalized() * (0.5 * HULL_THICK)
+			var m := (a + b + c) / 3.0
+			var key := Vector3i(floori(m.x / HULL_CELL), floori(m.y / HULL_CELL), floori(m.z / HULL_CELL))
+			if not bins.has(key):
+				bins[key] = PackedVector3Array()
+			var pts: PackedVector3Array = bins[key]
+			for v: Vector3 in [a, b, c]:
+				pts.append(v + nn)
+				pts.append(v - nn)
+			bins[key] = pts
+		var body := StaticBody3D.new()
+		body.name = bname
+		mi.add_child(body)
+		for key: Vector3i in bins:
+			var sh := ConvexPolygonShape3D.new()
+			sh.points = bins[key]
+			var cs := CollisionShape3D.new()
+			cs.shape = sh
+			body.add_child(cs)
+			n += 1
+	notes.append("the glacier cave's colliders: %d hulls of %.1f m cells in place of the station's trimesh" % [n, HULL_CELL])
 	return n
 
 
