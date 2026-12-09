@@ -189,6 +189,41 @@ static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	return lerpf(h, minf(h, target + side * (h - target)), k)
 
 
+## THE SCARP (xanadu/xa_oidong_sites.gd: the Oidong table's edge at the Great Cataract). The drawn bake left the table's edge a
+## smooth slope (about 0.6 from the table's lip down to the plain); a scarp makes it a cliff along the table's own edge: the
+## ground under `c0` (the lip's height) that the plain reaches (`mask`: a flood over the slope from the plain, so a hollow on the
+## table is left alone) drops `drop` there, the slope below it eased from c0 - drop down to `c1` (the plain), where it meets the
+## ground again: h' = c1 + (h - c1) (c0 - drop - c1) / (c0 - c1). Its height fades from `r0` to `r1` round `ctr`, so the cliff
+## lowers into the slope at its ends. {box: Rect2, cell, nx, nz, mask: PackedByteArray, c0, c1, drop, ctr: Vector2, r0, r1}
+var scarps: Array = []
+
+
+func add_scarp(S: Dictionary) -> void:
+	scarps.append(S)
+	var b: Rect2 = S["box"]
+	_invalidate_box(b.position.x, b.position.y, b.end.x, b.end.y)
+
+
+static func scarp_h(S: Dictionary, x: float, z: float, h: float) -> float:
+	var c0: float = S["c0"]
+	var c1: float = S["c1"]
+	if h >= c0 or h <= c1:
+		return h
+	var b: Rect2 = S["box"]
+	if not b.has_point(Vector2(x, z)):
+		return h
+	var cell: float = S["cell"]
+	var i := clampi(int((x - b.position.x) / cell), 0, int(S["nx"]) - 1)
+	var j := clampi(int((z - b.position.y) / cell), 0, int(S["nz"]) - 1)
+	if (S["mask"] as PackedByteArray)[j * int(S["nx"]) + i] == 0:
+		return h
+	var w := 1.0 - smoothstep(float(S["r0"]), float(S["r1"]), Vector2(x, z).distance_to(S["ctr"] as Vector2))
+	if w <= 0.0:
+		return h
+	var drop := float(S["drop"]) * w
+	return c1 + (h - c1) * (c0 - drop - c1) / (c0 - c1)
+
+
 func set_carve(c: Vector2, r: float) -> void:
 	carve_c = c
 	carve_r = r
@@ -210,6 +245,10 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 			return true
 	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
 		return true
+	for Sc: Dictionary in scarps:
+		var sb: Rect2 = Sc["box"]
+		if x1 > sb.position.x and x0 < sb.end.x and z1 > sb.position.y and z0 < sb.end.y:
+			return true
 	for S: Dictionary in steps:
 		var sl: Vector2 = S["lip"]
 		var sr: float = float(S["run"]) + float(S["half"]) + float(S["depth"]) * 1.6
@@ -245,6 +284,8 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 		h = dam_h(x, z, h)
 	if not terrace.is_empty():
 		h = terrace_h(x, z, h)
+	for Sc: Dictionary in scarps:
+		h = scarp_h(Sc, x, z, h)
 	for S: Dictionary in steps:
 		h = step_h(S, x, z, h)
 	for B: Dictionary in basins:
@@ -664,7 +705,21 @@ const POND_R := 16.0
 const FLATS_PAD := 80.0
 const OUTLET_SILL := 6.0                # in the raised basin an outlet may start this far over its lake (the Ālph's sill: 2.3 m over Erehwon)
 const SOURCE_INTO := 60.0               # an outlet's line starts this far out in its lake's water
+const OUTLET_RISE := 3.0                # an outlet's line from its lake to the river's source never rises more than this over the
+                                        # lake's level (xa_oidong_sites's scarp set Jeḍ Ḍrāi's source level with the Great
+                                        # Cataract's pool 440 m off, over the cauldron's wall: its bed, the pool's, cut a trench
+                                        # 350 m deep whose banks reached Strongbow, 575 m from Keb Riwā)
 const RIVER_NEAR := 24.0
+
+
+## the ground along the straight line from a to b stays under `top` (sampled every 8 m)
+func _outlet_clear(a: Vector2, b: Vector2, top: float) -> bool:
+	var n := maxi(int(ceil(a.distance_to(b) / 8.0)), 1)
+	for k in range(n + 1):
+		var p := a.lerp(b, float(k) / float(n))
+		if height_at(p.x, p.y) > top:
+			return false
+	return true
 
 
 func _wet(p: Vector2) -> bool:
@@ -797,7 +852,7 @@ func _connect_rivers() -> Dictionary:
 					var ang := TAU * float(k) / 32.0
 					var q := s0 + Vector2(cos(ang), sin(ang)) * float(r)
 					var L := lake_at(q.x, q.y)
-					if not L.is_empty() and float(L["level"]) >= hs - sill and height_at(q.x, q.y) < float(L["level"]):
+					if not L.is_empty() and float(L["level"]) >= hs - sill and height_at(q.x, q.y) < float(L["level"]) 							and _outlet_clear(s0, q, float(L["level"]) + sill + OUTLET_RISE):
 						hit = q
 						break
 				if hit != Vector2.INF:
