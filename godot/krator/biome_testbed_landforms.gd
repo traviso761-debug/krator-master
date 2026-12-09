@@ -49,7 +49,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var cbox: Vector4 = cbox_v as Vector4 if cbox_v is Vector4 else Vector4(-240.0, -240.0, 240.0, 240.0)
 	var is_xa := (bid == "xanadu")
 	var is_ov := (bid == "opalvalley")
-	var ov_vein_mode := (2.0 if sid in ["lowerbed", "riftmouth"] else 1.0) if is_ov else 0.0
+	var is_gh := (bid == "godshearth")
+	var ov_vein_mode := (2.0 if sid in ["lowerbed", "riftmouth"] else 1.0) if is_ov else (3.0 if is_gh else 0.0)
 	for mk: String in ["frac", "strata", "karst"]:
 		if _mats.has(mk) and _mats[mk] is ShaderMaterial:
 			(_mats[mk] as ShaderMaterial).set_shader_parameter("opal_vein_mode", ov_vein_mode)
@@ -113,6 +114,13 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					p_out = (0.06 + 0.36 * sl) * smoothstep(0.46, 0.82, ridge_n)
 					if dist > 260.0 and ridge_n < 0.54:
 						continue
+			elif is_gh:
+				# Keep flat beaches, sinter aprons, and terrace flanks free of tall rectangular hoodoo pillars; place low tabular obsidian/sinter benches on slope breaks
+				if sl < 0.14 or sl > 0.44:
+					continue
+				p_out = (0.05 + 0.30 * sl) * smoothstep(0.50, 0.84, ridge_n)
+				if dist > 250.0 and ridge_n < 0.56:
+					continue
 			elif dist > 250.0:
 				p_out *= 1.35 # Enrich far_terrain transition zone
 			p_out *= o_dens
@@ -132,6 +140,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 					key = "ice_serac"
 				else:
 					key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.52 else "mesa_rib"
+			elif is_gh:
+				key = "sinter_bench" if SamplerScript.hash01(i, j, 2267) < 0.64 else "mesa_rib"
 			# Keep tall pointed spires on ridge crests, shoulders & valley benches; steep gorge walls take horizontal strata ledges
 			if sl > 0.36 and key in ["karst_spire", "hoodoo"]:
 				key = "mesa_rib"
@@ -139,7 +149,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var sy := lerpf(3.4, 12.5, u_sz) * (1.45 if dist > 260.0 else 1.0) * o_h
 			if key in ["sinter_bench", "mesa_rib"]:
 				sxz *= 1.45
-				sy *= (0.42 if (is_xa or is_ov) else 0.52)
+				sy *= (0.36 if is_gh else (0.42 if (is_xa or is_ov) else 0.52))
 			elif is_ov and key == "ice_serac":
 				sxz *= 0.82
 				sy *= 0.56
@@ -194,25 +204,27 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			var p_cliff := smoothstep(min_sl_c, min_sl_c + 0.26, sl_c) * (0.38 + 0.52 * band_n)
 			if is_xa:
 				p_cliff = smoothstep(0.32, 0.58, sl_c) * smoothstep(0.52, 0.86, band_n) * 0.42
+			elif is_gh:
+				p_cliff = smoothstep(0.34, 0.62, sl_c) * smoothstep(0.54, 0.86, band_n) * 0.36
 			if SamplerScript.hash01(i, j, 2833) > p_cliff:
 				continue
 			var cnrm: Vector3 = sampler.call("terrain_normal", wx, wz, 2.0)
 			var strike_yaw := atan2(cnrm.x, cnrm.z) + PI * 0.5 + (SamplerScript.hash01(i, j, 2879) - 0.5) * 0.55
 			var u_csz := SamplerScript.hash01(i, j, 2909)
 			var r_ck := SamplerScript.hash01(i, j, 2953)
-			var ckey := "mesa_rib" if (is_xa or (is_ov and r_ck < 0.62) or r_ck < 0.46) else (("sinter_bench" if is_ov else "breccia_crag") if r_ck < 0.86 else _pick_outcrop_key(bid, lkind, r_ck))
+			var ckey := "mesa_rib" if (is_xa or is_gh or (is_ov and r_ck < 0.62) or r_ck < 0.46) else (("sinter_bench" if is_ov else "breccia_crag") if r_ck < 0.86 else _pick_outcrop_key(bid, lkind, r_ck))
 			if bid == "copperglacier" and r_ck > 0.60:
 				ckey = "ice_serac"
 			var csxz := lerpf(2.6, 6.8, u_csz)
 			var csy := lerpf(2.2, 6.4, SamplerScript.hash01(i, j, 2999))
 			if ckey in ["mesa_rib", "sinter_bench"]:
 				csxz *= 1.35
-				csy *= (0.34 if is_xa else (0.46 if is_ov else 0.62))
+				csy *= (0.34 if (is_xa or is_gh) else (0.46 if is_ov else 0.62))
 			# Seat deep into the cliff face along -cnrm.xz so back half anchors inside rock and front ledge juts out cleanly!
 			var into_wall := Vector3(-cnrm.x, 0.0, -cnrm.z)
 			if into_wall.length_squared() > 1e-4:
 				into_wall = into_wall.normalized()
-			var wall_embed := 0.58 if is_xa else (0.48 if is_ov else 0.34)
+			var wall_embed := 0.58 if (is_xa or is_gh) else (0.48 if is_ov else 0.34)
 			var seat_pos := Vector3(wx, gh_c - csy * (0.12 if is_xa else 0.28), wz) + into_wall * (csxz * wall_embed)
 			var lean_up := Vector3.UP if (is_xa or is_ov) else Vector3(cnrm.x * 0.32, 1.0, cnrm.z * 0.32).normalized()
 			var cg_lin: Color = sampler.call("ground_color_linear", wx, wz)

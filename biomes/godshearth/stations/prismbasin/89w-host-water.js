@@ -9,8 +9,8 @@ const LAKE_DRAW=(function(){const R=TERR.R*1.1,box=[-R,-R,Math.min(R,-120),R],se
    /* THE LAKE'S SHORE VENTS (the model's record, 47b's heat): the water over them paler and greener, mineral and hot (core/water ext/61's tint) */
    tint:{box:[GH_SHORE_V.x-GH_SHORE_V.reach,GH_SHORE_V.z-GH_SHORE_V.reach,GH_SHORE_V.x+GH_SHORE_V.reach,GH_SHORE_V.z+GH_SHORE_V.reach],cell:6,
     at:(x,z)=>{const t=GH_HEAT(x,z)-GH_SOIL;if(t<4)return null;return{c:GH_LIN(t>45?0xd8ece0:0x9ad4c4),a:.25+.5*smooth(4,60,t)};}}});
-  const D=WATER.draw(W,{renderOrder:1,roughness:.08,metalness:.05,envMapIntensity:.45,surf:false,breakers:false,pick:true,
-   shallow:GH_LIN(0x5aa8a0),deep:GH_LIN(0x1e6670)});   /* clear, warm and mineral: blue-green over the bead sand */
+  const D=WATER.draw(W,{renderOrder:1,roughness:.06,metalness:.06,envMapIntensity:.55,surf:false,breakers:false,pick:true,
+   shallow:GH_LIN(0x46b8b0),deep:GH_LIN(0x134e62)});   /* vivid mineral turquoise-sapphire over Pele's-Amber glass-bead shoals */
   D.mesh.userData.inspectLabel=GH_LAKE.name;D.mesh.userData.probeSkip=true;return D;}
  catch(e){reportErr('lake: '+e.stack);return null;}})();
 // THE TERRACES (44s: GH_TER): 18 multi-lobed scalloped crescentic travertine rimstone basins + radial arcuate cascade curtains
@@ -34,18 +34,39 @@ const TER_DRAW=(function(){try{
     falls.push(WATER.fall({name:GH_TER.name+' curtain '+bi+'.'+k,lip:[[p0[0],p0[1],b.y],[p1[0],p1[1],b.y]],dir:[ux,uz],speed:.85,drop,
      foot:[pm[0]+ux*run,pm[1]+uz*run,nextY],fit:true,spread:.65}));
    }});
-  const P=WATER.drawPools(pools,{name:GH_TER.name,color:0xffffff,roughness:.06,metalness:.05,envMapIntensity:.5,renderOrder:1,pick:true,
-   gradient:{centre:GH_LIN(0x3ba4b4).getHex(),rim:GH_LIN(0xe4ddc8).getHex(),power:1.35}});
-  const F=WATER.drawFalls(falls,{name:GH_TER.name+':falls',color:GH_LIN(0xeef2ee),opacity:.74,rowStep:.4,cols:8,spray:false,plunge:false,renderOrder:3});
+  const P=WATER.drawPools(pools,{name:GH_TER.name,color:0xffffff,roughness:.05,metalness:.06,envMapIntensity:.58,renderOrder:1,pick:true,
+   gradient:{centre:GH_LIN(0x1e9cb8).getHex(),rim:GH_LIN(0xf2e8d2).getHex(),power:1.25}});
+  const F=WATER.drawFalls(falls,{name:GH_TER.name+':falls',color:GH_LIN(0xf4f8f4),opacity:.78,rowStep:.4,cols:8,spray:false,plunge:false,renderOrder:3});
   return{pools:P,falls:F};}catch(e){reportErr('terraces: '+e.stack);return null;}})();
-// THE SPIRES: the vents' sinter chimneys standing up from the bed under the water (Yellowstone Lake's hydrothermal spires), one host mesh, each spire
-// placed by its own hash round the vent; and the scalding water over them, a heat hazard on the one bake (KHAZ), where the water is over 45 degC
-const GH_SPIRES=(function(){const geos=[],U=(i,k)=>KRAND.unit(KRAND.hash(8160,i,k));
- for(let i=0;i<7;i++){const a=U(i,1)*TAU,r=i?8+34*U(i,2):0,x=GH_SHORE_V.x+Math.cos(a)*r,z=GH_SHORE_V.z+Math.sin(a)*r,b=terrainH(x,z),h=2.5+4.5*U(i,3),rb=1.2+1.6*U(i,4);
-  const g=new THREE.CylinderGeometry(rb*.35,rb,h,9,3);g.translate(x,b+h/2-.3,z);geos.push(g);}
+// THE SPIRES: hydrothermal sinter & sulfide chimneys standing up from the hot lake bed (Yellowstone Lake's West Thumb spires, plus emergent nearshore vents)
+function ghBuildSpireGroup(i0,i1,nearShore,label){
+ const geos=[],U=(i,k)=>KRAND.unit(KRAND.hash(8160,i,k));
+ let sx=0,sy=0,sz=0,n=0;
+ for(let i=i0;i<i1;i++){
+  const a=U(i,1)*TAU,r=(!nearShore&&i===i0)?0:6+28*U(i,2);
+  const x=(nearShore?shoreX(-150+(i-i0)*56)-22-24*U(i,5):GH_SHORE_V.x+Math.cos(a)*r);
+  const z=(nearShore?-150+(i-i0)*56:GH_SHORE_V.z+Math.sin(a)*r);
+  const b=terrainH(x,z),h=(nearShore?Math.max(2.2,-b+1.5+2.0*U(i,3)):3.4+5.6*U(i,3)),rb=1.2+1.6*U(i,4);
+  const g=new THREE.CylinderGeometry(rb*.28,rb,h,12,5);
+  const p=g.attributes.position;
+  for(let k=0;k<p.count;k++){
+   const px=p.getX(k),py=p.getY(k),pz=p.getZ(k),ang=Math.atan2(pz,px),vn=(py/h+.5);
+   const fl=1+.15*Math.cos(ang*5+i)+.10*Math.sin(vn*16);
+   p.setX(k,px*fl);p.setZ(k,pz*fl);
+  }
+  g.computeVertexNormals();
+  g.translate(x,b+h/2-.3,z);geos.push(g);
+  sx+=x;sy+=b+h/2-.3;sz+=z;n++;
+ }
  const pos=[],nor=[];geos.forEach(g=>{const G=g.toNonIndexed();pos.push(...G.attributes.position.array);nor.push(...G.attributes.normal.array);});
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
- const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xcfc6b0}));mesh.userData.inspectLabel='Sinter spires on the lake\'s bed (the shore vents\' chimneys, under the water)';scene.add(mesh);return mesh;})();
-REGISTER({name:'The hot lake\'s shore vents (sinter spires under scalding water)',x:GH_SHORE_V.x,z:GH_SHORE_V.z,y:terrainH(GH_SHORE_V.x,GH_SHORE_V.z)-1,r:48,h:10,
+ geo.computeBoundingBox();geo.computeBoundingSphere();
+ const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xd8ccb4}));mesh.userData.inspectLabel=label;scene.add(mesh);
+ return{mesh,cx:sx/Math.max(1,n),cy:sy/Math.max(1,n),cz:sz/Math.max(1,n)};
+}
+const GH_SPIRES=ghBuildSpireGroup(0,8,false,'Hydrothermal sinter spires under scalding lake water').mesh;
+const GH_NEAR_SPIRES=ghBuildSpireGroup(8,14,true,'Emergent nearshore hydrothermal sinter chimneys');
+REGISTER({name:'The hot lake\'s shore vents (sinter spires under scalding water)',x:GH_SHORE_V.x,z:GH_SHORE_V.z,y:terrainH(GH_SHORE_V.x,GH_SHORE_V.z)-2,r:48,h:14,
  tags:{hazard:{kind:'heat',danger:.5,falloff:'linear',shape:{type:'cyl',r:45,h:7}}}});
+REGISTER({name:'Emergent nearshore hydrothermal sinter chimneys',x:GH_NEAR_SPIRES.cx,z:GH_NEAR_SPIRES.cz,y:GH_NEAR_SPIRES.cy-6,r:195,h:18});
 window._water={lakeVents:GH_HEAT(GH_SHORE_V.x,GH_SHORE_V.z),terraces:!!TER_DRAW,creek:false,pools:0,poolMeshes:0,springs:LAYOUT.springs.length,lake:!!LAKE_DRAW};
