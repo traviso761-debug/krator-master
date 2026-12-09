@@ -36,6 +36,7 @@ global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse
 global.XMOD = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88p-xa-mod-record.js'));
 global.XMODCITY = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88rc-xa-mod-city.js'));
 global.XA_MOD_MENU = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', 'mod-menu.json'), 'utf8'));
+global.XAT_LOTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', 'atitlan-lots.json'), 'utf8'));   /* the Atitlan houses' lot table */
 const TOWN = 'settlements/xanadu-lake/targets/town/';
 ['89zl-xl-specs.js', '89zm-xl-fit.js', '89zp-xl-site.js', '89zq-xl-plan.js'].forEach(f => load(TOWN + f));
 const SPEC_SRC = fs.readFileSync(path.join(ROOT, TOWN, '89zl-xl-specs.js'), 'utf8');
@@ -101,16 +102,18 @@ for (const key of keys.filter(k => XL.FIT[k])) {
     got.every((v, i) => Math.abs(v - S.wealth[i]) <= .12) && Math.abs(C.andean / tot - S.andean * XL.FIXED) <= .1, got.map(v => v.toFixed(2)).join('/') + ', Andean ' + (C.andean / tot).toFixed(2));
   // the modular houses (MC3): the fixed share near XL.FIXED (core/city's pool draw: within .1); every modular lot a menu entry
   // Godot holds (gkey and v in the menu, not the plain fallback), its record under XMOD's rules on its lot, and a sim house id
-  const HS = P.filter(p => p.kind === 'house'), MOD = HS.filter(p => /^xa_mod_/.test(p.key)), fixedShare = 1 - MOD.length / Math.max(1, HS.length);
+  const HS = P.filter(p => p.kind === 'house'), MOD = HS.filter(p => /^xa_(mod|atl)_/.test(p.key)), fixedShare = 1 - MOD.length / Math.max(1, HS.length);
   T.ok(N + ': the fixed houses ' + (fixedShare * 100).toFixed(0) + ' % of ' + HS.length + ' (XL.FIXED ' + XL.FIXED * 100 + ' %, within 10 points)', Math.abs(fixedShare - XL.FIXED) <= .1, MOD.length + ' modular');
   const menuBad = L => L.filter(p => { const [b, tag] = String(p.gkey || '').split('~'); const M = XA_MOD_MENU;
     if (p.approx || !p.hid || !/^lk\./.test(p.hid)) return true;
+    /* an Atitlan house's entry is <def>~<frame>[+<form>] (kits/xanadu/ATITLAN.md), n its own (four seeds a slope form) */
+    if (/^xa_atl_/.test(b)) { const e = (M.options[b] || []).find(e => e.frame + (e.drop ? '+' + e.drop : '') === tag); return !e || !(p.v >= 0 && p.v < (e.n == null ? M.option_n : e.n)); }
     const n = tag ? M.option_n : M.n; if (!(p.v >= 0 && p.v < n)) return true;
     return tag ? !(M.options[b] || []).some(e => XMODCITY.menuTag(e) === tag) : false; });
   const mb = menuBad(MOD);
   T.ok(N + ': every modular lot a menu entry Godot holds (' + MOD.length + ' lots, ' + new Set(MOD.map(p => p.gkey)).size + ' option sets)', mb.length === 0, mb.length + ', first ' + (mb[0] && mb[0].id + ' ' + mb[0].gkey));
   T.neg(N + ': ...its negative: a lot asking for a set the menu lacks is caught', L => menuBad(L).length === 0, MOD.slice(0, 3).map(p => Object.assign({}, p, { gkey: p.key + '~arcade+dyer' })), MOD.slice(0, 3));
-  const rb = []; for (const p of MOD) { const pick = { modular: true, key: p.key, seed: KMODHOUSE.seedFor(XMODCITY.MENU_BASE, ['poor', 'middle', 'rich'].indexOf(p.wealth), p.v), opts: p.o };
+  const rb = []; for (const p of MOD.filter(p => /^xa_mod_/.test(p.key))) {   /* XMOD's rules on its own houses (the Atitlan houses are XATMOD's: kits/xanadu/tests/test-atitlan.js) */ const pick = { modular: true, key: p.key, seed: KMODHOUSE.seedFor(XMODCITY.MENU_BASE, ['poor', 'middle', 'rich'].indexOf(p.wealth), p.v), opts: p.o };
     for (const v of XMODCITY.check({ id: p.id, cls: p.wealth }, pick)) rb.push(v); if (rb.length) break; }
   T.ok(N + ': every modular house\'s record holds XMOD\'s rules on its lot (frame, trade, small)', rb.length === 0, rb.slice(0, 2).join('; '));
   // the lake's temple of an Order, when the town holds one (XL.temple): placed on a civic lot with its Order

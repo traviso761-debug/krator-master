@@ -32,6 +32,7 @@ global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse
 global.XMOD = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88p-xa-mod-record.js'));
 global.XMODCITY = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88rc-xa-mod-city.js'));
 global.XA_MOD_MENU = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', 'mod-menu.json'), 'utf8'));
+global.XAT_LOTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', 'atitlan-lots.json'), 'utf8'));   /* the Atitlan houses' lot table */
 const TOWN = 'settlements/xanadu-lake/targets/town/';
 ['89zl-xl-specs.js', '89zm-xl-fit.js', '89zn-xl-days.js', '89zp-xl-site.js', '89zq-xl-plan.js', '89zu-xl-people.js'].forEach(f => load(TOWN + f));
 const SIMF = ['77-sim-0-core.js', '77-sim-1-world.js', '77-sim-2-places.js', '77-sim-3-actors.js', '77-sim-4-nav.js', '77-sim-5-motion.js', '77-sim-5r-routes.js', '77-sim-6-season.js'];

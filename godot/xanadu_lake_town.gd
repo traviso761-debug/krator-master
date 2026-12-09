@@ -482,6 +482,8 @@ func _page_lots() -> Array:
 	for L_v: Variant in (current_town.get("lots", []) as Array):
 		var L: Dictionary = (L_v as Dictionary).duplicate()
 		L["y"] = LAKE_LVL + float(L.get("y", 0.0))
+		if L.has("base"):
+			L["base"] = LAKE_LVL + float(L["base"])
 		out.append(L)
 	stats["page_lots"] = out.size()
 	return out

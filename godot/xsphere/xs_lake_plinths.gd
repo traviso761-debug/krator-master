@@ -43,7 +43,10 @@ static func build(lots: Array, h: Callable, mat: Material) -> Dictionary:
 			continue
 		var x := float(L["x"])
 		var z := float(L["z"])
-		var y := float(L["y"])
+		# an Atitlan house (kits/xanadu/ATITLAN.md) steps down its lot in its own walls to its base: the plinth only below that,
+		# flush with its walls (its row's houses abut: a pad would overlap the next one's)
+		var y := float(L.get("base", L["y"]))
+		var pad := 0.0 if L.has("base") else PAD
 		var w := float(L["w"])
 		var d := float(L["d"])
 		var ry := float(L.get("ry", 0.0))
@@ -53,7 +56,7 @@ static func build(lots: Array, h: Callable, mat: Material) -> Dictionary:
 			continue
 		var top := y - 0.04                       # a hair under the house's floor: its own base hides the seam
 		var bot := g - SINK
-		var sz := Vector3(w + 2.0 * PAD, top - bot, d + 2.0 * PAD)
+		var sz := Vector3(w + 2.0 * pad, top - bot, d + 2.0 * pad)
 		var xf := Transform3D(Basis(Vector3.UP, ry), Vector3(x, (top + bot) * 0.5, z))
 		_box(st, xf, sz)
 		var cs := CollisionShape3D.new()

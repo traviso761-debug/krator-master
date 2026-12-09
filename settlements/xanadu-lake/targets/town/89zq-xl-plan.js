@@ -49,14 +49,25 @@ XL.HOUSES={poor:['xa_poor_a','xa_poor_b','xa_poor_c'],middle:['xa_mid_a','xa_mid
 XL.FIXED=.25;
 XL.MOD={poor:'xa_mod_poor',middle:'xa_mod_middle',rich:'xa_mod_rich'};
 XL.MOD_DIMS={xa_mod_poor:{w:10,d:10,h:9},xa_mod_middle:{w:16,d:16,h:13},xa_mod_rich:{w:22,d:22,h:17}};
+/* THE ATITLAN STONE HOUSES (kits/xanadu/ATITLAN.md, "Switching the lake plan to it"; the owner, 2026-12-09: "rebuild weaver with
+   the new atitlan xanadu set", "sprinkle in some regular xanadu style buildings too, like 25%"). A town whose layout.atitlan is
+   set takes XATMOD's lot table (kits/xanadu/atitlan-lots.json, as XAT_LOTS) for its modular share, the fixed Xanadu houses
+   (XL.FIXED, a quarter) beside them: narrow lots laid wall to wall along the contour (XL.ATL_GAPS), each house turned to face
+   downhill and stepped down its lot by its slope form (xlAtlLots) */
+XL.ATL=typeof XAT_LOTS!=='undefined'?XAT_LOTS:null;
+if(XL.ATL)Object.assign(XL.MOD_DIMS,XL.ATL.MOD_DIMS);
+XL.modKey=(S,c)=>S&&S.layout.atitlan&&XL.ATL?XL.ATL.MOD[c]:XL.MOD[c];
+XL.ATL_GAPS={harbour:[0,0],market:[0,0],residential:[0,0],industry:[0,.6]};
 /* the share of a town's poor and middling houses that keep its trade's yard (the rest are labourers, boatmen and shops) */
 XL.TRADE_SHARE=.5;
 /* the poor modular weight's factor: the small 10 m lot fits gaps a middling house does not, so frontage-courts draws more of them\n   than their share; this brings the towns' poor back to the spec's (test-xl-towns.js, within .12) */
 XL.POOR_W=.6;
-XL.CLASS=(()=>{const C={};for(const w of['poor','middle','rich']){for(const k of XL.HOUSES[w])C[k]=w;C[XL.HOUSES.andean[w]]=w;C[XL.MOD[w]]=w;}for(const k of XL.HOUSES.shops)C[k]='middle';return C;})();
-function xlPools(S){const W=xlWealth(S),a=S.andean,P={},F=XL.FIXED;
+XL.CLASS=(()=>{const C={};for(const w of['poor','middle','rich']){for(const k of XL.HOUSES[w])C[k]=w;C[XL.HOUSES.andean[w]]=w;C[XL.MOD[w]]=w;if(XL.ATL)C[XL.ATL.MOD[w]]=w;}for(const k of XL.HOUSES.shops)C[k]='middle';return C;})();
+/* layout.fixed: a town's own share of the pool for the fixed houses (an Atitlan town's narrow lots fit where a fixed house's do
+   not, so it asks for more to stand a quarter: the owner, 2026-12-09, "like 25%") */
+function xlPools(S){const W=xlWealth(S),a=S.andean,P={},F=S.layout.fixed==null?XL.FIXED:S.layout.fixed;
  for(const q of S.quarters){const w=W[q.id],pool=[];['poor','middle','rich'].forEach((c,i)=>{const share=w[i];if(!(share>0))return;const K=XL.HOUSES[c];
-   pool.push([XL.MOD[c],share*(1-F)*(c==='poor'?XL.POOR_W:1)]);
+   pool.push([XL.modKey(S,c),share*(1-F)*(c==='poor'?XL.POOR_W:1)]);
    K.forEach(k=>pool.push([k,share*F*(1-a)/K.length]));pool.push([XL.HOUSES.andean[c],share*F*a]);});
   if(q.role==='market')XL.HOUSES.shops.forEach(k=>pool.push([k,.12]));
   P[q.id]=pool.map(([k,v])=>[k,+v.toFixed(4)]);}
@@ -274,7 +285,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    S.works.filter(w=>w.at==='slope'||w.at==='stream').forEach(w=>{const q=w.at==='stream'&&streamQ?streamQ:rest;for(let i=0;i<w.n;i++)if(q)host(w.key,q.id,[main,R0+80],XL.WHY[w.key]||'a work of the town\'s trade',0);});
    T.blocks=blocks;
    const pools=xlPools(S),small={},gaps={},garden={};
-   for(const q of S.quarters){if(q.role==='ruin')pools[q.id]=XL.RUIN_POOL;gaps[q.id]=XL.GAPS[q.role]||[3,7];garden[q.id]=XL.GARDEN[q.role]==null?.1:XL.GARDEN[q.role];}
+   for(const q of S.quarters){if(q.role==='ruin')pools[q.id]=XL.RUIN_POOL;gaps[q.id]=(S.layout.atitlan&&XL.ATL_GAPS[q.role])||XL.GAPS[q.role]||[3,7];garden[q.id]=XL.GARDEN[q.role]==null?.1:XL.GARDEN[q.role];}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
    T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
    /* the census: each quarter kept to its households, the farthest from the landing let go first */
@@ -389,6 +400,28 @@ function xlModLot(key,P,block){const o=XL.modOpts(key,P,block);
  const pick=XMODCITY.lotPick({id:P.id,cls:P.wealth},Object.assign({world:0,fixedShare:0,menu:XL.MOD_MENU==null?24:XL.MOD_MENU},o));
  P.v=pick.v;P.o=Object.assign({},pick.opts,{y:P.o.y});P.gkey=pick.gkey;P.approx=!!pick.approx;P.hid='lk.'+key+'/'+String(P.id).slice(key.length+1);
  P.trade=pick.opts.trade||null;P.frame=pick.opts.frame||null;return P;}
+/* the Atitlan houses as laid (kits/xanadu/ATITLAN.md steps 3-4): each turned so its front (+z) faces downhill, its street floor (the
+   piece's origin, P.o.y) the uphill ground at its back, its slope form the largest whose drop the lot's drop across its depth
+   reaches (DROPS.<wealth>.<form>.take); its frame 'row' where a house abuts its east side (local +x), else 'end' (the open side);
+   gkey <def>~<frame>[+<form>], v from the lot's seed over the entry's n. P.base is where its walls stop: a lot dropping past the
+   last form's reach stands on a plinth below that (godot/xsphere/xs_lake_plinths.gd) */
+function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P=>P.kind==='house'&&/^xa_atl_/.test(P.key));if(!L.length)return;
+ const h=(x,z)=>xlH(key,x,z),M=XL.MOD_MENU,on=n=>Math.max(1,n|0);
+ const edge=(P,s)=>{const f=[Math.sin(P.ry),Math.cos(P.ry)],r=[Math.cos(P.ry),-Math.sin(P.ry)],v=[];
+  for(const a of[-.4,0,.4])v.push(h(P.x+f[0]*s*P.d/2+r[0]*a*P.w,P.z+f[1]*s*P.d/2+r[1]*a*P.w));return v;};
+ for(const P of L){let F=edge(P,1),B=edge(P,-1);const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  if(mean(F)>mean(B)){P.ry+=Math.PI;[F,B]=[B,F];}
+  const y=Math.max(...B),drop=Math.max(0,y-Math.min(...F)),D=A.DROPS[P.wealth]||A.DROPS.poor;
+  let form='flat';for(const f in D)if(drop>=D[f].take[0]&&D[f].drop>=D[form].drop)form=f;
+  P.o.y=+y.toFixed(3);P.drop=+drop.toFixed(2);P.form=form;P.base=+(y-D[form].drop).toFixed(3);}
+ for(const P of L){const r=[Math.cos(P.ry),-Math.sin(P.ry)];
+  const nb=L.some(Q=>Q!==P&&Math.abs(Math.cos(Q.ry-P.ry))>.9&&Math.abs((Q.x-P.x)*r[0]+(Q.z-P.z)*r[1]-(P.w+Q.w)/2)<.8&&
+   Math.abs((Q.x-P.x)*Math.sin(P.ry)+(Q.z-P.z)*Math.cos(P.ry))<Math.min(P.d,Q.d)/2);
+  P.frame=nb?'row':'end';const tag=P.frame+(P.form==='flat'?'':'+'+P.form);
+  const ent=M&&M.options&&(M.options[P.key]||[]).find(e=>XMODCITY.menuTag(e)===tag||(e.frame===P.frame&&(e.drop||'flat')===P.form));
+  const n=on(ent&&ent.n!=null?ent.n:(M?M.option_n:4)),s=XMODCITY.lotSeed(0,P.id);
+  P.v=Math.floor(KMODHOUSE.u(s,'xl.atl',0)*n)%n;P.gkey=P.key+'~'+tag;P.approx=!ent;P.o=Object.assign({},P.o,{frame:P.frame,drop:P.form});
+  P.hid='lk.'+key+'/'+String(P.id).slice(key.length+1);}}
 function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);const G=xlGeo(key),Lay=S.layout;
  const mid=[0,xlShoreZ(key,0)-(G.benches.length?G.benches[G.benches.length-1].d1:Lay.rows[Lay.rows.length-1])/2];
  const L={o:mid,h:(x,z)=>xlH(key,x+mid[0],z+mid[1]),P:(x,z)=>[x-mid[0],z-mid[1]]};
@@ -416,6 +449,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
   if(l.order){P.order=l.order;P.o.order=l.order;P.o.seed=l.tseed;P.o.id=l.tid;}
   if(kind==='house'&&/^xa_mod_/.test(l.key))xlModLot(key,P,T.blocks.find(b=>b.id===l.court));
   place.push(P);}
+ xlAtlLots(key,place);
  // the market's stalls (opt-in extra/88e): two rows in the square's lower half facing their aisle (the hall at its head), the
  // trade from each stall's own hash
  {const D=xlDims('xa_stall',0),mk=Lay.market;if(D&&mk&&S.stalls>0){const per=Math.ceil(S.stalls/2),dx=Math.min(9,(mk.w-16)/per);

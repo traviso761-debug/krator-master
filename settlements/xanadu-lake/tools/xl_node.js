@@ -26,6 +26,8 @@ global.XMOD = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88p-xa-mod-rec
 global.XMODCITY = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88rc-xa-mod-city.js'));
 const MENU = path.join(ROOT, 'kits', 'xanadu', 'mod-menu.json');
 global.XA_MOD_MENU = process.env.XL_NO_MENU ? null : JSON.parse(fs.readFileSync(MENU, 'utf8'));
+/* the Atitlan houses' lot table (kits/xanadu/atitlan-lots.json, XATMOD's): a town with layout.atitlan lays them */
+global.XAT_LOTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', 'atitlan-lots.json'), 'utf8'));
 const TOWN = 'settlements/xanadu-lake/targets/town/';
 ['89zl-xl-specs.js', '89zm-xl-fit.js', '89zp-xl-site.js', '89zq-xl-plan.js'].forEach(f => load(TOWN + f));
 module.exports = { ROOT, MENU, keys: () => Object.keys(XL.SPECS), run: key => xlRun(key), XL };

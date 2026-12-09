@@ -44,7 +44,7 @@ const GROUND_CELL = 10, GROUND_HALF = 2000,   /* 2000: the furthest lots stand 1
   GROUND_N = GROUND_HALF * 2 / GROUND_CELL + 1;
 const GROUND_DIR = path.join(OUT_DIR, 'ground');
 fs.mkdirSync(GROUND_DIR, { recursive: true });
-const KIT_OF = k => (k === 'xa_timber_yard' ? 'xanadu-citadel' : /^xa_temple_(town|chapel)$/.test(k) ? 'xanadu-temples' : 'xanadu');
+const KIT_OF = k => (k === 'xa_timber_yard' ? 'xanadu-citadel' : /^xa_atl_/.test(k) ? 'xanadu-atitlan' : /^xa_temple_(town|chapel)$/.test(k) ? 'xanadu-temples' : 'xanadu');
 const r3 = v => Math.round(v * 1000) / 1000;
 function layTown(key) {
   const T = XLN.run(key), lots = [];
@@ -59,6 +59,8 @@ function layTown(key) {
     /* a temple: the pack holds xa_temple_<tier>#0..7 with no Order's dress yet (the temple menu by Order is MC9's second half),\n       so the lot takes the entry of its Order's spoke (v = the Order's index) and says so: Godot draws one plan an Order, undressed */
     if (p.order) { L.order = p.order; L.seed = p.o.seed; L.v = XMODCITY.ORDERS.indexOf(p.order); L.order_dress = false; }
     if (p.approx) L.approx = true;
+    /* an Atitlan house: its slope form and where its walls stop (godot/xsphere/xs_lake_plinths.gd stands a plinth only below that) */
+    if (p.base != null) { L.base = r3(p.base); L.form = p.form; L.frame = p.frame; L.drop = p.drop; }
     if (p.water) L.water = true;
     if (p.ruin) L.ruin = true;
     lots.push(L);
