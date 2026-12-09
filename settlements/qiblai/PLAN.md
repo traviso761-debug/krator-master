@@ -115,8 +115,9 @@ and `qiblai` in core/tags' vocabulary (`TODO.md`, the ride-along) are not prereq
   whose: "both"): ~1.7 km south-east of the centre, as the Xanadu sim's tune has it (XAN_TUNE: ~300 workers, ~400 t of oil a
   year, most to Qiblai, a fifth to the Sultan's citadel; the Geomancers' caravans stop at the town). The Geomancers' yard (the
   still-house, four tanks, pipe racks, the generator house, warehouses, drum stacks, their chapterhouse, the caravans' fuel
-  station), twelve pumpjacks, the workers' village of stilt houses and tents; Yuni's mission (the Order's chapter house behind
-  a gatehouse, its school, bell tower and bathhouse); the Prismarchy's tithe house on the road (the council's cut: a Qiblai
+  station), twelve pumpjacks, the workers' village of stilt houses and tents; Yuni's mission (its school, bell tower and bathhouse behind
+  a gatehouse; no chapter house of the Order: Qiblai's only chapterhouse is the Geomancers', in their yard, the owner,
+  2026-12-07); the Prismarchy's tithe house on the road (the council's cut: a Qiblai
   gate temple; the council's cut a tenth, the Sultan's licence a fifth); a cobbled road off the south road. The light (the
   owner, relayed the same day: "Qiblai will be electrified along all major avenues and in buildings except in poor areas"):
   the Prismarchy's generator house by the south road burns its cut and wires the four major avenues (a lamp on every pole,

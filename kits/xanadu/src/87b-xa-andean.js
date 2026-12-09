@@ -46,7 +46,7 @@ function buildXaAndeanPoor(G,o){reseed(32601+(o.v|0));const V=xV(o),W=8,D=7,H1=3
  else{vB('xPaint',0,YT,0,W+.5,.35,D+.5,0,trim);xnXORail(0,YT+.35,D/2+.2,0,W-.4,XAN.sky);vPst('xDrumS',W/2-1.2,YT+.35,-D/2+1.2,.7,1.4,xC(xPick([XAN.orange,0x2a2a2a])));
   vnDryingRack(-1,YT+.35,0,0,4);}
  if(V===3){vnAwning(-1.4,.5+H1-.2,D/2+.2,0,3.6,1.6,xC(xPick([XAN.magenta,XAN.sky,XAN.yellow])));}
- for(const s of[-1,1])vPst('vClayPot',s*3.6,.5,D/2+.6,.28,.5,xC(0x9a5a38));vnFolk(1,D/2+3,2,1.5);}
+ for(const s of[-1,1])vPst('vClayPot',s*3.6,.5,D/2+.6,.28,.5,xC(0x9a5a38));}
 
 // ---------------------------------------------------------------- MIDDLE: the cholet
 // four storeys: a shop and a hall behind big stepped frames on the ground, two floors of stepped-frame bays under
@@ -68,7 +68,7 @@ function buildXaAndeanMid(G,o){reseed(32621+(o.v|0));const V=xV(o),W=12,D=10,NS=
  {const cw=6.5,cd=5.5,cx=-1.5,cz=-1;vB('vPlaster',cx,YT+.3,cz,cw,2.8,cd,0,xC(f[1]));xnTibWin(cx,YT+1.0,cz+cd/2,0,1.2,1.4,lit?'lit':'glass',xC(f[2]),{noVal:true});xnTibWin(cx+cw/2,YT+1.0,cz,Math.PI/2,1.0,1.3,lit?'lit':'glass',xC(f[2]),{noVal:true});
   vnDoor(cx-2,YT+.3,cz+cd/2,0,.9,2.0,'xPaint',xC(f[2]),xC(0x2a1a10),false);vnGableRoof(cx,YT+3.1,cz,cw+.8,cd+.8,1.6,0,'xGableT',xC(V===1?0x2a6a3a:0xb8563a),.5);}
  vnPlanter(3.5,YT+.3,2,2.2,.6,0,xC(0x8a5a3a));vPst('xDrumS',4.2,YT+.3,-3.2,.6,1.3,xC(0x2a2a2a));
- vnFolk(0,D/2+3,3,2);}
+ }
 
 // ---------------------------------------------------------------- RICH: the cholet palace
 // six storeys with an octagonal corner tower, great stepped frames three storeys tall, a ballroom band of round
@@ -101,7 +101,7 @@ function buildXaAndeanRich(G,o){reseed(32641+(o.v|0));const V=xV(o),W=16,D=13,NS
   if(V===1)vnGableRoof(cx,YT+3.5,cz,cw+1,cd+1,2.0,0,'xGableT',xC(0xb8563a),.6);else xnGiltRoof(cx,YT+3.5,cz,cw,cd,0,{frame:0,rise:2.2,over:.8});}
  xnTree(4.5,2.5,3.2,undefined,YT+.3);vnPlanter(5,YT+.3,-3.5,2.4,.6,0,xC(0x8a5a3a));
  if(lit){for(const s of[-1,1])vnLampPost(s*5,0,D/2+3.5,3.4);for(let k=1;k<NS;k++)vBall('vBulb',0,.6+k*SH-.5,D/2+.3,.08);}
- vnFolk(0,D/2+4.5,3,2);}
+ }
 
 XA.def({key:'xa_andean_poor',name:'Palopó shop-house',family:'Housing — poor',tags:{type:['single-family dwelling','market/shop'],wealth:'poor',lit:false},w:16,d:14,h:10,fw:8.3,fd:7.3,build:buildXaAndeanPoor});
 XA.def({key:'xa_andean_mid',name:'Cholet',family:'Housing — middle',tags:{type:['multi-family dwelling','market/shop'],wealth:'middle',lit:false},w:20,d:16,h:20,fw:12.4,fd:10.4,build:buildXaAndeanMid});

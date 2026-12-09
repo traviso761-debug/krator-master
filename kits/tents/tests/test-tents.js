@@ -171,5 +171,14 @@ function band(c) {
   ok('caravan halts: laager and line pitched whole, eight wagons, no overlap', !probs.length, tight.short.length > 0, probs.join(' | ') || sum.join(', '));
 }
 
+{
+  /* the Golden Tears' prospecting camp: its gold room is a workshop tent the kit keys '@workshop:gold', staffed by a prospector */
+  const P = KCAMP.tentProgram({ id: 'tears', culture: 'xanadu', households: 6, trades: ['gold'], guard: 2 }), keys = P.program.tents.map(e => e.key);
+  const gk = keys.find(k => /@workshop:gold$/.test(k)), C = KCAMP.census({ id: 'tears', world: 0, culture: P.culture, program: P.program });
+  const N = KCAMP.tentProgram({ id: 'tears-n', culture: 'xanadu', households: 6, trades: ['nogold'], guard: 2 });
+  ok('core/camp gold trade: the Tears\' gold room is a trade tent with a prospector', !!gk && P.row.kind(gk) === 'trade' && P.row.work[gk].role === 'prospector' && C.people.some(p => p.role === 'prospector'),
+    !Object.values(N.row.work).some(w => w.role === 'prospector'), (gk || 'no gold tent') + ', ' + C.people.filter(p => p.role === 'prospector').length + ' prospector');
+}
+
 console.log(bad ? 'FAILED: ' + bad : 'ALL PASS');
 process.exit(bad ? 1 : 0);

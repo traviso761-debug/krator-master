@@ -29,7 +29,7 @@ function buildHlRepStageTenement(G,o){reseed(22101+(o.v|0));const R=2.6,L=26,yc=
 // conveyor climbing from the scrap bins to the charging hopper; a frame cast-house under a steep corrugated gable.
 function buildHlRepSmelter(G,o){reseed(22111+(o.v|0));const rust=hC(vPick(HSV.rust)),iron=hC(0x3a3430),log=hC(vPick(HPAL.aged)),corr=hC(vPick(HSV.corr)),lit=vLit()?'lit':'glass';
  vnReg('Smelter',0,0,14,20);
- vB('hRubB',-3,0,0,9,7,8,0,hC(vPick(HPAL.rubble)));vnPatch(-3,.5,4.05,0,8,5.5,9);vnPatch(-7.55,.5,0,-Math.PI/2,7,5.5,8);
+ vB('hRubB',-3,0,0,9,7,8,0,hC(vPick(HPAL.rubble)));vnPatch(-3,.5,4.05,0,8,5.5,9);vnPatch(-7.42,.5,0,-Math.PI/2,7,5.5,8);
  vB('vDarkB',-3,.4,4.08,1.6,1.4,.06,0);kput('vEmber',[-3,.8,4.02],null,[.6,.45,.2]);kput('hRCHeap',[-3,-.05,7.5],null,[2.4,1.1,2],hC(0x3a3028));for(let k=0;k<5;k++)kput('vEmber',[-3+rr(-1.4,1.4),.35,7.5+rr(-1,1)],null,[.35,.18,.35]);
  for(const x of[-5.6,-.4]){vPst('vPipeR',x,7,-2.5,.7,11,null);for(let k=1;k<4;k++)kput('vHoop',[x,7+k*2.8,-2.5],qEuler(Math.PI/2,0,0),[.72,.72,2],iron);}
  kput('hTankC',[-3,8.2,1.4],null,[1.6,2.4,1.6],rust);kput('vConeI',[-3,6.4,1.4],qEuler(Math.PI,0,0),[1.6,1.2,1.6],rust);                             // the charging hopper
@@ -54,7 +54,7 @@ function buildHlRepWreckMarket(G,o){reseed(22121+(o.v|0));const L=22,R=7,arc=Mat
 // in the yard, a frame office with its gable at the gate end.
 function buildHlRepPressWorks(G,o){reseed(22131+(o.v|0));const W=24,D=14,H=4.4,corr=hC(vPick(HSV.corr)),log=hC(vPick(HPAL.aged)),iron=hC(0x3a3430),rust=hC(vPick(HSV.rust)),lit=vLit()?'lit':'glass';
  vnReg('Press works',0,0,14,8);
- vB('vCorr',0,0,0,W,H,D,0,corr.clone().multiplyScalar(.85));vnPatch(0,.5,D/2+.02,0,18,3,10);
+ vB('vCorr',0,0,0,W,H,D,0,corr.clone().multiplyScalar(.85));vnPatch(0,.5,D/2-.08,0,18,3,10);
  for(let k=0;k<5;k++){const x=-W/2+W*(k+.5)/5;kput('vCorr',[x,H+1.1,0],qEuler(0,0,.55),[W/5*1.12,.1,D+.4],corr);hnPlate(x+W/10-.15,H,0,.08,2.1,D-.4,0);}   // sawtooth roofs, glazed north lights
  hnDoorway(0,0,D/2,0,5,3.6,{c:iron});vB('vIron',0,3.8,D/2+.1,6,.2,.12,0,iron);
  for(const s of[-1,1]){beam('vIron',[s*9,0,D/2+2],[s*9,6,D/2+5],.25,.25,iron);beam('vIron',[s*9,0,D/2+8],[s*9,6,D/2+5],.25,.25,iron);}vB('vIron',0,6,D/2+5,19,.4,.5,0,rust);

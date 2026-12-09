@@ -106,7 +106,7 @@
     var td=E.day[d]; if(td && m>60){ tot+=of(td); days+=m/1440; }
     return days>0 ? tot/days : 0; }
   function fellShort(E, g){ var d=today(); for(var k=Math.max(0, d-E.window); k<=d; k++){ var D=E.day[k]; if(D && D.short && D.short[g]>0) return true; } return false; }
-  function stockIn(E, g){ var n=0; E.warehouses.forEach(function(W){ n+=W.stock[g]||0; }); return n; }
+  function stockIn(E, g){ var n=0; E.warehouses.forEach(function(W){ n+=W.own && W.own[g] ? 0 : (W.stock[g]||0); }); return n; }   /* an earmark (SIM.earmark) is not for sale */
   function sitesIn(E, g){ var n=0; E.sites.forEach(function(P){ n+=P.stock[g]||0; }); return n; }
   function atSea(g, key, end){ var T=SIM.TRADE, n=0; if(!T) return 0;
     T.order.forEach(function(id){ var R=T.routes[id]; R.carriers.forEach(function(C){ if(C.to==null && C.dest==null) return;   /* C3: a carrier past a halt is still bound for its trade stop */

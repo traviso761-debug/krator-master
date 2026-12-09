@@ -40,7 +40,7 @@ function buildXaScrapHouse(G,o){reseed(33001+(o.v|0));XS_SEED=33001+(o.v|0);cons
  xnXSRoof(0,top,0,Wu+.7,Du+.7,0,.34,S);xnXSRoofRails(0,top+.34,0,Wu+.7,Du+.7,0,.3,S);
  xnXSLantern(1.6,top+.34,-1.0,1.0,1.6,{dome:'glass',lit});
  for(const s of[-1,1])xnXSFinial(s*(Wu/2+.15),top+.34,Du/2+.15,.9);
- vnReg('Panel House',0,0,5.6,top+4);vnFolk(0,D/2+3,2,2);}
+ vnReg('Panel House',0,0,5.6,top+4);}
 XA.def({key:'xa_scrap_house',name:'Panel House',family:'Scrap: houses',tags:XS_TAG('single-family dwelling','common'),w:11,d:11,h:18,fw:8.4,fd:7.4,nv:3,build:buildXaScrapHouse});
 
 /* ---------------------------------------------------------------- 2. Panel Row (three narrow houses, one frontage) */
@@ -54,7 +54,7 @@ function buildXaScrapRow(G,o){reseed(33011+(o.v|0));XS_SEED=33011+(o.v|0);const 
   const top=xnXSBlock(x,3.2,0,5.4,ns*3,D-.4,0,{S:Sk,pat,win:{rows:[1,2],every:2},lit,quoins:h!==1});
   xnXSRoof(x,top,0,5.8,D,0,.3,Sk);xnXSRail(loc(x,0,-2.7,D/2-.3,0),loc(x,0,2.7,D/2-.3,0),top+.3,{S:Sk});
   for(const s of[-1,1])xnXSFinial(x+s*2.75,top+.3,D/2,.8);}
- vnReg('Panel Row',0,0,9.5,16);vnFolk(0,D/2+3.5,3,5);}
+ vnReg('Panel Row',0,0,9.5,16);}
 XA.def({key:'xa_scrap_row',name:'Panel Row',family:'Scrap: houses',tags:XS_TAG('multi-family dwelling','common'),w:18.5,d:12,h:17,fw:17.6,fd:8.2,nv:3,build:buildXaScrapRow});
 
 /* ---------------------------------------------------------------- 3. Lantern House (a rich courtyard house) */
@@ -82,7 +82,7 @@ function buildXaScrapCourt(G,o){reseed(33021+(o.v|0));XS_SEED=33021+(o.v|0);cons
  /* the corner tower: a drum of verdigris panels in bronze bands standing proud of the corner, glazed to both streets, a glass cap */
  const tx=-W/2+1.2,tz=D/2-1.2,th=xnXSDrumFace(tx,0,tz,2.3,12,{S,glaze:[0,-Math.PI/2],lit});
  kput('xsBronzeOct',[tx,th,tz],null,[2.7,.2,2.7],xC(XS.bronze));xnXSDome(tx,th+.2,tz,2.4,'glass',{lit});
- vnReg('Lantern House',0,0,13,17);vnReg('Lantern House — corner tower',tx,tz,2.6,16);vnFolk(0,D/2+3,3,4);}
+ vnReg('Lantern House',0,0,13,17);vnReg('Lantern House — corner tower',tx,tz,2.6,16);}
 XA.def({key:'xa_scrap_court',name:'Lantern House',family:'Scrap: houses',tags:XS_TAG('single-family dwelling','rich'),w:28,d:27,h:18,fw:26.4,fd:24.4,nv:3,eye:[3,30,0,2],build:buildXaScrapCourt});
 
 /* ---------------------------------------------------------------- 4. Girder Arcade (shops behind a pointed arcade) */
@@ -100,7 +100,7 @@ function buildXaScrapBazaar(G,o){reseed(33031+(o.v|0));XS_SEED=33031+(o.v|0);con
  const top=xnXSBlock(0,4.4,-1.5,W-.4,3,8.6,0,{S,pat:XS_PATS[(V+2)%4],win:{rows:[1,2],every:2},lit});
  xnXSRoof(0,top,-1.5,W+.2,9.2,0,.32,S);
  for(let i=0;i<=n;i++)xnXSFinial(-W/2+bw*i,top+.32,2.9,1.0);
- vnReg('Girder Arcade',0,0,16,9);vnFolk(0,9,5,10);}
+ vnReg('Girder Arcade',0,0,16,9);}
 XA.def({key:'xa_scrap_bazaar',name:'Girder Arcade',family:'Scrap: trade',tags:XS_TAG(['market/shop'],'common'),w:32,d:16,h:10,fw:30.4,fd:12.6,nv:3,build:buildXaScrapBazaar});
 
 /* ---------------------------------------------------------------- 5. Terminus Serai (the caravan terminus) */
@@ -127,8 +127,8 @@ function buildXaScrapSerai(G,o){reseed(33041+(o.v|0));XS_SEED=33041+(o.v|0);cons
  /* the kiosk over the well, the beasts' corner, the goods */
  kput('xOctS',[0,0,0],null,[1.3,.8,1.3],xC(XS.stone));kput('vDarkB',[0,.79,0],null,[1.4,.02,1.4]);
  xnXSPavilion(0,0,0,3.4,3.8,S,lit);
- for(let i=0;i<3;i++)xnYak(-9+i*2.6,-8,.4);vnSacks(8,0,-8,4);vnCrate(9,0,8,1.1,.4);vnCrate(9.6,0,6.6,.9,.2);vnSacks(-8,0,8,3);
- vnReg('Terminus Serai',0,0,22,9);vnReg('Terminus Serai — gate',0,gz,7.5,15);vnFolk(0,-4,6,9);}
+ for(let i=0;i<3;i++)rng();vnSacks(8,0,-8,4);vnCrate(9,0,8,1.1,.4);vnCrate(9.6,0,6.6,.9,.2);vnSacks(-8,0,8,3);
+ vnReg('Terminus Serai',0,0,22,9);vnReg('Terminus Serai — gate',0,gz,7.5,15);}
 XA.def({key:'xa_scrap_serai',name:'Terminus Serai',family:'Scrap: trade',tags:XS_TAG(['tavern/inn','market/shop','infrastructure'],'civic'),w:46,d:47,h:19,fw:44.4,fd:44.4,nv:3,eye:[8,46,0,14],build:buildXaScrapSerai});
 
 /* ---------------------------------------------------------------- 6. Garrison Gate (two towers, a girder gate, the barracks) */
@@ -155,7 +155,7 @@ function buildXaScrapGate(G,o){reseed(33051+(o.v|0));XS_SEED=33051+(o.v|0);const
  const bt=xnXSBlock(0,3.8,bz,21.6,3,7.6,0,{S,pat:'band',win:{rows:[1,2],every:2},lit,quoins:false});
  xnXSRoof(0,bt,bz,22.4,8.4,0,.3,S);xnXSRoofRails(0,bt+.3,bz,22.4,8.4,0,.3,S);
  xnFlagpole(0,bt+.3,bz,5,xC(XPAL.saffron));
- vnReg('Garrison Gate',0,TZ,10,tt+3);vnReg('Garrison Gate — barracks',0,bz,11,8);vnFolk(0,TZ+7,3,3);}
+ vnReg('Garrison Gate',0,TZ,10,tt+3);vnReg('Garrison Gate — barracks',0,bz,11,8);}
 XA.def({key:'xa_scrap_gate',name:'Garrison Gate',family:'Scrap: garrison',tags:XS_TAG(['military','civic'],'civic'),w:38,d:24,h:22,fw:37,fd:22,nv:3,eye:[5,30,0,4],build:buildXaScrapGate});
 
 /* ---------------------------------------------------------------- 7. Glass-Crowned Tower (watch and signal) */
@@ -188,7 +188,7 @@ function buildXaScrapShrine(G,o){reseed(33071+(o.v|0));XS_SEED=33071+(o.v|0);con
    kput('xsBronzeOct',[x,1.4,z],null,[.4,.06,.4],br);kput('xsBronzeOct',[x,2.4,z],null,[.4,.06,.4],br);}
   for(const z of[PZ-6.6,PZ+6.6])xnXSCol(x,1.0,z,2.4,0,{S,s:.2});vB('xsShellB',x,3.4,PZ,1.5,.16,13.6,0,xC(S.b));}
  xnXSPool(0,0,9.6,6.4,4.6,0,{S});
- vnReg('Wheel Shrine',0,PZ,8,17);vnFolk(0,7,3,3);}
+ vnReg('Wheel Shrine',0,PZ,8,17);}
 XA.def({key:'xa_scrap_shrine',name:'Wheel Shrine',family:'Scrap: civic',tags:XS_TAG('religious','civic'),w:18,d:27,h:19,fw:16.4,fd:26,nv:3,eye:[3,22,0,-4],build:buildXaScrapShrine});
 
 /* ---------------------------------------------------------------- 9. Cistern Pavilion (a pavilion at the head of a mosaic pool) */
@@ -198,7 +198,7 @@ function buildXaScrapPavilion(G,o){reseed(33081+(o.v|0));XS_SEED=33081+(o.v|0);c
  xnXSPavilion(0,.9,-6.4,3.3,3.6,S,lit);
  xnFountain(0,.9,-6.4,.9,stone);
  for(const a of[-1,1])for(const b of[-1,1]){const x=a*4.8,z=3+b*6.3;xnXSCol(x,0,z,1.8,0,{S,s:.2,cap:false});xnXSFinial(x,1.8,z,.8);}
- vnReg('Cistern Pavilion',0,-6.4,4.2,12);vnReg('Cistern Pavilion — pool',0,3,6,1);vnFolk(0,10.5,2,3);}
+ vnReg('Cistern Pavilion',0,-6.4,4.2,12);vnReg('Cistern Pavilion — pool',0,3,6,1);}
 XA.def({key:'xa_scrap_pavilion',name:'Cistern Pavilion',family:'Scrap: civic',tags:XS_TAG(['civic','infrastructure'],'civic'),w:14,d:24,h:12,fw:11,fd:23,nv:3,eye:[2,19,0,-5],build:buildXaScrapPavilion});
 
 /* ---------------------------------------------------------------- 10. Cable Bridge (a footbridge between two stair towers) */
@@ -218,7 +218,7 @@ function buildXaScrapBridge(G,o){reseed(33091+(o.v|0));XS_SEED=33091+(o.v|0);con
    for(const hh of[.36,.68])beam('xsCable',[a[0],a[1]+hh,z],[b[0],b[1]+hh,z],.012,.012,cab);beam('xsBronzeB',[a[0],a[1]+1.05,z],[b[0],b[1]+1.05,z],.07,.05,br);}
   if(k>0){beam('xsCable',[a[0],a[1]-1.3,0],[a[0],a[1]-.3,0],.01,.01,cab);kput('xsBulbB',[a[0],a[1]-1.3,0],qEuler(Math.PI,0,0),[.16,.32,.16],br);if(lit)vBall('vBulb',a[0],a[1]-1.4,0,.07);}}
  for(const z of[-1.12,1.12])kput('xsGirder',[x1,Y(1)+.55,z],null,[.09,1.0,.09],st);
- vnReg('Cable Bridge',0,0,12,12);vnFolk(0,4,2,6);}
+ vnReg('Cable Bridge',0,0,12,12);}
 XA.def({key:'xa_scrap_bridge',name:'Cable Bridge',family:'Scrap: civic',tags:XS_TAG('infrastructure','civic'),w:25,d:8,h:14,fw:24.6,fd:4.6,nv:3,eye:[3,13,0,0],build:buildXaScrapBridge});
 
 /* ---------------------------------------------------------------- the guilds, the stores and the baths (the owner, 2026-11-11) */
@@ -254,7 +254,7 @@ function buildXaScrapGuildSalvage(G,o){reseed(33101+(o.v|0));XS_SEED=33101+(o.v|
  for(const z of[-5,1])xnXSBeam([YX-5.5,z],[YX+5.5,z],7.4,{S});for(const x of[-5.5,5.5])xnXSBeam([YX+x,-5],[YX+x,1],7.4,{S});xnXSBeam([YX-5.5,-2],[YX+5.5,-2],7.4,{S,h:.5});
  vB('xsBronzeB',YX+1.5,6.45,-2,1,.45,.8,0,br);beam('xsCable',[YX+1.5,6.45,-2],[YX+1.5,3.55,-2],.015,.015,xC(XS.cable));vBall('xsBall',YX+1.5,3.5,-2,.14,br);
  vB('xsPanel',YX+1.5,2.2,-2,2.4,1.2,.07,0,xC(S.a));
- vnReg("Salvagers' Guildhall",HX,0,12,12);vnReg("Salvagers' Guildhall — panel yard",YX,-2,7,8);vnFolk(HX,D/2+5,3,4);vnFolk(YX,4,2,3);}
+ vnReg("Salvagers' Guildhall",HX,0,12,12);vnReg("Salvagers' Guildhall — panel yard",YX,-2,7,8);}
 XA.def({key:'xa_scrap_guild_salvage',name:"Salvagers' Guildhall",family:'Scrap: guilds and stores',tags:XS_TAG(['civic','industry'],'civic'),w:36,d:22,h:14,fw:35,fd:20,nv:3,eye:[-4,24,-4,0],build:buildXaScrapGuildSalvage});
 
 /* ---------------------------------------------------------------- 12. Merchants' Guildhall (a hall of glazed bays under a glass dome) */
@@ -270,7 +270,7 @@ function buildXaScrapGuildHall(G,o){reseed(33111+(o.v|0));XS_SEED=33111+(o.v|0);
  xnXSRoof(0,top,0,Wu+.6,Du+.6,0,.3,S);
  xnXSLantern(0,top+.3,0,3.0,2.2,{n:12,dome:'glass',lit});
  for(const a of[-1,1])for(const b of[-1,1])xnXSPavilion(a*(Wu/2-1.5),top+.3,b*(Du/2-1.5),1.1,2.0,S,lit);
- vnReg("Merchants' Guildhall",0,0,10,19);vnFolk(0,D/2+5,4,4);}
+ vnReg("Merchants' Guildhall",0,0,10,19);}
 XA.def({key:'xa_scrap_guild_hall',name:"Merchants' Guildhall",family:'Scrap: guilds and stores',tags:XS_TAG(['civic','market/shop'],'civic'),w:20,d:21,h:19,fw:20,fd:17,nv:3,eye:[4,30,0,3],build:buildXaScrapGuildHall});
 
 /* ---------------------------------------------------------------- 13. Granary (bins of verdigris panels on a floor on girder stilts) */
@@ -285,7 +285,7 @@ function buildXaScrapGranary(G,o){reseed(33121+(o.v|0));XS_SEED=33121+(o.v|0);co
  xnXSRail([-L/2-.5,3.75],[L/2+.5,3.75],DY+.25,{S});xnXSRail([-L/2-.5,-3.75],[L/2+.5,-3.75],DY+.25,{S});
  xnFlight(L/2+.5+5.44,0,2.0,Math.PI/2,1.4,DY+.25,'vStone',stone);
  vnSacks(-L/2+2,0,5.6,5);vnSacks(L/2-3,0,5.6,3);vnCrate(1,0,5.8,.9,.3);
- vnReg('Granary',0,0,L/2+2,DY+9);vnFolk(0,6.5,2,4);}
+ vnReg('Granary',0,0,L/2+2,DY+9);}
 XA.def({key:'xa_scrap_granary',name:'Granary',family:'Scrap: guilds and stores',tags:XS_TAG(['infrastructure','farm'],'civic'),w:32,d:13,h:12,fw:22,fd:8,nv:3,build:buildXaScrapGranary});
 
 /* ---------------------------------------------------------------- 14. Storehouse (the town's food and goods store) */
@@ -301,7 +301,7 @@ function buildXaScrapStore(G,o){reseed(33131+(o.v|0));XS_SEED=33131+(o.v|0);cons
  kput('xsGirderX',[0,top-.6,Du/2+1.0],qEuler(0,Math.PI/2,0),[2.2,.4,.25],xC(S.steel));vBall('xsBall',0,top-.95,Du/2+1.8,.16,br);
  beam('xsCable',[0,top-1.0,Du/2+1.8],[0,1.2,Du/2+1.8],.012,.012,xC(XS.cable));vnSacks(0,0,D/2+1.9,2);
  for(let i=0;i<4;i++)vnBarrel(-9.5+i*.9,0,D/2+3.4,.36,.95,xC(0x8a6a48));vnSacks(-4,0,D/2+3.2,4);vnCrate(4.4,0,D/2+3,1.0,.2);vnCrate(5.6,0,D/2+3.3,.9,-.2);vnSacks(9,0,D/2+3.1,3);
- vnReg('Storehouse',0,0,11,10);vnFolk(0,D/2+5,3,6);}
+ vnReg('Storehouse',0,0,11,10);}
 XA.def({key:'xa_scrap_store',name:'Storehouse',family:'Scrap: guilds and stores',tags:XS_TAG(['infrastructure','market/shop'],'civic'),w:24,d:17,h:10,fw:22.4,fd:11.4,nv:3,build:buildXaScrapStore});
 
 /* ---------------------------------------------------------------- 15. Bathhouse (a hammam: domes of panels set with glass eyes) */
@@ -321,5 +321,5 @@ function buildXaScrapBath(G,o){reseed(33141+(o.v|0));XS_SEED=33141+(o.v|0);const
  for(const s of[-1,1]){kput('xsDrumW',[s*4,5.1,HZ],qEuler(0,Math.PI/16,0),[2.5,.6,2.5],xC(S.b));xnXSDome(s*4,5.7,HZ,2.4,'panel',{S,ribs:8});xnXSEyes(s*4,5.7,HZ,2.4,2.28,[.4,.68],[8,5]);}
  vB('xWashB',5.5,0,HZ-5.5,4,3,3,0,wash);vnChimney(5.5,3,HZ-5.5,5,.4,false);vB('vStone',2.6,0,HZ-6,1.4,1.0,1.6,0,xC(XS.stone));
  xnXSPool(0,0,CZ+12,7,3.6,0,{S});
- vnReg('Bathhouse',0,CZ,7,15);vnReg('Bathhouse — hot rooms',0,HZ,8.5,9);vnFolk(0,CZ+15.5,3,4);}
+ vnReg('Bathhouse',0,CZ,7,15);vnReg('Bathhouse — hot rooms',0,HZ,8.5,9);}
 XA.def({key:'xa_scrap_bath',name:'Bathhouse',family:'Scrap: civic',tags:XS_TAG('civic','civic'),w:18,d:34,h:15,fw:16.4,fd:30,nv:3,eye:[3,27,0,3],build:buildXaScrapBath});

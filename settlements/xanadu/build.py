@@ -120,7 +120,7 @@ FURN_CULTURES = ['xanadu', 'iziz', 'generic', 'scrap']
 VIRTUAL = {'69d-furniture-bundle.js'}
 
 
-def virtual_bodies(more_sets=()):
+def virtual_bodies(more_sets=(), side=None):
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle
@@ -129,7 +129,9 @@ def virtual_bodies(more_sets=()):
     # more_sets: a --kit page with no interiors of its own adds its kit.json "interiorSets" here (Stage 8 B9, 2026-11-24:
     # Kirstabal's 'xanadu-lake', which was kits/xanadu/src/87k1 read in place). Without them the bundle is what it was
     sets = ['xanadu', 'xanadu-citadel'] + [s for s in more_sets if s not in ('xanadu', 'xanadu-citadel')]
-    return {'69d-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES, tex=True, decals=True) + kit_bundle.bundle(sets)}
+    # side: the furniture's detail maps beside the page (xanadu-modular.tex.catalog-furniture.js), for the modular page near its
+    # cap (2026-12-07: 15.6 MB of 16); None, the bundle as before
+    return {'69d-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES, tex=True, decals=True, side=side) + kit_bundle.bundle(sets)}
 CORE_OPT = os.path.join(CORE, 'opt')   # opt-in shared fragments: a build takes only the ones it names
 # the material library (core/materials/record: KMAT, the loader and the in-place bind; not 24-tex-def.js, whose TEX
 # clashes with core/materials 20-textures.js): materials.json -> tools/textures/pack.py -> tex/ -> the GENERATED
@@ -161,15 +163,32 @@ CORE_WATER = ['20-core-water.js', '21-core-water-shore.js', '22-core-water-flow.
 CORE_WATER_EXT = ['56-core-water-breakup.js']   # the breakup (core/water ext/56), on by default since 2026-11-09
 TARGET_FILES = {'xanadu': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os.path.join(WATER_DIR, 'ext'), CORE_WATER_EXT)],
                 'scrap': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os.path.join(WATER_DIR, 'ext'), CORE_WATER_EXT),
-                          (os.path.join(TARGETS, 'xanadu'), ['90-xa-still.js'])]}   # the scrap sheet's still water, read in place
+                          (os.path.join(TARGETS, 'xanadu'), ['90-xa-still.js']),
+                          (os.path.join(ROOT, 'core', 'modhouse'), ['10-core-modhouse.js']),
+                          (os.path.join(ROOT, 'core', 'modhouse', 'host'), ['11-modhouse-seed.js', '96m-modhouse-host.js']),
+                          (os.path.join(ROOT, 'kits', 'xanadu', 'extra'), kxa.SCRAP_MOD)],   # the scrap sheet's still water & modular houses
+                # the modular houses' page (kits/xanadu/PLAN-MODULAR-HOUSES.md, M1b): the opt-in record, parts and defs read in place
+                # (88m for the rabsel), with the interiors on by default (targets/modular/89x)
+                'modular': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os.path.join(WATER_DIR, 'ext'), CORE_WATER_EXT),
+                            (os.path.join(TARGETS, 'xanadu'), ['90-xa-still.js']),
+                            (os.path.join(ROOT, 'core', 'modhouse'), ['10-core-modhouse.js']),   # the record engine 88p is a spec on
+                            (os.path.join(ROOT, 'core', 'modhouse', 'host'), ['11-modhouse-seed.js', '96m-modhouse-host.js']),
+                            (os.path.join(ROOT, 'kits', 'xanadu', 'extra'), ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js',
+                                                                             '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'])]}
 TARGET_OUT = {
     'erewhon': 'erewhon.html',          # the city of Erewhon, Pearl of Xanadu
     'xanadu': 'xanadu.html',            # the whole kit in rows by family
     'scrap': 'xanadu-scrap.html',       # Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md): the reclaimed set's sheet
+    'modular': 'xanadu-modular.html',   # the modular houses with their interiors (kits/xanadu/PLAN-MODULAR-HOUSES.md)
 }
 # the kit files a target takes when not all of them (kxa.FILES): the scrap sheet shows the opt-in scrap package on the
 # kit's foundation alone (86b-xa-plants: the plant shim xnTree routes through)
 TARGET_KIT = {'scrap': kxa.FOUNDATION + ['86b-xa-plants.js'] + kxa.SCRAP}
+# the Prismatic Orders' roadside shrines (kits/xanadu/extra/77a, 77b, read in place: kxa.STATUES; statues/STATUES.md): the kit sheet's Shrines row and Erewhon only,
+# as their branch built them. Not the other targets nor a --kit world (Qiblai's, Azure Dream's, Gihon's ...), which take
+# this src/ whole: 77a's 823 KB of packed statues put five of them over the 16 MB page cap (2026-12-07)
+SHRINES = tuple(kxa.STATUES)
+SHRINE_TARGETS = ('xanadu', 'erewhon')
 
 # --kit <folder>: build a vassal kit written on the Xanadu kit's contract (XA.def on VERN.def, the xn* helpers; kits/qiblai,
 # its PLAN.md section 6) on this build's page, with no copy of it, as settlements/iziz/build.py --kit builds Pylon and Talia.
@@ -211,6 +230,7 @@ DETERMINISTIC = {
     '70-xa-tex.js', '71-xa-mat.js', '72-xa-helpers.js',   # the Xanadu vocabulary
     '78l-xa-moorish-data.js', '78m-xa-moorish.js',       # the citadel's Moorish and Mughal parameters and vocabulary (no rnd())
     '88-xa-dress.js',                                     # the Palopó paint twins
+    '77a-xa-statue-cast.js',                              # the Prismatic Orders' statues: packed data (statues/pack_prismatic.py)
     '86-bio-45-init.js', '86b-xa-plants.js',              # the biome host binding and the plant shim
     '90-scene.js', '91-probe.js', '92-camera.js', '93-labels.js', '99-tail.html',
     '89z-rows.js', '91z-views.js',        # per-target site table and view list
@@ -219,12 +239,14 @@ DETERMINISTIC = {
     '90a-er-world.js', '90b-er-build.js', '93-er-ui.js',   # the Erewhon city target
 }
 # core/mask: the placement raster and its transforms (no randomness); every fragment the module ships
-DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js'}   # core/shader (no rnd())
+DETERMINISTIC |= {'06-core-khook.js', '06b-core-kcolor.js', '10-core-modhouse.js', '11-modhouse-seed.js', '96m-modhouse-host.js'}   # core/shader & core/modhouse (no rnd())
 DETERMINISTIC |= {f for f in os.listdir(os.path.join(ROOT, 'core', 'mask')) if f[0].isdigit() and f.endswith('.js')}
 DETERMINISTIC |= set(CORE_ATMOS) | set(CORE_WATER) | set(CORE_WATER_EXT) | {'90-xa-still.js'}   # core/atmos, core/water and their taker: nothing placed
 DETERMINISTIC |= set(CORE_HOST) | set(TAGS_FILES) | {'99-start.js', '91t-xanadu-tags.js', '89-xa-trades.js'}   # core/host (no rnd()); core/rand, core/tags; the take; REG into core/tags (reads only)
 DETERMINISTIC |= set(DOOR_FILES) | {'71c-xa-openings.js', '90-xa-doors.js', '89y-xa-interiors.js'}   # core/door, the openings (69e5, 71c), the leaves' hand-over: no rnd()
 DETERMINISTIC |= {'78a-xa-pattern-data.js', '78b-xa-pattern.js', '78c-xa-dome-plan.js', '78d-xa-dome-in.js'}   # the Pleasure Dome's pattern system, plan and interior: drawn inside buildXaPleasureDome's reseed (78-xa-palace.js)
+DETERMINISTIC |= {'10-core-modhouse.js', '88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88s-xs-mod-record.js', '88t-xs-mod-parts.js', '89x-xm-ix.js',
+                  '89q6a-qb-mod-record.js', '89q6b-qb-mod-parts.js'}   # the modular houses' records (KRAND only) and parts, the page's interiors flag; Qiblai's (kits/qiblai/src, which a --kit world's kit.json may take whole) as settlements/qiblai/kit.json lists them
 DETERMINISTIC |= {'87s-xs-mat.js', '87t-xs-helpers.js'}   # Scrap Xanadu's items and helpers: no rnd() outside its builders
 if KIT:
     DETERMINISTIC |= set(KIT.get('deterministic', [])) | {KIT_MATLIB_PACK}
@@ -339,6 +361,8 @@ def build_one(target, do_checks):
         sys.exit('no such target: %s (expected %s)' % (target, tdir))
 
     src = {f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()}
+    if KIT is None and target in SHRINE_TARGETS:
+        src.update({f: os.path.join(ROOT, 'kits', 'xanadu', 'extra', f) for f in SHRINES})
     src.update({f: p for f, p in kxa.paths(TARGET_KIT.get(target)).items() if f not in src})   # the Xanadu kit (a src/ copy would win: none)
     if KIT is None and target not in TARGET_KIT:   # the scrap sheet takes the foundation and the scrap package alone; a --kit page (Qiblai) no citadel
         src.update({f: p for f, p in kxa.paths(kxa.CITADEL).items() if f not in src})   # the citadel's vocabulary and buildings (kits/xanadu/xanadu.py CITADEL)
@@ -383,7 +407,11 @@ def build_one(target, do_checks):
     # (89y, which 99-start.js reads) stays and runs on the kit's bundle, which comes first in the order
     own_ix = bool(KIT and target in KIT.get('interiors', []))
     # a kit with no interiors of its own at all ("interiors": [] or none) puts its "interiorSets" into Xanadu's bundle (69d)
-    vb = {} if own_ix else virtual_bodies((KIT.get('interiorSets') or []) if (KIT and not KIT.get('interiors')) else ())
+    # the pack beside the pages (xanadu.tex.xanadu.js), one file every page of the build shares; --inline-packs puts it back in
+    # each page (2026-10-14: the gallery outgrew an artifact with the pack in every page)
+    side = None if '--inline-packs' in sys.argv else {}
+    vb = {} if own_ix else virtual_bodies((KIT.get('interiorSets') or []) if (KIT and not KIT.get('interiors')) else (),
+                                          side=side if (not KIT and target == 'modular') else None)
     order = sorted(list(paths) + list(vb))
 
     bodies = dict(vb)
@@ -404,9 +432,6 @@ def build_one(target, do_checks):
         own = [p for p in paths.values() if os.path.abspath(p).startswith(os.path.abspath(KIT['dir'] if KIT else tdir) + os.sep)]
         _pp = page_pack.Page(os.path.join(DIST, TARGET_OUT[target]), own)
     _ex = (lambda key, d: _pp.exclude(key, d)) if _pp else (lambda key, d: ())
-    # the pack beside the pages (xanadu.tex.xanadu.js), one file every page of the build shares; --inline-packs puts it back in
-    # each page (2026-10-14: the gallery outgrew an artifact with the pack in every page)
-    side = None if '--inline-packs' in sys.argv else {}
     bodies[MATLIB_PACK] = matlib_pack.fragment(HERE, 'xanadu', side=side, exclude=_ex('xanadu', HERE))
     order = sorted(order + [MATLIB_PACK])
     # the pictures on the citadel's hangings (2026-11-17; citadel/FURNISHING.md): their own pack, KMAT.pack('xanadu-pics'), on the
@@ -477,6 +502,10 @@ VENDORED = ['10-core.js', '12-stats.js', '20-textures.js', '22-materials.js', '3
             '32-surfaces.js', '34-kitdefs.js', '36-decor.js', '38-helpers2.js', '50-registry.js',
             '54-mat-concrete.js', '68-mat-v5.js', '69-mat-salvage.js']          # ../ancients/src (via ../highlands)
 IZIZ_VENDORED = ['69b-vern-mat.js', '69c-vern-helpers.js', '91-probe.js', '92-camera.js', '93-labels.js', '81-sky.js']   # ../iziz/src (via ../highlands)
+# vendored fragments changed here on purpose, with the reason (tools/check_vendor.py reads it as adapted, not drift)
+ADAPTED = {'30-kit.js': "kbake names a door's leaf, glass and hardware meshes 'door leaves <item>' (420d838ed, the citadel's "
+                        "as-built fixes) so a reader of the drawn walls tells a shut leaf from a wall; the Ancients' own copy "
+                        "does not need it (tools/asbuilt reads kbake leaves by mesh since 80d7744ac)"}
 
 
 def vendor_manifest():
@@ -504,10 +533,14 @@ def vendor_check():
         if not os.path.isdir(up):
             print('vendor-check: %s not found; skipped' % os.path.relpath(up, ROOT).replace(os.sep, '/'))
             continue
-        drift = [f for f in files if not os.path.exists(srcpath(f, up))
-                 or open(srcpath(f, up), 'rb').read() != open(srcpath(f), 'rb').read()]
-        print('vendor-check %s: %s' % (up_name, 'all %d identical' % len(files) if not drift
-                                       else 'DRIFT in ' + ', '.join(drift)))
+        diff = [f for f in files if not os.path.exists(srcpath(f, up))
+                or open(srcpath(f, up), 'rb').read() != open(srcpath(f), 'rb').read()]
+        adapted = [f for f in diff if f in ADAPTED and os.path.exists(srcpath(f, up))]
+        drift = [f for f in diff if f not in adapted]
+        same = '%d identical' % (len(files) - len(diff)) + (', %d adapted on purpose (%s)' % (len(adapted), ', '.join(adapted))
+                                                             if adapted else '')
+        print('vendor-check %s: %s' % (up_name, ('all ' + same) if not diff else same + ('; DRIFT in ' + ', '.join(drift)
+                                       if drift else '')))
 
 
 def main():

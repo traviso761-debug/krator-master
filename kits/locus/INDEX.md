@@ -4,7 +4,7 @@
 
 Docs: `KNOWN_ISSUES.md`, `NOTES.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/locus.html`
+Built output (never open it; edit `src/` and rebuild): `dist/locus-chapters.html`, `dist/locus.html`
 
 Build: `cd kits/locus && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.

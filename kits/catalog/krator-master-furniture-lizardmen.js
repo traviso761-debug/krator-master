@@ -1,5 +1,5 @@
 /* ======================================================================
-   Lizardmen furniture: common and court tiers (kits/lizardmen/DESIGN.md; LORE.md 6.22).
+   Lizardmen furniture: common and court tiers (kits/lizardmen/DESIGN.md; LORE.md 6.20).
    Archaic Shang/Zhou patinated cupro-tin cast bronze (leiwen squared thunder-spirals with one
    deliberate fracture — the Lie — and bilateral taotie masks), oxblood and mirror-black sap
    lacquer, Rift hexapod chitin and sorted bone, cured hide, bundled marsh-reed, polygonal
@@ -18,6 +18,8 @@ FURN_CULTURE('lizardmen', { name: 'Lizardmen', pack: null, influences: 'Shang an
     boneIvory: 0xe6dec6, boneAged: 0xc2b494, brickBaked: 0x9c5a3c, brickDark: 0x6e3c28,
     stoneBasalt: 0x3c403c, basaltLight: 0x585e58, stoneMud: 0x6a5a44, clayOlive: 0x7a7044,
     flame: 0xffb04a, ember: 0xd9762c, eggCream: 0xe8dcc0, sandWarm: 0xc8a870, sporeTeal: 0x5ec2b0,
+    /* the one iron of the culture: Vale plunder kept unused and rusting (the plunder shelf only; DESIGN.md 4) */
+    ironRust: 0x6e3a22, ironRustDeep: 0x4a2618, ironGrey: 0x56524c,
     /* back-compat aliases so any external FPAL['lizardmen'] lookup stays valid without cloth/jade materials */
     timberSwamp: 0x4e5436, timberSwampDark: 0x34381f, timberDrift: 0x8a8468, timberDriftDark: 0x5e5a44, timberDriftLight: 0xa8a288,
     clothMoss: 0x6e6844, clothRust: 0x7a1e1c, clothOchre: 0xa88a48, clothBlack: 0x1c1817, clothSand: 0xb8a46a,
@@ -132,7 +134,8 @@ const LIZ_COURT = Object.assign({}, LIZ_COMMON, {
   accent: 'bronzePatina', accentFam: 'bronze', motif: 'step', finial: 'point', statue: 'obelisk', screen: 'carved', rug: 'reed'
 });
 
-FK.set({ culture: 'lizardmen', tier: 'common', S: LIZ_COMMON, names: {
+/* no banners (DESIGN.md 2.2): the banner role is skipped and its key is a wrapped stela below; the pennant cord is a bone tally cord */
+FK.set({ culture: 'lizardmen', tier: 'common', S: LIZ_COMMON, skip: ['banner'], names: {
   bed: 'Bundled-reed sleeping frame', bench: 'Lashed cane bench', chair: 'Reed-and-bone seat', stool: 'Hexapod-bone stool', table: 'Lacquered reed table',
   low_table: 'Low allotment tray-table', desk: 'Oracle-bone incising desk', chest: 'Bronze-bound hide coffer', bookcase: 'Tablet and jar rack', wall_shelves: 'Reed basket shelves',
   store: 'Coiled reed baskets', hearth: 'Basalt ember hearth', fire: 'Geothermal fire pit', lamp: 'Bronze tallow lamp on a post', candle: 'Bronze oil cup',
@@ -140,6 +143,18 @@ FK.set({ culture: 'lizardmen', tier: 'common', S: LIZ_COMMON, names: {
   loom: 'Reed mat-weaving frame', rack: 'Harpoon and spear rack', ladder: 'Lashed cane ladder', board: 'Basalt 5-glyph slab', art: 'Leiwen bronze relief', bowl: 'Baked-clay allotment bowl',
   jug: 'Spouted bronze jue and cups', books: 'Incised plastron tablets' },
   override: {
+    pennants: { name: 'Bone tally cord', materials: ['hide', 'bone', 'bronze'], build: function (F, S, o) {
+      /* a hide cord along the wall's head on two bronze pegs, an odd count of glyph-cut bone tallies knotted on it: a record kept, not a signal */
+      const W = F.span || o.w, D = o.d, H = o.h, zb = -D / 2;
+      F.rod(-W / 2 + 0.02, H - 0.03, zb + 0.05, W / 2 - 0.02, H - 0.03, zb + 0.05, 0.007, F.col('hideDark'), 'hide');
+      for (const s of [-1, 1]) F.rod(s * (W / 2 - 0.02), H - 0.03, zb, s * (W / 2 - 0.02), H - 0.03, zb + 0.07, 0.012, F.col('bronzeVerdigris'), 'bronze');
+      let n = Math.max(3, Math.floor(W / 0.2)); if (n % 2 === 0) n -= 1;
+      for (let i = 0; i < n; i++) {
+        const x = -W / 2 + W * (i + 0.5) / n, L = 0.06 + (i % 3) * 0.05;
+        F.rod(x, H - 0.03, zb + 0.05, x, H - 0.03 - L, zb + 0.05, 0.004, F.col('hideCured'), 'hide');
+        F.box(x, H - 0.03 - L - 0.12, zb + 0.05, 0.06, 0.12, 0.02, 0, F.col(i % 2 ? 'boneAged' : 'boneIvory'), 'bone');
+      }
+    } },
     bed: { name: 'Heated basalt basking slab', w: 1.3, d: 2.0, h: 0.5, variants: 2, variantNames: ['bare basalt', 'with marsh-reed nest'], materials: ['stone', 'reed', 'hide', 'emissive'], build: function (F) {
       const st = F.col('stoneBasalt');
       F.box(0, 0, 0, 1.3, 0.3, 2.0, 0, st, 'stone');
@@ -153,7 +168,7 @@ FK.set({ culture: 'lizardmen', tier: 'common', S: LIZ_COMMON, names: {
     } }
   } });
 
-FK.set({ culture: 'lizardmen', tier: 'court', S: LIZ_COURT, names: {
+FK.set({ culture: 'lizardmen', tier: 'court', S: LIZ_COURT, skip: ['banner'], names: {
   bed: 'Interpreter\'s oxblood basking dais', throne: 'Taotie bronze-and-tusk seat', divan: 'Lacquer basking couch', table: 'Oxblood lacquer table', low_table: 'Low lacquer seal table',
   desk: 'Interpreter\'s glyph desk', cabinet: 'Verdigris-inlaid lacquer cabinet', bookcase: 'Archive stela shelves', hearth: 'Polygonal basalt hearth', fire: 'Shang bronze fire-basin',
   lamp: 'Verdigris bronze lamp stand', candelabra: 'Seven-branch bronze lamp', hanging: 'Suspended taotie bronze bowl', carpet: 'Bound reed-and-hide floor mat', screen: 'Carved leiwen lacquer screen',
@@ -427,6 +442,329 @@ FURN({
     F.frustum(0, 0.84, 0, 0.13, 0.09, 0.24, 0.26, F.col('bronzeVerdigris'), 'bronze', 7);
     F.ball(0, 1.15, 0, 0.065, F.col('bronzeCast'), 'bronze');
     F.ball(0, 1.15, 0, 0.032, F.col('lacquerOxblood'), 'lacquer');
+  }
+});
+
+/* ================================================================ THE RIFT WAR'S PIECES (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.4, 2026-12-07)
+   The armourer's corner, the plunder store, the bone hall's hide and bone, the medicine hut and the barracks' shields. Bronze,
+   bone, reed, carapace (chitin), hide and lacquer only; the one iron in the culture is the plunder shelf's: Vale steel they cannot
+   make or mend, kept unused and rusting (DESIGN.md 4, "a warehouse of plunder"). No signal of any kind. */
+
+FURN({
+  key: 'lizardmen_common_lamellae_drying_rack', name: "Armourer's lacquered-lamellae drying rack", culture: 'lizardmen', tier: 'common', type: 'rack', role: 'lamellae_rack', job: 'smithing', setting: 'both',
+  rooms: ['smithy', 'workshop', 'armoury', 'barracks', 'yard'], anchor: 'floor', clearance: { front: 0.7, back: 0.5 },
+  materials: ['lacquer', 'bone', 'bronze', 'hide', 'rope', 'stone', 'terracotta'], w: 1.72, d: 0.84, h: 1.86, variants: 1,
+  build: function (F) {
+    /* Two splayed A-trestles of oxblood-lacquered hexapod bone on basalt foot-stones, a bone ridge pole and three reed cords
+       a face: wet lamellae (chitin, bronze and fresh black lacquer, 1.25x caste-stepped) hang from them in odd rows of 13 */
+    for (const sx of [-0.78, 0.78]) {
+      for (const sz of [-1, 1]) {
+        F.box(sx, 0, sz * 0.33, 0.14, 0.06, 0.12, 0, F.col('stoneBasalt'), 'stone');
+        F.rod(sx, 0.06, sz * 0.33, sx, 1.78, 0, 0.026, F.col('lacquerOxblood'), 'lacquer');
+      }
+      F.rod(sx, 0.62, -0.235, sx, 0.62, 0.235, 0.018, F.col('boneAged'), 'bone');
+      F.ell(sx, 1.79, 0, 0.045, 0.05, 0.045, 0, F.col('bronzeVerdigris'), 'bronze');
+    }
+    F.rod(-0.84, 1.79, 0, 0.84, 1.79, 0, 0.022, F.col('boneIvory'), 'bone');
+    const lam = ['chitinPlate', 'bronzeVerdigris', 'lacquerBlack', 'chitinDark', 'bronzeCast'];
+    const lamFam = { chitinPlate: 'hide', chitinDark: 'hide', bronzeVerdigris: 'bronze', bronzeCast: 'bronze', lacquerBlack: 'lacquer' };
+    for (const sz of [-1, 1]) {
+      for (let r = 0; r < 3; r++) {
+        const yc = 1.58 - r * 0.38, zc = sz * (0.33 * (1 - (yc - 0.06) / 1.72) + 0.03);
+        F.rod(-0.78, yc, zc, 0.78, yc, zc, 0.005, F.col('reedPale'), 'rope');
+        const sc = Math.pow(1.25, r + (sz > 0 ? 0 : 1)), lw = 0.040 * sc, lh = 0.075 * sc;
+        const n = 13, step = 1.40 / n;
+        for (let i = 0; i < n; i++) {
+          const x = -0.70 + (i + 0.5) * step, k = lam[(i + r * 2 + (sz > 0 ? 0 : 3)) % lam.length];
+          F.rod(x, yc - 0.004, zc, x, yc - 0.03, zc, 0.004, F.col('hideDark'), 'hide');
+          F.box(x, yc - 0.03 - lh, zc, Math.min(lw, step * 0.82), lh, 0.02, 0, F.col(k), lamFam[k]);
+          F.ball(x, yc - 0.03 - lh * 0.35, zc + sz * 0.012, 0.006, F.col('bronzeCast'), 'bronze');
+        }
+      }
+    }
+    /* The lacquer pot and its bone-handled brush, and a laced bundle of finished lamellae on the stretcher */
+    F.lathe(0.40, 0, 0.02, [[0.10, 0], [0.13, 0.06], [0.12, 0.17], [0.09, 0.20], [0.10, 0.22]], 0, F.col('brickBaked'), 'terracotta', { nu: 14 });
+    F.cyl(0.40, 0.19, 0.02, 0.088, 0.015, 0, F.col('lacquerOxblood'), 'lacquer');
+    F.rod(0.40, 0.17, 0.02, 0.52, 0.42, -0.06, 0.008, F.col('boneIvory'), 'bone');
+    F.box(-0.36, 0, 0.02, 0.38, 0.11, 0.16, 0.2, F.col('chitinPlate'), 'hide');
+    for (const dx of [-0.10, 0.10]) F.box(-0.36 + dx * Math.cos(0.2), 0, 0.02 - dx * Math.sin(0.2), 0.03, 0.12, 0.17, 0.2, F.col('hideDark'), 'hide');
+  }
+});
+
+FURN({
+  key: 'lizardmen_common_plunder_shelf', name: 'Plunder shelf of unmended Vale steel, rusting in an order of their own', culture: 'lizardmen', tier: 'common', type: 'shelf', role: 'plunder_shelf', job: 'warehousing', setting: 'indoor',
+  rooms: ['store', 'warehouse', 'armoury'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['terracotta', 'stone', 'lacquer', 'reed', 'bone', 'rope', 'rustSteel', 'hide'], w: 2.32, d: 0.62, h: 2.08, variants: 1,
+  build: function (F) {
+    const zb = -0.31;
+    /* Baked-brick plinth, five bone uprights (odd) and four black-lacquer boards stepping back as they rise, a split-cane back */
+    F.box(0, 0, zb + 0.29, 2.30, 0.12, 0.58, 0, F.col('brickBaked'), 'terracotta');
+    F.box(0, 0.12, zb + 0.01, 2.26, 1.84, 0.02, 0, F.col('reedDark'), 'reed');
+    for (let i = 0; i < 5; i++) F.rod(-1.10 + i * 0.55, 0.12, zb + 0.05, -1.10 + i * 0.55, 1.98, zb + 0.05, 0.022, F.col('boneAged'), 'bone');
+    const boards = [[0.56, 0.56], [1.02, 0.46], [1.46, 0.38], [1.92, 0.30]];
+    for (const b of boards) F.box(0, b[0], zb + 0.02 + b[1] / 2, 2.24, 0.04, b[1], 0, F.col('lacquerBlack'), 'lacquer');
+    const rust = ['ironRust', 'ironRustDeep', 'ironGrey'];
+    /* Bottom: seven long blades laid flat, longest to shortest along the board, the sixth out of its place (the Lie) */
+    const lens = [1.00, 0.92, 0.84, 0.76, 0.68, 0.52, 0.60];
+    for (let i = 0; i < 7; i++) {
+      const z = zb + 0.10 + i * 0.065, L = lens[i], x0 = -0.94 + (i % 2) * 0.05, c = F.col(rust[i % 3]);
+      const curve = i % 3 === 0 ? 0.05 : 0;
+      F.beam(x0, 0.131, z, x0 + L * 0.5, 0.131, z + curve * 0.4, 0.02, 0.04, c, 'rust');
+      F.beam(x0 + L * 0.5, 0.131, z + curve * 0.4, x0 + L, 0.131, z + curve, 0.02, 0.032, c, 'rust');
+      F.box(x0 - 0.015, 0.12, z, 0.02, 0.03, 0.11, 0, F.col('ironRustDeep'), 'rust');
+      F.rod(x0 - 0.025, 0.134, z, x0 - 0.14, 0.134, z, 0.013, F.col('hideDark'), 'hide');
+    }
+    /* Pairs of blades on the second board too: spearheads, axe heads, a sickle and a nest of wedge-heads */
+    for (let i = 0; i < 5; i++) {
+      const x = 0.12 + i * 0.19, z = zb + 0.16 + (i % 2) * 0.12;
+      F.beam(x, 0.611, z, x + 0.17, 0.611, z, 0.02, 0.05, F.col(rust[(i + 1) % 3]), 'rust');
+      F.beam(x + 0.17, 0.611, z, x + 0.24, 0.611, z, 0.02, 0.022, F.col('ironRustDeep'), 'rust');
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = -0.92 + i * 0.30;
+      F.box(x, 0.60, zb + 0.24, 0.16, 0.09, 0.03, 0.3 * (i - 1), F.col(rust[i % 3]), 'rust');
+      F.rod(x, 0.69, zb + 0.24, x, 0.77, zb + 0.24, 0.016, F.col('ironRustDeep'), 'rust');
+    }
+    F.tube([[0.80, 0.612, zb + 0.10], [0.90, 0.64, zb + 0.16], [0.94, 0.612, zb + 0.26], [0.88, 0.612, zb + 0.34]], 0.012, F.col('ironRust'), 'rust', { seg: 6 });
+    /* Sabres and straight swords leaned against the cane back above the first board, hilts down, an odd count */
+    for (let i = 0; i < 7; i++) {
+      const x = -1.02 + i * 0.075, c = F.col(rust[i % 3]);
+      F.rod(x, 0.61, zb + 0.20, x, 0.70, zb + 0.18, 0.012, F.col('hideDark'), 'hide');
+      F.beam(x, 0.70, zb + 0.18, x + 0.01, 0.98, zb + 0.06, 0.02, 0.034, c, 'rust');
+      F.box(x, 0.69, zb + 0.18, 0.06, 0.02, 0.02, 0, F.col('ironRustDeep'), 'rust');
+    }
+    /* Board three: spearheads in a fan, an odd count, and an iron cauldron they have no use for */
+    for (let i = 0; i < 9; i++) {
+      const a = -0.5 + i * 0.125, x = 0.52 + Math.sin(a) * 0.08;
+      F.beam(x, 1.511, zb + 0.06, x + Math.sin(a) * 0.30, 1.511, zb + 0.06 + Math.cos(a) * 0.26, 0.02, 0.035, F.col(rust[i % 3]), 'rust');
+    }
+    F.lathe(-0.70, 1.50, zb + 0.18, [[0.08, 0], [0.13, 0.05], [0.14, 0.13], [0.12, 0.18], [0.13, 0.19]], 0, F.col('ironRustDeep'), 'rust', { nu: 14 });
+    /* Third board: hammer and adze heads and spikes in odd heaps; top: a dented round helmet and an iron shield boss */
+    for (let i = 0; i < 9; i++) {
+      const x = -1.00 + (i % 3) * 0.10 + Math.floor(i / 3) * 0.72, z = zb + 0.10 + Math.floor(i / 3) * 0.08;
+      F.box(x, 1.06, z, 0.08, 0.04, 0.05, 0.4 * i, F.col(rust[i % 3]), 'rust');
+    }
+    for (let i = 0; i < 11; i++) F.rod(0.30 + i * 0.05, 1.066, zb + 0.22, 0.30 + i * 0.05 + 0.02, 1.07, zb + 0.08, 0.006, F.col('ironRustDeep'), 'rust');
+    F.dome(-0.60, 1.96, zb + 0.16, 0.12, 0.10, 0, F.col('ironRust'), 'rust');
+    F.dome(0.50, 1.96, zb + 0.16, 0.09, 0.05, 0, F.col('ironGrey'), 'rust');
+    F.dome(0.10, 1.50, zb + 0.20, 0.11, 0.08, 0, F.col('ironRustDeep'), 'rust');
+    /* The order only they understand: a bone tally tag on a reed cord before each board's bay, glyph-cut */
+    for (let b = 0; b < 3; b++) {
+      const by = boards[b][0], fz = zb + 0.02 + boards[b][1];
+      for (let i = 0; i < 4; i++) {
+        const x = -0.825 + i * 0.55;
+        F.rod(x, by - 0.005, fz + 0.012, x, by - 0.06, fz + 0.012, 0.004, F.col('reedPale'), 'rope');
+        F.box(x, by - 0.14, fz + 0.012, 0.05, 0.08, 0.02, 0, F.col(i % 2 ? 'boneAged' : 'boneIvory'), 'bone');
+      }
+    }
+  }
+});
+
+FURN({
+  key: 'lizardmen_common_hide_stretching_frame', name: 'Bone hide-stretching frame with a laced hexapod hide', culture: 'lizardmen', tier: 'common', type: 'workstation', role: 'hide_frame', job: 'tanning', setting: 'both',
+  rooms: ['workshop', 'yard', 'store'], anchor: 'floor', clearance: { front: 0.9 },
+  materials: ['bone', 'lacquer', 'hide', 'rope', 'bronze', 'stone'], w: 1.62, d: 0.92, h: 2.12, variants: 2,
+  variantNames: ['hexapod hide', 'saurian hide, scaled'],
+  build: function (F) {
+    const v = F.variant | 0;
+    /* A rectangle of black-lacquered bone set in basalt sockets, braced back by two struts, the hide laced to it by reed cords */
+    for (const sx of [-0.72, 0.72]) {
+      F.cyl(sx, 0, 0, 0.07, 0.10, 0, F.col('stoneBasalt'), 'stone');
+      F.rod(sx, 0.10, 0, sx, 2.06, 0, 0.032, F.col('lacquerBlack'), 'lacquer');
+      F.cone(sx, 2.06, 0, 0.034, 0.06, 0, F.col('boneIvory'), 'bone');
+      F.rod(sx, 1.50, -0.01, sx, 0.02, -0.44, 0.022, F.col('boneAged'), 'bone');
+      F.box(sx, 0, -0.42, 0.10, 0.05, 0.08, 0, F.col('stoneBasalt'), 'stone');
+    }
+    for (const y of [0.34, 1.96]) F.rod(-0.74, y, 0, 0.74, y, 0, 0.026, F.col('lacquerOxblood'), 'lacquer');
+    const hc = F.col(v ? 'hideDark' : 'hideCured');
+    F.box(0, 0.56, 0, 1.06, 1.20, 0.02, 0, hc, 'hide');
+    /* the six legs of the hide (a hexapod's) splay to the corners and the mid-sides; the neck runs up to the top bar */
+    for (const p of [[-0.56, 0.62], [0.56, 0.62], [-0.58, 1.18], [0.58, 1.18], [-0.54, 1.72], [0.54, 1.72]]) F.ell(p[0], p[1], 0, 0.11, 0.07, 0.01, 0, F.shade(hc, -0.05), 'hide');
+    F.ell(0, 1.80, 0, 0.16, 0.10, 0.01, 0, F.shade(hc, 0.04), 'hide');
+    if (v === 1) for (let i = 0; i < 13; i++) F.box(-0.36 + (i % 5) * 0.18, 0.74 + Math.floor(i / 5) * 0.34, 0.014, 0.12, 0.10, 0.02, 0, F.col(i % 2 ? 'chitinPlate' : 'chitinDark'), 'hide');
+    for (let i = 0; i < 7; i++) {
+      const y = 0.64 + i * 0.18;
+      for (const s of [-1, 1]) F.rod(s * 0.52, y, 0, s * 0.70, y + 0.03, 0, 0.005, F.col('reedPale'), 'rope');
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = -0.44 + i * 0.22;
+      F.rod(x, 0.57, 0, x, 0.36, 0, 0.005, F.col('reedPale'), 'rope');
+      if (i !== 2) F.rod(x, 1.75, 0, x, 1.94, 0, 0.005, F.col('reedPale'), 'rope');
+    }
+    /* The bronze half-moon fleshing knife on a bone peg, and the hide-lined bucket of brain-tan at the foot */
+    F.rod(0.72, 1.22, 0.03, 0.72, 1.22, 0.12, 0.010, F.col('boneIvory'), 'bone');
+    F.ell(0.72, 1.12, 0.12, 0.09, 0.05, 0.01, 0, F.col('bronzeVerdigris'), 'bronze');
+    F.rod(0.72, 1.16, 0.12, 0.72, 1.22, 0.12, 0.012, F.col('boneAged'), 'bone');
+    F.lathe(-0.32, 0, 0.28, [[0.13, 0], [0.15, 0.10], [0.15, 0.24], [0.16, 0.26]], 0, F.col('hideDark'), 'hide', { nu: 12 });
+    F.cyl(-0.32, 0.22, 0.28, 0.135, 0.015, 0, F.col('clayOlive'), 'hide');
+    F.box(0.30, 0, 0.30, 0.42, 0.18, 0.22, 0.15, F.col('stoneBasalt'), 'stone');
+  }
+});
+
+FURN({
+  key: 'lizardmen_common_bone_sorting_bin', name: 'Squared-spiral bone sorting bin with a bronze caste gauge', culture: 'lizardmen', tier: 'common', type: 'storage', role: 'bone_bin', job: 'butchery', setting: 'both',
+  rooms: ['workshop', 'store', 'yard'], anchor: 'floor', clearance: { front: 0.8, left: 0.4, right: 0.4 }, surface: false,
+  materials: ['stone', 'terracotta', 'bone', 'bronze'], w: 1.52, d: 1.52, h: 0.62, variants: 1,
+  build: function (F) {
+    /* A baked-brick tub on a basalt course, cut inside by a squared spiral (the leiwen in plan): the long bones lie in the
+       outer arm, ribs in the second, vertebrae in the third, crania at the eye; dried and brown, sorted, never red */
+    F.box(0, 0, 0, 1.52, 0.08, 1.52, 0, F.col('stoneBasalt'), 'stone');
+    const T = 0.08, Hw = 0.38, y0 = 0.08;
+    F.box(0, y0, -0.70, 1.48, Hw, T, 0, F.col('brickBaked'), 'terracotta');
+    F.box(0, y0, 0.70, 1.48, Hw, T, 0, F.col('brickBaked'), 'terracotta');
+    for (const sx of [-0.70, 0.70]) F.box(sx, y0, 0, T, Hw, 1.32, 0, F.col('brickBaked'), 'terracotta');
+    F.box(0, y0, 0, 1.32, 0.03, 1.32, 0, F.col('brickDark'), 'terracotta');
+    const t = 0.05, hp = 0.30, bc = F.col('brickDark');
+    F.box(-0.18, y0, -0.33, 1.02, hp, t, 0, bc, 'terracotta');
+    F.box(0.33, y0, 0, t, hp, 0.61, 0, bc, 'terracotta');
+    F.box(0.0, y0, 0.33, 0.61, hp, t, 0, bc, 'terracotta');
+    F.box(-0.33, y0, 0.165, t, hp, 0.28, 0, bc, 'terracotta');
+    F.box(-0.165, y0, 0.0, 0.28, hp, t, 0, bc, 'terracotta');
+    /* outer arm (back and left): long bones laid lengthwise, longest at the back */
+    for (let i = 0; i < 7; i++) {
+      const z = -0.58 + (i % 3) * 0.07, x0 = -0.60 + (i % 2) * 0.05;
+      F.rod(x0, 0.14 + Math.floor(i / 3) * 0.042, z, x0 + 0.95 - i * 0.04, 0.14 + Math.floor(i / 3) * 0.042, z, 0.022, F.col(i % 2 ? 'boneAged' : 'boneIvory'), 'bone');
+    }
+    for (let i = 0; i < 9; i++) F.rod(-0.62 + (i % 3) * 0.07, 0.14 + Math.floor(i / 3) * 0.04, -0.24, -0.62 + (i % 3) * 0.07, 0.14 + Math.floor(i / 3) * 0.04, 0.56 - (i % 2) * 0.08, 0.020, F.col(i % 2 ? 'boneIvory' : 'boneAged'), 'bone');
+    /* second arm (right and front): curved ribs nested in a row */
+    for (let i = 0; i < 7; i++) {
+      const z = -0.22 + i * 0.07;
+      F.tube([[0.42, 0.13, z], [0.52, 0.40, z + 0.02], [0.63, 0.16, z + 0.03]], 0.014, F.col(i % 2 ? 'boneIvory' : 'boneAged'), 'bone', { seg: 6 });
+    }
+    /* third arm: vertebrae heaped in odd count */
+    for (let i = 0; i < 15; i++) F.ell(-0.24 + (i % 5) * 0.12, 0.15 + Math.floor(i / 5) * 0.055, 0.48 + (i % 2) * 0.04, 0.045, 0.03, 0.04, 0.5 * i, F.col(i % 3 ? 'boneAged' : 'boneIvory'), 'bone');
+    /* the eye: three crania */
+    for (let i = 0; i < 3; i++) F.ell(0.06 + (i % 2) * 0.12, 0.19 + (i === 2 ? 0.11 : 0), 0.12 + (i % 2) * 0.06, 0.075, 0.065, 0.09, 0.6 * i, F.col('boneIvory'), 'bone');
+    /* the bronze caste gauge across the rim: six notches, each 1.25x the last */
+    F.box(0, y0 + Hw, 0.70, 1.30, 0.02, 0.05, 0, F.col('bronzeCast'), 'bronze');
+    let g = 0.16;
+    for (let c = 0; c < 6; c++) { F.box(-0.62 + g, y0 + Hw + 0.02, 0.70, 0.015, 0.03 + c * 0.01, 0.052, 0, F.col('bronzeVerdigris'), 'bronze'); g *= 1.25; }
+  }
+});
+
+FURN({
+  key: 'lizardmen_common_medicine_hut_slab', name: 'Medicine hut basking slab for the wounded, with a lacquer shelf', culture: 'lizardmen', tier: 'common', type: 'bed', role: 'medicine_slab', job: 'healing', setting: 'indoor',
+  rooms: ['clinic', 'hospice'], anchor: 'wall', clearance: { front: 0.7, left: 0.4 },
+  materials: ['stone', 'hide', 'lacquer', 'bone', 'bronze', 'reed', 'rope', 'emissive'], w: 2.24, d: 1.32, h: 1.92, variants: 1,
+  build: function (F) {
+    const zb = -0.66;
+    /* the lacquer shelf on the wall: two bone uprights, three black-lacquer boards */
+    for (const sx of [-1.04, 1.04]) F.rod(sx, 0, zb + 0.06, sx, 1.90, zb + 0.06, 0.026, F.col('boneAged'), 'bone');
+    for (const y of [1.08, 1.42, 1.76]) F.box(0, y, zb + 0.15, 2.16, 0.035, 0.26, 0, F.col('lacquerBlack'), 'lacquer');
+    F.box(0, 1.04, zb + 0.01, 2.16, 0.84, 0.02, 0, F.col('reedDark'), 'reed');
+    /* the heated basalt slab: a battered course and a dressed top, ember vents in its face, a hide pad and a basalt head-block */
+    F.box(0, 0, 0.18, 1.96, 0.30, 0.92, 0, F.col('stoneBasalt'), 'stone');
+    F.box(0, 0.30, 0.18, 1.88, 0.10, 0.86, 0, F.col('basaltLight'), 'stone');
+    for (let i = 0; i < 5; i++) F.box(-0.72 + i * 0.36, 0.08, 0.645, 0.18, 0.08, 0.02, 0, F.col('ember'), 'glow');
+    F.pillow(0.10, 0.44, 0.18, 1.46, 0.07, 0.70, 0, F.col('hideCured'), 'hide', { round: 3, puff: 0.4 });
+    F.box(-0.80, 0.40, 0.18, 0.22, 0.10, 0.40, 0, F.col('basaltLight'), 'stone');
+    F.lamp(0, 0.20, 0.66, 0.35, 3);
+    /* on the shelves: spore-broth jars in lacquer, a bronze cup, rolled hide dressings, bone splints in a reed tie, bronze lancets */
+    for (let i = 0; i < 5; i++) {
+      const x = -0.90 + i * 0.22, sh = i % 2 ? 'lacquerOxblood' : 'lacquerBlack';
+      F.lathe(x, 1.115, zb + 0.15, [[0.04, 0], [0.065, 0.06], [0.055, 0.14], [0.03, 0.17], [0.035, 0.19]], 0, F.col(sh), 'lacquer', { nu: 12 });
+    }
+    F.lathe(0.40, 1.115, zb + 0.15, [[0.03, 0], [0.07, 0.05], [0.08, 0.09]], 0, F.col('bronzeVerdigris'), 'bronze', { nu: 12 });
+    for (let i = 0; i < 3; i++) F.bolster(0.70 + i * 0.12, 1.50, zb + 0.15, 0.20, 0.04, Math.PI / 2, F.col(i % 2 ? 'hideAmber' : 'hideCured'), 'hide');
+    for (let i = 0; i < 7; i++) F.rod(-0.86 + i * 0.03, 1.47, zb + 0.10, -0.86 + i * 0.03, 1.47, zb + 0.24, 0.008, F.col('boneIvory'), 'bone');
+    F.rod(-0.86, 1.47, zb + 0.17, -0.68, 1.47, zb + 0.17, 0.012, F.col('reedPale'), 'rope');
+    for (let i = 0; i < 3; i++) F.beam(-0.20 + i * 0.05, 1.47, zb + 0.10, -0.20 + i * 0.05, 1.47, zb + 0.22, 0.02, 0.02, F.col('bronzeCast'), 'bronze');
+    for (let i = 0; i < 3; i++) F.ell(-0.40 + i * 0.40, 1.86, zb + 0.15, 0.07, 0.06, 0.07, 0, F.col('sporeTeal'), 'glow');
+  }
+});
+
+FURN({
+  key: 'lizardmen_common_caste_shield_wall', name: 'Caste shield wall: six lacquer shields, each 1.25x the last', culture: 'lizardmen', tier: 'common', type: 'weapon', role: 'shield_wall', setting: 'both',
+  rooms: ['barracks', 'armoury', 'guard', 'hall'], anchor: 'wall', clearance: { front: 0.7 },
+  materials: ['stone', 'lacquer', 'bone', 'bronze', 'hide'], w: 2.92, d: 0.42, h: 2.32, variants: 1,
+  build: function (F) {
+    const zb = -0.21;
+    /* a basalt sill, two bone posts with bone spikes, two black-lacquer rails against the wall */
+    F.box(0, 0, zb + 0.18, 2.88, 0.10, 0.36, 0, F.col('stoneBasalt'), 'stone');
+    for (const sx of [-1.40, 1.40]) {
+      F.rod(sx, 0.10, zb + 0.04, sx, 2.12, zb + 0.04, 0.03, F.col('boneAged'), 'bone');
+      F.cone(sx, 2.12, zb + 0.04, 0.032, 0.18, 0, F.col('boneIvory'), 'bone');
+    }
+    for (const y of [0.90, 1.62]) F.box(0, y, zb + 0.025, 2.84, 0.06, 0.04, 0, F.col('lacquerBlack'), 'lacquer');
+    /* six round shields in a 1.25x caste sequence: the three great ones on the sill, the three small over them */
+    const D0 = 0.36, rows = [[3, 4, 5], [0, 1, 2]], zc = zb + 0.11;
+    for (let r = 0; r < 2; r++) {
+      const cs = rows[r], ds = cs.map(c => D0 * Math.pow(1.25, c)), tot = ds.reduce((a, b) => a + b, 0) + 0.06 * (cs.length - 1);
+      let x = -tot / 2;
+      for (let k = 0; k < cs.length; k++) {
+        const c = cs[k], R = ds[k] / 2, cx = x + R, cy = r === 0 ? 0.12 + R : 1.30 + R;
+        x += ds[k] + 0.06;
+        const py = r === 0 ? 0.93 : 1.65;
+        F.rod(cx, py, zb + 0.045, cx, py, zc - 0.03, 0.012, F.col('bronzeCast'), 'bronze');
+        F.ell(cx, cy, zc, R * 0.97, R * 0.97, 0.03 + c * 0.004, 0, F.col('lacquerBlack'), 'lacquer');
+        const ring = [];
+        for (let i = 0; i <= 24; i++) { const a = i / 24 * F.TAU; ring.push([cx + Math.cos(a) * R * 0.96, cy + Math.sin(a) * R * 0.96, zc]); }
+        F.tube(ring, 0.014 + c * 0.003, F.col('bronzeCast'), 'bronze', { seg: 6 });
+        if (c >= 4) {
+          const ring2 = [];
+          for (let i = 0; i <= 24; i++) { const a = i / 24 * F.TAU; ring2.push([cx + Math.cos(a) * R * 0.62, cy + Math.sin(a) * R * 0.62, zc + 0.022]); }
+          F.tube(ring2, 0.016, F.col('chitinPlate'), 'hide', { seg: 6 });
+        }
+        F.ell(cx, cy, zc + 0.03 + c * 0.003, R * 0.22, R * 0.22, 0.035, 0, F.col('bronzeVerdigris'), 'bronze');
+        /* the spiral eye on the boss; the fifth caste's turns the other way (the Lie) */
+        const sp = [], chir = c === 4 ? -1 : 1, er = R * 0.17, ez = zc + 0.03 + c * 0.003 + 0.036;
+        for (let i = 0; i <= 18; i++) { const tt = i / 18, a = chir * tt * Math.PI * 3.5, rr = er * (1 - 0.8 * tt); sp.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, ez]); }
+        F.tube(sp, 0.004 + c * 0.001, F.col('bronzeCast'), 'bronze', { seg: 5 });
+      }
+    }
+  }
+});
+
+/* The two banner keys (FK's banner role) broke DESIGN.md 2.2's "no banners": since 2026-12-07 they are stelae under the same
+   keys, so a room that placed them still does. Wrapped and turned stelae are texts whose meaning "changed retroactively",
+   which the high castes refuse to read (DESIGN.md 2.4). They stand; nothing hangs. */
+FURN({
+  key: 'lizardmen_common_banner', name: 'Wrapped stela', culture: 'lizardmen', tier: 'common', type: 'monument', setting: 'indoor',
+  rooms: ['hall', 'tavern', 'shrine', 'antechamber', 'barracks', 'market'], anchor: 'wall', clearance: {},
+  materials: ['stone', 'reed', 'hide', 'rope'], w: 0.72, d: 0.48, h: 2.02, variants: 2,
+  variantNames: ['wrapped in reed matting', 'wrapped in hide'],
+  build: function (F) {
+    const v = F.variant | 0;
+    F.box(0, 0, 0, 0.70, 0.12, 0.48, 0, F.col('stoneBasalt'), 'stone');
+    F.frustum(0, 0.12, 0, 0.22, 0.19, 1.70, Math.PI / 8, F.col('basaltLight'), 'stone', 8);
+    F.cone(0, 1.82, 0, 0.19, 0.18, Math.PI / 8, F.col('basaltLight'), 'stone');
+    /* the wrap: plaited marsh-reed matting or a sewn hide, from the foot nearly to the crown, bound by cords at odd intervals */
+    const wc = F.col(v ? 'hideCured' : 'reedBundle'), wf = v ? 'hide' : 'reed';
+    F.frustum(0, 0.20, 0, 0.235, 0.205, 1.40, 0, wc, wf, 12);
+    for (let i = 0; i < 5; i++) {
+      const y = 0.30 + i * 0.30, rr = 0.235 - (y - 0.20) / 1.40 * 0.030 + 0.010;
+      F.lathe(0, y, 0, [[rr, 0], [rr, 0.03]], 0, F.col(v ? 'reedPale' : 'hideDark'), v ? 'rope' : 'hide', { nu: 12 });
+    }
+  }
+});
+
+FURN({
+  key: 'lizardmen_court_banner', name: 'Turned stela, its face to the wall', culture: 'lizardmen', tier: 'court', type: 'monument', setting: 'indoor',
+  rooms: ['hall', 'court', 'shrine', 'antechamber', 'library'], anchor: 'wall', clearance: {},
+  materials: ['stone', 'bronze', 'reed', 'rope'], w: 0.84, d: 0.46, h: 2.42, variants: 2,
+  variantNames: ['turned to the wall', 'turned, a reed mat over its crown'],
+  build: function (F) {
+    const v = F.variant | 0, zb = -0.23;
+    /* a dressed basalt plinth, the stela on it turned so its glyph spiral faces the wall */
+    F.box(0, 0, 0, 0.80, 0.16, 0.46, 0, F.col('stoneBasalt'), 'stone');
+    F.box(0, 0.16, zb + 0.16, 0.60, 2.06, 0.22, 0, F.col('basaltLight'), 'stone');
+    F.box(0, 2.22, zb + 0.16, 0.52, 0.14, 0.18, 0, F.col('basaltLight'), 'stone');
+    const bk = F.css(F.col('basaltLight')), ink = F.css(F.col('stoneBasalt'));
+    F.decal(0, 0.40, zb + 0.045, 0.50, 1.60, Math.PI, 'liz-turned-stela', function (g, W, H) {
+      g.fillStyle = bk; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 11; i++) LIZ_FX.glyph(g, W * (0.30 + 0.40 * (i % 2)), H * (0.08 + i * 0.08), W * 0.26, i * 3 + 1, ink);
+    }, 'stone');
+    /* the blank back it shows the room, crossed by one bronze leiwen collar */
+    const pat = F.css(F.col('bronzePatina')), ox = F.css(F.col('lacquerOxblood'));
+    F.box(0, 1.52, zb + 0.16, 0.62, 0.10, 0.24, 0, F.col('bronzeVerdigris'), 'bronze');
+    F.decal(0, 1.53, zb + 0.282, 0.58, 0.08, 0, 'liz-turned-collar', function (g, W, H) {
+      g.fillStyle = pat; g.fillRect(0, 0, W, H);
+      LIZ_FX.leiwenBand(g, W, H * 0.1, H * 0.8, ox, pat);
+    }, 'bronze');
+    if (v === 1) {
+      F.box(0, 1.86, zb + 0.16, 0.66, 0.52, 0.26, 0, F.col('reedBundle'), 'reed');
+      F.box(0, 2.10, zb + 0.16, 0.68, 0.03, 0.27, 0, F.col('reedPale'), 'rope');
+    }
   }
 });
 

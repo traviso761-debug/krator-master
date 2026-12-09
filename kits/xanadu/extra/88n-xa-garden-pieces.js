@@ -93,7 +93,7 @@ function buildXaGardenGate(G,o){reseed(35131+(o.v|0));const V=xV(o)%3,wash=xC(xP
  if(V===0)for(const s of[-1,1])xnChhatri(s*1.55,top,0,.5,2.0,stone,null,6);
  else if(V===1){vnHipRoof('xHipT',0,top+.35,0,GW-.2,GD-.4,1.3,0,tile,.35);vBall('xGold',0,top+1.75,0,.14,xC(XPAL.gold[0]));}
  else{xnPavilion(0,top,0,2.4,1.6,2.2,0,{gilt:true,rise:.9,over:.6,noStair:true});for(const s of[-1,1])vnLampPost(s*3.1,0,1.0,2.8);}
- xnFolk(0,0,1.6,1,.6);}
+ xnSkipRng((1)*4);}
 XA.def({key:'xa_garden_gate',name:'Garden gate house',family:'Garden tiles',tags:XTAG_XY_GDN,w:8,d:4,h:9,fw:8,fd:3.4,nv:3,build:buildXaGardenGate});
 
 /* ---------------------------------------------------------------- the screen wall: along x, o.len long, 9 x 2 */
@@ -125,7 +125,7 @@ xyGarden('xa_baradari','Garden pavilion (baradari)',function(G,o){reseed(35151+(
  const yr=Y+H+.6;for(const sx of[-1,1])for(const sz of[-1,1])xnChhatri(sx*2.3,yr,sz*2.3,.3,1.3,V===1?red:c,V===1?xC(xPick(XPAL.tile)):null,4);
  xnDome(0,yr,0,1.3,V===1?'T':'W',{drum:.5,win:false,fin:.8});
  vB('vWood',0,Y,0,2.2,.35,1.6,0,xC(xPick(XPAL.dark)));vB('xPaint',0,Y+.35,0,2.0,.05,1.4,0,xC(xPick(XPAL.cloth)));
- xnFolk(0,Y,1.4,1,.5);},{h:8});
+ xnSkipRng((1)*4);},{h:8});
 
 /* ---------------------------------------------------------------- the stepped tank: 8 x 8 */
 xyGarden('xa_stepped_tank','Stepped tank (kund)',function(G,o){reseed(35161+(o.v|0));const V=xV(o)%3,c=xC(xPick(XPAL.stone)),RO=3.6,RT=.4,RH=1.0,T=.45,STEP=.2;
@@ -139,4 +139,4 @@ xyGarden('xa_stepped_tank','Stepped tank (kund)',function(G,o){reseed(35161+(o.v
  if(V===1){xnXPJet(0,.12,0,1.3);for(let k=0;k<8;k++)kput('xDisc',[rr(-wa+.3,wa-.3),.13,rr(-wa+.3,wa-.3)],null,[rr(.18,.28),.02,rr(.18,.28)],xC(xPick([0x3f7a34,0x4a8a3a])));}
  for(const sx of[-1,1])for(const sz of[-1,1])kput('xBulbW',[sx*(RO-RT/2),RH+.08,sz*(RO-RT/2)],null,[.16,.3,.16],xC(XPAL.white));
  xnFlight(-2.2,0,RO+.3,-Math.PI/2,.6,RH+.08,'vStone',c);
- xnFolk(1.5,RH+.08,RO-.2,1,.2);},{h:3});
+ xnSkipRng((1)*4);},{h:3});

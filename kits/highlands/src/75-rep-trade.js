@@ -36,13 +36,6 @@ function hnRAHearth(x,z,ry,stackH,w){w=w||1.8;hlRngSkip(16);const r=hnFurn('hl_r
 // drew a colour, its sacks 20 numbers.
 function hnRAWagon(x,z,ry,c,load){hlRngSkip(load==='hay'?1:load==='sacks'?20:0);
  return hnFurn('hl_rep_wagon',x,0,z,ry,{v:{hay:0,barrels:1,sacks:2,wheel:3}[load]|0},0,1.105);}
-// a horse, standing, facing +z of ry (colour c)
-function hnRAHorse(x,z,ry,c){const B=(u,o)=>loc(x,z,u,o,ry),q=qEuler(0,ry,0);let p=B(0,0);kput('hPaintBall',[p[0],1.28,p[1]],q,[.3,.34,.82],c);
- for(const o of[-.55,.5])for(const s of[-1,1]){const l=B(s*.15,o);vB('hPaint',l[0],0,l[1],.1,1.12,.12,ry,c);vB('hPaint',l[0],0,l[1],.12,.12,.14,ry,hC(0x2a2420));}
- const n0=B(0,.55),n1=B(0,.95);beam('hPaint',[n0[0],1.38,n0[1]],[n1[0],1.92,n1[1]],.2,.3,c);const h=B(0,1.18);kput('hPaint',[h[0],1.8,h[1]],vQ(ry,-1.1,0),[.2,.6,.26],c);
- const t0=B(0,-.78),t1=B(0,-.98);beam('hPaint',[t0[0],1.4,t0[1]],[t1[0],.75,t1[1]],.08,.08,hC(0x2a2420));
- const m0=B(0,.62),m1=B(0,1.0);beam('hPaint',[m0[0],1.58,m0[1]],[m1[0],2.1,m1[1]],.06,.14,hC(0x2a2420));}
-const HRA_HORSE=[0x6a4a30,0x4a3020,0x8a6a4a,0x2a2420,0xa89880,0x5a3a28];
 // jib crane: a mast with a boom swung toward ry, a brace, a chain and hook (iron when iron=true)
 function hnRACrane(x,z,ry,h,L,c,iron){const it=iron?'vPipeR':'vPostB',I=hC(0x2e2a26);vPst(it,x,0,z,iron?.14:.2,h,iron?null:c);const p=loc(x,z,0,L,ry),m=loc(x,z,0,L*.55,ry);
  beam(iron?'vIron':'vWood',[x,h-.25,z],[p[0],h-.25,p[1]],.18,.18,iron?I:c);beam(iron?'vIron':'vWood',[x,h-2.2,z],[m[0],h-.3,m[1]],.12,.12,iron?I:c);
@@ -85,7 +78,7 @@ function buildHlRepTavernA(G,o){reseed(20401+(o.v|0));const W=11,D=20,Y0=.6,H=3.
  const tz=zf+PD+4.4;for(const x of[-3.4,3.4])hnRATable(x,tz,Math.PI/2,5.2,pine);hnFirepit(0,0,tz+.6,.7);
  hnRABarrelStack(-W/2-1.7,zf-2.4,0,3,.36,pine);for(let k=0;k<3;k++)hnBarrel(W/2+1,0,zf-1-k*1.2,.38,.95);
  hnRAHangSign(PW/2-.2,Y0+2.4,zf+PD-.2,0,trim,.8);vnBannerPole(-W/2-1.2,0,zf+2.2,0,6.5,hC(HPAL.red));
- vnFolk(0,tz,6,3.4);vnFolk(2,zf+PD+1.5,2,1.5);}
+ }
 // B — the Saxon tavern: rendered ground storey on a socle with cellar hatches, a hanging sign and a painted board
 // over the door, a jettied half-timbered upper floor, a steep red scale roof with dormers; beside it a beer garden
 // under a vine pergola behind a picket fence.
@@ -115,7 +108,7 @@ function buildHlRepTavernB(G,o){reseed(20411+(o.v|0));const HX=-4,W=12,D=9,S=.5,
  for(const s of[-1,1])for(const i of[-1,1])for(let k=0;k<2;k++)kput('vLeaf',[gx+i*3.2+rr(-.2,.2),.6+k*.9,gz+s*2.6],null,[.3,.5,.3],hC(0x3f7a34));
  for(const z of[-1.3,1.3])hnRATable(gx,gz+z,0,4.2,pine);vnFence(gx,0,gz,GW,GD,0,pine,1.6,1.05);
  hnRABarrelStack(HX-W/2-1.2,-1,0,2,.36,pine);hnBarrel(HX+W/2+.5,0,D/2-.5,.36,.9);
- vnFolk(gx,gz,4,2.5);vnFolk(HX,D/2+2.6,2,2);}
+ }
 // C — the traktir: a two-storey log tea-house, gable to the street with lace, a painted signboard across the
 // ground floor, a gallery along the side, a kryltso climbing to the upper rooms; a hitching rail with a horse.
 function buildHlRepTavernC(G,o){reseed(20421+(o.v|0));const W=10,D=10,S=.45,H1=2.9,H2=3,ZC=-2.5;
@@ -139,10 +132,10 @@ function buildHlRepTavernC(G,o){reseed(20421+(o.v|0));const W=10,D=10,S=.45,H1=2
  const kx=W/2-1.4;vnDoor(kx,S+H1,zf,0,.95,1.95,'hPaint',trim,dark,false);hnRAKryltso(kx,0,zf,0,1.5,S+H1,dark,'hKeelSc',roof,trim,2.4);
  // chimney, hitching rail, horse, tables, samovar table
  hnStoneChimney(-2,yw+2,ZC-1,3,.7);
- const hz=zf+3.4;FURNISH('hl_rep_hitching_rail',-4.4,0,hz,0);hnRAHorse(-4.6,hz+.1,Math.PI/2*.1+Math.PI,hC(vPick(HRA_HORSE)));
+ const hz=zf+3.4;FURNISH('hl_rep_hitching_rail',-4.4,0,hz,0);rng();
  hlRngSkip(6);FURNISH('hl_rep_samovar_table',-.8,0,zf+2.6,0);   // the table with its samovar (its mugs drew 6 numbers)
  hnWaterButt(-W/2-.6,0,zf-1,.4,1);hnWoodpile(-W/2-.9,0,ZC-2.5,Math.PI/2,3.2,1.5);
- vnFolk(0,zf+3.2,4,2.6);}
+ }
 // D — the coaching inn: three storeys around a yard. A front range over an arched carriage passage (ashlar and render
 // below, jettied half-timber above, a bell cupola on the ridge), two wings with galleries on the yard side, a
 // stable and hay-loft range closing the back; a coach and horses in the yard. Rich: electric lamps at the gate.
@@ -191,10 +184,10 @@ function buildHlRepInn(G,o){reseed(20431+(o.v|0));const W=26,H1=3.4,H2=3,S=.4,yT
  kput('vThatchB',[0,S+H1+.4,sz+sd/2+.05],null,[1.3,.5,.3],hC(vPick(VPAL.thatch)));
  // the yard: paving, a coach, horses at a trough, a well, lamps
  vnPaving(0,.02,-1,13,9.5,0,hC(vPick(HPAL.rubble)),30);hnRAWagon(-1.8,-.8,Math.PI*.1,log,'barrels');
- hnRATrough(2.6,-5,0,2.4);for(const x of[1.8,3.5])hnRAHorse(x,-3.8,Math.PI,hC(vPick(HRA_HORSE)));hnRAHorse(-1.6,2.4,Math.PI*.95,hC(vPick(HRA_HORSE)));
+ hnRATrough(2.6,-5,0,2.4);hlRngSkip(3);
  if(vLit()){hnWallLamp(-3.2,S+2.8,fz+fd/2,0);hnWallLamp(3.2,S+2.8,fz+fd/2,0);hnLampPost(3.5,0,1.5,3);hnLampPost(-3.5,0,-4.5,3);}
  for(const s of[-1,1])FURNISH('hl_rep_door_bench',s*4.6,0,fz+fd/2+.6,0,{v:1});
- vnFolk(0,fz+fd/2+2.5,4,4);vnFolk(0,-1,3,4);}
+ }
 
 // ---------------------------------------------------------------- SHOPS AND WORKSHOPS
 // shop row: three narrow gabled fronts — Russian log, Saxon half-timber, painted log — each with a shutter counter
@@ -225,7 +218,7 @@ function buildHlRepShops(G,o){reseed(20441+(o.v|0));const U=4.8,N=3,W=U*N,D=9,H1
   vnWin(x,yr+.5,dz/2+.02,0,.6,.8,'shut','vWood',wood);vB('vWood',x,yr+P*(U/2)-1.1,dz/2+.5,.16,.16,1.1,0,wood);   // loft door and hoist beam
   vnWin(x,1.1,-D/2,Math.PI,.8,1,'shut','vWood',wood);}
  for(const s of[-1,1])vB('vStone',s*(W/2+.05),0,D/2-.05,.2,H1,.3,0,ash);
- hnBarrel(-W/2-.7,0,D/2-1,.36,.9);hnSacks(W/2+1,0,D/2-1.3,3);vnFolk(0,D/2+2.8,5,4);}
+ hnBarrel(-W/2-.7,0,D/2-1,.36,.9);hnSacks(W/2+1,0,D/2-1.3,3);}
 // market hall: an open arcade of stone round arches on all four sides, the council's hall above in half-timber, a
 // steep scale roof with painted dougong along the front and a tent-roofed bell turret; stalls under the arches.
 function buildHlRepMarketHall(G,o){reseed(20451+(o.v|0));const W=18,D=11,H1=4.2,H2=3.4;
@@ -245,7 +238,7 @@ function buildHlRepMarketHall(G,o){reseed(20451+(o.v|0));const W=18,D=11,H1=4.2,
  const top=hnGable(0,y3,0,W+.2,DU+.2,P,0,'hGableSc',roof,.7,'vGablePl',cream);for(const s of[-1,1])hnForm('hFormT',s*(W/2+.12),y3+1,0,s*Math.PI/2,2.6,1.3);
  // the bell turret on the ridge: a timber belfry, an octagonal tent, a gold spike
  {const by=top-.9;vB('vWood',0,by,0,2.2,1.4,2.2,0,beamC);for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*.9,by+1.4,sz*.9,.1,1.8,log);
-  vB('vWood',0,by+1.4,0,2.3,.14,2.3,0,log);vB('vWood',0,by+3.1,0,2.4,.2,2.4,0,beamC);kput('vConeC',[0,by+2.05,0],null,[.45,.8,.45],hC(0xb88a4a));kput('hLaceB',[0,by+1.95,1.1],null,[1.8,.7,1],trim);
+  vB('vWood',0,by+1.4,0,2.3,.14,2.3,0,log);vB('vWood',0,by+3.1,0,2.4,.2,2.4,0,beamC);kput('vConeC',[0,by+2.05,0],null,[.45,.8,.45],hC(0xb88a4a));vB('vIron',0,by+2.8,0,.08,.32,.08,0,hC(0x2e2a26));/* the bell's hanger to the head beam */kput('hLaceB',[0,by+1.95,1.1],null,[1.8,.7,1],trim);
   const t=hnTent(0,by+3.3,0,1.75,4.2,'hTentSc',roof);vPst('vIron',0,t-.3,0,.05,1.4,hC(0x2e2a26));vBall('hGold',0,t+.35,0,.17,hC(HPAL.gold[0]));}
  // external stair to the hall at the −x end, its landing and door
  vnStairs(-W/2-1,0,1.2,0,1.3,H1+.2,22,'vStone',ash);vB('vStone',-W/2-1,0,-4.4,1.6,H1+.2,1.6,0,ash);vnDoor(-W/2,H1+.2,-4.4,-Math.PI/2,1.1,2.1,'hPaint',trim,beamC,false);
@@ -256,7 +249,7 @@ function buildHlRepMarketHall(G,o){reseed(20451+(o.v|0));const W=18,D=11,H1=4.2,
  FURNISH('hl_rep_weighing_beam',3,0,-1.5,0);
  hnSacks(-5,0,-2,5);hnSacks(5.5,0,-2.5,4);hnCrate(-2,0,-3,.8,.2);
  if(vLit())for(const sx of[-1,1])for(const sz of[-1,1])hnLampPost(sx*(W/2+1.2),0,sz*(D/2+1.2),3.4);
- vnFolk(0,0,8,6);vnFolk(0,D/2+2.4,4,5);}
+ }
 // A — carpenter and wheelwright: a log shop, its back half closed, its front open on posts under one shingle
 // roof; benches, a wheel on the stand, finished wheels, a wagon awaiting a wheel; timber stacks and a sawpit.
 function buildHlRepWorkshopA(G,o){reseed(20461+(o.v|0));const W=12,D=8,H=3.3,Y0=.25;
@@ -279,7 +272,7 @@ function buildHlRepWorkshopA(G,o){reseed(20461+(o.v|0));const W=12,D=8,H=3.3,Y0=
   for(const z of[-3.4,3.4])vPst('vPost',tx+1.1,0,z,.08,2.4,aged);vnShedRoof(tx+.2,2.2,0,D-1,2.4,.4,-Math.PI/2,'vShingleB',sh,.2);
   hlRngSkip(16);FURNISH('hl_rep_timber_stack',tx-1.2,0,2.4,Math.PI/2,{v:1});}   // the sawn planks beside them (16 numbers)
  hnFurn('hl_rep_sawpit',-2.2,0,D/2+3,0,{},.8,0);   // the sawpit, a log on its trestles, the sawdust
- hnRAHangSign(W/2-.15,Y0+2.6,D/2-.15,0,trim,.8);vnFolk(-1,D/2+1.6,3,2);}
+ hnRAHangSign(W/2-.15,Y0+2.6,D/2-.15,0,trim,.8);}
 // B — brewery and cooperage: a stone brewhouse with a log loft, a malt kiln tower whose steep roof ends in a
 // vented cowl, a copper under an open shed, and the cooper's yard of barrels, staves and hoops.
 function buildHlRepWorkshopB(G,o){reseed(20471+(o.v|0));const W=12,D=9,H1=3.6,H2=2.6;
@@ -305,7 +298,7 @@ function buildHlRepWorkshopB(G,o){reseed(20471+(o.v|0));const W=12,D=9,H1=3.6,H2
  FURNISH('hl_rep_cooper_fire',3.6,0,D/2+4.4,0);
  for(let k=0;k<6;k++)kput('vWood',[-.6+rr(-.2,.2),.08+k*.06,D/2+3.6],qEuler(0,rr(-.1,.1),0),[1.3,.05,.6],log);
  for(let k=0;k<4;k++)kput('vHoop',[W/2-1.4+k*.08,.5,D/2+.3],qEuler(0,0,.1),[.46,.46,1.4],hC(0x2e2a26));
- hnRAWagon(-10.4,D/2+3.5,Math.PI*.55,log,'barrels');vnFolk(-1,D/2+3,4,3);}
+ hnRAWagon(-10.4,D/2+3.5,Math.PI*.55,log,'barrels');}
 
 // ---------------------------------------------------------------- SMITHIES
 // small scrap smithy: an open forge shed on log posts under a shingle roof half-mended in corrugated sheet; a stone
@@ -323,7 +316,7 @@ function buildHlRepSmithySmall(G,o){reseed(20481+(o.v|0));const W=6.4,D=5.2,H=2.
  hnRAHearth(-1.5,-D/2+1,0,H+2.6,1.6);hnRAAnvil(.6,.1,.3);hnRATrough(1.9,-1.4,0,1.4);
  FURNISH('hl_rep_workbench',2.2,0,1.2,0,{v:1});FURNISH('hl_rep_grindstone',-W/2-.8,0,1.4,0);
  hnRAScrap(W/2+2.4,-.2,3.6,4.6,46);for(let k=0;k<4;k++)kput('vPanelB',[-W/2-.4,.7,-1.6+k*.18],qEuler(0,Math.PI/2,-.2),[1.8,1.3,.06],null);
- vnFolk(.9,1.2,1,.3);vnFolk(0,D/2+2,2,1.5);}
+ }
 // large scrap smithy: a stone-and-log forge hall open to the yard, two hearths with tall iron stacks, a bellows
 // house with its rocker beam, a raised ridge vent, a jib crane over the yard, a sheet-fenced scrap yard.
 function buildHlRepSmithyLarge(G,o){reseed(20491+(o.v|0));const W=16,D=10,H=4.4,HX=-3;
@@ -348,7 +341,7 @@ function buildHlRepSmithyLarge(G,o){reseed(20491+(o.v|0));const W=16,D=10,H=4.4,
   hnRoom(bx,.4,-1.5+2.21,2.4,2.2,.04,0);kput('vTarpB',[bx,1.2,.9],qEuler(-.25,0,0),[1.8,.35,1.3],hC(0x6a4a30));vB('vWood',bx,.8,.9,1.9,.12,1.4,0,log);
   beam('vWood',[bx+1.8,2.6,-1.2],[bx-.6,2.2,.6],.14,.14,log);vPst('vRope',bx-.6,1.2,.6,.03,1,hC(0xa89878));kput('vStone',[bx-.6,1.05,.6],null,[.4,.3,.4],rub);}
  // jib crane over the yard, hoisting a salvaged panel
- hnRACrane(HX+4,D/2+2.2,Math.PI/2,5.2,3.4,log,true);kput('vPanelB',[HX+4,1.9,D/2+2.2+3.4],null,[1.4,.06,1],null);
+ hnRACrane(HX+4,D/2+2.2,Math.PI/2,5.2,3.4,log,true);kput('vPanelB',[HX+4+3.4,2.17,D/2+2.2],null,[1.4,.06,1],null);   // the plate slung under the hook (the jib runs +x at ry=pi/2)
  FURNISH('hl_rep_cartwheels',HX-1.85,0,D/2+1.6,.2,{v:0});   // wheels in the yard
  // the scrap yard: posts and corrugated sheet, heaps inside, a stack of white Ancient panels
  {const yx=HX+W/2+4.6,yw=8,yd=10;const pts=[[yx-yw/2,-yd/2],[yx+yw/2,-yd/2],[yx+yw/2,yd/2],[yx+1.2,yd/2]];
@@ -356,7 +349,7 @@ function buildHlRepSmithyLarge(G,o){reseed(20491+(o.v|0));const W=16,D=10,H=4.4,
    for(let k=0;k<=n;k++)vPst('vPipeR',lerp(x0,x1,k/n),0,lerp(z0,z1,k/n),.07,2.1,null);
    for(let k=0;k<n;k++){const t=(k+.5)/n;kput(vPick(['vSheet','vSheet','vPlate','vPlateW']),[lerp(x0,x1,t),1.02,lerp(z0,z1,t)],qEuler(0,-ry,rr(-.05,.05)),[L/n+.1,1.9,1],null);}}
   hnRAScrap(yx-.6,-1.8,5,4.2,60);hnRAScrap(yx+1.2,2.6,3.6,3.2,34);hlRngSkip(5);FURNISH('hl_rep_plate_stack',yx+yw/2-1.3,0,-3.6,Math.PI,{v:1});}   // the stack of white Ancient panels
- vnFolk(HX,1,3,4);vnFolk(HX+5,D/2+3,2,1.5);}
+ }
 
 // ---------------------------------------------------------------- STABLES AND WAREHOUSES
 // stables / caravanserai: a walled court entered under a gate tower with a tent roof; stall ranges under lean-to
@@ -380,7 +373,7 @@ function buildHlRepStables(G,o){reseed(20501+(o.v|0));const W=30,D=24,WH=3.2,T=.
   vnShedRoof((x0+xin)/2,2.4,zc,L,Math.abs(x0-xin)+.2,.8,s*Math.PI/2,'vShingleB',sh,.35);
   const n=Math.round(L/2.6);for(let i=0;i<=n;i++){const z=z0+L*i/n;vPst('vPost',xin,0,z,.1,2.45,log);}
   vB('vWood',xin,2.3,zc,.2,.2,L,0,log);for(let i=0;i<n;i++){const z=z0+L*(i+.5)/n;FURNISH('hl_rep_horse_stall',(x0+xin)/2,0,z,-s*Math.PI/2);   // partitions and manger, open to the court
-   if(rng()<.55)hnRAHorse(xin+s*1.6,z,s>0?-Math.PI/2:Math.PI/2,hC(vPick(HRA_HORSE)));}}
+   if(rng()<.55)rng();}}
  // the stable and hay-loft range across the back
  {const bz=-D/2+3,bd=6-T,bw=W-T*2;vB('hRubB',0,0,bz,bw,2.8,bd,0,rub);hnLogBox(0,2.8,bz,bw,2.6,bd,0,log,0);
   hnGable(0,5.4,bz,bw+.2,bd,1.1,0,'vShingleB',sh,.5,'hGableLog',log);
@@ -390,9 +383,9 @@ function buildHlRepStables(G,o){reseed(20501+(o.v|0));const W=30,D=24,WH=3.2,T=.
  // the wagon yard, the trough and a haystack
  vnPaving(0,.02,1,W-10,D-8,0,hC(vPick(HPAL.rubble)),40);
  hnRAWagon(-5.2,1.2,Math.PI*.08,log,'hay');hnRAWagon(-1.4,-.6,-Math.PI*.06,log,'sacks');hnRAWagon(4.2,.8,Math.PI*1.1,log,'barrels');
- hnRATrough(3,6.6,0,3,ash);for(const x of[2,4])hnRAHorse(x,7.6,Math.PI,hC(vPick(HRA_HORSE)));
+ hnRATrough(3,6.6,0,3,ash);hlRngSkip(2);
  hlRngSkip(2);FURNISH('hl_rep_haystack',8.4,0,-4.2,.3,{v:1});   // the hay rick (its hay drew 2 colours)
- hnWaterButt(-W/2+5.2,0,D/2-2,.45,1.1);vnFolk(0,3,5,6);vnFolk(0,D/2+3,2,2);}
+ hnWaterButt(-W/2+5.2,0,D/2-2,.45,1.1);}
 // A — log warehouse on a stone base: two log storeys and a loft, gable to the street, a column of loading doors
 // under a hoist gable that projects from the apex, a loading platform with steps and a cart of sacks.
 function buildHlRepWarehouseA(G,o){reseed(20511+(o.v|0));const W=10,D=16,S=1.4,H=3,P=1.3;
@@ -408,9 +401,9 @@ function buildHlRepWarehouseA(G,o){reseed(20511+(o.v|0));const W=10,D=16,S=1.4,H
  for(const s of[-1,1])for(const z of[-5.5,-2,2,5.5])for(const f of[0,1])vnWin(s*W/2,S+f*H+1.1,z,s*Math.PI/2,.7,.7,'shut','vWood',tar);
  // loading platform and steps, a cart, sacks, a lamp bracket
  vB('vStone',0,0,zf+1.4,W,S,2.8,0,rub);vB('vStone',0,S-.12,zf+1.4,W+.2,.14,3,0,ash);vnStairs(W/2-1.2,0,zf+3.35,0,1.4,S,6,'vStone',ash);
- hnSacks(-2.6,S,zf+1.4,5);hnCrate(2,S,zf+1.2,.9,.2,log);hnRAWagon(-1,zf+4.5,0,log,'sacks');hnRAHorse(-1,zf+7.5,0,hC(vPick(HRA_HORSE)));
+ hnSacks(-2.6,S,zf+1.4,5);hnCrate(2,S,zf+1.2,.9,.2,log);hnRAWagon(-1,zf+4.5,0,log,'sacks');rng();
  hnRASignboard(0,S+H-.95,zf+.02,0,3.4,.5,hC(vPick([HPAL.ochre,HPAL.white])),tar);
- vnFolk(2,zf+4,3,2);}
+ }
 // B — stone-and-iron warehouse: rubble walls with ashlar quoins and pilasters, riveted plate doors in iron frames, a
 // corrugated iron roof on iron trusses showing at the gables, a raised loading dock under an iron canopy, a crane.
 function buildHlRepWarehouseB(G,o){reseed(20521+(o.v|0));const W=20,D=12,H=6,S=1.2;
@@ -437,8 +430,8 @@ function buildHlRepWarehouseB(G,o){reseed(20521+(o.v|0));const W=20,D=12,H=6,S=1
  vnShedRoof(0,H-1.9,D/2+1.6,W-1,3,.55,0,'vCorr',hC(0x98948a),.2);
  hnRACrane(W/2-1.3,D/2+2.4,.4,5,2.6,log,true);
  for(let k=0;k<5;k++)hnCrate(-6+k*2.2+rr(-.3,.3),S,D/2+1.2,rr(.8,1.1),rr(-.2,.2),log);hnSacks(3,S,D/2+2,4);hnBarrel(6.5,S,D/2+1.2,.4,1);hnBarrel(7.4,S,D/2+1.4,.4,1);
- hnRAWagon(-3,D/2+4.9,0,log,'barrels');hnRAHorse(-3,D/2+7.9,0,hC(vPick(HRA_HORSE)));
- vnFolk(0,D/2+1.6,3,5);vnFolk(4,D/2+5,2,2);}
+ hnRAWagon(-3,D/2+4.9,0,log,'barrels');rng();
+ }
 
 // ---------------------------------------------------------------- registry
 const HRA_TAV={type:['tavern/inn']},HRA_SHOP={type:['market/shop']},HRA_IND={type:['industry']};

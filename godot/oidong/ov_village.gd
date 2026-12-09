@@ -22,10 +22,14 @@ extends RefCounted
 ##   knoll     a foothill's brow: the herders' few houses, their pens and corral
 ## The order of a row's houses, an extra house or works on one row (two hamlets in three), the lane's gaps and which way it
 ## is mirrored are the hamlet's own (KRand on its id), so no two are the same. Every piece stands on the lowest ground under its footprint (no corner hangs); a piece whose
-## footprint falls more than 1.8 m (2.6 m in the hills), or touches water, is left out. THE FIELDS are plots laid on the
+## footprint falls more than 1.8 m (2.6 m in the hills), or touches water, is left out. A HOUSE WITH A ROOM (the houses, the
+## trades, the temples: core/hamlet/rooms, krator/hamlet_rooms.gd) stands higher, its floor over the highest ground under
+## its room (KratorHamletRooms.seat: the ground never comes up through the floor), on a masonry footing down to its lowest
+## ground, an entry flight from its door; its room is furnished from the catalog (the layout baked by kits/interiors'
+## placer), lit, walled for a walker, and its door leaf stands open. THE FIELDS are plots laid on the
 ## ground beside the hamlet where it is gentle and dry (Esper's plot shader, esper/es_field.gdshader: grain, fodder and
 ## fallow in rows), in one mesh.
-## PLACEMENT ONLY: no people, no interiors. The sites are accepted (the owner, 2026-12-01); the region's plan and the sim
+## No people yet. The sites are accepted (the owner, 2026-12-01); the region's plan and the sim
 ## have not followed yet (openworld/oidong-highrift/KNOWN_ISSUES.md), and this moves nothing in them.
 ## With no pack in the checkout (godot/data/kits/*.glb is git-ignored) the plans are still made (the plants and the sward
 ## keep out of the footprints, the fields are drawn) and no building is.
@@ -357,7 +361,15 @@ static func _try(lots: Array, boxes: Array, id: String, k: int, key: String, c: 
 			return false
 	if inside(boxes, c.x, c.y):
 		return false
-	lots.append({"id": "%s/%d" % [id, k], "kit": kit_of(key), "key": key, "v": 0, "x": c.x, "y": ft.x - 0.05, "z": c.y, "ry": ry, "w": w, "d": d})
+	var lot := {"id": "%s/%d" % [id, k], "kit": kit_of(key), "key": key, "v": 0, "x": c.x, "y": ft.x - 0.05, "z": c.y, "ry": ry, "w": w, "d": d}
+	# A HOUSE WITH A ROOM (krator/hamlet_rooms.gd) stands so its floor is over the highest ground under the room (the ground
+	# never comes up through the floor), on a footing down to its lowest ground, an entry flight from its door
+	if KratorHamletRooms.has_room(key):
+		var S := KratorHamletRooms.seat(lot, height_fn)
+		lot["y"] = float(S["y"])
+		lot["foot"] = ft.x
+		lot["door_ground"] = float(S["door_ground"])
+	lots.append(lot)
 	boxes.append([c.x, c.y, ry, w * 0.5 + 1.5, d * 0.5 + 1.5])
 	return true
 
@@ -479,6 +491,11 @@ static func build(parent: Node3D, lots: Array) -> Node3D:
 	node.set_meta("lots", lots.size())
 	node.set_meta("missing", city.missing_kits.keys())
 	node.set_meta("planted", swap_standins(city, node, packed))
+	# THE ROOMS: every house with a room furnished, lit, walled for a walker, its door left open (krator/hamlet_rooms.gd)
+	var rooms := KratorHamletRooms.build(node, packed, {"collision": true})
+	var opened := KratorHamletRooms.open_doors(node.get_meta("door_rig", {}) as Dictionary, packed) if node.has_meta("door_rig") else 0
+	rooms.set_meta("doors_open", opened)
+	node.set_meta("rooms", rooms)
 	return node
 
 

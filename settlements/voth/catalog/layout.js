@@ -24,16 +24,20 @@
   const lodQ = Q.get('lod') || 'auto';
   KratorLOD.enabled = lodQ !== 'off';
   if (/^[012]$/.test(lodQ)) KratorLOD.force = +lodQ;
+  if (Q.has('modseed') && typeof KMODHOUSE !== 'undefined') {
+    KMODHOUSE.setBatchSeed(parseInt(Q.get('modseed'), 10) >>> 0);
+  }
 
   const srcOf = (A) => A.source || 'voth-registry-v1';
   /* sheet order: the new work first, the first-generation registry, then
      the structures captured from the city */
-  const ORDER = ['voth-scrap', 'voth-housing', 'voth-manors', 'voth-shops', 'voth-taverns', 'voth-warehouses',
-    'voth-civic', 'voth-military', 'voth-registry-v1', 'voth-city-captured'];
-  /* scrap Voth's detail maps (PLAN-SCRAP.md; materials.json -> tex/ -> tex/kf-tex.js): its entries are built unmerged
+  const ORDER = ['voth-modular', 'voth-scrap-modular', 'voth-scrap', 'voth-housing', 'voth-manors', 'voth-shops',
+    'voth-taverns', 'voth-warehouses', 'voth-civic', 'voth-military', 'voth-registry-v1', 'voth-city-captured'];
+  /* scrap & modular Voth's detail maps (PLAN-SCRAP.md; materials.json -> tex/ -> tex/kf-tex.js): entries are built unmerged
      (they are small) and given the library's grain by core/catalog's KF_API.detailize; every other entry is built as
-     before. Without KF_TEX or the detail module the scrap entries build merged and plain, as they did */
-  const TEXSRC = { 'voth-scrap': true };
+     before. Without KF_TEX or the detail module the entries build merged and plain, as they did */
+  const TEXSRC = { 'voth-scrap': true, 'voth-modular': true, 'voth-scrap-modular': true };
+  const MODSRC = { 'voth-modular': true, 'voth-scrap-modular': true };
   function buildEntry(key, x, z, ry, opt) {
     const A = ASSET_BY_KEY[key];
     const tex = !!(A && TEXSRC[srcOf(A)] && typeof KF_TEX !== 'undefined' && typeof KF_API !== 'undefined' && KF_API.detailize);
@@ -101,6 +105,7 @@
       if (fam.value) p.set('fam', fam.value);
       if (src.value) p.set('src', src.value);
       if (lodQ !== 'auto') p.set('lod', lodQ);
+      if (typeof KMODHOUSE !== 'undefined' && KMODHOUSE.batchSeed()) p.set('modseed', String(KMODHOUSE.batchSeed()));
       location.search = p.toString();
     };
     fam.onchange = go; src.onchange = go;
@@ -124,6 +129,75 @@
     };
     document.getElementById('count').textContent =
       list.length + ' entries · ' + list.reduce((n, A) => n + A.variants, 0) + ' builds';
+
+    /* ---- Modular batch seed controls (?modseed= + Randomize seed / Copy seed) ---- */
+    const rb = document.getElementById('modRandBtn');
+    const cb = document.getElementById('modCopyBtn');
+    const sl = document.getElementById('modSeedLbl');
+    if (rb && cb && typeof KMODHOUSE !== 'undefined') {
+      const pickedMod = () => {
+        const sel = window._inspect && window._inspect.state && window._inspect.state.sel;
+        if (!sel || !sel.userData || !sel.userData.asset || !MODSRC[srcOf(sel.userData.asset)]) return null;
+        const id = sel.userData.key + '#' + (sel.userData.opt.variant | 0);
+        const rec = KMODHOUSE.seeds()[id];
+        return rec ? { id: id, seed: rec.seed } : null;
+      };
+      const paintSeed = () => {
+        if (!sl) return;
+        const pk = pickedMod();
+        sl.textContent = pk ? ('· seed ' + pk.seed + ' (' + pk.id + ')') : ('· modseed ' + KMODHOUSE.batchSeed());
+      };
+      const rerollModular = (nextSeed) => {
+        KMODHOUSE.setBatchSeed(nextSeed >>> 0);
+        const p = new URLSearchParams(location.search);
+        if (KMODHOUSE.batchSeed()) p.set('modseed', String(KMODHOUSE.batchSeed()));
+        else p.delete('modseed');
+        const qs = p.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+        const selOld = window._inspect && window._inspect.state && window._inspect.state.sel;
+        let selNew = null;
+        const targets = INSTANCES.filter((g) => g.userData && g.userData.asset && MODSRC[srcOf(g.userData.asset)]);
+        for (const oldG of targets) {
+          const u = oldG.userData;
+          const idx = INSTANCES.indexOf(oldG);
+          if (idx >= 0) INSTANCES.splice(idx, 1);
+          scene.remove(oldG);
+          oldG.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+          const ng = buildEntry(u.key, u.x, u.z, u.ry, u.opt);
+          if (oldG === selOld) selNew = ng;
+        }
+        if (selNew && window._inspect) window._inspect.select(selNew, false);
+        paintSeed();
+      };
+      const fallbackCopy = (txt) => {
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      rb.onclick = () => {
+        const next = ((Math.random() * 0xffffffff) >>> 0) || 1;
+        rerollModular(next);
+      };
+      cb.onclick = () => {
+        const pk = pickedMod();
+        const val = String(pk ? pk.seed : KMODHOUSE.batchSeed());
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).catch(() => fallbackCopy(val));
+        } else fallbackCopy(val);
+        cb.textContent = 'Copied: ' + val;
+        setTimeout(() => { cb.textContent = 'Copy seed'; }, 1200);
+      };
+      document.addEventListener('mouseup', () => setTimeout(paintSeed, 20));
+      paintSeed();
+      window._modSeed = {
+        batch: () => KMODHOUSE.batchSeed(),
+        reroll: rerollModular,
+        picked: pickedMod
+      };
+    }
   }
 
   /* ------------------------------------------------------------ shots */

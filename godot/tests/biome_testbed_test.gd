@@ -13,7 +13,7 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
 	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong", "opalvalley",
+	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "hyperjungle", "labyrinth", "oidong", "opalvalley",
 	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
 ]
 

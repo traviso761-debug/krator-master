@@ -20,17 +20,18 @@ const TN_GEAR={
  seer:[{k:['{c}_spirit_pole','htalei_landmark_warrior_stele','scyvoi_spirit_pole'],at:[1.5,1.0],ry:PI},{k:['{c}_herb_bundles','htalei_sacred_seer_stool','ashnomad_herb_bundles','scyvoi_herb_bundles'],at:[-1.5,.9],ry:PI},
   {k:['{c}_incense_burner','htalei_sacred_offering_table','nomad_incense_burner'],at:[1.5,2.1],ry:PI}],
  weaver:[{k:['{c}_ground_loom','nomad_ground_loom','{c}_common_loom','scyvoi_common_loom'],at:[2,1.6],ry:PI}],
+ gold:[{k:['{c}_tears_claim_post_bundle'],at:[1.8,1.2],ry:PI},{k:['{c}_tears_camp_weigh_stand','{t}_trade_display','generic_trade_display'],at:[-1.6,1.1],ry:PI}],
  chief:[{k:['{c}_fire_pit','scyvoi_fire_pit','ashnomad_fire_pit'],at:[-2,1.8],ry:0},{k:['{c}_tying_post','htalei_landmark_warrior_stele','scyvoi_tying_post','nomad_hobble_post','nomad_tying_stone'],at:[2.2,1.4],ry:PI}],
  family:[{k:['{c}_water_jars','htalei_work_cheese_press','nomad_water_jars','{c}_water_gourds','ashnomad_water_gourds','{c}_water_skins','scyvoi_water_skins'],at:[1.3,.8],ry:PI},
   {k:['{c}_works_churn','htalei_common_kneading_trough','nomad_works_churn','scyvoi_works_churn'],at:[-1.4,.9],ry:PI}],
- supply:[{k:['{c}_supply_bales','htalei_trade_iron_bloom_tally','scyvoi_supply_bales','nomad_supply_bales','ashnomad_supply_bales'],at:[1.7,1.0],ry:PI},
-  {k:['{c}_grain_sacks','htalei_work_cheese_press','nomad_grain_sacks'],at:[-1.7,1.0],ry:PI}],
+ supply:[{k:['{c}_supply_bales','htalei_trade_iron_bloom_tally','scyvoi_supply_bales','nomad_supply_bales','ashnomad_supply_bales','war_ration_hardtack_crate_stack'],at:[1.7,1.0],ry:PI},
+  {k:['{c}_grain_sacks','htalei_work_cheese_press','nomad_grain_sacks','war_powder_keg_magazine_tent_rack'],at:[-1.7,1.0],ry:PI}],
  trade:[{k:['{t}_trade_display','generic_trade_display'],at:[-.75,-1.6],ry:0,under:true},{k:['{t}_trade_display','generic_trade_display'],at:[.85,-1.6],ry:0,v:1,under:true}],
- guard:[{k:['{t}_trade_weapon_rack','generic_trade_weapon_rack'],at:[1.3,.8],ry:PI},{k:['{c}_training_training_dummy','htalei_sport_stones_and_log','generic_training_training_dummy'],at:[2.6,1.8],ry:PI}],
- mess:[{k:['{c}_fire_pit','scyvoi_fire_pit','ashnomad_fire_pit'],at:[2.4,1.7],ry:0},{k:['{c}_water_jars','nomad_water_jars','{c}_water_gourds','ashnomad_water_gourds'],at:[-1.6,.9],ry:PI}],
+ guard:[{k:['{t}_trade_weapon_rack','war_pike_and_musket_rack','generic_trade_weapon_rack'],at:[1.3,.8],ry:PI},{k:['{c}_training_training_dummy','htalei_sport_stones_and_log','war_wheeled_plank_mantlet','generic_training_training_dummy'],at:[2.6,1.8],ry:PI}],
+ mess:[{k:['{c}_fire_pit','scyvoi_fire_pit','ashnomad_fire_pit','war_janissary_kazan_cauldron'],at:[2.4,1.7],ry:0},{k:['{c}_water_jars','nomad_water_jars','{c}_water_gourds','ashnomad_water_gourds','war_ration_hardtack_crate_stack'],at:[-1.6,.9],ry:PI}],
  stable:[{k:['{t}_trade_hayrack','generic_trade_hayrack'],at:[0,-2.1],ry:0,under:true},{k:['{t}_trade_trough','generic_trade_trough'],at:[-1.2,-.4],ry:PI/2,under:true},
   {k:['{c}_tying_post','scyvoi_tying_post','nomad_hobble_post','nomad_tying_stone'],at:[1.6,.9],ry:PI}],
- sleeping:[],council:[],latrine:[],workshop:[]
+ sleeping:[],council:[{k:['war_cohort_vexillum_stand'],at:[1.6,1.1],ry:PI}],latrine:[],workshop:[]
 };
 function tnGearKey(cands){const D=TN_CUR.dress,c=D.furn,t=c==='beast-rider'?'br':c;
  for(const k0 of cands){const k=k0.replace('{c}',c).replace('{t}',t);if(KratorFurniture.has(k))return k;}return null;}
@@ -40,7 +41,7 @@ function tnGear(role,trade,zf){const L=(trade&&TN_GEAR[trade])||TN_GEAR[role]||[
  return n;}
 function tnTags(role,trade,D,form){const R=TN_ROLES[role]||TN_ROLES.family,T=trade&&TN_TRADES[trade],w=tnWealthOf(role,D);
  const t={culture:D.culture,types:(T&&T.types)||R.types,role:trade?role+':'+trade:role,style:TN_FORMS[form].style,wealth:w<.35?'poor':w<.7?'middle':'rich'};
- const job=(T&&T.job)||R.job;if(job)t.job=job;return t;}
+ const job=(T&&T.job)||R.job;if(job)t.job=job;if(D.guild)t.guild=D.guild;return t;}
 /* the furniture wealth a role keeps (the catalog's tiers: poor < .35 < common < .7 < court), moved by the dress */
 const TN_WEALTH={chief:.85,council:.72,trade:.6,family:.5,supply:.45,workshop:.45,mess:.45,sleeping:.35,guard:.3,stable:.3,latrine:.2};
 function tnWealthOf(role,D){let w=TN_WEALTH[role]==null?.45:TN_WEALTH[role];if(D.key==='postapoc'||D.key==='generic')w-=.15;if(D.key==='xanadu')w+=.1;return clamp(w,.12,.95);}

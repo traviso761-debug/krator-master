@@ -60,6 +60,16 @@ A headless load takes 2 to 4 minutes under SwiftShader with everything on (about
 
 Two views find their subject when picked: 'A caravan on the trail' and 'A caravanserai yard'.
 
+**The Order's chapterhouse (HM-09, core/hall PLAN-CHAPTERHOUSES.md; 2026-12-07)** has its own page: `python3 ../../tools/build.py
+settlements/verge --chapter` builds `dist/verge-chapter.html` on the Vernacular's kit sheet (`kits/iziz-vernacular/sheet.py`), and
+`python3 verify.py dist/verge-chapter.html --assert` runs the sheet's checks and the halls' (`hall-records`, `hall-layouts`,
+`chapterhouses`). The record is `extra/87hr-vg-hall-record.js` (`VGHALL`, a `KHALL.spec`: 65 monks, 26 lay brothers, the field
+chroniclers' room), the dress `extra/87hs-vg-halls.js` (`vg_hall_chapter`, drawn by the Vernacular's chapter drawer `vncDraw`):
+Yuni's banco (the Locus pack's earth.banco), a talus at the foot of the outer walls, torons, pinnacle-buttresses through
+pinnacled parapets, flat roofs, the Sankore spire with the Order's bell and its aerial; the chapter stands on a lower terrace
+three metres above the street, its back range and spire built into a laterite scarp that rises to the upper terrace. Solid, cut
+at the ground and at the upper storey (`targets/chapter/`). Verge's own page does not place it yet (core/city, step C5).
+
 ## Godot
 
 The page's world is data before it is drawn, and `verify.py --export` writes these files:

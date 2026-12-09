@@ -7,6 +7,23 @@ What is still open, as of 2026-10-05. Each item says what it is, where it lives 
 - [x] **Verge takes `core/biome/35-core-anim.js`** (2026-11-10): sedesert's fauna is drawn on `BIO.animMat` since the biome rebuild, so a rebuild
   of Verge without it threw "BIO.animMat is not a function" on load (the committed page was older than the change and hid it).
 
+## The Order's chapterhouse (HM-09; `build.py --chapter`, 2026-12-07)
+
+- [ ] **Not placed in Verge.** The chapter is on its own sheet page (`dist/verge-chapter.html`); Lower Verge's city plan does not
+      take it. Placing it is core/city's step C5 (core/hall PLAN-CHAPTERHOUSES.md section 4): a lot on the scarp, the town's ground
+      under it in place of the sheet's flat one.
+- [ ] **Two terraces, not the scarp's own.** core/hall's chapter frame is one level, so the plan row's "stepped down the scarp in
+      two terraces" is drawn round it by the dress (`extra/87hs-vg-halls.js`, `o.terrace`): the whole house on a banco terrace
+      three metres above the street, the back range and the spire built into a laterite scarp whose top (the upper terrace) is the
+      back range's wall head. The spire stands at the scarp's edge, not on the upper terrace itself; its aerial (the drawer's
+      finial) clears the rim by about eight metres. A frame that set the back ranges a level up would need core/hall.
+- [ ] **The galleries do not open over the cataract.** The sheet has no river; on the town's ground the galleries' outer face
+      would look over the falls (the front range's street face toward the cataract), which needs the placement above.
+- [ ] **Yuni's dress on the Vernacular's helpers, not the Yuni engine.** The banco is the Locus pack's earth.banco (the set Verge's
+      Yuni and Locus buildings wear) bound on the chapter's own material; the torons, pinnacles and spire are the dress's boxes and
+      wedges, not YKIT's assets (C3, the Yuni engine's chapter, is the plan's next step). No trencadis on the pylons (Yuni's own
+      chapter's accent, HM-08, not Verge's).
+
 ## The host (core/host)
 
 - [x] (2026-10-15) **Verge is on core/host** (ROADMAP.md section 10, stage 3 step 5; `core/host/README.md`). `build.py` takes

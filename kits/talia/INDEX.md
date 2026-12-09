@@ -6,7 +6,7 @@ Talia: Iziz's vassal university and caravan city at the foot of the eastern pass
 
 Docs: `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/talia.html`
+Built output (never open it; edit `src/` and rebuild): `dist/keepwell.html`, `dist/talia.html`
 
 Build: `cd kits/talia && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -15,10 +15,10 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 
 | Fragment | KB | Sections (line) |
 |---|---|---|
-| `69t-tal-mat.js` | 12 | materials and kit items (prefix ta) (21); the owner's delivery of 2026-10-18 (materials.js (74); P4: the University and the civic set (90); real openings (the owner, 2026-10-19: no dark vo (109); real glass and doors (the owner, 2026-11-03; cor (116) |
+| `69t-tal-mat.js` | 12 | materials and kit items (prefix ta) (21); the owner's delivery of 2026-10-18 (materials.js (77); P4: the University and the civic set (93); real openings (the owner, 2026-10-19: no dark vo (112); real glass and doors (the owner, 2026-11-03; cor (119) |
 | `69u-tal-helpers.js` | 48 **big** | arches (6); columns, balusters, entablature (125); drums, domes, lanterns (173); bays, screens, stairs, paving (214); vaults, courts, shop fronts (the trade buildings (292); P4: tiers, petals, rays, coffers, niches (72t-73 (323); interiors: ceilings, and storey slabs as rings ( (369); walking (F) on the floors (the owner, 2026-10-19 (402); the civic dress (the owner, 2026-10-19: more ela (426) |
 | `70t-tal-dwellings.js` | 16 | POOR (23); MIDDLE (81) |
-| `70u-tal-rich.js` | 11 |  |
+| `70u-tal-rich.js` | 10 |  |
 | `71t-tal-trade.js` | 37 **big** | CIVIC: the customs, the bourse, the baths (7); THE CARAVAN ROAD: the caravanserai, the stoa, th (92); THE STREET: the shop arcade, the inn, the press (172) |
 | `72t-tal-uni.js` | 32 **big** | THE CORE (8); THE FACULTIES (150); THE COLLEGES (252) |
 | `72u-tal-arts.js` | 14 |  |
@@ -32,4 +32,5 @@ Each target adds its own fragments to `src/` and builds one output.
 
 | Target | Fragments | KB |
 |---|---|---|
-| `kit` | `89z-rows.js`, `91z-views.js` | 5 |
+| `keepwell` | `87kw-kw-plan.js`, `87kx-kw-draw.js`, `89z-rows.js`, `91z-views.js` | 27 |
+| `kit` | `89z-rows.js`, `91z-views.js` | 6 |

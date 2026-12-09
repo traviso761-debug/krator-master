@@ -1375,3 +1375,21 @@ Single-session, worth a check when the module is next touched: `KMAT.bindMat` sh
 another pack than the page's, and the verify should assert each kit's materials carry their own pack (Hook: Marr wore Iziz's sets);
 `biomes/throne/build.py`'s numbered-files rule belongs in `buildlib` for every build that globs `src/` (the Throne); kit pages should
 honour `?shadow=1`, or the sampler count should add the shadow map, since every kit page reads one low (Xanadu master).
+
+## The chapterhouses round, 2026-12-07 (core/hall C0-C4, Keepwell, the Oidong catalog)
+
+One session and five subagents put the Order's chapterhouse on every host (`core/hall/PLAN-CHAPTERHOUSES.md`). The story is the
+skill's 5af (`references/stories-kits.md`); every unfixed bug is in `BUGS-2026-12-07.md`. The checks it asks for:
+
+- **83. A chapter's parts do not overlap** (`BUGS-2026-12-07.md` H1). A `KHALL.PLAN_RULES` rule over frame 'chapter': the porter's
+  lodge, the drum, the tower, the pool and the stele clear of each other and of the gate's pylons (the pylons as the drawers set
+  them: 1.4 x 1.2 at `gx +- (g.w/2 + .7)`). Negative: today's records (every buildable node's east pylon in its lodge) fail;
+  shifting the lodge passes.
+- **84. One declaration of a page global** (V1). `check_assembly` already reports `CLASH FLORA_SOCKETS`; the fix is to declare it
+  once, and a `check_source` rule that a fragment outside core/ does not guard-declare (`if(typeof X==='undefined')var X`) a name
+  core declares. Negative: 69c's guarded `FLORA_SOCKETS` fails.
+- **85. The port audit sees `extra/`** (T1). `tools/audit_port.py` takes a build's files from its `--list-sources`, so `extra/`
+  fragments are tagged and `check_port` lints a `[G data]` one. Negative: a DOM call in a `[G data]` `extra/` record fails.
+- **86. A drawing is checked at its extremes** (5af). A node test that draws a shared building through a recording adapter runs
+  its largest and smallest records and asserts what a viewer sees: the lantern clear of the cone (the 0.62-height bug lived
+  inside every cone). Negative: the old lantern height fails on the largest drum.

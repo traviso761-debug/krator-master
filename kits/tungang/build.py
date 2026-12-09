@@ -94,7 +94,9 @@ CORE_FILES = ['core/hamlet/10-hamlet-wood.js', 'core/hamlet/20-hamlet-cultures.j
               # its rock dressed in the library's rock face (KCAVERN.rockMaterial) through core/terrain's ground shader (KGROUND)
               'core/terrain/43-core-ground.js', 'core/terrain/host/39i-core-cavern-rock.js',
               # the Tungang set's test hold (src/91g-tg-sheet.js): core/city's cavern setting lays it (KCAVERN carves it, 39e draws the rock)
-              'core/city/cavern/10-city-cavern.js']
+              'core/city/cavern/10-city-cavern.js',
+              # Fellgang modular houses (PLAN-MODULAR-HOUSES.md): core/modhouse + seed reroll/copy controls
+              'core/modhouse/10-core-modhouse.js', 'core/modhouse/host/11-modhouse-seed.js', 'core/modhouse/host/96m-modhouse-host.js']
 # the host shell from core/host (core/host/README.md): the camera, the frame loop and its clock (core/clock), the panel, the probe,
 # and the authoring tools (inspect, polygon, path). core/engine's 99-host-take.js (with 92-world.js) hands it the page.
 sys.path.insert(0, os.path.join(ROOT, 'core', 'host'))
@@ -172,6 +174,9 @@ def sources():
     paths.update(psky.paths(psky.SKY))
     paths.update(kengine.paths())
     core = dict(paths)
+    opt = os.path.join(HERE, 'opt')
+    if os.path.isdir(opt):
+        paths.update({f: os.path.join(opt, f) for f in os.listdir(opt) if f[0].isdigit() and f.endswith('.js')})
     paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})   # a src/ copy overrides the core one
     return paths, core
 

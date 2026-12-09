@@ -86,7 +86,7 @@ var TV_TOWN = (function () {
     const zoneL = ZONE.map(p => toL(p[0], p[1]));
     const sky = (o.tiguantin && o.tiguantin.skylight) || { x: 140, z: -152, r: 8 };
     const skyL = toL(sky.x, sky.z);
-    const skyKeepR = (sky.r || 8) + 38;
+    const skyKeepR = ((sky.r == null ? 8 : sky.r)) + 38;
 
     const okPt = p => {
       if (hypot(p[0] - skyL[0], p[1] - skyL[1]) < skyKeepR) return false;
@@ -186,7 +186,7 @@ var TV_TOWN = (function () {
     const PL = inst.plan;
     const rawLots = (PL.lots || []).filter(L => L && L.died == null && L.key);
     const ways = (PL.ways || []).map((w, idx) => ({
-      id: 'tv.way.' + idx, cls: w.cls, w: w.w || 3.2, tag: w.tag || '',
+      id: 'tv.way.' + idx, cls: w.cls, w: (w.w == null ? 3.2 : w.w), tag: w.tag || '',
       pts: w.pts.map(p => toW(p[0], p[1])),
     }));
 

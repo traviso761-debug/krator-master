@@ -36,14 +36,20 @@ NL = '\n'
 # 99-host-take, 99-tail.html) are the kit page's own
 ENGINE = ('10-core.js', '27-mat.js', '30-geo.js', '36-def.js', '36o-open.js', '36s-stair.js')
 PUEBLO = ('10-pueblo-plan.js', '20-pueblo-access.js', '30-pueblo-court.js')
+MOD_EXTRA = ('88p-km-mod-record.js', '88q-km-mod-parts.js', '88r-km-mod-houses.js')
 
 
-def files():
+def files(modular=False):
     """The engine, core/pueblo and the kit's fragments, in the kit page's filename order (kits/kimr/build.py sorts them)."""
     sys.path.insert(0, os.path.join(ROOT, 'core', 'engine'))
     import engine as kengine
     names = {f: p for f, p in kengine.paths(list(ENGINE)).items()}
     names.update({f: os.path.join(ROOT, 'core', 'pueblo', f) for f in PUEBLO})
+    if modular:
+        names['40-pueblo-rooms.js'] = os.path.join(ROOT, 'core', 'pueblo', '40-pueblo-rooms.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        extra = os.path.join(HERE, 'extra')
+        names.update({f: os.path.join(extra, f) for f in MOD_EXTRA if os.path.isfile(os.path.join(extra, f))})
     names.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit() and f.endswith('.js')})   # a src/ copy wins
     return [names[f] for f in sorted(names)]
 
@@ -121,9 +127,9 @@ return { proto: kmkProto, dims: kmkDims, plan: function (v) { return KM.plan(v |
 SUBST = {'27-mat.js': [(r'\buWind\b', 'uSvWind')], '10-core.js': [(r'\bwindow\.onerror\b', 'window.kmkOnerror')]}
 
 
-def bundle(key='KMK'):
+def bundle(key='KMK', modular=False):
     import re
-    fs = files()
+    fs = files(modular=modular)
 
     def text(f):
         s = rd(f)

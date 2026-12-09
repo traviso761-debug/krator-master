@@ -170,7 +170,7 @@ function mcEntryRamp(x0,y0,z0,x1,y1,z1,w,o){
        box(capMk,sx,yk,zk,.3,.065,run/3+.01,capCol);
       }
       /* Bronze Talpathere trace hitching bollard at ramp mouth */
-      cyl('bronze',sx,Math.max(y0,y1)+.525,-run/2+.28,.075,.2,P('bronze'),8);
+      cyl('bronze',sx,Math.max(y0,y1)+.28,-run/2+.28,.075,.2,P('bronze'),8);
      }
     }
    });

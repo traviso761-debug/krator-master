@@ -554,7 +554,7 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
 - Look: Tibetan massing with Indian, Turkish and Persian detail; Andean "cholet" paint. **No minarets, great prayer wheels instead.**
 - Rulers: the Sultan's Palace, the **Pleasure Dome**, the **Grand Vizier**.
 - **Money: the qud** (the owner, 2026-11-16: "Sultanate currency is the qud"), the coin the economy's Mint strikes from the
-  Treasury's gold; traders take the Izani Talent too (§6.2). Settled (the owner, 2026-11-16, agreeing Theodiga's money's proposal): a thin struck gold coin of about a gram, twenty to the Talent (0.05 Talents, the Kautoan shell's
+  Treasury's gold; traders take the Izani Talent too (§6.2). Settled (the owner, 2026-11-16, agreeing Theodiga's money's proposal): a struck gold coin of 4 g (the owner, 2026-12-07; first proposed at about a gram), 250 from a kilo of gold, twenty to the Talent (0.05 Talents, the Kautoan shell's
   worth, so a day's wage reads alike across the nations); a working day's wage about 54 quds (6 an hour, as the isles').
   The sim keeps it in `settlements/theodiga/src/49m-th-money.js` (`TH_MONEY.TUNE`).
 - Guilds: Farmers, Miners, Goldsmiths ("the richest house in the valley"), Alchemists, Masons, Spicers.
@@ -739,6 +739,8 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
     and Lasso. Their other duty is passing the news and rumours of travellers to Longsong: the Order's ear on the Catch
     crossing (`biomes/gills/PLAN.md`; `openworld/xanadu-oidong-highrift/PLAN-TWINS-CROSSING.md`).
   - They keep the Ear.
+  - **Keepwell** (the owner, 2026-12-07): about 800 full-time residents, built in a mixed Talia, Order and Oidong style
+    (`core/region/KEEPWELL-SCOPE.md`). The chapterhouses share one body with each host's accents (`core/hall/PLAN-CHAPTERHOUSES.md`).
   - Main monastery is **Longsong**, in the Oidong Valley east of Xanadu (owner, 2026-10-15; an older note put Oidong far south over the outer wall). The Ear is at Yuni.
   - Rumored to have techniques to speed up and slow down time. Some say they can travel in time; authorially they cannot.
 - **Origins and history (owner, 2026-10-15).** Believed to have formed from a commune of scholars who secluded themselves before the Cataclysm; they, and they alone, might know exactly what happened, or once did. The Order of Historians emerged after the Cataclysm and shared preserved knowledge with the peoples of the crater, determined that the mistakes of the past not be repeated. Their original monastery, in the eastern highlands of the Inner Rim, was destroyed when the Lesser Throne erupted and formed a second volcano east of the Throne; many of the oldest archives and the rarest preserved and salvaged technology were lost with it. The Order then moved its headquarters to the Oidong Valley, farther from geopolitical and geological threats; that it put them closer to the Lizardmen, whose effect on the space-time continuum seemed increasingly worrisome, was a bonus. Chapterhouses across Krator; a secondary monastery and de facto operational command at **Keepwell** at Talia in the Izani Empire. Friendly with the Geomancers of Yuni; colder but cordial with the Genepriests of Dalab. Over time they embraced contemplative practice as the key to knowing when and how a Historian should act, hence "History Monks".
@@ -814,16 +816,47 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
     swap its name with Fulcrum. From Centrum: Farport 407 km north-west, Roketstad 241
   km east, Jimjam 537 km east-north-east, Dilihan 500 km east, Leng (ruined arcology, px 218,224) 182 km north, Henge
   (arcology, px 185,405) 195 km south, Carcosa (ruin, px 123,482) 389 km south-west. The arcology is its own [the owner,
-  2026-10-20, in place of the proposed Plymouth; its form redrawn 2026-10-22]: **the Sanctum**, the owner's name
-  (`kits/ancients/targets/sanctum`), between Plymouth's mass and Hexahedron's. A six-storey hexagonal podium 800 m across
-  with a hexagonal gate in each face under a face sculpture, each gate opening on a hexagonal atrium, a ceremonial court;
-  a hexagonal stalk a sixth of the podium's width; on it a hexagonal solid with rounded corners, two thirds of the
-  podium's width and most of the mass, its corners over the gates, its faces in balconies and great windows, six
-  hexagonal light wells through it; a garden on its roof round a tapering central tower under a hexagonal roof, smaller
-  towers at its corners. The Heirs have made it a forbidden city, their inner sanctum, height for rank
+  2026-10-20, in place of the proposed Plymouth; its form redrawn 2026-10-22, and made a star 2026-12-08: "more
+  star-like"]: **the Sanctum**, the owner's name (`kits/ancients/targets/sanctum`), between Plymouth's mass and
+  Hexahedron's. A six-storey hexagonal podium 800 m across with a hexagonal gate in each face under a face sculpture,
+  each gate opening on a hexagonal atrium, a ceremonial court; a star-shaped stalk a sixth of the podium's width; on it
+  the solid, most of the mass: a six-pointed star in three tiers, two thirds of the podium's width, each tier stepping
+  back to a planted terrace, its points bronze prows over the gates (a gold face on each), its valleys alabaster seams,
+  its long walls in balconies and lancet windows, six hexagonal light wells through it; a garden on its roof round a
+  spire of two stars turned against each other, star towers at its points and pinnacles on the terrace below; the six
+  ministries on the podium are star towers too, standing in the star's bays. The Heirs have made it a forbidden city,
+  their inner sanctum, height for rank
   (`kits/eternian/palace/BLUEPRINT.md`, written for the first form). Not yet placed on the model; its name, in the
   Eternians' own mouth, is to come. The first form, a tapering drum on a six-pointed podium with thirty arches up a
   spiral stair, is a separate arcology now, **the Podium** (`kits/ancients/targets/podium`).
+  - **The Forbidden City of Fulcrum, scoped** [the owner asked for it, 2026-12-08; *proposed, not yet ruled on*:
+    `kits/forbidden-city/PLAN.md`]: the Heirs' court city at the Sanctum's foot, a thousand years of their own building
+    round the Ancient hexagon. The Sanctum's six faces drawn outward close into a six-pointed star: a great hexagonal
+    court on each gate axis (three for the State, three for the Heirs), two bureau yards under each of the Six
+    Ministries, six islands of the Heirs in a moat. Its names, its five strata and their dates are that plan's
+    proposals (its section 9 lists the forks); nothing in them is fact until the owner rules.
+  - **The city of Fulcrum** [the owner, 2026-12-08; scoped in `settlements/fulcrum/PLAN.md`, whose own detail is
+    *proposed*]. The imperial capital and **the centre of the State's canal network**, laid out on **a hexagonal grid**
+    and built by preference from the Eternians' hexagonal buildings. **Much of the Ancient city was destroyed, and more
+    of it was torn down over the centuries for scrap; the core was unscathed.** A few well-maintained Ancient buildings
+    stand among the dense city. A few districts hold low-rise skyscrapers and smaller buildings, often accessory
+    government or the suites of **the favoured human caste**. **About 75,000 people.** The districts are distinct and
+    varied. **The Geomancers and the Seers keep sealed resident delegations** there (no state keeps an embassy in
+    Fulcrum; these are orders the State buys from). **The Order of Historians has no house in Fulcrum**: its only
+    chapterhouse in the State is at Lux, **but it runs an intelligence network in the city.**
+    **The favoured caste is the Favored, the Dutiful, the Preceptors** [the owner, 2026-12-08]: **one
+    caste under three names**, not three grades [the owner, 2026-12-08]; their suites are ranked by floor. **The Cataclysm destroyed the
+    Ancient city.** A few Heirs live in the city itself.
+    **Ruled from the plan's proposals** [the owner, 2026-12-08]: a lot of 12 m, a block (a comb) of 84 m and a ward of
+    420 m, each a hexagon, every ward an island; three straight hexagonal ring canals (the Waters), the third decreed
+    and only partly dug, and six trunk canals on the axes between the Forbidden City's gates; no city wall; six closes
+    inside the first ring (the Suites, the Offices, the Examination Close, the Sealed Close, the Wardens' Close, the
+    Quiet Close) and six sextants beyond it named for the gates; towers of 9 to 16 storeys in three closes only; the
+    Fill, the Old Straight, the Unbuilt Ward, the Frame Ward and the Scrapfields as what is left of the Ancient city,
+    its basins the pits the Ancient frames were scrapped out of; eight kept Ancient buildings, each kept for a job the
+    State cannot rebuild; both delegations in the Sealed Close (30 Geomancers in their own chapterhouse, 18 Seers in a
+    State-built house on an island, no iron within 60 m); the Order's network of eleven cells, by paper on the Lux
+    barges and never by radio; a quarter of Hayrant raftsmen at the Timber Basin.
 - **Farside, where the sea comes ashore** [the owner's idea, 2026-10-23; `biomes/farside/PLAN.md`]: the wettest coast on the
   map, warm and fogbound, where **the sea's plants are invading the land**: land kelp standing in forests on the coast's
   slopes, wrack draped over everything in the spray, spray coral building lime terraces above the waterline, red weed
@@ -846,7 +879,9 @@ marked *proposed* is this session's and waits on the owner. Its placeholder entr
 - The ruling caste: **descendants of the Ancients' highest caste**, marked by **metallic tones of skin and hair: gold,
   silver, bronze, gunmetal**. The mark is descent and **genetic compatibility with Ancient systems**, not a device (not
   cybernetic). It is perhaps not the only such lineage on Krator, and Dalab's genepriests (§6.1) would very much like to know.
-- **Few.** About **1,000 to 1,500** in the whole State. **Long-lived**; only a handful are alive who remember the Cataclysm,
+- **Few.** About **5,000** in the whole State [the owner, 2026-12-08; it was 1,000 to 1,500]. **Each has a suite in the
+  Sanctum by right, but many live in an arcology in Lux or elsewhere in the State** [the owner, 2026-12-08], so most of the
+  Sanctum's suites are held for someone who is not there (`kits/ancients/targets/sanctum/PLAN-INTERIORS.md`). **Long-lived**; only a handful are alive who remember the Cataclysm,
   and they are mostly in no condition to talk about it.
 - **Aloof** from ordinary humanity, the most cybernetically modified most of all. They call themselves **the True Heirs**,
   and some delude themselves that they can still put things back together and recapture the Ancients' glory.

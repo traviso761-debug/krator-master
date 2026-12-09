@@ -552,9 +552,7 @@ function buildVillage(scene,gx,gz,d){reseed(9470+d);KOFF=[gx,0,gz];
     if(Math.abs(wrapPiV(a2-rot))<.24)continue;      // the gate faces the tower
     kput('postW',[x+Math.cos(a2)*R,y+2.6,z+Math.sin(a2)*R],null,[1.4,5.2,1.4],null);}
    pitch(x+Math.cos(rot+2.4)*R*.55,y+5,z+Math.sin(rot+2.4)*R*.55,rot,R*.7,R*.5,4.5);
-   for(let q=0;q<3;q++){const a2=rng()*TAU,mm=rng()*R*.7;
-    kput('figB',[x+Math.cos(a2)*mm,y,z+Math.sin(a2)*mm],qEuler(0,rng()*TAU,0),[1.6,1.2,2.2],
-     new THREE.Color(0x7a6a52));}}}
+   for(let q=0;q<9;q++)rng();}}
  REGISTER({name:'Screamer village — the fields ('+fields+' plots, '+pens+' pens)',x:0,z:0,r:WR*.9,h:8});
 
  // ---- the plaza -------------------------------------------------------------

@@ -19,12 +19,19 @@ var TH_TOWN_ROOMS=(function(){
  const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
  const segD=(p,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz);};
  const nearEdge=(p,P,m)=>{for(let i=0,j=P.length-1;i<P.length;j=i++)if(segD(p,P[j],P[i])<=m)return true;return false;};
+ /* ONE PLAN A KIND (2026-12-08): a (set item, variant)'s plan at the origin, made once for the page. The town's drawer cuts the
+    kit's mass at this plan's doors (src/8ay1b-th-town-doors.js, as it builds each kind's prototype) and make() plans the rooms
+    from the same instance, so the doors cut and the doors planned are one set */
+ const PLANS=new Map();
+ function planOf(IX,it,v){const k=it.key+'|'+(v|0);let I=PLANS.get(k);if(!I){I=IX.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0});PLANS.set(k,I);}return I;}
+ /* the plan of a building key and variant (null where the set has none, or skips it) */
+ function plan(IX,key,v,set){const SET=IX&&IX.sets&&IX.sets.byName[set||'xanadu-scrap'];if(!SET)return null;const it=SET.forDef(key,v);return !it||it.skip?null:planOf(IX,it,v);}
  function make(o){const IX=o.IX,SET=IX&&IX.sets&&IX.sets.byName[o.set||'xanadu-scrap'],cache=new Map(),sites=new Map(),skipped={};let kinds=0;
   if(!SET)return {sites:[],skipped,kinds};
   for(const r of o.placed){if(!/^xa_scrap_/.test(r.key))continue;
    const it=SET.forDef(r.key,r.v);if(!it||it.skip){skipped[r.key]=(skipped[r.key]||0)+1;continue;}
    const ck=it.key+'|'+(r.v|0);let T=cache.get(ck);
-   if(!T){const inst=IX.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0});T={item:it,inst,plans:{},tpl:ck};kinds++;
+   if(!T){const inst=planOf(IX,it,r.v|0);T={item:it,inst,plans:{},tpl:ck};kinds++;
     for(const B of inst.buildings)for(const R of B.rooms)T.plans[R.id]=o.furnish&&R.kind!=='corridor'?o.furnish(R):null;cache.set(ck,T);}
    const P={x:r.x,z:r.z,c:Math.cos(r.ry),s:Math.sin(r.ry)},q=r.quarter||'works',y0=r.y;
    if(!sites.has(q))sites.set(q,{id:'town/'+q,quarter:q,name:o.name?o.name(q):q,buildings:[],furniture:{rooms:[],pieces:0,templates:0},tpls:new Set()});
@@ -55,5 +62,5 @@ var TH_TOWN_ROOMS=(function(){
    S.furniture.templates=S.tpls.size;delete S.tpls;out.push(S);}
   out.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   return {sites:out,skipped,kinds};}
- return {make,at,inPoly};
+ return {make,plan,at,inPoly};
 })();

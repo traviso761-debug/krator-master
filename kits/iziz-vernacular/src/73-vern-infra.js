@@ -19,7 +19,7 @@ function buildVernSilos(G,o){reseed(7601+(o.v|0));const wood=vC(vPick(VPAL.woodM
  for(let i=0;i<=5;i++)for(const s of[-1,1])vPst('vPost',-7+14*i/5,.9,3.2+s*1.4,.12,2.8,wood);
  vnGableRoof(0,3.7,3.2,15,3.2,1.4,0,'vGableT',th,.9,null,null,.4);
  vnSacks(-4,.9,3.2,6);vnSacks(3,.9,3.4,5);vnCrate(6.2,.9,3,.8,.3,wood);vnStairs(-7.6,0,4.5,Math.PI/2,1.2,.9,3,'vWood',wood);
- vnDryingRack(7.5,0,-6,Math.PI/2,3);vnFolk(0,7,3,2.5);}
+ vnDryingRack(7.5,0,-6,Math.PI/2,3);}
 
 // ---------------------------------------------------------------- storage tank: a reclaimed Ancient tank on a stone base, riveted bands, stair and gantry, pipe run to a trough, pump hut
 function buildVernTank(G,o){reseed(7611+(o.v|0));const st=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),iron=vC(0x2e2a26);
@@ -42,7 +42,7 @@ function buildVernTank(G,o){reseed(7611+(o.v|0));const st=vC(vPick(VPAL.stoneDar
  {const hx=-R-3.6;vnBody('vWood',hx,0,1.5,3.2,2.6,3.0,0,wood,{t:.12});vnShedRoof(hx,2.6,1.5,3.2,3.0,.8,0,'vCorr',null,.5,.1);vnDoor(hx,0,3.0,0,.9,2.0,'vWood',wood,vC(0x6a4a30),false);
   kput('vPipe',[(hx+1.6-R)/2,.5,1.5],qEuler(0,0,Math.PI/2),[.12,-R-(hx+1.6),.12],iron);vnBarrel(hx-2.0,0,-.5,.4,1,wood);}
  vnPaving(0,.02,0,R*3.4,R*3.4,0,vC(0x7a7068),20);vnWaterButt(2,0,R+2.6,.45,1.0);vnWaterButt(3.1,0,R+2.6,.45,1.0);
- vnFolk(0,R+4,2,1.5);}
+ }
 
 // ---------------------------------------------------------------- electric generator: stone engine house, a reclaimed machine with flywheel, exhaust stack, cable poles, fuel drums, fenced yard
 function buildVernGenerator(G,o){reseed(7621+(o.v|0));const st=vC(vPick(VPAL.stone)),stD=vC(vPick(VPAL.stoneDark)),wood=vC(vPick(VPAL.woodMid)),iron=vC(0x2e2a26);
@@ -72,7 +72,7 @@ function buildVernGenerator(G,o){reseed(7621+(o.v|0));const st=vC(vPick(VPAL.sto
  vnLampPost(-7,0,-3,3.6);vnLampPost(7,0,-3,3.6);vnLampPost(0,0,6.4,3.8);
  {const lx=W/2+2.6;for(const z of[-3.5,.5])vPst('vPost',lx+1.4,0,z,.08,2.4,wood);for(const z of[-3.5,.5])vPst('vPost',lx-1.4,0,z,.08,2.0,wood);kput('vCorr',[lx,2.3,-1.5],vQ(0,0,.14),[3.2,.08,4.6],null);
   for(let k=0;k<4;k++)vPst('vTank',lx-.7+(k%2)*1.4,0,-3+Math.floor(k/2)*1.5,.42,1.1,null);for(let k=0;k<2;k++)kput('vTank',[lx-.7+k*1.4,.45,.7],qEuler(0,0,Math.PI/2),[.42,1.1,.42],null);}
- vnCrate(-W/2-2.2,0,-3,.9,.3,wood);vnFolk(0,4,2,2);}
+ vnCrate(-W/2-2.2,0,-3,.9,.3,wood);}
 
 VERN.def({key:'vern_silos',name:'Grain silos',family:'infrastructure',tags:{type:['farm','infrastructure'],wealth:'middle',lit:false},w:22,d:16,h:13,build:buildVernSilos});
 VERN.def({key:'vern_tank',name:'Storage tank',family:'infrastructure',tags:{type:['infrastructure'],wealth:'middle',lit:false},w:24,d:16,h:12,build:buildVernTank});

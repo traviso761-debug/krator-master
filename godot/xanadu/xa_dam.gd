@@ -1,14 +1,19 @@
 extends RefCounted
 ## THEODIGA'S BROKEN DAM, PLACED (krator/xa_region_ground.gd "THEODIGA'S BROKEN DAM IN THE ĀLPH'S GORGE"): kits/ancients' theodiga
-## page exported by openworld/xanadu-sphere/tools/theodiga-export.js (godot/data/theodiga-dam: the ruin, its canyon's faces and
-## plateau sheets, its water: the lake at the Notch's sill, the overflow, the cascade, the plunge pool, the river) at 0.7 (DAM_S), a
-## stand-in for massing and staging until the Theodiga session's model lands. The export's meshes stand about the ruin's foot, the
+## page exported by openworld/xanadu-sphere/tools/theodiga-export.js (godot/data/theodiga/dam: theodiga-today with ?thworld=1, the
+## ruin, its canyon's faces and plateau sheets, its water: the lake at the Notch's sill, the overflow, the cascade, the plunge pool,
+## the river) at 0.7 (DAM_S), the clergy's levels beside it (xa_theodiga.gd). The export's meshes stand about the ruin's foot, the
 ## page's +z down its canyon: placed at the axis on the foot, turned so +z runs down the Ālph, scaled DAM_S. The ground is cut to
 ## take it (set_dam) and the reservoir upstream of the page's canyon is Lake Theodiga, a laguna at its own level 10 m under
 ## Lake Erehwon's (add_laguna; its bowl and the basin between the two lakes: krator/xa_region_ground.gd THE THEODIGA LAKES).
 ##   xanadu_open.gd --drawn places it; --no-dam leaves it out
 const XaRegion := preload("res://krator/xa_region_ground.gd")
-const PATH := "res://data/theodiga-dam/world.json"
+## THE REAL PORT (settlements/theodiga/world, 2026-12-08): theodiga-today exported with ?thworld=1 (the ruin and the Dome today,
+## without the page's shells, rooms and town), and the clergy's levels drawn at the world's scale by xa_theodiga.gd (full-size
+## storeys in the 0.7 dam: the owner). The stand-in (godot/data/theodiga-dam, the plain ruin page) is retired.
+const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
+const XaTheodigaMount := preload("res://xanadu/xa_theodiga_mount.gd")
+const PATH := "res://data/theodiga/dam/world.json"
 ## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
 ## foot follows), and the page's lake this far
 ## over the reservoir's laguna (the two planes meet at the page's canyon's upstream end: the page's on top, never co-planar)
@@ -112,6 +117,28 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 	W.scale = Vector3.ONE * XaRegion.DAM_S
 	parent.add_child(W)
 	W.set_meta("dam_site", s)
+	# the clergy's levels: the dam's frame at scale 1 (their records are world metres), beside the ruin under the anchor
+	if not OS.get_cmdline_user_args().has("--no-dam-rooms"):
+		var A := XaTheodiga.new()
+		var holder := Node3D.new()
+		holder.name = "TheodigaLevels"
+		holder.position = W.position
+		holder.rotation = W.rotation
+		parent.add_child(holder)
+		A.build(holder)
+		W.set_meta("dam_rooms", A.stats)
+		W.set_meta("dam_levels", holder)
+	# the town on the east bench (settlements/theodiga/world/lay_town.js), mounted from the town table on a worker by
+	# update_town (xanadu_open's _process): in the dam frame, beside the levels. --no-dam-town
+	if not OS.get_cmdline_user_args().has("--no-dam-town"):
+		var th := Node3D.new()
+		th.name = "TheodigaTownFrame"
+		th.position = W.position
+		th.rotation = W.rotation
+		parent.add_child(th)
+		var M := XaTheodigaMount.new()
+		if M.setup(th):
+			W.set_meta("town_mount", M)
 	if not OS.get_cmdline_user_args().has("--dam-page-rock"):
 		W.set_meta("dam_rock_removed", strip_rock(W))
 	if not OS.get_cmdline_user_args().has("--dam-page-water"):
@@ -128,6 +155,26 @@ static func place(region: RefCounted, parent: Node3D) -> Node3D:
 ## its walls, its plateau held at the rim over the dam's ends). The ruin, its concrete and bronze, and its water stay.
 ##   --dam-page-rock keeps them (the page's brown)
 const ROCK_MAP := "tex:theodiga:png13"
+## the rock map is known by its image, not its id: a texture's id is its place in the page's export order, and the theodiga-today
+## export (?thworld=1, 2026-12-08) has the same rock as png12. The sha1 of its data URL's text; the id the fallback
+const ROCK_PNG_SHA1 := "8f0269919561"
+
+
+## the export's rock map id: the texture whose image is the rock's, else ROCK_MAP
+static func rock_map(J: Dictionary) -> String:
+	var T: Variant = J.get("textures", [])
+	var L: Array = T if T is Array else (T as Dictionary).values()
+	for t_v: Variant in L:
+		if t_v is Dictionary and str((t_v as Dictionary).get("png", "")).sha1_text().begins_with(ROCK_PNG_SHA1):
+			return str((t_v as Dictionary)["id"])
+	return ROCK_MAP
+
+
+## each frame (xanadu_open._process): the town mounted on a worker within the table's mount_r, dropped past drop_r
+static func update_town(anchor: Node3D, cam_global: Vector3) -> void:
+	var W := anchor.get_node_or_null("TheodigaDam") if anchor != null else null
+	if W != null and W.has_meta("town_mount") and bool((W.get_meta("town_mount") as RefCounted).get("auto")):
+		(W.get_meta("town_mount") as RefCounted).call("update", cam_global)
 
 
 ## the buckets removed (their glb node names)
@@ -136,8 +183,9 @@ static func strip_rock(W: Node3D) -> Array:
 	if not (J is Dictionary):
 		return []
 	var rock := {}
+	var rmap := rock_map(J)
 	for m_v: Variant in ((J as Dictionary).get("materials", []) as Array):
-		if str((m_v as Dictionary).get("map", "")) == ROCK_MAP:
+		if str((m_v as Dictionary).get("map", "")) == rmap:
 			rock[str((m_v as Dictionary)["id"])] = true
 	var names: Array = []
 	for b_v: Variant in ((J as Dictionary).get("buckets", []) as Array):

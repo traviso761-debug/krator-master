@@ -170,9 +170,11 @@ for(const[i,j]of[[0,0],[5,0],[0,4],[5,4],[1,4],[4,4]])tbCivic('xa_garden','orcha
 // edge: the Dalab set's own pieces, read in place from settlements/dalab/src (kit.json `external`): the healers' hall for the
 // genepriests' house, the granaries for the seed and specimen stores, a family compound for the hired men's lodging; their
 // fronts to the town (west)
-const TB_DALAB=[tbCivic('dalab_healers','dalab',5,1,.5,.3,TB_FW,{name:'The Dalab mission: the genepriests\' house'}),
- tbCivic('dalab_granaries','dalab',5,1,.3,.8,TB_FW,{name:'The Dalab mission: the seed and specimen stores'}),
- tbCivic('dalab_compound','dalab',5,1,.74,.8,TB_FW,{name:'The Dalab mission: the lodging for the hired men'})].filter(Boolean);
+const TB_DALAB=[tbCivic('dalab_healers','dalab',5,1,.28,.28,TB_FW,{name:'The Dalab mission: the genepriests\' house'}),
+ tbCivic('dalab_reformation_clinic','dalab',5,1,.72,.28,TB_FW,{v:1,name:'The Dalab mission: the flesh-shaper\'s clinic'}),
+ tbCivic('dalab_granaries','dalab',5,1,.25,.80,TB_FW,{name:'The Dalab mission: the seed granaries'}),
+ tbCivic('dalab_seed_bank','dalab',5,1,.50,.80,TB_FW,{name:'The Dalab mission: the seed and specimen bank'}),
+ tbCivic('dalab_compound','dalab',5,1,.78,.80,TB_FW,{name:'The Dalab mission: the lodging for the hired men'})].filter(Boolean);
 // the road warden's watch house at Briḍj (PLAN.md section 3; Thalaba's own piece, src/89t1-tb-pieces.js; no toll: the owner), on
 // the expedition road at the gorge's mouth 10 km north, west of the road (the leat runs 16 m east of it), its door on the road
 {const z=-10150,D=VERN.defs.tb_watchhouse,x=tbLineX(TB_EXPED,z)-20;

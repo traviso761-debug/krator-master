@@ -6,6 +6,7 @@
   "kits/qiblai/src"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "settlements/lightwall/gen/41w-lw-world-ground.js",
   "settlements/lightwall/gen/69l-kcity-bundle.js",
   "settlements/lightwall/gen/69t-tungang-bundle.js",
@@ -33,6 +34,7 @@
  "pack": "qiblai",
  "packFrom": "kits/qiblai",
  "deterministic": [
+  "10-core-modhouse.js",
   "89q0-qb-helpers.js",
   "89q0x-qb-xanadui.js",
   "89q0y-qb-script.js",
@@ -68,7 +70,7 @@
   "90n-lw-scree.js",
   "89q5s-qb-shells.js",
   "39i-core-cavern-rock.js",
-  "90o-lw-opal.js"
+  "90o-lw-opal.js", "89q6a-qb-mod-record.js", "89q6b-qb-mod-parts.js"
  ],
  "interiors": [
   "town"

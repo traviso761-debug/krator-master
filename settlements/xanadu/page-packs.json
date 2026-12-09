@@ -1128,6 +1128,112 @@
     ]
    }
   },
+  "settlements/beacon/dist/beacon.html": {
+   "packs": {
+    "qiblai": [
+     "qAshlar",
+     "qCobble",
+     "qDirt",
+     "qFlag",
+     "qGilt",
+     "qGrass",
+     "qLacq",
+     "qMarble",
+     "qPlank",
+     "qRug"
+    ],
+    "xanadu": [
+     "brick",
+     "cloth",
+     "clothR",
+     "concreteR",
+     "corrugate",
+     "plaster",
+     "rubbleK",
+     "shingle",
+     "stone",
+     "tarp",
+     "thatch",
+     "timber",
+     "verdigris",
+     "white",
+     "wood",
+     "woodV",
+     "xBTile",
+     "xBandC",
+     "xEarth",
+     "xMosC",
+     "xMosD",
+     "xPenbey",
+     "xRock",
+     "xRubble",
+     "xSun",
+     "xTiles",
+     "xValance",
+     "xWash"
+    ],
+    "xanadu-bio": []
+   },
+   "record": {
+    "at": "2026-12-07",
+    "carried": {
+     "qiblai": 10,
+     "xanadu": 48,
+     "xanadu-bio": 41
+    },
+    "compile": "no renderer",
+    "decoded": {
+     "qiblai": [
+      "qAshlar",
+      "qCobble",
+      "qDirt",
+      "qFlag",
+      "qGilt",
+      "qGrass",
+      "qLacq",
+      "qMarble",
+      "qPlank",
+      "qRug"
+     ],
+     "xanadu": [
+      "brick",
+      "cloth",
+      "clothR",
+      "concreteR",
+      "corrugate",
+      "plaster",
+      "rubbleK",
+      "shingle",
+      "stone",
+      "tarp",
+      "thatch",
+      "timber",
+      "verdigris",
+      "white",
+      "wood",
+      "woodV",
+      "xBTile",
+      "xBandC",
+      "xEarth",
+      "xMosC",
+      "xMosD",
+      "xPenbey",
+      "xRock",
+      "xRubble",
+      "xSun",
+      "xTiles",
+      "xValance",
+      "xWash"
+     ]
+    },
+    "drawn": {},
+    "errors": [
+     "require is not defined"
+    ],
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "views": []
+   }
+  },
   "settlements/blakhed/dist/blakhed.html": {
    "packs": {
     "blakhed": [

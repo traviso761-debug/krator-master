@@ -51,7 +51,7 @@ defBuilding({
   mcCisternWell(-1.8,yC,1.2,{r:.86});
   mcSeismicStone(0,yB,-7.5,3.2,{big:false});
   mcVentHood(-5.4,yB,-7.5,0,{smoke:true});
-  mcBanner(-2.6,yB,7.2,0,3.4,'flag');
+  mcBanner(-8.4,yB,7.2,0,3.4,'flag');
 
   mcTarget(.6,yC,4.4,'warden-courtyard',false);
   mcTarget(0,yC,-7.5,'warden-reception-and-safe',true);

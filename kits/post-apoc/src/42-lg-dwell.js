@@ -96,8 +96,15 @@ function lgStack(o){
 
 // ================================================================== lg-twinsilo: two grain silos joined by a plank hall
 defBuilding({key:'lg-twinsilo',name:'Twin silo hall',seed:4220,tags:{type:['multi-family dwelling'],size:'large',core:'grain silo',materials:['galvanised sheet','plank','corrugated roof','timber']},w:31,d:18,h:13,build:lgTwinSilo});
+/* N2 storey-y (the as-built checks, 2026-12-08): each upper room's floor as drawn (tops: room id -> y, the def's own frame) against
+   its interiors record's y (kits/interiors/sets/post-apoc.js, when the page carries the set); off by more than 0.35 m is bad. The
+   ceiling is the silo's roof, not a storey: the record's height against it is the as-built tool's "taller", not this check */
+function lgStoreyCheck(key,tops,at){const IX=typeof KratorInteriors!=='undefined'&&KratorInteriors.sets?KratorInteriors.sets.find(key):null;if(!IX||!IX.rooms)return;
+ const KC=(globalThis.KBUILDCHECK=globalThis.KBUILDCHECK||{});KC['storey-y']=KC['storey-y']||{};const C=KC['storey-y']['post-apoc']=KC['storey-y']['post-apoc']||{checked:0,bad:0,first:[]};
+ for(const id of Object.keys(tops)){const rm=IX.rooms.find(q=>q.id===id);if(!rm)continue;C.checked++;const d=tops[id]-(rm.y==null?0:rm.y);
+  if(Math.abs(d)>.35){C.bad++;if(C.first.length<5)C.first.push({id:key+'.'+id,at:at,why:'floor '+d.toFixed(2)+' m off the record'});}}}
 function lgTwinSilo(o){
- const r=4.2,sh=8.4,sx=8.7,sz=-1.2,hz=sz,hd=7.2,hy=4.0;
+ const r=4.2,sh=8.4,sx=8.7,sz=-1.2,hz=sz,hd=7.2,hy=4.0,MEZ=4.0;
  for(const s of [-1,1]){W(s*sx,0,sz,0,()=>silo({r:r,h:sh,roofCol:s<0?0xb03c2a:0xa8382a,col:s<0?undefined:jc(0xa8aca8,.05)}));}
  box('conc',0,0,hz,17.6,.5,hd+.5,jc(0x8a8478,.05));
  const fz=hz+hd/2,bz=hz-hd/2;
@@ -121,9 +128,13 @@ function lgTwinSilo(o){
   sw(s,.1,4.9,.9,1.0,o.v===1,false);sw(s,1.0,4.9,.9,1.0,0,false);                        // balcony row
   sw(s,.3,6.2,.9,.9,0,false);sw(s,.8,6.2,.9,.9,o.v===1,false);sw(s,1.3,6.2,.9,.9,0,false);// upper row
   W(s*sx,0,sz+r+.02,0,()=>{door(0,py,0,1.1,2.1,{step:false,col:s<0?0x2f5f8f:0x3b7f6e});});
-  const a0=s>0?PI/2-1.35:PI/2-.2,a1=s>0?PI/2+.2:PI/2+1.35,yb=4.0;sector('plank',s*sx,sz,r+.05,r+1.35,a0,a1,yb-.14,yb,jc(0x9a7a52,.06));lgArcRail(s*sx,sz,r+1.3,a0,a1,yb,1.0);
+  const a0=s>0?PI/2-1.35:PI/2-.2,a1=s>0?PI/2+.2:PI/2+1.35,yb=MEZ;sector('plank',s*sx,sz,r+.05,r+1.35,a0,a1,yb-.14,yb,jc(0x9a7a52,.06));lgArcRail(s*sx,sz,r+1.3,a0,a1,yb,1.0);
   for(const a of [a0,(a0+a1)/2,a1])beam('wood',[s*sx+Math.cos(a)*(r+1.2),yb-.14,sz+Math.sin(a)*(r+1.2)],[s*sx+Math.cos(a)*(r+.1),yb-1.3,sz+Math.sin(a)*(r+.1)],.09,jc(0x5c4630,.06));
-  const ad=PI/2-s*.55;W(s*sx+Math.cos(ad)*(r+.02),0,sz+Math.sin(ad)*(r+.02),PI/2-ad,()=>door(0,yb,0,1.0,2.0,{step:false,col:0xc99a2e}));}
+  const ad=PI/2-s*.55;W(s*sx+Math.cos(ad)*(r+.02),0,sz+Math.sin(ad)*(r+.02),PI/2-ad,()=>door(0,yb,0,1.0,2.0,{step:false,col:0xc99a2e}));
+  /* the upper room's floor: a plank mezzanine at the balcony door's sill (yb), its top the interiors' floor (kits/interiors/sets/post-apoc.js
+     siloW-up, siloE-up: the as-built review found the room 1.1 m over nothing). A fixed colour: no random number */
+  cyl('plank',s*sx,yb-.14,sz,r-.03,.14,hc(0x8a6a48),20);}
+ lgStoreyCheck('lg-twinsilo',{'siloW-up':MEZ,'siloE-up':MEZ},[0,sz]);
  barrel(-12.4,0,2.8);barrel(-12,0,3.4);sacks(12.4,.0,3.6,5,.4);tireStack(13,1.5,3);waterButt(-9.6,1.4,-7.2,.65,1.1);junkPile(11.5,-7,1.4,8);crate(-11.6,0,5.0,.7,.2);lamp(-6.4,py,fz+2.2,3.2);lamp(6.4,py,fz+2.2,3.2);
  for(const s of [-1,1]){const th=sh+r*.42+.15+.35+.6;beam('iron',[s*sx,sh+r*.42+.3,sz],[s*sx,th,sz],.05,jc(0x4a4038,.05),true,5);sock('flag',s*sx,th+.2,sz,0,{w:1.3,h:.7});}
  sock('awning',0,py+2.5,fz+.1,0,{w:2.4,d:1.4,drop:.5,h:py+2.0});sock('awning',-3.9,py+2.5,fz+.1,0,{w:2.6,d:1.4,drop:.5,h:py+2.0});sock('awning',3.9,py+2.5,fz+.1,0,{w:2.6,d:1.4,drop:.5,h:py+2.0});

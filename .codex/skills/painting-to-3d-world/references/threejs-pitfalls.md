@@ -323,3 +323,30 @@
   uniforms join in. Sealing each kit into `KRATOR_KITS[id]` and routing their detail sets into shared `albedo / normal / ORM`
   `DataTexture2DArray` layers keeps sampler count constant regardless of how many cultures share the city.
 
+## Added from the Resources kit 3D geology & 63-set PBR pass (Dec 2026)
+
+- **`KRAND.fbm(x, y, z, octaves, seed)` takes 5 arguments while `KRAND.gfbm(x, z, octaves, seed)` takes 4 — dropping `y` hangs JS silently.**
+  Calling `KRAND.fbm(u, v, 3, sd)` with 4 arguments binds `z = 3` and `octaves = sd` (`~10^9` octaves in `for (var i = 0; i < o; i++)`),
+  freezing both headless Chromium (`verify.py`) and Node (`vehicles_pack.py`) at 100% CPU with zero syntax or console errors. Always pass
+  `(x, y, z, octaves, seed)` to `KRAND.fbm` (or `KRAND.gfbm` for 2D fields); to pinpoint any kit runtime hang in `< 2 s`, loop
+  `api.proto(k, v)` under `timeout 4 node` printing `k#v` before each call.
+- **`pack.json` `tint.keep` has three distinct brightness regimes (`keep === 0`, `0 < keep < 0.85`, `keep >= 0.85`).**
+  Omitting `"tint"` in `materials.json` leaves a raw mineral texture in untouched full colour and writes `"keep": 0.0` in `pack.json`,
+  whereas `"tint": { "keep": 0.3, "mean": 0.78 }` (`stone`, `earth`, `qsand`) desaturates and lifts albedo brightness to `0.78` specifically
+  to be multiplied by vertex colour. Treating `keep < 0.5` as untinted bleaches `earth` (`keep = 0.3`) into snow-white plaster coasters
+  around outcrops, while passing dark vertex colours onto `keep === 0` mineral sets (`malachite`, `azurite`, `opalmat`) double-darkens them.
+  Pass full vertex colour `c` whenever `0 < keep < 0.85`, and blend `c` ~78% toward `0xffffff` when `keep === 0` or `keep >= 0.85`.
+- **Stacked boulder strata leave air gaps, smooth icosahedra look like clay potatoes, and circular aprons trace saucer rings.**
+  Build stepped sedimentary/karst benches as a single monolithic mesh rooted at `yFoot = -0.02` (`resStrataLedge`), using `{ seam: true }`
+  (`yFoot = y - 0.28 * h`) *only* for thin interbedded seams (coal bands, lignite caps, living sphagnum moss blankets) sitting inside a
+  ground-rooted bluff. Compute crease-angle normals (`cosCrease ≈ 0.84`, or `0.995` for cleaved crystal/slate facets) after `KRAND.fbm` +
+  planar cleavage cuts so rock planes catch sharp light, and feather regolith aprons (`resApron`) with multi-harmonic radial lobes tinted
+  to weathered soil (`0x98886e`).
+- **Shared kit fragments carry hidden cross-kit audits and showcase ground limits.**
+  Check `python3 tools/reach.py <file>` before adding metadata (`42r`/`45r` reach 51 builds; a dedicated `[G data]` `42t-res-sources.js`
+  reaches 1, and loading `42s` only *after* `RES_LEDGER.build()` in `test-res.js` keeps `data/ledger.json` stable). Consumer kits reading
+  `44r` in place enforce their own audits: `kits/dzagh-vardzi` fails if any `quartz` triangle inside a `res-node` reaches `y >= 3.5 m`, and
+  `kits/spider-lake` fails if any `resK(k, fb)` fallback `fb` is untextured or coplanar within `1.5–5 mm`. On long kit sheets (>24 rows)
+  that run past `core/engine`'s `GROUND_SIZE = 1600` (`z = -800 m`), scale `groundM` *and* multiply `groundM.material` texture `repeat` by
+  the same factor so far rows keep drawn ground and directional shadows; pass `prune=True` to `matlib_pack.write_sidecar`; call
+  `python3 tools/lfs_needs.py <build> --pull` one build per invocation; and cap software SwiftShader `--views` batches at `<= 8` views per run.

@@ -53,6 +53,7 @@ uniform bool srgb_vcol = false;
 uniform bool wind_uv2 = false;
 uniform float wind_a = 0.035;                // metres a twig's tip moves in a calm breeze
 uniform vec2 dist_fade = vec2(0.0);          // (fade_start, fade_end) smooth staggered distance taper (0 = off)
+uniform bool beam_taper = false;             // BIO.beam centered unit cylinders pack [2*r0, L, 2*r1] in instance scale; taper circularly r0 -> r1
 
 varying vec3 v_wp;
 varying vec3 v_wn;
@@ -80,6 +81,14 @@ vec3 bark_world_to_local(vec3 push_w, mat4 m) {
 
 void vertex() {
 	v_local_y = VERTEX.y;
+	if (beam_taper) {
+		float bsx = max(length(MODEL_MATRIX[0].xyz), 1e-4);
+		float bsz = max(length(MODEL_MATRIX[2].xyz), 1e-4);
+		float bt = clamp(VERTEX.y + 0.5, 0.0, 1.0);
+		float b_diam = mix(bsx, bsz, bt);
+		VERTEX.x *= b_diam / bsx;
+		VERTEX.z *= b_diam / bsz;
+	}
 	v_dist_alpha = 1.0;
 	vec3 origin0 = MODEL_MATRIX[3].xyz;
 	if (dist_fade.y > 0.0) {

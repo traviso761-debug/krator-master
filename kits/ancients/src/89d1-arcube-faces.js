@@ -129,14 +129,8 @@
    :(rng()<p?WARMW.clone().multiplyScalar(rr(.30,.80))
             :new THREE.Color(0x080e16).multiplyScalar(rr(.6,1.9)));
  const lit=(p,q2,s,c)=>{if(dd&&rng()>.08)return;kput('strip',p,q2,s,c||CYAN);};
- const person=(x,y,z)=>{if(dd)return;
-  kput('figB',[x,y,z],qEuler(0,rng()*TAU,0),1,new THREE.Color().setHSL(rr(0,.1),rr(.2,.5),rr(.25,.5)));
-  kput('figH',[x,y,z],null,1,new THREE.Color(0xc9a17e));};
- const plant=(x,y,z,h)=>{kput('trunk',[x,y,z],qEuler(rr(-.05,.05),rng()*TAU,rr(-.05,.05)),
-   [h*.16,h*.74,h*.16],new THREE.Color().setHSL(rr(.05,.10),rr(.2,.4),rr(.14,.28)));
-  const s0=h*rr(.26,.38);
-  kput('leafCard',[x+rr(-.08,.08)*h,y+h*.72,z+rr(-.08,.08)*h],
-   qEuler(rr(-.07,.07),rng()*TAU,rr(-.07,.07)),[s0,s0*rr(.7,1.05),s0],leafC());};
+ const person=()=>{if(dd)return;rng();rng();rng();rng();};
+ const plant=(x,y,z,h)=>{const yaw=rng()*TAU;for(let k=0;k<15;k++)rng();kFloraSocket('tree',x,y,z,yaw,{h:+h.toFixed(2)});};
 
  // ---- the registry --------------------------------------------------------------
  REGISTER({name:'Arcube ('+STATE(d)+')',x:0,z:0,r:920,h:HTT+70});

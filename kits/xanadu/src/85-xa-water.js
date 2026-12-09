@@ -42,7 +42,7 @@ function buildXaRillGarden(G,o){reseed(32351+(o.v|0));const V=xV(o);vnReg('Rill 
  const v={v:V};xnSub('xa_rill_fountain',0,0,16,Math.PI,v);xnSub('xa_rill',0,0,8,0,v);xnSub('xa_rill_cross',0,0,0,0,v);xnSub('xa_rill',0,0,-8,0,v);xnSub('xa_rill_pool',0,0,-16,0,v);
  xnSub('xa_rill_bend',8,0,0,Math.PI,v);xnSub('xa_rill_pool',8,0,-8,0,v);xnSub('xa_rill_bend',-8,0,0,Math.PI/2,v);xnSub('xa_rill_pool',-8,0,-8,0,v);   // a bend's arms are +z and +x; ry π turns them to −z,−x, ry π/2 to +x,−z
  for(const s of[-1,1])for(let k=0;k<5;k++)xnCypress(s*5.2,14-k*7,rr(5,8));for(const s of[-1,1]){vB('xEarthB',s*7,-.05,10,6,.12,10,0,xC(0x6a5a3a));kput('xLeaf',[s*7,.3,10],null,[.7,.5,.7],xC(xPick([0xd04a4a,0xe8a0c0,0xf0e060])));xnTree(s*7,7,3.6);}
- vnFolk(3,4,3,2);}
+ }
 XA.def({key:'xa_rill_garden',name:'Rill garden',family:'Water',tags:{type:['infrastructure'],wealth:'civic',lit:false},w:28,d:44,h:9,fw:24,fd:40,nv:3,eye:[1,28,0,8],build:buildXaRillGarden});
 
 // ---------------------------------------------------------------- the slope pieces
@@ -52,7 +52,7 @@ function xnXLTerrace(rise,dz,c,V){vB('xRubB',0,0,4-dz/2,8,rise-.1,dz,0,V===2?xC(
 xaWaterDef('xa_rill_step','Rill step (1.5 m)',function(G,o){reseed(32361+(o.v|0));const V=xV(o),c=xC(xPick(XPAL.stone)),curb=V===1?'xBTileB':'vStone',w=V===2?1.8:1.2,R=1.5;vnReg('Rill step',0,0,4.2,R+1);
  xnXLTerrace(R,4,c,V);xnRill(0,R,2.1,0,3.8,{c,curb,w});
  for(let k=0;k<3;k++){const yk=R-(k+1)*.5,zk=-.3-k*.6;vB('vStone',0,yk-.3,zk,w+1.2,.32,.6,0,c);vB('xWaterB',0,yk-.02,zk,w+.6,.14,.5,0,XWATER);xnWaterSheet(0,yk,zk+.3,0,w+.4,.5);vB(curb,0,yk-.05,zk,.3,.3,.6,0,c);}
- xnRill(0,0,-3.05,0,1.9,{c,curb,w});vnFolk(2.8,0,-2.5,1,1);},1.5,'Water — slopes');
+ xnRill(0,0,-3.05,0,1.9,{c,curb,w});},1.5,'Water — slopes');
 // RAMP — rise 1.5: the whole plot tilted, the rill sliding down it
 xaWaterDef('xa_rill_ramp','Rill ramp (1.5 m)',function(G,o){reseed(32371+(o.v|0));const V=xV(o),c=xC(xPick(XPAL.stone)),curb=V===1?'xBTileB':'vStone',w=V===2?1.8:1.2,R=1.5;vnReg('Rill ramp',0,0,4.2,R+1);
  const a=Math.atan2(R,8),L=Math.hypot(R,8),q=qEuler(-a,0,0),yc=R/2;   // tilted so the +z edge is `rise` up
@@ -66,7 +66,7 @@ xaWaterDef('xa_rill_cascade','Rill cascade (3 m)',function(G,o){reseed(32381+(o.
  vB('xRubB',0,0,3,8,R-.1,2,0,xC(xPick(XPAL.rubble)));xnPave(0,3,8,2,0,c,2,R-.1);xnRill(0,R,3.2,0,1.6,{c,curb,w});
  for(let k=0;k<N;k++){const yk=R-(k+1)*.5,z0=2-k,zk=z0-.5;vB('vStone',0,0,zk,8,yk,1,0,c.clone().multiplyScalar(rr(.9,1.05)));   // the tread, solid to the ground, full width: a stair for the folk too
   vB('xTilesB',0,yk-.16,zk,w+.2,.16,1,0,xC(XPAL.turquoise));vB('xWaterB',0,yk-.02,zk,w,.14,1,0,XWATER);xnWaterSheet(0,yk,z0,Math.PI,w,.5);for(const s of[-1,1])vB(curb,s*(w/2+.15),yk-.05,zk,.3,.3,1,0,c);}
- xnPave(0,-3.5,8,1,0,c,2,0);xnRill(0,0,-3.5,0,1,{c,curb,w});vnFolk(2.5,R,3,1,1);},3,'Water — slopes');
+ xnPave(0,-3.5,8,1,0,c,2,0);xnRill(0,0,-3.5,0,1,{c,curb,w});},3,'Water — slopes');
 // FALL — rise 4: the rill over a rock ledge, a waterfall into a plunge pool, the rill on from the pool
 xaWaterDef('xa_rill_fall','Rill waterfall (4 m)',function(G,o){reseed(32391+(o.v|0));const V=xV(o),c=xC(xPick(XPAL.stone)),curb=V===1?'xBTileB':'vStone',w=V===2?1.8:1.2,R=4;vnReg('Rill waterfall',0,0,4.2,R+1);
  const rock=xC(xPick([0x9a8a70,0xa89880,0x8c7c64]));vB('xRockB',0,0,2.1,8,R-.1,3.8,0,rock);for(let k=0;k<7;k++)kput('xBoulder',[rr(-2.9,2.9),R-.3,rr(.6,3.0)],qEuler(rng(),rng(),0),[rr(.6,1.0),rr(.4,.8),rr(.6,1.0)],rock.clone().multiplyScalar(rr(.8,1.1)));   // inside the tile: a boulder reaches its largest scale
@@ -85,5 +85,5 @@ function buildXaRillHill(G,o){reseed(32399+(o.v|0));const V=xV(o);vnReg('Rill hi
  xnSub('xa_rill_fountain',0,8.5,-24,0,v);xnSub('xa_rill',0,8.5,-16,0,v);xnSub('xa_rill_fall',0,4.5,-8,Math.PI,v);xnSub('xa_rill_cross',0,4.5,0,0,v);
  xnSub('xa_rill_cascade',0,1.5,8,Math.PI,v);xnSub('xa_rill_step',0,0,16,Math.PI,v);xnSub('xa_rill_pool',0,0,24,Math.PI,v);
  xnSub('xa_rill_pool',-8,4.5,0,Math.PI/2,v);xnSub('xa_rill_bend',8,4.5,0,-Math.PI/2,v);xnSub('xa_rill_ramp',8,3,8,Math.PI,v);xnSub('xa_rill_pool',8,3,16,Math.PI,v);
- for(const s of[-1,1]){xnCypress(s*5.4,-20,rr(5,7),8.5);xnCypress(s*5.4,-13,rr(5,7),8.5);xnCypress(s*10,-4,rr(4,6),4.5);}xnTree(-8,8,3.6,undefined,1.5);xnTree(-8,20,3.6);vnFolk(-3,0,22,3,2);}
+ for(const s of[-1,1]){xnCypress(s*5.4,-20,rr(5,7),8.5);xnCypress(s*5.4,-13,rr(5,7),8.5);xnCypress(s*10,-4,rr(4,6),4.5);}xnTree(-8,8,3.6,undefined,1.5);xnTree(-8,20,3.6);}
 XA.def({key:'xa_rill_hill',name:'Rill hill',family:'Water — slopes',tags:{type:['infrastructure'],wealth:'civic',lit:false},w:28,d:60,h:14,fw:24,fd:56,nv:3,eye:[5,34,0,-6],eyes:[['fall',3,4,0,-8,4.5]],build:buildXaRillHill});

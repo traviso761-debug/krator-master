@@ -6,34 +6,35 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 276 (78%) | 0 (0%) | 0 (0%) | 71 (20%) | 9 (3%) |
+| KB | 281 (75%) | 0 (0%) | 0 (0%) | 84 (22%) | 11 (3%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/10-isle-frame.js` | 8.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 | a town's frame and the ground Voth's editor reads, from the world's fields; the box records are data (no THREE) |
-| `src/15-isle-tune.js` | 76.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/15-isle-tune.js` | 77.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/20-isle-ground.js` | 7.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/30-isle-programme.js` | 20.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/32-isle-city.js` | 49.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/33-isle-spurs.js` | 10.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the streets outside the gates (laid out with the plan, closed until the sim opens them), their lots registered in core/tags; no three.js, no DOM |
+| `src/33-isle-spurs.js` | 10.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the streets outside the gates (laid out with the plan, closed until the sim opens them), their lots registered in core/tags; no three.js, no DOM |
 | `src/34-isle-census.js` | 11.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/39-isle-region.js` | 0.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/47-isle-trade.js` | 13.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/47k-isle-colony.js` | 12.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/47x-isle-expeditions.js` | 25.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/47y-isle-houses.js` | 30.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/47z-isle-names.js` | 2.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the people's names: SIM.names for the isle and the names check (core/names); no three.js, no DOM |
+| `src/47z-isle-names.js` | 3.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the people's names: SIM.names for the isle and the names check (core/names); no three.js, no DOM |
 | `src/50-isle-export.js` | 10.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the sim export section (krator-sim: SIM.export and the towns' books, routes); no three.js, no DOM |
 | `src/56-isle-tools.js` | 4.8 | [web] | 1 | 0 | 2 | 5 | 0 | 1 | 0 | 0 | 0 | 1 | 1 | the planner's save, towns and views over Voth's tools |
 | `src/57-isle-run.js` | 2.4 | [web] | 0 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the sim's run loop, its buttons and HUD line (host code; the clock steps SIM) |
-| `src/58-isle-protos.js` | 9.6 | [web] | 5 | 0 | 0 | 0 | 2 | 1 | 2 | 3 | 0 | 0 | 0 |  |
-| `src/59-isle-citizens.js` | 6.3 | [draw] | 8 | 0 | 0 | 0 | 0 | 2 | 0 | 2 | 0 | 0 | 0 | the citizens near the camera as instanced stand-ins, posed from SIM.pose (the choice and the check read SIM only) |
-| `src/60-isle-draw.js` | 29.2 | [web] | 49 | 2 | 1 | 1 | 2 | 15 | 5 | 9 | 0 | 0 | 0 |  |
+| `src/58-isle-protos.js` | 10.0 | [web] | 5 | 0 | 0 | 0 | 2 | 1 | 2 | 3 | 0 | 0 | 0 |  |
+| `src/59-isle-citizens.js` | 8.1 | [draw] | 9 | 0 | 7 | 2 | 0 | 2 | 0 | 2 | 2 | 0 | 0 | the citizens near the camera as instanced stand-ins, posed from SIM.pose (the choice and the check read SIM only) |
+| `src/60-isle-draw.js` | 31.8 | [web] | 55 | 2 | 1 | 1 | 2 | 18 | 5 | 12 | 0 | 0 | 0 |  |
 | `src/61-isle-canoes.js` | 2.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the canoe line's vessels at their berths, shown while docked (reads SIM.tradeReport; RINGSEA meshes) |
-| `src/62-isle-export-scene.js` | 9.8 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the drawn town's core/export contributor (items, buckets, materials, textures) through core/export's scene reader; redraws the near set over the box at export time, draws nothing new |
-| `src/98-isle-city-start.js` | 10.2 | [web] | 0 | 0 | 7 | 8 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
+| `src/62-isle-export-scene.js` | 10.2 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the drawn town's core/export contributor (items, buckets, materials, textures) through core/export's scene reader; redraws the near set over the box at export time, draws nothing new |
+| `src/63-isle-doors.js` | 10.5 | [web] | 4 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | split: data inside host code |
+| `src/98-isle-city-start.js` | 10.3 | [web] | 0 | 0 | 7 | 8 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
 | `src/98-isle-start.js` | 4.5 | [web] | 1 | 4 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | decode the region, raise the town |
 
 ## Notes

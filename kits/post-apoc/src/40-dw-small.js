@@ -209,6 +209,9 @@ function dwTank(o){
  if(o.v===1)return dwTankStand(o,col);
  const r=1.7,L=8.4,cy=r+.35;
  tankH({r:r,L:L,col:col});
+ /* the pod's floor at the vestibule's sill (1.3): a 3.0 m chord of the r 1.7 drum, the interiors' room floor (sets/post-apoc.js dw-tank pod).
+    A fixed colour: no random number */
+ box('plank',0,1.24,0,6.6,.06,2.95,hc(0x8a6a48));
  // tyre cradle: earth-filled stacks chocked against the belly
  for(const sx of [-1,1])for(const sz of [-1,1])tireStack(sx*L*.28,sz*(r+.05),2,{fixed:true});
  for(const sx of [-1,1])tireStack(sx*(L/2+.3),0,2,{fixed:true});

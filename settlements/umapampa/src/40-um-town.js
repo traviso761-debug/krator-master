@@ -565,7 +565,7 @@ var UM_TOWN = (function () {
       const t = Math.max(0, Math.min(1, ((x - e[0]) * dx + (z - e[1]) * dz) / l2));
       return hypot(x - e[0] - t * dx, z - e[1] - t * dz) < r;
     });
-    const nearObstacle = (x, z, r) => fixedAll.some(f => hypot(x - f.x, z - f.z) < r + Math.max(f.hx || 8, f.hz || 8))
+    const nearObstacle = (x, z, r) => fixedAll.some(f => hypot(x - f.x, z - f.z) < r + Math.max((f.hx == null ? 8 : f.hx), (f.hz == null ? 8 : f.hz)))
       || maidan.some(m => hypot(x - m.x, z - m.z) < r + 6);
 
     const sp = (o.springs || [])[0];

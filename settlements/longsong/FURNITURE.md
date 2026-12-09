@@ -154,14 +154,14 @@ the Great Assembly Hall two storeys tall under its skylight columns (the dormito
 
 ## Sheet L4: level 4, the White Palace upper: testimony, the Restoration Halls, the library, the scriptorium
 
-the Hall of Testimony where returning operatives are heard; the Restoration Halls (the Order's laboratories for salvaged technology) west; the Library's reading rooms, the scriptorium and the bindery east; the Assembly Hall's gallery.
+the Hall of Testimony where returning operatives are heard; the Restoration Halls (the Order's laboratories for salvaged technology) west; the Library's reading rooms, the scriptorium and the bindery east; over the Assembly Hall, the drum's thangka hall (the Register's reading room above it: sheet L4D).
 
 | # | Room | Kind | Decor | m2 | Pieces |
 |---|---|---|---|---|---|
 | 1 | Great Stair (hall) | stair | rich | 324 | xanadu_common_lamp x1 |
 | 3 | Court Gallery | gallery | fine | 168 | xanadu_common_art x3, xanadu_common_banner x2, xanadu_common_hanging x2, xanadu_common_lamp x4, xanadu_common_rug x3, xanadu_common_scroll x2 |
 | 4 | Court Gallery | gallery | fine | 168 | xanadu_common_art x3, xanadu_common_banner x2, xanadu_common_hanging x2, xanadu_common_lamp x4, xanadu_common_rug x3, xanadu_common_scroll x2 |
-| 5 | Assembly Hall: gallery (void) | gallery void | sumptuous | 4032 | xanadu_court_banner x45 |
+| 5 | Assembly's Thangka Hall | thangka hall | rich | 2304 | xanadu_common_bench x38, xanadu_common_candle x154, xanadu_common_chest x38, xanadu_common_planter x19 **NEW**, xanadu_common_rack x2, xanadu_court_art x6, xanadu_court_carpet x29, xanadu_court_hanging x26, xanadu_court_lamp x58, xanadu_court_painted_hanging x77, xanadu_court_statue x8, xanadu_court_tapestry x50, xanadu_court_wall_rug x6 |
 | 6 | Hall of Testimony | testimony | rich | 1336 | xanadu_common_chair x1, xanadu_common_desk x1, xanadu_common_planter x11 **NEW**, xanadu_court_art x5, xanadu_court_carpet x17, xanadu_court_desk x3, xanadu_court_hanging x15, xanadu_court_lamp x33, xanadu_court_screen x2, xanadu_court_statue x4, xanadu_court_tapestry x11, xanadu_court_throne x3, xanadu_court_wall_rug x5 |
 | 7 | Restoration Hall: Instruments | restoration | fine | 972 | xanadu_common_art x4, xanadu_common_banner x3, xanadu_common_chest x12, xanadu_common_hanging x10, xanadu_common_lamp x54, xanadu_common_relic_case x16 **NEW**, xanadu_common_rug x16, xanadu_common_scroll x3, xanadu_common_stool x32, xanadu_common_wall_shelves x24, xanadu_common_workbench x32 |
 | 8 | Restoration Hall: Machines | restoration | fine | 850 | xanadu_common_art x4, xanadu_common_banner x3, xanadu_common_chest x11, xanadu_common_hanging x9, xanadu_common_lamp x47, xanadu_common_relic_case x14 **NEW**, xanadu_common_rug x14, xanadu_common_scroll x2, xanadu_common_stool x28, xanadu_common_wall_shelves x21, xanadu_common_workbench x28 |
@@ -172,6 +172,14 @@ the Hall of Testimony where returning operatives are heard; the Restoration Hall
 | 13 | Loggia of the Court | gallery | rich | 450 | xanadu_common_planter x4 **NEW**, xanadu_court_art x5, xanadu_court_carpet x6, xanadu_court_hanging x5, xanadu_court_lamp x11, xanadu_court_statue x2, xanadu_court_tapestry x10, xanadu_court_wall_rug x5 |
 | 14 | West Service Stair | stair | plain | 81 | xanadu_common_lamp x1 |
 | 15 | East Service Stair | stair | plain | 81 | xanadu_common_lamp x1 |
+
+## Sheet L4D: the Assembly drum, upper: the Register's reading room under the lantern
+
+the top two storeys of the drum over the Great Assembly Hall (2026-12-06: the drum was drawn four storeys taller than the hall, empty): the Register's reading room, lit by both rows of round windows, the great book's past volumes round the wall; the wall stair down to the thangka hall.
+
+| # | Room | Kind | Decor | m2 | Pieces |
+|---|---|---|---|---|---|
+| 1 | Register's Reading Room | reading room | rich | 2304 | order_bookcase x58 (VC), order_globe_stand x15 (VC), order_lectern x23 (VC), order_library_ladder x15 (VC), order_reading_table x58 (VC), xanadu_common_chair x192, xanadu_common_lamp x92, xanadu_common_planter x19 **NEW**, xanadu_court_art x6, xanadu_court_carpet x29, xanadu_court_hanging x26, xanadu_court_lamp x58, xanadu_court_statue x8, xanadu_court_tapestry x12, xanadu_court_wall_rug x6 |
 
 ## Sheet R1: the Red Palace, first level: the Hall of the Founders and the inner kora
 
@@ -239,38 +247,38 @@ the summit: the gilded roof over the Chronicle Hall and the Founders' hall, the 
 
 | Key | Count | Note |
 |---|---|---|
-| xanadu_common_candle | 1722 |  |
-| xanadu_common_lamp | 1339 |  |
+| xanadu_common_candle | 1876 |  |
+| xanadu_common_lamp | 1431 |  |
+| xanadu_court_lamp | 1189 |  |
 | xanadu_common_bed | 1163 |  |
-| xanadu_court_lamp | 1073 |  |
-| xanadu_common_chest | 666 |  |
-| xanadu_common_planter | 621 | a planter (the kit has none indoors) |
+| xanadu_common_chair | 739 |  |
+| xanadu_common_chest | 704 |  |
+| xanadu_common_planter | 659 | a planter (the kit has none indoors) |
+| xanadu_court_tapestry | 623 |  |
+| xanadu_court_hanging | 611 |  |
+| xanadu_court_carpet | 596 |  |
 | xanadu_common_meditation_cushion | 581 | a row of meditation cushions on a low platform |
-| xanadu_court_tapestry | 561 |  |
-| xanadu_court_hanging | 559 |  |
 | xanadu_common_store | 558 |  |
-| xanadu_common_chair | 547 |  |
 | xanadu_common_desk | 540 |  |
-| xanadu_court_carpet | 538 |  |
+| xanadu_common_bench | 483 |  |
 | xanadu_common_hanging | 462 |  |
 | xanadu_common_rug | 460 |  |
-| xanadu_common_bench | 445 |  |
 | xanadu_common_wall_shelves | 430 |  |
 | xanadu_common_prayer_wheels | 415 |  |
-| order_bookcase | 329 | the Order's own set, settlements/yuni/src/59-civic.js |
+| order_bookcase | 387 | the Order's own set, settlements/yuni/src/59-civic.js |
 | order_pupil_desk | 323 | the Order's own set, settlements/yuni/src/59-civic.js |
 | xanadu_common_stool | 307 |  |
 | generic_trade_bin | 270 |  |
-| xanadu_court_statue | 252 |  |
+| xanadu_court_statue | 268 |  |
 | xanadu_court_candelabra | 227 |  |
+| xanadu_court_painted_hanging | 224 |  |
 | xanadu_common_scroll_rack | 201 | a scroll rack: pigeonholes for rolled records |
 | xanadu_common_workbench | 195 |  |
 | xanadu_common_table | 189 |  |
+| xanadu_court_art | 176 |  |
 | xanadu_common_art | 174 |  |
-| xanadu_court_art | 164 |  |
 | generic_lamp | 150 |  |
 | xanadu_common_banner | 147 |  |
-| xanadu_court_painted_hanging | 147 |  |
 | xanadu_common_relic_crate | 144 | a sealed, banded crate |
 | generic_trade_bunk | 137 |  |
 | xanadu_court_fire | 136 |  |
@@ -278,33 +286,33 @@ the summit: the gilded roof over the Chronicle Hall and the Founders' hall, the 
 | xanadu_common_relic_case | 130 | a glass relic case on a lacquer stand |
 | xanadu_court_frieze | 128 |  |
 | xanadu_common_bowl | 125 |  |
-| xanadu_court_banner | 90 |  |
-| xanadu_court_wall_rug | 90 |  |
+| xanadu_court_wall_rug | 102 |  |
+| order_reading_table | 100 | the Order's own set, settlements/yuni/src/59-civic.js |
 | xanadu_common_scroll | 86 |  |
 | xanadu_common_bookcase | 85 |  |
 | xanadu_common_specimen_jar | 79 | a specimen jar on a shelf |
 | generic_trade_locker | 69 |  |
 | xanadu_court_divan | 52 |  |
+| order_library_ladder | 51 | the Order's own set, settlements/yuni/src/59-civic.js |
+| xanadu_court_banner | 45 |  |
 | xanadu_court_card_cabinet | 45 | a catalogue cabinet of small drawers |
 | xanadu_court_bookcase | 44 |  |
 | xanadu_court_strongbox | 43 | a gold-cornered strongbox |
-| order_reading_table | 42 | the Order's own set, settlements/yuni/src/59-civic.js |
-| order_library_ladder | 36 | the Order's own set, settlements/yuni/src/59-civic.js |
+| order_lectern | 43 | the Order's own set, settlements/yuni/src/59-civic.js |
 | xanadu_common_drying_rack | 34 | a drying rack (paper, cloth, herbs) |
 | xanadu_common_fire | 30 |  |
 | xanadu_common_hearth | 30 |  |
 | generic_trade_barrel | 30 |  |
 | xanadu_court_low_table | 29 |  |
-| xanadu_common_rack | 24 |  |
+| order_globe_stand | 27 | the Order's own set, settlements/yuni/src/59-civic.js |
+| xanadu_common_rack | 26 |  |
 | xanadu_court_screen | 21 |  |
 | generic_trade_vat | 20 |  |
-| order_lectern | 20 | the Order's own set, settlements/yuni/src/59-civic.js |
 | generic_trade_press | 17 |  |
 | generic_trade_hayrack | 14 |  |
 | generic_trade_trough | 14 |  |
 | xanadu_common_tea_copper | 14 | a great tea copper on its hearth |
 | generic_trade_armour_stand | 12 |  |
-| order_globe_stand | 12 | the Order's own set, settlements/yuni/src/59-civic.js |
 | xanadu_common_skylight_column | 12 | a skylight column: a painted column carrying a lantern well (the assembly hall's ring) |
 | xanadu_training_training_dummy | 11 |  |
 | generic_trade_stall | 11 |  |
@@ -346,19 +354,6 @@ the summit: the gilded roof over the Chronicle Hall and the Founders' hall, the 
 
 ## Pieces the catalog lacks (NEW)
 
-**2026-10-19:** in the catalog now (`kits/catalog/krator-master-furniture-xanadu.js`): the skylight column, the
-meditation cushions (a row of four on a platform, with a low table, or one alone), the relic case, the scroll rack, the
-card cabinet, the chorten, the altar, the water clock, the armillary, the map table, the debating dais, the tea copper,
-the specimen jar, the planter, the Ancient clock, the anomaly instruments, the wall of names, the strongbox; and two the
-list lacked, the rack of butter lamps and the Council's round table. **2026-10-20:** the last ten, the grounds' and the
-depths' pieces: the press (with its block rack, or without), the paper vat, the drying rack (paper, cloth, herbs), the
-courtyard well, the lead case, the unmaking furnace, the bath's pool and basin, the wall fountain, the relic crate (three
-sizes). Where they stand in the page: the bath house, the laundry, its drying room, the bindery and its paper store by
-their layouts (`57a-ls-interiors.js`); the closed vault's crates, the quiet cells' lead cases and the furnace in the
-depths (`66-ls-vault.js`, on the depths' shader); the wells in the smiths', the caravanserai's and the Closed Ward's
-courts and at the camp ground (`LS.WELLS`, drawn by `64`). The ground floor's rooms (the paper mill, the printing
-house) have no interiors yet, so their counts below are the plan's, not the page's. The Order's own set (`order_*`) is the catalog's harvested `yuni_order_*`.
-
 - `xanadu_common_ancient_clock`: the Ancient clock that still runs (unique) (x1)
 - `xanadu_common_anomaly_instrument`: an instrument of the Eastern Watch: brass, glass and a needle that should not move (x4)
 - `xanadu_common_bath_basin`: a stone basin (x0)
@@ -368,7 +363,7 @@ house) have no interiors yet, so their counts below are the plan's, not the page
 - `xanadu_common_lead_case`: a lead-lined case on a stone block, with its bell (x3)
 - `xanadu_common_meditation_cushion`: a row of meditation cushions on a low platform (x581)
 - `xanadu_common_paper_vat`: a paper vat and its moulds (x6)
-- `xanadu_common_planter`: a planter (the kit has none indoors) (x621)
+- `xanadu_common_planter`: a planter (the kit has none indoors) (x659)
 - `xanadu_common_press`: the printing press and its woodblock table (x8)
 - `xanadu_common_relic_case`: a glass relic case on a lacquer stand (x130)
 - `xanadu_common_relic_crate`: a sealed, banded crate (x144)

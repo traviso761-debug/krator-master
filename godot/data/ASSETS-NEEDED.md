@@ -6,6 +6,16 @@ Companion queue to `core/materials/PROMPTS-NEEDED.md` tracking **net-new** Meshy
 
 ## A. Hero Setpieces (`tools/` & `godot/data/`)
 
+**Delivered 2026-12-07** (`godot/tools/build_xanadu_frontier_assets.py` -> `godot/data/stations/xanadu_frontier/<id>.glb`, every one an
+animated `KratorHeroStationRig` station passing `audit_station_16_phases_connected` and `assert_glb_100pct_pbr`; test
+`godot/tests/xanadu_frontier_assets_test.gd`). Placed: the balloon on Strongbow's `NockBalloonPad`, the pump & still between
+Qiblai's derrick rows, the kiln in Lightwall's Glassworks & Assay Hall, the crane on Gihon's Lake Gate quay, the toll gate in
+the `dalab` world placements. Pivot names differ from the specs where the rig needs a motion token: `Pivot_WalkBeamTilt`,
+`Pivot_KilnFireboxDoor` (+ `Pivot_AnnealingCounterweightBlock`), `Pivot_GateBeamTilt` (+ `Pivot_PortcullisPullRope`),
+`Pivot_MastTurretYaw` (the jib rides the slewing mast) and `Pivot_TreadWheel`; `Pivot_BasketSway` swings the boarding ladder
+and ballast, as the moored basket rests on the pad. Still open: Kirstabal's harbour has no crane placed, and the toll gate has
+no Firebliss / Copper Glacier / Barricade placement of its own (those scenes take stations through the biome testbed).
+
 | ID | Target Scene(s) | Summary & Functional Anchors | Dimensions & Collider Contract |
 |---|---|---|---|
 | `strongbow_nock_balloon_rig` | `godot/strongbow.tscn` (`Z5` Nock Landing Pad) | Moored hot-air signal balloon of stitched saffron & azure oiled silk, timber/wicker observation basket, brass pressurized oil-burner rig, 4 guy-rope mooring cleats. Child pivots: `Pivot_BurnerFlame`, `Pivot_BasketSway`. | `7.5 m` dia × `11.5 m` H; volumetric `BoxShape3D` basket (`2.2 x 1.8 x 2.2 m`) + `0` trimesh. |
@@ -34,6 +44,13 @@ Game-ready 3D artisan workshop station: a stepped dark-basalt and carved alabast
 ---
 
 ## B. Props, Containers & Fauna Clips
+
+**Delivered 2026-12-07.** `lightwall_lapidary_wheel` is a station (`Pivot_Flywheel`, `Pivot_Treadle`, `Pivot_LapWheelShaft`) in
+Lightwall's Assay Hall; `gihon_mint_qud_trays` and `marches_matchlock_rack` are the roots `Gihon_MintQudCountingTrays` and
+`Marches_MatchlockArmoryRack` of `godot/data/props/world/xanadu_frontier_props_kit.glb` (Gihon's Mint; the Mint guard and every
+March post's watch hall). `fauna_clips/pack-glyptodont.glb` is `python3 godot/tools/fauna_clips.py pack-glyptodont` (the horse
+donor slowed, the shell's trunk turn and the legs' swing damped): `m2m/walk`, `trot`, `idle`, `idle_graze`, `halt_kneel` beside
+the six shared clips; the caravan spawner moves the glyptodont on `m2m/walk` and idles it on `m2m/idle_graze`.
 
 | ID | Target Scene(s) | Spec |
 |---|---|---|

@@ -2559,17 +2559,28 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 
 
 # ================================================================================================================ camels
-## the trains' camels: the desert-nomads kit's pack camel (godot/data/esper/kits), one MultiMesh a surface, placed each frame
+## the trains' camels: res://data/vehicles/fauna.glb (dromedary#0), one MultiMesh a surface, placed each frame
 ## from the trains' poses; sequential headway along the file (each camel CAMEL_GAP behind the one before) gives >= 4.8 m
-var riding_mmi: Array = []     # the raiders' riding camels (desert-nomads:camel-riding), one MultiMesh a surface
+var riding_mmi: Array = []     # the raiders' riding camels (fauna:dromedary#0), one MultiMesh a surface
+var fauna_loader: KratorVehiclesLoader = null
+
+
+func _ensure_fauna_loader() -> KratorVehiclesLoader:
+	if fauna_loader == null:
+		fauna_loader = KratorVehiclesLoader.new("res://data/vehicles")
+		fauna_loader.bevel = false
+		fauna_loader.only_protos["fauna:dromedary#0"] = true
+		fauna_loader.ensure_collection("fauna")
+	return fauna_loader
 
 
 func _load_camels() -> void:
-	camels_mmi = _camel_set("camel-pack", "Camels", 96)
-	riding_mmi = _camel_set("camel-riding", "RaiderCamels", 64)
+	_ensure_fauna_loader()
+	camels_mmi = _camel_set("dromedary", "Camels", 96)
+	riding_mmi = _camel_set("dromedary", "RaiderCamels", 64)
 	# the saddle's height on the riding camel: the top of the mesh over its middle third (the hump and the saddle on it,
 	# not the head at the front), where a rider's seat goes
-	saddle_y = _saddle_height("desert-nomads:camel-riding#0")
+	saddle_y = _saddle_height("fauna:dromedary#0")
 
 
 var saddle_y := 2.0
@@ -2646,10 +2657,10 @@ func _draw_raid_camp() -> void:
 
 
 func _saddle_height(pk: String) -> float:
-	var city: KratorMultikitCity = town.get("city")
-	if city == null or not city.protos.has(pk):
+	var fl := _ensure_fauna_loader()
+	if fl == null or not fl.protos.has(pk):
 		return 2.0
-	var P: Dictionary = city.protos[pk]
+	var P: Dictionary = fl.protos[pk]
 	var zmin := INF
 	var zmax := -INF
 	for s_v: Variant in (P["surfaces"] as Array):
@@ -2669,16 +2680,15 @@ func _saddle_height(pk: String) -> float:
 
 func _camel_set(key: String, prefix: String, cap: int) -> Array:
 	var out: Array = []
-	var city: KratorMultikitCity = town.get("city")
-	if city == null:
+	var fl := _ensure_fauna_loader()
+	if fl == null:
 		return out
-	var pk := "desert-nomads:%s#0" % key
-	if not city.protos.has(pk):
-		# es_town lists both camels in only_protos, so the town's one kit load has them; a town that did not loads them here
-		city.only_protos[pk] = true
-		city.loaded_kits.erase("desert-nomads")
-		city.ensure_kit("desert-nomads")
-	var P: Dictionary = city.protos.get(pk, {})
+	var pk := "fauna:%s#0" % key
+	if not fl.protos.has(pk):
+		fl.only_protos[pk] = true
+		fl.loaded_collections.erase("fauna")
+		fl.ensure_collection("fauna")
+	var P: Dictionary = fl.protos.get(pk, {})
 	if P.is_empty():
 		return out
 	for s_v: Variant in (P["surfaces"] as Array):

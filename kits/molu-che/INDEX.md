@@ -26,7 +26,7 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `31-alt-takes.js` | <1 |  |
 | `39-mc-furn.js` | 12 |  |
 | `40-mc-kit.js` | 24 |  |
-| `42-mc-props.js` | 10 |  |
+| `42-mc-props.js` | 11 |  |
 | `52-mc-clan-civic.js` | 15 |  |
 | `54-mc-clan-works.js` | 15 |  |
 | `56-mc-clan-mil-log.js` | 5 |  |

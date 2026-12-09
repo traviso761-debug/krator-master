@@ -26,6 +26,10 @@ The checks, each with a negative:
     world's ground, its form (the Tears' ring: one gate, the gold room, the sluices in the bed; the caravan's laager: its wagons and
     the escort's ring), pitched in its season and struck out of it, with the negatives `plan` and `season`; a camp whose site the
     cut does not hold yet is n/a (awaiting the region's recut);
+  - the village houses' furnished rooms (core/hamlet/rooms; openworld/oidong-highrift's 88t, read in place: _hamletRooms.checks),
+    the same checks as that region's verify: the houses seated over their ground and furnished near the eye, two rooms seen
+    from inside lit by their lamp with the sun shut out, and one house from its flight outside unlit (the negative), the liner
+    textured (the owner, 2026-12-08: the furnished Oidong village interiors on this page);
   - the caverns (core/world 42k, 88k: Route A's tubes, src/48k-world-tubes.js):
     - the plan's checks on the drawn ground (WTUBES.check: every tube meets the surface, each opening where the spec puts it,
       the floor and the roof under the ground but at the openings, the grade); negatives: a tube with its openings taken
@@ -379,6 +383,32 @@ async def run(a):
             for neg, key in (('plan', 'pitched whole'), ('season', 'pitched in its season')):
                 rs = [x for x in await pg.evaluate('_worldCamps.checks(%r)' % neg) if key in x['name']]
                 if rs and say(rs[0], neg): fails.append('negative ' + neg)
+            print("--- the village houses' rooms (core/hamlet/rooms, openworld/oidong-highrift/src/88t, read in place: seated over their ground, furnished near the eye) ---")
+            await pg.evaluate("(()=>{const S=WORLD_DATA.sites.sites.find(s=>s.name==='Longsong'),V=S.hamlets.find(h=>/lho$/.test(h.id))||S.hamlets[0];CAM.setView(V.site.x+60,V.site.z+60,40,.78,-.25);})()")
+            await pg.evaluate('_api.settle(240000)')
+            for r in await pg.evaluate('_hamletRooms.checks ? _hamletRooms.checks() : [{name:"hamlet-rooms",ok:false,detail:"_hamletRooms.checks missing (src/88t)"}]'):
+                if say(r): fails.append(r['name'])
+            for i, outside in ((0, False), (1, False), (0, True)):   # a furnished room seen from inside, and a house at its flight
+                v = await pg.evaluate('_hamletRooms.view ? _hamletRooms.view(%d,%s) : null' % (i, 'true' if outside else 'false'))
+                if not v:
+                    print('  FAIL  hamlet-rooms-view : no drawn walled room to look at'); fails.append('hamlet-rooms-view')
+                else:
+                    await pg.evaluate('_api.settle(60000)')
+                    out = os.path.join(a.out, 'room-%s-%d.png' % ('house' if outside else 'in', i))
+                    await V.shot(out, view='room-%s-%d' % ('house' if outside else 'in', i))
+                    print('room shot %s: %s %s' % (out, v['id'], v['key']))
+                    # the room's light (88t INDOOR LIGHT): inside, its lamp on and the sun shut out; outside (the negative) neither
+                    ind = await pg.evaluate('''async (out)=>{for(let t=0;t<60;t++){const I=_hamletRooms.indoor;if(out?I.k<.01:I.k>.99)break;await new Promise(r=>setTimeout(r,250));}
+                      return {i:_hamletRooms.indoor,sun:HOST.sun.intensity,tex:_hamletRooms.untextured};}''', outside)   # the light eased in (or out) first
+                    I = ind['i']
+                    lit = I['k'] > .95 and I['lamp'] > .5 and I['room'] == v['id']
+                    r = {'name': 'hamlet-rooms-lit (%s)' % ('outside, the negative' if outside else 'inside %s' % v['key']),
+                         'ok': (not lit and I['k'] < .05) if outside else lit,
+                         'detail': 'in room %r, indoor %.2f, lamp %.2f, door daylight %.2f, sun %.2f' % (I['room'], I['k'], I['lamp'], I['door'], ind['sun'])}
+                    if say(r): fails.append(r['name'])
+            ind = await pg.evaluate('_hamletRooms.untextured||[]')
+            r = {'name': 'hamlet-rooms-textured', 'ok': not ind, 'detail': 'the liner in the Xanadu kit\'s library sets' + ('; missing: ' + ', '.join(ind) if ind else '')}
+            if say(r): fails.append(r['name'])
         if a.assert_:
             await VW.resources(pg, V, a.out, fails)
         if a.assert_ or a.tubes:

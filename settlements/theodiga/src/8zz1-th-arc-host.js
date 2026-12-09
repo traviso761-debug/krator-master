@@ -12,7 +12,8 @@
 // THE PARTS AND THEIR LEVELS: the one site becomes ten (below), each opened alone; a part's storeys are its distinct floor
 // heights, so `[` `]` step a level of that part (a fin head's eleven, the crest's four and four, the Dome's one).
 // Loaded after 8zz-interiors.js (its name sorts after it) and before 90-scene.js runs the rows; nothing without the bundle.
-if(typeof KratorAncientsInteriors!=='undefined'&&typeof TH_ARC!=='undefined'&&typeof interiorBegin==='function'){
+// The world's export (?thworld=1, TH_WORLD) leaves the dam's rooms out: the open world draws them at its scale.
+if(typeof KratorAncientsInteriors!=='undefined'&&typeof TH_ARC!=='undefined'&&typeof interiorBegin==='function'&&!(typeof TH_WORLD!=='undefined'&&TH_WORLD)){
  (function(){const AI=KratorAncientsInteriors;AI.KIT.dam=TH_ARC.entry(AI);
   /* the Xanadu dress the Dome's hall recipes are laid out in (TH_ARC.DRESS over the Ancients'): the dam's plan is the only
      one furnished in the culture xanadu on this page */

@@ -5,6 +5,17 @@ The shareable gallery of every built world, in twenty-two parts (below); it star
 Eight parts are shared as anyone-with-the-link (the first four world parts, Krator Biomes A–C to K–O, Krator Objects); the other
 fourteen are private until the owner shares them from their Share menus.
 
+## The Hubs: their own artifact (2026-12-08)
+
+Hub 01 (`kits/ancients` target `hub01`) and Hub 02 with the Ancient Mines (target `hub02`) are published as their own
+artifact, **Krator Worlds: the Hubs**, https://claude.ai/artifact/BPEm1ScRgyh9s5Q37dRJbC (private until the owner shares
+it). They sort into Krator Worlds G–H, which was at 228.8 MiB; the two are about 29 MB (the pages, the kit's pack
+`ancients.tex.ancients.js`, and the robots' pieces in `hub01-kchar/` and `hub02-kchar/`), past the 256 MiB a version.
+So G–H's live index got a card for each under Arcologies, both opening the Hubs (`LINKED`; G–H version 1796720062-fb4d,
+an edit in place, its files unchanged), and `ELSEWHERE` keeps the two pages out of the parts. To update it:
+`python3 build.py` in `kits/ancients`, `python3 gallery/build_hubs.py` (writes `gallery/hubs-site/`, git-ignored), then
+`publish_files` the folder to that URL. The card text is `HUBS` in `build_gallery.py`.
+
 ## Twenty-two artifacts: Stage 8 + the godot-unity merge (2026-12-04)
 
 Republished from `main` 10d0792fd (Stage 8 plus the godot-unity merge; the owner's "yes" in the Integration 2 session,
@@ -700,3 +711,13 @@ their pages, and the two nomad kits can replace the earlier live copies Krator W
 artifact, is now its page (9.6 MB) and `voth-city.tex.voth.js` (9.5 MB): publish both to the Voth City Plan, side by side;
 its card's size counts both (`LINKED`). The fauna sheet already loaded its models beside it; `kits/fauna/dist/krator-fauna.js`
 (the bundle alone, which no part publishes) now reads the same `fauna.tex.models*.js` files.
+
+## Fulcrum, the Forbidden City and the Star Arcology (2026-12-08)
+
+Three new builds, from `main` 4a23167b9 (Fulcrum with its modular houses). **Krator Worlds D–F** (public) took
+`worlds/fulcrum.html` with `fulcrum.tex.eternian.js` and `-2.js`, and `worlds/forbidden-city.html` with
+`forbidden-city.tex.catalog-furniture.js` and `forbidden-city.tex.forbidden-city.js` (version 1796759831-881d, about 241 MiB):
+both sort under F, but Krator Worlds F–G (about 226 MiB) had no room for them. **Krator Worlds S** (owner only) took
+`worlds/star-arcology.html` with `star-arcology.tex.star-arcology.js` (version 1796759853-23b6, about 223 MiB). Each live
+index was edited in place: Fulcrum's card after Erewhon's and the Forbidden City's after it in D–F, the Star Arcology's
+appended to S's entries (its arcology register), as `build_gallery.py`'s three new `ENTRIES` lines give them.

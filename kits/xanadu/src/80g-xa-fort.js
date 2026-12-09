@@ -392,7 +392,7 @@ function xfIxItem(P,key,name){const R3=v=>Math.round(v*1000)/1000;
   'merchant-house':()=>[['shop','store','kitchen'],['living','bedroom','study']],'ore-store':()=>[['store','store'],['store','study']],
   range:n=>n>3?[['barracks','hall','kitchen','barracks'],['barracks','barracks','store','barracks']]:[['barracks','hall','kitchen'],['barracks','barracks','store']],
   'stable-range':n=>n>3?[['stable','stable','store','stable'],['barracks','barracks','barracks','barracks']]:[['stable','stable','store'],['barracks','barracks','barracks']]};   /* a host's: the House's companies sleep over their horses */
- const SMALL={'assay-furnace':'workshop','assay-weigh':'workshop',smithy:'smithy','wheel-house':'shrine'};
+ const SMALL={'assay-furnace':'assay_furnace_hall','assay-weigh':'assay_weighing_hall',smithy:'smithy','wheel-house':'shrine'};   /* the assay court's rooms (kits/interiors/src/30-programs.js, settlements/xanadu/GOLD-PROPS-SCOPE.md 4) */
  const B=[];
   for(const b of P.buildings){const x=b.at[0],z=b.at[1],w=b.w,d=b.d,h=b.h,front=z>0?-1:1,Y=XFORT.recY(P,b),n0=B.length;
    if(Y){}   /* a building of a raised ward: no body (the kits' auto bodies, kits/iziz-vernacular 69e6, match a block in the builder's frame,
@@ -404,7 +404,7 @@ function xfIxItem(P,key,name){const R3=v=>Math.round(v*1000)/1000;
    else if(RANGE[b.kind]){const alongZ=d>w,L=alongZ?d:w,D=alongZ?w:d,ry=alongZ?Math.PI/2:0,face=alongZ?(x>0?-1:1):(z>0?-1:1),nd=Math.max(1,Math.round(L/9)),doors=[];   /* xfRange: two storeys on a 0.6 m plinth, a door a bay on the ward face */
     for(let i=0;i<nd;i++){const q=loc(x,z,-L/2+L*(i+.5)/nd,face*(D/2),ry);doors.push({at:[R3(q[0]),R3(q[1])],w:1.2});}
     B.push(stack(x,z,w,d,[3.3,3.1],{id:b.id,y:.6,doors,program:RANGE[b.kind](Math.round(L/8.5))}));}
-   else if(b.kind==='strongroom')B.push(stack(x,z,w*.96,d*.96,[h-.8],{id:b.id,y:.8,doors:[{at:[x,z+front*d*.48],w:1.2}],program:['store'],windows:false}));
+   else if(b.kind==='strongroom')B.push(stack(x,z,w*.96,d*.96,[h-.8],{id:b.id,y:.8,doors:[{at:[x,z+front*d*.48],w:1.2}],program:['strongroom'],windows:false}));
    else if(b.kind==='magazine')B.push(stack(x,z,w,d,[h],{id:b.id,y:0,doors:[{at:[x,z+front*d/2],w:1.1}],program:['magazine'],windows:false}));
    else if(SMALL[b.kind])B.push(stack(x,z,w,d,[h],{id:b.id,y:0,doors:[{at:[x,z+front*d/2],w:1.8}],program:[SMALL[b.kind]]}));
    }

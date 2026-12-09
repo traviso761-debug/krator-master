@@ -1,0 +1,10 @@
+{
+  "what": "Flashing Eye (settlements/flashing-eye): the Qiblai crater monastery with its watch, people and interiors.",
+  "pages": {
+    "flashing-eye.html": {
+      "bytes": 17301504,
+      "why": "the page takes the whole Xanadu catalog culture through the Qiblai furnishing bundle (89q5f) and the Qiblai modular houses' records (89q6a/b/c); the 19 Xanadu guild and order pieces and the six Rift war pieces (2026-12-07) took it just past 16 MB (16.12 MB beacon, 16.02 MB flashing-eye). Raised to 16.5 MB to rebuild; the split (the catalog culture by the pieces the page places) is the real fix",
+      "raised": "2026-12-07"
+    }
+  }
+}

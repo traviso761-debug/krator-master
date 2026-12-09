@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 15 (3%) | 0 (0%) | 0 (0%) | 13 (3%) | 420 (94%) |
+| KB | 15 (3%) | 0 (0%) | 0 (0%) | 14 (3%) | 420 (94%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -27,8 +27,8 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/73-br-tents-pens.js` | 23.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 102 | 0 | 0 | 0 | 0 | 0 | the pens and trainer structures as ASSETs |
 | `src/74-br-tents-bands.js` | 17.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 46 | 0 | 0 | 0 | 0 | 0 | the Dragonfly, Spider and Mammoth bands' grounds as ASSETs |
 | `src/75-br-tents-bounds.js` | 4.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0 | the thorn hedge and rail fence, parametric pieces (F.span) |
-| `src/79-br-camp.js` | 14.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | BR_CAMP (a band's camp by tribe), BR_RUN (a boundary along a polyline): plain data and pure functions; BR_SHEET_TENTS the sheet's rows |
-| `src/90-br-sheet.js` | 8.8 | [web] | 2 | 0 | 4 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
+| `src/79-br-camp.js` | 14.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | BR_CAMP (a band's camp by tribe), BR_RUN (a boundary along a polyline): plain data and pure functions; BR_SHEET_TENTS the sheet's rows |
+| `src/90-br-sheet.js` | 9.5 | [web] | 2 | 0 | 4 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | split: data inside host code |
 | `src/99-tail.html` | 0.0 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 
 ## Notes

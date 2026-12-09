@@ -55,6 +55,16 @@ ASSERT_JS = r"""()=>{const A=window._api;const R=[];const F=A.footprints();
  const P2=JSON.parse(JSON.stringify(WD.alcovePlan(0)));Object.defineProperty(P2,'byId',{value:KPUEBLO.link(P2.cells),enumerable:false});
  const fc=P2.cells.find(c=>c.row===0);if(fc)fc.storeys=9;const neg=KPUEBLO.check.terraces(P2);
  R.push({name:'warden-pieces',ok:!E.length&&shape&&!neg.ok,detail:(E.length?'FAILED '+E.join(' | '):[...O,...Ch,...Al,...Kv,...Ga,...Br,...Ho].map(r=>r.key+'/'+r.v+' '+r.tris).join(', '))+(shape?'':'  [kmKivaRec lost round_kiva\'s clamps]')+(neg.ok?'  [its negative did not fail]':'  (negative fails: a front room raised to nine storeys)')});
+ const MW=A.REG.filter(r=>r.key.indexOf('wd-mod-')===0&&!r.parent);
+ if(MW.length){const ME=[],wok=(c,t)=>{if(!c)ME.push(t);};
+  for(const r of MW){const S=r.wd||{},Hr=r.wdmod;wok(!!Hr,r.key+' missing wdmod');if(!Hr)continue;
+   const built=WDMOD.planOf(Hr,Hr.frame.cliffDrawn?{}:{cliff:{drawn:false}}),P=built.plan,C=KPUEBLO.checkAll(P),bad=Object.keys(C).filter(k=>!C[k].ok);
+   wok(!bad.length&&!P.errors.length,P.id+' pueblo checks: '+bad.join(','));
+   wok(S.cells===P.cells.length&&S.rooms===P.rooms.length,P.id+' hollow rooms '+S.rooms+'/'+P.rooms.length);
+   wok(S.furnished>=P.rooms.length,P.id+' furnished '+S.furnished+'/'+P.rooms.length);
+   if(Hr.wealth!=='civic')wok(S.eave!=='eaveTileG',P.id+' non-civic carried glazed tile eave');}
+  const fu=A.furniture(),miss=Object.keys(fu.missing||{});wok(!miss.length,'missing catalog keys: '+miss.join(','));
+  R.push({name:'warden-modular-pueblos',ok:!ME.length&&MW.length>=12,detail:ME.length?'FAILED '+ME.join(' | '):MW.length+' modular cliff-pueblos, '+fu.placed+' pieces placed'});}
  return R;}"""
 async def run(a):
     os.makedirs(a.out, exist_ok=True); bad = False

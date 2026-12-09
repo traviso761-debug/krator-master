@@ -135,6 +135,8 @@ function vSeal(x,y,z,nx,nz,label){lsDecal(SIGNS.SEAL,x+nx*.06,y,z+nz*.06,.42,1.7
  // ---------------------------------------------------------------- the open vault: shelves along both walls, each relic under its card
  {const R=LS.VAULT[2],y=R.y0;
   for(const zw of [R.z0+VWT+.82,R.z1-VWT-.82])for(let x=R.x0+2.2;x<R.x1-2.2;x+=3.4){
+   /* no bay stands across a doorway of its wall (the closed vault's, the Oath Room's, the Sealed Library's, the Cistern's) */
+   if(LS.VAULT_DOORS.some(D=>D.axis==='z'&&Math.abs(D.at-(zw<88?R.z0:R.z1))<.05&&x+1.9>Math.min(D.s0,D.s1)&&x-1.9<Math.max(D.s0,D.s1)))continue;
    ARCH.box('v-wood',x,y,zw,3.1,.12,1.3,{col:0x4a2418});for(let s=1;s<4;s++)ARCH.box('v-wood',x,y+s*1.4,zw,3.1,.08,1.3,{col:0x5a2a1a,bottom:true});
    for(const e of [-1.5,1.5])ARCH.box('v-wood',x+e,y,zw,.1,4.4,1.3,{col:0x3a1c12});
    for(let s=0;s<3;s++){const S=KRAND.stream(KRAND.hash(131,Math.round(x),s,Math.round(zw)));const kind=S.int(0,4),px=x+S.range(-.9,.9),py=y+s*1.4+.1;
@@ -374,7 +376,7 @@ const VCHK={
   return{ok:!bad.length&&deep===LS.PROCRASTINATOR.y0,detail:rooms.length+' rooms under the rock'+(bad.length?'; not under it: '+bad.map(R=>R.id).join(', '):'')+'; the deepest floor '+deep+' m (the Procrastinator\'s '+LS.PROCRASTINATOR.y0+')'};},
  turning(P,S){const ok=P.turn>0&&P.slow>0&&P.slow<=1e-3&&S.length===8&&S.filter(e=>e.cls!=='UNWRITTEN').length===7;
   return{ok,detail:'one turn in '+(2*Math.PI/P.turn/60).toFixed(1)+' min; the seals at '+P.slow+' of the keepers\' time; '+S.length+' seals ('+S.map(e=>e.cls[0]).join('')+')'};},
- oneWay(V){const st=V.filter(R=>R.shaft);return{ok:st.length===2&&st[0].y0+st[0].h>LS.ROCK.top,detail:st.length+' stairs: '+st.map(R=>R.id+' to '+(R.y0+R.h).toFixed(0)+' m').join(', ')};}};
+ oneWay(V){const st=V.filter(R=>R.shaft);return{ok:st.length===2&&st[0].y0+st[0].h>=LS.ROCK.top-.01   /* (to the rock top, where its head room's floor is: 2026-12-07, 40's deep-stair) */,detail:st.length+' stairs: '+st.map(R=>R.id+' to '+(R.y0+R.h).toFixed(0)+' m').join(', ')};}};
 VCHK.lit=(n,cap,shown)=>({ok:n>0&&n<=cap&&shown===n,detail:n+' lamps in the depths, '+shown+' in the shader (its ceiling '+cap+')'});
 VCHK.joined=(rooms,doors)=>{const ids=rooms.map(R=>R.id),seen=new Set(['deep-stair']),q=['deep-stair'];
  while(q.length){const r=q.pop();for(const D of doors){const o=D.a===r?D.b:D.b===r?D.a:null;if(o&&!seen.has(o)){seen.add(o);q.push(o);}}}

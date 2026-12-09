@@ -1762,7 +1762,7 @@
    "specular": 0.2,
    "tint": {
     "contrast": 1.0,
-    "keep": 0.25,
+    "keep": 0.0,
     "mean": 0.5,
     "sourceMean": 0.2257
    }

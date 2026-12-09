@@ -19,6 +19,8 @@
    item covers whole (kit item hide_parts), as { material name: true }: the renderer leaves them out too.
    KCHAR.replacesHead(record, kit) a worn mod puts an animal head in place of the human one (kit item replaces_head:
    tools/mods.py lizard_head): no hair, beard or headgear is drawn, and the mod's hide and hide_parts leave out the head.
+   KCHAR.replacesBody(record, kit) a worn mod is a machine frame in place of the whole body (kit item replaces_body:
+   tools/robot.py): nothing is worn over it, and its hide and hide_parts leave out all of the base.
    KCHAR.random(seed, sliders, kit) a record drawn from KRAND (core/rand).
 */
 var KCHAR = (function(){
@@ -123,6 +125,11 @@ var KCHAR = (function(){
   function replacesFeet(rec, kit){
     return modsOf(rec, kit).some(function(m){ return !!m.replaces_feet; });
   }
+  /* a machine frame in place of the whole body (kit item replaces_body: tools/robot.py, Hub 01's worker robot): its
+     hide and hide_parts leave out all the skin, face and eyes, and it wears nothing (fits refuses every item) */
+  function replacesBody(rec, kit){
+    return modsOf(rec, kit).some(function(m){ return !!m.replaces_body; });
+  }
   function arms(rec, kit){
     return modsOf(rec, kit).some(function(m){ return m.grants && m.grants.arms >= 4; }) ? 4 : 2;
   }
@@ -130,6 +137,7 @@ var KCHAR = (function(){
      cannot equip each others' boots/footwear (slot 'feet', kit item digitigrade vs replacesFeet); a digitigrade leg mod
      also leaves off fitted ankle-length human trousers while keeping kilts, skirts and loincloths */
   function fits(it, rec, kit){
+    if(it.slot !== 'mods' && replacesBody(rec, kit)) return false;
     if(it.slot === 'torso') return (it.arms == null ? 2 : it.arms) === arms(rec, kit);
     if(it.slot === 'feet') return !!it.digitigrade === replacesFeet(rec, kit);
     if(it.slot === 'legs' && replacesFeet(rec, kit)){
@@ -441,7 +449,7 @@ var KCHAR = (function(){
     return { act:id, clip:clip, prop:f('prop'), enter:f('enter'), exit:f('exit'), gap:e.gap || null, mapped:mapped };
   }
 
-  return { pose:pose, parts:parts, hidden:hidden, hiddenParts:hiddenParts, replacesHead:replacesHead, replacesFeet:replacesFeet, mods:modsOf, arms:arms, fits:fits, unbits:unbits, headOf:headOf, takesHair:takesHair, key:key,
+  return { pose:pose, parts:parts, hidden:hidden, hiddenParts:hiddenParts, replacesHead:replacesHead, replacesFeet:replacesFeet, replacesBody:replacesBody, mods:modsOf, arms:arms, fits:fits, unbits:unbits, headOf:headOf, takesHair:takesHair, key:key,
            random:random, blank:blank, fk:fk, morphWeights:morphWeights, morphJoints:morphJoints, stranger:stranger,
            along:along, crowd:crowd, colliders:colliders, activity:activity };
 })();

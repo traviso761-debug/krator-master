@@ -42,6 +42,7 @@ function marpPavilion(u,v,R,o,C){o=o||{};
     maArch(px,y+.45,pz,a,ww,ch-.95,{fill:s?'L':'G',band:C.st,key:C.or,bw:.13,card:!room});}}
   if(room)marpRing(x,z,rc-t/2,t,y,h,gaps,'vPlaster',C.wash,box);else if(P)vPst('maDrum',x,y,z,rc,h,C.wash);
   if(P){marpDisc(x,z,R,y+ch,.75,'maCantera',C.st,box,P.st[s+1]?{name:P.id+' upper floor',r:rc}:null);
+   if(VERN.cur&&VERN.cur._slabs&&P.st[s])VERN.cur._slabs.push({id:P.id+' disc over storey '+s,x,z,top:s+1<ns?y+ch+.75:null,under:y+ch,lv:P.lv});
    marpRing(x,z,R-.04,.16,y+ch+.28,.2,[],'vPlaster',C.or,box);}
   else{vPst('maDrumC',x,y+ch,z,R,.75,C.st);vPst('maDrum',x,y+ch+.28,z,R+.04,.2,C.or);}
   y+=h;}
@@ -101,9 +102,12 @@ function marpInterior(PL,C){const {wash,washL,or,st,az,iron,wood}=C,P=MPP,LV=PL.
   const D=E.doors.map(d=>({s:alongX?-d.s:1-d.s,w:d.w})).sort((p,q)=>p.s-q.s);let s=a;
   for(const d of D){const s0=d.s-d.w/2,s1=d.s+d.w/2,dh=DH(E.lv,d.w);seg(s,s0,y,h);seg(s0,s1,y+dh,h-dh);const m=at(d.s);marpDoor(m[0],y,m[1],ry,d.w,dh,C);s=s1;}
   seg(s,b,y,h);}
- for(const K of PL.cells){if(K[1]!==1||!K[7])continue;const x0=-K[5],x1=-K[4],z0=1-K[3],z1=1-K[2];
+ // (a stair cell, kind 'stair', is the stairwell: no slab; every slab drawn is noted for the storey-y check, 69n maStoreyCheck)
+ const SL=(VERN.cur&&VERN.cur._slabs)||[];
+ for(const K of PL.cells){if(K[1]!==1||!K[7]||K[7]==='stair')continue;const x0=-K[5],x1=-K[4],z0=1-K[3],z1=1-K[2];
   const X0=Math.max(x0,box[0]+PL.T-.02),X1=Math.min(x1,box[1]-PL.T+.02),Z0=Math.max(z0,box[2]+PL.T-.02),Z1=Math.min(z1,box[3]-PL.T+.02);
-  vB('maCantera',(X0+X1)/2,LV[1].y-.25,(Z0+Z1)/2,X1-X0,.25,Z1-Z0,0,st);marpWalk(x0,x1,z0,z1,LV[1].y,'upper floor '+K[0]);}
+  vB('maCantera',(X0+X1)/2,LV[1].y-.25,(Z0+Z1)/2,X1-X0,.25,Z1-Z0,0,st);marpWalk(x0,x1,z0,z1,LV[1].y,'upper floor '+K[0]);
+  SL.push({id:'upper floor '+K[0],x:(X0+X1)/2,z:(Z0+Z1)/2,top:LV[1].y,under:LV[1].y-.25});}
  // the two internal stairs (pstG and serv)
  const y0=LV[0].y,rise=LV[1].y-y0,N=17,run=N*.32,tilt=Math.atan2(rise,run);
  {const x=6.85,zc=-19.73;vnStairs(x,y0,zc,Math.PI,1.3,rise,N,'maCantera',or);
@@ -123,6 +127,7 @@ function buildMarGovernorPalace(G,o){reseed(10021+(o.v|0));
  const C={wash:MA_OCHRE(),washL:MA_LIME(),coral:MA_CORAL(),or:MA_OR(),st:MA_CANT(),stD:MA_CANTD(),
           tile:MA_TILE(),az:MA_AZ(),iron:MA_IRON(),wood:MA_WOOD()};
  const IXI=VERN.cur&&VERN.cur.hollow?VERN.cur.ixItem:null,PL=IXI&&IXI.plan?IXI.plan:null,BOX=PL?marpBox(PL):null,pv=id=>PL?PL.pav.find(q=>q.id===id):null;
+ if(PL)VERN.cur._slabs=[];   /* the slabs drawn on the plan, for the storey-y check (69n maStoreyCheck) */
  const {wash,washL,or,st,stD,tile,az,iron,wood}=C,P=MPP;
  const blk=(item,u0,u1,v0,v1,y,h,c)=>{const [x,z]=P((u0+u1)/2,(v0+v1)/2);vB(item,x,y,z,Math.abs(v1-v0),h,Math.abs(u1-u0),0,c);};
  const at=(u,v)=>P(u,v);

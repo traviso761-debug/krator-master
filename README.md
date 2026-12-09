@@ -20,6 +20,7 @@ Write code with an eye to an eventual port to Godot.
   | underground: a follow camera that keeps out of the rock, a deck cut with caps, a band or section cut, a deck map and line map, a dither fade, an x-ray, the rock opened over each void's floor | `khost.UNDERGROUND` (`core/host/UNDERGROUND.md`: `91b` follow, `99-host-section` section, `97b` + `core/minimap/decks` map, `core/shader/aids` `KFADE`) and `core/terrain/host/39h-core-cavern-cut.js` (`KCAVERN.cutLayer`) on `KCAVERN`: never a cut shader or spring arm of your own |
   | records, tags, names, vocabulary | `core/tags` (`KTAGS`); everything placed is registered before it is drawn |
   | a building kit's engine (merged geometry by material, `defBuilding` and its records, the sheet's scene, the host hand-over) | `core/engine` (`engine.py`), read by path: a new kit starts from it, never from a copy of another kit's `src/` |
+  | a culture's ordinary houses varied from a catalogue of parts (a frame of slots, a style, one part a slot, rules, the interior from the record) | `core/modhouse` (`KMODHOUSE.create(spec)`): a kit writes its spec on it (Xanadu's `extra/88p` is the worked example), never a record engine of its own |
   | furniture and interiors | `kits/catalog` (its engine `core/catalog`, names resolved by `core/catalog/catalog.py`) through `core/furnish`, with `kits/interiors` for rooms |
   | streets, lots, a town | `core/city`; a village or camp: `core/hamlet`; people and time: `core/simulation`, `core/sched`, `core/clock` |
   | flora, fauna, biome zones | `core/biome` and the biome kits (`kits/fauna`, `kits/crops`); new species go into the kit, not the page |
@@ -30,6 +31,20 @@ Write code with an eye to an eventual port to Godot.
 - **If core lacks it, stop and say so.** Add the piece to core (an opt-in subfolder if builds that pool the folder would change: `core/water/geyser`, `core/atmos/host`) or ask; do not write a bespoke one in the build, and never leave a vendored copy of a core fragment.
 - **A check enforces it.** `python3 tools/check_core_use.py` (a step of `tools/test_all.py`) fails on a build that does not list the core modules its kind needs, or whose own fragments write a PRNG, a `fract(sin())` hash, a value noise, `getImageData`, `MAT_WATER =`, a sky dome or a copy of the placeholder sky (`KratorSky`). It compares with `tools/core_use_baseline.json` (today's findings), so old code passes and new code cannot add to the pile. A deliberate exception is a line in the script with its reason: `NOT_APPLICABLE` (a module a build cannot use), `PLACED` (settlements already placed on the world map with their biome data: Pinnacle Rock, the isle demo, Hook, Longsong; the sky and water rules apply to them and they are rebuilt when the biome files change; every other settlement is left alone until it is placed), and `SINGLE_COMPLEX` / `CAVERN` (Longsong, Dhelv: exempt from "takes `core/simulation` therefore takes `core/city`" until `core/city` has a single-complex mode and a cavern setting). Run it before you say a build is done.
 - **A new build takes the survey's checks from its first commit** (CORE-IMPROVEMENTS.md items 22-31, the survey of 2026-11-11): list it under every check in `tools/checks_optin.json`, start `build.py` and `verify.py` from `tools/new_build/` (`buildlib.through_tools_build`, `buildlib.CORE_BIOME_MIN`, `verify_page(..., checks=harness.SURVEY)`), write node tests on `tools/ktest.js`, run `python3 tools/lfs_needs.py <build> --pull` in a fresh worktree and commit with `python3 tools/commit.py -F msg.txt`. `tools/new_build/README.md` has the list. Old builds take them at the next all-builds rebuild (TODO.md, "switch on checks 22-31 everywhere").
+
+**A BUILD WITH INTERIORS IS READ BACK AS BUILT BEFORE IT IS CALLED DONE** (tools/asbuilt/FIX-PLANS.md plan 3, K6; 2026-12-07).
+The as-built reviews found doors planned but never cut through the walls a page draws, rooms whose records do not match
+the drawn rooms, and thin furnishing, in every large build they read. So, as `tools/check_core_use.py` holds the core-module rule:
+
+- run `tools/asbuilt` on the page (an adapter in `tools/asbuilt/adapters/`; `tools/asbuilt/README.md`) and keep its
+  `<build>/asbuilt/REVIEW.md` current: what each finding is, real or the tool's reading, and what is fixed;
+- add the page to `ASBUILT_NIGHTLY` in `tools/test_all.py` with its accepted counts in `tools/asbuilt/budgets.json`
+  (`asbuilt.py ... --assert tools/asbuilt/budgets.json --accept`): the nightly fails when a door, floor, piece, reach,
+  unfurnished or sparse count rises;
+- a builder that draws walls round planned rooms cuts every planned door and counts them (`kits/interiors/API.md`, section 7:
+  `globalThis.KDOORCUT`, the verify harness's `doors-cut` assert);
+- the interior sets' records pass `kits/interiors/tests/test-asbuilt-records.js` (doors on outlines, every room reached,
+  floors claimed) and `test-furnish-floor.js` (pieces per room against `tools/asbuilt/furnish_targets.json`), both in `test_all`.
 
 We want new builds to reference core modules as much as possible rather than building bespoke systems for each build.
 

@@ -315,7 +315,7 @@ var KM_COUNTRY = (function () {
       }
       return false;
     };
-    const nearFixed = (x, z, minD) => (o.fixed || []).some(f => hypot(x - f.x, z - f.z) < Math.max(f.hx || 8, f.hz || 8) + minD);
+    const nearFixed = (x, z, minD) => (o.fixed || []).some(f => hypot(x - f.x, z - f.z) < Math.max((f.hx == null ? 8 : f.hx), (f.hz == null ? 8 : f.hz)) + minD);
     const nearFair = (x, z, minD) => fair_camps.some(fc => fc.site && hypot(x - fc.site.x, z - fc.site.z) < minD);
     const okFairGround = (x, z) =>
       !inPoly(o.zone, x, z) &&

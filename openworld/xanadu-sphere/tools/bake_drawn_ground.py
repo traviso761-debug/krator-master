@@ -1,6 +1,7 @@
 """THE DRAWN WORLD'S GROUND (X1-C steps 3 and 4: openworld/xanadu-sphere/handoffs/01-TERRAIN-WORLD.md, "Next step").
 
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py [--k=30]     bake -> godot/data/xanadu-drawn/ (git-ignored)
+    python openworld/xanadu-sphere/tools/bake_drawn_ground.py --k=20 --out=xanadu-drawn-k20    another scale, beside it
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py --check      the checks on the bake, each with its negative
     python openworld/xanadu-sphere/tools/bake_drawn_ground.py --terraces   only the terrace weights again, on the cached stages
 
@@ -2652,10 +2653,14 @@ def check():
 
 
 def main():
+    global OUT
     k = 30
     for a in sys.argv[1:]:
         if a.startswith('--k='):
             k = int(a.split('=')[1])
+        # another world beside the adopted one (a scale to compare: xanadu_open.gd --drawn-dir=res://data/<dir>/)
+        if a.startswith('--out='):
+            OUT = os.path.join(ROOT, 'godot', 'data', a.split('=', 1)[1])
     if '--check' in sys.argv:
         return check()
     if '--terraces' in sys.argv:

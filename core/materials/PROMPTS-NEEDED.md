@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 1 prompt** (+1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 9 prompts** (+1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -655,3 +655,78 @@ wired, and check it on a contact sheet first. No prompts.
 ```
 Botanical specimen illustration on a pure flat white background, square, 1024x1024. Front-on orthographic view of a single mature lacquer sumac tree (Toxicodendron vernicifluum) in full leaf, centered with clear white margin on all sides: slender grey-brown trunk with shallow horizontal tapping scores near the lower bark and dark amber-brown sap beads, spreading crown of pinnate compound leaves with glossy deep-green ovate leaflets and small hanging clusters of pale greenish-white drupes. Flat, even, shadowless lighting, no ground, no cast shadow, no perspective distortion, no text, no border, no watermark. Full colour.
 ```
+
+---
+
+## 96. The modular temples' halls (`kits/xanadu`, 2026-12-07)
+
+The halls of the modular temples (`kits/xanadu/PLAN-MODULAR-TEMPLES.md`; drawn on `kits/xanadu/dist/xanadu-temples.html`) take the kit's own tiles for the wall behind the throne (the mosaics, and the citadel's zellige, haft-rangi, pietra dura and gilt) and plain cloth for their carpets and seats. The owner asked for more tile kinds for that backing and offered new textures (2026-12-07). Seven surfaces are owed; until they come the halls draw the nearest kit material, and say so in the plan. Each entry names the gloss it should be wired with (`materials.json` roughness), since a glazed tile, a wool carpet and a lacquered column must not shine alike. **7 prompts.**
+
+`patterns/xanadu/temple-tile-prismatic` (the wall behind a throne and a nave's mural band, one sheet for all eight Orders: light and neutral so it tints to crimson, saffron, gold, green, turquoise, blue, violet and white; glazed, roughness about 0.3):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: glazed ceramic wall tiles in a Persian-Tibetan temple pattern: 20 cm square tiles laid in a grid with thin pale grout, each tile an eight-pointed star inside an eight-spoked wheel, small lotus buds in the corners where four tiles meet. Painted in two tones of one light neutral colour only: pale warm grey (#d8d4cc) ground with the motifs in a slightly darker grey (#a8a49c) and fine white outlines. Glossy glaze with very slight unevenness and pooling of glaze in the recesses, a few hairline craze lines. Keep colours neutral and even, so the texture can be tinted to any colour.
+```
+
+`patterns/xanadu/wave-mosaic` (the Order of the Azure Dream: its walls' skin outside and its backing inside; reference: a blue and white wave mosaic pavilion; matte tesserae, roughness about 0.6):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: stone and glass mosaic of small square tesserae about 1.5 cm across, laid in flowing parallel wave bands: broad undulating stripes alternating deep cobalt blue (#1f3f8a) and warm white (#f0ebe0), each band four to five tesserae wide, the waves running horizontally with a wavelength of about 60 cm. Thin pale grey grout between tesserae, slight variation in tone from tessera to tessera, a few chipped corners. Full colour.
+```
+
+`patterns/xanadu/column-diaper` (the wrap of a hall's great columns; tiles round a cylinder, so it must repeat cleanly in both directions; satin lacquer and gilt, roughness about 0.45):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: painted and gilded lacquer surface in a diaper pattern: a diagonal lattice of gold lines (#d4a030) forming lozenges about 18 cm across on a deep cinnabar red ground (#8a1f1a), a small four-petalled flower in gold and dark green at the centre of every lozenge and a tiny gold dot at every crossing. Hand-painted, slightly irregular line weight, fine crackle in the lacquer, gold a little worn on the high spots.
+```
+
+`cloth.rug.saf` (the nave's seats where the record chooses a carpet of row niches: one niche a singer; light and muted so it tints to an Order's colour; wool pile, roughness about 0.95):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: hand-knotted wool carpet with a repeating row of prayer niches seen from above: a field of pointed-arch niches side by side, each niche 70 cm wide and 110 cm long, outlined by a narrow border band of small rosettes, the niche's field plain with a single small lamp motif under the arch point. Dense short wool pile with visible knot rows and slight abrash banding. Colours muted and light: pale stone-beige field (#cfc6b4), borders in soft grey-blue (#8f9aa6) and ivory, so the carpet can be tinted.
+```
+
+`patterns/xanadu/damsel-mural` (the painted wall behind a throne, the `mural` backing; a panel, not a repeat: the left and right edges need not meet; matte mineral paint, roughness about 0.85):
+```
+Flat, front-on painted wall panel, portrait, 1536x2048, filling the frame edge to edge with no perspective and even shadowless lighting, as if scanned; no text, no border, no watermark. A temple mural in mineral pigments on plaster in a Tibetan-Persian style: a seated woman in flowing robes playing a hammered dulcimer on her lap, shown small in the lower centre inside a lotus-petal aureole, with a great eight-spoked golden wheel filling the upper half of the panel behind her, stylised clouds and a river winding down both sides, rows of small flowering trees along the bottom. Palette: deep lapis blue ground (#1e3f8a), cinnabar red, malachite green, ochre and gold leaf outlines, slightly faded with fine cracks in the plaster.
+```
+
+`glass.stained.prismatic` (the Iridescent Order's coloured windows and any temple's `glass` window part; a panel that repeats left to right; glossy, roughness about 0.1, drawn with transparency):
+```
+Flat, front-on stained glass panel, square, 2048x2048, filling the frame edge to edge with no perspective, lit evenly from behind; no text, no border, no watermark. The left edge must continue into the right edge. A geometric Persian window lattice (orsi) of small glass pieces held in thin dark lead cames: interlocking eight-pointed stars and hexagons about 12 cm across, the pieces in saturated crimson, saffron, gold, emerald green, turquoise, cobalt blue, violet and clear white in an even scatter, each piece slightly uneven in tone with small bubbles and streaks in the glass.
+```
+
+`patterns/xanadu/coffer-ceiling` (a hall's coffered ceiling between its beams; one coffer a tile; matte paint and gilt, roughness about 0.7):
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: painted timber ceiling coffer seen from directly below: one square recessed panel 110 cm across framed by a moulded dark red timber border with a thin gold fillet, the panel painted with a large lotus roundel in gold, turquoise and white on a deep blue ground (#1e3f8a), small cloud scrolls in the four corners. Hand-painted, slightly worn, fine cracks along the timber joints.
+```
+
+## 97. Black lacquer, the neutral lacquer set (Lizardmen, Xanadu, the Violet Storm; 2026-12-08)
+
+The library's only lacquers, `wood.lacquer` (#8a2f2a) and `wood.lacquer.crimson`, are red. Every other lacquer is drawn
+on their grain with the colour taken from a palette or a tint: the Lizardmen's black lacquer (#1c1817, LORE 6.20, kept
+apart from their oxblood #7a1e1c), Xanadu's and Qiblai's black, the Violet Storm's violet (#64387a), the Abyssal
+lacquer. Where a builder kept part of the red set's colour (the catalog's `lacquer` family at keep 0.25, the guild
+stations' `lacquer_violet` at keep 0.50), black read oxblood and violet magenta: both now keep none of it (2026-12-08),
+so the colour is right but the surface is the red set's grain, crazing and wear, greyed. A black set gives the real
+look: a near-black ground whose wear shows a red undercoat and bare wood, and which tints to violet or teal without a
+red cast. **1 prompt.**
+
+`wood.lacquer.black` (tintable; `record.tint: true`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a wooden panel finished in thick, hand-polished
+black lacquer (urushi), a deep neutral near-black (#1a1816) with no red or
+brown cast in the black itself; fine crazing in the lacquer, a few soft
+polishing swirls, and at a few worn edges and scuffs the black rubbed through
+to a thin dull oxblood undercoat (#5a1a16) and, at the deepest wear, pale
+bare wood. The wear covers less than a tenth of the surface. Keep colours
+natural but slightly muted and even, so the texture can be tinted to
+different palettes without looking stained.
+```
+
+When it is delivered: point the catalog's `lacquer` row (`kits/catalog/materials.json`), `kits/lizardmen`'s `lacq` and
+`f_lacquer`, and the station builders' black and violet lacquers (`godot/tools/build_xanadu_guild_stations.py`
+`lacquer_violet`, `godot/tools/build_rift_war_carts.py` `RiftCart_BlackLacquer`) at it, and delete this section.
+

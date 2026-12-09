@@ -21,16 +21,16 @@ var SOUTH_JOIN = (function () {
       throw new Error('SOUTH_JOIN: all 6 tune globals (EAST_RIFT, CATCH_TUNE, BOWL_TUNE, STALKER_TUNE, WR_TUNE, LZ_TUNE) must be loaded');
     }
 
-    const V1 = EAST_RIFT.valley(Px, Pl, { scale: o.scale || 200, lsScale: o.lsScale || 50 });
+    const V1 = EAST_RIFT.valley(Px, Pl, { scale: (o.scale == null ? 200 : o.scale), lsScale: (o.lsScale == null ? 50 : o.lsScale) });
     const V2 = CATCH_TUNE.join(V1, {});
     const V3 = BOWL_TUNE.join(V2, {});
     const V4 = STALKER_TUNE.join(V3, {});
     const V5 = WR_TUNE.join(V4, {
       slice: o.wrSlice || 'full',
-      cityScale: o.cityScale || 250,
-      townScale: o.townScale || 100,
-      villageScale: o.villageScale || 50,
-      bulkScale: o.bulkScale || 500
+      cityScale: (o.cityScale == null ? 250 : o.cityScale),
+      townScale: (o.townScale == null ? 100 : o.townScale),
+      villageScale: (o.villageScale == null ? 50 : o.villageScale),
+      bulkScale: (o.bulkScale == null ? 500 : o.bulkScale)
     });
 
     const L = LZ_TUNE.valley({

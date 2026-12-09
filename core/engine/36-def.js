@@ -64,3 +64,19 @@ let PLACE_DRY=0;
 const SV_LIFE=[];
 function svLife(rec,o){const s=Object.assign({id:rec.tid,kind:rec.kind,key:rec.key,faction:KIT.faction,subFaction:o.band||KIT.band,
  job:o.job||'mount',activity:o.activity||'REST',schedule:new Array(24).fill(o.activity||'REST'),at:[rec.x,rec.y,rec.z]},o.extra||{});SV_LIFE.push(s);return s;}
+function svFaunaSocket(species,x,y,z,ry,opts){
+ if(!CURREC)return null;
+ const p=new THREE.Vector3(x||0,y||0,z||0).applyMatrix4(CM);
+ const e=CM.elements,wry=Math.atan2(e[8],e[10])+(ry||0);
+ let top=CURREC;while(top&&top.parent)top=top.parent;
+ const sock=Object.assign({species,pos:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],ry:+wry.toFixed(4)},opts||{});
+ (top.faunaSockets||(top.faunaSockets=[])).push(sock);
+ return sock;}
+function svFloraSocket(kind,x,y,z,ry,opts){
+ if(!CURREC)return null;
+ const p=new THREE.Vector3(x||0,y||0,z||0).applyMatrix4(CM);
+ const e=CM.elements,wry=Math.atan2(e[8],e[10])+(ry||0);
+ let top=CURREC;while(top&&top.parent)top=top.parent;
+ const sock=Object.assign({kind:kind||'tree',pos:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],ry:+wry.toFixed(4)},opts||{});
+ (top.floraSockets||(top.floraSockets=[])).push(sock);
+ return sock;}

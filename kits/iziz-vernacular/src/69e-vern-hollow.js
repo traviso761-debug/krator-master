@@ -66,16 +66,20 @@ function vnFaceOf(x,y,z,ry){const C=VERN.cur;if(!C||!C.hollow)return null;
  VERN.def=function(D){const r=_def.apply(this,arguments),b=D.build;
   D.build=function(G,o){const C=VERN.cur,useHollow=!!(VERN.interiors&&C&&(o.scale||1)===1),item=useHollow?vnIxItem(D.key,o.v|0):null;
    if(useHollow){C.hollow=[];C.ixItem=item;}
-   const out=b.apply(this,arguments);if(C&&C.bands)vnBandsDraw(C);if(C&&C._stoops&&typeof vnStoopsDraw==='function')vnStoopsDraw(C);
-   if(useHollow&&C.hollow.length)vnHollowFlush(C);
-   if(item&&(C.hollow.length||(item.rooms&&item.rooms.length&&!(item.bodies&&item.bodies.length))))vnIxStructure(C,item);   // an item of explicit rooms only (an open-fronted hall the builder draws as walls) is planned without a hollow body
-   if(useHollow)C.hollow=null;
-   return out;};
+   try{
+    const out=b.apply(this,arguments);if(C&&C.bands)vnBandsDraw(C);if(C&&C._stoops&&typeof vnStoopsDraw==='function')vnStoopsDraw(C);
+    if(useHollow&&C.hollow.length)vnHollowFlush(C);
+    if(item&&(C.hollow.length||(item.rooms&&item.rooms.length&&!(item.bodies&&item.bodies.length))))vnIxStructure(C,item);
+    return out;
+   }catch(e){
+    if(useHollow&&C&&C.hollow&&C.hollow.length){C._unflushedHollow=C.hollow.length;vnHollowFlush(C);}
+    throw e;
+   }finally{if(useHollow&&C)C.hollow=null;}};
   return r;};
 })();
 // the four walls of every hollow body, cut round its openings; the long faces (+z, -z) run the full width, the ends butt in
 // (a body standing over another's storey, more than a metre above the lowest, gets no floor plate: the planned floor is its floor)
-function vnHollowFlush(C){if(!C.hollow.length)return;const y0=Math.min(...C.hollow.map(B=>B.y));for(const B of C.hollow){const t=B.t;if(B.y>y0+1)B.floor=false;
+function vnHollowFlush(C){if(!C.hollow.length)return;const y0=Math.min(...C.hollow.map(B=>B.y));for(const B of C.hollow){B._flushed=true;const t=B.t;if(B.y>y0+1)B.floor=false;
   for(let f=0;f<4;f++){const along=f<2,L=along?B.w:B.d-2*t,n=f===0?[0,1]:f===1?[0,-1]:f===2?[1,0]:[-1,0];
    // the face's frame: centre at the face, inset t/2; u runs along it as vnFaceOf measures (left to right seen from outside)
    const fr=along?B.d/2-t/2:B.w/2-t/2,cx=n[0]*fr,cz=n[1]*fr,ux=f===0?1:f===1?-1:0,uz=f===2?-1:f===3?1:0;

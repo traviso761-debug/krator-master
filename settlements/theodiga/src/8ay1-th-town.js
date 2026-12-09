@@ -67,7 +67,11 @@ function thTownDraw(gx,gz,ctx){const O={buildings:0,people:0,protos:0,meshes:0,t
   return H;};
  const proto=(key,v,drop)=>{const id=key+'#'+v+'@'+drop;if(id in PROTOS)return PROTOS[id];let L=null;
   try{const G=XAK.proto(key,v,{drop,footC:FOOT});
-   if(G){L={};for(const Y of LAYERS)L[Y.id]=isleFlatten(split(G,Y.id));O.protos++;}else O.errors.push('the kit could not build '+key+' #'+v);}
+   if(G){L={};for(const Y of LAYERS)L[Y.id]=isleFlatten(split(G,Y.id));O.protos++;
+    /* a scrap house's walls cut at its planned doors (src/8ay1b-th-town-doors.js): the plan is the one its rooms are made from */
+    if(/^xa_scrap_/.test(key)&&typeof TH_TOWN_DOORS!=='undefined'&&typeof TH_TOWN_ROOMS!=='undefined'&&typeof KratorInteriors!=='undefined'){
+     const P=TH_TOWN_ROOMS.plan(KratorInteriors,key,v);if(P)O.doorsCut=(O.doorsCut||0)+TH_TOWN_DOORS.cut(L,P);}}
+   else O.errors.push('the kit could not build '+key+' #'+v);}
   catch(e){O.errors.push(key+': '+e.message);}
   return (PROTOS[id]=L);};
  const corners=(r,w,d)=>{const c=Math.cos(r.ry),s=Math.sin(r.ry);return [[-1,-1],[1,-1],[1,1],[-1,1],[0,0]].map(([u,v])=>[r.x+u*w/2*c+v*d/2*s,r.z-u*w/2*s+v*d/2*c]);};

@@ -13,12 +13,12 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `src/00-head.html` | 1.2 | [web] | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
-| `src/26k-kit.js` | 7.1 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
+| `src/26k-kit.js` | 7.3 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `src/27v-pm-vstack.js` | 8.9 | [G shader] | 4 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | K1 uniform dedup, M2 specular AA, M3 POM, M4 base AO |
 | `src/27z-pm-matfix.js` | 2.4 | [draw] | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | library fallback keys, selenite translucency, feather sheen |
 | `src/34-pm-trades.js` | 12.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | PM_TRADES and pmRigMath pure functions |
 | `src/39-pm-furn.js` | 14.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 97 | 0 | 0 | 0 | 0 | 0 | 14 bespoke plateau painted_* furniture defs on KratorFurniture |
-| `src/40-pm-kit.js` | 27.0 | [draw] | 7 | 0 | 0 | 0 | 0 | 59 | 0 | 0 | 0 | 0 | 0 | alcove roomblocks, keyhole doors, Dogon ladders, malocas, hung ledges |
+| `src/40-pm-kit.js` | 27.4 | [draw] | 7 | 0 | 0 | 0 | 0 | 59 | 0 | 0 | 0 | 0 | 0 | alcove roomblocks, keyhole doors, Dogon ladders, malocas, hung ledges |
 | `src/41-pm-rarrk.js` | 11.8 | [draw] | 0 | 0 | 0 | 0 | 0 | 43 | 0 | 0 | 0 | 0 | 0 | Arnhem rarrk, X-ray beasts, Yanta-Rringka hands, Wandjina & Pukamani poles |
 | `src/50-pm-dwell.js` | 21.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 | poor, middle & rich residential matrix (36001-36010) |
 | `src/54-pm-sacred-def.js` | 18.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | warrior maloca, stone-circle kiva, Lorrkon ossuary, truce pavilion & cliff defence |

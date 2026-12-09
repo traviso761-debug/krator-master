@@ -328,7 +328,7 @@ defBuilding({key:'dv-byre-mountain',name:'Gomi-Dzagh Mountain Sheep, Goat & Cous
    front:[{x:0,w:1.45,h:2.2,door:true}],right:[{x:0,w:1.35,h:2.1,door:true,open:true,leaf:false}]
   });
   dvGableRoof(cx,cz,w0,d0,y0+h0,1.65,{mk:'slate'});
-  /* fenced stone-and-cypress livestock yard at +x with live KratorFauna animals! */
+  /* fenced stone-and-cypress livestock yard at +x with fauna sockets */
   dvNoCut(()=>svNoWalk(()=>{
    const fCol=P('cypress');
    box('earth',3.8,.006,.8,5.4,.05,6.4,P('earth'));
@@ -337,8 +337,8 @@ defBuilding({key:'dv-byre-mountain',name:'Gomi-Dzagh Mountain Sheep, Goat & Cous
    beam('cypress',[6.2,.95,-2.12],[6.2,.95,3.72],.07,fCol);
    beam('cypress',[1.48,.95,-2.2],[6.12,.95,-2.2],.07,fCol);
   }));
-  place('dvb-sheep',3.2,0,1.8,.4,{sub:'flume'});
-  place('dvb-goat',4.8,0,-.6,-1.1,{sub:'flume'});
+  svFaunaSocket('sheep',3.2,0,1.8,.4,{sub:'flume'});
+  svFaunaSocket('goat',4.8,0,-.6,-1.1,{sub:'flume'});
   dvFurn([
    ['dv_sluice_fleece_trough',cx,y0,cz-1.8,0],
    ['dv_shelves_provisions',cx-2.8,y0,cz+.8,PI/2],

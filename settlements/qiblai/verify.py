@@ -55,7 +55,7 @@ CITY_JS = r"""
  R.push({name:'oilfield-and-mission',ok:!!(OIL&&nO>50&&OIL.assets===nO&&!OIL.errors.length&&OIL.poles>=40&&OIL.lamps>=20),
   detail:!OIL?'window._qiblaiOil missing (targets/city/90v-qc-oilfield.js)':OIL.assets+' / '+nO+' buildings (the Geomancers yard, wells and village, the Yuni mission), '+OIL.instances+' instances; the power line '+OIL.poles+' poles, '+OIL.lamps+' lamps'+(OIL.errors.length?'; ERRORS '+OIL.errors.slice(0,4).join(' | '):'')});
  const FI=OIL&&OIL.buildInteriors?OIL.buildInteriors():null;
- R.push({name:'oilfield-interiors',ok:!!(FI&&FI.built>=30&&FI.rooms>=60&&FI.pieces>=300&&FI.fails.length<=8),
+ R.push({name:'oilfield-interiors',ok:!!(FI&&FI.built>=30&&FI.rooms>=50&&FI.pieces>=300&&FI.fails.length<=8),   /* 50: the mission has no Order chapter house (the owner, 2026-12-07) */
   detail:!FI?'buildInteriors missing (targets/city/90v-qc-oilfield.js)':FI.built+' interiors (kits/interiors sets locus and yuni-town, the mission school and bathhouse), '+FI.rooms+' rooms, '+FI.pieces+' pieces; '+FI.fails.length+' rooms short of a required piece (KNOWN_ISSUES.md)'});
  const LF=window._qiblaiLife,LK=LF?LF.kinds:{};
  R.push({name:'life',ok:!!(LF&&!LF.errors.length&&LF.people>=400&&LF.frames>0&&LF.wheels&&LF.banners>=8&&LK.pilgrim>=80&&LK.monk>=8*10&&LK.townsfolk>=200&&LK.market>=40&&LK.driver===2&&LF.camels===6),

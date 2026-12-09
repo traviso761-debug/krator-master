@@ -25,12 +25,20 @@
   <select id="src"><option value="">all sources</option></select>
   <button id="lodBtn">LOD: auto</button>
   <button id="goBtn">go to row</button>
+  <button id="modRandBtn" title="Roll a new batch seed for all modular Voth & Scrap Voth houses">Randomize seed</button>
+  <button id="modCopyBtn" title="Copy the inspected modular house seed or active batch seed">Copy seed</button>
+  <span class="n" id="modSeedLbl"></span>
 </div>
 
 <script src="../three.min.js"></script>
 <script src="../../../core/catalog/krator-furniture-core.js"></script>
 <script src="../../../core/catalog/krator-asset-engine.js"></script>
 <script src="lod.js"></script>
+<script src="../../../core/rand/08-core-rand.js"></script>
+<script src="../../../core/modhouse/10-core-modhouse.js"></script>
+<script src="../../../core/modhouse/20-modhouse-donors.js"></script>
+<script src="mod/voth-mod-record.js"></script>
+<script src="mod/voth-scrap-mod-record.js"></script>
 <script src="../../../kits/catalog/krator-master-buildings-voth.js"></script>
 <script src="registry/voth-city-captured.data.js"></script>
 <script src="registry/voth-city-captured.js"></script>
@@ -42,6 +50,8 @@
 <script src="registry/voth-civic.js"></script>
 <script src="registry/voth-military.js"></script>
 <script src="registry/voth-scrap.js"></script>   <!-- scrap Voth (PLAN-SCRAP.md): opt-in, not in the city build -->
+<script src="registry/voth-modular.js"></script>
+<script src="registry/voth-scrap-modular.js"></script>
 <!-- the library's detail maps for scrap Voth (materials.json -> tex/; KF_API.detailize, applied in layout.js) -->
 <script src="../../../core/catalog/krator-furniture-runtime.js"></script>
 <script src="tex/kf-tex.js"></script>

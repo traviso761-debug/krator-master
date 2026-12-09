@@ -12,6 +12,15 @@ var keymap: Dictionary = {}     # each letter's search-key form (JS's NFD strip,
 var for_culture: Dictionary = {}   # KNAMES.FOR_CULTURE (36-names-for.js): a kit's, faction's or actor's culture id -> a record id
 var for_people: Dictionary = {}    # KNAMES.FOR_PEOPLE: a peoples.json id -> a record id
 var mix: Dictionary = {}           # KNAMES.MIX: a mixed people's id -> [[record id, weight]]
+var _re_elide: RegEx = null
+var _re_nonaz: RegEx = null
+var _re_ws: RegEx = null
+var _re_quoted: RegEx = null
+var _re_plus: RegEx = null
+var _re_tok: RegEx = null
+var _re_op: RegEx = null
+var _mutate_keys_cache: Dictionary = {}
+var _typed_keys_cache: Dictionary = {}
 
 
 func _init(data: Dictionary) -> void:
@@ -20,6 +29,13 @@ func _init(data: Dictionary) -> void:
 	for_culture = data.get("forCulture", {})
 	for_people = data.get("forPeople", {})
 	mix = data.get("mix", {})
+	_re_elide = RegEx.create_from_string("(?i)[aeiouy]$")
+	_re_nonaz = RegEx.create_from_string("[^a-z ]+")
+	_re_ws = RegEx.create_from_string("\\s+")
+	_re_quoted = RegEx.create_from_string("'[^']*'|[^\\s']+")
+	_re_plus = RegEx.create_from_string("(.)\\+")
+	_re_tok = RegEx.create_from_string("(?:[+\\-]?'[^']*'|\\S+)")
+	_re_op = RegEx.create_from_string("^(.*?):([a-z]+)$")
 
 
 # KNAMES.forCulture's twin: a record's own id, then the culture table, then the people table; `yuni-court` falls back to `yuni`.
@@ -79,8 +95,14 @@ static func _cap(w: String) -> String:
 
 func _mutate(w: String, rec: Dictionary) -> String:
 	var t: Dictionary = rec.get("mutate", {})
-	var keys: Array = t.keys()
-	keys.sort_custom(func(a, b): return a.length() > b.length())
+	if t.is_empty():
+		return w
+	var rid: int = id_hash(str(t.keys()))
+	var keys: Array = _mutate_keys_cache.get(rid, [])
+	if keys.is_empty():
+		keys = t.keys()
+		keys.sort_custom(func(a, b): return a.length() > b.length())
+		_mutate_keys_cache[rid] = keys
 	var lw := w.to_lower()
 	for k in keys:
 		if k == "V":
@@ -98,8 +120,7 @@ func _op(op: String, w: String, rec: Dictionary) -> String:
 		"lower": return w.to_lower()
 		"mutate": return _mutate(w, rec)
 		"elide":
-			var re := RegEx.create_from_string("(?i)[aeiouy]$")
-			return re.sub(w, "")
+			return _re_elide.sub(w, "")
 		"def":
 			if w == "" or "aeiouyëAEIOUYË".contains(w.substr(w.length() - 1)):
 				return w
@@ -126,8 +147,12 @@ func typed(w: String, rec: Dictionary) -> String:
 	if not rec.has("typed"):
 		return w
 	var t: Dictionary = rec["typed"]
-	var keys: Array = t.keys()
-	keys.sort_custom(func(a, b): return a.length() > b.length())
+	var tid := id_hash(str(t.keys()))
+	var keys: Array = _typed_keys_cache.get(tid, [])
+	if keys.is_empty():
+		keys = t.keys()
+		keys.sort_custom(func(a, b): return a.length() > b.length())
+		_typed_keys_cache[tid] = keys
 	var out := ""
 	var i := 0
 	while i < w.length():
@@ -157,10 +182,8 @@ func key(w: String) -> String:
 		if "ʻʼ'’-".contains(c):
 			continue
 		s += keymap[c] if keymap.has(c) else c.to_lower()
-	var re := RegEx.create_from_string("[^a-z ]+")
-	s = re.sub(s, " ", true)
-	var sp := RegEx.create_from_string("\\s+")
-	return sp.sub(s, " ", true).strip_edges()
+	s = _re_nonaz.sub(s, " ", true)
+	return _re_ws.sub(s, " ", true).strip_edges()
 
 
 func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Dictionary:
@@ -218,25 +241,21 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 			k += 1
 		used[_ukey(e[0])] = true
 		return e
-	var quoted := RegEx.create_from_string("'[^']*'|[^\\s']+")
-	var plus := RegEx.create_from_string("(.)\\+")
 	var src := ""
 	var last := 0
 	var p_str: String = pat["p"]
-	for m in quoted.search_all(p_str):
+	for m in _re_quoted.search_all(p_str):
 		src += p_str.substr(last, m.get_start() - last)
 		var t := m.get_string()
-		src += t if t.begins_with("'") else plus.sub(t, "$1 +", true)
+		src += t if t.begins_with("'") else _re_plus.sub(t, "$1 +", true)
 		last = m.get_end()
 	src += p_str.substr(last)
-	var tok_re := RegEx.create_from_string("(?:[+\\-]?'[^']*'|\\S+)")
-	var op_re := RegEx.create_from_string("^(.*?):([a-z]+)$")
 	var out := ""
 	var tout := ""
 	var kin: Dictionary = opt.get("kin", {})
 	var rkin: Dictionary = rec.get("kin", {})
 	var sexed: Array = rec.get("sexed", [])
-	for m in tok_re.search_all(src):
+	for m in _re_tok.search_all(src):
 		var tok := m.get_string()
 		var glue := " "
 		if tok.begins_with("+"):
@@ -250,7 +269,7 @@ func person(culture: String, world: int, id: String, opt: Dictionary = {}) -> Di
 			allit = true
 			tok = tok.substr(1)
 		var op := ""
-		var om := op_re.search(tok)
+		var om := _re_op.search(tok)
 		if om and not tok.begins_with("'"):
 			tok = om.get_string(1)
 			op = om.get_string(2)

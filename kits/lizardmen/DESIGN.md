@@ -291,7 +291,9 @@ tables. What there is:
 
 - **Visual references:** delivered 2026-10-16 (section 9). The ornament is clean Shang-bronze on the built things and
   organic whorl on the carved things (2.3a).
-- **The tent family** (section 9): hide tents over bone for the camp of the mustering ground; not in the kit yet.
+- **The tent family** (section 9): built. `src/57-lc-camp.js` (prefix `lc`) draws four tents for the camp of the
+  mustering ground (the hide tent, the pole-and-shield tent, the Interpreters' tent, the great sail tent); two are pitched
+  on the mustering ground (`56-lz-military.js`, `lz-muster`). Their interiors are in `kits/interiors/sets/lizardmen.js`.
 - **Texture sheets:** a leiwen block sheet, a glyph band and the spiral eye as pattern sheets would replace the geometry
   of `40-lz-kit.js` at a distance; the prompts go in `core/materials/PLAN.md` when the owner wants them.
 - **The caste roles** in section 3 are proposed, not confirmed.

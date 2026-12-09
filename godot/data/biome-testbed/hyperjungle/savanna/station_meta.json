@@ -1,0 +1,55 @@
+{
+  "biome": "hyperjungle",
+  "station": "savanna",
+  "page": "biomes/hyperjungle/dist/hyperjungle-savanna.html",
+  "box": [
+    104,
+    -784,
+    584,
+    -304
+  ],
+  "hero_view": {
+    "name": "The savanna edge",
+    "pos": [
+      556,
+      20.6,
+      -700
+    ],
+    "target": [
+      -900,
+      70,
+      -300
+    ],
+    "agl": 11.32,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The savanna edge",
+      "pos": [
+        556,
+        20.6,
+        -700
+      ],
+      "target": [
+        -900,
+        70,
+        -300
+      ],
+      "agl": 11.32,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 47765,
+    "buckets": 4,
+    "triangles": 10450,
+    "materials": 60,
+    "textures": 42,
+    "records": 28,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-06"
+}

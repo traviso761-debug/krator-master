@@ -13,7 +13,7 @@ description: >-
 
 This skill distills the hybrid workflow and failure catalog from porting all 75 Krator building kits, universal `core/water` fountains, the 10 vehicle/object collections, and the Godot-native **Skywatch** settlement (`godot/skywatch/`).
 
-Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugging geometry, roof helpers, UVs, colliders, or sky shaders — every recurring trap and its exact formula is documented there.
+Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugging geometry, roof helpers, UVs, colliders, or sky shaders — every recurring trap and its exact formula is documented there. When sealing JS kits to `.glb`, debugging missing walls/doors/PBR maps, or wiring modular showcases, also read [references/modular-kits-and-sealing.md](./references/modular-kits-and-sealing.md).
 
 ## 1. Choosing the Right Architecture
 

@@ -1,32 +1,47 @@
-// ================================================================= THE SHOWCASE: a row per kind, low to high grade (front +z toward the camera)
+// ================================================================= THE SHOWCASE: a row per kind, all grades + natural geological sources ([G data])
+// Each row displays low, medium and high grade of the primary deposit (v=0), followed by high-grade examples of each
+// alternative natural geological source (v=1, v=2) from RES_SOURCES (42t-res-sources.js), with clean file-safe view names.
 const TITLE=KIT.title;
+function resRowKeys(kind,label){
+ const srcs=typeof RES_SOURCES!=='undefined'&&RES_SOURCES[kind]?RES_SOURCES[kind]:[{name:'Natural outcrop'}];
+ const keys=[
+  {key:'node-'+kind+'-low',o:{v:0,name:label+', low grade ('+srcs[0].name+')'}},
+  {key:'node-'+kind+'-medium',o:{v:0,name:label+', medium grade ('+srcs[0].name+')'}},
+  {key:'node-'+kind+'-high',o:{v:0,name:label+', high grade ('+srcs[0].name+')'}}
+ ];
+ for(let v=1;v<srcs.length;v++){
+  keys.push({key:'node-'+kind+'-high',o:{v:v,name:label+', high grade ('+srcs[v].name+')'}});
+ }
+ return keys;
+}
 const FAMILIES=[
- {name:'Iron ore',keys:['node-iron-low','node-iron-medium','node-iron-high']},
- {name:'Copper ore',keys:['node-copper-low','node-copper-medium','node-copper-high']},
- {name:'Gold ore',keys:['node-gold-low','node-gold-medium','node-gold-high']},
- {name:'Tin ore',keys:['node-tin-low','node-tin-medium','node-tin-high']},
- {name:'Silver ore',keys:['node-silver-low','node-silver-medium','node-silver-high']},
- {name:'Rare earth',keys:['node-rare-earth-low','node-rare-earth-medium','node-rare-earth-high']},
- {name:'Coal',keys:['node-coal-low','node-coal-medium','node-coal-high']},
- {name:'Sulfur',keys:['node-sulfur-low','node-sulfur-medium','node-sulfur-high']},
- {name:'Saltpeter',keys:['node-saltpeter-low','node-saltpeter-medium','node-saltpeter-high']},
- {name:'Potash (the Catch)',keys:['node-potash-low','node-potash-medium','node-potash-high']},
- {name:'Alkali salts (the Catch)',keys:['node-alkali-low','node-alkali-medium','node-alkali-high']},
- {name:'Oil (a derrick works it)',keys:['node-oil-low','node-oil-medium','node-oil-high']}
-];
-/* the geology bake's evaporite rings (2026-10-26): gypsum at a closed basin's rim, rock salt inside it */
-FAMILIES.push({name:'Gypsum (a salt basin rim)',keys:['node-gypsum-low','node-gypsum-medium','node-gypsum-high']},
- {name:'Rock salt (halite)',keys:['node-halite-low','node-halite-medium','node-halite-high']});
-/* the new rocks' kinds (2026-11-03, REBAKE-PLAN.md R3) */
-FAMILIES.push({name:'Nickel ore (the melt sheet\'s margin)',keys:['node-nickel-low','node-nickel-medium','node-nickel-high']},
- {name:'Marble (a quarry)',keys:['node-marble-low','node-marble-medium','node-marble-high']});
-/* zinc (2026-11-12, biomes/galvanic) */
-FAMILIES.push({name:'Zinc ore (sphalerite)',keys:['node-zinc-low','node-zinc-medium','node-zinc-high']});
-/* the gems (2026-11-16: the Coyote Men's exports) */
-FAMILIES.push({name:'Emerald (pegmatite and Muzo shale)',keys:['node-emerald-low','node-emerald-medium','node-emerald-high']},
- {name:'Turquoise (copper weathered dry)',keys:['node-turquoise-low','node-turquoise-medium','node-turquoise-high']});
-/* the mined goods of Gemini's trade model (2026-11-16, 42s and 44s-44u) */
-for(const [k,n] of [['lodestone','Lodestone (magnetite)'],['peat','Peat (a bog cut)'],['silica','Quartz sand (a sand pit)'],
- ['quartz','Rock crystal (a quartz reef)'],['alabaster','Alabaster (a quarry)'],['bitumen','Bitumen (a pitch lake)'],['opal','Opal (boulder opal)'],
- ['diamond','Diamond and garnet (a paleoplacer)'],['jade','Jade (a serpentinite contact)'],['amber','Amber (the blue earth)']])
- FAMILIES.push({name:n,keys:['low','medium','high'].map(g=>'node-'+k+'-'+g)});
+ ['iron','Iron ore','Iron ore (gossan lode, banded iron, bog-laterite)'],
+ ['copper','Copper ore','Copper ore (malachite porphyry, native basalt, sulfide vent)'],
+ ['gold','Gold ore','Gold ore (quartz reef, river placer, hot-spring sinter)'],
+ ['tin','Tin ore','Tin ore (greisen granite, stream placer, pegmatite shoad)'],
+ ['silver','Silver ore','Silver ore (galena lode, wire gossan, rhodochrosite reef)'],
+ ['rare-earth','Rare earth','Rare earth (monazite pegmatite, carbonatite, ferromanganese)'],
+ ['coal','Coal seam','Coal (bituminous bluff, anthracite hogback, petrified lignite)'],
+ ['sulfur','Sulfur','Sulfur (fumarole solfatara, acid brimstone pool, cap-rock dome)'],
+ ['saltpeter','Saltpeter','Saltpeter (caliche hardpan, nitre overhang, badland bloom)'],
+ ['potash','Potash','Potash (sylvite salt polygons, bittern diapir spring)'],
+ ['alkali','Alkali salts','Alkali salts (trona teepee crust, borate tufa mounds)'],
+ ['oil','Oil seep','Oil (asphaltic crude seep, mud-volcano gryphons, tar-sand bluff)'],
+ ['gypsum','Gypsum','Gypsum (bedded basin ledges, selenite and desert-rose pocket)'],
+ ['halite','Rock salt','Rock salt (pressure-ridge polygons, salt-dome karst spires)'],
+ ['nickel','Nickel ore','Nickel ore (norite pentlandite, garnierite laterite, komatiite)'],
+ ['marble','Marble','Marble (white karst bluff, skarn-contact marble, black calcite)'],
+ ['zinc','Zinc ore','Zinc ore (blackjack sphalerite, smithsonite karst, sulfide mound)'],
+ ['emerald','Emerald','Emerald (Muzo black shale vein, pegmatite contact pocket)'],
+ ['turquoise','Turquoise','Turquoise (spiderweb porphyry, desert-varnished ironstone)'],
+ ['lodestone','Lodestone','Lodestone (fulgurite magnetite tors, black-sand ridge)'],
+ ['peat','Peat bog','Peat (blanket-bog sphagnum hag, sedge-fen peat terrace)'],
+ ['silica','Quartz sand','Quartz sand (white blowout dune, tepui grus, blast trinitite)'],
+ ['quartz','Rock crystal','Rock crystal (milky druzy reef, smoky pegmatite, basalt amethyst)'],
+ ['alabaster','Alabaster','Alabaster (karstic alabaster domes, banded onyx flowstone)'],
+ ['bitumen','Pitch lake','Bitumen (ropy pitch-lake sheet, gilsonite fault-dyke)'],
+ ['opal','Opal','Opal (boulder ironstone contact, opaline sinter, fossil ammolite)'],
+ ['diamond','Diamond gravel','Diamond (tepui paleoplacer, kimberlite pipe, pothole trap)'],
+ ['jade','Jade','Jade (alluvial pounamu boulders, serpentinite contact lens)'],
+ ['amber','Amber','Amber (glauconitic blue-earth clifflet, swamp-wood resin bank)']
+].map(([k,lbl,rowName])=>({name:rowName,keys:resRowKeys(k,lbl)}));

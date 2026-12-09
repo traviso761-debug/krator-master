@@ -16,10 +16,12 @@ extends SceneTree
 ##     page's own colour is off it);
 ##   - the region's Ālph stops in the block, runs again below it;
 ##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
-##     short of them)
+##     short of them);
+##   - the clergy's levels (xanadu/xa_theodiga.gd) mounted with it at scale 1, under the Dome's deck and over the cut ground
 
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
 
 var scene: Node3D = null
 var fails := 0
@@ -42,6 +44,8 @@ func _initialize() -> void:
 
 func _process(_dt: float) -> bool:
 	frame += 1
+	if _tm != null:
+		return _town_poll()
 	if frame != 12:
 		return false
 	var region: RefCounted = scene.get("region")
@@ -132,7 +136,13 @@ func _process(_dt: float) -> bool:
 			for ul in range(int(XaRegion.DAM_UI) - 16, int(XaRegion.DAM_UI) + 200, 4):
 				var pa := c + n * (sgl * ul) + d * wl
 				var pb2 := c + n * (sgl * (ul + 8)) + d * wl
-				stl = maxf(stl, absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa.x, pa.y))) / 8.0)
+				var st8 := absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa.x, pa.y))) / 8.0
+				if st8 > 5.0 and OS.get_cmdline_user_args().has("--where"):
+					region.set("dam", {})
+					var r8 := absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa.x, pa.y))) / 8.0
+					region.set("dam", keep)
+					print("    steep wall: w %+d u %d  %.1f m/m (raw %.1f)" % [int(wl), int(sgl * ul), st8, r8])
+				stl = maxf(stl, st8)
 			if wl == 0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1):
 				steep_at = maxf(steep_at, stl)
 			else:
@@ -198,11 +208,13 @@ func _process(_dt: float) -> bool:
 				if not changed_w and not changed_u:
 					continue
 				ns += 1
-				if changed_w and absf(gw - ga) > 30.0:
+				# (a step the drawn ground already has, which the cut leaves or softens, is not the cut's: the drawn V's own sides
+				# run over 3 m/m in places past DAM_OPEN's 600 m)
+				if changed_w and absf(gw - ga) > 30.0 and absf(gw - ga) > absf(rw - ra) + 1.0:
 					steep_w += 1
 					if OS.get_cmdline_user_args().has("--where"):
 						print("    steep along: s %+d u %d  %.1f m (raw %.1f)" % [int(se * sk), uk, gw - ga, rw - ra])
-				if changed_u and sk >= int(XaRegion.DAM_LEAN) and absf(gb - ga) > 30.0:
+				if changed_u and sk >= int(XaRegion.DAM_LEAN) and absf(gb - ga) > 30.0 and absf(gb - ga) > absf(rb - ra) + 1.0:
 					steep += 1
 					if OS.get_cmdline_user_args().has("--where"):
 						print("    steep across: s %+d u %d  %.1f m (raw %.1f)" % [int(se * sk), uk, gb - ga, rb - ra])
@@ -356,6 +368,125 @@ func _process(_dt: float) -> bool:
 		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
 	var page_col := Vector3(0.018, 0.058, 0.05)
 	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
+	# ---------------------------------------------------------------- the clergy's levels (xanadu/xa_theodiga.gd, 2026-12-08)
+	# mounted with the ruin at the world's scale: the dam's frame at scale 1 (full-size storeys in the 0.7 shell), every unit and
+	# piece drawn; their tops under the Dome's deck (foot + 420 x 0.7); their floors over the ground where the canyon is cut
+	# (|u| under the floor's edge): the levels stand in the dam, not in the rock or over it (negatives: the levels at the page's
+	# scale stand over the crest; dropped to the foot they are under the ground)
+	var holder := W.get_meta("dam_levels", null) as Node3D
+	var RS: Dictionary = W.get_meta("dam_rooms", {})
+	ok("the clergy's levels are mounted with the ruin (its place and turn, scale 1), every unit and piece drawn",
+		holder != null and holder.position.distance_to(W.position) < 0.01 and absf(holder.rotation.y - W.rotation.y) < 1e-5
+		and holder.scale.is_equal_approx(Vector3.ONE) and int(RS.get("units", 0)) == 70 and int(RS.get("pieces", 0)) > 6000
+		and (RS.get("missing", ["?"]) as Array).is_empty(), str(RS).substr(0, 220))
+	if holder != null:
+		var AJ: Dictionary = XaTheodiga.load_data()
+		var Fr: Dictionary = AJ.get("frame", {})
+		# the Dome's deck (420 m on the page, theodiga_blueprint.py): the crest's blocks stand on the 400 m crest under it
+		var crest := holder.position.y + 420.0 * float(Fr.get("s", 0.7))
+		# the crest's blocks, the gallery, the fin heads (the Dome's pavilions stand on its deck)
+		var top := -INF
+		for b_v: Variant in (AJ.get("buildings", []) as Array):
+			if str(b_v["area"]) == "dome":
+				continue
+			for s_v: Variant in (b_v["storeys"] as Array):
+				top = maxf(top, float(s_v["y"]) + float(s_v["h"]))
+		ok("the levels in the dam's body (all but the Dome's pavilions) stand under the Dome's deck", holder.position.y + top <= crest + 0.5, "top %.1f, crest %.1f" % [holder.position.y + top, crest])
+		ok("  negative: at the page's scale (the plan not scaled) they would stand over it", holder.position.y + top / 0.7 > crest + 0.5,
+			"%.1f" % (holder.position.y + top / 0.7))
+		var lv_under := 0
+		var lv_under_neg := 0
+		var n_s := 0
+		for b_v: Variant in (AJ.get("buildings", []) as Array):
+			for s_v: Variant in ((b_v as Dictionary)["storeys"] as Array):
+				for q_v: Variant in (s_v["outline"] as Array).slice(0, 4):
+					var lp := Vector3(float(q_v[0]), float(s_v["y"]), float(q_v[1]))
+					var gp := groot.global_transform.affine_inverse() * holder.global_transform * lp
+					var qu: Vector2 = region.call("dam_uw", gp.x, gp.z)
+					if absf(qu.x) > XaRegion.DAM_UI - 5.0:
+						continue
+					var gh := float(region.call("height_at", gp.x, gp.z))
+					n_s += 1
+					if gp.y < gh - 0.5:
+						lv_under += 1
+					if gp.y - 290.0 < gh - 0.5:
+						lv_under_neg += 1
+		ok("the levels' floors stand over the cut ground (inside the floor's edge)", n_s > 200 and lv_under == 0, "%d of %d under" % [lv_under, n_s])
+		ok("  negative: dropped 290 m (past the foot) they are under it", lv_under_neg > n_s / 4, "%d of %d" % [lv_under_neg, n_s])
+	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
+	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
+	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it
+	var M: RefCounted = W.get_meta("town_mount", null)
+	ok("the town's mount is set up in the dam frame, with the table's radii", M != null and float(M.get("mount_r")) >= 2000.0
+		and float(M.get("drop_r")) > float(M.get("mount_r")), "" if M == null else "mount_r %.0f, drop_r %.0f" % [M.get("mount_r"), M.get("drop_r")])
+	if M != null:
+		var TG = (load("res://xanadu/xa_theodiga_town.gd") as GDScript).new()
+		ok("the town's records and ground load", TG.load_data())
+		var th: Node3D = M.get("holder")
+		var gerr := 0.0
+		var gerr_neg := 0.0
+		var ng := 0
+		for L_v: Variant in (TG.laid["lots"] as Array):
+			var L: Dictionary = L_v
+			var lp := Vector3(float(L["x"]), float(TG.ground.height_at(float(L["x"]), float(L["z"]))), float(L["z"]))
+			var gp := groot.global_transform.affine_inverse() * th.global_transform * lp
+			var gh := float(region.call("height_at", gp.x, gp.z))
+			gerr = maxf(gerr, absf(gp.y - gh))
+			var gp2 := groot.global_transform.affine_inverse() * th.global_transform * (lp + Vector3(25.0, 0.0, 0.0))
+			gerr_neg = maxf(gerr_neg, absf(gp.y - float(region.call("height_at", gp2.x, gp2.z))))
+			ng += 1
+		ok("the town's ground is the drawn ground under every lot (within 0.5 m)", ng == 405 and gerr < 0.5, "%d lots, worst %.2f m" % [ng, gerr])
+		ok("  negative: read 25 m off, it is not", gerr_neg > 2.0, "%.1f m" % gerr_neg)
+		var tc: Vector3 = M.get("centre")
+		# the camera starts at the dam (inside mount_r): a build may be under way; the frames run on while it is dropped (the
+		# worker's loads need the main thread: a test that holds it waiting deadlocks), then _town_poll checks the radii
+		_tm = M
+		M.set("auto", false)
+		_tfar = th.global_transform * (tc + Vector3(float(M.get("mount_r")) + 500.0, 0.0, 0.0))
+		_tnear = th.global_transform * (tc + Vector3(0.0, 40.0, 0.0))
+		_tgone = th.global_transform * (tc + Vector3(float(M.get("drop_r")) + 500.0, 0.0, 0.0))
+		_tt0 = Time.get_ticks_msec()
+		return false
+	print("%d passed, %d failed" % [passes, fails])
+	quit(0 if fails == 0 else 1)
+	return true
+
+
+var _tm: RefCounted = null
+var _tnear := Vector3.ZERO
+var _tgone := Vector3.ZERO
+var _tfar := Vector3.ZERO
+var _tphase := 0
+var _tdrops0 := 0
+var _tt0 := 0
+var _tstarted := false
+
+
+func _town_poll() -> bool:
+	if _tphase == 0:
+		# drop whatever the camera's approach built
+		_tm.call("update", _tgone)
+		if (int(_tm.get("_task")) >= 0 or _tm.get("node") != null) and Time.get_ticks_msec() - _tt0 < 600000:
+			return false
+		_tdrops0 = int((_tm.get("stats") as Dictionary)["dropped"])
+		_tm.call("update", _tfar)
+		ok("past mount_r the town is not built", _tm.get("node") == null and int(_tm.get("_task")) < 0)
+		_tt0 = Time.get_ticks_msec()
+		_tm.call("update", _tnear)
+		_tstarted = int(_tm.get("_task")) >= 0
+		_tphase = 1
+		return false
+	_tm.call("update", _tnear)
+	var tn: Node3D = _tm.get("node")
+	if tn == null and int((_tm.get("stats") as Dictionary).get("failed", 0)) == 0 and Time.get_ticks_msec() - _tt0 < 600000:
+		return false
+	var ts: Dictionary = (_tm.get("stats") as Dictionary).get("town", {})
+	var th: Node3D = _tm.get("holder")
+	ok("within mount_r it is built on a worker and added whole: every lot from its kit, its colliders and streets", _tstarted and tn != null
+		and tn.is_inside_tree() and tn.get_parent() == th and int(ts.get("kit_lots", 0)) == 405 and int(ts.get("colliders", 0)) >= 405,
+		"%d ms, failed %d, %s" % [Time.get_ticks_msec() - _tt0, int((_tm.get("stats") as Dictionary).get("failed", 0)), str(ts).substr(0, 200)])
+	_tm.call("update", _tgone)
+	ok("  negative: past drop_r it is dropped", _tm.get("node") == null and int((_tm.get("stats") as Dictionary)["dropped"]) == _tdrops0 + 1)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

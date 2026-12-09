@@ -35,7 +35,6 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `41-dv-roof.js` | 10 |  |
 | `42-dv-flume.js` | 12 |  |
 | `54-dv-aul.js` | 13 |  |
-| `55-sa-beasts.js` | 3 |  |
 | `56-dv-civic.js` | 25 |  |
 | `56b-dv-wonders.js` | 13 |  |
 | `58-dv-flumeworks.js` | 19 |  |

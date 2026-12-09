@@ -44,16 +44,56 @@ ENGINE = sheetbuild.YUNI_ENGINE            # the engine's files, read in place f
 # every numbered fragment of each, read in place: KRAND (core/tags' uid is its hash), KTAGS, KMAT and TEX (the material
 # records and the library loader), KDOOR / KGLASS / KDOORHOST (the doors and the glass)
 CORE_MODULES = ['rand', 'tags', 'materials/record', 'door']
-WALK_FILES = {'20-core-walk.js': os.path.join(ROOT, 'core', 'walk', '20-core-walk.js')}   # KWALK: the ground, the footprints, the doors
+WALK_FILES = {'10-core-modhouse.js': os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'),
+              '11-modhouse-seed.js': os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js'),
+              '96m-modhouse-host.js': os.path.join(ROOT, 'core', 'modhouse', 'host', '96m-modhouse-host.js'),
+              '20-core-walk.js': os.path.join(ROOT, 'core', 'walk', '20-core-walk.js')}   # KMODHOUSE + KWALK
 CONFIG = {'YS_KIT': 'yuni', 'YS_SUBKIT': None, 'YS_BUILD': 'yuni-kit', 'YS_GROUND_COL': '#b9a27a', 'YS_LIM': 210,
-          'YS_FAM_ORDER': ['civic', 'rich', 'park', 'mid', 'trade', 'poor', 'prop'],
-          'YS_FAM_NAME': {'civic': 'Civic & neo-African', 'rich': 'Wealthy compounds', 'park': 'Park pieces (Guell)',
+          'YS_FAM_ORDER': ['mod', 'civic', 'rich', 'park', 'mid', 'trade', 'poor', 'prop'],
+          'YS_FAM_NAME': {'mod': 'Modular Yuni houses', 'civic': 'Civic & neo-African', 'rich': 'Wealthy compounds', 'park': 'Park pieces (Guell)',
                           'mid': 'Middle-class houses', 'trade': 'Shops, taverns, workshops, caravanserai',
                           'poor': 'Poor quarters: mud & thatch', 'prop': 'Street furniture', 'furn': "The Order's furniture (FURN)"}}
 HEAD = {'__TITLE__': 'Yuni Building Kit', '__LOADING__': 'Laying out the Yuni kit…', '__TARGET__': 'sheet',
         '__HINT__': "The Yuni kit (kits/yuni) on Yuni's engine, on core/host: I hovers the inspector, a click inspects, "
                     'P marks, F walks, E opens a door within reach. The blue tab on a footprint marks its FRONT.'}
 
+# THE ORDER'S CHAPTERHOUSES (core/hall/PLAN-CHAPTERHOUSES.md, C3; 2026-12-07): python3 build.py --chapters writes dist/yuni-chapters.html,
+# the chapter at Yuni (HM-08) and the priory at Ostrukh (HM-07), core/hall's record drawn through the engine's frame F (extra/59w, the
+# adapter; extra/59x, Yuni's dress and the assets), the cuts' Order pieces from the catalog (oidong) by the halls' furnishing pass,
+# read in place (kits/iziz-vernacular/extra/94h). Only these assets are laid out: the kit's own are not on this page.
+HALL_DIR = os.path.join(ROOT, 'core', 'hall')
+HALL_FILES = {n: os.path.join(HALL_DIR, f) for n, f in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'),
+              ('13-core-hall-layout.js', '30-core-hall-layout.js'), ('14-core-hall-spec.js', '40-core-hall-spec.js'),
+              ('15-core-hall-chapter.js', '60-core-hall-chapter.js'), ('16-core-hall-chapter-plan.js', '70-core-hall-chapter-plan.js'),
+              ('17-core-hall-chapter-draw.js', '80-core-hall-chapter-draw.js'))}
+CHAPTER_FILES = {f: os.path.join(HERE, 'extra', f) for f in ('59w-yu-chapter-adapter.js', '59x-yu-chapters.js')}
+CHAPTER_FILES['94h-vnh-hall-furnish.js'] = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '94h-vnh-hall-furnish.js')
+CHAPTER_CONFIG = dict(CONFIG, YS_BUILD='yuni-chapters', YS_LIM=120, YS_FAM_ORDER=['chapter'], YS_FAM_NAME={'chapter': "The Order's chapterhouses", 'furn': "The Order's furniture (FURN)"})
+CHAPTER_HEAD = dict(HEAD, **{'__TITLE__': "Yuni — the Order's Chapterhouses", '__LOADING__': 'Laying out the chapterhouses…'})
+
+
+def chapter_bundles():
+    """65z-furniture-bundle.js: the catalog with the Order's culture (oidong), for the cuts' pieces."""
+    def gen():
+        sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+        import furniture_bundle
+        return furniture_bundle.bundle(['oidong', 'generic'])
+    return {'65z-furniture-bundle.js': gen}
+
+
+if __name__ == '__main__' and '--chapters' in sys.argv:
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    sheetbuild.build(HERE, 'yuni-chapters', CHAPTER_CONFIG, CHAPTER_HEAD, TOWN, ENGINE, CHAPTER_FILES, CORE_MODULES,
+                     core_files=dict(WALK_FILES, **HALL_FILES), pack_key='yuni', bundles=chapter_bundles(), shell_extra=['30-ys-world.js'])
+    if os.path.isfile(mf):   # the kit's sheet keeps build-manifest.json; this page's is build-manifest-chapters.json
+        with open(os.path.join(HERE, 'build-manifest-chapters.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
+
 if __name__ == '__main__':
-    sheetbuild.build(HERE, 'yuni', CONFIG, HEAD, TOWN, ENGINE, yunikit.paths(), CORE_MODULES, core_files=WALK_FILES,
+    sheetbuild.build(HERE, 'yuni', CONFIG, HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FILES + yunikit.MOD), CORE_MODULES, core_files=WALK_FILES,
                      pack_key='yuni', shell_extra=['30-ys-world.js'])

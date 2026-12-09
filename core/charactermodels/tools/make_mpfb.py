@@ -1774,6 +1774,9 @@ def main():
         kit.update(giant.kit_extra())
     write_kit(os.path.join(data, 'kit.json'), kit)
     print(name, 'height %.2f m' % (c.jpos[c.J['HeadTop_End']][1] if 'HeadTop_End' in c.J else -1), len(items), 'items')
+    # Hub 01's worker robot (tools/robot.py): a frame on the skeleton, sized from the new base; its pieces and entries
+    import robot
+    robot.build((body,))
 
 
 def refresh_anims(bodies):

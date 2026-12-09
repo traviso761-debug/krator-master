@@ -63,9 +63,13 @@ function xcPlan(it,o){o=o||{};const S=window._citadel,R=it.rooms,out={walls:0,do
  const keyOf=(axis,c)=>axis+(Math.round(c*20)/20);
  // ---- the openings, per wall line: doors (once each) and windows
  const ops=new Map(),addOp=(axis,c,q)=>{const k=keyOf(axis,c);(ops.get(k)||ops.set(k,[]).get(k)).push(q);};
+ /* the door count (tools/harness.py's doors-cut assert, as 69e6's): every planned door between two rooms, once, is cut on its
+    room's own wall line or listed with why not */
+ const DC=(globalThis.KDOORCUT=globalThis.KDOORCUT||{}).citadel=(globalThis.KDOORCUT.citadel||{planned:0,cut:0,uncut:0,first:[]});
+ const dcount=(r,d,why)=>{if(!d.to||d.to==='street')return;DC.planned++;if(!why){DC.cut++;return;}DC.uncut++;if(DC.first.length<12)DC.first.push({key:it.key,room:r.id,door:d.id||d.to,at:[d.at[0],d.at[1]],why});};
  const doors=[];for(const r of R)for(const d of r.doors||[]){if(doors.some(q=>Math.hypot(q.d.at[0]-d.at[0],q.d.at[1]-d.at[1])<.3&&Math.abs(q.y-r.y)<.5))continue;
   const E=edges.filter(e=>e.r===r).map(e=>({e,dd:Math.abs((e.axis==='z'?d.at[1]:d.at[0])-e.c)+((e.axis==='z'?d.at[0]:d.at[1])<e.u0-.01||(e.axis==='z'?d.at[0]:d.at[1])>e.u1+.01?9:0)})).sort((a,b)=>a.dd-b.dd)[0];
-  if(!E)continue;const other=d.to&&d.to!=='street'?roomById(d.to.replace(/^.*\./,'')):null,s1=st(r),s2=other?st(other):s1,S2=(s2.rank>s1.rank&&other&&!isCourt(other))?s2:s1;
+  if(!E){dcount(r,d,'no wall line');continue;}dcount(r,d,E.dd>.3?'off its wall line by '+E.dd.toFixed(2)+' m':null);const other=d.to&&d.to!=='street'?roomById(d.to.replace(/^.*\./,'')):null,s1=st(r),s2=other?st(other):s1,S2=(s2.rank>s1.rank&&other&&!isCourt(other))?s2:s1;
   const hr=Math.min(r.h,other?other.h:r.h),w=d.w,Hd=d.head?hr:Math.min(d.h||Math.min(2.3+w*.55,hr-.4),hr-.25),P=Math.min(w*.8,Math.max(.5,Hd-2.05))/.86,s=Hd-P*.86;
   doors.push({d,r,other,axis:E.e.axis,c:E.e.c,u:E.e.axis==='z'?d.at[0]:d.at[1],y:r.y,w,s,P,Hd,style:S2,side:E.e.side});
   addOp(E.e.axis,E.e.c,{u0:(E.e.axis==='z'?d.at[0]:d.at[1])-w/2,u1:(E.e.axis==='z'?d.at[0]:d.at[1])+w/2,y0:r.y,y1:d.head?r.y+hr+SL:r.y+s+P*(d.head?0:1),door:true});}
@@ -261,7 +265,7 @@ function buildXaCitPalace(G,o){reseed(33001);const it=xcItem('xa_cit_palace'),C=
  vB('xmMarW',-23,C.TY+3.6,-30,16.6,.4,16.6,0,null);xnChhatri(-23,C.TY+4,-30,2.2,3.2,xC(XPAL.white),tile,8);
  // the forecourt's cypresses and lamps
  for(const s of[-1,1])for(const z of[8,14,20,26]){xnCypress(s*9,z,7,C.FL);if(lit&&z%12===8)vnLampPost(s*6,C.FL,z,3.6);}
- vnFolk(0,24,4,5);}
+ }
 XA.def({key:'xa_cit_palace',name:"Sultan's Palace (the citadel)",family:'The Sultan',nv:1,tags:{type:['civic','military','single-family dwelling'],wealth:'civic',lit:true,landmark:true},
  w:112,d:100,h:30,fw:110,fd:90,eye:[0,60,60,-10],eyes:[['audience',0,2.5,-1,-14],['forecourt',0,2,36,0],['gate',0,3,62,40]],build:buildXaCitPalace});
 
@@ -283,7 +287,7 @@ function buildXaCitVizier(G,o){reseed(33011);const it=xcItem('xa_cit_vizier'),C=
  xmArchHead('horseshoe',0,2.2,46.3,0,3,2.4,.8,'Zel','Gold');vB('xWashB',0,2.2+2.4,46.3,3.4,.4,.8,0,cobalt);
  for(const s of[-1,1]){xnXMBed(s*11,28,8,22,0,.05);for(let k=0;k<6;k++)xnCypress(s*5,14+k*4.8,7,.05);xnXMPalm(s*18,18,6,.05);xnXMPalm(s*18,38,6.5,.05);}
  if(lit)for(const s of[-1,1])vnLampPost(s*4,.05,44,3.4);
- void lemon;vnFolk(0,24,4,3);}
+ void lemon;}
 XA.def({key:'xa_cit_vizier',name:"Grand Vizier's palace (the citadel)",family:'The Sultan',nv:1,tags:{type:['civic','single-family dwelling'],wealth:'civic',lit:true,landmark:true},
  w:46,d:94,h:20,fw:45,fd:93,eye:[0,30,60,-10],eyes:[['divan',-8,2.2,-17,-36],['garden',0,2,44,0]],build:buildXaCitVizier});
 
@@ -299,11 +303,18 @@ function xcDar(key,name,plain){const it=xcItem(key),C=it?it.cit:{W:36,D:40,FL:.4
  if(!plain){const [x0,x1,z0,z1]=C.court;for(const [a,b,ry] of[[[x0,z1],[x1,z1],0],[[x1,z0],[x0,z0],Math.PI],[[x0,z0],[x0,z1],Math.PI/2],[[x1,z1],[x1,z0],-Math.PI/2]]){
    const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),p=loc(m[0],m[1],0,-.7,ry);kput('xHipT',[p[0],C.top-.3,p[1]],qEuler(0,ry,0),[L+1.6,.7,1.6],xC(D.eave));}}
  // the street portal: a horseshoe in carved stucco in a zellige frame, under a tiled hood
- if(!plain){vB('xmZel',0,0,hz+.32,4.6,4.6,.06,0,null);vB('xmYes',0,3.2,hz+.34,4.2,1.3,.08,0,XM_C.ochre);kput('xHipT',[0,4.8,hz+.6],null,[5.2,.8,1.4],xC(D.eave));
+ /* the frame round the street door's opening, not a slab over it (the as-built rerun, 2026-12-07: a 4.6 m panel sealed the
+    four dars' street doors, and every room behind them read cut off); the opening as xcPlan cuts it: w wide, Hd high */
+ if(!plain){const sd=it?[].concat(...it.rooms.map(r=>(r.doors||[]).filter(d=>d.to==='street'&&Math.abs(d.at[1]-hz)<.5).map(d=>({d,r})))).sort((a,b)=>Math.abs(a.d.at[0])-Math.abs(b.d.at[0]))[0]:null;
+  const ow=sd?Math.min(4.2,sd.d.w+.1):1.9,ox=sd?Math.max(-2.3+ow/2+.1,Math.min(2.3-ow/2-.1,sd.d.at[0])):0,
+   oh=sd?Math.min(4.4,sd.r.y+Math.min(sd.d.h||Math.min(2.3+sd.d.w*.55,sd.r.h-.4),sd.r.h-.25)+.05):3.3;
+  vB('xmZel',(-2.3+ox-ow/2)/2,0,hz+.32,ox-ow/2+2.3,4.6,.06,0,null);vB('xmZel',(2.3+ox+ow/2)/2,0,hz+.32,2.3-ox-ow/2,4.6,.06,0,null);
+  vB('xmZel',ox,oh,hz+.32,ow,4.6-oh,.06,0,null);
+  {const yy=Math.max(3.2,oh+.1),hh=Math.min(1.3,4.5-yy);if(hh>.35)vB('xmYes',0,yy,hz+.34,4.2,hh,.08,0,XM_C.ochre);}kput('xHipT',[0,4.8,hz+.6],null,[5.2,.8,1.4],xC(D.eave));
   for(const s of[-1,1])xnBracket(s*2.2,4.8,hz+.3,0,.9,.6,.25,xC(D.acc),'xArmW');}
  // the court's trees
  if(!plain)for(const [x,z] of[[C.court[0]+1.6,C.court[2]+1.6],[C.court[1]-1.6,C.court[2]+1.6],[C.court[0]+1.6,C.court[3]-1.6],[C.court[1]-1.6,C.court[3]-1.6]])xnCypress(x,z,5,.05);
- vnFolk(0,hz+3,3,2);}
+ }
 function buildXaCitTreasurer(G,o){reseed(33021);xcDar('xa_cit_treasurer','House of the Treasurer');}
 function buildXaCitChancellor(G,o){reseed(33031);xcDar('xa_cit_chancellor','House of the Chancellor');}
 function buildXaCitMines(G,o){reseed(33041);xcDar('xa_cit_mines','House of the Master of Mines');}
@@ -329,7 +340,7 @@ function buildXaCitTemple(G,o){reseed(33071);const it=xcItem('xa_cit_temple'),FL
  xnDome(0,y,-1,9.2,'T',{drum:3.2,drumItem:'xDrumM',drumC:null,c:tile,fin:2.6});
  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*29,z=sz*21;vPst('xColS',x,0,z,1.1,FL+16,xC(XPAL.white));vB('xmSand',x,FL+6.3,z,2.6,.5,2.6,0,XM_C.red);
   xnChhatri(x,FL+16,z,1.2,2.4,xC(XPAL.white),tile,8);}
- vnFolk(0,26,4,3);}
+ }
 function buildXaCitKitchens(G,o){reseed(33081);const it=xcItem('xa_cit_kitchens');vnReg('Citadel Kitchens',0,0,14,8);
  if(it)xcPlan(it,{ext:{core:'xWashB',coreC:xC(XPAL.wash[2]),dado:'vStone',dadoC:xC(XPAL.stone[1])},partC:xC(0xe0d4c0)});
  xcParapetRect(-12.8,12.8,-19.3,19.3,5.65,'red',xC(XPAL.stone[1]));for(const x of[-6,6])vB('xRubB',x,5.3,15,1.4,3,1.4,0,xC(XPAL.rubble[0]));}

@@ -1,0 +1,17 @@
+# make_head.py and dump_et_head.js write more than is kept: the A head's levels and the reports are committed, the
+# rest is rebuilt in a minute (HEADS.md, "Rebuild")
+proto/*
+!proto/heads.json
+!proto/counts.json
+!proto/mpfb-head-A-400.json
+!proto/mpfb-head-A-1200.json
+!proto/mpfb-head-A-planar.json
+!proto/mpfb-head-A-1200.glb
+sheets/*.png
+# make_head.py --set cast: the twelve heads' meshes live packed in 42b-et-head-cast.js; only the report is kept
+cast/*
+!cast/heads.json
+# make_statue.py: the statues are rebuilt in a few minutes; one GLB is kept to look at
+statues/*
+!statues/m70-offer-slabs.glb
+!statues/m70-offer-deco.glb

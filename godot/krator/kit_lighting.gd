@@ -49,11 +49,15 @@ const ELECTRIFIED_DEFAULT_KITS := {
 	"noahs-regret": "ancient_lumen",
 	"girder": "industrial_electric",
 	"mavs-refuge": "industrial_electric",
+	"yusar": "ancient_lumen",
+	"iziz-ancient": "ancient_lumen",
+	"shell": "tungsten_electric",
 }
 
 # Pre-industrial / vernacular / monastic / nomad sub-styles when running in traditional mode
 const TRADITIONAL_STYLE_BY_KIT := {
 	"qiblai": "butter_lamp",
+	"xanadu-temples": "butter_lamp",
 	"yonni": "butter_lamp",
 	"yeti": "butter_lamp",
 	"dzagh-vardzi": "butter_lamp",
@@ -106,6 +110,8 @@ const TRADITIONAL_STYLE_BY_KIT := {
 	"reedlake": "hearth_brazier",
 	"screamers": "hearth_brazier",
 	"shade": "hearth_brazier",
+	"chichani": "hearth_brazier",
+	"ringsea-pirates": "oil_lantern",
 }
 
 # Pre-industrial urban/civic/vassal kits that naturally support an electrified retrofit variant in addition to flame

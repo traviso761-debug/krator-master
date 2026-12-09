@@ -10,6 +10,9 @@ const PYL_ROWS=[
  ['Middle — folk',['pyl_folk_house','pyl_folk_villa']],
  ['Middle — neo-Ancient',['pyl_vault_house','pyl_terrace','pyl_block']],
  ['Rich — neo-Ancient',['pyl_neo_villa','pyl_hex_villa']],
+ ['Modular Houses (PYLMOD) — Poor (6 seeds) — Capsule tank pods, cantilever stacks, ring portals, hex honeycombs',[['pyl_mod_poor',{v:0}],['pyl_mod_poor',{v:1}],['pyl_mod_poor',{v:2}],['pyl_mod_poor',{v:3}],['pyl_mod_poor',{v:4}],['pyl_mod_poor',{v:5}]]],
+ ['Modular Houses (PYLMOD) — Middle (6 seeds) — Folk banded boxes, graded vaults, modernist terraces, workshops',[['pyl_mod_middle',{v:0}],['pyl_mod_middle',{v:1}],['pyl_mod_middle',{v:2}],['pyl_mod_middle',{v:3}],['pyl_mod_middle',{v:4}],['pyl_mod_middle',{v:5}]]],
+ ['Modular Houses (PYLMOD) — Rich (6 seeds) — Ferrocrete pill-fin slabs & Neo-Ancient courtyard villas',[['pyl_mod_rich',{v:0}],['pyl_mod_rich',{v:1}],['pyl_mod_rich',{v:2}],['pyl_mod_rich',{v:3}],['pyl_mod_rich',{v:4}],['pyl_mod_rich',{v:5}]]],
  ['Salvage — yards',['pyl_scrap_yard','pyl_breakers_floor']],
  ['Industry',['pyl_smelter','pyl_sorting_shed','pyl_workshop','pyl_crawler_depot']],
  ['Industry — tanks, crane, conveyor',['pyl_tank_farm','pyl_cable_crane','pyl_conveyor']],
@@ -31,6 +34,16 @@ const PYL_MIXED=[
  ['Mixed street — industry',['vern_smithy','pyl_workshop','vern_salvage_yard','pyl_smelter','vern_warehouse']],
  ['Mixed street — trade',['vern_market','pyl_bazaar_lane','vern_shops','pyl_scrap_exchange']],
  ['Mixed street — civic',['vern_watch_house','pyl_assay_office','vern_school','pyl_clinic','vern_hospital']],
+ ['Mixed street — Industrial Cross-Kit detailMix (shell & iziz-vernacular accents)',[
+  ['pyl_mod_poor',{v:1,detailMix:{rate:.75,donors:{shell:.5,'iziz-vernacular':.5}}}],
+  'vern_house_poor_b',
+  ['pyl_mod_poor',{v:2,detailMix:{rate:.75,donors:{shell:.6,'iziz-vernacular':.4}}}],
+  ['pyl_mod_middle',{v:0,detailMix:{rate:.75,donors:{shell:.5,'iziz-vernacular':.5}}}],
+  'vern_smithy',
+  ['pyl_mod_middle',{v:3,detailMix:{rate:.75,donors:{shell:.6,'iziz-vernacular':.4}}}],
+  ['pyl_mod_rich',{v:0,detailMix:{rate:.75,donors:{shell:.4,'iziz-vernacular':.6}}}],
+  'vern_house_rich_a'
+ ]],
 ];
 const ROWZ=[];const ROWNAME=[];const SITES=[];const PYL_OPT={};
 {let z=0;
@@ -41,6 +54,7 @@ const ROWZ=[];const ROWNAME=[];const SITES=[];const PYL_OPT={};
  const norm=rows=>rows.map(([n,row])=>[n,row.map((k,i)=>{if(typeof k==='string')return k;PYL_OPT[n+'#'+i]=k[1];return k[0];})]);
  PYL_ROWS.splice(0,PYL_ROWS.length,...norm(PYL_ROWS));
  for(const [n,row] of PYL_ROWS)lay(n,row,10);
+ PYL_MIXED.splice(0,PYL_MIXED.length,...norm(PYL_MIXED));
  for(const [n,row] of PYL_MIXED)lay(n,row,4);}
 // the Monolith at full scale (1,100 m), west of the sheet, at its ruin state (o.d = 1), its arch toward the rows
 const PYL_MONO={x:-1050,z:700};SITES.push({key:'anc_monolith',x:PYL_MONO.x,z:PYL_MONO.z,ry:Math.PI/2,o:{v:0,d:1},row:'The Monolith'});

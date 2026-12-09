@@ -1,5 +1,9 @@
 # Shumari Kit — Known Issues & Deferred All-Builds Items
 
+- [ ] **`--modular --inline-packs` builds at 22.2 MB** (found by the 2026-12-07 integration round): the command e7a8464c2 recorded
+  inlines 20 MB of packs. Left stale; raising the cap or changing the command is the owner's call. Any `--inline-packs`
+  command can do the same.
+
 ## Queued for Next All-Builds Rebuild (`TODO.md`)
 
 To avoid invalidating ~300 committed HTML pages outside Wave 0 scope, three shared-file registrations are intentionally held out of high-reach core files until the next repo-wide rebuild:

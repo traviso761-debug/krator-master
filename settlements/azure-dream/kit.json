@@ -10,6 +10,7 @@
   "kits/qiblai/src"
  ],
  "external": [
+  "core/modhouse/10-core-modhouse.js",
   "core/sched/20-core-sched.js",
   "kits/crops/src/10-crop-core.js",
   "kits/crops/src/20-crop-records.js",
@@ -140,6 +141,7 @@
  "packSide": true,
  "packFrom": "kits/qiblai",
  "deterministic": [
+  "10-core-modhouse.js",
   "20-core-walk.js",
   "20-core-sched.js",
   "10-crop-core.js",
@@ -163,7 +165,7 @@
   "89q5f-qb-furnish.js",
   "89q5s-qb-shells.js",
   "69ad-kcity-bundle.js",
-  "89-atmos-e-skymodel.js"
+  "89-atmos-e-skymodel.js", "89q6a-qb-mod-record.js", "89q6b-qb-mod-parts.js"
  ],
  "interiorSets": [
   "locus",

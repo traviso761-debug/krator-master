@@ -110,3 +110,13 @@ The audit: every unlocked door opened, `KWALK.reach` (core/walk defaults: 0.4 m 
 - [ ] `tools/walk_audit/door_walk.py` walks each door with the host's walker: the doors are shut now, so it needs them opened
       first (`KDOOR.list.forEach(d => KDOOR.open(d))` and a few `KDOOR.step`s), as the reach audit does.
 - [ ] The adit's dark back is the mine's tunnel (no room behind it to card) and stays; the windlass's well mouth too.
+
+## The Order's chapterhouse at Kautoa (HM-12, `--chapters`, 2026-12-07)
+
+- [ ] **The chapter is on its own page only** (`dist/islanders-chapters.html`): not on the kit's sheet, nor in the isle demo's
+  bundle (`settlements/isle-demo/bundles.py` `isk_files` does not list core/hall or `extra/`).
+- [ ] **The walls are bamboo boxes from core/hall's drawer** (`KHALL.drawChapter`'s ranges are a box a storey), not the kit's
+  framed `isWalls` with posts and openings; the windows are dark panes with bamboo shutters, glazed (the Islanders glaze nothing).
+- [ ] **The rooms' stand-ins are core/hall's blocks** (bunks, desks, shelves as boxes); only the Order's Oidong pieces
+  (`oidong_scriptorium_bench`) are catalog furniture. The whisper cell's radio console is not drawn: the cell is never opened.
+- [ ] **`extra/` is not in PORT.md** (`tools/audit_port.py` reads `src/` only); `extra/71-is-hall-chapter.js` is `[draw]`, the rows `[draw]`.

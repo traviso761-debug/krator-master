@@ -1,14 +1,14 @@
 // ================================================================= CORE/REGION DATA — the West Rift & Fellgangs tune (W1, W3, W4, W5)
 // [G data] core/region/WEST-RIFT-SCOPE.md sections 3-6; kits/tungang/PLAN.md; settlements/blakhed/PLAN.md; core/simulation/PLAN-POLITICS.md.
 // Plain data and pure functions for core/region's valley host (core/region/50-region-valley.js, H.simValley), in XAN_TUNE's map
-// frame (metres from px 1191,1569 at 2 km/px). Accounts for all 12,250 Fellgangs alongside their Dalab, Tungang Union, Golden Tears
+// frame (metres from px 1191,1569 at 2 km/px). Accounts for all 16,740 Fellgangs alongside their Dalab, Tungang Union, Golden Tears
 // and Kimr neighbours:
-//   Fellgangs (12,250): wr.blakhed (4,850), wr.stairhead (150), 12 bench hamlets bk.h.* (1,800), wr.fells bulk countryside (3,050),
+//   Fellgangs (16,740): wr.blakhed (8,200), wr.stairhead (300), 12 bench hamlets bk.h.* (2,640), wr.fells bulk countryside (3,050),
 //                       wr.fowlers (150), wr.icecutters (150), wr.drovers (300), wr.passkeepers (150), wr.coppersmiths (200),
-//                       wr.goldcamp (150 summer), wr.wildcat (400) + wr.barricade (150), wr.travellers (650), wr.kradz (100)
-//   Neighbours:         wr.nulab (10,000) + wr.basin (50,000 rural), dalab.ledge (10,000), dalab.skarn (400), dalab.blakhed (160),
+//                       wr.goldcamp (150 summer), wr.wildcat (400) + wr.barricade (150), wr.travellers (800), wr.kradz (100)
+//   Neighbours:         wr.nulab (20,000) + wr.basin (50,000 rural), dalab.ledge (10,000), dalab.skarn (400), dalab.blakhed (280),
 //                       dalab.shelf (2,500 north gate), tg.fower (1,500 lifts), tg.twenny (2,000 km 218), tg.hearth (2,000),
-//                       tg.saltpeter (150), tears.blakhed (150), gate.kimr (1,000 Hall of Heroes)
+//                       tg.saltpeter (150), tears.blakhed (280), gate.kimr (1,000 Hall of Heroes)
 //   WR_TUNE.valley(o)             o.slice === 'blakhed' builds the 20-settlement Blakhed district (WR_BLAKHED); default builds the
 //                                 full 35-settlement West Rift economy; o.strike === true triggers the Tungang Union strike (W5)
 //   WR_TUNE.join(XV, o)           step W3: replaces `gate.dalab.blakhed` and `gate.dalab.nulab` on `caravan.great` (XAN_TUNE or EAST_RIFT)
@@ -97,20 +97,20 @@ var WR_TUNE = (function () {
     }
   };
 
-  /* The twelve Fellgang bench hamlets of settlements/blakhed/PLAN.md 3.2a (matching src/69bo-bk-ring.js HAMLETS) */
+  /* The twelve Fellgang bench hamlets of settlements/blakhed/PLAN.md 3.2a (matching src/69bo-bk-ring.js HAMLETS: 220 each = 2,640) */
   T.hamlets = [
-    ['bk.h.highgarth', 'Highgarth', 439, 1392, 'farming', 150],
-    ['bk.h.beckfoot', 'Beckfoot', 443, 1393, 'farming', 150],
-    ['bk.h.pondhead', 'Pondhead', 451, 1397, 'ice', 150],
-    ['bk.h.fallsfield', 'Fallsfield', 450, 1398, 'farming', 150],
-    ['bk.h.cragfold', 'Cragfold', 449, 1404, 'ranch', 150],
-    ['bk.h.hayfell', 'Hayfell', 445, 1411, 'ranch', 150],
-    ['bk.h.slatebank', 'Slatebank', 443, 1409, 'quarry', 150],
-    ['bk.h.highbyre', 'Highbyre', 438, 1406, 'ranch', 150],
-    ['bk.h.peatmoss', 'Peatmoss', 434, 1403, 'farming', 150],
-    ['bk.h.coldwater', 'Coldwater', 430, 1398, 'ice', 150],
-    ['bk.h.drovers-rest', 'Drovers\' Rest', 432, 1392, 'ranch', 150],
-    ['bk.h.tarnside', 'Tarnside', 434, 1391, 'farming', 150]
+    ['bk.h.highgarth', 'Highgarth', 439, 1392, 'farming', 220],
+    ['bk.h.beckfoot', 'Beckfoot', 443, 1393, 'farming', 220],
+    ['bk.h.pondhead', 'Pondhead', 451, 1397, 'ice', 220],
+    ['bk.h.fallsfield', 'Fallsfield', 450, 1398, 'farming', 220],
+    ['bk.h.cragfold', 'Cragfold', 449, 1404, 'ranch', 220],
+    ['bk.h.hayfell', 'Hayfell', 445, 1411, 'ranch', 220],
+    ['bk.h.slatebank', 'Slatebank', 443, 1409, 'quarry', 220],
+    ['bk.h.highbyre', 'Highbyre', 438, 1406, 'ranch', 220],
+    ['bk.h.peatmoss', 'Peatmoss', 434, 1403, 'farming', 220],
+    ['bk.h.coldwater', 'Coldwater', 430, 1398, 'ice', 220],
+    ['bk.h.drovers-rest', 'Drovers\' Rest', 432, 1392, 'ranch', 220],
+    ['bk.h.tarnside', 'Tarnside', 434, 1391, 'farming', 220]
   ];
 
   T.toll = { share: 0.1, goods: ['ice', 'eggs', 'rope'] };
@@ -161,108 +161,108 @@ var WR_TUNE = (function () {
     };
     var S = [], R = [], at = T.px;
 
-    /* 1. BLAKHED (4,250 town + 600 on four steadings = 4,850, scale K; + 150 Stairhead = 5,000) */
+    /* 1. BLAKHED (7,200 town + 1,000 on five steadings = 8,200, scale K; + 300 Stairhead = 8,500) */
     {
-      var pbk = at(441, 1400), nbk = 4850;
+      var pbk = at(441, 1400), nbk = 8200;
       S.push({
-        id: 'wr.blakhed', name: 'Blakhed (the rim\'s market town at the Blak Riba head, with its four river steadings)',
+        id: 'wr.blakhed', name: 'Blakhed (the rim\'s market town at the Blak Riba head, with its five river steadings)',
         faction: 'fellgang', people: nbk, x: pbk.x, z: pbk.z, scale: K, eats: eats('town'), keepDays: 20,
         start: Object.assign(stockFor(T.diet.town, nbk, 85), {
           grain: Math.ceil(nbk * T.diet.town.grain * 175), potato: Math.ceil(nbk * T.diet.town.potato * (blakhedOnly ? startDays : 395)),
           dairy: Math.ceil(nbk * T.diet.town.dairy * 130), meat: Math.ceil(nbk * T.diet.town.meat * 130),
-          ice: 360000, rope: 32000, wool: 12000, iron: 5000, copper: 2500, tea: 1400, felt: 5000, tools: 4000
+          ice: 620000, rope: 55000, wool: 20000, iron: 9000, copper: 4200, tea: 2400, felt: 8500, tools: 7000
         }),
         works: [
-          { id: 'bk.market', kind: 'market', name: 'the Market Truce ring and the Icegarth\'s stores', crew: 250, out: [], rate: 0 },
-          { id: 'bk.grain', kind: 'fields', name: 'the irrigated in-field (frostoat and buckwheat)', crew: 700, out: ['grain'], rate: rate(270000, 700, K, win('bk.harvest')), season: 'bk.harvest' },
-          { id: 'bk.potato', kind: 'fields', name: 'the snow-potato and frostroot garths', crew: 350, out: ['potato'], rate: rate(blakhedOnly ? 290000 : 350000, 350, K, win('bk.harvest')), season: 'bk.harvest' },
-          { id: 'bk.herds', kind: 'byre', name: 'the town\'s herds and summer shielings', crew: 400,
-            herd: { out: ['dairy'], rate: 240000 / (Math.max(1, Math.round(1500 / K)) * K * yr * 24), animals: 1500, seasonRate: { summer: 1.25, winter: 0.75 } },
+          { id: 'bk.market', kind: 'market', name: 'the Market Truce ring and the Icegarth\'s stores', crew: 400, out: [], rate: 0 },
+          { id: 'bk.grain', kind: 'fields', name: 'the irrigated in-field (frostoat and buckwheat)', crew: 1200, out: ['grain'], rate: rate(460000, 1200, K, win('bk.harvest')), season: 'bk.harvest' },
+          { id: 'bk.potato', kind: 'fields', name: 'the snow-potato and frostroot garths', crew: 600, out: ['potato'], rate: rate(blakhedOnly ? 500000 : 600000, 600, K, win('bk.harvest')), season: 'bk.harvest' },
+          { id: 'bk.herds', kind: 'byre', name: 'the town\'s herds and summer shielings', crew: 700,
+            herd: { out: ['dairy'], rate: 420000 / (Math.max(1, Math.round(2600 / K)) * K * yr * 24), animals: 2600, seasonRate: { summer: 1.25, winter: 0.75 } },
             pasture: { id: 'bk.shielings', window: 'bk.shielings' } },
-          { id: 'bk.folds', kind: 'folds', name: 'the Folds (meat, wool and hides)', crew: 200, out: ['meat'], rate: rate(125000, 200, K) },
-          { id: 'bk.fleece', kind: 'shearing', name: 'the shearing pens', crew: 100, out: ['wool'], rate: rate(20000, 100, K) },
-          { id: 'bk.ponds', kind: 'icecut', name: 'the Icegarth\'s six winter ice ponds and dugout vaults', crew: 300, out: ['ice'], rate: rate(1300000, 300, K, win('bk.winter')), season: 'bk.winter' },
-          { id: 'bk.ropewalk', kind: 'ropewalk', name: 'the 240 m rope walk (lobe-larch cord and Ancient cable)', crew: 200, out: ['rope'], rate: rate(105000, 200, K) },
-          { id: 'bk.felters', kind: 'felt-house', name: 'the felters and tanners', crew: 50, batch: { in: { wool: 1.2 }, out: { felt: 1 }, hours: 18 } },
-          { id: 'bk.smiths', kind: 'salvage-smith', name: 'the settled Traveller salvage-smiths', crew: 50, batch: { in: { iron: 1 }, out: { tools: 1 }, hours: 32 } }
+          { id: 'bk.folds', kind: 'folds', name: 'the Folds (meat, wool and hides)', crew: 350, out: ['meat'], rate: rate(215000, 350, K) },
+          { id: 'bk.fleece', kind: 'shearing', name: 'the shearing pens', crew: 150, out: ['wool'], rate: rate(35000, 150, K) },
+          { id: 'bk.ponds', kind: 'icecut', name: 'the Icegarth\'s six winter ice ponds and dugout vaults', crew: 500, out: ['ice'], rate: rate(2400000, 500, K, win('bk.winter')), season: 'bk.winter' },
+          { id: 'bk.ropewalk', kind: 'ropewalk', name: 'the 240 m rope walk (lobe-larch cord and Ancient cable)', crew: 350, out: ['rope'], rate: rate(190000, 350, K) },
+          { id: 'bk.felters', kind: 'felt-house', name: 'the felters and tanners', crew: 100, batch: { in: { wool: 1.2 }, out: { felt: 1 }, hours: 18 } },
+          { id: 'bk.smiths', kind: 'salvage-smith', name: 'the settled Traveller salvage-smiths', crew: 100, batch: { in: { iron: 1 }, out: { tools: 1 }, hours: 28 } }
         ]
       });
     }
 
-    /* 2. THE STAIRHEAD (150) & DALAB'S MISSION + TOLL POST (160) & GOLDEN TEARS MISSION (150) */
+    /* 2. THE STAIRHEAD (300) & DALAB'S MISSION + TOLL POST (280) & GOLDEN TEARS MISSION (280) */
     {
       var ps = at(449, 1393), pt = at(449.2, 1392.8), pgt = at(441.56, 1400.18);
       S.push({
         id: 'wr.stairhead', name: 'The Stairhead (the Stairmen\'s ward and gin-wheel hoists at the falls\' lip)',
-        faction: 'fellgang', parent: 'wr.blakhed', people: 150, x: ps.x, z: ps.z, scale: Kv, eats: eats('stair'), keepDays: 25,
-        start: stockFor(T.diet.stair, 150, 150, { potato: Math.ceil(150 * T.diet.stair.potato * 220) }),
-        works: [{ id: 'sh.hoists', kind: 'stair-hoist', name: 'the gin wheels and rope stores', crew: 80, out: [], rate: 0 }]
+        faction: 'fellgang', parent: 'wr.blakhed', people: 300, x: ps.x, z: ps.z, scale: Kv, eats: eats('stair'), keepDays: 25,
+        start: stockFor(T.diet.stair, 300, 150, { potato: Math.ceil(300 * T.diet.stair.potato * 220) }),
+        works: [{ id: 'sh.hoists', kind: 'stair-hoist', name: 'the three gin wheels and rope stores', crew: 160, out: [], rate: 0 }]
       });
       R.push({
-        id: 'wr.road.stairhead', from: 'wr.blakhed', to: 'wr.stairhead', minutes: Math.round(24 / 25 * 1440), cap: 12000, carriers: 2, stagger: 720, want: 35,
+        id: 'wr.road.stairhead', from: 'wr.blakhed', to: 'wr.stairhead', minutes: Math.round(24 / 25 * 1440), cap: 20000, carriers: 3, stagger: 480, want: 35,
         goods: { 'wr.blakhed': ['grain', 'potato', 'dairy', 'meat', 'eggs', 'honey', 'salt', 'rope', 'tools'], 'wr.stairhead': [] }
       });
 
       S.push({
         id: 'dalab.blakhed', name: 'Dalab\'s mission at Blakhed and toll post at the Stairhead',
-        faction: 'dalab', parent: 'wr.nulab', people: 160, x: pt.x, z: pt.z, scale: Kv, eats: eats('dalab'), keepDays: 30,
-        start: stockFor(T.diet.dalab, 160, 150),
+        faction: 'dalab', parent: 'wr.nulab', people: 280, x: pt.x, z: pt.z, scale: Kv, eats: eats('dalab'), keepDays: 30,
+        start: stockFor(T.diet.dalab, 280, 150),
         works: [
-          { id: 'db.mission', kind: 'counting-house', name: 'the Dalab factors\' hall and temple by Blakhed\'s Market', crew: 45, out: [], rate: 0 },
-          { id: 'db.tollhouse', kind: 'toll-house', name: 'the Stairhead toll store and genepriest\'s ice check', crew: 20, out: [], rate: 0 }
+          { id: 'db.mission', kind: 'counting-house', name: 'the Dalab factors\' hall, healers\' clinic and temple by Blakhed\'s Market', crew: 80, out: [], rate: 0 },
+          { id: 'db.tollhouse', kind: 'toll-house', name: 'the Stairhead toll store and genepriest\'s ice check', crew: 35, out: [], rate: 0 }
         ]
       });
       R.push({
-        id: 'dalab.supply.blakhed', from: 'wr.blakhed', to: 'dalab.blakhed', minutes: 60, cap: 10000, carriers: 2, want: 30, keep: 10,
+        id: 'dalab.supply.blakhed', from: 'wr.blakhed', to: 'dalab.blakhed', minutes: 60, cap: 16000, carriers: 3, want: 30, keep: 10,
         goods: { 'wr.blakhed': ['grain', 'meat', 'salt', 'cloth', 'tools'], 'dalab.blakhed': [] }
       });
 
       S.push({
         id: 'tears.blakhed', name: 'The Golden Tears\' mission at Blakhed (the Great Caravan escort\'s western compound)',
-        faction: 'tears', parent: 'wr.blakhed', people: 150, x: pgt.x, z: pgt.z, scale: Kv, eats: eats('xanadu'), keepDays: 15,
-        start: stockFor(T.diet.xanadu, 150, 150),
-        works: [{ id: 'tb.compound', kind: 'counting-house', name: 'the factor\'s counting house and caravanserai', crew: 40, out: [], rate: 0 }]
+        faction: 'tears', parent: 'wr.blakhed', people: 280, x: pgt.x, z: pgt.z, scale: Kv, eats: eats('xanadu'), keepDays: 15,
+        start: stockFor(T.diet.xanadu, 280, 150),
+        works: [{ id: 'tb.compound', kind: 'counting-house', name: 'the factor\'s counting house and caravanserai', crew: 75, out: [], rate: 0 }]
       });
       R.push({
-        id: 'tears.supply.blakhed', from: 'wr.blakhed', to: 'tears.blakhed', minutes: 60, cap: 10000, carriers: 2, want: 30, keep: 10,
+        id: 'tears.supply.blakhed', from: 'wr.blakhed', to: 'tears.blakhed', minutes: 60, cap: 16000, carriers: 3, want: 30, keep: 10,
         goods: { 'wr.blakhed': ['grain', 'dairy', 'meat', 'salt', 'tea', 'tools'], 'tears.blakhed': [] }
       });
       R.push({
-        id: 'tears.sell.blakhed', from: 'tears.blakhed', to: 'wr.blakhed', minutes: 60, cap: 20000, carriers: 1, want: 20, keep: 10,
+        id: 'tears.sell.blakhed', from: 'tears.blakhed', to: 'wr.blakhed', minutes: 60, cap: 24000, carriers: 2, want: 20, keep: 10,
         goods: { 'tears.blakhed': ['cacao', 'cacaocake', 'saffron', 'opium', 'tea', 'brocade', 'silk', 'sulfur', 'wax', 'rarities', 'hearthseed'], 'wr.blakhed': [] }
       });
     }
 
-    /* 3. THE TWELVE FELLGANG BENCH HAMLETS (1,800 people) */
+    /* 3. THE TWELVE FELLGANG BENCH HAMLETS (2,640 people) */
     T.hamlets.forEach(function (row) {
       var id = row[0], name = row[1], px = row[2], py = row[3], focus = row[4], pop = row[5];
       var p = at(px, py), bp = at(441, 1400), km = Math.hypot(p.x - bp.x, p.z - bp.z) / 1000 * 1.2;
-      var mins = Math.max(240, Math.round(km / 25 * 1440)), works = [{ id: id + '.store', kind: 'store', name: 'the hamlet\'s store', crew: 10, out: [], rate: 0 }];
+      var mins = Math.max(240, Math.round(km / 25 * 1440)), works = [{ id: id + '.store', kind: 'store', name: 'the hamlet\'s store', crew: 15, out: [], rate: 0 }];
       var sh = {}, back = ['salt', 'tools', 'rope'];
       if (focus === 'farming') {
-        var gYr = 46000, pYr = 22000, gOwn = pop * T.diet.fell.grain * yr, pOwn = pop * T.diet.fell.potato * yr;
+        var gYr = 68000, pYr = 33000, gOwn = pop * T.diet.fell.grain * yr, pOwn = pop * T.diet.fell.potato * yr;
         works.push(
-          { id: id + '.grain', kind: 'farmstead', name: 'the bench fields', crew: 50, out: ['grain'], rate: rate(gYr, 50, Kv, win('bk.harvest')), season: 'bk.harvest' },
-          { id: id + '.potato', kind: 'farmstead', name: 'the potato garths', crew: 20, out: ['potato'], rate: rate(pYr, 20, Kv, win('bk.harvest')), season: 'bk.harvest' }
+          { id: id + '.grain', kind: 'farmstead', name: 'the bench fields', crew: 75, out: ['grain'], rate: rate(gYr, 75, Kv, win('bk.harvest')), season: 'bk.harvest' },
+          { id: id + '.potato', kind: 'farmstead', name: 'the potato garths', crew: 30, out: ['potato'], rate: rate(pYr, 30, Kv, win('bk.harvest')), season: 'bk.harvest' }
         );
         sh = { grain: Math.min(0.62, (gYr - gOwn) * 0.9 / gYr), potato: Math.min(0.62, (pYr - pOwn) * 0.9 / pYr) };
         back = ['dairy', 'meat', 'eggs', 'honey', 'salt', 'tools', 'rope'];
       } else if (focus === 'ranch') {
         works.push(
-          { id: id + '.byre', kind: 'byre', name: 'the herds and summer fell', crew: 45,
-            herd: { out: ['dairy'], rate: 26000 / (Math.max(1, Math.round(180 / Kv)) * Kv * yr * 24), animals: 180, seasonRate: { summer: 1.3, winter: 0.7 } },
+          { id: id + '.byre', kind: 'byre', name: 'the herds and summer fell', crew: 65,
+            herd: { out: ['dairy'], rate: 39000 / (Math.max(1, Math.round(270 / Kv)) * Kv * yr * 24), animals: 270, seasonRate: { summer: 1.3, winter: 0.7 } },
             pasture: { id: id + '.pasture', window: 'bk.shielings' } },
-          { id: id + '.meat', kind: 'folds', name: 'the folds', crew: 20, out: ['meat'], rate: rate(14000, 20, Kv) },
-          { id: id + '.wool', kind: 'shearing', name: 'the shearing', crew: 10, out: ['wool'], rate: rate(3500, 10, Kv) }
+          { id: id + '.meat', kind: 'folds', name: 'the folds', crew: 30, out: ['meat'], rate: rate(21000, 30, Kv) },
+          { id: id + '.wool', kind: 'shearing', name: 'the shearing', crew: 15, out: ['wool'], rate: rate(5200, 15, Kv) }
         );
         sh = { dairy: 0.68, meat: 0.65, wool: 0.85 };
         back = ['grain', 'potato', 'eggs', 'honey', 'salt', 'tools', 'rope'];
       } else if (focus === 'ice') {
-        works.push({ id: id + '.ponds', kind: 'icecut', name: 'the winter ice ponds and dugout cellars', crew: 65, out: ['ice'], rate: rate(180000, 65, Kv, win('bk.winter')), season: 'bk.winter' });
+        works.push({ id: id + '.ponds', kind: 'icecut', name: 'the winter ice ponds and dugout cellars', crew: 95, out: ['ice'], rate: rate(270000, 95, Kv, win('bk.winter')), season: 'bk.winter' });
         sh = { ice: 0.92 };
         back = ['grain', 'potato', 'dairy', 'meat', 'eggs', 'honey', 'salt', 'tools', 'rope'];
       } else {
-        works.push({ id: id + '.quarry', kind: 'quarry', name: 'the roof-slate and drystone bank', crew: 65, out: ['slate'], rate: rate(120000, 65, Kv) });
+        works.push({ id: id + '.quarry', kind: 'quarry', name: 'the roof-slate and drystone bank', crew: 95, out: ['slate'], rate: rate(180000, 95, Kv) });
         sh = { slate: 0.9 };
         back = ['grain', 'potato', 'dairy', 'meat', 'eggs', 'honey', 'salt', 'tools', 'rope'];
       }
@@ -272,54 +272,54 @@ var WR_TUNE = (function () {
         start: stockFor(T.diet.fell, pop, focus === 'farming' ? startDays : 155), works: works
       });
       R.push({
-        id: 'wr.hamlet.' + id.split('.').pop(), from: id, to: 'wr.blakhed', minutes: mins, cap: 16000, carriers: 2,
+        id: 'wr.hamlet.' + id.split('.').pop(), from: id, to: 'wr.blakhed', minutes: mins, cap: 22000, carriers: 3,
         stagger: Math.round(mins / 2), want: 35, share: (function () { var o2 = {}; o2[id] = sh; return o2; })(),
         goods: { 'wr.blakhed': back }
       });
     });
 
     /* 4. CORE PARTNER ENDPOINTS (shared by both 'blakhed' slice and 'full' West Rift) */
-    /* 4a. NULAB (10,000 city; in full mode backed by wr.basin 50,000 rural + dalab.skarn 400) */
+    /* 4a. NULAB (20,000 city; in full mode backed by wr.basin 50,000 rural + dalab.skarn 400) */
     {
       var pnu = at(443, 1359), stairMin = Math.round(4.5 * 1440), scNu = blakhedOnly ? 50 : Kc;
       S.push({
         id: 'wr.nulab', name: 'Nulab (Dalab\'s lake city at the gorge stair\'s foot)',
-        faction: 'dalab', people: 10000, x: pnu.x, z: pnu.z, scale: scNu, eats: eats('nulab'), keepDays: 18,
-        start: Object.assign(stockFor(T.diet.nulab, 10000, 80), {
-          grain: 3200000, meat: 280000, salt: 110000, timber: 320000, cloth: 80000, iron: 110000, tea: 28000, tools: 12000, bronze: 20000
+        faction: 'dalab', people: 20000, x: pnu.x, z: pnu.z, scale: scNu, eats: eats('nulab'), keepDays: 18,
+        start: Object.assign(stockFor(T.diet.nulab, 20000, 80), {
+          grain: 6400000, meat: 560000, salt: 220000, timber: 560000, cloth: 150000, iron: 200000, tea: 50000, tools: 24000, bronze: 36000
         }),
         works: [
-          { id: 'nu.market', kind: 'market', name: 'Nulab\'s lake market and gene-store cellars', crew: 300, out: [], rate: 0 },
-          { id: 'nu.basin', kind: 'farmstead', name: 'Nulab\'s home shore farms', crew: 3200, out: ['grain'], rate: rate(blakhedOnly ? 2600000 : 2900000, 3200, scNu, win('bk.shielings')), season: 'bk.shielings' },
-          { id: 'nu.herds', kind: 'folds', name: 'the shore stock and fisheries', crew: 600, out: ['meat'], rate: rate(260000, 600, scNu) },
-          { id: 'nu.woods', kind: 'lumber', name: 'the lower slope\'s bell-fir timber', crew: 350, out: ['timber'], rate: rate(blakhedOnly ? 140000 : 380000, 350, scNu) },
-          { id: 'nu.looms', kind: 'weaver', name: 'lotus-silk and sea-linen looms', crew: 250, out: ['cloth'], rate: rate(36000, 250, scNu) },
-          { id: 'nu.skarn', kind: 'smelter', name: 'bar, plate and bronze works', crew: 250, out: ['iron'], rate: rate(65000, 250, scNu) },
-          { id: 'nu.tea', kind: 'tea-garden', name: 'the shore\'s mist tea', crew: 150, out: ['tea'], rate: rate(16000, 150, scNu) },
-          { id: 'nu.smiths', kind: 'smithy', name: 'Nulab\'s tool-smiths', crew: 150, batch: { in: { iron: 1 }, out: { tools: 1 }, hours: 20 } }
+          { id: 'nu.market', kind: 'market', name: 'Nulab\'s lake market and gene-store cellars', crew: 600, out: [], rate: 0 },
+          { id: 'nu.basin', kind: 'farmstead', name: 'Nulab\'s home shore farms', crew: 6400, out: ['grain'], rate: rate(blakhedOnly ? 5200000 : 5800000, 6400, scNu, win('bk.shielings')), season: 'bk.shielings' },
+          { id: 'nu.herds', kind: 'folds', name: 'the shore stock and fisheries', crew: 1200, out: ['meat'], rate: rate(520000, 1200, scNu) },
+          { id: 'nu.woods', kind: 'lumber', name: 'the lower slope\'s bell-fir timber', crew: 700, out: ['timber'], rate: rate(blakhedOnly ? 260000 : 620000, 700, scNu) },
+          { id: 'nu.looms', kind: 'weaver', name: 'lotus-silk and sea-linen looms', crew: 500, out: ['cloth'], rate: rate(68000, 500, scNu) },
+          { id: 'nu.skarn', kind: 'smelter', name: 'bar, plate and bronze works', crew: 500, out: ['iron'], rate: rate(120000, 500, scNu) },
+          { id: 'nu.tea', kind: 'tea-garden', name: 'the shore\'s mist tea', crew: 300, out: ['tea'], rate: rate(30000, 300, scNu) },
+          { id: 'nu.smiths', kind: 'smithy', name: 'Nulab\'s tool-smiths', crew: 300, batch: { in: { iron: 1 }, out: { tools: 1 }, hours: 18 } }
         ]
       });
       R.push({
-        id: 'wr.road.stair', from: 'wr.blakhed', to: 'wr.nulab', minutes: stairMin, cap: 55000, carriers: 10, stagger: Math.round(stairMin / 5),
+        id: 'wr.road.stair', from: 'wr.blakhed', to: 'wr.nulab', minutes: stairMin, cap: 85000, carriers: 14, stagger: Math.round(stairMin / 7),
         keep: 15, want: 50,
         goods: { 'wr.blakhed': ['ice', 'rope', 'eggs', 'honey', 'felt', 'salt', 'gold'], 'wr.nulab': ['grain', 'timber', 'cloth', 'iron', 'tea', 'tools'] },
-        expect: { 'wr.nulab': { ice: 2400, rope: 130, eggs: 42, honey: 14, felt: 22, salt: 210 }, 'wr.blakhed': { grain: 1350, iron: 30, timber: 130, cloth: 22, tea: 8 } },
+        expect: { 'wr.nulab': { ice: 4400, rope: 240, eggs: 65, honey: 20, felt: 38, salt: 280 }, 'wr.blakhed': { grain: 2200, iron: 50, timber: 220, cloth: 38, tea: 14 } },
         cut: [{ at: 'wr.nulab', to: 'dalab.blakhed', share: T.toll.share, goods: T.toll.goods, why: 'Dalab\'s tenth in kind at the Stairhead toll post' }]
       });
       R.push({
-        id: 'wr.road.toll-supply', from: 'wr.nulab', to: 'dalab.blakhed', minutes: stairMin, cap: 6000, carriers: 1, want: 45,
+        id: 'wr.road.toll-supply', from: 'wr.nulab', to: 'dalab.blakhed', minutes: stairMin, cap: 12000, carriers: 2, want: 45,
         goods: { 'wr.nulab': ['grain', 'meat', 'salt', 'cloth', 'tools'], 'dalab.blakhed': [] }
       });
     }
 
     /* 4b. THE DROVERS (300 at px 393,1338: Changthang high salt basins covering Blakhed and Ledge's ~290 t/yr salt) */
     {
-      var pdr = at(393, 1338), drMin = Math.round(7 * 1440), saltYr = blakhedOnly ? 200000 : 540000;
+      var pdr = at(393, 1338), drMin = Math.round(7 * 1440), saltYr = blakhedOnly ? 320000 : 680000;
       S.push({
         id: 'wr.drovers', name: 'The western Fellgang drovers and the high salt basins',
         faction: 'fellgang', people: 300, x: pdr.x, z: pdr.z, scale: Kv, eats: eats('fell'), keepDays: 18,
         start: Object.assign(stockFor(T.diet.fell, 300, 180), {
-          potato: Math.ceil(300 * T.diet.fell.potato * startDays), salt: blakhedOnly ? 110000 : 280000, meat: 24000, wool: 10000, hides: 8000
+          potato: Math.ceil(300 * T.diet.fell.potato * startDays), salt: blakhedOnly ? 180000 : 360000, meat: 24000, wool: 10000, hides: 8000
         }),
         works: [
           { id: 'dr.folds', kind: 'market', name: 'the drovers\' winter folds and salt store', crew: 30, out: [], rate: 0 },
@@ -333,18 +333,18 @@ var WR_TUNE = (function () {
         ]
       });
       R.push({
-        id: 'wr.road.drove', from: 'wr.drovers', to: 'wr.blakhed', minutes: drMin, cap: 34000, carriers: 5, stagger: Math.round(drMin / 3),
+        id: 'wr.road.drove', from: 'wr.drovers', to: 'wr.blakhed', minutes: drMin, cap: 44000, carriers: 6, stagger: Math.round(drMin / 3),
         keep: 15, want: 55,
         goods: { 'wr.drovers': ['salt', 'meat', 'hides', 'wool', 'copper', 'obsidian'], 'wr.blakhed': ['grain', 'potato', 'eggs', 'honey', 'rope', 'tools'] },
-        expect: { 'wr.blakhed': { salt: 380, hides: 20, wool: 20, copper: blakhedOnly ? 0 : 18 } }
+        expect: { 'wr.blakhed': { salt: 520, hides: 20, wool: 20, copper: blakhedOnly ? 0 : 18 } }
       });
     }
 
     /* 4c. THE ICE-CUTTERS (150 at px 470,1521: winter lake ice to Blakhed + night south-wall carry to Hearth Hold & Kradz) */
     {
-      var pic = at(470, 1521), icMin = Math.round(12 * 1440), iceYr = blakhedOnly ? 280000 : 480000;
+      var pic = at(470, 1521), icMin = Math.round(12 * 1440), iceYr = blakhedOnly ? 420000 : 640000;
       var icRoad = {
-        id: 'wr.road.ice', from: 'wr.icecutters', to: 'wr.blakhed', minutes: icMin, cap: 38000, carriers: 4, stagger: Math.round(icMin / 4),
+        id: 'wr.road.ice', from: 'wr.icecutters', to: 'wr.blakhed', minutes: icMin, cap: 48000, carriers: 5, stagger: Math.round(icMin / 5),
         want: 265, share: { 'wr.icecutters': { ice: blakhedOnly ? 0.85 : 0.62 } },
         goods: { 'wr.blakhed': ['grain', 'potato', 'eggs', 'honey', 'salt', 'cloth', 'rope', 'tools'] },
         closed: o.openIceRoad ? undefined : [{ legs: [0, 1], window: 'bk.thaw' }]
@@ -358,7 +358,7 @@ var WR_TUNE = (function () {
       S.push({
         id: 'wr.icecutters', name: 'The Ice-cutters on the frozen south-rim lake',
         faction: 'fellgang', people: 150, x: pic.x, z: pic.z, scale: Kv, eats: eats('fell'), keepDays: 25,
-        start: stockFor(T.diet.fell, 150, 275, { ice: 180000 }),
+        start: stockFor(T.diet.fell, 150, 275, { ice: 260000 }),
         works: [
           { id: 'ic.store', kind: 'icehouse', name: 'the lake-ice barrows', crew: 20, out: [], rate: 0 },
           { id: 'ic.cut', kind: 'icecut', name: 'the eight-week winter lake cut', crew: 80, out: ['ice'], rate: rate(iceYr, 80, Kv, win('bk.winter')), season: 'bk.winter' },
@@ -372,11 +372,11 @@ var WR_TUNE = (function () {
 
     /* 4d. THE FOWLERS (150 at px 571,1397: cliff eggs in ash, wall honey and herbs to Blakhed and Hearth Hold) */
     {
-      var pfw = at(571, 1397), fwMin = Math.round(14 * 1440), eggYr = blakhedOnly ? 65000 : 135000, honYr = blakhedOnly ? 18000 : 34000;
+      var pfw = at(571, 1397), fwMin = Math.round(14 * 1440), eggYr = blakhedOnly ? 95000 : 175000, honYr = blakhedOnly ? 26000 : 46000;
       S.push({
         id: 'wr.fowlers', name: 'The Fowlers on the north rim\'s cliffs',
         faction: 'fellgang', people: 150, x: pfw.x, z: pfw.z, scale: Kv, eats: eats('fell'), keepDays: 16,
-        start: stockFor(T.diet.fell, 150, 240, { eggs: blakhedOnly ? 42000 : 72000, honey: 18000, herbs: 5500 }),
+        start: stockFor(T.diet.fell, 150, 240, { eggs: blakhedOnly ? 60000 : 95000, honey: 26000, herbs: 5500 }),
         works: [
           { id: 'fw.eggstore', kind: 'eggstore', name: 'the cool round egg and honey store', crew: 20, out: [], rate: 0 },
           { id: 'fw.cliffs', kind: 'fowling', name: 'the cliff ropes (eggs in ash)', crew: 70, out: ['eggs'], rate: rate(eggYr, 70, Kv, win('bk.fowling')), season: 'bk.fowling' },
@@ -387,10 +387,10 @@ var WR_TUNE = (function () {
         ]
       });
       R.push({
-        id: 'wr.road.north', from: 'wr.fowlers', to: 'wr.blakhed', minutes: fwMin, cap: 24000, carriers: 5, stagger: Math.round(fwMin / 3),
+        id: 'wr.road.north', from: 'wr.fowlers', to: 'wr.blakhed', minutes: fwMin, cap: 30000, carriers: 6, stagger: Math.round(fwMin / 3),
         keep: 15, want: 80,
         goods: { 'wr.fowlers': ['eggs', 'honey', 'herbs', 'wax'], 'wr.blakhed': ['grain', 'potato', 'salt', 'rope', 'tools'] },
-        expect: { 'wr.blakhed': { eggs: 135, honey: 36, herbs: 8 } }
+        expect: { 'wr.blakhed': { eggs: 185, honey: 48, herbs: 8 } }
       });
     }
 
@@ -581,27 +581,27 @@ var WR_TUNE = (function () {
       });
     }
 
-    /* 10. MOBILE ROAD TRAVELLERS (650 at Winterings, scale 25) & THE KRADZ DARK CLAN (100 at W Hearth vent caves px 430,1388) */
+    /* 10. MOBILE ROAD TRAVELLERS (800 at Winterings, scale 25) & THE KRADZ DARK CLAN (100 at W Hearth vent caves px 430,1388) */
     {
       var ptr = at(440.9, 1400.2), pkr = at(430, 1388);
       S.push({
         id: 'wr.travellers', name: 'The Travellers (the Fellgang road clans wintering at Blakhed\'s Winterings)',
-        faction: 'fellgang', parent: 'wr.blakhed', people: 650, x: ptr.x, z: ptr.z, scale: 25, eats: eats('traveller'), keepDays: 18,
-        start: stockFor(T.diet.traveller, 650, 220, { potato: Math.ceil(650 * T.diet.traveller.potato * startDays), iron: 2400, copper: 1800, tools: 1800, rope: 4000 }),
+        faction: 'fellgang', parent: 'wr.blakhed', people: 800, x: ptr.x, z: ptr.z, scale: 25, eats: eats('traveller'), keepDays: 18,
+        start: stockFor(T.diet.traveller, 800, 220, { potato: Math.ceil(800 * T.diet.traveller.potato * startDays), iron: 3000, copper: 2200, tools: 2200, rope: 5000 }),
         works: [
-          { id: 'tr.camp', kind: 'vardo-ring', name: 'the seven Winterings family circles and pony paddocks', crew: 150, out: [], rate: 0 },
-          { id: 'tr.tinsmith', kind: 'salvage-smith', name: 'the Travellers\' tinsmith and salvage-mending fires', crew: 125,
+          { id: 'tr.camp', kind: 'vardo-ring', name: 'the nine Winterings family circles and pony paddocks', crew: 175, out: [], rate: 0 },
+          { id: 'tr.tinsmith', kind: 'salvage-smith', name: 'the Travellers\' tinsmith and salvage-mending fires', crew: 150,
             batch: { in: { iron: 0.6, copper: 0.4 }, out: { tools: 1 }, hours: 18 } },
-          { id: 'tr.herds', kind: 'byre', name: 'the road ponies and pack beasts', crew: 200,
-            herd: { out: ['dairy'], rate: 26000 / (Math.max(1, Math.round(550 / 25)) * 25 * yr * 24), animals: 550 } },
-          { id: 'tr.meat', kind: 'folds', name: 'drove and fair stock', crew: 100, out: ['meat'], rate: rate(22000, 100, 25) }
+          { id: 'tr.herds', kind: 'byre', name: 'the road ponies and pack beasts', crew: 250,
+            herd: { out: ['dairy'], rate: 32000 / (Math.max(1, Math.round(675 / 25)) * 25 * yr * 24), animals: 675 } },
+          { id: 'tr.meat', kind: 'folds', name: 'drove and fair stock', crew: 125, out: ['meat'], rate: rate(28000, 125, 25) }
         ]
       });
       R.push({
-        id: 'wr.road.winterings', from: 'wr.blakhed', to: 'wr.travellers', minutes: 60, cap: 18000, carriers: 3, stagger: 120,
+        id: 'wr.road.winterings', from: 'wr.blakhed', to: 'wr.travellers', minutes: 60, cap: 22000, carriers: 3, stagger: 120,
         keep: 12, want: 35,
         goods: { 'wr.blakhed': ['grain', 'potato', 'dairy', 'meat', 'salt', 'rope', 'iron', 'copper'], 'wr.travellers': ['tools'] },
-        expect: { 'wr.travellers': { iron: 4, copper: 3 } }
+        expect: { 'wr.travellers': { iron: 5, copper: 4 } }
       });
 
       S.push({
@@ -741,15 +741,15 @@ var WR_TUNE = (function () {
         works: [
           { id: 'ba.estates', kind: 'store', name: 'the basin granaries and shore landings', crew: 1000, out: [], rate: 0 },
           { id: 'ba.grain', kind: 'farmstead', name: 'the 1,654 km2-eq helix-bean and rice plain', crew: 18000, out: ['grain'],
-            rate: rate(12500000, 18000, 250, win('bk.shielings')), season: 'bk.shielings' },
+            rate: rate(13500000, 18000, 250, win('bk.shielings')), season: 'bk.shielings' },
           { id: 'ba.meat', kind: 'folds', name: 'basin livestock and water-meadows', crew: 3500, out: ['meat'], rate: rate(950000, 3500, 250) },
-          { id: 'ba.cloth', kind: 'weaver', name: 'lotus-silk and flax villages', crew: 1500, out: ['cloth'], rate: rate(45000, 1500, 250) },
-          { id: 'ba.timber', kind: 'lumber', name: 'slope forestry', crew: 1500, out: ['timber'], rate: rate(320000, 1500, 250) }
+          { id: 'ba.cloth', kind: 'weaver', name: 'lotus-silk and flax villages', crew: 1500, out: ['cloth'], rate: rate(55000, 1500, 250) },
+          { id: 'ba.timber', kind: 'lumber', name: 'slope forestry', crew: 1500, out: ['timber'], rate: rate(380000, 1500, 250) }
         ]
       });
       R.push({
-        id: 'wr.road.basin', from: 'wr.basin', to: 'wr.nulab', minutes: 720, cap: 95000, carriers: 12, stagger: 60,
-        want: 55, share: { 'wr.basin': { grain: 0.24, meat: 0.14, cloth: 0.35, timber: 0.5 } },
+        id: 'wr.road.basin', from: 'wr.basin', to: 'wr.nulab', minutes: 720, cap: 125000, carriers: 15, stagger: 60,
+        want: 55, share: { 'wr.basin': { grain: 0.30, meat: 0.18, cloth: 0.40, timber: 0.55 } },
         goods: { 'wr.nulab': ['salt', 'tools', 'ice'] }
       });
 

@@ -50,6 +50,7 @@ function qcBakeChunk(key,list){const G=new THREE.Group();G.name='chunk:'+key;sce
  TSTAT.cur=null;kbake(G);xaDoorsBind();QC_INST+=qcD(window._instances,0);for(const n in KIT.items)KIT.items[n].length=0;
  const e={G,key,sphere:new THREE.Sphere(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.hypot(x1-x0,y1-y0,z1-z0)/2+20),range:key==='landmark'||key==='walls'?1e9:2200,n:list.length};QC_GROUPS.push(e);return e;}
 const QC_BANNERS=[];QB_BANNER_SINK=QC_BANNERS;   /* the spoke banners' cloths, waved by 91l-qc-life.js */
+if(typeof QMOD!=='undefined'&&QMOD.setFit&&typeof KratorInteriors!=='undefined'&&KratorInteriors.sets)QMOD.setFit(it=>KratorInteriors.sets.instantiate(it,0,0,0,{baseY:0,register:false,seed:0,prefix:'local.'}).buildings.every(B=>{const R=B.report||{};return!(R.warnings||[]).length&&!(R.unreached||[]).length;}));
 for(const k of Object.keys(QC_CHUNKS).sort())qcBakeChunk(k,QC_CHUNKS[k]);
 QB_BANNER_SINK=null;
 window._instances=QC_INST;
@@ -68,4 +69,4 @@ try{qcFloraBake();}catch(e){reportErr('qiblai flora: '+(e&&e.stack||e));}
 LABELS=new THREE.Group();LABELS.userData.probeSkip=true;scene.add(LABELS);
 window._registered=REG.length;window._chunks=QC_GROUPS.length;window._buildMs=Math.round(performance.now()-QC_B0);
 window._qiblai=Object.assign(window._qiblaiPlan||{},{placed:QC_ALL.length,extra:QC_EXTRA.length,chunks:QC_GROUPS.length,
- byKind:QC_ALL.reduce((a,p)=>{a[p.kind]=qcD(a[p.kind],0)+1;return a;},{}),xanaduShare:(()=>{const h=QC_PLACE.filter(p=>p.kind==='lot'&&/^(qb_row_|qb_corner|qb_court|xa_(rich|mid|poor))/.test(p.key));return h.length?+(h.filter(p=>/^xa_/.test(p.key)).length/h.length).toFixed(3):0;})()});
+ byKind:QC_ALL.reduce((a,p)=>{a[p.kind]=qcD(a[p.kind],0)+1;return a;},{}),xanaduShare:(()=>{const h=QC_PLACE.filter(p=>p.kind==='lot'&&/^(qb_row_|qb_mod_|qb_corner|qb_court|xa_(rich|mid|poor))/.test(p.key));return h.length?+(h.filter(p=>/^xa_/.test(p.key)).length/h.length).toFixed(3):0;})()});

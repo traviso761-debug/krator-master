@@ -211,7 +211,20 @@
     for (const L of list) for (const u of L[1]) r.wins.push({ e: L[0], u: u, sill: r3(r.y + L[2]), top: r3(r.y + L[3]), w: L[4] });
   };
   const L = [];
-  const add = function (it) { L.push(Object.assign({ culture: 'xanadu' }, it)); return it; };
+  /* a vaulted room's ceiling as the placer reads it (20-rooms IX.normVault), by 78n xcCeiling's rule: 'banded' and 'tiled' a
+     pointed barrel across the short side of the room's box, springing min(span x .45, h - 2.9) under its top (none under .8,
+     a flat band); 'muq' a muqarnas cornice of two tiers (.45 each, 78l muqCornice) round a flat top, about 1 m out from every wall */
+  const vaultOf = function (r) {
+    if (r.vault || !r.poly) return;
+    if (r.ceil === 'muq') { r.vault = { cornice: 0.95, band: 1.0 }; return; }
+    if (r.ceil !== 'banded' && r.ceil !== 'tiled') return;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const p of r.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+    const W = x1 - x0, D = z1 - z0, span = Math.min(W, D), rise = Math.min(span * 0.45, r.h - 2.9);
+    if (rise < 0.8) return;
+    r.vault = { rise: r3(rise), span: r3(span), axis: W >= D ? [1, 0] : [0, 1], c: [r3((x0 + x1) / 2), r3((z0 + z1) / 2)] };
+  };
+  const add = function (it) { (it.rooms || []).forEach(vaultOf); L.push(Object.assign({ culture: 'xanadu' }, it)); return it; };
 
   /* ================================================================ the Sultan's Palace (E1, E2a, E2b)
      Blueprint rect u -390..-280, v 215..305 (the curtain 110 x 90): x = u + 335, z = 260 - v. The curtain stands on the

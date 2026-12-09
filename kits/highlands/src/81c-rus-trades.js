@@ -93,7 +93,7 @@ function buildHlRusBakehouse(G,o){reseed(26001+(o.v|0));const W=8.6,D=6.8,F=.45,
  /* wooden baker's peels leaning at the oven + birch firewood + flour sacks */
  for(let k=0;k<3;k++){const px=ox-1.1+k*.35;beam('vWood',[px,0,oz+2.05],[px+.08,2.15,oz+1.68],.045,.045,log);vB('vWood',px+.08,1.95,oz+1.66,.26,.36,.03,0,hC(0xd4a86a));}
  hnWoodpile(-W/2-1.6,0,2.8,0,2.8,1.35);hnSacks(3.6,0,fz+1.2,4);hnBarrel(W/2+.75,0,1.2,.34,.85);
- vnFolk(.4,fz+2.4,2,1.6);}
+ }
 
 /* 2. hl_rus_butcher — Carpathian log butcher shop & tall koptil'nya timber smokehouse, meat racks & fenced yard */
 function buildHlRusButcher(G,o){reseed(26011+(o.v|0));const W=7.8,D=6.2,F=.45,H=2.8,SX=-1.4,SZ=-.8;
@@ -124,9 +124,9 @@ function buildHlRusButcher(G,o){reseed(26011+(o.v|0));const W=7.8,D=6.2,F=.45,H=
  vnPyrRoof('vPyrSh',kx,kh+2.2,kz,1.1,1.1,.75,0,sh,.2);
  /* wattle holding pen behind smokehouse with pigs, brine barrels & alder smoking wood */
  hnRUWattle([2.4,0,-5.4],[7.2,0,-5.4],1,aged);hnRUWattle([7.2,0,-5.4],[7.2,0,1.2],1,aged);hnRUWattle([2.4,0,-5.4],[2.4,0,-3.2],1,aged);
- hnRUBeast(4.8,-4.1,.6,'pig');hnRUBeast(5.9,-3.4,2.3,'pig');FURNISH('hl_rus_trough',3.6,0,-4.5,0,{v:0});
+ hlRngSkip(2);FURNISH('hl_rus_trough',3.6,0,-4.5,0,{v:0});
  hnBarrel(2.8,0,1.6,.34,.85);hnBarrel(3.55,0,1.7,.34,.85);hnWoodpile(SX-W/2-1.1,0,-1.8,Math.PI/2,3.4,1.3);
- vnFolk(-.5,fz+3.2,2,1.5);}
+ }
 
 /* 3. hl_rus_distillery — Highland peat-fired pot-still distillery & ale brewhouse with pagoda malting vent & copper swan-neck */
 function buildHlRusDistillery(G,o){reseed(26021+(o.v|0));const W=10.2,D=7.2,F=.75,H=3.2,HX=1.4,HZ=-.8;
@@ -171,7 +171,7 @@ function buildHlRusDistillery(G,o){reseed(26021+(o.v|0));const W=10.2,D=7.2,F=.7
  for(let r=0;r<3;r++)vB('hTurfB',px,r*.42,pz,2.6-r*.28,.4,1.6-r*.16,0,hC(0x4a3b2c));
  for(const sx of[-1.35,1.35])for(const sz2 of[-.85,.85])vPst('vPost',px+sx,0,pz+sz2,.07,1.85,log);
  vnShedRoof(px,1.85,pz,3,2,.38,0,'vWood',log,.2,.08);
- hnSacks(HX-3.8,0,fz+1.8,4);vnFolk(HX,fz+3.2,2,1.8);}
+ hnSacks(HX-3.8,0,fz+1.8,4);}
 
 /* 4. hl_rus_inn — Postoyaly dvor: two-storey Slavic log coaching inn & L-wing stables around a gated cobbled yard */
 function buildHlRusInn(G,o){reseed(26031+(o.v|0));const W=13.2,D=7.6,F=.55,H1=2.9,H2=2.7,IZ=-4.4,IX=-2.2;
@@ -203,7 +203,7 @@ function buildHlRusInn(G,o){reseed(26031+(o.v|0));const W=13.2,D=7.6,F=.55,H1=2.
  for(const zz of[-1,1.6,4.2])vPst('vPostB',sx-sw/2-.05,.35,sz+zz,.11,sh1,log);
  hnDoorway(sx-sw/2,.35+sh1+.15,sz+1.6,-Math.PI/2,1.5,1.4,{c:barn});
  FURNISH('hl_rep_horse_stall',sx-.9,.35,sz+.4,-Math.PI/2);
- hnRUBeast(sx-3.3,sz+2.8,-.3,'horse');hnRUBeast(sx-3.5,sz+.2,.4,'horse');
+ hlRngSkip(2);
  FURNISH('hl_rus_trough',sx-2.9,0,sz-1.8,Math.PI/2,{v:1});FURNISH('hl_rus_hay_rack',sx-3.2,0,sz+5.2,0,{v:0});
  /* front log courtyard fence & carved Slavic bochka gate-arch at +z */
  const gz=8.8;
@@ -218,7 +218,7 @@ function buildHlRusInn(G,o){reseed(26031+(o.v|0));const W=13.2,D=7.6,F=.55,H1=2.
  hnSign(2.75,3.2,gz+.45,0,'horse',1);
  /* yard wagons, porch tables & travellers */
  FURNISH('hl_rus_cart',-6.8,0,4.4,.55);FURNISH('hl_rus_porch_set',-6.8,0,.2,0);
- hnWoodpile(-9.4,0,-2.2,Math.PI/2,4.2,1.6);vnFolk(-1.5,3.8,4,2.8);}
+ hnWoodpile(-9.4,0,-2.2,Math.PI/2,4.2,1.6);}
 
 /* 5. hl_rus_market — Torg covered Slavic timber market arcade & stalls with carved gables */
 function buildHlRusMarket(G,o){reseed(26041+(o.v|0));const W=13.6,D=6.2,F=.35,H=3.1,MZ=-2.8;
@@ -247,7 +247,7 @@ function buildHlRusMarket(G,o){reseed(26041+(o.v|0));const W=13.6,D=6.2,F=.35,H=
  FURNISH('hl_rus_cloth_stall',-5.6,0,3.8,.25);FURNISH('hl_rus_stall',0,0,4.4,0,{v:1});FURNISH('hl_rus_stall',5.6,0,3.8,-.25,{v:3});
  FURNISH('hl_rep_weighing_beam',2.3,F,MZ+1.4,0);
  hnSacks(-8.2,0,1.2,4);hnBarrel(8.2,0,1.4,.35,.88);hnBarrel(8.8,0,2.1,.35,.88);hnCrate(-7.6,0,5.2,.75,.3);
- hnRUCart(8.2,-2.2,-.4);vnFolk(0,2.2,5,3.6);}
+ hnRUCart(8.2,-2.2,-.4);}
 
 /* ================================================================ 2. CRAFTS AND WORKS */
 
@@ -282,7 +282,7 @@ function buildHlRusWeaver(G,o){reseed(26051+(o.v|0));const W=9.6,D=6.8,F=.5,H1=2
  hnRUVeshala(dx+.4,0,dz+4.3,0,4.4,2.45,aged,[0xb83224,0x224880,0xd89e32,0x2f6d4c]);
  FURNISH('hl_rus_cloth_stall',WX+1.6,0,fz+2.4,0);
  FURNISH('iziz_vern_water_butt',dx-2.4,0,dz-1.4,0,{v:1});hnWoodpile(WX-W/2-1.1,0,WZ,Math.PI/2,4,1.45);
- vnFolk(1.2,fz+3,2,1.8);}
+ }
 
 /* 7. hl_rus_tannery — Bark-tanning pit yard, turf-roofed currier shed, hide-stretching frames & beamhouse */
 function buildHlRusTannery(G,o){reseed(26061+(o.v|0));const W=8.2,D=5.8,F=.4,H=2.6,BX=-4.2,BZ=-2.2;
@@ -319,7 +319,7 @@ function buildHlRusTannery(G,o){reseed(26061+(o.v|0));const W=8.2,D=5.8,F=.4,H=2
  hnWoodpile(BX-W/2-1.1,0,BZ+.4,Math.PI/2,4.4,1.5);
  FURNISH('iziz_vern_water_butt',px+3.6,0,pz-2.6,0,{v:1});hnBarrel(px+3.5,0,pz+1.8,.34,.85);hnBarrel(px+3.5,0,pz+2.65,.34,.85);
  hnRUWattle([-9.2,0,-6.4],[9.2,0,-6.4],1.05,log);hnRUWattle([9.2,0,-6.4],[9.2,0,5.6],1.05,log);
- vnFolk(.8,2.6,2,1.8);}
+ }
 
 /* 8. hl_rus_woodcarver — Slavic woodcarver, cooper & potter's kiln workshop */
 function buildHlRusWoodcarver(G,o){reseed(26071+(o.v|0));const W=8.4,D=6.2,F=.45,H=2.85,WX=-2.4,WZ=-1.6;
@@ -352,7 +352,7 @@ function buildHlRusWoodcarver(G,o){reseed(26071+(o.v|0));const W=8.4,D=6.2,F=.45
  vPst('vPipeR',kx,3.1,kz,.24,1.35,clay);
  vB('vClayB',kx,.75,kz+1.45,.95,.85,.45,0,clay);vBall('vEmber',kx,.98,kz+1.66,.2,null,.14);
  FURNISH('hl_rep_pot_shelves',kx+.4,0,kz+3.2,0);
- hnBarrel(3.2,0,4.2,.34,.85);vnFolk(.2,fz+2.8,2,1.6);}
+ hnBarrel(3.2,0,4.2,.34,.85);}
 
 /* 9. hl_rus_warehouse — Ambar: heavy raised Slavic log storehouse on boulder staddle piers with cantilevered veranda & hoist */
 function buildHlRusWarehouse(G,o){reseed(26081+(o.v|0));const W=11.4,D=7.2,PH=.95,H1=2.8,H2=2.1,OV=1.5;
@@ -388,7 +388,7 @@ function buildHlRusWarehouse(G,o){reseed(26081+(o.v|0));const W=11.4,D=7.2,PH=.9
  hnSign(W/2-.2,y1+2.3,D/2+OV-.15,0,'sack',.95);
  FURNISH('hl_rep_weighing_beam',-3.4,y1,D/2+.75,0);
  hnSacks(3.4,y1,D/2+.7,5);hnBarrel(-3.8,0,D/2+OV+1.4,.35,.88);hnCrate(3.4,0,D/2+OV+1.5,.8,.25);
- FURNISH('hl_rus_cart',4.2,0,D/2+OV+3.1,-.35);vnFolk(-1.6,D/2+OV+2.8,2,1.6);}
+ FURNISH('hl_rus_cart',4.2,0,D/2+OV+3.1,-.35);}
 
 /* 10. hl_rus_charcoal_works — Highland peat/charcoal clamp, birch-tar degtyarnya retort & bloomery casting shed */
 function buildHlRusCharcoalWorks(G,o){reseed(26091+(o.v|0));const W=7,D=5.4,F=.35,H=2.7,SX=5.2,SZ=-1.6;
@@ -422,7 +422,7 @@ function buildHlRusCharcoalWorks(G,o){reseed(26091+(o.v|0));const W=7,D=5.4,F=.3
  FURNISH('hl_rus_forge',SX-1.2,0,SZ+D/2+2.1,0);FURNISH('hl_rus_anvil',SX+1.2,0,SZ+D/2+2.2,0);
  FURNISH('hl_rus_quench_barrel',SX+2.4,0,SZ+D/2+1.8,0);
  hnWoodpile(-6.2,0,3.4,0,4.2,1.5);hnSign(SX+W/2-.2,F+2.35,SZ+D/2,0,'hammer',.85);
- vnFolk(.4,3.2,2,2);}
+ }
 
 /* 11. hl_rus_mine — Timber-collared highland adit portal, log headframe windlass, ore-sorting crib & rail-cart */
 function buildHlRusMine(G,o){reseed(26101+(o.v|0));const MX=1.8,MZ=-5.2;
@@ -463,7 +463,7 @@ function buildHlRusMine(G,o){reseed(26101+(o.v|0));const MX=1.8,MZ=-5.2;
  hnRUTurf(lx,2.7,lz,4.6,4,.92,0,.45,'hGableLog',log,7);
  vnDoor(lx,.35,lz+2,0,.9,1.88,'vWood',log,tar,false);vnWin(lx+4.6/2,.35+.85,lz,Math.PI/2,.65,.7,'glass','hPaint',hC(HPAL.white));
  vnChimney(lx-1.3,2.5,lz-.8,1.8,.11,true);
- FURNISH('hl_rep_timber_stack',-1.8,0,4.8,0);vnFolk(MX+1.8,4.4,2,1.5);}
+ FURNISH('hl_rep_timber_stack',-1.8,0,4.8,0);}
 
 /* 12. hl_rus_quarry — Stepped granite/slate quarry face, timber A-frame derrick crane & mason's shed */
 function buildHlRusQuarry(G,o){reseed(26111+(o.v|0));const QX=-3.2,QZ=-3.8;
@@ -494,7 +494,7 @@ function buildHlRusQuarry(G,o){reseed(26111+(o.v|0));const QX=-3.2,QZ=-3.8;
  hnNal(sx+1.5,.4+.88,sz+sd/2,0,.8,.95,'glass',hC(HPAL.white),{accent:hC(HPAL.blue)});
  FURNISH('hl_rus_grindstone',sx-2.2,0,sz+sd/2+1.8,0);
  FURNISH('hl_rus_tool_board',sx+1.5,.4,sz+sd/2+.12,0);
- hnRUCart(-1.2,5.2,.35);vnFolk(2.6,4.4,2,1.8);}
+ hnRUCart(-1.2,5.2,.35);}
 
 /* 13. hl_rus_generator — Salvaged Ancient turbine & peat-boiler rustic powerhouse (matches 81b-rus-salvage.js aesthetic) */
 function buildHlRusGenerator(G,o){reseed(26121+(o.v|0));const R=1.95,BL=7.6,yc=1.15+R,BX=-2.2,BZ=-1.2;
@@ -535,7 +535,7 @@ function buildHlRusGenerator(G,o){reseed(26121+(o.v|0));const R=1.95,BL=7.6,yc=1
  beam('vRope',[dx,.45+dh-.3,dz+dd/2],[px,6.6,pz],.025,.025,hC(0x2e2a26));
  FURNISH('pa_battery_bank',dx-1.4,0,dz+dd/2+1.4,0);FURNISH('hl_rep_engine_bell',-6.4,0,3.2,.3);
  hnWoodpile(-2.8,0,3.8,0,4.2,1.5);hnSign(dx+dw/2-.2,.45+2.4,dz+dd/2,0,'gear',.88);
- vnFolk(1.2,4.2,2,1.6);}
+ }
 
 /* ================================================================ 3. CIVIC AND SACRED */
 
@@ -565,7 +565,7 @@ function buildHlRusShrine(G,o){reseed(26131+(o.v|0));const W=3.6,D=3.6,F=.85,H=2
  /* votive golubets posts, offering bench & pilgrim */
  hnRUGolubets(-3.4,0,2.6,.2,log,white);hnRUGolubets(3.4,0,2.6,-.2,log,white);
  FURNISH('hl_rus_log_bench',-2.8,0,.2,Math.PI/2,{v:0});FURNISH('pa_offerings',2.6,0,.8,-.4);
- vnFolk(.6,3.6,1,.8);}
+ }
 
 /* 15. hl_rus_pogost — Wooden pogost funerary chapel with shingled onion cupola & fenced yard of roofed golubets grave-posts */
 function buildHlRusPogost(G,o){reseed(26141+(o.v|0));const W=6.2,D=8.2,F=.65,H=3.7,CZ=-2.2;
@@ -600,7 +600,7 @@ function buildHlRusPogost(G,o){reseed(26141+(o.v|0));const W=6.2,D=8.2,F=.65,H=3
  for(const [gx,gz2,ry] of[[-6.4,-1.8,.1],[-5.2,1.6,-.12],[-6.8,4.8,.08],[5.4,-5.4,-.15],[6.6,-1.6,.12],[5.2,2,.05],[6.8,5.2,-.1],[-3.8,6.2,0]])
   hnRUGolubets(gx,0,gz2,ry,log,white);
  FURNISH('hl_rus_grave_board',4.2,0,5.8,.1);FURNISH('hl_rus_grave_board',-4.2,0,-2.6,-.1);
- vnFolk(0,5.4,2,1.8);}
+ }
 
 /* 16. hl_rus_skete — Wooden skit monastery compound: shatyor log chapel, turf-roofed monk cells, bell-gate & herb cloister */
 function buildHlRusSkete(G,o){reseed(26151+(o.v|0));
@@ -641,7 +641,7 @@ function buildHlRusSkete(G,o){reseed(26151+(o.v|0));
  /* cloister well, herb planters & log benches */
  FURNISH('hl_rep_roofed_well',-3.6,0,4.2,0);
  FURNISH('iziz_vern_planter',3.8,0,3.2,0,{v:0});FURNISH('iziz_vern_planter',3.8,0,5.6,0,{v:0});
- FURNISH('hl_rus_log_bench',-3.6,0,1.2,0,{v:0});vnFolk(0,4.8,3,2.2);}
+ FURNISH('hl_rus_log_bench',-3.6,0,1.2,0,{v:0});}
 
 /* 17. hl_rus_school — Village gramota schoolhouse & clan chronicler's lodge with carved prichelina & ridge belfry */
 function buildHlRusSchool(G,o){reseed(26161+(o.v|0));const W=10.6,D=7.4,F=.55,H=3.25,SZ=-.8;
@@ -668,7 +668,7 @@ function buildHlRusSchool(G,o){reseed(26161+(o.v|0));const W=10.6,D=7.4,F=.55,H=
  FURNISH('hl_rep_slate_board',1.8,0,fz+2.1,0);
  FURNISH('hl_rus_log_bench',1.8,0,fz+3.8,Math.PI,{v:1});
  FURNISH('hl_rep_swing',-4.2,0,fz+2.8,.2);
- hnWoodpile(-W/2-1.05,0,SZ-.4,Math.PI/2,3.6,1.4);vnFolk(.8,fz+3,3,2);}
+ hnWoodpile(-W/2-1.05,0,SZ-.4,Math.PI/2,3.6,1.4);}
 
 /* 18. hl_rus_healer — Znakhar' herbalist infirmary & log banya steam-bath annex with herb-drying porch & apothecary beds */
 function buildHlRusHealer(G,o){reseed(26171+(o.v|0));const W=9.2,D=6.6,F=.5,H=2.9,HX=-2.6,HZ=-1.2;
@@ -701,7 +701,7 @@ function buildHlRusHealer(G,o){reseed(26171+(o.v|0));const W=9.2,D=6.6,F=.5,H=2.
  FURNISH('iziz_vern_water_butt',bx-1.8,0,bz+bd/2+1.05,0,{v:1});
  FURNISH('hl_rep_sweep_well',5.2,0,4.2,-.4);
  FURNISH('iziz_vern_planter',-4.6,0,5.2,0,{v:0});FURNISH('iziz_vern_planter',-1.2,0,5.2,0,{v:0});
- hnWoodpile(bx+bw/2+.85,0,bz,Math.PI/2,3.2,1.3);vnFolk(0,4.4,2,1.8);}
+ hnWoodpile(bx+bw/2+.85,0,bz,Math.PI/2,3.2,1.3);}
 
 /* 19. hl_rus_guild_lodge — Craft artel' brotherhood hall (Novgorodian jettied two-storey timber lodge) */
 function buildHlRusGuildLodge(G,o){reseed(26181+(o.v|0));const W=12.4,D=8.4,F=.7,H1=2.95,H2=2.65,GZ=-.6;
@@ -727,7 +727,7 @@ function buildHlRusGuildLodge(G,o){reseed(26181+(o.v|0));const W=12.4,D=8.4,F=.7
  for(const u of[-3.3,3.3])hnRUShield(u,y2-.22,fz+.25,0,.42,red,ochre);
  hnStoneChimney(-3.6,yTop-1.1,GZ-1.8,top-yTop+1.4,.76);
  FURNISH('hl_rep_notice_board',3.6,0,fz+2.1,0);FURNISH('hl_rep_samovar_table',-3.8,0,fz+2.2,0);
- FURNISH('hl_rus_porch_bench',-3.8,0,fz+3.4,Math.PI,{v:0});vnFolk(.8,fz+3.8,3,2);}
+ FURNISH('hl_rus_porch_bench',-3.8,0,fz+3.4,Math.PI,{v:0});}
 
 /* 20. hl_rus_envoy_lodge — Posol'sky dvor: carved Slavic clan truce & envoy guest-house with terem turret */
 function buildHlRusEnvoyLodge(G,o){reseed(26191+(o.v|0));const W=12.6,D=8.2,F=.7,H1=3,H2=2.6,EZ=-1.8,EX=-1.2;
@@ -754,9 +754,9 @@ function buildHlRusEnvoyLodge(G,o){reseed(26191+(o.v|0));const W=12.6,D=8.2,F=.7
  hnStoneChimney(EX-4,yTop-1.1,EZ-1.6,top-yTop+1.5,.76);
  /* truce forecourt: twin banner poles, hitching rail, envoy horse & samovar hospitality table */
  vnBannerPole(-7.6,0,6.8,0,6.6,red);vnBannerPole(7.6,0,6.8,0,6.6,blue);
- FURNISH('hl_rep_hitching_rail',5.4,0,4.6,Math.PI/2);hnRUBeast(4.1,4.6,Math.PI/2,'horse');
+ FURNISH('hl_rep_hitching_rail',5.4,0,4.6,Math.PI/2);rng();
  FURNISH('hl_rep_samovar_table',-5.2,0,4.2,0);FURNISH('hl_rus_porch_bench',-5.2,0,5.5,Math.PI,{v:0});
- hnSign(tx+1.8,F+2.6,tz+.8,0,'star',.9);vnFolk(-.8,4.8,3,2.2);}
+ hnSign(tx+1.8,F+2.6,tz+.8,0,'star',.9);}
 
 /* ================================================================ 4. WALLS AND GARRISON */
 
@@ -787,7 +787,7 @@ function buildHlRusWatchtower(G,o){reseed(26201+(o.v|0));const W=5.2,F=.9,H1=6.6
  /* short tyn palisade wing-stubs, spear rack, signal horn & brazier */
  for(const s of[-1,1])for(let i=0;i<6;i++)vPst('vPostB',s*(W/2+.35+i*.34),0,-.8,.17,3.3+(i%2)*.18,log);
  FURNISH('hl_rus_spear_rack',-3.6,0,3.2,.3);FURNISH('hl_rus_horn_post',3.4,0,3.4,-.3);
- FURNISH('hl_tri_brazier',2.2,0,4.4,0);vnFolk(-.8,4.6,1,.8);}
+ FURNISH('hl_tri_brazier',2.2,0,4.4,0);}
 
 /* 22. hl_rus_gate — Ostrog timber palisade gatehouse with double iron-bound gates, oblom gallery & tyn walls */
 function buildHlRusGate(G,o){reseed(26211+(o.v|0));const GW=6.8,GD=6.2,H1=4.4,OW=8,OD=7.4,OH=2.2;
@@ -823,7 +823,7 @@ function buildHlRusGate(G,o){reseed(26211+(o.v|0));const GW=6.8,GD=6.2,H1=4.4,OW
   for(const u of[4.2,9.2])vPst('vPost',s*u,0,-1.35,.1,2.45,tar);
   vnLadder(s*8.2,0,-1.85,Math.PI,2.6,log);
   vnBannerPole(s*4.2,0,GD/2+1.2,0,6.2,red);}
- vnFolk(2.2,GD/2+2.4,2,1.5);}
+ }
 
 /* 23. hl_rus_barracks — Druzhina clan long-barracks with carved shield-gallery, weapon racks & muster yard */
 function buildHlRusBarracks(G,o){reseed(26221+(o.v|0));const W=18.2,D=8,F=.6,H1=3,H2=2.3,BZ=-2.2;
@@ -850,7 +850,7 @@ function buildHlRusBarracks(G,o){reseed(26221+(o.v|0));const W=18.2,D=8,F=.6,H1=
  FURNISH('hl_rus_spear_rack',-6.4,0,4.6,0);FURNISH('hl_rep_weapon_rack',6.4,0,4.6,0);
  FURNISH('hl_rus_pell',-2.8,0,5.2,0);FURNISH('hl_rus_target_butt',3.2,0,5.6,Math.PI);
  vnBannerPole(-8.6,0,5.8,0,6.4,red);vnBannerPole(8.6,0,5.8,0,6.4,hC(HPAL.teal));
- hnFirepit(0,0,5.2,.8);vnFolk(-1.2,4,4,2.8);}
+ hnFirepit(0,0,5.2,.8);}
 
 /* 24. hl_rus_tollhouse — Zastava mountain-pass & quay tollhouse with counterweighted turnpike barrier, scale-beam & guard porch */
 function buildHlRusTollhouse(G,o){reseed(26231+(o.v|0));const W=7.8,D=6.2,F=.55,H=2.95,TX=-3.6,TZ=-.8;
@@ -887,7 +887,7 @@ function buildHlRusTollhouse(G,o){reseed(26231+(o.v|0));const W=7.8,D=6.2,F=.55,
  /* customs weighing beam, tariff board, sign & inspected cargo */
  hnSign(px+.78,F+2.25,fz-.2,0,'scales',.92);
  FURNISH('hl_rep_weighing_beam',rx-1.8,0,-2.6,Math.PI/2);FURNISH('hl_rep_notice_board',TX-1.8,0,fz+1.8,0);
- hnCrate(rx-1.8,0,-4.4,.78,.2);hnBarrel(rx-1.9,0,-5.3,.34,.85);vnFolk(rx-.6,3.4,2,1.6);}
+ hnCrate(rx-1.8,0,-4.4,.78,.2);hnBarrel(rx-1.9,0,-5.3,.34,.85);}
 
 /* ================================================================ 5. ORCHARDS AND DAIRIES */
 
@@ -903,13 +903,9 @@ function buildHlRusOrchard(G,o){reseed(26241+(o.v|0));
  vnStairs(1.5,0,-1.3,0,1.8,.65,3,'vStone',rub);
  const trees=[[-2.8,.72,-6.8,0xd03428],[1.2,.72,-4.2,0x6e2e68],[5.4,.72,-6.6,0xd03428],[8.2,.72,-3.8,0xd89e32],
   [-8.2,0,2.2,0xd03428],[-4.2,0,4.8,0x6e2e68],[.4,0,2.8,0xd03428],[4.6,0,5.2,0xd89e32]];
- for(const [tx,ty,tz,fc] of trees){
-  vPst('vPostB',tx,ty,tz,.18,1.65,bark);
-  for(let b=0;b<3;b++){const a=b*TAU/3+.4;beam('vWood',[tx,ty+1.35,tz],[tx+Math.sin(a)*.95,ty+2.25,tz+Math.cos(a)*.95],.1,.1,bark);}
-  for(let c=0;c<5;c++){const a=c*TAU/5,cr=c===0?0:.85,cy=c===0?ty+2.85:ty+2.35;
-   kput('vLeaf',[tx+Math.sin(a)*cr,cy,tz+Math.cos(a)*cr],null,[1.15,.88,1.15],hC(vPick([0x4c7c36,0x5a8c40,0x3f6c2e])));}
-  for(let f=0;f<6;f++){const a=f*TAU/6+.2;
-   kput('hPaintBall',[tx+Math.sin(a)*1.12,ty+2.15+(f%2)*.35,tz+Math.cos(a)*1.12],null,[.09,.09,.09],hC(fc));}}
+ for(const [tx,ty,tz] of trees){
+  hlRngSkip(5);
+  if(typeof kFloraSocket==='function')kFloraSocket('orchard',tx,ty,tz,0,{h:3.6,hint:'fruit_tree'});}
  /* Slavic paseka apiary: 5 carved upright log koloda beehives with pitched shingle caps & painted flight-boards */
  const hiveColors=[HPAL.red,HPAL.ochre,HPAL.blue,HPAL.teal,HPAL.white];
  for(let i=0;i<5;i++){const hx=3.6+(i%3)*1.95,hz=-.2+Math.floor(i/3)*2.1,hc=hC(hiveColors[i]);
@@ -927,7 +923,7 @@ function buildHlRusOrchard(G,o){reseed(26241+(o.v|0));
  for(const s of[-.58,.58])vPst('vPost',px+s,.28,pz,.08,1.75,aged);
  vB('vWood',px,1.88,pz,1.45,.18,.24,0,aged);vPst('vPost',px,.96,pz,.07,1.25,white);vB('vWood',px,1.52,pz,.95,.08,.08,.4,white);
  hnBarrel(sx+2.1,0,sz+sd/2+1.2,.34,.85);hnCrate(sx-1.8,0,sz+sd/2+1.3,.7,.2);
- hnSign(sx+sw/2-.2,.35+2.1,sz+sd/2,0,'sheaf',.82);vnFolk(-.8,6.4,2,2);}
+ hnSign(sx+sw/2-.2,.35+2.1,sz+sd/2,0,'sheaf',.82);}
 
 /* 26. hl_rus_dairy — Carpathian Hutsul koliba octagonal log alpine sheep-and-cattle cheese dairy, whey cauldron & aging cellar */
 function buildHlRusDairy(G,o){reseed(26251+(o.v|0));const KX=-4.2,KZ=-2.2,KR=3.4;
@@ -957,9 +953,9 @@ function buildHlRusDairy(G,o){reseed(26251+(o.v|0));const KX=-4.2,KZ=-2.2,KR=3.4
  vnDoor(cx,0,cz+1.82,0,.88,1.68,'vWood',tar,ochre,false);
  /* split-rail sheep & dairy-cow milking fold (keeps +x outer strip clear for reclaimed dress) */
  vnFence(4.2,0,2.2,8.4,10.4,0,log,2.4,1.1);
- hnRUBeast(2.8,1.2,.5,'cow');hnRUBeast(5.4,3.4,2.1,'sheep');hnRUBeast(3.6,4.8,-.7,'sheep');hnRUBeast(6.1,.4,1.4,'goat');
+ hlRngSkip(4);
  FURNISH('hl_rus_trough',1.8,0,5.2,0,{v:0});
- hnSign(KX+1.35,2.45,KZ+KR+.48,0,'barrel',.82);vnFolk(-.2,4.4,2,1.6);}
+ hnSign(KX+1.35,2.45,KZ+KR+.48,0,'barrel',.82);}
 
 /* 27. hl_rus_mushroom_cellar — Sunken Slavic turf pogreb mushroom & root cellar works */
 function buildHlRusMushroomCellar(G,o){reseed(26261+(o.v|0));
@@ -985,7 +981,7 @@ function buildHlRusMushroomCellar(G,o){reseed(26261+(o.v|0));
    kput('hLogX',[px+u,.52,lz],null,[1.9,.11,.11],log);
    for(let m=0;m<4;m++)kput('hPaintBall',[px+u-.65+m*.44,.66,lz+rr(-.06,.06)],null,[.09,.06,.09],hC(vPick([0xe8dcc4,0xd4a45a,0xc88a48])));}}
  FURNISH('iziz_vern_crate',-4.8,0,3.8,.2,{v:1});FURNISH('iziz_vern_barrel',3.8,0,2.8,0,{v:0});
- vnFolk(-.4,6.4,2,1.4);}
+ }
 
 /* ---------------------------------------------------------------- registry */
 HL.def({key:'hl_rus_bakehouse',name:'Log bakehouse',branch:'rustic',family:'Food and hospitality',tags:HRU_TAG(['shop','industry'],'middle',{job:'baking',role:'bakery'}),w:19,d:16,h:9,build:buildHlRusBakehouse});

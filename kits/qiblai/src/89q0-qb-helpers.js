@@ -115,7 +115,7 @@ function qnWins(x,y,z,w,d,ry,hs,k,o){o=o||{};const P=(o.pitch==null?2.6:o.pitch)
   const opt={noVal:!(o.val==='all'||(o.val&&s===0)),valC:o.valC};
   for(const [cnt,len,fz,fx] of faces){for(let i=0;i<cnt;i++){const u=-len/2+len*(i+.5)/cnt;
    if(fz>0&&((s===0&&(o.skip||[]).some(r=>u>r[0]&&u<r[1]))||(o.skipUp||[]).some(r=>u>r[0]&&u<r[1])))continue;
-   if(fz<0&&s===0&&(o.skipBack||[]).some(r=>u>r[0]&&u<r[1]))continue;   /* o.skipBack: the back face's ground storey (a monastery range's court door) */
+   if(fz<0&&((s===0&&(o.skipBack||[]).some(r=>u>r[0]&&u<r[1]))||(o.skipBackUp||[]).some(r=>u>r[0]&&u<r[1])))continue;   /* o.skipBack / o.skipBackUp: the back face's ground or all storeys (court doors & abutting L-wings) */
    const p=fz?loc(x,z,fz*u,fz*(d*f/2-.04),ry):loc(x,z,fx*(w*f/2-.04),fx*u,ry);
    xnTibWin(p[0],sill,p[1],ry+(fz>0?0:fz<0?Math.PI:fx*Math.PI/2),ww,hh,kind,trim,opt);}}
   yy+=hs[s];}}

@@ -602,7 +602,7 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 		if fam == null:
 			out["unmatched"][ex["lib"]] = true
 			continue
-		swap[imported[i]] = _material(fams[fam], imported[i], tex_dir, cache, gmats[i].get("doubleSided", false))
+		swap[imported[i]] = _material(fams[fam], imported[i], tex_dir, cache, gmats[i].get("doubleSided", false), not ex.get("uvMetres", false))
 		out["families"][fam] = out["families"].get(fam, 0) + 1
 	# the catalog furniture's render families (extras {family}): vertex-coloured meshes with no UVs, whose map is a
 	# DETAIL map the page projects triplanar from the mesh's own position (girder/src/48-detail.js), scaled by
@@ -652,6 +652,7 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 						if not cache.has(nm):
 							var w := nm.duplicate() as ShaderMaterial
 							w.set_shader_parameter("world_uv", true)
+							w.set_shader_parameter("flip_v", false)   # wuv_box's own v, as before (see _material)
 							cache[nm] = w
 						nm = cache[nm]
 						out["world_uv"] = out.get("world_uv", 0) + 1
@@ -707,9 +708,14 @@ static func _tex(path: String, cache: Dictionary, role := "albedo") -> Texture2D
 	return t
 
 
-static func _material(F: Dictionary, old: Material, tex_dir: String, cache: Dictionary, double_sided: bool) -> ShaderMaterial:
+# flip_v: three loads a library map with flipY (core/export/09-core-export-adapters.js says so for the world exports, and
+# world_import.gd turns it into flip_v), so its v = 1 is the image's top and glTF carries three's UVs as they are. Without
+# the flip every pack map with an up (a banner, a sign, a face frieze, roof tiles' lap) drew upside down. UVs kit_pack
+# synthesized in metres (extras uvMetres: v = -y, already the image's top up) and the instanced world-box UVs keep it off
+static func _material(F: Dictionary, old: Material, tex_dir: String, cache: Dictionary, double_sided: bool, flip_v := false) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.shader = variant(double_sided)   # glTF carries three's side per material; a pack family has no alpha test
+	sm.set_shader_parameter("flip_v", flip_v)
 	var files: Dictionary = F.get("files", {})
 	if files.has("map"):
 		sm.set_shader_parameter("albedo_tex", _tex(tex_dir + "/" + files["map"], cache))

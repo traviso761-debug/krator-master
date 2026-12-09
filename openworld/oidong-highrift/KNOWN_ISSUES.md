@@ -45,8 +45,12 @@
   re-run on the integration line (the scale-model queue); the region's re-cut on the edited model; the region's ring
   (`src/48-world-site.js`, `LS.RING`) at the accepted sites, re-fitted to the web region's own relief (a knoll of the
   Godot station's 32 m bake is not in the web region's land: the kind of site and the place hold, the metre does not);
-  the sim's books and its year test; the web page's re-bake. The hamlets are placement only: no people, no interiors,
-  no roads between them. The two kit packs are git-ignored, so a checkout without them draws the valley's own kit's
+  the sim's books and its year test; the web page's re-bake. The hamlets are placement only: no people and no roads
+  between them (their houses have furnished rooms: the Godot valley's `ov_village.gd` and the page's 88t, 2026-12-07,
+  core/hamlet/rooms; the Singing Gjar's chapel and chapter house are the Xanadu interior set's rooms on every storey, up
+  their stairs, the set form, drawn on the kit's first variant, the page's furniture bundle taking the Qiblai culture for
+  their orrery and seat). The set rooms' furniture lacks a chair in the chapel's study and shelves in the chapter house's
+  library: Godot's catalog pack has neither (core/hamlet/rooms/README.md, "Known limits"). The two kit packs are git-ignored, so a checkout without them draws the valley's own kit's
   pieces and the fields, and plans the rest.
 - [ ] **The villages' kits are a mix by count, not a designed village set.** The owner, 2026-12-01: "villages should
   [be] drawn 66% qiblai 33% xanadu and Order bldgs get saffron trim". Two buildings in three of every hamlet are the
@@ -97,6 +101,14 @@
 - [ ] **Three sites are not on the scale model's list.** The Singing Gjár, the Mirror Grange and the Caldron House are
   `"model": false` rows in `openworld/SITES.json` (their own pixel). Add them to
   `tools/scale-model/model/src/60-settlements.js` once the open-world sites session's Qiblai move has landed.
+- [ ] **The places' village rooms are not exported yet** (2026-12-07). The page furnishes and lights every village's
+  houses (88t; `verify.py --assert`), and Godot's streamed villages draw theirs from core/hamlet/rooms
+  (`stream_villages.gd`; `tests/export/oidong_village_rooms_test.gd`), but the villages inside a place's 1:1 box (Longsong's
+  fifteen, the Gjar's) get their rooms only from the place's export, and that export was not re-made: run from the
+  textured page, `godot_case.py --only places` came out at 3.5M triangles for Longsong (1.5M the run before, the
+  difference mostly flora and unlabelled ground, not the rooms) and wrote a 0-byte `world.glb`, and the Gjar's grew
+  from 47 to 278 MB. The places stay at the last committed export. Find why the place capture doubled, then re-export
+  and put the places check back in the rooms test (count the `village rooms ` group labels in Longsong's world.json).
 - [ ] **Longsong is in two regions.** `openworld/xanadu-oidong-highrift` still plans its first three villages. Drop it
   from that region when it is recut.
 - [ ] **The High Rift kit grows only its floor.** It has no trees (the Mirror's larch is a station kin, off by default),
