@@ -275,9 +275,11 @@ func _setup_world() -> void:
 				mg.set_shader_parameter("gully_r", ABORA_CARVE_R)
 		# THE THEODIGA LAKES (krator/xa_region_ground.gd): Lake Theodiga 10 m under Lake Erehwon, the basin between raised, the
 		# 4th lake up the Ḍhom Ḍrāi; before the dam (its reservoir is Lake Theodiga) and before the rivers' beds
-		var t_lk := Time.get_ticks_msec()
-		var li: Dictionary = region.call("set_theodiga_lakes", OS.get_cmdline_user_args().has("--no-dam"))
-		metrics["theodiga_lakes"] = {"ms": Time.get_ticks_msec() - t_lk, "info": str(li)}
+		# (laid in the adopted 1:30 world's frame: --no-theo-lakes leaves them out, as on another scale's bake)
+		if not OS.get_cmdline_user_args().has("--no-theo-lakes"):
+			var t_lk := Time.get_ticks_msec()
+			var li: Dictionary = region.call("set_theodiga_lakes", OS.get_cmdline_user_args().has("--no-dam"))
+			metrics["theodiga_lakes"] = {"ms": Time.get_ticks_msec() - t_lk, "info": str(li)}
 		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at 0.7, the ground cut to
 		# take it, its reservoir Lake Theodiga, the sill at its level). --no-dam
 		if not OS.get_cmdline_user_args().has("--no-dam"):

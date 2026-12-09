@@ -45,6 +45,10 @@ func _init() -> void:
 
 func use_drawn() -> void:
 	idx_dir = DRAWN_DIR
+	# another scale's bake beside the adopted one (bake_drawn_ground.py --k=20 --out=xanadu-drawn-k20): --drawn-dir=res://data/<dir>/
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--drawn-dir="):
+			idx_dir = a.split("=", true, 1)[1].trim_suffix("/") + "/"
 	drawn = true
 
 
@@ -189,6 +193,10 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 		var db: Rect2 = dam["box"]
 		if x1 > db.position.x and x0 < db.end.x and z1 > db.position.y and z0 < db.end.y:
 			return true
+	if not terrace.is_empty():
+		var tb: Rect2 = terrace["box"]
+		if x1 > tb.position.x and x0 < tb.end.x and z1 > tb.position.y and z0 < tb.end.y:
+			return true
 	if trail_n > 0 and x1 > trail_box.position.x and x0 < trail_box.end.x and z1 > trail_box.position.y and z0 < trail_box.end.y:
 		return true
 	for S: Dictionary in steps:
@@ -216,14 +224,21 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
 		h = dam_h(x, z, h)
+	if not terrace.is_empty():
+		h = terrace_h(x, z, h)
 	for S: Dictionary in steps:
 		h = step_h(S, x, z, h)
 	for B: Dictionary in basins:
 		h = minf(h, basin_h(B, x, z))
-	if fill_on:
+	var in_block := not dam.is_empty() and _in_dam_block(x, z)
+	# (the basin's fill and Lake Theodiga's bowl stop at the dam's block: its gate on the height lifted the cut's walls where they
+	# passed -566..-544, a 6 m/m step 250 m above the dam)
+	if fill_on and not in_block:
 		h = theo_fill_h(x, z, h)
-	for K: Dictionary in lake_carves:
-		h = lake_h(K, x, z, h)
+	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
+	if lake_carves.size() > 0 and not in_block:
+		for K: Dictionary in lake_carves:
+			h = lake_h(K, x, z, h)
 	if riv_on:
 		h = river_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
@@ -442,7 +457,8 @@ const RIV_SINK := 1.0
 const RIV_HALF := 4.0
 const RIV_GRADE := 0.45
 const RIV_CELL := 128.0
-const RIV_FADE := 60.0
+const RIV_FADE := 60.0                 # the banks fade back to the ground over this, and RIV_FADE_K a metre of the bed's depth more
+const RIV_FADE_K := 1.7                # (a flat 60 stood 3 m/m steps on the dam canyon's walls, over the 58 m slot below it)
 var riv_on := false
 var riv_seg := PackedFloat32Array()     # a segment: ax, az, bx, bz, bed a, bed b, reach (7 floats)
 var riv_grid := {}                      # cell key -> PackedInt32Array of segment indices
@@ -487,7 +503,7 @@ func carve_rivers() -> void:
 				var p := a + d * (L * float(k) / float(n))
 				var bed := NAN
 				var hc := height_at(p.x, p.y)
-				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y):
+				if not _site_at(p.x, p.y).is_empty() or _stream_cut(p.x, p.y) or (not dam.is_empty() and _in_dam_block(p.x, p.y)):
 					lo = minf(lo, hc)
 				else:
 					var lk := lake_at(p.x, p.y)
@@ -502,7 +518,7 @@ func carve_rivers() -> void:
 						nk += 1
 				if not is_nan(bed) and not is_nan(prev.z):
 					var depth := maxf(hc - bed, 1.0)
-					_riv_add(prev.x, prev.y, p.x, p.y, prev.z, bed, depth / RIV_GRADE + RIV_HALF + 40.0 + RIV_FADE)
+					_riv_add(prev.x, prev.y, p.x, p.y, prev.z, bed, depth / RIV_GRADE + RIV_HALF + 40.0 + RIV_FADE + RIV_FADE_K * depth)
 					bx0 = minf(bx0, minf(p.x, prev.x))
 					bz0 = minf(bz0, minf(p.y, prev.y))
 					bx1 = maxf(bx1, maxf(p.x, prev.x))
@@ -749,11 +765,20 @@ func _meander_rivers() -> void:
 		S["pts"] = outp
 
 
+## inside the dam's canyon block (its ends, out to the plateau sheets' edge): the river carve leaves it to the page
+func _in_dam_block(x: float, z: float) -> bool:
+	var q := dam_uw(x, z)
+	return q.y > DAM_W0 and q.y < DAM_W1 and absf(q.x) < DAM_UO
+
+
 ## the ground at (x, z) under every bed near it: its flat, its banks, a steep foot at the reach (the cut's edge meets the ground)
 func river_h(x: float, z: float, h: float) -> float:
 	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
 	var lst: Variant = riv_grid.get(key)
 	if lst == null:
+		return h
+	# the dam's block is the page's canyon: its floor is the Ālph's bed there and its walls stand sheer behind the faces
+	if not dam.is_empty() and _in_dam_block(x, z):
 		return h
 	var segs: PackedInt32Array = lst
 	var h0 := h
@@ -775,7 +800,8 @@ func river_h(x: float, z: float, h: float) -> float:
 		# the bank at RIV_GRADE, faded back to the ground over the reach's last RIV_FADE metres (a 400 m lift over 24 m there
 		# stood a wall up wherever the ground beside the bed rose over the bank's line: the dam's canyon below it)
 		var cone := bed + maxf(d - RIV_HALF, 0.0) * RIV_GRADE
-		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - RIV_FADE, reach, d)))
+		var fade := RIV_FADE + RIV_FADE_K * (reach - RIV_HALF - 40.0 - RIV_FADE) / (1.0 / RIV_GRADE + RIV_FADE_K)
+		h = minf(h, lerpf(minf(h0, cone), h0, smoothstep(reach - fade, reach, d)))
 	return h
 
 
@@ -986,9 +1012,9 @@ func trail_near(x: float, z: float) -> Vector2:
 
 ## THEODIGA'S BROKEN DAM IN THE ĀLPH'S GORGE (the owner, 2026-12-08: "a formerly functional dam now broken with water pouring
 ## through, ... visible from qiblai"; "we can shrink it plus rework the alph with model work"; scale-model edit 52, 5.1e52): the
-## ruin of kits/ancients' theodiga page at 0.7 (DAM_S) (godot/data/theodiga-dam, a stand-in for massing and staging until the
-## Theodiga session's model lands: xanadu/xa_dam.gd places it), its axis across the Ālph 500 m below Theodiga's drawn point, its
-## foot where its lake is Lake Erehwon's level (the Notch's sill, 273 m on the page, 191 here). The drawn gorge is a V (the bake's
+## ruin of kits/ancients' theodiga page at 0.7 (DAM_S) (godot/data/theodiga/dam, theodiga-today with ?thworld=1, and the clergy's
+## levels: xanadu/xa_dam.gd places it), its axis across the Ālph 500 m below Theodiga's drawn point, its foot where its lake is
+## Lake Theodiga's level (the Notch's sill, 273 m on the page, 191 here; Theodiga 10 m under Erehwon since 2026-12-08). The drawn gorge is a V (the bake's
 ## 480 m averaging holds no 290 m floor): the ground is CUT to take the page's canyon block (its floor and the feet of its faces),
 ## and raised only under its plateau's sheets; the faces, the plateau's sheets and the dam are the page's meshes. The frame: u across the canyon from the axis
 ## (the page's +x turned with it), w down it (the river's way at the axis, the page's +z).
@@ -1014,9 +1040,9 @@ const DAM_FILL_RAMP := 360.0          # past the block's ends the fill eases out
 const DAM_CH := 440.0                 # the page's canyon depth (77-dam.js CH): its rim the foot + DAM_CH x DAM_S
 const DAM_RAMP := 160.0               # the block's ends eased into the drawn ground over this
 const DAM_SILL := 273.0 * DAM_S       # the Notch's sill over the foot (the page's 273: 77c-theodiga-water.js)
-const DAM_OPEN := 600.0               # past the block's ends the cut eases out into the drawn V over this
+const DAM_OPEN := 820.0               # past the block's ends the cut eases out into the drawn V over this (600 until the foot fell 10 m with Lake Theodiga, 2026-12-08)
 const DAM_OPEN_WALL := 1.3            # the cut's walls' rise past the ends (the drawn V's sides run about 1.2 to 1.5)
-const DAM_LEAN := 400.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
+const DAM_LEAN := 560.0               # past the ends the walls lean back to DAM_OPEN_WALL over this
 const DAM_FILL_IN := 200.0            # and the fill's ramp from the floor's edge over this (the faces' line laying back)
 const DAM_BURY := 1.5                 # the ground over the page's rim under its plateau sheets (they are buried)
 ## THE WALLS LAY BACK AWAY FROM THE DAM (open terrain, 2026-12-08): with the page's faces removed the block's walls were the
@@ -1028,6 +1054,7 @@ const DAM_D1 := 130.0                 # (its downstream toe, page 160 x 0.7, a m
 const DAM_IN_LEAN := 200.0            # away from the dam the walls lay back over this
 const DAM_IN_RUN := 150.0             # to this run (the fill's rise over the floor's edge; past the block's ends the same)
 var dam := {}                         # {c: the axis (scene), d: the river's way (unit), n: across, b: the foot, box: Rect2}
+var terrace := {}                     # Theodiga's crest terrace: {y: its floor, box: Rect2} (set_theodiga_terrace)
 
 
 ## the site: the axis (scene frame), the river's way there and the foot. The chunks over it are rebuilt
@@ -1360,6 +1387,53 @@ func add_laguna(id: String, level: float, box: Array, clip: Array = []) -> void:
 	if Vector2(float(L["x"]), float(L["z"])).length() < 40000.0:
 		lakes.append(L)
 	_last_water = Vector2(INF, INF)
+
+
+## THEODIGA'S CREST TERRACE (the owner, 2026-12-08: A+; settlements/theodiga/world): Gate Square, the Warden's House and the
+## hostels on a level cut into the east abutment at the dam's crest, beside its east end. Cut only (minf): a floor at `y`
+## (the crest: the foot + the page's crest x DAM_S, set by xa_dam.gd from the dam's record) over u TH_TERRACE_U0..U1 (u east
+## of the axis, the page's +x, the town's side) and w TH_TERRACE_W0..W1, eased back into the ground over TH_TERRACE_EASE
+## past its edges (no sheer cut: under 3 m/m, xanadu_dam_test). Its near edge reaches into the
+## canyon's wall past the dam's end (|u| 224), so the crest's east end opens onto it at grade.
+const TH_TERRACE_U0 := 205.0
+const TH_TERRACE_U1 := 450.0
+const TH_TERRACE_W0 := -60.0
+const TH_TERRACE_W1 := 120.0
+const TH_TERRACE_EASE := 150.0
+
+
+func set_theodiga_terrace(y: float) -> Dictionary:
+	if dam.is_empty():
+		return {}
+	var c: Vector2 = dam["c"]
+	var n: Vector2 = dam["n"]
+	var d: Vector2 = dam["d"]
+	var bx := Rect2(c, Vector2.ZERO)
+	var corners: Array = []
+	for su: float in [TH_TERRACE_U0 - TH_TERRACE_EASE, TH_TERRACE_U1 + TH_TERRACE_EASE]:
+		for sw: float in [TH_TERRACE_W0 - TH_TERRACE_EASE, TH_TERRACE_W1 + TH_TERRACE_EASE]:
+			corners.append(c + n * su + d * sw)
+	bx = Rect2(corners[0], Vector2.ZERO)
+	for q: Vector2 in corners:
+		bx = bx.expand(q)
+	terrace = {"y": y, "box": bx, "c": c, "n": n, "d": d}   # the dam's frame kept: the terrace stands without `dam`
+	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	return terrace
+
+
+## the ground at (x, z) given h (pure: the chunk workers call it): the terrace's floor, eased out past its edges; cut only
+func terrace_h(x: float, z: float, h: float) -> float:
+	if not (terrace["box"] as Rect2).has_point(Vector2(x, z)):
+		return h
+	var p := Vector2(x, z) - (terrace["c"] as Vector2)
+	var q := Vector2(p.dot(terrace["n"]), p.dot(terrace["d"]))
+	var du := maxf(maxf(TH_TERRACE_U0 - q.x, q.x - TH_TERRACE_U1), 0.0)
+	var dw := maxf(maxf(TH_TERRACE_W0 - q.y, q.y - TH_TERRACE_W1), 0.0)
+	var dist := Vector2(du, dw).length()
+	if dist >= TH_TERRACE_EASE:
+		return h
+	var y: float = terrace["y"]
+	return minf(h, lerpf(y, maxf(h, y), smoothstep(0.0, TH_TERRACE_EASE, dist)))
 
 
 ## (u, w) of a scene point in the dam's frame

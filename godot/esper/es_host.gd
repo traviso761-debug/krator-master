@@ -323,7 +323,7 @@ func tick(dt: float) -> void:
 	var sky: Node = scene.get("sky")
 	var cam: Camera3D = scene.get("cam")
 	var gi_now: bool = (sky.get("env") as Environment).sdfgi_enabled if (sky != null and sky.get("env") is Environment) else false
-	# the panel's title is the scene's (a scene on this host that is not Esper names itself: host_title)
+	# the panel's title is the scene's: its host_title, else its site_title's first part (Esper's by default)
 	var site_lbl: String = str(scene.call("host_title")) if scene.has_method("host_title") else (str(scene.call("site_title")).split("—")[0].strip_edges() if scene.has_method("site_title") else "ESPER (+763 m)")
 	ui.sync_standalone_state(site_lbl, float(sky.get("hour")), float(scene.get("clock_rate")), gi_now, false)
 	ui._syncing = true
