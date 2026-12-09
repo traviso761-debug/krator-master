@@ -297,7 +297,11 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
       only its Atitlan houses, each wall to wall */
    if(S.layout.atitlan&&XL.ATL){const atl=([kk])=>/^xa_atl_/.test(kk),fb=S.layout.fixedBlocks==null?.3:S.layout.fixedBlocks;
     for(const q of S.quarters){const pq=pools[q.id];if(!pq||q.role==='ruin')continue;const A=pq.filter(atl),X=pq.filter(e=>!atl(e));if(!A.length||!X.length)continue;
-     pools[q.id]=A;pools[q.id+':x']=X;gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
+     /* only the fixed houses a block between streets 28 m apart can hold (16 m deep, the kerbs' insets and the setback off its
+        19 m): a deeper one is refused and its 6 m step leaves a hole (Weaver's regular blocks thinned to a house or two) */
+     const gapR=Math.min(...Lay.rows.slice(1).map((r,i)=>r-Lay.rows[i])),dMax=Math.max(12,gapR-12),fit=([kk])=>{const D=xlDims(kk,0);return D&&D.d<=dMax&&D.w<=22;};
+     const X2=X.filter(fit);
+     pools[q.id]=A;pools[q.id+':x']=X2.length?X2:X;gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
     for(const b of blocks)if(pools[b.quarter+':x']&&KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0)<fb)b.kind=b.quarter+':x';}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
    T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,S.layout.atitlan&&XL.ATL?XL.ATL_COURTS:{},{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
@@ -474,7 +478,10 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  const stand=(KCITY.lib.KSPACE||KSPACE).create({cell:40});for(const p of place)if(!p.water&&p.kind!=='stall')stand.insert(p,p.x,p.z,Math.hypot(p.bo.hw,p.bo.hd));
  const lined=(x,z)=>stand.query(x,z,XL.ROW_REACH+30).some(p=>Math.hypot(p.x-x,p.z-z)-Math.hypot(p.bo.hw,p.bo.hd)<XL.ROW_REACH);
  const ways=[];for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);
-  if(/^row \d+$/.test(w.tag||'')){const on=pts.map(p=>lined(p[0],p[1])),a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;pts=pts.slice(Math.max(0,a-1),Math.min(pts.length,b+2));if(pts.length<2)continue;}
+  if(/^row \d+$/.test(w.tag||'')){const on=pts.map(p=>lined(p[0],p[1])),a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;pts=pts.slice(Math.max(0,a-1),Math.min(pts.length,b+2));if(pts.length<2)continue;
+}
+  /* an Atitlan town's terrace stair trimmed to its lined reach (it climbed on past the town's top rows) */
+  if(S.layout.atitlan&&/^the terrace stair/.test(w.tag||'')){const on=pts.map(p=>lined(p[0],p[1])),a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;pts=pts.slice(a,Math.min(pts.length,b+2));if(pts.length<2)continue;}
   ways.push({cls:w.cls,w:w.w,tag:w.tag,pts,closed:w.closed});}
  const houses=place.filter(p=>p.kind==='house'),byQuarter={},wealth={poor:0,middle:0,rich:0};
  for(const q of S.quarters)byQuarter[q.id]=[0,T.quarterTarget?T.quarterTarget[q.id]:0];
