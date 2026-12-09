@@ -105,6 +105,25 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
 - **A town's own bearing on xs01.** `world.xs01: {brg, at}` overrides `world.brg`/`world.at` for the open world's fit (none set:
   a plan is laid on its bearing, and Orchard's census fell apart on the land's own).
 
+## Packed and turned (2026-12-08)
+
+The owner: "denser and more chaotic", with the hill towns of Lake Atitlán as the reference. The households are the tune's, so a
+town cannot gain houses: it packs the same ones into less ground (`89zq`).
+- **The courts' fill** (`XL.GAPS`, `XL.GARDEN`, `XL.COURTS`): 0.4-3 m between neighbours along a street (were 3-7), a garden in
+  every 25 frontages (every 10), plots that may stand 0.8 m apart, and the blocks' middles packed on a 7 m lattice whose houses
+  front a street up to 34 m off (they had stopped at 22 m, leaving each 57 m block a grass middle).
+- **The census by block.** A quarter keeps its blocks nearest the landing whole and lets the farthest go whole (it had let houses
+  go one by one, leaving every block half empty); `XL.MARGIN` 1.15 (1.4), `XL.DENSITY` 1/520 (1/1100). Romāntik-Kāzam: 14 blocks
+  (18), 34 % of their ground under a roof (26 %).
+- **The rows trimmed.** A contour row runs only as far as the buildings that line it (`XL.ROW_REACH`); the shore road, the stairs
+  and the bench lanes stay whole.
+- **The turn** (`xlTurn`): each court house off its street's square by up to 8 degrees (a seeded draw by lot id), kept only where
+  the turned box clears every footprint by 0.3 m and every street; else half, else square.
+- A ghat house of a trade with no ghat entry in Godot's menu (the dyers', the farmers') is a boatman's: the boat store, no yard.
+
+What this pass does not reach: the towns are 1,500-8,000 people, and the houses 10-22 m on a side, so a town is a few hundred
+buildings, and the rows stay 66 m apart (the benches, the works and the temples are sized to them). Closer rows, smaller and
+taller houses on terraced plots, and narrower stairs are the next step.
 ## Build and verify
 
 ```

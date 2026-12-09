@@ -27,8 +27,8 @@ const xlDims=(key,v)=>{const D=XL.MOD_DIMS[key]||(typeof VERN!=='undefined'&&VER
  const nv=D?(D.nv==null?(D.variants==null?0:D.variants):D.nv):0;v=v==null?0:v;if(nv>0)v=v%nv;
  return D?{key,v,w:D.w,d:D.d,h:D.h==null?8:D.h}:null;};
 XL.SEED=20261122;
-XL.DENSITY=1/1100;   /* houses a square metre of a block's free ground (Romāntik-Kāzam's blocks hold about one a 900-1,000 m2) */
-XL.MARGIN=1.4;      /* a quarter takes blocks until their room holds its share x this */
+XL.DENSITY=1/520;   /* houses a square metre of a block's free ground (was 1/1100, Romāntik-Kāzam's; the packed courts hold about one a 450-500 m2) */
+XL.MARGIN=1.15;     /* a quarter takes blocks until their room holds its share x this (was 1.4: the census let a third of the born go) */
 XL.seed=key=>KRAND.child(XL.SEED,'xanadu-lake:'+key);
 // the wealth of a quarter by its role (a harbour's and a farm's poorer, a market's richer); the residential quarters take
 // what is left of the spec's shares, so the town's houses come out at the spec's [poor, mid, rich]
@@ -163,8 +163,13 @@ function xlPlaceCivic(key,C,L,list){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),ou
 // the stream's corridor kept open (green) up the slope, 16 m either side (but where the bridge stands)
 function xlStreamClear(key,G,R,L,OCC){const S=xlStream(key);if(!S)return;let a=null;for(const p of S.pts){const q=L.P(p[0],p[1]);if(a)R.eachNearSeg(a,q,16,k=>{if(R.occ[k]!==OCC.HARD)R.occ[k]=OCC.GREEN;});a=q;}}
 // a quarter's gaps between houses and its gardens, by its role
-XL.GAPS={harbour:[2,5],market:[2,4],residential:[3,7],farm:[4,9],industry:[3,6],civic:[3,6],ruin:[3,8]};
-XL.GARDEN={harbour:.06,market:.04,residential:.1,farm:.2,industry:.06,civic:.1,ruin:.12};
+/* the gaps between neighbours along a street (m) and the share of frontage left as a garden: an Atitlan hill town's, wall nearly
+   to wall up the slope, a few gaps a stair or a garden (the owner, 2026-12-08: "denser and more chaotic"; were [3,7] and .1) */
+XL.GAPS={harbour:[.6,2.5],market:[.4,1.6],residential:[.6,3],farm:[2,6],industry:[1.5,4],civic:[1.5,4],ruin:[3,8]};
+XL.GARDEN={harbour:.03,market:.02,residential:.04,farm:.14,industry:.04,civic:.06,ruin:.12};
+/* the courts' fill (core/city frontage-courts): plots that may stand 0.8 m apart, a shallow setback, the blocks' insides packed on
+   a 7 m lattice turned every way, few and small yards; a house 34 m in from its street still fronts it (a passage between the\n   frontage houses: the blocks' 28 m middles filled) */
+XL.COURTS={step:6,sides:99,margin:.4,setback:1.1,infill:{step:7,jitter:3,yard:.1,yardR:5,yardReach:22,dooryard:1.4,reach:34}};
 // the ruined quarter's pool: the ruins the size of the kit's small, middling and large houses (88h)
 XL.RUIN_POOL=[['xa_ruin_s',4],['xa_ruin_m',4],['xa_ruin_l',1]];
 // the quarter that takes the slope's leftover blocks: the one the spec marks `rest`, else its largest slope quarter
@@ -271,13 +276,31 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const pools=xlPools(S),small={},gaps={},garden={};
    for(const q of S.quarters){if(q.role==='ruin')pools[q.id]=XL.RUIN_POOL;gaps[q.id]=XL.GAPS[q.role]||[3,7];garden[q.id]=XL.GARDEN[q.role]==null?.1:XL.GARDEN[q.role];}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
-   T.courts=KCITY.strategies['frontage-courts'].run(blocks,{step:6,seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,sides:99,gaps,garden,infill:{step:10,yard:.3}});
+   T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
    /* the census: each quarter kept to its households, the farthest from the landing let go first */
    const byQ={},blockQ={};for(const b of blocks)blockQ[b.id]=b.quarter;
    for(const lot of k.plan().lots){if(lot.died!=null||lot.civic||!lot.court)continue;const q=blockQ[lot.court];(byQ[q]=byQ[q]||[]).push(lot);}
    T.quarterTarget=tq;
-   for(const q in byQ){const list=byQ[q].map(l=>({l,d:Math.hypot(l.x+L.o[0]-main,l.z+L.o[1])})).sort((a,b)=>a.d-b.d||a.l.id-b.l.id);
-    list.slice(tq[q]==null?list.length:tq[q]).forEach(e=>{e.l.died=13;e.l.why='let go: the quarter is full (the tune\'s households)';});}}}];}
+   /* block by block (the owner, 2026-12-08, "denser"): a quarter's blocks nearest the landing kept whole, the farthest emptied, the
+      last one kept thinned from its far side; one by one over the whole quarter left every block half empty */
+   const bD={};for(const b of blocks){const c=xlPolyC(b.poly);bD[b.id]=Math.hypot(c[0]+L.o[0]-main,c[1]+L.o[1]);}
+   for(const q in byQ){const list=byQ[q].map(l=>({l,b:bD[l.court],d:Math.hypot(l.x+L.o[0]-main,l.z+L.o[1])})).sort((a,b)=>a.b-b.b||a.d-b.d||a.l.id-b.l.id);
+    list.slice(tq[q]==null?list.length:tq[q]).forEach(e=>{e.l.died=13;e.l.why='let go: the quarter is full (the tune\'s households)';});}
+   xlTurn(T.seed,k,C.tune);}}];}
+/* THE TURN (the owner, 2026-12-08: "more chaotic"): every court house turned off its street's square by up to XL.TURN radians (a
+   seeded draw by its lot id, KRAND), kept only where the turned box still clears every standing footprint (core/city's exact
+   overlap, SL.pen, with XL.TURN_GAP between) and every street (SL.streetHit); else half the turn, else square. Its plot turns with it */
+XL.TURN=.14;XL.TURN_GAP=.3;XL.ROW_REACH=14;
+function xlTurn(seed,k,tune){const SL=k.SL,live=k.plan().lots.filter(l=>l.died==null&&l.bo),I=(k.KSPACE||KSPACE).create({cell:40});
+ live.forEach(l=>I.insert(l,l.bo.c[0],l.bo.c[1],Math.hypot(l.bo.hw,l.bo.hd)));
+ const box=(l,ry)=>{const f=[Math.sin(ry),Math.cos(ry)],u=[f[1],-f[0]];return{c:l.bo.c,u,v:[-u[1],u[0]],hw:l.bo.hw,hd:l.bo.hd};};
+ const clear=(l,o)=>{if(tune.exact&&SL.streetHit(o))return false;const g={c:o.c,u:o.u,v:o.v,hw:o.hw+XL.TURN_GAP,hd:o.hd+XL.TURN_GAP};
+   return !I.query(o.c[0],o.c[1],Math.hypot(o.hw,o.hd)+30).some(m=>m!==l&&SL.pen(g,{c:m.bo.c,u:m.bo.u,v:m.bo.v||[-m.bo.u[1],m.bo.u[0]],hw:m.bo.hw,hd:m.bo.hd})>0);};
+ for(const l of live){if(!l.court||l.civic)continue;const a=(KRAND.unit(KRAND.hash(seed,7717,l.id))*2-1)*XL.TURN;
+  for(const s of [1,.5]){const ry=l.ry+a*s,o=box(l,ry);if(!clear(l,o))continue;
+   l.ry=ry;l.bo.u=o.u;if(l.bo.v)l.bo.v=o.v;l.turn=+(a*s).toFixed(3);
+   if(l.lot&&l.lot.u){const r=[l.lot.c[0]-o.c[0],l.lot.c[1]-o.c[1]],ca=Math.cos(a*s),sa=Math.sin(a*s);l.lot.c=[o.c[0]+r[0]*ca+r[1]*sa,o.c[1]-r[0]*sa+r[1]*ca];l.lot.u=o.u;if(l.lot.v)l.lot.v=o.v;}
+   break;}}}
 function xlPolyC(P){let sx=0,sz=0;for(const p of P){sx+=p[0];sz+=p[1];}return[sx/P.length,sz/P.length];}
 
 // ---------------------------------------------------------------- the benches' fields (records): the bench behind its houses, cut at the stairs
@@ -358,6 +381,9 @@ XL.modOpts=(key,P,block)=>{const KMH=KMODHOUSE,s=XMODCITY.lotSeed(0,P.id),w=P.we
     sides stood bare on a detached lot, the RTX shots 2026-12-08): the block, or the middling's ell */
  else if(w==='middle')o.frame=KMH.u(s,'xl.frame',0)<.5?'ell':'block';
  const tr=XMODCITY.LAKE_TRADE[key];if(tr&&w!=='rich'&&KMH.u(s,'xl.trade',0)<XL.TRADE_SHARE)o.trade=tr;
+ /* a ghat house of a trade the menu has no ghat entry for (the dyers', the farmers') is a boatman's: the boat store, no yard
+    (the block-wise census, 2026-12-08, keeps more of the harbour's shore row) */
+ const M=XL.MOD_MENU;if(o.frame==='ghat'&&o.trade&&M&&M.options&&!(M.options['xa_mod_'+w]||[]).some(e=>XMODCITY.menuTag(e)===XMODCITY.menuTag(o)))delete o.trade;
  return o;};
 function xlModLot(key,P,block){const o=XL.modOpts(key,P,block);
  const pick=XMODCITY.lotPick({id:P.id,cls:P.wealth},Object.assign({world:0,fixedShare:0,menu:XL.MOD_MENU==null?24:XL.MOD_MENU},o));
@@ -396,7 +422,13 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
   for(let r=0;r<2;r++)for(let i=0;i<per&&r*per+i<S.stalls;i++){const x=mk.x-(per-1)*dx/2+i*dx,d=(mk.d0==null?Lay.road+6:mk.d0)+(r?19:9),q=xlAt(key,x,d),ry=r?0:Math.PI,v=KRAND.hash(T.seed,r,i)%4;
    place.push({id:key+':stall:'+r+':'+i,key:'xa_stall',v,x:q[0],z:q[1],ry,w:D.w,d:D.d,h:D.h,o:{v,y:xlH(key,q[0],q[1])+.05},kind:'stall',quarter:'market',wealth:null,why:'a stall of the market square',water:false,
     bo:{c:q,u:[Math.cos(ry),-Math.sin(ry)],hw:D.w/2,hd:D.d/2},drop:0});}}}
- const ways=T.plan.ways.map(w=>({cls:w.cls,w:w.w,tag:w.tag,pts:w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]),closed:w.closed}));
+ /* a contour row runs only as far as the buildings that line it (XL.ROW_REACH m from one, a point of the row past it either way):
+    the census lets the farthest blocks go whole (2026-12-08), and a row on through them was a street across the grass */
+ const stand=(KCITY.lib.KSPACE||KSPACE).create({cell:40});for(const p of place)if(!p.water&&p.kind!=='stall')stand.insert(p,p.x,p.z,Math.hypot(p.bo.hw,p.bo.hd));
+ const lined=(x,z)=>stand.query(x,z,XL.ROW_REACH+30).some(p=>Math.hypot(p.x-x,p.z-z)-Math.hypot(p.bo.hw,p.bo.hd)<XL.ROW_REACH);
+ const ways=[];for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);
+  if(/^row \d+$/.test(w.tag||'')){const on=pts.map(p=>lined(p[0],p[1])),a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;pts=pts.slice(Math.max(0,a-1),Math.min(pts.length,b+2));if(pts.length<2)continue;}
+  ways.push({cls:w.cls,w:w.w,tag:w.tag,pts,closed:w.closed});}
  const houses=place.filter(p=>p.kind==='house'),byQuarter={},wealth={poor:0,middle:0,rich:0};
  for(const q of S.quarters)byQuarter[q.id]=[0,T.quarterTarget?T.quarterTarget[q.id]:0];
  for(const h of houses){if(byQuarter[h.quarter])byQuarter[h.quarter][0]++;wealth[h.wealth]++;}
