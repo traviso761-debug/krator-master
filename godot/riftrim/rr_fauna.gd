@@ -429,16 +429,14 @@ func _build_all_species_meshes() -> void:
 		var sgn_v := -1.0 if side_v == 0 else 1.0
 		var vwb := RfGeo._new_buf()
 		var vtips := [
-			Vector3(sgn_v * 2.15, 0.18, 0.52),
-			Vector3(sgn_v * 2.05, 0.08, -0.24),
-			Vector3(sgn_v * 1.15, -0.06, -0.92),
+			Vector3(sgn_v * 1.15, 0.16, 0.36),
+			Vector3(sgn_v * 2.25, 0.20, 0.16),
+			Vector3(sgn_v * 2.15, 0.12, -0.22),
+			Vector3(sgn_v * 1.45, 0.02, -0.58),
+			Vector3(sgn_v * 0.65, -0.04, -0.82),
 		]
-		for tp_v2: Vector3 in vtips:
-			RfGeo._add_tube(vwb, [Vector3(sgn_v * 0.18, 0.04, 0.12), tp_v2], [0.065, 0.020],
-				[Color(0.46, 0.38, 0.22), Color(0.84, 0.64, 0.30)], 6, 1.0, 1.0, 1.0, 1.0, 0.0)
-			# Trailing copper-gold veil-thread camouflage streamers!
-			RfGeo._add_tube(vwb, [tp_v2, tp_v2 + Vector3(0.0, -0.32, -0.65)], [0.022, 0.006],
-				[Color(0.88, 0.68, 0.32), Color(0.96, 0.80, 0.46)], 5, 1.0, 1.0, 1.0, 1.0, 0.0)
+		RfGeo._add_tube(vwb, [Vector3(sgn_v * 0.18, 0.04, 0.16), vtips[0], vtips[1]], [0.068, 0.045, 0.016],
+			[Color(0.46, 0.38, 0.22), Color(0.68, 0.52, 0.26), Color(0.84, 0.64, 0.30)], 6, 1.0, 1.0, 1.0, 1.0, 0.0)
 		RfFaunaLib._add_wing_web(vwb, Vector3(sgn_v * 0.18, 0.04, 0.12), vtips,
 			Color(0.38, 0.52, 0.30), Color(0.82, 0.62, 0.28))
 		_meshes["veil_wing_" + ("l" if side_v == 0 else "r")] = RfGeo._commit_mesh(vwb, false)
@@ -766,9 +764,9 @@ func populate_station(rim_id: String, station_id: String, parent: Node3D, sample
 	else:
 		# ---- WEST RIFT HIGHLAND: THE VEILED RIM (`escarpment`, `gorge`) ----
 		for i in 6:
-			var vd_p := _find_site(sampler, cx, cz, 22.0, 170.0, rng, 0.42, 14.0 if i == 0 else 0.0)
+			var vd_p := _find_site(sampler, cx, cz, 28.0, 170.0, rng, 0.42, 14.0 if i == 0 else 0.0)
 			var rec_vd := _spawn_animal("veil-drake-glider", parent, float(rng.call("range_f", 0.94, 1.16)), float(i) * 1.3)
-			_register(rec_vd, vd_p, float(rng.call("range_f", 18.0, 34.0)), 4.6, float(rng.call("range_f", 9.0, 18.0)), i == 0)
+			_register(rec_vd, vd_p, float(rng.call("range_f", 22.0, 38.0)), 4.6, float(rng.call("range_f", 24.0, 36.0)), i == 0)
 		for i in 6:
 			var ds_p := _find_site(sampler, cx, cz, 22.0, 160.0, rng, 0.22, 15.0 if i == 0 else 0.0)
 			var rec_ds := _spawn_animal("dalab-pack-saurian", parent, float(rng.call("range_f", 0.94, 1.16)), float(i) * 1.4)

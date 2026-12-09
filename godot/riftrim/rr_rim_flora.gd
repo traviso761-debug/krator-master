@@ -264,7 +264,7 @@ static func _build_rim_beard_araucaria(stage_i: int, variant_i: int, hero_lod: b
 			RfGeo._add_crown_cluster(B_fol, b_end, clampf(tr * 0.46, 0.45, 1.85), clampf(tr * 0.24, 0.28, 0.95),
 				5 if hero_lod else 3, rng, CELL_FULL, Color(0.18, 0.46, 0.48), Color(0.36, 0.74, 0.72))
 			if stage_i >= 2 and hero_lod and (ai % 2 == 0):
-				RfGeo._add_hanging_veil(B_beard, b_mid, clampf(H * 0.11, 0.7, 2.3), 0.55, a, CELL_VEIL,
+				RfGeo._add_hanging_veil(B_beard, b_mid + Vector3(0.0, 0.05, 0.0), clampf(H * 0.11, 0.7, 2.1), 0.40, a, CELL_VEIL,
 					Color(0.66, 0.84, 0.86), Color(0.48, 0.72, 0.78), false)
 
 	return RfGeo._pack_parts([
@@ -440,12 +440,13 @@ static func _build_mist_frill(stage_i: int, variant_i: int, hero_lod: bool) -> A
 			var bp := p + Vector3(cos(a), 0.0, sin(a)) * (pr * 0.78)
 			RfGeo._add_curved_card(B_fin, bp, dir, Vector3.UP, fin_l, fin_l * 0.96, fin_l * 0.10, CELL_FIN_MIST,
 				Color(0.42, 0.62, 0.56), Color(0.74, 0.62, 0.36), true)
-			# Streaming copper-gold `veil_thread` curtains hanging from the fog-catching whorls!
-			if stage_i >= 1 and ((fi + wi) % (2 if hero_lod else 3) == 0):
-				var vp := bp + dir * (fin_l * 0.56)
-				var vlen := clampf(H * float(rng.call("range_f", 0.14, 0.25)), 0.75, 3.40)
-				RfGeo._add_hanging_veil(B_veil, vp, vlen, 0.62, a + 0.3, CELL_VEIL,
-					Color(0.82, 0.62, 0.30), Color(0.94, 0.76, 0.42), hero_lod and stage_i >= 3)
+			# Streaming copper-gold `veil_thread` curtains anchored directly inside the solid column/fin-collar (never floating out on alpha cutouts!)
+			if stage_i >= 2 and u > 0.26 and ((fi + wi) % (2 if hero_lod else 3) == 0):
+				var vp := p + Vector3(cos(a), 0.0, sin(a)) * (pr * 0.92 + fin_l * 0.12) + Vector3(0.0, 0.04, 0.0)
+				var vlen := clampf(minf(H * float(rng.call("range_f", 0.12, 0.20)), p.y - 0.65), 0.65, 2.60)
+				if vlen > 0.60:
+					RfGeo._add_hanging_veil(B_veil, vp, vlen, 0.36, a + 0.3, CELL_VEIL,
+						Color(0.82, 0.62, 0.30), Color(0.94, 0.76, 0.42), hero_lod and stage_i >= 3)
 
 	return RfGeo._pack_parts([
 		[RfGeo._commit_mesh(B_col, true), "mist_copper_bark"],
@@ -490,7 +491,7 @@ static func _build_lobe_larch(stage_i: int, variant_i: int, hero_lod: bool) -> A
 		spots.append(mid)
 		spots.append(tip)
 		if stage_i >= 3 and hero_lod and (li % 2 == 0):
-			RfGeo._add_hanging_veil(B_veil, mid, clampf(H * 0.13, 0.9, 2.7), 0.58, a, CELL_VEIL,
+			RfGeo._add_hanging_veil(B_veil, mid + Vector3(0.0, 0.06, 0.0), clampf(H * 0.11, 0.8, 2.2), 0.38, a, CELL_VEIL,
 				Color(0.80, 0.60, 0.28), Color(0.92, 0.74, 0.40), true)
 
 	var cell_l := CELL_LOBE_AUT if is_autumn else CELL_LOBE_SUM
@@ -542,7 +543,8 @@ static func _build_dalab_cork_cedar(stage_i: int, variant_i: int, hero_lod: bool
 		RfGeo._add_crown_cluster(B_fol, tip, pr, pr * 0.46, 7 if hero_lod else 4, rng, CELL_FULL,
 			Color(0.20, 0.40, 0.22), Color(0.36, 0.62, 0.32))
 		if stage_i >= 3 and hero_lod and bi == 0:
-			RfGeo._add_hanging_veil(B_veil, p2.lerp(tip, 0.6), clampf(H * 0.12, 0.8, 2.2), 0.52, a, CELL_VEIL,
+			var b_anc := p2.lerp(tip, 0.48) + Vector3(0.0, 0.12, 0.0)
+			RfGeo._add_hanging_veil(B_veil, b_anc, clampf(H * 0.10, 0.75, 1.9), 0.36, a, CELL_VEIL,
 				Color(0.78, 0.58, 0.28), Color(0.90, 0.72, 0.38), false)
 
 	return RfGeo._pack_parts([
@@ -961,10 +963,10 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	violet_bud.emission_energy_multiplier = 0.55
 	mats["violet_glass_bud"] = violet_bud
 
-	mats["card_frost_fin"] = make_fol.call("card.fin.glass", 1.35, 0.28, 0.96, Vector4(0.76, 1.18, 1.24, 0.52), 0.036)
-	mats["card_bell_needle"] = make_fol.call("card.bellfir", 1.25, 0.32, 0.54, Vector4(0.82, 1.10, 1.08, 0.34), 0.045)
-	mats["card_rim_pine"] = make_fol.call("card.pine", 1.20, 0.34, 0.46, Vector4(0.84, 1.12, 1.10, 0.30), 0.034)
-	mats["card_starberry"] = make_fol.call("card.starberry", 0.15, 0.34, 0.48, Vector4(0.88, 1.08, 1.12, 0.32), 0.038)
+	mats["card_frost_fin"] = make_fol.call("card.fin.glass", 1.35, 0.28, 0.96, Vector4(0.76, 1.18, 1.24, 0.52), 0.024)
+	mats["card_bell_needle"] = make_fol.call("card.bellfir", 1.25, 0.32, 0.54, Vector4(0.82, 1.10, 1.08, 0.34), 0.026)
+	mats["card_rim_pine"] = make_fol.call("card.pine", 1.20, 0.34, 0.46, Vector4(0.84, 1.12, 1.10, 0.30), 0.024)
+	mats["card_starberry"] = make_fol.call("card.starberry", 0.0, 0.34, 0.48, Vector4(0.88, 1.08, 1.12, 0.32), 0.032)
 
 	# --- SOUTH RIM (BLACK RIM) MATERIALS ---
 	mats["black_fur_bark"] = make_bark.call("ground.lichen.crust", "jpg", 1.20, 1,
@@ -982,31 +984,32 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 	lobelia_glow.emission_energy_multiplier = 0.42 # ramps up to ~2.8 at night in `rr_station_look.gd`!
 	mats["lobelia_blue_glow"] = lobelia_glow
 
-	mats["card_lobelia_bract"] = make_fol.call("card.lobelia.lantern", 0.25, 0.32, 0.72, Vector4(0.82, 0.96, 1.22, 0.42), 0.024)
-	mats["card_rheum_leaf"] = make_fol.call("card.rheumleaf", 0.55, 0.34, 0.66, Vector4(1.18, 0.72, 1.08, 0.38), 0.026)
-	mats["card_sun_rosette"] = make_fol.call("card.sunrosette", 0.10, 0.34, 0.32, Vector4(0.92, 0.76, 1.24, 0.44), 0.012)
-	mats["card_sail_membrane"] = make_fol.call("card.fin.membrane", 1.35, 0.30, 0.92, Vector4(1.24, 0.78, 0.66, 0.38), 0.088)
-	mats["card_cushion_anemone"] = make_fol.call("card.cushion.anemone", 0.05, 0.32, 0.52, Vector4(1.18, 0.82, 0.92, 0.30), 0.024)
+	mats["card_lobelia_bract"] = make_fol.call("card.lobelia.lantern", 0.0, 0.32, 0.72, Vector4(0.82, 0.96, 1.22, 0.42), 0.016)
+	mats["card_rheum_leaf"] = make_fol.call("card.rheumleaf", 0.0, 0.34, 0.66, Vector4(1.18, 0.72, 1.08, 0.38), 0.022)
+	mats["card_sun_rosette"] = make_fol.call("card.sunrosette", 0.0, 0.34, 0.32, Vector4(0.92, 0.76, 1.24, 0.44), 0.012)
+	mats["card_sail_membrane"] = make_fol.call("card.fin.membrane", 1.35, 0.30, 0.92, Vector4(1.24, 0.78, 0.66, 0.38), 0.068)
+	mats["card_cushion_anemone"] = make_fol.call("card.cushion.anemone", 0.0, 0.32, 0.52, Vector4(1.18, 0.82, 0.92, 0.30), 0.020)
 
 	# --- WEST RIM (VEILED RIM) MATERIALS ---
 	mats["mist_copper_bark"] = make_bark.call("bark.frill.ribbed", "jpg", 1.25, 1,
-		Vector3(1.08, 0.98, 0.84), Vector3(0.88, 1.10, 1.12), 0.28, 0.028, 1.22, 0.10)
+		Vector3(1.08, 0.98, 0.84), Vector3(0.88, 1.10, 1.12), 0.28, 0.026, 1.22, 0.10)
 	mats["ragbark_plum"] = make_bark.call("bark.ragbark", "jpg", 1.15, 0,
 		Vector3.ONE, Vector3.ONE, 0.08, 0.026, 1.24, 0.14)
 	mats["cork_dalab_bark"] = make_bark.call("bark.cork", "jpg", 1.10, 0,
-		Vector3.ONE, Vector3.ONE, 0.08, 0.022, 1.26, 0.16)
-	mats["sphagnum_sponge"] = make_bark.call("ground.sphagnum", "jpg", 0.85, 0,
+		Vector3.ONE, Vector3.ONE, 0.08, 0.024, 1.26, 0.16)
+	mats["sphagnum_sponge"] = make_bark.call("ground.sphagnum", "jpg", 0.0, 0,
 		Vector3.ONE, Vector3.ONE, 0.18, 0.008, 1.18, 0.18)
 
-	mats["card_mist_fin"] = make_fol.call("card.fin.glass", 1.30, 0.30, 0.76, Vector4(1.06, 1.08, 0.92, 0.42), 0.044)
-	mats["card_veil_thread"] = make_fol.call("card.beard", 1.35, 0.26, 0.82, Vector4(1.16, 1.02, 0.78, 0.36), 0.086)
-	mats["card_lobe_sum"] = make_fol.call("card.lobelarch", 0.95, 0.34, 0.56, Vector4(0.92, 1.08, 0.94, 0.28), 0.054)
-	mats["card_lobe_aut"] = make_fol.call("card.lobelarch", 0.10, 0.34, 0.68, Vector4(1.16, 0.96, 1.18, 0.44), 0.054)
-	mats["card_dalab_broadleaf"] = make_fol.call("card.broadleaf.cloud", 0.65, 0.36, 0.52, Vector4(0.94, 1.08, 0.96, 0.26), 0.044)
-	mats["card_mist_cup"] = make_fol.call("card.mistcup", 0.15, 0.32, 0.56, Vector4(1.06, 1.04, 0.84, 0.30), 0.024)
-	mats["card_cottongrass"] = make_fol.call("card.cottongrass", 0.35, 0.30, 0.74, Vector4(1.02, 1.02, 1.04, 0.20), 0.068)
-	mats["card_dalab_crop"] = make_fol.call("card.crop.grainhead", 1.20, 0.32, 0.64, Vector4(1.12, 1.04, 0.82, 0.26), 0.064)
-	mats["card_prism_heath"] = make_fol.call("card.heath", 1.35, 0.32, 0.52, Vector4(1.10, 0.94, 1.12, 0.36), 0.038)
+	# Note: coupled_tree foliage sway_a MUST match bark wind_a (0.024..0.026) so hanging veil tops never drift off branches!
+	mats["card_mist_fin"] = make_fol.call("card.fin.glass", 1.30, 0.30, 0.76, Vector4(1.06, 1.08, 0.92, 0.42), 0.026)
+	mats["card_veil_thread"] = make_fol.call("card.beard", 1.55, 0.28, 0.82, Vector4(1.16, 1.02, 0.78, 0.36), 0.026)
+	mats["card_lobe_sum"] = make_fol.call("card.lobelarch", 0.0, 0.34, 0.56, Vector4(0.92, 1.08, 0.94, 0.28), 0.026)
+	mats["card_lobe_aut"] = make_fol.call("card.lobelarch", 0.0, 0.34, 0.68, Vector4(1.16, 0.96, 1.18, 0.44), 0.026)
+	mats["card_dalab_broadleaf"] = make_fol.call("card.broadleaf.cloud", 0.0, 0.36, 0.52, Vector4(0.94, 1.08, 0.96, 0.26), 0.024)
+	mats["card_mist_cup"] = make_fol.call("card.mistcup", 0.0, 0.32, 0.56, Vector4(1.06, 1.04, 0.84, 0.30), 0.020)
+	mats["card_cottongrass"] = make_fol.call("card.cottongrass", 0.0, 0.30, 0.74, Vector4(1.02, 1.02, 1.04, 0.20), 0.056)
+	mats["card_dalab_crop"] = make_fol.call("card.crop.grainhead", 1.35, 0.32, 0.64, Vector4(1.12, 1.04, 0.82, 0.26), 0.052)
+	mats["card_prism_heath"] = make_fol.call("card.heath", 1.50, 0.32, 0.52, Vector4(1.10, 0.94, 1.12, 0.36), 0.032)
 
 	for pkey: String in protos.keys():
 		for pt_v: Variant in (protos[pkey]["parts"] as Array):

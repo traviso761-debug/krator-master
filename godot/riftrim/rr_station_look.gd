@@ -451,8 +451,8 @@ func _dress_items(rim: String, station_id: String, world_root: Node3D, lib_dir: 
 			continue
 		var meta: Dictionary = mmi.get_meta("krator", {}) if mmi.has_meta("krator") else {}
 		var nm := (str(meta.get("id", "")) + " " + str(meta.get("name", "")) + " " + mmi.name).to_lower()
-		# Cull legacy Rift floor primary-colored Easter-egg balls (`rift/pod`), orphan floating canopy `riftrim/veil` curtains, and flat octagonal `hember` cutouts
-		if nm.contains("rift/pod") or nm.contains("/pod@") or nm.contains("riftrim/veil"):
+		# Cull legacy Rift floor primary-colored Easter-egg balls (`rift/pod`), orphan floating canopy `riftrim/veil` / `riftrim/drip` / `shigh/moss` curtains, and flat octagonal `hember` cutouts
+		if nm.contains("rift/pod") or nm.contains("/pod@") or nm.contains("riftrim/veil") or nm.contains("riftrim/drip") or nm.contains("shigh/moss"):
 			mmi.visible = false
 			stats["items_hidden_legacy"] = int(stats["items_hidden_legacy"]) + 1
 			continue
@@ -1486,22 +1486,17 @@ func _build_rim_landforms_and_atmosphere(rim: String, station_id: String, sample
 
 	else:
 		# WEST VEILED RIM (`escarpment`, `gorge`):
-		# 1. Copper-Stained Cloud-Belt Tors Draped in Streaming Copper-Gold `veil_thread` + Orographic Cloud Banks!
+		# 1. Copper-Stained Cloud-Belt Tors + Low Orographic Cloud Banks (strictly zero floating boulder-side veil flags!)
 		var cop_mat := ShaderMaterial.new(); cop_mat.shader = KratorBiome.BARK; cop_mat.set_shader_parameter("srgb_vcol", false)
 		_bind_rim_bark(cop_mat, "tor_granite", lib_dir)
 		var B_wtor := RfGeo._new_buf()
-		var B_wveil := RfGeo._new_buf()
 		for i in 22:
 			var rx := clampf(cx + float(rng.call("range_f", -180.0, 180.0)), bx.x + 22.0, bx.z - 22.0)
 			var rz := clampf(cz + float(rng.call("range_f", -180.0, 180.0)), bx.y + 22.0, bx.w - 22.0)
 			var gh := float(sampler.call("terrain_h", rx, rz))
 			var wr := float(rng.call("range_f", 1.6, 3.8))
-			RfGeo._add_ellipsoid(B_wtor, Vector3(rx, gh + wr * 0.36, rz), Vector3(wr, wr * 0.65, wr * 0.82),
+			RfGeo._add_ellipsoid(B_wtor, Vector3(rx, gh + wr * 0.32, rz), Vector3(wr, wr * 0.65, wr * 0.82),
 				Color(0.54, 0.44, 0.34), Color(0.32, 0.26, 0.20), 12, 7, 1.0, 0.0, 7, 0.11)
-			for vi in 2:
-				var va := float(vi) * 2.4 + float(i)
-				RfGeo._add_hanging_veil(B_wveil, Vector3(rx + cos(va) * wr * 0.65, gh + wr * 0.74, rz + sin(va) * wr * 0.65),
-					wr * 0.95, 0.58, va, RrRimFlora.CELL_VEIL, Color(0.82, 0.62, 0.30), Color(0.94, 0.76, 0.42), true)
 			stats["landforms_built"] = int(stats["landforms_built"]) + 1
 
 		if station_id == "gorge":
@@ -1517,30 +1512,20 @@ func _build_rim_landforms_and_atmosphere(rim: String, station_id: String, sample
 				stats["landforms_built"] = int(stats["landforms_built"]) + 1
 
 		var mwt := RfGeo._commit_mesh(B_wtor, false)
-		var mwv := RfGeo._commit_mesh(B_wveil, false)
 		if mwt != null:
 			var miwt := MeshInstance3D.new(); miwt.name = "VeiledRimCopperTorsAndChimes"; miwt.mesh = mwt; miwt.material_override = cop_mat
 			_rr_root.add_child(miwt)
-		if mwv != null and _flora_mats.has("card_veil_thread"):
-			# Static world-space merged mesh: disable coupled_tree & world-Y sway_w so elevation never shears vertices!
-			var bveil_mat := (_flora_mats["card_veil_thread"] as ShaderMaterial).duplicate() as ShaderMaterial
-			bveil_mat.set_shader_parameter("coupled_tree", false)
-			bveil_mat.set_shader_parameter("sway_w", Vector3.ZERO)
-			bveil_mat.set_shader_parameter("sway_c", 0.22)
-			bveil_mat.set_shader_parameter("sway_a", 0.035)
-			var miwv := MeshInstance3D.new(); miwv.name = "BoulderVeilThreads"; miwv.mesh = mwv; miwv.material_override = bveil_mat
-			_rr_root.add_child(miwv)
 
 		for bi in 3:
 			var bx_off := float(bi - 1) * 78.0
 			var bz_off := float((bi % 2) * 2 - 1) * 52.0
 			var bgy := float(sampler.call("terrain_h", cx + bx_off, cz + bz_off))
-			_spawn_fog_bank(Vector3(cx + bx_off, bgy + 10.0 + float(bi) * 4.5, cz + bz_off),
-				Vector3(360.0, 18.0, 250.0), 0.020 if station_id == "escarpment" else 0.024,
+			_spawn_fog_bank(Vector3(cx + bx_off, bgy + 8.5 + float(bi) * 3.5, cz + bz_off),
+				Vector3(360.0, 16.0, 250.0), 0.018 if station_id == "escarpment" else 0.022,
 				Color(0.92, 0.88, 0.80), Color(0.18, 0.16, 0.12))
 			stats["atmos_volumes"] = int(stats["atmos_volumes"]) + 1
-		_spawn_particles(Vector3(cx, cy + 8.5, cz), Vector3(175.0, 10.0, 175.0),
-			210, 12.0, 1.45, 9.0, 20.0, Color(0.92, 0.88, 0.80, 0.24), 0.0, _puff_tex, "VeiledRimFogRibbons")
+		_spawn_particles(Vector3(cx, cy + 1.8, cz), Vector3(165.0, 1.8, 165.0),
+			110, 14.0, 1.15, 11.0, 22.0, Color(0.92, 0.88, 0.80, 0.075), 0.0, _puff_tex, "VeiledRimFogRibbons")
 
 
 # ==============================================================================
