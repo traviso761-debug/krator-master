@@ -30,6 +30,11 @@ for (const d of ['src', 'extra']) for (const f of fs.readdirSync(path.join(ROOT,
   while ((m = re.exec(s))) { const head = s.slice(m.index, m.index + 1500), k = /key:\s*'([^']+)'/.exec(head), b = /\bw:\s*([\d.]+),\s*d:\s*([\d.]+)(?:,\s*h:\s*([\d.]+))?/.exec(head);
     if (k && b) XL_KIT_DIMS[k[1]] = { w: +b[1], d: +b[2], h: b[3] == null ? 8 : +b[3] }; }
 }
+// the modular houses (MC3): core/modhouse, XMOD's record and XMODCITY, and the Godot seed menu as the page's gen/89zj holds it
+global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
+global.XMOD = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88p-xa-mod-record.js'));
+global.XMODCITY = require(path.join(ROOT, 'kits', 'xanadu', 'extra', '88rc-xa-mod-city.js'));
+global.XA_MOD_MENU = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits', 'xanadu', 'mod-menu.json'), 'utf8'));
 const TOWN = 'settlements/xanadu-lake/targets/town/';
 ['89zl-xl-specs.js', '89zm-xl-fit.js', '89zp-xl-site.js', '89zq-xl-plan.js'].forEach(f => load(TOWN + f));
 const SPEC_SRC = fs.readFileSync(path.join(ROOT, TOWN, '89zl-xl-specs.js'), 'utf8');
@@ -69,6 +74,13 @@ const inWater = (key, list) => list.filter(p => !WET_OK[p.key] && corners(p.bo).
 const onStream = (key, G, list) => !G.stream ? [] : list.filter(p => p.key !== 'xa_bridge' && corners(p.bo).concat([p.bo.c]).some(q => { const d = xlShoreZ(key, q[0]) - q[1]; return d > 0 && d < G.stream.to && Math.abs(q[0] - xlStreamXd(G, d)) < 9; }));
 const census = (C, people) => Math.abs(C.houses * XL.HH - people) <= people * 0.1;
 
+// the lake's temples (MC3, PLAN-MODULAR-CITIES.md section 2.7): one of each Order round the twenty, spaced, the same twice
+{ const L = XL.temples(), towns = XAN_TUNE.lake.filter(r => r.key !== 'pher').map(r => ({ key: r.key, brg: r.brg, people: r.people }));
+  T.ok('the lake\'s eight temples: one of each Order, none in neighbouring towns (' + L.map(e => e.order + '@' + e.town).join(', ') + ')',
+    XMODCITY.lakeCheck(L, towns).length === 0 && L.length === 8, XMODCITY.lakeCheck(L, towns).join('; '));
+  T.ok('...the affinities kept where the spacing allows (green the tea terraces, blue a fishing town; the baths neighbour the tea terraces, so the White Lily goes elsewhere: spacing wins)', L.some(e => e.order === 'green' && e.town === 'tea-terraces') && L.some(e => e.order === 'blue' && ['fish-market', 'net', 'mouth'].indexOf(e.town) >= 0),
+    L.map(e => e.order + '@' + e.town).join(', ')); }
+
 // ---------------------------------------------------------------- 2. each built town
 for (const key of keys.filter(k => XL.FIT[k])) {
   const S = XL.SPECS[key], tune = XL.tune(key), N = tune.name;
@@ -84,8 +96,26 @@ for (const key of keys.filter(k => XL.FIT[k])) {
   const shortQ = Object.keys(C.byQuarter).filter(q => C.byQuarter[q][0] < C.byQuarter[q][1] * 0.85);
   T.ok(N + ': each quarter within 15 % of its share (' + S.quarters.map(q => q.id + ' ' + C.byQuarter[q.id].join('/')).join(', ') + ')', shortQ.length === 0, 'short: ' + shortQ.join(', '));
   const sh = C.wealth, tot = sh.poor + sh.middle + sh.rich, got = [sh.poor / tot, sh.middle / tot, sh.rich / tot];
-  T.ok(N + ': the wealth near the spec\'s ' + S.wealth.join('/') + ' (within .12 each), the Andean set near its ' + S.andean + ' (within .1)',
-    got.every((v, i) => Math.abs(v - S.wealth[i]) <= .12) && Math.abs(C.andean / tot - S.andean) <= .1, got.map(v => v.toFixed(2)).join('/') + ', Andean ' + (C.andean / tot).toFixed(2));
+  T.ok(N + ': the wealth near the spec\'s ' + S.wealth.join('/') + ' (within .12 each), the Andean set near its ' + S.andean + ' of the fixed houses, ' + (S.andean * XL.FIXED).toFixed(3) + ' of all (within .1)',
+    got.every((v, i) => Math.abs(v - S.wealth[i]) <= .12) && Math.abs(C.andean / tot - S.andean * XL.FIXED) <= .1, got.map(v => v.toFixed(2)).join('/') + ', Andean ' + (C.andean / tot).toFixed(2));
+  // the modular houses (MC3): the fixed share near XL.FIXED (core/city's pool draw: within .1); every modular lot a menu entry
+  // Godot holds (gkey and v in the menu, not the plain fallback), its record under XMOD's rules on its lot, and a sim house id
+  const HS = P.filter(p => p.kind === 'house'), MOD = HS.filter(p => /^xa_mod_/.test(p.key)), fixedShare = 1 - MOD.length / Math.max(1, HS.length);
+  T.ok(N + ': the fixed houses ' + (fixedShare * 100).toFixed(0) + ' % of ' + HS.length + ' (XL.FIXED ' + XL.FIXED * 100 + ' %, within 10 points)', Math.abs(fixedShare - XL.FIXED) <= .1, MOD.length + ' modular');
+  const menuBad = L => L.filter(p => { const [b, tag] = String(p.gkey || '').split('~'); const M = XA_MOD_MENU;
+    if (p.approx || !p.hid || !/^lk\./.test(p.hid)) return true;
+    const n = tag ? M.option_n : M.n; if (!(p.v >= 0 && p.v < n)) return true;
+    return tag ? !(M.options[b] || []).some(e => XMODCITY.menuTag(e) === tag) : false; });
+  const mb = menuBad(MOD);
+  T.ok(N + ': every modular lot a menu entry Godot holds (' + MOD.length + ' lots, ' + new Set(MOD.map(p => p.gkey)).size + ' option sets)', mb.length === 0, mb.length + ', first ' + (mb[0] && mb[0].id + ' ' + mb[0].gkey));
+  T.neg(N + ': ...its negative: a lot asking for a set the menu lacks is caught', L => menuBad(L).length === 0, MOD.slice(0, 3).map(p => Object.assign({}, p, { gkey: p.key + '~arcade+dyer' })), MOD.slice(0, 3));
+  const rb = []; for (const p of MOD) { const pick = { modular: true, key: p.key, seed: KMODHOUSE.seedFor(XMODCITY.MENU_BASE, ['poor', 'middle', 'rich'].indexOf(p.wealth), p.v), opts: p.o };
+    for (const v of XMODCITY.check({ id: p.id, cls: p.wealth }, pick)) rb.push(v); if (rb.length) break; }
+  T.ok(N + ': every modular house\'s record holds XMOD\'s rules on its lot (frame, trade, small)', rb.length === 0, rb.slice(0, 2).join('; '));
+  // the lake's temple of an Order, when the town holds one (XL.temple): placed on a civic lot with its Order
+  const TE = XL.temple(key);
+  if (TE) T.ok(N + ': the lake\'s ' + TE.order + ' ' + TE.tier + ' stands on a civic lot (' + XL.TEMPLE_KEY[(Tn.temple && Tn.temple.drawn) || TE.tier] + (Tn.temple && Tn.temple.drawn ? ', the chapel plan: the slope too shallow for the temple' : '') + ')',
+    P.some(p => p.order === TE.order && p.key === XL.TEMPLE_KEY[(Tn.temple && Tn.temple.drawn) || TE.tier] && p.o.seed === TE.seed), 'missed: ' + Tn.templeMissed);
   // the footprints
   const ov = overlaps(P, 0.1);
   T.ok(N + ': no two footprints overlap (exact SAT, 0.1 m)', ov.n === 0, ov.n + ' pairs, first ' + ov.first);

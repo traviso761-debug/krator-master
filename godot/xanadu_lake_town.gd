@@ -16,6 +16,7 @@ const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
 
 const TOWNS_JSON := "res://data/xanadu-lake/towns.json"
 const KIT_DIR := "res://data/erewhon/kits"
+const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
 const GRID_CELL := 10.0
 const GRID_HALF := 1200.0
 const GRID_N := 241
@@ -310,13 +311,40 @@ func height_at(x: float, z: float) -> float:
 	return (a0 + (b0 - a0) * tx) * (1.0 - tz) + (c0 + (d0 - c0) * tx) * tz
 
 
-func _build_terrain() -> void:
+## The page's ground (MC3): export_godot_lake_towns.js samples the page's closed-form ground (xlH) on this scene's own grid
+## (GRID_N x GRID_N at GRID_CELL m, metres over the lake), so the laid lots stand where the page stands them. False when the
+## town has none (Grēt-Āil), and the stand-in profile draws.
+func _load_page_ground() -> bool:
+	var g: Variant = current_town.get("ground", null)
+	if not (g is Dictionary):
+		return false
+	var gd: Dictionary = g
+	if int(gd.get("n", 0)) != GRID_N or absf(float(gd.get("cell", 0.0)) - GRID_CELL) > 0.001 or absf(float(gd.get("half", 0.0)) - GRID_HALF) > 0.001:
+		push_warning("xanadu_lake_town: %s's ground grid is not this scene's (%s)" % [current_key, str(gd)])
+		return false
+	var f := FileAccess.open(str(gd.get("file", "")), FileAccess.READ)
+	if f == null:
+		return false
+	var bytes := f.get_buffer(GRID_N * GRID_N * 4)
+	if bytes.size() != GRID_N * GRID_N * 4:
+		return false
+	var hs := bytes.to_float32_array()
 	_h_grid.resize(GRID_N * GRID_N)
-	for j in range(GRID_N):
-		var z := -GRID_HALF + float(j) * GRID_CELL
-		for i in range(GRID_N):
-			var x := -GRID_HALF + float(i) * GRID_CELL
-			_h_grid[j * GRID_N + i] = _compute_height(x, z)
+	for k in range(hs.size()):
+		_h_grid[k] = LAKE_LVL + hs[k]
+	stats["page_ground"] = true
+	return true
+
+
+func _build_terrain() -> void:
+	stats["page_ground"] = false
+	if not _load_page_ground():
+		_h_grid.resize(GRID_N * GRID_N)
+		for j in range(GRID_N):
+			var z := -GRID_HALF + float(j) * GRID_CELL
+			for i in range(GRID_N):
+				var x := -GRID_HALF + float(i) * GRID_CELL
+				_h_grid[j * GRID_N + i] = _compute_height(x, z)
 
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
@@ -434,7 +462,23 @@ func _foot_y(x: float, z: float, ry: float, w: float, d: float) -> float:
 	return lo - 0.05
 
 
+## The page's lots (MC3): each town's plan as the page lays it (export_godot_lake_towns.js): key (a modular house's menu
+## entry <key>~<tag>, kits/xanadu/mod-menu.json) and v, its kit, its turn and its floor over the lake. Empty when the town has
+## none (Grēt-Āil keeps the procedural layout below).
+func _page_lots() -> Array:
+	var out: Array = []
+	for L_v: Variant in (current_town.get("lots", []) as Array):
+		var L: Dictionary = (L_v as Dictionary).duplicate()
+		L["y"] = LAKE_LVL + float(L.get("y", 0.0))
+		out.append(L)
+	stats["page_lots"] = out.size()
+	return out
+
+
 func _plan_town_lots() -> Array:
+	var page := _page_lots()
+	if not page.is_empty():
+		return page
 	var lots: Array = []
 	var occ: Array = []
 	var add_lot := func(kit: String, key: String, x: float, z: float, ry: float, force := false) -> bool:
@@ -552,7 +596,11 @@ func _plan_town_lots() -> Array:
 
 func _build_town_architecture() -> void:
 	var lots := _plan_town_lots()
-	var city := KratorMultikitCity.new(KIT_DIR, "xanadu")
+	# the lake towns' own pack (the fixed pieces they use, the modular menu with its option entries, the Orders' temples:
+	# tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits, git-ignored) when it is there, else Erewhon's
+	var kdir := LAKE_KIT_DIR if FileAccess.file_exists(LAKE_KIT_DIR + "/xanadu.glb.json") else KIT_DIR
+	stats["kit_dir"] = kdir
+	var city := KratorMultikitCity.new(kdir, "xanadu")
 	var kits_needed := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v

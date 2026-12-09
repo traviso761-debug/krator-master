@@ -108,3 +108,5 @@ godot/data/xanadu-corridor/
 godot/data/xanadu-drawn/
 # bake_drawn_ground.py's cached stages (stage_cache.py): about 1.5 GB of pickles
 openworld/xanadu-sphere/.cache/
+# the lake towns' Godot pack (tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits: the seed menu's protos, regenerated)
+godot/data/xanadu-lake/kits/

@@ -430,6 +430,23 @@ Every stage:
   entries keyed by option as well (`xa_mod_<wealth>~<frame|trade>#v`; the record's key hash already includes the trade and
   `small`), or Godot takes the nearest default entry and says so.
 
+**MC3, as built (2026-12-08, Xanadu sphere 02, branch `claude/xs02-settlements-8fe870`).** `settlements/xanadu-lake/README.md`,
+"The modular houses and the lake's temples", has the detail.
+- The pools take the modular defs at 75 % of each wealth (`XL.FIXED` 0.25). The fixed-or-modular choice is core/city's pool draw,
+  not `lotPick`'s lot-seed draw, because a fixed house needs its lot cut for it; the measured fixed share is 23-26 % a town.
+- Built small: the poor's 10 m lot for every poor house, the middle's 16, the rich's 22. The poor weight takes 0.6 so the small lot
+  does not crowd the middling out (the towns' wealth stays within 0.12 of each spec).
+- Each modular lot: `lotPick` with the town's options (small; `row`, or `ghat` on a harbour's shore row; middle `row`/`block`;
+  the trade's yard on half the poor and middling), the menu entry written as `gkey` and `v`. `XMODCITY.lotPick` takes the menu
+  json now (`menuTag`, `approx`), which closes MC9's "still open".
+- `kits/xanadu/mod-menu.json` filled from the towns (`settlements/xanadu-lake/tools/lake_mod_menu.js`): 34 option sets, 272 protos.
+- The lake's eight temples placed (`XL.temples`): saffron at Qōqō, gold at Ōlḍ-Thalaba, green at Ṭī-Ṭeras, white at Saphran,
+  turquoise at Boṭ-Yārḍ, crimson at Qorī, blue at Phīsh-Mārkiṭ, violet at Hāibh. Two temples took the chapel's plan where the
+  slope's rows stand too close for the 57 m temple (Boṭ-Yārḍ, Ṭī-Ṭeras).
+- Godot: `export_godot_lake_towns.js` writes the page's lots and ground; `xanadu_lake_town.gd` draws them from the lake pack.
+  **Open:** the temples in Godot are `xa_temple_<tier>#<the Order's spoke>` without the Order's dress (the temple menu by Order
+  is MC9's second half); the houses' colliders are still boxes (the rooms, `xa_rooms.gd`, come with the furnishing).
+
 **The temples (section 2.7) ride with the stages:**
 - **MC3** adds `XMODCITY.lakeTemples` and its test:
   - the eight Orders once a lake;

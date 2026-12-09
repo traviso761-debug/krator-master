@@ -33,12 +33,53 @@ for (const row of (ctx.XAN_TUNE.islands || [])) {
   islandByKey[row.key] = row;
 }
 
+/* MC3: each town laid as the page lays it (targets/town/89zq-xl-plan.js through tools/xl_node.js), so Godot draws the page's
+   lots: key (a modular lot's menu entry <key>~<tag>, kits/xanadu/mod-menu.json) and v per lot, the Orders' temples with their
+   Order, and the page's ground as a height grid (godot/data/xanadu-lake/ground/<key>.f32, float32 metres over the lake's level,
+   GROUND_N x GROUND_N at GROUND_CELL m, row-major in z) so every lot stands where the page stands it.
+   The frame: Godot's is the page's turned half a turn about the vertical (x' = -x, z' = -z, ry' = ry + PI): the lake toward -Z,
+   the slope toward +Z, as xanadu_lake_town.gd draws it; a turn, not a mirror, so the houses keep their hand. */
+const XLN = require('./xl_node.js');
+const GROUND_CELL = 10, GROUND_HALF = 1200, GROUND_N = GROUND_HALF * 2 / GROUND_CELL + 1;
+const GROUND_DIR = path.join(OUT_DIR, 'ground');
+fs.mkdirSync(GROUND_DIR, { recursive: true });
+const KIT_OF = k => (k === 'xa_timber_yard' ? 'xanadu-citadel' : /^xa_temple_(town|chapel)$/.test(k) ? 'xanadu-temples' : 'xanadu');
+const r3 = v => Math.round(v * 1000) / 1000;
+function layTown(key) {
+  const T = XLN.run(key), lots = [];
+  for (const p of T.place) {
+    const kit = KIT_OF(p.key), gk = p.gkey || p.key;
+    recordKey(gk, kit);
+    const L = { id: p.id, kit, key: gk, v: p.v | 0, x: r3(-p.x), z: r3(-p.z), ry: r3((p.ry || 0) + Math.PI), y: r3(p.o && p.o.y != null ? p.o.y : 0),
+      w: r3(p.w), d: r3(p.d), h: r3(p.h == null ? 8 : p.h), kind: p.kind };
+    if (p.wealth) L.wealth = p.wealth;
+    if (p.quarter) L.quarter = p.quarter;
+    if (p.hid) L.hid = p.hid;
+    /* a temple: the pack holds xa_temple_<tier>#0..7 with no Order's dress yet (the temple menu by Order is MC9's second half),\n       so the lot takes the entry of its Order's spoke (v = the Order's index) and says so: Godot draws one plan an Order, undressed */
+    if (p.order) { L.order = p.order; L.seed = p.o.seed; L.v = XMODCITY.ORDERS.indexOf(p.order); L.order_dress = false; }
+    if (p.approx) L.approx = true;
+    if (p.water) L.water = true;
+    if (p.ruin) L.ruin = true;
+    lots.push(L);
+  }
+  const buf = new Float32Array(GROUND_N * GROUND_N);
+  for (let j = 0; j < GROUND_N; j++) for (let i = 0; i < GROUND_N; i++) {
+    const gx = -GROUND_HALF + i * GROUND_CELL, gz = -GROUND_HALF + j * GROUND_CELL;
+    buf[j * GROUND_N + i] = xlH(key, -gx, -gz);
+  }
+  fs.writeFileSync(path.join(GROUND_DIR, key + '.f32'), Buffer.from(buf.buffer));
+  return { lots, temple: T.temple || null, census: { houses: T.census.houses, people: T.census.people, hh: T.census.hh },
+    ground: { file: 'res://data/xanadu-lake/ground/' + key + '.f32', n: GROUND_N, cell: GROUND_CELL, half: GROUND_HALF } };
+}
+
 const towns = [];
 const allUsedXanadu = new Set();
+const allUsedTemples = new Set();
 const allUsedCitadel = new Set();
 
-function recordKey(k) {
-  if (k === 'xa_timber_yard') allUsedCitadel.add(k);
+function recordKey(k, kit) {
+  if (kit === 'xanadu-temples') allUsedTemples.add(k);
+  else if (k === 'xa_timber_yard') allUsedCitadel.add(k);
   else allUsedXanadu.add(k);
 }
 
@@ -56,9 +97,14 @@ for (const key of Object.keys(ctx.XL.SPECS)) {
     return { key: w.key, n: Number(w.n || 1), at: w.at || 'shore' };
   });
 
+  const laid = layTown(key);
   towns.push({
     key,
     name: tn.name,
+    lots: laid.lots,
+    ground: laid.ground,
+    temple: laid.temple,
+    census: laid.census,
     subtitle: sp.notes ? String(sp.notes).split('.')[0] : `${tn.name} on Lake Erehwon`,
     px: tn.px,
     pop: tn.pop,
@@ -85,7 +131,8 @@ for (const key of Object.keys(ctx.XL.SPECS)) {
       road: Number((sp.layout && sp.layout.road) || 26),
       rows: (sp.layout && sp.layout.rows) || [26, 92, 158, 224, 290],
       benches: (sp.layout && sp.layout.benches) || [[410, 520], [600, 710]],
-      stream: (sp.layout && sp.layout.stream) || null,
+      /* in Godot's frame (half a turn from the page's): the stream's x and drift change sign */
+      stream: (sp.layout && sp.layout.stream) ? Object.assign({}, sp.layout.stream, { x: -sp.layout.stream.x, drift: -(sp.layout.stream.drift == null ? 0 : sp.layout.stream.drift) }) : null,
     },
     is_monastery: false,
   });
@@ -167,6 +214,7 @@ const out = {
   lake_level_m: -520.0,
   xanadu_keys: [...allUsedXanadu].sort(),
   citadel_keys: [...allUsedCitadel].sort(),
+  temple_keys: [...allUsedTemples].sort(),
   towns,
 };
 
