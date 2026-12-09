@@ -275,6 +275,55 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(gstats.get("rimstone_dams", 0)), int(gstats.get("fauna_total", 0)), int(gstats.get("fauna_species", 0)),
 			])
 
+	# 5d. Rift stations segregate Steamy Abyssal Hyperjungle Floor (jungle, floor, savannah) from Temperate Cloud-Forest Sky-Island (highland, plateau) across 5 flora stages & native fauna guilds
+	for rf_sid: String in ["jungle", "floor", "savannah", "highland", "plateau"]:
+		var ok_rf := bool(tb.call("load_station", "rift", rf_sid))
+		var rfpass: Node3D = tb.get("rf_station_pass")
+		var rstats: Dictionary = rfpass.get("last_stats") if rfpass != null else {}
+		var rstg: Dictionary = rstats.get("stages", {})
+		var all5_rf := (
+			int(rstg.get("seedling", 0)) > 0
+			and int(rstg.get("sapling", 0)) > 0
+			and int(rstg.get("juvenile", 0)) > 0
+			and int(rstg.get("mature", 0)) > 0
+			and int(rstg.get("veteran", 0)) > 0
+		)
+		var is_cloud_rf := rf_sid in ["highland", "plateau"]
+		var guild_ok := false
+		if is_cloud_rf:
+			guild_ok = (
+				str(rstats.get("guild", "")) == "cloud"
+				and int(rstats.get("cloud_trees", 0)) >= 20
+				and int(rstats.get("floor_trees", 0)) == 0
+				and int(rstats.get("fauna_cloud_count", 0)) >= 18
+				and int(rstats.get("fauna_floor_count", 0)) == 0
+				and int(rstats.get("fauna_species", 0)) >= 3
+			)
+		elif rf_sid in ["jungle", "floor"]:
+			guild_ok = (
+				str(rstats.get("guild", "")) == "floor"
+				and int(rstats.get("floor_trees", 0)) >= 20
+				and int(rstats.get("cloud_trees", 0)) == 0
+				and int(rstats.get("fauna_floor_count", 0)) >= 20
+				and int(rstats.get("fauna_cloud_count", 0)) == 0
+				and int(rstats.get("fauna_species", 0)) >= 5
+			)
+		else:
+			guild_ok = (
+				str(rstats.get("guild", "")) == "floor"
+				and int(rstats.get("floor_trees", 0)) >= 10
+				and int(rstats.get("cloud_trees", 0)) == 0
+				and int(rstats.get("fauna_total", 0)) >= 10
+				and int(rstats.get("fauna_species", 0)) >= 3
+			)
+		ok("rift/%s populates 5-stage alien flora, landforms & habitat-segregated native fauna (%s guild)" % [rf_sid, "cloud-island" if is_cloud_rf else "abyssal-floor"],
+			ok_rf and all5_rf and int(rstats.get("alien_clusters", 0)) > 15 and int(rstats.get("landforms_built", 0)) >= 5 and guild_ok,
+			"guild=%s, stages=%s, floor_trees=%d, cloud_trees=%d, clusters=%d, fauna=%d (%d spp, floor=%d, cloud=%d)" % [
+				str(rstats.get("guild", "")), str(rstg), int(rstats.get("floor_trees", 0)), int(rstats.get("cloud_trees", 0)),
+				int(rstats.get("alien_clusters", 0)), int(rstats.get("fauna_total", 0)), int(rstats.get("fauna_species", 0)),
+				int(rstats.get("fauna_floor_count", 0)), int(rstats.get("fauna_cloud_count", 0)),
+			])
+
 	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:

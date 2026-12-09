@@ -21,6 +21,7 @@ const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 const XaStationLookScript := preload("res://xanadu/xa_station_look.gd")
 const OvStationLookScript := preload("res://opalvalley/ov_station_look.gd")
 const GhStationLookScript := preload("res://godshearth/gh_station_look.gd")
+const RfStationLookScript := preload("res://rift/rf_station_look.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -44,6 +45,7 @@ var landform_pass: Node3D = null
 var xa_station_pass: Node3D = null
 var ov_station_pass: Node3D = null
 var gh_station_pass: Node3D = null
+var rf_station_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -292,6 +294,10 @@ func _setup_passes() -> void:
 	gh_station_pass = GhStationLookScript.new()
 	gh_station_pass.name = "GhStationLookPass"
 	add_child(gh_station_pass)
+
+	rf_station_pass = RfStationLookScript.new()
+	rf_station_pass.name = "RfStationLookPass"
+	add_child(rf_station_pass)
 
 
 func _setup_ui() -> void:
@@ -548,6 +554,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = gh_cam["eye"]
 			tgt_v = gh_cam["target"]
 			used_curated = true
+	elif current_biome_id == "rift":
+		var rf_cam := RfStationLookScript.curated_hero_override(current_station_id, sampler)
+		if rf_cam.has("eye") and rf_cam.has("target"):
+			eye_v = rf_cam["eye"]
+			tgt_v = rf_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -596,6 +608,16 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			gh_station_pass.call("clear_pass")
+	if rf_station_pass != null:
+		if current_biome_id == "rift" and OS.get_environment("KRATOR_RF_PASS") != "0":
+			var rst: Dictionary = rf_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("rf_station_look (%s [%s]): dressed %d buckets, %d items (%d alien trees, %d clusters, %d fauna)" % [
+				current_station_id, str(rst.get("guild", "")), int(rst.get("buckets_dressed", 0)),
+				int(rst.get("items_dressed", 0)), int(rst.get("alien_trees", 0)),
+				int(rst.get("alien_clusters", 0)), int(rst.get("fauna_total", 0))
+			])
+		else:
+			rf_station_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
@@ -1672,6 +1694,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(OvStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id == "godshearth":
 		pois.append_array(GhStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "rift":
+		pois.append_array(RfStationLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -1894,6 +1918,8 @@ func _apply_exported_flora_visibility() -> void:
 		ov_station_pass.visible = exported_flora_visible
 	if gh_station_pass != null and current_biome_id == "godshearth":
 		gh_station_pass.visible = exported_flora_visible
+	if rf_station_pass != null and current_biome_id == "rift":
+		rf_station_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2007,7 +2033,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {

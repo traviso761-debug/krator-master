@@ -319,12 +319,18 @@ static func _upload_mmi(mmi: MultiMeshInstance3D, buf: PackedFloat32Array, count
 		mmi.visible = false
 
 
-static func _eco_mode_for(bid: String, moist: float) -> float:
+static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
+	if bid == "rift":
+		if sid in ["highland", "plateau"]:
+			return 3.0 # cool dew-silvered cloud-forest & horst-plateau moss/heath turf (never dry steppe wheat!)
+		if sid in ["jungle", "floor"]:
+			return 1.0 if moist > 0.22 else 0.0 # lush emerald-teal hyperjungle moss & sedge sward
+		return 1.0 if moist > 0.30 else 2.0 # abyssal gold-violet savanna thatch (`savannah`)
 	if moist > 0.35:
 		return 1.0 # moist sedge
-	if bid in ["xanadu", "oidong", "catch"] or (bid == "rift" and moist > 0.15):
+	if bid in ["xanadu", "oidong", "catch"]:
 		return 0.0 # valley lush
-	if bid in ["rift", "bowl-sedesert", "ebadlands", "eastabyss", "godstep"]:
+	if bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godstep"]:
 		return 2.0 # golden steppe / savanna
 	return 3.0 # alpine / montane turf (highrift, riftrim, seouterwall, stalker-gate, godthrone, godshearth)
 
@@ -344,7 +350,7 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var gh: float = float(smp.call("terrain_h", wx, wz))
 	var wh: float = float(smp.call("water_h", wx, wz))
-	if wh > gh - 0.05:
+	if wh > gh - 0.05 or (bid0 == "rift" and sid0 in ["savannah", "jungle", "floor"] and gh < 0.18):
 		return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
@@ -374,10 +380,16 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		prob *= lerpf(1.0, 0.28, smoothstep(0.45, 0.85, cov))
 
 	var bid: String = str(smp.get("biome_id"))
-	var eco := _eco_mode_for(bid, moist)
+	var eco := _eco_mode_for(bid, moist, sid0)
 	var sy := lerpf(0.62, 1.38, clampf(prob * 0.65 + patch * 0.35, 0.0, 1.0))
-	if bid == "rift" and str(smp.get("station_id")) == "savannah":
-		sy *= 1.24
+	if bid == "rift":
+		if sid0 == "savannah":
+			sy *= 1.24
+		elif sid0 in ["jungle", "floor"]:
+			sy *= 0.64
+			prob *= 0.68
+		elif sid0 in ["highland", "plateau"]:
+			sy *= 0.72
 	elif bid in ["ebadlands", "seouterwall", "highrift", "riftrim"]:
 		sy *= 0.86
 	return Vector4(prob, sy, eco, 0.0 if prob > 0.03 else 1.0)
@@ -420,7 +432,14 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 
 	var base_dens: float = float(smp.get("grass_density"))
 	var gtint: Vector3 = smp.get("grass_tint")
-	var has_plume := KratorGroundLayers.plume_tex != null
+	var bid_g: String = str(smp.get("biome_id"))
+	var sid_g: String = str(smp.get("station_id"))
+	if bid_g == "rift":
+		if sid_g in ["highland", "plateau"]:
+			gtint = Vector3(0.18, 0.46, 0.28) # cool dew-emerald & sage cloud-forest moss sward
+		elif sid_g in ["jungle", "floor"]:
+			gtint = Vector3(0.10, 0.42, 0.28) # deep emerald-teal hyperjungle moss turf
+	var has_plume := KratorGroundLayers.plume_tex != null and not (bid_g == "rift" and sid_g in ["highland", "plateau", "jungle", "floor"])
 
 	if base_dens > 0.01:
 		# 1. Near ring (0..NEAR_R)
