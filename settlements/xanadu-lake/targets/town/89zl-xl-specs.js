@@ -187,7 +187,7 @@ XL.SPECS={
  /* the weavers' town (weaver/PLAN.md): 300 looms in ten loom houses up the slope, the dye works by the water; no dugouts */
  weaver:{key:'weaver',bearing:0,shore:'shelf',wall:{rise:769,benches:2},
   world:{region:'xanadu-lake-shore',site:'sxanlkweaver01',R:1500,band:600,resStep:20,
-   drawn:{brg:341,islet:1300}},   /* the drawn world's shore runs east-north-east here, open water to the north-north-west */
+   drawn:{brg:341,islet:1800}},   /* the drawn world's shore runs east-north-east here, open water to the north-north-west */
   quarters:[{id:'landing',role:'harbour',share:.10,at:'shore'},{id:'dyes',role:'industry',share:.10,at:'shore'},
    {id:'looms',role:'industry',share:.25,at:'slope'},{id:'town',role:'residential',share:.45,at:'slope',rest:true},{id:'temple',role:'civic',share:.10,at:'bench'}],
   landmarks:[{id:'ghat',key:'xa_ghat',at:'shore'},{id:'quay',key:'xa_quay',at:'shore'},{id:'governor',key:'xa_governor',at:'shore'},
