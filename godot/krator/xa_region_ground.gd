@@ -160,9 +160,14 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 	return x1 > carve_c.x - rr and x0 < carve_c.x + rr and z1 > carve_c.y - rr and z0 < carve_c.y + rr
 
 
+## the carves in order, then the lake towns' cut LAST (xs01, 2026-12-08: dam, steps, basins, fill, lakes, rivers, gully, trail,
+## then the town cut), so a town's page ground lies over every one of them and eases into what they made at its rim
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
-	if not town_cuts.is_empty():
-		h = _town_cut_h(x, z, h)
+	var v := _carve_h_world(x, z, h, lv)
+	return _town_cut_h(x, z, v) if not town_cuts.is_empty() else v
+
+
+func _carve_h_world(x: float, z: float, h: float, lv: int) -> float:
 	if not dam.is_empty() and (dam["box"] as Rect2).has_point(Vector2(x, z)):
 		h = dam_h(x, z, h)
 	var cut := gully_cut(x - carve_c.x, z - carve_c.y, carve_r, LEVEL_CELLS[lv]) if carve_r > 0.0 else 0.0
