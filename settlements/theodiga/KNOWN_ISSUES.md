@@ -21,8 +21,9 @@ The pages are built by `kits/ancients` (`--target theodiga`, `--target theodiga-
 - [ ] **The town table's seat for Theodiga** (`towns.json` `s4zvgepuru`: x -104000, z -10000, seat -601.65) lies under the
   reservoir. The mount measures from the laid town's centre instead; the entry's owner (the sphere's towns table) should
   move its x, z and seat to the bench.
-- [ ] **The town is about 9% short of the page's**: 3,673 people against 4,019, with salvage at 915 of 1,250. A gully crosses
-  the bench where the salvagers' quarter falls. Every quarter is within 35% (`world/test-th-town-world.js`).
+- [ ] **The town is about 2% short of the page's** on the 1:20 ground: 3,941 people against 4,019, the gate quarter the
+  shortest (246 of 330) where the bench's gullies cross it. Every quarter is within 35% (`world/test-th-town-world.js`); the
+  placement is re-searched (`lay_town.js --search-census`) whenever the sphere's ground or the crest terrace's ease changes.
 - [ ] **Quitting while the town builds on its worker hangs the exit**: the build's RenderingServer calls wait on a main thread
   that has stopped. Found when the ground bake `godot/tools/theodiga_town_ground.gd` wrote its files and never exited, and the
   same thing happened when a test held the main thread. For now the mount does not auto-start in a headless run, and shots build
