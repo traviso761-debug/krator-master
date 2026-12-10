@@ -101,11 +101,24 @@ FRONTIER_CONFIG = dict(CONFIG, YS_BUILD='yuni-frontier', YS_LIM=120, YS_FAM_ORDE
                        YS_FAM_NAME={'frontier': 'Frontier homesteads of the SE basin', 'furn': "The Order's furniture (FURN)"})
 FRONTIER_HEAD = dict(HEAD, **{'__TITLE__': 'Yuni — Frontier Homesteads', '__LOADING__': 'Laying out the frontier homesteads…'})
 
+FRONTIER_FURN_CULTURES = ['yuni', 'yuni-common', 'nomad', 'generic', 'generic-goods', 'jobs']   # the yuni-poor and yuni-common chains (kits/interiors 30-programs.js)
+
+
+def frontier_bundles():
+    """65z-furniture-bundle.js: the catalog (KratorFurniture) and the interiors core (KratorInteriors; no set: every frontier
+    house's item is made from its record, 59f YFMOD.interior) that 59i furnishes the houses' interiors with."""
+    def gen():
+        sys.path[:0] = [os.path.join(ROOT, 'kits', 'catalog'), os.path.join(ROOT, 'kits', 'interiors')]
+        import furniture_bundle, kit_bundle
+        return furniture_bundle.bundle(FRONTIER_FURN_CULTURES) + kit_bundle.bundle([])
+    return {'65z-furniture-bundle.js': gen}
+
+
 if __name__ == '__main__' and '--frontier' in sys.argv:
     mf = os.path.join(HERE, 'build-manifest.json')
     prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
-    sheetbuild.build(HERE, 'yuni-frontier', FRONTIER_CONFIG, FRONTIER_HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FRONTIER), CORE_MODULES,
-                     core_files=WALK_FILES, pack_key='yuni', shell_extra=['30-ys-world.js'])
+    sheetbuild.build(HERE, 'yuni-frontier', FRONTIER_CONFIG, FRONTIER_HEAD, TOWN, ENGINE, yunikit.paths(yunikit.FRONTIER), CORE_MODULES + ['furnish'],
+                     core_files=WALK_FILES, pack_key='yuni', shell_extra=['30-ys-world.js'], bundles=frontier_bundles())
     if os.path.isfile(mf):   # the kit's sheet keeps build-manifest.json; this page's is build-manifest-frontier.json
         with open(os.path.join(HERE, 'build-manifest-frontier.json'), 'wb') as fh:
             fh.write(open(mf, 'rb').read())

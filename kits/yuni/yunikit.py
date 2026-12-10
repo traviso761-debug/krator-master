@@ -20,7 +20,7 @@ FILES = ['55-mid-example.js', '56-mid.js', '57-poor.js', '58-rich.js',
 MOD = ['59m-yu-mod-record.js', '59n-yu-mod-parts.js', '59o-yu-mod-houses.js']
 # the frontier homesteads of the SE basin (PLAN-FRONTIER.md): their own sheet only (build.py --frontier), never in FILES or MOD.
 # 06-yf-families.js adds the four material families to the engine's FAMMAT and PAL before 47-texture.js fills the maps.
-FRONTIER = ['06-yf-families.js', '59f-yu-frontier-record.js', '59g-yu-frontier-parts.js', '59h-yu-frontier-houses.js']
+FRONTIER = ['06-yf-families.js', '59f-yu-frontier-record.js', '59g-yu-frontier-parts.js', '59h-yu-frontier-houses.js', '66-yf-frontier-furnish.js']
 
 
 def path(f):

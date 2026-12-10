@@ -75,6 +75,7 @@ ASBUILT_NIGHTLY = [
     ('kits/talia/dist/talia.html', 'vassal-palace', []),
     ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
     ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+    ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
 ]
 
 

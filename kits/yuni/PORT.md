@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 66 (18%) | 0 (0%) | 0 (0%) | 19 (5%) | 271 (76%) |
+| KB | 72 (20%) | 0 (0%) | 0 (0%) | 19 (5%) | 276 (75%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -21,12 +21,13 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/59a-civic-park.js` | 27.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 133 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/59b-civic-library.js` | 28.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 163 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/59c-civic-furniture.js` | 9.1 | [draw] | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 0 | 0 | 0 | 0 |  |
-| `src/59f-yu-frontier-record.js` | 41.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | YFMOD record spec on core/modhouse; no three.js, no DOM |
-| `src/59g-yu-frontier-parts.js` | 9.9 | [draw] | 0 | 0 | 0 | 0 | 0 | 52 | 0 | 0 | 0 | 0 | 0 | YFMOD_DRAW part drawers |
-| `src/59h-yu-frontier-houses.js` | 12.7 | [draw] | 0 | 0 | 0 | 0 | 0 | 41 | 0 | 0 | 0 | 0 | 0 | YFMOD drawer, cell shell, roofs, yu_fr_* defs |
+| `src/59f-yu-frontier-record.js` | 42.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | YFMOD record spec on core/modhouse; no three.js, no DOM |
+| `src/59g-yu-frontier-parts.js` | 11.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 53 | 0 | 0 | 0 | 0 | 0 | YFMOD_DRAW part drawers |
+| `src/59h-yu-frontier-houses.js` | 16.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 | 0 | YFMOD drawer, cell shell, roofs, yu_fr_* defs |
 | `src/59m-yu-mod-record.js` | 21.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | YMOD record spec on core/modhouse; no three.js, no DOM |
 | `src/59n-yu-mod-parts.js` | 6.3 | [draw] | 0 | 0 | 1 | 0 | 0 | 43 | 0 | 0 | 0 | 0 | 0 | YMOD_DRAW part wrappers |
 | `src/59o-yu-mod-houses.js` | 7.4 | [draw] | 0 | 0 | 3 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | YMOD drawer, hollow shell, yu_mod_* defs |
+| `src/66-yf-frontier-furnish.js` | 5.3 | [web] | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | YFF: the frontier interiors through core/furnish and the catalog batch (scene, window); only build.py --frontier loads it |
 | `targets/sheet/00-head.html` | 2.8 | [web] | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | page shell |
 | `targets/sheet/20-ys-stage.js` | 2.1 | [web] | 8 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `targets/sheet/30-ys-world.js` | 0.6 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the one world name the engine's 50-structure.js reads at load (BRIDGES, empty) |

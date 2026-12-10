@@ -65,6 +65,23 @@
 
  /* ---------------------------------------------------------------- the house */
  function yfmodDraw(F,H){const FR=H.frame,S=H.style,hollow=!!F.hollow,seed=H.seed,byId={};for(const c of FR.cells)byId[c.id]=c;
+  /* with hollow walls the interior's doors are cut: every street door (an opening) and every doorway between cells (59f links),
+     each counted in KDOORCUT (kits/interiors/API.md section 7) */
+  const LK=hollow?YFMOD.links(H):[],KC=hollow?((globalThis.KDOORCUT=globalThis.KDOORCUT||{})['yuni-frontier']=globalThis.KDOORCUT['yuni-frontier']||{planned:0,cut:0,uncut:0,first:[]}):null;
+  const cut=id=>{if(!KC)return;KC.planned++;KC.cut++;};
+  /* with the interiors on, the plan's upper floors (plank decks inside the walls, open at the stairwell) and its ladders or
+     stairs, where the plan put them (66 YFF.local) */
+  const LP=hollow&&typeof YFF!=='undefined'&&YFF?YFF.local(H):null;
+  if(LP){for(const f of LP.floors){const c=FR.cells.find(q=>f.rect[0]>=q.x0-1e-3&&f.rect[1]<=q.x1+1e-3&&f.rect[2]>=q.z0-1e-3&&f.rect[3]<=q.z1+1e-3),t=c?c.t:.3;
+    const X0=f.rect[0]+t,X1=f.rect[1]-t,Z0=f.rect[2]+t,Z1=f.rect[3]-t,y=f.y-f.thick,pl=(a,b,cc,d)=>{if(b-a>.05&&d-cc>.05)F.box((a+b)/2,y,(cc+d)/2,b-a,f.thick,d-cc,0,col('plank',seed+f.level),'plank');};
+    const h=f.holes[0];if(!h){pl(X0,X1,Z0,Z1);continue;}
+    pl(X0,X1,Z0,Math.max(Z0,h[2]));pl(X0,X1,Math.min(Z1,h[3]),Z1);pl(X0,Math.max(X0,h[0]),Math.max(Z0,h[2]),Math.min(Z1,h[3]));pl(Math.min(X1,h[1]),X1,Math.max(Z0,h[2]),Math.min(Z1,h[3]));}
+   for(const st of LP.stairs){const dx=st.top[0]-st.foot[0],dz=st.top[1]-st.foot[1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,px=-uz,pz=ux,n=st.risers||10,ry=Math.atan2(ux,uz);
+    if(st.kind==='ladder'){for(const sd of[-1,1]){const ox=px*sd*st.w/2,oz=pz*sd*st.w/2;
+      F.beam(st.foot[0]+ox,st.y0,st.foot[1]+oz,st.top[0]+ox,st.y1+.9,st.top[1]+oz,.07,.07,col('timber',seed),'timber');}
+     for(let i=1;i<n;i++){const k=i/n,x=st.foot[0]+dx*k,z=st.foot[1]+dz*k;F.box(x,st.y0+(st.y1-st.y0)*k,z,Math.abs(px)*st.w+Math.abs(ux)*.05,.04,Math.abs(pz)*st.w+Math.abs(uz)*.05,0,col('timber',seed+1),'timber');}}
+    else for(let i=0;i<n;i++){const k=(i+.5)/n,x=st.foot[0]+dx*k,z=st.foot[1]+dz*k,hy=(st.y1-st.y0)*(i+1)/n;
+     F.box(x,st.y0,z,Math.abs(px)*st.w+Math.abs(ux)*L/n,hy,Math.abs(pz)*st.w+Math.abs(uz)*L/n,0,col('plank',seed+2),'plank');}}}
   const ops=YFMOD.openings(H),failing=S.wear==='failing';
   const sagCell=failing?FR.cells.filter(c=>c.use!=='hearth'&&c.use!=='cottage').slice(-1)[0]:null;
   /* the dugout's bank: the loess the rooms are cut into, a slab over them and the earth between */
@@ -80,10 +97,12 @@
     octWall(F,cx,cz,R,c.h,c.t,door,w.col,w.fam);
     F.lathe('basalt',cx,cz,[[R,c.h],[R*.84,c.h+R*.42],[R*.55,c.h+R*.78],[.18,c.h+R*.98]],w.col,{seg:10,cap:true,capCol:w.col});
     F.lathe('turf',cx,cz,[[R*.62,c.h+R*.74],[R*.36,c.h+R*.93],[.05,c.h+R*1.04]],col('turf',seed),{seg:10,cap:true,capCol:col('turf',seed)});
+    if(hollow)for(const a of[0,Math.PI/4])F.box(cx,c.h-.08,cz,2*(R-c.t)*.82,.06,2*(R-c.t)*.82,a,col('thatch',seed+7),'thatch');   /* the reed-mat ceiling */
     tops[c.id]={top:c.h+R,eave:c.h,flat:false};continue;}
-   if(hollow){const cuts=mine.map(o=>({face:o.edge,u:o.edge==='S'||o.edge==='N'?o.x-(c.x0+c.x1)/2:o.z-(c.z0+c.z1)/2,w:o.w,y0:o.y0,y1:o.y1}));
+   if(hollow){const cuts=mine.map(o=>({face:o.edge,u:o.edge==='S'||o.edge==='N'?o.x-(c.x0+c.x1)/2:o.z-(c.z0+c.z1)/2,w:o.w,y0:o.y0,y1:o.y1}))
+     .concat(LK.filter(l=>l.a===c.id||l.b===c.id).map(l=>{const e=l.a===c.id?l.ea:l.eb;return{face:e,u:e==='S'||e==='N'?l.x-(c.x0+c.x1)/2:l.z-(c.z0+c.z1)/2,w:l.w,y0:0,y1:l.y1};}));
     for(let s=0;s<c.storeys;s++)shell(F,c.x0,c.x1,c.z0,c.z1,s*c.h,c.h,c.t,cuts.filter(q=>q.y0>=s*c.h-1e-6&&q.y0<(s+1)*c.h),w.col,w.fam);
-    if(c.storeys>1)F.box((c.x0+c.x1)/2,c.h-.25,(c.z0+c.z1)/2,c.x1-c.x0-2*c.t,.2,(c.z1-c.z0)*.4,0,col('plank',seed),'plank');}
+    if(c.storeys>1&&!LP)F.box((c.x0+c.x1)/2,c.h-.25,(c.z0+c.z1)/2,c.x1-c.x0-2*c.t,.2,(c.z1-c.z0)*.4,0,col('plank',seed),'plank');}
    else F.box((c.x0+c.x1)/2,0,(c.z0+c.z1)/2,c.x1-c.x0,Ht,c.z1-c.z0,0,w.col,w.fam);
    const r=H.slots[c.id+'.roof'];let top=Ht;
    if(r==='sod')top=gable(F,c,Ht,20,'turf',col(failing&&c===sagCell?'turfDry':'turf',seed),w.col,w.fam,.35,c===sagCell);
@@ -95,10 +114,17 @@
    else if(r==='earth'){ /* the dugout's built front: a flat mud slab over the part that stands out of the bank */
     if(FR.bank)F.box((c.x0+c.x1)/2,Ht-.05,(FR.bank.z1+c.z1)/2,c.x1-c.x0+.1,.35,c.z1-FR.bank.z1+.1,0,col('turf',seed),'turf');
     const d=mine.find(o=>o.door);if(d)F.archband('adobe',d.x,0,d.z+.03,0,c.x1-c.x0-.5,Ht-.2,.3,.12,w.col);top=FR.bank?FR.bank.top:Ht;}
+   /* with the interiors on, a reed-mat ceiling at the wall top under a pitched, vaulted or banked roof: the roof's faces look up
+      and out, so a room needs a face over it that looks down (the as-built check reads a ceiling from below) */
+   if(hollow&&r!=='mud')F.box((c.x0+c.x1)/2,Ht-.08,(c.z0+c.z1)/2,c.x1-c.x0-2*c.t+.02,.06,c.z1-c.z0-2*c.t+.02,0,col('thatch',seed+7),'thatch');
    tops[c.id]={top,eave:Ht,flat:r==='mud'};}
   /* openings */
   for(const o of ops){const fn=YFMOD_DRAW.open[o.part];if(!fn)continue;const c=byId[o.cell];
-   fn(F,Object.assign({},o,{t:c.t,seed:seed+o.slot.length,hollow,top:(o.storey+1)*c.h}));}
+   fn(F,Object.assign({},o,{t:c.t,seed:seed+o.slot.length,hollow,top:(o.storey+1)*c.h,to:hollow?'rooms':undefined}));
+   if(hollow&&o.door&&o.storey===0)cut(o.slot);}
+  /* the doorways between cells (59f YFMOD.links), cut in both cells' walls above: one leaf on the line the two walls share */
+  for(const l of LK){const n={E:[1,0],W:[-1,0],S:[0,1],N:[0,-1]}[l.ea];
+   F.door(l.x,l.z,n[0],n[1],l.w,l.y1,col('plank',seed+3),0,{noReveal:true,to:'rooms'});cut(l.id);}
   /* roof tops */
   for(const c of FR.cells){const T0=tops[c.id],keys=Object.keys(H.slots).filter(k=>k.indexOf(c.id+'.top.')===0).sort();
    const cx=(c.x0+c.x1)/2,cz=(c.z0+c.z1)/2;
@@ -135,7 +161,9 @@
   const door=ops.find(o=>o.door&&byId[o.cell].block===FR.blocks[0].id)||ops.find(o=>o.door);
   const blk=Object.assign({},FR.blocks[0]);let pn=0;
   for(const k of Object.keys(H.slots).filter(k=>/^dress\./.test(k)).sort()){const id=H.slots[k],fn=YFMOD_DRAW.dress[id];if(!fn)continue;
-   fn(F,{door,block:blk,gate,seed:seed+k.length,n:id==='patch'?pn++:0});}
+   fn(F,{door,block:blk,gate,seed:seed+k.length,n:id==='patch'?pn++:0,
+    /* the openings on the block's front face (the patch keeps clear of them) */
+    front:ops.filter(o=>o.edge==='S'&&Math.abs(o.z-blk.z1)<1e-3&&o.x>=blk.x0-1e-3&&o.x<=blk.x1+1e-3)});}
   F.ixItem=H.interior;}
 
  /* ---------------------------------------------------------------- defs */
@@ -147,7 +175,8 @@
    build:function(F){const v=F.variant|0,seed=KMODHOUSE.seedFor(seedBase,v,0),o={wealth,seed,id:'yu_fr_'+wealth+'#'+v};
     if(wealth==='civic')o.building=YFMOD.CIVIC[v%YFMOD.CIVIC.length];
     else o.occupant=YFMOD.OCC[v%(wealth==='rich'?4:5)];
-    yfmodDraw(F,YFMOD.house(o));}});}
+    const H=YFMOD.house(o),ix=typeof YFF!=='undefined'&&YFF&&YFF.useInteriors;if(ix)F.hollow=true;
+    yfmodDraw(F,H);if(ix)YFF.house(F,H);}});}
  if(typeof ASSET==='function'){regDef('poor',591101);regDef('middle',591201);regDef('rich',591301);regDef('civic',591401);}
  if(typeof globalThis!=='undefined')globalThis.yfmodDraw=yfmodDraw;
 })();

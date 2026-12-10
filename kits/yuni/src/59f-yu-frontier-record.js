@@ -3,7 +3,7 @@
    Spec on core/modhouse (KMODHOUSE.create), beside YMOD: Yuni settlers' homesteads in the Loom-Chasms, the Slabfields and
    the Siphon Pits, built from what the basin gives (basalt, loess, sod, a few imported poles, felt and hide).
    The one idea: timber is scarce, so no roofed span passes 3.6 m (4.2 m on a rich house or a civic building, with a post
-   or a vault). A house is a set of CELLS on a 0.6 m grid, each one roof span wide, grouped in BLOCKS (one interior body each).
+   or a vault). A house is a set of CELLS on a 0.6 m grid, each one roof span wide, grouped in BLOCKS (one kits/interiors body a cell, the cells of a block joined by doorways: links).
    Owner's decisions (2026-12-09): roofs by site (sod on basalt, flat mud on loess); Gaudi only on civic buildings; occupants
    farmer, herder, roper, outlaw, salt worker; loess dugouts in; glass a rich-only import; salvage scarce; failing houses on
    abandoned sites and now and then on a struggling farm.
@@ -432,37 +432,43 @@ const YFMOD=(function(){
  const extraTris=H=>{let t=0;for(const c of H.frame.cells)t+=CELL_TRIS+STOREY_TRIS*(c.storeys-1)+(c.round?120:0);
   if(H.frame.bank)t+=80;if(H.slots['yard.wall'])t+=PARTS[H.slots['yard.wall']].tris*12;return t;};
 
- /* ---------------------------------------------------------------- interior: one kits/interiors body a block */
+ /* ---------------------------------------------------------------- interior: one kits/interiors body a cell */
  const IXW={poor:.15,middle:.35,rich:.6,civic:.5};
  const KIND={cottage:'cottage',hearth:'living',sleep:'bedroom',store:'store',byre:'stable',bunk:'dormitory',lookout:'living',
   study:'study',hall:'hall',shrine:'hall',granary:'store'};
  function octagon(cx,cz,R){const out=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,Rv=R/Math.cos(Math.PI/8);out.push([r3(cx+Rv*Math.sin(a)),r3(cz+Rv*Math.cos(a))]);}return out;}
+ /* the doorways between the cells of one block: two rectangular cells of a block that share a wall line over 1.2 m or more get
+    one door at the middle of the shared stretch (0.8 m wide, 1.9 m high). A drawer with hollow walls cuts it in both cells'
+    walls and hangs one leaf; the interior lists it as a door of both bodies. Round cells stand alone. */
+ const LINK_W=.8,LINK_H=1.9;
+ function links(H){const C=H.frame.cells,out=[];
+  for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++){const A=C[a],B=C[b];if(A.block!==B.block||A.round||B.round)continue;
+   let e=null,f=null,x,z,lo,hi;
+   if(Math.abs(A.x1-B.x0)<1e-6){e='E';f='W';x=A.x1;lo=Math.max(A.z0,B.z0);hi=Math.min(A.z1,B.z1);}
+   else if(Math.abs(B.x1-A.x0)<1e-6){e='W';f='E';x=A.x0;lo=Math.max(A.z0,B.z0);hi=Math.min(A.z1,B.z1);}
+   else if(Math.abs(A.z1-B.z0)<1e-6){e='S';f='N';z=A.z1;lo=Math.max(A.x0,B.x0);hi=Math.min(A.x1,B.x1);}
+   else if(Math.abs(B.z1-A.z0)<1e-6){e='N';f='S';z=A.z0;lo=Math.max(A.x0,B.x0);hi=Math.min(A.x1,B.x1);}
+   if(!e||hi-lo<1.2+2*Math.max(A.t,B.t)-1e-6)continue;
+   const m=r3((lo+hi)/2);if(e==='E'||e==='W')z=m;else x=m;
+   out.push({id:'link.'+A.id+'.'+B.id,a:A.id,b:B.id,ea:e,eb:f,x:r3(x),z:r3(z),w:LINK_W,y0:0,y1:LINK_H});}
+  return out;}
  function interior(H){const F=H.frame,byId={};for(const c of F.cells)byId[c.id]=c;
-  const ops=openings(H).filter(o=>o.door&&o.storey===0),bodies=[];
-  for(const b of F.blocks){const bc=b.cells.map(id=>byId[id]);
-   const poly=b.round?octagon((b.x0+b.x1)/2,(b.z0+b.z1)/2,(b.x1-b.x0)/2):[[b.x0,b.z0],[b.x1,b.z0],[b.x1,b.z1],[b.x0,b.z1]];
-   const doors=ops.filter(o=>b.cells.indexOf(o.cell)>=0).map(o=>({at:[o.x,o.z],w:Math.min(1.1,o.w)}));
-   const levels=[];for(let s=0;s<b.storeys;s++)levels.push({h:r2(b.h-(s+1<b.storeys?.25:0))});
-   /* the program: storey 0 the cells' uses (a storey of a tower its own) */
-   let prog;
-   if(b.storeys>1)prog=[[KIND[bc[0].use]||'living'],[H.frame.kind==='civic'?'study':'bedroom']];
-   else{const ks=bc.map(c=>KIND[c.use]||'store');prog=[ks];}
-   const roof=bc.every(c=>PARTS[H.slots[c.id+'.roof']]&&PARTS[H.slots[c.id+'.roof']].flat)?'flat':'gable';
-   bodies.push({id:b.id,poly,y:0,levels,wall:b.t,slab:.25,roof,pitch:.36,inset:true,doors,program:prog});}
-  /* the residence: a bed, a food container and an item container over every room. A cottage holds all three; a living
-     room the food, a bedroom the bed and chest. Make sure a lone store or byre block never carries the house. */
-  const kinds=[].concat(...bodies.map(b=>[].concat(...b.program)));
-  const resident=F.kind!=='civic'||F.building==='hall';
-  /* the hearth room of a home is a cottage (bed, hearth, food and chest in one): the planner may fold a small house's
-     rooms together, and a cottage keeps it a home whatever it folds */
-  if(resident){const hb=F.blocks.findIndex(b=>b.cells.some(id=>['hearth','cottage','lookout'].indexOf(byId[id].use)>=0));
-   const B=bodies[hb<0?0:hb];B.program[0][0]='cottage';}
-  if(resident&&kinds.indexOf('cottage')<0&&!(kinds.indexOf('bedroom')>=0&&(kinds.indexOf('living')>=0||kinds.indexOf('kitchen')>=0))){
-   const B0=bodies[0];B0.program[0][0]='cottage';}
+  const ops=openings(H).filter(o=>o.door&&o.storey===0),L=links(H),bodies=[],resident=F.kind!=='civic'||F.building==='hall';
+  /* the home's hearth room is a cottage (bed, hearth, food and chest in one), so the house is a home whatever its other cells hold */
+  let home=null;if(resident){home=F.cells.find(c=>['hearth','cottage','lookout'].indexOf(c.use)>=0)||F.cells.find(c=>ops.some(o=>o.cell===c.id))||F.cells[0];}
+  for(const c of F.cells){
+   const poly=c.round?octagon((c.x0+c.x1)/2,(c.z0+c.z1)/2,(c.x1-c.x0)/2):[[c.x0,c.z0],[c.x1,c.z0],[c.x1,c.z1],[c.x0,c.z1]];
+   const doors=ops.filter(o=>o.cell===c.id).map(o=>({at:[o.x,o.z],w:Math.min(1.1,o.w)}))
+    .concat(L.filter(l=>l.a===c.id||l.b===c.id).map(l=>({at:[l.x,l.z],w:l.w,link:l.id})));
+   const levels=[];for(let s=0;s<c.storeys;s++)levels.push({h:r2(c.h-(s+1<c.storeys?.25:0))});
+   const k0=c===home?'cottage':KIND[c.use]||'store';
+   const prog=c.storeys>1?[[k0]].concat(Array.from({length:c.storeys-1},()=>[F.kind==='civic'?'study':'bedroom'])):[[k0]];
+   const roof=PARTS[H.slots[c.id+'.roof']]&&PARTS[H.slots[c.id+'.roof']].flat?'flat':'gable';
+   bodies.push({id:c.id,poly,y:0,levels,wall:c.t,slab:.25,roof,pitch:.36,inset:true,doors,program:prog});}
   const S=H.style,occ=F.occupant;
   const key='yu_fr_'+H.wealth+'_'+(F.building||occ)+'_'+F.site+'@'+H.seed;
-  return{key,set:'yuni-frontier',name:'Yuni frontier '+(F.building||occ)+' ('+F.kind+', '+H.wealth+')',culture:'yuni-frontier',wealth:IXW[H.wealth],
-   types:resident?['single-family dwelling']:['civic'],lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:resident,house:H.id,
+  return{key,set:'yuni-frontier',name:'Yuni frontier '+(F.building||occ)+' ('+F.kind+', '+H.wealth+')',culture:H.wealth==='poor'||H.wealth==='middle'?'yuni-poor':'yuni-common',wealth:IXW[H.wealth],
+   types:resident?['single-family dwelling']:['civic'],lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:resident,house:H.id,links:L,
    note:'made from record (YFMOD.interior): '+F.kind+', '+F.cells.length+' cells, '+S.site+', '+S.wear};}
 
  /* ---------------------------------------------------------------- rules */
@@ -518,6 +524,6 @@ const YFMOD=(function(){
 
  const E=KMH.create({name:'YFMOD',idPrefix:'yfmod-',defaultWealth:'poor',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
- return Object.assign(E,{openings,annexes,annexRect,penOf,interior,spanOf,OCC,CIVIC,FRAMES,MOD,LOT});
+ return Object.assign(E,{openings,annexes,annexRect,penOf,interior,links,spanOf,OCC,CIVIC,FRAMES,MOD,LOT});
 })();
 if(typeof module!=='undefined')module.exports=YFMOD;

@@ -26,7 +26,8 @@ planner). The engine is not a kit or a core module: each world that runs it has 
 `dist/yuni-frontier.html` (four rows of eight: the claim, the homestead, the big house and the Gaudi civic buildings of the SE basin's
 settlers); `python3 kits/yuni/verify.py kits/yuni/dist/yuni-frontier.html --assert` checks it. `YFMOD` (`src/59f`, `[G data]`) is a
 second spec on `core/modhouse` beside `YMOD`: cells of at most a 3.6 m span (timber is scarce), six frames, 59 parts, five occupants
-and four civic buildings, each house a kits/interiors item; `59g` draws the parts and `59h` the houses (`yu_fr_poor`, `yu_fr_middle`,
+and four civic buildings, each house a kits/interiors item (one body a cell, joined by doorways) drawn hollow and furnished on the page
+(`src/66-yf-frontier-furnish.js`, `?interiors=0` turns it off; `asbuilt/REVIEW.md`); `59g` draws the parts and `59h` the houses (`yu_fr_poor`, `yu_fr_middle`,
 `yu_fr_rich`, `yu_fr_civic`). `src/06-yf-families.js` adds the basalt, rammed, turf and felt families on this page only, procedural
 until they move into the Yuni and Locus palettes (TODO.md, ride along with the next all-builds rebuild). Only the frontier page loads
 these files (`yunikit.FRONTIER`). Tests: `node kits/yuni/tests/test-frontier.js`, `test-frontier-interiors.js`, `test-frontier-draw.js`;

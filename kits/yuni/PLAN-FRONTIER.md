@@ -29,6 +29,13 @@ F0 to F4 are done: `src/59f-yu-frontier-record.js`, `59g-yu-frontier-parts.js`, 
   parapet were added for the civic records. `59g` draws its own parts; it does not reuse `59n`.
 - **Patched wear** is a `patch` dress piece over the wall, not a mismatched wall part.
 - **The pen** stands only with the longhouse, corbel, claim and tower-house frames.
+- **The interiors are drawn** (2026-12-10; `asbuilt/REVIEW.md`). The interior is one kits/interiors body a cell (not a block):
+  the cells of a block are joined by doorways (`YFMOD.links`: one 0.8 m door at the middle of a shared wall), cut in both cells'
+  walls with one leaf, so every room is reached and no planned partition lands where no wall is drawn. On the frontier page the
+  houses are hollow and furnished by `src/66-yf-frontier-furnish.js` (core/furnish, the catalog's `yuni`, `yuni-common`,
+  `nomad`, `generic` and `jobs` pieces, the interiors core; `?interiors=0` turns it off). 59h draws the plan's upper floors,
+  ladders and stairs and a reed-mat ceiling under pitched roofs; every planned door is counted in `KDOORCUT['yuni-frontier']`.
+  The page joins `ASBUILT_NIGHTLY` (adapter `tools/asbuilt/adapters/yuni-frontier.js`).
 - **F4 is a new opt-in row** (`KHAMLET.CULTURES.yuni_frontier`, ext/23), not a change to ext/21: ext/21 stays the colonists' town
   row and its page (the Cradle station) does not change. The row's `frontier` table names each focus's occupant, the variant that
   draws it and the site; a lot draws the same house build after build because each variant's seed is fixed (`seedFor(base, v)`).

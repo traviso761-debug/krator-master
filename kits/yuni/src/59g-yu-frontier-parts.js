@@ -15,13 +15,15 @@ const YFMOD_DRAW={open:{},top:{},ann:{},dress:{}};
 
  /* ---------------------------------------------------------------- doors */
  function leaf(F,c,colour,style,noReveal){const n=NRM[c.edge],p=at(c,0,.02);
-  return F.door(p[0],p[1],n[0],n[1],c.w,c.y1-c.y0,colour,c.y0,{noReveal:!!(c.hollow||noReveal),style});}
+  return F.door(p[0],p[1],n[0],n[1],c.w,c.y1-c.y0,colour,c.y0,{noReveal:!!(c.hollow||noReveal),style,to:c.to});}
  function lintel(F,c,fam,colour,h){const p=at(c,0,-c.t/2+.05);F.box(p[0],c.y1,p[1],c.w+.5,h||.28,c.t+.1,RY[c.edge],colour,fam);}
  O.plankDoor=(F,c)=>{leaf(F,c,col('plank',c.seed));lintel(F,c,'timber',col('timber',c.seed),.18);};
  O.slabDoor=(F,c)=>{leaf(F,c,col('plank',c.seed));lintel(F,c,'basalt',col('basalt',c.seed),.32);};
  O.barred=(F,c)=>{leaf(F,c,col('timber',c.seed+1));lintel(F,c,'basalt',col('basalt',c.seed),.32);
-  const p=at(c,0,.12);F.box(p[0],c.y0+1.0,p[1],c.w+.3,.12,.1,RY[c.edge],col('timber',c.seed),'timber');};
- O.salvageDoor=(F,c)=>{leaf(F,c,col('rust',c.seed));const p=at(c,0,.1);F.box(p[0],c.y0+.2,p[1],c.w-.1,c.y1-c.y0-.4,.03,RY[c.edge],col('rust',c.seed+2),'rust');
+  /* the drop-bar stands against the wall beside the door, on its two iron staples: a bar across the doorway outside would
+     shut it to the walker (the as-built check found it so) */
+  const p=at(c,c.w/2+.35,.08);F.box(p[0],c.y0,p[1],.12,c.y1-c.y0-.1,.1,RY[c.edge],col('timber',c.seed),'timber');};
+ O.salvageDoor=(F,c)=>{leaf(F,c,col('rust',c.seed));   /* the Ancient sheet is the leaf itself (a sheet nailed outside would not swing with it) */
   lintel(F,c,'timber',col('timber',c.seed),.18);};
  O.feltDoor=(F,c)=>{leaf(F,c,col('felt',c.seed),'mat');lintel(F,c,'timber',col('timber',c.seed),.14);};
  O.hideDoor=(F,c)=>{leaf(F,c,col('hide',c.seed),'mat');lintel(F,c,'timber',col('timber',c.seed),.14);};
@@ -105,8 +107,12 @@ const YFMOD_DRAW={open:{},top:{},ann:{},dress:{}};
   const p=at(d,0,.03);F.box(p[0],d.y1,p[1],d.w+.46,.24,.04,RY[d.edge],col('bluewashL',0),'plaster');};
  D.torons=(F,c)=>{const b=c.block;if(!b||!F.toron)return;for(let x=b.x0+.9;x<b.x1-.6;x+=1.2)F.toron(x,b.h-.45,b.z1,0,1,.45,.06);};
  D.pinnacles=(F,c)=>{if(!c.gate)return;for(const p of c.gate.posts)F.cone(p[0],c.gate.h,p[1],.28,.8,0,col('adobe',c.seed),'adobe');};
- D.patch=(F,c)=>{const b=c.block;if(!b)return;const n=c.n|0,x=b.x0+.8+(b.x1-b.x0-1.6)*KMODHOUSE.u(c.seed,'patch.'+n,0);
-  F.box(x,.6+.5*n,b.z1+.02,.9,.8,.04,0,col(n?'hide':'plank',c.seed+n),n?'felt':'plank');};
+ D.patch=(F,c)=>{const b=c.block;if(!b)return;const n=c.n|0,y=.6+.5*n;
+  /* a spot on the front wall clear of every opening there (a panel over a door shuts it: the as-built check found two) */
+  const clear=x=>(c.front||[]).every(o=>Math.abs(x-o.x)>=o.w/2+.5||y>o.y1+.05||y+.8<o.y0-.05),spots=[];
+  for(let x=b.x0+.8;x<=b.x1-.8+1e-6;x+=.3)if(clear(x))spots.push(x);if(!spots.length)return;
+  const x=spots[Math.min(spots.length-1,Math.floor(KMODHOUSE.u(c.seed,'patch.'+n,0)*spots.length))];
+  F.box(x,y,b.z1+.02,.9,.8,.04,0,col(n?'hide':'plank',c.seed+n),n?'felt':'plank');};
  D.trencadis=(F,c)=>{const b=c.block;if(!b)return;F.box((b.x0+b.x1)/2,b.h*.66,b.z1+.03,b.x1-b.x0-.6,.24,.05,0,col('mosaicBlue',c.seed),'mosaic');};
  D.wavy=(F,c)=>{const b=c.block;if(!b)return;const top=b.h*b.storeys,n=Math.max(3,Math.round((b.x1-b.x0)/1.2));
   for(let i=0;i<n;i++)F.cone(b.x0+(b.x1-b.x0)*(i+.5)/n,top,b.z1-.15,.32,.45,0,col('mosaicWarm',c.seed+i),'mosaic');};

@@ -77,6 +77,22 @@ for (const wealth of ['poor', 'middle', 'rich', 'civic']) {
   T.ok(wealth + ': residence by planned rooms', notRes.length === 0, notRes.length + ': ' + notRes.slice(0, 3).join(' | '));
 }
 
+/* the whole house: every cell (one body each) is reached from a street door through the doorways between cells (Y.links) */
+function houseReach(it) {
+  const street = new Set(it.bodies.filter(b => (b.doors || []).some(d => !d.link)).map(b => b.id)), seen = new Set(street), q = [...street];
+  while (q.length) { const c = q.pop(); for (const l of it.links) { const o = l.a === c ? l.b : l.b === c ? l.a : null; if (o && !seen.has(o)) { seen.add(o); q.push(o); } } }
+  return it.bodies.filter(b => !seen.has(b.id)).map(b => b.id);
+}
+{const bad = [];
+ for (const wealth of ['poor', 'middle', 'rich', 'civic']) for (let i = 0; i < N; i++) {
+   const H = Y.house({ wealth, seed: 1000003 * i + 19, id: wealth + '-' + i }), u = houseReach(H.interior);
+   if (u.length) bad.push(wealth + ' ' + i + ' (' + H.frame.kind + '): ' + u.join(','));
+ }
+ T.ok('every cell of every house is reached from a street door through its doorways (' + 4 * N + ' houses)', bad.length === 0, bad.length + ': ' + bad.slice(0, 3).join(' | '));
+ const Hc = (() => { for (let i = 0; i < 200; i++) { const H = Y.house({ wealth: 'middle', seed: 1000003 * i + 19, id: 'l' + i }); if (houseReach(Object.assign({}, H.interior, { links: [] })).length) return H; } })();
+ const cut = JSON.parse(JSON.stringify(Hc.interior)); cut.links = [];
+ T.neg('a house whose doorways are dropped leaves a cell unreached', it => houseReach(it).length === 0, cut, Hc.interior);}
+
 const H0 = Y.house({ wealth: 'middle', seed: 19, id: 'neg', occupant: 'farmer', site: 'basalt' }), it0 = H0.interior;
 const moved = JSON.parse(JSON.stringify(it0)); moved.bodies[0].doors[0].at[0] += 2; moved.bodies[0].doors[0].at[1] += 2;
 T.neg('door 2 m off outline is caught', it => doorsOnOutline(it), moved, it0);

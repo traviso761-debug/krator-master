@@ -67,7 +67,8 @@ for (const wealth of ['poor', 'middle', 'rich', 'civic']) {
       if (!F.ixItem) noIx++;
       for (const f of s.fams) if (!global.FAMMAT[f]) unknown.add(f);
       if (s.nan.length) nan.push(v);
-      const want = F.ixItem ? F.ixItem.bodies.reduce((a, b) => a + b.doors.length, 0) : 0;
+      /* a street door each, and with hollow walls one leaf in each doorway between cells (listed in both cells' bodies) */
+      const want = F.ixItem ? F.ixItem.bodies.reduce((a, b) => a + b.doors.filter(d => !d.link).length, 0) + (hollow ? F.ixItem.links.length : 0) : 0;
       if (s.doors < want) fewDoors.push(v + ': ' + s.doors + '/' + want);
     }
   }
@@ -77,6 +78,6 @@ for (const wealth of ['poor', 'middle', 'rich', 'civic']) {
   T.ok(key + ': sets F.ixItem on every draw', noIx === 0, noIx + ' missing');
   T.ok(key + ': draws only in families the page knows', unknown.size === 0, [...unknown].join(', '));
   T.ok(key + ': no NaN position', nan.length === 0, nan.slice(0, 4).join(','));
-  T.ok(key + ': a door leaf at every planned street door', fewDoors.length === 0, fewDoors.slice(0, 4).join('; '));
+  T.ok(key + ': a door leaf at every planned street door and doorway', fewDoors.length === 0, fewDoors.slice(0, 4).join('; '));
 }
 T.done();

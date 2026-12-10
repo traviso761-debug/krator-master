@@ -22,12 +22,13 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `59a-civic-park.js` | 27 |  |
 | `59b-civic-library.js` | 28 |  |
 | `59c-civic-furniture.js` | 9 |  |
-| `59f-yu-frontier-record.js` | 42 **big** | YUNI FRONTIER: homesteads of the SE basin, the r (1) |
-| `59g-yu-frontier-parts.js` | 10 | YUNI FRONTIER: the parts (kits/yuni/PLAN-FRONTIE (1) |
-| `59h-yu-frontier-houses.js` | 13 | YUNI FRONTIER: the drawer and the defs (kits/yun (1) |
+| `59f-yu-frontier-record.js` | 43 **big** | YUNI FRONTIER: homesteads of the SE basin, the r (1) |
+| `59g-yu-frontier-parts.js` | 12 | YUNI FRONTIER: the parts (kits/yuni/PLAN-FRONTIE (1) |
+| `59h-yu-frontier-houses.js` | 16 | YUNI FRONTIER: the drawer and the defs (kits/yun (1) |
 | `59m-yu-mod-record.js` | 21 | YUNI: modular houses, the record (kits/yuni/PLAN (1) |
 | `59n-yu-mod-parts.js` | 6 | YUNI: modular houses, the parts (kits/yuni/PLAN- (1) |
 | `59o-yu-mod-houses.js` | 7 | YUNI: modular houses, the drawer & defs (PLAN-MO (1) |
+| `66-yf-frontier-furnish.js` | 5 | YUNI FRONTIER: the interiors drawn (PLAN-FRONTIE (1) |
 
 ## targets/
 
