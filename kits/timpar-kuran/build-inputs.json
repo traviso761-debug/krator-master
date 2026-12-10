@@ -89,7 +89,7 @@
     "kits/eternian/src/42-et-head.js": "75361d8c272d9f01de1c1e97dba5135109e4167d8297b493bd7c989ea4a9c933",
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/44r-res-nodes.js": "679c39fb23bb450749594d7e4729bb7b03a87c9fe9f8e5471f6077907a9dc4e1",
-    "kits/timpar-kuran/PORT.md": "a1eb68cf486fedfa99203282e62e74b2e1cbdc140a712c81c196c1ba9761ad6c",
+    "kits/timpar-kuran/PORT.md": "c2ed63a0a37bb1c9109112c2bae562a84001bd0c31992539dc66fae490a8abc6",
     "kits/timpar-kuran/build.py": "66b432283eb1cd7d8790e6f3c8322a4231d07c15fb19af313a64815ee58e8e12",
     "kits/timpar-kuran/materials.json": "756f33760c3097914a85d3b14c5378780f36637a8fa9338c1a7fc93f497cd39a",
     "kits/timpar-kuran/src/00-head.html": "5c1cfa72ed9ce56a2e3b3d207df4fde77427b970bdac2423d6e357eaf1557107",
@@ -352,7 +352,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/timpar-kuran": "169f9a14c74bc2d245623f65dd1ae3942950bf7adf71b14652a5928e1f90bd60",
     "kits/timpar-kuran/src": "360e7ab7ec0e1d87f8f18ffd9d52d30e3ac842f8e70b2b4230044a042e468fe0"
    },

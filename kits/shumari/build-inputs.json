@@ -291,8 +291,8 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/shumari/dist": "4a60753b1b27c87d702e275aad3b8d630cb297eb72383eacf1c31f720b108abc",
     "kits/shumari/src": "3ab389e420a5b6d087ea12472f24dc9dc20000e3539f70cd00dd132382bc4a25"
@@ -688,8 +688,8 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/shumari/extra": "4250af9232696eb71cd71505429f9c33357cfa132db5966f605c8772cf40ff61",
     "kits/shumari/src": "3ab389e420a5b6d087ea12472f24dc9dc20000e3539f70cd00dd132382bc4a25"

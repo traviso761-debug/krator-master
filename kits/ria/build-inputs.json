@@ -82,7 +82,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/ria/KNOWN_ISSUES.md": "13dbadea4b2598ebcb5e8a02c19d048fa904e07b20bdc103d325472a23826169",
-    "kits/ria/PORT.md": "eac2fe3037b511314851a21cd513e007954eccd3eba3f640774a6d2da6d39e3e",
+    "kits/ria/PORT.md": "760e4694962c74ca8551289c07e8f0be2a75b650ee436e8b3f59e6efc77cdb49",
     "kits/ria/build.py": "8387c03ce71f8bef4c5595e297fc6ca99914620cf12a5b651caf94882a6f1c1a",
     "kits/ria/materials.json": "a8b484dc7f028765d377e3aabea077dbe09b7f4415801d29fcd6f42a7e15e726",
     "kits/ria/mip-variance.json": "b258b18b754fa5df377c8e4c3c44481c443a6831486d9941925797b9084cb234",
@@ -296,7 +296,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/ria": "60d9a652e5bb657e450e2cfe652fdeff7012bde93bfb2809a21134a19cbd3f1f",
     "kits/ria/src": "294ada29e719cf298875935dc192f06d2271f2ffd874ef9afa781599d9ea87ea"
    },

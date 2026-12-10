@@ -92,7 +92,7 @@
     "kits/eternian/src/46-et-civic-kit.js": "f9b654714c4f623a026eb3221f79ce58092ed05ba8102a17f08c49ebe940aa1a",
     "kits/eternian/src/50-et-dwell.js": "8cba626eb8f48aa85e85d3c1a9a5bb75defce7abd7b0e528d8481d90c03b7f73",
     "kits/eternian/src/52-et-dwell-rich.js": "f355255eea25db9db90732fd825dc0767416a9652262ca08f371f8c4d62f7280",
-    "kits/hayrant/PORT.md": "fa6b5f42f0a6bb1b9a83260b2a3e28acba520a467ac959fc4daa0f098868c04c",
+    "kits/hayrant/PORT.md": "b305589fb697931ea7a398d45b642aeb2f6099b403b130daae0c6ac0ff00cab3",
     "kits/hayrant/build.py": "bbe6d2eb8be093ed068bc235c06b7c964a01f29fa84a99fa98866aa16aeb2f2b",
     "kits/hayrant/materials.json": "4af8f1a8032b5d16df20c632c51b88b1fb1e897afa0698a7944ef81bccb06c87",
     "kits/hayrant/src/00-head.html": "33bb7588491ea20cd7c9db8b33d2c8822583a8fa749f667f9af8cacb09d62910",
@@ -426,7 +426,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/hayrant": "169f9a14c74bc2d245623f65dd1ae3942950bf7adf71b14652a5928e1f90bd60",
     "kits/hayrant/src": "4d7f437e97774e6232e728244efca16b1fae6ba1e67658bb54b1bfcb1de36cca"
    },

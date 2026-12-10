@@ -82,7 +82,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/hush-kin/PORT.md": "98dd87fcf4be5e6240203a546e9715395b971d366f3d014a035e42615dabbdd9",
+    "kits/hush-kin/PORT.md": "55810cd442e43a35026a5b82617ce0b5f77050a9db61c724f2f89cc64c1f557a",
     "kits/hush-kin/build.py": "5abcfe3239cf2d4236afd8d19b5506a9fab02357181b82f2d9038e931b9d5f7b",
     "kits/hush-kin/materials.json": "d56ec4a6160c2c492b6a29b43efeb4e9e5aa72d3dc6f9616234df24052b3ba73",
     "kits/hush-kin/mip-variance.json": "b580adfbd52b3e3c03115688126825ee18541de1d37af716dcf62df7f90bc7e6",
@@ -321,7 +321,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/hush-kin": "60d9a652e5bb657e450e2cfe652fdeff7012bde93bfb2809a21134a19cbd3f1f",
     "kits/hush-kin/src": "93b1f509f7664f09853d6e8ccac2483abd7d4882d3c71b35a4deaa1b1bdfe188"
    },

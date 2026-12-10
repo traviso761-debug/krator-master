@@ -83,7 +83,7 @@
     "kits/resources/src/42r-res-ore.js": "a07d772f7dc72bfde527cc3f4c8050685b4eab577e504b5c26a4913d61828b14",
     "kits/resources/src/44r-res-nodes.js": "679c39fb23bb450749594d7e4729bb7b03a87c9fe9f8e5471f6077907a9dc4e1",
     "kits/spider-lake/KNOWN_ISSUES.md": "69108ac42b3af3c739a840f15cdfbccd633dd1140e778df59d69134f427dde43",
-    "kits/spider-lake/PORT.md": "959b59ed942bf8cf41ec93a39b52e0447c0ee57746bee6620d6ae425b25dc66a",
+    "kits/spider-lake/PORT.md": "3114ddbc6a8a36c30f2b7b0a92667e0542248e380f4cb1bf5736673a108b6b9e",
     "kits/spider-lake/build.py": "b4c8e2e9101ae988c674bbe3670ed1636ade30896647b2fb3d832549f15a933b",
     "kits/spider-lake/materials.json": "cc8d8044ee5d9eaae905d7f57a14beebbb0196c21329a94f6f44fcf686253496",
     "kits/spider-lake/mip-variance.json": "c90ea0549e077ef995a90a335b5736f18c63fba091aaa7503c230f7f7346d6cc",
@@ -319,7 +319,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/spider-lake": "7d80d9831a17d778547a25407d2e1aa4f6f9e0d648a4e7ed18272cffdb08c776",
     "kits/spider-lake/src": "3e1320f005ac28f5a7d14dd29b35356037fc02df04ba378853502614c4e3919a"
    },

@@ -437,7 +437,7 @@
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "openworld/oidong-highrift": "6fc1a586e3f44bf3d99bbed5fcf4433349e16722cf8f79548d53613982c235fb",
     "openworld/oidong-highrift/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "openworld/oidong-highrift/src": "8f9dcf49d295adc1f86f75cbfa487f55900f7697f86db935ffe09c81b832c0bf"
@@ -892,7 +892,7 @@
    },
    "listings": {
     "core/materials": "f6448257553fa8189cb4dd666e583f84b91b2adf8049f099af37fa3eb2285e37",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "openworld/oidong-highrift": "6fc1a586e3f44bf3d99bbed5fcf4433349e16722cf8f79548d53613982c235fb",
     "openworld/oidong-highrift/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
    },

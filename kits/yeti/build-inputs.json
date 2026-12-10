@@ -92,7 +92,7 @@
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/eternian/src/42-et-head.js": "75361d8c272d9f01de1c1e97dba5135109e4167d8297b493bd7c989ea4a9c933",
     "kits/yeti/KNOWN_ISSUES.md": "5a98f436f508ed092f80f62321b644c1f5947f672d0930817b5aa79da96094ed",
-    "kits/yeti/PORT.md": "6780f503347de3404a41ee7643eb06eb92ea76a2308a966e413276496ffb85ff",
+    "kits/yeti/PORT.md": "e990726d9d8ca09ec06b1c1811cddc4c011af9da105cdd61c18482ceed4712d1",
     "kits/yeti/build.py": "fe6925a51dbf7c0e984af58b5c94b5a00a7bbb0df6b5e3f32f45b40b85169522",
     "kits/yeti/page-packs.json": "2fe9164dbc23cc7883144e6027a2cdc9fd0fca78e9f43529cdad0aaf387a6d1f",
     "kits/yeti/src/00-head.html": "b697e166dc2d17fa5b027ab2c771d8791bb6bab484de02bf7c34cbadd1f76a51",
@@ -269,7 +269,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/yeti/src": "37a04e437cf4ab1d8167fa33e5e394fe10a4104589c8a61037579e95f579c6c8"
    },
    "listed_by": "code",

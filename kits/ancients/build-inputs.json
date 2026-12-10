@@ -554,7 +554,7 @@
     "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "61ab805f1aaad44ec45b8e73bfff4ff557da05d6d245770c447864037b329b50",
+    "kits/catalog/krator-master-furniture-pylon.js": "b8be7abfe689db8e8292a9fc789dc100f1f1e985856052b9abca95d0a2d47d70",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-xanadu.js": "e6f324b94a71e03a370d8a49ddc3ed2aba5a8c1cdedd3561046aaea095b3806e",
@@ -1063,8 +1063,8 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/mechs": "11aaf1397389942e64a91e32fafe4bb0f3d545cce4ea4ccef4f15ae617c011a6"
    },
@@ -1074,8 +1074,8 @@
     "kits/ancients/build-manifest-alt-domestic.json": "33fbd9de67b8e10df3a542ee3b27fbb3db58e828e29b5b4b3f3020b3a82e1679",
     "kits/ancients/build-manifest-alt-towers.json": "e424ff48a49a69b1963d4c38118c83f55f061a247ebff90cf60849792fdbf0f6",
     "kits/ancients/build-manifest-arcbeam.json": "62f5a93404fe3c3eff909aeea566cc9a3a2166db2e24b8573d6b4d5c78a8b42f",
-    "kits/ancients/build-manifest-arckibuz.json": "e06e067cdc186420a4d00a613985f6009c6dfd68bf2cebbebafc2ffd1ade5dd4",
-    "kits/ancients/build-manifest-arcodiga.json": "5827f5bdc6ee8e23631dc20e5a59eb74b8097fccbd1a6088997a3957fae8b53c",
+    "kits/ancients/build-manifest-arckibuz.json": "7c26e3dcc4ec04a7b3b94cd2180ff7b4a02bec9cd683b0215d5dc6d7c3dd197d",
+    "kits/ancients/build-manifest-arcodiga.json": "1ffab310d9467ccb87300585b7820ea240ee6220dd7739065d7f9165bfdf779a",
     "kits/ancients/build-manifest-arcoindian.json": "4d5ecca8c9c1ddb0245775adda4e3e3a38fa0c015bf21446b9cbc7013dd46312",
     "kits/ancients/build-manifest-arcoindian2.json": "a91bab23700ea7f81b0f08f03d290c3b6c16316cf5deb5273a6027e212a67f42",
     "kits/ancients/build-manifest-arcoindian3.json": "8c63d6d2ff7347ce222b3a45d52fc9985a8f4e3588a00fa0d7a118282cc91fbe",
@@ -1141,8 +1141,8 @@
     "kits/ancients/dist/ancients.tex.xanadu-3.js": "2cae50989212b81652359778b20a557e491da7ec6936b01c97f1beec7166fb7e",
     "kits/ancients/dist/ancients.tex.xanadu.js": "ceca87f6fdade8541fe55d719de4561ee613bb1a58fb6ca2585101f841f502ca",
     "kits/ancients/dist/arcbeam.html": "cd7a248134e16a4da89fb50bf6ef84468bb819d97271a208da6fff891ce2ee85",
-    "kits/ancients/dist/arckibuz.html": "48891f564d50deedeb08bcf669d90c4d87dada5f6b98e2e332b8c26d7666bf87",
-    "kits/ancients/dist/arcodiga.html": "0c02bcc1a961d5bf299727363a76d2fe7e159a22a5e535684312849093010051",
+    "kits/ancients/dist/arckibuz.html": "e1b23f247edc7dd49b57e8517593a97c3920f7ebfda7601dc91662e54c6546df",
+    "kits/ancients/dist/arcodiga.html": "1e249a80f0001ffd930c2098aebfa75f0c573cee8ac026052396f8debf515974",
     "kits/ancients/dist/arcoindian.html": "64217656e1fddeac992cef6216d3234b3c9ee2c1748a7cad76c37243370adc58",
     "kits/ancients/dist/arcoindian2.html": "bb6539ae716535db53cb39a7b96a2a7ed1033fcd222806a126402f4716047924",
     "kits/ancients/dist/arcoindian3.html": "d097fb962aea571c6a0588826a2a1cb1cd3af27605e5dd5b4045364bd6b54f75",
@@ -1203,8 +1203,8 @@
     "kits/ancients/build-manifest-alt-domestic.json": "8a320f833d6121924ffd990405f592e4720efd4c0f884abc985d13adc97409f8",
     "kits/ancients/build-manifest-alt-towers.json": "4a602b960968f59ef871992d17e7fb0f54f2f1259c78c8988c22a070b8b797fd",
     "kits/ancients/build-manifest-arcbeam.json": "5c569fa7b71365dbf2a66bfed05f7351a4f287a6e8042c1dbbe5a016ce1351f8",
-    "kits/ancients/build-manifest-arckibuz.json": "deafa60d01c303015fed2bc8aa682f592c3ced9f20af06efd73523901b9a47b4",
-    "kits/ancients/build-manifest-arcodiga.json": "df90f3f0f7e1a1b051c28f7b8c7d6e6d3293aa7f509cc2e2fbb575c81a188d2f",
+    "kits/ancients/build-manifest-arckibuz.json": "8ea127f264bc9b3310029c256bc9af5709d8575f6c3d01ae7149532bb319f75d",
+    "kits/ancients/build-manifest-arcodiga.json": "1efac6440480ef5642adb7a044d05e2477635c1f66de6d122fe9d6a75501c11e",
     "kits/ancients/build-manifest-arcoindian.json": "1c89b962f7939e9b59ddb920d142f980ca46e348cdd220c6a6f0af05deeca11c",
     "kits/ancients/build-manifest-arcoindian2.json": "ff49dcca5f0cef5d8831d3681d8ed0cc1dd44399bcebb21a51a64e5a2ec9875c",
     "kits/ancients/build-manifest-arcoindian3.json": "25ae29062cca795615d4d67fa77725f38383e1dfe9800fdd4bd788da84e86e08",
@@ -1270,8 +1270,8 @@
     "kits/ancients/dist/ancients.tex.xanadu-3.js": "2cae50989212b81652359778b20a557e491da7ec6936b01c97f1beec7166fb7e",
     "kits/ancients/dist/ancients.tex.xanadu.js": "ceca87f6fdade8541fe55d719de4561ee613bb1a58fb6ca2585101f841f502ca",
     "kits/ancients/dist/arcbeam.html": "cd7a248134e16a4da89fb50bf6ef84468bb819d97271a208da6fff891ce2ee85",
-    "kits/ancients/dist/arckibuz.html": "48891f564d50deedeb08bcf669d90c4d87dada5f6b98e2e332b8c26d7666bf87",
-    "kits/ancients/dist/arcodiga.html": "0c02bcc1a961d5bf299727363a76d2fe7e159a22a5e535684312849093010051",
+    "kits/ancients/dist/arckibuz.html": "e1b23f247edc7dd49b57e8517593a97c3920f7ebfda7601dc91662e54c6546df",
+    "kits/ancients/dist/arcodiga.html": "1e249a80f0001ffd930c2098aebfa75f0c573cee8ac026052396f8debf515974",
     "kits/ancients/dist/arcoindian.html": "64217656e1fddeac992cef6216d3234b3c9ee2c1748a7cad76c37243370adc58",
     "kits/ancients/dist/arcoindian2.html": "bb6539ae716535db53cb39a7b96a2a7ed1033fcd222806a126402f4716047924",
     "kits/ancients/dist/arcoindian3.html": "d097fb962aea571c6a0588826a2a1cb1cd3af27605e5dd5b4045364bd6b54f75",
@@ -1759,7 +1759,7 @@
     "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-nomad.js": "94dde6433ce7166243814ef7cb2ef9a4296642c358e7c0478594db13a132b40b",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "61ab805f1aaad44ec45b8e73bfff4ff557da05d6d245770c447864037b329b50",
+    "kits/catalog/krator-master-furniture-pylon.js": "b8be7abfe689db8e8292a9fc789dc100f1f1e985856052b9abca95d0a2d47d70",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-xanadu.js": "e6f324b94a71e03a370d8a49ddc3ed2aba5a8c1cdedd3561046aaea095b3806e",
     "kits/catalog/krator-master-furniture.js": "09773ee896c9a5a9acd256dcf385c62a9e40e49e74f2b0d424749f10ee1905c2",
@@ -1878,20 +1878,20 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-arckibuz.json": "e06e067cdc186420a4d00a613985f6009c6dfd68bf2cebbebafc2ffd1ade5dd4",
+    "kits/ancients/build-manifest-arckibuz.json": "7c26e3dcc4ec04a7b3b94cd2180ff7b4a02bec9cd683b0215d5dc6d7c3dd197d",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arckibuz.html": "48891f564d50deedeb08bcf669d90c4d87dada5f6b98e2e332b8c26d7666bf87"
+    "kits/ancients/dist/arckibuz.html": "e1b23f247edc7dd49b57e8517593a97c3920f7ebfda7601dc91662e54c6546df"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-arckibuz.json": "deafa60d01c303015fed2bc8aa682f592c3ced9f20af06efd73523901b9a47b4",
+    "kits/ancients/build-manifest-arckibuz.json": "8ea127f264bc9b3310029c256bc9af5709d8575f6c3d01ae7149532bb319f75d",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arckibuz.html": "48891f564d50deedeb08bcf669d90c4d87dada5f6b98e2e332b8c26d7666bf87"
+    "kits/ancients/dist/arckibuz.html": "e1b23f247edc7dd49b57e8517593a97c3920f7ebfda7601dc91662e54c6546df"
    }
   },
   "build.py --target arcodiga": {
@@ -2324,7 +2324,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-iziz.js": "7aee90abf72273aacd5cc3f13edf9c42eadd65a5c732e613beec50b1e8812743",
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
-    "kits/catalog/krator-master-furniture-pylon.js": "61ab805f1aaad44ec45b8e73bfff4ff557da05d6d245770c447864037b329b50",
+    "kits/catalog/krator-master-furniture-pylon.js": "b8be7abfe689db8e8292a9fc789dc100f1f1e985856052b9abca95d0a2d47d70",
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/catalog/krator-master-furniture-xanadu.js": "e6f324b94a71e03a370d8a49ddc3ed2aba5a8c1cdedd3561046aaea095b3806e",
@@ -2444,20 +2444,20 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
    "outputs": {
-    "kits/ancients/build-manifest-arcodiga.json": "5827f5bdc6ee8e23631dc20e5a59eb74b8097fccbd1a6088997a3957fae8b53c",
+    "kits/ancients/build-manifest-arcodiga.json": "1ffab310d9467ccb87300585b7820ea240ee6220dd7739065d7f9165bfdf779a",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arcodiga.html": "0c02bcc1a961d5bf299727363a76d2fe7e159a22a5e535684312849093010051"
+    "kits/ancients/dist/arcodiga.html": "1e249a80f0001ffd930c2098aebfa75f0c573cee8ac026052396f8debf515974"
    },
    "outputs_raw": {
-    "kits/ancients/build-manifest-arcodiga.json": "df90f3f0f7e1a1b051c28f7b8c7d6e6d3293aa7f509cc2e2fbb575c81a188d2f",
+    "kits/ancients/build-manifest-arcodiga.json": "1efac6440480ef5642adb7a044d05e2477635c1f66de6d122fe9d6a75501c11e",
     "kits/ancients/dist/ancients.tex.ancients.js": "996c817e51a854a33445ae7136843884f1c9edfc977e9395df8094915fa834b9",
-    "kits/ancients/dist/arcodiga.html": "0c02bcc1a961d5bf299727363a76d2fe7e159a22a5e535684312849093010051"
+    "kits/ancients/dist/arcodiga.html": "1e249a80f0001ffd930c2098aebfa75f0c573cee8ac026052396f8debf515974"
    }
   },
   "build.py --target arcoindian3": {
@@ -4036,8 +4036,8 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",
@@ -5519,8 +5519,8 @@
     "kits/ancients/targets/wing": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
     "kits/ancients/targets/worn": "110dafb507a2d12553bf9fae67bff24f62ea606ee3c6843801219bd84ed1cdc4",
     "kits/ancients/targets/yuni-variants": "32c92010415e4b4a57c10b546b29757f330bd92ff4b68405aea62a4438e7a3b5",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
+    "kits/interiors/sets": "36aa9f8dd54e2106b735689c8cb8c14e2aacf7f1faba0551769ed0c978679188",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",

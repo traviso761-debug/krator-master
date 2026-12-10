@@ -72,7 +72,7 @@
     "core/walk/20-core-walk.js": "66c2a5dfacc6e4ffc2cdc03dfa7d0f82ea991c312d5725d299e4e281fe148e03",
     "core/walk/box/24-core-walk-box.js": "88b4370c232270dd428cf1ddbcd7fd5771a947cfd196e6c8a27e63d39f0c17bc",
     "kits/ash-nomads/KNOWN_ISSUES.md": "eae7a7bc532c417f70cc49fa58ede60412953dffb6cb3eb2aabc5db67051688f",
-    "kits/ash-nomads/PORT.md": "54e6729f5da6076565c4095820c78bd35f0ed81ba91a39148f877fad60b45def",
+    "kits/ash-nomads/PORT.md": "eb8330715bcd44a5ef28047a9e5552d742677dac738442e1d1c12ad4a7354bea",
     "kits/ash-nomads/build.py": "2935a36c08d36e06f974e4cb9d58972c11ad5aa59d2b9dfcb59eda3b2d5ba587",
     "kits/ash-nomads/src/00-head.html": "cb60c560d83b60877b6913d63a32a96d1f8aef5c4b6d4c975fe3081ce92dee72",
     "kits/ash-nomads/src/26k-kit.js": "e9821cd1dbe79c95d3030e69ebe12199777e697220162c2786de58c43ee141b4",
@@ -244,7 +244,7 @@
     "kits/ash-nomads": "1a7ecbbadb97319ce74ced5d8719c15219aea559bdfec57c86bc09558d484ee0",
     "kits/ash-nomads/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/ash-nomads/src": "cb33f88c52b62233cd5589ed85e6af5ad3d3fa177053389620fe2eb663db73cf",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0"
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70"
    },
    "listed_by": "code",
    "outputs": {

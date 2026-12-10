@@ -81,7 +81,7 @@
     "kits/catalog/krator-master-furniture-generic.js": "990b05b8404c67ab960f6649babc8143c738ea600a04c0c22564296fa7786ea4",
     "kits/catalog/krator-master-furniture-jobs.js": "598ea1c1eeeeb4c30206d397021a579b281399ba4bea85fdaf0060d6a433674d",
     "kits/hueru-kuran/KNOWN_ISSUES.md": "25b3e185e3ae778e01951d9fb38f3527abf5567a26830a1f968d6c72ef5a4bf7",
-    "kits/hueru-kuran/PORT.md": "5be23edbb128e55d29a88a0e79df45f9ba99c40cb55ec85c01f85d6ed043c7a9",
+    "kits/hueru-kuran/PORT.md": "b35861bcd786d4324f4a0a0ebf72067ceb8be5356cf20e73ba54f8f4475aad4e",
     "kits/hueru-kuran/build.py": "3b0fcbf69ca2edc4fe657c2efe52ff9402f66c99db0946998506872f94c94529",
     "kits/hueru-kuran/materials.json": "832bb1b3c52fc1c92f9b6f98785305bf1e35379c2d1492b92a4c81c5ca20eaa2",
     "kits/hueru-kuran/mip-variance.json": "d918dd44e287c05fae6554336aab6cadf6124d2ec2986188bc277032a6ff5243",
@@ -333,7 +333,7 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "core/walk/box": "640d3e2f0368a531fc4c1f0be0fdca8de1f41b5e2f176112f6212377ea41494d",
-    "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
+    "kits/catalog": "5141e3752fae96b33b0acd7d7f1bff627357af97761bf3933c1a0f4785f03d70",
     "kits/hueru-kuran": "7d80d9831a17d778547a25407d2e1aa4f6f9e0d648a4e7ed18272cffdb08c776",
     "kits/hueru-kuran/src": "eec72a327e3fa0697ef1b02e1a86216abe4aa4f135c824f3fbd46bb79041f477"
    },
