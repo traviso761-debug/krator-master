@@ -115,6 +115,9 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
   `hug.snapIn` (m) draws a canyon lane's end in to the stair inside it when no stair lies within 70 m outward, so no 45-55 m strip
   of a column is left beside the lane; `layout.remnant` lets go whole the census's last, thinned block when fewer than that many
   houses would stand in it. Weaver: snapIn 60, remnant 8 (its canyon's east side one block, 77 houses wall to wall).
+  `layout.terrace {gap, lat, ry}` (`xlTerraceLots`): regular houses side by side on their row share one stepped retaining wall,
+  each house's podium widened to meet its neighbours' (`pw`, `pdu` in the export; `godot/xsphere/xs_lake_plinths.gd`). Started,
+  not yet good on Weaver: `HANDOFF-WEAVER-TERRACES.md` (2026-12-09) has the state and the next steps.
 - **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
   `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
   in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which

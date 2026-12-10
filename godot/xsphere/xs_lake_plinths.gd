@@ -60,22 +60,27 @@ static func build(lots: Array, h: Callable, mat: Material) -> Dictionary:
 		# the podium stepped down the slope in STRIPS across its depth, each strip down to the ground under it (the uphill part,
 		# buried, is not drawn as a wall face), and a regular house's battered (BATTER of its height in, each outer face: a
 		# Tibetan stone base, not a box; Weaver's GPU shots, 2026-12-09). An Atitlan house's stays flush and plumb: its row abuts
-		var batter := 0.0 if L.has("base") else BATTER
+		# a house in a terrace run ("pw", "pdu": settlements/xanadu-lake 89zq xlTerraceLots; the owner, 2026-12-09, "terrace them"): its
+		# podium widened to meet its neighbours' (no pad and no batter across its width, so the run's podiums abut in one stepped wall)
+		var run := L.has("pw")
+		var pw := float(L["pw"]) if run else w + 2.0 * pad
+		var pdu := float(L.get("pdu", 0.0))
+		var batter := 0.0 if (L.has("base") or run) else BATTER
 		var bas := Basis(Vector3.UP, ry)
 		var sd := (d + 2.0 * pad) / float(STRIPS)
 		for k in range(STRIPS):
 			var zc := -(d * 0.5 + pad) + sd * (float(k) + 0.5)
-			var cx := x + bas.z.x * zc
-			var cz := z + bas.z.z * zc
-			var gk := ground_min_strip(h, cx, cz, w, sd, ry)
+			var cx := x + bas.z.x * zc + bas.x.x * pdu
+			var cz := z + bas.z.z * zc + bas.x.z * pdu
+			var gk := ground_min_strip(h, cx, cz, pw - 2.0 * PAD, sd, ry)
 			if y - gk < MIN_DROP:
 				continue
 			var bot := gk - SINK
 			var xf := Transform3D(bas, Vector3(cx, (top + bot) * 0.5, cz))
-			_frustum(st, xf, Vector3(w + 2.0 * pad, top - bot, sd), batter, k == 0, k == STRIPS - 1)
+			_frustum(st, xf, Vector3(pw, top - bot, sd), batter, k == 0, k == STRIPS - 1)
 			var cs := CollisionShape3D.new()
 			var bs := BoxShape3D.new()
-			bs.size = Vector3(w + 2.0 * pad, top - bot, sd)
+			bs.size = Vector3(pw, top - bot, sd)
 			cs.shape = bs
 			cs.transform = xf
 			body.add_child(cs)

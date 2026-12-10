@@ -61,6 +61,9 @@ function layTown(key) {
     if (p.approx) L.approx = true;
     /* an Atitlan house: its slope form and where its walls stop (godot/xsphere/xs_lake_plinths.gd stands a plinth only below that) */
     if (p.base != null) { L.base = r3(p.base); L.form = p.form; L.frame = p.frame; L.drop = p.drop; }
+    /* a regular house in a terrace run (89zq xlTerraceLots): its podium's width and its centre's offset along its width (the page's u
+       is Godot's basis x after the half-turn), so the run's podiums meet in one stepped retaining wall (xsphere/xs_lake_plinths.gd) */
+    if (p.pod) { L.terrace = p.terrace; L.pw = r3(p.pod.w); L.pdu = r3(p.pod.du); }
     if (p.water) L.water = true;
     if (p.ruin) L.ruin = true;
     lots.push(L);

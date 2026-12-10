@@ -85252,7 +85252,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "landing"
+          "quarter": "landing",
+          "terrace": "t0",
+          "pw": 19.04,
+          "pdu": 0.52
         },
         {
           "id": "weaver:130",
@@ -85364,7 +85367,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "landing"
+          "quarter": "landing",
+          "terrace": "t0",
+          "pw": 17.06,
+          "pdu": -0.53
         },
         {
           "id": "weaver:137",
@@ -89292,7 +89298,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t1",
+          "pw": 16.93,
+          "pdu": 0.46
         },
         {
           "id": "weaver:403",
@@ -89308,7 +89317,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t1",
+          "pw": 18.93,
+          "pdu": -0.46
         },
         {
           "id": "weaver:404",
@@ -89372,7 +89384,10 @@
           "h": 17,
           "kind": "house",
           "wealth": "middle",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t2",
+          "pw": 19.87,
+          "pdu": 0.44
         },
         {
           "id": "weaver:408",
@@ -89388,7 +89403,10 @@
           "h": 10.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t2",
+          "pw": 20.87,
+          "pdu": -0.44
         },
         {
           "id": "weaver:409",
@@ -89404,7 +89422,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t3",
+          "pw": 15.33,
+          "pdu": 0.67
         },
         {
           "id": "weaver:410",
@@ -89420,7 +89441,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t3",
+          "pw": 19.03,
+          "pdu": 0.18
         },
         {
           "id": "weaver:411",
@@ -89436,7 +89460,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t3",
+          "pw": 15.7,
+          "pdu": -0.85
         },
         {
           "id": "weaver:412",
@@ -90792,7 +90819,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t4",
+          "pw": 15.11,
+          "pdu": 0.56
         },
         {
           "id": "weaver:478",
@@ -90808,7 +90838,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t4",
+          "pw": 15.11,
+          "pdu": -0.56
         },
         {
           "id": "weaver:479",
@@ -90856,7 +90889,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t5",
+          "pw": 19.72,
+          "pdu": 0.86
         },
         {
           "id": "weaver:482",
@@ -90872,7 +90908,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t5",
+          "pw": 15.72,
+          "pdu": -0.86
         },
         {
           "id": "weaver:483",
@@ -90888,7 +90927,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t6",
+          "pw": 17.93,
+          "pdu": 0.96
         },
         {
           "id": "weaver:484",
@@ -90904,7 +90946,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t6",
+          "pw": 15.93,
+          "pdu": -0.96
         },
         {
           "id": "weaver:485",
@@ -90920,7 +90965,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t7",
+          "pw": 16.5,
+          "pdu": -0.25
         },
         {
           "id": "weaver:486",
@@ -90952,7 +91000,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t7",
+          "pw": 18.5,
+          "pdu": 0.25
         },
         {
           "id": "weaver:488",
@@ -90984,7 +91035,10 @@
           "h": 14,
           "kind": "house",
           "wealth": "middle",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t8",
+          "pw": 15.64,
+          "pdu": 0.82
         },
         {
           "id": "weaver:490",
@@ -91000,7 +91054,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t8",
+          "pw": 19.64,
+          "pdu": -0.82
         },
         {
           "id": "weaver:491",
@@ -91016,7 +91073,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t9",
+          "pw": 15.45,
+          "pdu": 0.72
         },
         {
           "id": "weaver:492",
@@ -91032,7 +91092,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t9",
+          "pw": 19.45,
+          "pdu": -0.72
         },
         {
           "id": "weaver:493",
@@ -91585,7 +91648,10 @@
           "h": 10.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t10",
+          "pw": 21.71,
+          "pdu": 0.85
         },
         {
           "id": "weaver:590",
@@ -91601,7 +91667,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t10",
+          "pw": 19.35,
+          "pdu": -0.03
         },
         {
           "id": "weaver:591",
@@ -91617,7 +91686,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t10",
+          "pw": 17.64,
+          "pdu": -0.82
         },
         {
           "id": "weaver:592",
@@ -91649,7 +91721,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t14",
+          "pw": 15.54,
+          "pdu": 0.27
         },
         {
           "id": "weaver:594",
@@ -91665,7 +91740,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t14",
+          "pw": 15.04,
+          "pdu": -0.52
         },
         {
           "id": "weaver:595",
@@ -91697,7 +91775,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t11",
+          "pw": 17.05,
+          "pdu": 0.53
         },
         {
           "id": "weaver:597",
@@ -91713,7 +91794,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t11",
+          "pw": 15.82,
+          "pdu": -0.14
         },
         {
           "id": "weaver:598",
@@ -91729,7 +91813,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t11",
+          "pw": 18.38,
+          "pdu": 0.42
         },
         {
           "id": "weaver:599",
@@ -91745,7 +91832,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t11",
+          "pw": 15.61,
+          "pdu": -0.81
         },
         {
           "id": "weaver:600",
@@ -91761,7 +91851,10 @@
           "h": 8,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t12",
+          "pw": 19.72,
+          "pdu": 0.86
         },
         {
           "id": "weaver:601",
@@ -91777,7 +91870,10 @@
           "h": 6.5,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t12",
+          "pw": 15.72,
+          "pdu": -0.86
         },
         {
           "id": "weaver:602",
@@ -91793,7 +91889,10 @@
           "h": 10,
           "kind": "house",
           "wealth": "poor",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t13",
+          "pw": 17.68,
+          "pdu": 0.84
         },
         {
           "id": "weaver:603",
@@ -91809,7 +91908,10 @@
           "h": 14,
           "kind": "house",
           "wealth": "middle",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t13",
+          "pw": 15.68,
+          "pdu": -0.84
         },
         {
           "id": "weaver:604",
@@ -91857,7 +91959,10 @@
           "h": 14,
           "kind": "house",
           "wealth": "middle",
-          "quarter": "looms"
+          "quarter": "looms",
+          "terrace": "t14",
+          "pw": 14.47,
+          "pdu": 0.24
         },
         {
           "id": "weaver:607",
