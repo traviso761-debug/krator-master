@@ -46,7 +46,7 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 
 
 ## the buildings (the city's plan), a box collider each, and the plinths down to `height` (the frame's ground): the stats
-static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable) -> Dictionary:
+static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable, ways: Array = []) -> Dictionary:
 	var st := {}
 	var city_root := city.build_plan({"lots": lots}, {})
 	city_root.name = "Buildings"
@@ -70,14 +70,17 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		body.add_child(cs)
 		nb += 1
 	st["box_colliders"] = nb
-	# the plinths and terraces: regular rows share continuous stepped lake-stone retaining walls crowned with flagstone coping and
-	# paved terrace decks (xs_lake_plinths.gd); Atitlan skirts use the same weathered lake stone below their undercrofts
+	# the plinths and terraces: regular rows share continuous stepped lake-stone retaining walls crowned with flagstone coping,
+	# paved terrace decks, inter-bay connecting steps and wall-hugging access stairs (xs_lake_plinths.gd)
 	var pal := XaPbrMaterials.get_palette()
-	var pl: Dictionary = XsLakePlinths.build(lots, height, pal["terrace_stone"] as Material, pal["flagstone"] as Material)
+	var pl: Dictionary = XsLakePlinths.build(lots, height, pal["terrace_stone"] as Material, pal["flagstone"] as Material, ways)
 	if pl["mesh"] != null:
 		parent.add_child(pl["mesh"] as Node)
 		parent.add_child(pl["body"] as Node)
+	if pl.has("walk"):
+		parent.set_meta("terrace_walk", pl["walk"])
 	st["plinths"] = int(pl["n"])
+	st["terrace_stairs"] = int(pl.get("stairs", 0))
 	st["plinth_max_drop"] = snappedf(float(pl["max_drop"]), 0.1)
 	return st
 

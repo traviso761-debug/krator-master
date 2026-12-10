@@ -21,7 +21,7 @@ const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 
 const KEEP_BIN := 4.0       # xa_flora.gd TRAIL_BIN: the bins are its trail bins
-const LOT_PAD := 2.0        # metres kept clear round a lot's footprint (the flora adds its own TRAIL_CLEAR for trees)
+const LOT_PAD := 2.8        # metres kept clear round a lot's footprint (covers terrace decks + wall-hugging stone stairs)
 const WAY_PAD := 1.0        # and either side of a way's carriageway
 ## THE PACK WARMED AHEAD (the lake pack is 0.5 GB: GLTFDocument parses it in ~110-140 s, the town's own build ~1 s): the parse
 ## starts on the worker when the eye comes within WARM_K x a town's mount_r, so the town is built in a second when it reaches
@@ -232,10 +232,11 @@ func _build(J: Dictionary) -> void:
 	var T: Dictionary = J["T"]
 	var t: Dictionary = T["town"]
 	var lots := XsLakeTownBuild.page_lots(t)
+	var ways: Array = t.get("ways", []) as Array
 	_ensure_city()
 	var nd: Node3D = J["node"]
-	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"])
-	st["street_strips"] = XsLakeTownBuild.build_ways(nd, t.get("ways", []) as Array, J["height"])
+	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"], ways)
+	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"])
 	st["page_lots"] = lots.size()
 	J["stats"] = st
 

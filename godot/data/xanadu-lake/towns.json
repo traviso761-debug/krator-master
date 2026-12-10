@@ -90638,7 +90638,7 @@
           "wealth": "poor",
           "quarter": "looms",
           "terrace": "t11",
-          "tord": 3,
+          "tord": 1,
           "pw": 26.68,
           "pdu": -0.96,
           "pry": 3.919
@@ -90659,9 +90659,9 @@
           "wealth": "poor",
           "quarter": "looms",
           "terrace": "t11",
-          "tord": 2,
-          "pw": 34.64,
-          "pdu": -3.02,
+          "tord": 0,
+          "pw": 21.3,
+          "pdu": 3.65,
           "pry": 3.919
         },
         {
@@ -90679,10 +90679,6 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t11",
-          "tord": 1,
-          "pw": 32.65,
-          "pdu": 4.01,
           "pry": 3.84
         },
         {
@@ -90700,10 +90696,6 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t11",
-          "tord": 0,
-          "pw": 19.31,
-          "pdu": 2.66,
           "pry": 3.523
         },
         {
@@ -90722,7 +90714,7 @@
           "wealth": "poor",
           "quarter": "looms",
           "terrace": "t11",
-          "tord": 4,
+          "tord": 2,
           "pw": 20.49,
           "pdu": -2.14,
           "pry": 3.924
@@ -90743,7 +90735,7 @@
           "wealth": "poor",
           "quarter": "looms",
           "terrace": "t11",
-          "tord": 5,
+          "tord": 3,
           "pw": 15.35,
           "pdu": -0.44,
           "pry": 3.924
@@ -90911,7 +90903,7 @@
           "wealth": "middle",
           "quarter": "looms",
           "terrace": "t11",
-          "tord": 6,
+          "tord": 4,
           "pw": 14.24,
           "pdu": -0.12,
           "pry": 3.976
@@ -91726,10 +91718,6 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t19",
-          "tord": 0,
-          "pw": 33.76,
-          "pdu": 8.88,
           "pry": 3.895
         },
         {
@@ -91747,10 +91735,6 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t19",
-          "tord": 1,
-          "pw": 33.76,
-          "pdu": -8.88,
           "pry": 3.895
         },
         {
@@ -91768,10 +91752,10 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t20",
+          "terrace": "t19",
           "tord": 1,
-          "pw": 22.5,
-          "pdu": 3.48,
+          "pw": 14.77,
+          "pdu": -0.38,
           "pry": 4.049
         },
         {
@@ -91789,7 +91773,7 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t20",
+          "terrace": "t19",
           "tord": 0,
           "pw": 16.77,
           "pdu": 0.38,
@@ -91828,7 +91812,7 @@
           "wealth": "poor",
           "quarter": "looms",
           "terrace": "t20",
-          "tord": 3,
+          "tord": 1,
           "pw": 17.12,
           "pdu": -0.56,
           "pry": 3.824
@@ -91849,9 +91833,9 @@
           "wealth": "poor",
           "quarter": "looms",
           "terrace": "t20",
-          "tord": 2,
-          "pw": 24.86,
-          "pdu": -3.31,
+          "tord": 0,
+          "pw": 17.12,
+          "pdu": 0.56,
           "pry": 3.824
         },
         {
@@ -91949,7 +91933,7 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t22",
+          "terrace": "t23",
           "tord": 1,
           "pw": 27.96,
           "pdu": 1.69,
@@ -91970,10 +91954,10 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t24",
-          "tord": 2,
-          "pw": 36.71,
-          "pdu": -5.19,
+          "terrace": "t22",
+          "tord": 0,
+          "pw": 20.16,
+          "pdu": 3.08,
           "pry": 9.366
         },
         {
@@ -92008,7 +91992,7 @@
           "kind": "house",
           "wealth": "middle",
           "quarter": "looms",
-          "terrace": "t22",
+          "terrace": "t23",
           "tord": 0,
           "pw": 19.29,
           "pdu": 2.64,
@@ -92046,7 +92030,7 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t22",
+          "terrace": "t23",
           "tord": 2,
           "pw": 22.67,
           "pdu": -4.33,
@@ -92067,7 +92051,7 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t23",
+          "terrace": "t24",
           "tord": 1,
           "pw": 15.3,
           "pdu": -0.65,
@@ -92088,7 +92072,7 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t23",
+          "terrace": "t24",
           "tord": 0,
           "pw": 15.3,
           "pdu": 0.65,
@@ -92109,10 +92093,10 @@
           "kind": "house",
           "wealth": "middle",
           "quarter": "looms",
-          "terrace": "t24",
+          "terrace": "t25",
           "tord": 1,
-          "pw": 37.99,
-          "pdu": 7.54,
+          "pw": 21.45,
+          "pdu": -0.73,
           "pry": 3.357
         },
         {
@@ -92130,7 +92114,7 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t24",
+          "terrace": "t25",
           "tord": 0,
           "pw": 15.45,
           "pdu": 0.73,
@@ -92151,8 +92135,8 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t24",
-          "tord": 5,
+          "terrace": "t22",
+          "tord": 3,
           "pw": 18.87,
           "pdu": -0.44,
           "pry": 9.035
@@ -92172,8 +92156,8 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t24",
-          "tord": 4,
+          "terrace": "t22",
+          "tord": 2,
           "pw": 19.63,
           "pdu": 0.06,
           "pry": 9.035
@@ -92252,8 +92236,8 @@
           "kind": "house",
           "wealth": "poor",
           "quarter": "looms",
-          "terrace": "t24",
-          "tord": 3,
+          "terrace": "t22",
+          "tord": 1,
           "pw": 22.92,
           "pdu": -2.7,
           "pry": 8.979

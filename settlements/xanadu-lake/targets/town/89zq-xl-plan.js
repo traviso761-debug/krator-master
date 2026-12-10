@@ -541,7 +541,7 @@ function xlTerraceLots(key,place,ways){const S=XL.SPECS[key],O=S&&S.layout.terra
   const ra=[A.x+ua.u[0]*A.w*.5,A.z+ua.u[1]*A.w*.5],lb=[B.x-ub.u[0]*B.w*.5,B.z-ub.u[1]*B.w*.5],mc=[(ra[0]+lb[0])*.5,(ra[1]+lb[1])*.5];
   if((ways||[]).some(w=>{for(let k=1;k<w.pts.length;k++)if(segD(mc,w.pts[k-1],w.pts[k])<w.w*.5+.8)return true;return false;}))return true;
   const g=Math.hypot(lb[0]-ra[0],lb[1]-ra[1]);if(g<1.2)return false;
-  const br={c:mc,u:um,v:vm,hw:Math.max(.2,g*.5-.4),hd:Math.min(A.d,B.d)*.45};
+  const br={c:mc,u:um,v:vm,hw:Math.max(.2,g*.5-.4),hd:Math.max(A.d,B.d)*.5+1.5};
   return place.some(Q=>Q!==A&&Q!==B&&!Q.water&&Q.kind!=='stall'&&Q.bo&&SLx.pen(br,{c:Q.bo.c,u:Q.bo.u,v:[-Q.bo.u[1],Q.bo.u[0]],hw:Q.bo.hw-.1,hd:Q.bo.hd-.1})>0);};
  const L=H.map(()=>null),Rt=H.map(()=>null);
  for(let i=0;i<H.length;i++){if(!keep[i])continue;const A=H[i],a=ax(pry[i]);

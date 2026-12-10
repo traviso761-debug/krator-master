@@ -1,19 +1,22 @@
 extends RefCounted
-## The lake towns' plinths and stepped contour terraces (2026-12-08..09).
+## The lake towns' plinths, stepped contour terraces, and stone terrace stairs (2026-12-08..09).
 ## A lake town packed onto the drawn world's steep shore (settlements/xanadu-lake layout.own: Weaver first) stands each house above
 ## its downhill slope:
 ##   - Atitlan houses (L.has("base")) step down in their own walls and take only a flush stone skirt below `base`.
 ##   - Regular houses and inline works in a terrace run (L.has("terrace"), 89zq xlTerraceLots) join into one continuous stepped
-##     battered stone retaining wall per row: each house stands on its own terrace bay, and any gap between neighbours along a
-##     climbing row is bridged by intermediate stepped stone terrace bays kept proud of the front slope so hillside grass never
-##     slices the row back into separate wedges. Crowned with a projecting dressed flagstone coping course and paved terrace deck.
-##   - Solo regular houses and civic landmarks take a stepped battered stone terrace with the same coping and downhill ledge.
-##   build(lots, h, mat, deck_mat = null) -> {mesh: MeshInstance3D or null, body: StaticBody3D or null, n, max_drop}
+##     battered stone retaining wall per row: each house stands on its own terrace bay, wide gaps are bridged by >= 5.5 m stepped
+##     terrace plots kept proud of the front slope, adjacent stepped bays are joined along the front terrace walkway by dressed
+##     flagstone inter-bay steps, and elevated runs carry battered-wall-hugging stone access flights down to the street/hillside.
+##   - Solo regular houses, works, and civic landmarks take a stepped battered stone terrace with flagstone coping, downhill ledge,
+##     and a wall-hugging stone access flight wherever the terrace deck stands above surrounding ground.
+##   build(lots, h, mat, deck_mat = null, ways = []) -> {mesh, body, n, max_drop, stairs, walk}
 
 const PAD := 0.35            # uphill / base support margin round a house (m)
-const FRONT_PAD := 1.15      # walkable downhill terrace ledge in front of regular houses (m)
+const FRONT_PAD := 1.45      # walkable downhill terrace deck in front of regular houses & landmarks (m)
 const SIDE_PAD := 0.55       # outer end ledge of a terrace run or solo plinth (m)
 const SEAM_CLEAR := 0.25     # clearance outside a lower house's wall before a higher terrace step rises (m)
+const GAP_MIN_LEN := 5.0     # minimum along-row gap before splitting into intermediate terrace plots (m)
+const GAP_MIN_PLOT_W := 5.5  # minimum width of each intermediate terrace plot so inter-bay steps always fit cleanly (m)
 const GAP_STEP_W := 8.5      # target width of intermediate terrace plots across an along-row gap (m)
 const GAP_STEP_DY := 3.8     # target vertical rise per intermediate terrace plot (m)
 const GAP_DEPTH := 7.0       # max depth into the hillside of an intermediate open terrace plot (m)
@@ -25,6 +28,14 @@ const STRIPS := 3            # depth strips stepping down the slope so buried up
 const BATTER := 0.055        # retaining wall faces lean in by this share of their height
 const COPE_H := 0.16         # dressed stone coping thickness at the terrace rim (m)
 const COPE_OUT := 0.09       # coping overhang proud of the wall top (m)
+
+const EXT_STAIR_W := 1.18    # clear tread width of exterior wall-hugging stone access stairs (m)
+const IB_STAIR_W := 1.18     # tread width of inter-bay connecting steps inside FRONT_PAD (m)
+const WALK_IN := 0.62        # walker centreline inset from terrace front rim F_pts (m)
+const LAND_LEN := 1.35       # top stone landing length on exterior wall-hugging stairs (m)
+const RISER_MAX := 0.21      # maximum visual stone step riser height (m; <= 0.35 m rule)
+const STAIR_GRADE := 0.74    # target stair slope rise/run (~36.5 deg, well under esper.gd's 54 deg)
+const GRADE_TOL := 0.34      # height difference walkable directly from ground without a stair (m)
 
 
 ## the lowest ground under a footprint of w x d turned by ry about (x, z), PAD round
@@ -42,7 +53,7 @@ static func ground_min(h: Callable, x: float, z: float, w: float, d: float, ry: 
 	return lo
 
 
-static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = null) -> Dictionary:
+static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = null, ways: Array = []) -> Dictionary:
 	var dmat: Material = deck_mat if deck_mat != null else mat
 	var st_wall := SurfaceTool.new()
 	st_wall.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -56,7 +67,10 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 	var body := StaticBody3D.new()
 	body.name = "PlinthColliders"
 	var n := 0
+	var n_stairs := 0
 	var max_drop := 0.0
+	var walk_meta := {"access_routes": [], "run_walks": []}
+	var guard := _make_site_guard(lots, ways)
 
 	var runs := {}
 	var solos: Array = []
@@ -72,33 +86,51 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 		else:
 			solos.append(L)
 
-	# 1. Build continuous shared-joint stepped terrace runs (with intermediate stepped gap bridges)
+	# 1. Build continuous shared-joint stepped terrace runs (with intermediate gap plots, inter-bay steps & wall-hugging access stairs)
 	var run_ids := runs.keys()
-	run_ids.sort()
+	run_ids.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var sa := str(a); var sb := str(b)
+		if sa.begins_with("t") and sb.begins_with("t") and sa.substr(1).is_valid_int() and sb.substr(1).is_valid_int():
+			return int(sa.substr(1)) < int(sb.substr(1))
+		return sa < sb)
 	for tid_v: Variant in run_ids:
+		var tid := str(tid_v)
 		var rlist: Array = runs[tid_v]
 		if rlist.size() < 2:
 			solos.append_array(rlist)
 			continue
 		rlist.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return int(a.get("tord", 0)) < int(b.get("tord", 0)))
-		var res := _build_terrace_run(rlist, h, st_wall, st_deck, body)
-		if int(res["n"]) > 0:
-			has_wall = true
-			has_deck = true
-			n += int(res["n"])
-			max_drop = maxf(max_drop, float(res["max_drop"]))
+		var sub_runs := _split_obstructed_run(rlist, guard)
+		for sr_i in range(sub_runs.size()):
+			var sr: Array = sub_runs[sr_i]
+			if sr.size() < 2:
+				solos.append_array(sr)
+				continue
+			var stid := tid if sub_runs.size() == 1 else ("%s_%d" % [tid, sr_i])
+			var res := _build_terrace_run(stid, sr, h, st_wall, st_deck, body, guard, walk_meta)
+			if int(res["n"]) > 0 or int(res["stairs"]) > 0:
+				has_wall = true
+				has_deck = true
+				n += int(res["n"])
+				n_stairs += int(res["stairs"])
+				max_drop = maxf(max_drop, float(res["max_drop"]))
 
-	# 2. Build solo plinths (Atitlan flush skirts, solo regular houses, civic landmarks)
+	# 2. Build solo plinths (Atitlan flush skirts, market stall bases, solo regular houses, works, civic landmarks)
 	for L_v: Variant in solos:
 		var L: Dictionary = L_v
 		var x := float(L["x"])
 		var z := float(L["z"])
 		var is_atl := L.has("base")
+		var is_stall := str(L.get("kind", "")) == "stall"
 		var y := float(L.get("base", L["y"]))
 		var w := float(L["w"])
 		var d := float(L["d"])
 		var ry := float(L.get("pry", L.get("ry", 0.0))) if not is_atl else float(L.get("ry", 0.0))
+		if (not is_atl) and (not L.has("pry")):
+			var vf := Vector2(sin(ry), cos(ry))
+			if float(h.call(x + vf.x * d * 0.5, z + vf.y * d * 0.5)) > float(h.call(x - vf.x * d * 0.5, z - vf.y * d * 0.5)):
+				ry += PI
 		var g := ground_min(h, x, z, w, d, ry)
 		var drop := y - g
 		if drop < MIN_DROP:
@@ -107,9 +139,9 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 		var u := Vector2(cos(ry), -sin(ry))
 		var v := Vector2(sin(ry), cos(ry))
 		var c := Vector2(x, z)
-		var spad := 0.0 if is_atl else SIDE_PAD
-		var fpad := 0.0 if is_atl else FRONT_PAD
-		var bpad := 0.0 if is_atl else PAD
+		var spad := 0.0 if is_atl else (0.20 if is_stall else SIDE_PAD)
+		var fpad := 0.0 if is_atl else (0.25 if is_stall else _front_pad_for(guard, str(L.get("id", "")), c, u, v, w * 0.5, d * 0.5, y))
+		var bpad := 0.0 if is_atl else (0.20 if is_stall else PAD)
 		var b0 := c - u * (w * 0.5 + spad) - v * (d * 0.5 + bpad)
 		var b1 := c + u * (w * 0.5 + spad) - v * (d * 0.5 + bpad)
 		var f1 := c + u * (w * 0.5 + spad) + v * (d * 0.5 + fpad)
@@ -122,10 +154,14 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 				has_deck = true
 			n += 1
 			max_drop = maxf(max_drop, drop)
+			if (not is_atl) and (not is_stall) and drop >= 0.45:
+				var sid := "solo " + str(L.get("id", L.get("key", "lot")))
+				var is_civic_or_work := str(L.get("kind", "")) in ["civic", "work"]
+				n_stairs += _ensure_bay_access(sid, f0, f1, v, top, 0.0, 0.0, true, true, is_civic_or_work, h, st_wall, st_deck, body, guard, walk_meta)
 
 	if n == 0 or (not has_wall and not has_deck):
 		body.free()
-		return {"mesh": null, "body": null, "n": 0, "max_drop": 0.0}
+		return {"mesh": null, "body": null, "n": 0, "max_drop": 0.0, "stairs": 0, "walk": walk_meta}
 
 	var arr_mesh := ArrayMesh.new()
 	if has_wall:
@@ -137,7 +173,123 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 	var mi := MeshInstance3D.new()
 	mi.name = "Plinths"
 	mi.mesh = arr_mesh
-	return {"mesh": mi, "body": body, "n": n, "max_drop": max_drop}
+	return {"mesh": mi, "body": body, "n": n, "max_drop": max_drop, "stairs": n_stairs, "walk": walk_meta}
+
+
+## Precompute building TownCollider OBBs (0.9*w x 0.9*d) and street segments so stairs never block doors or carriageways
+static func _make_site_guard(lots: Array, ways: Array) -> Dictionary:
+	var obbs: Array = []
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or str(L.get("kind", "")) == "stall":
+			continue
+		var ry := float(L.get("ry", 0.0))
+		obbs.append({
+			"id": str(L.get("id", "")),
+			"c": Vector2(float(L["x"]), float(L["z"])),
+			"u": Vector2(cos(ry), -sin(ry)),
+			"v": Vector2(sin(ry), cos(ry)),
+			"hw": float(L["w"]) * 0.45,
+			"hd": float(L["d"]) * 0.45,
+			"y0": float(L.get("base", L["y"])),
+			"y1": float(L["y"]) + float(L.get("h", 8.0)),
+		})
+	var segs: Array = []
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		var pts: Array = w.get("pts", [])
+		for k in range(1, pts.size()):
+			var a := pts[k - 1] as Array
+			var b := pts[k] as Array
+			segs.append([Vector2(float(a[0]), float(a[1])), Vector2(float(b[0]), float(b[1]))])
+	return {"obbs": obbs, "ways": segs}
+
+
+static func _hits_building(guard: Dictionary, p: Vector2, margin: float = 0.48, y_at: float = INF, ignore_id: String = "") -> bool:
+	for O_v: Variant in (guard["obbs"] as Array):
+		var O: Dictionary = O_v
+		if ignore_id != "" and str(O["id"]) == ignore_id:
+			continue
+		if y_at != INF and (y_at >= float(O["y1"]) - 0.10 or y_at + 2.20 <= float(O["y0"])):
+			continue
+		var d := p - (O["c"] as Vector2)
+		if absf(d.dot(O["u"] as Vector2)) < float(O["hw"]) + margin and absf(d.dot(O["v"] as Vector2)) < float(O["hd"]) + margin:
+			return true
+	return false
+
+
+## Trim FRONT_PAD where a lower-row building stands directly against this house's downhill front so coping/decks never poke into its roof/wall
+static func _front_pad_for(guard: Dictionary, lot_id: String, c: Vector2, u: Vector2, v: Vector2, hw: float, hd: float, lot_y: float) -> float:
+	var fpad := FRONT_PAD
+	for su: float in [-0.8, -0.4, 0.0, 0.4, 0.8]:
+		var base_p := c + u * (hw * su) + v * hd
+		var d_out := 0.16
+		while d_out <= fpad + 0.01:
+			if _hits_building(guard, base_p + v * d_out, 0.56, lot_y, lot_id):
+				fpad = minf(fpad, maxf(0.22, d_out))
+				break
+			d_out += 0.10
+	return fpad
+
+
+## Pick the cleanest walker inset inside F_pts (default WALK_IN = 0.62 m, adjusting into the clear alley when FRONT_PAD was trimmed)
+static func _walk_inset(guard: Dictionary, f_pt: Vector2, in_dir: Vector2, y_here: float) -> float:
+	if not _hits_building(guard, f_pt + in_dir * WALK_IN, 0.44, y_here):
+		return WALK_IN
+	for cand: float in [0.45, 0.30, 0.16, 0.78, 0.05]:
+		if not _hits_building(guard, f_pt + in_dir * cand, 0.42, y_here):
+			return cand
+	return 0.20
+
+
+static func _min_way_dist(guard: Dictionary, p: Vector2) -> float:
+	var best := 999.0
+	for S_v: Variant in (guard["ways"] as Array):
+		var S: Array = S_v
+		var q := Geometry2D.get_closest_point_to_segment(p, S[0] as Vector2, S[1] as Vector2)
+		best = minf(best, p.distance_to(q))
+	return best
+
+
+## Split a terrace run across any wide gap where a third building stands across the front terrace walkway corridor
+static func _split_obstructed_run(rlist: Array, guard: Dictionary) -> Array:
+	var out: Array = []
+	var cur: Array = [rlist[0]]
+	for i in range(rlist.size() - 1):
+		var A: Dictionary = rlist[i]
+		var B: Dictionary = rlist[i + 1]
+		var rya := float(A.get("pry", A.get("ry", 0.0)))
+		var ryb := float(B.get("pry", B.get("ry", 0.0)))
+		var ua := Vector2(cos(rya), -sin(rya)); var va := Vector2(sin(rya), cos(rya))
+		var ub := Vector2(cos(ryb), -sin(ryb)); var vb := Vector2(sin(ryb), cos(ryb))
+		var ra := Vector2(float(A["x"]), float(A["z"])) + ua * (float(A["w"]) * 0.5)
+		var lb := Vector2(float(B["x"]), float(B["z"])) - ub * (float(B["w"]) * 0.5)
+		var fa := ra + va * (float(A["d"]) * 0.5 + 0.85)
+		var fb := lb + vb * (float(B["d"]) * 0.5 + 0.85)
+		var id_a := str(A.get("id", ""))
+		var id_b := str(B.get("id", ""))
+		var blocked := false
+		if fa.distance_to(fb) > 2.0:
+			for kt in range(1, 12):
+				var p := fa.lerp(fb, float(kt) / 12.0)
+				for O_v: Variant in (guard["obbs"] as Array):
+					var O: Dictionary = O_v
+					var oid := str(O["id"])
+					if oid == id_a or oid == id_b:
+						continue
+					var d := p - (O["c"] as Vector2)
+					if absf(d.dot(O["u"] as Vector2)) < float(O["hw"]) + 0.50 and absf(d.dot(O["v"] as Vector2)) < float(O["hd"]) + 0.50:
+						blocked = true
+						break
+				if blocked:
+					break
+		if blocked:
+			out.append(cur)
+			cur = [B]
+		else:
+			cur.append(B)
+	out.append(cur)
+	return out
 
 
 ## Helper: build a joint segment (B, F) at position `mk` along cross-row axis `vk` covering the given front/back points
@@ -151,31 +303,35 @@ static func _joint_bf(mk: Vector2, vk: Vector2, front_pts: Array, back_pts: Arra
 	return [mk + vk * pb, mk + vk * pf]
 
 
-## Build one ordered terrace run [L_0 .. L_{m-1}] as a continuous ribbon of house bays + intermediate stepped gap bays
-static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, st_deck: SurfaceTool, body: StaticBody3D) -> Dictionary:
+## Build one ordered terrace run [L_0 .. L_{m-1}] as a continuous ribbon of house bays + intermediate stepped gap bays,
+## joined along the front terrace deck by inter-bay stone steps and served from ground by wall-hugging stone access flights.
+static func _build_terrace_run(tid: String, rlist: Array, h: Callable, st_wall: SurfaceTool, st_deck: SurfaceTool,
+		body: StaticBody3D, guard: Dictionary, walk_meta: Dictionary) -> Dictionary:
 	var m := rlist.size()
 	var U: Array[Vector2] = []
 	var V: Array[Vector2] = []
 	var C: Array[Vector2] = []
+	var FP: Array[float] = []
 	for i in range(m):
 		var L: Dictionary = rlist[i]
 		var ry := float(L.get("pry", L.get("ry", 0.0)))
-		U.append(Vector2(cos(ry), -sin(ry)))
-		V.append(Vector2(sin(ry), cos(ry)))
-		C.append(Vector2(float(L["x"]), float(L["z"])))
+		var ui := Vector2(cos(ry), -sin(ry))
+		var vi := Vector2(sin(ry), cos(ry))
+		var ci := Vector2(float(L["x"]), float(L["z"]))
+		U.append(ui)
+		V.append(vi)
+		C.append(ci)
+		FP.append(_front_pad_for(guard, str(L.get("id", "")), ci, ui, vi, float(L["w"]) * 0.5, float(L["d"]) * 0.5, float(L["y"])))
 
-	# Build a sequential list of bays across the entire run:
-	# Each bay is {"y": float, "v": Vector2, "is_house": bool} bounded by shared joints J_0 .. J_nb (each [B_pt, F_pt])
 	var joints: Array = []
 	var bays: Array = []
 
-	# Left outer joint of house 0
 	var L0: Dictionary = rlist[0]
 	var hw0 := float(L0["w"]) * 0.5 + SIDE_PAD
 	var hd0 := float(L0["d"]) * 0.5
 	joints.append([
 		C[0] - U[0] * hw0 - V[0] * (hd0 + PAD),
-		C[0] - U[0] * hw0 + V[0] * (hd0 + FRONT_PAD),
+		C[0] - U[0] * hw0 + V[0] * (hd0 + FP[0]),
 	])
 
 	for i in range(m):
@@ -185,13 +341,12 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 		var ya := float(A["y"])
 
 		if i == m - 1:
-			# Final house bay to right outer end
 			var hwm := wa + SIDE_PAD
 			joints.append([
 				C[i] + U[i] * hwm - V[i] * (da + PAD),
-				C[i] + U[i] * hwm + V[i] * (da + FRONT_PAD),
+				C[i] + U[i] * hwm + V[i] * (da + FP[i]),
 			])
-			bays.append({"y": ya, "v": V[i], "is_house": true})
+			bays.append({"y": ya, "v": V[i], "is_house": true, "house_i": i})
 			break
 
 		var B: Dictionary = rlist[i + 1]
@@ -207,29 +362,29 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 
 		var ra := C[i] + U[i] * (wa + SEAM_CLEAR)
 		var lb := C[i + 1] - U[i + 1] * (wb + SEAM_CLEAR)
-		var rfa := ra + V[i] * (da + FRONT_PAD)
+		var rfa := ra + V[i] * (da + FP[i])
 		var rba := ra - V[i] * (da + PAD)
-		var lfb := lb + V[i + 1] * (db + FRONT_PAD)
+		var lfb := lb + V[i + 1] * (db + FP[i + 1])
 		var lbb := lb - V[i + 1] * (db + PAD)
 		var gap_len := (lb - ra).dot(uk)
 
-		if gap_len <= 1.4:
-			# Close neighbours: place the single step seam just outside the LOWER house's wall so the lower terrace never extends uphill underground
+		if gap_len < GAP_MIN_LEN:
 			var mk := lb if ya >= yb else ra
 			joints.append(_joint_bf(mk, vk, [rfa, lfb], [rba, lbb]))
-			bays.append({"y": ya, "v": V[i], "is_house": true})
+			bays.append({"y": ya, "v": V[i], "is_house": true, "house_i": i})
 		else:
-			# End House A's bay right at `ra`, then bridge `[ra .. lb]` with 1..3 broad stepped stone retaining-wall terrace plots!
 			var j_ra := _joint_bf(ra, vk, [rfa], [rba])
 			var j_lb := _joint_bf(lb, vk, [lfb], [lbb])
 			joints.append(j_ra)
-			bays.append({"y": ya, "v": V[i], "is_house": true})
+			bays.append({"y": ya, "v": V[i], "is_house": true, "house_i": i})
 
 			var f_ra := j_ra[1] as Vector2
 			var f_lb := j_lb[1] as Vector2
 			var b_ra_g := f_ra - vk * minf((f_ra - (j_ra[0] as Vector2)).length(), GAP_DEPTH + FRONT_PAD)
 			var b_lb_g := f_lb - vk * minf((f_lb - (j_lb[0] as Vector2)).length(), GAP_DEPTH + FRONT_PAD)
-			var n_steps := clampi(int(ceil(maxf(gap_len / GAP_STEP_W, absf(yb - ya) / GAP_STEP_DY))), 1, 3)
+			var max_by_w := maxi(1, int(floor(gap_len / GAP_MIN_PLOT_W)))
+			var want_steps := int(ceil(maxf(gap_len / GAP_STEP_W, absf(yb - ya) / GAP_STEP_DY)))
+			var n_steps := clampi(want_steps, 1, mini(3, max_by_w))
 			for s in range(n_steps):
 				var t0 := float(s) / float(n_steps)
 				var t1 := float(s + 1) / float(n_steps)
@@ -237,14 +392,9 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 				var f_l := f_ra.lerp(f_lb, t0)
 				var b_r := b_ra_g.lerp(b_lb_g, t1)
 				var f_r := f_ra.lerp(f_lb, t1)
-				# Override the previous joint's back vertex only inside the gap chain; at s == n_steps - 1 restore j_lb for House B!
-				if s == 0:
-					# Insert a zero-width transition or let bay use custom b_l/b_r while keeping shared front F_pts!
-					pass
 				joints.append([j_lb[0] if s == n_steps - 1 else b_r, f_r])
 
-				var t_bias := lerpf(t0, t1, 0.25 if ya >= yb else 0.75)
-				var y_lin := lerpf(ya, yb, t_bias)
+				var y_lin := lerpf(ya, yb, float(s + 1) / float(n_steps + 1))
 				var g_front := _ground_max_front(h, b_l, b_r, f_r, f_l)
 				var y_hi := maxf(ya, yb)
 				var y_lo := minf(ya, yb)
@@ -259,8 +409,13 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 		F_pts.append(joints[k][1] as Vector2)
 
 	var nf: Array[Vector2] = []
+	var in_dirs: Array[Vector2] = []
+	var seg_lens: Array[float] = []
+	var tops := PackedFloat32Array()
+	tops.resize(nb)
 	for i in range(nb):
 		var seg := F_pts[i + 1] - F_pts[i]
+		seg_lens.append(seg.length())
 		var n2 := Vector2(-seg.y, seg.x).normalized()
 		var vd: Vector2 = bays[i]["v"]
 		if n2.length_squared() < 0.25:
@@ -268,6 +423,8 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 		elif n2.dot(vd) < 0.0:
 			n2 = -n2
 		nf.append(n2)
+		in_dirs.append(-n2)
+		tops[i] = float(bays[i]["y"]) - 0.04
 
 	var miters: Array[Vector2] = []
 	for k in range(nb + 1):
@@ -291,11 +448,12 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 			miters.append(mt / d)
 
 	var n := 0
+	var n_stairs := 0
 	var max_drop := 0.0
 	for i in range(nb):
 		var B_info: Dictionary = bays[i]
 		var y := float(B_info["y"])
-		var top := y - 0.04
+		var top := tops[i]
 		var bi0: Vector2 = B_info.get("b0", B_pts[i])
 		var bi1: Vector2 = B_info.get("b1", B_pts[i + 1])
 		var g := _ground_min_quad(h, bi0, bi1, F_pts[i + 1], F_pts[i])
@@ -307,10 +465,452 @@ static func _build_terrace_run(rlist: Array, h: Callable, st_wall: SurfaceTool, 
 			if bool(B_info["is_house"]):
 				n += 1
 			max_drop = maxf(max_drop, drop)
-	return {"n": n, "max_drop": max_drop}
+
+	# 2. Emit inter-bay connecting stone steps along the front terrace strip wherever adjacent bays step by > GRADE_TOL
+	var left_used := PackedFloat32Array(); left_used.resize(nb); left_used.fill(0.0)
+	var right_used := PackedFloat32Array(); right_used.resize(nb); right_used.fill(0.0)
+	var joint_wps: Array = []
+	joint_wps.resize(nb)
+	for k in range(1, nb):
+		var in_j := (in_dirs[k - 1] + in_dirs[k]).normalized()
+		if in_j.length_squared() < 0.25:
+			in_j = in_dirs[k]
+		var p_j := F_pts[k] + in_j * WALK_IN
+		var g_j := float(h.call(p_j.x, p_j.y))
+		var y_L := maxf(tops[k - 1], g_j)
+		var y_R := maxf(tops[k], g_j)
+		if absf(y_R - y_L) <= GRADE_TOL:
+			joint_wps[k] = [Vector3(p_j.x, maxf(y_L, y_R), p_j.y)]
+			continue
+		var lo_idx := (k - 1) if y_R > y_L else k
+		var hi_idx := k if y_R > y_L else (k - 1)
+		var y_hi := maxf(y_L, y_R)
+		var both_hi := (lo_idx > 0 and tops[lo_idx - 1] > tops[lo_idx] + GRADE_TOL) and (lo_idx + 1 < nb and tops[lo_idx + 1] > tops[lo_idx] + GRADE_TOL)
+		var f_seam := F_pts[k]
+		var f_far := F_pts[k - 1] if lo_idx == k - 1 else F_pts[k + 1]
+		var u_away := (f_far - f_seam).normalized()
+		var in_lo := in_dirs[lo_idx]
+		var max_run := maxf(0.75, seg_lens[lo_idx] * 0.44 if both_hi else (seg_lens[lo_idx] - 1.25))
+
+		var run_m := max_run
+		var p_end_probe := f_seam + u_away * max_run + in_lo * WALK_IN
+		var y_foot := maxf(tops[lo_idx], float(h.call(p_end_probe.x, p_end_probe.y)))
+		var d_try := 0.45
+		while d_try <= max_run + 0.001:
+			var p_try := f_seam + u_away * d_try + in_lo * WALK_IN
+			var y_lo_at := maxf(tops[lo_idx], float(h.call(p_try.x, p_try.y)))
+			if y_hi - STAIR_GRADE * d_try <= y_lo_at:
+				run_m = d_try
+				y_foot = y_lo_at
+				break
+			d_try += 0.25
+
+		var rise := y_hi - y_foot
+		if rise <= 0.28:
+			joint_wps[k] = [Vector3(p_j.x, maxf(y_L, y_R), p_j.y)]
+			continue
+
+		var f_hi_far := F_pts[hi_idx + 1] if lo_idx < hi_idx else F_pts[hi_idx]
+		var u_into_hi := (f_hi_far - f_seam).normalized()
+		_emit_interbay_stair(st_wall, st_deck, body, f_seam, u_away, u_into_hi, in_lo, run_m, y_foot, y_hi, tops[lo_idx])
+		n_stairs += 1
+
+		if lo_idx == k - 1:
+			right_used[lo_idx] = maxf(right_used[lo_idx], run_m)
+		else:
+			left_used[lo_idx] = maxf(left_used[lo_idx], run_m)
+
+		var foot_d := minf(seg_lens[lo_idx] - 0.52, run_m + 0.35)
+		var f_foot_pt := f_seam + u_away * foot_d
+		var p_foot_wp := f_foot_pt + in_lo * _walk_inset(guard, f_foot_pt, in_lo, tops[lo_idx])
+		var y_foot_wp := maxf(tops[lo_idx], float(h.call(p_foot_wp.x, p_foot_wp.y)))
+		var head_d := minf(seg_lens[hi_idx] * 0.45, 0.52)
+		var f_head_pt := f_seam + u_into_hi * head_d
+		var p_head_wp := f_head_pt + in_dirs[hi_idx] * _walk_inset(guard, f_head_pt, in_dirs[hi_idx], y_hi)
+		var wp_lo := Vector3(p_foot_wp.x, y_foot_wp, p_foot_wp.y)
+		var wp_hi := Vector3(p_head_wp.x, y_hi, p_head_wp.y)
+		if lo_idx == k - 1:
+			joint_wps[k] = [wp_lo, wp_hi]
+		else:
+			joint_wps[k] = [wp_hi, wp_lo]
+
+	# Record monotonic along-row walkway across all bays 0 .. nb-1, flagging flat deck midpoints for exact deck-Y checks
+	var rw_pts: Array = []
+	var flat_mask: Array = []
+	for i in range(nb):
+		var s_a := minf(seg_lens[i] - 0.50, left_used[i] + 0.50)
+		var s_b := maxf(s_a, seg_lens[i] - right_used[i] - 0.50)
+		var u_seg := (F_pts[i + 1] - F_pts[i]).normalized()
+		var f_mid := F_pts[i] + u_seg * ((s_a + s_b) * 0.5)
+		var p_flat := f_mid + in_dirs[i] * _walk_inset(guard, f_mid, in_dirs[i], tops[i])
+		var y_flat := maxf(tops[i], float(h.call(p_flat.x, p_flat.y)))
+		rw_pts.append(Vector3(p_flat.x, y_flat, p_flat.y))
+		flat_mask.append(true)
+		if i + 1 < nb:
+			for jwp_v: Variant in (joint_wps[i + 1] as Array):
+				rw_pts.append(jwp_v as Vector3)
+				flat_mask.append(false)
+	(walk_meta["run_walks"] as Array).append({"id": tid, "waypoints": rw_pts, "flat_mask": flat_mask})
+
+	# 3. Ensure ground-to-terrace physical access for this terrace run (wall-hugging stone flight, or verified at-grade entry)
+	n_stairs += _ensure_run_access(tid, bays, F_pts, nf, tops, left_used, right_used, h, st_wall, st_deck, body, guard, walk_meta)
+	return {"n": n, "max_drop": max_drop, "stairs": n_stairs}
 
 
-## Highest ground along the front edge (t_depth in [0.75, 1.0]) of a gap terrace step so the front wall never dips underground
+## Emit dressed flagstone inter-bay steps + smooth sloped ConvexPolygonShape3D ramp inside FRONT_PAD on the lower bay
+static func _emit_interbay_stair(st_wall: SurfaceTool, st_deck: SurfaceTool, body: StaticBody3D,
+		f_seam: Vector2, u_away: Vector2, u_into_hi: Vector2, in_lo: Vector2,
+		run_m: float, y_foot: float, y_hi: float, top_lo: float) -> void:
+	var n_st := maxi(2, int(ceil((y_hi - y_foot) / RISER_MAX)))
+	var w_in := in_lo * IB_STAIR_W
+	var out_hint := -in_lo
+	var base_y := minf(top_lo, y_foot) - 0.14
+	for s in range(n_st):
+		var t0 := float(s) / float(n_st)
+		var t1 := float(s + 1) / float(n_st)
+		# Step s runs from d1 (farther down) up to d0 (closer to seam), at top height y_s
+		var d_near := lerpf(run_m, 0.0, t1)
+		var d_far := lerpf(run_m, 0.0, t0)
+		var y_s := lerpf(y_foot, y_hi, t1)
+		var y_prev := lerpf(y_foot, y_hi, t0)
+		var p_nf := f_seam + u_away * d_near
+		var p_ff := f_seam + u_away * d_far
+		var p_nb := p_nf + w_in
+		var p_fb := p_ff + w_in
+		var bot_s := minf(base_y, y_prev - 0.18)
+		_emit_prism(st_wall, st_deck, p_nb, p_fb, p_ff, p_nf, p_nb, p_fb, p_ff, p_nf, y_s, bot_s, true, true)
+		# Riser face dressed in flagstone
+		var R0 := Vector3(p_ff.x, y_prev, p_ff.y)
+		var R1 := Vector3(p_fb.x, y_prev, p_fb.y)
+		var R2 := Vector3(p_fb.x, y_s, p_fb.y)
+		var R3 := Vector3(p_ff.x, y_s, p_ff.y)
+		_quad(st_deck, R0, R1, R2, R3, Vector3(u_away.x, 0.0, u_away.y))
+		# Outer rim nosing
+		_quad(st_wall, Vector3(p_nf.x, bot_s, p_nf.y), Vector3(p_ff.x, bot_s, p_ff.y), R3, Vector3(p_nf.x, y_s, p_nf.y),
+			Vector3(out_hint.x, 0.0, out_hint.y))
+
+	# Smooth 10-vertex sloped ramp collider: reaches full y_hi right at f_seam AND extends a flat 0.22 m lip into hi_idx (zero vertical step lip!)
+	var c_foot_f := f_seam + u_away * run_m
+	var c_foot_b := c_foot_f + w_in
+	var c_seam_f := f_seam
+	var c_seam_b := c_seam_f + w_in
+	var c_lip_f := f_seam + u_into_hi * 0.22
+	var c_lip_b := c_lip_f + w_in
+	var yf_c := y_foot - 0.06
+	var bot_f := yf_c - 0.38
+	var bot_h := y_hi - 0.38
+	var pts := PackedVector3Array([
+		Vector3(c_lip_b.x, y_hi, c_lip_b.y),
+		Vector3(c_lip_f.x, y_hi, c_lip_f.y),
+		Vector3(c_seam_b.x, y_hi, c_seam_b.y),
+		Vector3(c_seam_f.x, y_hi, c_seam_f.y),
+		Vector3(c_foot_f.x, yf_c, c_foot_f.y),
+		Vector3(c_foot_b.x, yf_c, c_foot_b.y),
+		Vector3(c_lip_b.x, bot_h, c_lip_b.y),
+		Vector3(c_lip_f.x, bot_h, c_lip_f.y),
+		Vector3(c_foot_f.x, bot_f, c_foot_f.y),
+		Vector3(c_foot_b.x, bot_f, c_foot_b.y),
+	])
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = pts
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	body.add_child(cs)
+
+
+## Ensure ground-to-deck walkability for a terrace run: place a wall-hugging stone stair on its best elevated bay (and a second
+## stair on the opposite half of long >= 5-house runs), or record its verified at-grade front entry if the run sits near grade.
+static func _ensure_run_access(tid: String, bays: Array, F_pts: Array[Vector2], nf: Array[Vector2], tops: PackedFloat32Array,
+		left_used: PackedFloat32Array, right_used: PackedFloat32Array, h: Callable, st_wall: SurfaceTool, st_deck: SurfaceTool,
+		body: StaticBody3D, guard: Dictionary, walk_meta: Dictionary) -> int:
+	var nb := bays.size()
+	var best_stair: Dictionary = {}
+	var best_grade: Dictionary = {}
+
+	for i in range(nb):
+		if not bool((bays[i] as Dictionary)["is_house"]):
+			continue
+		var cand_s := _plan_wall_stair(F_pts[i], F_pts[i + 1], nf[i], tops[i], left_used[i], right_used[i], i == 0, i == nb - 1, h, guard)
+		if not cand_s.is_empty():
+			if best_stair.is_empty() or float(cand_s["score"]) < float(best_stair["score"]):
+				cand_s["bay_i"] = i
+				best_stair = cand_s
+		var cand_g := _plan_grade_entry(F_pts[i], F_pts[i + 1], nf[i], tops[i], left_used[i], right_used[i], h, guard)
+		if not cand_g.is_empty():
+			if best_grade.is_empty() or float(cand_g["err"]) < float(best_grade["err"]):
+				best_grade = cand_g
+
+	var built := 0
+	if not best_stair.is_empty():
+		_emit_wall_stair(st_wall, st_deck, body, h, best_stair)
+		(walk_meta["access_routes"] as Array).append({
+			"id": "run " + tid,
+			"kind": "stair",
+			"top_y": float(best_stair["top"]),
+			"waypoints": best_stair["waypoints"],
+		})
+		built += 1
+		# On long terrace runs (nb >= 6 bays), add a second access stair on the far half if elevated there too
+		if nb >= 6:
+			var first_i := int(best_stair["bay_i"])
+			var second_stair: Dictionary = {}
+			for j in range(nb):
+				if (not bool((bays[j] as Dictionary)["is_house"])) or abs(j - first_i) < 3:
+					continue
+				var c2 := _plan_wall_stair(F_pts[j], F_pts[j + 1], nf[j], tops[j], left_used[j], right_used[j], j == 0, j == nb - 1, h, guard)
+				if not c2.is_empty() and (second_stair.is_empty() or float(c2["score"]) < float(second_stair["score"])):
+					second_stair = c2
+			if not second_stair.is_empty():
+				_emit_wall_stair(st_wall, st_deck, body, h, second_stair)
+				built += 1
+		return built
+
+	if not best_grade.is_empty():
+		(walk_meta["access_routes"] as Array).append({
+			"id": "run " + tid,
+			"kind": "grade",
+			"top_y": float(best_grade["top"]),
+			"waypoints": best_grade["waypoints"],
+		})
+	return 0
+
+
+static func _ensure_bay_access(label: String, f_left: Vector2, f_right: Vector2, out_n: Vector2, top: float,
+		l_used: float, r_used: float, allow_left_ext: bool, allow_right_ext: bool, prefer_stair: bool,
+		h: Callable, st_wall: SurfaceTool, st_deck: SurfaceTool, body: StaticBody3D,
+		guard: Dictionary, walk_meta: Dictionary) -> int:
+	var cand_g := _plan_grade_entry(f_left, f_right, out_n, top, l_used, r_used, h, guard)
+	var cand_s := _plan_wall_stair(f_left, f_right, out_n, top, l_used, r_used, allow_left_ext, allow_right_ext, h, guard)
+	if (not prefer_stair) and (not cand_g.is_empty()):
+		(walk_meta["access_routes"] as Array).append({
+			"id": label,
+			"kind": "grade",
+			"top_y": float(cand_g["top"]),
+			"waypoints": cand_g["waypoints"],
+		})
+		return 0
+	if not cand_s.is_empty():
+		_emit_wall_stair(st_wall, st_deck, body, h, cand_s)
+		(walk_meta["access_routes"] as Array).append({
+			"id": label,
+			"kind": "stair",
+			"top_y": float(cand_s["top"]),
+			"waypoints": cand_s["waypoints"],
+		})
+		return 1
+	if not cand_g.is_empty():
+		(walk_meta["access_routes"] as Array).append({
+			"id": label,
+			"kind": "grade",
+			"top_y": float(cand_g["top"]),
+			"waypoints": cand_g["waypoints"],
+		})
+	return 0
+
+
+static func _plan_grade_entry(f_left: Vector2, f_right: Vector2, out_n: Vector2, top: float,
+		l_used: float, r_used: float, h: Callable, guard: Dictionary) -> Dictionary:
+	var seg := f_right - f_left
+	var seg_len := seg.length()
+	if seg_len < 1.2:
+		return {}
+	var u_hat := seg / seg_len
+	var in_n := -out_n
+	var s_min := minf(seg_len * 0.45, l_used + 0.55)
+	var s_max := maxf(s_min + 0.2, seg_len - r_used - 0.55)
+	var best := {}
+	for frac: float in [0.5, 0.2, 0.8]:
+		var s := lerpf(s_min, s_max, frac)
+		var f_pt := f_left + u_hat * s
+		var p_out := f_pt + out_n * 0.95
+		var p_in := f_pt + in_n * WALK_IN
+		if _hits_building(guard, p_out, 0.48) or _hits_building(guard, p_in, 0.48):
+			continue
+		var g_out := float(h.call(p_out.x, p_out.y))
+		var g_in := float(h.call(p_in.x, p_in.y))
+		var surf_in := maxf(top, g_in)
+		var err := absf(surf_in - g_out)
+		if err <= GRADE_TOL:
+			if best.is_empty() or err < float(best["err"]):
+				best = {
+					"err": err,
+					"top": surf_in,
+					"waypoints": [
+						Vector3(p_out.x, g_out, p_out.y),
+						Vector3(p_in.x, surf_in, p_in.y),
+					],
+				}
+	return best
+
+
+## Plan a battered-wall-hugging stone flight parallel to f_left..f_right that touches down cleanly onto ground clear of buildings/ways
+static func _plan_wall_stair(f_left: Vector2, f_right: Vector2, out_n: Vector2, top: float,
+		l_used: float, r_used: float, allow_left_ext: bool, allow_right_ext: bool,
+		h: Callable, guard: Dictionary) -> Dictionary:
+	var seg := f_right - f_left
+	var seg_len := seg.length()
+	if seg_len < 2.2:
+		return {}
+	var u_hat := seg / seg_len
+	var in_n := -out_n
+	var best := {}
+
+	for dir_s: float in [1.0, -1.0]:
+		# Landing sits on the flat unobstructed portion of the bay
+		var s_land_end := (seg_len - maxf(0.30, r_used + 0.25)) if dir_s > 0.0 else maxf(0.30, l_used + 0.25)
+		var s_land_start := s_land_end - dir_s * LAND_LEN
+		if s_land_start < l_used + 0.15 or s_land_start > seg_len - r_used - 0.15:
+			continue
+		var s_land_mid := (s_land_start + s_land_end) * 0.5
+		var f_land_mid := f_left + u_hat * s_land_mid
+		var p_deck := f_land_mid + in_n * WALK_IN
+		if _hits_building(guard, p_deck, 0.45):
+			continue
+
+		var max_overhang_foot := (5.5 if allow_left_ext else 0.45) if dir_s > 0.0 else (5.5 if allow_right_ext else 0.45)
+		var max_run := (s_land_start + max_overhang_foot) if dir_s > 0.0 else ((seg_len - s_land_start) + max_overhang_foot)
+		if max_run < 1.2:
+			continue
+
+		var run_m := 1.2
+		while run_m <= max_run + 0.001:
+			var s_foot := s_land_start - dir_s * run_m
+			var f_foot_base := f_left + u_hat * s_foot
+			var g_probe := float(h.call((f_foot_base + out_n * 0.85).x, (f_foot_base + out_n * 0.85).y))
+			var b_foot := BATTER * clampf(top - g_probe, 0.0, 14.0)
+			var p_foot := f_foot_base + out_n * (b_foot + EXT_STAIR_W * 0.5)
+			var p_land := f_land_mid + out_n * (EXT_STAIR_W * 0.5)
+			var p_entry := p_foot - u_hat * (dir_s * 0.90)
+			var g_foot := float(h.call(p_foot.x, p_foot.y))
+			var g_entry := float(h.call(p_entry.x, p_entry.y))
+			var rise := top - g_foot
+			if rise >= 0.34:
+				var grade := rise / run_m
+				if grade >= 0.46 and grade <= 0.88 and g_entry <= g_foot + 0.52:
+					var clear := not _hits_building(guard, p_entry, 0.50)
+					var min_wc := _min_way_dist(guard, p_entry)
+					if clear:
+						for kt in range(5):
+							var qp := p_foot.lerp(p_land, float(kt) / 4.0)
+							if _hits_building(guard, qp, 0.50):
+								clear = false
+								break
+							min_wc = minf(min_wc, _min_way_dist(guard, qp))
+					if clear and min_wc >= 1.25:
+						# Prefer ~0.74 grade, minimal overhang past bay ends, and generous way clearance
+						var over_pen := maxf(0.0, -s_foot) + maxf(0.0, s_foot - seg_len)
+						var way_pen := maxf(0.0, 2.8 - min_wc) * 2.5
+						var score := absf(grade - STAIR_GRADE) * 4.0 + over_pen * 0.35 + way_pen
+						if best.is_empty() or score < float(best["score"]):
+							best = {
+								"score": score,
+								"f_left": f_left,
+								"u_hat": u_hat,
+								"out_n": out_n,
+								"top": top,
+								"dir_s": dir_s,
+								"s_land_start": s_land_start,
+								"s_land_end": s_land_end,
+								"s_foot": s_foot,
+								"run_m": run_m,
+								"g_foot": g_foot,
+								"b_foot": b_foot,
+								"waypoints": [
+									Vector3(p_entry.x, g_entry, p_entry.y),
+									Vector3(p_foot.x, g_foot + 0.03, p_foot.y),
+									Vector3(p_land.x, top, p_land.y),
+									Vector3(p_deck.x, top, p_deck.y),
+								],
+							}
+						if grade <= STAIR_GRADE:
+							break
+			run_m += 0.40
+	return best
+
+
+## Emit the stone landing buttress, battered masonry spandrel, dressed flagstone steps, and sloped ramp + landing colliders
+static func _emit_wall_stair(st_wall: SurfaceTool, st_deck: SurfaceTool, body: StaticBody3D, h: Callable, S: Dictionary) -> void:
+	var f_left: Vector2 = S["f_left"]
+	var u_hat: Vector2 = S["u_hat"]
+	var out_n: Vector2 = S["out_n"]
+	var top := float(S["top"])
+	var dir_s := float(S["dir_s"])
+	var s_ls := float(S["s_land_start"])
+	var s_le := float(S["s_land_end"])
+	var s_foot := float(S["s_foot"])
+	var run_m := float(S["run_m"])
+	var g_foot := float(S["g_foot"])
+	var b_foot := float(S["b_foot"])
+
+	# 1. Top landing masonry block (tucked 0.08 m into main wall so there is zero seam)
+	var sa := minf(s_ls, s_le)
+	var sb := maxf(s_ls, s_le)
+	var l_bl := f_left + u_hat * sa - out_n * 0.08
+	var l_br := f_left + u_hat * sb - out_n * 0.08
+	var l_fr := f_left + u_hat * sb + out_n * EXT_STAIR_W
+	var l_fl := f_left + u_hat * sa + out_n * EXT_STAIR_W
+	var g_land := _ground_min_quad(h, l_bl, l_br, l_fr, l_fl)
+	var bot_land := minf(g_land, g_foot) - SINK
+	var b_off_l := out_n * (BATTER * 0.65 * maxf(0.0, top - bot_land))
+	_emit_prism(st_wall, st_deck, l_bl, l_br, l_fr, l_fl, l_bl, l_br, l_fr + b_off_l, l_fl + b_off_l, top, bot_land, false, true)
+	_add_convex_collider(body, l_bl, l_br, l_fr, l_fl, l_bl, l_br, l_fr + b_off_l, l_fl + b_off_l, top, bot_land)
+	_emit_coping_edge(st_deck, l_fl, l_fr, top, out_n)
+	if dir_s > 0.0:
+		_emit_coping_edge(st_deck, l_fr, l_br, top, u_hat)
+	else:
+		_emit_coping_edge(st_deck, l_bl, l_fl, top, -u_hat)
+
+	# 2. Stepped masonry spandrel + dressed flagstone treads from s_foot (y_foot) up to s_ls (top)
+	var y_foot := g_foot + 0.03
+	var rise := maxf(0.25, top - y_foot)
+	var n_st := maxi(2, int(ceil(rise / RISER_MAX)))
+	for k in range(n_st):
+		var t0 := float(k) / float(n_st)
+		var t1 := float(k + 1) / float(n_st)
+		var s0 := lerpf(s_foot, s_ls, t0)
+		var s1 := lerpf(s_foot, s_ls, t1)
+		var sa_k := minf(s0, s1)
+		var sb_k := maxf(s0, s1)
+		var bat_k := lerpf(b_foot, 0.0, (t0 + t1) * 0.5)
+		var q_bl := f_left + u_hat * sa_k - out_n * 0.06
+		var q_br := f_left + u_hat * sb_k - out_n * 0.06
+		var q_fr := f_left + u_hat * sb_k + out_n * (bat_k + EXT_STAIR_W)
+		var q_fl := f_left + u_hat * sa_k + out_n * (bat_k + EXT_STAIR_W)
+		var y_s := lerpf(y_foot, top, t1)
+		var gk := _ground_min_quad(h, q_bl, q_br, q_fr, q_fl)
+		var bot_k := minf(gk, y_s - 0.25) - SINK
+		var bo := out_n * (BATTER * 0.5 * maxf(0.0, y_s - bot_k))
+		_emit_prism(st_wall, st_deck, q_bl, q_br, q_fr, q_fl, q_bl, q_br, q_fr + bo, q_fl + bo, y_s, bot_k, false, true)
+
+	# 3. Continuous 10-vertex sloped ramp collider: reaches full `top` right at s_ls AND extends a flat 0.20 m lip onto landing
+	var c_foot_in := f_left + u_hat * s_foot - out_n * 0.04
+	var c_foot_out := f_left + u_hat * s_foot + out_n * (b_foot + EXT_STAIR_W)
+	var c_seam_in := f_left + u_hat * s_ls - out_n * 0.04
+	var c_seam_out := f_left + u_hat * s_ls + out_n * EXT_STAIR_W
+	var s_head_c := s_ls + dir_s * 0.20
+	var c_head_in := f_left + u_hat * s_head_c - out_n * 0.04
+	var c_head_out := f_left + u_hat * s_head_c + out_n * EXT_STAIR_W
+	var yf_c := g_foot - 0.05
+	var pts := PackedVector3Array([
+		Vector3(c_head_in.x, top, c_head_in.y),
+		Vector3(c_head_out.x, top, c_head_out.y),
+		Vector3(c_seam_in.x, top, c_seam_in.y),
+		Vector3(c_seam_out.x, top, c_seam_out.y),
+		Vector3(c_foot_out.x, yf_c, c_foot_out.y),
+		Vector3(c_foot_in.x, yf_c, c_foot_in.y),
+		Vector3(c_head_in.x, top - 0.45, c_head_in.y),
+		Vector3(c_head_out.x, top - 0.45, c_head_out.y),
+		Vector3(c_foot_out.x, yf_c - 0.45, c_foot_out.y),
+		Vector3(c_foot_in.x, yf_c - 0.45, c_foot_in.y),
+	])
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = pts
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	body.add_child(cs)
+
+
+## Highest ground along the front edge (t_depth in [0.78, 1.0]) of a gap terrace step so the front wall never dips underground
 static func _ground_max_front(h: Callable, bl: Vector2, br: Vector2, fr: Vector2, fl: Vector2) -> float:
 	var hi := -INF
 	for i in range(SAMPLES + 1):

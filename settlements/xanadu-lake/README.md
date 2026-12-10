@@ -118,10 +118,14 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
   `layout.terrace {gap, lat, ry, works}` (`xlTerraceLots`): regular houses (and inline works when `works` is set) side by side along
   their contour row or stair form an ordered chain on their canonical downhill yaw (`pry`, `tord`, `pw`, `pdu` in the export), drawn in
   Godot (`godot/xsphere/xs_lake_plinths.gd`) as one continuous battered lake-stone retaining wall per row with mitered joints, broad
-  stepped terrace plots across climbing row gaps, projecting flagstone coping and a paved terrace ledge (`FRONT_PAD`). Weaver takes
-  `{gap:36,lat:7.5,ry:.52,works:true}` (69 of 83 regular houses in 25 runs), with `marginQ:{dyes:.8}`, `worksNear:true`, `benchE:105`
-  and `cut.works:true` so every canyon block is filled, all ten loom houses stand inside populated blocks, and the east spur keeps its
-  natural relief free of empty bench cuts and orphan tracks.
+  stepped terrace plots across climbing row gaps, projecting flagstone coping, a paved terrace ledge (`FRONT_PAD`, trimmed automatically
+  where lower-row houses stand close), dressed flagstone inter-bay steps along the front walkway, and battered-wall-hugging stone access
+  flights down to the street or hillside (also on solo regular houses, works and civic terraces). Weaver takes
+  `{gap:36,lat:7.5,ry:.52,works:true}` (69 of 83 regular houses + 2 inline shore works in 26 runs), with `marginQ:{dyes:.8}`,
+  `worksNear:true`, `benchE:105` and `cut.works:true` so every canyon block is filled, all ten loom houses stand inside populated blocks,
+  and the east spur keeps its natural relief free of empty bench cuts and orphan tracks. Physical walk audit:
+  `godot/tests/xs_lake_weaver_walk_test.gd` drives `esper.gd` `CharacterBody3D` walkers across all 19 ways (both directions), landmark
+  routes, all 56 elevated terrace access climbs, and all 26 along-row terrace walkways (both directions) with `>= 2.2 m` headroom.
 - **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
   `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
   in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
