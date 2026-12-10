@@ -373,9 +373,9 @@
     "kits/highlands/PORT.md": "5bdc355d071b6d54e72f2d1ba48f1bec25a4ffac1d23c416dc5844f6426875f2",
     "kits/highlands/build.py": "923b05701645f0eff2839006b46db3ff6acd467066cfdf3008172944adbd76b2",
     "kits/highlands/extra/88p-hl-fr-mod-record.js": "231f3d0c46c225cd420aa000669fb0885dc4f7b9effd05198f408e91c35bafc4",
-    "kits/highlands/extra/88q-hl-fr-mod-plan.js": "7c4078058c3b9404cdba1927e4f018c3d07592c3f33f07c0592afe316790c279",
+    "kits/highlands/extra/88q-hl-fr-mod-plan.js": "66d1f37a40bf45657c566a0d185db612ce3e44e2dad1d517bd9d70b317afb9e0",
     "kits/highlands/extra/88r-hl-fr-mod-houses.js": "7156446c336c1141f34bddd7c909ab580f0f406d51dd1f7d759cff0657df69ed",
-    "kits/highlands/extra/88s-hl-fr-civic.js": "d0d7da5d6991011aec124deb13372a595d5be54f3270b0b3a7343d8851ecdcc8",
+    "kits/highlands/extra/88s-hl-fr-civic.js": "c9bfb6bfe6c77f3f98bbf5dad8f5675c652375a4c31873f8a1f88aa0c753a3a0",
     "kits/highlands/src/70-hl-tex.js": "0e7c981c45a7dc94d8618eb0eb9600f71a7431304df80b74b32b325baaef69bc",
     "kits/highlands/src/71-hl-mat.js": "dbfdcacc58ea29d937b043aa79d26b22afd23b74a0f0e4e761b94b2f96d39d51",
     "kits/highlands/src/71b-hl-motif.js": "7287a124101558c43cd2a3b53373574a40e3dfb7648b57ffabf195c1d5f04a80",
@@ -408,7 +408,7 @@
     "kits/highlands/src/89-hl-trades.js": "a885435763b0fef7846f8b8f5b99ea9d06e3d4f06c2101e004d25f1ac2357b6c",
     "kits/highlands/src/89y-hl-furnish.js": "1346a9bb74387b7c779fce2507af1637816c656f7b6ffabc713d8b990a4b4c1c",
     "kits/highlands/src/94-hl-anim.js": "9dba190b0970042aaecc4522337b76850b59322f59bfb866a90dfc857a9cb3a8",
-    "kits/highlands/targets/frontier/88y-hlfr-matlib.js": "d09e54529b9e9a456db099a3863bed549a84cbc800918999a76553c7dd684505",
+    "kits/highlands/targets/frontier/88y-hlfr-matlib.js": "3adb36d52a58506bf3f140c97b40b35d74c91fee41a74b8c5e49f903263af632",
     "kits/highlands/targets/frontier/89z-rows.js": "1e24c394e6ea09045629a2f78bef62714529c6d06d2ffa7858bbad7fe126fd9d",
     "kits/highlands/targets/frontier/91t-hlfr-tags.js": "a1cc7ca02f6a2bc6198102bbf8954a0e3a6913ea4dad3b589e0a7169697b2d02",
     "kits/highlands/targets/frontier/94f-hlfr-furnish.js": "b9273d33721d0e17cb2a00132942922029b22ef599ea6a18fbc175828b997174",
@@ -585,11 +585,11 @@
     "kits/iziz-vernacular/src/95-vsheet-doors.js": "98b80832fa2390e2bcb9e53e924fc476afa8e7790ee89a0f4385e52775660fb2",
     "kits/iziz-vernacular/src/99-vsheet-start.js": "a407551d4ed4030bfd0bfb3e92f087008b480c0eecd35725dcf0b084f6c6fe92",
     "kits/iziz-vernacular/src/99-vsheet-tail.html": "893cb35f3016a3523c33b676c4dfbe5686c4b99a1e7128d78e2e3fa271cd4829",
-    "kits/north-basin/src/40-nb-hulk-record.js": "007b44f326190472f0e819da2bf98c4f7c71d02f2fdf8786b303a48b640414ad",
+    "kits/north-basin/src/40-nb-hulk-record.js": "7bece94cac5a473ebb4daaeed529003f2dacec8adf5dcaca6921d72669bddb21",
     "kits/north-basin/tex/adobe.albedo.webp": "405b1fc1385b965404cc191a84533781dcc4e809f8517702d2037fe6ac2e4bda",
     "kits/north-basin/tex/adobe.normal.webp": "67a98efe4cfe474d1b0aff6ac880f641027da87842175d561769b44155fbb8b5",
     "kits/north-basin/tex/adobe.rough.webp": "d3a836f6baacb2105f40f783b9e64335871abaf6de0ab5a544bc9672cc8d2799",
-    "kits/north-basin/tex/basalt.albedo.webp": "bfebb845ee3a17e1accc7200f6e86f312236e17fef34314f5fb0c33359e7b3aa",
+    "kits/north-basin/tex/basalt.albedo.webp": "b1ec9f6cf578e39b96eb70f34a1ed75b4fce862ec41b23996026c70b65831ecd",
     "kits/north-basin/tex/basalt.normal.webp": "28faceb2cc3153bea0ce6bbe8b45d985e2c8b8d220f19258e94fde1462cf5600",
     "kits/north-basin/tex/basalt.rough.webp": "453831af1be634d68226b714100ef8bebe36e65a8c5e25fba1906a182a210139",
     "kits/north-basin/tex/brick.albedo.webp": "c8040e2541e4957d18e9bfae50b107169f774ce52c7620dab41273ab881ef4dd",
@@ -604,7 +604,7 @@
     "kits/north-basin/tex/felt.albedo.webp": "38ffb76d3a9f122a5267ac037449fd90d804f9ddeb2312c925ffb2c5ccabc39f",
     "kits/north-basin/tex/felt.normal.webp": "b8370781a082b2536679b0b2fab5b5f65b43108c8f062531fbe4beb874ca7232",
     "kits/north-basin/tex/felt.rough.webp": "d3f4625b20929ddd1fbf4f183ca01f677ce1bece6038346283a9c5b636738d5c",
-    "kits/north-basin/tex/pack.json": "0a472c5393dbb1614cfbb477430d37d145940f9052d45a158a4c808c26178a27",
+    "kits/north-basin/tex/pack.json": "a03c544c82534de0888adc863aa5f89f971d3ba577b58588fd0e05ec382edfaa",
     "kits/north-basin/tex/plaster.albedo.webp": "c5ba0d9dd5fc1f2ec35dba6013ea4b4e9401945a4cf6eeb20eb8f1fca8191fd2",
     "kits/north-basin/tex/plaster.normal.webp": "1afd98c221052ddfe60823af627d3af840e8e5ea851a8bd78bd5dbd6944d487c",
     "kits/north-basin/tex/plaster.rough.webp": "8e583dda5e9052d4736fa9a1bf85296fbd9c772286acedb53f46db3d886999a8",
@@ -629,9 +629,9 @@
     "kits/north-basin/tex/turf.albedo.webp": "de83abf24629a6795813537d1773b7e81556b4c89d53fb78ab84d568b7d8e908",
     "kits/north-basin/tex/turf.normal.webp": "c1c79a1118a4e7417a5a91bebac2e6a5e7cec64bbc6047ad1cb8ae68d1f8b8ee",
     "kits/north-basin/tex/turf.rough.webp": "14de1ad260cd701fabe0997469ea95ecb0e9a2d6d7a1dd0ed9231e4a18006fd7",
-    "kits/north-basin/tex/wattle.albedo.webp": "d2281a4ba0f7fc76552639db2999bb85e73333ca3c45fc4888cf8aae7ad020e1",
-    "kits/north-basin/tex/wattle.normal.webp": "ed51f22446006a8efff61b0edbf89011c7818173e704e40b7322bf41c8f5ad14",
-    "kits/north-basin/tex/wattle.rough.webp": "5487f864e8fcc1d84fd1242c6aa8e58cdf5dced13021ab350f255489bca04158",
+    "kits/north-basin/tex/wattle.albedo.webp": "68fa8501719a59d029b7ab192f900edc6fd68542b1cd22dd7ea532a1372ce503",
+    "kits/north-basin/tex/wattle.normal.webp": "10538c0561a575ac090eeb9b12658116d7f9a698f4ef2c179e456da435b1f95f",
+    "kits/north-basin/tex/wattle.rough.webp": "ea50bf5ea3ca40ab2eb1a57cb1e27829d0db98611b67b9072dc72fd762256331",
     "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
@@ -648,20 +648,20 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/highlands/build-manifest-frontier.json": "e5f86156aa8a7a541dcec2ce93cf86ab1b8c7f781de92214658b5477babac406",
+    "kits/highlands/build-manifest-frontier.json": "0dfc5cbe88e362c7a4b8d7e28a0e802606fe85afa5eb18529670275b6ddf8a27",
     "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands-frontier.html": "f3e1f5dfbafd408d180649bd3115f539bced0f9ac4c10096516c2c771613ace7",
+    "kits/highlands/dist/highlands-frontier.html": "e5e9c4bcccad86724d9c8bb0e6baa7cb166614d72309a01d8cbeec47205a4db9",
     "kits/highlands/dist/highlands-frontier.tex.highlands-2.js": "833e03be1faf965477571cbc47372a935f8a080b7753d98fcb754873c5a6b93e",
     "kits/highlands/dist/highlands-frontier.tex.highlands.js": "f945784e53c9310b24392d82ee00ae14b69af8ec7a87d57d291b69c713bd216e",
-    "kits/highlands/dist/highlands-frontier.tex.northbasin.js": "07bcfc101c517fb24b21e0c514f1959cfe5ff76654b3d17e18cf8fd5c128d76e"
+    "kits/highlands/dist/highlands-frontier.tex.northbasin.js": "306c2c811475abd26e5126ffffd8e5dec51cd3ad70203fc8e350388fc4cfab39"
    },
    "outputs_raw": {
-    "kits/highlands/build-manifest-frontier.json": "e5f86156aa8a7a541dcec2ce93cf86ab1b8c7f781de92214658b5477babac406",
+    "kits/highlands/build-manifest-frontier.json": "0dfc5cbe88e362c7a4b8d7e28a0e802606fe85afa5eb18529670275b6ddf8a27",
     "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands-frontier.html": "f3e1f5dfbafd408d180649bd3115f539bced0f9ac4c10096516c2c771613ace7",
+    "kits/highlands/dist/highlands-frontier.html": "e5e9c4bcccad86724d9c8bb0e6baa7cb166614d72309a01d8cbeec47205a4db9",
     "kits/highlands/dist/highlands-frontier.tex.highlands-2.js": "833e03be1faf965477571cbc47372a935f8a080b7753d98fcb754873c5a6b93e",
     "kits/highlands/dist/highlands-frontier.tex.highlands.js": "f945784e53c9310b24392d82ee00ae14b69af8ec7a87d57d291b69c713bd216e",
-    "kits/highlands/dist/highlands-frontier.tex.northbasin.js": "07bcfc101c517fb24b21e0c514f1959cfe5ff76654b3d17e18cf8fd5c128d76e"
+    "kits/highlands/dist/highlands-frontier.tex.northbasin.js": "306c2c811475abd26e5126ffffd8e5dec51cd3ad70203fc8e350388fc4cfab39"
    }
   },
   "build.py --halls": {

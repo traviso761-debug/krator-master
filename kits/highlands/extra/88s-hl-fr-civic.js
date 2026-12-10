@@ -70,7 +70,7 @@ const HLFRCIVIC=(function(){
    out.push(P.box('basalt',0,0,0,1.4,.5,1.4,0,{c:'#8a857c'}),P.box('hl:woodV',0,.5,0,.3,1.6,.3,0),P.box('hl:wood',0,2.1,0,.8,.8,.6,0,{c:'#7a5a3a'}),
     P.hip('hl:shingle',0,2.9,0,1.2,.7,1.0,0),P.box('orange',0,2.25,.31,.4,.5,.02,0,{c:'#c89a40'}));
    for(let i=0;i<10;i++){const a=i*2*PI/10,x=7.4*Math.sin(a),z=7.4*Math.cos(a);   /* the poplars round the grove */
-    out.push(P.cyl('poplar',x,0,z,.3,2.4,0),P.cyl('turf',x,2.4,z,1.1,4.2+1.2*u(s,'pop'+i),0,{c:'#5a6a2c'}));}
+    out.push(P.cyl('poplar',x,0,z,.3,2.4,0),P.cyl('reed',x,2.4,z,1.1,4.2+1.2*u(s,'pop'+i),0,{c:'#c8f070'}));}
    out.push(P.cyl('rammed',0,0,0,10.4,.04,0,{c:'#8a7a60'}));
   },
   mill(C,L,out){

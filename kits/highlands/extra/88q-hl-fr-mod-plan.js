@@ -246,7 +246,7 @@ const HLFRPLAN=(function(){
   for(const [s0,s1] of segs){const mid=(s0+s1)/2,len=s1-s0,x=a.x+(b.x-a.x)*mid/L,z=a.z+(b.z-a.z)*mid/L;fence(H,p,{x,z,ry,len},out);}
  }
  function fence(H,p,e,out){
-  if(p==='y_wattle'){out.push(P.box('reed',e.x,0,e.z,e.len,1.1,.12,e.ry,{c:'#9a8058'}));const n=Math.max(1,Math.round(e.len/1.5));
+  if(p==='y_wattle'){out.push(P.box('wattle',e.x,0,e.z,e.len,1.1,.12,e.ry));   /* kits/north-basin's wattle: a solid woven cane panel (fibre.cane, 3a13957fd) */const n=Math.max(1,Math.round(e.len/1.5));
    for(let i=0;i<=n;i++)out.push(P.box('poplar',...pt(e,-e.len/2+i*e.len/n,0),.1,1.3,.1,e.ry));}
   else if(p==='y_rail'){const n=Math.max(1,Math.round(e.len/2.4));for(let i=0;i<=n;i++)out.push(P.box('poplar',...pt(e,-e.len/2+i*e.len/n,0),.14,1.3,.14,e.ry));
    for(const y of[.5,1.05])out.push(P.box('poplar',...pt(e,0,0,y),e.len,.1,.08,e.ry));}

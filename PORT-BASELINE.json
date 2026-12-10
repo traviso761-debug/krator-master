@@ -229,16 +229,16 @@
    "sha256": "c852151a615267bfff41d7a0a6e74c27180d250f1872068c728a4ee12d90b308"
   },
   "biomes/dambasins/dist/east.html": {
-   "bytes": 1671559,
-   "sha256": "c300f30cc6c81958b4c304cfb0e7fffbb8c0da80beb7f55d7dca05f03bfc6486"
+   "bytes": 1671862,
+   "sha256": "4f64d33da0e97546b6ce38ffe26f282ce0ee3517e3e156ebdbc2c7abdaae8303"
   },
   "biomes/dambasins/dist/graveyard.html": {
-   "bytes": 1614360,
-   "sha256": "8a147066c0651adb11603ecf0b1be62f5ac88643555f178224efc858f5daa62c"
+   "bytes": 1614663,
+   "sha256": "e9dd35fca609a431485ddfac65bdc9adb96f9de450e22803fbae4bd93c2bd522"
   },
   "biomes/dambasins/dist/port.html": {
-   "bytes": 1210527,
-   "sha256": "3c023e7e66a7f26cab607f312df41b9cb8b06b9de6ad2c029b8ad871f1833341"
+   "bytes": 1210830,
+   "sha256": "520dd9f5d3c4012d0fbd27d0db388f3225c5cc416e11b666acd3e6bb77675d75"
   },
   "biomes/doubledelta/dist/doubledelta-bitumen.html": {
    "bytes": 5128853,
@@ -945,8 +945,8 @@
    "sha256": "1ec913001127fd1747e9bafb3dc95b4745fe3d5abb1ae95b4d30d062bdadef7c"
   },
   "biomes/scablands/dist/highline.html": {
-   "bytes": 7270635,
-   "sha256": "8e09909154a6c47655cfd972a4a3c020841af8b2549f2001a1a7b680745fdd17"
+   "bytes": 7270938,
+   "sha256": "0c7a600a8ad73e27d9502f9567dd2f3d80241df448c728af1824e3d8dcc3d3ad"
   },
   "biomes/sedesert/dist/sedesert-bowl.html": {
    "bytes": 6440023,
@@ -1644,6 +1644,10 @@
    "bytes": 1225856,
    "sha256": "0cc466e35481e3fc3ab6787a5b2bc063dc3527868c1a5a12e255cc7567e22732"
   },
+  "kits/dilihan/dist/dilihan-frontier.html": {
+   "bytes": 2045109,
+   "sha256": "1a40ec5cdbbbf5031226a28d2a606825979b602824550cb45672be71844449a9"
+  },
   "kits/dilihan/dist/dilihan-halls.html": {
    "bytes": 2140679,
    "sha256": "e48c8595a071da438b74904b9ed7de1ad96877d2b62d0966fe9d8cd4ed6755fa"
@@ -1697,8 +1701,8 @@
    "sha256": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68"
   },
   "kits/highlands/dist/highlands-frontier.html": {
-   "bytes": 2470786,
-   "sha256": "f3e1f5dfbafd408d180649bd3115f539bced0f9ac4c10096516c2c771613ace7"
+   "bytes": 2472125,
+   "sha256": "e5e9c4bcccad86724d9c8bb0e6baa7cb166614d72309a01d8cbeec47205a4db9"
   },
   "kits/highlands/dist/highlands-halls.html": {
    "bytes": 2616955,

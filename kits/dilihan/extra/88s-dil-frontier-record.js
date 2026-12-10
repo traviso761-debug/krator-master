@@ -86,7 +86,19 @@ const DLFMOD=(function(){
   gypsumBand:   {slot:'dress',wealth:MR,tris:40,name:'a white gypsum string course'},
   sunDisc:      {slot:'dress',wealth:ALL,tris:40,name:"Jimjam's sun on the door head"},
   patch:        {slot:'dress',wealth:ALL,tris:50,name:'a mismatched repair'},
-  rustVine:     {slot:'dress',wealth:ALL,needsHulk:true,tris:90,name:"the n semiarid kit's rust vine on the plate"}
+  rustVine:     {slot:'dress',wealth:ALL,needsHulk:true,tris:90,name:"the n semiarid kit's rust vine on the plate"},
+  /* Boatmurder (section 8; D5): the Hull-Breakers' parts (bandit: on BF-01 houses only) and the settlers' */
+  rampCut:      {slot:'door',wealth:ALL,hulk:true,bandit:true,tris:90,name:'a door cut low in a hull, a plate ramp'},
+  gunPort:      {slot:'window',wealth:ALL,hulk:true,bandit:true,tris:50,name:'a gun port cut in the plating, its lid on a chain'},
+  platePalisade:{slot:'yard',wealth:ALL,wall:true,hulk:true,tris:120,name:'tall plate on posts, a fighting palisade'},
+  tollHouse:    {slot:'ann',wealth:ALL,hulk:true,bandit:true,tris:420,name:'a wheelhouse at the gate, a barrier pole: the "harbourmaster"'},
+  still:        {slot:'ann',wealth:ALL,bandit:true,tris:160,name:'a copper still and its coil: the spirits run'},
+  cuttingShed:  {slot:'ann',wealth:ALL,hulk:true,bandit:true,tris:220,name:'a plate-roofed shed where hull scrap is cut for the fence'},
+  boardingNet:  {slot:'dress',wealth:ALL,needsHulk:true,bandit:true,tris:80,name:'a boarding net down a hull side'},
+  ensign:       {slot:'dress',wealth:ALL,bandit:true,tris:30,name:"the Hull-Breakers' ensign over the door"},
+  rankLamps:    {slot:'dress',wealth:ALL,bandit:true,tris:60,name:'rank lamps by the door, a ship rank for the house'},
+  nameBoard:    {slot:'dress',wealth:ALL,needsHulk:true,tris:30,name:"the hull's painted name kept as the house's"},
+  bellPost:     {slot:'dress',wealth:ALL,tris:70,name:"a ship's bell on a post, rung for the assembly"}
  };
 
  /* ---- who lives here, where, and which frames they build */
@@ -140,7 +152,8 @@ const DLFMOD=(function(){
   const bed=o.bed==='east'||o.bed==='west'?o.bed:(u(seed,'bed',1)<.5?'west':'east');
   const windward=['N','E','S','W'].indexOf(o.windward)>=0?o.windward:'W';   /* guess: the steppe's wind from the west */
   const faction=o.faction==='BF-01'?'BF-01':'free';
-  return{occupant,site,nearBed,bed,windward,faction};
+  const breakerShare=o.breakerShare==null?0:Math.max(0,Math.min(1,Math.round(+o.breakerShare*100)/100));
+  return{occupant,site,nearBed,bed,windward,faction,breakerShare};
  }
  function kindOf(seed,wealth,C){
   if(C.nearBed&&ON_BED[C.site]&&u(seed,'hulk',1)<HULK_P[C.site])return'hulkStead';
@@ -151,7 +164,7 @@ const DLFMOD=(function(){
 
  /* ---- the frame: cells on the module */
  const mods=(seed,name,a,b)=>r2(MOD*irng(seed,name,Math.round(a/MOD),Math.round(b/MOD)));
- function cell(id,x,z,sx,sz,h,use,cover,storeys){return{id,x:r2(x),z:r2(z),sx,sz,h,storeys:storeys||1,use,cover};}
+ function cell(id,x,z,sx,sz,h,use,cover,storeys){return{id,x:r2(x),z:r2(z),sx,sz,h,storeys:storeys==null?1:storeys,use,cover};}
  /* a row of cells along x, all one depth, centred on x = x0 + total/2 */
  function row(seed,lens,depth,h,uses,covers,x0,z){const out=[];let x=x0;
   lens.forEach((len,i)=>{out.push(cell('c'+i,x+len/2,z,len,depth,h,uses[i]||'store',covers[i]||'vault'));x=r2(x+len);});return out;}
@@ -175,7 +188,7 @@ const DLFMOD=(function(){
    F.cells=row(seed,lens,S,h,['hearth','sleep','store','sleep'],['dome'].concat(lens.slice(1).map(()=>'vault')),-W/2,-S/2);
    const ns=irng(seed,'ns',1,2),sw=mods(seed,'sw',2.4,3.0);let z=0;
    for(let i=0;i<ns;i++){const sd=mods(seed,'sd'+i,2.4,3.6);if(z+sd>CD)break;
-    F.cells.push(cell('c'+F.cells.length,-W/2+sw/2,z+sd/2,sw,sd,h,i?'store':'sleep','vault'));z=r2(z+sd);}
+    const wc=cell('c'+F.cells.length,-W/2+sw/2,z+sd/2,sw,sd,h,i?'store':'sleep','vault');wc.face='E';F.cells.push(wc);z=r2(z+sd);}
    F.court={x:0,z:r2(CD/2),sx:r2(W),sz:CD};
   }else if(kind==='windTower'){
    const T=mods(seed,'T',2.4,3.0),n=irng(seed,'n',1,3),lens=[T];for(let i=0;i<n;i++)lens.push(mods(seed,'len'+i,2.4,4.2));
@@ -183,11 +196,12 @@ const DLFMOD=(function(){
    F.cells=row(seed,lens,depth,h,uses,['dome'].concat(lens.slice(1).map(()=>'vault')),-total/2,0);
    F.cells[0].sz=T;F.cells[0].z=r2((T-depth)/2);F.tower='c0';
   }else if(kind==='musterTower'){
-   const T=mods(seed,'T',3.0,3.6),st=wealth==='rich'?irng(seed,'st',2,3):2,n=irng(seed,'n',1,3),lens=[T];
+   /* a domed tower at the dome's span (room inside for a ladder, D3), the low cells vaulted at 3.6 */
+   const T=4.2,st=wealth==='rich'?irng(seed,'st',2,3):2,n=irng(seed,'n',1,3),lens=[T];
    for(let i=0;i<n;i++)lens.push(mods(seed,'len'+i,2.4,4.2));
-   const depth=T,total=lens.reduce((a,b)=>a+b,0);
-   F.cells=row(seed,lens,depth,h,['lookout','hearth','sleep','store'],lens.map(()=>'vault'),-total/2,0);
-   F.cells[0].storeys=st;F.storeys=st;F.tower='c0';
+   const depth=3.6,total=lens.reduce((a,b)=>a+b,0);
+   F.cells=row(seed,lens,depth,h,['lookout','hearth','sleep','store'],['dome'].concat(lens.slice(1).map(()=>'vault')),-total/2,0);
+   F.cells[0].sz=T;F.cells[0].z=r2((T-depth)/2);F.cells[0].storeys=st;F.storeys=st;F.tower='c0';
   }else{ /* hulkStead */
    const hk=pickW(seed,'hullKind',[['trawler',4],['tug',2],['barge',2]]),HK=HULLS[hk];
    const srcL=r2(rng(seed,'srcL',HK.L[0],HK.L[1])),maxLen=Math.min(13.8,MOD*Math.floor(.5*srcL/MOD));
@@ -249,8 +263,11 @@ const DLFMOD=(function(){
    slots[c.id+'.wall']=wall;
    if(c.cover==='flat'&&wall==='reed'&&Math.min(c.sx,c.sz)>SPAN.poplar)slots[c.id+'.wall']='mud';
    slots[c.id+'.roof']=roofFor(seed,wealth,c,slots[c.id+'.wall'],S);
-   const isDoor=F.doorCell===c.id;
-   if(!isDoor||c.sx>=3.0)slots[c.id+'.S.'+(isDoor?1:0)]=pickW(KRAND.child(seed,c.id),'win',win);
+   /* every room opens onto the yard or the court (D3: each cell a room with its own door, the frontier's row of vaults);
+      the front door is the door cell's, the others a plank leaf or a curtain; a window beside the door on a long face */
+   const fc=c.face||'S',isDoor=F.doorCell===c.id,len=fc==='E'||fc==='W'?c.sz:c.sx;
+   if(!isDoor)slots[c.id+'.'+fc+'.0']=wealth==='poor'&&u(seed,'inner:'+c.id,1)<.4?'curtain':'poplarLintel';
+   if(len>=3.0)slots[c.id+'.'+fc+'.1']=pickW(KRAND.child(seed,c.id),'win',win);
    if(wealth!=='poor'&&u(seed,'back:'+c.id,1)<.35)slots[c.id+'.N.0']=pickW(KRAND.child(seed,c.id),'winN',win);
   });
   /* the front door */
@@ -301,6 +318,25 @@ const DLFMOD=(function(){
   else if(S.scrap==='window'){const k=Object.keys(slots).find(k=>PARTS[slots[k]]&&PARTS[slots[k]].slot==='window');if(k)slots[k]='porthole';}
   else if(S.scrap==='top'&&hearth)slots[hearth.id+'.top.0']='funnelChimney';
   else if(S.scrap==='yard'&&S.site!=='lake')slots['yard.'+ww+'.0']='plateFence';
+  /* Boatmurder (D5). A Hull-Breaker house: its ensign and rank lamps, the settler's sun disc stripped; a hull's door cut low
+     to a ramp and gun ports in its plating, a boarding net down its side; a palisade to windward near the bed; a still or a
+     cutting shed. A settler's house in a quarter the Breakers are taking (breakerShare): a barred door and a plate shutter
+     against the neighbours, about as often as the share. A settler's hulk keeps the hull's painted name. */
+  if(S.faction==='BF-01'){
+   slots['dress.1']=slots['dress.1']==='sunDisc'?'patch':slots['dress.1'];
+   slots['dress.4']='ensign';slots['dress.5']='rankLamps';
+   if(F.hull){if(slots['hull.S.0']!=='barred')slots['hull.S.0']='rampCut';slots['hull.N.0']='gunPort';slots['dress.6']='boardingNet';}
+   if(hulkOK&&S.site!=='lake')slots['yard.'+ww+'.0']='platePalisade';
+   const na=Object.keys(slots).filter(k=>k.startsWith('ann.')).length;
+   if(wealth==='poor'&&F.hull){}   /* a poor hulk's annex strip is full (the cap) */
+   else if(u(seed,'still',1)<.4)slots['ann.'+na]='still';
+   else if(hulkOK&&S.occupant==='breaker')slots['ann.'+na]='cuttingShed';
+  }else{
+   if(S.breakerShare>0&&u(seed,'bar',1)<S.breakerShare){
+    const dk=F.hull?'hull.S.0':F.doorCell+'.S.0';if(slots[dk]&&slots[dk]!=='zaguan')slots[dk]='barred';
+    if(hulkOK&&wealth!=='rich'){const k=Object.keys(slots).find(k=>PARTS[slots[k]]&&PARTS[slots[k]].slot==='window');if(k)slots[k]='plateShutter';}}
+   if(F.hull&&u(seed,'name',1)<.6)slots['dress.7']='nameBoard';
+  }
   const hasHulk=Object.keys(slots).some(k=>PARTS[slots[k]]&&PARTS[slots[k]].hulk);
   if(hasHulk&&u(seed,'vine',1)<.4)slots['dress.3']='rustVine';
   return slots;
@@ -309,6 +345,34 @@ const DLFMOD=(function(){
  function needOf(H){const ex=extents(H.frame),M=WEALTH[H.wealth];
   return{front:M.front,w:r2(ex.x1-ex.x0),d:r2(ex.z1-ex.z0)};}
  function extraTris(H){const F=H.frame;let t=F.cells.length*160;F.cells.forEach(c=>{t+=(c.storeys-1)*260;});if(F.court)t+=200;return t;}
+
+ /* ---- the interior (D3): a kits/interiors set item from the record, one body per room. A cell is a room inset by its wall,
+    its floor on the plinth, a level per storey; a hull section is one room, its floor laid flat over the bilge. Every room
+    has its own door on the face the record put it (the yard, or the court); the item is keyed dil_fr_<wealth>@<seed>. */
+ const SLAB=.2,PLINTH=.3,PROG={hearth:'kitchen',sleep:'bedroom',store:'store',lookout:'guard',hall:'hall',shrine:'shrine',barracks:'barracks'};
+ const IXW={poor:.2,middle:.5,rich:.8};
+ const rectP=(w,d,x,z)=>[[r3(x-w/2),r3(z-d/2)],[r3(x+w/2),r3(z-d/2)],[r3(x+w/2),r3(z+d/2)],[r3(x-w/2),r3(z+d/2)]];
+ function doorAt(H,id){const F=H.frame,k=Object.keys(H.slots).find(q=>q.split('.')[0]===id&&PARTS[H.slots[q]]&&PARTS[H.slots[q]].slot==='door');
+  if(!k)return null;const a=k.split('.'),i=+a[2];let x,z,sx,sz;
+  if(id==='hull'){x=F.hull.x;z=F.hull.z;sx=F.hull.len;sz=F.hull.beam*.8;}else{const c=F.cells.find(q=>q.id===id);x=c.x;z=c.z;sx=c.sx;sz=c.sz;}
+  const lx=i===0?-.18:.22;
+  return a[1]==='S'?[r3(x+lx*sx),r3(z+sz/2)]:a[1]==='N'?[r3(x-lx*sx),r3(z-sz/2)]:a[1]==='E'?[r3(x+sx/2),r3(z-lx*sz)]:[r3(x-sx/2),r3(z+lx*sz)];}
+ function interior(H){
+  const F=H.frame,M=WEALTH[H.wealth],bodies=[];
+  /* one key a distinct house (a page plans an item once by its key): the civic building by its kind, a house by every option
+     that changes it (E.keyOf) */
+  const key=H.civic?'dil_fr_civic_'+H.civic+'@'+H.seed:E.keyOf(H).replace(/[:,]/g,'.');
+  for(const c of F.cells){const wp=PARTS[H.slots[c.id+'.wall']]||PARTS.mud,lv=[],use=H.civic&&c.use==='store'&&H.civic!=='granaryYard'?'store':c.use;
+   /* the ground storey from the plinth's top, so the rooms end where the walls do (the as-built read, 2026-12-10) */
+   for(let st=0;st<c.storeys;st++)lv.push({h:r2((st<c.storeys-1?M.h-SLAB:M.h)-(st===0&&wp.masonry?PLINTH:0))});
+   const d=doorAt(H,c.id);
+   bodies.push({id:c.id,poly:rectP(c.sx,c.sz,c.x,c.z),y:wp.masonry?PLINTH:0,levels:lv,wall:c.storeys>1?.3:Math.min(.45,Math.max(.12,wp.thick==null?.3:wp.thick)),slab:SLAB,
+    roof:'flat',doors:d?[{at:d,w:.9}]:[],program:lv.map((_,st)=>[st?(use==='lookout'?'guard':'store'):(PROG[use]||'store')])});}
+  if(F.hull){const h=F.hull,d=doorAt(H,'hull');
+   bodies.push({id:'hull',poly:rectP(h.len,r2(h.beam*.8),h.x,h.z),y:r2((h.keelGap==null?0:h.keelGap)+1.0),levels:[{h:r2(Math.max(1.9,h.depth-1.25))}],
+    wall:.12,slab:SLAB,roof:'flat',doors:d?[{at:d,w:.9}]:[],program:[[H.civic?'hall':F.cells.length?'living':'cottage']]});}
+  return{key,set:'dilihan-frontier',name:'Dilihan frontier homestead, '+H.wealth+' ('+F.kind+')',culture:'iziz',wealth:IXW[H.wealth]==null?.8:IXW[H.wealth],
+   types:[H.civic?'civic':'single-family dwelling'],lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:!H.civic,house:H.id};}
 
  /* ---- the rules */
  const onGrid=(v,m)=>Math.abs(v/m-Math.round(v/m))<1e-6;
@@ -352,7 +416,11 @@ const DLFMOD=(function(){
    if(p.filter(x=>x==='hullSection').length>1)bad.push('hullSection x'+p.filter(x=>x==='hullSection').length);
    if(p.filter(x=>x==='wheelhouse').length>1)bad.push('wheelhouse x'+p.filter(x=>x==='wheelhouse').length);return bad;},
   'hulkStead only on the bed':H=>H.frame.kind==='hulkStead'&&!(ON_BED[H.style.site]&&H.style.nearBed)?['hulkStead on '+H.style.site]:[],
-  'one door':H=>{const d=Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');return d.length===1?[]:['doors: '+d.join(',')];},
+  'a door to every room':H=>{const bad=[],ids=H.frame.cells.map(c=>c.id).concat(H.frame.hull?['hull']:[]);
+   for(const id of ids){const d=Object.keys(H.slots).filter(k=>k.split('.')[0]===id&&PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');
+    if(d.length!==1)bad.push(id+' has '+d.length+' doors');}
+   const fr=H.frame.doorCell,fd=Object.keys(H.slots).find(k=>k.split('.')[0]===fr&&PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');
+   if(!fd)bad.push('no front door on '+fr);return bad;},
   'fuel, water and a windward wall':H=>{const p=partsOf(H),bad=[];
    if(!p.some(x=>PARTS[x]&&PARTS[x].fuel))bad.push('no fuel stack');
    if(!p.some(x=>PARTS[x]&&PARTS[x].water))bad.push('no zeer or cistern');
@@ -363,9 +431,11 @@ const DLFMOD=(function(){
   'a ladder only to a flat roof':H=>Object.keys(H.slots).filter(k=>H.slots[k]==='ladder').filter(k=>{const id=k.split('.')[0];
    const rp=PARTS[H.slots[id+'.roof']];return!rp||!rp.walkable;}),
   'pennants for veterans, wind-catchers on towers':H=>{const bad=[];for(const k in H.slots){const p=PARTS[H.slots[k]];if(!p)continue;
-   if(p.veteran&&H.style.occupant!=='veteran')bad.push(k+' pennant on a '+H.style.occupant);
+   if(p.veteran&&H.style.occupant!=='veteran'&&H.civic!=='musterHall')bad.push(k+' pennant on a '+H.style.occupant);
    if(p.tower&&H.frame.tower!==k.split('.')[0])bad.push(k+' malqaf off the tower');}
    if(H.frame.kind==='windTower'&&!partsOf(H).includes('malqaf'))bad.push('windTower without its malqaf');return bad;},
+  'bandit parts only on Hull-Breaker houses':H=>H.style.faction==='BF-01'||H.civic==='wreckCamp'?[]:Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&PARTS[H.slots[k]].bandit).map(k=>k+' '+H.slots[k]+' on a '+H.style.faction+' house'),
+  'a hull part needs a hull':H=>H.frame.hull?[]:Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&PARTS[H.slots[k]].needsHulk&&H.slots[k]!=='rustVine').map(k=>k+' '+H.slots[k]),
   'rust vine only on plate':H=>partsOf(H).includes('rustVine')&&!partsOf(H).some(x=>PARTS[x]&&PARTS[x].hulk)?['rustVine with no hulk part']:[],
   'the tower stands two storeys':H=>H.frame.kind==='musterTower'&&!(cellOf(H,H.frame.tower)&&cellOf(H,H.frame.tower).storeys>=2)?['tower of one storey']:[],
   'outlaws keep high sills, veterans bar the door':H=>{const bad=[];
@@ -382,10 +452,42 @@ const DLFMOD=(function(){
  function signature(H){const F=H.frame,S=H.style,ks=Object.keys(H.slots).sort();
   return[H.wealth,F.kind,F.cells.length,F.hull?F.hull.kind:'-',S.occupant,S.site,S.faction].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
+ /* ---- the civic buildings (section 7; D3): a fixed plan each, drawn and checked as a house of the rich menu */
+ const CIVIC=['fireHouse','musterHall','granaryYard','hulkHall'];
+ function civic(kind,seed){seed=seed>>>0;const wealth='rich',M=WEALTH[wealth],h=M.h;
+  const F={kind:'civic',module:MOD,storeys:1,cells:[],doorCell:'c0'},slots={};
+  const S={site:kind==='hulkHall'?'strand':'bed',occupant:'civic',nearBed:true,bed:'east',windward:'W',faction:'free',age:'old',wear:'sound',
+   wallMain:'bandedFired',wallAlt:'fired',sill:1.2,scrap:null};
+  if(kind==='fireHouse'){/* a banded-brick dome over the hearth lit from Jimjam's fire, a sun disc over the door */
+   F.cells=[cell('c0',0,0,4.8,4.8,h,'shrine','dome')];
+   Object.assign(slots,{'c0.wall':'bandedFired','c0.roof':'domeBanded','c0.S.0':'brickArch','c0.S.1':'jaliGypsum','c0.top.0':'chimney',
+    'cool.0':'zeer','yard.W.0':'mudWall','yard.S.0':'gate','dress.0':'dungStack','dress.1':'sunDisc','dress.2':'gypsumBand'});}
+  else if(kind==='musterHall'){/* a vaulted hall, a brick tower, orange pennants and an Iziz shade sail */
+   F.cells=[cell('c0',-4.2,.3,4.2,4.2,h,'lookout','dome',2),cell('c1',1.8,0,7.8,3.6,h,'hall','vault')];F.storeys=2;F.tower='c0';F.doorCell='c1';
+   Object.assign(slots,{'c0.wall':'fired','c0.roof':'domeBanded','c0.S.0':'barred','c0.top.2':'pennant','c1.wall':'bandedFired','c1.roof':'vault',
+    'c1.S.0':'brickArch','c1.S.1':'jaliGypsum','c1.top.0':'chimney','cool.0':'cistern','cool.2':'sail','yard.W.0':'mudWall','yard.S.0':'gate',
+    'dress.0':'dungStack','dress.1':'gypsumBand'});}
+  else if(kind==='granaryYard'){/* domed granaries round a common clamp, the keeper's vaulted store */
+   F.cells=[cell('c0',0,0,4.8,3.0,h,'store','vault')];
+   Object.assign(slots,{'c0.wall':'fired','c0.roof':'vault','c0.S.0':'brickArch','c0.S.1':'slit','c0.top.0':'vent',
+    'ann.0':'granary','ann.1':'granary','ann.2':'clamp','ann.3':'granary','cool.0':'cistern','yard.W.0':'mudWall','yard.S.0':'gate',
+    'dress.0':'dungStack','dress.1':'sunDisc'});}
+  else if(kind==='hulkHall'){/* a barge's midbody on its keel, ends walled, a market or meeting hall; a clerk's vault beside it */
+   const srcL=30,len=13.2,beam=9,a=.28;
+   F.hull={kind:'barge',srcL,len,beam,depth:4.2,cut:[a,r2(a+len/srcL)],keelGap:0,x:r2(-(len+3.0)/2+len/2),z:0};
+   F.cells=[cell('c0',r2(-(len+3.0)/2+len+1.5),0,3.0,3.0,h,'store','vault')];F.doorCell='hull';
+   Object.assign(slots,{'hull.roof':'hullSection','hull.S.0':'hatch','hull.N.0':'porthole','c0.wall':'fired','c0.roof':'vault','c0.S.0':'brickArch',
+    'c0.top.0':'funnelChimney','cool.0':'cistern','yard.W.0':'plateFence','yard.S.0':'gate','dress.0':'dungStack','dress.1':'rustVine'});}
+  else throw new Error('DLFMOD.civic: no civic building '+kind);
+  const ex=extents(F);
+  const lot={w:r2(Math.ceil((ex.x1-ex.x0+2*M.side+ANNEX)/MOD)*MOD),d:r2(Math.max(LOT_D,Math.ceil((ex.z1-ex.z0+M.front+M.back)/MOD)*MOD))};
+  const H={id:'dlf-civic-'+kind+'-'+seed,world:0,wealth,seed,civic:kind,lot,frame:F,style:S,slots};
+  H.need=needOf(H);H.tris=E.trisOf(H);H.interior=interior(H);return H;}
+
  const E=KMH.create({name:'DLFMOD',idPrefix:'dlf-',kitId:'dilihan-frontier',defaultWealth:'poor',
-  parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature});
+  parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
  /* the key every later step uses (interiors, the hamlet): it takes every option that changes the house */
- E.keyOf=H=>'dil_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.site,H.style.nearBed?1:0,H.style.faction,H.style.bed,H.style.windward].join(',');
- return Object.assign(E,{OCCUPANTS,SITES,HULK_P,HULLS,SPAN,MOD,ANNEX,WEALTH_M:WEALTH,ctxOf,rects,extents});
+ E.keyOf=H=>'dil_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.site,H.style.nearBed?1:0,H.style.faction,H.style.bed,H.style.windward,H.style.breakerShare==null?0:H.style.breakerShare].join(',');
+ return Object.assign(E,{OCCUPANTS,SITES,HULK_P,HULLS,SPAN,MOD,ANNEX,WEALTH_M:WEALTH,CIVIC,civic,ctxOf,rects,extents});
 })();
 if(typeof module!=='undefined')module.exports=DLFMOD;

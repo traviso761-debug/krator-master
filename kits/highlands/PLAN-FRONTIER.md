@@ -212,9 +212,7 @@ what the planned `88q` parts file would have, as plain primitives a Godot import
 (HF3 keeps the civic records and the asserts on a GPU lane). The cells are solid masses with run roofs (gables, reed hips)
 until HF2. Measured over 3,000 seeds a wealth: planned triangles at most 2,756 / 3,588 / 4,344, every primitive on the
 ground and inside its lot (`tests/test-hl-frontier-draw.js`). `verify.py dist/highlands-frontier.html --assert` passes
-(SwiftShader): 54 houses in nine rows, every frame, 12 north-basin sets bound, no overlaps. Two notes: the shared `wattle`
-set (`fibre.wicker`) is a cut-out with a magenta key, so a solid wattle fence is drawn in `reed` until the kit gives it an
-alpha; the vesicular basalt set is near black, so basalt walls read dark (true to the stone; a lighter tint is a choice).
+(SwiftShader): 54 houses in nine rows, every frame, 12 north-basin sets bound, no overlaps. Two notes, both fixed in kits/north-basin (3a13957fd, 2026-12-10): the shared `wattle` set was a magenta-keyed cut-out, so the wattle fence was drawn in `reed` (now the solid `fibre.cane` weave, and the fence is wattle again); the basalt set read near black (now tinted lighter).
 
 **As built in HF2.** `HLFR_MOD.interior(H)` (88p) is a kits/interiors set item with explicit rooms: one room a cell storey,
 its outline the wall's inner faces (a wall alone on its side is inset by its thickness, a wall two cells share is centred

@@ -2,7 +2,7 @@
 "page": "kits/highlands/dist/highlands-frontier.html",
 "adapter": "highlands-frontier",
 "index": {
-"meshes": 35,
+"meshes": 36,
 "leaves": 1,
 "tris": 91642,
 "cap": 91660,
@@ -11,7 +11,7 @@
 "ground": 0,
 "cells": 97760,
 "items": 290236,
-"ms": 72
+"ms": 78
 },
 "findings": [
 {

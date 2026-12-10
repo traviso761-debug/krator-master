@@ -77,6 +77,8 @@ ASBUILT_NIGHTLY = [
     ('kits/talia/dist/talia.html', 'vassal-palace', []),
     ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
     ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+    # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
+    ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
 ]
 
 

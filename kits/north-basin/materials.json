@@ -120,9 +120,10 @@
    ],
    "tint": {
     "keep": 0.85,
-    "mean": null
+    "mean": 0.56
    },
-   "roughLift": 0.2
+   "roughLift": 0.2,
+   "note": "the vesicular set is near black under any tint: brightened to a mean of 0.56 (2026-12-10)"
   },
   "rammed": {
    "lib": "earth.rammed",
@@ -149,7 +150,7 @@
    "roughLift": 0.2
   },
   "wattle": {
-   "lib": "fibre.wicker",
+   "lib": "fibre.cane",
    "scale": [
     1.2,
     1.2
@@ -158,7 +159,8 @@
     "keep": 0.85,
     "mean": null
    },
-   "roughLift": 0.2
+   "roughLift": 0.2,
+   "note": "fibre.wicker is a magenta-keyed cut-out (it drew pink on a solid wall): the solid woven cane panel instead (2026-12-10)"
   },
   "felt": {
    "lib": "cloth.felt",

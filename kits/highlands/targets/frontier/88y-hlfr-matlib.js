@@ -7,6 +7,9 @@
 const HLF_MATLIB = KMAT.bindMat('highlands', MAT, { tile: KMAT.ANCIENT_TILES });
 const HLF_NB_ALIAS = (function () { const a = {}; for (const f in HLF_FAM) a[HLF_MAT[f]] = f; return a; })();
 const HLF_NBLIB = KMAT.bindMat('northbasin', MAT, { alias: HLF_NB_ALIAS });
+/* the bound basalt takes its colour from the set (kits/north-basin's tint, 3a13957fd): 88r's fallback colour 0x3c3a38 (near black
+   in linear) would multiply the map and draw the stone black. The other families keep their colour as the set's tint */
+if (HLF_NBLIB.hfBasalt && MAT.hfBasalt) MAT.hfBasalt.color.setRGB(1, 1, 1);
 (function hlfMatRecords() {
   const recs = {};
   for (const k in MAT) {

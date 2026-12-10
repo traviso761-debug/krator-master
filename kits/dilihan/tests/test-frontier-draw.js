@@ -38,6 +38,19 @@ for (const wealth of ['poor', 'middle', 'rich']) {
     const b = problems(H, R); if (b.length && fails.length < 20) fails.push(wealth + '#' + i + ' ' + H.frame.kind + ': ' + b.slice(0, 3).join('; '));
   }
 }
+/* Boatmurder's houses (D5): the Hull-Breakers' and the settlers' in a quarter they are taking */
+for (const f of [{ faction: 'BF-01' }, { breakerShare: 0.6 }]) for (const wealth of ['poor', 'middle', 'rich']) for (let i = 0; i < N / 6; i++) {
+  const H = E.house(Object.assign({ wealth, seed: KMODHOUSE.seedFor(39951, ['poor', 'middle', 'rich'].indexOf(wealth), i), site: i % 2 ? 'strand' : 'bed' }, f));
+  for (const k in H.slots) { seen[H.slots[k]] = 1; if (!PL.PARTS[H.slots[k]]) missing.add(H.slots[k]); }
+  const R = PL.plan(H); if (R.tris > CAP[wealth]) fails.push('boatmurder ' + wealth + '#' + i + ' tris ' + R.tris);
+  const b = problems(H, R); if (b.length && fails.length < 20) fails.push('boatmurder ' + wealth + '#' + i + ': ' + b.slice(0, 3).join('; '));
+}
+for (const k of E.CIVIC) {
+  const H = E.civic(k, 1), R = PL.plan(H);
+  for (const s in H.slots) if (!PL.PARTS[H.slots[s]]) missing.add(H.slots[s]);
+  const b = problems(H, R); if (b.length) fails.push('civic ' + k + ': ' + b.slice(0, 3).join('; '));
+  if (R.tris > 22000) fails.push('civic ' + k + ' tris ' + R.tris);
+}
 T.ok('every part the record uses has a planner entry', missing.size === 0, [...missing].join(', '));
 T.ok('every plan is well formed, on the ground, inside its lot and under its cap', fails.length === 0, fails.slice(0, 8).join('\n'));
 const H0 = E.house({ wealth: 'middle', seed: 7 });

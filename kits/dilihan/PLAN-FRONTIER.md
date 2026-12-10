@@ -232,6 +232,49 @@ wealth: poor 2,444, middle 3,796, rich 4,236, well under the caps. The diatomite
 `python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan-frontier.html --assert` (passed on SwiftShader; a GPU lane pass is
 D3's).
 
+**D2 as built (2026-12-10).** `DBW` (`biomes/dambasins/src/50-db-wrecks.js`) exports `hullOf`; the frontier page reads that
+file in place. `NBHULK` gained two primitives, `hullCut` (stations t0..t1 of a wreck's hull, stretched to the cut's length)
+and `hullCap` (the section at one station, a flat wall), and `hullSection` is a cut on its keel (basalt chocks when the keel
+stands clear) with both ends walled in mud brick (fired brick on the rich). A door cut in the plating stands 1 m up, above
+the bilge's turn, with timber steps; the rust vine climbs the west end. Rows: hulk steads on the strandline, reed houses by
+the lake. The dam basins' three pages and the highline station were rebuilt (byte changes only from the export) and
+verified; the east page's `leaf-stems` failure is on `main` already (the committed page fails it the same way).
+
+**D3 as built (2026-12-10).** Every room has its own door (rule `a door to every room` replaced `one door`): each cell of a
+row opens onto the yard, each wing cell of a dome court onto the court (`cell.face`), the door cell's door is the front door.
+The muster tower is a domed 4.2 m cell (room inside for a ladder) beside cells vaulted at 3.6. `DLFMOD.interior(H)` (and so
+`H.interior`) is a kits/interiors item keyed `dil_fr_<wealth>@<seed>`: one body per cell (a level per storey) and the hull as
+one room floored 1 m up; `tests/test-frontier-interiors.js` instantiates it through kits/interiors in node and finds every
+room reached. `DLFMOD.civic(kind, seed)` makes the four civic buildings (`fireHouse`, `musterHall`, `granaryYard`,
+`hulkHall`) as fixed plans on the rich menu; def `dil_fr_civic`. Rows: wind and muster towers, the civic buildings.
+**Not yet:** the page draws the houses solid, so the interiors are not on the page, `tools/asbuilt` has nothing to read and
+the build does not join `ASBUILT_NIGHTLY`; a hollow drawing (walls cut round the planned doors, `KDOORCUT`) is the next step
+for interiors on the page. A GPU-lane `verify.py --assert` and the owner's look at a shot a row are still owed.
+
+**D4 as built (2026-12-10).** `core/hamlet/ext/25-hamlet-dilihan-frontier.js` (`[G data]`, opt-in) adds the row
+`dilihan_frontier`: houses `dil_fr_poor`, `dil_fr_middle`, `dil_fr_rich` (head), services all `dil_fr_civic`; foci farming,
+ranch, fishing and the row's own `breaking` (boat-breakers on a strandline) and `brick` (brick-burners). `KHAMLET.DLF.house(rec,
+spec)` gives a placed record's DLFMOD options (the seed a hash of world, village and index; occupant and site from the focus; a
+village's head a veteran one time in three; a civic record's building from its service: fire house, muster hall, hulk hall,
+granary yard), and `KHAMLET.DLF.pick(DLFMOD, rec, spec)` the house, the first of its seeds whose lot fits the box.
+`core/hamlet/ext/test-hamlet-dilihan-frontier.js`: five foci lay villages, all 222 records draw valid houses inside their
+boxes, the breakers' village has its hulk steads and hulk hall, the same village draws the same houses twice. No page takes the
+row yet (a north-basin region page would, as `openworld/isle-demo` takes the others).
+
+**D5 as built (2026-12-10).** The record carries `faction` (free or `BF-01`) and `breakerShare`, and ten bandit parts
+(`rampCut`, `gunPort`, `platePalisade`, `tollHouse`, `still`, `cuttingShed`, `boardingNet`, `ensign`, `rankLamps`, plus the free
+settlers' `nameBoard` and `bellPost`), allowed only on a Hull-Breaker house (the wreck camp's toll house excepted) and the hull
+parts only on a hull. `extra/88v-dil-boatmurder.js` (`DLFBM`, `[G data]`) fits the town into a pile of hulk records: rooms in
+the holds level over level and shacks on the decks, each deck a quarter with its breakerShare, gangways (a spanning tree plus
+every gap under 6 m), the admiralty on the biggest hulk (assembly, the Admiral's cabin, the pass-token office, the bell), the
+gate ramp, and a ring of settler houses round the pile; `DLFBM.check` proves rooms in their hulls, gangways on decks, every hulk
+reached from the gate, no house on another or on the pile. `wreckCamp(seed)` is one or two outlaw hulk steads and two to four
+claims, 12 to 30 Hull-Breakers, with a toll house. `planTown` and `planCamp` give the primitives; `88u` draws them as defs
+`dil_fr_boatmurder` and `dil_fr_wreckcamp`, two new rows on the page, and `verify.py` checks them (`boatmurder-town`).
+`tests/test-boatmurder.js` (13). **Not yet:** the pile is DLFBM's stand-in of lake boats (`standInPile`), not the graveyard
+station's own hulks on `core/sockets`; the rooms are records, drawn as openings in the plating, not walked interiors; the
+census gives about 450 to 500 in the stand-in pile of seven boats, so the full 2,000 waits on the graveyard's bigger pile.
+
 | Step | What | Done when |
 |---|---|---|
 | D0 | `88s` record; `tests/test-frontier.js` (`T.neg`: a dome on reed walls, a 4.8 m vault, a hull off the bed) | every rule holds over 10,000 seeds a wealth |

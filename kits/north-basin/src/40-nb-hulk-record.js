@@ -18,15 +18,15 @@
    NBHULK.P.box(...) etc. build them; NBHULK.bounds(prims) and NBHULK.tris(prims) measure them.
 
    PARTS. NBHULK.PARTS[key] = {slot, wealthAny, tris, name}; NBHULK.part(key, {seed, at:{x,y,z,ry}, w, h, wear}) -> prims.
-   hullSection is a record here (its size, cut and keel); its shape comes from the wrecks' hull (D2: DBW.hullOf). */
+   hullSection is a record here (its size, cut and keel); its shape comes from the wrecks' hull (DBW.hullOf), as hullCut and hullCap. */
 const NBHULK=(function(){
  'use strict';
  const R=()=>{if(typeof KRAND==='undefined')throw new Error('NBHULK: core/rand (KRAND) is not loaded');return KRAND;};
  const u=(seed,name,salt)=>{const K=R();return K.unit(K.hash(K.child(seed>>>0,name),salt==null?0:salt));};
  const r3=x=>Math.round(x*1000)/1000;
- const KINDS=['box','cyl','vault','dome','jali','hip','windCatcher'];
+ const KINDS=['box','cyl','vault','dome','jali','hip','windCatcher','hullCut','hullCap'];
  function prim(k,m,x,y,z,w,h,d,ry,o){const p={k,m,x:r3(x),y:r3(y),z:r3(z),w:r3(w),h:r3(h),d:r3(d),ry:r3(ry==null?0:ry)};
-  if(o&&o.rx)p.rx=r3(o.rx);if(o&&o.c)p.c=o.c;if(o&&o.leaf)p.leaf=1;return p;}
+  if(o&&o.rx)p.rx=r3(o.rx);if(o&&o.c)p.c=o.c;if(o&&o.leaf)p.leaf=1;if(o&&o.hull)p.hull=o.hull;return p;}
  const P={
   box:(m,x,y,z,w,h,d,ry,o)=>prim('box',m,x,y,z,w,h,d,ry,o),
   cyl:(m,x,y,z,dia,h,ry,o)=>prim('cyl',m,x,y,z,dia,h,dia,ry,o),
@@ -35,11 +35,16 @@ const NBHULK=(function(){
   jali:(m,x,y,z,w,h,ry,o)=>prim('jali',m,x,y,z,w,h,.12,ry,o),
   hip:(m,x,y,z,w,rise,d,ry,o)=>prim('hip',m,x,y,z,w,rise,d,ry,o),
   windCatcher:(m,x,y,z,w,h,d,ry,o)=>prim('windCatcher',m,x,y,z,w,h,d,ry,o),
+  /* a cut of a wreck's hull, its length along local x (w), from the keel (y) up; hull {kind, srcL, beam, depth, cut:[t0, t1]}:
+     the host takes the shape from DBW.hullOf (biomes/dambasins/src/50-db-wrecks.js), stations t0..t1 stretched to w */
+  hullCut:(m,x,y,z,len,hull,ry)=>prim('hullCut',m,x,y,z,len,hull.depth,hull.beam,ry,{hull}),
+  /* the wall closing a cut's end: the section at station t (hull.t), a flat face; x the end's place */
+  hullCap:(m,x,y,z,hull,ry)=>prim('hullCap',m,x,y,z,.05,hull.depth,hull.beam,ry,{hull}),
   /* a point in a frame turned by ry: local (lx, lz) about (x, z) */
   at:(x,z,lx,lz,ry)=>[x+lx*Math.cos(ry)+lz*Math.sin(ry),z-lx*Math.sin(ry)+lz*Math.cos(ry)]
  };
  /* triangles a primitive costs (the host's geometry: a box 12, a 16-sided drum 64, a vault 64, a 20 x 10 dome 400) */
- const TRIS={box:12,cyl:64,vault:64,dome:400,jali:120,hip:40,windCatcher:300};
+ const TRIS={box:12,cyl:64,vault:64,dome:400,jali:120,hip:40,windCatcher:300,hullCut:420,hullCap:32};
  const tris=ps=>ps.reduce((t,p)=>t+(TRIS[p.k]||0),0);
  function bounds(ps){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
   for(const p of ps){const rr=Math.hypot(p.w,p.d)/2+(p.rx?p.h:0);
@@ -53,7 +58,7 @@ const NBHULK=(function(){
  /* ---- the shared hulk parts: their records and primitives. A door or window part is drawn on a wall face: at.{x,y,z} the
     face's foot at the opening's centre, at.ry the face's outward turn (local +z points out of the wall). */
  const PARTS={
-  hullSection:  {slot:'hull',tris:700,name:'a cut hull section stood on its keel'},
+  hullSection:  {slot:'hull',tris:500,name:'a cut hull section stood on its keel'},
   wheelhouse:   {slot:'annex',tris:380,name:'a wheelhouse set down on a plinth as a room'},
   plateLean:    {slot:'roof',tris:70,name:'one pitch of hull plate on poplar; a plate byre or shed'},
   plateLeaf:    {slot:'door',tris:60,name:'a hull plate on strap hinges'},
@@ -103,10 +108,13 @@ const NBHULK=(function(){
    return[P.box('timber',a.x,a.y+rise/2,a.z,.9,.06,Math.hypot(L,rise),a.ry,{rx:-ang})];},
   crowsNest(o){const a=o.at,h=(o.h==null?5:o.h);
    return[P.cyl('salvage',a.x,a.y,a.z,.3,h,0),P.cyl('salvage',a.x,a.y+h,a.z,1.4,.9,0),P.cyl('dark',a.x,a.y+h+.85,a.z,1.3,.05,0)];},
-  hullSection(o){/* D1 stand-in, a plated block on its keel; D2 draws the wrecks' own hull (DBW.hullOf) cut at o.hull.cut */
-   const a=o.at,h=o.hull,g=(h.keelGap==null?0:h.keelGap);
-   return[P.box('salvage',a.x,a.y,a.z,h.len,g+.3,.5,0,{c:'#4a3a32'}),P.box('salvage',a.x,a.y+g+.3,a.z,h.len,h.depth-.3,h.beam*.86,0,{c:'#8a5a40'}),
-    P.box('salvage',a.x,a.y+g+h.depth,a.z,h.len+.1,.08,h.beam,0,{c:'#6a6058'})];}
+  hullSection(o){/* the cut stood on its keel (on chocks when the keel stands clear), both ends walled (o.endWall, mud brick) */
+   const a=o.at,h=o.hull,g=h.keelGap==null?0:h.keelGap,out=[],H={kind:h.kind,srcL:h.srcL,beam:h.beam,depth:h.depth,cut:h.cut};   /* h.holes: doors cut in the plating (the cut only) */
+   if(g>.02)for(const f of[-.35,0,.35])out.push(P.box('basalt',a.x+f*h.len,a.y,a.z,.6,g,.9,0));
+   out.push(P.hullCut('salvage',a.x,a.y+g,a.z,h.len,h.holes&&h.holes.length?Object.assign({holes:h.holes},H):H,0));
+   out.push(P.hullCap(o.endWall||'adobe',a.x-h.len/2,a.y+g,a.z,Object.assign({t:h.cut[0]},H),0),
+    P.hullCap(o.endWall||'adobe',a.x+h.len/2,a.y+g,a.z,Object.assign({t:h.cut[1]},H),0));
+   return out;}
  };
  function part(key,o){const f=DRAW[key];if(!f)throw new Error('NBHULK.part: no part '+key);return f(o||{at:{x:0,y:0,z:0,ry:0}});}
  /* a hull section's record: kind, length and beam from the kind's ranges, a cut from the midbody, the keel's gap */
