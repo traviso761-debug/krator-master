@@ -86,7 +86,19 @@ const DLFMOD=(function(){
   gypsumBand:   {slot:'dress',wealth:MR,tris:40,name:'a white gypsum string course'},
   sunDisc:      {slot:'dress',wealth:ALL,tris:40,name:"Jimjam's sun on the door head"},
   patch:        {slot:'dress',wealth:ALL,tris:50,name:'a mismatched repair'},
-  rustVine:     {slot:'dress',wealth:ALL,needsHulk:true,tris:90,name:"the n semiarid kit's rust vine on the plate"}
+  rustVine:     {slot:'dress',wealth:ALL,needsHulk:true,tris:90,name:"the n semiarid kit's rust vine on the plate"},
+  /* Boatmurder (section 8; D5): the Hull-Breakers' parts (bandit: on BF-01 houses only) and the settlers' */
+  rampCut:      {slot:'door',wealth:ALL,hulk:true,bandit:true,tris:90,name:'a door cut low in a hull, a plate ramp'},
+  gunPort:      {slot:'window',wealth:ALL,hulk:true,bandit:true,tris:50,name:'a gun port cut in the plating, its lid on a chain'},
+  platePalisade:{slot:'yard',wealth:ALL,wall:true,hulk:true,tris:120,name:'tall plate on posts, a fighting palisade'},
+  tollHouse:    {slot:'ann',wealth:ALL,hulk:true,bandit:true,tris:420,name:'a wheelhouse at the gate, a barrier pole: the "harbourmaster"'},
+  still:        {slot:'ann',wealth:ALL,bandit:true,tris:160,name:'a copper still and its coil: the spirits run'},
+  cuttingShed:  {slot:'ann',wealth:ALL,hulk:true,bandit:true,tris:220,name:'a plate-roofed shed where hull scrap is cut for the fence'},
+  boardingNet:  {slot:'dress',wealth:ALL,needsHulk:true,bandit:true,tris:80,name:'a boarding net down a hull side'},
+  ensign:       {slot:'dress',wealth:ALL,bandit:true,tris:30,name:"the Hull-Breakers' ensign over the door"},
+  rankLamps:    {slot:'dress',wealth:ALL,bandit:true,tris:60,name:'rank lamps by the door, a ship rank for the house'},
+  nameBoard:    {slot:'dress',wealth:ALL,needsHulk:true,tris:30,name:"the hull's painted name kept as the house's"},
+  bellPost:     {slot:'dress',wealth:ALL,tris:70,name:"a ship's bell on a post, rung for the assembly"}
  };
 
  /* ---- who lives here, where, and which frames they build */
@@ -140,7 +152,8 @@ const DLFMOD=(function(){
   const bed=o.bed==='east'||o.bed==='west'?o.bed:(u(seed,'bed',1)<.5?'west':'east');
   const windward=['N','E','S','W'].indexOf(o.windward)>=0?o.windward:'W';   /* guess: the steppe's wind from the west */
   const faction=o.faction==='BF-01'?'BF-01':'free';
-  return{occupant,site,nearBed,bed,windward,faction};
+  const breakerShare=o.breakerShare==null?0:Math.max(0,Math.min(1,Math.round(+o.breakerShare*100)/100));
+  return{occupant,site,nearBed,bed,windward,faction,breakerShare};
  }
  function kindOf(seed,wealth,C){
   if(C.nearBed&&ON_BED[C.site]&&u(seed,'hulk',1)<HULK_P[C.site])return'hulkStead';
@@ -151,7 +164,7 @@ const DLFMOD=(function(){
 
  /* ---- the frame: cells on the module */
  const mods=(seed,name,a,b)=>r2(MOD*irng(seed,name,Math.round(a/MOD),Math.round(b/MOD)));
- function cell(id,x,z,sx,sz,h,use,cover,storeys){return{id,x:r2(x),z:r2(z),sx,sz,h,storeys:storeys||1,use,cover};}
+ function cell(id,x,z,sx,sz,h,use,cover,storeys){return{id,x:r2(x),z:r2(z),sx,sz,h,storeys:storeys==null?1:storeys,use,cover};}
  /* a row of cells along x, all one depth, centred on x = x0 + total/2 */
  function row(seed,lens,depth,h,uses,covers,x0,z){const out=[];let x=x0;
   lens.forEach((len,i)=>{out.push(cell('c'+i,x+len/2,z,len,depth,h,uses[i]||'store',covers[i]||'vault'));x=r2(x+len);});return out;}
@@ -305,6 +318,25 @@ const DLFMOD=(function(){
   else if(S.scrap==='window'){const k=Object.keys(slots).find(k=>PARTS[slots[k]]&&PARTS[slots[k]].slot==='window');if(k)slots[k]='porthole';}
   else if(S.scrap==='top'&&hearth)slots[hearth.id+'.top.0']='funnelChimney';
   else if(S.scrap==='yard'&&S.site!=='lake')slots['yard.'+ww+'.0']='plateFence';
+  /* Boatmurder (D5). A Hull-Breaker house: its ensign and rank lamps, the settler's sun disc stripped; a hull's door cut low
+     to a ramp and gun ports in its plating, a boarding net down its side; a palisade to windward near the bed; a still or a
+     cutting shed. A settler's house in a quarter the Breakers are taking (breakerShare): a barred door and a plate shutter
+     against the neighbours, about as often as the share. A settler's hulk keeps the hull's painted name. */
+  if(S.faction==='BF-01'){
+   slots['dress.1']=slots['dress.1']==='sunDisc'?'patch':slots['dress.1'];
+   slots['dress.4']='ensign';slots['dress.5']='rankLamps';
+   if(F.hull){if(slots['hull.S.0']!=='barred')slots['hull.S.0']='rampCut';slots['hull.N.0']='gunPort';slots['dress.6']='boardingNet';}
+   if(hulkOK&&S.site!=='lake')slots['yard.'+ww+'.0']='platePalisade';
+   const na=Object.keys(slots).filter(k=>k.startsWith('ann.')).length;
+   if(wealth==='poor'&&F.hull){}   /* a poor hulk's annex strip is full (the cap) */
+   else if(u(seed,'still',1)<.4)slots['ann.'+na]='still';
+   else if(hulkOK&&S.occupant==='breaker')slots['ann.'+na]='cuttingShed';
+  }else{
+   if(S.breakerShare>0&&u(seed,'bar',1)<S.breakerShare){
+    const dk=F.hull?'hull.S.0':F.doorCell+'.S.0';if(slots[dk]&&slots[dk]!=='zaguan')slots[dk]='barred';
+    if(hulkOK&&wealth!=='rich'){const k=Object.keys(slots).find(k=>PARTS[slots[k]]&&PARTS[slots[k]].slot==='window');if(k)slots[k]='plateShutter';}}
+   if(F.hull&&u(seed,'name',1)<.6)slots['dress.7']='nameBoard';
+  }
   const hasHulk=Object.keys(slots).some(k=>PARTS[slots[k]]&&PARTS[slots[k]].hulk);
   if(hasHulk&&u(seed,'vine',1)<.4)slots['dress.3']='rustVine';
   return slots;
@@ -398,6 +430,8 @@ const DLFMOD=(function(){
    if(p.veteran&&H.style.occupant!=='veteran'&&H.civic!=='musterHall')bad.push(k+' pennant on a '+H.style.occupant);
    if(p.tower&&H.frame.tower!==k.split('.')[0])bad.push(k+' malqaf off the tower');}
    if(H.frame.kind==='windTower'&&!partsOf(H).includes('malqaf'))bad.push('windTower without its malqaf');return bad;},
+  'bandit parts only on Hull-Breaker houses':H=>H.style.faction==='BF-01'||H.civic==='wreckCamp'?[]:Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&PARTS[H.slots[k]].bandit).map(k=>k+' '+H.slots[k]+' on a '+H.style.faction+' house'),
+  'a hull part needs a hull':H=>H.frame.hull?[]:Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&PARTS[H.slots[k]].needsHulk&&H.slots[k]!=='rustVine').map(k=>k+' '+H.slots[k]),
   'rust vine only on plate':H=>partsOf(H).includes('rustVine')&&!partsOf(H).some(x=>PARTS[x]&&PARTS[x].hulk)?['rustVine with no hulk part']:[],
   'the tower stands two storeys':H=>H.frame.kind==='musterTower'&&!(cellOf(H,H.frame.tower)&&cellOf(H,H.frame.tower).storeys>=2)?['tower of one storey']:[],
   'outlaws keep high sills, veterans bar the door':H=>{const bad=[];
@@ -449,7 +483,7 @@ const DLFMOD=(function(){
  const E=KMH.create({name:'DLFMOD',idPrefix:'dlf-',kitId:'dilihan-frontier',defaultWealth:'poor',
   parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature});
  /* the key every later step uses (interiors, the hamlet): it takes every option that changes the house */
- E.keyOf=H=>'dil_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.site,H.style.nearBed?1:0,H.style.faction,H.style.bed,H.style.windward].join(',');
+ E.keyOf=H=>'dil_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.site,H.style.nearBed?1:0,H.style.faction,H.style.bed,H.style.windward,H.style.breakerShare==null?0:H.style.breakerShare].join(',');
  return Object.assign(E,{OCCUPANTS,SITES,HULK_P,HULLS,SPAN,MOD,ANNEX,WEALTH_M:WEALTH,CIVIC,civic,ctxOf,rects,extents});
 })();
 if(typeof module!=='undefined')module.exports=DLFMOD;

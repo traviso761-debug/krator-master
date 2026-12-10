@@ -139,7 +139,7 @@ if frontier:
     paths['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
     paths['88s0-nb-hulk-record.js'] = os.path.join(NB_DIR, 'src', '40-nb-hulk-record.js')
     paths['50-db-wrecks.js'] = os.path.join(ROOT, 'biomes', 'dambasins', 'src', '50-db-wrecks.js')   # DBW.hullOf: the hulk steads' hulls (D2)
-    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88s-dil-frontier-record.js', '88t-dil-frontier-plan.js', '88u-dil-frontier-houses.js')})
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88s-dil-frontier-record.js', '88t-dil-frontier-plan.js', '88u-dil-frontier-houses.js', '88v-dil-boatmurder.js')})   # 88v: Boatmurder and the wreck camps (D5)
     generative.append('88u-dil-frontier-houses.js')
     virtual['88x5-nb-matlib-pack.js'] = matlib_pack.fragment(NB_DIR, 'northbasin', side=side)
 

@@ -102,3 +102,23 @@ VERN.def({key:'dil_fr_rich',name:'Dilihan Frontier Homestead (Rich)',family:'dwe
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'rich',type:['dwelling-single']},build:(G,o)=>dilFrBuild('rich',G,o)});
 VERN.def({key:'dil_fr_civic',name:'Dilihan Frontier Civic Building',family:'civic-frontier',w:24,d:13,h:11,nv:4,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['civic']},build:(G,o)=>dilFrBuild('civic',G,o)});
+
+/* ---- Boatmurder and the wreck camps (D5): DLFBM (88v) plans the town in a pile of hulks, or a Hull-Breaker camp by a wreck, as
+   primitives; drawn here as the houses are. The pile is DLFBM's stand-in of lake boats until the graveyard station's own pile
+   is handed over (88v, its header). */
+const DLF_TOWNS=[];   /* {key, town|camp, plan, check} (verify.py reads it) */
+function dilFrSettle(kind,G,o){
+ o=o||{};const seed=o.seed==null?1:o.seed>>>0,key=kind+'@'+seed;
+ const T=kind==='boatmurder'?DLFBM.town({seed}):DLFBM.wreckCamp(seed),R=kind==='boatmurder'?DLFBM.planTown(T):DLFBM.planCamp(T);
+ const b=NBHULK.bounds(R.prims);
+ vnReg(kind==='boatmurder'?'Boatmurder, the free town in the pile (the Admiral, the Hull-Breakers)':'A Hull-Breaker wreck camp',(b.x0+b.x1)/2,(b.z0+b.z1)/2,
+  Math.max(b.x1-b.x0,b.z1-b.z0)*.5,8,{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:kind==='boatmurder'?['dwelling-multi','civic']:['dwelling-multi','military'],note:key});
+ const real=typeof IZDOOR!=='undefined';let n=0;
+ for(const p of R.prims){if(p.leaf&&real){IZDOOR.leaf(p.x,p.y,p.z,p.ry,p.w,p.h,Math.max(p.d,.05),p.c?vC(p.c):null,{locked:true,id:'dil_fr_'+key+'.door'+(n++)});continue;}
+  dlfPut(p);}
+ DLF_TOWNS.push({key,kind,rec:T,plan:R,check:kind==='boatmurder'?DLFBM.check(T):[]});
+}
+VERN.def({key:'dil_fr_boatmurder',name:'Boatmurder (the free town in the pile)',family:'settlement-frontier',w:204,d:204,h:20,nv:1,
+ tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['dwelling-multi','civic']},build:(G,o)=>dilFrSettle('boatmurder',G,o)});
+VERN.def({key:'dil_fr_wreckcamp',name:'Hull-Breaker Wreck Camp',family:'settlement-frontier',w:100,d:20,h:8,nv:3,
+ tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['dwelling-multi','military']},build:(G,o)=>dilFrSettle('wreckcamp',G,o)});

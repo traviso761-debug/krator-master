@@ -31,7 +31,7 @@ const DLFPLAN=(function(){
  function opening(H,key){const a=key.split('.'),f=face(H,a[0],a[1]),i=+a[2],lx=(i===0?-.18:.22)*f.len;
   const hull=a[0]==='hull',[x,z]=P.at(f.x,f.z,lx,hull?-.04:.01,f.ry);return{x,y:hull?HULL_SILL+(H.frame.hull.keelGap==null?0:H.frame.hull.keelGap):0,z,ry:f.ry,len:f.len};}
  const HULL_SILL=1.0;   /* a door cut in the plating stands above the bilge's turn, reached by steps */
- const cellH=(H,c)=>DM.WEALTH_M[H.wealth].h*(c.storeys||1);
+ const cellH=(H,c)=>DM.WEALTH_M[H.wealth].h*(c.storeys==null?1:c.storeys);
 
  /* ---- the cells: plinth, mass, cornice */
  function cells(H,out){
@@ -77,12 +77,16 @@ const DLFPLAN=(function(){
    for(const s of[-1,1])out.push(P.box('brick',...pt(a,s*.95,.08),.34,2.9,.2,a.ry));},
   plateLeaf(H,a,out){out.push(...NB.part('plateLeaf',{at:{x:a.x,y:a.y,z:a.z,ry:a.ry}}));},
   hatch(H,a,out){out.push(...NB.part('hatch',{at:{x:a.x,y:a.y,z:a.z,ry:a.ry}}));},
+  rampCut(H,a,out){/* cut low in the plating: the opening from the ground, a plate ramp out to the yard */
+   out.push(P.box('dark',a.x,0,a.z,1.2,2.2,.1,a.ry),P.box('salvage',...ptY(a,0,.9,0),1.2,.05,1.9,a.ry,{rx:-.12,c:'#6a5244'}));},
   /* windows: at the sill */
   slit(H,a,out){out.push(P.box('dark',a.x,a.y+H.style.sill,a.z,.22,.6,.08,a.ry),P.box('poplar',...ptY(a,0,.05,H.style.sill+.6),.5,.1,.1,a.ry));},
   jaliMud(H,a,out){out.push(P.jali('adobe',a.x,a.y+H.style.sill,a.z,.8,.8,a.ry));},
   jaliGypsum(H,a,out){out.push(P.jali('plaster',a.x,a.y+H.style.sill,a.z,.8,.9,a.ry),P.box('plaster',...ptY(a,0,.04,H.style.sill-.08),1.0,.08,.12,a.ry));},
   porthole(H,a,out){out.push(...NB.part('porthole',{at:{x:a.x,y:a.y+H.style.sill+.3,z:a.z,ry:a.ry}}));},
   plateShutter(H,a,out){out.push(...NB.part('plateShutter',{at:{x:a.x,y:a.y+H.style.sill,z:a.z,ry:a.ry},w:.6,h:.6}));},
+  gunPort(H,a,out){out.push(P.box('dark',a.x,a.y+H.style.sill+.2,a.z,.55,.42,.08,a.ry),
+   P.box('salvage',...ptY(a,0,.12,H.style.sill+.62),.6,.04,.5,a.ry,{rx:-.7,c:'#5a4a40'}));},
   louver(H,a,out){out.push(P.box('glass',a.x,a.y+H.style.sill,a.z,.8,1.1,.06,a.ry),P.box('timber',...ptY(a,0,.06,H.style.sill-.05),1.0,1.2,.04,a.ry),
    P.box('brick',...ptY(a,0,.06,H.style.sill+1.15),1.1,.18,.14,a.ry));}
  };
@@ -112,12 +116,13 @@ const DLFPLAN=(function(){
   reedFence(H,e,out){out.push(P.box('reed',e.x,0,e.z,e.len,1.6,.14,e.ry));
    const n=Math.max(2,Math.round(e.len/2));for(let i=0;i<=n;i++)out.push(P.box('poplar',...pt(e,-e.len/2+i*e.len/n,0),.1,1.8,.1,e.ry));},
   plateFence(H,e,out){out.push(...NB.part('plateFence',{at:{x:e.x,y:0,z:e.z,ry:e.ry},w:e.len}));},
+  platePalisade(H,e,out){out.push(...NB.part('platePalisade',{at:{x:e.x,y:0,z:e.z,ry:e.ry},w:e.len}));},
   gate(H,e,out){for(const s of[-1,1])out.push(P.box('brick',...pt(e,s*.85,0),.5,2.4,.5,e.ry));
    out.push(P.vault('brick',...ptY(e,0,0,2.2),.5,.5,1.7,e.ry+PI/2),P.box('timber',...pt(e,0,0),1.2,1.9,.08,e.ry));}
  };
 
  /* ---- the annex strip: the annexes and the pen stacked along the lot's east side, back to front */
- const ANN_D={leanTo:2.4,byre:3.0,granary:2.4,clamp:3.0,salvageYard:3.0,wheelhouse:2.4,pen:2.4};
+ const ANN_D={leanTo:2.4,byre:3.0,granary:2.4,clamp:3.0,salvageYard:3.0,wheelhouse:2.4,pen:2.4,tollHouse:2.4,still:2.4,cuttingShed:3.0};
  const ANN={
   leanTo(H,b,out){for(const [dx,dz] of[[-1,-1],[1,-1],[-1,1],[1,1]])out.push(P.box('poplar',b.x+dx*(b.w/2-.1),0,b.z+dz*(b.d/2-.1),.12,dz<0?2.4:2.0,.12,0));
    out.push(P.box('reed',b.x,2.2,b.z,b.w+.2,.1,b.d+.2,0,{rx:-.17}));},
@@ -131,6 +136,13 @@ const DLFPLAN=(function(){
    out.push(P.box('timber',b.x+b.w*.2,0,b.z+b.d*.15,1.4,.8,.7,0),P.box('poplar',b.x+b.w*.3,0,b.z-b.d*.3,.14,3.0,.14,0),
     P.box('poplar',b.x+b.w*.3,3.0,b.z-b.d*.3,.1,.1,1.4,0),P.cyl('salvage',b.x+b.w*.3,0,b.z+b.d*.35,.6,.7,0));},
   wheelhouse(H,b,out){out.push(...NB.part('wheelhouse',{at:{x:b.x,y:0,z:b.z,ry:0},w:b.w-.3,d:b.d-.3}));},
+  tollHouse(H,b,out){out.push(...NB.part('wheelhouse',{at:{x:b.x,y:0,z:b.z,ry:0},w:b.w-.4,d:b.d-.4}),
+   P.box('poplar',b.x-b.w/2,0,b.z+b.d/2+.3,.16,1.1,.16,0),P.box('poplar',b.x,1.0,b.z+b.d/2+.3,b.w,.1,.1,0,{c:'#2a2422'}));},
+  still(H,b,out){out.push(P.box('timber',b.x,0,b.z,b.w*.7,.8,b.d*.5,0),P.cyl('brass',b.x-.3,.8,b.z,.8,.9,0,{c:'#b06a3a'}),
+   P.dome('brass',b.x-.3,1.7,b.z,.8,.4,{c:'#b06a3a'}),P.cyl('brass',b.x+.4,.8,b.z,.12,1.1,0,{rx:.6,c:'#b06a3a'}),P.cyl('timber',b.x+.7,0,b.z+.4,.6,.8,0));},
+  cuttingShed(H,b,out){for(const [dx,dz] of[[-1,-1],[1,-1],[-1,1],[1,1]])out.push(P.box('poplar',b.x+dx*(b.w/2-.1),0,b.z+dz*(b.d/2-.1),.12,2.4,.12,0));
+   out.push(...NB.part('plateLean',{at:{x:b.x,y:2.2,z:b.z+b.d/2,ry:0},w:b.w,d:b.d,h:.4}),
+    P.box('salvage',b.x,0,b.z,b.w*.6,.5,b.d*.5,.3,{c:'#7a4a34'}),P.box('timber',b.x+b.w*.25,0,b.z-b.d*.25,1.0,.8,.6,0));},
   pen(H,b,out){for(const [dx,dz] of[[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1]])out.push(P.box('poplar',b.x+dx*(b.w/2-.06),0,b.z+dz*(b.d/2-.06),.1,1.2,.1,0));
    for(const y of[.45,.95]){out.push(P.box('poplar',b.x,y,b.z-b.d/2+.06,b.w,.06,.06,0),P.box('poplar',b.x,y,b.z+b.d/2-.06,b.w,.06,.06,0),
     P.box('poplar',b.x+b.w/2-.06,y,b.z,.06,.06,b.d,0));}}
@@ -152,6 +164,13 @@ const DLFPLAN=(function(){
    out.push(P.box('plaster',c.x,h-.35,c.z,c.sx+.06,.16,c.sz+.06,0));},
   sunDisc(H,a,out){out.push(P.cyl('orange',a.x,(a.y==null?0:a.y)+2.3,a.z,.4,.04,a.ry,{rx:PI/2}));},
   patch(H,a,out){out.push(P.box(WALL_FAMILY[H.style.wallAlt]||'clinker',a.x+.9,.6,a.z,.9,.7,.04,a.ry));},
+  ensign(H,a,out){const [x,z]=P.at(a.x,a.z,.7,.25,a.ry),y=a.y==null?0:a.y;
+   out.push(P.box('poplar',x,y,z,.07,3.4,.07,0),P.box('tarp',x+.45*Math.cos(a.ry),y+2.7,z-.45*Math.sin(a.ry),.9,.6,.02,a.ry,{c:'#2c1c1a'}));},
+  rankLamps(H,a,out){const y=a.y==null?0:a.y;for(const lx of[-.75,-1.0,-1.25]){const [x,z]=P.at(a.x,a.z,lx,.12,a.ry);
+   out.push(P.cyl('glass',x,y+2.3,z,.14,.22,0,{c:'#ffb050'}));}},
+  nameBoard(H,a,out){const F=H.frame;if(!F.hull)return;out.push(P.box('timber',F.hull.x,F.hull.depth*.7,F.hull.z+F.hull.beam/2*.9+.05,2.0,.4,.04,0,{c:'#d8cfbe'}));},
+  boardingNet(H,a,out){const F=H.frame;if(!F.hull)return;out.push(P.box('wattle',F.hull.x+F.hull.len*.25,.6,F.hull.z+F.hull.beam/2*.9+.08,3.0,F.hull.depth-.8,.04,0,{c:'#6a5a40'}));},
+  bellPost(H,a,out){out.push(P.box('poplar',a.x+1.4,0,a.z+.8,.14,2.6,.14,0),P.box('poplar',a.x+1.4,2.6,a.z+.8,.9,.12,.12,0),P.dome('brass',a.x+1.75,2.1,a.z+.8,.4,.45));},
   rustVine(H,a,out){out.push(P.box('vine',a.x-.8,0,a.z,.9,1.8,.06,a.ry),P.box('vine',a.x-.5,1.6,a.z,.5,.5,.06,a.ry));}
  };
 

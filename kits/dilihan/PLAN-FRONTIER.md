@@ -261,6 +261,20 @@ granary yard), and `KHAMLET.DLF.pick(DLFMOD, rec, spec)` the house, the first of
 boxes, the breakers' village has its hulk steads and hulk hall, the same village draws the same houses twice. No page takes the
 row yet (a north-basin region page would, as `openworld/isle-demo` takes the others).
 
+**D5 as built (2026-12-10).** The record carries `faction` (free or `BF-01`) and `breakerShare`, and ten bandit parts
+(`rampCut`, `gunPort`, `platePalisade`, `tollHouse`, `still`, `cuttingShed`, `boardingNet`, `ensign`, `rankLamps`, plus the free
+settlers' `nameBoard` and `bellPost`), allowed only on a Hull-Breaker house (the wreck camp's toll house excepted) and the hull
+parts only on a hull. `extra/88v-dil-boatmurder.js` (`DLFBM`, `[G data]`) fits the town into a pile of hulk records: rooms in
+the holds level over level and shacks on the decks, each deck a quarter with its breakerShare, gangways (a spanning tree plus
+every gap under 6 m), the admiralty on the biggest hulk (assembly, the Admiral's cabin, the pass-token office, the bell), the
+gate ramp, and a ring of settler houses round the pile; `DLFBM.check` proves rooms in their hulls, gangways on decks, every hulk
+reached from the gate, no house on another or on the pile. `wreckCamp(seed)` is one or two outlaw hulk steads and two to four
+claims, 12 to 30 Hull-Breakers, with a toll house. `planTown` and `planCamp` give the primitives; `88u` draws them as defs
+`dil_fr_boatmurder` and `dil_fr_wreckcamp`, two new rows on the page, and `verify.py` checks them (`boatmurder-town`).
+`tests/test-boatmurder.js` (13). **Not yet:** the pile is DLFBM's stand-in of lake boats (`standInPile`), not the graveyard
+station's own hulks on `core/sockets`; the rooms are records, drawn as openings in the plating, not walked interiors; the
+census gives about 450 to 500 in the stand-in pile of seven boats, so the full 2,000 waits on the graveyard's bigger pile.
+
 | Step | What | Done when |
 |---|---|---|
 | D0 | `88s` record; `tests/test-frontier.js` (`T.neg`: a dome on reed walls, a 4.8 m vault, a hull off the bed) | every rule holds over 10,000 seeds a wealth |

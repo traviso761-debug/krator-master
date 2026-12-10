@@ -51,6 +51,14 @@ const SHEET = {
     {
       family: 'Reed houses by the lake',
       keys: [0, 1, 2, 3, 4, 5].map(function (v) { return { key: 'dil_fr_poor', o: { v: v, kind: 'reedHouse', site: 'lake' }, label: 'Reed house #' + v }; })
+    },
+    {
+      family: 'Hull-Breaker wreck camps',
+      keys: [1, 2].map(function (s) { return { key: 'dil_fr_wreckcamp', o: { seed: s }, label: 'Wreck camp #' + s }; })
+    },
+    {
+      family: 'Boatmurder - the pile and its settlers',
+      keys: [{ key: 'dil_fr_boatmurder', o: { seed: 1 }, label: 'Boatmurder' }]
     }
   ]
 };
