@@ -207,7 +207,7 @@ function buildVernMerchantTower(G,o){reseed(7541+(o.v|0));
  const BW=5.2,BH=4.0,by=cTop+.28;
  vB('vStone',0,cTop,0,BW+.55,.28,BW+.55,0,stD);
  // 4 corner masonry piers + 4 mid-face mullions + dark interior shaft floor so wind shafts read deeply open
- vB('vDarkB',0,by,0,BW-1.1,.18,BW-1.1,0);
+ vB('vWood',0,by,0,BW-1.1,.18,BW-1.1,0,wood);   /* the shaft's plank floor (a dark plate read as a void: Travis, 2026-12-10) */
  for(const sx of[-1,1])for(const sz of[-1,1])vB('vStone',sx*(BW/2-.34),by,sz*(BW/2-.34),.68,BH,.68,0,orSt);
  for(let f=0;f<4;f++){const a=f*Math.PI/2,m=loc(0,0,0,BW/2-.24,a);vB('vStone',m[0],by,m[1],.42,BH,.48,a,st);
   // twin open-louvred wind-intake bays per face: 6 angled hardwood louvre slats + projecting tie-poles
@@ -262,7 +262,7 @@ function buildVernShrineSmall(G,o){reseed(7551+(o.v|0));
  vPst('vPipeC',0,dy+dH-.05,CZ,.12,.95,cu);vBall('vFinial',0,dy+dH+.95,CZ,.24,gold);
  // forecourt incense brazier + votive lamps & bell frame
  {const bz=FZ+2.95;vPst('vPostS',0,PY,bz,.46,.42,stD);vPst('vPipeC',0,PY+.42,bz,.52,.24,cu);
-  vB('vDarkB',0,PY+.64,bz,.62,.05,.62,0);vBall('vEmber',0,PY+.72,bz,.16);vBall('vEmber',.14,PY+.7,bz-.08,.11);}
+  vB('vStone',0,PY+.64,bz,.62,.05,.62,0,vC(0x8a8078));   /* the brazier's ash bed */vBall('vEmber',0,PY+.72,bz,.16);vBall('vEmber',.14,PY+.7,bz-.08,.11);}
  for(const s of[-1,1])vnLampPost(s*2.85,PY,FZ+3.1,2.7);
  {const bx=-3.25,bz=FZ+1.5;for(const s of[-1,1])vPst('vPost',bx+s*.55,PY,bz,.07,2.35,wood);
   vB('vWood',bx,PY+2.35,bz,1.35,.14,.18,0,wood);vBall('vFinial',bx,PY+1.95,bz,.26,gold,1.25);}}
@@ -287,7 +287,7 @@ function buildVernTownShrine(G,o){reseed(7561+(o.v|0));
   // grand bronze-and-ashlar incense altar brazier in the centre of the forecourt
   const bz=FZ+3.85;vPst('vPostS',0,Y0,bz,1.15,.36,stD);vPst('vPostS',0,Y0+.36,bz,.82,.55,orSt);
   vPst('vPipeC',0,Y0+.91,bz,.95,.36,cu);vBq('vHoop',0,Y0+1.1,bz,.98,.98,1,qEuler(Math.PI/2,0,0),gold);
-  vB('vDarkB',0,Y0+1.24,bz,1.15,.06,1.15,0);
+  vB('vStone',0,Y0+1.24,bz,1.15,.06,1.15,0,vC(0x8a8078));   /* the altar brazier's ash bed */
   for(let e=0;e<6;e++){const a=e/6*TAU;vBall('vEmber',Math.cos(a)*.32,Y0+1.34,bz+Math.sin(a)*.32,.15);}
   vBall('vEmber',0,Y0+1.42,bz,.22);
   // flanking copper incense censers on tripods & Izani banners
