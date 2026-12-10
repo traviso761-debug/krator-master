@@ -207,6 +207,7 @@ function xlCanyonLanes(key){const S=XL.SPECS[key],Lay=S.layout,H=Lay.hug,rows=La
  const G=xlGeo(key),west=-Lay.half,minL=H.minLane==null?24:H.minLane;
  const halfE=Lay.halfE==null?Lay.half:Lay.halfE;
  for(let j=0;j<rows.length-1;j++){const east=G.stream?Math.min(halfE,xlEast(G,(rows[j]+rows[j+1])/2)):halfE,gap=x=>xlDw(key,x,rows[j+1])-xlDw(key,x,rows[j]);
+  if((H.skip||[]).includes(j))continue;   /* hug.skip: a band kept whole (Weaver's 124-180 band: its regular houses back to back) */
   let n=0;for(let x=west;x<=east;x+=10)n=Math.max(n,Math.ceil(gap(x)/H.fill)-1);if(n<1)continue;
   /* the longest stretch where every band keeps minLane */
   let best=null,cur=null;for(let x=west;x<=east+.1;x+=10){if(gap(x)/(n+1)>=minL){if(!cur)cur=[x,x];cur[1]=x;}else if(cur){if(!best||cur[1]-cur[0]>best[1]-best[0])best=cur;cur=null;}}
@@ -246,7 +247,10 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const FS=Lay.fields||{};if(FS.orchard)for(const F of T.fields)T.civic=T.civic.concat(xlPlaceCivic(key,C,L,(F.plots||[]).map(([x,d])=>['xa_orchard_plot',x,d,0,'the '+(F.crop||'orchard')+' plot on bench '+(F.bench+1),FS.plot|0,false,true])));}},
  {name:'the streets',run(C){const S_=K().SL,line=(d,x0,x1,st)=>{const P=[];for(let x=x0;x<=x1+.1;x+=st)P.push(L.P(x,xlRowZ(key,x,d)));return P;};
    S_.addWay('main',line(R0,west-40,G.stream?G.stream.x+70:Lay.half+40,15),3,{tag:'the shore road'});
-   for(let i=1;i<rows.length;i++){const d=rows[i];S_.addWay('side',line(d,west,eastAt(d)-(G.stream?6:0),15),3,{tag:'row '+i});}
+   /* a row left out between two stairs (layout.omit [[row, x0, x1]]) is drawn in its pieces either side */
+   for(let i=1;i<rows.length;i++){const d=rows[i],x1=eastAt(d)-(G.stream?6:0),om=(Lay.omit||[]).filter(o=>o[0]===i).sort((a,b)=>a[1]-b[1]);let xs=west,pc=0;
+    for(const o of om){if(o[1]-xs>=15)S_.addWay('side',line(d,xs,o[1],15),3,{tag:'row '+i+(pc++?' ('+(pc)+')':'')});xs=Math.max(xs,o[2]);}
+    if(x1-xs>=15)S_.addWay('side',line(d,xs,x1,15),3,{tag:'row '+i+(pc?' ('+(pc+1)+')':'')});}
    for(const x of Lay.stairs){const P=[];for(let d=R0;d<=top+.1;d+=15)P.push(L.P(x,xlRowZ(key,x,d)));S_.addWay('side',P,3,{tag:'the terrace stair x'+x});}
    for(const B of G.benches)S_.addWay('lane',line(B.d0+7,B.x0+6,B.x1-6,15),3,{tag:'the lane on bench '+(B.i+1)});
    /* the canyon lanes (layout.hug.fill) */
@@ -260,6 +264,11 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    for(let j=0;j<rows.length-1;j++){const dA=rows[j],dB=rows[j+1],east=eastAt((dA+dB)/2),cl=CL.find(c=>c.j===j);
     let E=[west].concat(Lay.stairs.filter(x=>x>west+40&&x<east-40),[east]);if(cl)E=E.concat([cl.xa,cl.xb].filter(x=>x>west+20&&x<east-20&&!E.some(e=>Math.abs(e-x)<20))).sort((a,b)=>a-b);
     for(let i=0;i<E.length-1;i++){const last=G.stream?i===E.length-2:(Lay.side==='west'?i===0:i===E.length-2),inL=cl&&E[i]>=cl.xa-1&&E[i+1]<=cl.xb+1;
+     /* layout.omit: a column whose upper row is left out takes the band above into one block (two rows of houses back to back,
+        the owner 2026-12-09: Weaver's regular houses stood one row to a 38 m band); the band above it is then not its own block */
+     const omIn=r=>(Lay.omit||[]).some(o=>o[0]===r&&E[i]>=o[1]-1&&E[i+1]<=o[2]+1);
+     if(!inL&&omIn(j))continue;
+     if(!inL&&j+2<rows.length&&omIn(j+1)&&!CL.some(c=>c.j===j+1)){const hi=rows[j+2];blocks.push({id:'b-'+i+'-'+j,i,j,last,lo:dA,hi,merged:true,at:[(E[i]+E[i+1])/2,(dA+hi)/2],poly:xlBand(key,L,dA,hi,E[i],E[i+1],j===0?5:4.5),lanes:false});continue;}
      if(!inL){blocks.push({id:'b-'+i+'-'+j,i,j,last,at:[(E[i]+E[i+1])/2,(dA+dB)/2],poly:xlBand(key,L,dA,dB,E[i],E[i+1],j===0?5:4.5),lanes:false});continue;}
      /* a column the canyon lanes cross: a block between each pair of them (at its nominal depths lo, hi) */
      const xm=(E[i]+E[i+1])/2,a=xlDw(key,xm,dA),b=xlDw(key,xm,dB);
@@ -272,7 +281,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
       metre) holds its households with a margin: the bench quarters the benches' strips, the stream's the column against the
       stream, the shore's the two lowest rows and the slope's the rows above, each nearest its anchor (the market's square,
       the temple, else the landing); the rest quarter (xlRest) what is left */
-   const tq=xlQuarterTargets(key),room=b=>{let n=0;k.SL.R.eachInPoly(b.poly,kk=>{if(k.SL.R.occ[kk]===k.OCC.FREE)n++;});return n*C.tune.cell*C.tune.cell*(Lay.density==null?XL.DENSITY:Lay.density);};   /* layout.density: an Atitlan town packs a house to some 150 m2 of block, not 520 */
+   const tq=xlQuarterTargets(key),room=b=>{let n=0;k.SL.R.eachInPoly(b.poly,kk=>{if(k.SL.R.occ[kk]===k.OCC.FREE)n++;});return n*C.tune.cell*C.tune.cell*(Lay.density==null?XL.DENSITY:Lay.density)*(b.merged?(Lay.omitRoom==null?.6:Lay.omitRoom):1);};   /* a merged block (layout.omit) fronts its two streets as a single band does: its middle is backs and yards */   /* layout.density: an Atitlan town packs a house to some 150 m2 of block, not 520 */
    const free=blocks.slice(),capQ={},take=(q,list)=>{let cap=capQ[q.id]||0;const want=tq[q.id]*XL.MARGIN*((T.marginQ||{})[q.id]||1);for(const b of list){if(cap>=want)break;b.quarter=q.id;b.kind=q.id;cap+=room(b);free.splice(free.indexOf(b),1);}capQ[q.id]=cap;return cap>=want;};
    const temple=T.civic.find(l=>l.key==='xa_temple'),main=xlMain(Lay);
    const anchor=q=>q.role==='market'&&mk?[mk.x,md0+mk.d/2]:q.role==='civic'&&temple?[temple.x+L.o[0],xlDwInv(key,temple.x+L.o[0],xlShoreZ(key,temple.x+L.o[0])-(temple.z+L.o[1]))]:[main,R0];
@@ -303,7 +312,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
      if(b.j==null||rows[b.j+1]==null)return false;
      for(const sx of [-1,1])for(const sz of [-1,1]){const X=bc[0]+bu[0]*bo.hw*sx+v[0]*bo.hd*sz+L.o[0],Z=bc[1]+bu[1]*bo.hw*sx+v[1]*bo.hd*sz+L.o[1],d=xlDwInv(key,X,xlShoreZ(key,X)-Z);
       if(b.fA!=null){const wa=xlDw(key,X,rows[b.j]),wb=xlDw(key,X,rows[b.j+1]),wd=xlDw(key,X,d),m=4.5/Math.max(1,wb-wa),f=(wd-wa)/Math.max(1,wb-wa);if(f<b.fA+m||f>b.fB-m)return true;continue;}   /* a canyon lane's block: its share of the gap at the corner's own x (the lanes bend across a column) */
-      if(d<rows[b.j]+4.5||d>rows[b.j+1]-4.5)return true;}
+      if(d<(b.lo==null?rows[b.j]:b.lo)+4.5||d>(b.hi==null?rows[b.j+1]:b.hi)-4.5)return true;}   /* a merged block (layout.omit): its own bounds */
      return false;};
    /* deep: only a block whose rows stand far enough apart for the piece's depth (its insets and 4 m): the Orders' temples and the\n      slope's works (on xs01's ground, 2026-12-08, Sēkrid-Rībhar's drying floors outgrew their rows onto the street) */
    const host=(wk,qid,a,why,v,deep)=>{const D=xlDims(wk,v|0);if(!D)return false;const fits=b=>!deep||(b.j<rows.length-1&&(b.lo==null?rows[b.j+1]-rows[b.j]:xlDw(key,b.at[0],b.hi)-xlDw(key,b.at[0],b.lo))-9-4>=D.d);   /* a canyon lane's block: its own depth */
@@ -560,7 +569,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z);};
  const fieldAt=(x,z)=>(T.fields||[]).some(f=>f.poly&&(xlInPoly([x,z],f.poly)||f.poly.some((p,i)=>segD(x,z,p,f.poly[(i+1)%f.poly.length])<XL.ROW_REACH+6)));
  const lin=(x,z)=>lined(x,z)||fieldAt(x,z);
- const trimTag=tg=>/^row \d+$/.test(tg)||/^the lane on bench/.test(tg)||/^the terrace stair/.test(tg)||/^the canyon lane/.test(tg)||tg==='the shore road';
+ const trimTag=tg=>/^row \d+( \(\d+\))?$/.test(tg)||/^the lane on bench/.test(tg)||/^the terrace stair/.test(tg)||/^the canyon lane/.test(tg)||tg==='the shore road';
  const W=[],gaps=[];
  for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);const tg=w.tag||'';
   if(trimTag(tg)&&!w.closed){let on=pts.map(p=>lin(p[0],p[1]));const a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;
