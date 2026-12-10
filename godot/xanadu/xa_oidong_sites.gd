@@ -68,6 +68,11 @@ var region: RefCounted = null
 var records: Array = []              # [G data]: {id, kind, at: [x, y, z] (scene frame), ...}
 var placed := {}
 var notes: Array = []
+var lip_dir: Variant = null           # the Great Cataract's way down the scarp (scene frame, unit; Strongbow's mount reads it)
+## called after the scarp's ground and the cauldron are in, before the face is laid: a place cut into the scarp (Strongbow's bay,
+## xanadu/xa_strongbow_mount.gd) is set there and registers its footprint in face_keep_out, where no face is laid
+var before_face := Callable()
+var face_keep_out: Array = []          # region shape records (xa_region_ground add_shape): {c, ax, az, x0, x1, z0, z1}
 var _repo := ""
 
 
@@ -130,6 +135,7 @@ func place(p_region: RefCounted) -> void:
 		return
 	var lip_h := _hr(lip, Vector2(-(nxt - lip).normalized().y, (nxt - lip).normalized().x))
 	var dir := (nxt - lip).normalized()
+	lip_dir = dir
 	# the scarp first (the table's edge a cliff), then the cauldron cut into it
 	var SC := _scarp(lip, lip_h, dir)
 	region.call("add_scarp", SC)
@@ -160,6 +166,8 @@ func place(p_region: RefCounted) -> void:
 	add_child(c)
 	c.build({"lip": R["lip"], "foot": R["foot"], "dir": R["dir"], "lip_w": REACH_W, "foot_w": REACH_W * 1.6, "pool_r": POOL_R, "mist_k": 0.6})
 	placed["cataract"] = 1
+	if before_face.is_valid():
+		before_face.call()
 	if _scarp_face(SC) > 0:
 		placed["scarp_face"] = 1
 	print("xa_oidong_sites: the Great Cataract at %.0f, %.0f: lip %.1f, pool %.1f (%d m) in %d ms" % [lip.x, lip.y, lip_h, lvl,
@@ -370,6 +378,13 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 	var dd: Vector2 = S["dir"]
 	if absf(m.dot(Vector2(-dd.y, dd.x))) < HALF + 25.0 and m.dot(dd) > -40.0:
 		return false
+	for K: Dictionary in face_keep_out:
+		var km := (a + b) * 0.5 - (K["c"] as Vector2)
+		var kx := km.dot(K["ax"])
+		var kz := km.dot(K["az"])
+		var mg := float(K.get("margin", 30.0))
+		if kx > float(K["x0"]) - mg and kx < float(K["x1"]) + mg and kz > float(K["z0"]) - mg and kz < float(K["z1"]) + mg:
+			return false
 	var oa := _down(S, a)
 	var ob := _down(S, b)
 	if oa == Vector2.ZERO and ob == Vector2.ZERO:

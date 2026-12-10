@@ -212,6 +212,55 @@ static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 ## table is left alone) drops `drop` there, the slope below it eased from c0 - drop down to `c1` (the plain), where it meets the
 ## ground again: h' = c1 + (h - c1) (c0 - drop - c1) / (c0 - c1). Its height fades from `r0` to `r1` round `ctr`, so the cliff
 ## lowers into the slope at its ends. {box: Rect2, cell, nx, nz, mask: PackedByteArray, c0, c1, drop, ctr: Vector2, r0, r1}
+## SHAPES: a place's own ground laid into the drawn ground: a grid in the place's frame (ax, az: its axes in the scene frame,
+## unit; origin c), each node a target height and a weight (1 inside the place, eased to 0 round it), cut and filled. Strongbow's
+## bay on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd: its scene's own cliff, scaled to the face, and its foot terrace).
+## Laid after the scarps and steps (the cliff it is cut into is theirs), before the basins and rivers
+var shapes: Array = []                # {c, ax, az, gx0, gz0, cell, nx, nz, H, W, box, x0, x1, z0, z1}
+
+
+func add_shape(R: Dictionary) -> Dictionary:
+	var c: Vector2 = R["c"]
+	var ax: Vector2 = R["ax"]
+	var az: Vector2 = R["az"]
+	var gx1 := float(R["gx0"]) + float(R["cell"]) * float(int(R["nx"]) - 1)
+	var gz1 := float(R["gz0"]) + float(R["cell"]) * float(int(R["nz"]) - 1)
+	var bx := Rect2(c, Vector2.ZERO)
+	for sx: float in [float(R["gx0"]), gx1]:
+		for sz: float in [float(R["gz0"]), gz1]:
+			bx = bx.expand(c + ax * sx + az * sz)
+	R["box"] = bx
+	shapes.append(R)
+	_invalidate_box_all(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+	return R
+
+
+## the ground at (x, z) given h (pure: the chunk workers call it): lerp(h, target, weight), both bilinear on the shape's grid
+static func shape_h(R: Dictionary, x: float, z: float, h: float) -> float:
+	if not (R["box"] as Rect2).has_point(Vector2(x, z)):
+		return h
+	var p := Vector2(x, z) - (R["c"] as Vector2)
+	var cell: float = R["cell"]
+	var fx := (p.dot(R["ax"]) - float(R["gx0"])) / cell
+	var fz := (p.dot(R["az"]) - float(R["gz0"])) / cell
+	var nx: int = R["nx"]
+	var nz: int = R["nz"]
+	if fx < 0.0 or fz < 0.0 or fx > float(nx - 1) or fz > float(nz - 1):
+		return h
+	var i := mini(int(fx), nx - 2)
+	var j := mini(int(fz), nz - 2)
+	var tx := fx - float(i)
+	var tz := fz - float(j)
+	var W: PackedFloat32Array = R["W"]
+	var k := j * nx + i
+	var w := lerpf(lerpf(W[k], W[k + 1], tx), lerpf(W[k + nx], W[k + nx + 1], tx), tz)
+	if w <= 0.0:
+		return h
+	var H: PackedFloat32Array = R["H"]
+	var t := lerpf(lerpf(H[k], H[k + 1], tx), lerpf(H[k + nx], H[k + nx + 1], tx), tz)
+	return lerpf(h, t, w)
+
+
 var scarps: Array = []
 
 
@@ -340,6 +389,8 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 		h = scarp_h(Sc, x, z, h)
 	for S: Dictionary in steps:
 		h = step_h(S, x, z, h)
+	for R: Dictionary in shapes:
+		h = shape_h(R, x, z, h)
 	if not basins.is_empty():
 		var bl: Variant = _basin_bins.get(Vector2i(floori(x / BASIN_BIN), floori(z / BASIN_BIN)))
 		if bl != null:

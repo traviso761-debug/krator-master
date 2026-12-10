@@ -10,7 +10,10 @@ const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 
 const FOOT_Y := 760.0
-const LIP_Y := 1400.0   # +640 m above foot terrace
+const LIP_Y := 1400.0   # +640 m above foot terrace (strongbow.gd's own ground)
+## the lip's height in this frame: LIP_Y on the scene's own ground; a host that seats the arcology on another cliff (the Xanadu
+## sphere's Oidong scarp: xanadu/xa_strongbow_mount.gd) sets sb_lip_y to its table's height there
+var lip_y := LIP_Y
 
 var lifts: Array = []
 var primary_lift: Node3D = null
@@ -67,6 +70,8 @@ func build(host: Node3D) -> void:
 	var town_root: Node3D = host.get("town_root")
 	var interiors_root: Node3D = host.get("interiors_root")
 	var static_body: StaticBody3D = host.get("static_body")
+	if host.get("sb_lip_y") != null:
+		lip_y = float(host.get("sb_lip_y"))
 
 	var arco := Node3D.new()
 	arco.name = "StrongbowArcology"
@@ -120,7 +125,7 @@ func build(host: Node3D) -> void:
 	_add_pbr_cyl(arco, static_body, "TowerCrown", Vector3(-64.0, nock_y + 194.0, -34.0), 12.8, 12.0, m_roof, 0.065)
 
 	# Upper Rim Gallery & Road Bridge on the +1,400 m Scarp Lip (z = -240)
-	_add_pbr_box(arco, static_body, "ScarpLipGallery", Vector3(-55.0, LIP_Y - 1.2, -210.0), Vector3(130.0, 3.2, 32.0), m_ashlar)
+	_add_pbr_box(arco, static_body, "ScarpLipGallery", Vector3(-55.0, lip_y - 1.2, -210.0), Vector3(130.0, 3.2, 32.0), m_ashlar)
 	# Fallen Lower Hull salvage fragments in scree west of plaza
 	_add_pbr_box(arco, static_body, "FallenHull_A", Vector3(-135.0, FOOT_Y + 4.0, -18.0), Vector3(26.0, 11.0, 14.0), m_anc, 0.24)
 	_add_pbr_box(arco, static_body, "FallenHull_B", Vector3(-156.0, FOOT_Y + 2.5, 12.0), Vector3(22.0, 8.0, 12.0), m_brass, -0.18)
@@ -242,7 +247,7 @@ func build(host: Node3D) -> void:
 	metrics["interiors"] += 1
 
 	# Upper Scarp Lip Customs & Lift Dispatch Hall (y = 1400.42, z = -275)
-	var lip_hall_y := LIP_Y + 0.42
+	var lip_hall_y := lip_y + 0.42
 	XaInteriorBuilder.build_hall(interiors_root, ibody, {
 		"name": "ScarpLipCustomsHall",
 		"origin": Vector3(0.0, lip_hall_y, -276.0),
@@ -276,7 +281,7 @@ func build(host: Node3D) -> void:
 
 	# Wire existing Oidong courier relay stele & regional trade cargo props
 	host.call("place_runtime_glb_node", town_root, "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
-		"Oidong_CourierRelayStele", "LipCourierRelayStele", Vector3(-16.0, LIP_Y, -258.0), 0.25, 1.0, Vector3(1.8, 2.8, 1.8), static_body)
+		"Oidong_CourierRelayStele", "LipCourierRelayStele", Vector3(-16.0, lip_y, -258.0), 0.25, 1.0, Vector3(1.8, 2.8, 1.8), static_body)
 	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/ancient_salvage_crate.glb",
 		"LobbySalvageCrate", Vector3(-7.6, lobby_y + 0.03, 30.8), 0.3, 1.0, Vector3(1.1, 0.9, 1.0), ibody)
 	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/container_slatted_crate.glb",

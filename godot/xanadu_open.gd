@@ -51,6 +51,7 @@ var air: Node = null
 var flora: Node3D = null
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
+var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
@@ -317,6 +318,11 @@ func _setup_world() -> void:
 			oidong_sites = (load("res://xanadu/xa_oidong_sites.gd") as GDScript).new()
 			oidong_sites.name = "OidongSites"
 			anchor.add_child(oidong_sites)
+			# STRONGBOW (xanadu/xa_strongbow_mount.gd): the cliff arcology in its bay on the spur's end face, built by its own scene's
+			# builder (strongbow/sb_arcology.gd) when the camera comes within the town table's mount_r. Sited once the scarp's ground
+			# is in and before its face is laid, which keeps out of the bay. --no-strongbow
+			if not OS.get_cmdline_user_args().has("--no-strongbow"):
+				oidong_sites.set("before_face", _mount_strongbow)
 			oidong_sites.call("place", region)
 			metrics["oidong_sites"] = {"placed": oidong_sites.get("placed"), "notes": oidong_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oi}
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
@@ -489,6 +495,8 @@ func _post(st: SurfaceTool, foot: Vector3, top: float) -> void:
 
 ## the town table, its seats carried into the scene frame
 func _load_towns() -> void:
+	if not towns_table.is_empty():
+		return   # (read already: Strongbow's mount reads it while the Oidong sites are laid)
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(TOWN_TABLE))
 	if not (doc is Dictionary):
 		push_warning("xanadu_open: no town table at %s (openworld/xanadu-sphere/tools/bake_town_table.py)" % TOWN_TABLE)
@@ -686,6 +694,28 @@ static func tree_line_m(meta: Dictionary) -> float:
 	return float(meta.get("datum_m", -512.0)) + (float(clim["tm"]) - TREE_LINE_C) / lapse
 
 
+
+## Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd), from the town table's pin, down the Great Cataract's way
+func _mount_strongbow() -> void:
+	_load_towns()
+	for t_v: Variant in towns_table:
+		var tr: Dictionary = t_v
+		if str(tr.get("id", "")) != "sfgtxw10kr" or not tr.has("sx"):
+			continue
+		strongbow = (load("res://xanadu/xa_strongbow_mount.gd") as GDScript).new()
+		strongbow.name = "Strongbow"
+		anchor.add_child(strongbow)
+		var down: Variant = oidong_sites.get("lip_dir")
+		if not bool(strongbow.call("site", region, Vector2(float(tr["sx"]), float(tr["sz"])), down if down != null else Vector2(-0.936, -0.352))):
+			push_warning("xanadu_open: Strongbow's pin finds no face down the scarp; not mounted")
+			strongbow.queue_free()
+			strongbow = null
+			return
+		(oidong_sites.get("face_keep_out") as Array).append(strongbow.get("bay"))
+		metrics["strongbow"] = (strongbow.get("walk") as Dictionary).duplicate()
+		print("xanadu_open: Strongbow sited: %s" % str(metrics["strongbow"]))
+		return
+
 func _process(dt: float) -> void:
 	super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
@@ -709,6 +739,8 @@ func _process(dt: float) -> void:
 	_wind_water()
 	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
 	XaDam.update_town(anchor, cam.global_position)
+	if strongbow != null and bool(strongbow.get("auto")):
+		strongbow.call("update", cam.global_position)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -805,6 +837,16 @@ func _next_batch_job() -> void:
 			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
 			if dw.has_meta("town_mount"):
 				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
+		# "sb_frame": true: eye and at in Strongbow's builder frame (strongbow/sb_arcology.gd: its foot at y 760, the cliff toward
+		# -z), turned into the scene frame; the arcology built at once for the shot (the mount's worker is for the approach)
+		if bool(j.get("sb_frame", false)) and strongbow != null:
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var q: Array = j[key]
+					var s3: Vector3 = strongbow.transform * Vector3(float(q[0]), float(q[1]), float(q[2]))
+					j[key] = [s3.x, s3.y, s3.z]
+			if not bool(strongbow.get("built")) and strongbow.is_inside_tree():
+				strongbow.call("build_now")
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():
