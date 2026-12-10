@@ -68,6 +68,8 @@ ASBUILT_NIGHTLY = [
     # the arcology units have no rooms (unclaimed volume only, never gated) and outrun the stall watchdog alone
     ('settlements/drum/dist/drum.html', 'drum', ['--skip-units', '^(arcology|forest_ring_arcology)$']),
     ('kits/cascade/dist/cascade.html', 'cascade', []),
+    # the highlander frontier homesteads and civic buildings (kits/highlands PLAN-FRONTIER.md HF2; review kits/highlands/asbuilt/frontier)
+    ('kits/highlands/dist/highlands-frontier.html', 'highlands-frontier', []),
     # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
     # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
     ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),

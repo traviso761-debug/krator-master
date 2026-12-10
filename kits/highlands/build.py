@@ -87,7 +87,7 @@ if '--frontier' in sys.argv:
     paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
     paths['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
     paths['88o9-nb-hulk-record.js'] = os.path.join(NB_DIR, 'src', '40-nb-hulk-record.js')
-    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88p-hl-fr-mod-record.js', '88q-hl-fr-mod-plan.js', '88r-hl-fr-mod-houses.js')})
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88p-hl-fr-mod-record.js', '88q-hl-fr-mod-plan.js', '88r-hl-fr-mod-houses.js', '88s-hl-fr-civic.js')})
     side_nb = {}
     virtual = {FURN_BUNDLE: furniture_bundle(), '88x5-nb-matlib-pack.js': matlib_pack.fragment(NB_DIR, 'northbasin', side=side_nb)}
     S = ksheet.compose(HERE, paths, generative=generative + ['88r-hl-fr-mod-houses.js'], pack='highlands', virtual=virtual, target='frontier')

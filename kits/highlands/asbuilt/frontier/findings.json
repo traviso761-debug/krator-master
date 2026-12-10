@@ -1,0 +1,6606 @@
+{
+"page": "kits/highlands/dist/highlands-frontier.html",
+"adapter": "highlands-frontier",
+"index": {
+"meshes": 35,
+"leaves": 1,
+"tris": 91762,
+"cap": 91780,
+"arch": 91762,
+"shell": 0,
+"ground": 0,
+"cells": 97760,
+"items": 290712,
+"ms": 78
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -64.1,
+"y": 0,
+"z": -41.5,
+"unit": "hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x -66.1..-62.1, z -42.0..-41.0); under kit hlf_box_turf in ? 0.4 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c0, hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_poor@1652054652_herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652/00-y0.svg",
+"area": 4,
+"bbox": [
+-66.1,
+-62.1,
+-42,
+-41
+],
+"beside": [
+"hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c0",
+"hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c1"
+],
+"up": 0.42,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 17,
+"y": 0,
+"z": -44,
+"unit": "hlfr.hl_fr_poor@3745180420:outlaw,silt,0.2,none,0,0.9.hl_fr_poor@3745180420",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x 16.0..18.0, z -45.0..-43.0); under kit hlf_box_hl:wood in ? 3.5 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U1",
+"sheet": "hlfr.hl_fr_poor@3745180420_outlaw,silt,0.2,none,0,0.9.hl_fr_poor@3745180420/00-y0.svg",
+"area": 4,
+"bbox": [
+16,
+18,
+-45,
+-43
+],
+"beside": [],
+"up": 3.5,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.45,
+"y": 0,
+"z": -84.55,
+"unit": "hlfr.hl_fr_middle@880257494:herder,upland,0.92,none,0,0.14.hl_fr_middle@880257494",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -10.4..-8.4, z -86.5..-82.5); under kit hlf_box_reed in ? 1.2 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@880257494:herder,upland,0.92,none,0,0.14.hl_fr_middle@880257494:hl_fr_middle@880257494.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@880257494_herder,upland,0.92,none,0,0.14.hl_fr_middle@880257494/00-y0.svg",
+"area": 8,
+"bbox": [
+-10.45,
+-8.45,
+-86.55,
+-82.55
+],
+"beside": [
+"hlfr.hl_fr_middle@880257494:herder,upland,0.92,none,0,0.14.hl_fr_middle@880257494:hl_fr_middle@880257494.c1"
+],
+"up": 1.22,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.78,
+"y": 0.35,
+"z": -83.67,
+"unit": "hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689",
+"plane": 0.35,
+"text": "about 9 m² enclosed and claimed by no room (x 6.0..9.9, z -85.0..-82.0); under kit hlf_box_reed in ? 0.2 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689:hl_fr_middle@331445689.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@331445689_fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689/00-y0_35.svg",
+"area": 9,
+"bbox": [
+5.95,
+9.95,
+-84.95,
+-81.95
+],
+"beside": [
+"hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689:hl_fr_middle@331445689.c0"
+],
+"up": 0.25,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 21.4,
+"y": 0.35,
+"z": -84.59,
+"unit": "hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689",
+"plane": 0.35,
+"text": "about 21 m² enclosed and claimed by no room (x 18.9..22.9, z -88.0..-81.0); under kit hlf_box_reed in ? 0.9 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689:hl_fr_middle@331445689.c1",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@331445689_fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689/00-y0_35.svg",
+"area": 21,
+"bbox": [
+18.95,
+22.95,
+-87.95,
+-80.95
+],
+"beside": [
+"hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689:hl_fr_middle@331445689.c1"
+],
+"up": 0.88,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -74.35,
+"y": 0.35,
+"z": -131.65,
+"unit": "hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476",
+"plane": 0.35,
+"text": "about 6 m² enclosed and claimed by no room (x -77.3..-71.3, z -132.2..-131.2); under kit hlf_box_turf in ? 0.5 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c0, hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@548225476_farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476/00-y0_35.svg",
+"area": 6,
+"bbox": [
+-77.35,
+-71.35,
+-132.15,
+-131.15
+],
+"beside": [
+"hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c0",
+"hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c1"
+],
+"up": 0.51,
+"down": 99
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c0>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_turf in ?, 0.27 m up)",
+"x": -76.6,
+"z": -132.45,
+"id": "hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c0>out",
+"to": "outside",
+"room": "hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c0",
+"unit": "hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476",
+"plane": 0.35,
+"code": "D1",
+"sheet": "hlfr.hl_fr_middle@548225476_farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476/00-y0_35.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -79.9,
+"y": 0.35,
+"z": -186,
+"unit": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762",
+"plane": 0.35,
+"text": "about 12 m² enclosed and claimed by no room (x -81.4..-78.4, z -188.0..-184.0); under kit hlf_box_hl:wood in ? 0.8 m over the probe, over kit hlf_box_hl:wood in ? 1.9 m under it; beside hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c0, hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@1535212762_farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762/00-y0_35.svg",
+"area": 12,
+"bbox": [
+-81.4,
+-78.4,
+-188,
+-184
+],
+"beside": [
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c0",
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2"
+],
+"up": 0.75,
+"down": 1.85
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -71.4,
+"y": 0.35,
+"z": -184.5,
+"unit": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762",
+"plane": 0.35,
+"text": "about 10 m² enclosed and claimed by no room (x -73.4..-67.4, z -186.0..-181.0); under kit hlf_box_hl:shingle in ? 0.2 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c1, hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2, hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c0",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@1535212762_farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762/00-y0_35.svg",
+"area": 10,
+"bbox": [
+-73.4,
+-67.4,
+-186,
+-181
+],
+"beside": [
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c1",
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2",
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c0"
+],
+"up": 0.17,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -74.35,
+"y": 2.02,
+"z": -185.5,
+"text": "the outer architecture stands inside the room: 0.67 m² of faces at about y 2.02 (kit hlf_box_hl:shingle in ? 0.67 m²)",
+"room": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2",
+"unit": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762",
+"plane": 0.35,
+"code": "H1",
+"sheet": "hlfr.hl_fr_middle@1535212762_farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762/00-y0_35.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c1>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_hl:shingle in ?, 0.15 m up)",
+"x": -72.4,
+"z": -186.2,
+"id": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c1>out",
+"to": "outside",
+"room": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c1",
+"unit": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762",
+"plane": 0.35,
+"code": "D1",
+"sheet": "hlfr.hl_fr_middle@1535212762_farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762/00-y0_35.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_hl:shingle in ?, 1.37 m up)",
+"x": -76.55,
+"z": -182,
+"id": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2>out",
+"to": "outside",
+"room": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2",
+"unit": "hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762",
+"plane": 0.35,
+"code": "D2",
+"sheet": "hlfr.hl_fr_middle@1535212762_farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762/00-y0_35.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -50.46,
+"y": 0,
+"z": -186.41,
+"unit": "hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832",
+"plane": 0,
+"text": "about 11 m² enclosed and claimed by no room (x -52.0..-49.0, z -188.6..-184.6); under kit hlf_box_reed in ? 0.5 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c0, hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c2",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@2501724832_farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832/00-y0.svg",
+"area": 11,
+"bbox": [
+-52.05,
+-49.05,
+-188.55,
+-184.55
+],
+"beside": [
+"hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c0",
+"hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c2"
+],
+"up": 0.52,
+"down": 99
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c0>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_turf in ?, 0.29 m up)",
+"x": -43.8,
+"z": -186.9,
+"id": "hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c0>out",
+"to": "outside",
+"room": "hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c0",
+"unit": "hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_middle@2501724832_farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -21.85,
+"y": 0,
+"z": -185.85,
+"unit": "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -23.4..-20.4, z -187.3..-184.3); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c0, hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@3110745431_veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431/00-y0.svg",
+"area": 9,
+"bbox": [
+-23.35,
+-20.35,
+-187.35,
+-184.35
+],
+"beside": [
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c0",
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2"
+],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -12.35,
+"y": 0,
+"z": -184.85,
+"unit": "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x -15.3..-9.3, z -185.3..-184.3); under kit hlf_box_turf in ? 0.9 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c1, hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c0, hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@3110745431_veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431/00-y0.svg",
+"area": 6,
+"bbox": [
+-15.35,
+-9.35,
+-185.35,
+-184.35
+],
+"beside": [
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c1",
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c0",
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2"
+],
+"up": 0.86,
+"down": 99
+},
+{
+"kind": "unfurnished",
+"sub": "stable",
+"x": -17.8,
+"y": 0,
+"z": -183.75,
+"text": "furnished by the record (stable, 6.48 m²) but holds no piece",
+"room": "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2",
+"unit": "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431",
+"plane": 0,
+"code": "F1",
+"sheet": "hlfr.hl_fr_middle@3110745431_veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.1,
+"y": 0.35,
+"z": -185.8,
+"unit": "hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737",
+"plane": 0.35,
+"text": "about 8 m² enclosed and claimed by no room (x 6.1..8.1, z -187.8..-183.8); under kit hlf_box_hl:wood in ? 0.8 m over the probe, over kit hlf_box_hl:wood in ? 1.9 m under it; beside no room",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@2767484737_farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737/00-y0_35.svg",
+"area": 8,
+"bbox": [
+6.1,
+8.1,
+-187.8,
+-183.8
+],
+"beside": [],
+"up": 0.75,
+"down": 1.85
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 12.1,
+"y": 1.15,
+"z": -184.5,
+"text": "the outer architecture stands inside the room: 1.47 m² of faces at about y 1.15 (kit hlf_box_poplar in ? 1.47 m²)",
+"room": "hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737:hl_fr_middle@2767484737.c2",
+"unit": "hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737",
+"plane": 0.35,
+"code": "H1",
+"sheet": "hlfr.hl_fr_middle@2767484737_farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737/00-y0_35.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 66.1,
+"y": 0,
+"z": -185.4,
+"unit": "hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x 64.6..67.6, z -187.4..-183.4); under kit hlf_box_reed in ? 0.6 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c0, hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c2",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@2250984489_farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489/00-y0.svg",
+"area": 12,
+"bbox": [
+64.6,
+67.6,
+-187.4,
+-183.4
+],
+"beside": [
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c0",
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c2"
+],
+"up": 0.55,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 74.6,
+"y": 0,
+"z": -184.23,
+"unit": "hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 72.6..76.6, z -185.4..-183.4); under kit hlf_box_reed in ? 0.7 m over the probe, over kit hlf_box_hl:wood in ? 1.4 m under it; beside hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c1, hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c2, hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c0",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@2250984489_farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489/00-y0.svg",
+"area": 6,
+"bbox": [
+72.6,
+76.6,
+-185.4,
+-183.4
+],
+"beside": [
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c1",
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c2",
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c0"
+],
+"up": 0.73,
+"down": 1.4
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -90.6,
+"y": 0,
+"z": -233.8,
+"unit": "hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x -91.1..-90.1, z -235.8..-231.8); under kit hlf_box_turf in ? 0.7 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c3, hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@456822285_farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285/00-y0.svg",
+"area": 4,
+"bbox": [
+-91.1,
+-90.1,
+-235.8,
+-231.8
+],
+"beside": [
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c3",
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c0"
+],
+"up": 0.72,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.45,
+"y": 0,
+"z": -232.45,
+"unit": "hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -60.7..-55.7, z -235.2..-231.2); under kit hlf_box_turf in ? 0.8 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c3, hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c0, hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@1233744122_veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122/00-y0.svg",
+"area": 8,
+"bbox": [
+-60.7,
+-55.7,
+-235.2,
+-231.2
+],
+"beside": [
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c3",
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c0",
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c1"
+],
+"up": 0.79,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -52.7,
+"y": 0,
+"z": -242.2,
+"unit": "hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x -53.7..-51.7, z -243.2..-241.2); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside no room",
+"code": "U2",
+"sheet": "hlfr.hl_fr_rich@1233744122_veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122/00-y0.svg",
+"area": 4,
+"bbox": [
+-53.7,
+-51.7,
+-243.2,
+-241.2
+],
+"beside": [],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -45.31,
+"y": 0,
+"z": -232.81,
+"unit": "hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -48.7..-43.7, z -236.2..-231.2); under kit hlf_box_turf in ? 0.7 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c4, hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c2",
+"code": "U3",
+"sheet": "hlfr.hl_fr_rich@1233744122_veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122/00-y0.svg",
+"area": 9,
+"bbox": [
+-48.7,
+-43.7,
+-236.2,
+-231.2
+],
+"beside": [
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c4",
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c2"
+],
+"up": 0.73,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -26.35,
+"y": 0,
+"z": -235.85,
+"unit": "hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243",
+"plane": 0,
+"text": "about 10 m² enclosed and claimed by no room (x -27.9..-24.9, z -237.6..-233.6); under kit hlf_box_reed in ? 0.5 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c0, hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c3",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@1072873243_veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243/00-y0.svg",
+"area": 10,
+"bbox": [
+-27.85,
+-24.85,
+-237.55,
+-233.55
+],
+"beside": [
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c0",
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c3"
+],
+"up": 0.47,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -19.35,
+"y": 0,
+"z": -233.55,
+"unit": "hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x -19.9..-18.9, z -235.6..-231.6); under kit hlf_box_turf in ? 0.9 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c3, hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c0, hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c1",
+"code": "U2",
+"sheet": "hlfr.hl_fr_rich@1072873243_veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243/00-y0.svg",
+"area": 4,
+"bbox": [
+-19.85,
+-18.85,
+-235.55,
+-231.55
+],
+"beside": [
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c3",
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c0",
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c1"
+],
+"up": 0.86,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -17.35,
+"y": 0,
+"z": -242.55,
+"unit": "hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x -18.9..-15.8, z -243.6..-241.6); under kit hlf_box_hl:wood in ? 1.1 m over the probe, over kit hlf_box_hl:wood in ? 1.5 m under it; beside no room",
+"code": "U3",
+"sheet": "hlfr.hl_fr_rich@1072873243_veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243/00-y0.svg",
+"area": 6,
+"bbox": [
+-18.85,
+-15.85,
+-243.55,
+-241.55
+],
+"beside": [],
+"up": 1.1,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -8.85,
+"y": 0,
+"z": -236.05,
+"unit": "hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x -9.8..-7.8, z -237.6..-234.6); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside no room",
+"code": "U4",
+"sheet": "hlfr.hl_fr_rich@1072873243_veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243/00-y0.svg",
+"area": 6,
+"bbox": [
+-9.85,
+-7.85,
+-237.55,
+-234.55
+],
+"beside": [],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 13.55,
+"y": 0,
+"z": -232.65,
+"unit": "hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120",
+"plane": 0,
+"text": "about 10 m² enclosed and claimed by no room (x 9.6..15.6, z -236.2..-231.2); under kit hlf_box_turf in ? 0.9 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c3, hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c1, hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@2429986120_farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120/00-y0.svg",
+"area": 10,
+"bbox": [
+9.55,
+15.55,
+-236.15,
+-231.15
+],
+"beside": [
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c3",
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c1",
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c0"
+],
+"up": 0.86,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 17.55,
+"y": 0,
+"z": -243.15,
+"unit": "hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x 16.6..18.6, z -244.2..-242.2); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside no room",
+"code": "U2",
+"sheet": "hlfr.hl_fr_rich@2429986120_farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120/00-y0.svg",
+"area": 4,
+"bbox": [
+16.55,
+18.55,
+-244.15,
+-242.15
+],
+"beside": [],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 41.9,
+"y": 0,
+"z": -236.4,
+"unit": "hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x 40.4..43.4, z -238.4..-234.4); under kit hlf_box_reed in ? 0.6 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c3, hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@392125845_veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845/00-y0.svg",
+"area": 12,
+"bbox": [
+40.4,
+43.4,
+-238.4,
+-234.4
+],
+"beside": [
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c3",
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c0"
+],
+"up": 0.56,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 47.9,
+"y": 0,
+"z": -233.9,
+"unit": "hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845",
+"plane": 0,
+"text": "about 5 m² enclosed and claimed by no room (x 47.4..48.4, z -236.4..-231.4); under kit hlf_box_turf in ? 0.7 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c3, hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c0",
+"code": "U2",
+"sheet": "hlfr.hl_fr_rich@392125845_veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845/00-y0.svg",
+"area": 5,
+"bbox": [
+47.4,
+48.4,
+-236.4,
+-231.4
+],
+"beside": [
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c3",
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c0"
+],
+"up": 0.72,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 77.75,
+"y": 0,
+"z": -236.75,
+"unit": "hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x 76.2..79.2, z -238.8..-234.8); under kit hlf_box_hl:wood in ? 1.1 m over the probe, over kit hlf_box_hl:wood in ? 1.5 m under it; beside hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c0, hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c3",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@3163848847_farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847/00-y0.svg",
+"area": 12,
+"bbox": [
+76.25,
+79.25,
+-238.75,
+-234.75
+],
+"beside": [
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c0",
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c3"
+],
+"up": 1.1,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -87.5,
+"y": 0,
+"z": -299.95,
+"unit": "hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x -89.0..-86.0, z -300.9..-298.9); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@501204871_veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871/00-y0.svg",
+"area": 6,
+"bbox": [
+-89,
+-86,
+-300.95,
+-298.95
+],
+"beside": [],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c1>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_turf in ?, 0.27 m up)",
+"x": -89.6,
+"z": -293.85,
+"id": "hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c1>out",
+"to": "outside",
+"room": "hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c1",
+"unit": "hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_rich@501204871_veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -41.8,
+"y": 0,
+"z": -295.45,
+"unit": "hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x -43.3..-40.3, z -296.9..-293.9); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c3",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@2331185692_outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692/00-y0.svg",
+"area": 9,
+"bbox": [
+-43.3,
+-40.3,
+-296.95,
+-293.95
+],
+"beside": [
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c3"
+],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c1>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_turf in ?, 0.27 m up)",
+"x": -55.65,
+"z": -293.25,
+"id": "hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c1>out",
+"to": "outside",
+"room": "hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c1",
+"unit": "hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_rich@2331185692_outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -17.3,
+"y": 0,
+"z": -300,
+"unit": "hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -19.3..-15.3, z -301.0..-299.0); under kit hlf_box_hl:wood in ? 1.1 m over the probe, over kit hlf_box_hl:wood in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@900339250_outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250/00-y0.svg",
+"area": 8,
+"bbox": [
+-19.3,
+-15.3,
+-301,
+-299
+],
+"beside": [],
+"up": 1.1,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -15.3,
+"y": 0,
+"z": -292.5,
+"unit": "hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -19.3..-11.3, z -293.0..-292.0); under kit hlf_box_reed in ? 0.3 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c2, hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c1, hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c3",
+"code": "U2",
+"sheet": "hlfr.hl_fr_rich@900339250_outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250/00-y0.svg",
+"area": 8,
+"bbox": [
+-19.3,
+-11.3,
+-293,
+-292
+],
+"beside": [
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c2",
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c1",
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c3"
+],
+"up": 0.33,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.3,
+"y": 0,
+"z": -295,
+"unit": "hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -7.3..-5.3, z -297.0..-293.0); under kit hlf_box_reed in ? 0.6 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U3",
+"sheet": "hlfr.hl_fr_rich@900339250_outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250/00-y0.svg",
+"area": 8,
+"bbox": [
+-7.3,
+-5.3,
+-297,
+-293
+],
+"beside": [],
+"up": 0.56,
+"down": 99
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c1>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_turf in ?, 0.27 m up)",
+"x": 15.4,
+"z": -293.85,
+"id": "hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c1>out",
+"to": "outside",
+"room": "hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c1",
+"unit": "hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_rich@198453041_veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 57.2,
+"y": 0,
+"z": -293.05,
+"unit": "hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x 55.2..59.2, z -293.6..-292.6); under kit hlf_box_turf in ? 0.9 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c2, hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@1279120005_outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005/00-y0.svg",
+"area": 4,
+"bbox": [
+55.2,
+59.2,
+-293.55,
+-292.55
+],
+"beside": [
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c2",
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c1"
+],
+"up": 0.86,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 61.7,
+"y": 0,
+"z": -295.05,
+"unit": "hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005",
+"plane": 0,
+"text": "about 9 m² enclosed and claimed by no room (x 60.2..63.2, z -296.6..-293.6); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c2",
+"code": "U2",
+"sheet": "hlfr.hl_fr_rich@1279120005_outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005/00-y0.svg",
+"area": 9,
+"bbox": [
+60.2,
+63.2,
+-296.55,
+-293.55
+],
+"beside": [
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c2"
+],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c1>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_hl:shingle in ?, 0.2 m up)",
+"x": 51.6,
+"z": -293.85,
+"id": "hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c1>out",
+"to": "outside",
+"room": "hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c1",
+"unit": "hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_rich@1279120005_outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 87.6,
+"y": 0,
+"z": -300.6,
+"unit": "hlfr.hl_fr_rich@939935964:outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 86.1..89.1, z -301.6..-299.6); under kit hlf_box_hl:wood in ? 1.1 m over the probe, over kit hlf_box_hl:wood in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "hlfr.hl_fr_rich@939935964_outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964/00-y0.svg",
+"area": 6,
+"bbox": [
+86.1,
+89.1,
+-301.6,
+-299.6
+],
+"beside": [],
+"up": 1.1,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -65.8,
+"y": 0.35,
+"z": -353.6,
+"unit": "hlfr.hl_fr_middle@548225476:salvager,silt,0.15,jimjam,1,0.42.hl_fr_middle@548225476",
+"plane": 0.35,
+"text": "about 6 m² enclosed and claimed by no room (x -67.3..-64.3, z -354.6..-352.6); under kit hlf_box_salvage in ? 0.2 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@548225476:salvager,silt,0.15,jimjam,1,0.42.hl_fr_middle@548225476:hl_fr_middle@548225476.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@548225476_salvager,silt,0.15,jimjam,1,0.42.hl_fr_middle@548225476/00-y0_35.svg",
+"area": 6,
+"bbox": [
+-67.3,
+-64.3,
+-354.6,
+-352.6
+],
+"beside": [
+"hlfr.hl_fr_middle@548225476:salvager,silt,0.15,jimjam,1,0.42.hl_fr_middle@548225476:hl_fr_middle@548225476.c1"
+],
+"up": 0.25,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -44.4,
+"y": 0,
+"z": -352.9,
+"unit": "hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x -48.4..-40.4, z -353.4..-352.4); under kit hlf_box_turf in ? 0.4 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c0, hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@3059633525_salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525/00-y0.svg",
+"area": 8,
+"bbox": [
+-48.4,
+-40.4,
+-353.4,
+-352.4
+],
+"beside": [
+"hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c0",
+"hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c1"
+],
+"up": 0.42,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -22.68,
+"y": 0.35,
+"z": -355.02,
+"unit": "hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108",
+"plane": 0.35,
+"text": "about 8 m² enclosed and claimed by no room (x -24.1..-21.1, z -356.4..-353.4); under kit hlf_box_reed in ? 0.2 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@2577603108_salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108/00-y0_35.svg",
+"area": 8,
+"bbox": [
+-24.05,
+-21.05,
+-356.4,
+-353.4
+],
+"beside": [
+"hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c0"
+],
+"up": 0.21,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.05,
+"y": 0.35,
+"z": -355.4,
+"unit": "hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108",
+"plane": 0.35,
+"text": "about 8 m² enclosed and claimed by no room (x -7.0..-5.0, z -357.4..-353.4); under kit hlf_box_salvage in ? 0.4 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@2577603108_salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108/00-y0_35.svg",
+"area": 8,
+"bbox": [
+-7.05,
+-5.05,
+-357.4,
+-353.4
+],
+"beside": [],
+"up": 0.4,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.3,
+"y": 0,
+"z": -355,
+"unit": "hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x 4.8..7.8, z -357.0..-353.0); under kit hlf_box_reed in ? 0.6 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@3818657864_salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864/00-y0.svg",
+"area": 12,
+"bbox": [
+4.8,
+7.8,
+-357,
+-353
+],
+"beside": [
+"hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c0"
+],
+"up": 0.61,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 10.8,
+"y": 0,
+"z": -352.5,
+"unit": "hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x 8.8..12.8, z -353.0..-352.0); under kit hlf_box_reed in ? 0.8 m over the probe, over kit hlf_box_hl:wood in ? 1.4 m under it; beside hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c0, hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c1",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@3818657864_salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864/00-y0.svg",
+"area": 4,
+"bbox": [
+8.8,
+12.8,
+-353,
+-352
+],
+"beside": [
+"hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c0",
+"hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c1"
+],
+"up": 0.79,
+"down": 1.4
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.8,
+"y": 0,
+"z": -354,
+"unit": "hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x 21.8..23.8, z -355.0..-353.0); under kit hlf_box_salvage in ? 0.6 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U3",
+"sheet": "hlfr.hl_fr_middle@3818657864_salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864/00-y0.svg",
+"area": 4,
+"bbox": [
+21.8,
+23.8,
+-355,
+-353
+],
+"beside": [],
+"up": 0.61,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 50.05,
+"y": 0,
+"z": -355.35,
+"unit": "hlfr.hl_fr_middle@880257494:salvager,upland,0.92,none,1,0.46.hl_fr_middle@880257494",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x 48.5..51.5, z -357.4..-353.4); under kit hlf_box_salvage in ? 0.7 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_middle@880257494:salvager,upland,0.92,none,1,0.46.hl_fr_middle@880257494:hl_fr_middle@880257494.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@880257494_salvager,upland,0.92,none,1,0.46.hl_fr_middle@880257494/00-y0.svg",
+"area": 12,
+"bbox": [
+48.55,
+51.55,
+-357.35,
+-353.35
+],
+"beside": [
+"hlfr.hl_fr_middle@880257494:salvager,upland,0.92,none,1,0.46.hl_fr_middle@880257494:hl_fr_middle@880257494.c1"
+],
+"up": 0.74,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 66.5,
+"y": 0,
+"z": -355.5,
+"unit": "hlfr.hl_fr_middle@566346402:salvager,upland,0.7,iziz,1,0.47.hl_fr_middle@566346402",
+"plane": 0,
+"text": "about 6 m² enclosed and claimed by no room (x 65.5..67.5, z -357.0..-354.0); under kit hlf_box_hl:logs in ? 0.6 m over the probe, over kit hlf_box_hl:logs in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "hlfr.hl_fr_middle@566346402_salvager,upland,0.7,iziz,1,0.47.hl_fr_middle@566346402/00-y0.svg",
+"area": 6,
+"bbox": [
+65.5,
+67.5,
+-357,
+-354
+],
+"beside": [],
+"up": 0.6,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 78.5,
+"y": 0,
+"z": -354,
+"unit": "hlfr.hl_fr_middle@566346402:salvager,upland,0.7,iziz,1,0.47.hl_fr_middle@566346402",
+"plane": 0,
+"text": "about 4 m² enclosed and claimed by no room (x 77.5..79.5, z -355.0..-353.0); under kit hlf_box_salvage in ? 0.6 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U2",
+"sheet": "hlfr.hl_fr_middle@566346402_salvager,upland,0.7,iziz,1,0.47.hl_fr_middle@566346402/00-y0.svg",
+"area": 4,
+"bbox": [
+77.5,
+79.5,
+-355,
+-353
+],
+"beside": [],
+"up": 0.61,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -58.46,
+"y": 0,
+"z": -403.89,
+"unit": "hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489",
+"plane": 0,
+"text": "about 11 m² enclosed and claimed by no room (x -60.0..-57.0, z -405.8..-401.8); under kit hlf_box_reed in ? 0.5 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489:hl_fr_poor@3433431489.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_poor@3433431489_outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489/00-y0.svg",
+"area": 11,
+"bbox": [
+-60.05,
+-57.05,
+-405.75,
+-401.75
+],
+"beside": [
+"hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489:hl_fr_poor@3433431489.c0"
+],
+"up": 0.48,
+"down": 99
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489:hl_fr_poor@3433431489.c0>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_hip_turf in ?, 0.7 m up)",
+"x": -62.5,
+"z": -402.65,
+"id": "hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489:hl_fr_poor@3433431489.c0>out",
+"to": "outside",
+"room": "hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489:hl_fr_poor@3433431489.c0",
+"unit": "hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_poor@3433431489_outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -32.85,
+"y": 0,
+"z": -404.15,
+"unit": "hlfr.hl_fr_poor@1652054652:outlaw,upland,0.85,none,0,0.49.hl_fr_poor@1652054652",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x -34.4..-31.4, z -406.1..-402.1); under kit hlf_box_reed in ? 0.5 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_poor@1652054652:outlaw,upland,0.85,none,0,0.49.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_poor@1652054652_outlaw,upland,0.85,none,0,0.49.hl_fr_poor@1652054652/00-y0.svg",
+"area": 12,
+"bbox": [
+-34.35,
+-31.35,
+-406.15,
+-402.15
+],
+"beside": [
+"hlfr.hl_fr_poor@1652054652:outlaw,upland,0.85,none,0,0.49.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c0"
+],
+"up": 0.52,
+"down": 99
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out hlfr.hl_fr_poor@1665303220:outlaw,basalt,0.54,iziz,1,0.50.hl_fr_poor@1665303220:hl_fr_poor@1665303220.c0>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_hip_turf in ?, 0.7 m up)",
+"x": -13.55,
+"z": -402.65,
+"id": "hlfr.hl_fr_poor@1665303220:outlaw,basalt,0.54,iziz,1,0.50.hl_fr_poor@1665303220:hl_fr_poor@1665303220.c0>out",
+"to": "outside",
+"room": "hlfr.hl_fr_poor@1665303220:outlaw,basalt,0.54,iziz,1,0.50.hl_fr_poor@1665303220:hl_fr_poor@1665303220.c0",
+"unit": "hlfr.hl_fr_poor@1665303220:outlaw,basalt,0.54,iziz,1,0.50.hl_fr_poor@1665303220",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_poor@1665303220_outlaw,basalt,0.54,iziz,1,0.50.hl_fr_poor@1665303220/00-y0.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0,
+"text": "the way out hlfr.hl_fr_poor@1346822021:outlaw,silt,0.48,none,0,0.51.hl_fr_poor@1346822021:hl_fr_poor@1346822021.c0>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_hip_turf in ?, 0.7 m up)",
+"x": 11.45,
+"z": -402.65,
+"id": "hlfr.hl_fr_poor@1346822021:outlaw,silt,0.48,none,0,0.51.hl_fr_poor@1346822021:hl_fr_poor@1346822021.c0>out",
+"to": "outside",
+"room": "hlfr.hl_fr_poor@1346822021:outlaw,silt,0.48,none,0,0.51.hl_fr_poor@1346822021:hl_fr_poor@1346822021.c0",
+"unit": "hlfr.hl_fr_poor@1346822021:outlaw,silt,0.48,none,0,0.51.hl_fr_poor@1346822021",
+"plane": 0,
+"code": "D1",
+"sheet": "hlfr.hl_fr_poor@1346822021_outlaw,silt,0.48,none,0,0.51.hl_fr_poor@1346822021/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 55.8,
+"y": 0,
+"z": -402.9,
+"unit": "hlfr.hl_fr_poor@3458371804:outlaw,silt,0.34,iziz,1,0.53.hl_fr_poor@3458371804",
+"plane": 0,
+"text": "about 8 m² enclosed and claimed by no room (x 54.5..57.5, z -405.1..-401.1); under kit hlf_box_salvage in ? 0.6 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_poor@3458371804:outlaw,silt,0.34,iziz,1,0.53.hl_fr_poor@3458371804:hl_fr_poor@3458371804.c0",
+"code": "U1",
+"sheet": "hlfr.hl_fr_poor@3458371804_outlaw,silt,0.34,iziz,1,0.53.hl_fr_poor@3458371804/00-y0.svg",
+"area": 8,
+"bbox": [
+54.55,
+57.55,
+-405.15,
+-401.15
+],
+"beside": [
+"hlfr.hl_fr_poor@3458371804:outlaw,silt,0.34,iziz,1,0.53.hl_fr_poor@3458371804:hl_fr_poor@3458371804.c0"
+],
+"up": 0.59,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -65.85,
+"y": 0.35,
+"z": -457.35,
+"unit": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850",
+"plane": 0.35,
+"text": "about 6 m² enclosed and claimed by no room (x -67.3..-64.3, z -458.4..-456.4); under kit hlf_box_salvage in ? 0.3 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1",
+"code": "U1",
+"sheet": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850/00-y0_35.svg",
+"area": 6,
+"bbox": [
+-67.35,
+-64.35,
+-458.35,
+-456.35
+],
+"beside": [
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0",
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1"
+],
+"up": 0.26,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -62.42,
+"y": 0.35,
+"z": -457.56,
+"unit": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850",
+"plane": 0.35,
+"text": "about 7 m² enclosed and claimed by no room (x -63.4..-61.4, z -459.4..-455.4); under kit hlf_box_reed in ? 0.2 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2",
+"code": "U2",
+"sheet": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850/00-y0_35.svg",
+"area": 7,
+"bbox": [
+-63.35,
+-61.35,
+-459.35,
+-455.35
+],
+"beside": [
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1",
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2"
+],
+"up": 0.23,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -61.85,
+"y": 0.35,
+"z": -450.85,
+"unit": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850",
+"plane": 0.35,
+"text": "about 7 m² enclosed and claimed by no room (x -65.3..-58.4, z -451.4..-450.4); under kit hlf_box_reed in ? 0.3 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c4",
+"code": "U3",
+"sheet": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850/00-y0_35.svg",
+"area": 7,
+"bbox": [
+-65.35,
+-58.35,
+-451.35,
+-450.35
+],
+"beside": [
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1",
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2",
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0",
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c4"
+],
+"up": 0.33,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -67.9,
+"y": 1.15,
+"z": -449.9,
+"text": "the outer architecture stands inside the room: 1.47 m² of faces at about y 1.15 (kit hlf_box_poplar in ? 1.47 m²)",
+"room": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c3",
+"unit": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850",
+"plane": 0.35,
+"code": "H1",
+"sheet": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850/00-y0_35.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -14,
+"y": 0,
+"z": -451.55,
+"unit": "hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574",
+"plane": 0,
+"text": "about 12 m² enclosed and claimed by no room (x -15.5..-12.5, z -453.6..-449.6); under kit hlf_box_hl:wood in ? 1.1 m over the probe, over kit hlf_box_hl:wood in ? 1.5 m under it; beside hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574:hl_fr_rich@3034498574.c2",
+"code": "U1",
+"sheet": "hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574/00-y0.svg",
+"area": 12,
+"bbox": [
+-15.5,
+-12.5,
+-453.55,
+-449.55
+],
+"beside": [
+"hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574:hl_fr_rich@3034498574.c2"
+],
+"up": 1.1,
+"down": 1.5
+}
+],
+"rooms": {
+"hlfr.hl_fr_poor@2068081844:salvager,silt,0.42,iziz,1,0.0.hl_fr_poor@2068081844:hl_fr_poor@2068081844.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-66.15,
+0.04,
+-5.35,
+-66.15,
+0.04,
+-2.25,
+-62.92,
+0.04,
+-5.35
+],
+"ceilTri": [
+-66.5,
+2.1,
+-5.7,
+-62.7,
+2.1,
+-5.7,
+-62.7,
+2.1,
+-1.9
+],
+"ceilAt": [
+-63.8,
+-4.51
+]
+},
+"hlfr.hl_fr_poor@2068081844:salvager,silt,0.42,iziz,1,0.0.hl_fr_poor@2068081844:hl_fr_poor@2068081844.c1": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-62.67,
+0.04,
+-5.35,
+-62.67,
+0.04,
+-2.25,
+-58.85,
+0.04,
+-5.35
+],
+"ceilTri": [
+-62.9,
+2.1,
+-5.7,
+-58.5,
+2.1,
+-5.7,
+-58.5,
+2.1,
+-1.9
+],
+"ceilAt": [
+-59.88,
+-4.51
+]
+},
+"hlfr.hl_fr_poor@1562146706:salvager,basalt,0.12,iziz,1,0.1.hl_fr_poor@1562146706:hl_fr_poor@1562146706.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-39.65,
+0.04,
+-5.35,
+-39.65,
+0.04,
+-2.25,
+-35.35,
+0.04,
+-5.35
+],
+"ceilTri": [
+-40,
+2.1,
+-5.7,
+-35,
+2.1,
+-5.7,
+-35,
+2.1,
+-1.9
+],
+"ceilAt": [
+-36.51,
+-4.51
+]
+},
+"hlfr.hl_fr_poor@512880856:herder,basalt,0.27,none,1,0.2.hl_fr_poor@512880856:hl_fr_poor@512880856.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-14.35,
+0.04,
+-4.75,
+-14.35,
+0.04,
+-2.25,
+-10.65,
+0.04,
+-4.75
+],
+"ceilTri": [
+-14.7,
+2.1,
+-5.1,
+-10.3,
+2.1,
+-5.1,
+-10.3,
+2.1,
+-1.9
+],
+"ceilAt": [
+-11.65,
+-4.07
+]
+},
+"hlfr.hl_fr_poor@3692939405:outlaw,basalt,0.17,jimjam,0,0.3.hl_fr_poor@3692939405:hl_fr_poor@3692939405.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+10.35,
+0.04,
+-2.25,
+14.65,
+0.04,
+-2.25,
+14.65,
+0.04,
+-4.75
+],
+"ceilTri": [
+10,
+2.1,
+-5.1,
+15,
+2.1,
+-5.1,
+15,
+2.1,
+-1.9
+],
+"ceilAt": [
+13.49,
+-4.07
+]
+},
+"hlfr.hl_fr_poor@1112357382:salvager,upland,0.6,none,1,0.4.hl_fr_poor@1112357382:hl_fr_poor@1112357382.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+35.35,
+0.04,
+-5.35,
+35.35,
+0.04,
+-2.25,
+39.65,
+0.04,
+-5.35
+],
+"ceilTri": [
+35,
+2.1,
+-5.7,
+40,
+2.1,
+-5.7,
+40,
+2.1,
+-1.9
+],
+"ceilAt": [
+38.49,
+-4.51
+]
+},
+"hlfr.hl_fr_poor@2641262198:outlaw,basalt,0.43,none,0,0.5.hl_fr_poor@2641262198:hl_fr_poor@2641262198.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+60.65,
+0.04,
+-2.25,
+64.35,
+0.04,
+-2.25,
+64.35,
+0.04,
+-5.35
+],
+"ceilTri": [
+60.3,
+2.1,
+-5.7,
+64.7,
+2.1,
+-5.7,
+64.7,
+2.1,
+-1.9
+],
+"ceilAt": [
+63.35,
+-4.51
+]
+},
+"hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-66.1,
+0.04,
+-45,
+-66.1,
+0.04,
+-42.6,
+-62.8,
+0.04,
+-45
+],
+"ceilTri": [
+-66.1,
+2.1,
+-45,
+-62.8,
+2.1,
+-45,
+-62.8,
+2.1,
+-42.6
+],
+"ceilAt": [
+-63.69,
+-44.35
+]
+},
+"hlfr.hl_fr_poor@1652054652:herder,upland,0.2,none,0,0.6.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c1": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-62.2,
+0.04,
+-45,
+-62.2,
+0.04,
+-42.6,
+-58.9,
+0.04,
+-45
+],
+"ceilTri": [
+-62.2,
+2.1,
+-45,
+-58.9,
+2.1,
+-45,
+-58.9,
+2.1,
+-42.6
+],
+"ceilAt": [
+-59.79,
+-44.35
+]
+},
+"hlfr.hl_fr_poor@1346822021:fisher,silt,0.2,none,0,0.7.hl_fr_poor@1346822021:hl_fr_poor@1346822021.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-39.3,
+0.04,
+-45,
+-39.3,
+0.04,
+-42.6,
+-35.7,
+0.04,
+-45
+],
+"ceilTri": [
+-39.3,
+2.1,
+-45,
+-35.7,
+2.1,
+-45,
+-35.7,
+2.1,
+-42.6
+],
+"ceilAt": [
+-36.67,
+-44.35
+]
+},
+"hlfr.hl_fr_poor@2414462743:herder,upland,0.2,none,1,0.8.hl_fr_poor@2414462743:hl_fr_poor@2414462743.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-15.5,
+0.04,
+-45.6,
+-15.5,
+0.04,
+-42.6,
+-12.8,
+0.04,
+-45.6
+],
+"ceilTri": [
+-15.5,
+2.4,
+-45.6,
+-12.8,
+2.4,
+-45.6,
+-12.8,
+2.4,
+-42.6
+],
+"ceilAt": [
+-13.53,
+-44.79
+]
+},
+"hlfr.hl_fr_poor@2414462743:herder,upland,0.2,none,1,0.8.hl_fr_poor@2414462743:hl_fr_poor@2414462743.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-12.2,
+0.04,
+-45.6,
+-12.2,
+0.04,
+-42.6,
+-9.5,
+0.04,
+-45.6
+],
+"ceilTri": [
+-12.2,
+2.4,
+-45.6,
+-9.5,
+2.4,
+-45.6,
+-9.5,
+2.4,
+-42.6
+],
+"ceilAt": [
+-10.23,
+-44.79
+]
+},
+"hlfr.hl_fr_poor@3745180420:outlaw,silt,0.2,none,0,0.9.hl_fr_poor@3745180420:hl_fr_poor@3745180420.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+11,
+0.04,
+-45,
+11,
+0.04,
+-42.6,
+14,
+0.04,
+-45
+],
+"ceilTri": [
+11,
+2.1,
+-45,
+14,
+2.1,
+-45,
+14,
+2.1,
+-42.6
+],
+"ceilAt": [
+13.19,
+-44.35
+]
+},
+"hlfr.hl_fr_poor@2489080545:herder,upland,0.2,none,0,0.10.hl_fr_poor@2489080545:hl_fr_poor@2489080545.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+35.4,
+0.04,
+-45.6,
+35.4,
+0.04,
+-42.6,
+39.6,
+0.04,
+-45.6
+],
+"ceilTri": [
+35.4,
+2.4,
+-45.6,
+39.6,
+2.4,
+-45.6,
+39.6,
+2.4,
+-42.6
+],
+"ceilAt": [
+38.47,
+-44.79
+]
+},
+"hlfr.hl_fr_poor@3924829967:fisher,silt,0.2,jimjam,0,0.11.hl_fr_poor@3924829967:hl_fr_poor@3924829967.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+58.3,
+0.04,
+-45.6,
+58.3,
+0.04,
+-42.6,
+62.2,
+0.04,
+-45.6
+],
+"ceilTri": [
+58.3,
+2.4,
+-45.6,
+62.2,
+2.4,
+-45.6,
+62.2,
+2.4,
+-42.6
+],
+"ceilAt": [
+61.15,
+-44.79
+]
+},
+"hlfr.hl_fr_poor@3924829967:fisher,silt,0.2,jimjam,0,0.11.hl_fr_poor@3924829967:hl_fr_poor@3924829967.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+62.8,
+0.04,
+-42.6,
+66.7,
+0.04,
+-42.6,
+66.7,
+0.04,
+-45.6
+],
+"ceilTri": [
+62.8,
+2.4,
+-45.6,
+66.7,
+2.4,
+-45.6,
+66.7,
+2.4,
+-42.6
+],
+"ceilAt": [
+65.65,
+-44.79
+]
+},
+"hlfr.hl_fr_middle@3059633525:farmer,silt,0.12,none,0,0.12.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-76.8,
+0.35,
+-86,
+-76.8,
+0.35,
+-82.8,
+-73.02,
+0.35,
+-86
+],
+"ceilTri": [
+-76.8,
+2.4,
+-86,
+-73.02,
+2.4,
+-86,
+-73.02,
+2.4,
+-82.8
+],
+"ceilAt": [
+-74.04,
+-85.14
+]
+},
+"hlfr.hl_fr_middle@3059633525:farmer,silt,0.12,none,0,0.12.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-72.86,
+0.35,
+-82.54,
+-67.94,
+0.35,
+-82.54,
+-67.94,
+0.35,
+-86.26
+],
+"ceilTri": [
+-72.57,
+2.4,
+-85.75,
+-68.45,
+2.4,
+-85.75,
+-68.45,
+2.4,
+-83.05
+],
+"ceilAt": [
+-69.56,
+-85.02
+]
+},
+"hlfr.hl_fr_middle@2577603108:herder,silt,0.19,none,0,0.13.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-49.05,
+0.35,
+-86.35,
+-49.05,
+0.35,
+-83.05,
+-45.52,
+0.35,
+-86.35
+],
+"ceilTri": [
+-49.05,
+2.4,
+-86.35,
+-45.52,
+2.4,
+-86.35,
+-45.52,
+2.4,
+-83.05
+],
+"ceilAt": [
+-46.48,
+-85.46
+]
+},
+"hlfr.hl_fr_middle@2577603108:herder,silt,0.19,none,0,0.13.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-45.07,
+0.35,
+-86.6,
+-45.07,
+0.35,
+-82.8,
+-41.3,
+0.35,
+-86.6
+],
+"ceilTri": [
+-45.07,
+2.4,
+-86.6,
+-41.3,
+2.4,
+-86.6,
+-41.3,
+2.4,
+-82.8
+],
+"ceilAt": [
+-42.32,
+-85.57
+]
+},
+"hlfr.hl_fr_middle@2577603108:herder,silt,0.19,none,0,0.13.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-41.16,
+0.35,
+-86.86,
+-41.16,
+0.35,
+-82.54,
+-37.44,
+0.35,
+-86.86
+],
+"ceilTri": [
+-40.9,
+2.4,
+-86.4,
+-37.9,
+2.4,
+-86.4,
+-37.9,
+2.4,
+-83
+],
+"ceilAt": [
+-38.71,
+-85.48
+]
+},
+"hlfr.hl_fr_middle@880257494:herder,upland,0.92,none,0,0.14.hl_fr_middle@880257494:hl_fr_middle@880257494.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-18.76,
+0.35,
+-86.86,
+-18.76,
+0.35,
+-82.54,
+-13.84,
+0.35,
+-86.86
+],
+"ceilTri": [
+-18.45,
+2.4,
+-86.55,
+-14.2,
+2.4,
+-86.55,
+-14.2,
+2.4,
+-82.85
+],
+"ceilAt": [
+-15.35,
+-85.55
+]
+},
+"hlfr.hl_fr_middle@880257494:herder,upland,0.92,none,0,0.14.hl_fr_middle@880257494:hl_fr_middle@880257494.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-13.6,
+0.04,
+-86.2,
+-13.6,
+0.04,
+-83.2,
+-10.9,
+0.04,
+-86.2
+],
+"ceilTri": [
+-13.6,
+2.4,
+-86.2,
+-10.9,
+2.4,
+-86.2,
+-10.9,
+2.4,
+-83.2
+],
+"ceilAt": [
+-11.63,
+-85.39
+]
+},
+"hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689:hl_fr_middle@331445689.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+9.95,
+0.35,
+-85.95,
+9.95,
+0.35,
+-82.85,
+14.38,
+0.35,
+-85.95
+],
+"ceilTri": [
+9.95,
+2.4,
+-85.95,
+14.38,
+2.4,
+-85.95,
+14.38,
+2.4,
+-82.85
+],
+"ceilAt": [
+13.18,
+-85.11
+]
+},
+"hlfr.hl_fr_middle@331445689:fisher,silt,0.41,none,1,0.15.hl_fr_middle@331445689:hl_fr_middle@331445689.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+14.63,
+0.35,
+-85.95,
+14.63,
+0.35,
+-82.85,
+19.05,
+0.35,
+-85.95
+],
+"ceilTri": [
+14.63,
+2.4,
+-85.95,
+19.05,
+2.4,
+-85.95,
+19.05,
+2.4,
+-82.85
+],
+"ceilAt": [
+17.86,
+-85.11
+]
+},
+"hlfr.hl_fr_middle@1213690682:salvager,upland,0.45,none,1,0.16.hl_fr_middle@1213690682:hl_fr_middle@1213690682.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+39.85,
+0.35,
+-86.55,
+39.85,
+0.35,
+-82.85,
+43.68,
+0.35,
+-86.55
+],
+"ceilTri": [
+39.85,
+2.4,
+-86.55,
+43.68,
+2.4,
+-86.55,
+43.68,
+2.4,
+-82.85
+],
+"ceilAt": [
+42.64,
+-85.55
+]
+},
+"hlfr.hl_fr_middle@1213690682:salvager,upland,0.45,none,1,0.16.hl_fr_middle@1213690682:hl_fr_middle@1213690682.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+43.74,
+0.35,
+-86.86,
+43.74,
+0.35,
+-82.54,
+47.46,
+0.35,
+-86.86
+],
+"ceilTri": [
+43.93,
+2.4,
+-86.55,
+47.15,
+2.4,
+-86.55,
+47.15,
+2.4,
+-82.85
+],
+"ceilAt": [
+46.28,
+-85.55
+]
+},
+"hlfr.hl_fr_middle@341887825:fisher,silt,0.14,jimjam,1,0.17.hl_fr_middle@341887825:hl_fr_middle@341887825.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+67.9,
+0.35,
+-86.6,
+67.9,
+0.35,
+-82.8,
+72.28,
+0.35,
+-86.6
+],
+"ceilTri": [
+67.9,
+2.4,
+-86.6,
+72.28,
+2.4,
+-86.6,
+72.28,
+2.4,
+-82.8
+],
+"ceilAt": [
+71.09,
+-85.57
+]
+},
+"hlfr.hl_fr_middle@341887825:fisher,silt,0.14,jimjam,1,0.17.hl_fr_middle@341887825:hl_fr_middle@341887825.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+72.44,
+0.35,
+-86.86,
+72.44,
+0.35,
+-82.54,
+77.36,
+0.35,
+-86.86
+],
+"ceilTri": [
+72.73,
+2.4,
+-86.35,
+76.85,
+2.4,
+-86.35,
+76.85,
+2.4,
+-83.05
+],
+"ceilAt": [
+75.74,
+-85.46
+]
+},
+"hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-77.35,
+0.35,
+-136.15,
+-77.35,
+0.35,
+-132.45,
+-71.72,
+0.35,
+-136.15
+],
+"ceilTri": [
+-77.35,
+2.4,
+-136.15,
+-71.72,
+2.4,
+-136.15,
+-71.72,
+2.4,
+-132.45
+],
+"ceilAt": [
+-73.24,
+-135.15
+]
+},
+"hlfr.hl_fr_middle@548225476:farmer,upland,0.85,jimjam,0,0.18.hl_fr_middle@548225476:hl_fr_middle@548225476.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-71.47,
+0.35,
+-136.15,
+-71.47,
+0.35,
+-133.05,
+-67.65,
+0.35,
+-136.15
+],
+"ceilTri": [
+-71.47,
+2.4,
+-136.15,
+-67.65,
+2.4,
+-136.15,
+-67.65,
+2.4,
+-133.05
+],
+"ceilAt": [
+-68.68,
+-135.31
+]
+},
+"hlfr.hl_fr_middle@4263937924:farmer,upland,0.85,iziz,0,0.19.hl_fr_middle@4263937924:hl_fr_middle@4263937924.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 8,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-48.66,
+0.35,
+-132.14,
+-42.54,
+0.35,
+-132.14,
+-42.54,
+0.35,
+-137.06
+],
+"ceilTri": [
+-48.35,
+2.4,
+-136.75,
+-42.72,
+2.4,
+-136.75,
+-42.72,
+2.4,
+-132.45
+],
+"ceilAt": [
+-44.24,
+-135.59
+]
+},
+"hlfr.hl_fr_middle@4263937924:farmer,upland,0.85,iziz,0,0.19.hl_fr_middle@4263937924:hl_fr_middle@4263937924.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-42.47,
+0.35,
+-136.75,
+-42.47,
+0.35,
+-133.65,
+-38.65,
+0.35,
+-136.75
+],
+"ceilTri": [
+-42.47,
+2.4,
+-136.75,
+-38.65,
+2.4,
+-136.75,
+-38.65,
+2.4,
+-133.65
+],
+"ceilAt": [
+-39.68,
+-135.91
+]
+},
+"hlfr.hl_fr_middle@4273413434:farmer,upland,0.85,iziz,0,0.20.hl_fr_middle@4273413434:hl_fr_middle@4273413434.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-20.55,
+0.35,
+-136.75,
+-20.55,
+0.35,
+-132.45,
+-16.12,
+0.35,
+-136.75
+],
+"ceilTri": [
+-20.55,
+2.4,
+-136.75,
+-16.12,
+2.4,
+-136.75,
+-16.12,
+2.4,
+-132.45
+],
+"ceilAt": [
+-17.32,
+-135.59
+]
+},
+"hlfr.hl_fr_middle@4273413434:farmer,upland,0.85,iziz,0,0.20.hl_fr_middle@4273413434:hl_fr_middle@4273413434.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-16.06,
+0.35,
+-137.06,
+-16.06,
+0.35,
+-133.34,
+-11.74,
+0.35,
+-137.06
+],
+"ceilTri": [
+-15.87,
+2.4,
+-136.75,
+-12.1,
+2.4,
+-136.75,
+-12.1,
+2.4,
+-133.65
+],
+"ceilAt": [
+-13.12,
+-135.91
+]
+},
+"hlfr.hl_fr_middle@4273413434:farmer,upland,0.85,iziz,0,0.20.hl_fr_middle@4273413434:hl_fr_middle@4273413434.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-11.5,
+0.04,
+-136.4,
+-11.5,
+0.04,
+-134,
+-8.8,
+0.04,
+-136.4
+],
+"ceilTri": [
+-11.5,
+2.4,
+-136.4,
+-8.8,
+2.4,
+-136.4,
+-8.8,
+2.4,
+-134
+],
+"ceilAt": [
+-9.53,
+-135.75
+]
+},
+"hlfr.hl_fr_middle@562177170:farmer,upland,0.85,none,0,0.21.hl_fr_middle@562177170:hl_fr_middle@562177170.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+7.85,
+0.35,
+-132.45,
+13.47,
+0.35,
+-132.45,
+13.47,
+0.35,
+-136.15
+],
+"ceilTri": [
+7.85,
+2.4,
+-136.15,
+13.47,
+2.4,
+-136.15,
+13.47,
+2.4,
+-132.45
+],
+"ceilAt": [
+11.96,
+-135.15
+]
+},
+"hlfr.hl_fr_middle@562177170:farmer,upland,0.85,none,0,0.21.hl_fr_middle@562177170:hl_fr_middle@562177170.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+13.72,
+0.35,
+-133.05,
+17.67,
+0.35,
+-133.05,
+17.67,
+0.35,
+-136.15
+],
+"ceilTri": [
+13.72,
+2.4,
+-136.15,
+17.67,
+2.4,
+-136.15,
+17.67,
+2.4,
+-133.05
+],
+"ceilAt": [
+16.61,
+-135.31
+]
+},
+"hlfr.hl_fr_middle@562177170:farmer,upland,0.85,none,0,0.21.hl_fr_middle@562177170:hl_fr_middle@562177170.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+17.93,
+0.35,
+-136.15,
+17.93,
+0.35,
+-133.05,
+21.15,
+0.35,
+-136.15
+],
+"ceilTri": [
+17.93,
+2.4,
+-136.15,
+21.15,
+2.4,
+-136.15,
+21.15,
+2.4,
+-133.05
+],
+"ceilAt": [
+20.28,
+-135.31
+]
+},
+"hlfr.hl_fr_middle@1088952385:farmer,upland,0.85,iziz,0,0.22.hl_fr_middle@1088952385:hl_fr_middle@1088952385.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+36.84,
+0.35,
+-132.14,
+41.76,
+0.35,
+-132.14,
+41.76,
+0.35,
+-137.06
+],
+"ceilTri": [
+37.15,
+2.4,
+-136.75,
+41.58,
+2.4,
+-136.75,
+41.58,
+2.4,
+-132.45
+],
+"ceilAt": [
+40.38,
+-135.59
+]
+},
+"hlfr.hl_fr_middle@1088952385:farmer,upland,0.85,iziz,0,0.22.hl_fr_middle@1088952385:hl_fr_middle@1088952385.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+41.83,
+0.35,
+-136.8,
+41.83,
+0.35,
+-133.6,
+45.6,
+0.35,
+-136.8
+],
+"ceilTri": [
+41.83,
+2.4,
+-136.8,
+45.6,
+2.4,
+-136.8,
+45.6,
+2.4,
+-133.6
+],
+"ceilAt": [
+44.58,
+-135.94
+]
+},
+"hlfr.hl_fr_middle@1088952385:farmer,upland,0.85,iziz,0,0.22.hl_fr_middle@1088952385:hl_fr_middle@1088952385.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+46.2,
+0.04,
+-136.4,
+46.2,
+0.04,
+-134,
+49.5,
+0.04,
+-136.4
+],
+"ceilTri": [
+46.2,
+2.4,
+-136.4,
+49.5,
+2.4,
+-136.4,
+49.5,
+2.4,
+-134
+],
+"ceilAt": [
+48.61,
+-135.75
+]
+},
+"hlfr.hl_fr_middle@1811065008:farmer,upland,0.85,none,0,0.23.hl_fr_middle@1811065008:hl_fr_middle@1811065008.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+68.24,
+0.35,
+-132.14,
+73.16,
+0.35,
+-132.14,
+73.16,
+0.35,
+-137.06
+],
+"ceilTri": [
+68.55,
+2.4,
+-136.75,
+72.97,
+2.4,
+-136.75,
+72.97,
+2.4,
+-132.45
+],
+"ceilAt": [
+71.78,
+-135.59
+]
+},
+"hlfr.hl_fr_middle@1811065008:farmer,upland,0.85,none,0,0.23.hl_fr_middle@1811065008:hl_fr_middle@1811065008.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+73.23,
+0.35,
+-136.75,
+73.23,
+0.35,
+-133.65,
+76.45,
+0.35,
+-136.75
+],
+"ceilTri": [
+73.23,
+2.4,
+-136.75,
+76.45,
+2.4,
+-136.75,
+76.45,
+2.4,
+-133.65
+],
+"ceilAt": [
+75.58,
+-135.91
+]
+},
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-77.35,
+0.35,
+-189.95,
+-77.35,
+0.35,
+-186.12,
+-73.52,
+0.35,
+-189.95
+],
+"ceilTri": [
+-77.35,
+2.4,
+-189.95,
+-73.52,
+2.4,
+-189.95,
+-73.52,
+2.4,
+-186.12
+],
+"ceilAt": [
+-74.56,
+-188.92
+]
+},
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-73.46,
+0.35,
+-185.94,
+-67.34,
+0.35,
+-185.94,
+-67.34,
+0.35,
+-190.26
+],
+"ceilTri": [
+-73.27,
+2.4,
+-190,
+-67.6,
+2.4,
+-190,
+-67.6,
+2.4,
+-186.2
+],
+"ceilAt": [
+-69.13,
+-188.97
+]
+},
+"hlfr.hl_fr_middle@1535212762:farmer,upland,0.71,none,0,0.24.hl_fr_middle@1535212762:hl_fr_middle@1535212762.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 2,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-77.4,
+0.35,
+-185.87,
+-77.4,
+0.35,
+-182,
+-73.6,
+0.35,
+-185.87
+],
+"ceilTri": [
+-77.4,
+2.4,
+-185.87,
+-73.6,
+2.4,
+-185.87,
+-73.6,
+2.4,
+-182
+],
+"ceilAt": [
+-74.63,
+-184.83
+]
+},
+"hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-48.05,
+0.35,
+-190.55,
+-48.05,
+0.35,
+-186.9,
+-43.12,
+0.35,
+-190.55
+],
+"ceilTri": [
+-48.05,
+2.4,
+-190.55,
+-43.12,
+2.4,
+-190.55,
+-43.12,
+2.4,
+-186.9
+],
+"ceilAt": [
+-44.45,
+-189.56
+]
+},
+"hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-42.67,
+0.35,
+-190.35,
+-42.67,
+0.35,
+-187.05,
+-39.15,
+0.35,
+-190.35
+],
+"ceilTri": [
+-42.67,
+2.4,
+-190.35,
+-39.15,
+2.4,
+-190.35,
+-39.15,
+2.4,
+-187.05
+],
+"ceilAt": [
+-40.1,
+-189.46
+]
+},
+"hlfr.hl_fr_middle@2501724832:farmer,upland,0.5,jimjam,0,0.25.hl_fr_middle@2501724832:hl_fr_middle@2501724832.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-47.7,
+0.04,
+-182.4,
+-45.3,
+0.04,
+-182.4,
+-45.3,
+0.04,
+-186.3
+],
+"ceilTri": [
+-47.7,
+2.4,
+-186.3,
+-45.3,
+2.4,
+-186.3,
+-45.3,
+2.4,
+-182.4
+],
+"ceilAt": [
+-45.95,
+-185.25
+]
+},
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-19.35,
+0.35,
+-189.35,
+-19.35,
+0.35,
+-185.7,
+-15.7,
+0.35,
+-189.35
+],
+"ceilTri": [
+-19.35,
+2.4,
+-189.35,
+-15.7,
+2.4,
+-189.35,
+-15.7,
+2.4,
+-185.7
+],
+"ceilAt": [
+-16.69,
+-188.36
+]
+},
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-15.1,
+0.04,
+-186,
+-10,
+0.04,
+-186,
+-10,
+0.04,
+-189
+],
+"ceilTri": [
+-15.1,
+2.4,
+-189,
+-10,
+2.4,
+-189,
+-10,
+2.4,
+-186
+],
+"ceilAt": [
+-11.38,
+-188.19
+]
+},
+"hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 0,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-19,
+0.04,
+-185.1,
+-19,
+0.04,
+-182.4,
+-16.6,
+0.04,
+-185.1
+],
+"ceilTri": [
+-19,
+2.4,
+-185.1,
+-16.6,
+2.4,
+-185.1,
+-16.6,
+2.4,
+-182.4
+],
+"ceilAt": [
+-17.25,
+-184.37
+]
+},
+"hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737:hl_fr_middle@2767484737.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+10.1,
+0.35,
+-189.8,
+10.1,
+0.35,
+-186.2,
+14.28,
+0.35,
+-189.8
+],
+"ceilTri": [
+10.1,
+2.4,
+-189.8,
+14.28,
+2.4,
+-189.8,
+14.28,
+2.4,
+-186.2
+],
+"ceilAt": [
+13.15,
+-188.83
+]
+},
+"hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737:hl_fr_middle@2767484737.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+14.73,
+0.35,
+-189.75,
+14.73,
+0.35,
+-186.45,
+18.85,
+0.35,
+-189.75
+],
+"ceilTri": [
+14.73,
+2.4,
+-189.75,
+18.85,
+2.4,
+-189.75,
+18.85,
+2.4,
+-186.45
+],
+"ceilAt": [
+17.74,
+-188.86
+]
+},
+"hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737:hl_fr_middle@2767484737.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+9.64,
+0.35,
+-186.06,
+9.64,
+0.35,
+-181.74,
+13.36,
+0.35,
+-186.06
+],
+"ceilTri": [
+10.1,
+2.4,
+-182.2,
+10.1,
+2.4,
+-185.8,
+12.9,
+2.4,
+-182.2
+],
+"ceilAt": [
+11.5,
+-184
+]
+},
+"hlfr.hl_fr_middle@3167453669:farmer,silt,0.43,iziz,1,0.28.hl_fr_middle@3167453669:hl_fr_middle@3167453669.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+38.34,
+0.35,
+-185.34,
+42.66,
+0.35,
+-185.34,
+42.66,
+0.35,
+-189.06
+],
+"ceilTri": [
+38.6,
+2.4,
+-188.8,
+42.38,
+2.4,
+-188.8,
+42.38,
+2.4,
+-185.5
+],
+"ceilAt": [
+41.36,
+-187.91
+]
+},
+"hlfr.hl_fr_middle@3167453669:farmer,silt,0.43,iziz,1,0.28.hl_fr_middle@3167453669:hl_fr_middle@3167453669.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+42.83,
+0.35,
+-188.55,
+42.83,
+0.35,
+-185.85,
+48.15,
+0.35,
+-188.55
+],
+"ceilTri": [
+42.83,
+2.4,
+-188.55,
+48.15,
+2.4,
+-188.55,
+48.15,
+2.4,
+-185.85
+],
+"ceilAt": [
+46.71,
+-187.82
+]
+},
+"hlfr.hl_fr_middle@3167453669:farmer,silt,0.43,iziz,1,0.28.hl_fr_middle@3167453669:hl_fr_middle@3167453669.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+38.34,
+0.35,
+-185.46,
+38.34,
+0.35,
+-181.74,
+42.06,
+0.35,
+-185.46
+],
+"ceilTri": [
+38.15,
+2.4,
+-185.65,
+42.25,
+2.4,
+-185.65,
+42.25,
+2.4,
+-181.55
+],
+"ceilAt": [
+40.94,
+-184.41
+]
+},
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+68.6,
+0.04,
+-185.7,
+71.9,
+0.04,
+-185.7,
+71.9,
+0.04,
+-188.4
+],
+"ceilTri": [
+68.6,
+2.4,
+-188.4,
+71.9,
+2.4,
+-188.4,
+71.9,
+2.4,
+-185.7
+],
+"ceilAt": [
+71.01,
+-187.67
+]
+},
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+72.5,
+0.04,
+-188.4,
+72.5,
+0.04,
+-186,
+76.4,
+0.04,
+-188.4
+],
+"ceilTri": [
+72.5,
+2.4,
+-188.4,
+76.4,
+2.4,
+-188.4,
+76.4,
+2.4,
+-186
+],
+"ceilAt": [
+75.35,
+-187.75
+]
+},
+"hlfr.hl_fr_middle@2250984489:farmer,basalt,0.26,iziz,0,0.29.hl_fr_middle@2250984489:hl_fr_middle@2250984489.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+68.6,
+0.04,
+-182.4,
+71.6,
+0.04,
+-182.4,
+71.6,
+0.04,
+-185.1
+],
+"ceilTri": [
+68.6,
+2.4,
+-185.1,
+71.6,
+2.4,
+-185.1,
+71.6,
+2.4,
+-182.4
+],
+"ceilAt": [
+70.79,
+-184.37
+]
+},
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c0": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-94.1,
+0.04,
+-239.8,
+-94.1,
+0.04,
+-236.5,
+-89,
+0.04,
+-239.8
+],
+"ceilTri": [
+-94.1,
+2.7,
+-239.8,
+-89,
+2.7,
+-239.8,
+-89,
+2.7,
+-236.5
+],
+"ceilAt": [
+-90.38,
+-238.91
+]
+},
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c1": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-88.4,
+0.04,
+-236.8,
+-84.8,
+0.04,
+-236.8,
+-84.8,
+0.04,
+-239.8
+],
+"ceilTri": [
+-88.4,
+2.7,
+-239.8,
+-84.8,
+2.7,
+-239.8,
+-84.8,
+2.7,
+-236.8
+],
+"ceilAt": [
+-85.77,
+-238.99
+]
+},
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c2": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 5,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-84.2,
+0.04,
+-239.8,
+-84.2,
+0.04,
+-236.5,
+-80.9,
+0.04,
+-239.8
+],
+"ceilTri": [
+-84.2,
+2.7,
+-239.8,
+-80.9,
+2.7,
+-239.8,
+-80.9,
+2.7,
+-236.5
+],
+"ceilAt": [
+-81.79,
+-238.91
+]
+},
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-94.1,
+0.04,
+-232.6,
+-91.7,
+0.04,
+-232.6,
+-91.7,
+0.04,
+-235.9
+],
+"ceilTri": [
+-94.1,
+2.4,
+-235.9,
+-91.7,
+2.4,
+-235.9,
+-91.7,
+2.4,
+-232.6
+],
+"ceilAt": [
+-92.35,
+-235.01
+]
+},
+"hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c4": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-83.3,
+0.04,
+-233.2,
+-80.9,
+0.04,
+-233.2,
+-80.9,
+0.04,
+-235.9
+],
+"ceilTri": [
+-83.3,
+2.4,
+-235.9,
+-80.9,
+2.4,
+-235.9,
+-80.9,
+2.4,
+-233.2
+],
+"ceilAt": [
+-81.55,
+-235.17
+]
+},
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c0": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-59.7,
+0.04,
+-239.2,
+-59.7,
+0.04,
+-235.9,
+-55.8,
+0.04,
+-239.2
+],
+"ceilTri": [
+-59.7,
+2.7,
+-239.2,
+-55.8,
+2.7,
+-239.2,
+-55.8,
+2.7,
+-235.9
+],
+"ceilAt": [
+-56.85,
+-238.31
+]
+},
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c1": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-55.2,
+0.04,
+-239.2,
+-55.2,
+0.04,
+-236.2,
+-49.8,
+0.04,
+-239.2
+],
+"ceilTri": [
+-55.2,
+2.7,
+-239.2,
+-49.8,
+2.7,
+-239.2,
+-49.8,
+2.7,
+-236.2
+],
+"ceilAt": [
+-51.26,
+-238.39
+]
+},
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c2": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 6,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-49.2,
+0.04,
+-239.2,
+-49.2,
+0.04,
+-235.9,
+-45.3,
+0.04,
+-239.2
+],
+"ceilTri": [
+-49.2,
+2.7,
+-239.2,
+-45.3,
+2.7,
+-239.2,
+-45.3,
+2.7,
+-235.9
+],
+"ceilAt": [
+-46.35,
+-238.31
+]
+},
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-59.7,
+0.04,
+-235.3,
+-59.7,
+0.04,
+-232.6,
+-57.3,
+0.04,
+-235.3
+],
+"ceilTri": [
+-59.7,
+2.4,
+-235.3,
+-57.3,
+2.4,
+-235.3,
+-57.3,
+2.4,
+-232.6
+],
+"ceilAt": [
+-57.95,
+-234.57
+]
+},
+"hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c4": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-47.7,
+0.04,
+-235.3,
+-47.7,
+0.04,
+-232.6,
+-45.3,
+0.04,
+-235.3
+],
+"ceilTri": [
+-47.7,
+2.4,
+-235.3,
+-45.3,
+2.4,
+-235.3,
+-45.3,
+2.4,
+-232.6
+],
+"ceilAt": [
+-45.95,
+-234.57
+]
+},
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c0": {
+"floor": 0.35,
+"ceiling": 2.7,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-23.85,
+0.35,
+-239.55,
+-23.85,
+0.35,
+-236.5,
+-19.6,
+0.35,
+-239.55
+],
+"ceilTri": [
+-23.85,
+2.7,
+-239.55,
+-19.6,
+2.7,
+-239.55,
+-19.6,
+2.7,
+-236.5
+],
+"ceilAt": [
+-20.75,
+-238.73
+]
+},
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c1": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-19,
+0.04,
+-239.2,
+-19,
+0.04,
+-236.8,
+-15.4,
+0.04,
+-239.2
+],
+"ceilTri": [
+-19,
+2.7,
+-239.2,
+-15.4,
+2.7,
+-239.2,
+-15.4,
+2.7,
+-236.8
+],
+"ceilAt": [
+-16.37,
+-238.55
+]
+},
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c2": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-14.8,
+0.04,
+-236.5,
+-11.5,
+0.04,
+-236.5,
+-11.5,
+0.04,
+-239.2
+],
+"ceilTri": [
+-14.8,
+2.7,
+-239.2,
+-11.5,
+2.7,
+-239.2,
+-11.5,
+2.7,
+-236.5
+],
+"ceilAt": [
+-12.39,
+-238.47
+]
+},
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 2,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-23.5,
+0.04,
+-235.9,
+-23.5,
+0.04,
+-232.6,
+-20.5,
+0.04,
+-235.9
+],
+"ceilTri": [
+-23.5,
+2.4,
+-235.9,
+-20.5,
+2.4,
+-235.9,
+-20.5,
+2.4,
+-232.6
+],
+"ceilAt": [
+-21.31,
+-235.01
+]
+},
+"hlfr.hl_fr_rich@1072873243:veteran,basalt,0.2,none,0,0.32.hl_fr_rich@1072873243:hl_fr_rich@1072873243.c4": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-14.5,
+0.04,
+-233.2,
+-11.5,
+0.04,
+-233.2,
+-11.5,
+0.04,
+-235.9
+],
+"ceilTri": [
+-14.5,
+2.4,
+-235.9,
+-11.5,
+2.4,
+-235.9,
+-11.5,
+2.4,
+-233.2
+],
+"ceilAt": [
+-12.31,
+-235.17
+]
+},
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c0": {
+"floor": 0.35,
+"ceiling": 2.7,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+10.55,
+0.35,
+-240.15,
+10.55,
+0.35,
+-237.1,
+14.2,
+0.35,
+-240.15
+],
+"ceilTri": [
+10.55,
+2.7,
+-240.15,
+14.2,
+2.7,
+-240.15,
+14.2,
+2.7,
+-237.1
+],
+"ceilAt": [
+13.21,
+-239.33
+]
+},
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c1": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+14.8,
+0.04,
+-237.4,
+20.2,
+0.04,
+-237.4,
+20.2,
+0.04,
+-239.8
+],
+"ceilTri": [
+14.8,
+2.7,
+-239.8,
+20.2,
+2.7,
+-239.8,
+20.2,
+2.7,
+-237.4
+],
+"ceilAt": [
+18.74,
+-239.15
+]
+},
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c2": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+20.8,
+0.04,
+-239.8,
+20.8,
+0.04,
+-237.1,
+24.1,
+0.04,
+-239.8
+],
+"ceilTri": [
+20.8,
+2.7,
+-239.8,
+24.1,
+2.7,
+-239.8,
+24.1,
+2.7,
+-237.1
+],
+"ceilAt": [
+23.21,
+-239.07
+]
+},
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 2,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+10.9,
+0.04,
+-232.6,
+13.9,
+0.04,
+-232.6,
+13.9,
+0.04,
+-236.5
+],
+"ceilTri": [
+10.9,
+2.4,
+-236.5,
+13.9,
+2.4,
+-236.5,
+13.9,
+2.4,
+-232.6
+],
+"ceilAt": [
+13.09,
+-235.45
+]
+},
+"hlfr.hl_fr_rich@2429986120:farmer,basalt,0.44,none,0,0.33.hl_fr_rich@2429986120:hl_fr_rich@2429986120.c4": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+21.1,
+0.04,
+-236.5,
+21.1,
+0.04,
+-233.8,
+24.1,
+0.04,
+-236.5
+],
+"ceilTri": [
+21.1,
+2.4,
+-236.5,
+24.1,
+2.4,
+-236.5,
+24.1,
+2.4,
+-233.8
+],
+"ceilAt": [
+23.29,
+-235.77
+]
+},
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c0": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+44.4,
+0.04,
+-240.4,
+44.4,
+0.04,
+-237.1,
+49.5,
+0.04,
+-240.4
+],
+"ceilTri": [
+44.4,
+2.7,
+-240.4,
+49.5,
+2.7,
+-240.4,
+49.5,
+2.7,
+-237.1
+],
+"ceilAt": [
+48.12,
+-239.51
+]
+},
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c1": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+50.1,
+0.04,
+-240.4,
+50.1,
+0.04,
+-237.4,
+55.5,
+0.04,
+-240.4
+],
+"ceilTri": [
+50.1,
+2.7,
+-240.4,
+55.5,
+2.7,
+-240.4,
+55.5,
+2.7,
+-237.4
+],
+"ceilAt": [
+54.04,
+-239.59
+]
+},
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c2": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 5,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+56.1,
+0.04,
+-240.4,
+56.1,
+0.04,
+-237.1,
+60.6,
+0.04,
+-240.4
+],
+"ceilTri": [
+56.1,
+2.7,
+-240.4,
+60.6,
+2.7,
+-240.4,
+60.6,
+2.7,
+-237.1
+],
+"ceilAt": [
+59.39,
+-239.51
+]
+},
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+44.4,
+0.04,
+-232.6,
+46.8,
+0.04,
+-232.6,
+46.8,
+0.04,
+-236.5
+],
+"ceilTri": [
+44.4,
+2.4,
+-236.5,
+46.8,
+2.4,
+-236.5,
+46.8,
+2.4,
+-232.6
+],
+"ceilAt": [
+46.15,
+-235.45
+]
+},
+"hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c4": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+58.2,
+0.04,
+-236.5,
+58.2,
+0.04,
+-233.8,
+60.6,
+0.04,
+-236.5
+],
+"ceilTri": [
+58.2,
+2.4,
+-236.5,
+60.6,
+2.4,
+-236.5,
+60.6,
+2.4,
+-233.8
+],
+"ceilAt": [
+59.95,
+-235.77
+]
+},
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c0": {
+"floor": 0.35,
+"ceiling": 2.7,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+80.25,
+0.35,
+-240.75,
+80.25,
+0.35,
+-237.1,
+85.1,
+0.35,
+-240.75
+],
+"ceilTri": [
+80.25,
+2.7,
+-240.75,
+85.1,
+2.7,
+-240.75,
+85.1,
+2.7,
+-237.1
+],
+"ceilAt": [
+83.79,
+-239.76
+]
+},
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c1": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+85.7,
+0.04,
+-240.4,
+85.7,
+0.04,
+-237.4,
+89.3,
+0.04,
+-240.4
+],
+"ceilTri": [
+85.7,
+2.7,
+-240.4,
+89.3,
+2.7,
+-240.4,
+89.3,
+2.7,
+-237.4
+],
+"ceilAt": [
+88.33,
+-239.59
+]
+},
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c2": {
+"floor": 0.04,
+"ceiling": 2.7,
+"pieces": 5,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+89.9,
+0.04,
+-240.4,
+89.9,
+0.04,
+-237.1,
+94.4,
+0.04,
+-240.4
+],
+"ceilTri": [
+89.9,
+2.7,
+-240.4,
+94.4,
+2.7,
+-240.4,
+94.4,
+2.7,
+-237.1
+],
+"ceilAt": [
+93.19,
+-239.51
+]
+},
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 1,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+80.6,
+0.04,
+-236.5,
+80.6,
+0.04,
+-232.6,
+83,
+0.04,
+-236.5
+],
+"ceilTri": [
+80.6,
+2.4,
+-236.5,
+83,
+2.4,
+-236.5,
+83,
+2.4,
+-232.6
+],
+"ceilAt": [
+82.35,
+-235.45
+]
+},
+"hlfr.hl_fr_rich@3163848847:farmer,basalt,0.44,none,0,0.35.hl_fr_rich@3163848847:hl_fr_rich@3163848847.c4": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+92,
+0.04,
+-233.2,
+94.4,
+0.04,
+-233.2,
+94.4,
+0.04,
+-236.5
+],
+"ceilTri": [
+92,
+2.4,
+-236.5,
+94.4,
+2.4,
+-236.5,
+94.4,
+2.4,
+-233.2
+],
+"ceilAt": [
+93.75,
+-235.61
+]
+},
+"hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-95,
+0.04,
+-293.6,
+-91.7,
+0.04,
+-293.6,
+-91.7,
+0.04,
+-296.6
+],
+"ceilTri": [
+-94.2,
+2.58,
+-296.6,
+-91.7,
+2.58,
+-296.6,
+-91.7,
+2.58,
+-293.6
+],
+"ceilAt": [
+-92.59,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c0s1": {
+"floor": 2.7,
+"ceiling": 5.28,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-94.2,
+2.7,
+-296.6,
+-94.2,
+2.7,
+-293.6,
+-91.7,
+2.7,
+-296.6
+],
+"ceilTri": [
+-94.2,
+5.28,
+-296.6,
+-91.7,
+5.28,
+-296.6,
+-91.7,
+5.28,
+-293.6
+],
+"ceilAt": [
+-92.59,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c0s2": {
+"floor": 5.4,
+"ceiling": 8.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-94.2,
+5.4,
+-296.6,
+-94.2,
+5.4,
+-293.6,
+-91.7,
+5.4,
+-296.6
+],
+"ceilTri": [
+-95.85,
+8.1,
+-297.45,
+-91.15,
+8.1,
+-297.45,
+-91.15,
+8.1,
+-292.75
+],
+"ceilAt": [
+-92.59,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-91.1,
+0.35,
+-296.95,
+-91.1,
+0.35,
+-293.85,
+-88.02,
+0.35,
+-296.95
+],
+"ceilTri": [
+-91.1,
+2.4,
+-296.95,
+-88.02,
+2.4,
+-296.95,
+-88.02,
+2.4,
+-293.85
+],
+"ceilAt": [
+-88.86,
+-296.11
+]
+},
+"hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-87.86,
+0.35,
+-297.26,
+-87.86,
+0.35,
+-293.54,
+-84.14,
+0.35,
+-297.26
+],
+"ceilTri": [
+-87.57,
+2.4,
+-296.75,
+-84.43,
+2.4,
+-296.75,
+-84.43,
+2.4,
+-294.05
+],
+"ceilAt": [
+-85.28,
+-296.02
+]
+},
+"hlfr.hl_fr_rich@501204871:veteran,silt,0.1,none,0,0.36.hl_fr_rich@501204871:hl_fr_rich@501204871.c3": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-84.26,
+0.35,
+-293.54,
+-79.34,
+0.35,
+-293.54,
+-79.34,
+0.35,
+-297.26
+],
+"ceilTri": [
+-83.97,
+2.4,
+-296.75,
+-79.85,
+2.4,
+-296.75,
+-79.85,
+2.4,
+-294.05
+],
+"ceilAt": [
+-80.96,
+-296.02
+]
+},
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-60.3,
+0.04,
+-293.6,
+-57,
+0.04,
+-293.6,
+-57,
+0.04,
+-296.6
+],
+"ceilTri": [
+-59.5,
+2.58,
+-296.6,
+-57,
+2.58,
+-296.6,
+-57,
+2.58,
+-293.6
+],
+"ceilAt": [
+-57.89,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c0s1": {
+"floor": 2.7,
+"ceiling": 5.28,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-59.5,
+2.7,
+-296.6,
+-59.5,
+2.7,
+-293.6,
+-57,
+2.7,
+-296.6
+],
+"ceilTri": [
+-59.5,
+5.28,
+-296.6,
+-57,
+5.28,
+-296.6,
+-57,
+5.28,
+-293.6
+],
+"ceilAt": [
+-57.89,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c0s2": {
+"floor": 5.4,
+"ceiling": 8.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-59.5,
+5.4,
+-296.6,
+-59.5,
+5.4,
+-293.6,
+-57,
+5.4,
+-296.6
+],
+"ceilTri": [
+-61.15,
+8.1,
+-297.45,
+-56.45,
+8.1,
+-297.45,
+-56.45,
+8.1,
+-292.75
+],
+"ceilAt": [
+-57.89,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-56.4,
+0.35,
+-293.25,
+-52.8,
+0.35,
+-293.25,
+-52.8,
+0.35,
+-296.95
+],
+"ceilTri": [
+-56.4,
+2.4,
+-296.95,
+-52.8,
+2.4,
+-296.95,
+-52.8,
+2.4,
+-293.25
+],
+"ceilAt": [
+-53.77,
+-295.95
+]
+},
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-52.2,
+0.04,
+-293.6,
+-49.2,
+0.04,
+-293.6,
+-49.2,
+0.04,
+-296.6
+],
+"ceilTri": [
+-52.2,
+2.4,
+-296.6,
+-49.2,
+2.4,
+-296.6,
+-49.2,
+2.4,
+-293.6
+],
+"ceilAt": [
+-50.01,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@2331185692:outlaw,basalt,0.54,none,0,0.37.hl_fr_rich@2331185692:hl_fr_rich@2331185692.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-48.6,
+0.04,
+-293.6,
+-44.7,
+0.04,
+-293.6,
+-44.7,
+0.04,
+-296.6
+],
+"ceilTri": [
+-48.6,
+2.4,
+-296.6,
+-44.7,
+2.4,
+-296.6,
+-44.7,
+2.4,
+-293.6
+],
+"ceilAt": [
+-45.75,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-25.3,
+0.04,
+-293.6,
+-22,
+0.04,
+-293.6,
+-22,
+0.04,
+-296.6
+],
+"ceilTri": [
+-24.5,
+2.58,
+-296.6,
+-22,
+2.58,
+-296.6,
+-22,
+2.58,
+-293.6
+],
+"ceilAt": [
+-22.89,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-24.5,
+2.7,
+-296.6,
+-24.5,
+2.7,
+-293.6,
+-22,
+2.7,
+-296.6
+],
+"ceilTri": [
+-26.15,
+5.4,
+-297.45,
+-21.45,
+5.4,
+-297.45,
+-21.45,
+5.4,
+-292.75
+],
+"ceilAt": [
+-22.89,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-21.4,
+0.35,
+-296.75,
+-21.4,
+0.35,
+-293.45,
+-17.72,
+0.35,
+-296.75
+],
+"ceilTri": [
+-21.4,
+2.4,
+-296.75,
+-17.72,
+2.4,
+-296.75,
+-17.72,
+2.4,
+-293.45
+],
+"ceilAt": [
+-18.72,
+-295.86
+]
+},
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-17.27,
+0.35,
+-293.45,
+-13.52,
+0.35,
+-293.45,
+-13.52,
+0.35,
+-296.75
+],
+"ceilTri": [
+-17.27,
+2.4,
+-296.75,
+-13.52,
+2.4,
+-296.75,
+-13.52,
+2.4,
+-293.45
+],
+"ceilAt": [
+-14.54,
+-295.86
+]
+},
+"hlfr.hl_fr_rich@900339250:outlaw,silt,0.21,jimjam,0,0.38.hl_fr_rich@900339250:hl_fr_rich@900339250.c3": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-13.36,
+0.35,
+-292.94,
+-9.04,
+0.35,
+-292.94,
+-9.04,
+0.35,
+-297.26
+],
+"ceilTri": [
+-13.07,
+2.4,
+-297,
+-9.3,
+2.4,
+-297,
+-9.3,
+2.4,
+-293.2
+],
+"ceilAt": [
+-10.32,
+-295.97
+]
+},
+"hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+10,
+0.04,
+-293.6,
+13.3,
+0.04,
+-293.6,
+13.3,
+0.04,
+-296.6
+],
+"ceilTri": [
+10.8,
+2.58,
+-296.6,
+13.3,
+2.58,
+-296.6,
+13.3,
+2.58,
+-293.6
+],
+"ceilAt": [
+12.41,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c0s1": {
+"floor": 2.7,
+"ceiling": 5.28,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+10.8,
+2.7,
+-296.6,
+10.8,
+2.7,
+-293.6,
+13.3,
+2.7,
+-296.6
+],
+"ceilTri": [
+10.8,
+5.28,
+-296.6,
+13.3,
+5.28,
+-296.6,
+13.3,
+5.28,
+-293.6
+],
+"ceilAt": [
+12.41,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c0s2": {
+"floor": 5.4,
+"ceiling": 8.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+10.8,
+5.4,
+-296.6,
+10.8,
+5.4,
+-293.6,
+13.3,
+5.4,
+-296.6
+],
+"ceilTri": [
+9.15,
+8.1,
+-297.45,
+13.85,
+8.1,
+-297.45,
+13.85,
+8.1,
+-292.75
+],
+"ceilAt": [
+12.41,
+-295.79
+]
+},
+"hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+13.54,
+0.35,
+-297.26,
+13.54,
+0.35,
+-293.54,
+17.26,
+0.35,
+-297.26
+],
+"ceilTri": [
+13.9,
+2.4,
+-296.95,
+16.9,
+2.4,
+-296.95,
+16.9,
+2.4,
+-293.85
+],
+"ceilAt": [
+16.09,
+-296.11
+]
+},
+"hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+17.5,
+0.04,
+-296.6,
+17.5,
+0.04,
+-294.2,
+21.7,
+0.04,
+-296.6
+],
+"ceilTri": [
+17.5,
+2.4,
+-296.6,
+21.7,
+2.4,
+-296.6,
+21.7,
+2.4,
+-294.2
+],
+"ceilAt": [
+20.57,
+-295.95
+]
+},
+"hlfr.hl_fr_rich@198453041:veteran,basalt,0.24,none,0,0.39.hl_fr_rich@198453041:hl_fr_rich@198453041.c3": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+22.3,
+0.04,
+-296.6,
+22.3,
+0.04,
+-294.2,
+25,
+0.04,
+-296.6
+],
+"ceilTri": [
+22.3,
+2.4,
+-296.6,
+25,
+2.4,
+-296.6,
+25,
+2.4,
+-294.2
+],
+"ceilAt": [
+24.27,
+-295.95
+]
+},
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+46.2,
+0.04,
+-297.2,
+46.2,
+0.04,
+-293.6,
+50.1,
+0.04,
+-297.2
+],
+"ceilTri": [
+47,
+2.58,
+-297.2,
+50.1,
+2.58,
+-297.2,
+50.1,
+2.58,
+-293.6
+],
+"ceilAt": [
+49.05,
+-296.23
+]
+},
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c0s1": {
+"floor": 2.7,
+"ceiling": 5.28,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+47,
+2.7,
+-297.2,
+47,
+2.7,
+-293.6,
+50.1,
+2.7,
+-297.2
+],
+"ceilTri": [
+47,
+5.28,
+-297.2,
+50.1,
+5.28,
+-297.2,
+50.1,
+5.28,
+-293.6
+],
+"ceilAt": [
+49.05,
+-296.23
+]
+},
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c0s2": {
+"floor": 5.4,
+"ceiling": 8.1,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+47,
+5.4,
+-297.2,
+47,
+5.4,
+-293.6,
+50.1,
+5.4,
+-297.2
+],
+"ceilTri": [
+45.35,
+8.1,
+-298.05,
+50.65,
+8.1,
+-298.05,
+50.65,
+8.1,
+-292.75
+],
+"ceilAt": [
+49.05,
+-296.23
+]
+},
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+50.7,
+0.35,
+-293.85,
+54.9,
+0.35,
+-293.85,
+54.9,
+0.35,
+-297.55
+],
+"ceilTri": [
+50.7,
+2.4,
+-297.55,
+54.9,
+2.4,
+-297.55,
+54.9,
+2.4,
+-293.85
+],
+"ceilAt": [
+53.77,
+-296.55
+]
+},
+"hlfr.hl_fr_rich@1279120005:outlaw,basalt,0.51,none,1,0.40.hl_fr_rich@1279120005:hl_fr_rich@1279120005.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+55.5,
+0.04,
+-294.2,
+58.8,
+0.04,
+-294.2,
+58.8,
+0.04,
+-297.2
+],
+"ceilTri": [
+55.5,
+2.4,
+-297.2,
+58.8,
+2.4,
+-297.2,
+58.8,
+2.4,
+-294.2
+],
+"ceilAt": [
+57.91,
+-296.39
+]
+},
+"hlfr.hl_fr_rich@939935964:outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964:hl_fr_rich@939935964.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 8,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+79.1,
+0.04,
+-297.2,
+79.1,
+0.04,
+-293.6,
+83,
+0.04,
+-297.2
+],
+"ceilTri": [
+79.9,
+2.58,
+-297.2,
+83,
+2.58,
+-297.2,
+83,
+2.58,
+-293.6
+],
+"ceilAt": [
+81.95,
+-296.23
+]
+},
+"hlfr.hl_fr_rich@939935964:outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964:hl_fr_rich@939935964.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+79.9,
+2.7,
+-297.2,
+79.9,
+2.7,
+-293.6,
+83,
+2.7,
+-297.2
+],
+"ceilTri": [
+78.25,
+5.4,
+-298.05,
+83.55,
+5.4,
+-298.05,
+83.55,
+5.4,
+-292.75
+],
+"ceilAt": [
+81.95,
+-296.23
+]
+},
+"hlfr.hl_fr_rich@939935964:outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964:hl_fr_rich@939935964.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+83.6,
+0.35,
+-297.35,
+83.6,
+0.35,
+-294.65,
+87.28,
+0.35,
+-297.35
+],
+"ceilTri": [
+83.6,
+2.4,
+-297.35,
+87.28,
+2.4,
+-297.35,
+87.28,
+2.4,
+-294.65
+],
+"ceilAt": [
+86.28,
+-296.62
+]
+},
+"hlfr.hl_fr_rich@939935964:outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964:hl_fr_rich@939935964.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+87.72,
+0.35,
+-294.4,
+91.47,
+0.35,
+-294.4,
+91.47,
+0.35,
+-297.6
+],
+"ceilTri": [
+87.72,
+2.4,
+-297.6,
+91.47,
+2.4,
+-297.6,
+91.47,
+2.4,
+-294.4
+],
+"ceilAt": [
+90.46,
+-296.74
+]
+},
+"hlfr.hl_fr_rich@939935964:outlaw,silt,0.06,jimjam,0,0.41.hl_fr_rich@939935964:hl_fr_rich@939935964.c3": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+91.64,
+0.35,
+-294.14,
+96.56,
+0.35,
+-294.14,
+96.56,
+0.35,
+-297.86
+],
+"ceilTri": [
+91.93,
+2.4,
+-297.35,
+96.05,
+2.4,
+-297.35,
+96.05,
+2.4,
+-294.65
+],
+"ceilAt": [
+94.94,
+-296.62
+]
+},
+"hlfr.hl_fr_middle@548225476:salvager,silt,0.15,jimjam,1,0.42.hl_fr_middle@548225476:hl_fr_middle@548225476.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-76.3,
+0.35,
+-353.8,
+-72.7,
+0.35,
+-353.8,
+-72.7,
+0.35,
+-356.6
+],
+"ceilTri": [
+-76.3,
+2.4,
+-356.6,
+-72.7,
+2.4,
+-356.6,
+-72.7,
+2.4,
+-353.8
+],
+"ceilAt": [
+-73.67,
+-355.84
+]
+},
+"hlfr.hl_fr_middle@548225476:salvager,silt,0.15,jimjam,1,0.42.hl_fr_middle@548225476:hl_fr_middle@548225476.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-72.3,
+0.35,
+-353.8,
+-68.7,
+0.35,
+-353.8,
+-68.7,
+0.35,
+-356.6
+],
+"ceilTri": [
+-72.3,
+2.4,
+-356.6,
+-68.7,
+2.4,
+-356.6,
+-68.7,
+2.4,
+-353.8
+],
+"ceilAt": [
+-69.67,
+-355.84
+]
+},
+"hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-47.4,
+0.04,
+-354,
+-44.1,
+0.04,
+-354,
+-44.1,
+0.04,
+-356.4
+],
+"ceilTri": [
+-47.4,
+2.1,
+-356.4,
+-44.1,
+2.1,
+-356.4,
+-44.1,
+2.1,
+-354
+],
+"ceilAt": [
+-44.99,
+-355.75
+]
+},
+"hlfr.hl_fr_middle@3059633525:salvager,silt,0.12,none,1,0.43.hl_fr_middle@3059633525:hl_fr_middle@3059633525.c1": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-43.5,
+0.04,
+-354,
+-39.6,
+0.04,
+-354,
+-39.6,
+0.04,
+-356.4
+],
+"ceilTri": [
+-43.5,
+2.1,
+-356.4,
+-39.6,
+2.1,
+-356.4,
+-39.6,
+2.1,
+-354
+],
+"ceilAt": [
+-40.65,
+-355.75
+]
+},
+"hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-20.05,
+0.35,
+-357.15,
+-20.05,
+0.35,
+-353.85,
+-16.52,
+0.35,
+-357.15
+],
+"ceilTri": [
+-20.05,
+2.4,
+-357.15,
+-16.52,
+2.4,
+-357.15,
+-16.52,
+2.4,
+-353.85
+],
+"ceilAt": [
+-17.48,
+-356.26
+]
+},
+"hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-16.07,
+0.35,
+-357.4,
+-16.07,
+0.35,
+-353.6,
+-12.3,
+0.35,
+-357.4
+],
+"ceilTri": [
+-16.07,
+2.4,
+-357.4,
+-12.3,
+2.4,
+-357.4,
+-12.3,
+2.4,
+-353.6
+],
+"ceilAt": [
+-13.32,
+-356.37
+]
+},
+"hlfr.hl_fr_middle@2577603108:salvager,silt,0.19,none,1,0.44.hl_fr_middle@2577603108:hl_fr_middle@2577603108.c2": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-11.9,
+0.35,
+-357.2,
+-11.9,
+0.35,
+-353.8,
+-8.9,
+0.35,
+-357.2
+],
+"ceilTri": [
+-11.9,
+2.4,
+-357.2,
+-8.9,
+2.4,
+-357.2,
+-8.9,
+2.4,
+-353.8
+],
+"ceilAt": [
+-9.71,
+-356.28
+]
+},
+"hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 6,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+8.8,
+0.04,
+-357,
+8.8,
+0.04,
+-354,
+12.7,
+0.04,
+-357
+],
+"ceilTri": [
+8.8,
+2.4,
+-357,
+12.7,
+2.4,
+-357,
+12.7,
+2.4,
+-354
+],
+"ceilAt": [
+11.65,
+-356.19
+]
+},
+"hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+13.3,
+0.04,
+-354,
+16.3,
+0.04,
+-354,
+16.3,
+0.04,
+-357
+],
+"ceilTri": [
+13.3,
+2.4,
+-357,
+16.3,
+2.4,
+-357,
+16.3,
+2.4,
+-354
+],
+"ceilAt": [
+15.49,
+-356.19
+]
+},
+"hlfr.hl_fr_middle@3818657864:salvager,upland,0.81,iziz,1,0.45.hl_fr_middle@3818657864:hl_fr_middle@3818657864.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 2,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+16.9,
+0.04,
+-354,
+20.2,
+0.04,
+-354,
+20.2,
+0.04,
+-357
+],
+"ceilTri": [
+16.9,
+2.4,
+-357,
+20.2,
+2.4,
+-357,
+20.2,
+2.4,
+-354
+],
+"ceilAt": [
+19.31,
+-356.19
+]
+},
+"hlfr.hl_fr_middle@880257494:salvager,upland,0.92,none,1,0.46.hl_fr_middle@880257494:hl_fr_middle@880257494.c0": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+39.55,
+0.35,
+-353.65,
+43.8,
+0.35,
+-353.65,
+43.8,
+0.35,
+-357.35
+],
+"ceilTri": [
+39.55,
+2.4,
+-357.35,
+43.8,
+2.4,
+-357.35,
+43.8,
+2.4,
+-353.65
+],
+"ceilAt": [
+42.65,
+-356.35
+]
+},
+"hlfr.hl_fr_middle@880257494:salvager,upland,0.92,none,1,0.46.hl_fr_middle@880257494:hl_fr_middle@880257494.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+44.4,
+0.04,
+-354,
+47.1,
+0.04,
+-354,
+47.1,
+0.04,
+-357
+],
+"ceilTri": [
+44.4,
+2.4,
+-357,
+47.1,
+2.4,
+-357,
+47.1,
+2.4,
+-354
+],
+"ceilAt": [
+46.37,
+-356.19
+]
+},
+"hlfr.hl_fr_middle@566346402:salvager,upland,0.7,iziz,1,0.47.hl_fr_middle@566346402:hl_fr_middle@566346402.c0": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+69.5,
+0.04,
+-354,
+72.2,
+0.04,
+-354,
+72.2,
+0.04,
+-357
+],
+"ceilTri": [
+69.5,
+2.4,
+-357,
+72.2,
+2.4,
+-357,
+72.2,
+2.4,
+-354
+],
+"ceilAt": [
+71.47,
+-356.19
+]
+},
+"hlfr.hl_fr_middle@566346402:salvager,upland,0.7,iziz,1,0.47.hl_fr_middle@566346402:hl_fr_middle@566346402.c1": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 3,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+72.8,
+0.04,
+-357,
+72.8,
+0.04,
+-354,
+75.5,
+0.04,
+-357
+],
+"ceilTri": [
+72.8,
+2.4,
+-357,
+75.5,
+2.4,
+-357,
+75.5,
+2.4,
+-354
+],
+"ceilAt": [
+74.77,
+-356.19
+]
+},
+"hlfr.hl_fr_poor@3433431489:outlaw,silt,0.49,iziz,1,0.48.hl_fr_poor@3433431489:hl_fr_poor@3433431489.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-64.05,
+0.04,
+-402.65,
+-60.95,
+0.04,
+-402.65,
+-60.95,
+0.04,
+-405.75
+],
+"ceilTri": [
+-64.4,
+2.1,
+-406.1,
+-60.6,
+2.1,
+-406.1,
+-60.6,
+2.1,
+-402.3
+],
+"ceilAt": [
+-61.79,
+-404.91
+]
+},
+"hlfr.hl_fr_poor@1652054652:outlaw,upland,0.85,none,0,0.49.hl_fr_poor@1652054652:hl_fr_poor@1652054652.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-39.35,
+0.04,
+-405.15,
+-39.35,
+0.04,
+-402.65,
+-35.65,
+0.04,
+-405.15
+],
+"ceilTri": [
+-39.7,
+2.1,
+-405.5,
+-35.3,
+2.1,
+-405.5,
+-35.3,
+2.1,
+-402.3
+],
+"ceilAt": [
+-36.65,
+-404.47
+]
+},
+"hlfr.hl_fr_poor@1665303220:outlaw,basalt,0.54,iziz,1,0.50.hl_fr_poor@1665303220:hl_fr_poor@1665303220.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-14.35,
+0.04,
+-402.65,
+-10.65,
+0.04,
+-402.65,
+-10.65,
+0.04,
+-405.75
+],
+"ceilTri": [
+-14.7,
+2.1,
+-406.1,
+-10.3,
+2.1,
+-406.1,
+-10.3,
+2.1,
+-402.3
+],
+"ceilAt": [
+-11.65,
+-404.91
+]
+},
+"hlfr.hl_fr_poor@1346822021:outlaw,silt,0.48,none,0,0.51.hl_fr_poor@1346822021:hl_fr_poor@1346822021.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+10.65,
+0.04,
+-405.15,
+10.65,
+0.04,
+-402.65,
+14.35,
+0.04,
+-405.15
+],
+"ceilTri": [
+10.3,
+2.1,
+-405.5,
+14.7,
+2.1,
+-405.5,
+14.7,
+2.1,
+-402.3
+],
+"ceilAt": [
+13.35,
+-404.47
+]
+},
+"hlfr.hl_fr_poor@2414462743:outlaw,upland,0.49,none,1,0.52.hl_fr_poor@2414462743:hl_fr_poor@2414462743.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+35.95,
+0.04,
+-402.65,
+39.05,
+0.04,
+-402.65,
+39.05,
+0.04,
+-405.75
+],
+"ceilTri": [
+35.6,
+2.1,
+-406.1,
+39.4,
+2.1,
+-406.1,
+39.4,
+2.1,
+-402.3
+],
+"ceilAt": [
+38.21,
+-404.91
+]
+},
+"hlfr.hl_fr_poor@3458371804:outlaw,silt,0.34,iziz,1,0.53.hl_fr_poor@3458371804:hl_fr_poor@3458371804.c0": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+58.55,
+0.04,
+-405.15,
+58.55,
+0.04,
+-402.65,
+62.38,
+0.04,
+-405.15
+],
+"ceilTri": [
+58.2,
+2.1,
+-405.5,
+62.6,
+2.1,
+-405.5,
+62.6,
+2.1,
+-402.3
+],
+"ceilAt": [
+61.34,
+-404.47
+]
+},
+"hlfr.hl_fr_poor@3458371804:outlaw,silt,0.34,iziz,1,0.53.hl_fr_poor@3458371804:hl_fr_poor@3458371804.c1": {
+"floor": 0.04,
+"ceiling": 2.1,
+"pieces": 3,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+62.63,
+0.04,
+-405.15,
+62.63,
+0.04,
+-402.65,
+66.45,
+0.04,
+-405.15
+],
+"ceilTri": [
+62.4,
+2.1,
+-405.5,
+66.8,
+2.1,
+-405.5,
+66.8,
+2.1,
+-402.3
+],
+"ceilAt": [
+65.42,
+-404.47
+]
+},
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0": {
+"floor": 0.35,
+"ceiling": 2.7,
+"pieces": 8,
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-70.66,
+0.35,
+-451.34,
+-65.14,
+0.35,
+-451.34,
+-65.14,
+0.35,
+-455.66
+],
+"ceilTri": [
+-70.35,
+2.7,
+-455.35,
+-65.4,
+2.7,
+-455.35,
+-65.4,
+2.7,
+-451.6
+],
+"ceilAt": [
+-66.74,
+-454.34
+]
+},
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1": {
+"floor": 0.35,
+"ceiling": 2.7,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-65,
+0.35,
+-455.2,
+-65,
+0.35,
+-451.8,
+-60.6,
+0.35,
+-455.2
+],
+"ceilTri": [
+-65,
+2.7,
+-455.2,
+-60.6,
+2.7,
+-455.2,
+-60.6,
+2.7,
+-451.8
+],
+"ceilAt": [
+-61.79,
+-454.28
+]
+},
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2": {
+"floor": 0.35,
+"ceiling": 2.7,
+"pieces": 6,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-60.2,
+0.35,
+-455.2,
+-60.2,
+0.35,
+-451.6,
+-54.8,
+0.35,
+-455.2
+],
+"ceilTri": [
+-60.2,
+2.7,
+-455.2,
+-54.8,
+2.7,
+-455.2,
+-54.8,
+2.7,
+-451.6
+],
+"ceilAt": [
+-56.26,
+-454.23
+]
+},
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c3": {
+"floor": 0.35,
+"ceiling": 2.28,
+"pieces": 1,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_reed in ?",
+"floorTri": [
+-70.6,
+0.35,
+-451.4,
+-70.6,
+0.35,
+-449.8,
+-65.2,
+0.35,
+-451.4
+],
+"ceilTri": [
+-70.75,
+2.21,
+-449.65,
+-70.75,
+2.39,
+-451.55,
+-65.05,
+2.21,
+-449.65
+],
+"ceilAt": [
+-68.16,
+-450.39
+]
+},
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c4": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 2,
+"floorWhat": "kit hlf_box_rammed in ?",
+"ceilWhat": "kit hlf_hip_reed in ?",
+"floorTri": [
+-57.6,
+0.35,
+-447,
+-54.8,
+0.35,
+-447,
+-54.8,
+0.35,
+-451.2
+],
+"ceilTri": [
+-58,
+2.4,
+-450.2,
+-54.4,
+2.4,
+-450.2,
+-56.2,
+2.4,
+-448.4
+],
+"ceilAt": [
+-55.56,
+-450.07
+]
+},
+"hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574:hl_fr_rich@3034498574.c0s0": {
+"floor": 0.04,
+"ceiling": 2.58,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-28.5,
+0.04,
+-450.2,
+-25.2,
+0.04,
+-450.2,
+-25.2,
+0.04,
+-453.2
+],
+"ceilTri": [
+-27.7,
+2.58,
+-453.2,
+-25.2,
+2.58,
+-453.2,
+-25.2,
+2.58,
+-450.2
+],
+"ceilAt": [
+-26.09,
+-452.39
+]
+},
+"hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574:hl_fr_rich@3034498574.c0s1": {
+"floor": 2.7,
+"ceiling": 5.4,
+"pieces": 4,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_poplar in ?",
+"floorTri": [
+-27.7,
+2.7,
+-453.2,
+-27.7,
+2.7,
+-450.2,
+-25.2,
+2.7,
+-453.2
+],
+"ceilTri": [
+-29.35,
+5.4,
+-454.05,
+-24.65,
+5.4,
+-454.05,
+-24.65,
+5.4,
+-449.35
+],
+"ceilAt": [
+-26.09,
+-452.39
+]
+},
+"hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574:hl_fr_rich@3034498574.c1": {
+"floor": 0.35,
+"ceiling": 2.4,
+"pieces": 7,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
+"floorTri": [
+-24.6,
+0.35,
+-449.85,
+-21,
+0.35,
+-449.85,
+-21,
+0.35,
+-453.55
+],
+"ceilTri": [
+-24.6,
+2.4,
+-453.55,
+-21,
+2.4,
+-453.55,
+-21,
+2.4,
+-449.85
+],
+"ceilAt": [
+-21.97,
+-452.55
+]
+},
+"hlfr.hl_fr_civic_muster@41302.55.hl_fr_rich@3034498574:hl_fr_rich@3034498574.c2": {
+"floor": 0.04,
+"ceiling": 2.4,
+"pieces": 5,
+"floorWhat": "kit hlf_box_hl:wood in ?",
+"ceilWhat": "kit hlf_hip_reed in ?",
+"floorTri": [
+-20.4,
+0.04,
+-450.2,
+-16.5,
+0.04,
+-450.2,
+-16.5,
+0.04,
+-453.2
+],
+"ceilTri": [
+-16.5,
+2.4,
+-453.8,
+-16.5,
+2.4,
+-449.6,
+-18.6,
+2.4,
+-451.7
+],
+"ceilAt": [
+-17.55,
+-452.39
+]
+}
+}
+}

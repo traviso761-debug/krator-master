@@ -12,7 +12,9 @@ global.KRAND = globalThis.KRAND;
 global.KMODHOUSE = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
 const NB = global.NBHULK = require(path.join(ROOT, 'kits', 'north-basin', 'src', '40-nb-hulk-record.js'));
 const M = require(path.join(__dirname, '..', 'extra', '88p-hl-fr-mod-record.js'));
-const PL = require(path.join(__dirname, '..', 'extra', '88q-hl-fr-mod-plan.js'));
+global.HLFR_MOD = M;
+const PL = global.HLFRPLAN = require(path.join(__dirname, '..', 'extra', '88q-hl-fr-mod-plan.js'));
+const CV = require(path.join(__dirname, '..', 'extra', '88s-hl-fr-civic.js'));
 
 const N = +process.argv[2] || 3000;
 function problems(H, R) {
@@ -40,6 +42,15 @@ for (const wealth of ['poor', 'middle', 'rich']) {
     const b = problems(H, R); if (b.length && fails.length < 20) fails.push(wealth + '#' + i + ' ' + H.frame.kind + ': ' + b.slice(0, 3).join('; '));
   }
 }
+/* HF3: the civic buildings, 25 seeds a kind */
+const civFails = [];
+for (const kind of CV.KINDS) for (let i = 0; i < 25; i++) {
+  const C = CV.civic(kind, 41301 + i), R = CV.plan(C);
+  if (R.tris > CV.CAP) civFails.push(kind + '#' + i + ' tris ' + R.tris);
+  if (C.house && M.validate(C.house).length) civFails.push(kind + '#' + i + ': ' + M.validate(C.house)[0]);
+  const b = problems(C.house, R); if (b.length) civFails.push(kind + '#' + i + ': ' + b.slice(0, 2).join('; '));
+}
+T.ok('the four civic buildings plan well formed, inside their lots, under the civic cap', civFails.length === 0, civFails.slice(0, 6).join('\n'));
 T.ok('every part the record uses has a planner entry', missing.size === 0, [...missing].join(', '));
 T.ok('every frame is planned', Object.keys(frames).length >= 6, Object.keys(frames).join(', '));
 T.ok('every plan is well formed, on the ground, inside its lot, under its cap, with a leaf for each hinged door', fails.length === 0, fails.slice(0, 8).join('\n'));

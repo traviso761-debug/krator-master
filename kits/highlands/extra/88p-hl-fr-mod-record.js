@@ -194,10 +194,11 @@ const HLFR_MOD=(function(){
   const cells=[];let pit=0,tower=null;
   if(kind==='burdei'){
    const n=age==='claim'?1:irng(seed,'n',1,2),span=pickW(seed,'span',[[3.0,1],[3.6,1]]);
-   pit=.9;rowX(seed,cells,0,0,n,span,2.1,['warm','store'],5,7);
+   pit=.9;rowX(seed,cells,0,0,n,span,2.1,['warm','store'],n===1?6:5,n===1?8:7);
   }else if(kind==='soddy'){
-   const n=wealth==='poor'?irng(seed,'n',1,2):irng(seed,'n',2,3),span=pickW(seed,'span',[[3.0,1],[3.6,2],[4.2,1]]);
-   rowX(seed,cells,0,0,n,span,pickW(seed,'h',[[2.1,1],[2.4,2]]),['warm','sleep','byre'],5,8);
+   /* sod walls are 0.6 m thick: a soddy's cells are at least 3.6 m a side, so a room keeps 2.4 m clear (HF2) */
+   const n=wealth==='poor'?irng(seed,'n',1,2):irng(seed,'n',2,3),span=pickW(seed,'span',[[3.6,2],[4.2,1]]);
+   rowX(seed,cells,0,0,n,span,pickW(seed,'h',[[2.1,1],[2.4,2]]),['warm','sleep','byre'],n===1?7:6,n===1?9:8);   /* a one-room claim's room holds the whole household */
   }else if(kind==='khata'){
    const n=wealth==='poor'?2:wealth==='middle'?irng(seed,'n',2,3):3;
    const span=pickW(seed,'span',[[3.6,2],[4.2,2]]);
@@ -206,7 +207,7 @@ const HLFR_MOD=(function(){
    const warmSpan=pickW(seed,'wspan',[[4.2,1],[4.8,2]]),warmLen=mods(seed,'wlen',8,10);
    cells.push(cell('c0',0,0,'x',warmLen,warmSpan,hh,'warm'));
    const n=wealth==='middle'?irng(seed,'n',1,2):irng(seed,'n',2,3),span=pickW(seed,'span',[[3.6,1],[4.2,1]]);
-   rowX(seed,cells,warmLen,0,n,span,2.4,['sleep','store','byre'],5,8);
+   rowX(seed,cells,warmLen,0,n,span,2.4,['sleep','store','byre'],6,8);
   }else if(kind==='dvor'){
    const span=pickW(seed,'span',[[3.6,1],[4.2,2]]),ws=pickW(seed,'wspan',[[3.6,1],[4.2,1]]);
    const nb=wealth==='middle'?2:3;
@@ -221,7 +222,7 @@ const HLFR_MOD=(function(){
    tower={id:'c0',storeys:st};
    cells.push(cell('c0',0,0,'x',ts,ts,2.7,'tower',{storeys:st}));
    const n=wealth==='middle'?irng(seed,'n',1,2):irng(seed,'n',2,3),span=pickW(seed,'span',[[3.6,1],[4.2,1]]);
-   rowX(seed,cells,ts,0,n,span,2.4,['warm','sleep','store'],5,8);
+   rowX(seed,cells,ts,0,n,span,2.4,['warm','sleep','store'],6,8);
   }
   /* centre on the lot, the street face (+z) a front margin in from the lot line */
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
@@ -446,6 +447,9 @@ const HLFR_MOD=(function(){
    if(S.occupant==='fisher'&&!has('an_boatShed'))b.push('fisher without a boat shed');
    if(S.occupant==='salvager'&&!has('an_plateShed'))b.push('salvager without a plate shed');
    return b;},
+  'every room at least 2.2 m clear, a one-room home 3 m long (HF2)':H=>{const b=[];for(const R of (H.interior?H.interior.rooms:[])){const xs=R.poly.map(p=>p[0]),zs=R.poly.map(p=>p[1]);
+   const w=Math.max(...xs)-Math.min(...xs),d=Math.max(...zs)-Math.min(...zs);if(w<2.2-1e-6||d<2.2-1e-6)b.push(R.id+' '+r2(w)+' x '+r2(d));
+   if(H.interior.rooms.length===1&&Math.max(w,d)<3-1e-6)b.push(R.id+' (the whole household) '+r2(w)+' x '+r2(d)+': under 3 m long');}return b;},
   'zero electric light':H=>{const b=[];if(H.style.lit)b.push('style.lit');for(const sl in H.slots){const p=PARTS[H.slots[sl]];if(p&&p.lit)b.push(sl);}return b;}
  };
 
@@ -455,14 +459,115 @@ const HLFR_MOD=(function(){
    H.frame.cells.map(c=>c.id+':'+c.len+'x'+c.span).join(',')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');
  }
 
+ /* ---- the walls, openings and rooms (HF2): shared by interior() here and the planner (88q), so the rooms the interiors kit
+    plans and the walls the page draws are one geometry. A cell's side either stands free (an outer wall, from the side's line
+    inward by the wall's thickness t) or meets other cells (a party wall centred on the line, as thick as the thickest wall
+    meeting there). A burdei's rooms are dug: their walls are the pit's lining, 0.25 m. A wall on a plinth (every wall but
+    rubble, columns and sod) stands on 0.35 m of basalt; its rooms' floors are the plinth's top. */
+ const PLINTH=.35,PIT_T=.25,LINING={w_rubble:1,w_column:1,w_sod:1};
+ const wallT=(H,c)=>H.frame.pit?PIT_T:(PARTS[H.slots[c.id+'.wall']]||{t:.4}).t;
+ const floorY=(H,c)=>(H.frame.pit||LINING[H.slots[c.id+'.wall']])?0:PLINTH;
+ const cellH=c=>r2(c.h*(c.storeys||1));
+ function lineOf(c,ed){
+  return ed==='S'?{ax:'x',k:c.z+c.d,a:c.x,b:c.x+c.w,ry:0,n:[0,1]}:ed==='N'?{ax:'x',k:c.z,a:c.x,b:c.x+c.w,ry:Math.PI,n:[0,-1]}:
+   ed==='E'?{ax:'z',k:c.x+c.w,a:c.z,b:c.z+c.d,ry:Math.PI/2,n:[1,0]}:{ax:'z',k:c.x,a:c.z,b:c.z+c.d,ry:-Math.PI/2,n:[-1,0]};
+ }
+ const OPP={N:'S',S:'N',E:'W',W:'E'};
+ /* the other cells against a side: [{o, lo, hi}] along the side's line */
+ function against(F,c,ed){
+  const L=lineOf(c,ed),out=[];
+  for(const o of F.cells){if(o===c)continue;const M=lineOf(o,OPP[ed]);if(Math.abs(M.k-L.k)>EPS)continue;
+   const lo=Math.max(L.a,M.a),hi=Math.min(L.b,M.b);if(hi-lo>EPS)out.push({o,lo:r3(lo),hi:r3(hi)});}
+  return out;
+ }
+ /* the free stretches of a side, longest first */
+ function freeOf(F,c,ed){
+  const L=lineOf(c,ed);let iv=[[L.a,L.b]];
+  for(const A of against(F,c,ed)){const nx=[];for(const [a,b] of iv){if(A.hi<=a||A.lo>=b){nx.push([a,b]);continue;}
+   if(A.lo>a)nx.push([a,A.lo]);if(A.hi<b)nx.push([A.hi,b]);}iv=nx;}
+  return iv.filter(v=>v[1]-v[0]>.3).sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]));
+ }
+ /* a side's wall: {centred, t} and how far its room stands in from the line */
+ function sideWall(H,c,ed){
+  const A=against(H.frame,c,ed);let t=wallT(H,c);
+  if(!A.length)return{centred:false,t,inset:t};
+  for(const x of A)t=Math.max(t,wallT(H,x.o));
+  return{centred:true,t,inset:r3(t/2)};
+ }
+ /* the clear sizes of the openings: w, and the sill and head above the room's floor */
+ const OPEN_SIZE={win_slit:{w:.5,y0:1.5,y1:1.8},win_gut:{w:.66,y0:.9,y1:1.6},win_shutter:{w:.7,y0:.9,y1:1.8},
+  win_nalichnik:{w:.7,y0:.9,y1:1.8},win_glazed:{w:.76,y0:.9,y1:1.86}};
+ const DOOR_W=.9,INNER_W=.8;
+ /* every opening of the house: the record's door and window slots on their sides' longest free stretch, and a doorway
+    through each party wall the house's rooms are joined by (a tree from the street door's cell, the widest shared stretch).
+    {id, slot, part, kind: door | window | inner, cell, ed, x, z (on the side's line), ry (outward), w, y (the floor), y0, y1
+    (above y), a, b (the cell ids an inner doorway joins)} */
+ function openings(H){
+  const F=H.frame,out=[],per={};
+  const keys=Object.keys(H.slots).sort();
+  for(const k of keys){const a=k.split('.');if(a.length===3&&/^c\d+$/.test(a[0])&&'NSEW'.indexOf(a[1])>=0){const e=a[0]+'.'+a[1];per[e]=Math.max(per[e]==null?0:per[e],+a[2]+1);}}
+  for(const k of keys){const a=k.split('.'),p=H.slots[k];if(!(a.length===3&&per[a[0]+'.'+a[1]]))continue;
+   if(p==='win_blank')continue;
+   const c=F.cells.find(q=>q.id===a[0]),ed=a[1],L=lineOf(c,ed),n=per[a[0]+'.'+a[1]],iv=freeOf(F,c,ed)[0]||[L.a,L.b];
+   const t=r3(iv[0]+(+a[2]+.5)*(iv[1]-iv[0])/n),y=floorY(H,c),h=cellH(c)>c.h?c.h:cellH(c);
+   const isDoor=/^d_/.test(p),S=OPEN_SIZE[p]||{w:.7,y0:.9,y1:1.8};
+   out.push({id:k,slot:k,part:p,kind:isDoor?'door':'window',cell:c.id,ed,x:L.ax==='x'?t:L.k,z:L.ax==='x'?L.k:t,ry:L.ry,
+    w:isDoor?DOOR_W:S.w,y,y0:isDoor?0:S.y0,y1:isDoor?r2(Math.min(1.9,h-y-.25)):Math.min(S.y1,r2(h-y-.3))});
+  }
+  /* the inner doorways: a tree over the shared sides from the street door's cell */
+  const street=out.find(o=>o.kind==='door'&&o.ed==='S'),root=street?street.cell:F.cells[0].id,seen={[root]:1},q=[root];
+  while(q.length){const id=q.shift(),c=F.cells.find(x=>x.id===id);
+   for(const ed of['S','N','E','W']){for(const A of against(F,c,ed).sort((p,r)=>(r.hi-r.lo)-(p.hi-p.lo))){
+    if(seen[A.o.id]||A.hi-A.lo<INNER_W+.6)continue;seen[A.o.id]=1;q.push(A.o.id);
+    const L=lineOf(c,ed),t=r3((A.lo+A.hi)/2),y=Math.max(floorY(H,c),floorY(H,A.o)),h=Math.min(c.h,A.o.h);
+    out.push({id:'in.'+c.id+'.'+A.o.id,slot:null,part:null,kind:'inner',cell:c.id,ed,x:L.ax==='x'?t:L.k,z:L.ax==='x'?L.k:t,ry:L.ry,
+     w:INNER_W,y,y0:0,y1:r2(Math.min(1.9,h-y-.2)),a:c.id,b:A.o.id});}}}
+  return out;
+ }
+ /* the room kind of a cell's storey */
+ function roomKind(H,c,s){
+  const occ=H.style.occupant;
+  if(c.use==='tower')return s===0?(occ==='veteran'||occ==='outlaw'?'armoury':'store'):s===1?'bedroom':'store';
+  return{warm:'cottage',sleep:'bedroom',store:'store',byre:'stable',barn:'stable'}[c.use]||'store';
+ }
+ const IXW={poor:.2,middle:.5,rich:.8};
+ /* the house's rooms as a kits/interiors set item (kits/interiors/sets/README.md: explicit rooms, the inner faces of the walls,
+    a door listed in both rooms it joins, a tower's storeys joined by a ladder fixture in each) */
+ function interior(H){
+  const F=H.frame,rooms=[],O=openings(H);
+  for(const c of F.cells){
+   const iN=sideWall(H,c,'N').inset,iS=sideWall(H,c,'S').inset,iE=sideWall(H,c,'E').inset,iW=sideWall(H,c,'W').inset;
+   const x0=r3(c.x+iW),x1=r3(c.x+c.w-iE),z0=r3(c.z+iN),z1=r3(c.z+c.d-iS);
+   const st=c.storeys||1;
+   for(let s=0;s<st;s++){
+    const y=s?r3(c.h*s):floorY(H,c),top=r3(c.h*(s+1)-(s+1<st?.12:0));
+    const R={id:c.id+(st>1?'s'+s:''),kind:roomKind(H,c,s),poly:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y,h:r2(top-y),doors:[],fixtures:[]};
+    if(st>1)R.fixtures.push({id:'ladder',kind:'ladder',x:r3(x0+.45),z:r3(z0+.35),ry:0,w:.6,d:.5,h:R.h,reach:false});
+    rooms.push(R);}
+  }
+  const roomOf=(cid,y)=>rooms.find(R=>R.id===cid||R.id===cid+'s0');
+  for(const o of O){if(o.kind==='window')continue;
+   const c=F.cells.find(x=>x.id===o.cell),sw=sideWall(H,c,o.ed),L=lineOf(c,o.ed);
+   if(o.kind==='door'){const R=roomOf(o.cell);
+    R.doors.push({id:o.id,at:[r3(o.x-L.n[0]*sw.inset),r3(o.z-L.n[1]*sw.inset)],w:o.w,to:'street'});continue;}
+   const A=roomOf(o.a),B=roomOf(o.b);
+   A.doors.push({id:o.id,at:[o.x,o.z],w:o.w,to:'.'+B.id});
+   B.doors.push({id:o.id,at:[o.x,o.z],w:o.w,to:'.'+A.id,leaf:false,swing:'out'});
+  }
+  return{key:'hl_fr_'+H.wealth+'@'+H.seed,set:'highlands-frontier',name:'Highlander frontier homestead, '+H.wealth+' ('+F.kind+')',
+   culture:'rustic',wealth:IXW[H.wealth],types:['single-family dwelling'],lot:[H.lot.w,H.lot.d],bodies:[],rooms,units:1,residence:true,
+   house:H.id,note:'HLFR_MOD.interior ('+F.kind+', '+F.cells.length+' cells)'};
+ }
+
  const E=KMH.create({
   name:'HLFR_MOD',kitId:'highlands-frontier',idPrefix:'hl-fr-',defaultWealth:'middle',
   parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
-  frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature
+  frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature,interior
  });
  E.OCCUPANTS=OCCUPANTS;E.GROUNDS=GROUNDS;E.LEANS=LEANS;
  E.WALL_T={};for(const k in PARTS)if(PARTS[k].slot==='wall')E.WALL_T[k]=PARTS[k].t;
  E.edgesOf=edges;
+ E.OPP_ED=OPP;E.openings=openings;E.freeOf=freeOf;E.sideWall=sideWall;E.lineOf=lineOf;E.against=against;E.floorY=floorY;E.wallT=wallT;E.cellH=cellH;
  /* a house's stable key: its wealth, seed and the options that made it (the page's door ids and REG notes) */
  E.keyOf=H=>'hl_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.ground,H.style.wet,H.style.lean,H.style.beds?1:0,H.style.wear==='failing'?1:0].join(',');
  return E;

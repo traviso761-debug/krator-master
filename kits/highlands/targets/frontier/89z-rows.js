@@ -1,7 +1,7 @@
 // TARGET: frontier — the highlander frontier homesteads of the north basin (kits/highlands/build.py --frontier; PLAN-FRONTIER.md
 // step HF1). [G data]. HLFR_MOD houses (88p) laid out by HLFRPLAN (88q) and drawn by 88r as solid masses with their yards: the
 // burdei and soddies of the steppe, the khatas, the log izbas of the lush south shore, the dvor courts and the guarded koshki
-// towers. Interiors are HF2.
+// towers, with their rooms furnished (HF2); and the four civic buildings (HF3, 88s).
 
 const SHEET = {
   title: 'Highlander Frontier Homesteads (north basin)',
@@ -27,4 +27,6 @@ const SHEET = {
   row('Guarded - koshki towers', 'hl_fr_rich', { kind: 'koshki' }, 'Koshki');
   row('Near the beds - salvagers', 'hl_fr_middle', { occupant: 'salvager', beds: true }, 'Salvager');
   row('Outlaws - the Broken-Kin', 'hl_fr_poor', { occupant: 'outlaw' }, 'Outlaw');
+  SHEET.rows.push({ family: 'Civic - waystation, muster house, shrine grove, post mill',
+    keys: ['waystation', 'muster', 'shrine', 'mill'].map(function (k, v) { return { key: 'hl_fr_civic', o: { v: v, kind: k }, label: k }; }) });
 })();

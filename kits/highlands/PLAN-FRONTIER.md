@@ -200,9 +200,9 @@ seeds a wealth: guarded 0.25 to 0.27, record triangles at most 3,040 / 4,300 / 5
 |---|---|---|
 | HF0 (done 2026-12-10) | `88p` record; `tests/test-hl-frontier.js` (`T.neg`: a 5 m pole span, sod on turluk, a guard rate off its band) | every rule holds over 10,000 seeds a wealth |
 | HF1 (done 2026-12-10) | the Highlands kit reads `kits/north-basin/materials.json`; `88q`, `88r` for `burdei`, `soddy`, `khata`; a `frontier` row on the Highlands sheet; a headless draw test | 24 seeds a wealth draw, under the caps |
-| HF2 | interior item, per-cell shell, `tests/test-hl-frontier-interiors.js`, the as-built pass | every door into a room, every room reached |
-| HF3 | `izba`, `dvor`, `koshki`, the NBHULK annexes, the four civic records; `verify.py --assert` on a GPU lane | rows verify; the owner looks at one shot a row |
-| HF4 | a `core/hamlet` extension takes `hl_fr_*` keys with occupant, ground, wet and lean | a lot draws the same house build after build |
+| HF2 (done 2026-12-10) | interior item, per-cell shell, `tests/test-hl-frontier-interiors.js`, the as-built pass | every door into a room, every room reached |
+| HF3 (done 2026-12-10, SwiftShader) | `izba`, `dvor`, `koshki`, the NBHULK annexes, the four civic records; `verify.py --assert` on a GPU lane | rows verify; the owner looks at one shot a row |
+| HF4 (done 2026-12-10) | a `core/hamlet` extension takes `hl_fr_*` keys with occupant, ground, wet and lean | a lot draws the same house build after build |
 
 **As built in HF1.** Dilihan's frontier pattern, not a row on the Highlands sheet: the frontier has its own page,
 `dist/highlands-frontier.html` (`python3 tools/build.py kits/highlands --frontier`, manifest `build-manifest-frontier.json`),
@@ -215,6 +215,39 @@ ground and inside its lot (`tests/test-hl-frontier-draw.js`). `verify.py dist/hi
 (SwiftShader): 54 houses in nine rows, every frame, 12 north-basin sets bound, no overlaps. Two notes: the shared `wattle`
 set (`fibre.wicker`) is a cut-out with a magenta key, so a solid wattle fence is drawn in `reed` until the kit gives it an
 alpha; the vesicular basalt set is near black, so basalt walls read dark (true to the stone; a lighter tint is a choice).
+
+**As built in HF2.** `HLFR_MOD.interior(H)` (88p) is a kits/interiors set item with explicit rooms: one room a cell storey,
+its outline the wall's inner faces (a wall alone on its side is inset by its thickness, a wall two cells share is centred
+on the line), street doors at the inner face, a tree of inner doorways (0.8 m) over shared stretches of 1.4 m or more, and
+a tower's storeys joined by a ladder fixture in each. Rooms are at least 2.2 m clear and a one-room home 3 m long (a new
+rule; the soddy and burdei spans and the izba and koshki lengths grew to meet it). The planner draws the walls hollow, a
+box a side with every opening cut out, a plinth, a floor (boards in warm, sleeping and tower rooms, rammed earth else), a
+board ceiling under pitched roofs, the hip ends risen from the wall tops, the tower's floors with a hatch and its ladder.
+No black voids: felt and hide doors are rolled up over the opening, barred doors keep their bars beside the door, the
+hulk hatch is NBHULK's part without its dark backing, the annexes' doors are plank. `targets/frontier/94f-hlfr-furnish.js`
+furnishes every room to the residence rule (three tries a house); the leaves are unlocked core/door leaves and every
+planned door is cut (`KDOORCUT`: 158 of 158). `tests/test-hl-frontier-interiors.js` (300 seeds a wealth: doors on the
+outlines, every room reached by doors and ladders, every planned door cut, the residence rule). The as-built pass
+(`tools/asbuilt`, adapter `highlands-frontier`; `asbuilt/frontier/`, in `ASBUILT_NIGHTLY`, budget in
+`tools/asbuilt/budgets.json`): 155 rooms from 70 entrances, none cut off; the gated counts all 0 but one small stable
+the catalog leaves empty. Not gated and kept: 52 unclaimed volumes (the annexes and sheds drawn solid: reed sheds, turf
+banks, woodpiles, log stores), 11 street doors whose way out lies under an eave (a burdei's turf hip, a lean-to) and 3
+"architecture in a room" (a shingle eave over a dvor wing; two poplar posts). `asbuilt/frontier/REVIEW.md`.
+
+**As built in HF3.** `88s` (`HLFRCIVIC`, `[G data]`) makes the four civic buildings round a homestead found by the seed
+search: the waystation (a rich, Iziz-leaning farmer's dvor with a veranda and a stable range, troughs and a board), the
+muster house (a veteran's koshki on basalt, with a bell frame, a flagstaff and a drill ground), the shrine grove (a ring of
+carved pillars and basalt columns round a kapliczka, poplars) and the post mill (on a basalt plinth, its sails a cross).
+One def `hl_fr_civic` (4 variants) and a Civic row; `verify.py --assert` checks every kind is drawn and no lot outgrows the
+def. The GPU-lane verify is still owed (this cloud session has no lane; SwiftShader passes).
+
+**As built in HF4.** `core/hamlet/ext/26-hamlet-highlands-frontier.js` (opt-in): the row `highlands_frontier` (foci
+farming, ranch, fishing, salvage; every key a declared box the size of the kit's lots) and
+`KHAMLET.highlandsFrontier(village, spec)`, which gives each house record `{wealth, seed, occupant, ground, wet, lean}`
+for `HLFR_MOD.house` and each civic record `{kind, seed}` for `HLFRCIVIC.civic`. The seed is `KRAND.hash` of the world
+and the record's id, so a lot draws the same building on every build and whatever else the page holds; the occupant
+follows the focus (15% of the poor outlaws, 35% of the rich veterans); a spec may pin ground, wet and lean.
+`node core/hamlet/ext/test-hamlet-highlands-frontier.js` (14 checks).
 
 ## 10. Texture gap: sod-block walls
 

@@ -48,6 +48,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `targets/frontier/88y-hlfr-matlib.js` | 1.8 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | binds the highlands and northbasin packs onto MAT (as the sheet's 88y) |
 | `targets/frontier/89z-rows.js` | 1.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the frontier page's rows (SHEET): a row a frame, occupant or register |
 | `targets/frontier/91t-hlfr-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the frontier page's REG as core/tags records (the sheet's spellings) |
+| `targets/frontier/94f-hlfr-furnish.js` | 3.6 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | furnishes the homesteads' rooms (88r HLF_JOBS) through KratorInteriors and the catalog batch |
 | `targets/sheet/88y-hlsheet-matlib.js` | 3.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/89z-rows.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/sheet/91t-hlsheet-tags.js` | 2.9 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
@@ -57,4 +58,4 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 Moved with the files from `settlements/highlands/PORT.md` on 2026-11-03 (MODULARITY-PLAN.md step 4); the tags and notes are Highlands'.
 The sheet's files (`targets/sheet/`) were added on 2026-11-09 for the kit's own sheet (README.md, "Its own sheet").
 The halls' files (`extra/87h*`, `targets/halls/`) were added on 2026-12-07 for `dist/highlands-halls.html` (`build.py --halls`; core/hall, H3).
-The frontier's files (`extra/88p-hl-fr-*`, `88q-hl-fr-*`, `88r-hl-fr-*`, `targets/frontier/`) were added on 2026-12-10 for `dist/highlands-frontier.html` (`build.py --frontier`; PLAN-FRONTIER.md HF1): 88p and 88q are [G data] (the record and the planner, plain primitives), 88r is [draw].
+The frontier's files (`extra/88p-hl-fr-*`, `88q-hl-fr-*`, `88r-hl-fr-*`, `targets/frontier/`) were added on 2026-12-10 for `dist/highlands-frontier.html` (`build.py --frontier`; PLAN-FRONTIER.md HF1): 88p and 88q are [G data] (the record and the planner, plain primitives), 88r is [draw]. HF2 and HF3 (2026-12-10) added `extra/88s-hl-fr-civic.js` ([G data]: the four civic buildings as primitives) and `targets/frontier/94f-hlfr-furnish.js` ([draw]: the furnishing pass).
