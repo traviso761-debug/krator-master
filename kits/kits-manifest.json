@@ -2,7 +2,7 @@
   "format": "krator-kits-manifest",
   "version": 1,
   "kitCount": 88,
-  "totalPieces": 3428,
+  "totalPieces": 3442,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -27963,7 +27963,7 @@
       "pack": "iziz",
       "defaultDoorH": 2.4,
       "access": "ground",
-      "pieceCount": 72,
+      "pieceCount": 86,
       "tradeCount": 41,
       "order": [
         "vern_house_poor_a",
@@ -28037,7 +28037,21 @@
         "vern_rest_stop",
         "vern_mod_poor",
         "vern_mod_middle",
-        "vern_mod_rich"
+        "vern_mod_rich",
+        "vern_dz_poor",
+        "vern_dz_middle",
+        "vern_dz_rich",
+        "vern_dz_salt_poor",
+        "vern_dz_salt_middle",
+        "vern_dz_salt_rich",
+        "vern_dz_oasis_poor",
+        "vern_dz_oasis_middle",
+        "vern_dz_oasis_rich",
+        "vern_dz_redrock_poor",
+        "vern_dz_redrock_middle",
+        "vern_dz_redrock_rich",
+        "vern_desert_post",
+        "vern_well_house"
       ],
       "pieces": {
         "vern_house_poor_a": {
@@ -28945,6 +28959,177 @@
           "wealth": "rich",
           "types": [
             "single-family dwelling"
+          ]
+        },
+        "vern_dz_poor": {
+          "name": "Izani desert house (poor)",
+          "w": 13.0,
+          "d": 15.0,
+          "h": 7.0,
+          "variants": 12,
+          "family": "Desert dwellings — poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_middle": {
+          "name": "Izani desert house (middle)",
+          "w": 21.0,
+          "d": 21.0,
+          "h": 9.0,
+          "variants": 12,
+          "family": "Desert dwellings — middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_rich": {
+          "name": "Izani desert house (rich)",
+          "w": 28.0,
+          "d": 31.0,
+          "h": 22.0,
+          "variants": 12,
+          "family": "Desert dwellings — rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_salt_poor": {
+          "name": "Izani desert house (poor, the salt flats)",
+          "w": 13.0,
+          "d": 15.0,
+          "h": 7.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_salt_middle": {
+          "name": "Izani desert house (middle, the salt flats)",
+          "w": 21.0,
+          "d": 21.0,
+          "h": 9.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_salt_rich": {
+          "name": "Izani desert house (rich, the salt flats)",
+          "w": 28.0,
+          "d": 31.0,
+          "h": 22.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_oasis_poor": {
+          "name": "Izani desert house (poor, an oasis)",
+          "w": 13.0,
+          "d": 15.0,
+          "h": 7.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_oasis_middle": {
+          "name": "Izani desert house (middle, an oasis)",
+          "w": 21.0,
+          "d": 21.0,
+          "h": 9.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_oasis_rich": {
+          "name": "Izani desert house (rich, an oasis)",
+          "w": 28.0,
+          "d": 31.0,
+          "h": 22.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_redrock_poor": {
+          "name": "Izani desert house (poor, the red rock)",
+          "w": 13.0,
+          "d": 15.0,
+          "h": 7.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_redrock_middle": {
+          "name": "Izani desert house (middle, the red rock)",
+          "w": 21.0,
+          "d": 21.0,
+          "h": 9.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_dz_redrock_rich": {
+          "name": "Izani desert house (rich, the red rock)",
+          "w": 28.0,
+          "d": 31.0,
+          "h": 22.0,
+          "variants": 12,
+          "family": "Desert dwellings — by site",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ]
+        },
+        "vern_desert_post": {
+          "name": "Izani road post",
+          "w": 34.0,
+          "d": 34.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "Desert — fixed pieces",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "inn",
+            "infrastructure"
+          ]
+        },
+        "vern_well_house": {
+          "name": "Izani well house (qanat cistern)",
+          "w": 14.0,
+          "d": 22.0,
+          "h": 9.0,
+          "variants": 2,
+          "family": "Desert — fixed pieces",
+          "wealth": "civic",
+          "types": [
+            "civic",
+            "infrastructure"
           ]
         }
       },

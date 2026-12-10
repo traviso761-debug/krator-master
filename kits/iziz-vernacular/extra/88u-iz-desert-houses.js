@@ -227,3 +227,15 @@ VERN.def({key:'vern_dz_middle',name:'Izani desert house (middle)',family:'Desert
  tags:{wealth:'middle',lit:false,type:['single-family dwelling']},w:21,d:21,h:9,nv:12,build:buildVernDzMiddle});
 VERN.def({key:'vern_dz_rich',name:'Izani desert house (rich)',family:'Desert dwellings — rich',
  tags:{wealth:'rich',lit:true,type:['single-family dwelling']},w:28,d:31,h:22,nv:12,build:buildVernDzRich});
+
+/* the same houses fixed to one site, for a host whose records carry a key and a variant only (core/hamlet's iziz_desert_*
+   rows, ext/25): vern_dz_<site>_<wealth>, the frame and occupant still drawn from the record's menus for that site */
+const IZD_SITE_NAME={salt:'the salt flats',oasis:'an oasis',redrock:'the red rock'};
+for(const site of['salt','oasis','redrock'])for(const wealth of['poor','middle','rich']){
+ const B=VERN.defs['vern_dz_'+wealth],wi=['poor','middle','rich'].indexOf(wealth);
+ VERN.def({key:'vern_dz_'+site+'_'+wealth,name:'Izani desert house ('+wealth+', '+IZD_SITE_NAME[site]+')',family:'Desert dwellings — by site',
+  tags:B.tags,w:B.w,d:B.d,h:B.h,nv:12,
+  build:function(G,o){o=o||{};reseed(8791+wi*31+(o.v|0));const q=Object.assign({},o,{site});
+   if(o.seed==null)q.seed=KMODHOUSE.seedFor(8752+['salt','oasis','redrock'].indexOf(site),wi,o.v|0);
+   if(o.id==null)q.id='vern_dz_'+site+'_'+wealth+'#'+(o.v|0);izdBuild(wealth,G,q);}});
+}

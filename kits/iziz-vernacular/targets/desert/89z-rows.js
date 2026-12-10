@@ -11,7 +11,7 @@ const SHEET={
  ground:'sand',
  groundRepeat:150,
  haze:.00055,
- owns:function(k){return /^vern_dz_/.test(k)||k==='vern_desert_post'||k==='vern_well_house';},
+ owns:function(k){return /^vern_dz_(poor|middle|rich)$/.test(k)||k==='vern_desert_post'||k==='vern_well_house';},   /* the by-site keys (88u) are the same houses */
  panes:['vWinClear','vWinLit'],
  budget:{showcase:{tris:4500000,calls:600}},
  rows:[
