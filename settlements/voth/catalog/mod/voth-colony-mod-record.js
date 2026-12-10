@@ -302,20 +302,23 @@ const VCMOD = (function () {
  }
 
  /* the roof of a cell, and its pitch within the zone's band and the part's range */
+ /* the main row shares one roof (its material, horns and pitch are drawn once, keyed 'main'): cells that each drew their own
+    made a patchwork of tile and thatch along one ridge (the owner's notes on the VC1 shots). A tower and a planter's range
+    and store draw their own. */
+ const rowKey = (F, c) => c.use === 'tower' || (F.kind === 'planter' && (c.use === 'service' || c.use === 'store')) ? c.id : 'main';
  function roofOf(seed, wealth, F, S, c) {
-  const thatch = S.zone === 'savanna' || S.zone === 'cloud' ? 'r_grass' : 'r_palm';
+  const thatch = S.zone === 'savanna' || S.zone === 'cloud' ? 'r_grass' : 'r_palm', rk = rowKey(F, c), wing = rk !== 'main';
   const horns = wealth !== 'poor' && S.blend >= .4;
   if (F.kind === 'clearing' && c.id !== 'c0' && u(seed, 'shed' + c.id, 1) < .3) return 'r_shed';
   if (wealth === 'poor') return thatch;
-  if (F.kind === 'planter' && c.use !== 'service' && c.use !== 'store') return horns ? 'r_hipHorned' : (u(seed, 'cu' + c.id, 1) < .3 ? 'r_copper' : 'r_tile');
+  if (F.kind === 'planter' && !wing) return horns ? 'r_hipHorned' : (u(seed, 'cu' + rk, 1) < .3 ? 'r_copper' : 'r_tile');
   if (wealth === 'rich') {
-   const m = [['r_tile', 2], ['r_copper', 1.2], [thatch, c.use === 'service' || c.use === 'store' ? 2 : .5]];
+   const m = [['r_tile', 2], ['r_copper', 1.2], [thatch, wing ? 2 : .5]];
    if (horns) m.push(['r_hornedTile', 3], ['r_horned', 1]);
-   return pickW(seed, 'roof' + c.id, m);
+   return pickW(seed, 'roof' + rk, m);
   }
-  if (S.zone === 'savanna' && c.use === 'store') return 'r_tile';
-  if (horns && c.use !== 'store' && u(seed, 'horn' + c.id, 1) < .35 + .6 * S.blend) return 'r_horned';
-  return u(seed, 'tile' + c.id, 1) < .15 ? 'r_tile' : thatch;
+  if (horns && u(seed, 'horn' + rk, 1) < .35 + .6 * S.blend) return 'r_horned';
+  return u(seed, 'tile' + rk, 1) < .15 ? 'r_tile' : thatch;
  }
  function pitchOf(seed, zone, roof, cid) {
   const p = PARTS[roof];
@@ -352,7 +355,7 @@ const VCMOD = (function () {
    slots[c.id + '.upper'] = up;
    const roof = fallen[c.id] ? 'r_fallen' : roofOf(seed, wealth, F, S, c);
    slots[c.id + '.roof'] = roof;
-   c.pitch = pitchOf(seed, S.zone, roof, c.id);
+   c.pitch = pitchOf(seed, S.zone, roof, rowKey(F, c));
   }
   /* ridges: horn tips on horned roofs, a diamond on the main cell, a gilt finial on one rich cell */
   let tiered = false;

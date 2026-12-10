@@ -94,7 +94,15 @@
       /* an end another cell abuts is a shared end: the roof runs on to meet the neighbour's, no overhang, no gable, no horn
          (a horn there lifted both roofs apart and left a notch; the owner's note on the VC1 shots) */
       const edP = alongX ? 'E' : 'S', edN = alongX ? 'W' : 'N';
-      const freeEnd = ed => { const r = VCMOD.freeRuns(H, c, ed); return r.length === 1 && r[0][1] - r[0][0] >= span - 1e-6; };
+      /* shared only with a neighbour whose eaves stand at the same height: a tower's roof over a low range keeps its gable */
+      const topOf = o => (o.lower || o.post) + o.h * o.storeys + (o.use === 'tower' ? 2.0 : 0), myTop = topOf(c);
+      const freeEnd = ed => {
+        const r = VCMOD.freeRuns(H, c, ed);
+        if (r.length === 1 && r[0][1] - r[0][0] >= span - 1e-6) return true;
+        const k = ed === 'E' ? c.x + c.w : ed === 'W' ? c.x : ed === 'S' ? c.z + c.d : c.z;
+        return !H.frame.cells.some(o => o !== c && Math.abs(topOf(o) - myTop) < 0.3 &&
+          (ed === 'E' ? Math.abs(o.x - k) < 1e-6 : ed === 'W' ? Math.abs(o.x + o.w - k) < 1e-6 : ed === 'S' ? Math.abs(o.z - k) < 1e-6 : Math.abs(o.z + o.d - k) < 1e-6));
+      };
       const openP = freeEnd(edP), openN = freeEnd(edN), horn = !!p.horn;
       const endOf = open => open ? (horn ? 1.2 : EAVE) : 0;
       const eP = endOf(openP), eN = endOf(openN), uP = len / 2 + eP, uN = -(len / 2 + eN), along = uP - uN;
@@ -243,7 +251,8 @@
           if (up === 'uw_shutter') for (let t = 0.5; t < c.w - 0.4; t += 1.0) faceBox(c, g, 'S', t + 0.45, g.base + 0.5, 0.85, H2 - 0.9, 0.05, 0.03, shade(C.trim, -0.05), FAM.timber);
         }
       }
-      /* the roof */
+      /* the roof (a tower's sits on its fighting storey, 2 m over the stone) */
+      if (c.use === 'tower') g.top += 2.0;
       const roof = slot(c.id + '.roof');
       let R = null;
       if (roof === 'r_fallen') fallenRoof(c, g);
@@ -340,12 +349,14 @@
           faceBox(c, g, ed, t, y - 0.16, L, 0.16, dv, dv / 2, shade(C.timber, 0.05), FAM.timber);   /* the deck */
           if (ver !== 'v_gallery' || y < 0.5) {
             /* posts to the ground under a raised deck, and up to a pent roof */
-            const n = Math.max(1, Math.round(L / 2.4));
+            const n = Math.max(1, Math.round(L / 2.4)), tan = Math.tan(20 * Math.PI / 180);
+            /* the posts stop under the pent roof where it crosses them, not at the wall plate (they poked through) */
+            const ph = g.top - 0.25 - (dv - 0.1) * tan - 0.1;
             for (let i = 0; i <= n; i++) {
               const tt = t - L / 2 + 0.1 + (L - 0.2) * i / n, q = onEdge(c, g, ed, tt, dv - 0.1);
-              F.box(q[0], 0, q[1], 0.18, g.top - 0.2, 0.18, 0, C.timber, FAM.timber);
+              F.box(q[0], 0, q[1], 0.18, ph, 0.18, 0, C.timber, FAM.timber);
             }
-            const tan = Math.tan(20 * Math.PI / 180), a = onEdge(c, g, ed, t, 0), b = onEdge(c, g, ed, t, dv + 0.3);
+            const a = onEdge(c, g, ed, t, 0), b = onEdge(c, g, ed, t, dv + 0.3);
             const [col, fam] = thatchOf(slot(c.id + '.roof') === 'r_grass' ? 'r_grass' : 'r_palm');
             const rcol = /Tile|tile|Horned/.test(slot(c.id + '.roof')) && H.wealth === 'rich' ? C.tile : col, rfam = rcol === C.tile ? FAM.tile : fam;
             F.beam(a[0], g.top - 0.25, a[1], b[0], g.top - 0.25 - (dv + 0.3) * tan, b[1], along ? L + 0.2 : 0.12, along ? 0.12 : L + 0.2, rcol, rfam);
@@ -506,9 +517,21 @@
   /* ---------------------------------------------------------------- the catalog's entries */
   function registerColonyEntry(spec) {
     const key = spec.key, base = spec.base, wealths = spec.wealths, opts = spec.opts || [];
+    /* a row that shows one frame (the lines, the blockhouse) steps the seed until the record draws it: deterministic, the
+       first seed of the sequence that does */
+    const memo = {};
     function houseAt(v, extraSeed) {
-      const seed = KMODHOUSE.seedFor(base, v | 0, extraSeed | 0);
-      return VCMOD.house(Object.assign({ id: key + '#' + (v | 0), wealth: wealths[v | 0], seed: seed }, opts[v | 0] || {}));
+      const mk = (v | 0) + ':' + (extraSeed | 0);
+      if (memo[mk]) return memo[mk];
+      const o = Object.assign({}, opts[v | 0] || {}), want = o.frame;
+      delete o.frame;
+      let H = null;
+      for (let k = 0; k < 64; k++) {
+        const seed = KMODHOUSE.seedFor(base, v | 0, (extraSeed | 0) + k * 7919);
+        H = VCMOD.house(Object.assign({ id: key + '#' + (v | 0), wealth: wealths[v | 0], seed: seed }, o));
+        if (!want || H.frame.kind === want) break;
+      }
+      return (memo[mk] = H);
     }
     const vDims = wealths.map(function (_, v) {
       return { get w() { return houseAt(v, 0).need.w; }, get d() { return houseAt(v, 0).need.d; }, get h() { return houseAt(v, 0).need.h; } };
@@ -549,5 +572,21 @@
       { occupant: 'trader', zone: 'isle' }, { occupant: 'planter', zone: 'cloud', state: 'working' }],
     districts: ['plantation', 'wealthy'], wealthBand: [0.66, 1.0],
     blurb: 'Planters\' and factors\' houses over the groves: an arcaded tuff basement, a wrap-round veranda, horned hips in fired tile or Zey\'danin copper, the crop\'s works, the servants\' range.'
+  });
+  registerColonyEntry({
+    key: 'voth_colony_lines', name: 'Throne Colony: Labour Lines', base: 4401,
+    wealths: ['poor', 'poor', 'poor', 'poor'],
+    opts: [{ occupant: 'labourer', labour: 'slave', zone: 'wet', bays: 8 }, { occupant: 'labourer', labour: 'indentured', zone: 'isle', bays: 5 },
+      { occupant: 'labourer', labour: 'hired', zone: 'savanna', bays: 4 }, { occupant: 'labourer', labour: 'slave', zone: 'cloud', bays: 6 }],
+    districts: ['plantation'], wealthBand: [0, 0.2],
+    blurb: 'The plantations\' labour lines: a row of bays on posts under one long roof, a shared cookhouse; the slave lines (Nazarites, Wingmen, Ring Sea captives) stand in a stockade under a watch tower, the indentured and hired lines open.'
+  });
+  registerColonyEntry({
+    key: 'voth_colony_blockhouse', name: 'Throne Colony: Blockhouses', base: 4501,
+    wealths: ['middle', 'middle', 'rich', 'rich'],
+    opts: [{ occupant: 'overseer', zone: 'savanna', frame: 'blockhouse' }, { occupant: 'overseer', zone: 'cloud', frame: 'blockhouse' },
+      { occupant: 'overseer', zone: 'wet', frame: 'blockhouse' }, { occupant: 'overseer', zone: 'savanna', frame: 'blockhouse', state: 'abandoned' }],
+    districts: ['frontier', 'plantation'], wealthBand: [0.35, 0.8],
+    blurb: 'The guard posts at the forest edge and in the contested savanna and cloud belt: a two-storey stone tower with a tarred timber fighting storey jettied over it, slits all round, a barred door, a low range beside it.'
   });
 })();
