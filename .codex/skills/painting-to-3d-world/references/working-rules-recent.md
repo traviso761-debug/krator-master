@@ -1,4 +1,4 @@
-# Working Rules — Placement, Geometry, Style, Interiors, Budgets, Shaders, Verify, Shared Code & Git (Rounds 1b–5ad)
+# Working Rules — Placement, Geometry, Style, Interiors, Budgets, Shaders, Verify, Shared Code & Git (Rounds 1b–5ag & Dec 2026 Sweeps)
 
 Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cleanly within a single read (`< 46 KB`).
 
@@ -74,6 +74,7 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
 - **Toggleable 6-mode weather + surface snow accumulation**: expose `Auto | Clear | Rain | Storm | Fog | Snow` in dev HUDs, keep
   snow emitters tight round `cam + (0, 8, 0)` (`restart()` on toggle), and pair snowfall with surface snow accumulation on
   upward-facing terrain, roofs and props (5ad).
+- **Eliminating stand-in flora without `buildFar` blob regressions (`settlements/blakhed`)**: when replacing kit stand-in trees/planters (`xaPlant`, `vnPlanter`, `kFloraSocket`) with real `core/biome` species, capture world-space `FLORA_SOCKETS` into biome plantings **and** set `lod.mid > R_world` along the world's `origin` spine (asserting `(fb.far || 0) === 0` in `verify.py`) so `55-biome-*-trees.js` never drops stacked cone/icosahedron `buildFar` blobs into outer views (`Over the ford`).
 
 **Geometry and kits** (one line each; the incidents are in 1b and the stories)
 - Replicating a hand-built asset elsewhere: call its own shape generators with its literal numbers, never re-derive (§2).
@@ -101,6 +102,8 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   slab `-0.08 m` below parapet bases and copings `+0.04 m` proud so rooftop views never z-fight (5z).
 - Multi-kit cities seal each kit into `KRATOR_KITS[id]`, pack detail maps into one lazy `DataTexture2DArray` host (constant
   WebGL2 sampler count `<= 16`), and export one shared per-kit GLB library for Godot (5z).
+- **Open courtyard arcades (`riwaq`) vs. opaque mud backing (`xa_serai`)**: calling `xnArcade` without `{ open: true }` or standing it `0.2 m` proud of a full-depth mud/earth range fills every arch with opaque brown backing; recess ground/upper ranges `>= 1.8 m` behind an `{ open: true }` stone arcade with a soffit ceiling slab and upper balustrade, placing room doors on the recessed wall.
+- **No rectangular spandrel boxes under pitched eaves (`kits/talovolci`)**: never extend rectangular wall spandrels or pediment backing boxes into pitched gable/hip volumes where eaves drop below `wallTop` (spandrel peek-through); terminate backing within the horizontal entablature or clip to the exact roof pitch.
 
 **From reference images to a style** (5v, the Pleasure Domes and the citadel)
 - **Read each reference for its rule, not its picture**: one line per image ("every voussoir a check, carried down the
@@ -144,6 +147,8 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   Put indoor meshes on an indoor layer bit (`INDOOR_LAYER = 2`, excluded from outdoor sun `light_cull_mask` and sky ambient),
   drive room bounce from a BFS doorway-portal table (`KROOMLIGHT`), chunk indoor `MultiMesh`es (~36 m cells) so shadowed hero
   lamps cull distant rooms, keep `cull_back` on thin partition walls, and drop shadowed ceiling lamps ~0.24 m below mounts (5z).
+- **Openings and doors (sweep 2026-12-07)**: a shell merged by material before its doors are known is drawn uncut at them: cut it at every planned door after placement (post-apoc `91g`, Drum, Torus; check every `core/engine` kit and fork); a dressing (a zellige panel, a door surround) frames the plan's opening, never covers it (Erewhon's dars); a floor polygon seen from both sides takes an underside (Strongbow's rings); a cutaway that draws a unit's partitions only when it is opened (Arcoforte's `ensureUnitView`) must let a probe open every unit; a builder counts its planned, cut and uncut doors for the harness (`KDOORCUT`).
+- **Plans, variants and dressing (sweep 2026-12-08)**: one generator holds every height for the sheets, the generated programme and the builder's skips (Theodiga's "THE DAM'S ONE PLAN"; `pitch = slab + clear`, never storey `h = pitch`); leave out what a plan unit inhabits and draw a thin shell round it rather than hollowing kit boxes; when removing things keep the `rng()` stream (mark `KIT.items[name].length`, filter after, decrement the cursor); a new state of a site is a branch of the one builder behind a flag, with the old states proved by a page fingerprint and every seed expression left as it was (Hub 01's dome holes moved); burnt and soot tints wash out under linear colour and strong lights (ledges took `0x0e0c0b`) and kit door voids stay pale unless remapped; wall-run decoration (dado, tapestries, torches) is laid on the cut wall pieces and marked `userData.decor`, never on the plan's rect (Voth: 5,083 doors barred); a terrace exit ends at the first face with open air, never tunnelled through planters or bands; a constant a new block reads goes above the block in a packed fragment (TDZ `ReferenceError` at build); a headroom minimum is its own named constant, not a wall thickness reused; preset view names may hold apostrophes (Hub 02's `VIEW-NAME` FAIL); quest hooks are written as a want or tension between two named parties on kg / quds / crews, so `core/city`'s quest tool can fill them from records.
 
 **Budgets and counting**
 - **Count every pass before you look at it**: after any pass change print counts per item and triangles per item
@@ -173,9 +178,7 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   on leaf cards), a material made after `ATMOS.heightFogScene` ran (hook it again), a carve `fn` returning `0` for `[0]`,
   `vertexColors` with no colour attribute, a dark tint on a coloured card, a hook another hook replaced. Read the material (5y).
   And `BIO.kin` creates vertex-coloured `biome:far` chunk meshes with `!material.map` at `BIO.bake()`: bind a packed bark map
-  after bake or exempt `biome:far` in strict texture audits (5z).
-  no `BufferGeometry.applyQuaternion`; SkinnedMesh materials need `skinning: true` (5g, 1b, 5u, 5k;
-  `references/threejs-pitfalls.md`). Pass per-material numbers as uniforms and key `customProgramCacheKey` on structural flags
+  after bake or exempt `biome:far` in strict texture audits (5z). Pass per-material numbers as uniforms and key `customProgramCacheKey` on structural flags
   only (97 programs to ~10); tag `KHOOK` composites (`__khst`) so `m.clone()` copies named layers instead of running them twice;
   count linked `ACTIVE_UNIFORMS` samplers (`min(16, GL)`); dilate `alpha < 48` texels on a `{willReadFrequently: true}` canvas (5z).
 - **Godot 4.7.2 traps**: never write `ALPHA` or `ALPHA_SCISSOR_THRESHOLD` in an opaque `.gdshader` (kills Early-Z and forces
@@ -187,9 +190,6 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   promote smooth curved surfaces (`roughness < 0.35`, `specular >= 0.45`) to 8-bit normals (`xy8` / `hemi-oct8`) + `mipVariance`;
   apply planar POM only to flat coursed masonry within 25 m; gate leaf backlight by leaf normal; mean-compensate masked erosion
   kernels (`< 5%` RMS bias) so `reliefMask` leaves no shelf at a town's edge (5z).
-- **Black is a missing input, not a dark texture**: an attribute the shader reads that the item never declared (`attrs:['aN']`
-  on leaf cards), a material made after `ATMOS.heightFogScene` ran (hook it again), a carve `fn` returning `0` for `[0]`,
-  `vertexColors` with no colour attribute, a dark tint on a coloured card, a hook another hook replaced. Read the material (5y).
 - **Z-fighting is an audit, not a hunt**: at `1–2 km` a 24-bit depth buffer quantizes to `~0.10–0.15 m`, so scan upward (`ny > 0.75`)
   world-space triangles across static + `InstancedMesh` draws by 2D Sutherland–Hodgman (`|dy| < 0.15 m` without `polygonOffset` fails);
   extrude hollow rings and mitered ribbons instead of overlapping wedges/arms, strip `max(y) <= 0.045 m` `BelowGrade` kit skirts on flat
@@ -263,6 +263,7 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
 - **What `--assert` misses, the eye catches**: an interior needs a luma or wall assert per view (an adit passed black inside);
   aim the export box at the feature's own records; measure a raised landform against the ground in a ring round it, and count
   the pits it dams upslope; run a shared kit's own verify after each thing you add to it (5y).
+- **Builders that check themselves (sweep 2026-12-08)**: a builder drawing from a plan checks what it drew against the plan as it draws and publishes `globalThis.KBUILDCHECK[check][builder] = {checked, bad, first}` on a plain load (not only behind `?interiors=1`), so the harness asserts it on every verify (`storey-y`, `slabs-drawn`, `floor-undersides`, `decor-gaps`: `tools/asbuilt/README.md`); answer "what is that" by querying the loaded page with one scratch script (JSON plus named shots), not by reading findings; a verify's own route can be the fault (Voth's Arena walk crossed the stair well); run a round as one background chain with a log per step and check each step's log and output timestamps, not the chain's last exit code; for builds with extra page commands (`kits/xanadu` `--halls`/`--temples`, `kits/ancients` targets) list the pages you expect to change and diff against `git diff --name-only`.
 
 **Shared code and moves** (5v)
 - **Moving a fragment into core: delete every per-build copy in the same commit** (a copy with the same name wins over core);
@@ -280,6 +281,9 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   88 builds STALE): use the module's own folder or a subfolder, and `tools/reach.py <new file>` must say 0 (5x, ten sessions).
 - **A stray `;` in a shared const list** made globals that clobbered another kit's helpers ("poly is not a function"): node
   tests passed; load a page that draws the path. Fix it in core, never by wrapping it in a build.
+- **Reach, views and fragments (sweep 2026-12-07)**: a kit fragment's text is in every page that takes it, so even an option off by default makes them all stale: wrap the kit from the region's adapter to keep the reach small (`tools/reach.py`); give every building, village and trade room a camera view by rule, not by hand (Longsong 46 to 86; `goViews` getters for rooms seated late); list a folder on `main` before numbering a fragment (two branches took `85i`); a level's thin supports must stay a pixel wide at its draw distance (bough rods tapering to 8 cm from 110 m left leaf clumps floating).
+- **Names two fragments share (sweep 2026-12-08, integration)**: `check_assembly` flags any second top-level declaration (even `if(typeof X)var X`) and `buildlib`'s shared-scope rule flags column-0 `var`/`function`; `globalThis.X = globalThis.X || function(){...}` passes both (`kFloraSocket` in the `69c-vern-helpers` copies, `5bc9bf038`); a page-scope `const` already reaches `page.evaluate`, so never re-declare it on `window` (Zeijani's `REG`). Before fixing a red, prove whose it is: smudge `main`'s page beside yours (`git show origin/main:<page> | git lfs smudge <page>`, bytes in Python) and run its verify.
+- **Standalone `core/engine` multi-kit graduation, kit extraction & CLI traps (`settlements/blakhed`, `kits/dalab`)**: sealed `VERN` bundles (`55v-*`) **must** sort after `38-furniture-bundle.js`, `39i-interiors-bundle.js`, **and** `50-core-furnish.js` (`KFURN`) or `VAF` evaluates `null` and skips all hollow interiors; `core/biome` bundles (`56b-*`) sort before `92-world.js`; replace `core/city`'s `EXPORT` stub via `{ by: 'city' }`. Lifting fragments from `settlements/<x>/src/` into `kits/<x>/src/` changes their ratchet key in `check_source.py` (`ORNUM` — fix `||` to `== null ? d : x`) and `check_core_use.py` (register 2D texture-baking `getImageData` in `OWN_OK`, e.g. `69d-dalab-mat.js`); use `dnSkipRng(n)` instead of no-op `*Folk`/`*Priest`/`*Giant`/`*Animal` definitions (`check_kit_proxies.py` forbids the helper names themselves). Never include `'--vendor-check'` in a vendor-free `build.py`'s arg-skip tuple (`check_vendor.py` auto-discovers builds by grepping `'--vendor-check'`), and always invoke `python3 tools/build.py <build>` **one build per command** (extra build paths on the same line get recorded as flags into the first build's `build-inputs.json` `runs` map).
 
 **Cloud containers and long runs** (5v)
 - **A local worktree too**: `python3 tools/lfs_needs.py <build> --pull` (checks catalogue); `git lfs checkout` restores
