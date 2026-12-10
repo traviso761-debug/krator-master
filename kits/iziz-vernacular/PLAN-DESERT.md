@@ -188,7 +188,7 @@ and every planned door is cut and counted (`KDOORCUT`).
 |---|---|---|
 | D0 | this plan | the owner's answers (done 2026-12-09) |
 | D1 | `IZDMOD` record (`extra/88s-iz-desert-record.js`) and node tests (`tests/test-iz-desert.js`): frames, menus, rules, signature, edits. **Done 2026-12-10**: 18,000 houses keep every rule; 14 negatives | `node kits/iziz-vernacular/tests/test-iz-desert.js` |
-| D2 | parts and drawer; the `--desert` sheet; `materials.json` rows; the cardon gap in `PROMPTS-NEEDED.md` | `verify.py --assert`, one shot a frame |
+| D2 | parts and drawer; the `--desert` sheet; `materials.json` rows; the cardon gap in `PROMPTS-NEEDED.md`. **Done 2026-12-10**: `extra/88t` (parts), `88u` (drawer, defs `vern_dz_poor/middle/rich`), `targets/desert/` (rows by frame, site and occupant, an Abandoned row); the eleven dz families are their own pack, `desert/materials.json` and `desert/tex/` (pack key `iziz-desert`, bound by `targets/desert/88y2`), so the pages that carry the kit's pack (its other sheets, Verge, Dilihan, Jimjam, Blakhed) do not grow by its 4.6 MB; cardon is `PROMPTS-NEEDED.md` section 98. Failing wear so far draws cracks and patches only: no vault falls in (that would take `core/ruins`) | `verify.py --assert`, one shot a frame |
 | D3 | the four fixed pieces; interiors; as-built review | `verify.py --assert`, `tools/asbuilt` |
 | D4 | `core/hamlet`'s Iziz row takes `vern_dz_*` by site; Mantis's two stand-ins swapped; the Godot pack | Mantis's tests, `kit_pack.py`, `port_baseline.py` |
 

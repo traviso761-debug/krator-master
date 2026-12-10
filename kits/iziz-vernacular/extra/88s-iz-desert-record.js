@@ -9,6 +9,7 @@
      IZDMOD.house({id, world, wealth, seed, site, occupant, place, water, abandoned, weighyard})
        site      'salt' | 'oasis' | 'redrock'       (default drawn from the seed)
        occupant  'merchant' | 'tapper' | 'gardener' | 'warden' | 'keeper' | 'caravan' | 'salt' | 'hunter' | 'mercenary'
+       kind      a frame to build (the sheet's rows); refused where the wealth or site does not take it
        place     'mantis' forbids kershef (the monsoon melts it); abandoned: true lets wear be 'failing'
        water     'cistern' | 'well' | 'channel'      (a well or channel in reach spares the cistern)
      -> {id, world, wealth, seed, lot, frame:{kind, site, occupant, cells:[...], court, storeys, ...}, style, slots, need, tris, interior}
@@ -169,8 +170,9 @@ const IZDMOD=(function(){
   const m=WEALTH[wealth].occupant.filter(e=>OCC[e[0]].sites.indexOf(site)>=0);
   return pickW(seed,'occupant',m.length?m:WEALTH[wealth].occupant);
  }
- function chooseKind(seed,wealth,site,occ){
+ function chooseKind(seed,wealth,site,occ,want){
   const ok=k=>FRAMES[k].wealth.indexOf(wealth)>=0&&FRAMES[k].sites.indexOf(site)>=0;
+  if(want){if(!FRAMES[want])throw new Error('IZDMOD: no frame '+want);if(!ok(want))throw new Error('IZDMOD: '+want+' is not built '+wealth+' on '+site);return want;}
   let m=OCC[occ].frames.filter(e=>ok(e[0]));
   /* the red rock's ledges house anyone poor or middling who works there */
   if(site==='redrock'&&ok('ledge'))m=m.concat([['ledge',3]]);
@@ -182,7 +184,7 @@ const IZDMOD=(function(){
  function frameOf(seed,wealth,_kind,o){
   o=o||{};
   const site=chooseSite(seed,wealth,o),occupant=chooseOccupant(seed,wealth,site,o);
-  const kind=chooseKind(seed,wealth,site,occupant);
+  const kind=chooseKind(seed,wealth,site,occupant,o.kind);
   const M=WEALTH[wealth],lot={w:M.lot[0],d:M.lot[1]};
   const cells=[];let court=null,storeys=1,plinth=r2(rng(seed,'plinth',.25,.45));
   const h1=r2(rng(seed,'h',wealth==='poor'?2.8:3.0,wealth==='rich'?3.4:3.2));
@@ -293,6 +295,18 @@ const IZDMOD=(function(){
    out[c.id]=E;}
   return out;
  }
+
+ /* the cell's drawn outline (its walls' outer faces): a wall on a free edge stands astride the centre line; a wall two cells
+    share belongs to the lower-numbered cell, so the other stops flush against it. The interior plans in this outline */
+ function cellOuter(H,c){
+  const cells=H.frame.cells,t=wallT(H,c),idx=cells.indexOf(c),out={};
+  for(const e of EDGES){const ov=overlaps(cells,c,e);
+   const yields=ov.some(o=>cells.findIndex(d=>d.id===o.cell)<idx);
+   out[e]=yields?-t/2:t/2;}
+  const x0=c.x-c.w/2-out.W,x1=c.x+c.w/2+out.E,z0=c.z-c.l/2-out.N,z1=c.z+c.l/2+out.S;
+  return{x0:r3(x0),x1:r3(x1),z0:r3(z0),z1:r3(z1),w:r3(x1-x0),l:r3(z1-z0),x:r3((x0+x1)/2),z:r3((z0+z1)/2),t};
+ }
+ function wallT(H,c){const p=PARTS[H.slots&&H.slots[c.id+'.wall']];return p?p.t:.5;}
 
  /* ------------------------------------------------------------------ the style */
  function styleOf(seed,wealth,F,o){
@@ -442,26 +456,33 @@ const IZDMOD=(function(){
   for(const c of F.cells)if(c.iwan)out[c.id]=[['hall']];
   return out;
  }
- function doorAt(c,e,E,i){
-  const L=edgeLine(c,e),ed=E[c.id][e],n=ed.n,at=ed.fa+(ed.fb-ed.fa)*(i+.5)/n;
-  return L.axis==='x'?[r2(at),r3(L.at)]:[r3(L.at),r2(at)];
+ function doorAt(H,c,e,E,i){
+  const O=cellOuter(H,c),ed=E[c.id][e],n=ed.n,at=ed.fa+(ed.fb-ed.fa)*(i+.5)/n;
+  const face=e==='S'?O.z1:e==='N'?O.z0:e==='E'?O.x1:O.x0;
+  return e==='S'||e==='N'?[r2(at),r3(face)]:[r3(face),r2(at)];
  }
+ const OPP={S:'N',N:'S',E:'W',W:'E'};
  function makeInterior(H){
   const F=H.frame,E=cellEdges(H),prog=programs(H),bodies=[];
   for(const c of F.cells){
    const t=PARTS[H.slots[c.id+'.wall']].t;
    const doors=[];
    for(const e of EDGES){const n=E[c.id][e].n;for(let i=0;i<n;i++){const p=PARTS[H.slots[c.id+'.'+e+'.'+i]];
-    if(p&&p.slot==='door')doors.push({at:doorAt(c,e,E,i),w:p.iwan?r2(Math.max(1.2,c.w-2*t-.4)):p.w});}}
+    if(p&&p.slot==='door')doors.push({at:doorAt(H,c,e,E,i),w:p.iwan?r2(Math.max(1.2,c.w-2*t-.4)):p.w});}}
+   /* the cell a hall opens through (c.via) takes the same door in its own wall */
+   for(const h of F.cells)if(h.via===c.id){const hd=doorAt(H,h,h.open,E,0),O=cellOuter(H,c),e=OPP[h.open];
+    const face=e==='S'?O.z1:e==='N'?O.z0:e==='E'?O.x1:O.x0;
+    doors.push({at:e==='S'||e==='N'?[hd[0],r3(face)]:[r3(face),hd[1]],w:PARTS.door_framed.w});}
    const levels=[];for(let s=0;s<c.storeys;s++)levels.push({h:r2(c.h-.3)});
-   bodies.push({id:c.id,poly:rect(c.w,c.l,c.x,c.z),y:F.plinth,levels,wall:r2(t/2),slab:.25,roof:'flat',doors,program:prog[c.id]});
+   const O=cellOuter(H,c);
+   bodies.push({id:c.id,poly:rect(O.w,O.l,O.x,O.z),y:F.plinth,levels,wall:t,slab:.25,roof:'flat',doors,program:prog[c.id]});
   }
   return{
    key:'vern_dz_'+H.wealth+'_'+F.kind+'_'+F.site+'_'+F.occupant+'@'+H.seed,
    set:'iziz-vernacular-desert',
    name:'Izani desert house, '+H.wealth+' ('+F.kind+', '+F.occupant+')',
    culture:'iziz',wealth:IXW[H.wealth],
-   types:F.cells.length>4?['single-family dwelling','courtyard house']:['single-family dwelling'],
+   types:['single-family dwelling'],
    lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:true,house:H.id,
    note:'IZDMOD.interior ('+F.kind+', '+F.cells.length+' cells)'
   };
@@ -545,6 +566,7 @@ const IZDMOD=(function(){
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature
  });
  E.cellEdges=cellEdges;
+ E.cellOuter=cellOuter;
  E.edgeLine=edgeLine;
  E.FRAMES=FRAMES;
  E.OCC=OCC;

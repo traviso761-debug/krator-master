@@ -1740,6 +1740,10 @@
    "bytes": 2695637,
    "sha256": "3136455213db1f6ddf109acf9fc4e544693b59cf67c3c7dbcd69503e1f3e12b3"
   },
+  "kits/iziz-vernacular/dist/iziz-vernacular-desert.html": {
+   "bytes": 1787928,
+   "sha256": "684fe421bf29cd8f986f487557c41e3d4c226a878d9137650f3f4f8df91b2b92"
+  },
   "kits/iziz-vernacular/dist/iziz-vernacular-halls.html": {
    "bytes": 1468623,
    "sha256": "fa6f4a27053ad675c9beadd9709258f9eee72a4373a4f150d88d7e30a33f7cce"
