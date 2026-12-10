@@ -1,8 +1,8 @@
 {
   "format": "krator-kits-manifest",
   "version": 1,
-  "kitCount": 88,
-  "totalPieces": 3428,
+  "kitCount": 89,
+  "totalPieces": 3438,
   "kits": {
     "islanders": {
       "id": "islanders",
@@ -2670,7 +2670,7 @@
       "pack": "eternian",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 103,
+      "pieceCount": 108,
       "tradeCount": 41,
       "order": [
         "et_sample_piers",
@@ -2775,7 +2775,12 @@
         "et_mod_frontier",
         "et_mod_exile_poor",
         "et_mod_exile_common",
-        "et_mod_exile_rich"
+        "et_mod_exile_rich",
+        "et_tower_suite",
+        "et_tower_bureau",
+        "et_tower_stack",
+        "et_mod_comb",
+        "et_mod_granary"
       ],
       "pieces": {
         "et_sample_piers": {
@@ -4015,6 +4020,66 @@
           "wealth": "rich",
           "types": [
             "dwelling-multi"
+          ]
+        },
+        "et_tower_suite": {
+          "name": "Suite tower",
+          "w": 29.0,
+          "d": 29.0,
+          "h": 64.0,
+          "variants": 3,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_tower_bureau": {
+          "name": "Bureau tower",
+          "w": 23.0,
+          "d": 43.0,
+          "h": 48.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "rich",
+          "types": [
+            "civic"
+          ]
+        },
+        "et_tower_stack": {
+          "name": "Stack tower",
+          "w": 20.0,
+          "d": 20.0,
+          "h": 40.0,
+          "variants": 2,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "civic"
+          ]
+        },
+        "et_mod_comb": {
+          "name": "Comb house",
+          "w": 30.0,
+          "d": 28.0,
+          "h": 14.0,
+          "variants": 4,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "dwelling-multi"
+          ]
+        },
+        "et_mod_granary": {
+          "name": "Comb granary",
+          "w": 27.0,
+          "d": 30.0,
+          "h": 18.0,
+          "variants": 3,
+          "family": "misc",
+          "wealth": "middle",
+          "types": [
+            "industry"
           ]
         }
       },
@@ -37178,7 +37243,7 @@
       "pack": "xanadu",
       "defaultDoorH": 2.5,
       "access": "ground",
-      "pieceCount": 168,
+      "pieceCount": 169,
       "tradeCount": 23,
       "order": [
         "xa_poor_a",
@@ -37345,6 +37410,7 @@
         "xa_orchard_plot",
         "xa_stamp_mill",
         "xa_sorting_shed",
+        "xa_mine_bunkhouse",
         "xa_beast_stable",
         "xa_mod_poor",
         "xa_mod_middle",
@@ -39725,6 +39791,20 @@
           "fw": 28.0,
           "fd": 9.0
         },
+        "xa_mine_bunkhouse": {
+          "name": "Mine bunkhouse",
+          "w": 22.0,
+          "d": 9.0,
+          "h": 5.0,
+          "variants": 2,
+          "family": "Works",
+          "wealth": "poor",
+          "types": [
+            "industry"
+          ],
+          "fw": 20.0,
+          "fd": 8.0
+        },
         "xa_beast_stable": {
           "name": "Caravan stable",
           "w": 20.0,
@@ -41221,6 +41301,82 @@
           ],
           "fw": 21.0,
           "fd": 43.0
+        }
+      },
+      "trades": {}
+    },
+    "xanadu-atitlan": {
+      "id": "xanadu-atitlan",
+      "name": "Xanadu Atitlan Block Houses (the lake towns)",
+      "culture": "xanadu",
+      "lineage": "xanadu",
+      "pack": "xanadu",
+      "defaultDoorH": 2.2,
+      "access": "ground",
+      "pieceCount": 4,
+      "tradeCount": 0,
+      "order": [
+        "xa_atl_poor",
+        "xa_atl_middle",
+        "xa_atl_rich",
+        "xa_atl_wall"
+      ],
+      "pieces": {
+        "xa_atl_poor": {
+          "name": "Atitlan stone house",
+          "w": 5.0,
+          "d": 8.0,
+          "h": 12.0,
+          "variants": 8,
+          "family": "Atitlan stone houses (modular) - poor",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 5.0,
+          "fd": 8.0
+        },
+        "xa_atl_middle": {
+          "name": "Atitlan stone house",
+          "w": 7.0,
+          "d": 9.5,
+          "h": 16.0,
+          "variants": 8,
+          "family": "Atitlan stone houses (modular) - middle",
+          "wealth": "middle",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 7.0,
+          "fd": 9.5
+        },
+        "xa_atl_rich": {
+          "name": "Atitlan stone house",
+          "w": 9.0,
+          "d": 11.0,
+          "h": 17.0,
+          "variants": 8,
+          "family": "Atitlan stone houses (modular) - rich",
+          "wealth": "rich",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 9.0,
+          "fd": 11.0
+        },
+        "xa_atl_wall": {
+          "name": "Atitlan retaining wall",
+          "w": 8.0,
+          "d": 1.75,
+          "h": 4.2,
+          "variants": 1,
+          "family": "Atitlan stone houses - retaining walls",
+          "wealth": "poor",
+          "types": [
+            "single-family dwelling"
+          ],
+          "fw": 4.0,
+          "fd": 0.55
         }
       },
       "trades": {}

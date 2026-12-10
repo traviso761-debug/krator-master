@@ -228,6 +228,8 @@ def main():
             menu = json.load(fh)
         opts = []
         for base, L in (menu.get('options') or {}).items():
+            if not base.startswith('xa_mod_'):   # the menu also lists the Atitlan block houses (xa_atl_*: no rooms yet, ATITLAN.md)
+                continue
             for o in L:
                 tag = '+'.join(str(x) for x in (o.get('frame'), o.get('trade'), 'small' if o.get('small') else None) if x)
                 opts.append({'key': base + '~' + tag, 'base': base, 'opts': o, 'n': int(menu.get('option_n') or a.xa_mod)})

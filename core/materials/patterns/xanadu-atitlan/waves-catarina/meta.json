@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.957,
+    0.786
+   ],
+   "seam_before": [
+    0.943,
+    1.023
+   ],
+   "source_size": [
+    1024,
+    834
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/waves-catarina",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   2.7,
+   2.2
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "waves-catarina.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe waves, palette catalake), procedural",
+  "licence": "generated for this project",
+  "sha1": "a79bb8f9f3d604e0a2d7d1dc577fcb3a6e19f0d6"
+ }
+}

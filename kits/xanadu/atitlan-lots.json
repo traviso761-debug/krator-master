@@ -1,0 +1,212 @@
+{
+ "about": "The Atitlan stone houses' lot table (kits/xanadu/extra/88ob-xat-record.js XATMOD; kits/xanadu/ATITLAN.md): what a lake town's plan reads in place of XL.MOD and XL.MOD_DIMS, and Godot's copy. Written by kits/xanadu/tools/xat_lots.js; tests/test-atitlan.js checks it against the record. MOD_DIMS: w x d the lot (a party wall stands on its side lines, so lots abut along a contour street), h the tallest house over its street floor, nv the seed menu's entries. DROPS: by wealth, the slope forms (the mod-menu option drop): drop, the height of the street floor over the downhill front's ground (0 flat); take [lo, hi), the lot drops across its depth the form takes (the plan takes the form whose take holds the measured drop); undercrofts, the storeys under the street floor. RETAIN: the retaining wall's pieces (xa_atl_wall, options len, hgt, fin), thick its depth. The lot record: {kit 'xanadu-atitlan', key '<def>~<frame>+<drop>' (the mod-menu entry), v, x, z, ry, y}: x, z the lot's centre; ry turns its front (+z) to the downhill or contour street; y the street floor, the uphill street's level at the lot's back. The house stands its drop below y at the front, its door onto the uphill street in its back wall at y.",
+ "MOD": {
+  "poor": "xa_atl_poor",
+  "middle": "xa_atl_middle",
+  "rich": "xa_atl_rich"
+ },
+ "MOD_DIMS": {
+  "xa_atl_poor": {
+   "w": 5,
+   "d": 8,
+   "h": 12,
+   "nv": 24
+  },
+  "xa_atl_middle": {
+   "w": 7,
+   "d": 9.5,
+   "h": 16,
+   "nv": 24
+  },
+  "xa_atl_rich": {
+   "w": 9,
+   "d": 11,
+   "h": 17,
+   "nv": 24
+  }
+ },
+ "LOTS": {
+  "poor": {
+   "w": 5,
+   "d": 8
+  },
+  "middle": {
+   "w": 7,
+   "d": 9.5
+  },
+  "rich": {
+   "w": 9,
+   "d": 11
+  }
+ },
+ "DROPS": {
+  "poor": {
+   "flat": {
+    "drop": 0,
+    "take": [
+     0,
+     1.4
+    ],
+    "undercrofts": 0
+   },
+   "cellar": {
+    "drop": 1.4,
+    "take": [
+     1.4,
+     3
+    ],
+    "undercrofts": 1
+   },
+   "one": {
+    "drop": 3,
+    "take": [
+     3,
+     4.2
+    ],
+    "undercrofts": 1
+   },
+   "one-tall": {
+    "drop": 4.2,
+    "take": [
+     4.2,
+     5.8
+    ],
+    "undercrofts": 1
+   },
+   "two": {
+    "drop": 5.8,
+    "take": [
+     5.8,
+     7
+    ],
+    "undercrofts": 2
+   },
+   "two-tall": {
+    "drop": 7,
+    "take": [
+     7,
+     8.6
+    ],
+    "undercrofts": 2
+   }
+  },
+  "middle": {
+   "flat": {
+    "drop": 0,
+    "take": [
+     0,
+     1.54
+    ],
+    "undercrofts": 0
+   },
+   "cellar": {
+    "drop": 1.54,
+    "take": [
+     1.54,
+     3.14
+    ],
+    "undercrofts": 1
+   },
+   "one": {
+    "drop": 3.14,
+    "take": [
+     3.14,
+     4.34
+    ],
+    "undercrofts": 1
+   },
+   "one-tall": {
+    "drop": 4.34,
+    "take": [
+     4.34,
+     5.94
+    ],
+    "undercrofts": 1
+   },
+   "two": {
+    "drop": 5.94,
+    "take": [
+     5.94,
+     7.14
+    ],
+    "undercrofts": 2
+   },
+   "two-tall": {
+    "drop": 7.14,
+    "take": [
+     7.14,
+     8.74
+    ],
+    "undercrofts": 2
+   }
+  },
+  "rich": {
+   "flat": {
+    "drop": 0,
+    "take": [
+     0,
+     1.71
+    ],
+    "undercrofts": 0
+   },
+   "cellar": {
+    "drop": 1.71,
+    "take": [
+     1.71,
+     3.31
+    ],
+    "undercrofts": 1
+   },
+   "one": {
+    "drop": 3.31,
+    "take": [
+     3.31,
+     4.51
+    ],
+    "undercrofts": 1
+   },
+   "one-tall": {
+    "drop": 4.51,
+    "take": [
+     4.51,
+     6.11
+    ],
+    "undercrofts": 1
+   },
+   "two": {
+    "drop": 6.11,
+    "take": [
+     6.11,
+     7.31
+    ],
+    "undercrofts": 2
+   },
+   "two-tall": {
+    "drop": 7.31,
+    "take": [
+     7.31,
+     8.91
+    ],
+    "undercrofts": 2
+   }
+  }
+ },
+ "RETAIN": {
+  "len": [
+   2,
+   4,
+   8
+  ],
+  "hgt": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "fin": [
+   "rubble",
+   "render"
+  ],
+  "thick": 0.55
+ }
+}

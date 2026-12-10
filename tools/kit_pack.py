@@ -1241,7 +1241,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples'), temples=bool(spec.get('temples')))
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('atitlan'), temples=bool(spec.get('temples')), atitlan=bool(spec.get('atitlan')))
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1252,8 +1252,8 @@ def _seal_xanadu(spec):
         # the pack cuts every doorway through and stands a room behind it, so a solid body's lock is dropped ({carved: true});
         # any other lock is the door's own and is written to the portal (KratorKitDoors honours it: the owner, 2026-12-05)
         # a modular def's town options (kits/xanadu/mod-menu.json) reach 88r's xmodBuild through XMOD_PROTO_OPTS for this one call
-        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; var _m = o && (o.frame || o.trade || o.small || o.mix) ? o : null;' + NL +
-        '  if (_m) _HOST_ROOT.XMOD_PROTO_OPTS = { frame: _m.frame, trade: _m.trade, small: _m.small, mix: _m.mix };' + NL +
+        'function _xProto(k, v, o) { if (_KF && !_KF.test(k)) return null; var _m = o && (o.frame || o.trade || o.small || o.mix || o.drop || o.len != null) ? o : null;' + NL +
+        '  if (_m) _HOST_ROOT.XMOD_PROTO_OPTS = { frame: _m.frame, trade: _m.trade, small: _m.small, mix: _m.mix, drop: _m.drop, len: _m.len, hgt: _m.hgt, fin: _m.fin };' + NL +
         '  try { return _XAK.proto(k, v | 0, Object.assign({ carved: true }, %s, o || {})); } finally { if (_m) _HOST_ROOT.XMOD_PROTO_OPTS = null; } }' % json.dumps(spec.get('proto_opts') or {}) + NL +
         _register_tail(kit_id, '{ id: %s, name: %s, culture: %s, lineage: "xanadu", pack: %s, dims: _xDims, proto: _xProto, bind: _XAK.bind, trades: %s, errors: _XAK.errors || [] }' % (
             json.dumps(kit_id), json.dumps(spec['name']), json.dumps(spec['culture']), json.dumps(spec.get('pack')), json.dumps(trades, sort_keys=True))) +
@@ -1670,6 +1670,9 @@ KITS = [
     # from XTEMPLE.lights, so its drawn stand-ins for light (the shaft's beam, the Light Wall's floor bands) are left out
     {'id': 'xanadu-temples', 'name': 'Xanadu Temples & the Grand Chapels of Qiblai', 'culture': 'xanadu', 'lineage': 'xanadu',
      'pack': 'xanadu', 'temples': True, 'proto_opts': {'lit': True}, 'key_filter': r'^xa_(temple_(chapel|town|grand|hall|grand_hall)|order_house|order_house_hall)$', 'defaultDoorH': 3.0, 'access': 'ground'},
+    {'id': 'xanadu-atitlan', 'name': 'Xanadu Atitlan Block Houses (the lake towns)', 'culture': 'xanadu', 'lineage': 'xanadu',
+    'pack': 'xanadu', 'atitlan': True, 'key_filter': r'^xa_atl_(poor|middle|rich|wall)$', 'defaultDoorH': 2.2, 'access': 'ground',
+    'mod_menu': 'kits/xanadu/mod-menu.json'},
 
     # Lineage 4: Yuni-Fork + Post-Apoc + SW-Arcology
     {'id': 'yuni', 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',
@@ -4195,8 +4198,11 @@ def validate_glb_bytes(data):
 
 
 def menu_tag(opts):
-    """A town option's menu tag (kits/xanadu/extra/88rc XMODCITY.menuTag): frame, trade, 'small', joined by '+'."""
-    return '+'.join(str(x) for x in (opts.get('frame'), opts.get('trade'), 'small' if opts.get('small') else None) if x)
+    """A town option's menu tag (kits/xanadu/extra/88rc XMODCITY.menuTag): frame, trade, 'small', joined by '+'. The Atitlan stone
+    houses' options add their slope form (drop, after the frame) and the retaining wall's piece (len, hgt, fin: '8m+3m+rubble');
+    XMODCITY's options have neither, so their tags are as they were (kits/xanadu/ATITLAN.md)."""
+    wall = ('%gm' % opts['len'], '%gm' % opts['hgt'], opts.get('fin')) if opts.get('len') is not None else ()
+    return '+'.join(str(x) for x in (opts.get('frame'), opts.get('drop'), opts.get('trade'), 'small' if opts.get('small') else None) + wall if x)
 
 
 def mod_menu(spec):
@@ -4209,7 +4215,8 @@ def mod_menu(spec):
     out = {}
     for base, L in (m.get('options') or {}).items():
         for o in L:
-            out[base + '~' + menu_tag(o)] = {'base': base, 'opts': o, 'n': int(m.get('option_n') or m.get('n') or 6)}
+            # an option may name its own count (n): the Atitlan slope forms and retaining walls want fewer seeds than a frame
+            out[base + '~' + menu_tag(o)] = {'base': base, 'opts': {k: v for k, v in o.items() if k != 'n'}, 'n': int(o.get('n') or m.get('option_n') or m.get('n') or 6)}
     return {'n': int(m.get('n') or 0), 'options': out}
 
 

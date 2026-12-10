@@ -54,11 +54,15 @@ TEMPLES = ['77a-xa-statue-cast.js', '77b-xa-shrines.js', '88v-xt-orders.js', '88
            '88wd-xt-temple-lights.js', '88we-xt-order-houses.js', '88x-xt-temple-parts.js', '88xb-xt-temples.js', '88xc-xt-temple-hall-draw.js']
 
 
+# The Atitlan block houses (ATITLAN.md, 2026-12-08), opt-in (atitlan=True, for the Godot pack 'xanadu-atitlan': tools/kit_pack.py)
+ATITLAN = ['88oa-xat-mat.js', '88ob-xat-record.js', '88oc-xat-parts.js', '88od-xat-houses.js']
+
+
 TEMPLES_PLACE_OLD = 'footC: o.footC, rotor: o.rotor }'
 TEMPLES_PLACE_NEW = 'footC: o.footC, rotor: o.rotor, lit: o.lit, open: o.open }'
 
 
-def files(scrap=False, qiblai=False, modular=False, temples=False):
+def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False):
     """The kit's fragments and what they draw through, in filename order: the Ancients core from kits/ancients/src, the
     Vernacular's materials and helpers from kits/iziz-vernacular, core/materials (until 2026-11-03 the first two were
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
@@ -76,6 +80,10 @@ def files(scrap=False, qiblai=False, modular=False, temples=False):
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
         names.update({f: os.path.join(HERE, 'extra', f) for f in TEMPLES})
         names['89q0-qb-helpers.js'] = os.path.join(QIBLAI_DIR, '89q0-qb-helpers.js')
+    if atitlan:   # the Atitlan block houses (ATITLAN.md), opt-in: the record, materials, parts and defs (88oa-88od)
+        names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
+        names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+        names.update({f: os.path.join(HERE, 'extra', f) for f in ATITLAN})
     if modular:
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
@@ -206,15 +214,15 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
 HOLLOW_EXTRA = os.path.join(HERE, 'extra', '89yh-xak-hollow.js')
 
 
-def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False):
+def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False, atitlan=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
     hollow=True builds every def that has an interior set item with hollow walls round its rooms (HOLLOW_EXTRA above).
     modular=True adds the modular houses (core/modhouse, the kit's or Qiblai's mod records and parts, core/rand and the
     Vernacular's hollow bodies: PLAN-MODULAR-HOUSES.md). temples=True adds the modular temples and the grand chapels (TEMPLES
-    above). Without any the bundle is what it always was."""
-    fs = files(scrap, qiblai, modular=modular, temples=temples)
+    above). atitlan=True adds the Atitlan block houses (ATITLAN above). Without any the bundle is what it always was."""
+    fs = files(scrap, qiblai, modular=modular, temples=temples, atitlan=atitlan)
     if hollow:
         import xanadu as kxa
         vsrc = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src')
@@ -227,7 +235,7 @@ def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, te
         body = '/* ---- kits/interiors (kit_bundle.py) ---- */' + NL + ix + NL + body
         fs = [os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py')] + fs
     tail = TAIL
-    if scrap or modular or temples:
+    if scrap or modular or temples or atitlan:
         body = 'var KRAND;' + NL + body
     if scrap:
         assert SCRAP_LOCK_OLD in tail, 'kit_bundle: the proto door line moved; update SCRAP_LOCK_OLD'

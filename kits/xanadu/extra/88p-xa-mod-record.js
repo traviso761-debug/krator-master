@@ -171,6 +171,9 @@ const XMOD=(function(){
  /* ---------------------------------------------------------------- the style, then the slots */
  function styleOf(seed,wealth,F,o){const M=WEALTH[wealth];const S={},mp=o&&o.mix&&o.mix.part,X=L=>mixed(L,mp);
   S.wall=pickW(seed,'wall',X(M.wall));S.palette=pickW(seed,'palette',X(M.palette));
+  /* the occasional pastel house (the owner, 2026-12-09): a whitewashed middle or rich house painted pink or coral instead, on a
+     roll of its own key, so every other house keeps its colours */
+  if(S.wall==='wash'&&wealth!=='poor'&&pickW(seed,'tint',[['wash',wealth==='rich'?12:9],['pink',1],['coral',1]])!=='wash')S.wall=pickW(seed,'tintc',[['pink',1],['coral',1]]);
   S.gwin=pickW(seed,'gwin',X(M.gwin));S.uwin=pickW(seed,'uwin',X(M.uwin));
   /* a door that fits the door bay; shops on the poor and middle only, porticos and iwans want a wide bay */
   S.door=pickW(seed,'door',X(M.door.filter(e=>PARTS[e[0]].minBay<=F.bayW&&(e[0]!=='shop'||F.storeys>1))));
