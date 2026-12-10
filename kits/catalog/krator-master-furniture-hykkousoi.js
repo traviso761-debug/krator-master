@@ -18,7 +18,8 @@ FURN_CULTURE('hykkousoi', { name: 'Hykkousoi', pack: 'hykkousoi', influences: 'G
     /* the Ys kit's shell palette (HPAL in settlements/ys/src/60-hyk-mat.js): the sea-city's white, cream and warm shell, coral, teal, barnacle grey, weed and crust */
     shellWhite: 0xf3ece0, shellCream: 0xeee5d6, shellWarm: 0xe9d9c2, shellWarmDeep: 0xdcc9ad, coralPink: 0xe8a08c, tealSea: 0x3e9c96, seaGreen: 0x6aa892,
     barnacle: 0xcdc8bd, barnacleDark: 0xb3aea3, boneIvory: 0xf1e9d8, boneCream: 0xe4dac6, weedGreen: 0x3c5a3a, crustBlack: 0x2a2622, lensTeal: 0x9fe0d8,
-    pearlCool: 0x8ff0e0, coalWarm: 0xffd9a0
+    pearlCool: 0x8ff0e0, coalWarm: 0xffd9a0,
+    arilBlue: 0x246298, bayPurple: 0x742660, abaloneTeal: 0x56b8ae, sulfurYellow: 0xe6c838
   } });
 /* END PALETTE */
 
@@ -265,3 +266,553 @@ FURN({key:'hykkousoi_scroll_rack',source:'settlements/ys/src/66-hyk-furniture.js
      hykFurnBlob(F,x,y-.02,z1,r,r,cb,'bone',{n:4,nu:9});hykFurnRingZ(F,x,y-.02,z1-.04,r*1.05,.008,cn,'nacre',{n:12,seg:4});}}}
   const rim=[];for(let k=0;k<=40;k++){const a=k/40*F.TAU;rim.push([RX*1.06*Math.cos(a),CY+RY*1.06*Math.sin(a),-.05]);}hykFurnTube(F,rim,.03,cb,'bone',{seg:7});
   for(const x of [-.65,0,.65])hykFurnBlob(F,x,.06,-.05,.17,.06,F.pick(['shellWarm','shellWarmDeep']),'shell',{n:4,nu:14,lobes:{n:3,amp:.06}});}});
+
+/* ======================================================================
+   Wave #4 Expansion: 10 League of Amphitriton Masterwork Pieces (15..24)
+   Biological, Material & Epigraphic Laws:
+     - Trueborn rib-gill clearance (`gill_safe`): open lateral rib-gill channels
+       and humid abalone/shell misting basins on klinai couches & court thrones.
+     - Zero electrical technology: grown nacre, abalone, shell-lime, karst
+       marble, olive-wood, bronze, murex `bayPurple` & `arilBlue`, biolume pearls.
+     - Hykkousik Script (`Σ, Δ, Ω, ψ, λ, κ, α` + wind-over-wave full stop):
+       drawn as pure deterministic vector strokes on canvas decals (0% English!).
+   ====================================================================== */
+
+function hykFurnDrawGlyph(ctx, idx, cx, cy, r, col, lw) {
+  const g = idx % 8;
+  ctx.strokeStyle = col;
+  ctx.lineWidth = lw;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (g === 0) {
+    /* Sigma (Σ) */
+    ctx.moveTo(cx + r * 0.70, cy - r * 0.80);
+    ctx.lineTo(cx - r * 0.70, cy - r * 0.80);
+    ctx.lineTo(cx + r * 0.12, cy);
+    ctx.lineTo(cx - r * 0.70, cy + r * 0.80);
+    ctx.lineTo(cx + r * 0.70, cy + r * 0.80);
+  } else if (g === 1) {
+    /* Delta (Δ) */
+    ctx.moveTo(cx, cy - r * 0.82);
+    ctx.lineTo(cx + r * 0.76, cy + r * 0.78);
+    ctx.lineTo(cx - r * 0.76, cy + r * 0.78);
+    ctx.closePath();
+  } else if (g === 2) {
+    /* Omega (Ω) */
+    ctx.arc(cx, cy - r * 0.10, r * 0.68, Math.PI * 0.82, Math.PI * 2.18, false);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.82, cy + r * 0.70);
+    ctx.lineTo(cx - r * 0.34, cy + r * 0.70);
+    ctx.moveTo(cx + r * 0.34, cy + r * 0.70);
+    ctx.lineTo(cx + r * 0.82, cy + r * 0.70);
+  } else if (g === 3) {
+    /* Psi (ψ) */
+    ctx.moveTo(cx, cy - r * 0.84);
+    ctx.lineTo(cx, cy + r * 0.84);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.24, r * 0.68, 0, Math.PI, false);
+  } else if (g === 4) {
+    /* Lambda (λ) */
+    ctx.moveTo(cx - r * 0.54, cy - r * 0.82);
+    ctx.lineTo(cx + r * 0.64, cy + r * 0.82);
+    ctx.moveTo(cx + r * 0.04, cy);
+    ctx.lineTo(cx - r * 0.64, cy + r * 0.82);
+  } else if (g === 5) {
+    /* Kappa (κ) */
+    ctx.moveTo(cx - r * 0.55, cy - r * 0.82);
+    ctx.lineTo(cx - r * 0.55, cy + r * 0.82);
+    ctx.moveTo(cx + r * 0.62, cy - r * 0.72);
+    ctx.lineTo(cx - r * 0.44, cy + r * 0.04);
+    ctx.lineTo(cx + r * 0.66, cy + r * 0.80);
+  } else if (g === 6) {
+    /* Alpha (α) */
+    ctx.arc(cx - r * 0.16, cy, r * 0.48, 0, Math.PI * 2);
+    ctx.moveTo(cx + r * 0.24, cy - r * 0.52);
+    ctx.lineTo(cx + r * 0.72, cy + r * 0.56);
+  } else {
+    /* Wind-over-wave full stop */
+    for (let k = 0; k < 5; k++) {
+      const px = cx - r * 0.72 + k * r * 0.36;
+      const py = cy + (k % 2 === 1 ? r * 0.26 : -r * 0.08);
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.42, r * 0.38, Math.PI * 1.1, Math.PI * 1.9, false);
+  }
+  ctx.stroke();
+}
+
+function hykFurnPaintMosaic(bgCss, frameCss, primaryCss, accentCss, seedOff) {
+  return function (ctx, W, H) {
+    ctx.fillStyle = bgCss;
+    ctx.fillRect(0, 0, W, H);
+    const pad = Math.max(4, Math.min(W, H) * 0.06);
+    ctx.strokeStyle = frameCss;
+    ctx.lineWidth = Math.max(2, Math.min(W, H) * 0.04);
+    ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+    /* Wave-crest meander header & footer bands */
+    const nWave = Math.max(4, Math.round(W / 28));
+    for (const fy of [0.18, 0.84]) {
+      ctx.strokeStyle = primaryCss;
+      ctx.lineWidth = Math.max(1.8, Math.min(W, H) * 0.025);
+      ctx.beginPath();
+      for (let i = 0; i <= nWave * 2; i++) {
+        const wx = pad * 1.6 + (W - pad * 3.2) * (i / (nWave * 2));
+        const wy = H * fy + (i % 2 === 0 ? -1 : 1) * H * 0.035;
+        if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+    }
+    /* Central Amphitriton Hykkousik biological glyph sequence (0% English!) */
+    const cols = 4;
+    for (let c = 0; c < cols; c++) {
+      const gx = pad * 2.2 + (W - pad * 4.4) * ((c + 0.5) / cols);
+      const gy = H * 0.51;
+      const gr = Math.min((W - pad * 4) / (cols * 2.5), H * 0.16);
+      hykFurnDrawGlyph(ctx, c + seedOff, gx, gy, gr, c % 2 === 0 ? primaryCss : accentCss, Math.max(2, gr * 0.18));
+    }
+  };
+}
+
+/* 15. Gill-Safe Klinai Symposium & Sleeping Couch */
+FURN({
+  key: 'hykkousoi_gill_safe_klinai_couch',
+  name: 'Gill-safe klinai couch',
+  culture: 'hykkousoi', tier: 'court', type: 'bed', setting: 'indoor',
+  rooms: ['bedroom', 'hall', 'tavern', 'audience', 'barracks'],
+  anchor: 'floor', clearance: { front: 0.65, back: 0.25, left: 0.4, right: 0.4 },
+  materials: ['timber', 'bronze', 'nacre', 'bone', 'cloth', 'glass'],
+  w: 2.08, d: 0.98, h: 0.94, variants: 2,
+  variantNames: ['aril-blue-silk-and-nacre', 'bay-purple-murex-and-olive'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const wood = F.col('timberOlive'), woodDark = F.col('timberOliveDark'), brz = F.col('bronze');
+    const clothCol = F.col(v === 0 ? 'arilBlue' : 'bayPurple');
+    const trimCol = F.col(v === 0 ? 'nacre' : 'abaloneTeal');
+    /* Four turned bronze-shod olive-wood Greek klinai legs */
+    for (const sx of [-0.88, 0.88]) {
+      for (const sz of [-0.35, 0.35]) {
+        F.cyl(sx, 0, sz, 0.052, 0.06, 0, brz, 'bronze');
+        F.lathe(sx, 0.06, sz, [[0.046, 0], [0.034, 0.10], [0.054, 0.20], [0.038, 0.30], [0.052, 0.35]], 0, woodDark, 'wood', { nu: 14 });
+      }
+      F.box(sx, 0.16, 0, 0.05, 0.045, 0.68, 0, wood, 'wood');
+    }
+    /* Olive-wood couch rail & nacre wave-meander apron inlay */
+    F.box(0, 0.40, 0, 1.96, 0.07, 0.82, 0, wood, 'wood');
+    F.box(0, 0.42, 0.408, 1.82, 0.032, 0.018, 0, trimCol, 'nacre');
+    F.box(0, 0.42, -0.408, 1.82, 0.032, 0.018, 0, trimCol, 'nacre');
+    /* Plush murex-dyed mattress & linen bolster */
+    F.pillow(0.06, 0.505, 0.03, 1.72, 0.08, 0.72, 0, clothCol, 'cloth', { side: 0.45, puff: 0.35 });
+    F.bolster(-0.72, 0.59, 0.03, 0.64, 0.082, Math.PI / 2, F.col('clothLinen'), 'cloth');
+    /* Curved head-end fulcrum volute (-x) */
+    for (const sz of [-0.34, 0.34]) {
+      hykFurnStalk(F, [-0.88, 0.46, sz], [-0.96, 0.82, sz], 0.045, 0.032, woodDark, 'shell', { bow: -0.06, dir: [1, 0, 0], noA: true, n: 6 });
+    }
+    F.cyl(-0.96, 0.82, 0, 0.038, 0.04, 0, brz, 'bronze');
+    F.rod(-0.96, 0.82, -0.36, -0.96, 0.82, 0.36, 0.030, trimCol, 'nacre');
+    /* GILL-SAFE SPLIT BACKREST: twin scalloped nacre-and-olive wings leaving a 0.52 m open lateral rib-gill channel */
+    for (const wx of [-0.52, 0.52]) {
+      for (const dx of [-0.18, 0.18]) {
+        F.beam(wx + dx, 0.46, -0.37, wx + dx, 0.84, -0.40, 0.045, 0.04, woodDark, 'wood');
+      }
+      F.box(wx, 0.78, -0.40, 0.42, 0.09, 0.035, 0, trimCol, 'nacre');
+      F.pillow(wx, 0.66, -0.36, 0.36, 0.12, 0.06, 0, F.col('clothLinen'), 'cloth', { side: 0.4, puff: 0.3 });
+    }
+    /* Humid gill-misting abalone bowl & wet sea-sponge mounted on rear-head bronze arm */
+    F.beam(-0.88, 0.46, -0.35, -0.92, 0.62, -0.42, 0.035, 0.035, brz, 'bronze');
+    hykFurnDish(F, -0.92, -0.42, 0.11, 0.68, trimCol, 'nacre', { y0: 0.61, nu: 18, nv: 8, lip: 0.010, fill: F.col('lensTeal') });
+    F.cyl(-0.92, 0.675, -0.42, 0.088, 0.016, 0, F.col('lensTeal'), 'glass');
+    F.ell(-0.90, 0.695, -0.41, 0.038, 0.024, 0.032, 0, F.col('clothGoldSun'), 'cloth');
+  }
+});
+
+/* 16. Archon's Gill-Safe Court Nacre Throne */
+FURN({
+  key: 'hykkousoi_court_nacre_throne',
+  name: 'Archon court nacre throne',
+  culture: 'hykkousoi', tier: 'court', type: 'chair', role: 'throne', setting: 'indoor',
+  rooms: ['audience', 'court', 'hall', 'shrine'],
+  anchor: 'floor', clearance: { front: 0.8, back: 0.25, left: 0.35, right: 0.35 },
+  materials: ['stone', 'bronze', 'nacre', 'bone', 'cloth', 'glass'],
+  w: 1.06, d: 0.92, h: 1.56, variants: 2,
+  variantNames: ['archon-nacre-scallop', 'amphitriton-bay-purple'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const marble = F.col('marbleWhite'), brz = F.col('bronze'), gold = F.col('gold');
+    const nacre = F.col(v === 0 ? 'nacre' : 'abaloneTeal');
+    const cushion = F.col(v === 0 ? 'bayPurple' : 'arilBlue');
+    /* Stepped karst marble dais & bronze wave plinth */
+    F.box(0, 0, 0, 1.02, 0.11, 0.88, 0, marble, 'stone');
+    F.box(0, 0.11, 0, 0.90, 0.04, 0.76, 0, brz, 'bronze');
+    /* Four bronze dolphin-scroll legs supporting marble seat */
+    for (const sx of [-0.36, 0.36]) {
+      for (const sz of [-0.28, 0.28]) {
+        hykFurnStalk(F, [sx, 0.15, sz], [sx * 0.96, 0.49, sz * 0.96], 0.046, 0.036, F.col('boneIvory'), 'bone', { bow: 0.035, dir: [sx > 0 ? 1 : -1, 0, 0], noA: true, n: 6 });
+        F.cyl(sx, 0.15, sz, 0.052, 0.04, 0, brz, 'bronze');
+      }
+      /* Curved bone-and-bronze armrests ending in humid gill-misting abalone cups at rear shoulders */
+      F.beam(sx, 0.52, 0.24, sx, 0.72, 0.24, 0.045, 0.045, brz, 'bronze');
+      F.beam(sx, 0.52, -0.22, sx, 0.74, -0.24, 0.045, 0.045, brz, 'bronze');
+      F.rod(sx, 0.72, 0.25, sx, 0.74, -0.24, 0.026, nacre, 'nacre');
+      hykFurnDish(F, sx, -0.24, 0.075, 0.79, nacre, 'nacre', { y0: 0.74, nu: 16, nv: 6, lip: 0.008 });
+      F.cyl(sx, 0.785, -0.24, 0.056, 0.012, 0, F.col('lensTeal'), 'glass');
+    }
+    F.box(0, 0.48, 0.02, 0.82, 0.055, 0.66, 0, marble, 'stone');
+    F.pillow(0, 0.565, 0.03, 0.68, 0.06, 0.54, 0, cushion, 'cloth', { side: 0.45, puff: 0.35 });
+    /* GILL-SAFE OPEN LATERAL BACKREST: narrow central spinal column (w = 0.16 m) leaving both lateral rib-gill zones wide open! */
+    F.box(0, 0.53, -0.27, 0.16, 0.60, 0.06, 0, marble, 'stone');
+    F.box(0, 0.58, -0.238, 0.11, 0.50, 0.018, 0, nacre, 'nacre');
+    /* Giant 7-rib grown tridacna-nacre scallop fan crest above shoulders (y = 1.10..1.54) */
+    F.cyl(0, 1.10, -0.27, 0.09, 0.06, Math.PI / 2, gold, 'bronze');
+    for (let k = -3; k <= 3; k++) {
+      const ang = k * 0.22;
+      const tx = Math.sin(ang) * 0.42;
+      const ty = 1.12 + Math.cos(ang) * 0.41;
+      hykFurnStalk(F, [0, 1.12, -0.27], [tx, ty, -0.30], 0.036, 0.022, nacre, 'nacre', { bow: 0.02, dir: [0, 0, -1], noA: true, n: 5 });
+    }
+    F.ball(0, 1.13, -0.23, 0.042, gold, 'bronze');
+  }
+});
+
+/* 17. Drowned-Genelab Bioluminescent Culture-Vial Vitrine (ZERO ELECTRICITY!) */
+FURN({
+  key: 'hykkousoi_genelab_vial_vitrine',
+  name: 'Drowned-genelab culture-vial vitrine',
+  culture: 'hykkousoi', tier: 'court', type: 'shelf', setting: 'indoor',
+  rooms: ['study', 'library', 'workshop', 'hall', 'shop'],
+  anchor: 'wall', clearance: { front: 0.75 },
+  materials: ['timber', 'stone', 'bronze', 'nacre', 'glass', 'emissive', 'plaster'],
+  w: 1.44, d: 0.52, h: 1.96, variants: 2,
+  variantNames: ['biolume-culture-vials', 'coral-graft-ampullae'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const marble = F.col('marbleWhite'), wood = F.col('timberOlive'), woodDark = F.col('timberOliveDark');
+    const brz = F.col('bronze'), nacre = F.col('nacre'), lens = F.col('lensTeal');
+    /* Karst marble & olive-wood base cupboard (y = 0..0.64, back flush to z = -0.26) */
+    F.box(0, 0, 0, 1.42, 0.10, 0.50, 0, marble, 'stone');
+    F.box(0, 0.10, -0.01, 1.36, 0.52, 0.48, 0, woodDark, 'wood');
+    F.box(0, 0.62, 0, 1.44, 0.05, 0.52, 0, marble, 'stone');
+    /* Twin cupboard doors bearing Hykkousik Greek biological glyph tablets (0% English!) */
+    const paintFn = hykFurnPaintMosaic(
+      F.css(F.col('marbleWhite')), F.css(brz),
+      F.css(F.col(v === 0 ? 'arilBlue' : 'bayPurple')), F.css(F.col('tealSea')), v * 3
+    );
+    for (const sx of [-0.33, 0.33]) {
+      F.box(sx, 0.15, 0.232, 0.58, 0.42, 0.022, 0, wood, 'wood');
+      F.decal(sx, 0.18, 0.246, 0.50, 0.36, 0, 'hyk-vitrine-glyphs-' + v + '-' + (sx < 0 ? 'L' : 'R'), paintFn, 'plaster');
+    }
+    /* Upper bronze-mullioned sea-glass vitrine (y = 0.67..1.76) */
+    F.box(0, 0.67, -0.24, 1.36, 1.09, 0.03, 0, woodDark, 'wood');
+    for (const sx of [-0.66, 0, 0.66]) {
+      F.box(sx, 0.67, 0.22, 0.045, 1.09, 0.045, 0, brz, 'bronze');
+    }
+    for (const sx of [-0.66, 0.66]) {
+      F.box(sx, 0.67, -0.22, 0.045, 1.09, 0.045, 0, brz, 'bronze');
+      F.box(sx, 0.69, 0, 0.016, 1.04, 0.42, 0, lens, 'glass');
+    }
+    F.box(0, 0.69, 0.22, 1.30, 1.04, 0.016, 0, lens, 'glass');
+    /* Two nacre shelves lit by grown bioluminescent pearls + stoppered culture vials */
+    for (let si = 0; si < 2; si++) {
+      const sy = 1.02 + si * 0.36;
+      F.box(0, sy, -0.01, 1.30, 0.028, 0.42, 0, nacre, 'nacre');
+      hykFurnLight(F, -0.34, sy + 0.24, -0.14, { cool: true, r: 0.042 });
+      hykFurnLight(F, 0.34, sy + 0.24, -0.14, { cool: true, r: 0.042 });
+      for (let vi = 0; vi < 6; vi++) {
+        const vx = -0.50 + vi * 0.20;
+        const vh = 0.14 + ((vi + si) % 3) * 0.03;
+        F.cyl(vx, sy + 0.028, 0.02, 0.032, vh, 0, lens, 'glass');
+        F.cyl(vx, sy + 0.034, 0.02, 0.022, vh * 0.65, 0, F.col(v === 0 ? 'seaGreen' : 'coralPink'), 'glass');
+        F.cyl(vx, sy + 0.028 + vh, 0.02, 0.024, 0.025, 0, nacre, 'nacre');
+      }
+    }
+    /* Crown cornice & central nacre scallop pediment (y = 1.76..1.96) */
+    F.box(0, 1.76, 0, 1.44, 0.06, 0.52, 0, marble, 'stone');
+    F.dome(0, 1.82, 0.02, 0.22, 0.13, 0, nacre, 'nacre');
+    F.ball(0, 1.94, 0.02, 0.025, brz, 'bronze');
+  }
+});
+
+/* 18. Kallipolis Simmering Murex & Aril-Blue Dye Vat */
+FURN({
+  key: 'hykkousoi_murex_dye_vat',
+  name: 'Kallipolis murex dye vat',
+  culture: 'hykkousoi', tier: 'common', type: 'workstation', role: 'vat', job: 'dyeing', setting: 'both',
+  rooms: ['workshop', 'store', 'kitchen'],
+  anchor: 'floor', clearance: { front: 0.75, left: 0.4, right: 0.4 },
+  materials: ['stone', 'bronze', 'bone', 'cloth', 'emissive', 'timber'],
+  w: 1.24, d: 1.24, h: 1.06, variants: 2,
+  variantNames: ['bay-purple-murex', 'aril-blue-indigo'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const stone = F.col('marbleWhite'), brz = F.col('bronze'), wood = F.col('timberOlive');
+    const dyeCol = F.col(v === 0 ? 'bayPurple' : 'arilBlue');
+    /* Circular karst-limestone furnace drum & glowing coal stoke-mouth */
+    F.lathe(0, 0, 0, [[0.54, 0], [0.56, 0.08], [0.52, 0.48], [0.56, 0.54], [0.44, 0.56]], 0, stone, 'stone', { nu: 24 });
+    F.box(0, 0.02, 0.48, 0.26, 0.24, 0.12, 0, F.col('crustBlack'), 'stone');
+    F.ball(0, 0.12, 0.49, 0.075, F.col('ember'), 'glow');
+    /* Cast-bronze cauldron rim & brimming murex / aril-blue dye liquor */
+    F.lathe(0, 0.52, 0, [[0.44, 0], [0.53, 0.18], [0.50, 0.24], [0.43, 0.25]], 0, brz, 'bronze', { nu: 24 });
+    F.cyl(0, 0.71, 0, 0.44, 0.04, 0, dyeCol, 'cloth');
+    /* Bronze wringing rail upright & draped freshly-dyed sea-linen skein + bone stirring paddle */
+    for (const sx of [-0.46, 0.46]) {
+      F.cyl(sx, 0.74, -0.10, 0.024, 0.30, 0, brz, 'bronze');
+    }
+    F.rod(-0.48, 1.02, -0.10, 0.48, 1.02, -0.10, 0.020, wood, 'wood');
+    F.box(0.14, 0.76, -0.10, 0.32, 0.28, 0.06, 0, dyeCol, 'cloth');
+    F.beam(-0.26, 0.72, 0.06, -0.38, 1.04, 0.26, 0.032, 0.024, wood, 'wood');
+    /* Crushed murex-shell dish beside furnace foot */
+    hykFurnDish(F, 0.42, 0.36, 0.16, 0.20, F.col('shellWarm'), 'shell', { y0: 0, nu: 16, nv: 8, lip: 0.012 });
+    F.dome(0.42, 0.18, 0.36, 0.12, 0.07, 0, F.col('coralPink'), 'shell');
+  }
+});
+
+/* 19. Iridescent Abalone & Bronze Tripod Gill-Misting Wash Stand */
+FURN({
+  key: 'hykkousoi_abalone_wash_stand',
+  name: 'Abalone tripod wash stand',
+  culture: 'hykkousoi', tier: 'common', type: 'vessel', role: 'washbasin', setting: 'indoor',
+  rooms: ['bath', 'bedroom', 'hall', 'antechamber', 'shrine'],
+  anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['bronze', 'nacre', 'bone', 'glass', 'cloth'],
+  w: 0.76, d: 0.76, h: 0.94, variants: 2,
+  variantNames: ['iridescent-abalone', 'pearl-nacre-shell'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const brz = F.col('bronze'), shell = F.col(v === 0 ? 'abaloneTeal' : 'nacre');
+    /* Three curved Greek bronze tripod legs joined by lower shelf ring at y = 0.24 & waist ring at y = 0.56 */
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * F.TAU + 0.52;
+      const c = Math.cos(a), s = Math.sin(a);
+      F.cyl(c * 0.32, 0, s * 0.32, 0.042, 0.035, 0, brz, 'bronze');
+      F.tube([[c * 0.32, 0.03, s * 0.32], [c * 0.20, 0.44, s * 0.20], [c * 0.28, 0.78, s * 0.28]], 0.020, brz, 'bronze', { seg: 8 });
+    }
+    hykFurnRing(F, 0, 0.24, 0, 0.24, 0.015, brz, 'nacre', { n: 22 });
+    F.cyl(0, 0.23, 0, 0.22, 0.022, 0, F.col('shellCream'), 'shell');
+    hykFurnJar(F, -0.05, 0.25, 0.02, 0.085, 0.24, F.col('shellWarm'), shell, { fl: 8 });
+    F.ell(0.08, 0.29, -0.04, 0.055, 0.038, 0.048, 0, F.col('clothGoldSun'), 'cloth');
+    /* Wide fluted abalone / nacre washbasin (y = 0.72..0.90) brimming with clear water & side sea-linen towel */
+    hykFurnDish(F, 0, 0, 0.34, 0.88, shell, 'nacre', {
+      y0: 0.72, nu: 32, nv: 12, flute: { n: 12, amp: 0.045, sharp: 1.6 }, lip: 0.018, fill: F.col('tealSea')
+    });
+    F.cyl(0, 0.875, 0, 0.29, 0.016, 0, F.col('lensTeal'), 'glass');
+    F.box(0.32, 0.56, 0, 0.05, 0.24, 0.18, 0, F.col('clothLinen'), 'cloth');
+  }
+});
+
+/* 20. Fluted Amphitriton Bronze Tripod Brazier */
+FURN({
+  key: 'hykkousoi_bronze_tripod_brazier',
+  name: 'Amphitriton bronze tripod brazier',
+  culture: 'hykkousoi', tier: 'common', type: 'brazier', setting: 'both',
+  rooms: ['hall', 'shrine', 'tavern', 'bedroom', 'audience', 'study'],
+  anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['bronze', 'stone', 'emissive', 'nacre'],
+  w: 0.86, d: 0.86, h: 0.90, variants: 2,
+  variantNames: ['burnished-amphitriton-bronze', 'verdigris-sea-patina'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const brz = F.col(v === 0 ? 'bronze' : 'seaGreen');
+    const gold = F.col('gold'), ash = F.col('crustBlack');
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * F.TAU + 0.35;
+      const c = Math.cos(a), s = Math.sin(a);
+      F.cyl(c * 0.36, 0, s * 0.36, 0.048, 0.04, 0, brz, 'bronze');
+      F.tube([[c * 0.36, 0.035, s * 0.36], [c * 0.23, 0.34, s * 0.23], [c * 0.33, 0.72, s * 0.33]], 0.024, brz, 'bronze', { seg: 8 });
+      F.rod(0, 0.24, 0, c * 0.26, 0.24, s * 0.26, 0.016, brz, 'bronze');
+    }
+    F.cyl(0, 0.22, 0, 0.065, 0.04, 0, F.col('nacre'), 'nacre');
+    /* Gadrooned bronze fire-bowl, charcoal bed & glowing coals */
+    F.lathe(0, 0.56, 0, [[0.14, 0], [0.34, 0.08], [0.40, 0.20], [0.36, 0.23], [0.0, 0.14]], 0, brz, 'bronze', {
+      nu: 28, flute: { n: 16, amp: 0.04, sharp: 1.5 }
+    });
+    F.cyl(0, 0.72, 0, 0.33, 0.04, 0, ash, 'stone');
+    F.dome(0, 0.75, 0, 0.24, 0.09, 0, F.col('ember'), 'glow');
+    for (let i = 0; i < 3; i++) {
+      const ca = (i / 3) * F.TAU + 0.4;
+      F.ball(Math.cos(ca) * 0.11, 0.83, Math.sin(ca) * 0.11, 0.038, gold, 'glow');
+    }
+  }
+});
+
+/* 21. Carved Olive-Wood & Pointed Sea-Wine Amphora Stand */
+FURN({
+  key: 'hykkousoi_olive_amphora_stand',
+  name: 'Olive-wood sea-wine amphora stand',
+  culture: 'hykkousoi', tier: 'common', type: 'storage', role: 'store', setting: 'indoor',
+  rooms: ['kitchen', 'store', 'hall', 'tavern', 'bedroom', 'shop'],
+  anchor: 'floor', clearance: { front: 0.6 },
+  materials: ['timber', 'bronze', 'terracotta', 'nacre', 'rope'],
+  w: 1.18, d: 0.64, h: 1.06, variants: 2,
+  variantNames: ['resinated-sea-wine', 'trigon-olive-oil'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const wood = F.col('timberOlive'), woodDark = F.col('timberOliveDark'), brz = F.col('bronze');
+    const clay = F.col(v === 0 ? 'coralPink' : 'shellWarmDeep');
+    const neckCol = F.col(v === 0 ? 'bayPurple' : 'arilBlue');
+    /* Four olive-wood corner posts, lower toe-socket rail (y = 0.10) & upper collar grid (y = 0.54) */
+    for (const sx of [-0.50, 0.50]) {
+      for (const sz of [-0.22, 0.22]) {
+        F.cyl(sx, 0, sz, 0.042, 0.04, 0, brz, 'bronze');
+        F.cyl(sx, 0.04, sz, 0.034, 0.56, 0, woodDark, 'wood');
+      }
+      F.box(sx, 0.54, 0, 0.06, 0.055, 0.50, 0, wood, 'wood');
+    }
+    F.box(0, 0.10, 0, 1.06, 0.05, 0.36, 0, woodDark, 'wood');
+    for (const sz of [-0.22, 0.22]) {
+      F.box(0, 0.54, sz, 1.08, 0.055, 0.055, 0, wood, 'wood');
+    }
+    /* Three pointed-toe Greek amphorae seated in the rack with twin handles, rope collars & nacre wax seals */
+    for (const ax of [-0.33, 0, 0.33]) {
+      F.lathe(ax, 0.13, 0, [
+        [0.022, 0], [0.085, 0.14], [0.145, 0.38], [0.138, 0.54],
+        [0.055, 0.68], [0.048, 0.80], [0.068, 0.86], [0.0, 0.86]
+      ], 0, clay, 'terracotta', { nu: 18 });
+      F.cyl(ax, 0.85, 0, 0.054, 0.05, 0, neckCol, 'terracotta');
+      F.cyl(ax, 0.77, 0, 0.058, 0.032, 0, F.col('ropeFlax'), 'rope');
+      F.dome(ax, 0.99, 0, 0.046, 0.045, 0, F.col('nacre'), 'nacre');
+      for (const hs of [-1, 1]) {
+        F.tube([
+          [ax + hs * 0.11, 0.68, 0],
+          [ax + hs * 0.14, 0.82, 0],
+          [ax + hs * 0.055, 0.90, 0]
+        ], 0.015, clay, 'terracotta', { seg: 6 });
+      }
+    }
+  }
+});
+
+/* 22. Nephtos Bronze-Bound Trireme Oar & Boarding-Drepane Rack */
+FURN({
+  key: 'hykkousoi_trireme_oar_rack',
+  name: 'Nephtos trireme oar rack',
+  culture: 'hykkousoi', tier: 'common', type: 'rack', setting: 'both',
+  rooms: ['armoury', 'barracks', 'guard', 'hall', 'store', 'workshop'],
+  anchor: 'wall', clearance: { front: 0.65 },
+  materials: ['timber', 'bronze', 'nacre', 'rope'],
+  w: 1.72, d: 0.48, h: 2.04, variants: 2,
+  variantNames: ['nephtos-bronze-oars', 'boarding-drepane-and-oars'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const wood = F.col('timberOlive'), woodDark = F.col('timberOliveDark'), brz = F.col('bronze');
+    /* Grounded sill feet, rear uprights (z = -0.18, flush within d/2 = 0.24), butt trough & notched crossbars */
+    for (const sx of [-0.74, 0.74]) {
+      F.box(sx, 0, 0, 0.10, 0.07, 0.44, 0, woodDark, 'wood');
+      F.box(sx, 0.07, -0.18, 0.08, 1.84, 0.08, 0, woodDark, 'wood');
+      F.dome(sx, 1.91, -0.18, 0.05, 0.05, 0, F.col('nacre'), 'nacre');
+    }
+    F.box(0, 0.06, -0.02, 1.56, 0.06, 0.24, 0, wood, 'wood');
+    F.box(0, 1.06, -0.16, 1.60, 0.07, 0.07, 0, wood, 'wood');
+    F.box(0, 1.80, -0.16, 1.64, 0.08, 0.08, 0, wood, 'wood');
+    /* Four upright tapered olive-wood trireme oars shod in naval bronze */
+    for (let i = 0; i < 4; i++) {
+      const ox = -0.51 + i * 0.34;
+      F.cyl(ox, 0.12, -0.02, 0.032, 0.10, 0, brz, 'bronze');
+      F.cyl(ox, 0.22, -0.02, 0.024, 1.18, 0, wood, 'wood');
+      F.cyl(ox, 1.04, -0.02, 0.030, 0.06, 0, F.col('ropeFlax'), 'rope');
+      F.box(ox, 1.38, -0.02, 0.13, 0.60, 0.024, 0, wood, 'wood');
+      F.box(ox, 1.88, -0.02, 0.136, 0.12, 0.028, 0, brz, 'bronze');
+    }
+    /* Variant 1 adds a racked bronze Hykkousoi boarding drepane sickle-polearm across the front pegs */
+    if (v === 1) {
+      for (const sx of [-0.46, 0.46]) {
+        F.beam(sx, 1.09, -0.13, sx, 1.11, 0.12, 0.035, 0.035, brz, 'bronze');
+      }
+      F.rod(-0.66, 1.13, 0.09, 0.56, 1.15, 0.09, 0.020, woodDark, 'wood');
+      F.tube([[0.54, 1.15, 0.09], [0.70, 1.22, 0.10], [0.64, 1.36, 0.10], [0.48, 1.32, 0.10]], 0.018, brz, 'bronze', { seg: 6 });
+    }
+  }
+});
+
+/* 23. Spiraled Nautilus-Shell & Bioluminescent Pearl Chandelier (ZERO ELECTRICITY, anchor: 'ceiling') */
+FURN({
+  key: 'hykkousoi_nautilus_chandelier',
+  name: 'Nautilus bioluminescent chandelier',
+  culture: 'hykkousoi', tier: 'court', type: 'lamp', setting: 'indoor',
+  rooms: ['hall', 'audience', 'tavern', 'library', 'shrine', 'study'],
+  anchor: 'ceiling', clearance: {},
+  materials: ['bronze', 'nacre', 'bone', 'emissive', 'glass'],
+  w: 1.12, d: 1.12, h: 0.88, variants: 2,
+  variantNames: ['six-nautilus-biolume', 'imperial-abalone-crown'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const brz = F.col('bronze'), shell = F.col(v === 0 ? 'nacre' : 'abaloneTeal');
+    /* Ceiling canopy rose at top y = 0.80..0.88 + central drop rod & 3 suspension chains */
+    F.lathe(0, 0.78, 0, [[0.04, 0], [0.12, 0.06], [0.16, 0.10], [0.0, 0.10]], 0, brz, 'bronze', { nu: 20 });
+    F.cyl(0, 0.22, 0, 0.022, 0.58, 0, brz, 'bronze');
+    /* Central pendant nacre finial reaching y = 0.02 */
+    F.lathe(0, 0.02, 0, [[0.0, 0], [0.065, 0.10], [0.085, 0.18], [0.03, 0.22]], 0, shell, 'nacre', { nu: 18 });
+    hykFurnLight(F, 0, 0.26, 0, { cool: true, r: 0.065 });
+    /* Main bronze wave-ring at y = 0.34 (R = 0.40) suspended by 3 diagonal rods */
+    hykFurnRing(F, 0, 0.34, 0, 0.40, 0.020, brz, 'nacre', { n: 32, wave: 0.015, waveN: 6 });
+    for (let c = 0; c < 3; c++) {
+      const ca = (c / 3) * F.TAU;
+      F.rod(Math.cos(ca) * 0.11, 0.80, Math.sin(ca) * 0.11, Math.cos(ca) * 0.39, 0.35, Math.sin(ca) * 0.39, 0.010, brz, 'bronze');
+    }
+    /* Six chambered nautilus shell cups around the ring, each cradling a bioluminescent pearl */
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * F.TAU;
+      const nx = Math.cos(a) * 0.42, nz = Math.sin(a) * 0.42;
+      hykFurnBody(F, nx, nz, [[0.02, 0.26], [0.095, 0.31], [0.115, 0.38], [0.085, 0.42], [0, 0.36]], shell, 'nacre', {
+        nu: 16, nv: 8, lobes: { n: 1, amp: 0.18, ph: a }
+      });
+      hykFurnLight(F, nx, 0.41, nz, { cool: true, r: 0.045 });
+      F.dome(nx, 0.40, nz, 0.068, 0.055, 0, F.col('lensTeal'), 'glass');
+    }
+  }
+});
+
+/* 24. Three-Leaf Greek Wave-Meander & Hykkousik Mosaic Folding Screen (0% English!) */
+FURN({
+  key: 'hykkousoi_meander_mosaic_screen',
+  name: 'Wave-meander and nacre mosaic screen',
+  culture: 'hykkousoi', tier: 'court', type: 'screen', setting: 'indoor',
+  rooms: ['bedroom', 'hall', 'audience', 'study', 'antechamber', 'bath'],
+  anchor: 'floor', clearance: {},
+  materials: ['timber', 'bronze', 'nacre', 'plaster'],
+  w: 1.68, d: 0.32, h: 1.82, variants: 2,
+  variantNames: ['aril-blue-meander', 'bay-purple-amphitriton'],
+  build: function (F) {
+    const v = F.variant % 2;
+    const wood = F.col('timberOlive'), woodDark = F.col('timberOliveDark'), brz = F.col('bronze');
+    const nacre = F.col('nacre');
+    const primaryCol = F.col(v === 0 ? 'arilBlue' : 'bayPurple');
+    const leaves = [
+      { cx: -0.53, cz: 0.04, ry: 0.16, tag: 'L' },
+      { cx: 0.0, cz: -0.04, ry: -0.16, tag: 'C' },
+      { cx: 0.53, cz: 0.04, ry: 0.16, tag: 'R' }
+    ];
+    for (let li = 0; li < leaves.length; li++) {
+      const Lf = leaves[li];
+      const paintLeaf = hykFurnPaintMosaic(
+        F.css(F.col('marbleWhite')), F.css(brz),
+        F.css(primaryCol), F.css(F.col('tealSea')), li * 2 + v
+      );
+      /* Bronze shoe-feet grounded at y = 0 + olive-wood leaf frame */
+      for (const s of [-0.23, 0.23]) {
+        const fx = Lf.cx + Math.cos(Lf.ry) * s;
+        const fz = Lf.cz - Math.sin(Lf.ry) * s;
+        F.box(fx, 0, fz, 0.06, 0.06, 0.14, Lf.ry, brz, 'bronze');
+        F.box(fx, 0.06, fz, 0.05, 1.68, 0.045, Lf.ry, woodDark, 'wood');
+        F.dome(fx, 1.74, fz, 0.032, 0.06, Lf.ry, nacre, 'nacre');
+      }
+      for (const ryBar of [0.10, 0.72, 1.40, 1.70]) {
+        F.box(Lf.cx, ryBar, Lf.cz, 0.50, 0.045, 0.045, Lf.ry, wood, 'wood');
+      }
+      /* Lower murex-and-shell dado panel + middle Hykkousik Greek script mosaic decal (front & back) */
+      F.box(Lf.cx, 0.145, Lf.cz, 0.42, 0.575, 0.022, Lf.ry, primaryCol, 'nacre');
+      const nx = Math.sin(Lf.ry) * 0.015, nz = Math.cos(Lf.ry) * 0.015;
+      F.decal(Lf.cx + nx, 0.765, Lf.cz + nz, 0.42, 0.635, Lf.ry, 'hyk-screen-mosaic-' + v + '-' + Lf.tag, paintLeaf, 'plaster');
+      F.decal(Lf.cx - nx, 0.765, Lf.cz - nz, 0.42, 0.635, Lf.ry + Math.PI, 'hyk-screen-mosaic-' + v + '-' + Lf.tag, paintLeaf, 'plaster');
+      /* Upper pierced nacre lattice spindles (y = 1.44..1.70) */
+      for (const sx of [-0.14, 0, 0.14]) {
+        const px = Lf.cx + Math.cos(Lf.ry) * sx;
+        const pz = Lf.cz - Math.sin(Lf.ry) * sx;
+        F.cyl(px, 1.445, pz, 0.016, 0.255, 0, nacre, 'nacre');
+      }
+    }
+  }
+});

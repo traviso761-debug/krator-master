@@ -2,9 +2,9 @@
   "format": "krator-vehicles-manifest",
   "version": 1,
   "collectionCount": 10,
-  "totalPieces": 4263,
-  "totalPrototypes": 4263,
-  "totalTris": 7544499,
+  "totalPieces": 4385,
+  "totalPrototypes": 4385,
+  "totalTris": 7706759,
   "order": [
     "ringsea",
     "port-ships",
@@ -13355,12 +13355,12 @@
         "catalog-props-2.glb",
         "catalog-props-3.glb"
       ],
-      "repairedPieces": 788,
-      "repairedStrutsTotal": 2150,
-      "pieceCount": 3842,
-      "protoCount": 3842,
-      "totalTris": 4521036,
-      "bytes": 233661956,
+      "repairedPieces": 821,
+      "repairedStrutsTotal": 2219,
+      "pieceCount": 3964,
+      "protoCount": 3964,
+      "totalTris": 4683296,
+      "bytes": 240921396,
       "cultures": [
         "ancient",
         "ancients-salvage",
@@ -13370,13 +13370,16 @@
         "coyote",
         "dalab",
         "dasri",
+        "dilihan",
         "dzagh-vardzi",
         "eastabyss",
         "eternian",
+        "extraplanar",
         "fellgang",
         "fleet-born",
         "generic",
         "geomancer",
+        "glazier",
         "guari",
         "hayrant",
         "hill-talei",
@@ -13390,8 +13393,10 @@
         "khaayken",
         "kimr",
         "korona",
+        "kraghoul",
         "kulanewa",
         "lizardmen",
+        "marr",
         "molu-che",
         "nomad",
         "order",
@@ -13420,6 +13425,8 @@
         "tungang",
         "vinvolk",
         "voth",
+        "vrivolci",
+        "warden",
         "xanadu",
         "yonni",
         "yuni-common",
@@ -13651,6 +13658,20 @@
         "dasri_oasis_zir_cooling_stand",
         "dasri_oasis_arish_daybed",
         "dasri_oasis_fodder_manger",
+        "dil_zeer_evaporative_jar_stand",
+        "dil_oxblood_brick_jali_screen",
+        "dil_veterans_sidkin_council_chair",
+        "dil_aidol_clockwork_assay_bench",
+        "dil_salpan_potash_sample_cabinet",
+        "dil_cut_hyperbamboo_melon_rack",
+        "dil_hyperbamboo_charpoy_daybed",
+        "dil_oxblood_brick_chulha_hearth",
+        "dil_council_bilingual_charter_table",
+        "dil_veteran_campaign_bench",
+        "dil_salpan_customs_weigh_counter",
+        "dil_iziz_by_letter_scribe_desk",
+        "dil_pierced_terracotta_jali_lamp",
+        "dil_legion_standard_memorial_shrine",
         "fellgang_poor_fur_bed",
         "fellgang_poor_stool",
         "fellgang_poor_fire_ring",
@@ -14151,6 +14172,14 @@
         "pylon_city_banner",
         "pylon_assay_scale",
         "pylon_council_table",
+        "pylon_capsule_tank_bunk",
+        "pylon_pill_niche_shelving",
+        "pylon_monolith_relic_vitrine",
+        "pylon_crawler_mechanic_tool_rack",
+        "pylon_concrete_dining_table",
+        "pylon_hex_grille_brazier",
+        "pylon_concrete_plinth_bench",
+        "pylon_salvage_larder_locker",
         "qiblai_court_prismarch_seat",
         "qiblai_court_soundgrid_syllabary_stele",
         "qiblai_common_kora_wheel_row",
@@ -14350,6 +14379,11 @@
         "et_trade_mulberry_block_press",
         "eternian_court_canopy_bed",
         "et_trade_celadon_sagger_rack",
+        "ext_house_impossible_measure_desk",
+        "ext_stained_glass_rose_lectern",
+        "ext_tesseract_shard_reliquary",
+        "ext_ophanim_brass_wheel_chandelier",
+        "ext_porcelain_rib_throne",
         "generic_trade_stall",
         "generic_trade_kiln",
         "generic_trade_press",
@@ -14374,6 +14408,11 @@
         "generic_poor_workbench",
         "generic_poor_wall_shelves",
         "generic_poor_board",
+        "glazier_common_glass_bench",
+        "glazier_common_carpet",
+        "glazier_poor_ring_segment_bunk",
+        "glazier_common_cholet_cushion_divan",
+        "glazier_common_click_wheel",
         "hy_sheritu_saw_frame",
         "hy_pass_customs_barrier",
         "hayrant_nephrite_saw_bench",
@@ -14389,11 +14428,11 @@
         "hush_scroll_chronicle_rack",
         "hush_lapidary_grinding_bench",
         "hush_open_palm_stele",
+        "hykkousoi_murex_dye_vat",
         "hykkousoi_cushion_ring",
         "hykkousoi_scroll_rack",
         "hykkousoi_common_weapon_rack",
         "hykkousoi_chart_table",
-        "hykkousoi_fish_rack",
         "islander_trade_stall",
         "islander_works_hull_stocks",
         "islander_trade_kiln",
@@ -14409,6 +14448,11 @@
         "khaayken_poor_robes",
         "khaayken_court_high_seat",
         "khaayken_court_clan_bench",
+        "krg_pelt_stretching_frame",
+        "krg_melinbru_ferment_tun",
+        "krg_obsidian_knapping_metate",
+        "krg_mammoth_rib_bunk",
+        "krg_giant_refugee_hearth_seat",
         "kulanewa_trade_stall",
         "kulanewa_trade_kiln",
         "kulanewa_trade_forge",
@@ -14419,6 +14463,11 @@
         "lizardmen_trade_kiln",
         "lizardmen_works_bread_oven",
         "lizardmen_trade_forge",
+        "marr_cantina_rrom_azulejo_bar",
+        "marr_chandlers_compass_workstation",
+        "marr_greta_charta_hydrographic_desk",
+        "marr_rrom_puncheon_larder_rack",
+        "marr_wrought_iron_tester_bed",
         "molu_bypass_assay_scale",
         "molu_claw_shoe_rack",
         "molu_amber_tally_rack",
@@ -14521,6 +14570,16 @@
         "voth_grave_tomb",
         "voth_sacrifice_altar",
         "voth_obelisk",
+        "vrv_giant_basalt_slab_bed",
+        "vrv_lotus_silk_dye_loom",
+        "vrv_nitre_crystal_drying_table",
+        "vrv_walker_plate_anvil_bench",
+        "vrv_basalt_hearth_cauldron",
+        "wd_chaitya_gavaksa_shrine_niche",
+        "wd_saffron_drying_silk_frame",
+        "wd_wallhemp_coil_rack",
+        "wd_moon_cap_cave_cultivation_trough",
+        "wd_carved_cedar_sleeping_alcove_bed",
         "xanadu_court_hammam_slab",
         "xanadu_trade_stall",
         "xanadu_common_skylight_column",
@@ -15128,6 +15187,15 @@
         "eternian_common_chest",
         "eternian_common_bench",
         "eternian_poor_block_bench",
+        "ext_vesper_cracked_bell_stand",
+        "ext_house_looping_corridor_wardrobe",
+        "ext_starlight_mirror_vitrine",
+        "ext_noh_porcelain_mask_screen",
+        "ext_ley_wafer_capacitor_rack",
+        "ext_obsidian_lacquer_altar_table",
+        "ext_stilled_hourglass_plinth",
+        "ext_alabaster_lotus_pedestal",
+        "ext_chained_lantern_brazier",
         "generic_barrel",
         "generic_poor_lamp",
         "generic_poor_fire",
@@ -15261,6 +15329,19 @@
         "generic_fruit_pistachio",
         "generic_fruit_cliff_fig",
         "generic_fruit_tower_honey",
+        "glazier_court_steward_seat",
+        "glazier_common_opal_pigment_quern",
+        "glazier_court_iridescent_lotus_altar",
+        "glazier_common_mask_rack",
+        "glazier_court_seeing_mirror_stand",
+        "glazier_common_leaded_moonglass_screen",
+        "glazier_common_cullet_annealing_chest",
+        "glazier_common_timetable",
+        "glazier_common_tea_urn",
+        "glazier_common_tea_board",
+        "glazier_court_register_plaque",
+        "glazier_common_brass_lantern",
+        "glazier_poor_moonglass_lantern",
         "hayrant_plaid_loom",
         "hy_mirabilis_transit_scope",
         "hy_hv_insulator_kiln_cradle",
@@ -15298,13 +15379,23 @@
         "hush_nephrite_lithophone",
         "hush_handspeak_mirror_lamp",
         "hush_crystal_reliquary_chest",
+        "hykkousoi_fish_rack",
         "hykkousoi_shell_cradle_bed",
+        "hykkousoi_gill_safe_klinai_couch",
         "hykkousoi_net_rack",
+        "hykkousoi_trireme_oar_rack",
+        "hykkousoi_genelab_vial_vitrine",
+        "hykkousoi_court_nacre_throne",
         "hykkousoi_common_armour_stand",
+        "hykkousoi_meander_mosaic_screen",
         "hykkousoi_pearl_table",
+        "hykkousoi_nautilus_chandelier",
+        "hykkousoi_olive_amphora_stand",
         "hykkousoi_oyster_larder",
+        "hykkousoi_bronze_tripod_brazier",
         "hykkousoi_tide_niche",
         "hykkousoi_nacre_chest",
+        "hykkousoi_abalone_wash_stand",
         "hykkousoi_hearth_basin",
         "hykkousoi_sea_chest",
         "hykkousoi_jar_lamp",
@@ -15497,6 +15588,13 @@
         "khaayken_poor_hide_bag",
         "khaayken_poor_lamp",
         "khaayken_poor_hide_bucket",
+        "krg_feast_spit_cauldron",
+        "krg_carapace_and_scrap_weapon_rack",
+        "krg_sunstep_barley_granary_bin",
+        "krg_sloth_tallow_scrap_cresset",
+        "krg_notch_watch_brazier",
+        "krg_salvage_plate_strongbox",
+        "krg_tapuat_shield_wall_hanging",
         "kulanewa_court_uncrowned_bell_stand",
         "kulanewa_trade_vat",
         "kulanewa_court_ampala_pigeonhole_chest",
@@ -15621,6 +15719,17 @@
         "lizardmen_training_archery_butt",
         "lizardmen_training_training_dummy",
         "lizardmen_trade_locker",
+        "marr_azulejo_hooded_fogao_stove",
+        "marr_sea_cathedral_azulejo_fountain_shrine",
+        "marr_colonial_refectory_table",
+        "marr_bruges_gable_archive_shelf",
+        "marr_courtyard_azulejo_divan",
+        "marr_wrought_iron_lacework_screen",
+        "marr_verdigris_farol_pedestal_lamp",
+        "marr_iron_scroll_gallery_bench",
+        "marr_cedar_ironwork_armoire_chest",
+        "marr_tooled_leather_sillon_chair",
+        "marr_verdigris_patio_brazier",
         "molu_tuber_seep_planter",
         "molu_cucuteni_grain_pithos",
         "molu_amber_grub_trough",
@@ -16862,6 +16971,26 @@
         "voth_candles",
         "voth_common_candle",
         "voth_common_bowl",
+        "vrv_giant_feast_trestle_table",
+        "vrv_stepmoot_equal_voice_bench",
+        "vrv_four_arm_weapon_stand",
+        "vrv_lava_tube_mushroom_shelf",
+        "vrv_cork_oak_cask_cradle",
+        "vrv_rille_glow_fungus_cresset",
+        "vrv_ironbound_freedman_chest",
+        "vrv_adopted_spiral_tapestry",
+        "vrv_rilleforge_shackle_trophy_rack",
+        "wd_ladders_and_grapnel_rack",
+        "wd_bamboo_wind_screen",
+        "wd_verdigris_kalasha_lamp_post",
+        "wd_fig_apricot_drying_tray",
+        "wd_spring_cistern_dipper_stand",
+        "wd_olive_oil_amphora_rack",
+        "wd_mist_tea_low_table",
+        "wd_willow_hoist_pannier_chest",
+        "wd_octagon_council_bench",
+        "wd_ochre_glazed_brazier",
+        "wd_kiva_civic_hero_memorial_plaque",
         "xanadu_court_empty_seat",
         "xanadu_court_great_divan",
         "xanadu_court_lattice_box",
@@ -23931,6 +24060,426 @@
             1.04,
             1.063,
             0.415
+          ]
+        },
+        "dil_zeer_evaporative_jar_stand": {
+          "key": "dil_zeer_evaporative_jar_stand",
+          "name": "Dilihan Porous Zeer Evaporative Cooling-Jar Stand",
+          "culture": "dilihan",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Dilihan Porous Zeer Evaporative Cooling-Jar Stand (dilihan, floor).",
+          "w": 1.04,
+          "d": 0.54,
+          "h": 1.186,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.186,
+          "tris": 1312,
+          "bounds": [
+            -0.52,
+            0,
+            -0.27,
+            0.52,
+            1.186,
+            0.27
+          ]
+        },
+        "dil_oxblood_brick_jali_screen": {
+          "key": "dil_oxblood_brick_jali_screen",
+          "name": "Oxblood-Brick and Lime-Render Jali Breeze Screen",
+          "culture": "dilihan",
+          "family": "screen",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "screen",
+          "blurb": "Oxblood-Brick and Lime-Render Jali Breeze Screen (dilihan, floor).",
+          "w": 1.66,
+          "d": 0.28,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.74,
+          "tris": 660,
+          "bounds": [
+            -0.83,
+            0,
+            -0.14,
+            0.83,
+            1.74,
+            0.14
+          ]
+        },
+        "dil_veterans_sidkin_council_chair": {
+          "key": "dil_veterans_sidkin_council_chair",
+          "name": "Veterans' Council Jamtokku Sid'kin Armchair",
+          "culture": "dilihan",
+          "family": "chair",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "chair",
+          "blurb": "Veterans' Council Jamtokku Sid'kin Armchair (dilihan, floor).",
+          "w": 0.64,
+          "d": 0.554,
+          "h": 1.15,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.15,
+          "tris": 1664,
+          "bounds": [
+            -0.32,
+            0,
+            -0.277,
+            0.32,
+            1.15,
+            0.277
+          ]
+        },
+        "dil_aidol_clockwork_assay_bench": {
+          "key": "dil_aidol_clockwork_assay_bench",
+          "name": "Aidol Seized Clockwork Reverse-Engineering Bench",
+          "culture": "dilihan",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: smithing",
+          "blurb": "Aidol Seized Clockwork Reverse-Engineering Bench (dilihan, smithing, floor).",
+          "w": 1.66,
+          "d": 0.83,
+          "h": 1.32,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.32,
+          "tris": 630,
+          "bounds": [
+            -0.83,
+            0,
+            -0.415,
+            0.83,
+            1.32,
+            0.415
+          ]
+        },
+        "dil_salpan_potash_sample_cabinet": {
+          "key": "dil_salpan_potash_sample_cabinet",
+          "name": "Salpan Dellu Potash Sample and Kit Cabinet",
+          "culture": "dilihan",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Salpan Dellu Potash Sample and Kit Cabinet (dilihan, wall).",
+          "w": 1.18,
+          "d": 0.532,
+          "h": 1.645,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.645,
+          "tris": 952,
+          "bounds": [
+            -0.59,
+            0,
+            -0.266,
+            0.59,
+            1.645,
+            0.266
+          ]
+        },
+        "dil_cut_hyperbamboo_melon_rack": {
+          "key": "dil_cut_hyperbamboo_melon_rack",
+          "name": "Cut Hyperbamboo and Measure-Melon Larder Rack",
+          "culture": "dilihan",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Cut Hyperbamboo and Measure-Melon Larder Rack (dilihan, wall).",
+          "w": 1.28,
+          "d": 0.512,
+          "h": 1.54,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.54,
+          "tris": 1784,
+          "bounds": [
+            -0.64,
+            0,
+            -0.256,
+            0.64,
+            1.54,
+            0.256
+          ]
+        },
+        "dil_hyperbamboo_charpoy_daybed": {
+          "key": "dil_hyperbamboo_charpoy_daybed",
+          "name": "Hyperbamboo-Railed Veteran's Charpoy Bed",
+          "culture": "dilihan",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Hyperbamboo-Railed Veteran's Charpoy Bed (dilihan, wall).",
+          "w": 1.904,
+          "d": 0.949,
+          "h": 0.84,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.84,
+          "tris": 2792,
+          "bounds": [
+            -0.952,
+            0,
+            -0.475,
+            0.952,
+            0.84,
+            0.475
+          ]
+        },
+        "dil_oxblood_brick_chulha_hearth": {
+          "key": "dil_oxblood_brick_chulha_hearth",
+          "name": "Oxblood-Brick and Render Twin-Pot Chulha Hearth",
+          "culture": "dilihan",
+          "family": "stove",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "stove",
+          "blurb": "Oxblood-Brick and Render Twin-Pot Chulha Hearth (dilihan, wall).",
+          "w": 1.48,
+          "d": 0.8,
+          "h": 1.62,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.62,
+          "tris": 1352,
+          "bounds": [
+            -0.74,
+            0,
+            -0.4,
+            0.74,
+            1.62,
+            0.4
+          ]
+        },
+        "dil_council_bilingual_charter_table": {
+          "key": "dil_council_bilingual_charter_table",
+          "name": "Veterans' Council Bilingual Charter Table",
+          "culture": "dilihan",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Veterans' Council Bilingual Charter Table (dilihan, floor).",
+          "w": 2.12,
+          "d": 0.98,
+          "h": 1.122,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.122,
+          "tris": 1218,
+          "bounds": [
+            -1.06,
+            0,
+            -0.49,
+            1.06,
+            1.122,
+            0.49
+          ]
+        },
+        "dil_veteran_campaign_bench": {
+          "key": "dil_veteran_campaign_bench",
+          "name": "Dilihan Veteran Campaign Bench",
+          "culture": "dilihan",
+          "family": "bench",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bench",
+          "blurb": "Dilihan Veteran Campaign Bench (dilihan, floor).",
+          "w": 1.64,
+          "d": 0.465,
+          "h": 0.49,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.49,
+          "tris": 380,
+          "bounds": [
+            -0.82,
+            0,
+            -0.233,
+            0.82,
+            0.49,
+            0.233
+          ]
+        },
+        "dil_salpan_customs_weigh_counter": {
+          "key": "dil_salpan_customs_weigh_counter",
+          "name": "Salpan Dellu Potash Customs Weigh Counter",
+          "culture": "dilihan",
+          "family": "counter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: salt",
+          "blurb": "Salpan Dellu Potash Customs Weigh Counter (dilihan, salt, floor).",
+          "w": 1.96,
+          "d": 0.74,
+          "h": 1.24,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.24,
+          "tris": 596,
+          "bounds": [
+            -0.98,
+            0,
+            -0.37,
+            0.98,
+            1.24,
+            0.37
+          ]
+        },
+        "dil_iziz_by_letter_scribe_desk": {
+          "key": "dil_iziz_by_letter_scribe_desk",
+          "name": "Iziz-by-Letter Bilingual Chancery Scribe Desk",
+          "culture": "dilihan",
+          "family": "desk",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: scribing",
+          "blurb": "Iziz-by-Letter Bilingual Chancery Scribe Desk (dilihan, scribing, floor).",
+          "w": 1.44,
+          "d": 0.78,
+          "h": 1.167,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.167,
+          "tris": 530,
+          "bounds": [
+            -0.72,
+            0,
+            -0.39,
+            0.72,
+            1.167,
+            0.39
+          ]
+        },
+        "dil_pierced_terracotta_jali_lamp": {
+          "key": "dil_pierced_terracotta_jali_lamp",
+          "name": "Pierced Terracotta Jali Pedestal Lamp",
+          "culture": "dilihan",
+          "family": "lamp",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "lamp",
+          "blurb": "Pierced Terracotta Jali Pedestal Lamp (dilihan, floor).",
+          "w": 0.44,
+          "d": 0.44,
+          "h": 1.63,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.63,
+          "tris": 394,
+          "bounds": [
+            -0.22,
+            0,
+            -0.22,
+            0.22,
+            1.63,
+            0.22
+          ]
+        },
+        "dil_legion_standard_memorial_shrine": {
+          "key": "dil_legion_standard_memorial_shrine",
+          "name": "Veterans' Council Legion Standard Memorial Shrine",
+          "culture": "dilihan",
+          "family": "shrine",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "shrine",
+          "blurb": "Veterans' Council Legion Standard Memorial Shrine (dilihan, wall).",
+          "w": 1.42,
+          "d": 0.62,
+          "h": 1.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.96,
+          "tris": 578,
+          "bounds": [
+            -0.71,
+            0,
+            -0.31,
+            0.71,
+            1.96,
+            0.31
           ]
         },
         "fellgang_poor_fur_bed": {
@@ -38933,6 +39482,246 @@
             0.831
           ]
         },
+        "pylon_capsule_tank_bunk": {
+          "key": "pylon_capsule_tank_bunk",
+          "name": "Salvaged Ancient capsule-tank double bunk",
+          "culture": "pylon",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Salvaged Ancient capsule-tank double bunk (pylon, wall).",
+          "w": 2.08,
+          "d": 0.966,
+          "h": 1.82,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.82,
+          "tris": 4340,
+          "bounds": [
+            -1.04,
+            0,
+            -0.483,
+            1.04,
+            1.82,
+            0.483
+          ]
+        },
+        "pylon_pill_niche_shelving": {
+          "key": "pylon_pill_niche_shelving",
+          "name": "Neo-Ancient orange pill-niche shelving wall",
+          "culture": "pylon",
+          "family": "shelf",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "shelf",
+          "blurb": "Neo-Ancient orange pill-niche shelving wall (pylon, wall).",
+          "w": 1.68,
+          "d": 0.46,
+          "h": 1.96,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.96,
+          "tris": 1256,
+          "bounds": [
+            -0.84,
+            0,
+            -0.23,
+            0.84,
+            1.96,
+            0.23
+          ]
+        },
+        "pylon_monolith_relic_vitrine": {
+          "key": "pylon_monolith_relic_vitrine",
+          "name": "Monolith relic assay vitrine pedestal",
+          "culture": "pylon",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: customs",
+          "blurb": "Monolith relic assay vitrine pedestal (pylon, customs, floor).",
+          "w": 0.96,
+          "d": 0.72,
+          "h": 1.51,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.51,
+          "tris": 696,
+          "bounds": [
+            -0.48,
+            0,
+            -0.36,
+            0.48,
+            1.51,
+            0.36
+          ]
+        },
+        "pylon_crawler_mechanic_tool_rack": {
+          "key": "pylon_crawler_mechanic_tool_rack",
+          "name": "Crawler mechanic's gunmetal tool rack",
+          "culture": "pylon",
+          "family": "rack",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: smithing",
+          "blurb": "Crawler mechanic's gunmetal tool rack (pylon, smithing, wall).",
+          "w": 1.42,
+          "d": 0.42,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 732,
+          "bounds": [
+            -0.71,
+            0,
+            -0.21,
+            0.71,
+            1.7,
+            0.21
+          ]
+        },
+        "pylon_concrete_dining_table": {
+          "key": "pylon_concrete_dining_table",
+          "name": "Board-formed concrete and walnut dining table",
+          "culture": "pylon",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Board-formed concrete and walnut dining table (pylon, floor).",
+          "w": 2.1,
+          "d": 0.98,
+          "h": 0.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.78,
+          "tris": 276,
+          "bounds": [
+            -1.05,
+            0,
+            -0.49,
+            1.05,
+            0.78,
+            0.49
+          ]
+        },
+        "pylon_hex_grille_brazier": {
+          "key": "pylon_hex_grille_brazier",
+          "name": "Salvaged Ancient hex-grille brazier",
+          "culture": "pylon",
+          "family": "brazier",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "brazier",
+          "blurb": "Salvaged Ancient hex-grille brazier (pylon, floor).",
+          "w": 0.727,
+          "d": 0.84,
+          "h": 0.64,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.64,
+          "tris": 708,
+          "bounds": [
+            -0.364,
+            0,
+            -0.42,
+            0.364,
+            0.64,
+            0.42
+          ]
+        },
+        "pylon_concrete_plinth_bench": {
+          "key": "pylon_concrete_plinth_bench",
+          "name": "Board-formed concrete and orange-leather bench",
+          "culture": "pylon",
+          "family": "bench",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bench",
+          "blurb": "Board-formed concrete and orange-leather bench (pylon, floor).",
+          "w": 1.64,
+          "d": 0.5,
+          "h": 0.5,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.5,
+          "tris": 804,
+          "bounds": [
+            -0.82,
+            0,
+            -0.25,
+            0.82,
+            0.5,
+            0.25
+          ]
+        },
+        "pylon_salvage_larder_locker": {
+          "key": "pylon_salvage_larder_locker",
+          "name": "Repurposed Ancient bulkhead larder locker",
+          "culture": "pylon",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Repurposed Ancient bulkhead larder locker (pylon, wall).",
+          "w": 1.16,
+          "d": 0.607,
+          "h": 1.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.68,
+          "tris": 300,
+          "bounds": [
+            -0.58,
+            0,
+            -0.304,
+            0.58,
+            1.68,
+            0.304
+          ]
+        },
         "qiblai_court_prismarch_seat": {
           "key": "qiblai_court_prismarch_seat",
           "name": "Lotus-carved lacquer & gilt Prismarch spoke-throne",
@@ -44903,6 +45692,156 @@
             0.276
           ]
         },
+        "ext_house_impossible_measure_desk": {
+          "key": "ext_house_impossible_measure_desk",
+          "name": "Babel-House spatial-drift survey desk and plumb reel",
+          "culture": "extraplanar",
+          "family": "desk",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: scribing",
+          "blurb": "Babel-House spatial-drift survey desk and plumb reel (extraplanar, scribing, floor).",
+          "w": 1.54,
+          "d": 0.82,
+          "h": 1.104,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.104,
+          "tris": 354,
+          "bounds": [
+            -0.77,
+            0,
+            -0.41,
+            0.77,
+            1.104,
+            0.41
+          ]
+        },
+        "ext_stained_glass_rose_lectern": {
+          "key": "ext_stained_glass_rose_lectern",
+          "name": "Backlit leaded rose-window stained-glass astrolabe lectern",
+          "culture": "extraplanar",
+          "family": "shrine",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: worship",
+          "blurb": "Backlit leaded rose-window stained-glass astrolabe lectern (extraplanar, worship, floor).",
+          "w": 0.82,
+          "d": 0.6,
+          "h": 1.44,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.44,
+          "tris": 402,
+          "bounds": [
+            -0.41,
+            0,
+            -0.3,
+            0.41,
+            1.44,
+            0.3
+          ]
+        },
+        "ext_tesseract_shard_reliquary": {
+          "key": "ext_tesseract_shard_reliquary",
+          "name": "4D obsidian-chrome hypercube and LEY-crystal reliquary altar",
+          "culture": "extraplanar",
+          "family": "altar",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "altar",
+          "blurb": "4D obsidian-chrome hypercube and LEY-crystal reliquary altar (extraplanar, floor).",
+          "w": 1.12,
+          "d": 1.12,
+          "h": 1.636,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.636,
+          "tris": 632,
+          "bounds": [
+            -0.56,
+            0,
+            -0.56,
+            0.56,
+            1.636,
+            0.56
+          ]
+        },
+        "ext_ophanim_brass_wheel_chandelier": {
+          "key": "ext_ophanim_brass_wheel_chandelier",
+          "name": "Ophanim eyed celestial-brass chariot-wheel chandelier",
+          "culture": "extraplanar",
+          "family": "lamp",
+          "anchor": "ceiling",
+          "mountY": 3.05,
+          "role": "lamp",
+          "blurb": "Ophanim eyed celestial-brass chariot-wheel chandelier (extraplanar, ceiling).",
+          "w": 1.312,
+          "d": 1.312,
+          "h": 1.22,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.22,
+          "tris": 2228,
+          "bounds": [
+            -0.656,
+            0,
+            -0.656,
+            0.656,
+            1.22,
+            0.656
+          ]
+        },
+        "ext_porcelain_rib_throne": {
+          "key": "ext_porcelain_rib_throne",
+          "name": "Sculpted Noh-porcelain exo-rib and sunburst-astrolabe throne",
+          "culture": "extraplanar",
+          "family": "chair",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "chair",
+          "blurb": "Sculpted Noh-porcelain exo-rib and sunburst-astrolabe throne (extraplanar, floor).",
+          "w": 1.08,
+          "d": 0.957,
+          "h": 1.94,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.94,
+          "tris": 872,
+          "bounds": [
+            -0.54,
+            0,
+            -0.478,
+            0.54,
+            1.94,
+            0.478
+          ]
+        },
         "generic_trade_stall": {
           "key": "generic_trade_stall",
           "name": "Plank stall",
@@ -45623,6 +46562,156 @@
             0.06
           ]
         },
+        "glazier_common_glass_bench": {
+          "key": "glazier_common_glass_bench",
+          "name": "Wet-wire potch & lens-grinding bench",
+          "culture": "glazier",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: lampmaking",
+          "blurb": "Wet-wire potch & lens-grinding bench (glazier, lampmaking, floor).",
+          "w": 1.72,
+          "d": 0.76,
+          "h": 1.16,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.16,
+          "tris": 760,
+          "bounds": [
+            -0.86,
+            0,
+            -0.38,
+            0.86,
+            1.16,
+            0.38
+          ]
+        },
+        "glazier_common_carpet": {
+          "key": "glazier_common_carpet",
+          "name": "Xanadui tea-hall carpet with bolsters",
+          "culture": "glazier",
+          "family": "rug",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "rug",
+          "blurb": "Xanadui tea-hall carpet with bolsters (glazier, floor).",
+          "w": 2.86,
+          "d": 2.76,
+          "h": 1.841,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.841,
+          "tris": 1094,
+          "bounds": [
+            -1.43,
+            0,
+            -1.38,
+            1.43,
+            1.841,
+            1.38
+          ]
+        },
+        "glazier_poor_ring_segment_bunk": {
+          "key": "glazier_poor_ring_segment_bunk",
+          "name": "Precast tunnel-ring gallery bunks",
+          "culture": "glazier",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Precast tunnel-ring gallery bunks (glazier, wall).",
+          "w": 1.845,
+          "d": 0.875,
+          "h": 1.64,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.64,
+          "tris": 1592,
+          "bounds": [
+            -0.923,
+            0,
+            -0.437,
+            0.923,
+            1.64,
+            0.438
+          ]
+        },
+        "glazier_common_cholet_cushion_divan": {
+          "key": "glazier_common_cholet_cushion_divan",
+          "name": "Cholet-painted lotus cushion divan bed",
+          "culture": "glazier",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Cholet-painted lotus cushion divan bed (glazier, wall).",
+          "w": 1.9,
+          "d": 0.915,
+          "h": 0.81,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.81,
+          "tris": 1636,
+          "bounds": [
+            -0.95,
+            0,
+            -0.457,
+            0.95,
+            0.81,
+            0.457
+          ]
+        },
+        "glazier_common_click_wheel": {
+          "key": "glazier_common_click_wheel",
+          "name": "Opal & silica-spicule click wheel",
+          "culture": "glazier",
+          "family": "shrine",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "shrine",
+          "blurb": "Opal & silica-spicule click wheel (glazier, floor).",
+          "w": 0.8,
+          "d": 0.8,
+          "h": 1.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.78,
+          "tris": 952,
+          "bounds": [
+            -0.4,
+            0,
+            -0.4,
+            0.4,
+            1.78,
+            0.4
+          ]
+        },
         "hy_sheritu_saw_frame": {
           "key": "hy_sheritu_saw_frame",
           "name": "Sheritu Water-Powered Larch Pit-Saw Frame",
@@ -46073,6 +47162,36 @@
             0.22
           ]
         },
+        "hykkousoi_murex_dye_vat": {
+          "key": "hykkousoi_murex_dye_vat",
+          "name": "Kallipolis murex dye vat",
+          "culture": "hykkousoi",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: dyeing",
+          "blurb": "Kallipolis murex dye vat (hykkousoi, dyeing, floor).",
+          "w": 1.147,
+          "d": 1.12,
+          "h": 1.046,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.046,
+          "tris": 2386,
+          "bounds": [
+            -0.573,
+            0,
+            -0.56,
+            0.573,
+            1.046,
+            0.56
+          ]
+        },
         "hykkousoi_cushion_ring": {
           "key": "hykkousoi_cushion_ring",
           "name": "Cushion ring",
@@ -46191,36 +47310,6 @@
             0.94,
             0.889,
             0.52
-          ]
-        },
-        "hykkousoi_fish_rack": {
-          "key": "hykkousoi_fish_rack",
-          "name": "Fish rack",
-          "culture": "hykkousoi",
-          "family": "rack",
-          "anchor": "floor",
-          "mountY": 0,
-          "role": "rack",
-          "blurb": "Fish rack (hykkousoi, floor).",
-          "w": 1.554,
-          "d": 0.415,
-          "h": 2.036,
-          "draft": 0,
-          "deckY": 0,
-          "variants": 1,
-          "variantNames": [
-            "Standard"
-          ],
-          "waterline": false,
-          "airH": 2.036,
-          "tris": 5896,
-          "bounds": [
-            -0.777,
-            0,
-            -0.208,
-            0.777,
-            2.036,
-            0.208
           ]
         },
         "islander_trade_stall": {
@@ -46673,6 +47762,156 @@
             0.3
           ]
         },
+        "krg_pelt_stretching_frame": {
+          "key": "krg_pelt_stretching_frame",
+          "name": "Peeled-larch rawhide and beast-pelt stretching frame",
+          "culture": "kraghoul",
+          "family": "workstation",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: tanning",
+          "blurb": "Peeled-larch rawhide and beast-pelt stretching frame (kraghoul, tanning, wall).",
+          "w": 1.4,
+          "d": 0.401,
+          "h": 1.747,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.747,
+          "tris": 508,
+          "bounds": [
+            -0.7,
+            0,
+            -0.201,
+            0.7,
+            1.747,
+            0.201
+          ]
+        },
+        "krg_melinbru_ferment_tun": {
+          "key": "krg_melinbru_ferment_tun",
+          "name": "Salvage-hooped larch melinbru melon-beer fermenting tun",
+          "culture": "kraghoul",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: brewing",
+          "blurb": "Salvage-hooped larch melinbru melon-beer fermenting tun (kraghoul, brewing, floor).",
+          "w": 1.053,
+          "d": 1.02,
+          "h": 1.138,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.138,
+          "tris": 1412,
+          "bounds": [
+            -0.527,
+            0,
+            -0.51,
+            0.527,
+            1.138,
+            0.51
+          ]
+        },
+        "krg_obsidian_knapping_metate": {
+          "key": "krg_obsidian_knapping_metate",
+          "name": "SW-Labyrinth obsidian core knapping block and buckskin apron",
+          "culture": "kraghoul",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: knapping",
+          "blurb": "SW-Labyrinth obsidian core knapping block and buckskin apron (kraghoul, knapping, floor).",
+          "w": 1.12,
+          "d": 0.82,
+          "h": 0.535,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.535,
+          "tris": 472,
+          "bounds": [
+            -0.56,
+            0,
+            -0.41,
+            0.56,
+            0.535,
+            0.41
+          ]
+        },
+        "krg_mammoth_rib_bunk": {
+          "key": "krg_mammoth_rib_bunk",
+          "name": "Mammoth-rib and salvaged bulkhead raider bunk",
+          "culture": "kraghoul",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Mammoth-rib and salvaged bulkhead raider bunk (kraghoul, wall).",
+          "w": 1.28,
+          "d": 2.02,
+          "h": 1.414,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.414,
+          "tris": 2200,
+          "bounds": [
+            -0.64,
+            0,
+            -1.01,
+            0.64,
+            1.414,
+            1.01
+          ]
+        },
+        "krg_giant_refugee_hearth_seat": {
+          "key": "krg_giant_refugee_hearth_seat",
+          "name": "Dalab Giant refugee salvage-plate and mammoth-bone hearth throne",
+          "culture": "kraghoul",
+          "family": "chair",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "chair",
+          "blurb": "Dalab Giant refugee salvage-plate and mammoth-bone hearth throne (kraghoul, floor).",
+          "w": 1.34,
+          "d": 1.091,
+          "h": 1.849,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.849,
+          "tris": 1652,
+          "bounds": [
+            -0.67,
+            0,
+            -0.546,
+            0.67,
+            1.849,
+            0.546
+          ]
+        },
         "kulanewa_trade_stall": {
           "key": "kulanewa_trade_stall",
           "name": "Wharf-teamster's tarred-oak stall",
@@ -46971,6 +48210,156 @@
             0.75,
             2.2,
             0.5
+          ]
+        },
+        "marr_cantina_rrom_azulejo_bar": {
+          "key": "marr_cantina_rrom_azulejo_bar",
+          "name": "Harbour Cantina Azulejo and Rrom Tap Bar",
+          "culture": "marr",
+          "family": "counter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: brewing",
+          "blurb": "Harbour Cantina Azulejo and Rrom Tap Bar (marr, brewing, floor).",
+          "w": 2.16,
+          "d": 0.74,
+          "h": 1.29,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.29,
+          "tris": 778,
+          "bounds": [
+            -1.08,
+            0,
+            -0.37,
+            1.08,
+            1.29,
+            0.37
+          ]
+        },
+        "marr_chandlers_compass_workstation": {
+          "key": "marr_chandlers_compass_workstation",
+          "name": "Ship-Chandler and Binnacle Compass Workstation",
+          "culture": "marr",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: lampmaking",
+          "blurb": "Ship-Chandler and Binnacle Compass Workstation (marr, lampmaking, floor).",
+          "w": 1.58,
+          "d": 0.76,
+          "h": 1.26,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.26,
+          "tris": 880,
+          "bounds": [
+            -0.79,
+            0,
+            -0.38,
+            0.79,
+            1.26,
+            0.38
+          ]
+        },
+        "marr_greta_charta_hydrographic_desk": {
+          "key": "marr_greta_charta_hydrographic_desk",
+          "name": "Greta Charta Hydrographic Navigator Desk",
+          "culture": "marr",
+          "family": "desk",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: scribing",
+          "blurb": "Greta Charta Hydrographic Navigator Desk (marr, scribing, floor).",
+          "w": 1.64,
+          "d": 0.88,
+          "h": 1.278,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.278,
+          "tris": 798,
+          "bounds": [
+            -0.82,
+            0,
+            -0.44,
+            0.82,
+            1.278,
+            0.44
+          ]
+        },
+        "marr_rrom_puncheon_larder_rack": {
+          "key": "marr_rrom_puncheon_larder_rack",
+          "name": "Coopered Rrom Puncheon and Azulejo Crock Larder Rack",
+          "culture": "marr",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: brewing",
+          "blurb": "Coopered Rrom Puncheon and Azulejo Crock Larder Rack (marr, brewing, wall).",
+          "w": 1.36,
+          "d": 0.62,
+          "h": 1.47,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.47,
+          "tris": 2588,
+          "bounds": [
+            -0.68,
+            0,
+            -0.31,
+            0.68,
+            1.47,
+            0.31
+          ]
+        },
+        "marr_wrought_iron_tester_bed": {
+          "key": "marr_wrought_iron_tester_bed",
+          "name": "Porta Marr Wrought-Iron and Mahogany Tester Bed",
+          "culture": "marr",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Porta Marr Wrought-Iron and Mahogany Tester Bed (marr, wall).",
+          "w": 1.648,
+          "d": 2.108,
+          "h": 1.942,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.942,
+          "tris": 3972,
+          "bounds": [
+            -0.824,
+            0,
+            -1.054,
+            0.824,
+            1.942,
+            1.054
           ]
         },
         "molu_bypass_assay_scale": {
@@ -50031,6 +51420,306 @@
             2,
             16.07,
             2
+          ]
+        },
+        "vrv_giant_basalt_slab_bed": {
+          "key": "vrv_giant_basalt_slab_bed",
+          "name": "Free-Giant basalt & cork-oak bed",
+          "culture": "vrivolci",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Free-Giant basalt & cork-oak bed (vrivolci, wall).",
+          "w": 2,
+          "d": 3.56,
+          "h": 1.42,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.42,
+          "tris": 2724,
+          "bounds": [
+            -1,
+            0,
+            -1.78,
+            1,
+            1.42,
+            1.78
+          ]
+        },
+        "vrv_lotus_silk_dye_loom": {
+          "key": "vrv_lotus_silk_dye_loom",
+          "name": "Cloudstep lotus-silk & madder warp-weighted loom",
+          "culture": "vrivolci",
+          "family": "loom",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: weaving",
+          "blurb": "Cloudstep lotus-silk & madder warp-weighted loom (vrivolci, weaving, wall).",
+          "w": 2,
+          "d": 0.811,
+          "h": 2.507,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.507,
+          "tris": 1512,
+          "bounds": [
+            -1,
+            0,
+            -0.406,
+            1,
+            2.507,
+            0.406
+          ]
+        },
+        "vrv_nitre_crystal_drying_table": {
+          "key": "vrv_nitre_crystal_drying_table",
+          "name": "Tallwalls nitre crystal drying table",
+          "culture": "vrivolci",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: salt",
+          "blurb": "Tallwalls nitre crystal drying table (vrivolci, salt, floor).",
+          "w": 2.19,
+          "d": 0.94,
+          "h": 1.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.1,
+          "tris": 888,
+          "bounds": [
+            -1.095,
+            0,
+            -0.47,
+            1.095,
+            1.1,
+            0.47
+          ]
+        },
+        "vrv_walker_plate_anvil_bench": {
+          "key": "vrv_walker_plate_anvil_bench",
+          "name": "Rilleforge walker-plate anvil bench",
+          "culture": "vrivolci",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: smithing",
+          "blurb": "Rilleforge walker-plate anvil bench (vrivolci, smithing, floor).",
+          "w": 1.93,
+          "d": 0.82,
+          "h": 1.04,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.04,
+          "tris": 444,
+          "bounds": [
+            -0.965,
+            0,
+            -0.41,
+            0.965,
+            1.04,
+            0.41
+          ]
+        },
+        "vrv_basalt_hearth_cauldron": {
+          "key": "vrv_basalt_hearth_cauldron",
+          "name": "Polygonal basalt hearth & chain cauldron",
+          "culture": "vrivolci",
+          "family": "stove",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "stove",
+          "blurb": "Polygonal basalt hearth & chain cauldron (vrivolci, floor).",
+          "w": 1.8,
+          "d": 1.8,
+          "h": 1.934,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.934,
+          "tris": 1106,
+          "bounds": [
+            -0.9,
+            0,
+            -0.9,
+            0.9,
+            1.934,
+            0.9
+          ]
+        },
+        "wd_chaitya_gavaksa_shrine_niche": {
+          "key": "wd_chaitya_gavaksa_shrine_niche",
+          "name": "Rock-cut chaitya horseshoe arch and gavaksa shrine niche",
+          "culture": "warden",
+          "family": "shrine",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: worship",
+          "blurb": "Rock-cut chaitya horseshoe arch and gavaksa shrine niche (warden, worship, wall).",
+          "w": 1.36,
+          "d": 0.6,
+          "h": 1.98,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.98,
+          "tris": 1210,
+          "bounds": [
+            -0.68,
+            0,
+            -0.3,
+            0.68,
+            1.98,
+            0.3
+          ]
+        },
+        "wd_saffron_drying_silk_frame": {
+          "key": "wd_saffron_drying_silk_frame",
+          "name": "Tiered jade-bamboo and mulberry-silk saffron drying rack",
+          "culture": "warden",
+          "family": "workstation",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: farming",
+          "blurb": "Tiered jade-bamboo and mulberry-silk saffron drying rack (warden, farming, floor).",
+          "w": 1.232,
+          "d": 0.664,
+          "h": 1.44,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.44,
+          "tris": 2866,
+          "bounds": [
+            -0.616,
+            0,
+            -0.332,
+            0.616,
+            1.44,
+            0.332
+          ]
+        },
+        "wd_wallhemp_coil_rack": {
+          "key": "wd_wallhemp_coil_rack",
+          "name": "Wallhemp cliff-cable coil and Tungang bronze sheave rack",
+          "culture": "warden",
+          "family": "rack",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "trade: ropemaking",
+          "blurb": "Wallhemp cliff-cable coil and Tungang bronze sheave rack (warden, ropemaking, wall).",
+          "w": 1.38,
+          "d": 0.405,
+          "h": 1.64,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.64,
+          "tris": 1976,
+          "bounds": [
+            -0.69,
+            0,
+            -0.203,
+            0.69,
+            1.64,
+            0.203
+          ]
+        },
+        "wd_moon_cap_cave_cultivation_trough": {
+          "key": "wd_moon_cap_cave_cultivation_trough",
+          "name": "Rock-cut damp-earth cave moon-cap mushroom trough",
+          "culture": "warden",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "trade: fungiculture",
+          "blurb": "Rock-cut damp-earth cave moon-cap mushroom trough (warden, fungiculture, floor).",
+          "w": 1.46,
+          "d": 0.7,
+          "h": 0.729,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.729,
+          "tris": 1888,
+          "bounds": [
+            -0.73,
+            0,
+            -0.35,
+            0.73,
+            0.729,
+            0.35
+          ]
+        },
+        "wd_carved_cedar_sleeping_alcove_bed": {
+          "key": "wd_carved_cedar_sleeping_alcove_bed",
+          "name": "Cave-madder cedar and gavaksa-carved cliff alcove bed",
+          "culture": "warden",
+          "family": "bed",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Cave-madder cedar and gavaksa-carved cliff alcove bed (warden, wall).",
+          "w": 1.46,
+          "d": 2.08,
+          "h": 1.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.88,
+          "tris": 2204,
+          "bounds": [
+            -0.73,
+            0,
+            -1.04,
+            0.73,
+            1.88,
+            1.04
           ]
         },
         "xanadu_court_hammam_slab": {
@@ -68243,6 +69932,276 @@
             0.2
           ]
         },
+        "ext_vesper_cracked_bell_stand": {
+          "key": "ext_vesper_cracked_bell_stand",
+          "name": "Kintsugi-seamed Noh-porcelain and brass Vesper bell gantry",
+          "culture": "extraplanar",
+          "family": "monument",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "monument",
+          "blurb": "Kintsugi-seamed Noh-porcelain and brass Vesper bell gantry (extraplanar, floor).",
+          "w": 1.28,
+          "d": 0.76,
+          "h": 1.966,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.96,
+          "tris": 820,
+          "bounds": [
+            -0.64,
+            -0.006,
+            -0.38,
+            0.64,
+            1.96,
+            0.38
+          ]
+        },
+        "ext_house_looping_corridor_wardrobe": {
+          "key": "ext_house_looping_corridor_wardrobe",
+          "name": "Babel-House nested-corridor perspective threshold wardrobe",
+          "culture": "extraplanar",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Babel-House nested-corridor perspective threshold wardrobe (extraplanar, wall).",
+          "w": 1.32,
+          "d": 0.637,
+          "h": 2.12,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.12,
+          "tris": 360,
+          "bounds": [
+            -0.66,
+            0,
+            -0.318,
+            0.66,
+            2.12,
+            0.318
+          ]
+        },
+        "ext_starlight_mirror_vitrine": {
+          "key": "ext_starlight_mirror_vitrine",
+          "name": "Celestial-brass and obsidian starlight relic vitrine",
+          "culture": "extraplanar",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Celestial-brass and obsidian starlight relic vitrine (extraplanar, wall).",
+          "w": 1.26,
+          "d": 0.54,
+          "h": 2.04,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.04,
+          "tris": 872,
+          "bounds": [
+            -0.63,
+            0,
+            -0.27,
+            0.63,
+            2.04,
+            0.27
+          ]
+        },
+        "ext_noh_porcelain_mask_screen": {
+          "key": "ext_noh_porcelain_mask_screen",
+          "name": "Triptych Noh-porcelain and kintsugi-gold chorus mask screen",
+          "culture": "extraplanar",
+          "family": "screen",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "screen",
+          "blurb": "Triptych Noh-porcelain and kintsugi-gold chorus mask screen (extraplanar, floor).",
+          "w": 1.658,
+          "d": 0.466,
+          "h": 1.88,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.88,
+          "tris": 1144,
+          "bounds": [
+            -0.829,
+            0,
+            -0.233,
+            0.829,
+            1.88,
+            0.233
+          ]
+        },
+        "ext_ley_wafer_capacitor_rack": {
+          "key": "ext_ley_wafer_capacitor_rack",
+          "name": "Obsidian-chrome and celestial-brass LEY crystal wafer rack",
+          "culture": "extraplanar",
+          "family": "shelf",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "shelf",
+          "blurb": "Obsidian-chrome and celestial-brass LEY crystal wafer rack (extraplanar, wall).",
+          "w": 1.4,
+          "d": 0.47,
+          "h": 1.794,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.794,
+          "tris": 1244,
+          "bounds": [
+            -0.7,
+            0,
+            -0.235,
+            0.7,
+            1.794,
+            0.235
+          ]
+        },
+        "ext_obsidian_lacquer_altar_table": {
+          "key": "ext_obsidian_lacquer_altar_table",
+          "name": "Obsidian-chrome and kintsugi-gold astrolabe altar table",
+          "culture": "extraplanar",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Obsidian-chrome and kintsugi-gold astrolabe altar table (extraplanar, floor).",
+          "w": 1.84,
+          "d": 0.92,
+          "h": 0.839,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.839,
+          "tris": 318,
+          "bounds": [
+            -0.92,
+            0,
+            -0.46,
+            0.92,
+            0.839,
+            0.46
+          ]
+        },
+        "ext_stilled_hourglass_plinth": {
+          "key": "ext_stilled_hourglass_plinth",
+          "name": "Stilled-Ground frozen-stream alabaster and brass hourglass plinth",
+          "culture": "extraplanar",
+          "family": "monument",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "monument",
+          "blurb": "Stilled-Ground frozen-stream alabaster and brass hourglass plinth (extraplanar, floor).",
+          "w": 0.68,
+          "d": 0.68,
+          "h": 1.68,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.68,
+          "tris": 758,
+          "bounds": [
+            -0.34,
+            0,
+            -0.34,
+            0.34,
+            1.68,
+            0.34
+          ]
+        },
+        "ext_alabaster_lotus_pedestal": {
+          "key": "ext_alabaster_lotus_pedestal",
+          "name": "Fluted alabaster lotus and celestial-brass oculus pedestal",
+          "culture": "extraplanar",
+          "family": "statue",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "statue",
+          "blurb": "Fluted alabaster lotus and celestial-brass oculus pedestal (extraplanar, floor).",
+          "w": 0.68,
+          "d": 0.68,
+          "h": 1.538,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.538,
+          "tris": 892,
+          "bounds": [
+            -0.34,
+            0,
+            -0.34,
+            0.34,
+            1.538,
+            0.34
+          ]
+        },
+        "ext_chained_lantern_brazier": {
+          "key": "ext_chained_lantern_brazier",
+          "name": "Obsidian tripod and chained celestial-brass corona brazier",
+          "culture": "extraplanar",
+          "family": "brazier",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "brazier",
+          "blurb": "Obsidian tripod and chained celestial-brass corona brazier (extraplanar, floor).",
+          "w": 0.672,
+          "d": 0.722,
+          "h": 1.234,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.234,
+          "tris": 676,
+          "bounds": [
+            -0.336,
+            0,
+            -0.361,
+            0.336,
+            1.234,
+            0.361
+          ]
+        },
         "generic_barrel": {
           "key": "generic_barrel",
           "name": "Barrel",
@@ -72233,6 +74192,396 @@
             0.079
           ]
         },
+        "glazier_court_steward_seat": {
+          "key": "glazier_court_steward_seat",
+          "name": "Whitewashed & gilt loj steward seat",
+          "culture": "glazier",
+          "family": "chair",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "chair",
+          "blurb": "Whitewashed & gilt loj steward seat (glazier, floor).",
+          "w": 0.96,
+          "d": 0.79,
+          "h": 1.52,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.52,
+          "tris": 1380,
+          "bounds": [
+            -0.48,
+            0,
+            -0.395,
+            0.48,
+            1.52,
+            0.395
+          ]
+        },
+        "glazier_common_opal_pigment_quern": {
+          "key": "glazier_common_opal_pigment_quern",
+          "name": "Opaline wet-quern & celadon lotus-root larder",
+          "culture": "glazier",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Opaline wet-quern & celadon lotus-root larder (glazier, wall).",
+          "w": 1.24,
+          "d": 0.52,
+          "h": 1.52,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.52,
+          "tris": 1544,
+          "bounds": [
+            -0.62,
+            0,
+            -0.26,
+            0.62,
+            1.52,
+            0.26
+          ]
+        },
+        "glazier_court_iridescent_lotus_altar": {
+          "key": "glazier_court_iridescent_lotus_altar",
+          "name": "Iridescent crystal-opal & water-lotus altar",
+          "culture": "glazier",
+          "family": "altar",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "altar",
+          "blurb": "Iridescent crystal-opal & water-lotus altar (glazier, wall).",
+          "w": 1.38,
+          "d": 0.68,
+          "h": 1.28,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.28,
+          "tris": 910,
+          "bounds": [
+            -0.69,
+            0,
+            -0.34,
+            0.69,
+            1.28,
+            0.34
+          ]
+        },
+        "glazier_common_mask_rack": {
+          "key": "glazier_common_mask_rack",
+          "name": "Silica-dust mask & adit-lamp rack",
+          "culture": "glazier",
+          "family": "rack",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "rack",
+          "blurb": "Silica-dust mask & adit-lamp rack (glazier, wall).",
+          "w": 1.14,
+          "d": 0.34,
+          "h": 1.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.7,
+          "tris": 1442,
+          "bounds": [
+            -0.57,
+            0,
+            -0.17,
+            0.57,
+            1.7,
+            0.17
+          ]
+        },
+        "glazier_court_seeing_mirror_stand": {
+          "key": "glazier_court_seeing_mirror_stand",
+          "name": "Oidong-backed silvered seeing-mirror desk",
+          "culture": "glazier",
+          "family": "desk",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "desk",
+          "blurb": "Oidong-backed silvered seeing-mirror desk (glazier, wall).",
+          "w": 1.14,
+          "d": 0.64,
+          "h": 1.305,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.305,
+          "tris": 756,
+          "bounds": [
+            -0.57,
+            0,
+            -0.32,
+            0.57,
+            1.305,
+            0.32
+          ]
+        },
+        "glazier_common_leaded_moonglass_screen": {
+          "key": "glazier_common_leaded_moonglass_screen",
+          "name": "Three-leaf leaded moonglass folding screen",
+          "culture": "glazier",
+          "family": "screen",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "screen",
+          "blurb": "Three-leaf leaded moonglass folding screen (glazier, floor).",
+          "w": 1.638,
+          "d": 0.206,
+          "h": 1.66,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.66,
+          "tris": 432,
+          "bounds": [
+            -0.819,
+            0,
+            -0.103,
+            0.819,
+            1.66,
+            0.103
+          ]
+        },
+        "glazier_common_cullet_annealing_chest": {
+          "key": "glazier_common_cullet_annealing_chest",
+          "name": "Lime-insulated Line-plate & gilt coffer",
+          "culture": "glazier",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Lime-insulated Line-plate & gilt coffer (glazier, wall).",
+          "w": 1.24,
+          "d": 0.624,
+          "h": 0.7,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.7,
+          "tris": 500,
+          "bounds": [
+            -0.62,
+            0,
+            -0.312,
+            0.62,
+            0.7,
+            0.312
+          ]
+        },
+        "glazier_common_timetable": {
+          "key": "glazier_common_timetable",
+          "name": "Gilded Timetable of the Train That Never Comes",
+          "culture": "glazier",
+          "family": "art",
+          "anchor": "wall",
+          "mountY": 1.1,
+          "role": "art",
+          "blurb": "Gilded Timetable of the Train That Never Comes (glazier, wall).",
+          "w": 1.52,
+          "d": 0.2,
+          "h": 1.1,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.1,
+          "tris": 250,
+          "bounds": [
+            -0.76,
+            0,
+            -0.055,
+            0.76,
+            1.1,
+            0.055
+          ]
+        },
+        "glazier_common_tea_urn": {
+          "key": "glazier_common_tea_urn",
+          "name": "Brass charcoal-brazier samovar tea urn",
+          "culture": "glazier",
+          "family": "stove",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "stove",
+          "blurb": "Brass charcoal-brazier samovar tea urn (glazier, floor).",
+          "w": 0.54,
+          "d": 0.54,
+          "h": 0.82,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.82,
+          "tris": 892,
+          "bounds": [
+            -0.27,
+            0,
+            -0.27,
+            0.27,
+            0.82,
+            0.27
+          ]
+        },
+        "glazier_common_tea_board": {
+          "key": "glazier_common_tea_board",
+          "name": "Low cholet tea board with celadon",
+          "culture": "glazier",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Low cholet tea board with celadon (glazier, floor).",
+          "w": 1.18,
+          "d": 0.6,
+          "h": 0.374,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.374,
+          "tris": 1716,
+          "bounds": [
+            -0.59,
+            0,
+            -0.3,
+            0.59,
+            0.374,
+            0.3
+          ]
+        },
+        "glazier_court_register_plaque": {
+          "key": "glazier_court_register_plaque",
+          "name": "Order-blue enamel Register of the Veins plaque",
+          "culture": "glazier",
+          "family": "art",
+          "anchor": "wall",
+          "mountY": 1.18,
+          "role": "art",
+          "blurb": "Order-blue enamel Register of the Veins plaque (glazier, wall).",
+          "w": 0.58,
+          "d": 0.2,
+          "h": 0.84,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.84,
+          "tris": 334,
+          "bounds": [
+            -0.29,
+            0,
+            -0.029,
+            0.29,
+            0.84,
+            0.029
+          ]
+        },
+        "glazier_common_brass_lantern": {
+          "key": "glazier_common_brass_lantern",
+          "name": "Pierced brass & moonglass hanging lantern",
+          "culture": "glazier",
+          "family": "lamp",
+          "anchor": "ceiling",
+          "mountY": 3.05,
+          "role": "lamp",
+          "blurb": "Pierced brass & moonglass hanging lantern (glazier, ceiling).",
+          "w": 0.28,
+          "d": 0.273,
+          "h": 0.6,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.6,
+          "tris": 454,
+          "bounds": [
+            -0.14,
+            0,
+            -0.136,
+            0.14,
+            0.6,
+            0.136
+          ]
+        },
+        "glazier_poor_moonglass_lantern": {
+          "key": "glazier_poor_moonglass_lantern",
+          "name": "Potch moonglass wax lantern",
+          "culture": "glazier",
+          "family": "lamp",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "lamp",
+          "blurb": "Potch moonglass wax lantern (glazier, floor).",
+          "w": 0.224,
+          "d": 0.224,
+          "h": 0.442,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.442,
+          "tris": 292,
+          "bounds": [
+            -0.112,
+            0,
+            -0.112,
+            0.112,
+            0.442,
+            0.112
+          ]
+        },
         "hayrant_plaid_loom": {
           "key": "hayrant_plaid_loom",
           "name": "Cave-Madder Highland Plaid Loom",
@@ -73343,6 +75692,36 @@
             0.308
           ]
         },
+        "hykkousoi_fish_rack": {
+          "key": "hykkousoi_fish_rack",
+          "name": "Fish rack",
+          "culture": "hykkousoi",
+          "family": "rack",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "rack",
+          "blurb": "Fish rack (hykkousoi, floor).",
+          "w": 1.554,
+          "d": 0.415,
+          "h": 2.036,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.036,
+          "tris": 5896,
+          "bounds": [
+            -0.777,
+            0,
+            -0.208,
+            0.777,
+            2.036,
+            0.208
+          ]
+        },
         "hykkousoi_shell_cradle_bed": {
           "key": "hykkousoi_shell_cradle_bed",
           "name": "Shell cradle bed",
@@ -73371,6 +75750,36 @@
             0.979,
             0.88,
             0.489
+          ]
+        },
+        "hykkousoi_gill_safe_klinai_couch": {
+          "key": "hykkousoi_gill_safe_klinai_couch",
+          "name": "Gill-safe klinai couch",
+          "culture": "hykkousoi",
+          "family": "bed",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bed",
+          "blurb": "Gill-safe klinai couch (hykkousoi, floor).",
+          "w": 2.016,
+          "d": 0.954,
+          "h": 0.87,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.87,
+          "tris": 6016,
+          "bounds": [
+            -1.008,
+            0,
+            -0.477,
+            1.008,
+            0.87,
+            0.477
           ]
         },
         "hykkousoi_net_rack": {
@@ -73403,6 +75812,96 @@
             0.13
           ]
         },
+        "hykkousoi_trireme_oar_rack": {
+          "key": "hykkousoi_trireme_oar_rack",
+          "name": "Nephtos trireme oar rack",
+          "culture": "hykkousoi",
+          "family": "rack",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "rack",
+          "blurb": "Nephtos trireme oar rack (hykkousoi, wall).",
+          "w": 1.64,
+          "d": 0.45,
+          "h": 2,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2,
+          "tris": 1156,
+          "bounds": [
+            -0.82,
+            0,
+            -0.225,
+            0.82,
+            2,
+            0.225
+          ]
+        },
+        "hykkousoi_genelab_vial_vitrine": {
+          "key": "hykkousoi_genelab_vial_vitrine",
+          "name": "Drowned-genelab culture-vial vitrine",
+          "culture": "hykkousoi",
+          "family": "shelf",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "shelf",
+          "blurb": "Drowned-genelab culture-vial vitrine (hykkousoi, wall).",
+          "w": 1.44,
+          "d": 0.52,
+          "h": 1.965,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.965,
+          "tris": 2260,
+          "bounds": [
+            -0.72,
+            0,
+            -0.26,
+            0.72,
+            1.965,
+            0.26
+          ]
+        },
+        "hykkousoi_court_nacre_throne": {
+          "key": "hykkousoi_court_nacre_throne",
+          "name": "Archon court nacre throne",
+          "culture": "hykkousoi",
+          "family": "chair",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "chair",
+          "blurb": "Archon court nacre throne (hykkousoi, floor).",
+          "w": 1.02,
+          "d": 0.88,
+          "h": 1.555,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.555,
+          "tris": 5886,
+          "bounds": [
+            -0.51,
+            0,
+            -0.44,
+            0.51,
+            1.555,
+            0.44
+          ]
+        },
         "hykkousoi_common_armour_stand": {
           "key": "hykkousoi_common_armour_stand",
           "name": "Hykkousoi armour on a stand",
@@ -73431,6 +75930,36 @@
             0.3,
             1.84,
             0.23
+          ]
+        },
+        "hykkousoi_meander_mosaic_screen": {
+          "key": "hykkousoi_meander_mosaic_screen",
+          "name": "Wave-meander and nacre mosaic screen",
+          "culture": "hykkousoi",
+          "family": "screen",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "screen",
+          "blurb": "Wave-meander and nacre mosaic screen (hykkousoi, floor).",
+          "w": 1.594,
+          "d": 0.299,
+          "h": 1.8,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.8,
+          "tris": 1848,
+          "bounds": [
+            -0.797,
+            0,
+            -0.15,
+            0.797,
+            1.8,
+            0.15
           ]
         },
         "hykkousoi_pearl_table": {
@@ -73463,6 +75992,66 @@
             0.435
           ]
         },
+        "hykkousoi_nautilus_chandelier": {
+          "key": "hykkousoi_nautilus_chandelier",
+          "name": "Nautilus bioluminescent chandelier",
+          "culture": "hykkousoi",
+          "family": "lamp",
+          "anchor": "ceiling",
+          "mountY": 3.05,
+          "role": "lamp",
+          "blurb": "Nautilus bioluminescent chandelier (hykkousoi, ceiling).",
+          "w": 1.111,
+          "d": 0.922,
+          "h": 0.86,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.86,
+          "tris": 4036,
+          "bounds": [
+            -0.556,
+            0,
+            -0.461,
+            0.556,
+            0.86,
+            0.461
+          ]
+        },
+        "hykkousoi_olive_amphora_stand": {
+          "key": "hykkousoi_olive_amphora_stand",
+          "name": "Olive-wood sea-wine amphora stand",
+          "culture": "hykkousoi",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Olive-wood sea-wine amphora stand (hykkousoi, floor).",
+          "w": 1.084,
+          "d": 0.524,
+          "h": 1.035,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.035,
+          "tris": 2588,
+          "bounds": [
+            -0.542,
+            0,
+            -0.262,
+            0.542,
+            1.035,
+            0.262
+          ]
+        },
         "hykkousoi_oyster_larder": {
           "key": "hykkousoi_oyster_larder",
           "name": "Oyster larder",
@@ -73491,6 +76080,36 @@
             0.36,
             1.088,
             0.364
+          ]
+        },
+        "hykkousoi_bronze_tripod_brazier": {
+          "key": "hykkousoi_bronze_tripod_brazier",
+          "name": "Amphitriton bronze tripod brazier",
+          "culture": "hykkousoi",
+          "family": "brazier",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "brazier",
+          "blurb": "Amphitriton bronze tripod brazier (hykkousoi, floor).",
+          "w": 0.832,
+          "d": 0.832,
+          "h": 0.868,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.868,
+          "tris": 1584,
+          "bounds": [
+            -0.416,
+            0,
+            -0.416,
+            0.416,
+            0.868,
+            0.416
           ]
         },
         "hykkousoi_tide_niche": {
@@ -73551,6 +76170,36 @@
             0.582,
             0.69,
             0.343
+          ]
+        },
+        "hykkousoi_abalone_wash_stand": {
+          "key": "hykkousoi_abalone_wash_stand",
+          "name": "Abalone tripod wash stand",
+          "culture": "hykkousoi",
+          "family": "vessel",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "vessel",
+          "blurb": "Abalone tripod wash stand (hykkousoi, floor).",
+          "w": 0.724,
+          "d": 0.724,
+          "h": 0.912,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.912,
+          "tris": 2888,
+          "bounds": [
+            -0.362,
+            0,
+            -0.362,
+            0.362,
+            0.912,
+            0.362
           ]
         },
         "hykkousoi_hearth_basin": {
@@ -79313,6 +81962,216 @@
             0.205
           ]
         },
+        "krg_feast_spit_cauldron": {
+          "key": "krg_feast_spit_cauldron",
+          "name": "Chaos-basalt firepit and salvaged bulkhead feast cauldron",
+          "culture": "kraghoul",
+          "family": "stove",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "stove",
+          "blurb": "Chaos-basalt firepit and salvaged bulkhead feast cauldron (kraghoul, floor).",
+          "w": 1.28,
+          "d": 1.105,
+          "h": 1.351,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.351,
+          "tris": 2410,
+          "bounds": [
+            -0.64,
+            0,
+            -0.552,
+            0.64,
+            1.351,
+            0.552
+          ]
+        },
+        "krg_carapace_and_scrap_weapon_rack": {
+          "key": "krg_carapace_and_scrap_weapon_rack",
+          "name": "Glyptodont-carapace pavise and obsidian macana weapon rack",
+          "culture": "kraghoul",
+          "family": "rack",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "rack",
+          "blurb": "Glyptodont-carapace pavise and obsidian macana weapon rack (kraghoul, wall).",
+          "w": 1.48,
+          "d": 0.425,
+          "h": 1.72,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.72,
+          "tris": 756,
+          "bounds": [
+            -0.74,
+            0,
+            -0.213,
+            0.74,
+            1.72,
+            0.213
+          ]
+        },
+        "krg_sunstep_barley_granary_bin": {
+          "key": "krg_sunstep_barley_granary_bin",
+          "name": "Adobe and carapace-lidded Sunstep barley granary bin",
+          "culture": "kraghoul",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Adobe and carapace-lidded Sunstep barley granary bin (kraghoul, wall).",
+          "w": 1.36,
+          "d": 0.72,
+          "h": 1.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.06,
+          "tris": 438,
+          "bounds": [
+            -0.68,
+            0,
+            -0.36,
+            0.68,
+            1.06,
+            0.36
+          ]
+        },
+        "krg_sloth_tallow_scrap_cresset": {
+          "key": "krg_sloth_tallow_scrap_cresset",
+          "name": "Salvaged tripod and glyptodont-cup sloth-tallow cresset",
+          "culture": "kraghoul",
+          "family": "lamp",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "lamp",
+          "blurb": "Salvaged tripod and glyptodont-cup sloth-tallow cresset (kraghoul, floor).",
+          "w": 0.467,
+          "d": 0.473,
+          "h": 1.619,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.619,
+          "tris": 350,
+          "bounds": [
+            -0.233,
+            0,
+            -0.237,
+            0.233,
+            1.619,
+            0.237
+          ]
+        },
+        "krg_notch_watch_brazier": {
+          "key": "krg_notch_watch_brazier",
+          "name": "Perforated salvage-drum and mammoth-tusk saddle watch brazier",
+          "culture": "kraghoul",
+          "family": "brazier",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "brazier",
+          "blurb": "Perforated salvage-drum and mammoth-tusk saddle watch brazier (kraghoul, floor).",
+          "w": 0.736,
+          "d": 0.72,
+          "h": 1.053,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.053,
+          "tris": 480,
+          "bounds": [
+            -0.368,
+            0,
+            -0.36,
+            0.368,
+            1.053,
+            0.36
+          ]
+        },
+        "krg_salvage_plate_strongbox": {
+          "key": "krg_salvage_plate_strongbox",
+          "name": "Riveted Fellgang salvage-plate and rawhide strongbox",
+          "culture": "kraghoul",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Riveted Fellgang salvage-plate and rawhide strongbox (kraghoul, floor).",
+          "w": 1.06,
+          "d": 0.637,
+          "h": 0.63,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.63,
+          "tris": 288,
+          "bounds": [
+            -0.53,
+            0,
+            -0.318,
+            0.53,
+            0.63,
+            0.318
+          ]
+        },
+        "krg_tapuat_shield_wall_hanging": {
+          "key": "krg_tapuat_shield_wall_hanging",
+          "name": "Tapuat-painted glyptodont carapace and crossed obsidian spears",
+          "culture": "kraghoul",
+          "family": "art",
+          "anchor": "wall",
+          "mountY": 1.139,
+          "role": "art",
+          "blurb": "Tapuat-painted glyptodont carapace and crossed obsidian spears (kraghoul, wall).",
+          "w": 0.984,
+          "d": 0.2,
+          "h": 0.922,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.922,
+          "tris": 310,
+          "bounds": [
+            -0.492,
+            0,
+            -0.086,
+            0.492,
+            0.922,
+            0.086
+          ]
+        },
         "kulanewa_court_uncrowned_bell_stand": {
           "key": "kulanewa_court_uncrowned_bell_stand",
           "name": "Ikki-Linna valge-vask Uncrowned Bell tri-borough covenant stand",
@@ -83031,6 +85890,336 @@
             0.45,
             1.85,
             0.252
+          ]
+        },
+        "marr_azulejo_hooded_fogao_stove": {
+          "key": "marr_azulejo_hooded_fogao_stove",
+          "name": "Azulejo-Hooded Colonial Fogao Stove",
+          "culture": "marr",
+          "family": "stove",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "stove",
+          "blurb": "Azulejo-Hooded Colonial Fogao Stove (marr, wall).",
+          "w": 1.6,
+          "d": 0.84,
+          "h": 1.78,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.78,
+          "tris": 1402,
+          "bounds": [
+            -0.8,
+            0,
+            -0.42,
+            0.8,
+            1.78,
+            0.42
+          ]
+        },
+        "marr_sea_cathedral_azulejo_fountain_shrine": {
+          "key": "marr_sea_cathedral_azulejo_fountain_shrine",
+          "name": "Katedral del Mar Azulejo Fountain-Shrine",
+          "culture": "marr",
+          "family": "shrine",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "shrine",
+          "blurb": "Katedral del Mar Azulejo Fountain-Shrine (marr, wall).",
+          "w": 1.32,
+          "d": 0.652,
+          "h": 1.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.92,
+          "tris": 618,
+          "bounds": [
+            -0.66,
+            0,
+            -0.326,
+            0.66,
+            1.92,
+            0.326
+          ]
+        },
+        "marr_colonial_refectory_table": {
+          "key": "marr_colonial_refectory_table",
+          "name": "Spanish Colonial Azulejo-Inlaid Refectory Table",
+          "culture": "marr",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Spanish Colonial Azulejo-Inlaid Refectory Table (marr, floor).",
+          "w": 2.04,
+          "d": 0.96,
+          "h": 1.062,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.062,
+          "tris": 1098,
+          "bounds": [
+            -1.02,
+            0,
+            -0.48,
+            1.02,
+            1.062,
+            0.48
+          ]
+        },
+        "marr_bruges_gable_archive_shelf": {
+          "key": "marr_bruges_gable_archive_shelf",
+          "name": "Bruges-Gable Hydrographic Archive Bookcase",
+          "culture": "marr",
+          "family": "shelf",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "shelf",
+          "blurb": "Bruges-Gable Hydrographic Archive Bookcase (marr, wall).",
+          "w": 1.36,
+          "d": 0.44,
+          "h": 2.06,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.06,
+          "tris": 1768,
+          "bounds": [
+            -0.68,
+            0,
+            -0.22,
+            0.68,
+            2.06,
+            0.22
+          ]
+        },
+        "marr_courtyard_azulejo_divan": {
+          "key": "marr_courtyard_azulejo_divan",
+          "name": "Azulejo-Plinth Courtyard Salon Divan",
+          "culture": "marr",
+          "family": "seating",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "seating",
+          "blurb": "Azulejo-Plinth Courtyard Salon Divan (marr, wall).",
+          "w": 2.08,
+          "d": 0.762,
+          "h": 0.82,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.82,
+          "tris": 3802,
+          "bounds": [
+            -1.04,
+            0,
+            -0.381,
+            1.04,
+            0.82,
+            0.381
+          ]
+        },
+        "marr_wrought_iron_lacework_screen": {
+          "key": "marr_wrought_iron_lacework_screen",
+          "name": "Wrought-Iron Lacework and Azulejo Reja Screen",
+          "culture": "marr",
+          "family": "screen",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "screen",
+          "blurb": "Wrought-Iron Lacework and Azulejo Reja Screen (marr, floor).",
+          "w": 1.498,
+          "d": 0.2,
+          "h": 1.74,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.74,
+          "tris": 612,
+          "bounds": [
+            -0.749,
+            0,
+            -0.085,
+            0.749,
+            1.74,
+            0.085
+          ]
+        },
+        "marr_verdigris_farol_pedestal_lamp": {
+          "key": "marr_verdigris_farol_pedestal_lamp",
+          "name": "Verdigris-Copper and Wrought-Iron Farol Pedestal Lamp",
+          "culture": "marr",
+          "family": "lamp",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "lamp",
+          "blurb": "Verdigris-Copper and Wrought-Iron Farol Pedestal Lamp (marr, floor).",
+          "w": 0.439,
+          "d": 0.444,
+          "h": 1.826,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.826,
+          "tris": 402,
+          "bounds": [
+            -0.219,
+            0,
+            -0.222,
+            0.219,
+            1.826,
+            0.222
+          ]
+        },
+        "marr_iron_scroll_gallery_bench": {
+          "key": "marr_iron_scroll_gallery_bench",
+          "name": "Wrought-Iron Scrollwork Gallery Settee Bench",
+          "culture": "marr",
+          "family": "bench",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bench",
+          "blurb": "Wrought-Iron Scrollwork Gallery Settee Bench (marr, floor).",
+          "w": 1.544,
+          "d": 0.539,
+          "h": 0.881,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.881,
+          "tris": 1128,
+          "bounds": [
+            -0.774,
+            0,
+            -0.27,
+            0.77,
+            0.881,
+            0.27
+          ]
+        },
+        "marr_cedar_ironwork_armoire_chest": {
+          "key": "marr_cedar_ironwork_armoire_chest",
+          "name": "Spanish Cedar and Wrought-Iron Strapwork Sea-Chest",
+          "culture": "marr",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Spanish Cedar and Wrought-Iron Strapwork Sea-Chest (marr, wall).",
+          "w": 1.22,
+          "d": 0.587,
+          "h": 0.72,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.72,
+          "tris": 788,
+          "bounds": [
+            -0.61,
+            0,
+            -0.294,
+            0.61,
+            0.72,
+            0.294
+          ]
+        },
+        "marr_tooled_leather_sillon_chair": {
+          "key": "marr_tooled_leather_sillon_chair",
+          "name": "Brass-Studded Leather Sillon Fraileno Chair",
+          "culture": "marr",
+          "family": "chair",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "chair",
+          "blurb": "Brass-Studded Leather Sillon Fraileno Chair (marr, floor).",
+          "w": 0.59,
+          "d": 0.522,
+          "h": 0.992,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.992,
+          "tris": 1900,
+          "bounds": [
+            -0.295,
+            0,
+            -0.261,
+            0.295,
+            0.992,
+            0.261
+          ]
+        },
+        "marr_verdigris_patio_brazier": {
+          "key": "marr_verdigris_patio_brazier",
+          "name": "Verdigris-Copper and Wrought-Iron Patio Brasero",
+          "culture": "marr",
+          "family": "brazier",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "brazier",
+          "blurb": "Verdigris-Copper and Wrought-Iron Patio Brasero (marr, floor).",
+          "w": 0.768,
+          "d": 0.76,
+          "h": 0.643,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.643,
+          "tris": 1232,
+          "bounds": [
+            -0.384,
+            0,
+            -0.38,
+            0.384,
+            0.643,
+            0.38
           ]
         },
         "molu_tuber_seep_planter": {
@@ -120261,6 +123450,606 @@
             0.162,
             0.174,
             0.167
+          ]
+        },
+        "vrv_giant_feast_trestle_table": {
+          "key": "vrv_giant_feast_trestle_table",
+          "name": "Greenstep communal feast trestle table",
+          "culture": "vrivolci",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Greenstep communal feast trestle table (vrivolci, floor).",
+          "w": 3.4,
+          "d": 1.24,
+          "h": 0.992,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.992,
+          "tris": 1992,
+          "bounds": [
+            -1.7,
+            0,
+            -0.62,
+            1.7,
+            0.992,
+            0.62
+          ]
+        },
+        "vrv_stepmoot_equal_voice_bench": {
+          "key": "vrv_stepmoot_equal_voice_bench",
+          "name": "Stepmoot dual-scale equal-voice bench",
+          "culture": "vrivolci",
+          "family": "bench",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bench",
+          "blurb": "Stepmoot dual-scale equal-voice bench (vrivolci, floor).",
+          "w": 2.74,
+          "d": 1.02,
+          "h": 1.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.92,
+          "tris": 3664,
+          "bounds": [
+            -1.37,
+            0,
+            -0.51,
+            1.37,
+            1.92,
+            0.51
+          ]
+        },
+        "vrv_four_arm_weapon_stand": {
+          "key": "vrv_four_arm_weapon_stand",
+          "name": "Four-arm Giant billhook & grapnel stand",
+          "culture": "vrivolci",
+          "family": "rack",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "rack",
+          "blurb": "Four-arm Giant billhook & grapnel stand (vrivolci, wall).",
+          "w": 1.72,
+          "d": 0.56,
+          "h": 2.296,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.296,
+          "tris": 680,
+          "bounds": [
+            -0.86,
+            0,
+            -0.28,
+            0.86,
+            2.296,
+            0.28
+          ]
+        },
+        "vrv_lava_tube_mushroom_shelf": {
+          "key": "vrv_lava_tube_mushroom_shelf",
+          "name": "Lava-tube mushroom & salt-crock larder",
+          "culture": "vrivolci",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Lava-tube mushroom & salt-crock larder (vrivolci, wall).",
+          "w": 1.54,
+          "d": 0.525,
+          "h": 1.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.9,
+          "tris": 4292,
+          "bounds": [
+            -0.77,
+            0,
+            -0.262,
+            0.77,
+            1.9,
+            0.262
+          ]
+        },
+        "vrv_cork_oak_cask_cradle": {
+          "key": "vrv_cork_oak_cask_cradle",
+          "name": "Cork-oak twin provision cask cradle",
+          "culture": "vrivolci",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Cork-oak twin provision cask cradle (vrivolci, floor).",
+          "w": 1.44,
+          "d": 1.3,
+          "h": 0.965,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.965,
+          "tris": 1596,
+          "bounds": [
+            -0.72,
+            0,
+            -0.65,
+            0.72,
+            0.965,
+            0.65
+          ]
+        },
+        "vrv_rille_glow_fungus_cresset": {
+          "key": "vrv_rille_glow_fungus_cresset",
+          "name": "Rille Clodosriba glow-fungus cresset",
+          "culture": "vrivolci",
+          "family": "lamp",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "lamp",
+          "blurb": "Rille Clodosriba glow-fungus cresset (vrivolci, floor).",
+          "w": 0.546,
+          "d": 0.553,
+          "h": 1.802,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.802,
+          "tris": 944,
+          "bounds": [
+            -0.273,
+            0,
+            -0.277,
+            0.273,
+            1.802,
+            0.277
+          ]
+        },
+        "vrv_ironbound_freedman_chest": {
+          "key": "vrv_ironbound_freedman_chest",
+          "name": "Iron-bound freedman charter chest",
+          "culture": "vrivolci",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Iron-bound freedman charter chest (vrivolci, wall).",
+          "w": 1.46,
+          "d": 0.734,
+          "h": 0.837,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.837,
+          "tris": 1352,
+          "bounds": [
+            -0.73,
+            0,
+            -0.367,
+            0.73,
+            0.837,
+            0.367
+          ]
+        },
+        "vrv_adopted_spiral_tapestry": {
+          "key": "vrv_adopted_spiral_tapestry",
+          "name": "Adopted-spiral & broken-chain lotus-silk tapestry",
+          "culture": "vrivolci",
+          "family": "banner",
+          "anchor": "wall",
+          "mountY": 1.186,
+          "role": "banner",
+          "blurb": "Adopted-spiral & broken-chain lotus-silk tapestry (vrivolci, wall).",
+          "w": 1.692,
+          "d": 0.2,
+          "h": 1.514,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.514,
+          "tris": 842,
+          "bounds": [
+            -0.846,
+            0,
+            -0.028,
+            0.846,
+            1.514,
+            0.028
+          ]
+        },
+        "vrv_rilleforge_shackle_trophy_rack": {
+          "key": "vrv_rilleforge_shackle_trophy_rack",
+          "name": "Rilleforge struck-shackle trophy rack",
+          "culture": "vrivolci",
+          "family": "art",
+          "anchor": "wall",
+          "mountY": 1.11,
+          "role": "art",
+          "blurb": "Rilleforge struck-shackle trophy rack (vrivolci, wall).",
+          "w": 1.66,
+          "d": 0.2,
+          "h": 0.98,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.98,
+          "tris": 2092,
+          "bounds": [
+            -0.83,
+            0,
+            -0.087,
+            0.83,
+            0.98,
+            0.087
+          ]
+        },
+        "wd_ladders_and_grapnel_rack": {
+          "key": "wd_ladders_and_grapnel_rack",
+          "name": "Jade-bamboo cliff-scaling ladders and bronze grapnel rack",
+          "culture": "warden",
+          "family": "ladder",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "ladder",
+          "blurb": "Jade-bamboo cliff-scaling ladders and bronze grapnel rack (warden, wall).",
+          "w": 1.242,
+          "d": 0.344,
+          "h": 2.144,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 2.144,
+          "tris": 696,
+          "bounds": [
+            -0.621,
+            0,
+            -0.172,
+            0.621,
+            2.144,
+            0.172
+          ]
+        },
+        "wd_bamboo_wind_screen": {
+          "key": "wd_bamboo_wind_screen",
+          "name": "Three-leaf jade-bamboo and tapuat-silk cliff draft screen",
+          "culture": "warden",
+          "family": "screen",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "screen",
+          "blurb": "Three-leaf jade-bamboo and tapuat-silk cliff draft screen (warden, floor).",
+          "w": 1.62,
+          "d": 0.32,
+          "h": 1.72,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.72,
+          "tris": 450,
+          "bounds": [
+            -0.81,
+            0,
+            -0.16,
+            0.81,
+            1.72,
+            0.16
+          ]
+        },
+        "wd_verdigris_kalasha_lamp_post": {
+          "key": "wd_verdigris_kalasha_lamp_post",
+          "name": "Octagonal ochre-roofed cedar and verdigris kalasha lamp post",
+          "culture": "warden",
+          "family": "lamp",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "lamp",
+          "blurb": "Octagonal ochre-roofed cedar and verdigris kalasha lamp post (warden, floor).",
+          "w": 0.58,
+          "d": 0.58,
+          "h": 1.92,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.92,
+          "tris": 516,
+          "bounds": [
+            -0.29,
+            0,
+            -0.29,
+            0.29,
+            1.92,
+            0.29
+          ]
+        },
+        "wd_fig_apricot_drying_tray": {
+          "key": "wd_fig_apricot_drying_tray",
+          "name": "Bench fig, apricot, and emmer sun-drying counter tray",
+          "culture": "warden",
+          "family": "counter",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "counter",
+          "blurb": "Bench fig, apricot, and emmer sun-drying counter tray (warden, floor).",
+          "w": 1.62,
+          "d": 0.74,
+          "h": 0.928,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.928,
+          "tris": 2124,
+          "bounds": [
+            -0.81,
+            0,
+            -0.37,
+            0.81,
+            0.928,
+            0.37
+          ]
+        },
+        "wd_spring_cistern_dipper_stand": {
+          "key": "wd_spring_cistern_dipper_stand",
+          "name": "Bedding-plane spring-seep cistern basin and bamboo dipper",
+          "culture": "warden",
+          "family": "vessel",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "vessel",
+          "blurb": "Bedding-plane spring-seep cistern basin and bamboo dipper (warden, wall).",
+          "w": 0.92,
+          "d": 0.62,
+          "h": 1.34,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.34,
+          "tris": 240,
+          "bounds": [
+            -0.46,
+            0,
+            -0.31,
+            0.46,
+            1.34,
+            0.31
+          ]
+        },
+        "wd_olive_oil_amphora_rack": {
+          "key": "wd_olive_oil_amphora_rack",
+          "name": "Bench whorl-olive oil and cliff-honey amphora cradle",
+          "culture": "warden",
+          "family": "storage",
+          "anchor": "wall",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Bench whorl-olive oil and cliff-honey amphora cradle (warden, wall).",
+          "w": 1.3,
+          "d": 0.49,
+          "h": 1.14,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 1.14,
+          "tris": 1724,
+          "bounds": [
+            -0.65,
+            0,
+            -0.245,
+            0.65,
+            1.14,
+            0.245
+          ]
+        },
+        "wd_mist_tea_low_table": {
+          "key": "wd_mist_tea_low_table",
+          "name": "Octagonal madder-cedar mist-tea table and bamboo whisk set",
+          "culture": "warden",
+          "family": "table",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "table",
+          "blurb": "Octagonal madder-cedar mist-tea table and bamboo whisk set (warden, floor).",
+          "w": 1.04,
+          "d": 1.04,
+          "h": 0.572,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.572,
+          "tris": 1024,
+          "bounds": [
+            -0.52,
+            0,
+            -0.52,
+            0.52,
+            0.572,
+            0.52
+          ]
+        },
+        "wd_willow_hoist_pannier_chest": {
+          "key": "wd_willow_hoist_pannier_chest",
+          "name": "Peeled-willow and madder-cedar cliff-hoist pannier chest",
+          "culture": "warden",
+          "family": "storage",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "storage",
+          "blurb": "Peeled-willow and madder-cedar cliff-hoist pannier chest (warden, floor).",
+          "w": 1.166,
+          "d": 0.625,
+          "h": 0.66,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.66,
+          "tris": 400,
+          "bounds": [
+            -0.583,
+            0,
+            -0.312,
+            0.583,
+            0.66,
+            0.313
+          ]
+        },
+        "wd_octagon_council_bench": {
+          "key": "wd_octagon_council_bench",
+          "name": "Cave-madder cedar octagonal-faceted council bench",
+          "culture": "warden",
+          "family": "bench",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "bench",
+          "blurb": "Cave-madder cedar octagonal-faceted council bench (warden, floor).",
+          "w": 1.52,
+          "d": 0.52,
+          "h": 0.52,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.52,
+          "tris": 1716,
+          "bounds": [
+            -0.76,
+            0,
+            -0.26,
+            0.76,
+            0.52,
+            0.26
+          ]
+        },
+        "wd_ochre_glazed_brazier": {
+          "key": "wd_ochre_glazed_brazier",
+          "name": "Octagonal iron-ochre wood-ash glazed drum brazier",
+          "culture": "warden",
+          "family": "brazier",
+          "anchor": "floor",
+          "mountY": 0,
+          "role": "brazier",
+          "blurb": "Octagonal iron-ochre wood-ash glazed drum brazier (warden, floor).",
+          "w": 0.74,
+          "d": 0.74,
+          "h": 0.64,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.64,
+          "tris": 668,
+          "bounds": [
+            -0.37,
+            0,
+            -0.37,
+            0.37,
+            0.64,
+            0.37
+          ]
+        },
+        "wd_kiva_civic_hero_memorial_plaque": {
+          "key": "wd_kiva_civic_hero_memorial_plaque",
+          "name": "Hall-of-Heroes circular kiva civic memorial plaque",
+          "culture": "warden",
+          "family": "art",
+          "anchor": "wall",
+          "mountY": 1.15,
+          "role": "art",
+          "blurb": "Hall-of-Heroes circular kiva civic memorial plaque (warden, wall).",
+          "w": 0.9,
+          "d": 0.2,
+          "h": 0.9,
+          "draft": 0,
+          "deckY": 0,
+          "variants": 1,
+          "variantNames": [
+            "Standard"
+          ],
+          "waterline": false,
+          "airH": 0.9,
+          "tris": 278,
+          "bounds": [
+            -0.45,
+            0,
+            -0.065,
+            0.45,
+            0.9,
+            0.065
           ]
         },
         "xanadu_court_empty_seat": {

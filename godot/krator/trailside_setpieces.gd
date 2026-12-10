@@ -1,5 +1,5 @@
 # KratorTrailsideSetpieces: Open-World Wayside Setpiece, Shrine, Cairn & Hazard Fixture Spawner (`res://krator/trailside_setpieces.gd`).
-# Indexes all 42 multi-root regional setpieces across:
+# Indexes all 231 multi-root regional setpieces across:
 #   - `res://data/xanadu/xanadu_oidong_trailside_kit.glb` (10 roots)
 #   - `res://data/frontier/frontier_trailside_setpieces.glb` (20 roots)
 #   - `res://data/rift/rift_dalab_trailside_kit.glb` (6 roots)
@@ -32,6 +32,10 @@ const KIT_GLBS := [
 	"res://data/props/world/ruins_delve_setpieces_kit.glb",
 	"res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb",
 	"res://data/props/world/war_camps_fortification_kit.glb",
+	"res://data/props/world/iziz_vassals_trailside_kit.glb",
+	"res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+	"res://data/props/world/giants_glaziers_trailside_kit.glb",
+	"res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
 ]
 
 # Complete 42-root specification table (30 Xanadu/Oidong/Frontier + 12 Rift/Dalab/Fellgangs/Kimr)
@@ -1240,6 +1244,214 @@ const SETPIECE_SPECS: Dictionary = {
 		"title": "Timber-Framed Counterweight Trebuchet & Ballast Box",
 		"lore": "Twin braced oak A-frames carry a stone-ballasted caisson and long tapered throwing spar capable of lobbing masonry shot over curtain walls.",
 	},
+	# --- Wave #3: Iziz & Vassals (6) ---
+	"Iziz_ImperialSunOrbMilestone": {
+		"glb": "res://data/props/world/iziz_vassals_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.00, 0.70, 0.30), "prompt": "Read Sun-Orb Milestone",
+		"title": "Iziz Imperial Sun-Orb Milestone",
+		"lore": "An orange-rendered post crowned with the gilt sun-orb counts the stages to Iziz in Imperial notches; couriers touch it for luck.",
+	},
+	"Marr_CistalEstuaryGaritaBeacon": {
+		"glb": "res://data/props/world/iziz_vassals_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.00, 0.66, 0.26), "prompt": "Check Garita Beacon",
+		"title": "Cistal Estuary Garita Beacon",
+		"lore": "A corbelled sentry-box on the estuary wall keeps an oil lamp burning to guide lighters over the Cistal bar at night.",
+	},
+	"Pylon_MonolithSalvageTitheBoundary": {
+		"glb": "res://data/props/world/iziz_vassals_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Salvage Tithe Marker",
+		"title": "Monolith Salvage Tithe Boundary",
+		"lore": "White render over salvaged Ancient plate marks the line inside which every Monolith panel owes a tenth to Iziz.",
+	},
+	"Talia_SunAndGiantPassArchShrine": {
+		"glb": "res://data/props/world/iziz_vassals_trailside_kit.glb",
+		"align": "plumb", "prompt": "Pay Respects at Pass Arch",
+		"title": "Sun-and-Giant Pass Arch Shrine",
+		"lore": "A small arched shrine where caravans leaving Talia leave a coin for the sun and a loaf for the giants of the pass.",
+	},
+	"Dilihan_AidolRepublicContrabandPost": {
+		"glb": "res://data/props/world/iziz_vassals_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.95, 0.80, 0.30), "prompt": "Inspect Contraband Post",
+		"title": "Aidol Republic Contraband Post",
+		"lore": "A barred customs post where the Aidol Republic's inspectors seize poppy ampoules and unlicensed quiet-copy guns.",
+	},
+	"Shell_SteampitsSulfurPeonWarningPost": {
+		"glb": "res://data/props/world/iziz_vassals_trailside_kit.glb",
+		"align": "slope", "light": Color(1.00, 0.62, 0.18), "prompt": "Heed Sulfur Warning Post",
+		"title": "Steampits Sulfur Peon Warning Post",
+		"lore": "A yellow-banded post with a hanging gong warns convoy peons off the crust where the steampits can break through.",
+	},
+	# --- Wave #4: Hykkousoi & Scyvoi (7) ---
+	"Hykkousoi_RoadsideGillMistFountain": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.45, 0.90, 0.95), "prompt": "Breathe at Gill-Mist Fountain",
+		"title": "Roadside Gill-Mist Fountain",
+		"lore": "A bronze fountain throws a fine brine mist so gilled travellers can wet their gills on the dusty road between Ys and Kallipolis.",
+	},
+	"Trigon_KarstPoljeBoundaryHerm": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Polje Boundary Herm",
+		"title": "Trigon Karst Polje Boundary Herm",
+		"lore": "A pillar herm with a bearded head marks where one family's red-earth polje ends; moving it is a crime before the tide-court.",
+	},
+	"Pontus_SulfurStraitPharosCairn": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.00, 0.68, 0.24), "prompt": "Check Pharos Cairn",
+		"title": "Pontus Sulfur Strait Pharos Cairn",
+		"lore": "A drystone cairn with a lamp cage guides ships through the sulfur-stained Pontus strait away from the fumarole shoals.",
+	},
+	"Scyvoi_KopjeTamgaBoundaryBoulder": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "slope", "prompt": "Read Tamga Boulder",
+		"title": "Kopje Tamga Boundary Boulder",
+		"lore": "A granite boulder cut with clan tamgas marks the grazing a Scyvoi clan claims; the newest tamga is the one that counts.",
+	},
+	"Scyvoi_KilnFireBreakAndAshPost": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Fire-Break Post",
+		"title": "Kiln Fire-Break & Ash Post",
+		"lore": "A blackened post stands where the herders burn a fire-break round the kilns each dry season; ash marks show the last burn.",
+	},
+	"Scyvoi_FortEbonScrapTrophyCairn": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Scrap Trophy Cairn",
+		"title": "Fort Ebon Scrap Trophy Cairn",
+		"lore": "Rusted plate and gears from Fort Ebon's ruin are heaped into a trophy cairn, each piece taken by a rider in a dare.",
+	},
+	"Scyvoi_KraalSalamanderTetherAndSaltLick": {
+		"glb": "res://data/props/world/hykkousoi_scyvoi_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Salamander Tether",
+		"title": "Kraal Salamander Tether & Salt Lick",
+		"lore": "An iron-shod tether ring and a cracked salt lick where Scyvoi riders leave their fire salamanders to cool at noon.",
+	},
+	# --- Giants (Talovolci & Vrivolci) & Glaziers (9) ---
+	"Talovolci_OghamSpiralStandingStone": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Ogham Standing Stone",
+		"title": "Talovolci Ogham Spiral Standing Stone",
+		"lore": "A giant's standing stone notched with ogham strokes along its edge and cut with sunwise bronze spirals, a tartan sash tied round it.",
+	},
+	"Talovolci_ClivobredosCisternAndTollStair": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "prompt": "Drink at Cistern & Pay Toll",
+		"title": "Clivobredos Cistern & Toll Stair",
+		"lore": "A corbelled basalt cistern with a bronze boar spout beside giant-riser toll steps; the ogham tally post counts the toll.",
+	},
+	"Talovolci_GodthroneSacredBoundaryCairn": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "slope", "light": Color(1.00, 0.72, 0.36), "prompt": "Make Offering at Godthrone Cairn",
+		"title": "Godthrone Sacred Boundary Cairn",
+		"lore": "Quartz spires crown the cairn that marks the Godthrone's sacred ground; pilgrims leave amber in the offering bowl.",
+	},
+	"Vrivolci_FirstRiserBrokenFetterPillar": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Broken-Fetter Pillar",
+		"title": "First Riser Broken-Fetter Pillar",
+		"lore": "Basalt columns bound with Dalab slave chains struck open, crowned by parted manacles: where the first Free Giants rose.",
+	},
+	"Vrivolci_HollowWayRilleRefugeShelter": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.30, 0.95, 0.80), "prompt": "Rest in Rille Refuge",
+		"title": "Hollow Way Rille Refuge Shelter",
+		"lore": "A lava-tube shelter with a two-height bench so giants and their freed companions sit eye to eye; glow-mushrooms light it.",
+	},
+	"Vrivolci_ShumarBorderSaltpeterCache": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Saltpeter Cache",
+		"title": "Shumar Border Saltpeter Cache",
+		"lore": "Tin-hooped saltpeter casks and a grapnel rack under a tarred canopy, held against walker columns from the Shumar border.",
+	},
+	"Laitwal_StairFootFifthTreatyStele": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "prompt": "Read Fifth Treaty Stele",
+		"title": "Stair Foot Fifth Treaty Stele",
+		"lore": "A gilt cholet stele in a salvaged tunnel-ring arch records the treaty of the Fifth between the Glaziers and the Stair.",
+	},
+	"Laitwal_NeverComingTrainTimetableShrine": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.60, 0.85, 1.00), "prompt": "Light Lamp at Timetable Shrine",
+		"title": "Never-Coming Train Timetable Shrine",
+		"lore": "A whitewashed altar wall keeps the Ancients' train timetable; moonglass lamp-code roundels are lit for the train that never comes.",
+	},
+	"OpalValley_SinterTarnMusselAndLotusPier": {
+		"glb": "res://data/props/world/giants_glaziers_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.55, 0.90, 1.00), "prompt": "Inspect Mussel & Lotus Pier",
+		"title": "Opal Valley Sinter Tarn Pier",
+		"lore": "A birch pile pier over a sinter tarn hung with opal-mussel creels, opal water-lotus bowls and a moonglass beacon post.",
+	},
+	# --- South Rim (Warden & Kraghoul) & Extraplanar (12) ---
+	"Warden_BenchLipOctagonWayshrine": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "prompt": "Pay Respects at Octagon Wayshrine",
+		"title": "Bench Lip Octagon Wayshrine",
+		"lore": "An eight-sided ochre-roofed shrine on the bench lip where cliff porters set down their loads to pray before the climb.",
+	},
+	"Warden_LizardmanRaidHornLookout": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "light": Color(1.00, 0.58, 0.20), "prompt": "Watch from Raid-Horn Lookout",
+		"title": "Lizardman Raid-Horn Lookout",
+		"lore": "A stilted lookout with a signal horn and brazier watches the jungle below the rim for Lizardman raiding parties.",
+	},
+	"Warden_HallOfHeroesCivicBierCairn": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "prompt": "Honour Bier Cairn",
+		"title": "Hall of Heroes Civic Bier Cairn",
+		"lore": "A stone bier under a cairn where the Warden lay out their fallen for a night before the cliff burial.",
+	},
+	"Warden_SpireLedgeTungangBarterPost": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "prompt": "Trade at Barter Post",
+		"title": "Spire Ledge Tungang Barter Post",
+		"lore": "A roofed post on the spire ledge where Warden and Tungang traders swap mist-tea and saffron for tin and moonglass.",
+	},
+	"Kraghoul_ObsidianAndCarapaceSaddleBarricade": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "slope", "prompt": "Inspect Saddle Barricade",
+		"title": "Obsidian & Carapace Saddle Barricade",
+		"lore": "A barricade of obsidian-studded timber and great carapace plates blocks the saddle path into Kraghoul country.",
+	},
+	"Sunstep_MelinbruOrchardAndDroverTrough": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "prompt": "Water Beasts at Drover Trough",
+		"title": "Sunstep Melinbru Orchard & Drover Trough",
+		"lore": "A stone trough at the edge of the melon orchard where drovers water their beasts and buy a gourd of melinbru.",
+	},
+	"Anom_StandaloneFieldPortalDoor": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.40, 0.90, 1.00), "prompt": "Approach Field Portal Door",
+		"title": "Standalone Field Portal Door",
+		"lore": "A door frame standing alone in an open field; through it the grass is a different season.",
+	},
+	"Anom_StilledGroundFrozenCascadeShrine": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "slope", "light": Color(0.55, 0.85, 1.00), "prompt": "Inspect Frozen Cascade",
+		"title": "Stilled Ground Frozen Cascade Shrine",
+		"lore": "A cascade stopped mid-fall at the edge of the Stilled Ground; offerings left inside its spray never decay.",
+	},
+	"Anom_ThePressPancakedColumnAndPlumb": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "prompt": "Inspect Pancaked Column",
+		"title": "The Press Pancaked Column & Plumb",
+		"lore": "A column crushed flat into its own base beside a plumb line that hangs at an angle: a marker of the Press.",
+	},
+	"Anom_BrokenCountryEscherStairFragment": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "prompt": "Climb Escher Stair Fragment",
+		"title": "Broken Country Escher Stair Fragment",
+		"lore": "A stair fragment that climbs back to where it started; surveyors use it to show where the Broken Country begins.",
+	},
+	"Extraplanar_OphanimBrassEyedMonolith": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.95, 0.80, 0.40), "prompt": "Inspect Brass-Eyed Monolith",
+		"title": "Ophanim Brass-Eyed Monolith",
+		"lore": "A brass-banded monolith set with enamel eyes that seem to follow passers-by.",
+	},
+	"Ley_WaystoneCalibrationCairn": {
+		"glb": "res://data/props/world/south_rim_extraplanar_trailside_kit.glb",
+		"align": "plumb", "light": Color(0.45, 0.95, 0.85), "prompt": "Calibrate at Ley Waystone",
+		"title": "Ley Waystone Calibration Cairn",
+		"lore": "A cairn round a hollow waystone; a struck tuning fork held to it hums true only on a ley chord.",
+	},
 }
 
 static var _glb_root_cache: Dictionary = {}   # root_name -> Node3D prototype (with colliders converted)
@@ -1684,6 +1896,70 @@ static func resolve_wfix_root(fix: Dictionary, region_id: String = "") -> String
 		if kind == "tomb" or role == "tomb" or fid.contains("dolmen"):
 			return "Kautoa_SumbaMegalithicDolmenTomb"
 		return "Hikau_WhiteMoonMaraeAncestorPost"
+	if culture.contains("marr") or culture.contains("cistal") or culture.contains("xedaz") or reg.contains("marr") or reg.contains("cistal") or reg.contains("xedaz"):
+		return "Marr_CistalEstuaryGaritaBeacon"
+	if culture.contains("pylon") or culture.contains("monolith") or reg.contains("pylon") or reg.contains("monolith"):
+		return "Pylon_MonolithSalvageTitheBoundary"
+	if culture.contains("talia") or reg.contains("talia"):
+		return "Talia_SunAndGiantPassArchShrine"
+	if culture.contains("shell") or culture.contains("goto") or culture.contains("steampit") or reg.contains("shell") or reg.contains("goto") or reg.contains("steampit"):
+		return "Shell_SteampitsSulfurPeonWarningPost"
+	if culture.contains("izani") or culture == "iziz" or reg.contains("iziz"):
+		return "Iziz_ImperialSunOrbMilestone"
+	if culture.contains("scyvoi") or culture.contains("borunsa") or culture.contains("baelu") or culture.contains("kuren") or reg.contains("scyvoi") or reg.contains("borunsa") or reg.contains("baelu") or reg.contains("kuren"):
+		if kind == "cairn" or role == "trophy":
+			return "Scyvoi_FortEbonScrapTrophyCairn"
+		if role == "tether" or role == "kraal" or fid.contains("salamander"):
+			return "Scyvoi_KraalSalamanderTetherAndSaltLick"
+		if role == "firebreak" or fid.contains("kiln"):
+			return "Scyvoi_KilnFireBreakAndAshPost"
+		return "Scyvoi_KopjeTamgaBoundaryBoulder"
+	if culture.contains("trigon") or culture.contains("kallipolis") or reg.contains("trigon") or reg.contains("kallipolis"):
+		return "Trigon_KarstPoljeBoundaryHerm"
+	if culture.contains("pontus") or culture.contains("nephtos") or culture.contains("tethis") or reg.contains("pontus") or reg.contains("nephtos") or reg.contains("tethis"):
+		return "Pontus_SulfurStraitPharosCairn"
+	if culture.contains("talovolci") or culture.contains("godthrone") or culture.contains("clivobredos") or culture.contains("spirladunon") or reg.contains("talovolci") or reg.contains("godthrone") or reg.contains("clivobredos") or reg.contains("spirladunon"):
+		if kind == "shrine" or role == "shrine" or kind == "cairn":
+			return "Talovolci_GodthroneSacredBoundaryCairn"
+		if kind == "toll-gate" or role == "cistern" or kind == "waystation-oasis":
+			return "Talovolci_ClivobredosCisternAndTollStair"
+		return "Talovolci_OghamSpiralStandingStone"
+	if culture.contains("vrivolci") or culture.contains("free_giant") or culture.contains("free-giant") or culture.contains("rilleforge") or culture.contains("tallwalls") or reg.contains("vrivolci") or reg.contains("free_giant") or reg.contains("free-giant") or reg.contains("rilleforge") or reg.contains("tallwalls"):
+		if role == "cache" or role == "store" or fid.contains("saltpeter"):
+			return "Vrivolci_ShumarBorderSaltpeterCache"
+		if role == "shelter" or kind == "waystation-oasis" or fid.contains("refuge"):
+			return "Vrivolci_HollowWayRilleRefugeShelter"
+		return "Vrivolci_FirstRiserBrokenFetterPillar"
+	if culture.contains("laitwal") or culture.contains("lightwall") or culture.contains("glazier") or culture.contains("opal") or reg.contains("laitwal") or reg.contains("lightwall") or reg.contains("glazier") or reg.contains("opal"):
+		if role == "pier" or kind == "dock" or fid.contains("tarn"):
+			return "OpalValley_SinterTarnMusselAndLotusPier"
+		if kind == "shrine" or role == "shrine":
+			return "Laitwal_NeverComingTrainTimetableShrine"
+		return "Laitwal_StairFootFifthTreatyStele"
+	if culture.contains("warden") or culture.contains("south-rim") or culture.contains("south_rim") or culture.contains("draco") or reg.contains("warden") or reg.contains("south-rim") or reg.contains("south_rim") or reg.contains("draco"):
+		if role == "watch" or kind == "tower" or role == "beacon":
+			return "Warden_LizardmanRaidHornLookout"
+		if kind == "tomb" or role == "tomb" or kind == "cairn":
+			return "Warden_HallOfHeroesCivicBierCairn"
+		if role == "market" or role == "barter" or kind == "toll-gate":
+			return "Warden_SpireLedgeTungangBarterPost"
+		return "Warden_BenchLipOctagonWayshrine"
+	if culture.contains("kraghoul") or culture.contains("sunstep") or culture.contains("melinbru") or reg.contains("kraghoul") or reg.contains("sunstep") or reg.contains("melinbru"):
+		if kind == "waystation-oasis" or role == "trough" or role == "well":
+			return "Sunstep_MelinbruOrchardAndDroverTrough"
+		return "Kraghoul_ObsidianAndCarapaceSaddleBarricade"
+	if culture.contains("anomal") or culture.contains("extraplanar") or culture.contains("dorado") or culture.contains("babel") or culture.contains("stilled") or culture.contains("ley-line") or culture.contains("ley_line") or reg.contains("anomal") or reg.contains("extraplanar") or reg.contains("dorado") or reg.contains("babel") or reg.contains("stilled") or reg.contains("ley-line") or reg.contains("ley_line"):
+		if role == "portal" or fid.contains("portal") or fid.contains("door"):
+			return "Anom_StandaloneFieldPortalDoor"
+		if fid.contains("stilled") or fid.contains("cascade"):
+			return "Anom_StilledGroundFrozenCascadeShrine"
+		if fid.contains("press"):
+			return "Anom_ThePressPancakedColumnAndPlumb"
+		if fid.contains("stair") or fid.contains("broken"):
+			return "Anom_BrokenCountryEscherStairFragment"
+		if fid.contains("ley") or kind == "cairn":
+			return "Ley_WaystoneCalibrationCairn"
+		return "Extraplanar_OphanimBrassEyedMonolith"
 	if culture.contains("hookfleet") or culture.contains("hykkousoi") or reg.contains("hookfleet") or reg.contains("port-mira") or reg.contains("port_mira"):
 		if kind == "shrine" or role == "shrine" or culture.contains("hykkousoi"):
 			return "Hykkousoi_GrownNacreTideShrine"
@@ -1812,6 +2088,30 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 				"Longsong_QuietVaultStele",
 				"Laitwal_VeinRegisterAndMoonglassLamp",
 			]
+		elif rlow.contains("marr") or rlow.contains("cistal") or rlow.contains("xedaz"):
+			pool = ["Marr_CistalEstuaryGaritaBeacon", "Iziz_ImperialSunOrbMilestone"]
+		elif rlow.contains("pylon") or rlow.contains("monolith"):
+			pool = ["Pylon_MonolithSalvageTitheBoundary", "Iziz_ImperialSunOrbMilestone"]
+		elif rlow.contains("talia"):
+			pool = ["Talia_SunAndGiantPassArchShrine", "Iziz_ImperialSunOrbMilestone"]
+		elif rlow.contains("shell") or rlow.contains("goto") or rlow.contains("steampit"):
+			pool = ["Shell_SteampitsSulfurPeonWarningPost", "Iziz_ImperialSunOrbMilestone"]
+		elif rlow.contains("scyvoi") or rlow.contains("borunsa") or rlow.contains("baelu") or rlow.contains("kuren") or rlow.contains("ebon"):
+			pool = ["Scyvoi_KopjeTamgaBoundaryBoulder", "Scyvoi_KilnFireBreakAndAshPost", "Scyvoi_FortEbonScrapTrophyCairn", "Scyvoi_KraalSalamanderTetherAndSaltLick"]
+		elif rlow.contains("trigon") or rlow.contains("pontus") or rlow.contains("kallipolis") or rlow.contains("tethis") or rlow.contains("nephtos"):
+			pool = ["Trigon_KarstPoljeBoundaryHerm", "Pontus_SulfurStraitPharosCairn", "Hykkousoi_RoadsideGillMistFountain"]
+		elif rlow.contains("talovolci") or rlow.contains("godthrone") or rlow.contains("clivobredos") or rlow.contains("spirladunon") or rlow.contains("godstep"):
+			pool = ["Talovolci_OghamSpiralStandingStone", "Talovolci_ClivobredosCisternAndTollStair", "Talovolci_GodthroneSacredBoundaryCairn"]
+		elif rlow.contains("vrivolci") or rlow.contains("free_giant") or rlow.contains("free-giant") or rlow.contains("rilleforge") or rlow.contains("tallwalls") or rlow.contains("gatestep") or rlow.contains("cloudstep"):
+			pool = ["Vrivolci_FirstRiserBrokenFetterPillar", "Vrivolci_HollowWayRilleRefugeShelter", "Vrivolci_ShumarBorderSaltpeterCache"]
+		elif rlow.contains("laitwal") or rlow.contains("lightwall") or rlow.contains("glazier") or rlow.contains("opal"):
+			pool = ["Laitwal_StairFootFifthTreatyStele", "Laitwal_NeverComingTrainTimetableShrine", "OpalValley_SinterTarnMusselAndLotusPier"]
+		elif rlow.contains("warden") or rlow.contains("south-rim") or rlow.contains("south_rim") or rlow.contains("southrim") or rlow.contains("draco"):
+			pool = ["Warden_BenchLipOctagonWayshrine", "Warden_LizardmanRaidHornLookout", "Warden_HallOfHeroesCivicBierCairn", "Warden_SpireLedgeTungangBarterPost"]
+		elif rlow.contains("kraghoul") or rlow.contains("sunstep") or rlow.contains("melinbru"):
+			pool = ["Kraghoul_ObsidianAndCarapaceSaddleBarricade", "Sunstep_MelinbruOrchardAndDroverTrough"]
+		elif rlow.contains("anomal") or rlow.contains("extraplanar") or rlow.contains("dorado") or rlow.contains("babel") or rlow.contains("stilled") or rlow.contains("ley-line") or rlow.contains("ley_line"):
+			pool = ["Anom_StandaloneFieldPortalDoor", "Anom_StilledGroundFrozenCascadeShrine", "Anom_ThePressPancakedColumnAndPlumb", "Anom_BrokenCountryEscherStairFragment", "Extraplanar_OphanimBrassEyedMonolith", "Ley_WaystoneCalibrationCairn"]
 		elif rlow.contains("rift") or rlow.contains("dalab"):
 			pool = ["Dalab_FieldPromptSteleAndGodPost", "Dalab_RoadsideTollTrilithon", "Liz_CoilWayhaltAndHaulSledge"]
 		elif rlow.contains("fell") or rlow.contains("kimr") or rlow.contains("blakhed"):
@@ -1860,7 +2160,7 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 		elif rlow.contains("ardent") or rlow.contains("clan") or rlow.contains("nhighlands"):
 			pool = ["FreeClans_NineClanBoundaryPillar", "Ardent_TolboothDuelingRing", "Vaktberg_ScreamerAbatisAndHorn"]
 		elif rlow.contains("dilihan") or rlow.contains("cut") or rlow.contains("iziz"):
-			pool = ["Cut_HyperbambooCampSet", "PortVisas_BreachedCraneAndListeningHorn"]
+			pool = ["Cut_HyperbambooCampSet", "PortVisas_BreachedCraneAndListeningHorn", "Iziz_ImperialSunOrbMilestone", "Dilihan_AidolRepublicContrabandPost"]
 		elif rlow.contains("andaru") or rlow.contains("ash"):
 			pool = ["AshNomad_NazcaBeetleWayCairn", "AshNomad_ChitinAshScreenCamp", "Andaru_GasGiantFumeShrine"]
 		elif rlow.contains("dzagh") or rlow.contains("vardzi"):
@@ -1892,7 +2192,7 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 		elif rlow.contains("veil"):
 			pool = ["Veil_DangerGateAntiTaintArchAndTally", "Hayrant_SutarPiraRoadsideCyberTotem"]
 		elif rlow.contains("valley") or rlow.contains("blast"):
-			pool = ["Valley_VitrifiedBlastRimWarningPylon", "Veil_DangerGateAntiTaintArchAndTally"]
+			pool = ["Valley_VitrifiedBlastRimWarningPylon", "Veil_DangerGateAntiTaintArchAndTally", "Anom_StandaloneFieldPortalDoor", "Anom_ThePressPancakedColumnAndPlumb", "Ley_WaystoneCalibrationCairn"]
 		elif rlow.contains("hayrant") or rlow.contains("mirabilis") or rlow.contains("sheritu"):
 			pool = ["Hayrant_SutarPiraRoadsideCyberTotem", "Hayrant_PuMushroomBaffleStiltCache"]
 		elif rlow.contains("farport") or rlow.contains("farside"):
@@ -1934,6 +2234,9 @@ func populate_from_stream(p_stream: KratorWorldStream) -> int:
 				"PortMira_FiftyKmTruceBoundaryBuoy",
 				"Hookfleet_CutSubmarineConningWatchpost",
 				"Hykkousoi_GrownNacreTideShrine",
+				"Hykkousoi_RoadsideGillMistFountain",
+				"Trigon_KarstPoljeBoundaryHerm",
+				"Pontus_SulfurStraitPharosCairn",
 			]
 		elif rlow.contains("throne") or rlow.contains("kipuka"):
 			pool = [

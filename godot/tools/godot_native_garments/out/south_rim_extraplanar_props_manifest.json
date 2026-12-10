@@ -1,0 +1,562 @@
+{
+ "compiler_version": 2,
+ "culture": "south_rim_extraplanar",
+ "module": "south_rim_extraplanar_props",
+ "compile_seconds": 15.92,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 30,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 24.27,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "label": "Warden Wallhemp Cliff-Belay Sheave & Bronze Hook",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_wallhemp_belay_sheave_hook",
+   "name": "Warden Wallhemp Cliff-Belay Sheave & Bronze Hook",
+   "glb": "pieces/props/wdn_wallhemp_belay_sheave_hook.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Draco-Wall Lizardman Raid Alarm Conch Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_draco_alarm_conch_horn",
+   "name": "Warden Draco-Wall Lizardman Raid Alarm Conch Horn",
+   "glb": "pieces/props/wdn_draco_alarm_conch_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Ochre-Glazed Mist-Tea Pot & Jade-Bamboo Whisk",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_mist_tea_bamboo_whisk_pot",
+   "name": "Warden Ochre-Glazed Mist-Tea Pot & Jade-Bamboo Whisk",
+   "glb": "pieces/props/wdn_mist_tea_bamboo_whisk_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Chaitya Octagonal Verdigris Cedar-Incense Burner",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_chaitya_cedar_incense_burner",
+   "name": "Warden Chaitya Octagonal Verdigris Cedar-Incense Burner",
+   "glb": "pieces/props/wdn_chaitya_cedar_incense_burner.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Cistern-Engineer's Spring-Seep Sounding Chisel",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_spring_seep_sounding_chisel",
+   "name": "Warden Cistern-Engineer's Spring-Seep Sounding Chisel",
+   "glb": "pieces/props/wdn_spring_seep_sounding_chisel.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Notched Willow Cliff-Hoist Load Tally Board",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_willow_hoist_tally_board",
+   "name": "Warden Notched Willow Cliff-Hoist Load Tally Board",
+   "glb": "pieces/props/wdn_willow_hoist_tally_board.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Hall-of-Heroes Civic Bier Tapuat Shroud Staff",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.52,
+    0.0
+   ],
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_hero_bier_tapuat_shroud_staff",
+   "name": "Warden Hall-of-Heroes Civic Bier Tapuat Shroud Staff",
+   "glb": "pieces/props/wdn_hero_bier_tapuat_shroud_staff.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Birch-Tarred Ochre-Shingle Roofer's Mallet",
+   "hand": "R",
+   "kind": "club",
+   "grip": "fist",
+   "blade": [
+    0.24,
+    0.38
+   ],
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Cliff Gear",
+   "id": "wdn_birch_tar_shingle_mallet",
+   "name": "Warden Birch-Tarred Ochre-Shingle Roofer's Mallet",
+   "glb": "pieces/props/wdn_birch_tar_shingle_mallet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul SW-Labyrinth Obsidian-Tooth Macana Cleaver",
+   "hand": "R",
+   "kind": "sword",
+   "grip": "fist",
+   "blade": [
+    0.12,
+    0.78
+   ],
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Arms",
+   "id": "krg_obsidian_tooth_macana_cleaver",
+   "name": "Kraghoul SW-Labyrinth Obsidian-Tooth Macana Cleaver",
+   "glb": "pieces/props/krg_obsidian_tooth_macana_cleaver.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul Glyptodont-Carapace & Salvage-Plate Pavise",
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "shield_rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Arms",
+   "id": "krg_glyptodont_scrap_pavise_shield",
+   "name": "Kraghoul Glyptodont-Carapace & Salvage-Plate Pavise",
+   "glb": "pieces/props/krg_glyptodont_scrap_pavise_shield.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul Giant-Refugee 1.65x Gatebreaker & Forge Salvage Maul",
+   "hand": "R",
+   "kind": "axe",
+   "grip": "fist",
+   "scale_tag": 1.65,
+   "support": [
+    0.0,
+    0.28,
+    0.0,
+    0.0,
+    0.64,
+    0.0
+   ],
+   "blade": [
+    0.92,
+    1.25
+   ],
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Arms",
+   "id": "krg_giant_gatebreaker_forge_maul",
+   "name": "Kraghoul Giant-Refugee 1.65x Gatebreaker & Forge Salvage Maul",
+   "glb": "pieces/props/krg_giant_gatebreaker_forge_maul.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul Mammoth-Ivory Billet & Fluted Obsidian Core Knapper",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Arms",
+   "id": "krg_labyrinth_obsidian_core_knapper",
+   "name": "Kraghoul Mammoth-Ivory Billet & Fluted Obsidian Core Knapper",
+   "glb": "pieces/props/krg_labyrinth_obsidian_core_knapper.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul Dalab-Refugee Shattered Servitor-Collar War Flail",
+   "hand": "R",
+   "kind": "club",
+   "grip": "fist",
+   "blade": [
+    0.22,
+    0.58
+   ],
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Arms",
+   "id": "krg_dalab_refugee_broken_collar_flail",
+   "name": "Kraghoul Dalab-Refugee Shattered Servitor-Collar War Flail",
+   "glb": "pieces/props/krg_dalab_refugee_broken_collar_flail.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul Sunstep-Bench Aurochs-Horn & Rawhide Drover Sling",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Arms",
+   "id": "krg_sunstep_drover_horn_sling",
+   "name": "Kraghoul Sunstep-Bench Aurochs-Horn & Rawhide Drover Sling",
+   "glb": "pieces/props/krg_sunstep_drover_horn_sling.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Octagonal Ochre-Glazed Cliff Mist-Tea Cup",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.018,
+    0.052,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Provisions",
+   "id": "Sip_WardenCliffMistTeaCup",
+   "name": "Warden Octagonal Ochre-Glazed Cliff Mist-Tea Cup",
+   "glb": "pieces/props/Sip_WardenCliffMistTeaCup.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Saffron-Glazed Emmer Barley & Bench-Fig Cake",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Provisions",
+   "id": "Bite_WardenSaffronFigBarleyCake",
+   "name": "Warden Saffron-Glazed Emmer Barley & Bench-Fig Cake",
+   "glb": "pieces/props/Bite_WardenSaffronFigBarleyCake.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Warden Olive-Glazed Roasted Cave Moon-Cap Skewer",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.195,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "warden",
+   "culture_label": "Warden Tribe",
+   "subset": "South Rim Provisions",
+   "id": "Bite_WardenRoastedMoonCapSkewer",
+   "name": "Warden Olive-Glazed Roasted Cave Moon-Cap Skewer",
+   "glb": "pieces/props/Bite_WardenRoastedMoonCapSkewer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Kraghoul Sunstep Melinbru Fermented Melon-Beer Gourd",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.022,
+    0.095,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "kraghoul",
+   "culture_label": "Kraghoul Pueblo",
+   "subset": "Kraghoul Raider Provisions",
+   "id": "Sip_KraghoulMelinbruMelonBeerGourd",
+   "name": "Kraghoul Sunstep Melinbru Fermented Melon-Beer Gourd",
+   "glb": "pieces/props/Sip_KraghoulMelinbruMelonBeerGourd.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Obsidian & Molten-Gold Singularity Bow",
+   "hand": "L",
+   "kind": "bow",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.705,
+    -0.112,
+    0.0,
+    -0.705,
+    -0.112
+   ],
+   "arrow": "arrow",
+   "id": "msh_extraplanar_astral_chord_bow",
+   "name": "Extraplanar Obsidian & Molten-Gold Singularity Bow",
+   "glb": "pieces/props/msh_extraplanar_astral_chord_bow.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Void-Obsidian Eclipse Corona Glaive",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Arms",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "blade": [
+    0.82,
+    1.32
+   ],
+   "id": "msh_extraplanar_eclipse_corona_glaive",
+   "name": "Extraplanar Void-Obsidian Eclipse Corona Glaive",
+   "glb": "pieces/props/msh_extraplanar_eclipse_corona_glaive.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Ophanim Eyed Celestial-Brass Thurible",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "id": "ext_ophanim_eyed_thurible",
+   "name": "Extraplanar Ophanim Eyed Celestial-Brass Thurible",
+   "glb": "pieces/props/ext_ophanim_eyed_thurible.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Noh-Porcelain Kintsugi Chorus Mask Bell",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "id": "ext_noh_porcelain_chorus_mask_bell",
+   "name": "Extraplanar Noh-Porcelain Kintsugi Chorus Mask Bell",
+   "glb": "pieces/props/ext_noh_porcelain_chorus_mask_bell.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar 4D Obsidian-Chrome Tesseract Focus Orb",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "id": "ext_obsidian_tesseract_focus_orb",
+   "name": "Extraplanar 4D Obsidian-Chrome Tesseract Focus Orb",
+   "glb": "pieces/props/ext_obsidian_tesseract_focus_orb.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Vesper Wave-Interference Sonic Tuning Fork",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "id": "ext_vesper_sonic_tuning_fork",
+   "name": "Extraplanar Vesper Wave-Interference Sonic Tuning Fork",
+   "glb": "pieces/props/ext_vesper_sonic_tuning_fork.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Leaded Rose-Window Prism Refraction Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "id": "ext_prism_rose_refraction_lantern",
+   "name": "Extraplanar Leaded Rose-Window Prism Refraction Lantern",
+   "glb": "pieces/props/ext_prism_rose_refraction_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Extraplanar Astrolabe-Bitted Chained Wormhole Shackle Key",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Extraplanar Entities",
+   "subset": "Extraplanar Relics",
+   "id": "ext_chained_wormhole_shackle_key",
+   "name": "Extraplanar Astrolabe-Bitted Chained Wormhole Shackle Key",
+   "glb": "pieces/props/ext_chained_wormhole_shackle_key.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Babel-House Spatial-Drift Brass & Lead Survey Tape",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "extraplanar",
+   "culture_label": "Valley Anomaly Delvers",
+   "subset": "Anomaly Survey Gear",
+   "id": "anom_navidson_drift_measuring_tape",
+   "name": "Babel-House Spatial-Drift Brass & Lead Survey Tape",
+   "glb": "pieces/props/anom_navidson_drift_measuring_tape.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Stilled-Ground Time-Gradient Alabaster & Brass Chrono-Pendulum",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Valley Anomaly Delvers",
+   "subset": "Anomaly Survey Gear",
+   "id": "anom_stilled_ground_chrono_pendulum",
+   "name": "Stilled-Ground Time-Gradient Alabaster & Brass Chrono-Pendulum",
+   "glb": "pieces/props/anom_stilled_ground_chrono_pendulum.glb",
+   "godot_native": true
+  },
+  {
+   "label": "The-Press 3g High-Gravity Lead & Brass Plumb Clinometer",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "extraplanar",
+   "culture_label": "Valley Anomaly Delvers",
+   "subset": "Anomaly Survey Gear",
+   "id": "anom_press_3g_plumb_clinometer",
+   "name": "The-Press 3g High-Gravity Lead & Brass Plumb Clinometer",
+   "glb": "pieces/props/anom_press_3g_plumb_clinometer.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dorado Portal Phase-Grounding Obsidian & Brass Anchor Spike",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "extraplanar",
+   "culture_label": "Valley Anomaly Delvers",
+   "subset": "Anomaly Survey Gear",
+   "id": "anom_dorado_portal_anchor_spike",
+   "name": "Dorado Portal Phase-Grounding Obsidian & Brass Anchor Spike",
+   "glb": "pieces/props/anom_dorado_portal_anchor_spike.glb",
+   "godot_native": true
+  }
+ ]
+}

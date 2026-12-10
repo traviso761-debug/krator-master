@@ -1,0 +1,1455 @@
+{
+ "compiler_version": 2,
+ "culture": "iziz",
+ "module": "iziz_vassals_props",
+ "compile_seconds": 35.12,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 69,
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 44.33,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "id": "msh_izani_crab_boarding_corvus_pike",
+   "label": "Izani Land-Crab Boarding Corvus Pike",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_izani_crab_boarding_corvus_pike.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Ornate",
+   "src": "build_arsenal_doctrine_gaps.py",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.79,
+    1.33
+   ],
+   "name": "Izani Land-Crab Boarding Corvus Pike",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_gladius",
+   "label": "Izani Gladius",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_izani_gladius.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Gladius_20261106_texture_75029fc3",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.059,
+    0.845
+   ],
+   "name": "Izani Gladius",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_hasta",
+   "label": "Izani Hasta",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_izani_hasta.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Hasta_20261106_texture.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.835,
+    0.0
+   ],
+   "blade": [
+    0.983,
+    1.267
+   ],
+   "name": "Izani Hasta",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_pilum",
+   "label": "Izani Pilum",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_izani_pilum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Pilum_20261106_texture_remesh_tri_f016a043",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.861,
+    0.0
+   ],
+   "blade": [
+    1.013,
+    1.267
+   ],
+   "name": "Izani Pilum",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_plumbata",
+   "label": "Izani Plumbata Dart",
+   "hand": "R",
+   "kind": "dart",
+   "glb": "pieces/props/msh_izani_plumbata.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Plumbata_20261106_texture_bcf988d6",
+   "blade": [
+    0.121,
+    0.319
+   ],
+   "length": 0.55,
+   "name": "Izani Plumbata Dart",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_pugio",
+   "label": "Izani Pugio",
+   "hand": "R",
+   "kind": "dagger",
+   "glb": "pieces/props/msh_izani_pugio.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Pugio_20261106_texture_3012d7ee",
+   "blade": [
+    0.05,
+    0.38
+   ],
+   "name": "Izani Pugio",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_clipeus",
+   "label": "Izani Legion Clipeus",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_izani_legion_clipeus.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Clipeus_20261106_texture_remesh_tri_684f68b0",
+   "low_turn": 90,
+   "name": "Izani Legion Clipeus",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_gladius",
+   "label": "Izani Legion Gladius",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_izani_legion_gladius.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Gladius_20261106_texture_422f5e2a",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.059,
+    0.8
+   ],
+   "name": "Izani Legion Gladius",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_hasta",
+   "label": "Izani Legion Hasta",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_izani_legion_hasta.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Hasta_20261106_texture_25f62110",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.797,
+    0.0
+   ],
+   "blade": [
+    0.938,
+    1.267
+   ],
+   "name": "Izani Legion Hasta",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_hexagonal_shield",
+   "label": "Izani Legion Hexagonal Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_izani_legion_hexagonal_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Hexagonal_Shield_20261106_texture_remesh_tri_729b0929",
+   "low_turn": 90,
+   "name": "Izani Legion Hexagonal Shield",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_manuballista",
+   "label": "Izani Legion Torsion Manuballista",
+   "hand": "R",
+   "kind": "crossbow",
+   "glb": "pieces/props/msh_izani_legion_manuballista.glb",
+   "grip": "trigger",
+   "people": "izani",
+   "culture_label": "Izani",
+   "subset": "Imperial & March Arms",
+   "src": "build_arsenal_gunpowder_ranged.py",
+   "support": [
+    0.0,
+    0.055,
+    0.1,
+    0.0,
+    0.055,
+    0.28
+   ],
+   "stock": [
+    0.0,
+    0.035,
+    -0.11,
+    0.0,
+    0.035,
+    -0.33,
+    0.035,
+    0.0175,
+    0.045
+   ],
+   "name": "Izani Legion Torsion Manuballista",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_oval_shield",
+   "label": "Izani Legion Oval Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_izani_legion_oval_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Oval_Shield_20261106_texture_remesh_tri_774ec889",
+   "low_turn": 90,
+   "name": "Izani Legion Oval Shield",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_parma",
+   "label": "Izani Legion Parma",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_izani_legion_parma.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Parma_20261106_texture_remesh_tri_c2d23b15",
+   "low_turn": 90,
+   "name": "Izani Legion Parma",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_pilum",
+   "label": "Izani Legion Pilum",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_izani_legion_pilum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Pilum_20261106_texture_remesh_tri_1eb3e499",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.835,
+    0.0
+   ],
+   "blade": [
+    0.982,
+    1.268
+   ],
+   "name": "Izani Legion Pilum",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_plumbata",
+   "label": "Izani Legion Plumbata Dart",
+   "hand": "R",
+   "kind": "dart",
+   "glb": "pieces/props/msh_izani_legion_plumbata.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Plumbata_20261106_texture_74f590f0",
+   "blade": [
+    0.121,
+    0.319
+   ],
+   "length": 0.55,
+   "name": "Izani Legion Plumbata Dart",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_pugio",
+   "label": "Izani Legion Pugio",
+   "hand": "R",
+   "kind": "dagger",
+   "glb": "pieces/props/msh_izani_legion_pugio.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Pugio_20261106_texture_505bfa3e",
+   "blade": [
+    0.05,
+    0.395
+   ],
+   "name": "Izani Legion Pugio",
+   "godot_native": true
+  },
+  {
+   "id": "msh_izani_legion_scutum",
+   "label": "Izani Legion Scutum",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_izani_legion_scutum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_Izani_Legion_Scutum_20261106_texture_remesh_tri_78eecfa6",
+   "low_turn": 90,
+   "name": "Izani Legion Scutum",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_baton",
+   "label": "Iziz Talia Baton",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_iziz_talia_baton.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_baton_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.392,
+    0.0
+   ],
+   "blade": [
+    0.49,
+    0.625
+   ],
+   "name": "Iziz Talia Baton",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_buckler",
+   "label": "Iziz Talia Buckler",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_buckler.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_buckler_20261129_texture_remesh_tri.glb",
+   "low_turn": 90,
+   "name": "Iziz Talia Buckler",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_clipeus",
+   "label": "Iziz Talia Clipeus",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_clipeus.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_clipeus_20261129_texture_remesh_tri.glb",
+   "low_turn": 90,
+   "name": "Iziz Talia Clipeus",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_gladius",
+   "label": "Iziz Talia Gladius",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_iziz_talia_gladius.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_gladius_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.05,
+    0.655
+   ],
+   "name": "Iziz Talia Gladius",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_oval_shield",
+   "label": "Iziz Talia Oval Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_oval_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_oval_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90,
+   "name": "Iziz Talia Oval Shield",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_pilum",
+   "label": "Iziz Talia Pilum",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_iziz_talia_pilum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_pilum_20261129_texture_remesh_tri.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.784,
+    0.0
+   ],
+   "blade": [
+    0.923,
+    1.268
+   ],
+   "name": "Iziz Talia Pilum",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_pugio",
+   "label": "Iziz Talia Pugio",
+   "hand": "R",
+   "kind": "dagger",
+   "glb": "pieces/props/msh_iziz_talia_pugio.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_pugio_20261129_texture_remesh_tri.glb",
+   "sheath": "msh_iziz_talia_pugio_scabbard",
+   "blade": [
+    0.05,
+    0.345
+   ],
+   "name": "Iziz Talia Pugio",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_pugio_scabbard",
+   "label": "Iziz Talia Pugio Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_iziz_talia_pugio_scabbard.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_pugio_scabbard_20261129_texture_remesh_tri.glb",
+   "for_weapon": "msh_iziz_talia_pugio",
+   "name": "Iziz Talia Pugio Scabbard",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_scutum",
+   "label": "Iziz Talia Scutum",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_scutum.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_scutum_20261129_texture_remesh_tri.glb",
+   "low_turn": 90,
+   "name": "Iziz Talia Scutum",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_spatha",
+   "label": "Iziz Talia Spatha",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_iziz_talia_spatha.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_spatha_20261129_texture_remesh_tri.glb",
+   "sheath": "msh_iziz_talia_spatha_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.058,
+    0.825
+   ],
+   "name": "Iziz Talia Spatha",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_spatha_scabbard",
+   "label": "Iziz Talia Spatha Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_iziz_talia_spatha_scabbard.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_spatha_scabbard_20261129_texture_remesh_tri.glb",
+   "for_weapon": "msh_iziz_talia_spatha",
+   "name": "Iziz Talia Spatha Scabbard",
+   "godot_native": true
+  },
+  {
+   "id": "msh_iziz_talia_tower_shield",
+   "label": "Iziz Talia Tower Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_iziz_talia_tower_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Talia March)",
+   "subset": "Talia Highland Legion",
+   "src": "Meshy_AI_iziz_talia_tower_shield_20261129_texture_remesh_tri.glb",
+   "low_turn": 90,
+   "name": "Iziz Talia Tower Shield",
+   "godot_native": true
+  },
+  {
+   "id": "msh_centurion_shield",
+   "label": "Centurion Shield",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/msh_centurion_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_centurion_shield_20261003_image-to-3d-texture_04612461",
+   "low_turn": 90,
+   "name": "Centurion Shield",
+   "godot_native": true
+  },
+  {
+   "id": "msh_centurion_sword",
+   "label": "Centurion Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_centurion_sword.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Izani Legion",
+   "src": "Meshy_AI_centurion_sword_20261003_image-to-3d-texture_b39c25cf",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.059,
+    0.83
+   ],
+   "name": "Centurion Sword",
+   "godot_native": true
+  },
+  {
+   "id": "iziz_ornate_shield",
+   "label": "Iziz Ornate Imperial Scutum",
+   "hand": "L",
+   "kind": "shield",
+   "glb": "pieces/props/iziz_ornate_shield.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Ornate",
+   "src": "iziz - ornate.glb",
+   "low_turn": 90,
+   "name": "Iziz Ornate Imperial Scutum",
+   "godot_native": true
+  },
+  {
+   "id": "iziz_ornate_sword",
+   "label": "Iziz Ornate Gladius Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/iziz_ornate_sword.glb",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Ornate",
+   "src": "iziz sword.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.057,
+    0.83
+   ],
+   "name": "Iziz Ornate Gladius Sword",
+   "godot_native": true
+  },
+  {
+   "id": "msh_chevron_composite_bow",
+   "label": "Dasri Juss-Chevron Composite Bow",
+   "hand": "L",
+   "kind": "bow",
+   "glb": "pieces/props/msh_chevron_composite_bow.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_composite_bow.glb",
+   "arrow_arm": 1.65,
+   "string": [
+    0.0,
+    0.642,
+    -0.128,
+    0.0,
+    -0.642,
+    -0.128
+   ],
+   "arrow": "arrow",
+   "name": "Dasri Juss-Chevron Composite Bow",
+   "godot_native": true
+  },
+  {
+   "id": "msh_chevron_curved_saber",
+   "label": "Dasri Juss-Chevron Curved Saber",
+   "hand": "R",
+   "kind": "scimitar",
+   "glb": "pieces/props/msh_chevron_curved_saber.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_curved_saber.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.057,
+    0.89
+   ],
+   "name": "Dasri Juss-Chevron Curved Saber",
+   "godot_native": true
+  },
+  {
+   "id": "msh_chevron_mace",
+   "label": "Dasri Juss-Chevron Flanged Mace",
+   "hand": "R",
+   "kind": "mace",
+   "glb": "pieces/props/msh_chevron_mace.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_mace.glb",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    0.404,
+    0.0
+   ],
+   "blade": [
+    0.505,
+    0.61
+   ],
+   "name": "Dasri Juss-Chevron Flanged Mace",
+   "godot_native": true
+  },
+  {
+   "id": "msh_chevron_scabbard",
+   "label": "Dasri Juss-Chevron Scabbard",
+   "hand": "L",
+   "kind": "sheath",
+   "glb": "pieces/props/msh_chevron_scabbard.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_scabbard.glb",
+   "for_weapon": "msh_chevron_straight_sword",
+   "name": "Dasri Juss-Chevron Scabbard",
+   "godot_native": true
+  },
+  {
+   "id": "msh_chevron_spear",
+   "label": "Dasri Juss-Chevron Spear",
+   "hand": "R",
+   "kind": "spear",
+   "glb": "pieces/props/msh_chevron_spear.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_spear.glb",
+   "support": [
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.749,
+    0.0
+   ],
+   "blade": [
+    0.881,
+    1.261
+   ],
+   "name": "Dasri Juss-Chevron Spear",
+   "godot_native": true
+  },
+  {
+   "id": "msh_chevron_straight_sword",
+   "label": "Dasri Juss-Chevron Straight Sword",
+   "hand": "R",
+   "kind": "sword",
+   "glb": "pieces/props/msh_chevron_straight_sword.glb",
+   "grip": "fist",
+   "people": "dasri",
+   "culture_label": "Dasri Confederacy",
+   "subset": "Jabal Juss Chevron Arms",
+   "src": "chevron_straight_swor.glb",
+   "sheath": "msh_chevron_scabbard",
+   "support": [
+    0.0,
+    -0.1,
+    0.0,
+    0.0,
+    -0.1,
+    0.0
+   ],
+   "blade": [
+    0.058,
+    0.81
+   ],
+   "name": "Dasri Juss-Chevron Straight Sword",
+   "godot_native": true
+  },
+  {
+   "id": "dil_aidol_caliper_lockplate",
+   "label": "Aidol Gunsmith Republican Lockplate & Brass Vernier Gauge",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/dil_aidol_caliper_lockplate.glb",
+   "grip": "flat",
+   "people": "izani",
+   "culture_label": "Iziz & Regional Marches",
+   "subset": "Dilihan & Cut Border Props",
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "slots": {
+    "Slot_Part_0": "aidol_lock_sear"
+   },
+   "name": "Aidol Gunsmith Republican Lockplate & Brass Vernier Gauge",
+   "godot_native": true
+  },
+  {
+   "id": "dil_zeer_porous_cooler_jar",
+   "label": "Dilihan Wet-Linen Wrapped Evaporative Zeer Water Jar",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/dil_zeer_porous_cooler_jar.glb",
+   "grip": "wide",
+   "people": "izani",
+   "culture_label": "Iziz & Regional Marches",
+   "subset": "Dilihan & Cut Border Props",
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.046,
+    0.125,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "name": "Dilihan Wet-Linen Wrapped Evaporative Zeer Water Jar",
+   "godot_native": true
+  },
+  {
+   "id": "cut_hyperbamboo_billhook",
+   "label": "The Cut Bronze-Socketed Kolkrika-Steel Hyperbamboo Billhook",
+   "hand": "R",
+   "kind": "axe",
+   "glb": "pieces/props/cut_hyperbamboo_billhook.glb",
+   "grip": "fist",
+   "people": "rustic_clansmen",
+   "culture_label": "Free Clans & Ardent",
+   "subset": "Dilihan & Cut Border Props",
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "blade": [
+    0.2,
+    0.58
+   ],
+   "support": [
+    0.0,
+    -0.12,
+    0.0,
+    0.0,
+    0.14,
+    0.0
+   ],
+   "name": "The Cut Bronze-Socketed Kolkrika-Steel Hyperbamboo Billhook",
+   "godot_native": true
+  },
+  {
+   "id": "cut_measure_melon_half",
+   "label": "The Cut Seal-Stamped Quantized Measure-Melon Half",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/cut_measure_melon_half.glb",
+   "grip": "wide",
+   "people": "izani",
+   "culture_label": "Iziz & Regional Marches",
+   "subset": "Dilihan & Cut Border Props",
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "name": "The Cut Seal-Stamped Quantized Measure-Melon Half",
+   "godot_native": true
+  },
+  {
+   "id": "bowl_brinelamp_gourd",
+   "label": "Bowl Salt-Crusted Calabash Canteen of Brinelamp Leaf Bitters",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/bowl_brinelamp_gourd.glb",
+   "grip": "wide",
+   "people": "izani",
+   "culture_label": "Iziz & Regional Marches",
+   "subset": "Catch, Bowl & Stalker Frontier Props",
+   "src": "procedural_pbr_frontier_ardent_jimjam",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.04,
+    0.095,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "name": "Bowl Salt-Crusted Calabash Canteen of Brinelamp Leaf Bitters",
+   "godot_native": true
+  },
+  {
+   "id": "brass_astrolabe",
+   "label": "Jamtokku Calamine-Brass Planispheric Astrolabe",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/brass_astrolabe.glb",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades",
+   "name": "Jamtokku Calamine-Brass Planispheric Astrolabe",
+   "godot_native": true
+  },
+  {
+   "id": "brass_spyglass",
+   "label": "Jamtokku Collapsible Leather-Bound Brass Spyglass",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/brass_spyglass.glb",
+   "grip": "fist",
+   "people": "jimjam",
+   "culture_label": "Jimjam",
+   "subset": "Skywatch Civic & Trade Props",
+   "src": "procedural_pbr_skywatch_trades",
+   "name": "Jamtokku Collapsible Leather-Bound Brass Spyglass",
+   "godot_native": true
+  },
+  {
+   "id": "pleasure_banquet_tray",
+   "label": "Pleasure Dome Nero-Marble & Gold Tray with Sorbet, Spiced Cacao & Cake",
+   "hand": "L",
+   "kind": "tool",
+   "glb": "pieces/props/pleasure_banquet_tray.glb",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "carry": [
+    -0.15,
+    0.03,
+    0.27
+   ],
+   "slots": {
+    "Slot_Cup_0": "pleasure_sorbet_goblet",
+    "Slot_Cup_1": "pher_spiced_cacao_cup",
+    "Slot_Food_0": "pher_cacao_cake_wedge"
+   },
+   "people": "xanadu",
+   "culture_label": "Xanadu",
+   "subset": "Xanadu Court, Mint & Trade Props",
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pleasure Dome Nero-Marble & Gold Tray with Sorbet, Spiced Cacao & Cake",
+   "godot_native": true
+  },
+  {
+   "id": "pleasure_sorbet_goblet",
+   "label": "Pleasure Dome Gilt Coupe of Caves-of-Ice Saffron & Pomegranate Sorbet",
+   "hand": "R",
+   "kind": "tool",
+   "glb": "pieces/props/pleasure_sorbet_goblet.glb",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.036,
+    0.092,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "xanadu",
+   "culture_label": "Xanadu",
+   "subset": "Oidong & Xanadu Edible & Drinkable Props",
+   "src": "procedural_pbr_xanadu_oidong",
+   "name": "Pleasure Dome Gilt Coupe of Caves-of-Ice Saffron & Pomegranate Sorbet",
+   "godot_native": true
+  },
+  {
+   "label": "Iziz Urban Watch Brass-Banded Charter Truncheon",
+   "hand": "R",
+   "kind": "blunt",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Civic & Watch Gear",
+   "id": "izn_watch_charter_truncheon",
+   "name": "Iziz Urban Watch Brass-Banded Charter Truncheon",
+   "glb": "pieces/props/izn_watch_charter_truncheon.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Iziz Forgemaster Mech-Actuator Spanner & Torque Ratchet",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Forgemaster & Mech Crew",
+   "id": "izn_forgemaster_actuator_spanner",
+   "name": "Iziz Forgemaster Mech-Actuator Spanner & Torque Ratchet",
+   "glb": "pieces/props/izn_forgemaster_actuator_spanner.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Chased Gilt-Bronze Izani Sun-Orb Libation Patera",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Civic & Temple",
+   "id": "izn_sun_orb_libation_patera",
+   "name": "Chased Gilt-Bronze Izani Sun-Orb Libation Patera",
+   "glb": "pieces/props/izn_sun_orb_libation_patera.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Ivory-Roller Imperial Rescript Scroll & Sun-Orb Wax Bulla",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz Chancery & Vassal Charters",
+   "id": "izn_sidkin_ivory_seal_scroll",
+   "name": "Ivory-Roller Imperial Rescript Scroll & Sun-Orb Wax Bulla",
+   "glb": "pieces/props/izn_sidkin_ivory_seal_scroll.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Gilda de Navigadarz Shagreen & Brass Hydrographic Divider Case",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Porta Marr",
+   "subset": "Porta Marr Maritime & Guild Gear",
+   "id": "marr_greta_charta_divider_case",
+   "name": "Gilda de Navigadarz Shagreen & Brass Hydrographic Divider Case",
+   "glb": "pieces/props/marr_greta_charta_divider_case.glb",
+   "godot_native": true
+  },
+  {
+   "label": "De Xedaz Canal Smuggler's Verdigris-Copper Bullseye Shutter Lantern",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Porta Marr",
+   "subset": "Porta Marr Maritime & Guild Gear",
+   "id": "marr_xedaz_smuggler_shutter_lantern",
+   "name": "De Xedaz Canal Smuggler's Verdigris-Copper Bullseye Shutter Lantern",
+   "glb": "pieces/props/marr_xedaz_smuggler_shutter_lantern.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Porta Marr Azulejo Cacao Chocolatera Pot & Turned Molinillo Whisk",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Porta Marr",
+   "subset": "Porta Marr Hospitality & Trade",
+   "id": "marr_azulejo_chocolate_molinillo_pot",
+   "name": "Porta Marr Azulejo Cacao Chocolatera Pot & Turned Molinillo Whisk",
+   "glb": "pieces/props/marr_azulejo_chocolate_molinillo_pot.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Porta Marr Estuary Garita Copper & Brass Speaking Trumpet",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Porta Marr",
+   "subset": "Porta Marr Maritime & Guild Gear",
+   "id": "marr_garita_speaking_trumpet",
+   "name": "Porta Marr Estuary Garita Copper & Brass Speaking Trumpet",
+   "glb": "pieces/props/marr_garita_speaking_trumpet.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Pylon Salvagers' Guild Capacitor-Fed Monolith Arc-Cutter Torch",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Pylon",
+   "subset": "Pylon Monolith Salvage Gear",
+   "id": "pyl_monolith_arc_cutter_torch",
+   "name": "Pylon Salvagers' Guild Capacitor-Fed Monolith Arc-Cutter Torch",
+   "glb": "pieces/props/pyl_monolith_arc_cutter_torch.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Pylon Ten-Percent Imperial Salvage Tithe Lead Tally Ring",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Pylon",
+   "subset": "Pylon Monolith Salvage Gear",
+   "id": "pyl_salvage_tithe_lead_tally",
+   "name": "Pylon Ten-Percent Imperial Salvage Tithe Lead Tally Ring",
+   "glb": "pieces/props/pyl_salvage_tithe_lead_tally.glb",
+   "godot_native": true
+  },
+  {
+   "label": "University of Talia Damascene-Niello & Brass Sighting Quadrant",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Talia",
+   "subset": "Talia Observatory & Scholarship",
+   "id": "tal_university_armillary_quadrant",
+   "name": "University of Talia Damascene-Niello & Brass Sighting Quadrant",
+   "glb": "pieces/props/tal_university_armillary_quadrant.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Talia East-Gate Damascene-Niello Customs Steelyard Balance",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Talia",
+   "subset": "Talia Caravan & Customs Trade",
+   "id": "tal_niello_customs_steelyard",
+   "name": "Talia East-Gate Damascene-Niello Customs Steelyard Balance",
+   "glb": "pieces/props/tal_niello_customs_steelyard.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dilihan Salpan Dellu Non-Sparking Copper Potash Assay Scoop",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Dilihan Province",
+   "subset": "Dilihan Potash & Salpan Works",
+   "id": "dil_salpan_potash_assay_scoop",
+   "name": "Dilihan Salpan Dellu Non-Sparking Copper Potash Assay Scoop",
+   "glb": "pieces/props/dil_salpan_potash_assay_scoop.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Shell Ruling #78 Sulfur-Slate Debt-Peonage Indenture Tally Board",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "flat",
+   "upright": [
+    1,
+    0,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Shell & Port Goto",
+   "subset": "Shell Hydrothermal & Convoy Administration",
+   "id": "shl_debt_peon_indenture_board",
+   "name": "Shell Ruling #78 Sulfur-Slate Debt-Peonage Indenture Tally Board",
+   "glb": "pieces/props/shl_debt_peon_indenture_board.glb",
+   "godot_native": true
+  },
+  {
+   "label": "13th Beast Rider Loyalist Bronze-Mounted Land-Crab Carapace Horn",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "izani",
+   "culture_label": "Shell & 13th Beast Riders",
+   "subset": "Shell & Loyalist Auxiliary Gear",
+   "id": "shl_landcrab_carapace_horn",
+   "name": "13th Beast Rider Loyalist Bronze-Mounted Land-Crab Carapace Horn",
+   "glb": "pieces/props/shl_landcrab_carapace_horn.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Eidolon Brass-Caged Moonglass Sky-Poppy Analgesic Ampoule",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "izani",
+   "culture_label": "Eidolon & Iziz Marches",
+   "subset": "Eidolon Apothecary & Infirmary",
+   "id": "eid_sky_poppy_infirmary_ampoule",
+   "name": "Eidolon Brass-Caged Moonglass Sky-Poppy Analgesic Ampoule",
+   "glb": "pieces/props/eid_sky_poppy_infirmary_ampoule.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Garum-Glazed Rosemary & Black-Olive Izani Focaccia",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.028,
+    0.036
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "izani",
+   "culture_label": "Izani (Iziz)",
+   "subset": "Iziz & Vassal Cuisine",
+   "id": "Bite_IzizGarumOliveFocaccia",
+   "name": "Garum-Glazed Rosemary & Black-Olive Izani Focaccia",
+   "glb": "pieces/props/Bite_IzizGarumOliveFocaccia.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Porta Marr Fried Plantain & Spiced Estuary-Crab Empanada",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.03,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "izani",
+   "culture_label": "Porta Marr",
+   "subset": "Iziz & Vassal Cuisine",
+   "id": "Bite_MarrPlantainCrabEmpanada",
+   "name": "Porta Marr Fried Plantain & Spiced Estuary-Crab Empanada",
+   "glb": "pieces/props/Bite_MarrPlantainCrabEmpanada.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Talia Silver-Niello Saucer of Honey & Crushed-Pistachio Baklava",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.026,
+    0.034
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "izani",
+   "culture_label": "Talia",
+   "subset": "Iziz & Vassal Cuisine",
+   "id": "Bite_TaliaHoneyPistachioBaklava",
+   "name": "Talia Silver-Niello Saucer of Honey & Crushed-Pistachio Baklava",
+   "glb": "pieces/props/Bite_TaliaHoneyPistachioBaklava.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Porta Marr Azulejo Cup of Frothy Spiced Cacao & Dark Rrom",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.028,
+    0.088,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "izani",
+   "culture_label": "Porta Marr",
+   "subset": "Iziz & Vassal Cuisine",
+   "id": "Sip_MarrSpicedCacaoRromCup",
+   "name": "Porta Marr Azulejo Cup of Frothy Spiced Cacao & Dark Rrom",
+   "glb": "pieces/props/Sip_MarrSpicedCacaoRromCup.glb",
+   "godot_native": true
+  },
+  {
+   "label": "Dilihan Brass-Rimmed Evaporative Red-Clay Tumbler of Citron Zeer Water",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.028,
+    0.096,
+    0.0
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "izani",
+   "culture_label": "Dilihan Province",
+   "subset": "Iziz & Vassal Cuisine",
+   "id": "Sip_DilihanCitronZeerCooler",
+   "name": "Dilihan Brass-Rimmed Evaporative Red-Clay Tumbler of Citron Zeer Water",
+   "glb": "pieces/props/Sip_DilihanCitronZeerCooler.glb",
+   "godot_native": true
+  }
+ ]
+}
