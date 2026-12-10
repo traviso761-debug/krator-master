@@ -1486,6 +1486,104 @@
    },
    "metal": 0,
    "normalScale": 0.4
+  },
+  "xatM_honeycomb_bees": {
+   "lib": "patterns/xanadu-atitlan/honeycomb-bees",
+   "class": "flat",
+   "scale": [
+    3.4,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_mulberry_silk": {
+   "lib": "patterns/xanadu-atitlan/mulberry-silk",
+   "class": "flat",
+   "scale": [
+    3.8,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_cacao_drying": {
+   "lib": "patterns/xanadu-atitlan/cacao-drying",
+   "class": "flat",
+   "scale": [
+    3.8,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_crescent_nets": {
+   "lib": "patterns/xanadu-atitlan/crescent-nets",
+   "class": "flat",
+   "scale": [
+    3.8,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_river_estuary": {
+   "lib": "patterns/xanadu-atitlan/river-estuary",
+   "class": "flat",
+   "scale": [
+    4.2,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_ancestral_ruins": {
+   "lib": "patterns/xanadu-atitlan/ancestral-ruins",
+   "class": "flat",
+   "scale": [
+    4.2,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_indigo_cloths": {
+   "lib": "patterns/xanadu-atitlan/indigo-cloths",
+   "class": "flat",
+   "scale": [
+    4.0,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
   }
  }
 }

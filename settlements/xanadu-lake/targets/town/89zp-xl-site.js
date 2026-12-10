@@ -98,8 +98,8 @@ function xlH(key,x,z){const G=xlGeo(key),F=G.F,C=G.core,d=xlShoreZ(key,x)-z;let 
   /* inland of the fitted waterline the land is dry: a cove narrower than the fit's smoothing is filled (a beach 0.4 m over the level,
      rising 2 m in 100), so no house or stall of the shore stands in it */
   if(d>0){const fw=xlSm(G.wf[0]-80,G.wf[0],x)*xlSm(G.wf[1]+80,G.wf[1],x);if(fw>0)y+=Math.max(0,.4+.02*Math.min(d,100)-y)*fw;}   /* only along the town's waterfront: past it the land's own coves stand (the region's shore, 59.5 m off at x -1350 when filled; 2026-12-09) */
-  const dn=xlDwInv(key,x,d);   /* the benches in the plan's nominal depths (layout.hug's rows) */
-  for(const B of G.benches){const w=xlSm(B.x0-30,B.x0,x)*xlSm(B.x1+30,B.x1,x)*xlSm(B.d0-18,B.d0,dn)*xlSm(B.d1+18,B.d1,dn);if(w>0)y+=(own(x,xlDw(key,x,(B.d0+B.d1)/2))-y)*w;}
+  const dn=xlDwInv(key,x,d),isNB=!!(G.L.branch&&key!=='weaver');   /* the benches in the plan's nominal depths (layout.hug's rows) */
+  for(const B of G.benches){const loE=isNB&&B.i===0?44:18,w=xlSm(B.x0-30,B.x0,x)*xlSm(B.x1+30,B.x1,x)*xlSm(B.d0-loE,B.d0,dn)*xlSm(B.d1+18,B.d1,dn);if(w>0)y+=(own(x,xlDw(key,x,(B.d0+B.d1)/2))-y)*w;}
   if(G.stream){const dx=x-xlStreamXd(G,d),s=G.stream,deep=(1.6+3.6*xlSm(0,260,d))*xlSm(s.to,s.to-160,d),wd=7+9*xlSm(0,300,d);
    if(deep>0&&Math.abs(dx)<wd*3)y-=deep*Math.exp(-(dx*dx)/(wd*wd))*xlSm(-12,25,d);}
   return y;}

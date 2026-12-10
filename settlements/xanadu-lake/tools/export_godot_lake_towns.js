@@ -68,6 +68,7 @@ function layTown(key) {
     if (p.pry != null) L.pry = r3(p.pry + Math.PI);
     if (p.water) L.water = true;
     if (p.ruin) L.ruin = true;
+    if (p.key === 'xa_bridge' || p.key === 'xa_river_span') L.bridge = true;
     lots.push(L);
   }
   const buf = new Float32Array(GROUND_N * GROUND_N);

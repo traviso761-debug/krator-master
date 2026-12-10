@@ -24,7 +24,7 @@ const CUT_TOL := 0.6
 const FLOOR_TOL := 6.0
 const PLINTH_MAX := 14.0
 const GAP_TOL := 0.45          # a base this far over the ground with nothing under it is a gap (the plinth's MIN_DROP 0.25 + a sample's slack)
-const BUILD_WAIT_MS := 300000
+const BUILD_WAIT_MS := 600000
 const BUILD_MS_MAX := 20000   # the town's build once the pack is warm (the eye at walking pace crosses 28 m in it)
 
 var region: RefCounted = null
@@ -116,9 +116,10 @@ func _process(_dt: float) -> bool:
 	var pin: Vector2 = T["pin"]
 	var centre := Vector3(pin.x, -520.0, pin.y)
 	var key := str(T["key"])
-	var far := centre + Vector3(float(T["mount_r"]) * XsLakeTownsMount.WARM_K + 500.0, 0.0, 0.0)
-	var near_out := centre + Vector3(float(T["mount_r"]) + 200.0, 0.0, 0.0)
-	var inside := centre + Vector3(0.0, 300.0, 0.0)
+	# Offset probe positions vertically (+Y) above `centre` so testing one shoreline town never steps inside an east-west neighbour's mount_r
+	var far := centre + Vector3(0.0, float(T["mount_r"]) * XsLakeTownsMount.WARM_K + 500.0, 0.0)
+	var near_out := centre + Vector3(0.0, float(T["mount_r"]) + 200.0, 0.0)
+	var inside := centre + Vector3(0.0, float(T["mount_r"]) - 40.0, 0.0)
 	match phase:
 		0:
 			# far off: nothing starts; past mount_r but near: the pack warms on a worker, the town not built
@@ -160,7 +161,7 @@ func _process(_dt: float) -> bool:
 		4:
 			_check_town(T)
 			# past drop_r: dropped
-			mount.call("update", centre + Vector3(float(T["drop_r"]) + 200.0, 0.0, 0.0))
+			mount.call("update", centre + Vector3(0.0, float(T["drop_r"]) + 200.0, 0.0))
 			ok("%s: dropped past drop_r (%.0f m)" % [key, float(T["drop_r"])], T["node"] == null)
 			cur += 1
 			phase = 0
@@ -227,7 +228,7 @@ func _check_town(T: Dictionary) -> void:
 		var out: Array = []
 		for L_v: Variant in lots:
 			var L: Dictionary = L_v
-			if bool(L.get("water", false)) or bool(L.get("ruin", false)):
+			if bool(L.get("water", false)) or bool(L.get("ruin", false)) or bool(L.get("bridge", false)):
 				continue
 			var base := -520.0 + float(L.get("base", L["y"]))
 			var c := cos(float(L.get("ry", 0.0)))

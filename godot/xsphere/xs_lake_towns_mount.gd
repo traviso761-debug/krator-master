@@ -147,6 +147,12 @@ func _centre_global(T: Dictionary) -> Vector3:
 func update(cam_global: Vector3) -> void:
 	if holder == null or not holder.is_inside_tree():
 		return
+	for T_v: Variant in towns:
+		var T: Dictionary = T_v
+		if T["node"] != null and _centre_global(T).distance_to(cam_global) > float(T["drop_r"]):
+			(T["node"] as Node).queue_free()
+			T["node"] = null
+			stats["dropped"] += 1
 	if _task >= 0:
 		if not WorkerThreadPool.is_task_completed(_task):
 			return
@@ -158,11 +164,7 @@ func update(cam_global: Vector3) -> void:
 	for T_v: Variant in towns:
 		var T: Dictionary = T_v
 		var d := _centre_global(T).distance_to(cam_global)
-		if T["node"] != null and d > float(T["drop_r"]):
-			(T["node"] as Node).queue_free()
-			T["node"] = null
-			stats["dropped"] += 1
-		elif T["node"] == null and not bool(T["failed"]) and d < float(T["mount_r"]) and d < bd:
+		if T["node"] == null and not bool(T["failed"]) and d < float(T["mount_r"]) and d < bd:
 			bd = d
 			best = T
 	if not auto:
@@ -236,7 +238,7 @@ func _build(J: Dictionary) -> void:
 	_ensure_city()
 	var nd: Node3D = J["node"]
 	var st: Dictionary = XsLakeTownBuild.build_buildings(nd, lots, _city, J["height"], ways)
-	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"])
+	st["street_strips"] = XsLakeTownBuild.build_ways(nd, ways, J["height"], lots)
 	st["page_lots"] = lots.size()
 	J["stats"] = st
 

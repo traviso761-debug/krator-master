@@ -47,7 +47,14 @@ const PAL = {
   harboursails:{ ground: 0xf6edd8, a: 0x1b4588, b: 0x24a4b8, c: 0xf0b22c, d: 0xc8422e, e: 0xf7f5ee, f: 0x563420 },/* Pher harbour sails & fishery: morning sky, deep lake blue, turquoise wave, saffron sail, crimson stripe, foam/fish white, hull timber */
   cacaoharvest:{ ground: 0x1c3370, a: 0x2c8e50, b: 0x52b868, c: 0xf0b228, d: 0xc83e2e, e: 0xf5efe0, f: 0x623b24 },/* Pher cacao pods & fair: indigo ground, deep & bright cacao leaf, golden pod, ripe crimson pod, blossom cream, branch bark */
   sulfurexpedition:{ ground: 0x1a2f64, a: 0xf4c424, b: 0x26a8bc, c: 0xd85428, d: 0xf6f3e8, e: 0x465068, f: 0x5c3620 },/* Thalaba sulfur kilns & Gadz-Phol expedition: mountain indigo, sulfur yellow, cataract teal, kiln ember orange, mist white, gorge slate, mule timber */
-  springterraces:{ ground: 0xf5eedb, a: 0x209eb4, b: 0x2f8e4e, c: 0xebc032, d: 0xe86888, e: 0xfaf8f2, f: 0x5c3a24 } /* Thalaba Sipringz & Siteps: warm limewash, spring turquoise, terrace emerald, barley gold, apricot blossom pink, foam white, stone/bark */
+  springterraces:{ ground: 0xf5eedb, a: 0x209eb4, b: 0x2f8e4e, c: 0xebc032, d: 0xe86888, e: 0xfaf8f2, f: 0x5c3a24 },/* Thalaba Sipringz & Siteps: warm limewash, spring turquoise, terrace emerald, barley gold, apricot blossom pink, foam white, stone/bark */
+  honeyhive:{ ground: 0x1b3374, a: 0xf0b224, b: 0xfad854, c: 0xc8542e, d: 0xf8f5ec, e: 0x349c52, f: 0x241a16 },    /* Hani-Dyu honeycomb & bees: royal indigo, amber comb, bright honey, terracotta skep, blossom white, leaf green, bee dark */
+  mulberrysilk:{ ground: 0xf5eedb, a: 0x28864a, b: 0x8e245c, c: 0xecb428, d: 0xfaf8f2, e: 0x1e4692, f: 0x5c3822 }, /* Phloting-Her mulberry & silk: warm limewash, mulberry leaf, berry purple, spun gold silk, white cocoon, cobalt reel, bark */
+  cacaodrying:{ ground: 0xf5ebd4, a: 0x6e3222, b: 0xeca824, c: 0x2a8a4c, d: 0x229eb2, e: 0xc84e30, f: 0xfaf7ef },  /* Milk-Paradais cacao drying floors: sunlit cream, roasted bean, golden pod, shade green, lake teal, court terracotta, stone */
+  crescentnets:{ ground: 0x182e68, a: 0xf2be2c, b: 0x24a8bc, c: 0xf4f2ea, d: 0xd84632, e: 0x683e24, f: 0x10204a }, /* Wening-Mun crescent & nets: twilight lapis, moon/twine gold, wave teal, silver fish, coral float, frame timber, deep water */
+  riverestuary:{ ground: 0xf5ecd6, a: 0x20448c, b: 0x22a2b6, c: 0xd89638, d: 0xf9f7f0, e: 0x2c864e, f: 0xb8422c }, /* Romantik-Kazam estuary & bridge: morning cream, chasm indigo, stream teal, bridge ochre, foam white, bank pine, cured fish */
+  ancestralruins:{ ground: 0x1c2f66, a: 0xdca24a, b: 0x329854, c: 0x24a4b8, d: 0xf5f1e4, e: 0xd84438, f: 0x4a3628 },/* Ansestral-Bhois old town ruins: evening indigo, sandstone arch, vine emerald, shore teal, sail cream, blossom red, mortar */
+  indigocloths:{ ground: 0xf6efe0, a: 0x1b3b8c, b: 0xc8342e, c: 0xf0b428, d: 0x20a4b0, e: 0x9e4e2a, f: 0x4a2e1e }  /* Dalsimar dye vats & cloths: sunwash cream, indigo cloth, madder red, saffron gold, verdigris teal, copper vat, line timber */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -1171,6 +1178,427 @@ const PAINT = {
           const earW = .175 * Math.sin(Math.PI * Math.pow(earS, .75));
           if (Math.abs(sx) < earW) return Math.abs(sx) < .028 ? 'f' : 'c';
         }
+      }
+    }
+    return 'ground';
+  },
+  /* Hani-Dyu (hive) — golden periodic honeycomb cells, arched terracotta clay skep, blossoms & banded honeybees */
+  honeycombbees(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'c';
+    if (yn < .065 || yn > .935) return 'a';
+    /* 3 flying banded honeybees with translucent white wings in upper & side sky */
+    for (const bee of [[.22, .78, 1], [.78, .80, -1], [.50, .87, 1]]) {
+      const bx = bee[0] * W, by = bee[1] * H, dir = bee[2];
+      const u = T.dx(x, bx) * dir, v = y - by;
+      /* wings */
+      if (Math.hypot((u + .012 * W) / (.038 * W), (v - .038 * H) / (.026 * H)) < 1.0) return 'd';
+      if (Math.hypot((u - .018 * W) / (.030 * W), (v - .032 * H) / (.022 * H)) < 1.0) return 'd';
+      /* oval striped bee body & head */
+      if (Math.hypot(u / (.055 * W), v / (.030 * H)) < 1.0) {
+        const stripe = Math.floor((u / (.055 * W) + 1) * 3.5) % 2;
+        return stripe === 0 ? 'b' : 'f';
+      }
+      if (Math.hypot((u - .058 * W) / (.022 * W), (v + .004 * H) / (.020 * H)) < 1.0) return 'f';
+    }
+    /* rooted wildflower stems & 5-petal white blossoms flanking the central skep */
+    for (const fl of [[.15, .64, -.02], [.30, .58, .02], [.70, .58, -.02], [.85, .64, .02]]) {
+      const fx = fl[0] * W, fy = fl[1] * H;
+      const fu = T.dx(x, fx), fv = y - fy, fr = Math.hypot(fu, fv), fa = Math.atan2(fv, fu);
+      if (fr < .017 * W) return 'a';
+      if (fr < .050 * W * (.66 + .34 * Math.cos(5 * fa))) return 'd';
+      /* stem & attached paired leaves down to honeycomb band */
+      if (y >= .36 * H && y <= fy) {
+        const t = (y - .36 * H) / Math.max(1e-4, fy - .36 * H);
+        const sx = fx + fl[2] * W * Math.sin(Math.PI * t);
+        const su = T.dx(x, sx);
+        for (const sd of [-1, 1]) {
+          const ly = (.36 + (.10 + (sd > 0 ? .05 : 0))) * H;
+          const du = su * sd, dv = y - ly, ang = .45;
+          const lu = du * Math.cos(ang) + dv * Math.sin(ang), lv = -du * Math.sin(ang) + dv * Math.cos(ang);
+          const ls = lu / (.075 * W);
+          if (ls >= 0 && ls <= 1 && Math.abs(lv) <= .022 * W * Math.sin(Math.PI * ls)) return 'e';
+        }
+        if (Math.abs(su) < .009 * W) return 'e';
+      }
+    }
+    /* central arched terracotta clay hive-skep dome (x = 0.5*W, yn = 0.40..0.76) */
+    {
+      const su = Math.abs(T.dx(x, .5 * W));
+      const skepW = yn < .52 ? .13 * W : .13 * W * Math.sqrt(Math.max(0, 1 - Math.pow((yn - .52) / .24, 2)));
+      if (yn >= .40 && yn <= .76 && su <= skepW) {
+        if (yn < .50 && su < .032 * W * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, yn - .43) / .07, 2)))) return 'f';
+        if (Math.abs(((yn - .40) * 18) - Math.round((yn - .40) * 18)) < .16) return 'a';
+        return 'c';
+      }
+    }
+    /* lower register (yn = 0.065..0.41): exact periodic hexagonal honeycomb lattice */
+    if (yn <= .41) {
+      const cols = 10, cw = W / cols, ch = cw / Math.sqrt(3) * 1.5;
+      const row = Math.floor(y / ch), u0 = (x + (row % 2) * cw * .5);
+      const col = Math.floor(u0 / cw);
+      let best = 1e9, bi = 0, bj = 0;
+      for (let dj = -1; dj <= 1; dj++) {
+        const rj = row + dj, cy = (rj + .5) * ch;
+        for (let di = -1; di <= 1; di++) {
+          const ci = col + di, cx = ((ci + .5) * cw - (rj % 2) * cw * .5);
+          const dx = Math.abs(T.dx(x, ((cx % W) + W) % W)), dy = Math.abs(y - cy);
+          /* flat-topped / pointy-topped hex metric */
+          const hd = Math.max(dx, dx * .5 + dy * (Math.sqrt(3) * .5));
+          if (hd < best) { best = hd; bi = ((ci % cols) + cols) % cols; bj = rj; }
+        }
+      }
+      const rad = cw * .5;
+      if (best > rad * .84) return 'a';
+      if (best > rad * .72) return 'c';
+      const glint = ((bi * 7 + bj * 13) % 3) === 0;
+      return (glint || best < rad * .36) ? 'b' : 'a';
+    }
+    return 'ground';
+  },
+  /* Phloting-Her (mulberry) — arching mulberry boughs with attached leaves, purple berries, white cocoons & silk reel wheel */
+  mulberrysilk(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'e';
+    if (yn < .065 || yn > .935) return 'c';
+    /* lower register (yn = 0.08..0.42): golden silk skein waves & central spoked cobalt reeling wheel */
+    {
+      const wu = T.dx(x, .5 * W), wv = y - .25 * H, wr = Math.hypot(wu, wv), wa = Math.atan2(wv, wu);
+      if (wr < .155 * H) {
+        if (wr > .128 * H) return 'e';
+        if (wr > .108 * H) return 'c';
+        if (wr < .034 * H) return wr < .016 * H ? 'c' : 'e';
+        const spoke = Math.abs(Math.sin(4 * wa)) * wr;
+        if (spoke < .011 * H) return 'e';
+      }
+      /* taut & billowing golden silk threads feeding from left/right into the reel wheel */
+      for (const sgn of [-1, 1]) {
+        const sy = (.25 + sgn * .055 * Math.sin(2 * Math.PI * (x / W))) * H;
+        if (Math.abs(y - sy) < .014 * H) return 'c';
+        const sy2 = (.14 + .025 * Math.cos(4 * Math.PI * (x / W) + sgn)) * H;
+        if (Math.abs(y - sy2) < .012 * H) return 'c';
+      }
+    }
+    /* upper register (yn = 0.44..0.90): periodic sinuous mulberry bough, serrated leaves, ripe berries & white cocoons */
+    const bY = x0 => (.69 + .065 * Math.sin(2 * Math.PI * (x0 / W))) * H;
+    /* leaves, berries & cocoons anchored at 4 periodic nodes across the bough */
+    for (let k = 0; k < 4; k++) {
+      const nx = (k + .5) * .25 * W, ny = bY(nx), sd = k % 2 === 0 ? 1 : -1;
+      /* upward & downward leaves attached directly by petiole at (nx, ny) */
+      for (const ldir of [1, -1]) {
+        const ang = ldir * (.65 + .15 * sd), du = T.dx(x, nx) * (ldir > 0 ? 1 : -1), dv = y - ny;
+        const lu = du * Math.cos(ang) + dv * Math.sin(ang), lv = -du * Math.sin(ang) + dv * Math.cos(ang);
+        if (lu >= 0 && lu <= .03 * W && Math.abs(lv) < .007 * W) return 'f';
+        const s = (lu - .02 * W) / (.125 * W);
+        if (s >= 0 && s <= 1) {
+          const tooth = 1 + .10 * Math.sin(s * Math.PI * 7);
+          const hw = .048 * W * Math.sin(Math.PI * Math.pow(s, .72)) * tooth;
+          if (Math.abs(lv) <= hw) return Math.abs(lv) < .005 * W && s < .82 ? 'c' : 'a';
+        }
+      }
+      /* hanging ripe purple-crimson mulberry cluster on short stem below node */
+      const mx = nx + sd * .035 * W, my = ny - .085 * H;
+      const mu = T.dx(x, mx), mv = y - my;
+      if (Math.abs(mu) < .007 * W && y >= my && y <= bY(mx)) return 'f';
+      for (const dr of [[0, .022], [-.014, .008], [.014, .008], [-.015, -.008], [.015, -.008], [0, -.006], [0, -.022]]) {
+        if (Math.hypot(mu - dr[0] * W, mv - dr[1] * H) < .014 * W) return 'b';
+      }
+      /* plump white silkworm cocoon with crisp golden-bark outline suspended in clear gap */
+      const cx = nx - sd * .082 * W, cy = ny - .118 * H;
+      const cu = T.dx(x, cx), cv = y - cy;
+      const cr = Math.hypot(cu / (.025 * W), cv / (.040 * H));
+      if (Math.abs(cu) < .005 * W && y >= cy && y <= bY(cx)) return 'c';
+      if (cr < 1.0) {
+        if (cr > .83) return 'f';
+        return Math.abs(((cv / (.036 * H)) * 3.5) - Math.round((cv / (.036 * H)) * 3.5)) < .11 ? 'c' : 'd';
+      }
+    }
+    if (Math.abs(y - bY(x)) < .016 * H) return 'f';
+    return 'ground';
+  },
+  /* Milk-Paradais (cocoa) — sunny stone drying floor with raked cacao beans under emerald shade boughs & golden cacao pods */
+  cacaodrying(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    /* upper canopy (yn = 0.62..0.96): periodic overarching shade-tree bough, leaves & ribbed golden cacao pods */
+    const bY = x0 => (.83 + .045 * Math.cos(2 * Math.PI * (x0 / W))) * H;
+    for (let k = 0; k < 3; k++) {
+      const px = (k + .5) * (W / 3), py = bY(px) - .11 * H;
+      const pu = T.dx(x, px), pv = y - py;
+      /* pod stem cleanly linking pod crown to bough */
+      if (Math.abs(pu) < .009 * W && y >= py + .05 * H && y <= bY(px)) return 'a';
+      /* pointed ribbed golden cacao pod */
+      const ps = (pv + .075 * H) / (.15 * H);
+      if (ps >= 0 && ps <= 1) {
+        const pw = .044 * W * Math.sin(Math.PI * Math.pow(ps, .82));
+        if (Math.abs(pu) <= pw) {
+          const rib = Math.abs(Math.sin((pu / Math.max(1e-4, pw)) * Math.PI * 2.5)) < .20;
+          return rib ? 'e' : 'b';
+        }
+      }
+      /* paired shade leaves flanking each pod on the bough */
+      for (const sd of [-1, 1]) {
+        const lx = px + sd * .045 * W, ly = bY(lx);
+        const du = T.dx(x, lx) * sd, dv = y - ly, ang = -.28;
+        const lu = du * Math.cos(ang) + dv * Math.sin(ang), lv = -du * Math.sin(ang) + dv * Math.cos(ang);
+        const ls = lu / (.12 * W);
+        if (ls >= 0 && ls <= 1 && Math.abs(lv) <= .038 * W * Math.sin(Math.PI * ls)) {
+          return Math.abs(lv) < .005 * W && ls < .85 ? 'b' : 'c';
+        }
+      }
+    }
+    if (Math.abs(y - bY(x)) < .017 * H) return 'a';
+    /* middle band (yn = 0.48..0.58): sparkling turquoise Lake Erehwon horizon */
+    if (yn >= .48 && yn <= .57) {
+      const rip = Math.sin(2 * Math.PI * (x / W) * 4 + yn * 35);
+      return (yn > .545 || rip > .68) ? 'f' : 'd';
+    }
+    /* lower register (yn = 0.04..0.48): paved stone drying court & raked furrows of roasted cacao beans */
+    if (yn < .48) {
+      if (yn > .445 || yn < .075) return 'f';
+      /* wooden bean-turning rake leaning across center court */
+      const ru = T.dx(x, .5 * W), rv = yn - .26;
+      const ha = .38, hu = ru * Math.cos(ha) + (rv * H) * Math.sin(ha), hv = -ru * Math.sin(ha) + (rv * H) * Math.cos(ha);
+      if (Math.abs(hu) < .009 * W && hv >= -.13 * H && hv <= .15 * H) return 'f';
+      if (Math.abs(hv + .13 * H) < .014 * H && Math.abs(hu) < .065 * W) return 'f';
+      /* raked sinusoidal rows of oval cacao beans on sunlit terracotta-cream patio */
+      const fy = yn + .018 * Math.sin(2 * Math.PI * (x / W) * 3);
+      const band = ((fy - .09) / .072);
+      const bf = (band % 1 + 1) % 1;
+      if (band >= 0 && band < 4.8 && bf < .58) {
+        /* packed cacao beans inside furrow */
+        const bx = ((x / W * 22 + Math.floor(band) * .37) % 1 + 1) % 1 - .5;
+        const by = (bf / .58) - .5;
+        if (Math.hypot(bx / .38, by / .42) < 1.0) return 'a';
+        return 'b';
+      }
+      /* court paving joints */
+      const jx = Math.abs(((x / W * 8) % 1) - .5) < .03, jy = Math.abs(((yn * 10) % 1) - .5) < .04;
+      return (jx || jy) ? 'f' : 'e';
+    }
+    return 'ground';
+  },
+  /* Wening-Mun (net) — golden waning crescent moon, diamond fishing nets hung on timber drying poles & silver lake fish */
+  crescentnets(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    /* upper sky: golden waning crescent moon (left-lit C-crescent!) & stars */
+    {
+      const mu = T.dx(x, .5 * W), mv = y - .80 * H;
+      const rOuter = Math.hypot(mu, mv), rCut = Math.hypot(mu - .048 * W, mv - .012 * H);
+      if (rOuter < .115 * H && rCut > .098 * H) return 'a';
+      for (const st of [[.18, .83], [.32, .75], [.68, .75], [.82, .83]]) {
+        const su = Math.abs(T.dx(x, st[0] * W)), sv = Math.abs(y - st[1] * H);
+        if ((su < .007 * W && sv < .026 * H) || (sv < .007 * H && su < .022 * W) || Math.hypot(su, sv) < .011 * W) return 'c';
+      }
+    }
+    /* lower register (yn = 0.04..0.28): scalloped turquoise lake waves & 2 leaping silver fish */
+    if (yn <= .29) {
+      for (const fs of [[.25, .15, 1], [.75, .15, -1]]) {
+        const fu = T.dx(x, fs[0] * W) * fs[2], fv = y - fs[1] * H;
+        /* tail fin */
+        if (fu < -.048 * W && fu > -.082 * W && Math.abs(fv) < (-.036 * W - fu) * .95) return 'c';
+        /* sleek fish body & eye */
+        if (Math.hypot(fu / (.056 * W), fv / (.025 * H)) < 1.0) {
+          if (Math.hypot(fu - .032 * W, fv - .005 * H) < .006 * W) return 'f';
+          return fv > .006 * H ? 'a' : 'c';
+        }
+      }
+      const wTop = .25 + .024 * Math.sin(2 * Math.PI * (x / W) * 4);
+      if (yn <= wTop) {
+        if (yn > wTop - .022) return 'c';
+        const crest = Math.sin(2 * Math.PI * (x / W) * 5 + yn * 28);
+        return crest > .55 ? 'c' : crest < -.45 ? 'f' : 'b';
+      }
+    }
+    /* middle register (yn = 0.24..0.68): 2 periodic timber drying posts & catenary diamond-mesh net spans */
+    for (const px of [0, .5]) {
+      const pu = Math.abs(T.dx(x, px * W));
+      if (yn >= .23 && yn <= .68 && pu < .018 * W) return pu > .012 * W ? 'a' : 'e';
+      if (yn >= .66 && yn <= .70 && pu < .028 * W) return 'a';
+    }
+    /* two catenary net spans between posts x=0..0.5*W and x=0.5*W..W */
+    const spanU = ((x / (.5 * W)) % 1 + 1) % 1; /* 0..1 across each half-tile span */
+    const topRope = .65 - .085 * Math.sin(Math.PI * spanU);
+    const botRope = .31 - .055 * Math.sin(Math.PI * spanU);
+    /* coral-red net floats strung along the top headline */
+    for (let fk = 1; fk <= 5; fk++) {
+      const fu0 = fk / 6, fx0 = (Math.floor(x / (.5 * W)) * .5 + fu0 * .5) * W;
+      const fy0 = (.65 - .085 * Math.sin(Math.PI * fu0)) * H;
+      if (Math.hypot(T.dx(x, ((fx0 % W) + W) % W) / (.014 * W), (y - fy0) / (.019 * H)) < 1.0) return 'd';
+    }
+    if (Math.abs(yn - topRope) < .010 || Math.abs(yn - botRope) < .009) return 'a';
+    if (yn < topRope && yn > botRope) {
+      /* crisp diagonal diamond twine mesh */
+      const mu = (x / W) * 18, mv = yn * 14;
+      const d1 = Math.abs((mu + mv) - Math.round(mu + mv)), d2 = Math.abs((mu - mv) - Math.round(mu - mv));
+      if (d1 < .11 || d2 < .11) return 'a';
+    }
+    return 'ground';
+  },
+  /* Romantik-Kazam (mouth) — chasm hills, mountain stream under stone arch footbridge meeting lake waves & fish racks */
+  riverestuary(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    const cu = T.dx(x, .5 * W), acu = Math.abs(cu);
+    /* foreground left & right banks (yn = 0.20..0.46): timber fish-drying racks with hanging red-gold cured fish */
+    for (const rx of [.16, .84]) {
+      const ru = T.dx(x, rx * W), aru = Math.abs(ru);
+      if (yn >= .22 && yn <= .44 && Math.abs(aru - .085 * W) < .011 * W) return 'a';
+      if (Math.abs(yn - .43) < .011 && aru <= .096 * W) return 'a';
+      for (const fo of [-.05, 0, .05]) {
+        const fu = ru - fo * W;
+        if (Math.abs(fu) < .004 * W && yn >= .39 && yn <= .43) return 'a';
+        if (yn >= .29 && yn <= .395 && Math.hypot(fu / (.014 * W), (yn - .345) / .048) < 1.0) return 'f';
+      }
+    }
+    /* central stone arch footbridge (xa_bridge) spanning the estuary mouth (yn = 0.36..0.54, acu <= 0.24*W) */
+    if (acu <= .24 * W) {
+      const deckTop = .51 - .14 * Math.pow(acu / (.24 * W), 2);
+      const archOpen = .35 + .105 * Math.sqrt(Math.max(0, 1 - Math.pow(acu / (.135 * W), 2)));
+      if (yn <= deckTop && yn >= (acu < .135 * W ? archOpen : .35)) {
+        if (yn > deckTop - .022) return 'f';
+        const voussoir = Math.abs(((acu / W * 28) % 1) - .5) < .08 || Math.abs(((yn * 22) % 1) - .5) < .10;
+        return voussoir ? 'd' : 'c';
+      }
+    }
+    /* lower lake estuary basin (yn = 0.04..0.24) + cascading chasm stream down center */
+    const streamHalf = (.055 + .11 * Math.max(0, .62 - yn)) * W;
+    if (yn <= .22 || (yn <= .78 && acu < streamHalf)) {
+      if (yn <= .22) {
+        const wv = Math.sin(2 * Math.PI * (x / W) * 5 + yn * 34);
+        return (Math.abs(yn - .21) < .014 || wv > .58) ? 'd' : wv < -.5 ? 'a' : 'b';
+      }
+      const foam = Math.sin((cu / Math.max(1e-4, streamHalf)) * Math.PI * 2.5 + yn * 28);
+      return (acu > streamHalf - .010 * W || foam > .48) ? 'd' : 'b';
+    }
+    /* twin romantic chasm hills & pines framing the river gorge (yn = 0.22..0.84) */
+    const hillTop = .36 + .46 * Math.sin(Math.PI * Math.min(1, Math.max(0, (acu - .05 * W) / (.45 * W))));
+    if (yn >= .22 && yn <= hillTop) {
+      if (yn > hillTop - .024) return 'c';
+      return yn > hillTop - .15 ? 'a' : 'e';
+    }
+    /* golden morning sun rising over the chasm notch */
+    const sr = Math.hypot(cu, y - .83 * H);
+    if (sr < .08 * H) return 'c';
+    if (sr < .115 * H && sr > .095 * H) return 'f';
+    return 'ground';
+  },
+  /* Ansestral-Bhois (old-thalaba) — vine-draped roofless sandstone serai arches above tranquil lake shore & lone dugout */
+  ancestralruins(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    /* lower register (yn = 0.04..0.26): lone moored fishing dugout on turquoise ripples */
+    if (yn <= .26) {
+      const bu = T.dx(x, .5 * W), bv = yn - .19;
+      /* dugout mast & furled cream pennant */
+      if (Math.abs(bu + .02 * W) < .007 * W && yn >= .19 && yn <= .32) return 'a';
+      if (bu >= -.013 * W && bu <= .065 * W && yn >= .25 && yn <= .31 && Math.abs(yn - .28) < .028 * (1 - (bu + .013 * W) / (.085 * W))) return 'e';
+      /* curved dugout hull */
+      if (Math.abs(bu) < .135 * W && bv >= -.038 && bv <= .008) {
+        const keel = -.036 * Math.cos((bu / (.135 * W)) * Math.PI * .5);
+        if (bv >= keel) return bv > -.006 ? 'd' : 'a';
+      }
+      const wTop = .20 + .016 * Math.sin(2 * Math.PI * (x / W) * 4);
+      if (yn <= wTop) {
+        const r = Math.sin(2 * Math.PI * (x / W) * 5 + yn * 32);
+        return (yn > wTop - .016 || r > .60) ? 'd' : 'c';
+      }
+    }
+    /* middle/upper register (yn = 0.26..0.82): 3 roofless weathered stone arches & broken stepped gables of Old Thalaba */
+    const bayW = W / 3, bi = Math.floor(x / bayW), bx = (bi + .5) * bayW;
+    const u = T.dx(x, bx), au = Math.abs(u);
+    /* climbing emerald vines & crimson blossoms rooted directly along the stone piers (au ~ 0.125*W) */
+    for (const ps of [-1, 1]) {
+      const pierX = bx + ps * (bayW * .5), pu = T.dx(x, ((pierX % W) + W) % W);
+      const vineTop = (bi === 1 ? .76 : .68) * H;
+      if (y >= .26 * H && y <= vineTop + .035 * H) {
+        const vx = .018 * W * Math.sin(Math.min(yn, vineTop / H) * 22 + bi);
+        const vu = pu - vx;
+        if (Math.hypot(vu, y - vineTop) < .022 * W) return Math.hypot(vu, y - vineTop) < .008 * W ? 'a' : 'e';
+        if (y <= vineTop) {
+          for (const lk of [.38, .50, .62]) {
+            if (lk * H > vineTop - .03 * H) continue;
+            const lsd = (Math.round(lk * 10) % 2) ? 1 : -1;
+            const vxAt = .018 * W * Math.sin(lk * 22 + bi);
+            const du = (pu - vxAt) * lsd, dv = y - lk * H, ang = .42;
+            const lu = du * Math.cos(ang) + dv * Math.sin(ang), lv = -du * Math.sin(ang) + dv * Math.cos(ang);
+            const ls = lu / (.058 * W);
+            if (ls >= 0 && ls <= 1 && Math.abs(lv) <= .020 * W * Math.sin(Math.PI * ls)) return 'b';
+          }
+          if (Math.abs(vu) < .008 * W) return 'b';
+        }
+      }
+    }
+    /* broken roofless masonry facade with open sky seen right through the arches! */
+    const wallTop = (bi === 1 ? .80 : .71) - .07 * Math.floor((au / (bayW * .5)) * 3) * .35;
+    const archH = .54 + (bi === 1 ? .05 : 0);
+    const archR = bayW * .30;
+    const inOpening = au < archR && yn < (yn < archH - .09 ? archH : (archH - .09) + .09 * Math.sqrt(Math.max(0, 1 - Math.pow(au / archR, 2))));
+    if (yn >= .26 && yn <= wallTop && !inOpening) {
+      /* stone blocks & mortar joints */
+      const course = Math.floor(yn * 22);
+      const jv = Math.abs((yn * 22) - Math.round(yn * 22)) < .11;
+      const jh = Math.abs(((x / W * 15 + (course % 2) * .5) % 1) - .5) < .055;
+      if (au < archR + .020 * W && yn > archH - .10 && yn < archH + .035) return 'd';
+      return (jv || jh) ? 'f' : 'a';
+    }
+    /* evening stars twinkling through the roofless arches & upper sky */
+    for (const st of [[.17, .86], [.50, .89], [.83, .85], [.50, .48]]) {
+      const su = Math.abs(T.dx(x, st[0] * W)), sv = Math.abs(y - st[1] * H);
+      if (Math.hypot(su, sv) < .010 * W || (su < .005 * W && sv < .020 * H) || (sv < .005 * H && su < .018 * W)) return 'd';
+    }
+    return 'ground';
+  },
+  /* Dalsimar (dyer) — steaming hammered-copper dye vats & colourful billowing festoons of dyed cloth on lines */
+  indigocloths(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    /* lower register (yn = 0.04..0.34): 3 steaming copper dye vats over glowing hearths & rising dye vapour */
+    {
+      const vw = W / 3, vi = Math.floor(x / vw), vx = (vi + .5) * vw;
+      const vu = T.dx(x, vx), avu = Math.abs(vu);
+      const dyeCol = ['a', 'b', 'd'][vi % 3];
+      /* rising steam wisps from vat surface (yn = 0.27..0.41) */
+      if (yn >= .27 && yn <= .40) {
+        const sw = .018 * W * Math.sin((yn - .27) * 28 + vi);
+        if (Math.abs(vu - sw) < .016 * W * (1 - (yn - .27) / .16)) return dyeCol;
+      }
+      /* flared copper cauldron vat & dyed liquor meniscus (yn = 0.11..0.28) */
+      if (yn >= .11 && yn <= .28) {
+        const rad = (.085 + .032 * ((yn - .11) / .17)) * W;
+        if (avu <= rad) {
+          if (yn > .252) return avu < rad - .012 * W ? dyeCol : 'c';
+          /* hearth arch at cauldron base */
+          if (yn < .165 && avu < .030 * W) return avu < .016 * W ? 'c' : 'b';
+          if (Math.abs(yn - .20) < .010) return 'c';
+          return 'e';
+        }
+      }
+      if (yn < .11) return yn > .09 ? 'c' : 'd';
+    }
+    /* upper & middle registers: timber posts + two tiers of drying lines hung with dyed cloths */
+    for (const px of [0, .5]) {
+      const pu = Math.abs(T.dx(x, px * W));
+      if (yn >= .34 && yn <= .92 && pu < .014 * W) return 'f';
+    }
+    for (const tier of [[.89, .65, 0], [.60, .37, 2]]) {
+      const yLine = tier[0] - .025 * Math.sin(2 * Math.PI * (x / W));
+      if (Math.abs(yn - yLine) < .008) return 'f';
+      /* 4 billowing dyed cloth banners hung cleanly from yLine down to tier[1] */
+      const nC = 4, cw = W / nC, ci = Math.floor(x / cw), cx = (ci + .5) * cw;
+      const cu = T.dx(x, cx), sway = .012 * W * Math.sin((yLine - yn) * 14 + ci);
+      const acu = Math.abs(cu - sway);
+      const col = ['a', 'b', 'c', 'd'][(ci + tier[2]) % 4];
+      const acc = ['c', 'd', 'b', 'a'][(ci + tier[2]) % 4];
+      const bot = tier[1] + .012 * Math.cos(cu / (.08 * W) * Math.PI);
+      if (yn <= yLine && yn >= bot && acu <= .088 * W) {
+        /* wooden cloth pegs at top line */
+        if (yn > yLine - .020 && Math.abs(Math.abs(cu) - .055 * W) < .010 * W) return 'f';
+        /* woven Xanadu border stripes near hem */
+        if (yn < bot + .038 && yn > bot + .016) return acc;
+        if (yn < bot + .062 && yn > bot + .050) return 'ground';
+        return col;
       }
     }
     return 'ground';

@@ -72,11 +72,22 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 			var bd := float(L["d"])
 			var deck_cs := CollisionShape3D.new()
 			var deck_bs := BoxShape3D.new()
-			deck_bs.size = Vector3(bw, 0.85, bd + 1.2)
+			deck_bs.size = Vector3(bw, 0.85, bd)
 			deck_cs.shape = deck_bs
 			deck_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, float(L["y"]) - 0.425, 0.0))
 			body.add_child(deck_cs)
-			nb += 1
+			var ramp_len := 3.2
+			var ramp_th := 0.60
+			var ramp_ang := deg_to_rad(20.0)
+			for s_end: float in [-1.0, 1.0]:
+				var rb := Basis(Vector3.RIGHT, s_end * ramp_ang)
+				var r_local := Vector3(0.0, float(L["y"]), s_end * (bd * 0.5 - 0.15)) + rb * Vector3(0.0, -ramp_th * 0.5, s_end * ramp_len * 0.5)
+				var rp_cs := CollisionShape3D.new()
+				var rp_bs := BoxShape3D.new()
+				rp_bs.size = Vector3(bw, ramp_th, ramp_len)
+				rp_cs.shape = rp_bs
+				rp_cs.transform = Transform3D(basis * rb, pos0 + basis * r_local)
+				body.add_child(rp_cs)
 			for s_rail: float in [-1.0, 1.0]:
 				var r_cs := CollisionShape3D.new()
 				var r_bs := BoxShape3D.new()
@@ -84,7 +95,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				r_cs.shape = r_bs
 				r_cs.transform = Transform3D(basis, pos0 + basis * Vector3(s_rail * (bw * 0.5 - 0.25), float(L["y"]) + 0.575, 0.0))
 				body.add_child(r_cs)
-				nb += 1
+			nb += 1
 			continue
 		if bool(L.get("gate", false)):
 			var th_cs := CollisionShape3D.new()
