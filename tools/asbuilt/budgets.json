@@ -77,6 +77,18 @@
    "sparse": 0,
    "unfurnished": 1
   },
+  "kits/yuni/dist/yuni-frontier.html yuni-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 2
+  },
   "settlements/azure-dream/dist/azure-dream.html azure-dream": {
    "door:into a wall": 80,
    "door:not opened": 0,

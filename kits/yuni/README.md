@@ -22,6 +22,17 @@ windows and openings) and `53-assets.js` (`ASSET`, `FURN`, the frame `F`: `F.doo
 planner). The engine is not a kit or a core module: each world that runs it has forked it with its own constants inside
 `10-core.js` (MODULARITY-PLAN.md step 4b says why).
 
+**The frontier homesteads (2026-12-09; `PLAN-FRONTIER.md`).** `python3 tools/build.py kits/yuni --frontier` writes
+`dist/yuni-frontier.html` (four rows of eight: the claim, the homestead, the big house and the Gaudi civic buildings of the SE basin's
+settlers); `python3 kits/yuni/verify.py kits/yuni/dist/yuni-frontier.html --assert` checks it. `YFMOD` (`src/59f`, `[G data]`) is a
+second spec on `core/modhouse` beside `YMOD`: cells of at most a 3.6 m span (timber is scarce), six frames, 59 parts, five occupants
+and four civic buildings, each house a kits/interiors item (one body a cell, joined by doorways) drawn hollow and furnished on the page
+(`src/66-yf-frontier-furnish.js`, `?interiors=0` turns it off; `asbuilt/REVIEW.md`); `59g` draws the parts and `59h` the houses (`yu_fr_poor`, `yu_fr_middle`,
+`yu_fr_rich`, `yu_fr_civic`). `src/06-yf-families.js` adds the basalt, rammed, turf and felt families on this page only, procedural
+until they move into the Yuni and Locus palettes (TODO.md, ride along with the next all-builds rebuild). Only the frontier page loads
+these files (`yunikit.FRONTIER`). Tests: `node kits/yuni/tests/test-frontier.js`, `test-frontier-interiors.js`, `test-frontier-draw.js`;
+the hamlet row is `core/hamlet/ext/23-hamlet-yuni-frontier.js`.
+
 **The Order's chapterhouses (2026-12-07; `core/hall/PLAN-CHAPTERHOUSES.md`, C3).** `python3 tools/build.py kits/yuni --chapters` writes
 `dist/yuni-chapters.html`; `python3 kits/yuni/verify.py kits/yuni/dist/yuni-chapters.html --assert` checks it (the sheet's checks and the
 halls' in their chapters mode, `kits/iziz-vernacular/hall_verify.py`). The chapter at Yuni (HM-08, the original) and the priory at

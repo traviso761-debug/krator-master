@@ -79,6 +79,7 @@ ASBUILT_NIGHTLY = [
     ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
     # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
+    ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
 ]
 
 
