@@ -15,7 +15,7 @@
 // doors unlocked, its floors, walls and stairs put into core/walk (qnIxWalk) with a flight in at each upper door; the balcony in
 // front of the range is a floor. window._feIx reports; FE_IX.walkIn() is verify.py's walk-in check. [web]: three.js.
 const FE_IX=(function(){const S={on:false,buildings:[],rooms:0,pieces:0,fails:[],ms:0,placed:{},walked:0,platform:null,balcony:false,T:{},entry:{}};
- const report=()=>{window._feIx={on:S.on,buildings:S.buildings.map(b=>({id:b.id,levels:b.levels,rooms:b.rooms,kinds:b.kinds,pieces:b.pieces,keys:b.keys,fails:b.fails,door:b.door,more:b.more,walk:b.walk,entries:b.entries,rows:b.rows|0})),
+ const report=()=>{window._feIx={on:S.on,buildings:S.buildings.map(b=>({id:b.id,levels:b.levels,rooms:b.rooms,kinds:b.kinds,pieces:b.pieces,keys:b.keys,fails:b.fails,door:b.door,more:b.more,walk:b.walk,entries:b.entries,rows:b.rows|0,cut:b.cut||null})),
   rooms:S.rooms,pieces:S.pieces,fails:S.fails.slice(0,10),ms:S.ms,built:S.buildings.length,lazy:S.lazy|0,placed:S.placed,walked:S.walked,platform:S.platform,balcony:S.balcony,parapet:S.parapet|0,ladder:S.ladder||null};};
  if(typeof qnIxType!=='function'||typeof KratorInteriors==='undefined'||typeof KratorFurniture==='undefined'){S.fails.push('no interiors on the page');report();return S;}
  S.on=true;const IX=KratorInteriors,W=typeof KWALK!=='undefined'?KWALK:null,T0=KTAGS.page||(KTAGS.page=KTAGS.create({build:'xanadu'})),R2=v=>Math.round(v*100)/100;
@@ -58,16 +58,16 @@ const FE_IX=(function(){const S={on:false,buildings:[],rooms:0,pieces:0,fails:[]
   B.door={n:dr.n,t:dr.t,w:dr.w,h:dr.h,drawn:!!dr.D};
   const mores=(Bd.more||[]).map(M=>{if(M.open)return{level:M.level,n:M.n,t:M.t==null?0:M.t,w:M.w==null?1.2:M.w,h:M.h==null?2.3:M.h,D:null};const d=doorOn(sh,M.level,pose,doors,M.n);if(!d)B.fails.push('no drawn door on storey '+M.level+', face '+M.n.join(','));
    return d?{level:M.level,n:d.n,t:d.t,w:d.w,h:d.h,D:d.D}:null;}).filter(Boolean);
-  const prog={name:'flashing-'+Bd.id,wealth:Bd.wealth,program:Bd.levels,bulbs:false,stair:Bd.stair||null,doors:mores.map(M=>({level:M.level,n:M.n,t:M.t,w:M.w,h:M.h}))};
+  const prog={name:'flashing-'+Bd.id,wealth:Bd.wealth,program:Bd.levels,bulbs:false,batter:false,stair:Bd.stair||null,doors:mores.map(M=>({level:M.level,n:M.n,t:M.t,w:M.w,h:M.h}))};
   let T=null;try{T=offered(Bd.want||[],Bd.only||[],Bd.block||[],()=>{let best=null;for(let k=0;k<3;k++){
-    const U=qnIxType(sh,'fe.'+Bd.id,FE_ROOMS.seed+bi*31+k*7919,{n:dr.n,t:dr.t,w:dr.w,h:dr.h,noPortal:!!dr.noPortal},prog);
+    const U=qnIxType(sh,'fe.'+Bd.id,FE_ROOMS.seed+bi*31+k*7919,{n:dr.n,t:dr.t,w:dr.w,h:dr.h,noPortal:!!dr.noPortal,shut:!!Bd.door.leaf},prog);
     if(!U||!U.G){if(!best)best=U;break;}if(!best||!best.G||U.F.fails.length<best.F.fails.length)best=U;if(!best.F.fails.length)break;}return best;});}
   catch(e){B.fails.push(String(e&&e.message||e));return;}
   if(!T||!T.G){B.fails.push(T&&T.error||'no plan');return;}
   S.T[Bd.id]=T;const g=T.G;g.name='interior:'+Bd.id;
   const side=dr.n[0]!==0,t=side?T.door.at[1]-sh.z:T.door.at[0]-sh.x,Pt=(off,u)=>side?[sh.x+dr.n[0]*off,sh.z+u]:[sh.x+u,sh.z+dr.n[1]*off],bry=side?Math.PI/2:0;
-  /* a door into the rock (the Lip Range's L-2): a shut plank leaf in the plan's street doorway */
-  if(Bd.door.leaf){const q=Pt((side?sh.w:sh.d)/2-.4,t);g.add(kitDraw(()=>{vB('qPlankB',q[0],sh.y+.06,q[1],T.door.w,T.door.h,.08,bry,xC(0x6a4a32));}));}
+  /* the Lip Range's L-2 is cut into the rock: the plan's street door there is no way out (door.shut: qnIxType takes it out of the
+     plan and draws the wall whole; until 2026-12-07 a shut plank leaf stood in an opening the record counted as a way out) */
   /* a body thicker than the shell (the Eye Post's battered base): the doorway run from the plan's face out to the body's (jambs, a
      lintel, a threshold), the depth-only portal moved out to the body's face */
   if(Bd.body){const f0=side?sh.w/2:sh.d/2,f1=side?Bd.body.hw:Bd.body.hd,dep=f1-f0+.04,mid=(f0+f1)/2,dw=T.door.w,dh=T.door.h,w0=xC(0xece4d6);
@@ -75,6 +75,10 @@ const FE_IX=(function(){const S={on:false,buildings:[],rooms:0,pieces:0,fails:[]
     const q=Pt(mid,t);vB('xWashB',q[0],sh.y+dh,q[1],dw+.24,.25,dep,bry,w0);vB('qPlankB',q[0],sh.y,q[1],dw,.06,dep,bry,xC(0xf0e8dc));}));
    const pt=g.getObjectByName('portal');if(pt){const q=Pt(f1+.03,t);pt.position.x=q[0];pt.position.z=q[1];}}
   g.position.set(pose.x,pose.y,pose.z);g.rotation.y=pose.ry;scene.add(g);g.updateMatrixWorld(true);
+  /* the kit's block cut at every door the plan makes (89q5s qnIxCut; the as-built review's M1) */
+  if(typeof qnIxCut==='function')try{B.cut=qnIxCut(T,g);}catch(e){B.fails.push('cut: '+(e&&e.message||e));}
+  /* and the ground dug out of it over its floor (qnIxExcavate; M3: the cone in the Lip Range's rock-cut floors) */
+  if(typeof qnIxExcavate==='function')try{B.dug=qnIxExcavate(T,g,{name:Bd.id});}catch(e){B.fails.push('dig: '+(e&&e.message||e));}
   B.levels=T.plan.levels.length;B.rooms=T.plan.rooms.length;B.kinds=T.plan.levels.map(L=>T.plan.rooms.filter(r=>r.level===L.k).map(r=>r.kind));
   B.more=(T.more||[]).map(M=>({level:M.level,n:M.n,room:M.room}));B.fails=B.fails.concat((T.F.fails||[]).slice(0,4));S.rooms+=B.rooms;
   for(const q of T.F.placed||[]){const w=loc(pose.x,pose.z,q.x,q.z,pose.ry);B.pieces++;S.pieces++;S.placed[q.key]=(S.placed[q.key]|0)+1;if(FE_ROOMS.OWN.indexOf(q.key)>=0)B.keys[q.key]=(B.keys[q.key]|0)+1;

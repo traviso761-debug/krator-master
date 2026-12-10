@@ -12,7 +12,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 
 | Fragment | KB | Tag | THREE | canvas | DOM | events | loop | geom | shader | inst | ray | store | net | Note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `src/65-abyss-00-core.js` | 42.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 103 | 0 | 0 | 0 | 0 | 0 |  |
+| `src/65-abyss-00-core.js` | 42.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 102 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/65-abyss-20-plants.js` | 2.5 | [draw] | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/65-abyss-30-housing.js` | 21.2 | [draw] | 0 | 0 | 0 | 0 | 0 | 64 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/65-abyss-40-shops.js` | 31.3 | [draw] | 0 | 0 | 0 | 0 | 0 | 63 | 0 | 0 | 0 | 0 | 0 |  |

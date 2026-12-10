@@ -89,7 +89,7 @@ function buildVernApothecary(G,o){reseed(8301+(o.v|0));const W=9.6,D=8.4,H1=3.3,
  vcrHerbRack(W/2+1.2,0,-.6,Math.PI/2,3.6,wood);vnPlanter(W/2+1.1,0,2.6,1.6,.7,Math.PI/2,wood);
  vnWaterButt(W/2+.6,0,-D/2+.6,.42,1.0);vnCrate(-1.0,0,-D/2-.9,.8,.2,wood);vnCrate(-.1,0,-D/2-1.0,.7,-.3,wood);vcrJars(-1.0,.64,-D/2-.9,0,.6,3);
  vnDryingRack(1.2,0,-D/2-1.8,0,3.4);vnPlanter(-4.0,Y0-.1,D/2+.8,1.2,.6,0,wood);
- vnFolk(0,D/2+3.6,3,1.6);}
+ }
 
 // ---------------------------------------------------------------- tinker and relic-wright: a salvage-electrics workshop, its counter, a back room to live in
 function buildVernTinker(G,o){reseed(8311+(o.v|0));const W=8.8,D=6.6,H=3.0,Y0=.45,R=1.9;const wood=vC(vPick(VPAL.woodPoor)),boards=vC(vPick(VPAL.woodPoor),.95),iron=vC(0x2e2a26),tarp=vC(vPick([0x6a7a5a,0x8a6a4a,0x5a6a7a]));
@@ -128,7 +128,7 @@ function buildVernTinker(G,o){reseed(8311+(o.v|0));const W=8.8,D=6.6,H=3.0,Y0=.4
  vnCrate(-W/2+.2,0,D/2+2.6,.8,.3,wood);vnCrate(-W/2+1.1,0,D/2+2.8,.7,-.2,wood);for(let k=0;k<4;k++)kput(vPick(['vPipe','vPipeR']),[-W/2+.3+rr(-.2,.2),.66,D/2+2.6+rr(-.2,.2)],qEuler(Math.PI/2,rng()*TAU,0),[.04,.6,.04],null);
  vcrCells(-W/2+1.1,.56,D/2+2.8,.3,.5,2);
  {const q=qEuler(0,.4,Math.PI/2);vPst('vStave',W/2+.95,.42,D/2+2.2,.3,.55,vC(0x3a3632),q);for(const k of[0,.55])kput('vHoop',[W/2+.95-k*Math.cos(.4),.42,D/2+2.2+k*Math.sin(.4)],qEuler(0,.4+Math.PI/2,0),[.42,.42,2],vC(0x6a5a48));}   // a cable drum on its side
- vnFolk(0,D/2+4,2,1.4);}
+ }
 
 // ---------------------------------------------------------------- glassworks: the hall with its sales front, the furnace house and its brick stack, cullet sorted by colour
 function buildVernGlassworks(G,o){reseed(8321+(o.v|0));const W=11.4,D=8.2,H=4.0,Y0=.35,X0=-3.3;const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.adobe)),trim=vC(vPick(VPAL.trim)),brick=vC(vPick([0x9a4a30,0x8a4028,0xa85a3a])),iron=vC(0x2e2a26);
@@ -175,7 +175,7 @@ function buildVernGlassworks(G,o){reseed(8321+(o.v|0));const W=11.4,D=8.2,H=4.0,
   for(const x of[-3.8,2.2])for(const dz of[.05,1.05])vPst('vPost',X0+x,0,bz+dz,.05,1.4,wood);
   vnSacks(X0+2.6,0,bz,4);}
  vnSacks(X0-W/2-1.0,0,1.6,5);vnCrate(X0-W/2-.9,0,3.0,.8,.2,wood);vnCrate(X0+W/2-1.4,0,-D/2-.9,.8,.4,wood);vnWaterButt(X0-4.9,0,-D/2-.7,.45,1.0);
- vnFolk(X0,D/2+3.4,3,2);}
+ }
 
 // ---------------------------------------------------------------- salvage breaker's yard: Ancient scrap broken up under a pipe gantry, sorted in piles; a shop, an office
 function buildVernSalvageYard(G,o){reseed(8331+(o.v|0));const W=29,D=23,WH=2.6;const wood=vC(vPick(VPAL.woodPoor)),iron=vC(0x2e2a26);
@@ -245,7 +245,7 @@ function buildVernSalvageYard(G,o){reseed(8331+(o.v|0));const W=29,D=23,WH=2.6;c
   vBeam([cx-.3,.7,cz+1.0],[cx-.6,.9,cz+2.2],.05,wood);vBeam([cx+.3,.7,cz+1.0],[cx,.9,cz+2.4],.05,wood);vcrStack('vRustB',cx,.85,cz,1.1,1.6,3,.3);}
  kput('vHoop',[-3.4,.55,5.2],qEuler(0,.8,0),[.55,.55,4],vC(0x5a4a3a));
  {const sx=-5.6,sz=3.6;vB('vWood',sx,0,sz,1.2,.25,1.2,0,wood);vPst('vPipe',sx-.5,0,sz,.05,2.2,iron);vBeam([sx-.5,2.1,sz],[sx+.4,2.1,sz],.05,iron,'vIron');vPst('vRope',sx+.3,1.4,sz,.01,.7,vC(0xa89878));vB('vIron',sx+.3,1.2,sz,.4,.2,.4,0,iron);}
- vnFolk(1,2,4,5);}
+ }
 
 VERN.def({key:'vern_apothecary',name:'Apothecary',family:'trade',tags:{type:['market/shop','single-family dwelling'],wealth:'middle',lit:false,role:'apothecary',job:'alchemy'},w:17,d:14,h:13,build:buildVernApothecary});
 VERN.def({key:'vern_tinker',name:'Tinker and relic-wright',family:'trade',tags:{type:['market/shop','industry','single-family dwelling'],wealth:'poor',lit:false,role:'tinker',job:'carpentry'},w:18,d:14,h:10,build:buildVernTinker});

@@ -101,3 +101,12 @@ Built in step **L4** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py quarry`), the plan and its verify (`verify.py --assert ?town=quarry` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py quarry --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Behind the Face.** Qorī cuts Erehwon's stone from the caldera wall. A new bench cut has opened a course of dressed masonry inside the wall, laid too tight for any Xanadui mason: Ancient work, where nobody knew there was any. The quarrymen want to keep cutting, the temple wants it covered, and the Rare Devisers, under the royal licence, want it opened. What it is, is left open.
+2. **Five Years of Stone.** The tune gives Qorī's stone no price, and neither, the masons say, has Erehwon for five years: the city has taken its stone on the Treasury's word. The masons' guild means to stop the barges. Erewhon hook 1, from the side of the people who are owed.
+3. **The Watchers' Chapel.** The Flashing Eye's lake chapel stands at Qorī (Erewhon's lake hook 3), at the foot of the steepest wall on the shore. Its monks have asked for a lamp-signal on the quarry's top bench, in sight of their head house across the water, so that word of the Rift can cross the lake in a night. The quarrymen do not want monks on their bench.

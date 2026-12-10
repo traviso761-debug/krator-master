@@ -296,14 +296,14 @@ var BK_SIM = (function () {
     if (k === 'fg-pens') return { kind: 'folds', act: { WORK: 4 }, indoor: false };
     if (k === 'fg-fair-stand') return { kind: 'fairstand', act: { RACE: 24, SOCIALIZE: 24, TRADE: 8 }, indoor: false };
     if (k === 'fg-cairnhall') return { kind: 'shrine', act: { PRAY: 24, SOCIALIZE: 10 }, indoor: true };
-    if (k === 'fg-hut' || k === 'fg-house' || k === 'fg-longhouse' || k === 'fg-headhouse') {
-      var beds = k === 'fg-hut' ? 4 : k === 'fg-house' ? 6 : k === 'fg-longhouse' ? 8 : 10;
+    if (k === 'fg-hut' || k === 'fg-mod-small' || k === 'fg-house' || k === 'fg-mod-common' || k === 'fg-longhouse' || k === 'fg-mod-welloff' || k === 'fg-headhouse') {
+      var beds = (k === 'fg-hut' || k === 'fg-mod-small') ? 4 : k === 'fg-house' ? 6 : (k === 'fg-longhouse' || k === 'fg-mod-common') ? 8 : 10;
       return { kind: 'home', act: { SLEEP: beds, EAT: beds, WARM: beds, REST: beds }, indoor: true };
     }
     if (/^dalab_/.test(k)) {
       if (k === 'dalab_temple' || k === 'dalab_shrine') return { kind: 'dalab_temple', act: { PRAY: 18, SOCIALIZE: 10 }, indoor: true, org: 'bk.dalab' };
-      if (k === 'dalab_watchtower' || k === 'dalab_compound') return { kind: 'dalab_post', act: { GUARD: 8, SLEEP: 10, EAT: 10, WARM: 10 }, indoor: true, org: 'bk.dalab' };
-      if (k === 'dalab_shops' || k === 'dalab_scribes' || k === 'dalab_warehouse') return { kind: 'dalab_work', act: { WORK: 8, TRADE: 6, DELIVER: 6 }, indoor: true, org: 'bk.dalab' };
+      if (k === 'dalab_watchtower' || k === 'dalab_compound' || k === 'dalab_giant_hall') return { kind: 'dalab_post', act: { GUARD: 12, SLEEP: 14, EAT: 14, WARM: 14 }, indoor: true, org: 'bk.dalab' };
+      if (k === 'dalab_shops' || k === 'dalab_scribes' || k === 'dalab_warehouse' || k === 'dalab_healers' || k === 'dalab_seed_bank') return { kind: 'dalab_work', act: { WORK: 10, TRADE: 8, DELIVER: 6 }, indoor: true, org: 'bk.dalab' };
       return { kind: 'dalab_home', act: { SLEEP: 12, EAT: 12, WARM: 12, REST: 12 }, indoor: true, org: 'bk.dalab' };
     }
     if (/^xa_/.test(k)) {
@@ -467,47 +467,47 @@ var BK_SIM = (function () {
     if (SIM.needs) SIM.needs(B.NEEDS);
     B.doubleHallId = doubleHallId || 'bk.truce.hearth';
 
-    /* Roles & Schedules across all quarters */
+    /* Roles & Schedules across all quarters (~430 presented citizens & sledges for 8,500 core + missions + Winterings) */
     var ROLES = [
-      { id: 'market-trader', org: 'bk.town', n: 26, home: 'home', work: 'market', act: 'TRADE',
+      { id: 'market-trader', org: 'bk.town', n: 36, home: 'home', work: 'market', act: 'TRADE',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'TRADE'], [12, 'EAT'], [13, 'TRADE'], [17, 'SOCIALIZE'], [19, 'WARM'], [21, 'SLEEP']] },
-      { id: 'ice-keeper', org: 'bk.town', n: 20, home: 'home', work: 'icehouse', act: 'WORK',
+      { id: 'ice-keeper', org: 'bk.town', n: 28, home: 'home', work: 'icehouse', act: 'WORK',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'WORK'], [11, 'DELIVER'], [13, 'EAT'], [14, 'WORK'], [18, 'WARM'], [21, 'SLEEP']] },
-      { id: 'ropemaker', org: 'bk.town', n: 18, home: 'home', work: 'ropewalk', act: 'WORK',
+      { id: 'ropemaker', org: 'bk.town', n: 24, home: 'home', work: 'ropewalk', act: 'WORK',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'WORK'], [12, 'EAT'], [13, 'WORK'], [18, 'SOCIALIZE'], [20, 'WARM'], [22, 'SLEEP']] },
-      { id: 'smith', org: 'bk.town', n: 12, home: 'home', work: 'smithy', act: 'WORK',
+      { id: 'smith', org: 'bk.town', n: 16, home: 'home', work: 'smithy', act: 'WORK',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'WORK'], [12, 'EAT'], [13, 'WORK'], [18, 'WARM'], [20, 'SOCIALIZE'], [22, 'SLEEP']] },
-      { id: 'felter', org: 'bk.town', n: 10, home: 'home', work: 'tannery', act: 'WORK',
+      { id: 'felter', org: 'bk.town', n: 14, home: 'home', work: 'tannery', act: 'WORK',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'WORK'], [12, 'EAT'], [13, 'WORK'], [17, 'BUY'], [19, 'WARM'], [21, 'SLEEP']] },
-      { id: 'herder', org: 'bk.town', n: 18, home: 'home', work: 'folds', act: 'WORK',
+      { id: 'herder', org: 'bk.town', n: 24, home: 'home', work: 'folds', act: 'WORK',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'WORK'], [10, 'RACE'], [12, 'EAT'], [13, 'WORK'], [18, 'WARM'], [21, 'SLEEP']] },
-      { id: 'innkeeper', org: 'bk.town', n: 10, home: 'inn', work: 'inn', act: 'WORK',
+      { id: 'innkeeper', org: 'bk.town', n: 14, home: 'inn', work: 'inn', act: 'WORK',
         sched: [[0, 'SLEEP'], [6, 'WORK'], [12, 'EAT'], [13, 'WORK'], [20, 'WARM'], [23, 'SLEEP']] },
-      { id: 'townsfolk', org: 'bk.town', n: 36, home: 'home', work: 'warehouse', act: 'WORK',
+      { id: 'townsfolk', org: 'bk.town', n: 54, home: 'home', work: 'warehouse', act: 'WORK',
         sched: [[0, 'SLEEP'], [7, 'EAT'], [8, 'BUY'], [10, 'WORK'], [13, 'EAT'], [14, 'SOCIALIZE'], [17, 'PRAY'], [19, 'WARM'], [21, 'SLEEP']] },
-      { id: 'child', org: 'bk.town', n: 16, home: 'home', work: 'fairstand', act: 'RACE', speed: 1.45,
+      { id: 'child', org: 'bk.town', n: 22, home: 'home', work: 'fairstand', act: 'RACE', speed: 1.45,
         sched: [[0, 'SLEEP'], [7, 'EAT'], [8, 'RACE'], [11, 'SOCIALIZE'], [13, 'EAT'], [14, 'RACE'], [17, 'WARM'], [20, 'SLEEP']] },
-      { id: 'elder', org: 'bk.town', n: 12, home: 'home', work: 'sanctuary', act: 'SOCIALIZE', speed: 0.92,
+      { id: 'elder', org: 'bk.town', n: 16, home: 'home', work: 'sanctuary', act: 'SOCIALIZE', speed: 0.92,
         sched: [[0, 'SLEEP'], [7, 'EAT'], [8, 'PRAY'], [10, 'SOCIALIZE'], [13, 'EAT'], [15, 'WARM'], [18, 'SOCIALIZE'], [20, 'SLEEP']] },
-      { id: 'traveller', org: 'bk.travellers', n: 35, home: 'vardo_camp', work: 'fairstand', act: 'RACE',
+      { id: 'traveller', org: 'bk.travellers', n: 45, home: 'vardo_camp', work: 'fairstand', act: 'RACE',
         sched: [[0, 'SLEEP'], [7, 'EAT'], [8, 'TRADE'], [10, 'RACE'], [13, 'EAT'], [14, 'SOCIALIZE'], [18, 'WARM'], [22, 'SLEEP']] },
-      { id: 'vardo-smith', org: 'bk.travellers', n: 14, home: 'vardo_camp', work: 'vardo_camp', act: 'WORK',
+      { id: 'vardo-smith', org: 'bk.travellers', n: 18, home: 'vardo_camp', work: 'vardo_camp', act: 'WORK',
         sched: [[0, 'SLEEP'], [7, 'EAT'], [8, 'WORK'], [12, 'EAT'], [13, 'TRADE'], [17, 'WARM'], [20, 'SOCIALIZE'], [22, 'SLEEP']] },
-      { id: 'kradz-factor', org: 'bk.kradz', n: 8, home: 'inn', work: 'icehouse', act: 'DELIVER',
+      { id: 'kradz-factor', org: 'bk.kradz', n: 10, home: 'inn', work: 'icehouse', act: 'DELIVER',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'DELIVER'], [10, 'TRADE'], [13, 'EAT'], [14, 'DELIVER'], [18, 'WARM'], [21, 'SLEEP']] },
-      { id: 'dalab-factor', org: 'bk.dalab', n: 14, home: 'dalab_home', work: 'dalab_work', act: 'TRADE',
+      { id: 'dalab-factor', org: 'bk.dalab', n: 22, home: 'dalab_home', work: 'dalab_work', act: 'TRADE',
         sched: [[0, 'SLEEP'], [6, 'PRAY'], [7, 'EAT'], [8, 'TRADE'], [12, 'EAT'], [13, 'WORK'], [17, 'TRADE'], [19, 'WARM'], [21, 'SLEEP']] },
-      { id: 'dalab-guard', org: 'bk.dalab', n: 10, home: 'dalab_post', work: 'dalab_toll', act: 'GUARD',
+      { id: 'dalab-guard', org: 'bk.dalab', n: 16, home: 'dalab_post', work: 'dalab_toll', act: 'GUARD',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'GUARD'], [13, 'EAT'], [14, 'GUARD'], [19, 'WARM'], [22, 'SLEEP']] },
-      { id: 'tears-factor', org: 'bk.tears', n: 12, home: 'tears_home', work: 'tears_work', act: 'TRADE',
+      { id: 'tears-factor', org: 'bk.tears', n: 20, home: 'tears_home', work: 'tears_work', act: 'TRADE',
         sched: [[0, 'SLEEP'], [7, 'PRAY'], [8, 'EAT'], [9, 'TRADE'], [13, 'EAT'], [14, 'TRADE'], [18, 'SOCIALIZE'], [20, 'WARM'], [22, 'SLEEP']] },
-      { id: 'tears-guard', org: 'bk.tears', n: 8, home: 'tears_post', work: 'tears_post', act: 'GUARD',
+      { id: 'tears-guard', org: 'bk.tears', n: 14, home: 'tears_post', work: 'tears_post', act: 'GUARD',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'GUARD'], [13, 'EAT'], [14, 'GUARD'], [19, 'WARM'], [22, 'SLEEP']] },
-      { id: 'wildcat-trader', org: 'bk.wildcat', n: 10, home: 'vardo_camp', work: 'sanctuary', act: 'TRADE',
+      { id: 'wildcat-trader', org: 'bk.wildcat', n: 12, home: 'vardo_camp', work: 'sanctuary', act: 'TRADE',
         sched: [[0, 'SLEEP'], [7, 'EAT'], [8, 'TRADE'], [11, 'RACE'], [13, 'EAT'], [14, 'TRADE'], [17, 'WARM'], [20, 'SLEEP']] },
-      { id: 'stairman', org: 'bk.town', n: 12, home: 'stair_home', work: 'stair_hoist', act: 'HOIST',
+      { id: 'stairman', org: 'bk.town', n: 18, home: 'stair_home', work: 'stair_hoist', act: 'HOIST',
         sched: [[0, 'SLEEP'], [6, 'EAT'], [7, 'HOIST'], [12, 'EAT'], [13, 'HOIST'], [18, 'WARM'], [21, 'SLEEP']] },
-      { id: 'pack-sledge', org: 'bk.travellers', n: 10, home: 'vardo_camp', work: 'market', act: 'DELIVER', speed: 1.15, cls: 'sledge',
+      { id: 'pack-sledge', org: 'bk.travellers', n: 14, home: 'vardo_camp', work: 'market', act: 'DELIVER', speed: 1.15, cls: 'sledge',
         sched: [[0, 'REST'], [6, 'DELIVER'], [10, 'TRADE'], [13, 'DELIVER'], [17, 'REST']] }
     ];
 

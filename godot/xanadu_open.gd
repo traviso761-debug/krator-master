@@ -12,19 +12,56 @@ extends "res://esper.gd"
 ##   - the town table (godot/data/xanadu-sphere/towns.json, openworld/xanadu-sphere/tools/bake_town_table.py), read here so a
 ##     start, a shot and the tests can name a town. 02 mounts the towns from it (02-SETTLEMENTS.md step 1); 06 takes the
 ##     game-mode toggle through the hook its hand-off documents.
+## --drawn: the drawn world instead (X1-C: 1:30 with Abora's lens, no place held; godot/data/xanadu-drawn/, openworld/
+## xanadu-sphere/tools/bake_drawn_ground.py): the same frame (Erehwon drawn where it is), each place at its drawn point.
 ## res://xanadu_sphere.tscn stays the coarse map of the whole sphere (the dev map).
-##   godot --path godot res://xanadu_open.tscn [-- --start=<town id or name>|x,z (scene frame)] [--hour=...] [--shot-batch=<json>]
+##   godot --path godot res://xanadu_open.tscn [-- --drawn --start=<town id or name>|x,z (scene frame)] [--hour=...] [--shot-batch=<json>]
 ## A shot job's eye, at and walk_pos are in the scene frame (a job may name a town: "town": "<id>").
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
+const XaLook := preload("res://xanadu/xa_look.gd")
+const XaFlora := preload("res://xanadu/xa_flora.gd")
+const XaSampler := preload("res://xanadu/xa_sampler.gd")
+const XaBushes := preload("res://xanadu/xa_bushes.gd")
+const XaDam := preload("res://xanadu/xa_dam.gd")
+const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
+const WxHost := preload("res://krator/atmos_wx_host.gd")
+const WeatherFx := preload("res://krator/weather_fx.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
+const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
+const LAKE_Y := -520.0                 # Lake Erehwon's level: where the dawn's mist lies in the basin
+## the Lake basin's weather axes (kits/crops' scales, as wxcells.json's biomes): warm, humid, the basin's 1.7 atm
+const WX_AXES := {"warmth": 0.62, "aridity": 0.28, "pressure": 1.7}
+
+## THE AIR AND THE WEATHER (01-FLORA-AIR-PLAN.md P1, P3): the sphere's look (xanadu/xa_look.gd), the air's layers
+## (krator/kair.gd: aerial perspective, the dawn's mist, the volumetric veil), the weather cells (krator/atmos_wx_host.gd,
+## in the world's frame through its frame_offset), their rain and lightning (krator/weather_fx.gd).
+##   --weather=clear|live|rain|storm|fog|auto (clear: the eye's weather held clear, the cells still shape the clouds; live: the
+##     cells' own; rain, storm, fog, auto: the Atmos autoload's named weathers, krator/atmos_wx_host.gd NAMED_COVER), --clouds=volumes|layers|off,
+##   --look-region=<id> (xa_look.gd REGIONS), --look=<tier>, --mist=<k>|--no-mist, --no-life
+var weather_mode := "clear"
+var cloud_quality := ""
+var look_region := "lake-erehwon"
+var look: Dictionary = {}
+var xlook: RefCounted = null
+var wx: Node = null
+var weather_fx: Node3D = null
+var air: Node = null
+var flora: Node3D = null
+var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
+var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
+var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
+var sampler: RefCounted = null
+var bushes: Node3D = null              # xanadu/xa_bushes.gd
+var mist_base := -1.0                # the look's mist k as set up (xa_look mist_at scales it by the hour)
 
 var region: RefCounted = null
 var anchor: Node3D = null              # the scene frame's content, at -origin
 var towns_table: Array = []            # towns.json's records, each with "sx", "sz": its seat in the scene frame
 var _cli_start := ""
 var _settle_ms := 0
+var drawn := false                     # --drawn: the drawn world's bake
 
 
 func _settlement_polity_id() -> String:
@@ -47,6 +84,11 @@ func site_title() -> String:
 	return "The Xanadu sphere — open"
 
 
+## the host panel's title (esper/es_host.gd: Esper's own otherwise)
+func host_title() -> String:
+	return "The Xanadu sphere"
+
+
 func site_subtitle() -> String:
 	return "Erehwon's lake, the Vale and the Sultanate's provinces, streamed round the eye"
 
@@ -57,7 +99,7 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	var t_all := t
 	for st: Array in [["args", _parse_cli_args], ["sky", _setup_sky], ["world (ground, water)", _setup_world],
-			["walker and camera", _setup_walker_and_camera], ["host", _setup_hud], ["polities", _setup_polity_governance],
+			["walker and camera", _setup_walker_and_camera], ["life (air, weather)", _setup_life], ["host", _setup_hud], ["polities", _setup_polity_governance],
 			["first view", _apply_initial_view]]:
 		(st[1] as Callable).call()
 		var now := Time.get_ticks_msec()
@@ -73,9 +115,93 @@ func _ready() -> void:
 
 func _parse_cli_args() -> void:
 	super._parse_cli_args()
-	for a: String in OS.get_cmdline_user_args():
+	# opened from the gallery (KratorGalleryNav.open_entry): its entry's "args" too, as the command line's (sphere 01's row: --drawn)
+	var args: Array = Array(OS.get_cmdline_user_args())
+	var pend_args: Variant = KratorGalleryNav.pending_entry.get("args", [])
+	if pend_args is Array:
+		args.append_array(pend_args)
+	for a: String in args:
 		if a.begins_with("--start="):
 			_cli_start = a.get_slice("=", 1)
+		elif a == "--drawn":
+			drawn = true
+		elif a.begins_with("--weather="):
+			weather_mode = a.get_slice("=", 1)
+		elif a.begins_with("--clouds="):
+			cloud_quality = a.get_slice("=", 1)
+		elif a.begins_with("--look-region="):
+			look_region = a.get_slice("=", 1)
+
+
+## the sky (esper.gd's) dressed in the sphere's look
+func _setup_sky() -> void:
+	super._setup_sky()
+	look = KratorLook.from_args(OS.get_cmdline_user_args())
+	xlook = XaLook.new()
+	look = xlook.call("setup", sky, look, get_viewport(), look_region, LAKE_Y, cloud_quality)
+	metrics["look"] = {"tier": str(look.get("tier", "")), "region": look_region, "clouds": str(sky.cloud_quality)}
+
+
+## the weather cells round the eye, their rain and lightning, and the air's layers. --no-life leaves them out
+func _setup_life() -> void:
+	if not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-life"):
+		return
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(WXCELLS))
+	if doc is Dictionary:
+		var D: Dictionary = doc
+		wx = WxHost.new()
+		wx.name = "WeatherCells"
+		add_child(wx)
+		wx.set("mode", weather_mode)
+		wx.set("frame_offset", region.get("origin"))
+		var p := _site_px()
+		wx.call("setup", D["preset"], {"seed": int(p.x) * 10000 + int(p.y), "climate": {"cold": false}, "axes": WX_AXES}, D.get("wind_base", [0.8, 0.35]), sky)
+		var o: Vector2 = region.get("origin")
+		wx.call("redraw_now", o.x, o.y)
+		metrics["wx_cells"] = true
+		# ONE WIND (P3): the Atmos autoload's base wind (the grass, the crowns, the bark, the lakes) is the cells' (the clouds' drift)
+		var A := get_node_or_null("/root/Atmos")
+		var wb: Array = D.get("wind_base", [0.8, 0.35])
+		if A != null:
+			(A.get("wind") as Dictionary)["base"] = [float(wb[0]), float(wb[1])]
+			metrics["wind_base"] = wb
+	weather_fx = WeatherFx.new()
+	weather_fx.name = "WeatherFx"
+	weather_fx.set("cam", cam)
+	add_child(weather_fx)
+	air = KratorAir.make(look)
+	add_child(air)
+	# THE PLANTS (xanadu/xa_flora.gd): under the anchor, in the scene's frame, so a rebase moves none of them. --no-flora
+	if drawn and not OS.get_cmdline_user_args().has("--no-flora"):
+		var t0 := Time.get_ticks_msec()
+		flora = XaFlora.new()
+		flora.name = "XanaduFlora"
+		anchor.add_child(flora)
+		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
+		metrics["flora_ms"] = Time.get_ticks_msec() - t0
+		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, the towns' cores and the trails kept bare), in
+		# the scene's frame under the anchor as the plants are. --no-grass
+		if not OS.get_cmdline_user_args().has("--no-grass"):
+			var t1 := Time.get_ticks_msec()
+			sampler = XaSampler.new(region, flora)
+			# --exact-sward: the sward reads the height field itself, not the sampler's lattice (a comparison, a bisection)
+			if OS.get_cmdline_user_args().has("--exact-sward"):
+				sampler.set("exact_heights", true)
+			grass = TestbedGrass.new()
+			grass.name = "MeadowSward"
+			grass.set("parent_frame", true)
+			anchor.add_child(grass)
+			# not bind(): its first build is on the main thread; the sward's own _process builds it on its worker
+			grass.set("sampler", sampler)
+			grass.set("cam", cam)
+			metrics["grass_ms"] = Time.get_ticks_msec() - t1
+			# THE NEAR BUSHES (xanadu/xa_bushes.gd): the shader's painted bushes as meshes inside 210 m, the same cells. --no-bushes
+			if not OS.get_cmdline_user_args().has("--no-bushes"):
+				bushes = XaBushes.new()
+				bushes.name = "NearBushes"
+				bushes.set("sampler", sampler)
+				bushes.set("cam", cam)
+				anchor.add_child(bushes)
 
 
 func _setup_world() -> void:
@@ -102,14 +228,98 @@ func _setup_world() -> void:
 	region = XaRegion.new()
 	region.set("anchor", anchor)
 	ground = region
+	if drawn:
+		region.call("use_drawn")
+	metrics["drawn"] = drawn
 	var t0 := Time.get_ticks_msec()
 	metrics["ground_loaded"] = region.call("load_data")
 	if not metrics["ground_loaded"]:
-		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/bake_xanadu_ground.py)")
+		push_error("xanadu_open: no ground (python openworld/xanadu-sphere/tools/%s.py)" % ("bake_drawn_ground" if drawn else "bake_xanadu_ground"))
 		return
 	region.call("build", terrain_root, water_root)
 	ground_look(region.get("mat_ground"), region.get("meta"))
+	if _cli_ground_debug > 0:
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)
+	if drawn:
+		# the drawn world's slopes are about 3x the real ones: the corridor's look pass (tests/xanadu_strip_shots.gd CORR_*), so
+		# grassed hills do not cross the scree and rock thresholds and draw pale; a real cliff still draws as rock
+		var mg: ShaderMaterial = region.get("mat_ground")
+		mg.set_shader_parameter("slope_soft", 3.0)
+		mg.set_shader_parameter("slope_soft_far", 2.0)        # 6 on the far levels, as the strip's far skirt (FAR_SLOPE_SOFT)
+		mg.set_shader_parameter("slope_shift", 0.15)
+		mg.set_shader_parameter("meadow_var", 1.0)          # the meadow's green in patches from afar (es_ground.gdshader)
+		mg.set_shader_parameter("far_rock_a", Vector3(0.075, 0.072, 0.058))
+		mg.set_shader_parameter("far_rock_b", Vector3(0.13, 0.125, 0.095))
+		# Abora's flanks: grass, scrub and scattered trees (01-FLORA-AIR-PLAN.md P2), not the valley walls' woods. Its rim stands
+		# some 1,070 m under the tree line: it has none of its own
+		var ab: Dictionary = (region.get("idx") as Dictionary).get("abora", {})
+		if not ab.is_empty():
+			var ac: Vector2 = region.call("sphere_to_scene", float((ab["centre"] as Array)[0]), float((ab["centre"] as Array)[1]))
+			mg.set_shader_parameter("forest_thin", Vector3(ac.x, ac.y, 2400.0))
+			# ITS TRAIL (krator/xa_region_ground.gd abora_trail): from the shore on Erehwon's side (the scene's zero) to the rim's
+			# highest point, routed on the uncut ground, so before the gullies; a trail of the drawn world's from here on (its
+			# tread, its bench, the plants and the sward kept off it). --no-abora-trail
+			if not OS.get_cmdline_user_args().has("--no-abora-trail"):
+				var tr: Array = region.call("abora_trail", ac, Vector2.ZERO, LAKE_Y)
+				if not tr.is_empty():
+					var tp: PackedVector2Array = tr[0]
+					region.call("set_trail", tp)
+					var spts: Array = []
+					var thc: PackedFloat32Array = region.get("trail_hc")
+					for k_t in tp.size():
+						var q := tp[k_t]
+						var sp: Vector2 = region.call("scene_to_sphere", q.x, q.y)
+						# its graded profile (set_trail's trail_hc: the bench it is cut to), not the uncut ground under it
+						spts.append([sp.x, sp.y, float(thc[k_t]) if k_t < thc.size() else float(region.call("level_h", q.x, q.y, 0))])
+					((region.get("idx") as Dictionary).get_or_add("trails", []) as Array).append({"id": "xd.trail.abora", "from": "Abora's shore", "to": "Abora's rim", "w": 2.8, "pts": spts})
+					metrics["abora_trail"] = {"points": tp.size(), "summit": [snappedf((tr[1] as Vector2).x, 1.0), snappedf((tr[1] as Vector2).y, 1.0)]}
+			# and its gullies cut into the ground (krator/xa_region_ground.gd gully_cut): to the foot of its cone, not the plain
+			if not OS.get_cmdline_user_args().has("--no-gullies"):
+				region.call("set_carve", ac, ABORA_CARVE_R)
+				mg.set_shader_parameter("gully_r", ABORA_CARVE_R)
+		# THE THEODIGA LAKES (krator/xa_region_ground.gd): Lake Theodiga 10 m under Lake Erehwon, the basin between raised, the
+		# 4th lake up the Ḍhom Ḍrāi; before the dam (its reservoir is Lake Theodiga) and before the rivers' beds
+		# (laid in the adopted 1:30 world's frame: --no-theo-lakes leaves them out, as on another scale's bake)
+		if not OS.get_cmdline_user_args().has("--no-theo-lakes"):
+			var t_lk := Time.get_ticks_msec()
+			var li: Dictionary = region.call("set_theodiga_lakes", OS.get_cmdline_user_args().has("--no-dam"))
+			metrics["theodiga_lakes"] = {"ms": Time.get_ticks_msec() - t_lk, "info": str(li)}
+		# THEODIGA'S BROKEN DAM in the Ālph's gorge (xanadu/xa_dam.gd: scale-model edit 52, the page at 0.7, the ground cut to
+		# take it, its reservoir Lake Theodiga, the sill at its level). --no-dam
+		if not OS.get_cmdline_user_args().has("--no-dam"):
+			var t_dam := Time.get_ticks_msec()
+			var dn: Node3D = XaDam.place(region, anchor)
+			metrics["dam"] = {"placed": dn != null, "ms": Time.get_ticks_msec() - t_dam}
+		# OPAL VALLEY'S STATION FEATURES (xanadu/xa_opal_sites.gd: the glacier's tongue and cave, the tarns, the sinter dams, the
+		# adits, the canyon pools, the cataract), sited on the drawn ground and its basins dug before the first chunks. --no-opal
+		if not OS.get_cmdline_user_args().has("--no-opal"):
+			var t_op := Time.get_ticks_msec()
+			opal_sites = (load("res://xanadu/xa_opal_sites.gd") as GDScript).new()
+			opal_sites.name = "OpalValleySites"
+			anchor.add_child(opal_sites)
+			opal_sites.call("place", region)
+			metrics["opal_sites"] = {"placed": opal_sites.get("placed"), "notes": opal_sites.get("notes"), "ms": Time.get_ticks_msec() - t_op}
+		# GOD'S HEARTH'S STATIONS (xanadu/xa_godshearth_sites.gd: each station's own builder, gh_station_look.gd, run in place on
+		# the drawn ground; its pools dug as basins before the rivers and registered as the caldera's vents). --no-gh
+		if not OS.get_cmdline_user_args().has("--no-gh"):
+			var t_gh := Time.get_ticks_msec()
+			gh_sites = (load("res://xanadu/xa_godshearth_sites.gd") as GDScript).new()
+			gh_sites.name = "GodsHearthSites"
+			anchor.add_child(gh_sites)
+			gh_sites.call("place", region, sky)
+			metrics["gh_sites"] = {"placed": gh_sites.get("placed"), "outside": gh_sites.get("outside"), "notes": gh_sites.get("notes"),
+				"ms": Time.get_ticks_msec() - t_gh}
+		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
+		if OS.get_cmdline_user_args().has("--no-far-forest"):
+			mg.set_shader_parameter("forest_far", 0.0)
+	# THE RIVERS' BEDS (krator/xa_region_ground.gd carve_rivers): after the dam, the sites and the pools are in, before the first look
+	if drawn:
+		var t_rv := Time.get_ticks_msec()
+		region.call("carve_rivers")
+		metrics["river_beds"] = {"ms": Time.get_ticks_msec() - t_rv, "segments": (region.get("riv_seg") as PackedFloat32Array).size() / 7, "cut": region.get("riv_stats"), "ends": region.get("riv_ends")}
 	_load_towns()
+	if drawn:
+		_build_trails()
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -121,6 +331,152 @@ func _setup_world() -> void:
 		stats[k] = (region.get("stats") as Dictionary)[k]
 
 
+const TRAIL_HALF := 1.4                # metres: half the trail's tread (a footpath and a pack beast's width)
+const TRAIL_LIFT := 0.25               # over the ground (the sampler is bicubic, the drawn triangles linear: 16 m apart)
+const BRIDGE_GAP := 1.0                # the ground this far under the profile: a bridge's span (the bake cut the river under it)
+const BRIDGE_POST := 6.0               # metres between a bridge's posts
+
+
+## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
+## of packed earth on the bench, and where the ground falls away under the profile (a river's channel) a plank deck on
+## posts down to the ground. Under the anchor, in the scene frame
+func _build_trails() -> void:
+	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
+	if trails.is_empty():
+		return
+	# the corridor's profiles are the bake's; where the run time raised the ground over them (the Theodiga lakes' fill of the
+	# basin between Erehwon and Theodiga: krator/xa_region_ground.gd theo_fill_h, up to 10 m over the trail at 1:20), the trail
+	# rides up with it: each point by what the ground there gained over the baked tiles. Where a cut lowered it, the profile
+	# stays (a deck spans it). Abora's trail is the run time's own (set_trail), laid on the ground as it stands
+	var ro: Vector2 = region.get("off")
+	var raised := 0
+	for tr_v: Variant in trails:
+		if str((tr_v as Dictionary).get("id", "")) == "xd.trail.abora":
+			continue
+		for p_v: Variant in ((tr_v as Dictionary)["pts"] as Array):
+			var p: Array = p_v
+			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			var gain := float(region.call("level_h", s.x, s.y, 0)) - float(region.call("_region_h", s.x + ro.x, s.y + ro.y, 0, null))
+			if gain > 0.05:
+				p[2] = float(p[2]) + gain
+				raised += 1
+	metrics["trails_raised"] = raised
+	var tread := SurfaceTool.new()
+	tread.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var deck := SurfaceTool.new()
+	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tread.set_smooth_group(0xFFFFFFFF)            # flat: each face its own normal
+	deck.set_smooth_group(0xFFFFFFFF)
+	var n_pts := 0
+	var n_span := 0
+	var n_post := 0
+	# the rivers' lines in 16 m bins, a deck within about 40 m of one (it spans only a channel: on a dry slope, or beside a
+	# river, the tread keeps to the ground)
+	var rbin := {}
+	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+		var rp: Array = (r_v as Dictionary)["pts"]
+		for q in range(rp.size() - 1):
+			var p0: Vector2 = region.call("sphere_to_scene", float((rp[q] as Array)[0]), float((rp[q] as Array)[1]))
+			var p1: Vector2 = region.call("sphere_to_scene", float((rp[q + 1] as Array)[0]), float((rp[q + 1] as Array)[1]))
+			var nseg := maxi(1, int(p0.distance_to(p1) / 8.0))
+			for f in range(nseg + 1):
+				var pq := p0.lerp(p1, float(f) / nseg)
+				rbin[Vector2i(floori(pq.x / 16.0), floori(pq.y / 16.0))] = true
+	var near_river := func(x: float, z: float) -> bool:
+		var c := Vector2i(floori(x / 16.0), floori(z / 16.0))
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				if rbin.has(c + Vector2i(di, dj)):
+					return true
+		return false
+	for tr_v: Variant in trails:
+		var pts: Array = (tr_v as Dictionary)["pts"]
+		var P := PackedVector3Array()
+		for p_v: Variant in pts:
+			var p: Array = p_v
+			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			P.append(Vector3(s.x, float(p[2]), s.y))
+		n_pts += P.size()
+		var since_post := BRIDGE_POST
+		var was_span := false
+		for k in range(P.size() - 1):
+			var a := P[k]
+			var b := P[k + 1]
+			var d := Vector3(b.x - a.x, 0.0, b.z - a.z)
+			if d.length() < 1e-3:
+				continue
+			var side := Vector3(-d.z, 0.0, d.x).normalized() * TRAIL_HALF
+			var ga: float = region.call("height_at", a.x, a.z)
+			var gb: float = region.call("height_at", b.x, b.z)
+			var span: bool = (ga < a.y - BRIDGE_GAP or gb < b.y - BRIDGE_GAP) and bool(near_river.call(a.x, a.z))
+			var up := Vector3(0.0, TRAIL_LIFT, 0.0)
+			if span:
+				n_span += 1 if not was_span else 0
+				_quad_up(deck, a - side + up, a + side + up, b + side + up, b - side + up)
+				var dn := Vector3(0.0, -0.35, 0.0)
+				_quad_side(deck, a - side + dn, b - side + dn, b - side + up, a - side + up)
+				_quad_side(deck, b + side + dn, a + side + dn, a + side + up, b + side + up)
+				since_post += d.length()
+				if since_post >= BRIDGE_POST or not was_span:
+					for sg: float in [-1.0, 1.0]:
+						var base := a + side * sg * 0.85
+						var g: float = region.call("height_at", base.x, base.z)
+						_post(deck, Vector3(base.x, g - 0.5, base.z), a.y + TRAIL_LIFT - 0.35)
+						n_post += 1
+					since_post = 0.0
+			else:
+				# on the drawn ground, which holds the bench within a metre (a 16 m cell on a 0.14 grade)
+				# each edge on the ground under it too: laid flat across, the 16 m triangles rose through its downhill edge
+				var q := [a - side, a + side, b + side, b - side]
+				for c in range(4):
+					var qc: Vector3 = q[c]
+					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)), qc.z) + up
+				_quad_up(tread, q[0], q[1], q[2], q[3])
+			was_span = span
+	var mat_t := StandardMaterial3D.new()
+	mat_t.albedo_color = Color(0.30, 0.22, 0.14)      # linear: a packed red-brown earth (sRGB about 0.58, 0.51, 0.41)
+	mat_t.roughness = 0.95
+	var mat_d := StandardMaterial3D.new()
+	mat_d.albedo_color = Color(0.20, 0.13, 0.07)      # linear: weathered planks
+	mat_d.roughness = 0.85
+	mat_d.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for pair: Array in [[tread, mat_t, "TrailTread"], [deck, mat_d, "TrailBridges"]]:
+		var st: SurfaceTool = pair[0]
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = pair[2]
+		mi.mesh = st.commit()
+		mi.material_override = pair[1]
+		town_root.add_child(mi)
+	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "posts": n_post}
+
+
+## a quad facing up (Godot's front faces wind clockwise seen from the front)
+func _quad_up(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	var tri := func(p: Vector3, q: Vector3, r: Vector3) -> void:
+		if (q - p).cross(r - p).dot(Vector3.UP) > 0.0:
+			st.add_vertex(p); st.add_vertex(r); st.add_vertex(q)
+		else:
+			st.add_vertex(p); st.add_vertex(q); st.add_vertex(r)
+	tri.call(a, b, c)
+	tri.call(a, c, d)
+
+
+## a side quad (the deck's material draws both faces)
+func _quad_side(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	st.add_vertex(a); st.add_vertex(b); st.add_vertex(c)
+	st.add_vertex(a); st.add_vertex(c); st.add_vertex(d)
+
+
+## a square post, 0.25 m, from FOOT up to TOP (the deck's material draws both faces)
+func _post(st: SurfaceTool, foot: Vector3, top: float) -> void:
+	var h := 0.125
+	var c := [Vector3(-h, 0, -h), Vector3(h, 0, -h), Vector3(h, 0, h), Vector3(-h, 0, h)]
+	for q in range(4):
+		var p0: Vector3 = foot + c[q]
+		var p1: Vector3 = foot + c[(q + 1) % 4]
+		_quad_side(st, p0, p1, Vector3(p1.x, top, p1.z), Vector3(p0.x, top, p0.z))
+
 ## the town table, its seats carried into the scene frame
 func _load_towns() -> void:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(TOWN_TABLE))
@@ -129,7 +485,13 @@ func _load_towns() -> void:
 		return
 	for r_v: Variant in ((doc as Dictionary).get("towns", []) as Array):
 		var r: Dictionary = (r_v as Dictionary).duplicate()
-		var s: Vector2 = region.call("sphere_to_scene", float(r["x"]), float(r["z"]))
+		var p := Vector2(float(r["x"]), float(r["z"]))
+		if drawn:
+			# the drawn world: the place at its drawn point (the seat's height is the drawn ground's, not the table's)
+			p = region.call("drawn_point", str(r["id"]))
+			if p.x == INF:
+				continue
+		var s: Vector2 = region.call("sphere_to_scene", p.x, p.y)
 		r["sx"] = s.x
 		r["sz"] = s.y
 		towns_table.append(r)
@@ -183,6 +545,43 @@ func _apply_initial_view() -> void:
 
 
 ## the ground under a local-frame point (every esper.gd caller passes local metres)
+## THE MAP AND THE PINS (xanadu/xa_map_pins.gd): the host's minimap painted from the ground round the eye, and the owner's pins
+## (double-click the ground; K the list), saved to openworld/xanadu-sphere/pins.json. --no-map leaves the map blank
+var map_pins: Node = null
+
+
+var air_gauges: Control = null
+
+
+func _setup_hud() -> void:
+	super._setup_hud()
+	# THE AIR GAUGES (xanadu/xa_climate_hud.gd): the barometer, the air's temperature, the heat map on the ground (T)
+	if region != null and host != null and host.get("ui") != null:
+		air_gauges = preload("res://xanadu/xa_climate_hud.gd").new()
+		air_gauges.call("setup", self, host.get("ui"))
+	if region == null or OS.get_cmdline_user_args().has("--no-map"):
+		return
+	map_pins = preload("res://xanadu/xa_map_pins.gd").new()
+	map_pins.name = "MapPins"
+	add_child(map_pins)
+	map_pins.call("setup", self)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if air_gauges != null and bool(air_gauges.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
+	if map_pins != null and bool(map_pins.call("handle_input", ev)):
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(ev)
+
+
+## the host's coordinates panel: the eye in the scene and sphere frames (the camera's own are the rebased local frame's), the pin
+func hud_line() -> String:
+	return str(map_pins.call("hud_line")) if map_pins != null else ""
+
+
 func height_at(x: float, z: float) -> float:
 	if region == null or not metrics.get("ground_loaded", false):
 		return -512.0
@@ -190,6 +589,9 @@ func height_at(x: float, z: float) -> float:
 
 
 ## the floating origin: the eye 4 km from zero brings the origin to it; everything in the local frame moves by the delta
+var _noise_o := Vector2(INF, INF)
+
+
 func _rebase_locals() -> void:
 	var eye: Vector3 = cam.global_position
 	var delta: Vector3 = region.call("maybe_rebase", eye)
@@ -224,7 +626,13 @@ func jump_to(scene_x: float, scene_z: float, rise: float = 150.0, settle: bool =
 static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("ground_tint", Vector3(1.0, 1.0, 1.0))
 	mat.set_shader_parameter("slope_soft", 2.0)
+	mat.set_shader_parameter("slope_soft_far", 3.0)          # 6 on the far levels: no sawtooth stripe on their coarse triangles
 	mat.set_shader_parameter("rock_triplanar", 1.0)
+	# THE BEDS ON THE FACES (open terrain, 2026-12-08): the sphere's cliffs and the dam's cut walls drew as smooth pale planes,
+	# corrugated by the heightfield's columns (the rock's 4.2 m grain mips flat from a few hundred metres); the beds the other
+	# open sites take (Airuna, the Eastern Highlands, Guari, Oidong) on the faces only (the shader gates them by slope)
+	mat.set_shader_parameter("strata_k", 1.0)
+	mat.set_shader_parameter("strata_m", 9.0)
 	var clim: Dictionary = meta.get("climate", {})
 	if clim.is_empty():
 		return
@@ -243,6 +651,29 @@ static func ground_look(mat: ShaderMaterial, meta: Dictionary) -> void:
 	mat.set_shader_parameter("green_rain", Vector2(500.0, 1300.0))
 	mat.set_shader_parameter("green_k", 0.6)
 	mat.set_shader_parameter("desert_variety", 0.2)
+	# THE FAR FOREST and THE TREE LINE (the owner, 2026-12-07: "distant mountains look forested up to the tree-line instead of
+	# bare"). The line is where the trees' growing season averages TREE_LINE_C (Koerner's global isotherm, 6.4 C); the sphere's
+	# lowland climate has little season, so the season's mean is the year's: the site's mean (tm at the datum) carried up by the
+	# lapse rate, about 2,640 m above sea level at Erehwon. The drawn bake's climate grid is not used: many of its cells hold no
+	# data (they read -40 C) and the rest do not follow the height (xs01 treeline probe, 2026-12-07)
+	mat.set_shader_parameter("tree_line", tree_line_m(meta))
+	mat.set_shader_parameter("forest_far", 1.0)
+	mat.set_shader_parameter("forest_low", Vector2(float(meta.get("datum_m", -512.0)), float(meta.get("datum_m", -512.0)) + 42.0))
+
+
+const TREE_LINE_C := 6.4
+const ABORA_CARVE_R := 1900.0         # Abora's gullies reach (from its centre, metres; fading out to 1.35 of it)
+
+
+## the tree line in metres above sea level: where the site's mean temperature (the scale model's tm at the station's datum:
+## Erehwon 26.9 C, its coldest month 19 C, so its season is the year), cooling by the model's lapse rate, reaches TREE_LINE_C.
+## 99999 (no line) without a climate
+static func tree_line_m(meta: Dictionary) -> float:
+	var clim: Dictionary = meta.get("climate", {})
+	if clim.is_empty() or not clim.has("tm"):
+		return 99999.0
+	var lapse := float(clim.get("lapse_c_per_km", 6.5)) / 1000.0
+	return float(meta.get("datum_m", -512.0)) + (float(clim["tm"]) - TREE_LINE_C) / lapse
 
 
 func _process(dt: float) -> void:
@@ -251,14 +682,94 @@ func _process(dt: float) -> void:
 		return
 	var u0 := Time.get_ticks_usec()
 	_rebase_locals()
+	# the ground's noise fields keyed to the scene frame (es_ground.gdshader noise_off): set when the origin has moved
+	var org: Vector2 = region.get("origin")
+	if org != _noise_o:
+		_noise_o = org
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
+	# the way to the sun, world space (es_ground.gdshader sun_w): the far sward's bushes cast their shadows by it
+	if sky != null and sky.get("sun") != null:
+		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized())
 	var u1 := Time.get_ticks_usec()
 	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	var last: Dictionary = metrics.get_or_add("last_us", {})
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1
+	_update_air(dt)
+	_wind_water()
+	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
+	XaDam.update_town(anchor, cam.global_position)
+	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
+	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
+		_batch_wait = 40
 	if Engine.get_process_frames() % 30 == 0:
 		for k: String in (region.get("stats") as Dictionary).keys():
 			stats[k] = (region.get("stats") as Dictionary)[k]
+
+
+## THE WIND ON THE WATER (01-FLORA-AIR-PLAN.md P3): the one wind (the Atmos autoload's wind_now, which the grass, the crowns and
+## the bark already sway by) roughens the lakes in drifting patches, the still water's breakup (lib/water_breakup.gdshaderinc:
+## stripes that come and go over bk_env_size m) on, its chop growing with the wind and drifting downwind: cat's paws, glassy
+## between them in a calm. Every 15 frames over the lakes standing
+const WATER_CHOP := Vector2(0.018, 0.035)   # the chop's amplitude at no wind, and what each unit of wind adds
+const WATER_DRIFT := 0.35                   # m/s of the patches' drift a unit of wind
+var _chop_key := Vector3.INF
+var _chop_n := -1
+
+
+func _wind_water() -> void:
+	var A := get_node_or_null("/root/Atmos")
+	if A == null or water_root == null or Engine.get_process_frames() % 15 != 0:
+		return
+	var w: Vector2 = A.call("wind_now")
+	var amp := WATER_CHOP.x + WATER_CHOP.y * clampf(w.length(), 0.0, 3.0)
+	# hundreds of lakes stand round the basin: a pass only when the wind has moved or a lake has streamed in or out
+	var key := Vector3(amp, w.x, w.y)
+	var nk := water_root.get_child_count()
+	if nk == _chop_n and key.distance_to(_chop_key) < 0.01:
+		return
+	_chop_key = key
+	_chop_n = nk
+	for n: Node in water_root.find_children("*", "MeshInstance3D", true, false):
+		var m := (n as MeshInstance3D).material_override as ShaderMaterial
+		if m == null or m.shader == null or not m.shader.resource_path.ends_with("water_still.gdshader"):
+			continue
+		m.set_shader_parameter("bk_on", true)
+		m.set_shader_parameter("bk_amp", amp)
+		m.set_shader_parameter("bk_env_size", 60.0)
+		m.set_shader_parameter("bk_drift", w * WATER_DRIFT)
+	stats["water_chop"] = snappedf(amp, 0.001)
+
+
+## the weather cells in the world's frame, the air's layers, the look's shafts: each frame, before the children's own
+## (the cells' host reads its frame_offset in its _process). The dawn's mist lies on the lowest ground round the eye: the
+## lake in the basin, else the ground under the eye
+func _update_air(dt: float) -> void:
+	if wx != null:
+		wx.set("frame_offset", region.get("origin"))
+	if air == null or sky == null:
+		return
+	var A := get_node_or_null("/root/Atmos")
+	var W: Dictionary = A.get("W") if A != null else {}
+	var wx_d: Dictionary = W if A != null and bool(A.get("weather_on")) else sky.weather
+	var cp := cam.global_position
+	var floor_y := height_at(cp.x, cp.z)
+	var under := floor_y
+	var cs: Vector3 = region.call("local_to_scene", cp)
+	if Vector2(cs.x, cs.z).length() < 30000.0:
+		floor_y = minf(floor_y, LAKE_Y)
+	if xlook != null and look.has("mist"):
+		var asp: Dictionary = air.get("spec")
+		if mist_base < 0.0:
+			mist_base = float(look["mist"])
+		asp["mist"] = xlook.call("mist_at", float(sky.hour), mist_base)
+	air.call("update", sky.env, sky.sun, sky.state, float(sky.hour), wx_d, null, cp, dt, floor_y)
+	if xlook != null:
+		# the eye's height over what is under it (the lake's water where there is a lake)
+		var L: Dictionary = region.call("lake_at", cs.x, cs.z)
+		if not L.is_empty():
+			under = maxf(under, float(L["level"]))
+		xlook.call("frame", sky, cp.y - under)
 
 
 ## a shot job's points are in the scene frame (or name a town): the origin moves there first, the ground round it is built
@@ -267,6 +778,23 @@ func _next_batch_job() -> void:
 	var nxt := _batch_i + 1
 	if region != null and nxt < _batch_jobs.size():
 		var j: Dictionary = (_batch_jobs[nxt] as Dictionary).duplicate(true)
+		# "dam_frame": true: eye, at and walk_pos in Theodiga's dam frame (metres from the dam's foot at its axis, +z down the
+		# Alph: settlements/theodiga/world, its levels and its town), turned into the scene frame (the anchor's frame is the scene's)
+		var dw: Node3D = anchor.get_node_or_null("TheodigaDam") if anchor != null else null
+		if bool(j.get("dam_frame", false)) and dw != null:
+			var dx := Transform3D(Basis(Vector3.UP, dw.rotation.y), dw.position)
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var q: Array = j[key]
+					var s3: Vector3 = dx * Vector3(float(q[0]), float(q[1]), float(q[2]))
+					j[key] = [s3.x, s3.y, s3.z]
+			if j.has("walk_pos"):
+				var w2: Array = j["walk_pos"]
+				var s2: Vector3 = dx * Vector3(float(w2[0]), 0.0, float(w2[1]))
+				j["walk_pos"] = [s2.x, s2.z]
+			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
+			if dw.has_meta("town_mount"):
+				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():
@@ -280,6 +808,11 @@ func _next_batch_job() -> void:
 					var gy: float = region.call("height_at", sx, sz)
 					j["eye"] = [sx + dx, gy + float(j.get("rise", 160.0)), sz + dz]
 					j["at"] = [sx, gy, sz]
+		# "eye_agl" / "at_agl": [x, metres over the ground, z] (scene frame)
+		for key0: String in ["eye", "at"]:
+			if j.has(key0 + "_agl"):
+				var pa: Array = j[key0 + "_agl"]
+				j[key0] = [float(pa[0]), float(region.call("height_at", float(pa[0]), float(pa[2]))) + float(pa[1]), float(pa[2])]
 		var c := Vector2.INF
 		if j.has("walk_pos"):
 			c = Vector2(float((j["walk_pos"] as Array)[0]), float((j["walk_pos"] as Array)[1]))
@@ -300,12 +833,23 @@ func _next_batch_job() -> void:
 	super._next_batch_job()
 	if region == null or _batch_i >= _batch_jobs.size():
 		return
+	# a shot with the chrome hidden hides the host's "restore UI" pill too (krator/host_ui.gd shows it whenever the chrome is off)
+	var hui: Variant = host.get("ui") if host != null else null
+	if hui != null and bool((_batch_jobs[_batch_i] as Dictionary).get("hide_ui", true)):
+		((hui as Object).get("show_pill") as Control).visible = false
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
+	if flora != null:
+		# the plants round the new eye stand before the frames are counted
+		flora.call("settle")
+		flora.call("_request", flora.call("_eye"))
+		flora.call("settle")
 	region.call("collide_now", region.call("local_to_scene", walker.global_position if walk_mode else cam.global_position))
 	if walk_mode:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
+	if grass != null:
+		grass.call("rebuild_now", grass.call("_eye"))
 	_batch_wait = maxi(_batch_wait, 90)
 
 

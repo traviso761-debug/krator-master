@@ -242,9 +242,22 @@ Object.assign(SYMBOLS, {
   g.strokeStyle=cyCol;g.lineWidth=Math.max(1.6,R*.065);
   for(let k=0;k<8;k++){const a=k*SYM_TAU/8;g.beginPath();g.moveTo(cx+Math.cos(a)*R*.26,cy+Math.sin(a)*R*.26);g.lineTo(cx+Math.cos(a)*R*.76,cy+Math.sin(a)*R*.76);g.stroke();}
   g.strokeRect(cx-R*.24,cy-R*.24,R*.48,R*.48);g.fillStyle=cyCol;g.beginPath();g.arc(cx,cy,R*.10,0,SYM_TAU);g.fill();},
+ // Free Giants / Vrivolci (vrivolci): clockwise right-handed bronze spirla rising over a snapped iron shackle & open torc
+ vrivolci:(g,cx,cy,R,c1,c2)=>{const br=c1||'#d8a838',ir=c2||'#4a4e56';
+  /* open-ended Freedman's Torc framing the emblem */
+  g.strokeStyle=br;g.lineCap='round';g.lineWidth=Math.max(2.4,R*.13);
+  g.beginPath();g.arc(cx,cy-R*.06,R*.74,SYM_PI*.68,SYM_PI*.32,false);g.stroke();
+  g.fillStyle=br;for(const sx of [-1,1]){g.beginPath();g.arc(cx+sx*R*.39,cy+R*.56,R*.11,0,SYM_TAU);g.fill();}
+  /* clockwise outward right-handed spirla (+1) in the heart */
+  g.lineWidth=Math.max(2.0,R*.09);g.beginPath();
+  for(let i=0;i<=48;i++){const t=i/48,a=-SYM_PI/2+t*SYM_TAU*2.15,r=R*(.06+.44*t);
+   const x=cx+Math.cos(a)*r,y=cy-R*.10+Math.sin(a)*r;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
+  /* snapped iron slave-shackle halves flung apart below */
+  g.strokeStyle=ir;g.lineWidth=Math.max(2.0,R*.085);
+  for(const sx of [-1,1]){g.beginPath();g.moveTo(cx+sx*R*.86,cy+R*.82);g.lineTo(cx+sx*R*.52,cy+R*.82);g.lineTo(cx+sx*R*.44,cy+R*.70);g.stroke();}},
 });
 // the symbol each culture pack draws (mkCulture's `sym`), for code that has a culture key and no pack
-const SYMBOL_OF = { iziz:'sun', republic:'triskele', voth:'diamond', yuni:'hyperboloid', 'beast-rider':'claw', hykkousoi:'windwave', xanadu:'lotus',
+const SYMBOL_OF = { iziz:'sun', republic:'triskele', talovolci:'triskele', vrivolci:'vrivolci', 'free-giants':'vrivolci', voth:'diamond', yuni:'hyperboloid', 'beast-rider':'claw', hykkousoi:'windwave', xanadu:'lotus',
  'ringsea-islander':'moon', lizardmen:'serpent', eastabyss:'star', tabisti:'tabisti', nomad:'horns', rustic:'fir', painted:'handstencil', 'painted-men':'handstencil',
  'timpar-kuran':'raven', reedlake:'fish', screamer:'skull', 'post-apoc':'gear', scrap:'gear',
  zeijani:'spiralarch', order:'scroll', dalab:'eye', geomancer:'geomancer', qiblai:'wheel',

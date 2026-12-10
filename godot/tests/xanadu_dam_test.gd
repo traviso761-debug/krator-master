@@ -1,0 +1,572 @@
+extends SceneTree
+## Theodiga's broken dam in the Ālph's gorge (xanadu/xa_dam.gd, krator/xa_region_ground.gd set_dam), headless:
+##   & <godot> --headless --path godot --script res://tests/xanadu_dam_test.gd '--' --drawn --no-flora --no-grass --no-life
+## Each check has a negative. The look is judged on GPU shots on the RTX lane, not here.
+##   - placed on the drawn Ālph at edit 52's axis, turned down the river (negative: a point 2 km off finds no river);
+##   - the page's canyon floor is the ground: the block's floor within 0.5 m of the foot (negative: the drawn ground uncut, the V);
+##   - nothing floats: where the dam meets the walls (|u| 250 to 385) the ground at or over the rim (negative: the ruin set
+##     120 m higher has its sheets over air); away from the dam the walls lay back, under 6 m/m (negative: at the dam, sheer);
+##   - the ground raised only under the page's plateau sheets, never on its floor (negative: a floor filled would be);
+##   - the canyon opens into the gorge: past the block's ends no sheer step along the gorge or across it where the ground is
+##     changed (negatives: the cut ended square 60 m out has walls facing down the gorge; inside the block the walls behind
+##     the faces are sheer, and the check sees them);
+##   - one water: the page's lake removed, the reservoir (Lake Theodiga, 10 m under Lake Erehwon) reaching the dam's face and clipped
+##     there, none below the dam (negatives: past the clip its box reaches ground under the level; the floor below the dam lies
+##     under the level, so a box reaching it would drown it); the page's pool at the foot in the lakes' material (negative: the
+##     page's own colour is off it);
+##   - the region's Ālph stops in the block, runs again below it;
+##   - the page's faces and sheets removed and the dam spanning the cut, its ends in the walls (negative: at the old 0.5 it stops
+##     short of them);
+##   - the clergy's levels (xanadu/xa_theodiga.gd) mounted with it at scale 1, under the Dome's deck and over the cut ground
+
+const XaDam := preload("res://xanadu/xa_dam.gd")
+const XaRegion := preload("res://krator/xa_region_ground.gd")
+const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
+
+var scene: Node3D = null
+var fails := 0
+var passes := 0
+var frame := 0
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	if good:
+		passes += 1
+	else:
+		fails += 1
+	print(("PASS  " if good else "FAIL  "), name, ("  (" + detail + ")") if detail != "" else "")
+
+
+func _initialize() -> void:
+	scene = (load("res://xanadu_open.tscn") as PackedScene).instantiate() as Node3D
+	root.add_child(scene)
+
+
+func _process(_dt: float) -> bool:
+	frame += 1
+	if _tm != null:
+		return _town_poll()
+	if frame != 12:
+		return false
+	var region: RefCounted = scene.get("region")
+	var D: Dictionary = region.get("dam")
+	var W: Node3D = null
+	var anchor: Node3D = scene.get("anchor")
+	if anchor != null:
+		W = anchor.get_node_or_null("TheodigaDam")
+	ok("the ruin is placed and the ground's cut set", W != null and not D.is_empty())
+	if D.is_empty() or W == null:
+		print("%d passed, %d failed" % [passes, fails])
+		quit(1)
+		return true
+	var s: Dictionary = W.get_meta("dam_site")
+	var c: Vector2 = D["c"]
+	var b: float = D["b"]
+	var d: Vector2 = D["d"]
+	var n: Vector2 = D["n"]
+	ok("on the drawn Ālph at edit 52's axis, turned down it", float(s["river_off"]) < 50.0 and absf(W.rotation.y - float(D["yaw"])) < 1e-4,
+		"%.1f m off the river; way %.2f, %.2f; foot %.2f" % [float(s["river_off"]), d.x, d.y, b])
+	# the negative: the site's river search from a point 2 km across the gorge (the same code, its axis moved)
+	var probe_c: Vector2 = c + n * 2000.0
+	var best := INF
+	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+		if str((r_v as Dictionary).get("id", "")) != "xd.river.0":
+			continue
+		for p_v: Variant in ((r_v as Dictionary)["pts"] as Array):
+			var q: Vector2 = region.call("sphere_to_scene", float((p_v as Array)[0]), float((p_v as Array)[1]))
+			best = minf(best, q.distance_to(probe_c))
+	ok("  negative: 2 km across the gorge no river is near (the site would be refused)", best > 300.0, "%.0f m" % best)
+
+	# the floor: |u| under 200 through the block, at 25 m
+	var worst := 0.0
+	var raw_med: Array = []
+	var nf := 0
+	for wi in range(int(XaRegion.DAM_W0) + 10, int(XaRegion.DAM_W1) - 9, 25):
+		for ui in range(-190, 191, 19):
+			var p := c + n * float(ui) + d * float(wi)
+			var g := float(region.call("height_at", p.x, p.y))
+			if absf(g - b) > 0.5 and OS.get_cmdline_user_args().has("--where"):
+				print("    floor off: u %d w %d  %.2f m" % [ui, wi, g - b])
+			worst = maxf(worst, absf(g - b))
+			nf += 1
+	var keep := D.duplicate()
+	region.set("dam", {})
+	for wi2 in range(int(XaRegion.DAM_W0) + 10, int(XaRegion.DAM_W1) - 9, 25):
+		for ui2 in range(-190, 191, 19):
+			var p2 := c + n * float(ui2) + d * float(wi2)
+			raw_med.append(float(region.call("height_at", p2.x, p2.y)) - b)
+	region.set("dam", keep)
+	raw_med.sort()
+	var rm := float(raw_med[raw_med.size() / 2])
+	ok("the page's canyon floor is the ground (|u| < 190, the block's length): within 0.5 m of the foot", worst < 0.5,
+		"%d samples, worst %.2f m" % [nf, worst])
+	ok("  negative: the drawn ground uncut stands over it (the V)", rm > 20.0, "median %.1f m over the foot" % rm)
+
+	# nothing floats: behind the faces the ground holds the plateau's sheets (the rim, the foot + 220)
+	var rim := b + 440.0 * XaRegion.DAM_S
+	var under := 0
+	var under_neg := 0
+	var nb := 0
+	var low := INF
+	# (where the dam meets the walls, DAM_D0..DAM_D1: away from it the walls lay back, the check below)
+	for wi3 in range(int(XaRegion.DAM_D0), int(XaRegion.DAM_D1) + 1, 17):
+		for sg: float in [-1.0, 1.0]:
+			for ui3 in range(250, 386, 15):
+				# (the crest terrace is cut there on purpose, on the east: A+; its own checks are below)
+				if sg > 0.0 and float(wi3) > XaRegion.TH_TERRACE_W0 - XaRegion.TH_TERRACE_EASE and float(wi3) < XaRegion.TH_TERRACE_W1 + XaRegion.TH_TERRACE_EASE:
+					continue
+				var p3 := c + n * (sg * ui3) + d * float(wi3)
+				var g3 := float(region.call("height_at", p3.x, p3.y))
+				nb += 1
+				low = minf(low, g3 - rim)
+				if g3 < rim - 5.0:
+					under += 1
+					if OS.get_cmdline_user_args().has("--where"):
+						print("    under: u %+d w %d  %.1f m" % [int(sg * ui3), wi3, g3 - rim])
+				if g3 < rim + 120.0 - 5.0:
+					under_neg += 1
+	ok("nothing floats: where the dam meets the walls (|u| 250 to 385) the ground at or over the rim (5 m)", under == 0,
+		"%d of %d under; lowest %.1f m from the rim" % [under, nb, low])
+	ok("  negative: the ruin 120 m higher has its sheets over air", under_neg > nb / 4, "%d of %d" % [under_neg, nb])
+
+	# THE WALLS LAY BACK AWAY FROM THE DAM: 250 m up and down the canyon from the dam's reach the walls' steepest 8 m step across
+	# the floor's edge is under 6 m/m (no 309 m step in one cell); negative: at the dam's reach the walls still stand sheer
+	var steep_away := 0.0
+	var steep_at := 0.0
+	for wl: float in [XaRegion.DAM_D0 - 250.0, XaRegion.DAM_D1 + 250.0, 0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1)]:
+		for sgl: float in [-1.0, 1.0]:
+			var stl := 0.0
+			for ul in range(int(XaRegion.DAM_UI) - 16, int(XaRegion.DAM_UI) + 200, 4):
+				var pa := c + n * (sgl * ul) + d * wl
+				var pb2 := c + n * (sgl * (ul + 8)) + d * wl
+				var st8 := absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa.x, pa.y))) / 8.0
+				if st8 > 5.0 and OS.get_cmdline_user_args().has("--where"):
+					region.set("dam", {})
+					var r8 := absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa.x, pa.y))) / 8.0
+					region.set("dam", keep)
+					print("    steep wall: w %+d u %d  %.1f m/m (raw %.1f)" % [int(wl), int(sgl * ul), st8, r8])
+				stl = maxf(stl, st8)
+			if wl == 0.5 * (XaRegion.DAM_D0 + XaRegion.DAM_D1):
+				steep_at = maxf(steep_at, stl)
+			else:
+				steep_away = maxf(steep_away, stl)
+	ok("the walls lay back away from the dam (250 m up and down the canyon: steepest under 6 m/m)", steep_away < 6.0, "%.1f m/m" % steep_away)
+	ok("  negative: where the dam meets them they stand sheer", steep_at > 15.0, "%.1f m/m" % steep_at)
+
+	# the cut only cuts
+	var over := 0
+	var nc := 0
+	var floor_raise := 0.0
+	var bx: Rect2 = D["box"]
+	for j in range(0, 41):
+		for i in range(0, 41):
+			var x := bx.position.x + bx.size.x * i / 40.0
+			var z := bx.position.y + bx.size.y * j / 40.0
+			var cut := float(region.call("height_at", x, z))
+			region.set("dam", {})
+			var raw := float(region.call("height_at", x, z))
+			region.set("dam", keep)
+			nc += 1
+			var qu: Vector2 = region.call("dam_uw", x, z)
+			if absf(qu.x) < XaRegion.DAM_UI:
+				floor_raise = maxf(floor_raise, cut - raw)
+				if cut > raw + 0.01 and cut > b + 0.01:
+					over += 1
+			elif cut > raw + 0.01 and absf(qu.x) > XaRegion.DAM_UO + XaRegion.DAM_EASE:
+				over += 1
+	ok("the ground is raised only under the page's plateau, and on the floor never over the foot (where the drawn bed dips under it)",
+		over == 0 and floor_raise < 5.0, "%d of %d samples; the floor raised at most %.2f m" % [over, nc, floor_raise])
+	# the canyon opens into the gorge: past the block's ends (both, out to DAM_OPEN) no sheer step (over 3 m a metre across 10 m)
+	# where the ground is changed: along the gorge from the block's end, across it from DAM_LEAN (nearer, the faces' line goes
+	# on as a wall laying back). The 2026-12-08 shots' grey walls faced down the gorge (a 100 m deeper cut within 60 m)
+	var steep := 0
+	var steep_w := 0
+	var ns := 0
+	var steep_neg := 0
+	for se: float in [-1.0, 1.0]:
+		for sk in range(0, int(XaRegion.DAM_OPEN) + 1, 20):
+			var wk: float = (XaRegion.DAM_W1 + sk) if se > 0.0 else (XaRegion.DAM_W0 - sk)
+			var wn: float = wk + se * 10.0
+			for uk in range(-800, 800, 20):
+				var pa := c + n * float(uk) + d * wk
+				var pb := c + n * float(uk + 10) + d * wk
+				var pw := c + n * float(uk) + d * wn
+				var ga := float(region.call("height_at", pa.x, pa.y))
+				var gb := float(region.call("height_at", pb.x, pb.y))
+				var gw := float(region.call("height_at", pw.x, pw.y))
+				region.set("dam", {})
+				var ra := float(region.call("height_at", pa.x, pa.y))
+				var rb := float(region.call("height_at", pb.x, pb.y))
+				var rw := float(region.call("height_at", pw.x, pw.y))
+				region.set("dam", keep)
+				# the negative: the block's cut ended square 60 m past its end (the block's end section, then the drawn V)
+				var pe := c + n * float(uk) + d * ((XaRegion.DAM_W1 if se > 0.0 else XaRegion.DAM_W0))
+				var ge := float(region.call("height_at", pe.x, pe.y))
+				var na := ge if sk <= 60 else ra
+				var nw := ge if sk + 10 <= 60 else rw
+				if absf(nw - na) > 30.0 and (absf(na - ra) > 0.5 or absf(nw - rw) > 0.5):
+					steep_neg += 1
+				var changed_w := absf(ga - ra) > 0.5 or absf(gw - rw) > 0.5
+				var changed_u := absf(ga - ra) > 0.5 or absf(gb - rb) > 0.5
+				if not changed_w and not changed_u:
+					continue
+				ns += 1
+				# (a step the drawn ground already has, which the cut leaves or softens, is not the cut's: the drawn V's own sides
+				# run over 3 m/m in places past DAM_OPEN's 600 m)
+				if changed_w and absf(gw - ga) > 30.0 and absf(gw - ga) > absf(rw - ra) + 1.0:
+					steep_w += 1
+					if OS.get_cmdline_user_args().has("--where"):
+						print("    steep along: s %+d u %d  %.1f m (raw %.1f)" % [int(se * sk), uk, gw - ga, rw - ra])
+				if changed_u and sk >= int(XaRegion.DAM_LEAN) and absf(gb - ga) > 30.0 and absf(gb - ga) > absf(rb - ra) + 1.0:
+					steep += 1
+					if OS.get_cmdline_user_args().has("--where"):
+						print("    steep across: s %+d u %d  %.1f m (raw %.1f)" % [int(se * sk), uk, gb - ga, rb - ra])
+	ok("the canyon opens into the gorge: past the block's ends no sheer step where the ground is changed (along it or across it)",
+		steep == 0 and steep_w == 0, "%d along, %d across of %d changed samples over 3 m/m" % [steep_w, steep, ns])
+	ok("  negative: the block's cut ended square 60 m past its ends has walls facing down the gorge", steep_neg >= 10, "%d steps" % steep_neg)
+	var steep_in := 0
+	for uk2 in range(-500, 500, 10):
+		var pa2 := c + n * float(uk2) + d * (XaRegion.DAM_W1 - 20.0)
+		var pb2 := c + n * float(uk2 + 10) + d * (XaRegion.DAM_W1 - 20.0)
+		if absf(float(region.call("height_at", pb2.x, pb2.y)) - float(region.call("height_at", pa2.x, pa2.y))) > 30.0:
+			steep_in += 1
+	ok("  negative: inside the block the cut's walls behind the faces are sheer (the check sees them)", steep_in >= 2, "%d steps" % steep_in)
+	var fill: float = b + 300.0
+	var fill_over := 0
+	for k in range(30):
+		var pk := c + d * (-300.0 + 20.0 * k)
+		region.set("dam", {})
+		var rk := float(region.call("height_at", pk.x, pk.y))
+		region.set("dam", keep)
+		fill_over += 1 if maxf(rk, fill) > rk + 0.01 else 0
+	ok("  negative: a floor filled to the foot + 300 would stand over the drawn ground", fill_over > 20, "%d of 30" % fill_over)
+
+	# the water: the page's lake over the reservoir's laguna; the reservoir up the arm; none below the dam
+	var page_lake := NAN
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(XaDam.PATH))
+	if J is Dictionary:
+		for w_v: Variant in ((J["water"] as Dictionary)["surfaces"] as Array):
+			if str((w_v as Dictionary).get("kind")) == "still" and float((w_v as Dictionary).get("level", 0)) > 100.0:
+				page_lake = b + float(w_v["level"]) * XaRegion.DAM_S
+	ok("the page's lake (%.2f) is the reservoir's: its plane removed, one water at the sill" % page_lake,
+		str(W.get_meta("dam_lake_removed", "")) != "" and absf(page_lake - XaDam.LAKE) < 0.5, "removed %s" % str(W.get_meta("dam_lake_removed", "-")))
+	# the reservoir runs on to the page's lake's edge, in the canyon, and is clipped there: not on the floor below the dam
+	var edge: PackedVector2Array = XaDam.lake_edge()
+	var at_face := c + d * (edge[0].y - 10.0)
+	# the band: at the arch's crown between its face and the abutments' line, under the level (a straight clip's water)
+	var n_band := 0
+	var wet_band := 0
+	for uq in range(-160, 161, 20):
+		var eu := edge[edge.size() - 1].y
+		for k in range(1, edge.size()):
+			if absf(uq) <= edge[k].x:
+				eu = lerpf(edge[k - 1].y, edge[k].y, (absf(uq) - edge[k - 1].x) / (edge[k].x - edge[k - 1].x))
+				break
+		for wq in range(int(ceil(eu)) + 3, int(XaDam.LAKE_EDGE * XaRegion.DAM_S), 6):
+			var pb := c + n * float(uq) + d * float(wq)
+			if float(region.call("height_at", pb.x, pb.y)) >= XaDam.LAKE:
+				continue
+			n_band += 1
+			var Lw: Dictionary = region.call("lake_at", pb.x, pb.y)
+			if not Lw.is_empty():
+				wet_band += 1
+				if wet_band <= 3:
+					print("    wet: u %d w %d %s" % [uq, wq, str(Lw.get("id"))])
+	ok("the reservoir stops at the arch's face (no water between the crown and the abutments' line)", wet_band == 0 and edge.size() >= 5,
+		"%d of %d wet; edge %.1f at the crown, %.1f at |u| %.0f" % [wet_band, n_band, edge[0].y, edge[edge.size() - 1].y, edge[edge.size() - 1].x])
+	ok("  negative: that zone lies under the level and short of a straight clip (it would be water)", n_band >= 10 and edge[0].y < XaDam.LAKE_EDGE * XaRegion.DAM_S - 50.0,
+		"%d points" % n_band)
+	var at_side := c + n * 200.0 + d * (XaRegion.DAM_W0 + 30.0)
+	var below_d := c + d * 160.0
+	var Lf: Dictionary = region.call("lake_at", at_face.x, at_face.y)
+	var Ls: Dictionary = region.call("lake_at", at_side.x, at_side.y)
+	var Lb: Dictionary = region.call("lake_at", below_d.x, below_d.y)
+	ok("the reservoir reaches the dam's face and the canyon's sides, and stops at the dam (none 160 m below the axis)",
+		not Lf.is_empty() and not Ls.is_empty() and Lb.is_empty(), "face %s, side %s, below %s" % [not Lf.is_empty(), not Ls.is_empty(), not Lb.is_empty()])
+	# past the clip (the page's lake's edge) inside the reservoir's box and under its level: dry; the negative, such points exist
+	# (unclipped, the box would draw water there, toward the floor below the dam)
+	var Lraw: Dictionary = (region.get("region_lakes") as Array).filter(func(x): return str(x["id"]) == "xd.theodiga.reservoir")[0]
+	var bxr: Array = Lraw["box"]
+	var n_past := 0
+	var wet_past := 0
+	for wq in range(int(XaDam.LAKE_EDGE * XaRegion.DAM_S) + 2, 200, 6):
+		for uq in range(-260, 261, 20):
+			var pq := c + n * float(uq) + d * float(wq)
+			if pq.x < float(bxr[0]) or pq.x > float(bxr[2]) or pq.y < float(bxr[1]) or pq.y > float(bxr[3]):
+				continue
+			if float(region.call("height_at", pq.x, pq.y)) >= XaDam.LAKE:
+				continue
+			n_past += 1
+			if not (region.call("lake_at", pq.x, pq.y) as Dictionary).is_empty():
+				wet_past += 1
+	ok("  and past the clip inside its box no water", wet_past == 0, "%d of %d" % [wet_past, n_past])
+	ok("  negative: past the clip the box reaches ground under the level (unclipped it would be water)", n_past >= 5, "%d points" % n_past)
+	# the reservoir is Lake Theodiga (2026-12-08): at its centre its water at its level, 10 m under Lake Erehwon's, over the ground
+	var up: Vector2 = XaRegion.THEO_C
+	var Lu: Dictionary = region.call("lake_at", up.x, up.y)
+	var gu := float(region.call("height_at", up.x, up.y))
+	ok("Lake Theodiga's middle: the reservoir at its level (10 m under Lake Erehwon's) over the ground", not Lu.is_empty() and absf(float(Lu.get("level", 0)) - XaDam.LAKE) < 0.01 and gu < XaDam.LAKE
+		and absf(XaRegion.ERE_LEVEL - XaDam.LAKE - 10.0) < 0.1, "level %s, ground %.1f" % [str(Lu.get("level", "-")), gu])
+	var dn := c + d * 400.0
+	var Ld: Dictionary = region.call("lake_at", dn.x, dn.y)
+	var gd := float(region.call("height_at", dn.x, dn.y))
+	ok("below the dam no reservoir (400 m down the gorge)", Ld.is_empty() or float(Ld.get("level", 0)) < gd, "ground %.1f" % gd)
+	ok("  negative: that floor lies under the reservoir's level (a box reaching it would drown it)", gd < XaDam.LAKE - 50.0, "%.1f" % gd)
+
+	# the region's Ālph stops in the block and runs again below it
+	ok("the region's streams stop in the block", bool(region.call("_stream_cut", c.x, c.y)))
+	var below := c + d * 600.0
+	ok("  and run again 600 m below the axis", not bool(region.call("_stream_cut", below.x, below.y)))
+
+	# the page's rock removed, the dam spanning the cut: its faces' and sheets' buckets gone; the dam's wall (bucket_1, its
+	# concrete) reaches past the floor's edge on both sides, and none of it past the edge stands over the ground (its ends in the
+	# walls); the negative, the dam at the old 0.5 stops short of the walls
+	var removed: Array = W.get_meta("dam_rock_removed", [])
+	var left_over := 0
+	for nm_r: Variant in removed:
+		if W.find_child(str(nm_r), true, false) != null:
+			left_over += 1
+	var groot: Node3D = region.get("root")
+	var wall_mi := W.find_child("bucket_1", true, false) as MeshInstance3D
+	var umin := INF
+	var umax := -INF
+	var hang := 0
+	var nend := 0
+	if wall_mi != null:
+		var Vw: PackedVector3Array = wall_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var xw: Transform3D = groot.global_transform.affine_inverse() * wall_mi.global_transform
+		for k in range(Vw.size()):
+			var pw := xw * Vw[k]
+			var qw: Vector2 = region.call("dam_uw", pw.x, pw.z)
+			umin = minf(umin, qw.x)
+			umax = maxf(umax, qw.x)
+			if absf(qw.x) > XaRegion.DAM_UI + 1.0:
+				nend += 1
+				if pw.y > float(region.call("height_at", pw.x, pw.z)) + 1.0:
+					hang += 1
+	ok("the page's faces and sheets removed, the dam spanning the cut: its wall past the floor's edge both sides, none of that over the ground",
+		removed.size() >= 2 and left_over == 0 and umin < -XaRegion.DAM_UI and umax > XaRegion.DAM_UI and hang == 0,
+		"removed %s; the wall u %.0f..%.0f (floor to %.0f); %d of %d end vertices over the ground" % [str(removed), umin, umax, XaRegion.DAM_UI, hang, nend])
+	var half_old := maxf(-umin, umax) * 0.5 / XaRegion.DAM_S
+	ok("  negative: at the old 0.5 the dam stops short of the walls", half_old < XaRegion.DAM_UI, "half-width %.0f m" % half_old)
+
+	# the page's still water as the region's lakes: each takes the lake colour and roughness and stands under the region's water
+	# node (where the wind pass roughens the lakes); the negative, the page's own colour, the shader's default green, is off it
+	var matched: Array = W.get_meta("dam_water_matched", [])
+	var wn: Node3D = region.get("water_node")
+	var lc: Variant = region.get("lake_colour")
+	var lcv: Vector3 = Vector3(lc.r, lc.g, lc.b) if lc is Color else (lc as Vector3)
+	var bad_w := 0
+	for nm_w: Variant in matched:
+		var mw := wn.get_node_or_null(NodePath(str(nm_w))) as MeshInstance3D
+		var sm := (mw.material_override as ShaderMaterial) if mw != null else null
+		if sm == null:
+			bad_w += 1
+			continue
+		var cv: Variant = sm.get_shader_parameter("colour")
+		var cc := Vector3(cv.r, cv.g, cv.b) if cv is Color else (cv as Vector3)
+		if cc.distance_to(lcv) > 1e-4 or absf(float(sm.get_shader_parameter("roughness")) - 0.05) > 1e-6:
+			bad_w += 1
+	ok("the page's still water drawn as the region's lakes (their colour and roughness, under the region's water node)",
+		matched.size() >= 1 and bad_w == 0, "%s; %d off" % [str(matched), bad_w])
+	var page_col := Vector3(0.018, 0.058, 0.05)
+	ok("  negative: the page's own colour is off the lakes'", page_col.distance_to(lcv) > 0.03, "%.3f" % page_col.distance_to(lcv))
+	# ---------------------------------------------------------------- the clergy's levels (xanadu/xa_theodiga.gd, 2026-12-08)
+	# mounted with the ruin at the world's scale: the dam's frame at scale 1 (full-size storeys in the 0.7 shell), every unit and
+	# piece drawn; their tops under the Dome's deck (foot + 420 x 0.7); their floors over the ground where the canyon is cut
+	# (|u| under the floor's edge): the levels stand in the dam, not in the rock or over it (negatives: the levels at the page's
+	# scale stand over the crest; dropped to the foot they are under the ground)
+	var holder := W.get_meta("dam_levels", null) as Node3D
+	var RS: Dictionary = W.get_meta("dam_rooms", {})
+	ok("the clergy's levels are mounted with the ruin (its place and turn, scale 1), every unit and piece drawn",
+		holder != null and holder.position.distance_to(W.position) < 0.01 and absf(holder.rotation.y - W.rotation.y) < 1e-5
+		and holder.scale.is_equal_approx(Vector3.ONE) and int(RS.get("units", 0)) == 70 and int(RS.get("pieces", 0)) > 6000
+		and (RS.get("missing", ["?"]) as Array).is_empty(), str(RS).substr(0, 220))
+	if holder != null:
+		var AJ: Dictionary = XaTheodiga.load_data()
+		var Fr: Dictionary = AJ.get("frame", {})
+		# the Dome's deck (420 m on the page, theodiga_blueprint.py): the crest's blocks stand on the 400 m crest under it
+		var crest := holder.position.y + 420.0 * float(Fr.get("s", 0.7))
+		# the crest's blocks, the gallery, the fin heads (the Dome's pavilions stand on its deck)
+		var top := -INF
+		for b_v: Variant in (AJ.get("buildings", []) as Array):
+			if str(b_v["area"]) == "dome":
+				continue
+			for s_v: Variant in (b_v["storeys"] as Array):
+				top = maxf(top, float(s_v["y"]) + float(s_v["h"]))
+		ok("the levels in the dam's body (all but the Dome's pavilions) stand under the Dome's deck", holder.position.y + top <= crest + 0.5, "top %.1f, crest %.1f" % [holder.position.y + top, crest])
+		ok("  negative: at the page's scale (the plan not scaled) they would stand over it", holder.position.y + top / 0.7 > crest + 0.5,
+			"%.1f" % (holder.position.y + top / 0.7))
+		var lv_under := 0
+		var lv_under_neg := 0
+		var n_s := 0
+		for b_v: Variant in (AJ.get("buildings", []) as Array):
+			for s_v: Variant in ((b_v as Dictionary)["storeys"] as Array):
+				for q_v: Variant in (s_v["outline"] as Array).slice(0, 4):
+					var lp := Vector3(float(q_v[0]), float(s_v["y"]), float(q_v[1]))
+					var gp := groot.global_transform.affine_inverse() * holder.global_transform * lp
+					var qu: Vector2 = region.call("dam_uw", gp.x, gp.z)
+					if absf(qu.x) > XaRegion.DAM_UI - 5.0:
+						continue
+					var gh := float(region.call("height_at", gp.x, gp.z))
+					n_s += 1
+					if gp.y < gh - 0.5:
+						lv_under += 1
+					if gp.y - 290.0 < gh - 0.5:
+						lv_under_neg += 1
+		ok("the levels' floors stand over the cut ground (inside the floor's edge)", n_s > 200 and lv_under == 0, "%d of %d under" % [lv_under, n_s])
+		ok("  negative: dropped 290 m (past the foot) they are under it", lv_under_neg > n_s / 4, "%d of %d" % [lv_under_neg, n_s])
+	# ---------------------------------------------------------------- the crest terrace (xa_region_ground.gd set_theodiga_terrace)
+	# A+: a floor at the crest's level beside the dam's east end, cut into the abutment and eased out at no more than 3 m/m
+	var TR: Dictionary = region.get("terrace")
+	var crest_y := float(D["b"]) + XaDam.PAGE_CREST * XaRegion.DAM_S
+	ok("the crest terrace is set at the crest's level (the foot + the page's crest x DAM_S)", not TR.is_empty() and absf(float(TR.get("y", 0.0)) - crest_y) < 0.01,
+		"y %.2f, crest %.2f" % [float(TR.get("y", 0.0)), crest_y])
+	var tf_off := 0.0
+	var tf_n := 0
+	var tf_raw_over := 0
+	var t_steep := -INF
+	var t_where := ""
+	for iu in range(0, 9):
+		for iw in range(0, 7):
+			var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
+			var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
+			var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * ww
+			tf_off = maxf(tf_off, absf(float(region.call("height_at", pt.x, pt.y)) - crest_y))
+			tf_n += 1
+	# the eased band round it (its far side and its two ends along the gorge): the steepest 8 m step
+	for k in range(0, 120):
+		var side := k % 3
+		var f := float(k / 3) / 39.0
+		var u2: float
+		var w2: float
+		var du2 := Vector2.ZERO
+		if side == 0:
+			u2 = XaRegion.TH_TERRACE_U1
+			w2 = lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, f)
+			du2 = Vector2(1, 0)
+		elif side == 1:
+			u2 = lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, f)
+			w2 = XaRegion.TH_TERRACE_W1
+			du2 = Vector2(0, 1)
+		else:
+			u2 = lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, f)
+			w2 = XaRegion.TH_TERRACE_W0
+			du2 = Vector2(0, -1)
+		for st in range(0, int(XaRegion.TH_TERRACE_EASE / 8.0) + 2):
+			var a2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * st * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * st * 8.0)
+			var b2: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (u2 + du2.x * (st + 1) * 8.0) + (D["d"] as Vector2) * (w2 + du2.y * (st + 1) * 8.0)
+			var ha := float(region.call("height_at", a2.x, a2.y))
+			var hb := float(region.call("height_at", b2.x, b2.y))
+			# only where the cut changed the ground (the drawn walls past it keep their own slope: the ease is what is checked)
+			var trk: Dictionary = region.get("terrace")
+			region.set("terrace", {})
+			var ra := float(region.call("height_at", a2.x, a2.y))
+			var rb := float(region.call("height_at", b2.x, b2.y))
+			region.set("terrace", trk)
+			# the step the cut made, over 3 m/m and steeper than the drawn ground's own there (+0.5): the 1:20 abutment's
+			# slopes run over 3 m/m where the ease meets them, and the cut is not asked to be gentler than the hill it leaves
+			if (absf(ra - ha) > 0.5 or absf(rb - hb) > 0.5) and ha >= crest_y - 1.0:
+				var t_over := absf(hb - ha) / 8.0 - maxf(3.0, absf(rb - ra) / 8.0 + 0.5)
+				if t_over > t_steep:
+					t_steep = t_over
+					t_where = "side %d, u %.0f w %.0f, %.1f m out, cut %.1f m: %.2f m/m, the drawn %.2f" % [side, u2 + du2.x * st * 8.0, w2 + du2.y * st * 8.0, st * 8.0, ra - ha, absf(hb - ha) / 8.0, absf(rb - ra) / 8.0]
+	# the raw ground there (the dam's cut and the rest, the terrace off): over the floor, or the cut did nothing
+	var keep_tr: Dictionary = TR
+	region.set("terrace", {})
+	# the negative for the ease: cut sheer (no ease), the step from the floor's far edge to the drawn ground 8 m on
+	var sheer := 0.0
+	for iw in range(0, 7):
+		var ww := lerpf(XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1, iw / 6.0)
+		var pe: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * (XaRegion.TH_TERRACE_U1 + 8.0) + (D["d"] as Vector2) * ww
+		sheer = maxf(sheer, (float(region.call("height_at", pe.x, pe.y)) - crest_y) / 8.0 - 3.0)
+	for iu in range(0, 9):
+		var uu := lerpf(XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, iu / 8.0)
+		var pt: Vector2 = (D["c"] as Vector2) + (D["n"] as Vector2) * uu + (D["d"] as Vector2) * 30.0
+		if float(region.call("height_at", pt.x, pt.y)) > crest_y + 3.0:
+			tf_raw_over += 1
+	region.set("terrace", keep_tr)
+	ok("the terrace's floor is level at the crest (within 0.5 m over u %.0f..%.0f, w %.0f..%.0f)" % [XaRegion.TH_TERRACE_U0 + 20.0, XaRegion.TH_TERRACE_U1, XaRegion.TH_TERRACE_W0, XaRegion.TH_TERRACE_W1],
+		tf_n == 63 and tf_off < 0.5, "worst %.2f m" % tf_off)
+	ok("  negative: without the cut the abutment stands over it", tf_raw_over >= 5, "%d of 9" % tf_raw_over)
+	ok("the terrace's cut eases out at no more than 3 m/m, or the drawn ground's own slope there + 0.5 (where it changed the ground)", t_steep <= 0.0,
+		"worst %.2f m/m over its limit at %s" % [t_steep, t_where])
+	ok("  negative: cut sheer at its far edge it would stand over the limit", sheer > 0.0, "%.1f m/m over 3" % sheer)
+	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
+	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
+	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it
+	var M: RefCounted = W.get_meta("town_mount", null)
+	ok("the town's mount is set up in the dam frame, with the table's radii", M != null and float(M.get("mount_r")) >= 2000.0
+		and float(M.get("drop_r")) > float(M.get("mount_r")), "" if M == null else "mount_r %.0f, drop_r %.0f" % [M.get("mount_r"), M.get("drop_r")])
+	if M != null:
+		var TG = (load("res://xanadu/xa_theodiga_town.gd") as GDScript).new()
+		ok("the town's records and ground load", TG.load_data())
+		var th: Node3D = M.get("holder")
+		var gerr := 0.0
+		var gerr_neg := 0.0
+		var ng := 0
+		for L_v: Variant in (TG.laid["lots"] as Array):
+			var L: Dictionary = L_v
+			var lp := Vector3(float(L["x"]), float(TG.ground.height_at(float(L["x"]), float(L["z"]))), float(L["z"]))
+			var gp := groot.global_transform.affine_inverse() * th.global_transform * lp
+			var gh := float(region.call("height_at", gp.x, gp.z))
+			gerr = maxf(gerr, absf(gp.y - gh))
+			var gp2 := groot.global_transform.affine_inverse() * th.global_transform * (lp + Vector3(25.0, 0.0, 0.0))
+			gerr_neg = maxf(gerr_neg, absf(gp.y - float(region.call("height_at", gp2.x, gp2.z))))
+			ng += 1
+		ok("the town's ground is the drawn ground under every lot (within 0.5 m)", ng == (TG.laid["lots"] as Array).size() and ng > 300 and gerr < 0.5, "%d lots, worst %.2f m" % [ng, gerr])
+		ok("  negative: read 25 m off, it is not", gerr_neg > 2.0, "%.1f m" % gerr_neg)
+		var tc: Vector3 = M.get("centre")
+		ok("in a headless run the camera does not drive the mount (a quit mid-build would hang the exit)", not bool(M.get("auto")))
+		# the camera starts at the dam (inside mount_r): a build may be under way; the frames run on while it is dropped (the
+		# worker's loads need the main thread: a test that holds it waiting deadlocks), then _town_poll checks the radii
+		_tm = M
+		M.set("auto", false)
+		_tfar = th.global_transform * (tc + Vector3(float(M.get("mount_r")) + 500.0, 0.0, 0.0))
+		_tnear = th.global_transform * (tc + Vector3(0.0, 40.0, 0.0))
+		_tgone = th.global_transform * (tc + Vector3(float(M.get("drop_r")) + 500.0, 0.0, 0.0))
+		_tt0 = Time.get_ticks_msec()
+		return false
+	print("%d passed, %d failed" % [passes, fails])
+	quit(0 if fails == 0 else 1)
+	return true
+
+
+var _tm: RefCounted = null
+var _tnear := Vector3.ZERO
+var _tgone := Vector3.ZERO
+var _tfar := Vector3.ZERO
+var _tphase := 0
+var _tdrops0 := 0
+var _tt0 := 0
+var _tstarted := false
+
+
+func _town_poll() -> bool:
+	if _tphase == 0:
+		# drop whatever the camera's approach built
+		_tm.call("update", _tgone)
+		if (int(_tm.get("_task")) >= 0 or _tm.get("node") != null) and Time.get_ticks_msec() - _tt0 < 600000:
+			return false
+		_tdrops0 = int((_tm.get("stats") as Dictionary)["dropped"])
+		_tm.call("update", _tfar)
+		ok("past mount_r the town is not built", _tm.get("node") == null and int(_tm.get("_task")) < 0)
+		_tt0 = Time.get_ticks_msec()
+		_tm.call("update", _tnear)
+		_tstarted = int(_tm.get("_task")) >= 0
+		_tphase = 1
+		return false
+	_tm.call("update", _tnear)
+	var tn: Node3D = _tm.get("node")
+	if tn == null and int((_tm.get("stats") as Dictionary).get("failed", 0)) == 0 and Time.get_ticks_msec() - _tt0 < 600000:
+		return false
+	var ts: Dictionary = (_tm.get("stats") as Dictionary).get("town", {})
+	var th: Node3D = _tm.get("holder")
+	ok("within mount_r it is built on a worker and added whole: every lot from its kit, its colliders and streets", _tstarted and tn != null
+		and tn.is_inside_tree() and tn.get_parent() == th and int(ts.get("kit_lots", 0)) == int(ts.get("lots_placed", -1)) and int(ts.get("massing_lots", 1)) == 0 and int(ts.get("kit_lots", 0)) > 300 and int(ts.get("colliders", 0)) >= int(ts.get("kit_lots", 0)),
+		"%d ms, failed %d, %s" % [Time.get_ticks_msec() - _tt0, int((_tm.get("stats") as Dictionary).get("failed", 0)), str(ts).substr(0, 200)])
+	_tm.call("update", _tgone)
+	ok("  negative: past drop_r it is dropped", _tm.get("node") == null and int((_tm.get("stats") as Dictionary)["dropped"]) == _tdrops0 + 1)
+	print("%d passed, %d failed" % [passes, fails])
+	quit(0 if fails == 0 else 1)
+	return true

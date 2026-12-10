@@ -1,0 +1,110 @@
+{
+ "about": "One raid of the Lizardmen (exp.rift-gold, The Golden Tears' armed prospecting camp) as core/region/52-region-raid.js records it (core/region/tools/export-raid-demo.js, 400 days of core/region/data/lz-tune.js): take {good: n} (arms in pieces, the rest kg), driven {beast: head}, carry.loads [[carrier, good, n a carrier, count]] (raidCarry: back = a warrior's back, else a driven beast's pack; one good to a carrier), chase (the Violet Storm, raidChase: catch, meet and atKm where the riders cut the column off on its road home, else home, the minute it got there). godot/krator/raid_party.gd draws it.",
+ "raid": {
+  "id": "raid.0",
+  "party": "komodo.warband",
+  "from": "komodo",
+  "target": "exp.rift-gold",
+  "target_name": "The Golden Tears' armed prospecting camp",
+  "faction": "tears",
+  "band": "success",
+  "ratio": 2.833,
+  "warriors": 140,
+  "lost": 5,
+  "dead": 2,
+  "km": 37.2,
+  "leave": 60,
+  "arrive": 2203,
+  "back": 4706,
+  "pace_day": 25,
+  "take": {
+   "goldore": 135,
+   "arms": 6,
+   "tools": 9,
+   "grain": 1800
+  },
+  "driven": {
+   "horse": 4,
+   "mule": 6
+  },
+  "carry": {
+   "room": 4145,
+   "used": 1959,
+   "left": {},
+   "loads": [
+    [
+     "horse",
+     "goldore",
+     80,
+     1
+    ],
+    [
+     "horse",
+     "goldore",
+     55,
+     1
+    ],
+    [
+     "horse",
+     "arms",
+     6,
+     1
+    ],
+    [
+     "horse",
+     "tools",
+     9,
+     1
+    ],
+    [
+     "mule",
+     "grain",
+     75,
+     6
+    ],
+    [
+     "back",
+     "grain",
+     25,
+     54
+    ]
+   ]
+  },
+  "chase": {
+   "order": "violet_storm",
+   "from": "xan.tempest",
+   "riders": 60,
+   "km": 74.2,
+   "leave": 2346,
+   "homeKm": 37.2,
+   "paceDay": 25,
+   "home": 4706,
+   "catch": true,
+   "meet": 3435,
+   "atKm": 15.1
+  }
+ },
+ "unit_kg": {
+  "arms": 2.5
+ },
+ "back_kg": 25,
+ "pack_kg": {
+  "yak": 70,
+  "horse": 80,
+  "mule": 75,
+  "donkey": 50,
+  "bactrian-camel": 150,
+  "dromedary": 130,
+  "water-buffalo": 90
+ },
+ "bed_kg": {
+  "back": {
+   "goldwork": 15
+  },
+  "pack": {
+   "tools": 75,
+   "arms": 55,
+   "goldwork": 30
+  }
+ }
+}

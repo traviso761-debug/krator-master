@@ -424,6 +424,17 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "yonni",
 		"tier": "pc_kira_yonni_twin",
+		# The twins (the owner, 2026-12-06): one face, one hair colour, one outfit (Kira's pieces), in complementary dyes:
+		# Kira white on blue, Kiri blue on white ("dye2": the cloth's light ground and its blue accents; metal stays metal).
+		# Their portraits mirrored, each in her own light (the Sun-Dyad gold, the Moon-Dyad silver-blue; krator/kportrait.gd)
+		"portrait": {"yaw": 26.0, "chest": 0.38, "lift": 0.03, "light": "#ffc35a"},
+		# Their cloak (the owner, 2026-12-06): the Xanadu envoy cape, not the tier's yok_kira_f_cloak. That one is modelled as
+		# a train (its hem 0.93 m behind her, its chains 1.2 m from a top 1.0 m up: it cannot hang) and its indigo is even,
+		# with no folds to dye. No Yonni or neighbouring back piece both hangs and reaches the ankle (the long ones are the
+		# same train, the mantles stop at the hip); the envoy cape hangs to 0.16 m and clears the mail skirt's flare
+		"outfit": {"back": "xan_f_pc_envoy_cape"},
+		"dye2": {"ground": "#efeae0", "accent": "#2c4f9e", "solid": ["back"]},   # (white, blue trim, a blue cloak dyed through)
+		"rev": 2,                              # (load_store: replaces a saved copy of an older Kira once)
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_8",
@@ -444,18 +455,24 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "yonni",
 		"tier": "pc_kiri_yonni_twin",
+		"portrait": {"yaw": -34.0, "chest": 0.38, "lift": 0.0, "light": "#8fb8ff"},
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_9",
 		"skin": "#b87d56",
-		"hair": "hair_f4_01_voluminous_dark_waves",
+		# Kira's outfit, cloak and hair colour, blue on white (see Kira); her own style of hair, the people's twin shoulder braids
+		"hair": "hair_f1_03_twin_shoulder_braids",
 		"beard": "",
 		"hair_color": "#1a1514",
 		"eye_color": "#3d281c",
 		"ancestry": {"african": 0.12, "asian": 0.56, "caucasian": 0.32},
 		"morph": {"height": 0.10, "muscle": 0.54, "weight": 0.0, "age": -0.16},
+		"outfit": {"head": "yok_kira_f_veil", "back": "xan_f_pc_envoy_cape", "torso": "yok_kira_f_cuirass",
+			"gloves": "yok_kira_f_gauntlets", "legs": "yok_kira_f_mail_skirt", "feet": "yok_kira_f_greaves"},
+		"dye2": {"ground": "#2c4f9e", "accent": "#efeae0", "solid": ["back"]},   # (blue, white trim, a white cloak dyed through)
 		"hold": {"R": "msh_yonni_curved_sabre", "L": "msh_yonni_buckler_shield"},
 		"seed": 1110,
+		"rev": 4,                              # (load_store: replaces a saved copy of an older Kiri once)
 	},
 	{
 		"id": "pc_rigo",
@@ -744,6 +761,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "coyote_men",
 		"tier": "pc_howl_trickster_runner",
+		"rev": 1,                              # (load_store: a copy saved when its culture was unknown fell to jimjam, drawn as a plain human)
 		"gender": "male",
 		"show_headgear": true,
 		"idle_clip": "idle_7",
@@ -764,6 +782,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "korona_tribes",
 		"tier": "pc_korona_toad_pathfinder",
+		"rev": 1,                              # (load_store: a copy saved when its culture was unknown fell to jimjam, drawn as a plain human)
 		"gender": "male",
 		"show_headgear": true,
 		"idle_clip": "idle_9",
@@ -784,6 +803,7 @@ const RECRUITABLE_PC_SPECS: Array[Dictionary] = [
 		"preset_kind": "pc",
 		"culture": "korona_tribes",
 		"tier": "pc_hoar_table_reagent_hunter",
+		"rev": 1,                              # (load_store: a copy saved when its culture was unknown fell to jimjam, drawn as a plain human)
 		"gender": "female",
 		"show_headgear": true,
 		"idle_clip": "idle_11",
@@ -850,6 +870,15 @@ static func get_culture_meta(culture_id: String) -> Dictionary:
 	for c in ALLOWED_CULTURES:
 		if String(c["id"]) == culture_id:
 			return c
+	# a Recruitable PC's own people outside the creator's list (the Coyote Men, the Korona tribes): named as itself, the
+	# rest (spar style and hold) the first culture's, as before. Named Jimjam, the creator showed Coyote as one
+	var pdict := get_people_dict(culture_id)
+	if not pdict.is_empty():
+		var m: Dictionary = (ALLOWED_CULTURES[0] as Dictionary).duplicate(true)
+		m["id"] = culture_id
+		m["label"] = String(pdict.get("name", culture_id))
+		m["outfit_label"] = "%s (the hero's own)" % String(pdict.get("name", culture_id))
+		return m
 	return ALLOWED_CULTURES[0]
 
 
@@ -1270,6 +1299,31 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 			outfit_clean[sl_o] = v_o
 	if not outfit_clean.is_empty():
 		out_dict["outfit"] = outfit_clean
+	# how its portrait is drawn (krator/kportrait.gd): yaw (degrees the face is turned), chest (metres under the head's
+	# joint the frame runs to), lift (metres the eye is above the face), light (the rim light's colour). Kept only if set
+	var por_in: Dictionary = raw.get("portrait", {}) if raw.get("portrait") is Dictionary else {}
+	var por_out := {}
+	for pk: Array in [["yaw", -60.0, 60.0], ["chest", 0.15, 0.8], ["lift", -0.2, 0.2]]:
+		if por_in.get(pk[0]) is float or por_in.get(pk[0]) is int:
+			por_out[pk[0]] = clampf(float(por_in[pk[0]]), float(pk[1]), float(pk[2]))
+	if str(por_in.get("light", "")).strip_edges() != "":
+		por_out["light"] = _clean_hex(por_in["light"], "#b3d6ff")
+	if not por_out.is_empty():
+		out_dict["portrait"] = por_out
+	# a two-tone dye over every garment (kchar_figure._garment: the cloth's light ground and its blue accents; metal kept)
+	var d2_in: Dictionary = raw.get("dye2", {}) if raw.get("dye2") is Dictionary else {}
+	if str(d2_in.get("ground", "")).strip_edges() != "":
+		out_dict["dye2"] = {"ground": _clean_hex(d2_in["ground"], "#ffffff"), "accent": _clean_hex(d2_in.get("accent", ""), "#ffffff")}
+		for list_key: String in ["swap", "solid"]:       # slots dyed the other way round; slots dyed through in the accent
+			var list_out: Array = []
+			for s_v: Variant in (d2_in.get(list_key, []) as Array if d2_in.get(list_key) is Array else []):
+				if OUTFIT_SLOTS.has(str(s_v)):
+					list_out.append(str(s_v))
+			if not list_out.is_empty():
+				(out_dict["dye2"] as Dictionary)[list_key] = list_out
+	# a built-in preset's revision (load_store: a higher one replaces a saved copy once)
+	if int(raw.get("rev", 0)) > 0:
+		out_dict["rev"] = int(raw["rev"])
 	# a game's character (krator/korigins.gd): the origin it started from, and the origin's stats, which replace the
 	# build's own in build_combat_spec_from_preset (0-100 each). A preset without them is as it was
 	if str(raw.get("origin", "")).strip_edges() != "":
@@ -1315,13 +1369,22 @@ static func load_store() -> Dictionary:
 				deleted_set[String(did)] = true
 			var clean_list: Array[Dictionary] = []
 			var seen_ids := {}
+			# a Recruitable PC whose built-in look was revised ("rev" above the stored copy's) replaces the stored copy once
+			# (2026-12-06: Kiri's own hair and outfit; a saved copy of the old twin would have hidden them)
+			var pc_by_id := {}
+			for pc_r in make_recruitable_pc_presets():
+				pc_by_id[String(pc_r["id"])] = pc_r
+			var added_any := false
 			for item in raw_list:
 				if item is Dictionary:
 					var cp := sanitize_preset(item)
+					var spec_v: Variant = pc_by_id.get(String(cp["id"]))
+					if spec_v is Dictionary and int((spec_v as Dictionary).get("rev", 0)) > int(cp.get("rev", 0)):
+						cp = (spec_v as Dictionary).duplicate(true)
+						added_any = true
 					seen_ids[String(cp["id"])] = true
 					clean_list.append(cp)
 			# Auto-merge any newly added Recruitable PC presets so existing stores receive them automatically!
-			var added_any := false
 			for pc_p in make_recruitable_pc_presets():
 				var pc_id := String(pc_p["id"])
 				if not seen_ids.has(pc_id) and not deleted_set.has(pc_id):
@@ -1639,6 +1702,8 @@ static func build_kchar_record(preset: Dictionary, kit: Dictionary) -> Dictionar
 
 	var p_hold: Dictionary = p.get("hold", {}) if p.get("hold") is Dictionary else {}
 	rec["hold"] = sanitize_hold_props(p_hold)
+	if p.get("dye2") is Dictionary:
+		rec["dye2"] = (p["dye2"] as Dictionary).duplicate()
 	return rec
 
 
@@ -1946,8 +2011,40 @@ class WalkerAvatarRig extends Node3D:
 			resolved_clip = "walk" if (want_clip == "run" and fig.player.has_animation("walk")) else "idle"
 
 		if fig._clip != resolved_clip:
+			fig.seat_legs("")
 			fig.play(resolved_clip)
 			current_clip = resolved_clip
 
 		fig.cloth = true
 		fig._process(clampf(dt, 0.0, 0.05) * anim_speed_scale)
+
+	func sync_mounted(
+		dt: float,
+		is_first_person: bool,
+		beast_yaw_rad: float,
+		saddle_y: float,
+		beast_pitch_rad: float = 0.0,
+		beast_bank_rad: float = 0.0
+	) -> void:
+		if fig == null or not is_instance_valid(fig):
+			visible = false
+			return
+		if fallback_mesh != null and is_instance_valid(fallback_mesh):
+			fallback_mesh.visible = false
+		visible = not is_first_person
+		if not visible:
+			return
+		position = Vector3(0.0, foot_offset_y + saddle_y - 0.48, 0.0)
+		current_yaw = beast_yaw_rad
+		_yaw_initialized = true
+		if is_inside_tree():
+			global_rotation = Vector3(beast_pitch_rad * 0.65, beast_yaw_rad, beast_bank_rad)
+		else:
+			rotation = Vector3(beast_pitch_rad * 0.65, beast_yaw_rad, beast_bank_rad)
+		if current_clip != "sit":
+			if fig.player != null and fig.player.has_animation("sit"):
+				fig.play("sit")
+			fig.seat_legs("sit")
+			current_clip = "sit"
+		fig.cloth = true
+		fig._process(clampf(dt, 0.0, 0.05))

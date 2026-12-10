@@ -1,7 +1,7 @@
 extends Node3D
 ## Longsong Monastery Simulation & Embodiment Layer (PLAN-MONASTERY.md M3, after esper/es_sim_layer.gd):
 ##   - Plain-data sim declared by settlements/longsong/src/40d-ls-sim.js and exported to
-##     godot/data/oidong-valley/longsong/monastery-sim.json (1,494 people, 28 places, 20 roles, 651 beds,
+##     godot/data/oidong-valley/longsong/monastery-sim.json (1,494 people, 28 places, 20 roles, 692 beds,
 ##     8,416 walk-graph nodes, 15,926 edges).
 ##   - Schedule stepping: evaluates every person's activity for (day, hour), assigns places & spots
 ##     (sleepers onto baked beds first, remaining residents on mats with honest count in metrics),
@@ -365,7 +365,7 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 			# Noon lightning-speed forms on the Drill Ground (LORE.md §6.15)
 			e["idle_clip"] = "attack"
 		else:
-			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "STUDY", "SLEEP"] else "idle"
+			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "READ_IN", "STUDY", "SLEEP"] else "idle"
 		bound[i] = str(p["id"])
 	crowd.call("step_external_pool", dt, viewer_world, bound)
 

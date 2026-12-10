@@ -30,7 +30,7 @@ function qnFurnishRooms(rooms,parent,o){o=o||{};const S={on:false,rooms:0,pieces
  rooms.forEach((Q,i)=>{const id='qiblai.'+Q.key+'.'+(Q.id==null?i:Q.id);cur=id;
   try{const R=Q.walls?Q:IX.normRoom({building:Q.key,id,kind:Q.kind,poly:Q.poly,y:Q.y,h:Q.h,doors:Q.doors,culture:Q.culture,wealth:Q.wealth,fixtures:Q.fixtures,seed:seed+i});
    const fo={seed:0};if(o.cell!=null)fo.cell=o.cell;if(o.passes!=null)fo.passes=o.passes;if(o.backtrack!=null)fo.backtrack=o.backtrack;
-   const plan=IX.furnishRoom(R,adapter,fo);IX.buildRoom(plan,adapter,R);const A=IX.audit(R,plan,adapter);
+   const [plan,A]=qnWithCaps(IX,R,o.capRef,()=>{const p=IX.furnishRoom(R,adapter,fo);IX.buildRoom(p,adapter,R);return [p,IX.audit(R,p,adapter)];});
    S.rooms++;S.pieces+=plan.placements.length;S.byRoom.push({room:Q.name||Q.kind,kind:Q.kind,pieces:plan.placements.length,ok:A.ok});
    (plan.missing||[]).forEach(m=>{const k=Q.name+': '+(m.need||m);S.missing[k]=((S.missing[k]==null?0:S.missing[k]))+1;});if(!A.ok)S.fails.push(Q.name+': '+JSON.stringify(A.fails.slice(0,3)).slice(0,300));}
   catch(e){reportErr('interior '+Q.name+': '+(e&&e.message||e));}});
@@ -40,3 +40,19 @@ function qnFurnishRooms(rooms,parent,o){o=o||{};const S={on:false,rooms:0,pieces
  const tx={meshes:0,mapped:0,bare:[],families:KratorFurniture.textureInfo?KratorFurniture.textureInfo().families.length:0,detail:typeof KF_TEX!=='undefined'||!!KratorFurniture.detailize};
  g.traverse(m=>{if(!m.isMesh||m.material.isMeshBasicMaterial)return;tx.meshes++;if(m.material.map)tx.mapped++;else if(tx.bare.length<12)tx.bare.push(m.material.userData.texFamily||m.material.userData.family||m.name||'?');});
  S.tex=tx;return S;}
+/* caps that grow with the room (tools/asbuilt/FIX-PLANS.md plan 1, M6; settlements/longsong/FURNISH-PLAN.md section 2.3): a room
+   kind's optional groups stop at their `max` whatever the room's size, so a 120 m² hall held what a 30 m² cell does. While fn
+   runs (the furnishing, its build and its audit, whose determinism check furnishes the room again), the kind's programme is a
+   copy whose caps are max x min(3, area / ref) (ref: o.capRef, 30 m² by default; 0 or false keeps the kind's own caps); then it
+   is put back. kits/interiors' placer is unchanged: its budget already grows with the area */
+/* a bath room in the kit's types is a communal bath house (a monastery's, a hospital's): the interiors kit's `bath` asks for a
+   bathtub, a toilet and a washbasin (vessels with those roles), which no Xanadu or Qiblai piece is, so the room stood empty (the
+   Red Monastery's Bath House, as built 2026-12-07). Here it asks for a pool or a basin (Xanadu's sunken pool, stone basin and
+   wall fountain, Qiblai's ablution urn), the robe racks, a stove for the steam, benches and lamps as there is room */
+const QB_BATHHOUSE={require:[{need:'pool or basin',types:['fountain','vessel'],n:1}],
+ optional:[{types:['fountain','vessel'],max:3},{types:['rack'],max:2},{types:['stove','brazier'],max:1},{types:['bench'],max:2},{types:['lamp','art'],max:2}],extra:3};
+function qnWithCaps(IX,R,ref,fn){ref=ref==null?30:ref;const P=IX.PROGRAMS,k=R.kind,m=ref&&R.area?Math.min(3,R.area/ref):1;
+ const own=k==='bath'?QB_BATHHOUSE:null,P0=P[k],Pk=own||P0;
+ if(!Pk||((!Pk.optional||m<=1.05)&&!own))return fn();
+ P[k]=Pk.optional&&m>1.05?Object.assign({},Pk,{optional:Pk.optional.map(O=>O.max==null?O:Object.assign({},O,{max:Math.round(O.max*m)}))}):Pk;
+ try{return fn();}finally{P[k]=P0;}}

@@ -475,6 +475,180 @@ through their domain session's brief.
 - Take commit hashes from child sessions' messages as data, and check that a limit-stopped session finished before
   re-proposing its work.
 
+**From the 2026-12-07 sweep** (`SWEEP-2026-12-07.md`):
+
+*Worktrees, disk and memory.*
+- The app creates every session worktree fully smudged (about 18.6 GB), whatever the brief says. Re-point it in place, from
+  the worktree, with a clean status (it keeps the branch, HEAD and the uncommitted state; the objects stay in the shared
+  `.git/lfs` store, so only the working copies are freed):
+  ```powershell
+  $files = git -c core.quotepath=off lfs ls-files -n; $root=(Get-Location).Path
+  foreach($f in $files){ $p=Join-Path $root $f; if(Test-Path -LiteralPath $p){ Remove-Item -LiteralPath $p -Force } }
+  $env:GIT_LFS_SKIP_SMUDGE='1'; git checkout -- .
+  ```
+  That took one worktree from 18.6 to 3.0 GB. Check `git status --short` is empty after, then `git lfs pull --include=<paths>`
+  (or `tools/lfs_needs.py <build> --pull`) for the builds the task touches.
+- Three fresh worktrees took C: from 70 to 10.5 GB. Start sessions one at a time and check `Get-PSDrive C` between them.
+- Other sessions can take 20+ GB of C: mid-run (34 to 17.7 GB in one as-built run; 25.7 GB of transient writes in
+  `krator-master` once). It came back within the hour each time. Every long runner checks the 20 GB floor before each step,
+  stops there, and resumes without redoing finished steps (a bake, a build). Removing a merged worktree (megalith, 18.9 GB) is
+  the quickest relief, with the owner's agreement. A hollow Xanadu kit pack is about 185 MB, plus its LFS object.
+- With six or more sessions running Chromium verifies, free RAM falls to about 0.5 GB: `test_smodel` dies out of memory, and
+  the page file grows into C: (47 to 37 GB in an hour). Check free memory before anything that loads the full model rasters
+  (`test_smodel`, `cut_site.py`, `extract_region.py`, the bakes), and run it beside at most one or two verifies.
+- `git worktree remove` on a worktree whose session is still open deletes the files and unregisters it, but the empty folder
+  stays while that session holds it as its working directory.
+
+*Lanes.*
+- Two lanes is not two free lanes: other sessions' as-built runs, verifies and Godot jobs queue on the same locks. A 10-minute
+  as-built run took 70 with the wait; a 44-page verify took over 2 hours. Budget for it, and run `tools/harness.py lanes`
+  before deciding a job is stuck. The 25-minute stall watchdog is per job, not per wait.
+- Chromium verifies take `--lane auto` (`KRATOR_GPU_LANE=auto`) unless the timing must be comparable: an `arc` queue waited
+  behind a 45-minute as-built job while `rtx` was nearly free. Keep `rtx` for the Godot runs that need it; Godot shots can take
+  `arc` with `--gpu-index 1`.
+- Before asking for a GPU probe while the queue is long, read the source: most "why is it empty" questions are answered by the
+  programme and the catalog's `rooms` and `type`. A small `harness.py` probe that rays named meshes answers "is the slab at the
+  plan's height" in about 2 minutes, against about 20 for an as-built rerun.
+- The harness's page `size` is a string (`'800x600'`), not a tuple: a probe that died on it after taking the lock lost a
+  lane slot.
+
+*Rebuilds and reach.*
+- Run `python tools/reach.py <file>` before changing a shared file, and believe it over your guess: `kits/interiors/src/30-programs.js`
+  and `kits/interiors/sets/post-apoc.js` each reach 99 builds (546 pages), `kits/qiblai/src/89q5f` 8 builds and 45 pages,
+  `biomes/xanadu`'s 55 16 builds, `kits/xanadu/extra/88r` six build commands (the default `settlements/xanadu` build alone is
+  four pages). A fix inside the kit, or a world-side wrapper (core/world's `49` reaches 3 builds), keeps the reach small.
+  `reach.py` under-reports what a bundle's glue reaches (it named a few pages; Hook, Screamers and Span grew too).
+- To see which pages hold a shared piece, `Select-String -List -Quiet` its key over `*/dist/*.html`, printing names only, never
+  the text (the tea table: 43 of 1,713 pages, against 90 builds that read the catalog).
+- Run a rebuild list through one runner, one build at a time: it logs exit and time per build, checks C: free space before each,
+  and stops at the 20 GB floor (101 builds took about 2 hours). Feed it `check_stale --commands` minus the deliberate holds, then
+  run `check_stale` again for the dependents (a second pass caught one or two each round). Then
+  `python tools/verify_all.py --all --workers 2 @list`. Order matters: Longsong's `bake_interiors.py` (about 7 minutes under the
+  rtx lock) before its build, then `export-godot-sim.js`, then the Godot tests. Edit a shared catalog source before a round
+  starts: an edit while a bake runs makes it stale before it is written.
+- `python tools/check_stale.py` prints "N findings, M over the baseline" and each FAIL's cause; `--commands` lists every finding,
+  baselined or not. DOCS-ONLY findings are not failures.
+- Editing a build's `build.py` after building makes every verify of its pages print STALE PASS: rebuild before verifying.
+- Regenerate `PORT.md`/`INDEX.md` only where they exist (`if (Test-Path "$b/INDEX.md") { make_index.py $b }`): a new INDEX.md
+  is a listing change and makes the build STALE (nine kits, 12-07).
+- A kits/ancients rebuild in a skip-smudge or CRLF worktree shows about 150 modified files, most of them pointer or CRLF noise:
+  diff each one and stage only the pages whose sources you changed.
+- A page's diff may be `main`'s staleness, not your change: Voth's page grew 47 KB on a rebuild with no Voth change. Check the
+  page against its sources on `main` before blaming your change. When the committed page is an LFS pointer, compare with
+  `git show HEAD:<page> | git lfs smudge > $env:TEMP\x.html` (a plain `git show` gives the pointer).
+- Merging `main` can push a page over its cap without the branch adding much (Beacon: from 40 KB under to 50 KB over). Restore
+  the page from HEAD and report it rather than raising a cap on someone else's build.
+
+*Merging.*
+- Generated conflicts: check every unmerged path is generated (`/dist/`, `build-inputs`, `build-manifest`, `PORT-BASELINE`,
+  `PORT.md`, `INDEX.md`, `interiors-bake.json`), take one side (`git checkout --ours -- <paths>`), and rebuild once. When several
+  branches that reach the same shared sources are queued, merge them all, then run one consolidated rebuild.
+- Find real source collisions against the last `main` both sides merged, not the merge base: `git diff --name-only <main> HEAD`
+  and `git diff --name-only <main> MERGE_HEAD`, then `git diff HEAD MERGE_HEAD -- <overlap>` (empty: the same bytes).
+- Check a peer branch's stated base before merging (`git merge-base --is-ancestor <base> origin/main`): the hero-outfit branch's
+  "on origin/main 3b0f25237" was an unpushed branch six commits on.
+- `PORT-BASELINE.json` after several `-X ours` merges: merge it key by key, three ways (merge base, ours, theirs:
+  `git show <rev>:PORT-BASELINE.json`); where both sides changed a page, the committed page's sha256 decides. Then
+  `--update` only the pages rebuilt on purpose.
+- Bringing in another session's scale-model edit by cherry-pick: take this branch's side of the generated pages, build-inputs
+  and PORT-BASELINE, and take a data commit's files whole (`git checkout <sha> -- $(git show --name-only --format= <sha>)`) so a
+  generated `region.json` is never auto-merged.
+- Fragment numbers clash when two branches add fragments in parallel (`85i` twice in Longsong; `88v` in kits/xanadu/extra):
+  the build order then hangs on the name. List the folder on `main` before naming a fragment, and rename with `git mv`.
+- `git checkout HEAD -- <path>` during a merge also resets that path in the index: copy files aside to A/B a test instead.
+- After a merge of `main`, the commit-time staleness test for kit packs dates every kit (82 of 87 read stale). Re-export only
+  the kits whose sources the merge diff names (`tools/kit_pack.py --export-glb <kits> --variants 1`).
+- `.uid` files: `main` tracks 401 of them. A branch that commits its own script's `.uid` follows the repo's practice; "never
+  commit `.uid`" is about the stray untracked ones Godot writes. Don't strip a branch's tracked ones out of a merge.
+- `git add` of a long file list in one call can stage only part of it: count `git diff --cached --stat` before committing.
+
+*PowerShell and tools.*
+- PowerShell variable names ignore case: `$r` in a loop overwrote `$R` (the root) and two verifies silently didn't run; `$L`
+  and `$l` nulled a loop's own array. Use distinct names (`$reg`, `$Root`).
+- Monitor commands run under bash, not PowerShell (a PowerShell command exits 2 at once). Don't `tail -f` a log a PowerShell
+  runner appends to: Windows locks it, every `Add-Content` fails, and the log shows line 1 though the builds ran.
+- PowerShell 5.1 `Set-Content -Encoding utf8` writes a BOM: write a message file with
+  `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` and a full path.
+- `ConvertTo-Json -InputObject @(@{...})` with one element writes an object, not an array: a one-shot `--shot-batch` then
+  sat idle until the watchdog killed it (two lost runs, about 1.5 h). Write `"[" + (ConvertTo-Json $h) + "]"`.
+
+*Session operations.*
+- The owner's rule of 2026-12-07: a branch session runs targeted checks (the lints, its node tests, rebuild and verify of
+  what it reaches, `port_baseline.py`); only the integration session runs the full `test_all`, which is serial, has no partial
+  mode and runs every node test even with `--no-build` (five sessions running it at once spent hours each).
+- A message to a busy session can time out (300 s) undelivered: write the brief to a file too.
+
+**From the 2026-12-08 sweep** (`SWEEP-2026-12-08.md`):
+
+*Rebuilds, reach and the baseline.*
+- `python tools/port_baseline.py` lists the CHANGED pages: `--update` exactly those, then run it again for 0 differ. In a
+  skip-smudge worktree filter its output for `CHANGED|updated|differ` (it prints hundreds of "NOT BUILT HERE (LFS pointer)" lines).
+- Find a change's real reach from the built pages (`Select-String -List -Quiet` over `*/dist/*.html`, names only) and from the
+  builds' `build-inputs.json` (`core/hamlet/rooms/rooms.json` is read only by settlements/longsong and openworld/oidong-highrift).
+  To list the builds that take a file but not its dependency, diff two `tools/reach.py` outputs.
+- Some builds have extra page commands a plain `build.py` skips (kits/xanadu `--halls` and `--temples`, the kits/ancients
+  targets): list the pages you expect to change and diff the list against `git diff --name-only` after the round.
+- A kits/ancients `--target` build writes `build-inputs.json` short, and its verify reads STALE PASS until one full kit build:
+  do a full build before committing. `python tools/build.py kits/ancients --help` runs the full build.
+- `check_stale` UNRECORDED on a build whose two targets write one page: compare the page's hash after each target before
+  assuming the record is stale.
+- `tools/lfs_needs.py <build> --pull` fetches a build's inputs, not its built page: a skip-smudge worktree rebuilds before a
+  verify or an as-built run.
+- After a history rewrite on `main`, re-base in a new worktree (`git worktree add -b <new> <dir> origin/main`), re-apply only the
+  source edits and rebuild there; pages built on the old base are stale wherever `main` moved a shared input.
+
+*Runs and lanes.*
+- One background chain script per round: probes on `harness.py lock --lane arc`, then the verifies on `auto`, each step to its
+  own log, with a summary log of exit codes and a done-file; a second chain can wait on the first's `DONE` line. A step can exit 1
+  with no output: check each step's log length and the output files' timestamps, not just the last exit code. A Voth cycle
+  (build, query, verify, as-built, baseline) is about an hour.
+- A probe's `harness.verify_page(query=...)` takes the query as given: it needs its leading `?`.
+- Run `python tools/harness.py` from the worktree root: a PowerShell `Set-Location` into `godot/` persists, and the harness then
+  exits 2 with no output.
+- Godot shot runs exit 255 for leaked RIDs at exit even when every shot saved: read the "Saved" lines.
+- Hold `window._hostPending` while a page's bakes run so the harness waits for them.
+- The 20 GB floor tripped twice mid-round and free RAM sat at 0.7-1.1 GB through an edit 52 round: gate every step, check free RAM
+  before test_smodel and each build, resume with `-From`.
+
+*Merging and committing.*
+- Before handing a branch over, `git merge-base --is-ancestor <yours> <theirs>`: Theodiga's branch already held the arcologies
+  one, so integration needed only one branch.
+- Restore many generated files in one `git checkout -- <list>` (one call per file: about 4 minutes for 177).
+- A merge refused because of untracked files `main` now tracks: `git diff --no-index` them first; if identical, move them aside.
+- After a commit, `git status` can still list about 64 files as modified (CRLF `build-manifest-*.json`, LFS pages from stale stat
+  data): `git diff --numstat` / `git diff --name-only` is the truth. `git add -u` normalises the CRLF-only manifests; `git checkout`
+  the ones with no numstat diff.
+- A commit that takes an LFS page can outrun the 2-minute tool timeout and finish in the background: check `git log -1` before
+  retrying.
+- Auto mode refuses a `git checkout <file>` that drops uncommitted work: revert by edit.
+
+*PowerShell and tools.*
+- `>` and `*>` write UTF-16 (or a BOM): a patch saved that way fails `git apply` ("patch does not apply"), and logs break grep
+  monitors and `json.load`. Write patches with `git diff --output=<file>`; redirect logs through `cmd /c "... > log 2>&1"`, or read
+  with utf-8-sig.
+- `git archive | tar` fails in PowerShell: use `--format=zip` and Expand-Archive.
+- `python -c "..."` with nested quotes (an apostrophe in the text) breaks under PowerShell 5.1: write a scratch `.py`, or use Edit.
+- Measuring a worktree with `robocopy /L` took over 10 minutes; `[IO.Directory]::EnumerateFiles` took seconds (3.8 GB).
+- An archived session cannot be messaged, by name or id, and unarchiving re-creates its worktree: send the note to the brief's
+  author.
+
+*From the integration round (2026-12-08, `claude/merge-1205`).*
+- Prove whose red it is before fixing: smudge `main`'s page beside yours (`git show origin/main:<page>` piped to
+  `git lfs smudge <page>`, in Python for bytes, saved as `dist/_main_<page>`), run its verify (about 20 s), delete the copy.
+- Merge a peer's scale-model branch by bytes: where `main`'s file equals the branch's own base commit's
+  (`git rev-parse HEAD:<f>` against `<base>:<f>`), take the branch side whole; a region re-cut of the same edit takes the branch
+  side too; README, test and `.gitignore` conflicts that are two independent additions resolve as a union.
+- A push that uploads GBs of LFS objects can fail "cannot lock ref" because `main` moved meanwhile: merge `main` and push again
+  (the objects are already up, so the retry is quick).
+- `openworld/east-abyss`'s `build-inputs.json` carries a local edit no branch commits: leave it out of rebuild lists, and save and
+  restore it around `git merge` (the merge refused to start over it).
+- `Get-Content -Raw` in PowerShell 5.1 reads UTF-8 as cp1252: a round trip mangles every non-ASCII character (commit.py's
+  MOJIBAKE check caught it in `kits/zeijani/src/99-host-take.js`). Edit with Python `open(p, encoding='utf-8', newline='')` or Edit.
+- A command that `cd`s outside the session's folders resets the shell's directory for the next one: `Set-Location` to your
+  worktree at the start of each command.
+- The arc lane takes jobs beside rtx (the owner, 2026-12-08: "we can also use arc lane"): `harness.py lock --lane arc` with
+  `KRATOR_GPU_LANE=arc`; to move a queued job, stop its waiter and requeue it on arc.
+- A "ready to merge" message says how the owner opens the work (which scene, page or flag).
 ---
 
 ## 10. Rules added 2026-12-03 (owner-approved)

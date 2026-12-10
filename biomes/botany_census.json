@@ -9851,6 +9851,25 @@
   {
     "biome": "godshearth",
     "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
+    "key": "bobbysock",
+    "name": "Opalized bobby-sock stalk",
+    "harvest": {
+      "wood": "silicified chimes; pipes",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Rings like porcelain when struck; marks centuries of shifting vent plumbing.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
     "key": "calderagentian",
     "name": "Prism gentian",
     "harvest": {
@@ -9865,6 +9884,25 @@
     "is_fuel": false,
     "is_reagent": false,
     "is_edible": false,
+    "misc_domains": []
+  },
+  {
+    "biome": "godshearth",
+    "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
+    "key": "calderahearth",
+    "name": "Caldera climax hearth",
+    "harvest": {
+      "wood": "heat-pipe tubes (fallen)",
+      "edible": "['hearth wax']",
+      "medicinal": true,
+      "notes": "The climax caldera form Dalab genepriests cross the rim to study.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
     "misc_domains": []
   },
   {
@@ -10049,6 +10087,25 @@
     "misc_domains": [
       "dyes_pigments"
     ]
+  },
+  {
+    "biome": "godshearth",
+    "file": "biomes/godshearth/src/75a-biome-godshearth-species.js",
+    "key": "siphonorgan",
+    "name": "Cathedral organ-hearth",
+    "harvest": {
+      "wood": "great siphon pipes (fallen)",
+      "edible": "['amber hearth wax']",
+      "medicinal": true,
+      "notes": "Multi-pipe veteran elders over deep ring-fracture heat junctions.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": []
   },
   {
     "biome": "godshearth",
@@ -18577,6 +18634,27 @@
   {
     "biome": "opalvalley",
     "file": "biomes/opalvalley/src/50-biome-opal-species.js",
+    "key": "cryospire",
+    "name": "Prism-ice hyalite pagoda",
+    "harvest": {
+      "wood": "optical silica bracts",
+      "edible": "['pith']",
+      "medicinal": true,
+      "notes": "Translucent hyalite bracts harvested by Glaziers as lantern panes; warm sweet pith.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "bioluminescence"
+    ]
+  },
+  {
+    "biome": "opalvalley",
+    "file": "biomes/opalvalley/src/50-biome-opal-species.js",
     "key": "firebract",
     "name": "Harlequin bract-lily",
     "harvest": {
@@ -18668,6 +18746,27 @@
     "is_reagent": false,
     "is_edible": false,
     "misc_domains": []
+  },
+  {
+    "biome": "opalvalley",
+    "file": "biomes/opalvalley/src/50-biome-opal-species.js",
+    "key": "nacrepagoda",
+    "name": "Cataract nacre-fan canopy tree",
+    "harvest": {
+      "wood": "nacre timber",
+      "edible": "['nectar']",
+      "medicinal": true,
+      "notes": "Iridescent parasol plates split by Xanadui cabinetmakers for mother-of-pearl veneer.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": true,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": true,
+    "misc_domains": [
+      "woodcraft_weapons"
+    ]
   },
   {
     "biome": "opalvalley",
@@ -18805,6 +18904,25 @@
     "misc_domains": [
       "weaving_thatch_paper"
     ]
+  },
+  {
+    "biome": "opalvalley",
+    "file": "biomes/opalvalley/src/50-biome-opal-species.js",
+    "key": "sintercandelabra",
+    "name": "Harlequin sinter organ-tree",
+    "harvest": {
+      "wood": "mineralized heartwood",
+      "edible": "[]",
+      "medicinal": false,
+      "notes": "Silica-petrified candelabra stems turned on lathes into rot-proof sluice riffles and inlay rods.",
+      "fruit": "",
+      "reagent": "none"
+    },
+    "is_medicinal": false,
+    "is_fuel": false,
+    "is_reagent": false,
+    "is_edible": false,
+    "misc_domains": []
   },
   {
     "biome": "opalvalley",

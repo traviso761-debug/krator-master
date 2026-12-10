@@ -3,6 +3,7 @@
 Forked from kits/scyvoi (2026-10-12): the engine is core/engine, read in place (core/engine/README.md); --vendor-check reports a src/ copy as a shadow.
 
 Usage: python3 build.py [--no-checks]
+       python3 build.py --chapters   (dist/islanders-chapters.html: the Order of Historians' chapterhouse at Kautoa on core/hall)
        python3 build.py --vendor-check   (drift from a vendored upstream; a core file shadowed by src/, the placeholder sky among them)
 
 The page is one <script> made of, in filename order:
@@ -74,7 +75,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, 'src
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); import build_sources as BSRC   # --list-sources (tools/dep_graph.py)
 KIT_ID = 'islanders'
-OUT = os.path.join(DIST, KIT_ID + '.html')
+# THE ORDER'S CHAPTERHOUSE AT KAUTOA (core/hall/PLAN-CHAPTERHOUSES.md, HM-12; 2026-12-07): python3 build.py --chapters writes
+# dist/islanders-chapters.html: the kit with core/hall (11-17), core/modhouse (KHALL.spec stands on it), the core/engine adapter
+# (core/hall/host/90, as 18-hall-engine-chapter.js), the dress and def (extra/71) and the page's one row (extra/89, in place of
+# src/89-rows.js); the catalog's oidong culture in the bundle. Its manifest is build-manifest-chapters.json; the sheet is unchanged.
+CHAPTERS = '--chapters' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-chapters.html' if CHAPTERS else '.html'))
+HALL_DIR = os.path.join(ROOT, 'core', 'hall')
+HALL_FILES = {n: os.path.join(HALL_DIR, f) for n, f in (('11-core-hall.js', '10-core-hall.js'), ('12-core-hall-plan.js', '20-core-hall-plan.js'),
+              ('13-core-hall-layout.js', '30-core-hall-layout.js'), ('14-core-hall-spec.js', '40-core-hall-spec.js'),
+              ('15-core-hall-chapter.js', '60-core-hall-chapter.js'), ('16-core-hall-chapter-plan.js', '70-core-hall-chapter-plan.js'),
+              ('17-core-hall-chapter-draw.js', '80-core-hall-chapter-draw.js'))}
+HALL_FILES['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+HALL_FILES['18-hall-engine-chapter.js'] = os.path.join(HALL_DIR, 'host', '90-hall-engine-chapter.js')
+CHAPTER_EXTRA = ('71-is-hall-chapter.js', '89-is-chapter-rows.js')
 TEX_DIR = os.path.join(HERE, 'tex')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in ('shader', 'rand', 'materials/record', 'tags', 'furnish', 'atmos', 'door', 'walk', 'walk/box')]
 # kits/resources' ore (owner, 2026-10-15: the nodes are their own kit): read in place, never copied
@@ -92,9 +106,9 @@ CORE_HOST = khost.SHELL + kengine.HOST   # the polygon tool and the one key map 
 VENDORED = {}
 # GENERATED fragments, never written to src/
 FURN_CULTURES = ['islander', 'generic', 'generic-goods', 'jobs', 'scrap']   # the Islanders' pieces, the shared goods, the trades, scrap
-VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js', '39-fauna-bundle.js'}
-BUNDLE_GLOBALS = ('KratorFurniture', 'KratorFauna')
-FAUNA_GROUPS = ['farm']   # kits/fauna: the pigs, hens, ducks and water buffalo of the farms
+if CHAPTERS: FURN_CULTURES = FURN_CULTURES + ['oidong']   # the Order's pieces in the chapter's cuts
+VIRTUAL = {'26-matlib-pack.js', '38-furniture-bundle.js'}
+BUNDLE_GLOBALS = ('KratorFurniture',)
 
 
 # the library pack beside the page (<build>.tex.<key>.js); --inline-packs puts it back in the page (2026-10-14: the
@@ -132,10 +146,8 @@ def matlib_pack():
 
 def virtual_bodies():
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
-    sys.path.insert(0, os.path.join(ROOT, 'kits', 'fauna'))
-    import furniture_bundle, fauna_bundle
-    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES),
-            '39-fauna-bundle.js': fauna_bundle.bundle(FAUNA_GROUPS)}
+    import furniture_bundle
+    return {'26-matlib-pack.js': matlib_pack(), '38-furniture-bundle.js': furniture_bundle.bundle(FURN_CULTURES)}
 
 
 RE_DECL = re.compile(r'^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)', re.M)
@@ -155,6 +167,10 @@ def sources():
     core = dict(paths)
     paths.update(RESOURCES)
     paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})   # a src/ copy overrides the core one
+    if CHAPTERS:   # build.py --chapters: core/hall and the chapter, the page's own row
+        paths.update(HALL_FILES); core.update(HALL_FILES)
+        paths.update({f: os.path.join(HERE, 'extra', f) for f in CHAPTER_EXTRA})
+        paths.pop('89-rows.js', None)
     return paths, core
 
 
@@ -200,7 +216,7 @@ def main():
         import matlib_pack as _mp
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), 'islanders.tex.js', prune=False)
     open(OUT, 'w', encoding='utf-8', newline='').write(html)
-    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
+    json.dump({f: hashlib.sha1(bodies[f].encode()).hexdigest()[:12] for f in files}, open(os.path.join(HERE, 'build-manifest-chapters.json' if CHAPTERS else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=1, sort_keys=True)
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]
     node = find_node()
     if node:
@@ -211,7 +227,7 @@ def main():
         syn = '  syntax OK'
     else:
         syn = '  syntax NOT CHECKED (no node: verify.py is the check)'
-    print('built dist/' + KIT_ID + '.html (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
+    print('built dist/' + os.path.basename(OUT) + ' (%d fragments, %.0f KB)%s' % (len(files), os.path.getsize(OUT) / 1024, syn))
     ki = os.path.join(HERE, 'KNOWN_ISSUES.md')
     if os.path.exists(ki):
         op = [l.rstrip() for l in open(ki, encoding='utf-8') if l.startswith('- [ ]')]

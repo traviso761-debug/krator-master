@@ -13,7 +13,8 @@ const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
 	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "oidong",
+	"firebliss", "godshearth", "godstep", "godthrone", "highrift", "hyperjungle", "labyrinth", "oidong",
+	"opalvalley",
 	"rift", "riftrim", "seouterwall", "stalker-gate", "xanadu",
 ]
 
@@ -219,7 +220,63 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(cc_ex.get("total", 0)), int(gc_ex.get("near", 0)), int(lc_ex.get("total", 0))
 			])
 
-	# 5. Smoke-load default station of every remaining biome to guarantee 18/18 load with zero errors
+	# 5. Xanadu climate-extreme stations (ranges subnival/alpine & gills breath-karst) exhibit all 5 architectural flora growth stages
+	for xa_sid: String in ["ranges", "gills"]:
+		var ok_xs := bool(tb.call("load_station", "xanadu", xa_sid))
+		var xpass: Node3D = tb.get("xa_station_pass")
+		var xstats: Dictionary = xpass.get("last_stats") if xpass != null else {}
+		var xstg: Dictionary = xstats.get("stages", {})
+		var all5_xa := (
+			int(xstg.get("seedling", 0)) > 0
+			and int(xstg.get("sapling", 0)) > 0
+			and int(xstg.get("juvenile", 0)) > 0
+			and int(xstg.get("mature", 0)) > 0
+			and int(xstg.get("veteran", 0)) > 0
+		)
+		ok("xanadu/%s populates extreme-climate flora across all 5 growth stages (seedling..veteran)" % xa_sid,
+			ok_xs and all5_xa and int(xstats.get("oriental_clusters", 0)) > 15,
+			"stages=%s, clusters=%d" % [str(xstg), int(xstats.get("oriental_clusters", 0))])
+
+	# 5b. Opal Valley stations (glacier periglacial moraines, middlebed opaline-sinter lakes, riftmouth cataract gorge) populate all 5 architectural growth stages
+	for ov_sid: String in ["glacier", "middlebed", "riftmouth"]:
+		var ok_ov := bool(tb.call("load_station", "opalvalley", ov_sid))
+		var opass: Node3D = tb.get("ov_station_pass")
+		var ostats: Dictionary = opass.get("last_stats") if opass != null else {}
+		var ostg: Dictionary = ostats.get("stages", {})
+		var all5_ov := (
+			int(ostg.get("seedling", 0)) > 0
+			and int(ostg.get("sapling", 0)) > 0
+			and int(ostg.get("juvenile", 0)) > 0
+			and int(ostg.get("mature", 0)) > 0
+			and int(ostg.get("veteran", 0)) > 0
+		)
+		ok("opalvalley/%s populates photonic & extreme-climate flora across all 5 growth stages (seedling..veteran)" % ov_sid,
+			ok_ov and all5_ov and int(ostats.get("opal_clusters", 0)) > 15,
+			"stages=%s, clusters=%d" % [str(ostg), int(ostats.get("opal_clusters", 0))])
+
+	# 5c. God's Hearth stations (prismbasin, ventgrove, amberheadwall, terraces, xanaduspill) populate all 5 Hearth growth stages, 3D sinter aprons/rimstone dams, and all 7 endemic & resident caldera hexapod species
+	for gh_sid: String in ["prismbasin", "ventgrove", "amberheadwall", "terraces", "xanaduspill"]:
+		var ok_gh := bool(tb.call("load_station", "godshearth", gh_sid))
+		var ghpass: Node3D = tb.get("gh_station_pass")
+		var gstats: Dictionary = ghpass.get("last_stats") if ghpass != null else {}
+		var gstg: Dictionary = gstats.get("stages", {})
+		var all5_gh := (
+			int(gstg.get("seedling", 0)) > 0
+			and int(gstg.get("sapling", 0)) > 0
+			and int(gstg.get("juvenile", 0)) > 0
+			and int(gstg.get("mature", 0)) > 0
+			and int(gstg.get("veteran", 0)) > 0
+		)
+		var geo_ok := int(gstats.get("rimstone_dams", 0)) >= 10 if gh_sid == "terraces" else int(gstats.get("sinter_aprons", 0)) >= 1
+		var fauna_ok := int(gstats.get("fauna_species", 0)) == 7 and int(gstats.get("fauna_total", 0)) >= 18
+		ok("godshearth/%s populates 5-stage climax guild, 3D sinter/rimstone landforms & all 7 endemic fauna species" % gh_sid,
+			ok_gh and all5_gh and int(gstats.get("hearth_clusters", 0)) > 15 and int(gstats.get("springs_dressed", 0)) >= 3 and geo_ok and fauna_ok,
+			"stages=%s, springs=%d, aprons=%d, dams=%d, fauna=%d (%d spp)" % [
+				str(gstg), int(gstats.get("springs_dressed", 0)), int(gstats.get("sinter_aprons", 0)),
+				int(gstats.get("rimstone_dams", 0)), int(gstats.get("fauna_total", 0)), int(gstats.get("fauna_species", 0)),
+			])
+
+	# 6. Smoke-load default station of every remaining biome to guarantee 19/19 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):

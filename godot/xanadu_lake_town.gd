@@ -16,6 +16,8 @@ const FLOW_SHADER := preload("res://shaders/water_flow.gdshader")
 
 const TOWNS_JSON := "res://data/xanadu-lake/towns.json"
 const KIT_DIR := "res://data/erewhon/kits"
+const EsTown := preload("res://esper/es_town.gd")
+const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
 const GRID_CELL := 10.0
 const GRID_HALF := 1200.0
 const GRID_N := 241
@@ -40,6 +42,10 @@ var cam: Camera3D = null
 var ui: KratorHostUI = null
 var crowd: Node3D = null
 var manifest_kits := {}
+## the town's KratorMultikitCity (its protos: the lake towns test checks each lot's exact entry, not the #0 fallback)
+var town_city: KratorMultikitCity = null
+var town_lots: Array = []
+var _city_paged := false
 
 var _h_grid := PackedFloat32Array()
 var stats := {
@@ -211,6 +217,7 @@ func load_town(key: String) -> bool:
 	stats["trees"] = 0
 	stats["azure_cots"] = 0
 	stats["box_npcs_vis"] = 0
+	stats["street_strips"] = 0
 
 	_clear_world()
 	var px_a: Array = current_town.get("px", [852.0, 1494.0])
@@ -221,6 +228,7 @@ func load_town(key: String) -> bool:
 	_build_terrain()
 	_build_water()
 	_build_town_architecture()
+	_build_page_ways()
 	_build_flora()
 	if bool(current_town.get("is_monastery", false)):
 		_build_azure_dream_monastery()
@@ -310,13 +318,40 @@ func height_at(x: float, z: float) -> float:
 	return (a0 + (b0 - a0) * tx) * (1.0 - tz) + (c0 + (d0 - c0) * tx) * tz
 
 
-func _build_terrain() -> void:
+## The page's ground (MC3): export_godot_lake_towns.js samples the page's closed-form ground (xlH) on this scene's own grid
+## (GRID_N x GRID_N at GRID_CELL m, metres over the lake), so the laid lots stand where the page stands them. False when the
+## town has none (Grēt-Āil), and the stand-in profile draws.
+func _load_page_ground() -> bool:
+	var g: Variant = current_town.get("ground", null)
+	if not (g is Dictionary):
+		return false
+	var gd: Dictionary = g
+	if int(gd.get("n", 0)) != GRID_N or absf(float(gd.get("cell", 0.0)) - GRID_CELL) > 0.001 or absf(float(gd.get("half", 0.0)) - GRID_HALF) > 0.001:
+		push_warning("xanadu_lake_town: %s's ground grid is not this scene's (%s)" % [current_key, str(gd)])
+		return false
+	var f := FileAccess.open(str(gd.get("file", "")), FileAccess.READ)
+	if f == null:
+		return false
+	var bytes := f.get_buffer(GRID_N * GRID_N * 4)
+	if bytes.size() != GRID_N * GRID_N * 4:
+		return false
+	var hs := bytes.to_float32_array()
 	_h_grid.resize(GRID_N * GRID_N)
-	for j in range(GRID_N):
-		var z := -GRID_HALF + float(j) * GRID_CELL
-		for i in range(GRID_N):
-			var x := -GRID_HALF + float(i) * GRID_CELL
-			_h_grid[j * GRID_N + i] = _compute_height(x, z)
+	for k in range(hs.size()):
+		_h_grid[k] = LAKE_LVL + hs[k]
+	stats["page_ground"] = true
+	return true
+
+
+func _build_terrain() -> void:
+	stats["page_ground"] = false
+	if not _load_page_ground():
+		_h_grid.resize(GRID_N * GRID_N)
+		for j in range(GRID_N):
+			var z := -GRID_HALF + float(j) * GRID_CELL
+			for i in range(GRID_N):
+				var x := -GRID_HALF + float(i) * GRID_CELL
+				_h_grid[j * GRID_N + i] = _compute_height(x, z)
 
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
@@ -434,7 +469,23 @@ func _foot_y(x: float, z: float, ry: float, w: float, d: float) -> float:
 	return lo - 0.05
 
 
+## The page's lots (MC3): each town's plan as the page lays it (export_godot_lake_towns.js): key (a modular house's menu
+## entry <key>~<tag>, kits/xanadu/mod-menu.json) and v, its kit, its turn and its floor over the lake. Empty when the town has
+## none (Grēt-Āil keeps the procedural layout below).
+func _page_lots() -> Array:
+	var out: Array = []
+	for L_v: Variant in (current_town.get("lots", []) as Array):
+		var L: Dictionary = (L_v as Dictionary).duplicate()
+		L["y"] = LAKE_LVL + float(L.get("y", 0.0))
+		out.append(L)
+	stats["page_lots"] = out.size()
+	return out
+
+
 func _plan_town_lots() -> Array:
+	var page := _page_lots()
+	if not page.is_empty():
+		return page
 	var lots: Array = []
 	var occ: Array = []
 	var add_lot := func(kit: String, key: String, x: float, z: float, ry: float, force := false) -> bool:
@@ -552,15 +603,32 @@ func _plan_town_lots() -> Array:
 
 func _build_town_architecture() -> void:
 	var lots := _plan_town_lots()
-	var city := KratorMultikitCity.new(KIT_DIR, "xanadu")
+	# the lake towns' own pack (the fixed pieces they use, the modular menu with its option entries, the Orders' temples:
+	# tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits, git-ignored) when it is there, else Erewhon's
+	var kdir := LAKE_KIT_DIR if FileAccess.file_exists(LAKE_KIT_DIR + "/xanadu.glb.json") else KIT_DIR
+	stats["kit_dir"] = kdir
+	# one city for every page-laid town (the lake pack is 0.5 GB: parsed once, not once a town), its protos every town's lots';
+	# a procedural town (Grēt-Āil) takes a city of its own
+	var paged := bool(stats.get("page_lots", 0))
+	var city: KratorMultikitCity = town_city if (paged and town_city != null and town_city.kit_dir == kdir and _city_paged) else null
 	var kits_needed := {}
-	for L_v: Variant in lots:
-		var L: Dictionary = L_v
-		var kit := str(L["kit"])
-		city.only_protos["%s:%s#%d" % [kit, str(L["key"]), int(L["v"])]] = true
-		kits_needed[kit] = true
-	for kid_v: Variant in kits_needed.keys():
-		city.ensure_kit(str(kid_v))
+	if city == null:
+		city = KratorMultikitCity.new(kdir, "xanadu")
+		_city_paged = paged
+		var every: Array = lots
+		if paged:
+			every = []
+			for t_v: Variant in towns_by_key.values():
+				every.append_array((t_v as Dictionary).get("lots", []) as Array)
+		for L_v: Variant in every:
+			var L: Dictionary = L_v
+			var kit := str(L["kit"])
+			city.only_protos["%s:%s#%d" % [kit, str(L["key"]), int(L["v"])]] = true
+			kits_needed[kit] = true
+		for kid_v: Variant in kits_needed.keys():
+			city.ensure_kit(str(kid_v))
+	town_city = city
+	town_lots = lots
 
 	var city_root := city.build_plan({"lots": lots}, {})
 	city_root.name = "Buildings"
@@ -585,6 +653,29 @@ func _build_town_architecture() -> void:
 		stats["box_colliders"] += 1
 
 
+
+## the page's ways (settlements/xanadu-lake: the shore road, the side roads up the slope, the lanes along each bench), draped
+## on the page's ground in packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar) through a ground
+## adapter on this scene's height_at
+class _LakeGround extends RefCounted:
+	var host: Node = null
+	var meta := {}
+	func height_at(x: float, z: float) -> float:
+		return float(host.call("height_at", x, z))
+
+
+func _build_page_ways() -> void:
+	var ways: Array = current_town.get("ways", []) as Array
+	if ways.is_empty():
+		return
+	var g := _LakeGround.new()
+	g.host = self
+	var es: RefCounted = EsTown.new()
+	es.set("repo_root", ProjectSettings.globalize_path("res://").path_join("..").simplify_path())
+	es.set("ground", g)
+	es.set("laid", {"ways": ways})
+	es.call("build_streets", town_root)
+	stats["street_strips"] = int((es.get("stats") as Dictionary).get("street_strips", 0))
 func _build_azure_dream_monastery() -> void:
 	# Grēt-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
 	var hx := 0.0
@@ -661,6 +752,20 @@ func _build_azure_dream_monastery() -> void:
 						_hall_box(body, Vector3(cx, hy + 0.55, cz), Vector3(1.1, 1.0, 2.0))
 						stats["azure_cots"] += 1
 				proto.free()
+
+	# the dreamers' gear round the cots (XaFurnish's hall program): censer, turning screen, keeper's lamp, tablets,
+	# the waking booth; the cots' two rows kept clear
+	var xa_furnish: GDScript = load("res://xanadu/xa_furnish.gd")
+	var taken: Array = []
+	for row in range(2):
+		taken.append([hx, hz - 4.2 + float(row) * 8.4, 9.2, 1.1])
+	var dp: Dictionary = xa_furnish.call("plan_hall", "dream", {"name": "AzureDreamHall", "origin": Vector3(hx, hy, hz),
+		"w": w, "d": d, "h": h, "back_wall": "south"}, taken)
+	for r_v: Variant in (dp["records"] as Array):
+		(r_v as Dictionary)["y"] = hy + 0.03
+	var dfz: RefCounted = xa_furnish.new()
+	dfz.call("draw", hroot, dp["records"], "DreamGear", false, 60.0)
+	stats["dream_gear"] = int((dfz.get("stats") as Dictionary)["pieces"])
 
 	# Relay Lamp Prayer Wheel on a solid world-PBR stone plinth beside the Dream Road approach
 	var pw_x := hx + 16.5

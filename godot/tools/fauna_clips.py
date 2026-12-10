@@ -8,7 +8,8 @@ Each output is the fauna's joints (no mesh) and the clips; krator/caravan_spawne
 The trunk, neck, head, ears and tail take the source joint's turn from its rest (so a roll onto the side carries over);
 each three-bone leg is aimed along the source leg's hip-knee-foot line, on top of the trunk's turn; the pelvis moves by the
 source hips' motion times the ratio of hip heights. `couch` is the horse's lay-to-idle run backwards, `couched` its first
-pose held, `rise` the clip itself: what a pack camel needs to be loaded.
+pose held, `rise` the clip itself: what a pack camel needs to be loaded. A fauna in FAUNA_CLIPS takes a clip set of its
+own (the pack-glyptodont: walk, trot, idle, idle_graze, halt_kneel, on top of the six).
 """
 import json, os, sys
 import numpy as np
@@ -33,6 +34,20 @@ for s, S in (('l', 'L'), ('r', 'R')):
 CLIPS = [('animations_eating.glb', 'eat', True, False, False), ('animations_sleep.glb', 'sleep', True, False, False),
          ('animations_idle.glb', 'idle_stand', True, False, False), ('animations_lay-to-idle.glb', 'rise', False, False, False),
          ('animations_lay-to-idle.glb', 'couch', False, True, False), ('animations_lay-to-idle.glb', 'couched', True, False, True)]
+# a fauna with a clip set of its own (ASSETS-NEEDED.md B, 2026-12-07): the glyptodont's pack. Its dome carapace is one
+# rigid shell over short legs, so its clips are the horse's slowed (`slow`), the trunk's turn cut to `trunk` of the
+# source's and the legs' swing to `legs`, and the pelvis's bob to `bob`: a heavy, short stride that matches the hitch's pace.
+FAUNA_CLIPS = {
+    'pack-glyptodont': {
+        'clips': [('animations_walk.glb', 'walk', True, False, False), ('animations_trot.glb', 'trot', True, False, False),
+                  ('animations_idle.glb', 'idle', True, False, False), ('animations_eating.glb', 'idle_graze', True, False, False),
+                  ('animations_lay-to-idle.glb', 'halt_kneel', False, True, False),
+                  ('animations_lay-to-idle.glb', 'rise', False, False, False),
+                  ('animations_lay-to-idle.glb', 'couched', True, False, True)] + CLIPS,
+        'slow': {'walk': 1.45, 'trot': 1.30, 'idle': 1.2, 'idle_graze': 1.2},
+        'trunk': 0.45, 'legs': 0.62, 'bob': 0.35,
+    },
+}
 
 
 def rot_between(a, b):
@@ -59,6 +74,19 @@ def mat_quat(m):
         q[k] = (m[k, i] + m[i, k]) / s
         q[3] = (m[k, j] - m[j, k]) / s
     q = np.array(q)
+    return q / np.linalg.norm(q)
+
+
+def slerp(a, b, t):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    if np.dot(a, b) < 0:
+        b = -b
+    d = min(1.0, float(np.dot(a, b)))
+    if d > 0.9995:
+        q = a + (b - a) * t
+    else:
+        th = np.arccos(d)
+        q = (np.sin((1 - t) * th) * a + np.sin(t * th) * b) / np.sin(th)
     return q / np.linalg.norm(q)
 
 
@@ -154,8 +182,15 @@ def build(fauna):
     for n in names:
         if par[n]:
             nodes[names.index(par[n])].setdefault('children', []).append(names.index(n))
+    shape = FAUNA_CLIPS.get(fauna, {})
+    clip_set = shape.get('clips', CLIPS)
+    seen = set()
+    clip_set = [c for c in clip_set if not (c[1] in seen or seen.add(c[1]))]
+    trunk_k, legs_k, bob_k = shape.get('trunk', 1.0), shape.get('legs', 1.0), shape.get('bob', 1.0)
+    # each joint's rest turn in its parent: what a damped clip leans back towards
+    rest_q = {n: mat_quat((Rt[par[n]].T @ Rt[n]) if par[n] else (rot(root_inv) @ Rt[n])) for n in names}
     anims, meta = [], []
-    for f, name, loop, rev, hold in CLIPS:
+    for f, name, loop, rev, hold in clip_set:
         cj, cb = glbio.read_glb(open(os.path.join(SRC, f), 'rb').read())
         times, frames = sample(cj, cb, None)
         if rev:
@@ -185,6 +220,14 @@ def build(fauna):
             pw = Pt['Pelvis'] + (F['hips'][:3, 3] - S0['hips'][:3, 3]) * k
             hips.append((root_inv @ np.append(pw, 1.0))[:3])
         hips = np.array(hips)
+        if shape:
+            rest_hip = (root_inv @ np.append(Pt['Pelvis'], 1.0))[:3]
+            hips = rest_hip + (hips - rest_hip) * np.array([1.0, bob_k, 1.0])
+            for n in names:
+                kk = legs_k if n.startswith(('Front', 'Back')) else (trunk_k if n not in ('Head', 'EarL', 'EarR') else 1.0)
+                if kk < 1.0:
+                    rots[n] = [slerp(rest_q[n], q, kk) for q in rots[n]]
+            times = times * float(shape.get('slow', {}).get(name, 1.0))
         if loop and not hold:
             hips = hips - np.outer(times / times[-1], hips[-1] - hips[0])
         ia = g.acc(times.astype(np.float32), 'SCALAR', minmax=True)

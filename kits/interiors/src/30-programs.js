@@ -12,6 +12,12 @@
                                            as) type: SURFACE below puts whatever the catalog has
                                            for a table, counter or shelf top into most rooms
      extra:    m2 per optional piece       wealth scales it: a rich room fills more
+     own:      true                         OPT-IN: the kind's OWN pieces first (rooms lists the kind itself): every
+                                           require slot and optional group is tried on them before on the pieces that
+                                           only list one of its KIND_ALIAS kinds, and the alias pieces only fill what
+                                           budget is left. Without it (every other kind) own and alias pieces are one
+                                           pool, drawn as before (the gold rooms, 2026-12-08: a mill floor got coin
+                                           shelving and a still before its strakes)
    }
    A candidate for either list must pass SPEC "Placement" 1: setting in {indoor, both}, rooms
    contains the kind, and it fits under the ceiling. Culture is tried in FALLBACK order.
@@ -85,6 +91,12 @@
     geo_chapter: ['hall', 'audience', 'study', 'war_room', 'antechamber'],
     qb_dukhang: ['shrine', 'hall', 'audience', 'study', 'antechamber'],
     qb_hospital: ['dormitory', 'workshop', 'bedroom', 'store', 'study'],
+    /* the Order of Historians' houses at Oidong (sets/oidong.js; kits/catalog krator-master-furniture-oidong.js) */
+    oi_whisper_cell: ['signals', 'study', 'war_room', 'vault'],
+    oi_scriptorium: ['library', 'study', 'school'],
+    oi_map_room: ['war_room', 'study', 'library', 'audience'],
+    oi_chrono_works: ['workshop', 'signals', 'store'],
+    oi_wardens_hall: ['armoury', 'guard', 'barracks', 'drill', 'yard'],
     cy_catal_cell: ['cottage', 'living', 'bedroom', 'kitchen'],
     cy_megaron: ['hall', 'audience', 'court', 'living', 'shrine'],
     tb_ayvan: ['living', 'hall', 'court', 'study', 'antechamber'],
@@ -95,6 +107,22 @@
     dv_darbazi_cottage: ['cottage', 'living', 'bedroom', 'kitchen', 'hall'],
     dv_supra_hall: ['hall', 'audience', 'court', 'tavern', 'living'],
     kl_karum_counting: ['study', 'shop', 'hall', 'court', 'store'],
+    /* a merchant house's or guild's counting room (2026-12-07, settlements/xanadu/GUILDS-FITS-PROPS-SCOPE.md 4): the money
+       changer's counter, the Golden Tears' desk and arms, the Rare Devisers' register and vitrine, the goldsmith's case */
+    counting_house: ['study', 'treasury'],
+    /* gold, from the lode to the leaf (2026-12-07, settlements/xanadu/GOLD-PROPS-SCOPE.md): Kold-Lod's mine and mill, the
+       Golden Tears' gold room, Strongwall's assay furnace and weighing halls, the strongroom, the Sultan's Mint, the goldbeaters.
+       Their PROGRAMS take `own: true`: the gold pieces fill the room before any alias's workshop, store or barracks piece */
+    mine_tally_house: ['store', 'counting_house'],
+    mine_searching_house: ['guard', 'store'],
+    mine_bunkhouse: ['barracks', 'dormitory'],
+    mill_floor: ['workshop', 'store'],
+    assay_furnace_hall: ['assay', 'workshop', 'smithy'],
+    assay_weighing_hall: ['counting_house', 'treasury'],
+    strongroom: ['treasury', 'vault'],
+    mint_workshop: ['mint', 'assay', 'workshop'],
+    goldbeaters_shop: ['workshop', 'shop'],
+    tears_gold_room: ['counting_house', 'treasury'],
     kl_suurgild_hall: ['hall', 'court', 'audience', 'study', 'tavern'],
     voth_throne_hall: ['audience', 'court', 'hall', 'shrine', 'antechamber'],
     voth_judgment_hall: ['court', 'hall', 'audience', 'study', 'war_room'],
@@ -140,7 +168,15 @@
     hf_salvage_barracks: ['barracks', 'dormitory', 'bedroom'],
     pir_captain_cabin: ['audience', 'hall', 'study', 'war_room', 'bedroom'],
     pir_corsair_mess: ['tavern', 'hall', 'kitchen', 'barracks'],
-    pir_prize_vault: ['study', 'shop', 'store', 'magazine', 'armoury']
+    pir_prize_vault: ['study', 'shop', 'store', 'magazine', 'armoury'],
+    tv_fanum: ['shrine', 'temple', 'hall', 'court'],
+    tv_veteran_hall: ['hall', 'court', 'audience', 'living', 'shrine'],
+    tv_thermae: ['bath', 'court', 'hall', 'antechamber'],
+    tv_comb_press: ['workshop', 'kitchen', 'store', 'tavern'],
+    vr_unchained_hall: ['hall', 'shrine', 'temple', 'workshop', 'court'],
+    vr_council_hall: ['hall', 'court', 'audience', 'shrine', 'tavern'],
+    vr_rille_forge: ['smithy', 'workshop', 'store', 'armoury'],
+    vr_millipede_barn: ['stable', 'store', 'yard', 'workshop']
   };
   IX.roomKinds = function (kind) { return [kind].concat(IX.KIND_ALIAS[kind] || []); };
   /* a catalog piece's role, for the FOOD and ITEM container slots: its own `role` (FK.set() pieces and
@@ -328,6 +364,21 @@
     qb_hospital: { require: [{ need: 'ward beds', types: ['bed'], n: 2 }, { need: 'apothecary rack or chest', types: ['rack', 'storage'], n: 1 }],
                    optional: [{ types: ['bed'], max: 4 }, { types: ['rack', 'storage', 'vessel', 'workstation'], max: 3 }, { types: ['desk', 'lamp'], max: 2 }, SURFACE],
                    extra: 4.5 },
+    oi_whisper_cell: { require: [{ need: 'the radio console', types: ['workstation'], roles: ['radio'], n: 1 }, { need: 'the cipher desk', types: ['desk'], roles: ['cipher_desk'], n: 1 }],
+                       optional: [{ types: ['workstation'], max: 1 }, { types: ['storage', 'shelf'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                       extra: 5.0 },
+    oi_scriptorium:  { require: [{ need: 'copying benches', types: ['desk'], n: 1 }, { need: 'pecha shelves or crates', types: ['shelf', 'storage'], n: 1 }],
+                       optional: [{ types: ['desk'], max: 2 }, { types: ['shelf', 'storage'], max: 3 }, { types: ['altar', 'shrine', 'lamp'], max: 2 }, { types: ['banner', 'rug'], max: 2 }, SURFACE],
+                       extra: 5.0 },
+    oi_map_room:     { require: [{ need: 'the map table', types: ['table'], n: 1 }],
+                       optional: [{ types: ['desk', 'workstation'], max: 2 }, { types: ['shelf', 'storage'], max: 2 }, { types: ['banner', 'monument'], max: 2 }, { types: SEATS, max: 4 }, { types: ['lamp'], max: 2 }, SURFACE],
+                       extra: 6.0 },
+    oi_chrono_works: { require: [{ need: 'the chrono-artisan\'s bench', types: ['workstation'], roles: ['workbench'], n: 1 }],
+                       optional: [{ types: ['workstation', 'monument'], max: 2 }, { types: ['storage', 'shelf', 'rack'], max: 3 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                       extra: 5.0 },
+    oi_wardens_hall: { require: [{ need: 'the sparring post', types: ['workstation'], roles: ['training_dummy'], n: 1 }, { need: 'polearm racks', types: ['rack', 'weapon'], n: 1 }],
+                       optional: [{ types: ['rack', 'weapon', 'storage'], max: 3 }, { types: SEATS, max: 2 }, { types: ['banner', 'lamp'], max: 2 }],
+                       extra: 5.0 },
     /* Coyote Canyon, Tabisti, Painted Men & Korona/Silkhead (sets/coyote.js, sets/tabisti.js, sets/painted-men.js, sets/korona.js) */
     cy_catal_cell: { require: [{ need: 'curled bed', types: ['bed'], n: 1 }, { need: 'hooded hearth', types: ['stove', 'brazier'], n: 1 },
                                { need: 'coffer or chest', types: ['storage'], roles: ITEM, n: 1 }, { need: 'grain bin or jars', types: ['storage', 'vessel', 'stack'], roles: FOOD, anchors: ['floor', 'wall'], n: 1 }],
@@ -361,6 +412,39 @@
     dv_supra_hall:   { require: [{ need: 'supra feast table', types: ['table'], n: 1 }, { need: 'feast seats', types: SEATS, n: 2 }],
                        optional: [{ types: ['stove', 'brazier'], max: 1 }, { types: ['rack', 'vessel', 'monument', 'shrine'], max: 3 }, { types: ['rug', 'banner', 'art', 'lamp'], max: 3 }, SURFACE],
                        extra: 5.5 },
+    counting_house: { require: [{ need: 'counter or counting desk', types: ['counter', 'desk'], n: 1 }, { need: 'strongbox, vitrine or case', types: ['storage'], n: 1 }],
+                      optional: [{ types: ['desk', 'counter'], max: 1 }, { types: ['storage', 'shelf'], max: 2 }, { types: ['weapon', 'rack'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['art', 'banner', 'screen'], max: 1 }, SURFACE],
+                      extra: 5 },
+    mine_tally_house:     { own: true, require: [{ need: 'tally scale bench', types: ['workstation', 'counter', 'table'], n: 1 }, { need: 'shelf or rack', types: ['shelf', 'rack', 'storage'], n: 1 }],
+                            optional: [{ types: ['shelf', 'rack', 'storage', 'stack'], max: 3 }, { types: ['shrine'], max: 1 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, SURFACE],
+                            extra: 5 },
+    mine_searching_house: { own: true, require: [{ need: 'searching booth', types: ['workstation'], n: 1 }],
+                            optional: [{ types: ['shelf', 'rack', 'storage'], max: 3 }, { types: ['shrine'], max: 1 }, { types: SEATS, max: 2 }, { types: ['weapon', 'lamp'], max: 1 }, SURFACE],
+                            extra: 5 },
+    mine_bunkhouse:       { own: true, require: [{ need: 'bunks', types: ['bed'], n: 1 }],
+                            optional: [{ types: ['bed'], max: 2 }, { types: ['shelf', 'rack', 'storage'], max: 2 }, { types: ['stove', 'shrine'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
+                            extra: 5 },
+    mill_floor:           { own: true, require: [{ need: 'strakes or mill bench', types: ['workstation'], n: 1 }, { need: 'ore bin, screens or samples', types: ['storage', 'rack', 'shelf'], n: 1 }],
+                            optional: [{ types: ['storage', 'rack', 'shelf', 'stack'], max: 3 }, { types: ['workstation'], max: 1 }, { types: ['lamp'], max: 1 }, SURFACE],
+                            extra: 5 },
+    assay_furnace_hall:   { own: true, require: [{ need: 'assay furnace', types: ['stove'], n: 1 }, { need: 'cupel or mould bench', types: ['workstation'], n: 1 }],
+                            optional: [{ types: ['storage', 'shelf', 'rack'], max: 4 }, { types: ['table'], max: 1 }, { types: SEATS, max: 1 }, SURFACE],
+                            extra: 5 },
+    assay_weighing_hall:  { own: true, require: [{ need: 'weighing table', types: ['workstation', 'table'], n: 1 }, { need: 'pyx cabinet or chest', types: ['storage', 'shelf'], n: 1 }],
+                            optional: [{ types: ['counter', 'desk'], max: 1 }, { types: ['storage', 'shelf'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 1 }, { types: ['art', 'banner', 'screen'], max: 1 }, SURFACE],
+                            extra: 5 },
+    strongroom:           { own: true, require: [{ need: 'bullion or coin shelving', types: ['shelf'], n: 1 }, { need: 'strongbox', types: ['storage'], roles: ITEM, n: 1 }],
+                            optional: [{ types: ['shelf', 'storage'], max: 3 }, { types: ['lamp'], max: 1 }],
+                            extra: 4 },
+    mint_workshop:        { own: true, require: [{ need: 'blank sorting table', types: ['table', 'workstation'], n: 1 }, { need: 'die chest or pyx', types: ['storage'], roles: ITEM, n: 1 }],
+                            optional: [{ types: ['workstation', 'table'], max: 1 }, { types: ['rack', 'shelf', 'storage'], max: 3 }, { types: ['stove'], max: 1 }, { types: SEATS, max: 2 }, SURFACE],
+                            extra: 5 },
+    goldbeaters_shop:     { own: true, require: [{ need: 'goldbeaters bench', types: ['workstation'], n: 1 }],
+                            optional: [{ types: ['workstation'], max: 2 }, { types: ['shelf', 'storage', 'rack'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp', 'shrine'], max: 1 }, SURFACE],
+                            extra: 5 },
+    tears_gold_room:      { own: true, require: [{ need: 'gold-room chest', types: ['storage'], roles: ITEM, n: 1 }],
+                            optional: [{ types: ['table', 'desk'], max: 1 }, { types: ['stack', 'storage', 'shelf'], max: 2 }, { types: SEATS, max: 2 }, { types: ['lamp', 'rug'], max: 2 }, SURFACE],
+                            extra: 4 },
     kl_karum_counting: { require: [{ need: 'counting table or desk', types: ['table', 'desk', 'counter'], n: 1 }, { need: 'ampala pigeonholes or chest', types: ['shelf', 'storage'], n: 1 }],
                          optional: [{ types: SEATS, max: 2 }, { types: ['shelf', 'storage', 'board', 'screen'], max: 3 }, { types: ['lamp', 'brazier', 'banner', 'art'], max: 2 }, SURFACE],
                          extra: 5.5 },
@@ -546,7 +630,42 @@
                                    { need: 'smuggler false-panel cabinet', types: ['storage'], roles: ITEM, n: 1 },
                                    { need: 'lantaka armory rack', types: ['weapon', 'rack'], n: 1 }],
                          optional: [{ types: ['storage', 'stack', 'vessel'], max: 3 }, { types: ['table', 'lamp'], max: 2 }, SURFACE],
-                         extra: 5.0 }
+                         extra: 5.0 },
+    tv_fanum:          { require: [{ need: 'Gallo-Izani fanum spiral altar', types: ['table', 'altar'], roles: ['fanum_altar'], n: 1 },
+                                   { need: 'torc-bearing oak figure or Ogham stele', types: ['statue', 'monument'], n: 1 }],
+                         optional: [{ types: ['lamp', 'brazier', 'banner'], max: 4 }, { types: ['board', 'vessel'], max: 2 }],
+                         extra: 6.0 },
+    tv_veteran_hall:   { require: [{ need: 'Legion veteran lararium shrine', types: ['shrine'], roles: ['lararium'], n: 1 },
+                                   { need: 'rix or veteran high seat', types: ['chair'], n: 1 },
+                                   { need: 'feasting board', types: ['table'], n: 1 }],
+                         optional: [{ types: SEATS, max: 4 }, { types: ['banner', 'art', 'lamp', 'brazier'], max: 4 }, { types: ['storage', 'vessel'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    tv_thermae:        { require: [{ need: 'thermae hypocaust brazier', types: ['brazier'], roles: ['hypocaust_brazier'], n: 1 },
+                                   { need: 'bath benches', types: SEATS, n: 2 }],
+                         optional: [{ types: SEATS, max: 3 }, { types: ['vessel', 'shelf', 'lamp'], max: 3 }],
+                         extra: 5.5 },
+    tv_comb_press:     { require: [{ need: 'cliff-lung combocacos screw press', types: ['workstation'], roles: ['comb_press'], n: 1 },
+                                   { need: 'vat or crocks', types: ['vessel', 'storage'], n: 1 }],
+                         optional: [{ types: ['table', 'shelf', 'storage', 'vessel'], max: 4 }, { types: SEATS, max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
+                         extra: 5.2 },
+    vr_unchained_hall: { require: [{ need: 'Freedmans Torc collar-melting hearth', types: ['stove'], roles: ['torc_hearth'], n: 1 },
+                                   { need: 'subdermal-marker excision table', types: ['table'], roles: ['excision_table'], n: 1 },
+                                   { need: 'defaced-Eye broken-shackle shrine', types: ['shrine'], roles: ['defaced_lintel'], n: 1 }],
+                         optional: [{ types: SEATS, max: 4 }, { types: ['bed'], max: 2 }, { types: ['lamp', 'brazier', 'banner', 'storage'], max: 4 }, SURFACE],
+                         extra: 6.0 },
+    vr_council_hall:   { require: [{ need: 'Council of Torcs dual-scale seat', types: ['chair'], roles: ['council_throne'], n: 1 },
+                                   { need: 'defaced-Eye oath stone', types: ['shrine'], roles: ['defaced_lintel'], n: 1 },
+                                   { need: 'Giant feasting board', types: ['table'], n: 1 }],
+                         optional: [{ types: SEATS, max: 6 }, { types: ['stove', 'brazier', 'lamp', 'banner'], max: 5 }, { types: ['vessel', 'weapon', 'art'], max: 3 }, SURFACE],
+                         extra: 6.0 },
+    vr_rille_forge:    { require: [{ need: 'four-arm twin-anvil forge rig', types: ['workstation'], roles: ['four_arm_forge'], n: 1 },
+                                   { need: 'forge hearth', types: ['stove'], n: 1 }],
+                         optional: [{ types: ['weapon', 'rack', 'storage', 'vessel'], max: 4 }, { types: SEATS, max: 2 }, { types: ['lamp', 'brazier'], max: 2 }, SURFACE],
+                         extra: 5.5 },
+    vr_millipede_barn: { require: [{ need: 'giant-millipede chitin tack rack', types: ['rack'], roles: ['millipede_tack'], n: 1 },
+                                   { need: 'fodder or water trough', types: ['storage', 'vessel', 'workstation'], n: 1 }],
+                         optional: [{ types: ['storage', 'stack', 'rack', 'vessel'], max: 4 }, { types: ['lamp'], max: 2 }],
+                         extra: 6.0 }
   };
   /* how big a room of each kind wants to be, relative to the others (the planner's area split) */
   IX.KIND_WEIGHT = { hall: 1.6, tavern: 2.2, shrine: 1.4, workshop: 1.6, library: 1.5, school: 1.6, barracks: 1.6,
@@ -558,9 +677,11 @@
     mn_resin_sorting: 1.6, mn_weigh_house: 1.7, mn_strand_shed: 1.6,
     gu_puna_cottage: 1.4, gu_bench_hall: 2.0, gu_huaca_shrine: 1.8, gu_smelter: 1.7,
     gu_weaver_shop: 1.6, gu_gourd_shop: 1.5, gu_lime_works: 1.5, gu_storehouse: 1.5,
-    geo_assay: 1.6, geo_chapter: 2.0, qb_dukhang: 2.0, qb_hospital: 1.9,
+    geo_assay: 1.6, geo_chapter: 2.0, qb_dukhang: 2.0, qb_hospital: 1.9, oi_whisper_cell: 1.3, oi_scriptorium: 1.7, oi_map_room: 2.0, oi_chrono_works: 1.6, oi_wardens_hall: 1.7,
     cy_catal_cell: 1.5, cy_megaron: 2.0, tb_ayvan: 1.8, pm_maloca: 2.0, kor_tepui_cottage: 1.4, sh_assay: 1.7,
-    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, kl_suurgild_hall: 2.1,
+    an_tent_cottage: 1.5, dv_darbazi_cottage: 1.5, dv_supra_hall: 2.0, kl_karum_counting: 1.7, counting_house: 1.7, kl_suurgild_hall: 2.1,
+    mine_tally_house: 1.3, mine_searching_house: 1.1, mine_bunkhouse: 1.6, mill_floor: 1.8, assay_furnace_hall: 1.7, assay_weighing_hall: 1.4,
+    strongroom: 0.9, mint_workshop: 1.8, goldbeaters_shop: 1.5, tears_gold_room: 1.2,
     voth_throne_hall: 2.4, voth_judgment_hall: 2.0, voth_hammam: 1.7, voth_oubliette: 1.2, voth_crypt: 1.6, voth_kitchen: 1.5, voth_blitrit_dyeworks: 1.7,
     swa_drum_bunkhouse: 1.5, swa_cauldron_guard: 1.6, swa_torus_cottage: 1.5, swa_torus_orchard_press: 1.7, swa_torus_seed_vault: 1.5,
     et_withdrawn_cell: 1.8, et_exam_cell: 0.9, et_farside_works: 1.5,
@@ -571,7 +692,9 @@
     sk_stilt_home: 1.5, sk_client_moot: 2.0, sk_harbour_works: 1.6,
     isl_uma_house: 1.5, isl_rumah_longhouse: 1.9, isl_chief_hall: 2.2, isl_kava_hall: 1.8, isl_weaver_loft: 1.6, isl_valapo_smithy: 1.6,
     hf_factor_home: 1.5, hf_prize_court: 2.1, hf_chart_house: 1.6, hf_ranjrum_taproom: 1.9, hf_caulker_loft: 1.6, hf_salvage_barracks: 1.7,
-    pir_captain_cabin: 2.2, pir_corsair_mess: 2.2, pir_prize_vault: 1.7 };
+    pir_captain_cabin: 2.2, pir_corsair_mess: 2.2, pir_prize_vault: 1.7,
+    tv_fanum: 2.2, tv_veteran_hall: 2.1, tv_thermae: 1.8, tv_comb_press: 1.7,
+    vr_unchained_hall: 2.4, vr_council_hall: 2.4, vr_rille_forge: 1.9, vr_millipede_barn: 1.9 };
   /* what a building of a given type is divided into, per storey (Yuni's ROOM_PROGRAM table,
      64-interiors.js): fn(level, area, shell) -> [kind, ...], the first kind holds the street door
      (ground floor) or the stair's top (upper floors). planBuilding() takes a name from here, an
@@ -642,6 +765,7 @@
     'hill-talei': [],
     'geomancer': ['yuni-court', 'yuni-common', 'sahelian', 'order', 'generic'],
     'qiblai': ['xanadu', 'order', 'eastabyss', 'generic'],
+    'oidong': ['order', 'xanadu', 'qiblai', 'yuni-court', 'generic'],   /* the Order of Historians at Longsong: its own instruments first, then the Order's (Yuni-made) set and the valley's Xanadu */
     'coyote': ['sahelian', 'nomad', 'generic', 'scrap'],
     'tabisti': ['yuni-court', 'yuni-common', 'eastabyss', 'iziz', 'generic'],
     'korona': ['beast-rider', 'islander', 'generic', 'scrap'],
@@ -658,6 +782,10 @@
     'fleet-born': ['shore-kin', 'islander', 'generic'],
     'shore-kin': ['fleet-born', 'islander', 'eternian', 'generic'],
     'hookfleet': ['islander', 'iziz', 'post-apoc', 'generic', 'scrap'],
-    'pirates': ['post-apoc', 'scrap', 'islander', 'generic']
+    'pirates': ['post-apoc', 'scrap', 'islander', 'generic'],
+    'talovolci': ['iziz', 'rustic', 'generic', 'scrap'],
+    'vrivolci': ['talovolci', 'dalab', 'shumari', 'generic', 'scrap'],
+    'shumari': ['xanadu', 'eastabyss', 'generic', 'scrap'],
+    'dalab': ['guari', 'iziz', 'generic', 'scrap']
   };
 })(KratorInteriors);

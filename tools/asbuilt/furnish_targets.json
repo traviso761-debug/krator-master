@@ -1,0 +1,11 @@
+{
+ "what": "K3 (tools/asbuilt/FIX-PLANS.md plan 3): the furnishing floor. A furnished room of minArea m2 or more should hold at least one piece per `m2` of its floor, by kind; the first rule whose regex matches the room's kind (its use) gives the target, null keeps the room out (ways through, and rooms kept empty on purpose). After Longsong's sparseTarget (settlements/longsong/FURNISH-PLAN.md section 4). Read by kits/interiors/tests/test-furnish-floor.js (the set records, test_all) and by tools/asbuilt/probe.js through asbuilt.py (a page whose adapter has no sparseTarget of its own).",
+ "minArea": 60,
+ "rules": [
+  {"kinds": "stair|ladder|ramp|corridor|passage|gallery|landing|lobby|vestibule|porch|kora|cloister|loggia|court|yard|garden|terrace|roof|deck|pool|shaft|void|stillness|empty", "m2": null, "why": "ways through, open air, and rooms kept empty"},
+  {"kinds": "store|cellar|granary|cistern|warehouse|depot|barn|stable|byre|magazine|silo|hold", "m2": 12, "why": "a store holds stock in containers (CLAUDE.md, real storage); racks and bins count"},
+  {"kinds": "hall|chapel|assembly|shrine|temple|audience|throne|church|mosque|lecture|refectory|dining|ballroom|tavern|mess", "m2": 14, "why": "a hall's floor is kept open for people"},
+  {"kinds": "study|office|workshop|kitchen|smith|forge|library|scriptor|clerk|infirm|hospital|laund|bakery|brew|shop|lab|counting|bindery|archive", "m2": 7, "why": "a working room: a station per bay"},
+  {"kinds": ".*", "m2": 9, "why": "living rooms, bedrooms, dormitories, barracks and the rest"}
+ ]
+}

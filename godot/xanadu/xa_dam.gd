@@ -1,0 +1,250 @@
+extends RefCounted
+## THEODIGA'S BROKEN DAM, PLACED (krator/xa_region_ground.gd "THEODIGA'S BROKEN DAM IN THE ĀLPH'S GORGE"): kits/ancients' theodiga
+## page exported by openworld/xanadu-sphere/tools/theodiga-export.js (godot/data/theodiga/dam: theodiga-today with ?thworld=1, the
+## ruin, its canyon's faces and plateau sheets, its water: the lake at the Notch's sill, the overflow, the cascade, the plunge pool,
+## the river) at 0.7 (DAM_S), the clergy's levels beside it (xa_theodiga.gd). The export's meshes stand about the ruin's foot, the
+## page's +z down its canyon: placed at the axis on the foot, turned so +z runs down the Ālph, scaled DAM_S. The ground is cut to
+## take it (set_dam) and the reservoir upstream of the page's canyon is Lake Theodiga, a laguna at its own level 10 m under
+## Lake Erehwon's (add_laguna; its bowl and the basin between the two lakes: krator/xa_region_ground.gd THE THEODIGA LAKES).
+##   xanadu_open.gd --drawn places it; --no-dam leaves it out
+const XaRegion := preload("res://krator/xa_region_ground.gd")
+## THE REAL PORT (settlements/theodiga/world, 2026-12-08): theodiga-today exported with ?thworld=1 (the ruin and the Dome today,
+## without the page's shells, rooms and town), and the clergy's levels drawn at the world's scale by xa_theodiga.gd (full-size
+## storeys in the 0.7 dam: the owner). The stand-in (godot/data/theodiga-dam, the plain ruin page) is retired.
+const XaTheodiga := preload("res://xanadu/xa_theodiga.gd")
+const XaTheodigaMount := preload("res://xanadu/xa_theodiga_mount.gd")
+const PATH := "res://data/theodiga/dam/world.json"
+## the axis on the sphere (scale-model edit 52's: px 912.54, 1540.54, drawn), Lake Theodiga's level (the dam's sill at it: the
+## foot follows), and the page's lake this far
+## over the reservoir's laguna (the two planes meet at the page's canyon's upstream end: the page's on top, never co-planar)
+## (in the 1:20 world since 2026-12-08: the 1:30 point -231127, -63303 carried through the real ground)
+const AXIS_SPHERE := Vector2(-228908.0, -62151.0)
+const LAKE := XaRegion.THEO_LEVEL
+const PAGE_OVER := 0.2
+const PAGE_CREST := 400.0             # the page's crest over its foot (77-dam.js H; TH_ARC_FRAME h = 280 at DAM_S)
+## the reservoir's box (scene frame): Lake Theodiga's outline's (until 2026-12-08 the Ālph's arm from Lake Erehwon's last rows,
+## x 4672, at Erehwon's level: one straight sheet over the basin)
+## ONE WATER (the owner, 2026-12-08: "parity/continuity between the model's water and the lake water"): the page's own lake at the
+## sill (0.2 m over the reservoir) fought the reservoir's plane for depth at a distance, in blotches; it is removed and the
+## reservoir runs on to where it ended, the arch dam's upstream face (the page's lake's edge: w -113 at the crown, 33 at the
+## abutments), clipped there (xa_region_ground add_laguna's clip, lake_edge's profile): its box grown over the page's lake (|u|
+## to LAKE_HALF, from the block's upstream end), so no box edge stands in the canyon. A straight clip at the abutments' 33
+## drew a band of water out of the arch's downstream face.
+const LAKE_EDGE := 34.0               # the page's lake's furthest downstream reach (page metres along +z: the abutments)
+const LAKE_HALF := 372.0              # its half-width (page metres, the page's 360 and a cell)
+
+
+## the page's lake's downstream edge (the arch's face) as (|u|, w) in scene metres, |u| rising: from the export's still water at
+## the sill (its polygon's points below the canyon's upstream end, about the page's origin x), the furthest w at each |u|
+static func lake_edge() -> PackedVector2Array:
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var out := PackedVector2Array()
+	if not (J is Dictionary):
+		return PackedVector2Array([Vector2(0.0, LAKE_EDGE * XaRegion.DAM_S)])
+	var ox := float(((J as Dictionary).get("origin", [0.0]) as Array)[0])
+	var by_u := {}
+	for s_v: Variant in ((J["water"] as Dictionary)["surfaces"] as Array):
+		var s: Dictionary = s_v
+		if str(s.get("kind")) != "still" or float(s.get("level", 0)) < 100.0:
+			continue
+		for p_v: Variant in (s["poly"] as Array):
+			var p: Array = p_v
+			if float(p[1]) < XaRegion.DAM_W0 / XaRegion.DAM_S + 50.0:
+				continue
+			var au := snappedf(absf(float(p[0]) - ox), 0.01)
+			by_u[au] = maxf(float(by_u.get(au, -INF)), float(p[1]))
+	var keys: Array = by_u.keys()
+	keys.sort()
+	for k: Variant in keys:
+		out.append(Vector2(float(k), float(by_u[k])) * XaRegion.DAM_S)
+	if out.is_empty():
+		out.append(Vector2(0.0, LAKE_EDGE * XaRegion.DAM_S))
+	return out
+
+
+## the reservoir's box: RESERVOIR and the page's lake's footprint in the dam's frame
+static func reservoir_box(D: Dictionary) -> Array:
+	var c: Vector2 = D["c"]
+	var d: Vector2 = D["d"]
+	var n: Vector2 = D["n"]
+	var R := maxf(XaRegion.THEO_A, XaRegion.THEO_B) * 1.3
+	var bx := Rect2(XaRegion.THEO_C.x - R, XaRegion.THEO_C.y - R, 2.0 * R, 2.0 * R)
+	for su: float in [-LAKE_HALF, LAKE_HALF]:
+		for sw: float in [XaRegion.DAM_W0 / XaRegion.DAM_S - 40.0, LAKE_EDGE + 40.0]:
+			bx = bx.expand(c + n * su * XaRegion.DAM_S + d * sw * XaRegion.DAM_S)
+	return [bx.position.x, bx.position.y, bx.end.x, bx.end.y]
+
+
+## the axis, the river's way there (from the drawn Ālph, xd.river.0) and the foot; {} when the river is not in the bake
+static func site(region: RefCounted) -> Dictionary:
+	var c: Vector2 = region.call("sphere_to_scene", AXIS_SPHERE.x, AXIS_SPHERE.y)
+	var best := INF
+	var way := Vector2.ZERO
+	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+		var r: Dictionary = r_v
+		if str(r.get("id", "")) != "xd.river.0":
+			continue
+		var P: Array = r["pts"]
+		for k in range(P.size()):
+			var q: Vector2 = region.call("sphere_to_scene", float((P[k] as Array)[0]), float((P[k] as Array)[1]))
+			var dd := q.distance_to(c)
+			if dd < best:
+				best = dd
+				var a: Array = P[maxi(k - 3, 0)]
+				var b: Array = P[mini(k + 3, P.size() - 1)]
+				way = Vector2(float(b[0]) - float(a[0]), float(b[1]) - float(a[1])).normalized()
+	if best > 300.0 or way == Vector2.ZERO:
+		return {}
+	return {"c": c, "way": way, "foot": LAKE + PAGE_OVER - XaRegion.DAM_SILL, "river_off": best}
+
+
+## the cut, the reservoir and the ruin under `parent` (the scene's anchor); the ruin's node, or null
+static func place(region: RefCounted, parent: Node3D) -> Node3D:
+	var s := site(region)
+	if s.is_empty():
+		push_warning("xa_dam: the Ālph (xd.river.0) is not near the axis in this bake")
+		return null
+	var D: Dictionary = region.call("set_dam", s["c"], s["way"], float(s["foot"]))
+	region.call("add_laguna", "xd.theodiga.reservoir", LAKE, reservoir_box(D), [D["c"], D["d"], D["n"], lake_edge()])
+	# the crest terrace (A+: Gate Square, the Warden's House, the hostels) cut at the crest's level beside its east end
+	region.call("set_theodiga_terrace", float(s["foot"]) + PAGE_CREST * XaRegion.DAM_S)
+	if not FileAccess.file_exists(PATH):
+		push_warning("xa_dam: no export at %s (openworld/xanadu-sphere/tools/theodiga-export.js)" % PATH)
+		return null
+	var cell_was: Variant = KratorBiome.cell
+	var W: Node3D = KratorWorld.build(PATH)
+	KratorBiome.cell = cell_was           # the import sets the page's LOD cell globally: the sphere keeps its own
+	W.name = "TheodigaDam"
+	var c: Vector2 = s["c"]
+	W.position = Vector3(c.x, float(s["foot"]), c.y)
+	W.rotation = Vector3(0.0, float(D["yaw"]), 0.0)
+	W.scale = Vector3.ONE * XaRegion.DAM_S
+	parent.add_child(W)
+	W.set_meta("dam_site", s)
+	# the clergy's levels: the dam's frame at scale 1 (their records are world metres), beside the ruin under the anchor
+	if not OS.get_cmdline_user_args().has("--no-dam-rooms"):
+		var A := XaTheodiga.new()
+		var holder := Node3D.new()
+		holder.name = "TheodigaLevels"
+		holder.position = W.position
+		holder.rotation = W.rotation
+		parent.add_child(holder)
+		A.build(holder)
+		W.set_meta("dam_rooms", A.stats)
+		W.set_meta("dam_levels", holder)
+	# the town on the east bench (settlements/theodiga/world/lay_town.js), mounted from the town table on a worker by
+	# update_town (xanadu_open's _process): in the dam frame, beside the levels. --no-dam-town
+	if not OS.get_cmdline_user_args().has("--no-dam-town"):
+		var th := Node3D.new()
+		th.name = "TheodigaTownFrame"
+		th.position = W.position
+		th.rotation = W.rotation
+		parent.add_child(th)
+		var M := XaTheodigaMount.new()
+		if M.setup(th):
+			W.set_meta("town_mount", M)
+	if not OS.get_cmdline_user_args().has("--dam-page-rock"):
+		W.set_meta("dam_rock_removed", strip_rock(W))
+	if not OS.get_cmdline_user_args().has("--dam-page-water"):
+		W.set_meta("dam_water_matched", match_water(region, W))
+	# KRATOR_DAM_PAGE=0: the ground's cut and the reservoir without the page's meshes (to judge the cut on its own)
+	if OS.get_environment("KRATOR_DAM_PAGE") == "0":
+		W.visible = false
+	return W
+
+
+## THE PAGE'S ROCK REMOVED (the owner, 2026-12-08: "there's still some transparency in the cliff walls ... what if we just deleted
+## the cliff walls that came in the original model"): the page's canyon faces and its floor and plateau sheets share its rock map
+## (the export's materials with map ROCK_MAP); their buckets are freed, and the ground's cut is the canyon (its floor at the foot,
+## its walls, its plateau held at the rim over the dam's ends). The ruin, its concrete and bronze, and its water stay.
+##   --dam-page-rock keeps them (the page's brown)
+const ROCK_MAP := "tex:theodiga:png13"
+## the rock map is known by its image, not its id: a texture's id is its place in the page's export order, and the theodiga-today
+## export (?thworld=1, 2026-12-08) has the same rock as png12. The sha1 of its data URL's text; the id the fallback
+const ROCK_PNG_SHA1 := "8f0269919561"
+
+
+## the export's rock map id: the texture whose image is the rock's, else ROCK_MAP
+static func rock_map(J: Dictionary) -> String:
+	var T: Variant = J.get("textures", [])
+	var L: Array = T if T is Array else (T as Dictionary).values()
+	for t_v: Variant in L:
+		if t_v is Dictionary and str((t_v as Dictionary).get("png", "")).sha1_text().begins_with(ROCK_PNG_SHA1):
+			return str((t_v as Dictionary)["id"])
+	return ROCK_MAP
+
+
+## each frame (xanadu_open._process): the town mounted on a worker within the table's mount_r, dropped past drop_r
+static func update_town(anchor: Node3D, cam_global: Vector3) -> void:
+	var W := anchor.get_node_or_null("TheodigaDam") if anchor != null else null
+	if W != null and W.has_meta("town_mount") and bool((W.get_meta("town_mount") as RefCounted).get("auto")):
+		(W.get_meta("town_mount") as RefCounted).call("update", cam_global)
+
+
+## the buckets removed (their glb node names)
+static func strip_rock(W: Node3D) -> Array:
+	var J: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if not (J is Dictionary):
+		return []
+	var rock := {}
+	var rmap := rock_map(J)
+	for m_v: Variant in ((J as Dictionary).get("materials", []) as Array):
+		if str((m_v as Dictionary).get("map", "")) == rmap:
+			rock[str((m_v as Dictionary)["id"])] = true
+	var names: Array = []
+	for b_v: Variant in ((J as Dictionary).get("buckets", []) as Array):
+		var bk: Dictionary = b_v
+		if rock.has(str(bk.get("material", ""))):
+			names.append(str((bk.get("glb", {}) as Dictionary).get("node", "")))
+	var done: Array = []
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		if names.has(str(mi.name)):
+			done.append(str(mi.name))
+			mi.get_parent().remove_child(mi)
+			mi.queue_free()
+	return done
+
+## THE PAGE'S STILL WATER AS THE REGION'S LAKES (the owner, 2026-12-08: "can we get parity/continuity between the model's water and
+## the lake water?"): the page's lake at the Notch's sill (and its pool under the cascade) ran water_still on the page's own colour,
+## a green 0.018 0.058 0.05, and its own ripples, beside the reservoir's laguna in the region's lake colour with the wind's chop:
+## two waters meeting at a line. Each still water of the page takes the region's lake material (es_ground _lake: its colour,
+## roughness 0.05) and stands under the region's water node, where xanadu_open's wind pass roughens it with the lakes (its
+## breakup in the world's frame, so the two sheets' patterns run on across the join). The flowing water (the overflow, the
+## cascade, the river, the plunge) keeps the page's rig.
+##   --dam-page-water keeps the page's (the before)
+const STILL_SHADER := "water_still.gdshader"
+
+
+## the still waters matched (their names)
+static func match_water(region: RefCounted, W: Node3D) -> Array:
+	var wn: Variant = region.get("water_node")
+	if not (wn is Node3D):
+		return []
+	var done: Array = []
+	for mi_v: Variant in W.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_v as MeshInstance3D
+		var m0 := mi.get_active_material(0) as ShaderMaterial
+		if m0 == null or m0.shader == null or not m0.shader.resource_path.ends_with(STILL_SHADER):
+			continue
+		# the lake at the sill (over 50 m above the foot) is the reservoir's now (ONE WATER above): removed
+		if mi.is_inside_tree() and (mi.global_transform * mi.get_aabb().get_center()).y - W.global_position.y > 50.0:
+			W.set_meta("dam_lake_removed", str(mi.name))
+			mi.get_parent().remove_child(mi)
+			mi.queue_free()
+			continue
+		var mat := ShaderMaterial.new()
+		mat.shader = m0.shader
+		mat.set_shader_parameter("colour", region.get("lake_colour"))
+		mat.set_shader_parameter("roughness", 0.05)
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var gx := mi.global_transform if mi.is_inside_tree() else Transform3D()
+		var in_tree := mi.is_inside_tree() and (wn as Node3D).is_inside_tree()
+		if in_tree:
+			mi.get_parent().remove_child(mi)
+			(wn as Node3D).add_child(mi)
+			mi.global_transform = gx
+			mi.name = "TheodigaDam_" + str(mi.name)
+		done.append(str(mi.name))
+	return done

@@ -88,6 +88,14 @@ static func world(repo_root: String, rel: String, fam: String, tint: Vector3, gr
 	return sm
 
 
+## put() for a material-library set (core/materials/library/<set_id>/: albedo, normal, roughness) with no build's pack
+static func put_library(mats: Dictionary, key: String, repo_root: String, set_id: String, tint: Vector3, opts := {}) -> void:
+	var rel := "core/materials/library/" + set_id
+	_packs[repo_root + "/" + rel] = {"dir": repo_root + "/" + rel, "fams": {set_id: {"files": {"map": "albedo.jpg",
+		"normalMap": "normal.jpg", "roughnessMap": "roughness.png"}}}}
+	put(mats, key, repo_root, rel, set_id, tint, false, opts)
+
+
 ## world() into mats[key] only when it builds (the old material stays as the fallback otherwise).
 ## KRATOR_TEXWIRE=0 skips the wiring (A/B "before" screenshots and audits)
 static func put(mats: Dictionary, key: String, repo_root: String, rel: String, fam: String, tint: Vector3, greyscale: bool, opts := {}) -> void:

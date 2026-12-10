@@ -100,3 +100,12 @@ Built in step **L3** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py pottery`), the plan and its verify (`verify.py --assert ?town=pottery` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py pottery --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Letters in the Clay.** The Decree is kept by sound alone because the Latin letters were lost (LORE.md 6.13). Digging clay in the stream ravine, a potter turns up an Ancient sherd glazed with letters. The temple grammarians want it broken before anyone reads it; the History Monks, who keep the same poem as a written English text, would pay well to see it; the potter wants to know whether it is worth more than a year of kilns. Whatever the sherd says is left open.
+2. **Honest Jars.** Pāṭari's jars are the lake's measure: grain, oil and honey go to market in them, and a jar's volume times the grain's density is what a buyer pays for. The Vizier's audit (Erewhon hook 1) finds jars of the same mark holding different measures. Somebody is throwing short jars, and somebody else is buying them.
+3. **The Long Stair.** Pāṭari stands 200 m above its landing, at the top of a long stair, and every pot it sells goes down that stair on a porter's back. After the rains a stretch of the stair slides into the ravine with the kiln yards' spoil, and two barges wait at the landing for pots that cannot come down.

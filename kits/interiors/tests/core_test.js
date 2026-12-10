@@ -33,6 +33,9 @@ const P = [
 [['z_bed', 'bed', 'floor', { front: 0.6 }, [1.4, 2.0, 0.6]], ['z_stove', 'stove', 'floor', { front: 0.7 }, [1.0, 0.7, 1.2]],
   ['z_shelf', 'shelf', 'wall', { front: 0.6 }, [1.4, 0.4, 2.0]], ['z_desk', 'desk', 'floor', { front: 0.7 }, [1.2, 0.6, 0.75]]
 ].forEach(function (a) { P.push({ key: a[0], culture: 'z', type: a[1], setting: 'indoor', rooms: ['tight'], anchor: a[2], clearance: a[3], variants: 1, dims: [a[4]] }); });
+/* culture w: a bedroll row that fills a small tent's back wall, and a single bed (the piece search) */
+[['w_row', { front: 0.5, left: 0.35, right: 0.35 }, [1.96, 1.88, 0.68]], ['w_bed', { front: 0.6 }, [1.0, 1.95, 0.5]]
+].forEach(function (a) { P.push({ key: a[0], culture: 'w', type: 'bed', setting: 'indoor', rooms: ['bunks'], anchor: 'floor', clearance: a[1], variants: 1, dims: [a[2]] }); });
 const BY = {}; P.forEach(function (d) { BY[d.key] = d; });
 const cat = {
   list: function () { return P; },
@@ -109,6 +112,22 @@ ok(pg.report.missing.some(function (m) { return m.reason === 'no-fit'; }), 'gree
 ok(!pb.report.missing.length && pb.report.backtrack && pb.report.backtrack.skips, 'backtracking fits every required piece: ' + JSON.stringify(pb.report.backtrack));
 ok(IX.audit(RT, pb, cat).ok, 'the backtracked plan audits clean (and furnishes the same again)');
 ok(pb.stats && pb.stats.runs > 3 && pb.stats.ms >= 0, 'placement time and runs are measured');
+
+/* ---- the piece search: the poses never change which piece an item took; a room whose first bed (a bedroll row) leaves no
+   room for the second refuses that piece and takes the single bed (kits/tents' small ridge tent, 2.8 x 3.8 m) */
+IX.PROGRAMS.bunks = { require: [{ need: 'beds', types: ['bed'], n: 2 }], optional: [], extra: 99 };
+(function () {
+  let seed = 0, pg2 = null;
+  const RB = IX.ROOM({ id: 'bk.2.8x3.8', kind: 'bunks', culture: 'w', poly: [[-1.4, -1.9], [1.4, -1.9], [1.4, 1.9], [-1.4, 1.9]], h: 1.5, doors: [{ at: [0, 1.9], w: 1, swing: 'none' }] });
+  for (let s = 1; s <= 40 && !seed; s++) { const g = IX.furnishRoom(RB, cat, { seed: s, backtrack: 0 }); if (g.report.missing.length && g.placements[0].key === 'w_row') { seed = s; pg2 = g; } }
+  ok(seed && pg2.placements[0].key === 'w_row', 'a seed whose greedy plan takes the bedroll row first and leaves the room a bed short (seed ' + seed + ')');
+  const pr = IX.furnishRoom(RB, cat, { seed: seed });
+  ok(!pr.report.missing.length && pr.report.backtrack && pr.report.backtrack.refuse && pr.report.backtrack.refuse.keys[0] === 'w_row' &&
+    pr.placements.every(function (q) { return q.key === 'w_bed'; }), 'the piece search refuses the row and fits two single beds: ' + JSON.stringify(pr.report.backtrack));
+  ok(IX.audit(RB, pr, cat).ok, 'the piece-searched plan audits clean');
+  const ps = IX.furnishRoom(RB, cat, { seed: seed, backtrack: 0 });
+  ok(ps.report.missing.length > 0, 'negative: with no backtracking budget the room stays a bed short');
+})();
 
 /* ---- the planner: rooms, partitions, doors, stairs, multi-storey */
 function brect(cx, cz, w, d, rot) { const c = Math.cos(rot || 0), s2 = Math.sin(rot || 0); return [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(function (p) { return [cx + p[0] * c + p[1] * s2, cz - p[0] * s2 + p[1] * c]; }); }

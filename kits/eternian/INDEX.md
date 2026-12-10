@@ -6,14 +6,10 @@ The Eternian kit (catalog culture eternian): the Eternal State of the north-west
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/eternian.html`
+Built output (never open it; edit `src/` and rebuild): `dist/eternian-chapters.html`, `dist/eternian-modular.html`, `dist/eternian.html`
 
 Build: `cd kits/eternian && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
-
-From `core/clock/` (shared; see `core/README.md`): `20-core-clock.js`
-
-From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-loop.js`, `92-host-panel.js`, `95-host-probe.js`, `94-host-polytool.js`, `92k-host-keys.js`, `99-host-cutaway.js`
 
 ## src/
 
@@ -24,30 +20,32 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 | `28-et-mat.js` | 2 |  |
 | `38-et-alt.js` | 2 |  |
 | `40-et-kit.js` | 10 |  |
-| `41-et-profile.js` | 8 |  |
-| `42-et-head.js` | 12 |  |
+| `41-et-profile.js` | 15 |  |
+| `42-et-head.js` | 16 |  |
+| `42b-et-head-cast.js` | 246 **big** |  |
 | `43-et-statue.js` | 5 |  |
+| `43b-et-statue-cast.js` | 569 **big** |  |
 | `44-et-roof.js` | 11 |  |
-| `45-et-samples.js` | 6 |  |
+| `45-et-samples.js` | 7 |  |
 | `46-et-civic-kit.js` | 4 |  |
 | `50-et-dwell.js` | 12 | THE POOR (PLAN.md section 4): silt, reed and cas (69) |
 | `51-et-dwell-mid.js` | 7 |  |
 | `52-et-dwell-rich.js` | 9 |  |
-| `53-et-court.js` | 5 |  |
+| `53-et-court.js` | 6 |  |
 | `54-et-dwell-hex.js` | 3 |  |
-| `60-et-state.js` | 12 |  |
-| `61-et-defence.js` | 14 |  |
-| `62-et-machine.js` | 10 |  |
+| `60-et-state.js` | 13 |  |
+| `61-et-defence.js` | 15 |  |
+| `62-et-machine.js` | 11 |  |
 | `63-et-faith.js` | 9 |  |
-| `64-et-trade-kit.js` | 8 |  |
-| `65-et-works.js` | 6 |  |
-| `66-et-trades.js` | 14 |  |
+| `64-et-trade-kit.js` | 9 |  |
+| `65-et-works.js` | 12 |  |
+| `66-et-trades.js` | 15 |  |
 | `67-et-land.js` | 7 |  |
 | `68-et-trades.js` | 6 |  |
 | `69-et-coast.js` | 7 |  |
 | `70-et-canal.js` | 6 |  |
-| `71-et-harbour.js` | 11 |  |
-| `72-et-harbour-wood.js` | 21 |  |
+| `71-et-harbour.js` | 12 |  |
+| `72-et-harbour-wood.js` | 22 |  |
 | `89-rows.js` | 3 |  |
 | `91c-et-clock.js` | 3 |  |
 | `91d-et-water.js` | 2 |  |

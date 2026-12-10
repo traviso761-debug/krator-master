@@ -1,0 +1,75 @@
+{
+ "biome": "opal valley",
+ "frame": "the sphere frame: drawn metres east and south of px 960,1540 (region scene_to_sphere)",
+ "box": [
+  -227728.0,
+  -56624.0,
+  -202544.0,
+  -42928.0
+ ],
+ "cell": 16.0,
+ "n": [
+  1574,
+  856
+ ],
+ "scale": 16.0,
+ "encoding": "L8: 128 + signed distance / scale (negative inside), clamped",
+ "inside_cells": 263280,
+ "neighbours": {
+  "(none)": 655,
+  "xanadu": 174
+ },
+ "stations": {
+  "glacier": {
+   "px": [
+    1124,
+    1676
+   ],
+   "drawn": [
+    -207800.3,
+    -48541.1
+   ]
+  },
+  "upperbed": {
+   "px": [
+    1082,
+    1672
+   ],
+   "drawn": [
+    -212090.3,
+    -48807.3
+   ]
+  },
+  "middlebed": {
+   "px": [
+    1038,
+    1662
+   ],
+   "drawn": [
+    -216596.4,
+    -49669.8
+   ]
+  },
+  "lowerbed": {
+   "px": [
+    998,
+    1646
+   ],
+   "drawn": [
+    -220698.8,
+    -51153.6
+   ]
+  },
+  "riftmouth": {
+   "px": [
+    972,
+    1636
+   ],
+   "drawn": [
+    -223396.8,
+    -52054.6
+   ]
+  }
+ },
+ "tool": "openworld/xanadu-sphere/tools/bake_biome_mask.py"
+}

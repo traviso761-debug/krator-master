@@ -33,6 +33,14 @@ const SPECIES := {
 		"clip_mps": {"walk": 1.55, "trot": 3.0, "run": 5.4}},
 	"br_loyalist_land_crab": {"name": "loyalist land crab", "saddle_y": 1.18, "saddle_z": 0.0, "girth": 1.10,
 		"clip_mps": {"walk": 1.3, "trot": 2.4, "run": 4.0}},
+	"br_quetzalcoatlus": {"name": "quetzalcoatlus", "flying": true, "saddle_y": 1.68, "saddle_z": -0.18, "girth": 1.35,
+		"clip_mps": {"walk": 8.0, "trot": 13.0, "run": 19.0, "fly_soar": 15.0, "fly_flap": 11.0}},
+	"br_wingclaw_archaeopteryx": {"name": "wingclaw archaeopteryx", "flying": true, "saddle_y": 1.72, "saddle_z": -0.10, "girth": 1.25,
+		"clip_mps": {"walk": 7.5, "trot": 12.0, "run": 17.5, "fly_soar": 14.0, "fly_flap": 10.5}},
+	"br_nightwing_bat": {"name": "nightwing bat", "flying": true, "saddle_y": 1.15, "saddle_z": 0.05, "girth": 1.05,
+		"clip_mps": {"walk": 7.0, "trot": 11.5, "run": 16.5, "fly_soar": 13.5, "fly_flap": 10.0}},
+	"br_giant_dragonfly": {"name": "giant dragonfly", "flying": true, "saddle_y": 1.12, "saddle_z": 0.15, "girth": 1.10,
+		"clip_mps": {"walk": 7.5, "trot": 12.5, "run": 18.0, "fly_soar": 14.5, "fly_flap": 11.0}},
 }
 ## travel.mount: a beast's walk and run (m/s) overland; `fight_ms` its pace in a fight (a canter, not a flat gallop)
 static var GAIT: Dictionary = KGamePace.read("travel.mount", {
@@ -42,6 +50,10 @@ static var GAIT: Dictionary = KGamePace.read("travel.mount", {
 	"br_staghorn_beetle": {"walk_ms": 1.5, "run_ms": 3.2, "fight_ms": 4.4},
 	"br_threehorn_tricorn": {"walk_ms": 1.55, "run_ms": 3.6, "fight_ms": 5.0},
 	"br_loyalist_land_crab": {"walk_ms": 1.3, "run_ms": 2.7, "fight_ms": 3.8},
+	"br_quetzalcoatlus": {"walk_ms": 8.5, "run_ms": 18.5, "fight_ms": 14.0},
+	"br_wingclaw_archaeopteryx": {"walk_ms": 8.0, "run_ms": 17.0, "fight_ms": 13.0},
+	"br_nightwing_bat": {"walk_ms": 7.5, "run_ms": 16.5, "fight_ms": 12.5},
+	"br_giant_dragonfly": {"walk_ms": 8.2, "run_ms": 17.5, "fight_ms": 13.5},
 })
 
 var species := ""
@@ -53,6 +65,10 @@ var hired := false                        # hired at a stable (given back there)
 var from_town := ""                       # the stable it came from
 var since_day := 0                        # the game day it was hired or bought
 var id := ""
+var fly_alt := 0.0                        # airborne altitude (m above ground_y) for flying mounts
+var _fly_climb := 0.0
+var _fly_bank := 0.0
+var _prev_yaw := NAN
 var _last := Vector3.INF
 var _v := 0.0
 
@@ -93,6 +109,19 @@ func is_ridden() -> bool:
 	return rider != null and is_instance_valid(rider)
 
 
+func is_flying_mount() -> bool:
+	return bool(spec.get("flying", false))
+
+
+func adjust_flight_alt(delta_y: float, dt: float = 0.016) -> void:
+	if not is_flying_mount():
+		return
+	var prev_a := fly_alt
+	fly_alt = clampf(fly_alt + delta_y, 0.0, 260.0)
+	if dt > 1e-4:
+		_fly_climb = (fly_alt - prev_a) / dt
+
+
 ## up into the saddle: the beast stood under her, her figure raised and sat, its legs held astride
 func ride(m: Node3D) -> bool:
 	if m == null or is_ridden() or m.get("mount") != null:
@@ -119,6 +148,9 @@ func dismount(thrown: bool = false) -> Node3D:
 		return null
 	var m := rider
 	rider = null
+	fly_alt = 0.0
+	_fly_climb = 0.0
+	_fly_bank = 0.0
 	m.set("mount", null)
 	m.set("girth", 0.0)
 	var fig := m.get("fig") as KCharFigure
@@ -127,20 +159,24 @@ func dismount(thrown: bool = false) -> Node3D:
 		fig.seat_legs("")
 		if not thrown and fig.player != null and fig.player.has_animation("idle"):
 			fig.play("idle")
+	if creature != null and creature.ground_y.is_valid():
+		creature.position.y = float(creature.ground_y.call(creature.position.x, creature.position.z))
 	if not thrown:
 		var yaw := creature.yaw
 		var left := Vector3(cos(yaw), 0.0, -sin(yaw))
 		m.call("stop")
-		m.call("place", creature.position + left * 1.1, yaw)
+		m.call("place", creature.position + left * 1.35, yaw)
 	return m
 
 
 func _place_under(m: Node3D) -> void:
 	var yaw := float(m.get("yaw"))
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	if is_flying_mount() and fly_alt > 0.02 and creature.ground_y.is_valid():
+		m.position.y = float(creature.ground_y.call(m.position.x, m.position.z)) + fly_alt
 	creature.position = m.position - fwd * float(spec["saddle_z"])
 	creature.yaw = yaw
-	creature.rotation = Vector3(0.0, yaw, 0.0)
+	creature.rotation = Vector3(0.0, yaw, _fly_bank)
 
 
 ## one frame: under its rider (her pace its gait), or led behind its keeper; then its clip by how fast it goes
@@ -151,18 +187,24 @@ func follow(dt: float) -> void:
 		creature.brain = null                 # (let go by a fight)
 	if creature.brain != null and creature.brain.stats != null and (creature.brain.stats.is_incapacitated() or creature.brain.stats.knocked_out()):
 		return                                # (fallen in a fight: the fight lays it)
+	var is_fly := is_flying_mount()
 	if is_ridden():
+		if is_fly and bool(rider.get("moving")) and fly_alt < 4.5:
+			# Automatically lift into low skim flight when ordered to move so flyer steeds glide cleanly!
+			fly_alt = minf(4.5, fly_alt + dt * 6.5)
+			_fly_climb = 6.5
 		_place_under(rider)
-		creature.moving = bool(rider.get("moving"))
+		creature.moving = bool(rider.get("moving")) or (is_fly and fly_alt > 0.25)
 	elif keeper != null and is_instance_valid(keeper):
+		fly_alt = maxf(0.0, fly_alt - dt * 10.0)
 		var ky := float(keeper.get("yaw"))
 		var back := Vector3(-sin(ky), 0.0, -cos(ky))
 		var side := Vector3(cos(ky), 0.0, -sin(ky))
-		var want := keeper.position + back * LEAD_BACK + side * LEAD_SIDE
+		var want := keeper.position + back * (LEAD_BACK * (1.5 if is_fly else 1.0)) + side * LEAD_SIDE
 		var to := Vector3(want.x - creature.position.x, 0.0, want.z - creature.position.z)
 		var d := to.length()
 		var mps := maxf(speed(true), float(keeper.call("speed_now")) if keeper.has_method("speed_now") else 0.0) * 1.15
-		if d > 0.35:
+		if d > 0.45:
 			var step := minf(d, mps * dt)
 			creature.position += to / d * step
 			creature.yaw = lerp_angle(creature.yaw, atan2(to.x, to.z), clampf(dt * 5.0, 0.0, 1.0))
@@ -173,24 +215,47 @@ func follow(dt: float) -> void:
 			creature.position = want              # (left far behind: a rebase, a ride; it is brought up)
 		if creature.ground_y.is_valid():
 			creature.position.y = float(creature.ground_y.call(creature.position.x, creature.position.z))
-	# its gait by its speed over the ground: walk, trot, run, each clip played at the speed it was made for
+	# its gait by its speed over the ground: walk, trot, run (or fly_flap / fly_soar for flyers)
 	var p := creature.position
 	if dt > 0.0 and _last.x != INF:
 		var v := Vector2(p.x - _last.x, p.z - _last.z).length() / dt
-		_v = lerpf(_v, v, clampf(dt * 6.0, 0.0, 1.0)) if v < 40.0 else _v
+		_v = lerpf(_v, v, clampf(dt * 6.0, 0.0, 1.0)) if v < 60.0 else _v
 	_last = p
 	var cm: Dictionary = spec["clip_mps"]
 	var clip := "walk"
-	if _v > (float(cm["trot"]) + float(cm["run"])) * 0.5 and creature.ap.has_animation("run"):
-		clip = "run"
-	elif _v > (float(cm["walk"]) + float(cm["trot"])) * 0.5 and creature.ap.has_animation("trot"):
-		clip = "trot"
+	if is_fly and (fly_alt > 0.25 or creature.moving):
+		var climbing: bool = _fly_climb > 0.8
+		if (climbing or _v < 5.5) and creature.ap.has_animation("fly_flap"):
+			clip = "fly_flap"
+		elif creature.ap.has_animation("fly_soar"):
+			clip = "fly_soar"
+		elif creature.ap.has_animation("fly_flap"):
+			clip = "fly_flap"
+	else:
+		if _v > (float(cm["trot"]) + float(cm["run"])) * 0.5 and creature.ap.has_animation("run"):
+			clip = "run"
+		elif _v > (float(cm["walk"]) + float(cm["trot"])) * 0.5 and creature.ap.has_animation("trot"):
+			clip = "trot"
 	creature.move_clip = clip
 	creature.stride = float(cm.get(clip, 1.6))
 	creature.set("_run", false)
-	creature.pace = maxf(_v, 0.3) / KCombatCreature.WALK
+	creature.pace = maxf(_v, 3.0 if (is_fly and fly_alt > 0.25) else 0.3) / KCombatCreature.WALK
 	if creature.brain == null:
 		creature.step(dt)                    # (in a fight KPartyCombat steps it, as one of its bodies)
+	# Re-apply airborne altitude & smooth banking roll AFTER `creature.step(dt)` (which grounds `position.y`)!
+	if is_fly and is_ridden() and fly_alt > 0.02:
+		var yaw_now := float(rider.get("yaw"))
+		if dt > 1e-4 and not is_nan(_prev_yaw):
+			var dyaw := wrapf(yaw_now - _prev_yaw, -PI, PI) / dt
+			_fly_bank = lerpf(_fly_bank, clampf(-dyaw * 0.22, -0.40, 0.40), clampf(dt * 6.0, 0.0, 1.0))
+		_prev_yaw = yaw_now
+		var pitch_f := clampf(-_fly_climb * 0.022, -0.26, 0.22)
+		_place_under(rider)
+		creature.rotation = Vector3(pitch_f, yaw_now, _fly_bank)
+		_fly_climb = lerpf(_fly_climb, 0.0, clampf(dt * 5.0, 0.0, 1.0))
+	else:
+		_prev_yaw = creature.yaw
+		_fly_bank = lerpf(_fly_bank, 0.0, clampf(dt * 6.0, 0.0, 1.0))
 
 
 ## the speed it is going now (m/s over the ground)

@@ -65,7 +65,7 @@ function buildVernQuay(G,o){reseed(8551+(o.v|0));
  // moored cargo lighter along the east quay wall
  vdkVessel(6.2,-.15,2.9,0,8.6,2.2,vC(0x68482e),or,4.8,true);
  if(typeof window==='undefined'||!window.CITY)vBeam([4.4,1.4,.55],[3.4,.4,2.2],.035,vC(0xb8a480),'vRope');
- vnLampPost(-3.2,1.1,-.4,3.4);vnLampPost(3.2,1.1,-.4,3.4);vnFolk(0,-2.0,2,1.5);}
+ vnLampPost(-3.2,1.1,-.4,3.4);vnLampPost(3.2,1.1,-.4,3.4);}
 
 // ---------------------------------------------------------------- 2. TIMBER HARBOUR PIER (poor): long pile jetty, plank deck, moored boat
 function buildVernPier(G,o){reseed(8561+(o.v|0));
@@ -96,7 +96,7 @@ function buildVernPier(G,o){reseed(8561+(o.v|0));
  for(let k=0;k<3;k++)vnBarrel(1.3,Y,-5.2+k*.85,.34,.85,wood);
  // moored fishing/cargo boat on the +x side
  vdkVessel(W/2+1.5,-.15,2.4,Math.PI/2,7.8,2.0,vC(0x5a3e28),or,4.2,true);
- vnLampPost(-W/2+.35,Y,12.2,3.2);vnFolk(0,1.0,2,1.2);}
+ vnLampPost(-W/2+.35,Y,12.2,3.2);}
 
 // ---------------------------------------------------------------- 3. HARBOUR CRANE WHARF (middle): treadwheel crane, weigh-house, cargo wharf
 function buildVernCraneWharf(G,o){reseed(8571+(o.v|0));
@@ -144,7 +144,7 @@ function buildVernCraneWharf(G,o){reseed(8571+(o.v|0));
   vB('vIron',wx+1.2,Y+1.45,wz+D/2+.9,1.3,.07,.07,0,iron);}
  vnCrate(2.8,1.2,1.2,1.0,.1,wood);vnCrate(4.0,1.2,1.4,.85,-.2,wood);vnSacks(5.4,1.2,1.0,7);
  for(let k=0;k<4;k++)vnBarrel(-6.4+k*.8,1.2,-3.8,.38,.95,wood);
- vnFolk(1.2,1.5,2,1.4);}
+ }
 
 // ---------------------------------------------------------------- 4. PORT BONDED WAREHOUSE (middle): 2-storey plaster warehouse, hoist gables
 function buildVernPortWarehouse(G,o){reseed(8581+(o.v|0));
@@ -180,7 +180,7 @@ function buildVernPortWarehouse(G,o){reseed(8581+(o.v|0));
  vnCrate(-3.6,Y0-.2,ZF+1.4,1.0,.12,wood);vnCrate(-2.4,Y0-.2,ZF+1.5,.85,-.18,wood);
  vnSacks(3.2,Y0-.2,ZF+1.4,8);
  for(let k=0;k<4;k++)vnBarrel(7.2-k*.75,Y0-.2,ZF+1.3,.38,.95,wood);
- vnSign(-3.1,Y0+3.2,ZF+.15,0,or);vnFolk(0,ZF+1.8,2,1.5);}
+ vnSign(-3.1,Y0+3.2,ZF+.15,0,or);}
 
 // ---------------------------------------------------------------- 5. PORT CUSTOMS HOUSE (civic, lit): weigh-loggia, registry, sun-banner turret
 function buildVernCustomsHouse(G,o){reseed(8591+(o.v|0));
@@ -213,7 +213,7 @@ function buildVernCustomsHouse(G,o){reseed(8591+(o.v|0));
   vnWin(s*W/2,yy,Z0+2.2,s*Math.PI/2,1.35,1.5,'lit','vPlaster',or);}
  // customs weigh-scales & bonded chest in the loggia
  vB('vWood',-3.4,Y0,ZF-1.2,1.6,.85,.9,0,wood);vB('vIron',3.4,Y0,ZF-1.2,1.2,.75,.8,0,iron);
- vnLampPost(-3.4,0,ZF+1.4,3.5);vnLampPost(3.4,0,ZF+1.4,3.5);vnFolk(0,ZF-.8,2,1.2);}
+ vnLampPost(-3.4,0,ZF+1.4,3.5);vnLampPost(3.4,0,ZF+1.4,3.5);}
 
 // ---------------------------------------------------------------- 6. HARBOUR LIGHTHOUSE (civic, lit): octagonal stone-and-plaster tower, arc lantern
 function buildVernHarbourLight(G,o){reseed(8601+(o.v|0));
@@ -276,7 +276,7 @@ function buildVernSailorsTavern(G,o){reseed(8611+(o.v|0));
   for(const tz of[yz-1.6,yz+1.6]){vB('vWood',yx,0,tz,1.6,.75,.85,0,wood);
    for(const s of[-1,1])vB('vWood',yx,0,tz+s*.65,1.6,.45,.28,0,woodD);}
   for(let k=0;k<4;k++)vnBarrel(yx-1.2,0,yz-3.1+k*.75,.36,.9,wood);}
- vnChimney(X0-W/2+1.2,top+.4,Z0-1.8,2.6,.2,true);vnFolk(X0,ZF+2.0,3,1.6);}
+ vnChimney(X0-W/2+1.2,top+.4,Z0-1.8,2.6,.2,true);}
 
 // ---------------------------------------------------------------- 8. ROPEWALK & SAIL LOFT (poor): long cordage shed, spinning wheels, tar pot, sail racks
 function buildVernRopewalk(G,o){reseed(8621+(o.v|0));
@@ -311,7 +311,7 @@ function buildVernRopewalk(G,o){reseed(8621+(o.v|0));
    vBeam([sx-1.9,2.6,2.8],[sx+1.9,2.6,2.8],.07,woodD);
    kput('vCloth',[sx,1.75,2.85],vQ(0,.06,0),[3.3,1.65,1],sail);}
   vB('vStone',-10.5,0,2.7,1.4,.55,1.4,0,st);vPst('vTankR',-10.5,.5,2.7,.55,.65,iron);vBall('vEmber',-10.5,.3,3.35,.14);}
- vnSacks(4.2,0,2.6,6);vnFolk(-2.0,2.8,2,1.4);}
+ vnSacks(4.2,0,2.6,6);}
 
 // ---------------------------------------------------------------- 9. FERRY SLIP (middle): counterweighted ramp, waiting pavilion, moored ferry
 function buildVernFerrySlip(G,o){reseed(8631+(o.v|0));
@@ -341,7 +341,7 @@ function buildVernFerrySlip(G,o){reseed(8631+(o.v|0));
  {const fz=5.5;vB('vWood',0,-.1,fz,4.2,.55,4.8,0,woodD);vB('vWood',0,.45,fz,4.4,.1,5.0,0,wood);
   for(const sx of[-1,1])vldRails([sx*2.0,-1.8+fz],[sx*2.0,1.8+fz],.5,1.0,wood,2);
   vnCrate(-.9,.55,fz+.4,.75,.1,wood);vnBarrel(.9,.55,fz-.5,.34,.85,wood);}
- vnLampPost(3.6,1.1,-1.4,3.4);vnFolk(1.8,-2.8,2,1.2);}
+ vnLampPost(3.6,1.1,-1.4,3.4);}
 
 // ---------------------------------------------------------------- 10. COASTGUARD CUTTER BERTH (civic, lit): stone boathouse, watch tower, cutter
 function buildVernCoastguardBerth(G,o){reseed(8641+(o.v|0));
@@ -378,7 +378,7 @@ function buildVernCoastguardBerth(G,o){reseed(8641+(o.v|0));
  // fast lateen-rigged Imperial revenue cutter moored in the slipway (x = 4.6, z = 1.8)
  vdkVessel(4.6,-.15,1.8,Math.PI/2,10.2,2.4,vC(0x2a4858),or,6.2,true);
  vdkBollard(-.4,1.2,.8,iron);vdkBollard(8.2,1.15,2.4,iron);
- vnLampPost(-7.4,1.2,.6,3.4);vnFolk(-4.2,.4,2,1.2);}
+ vnLampPost(-7.4,1.2,.6,3.4);}
 
 VERN.def({key:'vern_quay',name:'Harbour quay',family:'infrastructure',tags:{type:['infrastructure','market'],wealth:'middle',lit:false,role:'docker',job:'warehousing'},w:24,d:10,h:4.5,build:buildVernQuay});
 VERN.def({key:'vern_pier',name:'Timber harbour pier',family:'infrastructure',tags:{type:['infrastructure','market'],wealth:'poor',lit:false,role:'docker',job:'warehousing'},w:10,d:28,h:5,build:buildVernPier});

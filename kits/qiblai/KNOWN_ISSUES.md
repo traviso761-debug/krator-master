@@ -21,3 +21,25 @@
 - [ ] **The Xanadu kit's own pages are behind main's core** (found 2026-11-11, not this kit's doing): a rebuild of `settlements/xanadu`
   today changes `dist/xanadu.html` and `dist/erewhon.html` (core/shader's `06-core-khook.js` and core/water's fragments moved on main
   without a Xanadu rebuild). The `--kit` option leaves those pages byte-identical to what the old `build.py` makes from the same tree.
+
+From the 2026-12-07 sweep (`SWEEP-2026-12-07.md`):
+
+- [ ] **The modular house (QMOD, `src/89q6a`-`c`) needs core/modhouse, and the pages that take it did not list it** ("require is not
+  defined" or `KMODHOUSE` undefined at load: `89q6a-qb-mod-record.js` falls back to `require()` when `KMODHOUSE` is absent). Lightwall,
+  Azure Dream (east and west ends), Beacon, the Flashing Eye, Opal Ford and Viridian. Fixed in 759e55116 on
+  `claude/monastery-asbuilt-fixes-8f96c0` (`core/modhouse/10-core-modhouse.js` in those six kit.json files; `settlements/qiblai`
+  and `kits/qiblai` had it); `tools/reach.py kits/qiblai/src/89q6a-qb-mod-record.js` lists 8 builds, all 8 then carry it. Not on
+  `main` yet. Owed: declare the need in `tools/fragment_needs.json` so `check_assembly` fails the build, not the page.
+- [ ] **`tests/test-modular-draw.js` fails in layers on `main`**: (a) `kit_bundle.py` with `scrap=True` has included core/modhouse
+  since 84c682890 and the test adds it again ("KMODHOUSE already declared"); (b) then `vnBody is not defined`; (c) then "Cannot read
+  properties of undefined (reading 'push')" in 89q6c (731c09308, 9280ab8dd). The modular-kit work's to fix; grep other `tests/`
+  for a second `10-core-modhouse` include.
+- [x] **Fixed in 5f35b339e (2026-12-08, the integration round): the flower bed declares its own colour; 9280ab8dd had taken the shared `const c=xC(hex)` out with the stand-ins.** Grep 9280ab8dd's diff for other removed `const` lines whose names are still read below. Was: **`qnMedPlant`: "c is not defined"** (`src/89q3m`) breaks `qb_meditation_garden`, so the sheet's verify fails on the error
+  panel. `tools/reach.py` says 89q3m reaches kits/ancients too: pages pass only while their layout never asks for that def. Its
+  last editor's to fix (`git log` on it).
+- [ ] **The block cutter (`src/89q5s`, `qnIxCut`) missed doors**: it cut only a block's first door, skipped meshes it had cut before
+  (the Lip Range's houses share one InstancedMesh block) and `door.shut` closed every door. Fixed in 759e55116 (every planned door
+  cut, `KDOORCUT.qiblai` counting planned, cut and uncut, `tests/test-cut.js` 40 checks), not on `main` yet.
+- [ ] **A `bath` room is never furnished**: kits/interiors' `bath` programme needs a bathtub, toilet and washbasin, which no Qiblai
+  or Xanadu catalog piece is. The Flashing Eye's Bath House had 0 pieces; `QB_BATHHOUSE` in 89q5f (46d1b40e8, the monastery
+  branch) swaps in a pool or basin, racks, a stove, benches and lamps (9 pieces).

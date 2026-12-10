@@ -21,6 +21,8 @@
 var XAN_TUNE=(function(){'use strict';
 const T={},D=1/365;
 T.px=(px,py)=>({x:(px-1191)*2000,z:(py-1569)*2000});
+/* goldore is the mills' gold concentrate, not raw ore (the owner, 2026-12-07: settlements/xanadu/GOLD-PROPS-SCOPE.md answer 1):
+   Kold-Lod's stamp mill's sorted concentrate and the Golden Tears' washed concentrate, a small sealed load; the id stays */
 T.goods={grain:{unit:'kg',crops:['vale-rice','emmer','basin-amaranth']},fish:{unit:'kg'},fruit:{unit:'kg'},dairy:{unit:'kg'},honey:{unit:'kg'},fodder:{unit:'kg'},
  salt:{unit:'kg'},tea:{unit:'kg'},cacao:{unit:'kg'},cacaocake:{unit:'kg'},saffron:{unit:'kg'},opium:{unit:'kg',crop:'sky-poppy'},silk:{unit:'kg'},brocade:{unit:'kg'},
  timber:{unit:'kg'},charcoal:{unit:'kg'},copper:{unit:'kg'},goldore:{unit:'kg'},gold:{unit:'kg'},goldwork:{unit:'piece'},wheels:{unit:'wheel'},
@@ -29,7 +31,7 @@ T.goods={grain:{unit:'kg',crops:['vale-rice','emmer','basin-amaranth']},fish:{un
  latex:{unit:'kg',crop:'sky-poppy'},   /* latex: the poppy's raw latex, dried to opium at Kirstabal's latex house (K1) */
  lacquersap:{unit:'kg',crop:'vale-lacquer',kg_m3:1020},lacquer:{unit:'kg',kg_m3:1080},lacquerware:{unit:'kg',kg_m3:380}};   /* true lacquer chain (openworld/TRADE-SCOPE.md 7.6): raw vale-lacquer sap -> strained lacquer -> timber-core damp-cured bowls, boxes & trays */
 
-/* the lake's and the capital's households also buy the market's wares (X1: what the market boats carry between the towns): the pots of Pāṭari, the mats of Lōṭas, the honey of Hāibh */
+/* the lake's and the capital's households also buy the market's wares (X1: what the market boats carry between the towns): the pots of Plēzhar-Dōm, the mats of Sinyuas-Rilz, the honey of Hani-Dyū */
 T.diet={city:{grain:150*D,fish:15*D,fruit:12*D,salt:6*D,tea:1.5*D,cacao:.4*D,tools:.4*D,pottery:2*D,mats:1*D,honey:.3*D},
  town:{grain:160*D,fish:8*D,salt:6*D,tea:1*D,tools:.4*D},
  lake:{grain:125*D,fish:45*D,fruit:8*D,salt:6*D,tea:1*D,tools:.3*D,pottery:2*D,mats:1*D,honey:.3*D},
@@ -37,7 +39,7 @@ T.diet={city:{grain:150*D,fish:15*D,fruit:12*D,salt:6*D,tea:1.5*D,cacao:.4*D,too
  court:{grain:140*D,fish:25*D,fruit:25*D,salt:7*D,tea:3*D,cacao:2*D,saffron:.05*D,silk:.4*D,tools:.3*D,arms:.002*D},
  dome:{grain:120*D,fish:30*D,fruit:40*D,salt:7*D,tea:4*D,cacao:6*D,saffron:.3*D,silk:3*D,pearls:.2*D,wine:8*D,cookingoil:6*D,honey:4*D},
  camp:{grain:190*D,salt:7*D,tea:1*D,tools:1.2*D},   /* heavy (needs.diet_energy 1.15x): every camp spec says heavy:1 */
- shore:{grain:125*D,fish:45*D,fruit:8*D,salt:6*D,tea:1*D,tools:.3*D,mats:1*D},   /* the Lower Xanadu Lake's villages: the lake's table without the capital's pots and honey (no Pāṭari or Hāibh on that lake) */
+ shore:{grain:125*D,fish:45*D,fruit:8*D,salt:6*D,tea:1*D,tools:.3*D,mats:1*D},   /* the Lower Xanadu Lake's villages: the lake's table without the capital's pots and honey (no Plēzhar-Dōm or Hani-Dyū on that lake) */
  fort:{grain:180*D,salt:7*D,tea:1*D,tools:.8*D,arms:.05*D,powder:2*D}};   /* powder (the owner, 2026-11-16: "enough gunpowder for a few cannon but musketeers are mostly hired from the north"): drill and the guns' proof, 2 kg a head a year (settlements/strongwall/PLAN.md, W1) */
 /* the year (core/clock's 365 days; windows [from, to] in year days, 77-sim-6-season.js). The Vale is Cfa at about +25 °C:
    one long grain and rice harvest, tea flushed through spring, the poppy lanced at the end of the dry season, cacao
@@ -62,35 +64,35 @@ T.provinces=[
    it"): 66 x 25 px round 845,1504 (was 60 x 32 round 810,1499.5), its level -520 m; every shore cell below is dry with the
    lake beside it on that model, every isle dry with the lake round it. The vale ring (2026-11-17, edit_517_vale_ring.py: the
    lake longer and thinner) brought the south shore north by up to 10 px: the twelve south-shore towns moved with it
-   (2026-11-24, the owner: "Map session moves them"), eleven by the ring's own warp (its report's Warp.forward), Pāṭari by
+   (2026-11-24, the owner: "Map session moves them"), eleven by the ring's own warp (its report's Warp.forward), Plēzhar-Dōm by
    hand to 861,1510.6, the west foot of the spur that now stands on its old shore, then (every landing within 2.5 km
    of it a cliff, its strand a low bar) along the shore to the nearest stretch with a foreshore wide enough for its 3 km
-   footprint clear of Hoṭ-Bāṭh's: the lake's east end, 880.98,1507.35 (the owner, 2026-11-24, "Move along the shore"); Hoṭ-Bāṭh, Lōṭas and Wībhar then
-   500 m inland of their fitted landings (the warp left them 1.6-5.4 km off the water), and Siṭāq on the south shore of the
+   footprint clear of Māiti-Phāuntan's: the lake's east end, 880.98,1507.35 (the owner, 2026-11-24, "Move along the shore"); Māiti-Phāuntan, Sinyuas-Rilz and Thrāis-Wībh then
+   500 m inland of their fitted landings (the warp left them 1.6-5.4 km off the water), and Chāph-Phlēl on the south shore of the
    ring's new west arm (813.5,1498.2: the arm now runs round its stack, lf_west_stack, about 6.6 km north-east).
-   On the north shore the ring's rise left Qōqō, Hāibh and Nēṭ on cliffs (127-280 m in the first 430 m from the water,
+   On the north shore the ring's rise left Milk-Pāradāis, Hani-Dyū and Wēning-Mūn on cliffs (127-280 m in the first 430 m from the water,
    was 17-32 m): each moved along the shore to the nearest stretch of gentle foreshore with room for a town (the owner,
    2026-11-24, "Move along the shore"), its pin on the region's own land, dry, 300-500 m from the water, 5-40 m over it,
-   its shore rising under 40 m in the first 430 m: Nēṭ 828.2,1487.9 and Qōqō 829.9,1488.26 side by side on the one wide
-   strand between Malbari and Phēr (Nēṭ's own is a low bar with no foreshore behind it, Qōqō's 1 km wide, its footprint
-   reaching Phēr's headland), Hāibh 812.84,1490.09
+   its shore rising under 40 m in the first 430 m: Wēning-Mūn 828.2,1487.9 and Milk-Pāradāis 829.9,1488.26 side by side on the one wide
+   strand between Phlōting-Hēr and Phēr (Wēning-Mūn's own is a low bar with no foreshore behind it, Milk-Pāradāis's 1 km wide, its footprint
+   reaching Phēr's headland), Hani-Dyū 812.84,1490.09
    (4 km west: the notch at its old pin is 1.5 km across).
-   Phish-Mārkiṭ moved 2.6 km east along its own strand, 815 to 816.3 (the owner, 2026-12-01: "move the towns apart"): at
-   815 its 1.8 km footprint lay 3.07 km from Siṭāq's pin, inside Siṭāq's 2.6 km one (39 of Siṭāq's shore points on its
+   Mingal-Mējar moved 2.6 km east along its own strand, 815 to 816.3 (the owner, 2026-12-01: "move the towns apart"): at
+   815 its 1.8 km footprint lay 3.07 km from Chāph-Phlēl's pin, inside Chāph-Phlēl's 2.6 km one (39 of Chāph-Phlēl's shore points on its
    ground); at 816.3 the two pins are 5.64 km apart, so neither footprint nor either band reaches the other's (2.6 + 0.6 +
    1.8 + 0.6 km), its landing 430 m north of the pin on the same gentle sandy shore, short of the headland 3 km further east */
 T.lake=[
- ['alph-head','Ālph-Hēd',358,876,1503,4000,{grain:900000},'p1'],['hot-bath','Hot-Bāth',16,876,1507.98,1800,{sulfur:40000},'p1'],
- ['tea-terraces','Tī-Teras',26,872,1511.96,2000,{tea:45000},'p1'],['pottery','Pātari',35,880.98,1507.35,1500,{pottery:120000},'p1'],
- ['saffron','Saphran',51,857,1510.78,1800,{saffron:900},'p1'],['weaver','Wībhar',65,851.8,1509.76,2500,{brocade:0},'p1'],
- ['boatyard','Bot-Yārd',86,846,1509.88,2000,{},'p1'],['garden','Gārdan',125,836,1506.91,1800,{fruit:300000},'p1'],
- ['quarry','Qorī',137,832,1505.94,1500,{},'p1'],['orchard','Ōrchard',156,827,1503.79,1600,{fruit:420000},'p1'],
- ['lotus','Lōtas',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Phish-Mārkit',186,816.3,1497.88,4000,{},'p1'],
- ['stack','Sitāq',195,813.5,1498.2,900,{},'p1'],['hive','Hāibh',207,812.84,1490.09,1200,{honey:24000},'p7'],
- ['mulberry','Malbari',219,825,1488,2200,{silk:16000},'p7'],['net','Nēt',233,828.2,1487.9,1400,{},'p7'],
- ['cocoa','Qōqō',245,829.9,1488.26,1800,{cacao:50000},'p7'],['pher','Phēr',261,843,1489,6000,{},'p7'],
- ['mouth','Māuth',305,852,1494,1500,{},'p7'],['old-thalaba','Ōld-Thalaba (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
- ['dyer','Dāiyar',351,870,1500,1400,{},'p7']]
+ ['alph-head','Sēkrid-Rībhar',358,876,1503,4000,{grain:900000},'p1'],['hot-bath','Māiti-Phāuntan',16,876,1507.98,1800,{sulfur:40000},'p1'],
+ ['tea-terraces','Sani-Grīnari',26,872,1511.96,2000,{tea:45000},'p1'],['pottery','Plēzhar-Dōm',35,880.98,1507.35,1500,{pottery:120000},'p1'],
+ ['saffron','Insens-Bēring',51,857,1510.78,1800,{saffron:900},'p1'],['weaver','Thrāis-Wībh',65,851.8,1509.76,2500,{brocade:0},'p1'],
+ ['boatyard','Sanles-Sī',86,846,1509.88,2000,{},'p1'],['garden','Gārdans-Brāit',125,836,1506.91,1800,{fruit:300000},'p1'],
+ ['quarry','Dānsing-Rāk',137,832,1505.94,1500,{},'p1'],['orchard','Sīdarn-Kabhar',156,827,1503.79,1600,{fruit:420000},'p1'],
+ ['lotus','Sinyuas-Rilz',173,822.46,1500.9,1500,{mats:60000,fruit:120000},'p1'],['fish-market','Mingal-Mējar',186,816.3,1497.88,4000,{},'p1'],
+ ['stack','Chāph-Phlēl',195,813.5,1498.2,900,{},'p1'],['hive','Hani-Dyū',207,812.84,1490.09,1200,{honey:24000},'p7'],
+ ['mulberry','Phlōting-Hēr',219,825,1488,2200,{silk:16000},'p7'],['net','Wēning-Mūn',233,828.2,1487.9,1400,{},'p7'],
+ ['cocoa','Milk-Pāradāis',245,829.9,1488.26,1800,{cacao:50000},'p7'],['pher','Phēr',261,843,1489,6000,{},'p7'],
+ ['mouth','Romāntik-Kāzam',305,852,1494,1500,{},'p7'],['old-thalaba','Ansestral-Bhōis (the fishing village left on Thalaba\'s shore)',332,860,1496,600,{},'p7'],
+ ['dyer','Dalsimar',351,870,1500,1400,{},'p7']]
  .map(([key,name,brg,px,py,people,make,prov])=>({key,name,brg,px,py,people,make,prov,hub:prov==='p7'?'xan.pher':'s57bkv9741'}));
 /* the isles: Grēt-Āil is now the long isle in the lake's middle (24 x 8 px, 300 m high; the owner, 2026-11-16: "add one large
    oblong island in the middle of the lake"), the small isles moved with the lake */
@@ -190,7 +192,7 @@ T.rounds=[['round.south-east','s57bkv9741',['boatyard','weaver','saffron','potte
    its place"): up from the shore to the bench where Godshearth's spillway gorge opens (biomes/godshearth/PLAN.md: the
    basin "runs south to px 845,1451, the spillway"; the bench at 1,450-1,700 m, about 12 C, px 834-850 by 1462-1470). The
    town of the summer road into the basin (no longer a caravan terminus: Yuni's caravans end at Qiblai); its terraces on
-   the bench grow half its grain, Phēr sends the rest. Ōld-Thalaba, a fishing village of 600, keeps the shore.
+   the bench grow half its grain, Phēr sends the rest. Ansestral-Bhōis, a fishing village of 600, keeps the shore.
    Its own sulfur (the owner, 2026-11-16, settlements/thalaba/PLAN.md): "its own small sulfur node but most of its sulfur
    would come by expedition", a steady works, then "30 t from the deposit"; the crew halved with the make (`sulfurCrew`, a
    share of the town), so a digger's year is what it was */
@@ -314,7 +316,7 @@ T.ringSites={'xan.thalaba':{site:'shvo49k0y2',prov:'p7',y:1.5},slaitwal0001:{sit
    from it and comes home to it, and its ore is still sold to Strongwall's assay */
 T.tears={escort:.04,court:'tears.strongwall',houses:[['tears.gihon','The Golden Tears: their head house (in Gihon\'s forbidden city)','xan.gihon',955.95,1608.12,160],
  ['tears.strongwall','The Golden Tears\' court in the Gold March (their forward post, inside Strongwall)','sxan7r1sln',912,1640,40],['tears.erehwon','The Golden Tears\' factor house, Erehwon','s57bkv9741',841,1518,30]],
- camp:{id:'exp.rift-gold',name:'The Golden Tears\' armed prospecting camp in Lizard country (the Rift floor; approximate)',px:[850,1628],km:110,people:120,kgYr:70,years:30}};   /* kgYr: the gold its ore holds (30 kg of ore a kg) */
+ camp:{id:'exp.rift-gold',name:'The Golden Tears\' armed prospecting camp in Lizard country (the Rift floor; approximate)',px:[850,1628],km:110,people:120,kgYr:70,years:30}};   /* kgYr: the gold its washed concentrate holds (30 kg of concentrate a kg) */
 /* THE BORE (the owner, 2026-11-16: "we can leave in the stair to theodiga tunnel", then Theodiga's end "as written",
    settlements/theodiga/PLAN.md "The bore to Stair"): the Ancients' dead bore from Theodiga to Stair, its portal in the east
    canyon wall at the foot of the Salvage Road; the Rare Devisers work it under their royal licence from their lodge at the
@@ -360,13 +362,18 @@ T.dues={day:T.clockDay(215),bills:{skm4jjo2vl:{grain:120000,cacao:4000,honey:800
    for the gateways */
 T.chain={cacaoPress:{in:{cacao:1.25},out:{cacaocake:1},hours:4},   /* Phēr's cacao house: beans roasted, ground and pressed into cakes (the owner, 2026-11-16) */
  assay:{in:{goldore:30},out:{gold:1},hours:20},goldsmith:{in:{gold:.1},out:{goldwork:1},hours:600},mint:{in:{gold:1},out:{coin:250},hours:12},
- wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2},out:{brocade:1},hours:110},
+ wheel:{in:{copper:4,gold:.02},out:{wheels:1},hours:580},weave:{in:{silk:1.2,gold:.002},out:{brocade:1},hours:110},
  smelt:{in:{scrap:1,charcoal:1},out:{iron:1},hours:2},smith:{in:{iron:1},out:{tools:1},hours:3},
  dynamo:{in:{petroleum:1},out:{power:3}},
  latex:{in:{latex:1.25},out:{opium:1},hours:2},   /* K1: the latex house: raw latex dried on racks, balled and sealed (a fifth of its weight lost) */
  lacquerRefine:{in:{lacquersap:1.25},out:{lacquer:1},hours:6},   /* raw vale-lacquer sap strained and stirred to refined lacquer (0.25 kg water/dross lost) */
  lacquerWork:{in:{timber:1.0,lacquer:.12},out:{lacquerware:1},hours:32}};   /* turned/joined timber core + multi-coat damp-cured lacquer (1.12 kg in -> 1.0 kg out; 0.12 kg turning shavings/offcuts) */   /* a kg of oil to 3 kWh (a generator's hours set by what it burns, in valley()) */
-T.mine={goldore:6400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' ore (about 210 kg of gold), the salvagers' scrap, Opal Valley's opal */
+/* weave's gold (the owner, 2026-12-07: settlements/xanadu/GOLD-PROPS-SCOPE.md answer 3: gold is an input to what uses gold
+   thread; the thread itself is a prop, not a good): the brocade's gold-shot weft is gilt-wrapped silk, a silk core wound
+   with a strip of gilt membrane, its gold about 0.8 % of the thread's weight; the gold thread is about a quarter of the
+   cloth's, so 2 g of gold a kg of brocade (real zari and membrane gold thread run 1 to 3 g a kg). The weavers' guilds buy it at
+   Erehwon's landing as it comes in from Qiblai (road.er-qb's cuts, below), before the goldsmiths' quarter takes the rest */
+T.mine={goldore:8400,copper:0,scrap:120000,opal:180};   /* a year's make: the gold mines' milled concentrate (about 280 kg of gold; 6,400 until the owner's 2026-12-07 call for more gold, so the brocade's gold leaves the goldsmiths theirs), the salvagers' scrap, Opal Valley's opal */
 T.fifth=.2;
 T.lodeYears=40;    /* X1: the March's copper band's ore in the ground, in years of its make */
 /* X2 (the owner, 2026-11-16: the gold and opal lodes collectively last over 200 years, a lode may dry up in 2-3 years): a field
@@ -419,7 +426,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   {id:'ks.boatyard',kind:'dockyard',name:'the boatyard and the barge quays',crew:60,out:[],rate:0},
   {id:'ks.serai',kind:'serai',name:'the caravanserai by the Strongbow road',crew:40,out:[],rate:0}]).start.coin=400;
  town('sxan7r1sln','Strongwall (the Master of Mines\' fort)',912,1640,250,'fort',[
-  {id:'sw.assay',kind:'assay-house',name:'the assay house (the ore smelted to bullion for the Mint at Gihon)',crew:20,batch:T.chain.assay}],{state:'kept'});
+  {id:'sw.assay',kind:'assay-house',name:'the assay house (the mills\' concentrate smelted to bullion for the Mint at Gihon)',crew:20,batch:T.chain.assay}],{state:'kept'});
  /* G1: Gihon (T.gihon; settlements/gihon/PLAN.md section 4): the town, in the Scarp, its grain its ring's and then Qiblai's (the
     seats' pass-on below); its dugouts, quays and serai. The forbidden city beside it, fed by the town: the garrison (the fort's
     diet, its powder and arms), the Mint striking the assessors' gold Fifth into qud, the assessors' hall and the treasury (stores) */
@@ -438,7 +445,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
     shore's beans into cakes for the Great Caravan, and the boat slip where the hub's launches and cargo boats are repaired */
  town('xan.pher','Phēr (the north shore\'s fair)',843,1489,6000,'lake',[{id:'ph.fishing',kind:'fishing',name:'the dugouts',crew:600,out:['fish'],rate:rate(6000*T.fishKgPerson*.6,600),site:T.fishery(6000*T.fishKgPerson*.6)},
   {id:'ph.cacao',kind:'cacao-house',name:'the cacao house (roasting and pressing the beans into cakes)',crew:40,batch:T.chain.cacaoPress},
-  {id:'ph.slip',kind:'boat-slip',name:'the boat slip (caulkers and sailmakers; the hulls are laid down at Bot-Yārd)',crew:60,out:[],rate:0}]);
+  {id:'ph.slip',kind:'boat-slip',name:'the boat slip (caulkers and sailmakers; the hulls are laid down at Sanles-Sī)',crew:60,out:[],rate:0}]);
  {const Lw=T.laitwal,id=Lw.id,fc=Math.round(Lw.people*.06),tc=Math.round(Lw.people*.08),fish=Lw.people*T.diet.lake.fish*365*Lw.fishK;
   town(id,Lw.name,Lw.px[0],Lw.px[1],Lw.people,'lake',[
    {id:'lw.potch',kind:'adit',name:'the Great Potch Line\'s adits (the wall\'s foot)',crew:Lw.adits,out:['opal'],rate:rate(Lw.make.opal,Lw.adits),site:T.field('opal-diggings',Lw.make.opal,T.fieldYears)},
@@ -486,7 +493,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   else works.push({id:pf+L.key+'.store',kind:'warehouse',name:'the landing',crew:10,out:[],rate:0});
   Object.keys(L.make).forEach(g=>{if(g==='brocade')return;const c=Math.round(crew*.5);works.push({id:pf+L.key+'.'+g,kind:g+'-works',name:L.name+'\'s '+g,crew:c,out:[g],rate:rate(L.make[g],c,g==='tea'?win('tea-flush'):g==='saffron'?win('saffron'):g==='silk'?win('silk'):g==='cacao'?win('cacao'):null),
    season:g==='tea'?'tea-flush':g==='saffron'?'saffron':g==='silk'?'silk':g==='cacao'?'cacao':undefined});sh[g]=g==='grain'?.5:.85;});
-  if(L.key==='weaver')works.unshift({id:'lk.weaver.looms',kind:'weavers',name:'Wībhar\'s looms',crew:300,batch:T.chain.weave});
+  if(L.key==='weaver')works.unshift({id:'lk.weaver.looms',kind:'weavers',name:'Thrāis-Wībh\'s looms',crew:300,batch:T.chain.weave});
   if(fishing)sh.fish=.55;
   if(L.key==='alph-head')sh.grain=.6;
   const id=pf+L.key;add({id,name:L.name,faction:'xanadu',parent:L.hub,people:L.people,x:p.x,z:p.z,eats:eats(dk),keepDays:15,
@@ -571,7 +578,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  ringOf(T.alph,null,'on the Alph',1.3);
  /* ---- THE INTERNAL ROADS (net51's xanadu class and Gemini's barge links; minutes at 25 km a day by road, 60 by barge) */
  const road=(id,a,b,km,mode,goods,o3)=>R.push(Object.assign({id,from:a,to:b,minutes:Math.round(km/(mode==='barge'?60:25)*1440),cap:mode==='barge'?60000:30000,carriers:o3&&o3.carriers!=null?o3.carriers:3,stagger:Math.round(km/25*1440/3),want:o3&&o3.want!=null?o3.want:30,goods},o3&&o3.expect?{expect:o3.expect}:{}));
- road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.4,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
+ road('road.er-qb','s57bkv9741','skm4jjo2vl',321,'road',{s57bkv9741:['salt','iron','tools','arms','wine','pearls','lacquerware'],skm4jjo2vl:['grain','cacao','goldwork','wheels','honey','dairy','timber','charcoal','tea','opium','saffron','silk','opal','gold']},{carriers:6,expect:{s57bkv9741:{gold:.6,timber:16},skm4jjo2vl:{lacquerware:9.5}}});   /* opal: in from Gihon by the Landing; G1: the gold too; timber for Erehwon's lacquerware cores; lacquerware relay buffer to Qiblai for gate.yuni & gate.iziz */
  road('road.er-th','s57bkv9741','s4zvgepuru',228,'barge',{s57bkv9741:['salt','tools','arms','charcoal'],s4zvgepuru:['grain','cacao','saffron','tea','opium','silk','lacquersap','iron','fruit','rarities']},{carriers:4,expect:{s4zvgepuru:{charcoal:330},s57bkv9741:{lacquersap:1.2}}});   /* rarities: the bore's, for the Great Caravan; lacquersap from p2 (Vale) */
  road('road.qb-th','skm4jjo2vl','s4zvgepuru',155,'barge',{skm4jjo2vl:['charcoal','grain','salt'],s4zvgepuru:['iron','tools']},{carriers:3,expect:{s4zvgepuru:{charcoal:330},skm4jjo2vl:{iron:40}}});
  road('road.qb-sw','skm4jjo2vl','sxan7r1sln',83,'road',{skm4jjo2vl:['grain','salt','tea','tools','dairy','arms','powder'],sxan7r1sln:['copper']},{carriers:3,expect:{skm4jjo2vl:{copper:20}}});   /* G1: the gold goes to Gihon now (road.sw-gh) */
@@ -808,7 +815,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   bump(TB,eatYr('town',T.dalab.mission[5]));
   camp(Dp,'expedition.dalab','dalab.supply','gathering','the Sultan\'s share of the Godshearth haul (the Dalab party\'s, a tenth)');}
  /* ---- X2: THE GOLDEN TEARS: their court in the Gold March sends an armed camp into Lizard country in the cool months to
-    work the unclaimed lodes it finds (a field of short veins, as the Sultan's mines), the ore home to the court and on to
+    work the unclaimed lodes it finds (a field of short veins, as the Sultan's mines), the washed concentrate home to the court and on to
     the Sultan's assay at the Gold March (whose bullion goes to Gihon, where the Fifth is taken); their factor at the capital
     escorts Dalab's Annual Great Caravan for a share of what it lands. G1: their head house is Gihon's (T.tears.houses[0]),
     buying its stores in the town; the camp's home is the court (T.tears.court) */
@@ -821,7 +828,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
   R.push({id:'tears.rift',from:C.id,to:home,minutes:Math.round(C.km/20*1440),cap:10000,carriers:3,stagger:Math.round(C.km/20*1440/3),want:90,share:{[C.id]:{goldore:.95}},goods:{[home]:['grain','salt','tea','tools','arms']},
    expect:{[C.id]:{arms:C.people*.0005}}});
   /* the house sells its ore to the Sultan's assay as it lands (a cut of all of it), and buys the camp's stores in the town */
-  R.find(r=>r.id==='tears.rift').cut=[{at:home,to:'sxan7r1sln',share:1,goods:['goldore'],why:'the house sells its ore to the Sultan\'s assay'}];
+  R.find(r=>r.id==='tears.rift').cut=[{at:home,to:'sxan7r1sln',share:1,goods:['goldore'],why:'the house sells its concentrate to the Sultan\'s assay'}];
   R.push({id:'tears.supply',from:'sxan7r1sln',to:home,minutes:60,cap:10000,carriers:1,want:45,keep:5,goods:{sxan7r1sln:['grain','salt','tea','tools','arms'],[home]:[]},
    expect:{[home]:{grain:eatYr('camp',C.people)/yr*1.5,salt:C.people*2/yr,tea:30/yr,tools:60/yr,arms:C.people*.0005}}});}
  /* ---- X2: THE BROTHERHOOD OF THE TWO HORNS (Ṭā'ifat Dalīl al-Qaranayn: the Xanadui guides of the Twins' two routes,
@@ -853,6 +860,11 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  S.forEach(c=>{const p=up[c.id];if(!p)return;if(!S.some(k=>up[k.id]===c.id))return;   /* only the seats that feed others */
   const Rd=R.find(r=>(r.from===p&&r.to===c.id)||(r.to===p&&r.from===c.id));if(!Rd)return;
   Rd.expect=Rd.expect||{};Rd.expect[c.id]=Object.assign({},Rd.expect[c.id]||{},subOf(c.id));});
+ /* the brocade's gold (2026-12-07): the weavers' guilds buy their share of the gold landed at Erehwon from Qiblai, into their
+    own looms' stores (a cut's place), so the goldsmiths' quarter, which would take every kilo, takes the rest: Wībhar's
+    across the lake, Erehwon's own in the town (a cut within the town books no trade) */
+ cutOn('road.er-qb',[{at:'s57bkv9741',to:'lk.weaver',place:'lk.weaver.looms',share:.1,goods:['gold'],why:'Wībhar\'s weavers\' gold for the brocade'},
+  {at:'s57bkv9741',to:'s57bkv9741',place:'er.weavers',share:.1,goods:['gold'],why:'Erehwon\'s weavers\' gold for the brocade'}]);
  /* the capital's market gathers the country's exports: the roads into it expect the gateways' take (a floor; the seats keep
     their own days first) */
  ['road.er-qb','road.er-th','lake.cross'].forEach(id=>{const Rd=R.find(r=>r.id===id),from=Rd.from==='s57bkv9741'?Rd.to:Rd.from,list=Rd.goods[from]||[],e={};
@@ -873,7 +885,7 @@ T.valley=function(P,o){o=o||{};const K=o.scale==null?50:o.scale,yr=365,win=w=>{c
  addGoods('lake.cross','s57bkv9741',['salt','iron','arms']);addGoods('road.pher-thalaba','xan.pher',['salt']);
  /* the iron and arms the gateways bring, inward to the smiths and the forts (a batch that waits on its input shows no want) */
  addExpect(R.find(r=>r.id==='road.ks-sb'),'sl758m2396',{iron:20,arms:.2});addExpect(R.find(r=>r.id==='road.qb-ks'),'skm4jjo2vl',{iron:20,arms:.2});
- /* the north shore's pots and mats come over from the south (Pāṭari, Lōṭas) by the capital: Phēr holds its towns' use */
+ /* the north shore's pots and mats come over from the south (Plēzhar-Dōm, Sinyuas-Rilz) by the capital: Phēr holds its towns' use */
  {const nPeople=S.filter(s=>s.parent==='xan.pher'&&/^lk\./.test(s.id)).reduce((n,s)=>n+s.people,0)+6000;
   addExpect(R.find(r=>r.id==='lake.cross'),'xan.pher',{pottery:nPeople*T.diet.lake.pottery,mats:nPeople*T.diet.lake.mats});}
  T._salt={all,south,north};

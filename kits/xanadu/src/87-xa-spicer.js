@@ -20,7 +20,7 @@ function xnXNStall(x,z,ry,lit){const P=(u,v)=>loc(x,z,u,v,ry),tim=xC(XSP.timberD
  for(const s of[-1,1]){const p=P(s*1.4,.7);vPst('vPost',p[0],0,p[1],.05,2.5,tim);}const aw=P(0,.6);vnAwning(aw[0],2.45,aw[1],ry,3.0,1.5,xC(xPick([0xa8382a,0x2f7a4a,0xe8a030,0x8a3aa8])));
  const c1=P(-1.4,.72),c2=P(1.4,.72);xnXNChillies([c1[0],2.35,c1[1]],[c2[0],2.35,c2[1]],7);
  const sk=P(-.6,1.3);vnSacks(sk[0],0,sk[1],3);const bk=P(1.0,1.3);vPst('vBarrel',bk[0],0,bk[1],.3,.4,xC(0xc8a068));kput('xConeP',[bk[0],.4,bk[1]],null,[.26,.3,.26],xC(xPick(XSPICES)));
- const f=P(rr(-.4,.4),-.45);kput('figB',[f[0],0,f[1]],qEuler(0,ry+Math.PI,0),1,xC(xPick([0xe8d9b8,0xc9442a,0x2f8f8a,0xf2c12e])));
+ rng();rng();
  if(lit){const l=P(0,.2);vBall('vBulb',l[0],2.3,l[1],.06);}}
 // a tiered spire on an octagonal bay: three tiled cones stepping in, gold finial
 function xnXNSpire(x,y,z,R,c){let yy=y,r=R;for(let k=0;k<3;k++){kput('xOctP',[x,yy,z],qEuler(0,Math.PI/8,0),[r+.3,.22,r+.3],xC(XSP.timberD));kput('xConeP',[x,yy+.22,z],null,[r,1.0,r],c);yy+=1.0;r*=.7;}
@@ -70,5 +70,5 @@ function buildXaGuildSpicer(G,o){reseed(32501+(o.v|0));const V=xV(o),lit=xLit();
   for(let k=0;k<3;k++)vnBarrel(MX-ML/2+1+k*1.1,0,MZ+MD/2+3,.34,.9,xC(0x8a6a48));vnSacks(MX+6,0,MZ+MD/2+3.2,5);vnCrate(MX+9.5,0,MZ+MD/2+2.6,1.0,.3);vnCrate(MX+9.5,.8,MZ+MD/2+2.6,.8,.6);
   for(let k=0;k<4;k++)xnXNSpiceCone(MX+2+k*.9,0,MZ+MD/2+4.2,.38,xC(XSPICES[k*2]));
   if(lit){vnLampPost(MX-ML/2-1.2,0,MZ+MD/2+2,3.4);vnLampPost(MX+ML/2+1.2,0,MZ+MD/2+2,3.4);}}
- if(lit)for(const s of[-1,1])vnLampPost(X0+s*7,0,D/2+8,3.6);vnFolk(X0,D/2+9,3,2);vnFolk(14,10,5,4);}
+ if(lit)for(const s of[-1,1])vnLampPost(X0+s*7,0,D/2+8,3.6);}
 XA.def({key:'xa_guild_spicer',name:"Spicers' Guild",family:'Guilds',tags:XTAG_GUILD,w:54,d:40,h:24,fw:24,fd:17,eye:[-2,40,-8,0],eyes:[['market',14,18,14,4],['porch',-6,24,-9,4]],build:buildXaGuildSpicer});

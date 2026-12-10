@@ -248,7 +248,7 @@ function buildHlRepHydroForge(G,o){reseed(21401+(o.v|0));
  hnSacks(-4.6,0,-D/2-1.5,5);
  hnWoodpile(-W/2-1.4,0,-2.8,Math.PI/2,3.6,1.5);
  hnTotemPole(-W/2-1.8,0,D/2+2.4,.2,3.4,0,true);
- vnFolk(1.4,D/2+3.2,2,1.6);
+ 
 }
 
 // ================================================================= 2. WATER-POWERED GANG SAWMILL (hl_rep_hydro_sawmill)
@@ -267,7 +267,7 @@ function buildHlRepHydroSawmill(G,o){reseed(21411+(o.v|0));
  hnSocle(0,0,0,W,S,D,0,rub,ash);
  /* Enclosed log sawyer's cabin at -x/-z quarter; open colonnaded sawing gallery along the carriage run */
  hnLogBox(-2.4,S,-4.2,4.8,H,6.6,0,log,.25);
- hnNal(-W/2,S+1.1,-4.2,-Math.PI/2,.8,1.05,'lit',trim,{shutters:true});
+ hnNal(-4.8,S+1.1,-4.2,-Math.PI/2,.8,1.05,'lit',trim,{shutters:true});   /* on the cabin's -x log wall (x=-2.4-4.8/2), not the socle edge */
  vnDoor(-2.4,S,-.9,0,1.05,2.05,'vWood',log,aged,false);
  for(const sx of[-W/2+.22,W/2-.22]){
   for(let z=-D/2+.4;z<=D/2-.3;z+=3.1){
@@ -336,7 +336,7 @@ function buildHlRepHydroSawmill(G,o){reseed(21411+(o.v|0));
  }
  for(let k=0;k<4;k++)kput('hLogX',[-6.2,(.32+(k>2?.52:0)),2.0+(k%3)*1.05],qEuler(0,0,0),[4.6,.3,.3],log);
  hnWoodpile(-6.2,0,-3.5,Math.PI/2,3.4,1.4);
- vnFolk(-.8,D/2+3.6,2,1.5);
+ 
 }
 
 // ================================================================= 3. WATER-POWERED ORE STAMP MILL (hl_rep_hydro_stampmill)
@@ -428,7 +428,7 @@ function buildHlRepHydroStampmill(G,o){reseed(21421+(o.v|0));
  for(let k=0;k<7;k++)kput('hHYOre',[-5.5+(k%4)*.48,.78+Math.floor(k/4)*.26,D/2+2.5+((k%2)-.5)*.45],qEuler(k*.3,k*1.1,0),[.34,.25,.3]);
  hnBarrel(4.4,0,D/2+2.2,.38,.92);hnBarrel(5.2,0,D/2+2.5,.38,.92);
  hnCrate(4.6,0,D/2+3.5,.85,.25);
- vnFolk(-2.4,D/2+3.4,2,1.6);
+ 
 }
 
 // ================================================================= 4. CANTONAL WATER GRISTMILL (hl_rep_hydro_gristmill)
@@ -507,7 +507,7 @@ function buildHlRepHydroGristmill(G,o){reseed(21431+(o.v|0));
  hnDryingRack(-4.8,0,D/2+2.9,0,3.8);
  hnSacks(2.8,0,D/2+2.1,6);
  hnBarrel(4.1,0,D/2+2.4,.36,.88);
- vnFolk(-1.8,D/2+3.3,2,1.4);
+ 
 }
 
 // ================================================================= 5. STREAM DIVERSION WEIR (hl_hydro_weir)
@@ -694,7 +694,7 @@ function buildHlHydroSluiceGate(G,o){reseed(21461+(o.v|0));
   vB('hHYWater',0,.24,CL/4,GW,.42,CL/2,0);
   vB('hHYFoam',0,.66,.55,GW-.2,.08,1.3,0);
  }
- vnFolk(GW/2+.95,WH+.2,1,1.8);
+ 
 }
 
 // ================================================================= DEFINITIONS (branch: republican, family: Hydropower)

@@ -2,7 +2,7 @@
  "format": "krator-xanadu-town-table",
  "version": 1,
  "from": "openworld/xanadu-sphere/tools/bake_town_table.py",
- "scale_model": "5.1e48",
+ "scale_model": "5.1e53",
  "frame": {
   "origin_px": [
    960.0,
@@ -65,7 +65,7 @@
    ],
    "x": -76000.0,
    "z": 110000.0,
-   "seat_m": -1868.39,
+   "seat_m": -1869.67,
    "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 9000.0,
    "drop_r": 16000,
@@ -85,12 +85,12 @@
    "name": "Theodiga",
    "kind": "arcology",
    "pin_px": [
-    908.0,
-    1535.0
+    927.046,
+    1538.812
    ],
-   "x": -104000.0,
-   "z": -10000.0,
-   "seat_m": -601.65,
+   "x": -65908.0,
+   "z": -2376.0,
+   "seat_m": 1658.64,
    "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 9000.0,
    "drop_r": 16000,
@@ -103,7 +103,7 @@
    "parts": [],
    "polity_node": "theodiga_city",
    "in_sultanate": true,
-   "note": "the Vale seat (D5); no Godot scene yet"
+   "note": "the Vale seat (D5); the modern town on the east bench above the dam (edit 53, the owner's A+), mounted by xa_dam.gd"
   },
   {
    "id": "sgihon00001",
@@ -509,7 +509,7 @@
   },
   {
    "id": "xl.alph-head",
-   "name": "Ālph-Hēd",
+   "name": "Sēkrid-Rībhar",
    "kind": "lake-town",
    "pin_px": [
     876.0,
@@ -537,7 +537,7 @@
   },
   {
    "id": "xl.hot-bath",
-   "name": "Hot-Bāth",
+   "name": "Māiti-Phāuntan",
    "kind": "lake-town",
    "pin_px": [
     876.0,
@@ -565,7 +565,7 @@
   },
   {
    "id": "xl.tea-terraces",
-   "name": "Tī-Teras",
+   "name": "Sani-Grīnari",
    "kind": "lake-town",
    "pin_px": [
     872.0,
@@ -593,7 +593,7 @@
   },
   {
    "id": "xl.pottery",
-   "name": "Pātari",
+   "name": "Plēzhar-Dōm",
    "kind": "lake-town",
    "pin_px": [
     880.98,
@@ -621,7 +621,7 @@
   },
   {
    "id": "xl.saffron",
-   "name": "Saphran",
+   "name": "Insens-Bēring",
    "kind": "lake-town",
    "pin_px": [
     857.0,
@@ -649,7 +649,7 @@
   },
   {
    "id": "xl.weaver",
-   "name": "Wībhar",
+   "name": "Thrāis-Wībh",
    "kind": "lake-town",
    "pin_px": [
     851.8,
@@ -677,7 +677,7 @@
   },
   {
    "id": "xl.boatyard",
-   "name": "Bot-Yārd",
+   "name": "Sanles-Sī",
    "kind": "lake-town",
    "pin_px": [
     846.0,
@@ -705,7 +705,7 @@
   },
   {
    "id": "xl.garden",
-   "name": "Gārdan",
+   "name": "Gārdans-Brāit",
    "kind": "lake-town",
    "pin_px": [
     836.0,
@@ -733,7 +733,7 @@
   },
   {
    "id": "xl.quarry",
-   "name": "Qorī",
+   "name": "Dānsing-Rāk",
    "kind": "lake-town",
    "pin_px": [
     832.0,
@@ -761,7 +761,7 @@
   },
   {
    "id": "xl.orchard",
-   "name": "Ōrchard",
+   "name": "Sīdarn-Kabhar",
    "kind": "lake-town",
    "pin_px": [
     827.0,
@@ -789,7 +789,7 @@
   },
   {
    "id": "xl.lotus",
-   "name": "Lōtas",
+   "name": "Sinyuas-Rilz",
    "kind": "lake-town",
    "pin_px": [
     822.46,
@@ -817,7 +817,7 @@
   },
   {
    "id": "xl.fish-market",
-   "name": "Phish-Mārkit",
+   "name": "Mingal-Mējar",
    "kind": "lake-town",
    "pin_px": [
     816.3,
@@ -845,7 +845,7 @@
   },
   {
    "id": "xl.stack",
-   "name": "Sitāq",
+   "name": "Chāph-Phlēl",
    "kind": "lake-town",
    "pin_px": [
     813.5,
@@ -873,7 +873,7 @@
   },
   {
    "id": "xl.hive",
-   "name": "Hāibh",
+   "name": "Hani-Dyū",
    "kind": "lake-town",
    "pin_px": [
     812.84,
@@ -901,7 +901,7 @@
   },
   {
    "id": "xl.mulberry",
-   "name": "Malbari",
+   "name": "Phlōting-Hēr",
    "kind": "lake-town",
    "pin_px": [
     825.0,
@@ -929,7 +929,7 @@
   },
   {
    "id": "xl.net",
-   "name": "Nēt",
+   "name": "Wēning-Mūn",
    "kind": "lake-town",
    "pin_px": [
     828.2,
@@ -957,7 +957,7 @@
   },
   {
    "id": "xl.cocoa",
-   "name": "Qōqō",
+   "name": "Milk-Pāradāis",
    "kind": "lake-town",
    "pin_px": [
     829.9,
@@ -985,7 +985,7 @@
   },
   {
    "id": "xl.mouth",
-   "name": "Māuth",
+   "name": "Romāntik-Kāzam",
    "kind": "lake-town",
    "pin_px": [
     852.0,
@@ -1013,7 +1013,7 @@
   },
   {
    "id": "soldthalaba1",
-   "name": "Ōld-Thalaba",
+   "name": "Ansestral-Bhōis",
    "kind": "lake-town",
    "pin_px": [
     860.0,
@@ -1041,7 +1041,7 @@
   },
   {
    "id": "xl.dyer",
-   "name": "Dāiyar",
+   "name": "Dalsimar",
    "kind": "lake-town",
    "pin_px": [
     870.0,

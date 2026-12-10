@@ -173,6 +173,13 @@
   const BS=FGMOD.BOXES['fg-hut'],BC=FGMOD.BOXES['fg-longhouse'],BW=FGMOD.BOXES['fg-headhouse'];
   const BH=typeof FG_WC_BB!=='undefined'?FG_WC_BB:FGMOD.BOXES['fg-wc-block'];
   const BE=FGMOD.BOXES['fg-mod-pueblo-ell'],BQ=FGMOD.BOXES['fg-mod-pueblo-court'];
+  if(typeof TG!=='undefined'&&TG.fg&&TG.fg.BOX){
+   TG.fg.BOX['fg-mod-small']={w:BS.w,d:BS.d,h:BS.h};
+   TG.fg.BOX['fg-mod-common']={w:BC.w,d:BC.d,h:BC.h};
+   TG.fg.BOX['fg-mod-welloff']={w:BW.w,d:BW.d,h:BW.h};
+   TG.fg.BOX['fg-mod-hero']={w:BH.w,d:BH.d,h:BH.h};
+   TG.fg.BOX['fg-mod-pueblo-ell']={w:BE.w,d:BE.d,h:BE.h};
+   TG.fg.BOX['fg-mod-pueblo-court']={w:BQ.w,d:BQ.d,h:BQ.h};}
   defBuilding({key:'fg-mod-small',name:'Modular Fellgang house (small)',seed:9171,cut:true,w:BS.w,d:BS.d,h:BS.h,budget:FGMOD.CAP.small,
    tags:{types:['dwelling-single'],wealth:'poor',style:'drystone',role:'dwelling'},
    build(o){buildMod('small','fg-mod-small','fg-hut',9171,o);}});

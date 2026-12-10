@@ -91,7 +91,7 @@ func _physics_process(_dt: float) -> bool:
 		ok("Catch-Bowl Gateway links directly to res://catch_bowl.tscn", str(jump_cb.get("scene", "")) == "res://catch_bowl.tscn" and FileAccess.file_exists("res://catch_bowl.tscn"))
 
 		var cur: Dictionary = KratorGalleryNav.CURATED
-		var keys := ["native:xanadu-rift", "native:strongbow", "native:qiblai", "native:lightwall", "native:gihon", "native:xanadu-march-post"]
+		var keys := ["native:xanadu-rift", "native:strongbow", "native:qiblai", "native:lightwall", "native:gihon", "native:xanadu-march-post", "native:koldlod"]
 		var all_ok := true
 		for k: String in keys:
 			if not cur.has(k) or not FileAccess.file_exists(str((cur[k] as Dictionary).get("scene", ""))):

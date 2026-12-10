@@ -62,7 +62,7 @@ PLACES = [
      "the capital; its station bake godot/data/erehwon-vale/ is its own ground (D10)"),
     ("skm4jjo2vl", "city", "res://qiblai.tscn", "", "qiblai", "xan.qiblai", "qiblai_prismarchy", "", "the Prismarchy's seat"),
     ("s4zvgepuru", "arcology", "", "", "kits/ancients theodiga-today", "xan.theodiga", "theodiga_city", "",
-     "the Vale seat (D5); no Godot scene yet"),
+     "the Vale seat (D5); the modern town on the east bench above the dam (edit 53, the owner's A+), mounted by xa_dam.gd"),
     ("sgihon00001", "city", "res://gihon.tscn", "", "xanadu", "xan.gihon", "gihon", "", "the Mint (D7)"),
     ("sfgtxw10kr", "arcology", "res://strongbow.tscn", "", "strongbow", "xan.strongbow", "strongbow",
      "oidong-valley/cataract/ground.json", "7,000, a city under the Sultan (D4); seats on Oidong's cataract station"),
@@ -90,7 +90,8 @@ PLACES = [
 
 # the pins this table refuses: the stale copies D8's check listed (a record at one of them is a bug)
 STALE = {"s57bkv9741": [(841, 1517), (805, 1516)], "sgretail0001": [(852, 1492), (845, 1504), (846.075, 1508.493)],
-         "smarchw0001": [(818, 1554)], "sttkxo9ndy": [(1035, 1535)]}
+         "smarchw0001": [(818, 1554)], "sttkxo9ndy": [(1035, 1535)],
+         "s4zvgepuru": [(908, 1535)]}   # Theodiga's pin before edit 53: drawn under Lake Theodiga
 
 
 # a SETT_MOVED entry that disagrees with defSetts, known and sent to the map-edit session (the default pin is the one D8 checked)
@@ -224,7 +225,7 @@ def build():
             "lake town, %d people, province %s" % (int(t["people"]), t["prov"]),
             {"people": int(t["people"]), "prov": t["prov"], "tune_key": t["key"]})
     return {"format": "krator-xanadu-town-table", "version": 1, "from": "openworld/xanadu-sphere/tools/bake_town_table.py",
-            "scale_model": "5.1e48", "frame": {"origin_px": list(ORIGIN_PX), "m_per_px": M_PER_PX,
+            "scale_model": "5.1e53", "frame": {"origin_px": list(ORIGIN_PX), "m_per_px": M_PER_PX,
             "note": "metres east (x) and south (z) of px 960,1540, the sphere's frame (godot/data/xanadu-sphere/meta.json); Godot -Z is north"},
             "lake_level_m": LAKE_M, "mount_r_by_kind": MOUNT_R, "known": KNOWN_MOVES, "count": len(rows), "towns": rows}, (E, whas, wlev, sett)
 

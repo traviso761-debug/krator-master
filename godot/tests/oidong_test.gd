@@ -357,6 +357,11 @@ func _check_hamlets() -> void:
 					afloat_bad += 1
 			elif bool(L.get("shore", false)):
 				pass
+			elif KratorHamletRooms.has_room(str(L["key"])):
+				# a house with a room: its floor over the highest ground under the room, its footing no deeper than a fall allows
+				var S: Dictionary = KratorHamletRooms.seat(L, Callable(scene, "height_at"))
+				if float(L["y"]) < float(S["y"]) - 0.01 or float(L["y"]) - float(L.get("foot", gy)) > 3.2 or in_water or float(g.call("wet_at", float(L["x"]), float(L["z"]))) > 0.9:
+					bad += 1
 			elif float(L["y"]) > gy + 0.01 or float(L["y"]) < gy - 2.7 or in_water or float(g.call("wet_at", float(L["x"]), float(L["z"]))) > 0.9:
 				bad += 1
 		layouts[sig] = true
@@ -451,8 +456,101 @@ func _check_hamlets() -> void:
 		ok("longsong: the Order's buildings carry saffron trim (%d trim batches on %d kinds of building: %s)" % [int(node.get_meta("order_trim", 0)), saffron_protos.size(), ", ".join(saffron_protos.keys())],
 			int(node.get_meta("order_trim", 0)) >= 4 and saffron_protos.size() >= 3 and not_saffron == 0, "%d not saffron" % not_saffron)
 		ok("longsong: no house or works carries the Order's trim", stray == 0, "%d" % stray)
+		_check_rooms(hs, node)
 	else:
 		ok("longsong: no kit packs in this checkout (godot/data/kits/qiblai.glb, xanadu.glb): the hamlets are planned, not drawn", drawn == 0)
+
+
+## THE HOUSES' ROOMS (krator/hamlet_rooms.gd, core/hamlet/rooms): every house with a room is furnished, lit and walled;
+## THE FLOOR: no ground comes up through a room's floor (the old seat, on the lowest ground, would bury some: the negative);
+## THE WALK, on the physics a walker meets: every baked route from the street door stands on the room's floor (no piece
+## under it, no gap), runs clear at knee height (no wall, no piece, no door leaf across it), and the door is reached from
+## the ground outside up its flight; a ray through a side wall is stopped (the negative)
+func _check_rooms(hs: Array, node: Node3D) -> void:
+	var rl: Array = []
+	for P_v: Variant in hs:
+		for L_v: Variant in ((P_v as Dictionary)["lots"] as Array):
+			if KratorHamletRooms.has_room(str((L_v as Dictionary)["key"])):
+				rl.append(L_v)
+	var rn: Node3D = node.get_meta("rooms") if node.has_meta("rooms") else null
+	ok("longsong: every house with a room is furnished, lit and walled (%d rooms: %s pieces, %s colliders, %s lamps, %s doors open, %s steps and footings)" % [rl.size(),
+		str(rn.get_meta("pieces", 0)) if rn else "-", str(rn.get_meta("colliders", 0)) if rn else "-", str(rn.get_meta("lights", 0)) if rn else "-",
+		str(rn.get_meta("doors_open", 0)) if rn else "-", str(rn.get_meta("steps", 0)) if rn else "-"],
+		rn != null and rl.size() >= 40 and int(rn.get_meta("rooms", 0)) == rl.size() and int(rn.get_meta("pieces", 0)) >= rl.size() * 3
+		and (rn.get_meta("missing", ["?"]) as Array).is_empty() and int(rn.get_meta("lights", 0)) == rl.size() and int(rn.get_meta("doors_open", 0)) >= rl.size() / 2,
+		("missing " + str(rn.get_meta("missing", []))) if rn else "no Rooms node")
+	# THE FLOOR, on a half-metre grid over every room's box
+	var buried := 0
+	var old_buried := 0
+	for L_v: Variant in rl:
+		var L: Dictionary = L_v
+		var R := KratorHamletRooms.room_of(str(L["key"]))
+		var b: Array = R["box"]
+		var xf := KratorHamletRooms.xf_of(L)
+		var fy := float(L["y"]) + float(R["floor"])
+		var old := float(L.get("foot", float(L["y"]))) - 0.05 + float(R["floor"])
+		var top := -INF
+		for j in range(int(ceil((float(b[3]) - float(b[1])) / 0.5)) + 1):
+			for i in range(int(ceil((float(b[2]) - float(b[0])) / 0.5)) + 1):
+				var p := xf * Vector3(minf(float(b[0]) + 0.5 * i, float(b[2])), 0.0, minf(float(b[1]) + 0.5 * j, float(b[3])))
+				top = maxf(top, float(scene.call("height_at", p.x, p.z)))
+		buried += 1 if top > fy + 0.005 else 0
+		old_buried += 1 if top > old + 0.05 else 0
+	ok("longsong: THE FLOOR: no ground comes up through a room's floor (%d rooms; seated on their lowest ground as before, %d would be buried)" % [rl.size(), old_buried],
+		buried == 0 and old_buried >= 5, "%d buried" % buried)
+	# THE WALK, by rays on the physics
+	var space := scene.get_world_3d().direct_space_state
+	var ray := func(a: Vector3, b2: Vector3) -> Dictionary:
+		return space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b2))
+	var routes: Array = KratorHamletRooms.routes(rl)
+	var off_floor: Array = []
+	var blocked: Array = []
+	var pts := 0
+	for rt_v: Variant in routes:
+		var rt: Dictionary = rt_v
+		var P: PackedVector3Array = rt["pts"]
+		for i in range(P.size()):
+			pts += 1
+			var h: Dictionary = ray.call(P[i] + Vector3(0, 1.2, 0), P[i] - Vector3(0, 0.4, 0))
+			if h.is_empty() or absf((h["position"] as Vector3).y - P[i].y) > 0.05:
+				off_floor.append("%s %s>%s #%d (%s)" % [rt["lot"], str(rt.get("key", "")), rt["to"], i, "nothing" if h.is_empty() else "%s at %+.2f" % [str((h["collider"] as Node).name) if h["collider"] is Node else "?", (h["position"] as Vector3).y - P[i].y]])
+				break
+			if i > 0:
+				var k: Dictionary = ray.call(P[i - 1] + Vector3(0, 0.35, 0), P[i] + Vector3(0, 0.35, 0))
+				if not k.is_empty():
+					blocked.append("%s>%s #%d (%s)" % [rt["lot"], rt["to"], i, str((k["collider"] as Node).name) if k["collider"] is Node else "?"])
+					break
+	ok("longsong: THE WALK: %d routes (%d points) stand on their room's floor" % [routes.size(), pts], routes.size() >= rl.size() * 2 and off_floor.is_empty(),
+		", ".join(off_floor.slice(0, 5)))
+	ok("longsong: THE WALK: every route runs clear at knee height (no wall, no piece across it)", blocked.is_empty(), ", ".join(blocked.slice(0, 5)))
+	# the door from outside: from the ground 1.5 m out of the kit's door up its flight to the room's door, and a side wall
+	var shut: Array = []
+	var walls_hit := 0
+	for L_v: Variant in rl:
+		var L: Dictionary = L_v
+		var R := KratorHamletRooms.room_of(str(L["key"]))
+		if bool(R.get("open", false)):
+			continue
+		var D: Dictionary = R["door"]
+		var o: Array = D["out"]
+		var n: Vector2 = {"+z": Vector2(0, 1), "-z": Vector2(0, -1), "+x": Vector2(1, 0), "-x": Vector2(-1, 0)}[str(D["side"])]
+		var xf := KratorHamletRooms.xf_of(L)
+		var fy := float(R["floor"])
+		var inside := xf * Vector3(float(D["x"]) - n.x * 0.6, fy + 0.35, float(D["z"]) - n.y * 0.6)
+		var outside := xf * Vector3(float(o[0]) + n.x * 1.5, fy + 0.35, float(o[1]) + n.y * 1.5)
+		var k2: Dictionary = ray.call(outside, inside)
+		if not k2.is_empty():
+			shut.append("%s %s (%s)" % [str(L["id"]), str(L["key"]), str((k2["collider"] as Node).name) if k2["collider"] is Node else "?"])
+		# the negative: the same ray turned to cross the side wall a quarter turn round
+		var b: Array = R["box"]
+		var c := Vector2((float(b[0]) + float(b[2])) * 0.5, (float(b[1]) + float(b[3])) * 0.5)
+		var sw := Vector2(n.y, -n.x)
+		var far := c + sw * (absf(sw.x) * (float(b[2]) - float(b[0])) + absf(sw.y) * (float(b[3]) - float(b[1])) + 2.0)
+		if not (ray.call(xf * Vector3(c.x, fy + 0.35, c.y), xf * Vector3(far.x, fy + 0.35, far.y)) as Dictionary).is_empty():
+			walls_hit += 1
+	var closed := rl.size() - rl.filter(func(L): return bool(KratorHamletRooms.room_of(str(L["key"])).get("open", false))).size()
+	ok("longsong: THE WALK: every walled room's door is reached from the ground outside (%d doors)" % closed, shut.is_empty(), ", ".join(shut.slice(0, 5)))
+	ok("longsong: a walk through a room's side wall is stopped (%d of %d)" % [walls_hit, closed], walls_hit == closed)
 
 
 ## THE OIDONG VILLAGE KIT (oidong/kit/ov_kit.gd): every piece whole (no face wound against its normal, its foot in the

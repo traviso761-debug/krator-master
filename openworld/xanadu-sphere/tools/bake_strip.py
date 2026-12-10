@@ -85,7 +85,8 @@ def wide_h(xs, zs):
         W = json.load(open(os.path.join(XG.OUT, 'wide.json'), encoding='utf-8'))
         nx, nz = W['h']['n']
         q = np.fromfile(os.path.join(XG.OUT, 'wide_h.u16'), '<u2').reshape(nz, nx)
-        _WIDE.update(g=q.astype(np.float64) / 65535.0 * (XG.H_HI - XG.H_LO) + XG.H_LO, box=W['box'], cell=W['h']['cell'])
+        lo, hi = W.get('h_range', [XG.H_LO, XG.H_HI])     # the layer's own range (its top was XG.H_HI until 2026-12-06)
+        _WIDE.update(g=q.astype(np.float64) / 65535.0 * (hi - lo) + lo, box=W['box'], cell=W['h']['cell'], hi=float(hi))
     b, c = _WIDE['box'], _WIDE['cell']
     return ndimage.map_coordinates(_WIDE['g'], [(np.asarray(zs) - b[1]) / c, (np.asarray(xs) - b[0]) / c], order=1, mode='nearest')
 
@@ -392,7 +393,8 @@ def far_land(M, k, ver, lens):
     # the patch's own ground (the X1 tiles, the wide layer) so the two meet at the patch's edge without a wall; the scale
     # model's base only where the wide layer stands at its ceiling (the massifs over XG.H_HI)
     real = real_h(x, z)
-    top = real >= XG.H_HI - 1.0
+    wide_h(np.zeros(1), np.zeros(1))
+    top = real >= _WIDE['hi'] - 1.0
     if top.any():
         real[top] = np.maximum(real[top], model_base(x[top], z[top]))
     real = real.reshape(S.shape)

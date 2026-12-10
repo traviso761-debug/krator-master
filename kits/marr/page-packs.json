@@ -1,5 +1,51 @@
 {
  "pages": {
+  "kits/marr/dist/marr-halls.html": {
+   "packs": {
+    "iziz": [
+     "cloth",
+     "plaster",
+     "stone",
+     "verdigris",
+     "wood",
+     "woodV"
+    ],
+    "marr": [
+     "maAzulejo",
+     "maCantera",
+     "maTile"
+    ]
+   },
+   "record": {
+    "at": "2026-12-07",
+    "carried": {
+     "iziz": 67,
+     "marr": 5
+    },
+    "command": "build.py",
+    "compile": "compiled (no biome core: the scene the harness finds)",
+    "drawn": {
+     "iziz": [
+      "cloth",
+      "plaster",
+      "stone",
+      "verdigris",
+      "wood",
+      "woodV"
+     ],
+     "marr": [
+      "maAzulejo",
+      "maCantera",
+      "maTile"
+     ]
+    },
+    "errors": [],
+    "mode": "drawn",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D19) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "title": "Porta Marr — the Order\\",
+    "views": 10
+   }
+  },
   "kits/marr/dist/marr-kit.html": {
    "packs": {
     "iziz": [

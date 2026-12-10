@@ -59,7 +59,8 @@
 
     P.lz_foundry = {
       require: [
-        { need: 'casting moulds or bench', types: ['workstation'], n: 2 }
+        { need: 'casting moulds or bench', types: ['workstation'], n: 2 },
+        { need: "armourer's lamellae drying rack", types: ['rack'], roles: ['lamellae_rack'], n: 1 }
       ],
       optional: [
         { types: ['rack', 'weapon'], max: 2 },
@@ -73,6 +74,8 @@
     P.lz_butchery = {
       require: [
         { need: 'bench', types: ['workstation'], n: 1 },
+        { need: 'hide-stretching frame', types: ['workstation'], roles: ['hide_frame'], n: 1 },
+        { need: 'bone sorting bin', types: ['storage'], roles: ['bone_bin'], n: 1 },
         { need: 'bins', types: ['storage', 'vessel', 'stack'], n: 2 }
       ],
       optional: [
@@ -167,6 +170,45 @@
     };
   }
 
+  /* The Rift war's rooms (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 2.4, 2026-12-07): the medicine hut, round its basking slab
+     for the wounded and its lacquer shelf, and the plunder store, round the shelves of Vale steel they keep and never mend */
+  if (!IX.PROGRAMS.lz_medicine) {
+    const P = IX.PROGRAMS, A = IX.KIND_ALIAS, W = IX.KIND_WEIGHT;
+    A.lz_medicine = ['clinic', 'hospice', 'study'];
+    A.lz_plunder = ['store', 'warehouse', 'armoury'];
+    A.lz_barracks = A.lz_garrison.slice();
+    W.lz_medicine = 1.6; W.lz_plunder = 1.5; W.lz_barracks = W.lz_garrison;
+    /* the walled barracks and armouries: lz_garrison plus the caste shield wall (2.9 m: the round tents keep lz_garrison) */
+    P.lz_barracks = {
+      require: P.lz_garrison.require.slice(0, 2).concat([{ need: 'caste shield wall', types: ['weapon'], roles: ['shield_wall'], n: 1 }], P.lz_garrison.require.slice(2)),
+      optional: P.lz_garrison.optional.slice(),
+      extra: P.lz_garrison.extra
+    };
+    P.lz_medicine = {
+      require: [
+        { need: 'basking slab for the wounded', types: ['bed'], roles: ['medicine_slab'], n: 1 }
+      ],
+      optional: [
+        { types: ['workstation', 'storage', 'shelf'], max: 2 },
+        { types: IX.SEAT_TYPES, max: 1 },
+        { types: ['lamp'], max: 1 },
+        IX.SURFACE_GROUP
+      ],
+      extra: 5
+    };
+    P.lz_plunder = {
+      require: [
+        { need: 'plunder shelves', types: ['shelf'], roles: ['plunder_shelf'], n: 2 },
+        { need: 'stores', types: ['storage', 'stack', 'vessel'], n: 1 }
+      ],
+      optional: [
+        { types: ['storage', 'stack', 'vessel'], max: 3 },
+        { types: ['rack', 'weapon'], max: 2 }
+      ],
+      extra: 4.5
+    };
+  }
+
   function domeRoom(id, kind, cx, cz, rInner, y, h, doorA, doorW, o) {
     const sx = Math.sin(doorA || 0), cz0 = Math.cos(doorA || 0);
     return Object.assign({
@@ -217,7 +259,7 @@
   });
   add({
     key: 'lz-lodge', name: "Warriors' lodge", wealth: MID, types: ['dwelling-multi', 'military'], units: 1, lot: [14, 20],
-    rooms: [hallRoom('tusk_vault', 'lz_garrison', 8.4, 13.8, 0, 0, 0.2, 5.0,
+    rooms: [hallRoom('tusk_vault', 'lz_barracks', 8.4, 13.8, 0, 0, 0.2, 5.0,
       [{ at: [-2.35, 6.9], w: 1.5, swing: 'none' }, { at: [1.45, 6.9], w: 2.2, swing: 'none' }])],
     note: 'seven-pair tusk vault turned along z with dual Line-warrior (2.8 m) and Bulwark (4.4 m) portals'
   });
@@ -266,17 +308,17 @@
   });
   add({
     key: 'lz-medicine', name: 'Medicine hut', wealth: MID, types: ['civic'], lot: [9, 8],
-    rooms: [hallRoom('medicine', 'study', 4.9, 3.7, 0, 0, 0.12, 2.8, [{ at: [-0.6, 1.85], w: 0.9, swing: 'none' }])],
+    rooms: [hallRoom('medicine', 'lz_medicine', 4.9, 3.7, 0, 0, 0.12, 2.8, [{ at: [-0.6, 1.85], w: 0.9, swing: 'none' }])],
     note: 'small five-ribbed cane carapace hut hung with spore gourds and herb bundles'
   });
   add({
     key: 'lz-warehouse', name: 'Warehouse', wealth: MID, types: ['industry', 'infrastructure'], lot: [17, 13],
-    rooms: [hallRoom('warehouse', 'store', 11.5, 7.5, 0, 0, 0.3, 4.6, [{ at: [0, 3.75], w: 2.2, swing: 'none' }])],
+    rooms: [hallRoom('warehouse', 'lz_plunder', 11.5, 7.5, 0, 0, 0.3, 4.6, [{ at: [0, 3.75], w: 2.2, swing: 'none' }])],
     note: 'brick-on-basalt plunder storehouse where unused Vale salvage sits along a squared spiral'
   });
   add({
     key: 'lz-barracks', name: 'Barracks', wealth: MID, types: ['military', 'dwelling-multi'], units: 1, lot: [21, 14],
-    rooms: [hallRoom('barracks', 'lz_garrison', 14.8, 8.0, 0, 0, 0.2, 5.0, [{ at: [0, 4.0], w: 2.2, swing: 'none' }])],
+    rooms: [hallRoom('barracks', 'lz_barracks', 14.8, 8.0, 0, 0, 0.2, 5.0, [{ at: [0, 4.0], w: 2.2, swing: 'none' }])],
     note: 'eleven-ribbed polygonal basalt barracks housing six graduated caste armour suits and bronze ge/ji racks'
   });
   skip('lz-muster', 'Mustering ground', 'open packed-earth squared-spiral rank grid with no signal gear', ['military', 'civic'], [24, 38]);
@@ -403,7 +445,7 @@
   });
   add({
     key: 'lk-lodge', name: "Stone warriors' lodge", wealth: COURT, types: ['dwelling-multi', 'military'], units: 1, lot: [15, 21],
-    rooms: [hallRoom('stone_vault', 'lz_garrison', 9.0, 14.6, 0, 0, 0.35, 5.4,
+    rooms: [hallRoom('stone_vault', 'lz_barracks', 9.0, 14.6, 0, 0, 0.35, 5.4,
       [{ at: [-2.45, 7.3], w: 1.5, swing: 'none' }, { at: [1.55, 7.3], w: 2.2, swing: 'none' }])],
     note: 'Basilisk tusk-vault garrison lodge with dual caste-4 and caste-6 portals'
   });
@@ -476,7 +518,7 @@
   });
   add({
     key: 'lk-bastion', name: 'Twin-towered warrior bastion', wealth: COURT, types: ['dwelling-multi', 'military'], units: 1, lot: [18, 16],
-    rooms: [hallRoom('armoury_hall', 'lz_garrison', 13.0, 9.8, 0, 0, 0.38, 5.4,
+    rooms: [hallRoom('armoury_hall', 'lz_barracks', 13.0, 9.8, 0, 0, 0.38, 5.4,
       [{ at: [-2.4, 4.9], w: 2.2, swing: 'none' }, { at: [2.8, 4.9], w: 1.5, swing: 'none' }])],
     note: 'urban garrison lodge flanked by 1.25x-stepped asymmetric bastion towers'
   });

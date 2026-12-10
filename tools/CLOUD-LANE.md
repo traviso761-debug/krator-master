@@ -117,3 +117,18 @@ harness is exactly as it was: two local lanes.
 About $0.99 an hour while the instance runs, busy or idle. Stop it when the queue is empty:
 `vastai stop instance 60132164` (the disk, the repo copy and the LFS store are kept; `destroy` loses them). After a
 start, `harness.py cloud status` checks it; the SSH port can change, then `cloud on` again with the new one.
+
+**When vast.ai misbehaves** (the coordinator, 2026-12-07):
+- A stopped machine's restart is queued when its GPUs are rented to someone else, and may never start.
+- A new rental can sit "loading" with "Secrets fetch failed (HTTP 404)": a host fault. Stop it after about 15 minutes and rent
+  another.
+- `create instance` can return `success: false` with a contract number: check `show instance` before renting again.
+- Stopped machines bill their storage, which can run the credit down to $0, and that blocks every start.
+
+**What runs where, and reading a failure** (the arcologies and Xanadu modular sessions, 2026-12-08):
+- The cloud lanes take `verify.py` only, through `auto`; probes and as-built runs stay on `arc`. With the machine off, `auto` is
+  local only.
+- A cloud verify can fail on the git push, not the page: when vast22 dropped, Drum's verify died in `cloud_lane.push`
+  ("Connection ... closed by remote host", exit 1). Read the traceback before treating an exit 1 as a page failure, and rerun on
+  `arc` or `rtx`.
+- Verifies stalled on the vast lanes; the rerun on `rtx` passed.

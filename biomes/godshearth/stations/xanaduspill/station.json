@@ -1,0 +1,30 @@
+{
+ "name": "Station 4, the Spillway Breach Gorge (xanaduspill): incised tibasalt & obsidian outlet gorge, stepped emerald mineral cataract pools, roiling acid mud-cauldrons, sulfide chimneys, and gorge-ledge climax hearths above the drop to Xanadu",
+ "site": [
+  845,
+  1422
+ ],
+ "base": "field",
+ "tex": [
+  "st.cushion"
+ ],
+ "core": {
+  "39-core-lean.js": "core/biome/39-core-lean.js",
+  "47-core-therm.js": "core/terrain/47-core-therm.js"
+ },
+ "kin": {
+  "hearths": [
+   [
+    "src/50-biome-hearths-species.js",
+    "src/55-biome-hearths-place.js"
+   ],
+   "HEARTH",
+   []
+  ]
+ },
+ "fx": [
+  "89-atmos-fx-smokegroups.js",
+  "89-atmos-fx-snowcover.js",
+  "89-atmos-fx-katabatic.js"
+ ]
+}

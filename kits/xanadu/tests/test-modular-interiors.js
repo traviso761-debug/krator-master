@@ -8,12 +8,14 @@
      - every planned room is reached (the planner's own route check);
      - it is a residence by its planned rooms: a cottage, or a living room or kitchen with a bedroom;
      - a shop front opens into a shop; a balcony door is to:'balcony' on an upper storey, its deck before the door at the floor;
+     - a trade's back door (B.0.0, on a house big enough to keep its stair clear of it) opens from a ground room, and a workshop in the programme is planned (MC2);
      - M4: a roof stair hut is a planned level reached by the planner's own stair or ladder (the record keeps the first spot the
        planner fits: XMOD.setFit, as the page sets it), its door on its own outline facing the deck; with no spot that fits it
        stands shut, unplanned (counted, and held under 10% of the huts).
    The furnished residence audit (a bed, a food and an item container per unit) needs the master catalog: the sets sheet's
    verify.py --sets runs it in a browser. Negatives, each a fault and its fix: a door 2 m off its outline, a house with no
-   bedroom, two houses sharing one key.
+   bedroom, two houses sharing one key. The town's options (every context frame, the small lot, a district's mix: N/10 seeds each;
+   every trade at each wealth: N/40) run the same checks.
      node kits/xanadu/tests/test-modular-interiors.js [N] */
 'use strict';
 const path = require('path'), cp = require('child_process');
@@ -71,14 +73,18 @@ function doorsIntoRooms(inst) {
   });
 }
 
-const keys = new Set();
-for (const wealth of ['poor', 'middle', 'rich']) {
+/* every key names one interior: two houses that share a key must share their item (the same record under two towns' options) */
+const keys = new Map();
+/* a run: N seeds of one wealth under one set of the town's options (none: the default houses; PLAN-MODULAR-CITIES.md MC1-MC2) */
+function run(wealth, opt, N) {
+  const lab = wealth + (opt ? ' ' + JSON.stringify(opt) : ''), yards = [];
+  let nyard = 0;
   const errs = [], warn = [], unr = [], off = [], noRoom = [], notRes = [], shops = [], balc = [], dup = [], huts = [];
   let rooms = 0, dropped = 0, nshop = 0, nbal = 0, nhut = 0, shut = 0;
   for (let i = 0; i < N; i++) {
-    const H = X.house({ wealth, seed: 1000003 * i + 17, id: wealth + '-' + i }), it = H.interior;
+    const H = X.house(Object.assign({ wealth, seed: 1000003 * i + 17, id: wealth + '-' + i }, opt)), it = H.interior;
     if (!it) { errs.push(i + ': no interior'); continue; }
-    if (keys.has(it.key)) dup.push(it.key); keys.add(it.key);
+    const js = JSON.stringify(it); if (keys.has(it.key) && keys.get(it.key) !== js) dup.push(it.key); keys.set(it.key, js);
     let P;
     try { P = plan(it); } catch (e) { errs.push(i + ' (' + H.frame.kind + '): ' + e.message); continue; }
     rooms += P.inst.rooms.length; dropped += P.dropped.length;
@@ -91,6 +97,11 @@ for (const wealth of ['poor', 'middle', 'rich']) {
       const R0 = P.inst.rooms.filter(R => (R.doors || []).some(d => d.to === 'street'));
       if (!R0.some(R => R.kind === 'shop')) shops.push(i + ': ' + R0.map(R => R.kind).join(',')); }
     for (const b of it.balconies) { nbal++; if (b.to !== 'balcony' || !(b.level >= 1) || !(b.deck && b.deck[2] < b.at[1] && b.deck[3] > b.at[1] && b.at[0] > b.deck[0] && b.at[0] < b.deck[1])) balc.push(i + ' ' + b.slot); }
+    if (H.frame.trade) { nyard++; const T0 = X.TRADES[H.frame.trade];
+      const yd = it.bodies[0].doors.find(d => /\.yard$/.test(d.id || ''));
+      if (H.slots['B.0.0'] && !yd) yards.push(i + ': a back door slot and no yard door in the plan');
+      if (yd && !P.inst.rooms.some(R => (R.doors || []).some(d => d.to === 'street' && Math.hypot(d.at[0] - yd.at[0], d.at[1] - yd.at[1]) < (it.bodies[0].wall || .5) + .2))) yards.push(i + ': no room opens onto the yard');
+      if (T0.work && [].concat(...it.bodies[0].program).indexOf('workshop') >= 0 && P.kinds.indexOf('workshop') < 0) yards.push(i + ' (' + H.frame.trade + '): no workshop: ' + P.kinds.join(',')); }
     if (it.roofStair) { nhut++; const h = it.hut;
       if (!h) huts.push(i + ': no hut'); else if (h.closed) shut++;
       else { const top = P.inst.rooms.filter(R => Math.abs(R.y - h.y) < .01), on = offOutline({ poly: [[h.cx - h.w / 2, h.cz - h.d / 2], [h.cx + h.w / 2, h.cz + h.d / 2]] }, { at: h.door });
@@ -98,19 +109,27 @@ for (const wealth of ['poor', 'middle', 'rich']) {
         if (on > .01) huts.push(i + ' (' + h.spot + '): the hut door ' + on.toFixed(2) + ' m off its outline');
         if (!it.roofDeck || Math.abs(it.roofDeck.y - h.y) > 1e-6) huts.push(i + ': no roof deck at the hut floor'); } }
   }
-  T.ok(wealth + ': every house carries an interior that plans without an error (' + N + ' seeds)', errs.length === 0, errs.slice(0, 3).join(' || '));
-  T.ok(wealth + ': every interior key is unique (<def>@<seed>)', dup.length === 0, dup.slice(0, 3).join(', '));
-  T.ok(wealth + ': no planner warning (every stair fits)', warn.length === 0, warn.slice(0, 3).join(' || ') + (warn.length > 3 ? ' ... ' + warn.length : ''));
-  T.ok(wealth + ': every street door on its body\'s outline', off.length === 0, off.slice(0, 5).join(', '));
-  T.ok(wealth + ': every street door opens into a ground-storey room', noRoom.length === 0, noRoom.slice(0, 5).join(', ') + (noRoom.length > 5 ? ' ... ' + noRoom.length : ''));
-  T.ok(wealth + ': every room reached', unr.length === 0, unr.slice(0, 3).join(' || ') + (unr.length > 3 ? ' ... ' + unr.length : ''));
-  T.ok(wealth + ': every house a residence by its planned rooms', notRes.length === 0, notRes.slice(0, 4).join(' || ') + (notRes.length > 4 ? ' ... ' + notRes.length : ''));
-  if (nshop) T.ok(wealth + ': a shop front opens into a shop (' + nshop + ' houses)', shops.length === 0, shops.slice(0, 4).join(' || '));
-  if (nbal) T.ok(wealth + ': every balcony door to:\'balcony\' on an upper storey, its deck before it (' + nbal + ')', balc.length === 0, balc.slice(0, 4).join(', '));
-  if (nhut) { T.ok(wealth + ': every roof stair hut planned as a level reached by its stair, its door on its outline (' + nhut + ' huts, ' + shut + ' shut)', huts.length === 0, huts.slice(0, 4).join(' || '));
-    T.ok(wealth + ': under 10% of the huts stand shut (no spot the planner fits)', shut <= nhut * .1, shut + ' of ' + nhut); }
-  console.log('  ' + wealth + ': ' + rooms + ' rooms planned (' + (rooms / N).toFixed(1) + ' a house), ' + dropped + ' dropped by the planner');
+  T.ok(lab + ': every house carries an interior that plans without an error (' + N + ' seeds)', errs.length === 0, errs.slice(0, 3).join(' || '));
+  T.ok(lab + ': every interior key names one interior (<def>@<seed>[~options])', dup.length === 0, dup.slice(0, 3).join(', '));
+  T.ok(lab + ': no planner warning (every stair fits)', warn.length === 0, warn.slice(0, 3).join(' || ') + (warn.length > 3 ? ' ... ' + warn.length : ''));
+  T.ok(lab + ': every street door on its body\'s outline', off.length === 0, off.slice(0, 5).join(', '));
+  T.ok(lab + ': every street door opens into a ground-storey room', noRoom.length === 0, noRoom.slice(0, 5).join(', ') + (noRoom.length > 5 ? ' ... ' + noRoom.length : ''));
+  T.ok(lab + ': every room reached', unr.length === 0, unr.slice(0, 3).join(' || ') + (unr.length > 3 ? ' ... ' + unr.length : ''));
+  T.ok(lab + ': every house a residence by its planned rooms', notRes.length === 0, notRes.slice(0, 4).join(' || ') + (notRes.length > 4 ? ' ... ' + notRes.length : ''));
+  if (nshop) T.ok(lab + ': a shop front opens into a shop (' + nshop + ' houses)', shops.length === 0, shops.slice(0, 4).join(' || '));
+  if (nbal) T.ok(lab + ': every balcony door to:\'balcony\' on an upper storey, its deck before it (' + nbal + ')', balc.length === 0, balc.slice(0, 4).join(', '));
+  if (nhut) { T.ok(lab + ': every roof stair hut planned as a level reached by its stair, its door on its outline (' + nhut + ' huts, ' + shut + ' shut)', huts.length === 0, huts.slice(0, 4).join(' || '));
+    T.ok(lab + ': under 10% of the huts stand shut (no spot the planner fits)', shut <= nhut * .1, shut + ' of ' + nhut); }
+  if (nyard) T.ok(lab + ': its yard door opens from a room, a workshop in the programme is planned (' + nyard + ')', yards.length === 0, yards.slice(0, 4).join(' || '));
+  console.log('  ' + lab + ': ' + rooms + ' rooms planned (' + (rooms / N).toFixed(1) + ' a house), ' + dropped + ' dropped by the planner');
 }
+for (const wealth of ['poor', 'middle', 'rich']) run(wealth, null, N);
+const NO = Math.max(40, Math.round(N / 10));
+for (const [w, opt] of [['poor', { frame: 'hut' }], ['poor', { frame: 'rowend' }], ['poor', { frame: 'ghat' }], ['middle', { frame: 'terrace' }],
+  ['middle', { frame: 'rowend' }], ['middle', { frame: 'arcade' }], ['middle', { frame: 'ghat' }], ['rich', { frame: 'terrace' }],
+  ['poor', { small: true }], ['middle', { mix: { frame: { terrace: 2, arcade: 1 }, part: { badgir: 5 } } }]]) run(w, opt, NO);
+for (const w of ['poor', 'middle', 'rich']) for (const t of Object.keys(X.TRADES)) run(w, { trade: t }, Math.max(20, Math.round(N / 40)));
+run('poor', { small: true, trade: 'farmer' }, NO);
 
 /* negatives: a fault and its fix */
 const H0 = X.house({ wealth: 'middle', seed: 17, id: 'neg' }), it0 = H0.interior;

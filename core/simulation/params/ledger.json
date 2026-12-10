@@ -3,6 +3,18 @@
  "about": "[G data] The tuning ledger (HANDOFF-SESSION-ARCHITECTURE.md 2c): every place a build differs from the shared table, with its reason. kind: input (the difference is an input the place has: its body, its ground, its water), proxy (a constant standing in for an input not yet modelled: to be derived), culture (a people's way, priced in the same units), exception (a real difference that is none of those, the master's call). owner: who settles it (master, or the sub-session: needs, economy, combat, hazards). status: accepted, review (found in the 2026-12-03 inventory, not yet ruled), refused (the build comes back to the table). A bare multiplier with no input behind it is never accepted.",
  "entries": [
   {
+   "id": "travel-pace-1to20",
+   "scope": {"kind": "system", "ref": "the Xanadu sphere's travel pace on 1:20 ground (xs01, world_map.K 20)"},
+   "param": "travel.compress.far, clock.day_real_min, growth.use.per_s, growth.training.per_s, growth.dojo.base",
+   "value": "far 20 (was 30); a game day 60 real minutes at 1x (was 48); the growth rates per world second x 48/60",
+   "kind": "input",
+   "status": "accepted",
+   "owner": "master",
+   "reason": "Accepted 2026-12-09: the owner drew the sphere at 1:20 instead of 1:30, so a 55 km gap is 14.0 real min at 1x whatever the sim does (the drawn ground and the one pace fix it: 11.2 the top runner, 18.7 the slowest, 7.0 at 2x). Of the four options put through the Master Build Session (a 72-minute day, a 60-minute day, the 48-minute day with a waterskin draught on the road, a lighter run labour) the owner chose \"60-minute day\": a gap is 5.6 game h, the slowest runner's needs at most 80 (drink), walking 13.0 game h, an 8 km trudge 8.2. One clock for every scene (godot-four-days) moves with it; growth's rates per world second move by 48/60 so the peak stays 90 game days (growth-pace). Slowing needs on the road alone and a pace band by road were refused: the meters would leave the one clock, and the ground's scale is xs01's. Encounter odds a gap do not move (0.077 on the trunk). No HTML page reads params.json: the isle demo, Voth's stocks proof and test-sim do not move",
+   "source": "the owner, 2026-12-09, through the Master Build Session; the options with their figures in the side-session notes travel-pace-1to20-options.md (KPARAMS.gap)",
+   "by": "travel-pace session (no Sim master running; the owner ruled)",
+   "date": "2026-12-09"
+  },  {
    "id": "bk-warmth-flat",
    "scope": {
     "kind": "settlement",

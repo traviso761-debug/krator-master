@@ -5,7 +5,8 @@
 const HIGH_ON={glacier:1,upperbed:1}[SKEY]&&typeof OIDONG!=='undefined'&&!!OIDONG.buildHigh;
 const GRASS={glacier:.4,upperbed:.6,middlebed:.55,lowerbed:.45,riftmouth:.5}[SKEY];
 const DRY=(x,z)=>{const w=waterH(x,z);return w<-1e8||terrainH(x,z)>w+.3?1:0;};
-const KEEP=(x,z)=>{if(!DRY(x,z))return 0;for(const r of DIGS){const d=Math.hypot(x-r.x,z-r.z);if(d<(r.kind==='placer'?r.r+3:r.kind==='adit'?9:r.kind==='sluice'?r.len*.6+2:8))return 0;
+const KEEP=(x,z)=>{if(!DRY(x,z))return 0;if(GL&&x>GL.snout-82&&Math.abs(z-GCEN(GL.snout))<G.W(GL.snout)*.92)return 0;
+ for(const r of DIGS){const d=Math.hypot(x-r.x,z-r.z);if(d<(r.kind==='placer'?r.r+3:r.kind==='adit'?9:r.kind==='sluice'?r.len*.6+2:8))return 0;
   const s=r.spoil;if(s&&Math.hypot(x-s.x,z-s.z)<Math.max(s.len,s.w)*.55)return 0;}
  for(const s of SITE.sites||[])if(Math.hypot(x-s.x,z-s.z)<s.r)return 0;return 1;};
 /* the lakes' pads only on the lakes (not the steps' small pools, not the streams) */

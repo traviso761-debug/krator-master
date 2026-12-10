@@ -276,9 +276,22 @@ function zjModDraw(H){
    }
   }
 
-  /* Roof terrace slab, stepped merlons, crowning dome & alecap-purple felt awning */
-  box(C.wallMk,0,RY,0,M.w-.10,.25,M.d-.10,C.wallCol);
-  const top=RY+.25;
+  /* Roof terrace slab with open stairwell cutout + 2F-to-roof-terrace interior stair */
+  const top=RY+.25,y2=F.plinth+M.levels[0];
+  const stW=1.02,stRun=3.10,stX=hw-.45-stW*.5-.02,stZ0=hd-.45-stRun,stZ1=hd-.45;
+  const hx0=stX-stW*.5-.04,hx1=stX+stW*.5+.04,hz0=stZ0-.04,hz1=stZ1+.04;
+  const rx0=-(M.w-.10)*.5,rx1=(M.w-.10)*.5,rz0=-(M.d-.10)*.5,rz1=(M.d-.10)*.5;
+  if(hx0>rx0+.05)box(C.wallMk,(rx0+hx0)*.5,RY,0,hx0-rx0,.25,rz1-rz0,C.wallCol);
+  if(rx1>hx1+.05)box(C.wallMk,(hx1+rx1)*.5,RY,0,rx1-hx1,.25,rz1-rz0,C.wallCol);
+  if(hz0>rz0+.05)box(C.wallMk,(hx0+hx1)*.5,RY,(rz0+hz0)*.5,hx1-hx0,.25,hz0-rz0,C.wallCol);
+  if(rz1>hz1+.05)box(C.wallMk,(hx0+hx1)*.5,RY,(hz1+rz1)*.5,hx1-hx0,.25,rz1-hz1,C.wallCol);
+  const stN=14,stTr=stRun/stN,stRs=(top-y2)/stN;
+  for(let i=0;i<stN;i++){
+   box(C.wallMk,stX,y2+i*stRs,stZ0+(i+.5)*stTr,stW,stRs+.04,stTr+.02,C.darkCol);
+  }
+  /* Low stone stairwell coaming parapet on the roof terrace (open at top +z exit) */
+  box(C.trimMk,hx0-.07,top,(hz0+hz1)*.5,.14,.72,hz1-hz0+.14,C.trimCol);
+  box(C.trimMk,(hx0+hx1)*.5,top,hz0-.07,hx1-hx0+.28,.72,.14,C.trimCol);
   zjModMerlonParapet(M.w,M.d,top,H);
   zjModLanternDome(0,top,F.crown.cz,F.crown,H);
 

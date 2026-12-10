@@ -41,6 +41,11 @@ const R = ROOM({
   id: 'voth_tavern_01.room.0',    // optional; default building + '.room.' + n
   seed: 1234,                     // optional; default a hash of id
   level: 0,                       // optional; the storey (planBuilding sets it)
+  vault: { rise, span, axis: [ax, az], c: [x, z] },   // optional: a pointed barrel springing rise under the
+                                  //   top, span wide across the line through c along axis; or { cornice, band }:
+                                  //   a cornice hanging cornice under the top within band of every wall.
+                                  //   IX.ceilAt(room, x, z) is the ceiling over a point; no standing piece's top
+                                  //   passes it over its footprint, and a hung piece hangs from its lowest there
   fixtures: [{ id, kind: 'stair', x, z, ry, w, d, h?, clearance: { front: 0.9 }, reach: true }]
                                   // optional: what the building already put in the room (a stair's
                                   //   flight, the well a stair rises through): furniture keeps off it
@@ -129,7 +134,7 @@ const plan = furnishRoom(R, catalog, {
   nbr: 8,               // 8 (default, no corner cutting) | 4; { cell: 0.2, nbr: 4 } is the old grid
   cutCorners: false,    // true: a diagonal may squeeze past a corner
   passes: 3,            // orders tried when a required piece finds no fit (that piece first)
-  backtrack: 48         // then at most this many limited-discrepancy runs; 0 = greedy only
+  backtrack: 48         // then at most this many limited-discrepancy runs, and as many piece-search runs; 0 = greedy only
 });
 IX.buildRoom(plan, catalog, R);          // build every placement through catalog.build(); plan.objects
 const json = IX.exportPlan(plan);        // plain JSON for a game export
@@ -157,7 +162,7 @@ const audit = IX.audit(R, plan, catalog); // { ok, fails[], pieces, usable, reac
   fallbacks: [{ need, wanted, used, key }],          // every required piece from another culture
   missing: [{ need, types, reason: 'none-in-catalog' | 'no-fit', scope, item }],
   optional, placed, lights, tries, passes,
-  backtrack: { skips: { itemIndex: n } | null, tried? } }   // only when greedy left a no-fit
+  backtrack: { skips: { itemIndex: n } | null, refuse?: { item, keys }, tried? } }   // only when greedy left a no-fit
 ```
 
 The order is SPEC's: filter (setting `indoor|both`, `rooms` contains the kind, fits under the
@@ -173,7 +178,13 @@ with that requirement first (up to `passes` orders). If one still finds none, th
 **backtracks** by limited-discrepancy search over the required pieces placed before it: a
 discrepancy tells piece i to refuse the first slot(s) greedy gave it, and anything within 0.6 m
 of them, so it lands elsewhere and leaves room. Vectors are tried fewest discrepancies first,
-earliest piece first (1–2 skips a piece, 3 in all), at most `backtrack` runs; every run reseeds
+earliest piece first (1–2 skips a piece, 3 in all), at most `backtrack` runs. Slots never change
+which piece an item took, so if the room is still short a **piece search** follows (at most `backtrack`
+runs more): each required item before the one that failed, latest first, refuses the piece it took,
+then the one it took instead, each refusal tried with the same discrepancy vectors, until the room
+is whole or that item's pool is spent (`backtrack.refuse` names the keys refused: a bedroll row that
+fills a small tent's back wall gives way to a single bed). Only a room still short reaches either
+search, so a room that furnishes whole is unchanged by both. Every run reseeds
 from the room, so the result is deterministic. `plan.stats = { ms, runs }` is the time it took
 (not exported: it is not deterministic). Optional groups may filter by anchor instead of type:
 `{ anchor: 'surface', max: 2 }` (`IX.SURFACE_GROUP`) ends most programmes, so the catalog's
@@ -280,6 +291,21 @@ level, ref }], edges[{ a, b, kind: door|room|stair|ladder, len }] }` (Yuni's nav
 `report{ dropped, warnings, unreached }`. `IX.exportBuilding(B)` is it as plain JSON;
 `IX.auditBuilding(B, plansByRoomId?)` checks it (README "verify"). Furnish its rooms as any other.
 
+**A builder that draws walls cuts every planned door** (tools/asbuilt/FIX-PLANS.md plan 3, K1 and K6; 2026-12-07). The plan's
+doors (`B.doors`, a set item's `bodies[].doors`, an explicit room's `doors`) are only records: a page whose own builder draws
+the walls round them (a kit's mass block, a merged shell, a citadel's partitions) must cut an opening at each one and stand a
+core/door leaf in it, as the plan drawer does for its own walls. The as-built reviews found 208 inner doors in Erewhon's
+citadel, about 120 in the Qiblai monasteries and about 1,800 in Drum's and Torus's vernacular planned but never cut. So such
+a builder **counts** them: `(globalThis.KDOORCUT = globalThis.KDOORCUT || {})[<builder>] = {planned, cut, uncut, first:
+[{key, room, door, at, why}]}` (12 at most in `first`), one `planned++` for each planned door it handles and either `cut++`
+or `uncut++`. The verify harness's universal assert `doors-cut` (tools/harness.py) fails a page with an uncut door, unless
+`tools/asbuilt/doors_expected.json` records the page's count as an expected failure (a count that may only fall). Done so
+far: `kits/iziz-vernacular` 69e6 (`vauto`: the hollow bodies' planned doors), `kits/post-apoc` 91f (`post-apoc`: the
+street doors the interiors plan in the kit's whole shell; Drum's and Torus's merge). The records themselves are checked
+without a page by `tests/test-asbuilt-records.js` (a door on its room's outline and leading to a room or out, every room
+reached, a planned building's floor claimed by its rooms) and the furnishing by `tests/test-furnish-floor.js` (pieces per
+room against `tools/asbuilt/furnish_targets.json`); both run in `tools/test_all.py`.
+
 ## 8. The life layer
 
 ```js
@@ -359,6 +385,15 @@ requires a chest and `kitchen` a food container. `IX.KIND_ALIAS[kind]` lists the
 catalog pieces a new kind also takes (a `cottage` furnishes from pieces listing `hall`, `bedroom`
 or `kitchen`). Building programmes added: `cottage house smithy stable`.
 
+**Own pieces first (`own: true`).** Own and alias pieces are normally one pool, so a kind with
+generic aliases gets generic pieces as often as its own. A program that sets `own: true` (the ten
+gold kinds: `mine_tally_house mine_searching_house mine_bunkhouse mill_floor assay_furnace_hall
+assay_weighing_hall strongroom mint_workshop goldbeaters_shop tears_gold_room`) tries every
+`require` slot on the pieces whose `rooms` list the kind itself, through the whole culture chain,
+before the alias-only pieces; its optional pieces fill in two passes, own pieces first (each at most
+`IX.OWN_REPEAT` times, 2) and alias pieces only in the budget left. A kind without the flag draws
+exactly as before (the same pieces from the same random stream).
+
 **Roles.** A `require` entry may carry `roles: [...]`: only catalog pieces whose `role` is listed
 fill it. `IX.FOOD_ROLES` (`store larder pantry sacks pots crates bin barrel basket cold`) and
 `IX.ITEM_ROLES` (`chest cabinet trunk locker coffer strongbox wardrobe footlocker`) are the food and
@@ -377,3 +412,77 @@ the walls as 0.3 m blocks gapped at their door openings, each stair as a strip, 
 only if a walker can climb it once the walls are in; bodies it cannot serve are listed in `elevated`). `instantiate(..., { walk: KWALK })` does it in the call.
 `opts.doorBlocks` fills every door opening with blocks (a SHUT door) and hands them to `opts.onBlock(recs, { door, wall, building, room, kind })`;
 `KWALK.setBlock(recs, false)` opens that doorway, `true` shuts it. Tested over every set item by `kits/interiors/tests/test-walk.js`.
+
+## Pitfalls (sweep 2026-12-07)
+
+**Before changing anything here, run `python tools/reach.py <file>`.** `src/30-programs.js` and `sets/post-apoc.js` each reach
+99 builds (546 pages). A fix that fits in the kit that needs it (its own floor geometry, its own programme) belongs there.
+
+**The planner's door and stair rules** (section 7; an afternoon of failing stairs on Xanadu's modular houses):
+- an outside door must be `to: 'street'` to cut the wall (`to: 'yard'` is never planned);
+- a stair is not placed within 1.6 m of a street door at k = 0;
+- a stair runs along a wall both storeys' inner polygons share, so a stepped (terrace) house steps in depth only, and every
+  level's plan polygon takes the top storey's width;
+- a ground-storey door left out of `doors` is not a street door to the planner, which may run a stair across it (the
+  Flashing Eye's `g.mule` stair).
+
+**A doorway fixture at a planned door seals it**: the audit fails, the furnisher retries the whole type, and a tool that
+records pieces reads another attempt's (494 "piece outside its room" on the Flashing Eye). A door record a wall takes must
+replace the fixture (759e55116 on `claude/monastery-asbuilt-fixes-8f96c0`).
+
+**Fixtures are the drawn footprint plus the walker's margin**: fixture = drawn footprint + (walker radius − placer agent). A
+column's 0.7 m fixture under an 0.84 m drawn plinth let Godot's walker (capsule 0.30 m against the agent's 0.25 m) step onto
+the plinth and catch on the shaft (Longsong's Hall of Pillars; the fix makes it 1.04 m). Check bay columns, stairs and basins
+in every big room.
+
+**Programmes that need culture pieces**: `bath` requires a bathtub, toilet and washbasin, which only the ancient, voth and
+fleet-born catalog files have, so a Xanadu or Qiblai bath stays empty. A kit can swap its own programme in for a kind:
+set `IX.PROGRAMS[kind]` around `furnishRoom` / `buildRoom` / `audit` and restore it in a `finally` (the audit's determinism
+check furnishes again, so it runs inside the swap; `qnWithCaps` in `kits/qiblai/src/89q5f-qb-furnish.js`, on the monastery
+branch).
+
+**Instance ids against type ids**: `IX.sets.instantiate` prefixes room ids with the instance (`iziz.<key>.<n>.`) while a
+plan's stair records keep the type's (`local.<type>.`). A tool matching plan ids across instances (`IX.life.nav({stairs})`
+takes the same ids) must match a stair's room by the id's end.
+
+**Life nav needs stairs**: `kits/ancients-interiors`' plates end a bar in a `core` room but record no stair between storeys,
+and the cores of successive storeys do not stand over each other, so the upper storeys are cut off (kits/ancients
+`KNOWN_ISSUES.md`).
+
+**Records follow the builder's outline**: rooms typed as rectangles beside a builder that draws polygons leave space no room
+claims (the Pleasure Dome's hall and bath court). Check the records against the builder's own footprints, not the bounding
+box.
+
+**Interiors behind a query switch**: the Highlands (`?interiors=1`), Drum, Torus and Erewhon draw rooms only when asked. A
+tool that opens the page without the switch reads 0 rooms.
+
+**What a tool can hook**: core/furnish's `interior()` goes through `IX.sets.furnish` (`50-core-furnish.js`), so wrapping
+`furnishRoom`, `planBuilding`, `sets.furnish` and `sets.instantiate` before the page runs sees every KFURN-furnished set
+(Dalab, Highlands) with no page change. `AI.furnishPlan` (kits/ancients-interiors) does not call `furnishRoom`: read its
+pieces from the page's core/tags registry (class `furniture`, `tags.room`, `at`).
+
+**`core_test.js` needs `dist/interiors-core.js`**, which a fresh worktree lacks (LFS or unbuilt): build kits/interiors
+first, or run the test on a concatenated copy.
+
+## Pitfalls (sweep 2026-12-08: the vassal palaces, Longsong, Xanadu modular)
+
+**Check a set in node before the GPU**: `kit_bundle.bundle([...])` + `IX.sets.instantiate` +
+`IX.furnishRoom(R, {list: () => [], get: () => null}, {})` reports the door, walk and reach findings with no catalog. A set's
+records change only the furnisher and the as-built tool when the builders (74t, 74m) read `plan` alone. Then verify every page
+the change rebuilds: `dist/interiors-sets.html` (its verify asserts all 52 sets' furnishers; it is the one that catches a
+set-record fault) and `interiors-walk.html`, not `interiors.html` alone.
+
+**A stairwell fixture over a whole stair room**: no door has a walkable cell (`src/45-placer.js`, "door has no walkable cell
+inside it"; the reach audit's "cut off from door 0"). Stop the well 0.9 m short of each side a door is on and give a landing none
+(e900af828: `sets/talia.js:464`, `marr.js:539`, `pylon.js:244`). Grep other sets for `kind: 'stairwell'` with `w: b[1] - b[0]`.
+
+**A wide opening recorded as a door**: a door with no `swing` swings `'in'` (`src/40-grid.js:42`), and its clearance is a quarter
+disc of radius w, so a 13.6 m opening between a hall's well and its aisles covered the room and the required seat and table went
+no-fit. Give arches `swing: 'none'` (e900af828, `sets/talia.js:450`, `marr.js`). A warning for `swing: 'in'` with w > 2.5 m is
+worth adding.
+
+**A double-height record under gallery records** reads "overlap" in the as-built tool: split the tall record into a well and aisles.
+
+**Rooms probes on single-faced walls** (`tools/kit_rooms.py`, 62a32460d): a room is open if at most one ray has an odd hit count
+OR at most one ray's first hit is a back face; parity alone read single-faced plaster rooms as solid. Any parity probe over
+single-sided meshes can make the same mistake.

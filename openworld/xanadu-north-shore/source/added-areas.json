@@ -21,7 +21,7 @@
   ]
  },
  {
-  "name": "site Ōld-Thalaba (soldthalaba1)",
+  "name": "site Ansestral-Bhōis (soldthalaba1)",
   "map_px": [
    [
     857.0,
@@ -42,7 +42,7 @@
   ]
  },
  {
-  "name": "site Māuth (sxanmouth01)",
+  "name": "site Romāntik-Kāzam (sxanmouth01)",
   "map_px": [
    [
     849.0,
@@ -63,7 +63,7 @@
   ]
  },
  {
-  "name": "site Dāiyar (sxandyer01)",
+  "name": "site Dalsimar (sxandyer01)",
   "map_px": [
    [
     867.0,
@@ -126,7 +126,7 @@
   ]
  },
  {
-  "name": "site Qōqō (sxanlkcocoa01)",
+  "name": "site Milk-Pāradāis (sxanlkcocoa01)",
   "map_px": [
    [
     826.9,
@@ -147,7 +147,7 @@
   ]
  },
  {
-  "name": "site Nēt (sxanlknet01)",
+  "name": "site Wēning-Mūn (sxanlknet01)",
   "map_px": [
    [
     825.2,
@@ -168,7 +168,7 @@
   ]
  },
  {
-  "name": "site Malbari (sxanlkmulberry01)",
+  "name": "site Phlōting-Hēr (sxanlkmulberry01)",
   "map_px": [
    [
     822.0,
@@ -189,7 +189,7 @@
   ]
  },
  {
-  "name": "site Hāibh (sxanlkhive01)",
+  "name": "site Hani-Dyū (sxanlkhive01)",
   "map_px": [
    [
     809.84,
@@ -210,7 +210,7 @@
   ]
  },
  {
-  "name": "site The Qol bridge (Malbari) (sxanqolbridge01)",
+  "name": "site The Qol bridge (Phlōting-Hēr) (sxanqolbridge01)",
   "map_px": [
    [
     821.57,
@@ -294,7 +294,7 @@
   ]
  },
  {
-  "name": "corridor Phēr - Māuth",
+  "name": "corridor Phēr - Romāntik-Kāzam",
   "map_px": [
    [
     841.7858926720534,
@@ -315,7 +315,7 @@
   ]
  },
  {
-  "name": "corridor Māuth - Ōld-Thalaba",
+  "name": "corridor Romāntik-Kāzam - Ansestral-Bhōis",
   "map_px": [
    [
     851.3936609374092,
@@ -336,7 +336,7 @@
   ]
  },
  {
-  "name": "corridor Ōld-Thalaba - Dāiyar",
+  "name": "corridor Ansestral-Bhōis - Dalsimar",
   "map_px": [
    [
     859.0715233091147,
@@ -357,7 +357,7 @@
   ]
  },
  {
-  "name": "corridor Phēr - Qōqō",
+  "name": "corridor Phēr - Milk-Pāradāis",
   "map_px": [
    [
     843.1409965962329,
@@ -378,7 +378,7 @@
   ]
  },
  {
-  "name": "corridor Qōqō - Nēt",
+  "name": "corridor Milk-Pāradāis - Wēning-Mūn",
   "map_px": [
    [
     830.4179261047614,
@@ -399,7 +399,7 @@
   ]
  },
  {
-  "name": "corridor Nēt - Malbari",
+  "name": "corridor Wēning-Mūn - Phlōting-Hēr",
   "map_px": [
    [
     828.1219131190558,
@@ -420,7 +420,7 @@
   ]
  },
  {
-  "name": "corridor Malbari - Hāibh",
+  "name": "corridor Phlōting-Hēr - Hani-Dyū",
   "map_px": [
    [
     824.5765219610017,
@@ -441,7 +441,7 @@
   ]
  },
  {
-  "name": "corridor Phēr - The Qol bridge (Malbari)",
+  "name": "corridor Phēr - The Qol bridge (Phlōting-Hēr)",
   "map_px": [
    [
     843.2268014926176,
@@ -462,7 +462,7 @@
   ]
  },
  {
-  "name": "corridor The Qol bridge (Malbari) - The Qol ford",
+  "name": "corridor The Qol bridge (Phlōting-Hēr) - The Qol ford",
   "map_px": [
    [
     826.0520944950546,

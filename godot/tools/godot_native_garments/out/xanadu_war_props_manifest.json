@@ -1,0 +1,341 @@
+{
+ "module": "xanadu_war_props",
+ "culture": "xanadu",
+ "prop_count": 15,
+ "compile_seconds": 14.89,
+ "total_glb_mb": 9.69,
+ "props": [
+  {
+   "label": "Horn-and-Brass Priming Flask (the hired musketeers')",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "id": "xw_powder_flask",
+   "name": "Horn-and-Brass Priming Flask (the hired musketeers')",
+   "glb": "pieces/props/xw_powder_flask.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Coil of Slow Match, the End Lit (a musketeer's belt coil)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.033,
+    0.075,
+    0.186
+   ],
+   "lit": true,
+   "id": "xw_match_cord_coil",
+   "name": "Coil of Slow Match, the End Lit (a musketeer's belt coil)",
+   "glb": "pieces/props/xw_match_cord_coil.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Field Gun Rammer and Sponge (double-ended, two-handed)",
+   "hand": "R",
+   "kind": "staff",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "subkind": "polearm",
+   "support": [
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.72,
+    0.0
+   ],
+   "two_hand": true,
+   "id": "xw_gun_rammer_sponge",
+   "name": "Field Gun Rammer and Sponge (double-ended, two-handed)",
+   "glb": "pieces/props/xw_gun_rammer_sponge.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Gunner's Serpent-Jawed Linstock (spear point, the match lit)",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "subkind": "polearm",
+   "blade": [
+    0.825,
+    1.005
+   ],
+   "support": [
+    0.0,
+    0.26,
+    0.0,
+    0.0,
+    0.6,
+    0.0
+   ],
+   "two_hand": true,
+   "lit": true,
+   "id": "xw_linstock",
+   "name": "Gunner's Serpent-Jawed Linstock (spear point, the match lit)",
+   "glb": "pieces/props/xw_linstock.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "March Rider's Lance with a Maroon Pennon (the eight-spoked wheel)",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "subkind": "polearm",
+   "blade": [
+    2.05,
+    2.3
+   ],
+   "support": [
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.85,
+    0.0
+   ],
+   "two_hand": true,
+   "id": "xw_march_lance",
+   "name": "March Rider's Lance with a Maroon Pennon (the eight-spoked wheel)",
+   "glb": "pieces/props/xw_march_lance.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "March Bulwark-Bill (long hooked bill, gilt-wheel koftgari)",
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "subkind": "polearm",
+   "blade": [
+    1.86,
+    2.32
+   ],
+   "support": [
+    0.0,
+    0.3,
+    0.0,
+    0.0,
+    0.9,
+    0.0
+   ],
+   "two_hand": true,
+   "id": "xw_bulwark_bill",
+   "name": "March Bulwark-Bill (long hooked bill, gilt-wheel koftgari)",
+   "glb": "pieces/props/xw_bulwark_bill.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Leather Bag of Iron Caltrops (for a post's approaches)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.071,
+    0.07,
+    0.215
+   ],
+   "id": "xw_caltrop_bag",
+   "name": "Leather Bag of Iron Caltrops (for a post's approaches)",
+   "glb": "pieces/props/xw_caltrop_bag.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Post Watchman's Night-Alarm Rattle",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "id": "xw_watch_rattle",
+   "name": "Post Watchman's Night-Alarm Rattle",
+   "glb": "pieces/props/xw_watch_rattle.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Post-to-Post Signal Flag (one of a pair; one in each hand)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "pair": true,
+   "id": "xw_signal_flag_pair",
+   "name": "Post-to-Post Signal Flag (one of a pair; one in each hand)",
+   "glb": "pieces/props/xw_signal_flag_pair.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Karnay War Trumpet (long brass horn for drill and the signal line)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "support": [
+    0.0,
+    0.03,
+    0.3,
+    0.0,
+    0.05,
+    0.52
+   ],
+   "two_hand": true,
+   "id": "xw_karnay_war_trumpet",
+   "name": "Karnay War Trumpet (long brass horn for drill and the signal line)",
+   "glb": "pieces/props/xw_karnay_war_trumpet.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Naqqara Kettle-Drum Pair on its Saddle Yoke (carried by hand; beaters tucked)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.108,
+    0.216,
+    0.285
+   ],
+   "saddle": true,
+   "id": "xw_naqqara_drum_pair",
+   "name": "Naqqara Kettle-Drum Pair on its Saddle Yoke (carried by hand; beaters tucked)",
+   "glb": "pieces/props/xw_naqqara_drum_pair.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Lacquered Message Tube (the mirror line's written report)",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "id": "xw_scout_report_tube",
+   "name": "Lacquered Message Tube (the mirror line's written report)",
+   "glb": "pieces/props/xw_scout_report_tube.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "War Hakim's Cautery Irons in a Pierced Brass Brazier Pot",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.193,
+    0.066,
+    0.224
+   ],
+   "lit": true,
+   "id": "xw_cautery_iron",
+   "name": "War Hakim's Cautery Irons in a Pierced Brass Brazier Pot",
+   "glb": "pieces/props/xw_cautery_iron.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "War Hakim's Leather Instrument Roll",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "id": "xw_hakim_instrument_roll",
+   "name": "War Hakim's Leather Instrument Roll",
+   "glb": "pieces/props/xw_hakim_instrument_roll.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  },
+  {
+   "label": "Pierced Brass Patrol Lantern (eight ribs, horn panes)",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "xanadu",
+   "culture_label": "Xanadu \u00b7 the Rift war",
+   "subset": "Xanadu War Props (the Rift)",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.058,
+    0.058,
+    0.262
+   ],
+   "lit": true,
+   "id": "xw_patrol_lantern",
+   "name": "Pierced Brass Patrol Lantern (eight ribs, horn panes)",
+   "glb": "pieces/props/xw_patrol_lantern.glb",
+   "godot_native": true,
+   "src": "xanadu_war_props_native"
+  }
+ ]
+}

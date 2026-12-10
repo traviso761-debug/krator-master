@@ -8,7 +8,13 @@ extends RefCounted
 const STILL_SHADER := preload("res://shaders/water_still.gdshader")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const COL := "catalog-props"
+## the market square's middle and the Great Caravan Halt (er_sim_layer's er.square and er.halt), with their sim spots
+const SQUARE := Vector2(0.0, 42.0)
+const HALT := Vector2(-320.0, 145.0)
+const SIM_SPOTS := [Vector2(-10, 38), Vector2(10, 38), Vector2(-12, 48), Vector2(12, 48), Vector2(0, 52), Vector2(0, 34),
+	Vector2(-325, 142), Vector2(-315, 148), Vector2(-322, 152), Vector2(-312, 140)]
 
 const PROP_KEYS := [
 	"xanadu_court_peacock_throne",
@@ -27,7 +33,7 @@ var loader: KratorVehiclesLoader = null
 var stats := {"halls": 0, "pieces": 0, "box_colliders": 0, "trimesh_colliders": 0, "missing": []}
 
 
-func build(parent: Node3D, ground: RefCounted) -> void:
+func build(parent: Node3D, ground: RefCounted, lots: Array = []) -> void:
 	var t0 := Time.get_ticks_msec()
 	var root := Node3D.new()
 	root.name = "Interiors"
@@ -205,6 +211,63 @@ func build(parent: Node3D, ground: RefCounted) -> void:
 		var bsz: Vector3 = tp["box"]
 		_box_collider(body, Basis(Vector3.UP, float(tp["ry"])), g3.position + Vector3(0.0, bsz.y * 0.5, 0.0), bsz)
 		stats["pieces"] += 1
+
+	_furnish(root, ground, lots, records, trade_placements, {
+		"throne": {"name": "CitadelThroneHall", "origin": Vector3(-14.0, cy_throne, 306.0), "w": 16.0, "d": 14.0, "h": 6.2, "back_wall": "north"},
+		"pleasure": {"name": "PleasureDomeCourt", "origin": Vector3(14.0, cy_pleasure, 306.0), "w": 15.0, "d": 13.0, "h": 5.8, "back_wall": "north"},
+		"bay": {"name": "BayIsletPavilion", "origin": Vector3(32.0, cy_isle, -612.0), "w": 14.0, "d": 12.0, "h": 5.6, "back_wall": "south"},
+		"serai": {"name": "CaravanseraiHall", "origin": Vector3(-308.0, cy_halt, 128.0), "w": 14.0, "d": 10.0, "h": 4.8, "back_wall": "west"},
+	})
+	stats["ms"] = Time.get_ticks_msec() - t0
+
+
+## the Xanadu furnishing pass (XaFurnish): every kit building's ground floor, the halls' programs round the hand-laid
+## pieces, and the square's, the halt's and the wayside shrines' street furniture
+func _furnish(root: Node3D, ground: RefCounted, lots: Array, hand: Array, trade: Array, halls: Dictionary) -> void:
+	var D: Dictionary = XaFurnish.dims()
+	var recs: Array = []
+	var dropped := 0
+	var rooms := 0
+	for L_v: Variant in lots:
+		var fp: Dictionary = XaFurnish.plan_lot(L_v)
+		if (fp["records"] as Array).is_empty():
+			continue
+		rooms += 1
+		recs.append_array(fp["records"])
+		dropped += (fp["dropped"] as Array).size()
+	# the halls: their programs kept off the hand-laid pieces, the pools and the trade goods
+	var taken: Array = []
+	for r_v: Variant in hand:
+		var r: Dictionary = r_v
+		var dm: Vector2 = D.get(str(r["key"]), Vector2(1.2, 1.2))
+		var sw := absf(sin(float(r["ry"]))) > 0.7
+		taken.append([float(r["x"]), float(r["z"]), (dm.y if sw else dm.x) * 0.5 + 0.1, (dm.x if sw else dm.y) * 0.5 + 0.1])
+	for tp_v: Variant in trade:
+		var tp: Dictionary = tp_v
+		var bx: Vector3 = tp["box"]
+		taken.append([float(tp["x"]), float(tp["z"]), bx.x * 0.5 + 0.1, bx.z * 0.5 + 0.1])
+	for h: String in halls.keys():
+		var hp: Dictionary = XaFurnish.plan_hall(h, halls[h], taken)
+		for r_v: Variant in hp["records"]:
+			var r2: Dictionary = r_v
+			r2["y"] = float((halls[h]["origin"] as Vector3).y) + 0.03
+			recs.append(r2)
+		dropped += (hp["dropped"] as Array).size()
+	var fz := XaFurnish.new()
+	fz.draw(root, recs, "XaFurniture", false, 60.0)
+	var st: Dictionary = XaFurnish.plan_streets(lots, ground, SQUARE, HALT, SIM_SPOTS)
+	fz.draw(root, st["records"], "XaStreetProps", true, 160.0)
+	stats["furnished_rooms"] = rooms
+	stats["furniture"] = recs.size()
+	stats["furniture_dropped"] = dropped
+	stats["street_props"] = (st["records"] as Array).size()
+	stats["street_skipped"] = (st["skipped"] as Array).size()
+	stats["furnish_missing"] = fz.stats["missing"]
+	stats["furnish_pack"] = fz.stats.get("pack", "")
+	stats["box_colliders"] += int(fz.stats["colliders"])
+	stats["pieces"] += int(fz.stats["pieces"])
+	stats["records"] = recs
+	stats["street_records"] = st["records"]
 
 
 func _box_collider(body: StaticBody3D, basis: Basis, center: Vector3, size: Vector3) -> void:

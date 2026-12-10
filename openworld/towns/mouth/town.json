@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "mouth",
- "name": "Māuth",
+ "name": "Romāntik-Kāzam",
  "site": "sxanmouth01",
  "pin_px": [
   852,
   1494
  ],
  "page": "settlements/xanadu-lake",
- "note": "Māuṭh's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('mouth', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Romāntik-Kāzam's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('mouth', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",
@@ -46,7 +46,7 @@
  "onWater": true,
  "drawn": false,
  "river": {
-  "name": "the stream of Māuth",
+  "name": "the stream of Romāntik-Kāzam",
   "join": null,
   "over": true,
   "mouth_first": true,

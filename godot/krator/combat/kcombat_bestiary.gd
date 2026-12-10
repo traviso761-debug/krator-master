@@ -42,6 +42,9 @@ const FAMILIES := {
 	"crab": {"skills": {"melee_atk": 36, "melee_def": 40, "dodge": 14, "toughness": 50, "strength": 40, "dexterity": 30, "perception": 30},
 		"armour": [0.50, 0.40, 0.20],
 		"moves": ["pincer"]},
+	"flyer": {"skills": {"melee_atk": 52, "melee_def": 28, "dodge": 56, "toughness": 42, "strength": 58, "dexterity": 64, "perception": 78},
+		"armour": [0.08, 0.05, 0.08],
+		"moves": ["pounce", "claw", "bite"]},
 	"small": {"skills": {"melee_atk": 26, "melee_def": 8, "dodge": 60, "toughness": 8, "strength": 8, "dexterity": 50, "perception": 55},
 		"armour": [0.0, 0.0, 0.0],
 		"moves": ["nip"]},
@@ -88,6 +91,14 @@ const FAUNA := {
 	"br_staghorn_beetle": ["armoured", [1.52, 1.48, 2.75]],
 	"br_threehorn_tricorn": ["grazer", [1.68, 2.15, 3.85]],
 	"br_loyalist_land_crab": ["crab", [1.62, 1.18, 1.54]],
+	"br_quetzalcoatlus": ["flyer", [4.80, 3.53, 3.90]],
+	"br_wingclaw_archaeopteryx": ["flyer", [4.20, 4.29, 3.40]],
+	"br_nightwing_bat": ["flyer", [3.60, 2.47, 2.50]],
+	"br_giant_dragonfly": ["flyer", [3.90, 1.52, 3.40]],
+	"br_jungle_mammoth": ["giant", [2.45, 4.77, 6.40]],
+	"br_draught_millipede": ["armoured", [1.35, 1.71, 4.80]],
+	"br_hardshell_glyptodont": ["armoured", [2.05, 1.88, 3.10]],
+	"br_arena_tiger": ["cat", [0.95, 1.84, 2.65]],   # the Beast Riders' jungle tiger (its rig: caravan_spawner.gd)
 }
 
 ## each strike: damage and kind, poise, its line (zone; "legs" is the legs of one standing), how its body throws it

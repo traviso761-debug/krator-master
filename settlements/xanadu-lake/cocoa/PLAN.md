@@ -100,3 +100,11 @@ Built in step **L2** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py cocoa`), the plan and its verify (`verify.py --assert ?town=cocoa` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py cocoa --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Phēr's Price.** Qōqō's 50 t of cacao are fermented here and go to Phēr's cacao house to be pressed into cakes. The cacao house, which has the heir's favour, has lowered its price, and Qōqō has nowhere else to sell: Ōrcharḍ ferments its own beans. The fermentary owners ask the player to find them another buyer, which means crossing the heir.
+2. **The Historians' Chapel.** The History Monks' saffron chapel, the lake's Saffron Order temple, stands at Qōqō (Erewhon's lake hook 3). The monks keep the poem as a written text and say nothing about it, and the temple of the Decree, which keeps it by sound, does not like having them next door. A monk is caught copying the temple's sound-grid syllabary.

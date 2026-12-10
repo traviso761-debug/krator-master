@@ -1,6 +1,6 @@
 // node settlements/blakhed/test-bk-economy.js — step B5 of settlements/blakhed/PLAN.md (W1, W3, W4):
 //   1. WR_BLAKHED.valley runs a full year on core/region's valley host with balanced books and no SIM problems;
-//   2. Blakhed (4,850) and the Stairhead (150) = 5,000, the 12 hamlets match BK_RING.HAMLETS, and everyone is fed
+//   2. Blakhed (8,200) and the Stairhead (300) = 8,500, the 12 hamlets (220 each = 2,640) match BK_RING.HAMLETS, and everyone is fed
 //      (Blakhed 0 hungry, every settlement under 1 % short);
 //   3. The gorge stair brings Nulab's grain, timber, cloth and iron up to Blakhed and carries ice, rope and eggs down;
 //   4. Dalab's tenth toll in kind (ice, eggs, rope) lands in `dalab.blakhed`'s books;

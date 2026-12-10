@@ -3,7 +3,7 @@ footprint; "we can shoot for 20 min to Theodiga then from there 15 ish min to Qi
 scenic and have good views of the cascades and terraces").
 
     python openworld/xanadu-sphere/tools/bake_corridor.py --tune          the walk at several k (20 m cells): pick K
-    python openworld/xanadu-sphere/tools/bake_corridor.py [--k=30]        bake the corridor at 10 m -> godot/data/xanadu-corridor/
+    python openworld/xanadu-sphere/tools/bake_corridor.py [--k=20]        bake the corridor at 10 m -> godot/data/xanadu-corridor/
     python openworld/xanadu-sphere/tools/bake_corridor.py --check         the checks on the bake, each with its negative
 
 THE GROUND. world_map's adopted world (no held place, Abora's lens) over the box round Erehwon, Theodiga and Qiblai: each drawn
@@ -115,11 +115,11 @@ class Drawn:
         self.Hr = BS.drawn_real_h(self, self.S, self.T)
         self.level = self._levels()
         self.wet = self.Hr < self.level - LAKE_MIN_DEPTH
-        H = self.v(self.Hr)
+        H = self.v(self.Hr, self.X, self.Z)
         # the crests rounded on the land (bake_strip.round_crests' rule, with this bake's water)
         G = ndimage.gaussian_filter(H.astype(np.float64), BS.CREST_SIGMA, mode='nearest')
         L = np.full(H.shape, np.nan)
-        L[self.wet] = self.v(self.level[self.wet])
+        L[self.wet] = self._water_v()
         if self.wet.any():
             # the shore: land within SHORE_CELLS of a lake stands just above that lake's water (the nearest wet cell's level);
             # the water drawn reaches two cells under the shore, so its edge is where the ground meets it, not a cell's side
@@ -136,9 +136,26 @@ class Drawn:
         self.rivers = self._rivers()
         return self
 
-    def v(self, h):
-        """the height version (c about Lake Erehwon's level)"""
-        return BASE + HS.height_version(np.asarray(h, float) - BASE, 'c', self.k)
+    def _water_v(self):
+        """the wet cells' drawn water level"""
+        return self.v(self.level[self.wet], self.X[self.wet], self.Z[self.wet])
+
+    stamp_rivers = True                 # the rivers carved as a 3-cell stamp (the corridor's)
+    lens = False                        # the lenses' own heights (bake_drawn_ground's world: Abora at 1:4 under version d)
+
+    def v(self, h, x=None, z=None):
+        """the height version (c about Lake Erehwon's level); with LENS and the real points (x, z), each lens's own version at
+        its own k blended in by its weight (hscale.lens_heights' rule). The corridor keeps it off: its bake is unchanged"""
+        h = np.asarray(h, float)
+        out = BASE + HS.height_version(h - BASE, 'c', self.k)
+        if not self.lens or x is None:
+            return out
+        _wf, _sel, lw = self.W.weights(np.asarray(x, float), np.asarray(z, float))
+        for c in self.W.cent:
+            if c['lens'] and c['id'] in lw:
+                wl = lw[c['id']]
+                out = out * (1.0 - wl) + (BASE + HS.height_version(h - BASE, c['ver'], c['kin'])) * wl
+        return out
 
     def _levels(self, boxes=False):
         """the water level over each cell's real point (-inf where no lake). Each of the X1 bake's lakes and lagunas fills the
@@ -192,7 +209,10 @@ class Drawn:
             if p[:, 0].max() < self.X.min() or p[:, 0].min() > self.X.max() or p[:, 1].max() < self.Z.min() or p[:, 1].min() > self.Z.max():
                 continue
             d = self.W.forward(p[:, 0], p[:, 1])
-            bd = self.v(bed)
+            bd = self.v(bed, p[:, 0], p[:, 1])
+            if self.lens:
+                # a lens's steeper version, its weight rising downstream, could lift a falling bed: water never climbs
+                bd = np.minimum.accumulate(bd)
             inside = (d[0] >= self.s0) & (d[0] <= self.S[0, -1]) & (d[1] >= self.t0) & (d[1] <= self.T[-1, 0])
             if inside.sum() < 2:
                 continue
@@ -205,9 +225,10 @@ class Drawn:
                     g[i] = (bed[i] - bed[j]) / max(s[j] - s[i], 1.0)
             for i in np.nonzero(inside & (g > CASCADE_GRADE))[0]:
                 casc.append((float(d[0, i]), float(d[1, i]), r['name'], float(g[i])))
-            # carve: every drawn cell within a cell of the line down to the bed (densified at half a cell)
+            # carve: every drawn cell within a cell of the line down to the bed (densified at half a cell); a bake with its own
+            # bank (bake_drawn_ground's graded one) skips the stamp
             seg = np.hypot(np.diff(d[0]), np.diff(d[1]))
-            for a in range(len(p) - 1):
+            for a in (range(len(p) - 1) if self.stamp_rivers else ()):
                 if not (inside[a] or inside[a + 1]):
                     continue
                 n = max(2, int(seg[a] / (self.cell * 0.5)) + 1)
@@ -287,8 +308,9 @@ def view_score(D, targets, step=2):
     return np.clip(full / norm, 0.0, 1.0), seen
 
 
-def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
-    """the least-cost walk (the docstring) from drawn a to drawn b on D's cells (every COARSE-th)"""
+def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None, avoid=None):
+    """the least-cost walk (the docstring) from drawn a to drawn b on D's cells (every COARSE-th). AVOID (D's grid, >= 1, or
+    None): a cost factor on each move, the mean of its ends' (bake_drawn_ground.leave_wall: a caldera wall's face)"""
     cap = SEARCH_CAP if cap is None else cap
     st = coarse or max(1, int(round(20.0 / D.cell)))
     H = D.H[::st, ::st]
@@ -296,6 +318,7 @@ def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
     # the trail walked 8 m under Theodiga's lagoon, 2026-12-04)
     wet = ndimage.maximum_filter(D.wet, size=st + 1)[::st, ::st]   # one bake cell's margin: a shore path stays a shore path
     V = None if view is None else view[::st, ::st]
+    AV = None if avoid is None else avoid[::st, ::st]
     c = D.cell * st
     nz, nx = H.shape
     # rivers: the cells their lines cross (a ford's cost)
@@ -325,7 +348,9 @@ def trail(D, a, b, view=None, scenic=SCENIC, cap=None, coarse=None):
         if V is not None and scenic > 0:
             vv = 0.5 * (V[j0:j1, i0:i1] + V[j0 + dj:j1 + dj, i0 + di:i1 + di])
             w = w * (1.0 - scenic * vv)
-        rv = riv[j0 + dj:j1 + dj, i0 + di:i1 + di] & ~riv[j0:j1, i0:i1]
+        if AV is not None:
+            w = w * 0.5 * (AV[j0:j1, i0:i1] + AV[j0 + dj:j1 + dj, i0 + di:i1 + di])
+        rv =riv[j0 + dj:j1 + dj, i0 + di:i1 + di] & ~riv[j0:j1, i0:i1]
         w = w + rv * FORD
         ok = ~wet[j0:j1, i0:i1] & ~wet[j0 + dj:j1 + dj, i0 + di:i1 + di]
         ia, ib = idx[j0:j1, i0:i1][ok], idx[j0 + dj:j1 + dj, i0 + di:i1 + di][ok]

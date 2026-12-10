@@ -112,7 +112,7 @@ func _speed_up() -> void:
 # ------------------------------------------------------------------------------------------------------- the pace
 ## KGamePace, the one place: the base clock, the steps, the overland run (in a town and at close range, a walk)
 func _pace() -> void:
-	ok("KGamePace: a game day in 48 real minutes is half a game minute a world second", absf(KGamePace.game_min_per_s() - 0.5) < 1e-9 and KGamePace.DAY_REAL_MIN == 48.0)
+	ok("KGamePace: a game day in 60 real minutes is 0.4 game minutes a world second", absf(KGamePace.game_min_per_s() - 0.4) < 1e-9 and KGamePace.DAY_REAL_MIN == 60.0)
 	ok("KGamePace: the steps pause / 1x / 2x / 5x, and the clock takes them", KGamePace.LEVELS == [0.0, 1.0, 2.0, 5.0] and _clock(B).levels == KGamePace.LEVELS)
 	var RB := float(KGamePace.RUN["base"])
 	var RS := float(KGamePace.RUN["athletics_span"])
@@ -306,11 +306,12 @@ func _ride() -> void:
 			is_equal_approx(ride_s, foot_s) and is_equal_approx(ride_s * KGamePace.game_min_per_s(), foot_s * KGamePace.game_min_per_s()))
 	var foot30 := (W / 30.0) / v_r
 	ok("negative: the world length at the hull's speed (the inverted rule, 7b8bad095) reads 30 times too slow at 1:30", absf(W / v_r / foot30 - 30.0) < 1e-6 and absf(XsRide.leg_s(W / 30.0, v_r) - XsRide.ACCEL_S - W / v_r) > 1000.0)
-	var round30 := 0.0
+	var round30 := 0.0   # (on the sphere's drawn ground: travel.compress far, 1:20 since 2026-12-09)
+	var kf := float((KGamePace.read("travel.compress", {"far": 20.0}) as Dictionary)["far"])
 	for lg: Dictionary in legs:
-		round30 += XsRide.leg_s(float(lg["d"]) / 30.0, v_r)
+		round30 += XsRide.leg_s(float(lg["d"]) / kf, v_r)
 	round30 += R.period - float(legs.reduce(func(acc: float, lg: Dictionary) -> float: return acc + float(lg["t"]), 0.0))
-	print("      the round on 01's 1:30 ground: %.0f real s = %.1f real min at 1x (%.1f at 5x), %.1f game h; on the 1:1 dev sphere %.1f real h" % [round30, round30 / 60.0, round30 / 300.0, round30 * KGamePace.game_min_per_s() / 60.0, R.period / 3600.0])
+	print("      the round on 01's 1:%.0f ground: %.0f real s = %.1f real min at 1x (%.1f at 5x), %.1f game h; on the 1:1 dev sphere %.1f real h" % [kf, round30, round30 / 60.0, round30 / 300.0, round30 * KGamePace.game_min_per_s() / 60.0, R.period / 3600.0])
 	# the gangway opens at every stop (fixed door seconds once outlasted a shorter dwell: the ship stood shut)
 	var opened := 0
 	for g in R.stops.size() * 2:
@@ -364,7 +365,7 @@ func _ride() -> void:
 		_frames(A, 1)
 		guard += 1
 	ca.set_level(ca.levels.find(5.0))
-	_frames(A, 40)
+	_frames(A, 100)   # (25 world s at 5x: past the ship's ACCEL_S, so the deck fight below sails at full way whatever the 600x wait overshot the dwell by; 40 frames left it mid-acceleration on a 60-minute day)
 	var ship := xp.get("ship") as Node3D
 	ok("under way (the ship has left the quay)", ship != null and str(R.dwell_at(float(_sim(A).get("world_s"))).get("stop", "")) == "")
 	_check_deck(xp, "on the deck under way")

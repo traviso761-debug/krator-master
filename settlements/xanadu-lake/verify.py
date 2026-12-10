@@ -16,7 +16,7 @@ default the page's, mouth).
   xl-world      the page's ground at the footprint's edge and the band within 1.5 % of the band of the region's (the fit's samples; the
                 bake's own check is core/world/bake_towns.py <key> --check)
   xl-water      the lake (core/water WATER.open) and the stream (WATER.flow) drawn (a town with no stream: the lake)
-  xl-ruins      a town with ruins (Ōld-Thalaba): the spec's count of ruined houses within 10 %, every ruin chunk watched by
+  xl-ruins      a town with ruins (Ansestral-Bhōis): the spec's count of ruined houses within 10 %, every ruin chunk watched by
                 core/ruins (KRUINS.watch: the harness's own assert then holds nothing floating, every wreck seated)
 
 The plan's own checks (no overlap, nothing on a way, in the lake or on the stream, the same twice) are the node tests':
@@ -34,7 +34,7 @@ _spec.loader.exec_module(xv)   # its argparse block is under __main__: nothing r
 
 CITY_JS = r"""
 {const Q=window._xl||{},S=(typeof XL!=='undefined'&&XL.SPECS)?XL.SPECS[Q.key]:null,T=typeof XL_TOWN!=='undefined'?XL_TOWN:null,P=T?T.place:[],key=Q.key,h=(x,z)=>xlH(key,x,z);
- /* more than 100 placed, as tests/test-xl-towns.js asks: Siṭāq (900 people, 164 houses) lays 178 (it was 250, Māuṭh's size) */
+ /* more than 100 placed, as tests/test-xl-towns.js asks: Chāph-Phlēl (900 people, 164 houses) lays 178 (it was 250, Romāntik-Kāzam's size) */
  R.push({name:'xl-laid',ok:!Q.err&&!!T&&Q.placed>100&&Q.failed===0,
   detail:Q.err?('the plan did not lay: '+Q.err):((Q.name||key)+': '+Q.placed+' placed '+JSON.stringify(Q.byKind||{})+', '+Q.chunks+' chunks, '+Q.failed+' not drawn'+(Q.failed?': '+Q.fails.join(' | '):''))});
  if(S&&T){
@@ -58,7 +58,7 @@ CITY_JS = r"""
    const lo=h(p.x,p.z)-(p.drop||0)-.8,hi=Math.max.apply(null,hs)+1;if(!(p.o.y>=lo&&p.o.y<=hi)){bg++;first=first||(p.id+' '+p.key+' floor '+p.o.y.toFixed(1)+' ground '+hs[0].toFixed(1));}}
   R.push({name:'xl-ground',ok:bg===0,detail:bg?bg+' off their ground, first '+first:'every floor on its ground (its footing under it)'});
   const F=XL.FIT[key],tol=.015*S.world.band;let worst=0,at=null;for(const [x,z,y] of F.check.ring){const e=Math.abs(h(x,z)-y);if(e>worst){worst=e;at=[x,z];}}
-  /* a third of the 144 ring points at least: a town whose pin stands far inland of its landing (Pāṭari) has much of its ring over the lake, which the fit leaves out (tests/test-xl-site.js the same) */
+  /* a third of the 144 ring points at least: a town whose pin stands far inland of its landing (Plēzhar-Dōm) has much of its ring over the lake, which the fit leaves out (tests/test-xl-site.js the same) */
   R.push({name:'xl-world',ok:worst<=tol&&F.check.ring.length>=48,detail:'the ground at the footprint\'s edge and the band within '+worst.toFixed(2)+' m of the region\'s ('+F.check.ring.length+' points; worst at '+JSON.stringify(at)+')'});
   const W=window._xlWater||{};R.push({name:'xl-water',ok:!!W.lake&&(!W.hasStream||!!W.stream),detail:'the lake '+(W.lake?'drawn':'MISSING')+', the stream '+(!W.hasStream?'none (the town has none)':W.stream?'drawn ('+W.streamPts+' points)':'MISSING')});
   const ru=P.filter(p=>p.ruin);if(S.ruins||ru.length){const want=S.ruins?S.ruins.houses:0,n=P.filter(p=>p.kind==='ruin').length;

@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "orchard",
- "name": "Ōrchard",
+ "name": "Sīdarn-Kabhar",
  "site": "sxanlkorchard01",
  "pin_px": [
   827,
   1503.79
  ],
  "page": "settlements/xanadu-lake",
- "note": "Ōrcharḍ's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('orchard', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Sīdarn-Kabhar's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('orchard', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

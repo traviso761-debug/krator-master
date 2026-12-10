@@ -2,6 +2,10 @@
 
 `- [ ]` items are printed by `build.py` on every build.
 
+- [ ] **One uncut door** (the 2026-12-07 as-built checks): 25 of 26 planned post-apoc doors are cut; the last has "no opening of the
+  kit at it" (the post-apoc 91f hook). Recorded as an expected failure on `claude/asbuilt-checks-d324df`;
+  `kits/post-apoc/KNOWN_ISSUES.md` has the cause and the 91g cutter.
+
 ## Real doors and real glass (2026-11-03, core/door)
 
 The owner's "remove all dark voids ... actual doors or windows that have transparency". Before: this fork's windows were

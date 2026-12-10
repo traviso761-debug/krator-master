@@ -41,8 +41,9 @@ function qmodSteps(H,R,col){const steps=(H.interior&&H.interior.steps)||[],out=[
   const hole=next&&open?[next.cx-next.w/2-st.cx,next.cx+next.w/2-st.cx,next.cz-next.d/2-st.cz,next.cz+next.d/2-st.cz]:null;
   const top=xnFlatRoof(st.cx,st.y+st.h,st.cz,st.w*k,st.d*k,0,col.wall,{parapet:.5,hole});
   qnDoor(st.door[0],st.y,st.door[1],0,.88,1.8,{c:col.trim,leaf:col.leaf,val:false,step:false});
-  if(H.wealth!=='poor'&&st.w>=4.2){
-   for(const sd of[-1,1])xnTibWin(st.cx+sd*(st.w*.3),st.y+.8,st.cz+st.d/2-.04,0,.55,.72,H.style.lit&&xLit()?'lit':'glass',col.trim,{noVal:true});}
+  if(H.wealth!=='poor'&&st.w>=4.4){
+   const wxOff=Math.min(st.w*.28,Math.max(0,st.w*k*.5-(.55*.5+.57)-.10));
+   if(wxOff>.55)for(const sd of[-1,1])xnTibWin(st.cx+sd*wxOff,st.y+.8,st.cz+st.d/2-.04,0,.55,.72,H.style.lit&&xLit()?'lit':'glass',col.trim,{noVal:true});}
   out.push({cx:st.cx,cz:st.cz,w:st.w*k,d:st.d*k,y:st.y,top});}
  return out;}
 
@@ -68,15 +69,50 @@ function qmodTops(H,R,steps,col){const y=R.deck,tops=Object.keys(H.slots).filter
   else if(id==='victoryBanner'){vnReg('corner victory banners ('+slot+')',R.cx,R.cz,R.w/2,R.top+1.6);
    for(const sx of[-1,1]){const bx=R.cx+sx*(R.w/2-.3),bz=R.cz+R.d/2-.3;qnBanner(bx,R.top,bz,1.4,col.gold);}}}}
 
+/* built-in walkable interior floors with stairwell openings + solid timber stairs when KratorInteriors is not bundled */
+function qmodDrawFallbackStairs(H,ST,col){
+ if(!ST||ST.length<2)return;
+ const t=QMOD_T[H.wealth]||.4,sw=1.15;
+ for(let i=0;i<ST.length-1;i++){
+  const s0=ST[i],s1=ST[i+1],iw=Math.max(2.4,s1.w*s1.k-2*t),id=Math.max(2.4,s1.d*s1.k-2*t);
+  const run=Math.min(3.2,Math.max(2.1,id-1.6)),rise=s1.y-s0.y,n=Math.max(8,Math.round(rise/.22));
+  const sx=s0.cx-iw*.5+sw*.5+.28,sz0=s0.cz-id*.5+.45,sz1=sz0+run;
+  /* upper floor slab split cleanly around the stairwell opening [sx-sw/2-.08 .. sx+sw/2+.08, sz0-.08 .. sz1+.08] */
+  const wx0=sx-sw*.5-.08,wx1=sx+sw*.5+.08,wz0=sz0-.08,wz1=sz1+.08;
+  const xL=s1.cx-iw*.5,xR=s1.cx+iw*.5,zB=s1.cz-id*.5,zF=s1.cz+id*.5;
+  const slab=(ax,az,bx,bz)=>{const w=bx-ax,d=bz-az;if(w>.08&&d>.08)vB('qPlankB',(ax+bx)*.5,s1.y-.16,(az+bz)*.5,w,.18,d,0,col.tim);};
+  slab(wx1,zB,xR,zF);          /* main right floor beside stairwell */
+  slab(xL,wz1,wx1,zF);         /* front landing strip past stair foot */
+  slab(xL,zB,wx0,wz1);         /* thin left margin if any */
+  slab(xL,zB,wx1,wz0);         /* back landing strip behind stair head */
+  /* walkable solid timber stair steps rising from s0.y to s1.y (climbing toward -z back wall) */
+  const tread=run/n,rh=rise/n;
+  for(let k=0;k<n;k++){
+   const stY=s0.y+(k+1)*rh,stZ=sz1-(k+.5)*tread;
+   vB('vWood',sx,s0.y,stZ,sw,stY-s0.y,tread+.03,0,col.tim);
+  }
+  /* side stringers, handrails & upper stairwell guard */
+  for(const sg of[-1,1]){
+   const ox=sx+sg*(sw*.5+.04);
+   vBeam([ox,s0.y+.12,sz1],[ox,s1.y-.06,sz0],.14,col.tim,'vWood');
+   vBeam([ox,s0.y+.96,sz1],[ox,s1.y+.88,sz0],.06,col.trim||col.tim,'vWood');
+   vB('vWood',ox,s0.y,sz1,.07,.96,.07,0,col.tim);
+   vB('vWood',ox,s1.y,sz0,.07,.88,.07,0,col.tim);
+  }
+  vB('vWood',wx1+.04,s1.y,(wz0+wz1)*.5,.08,.92,wz1-wz0,0,col.tim);
+ }
+}
+
 /* one slot's context on face F (+z), E (+x) or W (-x): plumb columns use the top storey's plan width */
 function qmodSlotCtx(H,ST,topPlan,slot,col){const F=H.frame,m=slot.split('.'),face=m[0],s=+m[1],b=+m[2];
  const st=ST[s];if(!st)return null;const sill=s?.85:.9,t=sill+.55,f=1-(1-st.k)*t/st.h;
  if(face==='F'){const wt=topPlan.w,bw=wt/F.bays,u=-wt/2+bw*(b+.5);
-  return{x:st.cx+u,z:st.cz+st.d*f/2,zb:st.cz+st.d/2,ry:0,y:st.y,h:st.h,bw,s,sill,top:s===ST.length-1,col,H,slot,P:F.plinth,face,b,st};}
+  return{x:st.cx+u,z:st.cz+st.d*f/2,zb:st.cz+st.d/2,ry:0,y:st.y,h:st.h,bw,s,sill,top:s===ST.length-1,col,H,slot,P:F.plinth,face,b,st,wallW:st.w*f,wallU:u};}
  const fc=F.faces.find(q=>q.id===face);if(!fc)return null;const sd=fc.side,dt=topPlan.d,bw=dt/fc.bays,v=-dt/2+bw*(b+.5);
- return{x:st.cx+sd*st.w*f/2,z:st.cz+v,zb:st.cx+sd*st.w/2,ry:sd*Math.PI/2,y:st.y,h:st.h,bw,s,sill,top:s===ST.length-1,col,H,slot,P:F.plinth,face,b,st};}
+ return{x:st.cx+sd*st.w*f/2,z:st.cz+v,zb:st.cx+sd*st.w/2,ry:sd*Math.PI/2,y:st.y,h:st.h,bw,s,sill,top:s===ST.length-1,col,H,slot,P:F.plinth,face,b,st,wallW:st.d*f,wallU:v};}
 
 function qmodDraw(H){reseed(33201+(H.seed%97));const F=H.frame,S=H.style,col=qmodCols(H),P=F.plinth;
+ const C0=VERN.cur,ownHollow=!!(C0&&!C0.hollow&&H.interior);if(ownHollow)C0.hollow=[];
  const hAll=P+F.hs.reduce((a,b)=>a+b,0)+3.2;
  vnReg('Modular house, '+H.wealth+' ('+F.kind+', '+F.bays+' bays, '+F.storeys+' storeys)',F.cx,F.cz,Math.max(F.W,F.D)/2,hAll);
  if(F.plinthKind==='rubble')vB('xRubB',F.cx,0,F.cz,F.W,P,F.D,0,col.rubble);
@@ -104,8 +140,37 @@ function qmodDraw(H){reseed(33201+(H.seed%97));const F=H.frame,S=H.style,col=qmo
  /* electric lamps beside rich front door */
  if(S.lit&&xLit()){const dc=qmodSlotCtx(H,ST,topPlan,'F.0.'+S.doorBay,col);
   if(dc){const off=Math.min(dc.bw*.42,1.6);vnLamp(dc.x-off,P+2.4,dc.zb,0);vnLamp(dc.x+off,P+2.4,dc.zb,0);}}
- /* hollow: flush cut walls and plan record's rooms inside */
- const C=VERN.cur;if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);vnIxStructure(C,H.interior);C.hollow.length=0;}}
+ /* hollow: flush cut walls and plan record's rooms inside; fallback draws walkable upper floor slabs with stairwells + solid timber stairs when KratorInteriors is absent */
+ const C=VERN.cur;
+ if(C&&C.hollow&&C.hollow.length&&H.interior){vnHollowFlush(C);if(typeof KratorInteriors!=='undefined'&&KratorInteriors&&KratorInteriors.sets){vnIxStructure(C,H.interior);qmodDressIxStairs(H,col);}else qmodDrawFallbackStairs(H,ST,col);C.hollow.length=0;}
+ else{qmodDrawFallbackStairs(H,ST,col);}
+ if(ownHollow&&C0)C0.hollow=null;}
+
+function qmodDressIxStairs(H,col){
+ if(!H.interior||typeof VHOLLOW==='undefined'||!VHOLLOW.plans)return;
+ const inst=VHOLLOW.plans[H.interior.key];if(!inst||!inst.buildings)return;
+ const stC=col.tim||col.stone,rlC=col.trim||stC;
+ for(const Bd of inst.buildings){
+  for(const S of Bd.stairs||[]){
+   if(!S.foot||!S.top||!S.dir)continue;
+   const d=S.dir,side=[-d[1],d[0]],hw=S.w*.5+.04;
+   for(const sg of[-1,1]){
+    const ox=side[0]*sg*hw,oz=side[1]*sg*hw;
+    vBeam([S.foot[0]+ox,S.y0+.12,S.foot[1]+oz],[S.top[0]+ox,S.y1-.06,S.top[1]+oz],.14,stC,'vWood');
+    vBeam([S.foot[0]+ox,S.y0+.96,S.foot[1]+oz],[S.top[0]+ox,S.y1+.88,S.top[1]+oz],.06,rlC,'vWood');
+    vB('vWood',S.foot[0]+ox,S.y0,S.foot[1]+oz,.07,.96,.07,0,stC);
+    vB('vWood',S.top[0]+ox,S.y1,S.top[1]+oz,.07,.88,.07,0,stC);
+   }
+   if(S.kind!=='stair'){
+    const rise=S.y1-S.y0,n=Math.max(10,Math.round(rise/.22));
+    for(let i=1;i<n;i++){
+     const f=i/n;
+     vB('vWood',S.foot[0]+(S.top[0]-S.foot[0])*f,S.y0+rise*f-.04,S.foot[1]+(S.top[1]-S.foot[1])*f,S.w,.05,.18,S.ry,stC);
+    }
+   }
+  }
+ }
+}
 
 let QMOD_FIT_SET=false;
 function qmodBuild(wealth,G,o){o=o||{};const wi=['poor','middle','rich'].indexOf(wealth),v=o.v|0;

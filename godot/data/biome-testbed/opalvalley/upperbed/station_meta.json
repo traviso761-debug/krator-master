@@ -1,0 +1,56 @@
+{
+  "biome": "opalvalley",
+  "station": "upperbed",
+  "page": "biomes/opalvalley/dist/opalvalley-upperbed.html",
+  "box": [
+    416,
+    176,
+    896,
+    656
+  ],
+  "hero_view": {
+    "name": "A moraine bar",
+    "pos": [
+      565,
+      2567.87,
+      384.19
+    ],
+    "target": [
+      795,
+      2594.7,
+      474.19
+    ],
+    "agl": 14,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A moraine bar",
+      "pos": [
+        565,
+        2567.87,
+        384.19
+      ],
+      "target": [
+        795,
+        2594.7,
+        474.19
+      ],
+      "agl": 14,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 22,
+    "instances": 22625,
+    "buckets": 3,
+    "triangles": 6196,
+    "materials": 19,
+    "textures": 11,
+    "records": 39,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-08"
+}

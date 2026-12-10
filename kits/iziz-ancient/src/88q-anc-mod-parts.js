@@ -36,6 +36,51 @@ function ancmColors(H){
  };
 }
 
+/* Local fallbacks for altSweep & mullions when bundled without full Ancients megastructure helpers */
+function ancmSweep(pts,rFn,nr,hole){
+ if(typeof altSweep==='function')return altSweep(pts,rFn,nr,hole);
+ const N=pts.length-1,X=new THREE.Vector3(1,0,0),Z=new THREE.Vector3(0,0,1);
+ const fr=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)];
+  const t=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();
+  const n=new THREE.Vector3().crossVectors(t,Math.abs(t.x)>.9?Z:X).normalize();return[n,new THREE.Vector3().crossVectors(t,n)];});
+ return gridSurface((u,v)=>{const i=Math.min(N,Math.round(v*N)),th=u*TAU,r=rFn(i/N),F=fr[i],p=pts[i];
+  const c=Math.cos(th)*r,s=Math.sin(th)*r;
+  return[p[0]+F[0].x*c+F[1].x*s,p[1]+F[0].y*c+F[1].y*s,p[2]+F[0].z*c+F[1].z*s];},nr==null?8:nr,N,{uS:2,vS:N/3,hole});
+}
+function ancmMullions(gx,gy,gz,r,h,n,d){
+ if(typeof mullions==='function'){mullions(gx,gy,gz,r,h,n,d);return;}
+ const it=d>0?'mullR':'mullW';
+ for(let k=0;k<n;k++){const th=k/n*TAU;kput(it,[gx+r*Math.cos(th),gy+h/2,gz+r*Math.sin(th)],qEuler(0,-th,0),[.28,h,.28],null);}
+}
+
+/* Dress planned KratorInteriors stairs with side stringers, handrails, and solid treads on narrow ship-ladders */
+function ancmDressIxStairs(H,col){
+ if(!H.interior||typeof VHOLLOW==='undefined'||!VHOLLOW.plans)return;
+ const inst=VHOLLOW.plans[H.interior.key];if(!inst||!inst.buildings)return;
+ const stC=col.mode==='intact'?col.trimC:col.timberC,rlC=col.accC;
+ const it=col.mode==='intact'?'vStone':'vWood';
+ for(const Bd of inst.buildings){
+  for(const S of Bd.stairs||[]){
+   if(!S.foot||!S.top||!S.dir)continue;
+   const d=S.dir,side=[-d[1],d[0]],hw=S.w*.5+.04;
+   for(const sg of[-1,1]){
+    const ox=side[0]*sg*hw,oz=side[1]*sg*hw;
+    vBeam([S.foot[0]+ox,S.y0+.12,S.foot[1]+oz],[S.top[0]+ox,S.y1-.06,S.top[1]+oz],.14,stC,it);
+    vBeam([S.foot[0]+ox,S.y0+.96,S.foot[1]+oz],[S.top[0]+ox,S.y1+.88,S.top[1]+oz],.06,rlC,it);
+    vB(it,S.foot[0]+ox,S.y0,S.foot[1]+oz,.07,.96,.07,0,stC);
+    vB(it,S.top[0]+ox,S.y1,S.top[1]+oz,.07,.88,.07,0,stC);
+   }
+   if(S.kind!=='stair'){
+    const rise=S.y1-S.y0,n=Math.max(10,Math.round(rise/.22));
+    for(let i=1;i<n;i++){
+     const f=i/n;
+     vB(it,S.foot[0]+(S.top[0]-S.foot[0])*f,S.y0+rise*f-.04,S.foot[1]+(S.top[1]-S.foot[1])*f,S.w,.05,.18,S.ry,stC);
+    }
+   }
+  }
+ }
+}
+
 /* Punch an open ground-level portal mouth in curved outer shells so the street lobby door & hollow rooms are unobstructed */
 function ancmPortalCut(x,y,z,cx,zf,hw,hh){
  return y<hh&&z>zf-2.6&&Math.abs(x-cx)<hw;
@@ -119,7 +164,7 @@ function ancmAddCrown(H,col,shellGeos,trimGeos,G,cx,topY,cz,rCrown,crownH){
   const gl=lathe({rFn:yy=>rr*.92*Math.pow(clamp(1-Math.pow(yy/Math.max(1.1,crownH*.65),2),0,1),.55),H:Math.max(1.1,crownH*.65),nu:24,nv:5});
   mesh(gl,col.glassMat,G,cx,topY+.1,cz);
  }else if(crId==='crown_cowls'){
-  const nc=H.frame.cowls||4,ch=Math.max(1.6,crownH*.82);
+  const nc=(H.frame.cowls == null ? 4 : H.frame.cowls),ch=Math.max(1.6,crownH*.82);
   for(let i=0;i<nc;i++){
    const th=i/nc*TAU+.4,rr=rCrown*.52;
    const cg=lathe({rFn:yy=>.55*(.45+.55*Math.pow(clamp(1-yy/ch,0,1),.7))+.12*Math.sin(yy*2.4),H:ch,flutes:5,amp:.24,twist:1.1,sharp:1.4,nu:16,nv:6});

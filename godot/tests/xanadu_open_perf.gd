@@ -5,8 +5,10 @@ extends SceneTree
 ## Never headless: frame times and looks from a headless run mean nothing (godot/CLAUDE.md). Vsync is off while it measures.
 ## X1 (the ground) has no towns mounted yet (02 mounts them from godot/data/xanadu-sphere/towns.json), so each stop's pose is
 ## taken from its site in the town table, not from a built block or view: city_block and door_transition at Erehwon's seat,
-## water_ground on Phish-Mārkit's shore looking east across the lake, forest_edge inland of Gārdan. The gate is >= 50 fps
-## (frame time p50) at every stop and hour; the 1% worst frame is reported beside it.
+## water_ground on Mingal-Mējar's shore looking east across the lake, forest_edge inland of Gārdans-Brāit. The gate is >= 50 fps
+## (frame time p50) at every stop and hour; the 1% worst frame is reported beside it. With --drawn the plants and the sward are
+## on (P5): each stop waits for them to stand, a fifth stop (meadow) is in the open country where they are thickest, and each
+## result carries the trees, clusters and blades drawn.
 
 const GATE_FPS := 50.0
 const WARM := 120
@@ -90,7 +92,7 @@ func _make_stops() -> void:
 	# city_block: over Erehwon's seat, from the lake side up into the town
 	var er: Vector2 = tw.get("s57bkv9741", Vector2.ZERO)
 	stops.append(["city_block", Vector3(er.x, _h(er.x, er.y + 320.0) + 38.0, er.y + 320.0), Vector3(er.x, _h(er.x, er.y - 200.0) + 15.0, er.y - 200.0)])
-	# water_ground: Phish-Mārkit's shore (the first land walking west from its seat), east across the lake 1.5 km
+	# water_ground: Mingal-Mējar's shore (the first land walking west from its seat), east across the lake 1.5 km
 	var fm: Vector2 = tw.get("xl.fish-market", Vector2(-49400.0, -20040.0))
 	var shore := fm
 	for k in range(0, 400):
@@ -99,12 +101,32 @@ func _make_stops() -> void:
 			shore = p
 			break
 	stops.append(["water_ground", Vector3(shore.x, maxf(_h(shore.x, shore.y), -520.0) + 3.2, shore.y), Vector3(shore.x + 1500.0, -519.5, shore.y)])
-	# forest_edge: Gārdan from inland (dz +45, at 4.5 m; target 20 m north at 8 m)
+	# forest_edge: Gārdans-Brāit from inland (dz +45, at 4.5 m; target 20 m north at 8 m)
 	var gd: Vector2 = tw.get("xl.garden", Vector2(-10000.0, -1980.0))
 	stops.append(["forest_edge", Vector3(gd.x, maxf(_h(gd.x, gd.y + 45.0), -520.0) + 4.5, gd.y + 45.0), Vector3(gd.x, maxf(_h(gd.x, gd.y - 20.0), -520.0) + 8.0, gd.y - 20.0)])
 	# door_transition: at Erehwon's citadel (the Vizier's block, citadel -424,-135), eye 1.7 m, 14 m short of the loggia
 	var dv := er + Vector2(-424.0, -135.0)
 	stops.append(["door_transition", Vector3(dv.x, _h(dv.x, dv.y + 16.5) + 1.7, dv.y + 16.5), Vector3(dv.x, _h(dv.x, dv.y + 2.5) + 2.4, dv.y + 2.5)])
+	# meadow (01-FLORA-AIR-PLAN.md P5): the four stops above stand in towns' cores, kept bare of trees and the sward, so the
+	# plants' heaviest case is a walker's eye in the open country: the first land point 3-9 km round Erehwon in no footprint
+	# (xanadu_flora_test's country point), looking 80 m along the ring
+	var fl: Object = scene.get("flora")
+	if fl != null:
+		var P := Vector2.INF
+		var dir := Vector2.ZERO
+		for r: float in [3000.0, 4500.0, 6000.0, 9000.0]:
+			for k in 24:
+				var a := TAU * k / 24.0
+				var q := er + Vector2(r * cos(a), r * sin(a))
+				if (region.call("lake_at", q.x, q.y) as Dictionary).is_empty() and not bool(fl.call("_in_house", q.x, q.y, 300.0)):
+					P = q
+					dir = Vector2(-sin(a), cos(a))
+					break
+			if P != Vector2.INF:
+				break
+		if P != Vector2.INF:
+			var T := P + dir * 80.0
+			stops.append(["meadow", Vector3(P.x, _h(P.x, P.y) + 1.7, P.y), Vector3(T.x, _h(T.x, T.y) + 1.2, T.y)])
 
 
 func _process(_dt: float) -> bool:
@@ -115,6 +137,13 @@ func _process(_dt: float) -> bool:
 		if region == null:
 			return false
 		_make_stops()
+		# --only=<stop>[,<stop>] and --hours=<h>[,<h>]: a narrower run while hunting a cost (the gate itself runs them all)
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--only="):
+				var keep := a.get_slice("=", 1).split(",")
+				stops = stops.filter(func(s: Array) -> bool: return keep.has(str(s[0])))
+			elif a.begins_with("--hours="):
+				hours = Array(a.get_slice("=", 1).split(",")).map(func(h: String) -> float: return float(h))
 		scene.set("clock_rate", 0.0)
 		job = -1
 		_next()
@@ -122,9 +151,10 @@ func _process(_dt: float) -> bool:
 	# the rings round the stop build over frames (never one long stall: the OS ghosts a window that stops answering)
 	if settling:
 		settle_frames += 1
-		if (settle_frames > 5 and bool(region.call("is_settled"))) or Time.get_ticks_msec() - settle_t0 > 90000:
+		if (settle_frames > 5 and bool(region.call("is_settled")) and _life_settled()) or Time.get_ticks_msec() - settle_t0 > 90000:
 			settling = false
-			print("  settled in %d ms" % (Time.get_ticks_msec() - settle_t0))
+			var st0: Array = stops[job / hours.size()]
+			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
 		return false
 	wait += 1
 	if wait <= WARM:
@@ -193,6 +223,37 @@ func _next() -> void:
 		host.call("set_chrome", false)
 
 
+## the plants and the sward round the stop standing (01-FLORA-AIR-PLAN.md P5: the gate is measured with them on). The library
+## reads on a worker (2.7 s warm, 12 s cold) and the sward builds on one: a stop measured before them measures a bare world
+## (perf1, 2026-12-07: every stop passed with no tree or blade drawn)
+func _life_settled() -> bool:
+	var fl: Object = scene.get("flora")
+	if fl != null and bool(fl.call("stale")):
+		return false
+	var gr: Object = scene.get("grass")
+	if gr != null and (int(gr.get("_task_id")) >= 0 or not (gr.get("_staged_res") as Dictionary).is_empty()):
+		return false
+	return true
+
+
+func _life() -> Dictionary:
+	var d := {}
+	var fl: Object = scene.get("flora")
+	if fl != null:
+		var c: Dictionary = fl.get("counts")
+		d["trees"] = int(c.get("trees", 0))
+		d["clusters"] = int(c.get("clusters", 0))
+		d["lib_ok"] = bool(fl.get("lib_ok"))
+		# each node on the foliage and bark shaders takes 16 slots of the instance-uniform buffer (65536 by default): an
+		# overflow draws nothing of the newest nodes and only prints an error, so the gate watches the count
+		d["nodes"] = (fl as Node).get_child_count()
+	var gr: Object = scene.get("grass")
+	if gr != null:
+		var g: Dictionary = gr.get("last_counts")
+		d["blades"] = int(g.get("near", 0)) + int(g.get("mid", 0)) + int(g.get("far", 0))
+	return d
+
+
 func _finish_job() -> void:
 	var st: Array = stops[job / hours.size()]
 	var hr: float = hours[job % hours.size()]
@@ -214,11 +275,14 @@ func _finish_job() -> void:
 	var rs: Dictionary = region.get("stats")
 	results.append({"stop": st[0], "hour": hr, "fps_p50": snappedf(fps, 0.1), "ms_p50": snappedf(p50, 0.01), "ms_p99": snappedf(p99, 0.01),
 		"draw_calls": dc, "primitives": prims, "chunks": int(rs.get("ground_chunks", 0)), "shot": name + ".png", "frames_drawn": drawn, "pass": good,
-		"spikes": spikes.duplicate()})
+		"life": _life(), "spikes": spikes.duplicate()})
 	for sp: Dictionary in spikes:
 		print("    spike frame %d: %.1f ms phases %s (gpu %.1f ms) %s" % [int(sp["frame"]), float(sp["ms"]), JSON.stringify(sp["phases"]), float(sp["render_gpu_ms"]), JSON.stringify(sp["changed"])])
 	spikes = []
-	print("%s  %-16s %5.2f h  %6.1f fps (p50 %.2f ms, 1%% worst %.2f ms)  %d draws, %d prims, %d of %d frames drawn" % ["PASS" if good else "FAIL", str(st[0]), hr, fps, p50, p99, dc, prims, drawn, MEASURE])
+	var sn := _snap()
+	results[-1]["render_gpu_ms"] = sn["render_gpu_ms"]
+	results[-1]["render_cpu_ms"] = sn["render_cpu_ms"]
+	print("%s  %-16s %5.2f h  %6.1f fps (p50 %.2f ms, 1%% worst %.2f ms; gpu %.1f ms, render cpu %.1f ms)  %d draws, %d prims, %d of %d frames drawn" % ["PASS" if good else "FAIL", str(st[0]), hr, fps, p50, p99, float(sn["render_gpu_ms"]), float(sn["render_cpu_ms"]), dc, prims, drawn, MEASURE])
 
 
 func _report() -> void:

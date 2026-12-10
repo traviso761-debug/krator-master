@@ -29,7 +29,7 @@ Owned elsewhere, listed only:
 
 | | |
 |---|---|
-| Record | `XAN_TUNE` `mine('smgxtultfq', ..., 911, 1665, 950, 'sxan7r1sln', 'goldore', T.mine.goldore)`: 950 people, a work camp (diet `camp`), its works `smgxtultfq.works` (kind `adit`, crew 760), 6,400 kg of ore a year (about 210 kg of gold), on a lode field of `T.fieldYears` (210) years; its ore to Strongwall by `mine.gold` (50 km, 2 carriers), the Fifth taken at Strongwall's assay; its grain, salt, tea and tools up `road.sw-gold` |
+| Record | `XAN_TUNE` `mine('smgxtultfq', ..., 911, 1665, 950, 'sxan7r1sln', 'goldore', T.mine.goldore)`: 950 people, a work camp (diet `camp`), its works `smgxtultfq.works` (kind `adit`, crew 760), 6,400 kg of `goldore` a year (about 210 kg of gold), on a lode field of `T.fieldYears` (210) years. **`goldore` is the mill's concentrate** (the owner, 2026-12-07, `GOLD-PROPS-SCOPE.md` answer 1): the miners break and the stamp mill crushes thousands of tonnes of quartz here, and what the record makes is the sorted concentrate that leaves the mill camp sealed in hide sacks (`xau_concentrate_sack_sealed`), a small, guarded load; it goes to Strongwall by `mine.gold` (50 km, 2 carriers), the Fifth taken at Strongwall's assay; its grain, salt, tea and tools up `road.sw-gold` |
 | Pin | `smgxtultfq`, "Xanadu gold mines (to be named)", type `village`, 911,1665: **renamed "Kōlḍ-Lōḍ"** in the queue's next records-only batch (the owner, 2026-11-22). The tune's name follows in the same commit as the page (*proposed*: `'Kōlḍ-Lōḍ (the Cold Lode: the gold mines on the lode)'`), `test-xan-economy.js` passing unchanged |
 | Ground | the model's cell 4,812 m, 3 % slope, relief 511 m within 7 km, the highest ground at 5,133 m; tundra, about -6 °C mean (BUILD-OUT 1e); no water within 12 km on the model (the camp melts snow and draws from a tarn: the region's streams at 1:1 decide). Strongwall's plan: blocked from the fort by the scarp, 1,400 m short of line of sight |
 | Province | P4, Gōlḍ-Mārch (seat Strongwall) |
@@ -41,8 +41,8 @@ is laid as **two camps on the one record**:
   the Fifth's first count, the miners' shrine;
 - **the mill camp** (450), 2-3 km down the valley where water can be had: the stamp mill and the ore yard (a watermill and
   workshops stand in: the kit has no stamp mill), the smithy for the picks and drills, the stores, the muleteers' corral
-  for the ore train to Strongwall, the overseer's house and a small watch (`xa_fort_post`) of the Golden Tears, who escort the
-  ore and the Fifth (`T.tears`).
+  for the concentrate train to Strongwall (the sealed sacks of the mill's concentrate, the sim's `goldore`), the overseer's
+  house and a small watch (`xa_fort_post`) of the Golden Tears, who escort the concentrate and the Fifth (`T.tears`).
 
 Both on `KHAMLET.xanaduRow({camp: true, mineHead: true, shrine: true})` (`focus: 'mine'`), each `popMax` its share; the
 census splits the record's 950 across the two by `spec.share` (*proposed*: core/hamlet's camp census is TODO.md's

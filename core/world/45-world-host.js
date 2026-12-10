@@ -129,9 +129,15 @@ function weather(){if(WX.W||WX.off)return WX.W;
  for(const [m,o] of WX.queue)shadeNow(m,o);WX.queue.length=0;
  return WX.W;}
 
+const OBS={held:false,world:null};
 return{renderer,scene,camera,sun,hemi,fill,HAZE,SUN_DIR,TICKS,SRC,clock:CLOCK,hour:hourNow,sunAt,shadow,weather,shade,wx:WX,
- // the nursery: flat ground at the origin with a fixed profile; origin is the LOD spine the builders measure from
- nursery(profile,origin){SRC.mode='nursery';SRC.profile=profile;BIO.host.origin=[origin||[0,0]];BIO.host.center=origin||[0,0];lx=NaN;},
- world(){SRC.mode='world';SRC.profile=null;BIO.host.origin=[[0,0]];BIO.host.center=[0,0];lx=NaN;},
+ // the nursery: flat ground at the origin with a fixed profile; origin is the LOD spine the builders measure from.
+ // Each grow keeps its own keep-clear list: a floor patch's rocks (grown on the stage, kept in the list) blocked the next
+ // tree's boughs and crowns at the origin, so a prototype's shape hung on what grew before it (the Xanadu library's bare
+ // and floating crowns, 2026-12-07). world() hands the world's own list back.
+ nursery(profile,origin){SRC.mode='nursery';SRC.profile=profile;BIO.host.origin=[origin||[0,0]];BIO.host.center=origin||[0,0];lx=NaN;
+  if(!OBS.held){OBS.held=true;OBS.world=BIO.host.obstacles;}BIO.host.obstacles=[];},
+ world(){SRC.mode='world';SRC.profile=null;BIO.host.origin=[[0,0]];BIO.host.center=[0,0];lx=NaN;
+  if(OBS.held){BIO.host.obstacles=OBS.world;OBS.held=false;OBS.world=null;}},
  fieldSource(grid,groundAt){SRC.grid=grid;SRC.groundAt=groundAt||null;lx=NaN;}};
 })();

@@ -32,7 +32,7 @@ function buildXaArena(G,o){reseed(31601+(o.v|0));const V=xV(o),R=V===1?18:22,H=V
  xnXHOct(R,null,(cx,cz,a,L)=>{const p=loc(cx,cz,-L*.4,-T*.8/2+.5,a),q=loc(cx,cz,L*.4,-T*.8/2+.5,a);xnPennants([p[0],H+4.8,p[1]],[q[0],H+4.8,q[1]],9);});
  // outside: paving before the gate, stalls, lamps, the crowd
  xnPave(0,R+T/2+7,16,8,0,stone,2.4);for(const s of[-1,1]){vB('vWood',s*7,0,R+T/2+5,2.4,.9,1,0,tim);vnAwning(s*7,2.6,R+T/2+4.5,0,2.8,1.4,xC(xPick(XPAL.cloth)));for(const u of[-1,1])vPst('vPost',s*7+u*1.3,0,R+T/2+5.9,.06,2.6,tim);}
- if(xLit())for(const s of[-1,1])vnLampPost(s*4.5,0,R+T/2+7,3.6);vnFolk(0,R+T/2+8,6,4);}
+ if(xLit())for(const s of[-1,1])vnLampPost(s*4.5,0,R+T/2+7,3.6);}
 // ---------------------------------------------------------------- the amphitheatre
 function buildXaAmphitheatre(G,o){reseed(31611+(o.v|0));const V=xV(o),N=V===1?5:V===2?9:7;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),rub=xC(xPick(XPAL.rubble)),trim=xC(XPAL.red),tim=xC(xPick(XPAL.dark)),lit=xLit()?'lit':'glass';
@@ -51,7 +51,7 @@ function buildXaAmphitheatre(G,o){reseed(31611+(o.v|0));const V=xV(o),N=V===1?5:
   for(const u of[-7,7])xnTibWin(u,1.2+5.4,z-1.6,Math.PI,.9,1.3,lit,trim,{noVal:true});
   xnFlatRoof(0,1.2+H,z,W,3.2,0,wash,{band:true,gold:true,parapet:.5,corner:'gold'});if(V===2)xnGiltRoof(0,1.2+H+.3,z,8,2.6,0,{frame:1.4,over:.8});for(const s of[-1,1])xnFlagpole(s*(W/2-1),1.2+H+.5,z,4,xC(XPAL.saffron));
   for(const s of[-1,1]){vB('xWashB',s*(W/2+2.5),0,z-1,5,4.5,7,0,wash);xnFlatRoof(s*(W/2+2.5),4.5,z-1,5,7,0,wash,{parapet:.4});vnDoor(s*(W/2+2.5),0,z-4.5,Math.PI,1.2,2.2,'vWood',tim,tim,false);}}
- if(xLit())for(const s of[-1,1])vnLampPost(s*9,0,-2,3.4);vnFolk(0,0,4,2.5);xnFolk(0,1.2,5,2,2);}
+ if(xLit())for(const s of[-1,1])vnLampPost(s*9,0,-2,3.4);xnSkipRng((2)*4);}
 // ---------------------------------------------------------------- the public baths
 function buildXaBath(G,o){reseed(31621+(o.v|0));const V=xV(o),W=24,D=16,H=5.6;
  const wash=xC(xPick(XPAL.wash)),stone=xC(xPick(XPAL.stone)),tile=xC(xPick(XPAL.tile)),gold=xC(xPick(XPAL.gold)),tim=xC(xPick(XPAL.dark)),rub=xC(xPick(XPAL.rubble));
@@ -72,7 +72,7 @@ function buildXaBath(G,o){reseed(31621+(o.v|0));const V=xV(o),W=24,D=16,H=5.6;
  kput('xDrumS',[6,0,-D/2-3.2],null,[2.6,4.6,2.6],stone);vB('xWaterB',6,4.4,-D/2-3.2,3.6,.1,3.6,0,xC(XPAL.water));beam('vPipe',[6,3.8,-D/2-3.2],[3,3.8,-D/2],.12,.12,xC(0x2e2a26));
  for(let k=0;k<12;k++)vB('vWood',-11.5,.1+Math.floor(k/4)*.3,-D/2-2+ (k%4)*.6,2.4,.28,.28,0,xC(xPick(XPAL.timber)));
  xnPave(0,D/2+6,W-4,8,0,stone,2.4);xnFountain(0,0,D/2+6,2.4,stone);for(const s of[-1,1]){xnCypress(s*8,D/2+3.5,6);xnTree(s*8,D/2+8.5,4);vB('vStone',s*4.5,0,D/2+9,2.4,.5,.6,0,stone);}
- if(xLit())for(const s of[-1,1])vnLampPost(s*3.6,0,D/2+3.2,3.4);vnFolk(0,D/2+7,4,3);}
+ if(xLit())for(const s of[-1,1])vnLampPost(s*3.6,0,D/2+3.2,3.4);}
 // ---------------------------------------------------------------- the public garden
 function buildXaGarden(G,o){reseed(31631+(o.v|0));const V=xV(o),W=38,D=30;
  const stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),tile=xC(xPick(XPAL.tile)),tim=xC(xPick(XPAL.dark));
@@ -88,7 +88,7 @@ function buildXaGarden(G,o){reseed(31631+(o.v|0));const V=xV(o),W=38,D=30;
  xnPavilion(0,0,-D/2+4,6,4.4,3.4,0,{c:xC(XPAL.red),tileC:tile,over:1.0});vB('vStone',0,.3,-D/2+4,5,.4,3.4,0,stone);
  for(const s of[-1,1]){vB('vStone',s*10,0,-D/2+4,2.6,.5,.7,0,stone);vB('vStone',s*10,.5,-D/2+3.75,2.6,.4,.15,0,stone);}
  xnShrine(-W/2+4,0,-D/2+4,.9);xnPool(W/2-5,.02,-D/2+5,4,3,0,stone);
- if(xLit())for(const s of[-1,1]){vnLampPost(s*8,0,D/2-2,3.4);vnLampPost(s*8,0,-D/2+8,3.4);}vnFolk(0,D/2+2.5,4,3);vnFolk(0,4,3,4);}
+ if(xLit())for(const s of[-1,1]){vnLampPost(s*8,0,D/2-2,3.4);vnLampPost(s*8,0,-D/2+8,3.4);}}
 
 const XTAG_PUB=(more)=>({type:['civic'].concat(more||[]),wealth:'civic',lit:true});
 XA.def({key:'xa_arena',name:'Arena',family:'Public',tags:XTAG_PUB(),w:58,d:64,h:19,fw:50,fd:50,build:buildXaArena});

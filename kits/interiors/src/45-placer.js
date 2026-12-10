@@ -5,6 +5,9 @@
    1. FILTER  setting in {indoor, both}, rooms contains room.kind (or one of IX.KIND_ALIAS[kind]), fits under the ceiling;
               culture tried along the chain own -> CULTURE_FAMILY -> any (opts.fallback:
               'any' default | 'family' | 'none'); every step down the chain is reported.
+              A kind whose program says own: true (30-programs.js) runs the chain twice: first over the pieces
+              whose rooms list the kind itself, then over those that only list an alias; the optional pieces
+              likewise, the alias pass taking only the budget the own pass left. Any other kind: one pool.
    2. REQUIRE the room kind's PROGRAMS[kind].require slots first, then its optional pieces.
               Each piece goes where its anchor and ROLES ask: against a wall (back to the wall,
               clear of its back clearance), free-standing, beside a table, hung, or on a top.
@@ -20,7 +23,13 @@
    pieces placed before the one that failed: a discrepancy tells piece i to refuse the first
    slot(s) greedy gave it (and anything within 0.6 m of them), so it lands somewhere else and
    leaves room. Discrepancy vectors are tried in a fixed order (fewest first, earliest piece
-   first), at most opts.backtrack runs (default 48; 0 = greedy only). Deterministic: every run
+   first), at most opts.backtrack runs (default 48; 0 = greedy only). The poses never change WHICH
+   piece a requirement took, so when they fail too, a PIECE search follows (at most opts.backtrack
+   runs more): each required item placed before the one that failed, latest first, is told to
+   refuse the piece it took, and then the one it took instead (each refusal tried with the same
+   pose discrepancies), until the room is whole or that item's pool is spent (a bedroll row that fills a small tent's back wall gives way to a single
+   bed, so the second bed fits). Only a room still missing a required piece reaches either
+   search, so a room that furnished whole furnishes as before. Deterministic: every run
    reseeds from the room. plan.stats = { ms, runs } says what it cost (not exported: timing).
    A room's fixtures (a stair, a stairwell: 20-rooms.js) are in place before anything else.
    Ported from Yuni's furnishGroup (settlements/yuni/src/64-interiors.js): its anchors (back,
@@ -138,13 +147,44 @@
           if (!nf) break;
         }
       }
+      /* the piece search (header): refuse what the items before the failing one took, latest item first */
+      if (best.nofit) {
+        const trace = [];
+        const plan0 = furnishOnce(room, catalog, opts, best.order, null, null, trace); runs++;
+        const fail0 = nofitOf(plan0)[0];
+        let n = 0;
+        for (let j = fail0 ? fail0.item - 1 : -1; j >= 0 && best.nofit && n < budget; j--) {
+          const refuse = {};
+          let k = trace[j];
+          while (k && best.nofit && n < budget) {
+            (refuse[j] = refuse[j] || []).push(k);
+            let next = null;
+            /* the piece refused, then the same pose discrepancies again (the piece it takes instead may need moving too) */
+            for (const vec of [null].concat(vecs)) {
+              if (n >= budget || !best.nofit) break;
+              const tr = [];
+              const plan = furnishOnce(room, catalog, opts, best.order, vec, refuse, tr); runs++; n++;
+              if (!vec) next = tr[j];
+              const nf = nofitOf(plan).length;
+              if (nf < best.nofit) {
+                plan.report.passes = best.plan.report.passes;
+                plan.report.backtrack = { skips: vec, refuse: { item: j, keys: refuse[j].slice() } };
+                best = { plan: plan, nofit: nf, order: best.order };
+              }
+            }
+            k = next;
+          }
+        }
+      }
       if (!best.plan.report.backtrack) best.plan.report.backtrack = { skips: null, tried: vecs.length };
     }
     best.plan.stats = { ms: Math.round((now() - t0) * 100) / 100, runs: runs };
     return best.plan;
   };
 
-  function furnishOnce(room, catalog, opts, reqs, skips) {
+  /* refuse: { item: [keys] } pieces a required item may not take (the piece search); trace: when given, trace[item] = the key
+     each required item took */
+  function furnishOnce(room, catalog, opts, reqs, skips, refuse, trace) {
     const seed = ((room.seed ^ (opts.seed || 0)) >>> 0);
     const rng = IX.rng(seed);
     const fallback = opts.fallback || 'any';
@@ -204,12 +244,22 @@
        its court ones, and a court room never lacks a bed for want of a court bed. */
     const BAND = IX.WEALTH_MARGIN == null ? 0.1 : IX.WEALTH_MARGIN;
     function inBand(d) { return !d.wealth || (room.wealth >= d.wealth[0] - BAND && room.wealth <= d.wealth[1] + BAND); }
-    function levels(scope) {
-      const L = chain.map(function (c) { return { culture: c, list: base.filter(function (d) { return d.culture === c && inBand(d); }) }; });
-      const off = chain.map(function (c) { return { culture: c, offTier: true, list: base.filter(function (d) { return d.culture === c && !inBand(d); }) }; });
+    function levelsOf(scope, pool) {
+      const L = chain.map(function (c) { return { culture: c, list: pool.filter(function (d) { return d.culture === c && inBand(d); }) }; });
+      const off = chain.map(function (c) { return { culture: c, offTier: true, list: pool.filter(function (d) { return d.culture === c && !inBand(d); }) }; });
       if (scope === 'none') return [L[0], off[0]];
       if (scope === 'family') return L.concat(off);
-      return L.concat(off, [{ culture: '*', list: base.filter(function (d) { return chain.indexOf(d.culture) < 0; }) }]);
+      return L.concat(off, [{ culture: '*', list: pool.filter(function (d) { return chain.indexOf(d.culture) < 0; }) }]);
+    }
+    /* own: true (the program's opt-in): the kind's own pieces, the whole chain, before the alias-only pieces */
+    const ownFirst = !!prog.own && kinds.length > 1;
+    const ownPool = ownFirst ? base.filter(function (d) { return (d.rooms || []).indexOf(room.kind) >= 0; }) : null;
+    const aliasPool = ownFirst ? base.filter(function (d) { return (d.rooms || []).indexOf(room.kind) < 0; }) : null;
+    function levels(scope, part) {
+      if (!ownFirst) return levelsOf(scope, base);
+      if (part === 'own') return levelsOf(scope, ownPool);
+      if (part === 'alias') return levelsOf(scope, aliasPool);
+      return levelsOf(scope, ownPool).concat(levelsOf(scope, aliasPool));
     }
     function pickVariant(d) {
       const n = d.variants || 1;
@@ -223,6 +273,17 @@
     function exempt(P, Q, pairedHost) {      /* a seat and the table it is drawn up to ignore each other's clearance */
       return pairedHost && pairedHost === Q;
     }
+    /* the lowest the room's vaulted ceiling comes over a footprint: its corners, mid-sides and centre */
+    function vaultLow(fp) {
+      const C = G.corners(fp);
+      let lo = 1e9, cx = 0, cz = 0;
+      for (let i = 0; i < C.length; i++) {
+        const a = C[i], b = C[(i + 1) % C.length];
+        lo = Math.min(lo, IX.ceilAt(room, a[0], a[1]), IX.ceilAt(room, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+        cx += a[0] / C.length; cz += a[1] / C.length;
+      }
+      return Math.min(lo, IX.ceilAt(room, cx, cz));
+    }
     function geomOK(P, x, z, ry, hostQ, pairedHost) {
       const fp = G.rect(x, z, ry, P.w, P.d), layer = layerOf(P);
       if (layer === 'surface') {
@@ -231,10 +292,13 @@
         for (const c of G.corners(fp)) if (!G.containsPt(top, c[0], c[1])) return null;
         for (const Q of placed) if (Q.layer === 'surface' && Q.host === hostQ.id && G.overlap(fp, Q.fp, EPS)) return null;
         if (hostQ.top + P.h > room.y + room.h - 0.02) return null;
+        if (room.vault && hostQ.top + P.h > vaultLow(fp) - 0.02) return null;
         return { fp: fp, zones: [] };
       }
       if (!G.rectInPoly(room.poly, fp, 0.02)) return null;
       if (P.h > room.h - 0.02) return null;
+      /* under a vault (20-rooms IX.ceilAt): a standing piece's top clears the ceiling over its whole footprint */
+      if (room.vault && layer !== 'ceiling' && room.y + P.h > vaultLow(fp) - 0.02) return null;
       if (layer === 'ceiling') {
         for (const Q of placed) {
           if (Q.layer === 'ceiling' && G.overlap(fp, Q.fp, EPS)) return null;
@@ -420,8 +484,8 @@
     /* ---- 2. REQUIRE, then optional */
     const used = {};
     function offRole(d) { return d.anchor === 'wall' && (IX.ROLES[d.type] || 'centre') === 'centre' ? 1 : 0; }
-    function attempt(list, need, preferKey, ban) {
-      const order = rng.shuffle(list.slice());
+    function attempt(list, need, preferKey, ban, refused) {
+      const order = rng.shuffle(refused ? list.filter(function (d) { return refused.indexOf(d.key) < 0; }) : list.slice());
       if (preferKey) order.sort(function (a, b) { return (b.key === preferKey) - (a.key === preferKey); });
       else order.sort(function (a, b) { return (used[a.key] || 0) - (used[b.key] || 0); });   /* variety first */
       /* a type that stands free (a table) prefers pieces that can: a wall-anchored console comes last */
@@ -452,9 +516,9 @@
       for (let i = 0; i < rec.n; i++) {
         let Q = null;
         const item = nItem++;
-        const ban = skips && skips[item] ? { left: skips[item], poses: [] } : null;
+        const ban = skips && skips[item] ? { left: skips[item], poses: [] } : null, refused = refuse && refuse[item] || null;
         for (const lv of L) {
-          Q = attempt(lv.list, rq.need, lastKey, ban);
+          Q = attempt(lv.list, rq.need, lastKey, ban, refused);
           if (Q) {
             if (lv.culture !== room.culture) report.fallbacks.push({ need: rq.need, wanted: room.culture, used: Q.P.culture, key: Q.P.key });
             break;
@@ -462,34 +526,42 @@
         }
         if (!Q) { report.missing.push({ need: rq.need, types: rq.types, reason: 'no-fit', index: i, item: item }); nItem += rec.n - i - 1; break; }
         lastKey = Q.P.key; rec.placed++;
+        if (trace) trace[item] = Q.P.key;
       }
     }
     if (opts.optional !== false) {
       const budget = Math.max(0, Math.floor(room.area / prog.extra * (0.5 + room.wealth)));
-      const own = levels('family');
       const counts = prog.optional.map(function () { return 0; });
-      const dead = prog.optional.map(function () { return false; });
-      let added = 0, guard = 0;
-      while (added < budget && guard++ < 60) {
-        let any = false;
-        for (let gi = 0; gi < prog.optional.length && added < budget; gi++) {
-          const O = prog.optional[gi];
-          if (dead[gi] || counts[gi] >= O.max) continue;
-          any = true;
-          let Q = null;
-          for (const lv of own) {
-            const list = lv.list.filter(function (d) {
-              return (!O.types || O.types.indexOf(d.type) >= 0) && (!O.anchor || (d.anchor || 'floor') === O.anchor);
-            });
-            if (list.length && (Q = attempt(list, null))) break;
+      let added = 0;
+      /* one pass over the pool; own: true makes it two, the kind's own pieces then the alias pieces in what is left
+         (in the own pass a piece is taken at most IX.OWN_REPEAT times, 2: not three pyx cabinets in one weighing hall) */
+      const OWN_REPEAT = IX.OWN_REPEAT == null ? 2 : IX.OWN_REPEAT;
+      for (const part of ownFirst ? ['own', 'alias'] : [null]) {
+        const own = levels('family', part);
+        const dead = prog.optional.map(function () { return false; });
+        let guard = 0;
+        while (added < budget && guard++ < 60) {
+          let any = false;
+          for (let gi = 0; gi < prog.optional.length && added < budget; gi++) {
+            const O = prog.optional[gi];
+            if (dead[gi] || counts[gi] >= O.max) continue;
+            any = true;
+            let Q = null;
+            for (const lv of own) {
+              const list = lv.list.filter(function (d) {
+                return (!O.types || O.types.indexOf(d.type) >= 0) && (!O.anchor || (d.anchor || 'floor') === O.anchor) &&
+                  (part !== 'own' || (used[d.key] || 0) < OWN_REPEAT);   /* the own pass: a piece at most twice, then the aliases' */
+              });
+              if (list.length && (Q = attempt(list, null))) break;
+            }
+            if (Q) {
+              counts[gi]++; added++;
+              /* a desk is used from a chair: one is tried at once (a seat stands at a placed desk, IX.ROLES) */
+              if (Q.P.type === 'desk') for (const lv of own) { const chairs = lv.list.filter(function (d) { return d.type === 'chair'; }); if (chairs.length && attempt(chairs, null)) break; }
+            } else dead[gi] = true;
           }
-          if (Q) {
-            counts[gi]++; added++;
-            /* a desk is used from a chair: one is tried at once (a seat stands at a placed desk, IX.ROLES) */
-            if (Q.P.type === 'desk') for (const lv of own) { const chairs = lv.list.filter(function (d) { return d.type === 'chair'; }); if (chairs.length && attempt(chairs, null)) break; }
-          } else dead[gi] = true;
+          if (!any) break;
         }
-        if (!any) break;
       }
       report.optional = added;
     }
@@ -500,7 +572,9 @@
     const placements = furn.map(function (Q, i) {
       const P = Q.P;
       const hostQ = Q.host ? placed.filter(function (H) { return H.id === Q.host; })[0] : null;
-      const y = catalog.anchorY(P.key, P.variant, { floorY: room.y, surfaceY: hostQ ? hostQ.top : null, ceilingY: room.y + room.h });
+      /* under a vault a hung piece hangs from the lowest the ceiling comes over it */
+      const cY = room.vault && Q.layer === 'ceiling' ? vaultLow(Q.fp) : room.y + room.h;
+      const y = catalog.anchorY(P.key, P.variant, { floorY: room.y, surfaceY: hostQ ? hostQ.top : null, ceilingY: cY });
       const p = { id: Q.id, key: P.key, variant: P.variant, seed: 1 + ((seed + i * 7919) % 99991), x: Q.x, z: Q.z, ry: Q.ry, y: R3(y),
         anchor: P.anchor, type: P.type, role: Q.role, catRole: P.desc.role || null, culture: P.culture, need: Q.need || null, host: Q.host,
         w: R3(P.w), d: R3(P.d), h: R3(P.h), clearance: P.clear };

@@ -53,7 +53,7 @@ ZJ_API.openings=()=>SV_OPEN.stats();ZJ_API.doorExport=()=>KDOOR.export();ZJ_API.
 addEventListener('resize',()=>{skyCam.aspect=innerWidth/innerHeight;skyCam.updateProjectionMatrix();});
 
 // ---------------------------------------------------------------- the page, handed to the host
-if(typeof window!=='undefined')window.REG=REG;
+// REG stays the page's const: a page-scope const reaches every later script and page.evaluate (window.REG made a second declaration, tools/check_assembly CLASH)
 if(typeof zjModViews==='function')zjModViews(VIEWS,ROWS,SITES);
 KHOST.take(KHOST.standard({build:'zeijani',title:TITLE,
  hint:'Cut-away (X) opens the buildings and the rock, Night (N) lights the lamps, E opens or shuts the door in reach; the tools in the inspector panel lay out a polygon or a path',

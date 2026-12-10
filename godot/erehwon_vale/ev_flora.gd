@@ -144,6 +144,11 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	return str(SP[int((P[P.size() - 1] as Array)[0])])
 
 
+## the dry uplands' floor: the library's garrigue tuft, blood grass and limestone (xanadu/xa_flora.gd adds the maquis)
+func _dry_cluster(_x: float, _z: float, u: float, _u2: float, patch: float) -> String:
+	return "xa_garrigue" if u < 0.24 * (0.6 + patch) else ("xa_blood" if u < 0.30 else ("xa_boulder" if u > 0.988 else ""))
+
+
 ## the kit's floor (biomes/xanadu/src/60-biome-xanadu-floor.js) by its zones, as the library's clusters
 func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	if _in_house(x, z, 0.0) or Vector2(x, z).length() < CITY_R * 0.85:
@@ -169,7 +174,7 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	if float(Z["crag"]) > 0.45 or sl > 0.5:
 		return "xa_garrigue" if u < 0.18 else ("xa_boulder" if u > 0.975 else "")
 	if float(Z["dry"]) > 0.4:
-		return "xa_garrigue" if u < 0.24 * (0.6 + patch) else ("xa_blood" if u < 0.30 else ("xa_boulder" if u > 0.988 else ""))
+		return _dry_cluster(x, z, u, u2, patch)
 	if float(Z["forest"]) > float(Z["vale"]):
 		return "xa_fern" if u < 0.20 else ("xa_moss" if u < 0.30 else ("xa_cobra" if u < 0.33 else ("xa_boulder" if u > 0.99 else "")))
 	# THE VALE: the meadow and its flower drifts, the blood grass and plumes, the box domes the nearer the city

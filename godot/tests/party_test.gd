@@ -411,6 +411,26 @@ func _process(_dt: float) -> bool:
 	var labels: Array = []
 	_labels(yard, labels)
 	ok("no lettering in the world", labels.is_empty())
+	# ---- the actions panel: every key as a button, every demo in the list -----------------------------------------------
+	var ap: Node = yard.get("actions_ui")
+	var btns: Dictionary = ap.get("buttons") if ap != null else {}
+	var want := ["Raid", "First person", "Parry", "Dodge", "Aim at", "Warhead", "Inventory", "Equipment", "Next", "Put down", "Clock", "Back", "Run", "Spawn houses"]
+	var missing := want.filter(func(w: String) -> bool: return not btns.has(w))
+	var dl: OptionButton = ap.get("demo_btn") if ap != null else null
+	ok("the actions panel has a button for each key, the demos' list and Run", missing.is_empty() and dl != null and dl.item_count == (yard.call("demo_names") as Array).size()
+		and dl.item_count >= 30, "missing %s; %d demos" % [str(missing), dl.item_count if dl != null else -1])
+	party.call("select", kira)
+	(btns["Next"] as Button).pressed.emit()
+	var next_ok: bool = party.call("leader") == kiri
+	(btns["Inventory"] as Button).pressed.emit()
+	var inv_ok: bool = (hud.get("inv_win") as Control).visible
+	(btns["Inventory"] as Button).pressed.emit()
+	var foes0: int = (yard.get("combat").get("foes") as Array).size()
+	(btns["Raid"] as Button).pressed.emit()
+	var raid_ok: bool = (yard.get("combat").get("foes") as Array).size() == foes0 + 3
+	ok("its buttons do what the keys do: Next selects Kiri, Inventory opens hers, Raid brings three raiders", next_ok and inv_ok and raid_ok,
+		"next %s, inventory %s, raid %s" % [next_ok, inv_ok, raid_ok])
+	ok("Spawn houses shows while no house stands (the yard a test's fixture)", (btns["Spawn houses"] as Button).visible == (yard.get("houses_dw") == null))
 	print("party_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

@@ -1,0 +1,319 @@
+{
+ "edit": "5.1 edit 51: Lake Erehwon's rivers and inland villages; Thalaba's river joined (the owner, 2026-12-07)",
+ "date": "2026-12-07",
+ "key": "5.1e51",
+ "qori": {
+  "id": "r_e51_qori",
+  "km": 61.1,
+  "source_m": 846.1,
+  "mouth": [
+   823.0,
+   1500.0
+  ],
+  "points": 16,
+  "max_cut_m": 50,
+  "catchment_km2": 2808,
+  "q_mouth_m3s": 26.5,
+  "width_m": 39
+ },
+ "erehwon": {
+  "id": "r_e51_erehwon",
+  "km": 14.1,
+  "source_m": 543.7,
+  "mouth": [
+   841.0,
+   1507.0
+  ],
+  "points": 5,
+  "max_cut_m": 36,
+  "catchment_km2": 24,
+  "q_mouth_m3s": 0.2,
+  "width_m": 6
+ },
+ "thalaba_extra_cut_m": {
+  "max": 60.0,
+  "points": 21,
+  "rounds": 9
+ },
+ "thalaba": {
+  "course_km": 40.8,
+  "solt_km_old": 94.8,
+  "solt_km_new": 113.0,
+  "dry_reach_km": 22.5,
+  "bed_head_m": 1808,
+  "bed_end_m": 123,
+  "max_cut_m": 91,
+  "swit_q_m3s": 140.6,
+  "lost_points": 5
+ },
+ "phish": {
+  "id": "r_e51_phish",
+  "km": 111.6,
+  "source_m": 1689.2,
+  "mouth": [
+   814.0,
+   1497.0
+  ],
+  "points": 29,
+  "max_cut_m": 54,
+  "catchment_km2": 7468,
+  "q_mouth_m3s": 63.5,
+  "width_m": 40,
+  "hollows": [
+   {
+    "cells": 8,
+    "spill_m": 148,
+    "depth_m": 431,
+    "floor_was_m": -283,
+    "outlet_cut_m": 26,
+    "lake_m": 122,
+    "lake_cells": 5,
+    "lake_floor_m": 110,
+    "at": [
+     786,
+     1497
+    ]
+   },
+   {
+    "cells": 29,
+    "spill_m": 120,
+    "depth_m": 628,
+    "floor_was_m": -507,
+    "outlet_cut_m": 36,
+    "lake_m": 84,
+    "lake_cells": 17,
+    "lake_floor_m": 72,
+    "at": [
+     793,
+     1499
+    ]
+   },
+   {
+    "cells": 2,
+    "spill_m": 667,
+    "depth_m": 26,
+    "floor_was_m": 641,
+    "outlet_cut_m": 17,
+    "lake_m": 650,
+    "lake_cells": 2,
+    "lake_floor_m": 638,
+    "at": [
+     777,
+     1502
+    ]
+   }
+  ]
+ },
+ "villages": [
+  {
+   "key": "v1",
+   "where": "west of Phish-Mārkit",
+   "mark_px": [
+    795.78,
+    1505.27
+   ],
+   "px": [
+    795,
+    1504
+   ],
+   "ground_m": 163,
+   "slope_pct": 2.6,
+   "climate": "Cfb",
+   "km_from_mark": 3.0,
+   "hamlets": [
+    {
+     "px": [
+      793,
+      1501
+     ],
+     "ground_m": 91,
+     "slope_pct": 3.7,
+     "focus": "farming",
+     "km_from_village": 7.2
+    },
+    {
+     "px": [
+      799,
+      1504
+     ],
+     "ground_m": 131,
+     "slope_pct": 2.9,
+     "focus": "ranching",
+     "km_from_village": 8.0
+    }
+   ]
+  },
+  {
+   "key": "v2",
+   "where": "south of Erehwon",
+   "mark_px": [
+    865.05,
+    1525.14
+   ],
+   "px": [
+    865,
+    1525
+   ],
+   "ground_m": 452,
+   "slope_pct": 4.8,
+   "climate": "Cfb",
+   "km_from_mark": 0.3,
+   "hamlets": [
+    {
+     "px": [
+      868,
+      1527
+     ],
+     "ground_m": 358,
+     "slope_pct": 0.7,
+     "focus": "farming",
+     "km_from_village": 7.2
+    },
+    {
+     "px": [
+      865,
+      1529
+     ],
+     "ground_m": 414,
+     "slope_pct": 1.6,
+     "focus": "ranching",
+     "km_from_village": 8.0
+    }
+   ]
+  },
+  {
+   "key": "v3",
+   "where": "east of Ālph-Hēd",
+   "mark_px": [
+    911.81,
+    1501.15
+   ],
+   "px": [
+    916,
+    1497
+   ],
+   "ground_m": 1659,
+   "slope_pct": 2.2,
+   "climate": "Csb",
+   "km_from_mark": 11.8,
+   "hamlets": [
+    {
+     "px": [
+      920,
+      1497
+     ],
+     "ground_m": 1696,
+     "slope_pct": 2.1,
+     "focus": "farming",
+     "km_from_village": 8.0
+    },
+    {
+     "px": [
+      914,
+      1494
+     ],
+     "ground_m": 1646,
+     "slope_pct": 1.6,
+     "focus": "ranching",
+     "km_from_village": 7.2
+    }
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "id": "se51vill001",
+   "px": [
+    795,
+    1504
+   ],
+   "name": "Inland village west of Phish-Mārkit (to be named)"
+  },
+  {
+   "id": "se51h0011",
+   "px": [
+    793,
+    1501
+   ],
+   "name": "Farming hamlet of the village west of Phish-Mārkit (to be named)"
+  },
+  {
+   "id": "se51h0012",
+   "px": [
+    799,
+    1504
+   ],
+   "name": "Ranching hamlet of the village west of Phish-Mārkit (to be named)"
+  },
+  {
+   "id": "se51vill002",
+   "px": [
+    865,
+    1525
+   ],
+   "name": "Inland village south of Erehwon (to be named)"
+  },
+  {
+   "id": "se51h0021",
+   "px": [
+    868,
+    1527
+   ],
+   "name": "Farming hamlet of the village south of Erehwon (to be named)"
+  },
+  {
+   "id": "se51h0022",
+   "px": [
+    865,
+    1529
+   ],
+   "name": "Ranching hamlet of the village south of Erehwon (to be named)"
+  },
+  {
+   "id": "se51vill003",
+   "px": [
+    916,
+    1497
+   ],
+   "name": "Inland village east of Ālph-Hēd (to be named)"
+  },
+  {
+   "id": "se51h0031",
+   "px": [
+    920,
+    1497
+   ],
+   "name": "Farming hamlet of the village east of Ālph-Hēd (to be named)"
+  },
+  {
+   "id": "se51h0032",
+   "px": [
+    914,
+    1494
+   ],
+   "name": "Ranching hamlet of the village east of Ālph-Hēd (to be named)"
+  }
+ ],
+ "rivers_kept_downhill": [
+  "r442",
+  "r_pher_swit",
+  "r_e51_phish",
+  "r_e51_qori",
+  "r_e51_erehwon"
+ ],
+ "cells_changed": 101,
+ "cells_raised": 19,
+ "reclimate": {
+  "cells": 169,
+  "class_changed": 39,
+  "rain_mean_before_mm": 905.0,
+  "rain_mean_after_mm": 910.0,
+  "classes_now": {
+   "Csa": 37,
+   "Cfa": 42,
+   "Cfb": 90
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}

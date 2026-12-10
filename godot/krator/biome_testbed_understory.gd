@@ -117,10 +117,73 @@ func bind(smp: RefCounted, c: Camera3D) -> void:
 	_ensure_prototypes()
 	sampler = smp
 	cam = c
+	_apply_biome_theme(str(smp.get("biome_id")) if smp != null else "")
 	_last_under_cam = Vector3(1e12, 1e12, 1e12)
 	var focus := c.global_position if c != null else Vector3.ZERO
 	_rebuild_tree_cohorts(focus)
 	rebuild_understory_now(focus)
+
+
+func _ext_tex(abs_or_res: String, role: String) -> Texture2D:
+	var key := "ext|" + abs_or_res + "|" + role
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var t := KratorCook.texture_file(abs_or_res, role)
+	_tex_cache[key] = t
+	return t
+
+
+func _apply_biome_theme(bid: String) -> void:
+	var is_xa := (bid == "xanadu")
+	var repo := ProjectSettings.globalize_path("res://..").trim_suffix("/")
+	var dk := 0.90 if is_xa else 0.0
+	var cb := Vector4(0.18, 0.96, 0.50, 0.24) if is_xa else Vector4(0.0, 1.0, 1.0, 0.0)
+	var seen := {}
+	for dict_v: Dictionary in [_cohort_mmis, _under_mmis]:
+		for k: String in dict_v.keys():
+			var mmi: MultiMeshInstance3D = dict_v[k]
+			if mmi == null or not (mmi.material_override is ShaderMaterial):
+				continue
+			var sm := mmi.material_override as ShaderMaterial
+			var mid := sm.get_instance_id()
+			if seen.has(mid):
+				continue
+			seen[mid] = true
+			sm.set_shader_parameter("dream_k", dk)
+			if sm.shader == FOLIAGE_SHADER:
+				sm.set_shader_parameter("crown_b", cb)
+	# Xanadu's subalpine conifer belt (`ranges`) grows banded petrified-agate pines (`agatepine`, NOTES.md) and whorled broadleaf bark
+	for pair_cfg: Array in [
+		["conifer", "bark1.albedo.webp", "wood.petrified/normal.jpg", "wood.petrified/roughness.png", Color(0.78, 0.72, 0.68)],
+		["broadleaf", "bark2.albedo.webp", "bark.whorled/normal.jpg", "bark.whorled/roughness.png", Color(0.56, 0.50, 0.44)],
+	]:
+		var gname := str(pair_cfg[0])
+		var mmi_b: MultiMeshInstance3D = _cohort_mmis.get(gname + "_mature_bark")
+		if mmi_b == null or not (mmi_b.material_override is ShaderMaterial):
+			continue
+		var smb := mmi_b.material_override as ShaderMaterial
+		if is_xa:
+			var at := _ext_tex(repo + "/biomes/xanadu/tex/" + str(pair_cfg[1]), "albedo")
+			var nt := _ext_tex(repo + "/core/materials/library/" + str(pair_cfg[2]), "normal")
+			var rt := _ext_tex(repo + "/core/materials/library/" + str(pair_cfg[3]), "data")
+			if at != null:
+				smb.set_shader_parameter("albedo_tex", at)
+				smb.set_shader_parameter("has_tex", true)
+				smb.set_shader_parameter("colour", _srgb_to_lin_vec3(pair_cfg[4] as Color) * 1.18)
+			if nt != null:
+				smb.set_shader_parameter("normal_tex", nt)
+				smb.set_shader_parameter("has_normal", true)
+			if rt != null:
+				smb.set_shader_parameter("rough_tex", rt)
+				smb.set_shader_parameter("has_rough", true)
+		else:
+			var gcfg: Dictionary = GUILD_CFG[gname]
+			var def_tx := _tex(str(gcfg["bark"]))
+			smb.set_shader_parameter("albedo_tex", def_tx)
+			smb.set_shader_parameter("has_tex", def_tx != null)
+			smb.set_shader_parameter("colour", _srgb_to_lin_vec3(gcfg["bcol"] as Color) * 1.14)
+			smb.set_shader_parameter("has_normal", false)
+			smb.set_shader_parameter("has_rough", false)
 
 
 func _process(_dt: float) -> void:
@@ -196,7 +259,10 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	# alien acacias/carrot/bell trees in rift, lotus-trumpets in xanadu, canyon maples in ebadlands), NEVER crowd out the
 	# native exported flora inside the 480 m core box! Instead, place multi-stage cohorts in the outer transition belt
 	# around the core box (so FarTerrain seamlessly continues the stand and ecological cohort structure stays intact!).
-	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy"))
+	# bid_c: the biome id read at the top (two merged changes each declared it here: a parse error, 2026-12-08)
+	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley"
+	var sid_c: String = str(sampler.get("station_id")) if sampler.get("station_id") != null else ""
+	var is_xa_ranges := (bid_c == "xanadu" and sid_c == "ranges")
 	var core_bx: Vector4 = sampler.get("core_box")
 	var station_ctr := Vector2(0.5 * (core_bx.x + core_bx.z), 0.5 * (core_bx.y + core_bx.w))
 	var cohort_origin := Vector3(station_ctr.x, center_pos.y, station_ctr.y) if has_native_canopy else center_pos
@@ -217,6 +283,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0)):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			if is_xa_ranges and gh > 5745.0:
+				continue
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh - 0.18:
 				continue
@@ -281,9 +349,12 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var d_cam2 := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam2 < 7.5 or d_cam2 > rec_r:
 				continue
-			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0)):
+			var in_core := has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0))
+			if in_core and bid_c != "xanadu":
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			if is_xa_ranges and gh > 5830.0:
+				continue
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh - 0.10:
 				continue
@@ -352,6 +423,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 				else:
 					stg = "juvenile"
 
+			if in_core:
+				p_rec *= 0.40
 			if SamplerScript.hash01(i, j, 701) > p_rec:
 				continue
 
@@ -389,6 +462,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, 14.0)):
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
+			if is_xa_ranges and gh > 5750.0:
+				continue
 			var wh: float = float(sampler.call("water_h", wx, wz))
 			if wh > gh - 0.25:
 				continue
@@ -466,9 +541,11 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 
 	var bid: String = str(smp.get("biome_id"))
 	var stand: String = str(smp.get("stand_mode"))
-	# When station already has dense exported floor flora (eastabyss, rift, ebadlands), keep procedural understory subtle so native flora shines!
-	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands"]:
-		dens *= 0.32
+	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley), keep procedural understory subtle so native flora shines!
+	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
+		dens *= 0.34
+	elif bid == "opalvalley":
+		dens *= 0.28
 	var ox := floorf(cam_pos.x / 16.0) * 16.0
 	var oy := floorf(cam_pos.y / 16.0) * 16.0
 	var oz := floorf(cam_pos.z / 16.0) * 16.0
@@ -486,6 +563,8 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 			var wx := (float(i) + (SamplerScript.hash01(i, j, 1103) - 0.5) * 0.88) * u_step
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 1151) - 0.5) * 0.88) * u_step
 			if (wx - cam_pos.x) * (wx - cam_pos.x) + (wz - cam_pos.z) * (wz - cam_pos.z) > ur2:
+				continue
+			if bid == "opalvalley" and bool(smp.call("in_core_box", wx, wz, -10.0)):
 				continue
 			var gh: float = float(smp.call("terrain_h", wx, wz))
 			var wh: float = float(smp.call("water_h", wx, wz))
@@ -930,7 +1009,7 @@ static func _build_tree_stage_mesh(guild: String, stage: String, hero: bool) -> 
 			_add_leaf_spray(sl, Vector3(bow_t.x, 0.82, bow_t.z), Vector3(0.0, 1.0, 0.0), 0.44, 0.38, 3 if hero else 2, 0.54, 0.08, 503)
 
 	sb.generate_normals()
-	sl.generate_normals()
+	# Keep _add_leaf_spray's upward-biased 3D dome normals (calling generate_normals() wiped them into flat dark card planes!)
 	return [sb.commit(), sl.commit()]
 
 
@@ -1031,7 +1110,6 @@ static func _build_understory_mesh(ut: String) -> Array:
 		sb.generate_normals()
 		mb = sb.commit()
 	if has_l:
-		sl.generate_normals()
 		ml = sl.commit()
 	return [mb, ml]
 
@@ -1126,9 +1204,9 @@ static func _add_leaf_spray(
 		var p_t0 := pivot + c_bas * Vector3(-hw * 0.82, card_h, bend)
 		var p_t1 := pivot + c_bas * Vector3( hw * 0.82, card_h, bend)
 		var nrm := (c_bas.z + Vector3(0.0, 0.45, 0.0)).normalized()
-		var c_root := Color(0.74, 0.76, 0.72)
-		var c_mid := Color(0.94, 0.96, 0.92)
-		var c_tip := Color(1.08, 1.08, 1.02)
+		var c_root := Color(0.86, 0.88, 0.84)
+		var c_mid := Color(0.98, 1.00, 0.96)
+		var c_tip := Color(1.10, 1.10, 1.04)
 
 		st.set_normal(nrm)
 		st.set_color(c_root); st.set_uv(Vector2(0.0, 0.02)); st.add_vertex(p_b0)

@@ -30,7 +30,7 @@ static var hull_speed := true
 ## track at its speed in real (world) seconds, as the party walks the drawn ground; on 01's 1:30 ground a drawn metre
 ## is 30 world metres, so a world km takes a thirtieth as long, ride or foot alike (xs_world_sim.compress scales the
 ## speed for the encounter rule, never the time). The game clock runs 30 game s a real s at 1x
-const DWELL_GAME_S := 1800.0     # half a game hour at each stop (60 world seconds at a day in 48 minutes)
+const DWELL_GAME_S := 1800.0     # half a game hour at each stop (75 world seconds at a day in 60 minutes)
 const ACCEL_S := 20.0           # world seconds to gather way leaving a stop, and to take it off coming in
 const CELL_M := 1000.0
 const WET_C := -150.0           # a cell is open water where the coast field is this far out (metres, negative: water)

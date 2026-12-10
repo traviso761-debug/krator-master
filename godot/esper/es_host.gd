@@ -50,11 +50,77 @@ func setup(p_scene: Node3D) -> void:
 		sky.call("_update")
 	)
 	ui.clock_rate_selected.connect(func(rv: float) -> void: scene.set("clock_rate", rv))
+	ui.first_person_toggled.connect(func(on: bool) -> void: scene.set("first_person", on))
+	ui.speed_selected.connect(func(m: float) -> void: scene.set("speed_mult", m))
+	ui.layer_toggled.connect(func(lname: String, on: bool) -> void:
+		if lname == "flora" and scene.get("flora_root") is Node3D:
+			(scene.get("flora_root") as Node3D).visible = on
+		elif lname == "buildings":
+			if scene.get("town_root") is Node3D:
+				(scene.get("town_root") as Node3D).visible = on
+			if scene.get("wall_root") is Node3D:
+				(scene.get("wall_root") as Node3D).visible = on
+	)
+	ui.gi_toggled.connect(func(on: bool) -> void:
+		var sky_n: Node = scene.get("sky")
+		if sky_n != null and sky_n.get("env") is Environment:
+			(sky_n.get("env") as Environment).sdfgi_enabled = on
+	)
+	ui.minimap_picked.connect(func(xz: Vector2, shift_p: bool, _rec: Dictionary) -> void:
+		var gy_p := float(scene.call("height_at", xz.x, xz.y))
+		if shift_p:
+			scene.set("walk_mode", true)
+			scene.call("_place_walker", xz.x, xz.y)
+		else:
+			scene.set("walk_mode", false)
+			scene.call("_look_from", Vector3(xz.x - 42.0, gy_p + 38.0, xz.y + 48.0), Vector3(xz.x, gy_p + 2.0, xz.y))
+	)
 	if ui.status_window != null and ui.status_window.has_signal("closed"):
 		ui.status_window.connect("closed", func() -> void: selected_ci = -1)
 	if ui.status_window != null and ui.status_window.has_signal("citizen_selected"):
 		ui.status_window.connect("citizen_selected", func(ci: int) -> void: selected_ci = ci)
 	_populate_minimap()
+	call_deferred("_register_scene_shortcuts")
+
+
+func _register_scene_shortcuts() -> void:
+	if ui == null or scene == null:
+		return
+	ui.register_shortcut("es_interact", "Settlement & Simulation", "Talk to Nearest / Interact", "E", KEY_E, func() -> void:
+		if not bool(scene.get("walk_mode")):
+			return
+		var m_int: Node = scene.get("monastery_interact") as Node
+		if m_int != null:
+			var w_n := scene.get("walker") as Node3D
+			var c_n := scene.get("cam") as Camera3D
+			m_int.call("interact", w_n.global_position if w_n != null else c_n.global_position)
+			return
+		var tk: Node = scene.get("talk") as Node
+		var cm: Camera3D = scene.get("cam") as Camera3D
+		var wk: Node3D = scene.get("walker") as Node3D
+		if tk != null and cm != null and wk != null and not bool(tk.call("is_open")):
+			var fw: Vector3 = -cm.global_transform.basis.z
+			if not bool(tk.call("talk_to_nearest", wk.global_position, 3.2, fw, 0.42)) and scene.get("party") != null:
+				var hit: Dictionary = (scene.get("party") as Node).call("pick", cm.global_position, fw)
+				if not hit.is_empty() and str(hit.get("id", "")) != "":
+					(scene.get("party") as Node).call("order_interact", str(hit["id"]))
+	)
+	ui.register_shortcut("es_polities", "Settlement & Simulation", "Governance, Trade & Factions", "P", KEY_P, func() -> void:
+		var ph: Node = scene.get("polity_hud") as Node
+		if ph != null and ph.has_method("toggle_panel"):
+			ph.call("toggle_panel")
+	)
+	if scene.has_method("preserve_nearest_body"):
+		ui.register_shortcut("es_preserve", "Settlement & Simulation", "Preserve Nearest Fallen Body", "L", KEY_L, func() -> void:
+			if bool(scene.get("walk_mode")):
+				scene.call("preserve_nearest_body")
+		)
+	if scene.get("monastery_hud") != null:
+		ui.register_shortcut("ov_order_ops", "Settlement & Simulation", "Longsong Monastery Order Ops", "O", KEY_O, func() -> void:
+			var mhud: Node = scene.get("monastery_hud") as Node
+			if mhud != null:
+				mhud.call("toggle_panel")
+		)
 
 
 ## the host's minimap (krator/minimap.gd) from the laid town: the ground's relief, the ways, every lot at its turn, the
@@ -256,7 +322,21 @@ func tick(dt: float) -> void:
 		return
 	var sky: Node = scene.get("sky")
 	var cam: Camera3D = scene.get("cam")
-	ui.sync_standalone_state("ESPER (+763 m, the Bruk cedra)", float(sky.get("hour")), float(scene.get("clock_rate")), false, false)
+	var gi_now: bool = (sky.get("env") as Environment).sdfgi_enabled if (sky != null and sky.get("env") is Environment) else false
+	# the panel's title is the scene's: its host_title, else its site_title's first part (Esper's by default)
+	var site_lbl: String = str(scene.call("host_title")) if scene.has_method("host_title") else (str(scene.call("site_title")).split("—")[0].strip_edges() if scene.has_method("site_title") else "ESPER (+763 m)")
+	ui.sync_standalone_state(site_lbl, float(sky.get("hour")), float(scene.get("clock_rate")), gi_now, false)
+	ui._syncing = true
+	var wm_now := bool(scene.get("walk_mode"))
+	var fp_now := bool(scene.get("first_person")) if scene.get("first_person") != null else true
+	if ui.btn_walk != null:
+		ui.btn_walk.button_pressed = wm_now
+		ui.btn_walk.text = "Walk (F)" if wm_now else "Free Fly (F)"
+	if ui.btn_fp != null:
+		ui.btn_fp.disabled = not wm_now
+		ui.btn_fp.button_pressed = fp_now
+		ui.btn_fp.text = "1st Person (V)" if fp_now else "3rd Person (V)"
+	ui._syncing = false
 	_acc += dt
 	if _acc < 0.2:
 		return
@@ -266,7 +346,13 @@ func tick(dt: float) -> void:
 		_sim_acc = 0.0
 		_sim_extra = _sim_lines(scene.get("sim"))
 	var p: Vector3 = cam.global_position
-	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, _sim_extra)
+	var extra := _sim_extra
+	if scene.has_method("hud_line"):
+		var hl := str(scene.call("hud_line"))
+		if hl != "":
+			extra = hl + ("
+" + extra if extra != "" else "")
+	ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, float(scene.call("height_at", p.x, p.z)), null, extra)
 	_tick_walker_heat()
 	_refresh_status()
 	_update_minimap()

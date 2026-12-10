@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "cocoa",
- "name": "Qōqō",
+ "name": "Milk-Pāradāis",
  "site": "sxanlkcocoa01",
  "pin_px": [
   829.9,
   1488.26
  ],
  "page": "settlements/xanadu-lake",
- "note": "Qōqō's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('cocoa', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Milk-Pāradāis's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('cocoa', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

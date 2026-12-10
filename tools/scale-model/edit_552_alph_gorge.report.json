@@ -1,0 +1,212 @@
+{
+ "edit": "5.1 edit 52: the Ālph's gorge below Theodiga's broken dam, seen from Qiblai (the owner, 2026-12-08)",
+ "date": "2026-12-08",
+ "key": "5.1e52",
+ "marks_px": {
+  "dam_axis": [
+   912.54,
+   1540.54
+  ],
+  "lookout": [
+   923.58,
+   1587.44
+  ],
+  "ridge": [
+   920.53,
+   1573.07
+  ],
+  "notch_on_line": [
+   920.21,
+   1573.14
+  ],
+  "bend": [
+   921.94,
+   1580.5
+  ],
+  "lake_west_mark": [
+   935.36,
+   1595.03
+  ],
+  "mouth": [
+   936.0,
+   1596.0
+  ],
+  "ridge_off_line_px": 0.33,
+  "drawn_per_px_along_line": 77.9
+ },
+ "sight_before_drawn_m": {
+  "mid": {
+   "min_clear": -244.4,
+   "at_t": 0.82
+  },
+  "crest": {
+   "min_clear": -183.7,
+   "at_t": 0.309
+  },
+  "foot30": {
+   "min_clear": -301.8,
+   "at_t": 0.82
+  }
+ },
+ "lookout_cells_cut": 9,
+ "hollows_made_before_breach": [
+  0,
+  0.4526670481423025
+ ],
+ "hollows_there_before": [
+  0,
+  0.4526670481423025
+ ],
+ "hollows_breached": [],
+ "hollows_after": [
+  0,
+  0.4526670481423025
+ ],
+ "drainage": {
+  "theodiga": {
+   "to": [
+    936,
+    1597
+   ],
+   "wet": true,
+   "km": 147.2,
+   "notch_px": 0.26,
+   "mouth_px": 1.0
+  },
+  "axis": {
+   "to": [
+    936,
+    1597
+   ],
+   "wet": true,
+   "km": 129.1,
+   "notch_px": 0.26,
+   "mouth_px": 1.0
+  },
+  "notch": {
+   "to": [
+    936,
+    1597
+   ],
+   "wet": true,
+   "km": 61.3,
+   "notch_px": 0.0,
+   "mouth_px": 1.0
+  },
+  "old_lower_course": {
+   "from": [
+    925.5,
+    1570.0
+   ],
+   "to": [
+    942,
+    1594
+   ],
+   "wet": true
+  }
+ },
+ "sight_after_drawn_m": {
+  "mid": {
+   "min_clear": 55.0,
+   "at_t": 0.052
+  },
+  "crest": {
+   "min_clear": 60.2,
+   "at_t": 0.052
+  },
+  "foot30": {
+   "min_clear": 30.4,
+   "at_t": 0.97
+  }
+ },
+ "reaches_drawn": {
+  "dam_reach_floor": [
+   -658.0,
+   -657.1
+  ],
+  "dam_reach_walls_3px_mean": 380.0,
+  "dam_canyon_crest_width_drawn_m": 309,
+  "notch_cut_on_line_m": 292.0,
+  "course_px": 62.1,
+  "course_km": 124.2,
+  "notch_s_px": 33.5
+ },
+ "steps_drawn": [
+  {
+   "at_px": 19.0,
+   "from": -658.6,
+   "to": -664.0,
+   "fall_m": 5.4,
+   "fall_real_m": 30
+  },
+  {
+   "at_px": 33.5,
+   "from": -670.0,
+   "to": -712.0,
+   "fall_m": 42.0,
+   "fall_real_m": 230
+  },
+  {
+   "at_px": 48.2,
+   "from": -716.0,
+   "to": -724.0,
+   "fall_m": 8.0,
+   "fall_real_m": 44
+  },
+  {
+   "at_px": 62.1,
+   "from": -728.0,
+   "to": -732.7,
+   "fall_m": 4.7,
+   "fall_real_m": 26
+  }
+ ],
+ "alph": {
+  "old_km": 229.2,
+  "new_km": 130.6,
+  "kept_points": 21,
+  "new_points": 32,
+  "old_mouth": [
+   941.3,
+   1591.8
+  ],
+  "new_mouth": [
+   936.0,
+   1596.0
+  ],
+  "bed_axis_m": -1270.4,
+  "bed_mouth_m": -1685.0
+ },
+ "rivers_kept_downhill": [],
+ "lakes": {
+  "erehwon_cells": 857,
+  "erehwon_moved": 0,
+  "qiblai_cells": 888,
+  "qiblai_moved": 0
+ },
+ "cells_changed": 293,
+ "cells_raised": 0,
+ "changed_box_px": [
+  911,
+  1541,
+  935,
+  1595
+ ],
+ "max_cut_m": 2274,
+ "reclimate": {
+  "cells": 521,
+  "class_changed": 304,
+  "rain_mean_before_mm": 1118.0,
+  "rain_mean_after_mm": 1010.0,
+  "classes_now": {
+   "Af": 1,
+   "Aw": 104,
+   "Csa": 10,
+   "Cfa": 201,
+   "Cfb": 63,
+   "XV": 142
+  },
+  "airless_cells_given_air": 0,
+  "class_O_let_go": 0
+ }
+}

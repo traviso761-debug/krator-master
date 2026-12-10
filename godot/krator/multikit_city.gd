@@ -199,6 +199,8 @@ const KIT_TEX_FALLBACKS := {
 	"ringsea-pirates": ["kits/islanders/tex", "kits/marr/tex", "kits/ringsea/tex", "kits/shore-kin/tex", "kits/catalog/tex", "settlements/iziz/tex"],
 	"shell": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/post-apoc/tex"],
 	"iziz-ancient": ["settlements/iziz/tex", "kits/iziz-vernacular/tex", "kits/ancients/tex", "kits/metropolis/tex"],
+	"eternian": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/shore-kin/tex", "kits/islanders/tex"],
+	"yusar": ["kits/eternian/tex", "kits/post-apoc/tex", "kits/metropolis/tex", "kits/shore-kin/tex", "kits/islanders/tex", "kits/catalog/tex"],
 }
 
 const FAM_ALIASES := {
@@ -234,6 +236,7 @@ const FAM_ALIASES := {
 	"skull": "bone",
 	"ivory": "bone",
 	"plain": "plaster",
+	"paint": "wood",
 }
 
 
@@ -260,7 +263,10 @@ func _resolve_tex_dirs(kit_id: String, tex_rel: String) -> Array:
 static func _strip_fam_prefix(fam_raw: String) -> String:
 	for pfx in ["mp.", "av.", "tr.", "transit:"]:
 		if fam_raw.begins_with(pfx):
-			return fam_raw.substr(pfx.length())
+			fam_raw = fam_raw.substr(pfx.length())
+			break
+	if fam_raw.begins_with("hk") and fam_raw.ends_with("I") and fam_raw.length() > 3:
+		return fam_raw.substr(0, fam_raw.length() - 1)
 	return fam_raw
 
 
@@ -468,12 +474,12 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 					col_vec = Vector3(lc.r, lc.g, lc.b) * gain_c
 			var built_sm: ShaderMaterial = null
 			if has_uv_xf:
-				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+				built_sm = KratorKmat._material(F_entry, imp, F_dir, {}, ds, not uv_in_m and not use_tri)
 				if apply_col and built_sm != null:
 					built_sm.set_shader_parameter("colour", col_vec)
 			else:
 				if not cache.has(mat_ckey):
-					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds)
+					var cm := KratorKmat._material(F_entry, imp, F_dir, {}, ds, not uv_in_m and not use_tri)
 					if apply_col:
 						cm.set_shader_parameter("colour", col_vec)
 					if use_tri:

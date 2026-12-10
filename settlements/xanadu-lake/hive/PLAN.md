@@ -100,3 +100,11 @@ Built in step **L2** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py hive`), the plan and its verify (`verify.py --assert ?town=hive` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py hive --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **The Sacrament's Honey.** Milk and honey are the Decree's sacraments, and Hāibh's 24 t of honey a year go to the lake's temples first. A temple in Erehwon finds its honey cut with syrup. The beekeepers blame the round; the round blames the honey houses; and Ōrcharḍ has its own quarrel with Hāibh about the bees (orchard hook 1).
+2. **The Storm's Chapel.** The Violet Storm, the martial Order that keeps the Vale, has its lake chapel at Hāibh, the last call of Phēr's north-west round (Erewhon's lake hook 3). Its brothers have started drilling the beekeepers' sons with the bow on the rim plain, and the town is divided over whether that is protection or recruiting.

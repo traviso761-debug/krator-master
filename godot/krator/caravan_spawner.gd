@@ -34,6 +34,8 @@ const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.
 const TRAILER_PACK_CLUSTER1 := "res://data/vehicles/cluster1_wagons.glb"
 const TRAILER_PACK_VOTH := "res://data/vehicles/voth_fleet_and_barges.glb"
 const TRAILER_PACK_ETERNIA_VALLEY := "res://data/vehicles/eternia_valley_fleet.glb"
+## the Rift war's carts (godot/tools/build_rift_war_carts.py): the Sultanate's gun limber, the Lizardmen war sledge
+const TRAILER_PACK_RIFT_WAR := "res://data/vehicles/rift_war_carts.glb"
 
 const FAUNA_SPECS: Dictionary = {
 	# --- Pack 1: `fauna_rigged.glb` (17 wired species) ---
@@ -77,8 +79,8 @@ const FAUNA_SPECS: Dictionary = {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "pack-glyptodont",
 		"tack_slots": ["Slot_Tack_TwoHorns", "Slot_Tack_Howdah", "Slot_Tack_WildcatSalvage", "Slot_Tack_QiblaiTithe", "Slot_Tack_XanaduHeavyVault"],
-		"move_clip": "walk",
-		"idle_clip": "idle_graze",
+		"move_clip": "m2m/walk",
+		"idle_clip": "m2m/idle_graze",
 		"flying": false,
 		"stride_mps": 1.05,
 	},
@@ -94,7 +96,7 @@ const FAUNA_SPECS: Dictionary = {
 	"horse": {
 		"glb_path": FAUNA_PACK_CORE,
 		"node_name": "horse",
-		"tack_slots": ["Slot_Tack_Tempest", "Slot_Tack_TravellerVardo", "Slot_Tack_FellDrover"],
+		"tack_slots": ["Slot_Tack_Tempest", "Slot_Tack_TravellerVardo", "Slot_Tack_FellDrover", "Slot_Tack_XanaduRiding", "Slot_Tack_XanaduCataphract"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -332,7 +334,7 @@ const FAUNA_SPECS: Dictionary = {
 	"rift-pack-hexapod": {
 		"glb_path": FAUNA_PACK_RIFT,
 		"node_name": "rift-pack-hexapod",
-		"tack_slots": ["Slot_Tack_LizBronzeCradle"],
+		"tack_slots": ["Slot_Tack_LizBronzeCradle", "Slot_Tack_LizWarSledgeDraught"],
 		"move_clip": "walk",
 		"idle_clip": "idle_graze",
 		"flying": false,
@@ -995,6 +997,31 @@ const TRAILER_SPECS: Dictionary = {
 		"yaw_offset": 0.0,
 		"slots": ["Slot_Cargo_AncientCores"],
 	},
+
+	# --- `rift_war_carts.glb` (godot/tools/build_rift_war_carts.py) ---
+	# the Sultanate's field-gun limber: spawned alone, one wheel horse in the shafts (the preset xanadu_gun_limber hitches
+	# a pair on the pole instead, its `pair` key); Socket_GunPintle takes the field gun's trail eye. `wheelbase_m` is the
+	# limber's origin (its axle) behind the horse's: the shafts' hitch forward of the axle less the horse's HitchSocket
+	# forward of its own (the rig's test checks the two hitches meet)
+	"xw_gun_limber": {
+		"glb_path": TRAILER_PACK_RIFT_WAR,
+		"node_name": "xw_gun_limber",
+		"hitch_node": "HitchSocket_Shafts",
+		"wheelbase_m": 2.02,
+		"wheel_radius": 0.62,
+		"yaw_offset": 0.0,
+		"slots": ["Slot_Draught_Pole", "Slot_Draught_Shafts"],
+	},
+	# the Lizardmen war sledge on bone runners, its drawbar's tip on the draught hexapod's spreader ring
+	"lzw_war_sledge": {
+		"glb_path": TRAILER_PACK_RIFT_WAR,
+		"node_name": "lzw_war_sledge",
+		"hitch_node": "HitchSocket",
+		"wheelbase_m": 4.75,
+		"wheel_radius": 0.30,
+		"yaw_offset": 0.0,
+		"slots": [],
+	},
 }
 
 const CORRIDOR_PRESETS: Dictionary = {
@@ -1091,6 +1118,31 @@ const CORRIDOR_PRESETS: Dictionary = {
 	"lizardmen_hexapod_pack": {
 		"fauna": "rift-pack-hexapod",
 		"tack": ["Slot_Tack_LizBronzeCradle"],
+		"trailer": "",
+		"trailer_slots": [],
+	},
+	# the Rift war (settlements/marches/RIFT-WAR-PROPS-SCOPE.md 3.5): the draught hexapod in its bronze-and-rawhide
+	# harness drawing the war sledge from the spreader behind it (`beast_hitch`: the harness's own socket)
+	"lizardmen_war_sledge": {
+		"fauna": "rift-pack-hexapod",
+		"tack": ["Slot_Tack_LizWarSledgeDraught"],
+		"beast_hitch": "HitchSocket_SledgeTrace",
+		"trailer": "lzw_war_sledge",
+		"trailer_slots": [],
+	},
+	# the gun limber drawn by a pair on its pole (`pair`: the limber's two beast-root sockets, one horse on each; the
+	# pole's tip, `trailer_hitch`, follows the point between them)
+	"xanadu_gun_limber": {
+		"fauna": "horse",
+		"tack": ["Slot_Tack_XanaduRiding"],
+		"trailer": "xw_gun_limber",
+		"trailer_slots": ["Slot_Draught_Pole"],
+		"pair": ["Socket_DraughtPair_L", "Socket_DraughtPair_R"],
+		"trailer_hitch": "HitchSocket_PoleTip",
+	},
+	"xanadu_cataphract_horse": {
+		"fauna": "horse",
+		"tack": ["Slot_Tack_XanaduCataphract"],
 		"trailer": "",
 		"trailer_slots": [],
 	},
@@ -1567,6 +1619,7 @@ static var _fauna_clip_libs := {}
 
 ## the animal's clips more (godot/tools/fauna_clips.py: data/vehicles/fauna_clips/<node>.glb, retargeted from Mesh2Motion's
 ## CC0 horse) as the library "m2m": m2m/eat, m2m/sleep, m2m/idle_stand, m2m/couch, m2m/couched, m2m/rise. Absent: nothing
+## The pack-glyptodont also has m2m/walk, m2m/trot, m2m/idle, m2m/idle_graze and m2m/halt_kneel (its own heavy gait)
 func _add_fauna_clips(ap: AnimationPlayer, node_name: String) -> void:
 	var path := "res://data/vehicles/fauna_clips/%s.glb" % node_name
 	if ap.has_animation_library("m2m") or not FileAccess.file_exists(path):
@@ -1598,7 +1651,7 @@ func _add_fauna_clips(ap: AnimationPlayer, node_name: String) -> void:
 						var tp := String(b.track_get_path(ti))
 						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
 						b.track_set_path(ti, NodePath(prefix + ":" + bone))
-					b.loop_mode = Animation.LOOP_LINEAR if String(nm) in ["eat", "sleep", "idle_stand", "couched"] else Animation.LOOP_NONE
+					b.loop_mode = Animation.LOOP_LINEAR if String(nm) in ["eat", "sleep", "idle_stand", "couched", "walk", "trot", "idle", "idle_graze"] else Animation.LOOP_NONE
 					lib.add_animation(nm, b)
 		scene.free()
 		_fauna_clip_libs[key] = lib
@@ -1745,6 +1798,12 @@ func spawn_hitched_rig(preset_or_spec: Variant) -> Dictionary:
 	var beast := spawn_fauna(fauna_key, tack)
 	if beast.is_empty():
 		return {}
+	# a harness may carry its own hitch (the war sledge's spreader ring), named by the preset
+	var bh_nm := str(cfg.get("beast_hitch", ""))
+	if bh_nm != "":
+		var bh := (beast["root"] as Node3D).find_child(bh_nm, true, false) as Node3D
+		if bh != null:
+			beast["hitch_socket"] = bh
 
 	var rig_node := Node3D.new()
 	rig_node.name = ("Rig_" + preset_name).validate_node_name()
@@ -1768,8 +1827,54 @@ func spawn_hitched_rig(preset_or_spec: Variant) -> Dictionary:
 		"trailer_root": trl_root,
 		"loop": bool(cfg.get("loop", false)),
 	}
+	var pair_nm: Array = cfg.get("pair", []) as Array if cfg.get("pair") is Array else []
+	if pair_nm.size() == 2 and trl_root != null:
+		_hitch_pair(rig, cfg, fauna_key, tack, pair_nm)
 	active_rigs.append(rig)
 	return rig
+
+
+## A pole pair (the preset's `pair`: the trailer's two beast-root sockets): a second beast of the same kind and tack, both
+## posed abreast about the track (`pair_offsets`, from the sockets' spacing), the trailer's hitch moved to the pole's tip
+## (`trailer_hitch`) and drawn from the point it has in the pair's frame (`pair_hitch`), the drawbar's length the sockets'
+## distance forward of the trailer's origin. rig["beast"] stays the near (left) beast, rig["beast2"] the off one.
+func _hitch_pair(rig: Dictionary, cfg: Dictionary, fauna_key: String, tack: Array, pair_nm: Array) -> void:
+	var trl: Dictionary = rig["trailer"]
+	var trl_root := rig["trailer_root"] as Node3D
+	var sl := trl_root.find_child(str(pair_nm[0]), true, false) as Node3D
+	var sr := trl_root.find_child(str(pair_nm[1]), true, false) as Node3D
+	var th_nm := str(cfg.get("trailer_hitch", ""))
+	var th: Node3D = trl_root.find_child(th_nm, true, false) as Node3D if th_nm != "" else trl.get("hitch_node") as Node3D
+	if sl == null or sr == null or th == null:
+		push_warning("KratorCaravanSpawner: %s has no pair sockets %s" % [str(trl.get("trailer", "")), str(pair_nm)])
+		return
+	var beast2 := spawn_fauna(fauna_key, tack)
+	if beast2.is_empty():
+		return
+	var b2_root := beast2["root"] as Node3D
+	b2_root.name = (str(b2_root.name) + "_Off").validate_node_name()
+	(rig["container"] as Node3D).add_child(b2_root)
+	var pl := _local_in(trl_root, sl).origin
+	var pr := _local_in(trl_root, sr).origin
+	var ph := _local_in(trl_root, th).origin
+	var mid := (pl + pr) * 0.5
+	trl["hitch_node"] = th
+	trl["wheelbase_m"] = mid.z
+	rig["beast2"] = beast2
+	rig["beast2_root"] = b2_root
+	rig["pair_offsets"] = [Vector3(pl.x - mid.x, 0.0, 0.0), Vector3(pr.x - mid.x, 0.0, 0.0)]
+	rig["pair_hitch"] = Vector3(ph.x - mid.x, ph.y, ph.z - mid.z)
+
+
+## n's transform in top's frame, composed by hand (works before the rig is in the tree)
+static func _local_in(top: Node3D, n: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var cur: Node = n
+	while cur != null and cur != top:
+		if cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+		cur = cur.get_parent()
+	return xf
 
 
 static func _sample_polyline(pts: PackedVector3Array, dist_s: float, loop_path: bool = false) -> Dictionary:
@@ -1834,6 +1939,26 @@ static func _get_node_world_or_local_pos(n: Node3D, stop_at: Node3D = null) -> V
 	return xf.origin
 
 
+## Advances a spawned beast's AnimationPlayer by hand: its move clip at a rate set by the speed, its idle when still
+func _advance_beast_anim(beast: Dictionary, speed_mps: float, dt: float) -> void:
+	var ap := beast.get("anim_player") as AnimationPlayer
+	if ap == null or not is_instance_valid(ap):
+		return
+	var moving := absf(speed_mps) >= 0.05
+	var flying := bool(beast.get("flying", false))
+	var target_clip := "fly" if (flying and ap.has_animation("fly")) else (str(beast.get("move_clip", "walk")) if moving else str(beast.get("idle_clip", "idle_graze")))
+	if str(beast.get("current_clip", "")) != target_clip and target_clip != "" and ap.has_animation(target_clip):
+		ap.play(target_clip, 0.20)
+		beast["current_clip"] = target_clip
+	elif not ap.is_playing() and target_clip != "" and ap.has_animation(target_clip):
+		ap.play(target_clip)
+		beast["current_clip"] = target_clip
+	var stride := maxf(0.25, float(beast.get("stride_mps", 1.4)))
+	var anim_rate := clampf(absf(speed_mps) / stride, 0.55, 2.25) if moving else 1.0
+	if dt > 0.0:
+		ap.advance(dt * anim_rate)
+
+
 func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: float, speed_mps: float, dt: float) -> void:
 	if rig.is_empty() or pts_3d.is_empty():
 		return
@@ -1850,24 +1975,25 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 	var b_yaw := atan2(b_tan.x, b_tan.z) if horiz_len > 1e-5 else 0.0
 	var b_pitch := atan2(b_tan.y, maxf(horiz_len, 1e-4))
 	var b_basis := Basis(Vector3.UP, b_yaw) * Basis(Vector3.RIGHT, -b_pitch)
-	_set_node_world_or_local(beast_root, Transform3D(b_basis, b_pos))
+	# a pole pair (_hitch_pair): the track is the point between the two, each beast abreast of it on its own ground
+	# (rig["ground"], a Callable(x, z) -> y in the rig's world, when the caller gives one)
+	var pair: Array = rig.get("pair_offsets", []) as Array
+	var beast2: Dictionary = rig.get("beast2", {}) as Dictionary
+	var b2_root := rig.get("beast2_root") as Node3D
+	if pair.size() == 2 and b2_root != null and is_instance_valid(b2_root):
+		var ground: Callable = rig.get("ground", Callable()) as Callable
+		var roots := [beast_root, b2_root]
+		for i in 2:
+			var bp := b_pos + Basis(Vector3.UP, b_yaw) * (pair[i] as Vector3)
+			if ground.is_valid():
+				bp.y = float(ground.call(bp.x, bp.z))
+			_set_node_world_or_local(roots[i] as Node3D, Transform3D(b_basis, bp))
+		_advance_beast_anim(beast2, speed_mps, dt)
+	else:
+		_set_node_world_or_local(beast_root, Transform3D(b_basis, b_pos))
 
 	# Advance rigged fauna AnimationPlayer manually (`walk` / `fly` / `idle_graze`)
-	var ap := beast.get("anim_player") as AnimationPlayer
-	if ap != null and is_instance_valid(ap):
-		var moving := absf(speed_mps) >= 0.05
-		var flying := bool(beast.get("flying", false))
-		var target_clip := "fly" if (flying and ap.has_animation("fly")) else (str(beast.get("move_clip", "walk")) if moving else str(beast.get("idle_clip", "idle_graze")))
-		if str(beast.get("current_clip", "")) != target_clip and target_clip != "" and ap.has_animation(target_clip):
-			ap.play(target_clip, 0.20)
-			beast["current_clip"] = target_clip
-		elif not ap.is_playing() and target_clip != "" and ap.has_animation(target_clip):
-			ap.play(target_clip)
-			beast["current_clip"] = target_clip
-		var stride := maxf(0.25, float(beast.get("stride_mps", 1.4)))
-		var anim_rate := clampf(absf(speed_mps) / stride, 0.55, 2.25) if moving else 1.0
-		if dt > 0.0:
-			ap.advance(dt * anim_rate)
+	_advance_beast_anim(beast, speed_mps, dt)
 
 	# The hitched trailer is wheeled (krator/wheeled.gd): its fixed axle follows the beast's hitch point at the drawbar's
 	# length and rolls only along its own heading, so it comes round a turn inside the beast's line and never slides
@@ -1885,6 +2011,9 @@ func pose_along_polyline(rig: Dictionary, pts_3d: PackedVector3Array, dist_s: fl
 	var hitch_sock := beast.get("hitch_socket") as Node3D
 	var container := rig.get("container") as Node3D
 	var hitch_world := _get_node_world_or_local_pos(hitch_sock, container) if hitch_sock != null else (b_pos + b_basis.z * 0.45 + Vector3(0.0, 1.15, 0.0))
+	if rig.has("pair_hitch") and b2_root != null:
+		# the pole's tip: the point it has between the pair, in the pair's frame
+		hitch_world = b_pos + b_basis * (rig["pair_hitch"] as Vector3)
 
 	var wrig: Dictionary = trl.get("wheel_rig", {}) as Dictionary
 	var axle_fwd := float(wrig.get("axle_fwd", 0.0))

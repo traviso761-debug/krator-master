@@ -1,0 +1,7116 @@
+{
+"page": "settlements/strongwall/dist/strongwall.html",
+"adapter": "strongwall",
+"index": {
+"tris": 174534,
+"arch": 174534,
+"shell": 0,
+"ground": 0,
+"meshes": 34,
+"perUnit": true
+},
+"findings": [
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 760.4,
+"z": -139.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -148.2..-131.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U1",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-148.16,
+-131.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 760.4,
+"z": -126.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 5 m² enclosed and claimed by no room (x -69.9..-68.9, z -129.2..-124.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U2",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 5,
+"bbox": [
+-69.94,
+-68.94,
+-129.16,
+-124.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 760.4,
+"z": -114.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 15 m² enclosed and claimed by no room (x -69.9..-68.9, z -122.2..-107.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U3",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 15,
+"bbox": [
+-69.94,
+-68.94,
+-122.16,
+-107.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 760.4,
+"z": -103.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 6 m² enclosed and claimed by no room (x -69.9..-68.9, z -106.2..-100.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U4",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 6,
+"bbox": [
+-69.94,
+-68.94,
+-106.16,
+-100.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 760.4,
+"z": -90.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -99.2..-82.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U5",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-99.16,
+-82.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.99,
+"y": 760.4,
+"z": -75.88,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 9 m² enclosed and claimed by no room (x -69.9..-67.9, z -78.2..-73.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U6",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 9,
+"bbox": [
+-69.94,
+-67.94,
+-78.16,
+-73.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -65.29,
+"y": 760.4,
+"z": -79.73,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 14 m² enclosed and claimed by no room (x -67.9..-62.9, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U7",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 14,
+"bbox": [
+-67.94,
+-62.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -62.94,
+"y": 760.4,
+"z": -115.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 12 m² enclosed and claimed by no room (x -65.9..-59.9, z -116.2..-114.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:quarters.living",
+"code": "U8",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 12,
+"bbox": [
+-65.94,
+-59.94,
+-116.16,
+-114.16
+],
+"beside": [
+"fort_march:quarters.living"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -62.94,
+"y": 760.4,
+"z": -92.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 6 m² enclosed and claimed by no room (x -65.9..-59.9, z -93.2..-92.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:quarters.living2",
+"code": "U9",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 6,
+"bbox": [
+-65.94,
+-59.94,
+-93.16,
+-92.16
+],
+"beside": [
+"fort_march:quarters.living2"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -59.37,
+"y": 760.4,
+"z": -79.59,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 15 m² enclosed and claimed by no room (x -61.9..-56.9, z -81.2..-77.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U10",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 15,
+"bbox": [
+-61.94,
+-56.94,
+-81.16,
+-77.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -58.98,
+"y": 760.4,
+"z": -26.72,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 81 m² enclosed and claimed by no room (x -63.9..-53.9, z -32.2..-21.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U11",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 81,
+"bbox": [
+-63.94,
+-53.94,
+-32.16,
+-21.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -58.89,
+"y": 760.4,
+"z": -53.35,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 80 m² enclosed and claimed by no room (x -63.9..-53.9, z -58.2..-48.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U12",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 80,
+"bbox": [
+-63.94,
+-53.94,
+-58.16,
+-48.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.84,
+"y": 760.4,
+"z": -84.73,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 52 m² enclosed and claimed by no room (x -63.9..-52.9, z -88.2..-82.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U13",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 52,
+"bbox": [
+-63.94,
+-52.94,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.53,
+"y": 760.4,
+"z": -96.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 22 m² enclosed and claimed by no room (x -58.9..-55.9, z -100.2..-92.2); under mesh in ? 1.8 m over the probe, over nothing 99.0 m under it; beside fort_march:quarters.living2, fort_march:quarters.kitchen",
+"code": "U14",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 22,
+"bbox": [
+-58.94,
+-55.94,
+-100.16,
+-92.16
+],
+"beside": [
+"fort_march:quarters.living2",
+"fort_march:quarters.kitchen"
+],
+"up": 1.8,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.44,
+"y": 760.4,
+"z": -129.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 5 m² enclosed and claimed by no room (x -59.9..-54.9, z -130.2..-129.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:store.store2, fort_march:store.store",
+"code": "U15",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 5,
+"bbox": [
+-59.94,
+-54.94,
+-130.16,
+-129.16
+],
+"beside": [
+"fort_march:store.store2",
+"fort_march:store.store"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.4,
+"y": 760.4,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 59 m² enclosed and claimed by no room (x -56.9..-53.9, z -78.2..-57.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U16",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 59,
+"bbox": [
+-56.94,
+-53.94,
+-78.16,
+-57.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.4,
+"y": 760.4,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 52 m² enclosed and claimed by no room (x -56.9..-53.9, z -49.2..-31.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U17",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 52,
+"bbox": [
+-56.94,
+-53.94,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.4,
+"y": 760.4,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 58 m² enclosed and claimed by no room (x -56.9..-53.9, z -22.2..-2.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U18",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 58,
+"bbox": [
+-56.94,
+-53.94,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.01,
+"y": 760.4,
+"z": -121.71,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 40 m² enclosed and claimed by no room (x -60.9..-46.9, z -123.2..-120.2); under mesh in ? 1.8 m over the probe, over nothing 99.0 m under it; beside fort_march:store.store, fort_march:store.store2",
+"code": "U19",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 40,
+"bbox": [
+-60.94,
+-46.94,
+-123.16,
+-120.16
+],
+"beside": [
+"fort_march:store.store",
+"fort_march:store.store2"
+],
+"up": 1.8,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -52.94,
+"y": 760.4,
+"z": -134.74,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 24 m² enclosed and claimed by no room (x -63.9..-41.9, z -136.2..-134.2); under mesh in ? 1.8 m over the probe, over nothing 99.0 m under it; beside fort_march:house.shop, fort_march:house.kitchen, fort_march:house.store",
+"code": "U20",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 24,
+"bbox": [
+-63.94,
+-41.94,
+-136.16,
+-134.16
+],
+"beside": [
+"fort_march:house.shop",
+"fort_march:house.kitchen",
+"fort_march:house.store"
+],
+"up": 1.8,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -48.81,
+"y": 760.4,
+"z": -127.78,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 8 m² enclosed and claimed by no room (x -50.9..-47.9, z -130.2..-124.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:store.store",
+"code": "U21",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 8,
+"bbox": [
+-50.94,
+-47.94,
+-130.16,
+-124.16
+],
+"beside": [
+"fort_march:store.store"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -47.94,
+"y": 760.4,
+"z": -55.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 12 m² enclosed and claimed by no room (x -50.9..-44.9, z -56.2..-54.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:e.barracks",
+"code": "U22",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 12,
+"bbox": [
+-50.94,
+-44.94,
+-56.16,
+-54.16
+],
+"beside": [
+"fort_march:e.barracks"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -47.94,
+"y": 760.4,
+"z": -29.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 12 m² enclosed and claimed by no room (x -50.9..-44.9, z -30.2..-28.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:e.barracks2",
+"code": "U23",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 12,
+"bbox": [
+-50.94,
+-44.94,
+-30.16,
+-28.16
+],
+"beside": [
+"fort_march:e.barracks2"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.64,
+"y": 760.4,
+"z": -29.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 10 m² enclosed and claimed by no room (x -43.9..-40.9, z -31.2..-27.2); under mesh in ? 1.8 m over the probe, over nothing 99.0 m under it; beside fort_march:e.barracks2",
+"code": "U24",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 10,
+"bbox": [
+-43.94,
+-40.94,
+-31.16,
+-27.16
+],
+"beside": [
+"fort_march:e.barracks2"
+],
+"up": 1.8,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.27,
+"y": 760.4,
+"z": -79.64,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 62 m² enclosed and claimed by no room (x -52.9..-31.9, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U25",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 62,
+"bbox": [
+-52.94,
+-31.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -37.94,
+"y": 760.4,
+"z": -122.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 36 m² enclosed and claimed by no room (x -40.9..-34.9, z -125.2..-119.2); under mesh in ? 11.3 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U26",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 36,
+"bbox": [
+-40.94,
+-34.94,
+-125.16,
+-119.16
+],
+"beside": [],
+"up": 11.35,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -37.44,
+"y": 760.4,
+"z": -96.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 6 m² enclosed and claimed by no room (x -37.9..-36.9, z -99.2..-93.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:muskets.kitchen",
+"code": "U27",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 6,
+"bbox": [
+-37.94,
+-36.94,
+-99.16,
+-93.16
+],
+"beside": [
+"fort_march:muskets.kitchen"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.44,
+"y": 760.4,
+"z": -79.89,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 17 m² enclosed and claimed by no room (x -30.9..-23.9, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U28",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 17,
+"bbox": [
+-30.94,
+-23.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.33,
+"y": 760.4,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 65 m² enclosed and claimed by no room (x -32.9..-21.9, z -89.2..-82.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U29",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 65,
+"bbox": [
+-32.94,
+-21.94,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -26.44,
+"y": 760.4,
+"z": -10.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 8 m² enclosed and claimed by no room (x -26.9..-25.9, z -14.2..-6.2); under mesh in ? 4.5 m over the probe, over mesh in ? 1.5 m under it; beside fort_march:furnace.workshop",
+"code": "U30",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 8,
+"bbox": [
+-26.94,
+-25.94,
+-14.16,
+-6.16
+],
+"beside": [
+"fort_march:furnace.workshop"
+],
+"up": 4.55,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -18.44,
+"y": 760.4,
+"z": -96.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 6 m² enclosed and claimed by no room (x -18.9..-17.9, z -99.2..-93.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:muskets.barracks",
+"code": "U31",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 6,
+"bbox": [
+-18.94,
+-17.94,
+-99.16,
+-93.16
+],
+"beside": [
+"fort_march:muskets.barracks"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.94,
+"y": 760.4,
+"z": -79.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 36 m² enclosed and claimed by no room (x -22.9..-10.9, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U32",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 36,
+"bbox": [
+-22.94,
+-10.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.44,
+"y": 760.4,
+"z": -10.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 8 m² enclosed and claimed by no room (x -9.9..-8.9, z -14.2..-6.2); under mesh in ? 3.9 m over the probe, over mesh in ? 1.5 m under it; beside fort_march:furnace.workshop",
+"code": "U33",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 8,
+"bbox": [
+-9.94,
+-8.94,
+-14.16,
+-6.16
+],
+"beside": [
+"fort_march:furnace.workshop"
+],
+"up": 3.91,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -7.44,
+"y": 760.4,
+"z": -79.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 15 m² enclosed and claimed by no room (x -9.9..-4.9, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U34",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 15,
+"bbox": [
+-9.94,
+-4.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -7.08,
+"y": 760.4,
+"z": -83.72,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 17 m² enclosed and claimed by no room (x -9.9..-3.9, z -85.2..-82.2); under mesh in ? 11.0 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U35",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 17,
+"bbox": [
+-9.94,
+-3.94,
+-85.16,
+-82.16
+],
+"beside": [],
+"up": 11.04,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 760.4,
+"z": -79.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 18 m² enclosed and claimed by no room (x -2.9..3.1, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U36",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 18,
+"bbox": [
+-2.94,
+3.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.06,
+"y": 760.4,
+"z": -83.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 18 m² enclosed and claimed by no room (x 4.1..10.1, z -85.2..-82.2); under mesh in ? 11.0 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U37",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 18,
+"bbox": [
+4.06,
+10.06,
+-85.16,
+-82.16
+],
+"beside": [],
+"up": 11.04,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 13.56,
+"y": 760.4,
+"z": -79.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 57 m² enclosed and claimed by no room (x 4.1..23.1, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U38",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 57,
+"bbox": [
+4.06,
+23.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.67,
+"y": 760.4,
+"z": -22.11,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 93 m² enclosed and claimed by no room (x 11.1..33.1, z -30.2..-14.2); under mesh in ? 4.4 m over the probe, over mesh in ? 0.3 m under it; beside fort_march:keep.hall, fort_march:keep.guard, fort_march:keep.store",
+"code": "U39",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 93,
+"bbox": [
+11.06,
+33.06,
+-30.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.hall",
+"fort_march:keep.guard",
+"fort_march:keep.store"
+],
+"up": 4.42,
+"down": 0.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 23.82,
+"y": 760.4,
+"z": -95.85,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 160 m² enclosed and claimed by no room (x 14.1..34.1, z -100.2..-91.2); under mesh in ? 3.0 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U40",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 160,
+"bbox": [
+14.06,
+34.06,
+-100.16,
+-91.16
+],
+"beside": [],
+"up": 2.97,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.56,
+"y": 760.4,
+"z": -79.89,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 17 m² enclosed and claimed by no room (x 24.1..31.1, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U41",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 17,
+"bbox": [
+24.06,
+31.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.67,
+"y": 760.4,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 65 m² enclosed and claimed by no room (x 22.1..33.1, z -89.2..-82.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U42",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 65,
+"bbox": [
+22.06,
+33.06,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 34.06,
+"y": 760.4,
+"z": -139.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 80 m² enclosed and claimed by no room (x 29.1..39.1, z -143.2..-135.2); under mesh in ? 4.0 m over the probe, over mesh in ? 0.7 m under it; beside no room",
+"code": "U43",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 80,
+"bbox": [
+29.06,
+39.06,
+-143.16,
+-135.16
+],
+"beside": [],
+"up": 4,
+"down": 0.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.4,
+"y": 760.4,
+"z": -79.64,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 62 m² enclosed and claimed by no room (x 32.1..53.1, z -81.2..-78.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U44",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 62,
+"bbox": [
+32.06,
+53.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.85,
+"y": 760.4,
+"z": -67.44,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 14 m² enclosed and claimed by no room (x 41.1..45.1, z -70.2..-65.2); under mesh in ? 1.8 m over the probe, over nothing 99.0 m under it; beside fort_march:w.barracks",
+"code": "U45",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 14,
+"bbox": [
+41.06,
+45.06,
+-70.16,
+-65.16
+],
+"beside": [
+"fort_march:w.barracks"
+],
+"up": 1.8,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 48.06,
+"y": 760.4,
+"z": -68.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 12 m² enclosed and claimed by no room (x 45.1..51.1, z -69.2..-67.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:w.barracks",
+"code": "U46",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 12,
+"bbox": [
+45.06,
+51.06,
+-69.16,
+-67.16
+],
+"beside": [
+"fort_march:w.barracks"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 48.06,
+"y": 760.4,
+"z": -38.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 12 m² enclosed and claimed by no room (x 45.1..51.1, z -39.2..-37.2); under mesh in ? 2.3 m over the probe, over mesh in ? 0.9 m under it; beside fort_march:w.barracks2",
+"code": "U47",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 12,
+"bbox": [
+45.06,
+51.06,
+-39.16,
+-37.16
+],
+"beside": [
+"fort_march:w.barracks2"
+],
+"up": 2.32,
+"down": 0.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 53.87,
+"y": 760.4,
+"z": -84.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 13 m² enclosed and claimed by no room (x 52.1..55.1, z -88.2..-82.2); under mesh in ? 9.5 m over the probe, over mesh in ? 1.5 m under it; beside no room",
+"code": "U48",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 13,
+"bbox": [
+52.06,
+55.06,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 9.5,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.06,
+"y": 760.4,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 42 m² enclosed and claimed by no room (x 53.1..55.1, z -78.2..-57.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U49",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 42,
+"bbox": [
+53.06,
+55.06,
+-78.16,
+-57.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.06,
+"y": 760.4,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 36 m² enclosed and claimed by no room (x 53.1..55.1, z -49.2..-31.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U50",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 36,
+"bbox": [
+53.06,
+55.06,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.06,
+"y": 760.4,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 40 m² enclosed and claimed by no room (x 53.1..55.1, z -22.2..-2.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U51",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 40,
+"bbox": [
+53.06,
+55.06,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 760.4,
+"z": -53.16,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 6 m² enclosed and claimed by no room (x 54.1..55.1, z -56.2..-50.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U52",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 6,
+"bbox": [
+54.06,
+55.06,
+-56.16,
+-50.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 760.4,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 760.4,
+"text": "about 7 m² enclosed and claimed by no room (x 54.1..55.1, z -30.2..-23.2); under mesh in ? 7.4 m over the probe, over mesh in ? 0.1 m under it; beside no room",
+"code": "U53",
+"sheet": "fort_march/00-y760_4.svg",
+"area": 7,
+"bbox": [
+54.06,
+55.06,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 7.38,
+"down": 0.1
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -45.65,
+"y": 762.19,
+"z": -46.26,
+"text": "the outer architecture stands inside the room: 75.05 m² of faces at about y 762.19 (mesh in ? 75.05 m²)",
+"room": "fort_march:e.hall",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H1",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -18,
+"y": 767.4,
+"z": -10,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.4 (-0.81 m)",
+"room": "fort_march:furnace.workshop",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H2",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -18,
+"y": 766.64,
+"z": -10,
+"text": "the outer architecture stands inside the room: 464.1 m² of faces at about y 766.64 (mesh in ? 464.1 m²)",
+"room": "fort_march:furnace.workshop",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H3",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -43.9,
+"y": 762.19,
+"z": -140.83,
+"text": "the outer architecture stands inside the room: 75.05 m² of faces at about y 762.19 (mesh in ? 75.05 m²)",
+"room": "fort_march:house.shop",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H4",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -28.38,
+"y": 762.19,
+"z": -93.65,
+"text": "the outer architecture stands inside the room: 75.05 m² of faces at about y 762.19 (mesh in ? 75.05 m²)",
+"room": "fort_march:muskets.hall",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H5",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -65.35,
+"y": 762.19,
+"z": -109.82,
+"text": "the outer architecture stands inside the room: 75.05 m² of faces at about y 762.19 (mesh in ? 75.05 m²)",
+"room": "fort_march:quarters.living",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H6",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 17,
+"y": 765.4,
+"z": -139,
+"text": "drawn ceiling at 764.59 (mesh in ?), the record's top at 765.4 (-0.81 m)",
+"room": "fort_march:smithy.smithy",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H7",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 17,
+"y": 764.64,
+"z": -139,
+"text": "the outer architecture stands inside the room: 289.52 m² of faces at about y 764.64 (mesh in ? 289.52 m²)",
+"room": "fort_march:smithy.smithy",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H8",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -53.26,
+"y": 762.19,
+"z": -128.93,
+"text": "the outer architecture stands inside the room: 75.05 m² of faces at about y 762.19 (mesh in ? 75.05 m²)",
+"room": "fort_march:store.store",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H9",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 6,
+"y": 765.4,
+"z": -22,
+"text": "drawn ceiling at 764.59 (mesh in ?), the record's top at 765.4 (-0.81 m)",
+"room": "fort_march:strongroom.store",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H10",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 6,
+"y": 764.64,
+"z": -22,
+"text": "the outer architecture stands inside the room: 161 m² of faces at about y 764.64 (mesh in ? 161 m²)",
+"room": "fort_march:strongroom.store",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H11",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 49.59,
+"y": 762.36,
+"z": -61.75,
+"text": "the outer architecture stands inside the room: 111.2 m² of faces at about y 762.36 (mesh in ? 111.2 m²)",
+"room": "fort_march:w.barracks",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H12",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -38,
+"y": 766.4,
+"z": -10,
+"text": "drawn ceiling at 765.59 (mesh in ?), the record's top at 766.4 (-0.81 m)",
+"room": "fort_march:weigh.workshop",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H13",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -38,
+"y": 765.64,
+"z": -10,
+"text": "the outer architecture stands inside the room: 372.92 m² of faces at about y 765.64 (mesh in ? 372.92 m²)",
+"room": "fort_march:weigh.workshop",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H14",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -14,
+"y": 766.4,
+"z": -68,
+"text": "drawn ceiling at 765.59 (mesh in ?), the record's top at 766.4 (-0.81 m)",
+"room": "fort_march:wheel.shrine",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H15",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -14,
+"y": 765.64,
+"z": -68,
+"text": "the outer architecture stands inside the room: 76.82 m² of faces at about y 765.64 (mesh in ? 76.82 m²)",
+"room": "fort_march:wheel.shrine",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "H16",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 760.4,
+"text": "the way out fort_march:furnace.workshop>out (\"outside\") comes out in enclosed space no room claims (under mesh in ?, 1.09 m up)",
+"x": -18,
+"z": -13.85,
+"id": "fort_march:furnace.workshop>out",
+"to": "outside",
+"room": "fort_march:furnace.workshop",
+"unit": "fort_march",
+"plane": 760.4,
+"code": "D1",
+"sheet": "fort_march/00-y760_4.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 761.6,
+"z": -139.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -148.2..-131.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U1",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-148.16,
+-131.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 761.6,
+"z": -126.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 5 m² enclosed and claimed by no room (x -69.9..-68.9, z -129.2..-124.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U2",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 5,
+"bbox": [
+-69.94,
+-68.94,
+-129.16,
+-124.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 761.6,
+"z": -114.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 15 m² enclosed and claimed by no room (x -69.9..-68.9, z -122.2..-107.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U3",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 15,
+"bbox": [
+-69.94,
+-68.94,
+-122.16,
+-107.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 761.6,
+"z": -103.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x -69.9..-68.9, z -106.2..-100.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U4",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+-69.94,
+-68.94,
+-106.16,
+-100.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 761.6,
+"z": -90.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -99.2..-82.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U5",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-99.16,
+-82.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.99,
+"y": 761.6,
+"z": -75.88,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 9 m² enclosed and claimed by no room (x -69.9..-67.9, z -78.2..-73.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U6",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 9,
+"bbox": [
+-69.94,
+-67.94,
+-78.16,
+-73.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -65.29,
+"y": 761.6,
+"z": -79.73,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 14 m² enclosed and claimed by no room (x -67.9..-62.9, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U7",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 14,
+"bbox": [
+-67.94,
+-62.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -62.94,
+"y": 761.6,
+"z": -115.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 12 m² enclosed and claimed by no room (x -65.9..-59.9, z -116.2..-114.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:quarters.living",
+"code": "U8",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 12,
+"bbox": [
+-65.94,
+-59.94,
+-116.16,
+-114.16
+],
+"beside": [
+"fort_march:quarters.living"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -62.94,
+"y": 761.6,
+"z": -92.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x -65.9..-59.9, z -93.2..-92.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:quarters.living2",
+"code": "U9",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+-65.94,
+-59.94,
+-93.16,
+-92.16
+],
+"beside": [
+"fort_march:quarters.living2"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -60.03,
+"y": 761.6,
+"z": -26.74,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 62 m² enclosed and claimed by no room (x -63.9..-56.9, z -32.2..-21.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U10",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 62,
+"bbox": [
+-63.94,
+-56.94,
+-32.16,
+-21.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -60.02,
+"y": 761.6,
+"z": -53.29,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 60 m² enclosed and claimed by no room (x -63.9..-56.9, z -58.2..-48.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U11",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 60,
+"bbox": [
+-63.94,
+-56.94,
+-58.16,
+-48.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -59.37,
+"y": 761.6,
+"z": -79.59,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 15 m² enclosed and claimed by no room (x -61.9..-56.9, z -81.2..-77.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U12",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 15,
+"bbox": [
+-61.94,
+-56.94,
+-81.16,
+-77.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.84,
+"y": 761.6,
+"z": -84.73,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 52 m² enclosed and claimed by no room (x -63.9..-52.9, z -88.2..-82.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U13",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 52,
+"bbox": [
+-63.94,
+-52.94,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.56,
+"y": 761.6,
+"z": -96.53,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 24 m² enclosed and claimed by no room (x -58.9..-55.9, z -101.2..-92.2); under mesh in ? 0.6 m over the probe, over nothing 99.0 m under it; beside fort_march:quarters.living2, fort_march:quarters.kitchen",
+"code": "U14",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 24,
+"bbox": [
+-58.94,
+-55.94,
+-101.16,
+-92.16
+],
+"beside": [
+"fort_march:quarters.living2",
+"fort_march:quarters.kitchen"
+],
+"up": 0.6,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.44,
+"y": 761.6,
+"z": -129.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 5 m² enclosed and claimed by no room (x -59.9..-54.9, z -130.2..-129.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:store.store2, fort_march:store.store",
+"code": "U15",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 5,
+"bbox": [
+-59.94,
+-54.94,
+-130.16,
+-129.16
+],
+"beside": [
+"fort_march:store.store2",
+"fort_march:store.store"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.02,
+"y": 761.6,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 12 m² enclosed and claimed by no room (x -55.9..-53.9, z -30.2..-23.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U16",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 12,
+"bbox": [
+-55.94,
+-53.94,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.97,
+"y": 761.6,
+"z": -53.43,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 13 m² enclosed and claimed by no room (x -55.9..-53.9, z -57.2..-50.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U17",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 13,
+"bbox": [
+-55.94,
+-53.94,
+-57.16,
+-50.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 761.6,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 36 m² enclosed and claimed by no room (x -55.9..-53.9, z -49.2..-31.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U18",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 36,
+"bbox": [
+-55.94,
+-53.94,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 761.6,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 40 m² enclosed and claimed by no room (x -55.9..-53.9, z -22.2..-2.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U19",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 40,
+"bbox": [
+-55.94,
+-53.94,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.91,
+"y": 761.6,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 40 m² enclosed and claimed by no room (x -55.9..-53.9, z -78.2..-57.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U20",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 40,
+"bbox": [
+-55.94,
+-53.94,
+-78.16,
+-57.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -53.85,
+"y": 761.6,
+"z": -121.83,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 41 m² enclosed and claimed by no room (x -60.9..-46.9, z -124.2..-120.2); under mesh in ? 0.6 m over the probe, over nothing 99.0 m under it; beside fort_march:store.store, fort_march:store.store2",
+"code": "U21",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 41,
+"bbox": [
+-60.94,
+-46.94,
+-124.16,
+-120.16
+],
+"beside": [
+"fort_march:store.store",
+"fort_march:store.store2"
+],
+"up": 0.6,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -52.94,
+"y": 761.6,
+"z": -134.74,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 24 m² enclosed and claimed by no room (x -63.9..-41.9, z -136.2..-134.2); under mesh in ? 0.6 m over the probe, over nothing 99.0 m under it; beside fort_march:house.shop, fort_march:house.kitchen, fort_march:house.store",
+"code": "U22",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 24,
+"bbox": [
+-63.94,
+-41.94,
+-136.16,
+-134.16
+],
+"beside": [
+"fort_march:house.shop",
+"fort_march:house.kitchen",
+"fort_march:house.store"
+],
+"up": 0.6,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -49.44,
+"y": 761.6,
+"z": -128.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 10 m² enclosed and claimed by no room (x -52.9..-47.9, z -130.2..-124.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:store.store",
+"code": "U23",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 10,
+"bbox": [
+-52.94,
+-47.94,
+-130.16,
+-124.16
+],
+"beside": [
+"fort_march:store.store"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -47.94,
+"y": 761.6,
+"z": -54.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x -50.9..-44.9, z -55.2..-54.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:e.barracks",
+"code": "U24",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+-50.94,
+-44.94,
+-55.16,
+-54.16
+],
+"beside": [
+"fort_march:e.barracks"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -47.94,
+"y": 761.6,
+"z": -29.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 12 m² enclosed and claimed by no room (x -50.9..-44.9, z -30.2..-28.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:e.barracks2",
+"code": "U25",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 12,
+"bbox": [
+-50.94,
+-44.94,
+-30.16,
+-28.16
+],
+"beside": [
+"fort_march:e.barracks2"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.64,
+"y": 761.6,
+"z": -29.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 10 m² enclosed and claimed by no room (x -43.9..-40.9, z -31.2..-27.2); under mesh in ? 0.6 m over the probe, over nothing 99.0 m under it; beside fort_march:e.barracks2",
+"code": "U26",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 10,
+"bbox": [
+-43.94,
+-40.94,
+-31.16,
+-27.16
+],
+"beside": [
+"fort_march:e.barracks2"
+],
+"up": 0.6,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.27,
+"y": 761.6,
+"z": -79.64,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 62 m² enclosed and claimed by no room (x -52.9..-31.9, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U27",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 62,
+"bbox": [
+-52.94,
+-31.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -37.94,
+"y": 761.6,
+"z": -122.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 36 m² enclosed and claimed by no room (x -40.9..-34.9, z -125.2..-119.2); under mesh in ? 10.2 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U28",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 36,
+"bbox": [
+-40.94,
+-34.94,
+-125.16,
+-119.16
+],
+"beside": [],
+"up": 10.15,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -37.44,
+"y": 761.6,
+"z": -96.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x -37.9..-36.9, z -99.2..-93.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:muskets.kitchen",
+"code": "U29",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+-37.94,
+-36.94,
+-99.16,
+-93.16
+],
+"beside": [
+"fort_march:muskets.kitchen"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.44,
+"y": 761.6,
+"z": -79.89,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 17 m² enclosed and claimed by no room (x -30.9..-23.9, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U30",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 17,
+"bbox": [
+-30.94,
+-23.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.28,
+"y": 761.6,
+"z": -85.5,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 69 m² enclosed and claimed by no room (x -32.9..-21.9, z -90.2..-82.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U31",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 69,
+"bbox": [
+-32.94,
+-21.94,
+-90.16,
+-82.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -26.44,
+"y": 761.6,
+"z": -10.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 8 m² enclosed and claimed by no room (x -26.9..-25.9, z -14.2..-6.2); under mesh in ? 3.4 m over the probe, over mesh in ? 2.7 m under it; beside fort_march:furnace.workshop",
+"code": "U32",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 8,
+"bbox": [
+-26.94,
+-25.94,
+-14.16,
+-6.16
+],
+"beside": [
+"fort_march:furnace.workshop"
+],
+"up": 3.35,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -18.44,
+"y": 761.6,
+"z": -96.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x -18.9..-17.9, z -99.2..-93.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:muskets.barracks",
+"code": "U33",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+-18.94,
+-17.94,
+-99.16,
+-93.16
+],
+"beside": [
+"fort_march:muskets.barracks"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -14.6,
+"y": 761.6,
+"z": -79.76,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 49 m² enclosed and claimed by no room (x -22.9..-4.9, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U34",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 49,
+"bbox": [
+-22.94,
+-4.94,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -9.44,
+"y": 761.6,
+"z": -10.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 8 m² enclosed and claimed by no room (x -9.9..-8.9, z -14.2..-6.2); under mesh in ? 2.7 m over the probe, over mesh in ? 2.7 m under it; beside fort_march:furnace.workshop",
+"code": "U35",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 8,
+"bbox": [
+-9.94,
+-8.94,
+-14.16,
+-6.16
+],
+"beside": [
+"fort_march:furnace.workshop"
+],
+"up": 2.71,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -7.08,
+"y": 761.6,
+"z": -83.72,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 17 m² enclosed and claimed by no room (x -9.9..-3.9, z -85.2..-82.2); under mesh in ? 9.8 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U36",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 17,
+"bbox": [
+-9.94,
+-3.94,
+-85.16,
+-82.16
+],
+"beside": [],
+"up": 9.84,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 761.6,
+"z": -79.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 18 m² enclosed and claimed by no room (x -2.9..3.1, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U37",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 18,
+"bbox": [
+-2.94,
+3.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.06,
+"y": 761.6,
+"z": -83.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 18 m² enclosed and claimed by no room (x 4.1..10.1, z -85.2..-82.2); under mesh in ? 9.8 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U38",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 18,
+"bbox": [
+4.06,
+10.06,
+-85.16,
+-82.16
+],
+"beside": [],
+"up": 9.84,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 14.33,
+"y": 761.6,
+"z": -79.78,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 51 m² enclosed and claimed by no room (x 4.1..23.1, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U39",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 51,
+"bbox": [
+4.06,
+23.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.56,
+"y": 761.6,
+"z": -22.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 94 m² enclosed and claimed by no room (x 11.1..33.1, z -30.2..-14.2); under mesh in ? 3.2 m over the probe, over mesh in ? 1.5 m under it; beside fort_march:keep.hall, fort_march:keep.guard, fort_march:keep.store",
+"code": "U40",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 94,
+"bbox": [
+11.06,
+33.06,
+-30.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.hall",
+"fort_march:keep.guard",
+"fort_march:keep.store"
+],
+"up": 3.22,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 23.82,
+"y": 761.6,
+"z": -95.85,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 160 m² enclosed and claimed by no room (x 14.1..34.1, z -100.2..-91.2); under mesh in ? 1.8 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U41",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 160,
+"bbox": [
+14.06,
+34.06,
+-100.16,
+-91.16
+],
+"beside": [],
+"up": 1.77,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.56,
+"y": 761.6,
+"z": -79.89,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 17 m² enclosed and claimed by no room (x 24.1..31.1, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U42",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 17,
+"bbox": [
+24.06,
+31.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.67,
+"y": 761.6,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 65 m² enclosed and claimed by no room (x 22.1..33.1, z -89.2..-82.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U43",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 65,
+"bbox": [
+22.06,
+33.06,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 34.06,
+"y": 761.6,
+"z": -139.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 80 m² enclosed and claimed by no room (x 29.1..39.1, z -143.2..-135.2); under mesh in ? 2.8 m over the probe, over mesh in ? 1.9 m under it; beside no room",
+"code": "U44",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 80,
+"bbox": [
+29.06,
+39.06,
+-143.16,
+-135.16
+],
+"beside": [],
+"up": 2.8,
+"down": 1.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.4,
+"y": 761.6,
+"z": -79.64,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 62 m² enclosed and claimed by no room (x 32.1..53.1, z -81.2..-78.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U45",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 62,
+"bbox": [
+32.06,
+53.06,
+-81.16,
+-78.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.85,
+"y": 761.6,
+"z": -67.44,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 14 m² enclosed and claimed by no room (x 41.1..45.1, z -70.2..-65.2); under mesh in ? 0.6 m over the probe, over nothing 99.0 m under it; beside fort_march:w.barracks",
+"code": "U46",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 14,
+"bbox": [
+41.06,
+45.06,
+-70.16,
+-65.16
+],
+"beside": [
+"fort_march:w.barracks"
+],
+"up": 0.6,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 48.06,
+"y": 761.6,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x 45.1..51.1, z -68.2..-67.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:w.barracks",
+"code": "U47",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+45.06,
+51.06,
+-68.16,
+-67.16
+],
+"beside": [
+"fort_march:w.barracks"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 48.06,
+"y": 761.6,
+"z": -38.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 12 m² enclosed and claimed by no room (x 45.1..51.1, z -39.2..-37.2); under mesh in ? 1.1 m over the probe, over mesh in ? 2.1 m under it; beside fort_march:w.barracks2",
+"code": "U48",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 12,
+"bbox": [
+45.06,
+51.06,
+-39.16,
+-37.16
+],
+"beside": [
+"fort_march:w.barracks2"
+],
+"up": 1.12,
+"down": 2.1
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 53.87,
+"y": 761.6,
+"z": -84.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 13 m² enclosed and claimed by no room (x 52.1..55.1, z -88.2..-82.2); under mesh in ? 8.3 m over the probe, over mesh in ? 2.7 m under it; beside no room",
+"code": "U49",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 13,
+"bbox": [
+52.06,
+55.06,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 8.3,
+"down": 2.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 761.6,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 21 m² enclosed and claimed by no room (x 54.1..55.1, z -78.2..-57.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U50",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 21,
+"bbox": [
+54.06,
+55.06,
+-78.16,
+-57.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 761.6,
+"z": -53.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 6 m² enclosed and claimed by no room (x 54.1..55.1, z -56.2..-50.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U51",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 6,
+"bbox": [
+54.06,
+55.06,
+-56.16,
+-50.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 761.6,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 18 m² enclosed and claimed by no room (x 54.1..55.1, z -49.2..-31.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U52",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 18,
+"bbox": [
+54.06,
+55.06,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 761.6,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 7 m² enclosed and claimed by no room (x 54.1..55.1, z -30.2..-23.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U53",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 7,
+"bbox": [
+54.06,
+55.06,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 761.6,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 761.6,
+"text": "about 20 m² enclosed and claimed by no room (x 54.1..55.1, z -22.2..-2.2); under mesh in ? 6.2 m over the probe, over mesh in ? 1.3 m under it; beside no room",
+"code": "U54",
+"sheet": "fort_march/01-y761_6.svg",
+"area": 20,
+"bbox": [
+54.06,
+55.06,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 6.18,
+"down": 1.3
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 26.98,
+"y": 764.07,
+"z": -20.78,
+"text": "the outer architecture stands inside the room: 81.81 m² of faces at about y 764.07 (mesh in ? 81.81 m²)",
+"room": "fort_march:keep.guard",
+"unit": "fort_march",
+"plane": 761.6,
+"code": "H1",
+"sheet": "fort_march/01-y761_6.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 13.25,
+"y": 763.29,
+"z": -23.58,
+"text": "the outer architecture stands inside the room: 152.87 m² of faces at about y 763.29 (mesh in ? 152.87 m²)",
+"room": "fort_march:keep.hall",
+"unit": "fort_march",
+"plane": 761.6,
+"code": "H2",
+"sheet": "fort_march/01-y761_6.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 761.6,
+"text": "the way out fort_march:keep.hall>out#1 (\"outside\") comes out in enclosed space no room claims (under mesh in ?, 3.22 m up)",
+"x": 22,
+"z": -28.889,
+"id": "fort_march:keep.hall>out#1",
+"to": "outside",
+"room": "fort_march:keep.hall",
+"unit": "fort_march",
+"plane": 761.6,
+"code": "D1",
+"sheet": "fort_march/01-y761_6.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 764.55,
+"z": -139.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -148.2..-131.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U1",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-148.16,
+-131.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 764.55,
+"z": -126.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 5 m² enclosed and claimed by no room (x -69.9..-68.9, z -129.2..-124.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U2",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 5,
+"bbox": [
+-69.94,
+-68.94,
+-129.16,
+-124.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 764.55,
+"z": -114.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 15 m² enclosed and claimed by no room (x -69.9..-68.9, z -122.2..-107.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U3",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 15,
+"bbox": [
+-69.94,
+-68.94,
+-122.16,
+-107.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 764.55,
+"z": -103.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 6 m² enclosed and claimed by no room (x -69.9..-68.9, z -106.2..-100.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U4",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 6,
+"bbox": [
+-69.94,
+-68.94,
+-106.16,
+-100.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 764.55,
+"z": -90.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -99.2..-82.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U5",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-99.16,
+-82.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.99,
+"y": 764.55,
+"z": -75.88,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 9 m² enclosed and claimed by no room (x -69.9..-67.9, z -78.2..-73.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U6",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 9,
+"bbox": [
+-69.94,
+-67.94,
+-78.16,
+-73.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -65.71,
+"y": 764.55,
+"z": -80.11,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 11 m² enclosed and claimed by no room (x -68.9..-62.9, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U7",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 11,
+"bbox": [
+-68.94,
+-62.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -62.94,
+"y": 764.55,
+"z": -114.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 6 m² enclosed and claimed by no room (x -65.9..-59.9, z -115.2..-114.2); under mesh in ? 0.5 m over the probe, over mesh in ? 1.7 m under it; beside fort_march:quarters.bedroom",
+"code": "U8",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 6,
+"bbox": [
+-65.94,
+-59.94,
+-115.16,
+-114.16
+],
+"beside": [
+"fort_march:quarters.bedroom"
+],
+"up": 0.54,
+"down": 1.73
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -60.03,
+"y": 764.55,
+"z": -26.74,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 62 m² enclosed and claimed by no room (x -63.9..-56.9, z -32.2..-21.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U9",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 62,
+"bbox": [
+-63.94,
+-56.94,
+-32.16,
+-21.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -60.02,
+"y": 764.55,
+"z": -53.29,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 60 m² enclosed and claimed by no room (x -63.9..-56.9, z -58.2..-48.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U10",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 60,
+"bbox": [
+-63.94,
+-56.94,
+-58.16,
+-48.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -59.44,
+"y": 764.55,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 10 m² enclosed and claimed by no room (x -61.9..-56.9, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U11",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 10,
+"bbox": [
+-61.94,
+-56.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.84,
+"y": 764.55,
+"z": -84.73,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 52 m² enclosed and claimed by no room (x -63.9..-52.9, z -88.2..-82.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U12",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 52,
+"bbox": [
+-63.94,
+-52.94,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.02,
+"y": 764.55,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 12 m² enclosed and claimed by no room (x -55.9..-53.9, z -30.2..-23.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U13",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 12,
+"bbox": [
+-55.94,
+-53.94,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.97,
+"y": 764.55,
+"z": -53.43,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 13 m² enclosed and claimed by no room (x -55.9..-53.9, z -57.2..-50.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U14",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 13,
+"bbox": [
+-55.94,
+-53.94,
+-57.16,
+-50.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 764.55,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 36 m² enclosed and claimed by no room (x -55.9..-53.9, z -49.2..-31.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U15",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 36,
+"bbox": [
+-55.94,
+-53.94,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 764.55,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 40 m² enclosed and claimed by no room (x -55.9..-53.9, z -22.2..-2.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U16",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 40,
+"bbox": [
+-55.94,
+-53.94,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.91,
+"y": 764.55,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 40 m² enclosed and claimed by no room (x -55.9..-53.9, z -78.2..-57.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U17",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 40,
+"bbox": [
+-55.94,
+-53.94,
+-78.16,
+-57.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -47.94,
+"y": 764.55,
+"z": -29.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 6 m² enclosed and claimed by no room (x -50.9..-44.9, z -30.2..-29.2); under mesh in ? 0.5 m over the probe, over mesh in ? 1.7 m under it; beside fort_march:e.barracks5",
+"code": "U18",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 6,
+"bbox": [
+-50.94,
+-44.94,
+-30.16,
+-29.16
+],
+"beside": [
+"fort_march:e.barracks5"
+],
+"up": 0.54,
+"down": 1.73
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.19,
+"y": 764.55,
+"z": -80.15,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 41 m² enclosed and claimed by no room (x -52.9..-31.9, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U19",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 41,
+"bbox": [
+-52.94,
+-31.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -37.94,
+"y": 764.55,
+"z": -122.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 36 m² enclosed and claimed by no room (x -40.9..-34.9, z -125.2..-119.2); under mesh in ? 7.2 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U20",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 36,
+"bbox": [
+-40.94,
+-34.94,
+-125.16,
+-119.16
+],
+"beside": [],
+"up": 7.2,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.44,
+"y": 764.55,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 14 m² enclosed and claimed by no room (x -30.9..-23.9, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U21",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 14,
+"bbox": [
+-30.94,
+-23.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.33,
+"y": 764.55,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 65 m² enclosed and claimed by no room (x -32.9..-21.9, z -89.2..-82.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U22",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 65,
+"bbox": [
+-32.94,
+-21.94,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -13.44,
+"y": 764.55,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 38 m² enclosed and claimed by no room (x -22.9..-3.9, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U23",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 38,
+"bbox": [
+-22.94,
+-3.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.94,
+"y": 764.55,
+"z": -83.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 18 m² enclosed and claimed by no room (x -9.9..-3.9, z -85.2..-82.2); under mesh in ? 6.9 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U24",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 18,
+"bbox": [
+-9.94,
+-3.94,
+-85.16,
+-82.16
+],
+"beside": [],
+"up": 6.89,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 764.55,
+"z": -146.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 4 m² enclosed and claimed by no room (x -1.9..2.1, z -147.2..-146.2); under mesh in ? 1.7 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U25",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 4,
+"bbox": [
+-1.94,
+2.06,
+-147.16,
+-146.16
+],
+"beside": [],
+"up": 1.66,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 764.55,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 12 m² enclosed and claimed by no room (x -2.9..3.1, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U26",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 12,
+"bbox": [
+-2.94,
+3.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 764.55,
+"z": -76.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 4 m² enclosed and claimed by no room (x -1.9..2.1, z -77.2..-76.2); under mesh in ? 1.7 m over the probe, over nothing 99.0 m under it; beside no room",
+"code": "U27",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 4,
+"bbox": [
+-1.94,
+2.06,
+-77.16,
+-76.16
+],
+"beside": [],
+"up": 1.66,
+"down": 99
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 7.06,
+"y": 764.55,
+"z": -83.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 18 m² enclosed and claimed by no room (x 4.1..10.1, z -85.2..-82.2); under mesh in ? 6.9 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U28",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 18,
+"bbox": [
+4.06,
+10.06,
+-85.16,
+-82.16
+],
+"beside": [],
+"up": 6.89,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 13.56,
+"y": 764.55,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 38 m² enclosed and claimed by no room (x 4.1..23.1, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U29",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 38,
+"bbox": [
+4.06,
+23.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 14.04,
+"y": 764.55,
+"z": -27.42,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 25 m² enclosed and claimed by no room (x 11.1..22.1, z -30.2..-22.2); under mesh in ? 0.3 m over the probe, over mesh in ? 4.5 m under it; beside fort_march:keep.hall, fort_march:keep.guard",
+"code": "U30",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 25,
+"bbox": [
+11.06,
+22.06,
+-30.16,
+-22.16
+],
+"beside": [
+"fort_march:keep.hall",
+"fort_march:keep.guard"
+],
+"up": 0.27,
+"down": 4.45
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 14.22,
+"y": 764.55,
+"z": -16.48,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 23 m² enclosed and claimed by no room (x 11.1..22.1, z -21.2..-14.2); under mesh in ? 0.3 m over the probe, over mesh in ? 4.5 m under it; beside fort_march:keep.hall, fort_march:keep.store",
+"code": "U31",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 23,
+"bbox": [
+11.06,
+22.06,
+-21.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.hall",
+"fort_march:keep.store"
+],
+"up": 0.27,
+"down": 4.45
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.56,
+"y": 764.55,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 14 m² enclosed and claimed by no room (x 24.1..31.1, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U32",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 14,
+"bbox": [
+24.06,
+31.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.67,
+"y": 764.55,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 65 m² enclosed and claimed by no room (x 22.1..33.1, z -89.2..-82.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U33",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 65,
+"bbox": [
+22.06,
+33.06,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 30.4,
+"y": 764.55,
+"z": -22.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 48 m² enclosed and claimed by no room (x 23.1..33.1, z -30.2..-14.2); under mesh in ? 0.3 m over the probe, over mesh in ? 4.5 m under it; beside fort_march:keep.guard, fort_march:keep.store, fort_march:keep.hall",
+"code": "U34",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 48,
+"bbox": [
+23.06,
+33.06,
+-30.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.guard",
+"fort_march:keep.store",
+"fort_march:keep.hall"
+],
+"up": 0.27,
+"down": 4.45
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.32,
+"y": 764.55,
+"z": -80.15,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 41 m² enclosed and claimed by no room (x 32.1..53.1, z -81.2..-79.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U35",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 41,
+"bbox": [
+32.06,
+53.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 53.87,
+"y": 764.55,
+"z": -84.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 13 m² enclosed and claimed by no room (x 52.1..55.1, z -88.2..-82.2); under mesh in ? 5.3 m over the probe, over mesh in ? 5.7 m under it; beside no room",
+"code": "U36",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 13,
+"bbox": [
+52.06,
+55.06,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 5.35,
+"down": 5.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 764.55,
+"z": -67.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 21 m² enclosed and claimed by no room (x 54.1..55.1, z -78.2..-57.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U37",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 21,
+"bbox": [
+54.06,
+55.06,
+-78.16,
+-57.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 764.55,
+"z": -53.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 6 m² enclosed and claimed by no room (x 54.1..55.1, z -56.2..-50.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U38",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 6,
+"bbox": [
+54.06,
+55.06,
+-56.16,
+-50.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 764.55,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 18 m² enclosed and claimed by no room (x 54.1..55.1, z -49.2..-31.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U39",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 18,
+"bbox": [
+54.06,
+55.06,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 764.55,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 7 m² enclosed and claimed by no room (x 54.1..55.1, z -30.2..-23.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U40",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 7,
+"bbox": [
+54.06,
+55.06,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 764.55,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 764.55,
+"text": "about 20 m² enclosed and claimed by no room (x 54.1..55.1, z -22.2..-2.2); under mesh in ? 3.2 m over the probe, over mesh in ? 4.2 m under it; beside no room",
+"code": "U41",
+"sheet": "fort_march/02-y764_55.svg",
+"area": 20,
+"bbox": [
+54.06,
+55.06,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 3.23,
+"down": 4.25
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -48.17,
+"y": 767.08,
+"z": -46.27,
+"text": "the outer architecture stands inside the room: 630.96 m² of faces at about y 767.08 (mesh in ? 630.96 m²)",
+"room": "fort_march:e.barracks3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H1",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -48,
+"y": 767.65,
+"z": -45.16,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:e.barracks3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H2",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -48,
+"y": 767.65,
+"z": -52.31,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:e.barracks4",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H3",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -48,
+"y": 767.65,
+"z": -33.29,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:e.barracks5",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H4",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -48,
+"y": 767.65,
+"z": -38.44,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:e.store",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H5",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -47.83,
+"y": 767.08,
+"z": -37.73,
+"text": "the outer architecture stands inside the room: 630.96 m² of faces at about y 767.08 (mesh in ? 630.96 m²)",
+"room": "fort_march:e.store",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H6",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -56.42,
+"y": 767.08,
+"z": -139.78,
+"text": "the outer architecture stands inside the room: 680.78 m² of faces at about y 767.08 (mesh in ? 680.78 m²)",
+"room": "fort_march:house.bedroom",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H7",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -54.94,
+"y": 767.65,
+"z": -140,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:house.bedroom",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H8",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -49.58,
+"y": 767.08,
+"z": -140.22,
+"text": "the outer architecture stands inside the room: 680.78 m² of faces at about y 767.08 (mesh in ? 680.78 m²)",
+"room": "fort_march:house.living",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H9",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -47.71,
+"y": 767.65,
+"z": -140,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:house.living",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H10",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -60.23,
+"y": 767.65,
+"z": -140,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:house.study",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H11",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -25.07,
+"y": 767.65,
+"z": -96,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:muskets.barracks2",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H12",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -24.85,
+"y": 767.08,
+"z": -96.17,
+"text": "the outer architecture stands inside the room: 464.39 m² of faces at about y 767.08 (mesh in ? 464.39 m²)",
+"room": "fort_march:muskets.barracks2",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H13",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -33.99,
+"y": 767.65,
+"z": -94.83,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:muskets.barracks3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H14",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -33.99,
+"y": 767.65,
+"z": -97.82,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:muskets.store",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H15",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -63.17,
+"y": 767.08,
+"z": -107.71,
+"text": "the outer architecture stands inside the room: 547.68 m² of faces at about y 767.08 (mesh in ? 547.68 m²)",
+"room": "fort_march:quarters.bedroom",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H16",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -63,
+"y": 767.65,
+"z": -110.75,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:quarters.bedroom",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H17",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -63,
+"y": 767.65,
+"z": -103.52,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:quarters.bedroom2",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H18",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -63,
+"y": 767.65,
+"z": -96.78,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:quarters.bedroom3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H19",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -52.08,
+"y": 767.65,
+"z": -127,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:store.store3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H20",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -51.98,
+"y": 767.08,
+"z": -127.15,
+"text": "the outer architecture stands inside the room: 261.96 m² of faces at about y 767.08 (mesh in ? 261.96 m²)",
+"room": "fort_march:store.store3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H21",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": -57.61,
+"y": 767.65,
+"z": -127,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:store.study",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H22",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 48,
+"y": 767.65,
+"z": -62.86,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:w.barracks3",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H23",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 47.83,
+"y": 767.08,
+"z": -57.84,
+"text": "the outer architecture stands inside the room: 714.24 m² of faces at about y 767.08 (mesh in ? 714.24 m²)",
+"room": "fort_march:w.barracks4",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H24",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 48,
+"y": 767.65,
+"z": -54.72,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:w.barracks4",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H25",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 48,
+"y": 767.65,
+"z": -43.09,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:w.barracks5",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H26",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 48,
+"y": 767.65,
+"z": -48.94,
+"text": "drawn ceiling at 766.59 (mesh in ?), the record's top at 767.65 (-1.06 m)",
+"room": "fort_march:w.store",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H27",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 48.17,
+"y": 767.08,
+"z": -48.16,
+"text": "the outer architecture stands inside the room: 714.24 m² of faces at about y 767.08 (mesh in ? 714.24 m²)",
+"room": "fort_march:w.store",
+"unit": "fort_march",
+"plane": 764.55,
+"code": "H28",
+"sheet": "fort_march/02-y764_55.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 766.65,
+"z": -139.66,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -148.2..-131.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U1",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-148.16,
+-131.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 766.65,
+"z": -126.66,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 5 m² enclosed and claimed by no room (x -69.9..-68.9, z -129.2..-124.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U2",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 5,
+"bbox": [
+-69.94,
+-68.94,
+-129.16,
+-124.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 766.65,
+"z": -115.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 14 m² enclosed and claimed by no room (x -69.9..-68.9, z -122.2..-108.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U3",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 14,
+"bbox": [
+-69.94,
+-68.94,
+-122.16,
+-108.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 766.65,
+"z": -103.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 6 m² enclosed and claimed by no room (x -69.9..-68.9, z -106.2..-100.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U4",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 6,
+"bbox": [
+-69.94,
+-68.94,
+-106.16,
+-100.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -69.44,
+"y": 766.65,
+"z": -90.66,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 17 m² enclosed and claimed by no room (x -69.9..-68.9, z -99.2..-82.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U5",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 17,
+"bbox": [
+-69.94,
+-68.94,
+-99.16,
+-82.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -68.99,
+"y": 766.65,
+"z": -75.88,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 9 m² enclosed and claimed by no room (x -69.9..-67.9, z -78.2..-73.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U6",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 9,
+"bbox": [
+-69.94,
+-67.94,
+-78.16,
+-73.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -65.71,
+"y": 766.65,
+"z": -80.11,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 11 m² enclosed and claimed by no room (x -68.9..-62.9, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U7",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 11,
+"bbox": [
+-68.94,
+-62.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -60.03,
+"y": 766.65,
+"z": -26.74,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 62 m² enclosed and claimed by no room (x -63.9..-56.9, z -32.2..-21.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U8",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 62,
+"bbox": [
+-63.94,
+-56.94,
+-32.16,
+-21.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -60.02,
+"y": 766.65,
+"z": -53.29,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 60 m² enclosed and claimed by no room (x -63.9..-56.9, z -58.2..-48.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U9",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 60,
+"bbox": [
+-63.94,
+-56.94,
+-58.16,
+-48.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -59.44,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 10 m² enclosed and claimed by no room (x -61.9..-56.9, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U10",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 10,
+"bbox": [
+-61.94,
+-56.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.84,
+"y": 766.65,
+"z": -84.73,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 52 m² enclosed and claimed by no room (x -63.9..-52.9, z -88.2..-82.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U11",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 52,
+"bbox": [
+-63.94,
+-52.94,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.02,
+"y": 766.65,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 12 m² enclosed and claimed by no room (x -55.9..-53.9, z -30.2..-23.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U12",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 12,
+"bbox": [
+-55.94,
+-53.94,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 766.65,
+"z": -53.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 12 m² enclosed and claimed by no room (x -55.9..-53.9, z -56.2..-50.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U13",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 12,
+"bbox": [
+-55.94,
+-53.94,
+-56.16,
+-50.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 766.65,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 36 m² enclosed and claimed by no room (x -55.9..-53.9, z -49.2..-31.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U14",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 36,
+"bbox": [
+-55.94,
+-53.94,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.94,
+"y": 766.65,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 40 m² enclosed and claimed by no room (x -55.9..-53.9, z -22.2..-2.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U15",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 40,
+"bbox": [
+-55.94,
+-53.94,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -54.92,
+"y": 766.65,
+"z": -67.91,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 39 m² enclosed and claimed by no room (x -55.9..-53.9, z -78.2..-58.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U16",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 39,
+"bbox": [
+-55.94,
+-53.94,
+-78.16,
+-58.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -42.19,
+"y": 766.65,
+"z": -80.15,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 41 m² enclosed and claimed by no room (x -52.9..-31.9, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U17",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 41,
+"bbox": [
+-52.94,
+-31.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -37.94,
+"y": 766.65,
+"z": -122.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 36 m² enclosed and claimed by no room (x -40.9..-34.9, z -125.2..-119.2); under mesh in ? 5.1 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U18",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 36,
+"bbox": [
+-40.94,
+-34.94,
+-125.16,
+-119.16
+],
+"beside": [],
+"up": 5.1,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.44,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 14 m² enclosed and claimed by no room (x -30.9..-23.9, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U19",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 14,
+"bbox": [
+-30.94,
+-23.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -27.33,
+"y": 766.65,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 65 m² enclosed and claimed by no room (x -32.9..-21.9, z -89.2..-82.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U20",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 65,
+"bbox": [
+-32.94,
+-21.94,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -13.44,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 38 m² enclosed and claimed by no room (x -22.9..-3.9, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U21",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 38,
+"bbox": [
+-22.94,
+-3.94,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.94,
+"y": 766.65,
+"z": -83.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 12 m² enclosed and claimed by no room (x -9.9..-3.9, z -84.2..-82.2); under mesh in ? 4.8 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U22",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 12,
+"bbox": [
+-9.94,
+-3.94,
+-84.16,
+-82.16
+],
+"beside": [],
+"up": 4.79,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 0.06,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 12 m² enclosed and claimed by no room (x -2.9..3.1, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U23",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 12,
+"bbox": [
+-2.94,
+3.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.56,
+"y": 766.65,
+"z": -83.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 10 m² enclosed and claimed by no room (x 4.1..9.1, z -84.2..-82.2); under mesh in ? 4.8 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U24",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 10,
+"bbox": [
+4.06,
+9.06,
+-84.16,
+-82.16
+],
+"beside": [],
+"up": 4.79,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.56,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 10 m² enclosed and claimed by no room (x 4.1..9.1, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U25",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 10,
+"bbox": [
+4.06,
+9.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.56,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 26 m² enclosed and claimed by no room (x 10.1..23.1, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U26",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 26,
+"bbox": [
+10.06,
+23.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.23,
+"y": 766.65,
+"z": -21.85,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 96 m² enclosed and claimed by no room (x 11.1..33.1, z -30.2..-14.2); under mesh in ? 2.5 m over the probe, over mesh in ? 1.7 m under it; beside fort_march:keep.war_room, fort_march:keep.study, fort_march:keep.armoury",
+"code": "U27",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 96,
+"bbox": [
+11.06,
+33.06,
+-30.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.war_room",
+"fort_march:keep.study",
+"fort_march:keep.armoury"
+],
+"up": 2.47,
+"down": 1.73
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.56,
+"y": 766.65,
+"z": -80.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 14 m² enclosed and claimed by no room (x 24.1..31.1, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U28",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 14,
+"bbox": [
+24.06,
+31.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 27.67,
+"y": 766.65,
+"z": -85.24,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 65 m² enclosed and claimed by no room (x 22.1..33.1, z -89.2..-82.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U29",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 65,
+"bbox": [
+22.06,
+33.06,
+-89.16,
+-82.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 42.32,
+"y": 766.65,
+"z": -80.15,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 41 m² enclosed and claimed by no room (x 32.1..53.1, z -81.2..-79.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U30",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 41,
+"bbox": [
+32.06,
+53.06,
+-81.16,
+-79.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 53.87,
+"y": 766.65,
+"z": -84.66,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 13 m² enclosed and claimed by no room (x 52.1..55.1, z -88.2..-82.2); under mesh in ? 3.2 m over the probe, over mesh in ? 7.8 m under it; beside no room",
+"code": "U31",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 13,
+"bbox": [
+52.06,
+55.06,
+-88.16,
+-82.16
+],
+"beside": [],
+"up": 3.25,
+"down": 7.75
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 766.65,
+"z": -68.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 20 m² enclosed and claimed by no room (x 54.1..55.1, z -78.2..-58.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U32",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 20,
+"bbox": [
+54.06,
+55.06,
+-78.16,
+-58.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 766.65,
+"z": -53.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 6 m² enclosed and claimed by no room (x 54.1..55.1, z -56.2..-50.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U33",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 6,
+"bbox": [
+54.06,
+55.06,
+-56.16,
+-50.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 766.65,
+"z": -40.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 18 m² enclosed and claimed by no room (x 54.1..55.1, z -49.2..-31.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U34",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 18,
+"bbox": [
+54.06,
+55.06,
+-49.16,
+-31.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 766.65,
+"z": -26.66,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 7 m² enclosed and claimed by no room (x 54.1..55.1, z -30.2..-23.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U35",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 7,
+"bbox": [
+54.06,
+55.06,
+-30.16,
+-23.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 54.56,
+"y": 766.65,
+"z": -12.16,
+"unit": "fort_march",
+"plane": 766.65,
+"text": "about 20 m² enclosed and claimed by no room (x 54.1..55.1, z -22.2..-2.2); under mesh in ? 1.1 m over the probe, over mesh in ? 6.3 m under it; beside no room",
+"code": "U36",
+"sheet": "fort_march/03-y766_65.svg",
+"area": 20,
+"bbox": [
+54.06,
+55.06,
+-22.16,
+-2.16
+],
+"beside": [],
+"up": 1.13,
+"down": 6.35
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 18.14,
+"y": 769.75,
+"z": -26.14,
+"text": "the outer architecture stands inside the room: 301.39 m² of faces at about y 769.75 (mesh in ? 301.39 m²)",
+"room": "fort_march:keep.armoury",
+"unit": "fort_march",
+"plane": 766.65,
+"code": "H1",
+"sheet": "fort_march/03-y766_65.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 18.3,
+"y": 770.62,
+"z": -19.23,
+"text": "the outer architecture stands inside the room: 184.62 m² of faces at about y 770.62 (mesh in ? 184.62 m²)",
+"room": "fort_march:keep.study",
+"unit": "fort_march",
+"plane": 766.65,
+"code": "H2",
+"sheet": "fort_march/03-y766_65.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 25.29,
+"y": 770.06,
+"z": -21.91,
+"text": "the outer architecture stands inside the room: 556.97 m² of faces at about y 770.06 (mesh in ? 556.97 m²)",
+"room": "fort_march:keep.war_room",
+"unit": "fort_march",
+"plane": 766.65,
+"code": "H3",
+"sheet": "fort_march/03-y766_65.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -38.44,
+"y": 771.2,
+"z": -121.66,
+"unit": "fort_march",
+"plane": 771.2,
+"text": "about 25 m² enclosed and claimed by no room (x -40.9..-35.9, z -124.2..-119.2); under mesh in ? 0.6 m over the probe, over mesh in ? 12.3 m under it; beside no room",
+"code": "U1",
+"sheet": "fort_march/04-y771_2.svg",
+"area": 25,
+"bbox": [
+-40.94,
+-35.94,
+-124.16,
+-119.16
+],
+"beside": [],
+"up": 0.55,
+"down": 12.3
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -6.94,
+"y": 771.2,
+"z": -81.66,
+"unit": "fort_march",
+"plane": 771.2,
+"text": "about 20 m² enclosed and claimed by no room (x -8.9..-4.9, z -84.2..-79.2); under mesh in ? 0.2 m over the probe, over mesh in ? 8.9 m under it; beside no room",
+"code": "U2",
+"sheet": "fort_march/04-y771_2.svg",
+"area": 20,
+"bbox": [
+-8.94,
+-4.94,
+-84.16,
+-79.16
+],
+"beside": [],
+"up": 0.24,
+"down": 8.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 6.94,
+"y": 771.2,
+"z": -81.75,
+"unit": "fort_march",
+"plane": 771.2,
+"text": "about 21 m² enclosed and claimed by no room (x 4.1..9.1, z -84.2..-79.2); under mesh in ? 0.2 m over the probe, over mesh in ? 8.9 m under it; beside no room",
+"code": "U3",
+"sheet": "fort_march/04-y771_2.svg",
+"area": 21,
+"bbox": [
+4.06,
+9.06,
+-84.16,
+-79.16
+],
+"beside": [],
+"up": 0.24,
+"down": 8.9
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 21.11,
+"y": 771.2,
+"z": -19.69,
+"unit": "fort_march",
+"plane": 771.2,
+"text": "about 55 m² enclosed and claimed by no room (x 11.1..32.1, z -30.2..-14.2); under mesh in ? 2.2 m over the probe, over mesh in ? 2.0 m under it; beside fort_march:keep.study2, fort_march:keep.audience",
+"code": "U4",
+"sheet": "fort_march/04-y771_2.svg",
+"area": 55,
+"bbox": [
+11.06,
+32.06,
+-30.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.study2",
+"fort_march:keep.audience"
+],
+"up": 2.22,
+"down": 1.98
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 25.57,
+"y": 774.18,
+"z": -23.33,
+"text": "the outer architecture stands inside the room: 578.89 m² of faces at about y 774.18 (mesh in ? 578.89 m²)",
+"room": "fort_march:keep.audience",
+"unit": "fort_march",
+"plane": 771.2,
+"code": "H1",
+"sheet": "fort_march/04-y771_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 26.04,
+"y": 775.5,
+"z": -22,
+"text": "drawn ceiling at 774.92 (mesh in ?), the record's top at 775.5 (-0.58 m)",
+"room": "fort_march:keep.audience",
+"unit": "fort_march",
+"plane": 771.2,
+"code": "H2",
+"sheet": "fort_march/04-y771_2.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 16.65,
+"y": 775.5,
+"z": -22,
+"text": "drawn ceiling at 774.92 (mesh in ?), the record's top at 775.5 (-0.58 m)",
+"room": "fort_march:keep.study2",
+"unit": "fort_march",
+"plane": 771.2,
+"code": "H3",
+"sheet": "fort_march/04-y771_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 18.45,
+"y": 774.97,
+"z": -22,
+"text": "the outer architecture stands inside the room: 340.38 m² of faces at about y 774.97 (mesh in ? 340.38 m²)",
+"room": "fort_march:keep.study2",
+"unit": "fort_march",
+"plane": 771.2,
+"code": "H4",
+"sheet": "fort_march/04-y771_2.svg"
+},
+{
+"kind": "piece",
+"sub": "over a void",
+"x": 21.196,
+"y": 771.2,
+"z": -28.439,
+"key": "xanadu_common_azure_lamp",
+"text": "xanadu_common_azure_lamp stands over no drawn floor (nothing within 0.7 m under it)",
+"room": "fort_march:keep.audience",
+"unit": "fort_march",
+"plane": 771.2,
+"code": "P1",
+"sheet": "fort_march/04-y771_2.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 12.56,
+"y": 775.75,
+"z": -21.66,
+"unit": "fort_march",
+"plane": 775.75,
+"text": "about 15 m² enclosed and claimed by no room (x 12.1..13.1, z -29.2..-14.2); under mesh in ? 2.0 m over the probe, over mesh in ? 2.2 m under it; beside fort_march:keep.living",
+"code": "U1",
+"sheet": "fort_march/05-y775_75.svg",
+"area": 15,
+"bbox": [
+12.06,
+13.06,
+-29.16,
+-14.16
+],
+"beside": [
+"fort_march:keep.living"
+],
+"up": 1.97,
+"down": 2.23
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 31.56,
+"y": 775.75,
+"z": -22.16,
+"unit": "fort_march",
+"plane": 775.75,
+"text": "about 14 m² enclosed and claimed by no room (x 31.1..32.1, z -29.2..-15.2); under mesh in ? 2.0 m over the probe, over mesh in ? 2.2 m under it; beside fort_march:keep.bedroom, fort_march:keep.kitchen",
+"code": "U2",
+"sheet": "fort_march/05-y775_75.svg",
+"area": 14,
+"bbox": [
+31.06,
+32.06,
+-29.16,
+-15.16
+],
+"beside": [
+"fort_march:keep.bedroom",
+"fort_march:keep.kitchen"
+],
+"up": 1.97,
+"down": 2.23
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 24.98,
+"y": 779.01,
+"z": -24.97,
+"text": "the outer architecture stands inside the room: 191.28 m² of faces at about y 779.01 (mesh in ? 191.28 m²)",
+"room": "fort_march:keep.bedroom",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "H1",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 26.13,
+"y": 780.05,
+"z": -25.12,
+"text": "drawn ceiling at 779.22 (mesh in ?), the record's top at 780.05 (-0.83 m)",
+"room": "fort_march:keep.bedroom",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "H2",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 24.92,
+"y": 779.03,
+"z": -19.2,
+"text": "the outer architecture stands inside the room: 197.89 m² of faces at about y 779.03 (mesh in ? 197.89 m²)",
+"room": "fort_march:keep.kitchen",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "H3",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 26.13,
+"y": 780.05,
+"z": -18.18,
+"text": "drawn ceiling at 779.22 (mesh in ?), the record's top at 780.05 (-0.83 m)",
+"room": "fort_march:keep.kitchen",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "H4",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 16.73,
+"y": 780.05,
+"z": -22,
+"text": "drawn ceiling at 779.22 (mesh in ?), the record's top at 780.05 (-0.83 m)",
+"room": "fort_march:keep.living",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "H5",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 18.07,
+"y": 778.63,
+"z": -23.41,
+"text": "the outer architecture stands inside the room: 499.42 m² of faces at about y 778.63 (mesh in ? 499.42 m²)",
+"room": "fort_march:keep.living",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "H6",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "piece",
+"sub": "over a void",
+"x": 28.652,
+"y": 775.75,
+"z": -28.609,
+"key": "xanadu_trade_locker",
+"text": "xanadu_trade_locker stands over no drawn floor (nothing within 0.7 m under it)",
+"room": "fort_march:keep.bedroom",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "P1",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "piece",
+"sub": "over a void",
+"x": 28.652,
+"y": 777.6,
+"z": -28.609,
+"key": "xanadu_court_candelabra",
+"text": "xanadu_court_candelabra stands over no drawn floor (nothing within 2.55 m under it)",
+"room": "fort_march:keep.bedroom",
+"unit": "fort_march",
+"plane": 775.75,
+"code": "P2",
+"sheet": "fort_march/05-y775_75.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 25.13,
+"y": 783.4,
+"z": -21.99,
+"text": "the outer architecture stands inside the room: 1606.65 m² of faces at about y 783.4 (mesh in ? 1606.65 m²)",
+"room": "fort_march:keep.signals",
+"unit": "fort_march",
+"plane": 780.3,
+"code": "H1",
+"sheet": "fort_march/06-y780_3.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 25.87,
+"y": 784.6,
+"z": -22,
+"text": "drawn ceiling at 782.79 (mesh in ?), the record's top at 784.6 (-1.81 m)",
+"room": "fort_march:keep.signals",
+"unit": "fort_march",
+"plane": 780.3,
+"code": "H2",
+"sheet": "fort_march/06-y780_3.svg"
+},
+{
+"kind": "height",
+"sub": "shorter",
+"x": 16.48,
+"y": 784.6,
+"z": -22,
+"text": "drawn ceiling at 782.79 (mesh in ?), the record's top at 784.6 (-1.81 m)",
+"room": "fort_march:keep.store2",
+"unit": "fort_march",
+"plane": 780.3,
+"code": "H3",
+"sheet": "fort_march/06-y780_3.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 18.72,
+"y": 783.46,
+"z": -22,
+"text": "the outer architecture stands inside the room: 1454.37 m² of faces at about y 783.46 (mesh in ? 1454.37 m²)",
+"room": "fort_march:keep.store2",
+"unit": "fort_march",
+"plane": 780.3,
+"code": "H4",
+"sheet": "fort_march/06-y780_3.svg"
+},
+{
+"kind": "piece",
+"sub": "over a void",
+"x": 19.245,
+"y": 780.3,
+"z": -28.659,
+"key": "xanadu_common_tool_rack",
+"text": "xanadu_common_tool_rack stands over no drawn floor (nothing within 0.7 m under it)",
+"room": "fort_march:keep.store2",
+"unit": "fort_march",
+"plane": 780.3,
+"code": "P1",
+"sheet": "fort_march/06-y780_3.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.06,
+"y": 784.8,
+"z": -20.16,
+"unit": "fort_march",
+"plane": 784.8,
+"text": "about 48 m² enclosed and claimed by no room (x 18.1..26.1, z -23.2..-17.2); under mesh in ? 0.4 m over the probe, over mesh in ? 1.7 m under it; beside no room",
+"code": "U1",
+"sheet": "fort_march/07-y784_8.svg",
+"area": 48,
+"bbox": [
+18.06,
+26.06,
+-23.16,
+-17.16
+],
+"beside": [],
+"up": 0.39,
+"down": 1.72
+}
+],
+"rooms": {
+"fort_march:keep.hall": {
+"floor": 761.6,
+"ceiling": 766.32,
+"pieces": 13,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+34.1,
+761.6,
+-31.22,
+9.9,
+761.6,
+-31.22,
+9.9,
+761.6,
+-12.78
+],
+"ceilTri": [
+33.55,
+766.32,
+-30.67,
+33.55,
+766.32,
+-13.33,
+10.45,
+766.32,
+-30.67
+],
+"ceilAt": [
+19.89,
+-25.17
+]
+},
+"fort_march:keep.guard": {
+"floor": 761.6,
+"ceiling": 766.32,
+"pieces": 6,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+34.1,
+761.6,
+-31.22,
+9.9,
+761.6,
+-12.78,
+34.1,
+761.6,
+-12.78
+],
+"ceilTri": [
+33.55,
+766.32,
+-30.67,
+33.55,
+766.32,
+-13.33,
+10.45,
+766.32,
+-30.67
+],
+"ceilAt": [
+29,
+-26.55
+]
+},
+"fort_march:keep.store": {
+"floor": 761.6,
+"ceiling": 766.32,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+34.1,
+761.6,
+-31.22,
+9.9,
+761.6,
+-12.78,
+34.1,
+761.6,
+-12.78
+],
+"ceilTri": [
+33.55,
+766.32,
+-30.67,
+33.55,
+766.32,
+-13.33,
+10.45,
+766.32,
+-30.67
+],
+"ceilAt": [
+29,
+-18.77
+]
+},
+"fort_march:keep.war_room": {
+"floor": 766.65,
+"ceiling": 770.62,
+"pieces": 12,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+766.65,
+-21.34,
+31.35,
+766.65,
+-27.84,
+13.69,
+766.65,
+-21.34
+],
+"ceilTri": [
+33.09,
+770.62,
+-30.32,
+33.09,
+770.62,
+-13.68,
+10.91,
+770.62,
+-30.32
+],
+"ceilAt": [
+28.59,
+-25.17
+]
+},
+"fort_march:keep.armoury": {
+"floor": 766.65,
+"ceiling": 770.62,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+766.65,
+-27.84,
+13.69,
+766.65,
+-27.84,
+13.69,
+766.65,
+-21.34
+],
+"ceilTri": [
+33.09,
+770.62,
+-30.32,
+33.09,
+770.62,
+-13.68,
+10.91,
+770.62,
+-30.32
+],
+"ceilAt": [
+18.78,
+-26.87
+]
+},
+"fort_march:keep.study": {
+"floor": 766.65,
+"ceiling": 770.62,
+"pieces": 5,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+766.65,
+-21.34,
+12.65,
+766.65,
+-21.34,
+12.65,
+766.65,
+-15.09
+],
+"ceilTri": [
+33.09,
+770.62,
+-13.68,
+10.91,
+770.62,
+-13.68,
+10.91,
+770.62,
+-30.32
+],
+"ceilAt": [
+18.78,
+-19.61
+]
+},
+"fort_march:keep.audience": {
+"floor": 771.2,
+"ceiling": 774.92,
+"pieces": 21,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+771.2,
+-15.09,
+31.35,
+771.2,
+-27.86,
+12.65,
+771.2,
+-15.09
+],
+"ceilTri": [
+32.65,
+774.92,
+-29.99,
+32.65,
+774.92,
+-14.01,
+11.35,
+774.92,
+-29.99
+],
+"ceilAt": [
+28.48,
+-25.17
+]
+},
+"fort_march:keep.study2": {
+"floor": 771.2,
+"ceiling": 774.92,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+771.2,
+-27.86,
+12.65,
+771.2,
+-27.86,
+12.65,
+771.2,
+-15.09
+],
+"ceilTri": [
+32.65,
+774.92,
+-29.99,
+32.65,
+774.92,
+-14.01,
+11.35,
+774.92,
+-29.99
+],
+"ceilAt": [
+18.48,
+-25.17
+]
+},
+"fort_march:keep.living": {
+"floor": 775.75,
+"ceiling": 779.22,
+"pieces": 17,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+775.75,
+-27.86,
+12.65,
+775.75,
+-27.86,
+12.65,
+775.75,
+-15.09
+],
+"ceilTri": [
+32.22,
+779.22,
+-29.67,
+32.22,
+779.22,
+-14.33,
+11.78,
+779.22,
+-29.67
+],
+"ceilAt": [
+18.61,
+-25.17
+]
+},
+"fort_march:keep.bedroom": {
+"floor": 775.75,
+"ceiling": 779.22,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+775.75,
+-27.86,
+12.65,
+775.75,
+-27.86,
+12.65,
+775.75,
+-15.09
+],
+"ceilTri": [
+32.22,
+779.22,
+-29.67,
+32.22,
+779.22,
+-14.33,
+11.78,
+779.22,
+-29.67
+],
+"ceilAt": [
+28.52,
+-26.86
+]
+},
+"fort_march:keep.kitchen": {
+"floor": 775.75,
+"ceiling": 779.22,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+775.75,
+-15.09,
+31.35,
+775.75,
+-27.86,
+12.65,
+775.75,
+-15.09
+],
+"ceilTri": [
+32.22,
+779.22,
+-29.67,
+32.22,
+779.22,
+-14.33,
+11.78,
+779.22,
+-29.67
+],
+"ceilAt": [
+28.52,
+-19.59
+]
+},
+"fort_march:keep.signals": {
+"floor": 780.3,
+"ceiling": 782.79,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+780.3,
+-15.09,
+31.35,
+780.3,
+-27.86,
+12.65,
+780.3,
+-15.09
+],
+"ceilTri": [
+31.93,
+782.79,
+-29.49,
+31.93,
+782.79,
+-14.51,
+12.07,
+782.79,
+-29.49
+],
+"ceilAt": [
+28.39,
+-25.17
+]
+},
+"fort_march:keep.store2": {
+"floor": 780.3,
+"ceiling": 782.79,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+31.35,
+780.3,
+-27.86,
+12.65,
+780.3,
+-27.86,
+12.65,
+780.3,
+-15.09
+],
+"ceilTri": [
+31.93,
+782.79,
+-29.49,
+31.93,
+782.79,
+-14.51,
+12.07,
+782.79,
+-29.49
+],
+"ceilAt": [
+18.23,
+-25.17
+]
+},
+"fort_march:strongroom.store": {
+"floor": 761.2,
+"ceiling": 764.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+9.5,
+761.2,
+-18.5,
+9.5,
+761.2,
+-25.5,
+2.5,
+761.2,
+-18.5
+],
+"ceilTri": [
+9.68,
+764.59,
+-25.68,
+9.68,
+764.59,
+-18.32,
+2.32,
+764.59,
+-25.68
+],
+"ceilAt": [
+7.42,
+-23.42
+]
+},
+"fort_march:furnace.workshop": {
+"floor": 760.4,
+"ceiling": 766.59,
+"pieces": 6,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-8.34,
+760.4,
+-5.34,
+-8.34,
+760.4,
+-14.66,
+-27.66,
+760.4,
+-5.34
+],
+"ceilTri": [
+-9.25,
+766.59,
+-14.45,
+-9.25,
+766.59,
+-5.55,
+-26.75,
+766.59,
+-14.45
+],
+"ceilAt": [
+-14.25,
+-11.77
+]
+},
+"fort_march:weigh.workshop": {
+"floor": 760.4,
+"ceiling": 765.59,
+"pieces": 6,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-31.34,
+760.4,
+-5.34,
+-31.34,
+760.4,
+-14.66,
+-44.66,
+760.4,
+-5.34
+],
+"ceilTri": [
+-31.41,
+765.59,
+-14.75,
+-31.41,
+765.59,
+-5.25,
+-44.59,
+765.59,
+-14.75
+],
+"ceilAt": [
+-35.24,
+-11.91
+]
+},
+"fort_march:w.barracks": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+52.03,
+761,
+-69.51,
+43.97,
+761,
+-69.51,
+43.97,
+761,
+-36.49
+],
+"ceilTri": [
+44.29,
+764.22,
+-68.67,
+51.71,
+764.22,
+-68.67,
+44.29,
+764.22,
+-37.33
+],
+"ceilAt": [
+49.35,
+-64.74
+]
+},
+"fort_march:w.hall": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+52.03,
+761,
+-69.51,
+43.97,
+761,
+-36.49,
+52.03,
+761,
+-36.49
+],
+"ceilTri": [
+51.71,
+764.22,
+-68.67,
+51.71,
+764.22,
+-37.33,
+44.29,
+764.22,
+-37.33
+],
+"ceilAt": [
+49.35,
+-56.78
+]
+},
+"fort_march:w.kitchen": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+52.03,
+761,
+-69.51,
+43.97,
+761,
+-36.49,
+52.03,
+761,
+-36.49
+],
+"ceilTri": [
+51.71,
+764.22,
+-68.67,
+51.71,
+764.22,
+-37.33,
+44.29,
+764.22,
+-37.33
+],
+"ceilAt": [
+49.35,
+-50.23
+]
+},
+"fort_march:w.barracks2": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+44.34,
+761,
+-69.66,
+44.34,
+761,
+-36.34,
+51.66,
+761,
+-36.34
+],
+"ceilTri": [
+51.71,
+764.22,
+-68.67,
+51.71,
+764.22,
+-37.33,
+44.29,
+764.22,
+-37.33
+],
+"ceilAt": [
+49.35,
+-44.63
+]
+},
+"fort_march:w.barracks3": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+49.9,
+764.55,
+-61.39,
+49.9,
+764.55,
+-65.89,
+45.04,
+764.55,
+-61.39
+],
+"ceilTri": [
+44.46,
+766.59,
+-67.54,
+51.54,
+766.59,
+-67.54,
+44.46,
+766.59,
+-38.46
+],
+"ceilAt": [
+49.35,
+-64.74
+]
+},
+"fort_march:w.barracks4": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+50.96,
+764.55,
+-61.39,
+45.04,
+764.55,
+-61.39,
+45.04,
+764.55,
+-39.04
+],
+"ceilTri": [
+51.54,
+766.59,
+-67.54,
+51.54,
+766.59,
+-38.46,
+44.46,
+766.59,
+-38.46
+],
+"ceilAt": [
+49.35,
+-56.54
+]
+},
+"fort_march:w.store": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+50.96,
+764.55,
+-39.04,
+50.96,
+764.55,
+-61.39,
+45.04,
+764.55,
+-39.04
+],
+"ceilTri": [
+51.54,
+766.59,
+-67.54,
+51.54,
+766.59,
+-38.46,
+44.46,
+766.59,
+-38.46
+],
+"ceilAt": [
+49.35,
+-49.73
+]
+},
+"fort_march:w.barracks5": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+50.96,
+764.55,
+-39.04,
+50.96,
+764.55,
+-61.39,
+45.04,
+764.55,
+-39.04
+],
+"ceilTri": [
+51.54,
+766.59,
+-67.54,
+51.54,
+766.59,
+-38.46,
+44.46,
+766.59,
+-38.46
+],
+"ceilAt": [
+49.35,
+-44.94
+]
+},
+"fort_march:e.barracks": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-44.34,
+761,
+-56.66,
+-51.66,
+761,
+-56.66,
+-44.34,
+761,
+-27.34
+],
+"ceilTri": [
+-51.71,
+764.22,
+-55.83,
+-44.29,
+764.22,
+-55.83,
+-51.71,
+764.22,
+-28.17
+],
+"ceilAt": [
+-46.65,
+-53.2
+]
+},
+"fort_march:e.hall": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 12,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-44.34,
+761,
+-56.66,
+-51.66,
+761,
+-56.66,
+-44.34,
+761,
+-27.34
+],
+"ceilTri": [
+-51.71,
+764.22,
+-55.83,
+-44.29,
+764.22,
+-55.83,
+-51.71,
+764.22,
+-28.17
+],
+"ceilAt": [
+-46.65,
+-47.7
+]
+},
+"fort_march:e.kitchen": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-44.34,
+761,
+-56.66,
+-51.66,
+761,
+-56.66,
+-44.34,
+761,
+-27.34
+],
+"ceilTri": [
+-44.29,
+764.22,
+-55.83,
+-44.29,
+764.22,
+-28.17,
+-51.71,
+764.22,
+-28.17
+],
+"ceilAt": [
+-46.65,
+-39.57
+]
+},
+"fort_march:e.barracks2": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-51.66,
+761,
+-56.66,
+-51.66,
+761,
+-27.34,
+-44.34,
+761,
+-27.34
+],
+"ceilTri": [
+-44.29,
+764.22,
+-55.83,
+-44.29,
+764.22,
+-28.17,
+-51.71,
+764.22,
+-28.17
+],
+"ceilAt": [
+-46.65,
+-34.64
+]
+},
+"fort_march:e.barracks3": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-46.1,
+764.55,
+-44.7,
+-46.1,
+764.55,
+-49.2,
+-50.96,
+764.55,
+-44.7
+],
+"ceilTri": [
+-51.54,
+766.59,
+-54.85,
+-44.46,
+766.59,
+-54.85,
+-51.54,
+766.59,
+-29.15
+],
+"ceilAt": [
+-46.65,
+-47.5
+]
+},
+"fort_march:e.barracks4": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-45.04,
+764.55,
+-54.27,
+-50.96,
+764.55,
+-54.27,
+-50.96,
+764.55,
+-49.2
+],
+"ceilTri": [
+-51.54,
+766.59,
+-54.85,
+-44.46,
+766.59,
+-54.85,
+-51.54,
+766.59,
+-29.15
+],
+"ceilAt": [
+-46.65,
+-53.2
+]
+},
+"fort_march:e.store": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-45.04,
+764.55,
+-29.73,
+-45.04,
+764.55,
+-44.7,
+-50.96,
+764.55,
+-29.73
+],
+"ceilTri": [
+-44.46,
+766.59,
+-54.85,
+-44.46,
+766.59,
+-29.15,
+-51.54,
+766.59,
+-29.15
+],
+"ceilAt": [
+-46.65,
+-39.13
+]
+},
+"fort_march:e.barracks5": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-45.04,
+764.55,
+-29.73,
+-45.04,
+764.55,
+-44.7,
+-50.96,
+764.55,
+-29.73
+],
+"ceilTri": [
+-44.46,
+766.59,
+-54.85,
+-44.46,
+766.59,
+-29.15,
+-51.54,
+766.59,
+-29.15
+],
+"ceilAt": [
+-46.65,
+-34.91
+]
+},
+"fort_march:magazine.magazine": {
+"floor": 760.4,
+"ceiling": 764,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+47.66,
+760.4,
+-4.34,
+47.66,
+760.4,
+-9.66,
+40.34,
+760.4,
+-4.34
+],
+"ceilTri": [
+47.6,
+764,
+-9.7,
+47.6,
+764,
+-4.3,
+40.4,
+764,
+-9.7
+],
+"ceilAt": [
+45.49,
+-8.06
+]
+},
+"fort_march:wheel.shrine": {
+"floor": 760.4,
+"ceiling": 765.59,
+"pieces": 4,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-11.34,
+760.4,
+-65.34,
+-11.34,
+760.4,
+-70.66,
+-16.66,
+760.4,
+-65.34
+],
+"ceilTri": [
+-11.45,
+765.59,
+-70.55,
+-11.45,
+765.59,
+-65.45,
+-16.55,
+765.59,
+-70.55
+],
+"ceilAt": [
+-13.1,
+-68.9
+]
+},
+"fort_march:smithy.smithy": {
+"floor": 760.4,
+"ceiling": 764.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+22.66,
+760.4,
+-134.84,
+22.66,
+760.4,
+-143.16,
+11.34,
+760.4,
+-134.84
+],
+"ceilTri": [
+22.67,
+764.59,
+-143.29,
+22.67,
+764.59,
+-134.71,
+11.33,
+764.59,
+-143.29
+],
+"ceilAt": [
+19.33,
+-140.7
+]
+},
+"fort_march:quarters.living": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 13,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-59.34,
+761,
+-116.66,
+-66.66,
+761,
+-116.66,
+-59.34,
+761,
+-91.34
+],
+"ceilTri": [
+-66.71,
+764.22,
+-115.99,
+-59.29,
+764.22,
+-115.99,
+-66.71,
+764.22,
+-92.01
+],
+"ceilAt": [
+-61.65,
+-112.4
+]
+},
+"fort_march:quarters.kitchen": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-59.34,
+761,
+-116.66,
+-66.66,
+761,
+-116.66,
+-59.34,
+761,
+-91.34
+],
+"ceilTri": [
+-59.29,
+764.22,
+-115.99,
+-59.29,
+764.22,
+-92.01,
+-66.71,
+764.22,
+-92.01
+],
+"ceilAt": [
+-61.65,
+-105.13
+]
+},
+"fort_march:quarters.living2": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 13,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-66.66,
+761,
+-116.66,
+-66.66,
+761,
+-91.34,
+-59.34,
+761,
+-91.34
+],
+"ceilTri": [
+-59.29,
+764.22,
+-115.99,
+-59.29,
+764.22,
+-92.01,
+-66.71,
+764.22,
+-92.01
+],
+"ceilAt": [
+-61.65,
+-99.27
+]
+},
+"fort_march:quarters.bedroom": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-60.04,
+764.55,
+-112.75,
+-64.91,
+764.55,
+-112.75,
+-64.91,
+764.55,
+-108.25
+],
+"ceilTri": [
+-66.54,
+766.59,
+-115.15,
+-59.46,
+766.59,
+-115.15,
+-66.54,
+766.59,
+-92.85
+],
+"ceilAt": [
+-61.65,
+-112.5
+]
+},
+"fort_march:quarters.bedroom2": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-60.04,
+764.55,
+-108.25,
+-65.96,
+764.55,
+-108.25,
+-65.96,
+764.55,
+-93.43
+],
+"ceilTri": [
+-59.46,
+766.59,
+-115.15,
+-59.46,
+766.59,
+-92.85,
+-66.54,
+766.59,
+-92.85
+],
+"ceilAt": [
+-61.65,
+-105.04
+]
+},
+"fort_march:quarters.bedroom3": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-60.04,
+764.55,
+-93.43,
+-60.04,
+764.55,
+-108.25,
+-65.96,
+764.55,
+-93.43
+],
+"ceilTri": [
+-59.46,
+766.59,
+-115.15,
+-59.46,
+766.59,
+-92.85,
+-66.54,
+766.59,
+-92.85
+],
+"ceilAt": [
+-61.65,
+-98.31
+]
+},
+"fort_march:muskets.barracks": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-17.34,
+761,
+-92.34,
+-17.34,
+761,
+-99.66,
+-38.66,
+761,
+-92.34
+],
+"ceilTri": [
+-17.85,
+764.22,
+-99.71,
+-17.85,
+764.22,
+-92.29,
+-38.15,
+764.22,
+-99.71
+],
+"ceilAt": [
+-20.51,
+-97.35
+]
+},
+"fort_march:muskets.hall": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-17.34,
+761,
+-99.66,
+-38.66,
+761,
+-99.66,
+-38.66,
+761,
+-92.34
+],
+"ceilTri": [
+-17.85,
+764.22,
+-99.71,
+-17.85,
+764.22,
+-92.29,
+-38.15,
+764.22,
+-99.71
+],
+"ceilAt": [
+-26.41,
+-97.35
+]
+},
+"fort_march:muskets.kitchen": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-17.34,
+761,
+-99.66,
+-38.66,
+761,
+-99.66,
+-38.66,
+761,
+-92.34
+],
+"ceilTri": [
+-17.85,
+764.22,
+-92.29,
+-38.15,
+764.22,
+-92.29,
+-38.15,
+764.22,
+-99.71
+],
+"ceilAt": [
+-33.38,
+-97.35
+]
+},
+"fort_march:muskets.barracks2": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 9,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-19.12,
+764.55,
+-94.1,
+-19.12,
+764.55,
+-98.96,
+-36.88,
+764.55,
+-94.1
+],
+"ceilTri": [
+-18.54,
+766.59,
+-99.54,
+-18.54,
+766.59,
+-92.46,
+-37.46,
+766.59,
+-99.54
+],
+"ceilAt": [
+-22.34,
+-97.35
+]
+},
+"fort_march:muskets.barracks3": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 6,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-19.12,
+764.55,
+-98.96,
+-36.88,
+764.55,
+-98.96,
+-36.88,
+764.55,
+-94.1
+],
+"ceilTri": [
+-18.54,
+766.59,
+-92.46,
+-37.46,
+766.59,
+-92.46,
+-37.46,
+766.59,
+-99.54
+],
+"ceilAt": [
+-32.67,
+-95.64
+]
+},
+"fort_march:muskets.store": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 5,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-19.12,
+764.55,
+-98.96,
+-36.88,
+764.55,
+-98.96,
+-36.88,
+764.55,
+-94.1
+],
+"ceilTri": [
+-18.54,
+766.59,
+-99.54,
+-18.54,
+766.59,
+-92.46,
+-37.46,
+766.59,
+-99.54
+],
+"ceilAt": [
+-32.67,
+-98.33
+]
+},
+"fort_march:house.shop": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 13,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-42.34,
+761,
+-135.34,
+-42.34,
+761,
+-144.66,
+-63.66,
+761,
+-135.34
+],
+"ceilTri": [
+-42.41,
+764.22,
+-144.83,
+-42.41,
+764.22,
+-135.17,
+-63.59,
+764.22,
+-144.83
+],
+"ceilAt": [
+-45.83,
+-141.91
+]
+},
+"fort_march:house.store": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-42.34,
+761,
+-144.66,
+-63.66,
+761,
+-144.66,
+-63.66,
+761,
+-135.34
+],
+"ceilTri": [
+-42.41,
+764.22,
+-144.83,
+-42.41,
+764.22,
+-135.17,
+-63.59,
+764.22,
+-144.83
+],
+"ceilAt": [
+-53.84,
+-141.91
+]
+},
+"fort_march:house.kitchen": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 8,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-42.34,
+761,
+-144.66,
+-63.66,
+761,
+-144.66,
+-63.66,
+761,
+-135.34
+],
+"ceilTri": [
+-42.41,
+764.22,
+-135.17,
+-63.59,
+764.22,
+-135.17,
+-63.59,
+764.22,
+-144.83
+],
+"ceilAt": [
+-58.45,
+-141.91
+]
+},
+"fort_march:house.living": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 17,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-44.34,
+764.55,
+-137.89,
+-44.34,
+764.55,
+-142.39,
+-62.71,
+764.55,
+-137.89
+],
+"ceilTri": [
+-42.71,
+766.59,
+-144.76,
+-42.71,
+766.59,
+-135.24,
+-63.29,
+766.59,
+-144.76
+],
+"ceilAt": [
+-45.69,
+-141.91
+]
+},
+"fort_march:house.bedroom": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 10,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-44.34,
+764.55,
+-142.39,
+-62.71,
+764.55,
+-142.39,
+-62.71,
+764.55,
+-137.89
+],
+"ceilTri": [
+-42.71,
+766.59,
+-144.76,
+-42.71,
+766.59,
+-135.24,
+-63.29,
+766.59,
+-144.76
+],
+"ceilAt": [
+-53.69,
+-141.91
+]
+},
+"fort_march:house.study": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-44.34,
+764.55,
+-142.39,
+-62.71,
+764.55,
+-142.39,
+-62.71,
+764.55,
+-137.89
+],
+"ceilTri": [
+-42.71,
+766.59,
+-135.24,
+-63.29,
+766.59,
+-135.24,
+-63.29,
+766.59,
+-144.76
+],
+"ceilAt": [
+-59.09,
+-141.91
+]
+},
+"fort_march:store.store": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-47.09,
+761,
+-130.55,
+-60.91,
+761,
+-123.45,
+-47.09,
+761,
+-123.45
+],
+"ceilTri": [
+-47.53,
+764.22,
+-130.25,
+-47.53,
+764.22,
+-123.75,
+-60.47,
+764.22,
+-130.25
+],
+"ceilAt": [
+-50.44,
+-128.16
+]
+},
+"fort_march:store.store2": {
+"floor": 761,
+"ceiling": 764.22,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-47.09,
+761,
+-130.55,
+-60.91,
+761,
+-130.55,
+-60.91,
+761,
+-123.45
+],
+"ceilTri": [
+-47.53,
+764.22,
+-123.75,
+-60.47,
+764.22,
+-123.75,
+-60.47,
+764.22,
+-130.25
+],
+"ceilAt": [
+-56.76,
+-128.16
+]
+},
+"fort_march:store.store3": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 7,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-48.51,
+764.55,
+-128.48,
+-59.49,
+764.55,
+-128.48,
+-59.49,
+764.55,
+-124.47
+],
+"ceilTri": [
+-47.93,
+766.59,
+-130.11,
+-47.93,
+766.59,
+-123.89,
+-60.07,
+766.59,
+-130.11
+],
+"ceilAt": [
+-50.44,
+-128.16
+]
+},
+"fort_march:store.study": {
+"floor": 764.55,
+"ceiling": 766.59,
+"pieces": 5,
+"floorWhat": "mesh in ?",
+"ceilWhat": "mesh in ?",
+"floorTri": [
+-48.51,
+764.55,
+-128.48,
+-59.49,
+764.55,
+-128.48,
+-59.49,
+764.55,
+-124.47
+],
+"ceilTri": [
+-47.93,
+766.59,
+-123.89,
+-60.07,
+766.59,
+-123.89,
+-60.07,
+766.59,
+-130.11
+],
+"ceilAt": [
+-56.76,
+-128.16
+]
+}
+}
+}

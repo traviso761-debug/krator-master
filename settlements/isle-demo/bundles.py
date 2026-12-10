@@ -296,18 +296,45 @@ HYK_TAIL = r'''
 reportErr = function (m) { HYKB_ERRS.push(String(m).slice(0, 600)); if (typeof console !== 'undefined') console.warn('HYKB: ' + m); };   /* as IZV's (T21) */
 /* HYKB.proto(key, v): a free-standing def built once at the origin on flat ground into a new group, its kit items baked
    (as IZV's: the kit's items emptied before and after, so a piece never carries another's) */
-function hykKitClear() { KIT.order.forEach(function (n) { KIT.items[n].length = 0; }); }
-function hykProto(key, v) {
+function hykKitClear() {
+  KIT.order.forEach(function (n) { KIT.items[n].length = 0; });
+  if (typeof MARKS !== 'undefined') MARKS.length = 0;
+  if (typeof ROOMS !== 'undefined') ROOMS.length = 0;
+  if (typeof SPOTS !== 'undefined') SPOTS.length = 0;
+  if (typeof HOSTS !== 'undefined') HOSTS.length = 0;
+  if (typeof BERTHS !== 'undefined') BERTHS.length = 0;
+  if (typeof FERRY_STOPS !== 'undefined') FERRY_STOPS.length = 0;
+  if (typeof WET_DOORS !== 'undefined') WET_DOORS.length = 0;
+  if (typeof NAV_EXTRA !== 'undefined') NAV_EXTRA.length = 0;
+  if (typeof HYK_PLACED !== 'undefined') HYK_PLACED.length = 0;
+}
+function hykProto(key, v, opt) {
   var D = HYK.defs[key]; if (!D || D.grown) return null;
   var G = new THREE.Group(); G.name = key + '#' + (v | 0); var r0 = REG.length;
   hykKitClear();
   withFlatGround(function () { HYK.place(G, key, 0, 0, 0, { y: 0, v: v | 0 }); });
+  var keepInt = !!(opt && opt.keepInterior);
+  var doors = [], lamps = [];
+  if (typeof MARKS !== 'undefined') {
+    for (var mi = 0; mi < MARKS.length; mi++) {
+      var M = MARKS[mi];
+      if (!M) continue;
+      if (M.kind === 'door' || M.kind === 'wetdoor') {
+        doors.push({ x: M.x, y: M.y - (M.h || 2.2) * 0.5, z: M.z, yaw: Math.atan2(M.nx || 0, M.nz || 1), w: M.w || 1.6, h: M.h || 2.2, archway: true });
+      } else if (M.kind === 'light') {
+        lamps.push({ x: M.x, y: M.y, z: M.z, amp: M.warm ? 1.0 : 0.85, range: 8.5, kind: 'lantern' });
+      }
+    }
+  }
   /* the shell's merged buckets (61-hyk-shell.js: Ys flushes them once a page) into this piece: its outer skins; the
-     interiors (floors, inner skins: `in`) are never seen in the world and are dropped */
-  hykFlush(G); for (var i = G.children.length - 1; i >= 0; i--) { var c = G.children[i]; if (c.userData && c.userData.interior) { G.remove(c); c.geometry.dispose(); } }
+     interiors (floors, inner skins: `in`) are dropped on city overview pages unless opt.keepInterior is requested */
+  hykFlush(G);
+  if (!keepInt) {
+    for (var i = G.children.length - 1; i >= 0; i--) { var c = G.children[i]; if (c.userData && c.userData.interior) { G.remove(c); c.geometry.dispose(); } }
+  }
   HYK_MESHES.length = 0;
-  kbake(G); hykKitClear(); REG.length = r0; if (typeof HYK_PLACED !== 'undefined') HYK_PLACED.length = 0;
-  G.userData = { key: key, v: v | 0, w: D.w, d: D.d, h: D.h };
+  kbake(G); hykKitClear(); REG.length = r0;
+  G.userData = { key: key, v: v | 0, w: D.w, d: D.d, h: D.h, doors: doors, lamps: lamps };
   return G;
 }
 function hykDims() { var out = {}; HYK.order.forEach(function (k) { var D = HYK.defs[k]; if (D.grown) return;

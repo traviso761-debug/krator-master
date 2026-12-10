@@ -46,6 +46,18 @@ Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
 
 `10-core-modhouse.js` (and `20-modhouse-donors.js` when cross-kit donor accents or preset policies are used) sorts before every kit fragment. A build lists them by path (`kits/xanadu/build.py` `paths`, `settlements/xanadu/build.py` `TARGET_FILES['modular']`, `kit.json` `"external"`); in node a kit's record `require`s them when the global is absent. Both draw nothing, so builds list them as deterministic.
 
+**A kit that goes modular reaches every page that takes its files** (the 2026-12-07 sweep). Its record falls back to `require()`
+when `KMODHOUSE` is absent, so a page that takes the kit's `src/` without `10-core-modhouse.js` throws "require is not defined" at
+load: six pages took Qiblai's QMOD that way (Lightwall, Azure Dream, Beacon, the Flashing Eye, Opal Ford, Viridian; fixed in
+their kit.json by 759e55116 on `claude/monastery-asbuilt-fixes-8f96c0`). Before a kit's record lands, run
+`python tools/reach.py <record>` and add core/modhouse to every build it names, and declare the need in
+`tools/fragment_needs.json` so `check_assembly` fails the build rather than the page. A node test that seals a bundle already
+holding core/modhouse (`kit_bundle.py` with `scrap=True`) must not append it again ("KMODHOUSE already declared").
+
+**A record's key or hash takes every option that changes the house**: two trades on one seed shared an interior key until the
+trade went into the hash (Xanadu's modular cities, `claude/xanadu-modular-plan-982fd6`). Pin a digest over many default records
+before adding an option, so each new option proves it left the default houses alone.
+
 ## Kits on it
 
 | Kit | Spec | Status |
@@ -54,7 +66,7 @@ Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
 | Scrap Xanadu | `kits/xanadu/extra/88s-xs-mod-record.js` (`XSMOD`) | Live on `xanadu-scrap.html` & `XAK` (`kits/xanadu/PLAN-SCRAP.md` §6) |
 | Qiblai | `kits/qiblai/src/89q6a-qb-mod-record.js` (`QMOD`) | Q-M0 to Q-M4 live on `kits/qiblai` sheet & `settlements/qiblai` (`kits/qiblai/PLAN-MODULAR-HOUSES.md`) |
 | Yuni | `kits/yuni/src/59m-yu-mod-record.js` (`YMOD`) | Y-M0 to Y-M4 live on `kits/yuni` sheet (`kits/yuni/PLAN-MODULAR-HOUSES.md`) |
-| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 + Raider pueblos (`Wildcat`, `Skalphorn`, `Kraghoul` across `line`, `L`, `U`, `rect` on `KPUEBLO`) live on `kits/tungang` sheet |
+| Fellgangs (`kits/tungang`) | `kits/tungang/opt/51m-fg-mod-record.js` (`FGMOD`) | F-M0 to F-M4 + Raider pueblos (`Wildcat`, `Skalphorn`, `Kraghoul` across `line`, `L`, `U`, `rect` on `KPUEBLO`) live on `kits/tungang` sheet & `settlements/blakhed` |
 | The Lizardmen | `kits/lizardmen/extra/88p-lz-mod-record.js` (`LMOD`) | L-M0 to L-M3 live on `lizardmen-modular.html` (`kits/lizardmen/PLAN-MODULAR-HOUSES.md`); `rec.ix` in `core/engine/91i-interiors.js` |
 | The Kimr | `kits/kimr/extra/88p-km-mod-record.js` (`KMMOD`) | Hollow furnished `KPUEBLO` pueblos (`lesser`, `haws`, `greidhaws` & plinth-free mesa-bench blocks) live on `kimr-modular.html` (`kits/kimr/PLAN-MODULAR-HOUSES.md`) |
 | Warden Cliff | `kits/warden-cliff/extra/88p-wd-mod-record.js` (`WDMOD`) | Hollow furnished South Rim cliff-pueblos (`ledge`, `alcove`, `civic` & world-riser blocks) live on `warden-cliff-modular.html` (`kits/warden-cliff/PLAN-MODULAR-HOUSES.md`) |
@@ -71,7 +83,9 @@ Cross-kit mixing is strictly opt-in on two independent `[G data]` axes:
 | Archaic Shim & Chichani | `kits/chichani/src/88p-ch-mod-record.js` (`CHICMOD`) | Hollow furnished archaic monumental houses (`o.moss` dial `0..1`) + Shim *Blïtrit* blood-reed plantation works on `chichani.html` |
 | Zeijani | `kits/zeijani/extra/88p-zj-mod-record.js` (`ZJMOD`) & `88s-zj-catacomb-record.js` (`ZJCATA`) | Wooden kipuka, constructed tuff/basalt dome & ziggurat houses, carved Cappadocian / oxidised-basalt rock estates, and 4-topology procedural `KCAVERN` catacombs on `zeijani-modular.html` |
 | Dasri | `kits/dasri/extra/88p-ds-mod-record.js` (`DSMOD`) | Urban `Jabal` (Sana'a brick, Shibam `qadad`, Haraz stone, `4–7 st`) & Village/Oasis (`zabur`, beehive granary, `qasr`, `1–3 st`) standalone + `o.cliff` houses on `dasri-modular.html` |
-| Dalab | planned: `settlements/dalab/PLAN-REVAMP.md` | not started |
+| Dalab (`kits/dalab`) | `kits/dalab/extra/88p-dalab-mod-record.js` (`DMOD`) | D-R0 to D-R9 live on `dalab-set.html`, `settlements/dalab`, & `settlements/blakhed` (`settlements/dalab/PLAN-REVAMP.md`) |
+| Talovolci (`kits/talovolci`) | `kits/talovolci/src/88p-tv-mod-record.js` (`TVMOD`) | Gaulish-Izani `murus gallicus` & timber/slate modular houses live on `talovolci.html` & `settlements/tallwalls` |
+| Vrivolci (`kits/vrivolci`) | `kits/vrivolci/src/88p-vv-mod-record.js` (`VVMOD`) | Free Giants Gaulish-over-Dalab/Shumari Giant-cleared (`4.45 m`) modular houses live on `vrivolci.html` & `settlements/tallwalls` |
 
 Modular houses **mix** with each kit's fixed houses (the owner, 2026-12-05): they fill ordinary streets, the fixed houses stay
 as landmarks and variety.
@@ -81,6 +95,12 @@ as landmarks and variety.
 Modular kit sheets include `host/11-modhouse-seed.js` (`?modseed=<uint32>`) and `host/96m-modhouse-host.js` (`Randomize seed` and
 `Copy seed` in `#bar`), paired with `KMODHOUSE.seedFor(base, a, b)` (identical to `KRAND.hash` when `batchSeed === 0`, shifted
 deterministically on reroll, and preserving camera pose via `&modcam=`).
+
+## Proposals
+
+`PROPOSALS.md` (2026-12-07) ranks ways to grow the system: the core/city bridge, stable ids for the sim, Godot export and
+drawing, batching, a shared interior helper, states (ruin, construction), the player builder, library materials, facade
+helpers, stacking. Xanadu's cities on it: `settlements/xanadu/PLAN-MODULAR-CITIES.md`.
 
 ## Test
 

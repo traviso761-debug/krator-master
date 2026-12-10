@@ -24,7 +24,7 @@ function buildQbShopRow(G,o){reseed(33301+(o.v|0));const V=xV(o),W=18,D=11,P=.5;
  for(const u of[-6,6])qnDoor(u+2.3,P,-D/2,Math.PI,1.0,2.0,{c:R.trim,val:false});
  const top=qnRoof(0,S.y,0,S.w,S.d,0,wall,{parapet:.75});
  const T=qnTerraces(V===1?-4:4,S.y+.3,0,0,[[6,4.4,2.5,2.2]],wall);qnDoor(V===1?-4:4,S.y+.3,T[0].z+2.2,0,.9,1.8,{c:R.trim,val:false,step:false});
- qnFlags([-S.w/2+.3,top,S.d/2-.3],[S.w/2-.3,top,S.d/2-.3],24);vnFolk(0,D/2+2.6,3,4);}
+ qnFlags([-S.w/2+.3,top,S.d/2-.3],[S.w/2-.3,top,S.d/2-.3],24);}
 
 // ---------------------------------------------------------------- the workshop yard (poor): the shop, the yard wall, a lean-to
 function buildQbWorkshop(G,o){reseed(33311+(o.v|0));const V=xV(o),W=10,D=8,P=.4;
@@ -171,7 +171,7 @@ function qnGateMarket(o,W,D){const V=xV(o),Dr=6,P=.5,hs=[4.2,3.2];
  qnPave(0,0,W-2*Dr-3,D-2*Dr-3,0,P);qnChorten(0,P,0,.8);
  for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,r=Math.min(10,(Math.min(W,D)-2*Dr)/2-2.6);const x=Math.cos(a)*r,z=Math.sin(a)*r;vB('vWood',x,P,z,2,.85,1,a,tim);
   kput('vClothB',[x,P+2.2,z],qEuler(0,-a,0),[2.6,.06,1.8],xC(xPick(XPAL.cloth)));for(const s of[-1,1])vPst('vPost',x+s*.9,P,z,.05,2.2,tim);}
- vnFolk(0,D/2+3,6,6);xnFolk(0,P,-6,6,8);}
+ xnSkipRng((6)*4);}
 
 // ---------------------------------------------------------------- the baths (civic): the hot hall, the steam vents, the pool court
 function buildQbBath(G,o){reseed(33451+(o.v|0));const V=xV(o),W=24,D=16,P=.6,hs=[4.6,3.0];

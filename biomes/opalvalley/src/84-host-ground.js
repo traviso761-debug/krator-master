@@ -21,9 +21,12 @@ const STRATA_SH=STRATA?KSTRATA.shade(STRATA,{dust:SKEY==='lowerbed'?0xb08060:0x9
 // the gaps between the chain's links (the risers and their rimstone steps): where the dams are
 const IN_GAP=x=>{if(!TREADS)return 0;const ti=FLOOR.tread(x);if(ti>=0)return TREADS[ti].kind==='step'?1:0;const R=RISER_CACHE(x);return R?1:0;};
 function masksAt(x,z,h,out){const T=HEAT_AT(x,z),wet=FC.at(FC.a.wet,x,z),rock=FC.at(FC.a.rock,x,z),flow=FC.at(FC.a.flow,x,z);let sin=0,A=0,B=0,W=0,op=0;
- if(GL){const ice=smooth(.3,2,iceAt(x,z)),u=G.uOf(x,z),p=Math.abs(G.pOf(x,z)-GCEN(u)),edge=p-G.W(Math.max(u,GL.snout));
-  A=ice*(1-smooth(-40,0,edge)*.6);B=clamp(Math.max(smooth(-40,-5,edge)*smooth(90,30,edge),smooth(GL.snout+10,GL.snout-60,u)*smooth(500,150,p)*(1-ice))*(1-rock*.5),0,1);
-  W=clamp((1-ice)*(1-B)*(1-rock*.8)*smooth(.2,.5,FC.at(FC.a.flat,x,z)+.3),0,1);A=Math.max(A,(1-ice)*smooth(.3,.8,flow)*.8);op=ice*.12;}
+ if(GL){const iceHood=smooth(.25,1.8,G.iceAt(x,z)),u=G.uOf(x,z),p=Math.abs(G.pOf(x,z)-GCEN(u)),edge=p-G.W(Math.max(u,GL.snout));
+  const snoutFace=smooth(GL.snout-22,GL.snout+4,u)*smooth(G.W(GL.snout)*1.04,G.W(GL.snout)*.72,p);
+  const drift=smooth(GL.snout-118,GL.snout+4,u)*smooth(G.W(GL.snout)*.98,G.W(GL.snout)*.42,p)*(.76+.24*smooth(.20,.65,fbm(x*.016,z*.016,419,2)))*(1-smooth(.45,.85,flow));
+  A=Math.max(Math.max(iceHood,snoutFace)*(1-smooth(-24,4,edge)*.35),drift*.94);
+  B=clamp(Math.max(smooth(-30,-2,edge)*smooth(90,30,edge)*(1-Math.max(iceHood,snoutFace)*.75),smooth(GL.snout-6,GL.snout-125,u)*smooth(500,150,p)*(1-A))*(1-rock*.5),0,1);
+  W=clamp((1-A)*(1-B)*(1-rock*.8)*smooth(.2,.5,FC.at(FC.a.flat,x,z)+.3),0,1);A=Math.max(A,(1-iceHood)*smooth(.35,.82,flow)*.45);op=Math.max(iceHood*.16,drift*.08);}
  else{const zc=axisZ(x),aa=Math.abs(z-zc),gap=IN_GAP(x),ti=FLOOR.tread(x),t=ti>=0?TREADS[ti]:null,hw=t?treadHW(t,x):CH;
   const shoreBand=t&&t.kind!=='stream'?smooth(hw+40,hw+2,aa)*smooth(hw-3,hw+2,aa):0;
   if(SITE.dam==='sinter'){sin=Math.max(gap*smooth(STEP_HW*1.6+40,STEP_HW*1.2,aa),shoreBand*.55,smooth(26,42,T));A=smooth(30,40,T)*smooth(78,64,T)*smooth(.3,.55,wet);B=gap*smooth(STEP_HW*1.4,STEP_HW*.5,aa)*.85;
@@ -41,7 +44,7 @@ const TEX_GROUND=BIO.canvasTex(1536,1536,(g,w,h)=>{const id=g.createImageData(w,
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;const wx=(x/w-.5)*S,wz=(y/h-.5)*S;
   const n=fbm(x/24,y/24,13,2)-.5,hh=FC.at(FC.a.h,wx,wz),rock=FC.at(FC.a.rock,wx,wz),wet=FC.at(FC.a.wet,wx,wz);masksAt(wx,wz,hh,m);
   c.copy(BASE).lerp(DRY,smooth(.45,.2,wet)*.6+.2*smooth(.4,.7,fbm(x/60,y/60,14,2)));
-  if(GL){c.lerp(ICE,m[1]*.9).lerp(DEB,m[2]*.75);}
+  if(GL){c.lerp(ICE,m[1]*.94).lerp(SNOW,m[1]*.64*(1-smooth(.32,.68,rock))).lerp(DEB,m[2]*.72);}
   else{c.lerp(GRAV,(SITE.dam==='sinter'?0:m[1])*.7);if(SITE.dam==='sinter')c.lerp(MATO,m[1]*.6);}
   c.lerp(ROCK,smooth(.3,.65,rock)*.6);
   c.lerp(SIN,m[0]*.85);
@@ -60,14 +63,22 @@ MAT_GROUND.onBeforeCompile=sh=>{sh.uniforms.uDetail={value:TEX_DETAIL};sh.unifor
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDetail;uniform float uOpal;varying vec3 vGWP;varying vec3 vGWN;varying vec4 vGL;varying float vOp;varying float vWet;varying float vWall;float gSteep;')
   .replace('#include <map_fragment>','#include <map_fragment>\n{vec3 dt=pow(texture2D(uDetail,vGWP.xz*0.165).rgb,vec3(2.2));vec3 dt2=pow(texture2D(uDetail,vGWP.xz*0.021+0.37).rgb,vec3(2.2));gSteep=smoothstep(0.32,0.62,1.0-clamp(vGWN.y,0.0,1.0));vec3 _gT=diffuseColor.rgb*1.5;'+
   /* the beds first, on the faces and up the walls (vWall: the walls' banded rhyolite, off the snow), so the library layers (the lichen on the faces) lie over them */
-  (STRATA_SH?'diffuseColor.rgb=mix(diffuseColor.rgb,strataColor(vSWP,vSWN),max(gSteep*0.9,vWall*0.8));':'')+(USE_KG?'\n/*KGROUND*/\n':'')+
+  (STRATA_SH?'diffuseColor.rgb=mix(diffuseColor.rgb,strataColor(vSWP,vSWN),max(gSteep*0.9'+(GL?'*(1.0-vGL.y*0.96)':'')+',vWall*0.8));':'')+(USE_KG?'\n/*KGROUND*/\n':'')+
   'diffuseColor.rgb*=dt*dt2*1.85;'+   /* decoded, its mean ~0.71 a sample: the gain keeps the old brightness */
-  (GL?'diffuseColor.rgb*=mix(vec3(1.0),vec3(0.6,0.8,1.0),vGL.y*(0.25+0.75*gSteep));':'')+   /* the glacier's ice: blue where it is thick in the eye's line (its steep faces, the crevasses' walls) */
-  /* THE OPAL SHEEN: a thin film's colour by the angle (the eye from the view matrix: r128 gives Lambert no cameraPosition), broken by the detail map so it
-     reads as flecks and seams, not a coat; it multiplies the ground's colour (it never adds light) */
+  (GL?'diffuseColor.rgb*=mix(vec3(1.0),vec3(0.42,0.74,0.98),vGL.y*(0.18+0.82*gSteep));':'')+   /* the glacier's ice: blue where it is thick in the eye's line (its steep faces, the crevasses' walls) */
+  /* THE OPAL SEAMS & SHEEN: pinching-and-swelling paleo-water-table boulder-opal lenses in dark Liesegang ironstone selvages on steep rock faces
+     (never on glacier snow/ice), plus view-angle thin-film Bragg play-of-colour flecks on opaline sinter & dam rims */
   '{vec3 _oE=-(viewMatrix[3].xyz*mat3(viewMatrix));float _oF=1.0-abs(dot(normalize(vGWN),normalize(_oE-vGWP)));float _oP=_oF*2.6+dot(vGWP.xz,vec2(0.017,0.011))+dt.r*2.3+dt2.g*1.1;'+
   'vec3 _oC=0.5+0.5*cos(6.2831853*(_oP+vec3(0.0,0.33,0.67)));float _oK=uOpal*vOp*smoothstep(0.69,0.82,dt.g*0.75+dt2.r*0.35+_oF*0.2);'+
-  'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(0.8+0.45*_oC),_oK);}'+   /* flecks where the detail peaks, a soft swing (x0.8..1.25): reads as opal in the white, not paint */
+  'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(0.8+0.45*_oC),_oK);'+
+  'float _stRock=max(gSteep,vWall*0.65)'+(GL?'*(1.0-vGL.y)':'')+';'+
+  'if(_stRock>0.04){float _dY=vGWP.y+0.014*(0.56*vGWP.x-0.82*vGWP.z)+(dt2.r-0.5)*14.0+(dt.b-0.5)*2.2;'+
+  'float _cS=abs(fract(_dY*0.064+0.25)-0.5)*2.0;float _lE=smoothstep(0.46,0.78,0.5+0.32*sin(vGWP.x*0.017+floor(_dY*0.064+0.25)*3.7)+0.22*cos(vGWP.z*0.019-floor(_dY*0.064+0.25)*2.3)+(dt2.g-0.5)*0.45);'+
+  'float _rW=(1.0-smoothstep(0.11*_lE,0.26*_lE+0.02,_cS))*step(0.05,_lE)*_stRock;'+
+  'float _sW=(1.0-smoothstep(0.035*_lE,0.135*_lE+0.012,_cS))*step(0.05,_lE)*_stRock;'+
+  'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.055,0.035,0.028),_rW*0.72);'+
+  'vec3 _gO='+(SKEY==='lowerbed'||SKEY==='riftmouth'?'mix(vec3(0.04,0.82,0.72),vec3(0.96,0.42,0.08),0.5+0.5*sin(_oP*3.4))':'mix(vec3(0.03,0.78,0.96),mix(vec3(0.03,0.28,0.94),vec3(0.04,0.86,0.50),0.5+0.5*cos(_oP*2.9)),0.5+0.5*sin(_oP*3.7))')+';'+
+  'diffuseColor.rgb=mix(diffuseColor.rgb,_gO*(0.78+0.42*_oF),_sW*0.88);}}'+
   'diffuseColor.rgb*=mix(vec3(1.0),vec3(0.62,0.6,0.56),vWet);}');};
 const LAYERS={
  glacier:[['ice.glacier','vGL.y',.85,'the glacier\'s ice'],['ice.debris','vGL.z',.85,'the moraines and the dirty ice'],['ground.tundra','vGL.w*0.8',.6,'tundra']],
@@ -77,7 +88,7 @@ const LAYERS={
  riftmouth:[['ground.sinter','vGL.x',.85,'the cataract\'s sinter apron'],['ground.gravel042','vGL.y',.85,'the gorge\'s bars']]}[SKEY];
 if(USE_KG)KGROUND.hook(MAT_GROUND,{key:'opalvalley-'+SKEY+'-ground',at:'/*KGROUND*/',relief:KG_RELIEF?{bump:.075,cavity:.8,mesh:1}:null,layers:
  LAYERS.map(l=>KGROUND.layer('opalvalley',l[0],{w:l[1],amt:l[2],gain:1.0,tint:'vec3(1.0)',name:l[3]}))
- .concat([KGROUND.layer('opalvalley','rock.lichen.iris',{w:'gSteep*0.55',amt:.5,gain:1.0,tint:'vec3(1.0)',name:'opaline lichen'})])
+ .concat([KGROUND.layer('opalvalley','rock.lichen.iris',{w:GL?'gSteep*0.55*(1.0-vGL.y)':'gSteep*0.55',amt:.5,gain:1.0,tint:'vec3(1.0)',name:'opaline lichen'})])
  .concat(GL?[{kind:'polygon',w:'vGL.w',amt:.7,size:3.4,width:.07,edgeTint:'vec3(0.4,0.38,0.36)',warp:.16,rim:.06,rimTint:'vec3(0.55,0.53,0.5)',seed:442,name:'sorted polygons'}]:[])});
 const GROUND=(function(){const N=560,S=TERR.R*2.2,cs=S/N,nx=N+1,m5=[0,0,0,0,0];
  const pos=new Float32Array(nx*nx*3),uv=new Float32Array(nx*nx*2),gl=new Float32Array(nx*nx*4),op=new Float32Array(nx*nx),wl=new Float32Array(nx*nx);

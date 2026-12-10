@@ -62,8 +62,11 @@ const ADIT=(function(){const Q=new URLSearchParams(location.search);if(Q.get('ad
   let crystals=null;if(recs.length){const M=KSPELEO.mesh(recs,{seg:6}),nv=M.pos.length/3,col=new Float32Array(nv*3);
    const OPC=SKEY==='middlebed'?[0x2a2c3a,0x30324a,0x26283a]:[0xf08a48,0xf4a050,0xe87038],FL=[0x58c8e0,0x8a6ae8,0x60e0a0,0xe8604a,0xf0c060].map(h=>new THREE.Color(h)),b=new THREE.Color();
    for(let i=0;i<nv;i++){const h=KRAND.unit(KRAND.hash(70419,Math.floor(M.pos[i*3]*9),Math.floor(M.pos[i*3+1]*9),Math.floor(M.pos[i*3+2]*9)));b.set(OPC[i%3]).lerp(FL[Math.floor(h*FL.length)%FL.length],h>.55?.55:.15);col[i*3]=b.r;col[i*3+1]=b.g;col[i*3+2]=b.b;}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(M.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(M.nrm,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(M.idx,1));
-   const vm=BIO.iridBarkMat(null,'op-vug',[1.06,1.0,.96],[.72,1.04,1.28]);crystals=new THREE.Mesh(g,vm);crystals.userData.host=true;crystals.userData.inspectLabel=SKEY==='middlebed'?'Rift Black Opal in its vug (precious opal on a dark potch backing)':'Fire opal in its vug';
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(M.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(M.nrm,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+   const uvM=new Float32Array(nv*2);for(let i=0;i<nv;i++){uvM[i*2]=M.pos[i*3]*.65+M.pos[i*3+2]*.35;uvM[i*2+1]=M.pos[i*3+1]*.65;}g.setAttribute('uv',new THREE.BufferAttribute(uvM,2));
+   g.setIndex(new THREE.BufferAttribute(M.idx,1));
+   const OM=(typeof KMAT!=='undefined'&&KMAT.mode==='lib'&&KMAT.packed)?KMAT.packed('opalvalley','rock.opal.matrix'):null,OT=OM?KMAT.textures(OM,{aniso:4}):{};
+   const vm=BIO.iridBarkMat(OT.map||null,'op-vug',[1.08,1.02,.96],[.72,1.06,1.32]);crystals=new THREE.Mesh(g,vm);crystals.userData.host=true;crystals.userData.inspectLabel=SKEY==='middlebed'?'Rift Black Opal in its vug (precious opal on a dark potch backing)':'Fire opal in its vug';
    crystals.userData.probePoints=[vc[0],vc[1]+1,vc[2]];scene.add(crystals);}
   if(rock)rock.userData.probePoints=[pts[Math.floor(pts.length/2)][0],pts[Math.floor(pts.length/2)][1]+1,pts[Math.floor(pts.length/2)][2],vc[0],vc[1]+1.5,vc[2]];
   const mid=pts[Math.floor(pts.length/2)];

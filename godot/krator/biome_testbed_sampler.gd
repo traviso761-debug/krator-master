@@ -489,6 +489,11 @@ func _rasterize_water_node(n: Node, parent_xf: Transform3D) -> void:
 	var xf := parent_xf * (n as Node3D).transform if n is Node3D else parent_xf
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
+		var km: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
+		# Open water sheets (`rect`) span the whole page bounds and clip via shore/bed masks in water.gdshader; their true
+		# water heightfield is already in `g["water"]` / `f_w`, whereas rasterizing their unclipped rect floods lower gorges (e.g. xanadu/descent).
+		if km.has("rect") and bool(km.get("bed", false)):
+			return
 		if mi.mesh != null:
 			for s: int in mi.mesh.get_surface_count():
 				var arr := mi.mesh.surface_get_arrays(s)

@@ -183,6 +183,8 @@ func add_poly(pts: Array, opts: Dictionary = {}) -> Dictionary:
 func add_label(x: float, z: float, text: String, opts: Dictionary = {}) -> Dictionary:
 	var r := _add_rec({"kind": "label", "x": x, "z": z, "text": text, "size": int(opts.get("size", 10))}, opts)
 	r["y"] = 1e9
+	if opts.has("text_col"):
+		r["text_col"] = opts["text_col"]
 	return r
 
 
@@ -979,7 +981,7 @@ func _draw() -> void:
 			var txt := str(r.get("text", ""))
 			var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 			draw_string(font, Vector2(lp.x - tw * 0.5 + 1.0, lp.y + 1.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0, 0, 0, 0.78))
-			draw_string(font, Vector2(lp.x - tw * 0.5, lp.y), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color(0.93, 0.89, 0.78, 0.95))
+			draw_string(font, Vector2(lp.x - tw * 0.5, lp.y), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, r.get("text_col", Color(0.93, 0.89, 0.78, 0.95)))
 
 	# 4. Dynamic dots (moving carts / caravan trains)
 	for d in dynamic_dots:

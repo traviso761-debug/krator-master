@@ -13,13 +13,14 @@ description: >-
 
 This skill distills the hybrid workflow and failure catalog from porting all 75 Krator building kits, universal `core/water` fountains, the 10 vehicle/object collections, and the Godot-native **Skywatch** settlement (`godot/skywatch/`).
 
-Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugging geometry, roof helpers, UVs, colliders, or sky shaders — every recurring trap and its exact formula is documented there.
+Read [references/pitfalls.md](./references/pitfalls.md) before writing or debugging geometry, roof helpers, UVs, colliders, or sky shaders — every recurring trap and its exact formula is documented there. When sealing JS kits to `.glb`, debugging missing walls/doors/PBR maps, or wiring modular showcases, also read [references/modular-kits-and-sealing.md](./references/modular-kits-and-sealing.md).
 
 ## 1. Choosing the Right Architecture
 
 - **Hybrid Settlement Pattern (Recommended for Focused Settlement Work)**:
   - **Godot-native procedural GDScript** (`godot/<settlement>/`): Use for terrain/mesa integration, multi-tier hero landmarks, walkable domes/rotundas, custom `.gdshader` materials, and closed-loop mechanical/celestial rigs (`CharacterBody3D` walk-up stations ↔ animated pivots ↔ sky shader uniforms). Edit → headless test → GPU screenshot takes **~10 s**.
   - **Packed Kit `.glb` Instances + Longsong PBR Library**: Instantiate `res://data/kits/<culture>.glb` + `KratorKitDoors` + `KratorKitLighting` for dense vernacular streets, caravanserais, shops, and market stalls, and bind Longsong's PBR texture sets (`books`, `rug`, `wood`, `brick`, `ashlar`, `marble`, `gilt`, `mandala`) for rich interiors. Never hand-build vernacular towns or library shelves out of plain untextured `BoxMesh` blocks.
+- **Deploying a Biome into an Open-World Region (the owner, 2026-12-08)**: run each station's **own builder** in the open world wherever possible (call the station's GDScript builder on the region's ground: Opal Valley's cave, strata and sinter in `godot/xanadu/xa_opal_sites.gd`), rather than writing a lighter imitation of it; a stand-in only where the builder cannot run there, with the reason written down. Then audit every station element in the open world (placed, seated on the drawn ground, seen in an inspected GPU shot) and check the border with the neighbouring biome.
 - **JS Building-Kit Porting (`tools/kit_pack.py` → `godot/data/kits/`)**:
   - When fixing a kit defect shared by web and Godot (e.g. rotated `vnShedRoof`/`vnGableRoof`, untethered banners, unattached dormers, missing canopy stairs, doorway skirt steps, apse normals), fix the upstream JS source in `kits/<kit>/src/` or `settlements/<name>/src/` and re-export all affected `.glb` libraries.
 

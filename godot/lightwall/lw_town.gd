@@ -172,6 +172,14 @@ func build(host: Node3D) -> void:
 	host.call("place_runtime_glb", interiors_root, "res://data/props/trade/guild_tool_chest.glb",
 		"AssayGlazierTools", Vector3(hall_x + 3.4, hall_y + 0.03, hall_z + 2.8), 0.0, 1.0, Vector3(1.0, 0.8, 0.8), ibody)
 
+	# Moonglass annealing kiln and treadle lapidary wheel against the hall's north wall (ASSETS-NEEDED A, B)
+	for st_v: Variant in [["lightwall_moonglass_kiln", Vector3(hall_x + 6.0, hall_y + 0.03, hall_z - 4.6)],
+			["lightwall_lapidary_wheel", Vector3(hall_x, hall_y + 0.03, hall_z - 4.4)]]:
+		var st_a: Array = st_v as Array
+		var rig: Node3D = KratorHeroStationRig.make(str(st_a[0]), Transform3D(Basis.IDENTITY, st_a[1] as Vector3))
+		if rig != null:
+			interiors_root.add_child(rig)
+
 	# Wire rigged mule pack-train hauling ore/goods along the Stair Foot bench road
 	var lw_pts := PackedVector3Array([
 		Vector3(-125.0, float(host.call("height_at", -125.0, 10.0)), 10.0),

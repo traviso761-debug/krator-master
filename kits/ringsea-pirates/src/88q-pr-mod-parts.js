@@ -8,7 +8,7 @@ const PIRMOD_DRAW=(function(){
 
  function wallDress(mk,o){
   return(ctx)=>{
-   const w=ctx.w||6,d=ctx.d||6,h=ctx.h||3,y=ctx.y||0;
+   const w=(ctx.w == null ? 6 : ctx.w),d=(ctx.d == null ? 6 : ctx.d),h=(ctx.h == null ? 3 : ctx.h),y=ctx.y||0;
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     prHollowBlock(w,d,y,h,{
      t:.34,mk,motif:o.motif,
@@ -46,7 +46,7 @@ const PIRMOD_DRAW=(function(){
  /* 2. Primary roofs & crowns */
  D.hull_clinker_skiff=ctx=>{
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   prInvertedHullRoof(ctx.w||6,ctx.d||6,ctx.y||3,ctx.h||2.05,{
+   prInvertedHullRoof((ctx.w == null ? 6 : ctx.w),(ctx.d == null ? 6 : ctx.d),(ctx.y == null ? 3 : ctx.y),(ctx.h == null ? 2.05 : ctx.h),{
     alongX:!!ctx.alongX,
     antifoul:ctx.H?ctx.H.style.antifoul:true,
     motif:ctx.H?ctx.H.style.motif:'balanced'
@@ -55,16 +55,16 @@ const PIRMOD_DRAW=(function(){
  };
  D.gonjong_tin_thatch=ctx=>{
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   prIslanderGonjongRoof(ctx.w||6,ctx.d||6,ctx.y||3,ctx.h||2.10,{alongX:true,tinPatch:true});
+   prIslanderGonjongRoof((ctx.w == null ? 6 : ctx.w),(ctx.d == null ? 6 : ctx.d),(ctx.y == null ? 3 : ctx.y),(ctx.h == null ? 2.10 : ctx.h),{alongX:true,tinPatch:true});
   });
  };
  D.chalk_shell_dome=ctx=>{
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   prHykShellVault(ctx.w||6,ctx.d||6,ctx.y||3,ctx.h||1.95,{lit:false});
+   prHykShellVault((ctx.w == null ? 6 : ctx.w),(ctx.d == null ? 6 : ctx.d),(ctx.y == null ? 3 : ctx.y),(ctx.h == null ? 1.95 : ctx.h),{lit:false});
   });
  };
  D.patched_tanja_roof=ctx=>{
-  const w=ctx.w||6,d=ctx.d||6,y=ctx.y||3,h=ctx.h||1.75;
+  const w=(ctx.w == null ? 6 : ctx.w),d=(ctx.d == null ? 6 : ctx.d),y=(ctx.y == null ? 3 : ctx.y),h=(ctx.h == null ? 1.75 : ctx.h);
   svNoWalk(()=>{
    W(ctx.x||0,y,ctx.z||0,0,()=>{
     const eaveW=w+.48,eaveD=d+.48,ryPeak=h*.88;
@@ -103,13 +103,13 @@ const PIRMOD_DRAW=(function(){
 
  D.sawn_galleon_poop=ctx=>{
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   const w=ctx.w||6.5,d=ctx.d||6.2,y=ctx.y||3.8,h=ctx.h||2.55;
+   const w=(ctx.w == null ? 6.5 : ctx.w),d=(ctx.d == null ? 6.2 : ctx.d),y=(ctx.y == null ? 3.8 : ctx.y),h=(ctx.h == null ? 2.55 : ctx.h);
    prSawnSternCastle(w,d,y,h,{motif:ctx.H?ctx.H.style.motif:'balanced',lit:ctx.H?ctx.H.style.lit:true,hullCapped:true});
    prInvertedHullRoof(w,d,y+h,1.48,{alongX:true,antifoul:true});
   });
  };
  D.inverted_longboat_tile=ctx=>{
-  const w=ctx.w||8,d=ctx.d||7,y=ctx.y||4,h=ctx.h||1.85;
+  const w=(ctx.w == null ? 8 : ctx.w),d=(ctx.d == null ? 7 : ctx.d),y=(ctx.y == null ? 4 : ctx.y),h=(ctx.h == null ? 1.85 : ctx.h);
   svNoWalk(()=>{
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     /* Complete 4-sided Marr barrel-clay tile hip skirt + inverted ship longboat seated flush in the ridge saddle */
@@ -121,23 +121,23 @@ const PIRMOD_DRAW=(function(){
  };
  D.grown_conch_vault=ctx=>{
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   prHykShellVault(ctx.w||8.5,ctx.d||7.8,ctx.y||3.8,ctx.h||2.65,{lit:ctx.H?ctx.H.style.lit:false});
+   prHykShellVault((ctx.w == null ? 8.5 : ctx.w),(ctx.d == null ? 7.8 : ctx.d),(ctx.y == null ? 3.8 : ctx.y),(ctx.h == null ? 2.65 : ctx.h),{lit:ctx.H?ctx.H.style.lit:false});
   });
  };
  D.gonjong_saddle_prow=ctx=>{
   W(ctx.x||0,0,ctx.z||0,0,()=>{
-   prIslanderGonjongRoof(ctx.w||8.5,ctx.d||7.8,ctx.y||3.8,ctx.h||2.85,{alongX:true,tinPatch:false});
+   prIslanderGonjongRoof((ctx.w == null ? 8.5 : ctx.w),(ctx.d == null ? 7.8 : ctx.d),(ctx.y == null ? 3.8 : ctx.y),(ctx.h == null ? 2.85 : ctx.h),{alongX:true,tinPatch:false});
   });
  };
 
  D.catamaran_twin_hull_roof=ctx=>{
-  const w=ctx.w||12,d=ctx.d||10,y=ctx.y||6.8,h=ctx.h||3.10;
+  const w=(ctx.w == null ? 12 : ctx.w),d=(ctx.d == null ? 10 : ctx.d),y=(ctx.y == null ? 6.8 : ctx.y),h=(ctx.h == null ? 3.10 : ctx.h);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    prInvertedHullRoof(w,d,y,h,{alongX:false,antifoul:true,motif:ctx.H?ctx.H.style.motif:'balanced'});
   });
  };
  D.hyk_galleon_aftcastle=ctx=>{
-  const w=ctx.w||8.8,d=ctx.d||7.6,y=ctx.y||4.4,h=ctx.h||2.85;
+  const w=(ctx.w == null ? 8.8 : ctx.w),d=(ctx.d == null ? 7.6 : ctx.d),y=(ctx.y == null ? 4.4 : ctx.y),h=(ctx.h == null ? 2.85 : ctx.h);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    prSawnSternCastle(w,d,y,h,{motif:'hykkousoi',lit:true});
    /* Stepped upper poop tier in Hykkousoi cobalt & gold */
@@ -145,14 +145,14 @@ const PIRMOD_DRAW=(function(){
   });
  };
  D.tri_fleet_compound_crown=ctx=>{
-  const w=ctx.w||12,d=ctx.d||10,y=ctx.y||4.2,h=ctx.h||3.20;
+  const w=(ctx.w == null ? 12 : ctx.w),d=(ctx.d == null ? 10 : ctx.d),y=(ctx.y == null ? 4.2 : ctx.y),h=(ctx.h == null ? 3.20 : ctx.h);
   W(ctx.x||0,0,ctx.z||0,0,()=>{
    W(-w*.22,0,0,0,()=>prIslanderGonjongRoof(w*.56,d*.88,y,h*.88,{alongX:false,tinPatch:false}));
    W(w*.26,0,0,0,()=>prHykShellVault(w*.48,d*.76,y,h*.82,{lit:true}));
   });
  };
  D.sulfur_beacon_crown=ctx=>{
-  const w=ctx.w||8.6,d=ctx.d||7.6,y=ctx.y||4.4,h=ctx.h||2.85;
+  const w=(ctx.w == null ? 8.6 : ctx.w),d=(ctx.d == null ? 7.6 : ctx.d),y=(ctx.y == null ? 4.4 : ctx.y),h=(ctx.h == null ? 2.85 : ctx.h);
   svNoWalk(()=>{
    W(ctx.x||0,0,ctx.z||0,0,()=>{
     /* Hooded Boiling Bay yellow-sulfur watch-cresset turret */
@@ -177,18 +177,18 @@ const PIRMOD_DRAW=(function(){
  };
 
  /* 3. Entrance portals */
- D.ship_bulkhead=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'ship_bulkhead',ctx);
- D.islander_ancestor_posts=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'islander_ancestor_posts',ctx);
- D.marr_cantera_azulejo=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'marr_cantera_azulejo',ctx);
- D.hyk_nacre_lip=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'hyk_nacre_lip',ctx);
- D.iron_vault_hatch=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,ctx.w||1.4,ctx.h||2.2,'iron_vault_hatch',ctx);
+ D.ship_bulkhead=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'ship_bulkhead',ctx);
+ D.islander_ancestor_posts=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'islander_ancestor_posts',ctx);
+ D.marr_cantera_azulejo=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'marr_cantera_azulejo',ctx);
+ D.hyk_nacre_lip=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'hyk_nacre_lip',ctx);
+ D.iron_vault_hatch=ctx=>prDoorPortal(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,(ctx.w == null ? 1.4 : ctx.w),(ctx.h == null ? 2.2 : ctx.h),'iron_vault_hatch',ctx);
 
  /* 4. Window dressings (standalone or facade overlays) */
- D.gunport_shutter=ctx=>prGunportShutter(ctx.x||0,ctx.y||1.2,ctx.z||0,ctx.ry||0,ctx.w||.92,ctx.h||.92,{swivel:false});
+ D.gunport_shutter=ctx=>prGunportShutter(ctx.x||0,(ctx.y == null ? 1.2 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? .92 : ctx.w),(ctx.h == null ? .92 : ctx.h),{swivel:false});
  D.bamboo_louvre_win=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||1.2,ctx.z||0,ctx.ry||0,()=>{
-    const w=ctx.w||.90,h=ctx.h||.95;
+   W(ctx.x||0,(ctx.y == null ? 1.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
+    const w=(ctx.w == null ? .90 : ctx.w),h=(ctx.h == null ? .95 : ctx.h);
     box('bamboo',0,-.04,.03,w+.16,.06,.08,P('bamboo'));
     box('bamboo',0,h,.03,w+.18,.07,.08,P('bamboo'));
     psurf('patMat',(u,v)=>[(u-.5)*w,h*(1-v*.35),v*.52],3,2,P('thatchGold'),{up:true});
@@ -197,8 +197,8 @@ const PIRMOD_DRAW=(function(){
  };
  D.hyk_shell_porthole=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||1.2,ctx.z||0,ctx.ry||0,()=>{
-    const r=Math.max(ctx.w||.85,ctx.h||.85)*.52;
+   W(ctx.x||0,(ctx.y == null ? 1.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
+    const r=Math.max((ctx.w == null ? .85 : ctx.w),(ctx.h == null ? .85 : ctx.h))*.52;
     ring('hkShell',0,r,.03,r,.075,P('hykShell'),0,PI*.5,0,14);
     ring('hkAbalone',0,r,.055,r*.84,.032,P('hykNacre'),0,PI*.5,0,14);
    });
@@ -206,37 +206,37 @@ const PIRMOD_DRAW=(function(){
  };
  D.marr_reja_window=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||1.2,ctx.z||0,ctx.ry||0,()=>{
-    const w=ctx.w||.95,h=ctx.h||1.15;
+   W(ctx.x||0,(ctx.y == null ? 1.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
+    const w=(ctx.w == null ? .95 : ctx.w),h=(ctx.h == null ? 1.15 : ctx.h);
     for(let k=0;k<=4;k++)cyl('iron',lerp(-w*.5,w*.5,k/4),0,.08,.015,h,P('marrIron'),6);
     box('iron',0,0,.08,w+.06,.035,.10,P('marrIron'));
     box('iron',0,h-.03,.08,w+.06,.035,.10,P('marrIron'));
    });
   });
  };
- D.ships_wheel_rose=ctx=>prShipsWheelOculus(ctx.x||0,(ctx.y||1.2)+.62,ctx.z||0,ctx.ry||0,.62,{lit:ctx.H?ctx.H.style.lit:true});
+ D.ships_wheel_rose=ctx=>prShipsWheelOculus(ctx.x||0,((ctx.y == null ? 1.2 : ctx.y))+.62,ctx.z||0,ctx.ry||0,.62,{lit:ctx.H?ctx.H.style.lit:true});
 
  /* 5. Porches, galleries & bowsprit rigs */
  D.rig_bowsprit_boom=ctx=>{
   const H=ctx.H;
-  prBowspritBoom(ctx.x||0,ctx.y||3.0,ctx.z||0,ctx.ry||0,ctx.d||1.85,{
+  prBowspritBoom(ctx.x||0,(ctx.y == null ? 3.0 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.d == null ? 1.85 : ctx.d),{
    lit:H?H.style.lit:false,
    sulfur:H?H.style.sulfur:false
   });
  };
  D.rig_patched_tanja=ctx=>{
   const H=ctx.H;
-  prPatchedSailAwning(ctx.x||0,ctx.y||2.9,ctx.z||0,ctx.ry||0,ctx.w||4.6,ctx.d||1.65,{
+  prPatchedSailAwning(ctx.x||0,(ctx.y == null ? 2.9 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 4.6 : ctx.w),(ctx.d == null ? 1.65 : ctx.d),{
    motif:H?H.style.motif:'balanced',
    seed:H?H.seed:1
   });
  };
- D.marr_iron_gallery=ctx=>prMarrIronGallery(ctx.x||0,ctx.y||3.6,ctx.z||0,ctx.ry||0,ctx.w||5.4,Math.min(1.45,ctx.d||1.35));
- D.hyk_bone_rib_porch=ctx=>prHykBoneRibPorch(ctx.x||0,ctx.y||0,ctx.z||0,ctx.w||3.4,Math.min(1.55,ctx.d||1.40),ctx.h||2.65);
+ D.marr_iron_gallery=ctx=>prMarrIronGallery(ctx.x||0,(ctx.y == null ? 3.6 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.w == null ? 5.4 : ctx.w),Math.min(1.45,(ctx.d == null ? 1.35 : ctx.d)));
+ D.hyk_bone_rib_porch=ctx=>prHykBoneRibPorch(ctx.x||0,ctx.y||0,ctx.z||0,(ctx.w == null ? 3.4 : ctx.w),Math.min(1.55,(ctx.d == null ? 1.40 : ctx.d)),(ctx.h == null ? 2.65 : ctx.h));
  D.outrigger_veranda=ctx=>{
   svNoWalk(()=>{
    W(ctx.x||0,ctx.y||0,ctx.z||0,ctx.ry||0,()=>{
-    const w=ctx.w||4.8,d=Math.min(1.35,ctx.d||1.20);
+    const w=(ctx.w == null ? 4.8 : ctx.w),d=Math.min(1.35,(ctx.d == null ? 1.20 : ctx.d));
     for(const sx of[-1,1]){
      cyl('bamboo',sx*(w*.5-.1),0,d,.055,2.25,P('bamboo'),7);
      beam('wood',[sx*(w*.5-.1),2.15,0],[sx*(w*.5-.1),1.95,d+.12],.065,P('shipTeak'));
@@ -248,11 +248,11 @@ const PIRMOD_DRAW=(function(){
  };
 
  /* 6. Emblems, flags & roof crests */
- D.hooked_sun_jack=ctx=>prHookedSunJack(ctx.x||0,ctx.y||3.2,ctx.z||0,ctx.ry||0,ctx.sz||.82);
- D.white_moon_shield=ctx=>prWhiteMoonDisc(ctx.x||0,ctx.y||3.0,ctx.z||0,ctx.ry||0,ctx.r||.40);
+ D.hooked_sun_jack=ctx=>prHookedSunJack(ctx.x||0,(ctx.y == null ? 3.2 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.sz == null ? .82 : ctx.sz));
+ D.white_moon_shield=ctx=>prWhiteMoonDisc(ctx.x||0,(ctx.y == null ? 3.0 : ctx.y),ctx.z||0,ctx.ry||0,(ctx.r == null ? .40 : ctx.r));
  D.azulejo_parapet_urns=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||3.2,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? 3.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     for(const sx of[-1.2,1.2]){
      box('cantera',sx,0,0,.32,.14,.32,P('marrCantera'));
      lathe('azulejo',sx,0,[[.12,.14],[.19,.30],[.14,.46],[.17,.54]],10,P('marrLime'));
@@ -262,7 +262,7 @@ const PIRMOD_DRAW=(function(){
  };
  D.hyk_conch_nacre_spire=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||3.2,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? 3.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     cone('hkShell',0,0,0,.28,.92,P('hykShell'),10);
     ring('hkNacre',0,.44,0,.22,.045,P('hykNacre'),0,0,0,12);
     sph('hkAbalone',0,.94,0,.11,P('hykNacre'),1,8);
@@ -270,7 +270,7 @@ const PIRMOD_DRAW=(function(){
   });
  };
  D.lantaka_swivel_battery=ctx=>{
-  W(ctx.x||0,ctx.y||3.2,ctx.z||0,ctx.ry||0,()=>{
+  W(ctx.x||0,(ctx.y == null ? 3.2 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
    for(const sx of[-1.35,1.35])prLantakaSwivel(sx,0,0,sx*.16);
   });
  };
@@ -278,7 +278,7 @@ const PIRMOD_DRAW=(function(){
  /* 7. Beach & wharfside yard salvage */
  D.grog_casks_and_rope=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     for(const [bx,bz] of[[-.34,0],[.32,.12]]){
      lathe('wood',bx,bz,[[.20,0],[.25,.28],[.20,.58]],12,P('shipTeak'));
      ring('iron',bx,.16,bz,.23,.022,P('iron'),0,0,0,12);
@@ -290,7 +290,7 @@ const PIRMOD_DRAW=(function(){
  };
  D.outrigger_canoe_rack=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     for(const sx of[-.72,.72]){
      beam('bamboo',[sx,0,-.32],[sx,.72,0],.05,P('bamboo'));
      beam('bamboo',[sx,0,.32],[sx,.72,0],.05,P('bamboo'));
@@ -302,7 +302,7 @@ const PIRMOD_DRAW=(function(){
  };
  D.amphora_and_barnacles=ctx=>{
   svNoWalk(()=>{
-   W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+   W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
     for(const [ax,az] of[[-.28,0],[.24,.14],[0,-.24]]){
      lathe('marrTile',ax,az,[[.06,0],[.17,.26],[.13,.48],[.07,.62],[.09,.68]],10,P('marrCoral'));
     }
@@ -311,7 +311,7 @@ const PIRMOD_DRAW=(function(){
   });
  };
  D.capstan_and_anchor=ctx=>{
-  W(ctx.x||0,ctx.y||.04,ctx.z||0,ctx.ry||0,()=>{
+  W(ctx.x||0,(ctx.y == null ? .04 : ctx.y),ctx.z||0,ctx.ry||0,()=>{
    prCapstanRig(-.45,0,0);
    prKedgeAnchor(.58,0,.08,.4,.85);
   });

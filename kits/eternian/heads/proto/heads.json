@@ -1,0 +1,104 @@
+{
+ "A": {
+  "key": "A",
+  "faces": "-y",
+  "note": "man, 25, lowlands (caucasian 0.6, asian 0.4): the main prototype",
+  "tris_full": 8714,
+  "chin_to_crown_m": 0.2258,
+  "lid_fall_mm": {
+   "L": -7.77,
+   "R": -7.77
+  },
+  "lods": {
+   "400": 398,
+   "1200": 1198,
+   "3000": 2998,
+   "planar": 1258
+  }
+ },
+ "B": {
+  "key": "B",
+  "faces": "-y",
+  "note": "woman, 20, african 0.7",
+  "tris_full": 8628,
+  "chin_to_crown_m": 0.2028,
+  "lid_fall_mm": {
+   "L": -7.73,
+   "R": -7.73
+  },
+  "lods": {
+   "400": 400,
+   "1200": 1200,
+   "3000": 2998,
+   "planar": 1294
+  }
+ },
+ "C": {
+  "key": "C",
+  "faces": "-y",
+  "note": "man, 70, caucasian",
+  "tris_full": 8790,
+  "chin_to_crown_m": 0.2257,
+  "lid_fall_mm": {
+   "L": -7.57,
+   "R": -7.57
+  },
+  "lods": {
+   "400": 398,
+   "1200": 1200,
+   "3000": 2998,
+   "planar": 1296
+  }
+ },
+ "D": {
+  "key": "D",
+  "faces": "-y",
+  "note": "woman, 45, asian 0.8",
+  "tris_full": 8750,
+  "chin_to_crown_m": 0.2009,
+  "lid_fall_mm": {
+   "L": -7.88,
+   "R": -7.88
+  },
+  "lods": {
+   "400": 398,
+   "1200": 1198,
+   "3000": 3000,
+   "planar": 1382
+  }
+ },
+ "E": {
+  "key": "E",
+  "faces": "-y",
+  "note": "man, 40, heavy, mixed",
+  "tris_full": 8764,
+  "chin_to_crown_m": 0.2264,
+  "lid_fall_mm": {
+   "L": -7.6,
+   "R": -7.6
+  },
+  "lods": {
+   "400": 400,
+   "1200": 1200,
+   "3000": 2998,
+   "planar": 1292
+  }
+ },
+ "F": {
+  "key": "F",
+  "faces": "-y",
+  "note": "man, 20, african 0.5 asian 0.5, lean",
+  "tris_full": 8678,
+  "chin_to_crown_m": 0.2193,
+  "lid_fall_mm": {
+   "L": -7.66,
+   "R": -7.66
+  },
+  "lods": {
+   "400": 400,
+   "1200": 1198,
+   "3000": 3000,
+   "planar": 1238
+  }
+ }
+}

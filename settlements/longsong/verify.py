@@ -106,6 +106,11 @@ if(A.hostChecks){ for(const c of A.hostChecks()) R.push({name:c.name, ok:c.ok, d
   for(const n of A.hostNegatives()) R.push({name:'negative: '+n.name, ok:n.failed,
     detail:(n.failed?'fails as it must: ':'PASSED A BROKEN INPUT (the check cannot fail): ')+n.detail}); }
 
+// 5b. the village houses' rooms (85i, core/hamlet/rooms): furnished, the floor over the ground, the walk, the door; a side
+//     wall stops a walker (the negative)
+if(window._hamletRooms&&window._hamletRooms.checks){ for(const c of window._hamletRooms.checks()) R.push(c); }
+else R.push({name:'hamlet-rooms-furnished',ok:false,detail:'window._hamletRooms.checks missing (src/85i-ls-hamlet-rooms.js)'});
+
 // 6. the registry and the instance bake both ran.
 { R.push({name:'registry-and-bake-ran', ok:window._registered>0&&window._instances>0,
           detail:window._registered+' registered volumes, '+window._instances+' baked instances'}); }
@@ -150,6 +155,33 @@ async def run(a):
                 print(tag + r["name"] + " : " + r["detail"])
                 if not r["ok"] and not soft:
                     fails.append("assert " + r["name"])
+            # the village rooms' light (85i, 89x): the eye in a walled room gets its lamp and the sun shut out; outside its door
+            # (the negative) neither. The eye is put in place and the night layer's scan (every 0.3 s) waited for.
+            lit = await pg.evaluate("""async (out)=>{const O=window._hamletRooms;if(!O||!O.lots||!O.at)return {err:'no _hamletRooms.at (85i)'};
+              const l=O.lots.find(q=>!KHROOMS.room(q.key).open);const R=KHROOMS.room(l.key),d=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
+              const c=[(R.box[0]+R.box[2])/2,(R.box[1]+R.box[3])/2];const p=out?KHROOMS.toWorld(l,d.out[0]+n[0]*4,R.floor+1.6,d.out[1]+n[1]*4):KHROOMS.toWorld(l,c[0],R.floor+1.6,c[1]);
+              window._api.setView(p[0],p[1],p[2],p[0]+.5,p[1]-.2,p[2]+.5);
+              for(let t=0;t<60;t++){await new Promise(r=>setTimeout(r,250));const J=window._night.indoor;if(out?J.h<.01&&J.k<.01:J.h>.99&&J.k>.99)break;}
+              const I=window._night.indoor;I.base=window._night.state.sun;return {id:l.id,key:l.key,I,lamp:Math.max(...scene.children.filter(o=>o.isPointLight).map(o=>o.intensity))};}""", False)
+            neg = await pg.evaluate("""async ()=>{const O=window._hamletRooms;const l=O.lots.find(q=>!KHROOMS.room(q.key).open);const R=KHROOMS.room(l.key),d=R.door,n={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[d.side];
+              const p=KHROOMS.toWorld(l,d.out[0]+n[0]*4,R.floor+1.6,d.out[1]+n[1]*4);window._api.setView(p[0],p[1],p[2],p[0]+.5,p[1]-.2,p[2]+.5);
+              for(let t=0;t<60;t++){await new Promise(r=>setTimeout(r,250));const J=window._night.indoor;if(J.h<.01&&J.k<.01)break;}
+              const I=window._night.indoor;I.base=window._night.state.sun;return {I};}""")
+            for name, r, want in (("hamlet-rooms-lit: the eye in a village room has its lamp, the sun shut out", lit, True),
+                                  ("negative: hamlet-rooms-lit outside the door (none of it)", neg, False)):
+                if 'err' in r:
+                    ok, det = False, r['err']
+                else:
+                    I = r['I']; base = I.get('base') or 0
+                    # lit: in a village room, eased in, its lamp on, and the sun under a fifth of the hour's (89z by LS_INDOOR.h)
+                    on = (str(I.get('room', '')).startswith('hamlet:') and I.get('k', 0) > .95 and I.get('h', 0) > .95
+                          and r.get('lamp', 0) > .5 and (base < .05 or I.get('sun', 0) < .2 * base))
+                    ok = on if want else (not on and I.get('h', 1) < .05 and not str(I.get('room', '')).startswith('hamlet:'))
+                    det = 'room %r, indoor %.2f (village %.2f), sun %.2f (the hour gives %.2f), hemi %.2f%s' % (I.get('room'), I.get('k', 0), I.get('h', 0), I.get('sun', 0), base, I.get('hemi', 0),
+                                                                        (', brightest point light %.2f' % r['lamp']) if 'lamp' in r else '')
+                print(("  PASS  " if ok else "  FAIL  ") + name + " : " + det)
+                if not ok:
+                    fails.append("assert " + name)
             print("\n--- per type (scene triangles, instances, meshes) ---")
             ts = await pg.evaluate("()=>window._api.typeStats()")
             for k in sorted(ts, key=lambda k: -ts[k]["tris"]):

@@ -12,17 +12,37 @@ function STATION_BUILD(){if(typeof HEARTH==='undefined'||!HEARTH.layout)return n
  const mid=GH_VLINE.reduce((a,p)=>[a[0]+p[0]/GH_VLINE.length,a[1]+p[1]/GH_VLINE.length],[0,0]),R=Math.max(...GH_VLINE.map(p=>Math.hypot(p[0]-mid[0],p[1]-mid[1])))+190;
  HEARTH.parts('rim');
  let F=null,D=null;BIO.cur='hearths/field';
- try{F=HEARTH.layout({therm:THERM_F,at:mid,R,dress:'rim',seed:KRAND.hash(8130,842,1394),toward:{az:0,alt:55},ground:terrainH,mask,q:Q});
-  D=HEARTH.layout({therm:THERM_F,at:[GH_DEAD.x,GH_DEAD.z],R:90,dress:'rim',seed:KRAND.hash(8131,842,1394),ground:terrainH,mask,deadRings:[30,85],q:Q});}
+ try{F=HEARTH.layout({therm:THERM_F,at:mid,R,dress:'rim',seed:KRAND.hash(8130,842,1394),toward:{az:0,alt:55},ground:terrainH,mask,q:Q*.14});
+  D=HEARTH.layout({therm:THERM_F,at:[GH_DEAD.x,GH_DEAD.z],R:90,dress:'rim',seed:KRAND.hash(8131,842,1394),ground:terrainH,mask,deadRings:[30,85],q:Q*.35});}
  catch(e){reportErr('hearths: '+e.stack);}
- BIO.cur='godshearth/turf';try{window._turf=GHTURF.place({at:[STATION_SITE.field.x,STATION_SITE.field.z],R:1250,cell:3.2,accept:(x,z)=>ghMeadow(x,z)*.45,q:Q});}catch(e){reportErr('turf: '+e.stack);}
+ BIO.cur='godshearth/turf';try{window._turf=GHTURF.place({at:[STATION_SITE.field.x,STATION_SITE.field.z],R:1250,cell:3.2,accept:(x,z)=>ghMeadow(x,z)*.48,q:Q});}catch(e){reportErr('turf: '+e.stack);}
+ BIO.cur='godshearth/climax';
+ try{
+  window._climax=GHTURF.placeClimax({
+   at:mid,R:Math.max(R,1150),seed:KRAND.hash(8135,842,1394),q:Q,treeCell:9.8,density:1.25,
+   heat:GH_HEAT,mask,water:waterH,toward:{az:0,alt:55},
+   springs:GEYSER.R?GEYSER.R.springs:[],
+   terraceBasins:GH_TER.basins,
+   deadCenters:[{x:GH_DEAD.x,z:GH_DEAD.z,r0:26,r1:88,n:54}],
+   obsidianZones:[
+    {name:'Intracaldera obsidian-pancake coulee ridge above the vent line',x:1080,z:-620,r:170,e:.72,n:24,w0:14,w1:32,hMul:.26},
+    {name:'Fractured obsidian cryptodome behind the dead spring',x:1030,z:480,r:145,e:.75,n:18,w0:12,w1:28,hMul:.26}
+   ],
+   fumaroles:GH_FUM.concat((GEYSER.R&&GEYSER.R.fumaroles)||[])
+  });
+ }catch(e){reportErr('climax: '+e.stack);}
  BIO.cur=null;
  if(D)REGISTER({name:GH_DEAD.name,x:GH_DEAD.x,z:GH_DEAD.z,y:terrainH(GH_DEAD.x,GH_DEAD.z)-2,r:90,h:20});
- if(F)F.trees.forEach(T=>OBSTACLES.push({x:T.x,z:T.z,r:T.r+.6,y0:T.y-1,y1:T.y+T.H+2}));
- window._field=F?{trees:F.trees,counts:Object.assign({},F.counts,{dead:(F.counts.dead||0)+(D?D.counts.dead:0)})}:null;
+ const allTrees=(F?F.trees:[]).concat((window._climax&&window._climax.trees)||[]);
+ allTrees.forEach(T=>OBSTACLES.push({x:T.x,z:T.z,r:T.r+.6,y0:T.y-1,y1:T.y+T.H+2}));
+ window._field=F?{trees:allTrees,counts:Object.assign({},F.counts,{dead:(F.counts.dead||0)+(D?D.counts.dead:0)})}:null;
  return window._field;}
 // the grove's checks (44s: STATION_SITE.take), each with its negative control (oidong's Cold Hearths' HC, on this field's heat and ground)
 const GHC={field:c=>{const need=['hearth','fans','ember','coal','stoker','tallow','dead'],zero=need.filter(k=>!(c&&c[k]>0));return{ok:!zero.length,detail:zero.length?'none: '+zero.join(', '):need.map(k=>k+' '+c[k]).join(', ')};},
+ climax:c=>{if(!c||!c.stages)return{ok:false,detail:'no climax pass'};
+  const stg=['seedling','sapling','juvenile','mature','veteran'],miss=stg.filter(k=>!(c.stages[k]>0));
+  const ok=!miss.length&&c.siphonOrgans>0&&c.boilCups>0&&c.shadeCaps>0&&c.brimstoneLilies>0&&c.bobbySocks>0;
+  return{ok,detail:miss.length?'missing stages: '+miss.join(', '):'stages '+stg.map(k=>k+':'+c.stages[k]).join(' ')+', organs '+c.siphonOrgans+', boilCups '+c.boilCups+', shadeCaps '+c.shadeCaps+', brimstone '+c.brimstoneLilies+', bobbySocks '+c.bobbySocks};},
  trees:T=>{const bad=T.filter(t=>{const v=t.heat!=null?t.heat:GH_HEAT(t.x,t.z);return v<25||v>60;});return{ok:T.length>0&&!bad.length,detail:bad.length?bad.length+' trees off 25-60 degC (first '+(bad[0].heat==null?GH_HEAT(bad[0].x,bad[0].z):bad[0].heat).toFixed(1)+')':T.length+' hearth trees, all on 25-60 degC'};},
  ember:P=>{const E=P.filter(p=>p[3]==='biome:hember'),bad=E.filter(p=>{const v=GH_HEAT(p[0],p[2]);return v<58||v>97;});return{ok:E.length>0&&!bad.length,detail:bad.length?bad.length+' mats off the hottest ground':E.length+' mats on 60-95 degC'};},
  wet:T=>{const bad=T.filter(t=>{const g=GEYSER.at(t.x,t.z);return g.spring>0||g.sinter>.25||waterH(t.x,t.z)>terrainH(t.x,t.z)-.1;});return{ok:T.length>0&&!bad.length,detail:bad.length?bad.length+' in a spring, on the sinter or in the water':T.length+' trees, none in the wet'};},

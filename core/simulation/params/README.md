@@ -85,7 +85,11 @@ minutes and 4-6 game hours at the median run, no need at its second line for the
 walk that draws needs faster, and a 5x step that changes real time only. Compression is the owner's pick from 01's
 shots (1:7, 1:13, 1:20). On 2026-12-04 the owner made it **one pace**: a body walks 1.9 and runs 4.4 m/s in a scene and on
 the road alike, and compression was re-picked to **1:30** (10.6 real min, 5.3 game h a 55 km gap), approved by the owner on 01's k30c cut; the test holds
-its band there and catches the old 1:20.
+its band there and catches the old 1:20. On 2026-12-09 the owner drew the Xanadu sphere at **1:20** after all and chose a
+**60-minute day** with it (ledger `travel-pace-1to20`): the drawn ground and the one pace fix a 55 km gap at 14.0 real min at 1x
+(7.0 at 2x), so the median's real-minute band moved to 12-16; the longer day holds the gap to 5.6 game h (4-6 kept) and the
+slowest runner's needs to 80. Growth's rates per world second moved by 48/60 with it (the peak stays 90 game days). The test
+now catches 1:20 on the 48-minute day (7 game h, needs at 94) and 1:30 ground under the 1:20 band.
 
 ## Encounters by region danger (the owner, 2026-12-04)
 

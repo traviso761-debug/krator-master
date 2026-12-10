@@ -145,6 +145,7 @@ var roosts: Array[Dictionary] = []
 var ground_precincts: Array[Dictionary] = []
 var clan_camps: Array[Dictionary] = []
 var nomad_campground: Dictionary = {}
+var flyer_camp_berths: Array[Dictionary] = []
 var geomancer_enclave: Dictionary = {}
 var izani_village: Dictionary = {}
 var river_quays: Dictionary = {}
@@ -1809,11 +1810,11 @@ func _build_ground_precincts_and_camps() -> void:
 	var nc_y: float = terrain_h(_nomad_pad_xz.x, _nomad_pad_xz.y)
 	var nc_center := Vector3(_nomad_pad_xz.x, nc_y, _nomad_pad_xz.y)
 	var nc_pads: Array[Dictionary] = []
-	var pad_angles: Array[float] = [-1.62, -0.58, 0.48, 1.54, 2.62]
-	for pi_nc: int in range(5):
+	var pad_angles: Array[float] = [-1.85, -0.92, -0.02, 0.88, 1.78, 2.68]
+	for pi_nc: int in range(6):
 		var pa_nc: float = pad_angles[pi_nc]
-		var px_nc: float = nc_center.x + cos(pa_nc) * 26.5
-		var pz_nc: float = nc_center.z + sin(pa_nc) * 26.5
+		var px_nc: float = nc_center.x + cos(pa_nc) * 28.0
+		var pz_nc: float = nc_center.z + sin(pa_nc) * 28.0
 		var py_nc: float = terrain_h(px_nc, pz_nc)
 		var pyaw_nc: float = atan2(nc_center.x - px_nc, nc_center.z - pz_nc)
 		nc_pads.append({
@@ -1832,10 +1833,91 @@ func _build_ground_precincts_and_camps() -> void:
 		"name": "Nomadic Clan-Moot & Envoy Campground",
 		"tlaai": "Maab-Nda Khaan-Kamp",
 		"pos": nc_center,
-		"radius": 46.0,
+		"radius": 48.0,
 		"envoy_pos": Vector3(nc_center.x - 13.5, terrain_h(nc_center.x - 13.5, nc_center.z - 14.0), nc_center.z - 14.0),
 		"pads": nc_pads,
 	}
+
+	# 10 Canopy Flyer-Band Camp Berths on smaller accessory platforms (`sat_plats`) paired with Main-Platform Hangar/Roost Bays!
+	flyer_camp_berths.clear()
+	var sat_cands: Array[Dictionary] = []
+	for sp_fb: Dictionary in sat_plats:
+		var sp_use: String = str(sp_fb.get("use", "homes"))
+		var sp_r: float = float(sp_fb["R"])
+		if sp_use != "farm" and sp_r >= 14.0:
+			var pref_bonus: float = 6.0 if sp_use == "waypost" else (3.0 if sp_use == "mixed" else 0.0)
+			sat_cands.append({"plat": sp_fb, "score": sp_r + pref_bonus})
+	sat_cands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) > float(b["score"]))
+
+	var used_roosts: Dictionary = {}
+	var chosen_sat_xz: Array[Vector2] = []
+	for sc_d: Dictionary in sat_cands:
+		if flyer_camp_berths.size() >= 10:
+			break
+		var sp_c: Dictionary = sc_d["plat"]
+		var sp_xz := Vector2(float(sp_c["x"]), float(sp_c["z"]))
+		var too_close: bool = false
+		for ex_xz: Vector2 in chosen_sat_xz:
+			if sp_xz.distance_to(ex_xz) < 75.0 and flyer_camp_berths.size() < 7:
+				too_close = true
+				break
+		if too_close:
+			continue
+		chosen_sat_xz.append(sp_xz)
+		# Reserve accessory platform deck as an open flyer-camp waypost (no garden crop boxes overlapping tents!)
+		sp_c["use"] = "waypost"
+
+		# Pick angle on accessory platform deck with maximum clearance from bridgeheads & huts
+		var best_ang: float = 0.0
+		var best_clr: float = -1.0
+		for ai_fb: int in range(36):
+			var ta_fb: float = float(ai_fb) / 36.0 * TAU
+			var min_da: float = TAU
+			for hv_fb: Variant in sp_c["heads"]:
+				min_da = minf(min_da, ang_dist(float((hv_fb as Dictionary)["ang"]), ta_fb))
+			for sub_fb: Variant in sp_c["subs"]:
+				min_da = minf(min_da, ang_dist(float((sub_fb as Dictionary)["ang"]), ta_fb))
+			if min_da > best_clr:
+				best_clr = min_da
+				best_ang = ta_fb
+
+		var pr_c: float = float(sp_c["R"])
+		var r_camp: float = clampf(pr_c * 0.50, float(sp_c["rt"]) + 2.8, maxf(float(sp_c["rt"]) + 3.2, pr_c - 4.4))
+		var camp_xz: Vector2 = plat_xz(sp_c, r_camp, best_ang)
+		var camp_p := Vector3(camp_xz.x, float(sp_c["y"]), camp_xz.y)
+		var camp_yaw: float = atan2(float(sp_c["x"]) - camp_xz.x, float(sp_c["z"]) - camp_xz.y)
+
+		# Pair with nearest unused main-platform Hangar / Roost Bay (`roosts`)
+		var best_ri: int = 0
+		var best_rd: float = 1e12
+		for ri_fb: int in range(roosts.size()):
+			if used_roosts.has(ri_fb):
+				continue
+			var rst_c: Dictionary = roosts[ri_fb]
+			var rp_c := Vector3(float(rst_c["x"]), float(rst_c["y"]), float(rst_c["z"]))
+			var d_rst: float = camp_p.distance_to(rp_c)
+			if d_rst < best_rd:
+				best_rd = d_rst
+				best_ri = ri_fb
+		used_roosts[best_ri] = true
+		var rst_pick: Dictionary = roosts[best_ri] if not roosts.is_empty() else {"x": camp_p.x + 18.0, "y": camp_p.y, "z": camp_p.z, "ox": 1.0, "oz": 0.0, "lip_l": 3.5, "plat_id": int(sp_c["id"])}
+		var out_h := Vector3(float(rst_pick["ox"]), 0.0, float(rst_pick["oz"])).normalized()
+		var bay_p := Vector3(float(rst_pick["x"]), float(rst_pick["y"]) + 0.06, float(rst_pick["z"]))
+		var lip_p: Vector3 = bay_p + out_h * (float(rst_pick.get("lip_l", 3.4)) - 0.35)
+
+		flyer_camp_berths.append({
+			"idx": flyer_camp_berths.size(),
+			"sat_plat_id": int(sp_c["id"]),
+			"sat_plat_name": str(sp_c["name"]),
+			"sat_radius": pr_c,
+			"pos": camp_p,
+			"yaw": camp_yaw,
+			"hangar_roost_id": best_ri,
+			"hangar_plat_id": int(rst_pick.get("plat_id", int(sp_c["id"]))),
+			"hangar_bay_pos": bay_p,
+			"hangar_lip_pos": lip_p,
+			"hangar_out_v": out_h,
+		})
 	var s_iz_q: float = _arc_at_x(-875.0)
 	var wl_iz_q: float = river_level(s_iz_q)
 	var rl_iz_q: Dictionary = river_at(s_iz_q)

@@ -2,14 +2,14 @@
  "format": "krator-town-ground",
  "version": 1,
  "town": "quarry",
- "name": "Qorī",
+ "name": "Dānsing-Rāk",
  "site": "sxanlkquarry01",
  "pin_px": [
   832,
   1505.94
  ],
  "page": "settlements/xanadu-lake",
- "note": "Qorī's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('quarry', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
+ "note": "Dānsing-Rāk's ground (settlements/xanadu-lake, its spec and fit): the page's xlH('quarry', x, z) turned by the shore's bearing, the lake at its level, its stream over the lake at its own height",
  "frame": {
   "units": "m",
   "x": "east",

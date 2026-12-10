@@ -7,7 +7,7 @@
 // cut", and, relayed later that day: "Qiblai will be electrified along all major avenues and in buildings except in poor
 // areas": the Prismarchy's generator burns its cut (a tenth; the Sultan's licence a fifth) and lights the town (90v), and the
 // council keeps a tithe house on the field's road.
-// Beside the concession stands Yuni's mission (the Order's chapter house, its school, bell tower and bathhouse behind a
+// Beside the concession stands Yuni's mission (its school, bell tower and bathhouse behind a
 // gatehouse). The site here is plain data (the records, the road, the pads); 90v-qc-oilfield.js draws it with the Yuni
 // engine's kit (gen/69y-ykit-bundle.js: the Yuni kit's civic buildings, the Locus kit's petroleum, power and dwellings).
 // The town's flora and its ground's zone mask keep off it (QC_OIL.mask: 89zq; QC_OIL.paint: 90q).
@@ -29,9 +29,10 @@ const QC_OIL=(function(){const B=QC_B,O=[960,B.z1+640],at=(dx,dz)=>[O[0]+dx,O[1]
  // the workers' village (about 300 people): stilt houses in three rows, the tent pavilions of the newest hands
  for(let r=0;r<3;r++)for(let c=0;c<8;c++){const id='house'+r+'.'+c,dx=-150+c*22+J(id,'x',3),dz=118+r*30+J(id,'z',3);
   if(r===2&&c>=4)add('tent_pavilion',dx,dz,N,{culture:'geomancer',site:'village'});else add((r+c)%3===0?'stilt_mid':'stilt_poor',dx,dz,N,{culture:'geomancer',site:'village',wealth:(r+c)%3===0?.5:.25});}
- // Yuni's mission: its chapter house behind a gatehouse on the road, the school, the bell tower, the bathhouse (its infirmary)
+ // Yuni's mission: behind a gatehouse on the road, the school, the bell tower, the bathhouse (its infirmary). No chapter house of
+ // the Order: Qiblai's only chapterhouse is the Geomancers', in their yard (the owner, 2026-12-07: "Qiblai doesn't have an order
+ // chapterhouse, only a geomancer one")
  add('park_gatehouse',-190,-178,N,{culture:'yuni',site:'mission',name:'The mission\'s gatehouse'});
- add('civic_chapter_house',-190,-232,N,{culture:'yuni',site:'mission',wealth:.6,name:'The mission (the Order\'s chapter house)'});
  add('civic_school',-246,-214,N/2,{culture:'yuni',site:'mission',name:'The mission school'});
  add('civic_bell_tower',-150,-246,0,{culture:'yuni',site:'mission',name:'The mission\'s bell tower'});
  add('civic_bathhouse',-136,-206,-N/2,{culture:'yuni',site:'mission',name:'The mission bathhouse (its infirmary)'});

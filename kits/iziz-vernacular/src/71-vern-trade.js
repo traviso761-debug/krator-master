@@ -39,7 +39,7 @@ function buildVernShops(G,o){reseed(7401+(o.v|0));const U=4.6,N=3,W=U*N,D=7.4,H=
   vnWin(x,Y0+1.4,-D/2+.05,Math.PI,1.1,1.1,'shut','vWood',wood);}
  for(const s of[-1,1])vnWin(s*W/2,Y0+1.4,0,s*Math.PI/2,1.1,1.1,'open','vWood',wood,true);
  vnBarrel(W/2+.9,0,D/2-1.2,.4,1.0,wood);vnSacks(-W/2-1.0,0,D/2-1.5,4);vnBannerPole(-W/2-.6,0,D/2+1.8,0,5.5);vnBannerPole(W/2+.6,0,D/2+1.8,0,5.5);
- vnFolk(0,D/2+3.2,5,3.5);}
+ }
 
 // ---------------------------------------------------------------- tavern: the deco long hall in timber, cross-gabled porch, inn rooms above
 function buildVernTavern(G,o){reseed(7411+(o.v|0));const W=16,D=10,H=4.0,H2=2.6,Y0=.35;const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.sand)),sh=vC(vPick([0x8a6a4a,0x6a4e38,0x9a7a56]));
@@ -67,7 +67,7 @@ function buildVernTavern(G,o){reseed(7411+(o.v|0));const W=16,D=10,H=4.0,H2=2.6,
  vnSign(3.8,Y0+3.4,D/2,0,vC(0xc9442a));vnBannerPole(-W/2-.8,0,D/2+1.0,0,6.5,vC(0xe07a2a));vnBannerPole(W/2+.8,0,D/2+1.0,0,6.5,vC(0x9c2d2d));
  for(let k=0;k<4;k++)vnBarrel(W/2+.9+(k%2)*.95,k<2?0:.95,-D/2+1.5+(k%2)*.9*(k<2?1:0)+ (k>=2?.45:0),.42,.95,wood);
  vnSacks(W/2+1.2,0,1.5,3);vnDryingRack(-W/2-1.8,0,-1,Math.PI/2,3.6);
- vnPaving(0,.02,D/2+5.2,10,2.6,0,vC(vPick(VPAL.stoneDark)),12);vnFolk(0,D/2+5.6,5,3);}
+ vnPaving(0,.02,D/2+5.2,10,2.6,0,vC(vPick(VPAL.stoneDark)),12);}
 
 // ---------------------------------------------------------------- workshops
 // A — carpenter: open-fronted shed, benches, timber stacks, sawpit
@@ -86,7 +86,7 @@ function buildVernWorkshopA(G,o){reseed(7421+(o.v|0));const W=9,D=7,H=3.4;const 
  const SZ=HX?.95:D/2-3.2;for(const x of[-1,1])for(const s of[-1,1])kput('vWood',[x*.9+s*.35,.55,SZ],vQ(0,0,s*.35),[.08,1.1,.08],wood);kput('vWood',[0,1.05,SZ],null,[2.6,.14,.14],wood);   // sawhorses + beam
  for(let k=0;k<5;k++)vPst('vPostB',-W/2-1.2+rr(-.3,.3),0,-2+k*.9,rr(.18,.3),rr(1.5,3.2),vC(vPick(VPAL.woodPoor)),qEuler(Math.PI/2*.98,rng()*.3,0));   // logs lying outside
  vB('vDarkB',0,-.02,D/2+2.4,3.0,.06,1.2,0);for(const s of[-1,1])vB('vWood',s*1.6,0,D/2+2.4,.12,.3,1.3,0,wood);                                   // sawpit
- vnCrate(W/2+.8,0,1.2,.9,.4,wood);vnBarrel(W/2+1,0,-.6,.4,1,wood);vnFolk(-1,D/2+4.2,2,1.2);}
+ vnCrate(W/2+.8,0,1.2,.9,.4,wood);vnBarrel(W/2+1,0,-.6,.4,1,wood);}
 // B — potter: plaster workshop with a domed clay kiln, drying racks of pots, chimney
 function buildVernWorkshopB(G,o){reseed(7431+(o.v|0));const W=8,D=7,H=3.2,Y0=.3;const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.adobe));
  vnReg('Potter\'s workshop and kiln',0,0,8.5,Y0+H+3);
@@ -102,7 +102,7 @@ function buildVernWorkshopB(G,o){reseed(7431+(o.v|0));const W=8,D=7,H=3.2,Y0=.3;
   for(let k=0;k<2;k++){vB('vWood',kx-.2,1.6+k*.8,kz+2.6,3.0,.08,.5,0,wood);for(let j=0;j<6;j++)vPst('vClayPot',kx-1.5+j*.55,1.68+k*.8,kz+2.6,.15,.35,vC(vPick([0xb08a6a,0x9a5a38])));}
   for(const s of[-1,1])vPst('vPost',kx-.2+s*1.5,0,kz+2.6,.06,2.6,wood);}
  vnBarrel(-W/2-.8,0,D/2-1.4,.42,1.0,wood);vB('vClayB',-W/2-1.0,0,-1.6,1.4,.6,1.4,.3,vC(0x8a5a3a));   // clay heap
- vnFolk(0,D/2+3.4,2,1.2);}
+ }
 
 // ---------------------------------------------------------------- scrap smithy: forge under a salvaged roof on pipe posts, scrap heaps, a hoist frame
 function buildVernSmithy(G,o){reseed(7441+(o.v|0));const W=11,D=8,H=3.8;const wood=vC(vPick(VPAL.woodPoor)),iron=vC(0x2e2a26);
@@ -130,7 +130,7 @@ function buildVernSmithy(G,o){reseed(7441+(o.v|0));const W=11,D=8,H=3.8;const wo
  // hoist: an A-frame of pipe with a rope and hook over the yard
  {const hx=3.4,hz=D/2+2.4;for(const s of[-1,1])vPst('vPipeR',hx+s*1.4,0,hz,.12,5.2,null,qEuler(0,0,-s*.27));vB('vIron',hx,5.05,hz,1.0,.2,.2,0,iron);
   vPst('vRope',hx,2.4,hz,.03,2.7,vC(0xa89878));vB('vIron',hx,2.1,hz,.25,.3,.08,0,iron);}
- vnFolk(0,D/2+3.4,2,1.4);}
+ }
 
 // ---------------------------------------------------------------- market canopy: a great two-tier rain roof over rows of stalls
 function buildVernMarket(G,o){reseed(7451+(o.v|0));const W=24,D=17,H=5.2;const wood=vC(vPick(VPAL.woodMid)),th=vC(vPick(VPAL.thatch));
@@ -153,7 +153,7 @@ function buildVernMarket(G,o){reseed(7451+(o.v|0));const W=24,D=17,H=5.2;const w
  for(let i=0;i<5;i++){const x=-W/2+2.6+i*(W-5.2)/4;vnStall(x,-D/2+3.4,0);vnStall(x,D/2-3.4,Math.PI);}
  for(let i=0;i<3;i++){const x=-W/2+4+i*(W-8)/2;vnStall(x,-1.6,Math.PI);vnStall(x,1.6,0);}
  vnWaterButt(-W/2-1.2,0,-D/2-1,.5,1.1);vnCrate(W/2+1.2,0,D/2-2,.9,.3,wood);vnSacks(W/2+1.4,0,-D/2+2,5);
- vnFolk(0,0,10,7);vnFolk(0,D/2+3,4,3);}
+ }
 
 // ---------------------------------------------------------------- warehouse: long timber shed clad in board and sheet, gable-end doors, loading dock and hoist
 function buildVernWarehouse(G,o){reseed(7461+(o.v|0));const W=22,D=12,H=5.2,Y0=.9;const wood=vC(vPick(VPAL.woodMid));
@@ -177,7 +177,7 @@ function buildVernWarehouse(G,o){reseed(7461+(o.v|0));const W=22,D=12,H=5.2,Y0=.
  for(const x of[-8,-4,4,8])vnWin(x,Y0+3.6,D/2-.05,0,1.1,.9,'shut','vWood',wood);for(const x of[-8,-4,0,4,8])vnWin(x,Y0+3.6,-D/2+.05,Math.PI,1.1,.9,'shut','vWood',wood);
  {const ox=-W/2-2.6;vnBody('vWood',ox,0,D/2-2.5,4.6,3.0,4.8,0,wood.clone().multiplyScalar(.9),{t:.15});vnShedRoof(ox,3.0,D/2-2.5,4.8,4.6,1.0,-Math.PI/2,'vCorr',null,.6,.12);
   vnDoor(ox,0,D/2-.1,0,1.0,2.1,'vWood',wood,vC(0x6a4a30));vnWin(ox-2.3,1.3,D/2-2.5,-Math.PI/2,1.0,1.0,'open','vWood',wood,true);vnChimney(ox-1.6,3.6,D/2-4.2,1.4,.12,true);}
- vnFolk(2,D/2+5.6,4,2.5);}
+ }
 
 VERN.def({key:'vern_shops',name:'Shop row',family:'trade',tags:{type:['market/shop'],wealth:'middle',lit:false},w:18,d:12,h:10,build:buildVernShops});
 VERN.def({key:'vern_tavern',name:'Tavern',family:'trade',tags:{type:['tavern/inn'],wealth:'middle',lit:false},w:22,d:20,h:15,build:buildVernTavern});

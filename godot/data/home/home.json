@@ -108,7 +108,8 @@
             {
               "id": "native:gihon",
               "near": [
-                "native:xanadu-march-post"
+                "native:xanadu-march-post",
+                "native:koldlod"
               ]
             }
           ]
@@ -181,7 +182,16 @@
               "id": "native:deep-ward"
             },
             {
-              "id": "native:mavs-refuge"
+              "id": "native:mavs-refuge",
+              "near": [
+                "native:girder"
+              ]
+            },
+            {
+              "id": "native:pinnacle-rock",
+              "near": [
+                "stream:world-pinnacle"
+              ]
             },
             {
               "id": "place:sq80bzd7ep-monastery",
@@ -249,6 +259,12 @@
             "vehicle:plants",
             "vehicle:resources"
           ]
+        },
+        {
+          "title": "Modular building showcases",
+          "kind": "link",
+          "section": "modular",
+          "fold": true
         },
         {
           "title": "Settlement & building kits",

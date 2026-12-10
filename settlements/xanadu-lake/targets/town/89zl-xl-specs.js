@@ -15,7 +15,7 @@
 //   works      [{key, n, at}]: the trade's pieces
 //   craft      {dugouts, launches, barges}
 //   wealth     [poor, mid, rich] shares of the houses; andean: the share in the Andean set (87b)
-//   ruins      null | {...} (Ōld-Thalaba's old quarter)
+//   ruins      null | {...} (Ansestral-Bhōis's old quarter)
 //   layout     the town's frame (page metres from the landing: x along the shore, d inland of the waterline): the shore road and
 //              the contour rows (d), the terrace stairs (x), the market square, the benches ([d0, d1] and their half-length),
 //              the stream ({x, drift, to}: its line x + drift * d, up to d = to), the core (the town's own ground: |x| < x,
@@ -91,7 +91,7 @@ XL.SPECS={
   notes:'Colour on the shore: five dye works along the water with their vats and cloth on lines down to the beach, the fishers\' racks and sheds beyond them, the market and the temple a row up the slope, the dye plants on the two benches.'},
  /* step L2, Phēr's north-west round (its sites added to openworld/SITES.json, the region re-cut): */
  /* the cacao town on the bend (cocoa/PLAN.md): the fermentaries by the landing, the drying floors up the slope, the cacao
-    groves under their shade trees on the benches (the kit's orchard plots); Qōqō takes the bend's west side (open point 1) */
+    groves under their shade trees on the benches (the kit's orchard plots); Milk-Pāradāis takes the bend's west side (open point 1) */
  cocoa:{key:'cocoa',bearing:180,shore:'sand',wall:{rise:548,benches:2},
   world:{region:'xanadu-north-shore',site:'sxanlkcocoa01',R:1400,band:600},
   quarters:[{id:'landing',role:'harbour',share:.10,at:'shore'},{id:'ferment',role:'industry',share:.15,at:'shore'},
@@ -109,7 +109,7 @@ XL.SPECS={
    fields:{rows:9,orchard:true,crop:'cacao',colour:'green',plot:0}},
   notes:'The cacao town on the bend: the fermentaries and the fishers\' racks along the beach, the drying floors a row up, the market and the temple above them, the cacao groves under their shade trees on the two benches.'},
  /* the net-makers' town on its point (net/PLAN.md): the net lofts and their frames along the beach, the racks on the point */
- /* bearing 180, was 225: moved along the shore to the strand between Malbari and Phēr (2026-11-24, the owner: "Move along the
+ /* bearing 180, was 225: moved along the shore to the strand between Phlōting-Hēr and Phēr (2026-11-24, the owner: "Move along the
     shore"), the water due south there (fitted 170.5) */
  net:{key:'net',bearing:180,shore:'shingle',wall:{rise:532,benches:2},
   world:{region:'xanadu-north-shore',site:'sxanlknet01',R:1400,band:600,smooth:35},   /* its point between two bays: a tight line */
@@ -297,9 +297,9 @@ XL.SPECS={
    benches:[[780,890],[970,1080]],benchHalf:1000,stream:null,
    core:{x:1020,d:1200,lake:180,fade:300},
    fields:{rows:9}},
-  notes:'The largest of the twenty with Phish-Mārkit, built wide: a long grain quay with the barges\' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers\' houses and the threshing floors on the benches, the windmills on the rim.'},
+  notes:'The largest of the twenty with Mingal-Mējar, built wide: a long grain quay with the barges\' slips, the granaries up behind it, the market and the temple, the old town up the first slope, the farmers\' houses and the threshing floors on the benches, the windmills on the rim.'},
  /* step L4, Erehwon's west round (BUILD-PLAN A5), on openworld/xanadu-lake-shore: west from Erehwon under the south-west
-    wall, round to the lake's north-west corner. Siṭāq's stack and the quarry's cut face are left for later (their plans:
+    wall, round to the lake's north-west corner. Chāph-Phlēl's stack and the quarry's cut face are left for later (their plans:
     a landform record from the scale-model queue, a core/terrain carve) */
  /* the Sultan's gardens' town (garden/PLAN.md): walled orchards up the benches (the kit's orchard plots, fruit), the rill
     gardens of the merchants' summer houses on the slope, the fruit market and stores by the landing */
@@ -355,7 +355,7 @@ XL.SPECS={
    benches:[[440,580],[650,790]],benchHalf:440,stream:null,
    core:{x:540,d:820,lake:180,fade:200},
    fields:{rows:9,orchard:true,crop:'pomegranate',colour:'green',plot:2}},
-  notes:'Gārdan\'s working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing.'},
+  notes:'Gārdans-Brāit\'s working cousin: open orchards on broad benches where the wall eases, the hives along their edges, the fermentary and the packing sheds by the landing.'},
  /* the reed and lotus town (lotus/PLAN.md): the town on its knoll, the mat sheds and reed racks along the shallows' edge; the
     reed beds and the walled lotus ponds in the shallows wait for core/mask's beds and the fishponds' water seat */
  lotus:{key:'lotus',bearing:45,shore:'marsh',wall:{rise:336,benches:2},

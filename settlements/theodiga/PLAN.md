@@ -286,7 +286,7 @@ spring, sealed deep inside). Theodiga's end:
     qud"). The open-world line was merged first (LORE is a shared file). `src/49m-th-money.js` runs core's money (M0
     and M1) for one town, as the isle demo does.
     - **The currency.** The qud is the Sultanate's coin, with the Izani Talent beside it. Proposed, then agreed by
-      the owner (2026-11-16; LORE 6.13): a thin struck gold coin of about a gram, twenty to the Talent (0.05), a day's wage about 54
+      the owner (2026-11-16; LORE 6.13): a struck gold coin of 4 g (the owner, 2026-12-07; first proposed at about a gram), twenty to the Talent (0.05), a day's wage about 54
       quds. The treasury opens with 120 quds a person.
     - **The accounts.** The town's treasury owns every workplace. Every household opens with an endowment by its home:
       the square's and the bazaar's merchants are middle class, the Devisers' lodge rich, the rest poor.
@@ -351,3 +351,21 @@ spring, sealed deep inside). Theodiga's end:
       `test-th-econ.js` adds "the Dome's fall lasts about a year at the yards' take", whose negative is the old
       60,000 lots.
 16. **Later**: the Qiblai buildings' rooms (as Strongbow's), core/simulation's roles, the open world.
+
+## Porting the dam and its interiors to the open world's site (the Theodiga session's notes, sweep 2026-12-08)
+
+- **One plan.** `theodiga_blueprint.py`, "THE DAM'S ONE PLAN", holds every height and extent; the sheets, `TH_ARC_PROGRAM`
+  (`--export`) and buildDam's skips (`TH_ARC_SHELL.unit(id)`, `PU(id)` in 77-dam.js) read it. Pitch = slab + clear, the slab under
+  each storey. `43-th-arc-program.js` is generated: scale the plan and regenerate, never hand-edit it.
+- **Scale.** The open world holds the dam at half scale (about 200 m), not the page's 400 m crest. Every plan number (crest 400,
+  A 416.5, B 416, fins 368.4 + 10x4, gallery 382 + 4x4.5, deck 420) is in the page's metres.
+- **Frame.** The page's: zc(x) = -140(1-(x/320)^2), th(y) = 50+110(1-y/400), Notch NX -221 (sill H-128). Map edit 52 (5.1e52,
+  `claude/map-edit-52-alph`, not on `main` yet) cuts the Ālph's floor to real -1,270 below the axis at px 912.54,1540.54: seat the
+  downstream face and the fins' feet on that floor; nothing is cut above the axis. Placing the half-scale dam there is unassigned:
+  it falls to whoever merges edit 52.
+- **Dependencies.** The interiors need kits/ancients-interiors (`AI` plates), TH_ARC (43), the 8zz0 shell, the 8zz1 host and
+  buildDam's skips. The town's door cut needs XAK protos, `isleFlatten`, KratorInteriors with the `xanadu-scrap` set, 46 and 8ay1b.
+- **Coupled numbers.** The Dome's deck, the Stair of Descent's block and the cultural domes constrain the crest's plan: keep
+  `STAIR_X`, CREST_A's top and `CREST_TOP_B` in step (`KNOWN_ISSUES.md`).
+- **Verify.** `verify.py --assert` checks ruins (floating), interiors-audit (recipes fit) and furnishing. Rerun the as-built probe
+  and expect its known artefacts (`KNOWN_ISSUES.md`: no stair links, "shell inside" on the arc gallery).

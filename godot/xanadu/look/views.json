@@ -1,0 +1,6 @@
+[{"eye":[3000,-352,0],"at":[2960,-352,90],"out":"@OUT@/meadow-eye.png","hour":10.5,"hide_ui":true},
+ {"eye":[3040,-330,-60],"at":[2980,-350,80],"out":"@OUT@/meadow-high.png","hour":10.5,"hide_ui":true},
+ {"eye":[0,-250,2500],"at":[-1000,1200,-21000],"out":"@OUT@/north-rim.png","hour":10.5,"hide_ui":true},
+ {"eye":[2990,-353,20],"at":[2975,-354,45],"out":"@OUT@/trunk-close.png","hour":10.5,"hide_ui":true},
+ {"eye":[3000,-352,0],"at":[2960,-352,90],"out":"@OUT@/meadow-eve.png","hour":17.6,"hide_ui":true},
+ {"eye":[3010,-345,-20],"at":[2985,-338,60],"out":"@OUT@/crown-under.png","hour":10.5,"hide_ui":true}]

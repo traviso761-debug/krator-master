@@ -13,5 +13,5 @@ function buildXaStall(G,o){reseed(32951+(o.v|0));const V=xV(o)%4,W=3.6,D=2.4,clo
   else if(V===1)vBall('xPaint',x,.98,.3,.17,c);
   else if(V===2)kput('vBarrel',[x,.88,.3],null,[.2,.36,.2],c);
   else vB('xPaint',x,.88,.3,.4,.1,.6,0,c);}
- vnSacks(-W/2+.4,0,-D/2+.3,2);xnFolk(0,0,-.6,1,.3);}
+ vnSacks(-W/2+.4,0,-D/2+.3,2);xnSkipRng((1)*4);}
 XA.def({key:'xa_stall',name:'Market stall',family:'Trade',tags:{type:['market/shop'],wealth:'poor',lit:false},w:5,d:4,h:3,fw:3.6,fd:2.4,nv:4,build:buildXaStall});

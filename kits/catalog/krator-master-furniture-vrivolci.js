@@ -1,417 +1,409 @@
 /* ======================================================================
-   Vrivolci furniture: the Free Giants and emancipated human freedmen of Greenstep — Tallwalls, Rilleforge,
-   Tallhouse and Cloudstep. Dual bio-scale constitutional commonwealth: 2.0x Giants (~3.56 m tall, both
-   four-armed and two-armed) living as equal citizens beside 1.0x human ex-slaves who broke Dalab's chains.
-   Sacred taboos: ZERO Dalab "The God" or Solar-Eye priest emblems ("Dagod no si wi; spirla si wi"), ZERO
-   English text. Every shackle struck off at Rilleforge lava-tube smithy is kept as a sundered-link trophy or
-   reforged into cliff-chains, four-arm hooked billhooks and anti-walker grapnels; spirals and Ogham-stave
-   tallies are adopted from the highland Talovolci and turn strictly sunwise / right-handed (+1, outward
-   clockwise as seen from in front or from above). Regional materials: dressed polygonal rille basalt,
-   seasoned cork-oak, reforged fetter iron, West-Crater saltpeter crystals, tin hoops, bioluminescent
-   Clodosriba lava-tube glow-mushrooms, and Cloudstep lotus-silk dyed in madder-crimson and weld-gold.
+   Free Giants / Vrivolci furniture: Tallwalls (Talodunon / Da-Talwal) on the
+   five flood-basalt mare terraces of Greenstep (biomes/greenstep/PLAN.md;
+   lore/tongues-of-krator.html "Wi Vrivolci, no Labgedoi!").
+   Three-and-a-half-metre four-armed and two-armed escaped Dalabi & Shumari Giants
+   sharing sanctuary halls with human Vothic (Nazarite, Wingman, Chichani) and
+   Dalabi freedmen. Architectural and material synthesis:
+     - Underlying Dalab cyclopean basalt/earth & Shumari battered ishigaki +
+       horizontal ablaq (dark flood-basalt, pale highland travertine, ironstone);
+     - Eagerly adopted Gaulish / Talovolci timber, wicker, bronze torcs, checked
+       weld-yellow / woad-blue / madder-red breacan wool, and clockwise right-handed
+       spirals (+1) carved over chiselled-out Dalab Eyes and Voth Sun-Diamonds;
+     - Dual-scale furniture (3.5 m Giant benches/beds/anvils paired with stepped
+       human-freedman seats and steps) and 100% warm hearth, rille-forge & oil-lamp
+       firelight (explicitly rejecting Dalab's cold teal God-light).
    ====================================================================== */
 /* PALETTE */
-FURN_CULTURE('vrivolci', { name: 'Vrivolci (Free Giants)', pack: null,
-  influences: 'Emancipated Free-Giant & freedman dual-scale commonwealth; adopted Gaulish/Talovolci sunwise spirals; Rilleforge struck-shackle ironwork',
-  materials: 'polygonal rille basalt, cork-oak, reforged shackle iron, tin, bronze, lotus-silk in madder and weld, fleece, saltpeter crystal, Clodosriba glow-mushroom',
+FURN_CULTURE('vrivolci', { name: 'Free Giants (Vrivolci)', pack: null,
+  influences: 'Gaulish / Talovolci spiral timberwork and checked breacan wool over Dalab cyclopean basalt and Shumari battered ablaq; dual-scale Giant + human runaway sanctuary',
+  materials: 'dark flood-basalt, pale travertine ablaq, red ironstone, tier-cedar, spiral-fern thatch, checked weld/woad/madder wool, cast bronze torcs, forged rille-steel, millipede chitin, warm firelight',
   palette: {
-    corkOak: 0x7c5a3c, corkDark: 0x4e3724, corkPale: 0xa88660, wicker: 0x9e8052,
-    basalt: 0x46484e, basaltDark: 0x2e3036, basaltPale: 0x686a72, slate: 0x585c64,
-    ironFetter: 0x3a3e44, ironBright: 0x6e7680, tinHoop: 0xaeb6be, bronze: 0xb28238,
-    madder: 0xa42c24, madderDeep: 0x6e1c18, weld: 0xdcb83a, lotusSilk: 0xe6dcc8, fleece: 0xded4be,
-    hide: 0x8c6848, nitreWhite: 0xeef2f4, nitreBrine: 0xc2d4d8, saltRock: 0xdad0c4,
-    glowCap: 0x7ef0d0, glowStem: 0xb8ccb8, ember: 0xd96e26, flame: 0xff9e3c,
-    boarRoast: 0x7e3226, breadLoaf: 0xc2904e, aleCap: 0x684862, mistTea: 0x7ea660
+    basalt: 0x32353c, basaltDark: 0x202228, basaltLight: 0x4a4e57,
+    travertine: 0xd8cdb8, travertinePale: 0xe6decb, ironstone: 0x7e2d28,
+    cedar: 0x6e472b, cedarDark: 0x462d1b, cedarPale: 0x9c7650,
+    wicker: 0xa28454, wickerDark: 0x725938, thatch: 0x9c8b62,
+    weld: 0xd8b634, woad: 0x314e86, madder: 0xa63628, woolCream: 0xe0d6c0, woolBrown: 0x624d3a,
+    hide: 0x9a7450, fleece: 0xdfd5bf, chitin: 0x3c2b24,
+    bronze: 0xb6842c, bronzeDark: 0x78561c, gold: 0xdca834,
+    iron: 0x3c3f44, steel: 0x7c8690,
+    clay: 0x9c5c3c, earth: 0x7c6850, ash: 0x86837c,
+    bread: 0xc89654, meat: 0x8a382e, mead: 0xc8982e, linen: 0xe8e0cf,
+    flame: 0xffa63c, ember: 0xd96824
   } });
+if (typeof PAL === 'object' && PAL) PAL.vrivolci = FPAL.vrivolci;
 /* END PALETTE */
 
 const VRIVOLCI_FX = {
-  /* strictly sunwise / right-handed (+1) spiral: outward clockwise viewed from +Z (axis 'z') or +Y (axis 'y') */
+  /* Outward clockwise right-handed spirla (+1): "Dagod no si wi; spirla si wi" */
   spiral: function (F, a, b, c, R, turns, r, col, fam, axis) {
     const n = Math.max(12, Math.round(turns * 18)), pts = [];
     for (let i = 0; i <= n; i++) {
-      const t = i / n, rad = R * (0.12 + 0.88 * t), an = t * turns * F.TAU;
+      const t = i / n, rad = R * (0.10 + 0.90 * t), an = t * turns * F.TAU;
       pts.push(axis === 'y'
         ? [a + Math.cos(an) * rad, b, c + Math.sin(an) * rad]
         : [a + Math.cos(-an) * rad, b + Math.sin(-an) * rad, c]);
     }
     F.tube(pts, r, col, fam, { seg: 6 });
   },
-  /* a sundered iron shackle half-ring struck open at the gap: sgn = -1 (left jaw) or +1 (right jaw) */
-  struckHalf: function (F, cx, cy, cz, R, r, sgn, col, fam) {
-    const pts = [], n = 12;
-    const a0 = sgn < 0 ? Math.PI * 0.36 : -Math.PI * 0.64;
-    const a1 = sgn < 0 ? Math.PI * 1.64 : Math.PI * 0.64;
-    for (let i = 0; i <= n; i++) {
-      const a = a0 + (a1 - a0) * (i / n);
-      pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, cz]);
+  /* Shumari/Dalab horizontal ablaq courses (flood-basalt, cream travertine, crimson ironstone) */
+  ablaq: function (F, x, y, z, w, h, d, n) {
+    const cnt = n == null ? 4 : n, ch = h / cnt;
+    for (let i = 0; i < cnt; i++) {
+      const k = i % 2 === 0 ? 'basalt' : (i === cnt - 1 && cnt > 3 ? 'ironstone' : 'travertine');
+      const ins = i % 2 === 0 ? 0 : 0.008;
+      F.box(x, y + i * ch, z, w - ins, ch, d - ins, 0, F.col(k), 'stone');
     }
-    F.tube(pts, r, col, fam, { seg: 7 });
   },
-  /* Ogham-stave arris ticks (1 to 5 cross-strokes, 0% English, 0% Dalab Solar-Eye) */
-  ogham: function (F, x, y0, z, count, w, col, fam) {
-    for (let k = 0; k < count; k++) {
-      F.box(x, y0 + k * 0.036, z, w, 0.012, 0.014, 0, col, fam);
+  /* Open-ended Freedman's Torc ring on plane 'y' or 'z' */
+  torc: function (F, cx, cy, cz, R, r, col, fam, axis) {
+    const pts = [];
+    for (let i = 0; i <= 18; i++) {
+      const a = Math.PI * 0.66 + (i / 18) * (F.TAU - Math.PI * 0.32);
+      pts.push(axis === 'y'
+        ? [cx + Math.cos(a) * R, cy, cz + Math.sin(a) * R]
+        : [cx + Math.cos(a) * R, cy + Math.sin(a) * R, cz]);
     }
+    F.tube(pts, r, col, fam, { seg: 6 });
+    for (const sx of [-1, 1]) {
+      const a = sx < 0 ? Math.PI * 0.66 : (Math.PI * 0.66 + F.TAU - Math.PI * 0.32);
+      if (axis === 'y') F.ball(cx + Math.cos(a) * R, cy, cz + Math.sin(a) * R, r * 1.65, col, fam);
+      else F.ball(cx + Math.cos(a) * R, cy + Math.sin(a) * R, cz, r * 1.65, col, fam);
+    }
+  },
+  /* Checked Gaulish breacan plaid canvas painter */
+  check: function (g, W, H, ground, a, b, n) {
+    g.fillStyle = ground; g.fillRect(0, 0, W, H);
+    g.globalAlpha = 0.84; g.fillStyle = a;
+    for (let i = 0; i < n; i++) g.fillRect(0, (i + 0.24) * H / n, W, H / n * 0.30);
+    g.fillStyle = b;
+    for (let i = 0; i < n; i++) g.fillRect((i + 0.58) * W / n, 0, W / n * 0.20, H);
+    g.globalAlpha = 1;
   }
 };
 
-/* 1. vrv_stepmoot_equal_voice_bench — paired 2.0x Giant low seat + stepped 1.0x human seat at equal eye-height */
+/* ================================================================
+   POOR: Newly arrived runaways, terrace herders & charcoal-burners
+   ================================================================ */
+
 FURN({
-  key: 'vrv_stepmoot_equal_voice_bench', name: 'Stepmoot dual-scale equal-voice bench', culture: 'vrivolci', tier: 'court',
-  type: 'bench', setting: 'both', rooms: ['hall', 'court', 'audience', 'committee', 'living', 'cottage'], anchor: 'floor',
-  clearance: { front: 1.2 }, materials: ['stone', 'timber', 'metal', 'bronze', 'cloth'], w: 2.8, d: 1.05, h: 1.92, variants: 1,
+  key: 'vrivolci_poor_giant_bed', name: 'Basalt-kerbed Giant fern-thatch and breacan bed', culture: 'vrivolci', tier: 'poor',
+  type: 'bed', setting: 'indoor',
+  rooms: ['bedroom', 'living', 'cottage', 'barracks', 'dormitory'], anchor: 'wall', clearance: { front: 0.9 },
+  materials: ['stone', 'timber', 'thatch', 'hide', 'cloth'], w: 1.85, d: 3.35, h: 0.92, variants: 1,
   build: function (F) {
-    /* Left bay (x = -0.68): 2.0x Giant seat at y = 0.80 m with dual upper/lower forearm rests */
-    for (const sx of [-1.24, -0.12]) {
-      F.box(sx, 0, -0.06, 0.22, 0.74, 0.82, 0, F.col('basalt'), 'stone');
-      F.box(sx, 0.82, -0.04, 0.16, 0.26, 0.78, 0, F.col('corkDark'), 'wood');
-      F.box(sx, 1.08, -0.02, 0.18, 0.05, 0.82, 0, F.col('corkOak'), 'wood');
-      F.box(sx, 1.34, -0.16, 0.16, 0.05, 0.54, 0, F.col('corkOak'), 'wood');
-    }
-    F.box(-0.68, 0.74, -0.06, 1.34, 0.08, 0.84, 0, F.col('corkOak'), 'wood');
-    F.pillow(-0.68, 0.85, -0.04, 1.06, 0.08, 0.72, 0, F.col('madder'), 'cloth');
-
-    /* Right bay (x = +0.74): 3-step basalt mounting stair + raised 1.0x freedman seat at y = 1.26 m (equal eye-height!) */
-    F.box(0.74, 0, 0.04, 1.26, 0.28, 0.92, 0, F.col('basaltDark'), 'stone');
-    F.box(0.74, 0.28, -0.08, 1.22, 0.28, 0.68, 0, F.col('basalt'), 'stone');
-    F.box(0.74, 0.56, -0.18, 1.18, 0.28, 0.48, 0, F.col('basaltPale'), 'stone');
-    for (const sx of [0.26, 1.22]) {
-      F.lathe(sx, 0.84, -0.22, [[0.08, 0], [0.06, 0.18], [0.075, 0.36], [0.08, 0.42]], 0, F.col('corkDark'), 'wood', { nu: 12 });
-      F.box(sx, 1.32, -0.22, 0.10, 0.24, 0.46, 0, F.col('corkDark'), 'wood');
-    }
-    F.box(0.74, 1.24, -0.22, 1.08, 0.07, 0.50, 0, F.col('corkOak'), 'wood');
-    F.pillow(0.74, 1.34, -0.22, 0.86, 0.06, 0.44, 0, F.col('weld'), 'cloth');
-
-    /* Shared constitutional back-frame & crest beam uniting Giant and Freedman at one level */
-    for (const sx of [-1.26, -0.02, 1.26]) F.box(sx, 0, -0.44, 0.14, 1.84, 0.14, 0, F.col('corkDark'), 'wood');
-    F.box(0, 1.78, -0.44, 2.74, 0.14, 0.16, 0, F.col('corkOak'), 'wood');
-    F.box(0, 1.12, -0.44, 2.56, 0.58, 0.06, 0, F.col('corkPale'), 'wood');
-    /* Sundered iron shackle crest in the centre flanked by adopted sunwise (+1) bronze spirals */
-    VRIVOLCI_FX.struckHalf(F, -0.08, 1.44, -0.395, 0.11, 0.016, -1, F.col('ironFetter'), 'metal');
-    VRIVOLCI_FX.struckHalf(F, 0.08, 1.44, -0.395, 0.11, 0.016, 1, F.col('ironFetter'), 'metal');
-    VRIVOLCI_FX.spiral(F, -0.68, 1.44, -0.398, 0.16, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');
-    VRIVOLCI_FX.spiral(F, 0.74, 1.50, -0.398, 0.14, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');
+    /* Battered basalt ishigaki kerb (Dalab/Shumari substrate) + cedar headboard with carved spiral */
+    F.box(0, 0, 0, 1.82, 0.34, 3.30, 0, F.col('basalt'), 'stone');
+    F.box(0, 0.34, -1.58, 1.84, 0.58, 0.12, 0, F.col('cedarDark'), 'wood');
+    VRIVOLCI_FX.spiral(F, 0, 0.64, -1.512, 0.18, 2.0, 0.011, F.col('cedarPale'), 'wood', 'z');
+    F.box(0, 0.34, 0.04, 1.66, 0.20, 3.12, 0, F.col('thatch'), 'thatch');
+    F.box(0, 0.54, 0.10, 1.68, 0.07, 2.95, 0, F.col('fleece'), 'fur');
+    F.box(0, 0.61, 0.45, 1.70, 0.05, 2.15, 0, F.pick(['madder', 'woad', 'weld']), 'cloth');
+    for (let i = 0; i < 5; i++) F.box(0, 0.662, -0.35 + i * 0.38, 1.70, 0.006, 0.09, 0, F.col(i % 2 ? 'weld' : 'woolCream'), 'cloth');
+    F.bolster(0, 0.68, -1.25, 1.32, 0.15, 0, F.col('woolCream'), 'cloth');
   }
 });
 
-/* 2. vrv_rilleforge_shackle_trophy_rack — wall-hung sundered fetter & Ogham oath trophy plaque */
 FURN({
-  key: 'vrv_rilleforge_shackle_trophy_rack', name: 'Rilleforge struck-shackle trophy rack', culture: 'vrivolci', tier: 'common',
-  type: 'art', setting: 'indoor', rooms: ['hall', 'living', 'barracks', 'armoury', 'smithy', 'cottage'], anchor: 'wall',
-  clearance: { front: 0.4 }, materials: ['timber', 'metal', 'bronze'], w: 1.7, d: 0.22, h: 1.12, variants: 1,
+  key: 'vrivolci_poor_freedman_bunk', name: 'Runaway freedman cedar-and-plaid twin bunk', culture: 'vrivolci', tier: 'poor',
+  type: 'bed', setting: 'indoor',
+  rooms: ['bedroom', 'barracks', 'dormitory', 'cottage', 'living'], anchor: 'wall', clearance: { front: 0.75 },
+  materials: ['timber', 'cloth', 'thatch'], w: 1.12, d: 2.08, h: 1.68, variants: 1,
   build: function (F) {
-    F.box(0, 0.06, -0.08, 1.66, 0.98, 0.05, 0, F.col('corkDark'), 'wood');
-    F.box(0, 0.14, -0.05, 1.52, 0.82, 0.03, 0, F.col('corkOak'), 'wood');
-    for (const sx of [-0.74, 0.74]) VRIVOLCI_FX.ogham(F, sx, 0.26, -0.025, 5, 0.08, F.col('bronze'), 'bronze');
-    /* Three sundered Dalabite slave-collars and leg-irons hung open on forged pegs */
-    for (const [cx, cy, rad] of [[-0.44, 0.56, 0.14], [0, 0.60, 0.17], [0.44, 0.56, 0.14]]) {
-      F.rod(cx, cy + rad + 0.02, -0.04, cx, cy + rad + 0.02, 0.07, 0.016, F.col('ironBright'), 'metal');
-      VRIVOLCI_FX.struckHalf(F, cx - 0.045, cy, 0.04, rad, 0.018, -1, F.col('ironFetter'), 'metal');
-      VRIVOLCI_FX.struckHalf(F, cx + 0.045, cy, 0.04, rad, 0.018, 1, F.col('ironFetter'), 'metal');
-      for (let k = 0; k < 3; k++) {
-        F.box(cx - 0.05, cy - rad - 0.05 - k * 0.06, 0.03, 0.032, 0.055, 0.014, k % 2 ? 1.2 : 0, F.col('ironFetter'), 'metal');
+    /* Human-scale (2.08 m) two-tier cedar bunk for escaped Vothic & Dalabi freedmen */
+    for (const sx of [-0.50, 0.50]) for (const sz of [-0.98, 0.98]) {
+      F.box(sx, 0, sz, 0.10, 1.68, 0.10, 0, F.col('cedarDark'), 'wood');
+    }
+    for (const y of [0.32, 1.14]) {
+      F.box(0, y, 0, 1.06, 0.08, 2.00, 0, F.col('cedar'), 'wood');
+      F.box(0, y + 0.08, 0, 0.96, 0.12, 1.90, 0, F.col('thatch'), 'thatch');
+      F.box(0, y + 0.20, 0.22, 0.98, 0.04, 1.42, 0, F.col(y > 0.8 ? 'woad' : 'madder'), 'cloth');
+      F.bolster(0, y + 0.25, -0.76, 0.74, 0.09, 0, F.col('woolCream'), 'cloth');
+    }
+    /* Climbing rungs on front right post */
+    for (let k = 0; k < 4; k++) F.rod(0.50, 0.42 + k * 0.24, 0.62, 0.50, 0.42 + k * 0.24, 0.98, 0.018, F.col('cedarPale'), 'wood');
+  }
+});
+
+FURN({
+  key: 'vrivolci_poor_dual_bench', name: 'Dual-scale Giant and freedman hearth bench', culture: 'vrivolci', tier: 'poor',
+  type: 'bench', setting: 'both',
+  rooms: ['living', 'hall', 'cottage', 'tavern', 'kitchen', 'court', 'yard'], anchor: 'floor', clearance: { front: 0.85 },
+  materials: ['stone', 'timber', 'cloth'], w: 2.80, d: 0.92, h: 0.78, variants: 1,
+  build: function (F) {
+    /* Left 1.75 m at Giant seat height (0.74 m) + right 1.05 m stepped down to human seat height (0.46 m) with footstep */
+    F.box(-0.50, 0, 0, 1.72, 0.66, 0.82, 0, F.col('basalt'), 'stone');
+    F.box(-0.50, 0.66, 0, 1.78, 0.08, 0.88, 0, F.col('cedar'), 'wood');
+    F.box(-0.50, 0.74, 0, 1.62, 0.04, 0.72, 0, F.col('weld'), 'cloth');
+    F.box(0.88, 0, 0, 1.02, 0.38, 0.80, 0, F.col('travertine'), 'stone');
+    F.box(0.88, 0.38, 0, 1.06, 0.08, 0.86, 0, F.col('cedar'), 'wood');
+    F.box(0.88, 0.46, 0, 0.94, 0.035, 0.70, 0, F.col('madder'), 'cloth');
+  }
+});
+
+/* ================================================================
+   COMMON: Tallwalls terrace households, rille-artisans & taverns
+   ================================================================ */
+
+FURN({
+  key: 'vrivolci_common_ablaq_hearth', name: 'Ablaq basalt and bronze-cauldron roundhouse hearth', culture: 'vrivolci', tier: 'common',
+  type: 'stove', setting: 'indoor',
+  rooms: ['living', 'hall', 'kitchen', 'cottage', 'tavern'], anchor: 'floor', clearance: { front: 1.0, back: 0.8, left: 0.8, right: 0.8 },
+  materials: ['stone', 'bronze', 'metal', 'timber', 'food', 'emissive'], w: 1.95, d: 1.95, h: 2.28, variants: 1,
+  build: function (F) {
+    /* Octagonal Shumari/Dalab basalt-and-travertine kerb + Gaulish iron tripod & spiral-embossed bronze cauldron */
+    F.frustum(0, 0, 0, 0.96, 0.88, 0.22, 0, F.col('basalt'), 'stone', 8);
+    F.frustum(0, 0.22, 0, 0.88, 0.84, 0.08, 0, F.col('travertine'), 'stone', 8);
+    F.cyl(0, 0.26, 0, 0.68, 0.04, 0, F.col('ash'), 'stone');
+    F.cyl(0, 0.30, 0, 0.44, 0.04, 0, F.col('ember'), 'glow');
+    F.cone(0, 0.34, 0, 0.28, 0.42, 0, F.col('flame'), 'glow');
+    for (let i = 0; i < 3; i++) {
+      const a = i * F.TAU / 3 + 0.35;
+      F.rod(Math.cos(a) * 0.82, 0.28, Math.sin(a) * 0.82, Math.cos(a) * 0.05, 2.22, Math.sin(a) * 0.05, 0.042, F.col('iron'), 'metal');
+    }
+    F.rod(0, 2.20, 0, 0, 1.32, 0, 0.016, F.col('iron'), 'metal');
+    F.lathe(0, 0.68, 0, [[0.20, 0], [0.44, 0.14], [0.52, 0.36], [0.48, 0.58], [0.52, 0.64]], 0, F.col('bronze'), 'bronze', { nu: 20 });
+    F.cyl(0, 1.26, 0, 0.46, 0.02, 0, F.col('meat'), 'food');
+    F.lamp(0, 0.62, 0, 0.85, 7);
+  }
+});
+
+FURN({
+  key: 'vrivolci_common_feast_table', name: 'Ablaq-pier Giant and freedman feasting board', culture: 'vrivolci', tier: 'common',
+  type: 'table', setting: 'indoor',
+  rooms: ['living', 'hall', 'tavern', 'kitchen', 'court'], anchor: 'floor', clearance: { front: 0.95, back: 0.95 },
+  materials: ['stone', 'timber', 'bronze', 'terracotta', 'food'], w: 3.10, d: 1.18, h: 0.92, variants: 1,
+  build: function (F) {
+    for (const sx of [-1.12, 1.12]) {
+      VRIVOLCI_FX.ablaq(F, sx, 0, 0, 0.42, 0.78, 0.92, 4);
+    }
+    F.box(0, 0.78, 0, 3.08, 0.11, 1.16, 0, F.col('cedar'), 'wood');
+    VRIVOLCI_FX.spiral(F, -0.95, 0.895, 0.32, 0.16, 2.0, 0.009, F.col('bronze'), 'bronze', 'y');
+    VRIVOLCI_FX.spiral(F, 0.95, 0.895, -0.32, 0.16, 2.0, 0.009, F.col('bronze'), 'bronze', 'y');
+    F.lathe(0.55, 0.89, -0.18, [[0.09, 0], [0.14, 0.10], [0.12, 0.24], [0.06, 0.34]], 0, F.col('bronze'), 'bronze', { nu: 14 });
+    F.ell(-0.25, 0.96, 0.04, 0.32, 0.10, 0.20, 0.2, F.col('meat'), 'food');
+    F.blob(0.18, 0.95, 0.22, 0.14, 0.10, 0, F.col('bread'), 'food');
+    F.frustum(-0.85, 0.89, 0.15, 0.09, 0.13, 0.16, 0, F.col('clay'), 'terracotta', 12);
+  }
+});
+
+FURN({
+  key: 'vrivolci_common_chest', name: 'Basalt-footed cedar chest with bronze torc hasp', culture: 'vrivolci', tier: 'common',
+  type: 'storage', role: 'chest', setting: 'indoor',
+  rooms: ['bedroom', 'living', 'hall', 'store', 'cottage', 'barracks'], anchor: 'wall', clearance: { front: 0.8 },
+  materials: ['stone', 'timber', 'metal', 'bronze'], w: 1.72, d: 0.82, h: 1.02, variants: 1,
+  build: function (F) {
+    for (const sx of [-0.68, 0.68]) F.box(sx, 0, 0, 0.24, 0.16, 0.78, 0, F.col('basalt'), 'stone');
+    F.box(0, 0.16, 0, 1.68, 0.74, 0.78, 0, F.col('cedar'), 'wood');
+    F.box(0, 0.90, 0, 1.72, 0.12, 0.82, 0, F.col('cedarDark'), 'wood');
+    for (const sx of [-0.56, 0.56]) F.box(sx, 0.16, 0.396, 0.07, 0.86, 0.016, 0, F.col('iron'), 'metal');
+    VRIVOLCI_FX.torc(F, 0, 0.58, 0.405, 0.16, 0.018, F.col('bronze'), 'bronze', 'z');
+  }
+});
+
+FURN({
+  key: 'vrivolci_common_fire_brazier', name: 'Warm rille-iron and basalt tripod fire-stand', culture: 'vrivolci', tier: 'common',
+  type: 'lamp', setting: 'both',
+  rooms: ['hall', 'living', 'bedroom', 'shrine', 'court', 'workshop', 'barracks', 'cottage'], anchor: 'floor', clearance: { front: 0.5 },
+  materials: ['stone', 'metal', 'bronze', 'emissive'], w: 0.76, d: 0.76, h: 2.10, variants: 1,
+  build: function (F) {
+    /* Warm amber fire-basket (strictly warm hearth/oil light, zero Dalab teal!) */
+    F.frustum(0, 0, 0, 0.34, 0.26, 0.28, 0, F.col('basalt'), 'stone', 6);
+    F.rod(0, 0.28, 0, 0, 1.72, 0, 0.028, F.col('iron'), 'metal');
+    VRIVOLCI_FX.torc(F, 0, 1.15, 0, 0.12, 0.016, F.col('bronze'), 'bronze', 'y');
+    F.frustum(0, 1.72, 0, 0.14, 0.28, 0.24, 0, F.col('iron'), 'metal', 8);
+    F.cyl(0, 1.90, 0, 0.22, 0.04, 0, F.col('ember'), 'glow');
+    F.cone(0, 1.94, 0, 0.14, 0.24, 0, F.col('flame'), 'glow');
+    F.lamp(0, 2.02, 0, 0.75, 6.5);
+  }
+});
+
+FURN({
+  key: 'vrivolci_court_banner', name: 'Checked breacan banner of the Unchained Spiral', culture: 'vrivolci', tier: 'court',
+  type: 'banner', setting: 'indoor',
+  rooms: ['hall', 'court', 'shrine', 'vr_unchained_hall', 'vr_council_hall', 'bedroom', 'living'], anchor: 'wall', hung: 'top', clearance: { front: 0.3 },
+  materials: ['cloth', 'timber', 'bronze'], w: 1.78, d: 0.09, h: 2.35, variants: 2,
+  variantNames: ['madder-red and weld-yellow breacan', 'woad-blue and weld-yellow breacan'],
+  build: function (F) {
+    const v = F.variant | 0, c = F.css;
+    F.rod(-0.86, 2.28, 0, 0.86, 2.28, 0, 0.032, F.col('cedarDark'), 'wood');
+    for (const sx of [-0.86, 0.86]) F.ball(sx, 2.28, 0, 0.052, F.col('bronze'), 'bronze');
+    F.box(0, 0.18, -0.012, 1.64, 2.06, 0.014, 0, F.col(v ? 'woad' : 'madder'), 'cloth');
+    F.decal(0, 0.22, 0.002, 1.58, 1.98, 0, 'vrivolci-banner-' + v, function (g, W, H) {
+      VRIVOLCI_FX.check(g, W, H, c(F.col(v ? 'woad' : 'madder')), c(F.col('weld')), c(F.col('woolCream')), 8);
+      if (typeof SYMBOLS !== 'undefined' && SYMBOLS.vrivolci) {
+        g.fillStyle = 'rgba(32,34,40,0.78)';
+        g.beginPath(); g.arc(W * 0.5, H * 0.48, W * 0.30, 0, Math.PI * 2); g.fill();
+        SYMBOLS.vrivolci(g, W * 0.5, H * 0.48, W * 0.26, c(F.col('gold')), c(F.col('woolCream')));
       }
-    }
-    VRIVOLCI_FX.spiral(F, -0.44, 0.26, -0.02, 0.08, 1.6, 0.008, F.col('bronze'), 'bronze', 'z');
-    VRIVOLCI_FX.spiral(F, 0.44, 0.26, -0.02, 0.08, 1.6, 0.008, F.col('bronze'), 'bronze', 'z');
-  }
-});
-
-/* 3. vrv_giant_basalt_slab_bed — 2.0x Free-Giant basalt & cork-oak box bed */
-FURN({
-  key: 'vrv_giant_basalt_slab_bed', name: 'Free-Giant basalt & cork-oak bed', culture: 'vrivolci', tier: 'common',
-  type: 'bed', setting: 'indoor', rooms: ['bedroom', 'living', 'cottage', 'dormitory', 'barracks'], anchor: 'wall',
-  clearance: { front: 1.0, left: 0.7 }, materials: ['stone', 'timber', 'cloth', 'hide', 'bronze'], w: 2.0, d: 3.6, h: 1.46, variants: 1,
-  build: function (F) {
-    for (const sx of [-0.88, 0.88]) {
-      for (const sz of [-1.64, 1.64]) F.box(sx, 0, sz, 0.24, 0.56, 0.28, 0, F.col('basalt'), 'stone');
-      F.box(sx, 0.16, 0, 0.12, 0.36, 3.32, 0, F.col('corkOak'), 'wood');
-    }
-    F.box(0, 0, -1.72, 1.96, 1.42, 0.12, 0, F.col('corkDark'), 'wood');
-    F.box(0, 0.14, 1.70, 1.92, 0.58, 0.10, 0, F.col('corkDark'), 'wood');
-    VRIVOLCI_FX.spiral(F, -0.46, 1.06, -1.65, 0.22, 2.0, 0.014, F.col('bronze'), 'bronze', 'z');
-    VRIVOLCI_FX.spiral(F, 0.46, 1.06, -1.65, 0.22, 2.0, 0.014, F.col('bronze'), 'bronze', 'z');
-    VRIVOLCI_FX.struckHalf(F, -0.05, 1.06, -1.65, 0.11, 0.014, -1, F.col('ironFetter'), 'metal');
-    VRIVOLCI_FX.struckHalf(F, 0.05, 1.06, -1.65, 0.11, 0.014, 1, F.col('ironFetter'), 'metal');
-    F.box(0, 0.20, 0, 1.68, 0.28, 3.30, 0, F.col('fleece'), 'fur');
-    F.box(0, 0.48, 0.32, 1.72, 0.07, 2.56, 0, F.col('madder'), 'cloth');
-    for (let i = 0; i < 5; i++) F.box(0, 0.552, -0.64 + i * 0.48, 1.73, 0.008, 0.11, 0, F.col(i % 2 ? 'weld' : 'lotusSilk'), 'cloth');
-    F.bolster(-0.42, 0.62, -1.36, 0.74, 0.16, 0, F.col('lotusSilk'), 'cloth');
-    F.bolster(0.42, 0.62, -1.36, 0.74, 0.16, 0, F.col('weld'), 'cloth');
-  }
-});
-
-/* 4. vrv_four_arm_weapon_stand — floor-standing 4-arm Giant billhook, maul & anti-walker grapnel rack */
-FURN({
-  key: 'vrv_four_arm_weapon_stand', name: 'Four-arm Giant billhook & grapnel stand', culture: 'vrivolci', tier: 'common',
-  type: 'rack', setting: 'indoor', rooms: ['barracks', 'armoury', 'guard', 'hall', 'smithy', 'workshop'], anchor: 'wall', hung: false,
-  clearance: { front: 0.8 }, materials: ['stone', 'timber', 'metal', 'rope'], w: 1.75, d: 0.62, h: 2.32, variants: 1,
-  build: function (F) {
-    F.box(0, 0, -0.02, 1.72, 0.14, 0.56, 0, F.col('basalt'), 'stone');
-    for (const sx of [-0.74, 0.74]) {
-      F.box(sx, 0.14, -0.18, 0.12, 1.96, 0.14, 0, F.col('corkDark'), 'wood');
-      F.beam(sx, 0.14, 0.20, sx, 1.08, -0.16, 0.09, 0.09, F.col('corkOak'), 'wood');
-    }
-    for (const y of [0.84, 1.66]) F.box(0, y, -0.14, 1.62, 0.09, 0.12, 0, F.col('corkOak'), 'wood');
-    /* Four long Giant polearms & mauls: twin 4-arm hooked billhooks, fetter-chisel maul, boulder-sling staff */
-    for (const x of [-0.48, -0.16]) {
-      F.rod(x, 0.14, 0.02, x, 2.02, -0.06, 0.024, F.col('corkPale'), 'wood');
-      F.tube([[x, 1.98, -0.06], [x, 2.22, -0.04], [x, 2.28, 0.10], [x, 2.20, 0.18]], 0.018, F.col('ironBright'), 'metal', { seg: 6 });
-    }
-    F.rod(0.18, 0.14, 0.04, 0.18, 1.54, -0.04, 0.026, F.col('corkOak'), 'wood');
-    F.box(0.18, 1.46, -0.04, 0.12, 0.14, 0.28, 0, F.col('ironFetter'), 'metal');
-    /* Coiled anti-walker iron grapnel resting on right plinth */
-    F.cyl(0.52, 0.14, 0.06, 0.16, 0.12, 0, F.col('ironFetter'), 'metal');
-    F.rod(0.52, 0.26, 0.06, 0.52, 0.78, 0.02, 0.022, F.col('ironBright'), 'metal');
-    for (let k = 0; k < 4; k++) {
-      const a = k * F.TAU / 4 + 0.4;
-      F.tube([[0.52, 0.68, 0.02], [0.52 + Math.cos(a) * 0.13, 0.60, 0.02 + Math.sin(a) * 0.13], [0.52 + Math.cos(a) * 0.15, 0.72, 0.02 + Math.sin(a) * 0.15]], 0.014, F.col('ironBright'), 'metal', { seg: 6 });
-    }
-  }
-});
-
-/* 5. vrv_lava_tube_mushroom_shelf — FOOD role ('larder') floor-standing 3-tier rille mushroom & salt-crock rack */
-FURN({
-  key: 'vrv_lava_tube_mushroom_shelf', name: 'Lava-tube mushroom & salt-crock larder', culture: 'vrivolci', tier: 'poor',
-  type: 'storage', role: 'larder', setting: 'indoor', rooms: ['kitchen', 'store', 'living', 'cottage', 'tavern'], anchor: 'wall', hung: false,
-  clearance: { front: 0.6 }, materials: ['timber', 'stone', 'wicker', 'terracotta', 'food'], w: 1.6, d: 0.56, h: 1.92, variants: 1,
-  build: function (F) {
-    for (const sx of [-0.72, 0.72]) {
-      for (const sz of [-0.20, 0.20]) F.box(sx, 0, sz, 0.10, 1.90, 0.10, 0, F.col('corkDark'), 'wood');
-    }
-    F.box(0, 0.16, -0.24, 1.52, 1.68, 0.03, 0, F.col('corkOak'), 'wood');
-    for (const y of [0.22, 0.82, 1.42]) F.box(0, y, -0.01, 1.54, 0.05, 0.48, 0, F.col('basaltPale'), 'stone');
-    /* Bottom tier: rock-salt & pickled boar crocks */
-    for (const x of [-0.46, 0.02, 0.48]) {
-      F.lathe(x, 0.27, 0, [[0.11, 0], [0.15, 0.16], [0.12, 0.34], [0.14, 0.38]], 0, F.col('corkPale'), 'terracotta', { nu: 14 });
-      F.cyl(x, 0.64, 0, 0.11, 0.03, 0, F.col('saltRock'), 'food');
-    }
-    /* Middle & top tiers: woven wicker trays heaped with dark-rille alecap & pale cave mushrooms + boar hams */
-    for (const [x, y] of [[-0.38, 0.87], [0.38, 0.87], [-0.36, 1.47], [0.36, 1.47]]) {
-      F.frustum(x, y, 0.01, 0.22, 0.26, 0.11, 0, F.col('wicker'), 'wicker', 10);
-      for (let m = 0; m < 4; m++) {
-        const ma = m * 1.57 + 0.3;
-        F.dome(x + Math.cos(ma) * 0.09, y + 0.11, Math.sin(ma) * 0.08, 0.08, 0.06, 0, F.col(m % 2 ? 'aleCap' : 'lotusSilk'), 'food');
-      }
-    }
-  }
-});
-
-/* 6. vrv_nitre_crystal_drying_table — Tallwalls West-Crater saltpeter draining & crystallization bench */
-FURN({
-  key: 'vrv_nitre_crystal_drying_table', name: 'Tallwalls nitre crystal drying table', culture: 'vrivolci', tier: 'common',
-  type: 'workstation', job: 'salt', setting: 'both', rooms: ['workshop', 'store', 'yard', 'smithy'], anchor: 'floor',
-  clearance: { front: 0.9 }, materials: ['timber', 'bronze', 'stone', 'terracotta'], w: 2.1, d: 0.98, h: 1.06, variants: 1,
-  build: function (F) {
-    for (const sx of [-0.88, 0.88]) {
-      for (const sz of [-0.38, 0.38]) F.box(sx, 0, sz, 0.12, 0.84, 0.12, 0, F.col('corkDark'), 'wood');
-      F.box(sx, 0.24, 0, 0.10, 0.08, 0.78, 0, F.col('corkOak'), 'wood');
-    }
-    F.box(0, 0.82, 0, 2.06, 0.08, 0.94, 0, F.col('corkOak'), 'wood');
-    /* Copper-lined evaporation pan + glistening white prismatic saltpeter mounds + brine catch-jar */
-    F.box(-0.06, 0.90, 0, 1.78, 0.06, 0.78, 0, F.col('bronze'), 'bronze');
-    for (const [nx, nz, nr, nh] of [[-0.52, -0.06, 0.22, 0.14], [0.02, 0.05, 0.26, 0.16], [0.48, -0.04, 0.20, 0.13]]) {
-      F.cone(nx, 0.94, nz, nr, nh, 0.3, F.col('nitreWhite'), 'stone');
-      F.cone(nx + 0.08, 0.94, nz + 0.06, nr * 0.65, nh * 0.8, 0.9, F.col('nitreBrine'), 'stone');
-    }
-    F.rod(0.84, 0.88, 0, 1.02, 0.80, 0, 0.03, F.col('bronze'), 'bronze');
-    F.lathe(0.98, 0, 0, [[0.12, 0], [0.18, 0.22], [0.13, 0.44], [0.15, 0.48]], 0, F.col('corkPale'), 'terracotta', { nu: 14 });
-  }
-});
-
-/* 7. vrv_adopted_spiral_tapestry — top-hung Cloudstep lotus-silk & madder oath tapestry (FURN_HEM >= 1.1 m safe!) */
-FURN({
-  key: 'vrv_adopted_spiral_tapestry', name: 'Adopted-spiral & broken-chain lotus-silk tapestry', culture: 'vrivolci', tier: 'court',
-  type: 'banner', role: 'tapestry', hung: 'top', setting: 'indoor', rooms: ['hall', 'court', 'audience', 'living', 'bedroom', 'shrine'],
-  anchor: 'wall', clearance: { front: 0.3 }, materials: ['cloth', 'timber', 'bronze', 'metal'], w: 1.65, d: 0.10, h: 1.55, variants: 1,
-  build: function (F) {
-    F.rod(-0.80, 1.50, 0, 0.80, 1.50, 0, 0.028, F.col('corkDark'), 'wood');
-    for (const sx of [-0.80, 0.80]) VRIVOLCI_FX.spiral(F, sx, 1.50, 0.02, 0.045, 1.5, 0.008, F.col('bronze'), 'bronze', 'z');
-    F.box(0, 0.14, -0.015, 1.50, 1.34, 0.014, 0, F.col('madder'), 'cloth');
-    const cMadder = F.css(F.col('madder')), cDeep = F.css(F.col('madderDeep')), cWeld = F.css(F.col('weld')), cSilk = F.css(F.col('lotusSilk'));
-    F.decal(0, 0.16, 0.002, 1.44, 1.30, 0, 'vrivolci-oath-tapestry', function (g, W, H) {
-      g.fillStyle = cMadder; g.fillRect(0, 0, W, H);
-      g.strokeStyle = cWeld; g.lineWidth = Math.max(3, W * 0.022);
-      g.strokeRect(W * 0.05, H * 0.05, W * 0.90, H * 0.90);
-      /* Upper parted shackle arcs (ZERO Solar-Eye, 0% English) */
-      g.strokeStyle = cSilk; g.lineWidth = Math.max(4, W * 0.032);
-      g.beginPath(); g.arc(W * 0.39, H * 0.34, W * 0.11, Math.PI * 0.3, Math.PI * 1.7); g.stroke();
-      g.beginPath(); g.arc(W * 0.61, H * 0.34, W * 0.11, -Math.PI * 0.7, Math.PI * 0.7); g.stroke();
-      /* Lower triad of sunwise (+1 clockwise) weld-gold spirals */
-      g.strokeStyle = cWeld; g.lineWidth = Math.max(2, W * 0.016);
-      for (const cxF of [0.26, 0.50, 0.74]) {
-        g.beginPath();
-        for (let i = 0; i <= 36; i++) {
-          const t = i / 36, an = t * 2.0 * Math.PI * 2, rr = W * 0.095 * (0.12 + 0.88 * t);
-          const px = W * cxF + Math.cos(an) * rr, py = H * 0.70 + Math.sin(an) * rr;
-          if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
-        }
-        g.stroke();
-      }
-      g.fillStyle = cDeep;
-      for (let k = 0; k < 7; k++) g.fillRect(W * (0.12 + k * 0.12), H * 0.10, W * 0.04, H * 0.015);
     }, 'cloth');
-    for (let i = 0; i < 13; i++) F.box(-0.66 + i * 0.11, 0.02, -0.015, 0.032, 0.12, 0.010, 0, F.col(i % 2 ? 'weld' : 'lotusSilk'), 'cloth');
   }
 });
 
-/* 8. vrv_cork_oak_cask_cradle — FOOD role ('barrel') twin tin-hooped Greenstep provision & braggot casks */
+/* ================================================================
+   HERO PIECES: Hall of the Unchained, Council of Torcs & Rille-Forges
+   ================================================================ */
+
 FURN({
-  key: 'vrv_cork_oak_cask_cradle', name: 'Cork-oak twin provision cask cradle', culture: 'vrivolci', tier: 'common',
-  type: 'storage', role: 'barrel', setting: 'both', rooms: ['store', 'kitchen', 'tavern', 'living', 'cottage', 'hall'], anchor: 'floor',
-  clearance: { front: 0.7 }, materials: ['timber', 'metal', 'bronze', 'food'], w: 1.52, d: 0.90, h: 1.14, variants: 1,
+  key: 'vrivolci_hero_torc_hearth', name: "Freedman's Torc collar-melting hearth", culture: 'vrivolci', tier: 'court',
+  type: 'stove', role: 'torc_hearth', setting: 'indoor',
+  rooms: ['vr_unchained_hall', 'hall', 'shrine', 'smithy'], anchor: 'floor', clearance: { front: 1.1, back: 0.8, left: 0.8, right: 0.8 },
+  materials: ['stone', 'bronze', 'gold', 'metal', 'emissive'], w: 2.15, d: 1.85, h: 1.92, variants: 1,
   build: function (F) {
-    for (const sz of [-0.30, 0.30]) F.box(0, 0, sz, 1.44, 0.24, 0.14, 0, F.col('corkDark'), 'wood');
-    for (const sx of [-0.62, 0, 0.62]) F.box(sx, 0, 0, 0.12, 0.20, 0.74, 0, F.col('corkDark'), 'wood');
-    for (const cx of [-0.36, 0.36]) {
-      /* Horizontal bilged coopered cask built via stepped rings along Z */
-      const pts = [];
-      for (let i = 0; i <= 10; i++) pts.push([cx, 0.62, -0.38 + i * 0.076]);
-      F.tube(pts, function (t) { return 0.28 + 0.06 * Math.sin(t * Math.PI); }, F.col('corkOak'), 'wood', { seg: 16 });
-      for (const sz of [-0.38, 0.38]) F.cyl(cx, 0.62 - 0.27, sz, 0.27, 0.04, 0, F.col('corkDark'), 'wood');
-      for (const hz of [-0.24, 0, 0.24]) {
-        const hr = 0.29 + 0.055 * Math.cos(hz * 2.4);
-        F.tube([[cx, 0.62, hz - 0.02], [cx, 0.62, hz + 0.02]], hr, F.col('tinHoop'), 'metal', { seg: 16 });
-      }
-      F.rod(cx, 0.56, 0.38, cx, 0.54, 0.45, 0.022, F.col('bronze'), 'bronze');
-      F.frustum(cx, 0, 0.42, 0.09, 0.12, 0.14, 0, F.col('corkPale'), 'wood', 12);
-      F.cyl(cx, 0.12, 0.42, 0.10, 0.015, 0, F.col('mistTea'), 'food');
+    /* Battered Dalab-massing basalt hearth where iron slave-collars are melted and recast into open bronze/gold torcs */
+    F.frustum(0, 0, 0, 1.05, 0.92, 0.54, Math.PI / 4, F.col('basaltDark'), 'stone', 4);
+    VRIVOLCI_FX.ablaq(F, 0, 0.54, 0, 1.72, 0.32, 1.48, 3);
+    F.box(0, 0.86, 0, 1.36, 0.06, 1.12, 0, F.col('ember'), 'glow');
+    F.cone(-0.18, 0.92, 0, 0.28, 0.48, 0, F.col('flame'), 'glow');
+    /* Crucible in the coals + pile of snapped iron shackles on left + newly cast gleaming gold/bronze torcs on right anvil-block */
+    F.frustum(-0.18, 0.90, 0.04, 0.14, 0.20, 0.26, 0, F.col('clay'), 'stone', 12);
+    F.cyl(-0.18, 1.14, 0.04, 0.16, 0.03, 0, F.col('gold'), 'glow');
+    for (let k = 0; k < 4; k++) {
+      F.rod(-0.66, 0.90 + k * 0.05, -0.22 + k * 0.14, -0.44, 0.92 + k * 0.05, -0.10 + k * 0.14, 0.022, F.col('iron'), 'metal');
     }
-  }
-});
-
-/* 9. vrv_ironbound_freedman_chest — ITEM role ('chest') cork-oak charter chest bound in reforged shackle iron */
-FURN({
-  key: 'vrv_ironbound_freedman_chest', name: 'Iron-bound freedman charter chest', culture: 'vrivolci', tier: 'common',
-  type: 'storage', role: 'chest', setting: 'indoor', rooms: ['bedroom', 'living', 'cottage', 'dormitory', 'store', 'hall'], anchor: 'wall',
-  clearance: { front: 0.8 }, materials: ['timber', 'metal', 'bronze'], w: 1.46, d: 0.72, h: 0.84, variants: 1,
-  build: function (F) {
-    for (const sx of [-0.58, 0.58]) F.box(sx, 0, 0, 0.16, 0.10, 0.68, 0, F.col('corkDark'), 'wood');
-    F.box(0, 0.10, 0, 1.40, 0.60, 0.68, 0, F.col('corkOak'), 'wood');
-    F.box(0, 0.70, 0, 1.46, 0.12, 0.72, 0, F.col('corkDark'), 'wood');
-    for (const x of [-0.52, 0, 0.52]) {
-      F.box(x, 0.10, 0.345, 0.055, 0.72, 0.014, 0, F.col('ironFetter'), 'metal');
-      F.box(x, 0.82, 0, 0.055, 0.014, 0.72, 0, F.col('ironFetter'), 'metal');
+    F.box(0.54, 0.86, 0, 0.42, 0.24, 0.42, 0, F.col('basalt'), 'stone');
+    VRIVOLCI_FX.torc(F, 0.54, 1.13, 0, 0.16, 0.024, F.col('gold'), 'gold', 'y');
+    VRIVOLCI_FX.torc(F, 0.54, 1.18, 0.02, 0.13, 0.020, F.col('bronze'), 'bronze', 'y');
+    /* Hooded iron chimney canopy suspended on four corner bars */
+    for (const sx of [-0.74, 0.74]) for (const sz of [-0.58, 0.58]) {
+      F.rod(sx, 0.86, sz, sx * 0.72, 1.56, sz * 0.72, 0.024, F.col('iron'), 'metal');
     }
-    VRIVOLCI_FX.struckHalf(F, -0.04, 0.52, 0.362, 0.065, 0.012, -1, F.col('ironBright'), 'metal');
-    VRIVOLCI_FX.struckHalf(F, 0.04, 0.52, 0.362, 0.065, 0.012, 1, F.col('ironBright'), 'metal');
-    VRIVOLCI_FX.spiral(F, -0.28, 0.42, 0.352, 0.13, 1.8, 0.010, F.col('bronze'), 'bronze', 'z');
-    VRIVOLCI_FX.spiral(F, 0.28, 0.42, 0.352, 0.13, 1.8, 0.010, F.col('bronze'), 'bronze', 'z');
+    F.frustum(0, 1.56, 0, 0.68, 0.32, 0.36, Math.PI / 4, F.col('iron'), 'metal', 4);
+    VRIVOLCI_FX.spiral(F, 0, 1.72, 0.48, 0.13, 1.8, 0.010, F.col('bronze'), 'bronze', 'z');
+    F.lamp(0, 1.18, 0, 0.95, 8);
   }
 });
 
-/* 10. vrv_basalt_hearth_cauldron — polygonal basalt hearth & chain-suspended Giant bronze cauldron */
 FURN({
-  key: 'vrv_basalt_hearth_cauldron', name: 'Polygonal basalt hearth & chain cauldron', culture: 'vrivolci', tier: 'common',
-  type: 'stove', role: 'hearth', setting: 'indoor', rooms: ['kitchen', 'living', 'cottage', 'hall', 'tavern'], anchor: 'floor',
-  clearance: { front: 1.0, back: 0.9, left: 0.9, right: 0.9 }, materials: ['stone', 'metal', 'bronze', 'timber', 'emissive', 'food'],
-  w: 1.84, d: 1.84, h: 1.96, variants: 1,
+  key: 'vrivolci_hero_four_arm_forge', name: 'Four-arm Giant twin-anvil and rille-forge workstation', culture: 'vrivolci', tier: 'common',
+  type: 'workstation', role: 'four_arm_forge', job: 'smithing', surface: false, setting: 'both',
+  rooms: ['vr_rille_forge', 'smithy', 'workshop', 'armoury'], anchor: 'floor', clearance: { front: 1.0, left: 0.6, right: 0.6 },
+  materials: ['stone', 'timber', 'metal', 'bronze', 'emissive'], w: 2.35, d: 1.25, h: 1.62, variants: 1,
   build: function (F) {
-    F.frustum(0, 0, 0, 0.90, 0.86, 0.20, 0, F.col('basalt'), 'stone', 8);
-    F.frustum(0, 0.20, 0, 0.72, 0.72, 0.03, 0, F.col('basaltDark'), 'stone', 8);
+    /* Stepped upper (1.28 m) & lower (0.86 m) horned steel anvils mounted on Giant cedar-and-basalt blocks for 4-armed smiths */
+    F.cyl(-0.56, 0, 0, 0.42, 0.84, 0, F.col('cedarDark'), 'wood');
+    F.cyl(-0.56, 0.74, 0, 0.43, 0.05, 0, F.col('iron'), 'metal');
+    F.box(-0.56, 0.84, 0, 0.54, 0.24, 0.28, 0, F.col('steel'), 'metal');
+    F.cone(-0.96, 0.96, 0, 0.11, 0.28, F.TAU / 4, F.col('steel'), 'metal');
+    F.cyl(0.24, 0, -0.06, 0.38, 0.58, 0, F.col('basalt'), 'stone');
+    F.box(0.24, 0.58, -0.06, 0.48, 0.22, 0.26, 0, F.col('iron'), 'metal');
+    /* Glowing white-orange billet + heavy four-arm tongs & hammers + basalt quench trough on right */
+    F.box(-0.52, 1.08, 0, 0.36, 0.04, 0.08, 0.18, F.col('flame'), 'glow');
     for (let i = 0; i < 4; i++) {
-      const a = i * 1.57 + 0.35;
-      F.rod(Math.cos(a) * 0.44, 0.23, Math.sin(a) * 0.44, -Math.cos(a) * 0.10, 0.34, -Math.sin(a) * 0.10, 0.055, F.col('corkDark'), 'wood');
+      F.rod(-0.14 + i * 0.12, 0.12, 0.42, -0.10 + i * 0.12, 1.18, 0.28, 0.022, F.col('cedar'), 'wood');
+      F.box(-0.10 + i * 0.12, 1.18, 0.28, 0.14, 0.08, 0.09, 0, F.col('iron'), 'metal');
     }
-    F.cyl(0, 0.23, 0, 0.34, 0.03, 0, F.col('ember'), 'glow');
-    F.cone(0, 0.26, 0, 0.24, 0.36, 0, F.col('flame'), 'glow');
-    for (let i = 0; i < 3; i++) {
-      const a = i * F.TAU / 3 + 0.2;
-      F.rod(Math.cos(a) * 0.78, 0.18, Math.sin(a) * 0.78, Math.cos(a) * 0.05, 1.92, Math.sin(a) * 0.05, 0.036, F.col('ironFetter'), 'metal');
-    }
-    for (let k = 0; k < 6; k++) F.box(0, 1.18 + k * 0.12, 0, 0.045, 0.08, 0.016, k % 2 ? 1.57 : 0, F.col('ironBright'), 'metal');
-    F.lathe(0, 0.56, 0, [[0.18, 0], [0.44, 0.14], [0.52, 0.38], [0.48, 0.58], [0.53, 0.64]], 0, F.col('bronze'), 'bronze', { nu: 22 });
-    F.cyl(0, 1.14, 0, 0.47, 0.016, 0, F.col('boarRoast'), 'food');
+    F.box(0.84, 0, 0.08, 0.54, 0.62, 0.88, 0, F.col('basaltDark'), 'stone');
+    F.box(0.84, 0.56, 0.08, 0.42, 0.04, 0.74, 0, F.col('woad'), 'stone');
   }
 });
 
-/* 11. vrv_giant_feast_trestle_table — communal Greenstep feast board set with roast boar & mist-tea tankards */
 FURN({
-  key: 'vrv_giant_feast_trestle_table', name: 'Greenstep communal feast trestle table', culture: 'vrivolci', tier: 'court',
-  type: 'table', setting: 'indoor', rooms: ['hall', 'tavern', 'living', 'kitchen', 'court'], anchor: 'floor',
-  clearance: { front: 1.0, back: 1.0 }, materials: ['timber', 'metal', 'bronze', 'food'], w: 3.4, d: 1.24, h: 0.98, variants: 1,
+  key: 'vrivolci_hero_excision_table', name: 'Runaway subdermal-marker excision surgical table', culture: 'vrivolci', tier: 'court',
+  type: 'table', role: 'excision_table', job: 'healing', surface: false, setting: 'indoor',
+  rooms: ['vr_unchained_hall', 'workshop', 'hall', 'study'], anchor: 'floor', clearance: { front: 0.95, back: 0.8, left: 0.6, right: 0.6 },
+  materials: ['stone', 'timber', 'cloth', 'bronze', 'metal', 'emissive'], w: 2.38, d: 1.12, h: 1.38, variants: 1,
   build: function (F) {
-    F.box(0, 0.66, 0, 3.4, 0.10, 1.24, 0, F.col('corkOak'), 'wood');
-    for (const sx of [-1.26, 0, 1.26]) {
-      F.beam(sx, 0, -0.46, sx, 0.66, -0.22, 0.14, 0.14, F.col('corkDark'), 'wood');
-      F.beam(sx, 0, 0.46, sx, 0.66, 0.22, 0.14, 0.14, F.col('corkDark'), 'wood');
-      F.box(sx, 0.24, 0, 0.14, 0.10, 0.86, 0, F.col('corkDark'), 'wood');
+    /* Scrubbed travertine-and-basalt table where Vothic & Dalabi tracking/gene-tag shards are excised under warm oil-lamp light */
+    VRIVOLCI_FX.ablaq(F, -0.18, 0, 0, 1.86, 0.78, 0.96, 4);
+    F.box(-0.18, 0.78, 0, 1.94, 0.08, 1.02, 0, F.col('travertinePale'), 'stone');
+    F.box(-0.18, 0.86, 0, 1.76, 0.06, 0.84, 0, F.col('linen'), 'cloth');
+    F.bolster(-0.88, 0.95, 0, 0.66, 0.09, F.TAU / 4, F.col('linen'), 'cloth');
+    /* Instrument side-pedestal with bronze scalpels, boiled-herb jar, bronze bowl of shattered markers & warm oil lamp */
+    F.box(0.94, 0, 0, 0.42, 0.92, 0.72, 0, F.col('cedarDark'), 'wood');
+    F.lathe(0.94, 0.92, -0.16, [[0.09, 0], [0.12, 0.06], [0.10, 0.10]], 0, F.col('bronze'), 'bronze', { nu: 12 });
+    for (let i = 0; i < 4; i++) F.rod(0.82 + i * 0.06, 0.93, 0.06, 0.82 + i * 0.06, 0.93, 0.28, 0.007, F.col('bronze'), 'bronze');
+    F.rod(0.94, 0.92, -0.28, 0.72, 1.34, -0.08, 0.018, F.col('bronzeDark'), 'bronze');
+    F.cone(0.72, 1.28, -0.08, 0.05, 0.10, 0, F.col('flame'), 'glow');
+    F.lamp(0.72, 1.28, -0.08, 0.65, 5.5);
+  }
+});
+
+FURN({
+  key: 'vrivolci_hero_council_throne', name: 'Council of Torcs dual-scale Giant and freedman speaker seat', culture: 'vrivolci', tier: 'court',
+  type: 'chair', role: 'council_throne', setting: 'indoor',
+  rooms: ['vr_council_hall', 'hall', 'court', 'audience'], anchor: 'floor', clearance: { front: 1.25 },
+  materials: ['stone', 'timber', 'cloth', 'hide', 'bronze', 'gold'], w: 2.25, d: 1.18, h: 2.28, variants: 1,
+  build: function (F) {
+    /* Giant speaker throne (left, seat y=0.78) + stepped co-equal human freedman speaker chair at arm height (right, platform y=0.52) */
+    VRIVOLCI_FX.ablaq(F, -0.36, 0, 0, 1.36, 0.72, 1.06, 4);
+    F.box(-0.36, 0.72, 0.02, 1.32, 0.10, 0.96, 0, F.col('fleece'), 'fur');
+    F.box(-0.36, 0.72, -0.46, 1.34, 1.44, 0.14, 0, F.col('cedarDark'), 'wood');
+    F.box(-0.36, 0.84, -0.38, 1.06, 1.14, 0.03, 0, F.col('madder'), 'cloth');
+    VRIVOLCI_FX.torc(F, -0.36, 1.62, -0.355, 0.28, 0.026, F.col('gold'), 'gold', 'z');
+    VRIVOLCI_FX.spiral(F, -0.36, 1.60, -0.355, 0.16, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');
+    /* Stepped human freedman co-speaker dais on right so human & 3.5 m Giant speakers sit eye-to-shoulder */
+    F.box(0.68, 0, 0.18, 0.74, 0.26, 0.92, 0, F.col('basalt'), 'stone');
+    F.box(0.68, 0.26, -0.06, 0.74, 0.28, 0.68, 0, F.col('travertine'), 'stone');
+    F.box(0.68, 0.54, -0.10, 0.66, 0.44, 0.56, 0, F.col('cedar'), 'wood');
+    F.box(0.68, 0.98, -0.10, 0.62, 0.06, 0.52, 0, F.col('weld'), 'cloth');
+    F.box(0.68, 0.98, -0.35, 0.66, 0.64, 0.10, 0, F.col('cedarDark'), 'wood');
+  }
+});
+
+FURN({
+  key: 'vrivolci_hero_defaced_lintel_shrine', name: 'Chiselled-Eye oath monolith and broken-shackle wall shrine', culture: 'vrivolci', tier: 'court',
+  type: 'shrine', role: 'defaced_lintel', setting: 'indoor',
+  rooms: ['vr_unchained_hall', 'vr_council_hall', 'shrine', 'hall', 'court'], anchor: 'wall', clearance: { front: 0.9 },
+  materials: ['stone', 'bronze', 'gold', 'metal', 'emissive'], w: 1.76, d: 0.58, h: 2.32, variants: 1,
+  build: function (F) {
+    /* Salvaged Dalab battered monolith whose central Eye has been gouged flat with chisels and overlaid with a clockwise bronze spirla */
+    F.box(0, 0, 0.0, 1.70, 0.24, 0.52, 0, F.col('basaltDark'), 'stone');
+    F.box(0, 0.24, -0.01, 1.56, 0.68, 0.48, 0, F.col('basalt'), 'stone');
+    F.box(0, 0.92, -0.02, 1.44, 0.66, 0.44, 0, F.col('basalt'), 'stone');
+    F.box(0, 1.58, -0.02, 1.34, 0.60, 0.40, 0, F.col('basalt'), 'stone');
+    F.box(0, 2.18, -0.01, 1.48, 0.14, 0.46, 0, F.col('travertine'), 'stone');
+    /* Rough chiselled scar across the old Eye oval + bright bronze clockwise spiral nailed over it */
+    F.ell(0, 1.38, 0.18, 0.38, 0.22, 0.04, 0, F.col('travertine'), 'stone');
+    F.box(0, 1.38, 0.205, 0.72, 0.05, 0.02, 0.28, F.col('ironstone'), 'stone');
+    F.box(0, 1.38, 0.205, 0.72, 0.05, 0.02, -0.28, F.col('ironstone'), 'stone');
+    VRIVOLCI_FX.spiral(F, 0, 1.38, 0.225, 0.28, 2.3, 0.018, F.col('gold'), 'gold', 'z');
+    /* Broken iron slave-chains hung from bronze pegs on either side + warm votive oil flames */
+    for (const sx of [-0.52, 0.52]) {
+      for (let k = 0; k < 5; k++) F.box(sx, 0.72 + k * 0.14, 0.20, 0.05, 0.10, 0.02, (k % 2) * 0.6, F.col('iron'), 'metal');
+      F.cone(sx * 0.75, 0.26, 0.18, 0.032, 0.09, 0, F.col('flame'), 'glow');
     }
-    F.rod(-1.38, 0.28, 0, 1.38, 0.28, 0, 0.04, F.col('corkDark'), 'wood');
-    F.box(-0.15, 0.76, 0, 1.04, 0.03, 0.56, 0, F.col('corkPale'), 'wood');
-    F.ell(-0.15, 0.86, 0, 0.38, 0.11, 0.22, 0.12, F.col('boarRoast'), 'food');
-    for (const [tx, tz] of [[-1.12, 0.30], [-0.88, -0.32], [0.76, 0.28], [1.14, -0.26]]) {
-      F.lathe(tx, 0.76, tz, [[0.065, 0], [0.058, 0.18], [0.062, 0.20]], 0, F.col('corkOak'), 'wood', { nu: 12 });
-      F.cyl(tx, 0.82, tz, 0.063, 0.018, 0, F.col('tinHoop'), 'metal');
-      F.blob(tx + 0.22, 0.81, tz * 0.6, 0.11, 0.08, 0, F.col('breadLoaf'), 'food');
+    F.lamp(0, 0.55, 0.22, 0.65, 5.5);
+  }
+});
+
+FURN({
+  key: 'vrivolci_hero_millipede_tack', name: 'Lava-tube giant-millipede chitin pack-saddle and harness rack', culture: 'vrivolci', tier: 'common',
+  type: 'rack', role: 'millipede_tack', job: 'herding', setting: 'both',
+  rooms: ['vr_millipede_barn', 'stable', 'store', 'yard', 'workshop'], anchor: 'wall', clearance: { front: 0.75 },
+  materials: ['timber', 'hide', 'stone', 'bronze', 'metal', 'cloth'], w: 1.82, d: 0.72, h: 1.88, variants: 1,
+  build: function (F) {
+    /* Heavy A-frame cedar saddle-trestle holding an articulated 3-segment dorsal pannier harness for lava-tube giant millipedes */
+    for (const sx of [-0.76, 0.76]) {
+      F.box(sx, 0, 0, 0.14, 0.16, 0.68, 0, F.col('basalt'), 'stone');
+      F.rod(sx, 0.16, -0.28, sx, 1.62, 0, 0.045, F.col('cedarDark'), 'wood');
+      F.rod(sx, 0.16, 0.28, sx, 1.62, 0, 0.045, F.col('cedarDark'), 'wood');
+    }
+    F.rod(-0.84, 1.58, 0, 0.84, 1.58, 0, 0.055, F.col('cedar'), 'wood');
+    /* Three articulated chitin-and-hide dorsal saddle arches with checked breacan pad & bronze coupling rings */
+    for (const sx of [-0.46, 0, 0.46]) {
+      F.ell(sx, 1.56, 0, 0.22, 0.28, 0.30, 0, F.col('chitin'), 'hide');
+      F.box(sx, 1.34, 0, 0.38, 0.24, 0.56, 0, F.col('hide'), 'hide');
+      F.box(sx, 1.28, 0, 0.34, 0.08, 0.58, 0, F.col('weld'), 'cloth');
+      F.cyl(sx, 1.82, 0, 0.045, 0.04, 0, F.col('bronze'), 'bronze');
     }
   }
 });
 
-/* 12. vrv_rille_glow_fungus_cresset — wrought-iron tripod cresset of bioluminescent Clodosriba cave-mushrooms */
-FURN({
-  key: 'vrv_rille_glow_fungus_cresset', name: 'Rille Clodosriba glow-fungus cresset', culture: 'vrivolci', tier: 'poor',
-  type: 'lamp', setting: 'both', rooms: ['living', 'cottage', 'hall', 'bedroom', 'dormitory', 'barracks', 'workshop', 'smithy'],
-  anchor: 'floor', clearance: { front: 0.4 }, materials: ['metal', 'stone', 'emissive'], w: 0.68, d: 0.68, h: 1.82, variants: 1,
-  build: function (F) {
-    for (let i = 0; i < 3; i++) {
-      const a = i * F.TAU / 3 + 0.4;
-      F.rod(Math.cos(a) * 0.30, 0, Math.sin(a) * 0.30, 0, 0.36, 0, 0.020, F.col('ironFetter'), 'metal');
-    }
-    F.rod(0, 0.34, 0, 0, 1.48, 0, 0.022, F.col('ironFetter'), 'metal');
-    VRIVOLCI_FX.struckHalf(F, -0.035, 1.04, 0, 0.07, 0.012, -1, F.col('ironBright'), 'metal');
-    VRIVOLCI_FX.struckHalf(F, 0.035, 1.04, 0, 0.07, 0.012, 1, F.col('ironBright'), 'metal');
-    F.frustum(0, 1.46, 0, 0.12, 0.24, 0.12, 0, F.col('basalt'), 'stone', 10);
-    for (const [mx, mz, mr, mh] of [[0, 0, 0.11, 0.22], [-0.09, 0.06, 0.07, 0.15], [0.08, -0.07, 0.075, 0.16]]) {
-      F.rod(mx * 0.6, 1.56, mz * 0.6, mx, 1.56 + mh * 0.7, mz, 0.016, F.col('glowStem'), 'stone');
-      F.dome(mx, 1.56 + mh * 0.68, mz, mr, mh * 0.36, 0, F.col('glowCap'), 'glow');
-    }
-  }
-});
-
-/* 13. vrv_walker_plate_anvil_bench — Rilleforge chain-breaker anvil & walker-armor cold-chisel workbench */
-FURN({
-  key: 'vrv_walker_plate_anvil_bench', name: 'Rilleforge walker-plate anvil bench', culture: 'vrivolci', tier: 'common',
-  type: 'workstation', role: 'anvil', job: 'smithing', setting: 'both', rooms: ['smithy', 'workshop', 'armoury', 'yard'], anchor: 'floor',
-  clearance: { front: 0.9 }, materials: ['stone', 'timber', 'metal', 'bronze'], w: 1.88, d: 0.88, h: 1.04, variants: 1,
-  build: function (F) {
-    /* Left basalt-bedded chain-breaker anvil; right heavy cork-oak bench holding salvaged walker armour plate */
-    F.frustum(-0.52, 0, 0, 0.34, 0.30, 0.62, 0, F.col('basalt'), 'stone', 8);
-    F.box(-0.52, 0.62, 0, 0.66, 0.24, 0.28, 0, F.col('ironFetter'), 'metal');
-    F.cone(-0.92, 0.74, 0, 0.10, 0.22, 0, F.col('ironBright'), 'metal');
-    for (const sx of [0.02, 0.82]) {
-      for (const sz of [-0.34, 0.34]) F.box(sx, 0, sz, 0.12, 0.82, 0.12, 0, F.col('corkDark'), 'wood');
-    }
-    F.box(0.42, 0.82, 0, 0.98, 0.10, 0.82, 0, F.col('corkOak'), 'wood');
-    F.box(0.40, 0.92, -0.04, 0.52, 0.05, 0.42, 0.18, F.col('tinHoop'), 'metal');
-    F.rod(0.68, 0.94, 0.18, 0.82, 1.02, -0.12, 0.022, F.col('corkDark'), 'wood');
-    F.box(0.82, 0.96, -0.14, 0.08, 0.08, 0.16, -0.4, F.col('ironFetter'), 'metal');
-  }
-});
-
-/* 14. vrv_lotus_silk_dye_loom — Cloudstep upright warp-weighted lotus-silk & madder-weld loom */
-FURN({
-  key: 'vrv_lotus_silk_dye_loom', name: 'Cloudstep lotus-silk & madder warp-weighted loom', culture: 'vrivolci', tier: 'common',
-  type: 'loom', job: 'weaving', setting: 'indoor', rooms: ['workshop', 'living', 'cottage', 'shop'], anchor: 'wall',
-  clearance: { front: 1.2 }, materials: ['timber', 'cloth', 'stone', 'bronze'], w: 2.06, d: 0.86, h: 2.52, variants: 1,
-  build: function (F) {
-    const zAt = function (y) { return 0.34 - 0.29 * y; };
-    for (const sx of [-0.92, 0.92]) {
-      F.rod(sx, 0, zAt(0), sx, 2.48, zAt(2.48), 0.048, F.col('corkDark'), 'wood');
-      VRIVOLCI_FX.spiral(F, sx, 2.44, zAt(2.44) + 0.05, 0.06, 1.6, 0.008, F.col('bronze'), 'bronze', 'z');
-    }
-    F.rod(-1.0, 2.40, zAt(2.40), 1.0, 2.40, zAt(2.40), 0.052, F.col('corkOak'), 'wood');
-    F.beam(0, 2.36, zAt(2.36), 0, 1.18, zAt(1.18), 1.66, 0.014, F.col('madder'), 'cloth');
-    for (let i = 0; i < 5; i++) {
-      const y = 2.22 - i * 0.22;
-      F.beam(0, y, zAt(y) + 0.010, 0, y - 0.07, zAt(y - 0.07) + 0.010, 1.66, 0.008, F.col(i % 2 ? 'weld' : 'lotusSilk'), 'cloth');
-    }
-    F.rod(-0.94, 1.12, zAt(1.12) + 0.05, 0.94, 1.12, zAt(1.12) + 0.05, 0.026, F.col('corkPale'), 'wood');
-    for (let i = 0; i < 13; i++) {
-      const x = -0.72 + i * 0.12;
-      F.rod(x, 1.18, zAt(1.18), x, 0.38, zAt(1.18) + 0.02, 0.005, F.col('lotusSilk'), 'cloth');
-      F.frustum(x, 0.26, zAt(1.18) + 0.02, 0.042, 0.028, 0.12, 0, F.col('basalt'), 'stone', 6);
-    }
-  }
-});
+/* Vrivolci trade, works & training sets (warm hearth/forge lit, serving Tallwalls rille-workshops, dyeworks, granaries & sanctuaries) */
+const VRIVOLCI_COMMON_KIT = {
+  emblem: { field: 'madder', edge: 'weld', band: 'woad', ink: 'gold', ink2: 'basalt' },
+  wood: 'cedar', woodDark: 'cedarDark', woodLight: 'cedarPale', woodFam: 'wood',
+  cloth: ['madder', 'weld', 'woad', 'woolCream'], clothFam: 'cloth',
+  accent: 'bronze', accentFam: 'bronze', metal: 'iron', metalFam: 'metal',
+  clay: 'clay', clayFam: 'terracotta', stone: 'basalt', stoneFam: 'stone', rope: 'thatch',
+  flame: 'flame', ember: 'ember',
+  legs: 'block', motif: 'spiral', bedBase: 'plank', seat: 'hide', finial: 'ball',
+  hearth: 'stone', fire: 'bowl', lamp: 'oil', rug: 'woven', screen: 'carved', store: 'barrels'
+};
+FK.set({ culture: 'vrivolci', tier: 'common', roles: 'training', prefix: 'vrivolci_training_', S: VRIVOLCI_COMMON_KIT, names: {
+  training_dummy: 'Basalt-weighted four-arm striking pell', archery_butt: 'Gorge-defence javelin and sling butt' } });
+FK.set({ culture: 'vrivolci', tier: 'common', roles: 'trade', prefix: 'vrivolci_trade_', S: VRIVOLCI_COMMON_KIT, names: {
+  forge: 'Hollow-Way rille-water forge hearth', anvil: 'Heavy rille-steel horn anvil', trough: 'Flood-basalt beast trough', stall: 'Caravan-truce breacan market stall', hayrack: 'Giant-fern fodder rack', display: 'Freedman trade counter', armour_stand: 'Four-arm lamellar and torc stand', weapon_rack: 'Giant cleaver and long-spear rack', vat: 'Madder, weld and woad basalt dye vat', still: 'Greenstep grain-spirit copper still', bin: 'Terrace paddy rice and millet bin', larder: 'Smoked boar and mushroom larder', bunk: 'Sanctuary cedar bunk', locker: 'Iron-bound basalt-foot chest', lathe: 'Water-rille timber lathe', press: 'Sprawl-oak cork and oil press', kiln: 'Battered basalt pottery kiln', grindstone: 'Clodosriba water-driven grindstone', altar: 'Unchained Spiral hearth shrine', barrel: 'Cedar-stave terrace ale tun' } });
+FK.set({ culture: 'vrivolci', tier: 'common', roles: 'works', prefix: 'vrivolci_works_', S: VRIVOLCI_COMMON_KIT, names: {
+  bread_oven: 'Battered basalt-and-clay bread oven', butcher_block: 'Giant cedar butcher block', meat_rack: 'Rille-smoke curing rack', herb_bench: 'Runaway healer herb bench', sickbed: 'Sanctuary recovery bed', scribe_desk: 'Dual-script Ogham and folk-letter desk', hull_stocks: 'Rille-barge timber stocks', quarry_block: 'Columnar flood-basalt mason block', weigh_scale: 'Caravan-truce bronze steelyard', tally_board: 'Truce-court notch tally board', churn: 'Terrace butter churn', cheese_press: 'Basalt-weight cheese press' } });

@@ -183,7 +183,7 @@ function fgWcDressDraw(P,D,C,S){
     for(let k=0;k<1+(i*7%4);k++)box('plain',x-cw*.3+k*cw*.18,.02,.012,.04,.2,.01,hc(0xe8e2d4));}});S.deeds++;}
  for(const s of D.slogans){W(s.x,0,s.z,s.ry,()=>{const w=s.span||(s.ch*3.6),cx=s.aurochs?-1.05:0,rc=fgWcPal('red');
    fgMark(s.mark|0,cx-w*.22,s.y+s.ch*.5,.012,0,s.ch*1.08,rc);
-   fgTally(s.bars||4,cx+w*.2,s.y+s.ch*.5,.012,s.ch*.95,rc);
+   fgTally((s.bars == null ? 4 : s.bars),cx+w*.2,s.y+s.ch*.5,.012,s.ch*.95,rc);
    if(s.aurochs){/* a painted aurochs head beside the war-mark: the brow, the muzzle, the great horns */const x=cx+w/2+.65,y=s.y+s.ch*.4,k=hc(0xe8e2d4);
     box('plain',x,y-.35,.012,.5,.75,.01,k);box('plain',x,y-.6,.012,.34,.3,.01,k);for(const sx of [-1,1]){box('plain',x+sx*.45,y+.22,.012,.55,.12,.01,k,0,0,sx*.35);box('plain',x+sx*.78,y+.5,.012,.1,.42,.01,k,0,0,-sx*.3);}}});S.slogans++;}
  for(const s of D.shells){W(s.x,s.y,s.z,s.ry,()=>{const r=s.r;ellip('horn',0,.02,0,r,r*.62,r*.82,hc(0x6a5a40),0,10);ring('horn',0,.12,0,r*.95,.07,hc(0x4e4232),0,PI/2,0,14);

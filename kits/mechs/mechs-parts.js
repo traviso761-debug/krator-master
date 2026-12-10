@@ -228,7 +228,7 @@ MP.ballista = function (F, R, name, parent, x, y, z, o, rx, ry, rz) {
    'gunner'), enclosed (a cab round it: a strike rarely reaches the one inside), iron, trim, harness, lean, levers } */
 MP.seat = function (F, R, bone, x, y, z, o) {
   o = o || {};
-  const role = o.role || 'pilot', iron = o.iron || 0x3a3a3c, trim = o.trim || 0x8a6a3a, pad = o.harness || 0x5a3e28;
+  const role = o.role || 'pilot', iron = o.iron == null ? 0x3a3a3c : o.iron, trim = o.trim == null ? 0x8a6a3a : o.trim, pad = o.harness == null ? 0x5a3e28 : o.harness;
   const lean = o.lean == null ? 0.1 : o.lean;
   R.on(bone);
   /* the pan, its frame and the back */

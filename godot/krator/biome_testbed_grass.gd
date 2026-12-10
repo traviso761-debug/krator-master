@@ -35,6 +35,9 @@ var _plume_mat: ShaderMaterial
 var under := {}
 
 var enabled := true
+## a floating origin (xanadu_open.gd): true samples and places in the parent's frame (the scene frame under a SceneAnchor),
+## the eye carried into it, so a rebase moves no blade and re-rolls no lattice. False (every other scene): the world frame
+var parent_frame := false
 var _last_cam := Vector3(1e12, 1e12, 1e12)
 var _task_id := -1
 var _pending_res := {}
@@ -122,7 +125,26 @@ func bind(smp: RefCounted, c: Camera3D) -> void:
 	cam = c
 	_last_cam = Vector3(1e12, 1e12, 1e12)
 	if cam != null and sampler != null:
-		rebuild_now(cam.global_position)
+		rebuild_now(_eye())
+
+
+## the camera in the frame the sward is sampled in
+func _eye() -> Vector3:
+	var par := get_parent() as Node3D
+	if parent_frame and par != null and par.is_inside_tree():
+		return par.to_local(cam.global_position)
+	return cam.global_position
+
+
+func _put(p: Vector3) -> void:
+	if parent_frame:
+		position = p
+	else:
+		global_position = p
+
+
+func _at() -> Vector3:
+	return position if parent_frame else global_position
 
 
 func clear_all() -> void:
@@ -184,7 +206,7 @@ func _process(_dt: float) -> void:
 			return
 	if _task_id >= 0:
 		return
-	var p := cam.global_position
+	var p := _eye()
 	if p.distance_squared_to(_last_cam) < REBUILD_STEP_SQ:
 		return
 	var gh: float = float(sampler.call("terrain_h", p.x, p.z))
@@ -209,8 +231,8 @@ func _step_staged_upload() -> void:
 	var origin_v: Vector3 = _staged_res["origin"]
 	if _upload_stage == 0:
 		# Re-translate existing rings relative to new origin on frame 0 so nothing shifts during 3-frame upload!
-		var delta := global_position - origin_v
-		global_position = origin_v
+		var delta := _at() - origin_v
+		_put(origin_v)
 		_near_mat.set_shader_parameter("stream_origin", origin_v)
 		_upload_mmi(near_mmi, _staged_res["near_buf"], int(_staged_res["near_n"]))
 		if delta.length_squared() > 1e-4:
@@ -256,7 +278,7 @@ func _step_staged_upload() -> void:
 
 func _apply_result(res: Dictionary) -> void:
 	var origin_v: Vector3 = res["origin"]
-	global_position = origin_v
+	_put(origin_v)
 	for mmi_r: MultiMeshInstance3D in [near_mmi, mid_mmi, far_mmi, plume_mmi]:
 		if mmi_r != null:
 			mmi_r.position = Vector3.ZERO
@@ -312,6 +334,14 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	var base_dens: float = float(smp.get("grass_density"))
 	if base_dens <= 0.01:
 		return Vector4(0.0, 0.0, 0.0, 1.0)
+	var bid0: String = str(smp.get("biome_id"))
+	var sid0: String = str(smp.get("station_id"))
+	if bid0 == "opalvalley" and sid0 == "glacier":
+		if wx > -348.0 and absf(wz) < 336.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+		var gcol_gl: Color = smp.call("ground_color_linear", wx, wz)
+		if gcol_gl.b > 0.36 and gcol_gl.b >= gcol_gl.r * 1.01:
+			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var gh: float = float(smp.call("terrain_h", wx, wz))
 	var wh: float = float(smp.call("water_h", wx, wz))
 	if wh > gh - 0.05:
@@ -555,7 +585,8 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 			var sc := 0.85 + 0.55 * SamplerScript.hash01(i, j, 947)
 
 			if stand == "treeless":
-				if roll < 0.34:
+				var on_ov_glacier_snow := (bid == "opalvalley" and str(smp.get("station_id")) == "glacier" and ((wx > -356.0 and absf(wz) < 340.0) or (gcol.b > 0.34 and gcol.b > gcol.r * 1.03)))
+				if not on_ov_glacier_snow and roll < 0.34:
 					kind = "stone"
 					if bid == "copperglacier":
 						var min_r := SamplerScript.hash01(i, j, 977)

@@ -1,0 +1,160 @@
+{
+  "about": "The modular houses' seed menu for Godot (settlements/xanadu/PLAN-MODULAR-CITIES.md MC9). n: the entries v = 0..n-1 of each modular def, packed as <key>#v (tools/kit_pack.py) with their rooms (tools/kit_rooms.py --xa-mod). options: the town options packed as their own entries, <key>~<tag>#v (tag: frame, trade, 'small', joined by '+', in that order; XMODCITY.menuTag), each option_n of them. A lot whose options are not listed here is written with the plain key and menuApprox (XMODCITY.lotPick): Godot draws the plain house. MC3 lists the lake towns' combinations.",
+  "n": 24,
+  "option_n": 8,
+  "options": {
+    "xa_mod_poor": [
+      {
+        "frame": "block",
+        "trade": "beekeeper",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "dyer",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "farmer",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "fisher",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "gardener",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "potter",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "silk",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "small": true
+      },
+      {
+        "frame": "block",
+        "trade": "weaver",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "beekeeper",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "fisher",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "gardener",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "potter",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "silk",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "small": true
+      },
+      {
+        "frame": "ghat",
+        "trade": "weaver",
+        "small": true
+      }
+    ],
+    "xa_mod_middle": [
+      {
+        "frame": "block"
+      },
+      {
+        "frame": "block",
+        "trade": "beekeeper"
+      },
+      {
+        "frame": "block",
+        "trade": "dyer"
+      },
+      {
+        "frame": "block",
+        "trade": "farmer"
+      },
+      {
+        "frame": "block",
+        "trade": "fisher"
+      },
+      {
+        "frame": "block",
+        "trade": "gardener"
+      },
+      {
+        "frame": "block",
+        "trade": "potter"
+      },
+      {
+        "frame": "block",
+        "trade": "silk"
+      },
+      {
+        "frame": "block",
+        "trade": "weaver"
+      },
+      {
+        "frame": "ell"
+      },
+      {
+        "frame": "ell",
+        "trade": "beekeeper"
+      },
+      {
+        "frame": "ell",
+        "trade": "dyer"
+      },
+      {
+        "frame": "ell",
+        "trade": "farmer"
+      },
+      {
+        "frame": "ell",
+        "trade": "fisher"
+      },
+      {
+        "frame": "ell",
+        "trade": "gardener"
+      },
+      {
+        "frame": "ell",
+        "trade": "potter"
+      },
+      {
+        "frame": "ell",
+        "trade": "silk"
+      },
+      {
+        "frame": "ell",
+        "trade": "weaver"
+      }
+    ],
+    "xa_mod_rich": []
+  }
+}

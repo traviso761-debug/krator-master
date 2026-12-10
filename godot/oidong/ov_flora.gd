@@ -75,7 +75,12 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 func _load_lib() -> bool:
 	var pjson := _lib_dir() + "flora/protos.json"
 	var wjson := _lib_dir() + "flora/world.json"
+	# a library exported flat (godot/data/xanadu-flora: protos.json and world.json at its top) has no flora/ folder
+	if not FileAccess.file_exists(pjson):
+		pjson = _lib_dir() + "protos.json"
+		wjson = _lib_dir() + "world.json"
 	if not FileAccess.file_exists(pjson) or not FileAccess.file_exists(wjson):
+		push_warning("flora: no library at %s" % _lib_dir())
 		return false
 	var pd: Variant = JSON.parse_string(FileAccess.get_file_as_string(pjson))
 	if not (pd is Dictionary):

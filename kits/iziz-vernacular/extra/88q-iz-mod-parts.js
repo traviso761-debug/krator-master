@@ -157,7 +157,7 @@ const IZMOD_DRAW={
   const cnt=loc(sx,c.z,0,.38,c.ry);
   vB('vWood',cnt[0],c.y+.82,cnt[1],1.65,.12,.58,c.ry,c.col.wood);
   for(const u of[-.65,.65]){const leg=loc(sx,c.z,u,.35,c.ry);vB('vWood',leg[0],c.y,leg[1],.14,.82,.42,c.ry,c.col.wood);}
-  vBall('vGourd',cnt[0]-.35,c.y+1.02,cnt[1],.14,vC(VPAL.orange[0]),.85);
+  vBall('vGourd',cnt[0]-.35,c.y+1.02,cnt[1],.14,vC(VPAL.orange[0]),.18);
   vnCrate(cnt[0]+.38,c.y+.94,cnt[1],.34,c.ry+.15,c.col.trim);
  },
 
@@ -185,7 +185,7 @@ const IZMOD_DRAW={
   vB('vWood',p[0],yy,p[1],w,.13,.18,c.ry,c.col.wood);
   for(let i=-2;i<=2;i++){
    const q=loc(c.x,c.z,i*(w*.18),.36,c.ry);
-   vBall('vGourd',q[0],yy-.16,q[1],.12,vC(i%2?0xc47e38:0x949a3a),1.3);
+   vBall('vGourd',q[0],yy-.02,q[1],.09,vC(i%2?0xc47e38:0x949a3a),.13);
   }
  },
 

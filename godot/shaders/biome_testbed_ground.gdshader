@@ -56,6 +56,7 @@ uniform int strata_palette = 0;      // 0=natural mineral, 1=painted badlands/Zi
 uniform float strata_strength = 0.78;
 uniform float detail_strength = 0.88;
 uniform vec3 cliff_tint = vec3(0.94, 0.90, 0.85);
+uniform vec4 glacier_zone = vec4(0.0); // (snout_x, half_width, apron_len, enabled)
 
 varying vec3 v_wp;
 varying vec3 v_wn_mesh;
@@ -275,13 +276,33 @@ void fragment() {
 		}
 	}
 
+	// Optional snow-and-blue-ice valley glacier mask (Opal Valley Prism Glacier snout & eastern icefield)
+	float gl_on_ice = 0.0;
+	float gl_snow_cover = 0.0;
+	if (glacier_zone.w > 0.5) {
+		float gl_cen_z = -(30.0 * sin(v_wp.x * 0.0013 + 0.4) + 12.0 * sin(v_wp.x * 0.0036 + 1.1));
+		float gl_hw = glacier_zone.y + 0.09 * max(v_wp.x - glacier_zone.x, 0.0);
+		float gl_lat = abs(v_wp.z - gl_cen_z);
+		gl_on_ice = smoothstep(glacier_zone.x - 18.0, glacier_zone.x + 6.0, v_wp.x)
+			* (1.0 - smoothstep(gl_hw * 0.86, gl_hw * 1.04, gl_lat));
+		float apr_n = 0.65 + 0.35 * kg_vn(v_wp.xz * 0.024 + 2.1, 53.0);
+		float gl_apron = smoothstep(glacier_zone.x - glacier_zone.z * apr_n, glacier_zone.x - 4.0, v_wp.x)
+			* (1.0 - smoothstep(gl_hw * 0.76, gl_hw * 1.02, gl_lat));
+		gl_snow_cover = clamp(max(gl_on_ice, gl_apron * 0.94), 0.0, 1.0);
+	}
+
 	// Organic snow-drift & windswept rock breakup on bright snow transitions (Xanadu Ranges, SE Outer Wall, High Rift)
 	float c_luma0 = dot(c, vec3(0.299, 0.587, 0.114));
 	float st_pre = 1.0 - clamp(wn.y, 0.0, 1.0);
-	if (c_luma0 > 0.34) {
+	if (gl_snow_cover > 0.01) {
+		float sas = 0.95 + 0.10 * kg_vn(vec2(v_wp.x * 0.08, v_wp.z * 0.22), 57.0);
+		vec3 gl_snow_c = vec3(0.80, 0.84, 0.90) * sas;
+		c = mix(c, gl_snow_c, gl_snow_cover * (1.0 - smoothstep(0.18, 0.44, st_pre) * 0.72));
+	}
+	if (c_luma0 > 0.34 && gl_snow_cover < 0.95) {
 		float drift_n = 0.62 * kg_vn(v_wp.xz * 0.065 + 4.3, 61.0) + 0.38 * kg_vn(v_wp.xz * 0.21 - 2.7, 67.0);
-		// Steep sun-scoured ribs shed snow to reveal dark alpine rock; sheltered hollows hold crisp snow drifts!
-		float bare_rib = smoothstep(0.16, 0.44, st_pre + (0.52 - drift_n) * 0.32 - (1.0 - cav) * 0.25) * smoothstep(0.34, 0.62, c_luma0);
+		// Steep sun-scoured ribs shed snow to reveal dark alpine rock (never on active glacier ice!); sheltered hollows hold crisp snow drifts!
+		float bare_rib = smoothstep(0.16, 0.44, st_pre + (0.52 - drift_n) * 0.32 - (1.0 - cav) * 0.25) * smoothstep(0.34, 0.62, c_luma0) * (1.0 - gl_snow_cover);
 		vec3 alpine_rock = vec3(0.11, 0.105, 0.10) * cliff_tint;
 		c = mix(c, alpine_rock, bare_rib * 0.78);
 	}
@@ -302,6 +323,7 @@ void fragment() {
 	c *= 0.91 + 0.18 * n_macro;
 
 	vec3 p_cliff = v_wp;
+	float opal_seam_mask = 0.0;
 	if (cliff_w > 0.01 && strata_strength > 0.01) {
 		// View-ray cliff Parallax Occlusion Mapping (POM) within 95 m for real apparent rock depth & ledge overhang!
 		float pom_fade = (1.0 - smoothstep(32.0, 95.0, dist)) * cliff_w;
@@ -351,8 +373,9 @@ void fragment() {
 		}
 
 		// Rich geological rock palette: either painted-desert polychrome stratigraphy (E Badlands / Zion / Catch / Bowl)
-		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures!
+		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures (or calved glacial blue-ice on snowy glacier snouts)!
 		float luma_c = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.06);
+		float snow_ice_cliff = max(gl_on_ice, smoothstep(0.34, 0.60, luma_c) * smoothstep(-0.02, 0.07, c.b - c.r * 0.94));
 		vec3 rock_col;
 		if (strata_palette == 1) {
 			// Polychrome Badland (Chinle/Moenkopi marls below 330 m) + Canyon (Navajo/Wingate cross-bedded sandstones above)!
@@ -378,14 +401,134 @@ void fragment() {
 			float varnish_drip = smoothstep(0.52, 0.86, kg_vn(vec2(streak_u, p_cliff.y * 0.012), 101.0)) * smoothstep(0.45, 0.85, steep);
 			sc_p = mix(sc_p * fine_lam, vec3(0.06, 0.045, 0.042), varnish_drip * 0.55);
 			rock_col = mix(c, sc_p * cliff_tint, 0.88);
+		} else if (strata_palette == 2 || strata_palette == 3) {
+			// Opal Valley Stratigraphy (`PLAN.md` §2 + Queensland Boulder-Opal & Paleo-Water-Table Lens Geology):
+			// Palette 2 (`glacier`, `upperbed`, `middlebed`): banded rhyolitic ignimbrite, cream perlitic tuff, Liesegang ironstone & titanium-basalt contacts
+			// Palette 3 (`lowerbed`, `riftmouth`): cherry-terracotta fire-opal tuff, golden welded ash & dark ironstone/basalt contact sills
+			bool is_fire = (strata_palette == 3);
+			float dip_y = p_cliff.y + 0.014 * (0.56 * p_cliff.x - 0.82 * p_cliff.z)
+				+ (kg_vn(p_cliff.xz * 0.0075, 79.0) - 0.5) * 14.0
+				+ (kg_vn(p_cliff.xz * 0.034, 83.0) - 0.5) * 2.8;
+			float b_idx = fract(dip_y * 0.046 + kg_vn(vec2(dip_y * 0.085, 4.3), 89.0) * 0.38);
+			float fine_lam = 0.84 + 0.32 * kg_vn(vec2(dip_y * 0.74, 8.1), 97.0);
+
+			vec3 c_ignim = is_fire ? vec3(0.48, 0.19, 0.095) : vec3(0.45, 0.35, 0.24);
+			vec3 c_tuff  = is_fire ? vec3(0.62, 0.43, 0.23)  : vec3(0.63, 0.56, 0.45);
+			vec3 c_ochre = is_fire ? vec3(0.54, 0.27, 0.13)  : vec3(0.44, 0.24, 0.11);
+			vec3 c_iron  = vec3(0.15, 0.078, 0.048); // chocolate-umber Liesegang ironstone
+			vec3 c_bas   = vec3(0.062, 0.066, 0.082); // Twins titanium-basalt contact sill (Rift Black Opal host)
+			vec3 c_potch = is_fire ? vec3(0.66, 0.58, 0.50)  : vec3(0.56, 0.62, 0.68);
+
+			vec3 sc_o = mix(c_ignim, c_tuff,  smoothstep(0.06, 0.22, b_idx));
+			sc_o = mix(sc_o, c_ochre, smoothstep(0.24, 0.40, b_idx));
+			sc_o = mix(sc_o, c_bas,   smoothstep(0.42, 0.53, b_idx));
+			sc_o = mix(sc_o, c_potch, smoothstep(0.55, 0.63, b_idx));
+			sc_o = mix(sc_o, c_iron,  smoothstep(0.66, 0.78, b_idx));
+			sc_o = mix(sc_o, c_ignim, smoothstep(0.82, 0.96, b_idx));
+
+			// Concentric/wavy Liesegang ironstone rings around fracture & water-table horizons
+			float lies_phase = dip_y * 0.52 + kg_vn(p_cliff.xz * 0.055 + dip_y * 0.04, 103.0) * 3.4;
+			float lies_ring = smoothstep(0.58, 0.92, sin(lies_phase * 3.14159) * 0.5 + 0.5) * smoothstep(0.32, 0.72, steep);
+			sc_o = mix(sc_o * fine_lam, c_iron * 0.85, lies_ring * 0.38);
+			rock_col = mix(c, sc_o * cliff_tint, 0.90);
+
+			// Pinching-and-swelling paleo-water-table opal lenses + sub-vertical silica-feeder fracture veins (never on snow/glacier ice!)
+			if (snow_ice_cliff < 0.85) {
+				float hor_id1 = floor(dip_y * 0.062 + 0.25);
+				float cyc1 = abs(fract(dip_y * 0.062 + 0.25) - 0.5) * 2.0;
+				float lens1 = smoothstep(0.28, 0.68, kg_vn(p_cliff.xz * 0.015 + vec2(hor_id1 * 4.1, hor_id1 * 1.7), 107.0));
+				float seam1 = (1.0 - smoothstep(0.035 * lens1, 0.135 * lens1 + 0.012, cyc1)) * step(0.04, lens1);
+				float rind1 = (1.0 - smoothstep(0.11 * lens1, 0.26 * lens1 + 0.02, cyc1)) * step(0.04, lens1);
+
+				float hor_id2 = floor(dip_y * 0.175 + 0.61);
+				float cyc2 = abs(fract(dip_y * 0.175 + 0.61) - 0.5) * 2.0;
+				float lens2 = smoothstep(0.40, 0.76, kg_vn(p_cliff.xz * 0.038 + vec2(hor_id2 * 2.9, -hor_id2 * 3.3), 113.0));
+				float seam2 = (1.0 - smoothstep(0.03 * lens2, 0.12 * lens2 + 0.01, cyc2)) * step(0.05, lens2) * (1.0 - smoothstep(220.0, 680.0, dist));
+				float rind2 = (1.0 - smoothstep(0.10 * lens2, 0.24 * lens2 + 0.02, cyc2)) * step(0.05, lens2) * (1.0 - smoothstep(220.0, 680.0, dist));
+
+				// Vertical/conjugate silica-feeder fracture infills connecting into the lenses
+				float feeder = fissure * smoothstep(0.32, 0.66, max(lens1, lens2)) * nyq * 0.82;
+				float rind_w = clamp(max(rind1, rind2) * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				float opal_w = clamp(max(max(seam1, seam2), feeder) * smoothstep(0.14, 0.36, steep) * (1.0 - snow_ice_cliff), 0.0, 1.0);
+
+				// Dark chocolate-ironstone / basalt matrix selvage framing every precious-opal lens so the gem seam pops naturally
+				rock_col = mix(rock_col, vec3(0.052, 0.034, 0.028), rind_w * 0.76);
+				if (opal_w > 0.005) {
+					vec3 v_eye_o = bt_safe_n(-v_cam_rel, wn);
+					float fres_o = 1.0 - clamp(dot(wn, v_eye_o), 0.0, 1.0);
+					float dom_broad = kg_vn(p_cliff.xz * 0.28 + vec2(p_cliff.y * 0.35, 2.7), 127.0);
+					float dom_pin = kg_vn(p_cliff.xz * 1.45 + vec2(-p_cliff.y * 1.15, 6.3), 131.0);
+					float ph_o = fres_o * 1.65 + dom_broad * 1.45 + dom_pin * 0.72 * nyq + dip_y * 0.09;
+					vec3 op_a = is_fire ? vec3(0.04, 0.84, 0.74) : vec3(0.03, 0.80, 0.96); // electric turquoise-cyan
+					vec3 op_b = is_fire ? vec3(0.98, 0.34, 0.06) : vec3(0.03, 0.26, 0.94); // fire-cherry / Queensland royal cobalt
+					vec3 op_c = is_fire ? vec3(0.98, 0.76, 0.10) : vec3(0.04, 0.88, 0.50); // golden broadflash / peacock emerald
+					vec3 op_d = is_fire ? vec3(0.06, 0.42, 0.94) : vec3(0.38, 0.18, 0.92); // cobalt / violet-harlequin pinfire
+					float cyc_p = fract(ph_o);
+					vec3 play = mix(op_a, op_b, smoothstep(0.05, 0.30, cyc_p));
+					play = mix(play, op_c, smoothstep(0.34, 0.58, cyc_p));
+					play = mix(play, op_d, smoothstep(0.62, 0.84, cyc_p));
+					play = mix(play, op_a, smoothstep(0.86, 0.99, cyc_p));
+					float flash = 0.72 + 0.52 * smoothstep(0.32, 0.82, dom_pin * 0.6 + dom_broad * 0.4) + 0.28 * fres_o;
+					vec3 potch_core = is_fire ? vec3(0.18, 0.10, 0.08) : vec3(0.14, 0.34, 0.48);
+					vec3 gem_col = mix(potch_core, play * flash, 0.82);
+					rock_col = mix(rock_col, gem_col, opal_w * 0.92);
+					opal_seam_mask = opal_w;
+				}
+			}
+		} else if (strata_palette == 4) {
+			// God's Hearth Ring-Fault Caldera Stratigraphy (`biomes/godshearth/PLAN.md` §2 & Scale-Model 5.1 Obsidian-Pancake Note):
+			// Thin black ilmenite-sheen titanium-basalt (`tibasalt`) flows interleaved with blazing "Pele's Amber" orange volcanic
+			// glass-bead horizons, ochre palagonite tuff, vitreous mahogany-banded `obsidian-pancake` sills, and sulfur fracture crusts!
+			float dip_g = p_cliff.y + 0.011 * (0.64 * p_cliff.x + 0.76 * p_cliff.z)
+				+ (kg_vn(p_cliff.xz * 0.008, 137.0) - 0.5) * 12.0
+				+ (kg_vn(p_cliff.xz * 0.036, 139.0) - 0.5) * 2.4;
+			float b_idx = fract(dip_g * 0.056 + kg_vn(vec2(dip_g * 0.09, 5.2), 149.0) * 0.34);
+			float fine_lam = 0.85 + 0.30 * kg_vn(vec2(dip_g * 0.82, 9.3), 151.0);
+
+			vec3 c_tibas = vec3(0.048, 0.050, 0.062); // black titanium-basalt with cool ilmenite sheen
+			vec3 c_palag = vec3(0.46, 0.29, 0.095);   // altered ochre-amber palagonite tuff
+			vec3 c_obsid = vec3(0.024, 0.022, 0.028); // vitreous black obsidian-pancake carapace
+			vec3 c_mahog = vec3(0.26, 0.092, 0.042);  // mahogany-bronze obsidian flow swirl
+			vec3 c_sinter = vec3(0.62, 0.58, 0.48);   // pale hydrothermal geyserite bench
+
+			float swirl = smoothstep(0.36, 0.78, kg_vn(vec2(dip_g * 0.42, (p_cliff.x - p_cliff.z) * 0.085), 157.0));
+			vec3 obs_flow = mix(c_obsid, c_mahog, swirl * 0.65);
+
+			vec3 sc_g = mix(c_tibas, c_palag, smoothstep(0.08, 0.22, b_idx));
+			sc_g = mix(sc_g, obs_flow, smoothstep(0.28, 0.44, b_idx));
+			sc_g = mix(sc_g, c_tibas,  smoothstep(0.50, 0.64, b_idx));
+			sc_g = mix(sc_g, c_sinter, smoothstep(0.68, 0.76, b_idx));
+			sc_g = mix(sc_g, c_tibas,  smoothstep(0.80, 0.94, b_idx));
+			rock_col = mix(c, sc_g * fine_lam * cliff_tint, 0.92);
+
+			if (snow_ice_cliff < 0.85) {
+				// Blazing "Pele's Amber" translucent orange glass-bead horizons between tibasalt eruption flows
+				float cyc_a1 = abs(fract(dip_g * 0.074 + 0.18) - 0.5) * 2.0;
+				float lens_a1 = smoothstep(0.22, 0.66, kg_vn(p_cliff.xz * 0.016 + vec2(floor(dip_g * 0.074 + 0.18) * 3.7, 1.9), 163.0));
+				float amber1 = (1.0 - smoothstep(0.04 * lens_a1, 0.15 * lens_a1 + 0.014, cyc_a1)) * step(0.04, lens_a1);
+
+				float cyc_a2 = abs(fract(dip_g * 0.195 + 0.57) - 0.5) * 2.0;
+				float lens_a2 = smoothstep(0.34, 0.74, kg_vn(p_cliff.xz * 0.042 + vec2(floor(dip_g * 0.195 + 0.57) * 2.3, -2.7), 167.0));
+				float amber2 = (1.0 - smoothstep(0.035 * lens_a2, 0.13 * lens_a2 + 0.01, cyc_a2)) * step(0.05, lens_a2) * (1.0 - smoothstep(240.0, 720.0, dist));
+
+				float amber_w = clamp(max(amber1, amber2) * smoothstep(0.14, 0.36, steep) * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				// Sub-vertical canary-sulfur solfatara fracture veins along tectonic fissures
+				float sulf_vein = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.045 + 4.1, 173.0)) * nyq * 0.78 * (1.0 - snow_ice_cliff);
+				float obs_band = smoothstep(0.28, 0.42, b_idx) * (1.0 - smoothstep(0.44, 0.54, b_idx)) * (1.0 - snow_ice_cliff);
+
+				vec3 bead_grain = mix(vec3(0.76, 0.24, 0.03), vec3(1.02, 0.56, 0.09), kg_vn(p_cliff.xz * 1.35 + p_cliff.y * 1.1, 179.0));
+				rock_col = mix(rock_col, bead_grain, amber_w * 0.90);
+				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
+				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
+			}
 		} else {
 			vec3 mineral_warm = mix(c, vec3(luma_c) * vec3(1.18, 1.05, 0.88), 0.55) * cliff_tint;
 			vec3 mineral_cool = mix(c, vec3(luma_c) * vec3(0.74, 0.78, 0.86), 0.55) * cliff_tint;
 			rock_col = mix(mineral_cool, mineral_warm, smoothstep(0.18, 0.82, bed * 0.68 + h_c * 0.32));
 		}
-		// Brighten sun-catching outer crag ribs, darken recessed chutes and tectonic fissures
-		rock_col *= (0.78 + 0.40 * h_c);
-		rock_col *= 1.0 - 0.44 * fissure * (0.45 + 0.55 * nyq);
+		// Brighten sun-catching outer crag ribs, darken recessed chutes and tectonic fissures (preserving bright opal infill!)
+		rock_col *= mix(0.78 + 0.40 * h_c, 0.94 + 0.18 * h_c, opal_seam_mask);
+		rock_col *= 1.0 - 0.44 * fissure * (0.45 + 0.55 * nyq) * (1.0 - opal_seam_mask * 0.88);
 
 		// Macro wall-triplanar granite/limestone texture visible all the way to 950 m so steep slopes never look untextured!
 		if (kgd_params.x > 0.5 && mid_fade > 0.02) {
@@ -393,37 +536,52 @@ void fragment() {
 			bt_sample_cliff_triplanar(p_cliff, w_lat, dpdx, dpdy, 1.0 / 9.5, mac_alb, mac_nr);
 			vec3 r_mean_m = bt_layer_mean(4);
 			vec3 mac_ratio = clamp(mac_alb / max(r_mean_m, vec3(0.05)), vec3(0.48), vec3(1.72));
-			rock_col *= mix(vec3(1.0), mac_ratio, 0.68 * mid_fade);
-			vec2 m_tn = (mac_nr.rg * 2.0 - 1.0) * (0.95 * cliff_w * mid_fade);
+			rock_col *= mix(vec3(1.0), mac_ratio, 0.68 * mid_fade * (1.0 - opal_seam_mask * 0.80));
+			vec2 m_tn = (mac_nr.rg * 2.0 - 1.0) * (0.95 * cliff_w * mid_fade * (1.0 - opal_seam_mask * 0.70));
 			wn = bt_safe_n(wn + vec3(m_tn.x * w_lat.y, m_tn.y, m_tn.x * w_lat.x), wn);
 		}
 
-		c = mix(c, rock_col, cliff_w * clamp(strata_strength * 1.18, 0.0, 1.0));
-		ao *= clamp(1.0 - cliff_w * (0.42 * fissure + 0.26 * (1.0 - h_c)) * (0.45 + 0.55 * mid_fade), 0.22, 1.0);
-		rough = mix(rough, clamp(0.84 - 0.16 * h_c + 0.10 * fissure, 0.48, 0.96), cliff_w * 0.85);
-		spec = mix(spec, 0.28 + 0.08 * h_c, cliff_w * 0.80);
+		if (snow_ice_cliff > 0.02) {
+			float firn_s = 0.5 + 0.34 * sin(p_cliff.y * 0.36 + p_cliff.x * 0.04 + sin(p_cliff.z * 0.035) * 1.4)
+				+ 0.16 * sin(p_cliff.y * 1.15 - p_cliff.z * 0.09);
+			vec3 gl_upper = vec3(0.36, 0.66, 0.86);
+			vec3 gl_basal = vec3(0.045, 0.22, 0.46);
+			vec3 gl_ice = mix(gl_upper, gl_basal, clamp(smoothstep(0.22, 0.84, steep) * (0.58 + 0.42 * (1.0 - firn_s)), 0.0, 1.0));
+			gl_ice *= (0.85 + 0.28 * h_c);
+			float cornice_top = smoothstep(0.42, 0.72, wn.y);
+			gl_ice = mix(gl_ice, vec3(0.80, 0.84, 0.90), cornice_top);
+			rock_col = mix(rock_col, gl_ice, snow_ice_cliff);
+		}
+		c = mix(c, rock_col, cliff_w * max(gl_on_ice, clamp(strata_strength * 1.18, 0.0, 1.0)));
+		ao *= clamp(1.0 - cliff_w * (0.42 * fissure * (1.0 - opal_seam_mask * 0.85) + 0.26 * (1.0 - h_c)) * (0.45 + 0.55 * mid_fade), 0.22, 1.0);
+		float base_cliff_rgh = mix(clamp(0.84 - 0.16 * h_c + 0.10 * fissure, 0.48, 0.96), 0.15, opal_seam_mask);
+		float base_cliff_spc = mix(0.28 + 0.08 * h_c, 0.72, opal_seam_mask);
+		rough = mix(rough, mix(base_cliff_rgh, 0.16 + 0.14 * fissure, snow_ice_cliff), cliff_w * 0.85);
+		spec = mix(spec, mix(base_cliff_spc, 0.56, snow_ice_cliff), cliff_w * 0.80);
 	}
 
 	// 4. Close-to-mid PBR hex-tiled soil, scree apron & crisp 2.2 m triplanar cliff clasts (0..260 m)
 	float det_w = (1.0 - smoothstep(70.0, 265.0, dist)) * detail_strength;
 	if (kgd_params.x > 0.5 && det_w > 0.01) {
+		float snow_shelf_guard = smoothstep(0.36, 0.58, dot(c, vec3(0.299, 0.587, 0.114))) * smoothstep(-0.02, 0.06, c.b - c.r * 0.94);
 		int slid = clamp(soil_layer_id, 0, 3);
 		float s_sc = 1.0 / 1.65;
 		vec3 s_alb; vec4 s_nr;
 		bt_sample_hex(slid, v_wp.xz * s_sc, dpdx.xz * s_sc, dpdy.xz * s_sc, s_alb, s_nr);
 		vec3 s_mean = max(bt_layer_mean(slid), vec3(0.04));
 		float s_luma = dot(s_alb / s_mean, vec3(0.30, 0.55, 0.15));
-		vec3 s_grain = clamp(mix(vec3(s_luma), s_alb / s_mean, 0.34), vec3(0.62), vec3(1.45));
+		vec3 s_grain = clamp(mix(vec3(s_luma), s_alb / s_mean, 0.34 * (1.0 - snow_shelf_guard)), vec3(0.62), vec3(1.45));
 
-		// Blend coarse scree/talus clasts (layer 3) across intermediate 18..36 deg slope toes & shoulders
-		if (scree_w > 0.04 && slid != 3) {
+		// Blend coarse scree/talus clasts (layer 3) across intermediate 18..36 deg slope toes & shoulders (never over snow/ice!)
+		float scree_eff = scree_w * (1.0 - snow_shelf_guard * 0.92);
+		if (scree_eff > 0.04 && slid != 3) {
 			vec3 sc_alb; vec4 sc_nr;
 			bt_sample_hex(3, v_wp.xz * (1.0 / 1.40), dpdx.xz * (1.0 / 1.40), dpdy.xz * (1.0 / 1.40), sc_alb, sc_nr);
 			vec3 sc_mean = bt_layer_mean(3);
 			vec3 sc_grain = clamp(sc_alb / sc_mean, vec3(0.55), vec3(1.55));
-			float clast_mask = smoothstep(0.32, 0.68, sc_nr.a + scree_w * 0.35);
-			s_grain = mix(s_grain, sc_grain, scree_w * clast_mask * 0.85);
-			s_nr = mix(s_nr, sc_nr, scree_w * clast_mask * 0.85);
+			float clast_mask = smoothstep(0.32, 0.68, sc_nr.a + scree_eff * 0.35);
+			s_grain = mix(s_grain, sc_grain, scree_eff * clast_mask * 0.85);
+			s_nr = mix(s_nr, sc_nr, scree_eff * clast_mask * 0.85);
 		}
 
 		vec3 f_grain = s_grain;
@@ -434,22 +592,23 @@ void fragment() {
 			vec3 r_mean = bt_layer_mean(4);
 			vec3 r_ratio = r_alb / max(r_mean, vec3(0.05));
 			float r_luma = dot(r_ratio, vec3(0.3333));
-			vec3 r_grain = clamp(mix(vec3(r_luma), r_ratio, 0.52), vec3(0.45), vec3(1.75));
+			vec3 r_grain = clamp(mix(vec3(r_luma), r_ratio, 0.52 * (1.0 - snow_shelf_guard * 0.85)), vec3(0.45), vec3(1.75));
 			f_grain = mix(s_grain, r_grain, cliff_w);
 			f_nr = mix(s_nr, r_nr, cliff_w);
 		}
 
-		c = mix(c, c * f_grain, det_w * 0.90);
-		float n_amp = mix(0.62, 1.38, cliff_w) * det_w;
+		float opal_guard = 1.0 - opal_seam_mask * 0.85;
+		c = mix(c, c * f_grain, det_w * 0.90 * opal_guard);
+		float n_amp = mix(0.62, 1.38, cliff_w) * det_w * opal_guard;
 		vec2 tn = clamp(f_nr.rg * 2.0 - 1.0, vec2(-1.0), vec2(1.0)) * n_amp;
 		vec3 n_flat = vec3(tn.x, 0.0, tn.y);
 		vec3 n_cliff = vec3(tn.x * w_lat.y, tn.y, tn.x * w_lat.x);
 		wn = bt_safe_n(wn + mix(n_flat, n_cliff, cliff_w), wn);
-		rough = mix(rough, clamp(0.58 + 0.36 * f_nr.b, 0.42, 0.96), det_w * 0.72);
-		ao *= mix(1.0, clamp(0.60 + 0.62 * f_nr.a, 0.56, 1.04), det_w * (0.45 + 0.45 * cliff_w));
+		rough = mix(rough, clamp(0.58 + 0.36 * f_nr.b, 0.42, 0.96), det_w * 0.72 * opal_guard * (1.0 - snow_shelf_guard * cliff_w * 0.85));
+		ao *= mix(1.0, clamp(0.60 + 0.62 * f_nr.a, 0.56, 1.04), det_w * (0.45 + 0.45 * cliff_w) * opal_guard);
 
-		// Ecological moss/turf pockets on upward-facing micro-ledges of vegetated biomes (Xanadu, Oidong, Catch, Rift)
-		if (cliff_w > 0.15 && soil_layer_id <= 2) {
+		// Ecological moss/turf pockets on upward-facing micro-ledges of vegetated biomes (never on snow/glacier ice or opal seams!)
+		if (cliff_w > 0.15 && soil_layer_id <= 2 && snow_shelf_guard < 0.35 && opal_seam_mask < 0.25) {
 			float shelf = smoothstep(0.66, 0.88, wn.y) * cliff_w * (1.0 - smoothstep(0.58, 0.85, steep));
 			if (shelf > 0.02) {
 				vec3 moss_tint = (soil_layer_id == 2) ? vec3(0.16, 0.21, 0.09) : vec3(0.11, 0.23, 0.07);

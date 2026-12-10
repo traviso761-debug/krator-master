@@ -27,7 +27,7 @@ function buildMarPatioPleasure(G,o){reseed(9801+(o.v|0));
   const px=s*2.6;vB('maCantera',px,Y0,D/2-.18,.68,3.5,.68,0,st);
   kput('maUrn',[px,Y0+3.5,D/2-.18],null,[.36,.58,.36],or);}
  maArch(0,Y0,D/2-.18,0,4.5,3.2,{fill:'O',band:st,reja:iron,bw:.16});
- vnFolk(-1.8,1.4,1,1.2);}
+ }
 
 // ---------------------------------------------------------------- 2. KITCHEN & VEGETABLE COURTYARD (middle): Korta de Gardon
 function buildMarPatioVegetable(G,o){reseed(9806+(o.v|0));
@@ -48,7 +48,7 @@ function buildMarPatioVegetable(G,o){reseed(9806+(o.v|0));
   vBq('maTileB',s*(W/2-2.7),Y0+2.6,D/2-.16,5.2,.12,.56,vQ(.15,0,0),tile);
   vB('maCantera',s*2.1,Y0,D/2-.16,.55,2.9,.55,0,st);}
  maArch(0,Y0,D/2-.16,0,3.6,2.7,{fill:'DOOR',band:or,leafC:wood,bw:.14,gate:true});
- vnFolk(1.6,1.2,1,1.1);}
+ }
 
 // ---------------------------------------------------------------- 3. WORKING & TENEMENT YARD (poor): Yarda de Guorka
 function buildMarPatioWorking(G,o){reseed(9811+(o.v|0));
@@ -70,7 +70,7 @@ function buildMarPatioWorking(G,o){reseed(9811+(o.v|0));
  // front wall (+z) with wide cart archway
  for(const s of[-1,1])vB('vPlaster',s*(W/2-2.3),Y0,D/2-.16,4.2,2.8,.32,0,wash);
  maArch(0,Y0,D/2-.16,0,3.8,2.6,{fill:'O',band:or,bw:.14});
- vnFolk(-.8,1.5,2,1.2);}
+ }
 
 // ---------------------------------------------------------------- 4. GRID-BREAK TURNED LOTS (middle, <=50% wedge): centered courtyards + grown built wings across street
 function buildMarGridBreakLots(G,o){reseed(9814+(o.v|0));
@@ -123,7 +123,7 @@ function buildMarGridBreakLots(G,o){reseed(9814+(o.v|0));
    maShutterWin(dx,Y0+.8,13.5,0,1.25,1.65,false,st,wood,iron);
    maArch(dx,Y0+H1+.2,13.5,0,1.35,2.35,{fill:'G',band:st,shutters:wood,bw:.12});}
   maIronGallery(0,Y0+H1,13.5,0,CW-.4,1.65,H2,iron,wood,{storeys:1,roof:true,tileC:tile,pots:true});}
- vnFolk(-2.2,0,2,1.2);}
+ }
 
 // ---------------------------------------------------------------- 5. GARDON DE PILOTAZ / GUESTA (civic/rich, >50% wedge): grid-break public garden park
 function buildMarGardonPark(G,o){reseed(9816+(o.v|0));
@@ -144,7 +144,7 @@ function buildMarGardonPark(G,o){reseed(9816+(o.v|0));
   for(const px of[-10.8,-4.1,4.1,10.8]){
    vB('maCantera',px,Y0,s*(D/2-.2),.68,2.6,.68,0,st);
    kput('maUrnAz',[px,Y0+2.6,s*(D/2-.2)],null,[.34,.55,.34],px%2===0?az:or);}}
- vnFolk(-3.4,1.2,2,1.2);vnFolk(3.6,-1.4,1,1.1);}
+ }
 
 // ---------------------------------------------------------------- 6. MARKITA DE XEDAZ / PORTA (trade/civic, >50% wedge): grid-break open-air market plaza
 function buildMarMarkitaPlaza(G,o){reseed(9818+(o.v|0));
@@ -173,7 +173,7 @@ function buildMarMarkitaPlaza(G,o){reseed(9818+(o.v|0));
   vnBarrel(sx+1.2,Y0+.9,sz,.28,.65,wood);}
  // Corner stone bollards & iron market lanterns
  for(const sx of[-10.2,10.2])for(const sz of[-7.2,7.2])vnLampPost(sx,Y0,sz,3.4);
- vnFolk(-3.5,1.6,2,1.2);vnFolk(4.2,1.8,2,1.2);}
+ }
 
 VERN.def({key:'mar_patio_pleasure',name:'Pleasure courtyard (Korta de Plejar)',family:'dwellings',tags:{type:['residence','courtyard'],wealth:'rich',lit:true},w:16,d:16,h:4.5,build:buildMarPatioPleasure});
 VERN.def({key:'mar_patio_vegetable',name:'Kitchen garden court (Korta de Gardon)',family:'dwellings',tags:{type:['residence','courtyard'],wealth:'middle',lit:false},w:16,d:14,h:4.2,build:buildMarPatioVegetable});

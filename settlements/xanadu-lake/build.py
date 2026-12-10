@@ -40,6 +40,7 @@ TUNE = 'core/region/data/xan-tune.js'
 # (its fragments share top-level names, `R`, which Xanadu's page scope may not hold); CROPS lands on globalThis
 CROPS_JS = ['kits/crops/src/10-crop-core.js', 'kits/crops/src/20-crop-records.js', 'kits/crops/src/22-crop-material.js', 'kits/crops/src/40-crop-query.js']
 GEN = os.path.join(HERE, 'gen')
+MOD_MENU = 'kits/xanadu/mod-menu.json'
 
 
 def rd(rel):
@@ -71,7 +72,9 @@ def write_gen():
             '89zk-xl-tune.js': '/* %s, read from core at every build (settlements/xanadu-lake/build.py). GENERATED: edit core/region. */\n%s' % (TUNE, rd(TUNE)),
             # the crops: what a town's benches may grow (Ḍāiyar's dye plants), read in place at every build
             '89zc-crops-bundle.js': '/* CROPS: kits/crops in one closure (settlements/xanadu-lake/build.py). GENERATED: edit kits/crops. */\n(function(){\n' +
-                                    ''.join('\n/* ---- %s ---- */\n%s\n' % (f, rd(f)) for f in CROPS_JS) + '\n})();\n'}
+                                    ''.join('\n/* ---- %s ---- */\n%s\n' % (f, rd(f)) for f in CROPS_JS) + '\n})();\n',
+            # the modular houses' Godot seed menu (MC3): the lots name its entries (89zq xlModLot), so the page and Godot draw one house
+            '89zj-xl-mod-menu.js': '/* %s, read at every build (settlements/xanadu-lake/build.py). GENERATED: edit it (tools/lake_mod_menu.js). */\nvar XA_MOD_MENU = %s;\n' % (MOD_MENU, rd(MOD_MENU).strip())}
     for f, rel in BIO_MIN.items():
         outs[f] = '/* %s, read from core at every build (settlements/xanadu-lake/build.py BIO_MIN). GENERATED: edit core/biome. */\n%s' % (rel, rd(rel))
     for f, new in outs.items():
@@ -82,7 +85,7 @@ def write_gen():
                 fh.write(new)
 
 
-BSRC.note(*([SPACE, TUNE] + CROPS_JS + ['core/city/' + f for f in CITY_JS] + sorted(BIO_MIN.values())))
+BSRC.note(*([SPACE, TUNE, MOD_MENU] + CROPS_JS + ['core/city/' + f for f in CITY_JS] + sorted(BIO_MIN.values())))
 if not BSRC.LISTING:
     write_gen()
 

@@ -100,3 +100,12 @@ Built in step **L3** of the shared target (`../PLAN.md` section 10): the spec ro
 (`tools/fit_lake_town.py weaver`), the plan and its verify (`verify.py --assert ?town=weaver` on the GPU lane), its
 `bake_towns.py` entry and tile, and the region drawing it. Done when the verify passes, `bake_towns.py weaver --check` reads
 the same, the node tests hold its census to the tune, and `tools/check_core_use.py` passes.
+
+## 10. Quest hooks (*proposed*, 2026-12-08)
+
+Proposed, for the owner to keep, change or strike: the facts are this plan's, the tune's and `LORE.md`'s, the trouble is
+invented. Erewhon's hooks, the ones that span the lake, and this index: `settlements/xanadu/QUEST-HOOKS.md`.
+
+1. **Idle Looms.** Wībhar's 300 looms weave the Sultanate's brocade from the north shore's silk, 1.2 kg of silk to a kilogram of brocade, and the silk comes from Malbari round by Phēr and Erehwon. This season it has not come (mulberry hook 2), the looms stand idle, and the weavers are paid by the piece. The brocade house sends the player to find the silk, and the weavers would rather the player found out who is holding it back to raise the price.
+2. **Stained Shallows.** The dye works' vats drain into the lake and stain the shallows. The town's own landing does not fish, but its neighbours' dugouts do, and the fishers of the south shore say the fish have gone from the stained water. They want the vats moved; the dyers say the lake is big.
+3. **Brocade on Chits.** The court bought this year's brocade for the Pleasure Dome's hangings on the Treasury's chits, promises to pay. The guild will not cut another bolt until the chits are paid, and the Sultan's mother will not wait for new hangings. Collecting from the Treasury, or persuading the guild, ties into Erewhon hook 1.

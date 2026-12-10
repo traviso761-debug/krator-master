@@ -39,13 +39,29 @@ function FURNISH(key,lx,ly,lz,lry,o){o=o||{};const c=PAF.cur;if(!c||!CURKEY){rep
 // ---- the registry hook: every place() gets its own record list (nested placements, the compound's slots, keep theirs) and the
 // interiors hook runs after a TOP-LEVEL placement (not a sub-building a compound places); frontOf()'s throwaway builds batch nothing
 const pafPlace=place,pafFrontOf=frontOf;
+// K1 (tools/asbuilt/FIX-PLANS.md plan 3): the interiors plan a building's street doors inside the shell the kit drew whole (the
+// merged shell Drum and Torus draw); a planned door out is cut when one of the kit's own openings (35-pa-open.js, PO.opens:
+// the openings this placement left, world space) stands at it: within its width along the face, 0.5 m of the face, and
+// reaching the floor. PAF.doors counts planned against cut, globalThis.KDOORCUT['post-apoc'] names it for the verify
+// harness's `doors-cut` assert (tools/harness.py); an uncut one is listed with the opening nearest it
+PAF.doors={planned:0,cut:0,uncut:0,first:[]};
+(globalThis.KDOORCUT=globalThis.KDOORCUT||{})['post-apoc']=PAF.doors;
+function pafOpens(){return (typeof PO!=='undefined'&&PO.opens)||[];}
+function pafDoorsCut(key,inst,opens){if(!inst||!inst.rooms)return;const T=PAF.doors,ids=new Set(inst.rooms.map(R=>R.id));
+ const isRoom=to=>to!=null&&(ids.has(to)||inst.rooms.some(R=>R.id.endsWith('.'+to)));
+ inst.rooms.forEach(R=>(R.doors||[]).forEach(d=>{if(!d.at||isRoom(d.to))return;T.planned++;const w=d.w==null?1:d.w,p=new THREE.Vector3(d.at[0],R.y+1,d.at[1]);
+  let near=1e9;const hit=opens.some(O=>{const q=p.clone().sub(O.c),along=Math.abs(q.dot(O.u)),across=Math.abs(q.dot(O.n));near=Math.min(near,Math.hypot(along,across));
+   return across<O.th/2+.5&&along<O.hw+w/2&&O.c.y-O.hh<=R.y+.5&&O.c.y+O.hh>=R.y+1.6;});
+  if(hit){T.cut++;return;}T.uncut++;
+  if(T.first.length<12)T.first.push({key,room:R.id,door:d.id||d.to||null,at:[+d.at[0].toFixed(2),+d.at[1].toFixed(2)],why:'no opening of the kit at it'+(near<1e9?' (the nearest '+near.toFixed(2)+' m off)':' (the building cut none)')});}));}
 place=function(key,x,z,ry,o){const d=DEFS[key];if(!d)return pafPlace.apply(this,arguments);o=o||{};const top=!CURKEY,keep=PAF.cur;
  const y=o.y!==undefined?o.y:terrainH(x,z);const M0=CM.clone().multiply(TF(x,y,z,ry||0)),e=M0.elements;
  const c=PAF.cur={key,seed:d.seed+(o.v|0)*7+(((Math.round(x*10)*73856093)^(Math.round(z*10)*19349663))>>>0)%9973,M0inv:M0.clone().invert(),ry:Math.atan2(e[8],e[10]),wealth:pafWealth(key),list:[]};
- let rec;try{rec=pafPlace.apply(this,arguments);}finally{PAF.cur=keep;}
+ const o0=pafOpens().length;let rec;try{rec=pafPlace.apply(this,arguments);}finally{PAF.cur=keep;}
  if(!rec)return rec;rec.furniture=c.list;
  if(top&&!PAF.dry&&PAF.interiors&&PAF.on){const it=KratorInteriors.sets.find(key);
-  if(it&&!it.skip){try{const r=PAF.interior(it,x,z,ry||0,PAF.adapter,{baseY:y,prefix:'pa.'+PAF.buildings.length+'.'}).summary;
+  if(it&&!it.skip){try{const RR=PAF.interior(it,x,z,ry||0,PAF.adapter,{baseY:y,prefix:'pa.'+PAF.buildings.length+'.'}),r=RR.summary;
+    pafDoorsCut(key,RR.result&&RR.result.inst,pafOpens().slice(o0));
     rec.interior={rooms:r.rooms,pieces:r.pieces,residence:r.residence};
     Object.assign(PAF.buildings[PAF.buildings.length-1],{key,interior:rec.interior});}catch(err){reportErr('interiors '+key+': '+(err.stack||err));}}}
  return rec;};
