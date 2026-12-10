@@ -1,6 +1,6 @@
 # Godot Biome Testbed, 5-Stage Flora, Geology & Zero-Glow Atmosphere Pitfalls
 
-Extracted from the 25-biome Godot Biome Testbed campaign (`godot/biome_testbed.gd`, `godot/<biome>/`, `godot/shaders/biome_testbed_ground.gdshader`, `godot/tools/export_biome_testbed.py`) so `pitfalls.md` stays focused on architecture, kits, and settlement sims.
+Extracted from the 42-biome / 235-station Godot Biome Testbed campaign (`godot/biome_testbed.gd`, `godot/<biome>/`, `godot/shaders/biome_testbed_ground.gdshader`, `godot/shaders/krator_lava.gdshader`, `godot/shaders/hearth_fan_fold.gdshader`, `godot/tools/export_biome_testbed.py`) so `pitfalls.md` stays focused on architecture, kits, and settlement sims.
 
 ---
 
@@ -45,3 +45,79 @@ Extracted from the 25-biome Godot Biome Testbed campaign (`godot/biome_testbed.g
 - **Transition & Unbuilt Planned Stations (`export_biome_testbed.py`)**: Synthesize missing planned stations and inter-biome transition hinges (partition-of-unity flexural hinges, en-echelon `KRELIEF.relay` ramps, desert oasis/guide-path microstations) natively at `2.0 m` core grid resolution (`world.json`, `far_terrain.json`, `station_meta.json`, `0` LFS pointers) with `manifest.json` sorted strictly `A -> Z`.
 - **Ray-Checked Hero Cameras**: Before batch-rendering (`--always-on-top`, quoted `'--'`, `--shot-batch=<abs_path>.json`, **never two Godot processes concurrently**), verify terrain ray clearance (`ray_y - terrain_h > +4 m`) over crater tuff-collars and pull cameras clear of foreground tree canopies.
 - **GDScript 4 Lambda Capture-by-Value Trap**: GDScript 4 lambdas (`var fn := func(...)`) capture local `int`/`float` variables **by value** (mutating a local copy while the outer counter stays `0`!). Always accumulate counts inside a captured `Dictionary` (`var totals := {"alien": 0, "yuni": 0}`), add explicit `: float` types on array-indexed literals, use `floorf()`, and verify `git diff --cached --name-only | Select-String '\.(uid|import)$'` is empty before `python tools/commit.py -F`.
+
+---
+
+## 7. Busted Tree & Flora Geometry Runbook (Pods, Umbrella Crowns, Combs, Reeds, Mangroves & Chalices)
+- **Cross-Biome HTML Export Leakage & Atomic Multi-Part Suppression (`biome_testbed.gd`)**:
+  - *Symptom*: Brown football pods (`eastabyss/pod`, `rift/pod`) float in mid-air or bare black/white sticks (`abyssal-savannah/barkU`, `eastabyss/trunk2`) poke out of trees in neighboring ecotone biomes (`crater-drylands/salt`, `savannah-rim/erim`, `savannah-rim/rim-slope`, `northern-hyperjungle/savanna-edge`, `galvanic/gossan`).
+  - *Root Cause*: Ecotone stations import neighboring kits' instanced buckets, and suppressing only `pod` or `leaflet` inside `if biome_id == "eastabyss":` leaves orphaned trunks/pods in adjacent biomes.
+  - *Rule*: Suppress superseded legacy multi-part HTML flora **centrally** in `BiomeTestbed._suppress_broken_cross_biome_export_flora(world_root)` on every station load, and always hide `trunk` + `bough`/`barkU`/`rod` + `plate`/`leaflet` + `pod` as an **atomic set**. Register every regional pass node in `_apply_exported_flora_visibility()`.
+- **Cauliflorous Pods & *Apis dorsata* Bee-Combs Must Weld Inside Limb Cylinders**:
+  - *Symptom*: Conical honeycombs (`combtree_beehives` on `savannah-rim/erim`) or stem pods hover as detached brown cones below angled limbs.
+  - *Root Cause*: Offsetting a hanging cone `-0.15 m` along `-Y` beneath a `45°–50°` tapered cylinder places its flat top outside the limb radius.
+  - *Rule*: Hang combs and cauliflorous pods under **near-horizontal** limbs (`elevation <= 16°`) or directly on the main bole (`r_bole * 0.86` embed), and weld D-shaped wax comb curtains `+0.06..0.10 m` *inside* the limb centerline `lerp(b_start, b_end, u)` so the limb cylinder penetrates the upper comb spine.
+- **Umbrella / Acacia Bough Overreach**:
+  - *Rule*: Never let straight cylinder boughs extend past thin horizontal leaf plates. Terminate every structural bough *inside* a multi-card arched frond + angled sprig rosette (`_add_leaf_umbrella_tier` / `_append_bough_rosette`) centered at `btip` and reaching `1.35–1.60×` past the bough tip, plus an apical crown pad.
+- **Full-Bleed `card.reed` Rectangular Hedge-Wall Trap & `3×3` Sprite-Sheet Cells**:
+  - *Symptom*: Oasis reeds (`catch/lasso`) render as flat-topped rectangular vertical walls; tropical shrubs show 9 miniature plants on a single quad.
+  - *Root Cause*: `core/materials/library/card.reed/albedo.png` has opaque culms extending all the way to `v = 0.0` (top UV edge), so `CELL_FULL` on a rectangular quad shears into a flat hedge top; `plants == 9` packs lacking explicit `cell` metadata default to `Rect2(0,0,1,1)`.
+  - *Rule*: Build reeds from 18–26 arching 4-segment triangle strips whose width pinches `w * (1.0 - pow(t, 1.45)) -> 0.0` at staggered heights (`1.15–2.38 m`) topped with nodding `CELL_TOP_MID` seed panicles, and auto-derive `Rect2((idx % 3)/3.0, (idx / 3)/3.0, 1/3.0, 1/3.0)` whenever `pack.json` reports `plants == 9`.
+- **Mangrove & Flooded Várzea Seabed Grounding**:
+  - *Rule*: Exported HTML mangroves (`ringisles/windward-spice-bay`) frequently terminate trunks above water (`water_h + 1.5 m`). Cluster lower bole vertices in `3.4 m` cells and extrude central tap-hearts, 4 arched prop-roots, and hovering stilt-tip extensions down to `terrain_h(x, z) - 0.95 m`.
+- **Nested Chalice / Hearth Cup Rim Z-Fighting**:
+  - *Rule*: Offset nested inner/outer chalice rings (`godshearth/prismbasin`) by `>= 3–5 cm` radially, `>= 2 cm` vertically, and `>= 6°` in flare pitch.
+
+---
+
+## 8. 4-Layer Exported Water Hierarchy & Cliff-Brink River / Waterfall Conforming
+- **The 4 Exported Water Locations**:
+  - An exported station can hold water meshes in **four** separate scene paths:
+    1. `World/Water`
+    2. `World/PageFrame/Water`
+    3. `World/PageFrame/Ground/Water` (created by `KData.water_sheet`)
+    4. `far_terrain_root/FarWater`
+  - Whenever a biome pass replaces a water body with a custom elevation/shader surface (e.g. `godthrone/blood` crimson ferric-brine plunge pool), hide or cull **all four** paths across the pool's AABB.
+- **Gorge Pools vs Baked `CoreTerrain` Bullseye Rings (`godshearth/xanaduspill`)**:
+  - Never replace irregular bank-fitted `KWater` gorge polygons with circular UV-disc pools (`alpha -> 0` at rim exposes baked yellow/turquoise vertex-color bullseyes on `CoreTerrain`). Dress the bank-fitted `KWater` polygon with an opaque deep-water shader (`alpha >= 0.99`, `+0.10..0.14 m` lift) and cover shore vertex-color rings with grounded 3D `ScallopedSinterApron` ledges.
+- **Cantilevered Cliff-Brink Rivers & Floating Waterfalls (`biome_testbed.gd :: _conform_water_flows_to_terrain`)**:
+  - Clip `flow` ribbon vertices flush to the cliff brow whenever underlying terrain drops `> 6.0 m` below the ribbon (`bowl/abyss-cataract`), and ray-seat `fall` top lips onto the upper rock headwall (`seouterwall/coppertarn`) so rivers never cantilever over empty space and waterfalls never hang in thin air.
+
+---
+
+## 9. C2-Quintic Shader Noise, `world_pos > 4 km` Precision & Active Volcanic Lava (`krator_lava.gdshader`)
+- **C1 Cubic Noise Waffle-Grid Trap (`3f^2 - 2f^3`)**:
+  - Finite-differencing cubic Hermite value noise (`f * f * (3.0 - 2.0 * f)`) for water, brine, or glacier `NORMAL`s creates discontinuous second derivatives (`+6` vs `-6`) across every integer cell boundary — rendering crisp `1 m × 1 m` square sky-reflection grids at grazing angles (`godthrone/blood` at `(8046, 7324)`). Likewise, uninterpolated `hash(floor(p * 0.006))` stamps `166 m` square tiles across caldera lava lakes, and unbounded `TIME * flow_speed * v_parab` stretches river/lava UVs into infinite pinstripes.
+  - **Rule**: Wrap world coordinates with `mod(p, 4096.0)` before hashing, use **C2-continuous Perlin quintic** interpolation `f * f * f * (f * (f * 6.0 - 15.0) + 10.0)` with rotated multi-octave FBM for normals, and keep parabolic stream phase offsets bounded.
+- **Active Volcanic Lava (`krator_lava.gdshader` + `vl_lava_pass.gd`) vs Strict Zero-Bioluminescence Lore**:
+  - **Biological Zero-Glow Law**: Hearths, Hot-Country Stills, Gills (except `glamp` faint blue **only** on in-breath `1.0 - breath_k`), Siphon Pits flora, Rheolith mineral-siloxane guilds, and Galvanic electro-flora have **`0` bioluminescence**.
+  - **Volcanic Blackbody Law**: Active lava lakes (`mode 0`), parabolic `KLava` Bingham pahoehoe channels & toes (`mode 1`), and `280 m` Pali lavafalls (`mode 2`) use `lowbias32` dual-Voronoi convective crust plates + Planckian blackbody emission (`580–1180 °C`), localized underglow lights (`volumetric_fog_emission_energy == 0.0` preserved), littoral `laze` steam plumes at sea entry, `heat`/`lava` `KHazard` volumes, and explicit exclusion of rock-stack landforms inside active caldera lake discs.
+
+---
+
+## 10. `GPUParticles3D` `billboard_keep_scale` Shaded Steam, Night Giant Floor & Underground Vaults
+- **Unshaded `1 m` Pearl-Necklace Steam Trap (`krator/atmos_import.gd :: _smoke`)**:
+  - In Godot 4 `StandardMaterial3D`, `BILLBOARD_PARTICLES` **ignores** `ParticleProcessMaterial.scale_min`/`scale_max`/`scale_curve` unless **`billboard_keep_scale = true`**! Leaving it `false` with `SHADING_MODE_UNSHADED` draws `1.0 m` glowing white dots at night (`riftrim/hearths`, `godthrone/gills`).
+  - **Rule**: Always set `mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES`, `mat.billboard_keep_scale = true`, `mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX`, `mat.vertex_color_use_as_albedo = true`, `mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED`, and a 4-stop fade-in/fade-out `GradientTexture1D` `color_ramp`.
+- **Navigable Night Floor ("Giant Full-Moon Rule") & Localized Rift Flora Illumination**:
+  - Krator's `30°` ringed Gas Giant provides permanent full-moon-equivalent skylight on surface nights: maintain navigable nocturnal ambient fill while keeping `volumetric_fog_emission_energy = 0.0`, keep Rift water non-self-luminous outside explicit `rf_algal_brine` blooms, and pair genuinely glowing Rift flora canopies with soft short-range localized `OmniLight3D` pools (`shadow_enabled = false`, `distance_fade_enabled = true`) so glowing organs actually illuminate surrounding fronds/ground.
+- **Underground Cavern Stations (`hearths/crystals`, `hearths/hold`, `y < -20 m`)**:
+  - Detect subterranean chambers (`is_underground` metadata or camera/floor `y < -20 m`), suppress surface 3D grass, surface 5-stage trees, and sky landforms (`not is_ug`), and enclose overhead voids with a `CULL_DISABLED` dark rock vault dome so exterior horizon sky/fog never leaks behind ceiling selenite crystals or stalactites.
+
+---
+
+## 11. Right-Hand-Rule Vertex Hinges (`hearth_fan_fold.gdshader`) & Sky / Eclipse / Geyser State Audits
+- **Vertex Hinge Sign Law**:
+  - For an outward radial vector `radial = normalize(vec3(pos.x, 0.0, pos.z))` and horizontal hinge axis `lat = normalize(cross(vec3(0.0, 1.0, 0.0), radial))`, the right-hand rule gives `cross(lat, radial) == +UP`.
+  - Therefore, a **positive** rotation angle pitches fans **UP** toward the zenith (`silvered daytime spindle`), and a **negative** angle pitches fans **DOWN** open to the night/eclipse sky: `float d_tilt = rest_tilt - target_tilt;` (writing `target_tilt - rest_tilt` inverts day and night!).
+- **Mandatory Multi-State A/B Batch Verification**:
+  - Whenever flora or landforms react to `sky.sun`, Giant midday eclipse (`force_eclipse`), geyser warning/eruption flinch (`WATER.geyser` `pre`/`dur`, `force_flinch`), or sidereal ground breath (`GILLS.breath(t)` at `1.0027379` cycles/day), render and `read_file`-verify **paired A/B state shots** from the identical camera (`day spindle` vs `midday eclipse open` vs `01:30 night open`; `normal wind-sail` vs `eruption flinch`; `out-breath mist wall` vs `in-breath`).
+
+---
+
+## 12. `KratorCook.decode()` Git LFS Pointer Guard & Kit `.glb` Hydration Safety
+- **54 MB WebP Backtrace Stall (`krator/cook.gd`)**:
+  - Passing an unpulled ~130-byte ASCII Git LFS pointer (`"version https://git-lfs.github.com/spec/v1..."`) to `Image.load_webp_from_buffer(bytes)` triggers hundreds of thousands of C++ `_webp_mem_loader_func` error backtraces (`54+ MB` log spam, stalling station loads for `2.5+ min`).
+  - **Rule**: At the top of `KratorCook.decode(bytes)`, if `bytes.size() < 256` (or the first 4 bytes equal `"vers"`), return `Image.new()` immediately before calling WebP/PNG/JPG decoders.
+- **Never Raw-Spawn `res://data/kits/<culture>.glb` `get_child(0)`**:
+  - Packed `kits/<culture>.glb` files hold multi-building 40 m palace/fortress chunks requiring `MultiKitCity` `pack.json` material hydration; instantiating `get_child(0)` via `GLTFDocument` drops giant untextured white blocks into rural stations. Use `MultiKitCity`, standalone `res://data/stations/*_rig.glb` (verifying `ResourceLoader.exists(path)` and `not is_lfs_pointer(path)` *before* building any terrace plinth, with `plinth_top <= rig_lo + 0.08 m`), or 1K-PBR vernacular camp builders (`0` OBB overlaps between highway/sanctuary/compound footprints).

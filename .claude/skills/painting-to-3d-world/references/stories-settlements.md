@@ -159,3 +159,29 @@ planner, on `core/city`, with resource villages round them and an economy that t
   milliseconds a frame (more while far behind), pose people at the motion time plus the minute's fraction, and set the
   clock to the export's minute when one is asked for. A sea route between towns is A* over water cells pulled taut,
   checked at full detail (a coarse height read hides reefs).
+
+## 5ag. A capital on a hexagonal grid: Fulcrum's first ward (Dec 2026)
+
+Fulcrum is the Eternal State's capital (`settlements/fulcrum`), one `KCITY.hex` plan (`core/city/hex/38`) of combs of 37
+lots, of which the page fills and draws one quay ward; the Forbidden City (`kits/forbidden-city`, a fork of
+`kits/star-arcology`) is its centre. What the first ward taught:
+
+- **A comb a canal cuts below 19 lots is a strip**, and was left empty. The plan now records each strip's lots as rows
+  (`S.rows`: `{id, strip, ward, slot, x, z, ry}`), each turned to the nearest corridor's nearest point, and the infill builds
+  them from a row grammar (`row` faces the water, `back` faces none) named by `rowGrammarOf`. A strip with a row past the
+  300 m porter's reach of the landing stays open apron: the page's reach check caught a row at 310 m.
+- **`faceOf`** gives a comb's middle piece a point to face (the landing): the granary and the market hall now look at the quay
+  instead of a seeded sixth. The turn snaps to the allowed set (odd twelfths for a flower, sixths for a big piece).
+- **`core/lod` on a furnished page** (`'lod'` in `CORE_DIRS`, `'core/lod'` in `CORE_TAKEN`): 101 meshes in 140 chunks, the
+  overview's triangles halved (1.67 M to 0.81 M), a street view only 8-12%. The page's own LOD cells cannot lift as they
+  stand, because the engine batches the whole page's furniture at once (`core/engine/91f-furnish.js`).
+- **The modular kit was bundled and not placed.** `ETMOD` (sixteen frames, poor to ministry) was in the page, but the
+  grammars named `et_hex_house` and `et_shophouse`: 84 and 50 copies of one building each, and the owner saw at once that
+  the ward "looks very samey". The grammars now spread each house and shop weight over the fixed piece and five modular
+  frames, every one seeded by its lot: 95 of 180 sites modular, the fixed ones kept among them. The page's fill check then
+  failed every modular house, because a modular def declares its lot with the yard (14.2 by 15.6 m for a common house);
+  it now measures the frame's drawn plan. The walls stay mostly cream limewash, the State's core palette: variety comes
+  from plan and roof, and a wider palette is the owner's call.
+- **A height rule read against the model**: "a storey under the Sanctum podium's parapet" puts the cap at 31.3 m, 5-7
+  storeys, against the 9-16 the same answer asked for. Recorded as a fork with a default (the solid's underside, 75 m) that
+  changes nothing on the page, rather than picked silently (`settlements/fulcrum/PLAN.md`).

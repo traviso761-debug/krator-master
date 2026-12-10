@@ -1,6 +1,6 @@
 # Open-World Biome Deployment Handoff (`claude/xs01-terrain-d60096` Architecture)
 
-> **Purpose**: Engineering handoff for deploying **God's Hearth** (`godshearth`), **Rift** (`rift`), **Rift Rim** (`riftrim` — North Glass Rim, South Black Rim, West Veiled Rim), and **all future station biome punch-ups** (starting with **Godthrone + Copper Glacier + Firebliss**) onto the continuous floating-origin open-world terrain (`godot/xanadu_open.gd`, `godot/krator/xa_region_ground.gd`, `godot/esper/es_ground.gdshader`, and sibling sphere regions), following the pattern proven by Opal Valley on `claude/xs01-terrain-d60096` (`4fddceff4`).
+> **Purpose**: Engineering handoff for deploying the complete **42-biome / 235-station** Godot Biome Testbed suite — including **God's Hearth**, **Rift**, **Rift Rim** (N/S/W), **Galvanic**, **Godthrone + Copper Glacier + Firebliss**, **Labyrinth**, **Catch / Twins / Bowl / SE Desert / E Badlands / East Abyss**, **Oidong / High Rift / SE Outer Wall / Stalker Gate**, **SE Tectonic Basin** (`loom-chasms`, `siphon-pits`, `slabfields`), **Ring Sea / Hyperjungle / Karst Bays / Throne / Geyser**, **Highlands & Lowlands** (`swhighlands`, `swlowlands`, `nwlowlands`, `nhighlands`, `shighlands`), **Crater Drylands & Savannah Rim**, **Unified Geothermal Life** (Hearths, Hot-Country Stills, Sidereal-Breath Gills, Siphons), **Rheolith Mineral-Siloxane Biosphere**, and **Active Volcanic Lava (`KLava`)** — onto the continuous floating-origin open-world terrain (`godot/xanadu_open.gd`, `godot/krator/xa_region_ground.gd`, `godot/esper/es_ground.gdshader`, and sibling sphere regions), following the pattern proven by Opal Valley on `claude/xs01-terrain-d60096` (`4fddceff4`).
 
 ---
 
@@ -195,6 +195,63 @@ flowchart TD
     - **`godthrone`**: `tibasalt` + lunar orange/black glass-bead fountain halos above the `8.5 km` dry-cold line, ochre `palagonite` below, `megabreccia` overturned-flap blocks on the Outer Wall crest (`rim`), and **Bloodfalls** crimson iron-brine ice staining + `ground.riverweed.red` down **Qol Ḍrāi** (`blood`).
     - **`copperglacier`**: `secondary-ejecta` crater collar + `contact-marble` seamed with vivid green malachite & azure azurite (`azurite`, `pass`), `ice.glacier.verdigris` banded blue glacier tongues + `KGLACIER` ice-cave portals & calving tarn bergs (`snout`, `icefield`), and metallophyte `frostcoral` / `copperflower` gated by `KRES` copper prospectivity.
     - **`firebliss`**: Bimodal `tibasalt` / vitreous flow-banded `obsidian-pancake` domes (`5` flat-topped Glasses), `KTHERM` geothermal snow-melt valleys (`vale`, `glen`, `east`) with steaming Taupō-style sinter/mud-pot basins, **Firebliss Mons** glaciated fumarole crater (`mons`), and seasonal **Kimr / Fellgang** hunting & obsidian-knapping camps.
+
+---
+
+### F. Highlands & Lowlands 5-Biome Suite (`swhighlands`, `swlowlands`, `nwlowlands`, `nhighlands`, `shighlands`)
+
+- **Source Modules**: `godot/highlands_lowlands/hl_flora_and_landforms.gd`, `hl_fauna_and_sites.gd`, `hl_region_pass.gd`.
+- **Five Separate `L8` SDF Masks (`BAND = 340 m, JITTER = 150 m`)**:
+  1. **`swhighlands`** (`sw_highlands.png`): Dissected red-sandstone & basalt tablelands, 5-stage `candelabra_euphorbia`, `flat_crown_acacia`, and `highland_dragon_tree`, terraced dry-stone pastoral compounds, and upland ungulate/raptor rings.
+  2. **`swlowlands`** (`sw_lowlands.png`): Warm monsoon alluvial floodplains, oxbow backwaters, 5-stage `buttress_fig`, `rain_samanea`, and `floodplain_bamboo_clump`, raised-pile timber/thatch granaries, and wetland wading/megafauna guilds.
+  3. **`nwlowlands`** (`nw_lowlands.png`): Coastal-maritime mist plains & wind-sheared heath-woodland mosaics, 5-stage `wind_cypress`, `peat_birch`, and `coastal_wax_myrtle`, flagstone causeways, and lowland cervids/waterfowl.
+  4. **`nhighlands`** (`n_highlands.png`): High cold continental granite/slate massifs & alpine meadows (`>= Skywatch` bar), 5-stage `montane_cedar`, `subalpine_larch`, and `alpine_cushion_heath`, snow-line scree fans, and yak/takin/ibex herds.
+  5. **`shighlands`** (`s_highlands.png`): Cool windswept tussock-moor & glaciated tors, 5-stage `southern_beech`, `moor_tree_fern`, and `tussock_speargrass`, dry-stone windbreaks, and flightless ratite / wool-grazer guilds.
+
+---
+
+### G. Crater Drylands & Savannah Rim (`crater-drylands`, `savannah-rim`)
+
+- **Source Modules**: `godot/crater_drylands/cd_flora_and_landforms.gd`, `cd_region_pass.gd`, `godot/savannah_rim/sr_flora_and_landforms.gd`, `sr_region_pass.gd`.
+- **Crater Drylands (`crater_drylands.png`)**: Impact-breccia ejecta blankets, concentric inner/outer crater ramparts, desiccation-cracked `salt` pan sumps, and rotational fire-burn mosaics (`burn` charcoal-ash sward gradient -> pioneer `pyrophyte_grass_tree` & `copper_mallee` -> climax `bottle_kurrajong`).
+- **Savannah Rim (`savannah_rim.png`)**: Rim-scarp Miombo/Acacia-grade woodland grading from `serim` (`incense_boswellia` frankincense outcrops + resin-tapping camps) and `erim` (tall pale-barked `combtree_beehives` with horizontal tualang limbs and welded golden *Apis dorsata* D-shaped wax comb curtains + red-laterite cathedral termite spires) down `rim-slope` ecotone into neighboring lowlands (`0` leaked `eastabyss/pod` or bare `barkU` sticks).
+
+---
+
+### H. Unified Geothermal Life: Thermosynthetic Hearths, Hot-Country Stills, Sidereal-Breath Gills & Siphons
+
+- **Source Modules**: `godot/hearths_gills/hg_thermosynth_and_gills.gd`, `godot/shaders/hearth_fan_fold.gdshader`, `godot/tectonic_basin/tb_flora.gd`.
+- **Two-Country Thermosynthetic Hearths (`rift_rim_n` `3.4–3.7 km` Rim Dress vs `oidong` `4.3 km` Cold-Rosette Dress)**:
+  - Driven continuously by `KTHERM` ground temperature `T_soil`, solar elevation, and Giant equinox eclipse state (`hearth_fan_fold.gdshader` right-hand-rule hinge `d_tilt = rest_tilt - target_tilt`, **`0` bioluminescence**):
+    - `T_soil >= 60 °C`: Bare fumarole mouths + `ember` radiator mats; `40–80 °C` pool rims carry convective `kettle` (`boil_cup`) chalices.
+    - `25 °C <= T_soil < 60 °C`: Live 5-stage `hearth` heat-pipe discs (`coal` moss floor, `tallow` wax beads exuded on stalks) — folded into silver-green photosynthetic spindles by day, opening black radiator fans flat to the zenith at night **and** for up to 2 hours at midday during Giant eclipse seasons; ringed by `10–25 °C` creeping `stoker` runners, `shade` caps, and outer concentric rings of white hollow `stalkdead` pipes recording centuries of `< 1 m/yr` vent migration.
+    - Subterranean Tungang warm-vent holds (`hearths/crystals`, `hearths/hold`): enclosed rock vaults, giant hydrothermal selenite prisms, dark-crop beds, and `hearth_wax` / `hearth_brine` trade parcels (`KratorItemCatalog`).
+- **Hot-Country Cousin — The Stills (`geyser/stills`, `ringisles`, `throne`, `-400..-1,600 m`, `1.9–2.0 atm`)**:
+  - Rooted strictly in `119 °C` boiling pools/cones outside the scald spray line: `15–30 m` `still` heat-pipe giants whose unsilvered black fans stand **across the sea wind** and **edge-on to the sun** all day, folding shut on `WATER.geyser` warning/eruption flinch (`pre`/`dur`), paired with white silicified `stillglass` ghosts, warm-runoff `sailcup`s, and scalded-apron `spraymat`s.
+- **Sidereal-Breath Gills (`godthrone` Red Gills, `catch`/`twins` White Gills & Candles, `xanadu` Alph's Head)**:
+  - Driven by Krator's sidereal tidal-libration phase `GILLS.breath(t)` (`ph = TAU * t * 1.0027379`, drifting ~4 min/day alongside the Giant's `1.6°` daily nod):
+    - *Red Gills* (`godthrone/gills`, `gills-ladder` `5.4 -> 8.7+ km`): Radial `KCAVERN.trench` swarms lined with `10–90 m` flared rust-and-black `breath_pipe` chimneys, `rust_collar`s, `GILLS.breath(t)`-driven `bellows` diaphragms, streaming/sucked-in `fringe` filaments, in-breath-only faint blue `throat_lamp`s, downwind ferric `dewmat` / `saltcup` / `rustwood` / rolling `rollbead` breath meadows, stepping upslope into Erebus fumarolic `icepipe`s (`8.5–12 km`) and `frost_jet`s (`12–15 km`).
+    - *White Gills, Qadal Candles & Pass* (`catch/gills`, `gills-candles`, `gills-pass`): Serpentinite brucite-carbonate squat branching white reefs, burning H2-CH4 blue `candles` (`heat` `KHazard`), Flashing-Eye Monks' pipe-base cells & Geomancer capped gas-house, and caravan chain-and-cairn pass ladder.
+    - *Alph's Head* (`xanadu/gills`, `~6.3 km`): Subglacial white gill chimneys over the Sacred River reservoir forcing the daily `90 m` `Alph-bi Bhlo` chasm fountain eruption on peak out-breath.
+  - Wire `KHazardWorld` (`gas`/anoxic H2-CH4-H2S out-breath plumes, `suction` in-breath throat draughts, `heat` candles/boiling pools) and trade goods (`hearth_wax`, `hearth_brine`, `gill_oxide_ore`, `siphon_wax`).
+
+---
+
+### I. Rheolith Mineral-Siloxane Biosphere (`rheolith` & 21 Volcanic Host Stations)
+
+- **Source Modules**: `godot/rheolith/rh_volcanic_pass.gd` (pure GDScript twin of `RHEO_PHYS`), `godot/data/stations/rheolith/*_rig.glb`.
+- **Continuous Geochemical & Thermal Envelope**:
+  - Active across `throne`, `godthrone`, `firebliss`, `copperglacier`, `highrift`, `siphon-pits`, and dedicated `rheolith` stations (`blister-bench`, `solfatara-glen`, `vitriol-bath`, `slag-delta`) wherever volcanic `HF`/`H2SO4`/`SO2` fumarolic flux meets basaltic/obsidian/skarn silica (`110–340 °C` pore space, **`0` bioluminescence**, matte `0.85–0.92` vesicular basalt/sinter roughness with `clearcoat_enabled = false` on `bell_blister` domes).
+  - Streams all **4 live subsurface mineral-siloxane guilds**, **8 surface mineral byproducts** (including exfoliating white silica `collars` and radial cristobalite `star-eggs` graded across Near/Mid/Far distances), **4 harvestable alchemical reagents** + Ranj's **Hot Vitriol Bath** retort rig (guarded by `ResourceLoader.exists` + flush plinth seating), Ranj's physiological heat/acid viability envelope, and `heat`/`acid` `KHazardWorld` zones.
+
+---
+
+### J. Active Volcanic Lava & `KLava` Bingham Flows (`throne`, `godthrone`, `firebliss`, `highrift`, `slabfields`)
+
+- **Source Modules**: `godot/shaders/krator_lava.gdshader`, `godot/volcanic_lava/vl_lava_pass.gd`.
+- **Pre-River Siting & Three Physical Shader Modes**:
+  - Carve caldera lava-lake craters (`throne/caldera-rim`), pyroduct skylight trenches, and Bingham flow channels via `Sites.place(region)` *before* `carve_rivers()`, suppressing rock-stack landforms and flora inside active lava polygons.
+  - Bind `krator_lava.gdshader` across **`mode 0`** (`lowbias32` dual-Voronoi convective crust plates + Planckian blackbody incandescence `580–1180 °C`), **`mode 1`** (`KLava` cellular-automaton Bingham pahoehoe sheets, levees, and ropy cord folds), and **`mode 2`** (`280 m` Pali lavafalls, littoral `laze` steam plumes with `billboard_keep_scale = true`, localized rock underglow preserving `volumetric_fog_emission_energy == 0.0`, and `lava`/`heat` `KHazardWorld` polygons).
 
 ---
 
