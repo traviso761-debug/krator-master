@@ -60,7 +60,7 @@ func clear_all() -> void:
 	if _spawner != null and is_instance_valid(_spawner):
 		if _spawner.get_parent() != null:
 			_spawner.get_parent().remove_child(_spawner)
-		_spawner.queue_free()
+		_spawner.free()
 	_spawner = null
 
 

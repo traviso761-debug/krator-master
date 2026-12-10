@@ -1,0 +1,55 @@
+{
+  "biome": "throne",
+  "station": "savanna",
+  "page": "biomes/throne/dist/throne-savanna.html",
+  "box": [
+    -60,
+    -996,
+    460,
+    -476
+  ],
+  "hero_view": {
+    "name": "The mountain from the savanna",
+    "pos": [
+      200,
+      1039,
+      -504
+    ],
+    "target": [
+      200,
+      1770.24,
+      -5700
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The mountain from the savanna",
+      "pos": [
+        200,
+        1039,
+        -504
+      ],
+      "target": [
+        200,
+        1770.24,
+        -5700
+      ],
+      "agl": 8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 49,
+    "instances": 5328,
+    "buckets": 4,
+    "triangles": 29633,
+    "materials": 62,
+    "textures": 58,
+    "records": 260,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

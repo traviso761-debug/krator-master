@@ -89,15 +89,11 @@ void fragment() {
 		float rip_fade = (1.0 - smoothstep(45.0, 260.0, dist)) * (1.0 - scum_fil * 0.55);
 		vec3 n_ws = normalize(vec3((h0 - hx) * 0.26 * rip_fade, 1.0, (h0 - hz) * 0.26 * rip_fade));
 
-		// Nocturnal bioluminescent swirl ribbons along algal eddy fronts
-		float bio_front = smoothstep(0.56, 0.72, swirl) * (1.0 - smoothstep(0.74, 0.88, swirl));
-		vec3 em = biolum_col * (bio_front * (0.12 + 1.55 * night_glow) + scum_fil * 0.32 * night_glow);
-
 		ALBEDO = col;
 		NORMAL = normalize((VIEW_MATRIX * vec4(n_ws, 0.0)).xyz);
 		ROUGHNESS = mix(0.07, 0.46, clamp(ribbon * 0.45 + scum_fil * 0.65, 0.0, 1.0));
 		SPECULAR = mix(0.68, 0.24, scum_fil);
-		EMISSION = em;
+		EMISSION = vec3(0.0);
 	} else {
 		// Cool Sky-Island Cloud-Forest Cascade & Mountain Stream (`highland`)
 		float slope_k = clamp(1.0 - abs(v_wn.y), 0.0, 1.0);
@@ -117,6 +113,6 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * vec4(n_ws, 0.0)).xyz);
 		ROUGHNESS = mix(0.08, 0.44, foam);
 		SPECULAR = 0.64;
-		EMISSION = vec3(0.04, 0.08, 0.10) * foam;
+		EMISSION = vec3(0.0);
 	}
 }

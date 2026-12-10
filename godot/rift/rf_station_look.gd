@@ -38,6 +38,7 @@ var _active_cam: Camera3D = null
 var _active_station := ""
 var _water_mats: Array[ShaderMaterial] = []
 var _fog_mats: Array[FogMaterial] = []
+var _biolum_lights: Array[OmniLight3D] = []
 var last_stats := {}
 
 
@@ -54,12 +55,13 @@ func clear_pass() -> void:
 	_active_station = ""
 	_water_mats.clear()
 	_fog_mats.clear()
+	_biolum_lights.clear()
 	if _fauna != null:
 		_fauna.call("clear_fauna")
 	if _rf_root != null:
 		for ch: Node in _rf_root.get_children():
 			_rf_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_rf_root.visible = false
 	# Restore default non-volumetric sky state when leaving Rift so sibling biomes start clean
 	var host_p := get_parent()
@@ -70,6 +72,33 @@ func clear_pass() -> void:
 			env.volumetric_fog_enabled = false
 			env.fog_aerial_perspective = 0.0
 			env.fog_light_energy = 0.85
+
+
+func _spawn_biolum_light(pos: Vector3, col: Color, base_energy: float, radius_m: float) -> void:
+	var ol := OmniLight3D.new()
+	ol.position = pos
+	ol.light_color = col
+	ol.omni_range = radius_m
+	ol.omni_attenuation = 1.25
+	ol.shadow_enabled = false
+	ol.light_volumetric_fog_energy = 0.0
+	ol.distance_fade_enabled = true
+	ol.distance_fade_begin = 145.0
+	ol.distance_fade_length = 45.0
+	ol.set_meta("base_e", base_energy)
+	ol.light_energy = 0.0
+	ol.visible = false
+	_rf_root.add_child(ol)
+	_biolum_lights.append(ol)
+
+
+func _sync_biolum_lights(night_k: float) -> void:
+	var on := night_k > 0.015
+	for ol: OmniLight3D in _biolum_lights:
+		if ol != null and is_instance_valid(ol):
+			ol.visible = on
+			if on:
+				ol.light_energy = float(ol.get_meta("base_e", 1.5)) * night_k
 
 
 func _process(delta: float) -> void:
@@ -93,9 +122,10 @@ func _process(delta: float) -> void:
 			if _flora_mats.has("lantern_warm_pod"):
 				var lm := _flora_mats["lantern_warm_pod"] as StandardMaterial3D
 				lm.emission_energy_multiplier = lerpf(0.48, 2.15, night_k)
+			_sync_biolum_lights(night_k)
 			for wm: ShaderMaterial in _water_mats:
 				if wm != null:
-					wm.set_shader_parameter("night_glow", night_k)
+					wm.set_shader_parameter("night_glow", 0.0)
 			if (sky_v as Object).get("env") is Environment:
 				_sync_station_env((sky_v as Object).get("env") as Environment, _active_station, night_k)
 
@@ -200,8 +230,10 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 		if sky_v is Object and (sky_v as Object).get("env") is Environment:
 			var hr := float((sky_v as Object).get("hour")) if (sky_v as Object).get("hour") != null else 15.0
 			var nk := maxf(smoothstep(17.4, 20.4, hr), 1.0 - smoothstep(4.6, 7.3, hr))
+			_sync_biolum_lights(nk)
 			_sync_station_env((sky_v as Object).get("env") as Environment, station_id, nk)
 
+	stats["biolum_lights"] = _biolum_lights.size()
 	last_stats = stats
 	return stats
 
@@ -559,6 +591,32 @@ func _dress_items(station_id: String, world_root: Node3D, lib_dir: String, stats
 		mmi.material_override = mat_cache[ckey]
 		stats["items_dressed"] = int(stats["items_dressed"]) + 1
 
+		# Attach clustered local bioluminescent OmniLight3Ds to exported glowing Rift gill-caps, rosettes & lantern cones!
+		if not is_cloud and (nm.contains("bpad") or nm.contains("cone") or nm.contains("irosette") or nm.contains("curl")):
+			var mm_l := mmi.multimesh
+			var n_i := mm_l.instance_count
+			var step_l := maxi(1, n_i / 16)
+			for ii: int in range(0, n_i, step_l):
+				if _biolum_lights.size() >= 28:
+					break
+				var xf_l := mmi.global_transform * mm_l.get_instance_transform(ii)
+				var p_l := xf_l.origin
+				if _active_sampler != null and not bool(_active_sampler.call("in_core_box", p_l.x, p_l.z, 12.0)):
+					continue
+				var too_close := false
+				for ex_l: OmniLight3D in _biolum_lights:
+					if ex_l.position.distance_squared_to(p_l) < 17.5 * 17.5:
+						too_close = true
+						break
+				if not too_close:
+					var gh_l := float(_active_sampler.call("terrain_h", p_l.x, p_l.z)) if _active_sampler != null else p_l.y
+					var l_pos := Vector3(p_l.x, clampf(p_l.y, gh_l + 1.8, gh_l + 11.0), p_l.z)
+					var l_col := Color(0.20, 0.96, 0.80) if (nm.contains("bpad") or nm.contains("cone")) else Color(0.36, 0.88, 0.96)
+					_spawn_biolum_light(l_pos, l_col, 2.05, 23.0)
+					if l_pos.y > gh_l + 4.5:
+						# Sub-canopy ground bounce pool directly beneath tall exported gill pagodas
+						_spawn_biolum_light(Vector3(p_l.x, gh_l + 2.1, p_l.z), l_col, 1.35, 16.0)
+
 
 # ==============================================================================
 # 3. ALGAL SEA BRINE vs. CLOUD-CASCADE WATER & SHORELINE SAMPLING
@@ -669,7 +727,7 @@ func _sync_station_env(env: Environment, station_id: String, night_k: float) -> 
 	var day_k := clampf(1.0 - night_k, 0.0, 1.0)
 	var allow_vol := (RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless")
 	env.fog_enabled = true
-	env.ambient_light_sky_contribution = 0.96
+	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_k)
 	for fm: FogMaterial in _fog_mats:
 		if fm != null and is_instance_valid(fm):
 			var bd := float(fm.get_meta("base_d", 0.003))
@@ -684,7 +742,7 @@ func _sync_station_env(env: Environment, station_id: String, night_k: float) -> 
 		env.fog_sun_scatter = lerpf(0.15, 0.0, night_k)
 		env.fog_density = lerpf(0.00088 if station_id == "highland" else 0.00050, 0.00018, night_k)
 		env.fog_aerial_perspective = lerpf(0.14, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.04, 0.44, night_k)
+		env.ambient_light_energy = lerpf(1.04, 0.96, night_k)
 		if allow_vol:
 			env.volumetric_fog_enabled = true
 			env.volumetric_fog_density = lerpf(0.0028 if station_id == "highland" else 0.0015, 0.00025, night_k)
@@ -694,7 +752,7 @@ func _sync_station_env(env: Environment, station_id: String, night_k: float) -> 
 			env.volumetric_fog_anisotropy = 0.34
 			env.volumetric_fog_length = 240.0
 	elif station_id in ["jungle", "floor"]:
-		# STEAMY ABYSSAL HYPERJUNGLE FLOOR (`jungle`, `floor` — 1.91–2.3 atm: crisp sunlit contrast by day, pitch-dark horizon match at night so ONLY bioluminescence glows!)
+		# STEAMY ABYSSAL HYPERJUNGLE FLOOR (`jungle`, `floor` — 1.91–2.3 atm: crisp sunlit contrast by day, giant-lit navigable floor + local bioluminescence at night!)
 		var sky_fog_j := _sky_horizon_fog_linear(Color(0.44, 0.56, 0.46), night_k)
 		var day_haze := Color(0.40, 0.54, 0.42).srgb_to_linear()
 		env.fog_light_color = sky_fog_j.lerp(day_haze, 0.26 * day_k)
@@ -702,7 +760,7 @@ func _sync_station_env(env: Environment, station_id: String, night_k: float) -> 
 		env.fog_sun_scatter = lerpf(0.18, 0.0, night_k)
 		env.fog_density = lerpf(0.00068, 0.00018, night_k)
 		env.fog_aerial_perspective = lerpf(0.12, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.02, 0.42, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.96, night_k)
 		if allow_vol:
 			env.volumetric_fog_enabled = true
 			env.volumetric_fog_density = lerpf(0.0022, 0.00025, night_k)
@@ -719,7 +777,7 @@ func _sync_station_env(env: Environment, station_id: String, night_k: float) -> 
 		env.fog_sun_scatter = lerpf(0.16, 0.0, night_k)
 		env.fog_density = lerpf(0.00038, 0.00012, night_k)
 		env.fog_aerial_perspective = lerpf(0.10, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.02, 0.44, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.96, night_k)
 		env.volumetric_fog_enabled = false
 
 
@@ -855,6 +913,9 @@ func _build_station_landforms_and_atmosphere(station_id: String, sampler: RefCou
 		if m_sl != null and _flora_mats.has("biolum_gill"):
 			var mi_sl := MeshInstance3D.new(); mi_sl.name = "LuminousSlimeFilms"; mi_sl.mesh = m_sl; mi_sl.material_override = _flora_mats["biolum_gill"]
 			_rf_root.add_child(mi_sl)
+			for i_sl: int in range(0, n_bio, 3):
+				var bp_l: Vector3 = bio_sites[i_sl]
+				_spawn_biolum_light(bp_l + Vector3(0.0, 1.35, 0.0), Color(0.24, 0.96, 0.76), 1.30, 14.0)
 
 		# 2. Sultry Low Ground-Hugging Hyperjungle Steam FogVolumes + Glowing Bioluminescent Spore Motes & Steam Plumes!
 		_spawn_fog_bank(Vector3(cx, cy + 5.5, cz), Vector3(440.0, 14.0, 440.0), 0.015,
@@ -1125,6 +1186,23 @@ func _populate_rift_flora(station_id: String, sampler: RefCounted, _shore_sites:
 
 			if stg in ["mature", "veteran"] and sp_pick in ["lacecap_pagoda", "abyssal_frill_column", "cloud_beard_lantern"] and hero_anchors.size() < 18:
 				hero_anchors.append(Vector3(wx, gh, wz))
+
+			# Spawn Forward+ clustered OmniLight3Ds under glowing Rift gill-canopies & lantern pods so they illuminate trunks, roots & ground!
+			if stg in ["juvenile", "mature", "veteran"] and sp_pick in ["lacecap_pagoda", "abyssal_frill_column", "maw_trumpet_colony", "reef_chimney_coral", "cloud_beard_lantern"] and _biolum_lights.size() < 96:
+				var near_other := false
+				var cand_p := Vector3(wx, gh + 4.4 * sc, wz)
+				for ex_ol: OmniLight3D in _biolum_lights:
+					if ex_ol.position.distance_squared_to(cand_p) < 16.5 * 16.5:
+						near_other = true
+						break
+				if not near_other:
+					if sp_pick == "cloud_beard_lantern":
+						_spawn_biolum_light(Vector3(wx, gh + 4.6 * sc, wz), Color(1.0, 0.70, 0.28), 1.85, 22.0)
+					else:
+						var gill_c := Color(0.20, 0.96, 0.78) if sp_pick != "maw_trumpet_colony" else Color(0.32, 0.92, 0.88)
+						_spawn_biolum_light(Vector3(wx, gh + 5.0 * sc, wz), gill_c, 2.15, 24.0)
+						if stg in ["mature", "veteran"] and sp_pick == "lacecap_pagoda":
+							_spawn_biolum_light(Vector3(wx, gh + 1.9 * sc, wz), gill_c, 1.35, 15.0)
 
 	# 2. Multi-Phase Understory & Crest/Savanna Micro-Habitat Clusters
 	var u_step := 9.5 if station_id != "savannah" else 13.5

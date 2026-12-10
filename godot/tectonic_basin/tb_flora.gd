@@ -263,7 +263,10 @@ static func _make_card_mat(
 	rough: float = 0.72,
 	uv_rect: Rect2 = RECT_9CELL_MID
 ) -> StandardMaterial3D:
-	var m := OhFauna.make_pbr(folder, tex_fn, tint, rough, 0.0, Vector3.ONE, false)
+	var m := OhFauna.make_pbr(folder, tex_fn, tint, maxf(rough, 0.76), 0.0, Vector3.ONE, false)
+	m.roughness_texture = null
+	m.roughness = maxf(rough, 0.76)
+	m.metallic_specular = 0.13
 	m.uv1_scale = Vector3(uv_rect.size.x, uv_rect.size.y, 1.0)
 	m.uv1_offset = Vector3(uv_rect.position.x, uv_rect.position.y, 0.0)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -377,18 +380,24 @@ static func _build_woolly_siphon(st_i: int, mats: Dictionary) -> ArrayMesh:
 		var h_sl := (H * 0.68 / float(maxi(2, n_sl))) * 0.72
 		_add_dome(B_fleece, p_c, r_sl, h_sl, 7, 14, Color(0.86, 0.72, 0.44), Color(1.0, 0.92, 0.68), 14, 0.11, true)
 
-	# Crown condensate filament fronds on juvenile..veteran
-	if st_i >= 2:
+	# Canonical hanging shaggy hydrocarbon machine-wax fleece fringes (`spfringe`, amber-ochre `0xd8a85a`, 0 green Earth ferns!)
+	if st_i >= 1:
 		var top_c: Vector3 = pts[8]
 		var n_fr := 4 + st_i * 2
 		for fi: int in n_fr:
 			var ang := (float(fi) / float(n_fr)) * TAU
-			var rim_p := top_c + Vector3(cos(ang), -0.35, sin(ang)) * (rb * 1.22)
-			_add_crossed_card(B_plume, rim_p, rb * 1.45, rb * 1.65, ang, Color(0.82, 0.72, 0.44), Color(0.96, 0.90, 0.66), 0.35)
+			var rim_p := top_c + Vector3(cos(ang) * rb * 1.16, -rb * 1.35, sin(ang) * rb * 1.16)
+			_add_crossed_card(B_plume, rim_p, rb * 0.92, rb * 1.55, ang, Color(0.74, 0.52, 0.24), Color(0.92, 0.72, 0.40), 0.12)
+		if st_i >= 3:
+			var mid_c: Vector3 = pts[5]
+			for fi2: int in n_fr:
+				var ang2 := (float(fi2) / float(n_fr)) * TAU + 0.35
+				var sl_p := mid_c + Vector3(cos(ang2) * rb * 1.24, -rb * 1.10, sin(ang2) * rb * 1.24)
+				_add_crossed_card(B_plume, sl_p, rb * 0.84, rb * 1.25, ang2, Color(0.70, 0.48, 0.22), Color(0.88, 0.68, 0.36), 0.08)
 
 	_buf_to_surface(am, B_pipe, mats["flesh_pipe"])
 	_buf_to_surface(am, B_fleece, mats["wax_fleece"])
-	_buf_to_surface(am, B_plume, mats["card_treefern"])
+	_buf_to_surface(am, B_plume, mats["card_beard"])
 	return am
 
 

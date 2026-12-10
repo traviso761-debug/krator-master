@@ -261,14 +261,14 @@ void fragment() {
 		EMISSION = fire_skip < 0.5 ? fire_leaf_glow(v_wp) : vec3(0.0);
 		vec3 vn_safe = fol_safe_n((VIEW_MATRIX * vec4(N_world, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
 		NORMAL = fol_safe_n(fol_vein_normal(vn_safe, fract(tuv), v_depth), vn_safe);
-		ROUGHNESS = mix(0.52, 0.72, dry_k);
-		SPECULAR = mix(0.22, 0.14, dry_k);
+		ROUGHNESS = mix(0.76, 0.88, dry_k);
+		SPECULAR = mix(0.14, 0.08, dry_k);
 		if (petal_irid.w > 0.0) {
-			ROUGHNESS = 0.40;
-			SPECULAR = 0.30;
+			ROUGHNESS = 0.62;
+			SPECULAR = 0.16;
 		} else if (crown_b.w > 0.0) {
-			ROUGHNESS = mix(mix(0.62, 0.43, smoothstep(0.08, 0.48, tx_lum)), 0.72, dry_k);
-			SPECULAR = mix(0.26, 0.14, dry_k);
+			ROUGHNESS = mix(mix(0.80, 0.68, smoothstep(0.08, 0.48, tx_lum)), 0.88, dry_k);
+			SPECULAR = mix(0.15, 0.09, dry_k);
 		}
 		AO = fol_crown_ao(v_sn_p);
 		AO_LIGHT_AFFECT = 0.48;

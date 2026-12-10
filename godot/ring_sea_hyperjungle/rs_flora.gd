@@ -110,6 +110,41 @@ static func _add_dome_leaf_cluster(B: Dictionary, center: Vector3, rxz: float, r
 		IDX.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
 
 
+static func _add_pendulous_lance_cluster(B: Dictionary, center: Vector3, rxz: float, ry: float, col: Color, seed_i: int) -> void:
+	## Gravity-draped pendulous eucalyptus lance-leaf sprays (`HJ Prism Gum`):
+	## Top attachment (`p0, p1`) sits along the upper bough crown while outer lance tips (`p2, p3`) hang naturally
+	## outward-and-DOWNWARD (`0` upside-down upward-clawing leaf cards!).
+	var V: PackedVector3Array = B["v"]
+	var N: PackedVector3Array = B["n"]
+	var UV0: PackedVector2Array = B["uv"]
+	var C: PackedColorArray = B["c"]
+	var IDX: PackedInt32Array = B["i"]
+	var n_cards := 10
+	for ci: int in n_cards:
+		var ang := float(ci) / float(n_cards) * TAU + float(seed_i % 13) * 0.47
+		var rad_dir := Vector3(cos(ang), 0.0, sin(ang))
+		var side := Vector3(-sin(ang), 0.0, cos(ang))
+		var tier_y := (1.0 - float(ci % 3) * 0.42) * ry * 0.36
+		var top_c := center + rad_dir * (rxz * (0.24 + 0.18 * float(ci % 2))) + Vector3(0.0, tier_y, 0.0)
+		var hw := rxz * 0.54
+		var drop_h := ry * (1.18 + 0.16 * float(ci % 3))
+		var flare_r := rxz * 0.38
+		var p0 := top_c - side * hw
+		var p1 := top_c + side * hw
+		var p2 := top_c + side * (hw * 0.92) + rad_dir * flare_r - Vector3(0.0, drop_h, 0.0)
+		var p3 := top_c - side * (hw * 0.92) + rad_dir * flare_r - Vector3(0.0, drop_h, 0.0)
+		var base := V.size()
+		var n_out := (rad_dir * 0.72 + Vector3.UP * 0.69).normalized()
+		V.append_array([p0, p1, p2, p3])
+		N.append_array([Vector3.UP, Vector3.UP, n_out, n_out])
+		# `leaf2` has `anchor: "top"` (`flip_v = true` in shader), so `UV.y = 0.96` maps to `v = 0.04` (petiole stem at top)
+		# and `UV.y = 0.04` maps to `v = 0.96` (pendulous leaf tips hanging down at `p2, p3`)!
+		UV0.append_array([Vector2(0.04, 0.96), Vector2(0.96, 0.96), Vector2(0.96, 0.04), Vector2(0.04, 0.04)])
+		var c_sh := col * (0.88 + 0.16 * float(ci % 3) * 0.5)
+		C.append_array([c_sh * 0.86, c_sh * 0.86, c_sh, c_sh])
+		IDX.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+
+
 static func _add_vfolded_frond(B: Dictionary, origin: Vector3, yaw: float, pitch: float, len_m: float, wid_m: float, droop: float, col: Color) -> void:
 	## True 3D V-folded pinnate palm/fern/banana frond (`2` longitudinal dihedral wing strips along an arching midrib -> never a flat ribbon!).
 	var V: PackedVector3Array = B["v"]
@@ -272,9 +307,14 @@ static func _build_species_stage_mesh(sp: String, stage: String, st_idx: int, ma
 				TbFlora._add_tube(B_bark, [pr_top, pr_top.lerp(pr_bot, 0.5), pr_bot], [r0 * 0.11, r0 * 0.10, r0 * 0.14], 5, Color(0.70, 0.64, 0.56), Color(0.86, 0.80, 0.72), 0, 0.0, false)
 
 			var pad_r := maxf(0.42, reach * 0.62)
-			_add_dome_leaf_cluster(B_leaf, p_tip, pad_r, pad_r * 0.56, Color.WHITE, bi * 19 + st_idx)
-			if is_elder:
-				_add_dome_leaf_cluster(B_leaf, p_mid.lerp(p_tip, 0.45), pad_r * 0.78, pad_r * 0.48, Color(0.92, 0.95, 0.90), bi * 31 + 7)
+			if sp == "hj_prism_gum":
+				_add_pendulous_lance_cluster(B_leaf, p_tip, pad_r, pad_r * 0.64, Color.WHITE, bi * 19 + st_idx)
+				if is_elder:
+					_add_pendulous_lance_cluster(B_leaf, p_mid.lerp(p_tip, 0.45), pad_r * 0.78, pad_r * 0.54, Color(0.92, 0.96, 0.90), bi * 31 + 7)
+			else:
+				_add_dome_leaf_cluster(B_leaf, p_tip, pad_r, pad_r * 0.56, Color.WHITE, bi * 19 + st_idx)
+				if is_elder:
+					_add_dome_leaf_cluster(B_leaf, p_mid.lerp(p_tip, 0.45), pad_r * 0.78, pad_r * 0.48, Color(0.92, 0.95, 0.90), bi * 31 + 7)
 
 			# Species signature accents on `juvenile`..`veteran`:
 			if acc_mat != null and st_idx >= 2 and bi % 2 == 0:
@@ -287,7 +327,10 @@ static func _build_species_stage_mesh(sp: String, stage: String, st_idx: int, ma
 					TbFlora._add_tube(B_acc, [hang_p, hang_p - Vector3(0, pod_l * 0.5, 0), hang_p - Vector3(0, pod_l, 0)], [pod_r * 0.35, pod_r, pod_r * 0.4], 7, Color(0.92, 0.78, 0.42), Color(1.0, 0.86, 0.48), 0, 0.0, false)
 
 		# Apex crown dome
-		_add_dome_leaf_cluster(B_leaf, Vector3(lean_x, fork_y + H * 0.28, lean_z), maxf(0.48, H * 0.24), maxf(0.30, H * 0.15), Color.WHITE, 503)
+		if sp == "hj_prism_gum":
+			_add_pendulous_lance_cluster(B_leaf, Vector3(lean_x, fork_y + H * 0.28, lean_z), maxf(0.48, H * 0.24), maxf(0.34, H * 0.17), Color.WHITE, 503)
+		else:
+			_add_dome_leaf_cluster(B_leaf, Vector3(lean_x, fork_y + H * 0.28, lean_z), maxf(0.48, H * 0.24), maxf(0.30, H * 0.15), Color.WHITE, 503)
 
 		TbFlora._buf_to_surface(am, B_bark, bark_mat)
 		TbFlora._buf_to_surface(am, B_leaf, leaf_mat)
@@ -572,7 +615,7 @@ static func species_for_station(biome_id: String, station_id: String) -> Array[S
 	match biome_id:
 		"savage-hyperjungle":
 			match station_id:
-				"cathedral-canopy":
+				"cathedral-canopy", "central-canopy":
 					return ["hj_cathedral_comb_fig", "hj_prism_gum", "hj_ghostwood", "hj_sky_pitcher_carrion_arum", "hj_nurse_log_glowfungi", "hj_scarlet_bromeliad"]
 				"flooded-varzea":
 					return ["hj_strangler_banyan", "hj_candelabra_cecropia", "hj_vfolded_palm_fern", "hj_travellers_fan_banana", "kg_sacred_lotus_rice", "hj_nurse_log_glowfungi"]
@@ -582,7 +625,7 @@ static func species_for_station(biome_id: String, station_id: String) -> Array[S
 					return ["hj_prism_gum", "hj_ironbark", "hj_strangler_banyan", "ri_coconut_pandanus", "hj_travellers_fan_banana", "hj_scarlet_bromeliad"]
 		"northern-hyperjungle":
 			match station_id:
-				"blind-grass-lanes":
+				"blind-grass-lanes", "savanna-edge":
 					return ["nhj_bone_giant_widowhair", "hj_gate_baobab", "nhj_blind_grass_ghostpipe", "hj_candelabra_cecropia", "hj_vfolded_palm_fern"]
 				"howl-bamboo-stream":
 					return ["nhj_howl_bamboo", "hj_ghostwood", "hj_ironbark", "nhj_blind_grass_ghostpipe", "hj_nurse_log_glowfungi", "hj_vfolded_palm_fern"]
@@ -626,10 +669,16 @@ static func species_for_station(biome_id: String, station_id: String) -> Array[S
 					return ["ri_coconut_pandanus", "ri_breadfruit_clove_coral", "th_ranj_spice_tree", "hj_strangler_banyan", "hj_travellers_fan_banana", "hj_scarlet_bromeliad"]
 		"throne":
 			match station_id:
-				"caldera-rim":
-					return [] # 0.41 atm +10.9 km stratospheric Death Zone: strictly zero terrestrial or macro-xeno plants!
-				"ash-plume":
+				"caldera-rim", "penitentes", "glacier":
+					return [] # Stratospheric Death Zone / thin-air ice penitentes / high glacier: strictly zero macro-trees!
+				"ash-plume", "blast":
 					return ["th_pagoda_lacefan_xeno", "gy_opaline_glass_cane"]
+				"lava-tube":
+					return ["hj_nurse_log_glowfungi", "hj_vfolded_palm_fern", "th_pagoda_lacefan_xeno"]
+				"shoulder-flows":
+					return ["th_pagoda_lacefan_xeno", "gy_opaline_glass_cane", "nw_spinewand_pachypodium", "hj_vfolded_palm_fern"]
+				"savanna":
+					return ["hj_gate_baobab", "nw_spinewand_pachypodium", "nhj_blind_grass_ghostpipe", "hj_vfolded_palm_fern"]
 				"elfin-cloud":
 					return ["th_pink_veil_tree", "hj_vfolded_palm_fern", "hj_nurse_log_glowfungi", "hj_scarlet_bromeliad", "kg_camphor_osmanthus"]
 				"geyser-spice-isle":
@@ -638,7 +687,7 @@ static func species_for_station(biome_id: String, station_id: String) -> Array[S
 					return ["ri_coconut_pandanus", "hj_vfolded_palm_fern", "gy_opaline_glass_cane"]
 				"rift-vents":
 					return ["th_pagoda_lacefan_xeno", "gy_opaline_glass_cane", "nw_spinewand_pachypodium"]
-				_: # "kipuka-frontier"
+				_: # "kipuka-frontier", "spice-frontier"
 					return ["th_ranj_spice_tree", "hj_ironbark", "hj_prism_gum", "hj_travellers_fan_banana", "hj_vfolded_palm_fern", "hj_scarlet_bromeliad"]
 		"geyser":
 			match station_id:

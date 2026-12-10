@@ -44,7 +44,7 @@ func clear_all() -> void:
 	if _spawner != null and is_instance_valid(_spawner):
 		if _spawner.get_parent() != null:
 			_spawner.get_parent().remove_child(_spawner)
-		_spawner.queue_free()
+		_spawner.free()
 	_spawner = null
 
 
@@ -78,6 +78,7 @@ static func make_pbr(
 	m.albedo_color = tint
 	m.roughness = rough
 	m.metallic = metal
+	m.metallic_specular = 0.22
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for cand: String in ["/albedo.png", "/albedo.jpg", "/albedo.webp", "/color.jpg", "/color.png"]:
 		if FileAccess.file_exists(folder + cand):

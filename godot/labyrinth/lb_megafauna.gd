@@ -911,13 +911,13 @@ func clear_fauna() -> void:
 		if n != null and is_instance_valid(n):
 			if n.get_parent() != null:
 				n.get_parent().remove_child(n)
-			n.queue_free()
+			n.free()
 	for vn_v: Variant in vignettes:
 		var vn: Node3D = vn_v
 		if vn != null and is_instance_valid(vn):
 			if vn.get_parent() != null:
 				vn.get_parent().remove_child(vn)
-			vn.queue_free()
+			vn.free()
 	animals.clear()
 	vignettes.clear()
 	by_species.clear()

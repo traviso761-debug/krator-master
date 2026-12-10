@@ -16,6 +16,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const BARK_SHADER := preload("res://shaders/bark.gdshader")
 const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
+const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 
 const TEX_DIR := "res://data/catch-bowl/tex/"
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
@@ -275,6 +276,9 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	if bid_c in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0":
 		# Ring Sea, Hyperjungle, Throne & Geyser use 30 bespoke 5-stage 1K-PBR species + 3D Far-Forest Hypertree Giants (`rs_flora.gd` + `rs_materials_and_landforms.gd`)!
 		return
+	if bid_c in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0":
+		# Highlands & Lowlands 5 biomes use 25 bespoke 5-stage 1K-PBR species + FarTerrain cohorts (`hl_flora.gd` + `hl_region_look.gd`)!
+		return
 	var rr_active := (bid_c == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
 	if rr_active and sid_c in ["barrens", "pass", "hearths"]:
 		# South-Rim Black Barrens / 7.5 km Outer Wall Crossing & Winter Hearth Field use bespoke alien beacons (`rr_rim_flora.gd`), never generic Earth pines!
@@ -303,6 +307,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 139) - 0.5) * 0.82) * adult_step
 			var d_cam := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam < 12.5 or d_cam > adult_r:
+				continue
+			if LandformsScript._near_ctb_landmark(bid_c, sid_c, wx, wz):
 				continue
 			if mvg_active and bid_c == "firebliss" and sid_c == "glen" and Vector2(wx + 1200.0, wz - 925.0).length() < 68.0:
 				continue
@@ -374,6 +380,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 547) - 0.5) * 0.86) * rec_step
 			var d_cam2 := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam2 < 7.5 or d_cam2 > rec_r:
+				continue
+			if LandformsScript._near_ctb_landmark(bid_c, sid_c, wx, wz):
 				continue
 			var in_core := has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0))
 			if in_core and bid_c != "xanadu":
@@ -579,9 +587,10 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 	var oh_active_u := (bid in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0")
 	var ae_active_u := (bid in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0")
 	var rs_active_u := (bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0")
-	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta", "erg-kaluts"]) or (ae_active_u and sid_u in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes"]) or (rs_active_u and ((bid == "throne" and sid_u in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid == "geyser" and sid_u in ["ice", "puna"]))):
+	var hl_active_u := (bid in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0")
+	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta", "erg-kaluts"]) or (ae_active_u and sid_u in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes"]) or (rs_active_u and ((bid == "throne" and sid_u in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid == "geyser" and sid_u in ["ice", "puna"]))) or (hl_active_u and bid == "shighlands" and sid_u in ["fellfield", "ordeal"]):
 		dens = 0.0
-	elif ae_active_u or rs_active_u:
+	elif ae_active_u or rs_active_u or hl_active_u:
 		dens *= 0.18
 	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley, riftrim, labyrinth), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
@@ -606,7 +615,9 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 1151) - 0.5) * 0.88) * u_step
 			if (wx - cam_pos.x) * (wx - cam_pos.x) + (wz - cam_pos.z) * (wz - cam_pos.z) > ur2:
 				continue
-			if (bid == "opalvalley" or rr_active_u or lb_active_u or ct_active_u or bc_active_u or oh_active_u or rs_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
+			if LandformsScript._near_ctb_landmark(bid, str(smp.get("station_id")), wx, wz):
+				continue
+			if (bid == "opalvalley" or rr_active_u or lb_active_u or ct_active_u or bc_active_u or oh_active_u or rs_active_u or hl_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
 				continue
 			var gh: float = float(smp.call("terrain_h", wx, wz))
 			var wh: float = float(smp.call("water_h", wx, wz))

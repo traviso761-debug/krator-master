@@ -380,7 +380,8 @@ void fragment() {
 		float bed = 0.5;
 		float h_c = bt_cliff_relief(p_cliff, fissure, bed);
 		float nyq = 1.0 - smoothstep(0.45, 2.40, px_3d);
-		float mid_fade = 1.0 - smoothstep(260.0, 1500.0, dist);
+		float mid_fade = 1.0 - smoothstep(260.0, 1850.0, dist);
+		float far_crag_nyq = 1.0 - smoothstep(4.5, 18.0, px_3d);
 
 		// 3D finite-difference gradient of the procedural cliff crag heightfield -> strong faceted rock normals!
 		if (nyq > 0.01) {
@@ -394,11 +395,36 @@ void fragment() {
 			grad -= wn * dot(grad, wn);
 			wn = bt_safe_n(wn - grad * (0.88 * cliff_w * strata_strength * nyq), wn);
 		}
+		// Meso/Macro dendritic gully & dihedral crag buttress relief (18 m & 58 m scales) valid out to 2.6 km
+		// so distant mountain & canyon walls have crisp sunlit rock ribs and shadowed drainage chutes instead of smooth ramps!
+		float macro_chute = 0.0;
+		float macro_rib = 0.5;
+		if (far_crag_nyq > 0.02) {
+			vec2 p_g1 = bt_rot(p_cliff.xz) * 0.052 + vec2(p_cliff.y * 0.011, -p_cliff.y * 0.009);
+			vec2 p_g2 = p_cliff.xz * 0.018 + vec2(-p_cliff.y * 0.005, p_cliff.y * 0.006);
+			float r1 = 1.0 - abs(kg_vn(p_g1, 457.0) * 2.0 - 1.0);
+			float r2 = 1.0 - abs(kg_vn(p_g2, 461.0) * 2.0 - 1.0);
+			macro_rib = clamp(0.58 * (r1 * r1) + 0.42 * r2, 0.0, 1.0);
+			macro_chute = clamp(1.0 - (0.62 * r1 + 0.38 * r2), 0.0, 1.0);
+			float eps_g = clamp(px_3d * 1.15, 2.2, 9.5);
+			float rx1 = 1.0 - abs(kg_vn(bt_rot(p_cliff.xz + vec2(eps_g, 0.0)) * 0.052 + vec2(p_cliff.y * 0.011, -p_cliff.y * 0.009), 457.0) * 2.0 - 1.0);
+			float rx2 = 1.0 - abs(kg_vn((p_cliff.xz + vec2(eps_g, 0.0)) * 0.018 + vec2(-p_cliff.y * 0.005, p_cliff.y * 0.006), 461.0) * 2.0 - 1.0);
+			float rz1 = 1.0 - abs(kg_vn(bt_rot(p_cliff.xz + vec2(0.0, eps_g)) * 0.052 + vec2(p_cliff.y * 0.011, -p_cliff.y * 0.009), 457.0) * 2.0 - 1.0);
+			float rz2 = 1.0 - abs(kg_vn((p_cliff.xz + vec2(0.0, eps_g)) * 0.018 + vec2(-p_cliff.y * 0.005, p_cliff.y * 0.006), 461.0) * 2.0 - 1.0);
+			float hx_m = (0.58 * (rx1 * rx1) + 0.42 * rx2) - macro_rib;
+			float hz_m = (0.58 * (rz1 * rz1) + 0.42 * rz2) - macro_rib;
+			vec3 g_mac = vec3(hx_m / eps_g, 0.0, hz_m / eps_g);
+			g_mac -= wn * dot(g_mac, wn);
+			wn = bt_safe_n(wn - g_mac * (4.2 * cliff_w * strata_strength * far_crag_nyq * (1.0 - nyq * 0.45)), wn);
+			h_c = mix(h_c, clamp(0.45 * h_c + 0.75 * macro_rib, 0.0, 1.0), 0.55 * far_crag_nyq);
+			fissure = max(fissure, smoothstep(0.62, 0.90, macro_chute) * 0.65 * far_crag_nyq);
+		}
 
 		// Rich geological rock palette: either painted-desert polychrome stratigraphy (E Badlands / Zion / Catch / Bowl)
 		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures (or calved glacial blue-ice on snowy glacier snouts)!
 		float luma_c = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.06);
-		float snow_ice_cliff = (strata_palette >= 24 && strata_palette <= 26)
+		bool no_cliff_snow = (strata_palette >= 24 && strata_palette <= 26) || (strata_palette >= 28 && strata_palette <= 30);
+		float snow_ice_cliff = no_cliff_snow
 			? 0.0
 			: max(gl_on_ice, smoothstep(0.34, 0.60, luma_c) * smoothstep(-0.02, 0.07, c.b - c.r * 0.94));
 		vec3 rock_col;
@@ -546,7 +572,7 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
-		} else if (strata_palette >= 5 && strata_palette <= 27) {
+		} else if (strata_palette >= 5 && strata_palette <= 32) {
 			// Mountainous / Volcanic / Glacier (`5..9`), Galvanic (`10`), Labyrinth (`11`),
 			// Catch Evaporite-Strand (`12`), Twins Ti-Basalt/Obsidian/Sinter (`13`),
 			// Bowl Kalut/Red-Sandstone (`14`), SE Outer Wall / Stalker-Gate Megabreccia (`15`),
@@ -668,45 +694,64 @@ void fragment() {
 				sc_m = mix(sc_m, c_varn, smoothstep(0.54, 0.64, b_idx) * (1.0 - smoothstep(0.66, 0.76, b_idx)) * 0.70);
 				sc_m = mix(sc_m, c_pinkh, smoothstep(0.80, 0.92, b_idx) * 0.82);
 			} else if (strata_palette == 15) {
-				// strata_palette == 15: SE Outer Wall & Stalker Gate stratified cordilleran alpine gneiss, dark pseudotachylite shear beds & fine angular megabreccia ribs
-				float fine_clast = kg_vn(p_cliff.xz * 0.34 + vec2(p_cliff.y * 0.28, 5.3), 251.0);
-				float shear_w = kg_vn(bt_rot(p_cliff.xz) * 0.085 + vec2(dip_m * 0.16, 1.7), 257.0);
-				vec3 c_pseudo = vec3(0.085, 0.092, 0.108);
-				vec3 c_gneiss = vec3(0.28, 0.27, 0.26);
-				vec3 c_gran   = vec3(0.48, 0.45, 0.41);
-				vec3 c_suev   = vec3(0.20, 0.29, 0.26);
-				vec3 bed_rock = mix(c_gneiss, c_gran, smoothstep(0.22, 0.62, b_idx));
-				bed_rock = mix(bed_rock, c_gran * 1.12, smoothstep(0.58, 0.82, fine_clast) * 0.35);
-				float pseudo_seam = (1.0 - smoothstep(0.02, 0.11, abs(b_idx - 0.34))) + (1.0 - smoothstep(0.015, 0.08, abs(b_idx - 0.78)));
-				sc_m = mix(bed_rock, c_pseudo, clamp(pseudo_seam, 0.0, 1.0) * 0.82);
-				sc_m = mix(sc_m, c_suev, smoothstep(0.68, 0.88, shear_w) * fissure * 0.55);
-				opal_seam_mask = clamp(pseudo_seam * 0.42 * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				// strata_palette == 15: SE Outer Wall & Stalker Gate naturally-eroded cordilleran alpine gneiss & hornblende-granodiorite
+				// (3D jointed crag blocks, vertical dihedral meltwater/avalanche chutes, basal scree cones & discontinuous shear lenses — ZERO horizontal zebra stripes!)
+				float blk_mac = kg_vn(bt_rot(p_cliff.xz) * 0.036 + vec2(p_cliff.y * 0.022, 5.3), 251.0);
+				float blk_mid = kg_vn(p_cliff.xz * 0.14 + vec2(-p_cliff.y * 0.09, 2.7), 253.0);
+				float lens_p  = smoothstep(0.58, 0.86, kg_vn(p_cliff.xz * 0.016 + vec2(p_cliff.y * 0.009, 1.7), 257.0));
+				float dip_15  = p_cliff.y + 0.34 * p_cliff.x - 0.28 * p_cliff.z + (blk_mac - 0.5) * 44.0;
+				float shear_s = (1.0 - smoothstep(0.02, 0.14, abs(fract(dip_15 * 0.024) - 0.5))) * lens_p;
+				vec3 c_pseudo = vec3(0.11, 0.12, 0.14);
+				vec3 c_gneiss = vec3(0.27, 0.27, 0.26);
+				vec3 c_gran   = vec3(0.47, 0.45, 0.42);
+				vec3 c_talus  = vec3(0.54, 0.51, 0.47);
+				sc_m = mix(c_gneiss, c_gran, smoothstep(0.24, 0.76, blk_mac * 0.65 + blk_mid * 0.35));
+				sc_m = mix(sc_m, c_pseudo, shear_s * 0.72);
+				// Dark wet fall-line drainage/avalanche chutes on steep cliffs + clastic scree/talus accumulation in lower chutes
+				float chute_wet = smoothstep(0.46, 0.82, macro_chute) * smoothstep(0.42, 0.80, steep) * (1.0 - snow_ice_cliff);
+				float talus_fan = smoothstep(0.36, 0.76, macro_chute) * (1.0 - smoothstep(0.32, 0.64, steep)) * (1.0 - snow_ice_cliff);
+				sc_m *= mix(1.0, 0.68, chute_wet * 0.75);
+				sc_m = mix(sc_m, c_talus * (0.86 + 0.28 * blk_mid), talus_fan * 0.65);
+				opal_seam_mask = clamp(shear_s * 0.35 * (1.0 - snow_ice_cliff), 0.0, 1.0);
 			} else if (strata_palette == 16) {
-				// strata_palette == 16: Oidong Sino-Himalayan pale Tibetan biotite-granite veined with jade-white contact marble & damp lichen-moss clefts
+				// strata_palette == 16: Oidong & Glaciated Cirque pale Tibetan biotite-granite batholith (Yading / Yosemite vertical exfoliation slabs,
+				// dark meltwater drip-streaks & pinching steeply-foliated white contact-marble/jadeite veins — ZERO horizontal contour stripes!)
+				float lat_16  = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				float g_mac   = kg_vn(p_cliff.xz * 0.032 + vec2(p_cliff.y * 0.018, 2.9), 263.0);
+				float g_slab  = kg_vn(vec2(lat_16 * 0.085, p_cliff.y * 0.024) + g_mac * 0.6, 265.0);
 				vec3 c_gran_lt = vec3(0.58, 0.56, 0.53);
-				vec3 c_gran_dk = vec3(0.30, 0.31, 0.33);
-				vec3 c_marble  = vec3(0.84, 0.85, 0.82);
-				vec3 c_jade_m  = vec3(0.34, 0.48, 0.40);
-				float g_mottle = kg_vn(p_cliff.xz * 0.075 + vec2(p_cliff.y * 0.065, 2.9), 263.0);
-				sc_m = mix(c_gran_dk, c_gran_lt, smoothstep(0.28, 0.72, g_mottle));
-				float marb_band = (1.0 - smoothstep(0.02, 0.10, abs(b_idx - 0.64))) + (1.0 - smoothstep(0.015, 0.07, abs(b_idx - 0.24)));
-				sc_m = mix(sc_m, c_marble, clamp(marb_band, 0.0, 1.0) * 0.82);
-				float jade_fiss = fissure * smoothstep(0.42, 0.76, kg_vn(p_cliff.xz * 0.055 + 1.3, 269.0)) * (1.0 - snow_ice_cliff);
-				sc_m = mix(sc_m, c_jade_m, jade_fiss * 0.68);
-				opal_seam_mask = clamp(marb_band * 0.45 * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				vec3 c_gran_dk = vec3(0.30, 0.31, 0.34);
+				vec3 c_marble  = vec3(0.78, 0.80, 0.77);
+				vec3 c_jade_m  = vec3(0.28, 0.42, 0.35);
+				sc_m = mix(c_gran_dk, c_gran_lt, smoothstep(0.22, 0.78, g_mac * 0.58 + g_slab * 0.42));
+				// Discontinuous steeply-inclined metamorphic marble lenses (`lens_16` pinches out laterally)
+				float lens_16 = smoothstep(0.62, 0.88, kg_vn(p_cliff.xz * 0.019 + vec2(-p_cliff.y * 0.012, 4.1), 267.0));
+				float dip_16  = p_cliff.y + 0.48 * p_cliff.x + 0.32 * p_cliff.z + (g_mac - 0.5) * 48.0;
+				float marb_v  = (1.0 - smoothstep(0.02, 0.12, abs(fract(dip_16 * 0.021) - 0.5))) * lens_16;
+				sc_m = mix(sc_m, c_marble, marb_v * 0.68);
+				float drip_16 = smoothstep(0.44, 0.80, macro_chute) * smoothstep(0.40, 0.78, steep) * (1.0 - snow_ice_cliff);
+				sc_m *= mix(1.0, 0.66, drip_16 * 0.78);
+				float jade_fiss = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.055 + 1.3, 269.0)) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_jade_m, jade_fiss * 0.58);
+				opal_seam_mask = clamp(marb_v * 0.32 * (1.0 - snow_ice_cliff), 0.0, 1.0);
 			} else if (strata_palette == 17) {
-				// strata_palette == 17: High Rift tilted redbed arkose, specular steel-black hematitic fault-mirror & epithermal amethyst/opaline veins
-				vec3 c_hem_steel = vec3(0.055, 0.062, 0.076);
-				vec3 c_redbed    = vec3(0.46, 0.21, 0.15);
-				vec3 c_opal_tuff = vec3(0.72, 0.74, 0.70);
-				vec3 c_amethyst  = vec3(0.38, 0.22, 0.54);
-				sc_m = mix(c_hem_steel, c_redbed, smoothstep(0.18, 0.44, b_idx));
-				sc_m = mix(sc_m, c_hem_steel, smoothstep(0.52, 0.68, b_idx) * (1.0 - smoothstep(0.74, 0.86, b_idx)));
-				float opal_band = (1.0 - smoothstep(0.018, 0.075, abs(b_idx - 0.84))) * (1.0 - snow_ice_cliff);
-				float am_fiss = fissure * smoothstep(0.46, 0.78, kg_vn(p_cliff.xz * 0.062 + 4.9, 271.0)) * nyq * (1.0 - snow_ice_cliff);
-				sc_m = mix(sc_m, c_opal_tuff, opal_band * 0.82);
-				sc_m = mix(sc_m, c_amethyst, am_fiss * 0.76);
-				opal_seam_mask = clamp(max(opal_band * 0.72, (1.0 - smoothstep(0.05, 0.22, b_idx)) * 0.68) * (1.0 - snow_ice_cliff), 0.0, 1.0);
+				// strata_palette == 17: High Rift jointed russet-grey arkosic hornfels, dark steel-hematite slickenside fault chutes &
+				// steeply-dipping hydrothermal amethyst/quartz fracture veins (ZERO horizontal black-white-red barber-pole stripes!)
+				float blk_17   = kg_vn(bt_rot(p_cliff.xz) * 0.034 + vec2(p_cliff.y * 0.020, 3.7), 271.0);
+				float fine_17  = kg_vn(p_cliff.xz * 0.13 + vec2(p_cliff.y * 0.08, 6.1), 273.0);
+				vec3 c_hem_steel = vec3(0.11, 0.12, 0.15);
+				vec3 c_arkose    = vec3(0.44, 0.32, 0.26);
+				vec3 c_hornfels  = vec3(0.28, 0.26, 0.27);
+				vec3 c_talus17   = vec3(0.50, 0.43, 0.38);
+				vec3 c_amethyst  = vec3(0.38, 0.24, 0.52);
+				sc_m = mix(c_hornfels, c_arkose, smoothstep(0.24, 0.76, blk_17 * 0.65 + fine_17 * 0.35));
+				float fault_chute = smoothstep(0.44, 0.80, macro_chute) * smoothstep(0.38, 0.76, steep) * (1.0 - snow_ice_cliff);
+				float scree_17 = smoothstep(0.35, 0.75, macro_chute) * (1.0 - smoothstep(0.30, 0.62, steep)) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_hem_steel, fault_chute * 0.76);
+				sc_m = mix(sc_m, c_talus17, scree_17 * 0.64);
+				float am_fiss = fissure * smoothstep(0.52, 0.84, kg_vn(p_cliff.xz * 0.058 + 4.9, 275.0)) * nyq * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_amethyst, am_fiss * 0.68);
+				opal_seam_mask = clamp(max(fault_chute * 0.42, am_fiss * 0.55) * (1.0 - snow_ice_cliff), 0.0, 1.0);
 			} else if (strata_palette == 18) {
 				// strata_palette == 18: Loom Chasms `chasm-trap` (entablature + hexagonal colonnade flood-basalt, vesicular ftop, brick-red baked bole, Lake Nim evaporite & Caelum sulfur)
 				float col_u = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x) * 0.58;
@@ -871,7 +916,7 @@ void fragment() {
 				sc_m = mix(sc_m, c_hum_dk, smoothstep(0.76, 0.94, b_idx) * 0.82);
 				float moss_drp = smoothstep(0.42, 0.76, kg_vn(p_cliff.xz * 0.085 + vec2(0.0, p_cliff.y * 0.03), 431.0));
 				sc_m = mix(sc_m, c_moss_em, moss_drp * 0.52);
-			} else {
+			} else if (strata_palette == 27) {
 				// strata_palette == 27: Throne Oceanic Hot-Spot Shield (`tibasalt` flows, acid-plume ochre ash beds & crystalline brimstone sulfur veins)
 				float col_th = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x) * 0.62;
 				float hex_th = 0.5 + 0.5 * cos(col_th * 3.14159);
@@ -884,6 +929,77 @@ void fragment() {
 				float brim_v = fissure * smoothstep(0.44, 0.78, kg_vn(p_cliff.xz * 0.055 + 5.7, 433.0)) * nyq * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, c_brimst, brim_v * 0.85);
 				opal_seam_mask = clamp(brim_v * 0.55, 0.0, 1.0);
+			} else if (strata_palette == 28) {
+				// strata_palette == 28: SW Highlands Wrinkle-Fold Belt & Liesegang Sandstone Pillars
+				// Diagonal/chevron-folded iron-oxide Liesegang sandstone bands, rain-fluted karst limestone & iridescent ammolite shell lenses!
+				float lat_28 = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				float fold_w = sin(lat_28 * 0.038 + kg_vn(p_cliff.xz * 0.015, 463.0) * 3.2) * 22.0;
+				float lies_d = p_cliff.y + 0.38 * p_cliff.x - 0.24 * p_cliff.z + fold_w;
+				float l_idx  = fract(lies_d * 0.062 + kg_vn(p_cliff.xz * 0.045, 467.0) * 0.35);
+				vec3 c_sand_bf = vec3(0.66, 0.53, 0.36);
+				vec3 c_lies_rs = vec3(0.46, 0.20, 0.10);
+				vec3 c_karst_g = vec3(0.52, 0.54, 0.52);
+				sc_m = mix(c_sand_bf, c_lies_rs, smoothstep(0.18, 0.46, l_idx) * (1.0 - smoothstep(0.54, 0.74, l_idx)));
+				sc_m = mix(sc_m, c_karst_g, smoothstep(0.76, 0.92, l_idx) * 0.74);
+				// Iridescent nacreous ammolite shell-bed lenses in fold hinges
+				float ammo_lens = (1.0 - smoothstep(0.015, 0.075, abs(l_idx - 0.84)))
+					* smoothstep(0.56, 0.84, kg_vn(p_cliff.xz * 0.036 + vec2(p_cliff.y * 0.02, 2.3), 479.0));
+				vec3 ammo_col = mix(vec3(0.08, 0.68, 0.54), vec3(0.84, 0.26, 0.14), kg_vn(p_cliff.xz * 0.42 + p_cliff.y * 0.3, 487.0));
+				sc_m = mix(sc_m, ammo_col, ammo_lens * 0.82);
+				float rain_fl = smoothstep(0.46, 0.82, macro_chute) * smoothstep(0.38, 0.78, steep);
+				sc_m *= mix(1.0, 0.70, rain_fl * 0.70);
+				opal_seam_mask = clamp(ammo_lens * 0.75, 0.0, 1.0);
+			} else if (strata_palette == 29) {
+				// strata_palette == 29: SW Lowlands Carbonate Shelf (`gorge`, `plain`, `delta`)
+				// Warm cream-buff oolitic limestone ledges, grey-green marl partings, red `terra-rossa` karst pockets & mossy spring seeps!
+				vec3 c_oolite = vec3(0.74, 0.69, 0.57);
+				vec3 c_marl29 = vec3(0.44, 0.47, 0.41);
+				vec3 c_trossa = vec3(0.48, 0.19, 0.11);
+				vec3 c_moss29 = vec3(0.13, 0.26, 0.10);
+				sc_m = mix(c_marl29, c_oolite, smoothstep(0.16, 0.56, b_idx));
+				float tr_pocket = (1.0 - smoothstep(0.02, 0.11, abs(b_idx - 0.78)))
+					* smoothstep(0.42, 0.76, kg_vn(p_cliff.xz * 0.048, 491.0));
+				sc_m = mix(sc_m, c_trossa, tr_pocket * 0.82);
+				float seep_m = smoothstep(0.44, 0.80, macro_chute) * smoothstep(0.35, 0.75, steep);
+				sc_m = mix(sc_m, c_moss29, seep_m * 0.62);
+			} else if (strata_palette == 30) {
+				// strata_palette == 30: NW Lowlands Incised Blue-Grey Marl Gorge (`rock.marl.blue`) & Red Flood-Silt Rim Cap
+				vec3 c_bmarl_dk = vec3(0.24, 0.30, 0.36);
+				vec3 c_bmarl_lt = vec3(0.46, 0.53, 0.58);
+				vec3 c_hard_rib = vec3(0.68, 0.70, 0.67);
+				vec3 c_redsilt  = vec3(0.48, 0.24, 0.15);
+				sc_m = mix(c_bmarl_dk, c_bmarl_lt, smoothstep(0.18, 0.64, b_idx));
+				float rib_30 = (1.0 - smoothstep(0.015, 0.075, abs(b_idx - 0.74))) + (1.0 - smoothstep(0.012, 0.060, abs(b_idx - 0.32)));
+				sc_m = mix(sc_m, c_hard_rib, clamp(rib_30, 0.0, 1.0) * 0.78);
+				float rim_cap = smoothstep(18.0, 34.0, p_cliff.y) * (1.0 - smoothstep(0.55, 0.85, steep));
+				sc_m = mix(sc_m, c_redsilt, rim_cap * 0.64);
+				sc_m *= mix(1.0, 0.72, smoothstep(0.45, 0.82, macro_chute) * 0.68);
+			} else if (strata_palette == 31) {
+				// strata_palette == 31: N Highlands Inner Wall Shattered Impact Megabreccia & Jointed Quartz-Sandstone Slickrock
+				float clast_31 = kg_vn(bt_rot(p_cliff.xz) * 0.068 + vec2(p_cliff.y * 0.052, 3.3), 499.0);
+				float fine_31  = kg_vn(p_cliff.xz * 0.22 + vec2(-p_cliff.y * 0.14, 1.9), 503.0);
+				vec3 c_mb_matx = vec3(0.22, 0.23, 0.25);
+				vec3 c_mb_sand = vec3(0.56, 0.51, 0.43);
+				vec3 c_mb_gran = vec3(0.42, 0.43, 0.44);
+				vec3 c_mb_moss = vec3(0.11, 0.24, 0.10);
+				sc_m = mix(c_mb_matx, c_mb_gran, smoothstep(0.22, 0.56, clast_31));
+				sc_m = mix(sc_m, c_mb_sand, smoothstep(0.54, 0.82, clast_31 * 0.65 + fine_31 * 0.35));
+				float moss_ch = smoothstep(0.44, 0.80, macro_chute) * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_mb_moss, moss_ch * 0.52);
+			} else {
+				// strata_palette == 32: S Highlands Helical Granite & Shumari Natural *Ablaq* Columnar-Basalt / Iron-Limestone Canyon Beds
+				float lat_32 = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				float col_32 = 0.5 + 0.5 * cos(lat_32 * 1.85 + kg_vn(p_cliff.xz * 0.08, 509.0) * 1.4);
+				// Right-handed (+1) helical foliation warp + stepped ablaq basalt/limestone alternation
+				float ab_dip = p_cliff.y + 0.18 * (p_cliff.x * 0.7 - p_cliff.z * 0.7) + (kg_vn(p_cliff.xz * 0.018, 521.0) - 0.5) * 26.0;
+				float ab_u   = fract(ab_dip * 0.046);
+				float ab_lens = smoothstep(0.32, 0.74, kg_vn(p_cliff.xz * 0.014 + 2.1, 523.0));
+				vec3 c_bas_ab  = vec3(0.075, 0.078, 0.092) * (0.84 + 0.28 * col_32);
+				vec3 c_lime_ab = vec3(0.68, 0.61, 0.48);
+				vec3 c_gran_sh = vec3(0.46, 0.45, 0.44);
+				vec3 ablaq_bed = mix(c_bas_ab, c_lime_ab, smoothstep(0.36, 0.52, ab_u) * (1.0 - smoothstep(0.76, 0.88, ab_u)));
+				sc_m = mix(c_gran_sh, ablaq_bed, 0.55 + 0.45 * ab_lens);
+				sc_m *= mix(1.0, 0.68, smoothstep(0.46, 0.82, macro_chute) * (1.0 - snow_ice_cliff) * 0.72);
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {
@@ -1085,10 +1201,10 @@ void fragment() {
 		}
 	}
 
-	// 4D. Mav's-Refuge Dual-Grid `rot37` Hyperjungle & Tropical Karst Floor Mosaic (`strata_palette` 24, 25, 26):
-	// Breaks up broad rainforest & tropical polje floors with irrational-angle (`37 deg`) Tharnish red-laterite soil patches,
-	// damp dark decomposing leaf-litter hollows, and rich emerald bryophyte root-swell carpets without Cartesian tiling!
-	if ((strata_palette >= 24 && strata_palette <= 26) && cliff_w < 0.55) {
+	// 4D. Mav's-Refuge Dual-Grid `rot37` Hyperjungle, Tropical Karst, Lowland & Temperate Bog/Forest Floor Mosaic (`strata_palette` 24..26, 28..31):
+	// Breaks up broad rainforest, bayou, karst polje, blue-marl plain & raised-bog floors with irrational-angle (`37 deg`)
+	// soil/peat/terra-rossa patches, damp leaf-litter hollows, and bryophyte swells without Cartesian tiling!
+	if (((strata_palette >= 24 && strata_palette <= 26) || (strata_palette >= 28 && strata_palette <= 31)) && cliff_w < 0.55) {
 		float flat_hj = 1.0 - smoothstep(0.18, 0.55, cliff_w);
 		float sand_guard = smoothstep(0.44, 0.64, c_luma0) * (1.0 - smoothstep(0.04, 0.16, c.g - c.r));
 		flat_hj *= (1.0 - sand_guard * 0.85);
@@ -1098,7 +1214,11 @@ void fragment() {
 			float hj_m2 = kg_vn(v_wp.xz * (1.0 / 14.5) + vec2(3.7, -2.1), 443.0);
 			float lat_patch = smoothstep(0.58, 0.82, hj_m1 * 0.65 + hj_m2 * 0.35) * flat_hj * (1.0 - wet * 0.6);
 			float litter_hollow = (1.0 - smoothstep(0.18, 0.42, hj_m1 * 0.55 + hj_m2 * 0.45)) * flat_hj;
-			c = mix(c, mix(c, vec3(0.24, 0.10, 0.055), 0.42), lat_patch * (strata_palette == 26 ? 0.78 : 0.42));
+			vec3 soil_accent = (strata_palette == 30)
+				? vec3(0.28, 0.16, 0.11)
+				: ((strata_palette == 31) ? vec3(0.15, 0.10, 0.065) : vec3(0.24, 0.10, 0.055));
+			float patch_str = (strata_palette == 26) ? 0.78 : ((strata_palette >= 28) ? 0.46 : 0.42);
+			c = mix(c, mix(c, soil_accent, 0.42), lat_patch * patch_str);
 			c *= mix(vec3(1.0), vec3(0.76, 0.84, 0.72), litter_hollow * 0.52);
 			rough = clamp(rough - 0.06 * litter_hollow + 0.04 * lat_patch, 0.22, 0.98);
 			ao *= 1.0 - 0.14 * litter_hollow;

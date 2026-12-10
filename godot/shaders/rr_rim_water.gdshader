@@ -99,7 +99,7 @@ void fragment() {
 		ROUGHNESS = mix(0.05, 0.18, algal_band * 0.45);
 		METALLIC = 0.04;
 		SPECULAR = 0.72;
-		EMISSION = vec3(0.04, 0.24, 0.26) * algal_band * (0.06 + 0.42 * night_glow);
+		EMISSION = vec3(0.0);
 		ALPHA = 0.93;
 	} else if (water_mode == 1) {
 		// NORTH RIM — Steaming Winter Geothermal Hearth Pools (`hearths`: sinter / sulfur / iron)
@@ -119,7 +119,7 @@ void fragment() {
 		ALBEDO = col;
 		ROUGHNESS = mix(0.06, 0.22, boil);
 		SPECULAR = 0.68;
-		EMISSION = col * (0.14 + 0.32 * night_glow);
+		EMISSION = vec3(0.0);
 		ALPHA = 0.95;
 	} else if (water_mode == 2) {
 		// SOUTH RIM — Frozen & Glacial Rock-Flour Tarn (`PLAN.md` L308, L311: milky turquoise & blue ice cracks)
@@ -140,7 +140,7 @@ void fragment() {
 		ROUGHNESS = mix(0.10, 0.62, snow_drift);
 		METALLIC = 0.02;
 		SPECULAR = 0.74;
-		EMISSION = vec3(0.06, 0.18, 0.26) * night_glow * (1.0 - snow_drift * 0.6);
+		EMISSION = vec3(0.0);
 		ALPHA = 0.97;
 	} else if (water_mode == 3) {
 		// WEST RIM — Deep Great Lake & Moor-Sponge Peat Mirrors (`escarpment`: sapphire-slate & copper fog reflection)

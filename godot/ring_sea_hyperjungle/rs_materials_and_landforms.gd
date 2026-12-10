@@ -88,15 +88,18 @@ static func build_all_materials(repo_root: String, tex_cache: Dictionary) -> Dic
 
 	var sm_prism := ShaderMaterial.new()
 	sm_prism.shader = prism_sh
-	sm_prism.set_shader_parameter("albedo_tex", _pack_tex(mr_dir, mr_fams, "bark2", "map", fb_bark_a, tex_cache))
-	sm_prism.set_shader_parameter("normal_tex", _pack_tex(mr_dir, mr_fams, "bark2", "normalMap", fb_bark_n, tex_cache))
-	sm_prism.set_shader_parameter("rough_tex", _pack_tex(mr_dir, mr_fams, "bark2", "roughnessMap", fb_bark_r, tex_cache))
+	var pg_a: Texture2D = tf.call(lib_dir + "bark.prismgum/albedo.jpg", "albedo") as Texture2D
+	var pg_n: Texture2D = tf.call(lib_dir + "bark.prismgum/normal.jpg", "normal") as Texture2D
+	var pg_r: Texture2D = tf.call(lib_dir + "bark.prismgum/roughness.png", "data") as Texture2D
+	sm_prism.set_shader_parameter("albedo_tex", pg_a if pg_a != null else _pack_tex(mr_dir, mr_fams, "bark2", "map", fb_bark_a, tex_cache))
+	sm_prism.set_shader_parameter("normal_tex", pg_n if pg_n != null else _pack_tex(mr_dir, mr_fams, "bark2", "normalMap", fb_bark_n, tex_cache))
+	sm_prism.set_shader_parameter("rough_tex", pg_r if pg_r != null else _pack_tex(mr_dir, mr_fams, "bark2", "roughnessMap", fb_bark_r, tex_cache))
 	mats["bark_prismgum"] = sm_prism
 
 	# 2. Mav's-Refuge Species-Authentic Cutout & Iridescent Foliage Shaders (Distance Alpha-Preserved!)
 	mats["foliage_ironbark"] = _make_foliage_mat(hj_dir, hj_fams, "leaf0", Vector3(0.042, 0.145, 0.046), Vector3.ZERO, false, 0.24, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
 	mats["foliage_ghostwood"] = _make_foliage_mat(hj_dir, hj_fams, "leaf1", Vector3(0.36, 0.54, 0.095), Vector3.ZERO, false, 0.28, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
-	mats["foliage_prismgum"] = _make_foliage_mat(hj_dir, hj_fams, "leaf2", Vector3(0.065, 0.42, 0.20), Vector3(0.165, 0.055, 0.40), true, 0.28, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
+	mats["foliage_prismgum"] = _make_foliage_mat(hj_dir, hj_fams, "leaf2", Vector3(0.16, 0.42, 0.17), Vector3(0.07, 0.23, 0.12), true, 0.26, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
 	mats["foliage_baobab"] = _make_foliage_mat(hj_dir, hj_fams, "leaf3", Vector3(0.13, 0.28, 0.055), Vector3.ZERO, false, 0.22, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
 	mats["foliage_mahogany"] = _make_foliage_mat(hj_dir, hj_fams, "leaf4", Vector3(0.058, 0.20, 0.046), Vector3.ZERO, false, 0.20, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
 	mats["foliage_cecropia"] = _make_foliage_mat(hj_dir, hj_fams, "leaf5", Vector3(0.125, 0.31, 0.062), Vector3.ZERO, false, 0.24, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
@@ -111,6 +114,8 @@ static func build_all_materials(repo_root: String, tex_cache: Dictionary) -> Dic
 	mats["foliage_far_emergent"] = _make_foliage_mat(hj_dir, hj_fams, "leaf0", Vector3(0.86, 0.88, 0.84), Vector3.ZERO, false, 0.14, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
 	mats["far_canopy_blob"] = _make_far_canopy_mat(fb_leaf_a, fb_leaf_n, tex_cache)
 	mats["spider_web"] = _make_spider_web_mat(br_dir, br_fams, fb_leaf_a, fb_leaf_n, tex_cache)
+	mats["exported_blossom_3d"] = _make_exported_blossom_3d_mat(lib_dir, fb_leaf_a, fb_leaf_n, fb_leaf_r, tex_cache)
+	mats["exported_cup_petal"] = _make_exported_cup_petal_mat(fb_leaf_n, fb_leaf_r, tex_cache)
 
 	# Hearths Station 6 Still-Tree Natural Black Sails (~4.8% linear charcoal albedo so ribs & form show clearly!) + Opaline Glass Cane
 	mats["still_black_sail"] = _make_world_mat(world_sh, gy_dir, gy_fams, "comb", Vector2(1.2, 1.8), Vector3(0.052, 0.054, 0.058), 0.08, 1.15, 0.06, fb_bark_a, fb_bark_n, fb_bark_r, tex_cache)
@@ -284,10 +289,21 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rough_tex : hint_roughness_r, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform vec2 tile_m = vec2(12.0, 18.0);
+uniform vec2 tile_m = vec2(2.2, 4.6);
 
 varying vec3 v_wp;
 varying vec3 v_wn;
+
+float phash(vec2 p) {
+	return fract(sin(dot(mod(p, 4096.0), vec2(127.1, 311.7))) * 43758.5453);
+}
+float pvnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(phash(i), phash(i + vec2(1.0, 0.0)), f.x),
+	           mix(phash(i + vec2(0.0, 1.0)), phash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 void vertex() {
 	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -305,16 +321,33 @@ void fragment() {
 	vec2 uy = v_wp.xz * inv_t;
 	vec2 uz = vec2(v_wp.x, -v_wp.y) * inv_t;
 	vec3 tx = texture(albedo_tex, ux).rgb * bw.x + texture(albedo_tex, uy).rgb * bw.y + texture(albedo_tex, uz).rgb * bw.z;
-	float lum = dot(tx, vec3(0.299, 0.587, 0.114));
-	vec3 base_c = mix(tx, vec3(lum), 0.35) * vec3(0.46, 0.40, 0.36) * COLOR.rgb;
+
+	// Authentic Rainbow Eucalyptus (`Eucalyptus deglupta` / Prism Gum) vertical exfoliating bark strips:
+	// fresh emerald-sage inner cambium -> warm amber-ochre -> terracotta-cinnamon -> aged plum-maroon peels!
+	float az_coord = atan(wn.z, wn.x) * 3.8 + (v_wp.x + v_wp.z) * 0.45;
+	float strip1 = pvnoise(vec2(az_coord * 2.4, v_wp.y * 0.34));
+	float strip2 = pvnoise(vec2(az_coord * 5.2 + 7.3, v_wp.y * 0.78));
+	float peel = clamp(strip1 * 0.65 + strip2 * 0.35, 0.0, 1.0);
+
+	vec3 c_emerald    = vec3(0.20, 0.46, 0.22);
+	vec3 c_amber      = vec3(0.74, 0.44, 0.16);
+	vec3 c_terracotta = vec3(0.58, 0.22, 0.13);
+	vec3 c_maroon     = vec3(0.32, 0.15, 0.21);
+
+	vec3 strip_col = mix(c_emerald, c_amber, smoothstep(0.20, 0.46, peel));
+	strip_col = mix(strip_col, c_terracotta, smoothstep(0.46, 0.70, peel));
+	strip_col = mix(strip_col, c_maroon, smoothstep(0.72, 0.92, peel));
+
+	float lum = clamp(dot(tx, vec3(0.299, 0.587, 0.114)) / 0.44, 0.52, 1.48);
+	vec3 base_c = mix(tx * 1.15, strip_col * lum, 0.72) * COLOR.rgb;
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	vec3 irid = vec3(0.09, 0.25, 0.22) * ((1.0 - ndv) * (1.0 - ndv) * 0.22);
+	vec3 irid = vec3(0.04, 0.11, 0.09) * ((1.0 - ndv) * (1.0 - ndv) * 0.16);
 	ALBEDO = base_c + irid;
-	SPECULAR = 0.34;
+	SPECULAR = 0.20;
 	float rgh = texture(rough_tex, ux).r * bw.x + texture(rough_tex, uy).r * bw.y + texture(rough_tex, uz).r * bw.z;
-	ROUGHNESS = clamp(rgh + 0.12, 0.28, 0.94);
+	ROUGHNESS = clamp(rgh + 0.18, 0.46, 0.92);
 	NORMAL_MAP = texture(normal_tex, ux).rgb * bw.x + texture(normal_tex, uy).rgb * bw.y + texture(normal_tex, uz).rgb * bw.z;
-	NORMAL_MAP_DEPTH = 0.95;
+	NORMAL_MAP_DEPTH = 1.12;
 }
 """
 	return sh
@@ -408,6 +441,7 @@ uniform bool prism_irid = false;
 uniform vec3 sun_dir = vec3(0.45, 0.78, 0.43);
 uniform float wind_amp = 0.22;
 uniform vec4 uv_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform bool flip_v = false;
 
 varying vec3 v_wp;
 varying vec3 v_wn;
@@ -433,7 +467,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 uv_s = uv_rect.xy + clamp(UV, vec2(0.0), vec2(1.0)) * uv_rect.zw;
+	vec2 uv_cl = clamp(UV, vec2(0.0), vec2(1.0));
+	if (flip_v) {
+		uv_cl.y = 1.0 - uv_cl.y;
+	}
+	vec2 uv_s = uv_rect.xy + uv_cl * uv_rect.zw;
 	vec4 tx = texture(leaf_tex, uv_s);
 	float eff_a = tx.a * (1.0 + clamp(v_dist / 520.0, 0.0, 1.25));
 	if (eff_a < 0.38) {
@@ -452,25 +490,23 @@ void fragment() {
 	}
 	vec3 col = base_c * lum * COLOR.rgb * (0.90 + 0.22 * v_seed);
 	ALBEDO = col;
-	ROUGHNESS = clamp(texture(rgh_tex, uv_s).r + 0.18, 0.42, 0.94);
-	SPECULAR = prism_irid ? 0.30 : 0.20;
-	BACKLIGHT = col * 0.40;
-	NORMAL_MAP = texture(nrm_tex, uv_s).rgb;
-	NORMAL_MAP_DEPTH = 0.45;
+	ROUGHNESS = prism_irid ? 0.68 : 0.78;
+	SPECULAR = prism_irid ? 0.16 : 0.12;
+	BACKLIGHT = col * 0.36;
 }
 """
 	var sm := ShaderMaterial.new()
 	sm.shader = sh
 	sm.set_shader_parameter("leaf_tex", _pack_tex(tex_dir, fams, fam, "map", fb_a, tex_cache))
-	sm.set_shader_parameter("nrm_tex", KratorKmat._tex(fb_n, tex_cache))
-	sm.set_shader_parameter("rgh_tex", KratorKmat._tex(fb_r, tex_cache))
 	sm.set_shader_parameter("leaf_tint", tint)
 	sm.set_shader_parameter("shade_tint", shade_tint if shade_tint.length_squared() > 0.001 else tint * 0.65)
 	sm.set_shader_parameter("prism_irid", is_prism)
 	sm.set_shader_parameter("wind_amp", sway_amp)
 	var uvr := Vector4(0.0, 0.0, 1.0, 1.0)
+	var anchor_top := false
 	if fams.has(fam) and fams[fam] is Dictionary:
 		var fd: Dictionary = fams[fam]
+		anchor_top = str(fd.get("anchor", "")) == "top"
 		if fd.get("cell") is Array and (fd["cell"] as Array).size() == 4:
 			var ca: Array = fd["cell"]
 			var cu0 := float(ca[0]); var cv0 := float(ca[1])
@@ -479,6 +515,7 @@ void fragment() {
 		elif int(fd.get("plants", 1)) == 9:
 			uvr = Vector4(0.338, 0.338, 0.324, 0.324)
 	sm.set_shader_parameter("uv_rect", uvr)
+	sm.set_shader_parameter("flip_v", anchor_top)
 	return sm
 
 
@@ -608,6 +645,173 @@ void fragment() {
 	sm.set_shader_parameter("leaf_tex", KratorKmat._tex(fb_a, tex_cache))
 	sm.set_shader_parameter("nrm_tex", KratorKmat._tex(fb_n, tex_cache))
 	return sm
+
+
+static func _make_exported_blossom_3d_mat(lib_dir: String, fb_a: String, fb_n: String, fb_r: String, tex_cache: Dictionary) -> ShaderMaterial:
+	## Clean scalloped multi-petal 3D blossom shader (`card.lotus.bloom` white center cell + per-instance `COLOR` tinting + golden stamen center -> zero lily-pad or square card backgrounds!).
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D petal_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rgh_tex : hint_roughness_r, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying float v_dist;
+varying float v_seed;
+varying vec3 v_inst_col;
+
+void vertex() {
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_seed = fract(sin(dot(floor(MODEL_MATRIX[3].xz * 0.53), vec2(17.3, 61.7))) * 43758.5453);
+	v_inst_col = COLOR.rgb;
+	float rad = length(UV - vec2(0.5));
+	float flt = sin(TIME * 1.45 + dot(MODEL_MATRIX[3].xyz, vec3(0.17, 0.11, 0.13)) + VERTEX.x * 3.2) * 0.045 * smoothstep(0.08, 0.45, rad);
+	wp.y += flt;
+	wp.x += flt * 0.55;
+	VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
+	v_dist = length(CAMERA_POSITION_WORLD - wp);
+}
+
+void fragment() {
+	vec2 uv_cl = clamp(UV, vec2(0.01), vec2(0.99));
+	vec2 uv_cell = vec2(0.332, 0.332) + uv_cl * vec2(0.336, 0.336);
+	vec4 tx = texture(petal_tex, uv_cell);
+	// Radial safety feather guarantees zero square card edges at any mip level!
+	vec2 d_c = (uv_cl - vec2(0.5)) * 2.0;
+	float r_norm = length(d_c);
+	float ang = atan(d_c.y, d_c.x);
+	float scallop = 0.90 + 0.08 * cos(ang * 10.0) + 0.04 * sin(ang * 5.0 + 0.8);
+	float edge_mask = 1.0 - smoothstep(scallop - 0.10, scallop + 0.03, r_norm);
+	float eff_a = tx.a * edge_mask * (1.0 + clamp(v_dist / 420.0, 0.0, 0.85));
+	if (eff_a < 0.44) {
+		discard;
+	}
+	float lum = clamp(dot(tx.rgb, vec3(0.299, 0.587, 0.114)) / 0.56, 0.48, 1.42);
+	vec3 tint = max(v_inst_col, vec3(0.08));
+	float max_c = max(tint.r, max(tint.g, tint.b));
+	if (max_c < 0.55) {
+		tint *= (0.72 / max(max_c, 0.08));
+	}
+	// Silky two-tone petal gradient: deeper nectar throat + luminous outer petal tips + golden-saffron stamen crown
+	vec3 outer_petal = mix(tint * 0.82, min(tint * 1.32 + vec3(0.06, 0.04, 0.07), vec3(1.15)), smoothstep(0.16, 0.72, r_norm));
+	vec3 stamen_gold = vec3(0.94, 0.68, 0.12);
+	float stamen_k = 1.0 - smoothstep(0.08, 0.25, r_norm);
+	vec3 col = mix(outer_petal * lum, stamen_gold * (0.85 + 0.35 * lum), stamen_k * 0.88);
+	ALBEDO = col;
+	ROUGHNESS = clamp(texture(rgh_tex, uv_cl * 2.0).r * 0.5 + 0.30, 0.28, 0.76);
+	SPECULAR = 0.34;
+	BACKLIGHT = col * 0.46;
+	NORMAL_MAP = texture(nrm_tex, uv_cl * 2.0).rgb;
+	NORMAL_MAP_DEPTH = 0.38;
+}
+"""
+	var bloom_path := lib_dir + "card.lotus.bloom/albedo.png"
+	var ptex := KratorKmat._tex(bloom_path if FileAccess.file_exists(bloom_path) else fb_a, tex_cache)
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("petal_tex", ptex)
+	sm.set_shader_parameter("nrm_tex", KratorKmat._tex(fb_n, tex_cache))
+	sm.set_shader_parameter("rgh_tex", KratorKmat._tex(fb_r, tex_cache))
+	return sm
+
+
+static func _make_exported_cup_petal_mat(fb_n: String, fb_r: String, tex_cache: Dictionary) -> ShaderMaterial:
+	## Silky 3D two-tone petal shader for exported 3D `nwbay/cup` corolla meshes (`map = None` in `world.json`).
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D nrm_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rgh_tex : hint_roughness_r, filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec3 v_lp;
+varying vec3 v_col;
+
+void vertex() {
+	v_lp = VERTEX;
+	v_col = COLOR.rgb;
+}
+
+void fragment() {
+	float r_xz = length(v_lp.xz);
+	float h_u = clamp((v_lp.y - 0.05) / 0.65, 0.0, 1.0);
+	vec3 tint = max(v_col, vec3(0.10));
+	float mc = max(tint.r, max(tint.g, tint.b));
+	if (mc < 0.55) {
+		tint *= (0.72 / max(mc, 0.08));
+	}
+	float vein = 0.90 + 0.12 * cos(atan(v_lp.z, v_lp.x) * 12.0);
+	vec3 petal = mix(vec3(0.94, 0.68, 0.14), tint * vein, smoothstep(0.10, 0.44, r_xz + h_u * 0.32));
+	ALBEDO = petal;
+	ROUGHNESS = clamp(texture(rgh_tex, v_lp.xz * 2.2).r * 0.45 + 0.30, 0.28, 0.72);
+	SPECULAR = 0.36;
+	BACKLIGHT = petal * 0.45;
+	NORMAL_MAP = texture(nrm_tex, v_lp.xz * 2.2).rgb;
+	NORMAL_MAP_DEPTH = 0.35;
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("nrm_tex", KratorKmat._tex(fb_n, tex_cache))
+	sm.set_shader_parameter("rgh_tex", KratorKmat._tex(fb_r, tex_cache))
+	return sm
+
+
+static func build_cupped_blossom_mesh() -> ArrayMesh:
+	## Sculpted 3D 3-tier cupped multi-petal blossom mesh replacing flat 2-quad crossed flower cards (`[-0.5..0.5]^3`).
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV0 := PackedVector2Array()
+	var C := PackedColorArray()
+	var IDX := PackedInt32Array()
+
+	# Tier 1 & Tier 2: cupped rosette of angled petal plates + subtle bowl dish so edge-on views are genuinely 3D!
+	var tiers := [
+		Vector3(0.54, 0.22, 0.0),   # wide outer whorl
+		Vector3(0.42, 0.46, 0.628), # steeper inner cupped whorl rotated 36 deg
+	]
+	for t_i: int in tiers.size():
+		var tv: Vector3 = tiers[t_i]
+		var rad := tv.x
+		var lift := tv.y
+		var a_off := tv.z
+		var n_pl := 3
+		for pi: int in n_pl:
+			var ang := a_off + float(pi) / float(n_pl) * PI
+			var ax := Vector3(cos(ang), 0.0, sin(ang))
+			var perp := Vector3(-sin(ang), 0.0, cos(ang))
+			# 2 hinged V-cupped quads meeting at the flower throat `(0, -0.08 + t_i*0.05, 0)`
+			var c_mid := Vector3(0.0, -0.08 + float(t_i) * 0.05, 0.0)
+			for side_s: float in [-1.0, 1.0]:
+				var tip := c_mid + ax * (side_s * rad) + Vector3(0.0, lift * rad, 0.0)
+				var w_half := perp * (rad * 0.88)
+				var b0 := V.size()
+				var p0 := c_mid - w_half * 0.72
+				var p1 := c_mid + w_half * 0.72
+				var p2 := tip + w_half
+				var p3 := tip - w_half
+				var nrm := (Vector3.UP + ax * (-side_s * 0.35)).normalized()
+				V.append_array([p0, p1, p2, p3])
+				N.append_array([Vector3.UP, Vector3.UP, nrm, nrm])
+				if side_s > 0.0:
+					UV0.append_array([Vector2(0.5, 0.14), Vector2(0.5, 0.86), Vector2(0.98, 0.96), Vector2(0.98, 0.04)])
+				else:
+					UV0.append_array([Vector2(0.5, 0.14), Vector2(0.5, 0.86), Vector2(0.02, 0.96), Vector2(0.02, 0.04)])
+				C.append_array([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+				IDX.append_array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3])
+
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = UV0
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_INDEX] = IDX
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return am
 
 
 static func _make_spider_web_mat(br_dir: String, br_fams: Dictionary, fb_a: String, fb_n: String, tex_cache: Dictionary) -> ShaderMaterial:
@@ -1887,11 +2091,15 @@ static func populate_3tier_landforms_and_horizon(
 				mid_mesh = build_tsingy_blade_cluster(7.6, 14.5, mats["tibasalt"], 8412)
 				far_mesh = build_guilin_karst_tower(40.0, 125.0, true, mats["tibasalt"], mats["karst_moss_cap"], 8413)
 				allow_wet_mid = false
+			elif station_id == "high-valley-falls":
+				near_mesh = build_tsingy_blade_cluster(3.2, 5.4, mats["tibasalt"], 8421)
+				mid_mesh = build_tsingy_blade_cluster(7.4, 14.0, mats["tibasalt"], 8422)
+				far_mesh = build_guilin_karst_tower(42.0, 135.0, false, mats["tibasalt"], mats["karst_moss_cap"], 8423)
+				allow_wet_mid = false
 			else:
-				var is_lagoon := station_id in ["atoll-pass-motu", "windward-spice-bay"]
-				near_mesh = build_coral_makatea_stack(3.4, 2.2 if is_lagoon else 5.2, is_lagoon, mats["coquina_reef"], mats["coral_reef_live"], 8401)
+				near_mesh = build_coral_makatea_stack(3.4, 2.2, true, mats["coquina_reef"], mats["coral_reef_live"], 8401)
 				mid_mesh = build_coral_makatea_stack(7.5, 11.5, false, mats["coquina_reef"], mats["coral_reef_live"], 8402)
-				far_mesh = build_guilin_karst_tower(42.0, 135.0, true, mats["tibasalt"] if station_id == "high-valley-falls" else mats["coquina_reef"], mats["karst_moss_cap"], 8403)
+				far_mesh = build_guilin_karst_tower(42.0, 135.0, true, mats["coquina_reef"], mats["karst_moss_cap"], 8403)
 				allow_wet_mid = true
 		"savage-hyperjungle", "northern-hyperjungle":
 			if station_id == "blind-grass-lanes":
@@ -2015,11 +2223,16 @@ static func _scatter_landform_ring(
 		var is_wet := wh > gh + 0.08
 		if is_wet and not allow_wet:
 			continue
-		# 8-point perimeter min-height seating so wide rock bases never float on hillside slopes!
+		var sl_dx := absf(float(sampler.call("terrain_h", wx + 3.0, wz)) - float(sampler.call("terrain_h", wx - 3.0, wz))) / 6.0
+		var sl_dz := absf(float(sampler.call("terrain_h", wx, wz + 3.0)) - float(sampler.call("terrain_h", wx, wz - 3.0))) / 6.0
+		if r_max < 420.0 and sqrt(sl_dx * sl_dx + sl_dz * sl_dz) > 0.48:
+			continue
+		# 8-point perimeter min-height seating across actual mesh footprint so wide rock bases never float on hillside slopes!
+		var foot_r := maxf(4.8, mesh.get_aabb().size.x * 0.55)
 		var min_y := gh
 		for pi: int in range(8):
 			var pa := float(pi) * PI * 0.25
-			min_y = minf(min_y, float(sampler.call("terrain_h", wx + cos(pa) * 4.5, wz + sin(pa) * 4.5)))
+			min_y = minf(min_y, float(sampler.call("terrain_h", wx + cos(pa) * foot_r, wz + sin(pa) * foot_r)))
 		var sc := rng.range_f(0.82, 1.28)
 		var yaw := rng.next() * TAU
 		var basis := Basis(Vector3.UP, yaw).scaled(Vector3(sc, rng.range_f(0.86, 1.24), sc))

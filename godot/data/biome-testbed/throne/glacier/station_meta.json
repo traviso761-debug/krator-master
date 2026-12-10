@@ -1,0 +1,55 @@
+{
+  "biome": "throne",
+  "station": "glacier",
+  "page": "biomes/throne/dist/throne-glacier.html",
+  "box": [
+    220,
+    524,
+    740,
+    1044
+  ],
+  "hero_view": {
+    "name": "The glacier",
+    "pos": [
+      248,
+      6038.8,
+      653.03
+    ],
+    "target": [
+      1045.63,
+      6283.05,
+      1004.67
+    ],
+    "agl": 5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The glacier",
+      "pos": [
+        248,
+        6038.8,
+        653.03
+      ],
+      "target": [
+        1045.63,
+        6283.05,
+        1004.67
+      ],
+      "agl": 5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 5,
+    "instances": 74,
+    "buckets": 1,
+    "triangles": 388,
+    "materials": 32,
+    "textures": 27,
+    "records": 10,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

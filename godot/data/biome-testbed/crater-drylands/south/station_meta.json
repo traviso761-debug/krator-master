@@ -1,0 +1,130 @@
+{
+  "biome": "crater-drylands",
+  "station": "south",
+  "page": "biomes/crater-drylands/dist/crater-drylands-s.html",
+  "box": [
+    704,
+    -1320,
+    1264,
+    -760
+  ],
+  "hero_view": {
+    "name": "The bloom",
+    "pos": [
+      810.43,
+      187.95,
+      -1117.09
+    ],
+    "target": [
+      1267.65,
+      167.58,
+      -923.78
+    ],
+    "agl": 3.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The bloom",
+      "pos": [
+        810.43,
+        187.95,
+        -1117.09
+      ],
+      "target": [
+        1267.65,
+        167.58,
+        -923.78
+      ],
+      "agl": 3.2,
+      "wet": false
+    },
+    {
+      "name": "Sword spires in flower",
+      "pos": [
+        1077.44,
+        162.23,
+        -1014.03
+      ],
+      "target": [
+        1073.66,
+        159.86,
+        -1019.92
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "Prism mallee resprouting",
+      "pos": [
+        1066.02,
+        160.78,
+        -1013.84
+      ],
+      "target": [
+        1060.24,
+        159.99,
+        -1017.8
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "On the kopje: aloes and jade",
+      "pos": [
+        888.85,
+        209.92,
+        -1126.84
+      ],
+      "target": [
+        886.13,
+        205.29,
+        -1142.61
+      ],
+      "agl": 5.97,
+      "wet": false
+    },
+    {
+      "name": "Pincushion trees",
+      "pos": [
+        887.54,
+        205.36,
+        -1163.78
+      ],
+      "target": [
+        897.87,
+        205.45,
+        -1173.24
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "The seep",
+      "pos": [
+        1073.75,
+        162.39,
+        -1039.42
+      ],
+      "target": [
+        1019.35,
+        159.39,
+        -1076.82
+      ],
+      "agl": 3.4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 37,
+    "instances": 72764,
+    "buckets": 6,
+    "triangles": 151121,
+    "materials": 61,
+    "textures": 50,
+    "records": 830,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

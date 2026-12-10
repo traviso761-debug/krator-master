@@ -34,7 +34,7 @@ func clear_pass() -> void:
 	if _mvg_root != null:
 		for ch: Node in _mvg_root.get_children():
 			_mvg_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_mvg_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -319,9 +319,8 @@ func _dress_buckets_and_items(biome_id: String, station_id: String, world_root: 
 			if biome_id == "godthrone":
 				if station_id == "tube":
 					folder = "rock.columnar"; desat = 0.90
-				elif station_id == "gills":
-					folder = "mineral.crust.ferromanganese"; desat = 0.75; irid = true
-					ir_a = Vector3(1.16, 0.86, 0.78); ir_b = Vector3(0.86, 0.96, 1.14)
+				elif station_id in ["gills", "gills-ladder"]:
+					folder = "rock.lamina.pipe"; desat = 0.45; irid = false
 				else:
 					folder = "rock.basalt.titanium"; desat = 0.85
 			elif nm.contains("coral"):
@@ -803,12 +802,19 @@ func _build_region_landmarks(biome_id: String, station_id: String, world_root: N
 			_commit_part(B_throat, dark_m, "SummitVentThroatShadow", stats)
 
 		elif station_id == "blood":
-			# Hide broken floating white Water disc (`02_godthrone_blood_before.png`!) and build grounded 3D Bloodfalls!
-			if wnode != null:
-				wnode.visible = false
+			# Hide all generic sky-blue water grids (`Water`, `PageFrame/Water`, `PageFrame/Ground/Water`, `FarWater`) so our arterial crimson plunge pool & stream render cleanly!
+			for n_w: Node in world_root.find_children("*", "Node3D", true, false):
+				var nwl := n_w.name.to_lower()
+				if nwl == "water" or nwl.begins_with("water_") or nwl.begins_with("water:"):
+					(n_w as Node3D).visible = false
+			var hp_b := get_parent()
+			if hp_b != null and hp_b.get("far_terrain_root") is Node3D:
+				var fw_b := (hp_b.get("far_terrain_root") as Node3D).get_node_or_null("FarWater") as Node3D
+				if fw_b != null:
+					fw_b.visible = false
 			var fx := 8042.0; var fz := 7303.0
 			var pool_x := 8046.0; var pool_z := 7324.0
-			var pool_y := float(sampler.call("terrain_h", pool_x, pool_z)) + 0.32
+			var pool_y := float(sampler.call("terrain_h", pool_x, pool_z)) + 0.38
 			var B_gwall := RfGeo._new_buf()
 			var B_bore := RfGeo._new_buf()
 			var bf_fwd := Vector2(pool_x - fx, pool_z - fz).normalized()
@@ -824,45 +830,148 @@ func _build_region_landmarks(biome_id: String, station_id: String, world_root: N
 			var dm_b := StandardMaterial3D.new(); dm_b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; dm_b.albedo_color = Color(0.03, 0.01, 0.01)
 			_commit_part(B_bore, dm_b, "BloodfallsSubglacialVentThroat", stats)
 
-			# Multi-strand braided Crimson Iron-Brine Cataract pouring out of the subglacial fissure & cascading over dark basalt ledges!
-			var B_fall := RfGeo._new_buf()
-			var B_ledge := RfGeo._new_buf()
-			for strand_i in 3:
-				var lat_s := (float(strand_i) - 1.0) * 2.1
-				var f_pts := []
-				var f_rads := []
-				var f_cols := []
-				var top_y := pool_y + 13.5 - absf(lat_s) * 0.9
-				for fi in 11:
-					var u := float(fi) / 10.0
-					var step_shelf := 0.55 * sin(u * PI * 3.0) * (1.0 - u)
-					var fwd_d := lerpf(-2.0, 15.5, pow(u, 0.88)) + step_shelf
-					var lat_d := lat_s * lerpf(0.65, 1.45, u) + sin(u * 6.0 + float(strand_i)) * 0.45
+			# Cliff-draped, rock-stepped animated Crimson Iron-Brine Waterfall Sheet + Churning Plunge-Foam Collar (`0` static pink tubes!)
+			var st_fall := SurfaceTool.new()
+			st_fall.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var n_rows_f := 24
+			var n_cols_f := 20
+			var fall_grid: Array = []
+			var fall_col_g: Array = []
+			var top_y := pool_y + 10.8
+			for ri_f: int in range(n_rows_f + 1):
+				var v := float(ri_f) / float(n_rows_f) # 0 = subglacial fissure mouth, 1 = plunge boil in pool
+				# Two rock-ledge cascades (`v ~ 0.34` and `v ~ 0.68`) hugging the rust glacier wall & stepped hematitic shelves
+				var step1 := 0.85 * smoothstep(0.24, 0.42, v)
+				var step2 := 1.05 * smoothstep(0.58, 0.76, v)
+				var fwd_base := lerpf(-1.2, 12.2, pow(v, 0.82)) + step1 + step2
+				var y_base := lerpf(top_y, pool_y - 0.25, pow(v, 1.28)) + 0.42 * sin(v * PI * 3.0) * (1.0 - v)
+				var half_w := lerpf(2.35, 4.85, smoothstep(0.0, 0.92, v))
+				var ledge_foam := exp(-pow((v - 0.33) * 8.5, 2.0)) * 0.65 + exp(-pow((v - 0.67) * 8.5, 2.0)) * 0.70 + smoothstep(0.80, 1.0, v) * 0.95
+				var row_pts: Array[Vector3] = []
+				var row_cls: Array[Color] = []
+				for ci_f: int in range(n_cols_f + 1):
+					var u := float(ci_f) / float(n_cols_f)
+					var s_lat := (u - 0.5) * 2.0
+					# Organic multi-chute ribs curving slightly outward toward the plunge boil
+					var rib_f := 0.52 * sin(u * PI * 5.0 + v * 1.8) + 0.28 * cos(u * PI * 9.0 - v * 2.4)
+					var arch_bow := (1.0 - s_lat * s_lat) * (0.65 + 0.85 * v)
+					var fwd_d := fwd_base + arch_bow + rib_f * (0.25 + 0.55 * v)
+					var lat_d := s_lat * half_w + sin(v * 4.5 + u * 3.0) * 0.28
+					var y_pt := y_base - s_lat * s_lat * 0.45 * (1.0 - v) + rib_f * 0.16
 					var px_f := fx + bf_fwd.x * fwd_d + bf_rgt.x * lat_d
 					var pz_f := fz + bf_fwd.y * fwd_d + bf_rgt.y * lat_d
-					var py_f := lerpf(top_y, pool_y - 0.35, u * u * (0.75 + 0.25 * u))
-					f_pts.append(Vector3(px_f, py_f, pz_f))
-					f_rads.append(lerpf(0.85, 1.75, u) * (1.18 if strand_i == 1 else 0.82))
-					f_cols.append(Color.WHITE)
-				RfGeo._add_tube(B_fall, f_pts, f_rads, f_cols, 8, 1.0, 0.45, 1.0, 1.0, float(strand_i))
-			for li in 7:
-				var lu := float(li) / 6.0
-				var llat := (lu - 0.5) * 18.0
-				var lfd := 4.0 + absf(lu - 0.5) * 8.0
-				var lpx := fx + bf_fwd.x * lfd + bf_rgt.x * llat
-				var lpz := fz + bf_fwd.y * lfd + bf_rgt.y * llat
-				if absf(llat) > 3.2:
-					_append_angular_coulee_crag(B_ledge, Vector3(lpx, pool_y - 0.6, lpz), 3.6, 3.2 + float(li % 3) * 1.6, 3.2,
-						lu * 3.1, li + 20, Color(0.22, 0.10, 0.08), Color(0.46, 0.18, 0.10))
-			_commit_part(B_fall, fall_mat, "BloodfallsCrimsonCataract", stats)
+					row_pts.append(Vector3(px_f, y_pt, pz_f))
+					var chute_foam := clampf(ledge_foam + maxf(0.0, rib_f) * 0.45, 0.0, 1.0)
+					row_cls.append(Color(1.0, 1.0 - chute_foam, 1.0, 1.0))
+				fall_grid.append(row_pts)
+				fall_col_g.append(row_cls)
+
+			for ri2: int in n_rows_f:
+				var v0 := float(ri2) / float(n_rows_f)
+				var v1 := float(ri2 + 1) / float(n_rows_f)
+				for ci2: int in n_cols_f:
+					var u0 := float(ci2) / float(n_cols_f)
+					var u1 := float(ci2 + 1) / float(n_cols_f)
+					var a00: Vector3 = fall_grid[ri2][ci2]; var a10: Vector3 = fall_grid[ri2][ci2 + 1]
+					var a01: Vector3 = fall_grid[ri2 + 1][ci2]; var a11: Vector3 = fall_grid[ri2 + 1][ci2 + 1]
+					var c00: Color = fall_col_g[ri2][ci2]; var c10: Color = fall_col_g[ri2][ci2 + 1]
+					var c01: Color = fall_col_g[ri2 + 1][ci2]; var c11: Color = fall_col_g[ri2 + 1][ci2 + 1]
+					var nrm_f := (a01 - a00).cross(a10 - a00).normalized()
+					if nrm_f.y < 0.0:
+						nrm_f = -nrm_f
+					for tri_f: Array in [
+						[a00, a01, a10, Vector2(u0, v0), Vector2(u0, v1), Vector2(u1, v0), c00, c01, c10],
+						[a10, a01, a11, Vector2(u1, v0), Vector2(u0, v1), Vector2(u1, v1), c10, c01, c11],
+					]:
+						for kv_f: int in 3:
+							st_fall.set_normal(nrm_f)
+							st_fall.set_uv(tri_f[3 + kv_f] as Vector2)
+							st_fall.set_color(tri_f[6 + kv_f] as Color)
+							st_fall.add_vertex(tri_f[kv_f] as Vector3)
+
+			# Churning 3D aerated rust-foam plunge boil apron right where the waterfall hits the crimson pool!
+			var boil_ctr := Vector3(fx + bf_fwd.x * 13.8, pool_y + 0.08, fz + bf_fwd.y * 13.8)
+			var n_boil_s := 28
+			for bi_s: int in n_boil_s:
+				var ba0 := float(bi_s) / float(n_boil_s) * TAU
+				var ba1 := float(bi_s + 1) / float(n_boil_s) * TAU
+				var r_in_b := 1.4
+				var r_out_b := 5.6 + 0.85 * sin(ba0 * 5.0)
+				var r_out_b1 := 5.6 + 0.85 * sin(ba1 * 5.0)
+				var p_i0 := boil_ctr + Vector3(cos(ba0) * r_in_b, 0.34, sin(ba0) * r_in_b)
+				var p_i1 := boil_ctr + Vector3(cos(ba1) * r_in_b, 0.34, sin(ba1) * r_in_b)
+				var p_o0 := boil_ctr + Vector3(cos(ba0) * r_out_b, -0.02, sin(ba0) * r_out_b)
+				var p_o1 := boil_ctr + Vector3(cos(ba1) * r_out_b1, -0.02, sin(ba1) * r_out_b1)
+				for tri_b: Array in [
+					[p_i0, p_o0, p_i1, Vector2(ba0 / TAU, 0.78), Vector2(ba0 / TAU, 1.0), Vector2(ba1 / TAU, 0.78), Color(1, 0.05, 1), Color(1, 0.45, 1), Color(1, 0.05, 1)],
+					[p_i1, p_o0, p_o1, Vector2(ba1 / TAU, 0.78), Vector2(ba0 / TAU, 1.0), Vector2(ba1 / TAU, 1.0), Color(1, 0.05, 1), Color(1, 0.45, 1), Color(1, 0.45, 1)],
+				]:
+					for kv_b: int in 3:
+						st_fall.set_normal(Vector3.UP)
+						st_fall.set_uv(tri_b[3 + kv_b] as Vector2)
+						st_fall.set_color(tri_b[6 + kv_b] as Color)
+						st_fall.add_vertex(tri_b[kv_b] as Vector3)
+
+			var fall_mi := MeshInstance3D.new()
+			fall_mi.name = "BloodfallsCrimsonCataract"
+			fall_mi.mesh = st_fall.commit()
+			fall_mi.material_override = fall_mat
+			_mvg_root.add_child(fall_mi)
+			stats["landmarks_built"] = int(stats.get("landmarks_built", 0)) + 1
+
+			# Stepped hematitic rust-stained basal rock shelves supporting the cascade (`0` floating black hexagons!)
+			var B_ledge := RfGeo._new_buf()
+			for shelf_spec: Array in [
+				[2.4, 0.0, 5.4, 6.2, 3.8],
+				[6.2, -0.6, 6.2, 3.6, 4.2],
+				[9.8, 0.5, 6.8, 1.6, 4.0],
+				[5.5, -6.8, 3.8, 3.4, 3.4],
+				[6.0, 6.8, 3.8, 3.2, 3.4],
+			]:
+				var s_fwd := float(shelf_spec[0])
+				var s_lat := float(shelf_spec[1])
+				var lpx := fx + bf_fwd.x * s_fwd + bf_rgt.x * s_lat
+				var lpz := fz + bf_fwd.y * s_fwd + bf_rgt.y * s_lat
+				_append_angular_coulee_crag(B_ledge, Vector3(lpx, pool_y - 0.8, lpz), float(shelf_spec[2]), float(shelf_spec[3]), float(shelf_spec[4]),
+					s_fwd * 0.7, int(s_fwd * 10.0) + 20, Color(0.34, 0.12, 0.07), Color(0.58, 0.20, 0.09))
 			_commit_part(B_ledge, rust_terr_mat, "BloodfallsBasalRustLedges", stats)
 
-			# Terrain-grounded Crimson Brine Plunge Pool, Stepped Ferric Rust Terraces & Narrow Cobble-Banked Brine Brook!
-			var B_pool := RfGeo._new_buf()
-			var p_disc := RrLook._build_disc_water_mesh(Vector3(pool_x, pool_y, pool_z), 15.5, 12.5)
-			var p_mi := MeshInstance3D.new(); p_mi.name = "BloodfallsCrimsonPlungePool"; p_mi.mesh = p_disc; p_mi.material_override = brine_pool_mat
+			# Subdivided Multi-Ring Crimson Brine Plunge Pool (`0` diagonal triangle seam, rich blood-iron turbidity + boil ripples!)
+			var st_pool := SurfaceTool.new()
+			st_pool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var pr_rings := 12
+			var pr_segs := 48
+			var rx_p := 15.6
+			var rz_p := 12.6
+			for ri_p: int in pr_rings:
+				var t0 := float(ri_p) / float(pr_rings)
+				var t1 := float(ri_p + 1) / float(pr_rings)
+				for si_p: int in pr_segs:
+					var a0 := float(si_p) / float(pr_segs) * TAU
+					var a1 := float(si_p + 1) / float(pr_segs) * TAU
+					var wob0 := 1.0 + 0.06 * sin(a0 * 5.0 + 0.7) + 0.04 * cos(a0 * 8.0)
+					var wob1 := 1.0 + 0.06 * sin(a1 * 5.0 + 0.7) + 0.04 * cos(a1 * 8.0)
+					var q00 := Vector3(pool_x + cos(a0) * rx_p * wob0 * t0, pool_y, pool_z + sin(a0) * rz_p * wob0 * t0)
+					var q10 := Vector3(pool_x + cos(a1) * rx_p * wob1 * t0, pool_y, pool_z + sin(a1) * rz_p * wob1 * t0)
+					var q01 := Vector3(pool_x + cos(a0) * rx_p * wob0 * t1, pool_y, pool_z + sin(a0) * rz_p * wob0 * t1)
+					var q11 := Vector3(pool_x + cos(a1) * rx_p * wob1 * t1, pool_y, pool_z + sin(a1) * rz_p * wob1 * t1)
+					for tri_p: Array in [[q00, q01, q10], [q10, q01, q11]]:
+						for vp: Variant in tri_p:
+							var pv := vp as Vector3
+							var d_boil := Vector2(pv.x - boil_ctr.x, pv.z - boil_ctr.z).length()
+							var r_norm := clampf(Vector2((pv.x - pool_x) / rx_p, (pv.z - pool_z) / rz_p).length(), 0.0, 1.0)
+							var g_boil := clampf(d_boil / 11.5, 0.0, 1.0)
+							st_pool.set_normal(Vector3.UP)
+							st_pool.set_uv(Vector2(d_boil / 16.0, atan2(pv.z - boil_ctr.z, pv.x - boil_ctr.x) / TAU + 0.5))
+							st_pool.set_color(Color(1.0 - r_norm * 0.75, g_boil, 1.0, 1.0))
+							st_pool.add_vertex(pv)
+			var p_mi := MeshInstance3D.new()
+			p_mi.name = "BloodfallsCrimsonPlungePool"
+			p_mi.mesh = st_pool.commit()
+			p_mi.material_override = brine_pool_mat
 			_mvg_root.add_child(p_mi)
 			stats["water_surfaces"] = int(stats["water_surfaces"]) + 1
+			var B_pool := RfGeo._new_buf()
 			var B_rterr := RfGeo._new_buf()
 			RrLook._append_tarn_dam_collar(B_rterr, sampler, pool_x, pool_z, pool_y, 15.5, 12.5, Color(0.62, 0.20, 0.07), Color(0.32, 0.09, 0.04))
 			var s_pts := []
@@ -1304,7 +1413,7 @@ func _sync_mvg_env(sky_obj: Object, env: Environment, biome_id: String, station_
 		sky_obj.call("_update")
 
 	env.fog_enabled = true
-	env.ambient_light_sky_contribution = 0.96
+	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_k)
 	env.volumetric_fog_enabled = false
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_emission_energy = 0.0
@@ -1315,7 +1424,7 @@ func _sync_mvg_env(sky_obj: Object, env: Environment, biome_id: String, station_
 		env.fog_sun_scatter = lerpf(0.04, 0.0, night_k)
 		env.fog_density = 0.00003
 		env.fog_aerial_perspective = 0.0
-		env.ambient_light_energy = lerpf(0.94, 0.38, night_k)
+		env.ambient_light_energy = lerpf(0.94, 0.92, night_k)
 	elif biome_id == "copperglacier":
 		var cg_day := Color(0.62, 0.76, 0.86).srgb_to_linear()
 		env.fog_light_color = sky_fog.lerp(cg_day, 0.18 * day_k)
@@ -1323,7 +1432,7 @@ func _sync_mvg_env(sky_obj: Object, env: Environment, biome_id: String, station_
 		env.fog_sun_scatter = lerpf(0.10, 0.0, night_k)
 		env.fog_density = lerpf(0.00008 if station_id == "icefield" else 0.00016, 0.00005, night_k)
 		env.fog_aerial_perspective = lerpf(0.08, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.02, 0.44, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.96, night_k)
 	else:
 		var fb_day := Color(0.66, 0.70, 0.74).srgb_to_linear()
 		env.fog_light_color = sky_fog.lerp(fb_day, 0.18 * day_k)
@@ -1331,4 +1440,4 @@ func _sync_mvg_env(sky_obj: Object, env: Environment, biome_id: String, station_
 		env.fog_sun_scatter = lerpf(0.12, 0.0, night_k)
 		env.fog_density = lerpf(0.00024 if station_id == "glen" else 0.00016, 0.00006, night_k)
 		env.fog_aerial_perspective = lerpf(0.10, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.02, 0.44, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.96, night_k)

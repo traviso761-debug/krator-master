@@ -84,7 +84,10 @@ static func _make_card_mat(
 	rough: float = 0.72,
 	uv_rect: Rect2 = RECT_9CELL_MID
 ) -> StandardMaterial3D:
-	var m := OhFauna.make_pbr(folder, tex_fn, tint, rough, 0.0, Vector3.ONE, false)
+	var m := OhFauna.make_pbr(folder, tex_fn, tint, maxf(rough, 0.78), 0.0, Vector3.ONE, false)
+	m.roughness_texture = null
+	m.roughness = maxf(rough, 0.78)
+	m.metallic_specular = 0.13
 	m.uv1_scale = Vector3(uv_rect.size.x, uv_rect.size.y, 1.0)
 	m.uv1_offset = Vector3(uv_rect.position.x, uv_rect.position.y, 0.0)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -908,25 +911,33 @@ static func _add_dichotomous_fork(
 	seed_i: int
 ) -> void:
 	var p1 := p0 + dir * len_m
-	var r1 := r0 * 0.68
-	TbFlora._add_tube(B_bark, [p0, p0.lerp(p1, 0.5), p1], [r0, (r0 + r1) * 0.5, r1], 7, Color(0.68, 0.80, 0.72), Color(0.82, 0.94, 0.84), 6, 0.08)
+	var r1 := r0 * 0.66
+	TbFlora._add_tube(B_bark, [p0, p0.lerp(p1, 0.5), p1], [r0, (r0 + r1) * 0.5, r1], 8, Color(0.66, 0.78, 0.70), Color(0.80, 0.92, 0.82), 6, 0.06)
+	# Spiraled lycopsid microphyll needle sleeve clothing young dichotomous branchlets
+	if depth <= 1:
+		var rng_sl := KRand.Stream.new(seed_i * 17 + 11)
+		for si: int in 2:
+			var sp_p := p0.lerp(p1, 0.38 + 0.42 * float(si))
+			_add_crossed_foliage_sprig(B_leaf, sp_p, dir, maxf(0.55, r0 * 3.2), maxf(0.55, len_m * 0.38), FULL_CARD, Color(0.26, 0.50, 0.34), Color(0.48, 0.78, 0.52), rng_sl)
 	if depth <= 0:
-		_add_leaf_umbrella_tier(B_leaf, p1, maxf(0.8, len_m * 0.58), maxf(0.8, len_m * 0.55), maxf(0.65, len_m * 0.34), 6, Color(0.28, 0.52, 0.36), Color(0.52, 0.82, 0.58), seed_i, 0.22)
-		# Hanging terminal lycopsid strobilus / scalefruit cone!
-		TbFlora._add_dome(B_cone, p1 - Vector3(0.0, r1 * 1.4 + 0.25, 0.0), maxf(0.10, r1 * 0.95), maxf(0.26, r1 * 2.4), 5, 7, Color(0.76, 0.44, 0.20), Color(0.96, 0.68, 0.32), 6, 0.12, true)
+		_add_leaf_umbrella_tier(B_leaf, p1, maxf(1.1, len_m * 0.76), maxf(1.1, len_m * 0.72), maxf(0.85, len_m * 0.44), 8, Color(0.28, 0.52, 0.36), Color(0.52, 0.82, 0.58), seed_i, 0.24)
+		# Slender pendulous terminal Lepidostrobus cone hanging naturally beneath the leafy crown tuft
+		var cone_r := maxf(0.06, r1 * 0.55)
+		var cone_len := maxf(0.32, r1 * 2.6)
+		TbFlora._add_tube(B_cone, [p1, p1 - Vector3(0.0, cone_len * 0.5, 0.0), p1 - Vector3(0.0, cone_len, 0.0)], [cone_r * 0.55, cone_r, cone_r * 0.25], 7, Color(0.68, 0.42, 0.20), Color(0.88, 0.60, 0.28), 6, 0.10, true)
 		return
 	for side: int in 2:
 		var sgn := -1.0 if side == 0 else 1.0
-		var yaw := yaw_base + sgn * 0.62
+		var yaw := yaw_base + sgn * 0.64
 		var sub_dir := (dir * 0.74 + Vector3(cos(yaw) * 0.52, 0.30, sin(yaw) * 0.52)).normalized()
-		_add_dichotomous_fork(B_bark, B_leaf, B_cone, p1, sub_dir, len_m * 0.70, r1, depth - 1, yaw + 0.85, seed_i * 7 + side + 3)
+		_add_dichotomous_fork(B_bark, B_leaf, B_cone, p1, sub_dir, len_m * 0.72, r1, depth - 1, yaw + 0.85, seed_i * 7 + side + 3)
 
 
 static func _build_skyscale_lepidodendron(st_i: int, mats: Dictionary) -> ArrayMesh:
 	## Iconic East Abyss 1.96 atm Skyscale Lepidodendron (*Lepidodendron*):
 	## Stages 0-1: unbranched diamond-scarred clubmoss pole wrapped in needle leaves;
-	## Stages 2-4: towering column (up to 64 m, scaled up to 95-100 m in chasm) with cauliflorous
-	## trunk `scalefruit` cones and 2-3 levels of true dichotomous Y-forking crown!
+	## Stages 2-4: towering diamond-scale column (up to 64 m, scaled up to 95-100 m in chasm)
+	## crowning in 3 levels of lush dichotomous Y-forking lycopsid branchlets & pendulous strobili!
 	var am := ArrayMesh.new()
 	var B_bark := TbFlora._new_buf()
 	var B_leaf := TbFlora._new_buf()
@@ -944,7 +955,7 @@ static func _build_skyscale_lepidodendron(st_i: int, mats: Dictionary) -> ArrayM
 		var flare := 1.0 + 0.58 * pow(1.0 - minf(1.0, t * 4.5), 2.0)
 		pts.append(Vector3(sin(t * 2.0) * 0.18 * float(st_i), t * bole_h - 0.35, cos(t * 1.7) * 0.14 * float(st_i)))
 		rads.append(rb * flare * lerpf(1.0, 0.56, t))
-	TbFlora._add_tube(B_bark, pts, rads, 11, Color(0.62, 0.74, 0.66), Color(0.84, 0.96, 0.88), 8, 0.10)
+	TbFlora._add_tube(B_bark, pts, rads, 12, Color(0.62, 0.74, 0.66), Color(0.84, 0.96, 0.88), 8, 0.08)
 
 	if st_i <= 1:
 		# Juvenile clubmoss pole cloaked in whorled needle-leaves along its upper 70%
@@ -953,19 +964,12 @@ static func _build_skyscale_lepidodendron(st_i: int, mats: Dictionary) -> ArrayM
 			var wy := bole_h * lerpf(0.25, 0.98, float(wi) / float(n_wh - 1))
 			_add_leaf_umbrella_tier(B_leaf, Vector3(0.0, wy, 0.0), rb * 2.8 * (1.15 - wy / bole_h * 0.55), rb * 2.8 * (1.15 - wy / bole_h * 0.55), 0.45 + 0.25 * float(st_i), 5, Color(0.30, 0.56, 0.38), Color(0.54, 0.84, 0.58), 7100 + wi, 0.16)
 	else:
-		# Cauliflorous trunk `scalefruit` sporophyll pods erupting directly from diamond leaf-scars!
-		var n_pods := 3 + st_i * 2
-		for pi: int in n_pods:
-			var py := bole_h * lerpf(0.42, 0.92, float(pi) / float(n_pods - 1))
-			var pa := float(pi) * 2.25
-			var pr_here := rb * lerpf(0.82, 0.58, py / bole_h)
-			TbFlora._add_dome(B_cone, Vector3(cos(pa) * pr_here * 1.05, py, sin(pa) * pr_here * 1.05), 0.18 + 0.06 * float(st_i), 0.36 + 0.10 * float(st_i), 5, 8, Color(0.76, 0.44, 0.20), Color(0.98, 0.68, 0.32), 7, 0.14, true)
 		var top_p: Vector3 = pts[7]
-		var depth := mini(2, st_i - 1)
+		var depth := mini(3, st_i)
 		for side: int in 2:
 			var yaw0 := float(side) * PI + 0.35
 			var d0 := Vector3(cos(yaw0) * 0.44, 0.89, sin(yaw0) * 0.44).normalized()
-			_add_dichotomous_fork(B_bark, B_leaf, B_cone, top_p, d0, H * 0.19, rb * 0.54, depth - 1, yaw0 + 0.78, 7200 + st_i * 13 + side)
+			_add_dichotomous_fork(B_bark, B_leaf, B_cone, top_p, d0, H * 0.18, rb * 0.54, depth - 1, yaw0 + 0.78, 7200 + st_i * 13 + side)
 
 	TbFlora._buf_to_surface(am, B_bark, mats["bark_lepido"])
 	TbFlora._buf_to_surface(am, B_leaf, mats["card_clubmoss"])
@@ -1190,7 +1194,7 @@ static func _build_tricolor_clubmoss(st_i: int, mats: Dictionary) -> ArrayMesh:
 
 
 static func _build_shelf_umbrella(st_i: int, mats: Dictionary) -> ArrayMesh:
-	## East Abyss 2.03 atm Fire-Charred Cork-Bark Umbrella Tree (`1-3` razor-flat dense-air canopy tables!).
+	## East Abyss 2.03 atm Fire-Charred Cork-Bark Umbrella Tree (`1-3` broad dense-air acacia canopy tables, zero protruding stick spokes!).
 	var am := ArrayMesh.new()
 	var B_wood := TbFlora._new_buf()
 	var B_table := TbFlora._new_buf()
@@ -1201,25 +1205,30 @@ static func _build_shelf_umbrella(st_i: int, mats: Dictionary) -> ArrayMesh:
 	var rb: float = rads0[st_i]
 	var tr: float = table_r[st_i]
 
-	TbFlora._add_tube(B_wood, [Vector3(0.0, -0.30, 0.0), Vector3(0.08, H * 0.38, -0.05), Vector3(-0.06, H * 0.64, 0.06)], [rb * 1.4, rb * 0.95, rb * 0.65], 9, Color(0.28, 0.24, 0.22), Color(0.56, 0.48, 0.40), 6, 0.12)
+	var bole_top := Vector3(-0.06, H * 0.62, 0.06)
+	TbFlora._add_tube(B_wood, [Vector3(0.0, -0.30, 0.0), Vector3(0.08, H * 0.34, -0.05), bole_top], [rb * 1.4, rb * 0.95, rb * 0.64], 10, Color(0.36, 0.30, 0.26), Color(0.62, 0.52, 0.42), 6, 0.10)
 
 	var n_tables := 1 if st_i <= 1 else (2 if st_i <= 3 else 3)
 	for ti: int in n_tables:
-		var ty := H * lerpf(0.76, 0.98, float(ti) / float(maxi(1, n_tables - 1))) if n_tables > 1 else H * 0.94
+		var ty := H * lerpf(0.76, 0.96, float(ti) / float(maxi(1, n_tables - 1))) if n_tables > 1 else H * 0.92
 		var r_here := tr * (1.0 if ti == n_tables - 1 else (0.64 + 0.14 * float(ti)))
 		var off_x := (0.0 if ti == n_tables - 1 else cos(float(ti) * 2.4) * r_here * 0.32)
 		var off_z := (0.0 if ti == n_tables - 1 else sin(float(ti) * 2.4) * r_here * 0.32)
 		var hub := Vector3(off_x, ty, off_z)
 		var n_spokes := 4 + st_i
 		for si: int in n_spokes:
-			var ang := (float(si) / float(n_spokes)) * TAU + 0.3 * float(ti)
-			var rim := hub + Vector3(cos(ang) * r_here * 0.82, 0.0, sin(ang) * r_here * 0.82)
-			TbFlora._add_tube(B_wood, [Vector3(0.0, ty - H * 0.22, 0.0), rim], [rb * 0.38, rb * 0.10], 6, Color(0.46, 0.38, 0.32), Color(0.64, 0.54, 0.44))
-		# Razor-flat dense-air horizontal table (very thin vertical profile, wide horizontal reach!)
-		_add_leaf_umbrella_tier(B_table, hub + Vector3(0.0, 0.12, 0.0), r_here, r_here * 0.94, maxf(0.28, H * 0.055), 8 + st_i * 2, Color(0.46, 0.56, 0.26), Color(0.76, 0.84, 0.42), 7900 + st_i * 23 + ti, 0.05)
+			var ang := (float(si) / float(n_spokes)) * TAU + 0.35 * float(ti)
+			var bough_start := Vector3(0.0, maxf(H * 0.44, ty - H * 0.26), 0.0).lerp(bole_top, 0.35)
+			var bough_mid := bough_start.lerp(hub, 0.55) + Vector3(cos(ang) * r_here * 0.26, -H * 0.03, sin(ang) * r_here * 0.26)
+			var bough_end := hub + Vector3(cos(ang) * r_here * 0.56, -0.06, sin(ang) * r_here * 0.56)
+			TbFlora._add_tube(B_wood, [bough_start, bough_mid, bough_end], [rb * 0.42, rb * 0.24, rb * 0.10], 7, Color(0.44, 0.36, 0.30), Color(0.66, 0.56, 0.46))
+			# Sub-crown cluster over each bough end so every branch terminates naturally inside rich foliage
+			_add_leaf_umbrella_tier(B_table, bough_end + Vector3(0.0, 0.16, 0.0), r_here * 0.46, r_here * 0.44, maxf(0.45, H * 0.09), 6 + st_i, Color(0.42, 0.54, 0.25), Color(0.72, 0.82, 0.40), 7950 + st_i * 31 + ti * 7 + si, 0.10)
+		# Broad dense-air horizontal acacia table crown enveloping all bough tips
+		_add_leaf_umbrella_tier(B_table, hub + Vector3(0.0, 0.22, 0.0), r_here * 0.96, r_here * 0.92, maxf(0.55, H * 0.11), 10 + st_i * 2, Color(0.46, 0.58, 0.28), Color(0.78, 0.86, 0.44), 7900 + st_i * 23 + ti, 0.09)
 
-	TbFlora._buf_to_surface(am, B_wood, mats["bark_char_cork"])
-	TbFlora._buf_to_surface(am, B_table, mats["card_umbrella"])
+	TbFlora._buf_to_surface(am, B_wood, mats["bark_mesquite"])
+	TbFlora._buf_to_surface(am, B_table, mats["card_acacia"])
 	return am
 
 

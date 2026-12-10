@@ -85,7 +85,7 @@ func clear_pass() -> void:
 	if _gv_root != null:
 		for ch: Node in _gv_root.get_children():
 			_gv_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_gv_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -949,8 +949,8 @@ func _sync_galvanic_env(sky_obj: Object, env: Environment, station_id: String, n
 	env.fog_sun_scatter = lerpf(0.14, 0.0, night_k)
 	env.fog_density = lerpf(0.00024 if station_id == "deep" else 0.00018, 0.00006, night_k)
 	env.fog_aerial_perspective = lerpf(0.10, 0.0, night_k)
-	env.ambient_light_sky_contribution = 0.96
-	env.ambient_light_energy = lerpf(1.02, 0.36, night_k)
+	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_k)
+	env.ambient_light_energy = lerpf(1.02, 0.96, night_k)
 	env.volumetric_fog_enabled = false
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_emission_energy = 0.0

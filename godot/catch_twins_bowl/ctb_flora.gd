@@ -56,11 +56,12 @@ const UNDERSTORY_SPECIES := [
 	"wall_alpine_goldroot",
 ]
 
+const CELL_FULL := Rect2(0.02, 0.01, 0.96, 0.97)
 const CELL_MID := Rect2(0.335, 0.335, 0.330, 0.330)
 const CELL_TOP_MID := Rect2(0.335, 0.015, 0.330, 0.315)
 const CELL_SWORD := Rect2(0.340, 0.340, 0.320, 0.320)
 const CELL_FERN := Rect2(0.345, 0.329, 0.303, 0.342)
-const CELL_SEDGE := Rect2(0.495, 0.091, 0.498, 0.373)
+const CELL_SEDGE := Rect2(0.02, 0.01, 0.96, 0.97)
 const CELL_FORB := Rect2(0.680, 0.340, 0.310, 0.320)
 
 
@@ -392,12 +393,47 @@ static func _build_understory_species(sp: String, variant_i: int) -> ArrayMesh:
 	var B := RfGeo._new_buf()
 	match sp:
 		"catch_oasis_reeds":
-			var n := 7 + (variant_i % 3) * 2
-			for i: int in range(n):
+			# Spear-tapered 3D arching *Phragmites* reed blades & nodding golden-buff feathery seed panicles
+			# (never flat-topped rectangular `CELL_FULL` walls where `card.reed` stems hit `v = 0`!)
+			var n_culms := 18 + (variant_i % 3) * 4
+			for i: int in range(n_culms):
 				var a := float(rng.call("range_f", 0.0, TAU))
-				var r := float(rng.call("range_f", 0.05, 0.78))
-				var h := float(rng.call("range_f", 1.15, 2.35))
-				_add_crossed_foliage_sprig(B, Vector3(cos(a) * r, -0.08, sin(a) * r), Vector3(cos(a) * 0.12, 1.0, sin(a) * 0.12), h * 0.42, h, CELL_MID, Color(0.78, 0.84, 0.68), Color(0.94, 0.92, 0.76), rng)
+				var r := float(rng.call("range_f", 0.04, 0.84))
+				var h := float(rng.call("range_f", 1.15, 2.38))
+				var yaw := a + float(rng.call("range_f", -0.45, 0.45))
+				var lean := float(rng.call("range_f", 0.14, 0.36))
+				var w_b := float(rng.call("range_f", 0.055, 0.095))
+				var V: PackedVector3Array = B["v"]
+				var N: PackedVector3Array = B["n"]
+				var UV0: PackedVector2Array = B["uv"]
+				var C: PackedColorArray = B["c"]
+				var fwd := Vector3(cos(yaw), 0.0, sin(yaw))
+				var rgt := Vector3(-sin(yaw), 0.0, cos(yaw))
+				var org := Vector3(cos(a) * r, -0.08, sin(a) * r)
+				var c_lo := Color(0.42, 0.52, 0.28).lerp(Color(0.62, 0.64, 0.36), float(rng.call("range_f", 0.0, 1.0)))
+				var c_hi := Color(0.76, 0.78, 0.48).lerp(Color(0.92, 0.86, 0.58), float(rng.call("range_f", 0.0, 1.0)))
+				var segs_r := 4
+				var base_r := V.size()
+				for sr: int in range(segs_r + 1):
+					var t := float(sr) / float(segs_r)
+					var bend_r := h * lean * (t * t)
+					var py := h * (t - 0.07 * t * t * t)
+					var w_here := w_b * (1.0 - pow(t, 1.45))
+					var ctr := org + fwd * bend_r + Vector3(0.0, py, 0.0)
+					var nrm := (-fwd * 0.25 + Vector3.UP * 0.96).normalized()
+					var col_r := c_lo.lerp(c_hi, t)
+					var v_uv := 0.94 - 0.56 * t
+					V.append(ctr - rgt * (w_here * 0.5)); N.append(nrm); UV0.append(Vector2(0.42, v_uv)); C.append(col_r)
+					V.append(ctr + rgt * (w_here * 0.5)); N.append(nrm); UV0.append(Vector2(0.58, v_uv)); C.append(col_r)
+				for sr2: int in range(segs_r):
+					var idx0 := base_r + sr2 * 2
+					RfGeo._tri(B, idx0, idx0 + 1, idx0 + 3, Vector3.UP)
+					RfGeo._tri(B, idx0, idx0 + 3, idx0 + 2, Vector3.UP)
+				# Nodding golden-tan feathery seed panicle at every 3rd tall culm apex
+				if i % 3 == 0 and h > 1.55:
+					var tip_p := org + fwd * (h * lean) + Vector3(0.0, h * 0.93, 0.0)
+					var pl_len := float(rng.call("range_f", 0.26, 0.42))
+					_add_arch_frond(B, tip_p, yaw, pl_len, pl_len * 0.42, 0.22, 0.26, CELL_TOP_MID, Color(0.86, 0.78, 0.54), Color(0.96, 0.90, 0.70))
 		"catch_soda_halophytes", "bowl_pan_glasswort":
 			var is_bowl := (sp == "bowl_pan_glasswort")
 			var n := 5 + (variant_i % 3) * 2

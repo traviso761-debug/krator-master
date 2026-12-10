@@ -56,7 +56,7 @@ func clear_pass() -> void:
 	if _ori_root != null:
 		for ch: Node in _ori_root.get_children():
 			_ori_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_ori_root.visible = false
 	if _dream_air != null:
 		_dream_air.visible = false

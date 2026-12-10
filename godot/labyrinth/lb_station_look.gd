@@ -54,7 +54,7 @@ func clear_pass() -> void:
 	if _lb_root != null:
 		for ch: Node in _lb_root.get_children():
 			_lb_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_lb_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:

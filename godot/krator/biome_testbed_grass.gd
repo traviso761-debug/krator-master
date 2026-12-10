@@ -6,6 +6,7 @@ extends Node3D
 const GRASS_SHADER := preload("res://shaders/grass_sward.gdshader")
 const UNDER_SHADER := preload("res://shaders/underfoot.gdshader")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
+const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 
 const NEAR_R := 56.0
 const NEAR_STEP := 0.52
@@ -372,6 +373,8 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		return Vector4(0.0, 0.0, 0.0, 1.0)
 	var bid0: String = str(smp.get("biome_id"))
 	var sid0: String = str(smp.get("station_id"))
+	if LandformsScript._near_ctb_landmark(bid0, sid0, wx, wz):
+		return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 == "opalvalley" and sid0 == "glacier":
 		if wx > -348.0 and absf(wz) < 336.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0)

@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-09T16:58:18",
-  "biome_count": 33,
-  "station_count": 179,
+  "generated": "2026-12-10T03:27:48",
+  "biome_count": 42,
+  "station_count": 235,
   "biomes": [
     {
       "id": "batteredisle",
@@ -1642,6 +1642,133 @@
           "outcrop_density": 0.08
         },
         {
+          "id": "gills",
+          "name": "The White Gill \u2014 Live Brucite Ring Fissure & Limewood",
+          "summary": "Active White Gill ring fissure (+4,670 m, 0.89 atm) above Bitta's road: squat branching white brucite breath-pipes steaming on the libration out-breath, charging lime collars, bulging bellows pads, streaming breath-fringes, rolling tide beads, milky travertine salt-cup pools, and stubby lime-crusted Limewood trees along the caravan road.",
+          "source_page": "biomes/catch/dist/catch-gills-candles.html",
+          "world_path": "res://data/biome-testbed/catch/gills/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/gills/far_terrain.json",
+          "ready": true,
+          "box": [
+            -360,
+            264,
+            360,
+            984
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              38.2,
+              3797.7,
+              709
+            ],
+            "target": [
+              0,
+              3786.9,
+              680
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                38.2,
+                3797.7,
+                709
+              ],
+              "target": [
+                0,
+                3786.9,
+                680
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.04,
+          "understory_density": 0.18,
+          "landform": "gills",
+          "stats": {
+            "items": 1,
+            "instances": 3473,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 132,
+            "textures": 4,
+            "records": 1,
+            "errors": 0
+          },
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "gills-pass",
+          "name": "The White Ladder \u2014 Twins Saddle Ice Pipes & Frost Jets",
+          "summary": "High White Ladder saddle crossing (+6,600-7,300 m, 0.70-0.64 atm) from Lasso toward Strongbow: Lasso's last condensate water in salt cups, caravan road with iron chains & stone cairns threading between Erebus-style fumarolic ice-cased pipes where the ring cracks of both Twins cones meet, and flashing frost jets with leeward rime fans above.",
+          "source_page": "biomes/xanadu/dist/xanadu-gills.html",
+          "world_path": "res://data/biome-testbed/catch/gills-pass/world.json",
+          "far_terrain_path": "res://data/biome-testbed/catch/gills-pass/far_terrain.json",
+          "ready": true,
+          "box": [
+            1756,
+            -1500,
+            2436,
+            -820
+          ],
+          "hero_view": {
+            "name": "Ice pipes at the glacier's edge",
+            "pos": [
+              2065.56,
+              5977.13,
+              -1111.9
+            ],
+            "target": [
+              2125.08,
+              6068.69,
+              -1216.06
+            ],
+            "agl": 17.72,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ice pipes at the glacier's edge",
+              "pos": [
+                2065.56,
+                5977.13,
+                -1111.9
+              ],
+              "target": [
+                2125.08,
+                6068.69,
+                -1216.06
+              ],
+              "agl": 17.72,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.08,
+          "landform": "gills",
+          "stats": {
+            "items": 7,
+            "instances": 317,
+            "buckets": 12,
+            "triangles": 153057,
+            "materials": 129,
+            "textures": 52,
+            "records": 71,
+            "errors": 0,
+            "hazards": 2
+          },
+          "outcrop_density": 0.14
+        },
+        {
           "id": "white-dragon",
           "name": "White Dragon Mounds \u2014 Wind-Carved Yardangs & Storm Slot Refuge",
           "summary": "Lop-Nur wind-fluted lacustrine yardangs and castellated evaporite-strand mesas: tarred-canvas slot storm refuge with a century of caravan fire-scars, dry-stone windbreaks, and a stage out on the salt flat, the sheared wagon & taut harpoon cable aftermath of a sand ambush.",
@@ -1707,7 +1834,7 @@
         {
           "id": "gills-candles",
           "name": "White Gills Hermitage \u2014 Brucite Pipe Field & Blue Candles",
-          "summary": "Lowest White Gills (+3,746 m, 1.00 atm) above the Catch floor: hundreds of bone-white brucite breath-pipes (Phlu), dry throats burning blue Qadal candle flames, History Monks' drill-core ring archive & travertine salt-cup water apron, and caravans halting for lung salt.",
+          "summary": "Lowest White Gills (+3,746 m, 1.00 atm) above the Catch floor: hundreds of bone-white brucite breath-pipes (Phlu), dry throats burning blue Qadal candle flames, History Monks' two cells cut into a fallen pipe & drill-core ring archive, Yuni Geomancers' capped gas-house, and caravans halting for lung salt.",
           "source_page": "biomes/catch/dist/catch-gills-candles.html",
           "world_path": "res://data/biome-testbed/catch/gills-candles/world.json",
           "far_terrain_path": "res://data/biome-testbed/catch/gills-candles/far_terrain.json",
@@ -2051,6 +2178,440 @@
             "records": 33,
             "errors": 0,
             "hazards": 33
+          }
+        }
+      ]
+    },
+    {
+      "id": "crater-drylands",
+      "name": "Crater Drylands",
+      "source": "biomes/crater-drylands",
+      "default_station": "burn-mosaic",
+      "region_note": "Rain-shadow kiln-and-bloom steppe (BSh/Aw/XS, -1,290 to +1,400 m, 1.54-1.88 atm) across the Crater Drylands N & S polygons: 4-stage pyrophytic burn mosaics, stepped impact-melt granophyre kopjes crowned by Scyvoi clan camps & tamga rock brands, Aw termite-mound savannah edges, abyssal Steampits-margin salt pans, and titanium-basalt lava tongues.",
+      "sky_preset": {
+        "turbidity": 3.1,
+        "mie": 0.012,
+        "hour": 15.3,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.58,
+          0.5,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "salt",
+          "name": "Abyssal Salt Pans, Brine Pools & XV Savannah Islands",
+          "summary": "Lowest, hottest Crater Drylands N floor beside the Steampits (-1,290 m, 1.88 atm, +32 degC): polygonal cracked halite pans, crimson-to-turquoise brine pools, chenopod salt-steppe & raised XV abyssal-savannah islands with giant dense-air mallee scrub, salt-raking cargo, and plains-hoppers.",
+          "source_page": "biomes/crater-drylands/dist/crater-drylands-salt.html",
+          "world_path": "res://data/biome-testbed/crater-drylands/salt/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crater-drylands/salt/far_terrain.json",
+          "ready": true,
+          "box": [
+            -848,
+            -2032,
+            -288,
+            -1472
+          ],
+          "hero_view": {
+            "name": "The bloom",
+            "pos": [
+              -728.5,
+              153.47,
+              -1821.09
+            ],
+            "target": [
+              -314.95,
+              152.23,
+              -1646.24
+            ],
+            "agl": 3.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bloom",
+              "pos": [
+                -728.5,
+                153.47,
+                -1821.09
+              ],
+              "target": [
+                -314.95,
+                152.23,
+                -1646.24
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "Sword spires in flower",
+              "pos": [
+                -500.23,
+                151.05,
+                -1685.88
+              ],
+              "target": [
+                -504.01,
+                150.09,
+                -1691.77
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "Prism mallee resprouting",
+              "pos": [
+                -474.72,
+                151.64,
+                -1712.67
+              ],
+              "target": [
+                -480.49,
+                151.73,
+                -1716.62
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "acacia",
+          "grass_density": 0.22,
+          "understory_density": 0.48,
+          "landform": "evaporite",
+          "stats": {
+            "items": 37,
+            "instances": 46351,
+            "buckets": 6,
+            "triangles": 41818,
+            "materials": 50,
+            "textures": 42,
+            "records": 464,
+            "errors": 0
+          }
+        },
+        {
+          "id": "south",
+          "name": "Crater Drylands S \u2014 Titanium-Basalt Lava Tongues & Cool Kiln",
+          "summary": "Southern climb toward Godstep & the SE Rim (+290-1,100 m, 1.54 atm): four dark lobed titanium-basalt lava tongues colonized by violet-bronze black mallee & pincushion gem-pods, granophyre kopjes, Af gully galleries, and cool-kiln copper-flushing scrub.",
+          "source_page": "biomes/crater-drylands/dist/crater-drylands-s.html",
+          "world_path": "res://data/biome-testbed/crater-drylands/south/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crater-drylands/south/far_terrain.json",
+          "ready": true,
+          "box": [
+            704,
+            -1320,
+            1264,
+            -760
+          ],
+          "hero_view": {
+            "name": "The bloom",
+            "pos": [
+              810.43,
+              187.95,
+              -1117.09
+            ],
+            "target": [
+              1267.65,
+              167.58,
+              -923.78
+            ],
+            "agl": 3.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bloom",
+              "pos": [
+                810.43,
+                187.95,
+                -1117.09
+              ],
+              "target": [
+                1267.65,
+                167.58,
+                -923.78
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "Sword spires in flower",
+              "pos": [
+                1077.44,
+                162.23,
+                -1014.03
+              ],
+              "target": [
+                1073.66,
+                159.86,
+                -1019.92
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "Prism mallee resprouting",
+              "pos": [
+                1066.02,
+                160.78,
+                -1013.84
+              ],
+              "target": [
+                1060.24,
+                159.99,
+                -1017.8
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "On the kopje: aloes and jade",
+              "pos": [
+                888.85,
+                209.92,
+                -1126.84
+              ],
+              "target": [
+                886.13,
+                205.29,
+                -1142.61
+              ],
+              "agl": 5.97,
+              "wet": false
+            },
+            {
+              "name": "Pincushion trees",
+              "pos": [
+                887.54,
+                205.36,
+                -1163.78
+              ],
+              "target": [
+                897.87,
+                205.45,
+                -1173.24
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The seep",
+              "pos": [
+                1073.75,
+                162.39,
+                -1039.42
+              ],
+              "target": [
+                1019.35,
+                159.39,
+                -1076.82
+              ],
+              "agl": 3.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.42,
+          "understory_density": 0.68,
+          "landform": "basalt",
+          "stats": {
+            "items": 37,
+            "instances": 72764,
+            "buckets": 6,
+            "triangles": 151121,
+            "materials": 61,
+            "textures": 50,
+            "records": 830,
+            "errors": 0
+          }
+        },
+        {
+          "id": "burn-mosaic",
+          "name": "Scyvoi Rock, Seep & Four-Stage Pyrophytic Burn Mosaic",
+          "summary": "Heart of Crater Drylands N (-580 m, 1.72 atm): stepped granophyre tors of the Scyvoi Rock & spring-fed green seep pool amid a 4-stage foehn-driven burn mosaic (fresh char with fire-lilies, magenta/gold superblooms, resprouting prism-mallee lignotubers & pyre-pillars), Scyvoi kopje camp with carved tamga brands, fire-salamanders, steppe bison, and 6-limbed ash-runners.",
+          "source_page": "biomes/crater-drylands/dist/crater-drylands-n.html",
+          "world_path": "res://data/biome-testbed/crater-drylands/burn-mosaic/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crater-drylands/burn-mosaic/far_terrain.json",
+          "ready": true,
+          "box": [
+            -760,
+            -408,
+            -200,
+            152
+          ],
+          "hero_view": {
+            "name": "On the kopje: aloes and jade",
+            "pos": [
+              -710.76,
+              231.69,
+              -252.09
+            ],
+            "target": [
+              -713.48,
+              228.77,
+              -267.85
+            ],
+            "agl": 5.54,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "On the kopje: aloes and jade",
+              "pos": [
+                -710.76,
+                231.69,
+                -252.09
+              ],
+              "target": [
+                -713.48,
+                228.77,
+                -267.85
+              ],
+              "agl": 5.54,
+              "wet": false
+            },
+            {
+              "name": "Pincushion trees",
+              "pos": [
+                -709.4,
+                228.67,
+                -285.07
+              ],
+              "target": [
+                -699.08,
+                228.91,
+                -294.53
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The seep",
+              "pos": [
+                -432.47,
+                154.86,
+                -91.93
+              ],
+              "target": [
+                -486.87,
+                151.86,
+                -129.33
+              ],
+              "agl": 7.28,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.46,
+          "understory_density": 0.76,
+          "landform": "tor",
+          "stats": {
+            "items": 37,
+            "instances": 38235,
+            "buckets": 6,
+            "triangles": 230397,
+            "materials": 37,
+            "textures": 31,
+            "records": 627,
+            "errors": 0
+          }
+        },
+        {
+          "id": "edge",
+          "name": "SW Savannah Edge \u2014 Termite Cathedrals, Baobabs & Frequent Burns",
+          "summary": "Moister Aw transition belt toward SW Bay (-750 m, 1.76 atm, 770 mm): annual grass-fire bloom mosaic, 5-7 m fluted red-clay termite cathedrals, SW Bay cousin umbrella-thorns & bottle baobabs, waterhole kopje ringed by flame-crowns, mound-termites, burn-hawks, and Scyvoi scouts.",
+          "source_page": "biomes/crater-drylands/dist/crater-drylands-edge.html",
+          "world_path": "res://data/biome-testbed/crater-drylands/edge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crater-drylands/edge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1576,
+            -264,
+            -1016,
+            296
+          ],
+          "hero_view": {
+            "name": "The bloom",
+            "pos": [
+              -1443.24,
+              118.45,
+              -49.97
+            ],
+            "target": [
+              -1053.35,
+              117.14,
+              114.88
+            ],
+            "agl": 3.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bloom",
+              "pos": [
+                -1443.24,
+                118.45,
+                -49.97
+              ],
+              "target": [
+                -1053.35,
+                117.14,
+                114.88
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "Sword spires in flower",
+              "pos": [
+                -1218.05,
+                118.33,
+                56.68
+              ],
+              "target": [
+                -1221.84,
+                117.06,
+                50.79
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "Prism mallee resprouting",
+              "pos": [
+                -1219.03,
+                118.33,
+                45.52
+              ],
+              "target": [
+                -1224.81,
+                119.78,
+                41.57
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.66,
+          "understory_density": 0.8,
+          "landform": "tor",
+          "stats": {
+            "items": 37,
+            "instances": 79763,
+            "buckets": 7,
+            "triangles": 140062,
+            "materials": 52,
+            "textures": 38,
+            "records": 905,
+            "errors": 0,
+            "hazards": 7
           }
         }
       ]
@@ -3684,6 +4245,83 @@
             "records": 223,
             "errors": 0,
             "hazards": 38
+          }
+        },
+        {
+          "id": "glass",
+          "name": "South Glass \u2014 Obsidian Pancake Dome & Basal Hot Springs",
+          "summary": "Vitreous rhyolite-obsidian pancake dome extruded onto the southern Firebliss floor: fractured volcanic glass coulee margins, steaming pressure-ridge cracks, and warm mat-banded springs along the basal contact.",
+          "source_page": "biomes/firebliss/dist/firebliss-glass.html",
+          "world_path": "res://data/biome-testbed/firebliss/glass/world.json",
+          "far_terrain_path": "res://data/biome-testbed/firebliss/glass/far_terrain.json",
+          "ready": true,
+          "box": [
+            88,
+            1096,
+            648,
+            1656
+          ],
+          "hero_view": {
+            "name": "The hunting camp",
+            "pos": [
+              378.8,
+              4216.11,
+              1388.4
+            ],
+            "target": [
+              350,
+              4207.65,
+              1350
+            ],
+            "agl": 11,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The thermal ground",
+              "pos": [
+                243.08,
+                4251.79,
+                1286.79
+              ],
+              "target": [
+                -911.82,
+                4526.09,
+                604.05
+              ],
+              "agl": 46,
+              "wet": false
+            },
+            {
+              "name": "The hunting camp",
+              "pos": [
+                378.8,
+                4216.11,
+                1388.4
+              ],
+              "target": [
+                350,
+                4207.65,
+                1350
+              ],
+              "agl": 11,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.24,
+          "understory_density": 0.42,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 20,
+            "instances": 12079,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 18,
+            "textures": 16,
+            "records": 41,
+            "errors": 0
           }
         }
       ]
@@ -5494,6 +6132,68 @@
       },
       "stations": [
         {
+          "id": "scarp",
+          "name": "Basal Escarpment \u2014 +7,066 m Shield Fault-Cliff & Talus",
+          "summary": "Towering outer basal fault escarpment (+7,066 m, 0.66 atm) where the Godthrone's stacked flood-basalt flows break off in multi-tiered columnar colonnades and block-talus aprons.",
+          "source_page": "biomes/godthrone/dist/godthrone-scarp.html",
+          "world_path": "res://data/biome-testbed/godthrone/scarp/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godthrone/scarp/far_terrain.json",
+          "ready": true,
+          "box": [
+            -2140,
+            1980,
+            -1540,
+            2580
+          ],
+          "hero_view": {
+            "name": "A ravine",
+            "pos": [
+              -2086.13,
+              6758.43,
+              2116.1
+            ],
+            "target": [
+              -1439.37,
+              7170.95,
+              2552.1
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A ravine",
+              "pos": [
+                -2086.13,
+                6758.43,
+                2116.1
+              ],
+              "target": [
+                -1439.37,
+                7170.95,
+                2552.1
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.08,
+          "landform": "basalt",
+          "stats": {
+            "items": 10,
+            "instances": 1312,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 2,
+            "textures": 1,
+            "records": 4,
+            "errors": 0
+          }
+        },
+        {
           "id": "blood",
           "name": "Blood-Iron Fumaroles & Oxide Crust",
           "summary": "Hematite-and-jarosite stained fumarole field with steaming vents and jagged scoria crags.",
@@ -5910,9 +6610,133 @@
           }
         },
         {
+          "id": "wall",
+          "name": "North-East Caldera Wall \u2014 Six-Step Collapse Amphitheatre",
+          "summary": "Main north-eastern summit caldera wall: six giant stepped collapse benches exposing hundreds of lava-flow units, radial feeder dikes, and fumarole-stained breccia chutes.",
+          "source_page": "biomes/godthrone/dist/godthrone-wall.html",
+          "world_path": "res://data/biome-testbed/godthrone/wall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godthrone/wall/far_terrain.json",
+          "ready": true,
+          "box": [
+            12,
+            -1860,
+            612,
+            -1260
+          ],
+          "hero_view": {
+            "name": "The caldera wall",
+            "pos": [
+              40,
+              22094.6,
+              -1288
+            ],
+            "target": [
+              1909.19,
+              23832.34,
+              -2192.03
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The caldera wall",
+              "pos": [
+                40,
+                22094.6,
+                -1288
+              ],
+              "target": [
+                1909.19,
+                23832.34,
+                -2192.03
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.04,
+          "landform": "basalt",
+          "stats": {
+            "items": 3,
+            "instances": 569,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 7,
+            "textures": 1,
+            "records": 2,
+            "errors": 0
+          }
+        },
+        {
+          "id": "orange",
+          "name": "The Orange Belt \u2014 +8,347 m Pyroclastic Glass-Bead Halo",
+          "summary": "High stratospheric shield slope (+8,347 m, 0.56 atm): Apollo-style orange titanium-picrite fire-fountain glass-bead drifts, dark palagonite ridges, and thin-air wind ripples near the dry-cold limit.",
+          "source_page": "biomes/godthrone/dist/godthrone-orange.html",
+          "world_path": "res://data/biome-testbed/godthrone/orange/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godthrone/orange/far_terrain.json",
+          "ready": true,
+          "box": [
+            -876,
+            -1116,
+            -276,
+            -516
+          ],
+          "hero_view": {
+            "name": "Dawn, the cliff",
+            "pos": [
+              -733.6,
+              8041.7,
+              -1015.3
+            ],
+            "target": [
+              -321.7,
+              8207.01,
+              -486.1
+            ],
+            "agl": 12,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Dawn, the cliff",
+              "pos": [
+                -733.6,
+                8041.7,
+                -1015.3
+              ],
+              "target": [
+                -321.7,
+                8207.01,
+                -486.1
+              ],
+              "agl": 12,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.04,
+          "landform": "basalt",
+          "stats": {
+            "items": 5,
+            "instances": 1262,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 2,
+            "textures": 1,
+            "records": 4,
+            "errors": 0
+          }
+        },
+        {
           "id": "gills",
-          "name": "Sulphur Gills & Steam Vents",
-          "summary": "Volcanic solfatara vents encrusted with yellow native sulphur chimneys and basaltic spatter.",
+          "name": "The Red Gill \u2014 Ferromanganese Breath-Pipes",
+          "summary": "Great 1.6 km radial gill on Godthrone's south flank (+5,441 m, 0.81 atm): colonnade rows of tall flared red-brown ferromanganese daily-lamina breath-pipes steaming on the sidereal out-breath, charging rust collars, bulging bellows pads, in-breath blue throat lamps, rust-stained ice meadow, and gliding hexapod breath-riders.",
           "source_page": "biomes/godthrone/dist/godthrone-gills.html",
           "world_path": "res://data/biome-testbed/godthrone/gills/world.json",
           "far_terrain_path": "res://data/biome-testbed/godthrone/gills/far_terrain.json",
@@ -6014,6 +6838,320 @@
             "textures": 3,
             "records": 63,
             "errors": 0
+          }
+        },
+        {
+          "id": "gills-ladder",
+          "name": "The Red Ladder \u2014 Iced Breath-Pipes & Frost Jets",
+          "summary": "Upper Red Gill altitudinal transect (+7,200-8,900 m, 0.65-0.54 atm) climbing across the dry-cold line: living collars retreated underground, Erebus-style fumarolic ice towers encasing dead pipes, and bare-ground vapor-flash frost jets laying rime fans to leeward beneath the Godthrone's orange palagonite belt.",
+          "source_page": "biomes/godthrone/dist/godthrone-gills-ladder.html",
+          "world_path": "res://data/biome-testbed/godthrone/gills-ladder/world.json",
+          "far_terrain_path": "res://data/biome-testbed/godthrone/gills-ladder/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1192,
+            1592,
+            -472,
+            2312
+          ],
+          "hero_view": {
+            "name": "The ice towers",
+            "pos": [
+              -821.57,
+              8279.35,
+              1966.65
+            ],
+            "target": [
+              -851.57,
+              8297.8,
+              1942.65
+            ],
+            "agl": 18.97,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The ice towers",
+              "pos": [
+                -821.57,
+                8279.35,
+                1966.65
+              ],
+              "target": [
+                -851.57,
+                8297.8,
+                1942.65
+              ],
+              "agl": 18.98,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.06,
+          "landform": "gills",
+          "stats": {
+            "items": 7,
+            "instances": 1836,
+            "buckets": 8,
+            "triangles": 52288,
+            "materials": 92,
+            "textures": 1,
+            "records": 60,
+            "errors": 0,
+            "hazards": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "hearths",
+      "name": "Hearth Holds",
+      "source": "biomes/hearths",
+      "default_station": "crystals",
+      "region_note": "Hypogene geothermal caverns and Tungang underground holds 40-70 m directly beneath the Rift Rim's thermosynthetic Hearth vents: Naica-scale 12 m selenite megacrystal chambers over 55 degC feeder wells, gypsum chandeliers, fumaroles, and vent-warmed active shelves where the Tungangs cultivate dark crops and render hearth wax.",
+      "sky_preset": {
+        "turbidity": 2.3,
+        "mie": 0.007,
+        "hour": 14.5,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.34,
+          0.48,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "crystals",
+          "name": "Cave of Crystals \u2014 Selenite Megabeams & Feeder Well",
+          "summary": "Drained hypogene chamber 40 m under the Rift Rim Hearth shelf: 10-14 m translucent selenite megacrystal beams crisscrossing 50 degC humid air above a 55 degC feeder well, bladed gypsum floors, daylight vent shafts from the hearth disc above, and Tungang hearth-wax lamps.",
+          "source_page": "biomes/hearths/dist/hearths-crystals.html",
+          "world_path": "res://data/biome-testbed/hearths/crystals/world.json",
+          "far_terrain_path": "res://data/biome-testbed/hearths/crystals/far_terrain.json",
+          "ready": true,
+          "box": [
+            -704,
+            -520,
+            -384,
+            -200
+          ],
+          "hero_view": {
+            "name": "The Cave of Crystals",
+            "pos": [
+              -528.01,
+              -37.86,
+              -328.1
+            ],
+            "target": [
+              -508.65,
+              -33.06,
+              -383.11
+            ],
+            "agl": 1.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Cave of Crystals",
+              "pos": [
+                -528.01,
+                -37.86,
+                -328.1
+              ],
+              "target": [
+                -508.65,
+                -33.06,
+                -383.11
+              ],
+              "agl": 2.61,
+              "wet": false
+            },
+            {
+              "name": "Among the beams",
+              "pos": [
+                -500.82,
+                -38.36,
+                -363.18
+              ],
+              "target": [
+                -523.46,
+                -31.06,
+                -371.15
+              ],
+              "agl": 8.11,
+              "wet": false
+            },
+            {
+              "name": "The feeder well (55 degC water below)",
+              "pos": [
+                -509.98,
+                -37.46,
+                -367.33
+              ],
+              "target": [
+                -514.03,
+                -69,
+                -367.83
+              ],
+              "agl": 9.01,
+              "wet": false
+            },
+            {
+              "name": "Daylight down the vent",
+              "pos": [
+                -488.49,
+                -38.26,
+                -372.78
+              ],
+              "target": [
+                -497.49,
+                -3.65,
+                -379.78
+              ],
+              "agl": 1.74,
+              "wet": false
+            },
+            {
+              "name": "The hold's hall (reserved, empty)",
+              "pos": [
+                -527.79,
+                -38.85,
+                -327.8
+              ],
+              "target": [
+                -545.47,
+                -36.55,
+                -279.97
+              ],
+              "agl": 1.62,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 0,
+            "instances": 0,
+            "buckets": 39,
+            "triangles": 488271,
+            "materials": 55,
+            "textures": 0,
+            "records": 82,
+            "errors": 0,
+            "hazards": 44
+          }
+        },
+        {
+          "id": "hold",
+          "name": "Tungang Hearth Hold \u2014 Active Geothermal Storey & Chandeliers",
+          "summary": "Active lower storey 70 m under the Hearth vents: warm & scalding hydrothermal pools, hypogene gypsum chandeliers, steaming fumarole throat, and dry rock shelves above the water table where the Tungangs tend dark crops, cure hearth wax, and bottle stalk brine.",
+          "source_page": "biomes/hearths/dist/hearths-hold.html",
+          "world_path": "res://data/biome-testbed/hearths/hold/world.json",
+          "far_terrain_path": "res://data/biome-testbed/hearths/hold/far_terrain.json",
+          "ready": true,
+          "box": [
+            -720,
+            -520,
+            -400,
+            -200
+          ],
+          "hero_view": {
+            "name": "The landing pool",
+            "pos": [
+              -625.36,
+              1.5,
+              -492
+            ],
+            "target": [
+              -626.41,
+              -67.5,
+              -526.91
+            ],
+            "agl": 1.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The landing pool",
+              "pos": [
+                -625.36,
+                1.5,
+                -492
+              ],
+              "target": [
+                -626.41,
+                -67.5,
+                -526.91
+              ],
+              "agl": 1.8,
+              "wet": false
+            },
+            {
+              "name": "Scalding water under the Cave of Crystals",
+              "pos": [
+                -468.99,
+                -66.8,
+                -347.95
+              ],
+              "target": [
+                -503.72,
+                -65,
+                -361.84
+              ],
+              "agl": 2.2,
+              "wet": true
+            },
+            {
+              "name": "Gypsum chandeliers",
+              "pos": [
+                -487.29,
+                -66.5,
+                -352.72
+              ],
+              "target": [
+                -513.1,
+                -50.21,
+                -361.84
+              ],
+              "agl": 2.5,
+              "wet": true
+            },
+            {
+              "name": "The fumarole",
+              "pos": [
+                -662.92,
+                -67,
+                -368.82
+              ],
+              "target": [
+                -669.92,
+                -55,
+                -373.82
+              ],
+              "agl": 2,
+              "wet": true
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 0,
+            "instances": 0,
+            "buckets": 38,
+            "triangles": 495532,
+            "materials": 55,
+            "textures": 0,
+            "records": 76,
+            "errors": 0,
+            "hazards": 41
           }
         }
       ]
@@ -7421,6 +8559,337 @@
       ]
     },
     {
+      "id": "nhighlands",
+      "name": "N Highlands",
+      "source": "biomes/nhighlands",
+      "default_station": "oldgrowth",
+      "region_note": "198,000 km2 outer NW/N flank of the Inner Wall (1.35 -> 0.82 atm): towering temperate/boreal old-growth conifers & iridescent xeno Trumpet Trees, dry-summer Sierra sequoia/ponderosa parks, Mediterranean oak foothills, Ingram raised-bog domes near Footfall, and megabreccia alpine cirques.",
+      "sky_preset": {
+        "turbidity": 2.35,
+        "mie": 0.008,
+        "hour": 15.0,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.26,
+          0.5,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "alpine",
+          "name": "Alpine Megabreccia Cirque, Tarn & Krummholz",
+          "summary": "High Inner Wall glacial cirque (+4,700-5,600 m, 0.82 atm): shattered impact megabreccia headwall, proglacial tarn & rock-step outflow waterfall, talus cones, whitebark & foxtail strip-bark pines, wind-flagged krummholz, ridge-ibex, and woolly frost-trunkers.",
+          "source_page": "biomes/nhighlands/dist/nhighlands-alpine.html",
+          "world_path": "res://data/biome-testbed/nhighlands/alpine/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nhighlands/alpine/far_terrain.json",
+          "ready": true,
+          "box": [
+            1076,
+            828,
+            1596,
+            1348
+          ],
+          "hero_view": {
+            "name": "The cirque tarn",
+            "pos": [
+              1219.83,
+              1805.82,
+              994.75
+            ],
+            "target": [
+              1477.9,
+              1842.57,
+              1205.2
+            ],
+            "agl": 8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The cirque tarn",
+              "pos": [
+                1219.83,
+                1805.82,
+                994.75
+              ],
+              "target": [
+                1477.9,
+                1842.57,
+                1205.2
+              ],
+              "agl": 8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.22,
+          "understory_density": 0.38,
+          "landform": "breccia",
+          "stats": {
+            "items": 43,
+            "instances": 22789,
+            "buckets": 5,
+            "triangles": 32924,
+            "materials": 20,
+            "textures": 16,
+            "records": 15,
+            "errors": 0
+          }
+        },
+        {
+          "id": "montane",
+          "name": "Dry-Summer Ember-Giant & Copper-Pine Montane Park",
+          "summary": "Open fire-sculpted Dsb/Csb Sierra park (~3,350 m, 1.02 atm) near Roketstad: 80 m red-barked ember-giant sequoias and copper-pines over jointed sandstone slickrock domes, creek step-fall, meadow pond, sun-wheels, and Iron Republic salvage outposts.",
+          "source_page": "biomes/nhighlands/dist/nhighlands-montane.html",
+          "world_path": "res://data/biome-testbed/nhighlands/montane/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nhighlands/montane/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1344,
+            -1144,
+            -784,
+            -584
+          ],
+          "hero_view": {
+            "name": "Ember giants in a draw",
+            "pos": [
+              -1044.95,
+              940.49,
+              -853.39
+            ],
+            "target": [
+              -1078.95,
+              981.93,
+              -875.39
+            ],
+            "agl": 2.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ember giants in a draw",
+              "pos": [
+                -1044.95,
+                939.89,
+                -853.39
+              ],
+              "target": [
+                -1078.95,
+                981.93,
+                -875.39
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.48,
+          "understory_density": 0.64,
+          "landform": "sandstone",
+          "stats": {
+            "items": 57,
+            "instances": 43482,
+            "buckets": 12,
+            "triangles": 70645,
+            "materials": 36,
+            "textures": 30,
+            "records": 268,
+            "errors": 0
+          }
+        },
+        {
+          "id": "bogs",
+          "name": "Footfall Plateau \u2014 Ingram Raised Bogs & String Fen",
+          "summary": "3,300 m raised-mire plateau (1.06 atm) near ruined Footfall: three ombrotrophic sphagnum domes, contoured string-fen flarks, ~390 black dubh-lochan peat pools, cut-peat hags, stunted mire larch/spruce, boreal frost-trumpets, and Free Clans peat cruachs.",
+          "source_page": "biomes/nhighlands/dist/nhighlands-bogs.html",
+          "world_path": "res://data/biome-testbed/nhighlands/bogs/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nhighlands/bogs/far_terrain.json",
+          "ready": true,
+          "box": [
+            -904,
+            -608,
+            -344,
+            -48
+          ],
+          "hero_view": {
+            "name": "The dubh lochan",
+            "pos": [
+              -651.96,
+              812.8,
+              -359.35
+            ],
+            "target": [
+              -590,
+              809.66,
+              -290
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The dubh lochan",
+              "pos": [
+                -651.96,
+                812.8,
+                -359.35
+              ],
+              "target": [
+                -590,
+                809.66,
+                -290
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.54,
+          "understory_density": 0.78,
+          "landform": "peat",
+          "stats": {
+            "items": 41,
+            "instances": 32838,
+            "buckets": 7,
+            "triangles": 25679,
+            "materials": 45,
+            "textures": 39,
+            "records": 163,
+            "errors": 0,
+            "hazards": 21
+          }
+        },
+        {
+          "id": "foothills",
+          "name": "Mediterranean Golden-Grass Oak Foothills & Creek",
+          "summary": "Sun-baked ~1,900 m Csa foothill ridges (1.18 atm): golden summer grass, sprawling live-oak & cork-oak savanna, north-slope manzanita/madrone chaparral, sycamore-alder creek & stock pond, upland elk, and Iron Republic stone boundary crofts.",
+          "source_page": "biomes/nhighlands/dist/nhighlands-foothills.html",
+          "world_path": "res://data/biome-testbed/nhighlands/foothills/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nhighlands/foothills/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1252,
+            -2012,
+            -732,
+            -1492
+          ],
+          "hero_view": {
+            "name": "A sprawl oak on the golden grass",
+            "pos": [
+              -959.48,
+              469.25,
+              -1736.63
+            ],
+            "target": [
+              -1026.27,
+              478.62,
+              -1765.25
+            ],
+            "agl": 2.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A sprawl oak on the golden grass",
+              "pos": [
+                -959.48,
+                468.65,
+                -1736.63
+              ],
+              "target": [
+                -1026.27,
+                478.62,
+                -1765.25
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.76,
+          "understory_density": 0.62,
+          "landform": "sandstone",
+          "stats": {
+            "items": 30,
+            "instances": 12405,
+            "buckets": 9,
+            "triangles": 39948,
+            "materials": 44,
+            "textures": 39,
+            "records": 52,
+            "errors": 0
+          }
+        },
+        {
+          "id": "oldgrowth",
+          "name": "Old-Growth Great-Spruce Ramp, Crag Falls & Trumpet Trees",
+          "summary": "Lush Cfa/Dfb temperate-to-boreal ramp (+2.3-3.0 km, 1.35 atm): 85 m great-spruces, cathedral cedars, Hoh moss-maples, writhing iridescent Great Trumpet funnel trees, night-glowing bell-bulbs & lantern-pods, 6 megabreccia crag pillars, 47 m & 57 m waterfalls, and a mossy Girder tower.",
+          "source_page": "biomes/nhighlands/dist/nhighlands.html",
+          "world_path": "res://data/biome-testbed/nhighlands/oldgrowth/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nhighlands/oldgrowth/far_terrain.json",
+          "ready": true,
+          "box": [
+            132,
+            -228,
+            732,
+            372
+          ],
+          "hero_view": {
+            "name": "The waterfall",
+            "pos": [
+              383.94,
+              716.79,
+              23.35
+            ],
+            "target": [
+              483.6,
+              754.79,
+              127.34
+            ],
+            "agl": 5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The waterfall",
+              "pos": [
+                383.94,
+                716.79,
+                23.35
+              ],
+              "target": [
+                483.6,
+                754.79,
+                127.34
+              ],
+              "agl": 5,
+              "wet": true
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.68,
+          "understory_density": 0.94,
+          "landform": "breccia",
+          "stats": {
+            "items": 102,
+            "instances": 86247,
+            "buckets": 19,
+            "triangles": 240582,
+            "materials": 62,
+            "textures": 47,
+            "records": 650,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "northern-hyperjungle",
       "name": "Northern Hyperjungle",
       "source": "biomes/hyperjungle",
@@ -7589,6 +9058,68 @@
             "materials": 57,
             "textures": 37,
             "records": 130,
+            "errors": 0
+          }
+        },
+        {
+          "id": "savanna-edge",
+          "name": "Monsoon Savanna Edge & Gallery River Ecotone",
+          "summary": "Northern monsoon ecotone (1.88 atm) where towering hyperjungle gallery river woods break out onto tallgrass termite-mound savanna, Gate-Baobab groves, and seasonal flood benches.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-savanna.html",
+          "world_path": "res://data/biome-testbed/northern-hyperjungle/savanna-edge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/northern-hyperjungle/savanna-edge/far_terrain.json",
+          "ready": true,
+          "box": [
+            64,
+            -824,
+            624,
+            -264
+          ],
+          "hero_view": {
+            "name": "The savanna edge",
+            "pos": [
+              596,
+              20.9,
+              -700
+            ],
+            "target": [
+              -900,
+              70,
+              -300
+            ],
+            "agl": 11.32,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The savanna edge",
+              "pos": [
+                596,
+                20.9,
+                -700
+              ],
+              "target": [
+                -900,
+                70,
+                -300
+              ],
+              "agl": 11.32,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.88,
+          "understory_density": 0.84,
+          "landform": "karst",
+          "stats": {
+            "items": 26,
+            "instances": 72943,
+            "buckets": 5,
+            "triangles": 21864,
+            "materials": 60,
+            "textures": 42,
+            "records": 54,
             "errors": 0
           }
         },
@@ -8145,6 +9676,195 @@
             "materials": 78,
             "textures": 40,
             "records": 285,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "nwlowlands",
+      "name": "NW Lowlands",
+      "source": "biomes/nwlowlands",
+      "default_station": "lowlands",
+      "region_note": "212,016 km2 northern inter-wall lake basin (1.42-1.54 atm) scoured by Ancient megafloods: 100 m pale/blue tower-ash & blue-gum emergents, incised blue-grey marl slot gorges, sky-bamboo groves, nocturnal violet glow-willows, Ediacaran sea-pen floors, and 339-mound seasonal floodplains between Jimjam and the Eternal State.",
+      "sky_preset": {
+        "turbidity": 2.55,
+        "mie": 0.01,
+        "hour": 15.3,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.28,
+          0.54,
+          0.34
+        ]
+      },
+      "stations": [
+        {
+          "id": "lowlands",
+          "name": "Blue-Grey Marl Gorge, Jade Lake & Ghost-Gum Plain",
+          "summary": "Jade-green freshwater lake over white sand, paperbark/lotus shore, turquoise river emerging from a 36 m incised blue-grey marl slot gorge with fern ledges, 90 m tower-ash & blue-gum emergents, sky-bamboo groves, violet night-lit glow-willows, Ediacaran sea-pens, and Eternal State / Jimjam canal milestones.",
+          "source_page": "biomes/nwlowlands/dist/nwlowlands.html",
+          "world_path": "res://data/biome-testbed/nwlowlands/lowlands/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwlowlands/lowlands/far_terrain.json",
+          "ready": true,
+          "box": [
+            1016,
+            1256,
+            1496,
+            1736
+          ],
+          "hero_view": {
+            "name": "Crag pines",
+            "pos": [
+              1252.14,
+              96.8,
+              1490.66
+            ],
+            "target": [
+              1269.03,
+              111.66,
+              1506.83
+            ],
+            "agl": 8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Crag pines",
+              "pos": [
+                1252.14,
+                96.8,
+                1490.66
+              ],
+              "target": [
+                1269.03,
+                111.66,
+                1506.83
+              ],
+              "agl": 8,
+              "wet": false
+            },
+            {
+              "name": "The marl gorge",
+              "pos": [
+                1344.32,
+                52.53,
+                1498.25
+              ],
+              "target": [
+                1399.86,
+                73.98,
+                1725.55
+              ],
+              "agl": 4,
+              "wet": false
+            },
+            {
+              "name": "The gorge from its rim",
+              "pos": [
+                1395.25,
+                97.67,
+                1574.6
+              ],
+              "target": [
+                1373.86,
+                58.15,
+                1680.85
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.78,
+          "understory_density": 0.88,
+          "landform": "marl_gorge",
+          "stats": {
+            "items": 68,
+            "instances": 17187,
+            "buckets": 15,
+            "triangles": 58490,
+            "materials": 76,
+            "textures": 59,
+            "records": 129,
+            "errors": 0
+          }
+        },
+        {
+          "id": "margins",
+          "name": "Termite-Mound Seasonal V\u00e1rzea & Savanna Burn Mosaic",
+          "summary": "Low <500 m Pantanal/Llanos seasonal floodplain (1.54 atm): 339 fluted clay termite-mound islands crowned by caranda flood-palms, buttressed gallery figs, floating meadow mats, fire-mosaic golden tallgrass, lowland aurochs, capstilts, and Jimjam kiln-brick boundary shrines.",
+          "source_page": "biomes/nwlowlands/dist/nwlowlands-margins.html",
+          "world_path": "res://data/biome-testbed/nwlowlands/margins/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwlowlands/margins/far_terrain.json",
+          "ready": true,
+          "box": [
+            -88,
+            -344,
+            392,
+            136
+          ],
+          "hero_view": {
+            "name": "The flats",
+            "pos": [
+              153.75,
+              4.2,
+              -316
+            ],
+            "target": [
+              153.75,
+              4.08,
+              508.83
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The flats",
+              "pos": [
+                153.75,
+                4.2,
+                -316
+              ],
+              "target": [
+                153.75,
+                4.08,
+                508.83
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "Gallery forest",
+              "pos": [
+                49.77,
+                2.65,
+                -219.47
+              ],
+              "target": [
+                306.29,
+                11.46,
+                117.97
+              ],
+              "agl": 2.65,
+              "wet": true
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "palm",
+          "grass_density": 0.86,
+          "understory_density": 0.76,
+          "landform": "termite_savanna",
+          "stats": {
+            "items": 100,
+            "instances": 6642,
+            "buckets": 9,
+            "triangles": 1448,
+            "materials": 73,
+            "textures": 58,
+            "records": 44,
             "errors": 0
           }
         }
@@ -8903,6 +10623,302 @@
       ]
     },
     {
+      "id": "rheolith",
+      "name": "Rheolith",
+      "source": "biomes/rheolith",
+      "default_station": "throat",
+      "region_note": "Four-Day panspermia mineral-and-polysiloxane biosphere (180-550 C, concentrated H2SO4 & volcanic vapour solvent, zero bioluminescence) inhabiting Krator's volcanic throats, caldera ring-faults, geyser constrictions, and floating lava-lake crusts: Choke-Coral zeolite baffles, Seebeck Wire-Vein telluride needles, Foam-Reef crust-buoyancy keels, HF/SiF4 Flux-Creeper grazers, and all 8 diagnostic surface byproducts (5-fold GeSe Star-Eggs, hexagonal Throat-Collars, Bismuth Hair-Nests, Scar-Plugs, Ringing Lava Blisters, Comb-Plates, steam-fluttering Throat-Skins, and white SiF4/selenium Etch-Halos) linked to wild Ranj siloxane fruiting.",
+      "sky_preset": {
+        "turbidity": 3.4,
+        "mie": 0.016,
+        "hour": 15.1,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.34,
+          0.31,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "blister-bench",
+          "name": "Foam-Reef Lava-Sill Blister Bench, Wild Ranj Halo & Star-Egg Apron",
+          "summary": "Buoyed pahoehoe lava-sill bench east of the Breached Throat (+1,380 m): blue-sheened Ringing Lava Blisters (160-180 Hz shod-staff pitch over basal Foam-Reef gas keels), flipped hexagonal Comb-Plate raft-slag, fruiting wild Ranj bathed in volatile siloxane-selenium vapour, and split 5-fold GeSe Star-Egg bombs across the SE ballistic apron.",
+          "source_page": "biomes/rheolith/dist/rheolith.html",
+          "world_path": "res://data/biome-testbed/rheolith/blister-bench/world.json",
+          "far_terrain_path": "res://data/biome-testbed/rheolith/blister-bench/far_terrain.json",
+          "ready": true,
+          "box": [
+            -164,
+            -228,
+            276,
+            212
+          ],
+          "hero_view": {
+            "name": "Ringing lava blisters",
+            "pos": [
+              52,
+              5.96,
+              -44
+            ],
+            "target": [
+              76,
+              1.71,
+              -22
+            ],
+            "agl": 4.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Graben overlook",
+              "pos": [
+                -96,
+                29.98,
+                -112
+              ],
+              "target": [
+                4,
+                -19.58,
+                4
+              ],
+              "agl": 28,
+              "wet": false
+            },
+            {
+              "name": "Into the breached throat",
+              "pos": [
+                -21,
+                8.45,
+                -17
+              ],
+              "target": [
+                0,
+                -31.45,
+                0
+              ],
+              "agl": 5.2,
+              "wet": false
+            },
+            {
+              "name": "Honeycomb collar and skins",
+              "pos": [
+                -34,
+                4.88,
+                -59
+              ],
+              "target": [
+                -34,
+                0.02,
+                -48
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "Split star-egg apron",
+              "pos": [
+                48,
+                1.61,
+                38
+              ],
+              "target": [
+                64,
+                -0.96,
+                48
+              ],
+              "agl": 2.6,
+              "wet": false
+            },
+            {
+              "name": "White-rime rotting vent",
+              "pos": [
+                -72,
+                3.32,
+                18
+              ],
+              "target": [
+                -58,
+                -0.95,
+                26
+              ],
+              "agl": 3.4,
+              "wet": false
+            },
+            {
+              "name": "Bismuth seam pocket",
+              "pos": [
+                8,
+                2.08,
+                74
+              ],
+              "target": [
+                18,
+                -2.29,
+                62
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "basalt",
+          "stats": {
+            "items": 20,
+            "instances": 3270,
+            "buckets": 19,
+            "triangles": 57370,
+            "materials": 32,
+            "textures": 5,
+            "records": 219,
+            "errors": 0,
+            "hazards": 7
+          }
+        },
+        {
+          "id": "throat",
+          "name": "The Breached Throat \u2014 SE Throne Rift Graben & Mineral-Siloxane Conduit",
+          "summary": "Collapsed SE Throne rift graben at +1,380 m (1.18 atm) peering down into a live 340-540 C vitriolic conduit lined with Choke-Coral, Wire-Vein, Foam-Reef & Flux-Creepers; ringed by all 8 surface byproducts, native bismuth hopper pockets, fruiting wild Ranj on the warm siloxane halo vs stunted rim Ranj, and Andaru/Geomancer reagent craft.",
+          "source_page": "biomes/rheolith/dist/rheolith.html",
+          "world_path": "res://data/biome-testbed/rheolith/throat/world.json",
+          "far_terrain_path": "res://data/biome-testbed/rheolith/throat/far_terrain.json",
+          "ready": true,
+          "box": [
+            -288,
+            -296,
+            192,
+            184
+          ],
+          "hero_view": {
+            "name": "Graben overlook",
+            "pos": [
+              -96,
+              29.98,
+              -112
+            ],
+            "target": [
+              4,
+              -19.58,
+              4
+            ],
+            "agl": 28,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Graben overlook",
+              "pos": [
+                -96,
+                29.98,
+                -112
+              ],
+              "target": [
+                4,
+                -19.58,
+                4
+              ],
+              "agl": 28,
+              "wet": false
+            },
+            {
+              "name": "Into the breached throat",
+              "pos": [
+                -21,
+                8.45,
+                -17
+              ],
+              "target": [
+                0,
+                -31.45,
+                0
+              ],
+              "agl": 5.2,
+              "wet": false
+            },
+            {
+              "name": "Honeycomb collar and skins",
+              "pos": [
+                -34,
+                4.88,
+                -59
+              ],
+              "target": [
+                -34,
+                0.02,
+                -48
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "Split star-egg apron",
+              "pos": [
+                48,
+                1.61,
+                38
+              ],
+              "target": [
+                64,
+                -0.96,
+                48
+              ],
+              "agl": 2.6,
+              "wet": false
+            },
+            {
+              "name": "White-rime rotting vent",
+              "pos": [
+                -72,
+                3.32,
+                18
+              ],
+              "target": [
+                -58,
+                -0.95,
+                26
+              ],
+              "agl": 3.4,
+              "wet": false
+            },
+            {
+              "name": "Bismuth seam pocket",
+              "pos": [
+                8,
+                2.08,
+                74
+              ],
+              "target": [
+                18,
+                -2.29,
+                62
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "basalt",
+          "stats": {
+            "items": 20,
+            "instances": 3243,
+            "buckets": 19,
+            "triangles": 56376,
+            "materials": 32,
+            "textures": 5,
+            "records": 213,
+            "errors": 0,
+            "hazards": 7
+          }
+        }
+      ]
+    },
+    {
       "id": "rift",
       "name": "Rift",
       "source": "biomes/rift",
@@ -9042,6 +11058,129 @@
             "textures": 35,
             "records": 123,
             "errors": 0
+          }
+        },
+        {
+          "id": "maze",
+          "name": "Cube Plateau \u2014 Subterranean Gypsum Maze & Dolines",
+          "summary": "Joint-controlled hypogene evaporite gypsum maze cave beneath Cube's horst plateau: intersecting phreatic galleries, collapse doline skylights, selenite wall crusts, and a rumoured old Tungang drystone chamber.",
+          "source_page": "biomes/rift/dist/rift-maze.html",
+          "world_path": "res://data/biome-testbed/rift/maze/world.json",
+          "far_terrain_path": "res://data/biome-testbed/rift/maze/far_terrain.json",
+          "ready": true,
+          "box": [
+            -116,
+            -132,
+            324,
+            308
+          ],
+          "hero_view": {
+            "name": "The walled chamber",
+            "pos": [
+              39.38,
+              -14.79,
+              86.4
+            ],
+            "target": [
+              45.38,
+              -15.09,
+              86.56
+            ],
+            "agl": 18.85,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A collapse doline (from the table)",
+              "pos": [
+                126.85,
+                6.81,
+                121.96
+              ],
+              "target": [
+                112.42,
+                -4.1,
+                109.8
+              ],
+              "agl": 4.88,
+              "wet": false
+            },
+            {
+              "name": "Under the doline (the chamber its roof fell into)",
+              "pos": [
+                125.5,
+                -3.4,
+                111.57
+              ],
+              "target": [
+                109.04,
+                4.81,
+                111.57
+              ],
+              "agl": 21.75,
+              "wet": false
+            },
+            {
+              "name": "A chamber of the maze",
+              "pos": [
+                -17.53,
+                -32.29,
+                170.42
+              ],
+              "target": [
+                -36.61,
+                -31.2,
+                167.56
+              ],
+              "agl": 1.65,
+              "wet": false
+            },
+            {
+              "name": "The Ancient cut gallery (its breach into the maze)",
+              "pos": [
+                131.16,
+                -14.64,
+                -70.01
+              ],
+              "target": [
+                110.47,
+                -14.94,
+                -70.01
+              ],
+              "agl": 1.64,
+              "wet": false
+            },
+            {
+              "name": "The walled chamber",
+              "pos": [
+                39.38,
+                -14.79,
+                86.4
+              ],
+              "target": [
+                45.38,
+                -15.09,
+                86.56
+              ],
+              "agl": 18.85,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.1,
+          "landform": "karst",
+          "stats": {
+            "items": 0,
+            "instances": 0,
+            "buckets": 44,
+            "triangles": 562412,
+            "materials": 61,
+            "textures": 0,
+            "records": 55,
+            "errors": 0,
+            "hazards": 16
           }
         },
         {
@@ -9375,6 +11514,68 @@
           }
         },
         {
+          "id": "ledge",
+          "name": "Ledge \u2014 Dalab Genepriest Hearth-Study Outpost",
+          "summary": "Ledge escarpment bench above the Rift where Dalab genepriests maintain a cold-chain field laboratory studying the thermosynthetic partner genes, brine enzymes, and tallow wax of the Rim's hearth trees alongside light-piping glass forest specimens.",
+          "source_page": "biomes/riftrim/dist/riftrim.html",
+          "world_path": "res://data/biome-testbed/riftrim/ledge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/riftrim/ledge/far_terrain.json",
+          "ready": true,
+          "box": [
+            60,
+            -2900,
+            580,
+            -2380
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              422.2,
+              2746.9,
+              -2571
+            ],
+            "target": [
+              384,
+              2738.2,
+              -2600
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                422.2,
+                2746.9,
+                -2571
+              ],
+              "target": [
+                384,
+                2738.2,
+                -2600
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.78,
+          "understory_density": 0.8,
+          "landform": "breccia",
+          "stats": {
+            "items": 20,
+            "instances": 32509,
+            "buckets": 5,
+            "triangles": 135352,
+            "materials": 34,
+            "textures": 28,
+            "records": 493,
+            "errors": 0
+          }
+        },
+        {
           "id": "escarpment",
           "name": "Rift Rim Overlook & Meadow Bench",
           "summary": "Dramatic rim precipice with lush subalpine grass sward, multi-age conifers, and cliff-edge tors.",
@@ -9545,8 +11746,8 @@
         },
         {
           "id": "hearths",
-          "name": "Rim Geothermal Hearths & Birch Grove",
-          "summary": "Steaming rim-fault hot springs ringed by multi-stage birch/broadleaf groves and warm sedge turf.",
+          "name": "Rim Geothermal Hearths & Thermosynthetic Discs",
+          "summary": "Steaming rim-fault thermal discs (+3,500-3,700 m): thermosynthetic hearth trees with silvered day spindles & black zenith-opening night/eclipse radiator fans, concentric white dead-stalk migration rings, boil cups, ember mats, coal moss, stokers, noon-tilting shade caps, and nocturnal hearth hexapods.",
           "source_page": "biomes/riftrim/dist/riftrim-hearths.html",
           "world_path": "res://data/biome-testbed/riftrim/hearths/world.json",
           "far_terrain_path": "res://data/biome-testbed/riftrim/hearths/far_terrain.json",
@@ -9591,7 +11792,7 @@
           ],
           "stand_mode": "open",
           "tree_guild": "broadleaf",
-          "grass_density": 0.8,
+          "grass_density": 0.72,
           "understory_density": 0.84,
           "landform": "hydrothermal",
           "stats": {
@@ -9604,6 +11805,192 @@
             "records": 841,
             "errors": 0,
             "hazards": 2
+          }
+        },
+        {
+          "id": "ice",
+          "name": "South Black-Rim Frozen Lake & Giant Groundsel Hollows",
+          "summary": "South Black-Rim high periglacial lake (+4,477 m, ET): dark basalt frost-shattered shore, seasonal lake-ice plates, and sheltered thermal hollows of giant rosette groundsels.",
+          "source_page": "biomes/riftrim/dist/riftrim-ice.html",
+          "world_path": "res://data/biome-testbed/riftrim/ice/world.json",
+          "far_terrain_path": "res://data/biome-testbed/riftrim/ice/far_terrain.json",
+          "ready": true,
+          "box": [
+            856,
+            88,
+            1416,
+            648
+          ],
+          "hero_view": {
+            "name": "The cold lake",
+            "pos": [
+              1252.5,
+              4615.62,
+              400
+            ],
+            "target": [
+              994.9,
+              4517,
+              333.6
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The cold lake",
+              "pos": [
+                1252.5,
+                4615.62,
+                400
+              ],
+              "target": [
+                -300,
+                4517,
+                0
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.32,
+          "landform": "tor",
+          "stats": {
+            "items": 21,
+            "instances": 2786,
+            "buckets": 1,
+            "triangles": 144,
+            "materials": 20,
+            "textures": 16,
+            "records": 28,
+            "errors": 0
+          }
+        },
+        {
+          "id": "fowlers",
+          "name": "The Fowlers \u2014 North Rim Cliff-Ledge Village & Tarn",
+          "summary": "North Glass-Rim cliff-foot tarn & Fellgang cliff-fowlers' hamlet: sheer bird-nesting fault wall, rope-crane fowler stances, light-piping glass-column trees, and subalpine conifer benches.",
+          "source_page": "biomes/riftrim/dist/riftrim-fowlers.html",
+          "world_path": "res://data/biome-testbed/riftrim/fowlers/world.json",
+          "far_terrain_path": "res://data/biome-testbed/riftrim/fowlers/far_terrain.json",
+          "ready": true,
+          "box": [
+            -2672,
+            -1432,
+            -2112,
+            -872
+          ],
+          "hero_view": {
+            "name": "The glass forest on the spur",
+            "pos": [
+              -2399.38,
+              3566.41,
+              -1144.96
+            ],
+            "target": [
+              -2381.68,
+              3579.14,
+              -1161.17
+            ],
+            "agl": 3.44,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The glass forest on the spur",
+              "pos": [
+                -2399.38,
+                3566.41,
+                -1144.96
+              ],
+              "target": [
+                -2381.68,
+                3579.14,
+                -1161.17
+              ],
+              "agl": 3.44,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.72,
+          "understory_density": 0.78,
+          "landform": "breccia",
+          "stats": {
+            "items": 13,
+            "instances": 27998,
+            "buckets": 3,
+            "triangles": 287626,
+            "materials": 47,
+            "textures": 14,
+            "records": 319,
+            "errors": 0
+          }
+        },
+        {
+          "id": "icecut",
+          "name": "The Ice-Cutters \u2014 South Rim Quarry Tarn & Ice Sleds",
+          "summary": "Fellgang ice-harvesters' settlement on the South Rim's high frozen lake: sawed clear-ice quarry channels, insulated sawdust ice-houses, hauling sledges, and frost-hardy alpine rosettes.",
+          "source_page": "biomes/riftrim/dist/riftrim-icecut.html",
+          "world_path": "res://data/biome-testbed/riftrim/icecut/world.json",
+          "far_terrain_path": "res://data/biome-testbed/riftrim/icecut/far_terrain.json",
+          "ready": true,
+          "box": [
+            -256,
+            -248,
+            304,
+            312
+          ],
+          "hero_view": {
+            "name": "From afar_ground",
+            "pos": [
+              44.4,
+              3631.7,
+              46.1
+            ],
+            "target": [
+              0,
+              3628.1,
+              0
+            ],
+            "agl": 11.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "From afar_ground",
+              "pos": [
+                44.4,
+                3631.7,
+                46.1
+              ],
+              "target": [
+                0,
+                3628.1,
+                0
+              ],
+              "agl": 11.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.24,
+          "understory_density": 0.38,
+          "landform": "tor",
+          "stats": {
+            "items": 11,
+            "instances": 4529,
+            "buckets": 35,
+            "triangles": 111844,
+            "materials": 45,
+            "textures": 9,
+            "records": 67,
+            "errors": 0
           }
         },
         {
@@ -9970,6 +12357,516 @@
       ]
     },
     {
+      "id": "shighlands",
+      "name": "S Highlands",
+      "source": "biomes/shighlands",
+      "default_station": "cloud",
+      "region_note": "Southern Inner Wall & Shumar rain-shadow tableland (1.15 -> 0.83 atm): 100% right-handed spiral guild (volute, spiral-frill & spiral-trumpet xeno trees, giant groundsels, rope-pines & helix-firs) above a 1,250 m billowing cloud-sea, right-spiralling granite tors, curving-crevasse cirque glacier, stepped basalt-limestone ablaq gorges, and the Ordeal Ramp beneath Godthrone.",
+      "sky_preset": {
+        "turbidity": 2.15,
+        "mie": 0.006,
+        "hour": 15.1,
+        "fog_density": 0.00016,
+        "grass_tint": [
+          0.34,
+          0.5,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "cloud",
+          "name": "Cloud-Sea Rim, Whorl Stone & Spiral Cloud Forest",
+          "summary": "3.5 km southern scarp rim overlooking a permanent 1,250 m white hyperjungle cloud-sea: right-spiralling Whorl Stone granite tor, iridescent spiral-frill, spiral-trumpet & logarithmic volute trees, giant groundsels, spiral lobelias, paramo dish-bogs, spiral-horned argali, and Talovolci drystone cairns.",
+          "source_page": "biomes/shighlands/dist/shighlands.html",
+          "world_path": "res://data/biome-testbed/shighlands/cloud/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shighlands/cloud/far_terrain.json",
+          "ready": true,
+          "box": [
+            384,
+            1552,
+            864,
+            2032
+          ],
+          "hero_view": {
+            "name": "The Whorl Stone",
+            "pos": [
+              787,
+              3565.6,
+              1878
+            ],
+            "target": [
+              350,
+              3720.33,
+              1650
+            ],
+            "agl": 14,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Corkscrew cereus",
+              "pos": [
+                424.03,
+                3663.38,
+                1653.02
+              ],
+              "target": [
+                434.31,
+                3663.22,
+                1646.84
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The Whorl Stone",
+              "pos": [
+                787,
+                3565.6,
+                1878
+              ],
+              "target": [
+                350,
+                3720.33,
+                1650
+              ],
+              "agl": 14,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.64,
+          "understory_density": 0.9,
+          "landform": "spiral_tor",
+          "stats": {
+            "items": 25,
+            "instances": 1953,
+            "buckets": 2,
+            "triangles": 6524,
+            "materials": 28,
+            "textures": 22,
+            "records": 274,
+            "errors": 0
+          }
+        },
+        {
+          "id": "fellfield",
+          "name": "Curving-Crevasse Cirque Icefall & Periglacial Stone Spirals",
+          "summary": "+5,208-6,050 m ET glaciated divide (0.83 atm): 38 m-thick cirque glacier & right-skewed curving-crevasse icefall calving into a proglacial tarn, Whorl Crown granite horn, frost-sorted right-handed stone spirals, Fibonacci cushion domes, and snail rosettes.",
+          "source_page": "biomes/shighlands/dist/shighlands-fellfield.html",
+          "world_path": "res://data/biome-testbed/shighlands/fellfield/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shighlands/fellfield/far_terrain.json",
+          "ready": true,
+          "box": [
+            1088,
+            -1240,
+            1568,
+            -760
+          ],
+          "hero_view": {
+            "name": "The sorted spirals",
+            "pos": [
+              1331,
+              5567.23,
+              -994
+            ],
+            "target": [
+              1325,
+              5560.3,
+              -1000
+            ],
+            "agl": 7,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The sorted spirals",
+              "pos": [
+                1331,
+                5567.23,
+                -994
+              ],
+              "target": [
+                1325,
+                5560.3,
+                -1000
+              ],
+              "agl": 7,
+              "wet": false
+            },
+            {
+              "name": "The icefall",
+              "pos": [
+                1190,
+                5623.21,
+                -840
+              ],
+              "target": [
+                1490,
+                5582.17,
+                -1030
+              ],
+              "agl": 60,
+              "wet": false
+            },
+            {
+              "name": "The crevasses from above",
+              "pos": [
+                1430,
+                5680.66,
+                -990
+              ],
+              "target": [
+                1460,
+                5591.3,
+                -1010
+              ],
+              "agl": 120,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.16,
+          "landform": "glacier_cirque",
+          "stats": {
+            "items": 7,
+            "instances": 4526,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 4,
+            "textures": 4,
+            "records": 8,
+            "errors": 0
+          }
+        },
+        {
+          "id": "shumar",
+          "name": "Shumar Tableland \u2014 Stepped Basalt-Limestone Ablaq Gorge",
+          "summary": "+3,308 m Armenian-style Dsb rain-shadow plateau (1.06 atm): 240 m stepped natural ablaq canyon alternating dark polygonal basalt risers and pale iron-stained limestone ledges above perennial Qappu-Narun, right-twisted helix-poplars, twist-apricot orchards, spiral-sage steppe, and Shumari ablaq watch-shrines.",
+          "source_page": "biomes/shighlands/dist/shighlands-shumar.html",
+          "world_path": "res://data/biome-testbed/shighlands/shumar/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shighlands/shumar/far_terrain.json",
+          "ready": true,
+          "box": [
+            -32,
+            -328,
+            448,
+            152
+          ],
+          "hero_view": {
+            "name": "The basalt gorge",
+            "pos": [
+              253.69,
+              3346.1,
+              -250
+            ],
+            "target": [
+              143.79,
+              3106.81,
+              175
+            ],
+            "agl": 22,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The basalt gorge",
+              "pos": [
+                253.69,
+                3346.1,
+                -250
+              ],
+              "target": [
+                143.79,
+                3106.81,
+                175
+              ],
+              "agl": 22,
+              "wet": false
+            },
+            {
+              "name": "Canyon floor by the poplars",
+              "pos": [
+                76.78,
+                3084.91,
+                -60.25
+              ],
+              "target": [
+                44.52,
+                3098.96,
+                -153.25
+              ],
+              "agl": 2.2,
+              "wet": false
+            },
+            {
+              "name": "The mirror-handed helix poplar",
+              "pos": [
+                57.88,
+                3085.62,
+                -0.11
+              ],
+              "target": [
+                53.06,
+                3091.43,
+                -21.58
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.44,
+          "understory_density": 0.56,
+          "landform": "ablaq_gorge",
+          "stats": {
+            "items": 30,
+            "instances": 23716,
+            "buckets": 4,
+            "triangles": 484576,
+            "materials": 20,
+            "textures": 16,
+            "records": 500,
+            "errors": 0
+          }
+        },
+        {
+          "id": "conifers",
+          "name": "Subalpine Rope-Pine & Helix-Fir Coil-Stone Park",
+          "summary": "+3,786 m Dsc subalpine rim (1.00 atm): 3-strand twisted red rope-pines, helical branch-stair helix-firs, wind-shorn corkscrew junipers, right-handed Coil Stone granite tor, snowmelt tarns, chamois, mountain condors, and Talovolci roundhouse pastures.",
+          "source_page": "biomes/shighlands/dist/shighlands-conifers.html",
+          "world_path": "res://data/biome-testbed/shighlands/conifers/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shighlands/conifers/far_terrain.json",
+          "ready": true,
+          "box": [
+            -432,
+            -1824,
+            48,
+            -1344
+          ],
+          "hero_view": {
+            "name": "The rope pines",
+            "pos": [
+              -190.73,
+              3694.27,
+              -1578.34
+            ],
+            "target": [
+              -204.5,
+              3700.58,
+              -1589.93
+            ],
+            "agl": 3.62,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The rope pines",
+              "pos": [
+                -190.73,
+                3694.27,
+                -1578.34
+              ],
+              "target": [
+                -204.5,
+                3700.58,
+                -1589.93
+              ],
+              "agl": 3.62,
+              "wet": false
+            },
+            {
+              "name": "A helix fir",
+              "pos": [
+                -213.93,
+                3694.43,
+                -1572.36
+              ],
+              "target": [
+                -198.79,
+                3704.96,
+                -1598.25
+              ],
+              "agl": 2.07,
+              "wet": false
+            },
+            {
+              "name": "Spiral cones",
+              "pos": [
+                -193.79,
+                3711.36,
+                -1594.25
+              ],
+              "target": [
+                -198.79,
+                3712.07,
+                -1598.25
+              ],
+              "agl": 19.68,
+              "wet": false
+            },
+            {
+              "name": "Under the conifers",
+              "pos": [
+                -200,
+                3694.14,
+                -1600
+              ],
+              "target": [
+                -162.86,
+                3690.73,
+                -1574.59
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The mirror-handed rope pine",
+              "pos": [
+                -198.7,
+                3694.07,
+                -1575.02
+              ],
+              "target": [
+                -204.5,
+                3699.8,
+                -1589.93
+              ],
+              "agl": 2.88,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.46,
+          "understory_density": 0.62,
+          "landform": "spiral_tor",
+          "stats": {
+            "items": 12,
+            "instances": 44633,
+            "buckets": 2,
+            "triangles": 301090,
+            "materials": 16,
+            "textures": 12,
+            "records": 356,
+            "errors": 0
+          }
+        },
+        {
+          "id": "ordeal",
+          "name": "The Ordeal Ramp \u2014 Freeze-Thaw Pavement Beneath Godthrone",
+          "summary": "+4,426 m bleak freeze-thaw basalt & impactite slab ramp (0.92 atm) climbing SE under Godthrone's 9.5 km dark wall: frost-sorted stone spirals, spiny Fibonacci thorn-whorl tragacanth cushions, lee snowbeds, dry snowmelt boulder gulch, and Shumari pilgrim ordeal cairns.",
+          "source_page": "biomes/shighlands/dist/shighlands-ordeal.html",
+          "world_path": "res://data/biome-testbed/shighlands/ordeal/world.json",
+          "far_terrain_path": "res://data/biome-testbed/shighlands/ordeal/far_terrain.json",
+          "ready": true,
+          "box": [
+            -240,
+            -192,
+            240,
+            288
+          ],
+          "hero_view": {
+            "name": "Up the Ordeal ramp to Godthrone",
+            "pos": [
+              -212,
+              4447.5,
+              -164
+            ],
+            "target": [
+              760,
+              4681.84,
+              820
+            ],
+            "agl": 16,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Up the Ordeal ramp to Godthrone",
+              "pos": [
+                -212,
+                4447.5,
+                -164
+              ],
+              "target": [
+                760,
+                4681.84,
+                820
+              ],
+              "agl": 16,
+              "wet": false
+            },
+            {
+              "name": "Thorn whorls and sorted spirals",
+              "pos": [
+                5.8,
+                4455.57,
+                29.8
+              ],
+              "target": [
+                14.5,
+                4452.75,
+                38.5
+              ],
+              "agl": 2.6,
+              "wet": false
+            },
+            {
+              "name": "The dry snowmelt boulder gulch",
+              "pos": [
+                128,
+                4465.82,
+                43
+              ],
+              "target": [
+                167.1,
+                4467.22,
+                81.68
+              ],
+              "agl": 4.2,
+              "wet": false
+            },
+            {
+              "name": "Lee snowbed on the slabs",
+              "pos": [
+                38,
+                4446.89,
+                -54
+              ],
+              "target": [
+                -0.65,
+                4442.64,
+                -93.13
+              ],
+              "agl": 2.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.24,
+          "landform": "basalt",
+          "stats": {
+            "items": 16,
+            "instances": 8248,
+            "buckets": 1,
+            "triangles": 47195,
+            "materials": 12,
+            "textures": 8,
+            "records": 149,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "savage-hyperjungle",
       "name": "Savage Hyperjungle",
       "source": "biomes/hyperjungle",
@@ -10046,6 +12943,83 @@
             "materials": 54,
             "textures": 33,
             "records": 132,
+            "errors": 0
+          }
+        },
+        {
+          "id": "central-canopy",
+          "name": "Central Hyperjungle \u2014 Overall Multi-Strata Canopy & Floor",
+          "summary": "Type-section central equatorial hyperjungle (1.90 atm, 0.75 g): full five-tier emergent Ironbark, Prism-Gum and Ghostwood vault, liana catenaries, buttress-root clearings, and dense giant-arthropod understory.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle.html",
+          "world_path": "res://data/biome-testbed/savage-hyperjungle/central-canopy/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savage-hyperjungle/central-canopy/far_terrain.json",
+          "ready": true,
+          "box": [
+            -864,
+            496,
+            -304,
+            1056
+          ],
+          "hero_view": {
+            "name": "A herd",
+            "pos": [
+              -559.17,
+              0.76,
+              790.13
+            ],
+            "target": [
+              -629.17,
+              -9.24,
+              750.13
+            ],
+            "agl": 14.3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Krator rising",
+              "pos": [
+                -600,
+                120,
+                600
+              ],
+              "target": [
+                1900,
+                900,
+                -2100
+              ],
+              "agl": 131.68,
+              "wet": false
+            },
+            {
+              "name": "A herd",
+              "pos": [
+                -559.17,
+                0.76,
+                790.13
+              ],
+              "target": [
+                -629.17,
+                -9.24,
+                750.13
+              ],
+              "agl": 14.3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.78,
+          "understory_density": 0.98,
+          "landform": "karst",
+          "stats": {
+            "items": 63,
+            "instances": 6710,
+            "buckets": 8,
+            "triangles": 27145,
+            "materials": 44,
+            "textures": 30,
+            "records": 48,
             "errors": 0
           }
         },
@@ -10270,6 +13244,274 @@
           "understory_density": 0.96,
           "landform": "karst",
           "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "savannah-rim",
+      "name": "Savannah Rim",
+      "source": "biomes/abyssal-savannah",
+      "default_station": "serim",
+      "region_note": "Ferricrete ironstone pavements, kaolin breakaways, granite kopjes, and monsoon parkland crowning the SE, E, and N Savannah Rims (1.42-1.76 atm): Boswellia incense & copper-flushing rust-miombo in the SE Incense Country, Palaeozoic Sigillaria fire-scales, wormwick glasswands & giant-bee combtrees on the E Old Lines, 7 m Screamer blind-grass & 220 m standing-dead bone-giants on the N Rim, and caprock slope galleries descending into the East Abyss.",
+      "sky_preset": {
+        "turbidity": 2.75,
+        "mie": 0.01,
+        "hour": 15.2,
+        "fog_density": 0.00016,
+        "grass_tint": [
+          0.56,
+          0.52,
+          0.25
+        ]
+      },
+      "stations": [
+        {
+          "id": "rim-slope",
+          "name": "Abyssal Savannah Rim Slope \u2014 Redbed Caprock Scarp & Shelf-Umbrellas",
+          "summary": "Gentle redbed caprock descent into the East Abyss (50/50 terrestrial & Palaeozoic-xeno transition): 240 m terraced sandstone scarp, seasonal bench pan, tiered shelf-umbrella trees, purple pyrophytic vain fronds, Pleuromeia lycopsid stubs, Glossopteris tongue-trees, kopje figs, and Talei wayside milestones.",
+          "source_page": "biomes/abyssal-savannah/dist/abyssal-savannah.html",
+          "world_path": "res://data/biome-testbed/savannah-rim/rim-slope/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savannah-rim/rim-slope/far_terrain.json",
+          "ready": true,
+          "box": [
+            -400,
+            -184,
+            160,
+            376
+          ],
+          "hero_view": {
+            "name": "Down the slope from the bench",
+            "pos": [
+              132,
+              197.2,
+              150
+            ],
+            "target": [
+              -2200,
+              86.02,
+              0
+            ],
+            "agl": 22,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Down the slope from the bench",
+              "pos": [
+                132,
+                197.2,
+                150
+              ],
+              "target": [
+                -2200,
+                86.02,
+                0
+              ],
+              "agl": 22,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.64,
+          "understory_density": 0.78,
+          "landform": "mesa",
+          "stats": {
+            "items": 12,
+            "instances": 20885,
+            "buckets": 1,
+            "triangles": 12064,
+            "materials": 41,
+            "textures": 35,
+            "records": 143,
+            "errors": 0
+          }
+        },
+        {
+          "id": "erim",
+          "name": "E Savannah Rim \u2014 The Old Lines, Glasswands & Combtrees",
+          "summary": "Ancient Palaeozoic-relict ferricrete plateau above the East Abyss: windward-charred Sigillaria fire-scale poles, synchronous post-burn monsoon cycads, Calamites dambo-tails, az-66-deg Giant-combed Xanthorrhoea emberspikes, fire-orange resurrection bolsters, wormwick-lacquer silica glasswands, giant-bee combtrees, and Fort Ordo Beast-Rider boundary markers.",
+          "source_page": "biomes/abyssal-savannah/dist/abyssal-savannah-erim.html",
+          "world_path": "res://data/biome-testbed/savannah-rim/erim/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savannah-rim/erim/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1088,
+            -904,
+            -528,
+            -344
+          ],
+          "hero_view": {
+            "name": "The savannah",
+            "pos": [
+              -900,
+              40,
+              -700
+            ],
+            "target": [
+              -694.1,
+              10,
+              -531.6
+            ],
+            "agl": 4.54,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The savannah",
+              "pos": [
+                -900,
+                40,
+                -700
+              ],
+              "target": [
+                200,
+                10,
+                200
+              ],
+              "agl": 4.54,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.62,
+          "understory_density": 0.8,
+          "landform": "mesa",
+          "stats": {
+            "items": 13,
+            "instances": 15211,
+            "buckets": 8,
+            "triangles": 15398,
+            "materials": 57,
+            "textures": 40,
+            "records": 27,
+            "errors": 0
+          }
+        },
+        {
+          "id": "north",
+          "name": "N Savannah Rim \u2014 Seven-Metre Blind-Grass & Standing Bone-Giants",
+          "summary": "Northern frontier between the Hyperjungle and the outer wall: 5-8 m claustrophobic blind-grass sliced by 3 m Screamer ambush lanes, 180-240 m bleached standing-dead bone-giant emergent skeletons draped in widow's-hair, bloodwood gallery creeks, fluted termite cathedrals, and non-literate Screamer skull-and-ochre territory poles.",
+          "source_page": "biomes/abyssal-savannah/dist/abyssal-savannah-north.html",
+          "world_path": "res://data/biome-testbed/savannah-rim/north/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savannah-rim/north/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1088,
+            -904,
+            -528,
+            -344
+          ],
+          "hero_view": {
+            "name": "The savannah",
+            "pos": [
+              -900,
+              40,
+              -700
+            ],
+            "target": [
+              -694.1,
+              10,
+              -531.6
+            ],
+            "agl": 32.91,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The savannah",
+              "pos": [
+                -900,
+                40,
+                -700
+              ],
+              "target": [
+                200,
+                10,
+                200
+              ],
+              "agl": 32.91,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.9,
+          "understory_density": 0.88,
+          "landform": "tor",
+          "stats": {
+            "items": 8,
+            "instances": 9955,
+            "buckets": 5,
+            "triangles": 12582,
+            "materials": 35,
+            "textures": 28,
+            "records": 11,
+            "errors": 0
+          }
+        },
+        {
+          "id": "serim",
+          "name": "SE Savannah Rim \u2014 The Incense Country & Rust-Miombo Kopjes",
+          "summary": "Pisolitic ironstone & granite-kopje monsoon savannah of the SE Rim: peeling-paperbark Boswellia incense trees, swollen Adenium rain-roses, Dracaena rain-dragons, rain-bottles, copper-red flushing rust-miombo, cloud-avocados & Giant-leaning (az 66 deg) tree-ferns, and Izani/Talei frankincense & dragon's-blood trade posts.",
+          "source_page": "biomes/abyssal-savannah/dist/abyssal-savannah-serim.html",
+          "world_path": "res://data/biome-testbed/savannah-rim/serim/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savannah-rim/serim/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1088,
+            -904,
+            -528,
+            -344
+          ],
+          "hero_view": {
+            "name": "The savannah",
+            "pos": [
+              -900,
+              40,
+              -700
+            ],
+            "target": [
+              -694.1,
+              10,
+              -531.6
+            ],
+            "agl": 11.73,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The savannah",
+              "pos": [
+                -900,
+                40,
+                -700
+              ],
+              "target": [
+                200,
+                10,
+                200
+              ],
+              "agl": 11.73,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.68,
+          "understory_density": 0.82,
+          "landform": "tor",
+          "stats": {
+            "items": 35,
+            "instances": 16229,
+            "buckets": 23,
+            "triangles": 82431,
+            "materials": 58,
+            "textures": 44,
+            "records": 94,
+            "errors": 0
+          }
         }
       ]
     },
@@ -12326,6 +15568,772 @@
       ]
     },
     {
+      "id": "swhighlands",
+      "name": "SW Highlands",
+      "source": "biomes/swhighlands",
+      "default_station": "folds",
+      "region_note": "Tilted Inner Wall block (0.93-1.35 atm, 0.75 g) dominated by a ~100% native xeno-fungoid lichen-tree & coral-decomposer guild: ammolite-limestone wrinkle-fold ridges & natural stone bridges, Sarez-scale rain-wall landslide lake, 270 m Liesegang sandstone pillars, meteoric branchwork karst caverns, megabreccia treeline, and dry flysch Ring Sea fan-deltas.",
+      "sky_preset": {
+        "turbidity": 2.65,
+        "mie": 0.012,
+        "hour": 15.2,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.24,
+          0.48,
+          0.36
+        ]
+      },
+      "stations": [
+        {
+          "id": "pillars",
+          "name": "270 m Liesegang Sandstone Towers & Anemone-Tree Pinnacles",
+          "summary": "Low-gravity (0.75 g) Zhangjiajie-scale quartz-sandstone tower forest (+2,300-2,600 m, 0.96 atm): 270 m diagonal Liesegang iron-banded cliff, 40 freestanding sandstone pillars + bare flat-topped Watch Pillar, twin rim waterfalls, slot potholes, stone-clasping teal-tentacled anemone-trees, and yellow cell-lamp seep pools.",
+          "source_page": "biomes/swhighlands/dist/swhighlands-pillars.html",
+          "world_path": "res://data/biome-testbed/swhighlands/pillars/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/pillars/far_terrain.json",
+          "ready": true,
+          "box": [
+            -112,
+            -296,
+            368,
+            184
+          ],
+          "hero_view": {
+            "name": "Dawn: mist round the towers",
+            "pos": [
+              200,
+              3.21,
+              122.72
+            ],
+            "target": [
+              0,
+              190,
+              -347.75
+            ],
+            "agl": 8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The watch pillar",
+              "pos": [
+                146.73,
+                0.31,
+                -101.88
+              ],
+              "target": [
+                260,
+                195.51,
+                -228.65
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "Dawn: mist round the towers",
+              "pos": [
+                200,
+                3.21,
+                122.72
+              ],
+              "target": [
+                0,
+                190,
+                -347.75
+              ],
+              "agl": 8,
+              "wet": false
+            },
+            {
+              "name": "Night: the pillar rim",
+              "pos": [
+                140,
+                0.8,
+                -118.65
+              ],
+              "target": [
+                260,
+                165.51,
+                -228.65
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "xeno_fungoid",
+          "grass_density": 0.36,
+          "understory_density": 0.72,
+          "landform": "liesegang_pillar",
+          "stats": {
+            "items": 28,
+            "instances": 16629,
+            "buckets": 5,
+            "triangles": 49948,
+            "materials": 8,
+            "textures": 4,
+            "records": 22,
+            "errors": 0
+          }
+        },
+        {
+          "id": "treeline",
+          "name": "Dry-Summer Whorl-Column Treeline & Waterless Megabreccia Cirque",
+          "summary": "+3,400-4,900 m high Inner Wall ramp (0.93 atm, zero running water): teal-bristled whorl-columns dwarfing into wind-krummholz, swollen water-storing bottle-brush trunks on sunny north spurs, frost-proof translucent glass-leaf & glass-tower scree xerophytes, and shaded megabreccia cirque snowbeds.",
+          "source_page": "biomes/swhighlands/dist/swhighlands-treeline.html",
+          "world_path": "res://data/biome-testbed/swhighlands/treeline/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/treeline/far_terrain.json",
+          "ready": true,
+          "box": [
+            832,
+            -40,
+            1312,
+            440
+          ],
+          "hero_view": {
+            "name": "Night: the treeline",
+            "pos": [
+              1284,
+              266.7,
+              200
+            ],
+            "target": [
+              700,
+              151.09,
+              200
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Night: the treeline",
+              "pos": [
+                1284,
+                266.7,
+                200
+              ],
+              "target": [
+                700,
+                151.09,
+                200
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "Night: the treeline",
+              "pos": [
+                1300,
+                269.69,
+                200
+              ],
+              "target": [
+                700,
+                151.09,
+                200
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "xeno_fungoid",
+          "grass_density": 0.2,
+          "understory_density": 0.46,
+          "landform": "breccia",
+          "stats": {
+            "items": 29,
+            "instances": 24864,
+            "buckets": 5,
+            "triangles": 6616,
+            "materials": 13,
+            "textures": 11,
+            "records": 75,
+            "errors": 0
+          }
+        },
+        {
+          "id": "caverns",
+          "name": "Meteoric Branchwork Karst Caverns & Collapse Dolines",
+          "summary": "Multi-level meteoric limestone cave system beneath the wrinkle-fold ridge: skylit collapse doline shafts, keyhole underground streamways, +55 m dry speleothem gallery, sump resurgence spring, lattice-oak & pillar-cap rim forest, and glow-tube cave mouths.",
+          "source_page": "biomes/swhighlands/dist/swhighlands-caverns.html",
+          "world_path": "res://data/biome-testbed/swhighlands/caverns/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/caverns/far_terrain.json",
+          "ready": true,
+          "box": [
+            1732,
+            -860,
+            2252,
+            -340
+          ],
+          "hero_view": {
+            "name": "The skylight from the rim",
+            "pos": [
+              1998.51,
+              56.86,
+              -598.4
+            ],
+            "target": [
+              1987.69,
+              37.36,
+              -602.4
+            ],
+            "agl": 5.13,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The skylight from the rim",
+              "pos": [
+                1998.51,
+                56.86,
+                -598.4
+              ],
+              "target": [
+                1987.69,
+                37.36,
+                -602.4
+              ],
+              "agl": 5.13,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "xeno_fungoid",
+          "grass_density": 0.42,
+          "understory_density": 0.74,
+          "landform": "karst",
+          "stats": {
+            "items": 1,
+            "instances": 209,
+            "buckets": 19,
+            "triangles": 15114,
+            "materials": 167,
+            "textures": 14,
+            "records": 7,
+            "errors": 0,
+            "hazards": 5
+          }
+        },
+        {
+          "id": "coast",
+          "name": "Rain-Shadow Scarp, Flysch Platforms & Ring Sea Fan-Deltas",
+          "summary": "Steep 1.7 km dry eastern rain-shadow scarp dropping into the -1,326 m Ring Sea (1.35 atm): Gilbert wadi gravel fan-deltas, wave-cut flysch platforms, two sea arches & four stacks, swollen star-fruit caudex & red-armed coral-melon xeno xerophytes, sail-wing pterosaurs, and Drum coastal watch-markers.",
+          "source_page": "biomes/swhighlands/dist/swhighlands-coast.html",
+          "world_path": "res://data/biome-testbed/swhighlands/coast/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/coast/far_terrain.json",
+          "ready": true,
+          "box": [
+            416,
+            -1040,
+            896,
+            -560
+          ],
+          "hero_view": {
+            "name": "The flysch platforms",
+            "pos": [
+              621.43,
+              7.65,
+              -795
+            ],
+            "target": [
+              711.43,
+              -0.5,
+              -815
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The northern sea arch",
+              "pos": [
+                736.65,
+                2.4,
+                -812
+              ],
+              "target": [
+                636.73,
+                7.84,
+                -820
+              ],
+              "agl": 2.4,
+              "wet": true
+            },
+            {
+              "name": "The flysch platforms",
+              "pos": [
+                621.43,
+                7.65,
+                -795
+              ],
+              "target": [
+                711.43,
+                -0.5,
+                -815
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "xeno_xerophyte",
+          "grass_density": 0.18,
+          "understory_density": 0.48,
+          "landform": "coastal_scarp",
+          "stats": {
+            "items": 9,
+            "instances": 2814,
+            "buckets": 3,
+            "triangles": 68091,
+            "materials": 9,
+            "textures": 2,
+            "records": 547,
+            "errors": 0
+          }
+        },
+        {
+          "id": "rainwall",
+          "name": "Rain-Wall Landslide Dam, Drowned-Snag Lake & Weeping Wisps",
+          "summary": "4,000 mm cloud rain-wall (+2,780-2,890 m, 1.12 atm): 55 m hummocky rock-avalanche dam impounding a deep hanging lake of drowned snags, 170 m dam-toe seep waterfall, 9 rain-fluted limestone pinnacles, stilt-pod pioneers, stream-spanning fishing-bridge arches, orange-tipped glow-tubes, and night-violet weeping-wisps.",
+          "source_page": "biomes/swhighlands/dist/swhighlands-rainwall.html",
+          "world_path": "res://data/biome-testbed/swhighlands/rainwall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/rainwall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -688,
+            -1488,
+            -208,
+            -1008
+          ],
+          "hero_view": {
+            "name": "Fluted pinnacles over the scar",
+            "pos": [
+              -421.92,
+              781.12,
+              -1228.49
+            ],
+            "target": [
+              -491.92,
+              772.9,
+              -1288.49
+            ],
+            "agl": 12,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Fluted pinnacles over the scar",
+              "pos": [
+                -421.92,
+                781.12,
+                -1228.49
+              ],
+              "target": [
+                -491.92,
+                772.9,
+                -1288.49
+              ],
+              "agl": 12,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "xeno_fungoid",
+          "grass_density": 0.52,
+          "understory_density": 0.94,
+          "landform": "karst",
+          "stats": {
+            "items": 16,
+            "instances": 13938,
+            "buckets": 3,
+            "triangles": 108038,
+            "materials": 13,
+            "textures": 6,
+            "records": 189,
+            "errors": 0
+          }
+        },
+        {
+          "id": "span",
+          "name": "Span Approach \u2014 Liesegang Rim Falls, Seep Pools & Dalab Watch",
+          "summary": "Southern pillar-rim saddle (+2,534-2,650 m, 1.05 atm) overlooking Ancient's Valley: Liesegang banded sandstone bastions, Pan Riba meanders, carnivorous purple bulb-trumpets, anemone-trees mingled with lowland flayed madrones & tier cedars, and Frogman/Dalab boundary trail markers.",
+          "source_page": "biomes/swhighlands/dist/swhighlands-span.html",
+          "world_path": "res://data/biome-testbed/swhighlands/span/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/span/far_terrain.json",
+          "ready": true,
+          "box": [
+            376,
+            -736,
+            856,
+            -256
+          ],
+          "hero_view": {
+            "name": "The twin falls streams on the slickrock",
+            "pos": [
+              623.83,
+              235.72,
+              -526.27
+            ],
+            "target": [
+              593.83,
+              204.56,
+              -456.27
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The twin falls streams on the slickrock",
+              "pos": [
+                623.83,
+                235.72,
+                -526.27
+              ],
+              "target": [
+                593.83,
+                204.56,
+                -456.27
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "xeno_fungoid",
+          "grass_density": 0.44,
+          "understory_density": 0.78,
+          "landform": "liesegang_pillar",
+          "stats": {
+            "items": 10,
+            "instances": 5614,
+            "buckets": 4,
+            "triangles": 71488,
+            "materials": 13,
+            "textures": 6,
+            "records": 41,
+            "errors": 0
+          }
+        },
+        {
+          "id": "folds",
+          "name": "Wrinkle-Fold Ridges, Natural Stone Bridges & Fungoid Balds",
+          "summary": "Tightly folded sandstone & iridescent ammolite-limestone ridges (+2,000-3,000 m, 1.17 atm): three natural stone gorge bridges over a 4-step sinkhole waterfall, chevron-hooded river-cave spring, braided-cord lattice-oaks, magenta-gilled pillar-caps, gold-egg bead-cones, 6-limbed bald-browsers, and northern Iron Republic drystone pasture walls.",
+          "source_page": "biomes/swhighlands/dist/swhighlands.html",
+          "world_path": "res://data/biome-testbed/swhighlands/folds/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swhighlands/folds/far_terrain.json",
+          "ready": true,
+          "box": [
+            -248,
+            392,
+            232,
+            872
+          ],
+          "hero_view": {
+            "name": "The water gap",
+            "pos": [
+              204,
+              35.4,
+              538
+            ],
+            "target": [
+              -940,
+              25.54,
+              775
+            ],
+            "agl": 7.46,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The water gap",
+              "pos": [
+                204,
+                35.4,
+                538
+              ],
+              "target": [
+                -940,
+                25.54,
+                775
+              ],
+              "agl": 7.46,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "xeno_fungoid",
+          "grass_density": 0.58,
+          "understory_density": 0.88,
+          "landform": "fold_ridge",
+          "stats": {
+            "items": 17,
+            "instances": 11265,
+            "buckets": 2,
+            "triangles": 74876,
+            "materials": 19,
+            "textures": 14,
+            "records": 51,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "swlowlands",
+      "name": "SW Lowlands",
+      "source": "biomes/swlowlands",
+      "default_station": "plain",
+      "region_note": "209,000 km2 mildly hyperbaric inter-wall basin (1.60-1.90 atm) drained by the 5,744 m3/s green river klir Rivrh: ultra-wide 80 m ground-resting sprawl-oaks, 15 two-tone crimson/lacquer/flayed barks, karst-spring cypress bayous, 620 m carbonate-shelf river gorges, and winter-flooded Gilbert fan-deltas between Dalab and Voth.",
+      "sky_preset": {
+        "turbidity": 2.75,
+        "mie": 0.012,
+        "hour": 15.5,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.34,
+          0.54,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "gorge",
+          "name": "620 m Terraced Carbonate-Shelf Gorge of the Klir Rivrh",
+          "summary": "620 m-deep terraced oolitic-limestone & terra-rossa box canyon carrying 110 m-wide green klir Rivrh rapids over hard-bed ledges and boulder bars (Shim's river ground): tufa spring alcoves, flayed madrones, ember manzanitas, ribbon-root trees, sail-wing pterosaurs, and Vothic river milestones.",
+          "source_page": "biomes/swlowlands/dist/swlowlands-gorge.html",
+          "world_path": "res://data/biome-testbed/swlowlands/gorge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swlowlands/gorge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -288,
+            -352,
+            192,
+            128
+          ],
+          "hero_view": {
+            "name": "A rapid",
+            "pos": [
+              17.66,
+              24.19,
+              -102.51
+            ],
+            "target": [
+              -149.84,
+              11.8,
+              -133.01
+            ],
+            "agl": 10,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A rapid",
+              "pos": [
+                17.66,
+                24.19,
+                -102.51
+              ],
+              "target": [
+                -149.84,
+                11.8,
+                -133.01
+              ],
+              "agl": 10,
+              "wet": false
+            },
+            {
+              "name": "The bench spring",
+              "pos": [
+                -31.79,
+                52.31,
+                -335.9
+              ],
+              "target": [
+                26.38,
+                39.05,
+                -252.66
+              ],
+              "agl": 5.17,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.52,
+          "understory_density": 0.74,
+          "landform": "carbonate_gorge",
+          "stats": {
+            "items": 136,
+            "instances": 18194,
+            "buckets": 29,
+            "triangles": 74533,
+            "materials": 65,
+            "textures": 54,
+            "records": 87,
+            "errors": 0
+          }
+        },
+        {
+          "id": "plain",
+          "name": "Cypress Bayou, Sprawl-Oak Avenue, Karst Springs & Chaparral Hills",
+          "summary": "1.75 atm basin transect from tea-dark knee-cypress bayou sloughs & crystal karst springs up across an 80 m-wide vaulting sprawl-oak avenue (past a mossy Ancient Girder tower & crimson-ghost / eyed-beech groves) into golden Csa cork-oak & manzanita hills, Dalab mound-shrines, tricorn grazers, and striped Dalab lizards.",
+          "source_page": "biomes/swlowlands/dist/swlowlands.html",
+          "world_path": "res://data/biome-testbed/swlowlands/plain/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swlowlands/plain/far_terrain.json",
+          "ready": true,
+          "box": [
+            688,
+            536,
+            1168,
+            1016
+          ],
+          "hero_view": {
+            "name": "A clear spring",
+            "pos": [
+              937.58,
+              42.7,
+              766.5
+            ],
+            "target": [
+              910.23,
+              38.7,
+              800.97
+            ],
+            "agl": 7.32,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Madrone and cork oak",
+              "pos": [
+                1008.01,
+                43.63,
+                786.28
+              ],
+              "target": [
+                1018.41,
+                49.84,
+                798.46
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "Bay laurel",
+              "pos": [
+                849.36,
+                41.97,
+                906.23
+              ],
+              "target": [
+                865.06,
+                48.21,
+                921.26
+              ],
+              "agl": 3.02,
+              "wet": false
+            },
+            {
+              "name": "A clear spring",
+              "pos": [
+                937.58,
+                42.7,
+                766.5
+              ],
+              "target": [
+                910.23,
+                38.7,
+                800.97
+              ],
+              "agl": 7.32,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.82,
+          "understory_density": 0.88,
+          "landform": "karst_spring_plain",
+          "stats": {
+            "items": 47,
+            "instances": 26975,
+            "buckets": 15,
+            "triangles": 132096,
+            "materials": 72,
+            "textures": 57,
+            "records": 162,
+            "errors": 0
+          }
+        },
+        {
+          "id": "delta",
+          "name": "Klir Rivrh Cataracts, Wing Flood-Bench & Ring Sea Gilbert Delta",
+          "summary": "Lower 25 km of klir Rivrh plunging from Wing's -20 m seasonal floodplain bench over 5 stepped cataracts into a braided Gilbert gravel/silt fan-delta, oxbow lagoons & barrier sand spit on the -1,326 m Ring Sea (1.90 atm): lacquer-red lantern mangroves, parasol kapoks, 6-limbed reednecks, gharials, and Vothic Blitrit mooring markers.",
+          "source_page": "biomes/swlowlands/dist/swlowlands-delta.html",
+          "world_path": "res://data/biome-testbed/swlowlands/delta/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swlowlands/delta/far_terrain.json",
+          "ready": true,
+          "box": [
+            -72,
+            -296,
+            408,
+            184
+          ],
+          "hero_view": {
+            "name": "A cataract",
+            "pos": [
+              213.05,
+              54.64,
+              -43.35
+            ],
+            "target": [
+              103.75,
+              29.68,
+              -75.46
+            ],
+            "agl": 14,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A cataract",
+              "pos": [
+                213.05,
+                54.64,
+                -43.35
+              ],
+              "target": [
+                103.75,
+                29.68,
+                -75.46
+              ],
+              "agl": 14,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.68,
+          "understory_density": 0.84,
+          "landform": "delta_bench",
+          "stats": {
+            "items": 118,
+            "instances": 15700,
+            "buckets": 18,
+            "triangles": 59487,
+            "materials": 70,
+            "textures": 59,
+            "records": 89,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "throne",
       "name": "Throne",
       "source": "biomes/throne",
@@ -12544,6 +16552,98 @@
           }
         },
         {
+          "id": "penitentes",
+          "name": "East-Flank Lee Penitentes \u2014 Thin-Air Sublimation Blades",
+          "summary": "Arid stratospheric lee below the Throne's summit (+8,200 m, 0.56 atm): regimented 3-5 m sun-tilted ice penitente blades sublimating directly into thin indigo air over black tephra.",
+          "source_page": "biomes/throne/dist/throne-penitentes.html",
+          "world_path": "res://data/biome-testbed/throne/penitentes/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/penitentes/far_terrain.json",
+          "ready": true,
+          "box": [
+            -740,
+            -252,
+            -220,
+            268
+          ],
+          "hero_view": {
+            "name": "Penitentes on a tread",
+            "pos": [
+              -440,
+              5893.87,
+              25
+            ],
+            "target": [
+              -540,
+              5879.52,
+              -10
+            ],
+            "agl": 5.62,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Penitentes on a tread",
+              "pos": [
+                -440,
+                5893.87,
+                25
+              ],
+              "target": [
+                -540,
+                5879.52,
+                -10
+              ],
+              "agl": 5.62,
+              "wet": false
+            },
+            {
+              "name": "Among the blades",
+              "pos": [
+                -458,
+                5880.76,
+                15.4
+              ],
+              "target": [
+                -470,
+                5880.3,
+                13.4
+              ],
+              "agl": 1.6,
+              "wet": false
+            },
+            {
+              "name": "The penitentes at night",
+              "pos": [
+                -460,
+                5881.16,
+                8
+              ],
+              "target": [
+                -540,
+                5884.52,
+                0
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "basalt",
+          "stats": {
+            "items": 3,
+            "instances": 11685,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 3,
+            "textures": 2,
+            "records": 4,
+            "errors": 0
+          }
+        },
+        {
           "id": "elfin-cloud",
           "name": "Elfin Cloud Belt, Pink Veil Trees & Ravine Falls",
           "summary": "Orographic trade-wind condensation belt (+2,350 m, 1.28 atm): mossy ravine cataract draped in gnarled magenta-rose Pink-Veil cloud trees, giant tree-ferns, glowing epiphytes, orchid mantises, steam-kites, veil-gliders, and Zeijani rolling tuff-gate sanctuary.",
@@ -12728,6 +16828,68 @@
           }
         },
         {
+          "id": "glacier",
+          "name": "High Windward Glacier, Fumarolic Ice Towers & Steam Caves",
+          "summary": "High windward Throne ice cap over active volcanic heat: steam-melted subglacial ice caves, fumarolic rime chimneys, ash-banded seracs, and a milky rock-flour proglacial tarn.",
+          "source_page": "biomes/throne/dist/throne-glacier.html",
+          "world_path": "res://data/biome-testbed/throne/glacier/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/glacier/far_terrain.json",
+          "ready": true,
+          "box": [
+            220,
+            524,
+            740,
+            1044
+          ],
+          "hero_view": {
+            "name": "The glacier",
+            "pos": [
+              248,
+              6038.8,
+              653.03
+            ],
+            "target": [
+              1045.63,
+              6283.05,
+              1004.67
+            ],
+            "agl": 5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The glacier",
+              "pos": [
+                248,
+                6038.8,
+                653.03
+              ],
+              "target": [
+                1045.63,
+                6283.05,
+                1004.67
+              ],
+              "agl": 5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.1,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 5,
+            "instances": 74,
+            "buckets": 1,
+            "triangles": 388,
+            "materials": 32,
+            "textures": 27,
+            "records": 10,
+            "errors": 0
+          }
+        },
+        {
           "id": "lava-delta",
           "name": "Lava Delta Sea-Cliff Fall & Floating Pumice Rafts",
           "summary": "Active sea-level tibasalt lava bench (1.93 atm) where incandescent pahoehoe tubes spill down black littoral sea-cliffs into boiling Ring Sea surf: drifting grey pumice rafts, pioneer screwpines, stack petrels, land crabs, fire salamanders, and sea lions.",
@@ -12818,6 +16980,98 @@
             "records": 53,
             "errors": 0,
             "hazards": 5
+          }
+        },
+        {
+          "id": "blast",
+          "name": "North-East Lateral Blast Zone & Scorched Pumice Plain",
+          "summary": "Directed lateral-blast amphitheatre & pyroclastic surge plain on the Throne's NNE flank: radially toppled scorched timber, steaming pumice-flow hummocks, and pioneer fumarole resprouts.",
+          "source_page": "biomes/throne/dist/throne-blast.html",
+          "world_path": "res://data/biome-testbed/throne/blast/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/blast/far_terrain.json",
+          "ready": true,
+          "box": [
+            -220,
+            -252,
+            300,
+            268
+          ],
+          "hero_view": {
+            "name": "The blowdown",
+            "pos": [
+              59.37,
+              2463.08,
+              8.69
+            ],
+            "target": [
+              0,
+              2459.49,
+              0
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The blowdown",
+              "pos": [
+                59.37,
+                2463.08,
+                8.69
+              ],
+              "target": [
+                0,
+                2459.49,
+                0
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "Logs laid by the blast",
+              "pos": [
+                -4.34,
+                2463.76,
+                29.68
+              ],
+              "target": [
+                5.79,
+                2455.28,
+                -39.58
+              ],
+              "agl": 4,
+              "wet": false
+            },
+            {
+              "name": "The dead forest at night",
+              "pos": [
+                40,
+                2463.07,
+                30
+              ],
+              "target": [
+                0,
+                2460.49,
+                0
+              ],
+              "agl": 4.34,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.12,
+          "understory_density": 0.28,
+          "landform": "basalt",
+          "stats": {
+            "items": 20,
+            "instances": 4319,
+            "buckets": 3,
+            "triangles": 86304,
+            "materials": 30,
+            "textures": 28,
+            "records": 23,
+            "errors": 0
           }
         },
         {
@@ -12914,6 +17168,282 @@
           }
         },
         {
+          "id": "shoulder-flows",
+          "name": "South-East Shield Shoulder \u2014 Lava Tongues & Plume Edge",
+          "summary": "Overall Throne type-stage (+1,900 m, 1.26 atm) 95 km down-flank on the SE shield shoulder: multi-age ropy pahoehoe and a'a lava flows dividing clear windward scrub from the acid volcanic plume's edge.",
+          "source_page": "biomes/throne/dist/throne.html",
+          "world_path": "res://data/biome-testbed/throne/shoulder-flows/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/shoulder-flows/far_terrain.json",
+          "ready": true,
+          "box": [
+            -316,
+            -76,
+            204,
+            444
+          ],
+          "hero_view": {
+            "name": "The plume's edge",
+            "pos": [
+              -288,
+              1850.8,
+              200
+            ],
+            "target": [
+              498.88,
+              1870.69,
+              155.02
+            ],
+            "agl": 3.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The plume's edge",
+              "pos": [
+                -288,
+                1850.8,
+                200
+              ],
+              "target": [
+                498.88,
+                1870.69,
+                155.02
+              ],
+              "agl": 3.2,
+              "wet": false
+            },
+            {
+              "name": "A wild Ranj tree",
+              "pos": [
+                36.77,
+                1852.33,
+                -5.31
+              ],
+              "target": [
+                43.24,
+                1855.28,
+                -14.2
+              ],
+              "agl": 2.34,
+              "wet": false
+            },
+            {
+              "name": "Gill-parasols on the seam",
+              "pos": [
+                -11.88,
+                1836.8,
+                234.2
+              ],
+              "target": [
+                27.72,
+                1842.91,
+                228.56
+              ],
+              "agl": 6.82,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.36,
+          "understory_density": 0.58,
+          "landform": "basalt",
+          "stats": {
+            "items": 153,
+            "instances": 19803,
+            "buckets": 8,
+            "triangles": 99213,
+            "materials": 188,
+            "textures": 175,
+            "records": 420,
+            "errors": 0
+          }
+        },
+        {
+          "id": "savanna",
+          "name": "South-Shoulder Volcanic Savanna, Basalt Kopjes & Lahar Fan",
+          "summary": "Seasonal rain-shadow south shoulder between windward jungle and leeward ash: weathered basalt boulder kopjes, braided dry lahar fans, donga gullies, and golden acacia-tallgrass parkland.",
+          "source_page": "biomes/throne/dist/throne-savanna.html",
+          "world_path": "res://data/biome-testbed/throne/savanna/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/savanna/far_terrain.json",
+          "ready": true,
+          "box": [
+            -60,
+            -996,
+            460,
+            -476
+          ],
+          "hero_view": {
+            "name": "The mountain from the savanna",
+            "pos": [
+              200,
+              1039,
+              -504
+            ],
+            "target": [
+              200,
+              1770.24,
+              -5700
+            ],
+            "agl": 8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The mountain from the savanna",
+              "pos": [
+                200,
+                1039,
+                -504
+              ],
+              "target": [
+                200,
+                1770.24,
+                -5700
+              ],
+              "agl": 8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.82,
+          "understory_density": 0.7,
+          "landform": "basalt",
+          "stats": {
+            "items": 49,
+            "instances": 5328,
+            "buckets": 4,
+            "triangles": 29633,
+            "materials": 62,
+            "textures": 58,
+            "records": 260,
+            "errors": 0
+          }
+        },
+        {
+          "id": "lava-tube",
+          "name": "Subterranean Throne Pyroduct \u2014 Skylight & Active Hot Reach",
+          "summary": "Master basalt lava-tube conduit beneath the Throne's flank: fern-draped collapse skylight, glazed lavacicle benches, blind bioluminescent tube fauna, and an incandescent active lower reach.",
+          "source_page": "biomes/throne/dist/throne-tube.html",
+          "world_path": "res://data/biome-testbed/throne/lava-tube/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/lava-tube/far_terrain.json",
+          "ready": true,
+          "box": [
+            -308,
+            -364,
+            132,
+            76
+          ],
+          "hero_view": {
+            "name": "A skylight from above",
+            "pos": [
+              -94.29,
+              1640.21,
+              -137.26
+            ],
+            "target": [
+              -77.18,
+              1597.72,
+              -162.87
+            ],
+            "agl": 16,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A skylight from below",
+              "pos": [
+                -92.34,
+                1598.43,
+                -166.48
+              ],
+              "target": [
+                -77.18,
+                1619.21,
+                -162.87
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Siphon trees in the light",
+              "pos": [
+                -97.22,
+                1598.44,
+                -176.03
+              ],
+              "target": [
+                -77.18,
+                1603.72,
+                -162.87
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The side passage",
+              "pos": [
+                -171.38,
+                1603.28,
+                -228.75
+              ],
+              "target": [
+                -160.34,
+                1604.57,
+                -267.36
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The cave at night",
+              "pos": [
+                -28.02,
+                1595.67,
+                -129.95
+              ],
+              "target": [
+                -0.58,
+                1594.7,
+                -96.2
+              ],
+              "agl": 1.68,
+              "wet": false
+            },
+            {
+              "name": "A skylight from above",
+              "pos": [
+                -94.29,
+                1640.21,
+                -137.26
+              ],
+              "target": [
+                -77.18,
+                1597.72,
+                -162.87
+              ],
+              "agl": 16,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.16,
+          "landform": "basalt",
+          "stats": {
+            "items": 68,
+            "instances": 4485,
+            "buckets": 2,
+            "triangles": 684,
+            "materials": 85,
+            "textures": 73,
+            "records": 77,
+            "errors": 0
+          }
+        },
+        {
           "id": "kipuka-frontier",
           "name": "Windward Hyperjungle Kipuka & Ranj Spice Stream",
           "summary": "Ancient high-pressure hyperjungle island (+420 m, 1.80 atm) encircled by young ropy black pahoehoe lava flows: 340 m Ironbark & Prism-Gum emergents, aromatic Wild Ranj spice trees overhanging a warm travertine stream, kipuka tortoises, Arthropleura millipedes, and Zeijani spice harvesters.",
@@ -12987,6 +17517,68 @@
             "materials": 97,
             "textures": 81,
             "records": 127,
+            "errors": 0
+          }
+        },
+        {
+          "id": "spice-frontier",
+          "name": "Zey'danin Spice Frontier \u2014 Terraced Ranj & Lava Coast",
+          "summary": "South-west shore frontier at Zey'danin (1.90 atm): drystone basalt Ranj spice terraces built across weathered lava benches, aromatic crimson-barked groves, and Zeijani curing yards.",
+          "source_page": "biomes/throne/dist/throne-frontier.html",
+          "world_path": "res://data/biome-testbed/throne/spice-frontier/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/spice-frontier/far_terrain.json",
+          "ready": true,
+          "box": [
+            -372,
+            -772,
+            148,
+            -252
+          ],
+          "hero_view": {
+            "name": "A fresh clearing",
+            "pos": [
+              -178.43,
+              -1433.74,
+              -480.39
+            ],
+            "target": [
+              -7.62,
+              -1423.86,
+              -563.61
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A fresh clearing",
+              "pos": [
+                -178.43,
+                -1433.74,
+                -480.39
+              ],
+              "target": [
+                -7.62,
+                -1423.86,
+                -563.61
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.78,
+          "understory_density": 0.92,
+          "landform": "basalt",
+          "stats": {
+            "items": 52,
+            "instances": 24129,
+            "buckets": 13,
+            "triangles": 89624,
+            "materials": 88,
+            "textures": 65,
+            "records": 362,
             "errors": 0
           }
         }
@@ -14305,6 +18897,83 @@
       },
       "stations": [
         {
+          "id": "alph-head",
+          "name": "Alph's Head \u2014 Subglacial Chasm & Breath-Forced Fountain",
+          "summary": "Headwaters of the Sacred River Alph beneath the Twins glacier (+6,100 m): white brucite breath-pipes crowning the amphitheatre rim above the subglacial reservoir chasm where Alph's 90 m fountain (Alph-bi Bhlo) bursts out once a day on the libration out-breath toward Xanadu's wildwood.",
+          "source_page": "biomes/xanadu/dist/xanadu-gills.html",
+          "world_path": "res://data/biome-testbed/xanadu/alph-head/world.json",
+          "far_terrain_path": "res://data/biome-testbed/xanadu/alph-head/far_terrain.json",
+          "ready": true,
+          "box": [
+            -740,
+            -396,
+            -60,
+            284
+          ],
+          "hero_view": {
+            "name": "Alph's breath, the fountain forced at the Bhlo",
+            "pos": [
+              -426.4,
+              4514.8,
+              1.8
+            ],
+            "target": [
+              -404.2,
+              4547.7,
+              -58.3
+            ],
+            "agl": 11.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Alph's breath, the fountain forced at the Bhlo",
+              "pos": [
+                -426.4,
+                4514.8,
+                1.8
+              ],
+              "target": [
+                -404.2,
+                4547.7,
+                -58.3
+              ],
+              "agl": 11.5,
+              "wet": false
+            },
+            {
+              "name": "Down Alph's chasm to the wildwood",
+              "pos": [
+                -334.8,
+                4586.78,
+                -179.8
+              ],
+              "target": [
+                -1297.04,
+                3530.28,
+                1504.12
+              ],
+              "agl": 39.91,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.2,
+          "landform": "gills",
+          "stats": {
+            "items": 68,
+            "instances": 31291,
+            "buckets": 4,
+            "triangles": 65436,
+            "materials": 129,
+            "textures": 52,
+            "records": 215,
+            "errors": 0
+          }
+        },
+        {
           "id": "floor",
           "name": "Climax Valley Floor Canopy & Streams",
           "summary": "Old-growth valley floor dominated by tall mature/veteran broadleaf crowns, shaded ferns, and clear streams.",
@@ -14491,99 +19160,6 @@
           }
         },
         {
-          "id": "gills",
-          "name": "Karst White Gills & Breath-Pipes",
-          "summary": "High-alpine travertine breath-pipe chimneys venting warm mineral vapour across wind-scoured karst shelves.",
-          "source_page": "biomes/xanadu/dist/xanadu-gills.html",
-          "world_path": "res://data/biome-testbed/xanadu/gills/world.json",
-          "far_terrain_path": "res://data/biome-testbed/xanadu/gills/far_terrain.json",
-          "ready": true,
-          "box": [
-            64,
-            -1488,
-            544,
-            -1008
-          ],
-          "hero_view": {
-            "name": "The same gill on the Suq (the in-breath, the hour 6 h on)",
-            "pos": [
-              314,
-              5602.64,
-              -1261.01
-            ],
-            "target": [
-              287.28,
-              5466.16,
-              -1219.42
-            ],
-            "agl": 9.09,
-            "wet": false
-          },
-          "views": [
-            {
-              "name": "A breathing gill at the Bhlo (the out-breath)",
-              "pos": [
-                209.08,
-                5544.76,
-                -1171.68
-              ],
-              "target": [
-                87.28,
-                5493.69,
-                -1352.87
-              ],
-              "agl": 27.99,
-              "wet": false
-            },
-            {
-              "name": "The same gill on the Suq (the in-breath, the hour 6 h on)",
-              "pos": [
-                314,
-                5602.64,
-                -1261.01
-              ],
-              "target": [
-                287.28,
-                5466.16,
-                -1219.42
-              ],
-              "agl": 9.09,
-              "wet": false
-            },
-            {
-              "name": "The breath meadow (dew mats, salt cups, limewood)",
-              "pos": [
-                314.86,
-                5513.3,
-                -1088.93
-              ],
-              "target": [
-                214.86,
-                5538.77,
-                -1228.93
-              ],
-              "agl": 19.78,
-              "wet": false
-            }
-          ],
-          "stand_mode": "treeless",
-          "tree_guild": "none",
-          "grass_density": 0.14,
-          "understory_density": 0.22,
-          "landform": "gills",
-          "stats": {
-            "items": 10,
-            "instances": 1727,
-            "buckets": 8,
-            "triangles": 338754,
-            "materials": 129,
-            "textures": 52,
-            "records": 135,
-            "errors": 0,
-            "hazards": 4
-          }
-        },
-        {
           "id": "descent",
           "name": "Terraced River Descent & Gorges",
           "summary": "Stepped travertine cascades and river terraces with multi-age riparian trees and lush turf.",
@@ -14658,6 +19234,99 @@
             "textures": 50,
             "records": 1178,
             "errors": 0
+          }
+        },
+        {
+          "id": "gills",
+          "name": "Twins Glacier Edge \u2014 White Gills & Breath-Pipes",
+          "summary": "Upper Xanadu flank of the Twins (+6,300 m): bone-white brucite breath-pipe chimneys emerging from the glacier's edge and steaming across lime-crusted alpine shelves on the daily libration out-breath.",
+          "source_page": "biomes/xanadu/dist/xanadu-gills.html",
+          "world_path": "res://data/biome-testbed/xanadu/gills/world.json",
+          "far_terrain_path": "res://data/biome-testbed/xanadu/gills/far_terrain.json",
+          "ready": true,
+          "box": [
+            64,
+            -1488,
+            544,
+            -1008
+          ],
+          "hero_view": {
+            "name": "The same gill on the Suq (the in-breath, the hour 6 h on)",
+            "pos": [
+              314,
+              5602.64,
+              -1261.01
+            ],
+            "target": [
+              287.28,
+              5466.16,
+              -1219.42
+            ],
+            "agl": 9.09,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A breathing gill at the Bhlo (the out-breath)",
+              "pos": [
+                209.08,
+                5544.76,
+                -1171.68
+              ],
+              "target": [
+                87.28,
+                5493.69,
+                -1352.87
+              ],
+              "agl": 27.99,
+              "wet": false
+            },
+            {
+              "name": "The same gill on the Suq (the in-breath, the hour 6 h on)",
+              "pos": [
+                314,
+                5602.64,
+                -1261.01
+              ],
+              "target": [
+                287.28,
+                5466.16,
+                -1219.42
+              ],
+              "agl": 9.09,
+              "wet": false
+            },
+            {
+              "name": "The breath meadow (dew mats, salt cups, limewood)",
+              "pos": [
+                314.86,
+                5513.3,
+                -1088.93
+              ],
+              "target": [
+                214.86,
+                5538.77,
+                -1228.93
+              ],
+              "agl": 19.78,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.06,
+          "understory_density": 0.16,
+          "landform": "gills",
+          "stats": {
+            "items": 10,
+            "instances": 1727,
+            "buckets": 8,
+            "triangles": 338754,
+            "materials": 129,
+            "textures": 52,
+            "records": 135,
+            "errors": 0,
+            "hazards": 4
           }
         },
         {

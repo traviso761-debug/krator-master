@@ -1,0 +1,55 @@
+{
+  "biome": "godthrone",
+  "station": "scarp",
+  "page": "biomes/godthrone/dist/godthrone-scarp.html",
+  "box": [
+    -2140,
+    1980,
+    -1540,
+    2580
+  ],
+  "hero_view": {
+    "name": "A ravine",
+    "pos": [
+      -2086.13,
+      6758.43,
+      2116.1
+    ],
+    "target": [
+      -1439.37,
+      7170.95,
+      2552.1
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A ravine",
+      "pos": [
+        -2086.13,
+        6758.43,
+        2116.1
+      ],
+      "target": [
+        -1439.37,
+        7170.95,
+        2552.1
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 10,
+    "instances": 1312,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 2,
+    "textures": 1,
+    "records": 4,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

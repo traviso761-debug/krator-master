@@ -75,7 +75,7 @@ func clear_pass() -> void:
 	if _ae_root != null:
 		for ch: Node in _ae_root.get_children():
 			_ae_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_ae_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -419,10 +419,23 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 			if lbl.contains("stalker") or lbl.contains("hub 01") or lbl.contains("hub_01"):
 				mi.visible = false
 				continue
+			# Replace crude Three.js stick-and-plate umbrella tree boles with 5-stage 1K-PBR `abyss_shelf_umbrella`
+			if biome_id == "eastabyss" and (lbl.contains("barku") or lbl.contains("umbrella-tree bark")):
+				mi.visible = false
+				continue
 			# Strip any residual daytime emission on exported meshes
 			AeFaunaSites._strip_emissives_and_colliders(mi)
 			if lbl.contains("girder") or lbl.contains("tower") or lbl.contains("truss"):
 				mi.material_override = _landform_mats["ancient_steel"]
+				upgraded += 1
+			elif biome_id == "eastabyss" and (lbl.contains("clay ant") or lbl.contains("spires")):
+				mi.material_override = _landform_mats["red_sandstone"]
+				upgraded += 1
+			elif biome_id == "eastabyss" and lbl.contains("scale-tree bark"):
+				mi.material_override = _flora_mats.get("bark_lepido")
+				upgraded += 1
+			elif biome_id == "eastabyss" and lbl.contains("seal-tree bark"):
+				mi.material_override = _flora_mats.get("bark_pillar")
 				upgraded += 1
 			elif lbl.contains("kalut") or lbl.contains("yardang"):
 				mi.material_override = _landform_mats["kalut_silt"]
@@ -442,8 +455,19 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 	var inode := world_root.get_node_or_null("Items")
 	if inode != null:
 		for ich: Node in inode.get_children():
-			var nm := ich.name.to_lower()
-			if nm.contains("stalker") or nm.contains("hub01"):
+			var imeta: Dictionary = ich.get_meta("krator", {}) if ich.has_meta("krator") else {}
+			var nm := (str(imeta.get("id", "")) + " " + str(imeta.get("label", "")) + " " + ich.name).to_lower()
+			var hide_ae_raw := biome_id == "eastabyss" and (
+				nm.contains("eastabyss/pod")
+				or nm.contains("hanging pods")
+				or nm.contains("abyssal-savannah/rod")
+				or nm.contains("abyssal-savannah/plate")
+				or nm.contains("abyssal-savannah/twig")
+				or nm.contains("abyssal-savannah/leaflet")
+				or nm.contains("umbrella-tree crown plates")
+				or nm.contains("umbrella-tree foliage")
+			)
+			if nm.contains("stalker") or nm.contains("hub01") or hide_ae_raw:
 				if ich is Node3D:
 					(ich as Node3D).visible = false
 			else:
@@ -553,7 +577,7 @@ func _populate_5stage_flora(
 			"chasm":
 				woody_pool = ["abyss_skyscale_lepidodendron", "abyss_skyscale_lepidodendron", "abyss_sigillaria_sealtree", "abyss_strap_cordaite", "abyss_calamites_horsetail"]
 				under_pool = ["abyss_tricolor_clubmoss", "abyss_calamites_horsetail", "abyss_purple_vain"]
-				tree_goal = 115; under_goal = 185; tree_scale_boost = 1.48
+				tree_goal = 125; under_goal = 190; tree_scale_boost = 1.48; max_rad = 245.0
 			"delta-sabkha":
 				woody_pool = ["abyss_calamophyton_palm", "abyss_calamophyton_palm", "abyss_calamites_horsetail", "abyss_strap_cordaite"]
 				under_pool = ["abyss_salt_cycad_samphire", "abyss_tricolor_clubmoss", "bowl_brinelamp"]
@@ -565,7 +589,7 @@ func _populate_5stage_flora(
 			"savanna-belt":
 				woody_pool = ["abyss_shelf_umbrella", "abyss_shelf_umbrella", "abyss_rope_araucaria"]
 				under_pool = ["abyss_purple_vain", "abyss_purple_vain", "abyss_salt_cycad_samphire", "abyss_tricolor_clubmoss"]
-				tree_goal = 94; under_goal = 180; tree_scale_boost = 1.16
+				tree_goal = 120; under_goal = 190; tree_scale_boost = 1.16; max_rad = 245.0
 			"bench":
 				woody_pool = ["abyss_stub_pleuromeia", "abyss_stub_pleuromeia", "abyss_shelf_umbrella", "abyss_rope_araucaria"]
 				under_pool = ["abyss_salt_cycad_samphire", "abyss_purple_vain", "ebad_cholla_yucca"]

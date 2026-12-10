@@ -260,7 +260,7 @@ func clear_all() -> void:
 	if _spawner != null and is_instance_valid(_spawner):
 		if _spawner.get_parent() != null:
 			_spawner.get_parent().remove_child(_spawner)
-		_spawner.queue_free()
+		_spawner.free()
 	_spawner = null
 
 
@@ -1172,7 +1172,7 @@ func _spawn_species_group(
 # ==============================================================================
 
 static func get_station_roster(biome_id: String, station_id: String) -> Dictionary:
-	if (biome_id == "throne" and station_id == "caldera-rim") or (biome_id == "geyser" and station_id == "ice"):
+	if (biome_id == "throne" and station_id in ["caldera-rim", "penitentes"]) or (biome_id == "geyser" and station_id == "ice"):
 		return {"terrestrial": [], "alien": []}
 
 	match biome_id + "/" + station_id:
@@ -1247,6 +1247,16 @@ static func get_station_roster(biome_id: String, station_id: String) -> Dictiona
 			return {"terrestrial": ["canopy_orchid_mantis", "moss-sloth", "ash-goat", "thin-air-puma", "sparkle-hummer", "lantern-tree-frog"], "alien": ["veil-glider", "spore-drifter"]}
 		"throne/rift-vents":
 			return {"terrestrial": ["scyvoi_aux_fire_salamander", "zeijani_cave_olm_salamander", "ash-goat", "thin-air-kite", "thin-air-puma", "steam-newt"], "alien": ["vent-hunter", "cinder-crawler"]}
+		"throne/shoulder-flows", "throne/blast":
+			return {"terrestrial": ["scyvoi_aux_fire_salamander", "ash-goat", "kipuka-tortoise", "horned-scarab", "thin-air-kite", "thin-air-puma"], "alien": ["cinder-crawler", "vent-hunter"]}
+		"throne/spice-frontier":
+			return {"terrestrial": ["giant_whip_scorpion", "kipuka-tortoise", "throne_maleo_geothermal_bird", "giant-honeybee", "isle-tortoise", "atlas-moth"], "alien": ["cinder-crawler", "veil-glider"]}
+		"throne/glacier":
+			return {"terrestrial": ["ash-goat", "thin-air-kite", "thin-air-puma", "condor", "steam-newt", "scyvoi_aux_fire_salamander"], "alien": ["vent-hunter", "cinder-crawler"]}
+		"throne/savanna":
+			return {"terrestrial": ["br_threehorn_tricorn", "br_hardshell_glyptodont", "mound-termite", "ash-goat", "thin-air-puma", "horned-scarab"], "alien": ["savannah-glider", "cinder-crawler"]}
+		"throne/lava-tube":
+			return {"terrestrial": ["zeijani_cave_olm_salamander", "giant_whip_scorpion", "br_nightwing_bat", "funnel-web-spider", "scyvoi_aux_fire_salamander", "horned-scarab"], "alien": ["lamp-glider", "cinder-crawler"]}
 
 		# --- GEYSER BAROMETRIC BOILING TRANSECT (2.03 atm -> 0.64 atm) ---
 		"geyser/corona":

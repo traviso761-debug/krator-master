@@ -1,0 +1,85 @@
+{
+  "biome": "throne",
+  "station": "blast",
+  "page": "biomes/throne/dist/throne-blast.html",
+  "box": [
+    -220,
+    -252,
+    300,
+    268
+  ],
+  "hero_view": {
+    "name": "The blowdown",
+    "pos": [
+      59.37,
+      2463.08,
+      8.69
+    ],
+    "target": [
+      0,
+      2459.49,
+      0
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The blowdown",
+      "pos": [
+        59.37,
+        2463.08,
+        8.69
+      ],
+      "target": [
+        0,
+        2459.49,
+        0
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "Logs laid by the blast",
+      "pos": [
+        -4.34,
+        2463.76,
+        29.68
+      ],
+      "target": [
+        5.79,
+        2455.28,
+        -39.58
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "The dead forest at night",
+      "pos": [
+        40,
+        2463.07,
+        30
+      ],
+      "target": [
+        0,
+        2460.49,
+        0
+      ],
+      "agl": 4.34,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 4319,
+    "buckets": 3,
+    "triangles": 86304,
+    "materials": 30,
+    "textures": 28,
+    "records": 23,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

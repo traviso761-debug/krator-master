@@ -108,6 +108,51 @@ static func _near_tb_landmark(bid: String, sid: String, wx: float, wz: float) ->
 	return false
 
 
+static func _near_ctb_landmark(bid: String, sid: String, wx: float, wz: float) -> bool:
+	if bid == "seouterwall":
+		if sid == "babalhawa" and wx > -38.0 and wx < 28.0 and wz > -18.0 and wz < 56.0:
+			return true
+		if sid == "jadecrest" and Vector2(wx - 180.0, wz - (-555.0)).length() < 34.0:
+			return true
+		if sid == "ambertarn" and Vector2(wx - 228.0, wz - (-236.0)).length() < 32.0:
+			return true
+		if sid == "gatetarn" and Vector2(wx - (-342.0), wz - (-284.0)).length() < 28.0:
+			return true
+		if sid == "coppertarn" and Vector2(wx - 204.0, wz - (-396.0)).length() < 28.0:
+			return true
+	elif bid == "stalker-gate":
+		if sid == "defiles" and absf(wx - 10.0) < 34.0 and absf(wz - (-21.0)) < 18.0:
+			return true
+		if sid == "gatehouse" and Vector2(wx - 35.0, wz - 27.0).length() < 28.0:
+			return true
+		if sid == "vapora" and Vector2(wx - (-116.0), wz - 74.0).length() < 32.0:
+			return true
+	elif bid == "catch":
+		if sid == "kolli" and Vector2(wx - 310.0, wz - 2020.0).length() < 78.0:
+			return true
+		if sid == "arfwai" and Vector2(wx - (-636.0), wz - (-1398.0)).length() < 42.0:
+			return true
+		if sid == "stair" and (Vector2(wx - 96.0, wz - 12.0).length() < 72.0 or Vector2(wx - 320.0, wz - (-742.0)).length() < 34.0):
+			return true
+		if sid == "bitta" and Vector2(wx - 62.0, wz - 730.0).length() < 38.0:
+			return true
+		if sid == "lasso" and Vector2(wx - (-358.0), wz - (-1950.0)).length() < 46.0:
+			return true
+	elif bid == "bowl-sedesert":
+		if sid == "jabal-solta" and Vector2(wx - (-676.0), wz - 358.0).length() < 44.0:
+			return true
+		if sid == "mantis" and Vector2(wx - (-1128.0), wz - 702.0).length() < 86.0:
+			return true
+		if sid == "oasis" and Vector2(wx - 590.0, wz - 86.0).length() < 34.0:
+			return true
+		if sid == "parabola-apron" and Vector2(wx - (-700.0), wz - (-280.0)).length() < 36.0:
+			return true
+	elif bid == "rheolith":
+		if sid == "throat" and Vector2(wx, wz).length() < 44.0:
+			return true
+	return false
+
+
 func rebuild_for_station(center_pos: Vector3) -> void:
 	_clear_all()
 	if sampler == null:
@@ -124,8 +169,9 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_mvg := (bid in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
 	var is_gv := (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
 	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
-	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0") or (bid == "ebadlands" and OS.get_environment("KRATOR_AE_PASS") != "0")
-	var is_rs := (bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0")
+	var is_ae := (bid in ["ebadlands", "eastabyss", "bowl-sedesert"] and OS.get_environment("KRATOR_AE_PASS") != "0")
+	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0") or is_ae
+	var is_rs := ((bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0") or (bid in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0"))
 	var ov_vein_mode := 0.0
 	if is_ov:
 		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0
@@ -183,7 +229,9 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
 				continue
-			if is_rs and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+			if _near_ctb_landmark(bid, sid, wx, wz):
+				continue
+			if (is_rs or is_ae) and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
 				continue
 			if is_gv and ((sid == "deep" and dist < 95.0) or (sid == "strand" and dist < 68.0)):
 				continue
@@ -322,7 +370,9 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
 				continue
-			if is_rs and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+			if _near_ctb_landmark(bid, sid, wx, wz):
+				continue
+			if (is_rs or is_ae) and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
 				continue
 			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
 			var wh_c: float = float(sampler.call("water_h", wx, wz))
@@ -393,7 +443,9 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
 				continue
-			if is_rs and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+			if _near_ctb_landmark(bid, sid, wx, wz):
+				continue
+			if (is_rs or is_ae) and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))
@@ -929,8 +981,9 @@ static func _build_outcrop_mesh(sh: String) -> ArrayMesh:
 		_add_lofted_pillar(st, Vector3(0.28, 0.0, 0.16), 6, [[-0.55, 0.26], [0.69, 0.25], [0.73, 0.21]], 0.0, 11)
 		_add_lofted_pillar(st, Vector3(-0.24, 0.0, 0.20), 6, [[-0.55, 0.24], [0.51, 0.23], [0.55, 0.19]], 0.0, 17)
 	elif sh == "hoodoo":
-		# Stratified spire with narrow neck and wider beveled overhanging caprock!
-		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.56], [0.0, 0.46], [0.42, 0.28], [0.68, 0.22], [0.78, 0.36], [0.84, 0.39], [0.93, 0.35], [0.97, 0.26]], 0.08, 23)
+		# Angular stratified tabular rock pillar (zero rounded bowling-pin balls on top!)
+		cos_crease = 0.72
+		_add_lofted_pillar(st, Vector3.ZERO, 10, [[-0.55, 0.58], [0.0, 0.48], [0.36, 0.36], [0.64, 0.30], [0.76, 0.34], [0.92, 0.32], [0.98, 0.14]], 0.05, 23)
 	elif sh == "mesa_rib":
 		_add_lofted_pillar(st, Vector3.ZERO, 16, [[-0.55, 0.64], [0.0, 0.56], [0.46, 0.46], [0.54, 0.49], [0.88, 0.43], [0.95, 0.34]], 0.04, 31)
 	elif sh == "karst_spire":

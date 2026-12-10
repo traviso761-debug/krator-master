@@ -48,7 +48,7 @@ func clear_pass() -> void:
 	if _tb_root != null:
 		for ch: Node in _tb_root.get_children():
 			_tb_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_tb_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:

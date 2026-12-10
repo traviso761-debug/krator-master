@@ -45,7 +45,7 @@ func clear_pass() -> void:
 	if _ct_root != null:
 		for ch: Node in _ct_root.get_children():
 			_ct_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_ct_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -148,6 +148,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 		"fauna_species": 0,
 	}
 
+	_strip_floating_lod_pancakes(world_root, sampler)
 	_prune_stalkers_and_dress_world(station_id, world_root, stats)
 	_stage_microstation(station_id, sampler, stats)
 	_populate_catch_flora(station_id, sampler, stats)
@@ -297,6 +298,155 @@ static func _filter_mm_circle(mmi: MultiMeshInstance3D, cx: float, cz: float, ra
 	mmi.multimesh = nmm
 
 
+static func _taper_flat_topped_reed_mm(mmi: MultiMeshInstance3D) -> void:
+	## Eliminates flat rectangular cut-off tops on exported Three.js reed/cane card tufts (`catch/lasso`):
+	## pinches upper blade vertices (`y > 0.55 * max_y`) smoothly toward each blade's centerline + pointed arching tip!
+	if mmi == null or mmi.multimesh == null or not (mmi.multimesh.mesh is ArrayMesh):
+		return
+	var am := mmi.multimesh.mesh as ArrayMesh
+	if am.get_surface_count() == 0 or am.has_meta("reed_tip_tapered"):
+		return
+	var new_am := ArrayMesh.new()
+	for si: int in am.get_surface_count():
+		if am.surface_get_primitive_type(si) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var arr := am.surface_get_arrays(si)
+		if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+			continue
+		var V: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+		if V.size() < 3:
+			continue
+		var min_y := 1e9
+		var max_y := -1e9
+		for v: Vector3 in V:
+			min_y = minf(min_y, v.y)
+			max_y = maxf(max_y, v.y)
+		var span_y := max_y - min_y
+		if span_y < 0.25:
+			continue
+		# Group connected quad/triangle strips or taper each triangle's top edge vertices toward its horizontal centroid
+		var IDX: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		var n_tri := int(IDX.size() / 3) if not IDX.is_empty() else int(V.size() / 3)
+		var tri_cx := PackedFloat32Array(); tri_cx.resize(V.size())
+		var tri_cz := PackedFloat32Array(); tri_cz.resize(V.size())
+		var tri_cnt := PackedFloat32Array(); tri_cnt.resize(V.size())
+		for ti: int in n_tri:
+			var i0 := IDX[ti * 3] if not IDX.is_empty() else (ti * 3)
+			var i1 := IDX[ti * 3 + 1] if not IDX.is_empty() else (ti * 3 + 1)
+			var i2 := IDX[ti * 3 + 2] if not IDX.is_empty() else (ti * 3 + 2)
+			var c_xz := (Vector2(V[i0].x, V[i0].z) + Vector2(V[i1].x, V[i1].z) + Vector2(V[i2].x, V[i2].z)) / 3.0
+			for vi_t: int in [i0, i1, i2]:
+				tri_cx[vi_t] += c_xz.x
+				tri_cz[vi_t] += c_xz.y
+				tri_cnt[vi_t] += 1.0
+		for vi: int in V.size():
+			var p := V[vi]
+			var u := clampf((p.y - min_y) / span_y, 0.0, 1.0)
+			if u > 0.52 and tri_cnt[vi] > 0.5:
+				var k := smoothstep(0.52, 0.99, u)
+				var cx_l := tri_cx[vi] / tri_cnt[vi]
+				var cz_l := tri_cz[vi] / tri_cnt[vi]
+				p.x = lerpf(p.x, cx_l, k * 0.92) + sin(float(vi) * 1.7) * 0.06 * k
+				p.z = lerpf(p.z, cz_l, k * 0.92) + cos(float(vi) * 2.1) * 0.06 * k
+				p.y += sin(float(vi) * 2.9) * (0.14 * span_y * k)
+				V[vi] = p
+		arr[Mesh.ARRAY_VERTEX] = V
+		var smat := am.surface_get_material(si)
+		new_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		if smat != null:
+			new_am.surface_set_material(new_am.get_surface_count() - 1, smat)
+	if new_am.get_surface_count() > 0:
+		new_am.set_meta("reed_tip_tapered", true)
+		mmi.multimesh.mesh = new_am
+
+
+static func _strip_floating_lod_pancakes(world_root: Node3D, sampler: RefCounted) -> void:
+	## Eliminates unsupported mid/far-range horizontal LOD caprock slices (e.g. `catch/white-dragon` `host_solid_1`
+	## strata discs floating in mid-air where `catch-lake.html` omitted distant vertical yardang riser walls!).
+	if world_root == null or sampler == null:
+		return
+	var solids: Array[MeshInstance3D] = []
+	for n: Node in world_root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi != null and mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).get_surface_count() > 0:
+			if _node_tag(mi).contains("host_solid"):
+				solids.append(mi)
+	if solids.is_empty():
+		return
+
+	# Pass 1: record highest vertical/sloped wall elevation per 4.0 m XZ cell across all `host_solid_*` meshes
+	var wall_top: Dictionary = {}
+	var cell_sz := 4.0
+	for mi_w: MeshInstance3D in solids:
+		var arr_w := (mi_w.mesh as ArrayMesh).surface_get_arrays(0)
+		if not (arr_w[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr_w[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+			continue
+		var Vw: PackedVector3Array = arr_w[Mesh.ARRAY_VERTEX]
+		var Nw: PackedVector3Array = arr_w[Mesh.ARRAY_NORMAL]
+		var xf_w := mi_w.global_transform
+		var cnt_w := mini(Vw.size(), Nw.size())
+		for vi: int in cnt_w:
+			var wn := (xf_w.basis * Nw[vi]).normalized()
+			if absf(wn.y) < 0.82:
+				var wp := xf_w * Vw[vi]
+				var ck := Vector2i(int(floor(wp.x / cell_sz)), int(floor(wp.z / cell_sz)))
+				var prev_y := float(wall_top.get(ck, -1e9))
+				if wp.y > prev_y:
+					wall_top[ck] = wp.y
+
+	# Pass 2: filter out any horizontal cap triangle (`|ny| >= 0.85`) hovering >1.6 m above both terrain and nearby walls
+	for mi_c: MeshInstance3D in solids:
+		var am_c := mi_c.mesh as ArrayMesh
+		if am_c.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var arr_c := am_c.surface_get_arrays(0)
+		if not (arr_c[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+			continue
+		var Vc: PackedVector3Array = arr_c[Mesh.ARRAY_VERTEX]
+		var IDXc: PackedInt32Array = arr_c[Mesh.ARRAY_INDEX] if arr_c[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+		var n_tri := int(IDXc.size() / 3) if not IDXc.is_empty() else int(Vc.size() / 3)
+		if n_tri <= 0:
+			continue
+		var xf_c := mi_c.global_transform
+		var kept := PackedInt32Array()
+		var stripped := false
+		for ti: int in n_tri:
+			var i0 := IDXc[ti * 3] if not IDXc.is_empty() else (ti * 3)
+			var i1 := IDXc[ti * 3 + 1] if not IDXc.is_empty() else (ti * 3 + 1)
+			var i2 := IDXc[ti * 3 + 2] if not IDXc.is_empty() else (ti * 3 + 2)
+			var p0 := xf_c * Vc[i0]
+			var p1 := xf_c * Vc[i1]
+			var p2 := xf_c * Vc[i2]
+			var fn := (p1 - p0).cross(p2 - p0)
+			var fn_len := fn.length()
+			if fn_len > 1e-6 and absf(fn.y / fn_len) >= 0.84:
+				var ctr := (p0 + p1 + p2) / 3.0
+				var gh := float(sampler.call("terrain_h", ctr.x, ctr.z))
+				var support_y := gh
+				var ckx := int(floor(ctr.x / cell_sz))
+				var ckz := int(floor(ctr.z / cell_sz))
+				for dx: int in range(-2, 3):
+					for dz: int in range(-2, 3):
+						var wy := float(wall_top.get(Vector2i(ckx + dx, ckz + dz), -1e9))
+						if wy > support_y:
+							support_y = wy
+				if ctr.y > support_y + 1.6:
+					stripped = true
+					continue
+			kept.append(i0); kept.append(i1); kept.append(i2)
+		if stripped:
+			if kept.is_empty():
+				mi_c.visible = false
+			else:
+				arr_c[Mesh.ARRAY_INDEX] = kept
+				var smat := am_c.surface_get_material(0)
+				var new_am := ArrayMesh.new()
+				new_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr_c)
+				if smat != null:
+					new_am.surface_set_material(0, smat)
+				mi_c.mesh = new_am
+
+
 func _prune_stalkers_and_dress_world(station_id: String, world_root: Node3D, stats: Dictionary) -> void:
 	for n: Node in world_root.find_children("*", "Node3D", true, false):
 		var n3 := n as Node3D
@@ -309,10 +459,14 @@ func _prune_stalkers_and_dress_world(station_id: String, world_root: Node3D, sta
 			stats["stalkers_pruned"] = int(stats["stalkers_pruned"]) + 1
 			continue
 		if n3 is MultiMeshInstance3D:
+			var mmi_c := n3 as MultiMeshInstance3D
 			if station_id == "kolli":
-				_filter_mm_circle(n3 as MultiMeshInstance3D, 306.0, 2024.0, 24.0)
+				_filter_mm_circle(mmi_c, 306.0, 2024.0, 24.0)
 			elif station_id == "bitta":
-				_filter_mm_circle(n3 as MultiMeshInstance3D, 36.0, 748.0, 20.0)
+				_filter_mm_circle(mmi_c, 36.0, 748.0, 20.0)
+			# Taper flat-topped exported Three.js reed/sedge/cane/grass card tips (`catch/lasso`, `arfwai`, `bitta`) to natural pointed blades!
+			if low.contains("reed") or low.contains("sedge") or low.contains("cane") or low.contains("rush") or low.contains("grass") or low.contains("phrag"):
+				_taper_flat_topped_reed_mm(mmi_c)
 			continue
 		if not (n3 is MeshInstance3D):
 			continue
@@ -346,7 +500,9 @@ func _prune_stalkers_and_dress_world(station_id: String, world_root: Node3D, sta
 					ref_plain = "yardang_marl"
 				elif station_id == "gills-candles":
 					ref_plain = "brucite_pipe"
-				mi.material_override = _pbr_mats[ref_plain]
+				var plain_m := (_pbr_mats[ref_plain] as StandardMaterial3D).duplicate() as StandardMaterial3D
+				plain_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				mi.material_override = plain_m
 			else:
 				var ref_key := "hill_concrete"
 				if station_id == "white-dragon":
@@ -438,10 +594,10 @@ func _stage_microstation(station_id: String, sampler: RefCounted, stats: Diction
 		"arfwai":
 			# Arfwai: Deep stone-curbed reg well (`(-640, -1400)`), Sablah shade court, Train of Jabal salt train & 3 veteran poplars
 			_place_sp("Catch_ArfwaiRegWellAndSablah", -640.0, -1400.0, 0.35, sampler, stats, true)
-			_build_stone_water_basin(-632.0, -1392.0, 8.5, 3.2, 0.35, sampler, false)
-			_place_sp("Catch_WindBaffleManzilCourt", -614.0, -1384.0, -0.80, sampler, stats)
+			_build_stone_water_basin(-626.0, -1392.0, 8.5, 3.2, 0.35, sampler, false)
+			_place_sp("Catch_WindBaffleManzilCourt", -612.0, -1380.0, -0.80, sampler, stats)
 			_place_sp("Catch_DomedSabilAndBirka", -660.0, -1412.0, 0.55, sampler, stats)
-			_place_sp("Catch_FourTongueWaterRationBoard", -648.0, -1388.0, 0.18, sampler, stats)
+			_place_sp("Catch_FourTongueWaterRationBoard", -650.0, -1388.0, 0.18, sampler, stats)
 			_place_hs("dasri_copper_mezcal_alembic_rig", -622.0, -1412.0, -0.45, sampler, stats)
 			_place_cg(["salt_block", "salt_bale", "mezcal_rack", "alkali_keg"], -628.0, -1404.0, 0.3, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
@@ -536,10 +692,10 @@ func _stage_microstation(station_id: String, sampler: RefCounted, stats: Diction
 			_build_stone_water_basin(-358.0, -1952.0, 42.0, 6.4, 0.58, sampler, false)
 			_living.call("build_vernacular_structure", _ct_root, sampler, "yuni_buttressed_dome", -382.0, -1972.0, 0.58, 1.05)
 			_place_sp("Xanadu_ExpatFactorCompoundGate", -364.0, -1976.0, 0.58, sampler, stats, true)
-			_living.call("build_vernacular_structure", _ct_root, sampler, "izani_windcatcher_house", -334.0, -1928.0, -2.55, 1.05)
-			_place_sp("Catch_WindBaffleManzilCourt", -376.0, -1928.0, -0.95, sampler, stats)
-			_place_sp("Catch_LassoFreightTransferYard", -356.0, -1944.0, 0.58, sampler, stats)
-			_place_sp("Catch_FourTongueWaterRationBoard", -348.0, -1958.0, -0.45, sampler, stats)
+			_living.call("build_vernacular_structure", _ct_root, sampler, "izani_windcatcher_house", -326.0, -1922.0, -2.55, 1.05)
+			_place_sp("Catch_WindBaffleManzilCourt", -382.0, -1924.0, -0.95, sampler, stats)
+			_place_sp("Catch_LassoFreightTransferYard", -346.0, -1934.0, 0.58, sampler, stats)
+			_place_sp("Catch_FourTongueWaterRationBoard", -338.0, -1950.0, -0.45, sampler, stats)
 			_place_cg(["tea_chest", "prayer_chest", "alkali_keg", "frankincense", "talent_coffer"], -352.0, -1938.0, 0.58, sampler, stats)
 			stats["compounds_placed"] = int(stats["compounds_placed"]) + 2
 			# Lowland camel caravan arriving on SE side + highland Two-Horns yak/mule convoy loading on NW side!
@@ -579,7 +735,7 @@ func _stage_microstation(station_id: String, sampler: RefCounted, stats: Diction
 			_place_sp("Dasri_BowlBeastBreakingCorral", sx - 26.0, sz + 22.0, 0.25, sampler, stats)
 			_place_sp("Catch_DomedSabilAndBirka", sx - 18.0, sz - 12.0, -0.45, sampler, stats)
 			_place_cg(["salt_block", "salt_block", "salt_bale", "alkali_keg"], sx - 8.0, sz + 4.0, 0.2, sampler, stats)
-			_build_stone_water_basin(sx + 10.0, sz + 10.0, 14.0, 9.0, -0.55, sampler, true)
+			_build_stone_water_basin(sx + 16.0, sz + 14.0, 14.0, 9.0, -0.55, sampler, true)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _ct_root, sampler,
 				["dasri_salt_train", "dasri_salt_train", "dasri_salt_train", "donkey"],

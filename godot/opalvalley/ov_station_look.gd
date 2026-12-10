@@ -45,7 +45,7 @@ func clear_pass() -> void:
 	if _opal_root != null:
 		for ch: Node in _opal_root.get_children():
 			_opal_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_opal_root.visible = false
 	if _dream_air != null:
 		_dream_air.visible = false

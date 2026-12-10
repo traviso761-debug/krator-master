@@ -56,7 +56,7 @@ func clear_pass() -> void:
 	if _tw_root != null:
 		for ch: Node in _tw_root.get_children():
 			_tw_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_tw_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -294,6 +294,15 @@ static func _node_tag(n: Node) -> String:
 
 
 func _dress_twins_world(station_id: String, world_root: Node3D, stats: Dictionary) -> void:
+	# On +5,394 m freezing glaciated `erebus-rime-twin` & `-34 C` `trap-shroud-vale`, hide exported green paper-triangle moss/cushion/shrub Items!
+	if station_id in ["erebus-rime-twin", "trap-shroud-vale"]:
+		var items_n := world_root.get_node_or_null("Items")
+		if items_n != null:
+			for ch_i: Node in items_n.get_children():
+				if ch_i is MultiMeshInstance3D:
+					var tag_i := _node_tag(ch_i)
+					if not (tag_i.contains("rock") or tag_i.contains("boulder") or tag_i.contains("stone") or tag_i.contains("ice") or tag_i.contains("serac")):
+						(ch_i as MultiMeshInstance3D).visible = false
 	for n: Node in world_root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
@@ -351,63 +360,156 @@ func _place_cg(keys: Array, wx: float, wz: float, yaw: float, sampler: RefCounte
 
 
 func _build_erebus_ice_chimney(wx: float, wz: float, h_m: float, r_base: float, sampler: RefCounted) -> void:
-	var gy := CtbLiving._min_corner_y(sampler, wx, wz, r_base) - 0.35
+	var gy := CtbLiving._min_corner_y(sampler, wx, wz, r_base * 1.15) - 0.55
 	var grp := Node3D.new()
 	grp.name = "ErebusFumarolicIceChimney"
 	grp.position = Vector3(wx, gy, wz)
-	# Tiered fluted rime-ice tower (`6-12 m` tall) with hollow dark steaming fumarole throat!
-	for seg: int in range(3):
-		var frac0 := float(seg) / 3.0
-		var frac1 := float(seg + 1) / 3.0
-		var seg_h := h_m / 3.0 + 0.25
-		var mi := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.bottom_radius = lerpf(r_base, r_base * 0.44, frac0)
-		cm.top_radius = lerpf(r_base, r_base * 0.40, frac1)
-		cm.height = seg_h
-		cm.radial_segments = 12
-		mi.mesh = cm
-		mi.material_override = _pbr_mats["glacier_ice" if seg < 2 else "rime_snow"]
-		mi.position = Vector3(0.0, frac0 * h_m + seg_h * 0.48, 0.0)
-		mi.rotation.y = float(seg) * 0.45
-		grp.add_child(mi)
+	# Continuous 3D fluted rime-crusted Mount Erebus fumarolic ice tower (`ArrayMesh`, zero abrupt cylinder seam!)
+	var B_ice := RfGeo._new_buf()
+	var B_bore := RfGeo._new_buf()
+	var n_rings := 8
+	var pts: Array[Vector3] = []
+	var rads: Array[float] = []
+	var cols: Array[Color] = []
+	var seed_f := fposmod(wx * 0.17 + wz * 0.23, TAU)
+	for ri: int in n_rings:
+		var u := float(ri) / float(n_rings - 1)
+		var flare := 1.32 * exp(-u * 3.2) + lerpf(0.88, 0.36, pow(u, 0.85))
+		var drift_x := sin(u * 3.4 + seed_f) * 0.16 * r_base * u
+		var drift_z := cos(u * 2.9 + seed_f) * 0.14 * r_base * u
+		pts.append(Vector3(drift_x, u * h_m, drift_z))
+		rads.append(r_base * flare)
+		cols.append(Color(0.70, 0.82, 0.94).lerp(Color(0.95, 0.97, 1.0), smoothstep(0.25, 0.85, u)))
+	RfGeo._add_tube(B_ice, pts, rads, cols, 16, 1.4, 0.55, 1.0, 0.45, seed_f, 9, 0.14, false)
+	var top_p: Vector3 = pts[n_rings - 1]
+	var top_r := float(rads[n_rings - 1])
+	RfGeo._add_tube(B_bore, [top_p - Vector3(0.0, 1.6, 0.0), top_p + Vector3(0.0, 0.04, 0.0)],
+		[top_r * 0.38, top_r * 0.68], [Color(0.02, 0.02, 0.03), Color(0.08, 0.10, 0.14)], 12, 1.0, 0.5, 1.0, 1.0, 0.0, 0, 0.0, false)
+	var ice_mi := MeshInstance3D.new()
+	ice_mi.mesh = RfGeo._commit_mesh(B_ice, true)
+	var ice_mat := (_pbr_mats["rime_snow"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+	ice_mat.vertex_color_use_as_albedo = true
+	ice_mat.vertex_color_is_srgb = true
+	ice_mi.material_override = ice_mat
+	grp.add_child(ice_mi)
 	var throat := MeshInstance3D.new()
-	var tm := CylinderMesh.new()
-	tm.top_radius = r_base * 0.26
-	tm.bottom_radius = r_base * 0.22
-	tm.height = 0.5
-	throat.mesh = tm
-	throat.material_override = _pbr_mats["obsidian"]
-	throat.position = Vector3(0.0, h_m - 0.1, 0.0)
+	throat.mesh = RfGeo._commit_mesh(B_bore, false)
+	var void_m := StandardMaterial3D.new()
+	void_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	void_m.albedo_color = Color(0.015, 0.018, 0.024)
+	throat.material_override = void_m
 	grp.add_child(throat)
 	_tw_root.add_child(grp)
-	_living.call("build_steam_or_flame_plume", _tw_root, wx, gy + h_m + 0.2, wz, "steam", 6.2, r_base * 0.72)
+	_living.call("build_steam_or_flame_plume", _tw_root, wx + top_p.x, gy + h_m + 0.15, wz + top_p.z, "steam", 6.2, r_base * 0.68)
 
 
 func _build_subglacial_steam_cave(wx: float, wz: float, yaw_rad: float, sampler: RefCounted) -> void:
-	var gy := CtbLiving._min_corner_y(sampler, wx, wz, 3.6) - 0.25
+	## Sculpted 3D glacier-embedded Erebus steam-cave grotto (`0` primitive TorusMesh rings or SphereMesh balls!):
+	## Wind-drifted firn snowback mound arching over a spoon-scalloped deep-blue glacial ice portal and dark basalt vent recess.
+	var gy := CtbLiving._min_corner_y(sampler, wx, wz, 5.2) - 0.75
 	var grp := Node3D.new()
 	grp.name = "BlueSubglacialSteamCave"
 	grp.transform = Transform3D(Basis(Vector3.UP, yaw_rad), Vector3(wx, gy, wz))
-	var arch := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.outer_radius = 4.2
-	tm.inner_radius = 2.4
-	arch.mesh = tm
-	arch.material_override = _pbr_mats["blue_cave_ice"]
-	arch.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	arch.position = Vector3(0.0, 1.8, 0.0)
-	grp.add_child(arch)
-	var bore := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 2.5
-	sm.height = 3.8
-	bore.mesh = sm
-	bore.material_override = _pbr_mats["obsidian"]
-	bore.position = Vector3(0.0, 1.5, -1.2)
-	grp.add_child(bore)
+
+	var st_hood := SurfaceTool.new()
+	st_hood.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n_arch := 18
+	var n_depth := 9
+	var seed_c := fposmod(wx * 0.13 + wz * 0.19, TAU)
+	var grid_v: Array = []
+	var grid_c: Array = []
+	for di: int in range(n_depth + 1):
+		var v := float(di) / float(n_depth) # 0 = front arch portal (+Z), 1 = buried rear glacier tail (-Z)
+		var z_d := lerpf(2.4, -7.8, v)
+		var tail_taper := sin(clampf(0.18 + (1.0 - v) * 0.82, 0.05, 1.0) * PI * 0.5)
+		var row_v: Array[Vector3] = []
+		var row_c: Array[Color] = []
+		for ai: int in range(n_arch + 1):
+			var u := float(ai) / float(n_arch)
+			var ang := u * PI # 0 = right foot, PI/2 = crown, PI = left foot
+			var ca := cos(ang)
+			var sa := sin(ang)
+			var rib := 0.24 * sin(ang * 7.0 + v * 4.2 + seed_c) + 0.14 * cos(ang * 13.0 - v * 3.1)
+			var rx_out := (4.8 + 1.6 * v + rib) * (0.55 + 0.45 * tail_taper)
+			var ry_out := (4.1 - 1.5 * v + rib * 0.65) * tail_taper
+			var px := ca * rx_out
+			var py := maxf(-0.35, sa * ry_out - 0.15)
+			row_v.append(Vector3(px, py, z_d))
+			var snow_k := clampf(smoothstep(0.18, 0.65, v) * 0.55 + smoothstep(0.35, 0.85, sa) * 0.60, 0.0, 1.0)
+			row_c.append(Color(0.24, 0.56, 0.82).lerp(Color(0.92, 0.95, 0.99), snow_k))
+		grid_v.append(row_v)
+		grid_c.append(row_c)
+
+	# Inner scalloped blue-ice vault lining (`v = 0..1` stepping back into dark steam throat)
+	var in_v: Array = []
+	var in_c: Array = []
+	for di2: int in range(n_depth + 1):
+		var v2 := float(di2) / float(n_depth)
+		var z_in := lerpf(2.35, -5.2, v2)
+		var throat_k := 1.0 - 0.68 * v2
+		var row_iv: Array[Vector3] = []
+		var row_ic: Array[Color] = []
+		for ai2: int in range(n_arch + 1):
+			var ang2 := (float(ai2) / float(n_arch)) * PI
+			var scallop := 0.12 * sin(ang2 * 11.0 + v2 * 6.0 + seed_c)
+			var rx_in := (2.65 + scallop) * throat_k
+			var ry_in := (2.55 + scallop * 0.8) * throat_k
+			row_iv.append(Vector3(cos(ang2) * rx_in, maxf(-0.35, sin(ang2) * ry_in - 0.10), z_in))
+			var depth_dark := lerpf(1.0, 0.06, smoothstep(0.10, 0.92, v2))
+			row_ic.append(Color(0.16 * depth_dark, 0.48 * depth_dark, 0.78 * depth_dark))
+		in_v.append(row_iv)
+		in_c.append(row_ic)
+
+	for di3: int in n_depth:
+		for ai3: int in n_arch:
+			var a0: Vector3 = grid_v[di3][ai3]; var a1: Vector3 = grid_v[di3][ai3 + 1]
+			var b0: Vector3 = grid_v[di3 + 1][ai3]; var b1: Vector3 = grid_v[di3 + 1][ai3 + 1]
+			var n_ext := (b0 - a0).cross(a1 - a0).normalized()
+			for tri_o: Array in [[a0, b0, a1, grid_c[di3][ai3], grid_c[di3 + 1][ai3], grid_c[di3][ai3 + 1]], [a1, b0, b1, grid_c[di3][ai3 + 1], grid_c[di3 + 1][ai3], grid_c[di3 + 1][ai3 + 1]]]:
+				for kv: int in 3:
+					st_hood.set_normal(n_ext); st_hood.set_color(tri_o[3 + kv] as Color); st_hood.add_vertex(tri_o[kv] as Vector3)
+			var ia0: Vector3 = in_v[di3][ai3]; var ia1: Vector3 = in_v[di3][ai3 + 1]
+			var ib0: Vector3 = in_v[di3 + 1][ai3]; var ib1: Vector3 = in_v[di3 + 1][ai3 + 1]
+			var n_in := (ia1 - ia0).cross(ib0 - ia0).normalized()
+			for tri_i: Array in [[ia0, ia1, ib0, in_c[di3][ai3], in_c[di3][ai3 + 1], in_c[di3 + 1][ai3]], [ia1, ib1, ib0, in_c[di3][ai3 + 1], in_c[di3 + 1][ai3 + 1], in_c[di3 + 1][ai3]]]:
+				for kv2: int in 3:
+					st_hood.set_normal(n_in); st_hood.set_color(tri_i[3 + kv2] as Color); st_hood.add_vertex(tri_i[kv2] as Vector3)
+
+	# Weld front portal cornice lip connecting outer firn hood (`grid_v[0]`) to inner blue-ice vault (`in_v[0]`)
+	for ai4: int in n_arch:
+		var o0: Vector3 = grid_v[0][ai4]; var o1: Vector3 = grid_v[0][ai4 + 1]
+		var i0: Vector3 = in_v[0][ai4]; var i1: Vector3 = in_v[0][ai4 + 1]
+		var co0: Color = grid_c[0][ai4]; var co1: Color = grid_c[0][ai4 + 1]
+		var ci0: Color = in_c[0][ai4]; var ci1: Color = in_c[0][ai4 + 1]
+		var n_lip := (o1 - o0).cross(i0 - o0).normalized()
+		for tri_l: Array in [[o0, o1, i0, co0, co1, ci0], [o1, i1, i0, co1, ci1, ci0]]:
+			for kv3: int in 3:
+				st_hood.set_normal(n_lip); st_hood.set_color(tri_l[3 + kv3] as Color); st_hood.add_vertex(tri_l[kv3] as Vector3)
+
+	var hood_mi := MeshInstance3D.new()
+	hood_mi.mesh = st_hood.commit()
+	var hood_mat := (_pbr_mats["glacier_ice"] as StandardMaterial3D).duplicate() as StandardMaterial3D
+	hood_mat.vertex_color_use_as_albedo = true
+	hood_mat.vertex_color_is_srgb = true
+	hood_mat.albedo_color = Color.WHITE
+	hood_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	hood_mi.material_override = hood_mat
+	grp.add_child(hood_mi)
+
+	# Recessed dark fumarolic basalt backplate deep inside the cave throat (`z = -4.9 m`)
+	var B_throat := RfGeo._new_buf()
+	RfGeo._add_ellipsoid(B_throat, Vector3(0.0, 0.75, -4.6), Vector3(1.15, 1.05, 0.55), Color(0.03, 0.03, 0.04), Color(0.01, 0.01, 0.02), 10, 5)
+	var bore_mi := MeshInstance3D.new()
+	bore_mi.mesh = RfGeo._commit_mesh(B_throat, false)
+	var dark_m := StandardMaterial3D.new()
+	dark_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark_m.albedo_color = Color(0.015, 0.018, 0.022)
+	bore_mi.material_override = dark_m
+	grp.add_child(bore_mi)
+
 	_tw_root.add_child(grp)
-	_living.call("build_steam_or_flame_plume", _tw_root, wx, gy + 1.4, wz, "steam", 4.8, 1.3)
+	var fwd_w := Vector2(sin(yaw_rad), cos(yaw_rad))
+	_living.call("build_steam_or_flame_plume", _tw_root, wx + fwd_w.x * 1.4, gy + 1.35, wz + fwd_w.y * 1.4, "steam", 5.2, 1.4)
 
 
 func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
@@ -417,7 +519,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			_place_sp("Twins_ChokeGaugeAndValePortal", 1558.0, -784.2, 1.78, sampler, stats, 4336.6, true)
 			_place_sp("Twins_RockfallTimberGallery", 1516.0, -794.0, -1.36, sampler, stats, 4336.7)
 			_place_sp("Twins_CliffCutPassingBay", 1544.0, -791.5, -1.36, sampler, stats, 4336.7)
-			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 1550.0, -780.5, -0.7, sampler, stats, 4336.8)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 1547.0, -777.5, -0.7, sampler, stats, 4336.8)
 			_place_cg(["tea_chest", "prayer_chest", "talent_coffer", "alkali_keg"], 1552.0, -789.2, -1.36, sampler, stats, 4336.8)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _tw_root, sampler,
@@ -432,10 +534,10 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 		"route-a-first-breath":
 			# Route A Stop 2: First Skylight Break (`SKYL` at [-1565.2, 782.6], y = 4276.8) + Three-Breaths obsidian scree sprint!
 			_place_sp("Twins_SkylightBreakdownLadder", -1565.2, 782.6, 0.72, sampler, stats, 4276.8, true)
-			_place_sp("Twins_ThreeBreathsWindbreakBothy", -1534.0, 754.0, -0.85, sampler, stats)
+			_place_sp("Twins_ThreeBreathsWindbreakBothy", -1530.0, 750.0, -0.85, sampler, stats)
 			_place_sp("Twins_CliffCutPassingBay", -1546.0, 766.0, 0.75, sampler, stats)
-			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -1552.0, 772.0, 0.65, sampler, stats)
-			_place_cg(["tea_chest", "salt_bale", "talent_coffer"], -1530.0, 750.0, -0.8, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -1556.0, 775.5, 0.65, sampler, stats)
+			_place_cg(["tea_chest", "salt_bale", "talent_coffer"], -1524.0, 746.0, -0.8, sampler, stats)
 			_living.call("build_steam_or_flame_plume", _tw_root, -1565.0, 4278.0, 782.6, "steam", 8.5, 2.2)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _tw_root, sampler,
@@ -450,9 +552,9 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 
 		"route-a-tally-hall":
 			# Route A Stop 3: SUBTERRANEAN Hall of the Tally-Marks inside `Tube A1` (`y = 4281..4288 m` beneath roof `4297.3 m`)!
-			_place_sp("Twins_HallOfTallyMarksVault", -1891.0, 1080.0, 0.82, sampler, stats, 4281.0, true)
-			_place_sp("Twins_HallOfTallyMarksCistern", -1883.0, 1072.0, -0.75, sampler, stats, 4282.2)
-			_place_sp("Twins_RockfallTimberGallery", -1864.0, 1052.0, 0.82, sampler, stats, 4284.8, true)
+			_place_sp("Twins_HallOfTallyMarksVault", -1893.0, 1082.0, 0.82, sampler, stats, 4281.0, true)
+			_place_sp("Twins_HallOfTallyMarksCistern", -1879.0, 1068.0, -0.75, sampler, stats, 4282.2)
+			_place_sp("Twins_RockfallTimberGallery", -1862.0, 1050.0, 0.82, sampler, stats, 4284.8, true)
 			_place_cg(["prayer_chest", "tea_chest", "talent_coffer", "alkali_keg"], -1887.0, 1076.0, 0.8, sampler, stats, 4281.6)
 			# Noon roof-crack sun-shaft & drip feeding the cool basalt cistern!
 			_living.call("build_steam_or_flame_plume", _tw_root, -1895.0, 4296.8, 1084.0, "cave_sun_shaft", 15.5, 2.3)
@@ -485,11 +587,11 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 
 		"route-a-north-arch":
 			# Route A Stop 4: 18 m hexagonal columnar titanium-basalt North Arch (`[496, 18]`) & Stair switchbacks
-			_place_sp("Twins_NorthBasaltArchMouth", 482.0, 18.0, 0.42, sampler, stats, NAN, true)
-			_place_sp("Twins_CliffCutPassingBay", 464.0, 10.0, 0.42, sampler, stats)
-			_place_sp("Twins_RockfallTimberGallery", 474.0, 14.5, 0.42, sampler, stats)
-			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 452.0, 4.0, -0.85, sampler, stats)
-			_place_cg(["tea_chest", "prayer_chest", "salt_bale"], 468.0, 12.0, 0.42, sampler, stats)
+			_place_sp("Twins_NorthBasaltArchMouth", 486.0, 20.0, 0.42, sampler, stats, NAN, true)
+			_place_sp("Twins_RockfallTimberGallery", 465.0, 10.5, 0.42, sampler, stats)
+			_place_sp("Twins_CliffCutPassingBay", 446.0, 2.0, 0.42, sampler, stats)
+			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", 432.0, -4.5, -0.85, sampler, stats)
+			_place_cg(["tea_chest", "prayer_chest", "salt_bale"], 456.0, 6.5, 0.42, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _tw_root, sampler,
 				["two_horns_tube_pack", "xanadu_silk_tea_train", "two_horns_sinter_convoy", "donkey"],
@@ -505,7 +607,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			_place_sp("Twins_SinterGateTollCompound", -168.0, -22.0, -0.68, sampler, stats, NAN, true)
 			_place_hs("twins_sinter_weighbridge_rig", -154.0, -14.0, -0.68, sampler, stats)
 			_place_sp("Xanadu_ExpatFactorCompoundGate", -186.0, -34.0, -0.68, sampler, stats, NAN, true)
-			_place_sp("Catch_FourTongueWaterRationBoard", -160.0, -28.0, 0.25, sampler, stats)
+			_place_sp("Catch_FourTongueWaterRationBoard", -153.0, -31.0, 0.25, sampler, stats)
 			_place_sp("TwinsGodshearth_SplitHornAndSulfurSet", -146.0, -6.0, -0.45, sampler, stats)
 			_place_cg(["tea_chest", "prayer_chest", "talent_coffer", "alkali_keg"], -162.0, -16.0, -0.6, sampler, stats)
 			for sp_pt: Vector2 in [Vector2(-176.0, -28.0), Vector2(-152.0, -24.0), Vector2(-138.0, -10.0)]:
@@ -623,7 +725,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 		"trap-red-cistern":
 			# Trap L1: Decoy Tube & Red Cistern — drop-portcullis ambush ledge at (-38, -33, y = 4890.5) above 1,150 °C molten lava pond!
 			_place_sp("Twins_RedCisternAmbushCourt", -38.0, -33.0, 0.78, sampler, stats, 4890.4, true)
-			_place_hs("twins_red_cistern_portcullis_rig", -43.0, -37.5, 0.78, sampler, stats, 4891.2)
+			_place_hs("twins_red_cistern_portcullis_rig", -46.8, -41.0, 0.78, sampler, stats, 4891.2)
 			_place_cg(["talent_coffer", "prayer_chest", "tea_chest", "talent_coffer"], -33.5, -29.5, 0.6, sampler, stats, 4890.1)
 			# 62 x 56 m incandescent 1,150 °C degassing lava pond + blistering dark pahoehoe crust plates across (0, 4888.0, 0)!
 			var lava_grp := Node3D.new()
@@ -714,7 +816,7 @@ func _stage_twins_stop(station_id: String, sampler: RefCounted, stats: Dictionar
 			for cs: Array in chimney_specs:
 				_build_erebus_ice_chimney(float(cs[0]), float(cs[1]), float(cs[2]), float(cs[3]), sampler)
 				stats["erebus_chimneys"] = int(stats["erebus_chimneys"]) + 1
-			for cave_pt: Array in [[188.0, -152.0, -0.7], [218.0, -170.0, -2.3], [248.0, -164.0, 0.8]]:
+			for cave_pt: Array in [[188.0, -152.0, 2.16], [218.0, -170.0, 2.35], [248.0, -164.0, -1.75]]:
 				_build_subglacial_steam_cave(float(cave_pt[0]), float(cave_pt[1]), float(cave_pt[2]), sampler)
 				stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
@@ -772,8 +874,9 @@ func _populate_twins_flora(station_id: String, sampler: RefCounted, stats: Dicti
 		"route-b-catch-lookout":
 			focus = Vector2(18.0, -18.0); woody_pool = ["twins_agate_krummholz", "twins_pocket_hearth"]; tree_goal = 85; under_goal = 155
 		"erebus-rime-twin":
-			# Warm steam-cave lip micro-oases ONLY!
-			focus = Vector2(198.0, -156.0); woody_pool = ["twins_pocket_hearth"]; under_pool = ["twins_skylight_ferns", "twins_bobbysock_turf"]; max_rad = 46.0; tree_goal = 30; under_goal = 85
+			# +5,394 m freezing glaciated volcano: strictly ZERO green ferns/grass scattered across the open snow/ash plain;
+			# only a few compact dark pocket-hearth thermal cushions huddled right beside the warm steam-cave mouths!
+			focus = Vector2(190.0, -150.0); woody_pool = ["twins_pocket_hearth"]; under_pool = []; max_rad = 6.5; tree_goal = 9; under_goal = 0
 
 	var tries := 0
 	while int(stats["trees_placed"]) < tree_goal and tries < tree_goal * 8:

@@ -27,7 +27,8 @@ varying vec3 v_cam_rel;
 varying vec2 v_uv0;
 
 float mvg_hash(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	vec2 pm = mod(p, 4096.0);
+	vec3 q = fract(vec3(pm.xyx) * vec3(0.1031, 0.1030, 0.0973));
 	q += dot(q, q.yzx + 33.33);
 	return fract((q.x + q.y) * q.z);
 }
@@ -35,7 +36,8 @@ float mvg_hash(vec2 p) {
 float mvg_noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
+	// C2-continuous quintic interpolation so finite-differenced water/ice normals NEVER show axis-aligned integer lattice kinks!
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
 	return mix(
 		mix(mvg_hash(i), mvg_hash(i + vec2(1.0, 0.0)), u.x),
 		mix(mvg_hash(i + vec2(0.0, 1.0)), mvg_hash(i + vec2(1.0, 1.0)), u.x),
@@ -155,35 +157,66 @@ void fragment() {
 		}
 
 	} else if (surf_mode == 1) {
-		// Bloodfalls Ferric-Iron Rust-Stained Glacier Cliff & Animated Crimson Brine Cataract (`godthrone/blood`)
+		// Bloodfalls Ferric-Iron Rust-Stained Glacier Cliff (`mineral_mode == 0`) &
+		// Animated Frothy Crimson-Brine Waterfall Sheet (`mineral_mode == 1`, `godthrone/blood`)
 		float is_fall = step(0.5, float(mineral_mode));
-		vec2 f_uv = vec2(v_wp.x * 0.28 + v_wp.z * 0.18, v_wp.y * 0.34 + (is_fall > 0.5 ? TIME * 1.35 : 0.0));
-		float streak = mvg_fbm(vec2(f_uv.x * 2.4, f_uv.y * 0.55));
-		float fine_s = mvg_fbm(vec2(f_uv.x * 6.5, f_uv.y * 1.8));
-		float brine_mask = smoothstep(0.26, 0.74, streak * 0.68 + fine_s * 0.32 + is_fall * 0.35);
-
-		vec3 glacier_dirty = mix(vec3(0.24, 0.34, 0.42), tx_lin, has_tex_a ? 0.55 : 0.0);
-		vec3 blood_crimson = vec3(0.38, 0.042, 0.018);
-		vec3 rust_ochre    = vec3(0.56, 0.145, 0.032);
-		vec3 brine_foam    = vec3(0.74, 0.280, 0.095);
-
-		vec3 rust_c = mix(blood_crimson, rust_ochre, smoothstep(0.28, 0.78, fine_s));
-		if (has_tex_b) {
-			rust_c = mix(rust_c, tx2_lin * vec3(1.15, 0.55, 0.35), 0.38);
-		}
 		if (is_fall > 0.5) {
-			float spray = smoothstep(0.58, 0.90, fine_s * 0.6 + streak * 0.4);
-			col = mix(rust_c, brine_foam, spray * 0.68);
-			rough = 0.18;
-			spec = 0.68;
+			// High-velocity UV-aligned cascading ferruginous brine waterfall + aerated rust-whitewater spray crests!
+			float u_across = v_uv0.x;
+			float v_down = v_uv0.y;
+			vec2 flow1 = vec2(u_across * 5.5, v_down * 3.4 - TIME * 2.35);
+			vec2 flow2 = vec2(u_across * 13.0 + 1.7, v_down * 6.8 - TIME * 3.65);
+			vec2 flow3 = vec2(u_across * 24.0 - 2.3, v_down * 11.5 - TIME * 4.80);
+			float chute = mvg_fbm(flow1);
+			float turb = mvg_fbm(flow2);
+			float spray_fine = mvg_noise(flow3);
+
+			// Edge & plunge-boil aeration (`v_col.g` encodes inverse foam; keep foam concentrated in crisp turbulent chutes!)
+			float edge_foam = smoothstep(0.40, 0.50, abs(u_across - 0.5));
+			float boil_boost = clamp(1.0 - v_col.g, 0.0, 1.0);
+			float foam_k = clamp(
+				smoothstep(0.56, 0.88, chute * 0.45 + turb * 0.38 + spray_fine * 0.25) * 0.62
+				+ pow(boil_boost, 1.65) * 0.55
+				+ edge_foam * 0.22,
+				0.0, 1.0
+			);
+
+			vec3 deep_arterial = vec3(0.26, 0.012, 0.005);
+			vec3 ferric_orange = vec3(0.54, 0.058, 0.012);
+			vec3 aerated_froth = vec3(0.72, 0.140, 0.036);
+			vec3 crest_mist    = vec3(0.86, 0.300, 0.105);
+
+			vec3 brine_body = mix(deep_arterial, ferric_orange, smoothstep(0.20, 0.78, chute * 0.6 + turb * 0.4));
+			col = mix(brine_body, aerated_froth, smoothstep(0.32, 0.80, foam_k));
+			col = mix(col, crest_mist, smoothstep(0.76, 0.98, foam_k) * 0.55);
+
+			// Perturb surface normal with fast downward-rushing chute waves
+			float nx_w = mvg_noise(flow2 + vec2(0.08, 0.0)) - mvg_noise(flow2 - vec2(0.08, 0.0));
+			float ny_w = mvg_noise(flow2 + vec2(0.0, 0.08)) - mvg_noise(flow2 - vec2(0.0, 0.08));
+			vec3 lat = mvg_safe_n(cross(wn, vec3(0.0, 1.0, 0.05)), vec3(1.0, 0.0, 0.0));
+			vec3 bit = cross(wn, lat);
+			wn = mvg_safe_n(wn + (lat * nx_w + bit * ny_w) * 1.35, wn);
+			rough = mix(0.07, 0.28, foam_k);
+			spec = mix(0.78, 0.42, foam_k);
 		} else {
+			vec2 f_uv = vec2(v_wp.x * 0.28 + v_wp.z * 0.18, v_wp.y * 0.34);
+			float streak = mvg_fbm(vec2(f_uv.x * 2.4, f_uv.y * 0.55));
+			float fine_s = mvg_fbm(vec2(f_uv.x * 6.5, f_uv.y * 1.8));
+			float brine_mask = smoothstep(0.26, 0.74, streak * 0.68 + fine_s * 0.32);
+			vec3 glacier_dirty = mix(vec3(0.24, 0.34, 0.42), tx_lin, has_tex_a ? 0.55 : 0.0);
+			vec3 blood_crimson = vec3(0.38, 0.042, 0.018);
+			vec3 rust_ochre    = vec3(0.56, 0.145, 0.032);
+			vec3 rust_c = mix(blood_crimson, rust_ochre, smoothstep(0.28, 0.78, fine_s));
+			if (has_tex_b) {
+				rust_c = mix(rust_c, tx2_lin * vec3(1.15, 0.55, 0.35), 0.38);
+			}
 			col = mix(glacier_dirty, rust_c, brine_mask * 0.86) * clamp(v_col.rgb * 1.15, vec3(0.15), vec3(1.25));
 			rough = mix(0.32, 0.20, brine_mask);
 			spec = 0.58;
-		}
-		if (has_norm_a) {
-			vec2 nm = (texture(norm_a, f_uv).rg * 2.0 - 1.0) * 0.55;
-			wn = mvg_safe_n(wn + vec3(nm.x, 0.0, nm.y), wn);
+			if (has_norm_a) {
+				vec2 nm = (texture(norm_a, f_uv).rg * 2.0 - 1.0) * 0.55;
+				wn = mvg_safe_n(wn + vec3(nm.x, 0.0, nm.y), wn);
+			}
 		}
 
 	} else if (surf_mode == 2) {
@@ -192,8 +225,8 @@ void fragment() {
 		//   mineral_mode == 1 : Bloodfalls Ferruginous Crimson-Ochre Brine Plunge Pool & Stream (`godthrone/blood`)
 		//   mineral_mode == 2 : Solfatara Milky-Jade & Sulfur Geothermal Acid Pool (`firebliss`)
 		vec2 fdir = length(flow_dir) > 1e-3 ? normalize(flow_dir) : vec2(0.0, 1.0);
-		vec2 wuv1 = v_wp.xz * 0.22 - fdir * (TIME * 0.28);
-		vec2 wuv2 = v_wp.xz * 0.54 - fdir * (TIME * 0.46) + vec2(3.4, 1.9);
+		vec2 wuv1 = v_wp.xz * 0.24 - fdir * (TIME * 0.34);
+		vec2 wuv2 = v_wp.xz * 0.62 - fdir * (TIME * 0.58) + vec2(3.4, 1.9);
 		float r1 = mvg_fbm(wuv1);
 		float r2 = mvg_fbm(wuv2);
 
@@ -201,9 +234,9 @@ void fragment() {
 		vec3 c_shal;
 		vec3 c_foam;
 		if (mineral_mode == 1) {
-			c_deep = vec3(0.24, 0.028, 0.014);
-			c_shal = vec3(0.52, 0.130, 0.030);
-			c_foam = vec3(0.72, 0.320, 0.120);
+			c_deep = vec3(0.24, 0.014, 0.006);
+			c_shal = vec3(0.56, 0.068, 0.015);
+			c_foam = vec3(0.84, 0.220, 0.065);
 		} else if (mineral_mode == 2) {
 			c_deep = vec3(0.055, 0.260, 0.240);
 			c_shal = vec3(0.340, 0.520, 0.320);
@@ -213,16 +246,34 @@ void fragment() {
 			c_shal = vec3(0.140, 0.520, 0.540);
 			c_foam = vec3(0.680, 0.840, 0.860);
 		}
-		col = mix(c_deep, c_shal, clamp(0.30 + 0.55 * r1 + 0.25 * (1.0 - v_col.r), 0.0, 1.0));
-		float riffle = smoothstep(0.64, 0.88, r1 * 0.55 + r2 * 0.45);
-		col = mix(col, c_foam, riffle * 0.32);
-		col += vec3(0.10, 0.14, 0.16) * fres;
-
-		float rx = mvg_noise(wuv2 + vec2(0.12, 0.0)) - mvg_noise(wuv2 - vec2(0.12, 0.0));
-		float rz = mvg_noise(wuv2 + vec2(0.0, 0.12)) - mvg_noise(wuv2 - vec2(0.0, 0.12));
-		wn = mvg_safe_n(vec3(-rx * 0.45, 1.0, -rz * 0.45), vec3(0.0, 1.0, 0.0));
-		rough = 0.10 + 0.12 * riffle;
-		spec = 0.72;
+		col = mix(c_deep, c_shal, clamp(0.26 + 0.52 * r1 + 0.30 * (1.0 - v_col.r), 0.0, 1.0));
+		float riffle = smoothstep(0.56, 0.86, r1 * 0.52 + r2 * 0.48);
+		if (mineral_mode == 1) {
+			// Concentric plunge-impact wave rings & churning turbid crimson-rust froth across Bloodfalls pool (`0` grid kinks, `0` pale sky-mirror washout!)
+			float boil_prox = pow(clamp(1.0 - v_col.g, 0.0, 1.0), 1.35);
+			float ring_phase = v_uv0.x * 34.0 - TIME * 4.2 + r2 * 3.8;
+			float ring_wave = smoothstep(0.52, 0.95, 0.5 + 0.5 * sin(ring_phase));
+			float foam_amt = clamp(riffle * 0.26 + boil_prox * (0.30 + 0.48 * ring_wave), 0.0, 0.88);
+			col = mix(col, c_foam, foam_amt);
+			col += vec3(0.18, 0.024, 0.008) * fres;
+			mat2 rot_w = mat2(vec2(0.78, 0.62), vec2(-0.62, 0.78));
+			vec2 rw_p = rot_w * (wuv2 * 1.35);
+			float rx_b = mvg_fbm(rw_p + vec2(0.14, 0.0)) - mvg_fbm(rw_p - vec2(0.14, 0.0));
+			float rz_b = mvg_fbm(rw_p + vec2(0.0, 0.14)) - mvg_fbm(rw_p - vec2(0.0, 0.14));
+			float rad_ang = (v_uv0.y - 0.5) * 6.2831853;
+			vec2 rad_dir = vec2(cos(rad_ang), sin(rad_ang)) * (cos(ring_phase) * 0.18 * boil_prox);
+			wn = mvg_safe_n(vec3(-rx_b * 0.55 - rad_dir.x, 1.0, -rz_b * 0.55 - rad_dir.y), vec3(0.0, 1.0, 0.0));
+			rough = mix(0.24, 0.45, foam_amt);
+			spec = 0.26;
+		} else {
+			col = mix(col, c_foam, riffle * 0.32);
+			col += vec3(0.10, 0.14, 0.16) * fres;
+			float rx = mvg_noise(wuv2 + vec2(0.12, 0.0)) - mvg_noise(wuv2 - vec2(0.12, 0.0));
+			float rz = mvg_noise(wuv2 + vec2(0.0, 0.12)) - mvg_noise(wuv2 - vec2(0.0, 0.12));
+			wn = mvg_safe_n(vec3(-rx * 0.45, 1.0, -rz * 0.45), vec3(0.0, 1.0, 0.0));
+			rough = 0.10 + 0.12 * riffle;
+			spec = 0.72;
+		}
 
 	} else {
 		// surf_mode == 3: Vitreous Conchoidal Flow-Banded `obsidian-pancake` Lava-Dome Wall & Spines (`firebliss`)

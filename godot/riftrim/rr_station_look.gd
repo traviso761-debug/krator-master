@@ -89,7 +89,7 @@ func clear_pass() -> void:
 	if _rr_root != null:
 		for ch: Node in _rr_root.get_children():
 			_rr_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_rr_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -464,19 +464,19 @@ func _dress_items(rim: String, station_id: String, world_root: Node3D, lib_dir: 
 		if station_id == "hearths":
 			_prune_instances_inside_pools(mmi)
 		if station_id == "hearths" and nm.contains("htallow"):
+			# Canonical `tallow`: pale non-emissive hearth-wax beads exuded on stalks (`0` glow!)
 			var tmat := StandardMaterial3D.new()
 			tmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			tmat.albedo_color = Color(0.72, 0.56, 0.36, 0.78)
-			var wtx := _tex(lib_dir + "organic.tube.waxy/albedo.jpg", "albedo")
+			tmat.albedo_color = Color(0.88, 0.84, 0.72, 1.0)
+			var wtx := _tex(lib_dir + "wax.candle/albedo.jpg", "albedo")
+			if wtx == null:
+				wtx = _tex(lib_dir + "organic.tube.waxy/albedo.jpg", "albedo")
 			if wtx != null:
 				tmat.albedo_texture = wtx
-			tmat.roughness = 0.28
-			tmat.emission_enabled = true
-			tmat.emission = Color(0.86, 0.42, 0.14)
-			tmat.emission_energy_multiplier = 0.22
+			tmat.roughness = 0.42
+			tmat.metallic_specular = 0.22
+			tmat.emission_enabled = false
 			mmi.material_override = tmat
-			_ember_mats.append(tmat)
 			stats["items_dressed"] = int(stats["items_dressed"]) + 1
 			continue
 		if nm.contains("riftrim/lens") and _flora_mats.has("translucent_glass_cane"):
@@ -495,7 +495,9 @@ func _dress_items(rim: String, station_id: String, world_root: Node3D, lib_dir: 
 			slot = "algal_bed"
 		elif nm.contains("sponge"):
 			slot = "sphagnum"
-		elif nm.contains("cushion") or nm.contains("hcoal"):
+		elif nm.contains("hcoal"):
+			slot = "sphagnum"
+		elif nm.contains("cushion"):
 			slot = "black_quartz"
 		elif nm.contains("hstalk") or nm.contains("hfoot") or nm.contains("hdead") or nm.contains("bract"):
 			slot = "geyserite"
@@ -801,21 +803,16 @@ func _build_and_dress_water(rim: String, station_id: String, world_root: Node3D,
 			stats["water_surfaces_built"] = int(stats["water_surfaces_built"]) + 1
 			water_sites.append(Vector3(pv.x, py, pv.y))
 			_append_tarn_dam_collar(B_sinter, sampler, pv.x, pv.y, py, pr, pr * 0.88, pc["rim_c"] as Color, (pc["rim_c"] as Color) * 0.62)
-			# Sculpted 3D dark basaltic-peat Ember-Mat cushions + dusk-glowing thermal fissure cracks (`r = pr+2 .. pr+18 m`)
+			# Sculpted 3D matte-black fleshy Ember-Mat radiator aprons (`60-95 degC`, strictly non-emissive & non-iridescent per `biomes/hearths/PLAN.md`!)
 			for ei in 16:
 				var ea := float(ei) / 16.0 * TAU + 0.18
-				var er := pr + 3.2 + float(ei % 4) * 3.4
+				var er := pr + 2.8 + float(ei % 4) * 2.6
 				var ex_e := pv.x + cos(ea) * er
 				var ez_e := pv.y + sin(ea) * er * 0.92
 				var ey_e := float(sampler.call("terrain_h", ex_e, ez_e))
 				var ew := 1.8 + float(ei % 3) * 0.75
-				RfGeo._add_ellipsoid(B_peat, Vector3(ex_e, ey_e + 0.05, ez_e), Vector3(ew, 0.22, ew * 0.74),
-					Color(0.18, 0.13, 0.12), Color(0.08, 0.06, 0.06), 9, 5, 1.0, 0.0, 6, 0.12)
-				RfGeo._add_tube(B_crack,
-					[Vector3(ex_e - cos(ea + 1.2) * ew * 0.55, ey_e + 0.16, ez_e - sin(ea + 1.2) * ew * 0.55),
-					 Vector3(ex_e + cos(ea + 1.2) * ew * 0.55, ey_e + 0.16, ez_e + sin(ea + 1.2) * ew * 0.55)],
-					[0.10, 0.06], [Color(0.96, 0.36, 0.08), Color(1.0, 0.56, 0.16)], 5, 1.0, 0.35, 1.0, 1.0, 0.0)
-			_spawn_beacon_light(Vector3(pv.x, py + 2.6, pv.y), Color(0.98, 0.46, 0.18), 2.1, pr * 2.8, "HearthEmberGlow_%d" % int(pc["min"]))
+				RfGeo._add_ellipsoid(B_peat, Vector3(ex_e, ey_e + 0.04, ez_e), Vector3(ew, 0.14, ew * 0.78),
+					Color(0.06, 0.06, 0.065), Color(0.035, 0.035, 0.04), 9, 5, 1.0, 0.0, 6, 0.10)
 			_spawn_particles(Vector3(pv.x, py + 2.2, pv.y), Vector3(pr * 0.65, 1.5, pr * 0.65),
 				85, 7.5, 1.1, 4.5, 10.5, Color(0.88, 0.94, 0.98, 0.26), 0.0, _puff_tex, "HearthPoolSteam")
 		var ms := RfGeo._commit_mesh(B_sinter, false)
@@ -1068,7 +1065,7 @@ func _sync_rim_env(env: Environment, rim: String, station_id: String, night_k: f
 	var day_k := clampf(1.0 - night_k, 0.0, 1.0)
 	var allow_vol := (RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless")
 	env.fog_enabled = true
-	env.ambient_light_sky_contribution = 0.96
+	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_k)
 	for fm: FogMaterial in _fog_mats:
 		if fm != null and is_instance_valid(fm):
 			var bd := float(fm.get_meta("base_d", 0.0025))
@@ -1083,7 +1080,7 @@ func _sync_rim_env(env: Environment, rim: String, station_id: String, night_k: f
 		env.fog_sun_scatter = lerpf(0.14, 0.0, night_k)
 		env.fog_density = lerpf(0.00042 if station_id == "lakes" else 0.00034, 0.00012, night_k)
 		env.fog_aerial_perspective = lerpf(0.10, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.03, 0.44, night_k)
+		env.ambient_light_energy = lerpf(1.03, 0.96, night_k)
 		if allow_vol:
 			env.volumetric_fog_enabled = true
 			env.volumetric_fog_density = lerpf(0.0014, 0.0002, night_k)
@@ -1101,7 +1098,7 @@ func _sync_rim_env(env: Environment, rim: String, station_id: String, night_k: f
 		env.fog_sun_scatter = lerpf(0.08, 0.0, night_k)
 		env.fog_density = lerpf(0.00010 if station_id == "barrens" else 0.00007, 0.00004, night_k)
 		env.fog_aerial_perspective = lerpf(0.06, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.02, 0.48, night_k)
+		env.ambient_light_energy = lerpf(1.02, 0.96, night_k)
 		env.volumetric_fog_enabled = false
 	else:
 		# WEST VEILED RIM: warm copper-silver & moss-celadon orographic cloud-belt mist (`1.32–1.54 atm`), crisp foregrounds & dark night sky match!
@@ -1112,7 +1109,7 @@ func _sync_rim_env(env: Environment, rim: String, station_id: String, night_k: f
 		env.fog_sun_scatter = lerpf(0.16, 0.0, night_k)
 		env.fog_density = lerpf(0.00085 if station_id == "escarpment" else 0.00100, 0.00018, night_k)
 		env.fog_aerial_perspective = lerpf(0.14, 0.0, night_k)
-		env.ambient_light_energy = lerpf(1.04, 0.44, night_k)
+		env.ambient_light_energy = lerpf(1.04, 0.96, night_k)
 		if allow_vol:
 			env.volumetric_fog_enabled = true
 			env.volumetric_fog_density = lerpf(0.0028 if station_id == "escarpment" else 0.0032, 0.00025, night_k)

@@ -21,6 +21,7 @@ const OhFlora := preload("res://oidong_highrift/oh_flora.gd")
 const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const OvCataract := preload("res://oidong/ov_cataract.gd")
 const OvShrine := preload("res://oidong/ov_shrine.gd")
+const SwMountainRelief := preload("res://catch_twins_bowl/sw_mountain_relief.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
@@ -29,6 +30,7 @@ var _assets_ready := false
 var _flora_protos := {}
 var _flora_mats := {}
 var _pbr_mats := {}
+var _mtn_shader: Shader = null
 var _fauna: RefCounted = null
 var _oh_root: Node3D = null
 var _active_biome := ""
@@ -53,7 +55,7 @@ func clear_pass() -> void:
 	if _oh_root != null:
 		for ch: Node in _oh_root.get_children():
 			_oh_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_oh_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -141,6 +143,32 @@ func _ensure_shared_assets() -> void:
 		hot_sapphire.clearcoat_enabled = true
 		hot_sapphire.clearcoat_roughness = 0.04
 		_pbr_mats["hot_sapphire_water"] = hot_sapphire
+
+		# Eroded 2D-heightfield Cordilleran mountain materials (couloir/bench snow, clastic scree fans & mossy/larch foothill aprons!)
+		_mtn_shader = SwMountainRelief.create_cordilleran_shader()
+		var snow_dir := lib_dir + ("ground.snow011" if DirAccess.dir_exists_absolute(lib_dir + "ground.snow011") else "ice.glacier")
+		var scree_dir := lib_dir + "rock.megabreccia"
+		var gran_dir := lib_dir + "rock.granite.tor"
+		_pbr_mats["oidong_alpine"] = SwMountainRelief.make_eroded_cordilleran_mat(
+			_mtn_shader, gran_dir, snow_dir, scree_dir, tf,
+			Color(0.68, 0.67, 0.65), Color(0.30, 0.32, 0.35), Color(0.74, 0.72, 0.68), Color(0.18, 0.28, 0.16),
+			0.46, 0.82, 1.05, 0.044, false
+		)
+		_pbr_mats["highrift_alpine"] = SwMountainRelief.make_eroded_cordilleran_mat(
+			_mtn_shader, lib_dir + "rock.basalt.titanium", snow_dir, scree_dir, tf,
+			Color(0.48, 0.50, 0.55), Color(0.20, 0.22, 0.27), Color(0.62, 0.60, 0.57), Color(0.28, 0.30, 0.20),
+			0.42, 0.80, 1.08, 0.046, false
+		)
+		_pbr_mats["highrift_fault_mirror"] = SwMountainRelief.make_eroded_cordilleran_mat(
+			_mtn_shader, gran_dir, snow_dir, scree_dir, tf,
+			Color(0.50, 0.49, 0.51), Color(0.22, 0.22, 0.26), Color(0.60, 0.54, 0.49), Color(0.30, 0.30, 0.20),
+			0.40, 0.78, 0.96, 0.046, true
+		)
+		_pbr_mats["coulee_andesite_mtn"] = SwMountainRelief.make_eroded_cordilleran_mat(
+			_mtn_shader, lib_dir + "ground.lava.aa", snow_dir, scree_dir, tf,
+			Color(0.38, 0.37, 0.38), Color(0.18, 0.18, 0.20), Color(0.52, 0.50, 0.48), Color(0.28, 0.29, 0.21),
+			0.35, 0.88, 0.22, 0.058, false
+		)
 
 	if _fauna == null:
 		_fauna = OhSereneFauna.new()
@@ -344,8 +372,18 @@ func _dress_exported_world(biome_id: String, station_id: String, world_root: Nod
 			if biome_id == "oidong" and station_id in ["valley", "lotus-mirror"] and not tag.contains("stone") and not tag.contains("cushion"):
 				_prune_sightline_corridor(mmi, cam_2d, clear_end, 13.5)
 
-			if tag.contains("hrcane") or tag.contains("hrnode") or tag.contains("hrbead"):
+			if tag.contains("hrnode") or tag.contains("hrbead"):
 				mmi.material_override = _pbr_mats["sinter_opaline"]
+				stats["items_dressed"] = int(stats["items_dressed"]) + 1
+			elif tag.contains("hrcane"):
+				# Keep alpha-cutout FOLIAGE ShaderMaterial on `hrcane` plume/cane cards so they never turn into opaque white rectangles!
+				if mmi.material_override is ShaderMaterial and (mmi.material_override as ShaderMaterial).shader == KratorBiome.FOLIAGE:
+					var csm := (mmi.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+					csm.set_shader_parameter("srgb_vcol", false)
+					csm.set_shader_parameter("dream_k", 0.34)
+					mmi.material_override = csm
+				else:
+					mmi.material_override = _pbr_mats["sinter_opaline"]
 				stats["items_dressed"] = int(stats["items_dressed"]) + 1
 			elif tag.contains("hraufeis"):
 				# Exported `hraufeis` consists of tiny geometric prisms scattered across entire meadows;
@@ -401,113 +439,19 @@ func _dress_exported_world(biome_id: String, station_id: String, world_root: Nod
 
 
 # ==============================================================================
-# 3. DEEP-ROOTED 3D GEOLOGICAL & HYDROTHERMAL LANDMARK BUILDERS
+# 3. DEEP-ROOTED 2D HEIGHTFIELD ERODED CORDILLERAN RANGES, MASSIFS & LANDMARKS
 # ==============================================================================
 
-## Builds a deeply rooted (-1.25 * ry below ground -> zero floating rock even on 45 deg cliffs!) craggy multi-spired 3D rock outcrop / tor / fault-mirror block.
 static func _build_crag_massif(
 	rx: float,
 	ry: float,
 	rz: float,
 	seed_i: int,
-	shear_x: float = 0.0,
-	faceted_mirror: bool = false
+	_shear_x: float = 0.0,
+	faceted_mirror: bool = false,
+	has_snow: bool = false
 ) -> ArrayMesh:
-	var B: Dictionary = RfGeo._new_buf()
-	var rings := 16
-	var segs := 28
-	var V: PackedVector3Array = B["v"]
-	var N: PackedVector3Array = B["n"]
-	var UV0: PackedVector2Array = B["uv"]
-	var C: PackedColorArray = B["c"]
-	var base := V.size()
-	var sf := float(seed_i)
-
-	for ri: int in range(rings + 1):
-		var v := float(ri) / float(rings)
-		# v=0 roots deeply at -1.25*ry; v=0.38 crosses ground y=0; v=1.0 reaches jagged summit spires
-		var y_norm := lerpf(-1.25, 0.0, v / 0.38) if v < 0.38 else lerpf(0.0, 1.0, (v - 0.38) / 0.62)
-		var u_up := clampf(y_norm, 0.0, 1.0)
-		# Smooth C1 monotonic taper from wide talus apron up to sharp rocky summit crest (zero v<0.25 kink!)
-		var env := 1.0 + 0.32 * pow(clampf(-y_norm / 1.25, 0.0, 1.0), 1.4) if y_norm < 0.0 else pow(clampf(1.0 - u_up * 0.86, 0.05, 1.0), 0.72)
-		# Subtle horizontal structural strata benches
-		var strata_step := 1.0 + 0.055 * sin(u_up * 17.0 + sf * 1.1) * (1.0 - u_up * 0.5)
-
-		for si: int in range(segs + 1):
-			var u := float(si) / float(segs)
-			var ang := u * TAU
-			var ca := cos(ang)
-			var sa := sin(ang)
-			# Ridged-multifractal vertical jointing & buttress spurs (sharp rocky arêtes instead of smooth domes!)
-			var r1 := 1.0 - absf(sin(ang * 2.0 + sf * 0.63 + u_up * 0.55))
-			var r2 := 1.0 - absf(cos(ang * 3.0 - sf * 0.91 - u_up * 0.85))
-			var r3 := 1.0 - absf(sin(ang * 6.0 + sf * 1.37 + u_up * 1.4))
-			var rib := (0.64 + 0.34 * r1 + 0.22 * r2 + 0.10 * r3) * strata_step
-
-			if faceted_mirror and sa > 0.12:
-				# Crisp planar 76 deg slickenside fault-mirror face on the +Z sun-catching front with vertical fault grooves!
-				var groove := 1.0 + 0.03 * sin(ca * 22.0 + sf)
-				rib = (0.62 / maxf(0.46, sa)) * groove
-
-			# Multi-spired irregular craggy crown height modulation
-			var spire_h := 1.0 + (0.20 * sin(ang * 2.0 + sf * 0.8) + 0.14 * cos(ang * 3.0 - sf * 1.2) + 0.07 * sin(ang * 5.0 + sf)) * smoothstep(0.25, 0.92, u_up)
-			var px := ca * rx * env * rib + shear_x * u_up * ry
-			var pz := sa * rz * env * rib
-			var py := (y_norm * spire_h if y_norm > 0.0 else y_norm) * ry
-
-			V.append(Vector3(px, py, pz))
-			N.append(Vector3.UP)
-			UV0.append(Vector2(u * 4.0, v * 3.5))
-			C.append(Color.WHITE)
-
-	var stride := segs + 1
-	var idx_arr: PackedInt32Array = B["idx"]
-	for ri2: int in range(rings):
-		for si2: int in range(segs):
-			var a := base + ri2 * stride + si2
-			var b := a + 1
-			var c := a + stride
-			var d := c + 1
-			# Godot clockwise front-face winding when viewed from outside (+R looking inward): a -> b -> c and b -> d -> c
-			idx_arr.append(a); idx_arr.append(b); idx_arr.append(c)
-			idx_arr.append(b); idx_arr.append(d); idx_arr.append(c)
-	B["idx"] = idx_arr
-
-	var smooth_n := PackedVector3Array()
-	smooth_n.resize(V.size())
-	for ni: int in range(V.size()):
-		smooth_n[ni] = Vector3.ZERO
-	var tri_cnt := idx_arr.size() / 3
-	for ti: int in range(tri_cnt):
-		var ia := idx_arr[ti * 3]
-		var ib := idx_arr[ti * 3 + 1]
-		var ic := idx_arr[ti * 3 + 2]
-		# Outward face normal for Godot CW triangle [ia, ib, ic] is (V[ic] - V[ia]).cross(V[ib] - V[ia])
-		var fn := (V[ic] - V[ia]).cross(V[ib] - V[ia])
-		smooth_n[ia] += fn
-		smooth_n[ib] += fn
-		smooth_n[ic] += fn
-	for ni2: int in range(V.size()):
-		var vn := smooth_n[ni2]
-		smooth_n[ni2] = vn.normalized() if vn.length_squared() > 1e-10 else Vector3.UP
-	# Stitch seam normals at si=0 and si=segs so UV wrap never creates a vertical seam line
-	for ri3: int in range(rings + 1):
-		var i0 := base + ri3 * stride
-		var i1 := i0 + segs
-		var avg := (smooth_n[i0] + smooth_n[i1]).normalized()
-		smooth_n[i0] = avg
-		smooth_n[i1] = avg
-
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = V
-	arr[Mesh.ARRAY_NORMAL] = smooth_n
-	arr[Mesh.ARRAY_TEX_UV] = UV0
-	arr[Mesh.ARRAY_COLOR] = C
-	arr[Mesh.ARRAY_INDEX] = B["idx"]
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return mesh
+	return SwMountainRelief._build_mountain_massif(rx, ry, rz, seed_i, true, faceted_mirror, has_snow)
 
 
 func _place_crag(
@@ -521,14 +465,46 @@ func _place_crag(
 	mat_key: String,
 	seed_i: int,
 	yaw: float = 0.0,
-	faceted_mirror: bool = false
+	faceted_mirror: bool = false,
+	has_snow: bool = false
 ) -> MeshInstance3D:
-	var gy := OhSereneFauna.min_corner_y(sampler, wx, wz, minf(28.0, maxf(rx, rz) * 0.55))
+	var gy := OhSereneFauna.min_corner_y(sampler, wx, wz, minf(52.0, maxf(rx, rz) * 0.65))
 	var mi := MeshInstance3D.new()
 	mi.name = "CragMassif_%d" % seed_i
-	mi.mesh = _build_crag_massif(rx, ry, rz, seed_i, 0.12, faceted_mirror)
+	mi.mesh = _build_crag_massif(rx, ry, rz, seed_i, 0.0, faceted_mirror, has_snow)
 	mi.material_override = _pbr_mats[mat_key]
-	mi.position = Vector3(wx, gy, wz)
+	mi.position = Vector3(wx, gy - 1.0, wz)
+	mi.rotation.y = yaw
+	parent.add_child(mi)
+	return mi
+
+
+func _place_oh_range(
+	parent: Node3D,
+	sampler: RefCounted,
+	toe_wx: float,
+	toe_wz: float,
+	span_x: float,
+	depth_z: float,
+	height_y: float,
+	mat_key: String,
+	seed_i: int,
+	yaw: float = 0.0,
+	n_peaks: float = 3.4,
+	bow_forward_m: float = 0.0,
+	notch_u: float = -1.0,
+	notch_width_u: float = 0.11,
+	notch_cut_frac: float = 0.14,
+	has_snow: bool = true
+) -> MeshInstance3D:
+	var gy := SwMountainRelief.min_range_footprint_y(sampler, toe_wx, toe_wz, span_x, depth_z, yaw)
+	var mi := MeshInstance3D.new()
+	mi.name = "ErodedAlpineRange_%d" % seed_i
+	mi.mesh = SwMountainRelief.build_eroded_range_mesh(
+		span_x, depth_z, height_y, seed_i, n_peaks, bow_forward_m, notch_u, notch_width_u, notch_cut_frac, has_snow
+	)
+	mi.material_override = _pbr_mats[mat_key]
+	mi.position = Vector3(toe_wx, gy - 1.5, toe_wz)
 	mi.rotation.y = yaw
 	parent.add_child(mi)
 	return mi
@@ -613,10 +589,10 @@ func _build_sinter_spring_disc(
 func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
 	match station_id:
 		"lotus-mirror":
-			# Reinforce Longsong's Rock east/north cliff face with 3D Tibetan granite & white-marble buttresses
-			_place_crag(_oh_root, sampler, 520.0, -72.0, 42.0, 44.0, 36.0, "granite_tor", 101, 0.35)
-			_place_crag(_oh_root, sampler, 565.0, -108.0, 48.0, 54.0, 38.0, "granite_tor", 102, -0.25)
-			_place_crag(_oh_root, sampler, 485.0, -48.0, 26.0, 28.0, 22.0, "marble_white", 103, 0.65)
+			# Reinforce Longsong's Rock east/north cliff with eroded Tibetan granite buttresses + distant Yading-style snow-couloir Cordillera across Lotus Pool!
+			_place_crag(_oh_root, sampler, 520.0, -95.0, 56.0, 42.0, 46.0, "oidong_alpine", 101, 0.35, false, true)
+			_place_crag(_oh_root, sampler, 575.0, -125.0, 64.0, 52.0, 50.0, "oidong_alpine", 102, -0.25, false, true)
+			_place_oh_range(_oh_root, sampler, 95.0, 22.0, 960.0, 340.0, 235.0, "oidong_alpine", 104, PI * 0.52, 3.8, 72.0, -1.0, 0.1, 0.4, true)
 			stats["landmarks_built"] = int(stats["landmarks_built"]) + 3
 
 			# Dry eastern blossom-and-bamboo shore (`h = 1915.2..1916.8 > wl 1914.12`): Whitewashed/saffron Chorten + animated prayer flags + Longsong steles!
@@ -640,12 +616,10 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			stats["fauna_total"] = n_lm
 
 		"valley":
-			# 300 m Eastern Headwall Cataract plunging into the Plunge Pool (`(1922, 145)`) + deeply rooted granite gorge crags!
-			var lip_y := float(sampler.call("terrain_h", 2042.0, 148.0)) + 2.0
+			# 300 m Eastern Headwall Cataract recessed inside and draped directly down the bowed Glaciated Tibetan-Granite Gorge Amphitheatre!
 			var foot_y := maxf(1928.06, maxf(float(sampler.call("water_h", 1924.0, 145.0)), float(sampler.call("terrain_h", 1924.0, 145.0))))
-			_add_waterfall_curtain(_oh_root, "OidongEasternHeadwallCataract", Vector3(2038.0, lip_y, 148.0), Vector3(1934.0, foot_y, 145.0), 22.0, 34.0, 34.0)
-			_place_crag(_oh_root, sampler, 1992.0, 96.0, 36.0, 56.0, 30.0, "granite_tor", 111, 0.4)
-			_place_crag(_oh_root, sampler, 1990.0, 194.0, 38.0, 60.0, 32.0, "granite_tor", 112, -0.35)
+			var v_rng := _place_oh_range(_oh_root, sampler, 1995.0, 146.0, 580.0, 270.0, 185.0, "oidong_alpine", 111, -PI * 0.5, 3.4, 58.0, 0.50, 0.10, 0.45, true)
+			SwMountainRelief.attach_gorge_waterfall_to_range(_oh_root, v_rng, 0.50, foot_y, 16.0, 28.0, 32.0, "OidongEasternHeadwallCataract")
 			stats["landmarks_built"] = int(stats["landmarks_built"]) + 3
 
 			if _fauna.call("place_chorten_shrine", _oh_root, sampler, 1876.0, 108.0, 4, 9.0, 0.84, -0.45) != null:
@@ -662,10 +636,10 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			stats["fauna_total"] = 4
 
 		"passes":
-			# +5,050 m Tibetan Granite & White-Marble Pilgrim Saddle: frost-riven tors, Mani walls, twin Chortens & Golden Takin
-			_place_crag(_oh_root, sampler, -38.0, 112.0, 32.0, 36.0, 26.0, "granite_tor", 121, 0.45)
-			_place_crag(_oh_root, sampler, -18.0, 236.0, 36.0, 42.0, 28.0, "granite_tor", 122, -0.55)
-			_place_crag(_oh_root, sampler, -58.0, 148.0, 16.0, 18.0, 14.0, "marble_white", 123, 0.85)
+			# +5,050 m Tibetan Granite & White-Marble Pilgrim Saddle framed by Eroded Glaciated Snow-Couloir Massifs, Mani walls, twin Chortens & Golden Takin!
+			_place_oh_range(_oh_root, sampler, 55.0, 145.0, 660.0, 280.0, 178.0, "oidong_alpine", 121, -1.92, 3.6, 52.0, -1.0, 0.1, 0.4, true)
+			_place_crag(_oh_root, sampler, -38.0, 102.0, 44.0, 26.0, 34.0, "oidong_alpine", 122, 0.45, false, true)
+			_place_crag(_oh_root, sampler, -48.0, 146.0, 18.0, 11.0, 14.0, "marble_white", 123, 0.85, false, false)
 			stats["landmarks_built"] = int(stats["landmarks_built"]) + 3
 
 			var sh1 := _fauna.call("place_chorten_shrine", _oh_root, sampler, -94.0, 182.0, 4, 9.5, 0.92, 0.35) as Node3D
@@ -690,10 +664,10 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			stats["fauna_total"] = n_p
 
 		"hearths":
-			# +4,330 m Cold Hearths 96 degC Boiling Sapphire Spring, Scalloped Geyserite Rimstone Disc & Prayer Wheel Oasis
+			# +4,330 m Cold Hearths 96 degC Boiling Sapphire Spring, Scalloped Geyserite Rimstone Disc & Glaciated Tibetan-Granite Cirque Backdrop!
 			_build_sinter_spring_disc(_oh_root, sampler, -92.0, 246.0, 17.5, 3, stats)
-			_place_crag(_oh_root, sampler, -38.0, 196.0, 28.0, 26.0, 24.0, "granite_tor", 131, 0.5)
-			_place_crag(_oh_root, sampler, -44.0, 294.0, 26.0, 24.0, 22.0, "granite_tor", 132, -0.4)
+			_place_oh_range(_oh_root, sampler, 45.0, 165.0, 640.0, 270.0, 186.0, "oidong_alpine", 131, -2.05, 3.4, 54.0, -1.0, 0.1, 0.4, true)
+			_place_crag(_oh_root, sampler, -36.0, 302.0, 38.0, 22.0, 30.0, "oidong_alpine", 132, -0.4, false, true)
 			stats["landmarks_built"] = int(stats["landmarks_built"]) + 2
 
 			if _fauna.call("place_chorten_shrine", _oh_root, sampler, -120.0, 252.0, 4, 8.5, 0.82, 0.45) != null:
@@ -717,12 +691,13 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
 	match station_id:
 		"valley":
-			# The Caldron & 4-Tier 3D Opaline Sinter Cataract (`ground.sinter.opaline` + crisp streaming waterfall curtains + steaming rimstone)
+			# The Caldron & 4-Tier 3D Opaline Sinter Cataract emerging from an Eroded Glaciated High-Rift Gorge Headwall!
+			_place_oh_range(_oh_root, sampler, 185.0, -240.0, 720.0, 290.0, 196.0, "highrift_alpine", 200, 0.44, 3.8, 62.0, 0.46, 0.11, 0.42, true)
 			var tiers := [
-				[Vector2(288.0, -196.0), 40.0, 34.0],
-				[Vector2(254.0, -152.0), 44.0, 28.0],
-				[Vector2(222.0, -108.0), 48.0, 22.0],
-				[Vector2(192.0, -68.0), 52.0, 16.0],
+				[Vector2(288.0, -196.0), 42.0, 24.0],
+				[Vector2(254.0, -152.0), 46.0, 20.0],
+				[Vector2(222.0, -108.0), 50.0, 16.0],
+				[Vector2(192.0, -68.0), 54.0, 12.0],
 			]
 			var prev_lip := Vector3.ZERO
 			for ti: int in range(tiers.size()):
@@ -730,7 +705,7 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 				var p2: Vector2 = tspec[0]
 				var rw := float(tspec[1])
 				var rh := float(tspec[2])
-				_place_crag(_oh_root, sampler, p2.x, p2.y, rw, rh, 22.0, "sinter_opaline", 201 + ti, -0.68)
+				_place_crag(_oh_root, sampler, p2.x, p2.y, rw, rh, 26.0, "sinter_opaline", 201 + ti, -0.68, false, false)
 				var ty := maxf(2581.0, float(sampler.call("terrain_h", p2.x, p2.y))) + rh * 0.68
 				var cur_pt := Vector3(p2.x, ty, p2.y)
 				if ti > 0:
@@ -740,7 +715,7 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			_add_waterfall_curtain(_oh_root, "OpalineCataractPlunge", prev_lip, Vector3(168.0, pool_wl, -38.0), 24.0, 34.0, 36.0)
 			_fauna.call("add_steam_wisp_column", _oh_root, 264.0, pool_wl + 0.3, 64.0, 7.5, 2.8)
 			_fauna.call("add_steam_wisp_column", _oh_root, 298.0, pool_wl + 0.5, 112.0, 6.2, 2.2)
-			stats["landmarks_built"] = int(stats["landmarks_built"]) + 5
+			stats["landmarks_built"] = int(stats["landmarks_built"]) + 6
 
 			# Dry eastern sinter shore (`x = 326..344, z = 132..162`, `terrain_h = 2581.0..2583.0 > wl 2580.0`): Chorten + cranes + musk-deer!
 			if _fauna.call("place_chorten_shrine", _oh_root, sampler, 330.0, 140.0, 4, 8.5, 0.80, -0.65) != null:
@@ -753,16 +728,14 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			stats["fauna_total"] = 4
 
 		"mirror":
-			# Towering Specular Steel-Black Hematitic Fault-Mirror Escarpment (`rock.hematite.mirror`) + Redbed Buttresses & Copper-Turquoise Seams
-			for mi_i: int in range(6):
-				var mx := -360.0 + float(mi_i) * 82.0
-				var mz := -72.0 + sin(float(mi_i) * 0.9) * 14.0
-				_place_crag(_oh_root, sampler, mx, mz, 56.0, 82.0 + float(mi_i % 3) * 14.0, 34.0, "hematite_mirror", 220 + mi_i, 0.05 * float(mi_i - 2), true)
-				_place_crag(_oh_root, sampler, mx + 36.0, mz - 18.0, 38.0, 68.0 + float(mi_i % 2) * 16.0, 30.0, "redbed_arkose", 235 + mi_i, -0.25)
-				if mi_i % 2 == 1:
-					_place_crag(_oh_root, sampler, mx - 18.0, mz + 24.0, 22.0, 18.0, 14.0, "turquoise_vein", 230 + mi_i, 0.25)
+			# Continuous 2-Tier Naturally-Eroded High-Rift Fault-Mirror Cordillera:
+			#   Tier 1 (Mid): Continuous 1,160 m normal-fault escarpment with lower triangular slickenside steel-hematite fault-mirror facets,
+			#                 incised V-shaped cross-fault drainage gullies & weathered russet-grey scree fans (`0` shark-tooth cones, `0` red spikes!).
+			#   Tier 2 (Far): Soaring 1,720 m Himalayan-scale glaciated snow-couloir High-Rift cordillera crowning the full northern skyline!
+			_place_oh_range(_oh_root, sampler, -152.0, -48.0, 1160.0, 290.0, 156.0, "highrift_fault_mirror", 221, -0.20, 4.4, 52.0, -1.0, 0.1, 0.14, true)
+			_place_oh_range(_oh_root, sampler, -88.0, -395.0, 1720.0, 460.0, 315.0, "highrift_alpine", 224, -0.22, 5.2, 92.0, -1.0, 0.1, 0.14, true)
 			_build_sinter_spring_disc(_oh_root, sampler, -206.0, 232.0, 10.5, 2, stats)
-			stats["landmarks_built"] = int(stats["landmarks_built"]) + 15
+			stats["landmarks_built"] = int(stats["landmarks_built"]) + 4
 
 			if _fauna.call("place_trailside_piece", _oh_root, sampler, "VeinCamp_CoppersaltTrough", -222.0, 246.0, 0.45, 1.0) != null:
 				stats["shrines_placed"] = int(stats["shrines_placed"]) + 1
@@ -777,10 +750,10 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			stats["fauna_total"] = 5
 
 		"wedge":
-			# +4,200 m Dorsal Wedge Median Horst: Frost-riven tors, periglacial stone polygons, aufeis tarn collar & Golden Takin
-			_place_crag(_oh_root, sampler, 266.0, 456.0, 42.0, 52.0, 32.0, "granite_tor", 241, -0.45)
-			_place_crag(_oh_root, sampler, 232.0, 482.0, 32.0, 38.0, 26.0, "tibasalt", 242, 0.35)
-			_place_crag(_oh_root, sampler, 148.0, 468.0, 24.0, 28.0, 20.0, "granite_tor", 243, 0.75)
+			# +4,200 m Dorsal Wedge Median Horst: Continuous Glaciated Horst Cordillera, weathered granite tors, stone polygons & Golden Takin!
+			_place_oh_range(_oh_root, sampler, 275.0, 505.0, 680.0, 280.0, 182.0, "highrift_alpine", 240, -2.42, 3.6, 56.0, -1.0, 0.1, 0.4, true)
+			_place_crag(_oh_root, sampler, 248.0, 462.0, 42.0, 22.0, 34.0, "oidong_alpine", 241, -0.45, false, true)
+			_place_crag(_oh_root, sampler, 152.0, 474.0, 32.0, 16.0, 26.0, "oidong_alpine", 243, 0.75, false, false)
 			_build_periglacial_polygons(158.0, 396.0, 16, 36.0, sampler)
 			_build_aufeis_shelves(198.0, 424.0, 7, 26.0, sampler)
 			stats["landmarks_built"] = int(stats["landmarks_built"]) + 5
@@ -798,14 +771,12 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			stats["fauna_total"] = n_w
 
 		"coulee":
-			# Fire-and-Ice Blocky Andesite Coulee Front (`ground.lava.aa`) + Laminated Blue Aufeis Sheets + Hydrothermal Geyser Cone
-			for ci: int in range(6):
-				var lx := -395.0 + float(ci) * 38.0
-				var lz := 142.0 + sin(float(ci) * 1.3) * 16.0
-				_place_crag(_oh_root, sampler, lx, lz, 34.0, 28.0 + float(ci % 3) * 10.0, 28.0, "aa_andesite", 250 + ci, 0.35 * float(ci))
+			# Fire-and-Ice Blocky Andesite Coulee Bench + Soaring Glaciated Snow-Couloir High-Rift Cordillera behind it + Aufeis & Geyser Cone!
+			_place_oh_range(_oh_root, sampler, -285.0, 138.0, 340.0, 145.0, 42.0, "coulee_andesite_mtn", 250, -0.68, 4.6, 22.0, -1.0, 0.1, 0.4, false)
+			_place_oh_range(_oh_root, sampler, -185.0, 18.0, 820.0, 320.0, 215.0, "highrift_alpine", 254, -0.70, 3.8, 64.0, -1.0, 0.1, 0.4, true)
 			_build_aufeis_shelves(-332.0, 234.0, 11, 44.0, sampler)
 			_build_sinter_spring_disc(_oh_root, sampler, -288.0, 196.0, 8.5, 3, stats)
-			stats["landmarks_built"] = int(stats["landmarks_built"]) + 7
+			stats["landmarks_built"] = int(stats["landmarks_built"]) + 5
 
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -358.0, 248.0, 1.15, 5.0, 1.04)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -348.0, 244.0, 1.45, 5.0, 0.96)
@@ -821,57 +792,129 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 
 
 func _build_periglacial_polygons(cx: float, cz: float, count: int, rad_m: float, sampler: RefCounted) -> void:
-	var rng := KRand.Stream.new(0x57454447)
-	var grp := Node3D.new()
-	grp.name = "PeriglacialSortedPolygons"
-	_oh_root.add_child(grp)
-	for i: int in range(count):
-		var r := 4.0 + rng.next() * rad_m
-		var a := rng.next() * TAU
-		var px := cx + cos(a) * r
-		var pz := cz + sin(a) * r
-		if float(sampler.call("water_h", px, pz)) > float(sampler.call("terrain_h", px, pz)) - 0.1:
-			continue
-		var py := float(sampler.call("terrain_h", px, pz))
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		var pr := 1.8 + rng.next() * 2.2
-		tm.outer_radius = pr
-		tm.inner_radius = pr - 0.28
-		tm.rings = 6
-		tm.ring_segments = 6
-		ring.mesh = tm
-		ring.material_override = _pbr_mats["granite_tor" if (i % 2 == 0) else "tibasalt"]
-		ring.position = Vector3(px, py + 0.05, pz)
-		ring.rotation.y = rng.next() * TAU
-		ring.scale = Vector3(1.0, 0.45, 1.0)
-		grp.add_child(ring)
+	## Terrain-conformed sorted-stone frost-wedge polygons (`0` primitive TorusMesh rings, `0` floating edges on slopes!).
+	for mat_idx: int in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var has_tris := false
+		var rng := KRand.Stream.new(0x57454447)
+		for i: int in range(count):
+			var r := 4.0 + rng.next() * rad_m
+			var a := rng.next() * TAU
+			var pr := 1.8 + rng.next() * 2.2
+			var yaw0 := rng.next() * TAU
+			if (i % 2) != mat_idx:
+				continue
+			var px := cx + cos(a) * r
+			var pz := cz + sin(a) * r
+			if float(sampler.call("water_h", px, pz)) > float(sampler.call("terrain_h", px, pz)) - 0.1:
+				continue
+			var rw := 0.30
+			for si: int in 6:
+				var a0 := yaw0 + float(si) * TAU / 6.0
+				var a1 := yaw0 + float(si + 1) * TAU / 6.0
+				var po0 := Vector2(px + cos(a0) * pr, pz + sin(a0) * pr)
+				var po1 := Vector2(px + cos(a1) * pr, pz + sin(a1) * pr)
+				var pc0 := Vector2(px + cos(a0) * (pr - rw * 0.5), pz + sin(a0) * (pr - rw * 0.5))
+				var pc1 := Vector2(px + cos(a1) * (pr - rw * 0.5), pz + sin(a1) * (pr - rw * 0.5))
+				var pi0 := Vector2(px + cos(a0) * (pr - rw), pz + sin(a0) * (pr - rw))
+				var pi1 := Vector2(px + cos(a1) * (pr - rw), pz + sin(a1) * (pr - rw))
+				var vo0 := Vector3(po0.x, float(sampler.call("terrain_h", po0.x, po0.y)) - 0.06, po0.y)
+				var vo1 := Vector3(po1.x, float(sampler.call("terrain_h", po1.x, po1.y)) - 0.06, po1.y)
+				var vc0 := Vector3(pc0.x, float(sampler.call("terrain_h", pc0.x, pc0.y)) + 0.12, pc0.y)
+				var vc1 := Vector3(pc1.x, float(sampler.call("terrain_h", pc1.x, pc1.y)) + 0.12, pc1.y)
+				var vi0 := Vector3(pi0.x, float(sampler.call("terrain_h", pi0.x, pi0.y)) - 0.05, pi0.y)
+				var vi1 := Vector3(pi1.x, float(sampler.call("terrain_h", pi1.x, pi1.y)) - 0.05, pi1.y)
+				for q: Array in [[vo0, vo1, vc1, vc0], [vc0, vc1, vi1, vi0]]:
+					var nrm := ((q[1] as Vector3) - (q[0] as Vector3)).cross((q[3] as Vector3) - (q[0] as Vector3)).normalized()
+					if nrm.y < 0.0:
+						nrm = -nrm
+					for idx_q: int in [0, 1, 2, 0, 2, 3]:
+						var vq := q[idx_q] as Vector3
+						st.set_normal(nrm)
+						st.set_uv(Vector2(vq.x * 0.35, vq.z * 0.35))
+						st.add_vertex(vq)
+				has_tris = true
+		if has_tris:
+			var mi := MeshInstance3D.new()
+			mi.name = "PeriglacialSortedPolygons_" + str(mat_idx)
+			mi.mesh = st.commit()
+			mi.material_override = _pbr_mats["granite_tor" if mat_idx == 0 else "tibasalt"]
+			_oh_root.add_child(mi)
 
 
 func _build_aufeis_shelves(cx: float, cz: float, count: int, rad_m: float, sampler: RefCounted) -> void:
+	## Terrain-conformed laminated Aufeis river-icing sheets: every vertex hugs `maxf(terrain_h, water_h)` across
+	## gentle cobble benches (`slope < 0.24`), with the outer rim tucked `-0.22 m` into the gravel (`0` floating discs!).
 	var rng := KRand.Stream.new(0x41554645)
 	var grp := Node3D.new()
 	grp.name = "LaminatedAufeisIceSheets"
 	_oh_root.add_child(grp)
+	var B := RfGeo._new_buf()
+	var V: PackedVector3Array = B["v"]
+	var N: PackedVector3Array = B["n"]
+	var UV0: PackedVector2Array = B["uv"]
+	var C: PackedColorArray = B["c"]
+
 	for i: int in range(count):
 		var a := float(i) / float(count) * TAU + rng.next() * 0.3
 		var r := 4.0 + rng.next() * rad_m
 		var px := cx + cos(a) * r
 		var pz := cz + sin(a) * (r * 0.55)
-		var py := maxf(float(sampler.call("terrain_h", px, pz)), float(sampler.call("water_h", px, pz)))
-		var slab := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		var sr := 2.4 + rng.next() * 3.8
-		cm.top_radius = sr
-		cm.bottom_radius = sr * 1.12
-		cm.height = 0.42
-		cm.radial_segments = 9
-		slab.mesh = cm
-		slab.material_override = _pbr_mats["aufeis_ice"]
-		slab.position = Vector3(px, py - 0.06, pz)
-		slab.rotation.y = rng.next() * TAU
-		slab.scale = Vector3(1.35, 1.0, 0.85)
-		grp.add_child(slab)
+		var sl_dx := absf(float(sampler.call("terrain_h", px + 3.0, pz)) - float(sampler.call("terrain_h", px - 3.0, pz))) / 6.0
+		var sl_dz := absf(float(sampler.call("terrain_h", px, pz + 3.0)) - float(sampler.call("terrain_h", px, pz - 3.0))) / 6.0
+		if sqrt(sl_dx * sl_dx + sl_dz * sl_dz) > 0.24:
+			continue
+		var rx := (2.6 + rng.next() * 3.6) * 1.30
+		var rz := (2.4 + rng.next() * 3.2) * 0.86
+		var yaw := rng.next() * TAU
+		var cs_y := cos(yaw)
+		var sn_y := sin(yaw)
+		var rings := 3
+		var segs := 12
+		var base := V.size()
+		for ri: int in range(rings + 1):
+			var vr := float(ri) / float(rings)
+			var lift := lerpf(0.14, -0.22, vr * vr * vr)
+			for si: int in range(segs + 1):
+				var us := float(si) / float(segs)
+				var ang := us * TAU
+				var wob := 1.0 + 0.15 * sin(ang * 3.0 + float(i)) + 0.08 * cos(ang * 5.0 - float(i))
+				var lx := cos(ang) * rx * vr * wob
+				var lz := sin(ang) * rz * vr * wob
+				var wx := px + lx * cs_y - lz * sn_y
+				var wz := pz + lx * sn_y + lz * cs_y
+				var wy := maxf(float(sampler.call("terrain_h", wx, wz)), float(sampler.call("water_h", wx, wz))) + lift
+				V.append(Vector3(wx, wy, wz))
+				N.append(Vector3(cos(ang) * 0.14 * vr, 1.0, sin(ang) * 0.14 * vr).normalized())
+				UV0.append(Vector2(wx * 0.18, wz * 0.18))
+				C.append(Color(0.94, 0.98, 1.0))
+		var stride := segs + 1
+		for r2: int in range(rings):
+			for s2: int in range(segs):
+				var i0 := base + r2 * stride + s2
+				var i1 := i0 + 1
+				var i2 := i0 + stride
+				var i3 := i2 + 1
+				RfGeo._tri(B, i0, i2, i1, Vector3.UP)
+				RfGeo._tri(B, i1, i2, i3, Vector3.UP)
+
+	if not V.is_empty():
+		var am := ArrayMesh.new()
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = V
+		arr[Mesh.ARRAY_NORMAL] = N
+		arr[Mesh.ARRAY_TEX_UV] = UV0
+		arr[Mesh.ARRAY_COLOR] = C
+		arr[Mesh.ARRAY_INDEX] = B["idx"]
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var sheet := MeshInstance3D.new()
+		sheet.name = "ConformedAufeisIceMesh"
+		sheet.mesh = am
+		sheet.material_override = _pbr_mats["aufeis_ice"]
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		grp.add_child(sheet)
 
 
 func _build_singing_gjar_chasm_setpiece(sampler: RefCounted, stats: Dictionary) -> void:
@@ -1198,15 +1241,18 @@ func _sync_oh_env(env: Environment, biome_id: String, station_id: String, night_
 		# Razor-clear +3,700-5,050 m cold-thin high cordilleran air
 		haze_col = Color(0.73, 0.80, 0.90)
 		dens = 0.00028
+	env.glow_bloom = 0.0
+	env.glow_intensity = 0.18
+	env.glow_hdr_threshold = 1.50
 	env.fog_enabled = true
 	env.fog_light_color = haze_col.lerp(Color(0.03, 0.04, 0.06), night_k)
-	env.fog_light_energy = lerpf(0.76, 0.04, night_k)
-	env.fog_sun_scatter = lerpf(0.14, 0.0, night_k)
-	env.fog_density = lerpf(dens, dens * 0.38, night_k)
-	env.fog_aerial_perspective = lerpf(0.20, 0.0, night_k)
-	env.fog_sky_affect = lerpf(0.16, 0.0, night_k)
+	env.fog_light_energy = lerpf(0.64, 0.04, night_k)
+	env.fog_sun_scatter = lerpf(0.045, 0.0, night_k)
+	env.fog_density = lerpf(dens * 0.72, dens * 0.32, night_k)
+	env.fog_aerial_perspective = lerpf(0.11, 0.0, night_k)
+	env.fog_sky_affect = lerpf(0.09, 0.0, night_k)
 	env.volumetric_fog_enabled = day_k > 0.08
-	env.volumetric_fog_density = lerpf(0.0014, 0.0, night_k)
+	env.volumetric_fog_density = lerpf(0.00075, 0.0, night_k)
 	env.volumetric_fog_albedo = haze_col.lerp(Color(0.04, 0.05, 0.07), night_k)
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_emission_energy = 0.0

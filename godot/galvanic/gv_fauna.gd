@@ -328,7 +328,7 @@ func clear_fauna() -> void:
 		if n != null and is_instance_valid(n):
 			if n.get_parent() != null:
 				n.get_parent().remove_child(n)
-			n.queue_free()
+			n.free()
 	animals.clear()
 	by_species.clear()
 	species_anchors.clear()

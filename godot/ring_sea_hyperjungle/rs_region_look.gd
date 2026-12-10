@@ -41,6 +41,8 @@ var _tex_cache: Dictionary = {}
 var _assets_ready := false
 var _mats: Dictionary = {}
 var _flora_protos: Dictionary = {}
+var _blossom_3d_mesh: ArrayMesh = null
+var _dome_sprig_mesh: ArrayMesh = null
 var _life: RefCounted = null
 var _rs_root: Node3D = null
 var _active_biome := ""
@@ -71,7 +73,7 @@ func clear_pass() -> void:
 	if _rs_root != null:
 		for ch: Node in _rs_root.get_children():
 			_rs_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_rs_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -308,6 +310,9 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	geyser_excls.append(Vector3(h_eye.x + fwd_dir.x * minf(16.0, fwd_len * 0.4), h_eye.z + fwd_dir.y * minf(16.0, fwd_len * 0.4), 15.0))
 	geyser_excls.append(Vector3(h_eye.x + fwd_dir.x * minf(32.0, fwd_len * 0.7), h_eye.z + fwd_dir.y * minf(32.0, fwd_len * 0.7), 13.0))
 	geyser_excls.append(Vector3(h_eye.x + fwd_dir.x * minf(48.0, fwd_len * 0.9), h_eye.z + fwd_dir.y * minf(48.0, fwd_len * 0.9), 11.0))
+	if biome_id == "throne" and station_id == "caldera-rim":
+		# Keep the 560 m convective caldera lava lake `(1450, -80)` free of procedural rock-stack landforms!
+		geyser_excls.append(Vector3(1450.0, -80.0, 568.0))
 
 	# 3. Cultural pavilions, moored Ring Sea watercraft, spider-web catenaries & 75% Terrestrial / 25% Alien Fauna
 	_life.call("populate_station_life_and_sites", _rs_root, sampler, biome_id, station_id, hero_dict, geyser_excls, stats)
@@ -441,6 +446,18 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 						wmi.material_override = w_mat
 						upgraded += 1
 
+	if _blossom_3d_mesh == null:
+		_blossom_3d_mesh = RsLandforms.build_cupped_blossom_mesh()
+	if _dome_sprig_mesh == null:
+		var B_sp := RsFlora.TbFlora._new_buf()
+		RsFlora._add_dome_leaf_cluster(B_sp, Vector3.ZERO, 1.0, 0.62, Color.WHITE, 137)
+		_dome_sprig_mesh = ArrayMesh.new()
+		RsFlora.TbFlora._buf_to_surface(_dome_sprig_mesh, B_sp, _mats["foliage_baobab"])
+
+	var item_mmis: Array[MultiMeshInstance3D] = []
+	var culled_trunks: Array[Vector3] = []
+	var lt_sprig_xfs: Array[Transform3D] = []
+
 	for grp_nm: String in ["Buckets", "Items"]:
 		var gnode := world_root.get_node_or_null(grp_nm)
 		if gnode == null:
@@ -467,6 +484,15 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 				elif lbl.contains("sinter") or lbl.contains("travertine") or lbl.contains("tufa") or lbl.contains("geyserite"):
 					mi.material_override = _mats["travertine_sinter"]
 					upgraded += 1
+				elif lbl.contains("throne/bark7") or lbl.contains("mangrove bark"):
+					mi.material_override = _mats["bark_banyan"]
+					_anchor_and_foliate_exported_mangroves(mi, sampler, lt_sprig_xfs, false)
+					upgraded += 1
+				elif biome_id in ["ringisles", "nwbay", "swbay", "throne"] and (lbl.contains("throne/bark3") or lbl.contains("throne/bark8") or lbl.contains("ringisles/bark3") or lbl.contains("ringisles/bark4")):
+					if _is_untextured_white_geom(mi):
+						mi.material_override = _mats["bark_banyan"]
+						upgraded += 1
+					_anchor_and_foliate_exported_mangroves(mi, sampler, lt_sprig_xfs, true)
 				elif _is_untextured_white_geom(mi):
 					mi.material_override = _fallback_pbr_for_label(lbl, biome_id)
 					upgraded += 1
@@ -477,31 +503,249 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 				if mlbl.contains("stalker") or mlbl.contains("hub 01") or mlbl.contains("hub_01") or mlbl.contains("hub01"):
 					mmi.visible = false
 					continue
-				if _is_untextured_white_mmi(mmi):
+				# Upgrade aerial `lotus-trumpet fringe` (which exported `card.lotus` with a solid lily-pad background!)
+				# and flat `orchidbloom` vector cards to sculpted 3D multi-petal blossoms (`0` square borders!).
+				if mlbl.contains("lotus-trumpet fringe") or mlbl.contains("nwbay/lotus") or mlbl.contains("orchidbloom") or mlbl.contains("stone orchid flowers"):
+					mmi.material_override = _mats["exported_blossom_3d"]
+					if mmi.multimesh != null and mmi.multimesh.mesh != null:
+						mmi.multimesh.mesh = _blossom_3d_mesh
+					upgraded += 1
+				elif mlbl.contains("nwbay/cup"):
+					mmi.material_override = _mats["exported_cup_petal"]
+					upgraded += 1
+				elif _is_untextured_white_mmi(mmi):
 					mmi.material_override = _fallback_pbr_for_label(mlbl, biome_id)
 					upgraded += 1
-				var mm := mmi.multimesh
-				if mm != null and mm.mesh != null and mm.instance_count > 0 and sampler != null:
-					var mesh_h := mm.mesh.get_aabb().size.y
-					for ii: int in mm.instance_count:
-						var xf := mm.get_instance_transform(ii)
-						var p := mmi.position + xf.origin
-						var p2 := Vector2(p.x, p.z)
-						var cull_inst := false
-						if biome_id == "geyser" and p.y > float(sampler.call("terrain_h", p.x, p.z)) + 20.0:
-							cull_inst = true
-						elif mesh_h * xf.basis.y.length() > 1.8:
-							if p2.distance_to(lens_p0) < 13.0 or p2.distance_to(lens_p1) < 8.5 or p2.distance_to(lens_p2) < 7.0:
-								cull_inst = true
-						if cull_inst:
-							mm.set_instance_transform(ii, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), xf.origin))
+				item_mmis.append(mmi)
 			elif ch is Node3D:
 				var nm_l := ch.name.to_lower()
 				if nm_l.contains("stalker") or nm_l.contains("hub01"):
 					(ch as Node3D).visible = false
 				else:
 					_strip_residual_emission(ch)
+
+	# Pass 1 over Items: cull blocking foreground trunks inside camera lens corridor & record their XY canopy radii;
+	# also dress bare lateral boughs of remaining `lotustrumpet` trees with lush 3D dome foliage!
+	for mmi_t: MultiMeshInstance3D in item_mmis:
+		var mm_t := mmi_t.multimesh
+		if mm_t == null or mm_t.mesh == null or mm_t.instance_count <= 0 or sampler == null:
+			continue
+		var mmeta_t: Dictionary = mmi_t.get_meta("krator", {}) if mmi_t.has_meta("krator") else {}
+		var mlbl_t := (str(mmeta_t.get("label", "")) + " " + str(mmeta_t.get("id", "")) + " " + mmi_t.name).to_lower()
+		var aabb_t := mm_t.mesh.get_aabb()
+		var mesh_h := aabb_t.size.y
+		var mesh_rxz := maxf(aabb_t.size.x, aabb_t.size.z) * 0.5
+		var is_trunk_kind := mlbl_t.contains(":bark") or mlbl_t.contains(":root") or mlbl_t.contains(":trumpet") or mlbl_t.contains("trunk") or mesh_h > 2.2
+		if not is_trunk_kind:
+			continue
+
+		var is_lt_bark := mlbl_t.contains("lotustrumpet") and mlbl_t.contains("bark")
+		var lt_tips: Array[Vector3] = []
+		if is_lt_bark and mm_t.mesh is ArrayMesh and (mm_t.mesh as ArrayMesh).get_surface_count() > 0:
+			var lt_arr := (mm_t.mesh as ArrayMesh).surface_get_arrays(0)
+			if lt_arr.size() > Mesh.ARRAY_VERTEX and lt_arr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				lt_tips = _extract_lateral_branch_foliage_anchors(lt_arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+
+		for ii: int in mm_t.instance_count:
+			var xf := mm_t.get_instance_transform(ii)
+			var sc_y := xf.basis.y.length()
+			if sc_y < 1e-4:
+				continue
+			var p := mmi_t.position + xf.origin
+			var p2 := Vector2(p.x, p.z)
+			var cull_inst := false
+			if biome_id == "geyser" and p.y > float(sampler.call("terrain_h", p.x, p.z)) + 20.0:
+				cull_inst = true
+			elif mesh_h * sc_y > 1.8:
+				if p2.distance_to(lens_p0) < 13.0 or p2.distance_to(lens_p1) < 8.5 or p2.distance_to(lens_p2) < 7.0:
+					cull_inst = true
+			if cull_inst:
+				var cr := clampf(mesh_rxz * maxf(xf.basis.x.length(), xf.basis.z.length()) + 4.5, 10.5, 24.0)
+				culled_trunks.append(Vector3(p.x, p.z, cr))
+				mm_t.set_instance_transform(ii, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), xf.origin))
+			elif not lt_tips.is_empty():
+				for anc: Vector3 in lt_tips:
+					var wp_tip := mmi_t.position + (xf * Vector3(anc.x, anc.y, anc.z))
+					var pad_sc := clampf(sc_y * 2.85, 1.8, 3.8)
+					var yaw_t := atan2(anc.z, anc.x)
+					var b_pad := Basis(Vector3.UP, yaw_t).scaled(Vector3(pad_sc, pad_sc * 0.85, pad_sc))
+					lt_sprig_xfs.append(Transform3D(b_pad, wp_tip))
+
+	# Pass 2 over Items: cull ANY elevated aerial blossom/tendril/vine/epiphyte/leaf inside the camera lens corridor,
+	# attached to a culled foreground trunk, OR mid-air lianas/rods floating over open lagoon water above mangrove arms!
+	if sampler != null:
+		for mmi_a: MultiMeshInstance3D in item_mmis:
+			var mm_a := mmi_a.multimesh
+			if mm_a == null or mm_a.mesh == null or mm_a.instance_count <= 0:
+				continue
+			var mmeta_a: Dictionary = mmi_a.get_meta("krator", {}) if mmi_a.has_meta("krator") else {}
+			var mlbl_a := (str(mmeta_a.get("label", "")) + " " + str(mmeta_a.get("id", "")) + " " + mmi_a.name).to_lower()
+			var is_lagoon_vine_or_rod := mlbl_a.contains("liana") or mlbl_a.contains("/drape") or mlbl_a.contains("/rod")
+			for ii2: int in mm_a.instance_count:
+				var xf2 := mm_a.get_instance_transform(ii2)
+				if xf2.basis.y.length_squared() < 1e-6:
+					continue
+				var pa := mmi_a.position + xf2.origin
+				var gh_a := float(sampler.call("terrain_h", pa.x, pa.z))
+				var wh_a := float(sampler.call("water_h", pa.x, pa.z))
+				var cull_a := false
+				if biome_id == "geyser" and pa.y > gh_a + 20.0:
+					cull_a = true
+				elif is_lagoon_vine_or_rod and gh_a < wh_a + 0.35 and pa.y > wh_a + 2.4:
+					cull_a = true
+				elif pa.y > gh_a + 1.15:
+					var pa2 := Vector2(pa.x, pa.z)
+					if pa2.distance_to(lens_p0) < 14.5 or pa2.distance_to(lens_p1) < 10.0 or pa2.distance_to(lens_p2) < 8.5:
+						cull_a = true
+					else:
+						for ct: Vector3 in culled_trunks:
+							if pa2.distance_to(Vector2(ct.x, ct.y)) < ct.z:
+								cull_a = true
+								break
+				if cull_a:
+					mm_a.set_instance_transform(ii2, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), xf2.origin))
+
+	if not lt_sprig_xfs.is_empty() and _rs_root != null:
+		var lt_mm := MultiMesh.new()
+		lt_mm.transform_format = MultiMesh.TRANSFORM_3D
+		lt_mm.mesh = _dome_sprig_mesh
+		lt_mm.instance_count = lt_sprig_xfs.size()
+		for li: int in lt_sprig_xfs.size():
+			lt_mm.set_instance_transform(li, lt_sprig_xfs[li])
+		var lt_mmi := MultiMeshInstance3D.new()
+		lt_mmi.name = "LotusTrumpetLateralBoughCanopy"
+		lt_mmi.multimesh = lt_mm
+		lt_mmi.material_override = _mats["foliage_baobab"]
+		lt_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_rs_root.add_child(lt_mmi)
+
 	return upgraded
+
+
+static func _extract_lateral_branch_foliage_anchors(V: PackedVector3Array) -> Array[Vector3]:
+	var anchors: Array[Vector3] = []
+	if V.is_empty():
+		return anchors
+	var max_y := -1e9
+	var max_r := 0.0
+	for v: Vector3 in V:
+		if v.y > max_y:
+			max_y = v.y
+		var r := Vector2(v.x, v.z).length()
+		if r > max_r:
+			max_r = r
+	if max_y < 4.0 or max_r < 2.2:
+		return anchors
+	var best_tip: Array[Vector3] = []
+	var best_r: Array[float] = []
+	best_tip.resize(12)
+	best_r.resize(12)
+	for bi: int in range(12):
+		best_tip[bi] = Vector3.ZERO
+		best_r[bi] = 0.0
+	for v2: Vector3 in V:
+		if v2.y < max_y * 0.28 or v2.y > max_y * 0.90:
+			continue
+		var r2 := Vector2(v2.x, v2.z).length()
+		if r2 < max_r * 0.36:
+			continue
+		var ang := fposmod(atan2(v2.z, v2.x), TAU)
+		var sec := clampi(int(floor(ang / TAU * 12.0)), 0, 11)
+		if r2 > best_r[sec]:
+			best_r[sec] = r2
+			best_tip[sec] = v2
+	for s_i: int in range(12):
+		if best_r[s_i] > max_r * 0.36:
+			var tip_v := best_tip[s_i]
+			anchors.append(tip_v)
+			anchors.append(Vector3(tip_v.x * 0.64, tip_v.y * 0.96, tip_v.z * 0.64))
+	return anchors
+
+
+func _anchor_and_foliate_exported_mangroves(mi: MeshInstance3D, sampler: RefCounted, sprig_xfs: Array[Transform3D], lagoon_only: bool = false) -> void:
+	## Grounds exported mangroves (`throne/bark7` AND coastal lagoon `throne/bark3` / `bark8` on `ringisles/windward-spice-bay`,
+	## whose central trunks & prop-root tips stop `0.6–2.4 m` above the lagoon bed!) with tapered fluted central root-hearts
+	## plus arched buttress stilt roots plunging into the mud, and foliates bare upper limb joints.
+	if mi == null or sampler == null or _rs_root == null or not (mi.mesh is ArrayMesh) or (mi.mesh as ArrayMesh).get_surface_count() == 0:
+		return
+	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
+	if arr.size() <= Mesh.ARRAY_VERTEX or not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bole_cells: Dictionary = {}
+	var tip_cells: Dictionary = {}
+	var limb_cells: Dictionary = {}
+	var step_v := maxi(1, int(V.size() / 32000))
+	for vi: int in range(0, V.size(), step_v):
+		var wp := mi.position + V[vi]
+		var gh := float(sampler.call("terrain_h", wp.x, wp.z))
+		var wh := float(sampler.call("water_h", wp.x, wp.z))
+		if lagoon_only and gh > wh + 0.95:
+			continue
+		var surf_y := maxf(gh, wh)
+		var h_above := wp.y - surf_y
+		if h_above >= 1.15 and h_above <= 4.4:
+			var ck := Vector2i(int(floor(wp.x / 3.4)), int(floor(wp.z / 3.4)))
+			var rec: Vector4 = bole_cells.get(ck, Vector4.ZERO)
+			bole_cells[ck] = Vector4(rec.x + wp.x, rec.y + wp.y, rec.z + wp.z, rec.w + 1.0)
+		elif h_above >= 0.15 and h_above < 1.15 and gh <= wh + 0.45:
+			var tk := Vector2i(int(floor(wp.x / 1.1)), int(floor(wp.z / 1.1)))
+			if not tip_cells.has(tk) or wp.y < (tip_cells[tk] as Vector3).y:
+				tip_cells[tk] = wp
+		elif h_above > 4.6 and h_above <= 12.5 and not lagoon_only:
+			var lk := Vector2i(int(floor(wp.x / 4.5)), int(floor(wp.z / 4.5)))
+			if not limb_cells.has(lk):
+				limb_cells[lk] = wp
+
+	var B_root := RsFlora.TbFlora._new_buf()
+	for ck_v: Variant in bole_cells.keys():
+		var rec2: Vector4 = bole_cells[ck_v]
+		if rec2.w < 6.0:
+			continue
+		var cx := rec2.x / rec2.w
+		var cy := rec2.y / rec2.w
+		var cz := rec2.z / rec2.w
+		var gh_c := float(sampler.call("terrain_h", cx, cz))
+		var pts: Array[Vector3] = [
+			Vector3(cx, gh_c - 1.05, cz),
+			Vector3(cx, gh_c + 0.35, cz),
+			Vector3(cx, cy + 0.95, cz),
+		]
+		RsFlora.TbFlora._add_tube(B_root, pts, [0.84, 0.62, 0.46], 8, Color(0.50, 0.44, 0.36), Color(0.80, 0.74, 0.66), 6, 0.22, false)
+		for ri_p: int in 4:
+			var ang_p := float(ri_p) * (TAU * 0.25) + fposmod(cx * 0.31 + cz * 0.17, TAU)
+			var dx_p := cos(ang_p)
+			var dz_p := sin(ang_p)
+			var prop_pts: Array[Vector3] = [
+				Vector3(cx + dx_p * 0.28, cy + 0.35, cz + dz_p * 0.28),
+				Vector3(cx + dx_p * 1.15, (cy + gh_c) * 0.50 + 0.25, cz + dz_p * 1.15),
+				Vector3(cx + dx_p * 1.75, gh_c - 0.95, cz + dz_p * 1.75),
+			]
+			RsFlora.TbFlora._add_tube(B_root, prop_pts, [0.20, 0.15, 0.11], 6, Color(0.56, 0.50, 0.42), Color(0.76, 0.70, 0.62), 0, 0.0, false)
+
+	# Extend any hovering prop-root tips (`0.15..1.15 m` above water) straight down into the lagoon seabed!
+	for tk_v: Variant in tip_cells.keys():
+		var tp: Vector3 = tip_cells[tk_v]
+		var gh_t := float(sampler.call("terrain_h", tp.x, tp.z))
+		RsFlora.TbFlora._add_tube(B_root, [Vector3(tp.x, tp.y + 0.22, tp.z), Vector3(tp.x, gh_t - 0.85, tp.z)],
+			[0.09, 0.07], 5, Color(0.52, 0.46, 0.38), Color(0.72, 0.66, 0.58), 0, 0.0, false)
+
+	if not (B_root["v"] as PackedVector3Array).is_empty():
+		var am_r := ArrayMesh.new()
+		RsFlora.TbFlora._buf_to_surface(am_r, B_root, _mats["bark_banyan"])
+		var r_mi := MeshInstance3D.new()
+		r_mi.name = "MangroveGroundedRootHearts"
+		r_mi.mesh = am_r
+		_rs_root.add_child(r_mi)
+
+	var l_idx := 0
+	for lk_v: Variant in limb_cells.keys():
+		var lp: Vector3 = limb_cells[lk_v]
+		if (l_idx % 2) == 0:
+			var sc_p := 2.15 + float(l_idx % 3) * 0.35
+			var b_p := Basis(Vector3.UP, float(l_idx) * 1.7).scaled(Vector3(sc_p, sc_p * 0.78, sc_p))
+			sprig_xfs.append(Transform3D(b_p, lp))
+		l_idx += 1
 
 
 static func _is_untextured_white_mat(m: Material) -> bool:
@@ -586,6 +830,7 @@ func _sync_atmosphere_from_host() -> void:
 		var sun_l := sky_o.get("sun") as DirectionalLight3D
 		sun_dir = sun_l.global_transform.basis.z.normalized()
 		sun_l.directional_shadow_max_distance = maxf(sun_l.directional_shadow_max_distance, 320.0)
+		sun_l.light_volumetric_fog_energy = 0.42
 	if sky_o.get("shine") is DirectionalLight3D:
 		var shine_l := sky_o.get("shine") as DirectionalLight3D
 		shine_l.light_volumetric_fog_energy = 0.0
@@ -597,78 +842,83 @@ func _sync_atmosphere_from_host() -> void:
 static func _sync_rs_env(env: Environment, biome_id: String, station_id: String, night_k: float) -> void:
 	if env == null:
 		return
-	var haze_col := Color(0.76, 0.85, 0.80)
-	var dens := 0.00055
-	var vol_dens := 0.0042
+	var haze_col := Color(0.72, 0.82, 0.78)
+	var dens := 0.00028
+	var vol_dens := 0.0014
 
 	match biome_id:
 		"savage-hyperjungle", "northern-hyperjungle":
-			# 1.88-1.93 atm warm humid jungle canopy crepuscular God-Ray scatter!
-			haze_col = Color(0.78, 0.86, 0.76)
-			dens = 0.00058
-			vol_dens = 0.0052
+			# 1.88-1.93 atm warm humid jungle canopy crepuscular God-Ray scatter (crisp foreground trunks, zero washout!)
+			haze_col = Color(0.74, 0.83, 0.73)
+			dens = 0.00032
+			vol_dens = 0.0018
 		"k-guilin", "nwbay":
-			# Tropical tower-karst & jade sea-stack mist
-			haze_col = Color(0.76, 0.86, 0.84)
-			dens = 0.00054
-			vol_dens = 0.0044
+			# Tropical tower-karst & jade sea-stack mist (deep midground contrast, subtle far fenglin perspective)
+			haze_col = Color(0.72, 0.83, 0.82)
+			dens = 0.00026
+			vol_dens = 0.0013
 		"swbay":
-			haze_col = Color(0.78, 0.84, 0.78)
-			dens = 0.00056
-			vol_dens = 0.0046
+			haze_col = Color(0.74, 0.81, 0.76)
+			dens = 0.00030
+			vol_dens = 0.0015
 		"ringisles":
-			haze_col = Color(0.74, 0.86, 0.90)
-			dens = 0.00042
-			vol_dens = 0.0030
+			haze_col = Color(0.70, 0.83, 0.88)
+			dens = 0.00024
+			vol_dens = 0.0011
 		"throne":
 			# Barometric pressure transect from `1.93 atm` shore up to `0.41 atm` `+10.9 km` stratospheric caldera!
 			match station_id:
 				"caldera-rim":
-					haze_col = Color(0.62, 0.76, 0.96)
-					dens = 0.00014
-					vol_dens = 0.0006
+					haze_col = Color(0.60, 0.74, 0.94)
+					dens = 0.00009
+					vol_dens = 0.0003
 				"rift-vents":
-					haze_col = Color(0.76, 0.80, 0.86)
-					dens = 0.00028
-					vol_dens = 0.0018
+					haze_col = Color(0.72, 0.78, 0.84)
+					dens = 0.00018
+					vol_dens = 0.0008
 				"elfin-cloud":
-					haze_col = Color(0.82, 0.86, 0.90)
-					dens = 0.00072
-					vol_dens = 0.0058
+					haze_col = Color(0.78, 0.83, 0.88)
+					dens = 0.00042
+					vol_dens = 0.0022
 				"ash-plume":
-					haze_col = Color(0.84, 0.78, 0.66)
-					dens = 0.00062
-					vol_dens = 0.0040
+					haze_col = Color(0.80, 0.74, 0.62)
+					dens = 0.00036
+					vol_dens = 0.0018
 				_:
-					haze_col = Color(0.76, 0.85, 0.86)
-					dens = 0.00046
-					vol_dens = 0.0036
+					haze_col = Color(0.72, 0.82, 0.84)
+					dens = 0.00026
+					vol_dens = 0.0014
 		"geyser":
 			match station_id:
 				"ice":
-					haze_col = Color(0.74, 0.84, 0.95)
-					dens = 0.00026
-					vol_dens = 0.0014
+					haze_col = Color(0.72, 0.82, 0.94)
+					dens = 0.00016
+					vol_dens = 0.0007
 				"puna", "basin":
-					haze_col = Color(0.78, 0.84, 0.90)
-					dens = 0.00038
-					vol_dens = 0.0026
+					haze_col = Color(0.74, 0.81, 0.88)
+					dens = 0.00022
+					vol_dens = 0.0011
 				"corona":
-					haze_col = Color(0.82, 0.86, 0.80)
-					dens = 0.00064
-					vol_dens = 0.0050
+					haze_col = Color(0.78, 0.83, 0.78)
+					dens = 0.00034
+					vol_dens = 0.0018
 				_:
-					haze_col = Color(0.80, 0.86, 0.84)
-					dens = 0.00054
-					vol_dens = 0.0042
+					haze_col = Color(0.76, 0.83, 0.81)
+					dens = 0.00028
+					vol_dens = 0.0014
+
+	env.glow_bloom = 0.0
+	env.glow_intensity = 0.18
+	env.glow_hdr_threshold = 1.50
+	env.glow_hdr_luminance_cap = 5.5
 
 	env.fog_enabled = true
 	env.fog_light_color = haze_col.lerp(Color(0.025, 0.035, 0.055), night_k)
-	env.fog_light_energy = lerpf(0.72, 0.03, night_k)
-	env.fog_sun_scatter = lerpf(0.15, 0.0, night_k)
-	env.fog_density = lerpf(dens, dens * 0.32, night_k)
-	env.fog_aerial_perspective = lerpf(0.20, 0.0, night_k)
-	env.fog_sky_affect = lerpf(0.14, 0.0, night_k)
+	env.fog_light_energy = lerpf(0.58, 0.03, night_k)
+	env.fog_sun_scatter = lerpf(0.035, 0.0, night_k)
+	env.fog_density = lerpf(dens, dens * 0.30, night_k)
+	env.fog_aerial_perspective = lerpf(0.08, 0.0, night_k)
+	env.fog_sky_affect = lerpf(0.08, 0.0, night_k)
 
 	# Mav's-Refuge shadow-bounded crepuscular canopy God-Rays by day; completely disabled at night (`0` froxel cutouts, `0` glow)!
 	if night_k > 0.72:
@@ -677,9 +927,9 @@ static func _sync_rs_env(env: Environment, biome_id: String, station_id: String,
 	else:
 		env.volumetric_fog_enabled = true
 		env.volumetric_fog_length = 240.0
-		env.volumetric_fog_anisotropy = 0.38
+		env.volumetric_fog_anisotropy = 0.18
 		env.volumetric_fog_ambient_inject = 0.0
-		env.volumetric_fog_sky_affect = 0.16
+		env.volumetric_fog_sky_affect = 0.08
 		env.volumetric_fog_density = lerpf(vol_dens, 0.0, night_k)
 		env.volumetric_fog_albedo = haze_col
 	env.volumetric_fog_emission = Color.BLACK

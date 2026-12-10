@@ -57,7 +57,7 @@ func clear_pass() -> void:
 	if _bc_root != null:
 		for ch: Node in _bc_root.get_children():
 			_bc_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_bc_root.visible = false
 	var host_p := get_parent()
 	if host_p != null:
@@ -158,6 +158,9 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	if biome_id in ["seouterwall", "stalker-gate"] and _mtn_relief != null:
 		var hero := curated_hero_override(biome_id, station_id, sampler)
 		_mtn_relief.call("build_station_relief", _bc_root, biome_id, station_id, sampler, hero.get("eye", Vector3.ZERO), hero.get("target", Vector3.ZERO), stats)
+		if biome_id == "seouterwall" and station_id == "babalhawa":
+			for ch_mtn: Node in _bc_root.find_children("*", "MultiMeshInstance3D", true, false):
+				_filter_mm_box_or_disc(ch_mtn as MultiMeshInstance3D, "box", -5.0, 18.0, 36.0, 38.0)
 
 	if biome_id == "bowl-sedesert":
 		_stage_bowl_station(station_id, sampler, stats)
@@ -346,7 +349,7 @@ func _dress_exported_world(biome_id: String, station_id: String, world_root: Nod
 			continue
 		if n3 is MultiMeshInstance3D:
 			if biome_id == "seouterwall" and station_id == "babalhawa":
-				_filter_mm_box_or_disc(n3 as MultiMeshInstance3D, "box", 0.0, 0.0, 22.0, 34.0)
+				_filter_mm_box_or_disc(n3 as MultiMeshInstance3D, "box", -5.0, 18.0, 31.0, 35.0)
 			elif biome_id == "seouterwall" and station_id == "ambertarn" and (low.contains("hstalk") or low.contains("hfan") or low.contains("hfin") or low.contains("hfoot")):
 				_filter_mm_box_or_disc(n3 as MultiMeshInstance3D, "disc", 236.0, -280.0, 26.0, 26.0)
 			elif biome_id == "bowl-sedesert" and station_id == "mantis":
@@ -414,29 +417,60 @@ func _place_cg(keys: Array, wx: float, wz: float, yaw: float, sampler: RefCounte
 
 
 func _build_halite_polygon_crust(cx: float, cz: float, count: int, rad_m: float, sampler: RefCounted) -> void:
+	## Terrain-conformed hexagonal halite pressure-ridge rims (`0` primitive TorusMesh tubes, `0` floating edges on slopes!).
 	var rng := KRand.Stream.new(int(absf(cx * 31.0 + cz * 17.0)) + 19)
 	var grp := Node3D.new()
 	grp.name = "PolygonalHalitePressureRidges"
 	_bc_root.add_child(grp)
-	for i: int in range(count):
-		var r := 6.0 + rng.next() * rad_m
-		var a := rng.next() * TAU
-		var px := cx + cos(a) * r
-		var pz := cz + sin(a) * r
-		var py := maxf(float(sampler.call("terrain_h", px, pz)), float(sampler.call("water_h", px, pz)) - 0.04)
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		var pr := 2.4 + rng.next() * 2.8
-		tm.outer_radius = pr
-		tm.inner_radius = pr - (0.22 + rng.next() * 0.16)
-		tm.rings = 6
-		tm.ring_segments = 6
-		ring.mesh = tm
-		ring.material_override = _pbr_mats["pink_halite" if (i % 2 == 0) else "white_halite"]
-		ring.position = Vector3(px, py + 0.06, pz)
-		ring.rotation.y = rng.next() * TAU
-		ring.scale = Vector3(1.0, 0.45, 1.0)
-		grp.add_child(ring)
+	for mat_idx: int in 2:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var has_tris := false
+		var rng_m := KRand.Stream.new(int(absf(cx * 31.0 + cz * 17.0)) + 19)
+		for i: int in range(count):
+			var r := 6.0 + rng_m.next() * rad_m
+			var a := rng_m.next() * TAU
+			var pr := 2.4 + rng_m.next() * 2.8
+			var rw := 0.24 + rng_m.next() * 0.16
+			var yaw0 := rng_m.next() * TAU
+			if (i % 2) != mat_idx:
+				continue
+			var px := cx + cos(a) * r
+			var pz := cz + sin(a) * r
+			var n_sides := 6
+			for si: int in n_sides:
+				var a0 := yaw0 + float(si) * TAU / float(n_sides)
+				var a1 := yaw0 + float(si + 1) * TAU / float(n_sides)
+				var p_out0 := Vector2(px + cos(a0) * pr, pz + sin(a0) * pr)
+				var p_out1 := Vector2(px + cos(a1) * pr, pz + sin(a1) * pr)
+				var p_cr0 := Vector2(px + cos(a0) * (pr - rw * 0.5), pz + sin(a0) * (pr - rw * 0.5))
+				var p_cr1 := Vector2(px + cos(a1) * (pr - rw * 0.5), pz + sin(a1) * (pr - rw * 0.5))
+				var p_in0 := Vector2(px + cos(a0) * (pr - rw), pz + sin(a0) * (pr - rw))
+				var p_in1 := Vector2(px + cos(a1) * (pr - rw), pz + sin(a1) * (pr - rw))
+				var y_o0 := maxf(float(sampler.call("terrain_h", p_out0.x, p_out0.y)), float(sampler.call("water_h", p_out0.x, p_out0.y)) - 0.04) - 0.06
+				var y_o1 := maxf(float(sampler.call("terrain_h", p_out1.x, p_out1.y)), float(sampler.call("water_h", p_out1.x, p_out1.y)) - 0.04) - 0.06
+				var y_c0 := maxf(float(sampler.call("terrain_h", p_cr0.x, p_cr0.y)), float(sampler.call("water_h", p_cr0.x, p_cr0.y)) - 0.04) + 0.14
+				var y_c1 := maxf(float(sampler.call("terrain_h", p_cr1.x, p_cr1.y)), float(sampler.call("water_h", p_cr1.x, p_cr1.y)) - 0.04) + 0.14
+				var y_i0 := maxf(float(sampler.call("terrain_h", p_in0.x, p_in0.y)), float(sampler.call("water_h", p_in0.x, p_in0.y)) - 0.04) - 0.05
+				var y_i1 := maxf(float(sampler.call("terrain_h", p_in1.x, p_in1.y)), float(sampler.call("water_h", p_in1.x, p_in1.y)) - 0.04) - 0.05
+				var vo0 := Vector3(p_out0.x, y_o0, p_out0.y); var vo1 := Vector3(p_out1.x, y_o1, p_out1.y)
+				var vc0 := Vector3(p_cr0.x, y_c0, p_cr0.y); var vc1 := Vector3(p_cr1.x, y_c1, p_cr1.y)
+				var vi0 := Vector3(p_in0.x, y_i0, p_in0.y); var vi1 := Vector3(p_in1.x, y_i1, p_in1.y)
+				for q: Array in [[vo0, vo1, vc1, vc0], [vc0, vc1, vi1, vi0]]:
+					var nrm := ((q[1] as Vector3) - (q[0] as Vector3)).cross((q[3] as Vector3) - (q[0] as Vector3)).normalized()
+					if nrm.y < 0.0:
+						nrm = -nrm
+					for idx_q: int in [0, 1, 2, 0, 2, 3]:
+						var vq := q[idx_q] as Vector3
+						st.set_normal(nrm)
+						st.set_uv(Vector2(vq.x * 0.35, vq.z * 0.35))
+						st.add_vertex(vq)
+				has_tris = true
+		if has_tris:
+			var mi := MeshInstance3D.new()
+			mi.mesh = st.commit()
+			mi.material_override = _pbr_mats["pink_halite" if mat_idx == 0 else "white_halite"]
+			grp.add_child(mi)
 
 
 func _stage_bowl_station(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
@@ -511,12 +545,12 @@ func _stage_bowl_station(station_id: String, sampler: RefCounted, stats: Diction
 
 		"oasis":
 			# Bowl Sandstone Palm Gorge: Badgir wind-tower caravanserai, alembic still, resting camel train & Giant Bowl Mantises
-			_living.call("build_vernacular_structure", _bc_root, sampler, "izani_windcatcher_house", 604.0, 72.0, -0.75, 1.0)
+			_living.call("build_vernacular_structure", _bc_root, sampler, "izani_windcatcher_house", 606.0, 70.0, -0.75, 1.0)
 			stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
-			_place_sp("Catch_WindBaffleManzilCourt", 586.0, 86.0, 0.55, sampler, stats, true)
-			_place_sp("Catch_DomedSabilAndBirka", 574.0, 96.0, 0.35, sampler, stats)
-			_place_hs("dasri_copper_mezcal_alembic_rig", 594.0, 80.0, -0.45, sampler, stats)
-			_place_cg(["date_fardel", "mezcal_rack", "frankincense", "salt_bale"], 590.0, 84.0, 0.3, sampler, stats)
+			_place_sp("Catch_WindBaffleManzilCourt", 584.0, 88.0, 0.55, sampler, stats, true)
+			_place_sp("Catch_DomedSabilAndBirka", 568.0, 100.0, 0.35, sampler, stats)
+			_place_hs("dasri_copper_mezcal_alembic_rig", 600.0, 96.0, -0.45, sampler, stats)
+			_place_cg(["date_fardel", "mezcal_rack", "frankincense", "salt_bale"], 594.0, 92.0, 0.3, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["dasri_nomad_dromedary", "dasri_salt_train", "donkey"],
@@ -574,34 +608,37 @@ func _stage_bowl_station(station_id: String, sampler: RefCounted, stats: Diction
 # 4. STAGING: SE OUTER WALL & GODSGATE (`seouterwall`, 6 STATIONS)
 # ==============================================================================
 
-func _build_godsgate_highway_and_bore_collar(sampler: RefCounted) -> void:
-	var gy := CtbLiving._min_corner_y(sampler, 0.0, 0.0, 14.0) - 0.30
+func _build_godsgate_highway_approach(sampler: RefCounted) -> void:
+	## Cohesive cyclopean Ancient Godsgate Highway approach (`z = +11.6..+47.6 m`, `yaw = 0.0`) leading cleanly up to
+	## the south threshold of `Catch_BabAlHawaVentSanctuary` at `(0, 0)` — zero colliding BoxMesh/PrismMesh/TorusMesh pile-ups!
 	var grp := Node3D.new()
-	grp.name = "GodsgateAncientHighwayAndVentCollar"
-	grp.position = Vector3(0.0, gy, 0.0)
-	# Sheared 30 m wide Ancient cyclopean concrete highway slab + twin monolithic parabolic wind-baffle ribs!
-	CtbLiving._add_box(grp, Vector3(28.0, 1.4, 54.0), Vector3(0.0, 0.45, 0.0), _pbr_mats["ancient_concrete"])
-	for sgn: float in [-1.0, 1.0]:
-		var baf := MeshInstance3D.new()
-		var pm := PrismMesh.new()
-		pm.size = Vector3(3.4, 7.6, 46.0)
-		baf.mesh = pm
-		baf.material_override = _pbr_mats["ancient_concrete"]
-		baf.position = Vector3(sgn * 13.5, 4.4, 0.0)
-		baf.rotation.z = -sgn * 0.18
-		grp.add_child(baf)
-	# Plugged 40 m-class Ancient bore ventilation collar venting warm +16 °C moist air!
-	var collar := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.outer_radius = 9.5
-	tm.inner_radius = 6.8
-	collar.mesh = tm
-	collar.material_override = _pbr_mats["ancient_concrete"]
-	collar.position = Vector3(14.0, 1.5, -12.0)
-	grp.add_child(collar)
+	grp.name = "GodsgateAncientHighwayApproach"
 	_bc_root.add_child(grp)
-	_living.call("build_steam_or_flame_plume", _bc_root, 14.0, gy + 2.2, -12.0, "steam", 8.5, 2.8)
-	_living.call("build_steam_or_flame_plume", _bc_root, 11.0, gy + 2.0, -9.0, "steam", 6.5, 2.2)
+
+	# 6 coursed 6.0 m Ancient highway carriageway bays (`z = +11.6..+47.6 m`) terrain-seated bay-by-bay with battered stone skirts
+	var n_bays := 6
+	var bay_len := 6.0
+	var road_w := 14.4
+	for bi: int in n_bays:
+		var zc := 14.6 + float(bi) * bay_len
+		var bay_y := CtbLiving._min_corner_y(sampler, 0.0, zc, 8.2)
+		# Frost-heaved sheared terminal bay at the south end (`bi == 5`) steps down into weathered cyclopean blocks
+		if bi < n_bays - 1:
+			CtbLiving._add_box(grp, Vector3(road_w, 1.35, bay_len - 0.16), Vector3(0.0, bay_y - 0.38, zc), _pbr_mats["ancient_concrete"])
+			for sgn: float in [-1.0, 1.0]:
+				# Chamfered cyclopean ashlar kerbstones & low weathered wind-parapet bollards (never colliding with the sanctuary!)
+				CtbLiving._add_box(grp, Vector3(1.35, 1.68, bay_len - 0.20), Vector3(sgn * (road_w * 0.5 + 0.55), bay_y - 0.24, zc), _pbr_mats["megabreccia"])
+				if bi % 2 == 0:
+					CtbLiving._add_box(grp, Vector3(1.15, 0.85, 1.45), Vector3(sgn * (road_w * 0.5 + 0.55), bay_y + 0.92, zc), _pbr_mats["ancient_concrete"])
+		else:
+			for si: int in 3:
+				var xo := (float(si) - 1.0) * 4.6
+				var drop := 0.14 * float(si % 2) + 0.12
+				CtbLiving._add_box(grp, Vector3(4.3, 1.25, 4.4 - float(si) * 0.45), Vector3(xo, bay_y - 0.42 - drop, zc - 0.5 + float(si) * 0.25), _pbr_mats["ancient_concrete"])
+
+	# Dressed stone winch plinth flanking the sanctuary's east court (`(+17.2, +1.5)` — completely clear of the crescent wall!)
+	var wy := CtbLiving._min_corner_y(sampler, 17.2, 1.5, 3.4)
+	CtbLiving._add_box(grp, Vector3(6.2, 1.25, 5.4), Vector3(17.2, wy - 0.42, 1.5), _pbr_mats["megabreccia"])
 
 
 func _stage_seouterwall_station(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
@@ -611,22 +648,28 @@ func _stage_seouterwall_station(station_id: String, sampler: RefCounted, stats: 
 
 	match station_id:
 		"babalhawa":
-			# Godsgate & Bab al-Hawa Vent-Shaft Sanctuary (+3,550 m)
-			_build_godsgate_highway_and_bore_collar(sampler)
-			_place_sp("Catch_BabAlHawaVentSanctuary", 4.0, -4.0, -0.68, sampler, stats, true)
-			_place_hs("catch_bab_al_hawa_shaft_winch", 12.0, -10.0, -0.68, sampler, stats)
-			_place_sp("Godsgate_FourTongueRimeShrine", -10.0, 6.0, 0.45, sampler, stats)
-			_place_sp("Catch_WindBaffleManzilCourt", -18.0, -14.0, 0.78, sampler, stats)
-			_place_cg(["tea_chest", "salt_bale", "memory_alloy", "talent_coffer"], -2.0, 2.0, -0.4, sampler, stats)
+			# Godsgate & Bab al-Hawa Vent-Shaft Sanctuary (+3,550 m):
+			# Single unified architectural axis (`yaw = 0.0`): North parabolic wind-baffle sanctuary at `(0, 0)` + warm +16 C
+			# steam rising directly from its central masonry vent-shaft collar + Ancient Godsgate Highway approach from the south
+			# (`z = +11.6..+47.6`) + sheltered Lee Manzil courtyard to the west (`(-22.5, +21.0)`) + east winch & Four-Tongue stele!
+			_build_godsgate_highway_approach(sampler)
+			var sanct := _place_sp("Catch_BabAlHawaVentSanctuary", 0.0, 0.0, 0.0, sampler, stats, true)
+			var sy_vent := sanct.position.y if sanct != null else float(sampler.call("terrain_h", 0.0, 2.2))
+			_living.call("build_steam_or_flame_plume", _bc_root, 0.0, sy_vent + 1.65, 2.4, "steam", 8.2, 2.4)
+			_living.call("build_steam_or_flame_plume", _bc_root, 0.9, sy_vent + 1.55, 3.2, "steam", 6.0, 1.8)
+			_place_hs("catch_bab_al_hawa_shaft_winch", 17.2, 1.5, -1.57, sampler, stats)
+			_place_sp("Godsgate_FourTongueRimeShrine", 12.6, 15.6, -0.28, sampler, stats)
+			_place_sp("Catch_WindBaffleManzilCourt", -22.5, 21.0, 0.0, sampler, stats, true)
+			_place_cg(["tea_chest", "salt_bale", "memory_alloy", "talent_coffer"], -4.6, 16.2, 0.0, sampler, stats)
 			stats["compounds_placed"] = int(stats["compounds_placed"]) + 1
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(
 				"spawn_moving_convoy", _bc_root, sampler,
 				["two_horns_sinter_convoy", "yuni_high_wagon", "xanadu_heavy_vault", "two_horns_tube_pack"],
-				[Vector2(-48.0, 44.0), Vector2(-16.0, 14.0), Vector2(16.0, -16.0), Vector2(48.0, -46.0)],
+				[Vector2(2.4, 46.0), Vector2(2.8, 25.0), Vector2(16.5, 11.5), Vector2(24.5, -14.0)],
 				1.14, 13.5, PackedFloat32Array(), "two_horns_guide"
 			))
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", 32.0, 18.0, -0.8, 7.0)
-			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", -34.0, -24.0, 0.6, 8.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "dv_crookwash_tur", 34.0, 18.0, -0.8, 7.0)
+			_living.call("spawn_wild_fauna", _bc_root, sampler, "suevite_lynx", -38.0, -24.0, 0.6, 8.0)
 			_living.call("spawn_wild_fauna", _bc_root, sampler, "condor", 12.0, -8.0, 0.4, 26.0, NAN, 26.0)
 			stats["fauna_total"] = 3
 
@@ -970,7 +1013,7 @@ func _queue_region_plant(
 	stats: Dictionary,
 	is_woody: bool
 ) -> void:
-	if _active_biome == "seouterwall" and _active_station == "babalhawa" and absf(px) < 18.0 and absf(pz) < 30.0:
+	if _active_biome == "seouterwall" and _active_station == "babalhawa" and px > -35.0 and px < 26.0 and pz > -15.0 and pz < 53.0:
 		return
 	if _active_biome == "bowl-sedesert" and _active_station == "mantis" and Vector2(px + 1138.5, pz - 758.5).length() < 6.0:
 		return
@@ -1015,15 +1058,18 @@ func _sync_region_env(env: Environment, biome_id: String, station_id: String, ni
 	elif biome_id in ["seouterwall", "stalker-gate"]:
 		haze_col = Color(0.76, 0.81, 0.88)
 		dens = 0.00044
+	env.glow_bloom = 0.0
+	env.glow_intensity = 0.18
+	env.glow_hdr_threshold = 1.50
 	env.fog_enabled = true
 	env.fog_light_color = haze_col.lerp(Color(0.03, 0.04, 0.06), night_k)
-	env.fog_light_energy = lerpf(0.76, 0.04, night_k)
-	env.fog_sun_scatter = lerpf(0.14, 0.0, night_k)
-	env.fog_density = lerpf(dens, dens * 0.40, night_k)
-	env.fog_aerial_perspective = lerpf(0.22, 0.0, night_k)
-	env.fog_sky_affect = lerpf(0.18, 0.0, night_k)
+	env.fog_light_energy = lerpf(0.64, 0.04, night_k)
+	env.fog_sun_scatter = lerpf(0.05, 0.0, night_k)
+	env.fog_density = lerpf(dens * 0.76, dens * 0.34, night_k)
+	env.fog_aerial_perspective = lerpf(0.12, 0.0, night_k)
+	env.fog_sky_affect = lerpf(0.10, 0.0, night_k)
 	env.volumetric_fog_enabled = day_k > 0.08
-	env.volumetric_fog_density = lerpf(0.0017, 0.0, night_k)
+	env.volumetric_fog_density = lerpf(0.0009, 0.0, night_k)
 	env.volumetric_fog_albedo = haze_col.lerp(Color(0.04, 0.05, 0.07), night_k)
 	env.volumetric_fog_emission = Color.BLACK
 	env.volumetric_fog_emission_energy = 0.0

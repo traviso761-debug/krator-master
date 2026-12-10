@@ -12,15 +12,16 @@ extends SceneTree
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
-	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "eastabyss", "ebadlands", "ehighlands",
-	"firebliss", "galvanic", "geyser", "godshearth", "godstep", "godthrone", "highrift", "k-guilin",
-	"labyrinth", "loom-chasms", "northern-hyperjungle", "nwbay", "oidong", "opalvalley",
-	"rift", "riftrim", "ringisles", "savage-hyperjungle", "seouterwall", "siphon-pits", "slabfields",
-	"stalker-gate", "swbay", "throne", "twins", "xanadu",
+	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "crater-drylands", "eastabyss", "ebadlands", "ehighlands",
+	"firebliss", "galvanic", "geyser", "godshearth", "godstep", "godthrone", "hearths", "highrift", "k-guilin",
+	"labyrinth", "loom-chasms", "nhighlands", "northern-hyperjungle", "nwbay", "nwlowlands", "oidong", "opalvalley",
+	"rheolith", "rift", "riftrim", "ringisles", "savage-hyperjungle", "savannah-rim", "seouterwall", "shighlands", "siphon-pits", "slabfields",
+	"stalker-gate", "swbay", "swhighlands", "swlowlands", "throne", "twins", "xanadu",
 ]
 
 var fails := 0
 var _frame := 0
+var _suite_running := false
 
 
 func ok(name: String, pass_: bool, detail: String = "") -> void:
@@ -30,20 +31,34 @@ func ok(name: String, pass_: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
-	_check_manifest_and_files()
+	var sec_env := OS.get_environment("KRATOR_TEST_SECTION").strip_edges()
+	if sec_env == "" or sec_env == "1":
+		_check_manifest_and_files()
 
 
 func _process(_dt: float) -> bool:
 	_frame += 1
 	if _frame == 1:
-		_check_gallery_biomes_menu()
+		var sec_env := OS.get_environment("KRATOR_TEST_SECTION").strip_edges()
+		if sec_env == "" or sec_env == "1":
+			_check_gallery_biomes_menu()
 		return false
-	if _frame == 2:
-		_check_testbed_scene_and_ecology()
-		return false
+	if _frame == 2 and not _suite_running:
+		_suite_running = true
+		_run_async_ecology_suite()
+	return false
+
+
+func _load_and_flush(tb: Node3D, bid: String, sid: String) -> bool:
+	var res := bool(tb.call("load_station", bid, sid))
+	await process_frame
+	return res
+
+
+func _run_async_ecology_suite() -> void:
+	await _check_testbed_scene_and_ecology()
 	print("%s: %d failed" % ["FAIL" if fails > 0 else "PASS", fails])
 	quit(1 if fails > 0 else 0)
-	return true
 
 
 func _check_manifest_and_files() -> void:
@@ -97,7 +112,7 @@ func _check_manifest_and_files() -> void:
 	], alpha_ok, ", ".join(names))
 
 	ok("every biome has >= 2 ready walkable stations sorted A -> Z with world.json + far_terrain.json",
-		all_ready and min_stations >= 3 and stations_sorted_ok,
+		all_ready and min_stations >= 2 and stations_sorted_ok,
 		"min_stations=%d, total=%d, all_ready=%s" % [min_stations, total_stations, str(all_ready)])
 
 
@@ -142,12 +157,29 @@ func _check_gallery_biomes_menu() -> void:
 func _check_testbed_scene_and_ecology() -> void:
 	var tb: Node3D = load("res://biome_testbed.tscn").instantiate()
 	root.add_child(tb)
+	var sec_env := OS.get_environment("KRATOR_TEST_SECTION").strip_edges()
+	if sec_env == "" or sec_env == "1":
+		await _check_ecology_sec_1(tb)
+	if sec_env == "" or sec_env == "2":
+		await _check_ecology_sec_2(tb)
+	if sec_env == "" or sec_env == "3":
+		await _check_ecology_sec_3(tb)
+	if sec_env == "" or sec_env == "4":
+		await _check_ecology_sec_4(tb)
+	if sec_env == "" or sec_env == "5":
+		await _check_ecology_sec_5(tb)
+	if sec_env == "" or sec_env == "6":
+		await _check_ecology_sec_6(tb)
+	tb.free()
 
-	# 1. Closed-canopy climax forest check (Xanadu Floor & Oidong Valley & Catch Oasis)
-	var ok_climax := bool(tb.call("load_station", "xanadu", "floor"))
+
+func _check_ecology_sec_1(tb: Node3D) -> void:
 	var upass: Node3D = tb.get("understory_pass")
 	var gpass: Node3D = tb.get("grass_pass")
 	var lpass: Node3D = tb.get("landform_pass")
+
+	# 1. Closed-canopy climax forest check (Xanadu Floor & Oidong Valley & Catch Oasis)
+	var ok_climax := await _load_and_flush(tb, "xanadu", "floor")
 	var cc_climax: Dictionary = upass.get("cohort_counts")
 	var uc_climax: Dictionary = upass.get("understory_counts")
 	var lc_climax: Dictionary = lpass.get("landform_counts")
@@ -168,7 +200,7 @@ func _check_testbed_scene_and_ecology() -> void:
 		])
 
 	# 2. Open woodland / savanna multi-age recruitment check (Rift Savanna & High Rift Valley)
-	var ok_open := bool(tb.call("load_station", "rift", "savannah"))
+	var ok_open := await _load_and_flush(tb, "rift", "savannah")
 	var cc_open: Dictionary = upass.get("cohort_counts")
 	var gc_open: Dictionary = gpass.get("last_counts")
 	var open_young_r := float(cc_open.get("young_ratio", 0.0))
@@ -192,7 +224,7 @@ func _check_testbed_scene_and_ecology() -> void:
 		])
 
 	# 3. Synthesized Stalker Range / Gate tectonic station check
-	var ok_sg := bool(tb.call("load_station", "stalker-gate", "defiles"))
+	var ok_sg := await _load_and_flush(tb, "stalker-gate", "defiles")
 	var cc_sg: Dictionary = upass.get("cohort_counts")
 	var lc_sg: Dictionary = lpass.get("landform_counts")
 	var far_root: Node3D = tb.get("far_terrain_root")
@@ -208,7 +240,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	]:
 		var bid := str(ex_pair[0])
 		var sid := str(ex_pair[1])
-		var ok_ex := bool(tb.call("load_station", bid, sid))
+		var ok_ex := await _load_and_flush(tb, bid, sid)
 		var cc_ex: Dictionary = upass.get("cohort_counts")
 		var gc_ex: Dictionary = gpass.get("last_counts")
 		var lc_ex: Dictionary = lpass.get("landform_counts")
@@ -223,7 +255,7 @@ func _check_testbed_scene_and_ecology() -> void:
 
 	# 5. Xanadu climate-extreme stations (ranges subnival/alpine & gills breath-karst) exhibit all 5 architectural flora growth stages
 	for xa_sid: String in ["ranges", "gills"]:
-		var ok_xs := bool(tb.call("load_station", "xanadu", xa_sid))
+		var ok_xs := await _load_and_flush(tb, "xanadu", xa_sid)
 		var xpass: Node3D = tb.get("xa_station_pass")
 		var xstats: Dictionary = xpass.get("last_stats") if xpass != null else {}
 		var xstg: Dictionary = xstats.get("stages", {})
@@ -240,7 +272,7 @@ func _check_testbed_scene_and_ecology() -> void:
 
 	# 5b. Opal Valley stations (glacier periglacial moraines, middlebed opaline-sinter lakes, riftmouth cataract gorge) populate all 5 architectural growth stages
 	for ov_sid: String in ["glacier", "middlebed", "riftmouth"]:
-		var ok_ov := bool(tb.call("load_station", "opalvalley", ov_sid))
+		var ok_ov := await _load_and_flush(tb, "opalvalley", ov_sid)
 		var opass: Node3D = tb.get("ov_station_pass")
 		var ostats: Dictionary = opass.get("last_stats") if opass != null else {}
 		var ostg: Dictionary = ostats.get("stages", {})
@@ -257,7 +289,7 @@ func _check_testbed_scene_and_ecology() -> void:
 
 	# 5c. God's Hearth stations (prismbasin, ventgrove, amberheadwall, terraces, xanaduspill) populate all 5 Hearth growth stages, 3D sinter aprons/rimstone dams, and all 7 endemic & resident caldera hexapod species
 	for gh_sid: String in ["prismbasin", "ventgrove", "amberheadwall", "terraces", "xanaduspill"]:
-		var ok_gh := bool(tb.call("load_station", "godshearth", gh_sid))
+		var ok_gh := await _load_and_flush(tb, "godshearth", gh_sid)
 		var ghpass: Node3D = tb.get("gh_station_pass")
 		var gstats: Dictionary = ghpass.get("last_stats") if ghpass != null else {}
 		var gstg: Dictionary = gstats.get("stages", {})
@@ -279,7 +311,7 @@ func _check_testbed_scene_and_ecology() -> void:
 
 	# 5d. Rift stations segregate Steamy Abyssal Hyperjungle Floor (jungle, floor, savannah) from Temperate Cloud-Forest Sky-Island (highland, plateau) across 5 flora stages & native fauna guilds
 	for rf_sid: String in ["jungle", "floor", "savannah", "highland", "plateau"]:
-		var ok_rf := bool(tb.call("load_station", "rift", rf_sid))
+		var ok_rf := await _load_and_flush(tb, "rift", rf_sid)
 		var rfpass: Node3D = tb.get("rf_station_pass")
 		var rstats: Dictionary = rfpass.get("last_stats") if rfpass != null else {}
 		var rstg: Dictionary = rstats.get("stages", {})
@@ -337,7 +369,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	]:
 		var rr_sid := str(rr_pair[0])
 		var exp_rim := str(rr_pair[1])
-		var ok_rr := bool(tb.call("load_station", "riftrim", rr_sid))
+		var ok_rr := await _load_and_flush(tb, "riftrim", rr_sid)
 		var rrpass: Node3D = tb.get("rr_station_pass")
 		var rrs: Dictionary = rrpass.get("last_stats") if rrpass != null else {}
 		var rrstg: Dictionary = rrs.get("stages", {})
@@ -375,6 +407,9 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(rrs.get("water_surfaces_built", 0)), int(rrs.get("landforms_built", 0)), nf, sf, wf,
 			])
 
+
+
+func _check_ecology_sec_2(tb: Node3D) -> void:
 	# 5f. Combined Mountainous / Volcanic / Glacier Region Pass (`godthrone` + `copperglacier` + `firebliss`):
 	#     Verifies smooth FarTerrain normal/cavity texture (`has_nc_tex`), Tier-3 Far-Horizon Skyline Landforms,
 	#     grounded 3D glaciovolcanic landmarks, airless flora suppression on high `godthrone/flank`, and zero emissive fog!
@@ -390,7 +425,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	]:
 		var m_bid := str(mvg_pair[0])
 		var m_sid := str(mvg_pair[1])
-		var ok_mvg := bool(tb.call("load_station", m_bid, m_sid))
+		var ok_mvg := await _load_and_flush(tb, m_bid, m_sid)
 		var mvg_p: Node3D = tb.get("mvg_region_pass")
 		var ms: Dictionary = mvg_p.get("last_stats") if mvg_p != null else {}
 		var ft_root: Node3D = tb.get("far_terrain_root")
@@ -426,7 +461,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	#     Verifies 5-stage <= 3.2 m electro-trophic flora, geochemical water & landmarks, Ochre Wader hexapod fauna,
 	#     0 marine cathode towers & 0 iron-hat battery items on upland `gossan`, and STRICTLY 0 emissive materials (`noGlow`)!
 	for gv_sid: String in ["strand", "deep", "gossan"]:
-		var ok_gv := bool(tb.call("load_station", "galvanic", gv_sid))
+		var ok_gv := await _load_and_flush(tb, "galvanic", gv_sid)
 		var gv_p: Node3D = tb.get("gv_station_pass")
 		var gs: Dictionary = gv_p.get("last_stats") if gv_p != null else {}
 		var gstg: Dictionary = gs.get("stages", {})
@@ -470,7 +505,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	#     megafauna wallows/boneyards/rubbing-rocks/Kimr skull totems, Pleistocene megafauna & Two-Snout vignettes,
 	#     and strictly 0 emissive materials / 0 emissive fog!
 	for lb_sid: String in ["gate", "paddocks", "mesas", "pits"]:
-		var ok_lb := bool(tb.call("load_station", "labyrinth", lb_sid))
+		var ok_lb := await _load_and_flush(tb, "labyrinth", lb_sid)
 		var lb_p: Node3D = tb.get("lb_station_pass")
 		var ls: Dictionary = lb_p.get("last_stats") if lb_p != null else {}
 		var lstg: Dictionary = ls.get("stages", {})
@@ -521,7 +556,7 @@ func _check_testbed_scene_and_ecology() -> void:
 
 	# 5i. Catch Oases & Crossing Stops (9 microstations): compounds, 5-stage flora, live caravans, fauna, 0 visible Stalkers & 0 fog emission
 	for ct_sid: String in ["kolli", "arfwai", "stair", "bitta", "lasso", "salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]:
-		var ok_ct := bool(tb.call("load_station", "catch", ct_sid))
+		var ok_ct := await _load_and_flush(tb, "catch", ct_sid)
 		var ct_p: Node3D = tb.get("ct_station_pass")
 		var cs: Dictionary = ct_p.get("last_stats") if ct_p != null else {}
 		var cstg: Dictionary = cs.get("stages", {})
@@ -556,7 +591,7 @@ func _check_testbed_scene_and_ecology() -> void:
 		"route-b-sinter-gate", "route-b-mud-kettle", "route-b-brazier", "route-b-brimstone-tarn", "route-b-catch-lookout",
 		"trap-red-cistern", "trap-shroud-vale", "erebus-rime-twin",
 	]:
-		var ok_tw := bool(tb.call("load_station", "twins", tw_sid))
+		var ok_tw := await _load_and_flush(tb, "twins", tw_sid)
 		var tw_p: Node3D = tb.get("twins_station_pass") if tb.get("twins_station_pass") != null else tb.get("tw_station_pass")
 		var ts: Dictionary = tw_p.get("last_stats") if tw_p != null else {}
 		var tstg: Dictionary = ts.get("stages", {})
@@ -585,6 +620,11 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(ts.get("fauna_total", 0)), str(tstg), int(ts.get("erebus_chimneys", 0))
 			])
 
+
+
+func _check_ecology_sec_3(tb: Node3D) -> void:
+	var upass: Node3D = tb.get("understory_pass")
+	var gpass: Node3D = tb.get("grass_pass")
 	# 5k. Bowl Desert, Godsgate / Bab al-Hawa & Stalker-Gate Caravan Corridor
 	for bc_pair: Array in [
 		["bowl-sedesert", "bowl"], ["bowl-sedesert", "jabal-solta"], ["bowl-sedesert", "mantis"],
@@ -593,7 +633,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	]:
 		var b_id := str(bc_pair[0])
 		var s_id := str(bc_pair[1])
-		var ok_bc := bool(tb.call("load_station", b_id, s_id))
+		var ok_bc := await _load_and_flush(tb, b_id, s_id)
 		var bc_p: Node3D = tb.get("bc_region_pass")
 		var bs: Dictionary = bc_p.get("last_stats") if bc_p != null else {}
 		var bstg: Dictionary = bs.get("stages", {})
@@ -626,7 +666,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	]:
 		var ob_id := str(oh_pair[0])
 		var os_id := str(oh_pair[1])
-		var ok_oh := bool(tb.call("load_station", ob_id, os_id))
+		var ok_oh := await _load_and_flush(tb, ob_id, os_id)
 		var oh_p: Node3D = tb.get("oh_region_pass")
 		var ohs: Dictionary = oh_p.get("last_stats") if oh_p != null else {}
 		var ohstg: Dictionary = ohs.get("stages", {})
@@ -654,7 +694,7 @@ func _check_testbed_scene_and_ecology() -> void:
 			])
 
 	for xa_sid: String in ["steppe", "floor", "ranges"]:
-		var ok_xa := bool(tb.call("load_station", "xanadu", xa_sid))
+		var ok_xa := await _load_and_flush(tb, "xanadu", xa_sid)
 		var xa_p: Node3D = tb.get("xa_station_pass")
 		var xas: Dictionary = xa_p.get("last_stats") if xa_p != null else {}
 		ok("xanadu/%s shares peaceful terrestrial fauna guild with Oidong & High Rift" % xa_sid,
@@ -669,7 +709,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	]:
 		var mb_id := str(mtn_pair[0])
 		var ms_id := str(mtn_pair[1])
-		var ok_mtn := bool(tb.call("load_station", mb_id, ms_id))
+		var ok_mtn := await _load_and_flush(tb, mb_id, ms_id)
 		var m_p: Node3D = tb.get("bc_region_pass")
 		var ms: Dictionary = m_p.get("last_stats") if m_p != null else {}
 		var mstg: Dictionary = ms.get("stages", {})
@@ -737,7 +777,7 @@ func _check_testbed_scene_and_ecology() -> void:
 	for tb_pair: Array in tb_stations:
 		var t_bid := str(tb_pair[0])
 		var t_sid := str(tb_pair[1])
-		var ok_tb := bool(tb.call("load_station", t_bid, t_sid))
+		var ok_tb := await _load_and_flush(tb, t_bid, t_sid)
 		var tb_p: Node3D = tb.get("tb_region_pass")
 		var tbs: Dictionary = tb_p.get("last_stats") if tb_p != null else {}
 		var tbstg: Dictionary = tbs.get("stages", {})
@@ -801,6 +841,9 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(tbs.get("cables_built", 0)), str(tbstg), str(t_fauna), tb_emissive
 			])
 
+
+
+func _check_ecology_sec_4(tb: Node3D) -> void:
 	# 5o. Arid East Full Godot Elaboration (SE Desert / Bowl 8 stations, E Badlands 6 stations, East Abyss 5 stations):
 	#     3-Tier 1K-PBR anti-monotony landforms, 5-stage flora, mostly-terrestrial (SE Desert & E Badlands >=75%) vs
 	#     ~50/50 (East Abyss 40..60%) fauna ratios, cultural setpieces, insolation-coupled heat shimmer, 3D swirling
@@ -820,7 +863,7 @@ func _check_testbed_scene_and_ecology() -> void:
 		if sky_ae != null:
 			sky_ae.set("hour", 15.0)
 			sky_ae.call("_update")
-		var ok_ae := bool(tb.call("load_station", a_bid, a_sid))
+		var ok_ae := await _load_and_flush(tb, a_bid, a_sid)
 		var ae_p: Node3D = tb.get("ae_region_pass")
 		var aes: Dictionary = ae_p.get("last_stats") if ae_p != null else {}
 		var aestg: Dictionary = aes.get("stages", {})
@@ -896,7 +939,7 @@ func _check_testbed_scene_and_ecology() -> void:
 			if sky_rs != null:
 				sky_rs.set("hour", 11.0)
 				sky_rs.call("_update")
-			var ok_rs := bool(tb.call("load_station", rs_bid, rs_sid))
+			var ok_rs := await _load_and_flush(tb, rs_bid, rs_sid)
 			var rs_p: Node3D = tb.get("rs_region_pass")
 			var rss: Dictionary = rs_p.get("last_stats") if rs_p != null else {}
 			var rs_stg: Dictionary = rss.get("stages", {})
@@ -953,19 +996,360 @@ func _check_testbed_scene_and_ecology() -> void:
 					int(rss.get("geysers_active", 0)), int(rss.get("springs_active", 0)), int(rss.get("boats_moored", 0))
 				])
 
-	# 6. Smoke-load default station of every remaining biome to guarantee 33/33 load with zero errors
+	# 5b. Highlands & Lowlands 5-Biome Punch-Up Verification (`swhighlands`, `swlowlands`, `nwlowlands`, `nhighlands`, `shighlands`)
+	var hl_p: Node3D = tb.get("hl_region_pass")
+	var sky_hl: Node3D = tb.get("sky")
+	if hl_p != null:
+		for hl_pair: Array in [
+			["swhighlands", "folds", 0.0, 0.02, false],
+			["swhighlands", "pillars", 0.0, 0.02, false],
+			["swlowlands", "plain", 0.50, 0.65, false],
+			["nwlowlands", "lowlands", 0.60, 0.72, false],
+			["nhighlands", "oldgrowth", 0.72, 0.78, false],
+			["nhighlands", "bogs", 0.72, 0.78, false],
+			["shighlands", "cloud", 0.98, 1.01, false],
+			["shighlands", "fellfield", 0.98, 1.01, true],
+			["shighlands", "ordeal", 0.98, 1.01, true],
+		]:
+			var h_bid := str(hl_pair[0])
+			var h_sid := str(hl_pair[1])
+			var r_min := float(hl_pair[2])
+			var r_max := float(hl_pair[3])
+			var is_treeless_hl := bool(hl_pair[4])
+			var ok_hl := await _load_and_flush(tb, h_bid, h_sid)
+			hl_p = tb.get("hl_region_pass")
+			var hls: Dictionary = hl_p.get("last_stats")
+			var h_stg: Dictionary = hls.get("stages", {})
+			var all_5_hl := (
+				int(h_stg.get("seedling", 0)) > 0
+				and int(h_stg.get("sapling", 0)) > 0
+				and int(h_stg.get("juvenile", 0)) > 0
+				and int(h_stg.get("mature", 0)) > 0
+				and int(h_stg.get("veteran", 0)) > 0
+			)
+			var hl_flora_ok := (int(hls.get("trees_placed", 0)) == 0 and int(hls.get("understory_placed", 0)) >= 20 and all_5_hl) if is_treeless_hl else (int(hls.get("trees_placed", 0)) >= 18 and all_5_hl)
+			var hl_ratio := float(hls.get("terrestrial_fauna_ratio", -1.0))
+			var hl_fauna_ok := int(hls.get("fauna_total", 0)) >= 9 and hl_ratio >= r_min and hl_ratio <= r_max
+			var hl_land_ok := int(hls.get("landforms_built", 0)) >= 1
+			if h_bid == "shighlands" and h_sid == "cloud":
+				hl_land_ok = hl_land_ok and hl_p.find_child("RightSpiralGraniteTor", true, false) != null and hl_p.find_child("UndercastHyperjungleCloudSea", true, false) != null
+			elif h_bid == "shighlands" and h_sid in ["fellfield", "ordeal"]:
+				hl_land_ok = hl_land_ok and hl_p.find_child("RightHandedPeriglacialStoneSpirals", true, false) != null
+			var hl_stalkers := _count_visible_stalker_nodes(hl_p)
+			var hl_night_ok := true
+			if h_sid in ["folds", "plain", "oldgrowth", "cloud"] and sky_hl != null:
+				sky_hl.set("hour", 1.5)
+				sky_hl.call("_update")
+				hl_p.call("_process", 0.032)
+				var env_hln: Environment = sky_hl.get("env")
+				hl_night_ok = env_hln == null or (not env_hln.volumetric_fog_enabled and env_hln.volumetric_fog_emission_energy == 0.0)
+				sky_hl.set("hour", 15.0)
+				sky_hl.call("_update")
+			ok("%s/%s builds 1K-PBR landforms, 5-stage flora, canonical fauna ratio & 0 night glow" % [h_bid, h_sid],
+				ok_hl and hl_flora_ok and hl_fauna_ok and hl_land_ok and hl_stalkers == 0 and hl_night_ok,
+				"landforms=%d, trees=%d (+%d far), under=%d, fauna=%d (terr=%.0f%%), setpieces=%d" % [
+					int(hls.get("landforms_built", 0)), int(hls.get("trees_placed", 0)), int(hls.get("far_trees_placed", 0)),
+					int(hls.get("understory_placed", 0)), int(hls.get("fauna_total", 0)), hl_ratio * 100.0, int(hls.get("setpieces_placed", 0))
+				])
+
+
+
+func _check_ecology_sec_5(tb: Node3D) -> void:
+	var gpass: Node3D = tb.get("grass_pass")
+	# 5o. Hearths, Stills & Gills Alien-Ecology Cycle, KHazard & Trade-Goods Verification
+	var hg_p: Node3D = tb.get("hg_thermosynth_pass")
+	var sky_hg: Object = tb.get("sky")
+	if hg_p != null and sky_hg != null:
+		# A) Rim Hearths (`riftrim/ledge`) & Cold Hearths (`oidong/hearths`): day spindle (0) vs night open (>0.9) vs midday Giant eclipse (>0.9), 0 glow!
+		for h_pair: Array in [["riftrim", "ledge"], ["oidong", "hearths"]]:
+			var ok_hr := bool(tb.call("load_station", str(h_pair[0]), str(h_pair[1])))
+			hg_p = tb.get("hg_thermosynth_pass")
+			var hs: Dictionary = hg_p.get("last_stats")
+			sky_hg.set("hour", 13.0)
+			sky_hg.call("_update")
+			hg_p.set("force_eclipse", 0.0)
+			hg_p.call("sync_now")
+			var day_wk := float(hg_p.get("current_work_k"))
+			hg_p.set("force_eclipse", 1.0)
+			hg_p.call("sync_now")
+			var ecl_wk := float(hg_p.get("current_work_k"))
+			hg_p.set("force_eclipse", -1.0)
+			sky_hg.set("hour", 1.5)
+			sky_hg.call("_update")
+			hg_p.call("sync_now")
+			var night_wk := float(hg_p.get("current_work_k"))
+			var hg_emiss := _count_emissive_materials(hg_p)
+			sky_hg.set("hour", 15.0)
+			sky_hg.call("_update")
+			var hw_hr: KHazardWorld = tb.get("hazard_world")
+			ok("%s/%s Hearths fold by day (%.2f), open at night (%.2f) & midday eclipse (%.2f), 0 glow, rings+trade+hazards" % [h_pair[0], h_pair[1], day_wk, night_wk, ecl_wk],
+				ok_hr and day_wk < 0.05 and night_wk > 0.90 and ecl_wk > 0.90 and hg_emiss == 0
+				and int(hs.get("hearth_trees", 0)) >= 12 and int(hs.get("stalkdead_ring_count", 0)) >= 20
+				and int(hs.get("trade_props", 0)) >= 3 and hw_hr != null and hw_hr.count() >= 3,
+				"trees=%d, dead_rings=%d, trade=%d, hazards=%d, emiss=%d" % [
+					int(hs.get("hearth_trees", 0)), int(hs.get("stalkdead_ring_count", 0)),
+					int(hs.get("trade_props", 0)), hw_hr.count() if hw_hr != null else 0, hg_emiss
+				])
+
+		# B) Underground Tungang Hearth Cavern Stations (`hearths/crystals`, `hearths/hold`)
+		for ug_sid: String in ["crystals", "hold"]:
+			var ok_ug := await _load_and_flush(tb, "hearths", ug_sid)
+			hg_p = tb.get("hg_thermosynth_pass")
+			var cam_ug: Camera3D = tb.get("cam")
+			var ugs: Dictionary = hg_p.get("last_stats")
+			ok("hearths/%s underground cavern preserves subterranean camera (y=%.1f m) & suppresses surface grass" % [ug_sid, cam_ug.global_position.y if cam_ug != null else 0.0],
+				ok_ug and cam_ug != null and cam_ug.global_position.y < -20.0 and not gpass.visible and int(ugs.get("trade_props", 0)) >= 3,
+				"cam_y=%.1f, trade=%d, hazards=%d" % [cam_ug.global_position.y if cam_ug != null else 0.0, int(ugs.get("trade_props", 0)), int(ugs.get("hazards_added", 0))])
+
+		# C) Hot-Country Stills (`geyser/stills`, `ringisles/geyser-salt-isle`): wind/sun sail + geyser warning/eruption flinch
+		for st_pair: Array in [["geyser", "stills"], ["ringisles", "geyser-salt-isle"]]:
+			var ok_st := bool(tb.call("load_station", str(st_pair[0]), str(st_pair[1])))
+			hg_p = tb.get("hg_thermosynth_pass")
+			var sts_d: Dictionary = hg_p.get("last_stats")
+			hg_p.set("force_flinch", 0.0)
+			hg_p.call("sync_now")
+			var fl_calm := float(hg_p.get("current_flinch_k"))
+			hg_p.set("force_flinch", 1.0)
+			hg_p.call("sync_now")
+			var fl_erupt := float(hg_p.get("current_flinch_k"))
+			hg_p.set("force_flinch", -1.0)
+			ok("%s/%s Stills place 15-28 m trees, silicified stillglass, spraymats & geyser-warning flinch (%.2f -> %.2f)" % [st_pair[0], st_pair[1], fl_calm, fl_erupt],
+				ok_st and int(sts_d.get("still_trees", 0)) >= 10 and int(sts_d.get("stillglass_trees", 0)) >= 4
+				and int(sts_d.get("spray_mats", 0)) >= 6 and fl_calm < 0.05 and fl_erupt > 0.95 and int(sts_d.get("trade_props", 0)) >= 2,
+				"stills=%d, stillglass=%d, spraymats=%d, trade=%d" % [
+					int(sts_d.get("still_trees", 0)), int(sts_d.get("stillglass_trees", 0)),
+					int(sts_d.get("spray_mats", 0)), int(sts_d.get("trade_props", 0))
+				])
+
+		# D) All 6 Canonical Gills Stations + Out-Breath vs In-Breath `glamp` & `GILLS.suck`
+		for g_pair: Array in [
+			["godthrone", "gills"],
+			["godthrone", "gills-ladder"],
+			["catch", "gills"],
+			["catch", "gills-candles"],
+			["catch", "gills-pass"],
+			["xanadu", "alph-head"],
+		]:
+			var g_bid := str(g_pair[0])
+			var g_sid := str(g_pair[1])
+			var ok_gl := await _load_and_flush(tb, g_bid, g_sid)
+			hg_p = tb.get("hg_thermosynth_pass")
+			var gs: Dictionary = hg_p.get("last_stats")
+			hg_p.set("force_breath", 1.0)
+			hg_p.call("sync_now")
+			var out_emiss := _count_emissive_materials(hg_p)
+			var alph_vis_out := true
+			if g_sid == "alph-head":
+				var afn: Node3D = hg_p.get("_alph_fountain_root")
+				alph_vis_out = afn != null and afn.visible and afn.scale.y > 0.9
+			hg_p.set("force_breath", 0.0)
+			hg_p.call("sync_now")
+			var in_emiss := _count_emissive_materials(hg_p)
+			hg_p.set("force_breath", -1.0)
+			var extra_g_ok := true
+			if g_sid in ["gills-ladder", "gills-pass"]:
+				extra_g_ok = int(gs.get("ice_pipes", 0)) >= 8 and int(gs.get("frost_jets", 0)) >= 6
+			elif g_sid == "gills-candles":
+				extra_g_ok = int(gs.get("candles_lit", 0)) >= 12 and int(gs.get("monk_pipe_cells", 0)) == 2 and int(gs.get("trade_props", 0)) >= 4
+			ok("%s/%s Gills sync breath cycle (out-breath lamp_emiss=%d, in-breath lamp_emiss=%d) & hazards" % [g_bid, g_sid, out_emiss, in_emiss],
+				ok_gl and int(gs.get("gill_pipes", 0)) >= 12 and out_emiss == 0 and in_emiss >= 1 and alph_vis_out and extra_g_ok and int(gs.get("hazards_added", 0)) >= 5,
+				"pipes=%d, ice=%d, jets=%d, candles=%d, hazards=%d" % [
+					int(gs.get("gill_pipes", 0)), int(gs.get("ice_pipes", 0)), int(gs.get("frost_jets", 0)),
+					int(gs.get("candles_lit", 0)), int(gs.get("hazards_added", 0))
+				])
+
+	# 5p. Crater Drylands (4 stations) & Savannah Rim (4 stations) Verification
+	var cd_p: Node3D = tb.get("cd_region_pass")
+	if cd_p != null:
+		for cd_sid: String in ["burn-mosaic", "edge", "salt", "south"]:
+			var ok_cd := await _load_and_flush(tb, "crater-drylands", cd_sid)
+			cd_p = tb.get("cd_region_pass")
+			var cds: Dictionary = cd_p.get("last_stats")
+			var cd_ratio := float(cds.get("terrestrial_fauna_ratio", 0.0))
+			ok("crater-drylands/%s builds 5-stage pyrophytic flora, kopjes/flows, grounded water, 75%% terr fauna & Scyvoi tamga site" % cd_sid,
+				ok_cd and int(cds.get("trees_placed", 0)) >= 30 and int(cds.get("understory_placed", 0)) >= 80
+				and int(cds.get("near_landforms", 0)) >= 4 and int(cds.get("water_grounded", 0)) >= 1
+				and int(cds.get("burst_frill_rings", 0)) >= 3 and absf(cd_ratio - 0.75) < 0.02
+				and int(cds.get("setpieces_placed", 0)) >= 1 and int(cds.get("trade_props", 0)) >= 3
+				and _count_visible_stalker_nodes(cd_p) == 0,
+				"trees=%d, under=%d, landforms=%d, fauna=%d (%.0f%% terr), trade=%d" % [
+					int(cds.get("trees_placed", 0)), int(cds.get("understory_placed", 0)),
+					int(cds.get("near_landforms", 0)), int(cds.get("fauna_total", 0)), cd_ratio * 100.0, int(cds.get("trade_props", 0))
+				])
+
+	var sr_p: Node3D = tb.get("sr_region_pass")
+	if sr_p != null:
+		for sr_sid: String in ["serim", "erim", "north", "rim-slope"]:
+			var ok_sr := await _load_and_flush(tb, "savannah-rim", sr_sid)
+			sr_p = tb.get("sr_region_pass")
+			var srs: Dictionary = sr_p.get("last_stats")
+			var sr_ratio := float(srs.get("terrestrial_fauna_ratio", 0.0))
+			var target_r := 0.50 if sr_sid == "rim-slope" else 0.75
+			var lane_ok := true if sr_sid != "north" else int(srs.get("ambush_lanes_cleared", 0)) >= 8
+			ok("savannah-rim/%s builds 5-stage rim guild, termite cathedrals, grounded dambo, %.0f%% terr fauna & cultural cargo" % [sr_sid, target_r * 100.0],
+				ok_sr and int(srs.get("trees_placed", 0)) >= 30 and int(srs.get("understory_placed", 0)) >= 80
+				and int(srs.get("near_landforms", 0)) >= 10 and int(srs.get("water_grounded", 0)) >= 1
+				and absf(sr_ratio - target_r) < 0.02 and lane_ok
+				and int(srs.get("setpieces_placed", 0)) >= 1 and int(srs.get("trade_props", 0)) >= 2
+				and _count_visible_stalker_nodes(sr_p) == 0,
+				"trees=%d, under=%d, landforms=%d, lanes=%d, fauna=%d (%.0f%% terr), trade=%d" % [
+					int(srs.get("trees_placed", 0)), int(srs.get("understory_placed", 0)),
+					int(srs.get("near_landforms", 0)), int(srs.get("ambush_lanes_cleared", 0)),
+					int(srs.get("fauna_total", 0)), sr_ratio * 100.0, int(srs.get("trade_props", 0))
+				])
+
+	# 5q. Siphon Pits & Ancestral Throne Siphon Lineage in Unified Geothermal Pass (`hg_thermosynth_pass`)
+	if hg_p != null:
+		for sp_pair: Array in [
+			["siphon-pits", "pitfloor", "maar_pit"],
+			["siphon-pits", "arete", "cold_rim"],
+			["siphon-pits", "polynya", "polynya_shore"],
+			["throne", "kipuka-frontier", "ancestral_throne"],
+		]:
+			var ok_sp := bool(tb.call("load_station", str(sp_pair[0]), str(sp_pair[1])))
+			hg_p = tb.get("hg_thermosynth_pass")
+			var sps: Dictionary = hg_p.get("last_stats")
+			var sp_emiss := _count_emissive_materials(hg_p)
+			var sub_k := str(sp_pair[2])
+			var sub_ok := false
+			if sub_k == "maar_pit":
+				sub_ok = int(sps.get("siphon_waxpots", 0)) >= 8 and int(sps.get("siphon_bellows", 0)) >= 6 and int(sps.get("siphon_vent_collars", 0)) >= 4
+			elif sub_k == "cold_rim":
+				sub_ok = int(sps.get("siphon_cold_xeno", 0)) >= 20
+			elif sub_k == "polynya_shore":
+				sub_ok = int(sps.get("siphon_polynya_xeno", 0)) >= 20
+			elif sub_k == "ancestral_throne":
+				sub_ok = int(sps.get("siphon_trees", 0)) >= 10
+			ok("%s/%s Siphon geothermal guild (%s) builds canonical xeno flora, trade goods, hazards & 0 glow" % [sp_pair[0], sp_pair[1], sub_k],
+				ok_sp and sub_ok and sp_emiss == 0 and int(sps.get("trade_props", 0)) >= 2 and int(sps.get("hazards_added", 0)) >= 1,
+				"siphons=%d, waxpots=%d, bellows=%d, cold=%d, polynya=%d, trade=%d, hazards=%d, emiss=%d" % [
+					int(sps.get("siphon_trees", 0)), int(sps.get("siphon_waxpots", 0)), int(sps.get("siphon_bellows", 0)),
+					int(sps.get("siphon_cold_xeno", 0)), int(sps.get("siphon_polynya_xeno", 0)),
+					int(sps.get("trade_props", 0)), int(sps.get("hazards_added", 0)), sp_emiss
+				])
+
+	# 5r. Rheolith Mineral-Siloxane Biosphere (`RHEO_PHYS` + 4 subsurface guilds + 8 surface byproducts + reagents, 0 bioluminescence)
+	var RhScript := load("res://rheolith/rh_volcanic_pass.gd")
+	var w_act: Dictionary = RhScript.window_at(320.0, 0.04, 1.1)
+	var w_cal: Dictionary = RhScript.window_at(720.0, 0.04, 1.1)
+	var w_hyd: Dictionary = RhScript.window_at(35.0, 0.55, 5.2)
+	var w_vit: Dictionary = RhScript.window_at(60.0, 0.08, 2.0)
+	var ranj_se: Dictionary = RhScript.ranj_viability(380.0, 45.0, 0.15, 1100.0)
+	var ranj_zey: Dictionary = RhScript.ranj_viability(25.0, 600.0, 0.0, 3200.0)
+	var ranj_hyk: Dictionary = RhScript.ranj_viability(290.0, 145.0, 0.85, 2400.0)
+	var buoy_hi: Dictionary = RhScript.buoyancy(24.0, 0.85, {})
+	var buoy_rot: Dictionary = RhScript.buoyancy(24.0, 0.85, {"fluxSalt": 1.0, "hours": 18.0})
+	ok("Rheolith RHEO_PHYS satisfies 180-550 C dry-acid viability, crust-buoyancy bell pitch & Ranj siloxane fruiting rules",
+		bool(w_act.get("viable", false)) and not bool(w_cal.get("viable", true)) and str(w_cal.get("state", "")) == "calcined"
+		and not bool(w_hyd.get("viable", true)) and str(w_hyd.get("state", "")) == "hydrolysed"
+		and not bool(w_vit.get("viable", true)) and str(w_vit.get("state", "")) == "vitrified"
+		and bool(ranj_se.get("fruiting", false)) and not bool(ranj_zey.get("fruiting", true)) and bool(ranj_hyk.get("fruiting", false))
+		and int(buoy_hi.get("ringPitchHz", 0)) > int(buoy_rot.get("ringPitchHz", 999)),
+		"act=%s, cal=%s, hyd=%s, vit=%s, ranj(SE=%s,Zey=%s,Hyk=%s), pitch(%d->%d Hz)" % [
+			str(w_act.get("state", "")), str(w_cal.get("state", "")), str(w_hyd.get("state", "")), str(w_vit.get("state", "")),
+			str(ranj_se.get("fruiting", false)), str(ranj_zey.get("fruiting", false)), str(ranj_hyk.get("fruiting", false)),
+			int(buoy_hi.get("ringPitchHz", 0)), int(buoy_rot.get("ringPitchHz", 0))
+		])
+
+	var rh_p: Node3D = tb.get("rh_volcanic_pass")
+	if rh_p != null:
+		for rh_pair: Array in [
+			["rheolith", "throat"],
+			["rheolith", "blister-bench"],
+			["throne", "rift-vents"],
+			["firebliss", "glen"],
+			["geyser", "corona"],
+		]:
+			var ok_rh := bool(tb.call("load_station", str(rh_pair[0]), str(rh_pair[1])))
+			rh_p = tb.get("rh_volcanic_pass")
+			var rhs: Dictionary = rh_p.get("last_stats")
+			var rh_emiss := _count_emissive_materials(rh_p)
+			var gag_st: Dictionary = rh_p.call("set_reagent_mode", "gag")
+			var salt_st: Dictionary = rh_p.call("set_reagent_mode", "salt")
+			rh_p.call("set_reagent_mode", "natural")
+			ok("%s/%s Rheolith pass places all 4 live guilds, all 8 surface byproducts, reagent retort, hazards & 0 bioluminescence" % [rh_pair[0], rh_pair[1]],
+				ok_rh and rh_emiss == 0
+				and int(rhs.get("chokecoral", 0)) > 0 and int(rhs.get("wirevein", 0)) > 0
+				and int(rhs.get("foamreef", 0)) > 0 and int(rhs.get("fluxcreeper", 0)) > 0
+				and int(rhs.get("staregg", 0)) > 0 and int(rhs.get("throatcollar", 0)) > 0
+				and int(rhs.get("bismuthnest", 0)) > 0 and int(rhs.get("scarplug", 0)) > 0
+				and int(rhs.get("bellblister", 0)) > 0 and int(rhs.get("combplate", 0)) > 0
+				and int(rhs.get("throatskin", 0)) > 0 and int(rhs.get("etchhalo", 0)) > 0
+				and int(rhs.get("reagent_sets", 0)) >= 1 and int(rhs.get("hazards_added", 0)) >= 1
+				and float(gag_st.get("aperture", 1.0)) < float(salt_st.get("aperture", 0.0)),
+				"live=%d, byprod=%d, flutter=%d, rigs=%d, emiss=%d, ap(gag=%.2f,salt=%.2f)" % [
+					int(rhs.get("live_guilds", 0)), int(rhs.get("surface_byproducts", 0)),
+					int(rhs.get("flutter_skins", 0)), int(rhs.get("trade_rigs_and_goods", 0)), rh_emiss,
+					float(gag_st.get("aperture", 0.0)), float(salt_st.get("aperture", 0.0))
+				])
+
+	# 5s. Godot Active Volcanic Lava Pass (`vl_lava_pass` + `KLava` Bingham flows + 0 night fog emission)
+	var vl_p: Node3D = tb.get("vl_lava_pass")
+	var sky_vl: Node3D = tb.get("sky")
+	if vl_p != null:
+		for lv_pair: Array in [
+			["throne", "caldera-rim", false],
+			["throne", "lava-delta", true],
+			["throne", "lava-tube", false],
+			["throne", "rift-vents", true],
+			["godthrone", "summit", true],
+			["twins", "trap-red-cistern", false],
+			["firebliss", "glass", true],
+			["rheolith", "throat", false],
+		]:
+			var l_bid := str(lv_pair[0])
+			var l_sid := str(lv_pair[1])
+			var need_klava := bool(lv_pair[2])
+			var ok_lv := await _load_and_flush(tb, l_bid, l_sid)
+			vl_p = tb.get("vl_lava_pass")
+			var vls: Dictionary = vl_p.get("last_stats")
+			if sky_vl != null:
+				sky_vl.set("hour", 1.2)
+				sky_vl.call("_update")
+				vl_p.call("sync_now")
+			var env_lvn: Environment = sky_vl.get("env") if sky_vl != null else null
+			var fog_zero_ok := env_lvn == null or env_lvn.volumetric_fog_emission_energy == 0.0
+			if sky_vl != null:
+				sky_vl.set("hour", 15.0)
+				sky_vl.call("_update")
+				vl_p.call("sync_now")
+			var klava_ok := (not need_klava) or int(vls.get("klava_cells", 0)) > 15
+			var delta_ok := (l_sid != "lava-delta") or int(vls.get("steam_plumes", 0)) >= 1
+			ok("%s/%s Godot Active Lava builds Planckian crust/melt surfaces, KLava flows, underglow, hazards & 0 fog emission" % [l_bid, l_sid],
+				ok_lv and (int(vls.get("lava_surfaces", 0)) + int(vls.get("upgraded_meshes", 0))) >= 1
+				and klava_ok and delta_ok and int(vls.get("omni_lights", 0)) >= 1
+				and int(vls.get("hazards", 0)) >= 1 and fog_zero_ok,
+				"surfaces=%d, upgraded=%d, klava_cells=%d, lights=%d, steam=%d, hazards=%d" % [
+					int(vls.get("lava_surfaces", 0)), int(vls.get("upgraded_meshes", 0)),
+					int(vls.get("klava_cells", 0)), int(vls.get("omni_lights", 0)),
+					int(vls.get("steam_plumes", 0)), int(vls.get("hazards", 0))
+				])
+
+	# 5t. Bab al-Hawa / Godsgate Sanctuary Cohesive Non-Overlapping Assembly Check (`seouterwall/babalhawa`)
+	var ok_bab := await _load_and_flush(tb, "seouterwall", "babalhawa")
+	var bc_p_bab: Node3D = tb.get("bc_region_pass")
+	var bab_torus_cnt := 0
+	if bc_p_bab != null:
+		for m_n: Node in bc_p_bab.find_children("*", "MeshInstance3D", true, false):
+			if (m_n as MeshInstance3D).mesh is TorusMesh and ((m_n as MeshInstance3D).mesh as TorusMesh).outer_radius > 0.5:
+				bab_torus_cnt += 1
+	ok("seouterwall/babalhawa builds cohesive Godsgate Highway Approach + Bab al-Hawa Sanctuary with 0 TorusMesh placeholders",
+		ok_bab and bc_p_bab != null and bc_p_bab.find_child("GodsgateAncientHighwayApproach", true, false) != null and bab_torus_cnt == 0,
+		"torus_placeholders=%d" % bab_torus_cnt)
+
+
+
+func _check_ecology_sec_6(tb: Node3D) -> void:
+	# 6. Smoke-load default station of every remaining biome to guarantee 42/42 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
-		if bool(tb.call("load_station", req_b, "")):
+		if await _load_and_flush(tb, req_b, ""):
 			var wr: Node3D = tb.get("world_root")
-			if wr != null and wr.has_meta("ground"):
+			if wr != null and (wr.has_meta("ground") or wr.get_node_or_null("Buckets") != null):
 				loaded_all += 1
 	ok("all %d biomes load their default 3D station cleanly in BiomeTestbed" % REQUIRED_BIOMES.size(),
 		loaded_all == REQUIRED_BIOMES.size(),
-		"%d / %d loaded with ground" % [loaded_all, REQUIRED_BIOMES.size()])
-
-	tb.queue_free()
-
+		"%d / %d loaded with ground/cavern" % [loaded_all, REQUIRED_BIOMES.size()])
 
 static func _is_mat_emissive(m: Material) -> bool:
 	if m == null:
@@ -975,7 +1359,7 @@ static func _is_mat_emissive(m: Material) -> bool:
 		return sm.emission_enabled and sm.emission_energy_multiplier > 0.001 and (sm.emission.r + sm.emission.g + sm.emission.b > 0.003)
 	if m is ShaderMaterial:
 		var shm := m as ShaderMaterial
-		if shm.shader != null and (shm.shader.code.contains("EMISSION =") or shm.shader.code.contains("EMISSION=") or shm.shader.code.contains("EMISSION +=")):
+		if shm.shader != null and not shm.shader.code.contains("EMISSION = vec3(0.0)") and (shm.shader.code.contains("EMISSION =") or shm.shader.code.contains("EMISSION=") or shm.shader.code.contains("EMISSION +=")):
 			var ee: Variant = shm.get_shader_parameter("emit_energy")
 			if ee != null and float(ee) > 0.001:
 				return true

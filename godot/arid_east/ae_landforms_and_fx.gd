@@ -181,21 +181,22 @@ static func build_toadstool_hoodoo(h_m: float, stem_r: float, cap_r: float, mat_
 
 
 static func build_stepped_mesa_butte(rad_m: float, h_m: float, mat_wall: Material, mat_talus: Material, seed_i: int) -> ArrayMesh:
-	## Flat-topped Wile E. Coyote red-sandstone mesa/butte with a flaring basal talus apron and proud caprock rim.
+	## Flat-topped stratified red-sandstone mesa/butte with a broad flaring basal talus pediment and stepped recessed cliff benches (strictly non-overhanging!).
 	var prof := [
-		[0.0, 1.24],
-		[0.20, 0.86],
-		[0.52, 0.78],
-		[0.58, 0.83],
-		[0.82, 0.76],
-		[0.88, 0.85],
-		[0.98, 0.82],
+		[0.0, 1.54],
+		[0.18, 1.18],
+		[0.38, 0.94],
+		[0.54, 0.88],
+		[0.60, 0.78],
+		[0.80, 0.74],
+		[0.86, 0.66],
+		[0.96, 0.63],
 		[1.0, 0.0],
 	]
 	return _swept_profile_mesh(
-		prof, 16, rad_m, rad_m * 0.86, h_m, 0.11,
-		Color(0.76, 0.46, 0.32), Color(0.90, 0.62, 0.42), Color(0.64, 0.38, 0.26), 0.22,
-		mat_talus, mat_wall, seed_i, 9, 0.06, 0.0
+		prof, 18, rad_m, rad_m * 0.86, h_m, 0.09,
+		Color(0.76, 0.46, 0.32), Color(0.90, 0.62, 0.42), Color(0.64, 0.38, 0.26), 0.36,
+		mat_talus, mat_wall, seed_i, 7, 0.04, 0.0
 	)
 
 
