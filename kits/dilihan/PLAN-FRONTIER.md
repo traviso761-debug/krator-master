@@ -232,6 +232,25 @@ wealth: poor 2,444, middle 3,796, rich 4,236, well under the caps. The diatomite
 `python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan-frontier.html --assert` (passed on SwiftShader; a GPU lane pass is
 D3's).
 
+**D2 as built (2026-12-10).** `DBW` (`biomes/dambasins/src/50-db-wrecks.js`) exports `hullOf`; the frontier page reads that
+file in place. `NBHULK` gained two primitives, `hullCut` (stations t0..t1 of a wreck's hull, stretched to the cut's length)
+and `hullCap` (the section at one station, a flat wall), and `hullSection` is a cut on its keel (basalt chocks when the keel
+stands clear) with both ends walled in mud brick (fired brick on the rich). A door cut in the plating stands 1 m up, above
+the bilge's turn, with timber steps; the rust vine climbs the west end. Rows: hulk steads on the strandline, reed houses by
+the lake. The dam basins' three pages and the highline station were rebuilt (byte changes only from the export) and
+verified; the east page's `leaf-stems` failure is on `main` already (the committed page fails it the same way).
+
+**D3 as built (2026-12-10).** Every room has its own door (rule `a door to every room` replaced `one door`): each cell of a
+row opens onto the yard, each wing cell of a dome court onto the court (`cell.face`), the door cell's door is the front door.
+The muster tower is a domed 4.2 m cell (room inside for a ladder) beside cells vaulted at 3.6. `DLFMOD.interior(H)` (and so
+`H.interior`) is a kits/interiors item keyed `dil_fr_<wealth>@<seed>`: one body per cell (a level per storey) and the hull as
+one room floored 1 m up; `tests/test-frontier-interiors.js` instantiates it through kits/interiors in node and finds every
+room reached. `DLFMOD.civic(kind, seed)` makes the four civic buildings (`fireHouse`, `musterHall`, `granaryYard`,
+`hulkHall`) as fixed plans on the rich menu; def `dil_fr_civic`. Rows: wind and muster towers, the civic buildings.
+**Not yet:** the page draws the houses solid, so the interiors are not on the page, `tools/asbuilt` has nothing to read and
+the build does not join `ASBUILT_NIGHTLY`; a hollow drawing (walls cut round the planned doors, `KDOORCUT`) is the next step
+for interiors on the page. A GPU-lane `verify.py --assert` and the owner's look at a shot a row are still owed.
+
 | Step | What | Done when |
 |---|---|---|
 | D0 | `88s` record; `tests/test-frontier.js` (`T.neg`: a dome on reed walls, a 4.8 m vault, a hull off the bed) | every rule holds over 10,000 seeds a wealth |

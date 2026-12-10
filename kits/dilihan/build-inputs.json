@@ -199,6 +199,7 @@
   },
   "build.py --frontier": {
    "inputs": {
+    "biomes/dambasins/src/50-db-wrecks.js": "617bfc90aa83ae5ee02f1b60197ea2f302506a3b7cc8060f5a50419126f15df9",
     "core/atmos/placeholder/81-sky.js": "ad22fb31cdfbbd20cb1f8ad919e4720e7db54094e4e778c46e7bd8ce7780e6ab",
     "core/clock/20-core-clock.js": "27f205a2e908a21cb5d07f07431352d7a02a214baf543fc94cd545d7d588ddbe",
     "core/door/10-core-door.js": "00ceccdcc016793a0ce0fbfd52a03142670c9426edf316878c829ef9e7ac34ea",
@@ -245,10 +246,10 @@
     "kits/ancients/src/54-mat-concrete.js": "2d389333570d294e50e2e8d93681b2e6f203971467e451804c851d0d8f0c1b83",
     "kits/ancients/src/69-mat-salvage.js": "0730715865d221e3309d62f5886d38a9922a4872d5b9f5fce3730c5351a0ed62",
     "kits/dilihan/PORT.md": "09bce6484a25ee051bdb18909c87cf70456646b2fe9d30b5d2598cb00da9c857",
-    "kits/dilihan/build.py": "4e439a08332fd4e544ed5bbc86af212f972451ed7e22958d0fca837a331d7804",
-    "kits/dilihan/extra/88s-dil-frontier-record.js": "d7d3f01787e060e8356c5c04e4874a7b28b260d9a7e4a24793275ff3be77e00f",
-    "kits/dilihan/extra/88t-dil-frontier-plan.js": "2353cc5330366be820e0f78096c0f02f3681af714f8d01ad347b8669740bfd09",
-    "kits/dilihan/extra/88u-dil-frontier-houses.js": "ee8b5ac8c16a73a7cf12b40494fed931f44b266aa3f070b2b2a9beb4cc1eea57",
+    "kits/dilihan/build.py": "63bab0fd63091165abdc22c6d2d237b60ac678ff1ddb3b72393e46c9d91723e0",
+    "kits/dilihan/extra/88s-dil-frontier-record.js": "0892ce6c574bfcda562a5b455620ff8969e7e4339fd74c31d1af7f9d8fb1205a",
+    "kits/dilihan/extra/88t-dil-frontier-plan.js": "196e13249f3d1c8a6d9cd60053cd0da3c56ff959603643d560ea8ea2e145cc62",
+    "kits/dilihan/extra/88u-dil-frontier-houses.js": "0ab51d7a0abf2f19e3c0a57891da3656210963f777ce605718daf82b3884b9fb",
     "kits/dilihan/materials.json": "9aaab3e8952ab79c633d57d6970395e880fc3ebd91ba09d82ee97b02d8e71517",
     "kits/dilihan/src/69r-dil-mat.js": "9986a0fcce48918e0393827a3b6f4d6caaedbd0638976c34e6ebeeaabceed8ae",
     "kits/dilihan/src/69s-dil-helpers.js": "2f8fcfbc5c806961c5cc157560d08b2ce88e8bcab524b3b132e1f9a537e0ab19",
@@ -257,7 +258,7 @@
     "kits/dilihan/src/72d-dil-civic.js": "330c74d5178c5eaa2d8c5b24daccf1acd48e10028b8762e146ddd4c1f60bba00",
     "kits/dilihan/src/73d-dil-trades.js": "049ad77f1258c505e465d09c4e6dbc8e82c7aba8004b826e6510e9b0bb59af35",
     "kits/dilihan/targets/frontier/88y-dlfr-matlib.js": "af5e68984010474eb993226d4587bb51ca2d6e674f4b8eea63b0ab4f59201086",
-    "kits/dilihan/targets/frontier/89z-rows.js": "4832f65fbdd5fed8afac7388fd855bd9671960f91853801befac62a293aea530",
+    "kits/dilihan/targets/frontier/89z-rows.js": "d2aa630a20b60d9aa463578d186ef3599bb7be186f184ed9c14262ee62228db3",
     "kits/dilihan/targets/frontier/91t-dlfr-tags.js": "45585f28f9cd0013b71b7e011903cd51843b819825fc370600da4cf2c4e120d3",
     "kits/dilihan/targets/halls/89z-rows.js": "c09666714ab0b1c88411a86af6082f1e860a7065d8aa04a7e9d84b2a40a0ed18",
     "kits/dilihan/targets/modular/89z-rows.js": "dc9d031400bc3939340a9c87bfd27c8b2f75834d76f414a2714f7f5f66b9f6dd",
@@ -348,7 +349,7 @@
     "kits/iziz-vernacular/tex/woodV.albedo.webp": "e6b9faf5e0afbfbaf73d91e4264572c8433b76281b011e08244b3eb8eb577e01",
     "kits/iziz-vernacular/tex/woodV.normal.webp": "190262f7d785a01c811cb78b9227591d3b0a10dcf0e9e1c71350ff41de60e7a6",
     "kits/iziz-vernacular/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
-    "kits/north-basin/src/40-nb-hulk-record.js": "007b44f326190472f0e819da2bf98c4f7c71d02f2fdf8786b303a48b640414ad",
+    "kits/north-basin/src/40-nb-hulk-record.js": "1a91bd67e39e2236638adc53dd7dd0b644c96d5b294df63dc67e41fb14dc2f68",
     "kits/north-basin/tex/adobe.albedo.webp": "405b1fc1385b965404cc191a84533781dcc4e809f8517702d2037fe6ac2e4bda",
     "kits/north-basin/tex/adobe.normal.webp": "67a98efe4cfe474d1b0aff6ac880f641027da87842175d561769b44155fbb8b5",
     "kits/north-basin/tex/adobe.rough.webp": "d3a836f6baacb2105f40f783b9e64335871abaf6de0ab5a544bc9672cc8d2799",
@@ -431,16 +432,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/dilihan/build-manifest-frontier.json": "b127de2b56d4e6cec59c8e7cc7933e25af04173915d475b5111e48a24877fd1b",
+    "kits/dilihan/build-manifest-frontier.json": "a2df61148f6a793387a86bc81d55c9faa66e784cad06a18e227c1b1e0e2a6193",
     "kits/dilihan/build-manifest.json": "1a8de066d9fd4511358abd54dd9f4f145c7401affb0ba24add5818183e44c8b8",
-    "kits/dilihan/dist/dilihan-frontier.html": "3c1822d87109d16ac79d75a92d5dd929c77d47f1ec480c77194fab30a7d4849b",
+    "kits/dilihan/dist/dilihan-frontier.html": "7a3ff2ea8b7c59e576fc2bb392484da9b988b4105811ccffea936d14bbaceb0f",
     "kits/dilihan/dist/dilihan-frontier.tex.dilihan.js": "275951a5324029b748ca3af3a4150180eb9ad27e46902df8c4aeb87d927c9cb2",
     "kits/dilihan/dist/dilihan-frontier.tex.northbasin.js": "c7189a3954753b50dfd767f8ba9013af4e3edea02cad0e2087a52c5a2ab67345"
    },
    "outputs_raw": {
-    "kits/dilihan/build-manifest-frontier.json": "b127de2b56d4e6cec59c8e7cc7933e25af04173915d475b5111e48a24877fd1b",
+    "kits/dilihan/build-manifest-frontier.json": "a2df61148f6a793387a86bc81d55c9faa66e784cad06a18e227c1b1e0e2a6193",
     "kits/dilihan/build-manifest.json": "1a8de066d9fd4511358abd54dd9f4f145c7401affb0ba24add5818183e44c8b8",
-    "kits/dilihan/dist/dilihan-frontier.html": "3c1822d87109d16ac79d75a92d5dd929c77d47f1ec480c77194fab30a7d4849b",
+    "kits/dilihan/dist/dilihan-frontier.html": "7a3ff2ea8b7c59e576fc2bb392484da9b988b4105811ccffea936d14bbaceb0f",
     "kits/dilihan/dist/dilihan-frontier.tex.dilihan.js": "275951a5324029b748ca3af3a4150180eb9ad27e46902df8c4aeb87d927c9cb2",
     "kits/dilihan/dist/dilihan-frontier.tex.northbasin.js": "c7189a3954753b50dfd767f8ba9013af4e3edea02cad0e2087a52c5a2ab67345"
    }

@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 22 (14%) | 0 (0%) | 0 (0%) | 6 (4%) | 124 (82%) |
+| KB | 24 (15%) | 0 (0%) | 0 (0%) | 6 (4%) | 124 (81%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -19,7 +19,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/72d-dil-civic.js` | 32.0 | [draw] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 civic cooling baths, customs loggia, guildhall, barracks & sun-court shrine |
 | `src/73d-dil-trades.js` | 6.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Voth census trades table (DL_TRADES) & dlTradesAudit |
 | `targets/frontier/88y-dlfr-matlib.js` | 2.2 | [web] | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | KMAT.bindMat (dilihan + northbasin packs) & KMAT.adapter for the frontier sheet |
-| `targets/frontier/89z-rows.js` | 1.7 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 DLFMOD frontier rows (D1: vault rows, claims, bench houses, dome courts) |
+| `targets/frontier/89z-rows.js` | 3.5 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 DLFMOD frontier rows (D1: vault rows, claims, bench houses, dome courts) |
 | `targets/frontier/91t-dlfr-tags.js` | 2.2 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | KTAGS.page registration of frontier REG sites & IZFIX children |
 | `targets/halls/89z-rows.js` | 1.0 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
 | `targets/modular/88y-dlmod-matlib.js` | 1.7 | [web] | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | KMAT.bindMat & KMAT.adapter for the modular sheet |

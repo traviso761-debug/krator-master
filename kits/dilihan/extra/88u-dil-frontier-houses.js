@@ -33,6 +33,26 @@ const DLF_GEO=(function(){
 })();
 function dlfItem(geo,m){const name='dlf_'+geo+'_'+m;if(!KIT.defs[name])kdef(name,DLF_GEO[geo],MAT[DLF_MAT[m]]||MAT.nbAdobe);return name;}
 function dlfQ(ry,rx){return new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,0,'YXZ'));}
+/* a hull cut (NBHULK.P.hullCut) as one geometry: stations t0..t1 of DBW.hullOf over x -0.5..0.5 (the instance scales it to
+   the cut's length), y up from the keel, z across; the plating both sides and the deck. A cap is the section at one station. */
+const DLF_HULLS={};
+function dlfHullShape(h){const K=DBW.KINDS[h.kind];return DBW.hullOf(K,h.srcL,h.beam,h.depth);}
+function dlfHullGeo(h,cap){const key=(cap?'cap|'+h.t+'|':'cut|')+[h.kind,h.srcL,h.beam,h.depth,h.cut[0],h.cut[1]].join('|');
+ if(DLF_HULLS[key])return DLF_HULLS[key];
+ const HB=dlfHullShape(h),P=[],UV=[],tri=(a,b,c)=>{for(const v of[a,b,c]){P.push(v[0],v[1],v[2]);UV.push(v[0]*4,v[1]/4);}};
+ if(cap){const sec=HB.sec(h.t),M=sec.length,cy=sec[M-1][1]*.5;
+  const ring=sec.map(p=>[0,p[1],p[0]]).concat(sec.slice().reverse().map(p=>[0,p[1],-p[0]]));
+  for(let k=0;k<ring.length-1;k++){const a=ring[k],b=ring[k+1],c=[0,cy,0];tri(a,b,c);tri(b,a,c);}}
+ else{const t0=h.cut[0],t1=h.cut[1],N=Math.max(6,Math.round((t1-t0)*h.srcL/1.4)),S=[];
+  for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;S.push({x:i/N-.5,p:HB.sec(t)});}
+  for(let i=0;i<N;i++){const A=S[i],B=S[i+1],M=A.p.length;
+   for(const sd of[1,-1])for(let k=0;k<M-1;k++){const a=[A.x,A.p[k][1],A.p[k][0]*sd],b=[B.x,B.p[k][1],B.p[k][0]*sd],c=[B.x,B.p[k+1][1],B.p[k+1][0]*sd],d=[A.x,A.p[k+1][1],A.p[k+1][0]*sd];
+    if(sd>0){tri(a,c,b);tri(a,d,c);}else{tri(a,b,c);tri(a,c,d);}}
+   const ea=A.p[M-1],eb=B.p[M-1];tri([A.x,ea[1],-ea[0]],[A.x,ea[1],ea[0]],[B.x,eb[1],eb[0]]);tri([A.x,ea[1],-ea[0]],[B.x,eb[1],eb[0]],[B.x,eb[1],-eb[0]]);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));
+ g.computeVertexNormals();return DLF_HULLS[key]=g;}
+function dlfHullItem(p,cap){const g=dlfHullGeo(p.hull,cap),name='dlf_'+(cap?'cap':'hull')+'_'+p.m+'_'+g.uuid.slice(0,8);
+ if(!KIT.defs[name])kdef(name,g,MAT[DLF_MAT[p.m]]||MAT.nbSalvage);return name;}
 /* one primitive (NBHULK.P) at the builder's origin (the sheet's kit offset places the house) */
 function dlfPut(p){const q=dlfQ(p.ry,p.rx),c=p.c?vC(p.c):null;
  if(p.k==='box')kput(dlfItem('box',p.m),[p.x,p.y,p.z],q,[p.w,p.h,p.d],c);
@@ -40,6 +60,8 @@ function dlfPut(p){const q=dlfQ(p.ry,p.rx),c=p.c?vC(p.c):null;
  else if(p.k==='vault')kput(dlfItem('vault',p.m),[p.x,p.y,p.z],q,[p.w,p.h,p.d/2],c);
  else if(p.k==='dome')kput(dlfItem('dome',p.m),[p.x,p.y,p.z],q,[p.w/2,p.h,p.d/2],c);
  else if(p.k==='hip')kput(dlfItem('hip',p.m),[p.x,p.y,p.z],q,[p.w,p.h,p.d],c);
+ else if(p.k==='hullCut')kput(dlfHullItem(p,false),[p.x,p.y,p.z],q,[p.w,1,1],c);
+ else if(p.k==='hullCap')kput(dlfHullItem(p,true),[p.x,p.y,p.z],q,[1,1,1],c);
  else if(p.k==='jali'){/* a dark backing and a lattice of bars in the part's material */
   const P=NBHULK.P,o=[P.box('dark',p.x,p.y,p.z,p.w,p.h,.04,p.ry)];
   for(let i=0;i<=3;i++){const [x,z]=P.at(p.x,p.z,-p.w/2+i*p.w/3,.04,p.ry);o.push(P.box(p.m,x,p.y,z,.06,p.h,.06,p.ry));}
@@ -61,20 +83,22 @@ function dlfHouse(wealth,o){
 }
 function dilFrBuild(wealth,G,o){
  o=o||{};
- const H=o.house||dlfHouse(wealth,o),R=DLFPLAN.plan(H);
+ const H=o.house||(wealth==='civic'?DLFMOD.civic(o.kind||'fireHouse',o.seed==null?1:o.seed):dlfHouse(wealth,o)),R=DLFPLAN.plan(H);
  G.userData.xmod=H;G.userData.dlfKey=DLFMOD.keyOf(H);
  const L=R.lot;
- vnReg('Dilihan frontier homestead ('+H.wealth+', '+H.frame.kind+', '+H.style.occupant+')',0,0,Math.max(L.x1-L.x0,L.z1-L.z0)*.48,6,
-  {culture:'iziz',style:'dilihan-frontier',wealth:H.wealth,type:['dwelling-single'],note:DLFMOD.keyOf(H)+' '+H.frame.kind});
+ vnReg((H.civic?'Dilihan frontier '+H.civic:'Dilihan frontier homestead ('+H.wealth+', '+H.frame.kind+', '+H.style.occupant+')'),0,0,Math.max(L.x1-L.x0,L.z1-L.z0)*.48,6,
+  {culture:'iziz',style:'dilihan-frontier',wealth:H.civic?'civic':H.wealth,type:[H.civic?'civic':'dwelling-single'],note:(H.civic||DLFMOD.keyOf(H))+' '+H.frame.kind});
  /* a door leaf is a real door (core/door through the Vernacular's IZDOOR): shut and locked, the house being solid in D1 */
  const real=typeof IZDOOR!=='undefined';let n=0;
- for(const p of R.prims){if(p.leaf&&real){IZDOOR.leaf(p.x,p.y,p.z,p.ry,p.w,p.h,Math.max(p.d,.05),p.c?vC(p.c):null,{locked:true,id:DLFMOD.keyOf(H)+'.door'+(n++)});continue;}
+ for(const p of R.prims){if(p.leaf&&real){IZDOOR.leaf(p.x,p.y,p.z,p.ry,p.w,p.h,Math.max(p.d,.05),p.c?vC(p.c):null,{locked:true,id:(H.civic?'dil_fr_civic:'+H.civic:DLFMOD.keyOf(H))+'.door'+(n++)});continue;}
   dlfPut(p);}
- DLF_PLACED.push({key:DLFMOD.keyOf(H),house:H,plan:R});
+ DLF_PLACED.push({key:H.civic?'dil_fr_civic:'+H.civic:DLFMOD.keyOf(H),house:H,plan:R});
 }
-VERN.def({key:'dil_fr_poor',name:'Dilihan Frontier Homestead (Poor)',family:'dwellings-frontier',w:21,d:8,h:6,nv:6,
+VERN.def({key:'dil_fr_poor',name:'Dilihan Frontier Homestead (Poor)',family:'dwellings-frontier',w:27,d:12,h:6,nv:6,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'poor',type:['dwelling-single']},build:(G,o)=>dilFrBuild('poor',G,o)});
-VERN.def({key:'dil_fr_middle',name:'Dilihan Frontier Homestead (Middle)',family:'dwellings-frontier',w:26,d:14,h:9,nv:6,
+VERN.def({key:'dil_fr_middle',name:'Dilihan Frontier Homestead (Middle)',family:'dwellings-frontier',w:32,d:14,h:9,nv:6,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'middle',type:['dwelling-single']},build:(G,o)=>dilFrBuild('middle',G,o)});
-VERN.def({key:'dil_fr_rich',name:'Dilihan Frontier Homestead (Rich)',family:'dwellings-frontier',w:24,d:16,h:11,nv:6,
+VERN.def({key:'dil_fr_rich',name:'Dilihan Frontier Homestead (Rich)',family:'dwellings-frontier',w:32,d:16,h:11,nv:6,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'rich',type:['dwelling-single']},build:(G,o)=>dilFrBuild('rich',G,o)});
+VERN.def({key:'dil_fr_civic',name:'Dilihan Frontier Civic Building',family:'civic-frontier',w:24,d:13,h:11,nv:4,
+ tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['civic']},build:(G,o)=>dilFrBuild('civic',G,o)});

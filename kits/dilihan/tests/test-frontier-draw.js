@@ -38,6 +38,12 @@ for (const wealth of ['poor', 'middle', 'rich']) {
     const b = problems(H, R); if (b.length && fails.length < 20) fails.push(wealth + '#' + i + ' ' + H.frame.kind + ': ' + b.slice(0, 3).join('; '));
   }
 }
+for (const k of E.CIVIC) {
+  const H = E.civic(k, 1), R = PL.plan(H);
+  for (const s in H.slots) if (!PL.PARTS[H.slots[s]]) missing.add(H.slots[s]);
+  const b = problems(H, R); if (b.length) fails.push('civic ' + k + ': ' + b.slice(0, 3).join('; '));
+  if (R.tris > 22000) fails.push('civic ' + k + ' tris ' + R.tris);
+}
 T.ok('every part the record uses has a planner entry', missing.size === 0, [...missing].join(', '));
 T.ok('every plan is well formed, on the ground, inside its lot and under its cap', fails.length === 0, fails.slice(0, 8).join('\n'));
 const H0 = E.house({ wealth: 'middle', seed: 7 });

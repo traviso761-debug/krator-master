@@ -18,6 +18,7 @@ const DLFPLAN=(function(){
  /* the wall part's family and the colour of its mud plaster or brick */
  const WALL_FAMILY={mud:'adobe',fired:'brick',bandedFired:'brick',clinker:'clinker',reed:'reed',plate:'salvage'};
  const FACE={S:{ry:0},N:{ry:PI},E:{ry:PI/2},W:{ry:-PI/2}};
+ const OPEN_DOOR={poplarLintel:1,brickArch:1,curtain:1,barred:1,zaguan:1,plateLeaf:1,hatch:1};
 
  /* a wall face of a cell (or the hull): its centre foot and outward turn */
  function face(H,id,edge){
@@ -28,7 +29,8 @@ const DLFPLAN=(function(){
  }
  /* the place of opening i on a face: the door left of centre, a window right */
  function opening(H,key){const a=key.split('.'),f=face(H,a[0],a[1]),i=+a[2],lx=(i===0?-.18:.22)*f.len;
-  const [x,z]=P.at(f.x,f.z,lx,.01,f.ry);return{x,z,ry:f.ry,len:f.len};}
+  const hull=a[0]==='hull',[x,z]=P.at(f.x,f.z,lx,hull?-.04:.01,f.ry);return{x,y:hull?HULL_SILL+(H.frame.hull.keelGap==null?0:H.frame.hull.keelGap):0,z,ry:f.ry,len:f.len};}
+ const HULL_SILL=1.0;   /* a door cut in the plating stands above the bilge's turn, reached by steps */
  const cellH=(H,c)=>DM.WEALTH_M[H.wealth].h*(c.storeys||1);
 
  /* ---- the cells: plinth, mass, cornice */
@@ -60,32 +62,32 @@ const DLFPLAN=(function(){
 
  /* ---- the openings: at {x,z,ry} the face's foot */
  const OPEN={
-  poplarLintel(H,a,out){out.push(P.box('dark',a.x,0,a.z,.9,2.0,.08,a.ry),P.box('poplar',a.x,2.0,a.z,1.4,.18,.22,a.ry),
+  poplarLintel(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.9,2.0,.08,a.ry),P.box('poplar',a.x,a.y+2.0,a.z,1.4,.18,.22,a.ry),
    P.box('timber',...pt(a,0,.05),.82,1.94,.04,a.ry,{leaf:1}));},
-  brickArch(H,a,out){out.push(P.box('dark',a.x,0,a.z,.96,2.1,.08,a.ry));
+  brickArch(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.96,2.1,.08,a.ry));
    for(const s of[-1,1])out.push(P.box('brick',...pt(a,s*.6,.06),.24,2.1,.14,a.ry));
-   out.push(P.vault('brick',...pt(a,0,.06),.14,.36,1.44,a.ry+PI/2),P.box('timber',...pt(a,0,.05),.86,2.0,.04,a.ry,{leaf:1}));},
-  curtain(H,a,out){out.push(P.box('dark',a.x,0,a.z,.9,1.9,.06,a.ry),P.box('tarp',...pt(a,0,.06),.95,1.85,.03,a.ry,{c:'#a08a64'}),
+   out.push(P.vault('brick',...ptY(a,0,.06,2.1),.14,.36,1.44,a.ry+PI/2),P.box('timber',...pt(a,0,.05),.86,2.0,.04,a.ry,{leaf:1}));},
+  curtain(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.9,1.9,.06,a.ry),P.box('tarp',...pt(a,0,.06),.95,1.85,.03,a.ry,{c:'#a08a64'}),
    P.box('poplar',...ptY(a,0,.08,1.85),1.1,.06,.06,a.ry));},
-  barred(H,a,out){out.push(P.box('dark',a.x,0,a.z,.92,2.0,.08,a.ry),P.box('timber',...pt(a,0,.05),.86,1.96,.06,a.ry,{leaf:1}));
+  barred(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.92,2.0,.08,a.ry),P.box('timber',...pt(a,0,.05),.86,1.96,.06,a.ry,{leaf:1}));
    for(const y of[.5,1.0,1.5])out.push(P.box('salvage',...ptY(a,0,.1,y),.98,.06,.04,a.ry,{c:'#3a3430'}));
    out.push(P.box('poplar',...ptY(a,0,.14,1.2),1.3,.14,.12,a.ry));},
-  zaguan(H,a,out){out.push(P.box('dark',a.x,0,a.z,1.6,2.6,.08,a.ry),P.box('timber',...pt(a,0,.05),1.52,2.2,.06,a.ry,{leaf:1}),
+  zaguan(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,1.6,2.6,.08,a.ry),P.box('timber',...pt(a,0,.05),1.52,2.2,.06,a.ry,{leaf:1}),
    P.jali('plaster',...ptY(a,0,.06,2.2),1.5,.4,a.ry));
    for(const s of[-1,1])out.push(P.box('brick',...pt(a,s*.95,.08),.34,2.9,.2,a.ry));},
-  plateLeaf(H,a,out){out.push(...NB.part('plateLeaf',{at:{x:a.x,y:0,z:a.z,ry:a.ry}}));},
-  hatch(H,a,out){out.push(...NB.part('hatch',{at:{x:a.x,y:0,z:a.z,ry:a.ry}}));},
+  plateLeaf(H,a,out){out.push(...NB.part('plateLeaf',{at:{x:a.x,y:a.y,z:a.z,ry:a.ry}}));},
+  hatch(H,a,out){out.push(...NB.part('hatch',{at:{x:a.x,y:a.y,z:a.z,ry:a.ry}}));},
   /* windows: at the sill */
-  slit(H,a,out){out.push(P.box('dark',a.x,H.style.sill,a.z,.22,.6,.08,a.ry),P.box('poplar',...ptY(a,0,.05,H.style.sill+.6),.5,.1,.1,a.ry));},
-  jaliMud(H,a,out){out.push(P.jali('adobe',a.x,H.style.sill,a.z,.8,.8,a.ry));},
-  jaliGypsum(H,a,out){out.push(P.jali('plaster',a.x,H.style.sill,a.z,.8,.9,a.ry),P.box('plaster',...ptY(a,0,.04,H.style.sill-.08),1.0,.08,.12,a.ry));},
-  porthole(H,a,out){out.push(...NB.part('porthole',{at:{x:a.x,y:H.style.sill+.3,z:a.z,ry:a.ry}}));},
-  plateShutter(H,a,out){out.push(...NB.part('plateShutter',{at:{x:a.x,y:H.style.sill,z:a.z,ry:a.ry},w:.6,h:.6}));},
-  louver(H,a,out){out.push(P.box('glass',a.x,H.style.sill,a.z,.8,1.1,.06,a.ry),P.box('timber',...ptY(a,0,.06,H.style.sill-.05),1.0,1.2,.04,a.ry),
+  slit(H,a,out){out.push(P.box('dark',a.x,a.y+H.style.sill,a.z,.22,.6,.08,a.ry),P.box('poplar',...ptY(a,0,.05,H.style.sill+.6),.5,.1,.1,a.ry));},
+  jaliMud(H,a,out){out.push(P.jali('adobe',a.x,a.y+H.style.sill,a.z,.8,.8,a.ry));},
+  jaliGypsum(H,a,out){out.push(P.jali('plaster',a.x,a.y+H.style.sill,a.z,.8,.9,a.ry),P.box('plaster',...ptY(a,0,.04,H.style.sill-.08),1.0,.08,.12,a.ry));},
+  porthole(H,a,out){out.push(...NB.part('porthole',{at:{x:a.x,y:a.y+H.style.sill+.3,z:a.z,ry:a.ry}}));},
+  plateShutter(H,a,out){out.push(...NB.part('plateShutter',{at:{x:a.x,y:a.y+H.style.sill,z:a.z,ry:a.ry},w:.6,h:.6}));},
+  louver(H,a,out){out.push(P.box('glass',a.x,a.y+H.style.sill,a.z,.8,1.1,.06,a.ry),P.box('timber',...ptY(a,0,.06,H.style.sill-.05),1.0,1.2,.04,a.ry),
    P.box('brick',...ptY(a,0,.06,H.style.sill+1.15),1.1,.18,.14,a.ry));}
  };
- function pt(a,lx,lz){const [x,z]=P.at(a.x,a.z,lx,lz,a.ry);return[x,0,z];}
- function ptY(a,lx,lz,y){const [x,z]=P.at(a.x,a.z,lx,lz,a.ry);return[x,y,z];}
+ function pt(a,lx,lz){const [x,z]=P.at(a.x,a.z,lx,lz,a.ry);return[x,a.y==null?0:a.y,z];}
+ function ptY(a,lx,lz,y){const [x,z]=P.at(a.x,a.z,lx,lz,a.ry);return[x,y+(a.y==null?0:a.y),z];}
 
  /* ---- the roof tops: at the cell's crown */
  const TOP={
@@ -148,7 +150,7 @@ const DLFPLAN=(function(){
   dungStack(H,a,out){out.push(P.box('dung',a.x,0,a.z,1.0,.9,.7,0),P.box('dung',a.x,.9,a.z,.8,.3,.5,0));},
   gypsumBand(H,a,out){const c=H.frame.cells.find(q=>q.id==='c0')||H.frame.cells[0];if(!c)return;const h=cellH(H,c);
    out.push(P.box('plaster',c.x,h-.35,c.z,c.sx+.06,.16,c.sz+.06,0));},
-  sunDisc(H,a,out){out.push(P.cyl('orange',a.x,2.3,a.z,.4,.04,a.ry,{rx:PI/2}));},
+  sunDisc(H,a,out){out.push(P.cyl('orange',a.x,(a.y==null?0:a.y)+2.3,a.z,.4,.04,a.ry,{rx:PI/2}));},
   patch(H,a,out){out.push(P.box(WALL_FAMILY[H.style.wallAlt]||'clinker',a.x+.9,.6,a.z,.9,.7,.04,a.ry));},
   rustVine(H,a,out){out.push(P.box('vine',a.x-.8,0,a.z,.9,1.8,.06,a.ry),P.box('vine',a.x-.5,1.6,a.z,.5,.5,.06,a.ry));}
  };
@@ -163,11 +165,14 @@ const DLFPLAN=(function(){
   const F=H.frame,M=DM.WEALTH_M[H.wealth],ex=DM.extents(F),out=[];
   const L={x0:ex.x0-M.side,z0:ex.z0-M.back};L.x1=L.x0+H.lot.w;L.z1=L.z0+H.lot.d;
   cells(H,out);
-  if(F.hull)out.push(...NB.part('hullSection',{at:{x:F.hull.x,y:0,z:F.hull.z,ry:0},hull:F.hull}));
+  if(F.hull){const endWall=H.wealth==='rich'?'brick':'adobe';
+   out.push(...NB.part('hullSection',{at:{x:F.hull.x,y:0,z:F.hull.z,ry:0},hull:F.hull,endWall}));}
   for(const c of F.cells){const r=H.slots[c.id+'.roof'];if(ROOF[r])ROOF[r](H,c,cellH(H,c),out);}
   const keys=Object.keys(H.slots).sort();
   for(const k of keys){const p=H.slots[k],a=k.split('.');
-   if(OPEN[p]&&a.length===3&&FACE[a[1]])OPEN[p](H,opening(H,k),out);
+   if(OPEN[p]&&a.length===3&&FACE[a[1]]){const o=opening(H,k);OPEN[p](H,o,out);
+    if(a[0]==='hull'&&OPEN_DOOR[p]){/* steps up to a door in the plating */
+     const n=Math.round(o.y/.25);for(let s2=0;s2<n;s2++)out.push(P.box('timber',...ptY(o,0,.35+(n-1-s2)*.3,0),1.0,(s2+1)*o.y/n,.3,o.ry));}}
    else if(TOP[p]&&a[1]==='top'){const c=F.cells.find(q=>q.id===a[0]);if(c)TOP[p](H,c,roofTop(H,c),out);}}
   /* the yard's edges: the walls and fences each take their whole edge less a gate's gap (D1: a gate stands in front) */
   for(const k of keys){const a=k.split('.');if(a[0]!=='yard'||!YARD[H.slots[k]])continue;YARD[H.slots[k]](H,edge(L,a[1]),out);}
@@ -184,7 +189,7 @@ const DLFPLAN=(function(){
    const ct=F.court&&(p==='windwell'||p==='jaliYard')?{x:F.court.x,z:F.court.z}:{x:Math.min(cx,ex.x1-.6),z:F.court?F.court.z+F.court.sz/2-1.2:fz};
    COOL[p](H,ct,out);if(!F.court||ct.z!==F.court.z)cx+=p==='jaliYard'||p==='sail'?3.0:1.6;}
   for(const k of keys.filter(k=>k.startsWith('dress.'))){const p=H.slots[k];
-   const at=p==='dungStack'?{x:L.x0+1.2,z:fz,ry:0}:p==='rustVine'&&F.hull?{x:F.hull.x,z:F.hull.z+F.hull.beam/2+.02,ry:0}:{x:da.x,z:da.z+.04,ry:da.ry};
+   const at=p==='dungStack'?{x:L.x0+1.2,z:fz,ry:0}:p==='rustVine'&&F.hull?{x:F.hull.x-F.hull.len/2-.03,z:F.hull.z+.8,ry:-PI/2}:{x:da.x,y:da.y,z:da.z+.04,ry:da.ry};
    DRESS[p](H,at,out);}
   /* the lot centred on the origin */
   const ox=-(L.x0+L.x1)/2,oz=-(L.z0+L.z1)/2;
