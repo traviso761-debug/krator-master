@@ -207,7 +207,7 @@ func add_scarp(S: Dictionary) -> void:
 static func scarp_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	var c0: float = S["c0"]
 	var c1: float = S["c1"]
-	if h >= c0 or h <= c1:
+	if h <= c1 or (h >= c0 and not S.has("trim")):
 		return h
 	var b: Rect2 = S["box"]
 	if not b.has_point(Vector2(x, z)):
@@ -217,11 +217,46 @@ static func scarp_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	var j := clampi(int((z - b.position.y) / cell), 0, int(S["nz"]) - 1)
 	if (S["mask"] as PackedByteArray)[j * int(S["nx"]) + i] == 0:
 		return h
-	var w := 1.0 - smoothstep(float(S["r0"]), float(S["r1"]), Vector2(x, z).distance_to(S["ctr"] as Vector2))
+	# the table over c0 is cut only in the trim (the mask holds its cells: their H was set under c0 before the flood)
+	if h >= c0:
+		if not scarp_trim(S, Vector2(x, z)):
+			return h
+		h = c0 - 0.5
+	var w := scarp_w(S, Vector2(x, z))
 	if w <= 0.0:
 		return h
 	var drop := float(S["drop"]) * w
 	return c1 + (h - c1) * (c0 - drop - c1) / (c0 - c1)
+
+
+## whether p lies in a scarp's trim: the table cut back to its cliff's line there ("trim": [a0, k, c_max, side, c_start]: on
+## the side `side` of the fall's axis, out to c_max across, from a0 + k (c - c_start)+ (+ a ragged 30 m) out along it; k < 0
+## slants the cliff back behind the lip, an amphitheatre opening toward the plain). The Great Cataract's south
+## spur ran ~1 km out before the lip and hid the curtain from the lake's shore (the owner, 2026-12-09: "trim the cliff that
+## sticks out so the waterfall can be seen better from the south")
+static func scarp_trim(S: Dictionary, p: Vector2) -> bool:
+	var T: Array = S["trim"]
+	var v := p - (S["ctr"] as Vector2)
+	var dd: Vector2 = S["dir"]
+	var c := v.dot(Vector2(-dd.y, dd.x)) * float(T[3])
+	if c < -30.0 or c > float(T[2]):
+		return false
+	var a := v.dot(dd)
+	var line := float(T[0]) + float(T[1]) * maxf(c - float(T[4]), 0.0) + 30.0 * (vnoise(c / 60.0, 2.3, 931) - 0.5) + 14.0 * (vnoise(c / 17.0, 5.1, 932) - 0.5)
+	return a > line
+
+
+## a scarp's weight at p: full within r0 of its centre, none past r1; with "dir" (a scarp falling to a shore, a1 out), the
+## distance is taken across dir only, so the plain under the cliff stays eased all the way out to a1, fading by the box's edge
+static func scarp_w(S: Dictionary, p: Vector2) -> float:
+	var v := p - (S["ctr"] as Vector2)
+	if not S.has("a1"):
+		return 1.0 - smoothstep(float(S["r0"]), float(S["r1"]), v.length())
+	var dd: Vector2 = S["dir"]
+	var a := v.dot(dd)
+	var c := absf(v.dot(Vector2(-dd.y, dd.x)))
+	var a1: float = S["a1"]
+	return (1.0 - smoothstep(float(S["r0"]), float(S["r1"]), c)) * (1.0 - smoothstep(a1, a1 + 300.0, a))
 
 
 func set_carve(c: Vector2, r: float) -> void:
@@ -948,6 +983,19 @@ func _in_dam_block(x: float, z: float) -> bool:
 
 
 ## the ground at (x, z) under every bed near it: its flat, its banks, a steep foot at the reach (the cut's edge meets the ground)
+## whether (x, z) stands on the table behind a step's lip while the bed is well under it: the beds below a fall leave the cliff
+## behind it alone (their banks, RIV_GRADE over ~100 m, ate a ramp 100 m back into the Great Cataract's lip: the 500 m probe)
+func _behind_step(x: float, z: float, bed: float) -> bool:
+	for S: Dictionary in steps:
+		if bed > float(S["lip_h"]) - 10.0:
+			continue
+		var v := Vector2(x, z) - (S["lip"] as Vector2)
+		var d: Vector2 = S["d"]
+		if v.dot(d) < -1.0 and absf(v.dot(Vector2(-d.y, d.x))) < float(S["half"]) + float(S["depth"]) * float(S.get("flank_k", 1.6)) + 60.0:
+			return true
+	return false
+
+
 func river_h(x: float, z: float, h: float) -> float:
 	var key := floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)
 	var lst: Variant = riv_grid.get(key)
@@ -973,6 +1021,8 @@ func river_h(x: float, z: float, h: float) -> float:
 		if d >= reach:
 			continue
 		var bed := lerpf(riv_seg[o + 4], riv_seg[o + 5], t)
+		if not steps.is_empty() and _behind_step(x, z, bed):
+			continue
 		# the bank at RIV_GRADE, faded back to the ground over the reach's last RIV_FADE metres (a 400 m lift over 24 m there
 		# stood a wall up wherever the ground beside the bed rose over the bank's line: the dam's canyon below it)
 		# a reach falling faster than RIV_GRADE (a cascade: xd.river.15's walked mouth falls 0.6 m/m) has its banks rise faster

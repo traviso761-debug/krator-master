@@ -17,27 +17,41 @@ extends Node3D
 
 const OvCataract := preload("res://oidong/ov_cataract.gd")
 const XaRG := preload("res://krator/eh_region_ground.gd")
+const XaGround := preload("res://krator/xa_region_ground.gd")
 
 const RIVER_ID := "xd.river.17"       # Keb Riwā
 const RIVER_NAME := "Keb Riwā"
-const FALL_M := 260.0                # the fall, lip to pool (the scale model's 1,166 m in version c)
+const FALL_M := 500.0                # the fall, lip to pool (the owner, 2026-12-09: "one fall to 500m"; the scale model 1,166 m)
 const HALF := 110.0                  # half the cauldron's width at its floor
 const FLANK_K := 0.3                 # its walls' lean (metres out a metre down)
 const ROUGH := 16.0                  # the walls' and the face's buttresses and bays, metres in plan
 const POOL := 0.0                    # the step's own hollow: none (the pool is a bowl dug in the floor, POOL_*)
 const POOL_RUN := 120.0
-const POOL_C := 55.0                 # THE PLUNGE POOL: a bowl dug in the cauldron's floor (add_basin), its centre this far out
+const POOL_C := 92.0                 # THE PLUNGE POOL: a bowl dug in the cauldron's floor (add_basin), its centre this far out (its rim and blend clear of the lip)
 const POOL_R := 62.0                 # from the face, its radius, its depth; its water just under the floor round it (a laguna
 const POOL_DEPTH := 9.0              # over the step's whole floor stood as a pale sheet 0.7 m over it, edged by its box)
 const RUN := 700.0                   # the cut's length below the lip (the slope falls under the floor about 455 m out)
+const REACH_LEN := 700.0             # THE BROAD REACH above the lip (the owner, 2026-12-09: "size of the river seems small in
+const REACH_W := 44.0                # proportion to waterfall"): the drawn rivers are RIV_HALF 4 m a side, the curtain 70 m.
+const REACH_DEPTH := 3.0             # Its last REACH_LEN metres widen from the river's own to REACH_W, dug REACH_DEPTH under
+const REACH_STEP := 12.0             # the lip in a chain of basins, a still sheet at the lip's height clipped 2 m short of it
+const TRIM := [70.0, -0.38, 1300.0, -1.0, 260.0]   # the south side cut back (krator/xa_region_ground.gd scarp_trim; the owner,
+                                     # 2026-12-09: the fall seen from the south): 70 m out past the cauldron's flank (260 m
+                                     # across), then slanting back behind the lip 0.38 m a metre, to 1,300 m across: the south
+                                     # cliff an amphitheatre's side opening toward Kirstabal's shore, not a block before the curtain
 const SCARP_CELL := 10.0             # the scarp's flood grid
 const SCARP_R0 := 1000.0             # the cliff's full height within SCARP_R0 of the lip, fading out by SCARP_R1
 const SCARP_R1 := 1700.0
 const SCARP_SEED := 900.0            # the plain: the flood's seeds, this far out from the lip down the fall's way
-const SCARP_FOOT := 1100.0           # the plain's level under the scarp: the ground this far out
+const SCARP_FOOT := 1100.0           # the plain's level under the scarp (no lake found): the ground this far out
+const SCARP_A1 := 2200.0             # the plain eased toward the shore out to here from the lip (the Lower Xanadu Lake ~1.7 km)
+const SCARP_SHORE := 2.5             # the eased plain's foot this far over the lake: an apron, not a 56 m bank (the first 500 m probe)
 const FACE_SET := "rock.basalt.flowbanded"   # the table's lava beds (the station's strata: "the rift's flows")
 const FACE_TILE := 6.0               # metres a repeat of the set, world-triplanar
-const FACE_TINT := Color(0.62, 0.58, 0.55)
+const FACE_TINT := Color(0.70, 0.64, 0.60)
+const FACE_SPUR := 34.0              # the spurs' reach out at the foot of their widening (metres), FACE_SPUR_L their spacing scale
+const FACE_SPUR_L := 150.0
+const FACE_LIP_OUT := 5.0            # the rim's row leans this far out over the drawn ground's own cliff sliver
 const FACE_BATTER := 40.0            # the face's foot this far out from its rim (at full height), in steps of a flow
 const FACE_FLOW := 22.0              # a lava flow's height: near sheer, then a ledge (the trap profile)
 const FACE_RELIEF := 10.0            # its bays and buttresses
@@ -126,6 +140,7 @@ func place(p_region: RefCounted) -> void:
 		var ang := TAU * float(k) / 12.0
 		floor_h = minf(floor_h, _h(pc + Vector2(cos(ang), sin(ang)) * (POOL_R + 6.0)))
 	region.call("add_basin", pc, POOL_R, floor_h - 0.8, POOL_DEPTH, 24.0)
+	_reach(P, lip, lip_h, dir)
 	var lvl := floor_h - 1.1
 	var rr := POOL_R + 8.0
 	var bx := [pc.x - rr, pc.y - rr, pc.x + rr, pc.y + rr]
@@ -143,7 +158,7 @@ func place(p_region: RefCounted) -> void:
 	var c := OvCataract.new()
 	c.name = "GreatCataract"
 	add_child(c)
-	c.build({"lip": R["lip"], "foot": R["foot"], "dir": R["dir"], "lip_w": 70.0, "foot_w": 115.0, "pool_r": POOL_R, "mist_k": 0.6})
+	c.build({"lip": R["lip"], "foot": R["foot"], "dir": R["dir"], "lip_w": REACH_W, "foot_w": REACH_W * 1.6, "pool_r": POOL_R, "mist_k": 0.6})
 	placed["cataract"] = 1
 	if _scarp_face(SC) > 0:
 		placed["scarp_face"] = 1
@@ -155,17 +170,75 @@ func place(p_region: RefCounted) -> void:
 ## the plain reaches, flooded over a SCARP_CELL grid from the plain (SCARP_SEED metres out from the lip, down the fall's way),
 ## so a hollow on the table is left whole; the grid's flooded cells grown one cell, the cliff's own line being the contour
 ## (scarp_h drops only ground under c0). The plain's level: the ground SCARP_FOOT metres out from the lip
+func _reach(P: Array, lip: Vector2, lip_h: float, dir: Vector2) -> void:
+	var k0 := 0
+	var best := INF
+	for i in P.size():
+		var dd := Vector2(float(P[i][0]), float(P[i][1])).distance_to(lip)
+		if dd < best:
+			best = dd
+			k0 = i
+	var bx := [lip.x, lip.y, lip.x, lip.y]
+	var run := 0.0
+	var prev := lip
+	var n := 0
+	var k := k0
+	while k > 0 and run < REACH_LEN:
+		var q := Vector2(float(P[k][0]), float(P[k][1]))
+		var seg := q.distance_to(prev)
+		var steps := maxi(1, int(ceil(seg / REACH_STEP)))
+		for s_i in steps:
+			var p := prev.lerp(q, float(s_i + 1) / float(steps))
+			var at := run + seg * float(s_i + 1) / float(steps)
+			if at > REACH_LEN:
+				break
+			# full width over most of the reach, narrowing to the river's own at its head
+			var r := lerpf(6.0, REACH_W * 0.5, 1.0 - smoothstep(REACH_LEN * 0.6, REACH_LEN, at))
+			if (p - lip).dot(dir) > -r:
+				continue
+			region.call("add_basin", p, r, lip_h - 0.2, REACH_DEPTH, 8.0)
+			bx = [minf(bx[0], p.x - r), minf(bx[1], p.y - r), maxf(bx[2], p.x + r), maxf(bx[3], p.y + r)]
+			n += 1
+		run += seg
+		prev = q
+		k -= 1
+	# the bowls stop a radius short of the lip; one along the lip's own line keeps the sheet's edge full width
+	for u: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		var e: Vector2 = lip - dir * (REACH_W * 0.5 + 1.0) + Vector2(-dir.y, dir.x) * u * REACH_W * 0.45
+		region.call("add_basin", e, REACH_W * 0.26, lip_h - 0.2, REACH_DEPTH * 0.6, 6.0)
+	region.call("add_laguna", "xa.oidong.cataract.reach", lip_h - 0.45, bx, [lip, dir, -2.0])
+	var lakes: Array = region.get("region_lakes")
+	(lakes[lakes.size() - 1] as Dictionary)["colour"] = Vector3(0.06, 0.17, 0.17)
+	records.append({"id": "oidong.cataract.reach", "kind": "river_reach", "at": [lip.x, lip_h - 0.45, lip.y], "len": REACH_LEN,
+		"w": REACH_W, "tags": {"biome": "oidong", "feature": "Keb Riwā's broad reach above the Great Cataract"}})
+	print("xa_oidong_sites: the broad reach: %d bowls over %.0f m, %.0f m wide" % [n, minf(run, REACH_LEN), REACH_W])
+
+
+## the table behind the lip lies at c0 (the river's channel under it): the flood from the plain ran back up it and dropped the
+## lip 100 m behind the fall (the first 500 m probe). The cliff's edge there is the cauldron's own (the step's face at the lip)
+func _behind_lip(p: Vector2, lip: Vector2, dir: Vector2) -> bool:
+	var v := p - lip
+	return v.dot(dir) < 2.0 and absf(v.dot(Vector2(-dir.y, dir.x))) < HALF + FALL_M * FLANK_K + 40.0
+
+
 func _scarp(lip: Vector2, lip_h: float, dir: Vector2) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var cell := SCARP_CELL
-	var n := int(ceil(2.0 * SCARP_R1 / cell))
-	var o := lip - Vector2(SCARP_R1, SCARP_R1)
+	var half := maxf(SCARP_R1, SCARP_A1 + 350.0)
+	var n := int(ceil(2.0 * half / cell))
+	var o := lip - Vector2(half, half)
 	var c0 := lip_h - 1.0
 	var H := PackedFloat32Array()
 	H.resize(n * n)
 	for j in n:
 		for i in n:
 			H[j * n + i] = _h(o + Vector2((float(i) + 0.5) * cell, (float(j) + 0.5) * cell))
+	var Tr := {"ctr": lip, "dir": dir, "trim": TRIM}
+	for j0 in n:
+		for i0 in n:
+			var pt := o + Vector2((float(i0) + 0.5) * cell, (float(j0) + 0.5) * cell)
+			if H[j0 * n + i0] >= c0 and not _behind_lip(pt, lip, dir) and XaGround.scarp_trim(Tr, pt):
+				H[j0 * n + i0] = c0 - 0.5
 	var wet := PackedByteArray()
 	wet.resize(n * n)
 	var stack := PackedInt32Array()
@@ -186,7 +259,7 @@ func _scarp(lip: Vector2, lip_h: float, dir: Vector2) -> Dictionary:
 			if ni < 0 or nj < 0 or ni >= n or nj >= n:
 				continue
 			var kk := nj * n + ni
-			if wet[kk] == 0 and H[kk] < c0:
+			if wet[kk] == 0 and H[kk] < c0 and not _behind_lip(o + Vector2((float(ni) + 0.5) * cell, (float(nj) + 0.5) * cell), lip, dir):
 				wet[kk] = 1
 				stack.append(kk)
 	var mask := wet.duplicate()
@@ -200,11 +273,19 @@ func _scarp(lip: Vector2, lip_h: float, dir: Vector2) -> Dictionary:
 				for di in range(-1, 2):
 					var a := i2 + di
 					var b := j2 + dj
-					if a >= 0 and b >= 0 and a < n and b < n:
+					if a >= 0 and b >= 0 and a < n and b < n and not _behind_lip(o + Vector2((float(a) + 0.5) * cell, (float(b) + 0.5) * cell), lip, dir):
 						mask[b * n + a] = 1
 	var c1 := minf(_h(lip + dir * SCARP_FOOT), c0 - FALL_M - 120.0)
+	var shore := lip + dir * (SCARP_A1 - 200.0)
+	for L_v: Variant in (region.get("region_lakes") as Array):
+		var L: Dictionary = L_v
+		var bb: Array = L["box"]
+		if shore.x >= float(bb[0]) and shore.x <= float(bb[2]) and shore.y >= float(bb[1]) and shore.y <= float(bb[3]) and float(L["level"]) < c0 - FALL_M:
+			c1 = float(L["level"]) + SCARP_SHORE
+			print("xa_oidong_sites: the scarp eases to %s at %.1f" % [str(L["id"]), c1])
+			break
 	var S := {"box": Rect2(o, Vector2(n * cell, n * cell)), "cell": cell, "nx": n, "nz": n, "mask": mask, "H": H, "c0": c0, "c1": c1,
-		"drop": FALL_M, "ctr": lip, "dir": dir, "r0": SCARP_R0, "r1": SCARP_R1}
+		"drop": FALL_M, "ctr": lip, "dir": dir, "r0": SCARP_R0, "r1": SCARP_R1, "a1": SCARP_A1, "trim": TRIM}
 	print("xa_oidong_sites: the scarp: %d cells of %d m under %.0f flooded from the plain, the slope eased to %.0f, in %d ms" % [cnt,
 		int(cell), c0, c1, Time.get_ticks_msec() - t0])
 	return S
@@ -275,14 +356,14 @@ func _down(S: Dictionary, p: Vector2) -> Vector2:
 
 
 func _fade(S: Dictionary, p: Vector2) -> float:
-	return 1.0 - smoothstep(float(S["r0"]), float(S["r1"]), p.distance_to(S["ctr"] as Vector2))
+	return XaGround.scarp_w(S, p)
 
 
 ## one strip of the face between two points of the scarp's line, rows down to the ground below
 func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool:
 	var wa := _fade(S, a)
 	var wb := _fade(S, b)
-	if wa < 0.01 and wb < 0.01:
+	if wa <= 0.0 and wb <= 0.0:
 		return false
 	# the cauldron's mouth is the step's own face, behind the curtain (laid there, the face stood in front of the water)
 	var m := (a + b) * 0.5 - (S["ctr"] as Vector2)
@@ -291,8 +372,16 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 		return false
 	var oa := _down(S, a)
 	var ob := _down(S, b)
-	if oa == Vector2.ZERO or ob == Vector2.ZERO:
-		return false
+	if oa == Vector2.ZERO and ob == Vector2.ZERO:
+		# a flat spot of the grid (the trim's floor): the side of the segment whose ground is lower
+		var pn := Vector2(-(b - a).y, (b - a).x).normalized()
+		var mm := (a + b) * 0.5
+		oa = pn if _h(mm + pn * 20.0) < _h(mm - pn * 20.0) else -pn
+		ob = oa
+	elif oa == Vector2.ZERO:
+		oa = ob
+	elif ob == Vector2.ZERO:
+		ob = oa
 	# the front face toward the plain: Godot's front winds clockwise, ((v1 - v0) x (v2 - v0)) . N < 0
 	var t := b - a
 	if Vector3(t.y, 0.0, -t.x).dot(Vector3(oa.x + ob.x, 0.0, oa.y + ob.y)) > 0.0:
@@ -315,38 +404,49 @@ func _face_strip(st: SurfaceTool, S: Dictionary, a: Vector2, b: Vector2) -> bool
 		var od := oa.lerp(ob, u).normalized()
 		var w := lerpf(wa, wb, u)
 		var bot := _h(p + od * FACE_BATTER * w) - 4.0
-		cols.append([p, od, w, bot])
+		# the top on the table's own ground just inside the line (a trim cuts through hills: a cliff that tall, not c0's)
+		var ct := maxf(top, maxf(_h(p - od * 6.0), maxf(_h(p - od * 12.0), _h(p - od * 20.0))) + 0.6)
+		cols.append([p, od, w, bot, ct])
 	var nr := 2
 	for C: Array in cols:
-		nr = maxi(nr, int(ceil((top - float(C[3])) / FACE_ROW)))
+		nr = maxi(nr, int(ceil((float(C[4]) - float(C[3])) / FACE_ROW)))
 	var grid: Array = []
 	for C2: Array in cols:
 		var p: Vector2 = C2[0]
 		var od: Vector2 = C2[1]
 		var w: float = C2[2]
 		var bot: float = C2[3]
+		var ctop: float = C2[4]
 		var col: Array = []
-		var s_out := FACE_BATTER * w * FACE_FLOW / maxf(top - bot, FACE_FLOW)
+		var s_out := FACE_BATTER * w * FACE_FLOW / maxf(ctop - bot, FACE_FLOW)
 		for r in range(nr + 1):
 			var f := float(r) / float(nr)
-			var y := lerpf(top, bot, f)
+			var y := lerpf(ctop, bot, f)
 			# THE TRAP PROFILE: each flow (FACE_FLOW) stands near sheer, then steps out at its foot onto the next one's top, the
 			# ledges of uneven width; the steps' sum is the face's batter
-			var tf := (c0 - y) / FACE_FLOW
+			var tf := (ctop - y) / FACE_FLOW
 			var fi := floorf(tf)
 			var fr := tf - fi
 			var ledge := smoothstep(0.80, 1.0, fr) * (0.45 + 1.1 * XaRG.vnoise(fi * 1.7 + p.x / 70.0, p.y / 70.0, 926))
 			var stair := (fi + ledge) * s_out
 			# the bays and buttresses (none at the rim), and the columns of each flow (FACE_COL across, each flow its own)
-			var rel := FACE_RELIEF * w * smoothstep(0.0, 0.06, f) * (XaRG.vnoise((p.x + p.y) / 41.0, y / 27.0, 921) - 0.5 + 0.5 * (XaRG.vnoise((p.x - p.y) / 13.0, y / 9.0, 922) - 0.5))
+			# never behind the scarp's line (the drawn ground's own cliff stands there: a face pushed in let it show, pale specks
+			# under the rim); the spurs (FACE_SPUR, ~150 m apart) widen down the face, gullies between them, read from the lake
+			var rel := FACE_RELIEF * w * smoothstep(0.0, 0.06, f) * (XaRG.vnoise((p.x + p.y) / 41.0, y / 27.0, 921) + 0.5 * XaRG.vnoise((p.x - p.y) / 13.0, y / 9.0, 922))
+			var spn := XaRG.vnoise((p.x - p.y) / FACE_SPUR_L, y / 300.0, 928)
+			rel += FACE_SPUR * w * smoothstep(0.0, 0.25, f) * spn * spn
 			var colj := FACE_COL_A * w * smoothstep(0.0, 0.06, f) * (XaRG.vnoise(p.x / FACE_COL, p.y / FACE_COL + fi * 13.0, 927) - 0.5)
-			var q := p + od * (stair + rel + colj)
+			var q := p + od * (stair + rel + colj + (FACE_LIP_OUT if r == 0 else 0.0))
 			var bed := floorf((y - c0) / FACE_BED + 0.35 * XaRG.vnoise(p.x / 90.0, p.y / 90.0, 923))
 			var sh := 0.74 + 0.38 * XaRG.vnoise(bed * 1.7, 3.3, 924)
 			sh *= 0.86 + 0.24 * XaRG.vnoise(floorf(bed / 4.0) * 2.3, 8.1, 925)
 			# a ledge's top catches the scree: lighter
 			sh *= 1.0 + 0.22 * smoothstep(0.86, 1.0, fr)
-			col.append([Vector3(q.x, y, q.y), Color(sh, sh, sh)])
+			# each flow its own weathering (the hills' strata round the table: dark basalt, rust, ochre), the gullies darker
+			var hue := XaRG.vnoise(fi * 3.1, 1.7, 929)
+			var tint := Color(1.0, 1.0, 1.0).lerp(Color(1.35, 0.95, 0.75), smoothstep(0.55, 0.9, hue)).lerp(Color(1.25, 1.12, 0.85), smoothstep(0.35, 0.05, hue))
+			sh *= lerpf(0.82, 1.08, spn)
+			col.append([Vector3(q.x, y + (0.8 if r == 0 else 0.0), q.y), Color(sh * tint.r, sh * tint.g, sh * tint.b)])
 		grid.append(col)
 	for k2 in range(FACE_SPLIT):
 		for r2 in range(nr):
