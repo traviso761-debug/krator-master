@@ -117,14 +117,14 @@ a shared edge is one wall, drawn once.
 | `arish` | 1-2 of palm poles and fronds | oasis, delta, groves | poor | tappers', gardeners', fishers' huts |
 | `vaultrow` | 2-4 barrel-vaulted cells in a row, a shade porch | any | poor, middle | the ordinary Izani desert house |
 | `domecell` | 1-3 domed cells round a scrap of yard | salt, rim | poor | kershef huts on the flat, well-keepers |
-| `court` | 4-8 cells round a court with a pool or cistern, an *iwan* on one side | Mantis, Esper | middle, rich | the clerk's and factor's house |
+| `court` | 4-9 cells round a court: an entrance passage and rooms out to the corners in front, the *iwan* and its rooms behind, side ranges; the rich add a domed hall behind the iwan | Mantis, Esper | middle, rich | the clerk's and factor's house |
 | `ledge` | 1-3 cells against a sandstone ledge, back rooms cut in | eastern mesas | poor, middle | the eastern desert's own |
 | `tower` | a 3-5 storey shaft on an ashlar base, wind-catcher on top, 1-3 low cells at its foot | Mantis | rich | the merchant houses' towers |
 
 | Slot | Parts |
 |---|---|
 | wall body (6) | `kershef`, `mudbrick`, `dasri` (battered, mud courses), `rubble`, `ashlar` (rich), `frond` |
-| door (6) | `curtain`, `palmboard`, `framed` (imported, orange surround), `iwan`, `perron` (rich, from `IZMOD`), `gate` |
+| door (7) | `curtain`, `palmboard`, `barred` (wardens, mercenaries), `framed` (imported, orange surround), `iwan`, `perron` (rich), `gate` (the weigh yard's, the caravan yard's) |
 | window (6) | `vent`, `grille` (fired-brick lattice), `shutter` (middle up), `glass` (rich, one a cell), `lit` (rich), `blank` |
 | roof (6) | `flat`, `vault`, `dome`, `copperdome` (rich), `frond`, `terrace` (walked, parapet) |
 | roof top (6) | `badgir` (one-sided), `badgir4` (four-sided, rich), `ladder`, `jars`, `sleepframe`, `dovecote` *(guess)* |
@@ -187,7 +187,7 @@ and every planned door is cut and counted (`KDOORCUT`).
 | Step | What | Check |
 |---|---|---|
 | D0 | this plan | the owner's answers (done 2026-12-09) |
-| D1 | `IZDMOD` record and node tests: frames, menus, rules, signature, edits | node tests, `check_port` |
+| D1 | `IZDMOD` record (`extra/88s-iz-desert-record.js`) and node tests (`tests/test-iz-desert.js`): frames, menus, rules, signature, edits. **Done 2026-12-10**: 18,000 houses keep every rule; 14 negatives | `node kits/iziz-vernacular/tests/test-iz-desert.js` |
 | D2 | parts and drawer; the `--desert` sheet; `materials.json` rows; the cardon gap in `PROMPTS-NEEDED.md` | `verify.py --assert`, one shot a frame |
 | D3 | the four fixed pieces; interiors; as-built review | `verify.py --assert`, `tools/asbuilt` |
 | D4 | `core/hamlet`'s Iziz row takes `vern_dz_*` by site; Mantis's two stand-ins swapped; the Godot pack | Mantis's tests, `kit_pack.py`, `port_baseline.py` |
