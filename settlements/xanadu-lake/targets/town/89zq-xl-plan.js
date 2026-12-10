@@ -214,7 +214,10 @@ function xlCanyonLanes(key){const S=XL.SPECS[key],Lay=S.layout,H=Lay.hug,rows=La
   if(cur&&(!best||cur[1]-cur[0]>best[1]-best[0]))best=cur;if(!best||best[1]-best[0]<60)continue;
   let [xa,xb]=best;const st=Lay.stairs.slice().sort((a,b)=>a-b);
   const lo=st.filter(s=>s<=xa&&xa-s<=70&&gap(s)/(n+1)>=minL*.75).pop(),hi=st.filter(s=>s>=xb&&s-xb<=70&&gap(s)/(n+1)>=minL*.75)[0];
-  if(lo!=null)xa=lo;if(hi!=null)xb=hi;if(xa<=west+20)xa=west;if(xb>=east-20)xb=east;out.push({j,n,xa,xb});}   /* an end within 20 m of the town's edge runs to it (its blocks split to the edge) */
+  /* hug.snapIn: an end with no stair within 70 m outward drawn in to the stair inside it (within snapIn m), so no strip of a column
+     is left between the lane's end and the stair (Weaver's 45-55 m strips at the canyon's edges held 2 to 5 houses, 2026-12-09) */
+  const sIn=H.snapIn||0,lo2=lo==null&&sIn?st.filter(s=>s>xa&&s-xa<=sIn&&s<xb-60)[0]:null,hi2=hi==null&&sIn?st.filter(s=>s<xb&&xb-s<=sIn&&s>xa+60).pop():null;
+  if(lo!=null)xa=lo;else if(lo2!=null)xa=lo2;if(hi!=null)xb=hi;else if(hi2!=null)xb=hi2;if(xa<=west+20)xa=west;if(xb>=east-20)xb=east;out.push({j,n,xa,xb});}   /* an end within 20 m of the town's edge runs to it (its blocks split to the edge) */
  return out;}
 // a band between shares fA and fB of the warped gap between rows dA and dB (the canyon lanes' blocks)
 function xlBandW(key,L,dA,dB,fA,fB,x0,x1,inset){const P=[],n=Math.max(1,Math.ceil((x1-x0)/30)),zf=(x,f)=>{const a=xlDw(key,x,dA),b=xlDw(key,x,dB);return xlShoreZ(key,x)-(a+(b-a)*f);};
@@ -378,7 +381,11 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
       last one kept thinned from its far side; one by one over the whole quarter left every block half empty */
    const bD={};for(const b of blocks){const c=xlPolyC(b.poly);bD[b.id]=Math.hypot(c[0]+L.o[0]-main,c[1]+L.o[1]);}
    for(const q in byQ){const list=byQ[q].map(l=>({l,b:bD[l.court],d:Math.hypot(l.x+L.o[0]-main,l.z+L.o[1])})).sort((a,b)=>a.b-b.b||a.d-b.d||a.l.id-b.l.id);
-    list.slice(tq[q]==null?list.length:tq[q]).forEach(e=>{e.l.died=13;e.l.why='let go: the quarter is full (the tune\'s households)';});}
+    list.slice(tq[q]==null?list.length:tq[q]).forEach(e=>{e.l.died=13;e.l.why='let go: the quarter is full (the tune\'s households)';});
+    /* layout.remnant: the last block kept, thinned to fewer houses than this, let go whole (a house or five standing alone in an
+       emptied block: Weaver's, 2026-12-09) */
+    const rem=S.layout.remnant||0,kept=list.filter(e=>e.l.died==null);if(rem&&kept.length){const lb=kept[kept.length-1].l.court,inB=kept.filter(e=>e.l.court===lb),all=list.filter(e=>e.l.court===lb);
+     if(inB.length<all.length&&inB.length<rem)inB.forEach(e=>{e.l.died=13;e.l.why='let go: the last few of an emptied block';});}}
    if(!(S.layout.atitlan&&XL.ATL))xlTurn(T.seed,k,C.tune);}}];}
 /* THE TURN (the owner, 2026-12-08: "more chaotic"): every court house turned off its street's square by up to XL.TURN radians (a
    seeded draw by its lot id, KRAND), kept only where the turned box still clears every standing footprint (core/city's exact

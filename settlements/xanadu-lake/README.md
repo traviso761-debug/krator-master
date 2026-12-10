@@ -112,6 +112,9 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
   room in the quarters' take scaled by `omitRoom`, 0.6: a merged block fronts two streets as a band does), and `hug.skip [j]`
   keeps a band whole of canyon lanes. Weaver drops row 4 (208 m) and keeps band 2 (124-180) whole: its regular blocks hold a
   house each side back to back (15, 13 and 21 houses where 7 to 9 stood one row deep), the cut 0.7 and 5.5 m.
+  `hug.snapIn` (m) draws a canyon lane's end in to the stair inside it when no stair lies within 70 m outward, so no 45-55 m strip
+  of a column is left beside the lane; `layout.remnant` lets go whole the census's last, thinned block when fewer than that many
+  houses would stand in it. Weaver: snapIn 60, remnant 8 (its canyon's east side one block, 77 houses wall to wall).
 - **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
   `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
   in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
