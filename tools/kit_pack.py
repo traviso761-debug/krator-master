@@ -787,7 +787,9 @@ def _seal_vernacular(spec):
         dedir = os.path.join(ddir, 'extra')
         if os.path.isdir(dedir):
             for f in sorted(os.listdir(dedir)):
-                if f.startswith('88') and f.endswith('.js'):
+                # the frontier page's own files (88s-88v; build.py --frontier) read north-basin, dambasins, core/modhouse and
+                # the furnishers, none of them in this bundle: they stay on their page until the frontier gets a pack of its own
+                if f.startswith('88') and f.endswith('.js') and '-dil-frontier-' not in f and '-dil-boatmurder' not in f:
                     base_map[f] = os.path.join(dedir, f)
     elif mode in ('highlands-republican', 'highlands-rustic'):
         hdir = os.path.join(ROOT, 'kits', 'highlands')

@@ -279,11 +279,10 @@
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/xanadu": "0537ffb97d768d0d523ccecd023124fcfda681e47ee91bfc75e7015b2a7211a9",
     "kits/xanadu/dist": "72954cb601975e9db384faa8e5d6b03503979fe823d1efd6c9091e186344ef78",
@@ -570,7 +569,7 @@
     "kits/xanadu/src/89-xa-trades.js": "882b2e90dc3f6f440a601f6ffc16e67e2efd0f9e44a484bd3b676499b7ea682d",
     "kits/xanadu/targets/atitlan/89z-rows.js": "36146b50d325b93808a14f57a03e449fa6f0b148e3dd8657cba8d2f98f06c281",
     "kits/xanadu/targets/atitlan/91v-xaatitlan-views.js": "783a591a1c0d66a3c64ec105c0abb42518ff8e8526e0acd760b81adacc87b2a9",
-    "kits/xanadu/targets/atitlan/94a-xaatitlan-furnish.js": "b49829ee84b670d1abbe4c1de9bf91a4c294f4d5c912969d42a764216b8deae0",
+    "kits/xanadu/targets/atitlan/94a-xaatitlan-furnish.js": "7b4e9da4aaae1d29f4c0bef79b7b2d79f3d5cbc639e0c52a1b2bb9a4a2e1318d",
     "kits/xanadu/targets/halls/89z-rows.js": "0972c048c76ac251de54fedf8f3dc265cd33c9f17db55aab3469ca94a53275e3",
     "kits/xanadu/targets/sheet/88y-xasheet-matlib.js": "3a3c29556d4d9f604299c5f69399511ef027df1ec32a47e47a9b7b110eeb39ad",
     "kits/xanadu/targets/sheet/89z-rows.js": "9f8e3c92e5550ea90f2febca4551ae6100ebb427fa4b18e69de86d999e114482",
@@ -819,12 +818,11 @@
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/xanadu": "8983a79fb0237cf6b0a2f9f0b96968056a3b102b1ff45e9d75c0e18271784f65",
     "kits/xanadu/dist": "e2e15bff6f3739598069511da4ac2a770b789a66587e0b66143f957e785081ba",
@@ -837,17 +835,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest-atitlan.json": "a9137d6ffe623379135f7410ba959b56f7b69400ca24152ad03a1cd9a015f5d3",
+    "kits/xanadu/build-manifest-atitlan.json": "91466f35448a160dcd33958b83fd835639da4e4c71429d80c9fa2feb7530b430",
     "kits/xanadu/build-manifest.json": "17d53775d3684a044eb560b255bad53cdf09a7aafb59c61b3e78930cd48b55da",
-    "kits/xanadu/dist/xanadu-atitlan.html": "5649a5fd091b61c4e84eac7e3d8856cf90b3fa3618ec917e57254fc9d743b901",
+    "kits/xanadu/dist/xanadu-atitlan.html": "fa0df9b24b8f28df5244faeb61898d63628055a1b3be6e7b0543b9740fda3fa3",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-2.js": "6717d78b33c4f84dd6d562d4d81f88080f27e8bd1051129c31bedbcfeebfc133",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-3.js": "0c64b8665f7abc7dee5d801867063e14566e9c6dc1f556aa443dd0d432152529",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu.js": "c23b73946bf4a67231e841760908401427ea75ac4cb1612db194b5cc006ff0cf"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest-atitlan.json": "a9137d6ffe623379135f7410ba959b56f7b69400ca24152ad03a1cd9a015f5d3",
+    "kits/xanadu/build-manifest-atitlan.json": "91466f35448a160dcd33958b83fd835639da4e4c71429d80c9fa2feb7530b430",
     "kits/xanadu/build-manifest.json": "17d53775d3684a044eb560b255bad53cdf09a7aafb59c61b3e78930cd48b55da",
-    "kits/xanadu/dist/xanadu-atitlan.html": "5649a5fd091b61c4e84eac7e3d8856cf90b3fa3618ec917e57254fc9d743b901",
+    "kits/xanadu/dist/xanadu-atitlan.html": "fa0df9b24b8f28df5244faeb61898d63628055a1b3be6e7b0543b9740fda3fa3",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-2.js": "6717d78b33c4f84dd6d562d4d81f88080f27e8bd1051129c31bedbcfeebfc133",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-3.js": "0c64b8665f7abc7dee5d801867063e14566e9c6dc1f556aa443dd0d432152529",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu.js": "c23b73946bf4a67231e841760908401427ea75ac4cb1612db194b5cc006ff0cf"
@@ -1274,12 +1272,11 @@
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/xanadu": "b68f98c8046973b2fccc76f4290992b491651b7af500a77d0f5cb8029fe04ed9",
     "kits/xanadu/dist": "1d1a5a4ff8f25d53f0c2362ca44f33f4d707364828b5cf9ced8bdbbd1ab39592",
@@ -1723,12 +1720,11 @@
     "kits/xanadu/xanadu.py": "c754c07b6e85e00cc645078d71ea9403ae1edc091b9b908e57a6bb60354ef605",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
-    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/xanadu": "c795ed40eb550d2a8ac60d4ee0c24d2be9ce73767ff32d4b4d26f0c5c5a28700",
     "kits/xanadu/dist": "0046e0b44a86ee0cdf59711877cd9a856a050b1e7c01e2b52f742ddfc250686a",

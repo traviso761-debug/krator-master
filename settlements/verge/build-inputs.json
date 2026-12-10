@@ -445,7 +445,7 @@
     "kits/iziz-vernacular/extra/87hc-vnc-chapter-draw.js": "abfd9f9b10471ab00e9ec1b92cad8d19c78ada7bbd12571fa44967b5824ed597",
     "kits/iziz-vernacular/extra/91v-vnh-hall-views.js": "53f7a0d1bf88e8afeb4eb5e375abf25e28731ce083affa2922970c12d24f4bd9",
     "kits/iziz-vernacular/extra/94h-vnh-hall-furnish.js": "3e4891fa1bb4fc531724e295b1794e369399a388dead2ca0a712ad176b0d72a2",
-    "kits/iziz-vernacular/sheet.py": "696888734ff9a8859c86b357988c3c2c471cce1de919950b38647e3fbd60ab88",
+    "kits/iziz-vernacular/sheet.py": "9372ffacfa0dedb1caa0f5270fad962f287b57ca14dbdafe454b6977ef9c29cd",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
@@ -521,7 +521,7 @@
     "kits/iziz-vernacular/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "kits/iziz-vernacular/vernacular.py": "adcba6da99df02f2725becd080b6db00df65e8659d79f5b2b5d3bb0ae9e7fe16",
     "kits/locus/locuskit.py": "2dedde09d91a0220789000a6375811b9886fbda99da13357c2011f7f7dc0edc0",
-    "kits/yuni/yunikit.py": "eb448652be9f399918a1dde29c1bc3bc7d82cec948733d9e8cf5740a91638fbd",
+    "kits/yuni/yunikit.py": "8a1f820e48287c1d6fd7d37291e0d8830ab782d7f071ab1da58af8249518a27d",
     "settlements/locus/tex/adobe.albedo.webp": "bbb97ef2963d3011416c5c8f98e6f282cf800f4b443b0c1d06a2f9c48fa6e6b1",
     "settlements/locus/tex/adobe.normal.webp": "01f02eb9e84bff6796b69b7261b6ea02ef485a6c48cb4c71657619e6d8688726",
     "settlements/locus/tex/adobe.rough.webp": "a7112e0644fcd7ef83aa4182eaa40c6aaa2f94c7615bb94f28123b8eb44c1d64",
@@ -554,14 +554,14 @@
    "listed_by": "code",
    "outputs": {
     "settlements/verge/build-manifest-chapter.json": "7c8e97b0adf7d6abe9c1ef8fee504396021d7cfbfd64f69596b9d4cfce2e3e04",
-    "settlements/verge/build-manifest.json": "b759c7bf23c24e8828ba1ca20eba1a80f3d45afdd191f5fe0b1c9d43ed00bb3a",
+    "settlements/verge/build-manifest.json": "882e246110f91fdc5516a372209460512c1d9334b078372b15bddd75f7c0efd1",
     "settlements/verge/dist/verge-chapter.html": "4e3f03b3a5389c854c06297c9b96b8ca9996cf0a5bb69f2b4cd11fe62d7a933b",
     "settlements/verge/dist/verge-chapter.tex.iziz-vernacular.js": "b7dafabae43501b0db38756df97d67e844dde9e34bd22522d162cabf2e4a1835",
     "settlements/verge/dist/verge-chapter.tex.locus.js": "372817121b79d7b201798835558bf23ff7511d68797f9c5ba8b59b1ff729314a"
    },
    "outputs_raw": {
     "settlements/verge/build-manifest-chapter.json": "7c8e97b0adf7d6abe9c1ef8fee504396021d7cfbfd64f69596b9d4cfce2e3e04",
-    "settlements/verge/build-manifest.json": "b759c7bf23c24e8828ba1ca20eba1a80f3d45afdd191f5fe0b1c9d43ed00bb3a",
+    "settlements/verge/build-manifest.json": "882e246110f91fdc5516a372209460512c1d9334b078372b15bddd75f7c0efd1",
     "settlements/verge/dist/verge-chapter.html": "4e3f03b3a5389c854c06297c9b96b8ca9996cf0a5bb69f2b4cd11fe62d7a933b",
     "settlements/verge/dist/verge-chapter.tex.iziz-vernacular.js": "b7dafabae43501b0db38756df97d67e844dde9e34bd22522d162cabf2e4a1835",
     "settlements/verge/dist/verge-chapter.tex.locus.js": "372817121b79d7b201798835558bf23ff7511d68797f9c5ba8b59b1ff729314a"

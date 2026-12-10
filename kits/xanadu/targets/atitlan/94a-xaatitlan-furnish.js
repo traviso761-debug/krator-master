@@ -54,7 +54,7 @@
      before the residence audit, which then retries the seed if the household lost its bed, food or chest */
   const wells={};inst.buildings.forEach(B=>(B.stairs||[]).forEach(s=>{if(s.rooms&&s.rooms[1]&&s.foot&&s.top)(wells[s.rooms[1]]=wells[s.rooms[1]]||[]).push(s);}));
   const overWell=(s,x,z)=>{const dx=s.top[0]-s.foot[0],dz=s.top[1]-s.foot[1],L=Math.hypot(dx,dz)||1,u=((x-s.foot[0])*dx+(z-s.foot[1])*dz)/L,v=Math.abs((x-s.foot[0])*dz-(z-s.foot[1])*dx)/L;
-   return u>-.1&&u<L+.1&&v<(s.w||1)/2+.1;};
+   return u>-.1&&u<L+.1&&v<(s.w??1)/2+.1;};
   const clearWells=(R,P)=>{const W=wells[R.id];if(W&&P&&P.placements)P.placements=P.placements.filter(p=>{const o=W.some(s=>overWell(s,p.x,p.z));if(o)S.overWell=(S.overWell||0)+1;return!o;});return P;};
   let plans={},res={fails:[]},seed=0;
   for(let att=0;att<3;att++){plans={};inst.rooms.forEach(R=>{plans[R.id]=clearWells(R,IX.furnishRoom(R,adapter,{seed}));});

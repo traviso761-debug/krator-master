@@ -467,6 +467,7 @@
     "settlements/lightwall/build.py": "14bfa2c820c2bae3f84a3e271f5ae632ad6216f35ed8186ebc31684a09fb98ca",
     "settlements/lightwall/gen/41w-lw-world-ground.js": "9f02e231ed72e83d17a5f2373fe9368acaf97a6e26c997329636a026628aaf5d",
     "settlements/lightwall/gen/69l-kcity-bundle.js": "3f51c6438d584f3d7f426263db3358b52036944090fe9d6993d2a658a12743f9",
+    "settlements/lightwall/gen/69r-lw-flora-bundle.js": "f1ce6d8240442f4a2ff6794532a48c6857c6a1cfa7b1f5a14e47ef2c204f22ac",
     "settlements/lightwall/gen/69t-tungang-bundle.js": "4297eae0927e6897fbf1d62f3973c20d4232fab854b2535fa3e1dc4e77c17fd5",
     "settlements/lightwall/kit.json": "16d7c033c8afd7f7554b8658905c859c126a005bd498f2f1074993253930b94a",
     "settlements/lightwall/targets/town/89z-rows.js": "97b9589280eae84be2af9beb9c559c2e765a3c7750364e25c7dc590336d87d26",
@@ -633,13 +634,13 @@
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/qiblai/src": "5e5136f8a02cc93955fefd74cf5c523738f0538d9a3cd447625bf96045a98a27",
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
     "openworld/xanadu-oidong-highrift/data": "aec2f02682f160f9cefc56e99e826b3bf9a17077fad748771cb2860467c01b35",
     "openworld/xanadu-oidong-highrift/src": "c0b0c076e45d0c3c0f8e920a003ad3d0bcce184ac03ebc970d6b6b6d025ff73e",
-    "settlements/lightwall": "b3d223cd5ade5b5ccaf7a40a80f15c53e82fc851c5dcdddec06f88631a45df01",
+    "settlements/lightwall": "3343729cff0e64c80e75ad86f78c6ba34d8d2b2a74bb1294621ff091ebdd0949",
     "settlements/lightwall/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/lightwall/targets/town": "a32f14f3a2349db8f1194742f59e18deb4d7719c908db007dea6b49e6a3b6ad9",
     "settlements/xanadu/src": "4cd979a6dd0cce6ea10a40187f399cd486fd288a9f029bbf170e6ae2d83d0670",
@@ -657,8 +658,7 @@
     "settlements/lightwall/dist/lightwall.tex.qiblai.js": "83549dae4153430271b0a93459c9085ffa79708c1d91250a4fc0f27721bac35c",
     "settlements/lightwall/dist/lightwall.tex.tungang.js": "1c309d1a5a26ca51bcfe7d55d61b07be4db4f2bb9cb93e49df7b5df9a52a2e38",
     "settlements/lightwall/dist/lightwall.tex.xanadu-bio.js": "fe9fa5e49424a0f49079b0c23e19e195dd7608d10c265cc78643b9f90c1bee08",
-    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed",
-    "settlements/lightwall/gen/69r-lw-flora-bundle.js": "f1ce6d8240442f4a2ff6794532a48c6857c6a1cfa7b1f5a14e47ef2c204f22ac"
+    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed"
    },
    "outputs_raw": {
     "settlements/lightwall/build-manifest-town.json": "ecb30a59d1e57daae22d1c6da5f2f22e69e1ce52fe573de0ab5a6fc5debd6dcf",
@@ -667,8 +667,7 @@
     "settlements/lightwall/dist/lightwall.tex.qiblai.js": "83549dae4153430271b0a93459c9085ffa79708c1d91250a4fc0f27721bac35c",
     "settlements/lightwall/dist/lightwall.tex.tungang.js": "1c309d1a5a26ca51bcfe7d55d61b07be4db4f2bb9cb93e49df7b5df9a52a2e38",
     "settlements/lightwall/dist/lightwall.tex.xanadu-bio.js": "fe9fa5e49424a0f49079b0c23e19e195dd7608d10c265cc78643b9f90c1bee08",
-    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed",
-    "settlements/lightwall/gen/69r-lw-flora-bundle.js": "f1ce6d8240442f4a2ff6794532a48c6857c6a1cfa7b1f5a14e47ef2c204f22ac"
+    "settlements/lightwall/dist/lightwall.tex.xanadu.js": "3c248bcbf5a32c47283160cc10f27a0247cccefe2b30e5e7669eca56bc63eeed"
    }
   }
  }

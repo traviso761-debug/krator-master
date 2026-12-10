@@ -357,7 +357,7 @@
     "kits/yuni/src/59a-civic-park.js": "e480ed154b9c5d9278310b9f7d9001deedf7f4f3a4b74a3520988dc95463462c",
     "kits/yuni/src/59b-civic-library.js": "35e85b1ae75e26046c349ba6dee9920cc66173089d6fae375190d4889557883a",
     "kits/yuni/src/59c-civic-furniture.js": "72a41310261b5e866891efe7db5ae13cc36f3bcc2b83dd41f7b00bfdb027ca89",
-    "kits/yuni/yunikit.py": "eb448652be9f399918a1dde29c1bc3bc7d82cec948733d9e8cf5740a91638fbd",
+    "kits/yuni/yunikit.py": "8a1f820e48287c1d6fd7d37291e0d8830ab782d7f071ab1da58af8249518a27d",
     "lore/tongues-of-krator.html": "9092f4e8089fd45c547dd8a87fbc5919285234eee28edc44f50b538cde250928",
     "settlements/locus/src/05-palette.js": "92f5e322e1f366f406a3e5eb3f4ebb215653898253518f29ea2e79b4b4936ea4",
     "settlements/locus/src/10-core.js": "598e46b6a8ccf4cc10985993bf970e47ebcb8ce436f8fc0c26e5abf53d480d4a",
@@ -372,6 +372,7 @@
     "settlements/qiblai/PORT.md": "26aecadcaaf75173bb2555bf4bb7b4c81f9efafef09a381bc84e154b44826f03",
     "settlements/qiblai/build.py": "f56b063616832e10eb3fa7f4b69d0f370f9bfe6d9bc91007adfb311418b9fd55",
     "settlements/qiblai/gen/69q-kcity-bundle.js": "50b1d264fd1478118e27ab379550c6e5cd87ef74097f1ebe5e4fc051053174f8",
+    "settlements/qiblai/gen/69r-flora-bundle.js": "e745f822262b0c704cb9498811e2d697d1161640ec136ed82a00ac06bcae3e9d",
     "settlements/qiblai/gen/69y-ykit-bundle.js": "695fdbfd78314d8229273672ad40fd613db0d66c9a016ec7a0ed3eb11c28fcef",
     "settlements/qiblai/kit.json": "bc986b506f5e32daea5267ef371d0ea65e9ce4b4738c529409af19145991a2fb",
     "settlements/qiblai/targets/city/89z-rows.js": "04b0371664ccb6add6d2a628d0ad3c838103266acb73fbb9da577442e518f5fc",
@@ -541,11 +542,11 @@
     "core/walk": "c2dba1d905c6546cc60841fa95b468a852915494776bd7eee35713cb4f48c648",
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/eastern-abyssal/src": "e9391cb31c0fa8eb98ec34023270a9b992c2830f94fc2ff95bec44eadd7663e4",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/locus/src": "8795515269e5f23e5418f30f422e7d1d66882ad23b81dce7d27e7c8a2379d813",
     "kits/qiblai/src": "5e5136f8a02cc93955fefd74cf5c523738f0538d9a3cd447625bf96045a98a27",
-    "settlements/qiblai": "dd8819c2ba8db42960224b952117c4c509a164773ded58459d0fe4770c5e1927",
+    "settlements/qiblai": "77e44bbe7518d19e9722a0e5d169a5900fe617893769bbfc010c6042206f4248",
     "settlements/qiblai/targets": "11a62c23412b77477a71481aa2dc7323bcc61d076c8449076c4c58a8356c1bb1",
     "settlements/qiblai/targets/city": "ea391b8c179e5084611cec8e45e31766a1013ab18b8a389b322710439d055d15",
     "settlements/xanadu/src": "4cd979a6dd0cce6ea10a40187f399cd486fd288a9f029bbf170e6ae2d83d0670",
@@ -560,15 +561,13 @@
     "settlements/qiblai/build-manifest-city.json": "f4f44b34560e00802f2b16b27d6ba9a5c84aafa1637dd293ab21308fc447d422",
     "settlements/qiblai/dist/qiblai.html": "813073da1182258bce2742c19d3dc74c01ea4daa95b45186999c77f30f16ae94",
     "settlements/qiblai/dist/qiblai.tex.qiblai.js": "277a666b2cf0d85777dd589963617dff1b660598f7bb6d49a031a22b04451f98",
-    "settlements/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc",
-    "settlements/qiblai/gen/69r-flora-bundle.js": "e745f822262b0c704cb9498811e2d697d1161640ec136ed82a00ac06bcae3e9d"
+    "settlements/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc"
    },
    "outputs_raw": {
     "settlements/qiblai/build-manifest-city.json": "f4f44b34560e00802f2b16b27d6ba9a5c84aafa1637dd293ab21308fc447d422",
     "settlements/qiblai/dist/qiblai.html": "813073da1182258bce2742c19d3dc74c01ea4daa95b45186999c77f30f16ae94",
     "settlements/qiblai/dist/qiblai.tex.qiblai.js": "277a666b2cf0d85777dd589963617dff1b660598f7bb6d49a031a22b04451f98",
-    "settlements/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc",
-    "settlements/qiblai/gen/69r-flora-bundle.js": "e745f822262b0c704cb9498811e2d697d1161640ec136ed82a00ac06bcae3e9d"
+    "settlements/qiblai/dist/qiblai.tex.xanadu.js": "3b273d5026f01cb1279d90345b8177a058712c805e78a7a6db039b0abd2b52bc"
    }
   }
  }

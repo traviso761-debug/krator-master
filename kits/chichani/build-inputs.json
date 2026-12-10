@@ -238,7 +238,7 @@
     "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "settlements/voth/catalog/tex/pack.json": "c195decd8f54e762855a8dccee3177c835635c71053adf668e6dce5c80ec5e83",
+    "settlements/voth/catalog/tex/pack.json": "342e5f9012d4074f9c703d66f5e91ded0e79cdbeef69ed3451f29f2dc29783fa",
     "settlements/voth/catalog/tex/vsBasalt.albedo.webp": "2ff2e45a283d3cc2b3a27274f864ef7fbe6088f1e15a4b7dbd7ee463fceb88a6",
     "settlements/voth/catalog/tex/vsBronze.albedo.webp": "6b356ff8c38228270b8b412441d03a971518c921d5ccfedb60554ebaef48ba5c",
     "settlements/voth/catalog/tex/vsCloth.albedo.webp": "7b12374d33ebdbfee7f0cb7bc4912c193beef78a53cc33a2eebd49aa5d40d7c2",
@@ -355,7 +355,7 @@
     "kits/chichani": "ae914a1e35fbfad66a4ef321b3fe8e4d8e495b27988a950863d59fd68353ff90",
     "kits/chichani/dist": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "kits/chichani/src": "db4ff46dc1cf092dd39a8edadad318acdf63c5bbef795e8ea117eb287df7438b",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab"
    },
    "listed_by": "code",

@@ -102,6 +102,7 @@
     "kits/interiors/sets/hookfleet.js": "e8923782055885feb288fcac971e97be4354e1f9a903a8ef39cb15afdb09a689",
     "kits/interiors/sets/islanders.js": "8d7d4f8d68f566041d5ab779fca9cc5a469f42602cf09271d1ccaf1ee3dd2982",
     "kits/interiors/sets/iziz-ancient.js": "f2c0bedec99fa3db7b590381a6c1311b7c98878bbd82fa05d49fa491b31fe790",
+    "kits/interiors/sets/iziz-desert.js": "31b4ca135aa581cea5290e4d39f547aafe2f9a098d34d3b1504048fc8f4796cd",
     "kits/interiors/sets/iziz.js": "a1e4be119cf7c1fb3cabd62015844ba362d8162c28c08e7271e90f033bed7169",
     "kits/interiors/sets/jimjam.js": "5c9a9141b06d6b338347536d5e165ff2cdd414a78b7d5e32519dd16fb2fb1e70",
     "kits/interiors/sets/khaayken.js": "4615f586dd4639a59987408b70976da2ab3d527609a97a33af2c7b16ea001990",
@@ -175,7 +176,7 @@
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/interiors/src-sets": "07ffc3d747d249f686768e05e4c7f7ed41986959a0650856faba817ca2a1c8d1",
     "kits/interiors/src-walk": "564a956690796ed907a5d3eb3844e366352d94de026d323a7aef1de9c9aa237c",
@@ -183,17 +184,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/interiors/build-manifest.json": "46ff69519cdc219fdea5d763c94db1f7f79c300ac30031da7101fe8a15ea7a5f",
+    "kits/interiors/build-manifest.json": "c162c271ae3f512b27a5201d66632199a93e94e155363affe736dda34a0867de",
     "kits/interiors/dist/interiors-core.js": "2dc12bb6af123834a3958d904570c027a1f15ddad4235f1d65d648bfa5ad5226",
-    "kits/interiors/dist/interiors-sets.html": "915b62c148be55a58dd1449a4234dc21d968c5bb2d34ac915014cfbc7265170f",
-    "kits/interiors/dist/interiors-walk.html": "d7f50641d57f0241c58b230cb03cd51a5e9284a2441a262903c75dd34ea5417b",
+    "kits/interiors/dist/interiors-sets.html": "f19d56a5f49824e3cc513f39b1b347a57add37294e8fc51970e29dc275a0c35c",
+    "kits/interiors/dist/interiors-walk.html": "5488473af82ddccecf905d7c4e391ac123a0b57b01ab1d8a6ac2891b945aad0c",
     "kits/interiors/dist/interiors.html": "900a5d6c23803e77738bb394e7173aede805a95fcd51b6295a2babd8f7f36541"
    },
    "outputs_raw": {
-    "kits/interiors/build-manifest.json": "279a3bf6d021a2ba0590407156a60dc78c5d13eec2680d1d0d5b1efcf542c713",
+    "kits/interiors/build-manifest.json": "7bf7541f8fa7aa0d7abd0bc3d46e42fe4f9ce403b606b69fb78899128dd201e1",
     "kits/interiors/dist/interiors-core.js": "2dc12bb6af123834a3958d904570c027a1f15ddad4235f1d65d648bfa5ad5226",
-    "kits/interiors/dist/interiors-sets.html": "915b62c148be55a58dd1449a4234dc21d968c5bb2d34ac915014cfbc7265170f",
-    "kits/interiors/dist/interiors-walk.html": "d7f50641d57f0241c58b230cb03cd51a5e9284a2441a262903c75dd34ea5417b",
+    "kits/interiors/dist/interiors-sets.html": "f19d56a5f49824e3cc513f39b1b347a57add37294e8fc51970e29dc275a0c35c",
+    "kits/interiors/dist/interiors-walk.html": "5488473af82ddccecf905d7c4e391ac123a0b57b01ab1d8a6ac2891b945aad0c",
     "kits/interiors/dist/interiors.html": "900a5d6c23803e77738bb394e7173aede805a95fcd51b6295a2babd8f7f36541"
    }
   },
@@ -297,6 +298,7 @@
     "kits/interiors/sets/hookfleet.js": "e8923782055885feb288fcac971e97be4354e1f9a903a8ef39cb15afdb09a689",
     "kits/interiors/sets/islanders.js": "8d7d4f8d68f566041d5ab779fca9cc5a469f42602cf09271d1ccaf1ee3dd2982",
     "kits/interiors/sets/iziz-ancient.js": "f2c0bedec99fa3db7b590381a6c1311b7c98878bbd82fa05d49fa491b31fe790",
+    "kits/interiors/sets/iziz-desert.js": "31b4ca135aa581cea5290e4d39f547aafe2f9a098d34d3b1504048fc8f4796cd",
     "kits/interiors/sets/iziz.js": "a1e4be119cf7c1fb3cabd62015844ba362d8162c28c08e7271e90f033bed7169",
     "kits/interiors/sets/jimjam.js": "5c9a9141b06d6b338347536d5e165ff2cdd414a78b7d5e32519dd16fb2fb1e70",
     "kits/interiors/sets/khaayken.js": "4615f586dd4639a59987408b70976da2ab3d527609a97a33af2c7b16ea001990",
@@ -370,7 +372,7 @@
    },
    "listings": {
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/interiors/src-sets": "07ffc3d747d249f686768e05e4c7f7ed41986959a0650856faba817ca2a1c8d1",
     "kits/interiors/src-walk": "564a956690796ed907a5d3eb3844e366352d94de026d323a7aef1de9c9aa237c",
