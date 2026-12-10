@@ -515,8 +515,8 @@
     "kits/xanadu/extra/88m-xa-homes-shrines.js": "7a0cd07d62a1f485d85ae61c7a6bb5935311ec49af16083f879e19e2db1af2a5",
     "kits/xanadu/extra/88n-xa-garden-pieces.js": "718dd12cea1fcbff2232f69d001ec7a9bedd9d149e5a097c92d08383da283f0f",
     "kits/xanadu/extra/88oa-xat-mat.js": "a001cb788f428d97c19a74f61986dfe61276eedcd81cf6135d20f969bacc0015",
-    "kits/xanadu/extra/88ob-xat-record.js": "1c9915c56c89d421fdb8ff25f6d2e7b180bf2715e46217e12285212b45a64df1",
-    "kits/xanadu/extra/88oc-xat-parts.js": "d87a3707c221cf76732055d3afaee11f30e92367116202c8b56508d552ce01d2",
+    "kits/xanadu/extra/88ob-xat-record.js": "211c8ccc9986f84f1afa182cec66827489fcaf82a318cd401a520d89bc519951",
+    "kits/xanadu/extra/88oc-xat-parts.js": "148c3647f8e3ce8acda1a1ca7e1b0b95b45f0e86c6ded451b9f95d3cd8ebf073",
     "kits/xanadu/extra/88od-xat-houses.js": "a1d67af8e81b3410ef79fe060c8efd36e8204f5c38cacc4e5e88dc802d4d685b",
     "kits/xanadu/extra/88p-xa-mod-record.js": "ec8ec63068eaa43a4ec1bdf5abaf8ba3e2f83fef835b8c0fe98e1fee586d27bb",
     "kits/xanadu/extra/88q-xa-mod-parts.js": "16583d4ec011319af543f037d5e97055713c79a9d846b327fc504b6dfa919650",
@@ -837,17 +837,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/xanadu/build-manifest-atitlan.json": "9e7d82ba75820d461c70dabefdbe9e89a35e14ac022cd1eae6c2d52d0cf196b6",
+    "kits/xanadu/build-manifest-atitlan.json": "f017a28ea61f751658dee2c4cda83812c82aa3597007e0d7ef2e090dac90dcf7",
     "kits/xanadu/build-manifest.json": "0168587336a570a4d84e02b56264824070f3ecdc0b582276ad3894793f95c1e6",
-    "kits/xanadu/dist/xanadu-atitlan.html": "77ac4718c266bfd4068d54208f550da0a53d8f1fb41932310d1e3632458abcf2",
+    "kits/xanadu/dist/xanadu-atitlan.html": "564fb822080bf6963f36e3470e62d74cb92c57c05df2d2f88050827b40acb028",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-2.js": "6717d78b33c4f84dd6d562d4d81f88080f27e8bd1051129c31bedbcfeebfc133",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-3.js": "0c64b8665f7abc7dee5d801867063e14566e9c6dc1f556aa443dd0d432152529",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu.js": "c23b73946bf4a67231e841760908401427ea75ac4cb1612db194b5cc006ff0cf"
    },
    "outputs_raw": {
-    "kits/xanadu/build-manifest-atitlan.json": "9e7d82ba75820d461c70dabefdbe9e89a35e14ac022cd1eae6c2d52d0cf196b6",
+    "kits/xanadu/build-manifest-atitlan.json": "f017a28ea61f751658dee2c4cda83812c82aa3597007e0d7ef2e090dac90dcf7",
     "kits/xanadu/build-manifest.json": "0168587336a570a4d84e02b56264824070f3ecdc0b582276ad3894793f95c1e6",
-    "kits/xanadu/dist/xanadu-atitlan.html": "77ac4718c266bfd4068d54208f550da0a53d8f1fb41932310d1e3632458abcf2",
+    "kits/xanadu/dist/xanadu-atitlan.html": "564fb822080bf6963f36e3470e62d74cb92c57c05df2d2f88050827b40acb028",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-2.js": "6717d78b33c4f84dd6d562d4d81f88080f27e8bd1051129c31bedbcfeebfc133",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu-3.js": "0c64b8665f7abc7dee5d801867063e14566e9c6dc1f556aa443dd0d432152529",
     "kits/xanadu/dist/xanadu-atitlan.tex.xanadu.js": "c23b73946bf4a67231e841760908401427ea75ac4cb1612db194b5cc006ff0cf"
