@@ -101,7 +101,11 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
   do (`hug.k` the share, `hug.max` the most a row moves, `hug.smooth` the bend's smoothing along the shore). Weaver takes it
   (`{k:.85,max:160,smooth:70}`): its rows climb up to 155 m up the canyon and draw back up to 60 m round the spurs. A town
   without `hug` is laid as before, bit for bit (its export unchanged). A check measuring a depth takes `xlDwInv` (the nominal
-  depth of a point).
+  depth of a point). Where two rows part further than `hug.fill` m (Weaver's mouth: 40 to 236 m) canyon lanes run between them
+  (`xlCanyonLanes`, ending at a stair within 70 m, broken round a civic piece) and the blocks there split at them (`xlBandW`),
+  so the canyon floor is built, not a field. `layout.cut {k, max}` sets a town's own cut of its regular houses into the slope
+  (Weaver 0.6 and 4.5 m: their plinths 3.3 m at the median, from 6.3), and Weaver's regular houses stand in the landing and
+  looms quarters on the canyon floor, not on the steep flanks (`fixedSkip`).
 - **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
   `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
   in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
