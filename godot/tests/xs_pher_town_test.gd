@@ -320,7 +320,7 @@ func _run_audit() -> void:
 		"xa_harbour_quay", "xa_quay", "xa_ghat", "xa_fish_racks", "xa_bridge",
 		"xa_boatshed", "xa_slipway", "xa_lighthouse", "xa_customs_house", "xa_warehouse",
 		"xa_fermentary", "xa_generator", "xa_guild_farm", "xa_granary", "xa_caravanserai",
-		"xa_temple_ortakoy", "xa_temple", "xa_cit_vizier", "xa_palace_gate", "xa_rill_garden",
+		"xa_temple_ortakoy", "xa_temple", "xa_vizier", "xa_palace_gate", "xa_rill_garden",
 		"xa_barracks", "xa_barge",
 	]
 	var have_keys := {}
@@ -550,7 +550,7 @@ func _run_audit() -> void:
 		if pl_body is StaticBody3D:
 			(pl_body as StaticBody3D).collision_layer = 0 if disable_colliders else 1
 		var start_t := Vector3(-436.0, _town_h(-436.0, -502.0), -502.0)
-		var inside_t := Vector3(-436.0, _town_h(-436.0, -567.0), -567.0) # center of Heir's Palace
+		var inside_t := Vector3(-436.0, _town_h(-436.0, -549.0), -549.0) # center of Heir's Palace (xa_vizier)
 		var wps_w := PackedVector3Array([_town_to_global(start_t), _town_to_global(inside_t)])
 		var res_w := await _drive_batch([{"name": "wall_probe", "waypoints": wps_w, "start_y_glob": wps_w[0].y, "tol_xz": 1.2}])
 		if bld_body is StaticBody3D:

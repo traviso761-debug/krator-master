@@ -45,7 +45,9 @@ const PAL = {
   kubladome:{ ground: 0xf5ebd4, a: 0xe6a828, b: 0x1c468c, c: 0x28b2c4, d: 0xeef9fc, e: 0x9e322a, f: 0x2c7c50 },/* Kubla Khan pleasure-dome & caves of ice: sunlit sky, gold dome, cavern lapis, glacier cyan, frost white, maroon, garden green */
   kublariver:{ ground: 0x1a3168, a: 0x24a8bc, b: 0xf4efe0, c: 0x2e8c52, d: 0xf0b62c, e: 0xc44832, f: 0x0e1836 },/* Kubla Khan sacred Alph & incense trees: twilight blue, Alph teal, white foam, emerald leaf, gold blossom, gorge red, sunless sea */
   harboursails:{ ground: 0xf6edd8, a: 0x1b4588, b: 0x24a4b8, c: 0xf0b22c, d: 0xc8422e, e: 0xf7f5ee, f: 0x563420 },/* Pher harbour sails & fishery: morning sky, deep lake blue, turquoise wave, saffron sail, crimson stripe, foam/fish white, hull timber */
-  cacaoharvest:{ ground: 0x1c3370, a: 0x2c8e50, b: 0x52b868, c: 0xf0b228, d: 0xc83e2e, e: 0xf5efe0, f: 0x623b24 } /* Pher cacao pods & fair: indigo ground, deep & bright cacao leaf, golden pod, ripe crimson pod, blossom cream, branch bark */
+  cacaoharvest:{ ground: 0x1c3370, a: 0x2c8e50, b: 0x52b868, c: 0xf0b228, d: 0xc83e2e, e: 0xf5efe0, f: 0x623b24 },/* Pher cacao pods & fair: indigo ground, deep & bright cacao leaf, golden pod, ripe crimson pod, blossom cream, branch bark */
+  sulfurexpedition:{ ground: 0x1a2f64, a: 0xf4c424, b: 0x26a8bc, c: 0xd85428, d: 0xf6f3e8, e: 0x465068, f: 0x5c3620 },/* Thalaba sulfur kilns & Gadz-Phol expedition: mountain indigo, sulfur yellow, cataract teal, kiln ember orange, mist white, gorge slate, mule timber */
+  springterraces:{ ground: 0xf5eedb, a: 0x209eb4, b: 0x2f8e4e, c: 0xebc032, d: 0xe86888, e: 0xfaf8f2, f: 0x5c3a24 } /* Thalaba Sipringz & Siteps: warm limewash, spring turquoise, terrace emerald, barley gold, apricot blossom pink, foam white, stone/bark */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -990,6 +992,186 @@ const PAINT = {
       /* main woody cacao bough */
       const yd = Math.abs(y - bY(x));
       if (yd < .022 * H) return 'f';
+    }
+    return 'ground';
+  },
+  /* Thalaba 1 — Godshearth cataract gorge (Gadz-Phol), domed Calcarone sulfur kiln, golden sulfur loaves & expedition pack-mule train */
+  sulfurexpedition(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    /* lower expedition stone trail border & stepped chevron curb (0..0.14) */
+    if (yn < .14) {
+      if (yn > .115) return 'a';
+      if (yn < .03) return 'f';
+      const cell = (x / W) * 16, fx = Math.abs((cell % 1 + 1) % 1 - .5) * 2;
+      return (fx + (yn - .03) / .085 < 1.0) ? 'e' : 'f';
+    }
+    /* foreground pack-mule expedition figures marching right toward the gorge (x ~ 0.62*W & 0.85*W, sitting on yn = 0.14) */
+    for (const mx0 of [.63, .85]) {
+      const u = (T.dx(x, mx0 * W)) / (.16 * W), v = (yn - .14) / .24;
+      if (u >= -.62 && u <= .72 && v >= 0 && v <= 1.15) {
+        /* golden sulfur pannier pack & saddle cloth on mule's back */
+        if (Math.hypot(u / .30, (v - .66) / .20) < 1.0) {
+          return v > .62 ? 'a' : 'c';
+        }
+        /* mule torso */
+        if (Math.hypot(u / .38, (v - .48) / .16) < 1.0) return 'f';
+        /* neck, head & long upright ears facing right (+u) */
+        if (u > .24 && u < .54 && v > .48 && v < .86 && Math.abs(u - (.28 + (v - .48) * .45)) < .095) return 'f';
+        if (Math.hypot((u - .54) / .14, (v - .80) / .085) < 1.0) return 'f';
+        if (v >= .86 && v <= 1.05 && (Math.abs(u - .46) < .032 || Math.abs(u - .53) < .032)) return 'f';
+        /* tail & 4 sturdy walking legs */
+        if (u < -.35 && u > -.50 && v > .28 && v < .52 && Math.abs(u + .37 + ( .52 - v) * .35) < .035) return 'f';
+        for (const lx of [-.27, -.15, .14, .26]) {
+          const tilt = (lx === -.15 || lx === .26) ? (v - .36) * .12 : -(v - .36) * .08;
+          if (v >= 0 && v <= .38 && Math.abs(u - lx - tilt) < .042) return 'f';
+        }
+      }
+    }
+    /* foreground left: domed masonry Calcarone sulfur kiln (x ~ 0.23*W, yn = 0.14..0.52) + stacked golden sulfur loaves */
+    {
+      const kx = .22 * W, ku = T.dx(x, kx), aku = Math.abs(ku);
+      /* pyramid of 6 cast golden sulfur ingot loaves beside the kiln (x ~ 0.41*W) */
+      const loaves = [[-.05, 0], [0, 0], [.05, 0], [-.025, 1], [.025, 1], [0, 2]];
+      for (const lf of loaves) {
+        const lx = (.42 + lf[0]) * W, ly = (.162 + lf[1] * .042) * H;
+        const lu = Math.abs(T.dx(x, lx)), lv = y - ly;
+        if (lv >= 0 && lv <= .038 * H && lu <= (.022 - .004 * (lv / (.038 * H))) * W) {
+          return lv > .028 * H ? 'd' : 'a';
+        }
+      }
+      /* curling sulfur vapor & mist plume rising from kiln crown (yn = 0.50..0.88) */
+      if (yn >= .49 && yn <= .88) {
+        const sw = .032 * W * Math.sin((yn - .49) * 15);
+        const pw = (.022 + .048 * ((yn - .49) / .39)) * W;
+        const pu = Math.abs(ku - sw);
+        if (pu < pw) return pu < pw * .48 ? 'd' : 'a';
+      }
+      /* domed circular calcarone stone chamber + glowing orange tap-arch */
+      if (yn >= .14 && yn <= .50) {
+        const kw = yn < .28 ? .135 * W : .135 * W * Math.sqrt(Math.max(0, 1 - Math.pow((yn - .28) / .22, 2)));
+        if (aku <= kw) {
+          /* glowing molten sulfur & ember tap-hole arch */
+          const tapTop = .14 + .12 * Math.sqrt(Math.max(0, 1 - Math.pow(aku / (.042 * W), 2)));
+          if (yn < tapTop) return aku < .024 * W && yn < tapTop - .025 ? 'a' : 'c';
+          if (aku > kw - .014 * W || Math.abs((yn - .14) * 18 - Math.round((yn - .14) * 18)) < .14) return 'd';
+          return 'e';
+        }
+      }
+    }
+    /* background right-center: Godshearth spillway canyon & plunging white cataract Gadz-Phol (x ~ 0.73*W, yn = 0.42..0.94, clear of mule ears & left seam) */
+    {
+      const gx = .73 * W, gu = T.dx(x, gx), agu = Math.abs(gu);
+      /* turquoise plunge-pool basin & white spray cloud at cataract foot (yn = 0.42..0.50) */
+      if (yn >= .42 && yn <= .50 && agu < .17 * W) {
+        for (const sp of [-.065, 0, .065]) {
+          if (Math.hypot((gu - sp * W) / (.052 * W), (yn - .475) / .036) < 1.0) return 'd';
+        }
+        return yn > .48 ? 'd' : 'b';
+      }
+      /* plunging vertical white & turquoise cataract column */
+      const catW = (.046 + .016 * (1 - yn)) * W;
+      if (yn >= .47 && yn <= .85 && agu < catW) {
+        const streak = Math.sin(gu / catW * Math.PI * 3 + yn * 22);
+        return (agu < catW * .65 && streak > -.2) ? 'd' : 'b';
+      }
+      /* twin stepped basalt gorge cliffs flanking the spillway notch */
+      const rimH = agu < .058 * W ? .85 : (.89 - .42 * Math.max(0, (agu - .08 * W) / (.17 * W)));
+      if (yn >= .42 && yn <= rimH && agu < .24 * W) {
+        if (yn > rimH - .022) return 'a';
+        const strata = Math.floor(yn * 15) % 3;
+        return strata === 0 ? 'ground' : 'e';
+      }
+    }
+    /* golden sun / sulfur-star medallion & mountain stars in upper sky */
+    const sr = Math.hypot(T.dx(x, .47 * W), y - .82 * H);
+    if (sr < .085 * H) return 'a';
+    if (sr < .125 * H && sr > .102 * H) return 'c';
+    return 'ground';
+  },
+  /* Thalaba 2 — Sipringz & Siteps: stepped stone spring baoli fountain, cascading turquoise rill, barley terraces & apricot blossoms */
+  springterraces(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    /* central sinuous spring rill & stepped waterfall cascading down from the upper baoli basin */
+    const rCx = W * .5 + W * .075 * Math.sin(2 * Math.PI * yn);
+    const rDx = T.dx(x, rCx), arDx = Math.abs(rDx);
+    /* upper register (yn = 0.68..0.94): arched stone springhead pavilion & stepped baoli basin */
+    if (yn >= .68 && yn <= .95) {
+      const bu = Math.abs(T.dx(x, W * .5));
+      /* stepped stone baoli tank rim */
+      if (yn >= .68 && yn < .75 && bu < .22 * W) {
+        if (bu < .16 * W && yn > .70) return yn > .732 ? 'e' : 'a';
+        return 'f';
+      }
+      /* arched spring pavilion canopy & gushing fountain jet */
+      const domeTop = .83 + .10 * Math.sqrt(Math.max(0, 1 - Math.pow(bu / (.15 * W), 2)));
+      if (yn >= .75 && yn <= domeTop && bu < .155 * W) {
+        if (yn > .83) return yn > domeTop - .02 ? 'c' : 'a';
+        if (bu > .12 * W || (bu > .042 * W && bu < .065 * W)) return 'f';
+        /* central white-and-turquoise surging spring jet */
+        if (bu < .036 * W && yn < .82) return bu < .016 * W ? 'e' : 'a';
+      }
+    }
+    /* framing apricot blossom boughs arching cleanly from left & right edges in upper corners (yn = 0.58..0.96) */
+    for (const side of [-1, 1]) {
+      const rootX = side < 0 ? 0 : W;
+      const u = T.dx(x, rootX) * (-side); /* distance inward from tile side edge, 0..0.34*W */
+      if (u >= -.02 * W && u <= .35 * W && yn >= .56) {
+        const bY = (.74 + .12 * Math.sin((u / (.34 * W)) * 1.4)) * H;
+        /* 5-petal pink-and-cream apricot blossoms anchored directly on the bough & twig tips */
+        for (const bl of [[.11, .035], [.22, .052], [.31, .012], [.17, -.045]]) {
+          const bx = bl[0] * W, by = (.74 + .12 * Math.sin((bl[0] / .34) * 1.4) + bl[1]) * H;
+          const fu = u - bx, fv = y - by, fr = Math.hypot(fu, fv), fa = Math.atan2(fv, fu);
+          if (fr < .016 * W) return 'c';
+          if (fr < .048 * W * (.66 + .34 * Math.cos(5 * fa))) return fr < .026 * W ? 'e' : 'd';
+          /* twig stem connecting bough directly to blossom center */
+          const anchorY = (.74 + .12 * Math.sin((bl[0] / .34) * 1.4)) * H;
+          if (Math.abs(fu) < .010 * W && y >= Math.min(anchorY, by) && y <= Math.max(anchorY, by)) return 'f';
+        }
+        /* paired emerald leaves attached directly to bough nodes */
+        for (const lf of [[.06, 1], [.15, -1], [.26, 1]]) {
+          const lx = lf[0] * W, ly = (.74 + .12 * Math.sin((lf[0] / .34) * 1.4)) * H;
+          const ang = lf[1] * .55, du = u - lx, dv = y - ly;
+          const lu = du * Math.cos(ang) + dv * Math.sin(ang);
+          const lv = -du * Math.sin(ang) + dv * Math.cos(ang);
+          const s = lu / (.095 * W);
+          if (s >= 0 && s <= 1 && Math.abs(lv) <= .028 * W * Math.sin(Math.PI * s)) return 'b';
+        }
+        if (Math.abs(y - bY) < .016 * H && u <= .32 * W) return 'f';
+      }
+    }
+    /* bottom & top stone band so vertical seam never bleeds cyan */
+    if (yn < .04 || yn > .965) return 'f';
+    /* cascading central turquoise rill & white step-foam bars (yn = 0.04..0.70) */
+    const rHalf = (.055 + .018 * (1 - yn)) * W;
+    if (yn >= .04 && yn <= .70 && arDx < rHalf) {
+      if (arDx > rHalf - .012 * W) return 'f';
+      const stepFoam = Math.abs(((yn * 5) % 1) - .14) < .055;
+      if (stepFoam || arDx < .014 * W && Math.sin(yn * 36) > .2) return 'e';
+      return 'a';
+    }
+    /* 4 contoured Siteps terraces of alternating emerald irrigated beds & ripe golden barley ears (yn = 0.04..0.66) */
+    if (yn >= .04 && yn < .66) {
+      const arch = .045 * Math.cos(2 * Math.PI * (x / W));
+      const ty = (yn - .04 + arch);
+      const tier = Math.floor(ty / .155);
+      const tf = ((ty / .155) % 1 + 1) % 1;
+      if (tier >= 0 && tier < 4) {
+        /* dry-stone retaining wall course at base of each terrace */
+        if (tf < .15) {
+          const joint = Math.abs(((x / W * 18 + tier * .5) % 1) - .5) < .06;
+          return joint ? 'e' : 'f';
+        }
+        /* emerald irrigated terrace bed + rooted green stems topped by solid golden barley grain ears */
+        if (tf < .42) return 'b';
+        const sx = ((x / W * 20) % 1 + 1) % 1 - .5;
+        const sh = (tf - .42) / .58;
+        if (sh < .30 && Math.abs(sx) < .065) return 'b';
+        if (sh >= .26 && sh < .84) {
+          const earS = (sh - .26) / .58;
+          const earW = .175 * Math.sin(Math.PI * Math.pow(earS, .75));
+          if (Math.abs(sx) < earW) return Math.abs(sx) < .028 ? 'f' : 'c';
+        }
+      }
     }
     return 'ground';
   }

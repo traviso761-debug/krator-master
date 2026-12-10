@@ -197,6 +197,7 @@ const DIMS = {
   xa_teahouse: { w: 16, d: 16, h: 8 },
   xa_bath: { w: 34, d: 38, h: 17 },
   xa_temple: { w: 34, d: 32, h: 19 },
+  xa_vizier: { w: 44, d: 56, h: 20 },
   xa_cit_vizier: { w: 46, d: 94, h: 20 },
   xa_palace_gate: { w: 30, d: 22, h: 26 },
   xa_rill_garden: { w: 28, d: 44, h: 9 },
@@ -265,27 +266,32 @@ function lotGroundRange(x, z, ry, w, d) {
   return { lo, hi, span: hi - lo };
 }
 
-function hitsWay(x, z, ry, w, d, margin) {
-  const cs = boxCorners(x, z, ry, w, d);
-  cs.push([x, z]);
-  const rad = Math.hypot(w, d) * 0.5;
-  for (const wy of ways) {
-    const half = wy.w * 0.5 + (margin == null ? 1.1 : margin);
-    for (let i = 1; i < wy.pts.length; i++) {
-      const a = wy.pts[i - 1], b = wy.pts[i];
-      if (segDist(x, z, a[0], a[1], b[0], b[1]) > rad + half + 1.0) continue;
-      for (const [qx, qz] of cs) {
-        if (segDist(qx, qz, a[0], a[1], b[0], b[1]) < half) return true;
-      }
-      /* Also test segment midpoint against OBB */
-      const mx = (a[0] + b[0]) * 0.5, mz = (a[1] + b[1]) * 0.5;
-      const ob = obbMake(x, z, ry, w, d, half * 0.85);
-      const du = Math.abs((mx - x) * ob.u[0] + (mz - z) * ob.u[1]);
-      const dv = Math.abs((mx - x) * ob.v[0] + (mz - z) * ob.v[1]);
-      if (du < ob.hw && dv < ob.hd) return true;
+function hitsWay(x, z, ry, w, d, pad) {
+  const p = pad == null ? 1.1 : pad;
+  const c = Math.cos(ry), s = Math.sin(ry);
+  const hw = w * 0.5 + p, hd = d * 0.5 + p;
+  const rad = Math.hypot(hw, hd);
+  const samplePts = [];
+  for (const u of [-1, -0.5, 0, 0.5, 1]) {
+    for (const v of [-1, -0.5, 0, 0.5, 1]) {
+      samplePts.push([x + u * hw * c + v * hd * s, z - u * hw * s + v * hd * c]);
     }
   }
-  return false;
+  for (const wy of ways) {
+    const half = wy.w * 0.5 + 0.35;
+    for (let i = 1; i < wy.pts.length; i++) {
+      const a = wy.pts[i - 1], b = wy.pts[i];
+      if (segDist(x, z, a[0], a[1], b[0], b[1]) > rad + half + 1.5) continue;
+      for (const [qx, qz] of samplePts) {
+        if (segDist(qx, qz, a[0], a[1], b[0], b[1]) < half) return wy.tag;
+      }
+      const mx = (a[0] + b[0]) * 0.5, mz = (a[1] + b[1]) * 0.5;
+      const du = Math.abs((mx - x) * c - (mz - z) * s);
+      const dv = Math.abs((mx - x) * s + (mz - z) * c);
+      if (du < hw + half * 0.7 && dv < hd + half * 0.7) return wy.tag;
+    }
+  }
+  return null;
 }
 
 function inGreenZone(x, z, w, d) {
@@ -349,9 +355,9 @@ addWay('lane', 4.5, 'the Upper Square ceremonial walk', [
   [UPPER_SQ.cx + UPPER_SQ.rx, UPPER_SQ.cz]
 ], false);
 
-/* 5c. Waterfront Strand Avenue (following the natural harbour cove shoreline + crossing Swit Sitrim on the Strand Bridge) */
+/* 5c. Waterfront Strand Avenue (following the natural harbour cove shoreline + crossing Swit Sitrim on the Strand Bridge, curving behind Pilgrims' House) */
 const strandPts = [];
-for (let x = -595; x <= 385; x += 24) {
+for (let x = -595; x <= 212; x += 24) {
   let zs = shoreZ(x) - 24;
   /* Smooth cove indentation & bridge crossing at x ~ -215..-185 */
   if (x >= -330 && x <= -110) {
@@ -361,6 +367,7 @@ for (let x = -595; x <= 385; x += 24) {
   while (H(x, zs) < 2.2 && zs > -165) zs -= 3;
   strandPts.push([x, +zs.toFixed(1)]);
 }
+strandPts.push([228, -56]);
 addWay('main', 7.5, 'the Strand Avenue', strandPts, true);
 
 /* 5d. Harbour Market Avenue: Quay Landing -> Lower Main Square South Gate */
@@ -371,33 +378,36 @@ addWay('avenue', 9.5, 'the Harbour Market Avenue', [
   [LOWER_SQ.cx, LOWER_SQ.cz + LOWER_SQ.rz]
 ], true);
 
-/* Secondary Quay Connectors (Cargo Quay & Pilgrim/Ghat Quay to Strand Avenue) */
+/* Secondary Quay Connectors (Cargo Quay & Pilgrim/Ghat Quay routed cleanly outside Fair Warehouses & Cacao Houses) */
 addWay('side', 6.0, 'the Cargo Quay approach', [
   [-56, shoreZ(-56) - 12],
-  [-58, -68],
+  [-68, -48],
+  [-72, -88],
   [LOWER_SQ.cx - LOWER_SQ.rx, LOWER_SQ.cz]
 ], true);
 addWay('side', 6.0, 'the Pilgrim Quay & Cacao lane', [
   [84, shoreZ(84) - 13],
-  [78, -55],
-  [LOWER_SQ.cx + LOWER_SQ.rx, LOWER_SQ.cz]
+  [88, -58],
+  [96, -128],
+  [88, -168]
 ], false);
 
 /* 5e. Valley Caravan Avenue: Lower Main Square North Gate -> Tithe Granaries -> North-Shore Caravanserai */
 addWay('avenue', 8.5, 'the Valley Caravan Avenue', [
   [LOWER_SQ.cx, LOWER_SQ.cz - LOWER_SQ.rz],
-  [-8, -248],
+  [-8, -244],
   [-10, -315],
-  [-12, -358]
+  [-12, -354]
 ], true);
 addWay('side', 5.5, 'the Caravanserai yard loop', [
-  [-12, -358],
-  [-54, -365],
-  [-62, -412],
-  [-52, -445],
-  [28, -445],
-  [36, -395],
-  [-12, -358]
+  [-12, -354],
+  [-76, -360],
+  [-78, -422],
+  [-66, -456],
+  [38, -456],
+  [42, -418],
+  [36, -366],
+  [-12, -354]
 ], false);
 
 /* 5f. THE LAMP-LIT CLIMBING AVENUE (Lower Square & Generator -> 3 Contour Switchbacks -> Ceremonial Palace Gate -> Upper Square South Gate) */
@@ -440,23 +450,23 @@ const thalabaWay = addWay('main', 7.5, 'the Thalaba Road', [
 /* 5h. Branching Neighbourhood Streets & Contour Alleys (radiating off Lower Square, Climbing Avenue, Strand, & Upper Square) */
 const branchSpecs = [
   /* Lower Valley & East Flank branches */
-  ['side', 5.5, 'branch east valley lower', [[LOWER_SQ.cx + LOWER_SQ.rx, LOWER_SQ.cz], [86, -168], [116, -235], [122, -325]]],
-  ['side', 5.2, 'branch east valley upper', [[-8, -248], [62, -256], [96, -320], [92, -415]]],
-  ['alley', 3.8, 'branch granary east alley', [[-10, -315], [56, -325], [64, -395]]],
-  ['side', 5.5, 'branch east cove terrace 1', [[78, -55], [148, -62], [256, -54], [332, -40], [385, -18]]],
-  ['side', 5.0, 'branch east cove terrace 2', [[86, -168], [145, -142], [225, -122], [315, -104], [395, -82]]],
-  ['alley', 3.8, 'branch pilgrims hill alley', [[235, -58], [248, -122], [262, -188], [340, -172]]],
-  ['alley', 3.8, 'branch east headland lane', [[328, -42], [355, -104], [435, -88], [465, -32]]],
+  ['side', 5.5, 'branch east valley lower', [[LOWER_SQ.cx + LOWER_SQ.rx, LOWER_SQ.cz], [88, -168], [116, -235], [122, -325]]],
+  ['side', 5.2, 'branch east valley upper', [[-8, -244], [68, -244], [96, -320], [92, -415]]],
+  ['alley', 3.8, 'branch granary east alley', [[-10, -322], [58, -328], [64, -395]]],
+  ['side', 5.5, 'branch east cove terrace 1', [[88, -58], [152, -62], [228, -56], [308, -48], [385, -18]]],
+  ['side', 5.0, 'branch east cove terrace 2', [[88, -168], [145, -142], [225, -122], [315, -104], [395, -82]]],
+  ['alley', 3.8, 'branch pilgrims hill alley', [[228, -56], [248, -122], [262, -188], [340, -172]]],
+  ['alley', 3.8, 'branch east headland lane', [[308, -48], [355, -104], [435, -88], [465, -32]]],
 
   /* Switchback cross-stairs & compact upper-valley contour behind Caravanserai */
   ['alley', 3.6, 'branch climbing stair south', [[-104, -245], [-176, -230]]],
   ['alley', 3.6, 'branch climbing stair mid', [[-116, -350], [-172, -340], [-234, -345]]],
-  ['side', 4.8, 'branch north caravanserai terrace', [[-124, -448], [-86, -478], [-8, -482], [28, -445]]],
+  ['side', 4.8, 'branch north caravanserai terrace', [[-124, -448], [-86, -482], [-8, -486], [38, -456]]],
 
   /* Upper Main Square branching avenues & spur streets (routed cleanly around Heir's Palace, Temple, & Barracks) */
-  ['side', 5.6, 'branch upper north avenue', [[-525, -488], [-536, -558], [-506, -636], [-452, -688]]],
-  ['side', 5.2, 'branch upper northeast terrace', [[-365, -392], [-330, -458], [-330, -545], [-362, -622], [-452, -688]]],
-  ['alley', 3.8, 'branch upper northwest lane', [[-536, -558], [-585, -595], [-622, -615]]],
+  ['side', 5.6, 'branch upper north avenue', [[-525, -488], [-554, -552], [-512, -636], [-452, -688]]],
+  ['side', 5.2, 'branch upper northeast terrace', [[-365, -392], [-324, -458], [-324, -545], [-362, -622], [-452, -688]]],
+  ['alley', 3.8, 'branch upper northwest lane', [[-554, -552], [-592, -595], [-626, -615]]],
   ['side', 5.5, 'branch upper south belvedere', [[-422, -394], [-458, -338], [-515, -298]]],
   ['alley', 3.8, 'branch upper southwest overlook', [[-525, -488], [-565, -420], [-555, -350]]],
   ['alley', 3.8, 'branch upper east ridge', [[-365, -392], [-318, -332], [-348, -280]]],
@@ -497,6 +507,12 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
   /* Canonical downhill podium orientation pry for XsLakePlinths */
   const fx = Math.sin(ry), fz = Math.cos(ry);
   const pry = H(x + fx * D.d * 0.5, z + fz * D.d * 0.5) <= H(x - fx * D.d * 0.5, z - fz * D.d * 0.5) ? ry : ry + Math.PI;
+  if (!water && !op.bridge && !op.gate) {
+    const hitRoad = hitsWay(x, z, ry, D.w, D.d, 1.85);
+    if (hitRoad) {
+      throw new Error(`Landmark hits road (${hitRoad}): ${id} at (${x}, ${z})`);
+    }
+  }
   const tightObb = obbMake(x, z, ry, D.w, D.d, 0.25);
   for (const Q of placed) {
     if (Q.water && water && (Q.key === 'xa_barge' || key === 'xa_barge')) continue;
@@ -531,9 +547,9 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
   placeLandmark('pher:quay:pilgrims', 'xa_quay', 84, zQ3 - 2, 0, 'civic', 'harbour', 'the Pilgrim Launches\' Berth (to Gret-Ail)', { water: true, y: 1.3, v: 1 });
   placeLandmark('pher:ghat:main', 'xa_ghat', 132, zGh - 3, 0, 'civic', 'harbour', 'the Landing Ghat beside the dugout beach', { water: true, y: 1.2 });
 
-  /* Fish-drying racks behind the gravel dugout beach */
+  /* Fish-drying racks behind the gravel dugout beach (seaward of the Strand Avenue) */
   for (let i = 0; i < 3; i++) {
-    const fx = 166 + i * 22, fz = shoreZ(fx) - 11;
+    const fx = 166 + i * 22, fz = shoreZ(fx) - 7.0;
     placeLandmark('pher:work:fishracks:' + i, 'xa_fish_racks', fx, fz, 0, 'work', 'harbour', 'fish-salting & drying racks (ph.fishing)', { v: i, pad: 1.4 });
   }
 
@@ -560,9 +576,9 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
   placeLandmark('pher:civic:two_horns', 'xa_rich_b', -472, -62, 0.25, 'civic', 'headland', 'the Two Horns\' Factor House (horns.pher)', { pad: 2.5 });
 
   /* Eastern Cove: Strand Teahouse, Pilgrims' House of the Azure Dream (Ortakoy waterfront sea-quay!), Public Bath, Heir's Water-Stair & Royal Barge */
-  placeLandmark('pher:civic:teahouse_strand', 'xa_teahouse', 152, -36, 0, 'civic', 'pilgrims', 'the Strand Teahouse', { pad: 2.0 });
-  const zPH = shoreZ(264);
-  placeLandmark('pher:civic:pilgrims_house', 'xa_temple_ortakoy', 264, zPH - 18, 0.04, 'civic', 'pilgrims', 'the Pilgrims\' House of the Azure Dream, facing Gret-Ail from its sea-quay', { pad: 2.6, maxCut: 3.4 });
+  placeLandmark('pher:civic:teahouse_strand', 'xa_teahouse', 152, -38, 0, 'civic', 'pilgrims', 'the Strand Teahouse', { pad: 2.0 });
+  const zPH = shoreZ(266);
+  placeLandmark('pher:civic:pilgrims_house', 'xa_temple_ortakoy', 266, zPH - 18, 0.04, 'civic', 'pilgrims', 'the Pilgrims\' House of the Azure Dream, facing Gret-Ail from its sea-quay', { pad: 2.6, maxCut: 3.4 });
   placeLandmark('pher:civic:bath', 'xa_bath', 188, -96, 0, 'civic', 'pilgrims', 'the Public Bath of Lower Pher', { pad: 2.5 });
   const zWS = shoreZ(344);
   placeLandmark('pher:civic:water_stair', 'xa_quay', 344, zWS - 2, -0.08, 'civic', 'pilgrims', 'the Heir\'s Water-Stair (royal court landing)', { water: true, y: 1.35, v: 2 });
@@ -571,23 +587,23 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
 
 /* B. Lower Main Square — North-Shore Fair Ground, Bazaar Rows, Warehouses, Cacao Houses, Generator, Granaries, & Caravanserai */
 {
-  placeLandmark('pher:civic:customs', 'xa_customs_house', -26, -38, 0.08, 'civic', 'harbour', 'the Harbour Master & Customs House', { pad: 2.0 });
-  placeLandmark('pher:work:warehouse_fair', 'xa_warehouse', -40, -70, 0, 'work', 'fair', 'the North-Shore Fair Warehouse', { v: 0, pad: 2.0 });
-  placeLandmark('pher:work:warehouse_horns', 'xa_warehouse', 34, -68, 0, 'work', 'fair', 'the Two Horns\' Waterfront Store', { v: 1, pad: 2.0 });
+  placeLandmark('pher:civic:customs', 'xa_customs_house', 64, -44, 0.04, 'civic', 'harbour', 'the Harbour Master & Customs House', { pad: 2.0 });
+  placeLandmark('pher:work:warehouse_fair', 'xa_warehouse', 32, -44, 0, 'work', 'fair', 'the North-Shore Fair Warehouse', { v: 0, pad: 2.0 });
+  placeLandmark('pher:work:warehouse_horns', 'xa_warehouse', 32, -72, 0, 'work', 'fair', 'the Two Horns\' Waterfront Store', { v: 1, pad: 2.0 });
 
   /* Cacao Roasting & Pressing Houses (cacao cakes) on the east flank of the Lower Fair Square */
-  placeLandmark('pher:work:cacao_0', 'xa_fermentary', 68, -130, -Math.PI * 0.5, 'work', 'fair', 'the Pher Cacao Roasting & Pressing House', { v: 0, pad: 1.8 });
-  placeLandmark('pher:work:cacao_1', 'xa_fermentary', 68, -186, -Math.PI * 0.5, 'work', 'fair', 'the Cacao Cake Press & Drying Hall', { v: 1, pad: 1.8 });
+  placeLandmark('pher:work:cacao_0', 'xa_fermentary', 68, -126, -Math.PI * 0.5, 'work', 'fair', 'the Pher Cacao Roasting & Pressing House', { v: 0, pad: 1.8 });
+  placeLandmark('pher:work:cacao_1', 'xa_fermentary', 68, -192, -Math.PI * 0.5, 'work', 'fair', 'the Cacao Cake Press & Drying Hall', { v: 1, pad: 1.8 });
 
   /* Oil-Licence Dynamo / Generator House on the west gate of the Lower Square (start of the Lit Climbing Avenue) */
-  placeLandmark('pher:civic:generator', 'xa_generator', -90, -130, Math.PI * 0.45, 'civic', 'fair', 'the Oil-Licence Dynamo House (15% of T.lit)', { pad: 2.4 });
+  placeLandmark('pher:civic:generator', 'xa_generator', -94, -126, Math.PI * 0.45, 'civic', 'fair', 'the Oil-Licence Dynamo House (15% of T.lit)', { pad: 2.4 });
 
   /* Daily Bazaar Halls framing the Lower Fair Square */
-  placeLandmark('pher:civic:bazaar_n_w', 'xa_shops', -34, -216, 0, 'civic', 'fair', 'Daily Bazaar North-West Hall', { v: 0, pad: 1.5 });
-  placeLandmark('pher:civic:bazaar_n_e', 'xa_shops', 18, -216, 0, 'civic', 'fair', 'Daily Bazaar North-East Hall', { v: 1, pad: 1.5 });
-  placeLandmark('pher:civic:bazaar_s_w', 'xa_shop_turk_a', -38, -101, Math.PI, 'civic', 'fair', 'Fair Square South-West Arcade', { v: 0, pad: 1.5 });
-  placeLandmark('pher:civic:bazaar_s_e', 'xa_shop_turk_b', 24, -101, Math.PI, 'civic', 'fair', 'Fair Square South-East Coffeehouse', { v: 0, pad: 1.5 });
-  placeLandmark('pher:civic:shrine_lower', 'xa_wayside_shrine', LOWER_SQ.cx + 10, LOWER_SQ.cz, -Math.PI * 0.5, 'civic', 'fair', 'Wayside Shrine of the Lower Fair Square', { pad: 1.2 });
+  placeLandmark('pher:civic:bazaar_n_w', 'xa_shops', -36, -218, 0, 'civic', 'fair', 'Daily Bazaar North-West Hall', { v: 0, pad: 1.5 });
+  placeLandmark('pher:civic:bazaar_n_e', 'xa_shops', 20, -218, 0, 'civic', 'fair', 'Daily Bazaar North-East Hall', { v: 1, pad: 1.5 });
+  placeLandmark('pher:civic:bazaar_s_w', 'xa_shop_turk_a', -40, -101, Math.PI, 'civic', 'fair', 'Fair Square South-West Arcade', { v: 0, pad: 1.5 });
+  placeLandmark('pher:civic:bazaar_s_e', 'xa_shop_turk_b', 28, -101, Math.PI, 'civic', 'fair', 'Fair Square South-East Coffeehouse', { v: 0, pad: 1.5 });
+  placeLandmark('pher:civic:shrine_lower', 'xa_wayside_shrine', LOWER_SQ.cx + 12, LOWER_SQ.cz - 2, -Math.PI * 0.5, 'civic', 'fair', 'Wayside Shrine of the Lower Fair Square', { pad: 1.2 });
 
   /* Daily & 2-Day Weekly North-Shore Fair Stalls arranged in 4 neat aisles inside the Lower Square oval lawn */
   const stallXs = [-38, -30.5, -23, -15.5, 4, 11.5, 19, 26.5];
@@ -609,33 +625,33 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
   }
 
   /* Provincial Tithe Granaries & Grain Office (P7 North-Shor tithe) */
-  placeLandmark('pher:civic:grain_office', 'xa_guild_farm', -40, -276, Math.PI * 0.5, 'civic', 'valley', 'the Provincial Grain Office (P7 North-Shor tithe)', { pad: 2.0 });
+  placeLandmark('pher:civic:grain_office', 'xa_guild_farm', -40, -282, Math.PI * 0.5, 'civic', 'valley', 'the Provincial Grain Office (P7 North-Shor tithe)', { pad: 2.0 });
   for (let r = 0; r < 2; r++) {
     for (let c = 0; c < 3; c++) {
-      const gx = 16 + c * 20, gz = -268 - r * 22;
+      const gx = 16 + c * 19, gz = -274 - r * 21;
       placeLandmark(`pher:work:granary:${r * 3 + c}`, 'xa_granary', gx, gz, Math.PI, 'work', 'valley', 'a provincial tithe granary', { v: (r + c) % 3, pad: 1.4 });
     }
   }
 
   /* North-Shore Caravanserai & Pack-Mule Yards on the level upper valley bench (y ~ +25.8 m, 0.5% cross-grade!) */
-  placeLandmark('pher:civic:caravanserai', 'xa_caravanserai', -8, -402, 0, 'civic', 'valley', 'the North-Shore Caravanserai (terminus of the 105 km Thalaba road)', { pad: 2.6, maxCut: 1.4 });
-  placeLandmark('pher:work:corral', 'xa_corral', -52, -390, Math.PI * 0.5, 'work', 'valley', 'the Caravanserai Pack-Mule Corral', { pad: 1.6 });
-  placeLandmark('pher:work:pens', 'xa_pens', -52, -416, Math.PI * 0.5, 'work', 'valley', 'the Muleteers\' Stock Pens', { pad: 1.6 });
+  placeLandmark('pher:civic:caravanserai', 'xa_caravanserai', -4, -405, 0, 'civic', 'valley', 'the North-Shore Caravanserai (terminus of the 105 km Thalaba road)', { pad: 2.6, maxCut: 1.4 });
+  placeLandmark('pher:work:corral', 'xa_corral', -50, -390, Math.PI * 0.5, 'work', 'valley', 'the Caravanserai Pack-Mule Corral', { pad: 1.6 });
+  placeLandmark('pher:work:pens', 'xa_pens', -50, -418, Math.PI * 0.5, 'work', 'valley', 'the Muleteers\' Stock Pens', { pad: 1.6 });
 }
 
 /* C. Upper Main Square — Provincial Citadel Seat of the Sultan's Heir (+126..+133 m Plateau) */
 {
-  /* North Axis: Palace of the Sultan's Heir facing south across the Upper Square toward the Palace Gate & Lake Erehwon */
-  placeLandmark('pher:civic:heir_palace', 'xa_cit_vizier', UPPER_SQ.cx, UPPER_SQ.cz - UPPER_SQ.rz - 55, 0, 'civic', 'upper', 'the Palace of the Sultan\'s Heir, Governor of North-Shor', { pad: 3.0, maxCut: 2.2 });
-  placeLandmark('pher:civic:rill_garden', 'xa_rill_garden', UPPER_SQ.cx + 46, UPPER_SQ.cz - UPPER_SQ.rz - 36, 0, 'civic', 'upper', 'the Heir\'s Walled Rill Garden', { pad: 2.0 });
+  /* North Axis: Solid Loggia Palace of the Sultan's Heir (xa_vizier) facing south across the Upper Square toward the Palace Gate & Lake Erehwon */
+  placeLandmark('pher:civic:heir_palace', 'xa_vizier', UPPER_SQ.cx, UPPER_SQ.cz - UPPER_SQ.rz - 37, 0, 'civic', 'upper', 'the Palace of the Sultan\'s Heir, Governor of North-Shor', { pad: 3.0, maxCut: 2.0 });
+  placeLandmark('pher:civic:rill_garden', 'xa_rill_garden', UPPER_SQ.cx + 42, UPPER_SQ.cz - UPPER_SQ.rz - 36, 0, 'civic', 'upper', 'the Heir\'s Walled Rill Garden', { pad: 2.0 });
   /* East Flank: Temple of the Decree facing west across the Upper Square */
-  placeLandmark('pher:civic:temple_decree', 'xa_temple', UPPER_SQ.cx + UPPER_SQ.rx + 24, UPPER_SQ.cz, -Math.PI * 0.5, 'civic', 'upper', 'the Temple of the Decree on the Upper Square', { pad: 2.5 });
+  placeLandmark('pher:civic:temple_decree', 'xa_temple', UPPER_SQ.cx + UPPER_SQ.rx + 25, UPPER_SQ.cz, -Math.PI * 0.5, 'civic', 'upper', 'the Temple of the Decree on the Upper Square', { pad: 2.5 });
   /* South Axis: Ceremonial Palace Gate straddling the Lamp-Lit Climbing Avenue entrance with through-arch open along Z */
   placeLandmark('pher:civic:palace_gate', 'xa_palace_gate', UPPER_SQ.cx, UPPER_SQ.cz + UPPER_SQ.rz + 18, 0, 'civic', 'upper', 'the Ceremonial Palace Gate at the head of the Lit Avenue', { gate: true, pad: 2.4 });
   placeLandmark('pher:civic:watch_upper', 'xa_watch', UPPER_SQ.cx + 34, UPPER_SQ.cz + UPPER_SQ.rz + 18, 0, 'civic', 'upper', 'the Guard\'s Watch beside the Palace Gate', { pad: 2.0 });
-  /* North-West Flank: Barracks of the Sultan's Own Guard (clear of the Thalaba Road West Gate) */
-  placeLandmark('pher:civic:barracks', 'xa_barracks', UPPER_SQ.cx - UPPER_SQ.rx - 26, UPPER_SQ.cz - 34, Math.PI * 0.5, 'civic', 'upper', 'the Barracks of the Sultan\'s Own Guard', { pad: 2.4 });
-  placeLandmark('pher:civic:shrine_upper', 'xa_wayside_shrine', UPPER_SQ.cx - 12, UPPER_SQ.cz, Math.PI * 0.5, 'civic', 'upper', 'Belvedere Stupa of the Upper Civic Square', { pad: 1.2 });
+  /* North-West Flank: Barracks of the Sultan's Own Guard (clear of the Thalaba Road West Gate & upper north avenue) */
+  placeLandmark('pher:civic:barracks', 'xa_barracks', UPPER_SQ.cx - UPPER_SQ.rx - 26, UPPER_SQ.cz - 46, Math.PI * 0.5, 'civic', 'upper', 'the Barracks of the Sultan\'s Own Guard', { pad: 2.4 });
+  placeLandmark('pher:civic:shrine_upper', 'xa_wayside_shrine', UPPER_SQ.cx - 12, UPPER_SQ.cz - 12, Math.PI * 0.5, 'civic', 'upper', 'Belvedere Stupa of the Upper Civic Square', { pad: 1.2 });
 
   /* Small royal-court refreshment stalls on the Upper Square terrace */
   for (let i = 0; i < 6; i++) {
@@ -716,7 +732,8 @@ function canStandHouse(x, z, ry, w, d, isAtl) {
   /* Cap maximum cross-lot terrain drop so no building creates tall artificial cliffs */
   const maxSpan = isAtl ? 9.6 : (Math.max(w, d) >= 24 ? 5.6 : 7.6);
   if (gr.span > maxSpan) return false;
-  if (hitsWay(x, z, ry, w, d, 0.90)) return false;
+  /* Reserve full plinth + exterior stair clearance (2.35 m) on regular houses and 0.85 m on flush Atitlan houses */
+  if (hitsWay(x, z, ry, w, d, isAtl ? 0.85 : 2.35)) return false;
   const ob = obbMake(x, z, ry, w, d, isAtl ? 0.04 : 0.55);
   for (const Q of placed) {
     if (Q.water && Q.key === 'xa_barge') continue;
@@ -794,8 +811,8 @@ for (let rowPass = 0; rowPass < 2; rowPass++) {
         if (!at) break;
         const nx = -at.tz * side, nz = at.tx * side;
         const setback = rowPass === 0
-          ? (wy.w * 0.5 + D.d * 0.5 + (pick.atl ? 1.35 : 1.75))
-          : (wy.w * 0.5 + D.d * 0.5 + (pick.atl ? 12.2 : 16.5));
+          ? (wy.w * 0.5 + D.d * 0.5 + (pick.atl ? 1.45 : 3.35))
+          : (wy.w * 0.5 + D.d * 0.5 + (pick.atl ? 12.6 : 17.5));
         const hx = at.wx + nx * setback, hz = at.wz + nz * setback;
         const hry = Math.atan2(-nx, -nz);
 

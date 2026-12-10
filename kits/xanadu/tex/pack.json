@@ -2362,6 +2362,36 @@
     "sourceMean": 0.322
    }
   },
+  "xatM_spring_terraces": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_spring_terraces.albedo.webp",
+    "normalMap": "xatM_spring_terraces.normal.webp",
+    "roughnessMap": "xatM_spring_terraces.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/spring-terraces",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    4.0,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "2242d90819891c661be2b27195910f6d682631d8",
+    "normal": "ae58846a39692878971c93c0afa27cc2ca0807a0",
+    "roughness": "c5a6f2e223ca9c7db49711ae3c129eefac826d1a"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.6676770606964709,
+    "sourceMean": 0.6677
+   }
+  },
   "xatM_sprites_band": {
    "breakup": null,
    "card": false,
@@ -2510,6 +2540,36 @@
     "keep": 1.0,
     "mean": 0.7536550351490693,
     "sourceMean": 0.7537
+   }
+  },
+  "xatM_sulfur_expedition": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_sulfur_expedition.albedo.webp",
+    "normalMap": "xatM_sulfur_expedition.normal.webp",
+    "roughnessMap": "xatM_sulfur_expedition.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/sulfur-expedition",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    4.6,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "709b6225337f91280a63c0e8467757b77c9bf44d",
+    "normal": "4a954dc80cb30b5ba946b37bff53c28045b5d0c8",
+    "roughness": "e075ebd0f6d4c8c50b62af11b17f760eb0a00ab3"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.336261902773988,
+    "sourceMean": 0.3363
    }
   },
   "xatM_tri_frieze": {

@@ -192,7 +192,7 @@ const KIT_TEX_FALLBACKS := {
 	"azure-dream": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
 	"viridian": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
 	"opal-ford": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
-	"thalaba": ["settlements/thalaba/tex", "settlements/xanadu/tex", "settlements/dalab/tex", "settlements/iziz/tex"],
+	"thalaba": ["settlements/thalaba/tex", "kits/xanadu/tex", "settlements/xanadu/tex", "settlements/dalab/tex", "settlements/iziz/tex"],
 	"marches": ["settlements/xanadu/tex", "settlements/iziz/tex"],
 	"tempest": ["kits/qiblai/tex", "settlements/xanadu/tex", "settlements/iziz/tex"],
 	"gila": ["settlements/gila/tex", "kits/lizardmen/tex"],
