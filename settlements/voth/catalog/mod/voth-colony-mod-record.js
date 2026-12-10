@@ -487,6 +487,7 @@ const VCMOD = (function () {
   else if (F.kind === 'stilt') { if (!poor || u(seed, 'ver', 1) < .6) slots['ver.0'] = pickW(seed, 'verK', [['v_front', 2], ['v_gallery', 2]]); }
   else if (F.kind === 'clearing' && u(seed, 'ver', 1) < .3) slots['ver.0'] = 'v_front';
   else if (F.kind === 'waystation') slots['ver.0'] = 'v_front';
+  else if (F.kind === 'lines') slots['ver.0'] = 'v_front';   /* the bays' doors open onto one gallery along the front, the ladder at its end */
   /* annexes: what the occupant must have first, then what the wealth adds */
   const must = [];
   const works = { ranj: 'an_resinShed', coffee: 'an_dryingFloor', sugar: 'an_boilingHouse' }[S.crop];
@@ -703,6 +704,17 @@ const VCMOD = (function () {
   const out = L.slice(0, keep);
   return home && out.length === 1 ? ['cottage'] : out;
  }
+ /* the walled annexes are rooms of their own (the as-built pass found the cookhouse a solid block): a cookhouse, the
+    servants' range and the boiling house, each one room on the ground, its door on its south face (a range behind the
+    house opens toward the house: its north face stood 0.9 m from the lot's fence). ANNEX_ROOM: the room's kind and the annex's wall height */
+ const ANNEX_ROOM = { an_kitchen: ['kitchen', 2.6], an_servants: ['dormitory', 2.6], an_boilingHouse: ['workshop', 2.6] };
+ function annexDoor(H, a, O) {
+  const P = plan(H);
+  O = O || origin(H);
+  const dx = O.X - P.ox, dz = O.Z - P.oz, ed = 'S';
+  const cx = a.x + dx, cz = a.z + dz;
+  return { ed, at: [r3(cx), r3(cz + (ed === 'S' ? a.d / 2 : -a.d / 2))], cx: r3(cx), cz: r3(cz) };
+ }
  function interior(H) {
   const F = H.frame, O = origin(H), cells = F.cells, t = H.wealth;
   const solo = c => c.use === 'tower' || (F.kind === 'planter' && (c.use === 'service' || c.use === 'store'));
@@ -750,6 +762,14 @@ const VCMOD = (function () {
     wall: wallT, slab: IX_SLAB, roof: 'gable', inset: false, doors, program: programOf(H, G.kind, cs, inner),
     windows: G.kind !== 'tower', cells: cs.map(c => c.id) });
    if (G.kind === 'house') gi++;
+  }
+  for (const a of plan(H).ann) {
+   const R = ANNEX_ROOM[a.part];
+   if (!R || a.lean) continue;
+   const q = annexDoor(H, a, O);
+   bodies.push({ id: 'annex.' + a.id.replace(/^ann\./, ''), poly: rect(r2(a.w), r2(a.d), q.cx, q.cz), y: 0, levels: [{ h: r2(R[1] - IX_SLAB) }],
+    wall: IX_WALL.timber, slab: IX_SLAB, roof: 'gable', inset: false, doors: [{ at: q.at, w: .95, id: H.id + '.' + a.id }], program: [[R[0]]],
+    windows: false, cells: [], annex: a.part });
   }
   const item = { key: E.keyOf(H), set: 'voth-colony', name: 'Throne colony house, ' + H.wealth + ' (' + F.kind + ')', culture: 'voth', wealth: IXW[t],
    types: [F.civic ? { chapel: 'temple', garrison: 'barracks', resinHouse: 'workshop', waystation: 'tavern' }[F.civic] : F.kind === 'lines' ? 'barracks' : 'single-family dwelling'],
@@ -1024,7 +1044,7 @@ const VCMOD = (function () {
  E.plan = plan;
  E.roofRise = roofRise;
  E.accessRun = accessRun;
- E.origin = origin; E.freeRuns = freeRuns; E.openingAt = openingAt; E.interior = interior;
+ E.origin = origin; E.freeRuns = freeRuns; E.openingAt = openingAt; E.interior = interior; E.annexDoor = annexDoor; E.ANNEX_ROOM = ANNEX_ROOM;
  E.EAVE = EAVE;
  /* a house's stable key: its wealth, seed and every option that made it (door ids, REG notes, the interior's key) */
  E.keyOf = H => 'vc_' + H.wealth + '@' + H.seed + ':' + [H.style.occupant, H.style.zone, H.style.ground, H.style.blend, H.style.state,

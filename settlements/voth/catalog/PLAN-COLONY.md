@@ -277,6 +277,20 @@ so any page lays its footprints; with VCMOD on the page `KHAMLET.vothColony.hous
 a plantation lays on five worlds and a fishing hamlet too, every house keeps every rule in all four zones, draws the same
 house build after build and fits its box; 4 negatives.
 
+**Interiors on a page (2026-12-10).** `colony-interiors.html` (static, served from the repo root; `colony-interiors.js`) draws
+every catalog row's houses with `VC_HOLLOW` set: the drawer leaves out its solid wall boxes, runs its bands only on a cell's
+free wall runs and breaks them at planned doors, draws a planned doorway as jambs and a lintel, and `kits/interiors`
+(`IX.sets.furnish`, `IX.view.building`) draws the walls cut at the planned doors, the floors, stairs and furniture, with a
+ceiling over each body. The annex kitchen, servants' quarters and boiling house are planned rooms (`VCMOD.annexDoor`,
+`ANNEX_ROOM`), their doors on the S face. The labour lines' bays open onto a gallery (`v_front`) with the ladder at its end.
+Outdoor spaces are records for the as-built pass (verandas, the yard less the house and its annexes, the space under a body
+on posts, the loft over each ceiling). Fixed on the way: a wrap veranda's decks no longer lie on one another (the front and
+back run round the corner, the sides stop at it); a roof end buried under a taller neighbour's roof starts at that
+neighbour's wall head, not in its upper rooms; the hip roof sits on the wall head; dress keeps off doorways.
+`tools/asbuilt/asbuilt.py ... --adapter voth-colony`: 29 houses, 675 room records, every one reached, 3 findings, each the
+fallen roof inside an abandoned house (`asbuilt/REVIEW.md`); in `ASBUILT_NIGHTLY` with every gated kind at 0. `verify.py
+--assert` on a GPU lane is still owed: the cloud session has no GPU.
+
 | Step | What | Done when |
 |---|---|---|
 | VC0 (done 2026-12-10) | `mod/voth-colony-mod-record.js`; `tests/test-voth-colony.js` (`T.neg`: a 5 m span, a flat roof on a bahay, a horned roof on a poor house, slave lines with no stockade, a guard rate off its band) | every rule holds over 10,000 seeds a wealth and zone |

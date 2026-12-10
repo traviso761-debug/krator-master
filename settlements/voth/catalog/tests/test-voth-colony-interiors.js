@@ -67,8 +67,16 @@ function planFaults(H, it) {
     if (B.levels.length > 1 && !(B.stairs || []).length) b.push(B.id + ': two levels and no stair or ladder');
     if (H.frame.kind === 'lines' && B.rooms.every(r => r.kind !== 'dormitory') && /house/.test(B.id)) b.push(B.id + ': lines without a dormitory');
   }
+  const annexes = M.plan(H).ann;
   for (const B of it.bodies) for (const d of B.doors || []) {
-    const slot = d.id.slice(H.id.length + 1), q = M.openingAt(H, slot, O);
+    const slot = d.id.slice(H.id.length + 1);
+    if (B.annex) {   /* a walled annex's door is VCMOD.annexDoor's, which the drawer draws too */
+      const a = annexes.find(x => x.id === slot), q = a && M.annexDoor(H, a, O);
+      if (!q) b.push(d.id + ': an annex door with no annex');
+      else if (Math.hypot(q.at[0] - d.at[0], q.at[1] - d.at[1]) > 1e-6) b.push(d.id + ': planned off the annex door');
+      continue;
+    }
+    const q = M.openingAt(H, slot, O);
     if (!q || !q.door) b.push(d.id + ': not a drawn door');
     else if (Math.hypot(q.at[0] - d.at[0], q.at[1] - d.at[1]) > 1e-6) b.push(d.id + ': planned off the drawn door');
   }

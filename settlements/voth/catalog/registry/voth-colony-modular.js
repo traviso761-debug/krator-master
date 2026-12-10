@@ -81,6 +81,32 @@
       const p = onEdge(c, g, ed, t, off), x = ed === 'S' || ed === 'N';
       F.box(p[0], y, p[1], x ? along : dep, h, x ? dep : along, 0, col, fam);
     };
+    /* HOLLOW (globalThis.VC_HOLLOW, the interiors page colony-interiors.html): the walls are the planned interior's
+       (kits/interiors IX.view.building, cut at every planned door), so the drawer leaves out its solid wall blocks and
+       draws the bands that ran across a cell (plinth, string course, sill, wall plate) as rings outside the wall face */
+    const hollow = !!globalThis.VC_HOLLOW;
+    /* a ring round a cell `out` m outside its wall face, on the cell's free stretches only (never across a wall two cells
+       share), broken at every planned door its height crosses (the plinth and the batter ran across the ground doors) */
+    const ring = (c, g, y, h, out, col, fam) => {
+      for (const ed of ['S', 'N', 'E', 'W']) {
+        const along = ed === 'S' || ed === 'N', L = along ? c.w : c.d, base = along ? c.x : c.z;
+        const gaps = Object.keys(H.slots).filter(k => k.indexOf(c.id + '.' + ed + '.') === 0 && VCMOD.PARTS[H.slots[k]] && VCMOD.PARTS[H.slots[k]].slot === 'door')
+          .map(k => VCMOD.openingAt(H, k)).filter(q => q && (!(c.lower > 0) || q.ground))
+          .filter(q => { const dy = q.ground ? 0 : g.base; return y < dy + 2.1 && y + h > dy + 0.05; })
+          .map(q => [q.t - 0.62, q.t + 0.62]).sort((a, b) => a[0] - b[0]);
+        for (const r of freeRuns(H, c, ed)) {
+          let a = r[0] - base, b = r[1] - base;
+          if (a < 1e-6) a -= out;
+          if (b > L - 1e-6) b += out;
+          const segs = [];
+          let u = a;
+          for (const gp of gaps) { if (gp[1] <= u || gp[0] >= b) continue; if (gp[0] > u) segs.push([u, gp[0]]); u = Math.max(u, gp[1]); }
+          if (u < b) segs.push([u, b]);
+          for (const sg of segs) if (sg[1] - sg[0] > 0.02) faceBox(c, g, ed, (sg[0] + sg[1]) / 2, y, sg[1] - sg[0], h, out, out / 2, col, fam);
+        }
+      }
+    };
+    const band = (c, g, y, h, out, col, fam) => hollow ? ring(c, g, y, h, out, col, fam) : F.box(g.cx, y, g.cz, c.w + 2 * out, h, c.d + 2 * out, 0, col, fam);
     const diamond = (x, y, z, k, col, alongX, fam) => {
       const L = k * Math.SQRT2;
       if (alongX) F.beam(x - k / 2, y - k / 2, z, x + k / 2, y + k / 2, z, L, 0.06, col, fam || 'gold');
@@ -108,6 +134,7 @@
          covers our ridge (the owner's "still roof gap" on the chapel: the sacristy's horned gable stood off the nave) */
       const tanOf = o => Math.tan((o.pitch || 45) * Math.PI / 180), spanOf = o => o.dir === 'x' ? o.d : o.w;
       const ridgeOf = o => topOf(o) + spanOf(o) / 2 * tanOf(o), myRidge = ridgeOf(c);
+      const buriedTop = {};
       const buriedBy = ed => {
         const k = ed === 'E' ? c.x + c.w : ed === 'W' ? c.x : ed === 'S' ? c.z + c.d : c.z, ew = ed === 'E' || ed === 'W';
         let best = null;
@@ -119,6 +146,7 @@
           if (lap > 0.3 && (!best || ridgeOf(o) > ridgeOf(best))) best = o;
         }
         if (!best) return 0;
+        buriedTop[ed] = topOf(best);
         if (best.dir === c.dir) return 0.15;   /* its gable wall stands across our end: tuck the strips into it */
         return Math.max(0.2, Math.min(spanOf(best) / 2, (myRidge + 0.3 - topOf(best)) / tanOf(best)));
       };
@@ -140,21 +168,30 @@
       for (let i = 0; i < N; i++) { const um = uN + (i + 0.5) * along / N; ridge.push([um, ridgeY(um)]); }
       for (let i = 0; i < N; i++) {
         const um = ridge[i][0], ry = ridge[i][1];
-        /* strips overlap their neighbours by 0.2 m, and a strip is as thick as its step to either neighbour at the ridge,
-           so its side face closes the step: the sweep to a horned end opened slits between flat strips (the owner's
-           "still roof gap" on the chapel's nave) */
+        /* strips overlap their neighbours by 0.2 m; where the ridge steps (the sweep to a horned end) a web fills the slit
+           between two strips at their meeting line (the owner's "still roof gap" on the chapel's nave), lying between the
+           two strips' planes, so nothing hangs under the roof into the rooms */
         const wS = along / N + (i === 0 || i === N - 1 ? 0.04 : 0.2);
-        const step = Math.max(i > 0 ? Math.abs(ry - ridge[i - 1][1]) : 0, i + 1 < N ? Math.abs(ry - ridge[i + 1][1]) : 0);
-        /* the step is nothing at the eave and all of it at the ridge: a stepped strip is laid in four pieces, each as thick
-           as the step where it ends, so the eave keeps its thin edge */
-        const K = step > th / 2 ? 4 : 1;
-        for (const sg of [1, -1]) for (let j = 0; j < K; j++) {
-          const f0 = j / K, f1 = (j + 1) / K, ext = K > 1 && j + 1 < K ? 0.03 : 0;
-          const tS = Math.max(th, K > 1 ? step * f1 + th : th);
-          /* the extra thickness hangs below the roof plane only, so the top stays one smooth sweep */
-          const Ls = Math.hypot(half, ry - y0), dn = (tS - th) / 2, nv = -sg * (ry - y0) / Ls * dn, ny = -half / Ls * dn;
-          const a = at(um, y0 + (ry - y0) * f0 + ny, sg * half * (1 - f0) + nv), b = at(um, y0 + (ry - y0) * (f1 + ext) + ny, sg * half * (1 - f1 - ext) + nv);
-          F.beam(a[0], a[1], a[2], b[0], b[1], b[2], alongX ? wS : tS, alongX ? tS : wS, col, fam);
+        /* a strip under a taller neighbour's roof starts at its wall head, not down at our eave (it hung in the
+           neighbour's upper rooms) */
+        const inN = um > len / 2 + 1e-6 ? buriedTop[edP] : um < -len / 2 - 1e-6 ? buriedTop[edN] : null;
+        const f0 = inN != null && inN + 0.05 > y0 ? Math.min(0.95, (inN + 0.05 - y0) / Math.max(0.1, ry - y0)) : 0;
+        for (const sg of [1, -1]) {
+          const a = at(um, y0 + (ry - y0) * f0, sg * half * (1 - f0)), b = at(um, ry, 0);
+          F.beam(a[0], a[1], a[2], b[0], b[1], b[2], alongX ? wS : th, alongX ? th : wS, col, fam);
+        }
+        if (i + 1 < N) {
+          const ry2 = ridge[i + 1][1], step = Math.abs(ry2 - ry), ub = um + along / N / 2;
+          if (step > th / 3) {
+            const K = 4, lo = Math.min(ry, ry2), hi = Math.max(ry, ry2);
+            for (const sg of [1, -1]) for (let j = 0; j < K; j++) {
+              const f0 = j / K, f1 = Math.min(1, (j + 1) / K + 0.03), ym = f => y0 + ((lo + hi) / 2 - y0) * f;
+              const nT = ub > len / 2 + 1e-6 ? buriedTop[edP] : ub < -len / 2 - 1e-6 ? buriedTop[edN] : null;
+              if (nT != null && ym(f0) - (hi - lo) * f1 / 2 - th < nT) continue;   /* under a neighbour's roof, below its wall head */
+              const a = at(ub, ym(f0), sg * half * (1 - f0)), b = at(ub, ym(f1), sg * half * (1 - f1)), tS = (hi - lo) * f1 + th;
+              F.beam(a[0], a[1], a[2], b[0], b[1], b[2], alongX ? 0.1 : tS, alongX ? tS : 0.1, col, fam);
+            }
+          }
         }
       }
       /* the ridge roll over the strips' meeting line */
@@ -182,16 +219,17 @@
     function hipHorned(c, g) {
       const EAVE = VCMOD.EAVE, tan = Math.tan((c.pitch || 45) * Math.PI / 180), alongX = c.dir === 'x';
       const w = c.w + 2 * EAVE, d = c.d + 2 * EAVE, h = (Math.min(c.w, c.d) / 2 + EAVE) * tan;
-      F.hipRoof(g.cx, g.top - EAVE * tan, g.cz, w, h, d, 0, C.tile, FAM.tile);
+      /* the solid sits on the wall head (its flat underside lay 0.6 m down inside the upper rooms) */
+      F.hipRoof(g.cx, g.top, g.cz, w, h, d, 0, C.tile, FAM.tile);
       /* horned gablets at the hip ends */
-      const L = (alongX ? c.w : c.d) / 2 - (Math.min(c.w, c.d) / 2) + 0.3, ytop = g.top - EAVE * tan + h;
+      const L = (alongX ? c.w : c.d) / 2 - (Math.min(c.w, c.d) / 2) + 0.3, ytop = g.top + h;
       for (const sg of [1, -1]) {
         const a = alongX ? [g.cx + sg * L, ytop, g.cz] : [g.cx, ytop, g.cz + sg * L];
         const b = alongX ? [g.cx + sg * (L + 1.3), ytop + 0.9, g.cz] : [g.cx, ytop + 0.9, g.cz + sg * (L + 1.3)];
         F.rod(a[0], a[1], a[2], b[0], b[1], b[2], 0.12, shade(C.tile, -0.3), FAM.tile);
         if (slot(c.id + '.ridge') === 'rg_hornDiamond') diamond(b[0], b[1] + 0.12, b[2], 0.36, GOLD, !alongX, 'gold');
       }
-      return { y0: g.top - EAVE * tan, rise: h };
+      return { y0: g.top, rise: h };
     }
 
     function shed(c, g) {
@@ -223,10 +261,13 @@
       const g = geomOf(c), lw = slot(c.id + '.lower'), ps = slot(c.id + '.posts'), up = slot(c.id + '.upper');
       if (lw) {
         const col = lw === 'lw_render' ? C.wash : C.stone, fam = lw === 'lw_render' ? FAM.render : C.stoneFam;
-        F.box(g.cx, 0, g.cz, c.w + 0.3, 0.4, c.d + 0.3, 0, shade(C.stone, -0.12), C.stoneFam);   /* the battered plinth */
-        F.box(g.cx, 0, g.cz, c.w + 0.1, c.lower * 0.5, c.d + 0.1, 0, col, fam);
-        F.box(g.cx, c.lower * 0.5, g.cz, c.w, c.lower * 0.5, c.d, 0, col, fam);
-        F.box(g.cx, c.lower - 0.14, g.cz, c.w + 0.16, 0.14, c.d + 0.16, 0, shade(C.stone, 0.1), C.stoneFam);   /* the string course */
+        band(c, g, 0, 0.4, 0.15, shade(C.stone, -0.12), C.stoneFam);   /* the battered plinth */
+        if (hollow) ring(c, g, 0, c.lower * 0.5, 0.05, col, fam);   /* the batter's skin over the planned wall */
+        else {
+          F.box(g.cx, 0, g.cz, c.w + 0.1, c.lower * 0.5, c.d + 0.1, 0, col, fam);
+          F.box(g.cx, c.lower * 0.5, g.cz, c.w, c.lower * 0.5, c.d, 0, col, fam);
+        }
+        band(c, g, c.lower - 0.14, 0.14, 0.08, shade(C.stone, 0.1), C.stoneFam);   /* the string course */
       } else {
         /* posts round the perimeter at most 1.8 m apart, and down the middle on a wide cell */
         const nu = Math.max(1, Math.ceil(c.w / 1.8)), nv = Math.max(1, Math.ceil(c.d / 1.8));
@@ -243,20 +284,23 @@
       }
       if (ps === 'p_arcade') {
         /* the planter's arcade: piers and pointed arches a metre before the basement's street face */
-        const n = Math.max(2, Math.round(c.w / 2.4)), zf = g.Z0 + c.d + 1.0, step = c.w / n;
-        for (let i = 0; i <= n; i++) F.box(g.X0 + i * step, 0, zf, 0.45, c.lower, 0.45, 0, C.wash, FAM.render);
-        for (let i = 0; i < n; i++) {
-          const xa = g.X0 + i * step, xb = xa + step, xm = (xa + xb) / 2, yb = c.lower - 0.85;
+        /* only along the street face's free stretch: a service wing built against the front takes the rest (the arcade's
+           piers stood inside the planter's kitchen) */
+        const fr = freeRuns(H, c, 'S')[0], aw = fr ? fr[1] - fr[0] : 0, ax0 = fr ? g.X0 + fr[0] - c.x : 0;
+        const n = Math.max(2, Math.round(aw / 2.4)), zf = g.Z0 + c.d + 1.0, step = aw / n;
+        if (aw >= 2.4) for (let i = 0; i <= n; i++) F.box(ax0 + i * step, 0, zf, 0.45, c.lower, 0.45, 0, C.wash, FAM.render);
+        if (aw >= 2.4) for (let i = 0; i < n; i++) {
+          const xa = ax0 + i * step, xb = xa + step, xm = (xa + xb) / 2, yb = c.lower - 0.85;
           F.beam(xa + 0.2, yb, zf, xm, c.lower - 0.12, zf, 0.16, 0.4, C.wash, FAM.render);
           F.beam(xb - 0.2, yb, zf, xm, c.lower - 0.12, zf, 0.16, 0.4, C.wash, FAM.render);
         }
-        F.box(g.cx, c.lower - 0.12, zf, c.w + 0.45, 0.24, 0.5, 0, shade(C.wash, -0.1), FAM.render);
+        if (aw >= 2.4) F.box(ax0 + aw / 2, c.lower - 0.12, zf, aw + 0.45, 0.24, 0.5, 0, shade(C.wash, -0.1), FAM.render);
       }
       /* the floor of the living storey */
       if (!lw) F.box(g.cx, g.base - 0.2, g.cz, c.w + 0.12, 0.2, c.d + 0.12, 0, shade(C.timber, -0.1), FAM.timber);
       /* the living storey */
       if (c.use === 'tower') {
-        F.box(g.cx, g.base, g.cz, c.w - 0.1, c.h * c.storeys, c.d - 0.1, 0, C.stone, C.stoneFam);
+        if (!hollow) F.box(g.cx, g.base, g.cz, c.w - 0.1, c.h * c.storeys, c.d - 0.1, 0, C.stone, C.stoneFam);
         /* the timber fighting storey, jettied out over the tower, slits all round */
         const jy = g.top;
         F.box(g.cx, jy, g.cz, c.w + 0.8, 0.22, c.d + 0.8, 0, C.timber, FAM.timber);
@@ -270,12 +314,13 @@
         const wcol = { uw_tarred: TARRED, uw_batten: C.timber, uw_bamboo: BAMBOO, uw_mat: MAT, uw_carved: CARVED, uw_shutter: C.timber, uw_stone: C.stone }[up];
         const wfam = { uw_tarred: FAM.tarred, uw_batten: FAM.timber, uw_bamboo: FAM.bamboo, uw_mat: FAM.mat, uw_carved: FAM.carved, uw_shutter: FAM.timber, uw_stone: C.stoneFam }[up];
         const H2 = c.h * c.storeys;
-        F.box(g.cx, g.base, g.cz, c.w, H2, c.d, 0, wcol, wfam);
+        if (!hollow) F.box(g.cx, g.base, g.cz, c.w, H2, c.d, 0, wcol, wfam);
+        else ring(c, g, g.top - 0.3, 0.3, 0.03, wcol, wfam);   /* closes the slab's height under the eaves */
         if (up !== 'uw_stone') {
           /* corner posts, the sill and the wall plate in the trim */
           for (const p of [[g.X0, g.Z0], [g.X0 + c.w, g.Z0], [g.X0, g.Z0 + c.d], [g.X0 + c.w, g.Z0 + c.d]]) F.box(p[0], g.base, p[1], 0.18, H2, 0.18, 0, C.timber, FAM.timber);
-          F.box(g.cx, g.base, g.cz, c.w + 0.08, 0.16, c.d + 0.08, 0, C.timber, FAM.timber);
-          F.box(g.cx, g.top - 0.18, g.cz, c.w + 0.1, 0.18, c.d + 0.1, 0, C.trim, FAM.timber);
+          band(c, g, g.base, 0.16, 0.04, C.timber, FAM.timber);
+          band(c, g, g.top - 0.18, 0.18, 0.05, C.trim, FAM.timber);
           if (up === 'uw_batten') for (const ed of ['S', 'N']) for (let t = 0.6; t < c.w - 0.3; t += 0.6) faceBox(c, g, ed, t, g.base + 0.16, 0.06, H2 - 0.34, 0.05, 0.02, shade(C.timber, -0.15), FAM.timber);
           if (up === 'uw_carved') for (const ed of ['S', 'N']) faceBox(c, g, ed, c.w / 2, g.base + H2 * 0.55, c.w - 0.4, 0.5, 0.06, 0.03, C.trim, FAM.carved);
           if (up === 'uw_shutter') for (let t = 0.5; t < c.w - 0.4; t += 1.0) faceBox(c, g, 'S', t + 0.45, g.base + 0.5, 0.85, H2 - 0.9, 0.05, 0.03, shade(C.trim, -0.05), FAM.timber);
@@ -312,7 +357,20 @@
       const y = ground ? 0 : g.base, off = (ed === 'S' || ed === 'N' ? 0 : 0) + 0.03;
       if (isDoor) {
         const dh = 2.0, dw = 0.95;
-        faceBox(c, g, ed, t, y, dw + 0.24, dh + 0.14, 0.12, off, ground ? shade(C.stone, 0.15) : C.timber, ground ? C.stoneFam : FAM.timber);
+        /* a planned door (VCMOD.interior: every door of a pile house, the ground doors of a stone one) is cut through the
+           planned wall on the hollow page: its frame is jambs and a lintel, its leaf the plan's, swung into the room */
+        const planned = hollow && (!(c.lower > 0) || ground);
+        const fcol = ground ? shade(C.stone, 0.15) : C.timber, ffam = ground ? C.stoneFam : FAM.timber;
+        if (planned) {
+          for (const sg of [-1, 1]) faceBox(c, g, ed, t + sg * (dw / 2 + 0.06), y, 0.12, dh + 0.14, 0.12, off, fcol, ffam);
+          faceBox(c, g, ed, t, y + dh, dw + 0.24, 0.14, 0.12, off, fcol, ffam);
+          if (id === 'd_gone') {
+            const h0 = onEdge(c, g, ed, t - dw / 2, off + 0.1), h1 = onEdge(c, g, ed, t - dw / 2 + 0.35, off + 0.75);
+            F.beam(h0[0], y + 0.05, h0[1], h1[0], y + dh - 0.15, h1[1], along ? 0.08 : 0.9, along ? 0.9 : 0.08, shade(C.timber, 0.15), FAM.timber);
+          }
+          continue;
+        }
+        faceBox(c, g, ed, t, y, dw + 0.24, dh + 0.14, 0.12, off, fcol, ffam);
         if (id === 'd_gone') {
           /* abandoned: the leaf hangs off one hinge, the bamboo screen behind it (no empty void; the owner's rule) */
           faceBox(c, g, ed, t, y, dw, dh, 0.04, off - 0.02, shade(BAMBOO, -0.3), FAM.bamboo);
@@ -374,9 +432,27 @@
         for (const ed of sides) {
           const run = freeRuns(H, c, ed)[0];
           if (!run || run[1] - run[0] < 1) continue;
-          const along = ed === 'S' || ed === 'N', L = run[1] - run[0] + (vp.wrap ? dv : 0), t = (run[0] + run[1]) / 2 - (along ? c.x : c.z);
+          /* a wrap-round veranda turns the corner only where nothing stands there (its posts stood in the next room) */
+          const along = ed === 'S' || ed === 'N', base0 = along ? c.x : c.z, Lc = along ? c.w : c.d;
+          const out0 = ed === 'S' ? c.z + c.d : ed === 'N' ? c.z - dv : ed === 'E' ? c.x + c.w : c.x - dv;
+          /* nothing in the band before the wall (b0..b1 across it) between u0 and u1 along it */
+          const clear = (u0, u1, b0, b1) => !cells.some(o => o !== c && (along ?
+            o.x < u1 - 1e-6 && o.x + o.w > u0 + 1e-6 && o.z < b1 - 1e-6 && o.z + o.d > b0 + 1e-6 :
+            o.z < u1 - 1e-6 && o.z + o.d > u0 + 1e-6 && o.x < b1 - 1e-6 && o.x + o.w > b0 + 1e-6));
+          /* the front and back decks run on round the corners (a whole deck's depth) and the side decks stop at them, so
+             no two decks lie on one another; only at an outer corner of the house (no cell beyond the end, inside or out) */
+          const inner = ed === 'S' ? [c.z + c.d - 0.5, c.z + c.d] : ed === 'N' ? [c.z, c.z + 0.5] : ed === 'E' ? [c.x + c.w - 0.5, c.x + c.w] : [c.x, c.x + 0.5];
+          const corner = (u0, u1) => clear(u0, u1, out0, out0 + dv) && clear(u0, u1, inner[0], inner[1]);
+          const e0 = vp.wrap && along && run[0] - base0 < 1e-6 && corner(run[0] - dv, run[0]) ? dv : 0;
+          const e1 = vp.wrap && along && run[1] - base0 > Lc - 1e-6 && corner(run[1], run[1] + dv) ? dv : 0;
+          if (!clear(run[0], run[1], out0, out0 + dv)) continue;
+          const L = run[1] - run[0] + e0 + e1, t = (run[0] + run[1]) / 2 - base0 + (e1 - e0) / 2;
           const y = g.base;
           faceBox(c, g, ed, t, y - 0.16, L, 0.16, dv, dv / 2, shade(C.timber, 0.05), FAM.timber);   /* the deck */
+          if (Array.isArray(globalThis.VC_DECKS)) {   /* the deck as an outdoor space (colony-interiors.html's records) */
+            const p = onEdge(c, g, ed, t, dv / 2), hx = along ? L / 2 : dv / 2, hz = along ? dv / 2 : L / 2;
+            globalThis.VC_DECKS.push({ x0: F.x + p[0] - hx, x1: F.x + p[0] + hx, z0: F.z + p[1] - hz, z1: F.z + p[1] + hz, y: y, ed: ed, cell: c.id });
+          }
           if (ver !== 'v_gallery' || y < 0.5) {
             /* posts to the ground under a raised deck, and up to a pent roof */
             const n = Math.max(1, Math.round(L / 2.4)), tan = Math.tan(20 * Math.PI / 180);
@@ -433,17 +509,33 @@
     for (const a of P.ann) {
       const x = a.x + sx, z = a.z + sz, w = a.w, d = a.d, id = a.part;
       const [tc, tf] = thatchOf(slot('c0.roof') === 'r_grass' ? 'r_grass' : 'r_palm');
-      const little = (h, col, fam, pitch) => {   /* a small saddle on a box, ridge along x */
+      const little = (h, col, fam, pitch) => {   /* a small saddle on a box, its ridge along the longer side */
         /* the eave starts below the wall head by its overhang, so the roof sits on the wall plate, and both gables are
            boarded up to the roof line (the owner's "gable gap" on the bahay's kitchen) */
-        const tan = Math.tan((pitch || 45) * Math.PI / 180), ov = 0.3, y0 = h - ov * tan, rise = (d / 2 + ov) * tan;
+        const tan = Math.tan((pitch || 45) * Math.PI / 180), ov = 0.3, y0 = h - ov * tan;
+        if (d > w + 1e-6) {
+          const rise = (w / 2 + ov) * tan;
+          for (const sg of [1, -1]) F.beam(x + sg * (w / 2 + ov), y0, z, x, y0 + rise, z, 0.18, d + 0.5, col, fam);
+          for (const sg of [1, -1]) F.pyrRoof(x, h - 0.05, z + sg * (d / 2 - 0.04), w, (w / 2) * tan + 0.05, 0.08, 0, C.timber, FAM.timber);
+          return;
+        }
+        const rise = (d / 2 + ov) * tan;
         for (const sg of [1, -1]) F.beam(x, y0, z + sg * (d / 2 + ov), x, y0 + rise, z, w + 0.5, 0.18, col, fam);
         for (const sg of [1, -1]) F.pyrRoof(x + sg * (w / 2 - 0.04), h - 0.05, z, 0.08, (d / 2) * tan + 0.05, d, 0, C.timber, FAM.timber);
       };
+      /* a walled annex is a room (VCMOD.ANNEX_ROOM): its door on the face VCMOD.annexDoor names; on the hollow page its
+         walls are the plan's, cut at that door */
+      const annexDoorway = (hh, col, fam) => {
+        const q = VCMOD.annexDoor(H, a), sgz = q.ed === 'S' ? 1 : -1, zf = z + sgz * (d / 2 + 0.03);
+        for (const sg of [-1, 1]) F.box(x + sg * 0.54, 0, zf, 0.12, 2.14, 0.1, 0, C.timber, FAM.timber);
+        F.box(x, 2.0, zf, 1.2, 0.14, 0.1, 0, C.timber, FAM.timber);
+        if (!hollow) F.box(x, 0, zf + sgz * 0.02, 0.95, 2.0, 0.06, 0, shade(C.timber, -0.1), FAM.timber);
+      };
       if (id === 'an_kitchen') {
-        F.box(x, 0, z, w, 2.2, d, 0, C.stone, C.stoneFam);
-        little(2.2, tc, tf, 45);
-        F.box(x + w * 0.3, 2.2, z, 0.5, 2.0, 0.5, 0, shade(C.stone, -0.1), C.stoneFam);
+        if (!hollow) F.box(x, 0, z, w, 2.6, d, 0, C.stone, C.stoneFam);
+        little(2.6, tc, tf, 40);
+        annexDoorway(2.6);
+        F.box(x + w * 0.3, 2.6, z, 0.5, 1.8, 0.5, 0, shade(C.stone, -0.1), C.stoneFam);
       } else if (a.lean) {
         /* a lean-to on the gable end: tall posts against the wall, short ones outside, one roof falling away from the house */
         const sg = a.side === 'E' ? 1 : -1, xi = x - sg * w / 2, xo = x + sg * w / 2, lo = Math.max(2.2, a.hi - w * 0.55);
@@ -462,9 +554,10 @@
           for (let i = 0; i < 5; i++) F.box(x - w / 2 + 0.6 + i * (w - 1.2) / 4, 0.3, z, 0.6, 0.06, d - 1.2, 0, 0x5a3a24, 'wood');
           F.box(x + w / 2 - 0.9, 0, z - d / 2 + 0.9, 1.6, 2.0, 1.6, 0, C.timber, FAM.timber);
         } else if (walled) {
-          F.box(x, 0, z, w, hh, d, 0, id === 'an_servants' ? C.timber : C.stone, id === 'an_servants' ? FAM.timber : C.stoneFam);
-          little(hh, tc, tf, 45);
-          if (id === 'an_boilingHouse') F.cyl(x + w / 2 - 0.6, 0, z, 0.45, 6.0, 0, shade(C.stone, -0.15), C.stoneFam);
+          if (!hollow) F.box(x, 0, z, w, hh, d, 0, id === 'an_servants' ? C.timber : C.stone, id === 'an_servants' ? FAM.timber : C.stoneFam);
+          little(hh, tc, tf, walled ? 40 : 45);
+          if (walled) annexDoorway(hh);
+          if (id === 'an_boilingHouse') F.cyl(x + w / 2 + 0.5, 0, z, 0.45, 6.0, 0, shade(C.stone, -0.15), C.stoneFam);
         } else {
           for (const p of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) F.box(x + p[0] * (w / 2 - 0.12), 0, z + p[1] * (d / 2 - 0.12), 0.18, hh, 0.18, 0, C.timber, FAM.timber);
           little(hh, tc, tf, 45);
@@ -505,6 +598,12 @@
     /* -------------------------------------------------- the yard */
     {
       const Y = P.yardBox, x0 = Y.x0 + sx, x1 = Y.x1 + sx, z0 = Y.z0 + sz, z1 = Y.z1 + sz;
+      if (Array.isArray(globalThis.VC_DECKS)) {   /* the yard as an outdoor space, less the house and its annexes */
+        const hs = [{ x0: P.house.x0 + sx, x1: P.house.x1 + sx, z0: P.house.z0 + sz, z1: P.house.z1 + sz }]
+          .concat(P.ann.filter(a => a.part !== 'an_watchtower').map(a => ({ x0: a.x + sx - a.w / 2, x1: a.x + sx + a.w / 2, z0: a.z + sz - a.d / 2, z1: a.z + sz + a.d / 2 })))
+          .map(b => ({ x0: F.x + b.x0, x1: F.x + b.x1, z0: F.z + b.z0, z1: F.z + b.z1 }));
+        globalThis.VC_DECKS.push({ yard: true, holes: hs, x0: F.x + x0, x1: F.x + x1, z0: F.z + z0, z1: F.z + z1, y: 0, ed: 'yard', cell: 'yard' });
+      }
       const line = (side, id, gate) => {
         const along = side === 'S' || side === 'N', zz = side === 'S' ? z1 : z0, xx = side === 'E' ? x1 : x0;
         const a0 = along ? x0 : z0, a1 = along ? x1 : z1, mid = (a0 + a1) / 2, gap = gate ? 1.8 : 0;
@@ -540,6 +639,19 @@
     /* -------------------------------------------------- dress */
     {
       const c0 = cells[0], g0 = geomOf(c0);
+      /* a piece hung on (or stood before) a wall takes the nearest stretch clear of every opening on that wall: a salvage
+         plank was nailed over a door (the as-built pass: a way out running into it) */
+      const spans = ed => Object.keys(H.slots).filter(k => k.indexOf(c0.id + '.' + ed + '.') === 0 && VCMOD.PARTS[H.slots[k]] && H.slots[k] !== 'win_blank')
+        .map(k => { const q = VCMOD.openingAt(H, k); return q ? [q.t - 0.75, q.t + 0.75] : null; }).filter(Boolean);
+      const wallSpot = (ed, t0, w) => {
+        const L = ed === 'S' || ed === 'N' ? c0.w : c0.d, sp = spans(ed);
+        for (let i = 0; i < 40; i++) {
+          const t = t0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.2;
+          if (t - w / 2 < 0.15 || t + w / 2 > L - 0.15) continue;
+          if (sp.every(r => t + w / 2 <= r[0] || t - w / 2 >= r[1])) return t;
+        }
+        return null;
+      };
       const dress = Object.keys(H.slots).filter(k => /^dress\./.test(k)).map(k => H.slots[k]);
       const yard = (P.house.z1 + sz) - 0.5;   /* plan() keeps a metre before the front for this row */
       let dx = P.house.x0 + sx + 0.6;
@@ -549,7 +661,7 @@
         else if (id === 'dr_jars') { for (let i = 0; i < 3; i++) F.cyl(dx + i * 0.5, 0, yard + 0.2, 0.2, 0.55, 0, JAR, 'terracotta'); dx += 1.7; }
         else if (id === 'dr_diamondMark') { const p = onEdge(c0, g0, 'S', c0.w / 2, 0.05); diamond(p[0], g0.top - 0.6, p[1], 0.4, C.trim, true, FAM.timber); }
         else if (id === 'dr_rainChain') { const p = onEdge(c0, g0, 'S', 0.3, 0.6); F.rod(p[0], 0.5, p[1], p[0], g0.top - 0.1, p[1], 0.03, COPPER, FAM.copper); F.cyl(p[0], 0, p[1], 0.22, 0.5, 0, JAR, 'terracotta'); }
-        else if (id === 'dr_patch') { const p = onEdge(c0, g0, 'S', c0.w * 0.7, 0.04); F.box(p[0], g0.base + 0.6, p[1], 0.9, 0.7, 0.04, 0, shade(C.timber, 0.25), FAM.timber); }
+        else if (id === 'dr_patch') { const t = wallSpot('S', c0.w * 0.7, 0.9); if (t == null) continue; const p = onEdge(c0, g0, 'S', t, 0.04); F.box(p[0], g0.base + 0.6, p[1], 0.9, 0.7, 0.04, 0, shade(C.timber, 0.25), FAM.timber); }
         else if (id === 'dr_bellFrame') {
           /* two posts and a beam beside the chapel's front, the bell hung under a little thatch cap */
           for (const sg of [-0.7, 0.7]) F.box(dx + sg, 0, yard, 0.22, 3.4, 0.22, 0, C.timber, FAM.timber);
@@ -566,13 +678,14 @@
         }
         else if (id === 'dr_scales') {
           /* the crown's resin scales: a beam on a post, two pans, weights stacked by it */
-          const p = onEdge(c0, g0, 'S', c0.w * 0.75, 1.2);
+          const t = wallSpot('S', c0.w * 0.75, 2.4); if (t == null) continue;
+          const p = onEdge(c0, g0, 'S', t, 1.2);
           F.box(p[0], 0, p[1], 0.16, 2.2, 0.16, 0, C.timber, FAM.timber);
           F.box(p[0], 2.1, p[1], 1.6, 0.08, 0.08, 0, IRON, 'metal');
           for (const sg of [-0.75, 0.75]) { F.rod(p[0] + sg, 2.1, p[1], p[0] + sg, 1.2, p[1], 0.01, IRON, 'metal'); F.cyl(p[0] + sg, 1.15, p[1], 0.3, 0.05, 0, 0x8a6a3a, 'bronze'); }
           F.box(p[0] + 1.2, 0, p[1], 0.5, 0.4, 0.4, 0, IRON, 'metal');
         }
-        else if (id === 'dr_salvage') { const p = onEdge(c0, g0, 'S', c0.w * 0.3, 0.05); F.box(p[0], g0.base + 0.3, p[1], 1.1, 0.9, 0.06, 0, 0x6a6a60, 'wood'); }
+        else if (id === 'dr_salvage') { const t = wallSpot('S', c0.w * 0.3, 1.1); if (t == null) continue; const p = onEdge(c0, g0, 'S', t, 0.05); F.box(p[0], g0.base + 0.3, p[1], 1.1, 0.9, 0.06, 0, 0x6a6a60, 'wood'); }
       }
     }
   }
@@ -605,6 +718,7 @@
       districts: spec.districts, wealth: spec.wealthBand, blurb: spec.blurb,
       w: maxDim('w'), d: maxDim('d'), h: maxDim('h'), variants: wealths.length, variantDims: vDims,
       ruinOf: function (v) { return houseAt(v, 0).style.state === 'abandoned'; },
+      houseOf: function (v) { return houseAt(v, 0); },   /* the record a variant draws (colony-interiors.html plans its interior) */
       build: function (F) {
         const v = (F.variant | 0) % wealths.length, defA = 7, defB = 7 + v * 13;
         const extra = (F.seed != null && F.seed !== defA && F.seed !== defB && F.seed !== 1) ? (F.seed | 0) : 0;

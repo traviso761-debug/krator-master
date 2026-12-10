@@ -75,6 +75,8 @@ ASBUILT_NIGHTLY = [
     ('kits/talia/dist/talia.html', 'vassal-palace', []),
     ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
     ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+    # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
+    ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
 ]
 
 
