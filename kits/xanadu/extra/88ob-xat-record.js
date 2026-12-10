@@ -115,15 +115,17 @@ const XATMOD=(function(){
 {id:'rombos-catarina',gen:'rombos',pal:'catarina',tile:[3.2,2.4]},{id:'waves-catarina',gen:'waves',pal:'catalake',tile:[2.7,2.2]},{id:'stars-catarina',gen:'stars',pal:'catarina',tile:[2.8,2.1]},
 {id:'volcano-lake',gen:'volcanolake',pal:'vista',tile:[4.8,3.2]},{id:'flora-vine',gen:'floravine',pal:'botanical',tile:[3.6,3.0]},
 {id:'grain-sun',gen:'grainsun',pal:'harvest',tile:[3.6,3.0]},{id:'herons-lotus',gen:'herons',pal:'reedlake',tile:[4.2,2.8]},
-{id:'stepped-fret',gen:'fretwork',pal:'greca_ochre',tile:[3.0,2.4]},{id:'kaleido-star',gen:'kaleido',pal:'fiesta',tile:[3.2,3.2]}],
+{id:'stepped-fret',gen:'fretwork',pal:'greca_ochre',tile:[3.0,2.4]},{id:'kaleido-star',gen:'kaleido',pal:'fiesta',tile:[3.2,3.2]},
+{id:'pleasure-dome',gen:'pleasuredome',pal:'kubladome',tile:[4.8,3.2],theme:'kubla'},{id:'sacred-alph',gen:'sacredalph',pal:'kublariver',tile:[4.4,3.0],theme:'kubla'},
+{id:'geometric-weave',gen:'weave',pal:'loom',tile:[3.0,2.4],town:'weaver'}],
   frieze:[{id:'tri-frieze',gen:'tri',pal:'frieze',tile:[2,.8]},{id:'tri-sunset',gen:'tri',pal:'sunset',tile:[2,.8]},
    {id:'lotus-xanadu',gen:'lotus',pal:'xanadu',tile:[2,.8]},{id:'greca-sanjuan',gen:'greca',pal:'sanjuan',tile:[2,.8]},{id:'sprites-band',gen:'sprites',pal:'sanjuan',tile:[2.4,.8]},{id:'zocalo-guatape',gen:'zocalo',pal:'guatape',tile:[2.4,.8]},
    {id:'zigzag',lib:'patterns/xanadu/zigzag',tile:[1.8,.9]},{id:'lozenge',lib:'patterns/xanadu/lozenge',tile:[2,.6]}],
   panel:[{id:'bird',lib:'patterns/xanadu/bird',tile:[1.8,.95]},{id:'deer',lib:'patterns/xanadu/deer',tile:[1.8,1.0]}]};
  const MURAL={};for(const k in MURALS)for(const m of MURALS[k]){m.kind=k;m.lib=m.lib||'patterns/xanadu-atitlan/'+m.id;MURAL[m.id]=m;}
- const SIDE_MURALS=[['volcano-lake',4],['flora-vine',4],['grain-sun',4],['herons-lotus',3],['stepped-fret',4],['kaleido-star',4],
-  ['chev-palopo',2],['chev-lake',2],['birds-sanjuan',2],['birds-xanadu',2],['harl-palopo',2],['rombos-catarina',2],['waves-catarina',2],
-  ['stars-catarina',2],['rays-santamarta',1],['rays-green',1],['wheel-xanadu',2]];
+ const SIDE_MURALS=[['volcano-lake',4],['flora-vine',4],['grain-sun',4],['herons-lotus',4],['pleasure-dome',3],['sacred-alph',3],
+  ['stepped-fret',3],['kaleido-star',3],['chev-palopo',2],['chev-lake',2],['birds-sanjuan',2],['birds-xanadu',2],
+  ['harl-palopo',1],['rombos-catarina',2],['waves-catarina',2],['stars-catarina',2],['wheel-xanadu',2]];
  const sideMuralOn=(F,S,fId,s)=>!!(S.sideMuralSet&&s>=F.nd&&(S.sideMuralFace==='both'||S.sideMuralFace===fId)&&(S.sideMuralSpan==='all'||s<=F.nd+(F.storeys-F.nd>=3?1:0)));
 
  /* ---------------------------------------------------------------- the lot table (what a town's plan reads in place of
@@ -219,8 +221,9 @@ const XATMOD=(function(){
   /* the painted wall (the huipil patterns of Palopo and San Juan): on a rendered storey only, so a bare house has none */
   S.mural=S.finish==='bare'?'none':pickW(seed,'mural',X(M.mural));
   /* the mural's set (MURALS: a wall's whole-face tile, a frieze band, a panel), and how high a wall mural runs: the ground
-     storey, or every rendered storey (a part-finished house's bare top is never painted) */
-  S.muralSet=S.mural==='none'?null:MURALS[S.mural][Math.floor(u(seed,'muralSet',0)*MURALS[S.mural].length)%MURALS[S.mural].length].id;
+     storey, or every rendered storey (a part-finished house's bare top is never painted); town-specific motifs stay in their town */
+  const mPool=S.mural==='none'?null:MURALS[S.mural].filter(m=>!m.town||(o&&o.town===m.town));
+  S.muralSet=!mPool?null:mPool[Math.floor(u(seed,'muralSet',0)*mPool.length)%mPool.length].id;
   S.muralSpan=S.mural==='wall'?pickW(seed,'span',M.span):null;
   /* a painted house's frieze under the wall mural (the Palopo walls: a triangle band at the top of the painted storey) */
   S.frieze=S.mural==='wall'&&u(seed,'frieze2',0)<.5?MURALS.frieze[Math.floor(u(seed,'friezeSet',0)*MURALS.frieze.length)%MURALS.frieze.length].id:S.mural==='frieze'?S.muralSet:null;

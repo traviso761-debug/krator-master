@@ -55,6 +55,7 @@ function layTown(key) {
       w: r3(p.w), d: r3(p.d), h: r3(p.h == null ? 8 : p.h), kind: p.kind };
     if (p.wealth) L.wealth = p.wealth;
     if (p.quarter) L.quarter = p.quarter;
+    if (p.mural) L.mural = p.mural;
     if (p.hid) L.hid = p.hid;
     /* a temple: the pack holds xa_temple_<tier>#0..7 with no Order's dress yet (the temple menu by Order is MC9's second half),\n       so the lot takes the entry of its Order's spoke (v = the Order's index) and says so: Godot draws one plan an Order, undressed */
     if (p.order) { L.order = p.order; L.seed = p.o.seed; L.v = XMODCITY.ORDERS.indexOf(p.order); L.order_dress = false; }
@@ -76,9 +77,19 @@ function layTown(key) {
   }
   fs.writeFileSync(path.join(GROUND_DIR, key + '.f32'), Buffer.from(buf.buffer));
   /* the town's ways (the shore road, the side roads up the slope, the lanes along each bench), in Godot's frame (a half-turn:
-     -x, -z), thinned to a point every 6 m: godot/xanadu_lake_town.gd drapes them on the ground (EsTown.build_streets) */
+     -x, -z), preserving bends and sampling every 2.5 m so curved avenues and T-junctions stay smooth (EsTown.build_streets) */
   const ways = (T.ways || []).map(w => { const out = []; let last = null;
-    w.pts.forEach((p, i) => { const q = [-p[0], -p[1]]; if (i === w.pts.length - 1 || !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 6) { out.push([+q[0].toFixed(2), +q[1].toFixed(2)]); last = q; } });
+    w.pts.forEach((p, i) => {
+      const q = [-p[0], -p[1]];
+      let keep = (i === 0 || i === w.pts.length - 1 || !last || Math.hypot(q[0] - last[0], q[1] - last[1]) >= 2.5);
+      if (!keep && i > 0 && i + 1 < w.pts.length) {
+        const pn = [-w.pts[i + 1][0], -w.pts[i + 1][1]];
+        const ax = q[0] - last[0], az = q[1] - last[1], bx = pn[0] - q[0], bz = pn[1] - q[1];
+        const la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+        if (la > 0.1 && lb > 0.1 && (ax * bx + az * bz) / (la * lb) < 0.994) keep = true;
+      }
+      if (keep) { out.push([+q[0].toFixed(2), +q[1].toFixed(2)]); last = q; }
+    });
     return { cls: w.cls, w: w.w, tag: w.tag || '', pts: out }; }).filter(w => w.pts.length >= 2);
   /* the page's frame in the world (89zp xlWorldFrame): world = the pin + Ry(rot)(page - centre), heights the page's + level;
      the lots and ways above are the page's turned a half-turn (-x, -z), so the open world's mount (godot/xsphere/xs_lake_mount.gd)

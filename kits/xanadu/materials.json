@@ -1388,6 +1388,48 @@
    },
    "metal": 0,
    "normalScale": 0.4
+  },
+  "xatM_pleasure_dome": {
+   "lib": "patterns/xanadu-atitlan/pleasure-dome",
+   "class": "flat",
+   "scale": [
+    4.8,
+    3.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_sacred_alph": {
+   "lib": "patterns/xanadu-atitlan/sacred-alph",
+   "class": "flat",
+   "scale": [
+    4.4,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_geometric_weave": {
+   "lib": "patterns/xanadu-atitlan/geometric-weave",
+   "class": "flat",
+   "scale": [
+    3.0,
+    2.4
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
   }
  }
 }

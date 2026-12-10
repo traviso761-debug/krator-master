@@ -1852,6 +1852,36 @@
     "sourceMean": 0.8467
    }
   },
+  "xatM_geometric_weave": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_geometric_weave.albedo.webp",
+    "normalMap": "xatM_geometric_weave.normal.webp",
+    "roughnessMap": "xatM_geometric_weave.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/geometric-weave",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    3.0,
+    2.4
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "36caa7f57bd91b1ffddf77f778326f42b00debe3",
+    "normal": "437c143e182303dda74618e38953ed2464064ca5",
+    "roughness": "0530e68c98a6d6d4391ab107d108a0472ab1324d"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.5115767988945457,
+    "sourceMean": 0.5116
+   }
+  },
   "xatM_grain_sun": {
    "breakup": null,
    "card": false,
@@ -2122,6 +2152,36 @@
     "sourceMean": 0.5797
    }
   },
+  "xatM_pleasure_dome": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_pleasure_dome.albedo.webp",
+    "normalMap": "xatM_pleasure_dome.normal.webp",
+    "roughnessMap": "xatM_pleasure_dome.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/pleasure-dome",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    4.8,
+    3.2
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "cdfe4efc98a0efec865e076a0785bdb7ac0be8c3",
+    "normal": "9c5862e769bfe4236bc093b40b81acb866e75ec1",
+    "roughness": "aba4b381f4028a82b94f7d2574b3eeeb6353f63a"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.587503207547057,
+    "sourceMean": 0.5875
+   }
+  },
   "xatM_rays_green": {
    "breakup": null,
    "card": false,
@@ -2210,6 +2270,36 @@
     "keep": 1.0,
     "mean": 0.7875972747144513,
     "sourceMean": 0.7876
+   }
+  },
+  "xatM_sacred_alph": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_sacred_alph.albedo.webp",
+    "normalMap": "xatM_sacred_alph.normal.webp",
+    "roughnessMap": "xatM_sacred_alph.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/sacred-alph",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    4.4,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "e09038b253ae675305b40374300828ddef40f342",
+    "normal": "04dcbe428141aac5ae9a4413e65e8bad09347cd5",
+    "roughness": "5b0bc479a379f4a513c1acd79959a28b0965b0cb"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.32196289287193147,
+    "sourceMean": 0.322
    }
   },
   "xatM_sprites_band": {

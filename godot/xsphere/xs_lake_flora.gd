@@ -13,6 +13,27 @@ extends "res://erehwon_vale/ev_flora.gd"
 const LOT_PAD := 3.0
 const WAY_PAD := 2.5
 const BIN := 16.0
+const XaFloraUpgrade := preload("res://xanadu/xa_flora.gd")
+
+
+func _load_lib() -> bool:
+	if not super._load_lib():
+		return false
+	# Apply xa_flora's 1K botanical cutout textures, unbroken multi-segment wisteria/willow ribbon stretching,
+	# softened bark normals, and 3D lotus-trumpet blooms so standalone lake-town hosts match xanadu_open 1:1.
+	var upg: Node3D = XaFloraUpgrade.new()
+	upg.protos = protos
+	upg.by_species = by_species
+	upg._prune_foreign_protos()
+	upg._soften_lib()
+	upg._upgrade_trumpets(true)
+	upg._stretch_ribbons(true)
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	if not XaFloraUpgrade._is_lfs_or_missing(repo + "/core/materials/library/card.shelfoak/albedo.png"):
+		upg._upgrade_crowns(true)
+	upg._dress_lib()
+	upg.free()
+	return true
 ## THE TOWN'S GARDENS (the owner, 2026-12-09: "work on the empty spaces in the shots. We may need more trees"): ground within a
 ## bin of a house (its yard, the open ground between a row's podiums and the next street), off its lot and the ways, takes the
 ## kit's yard and orchard trees (XPLANT) at GARDEN_KEEP and its flowers, on the town's terraced slopes up to GARDEN_SL (the wild

@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.433,
+    0.71
+   ],
+   "seam_before": [
+    0.439,
+    3.859
+   ],
+   "source_size": [
+    1024,
+    698
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/sacred-alph",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   4.4,
+   3
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "sacred-alph.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe sacredalph, palette kublariver), procedural",
+  "licence": "generated for this project",
+  "sha1": "aff975e4f7f3d8a9325806e12a24affbb6de186d"
+ }
+}

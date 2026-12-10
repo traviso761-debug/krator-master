@@ -250,7 +250,7 @@ const WILLOW_CELLS := [
 	Rect2(0.066, 0.670, 0.232, 0.285), Rect2(0.414, 0.670, 0.164, 0.293), Rect2(0.699, 0.670, 0.236, 0.293),
 ]
 const RACEME_CELLS := [
-	Rect2(0.018, 0.670, 0.309, 0.301), Rect2(0.352, 0.670, 0.301, 0.303), Rect2(0.676, 0.670, 0.289, 0.303),
+	Rect2(0.018, 0.658, 0.309, 0.322), Rect2(0.352, 0.658, 0.301, 0.324), Rect2(0.676, 0.658, 0.289, 0.324),
 ]
 const HANG_CELLS := [Rect2(0.184, 0.016, 0.631, 0.936)]
 # Individual bough-bush cells of card.shelfoak & card.beech.southern so single quads never render a 3x3 tic-tac-toe dot grid
@@ -1234,10 +1234,24 @@ const CARD_LIB := {
 }
 
 
+static func _is_lfs_or_missing(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return true
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return true
+	var len_b := f.get_length()
+	f.close()
+	return len_b < 256
+
+
 static func _cook_tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 	var key := path + "|" + role
 	if cache.has(key):
 		return cache[key]
+	if _is_lfs_or_missing(path):
+		cache[key] = null
+		return null
 	var t := KratorCook.texture_file(path, role)
 	cache[key] = t
 	return t
@@ -1247,8 +1261,12 @@ static func _cook_grey_tex(path: String, cache: Dictionary) -> Texture2D:
 	var key := path + "|grey_albedo"
 	if cache.has(key):
 		return cache[key]
+	if _is_lfs_or_missing(path):
+		cache[key] = null
+		return null
 	var img := Image.load_from_file(path)
 	if img == null or img.is_empty():
+		cache[key] = null
 		return null
 	img.convert(Image.FORMAT_L8)
 	img.convert(Image.FORMAT_RGB8)
@@ -1427,25 +1445,38 @@ func _dress_lib() -> void:
 					var ntex := _cook_tex(lib_dir + str(spec[1]), "normal", tex_cache)
 					var rtex := _cook_tex(lib_dir + str(spec[2]), "data", tex_cache)
 					if not skip.has("libtex") and atex != null:
-						sm.set_shader_parameter("albedo_tex", atex)
-						var c_mul: Vector3 = spec[3]
-						if c_mul != Vector3.ONE:
-							sm.set_shader_parameter("colour", c_mul)
 						if bkey == "cushion":
-							sm.set_shader_parameter("use_nrc", false)
-							sm.set_shader_parameter("uv_scale", Vector3(5.0, 5.0, 1.0))
-					if ntex != null:
-						sm.set_shader_parameter("normal_tex", ntex)
-						sm.set_shader_parameter("has_normal", true)
-						sm.set_shader_parameter("normal_scale", float(spec[4]))
-					if rtex != null:
-						sm.set_shader_parameter("rough_tex", rtex)
-						sm.set_shader_parameter("has_rough", true)
-						if not is_std:
-							sm.set_shader_parameter("rough_lift", float(spec[5]))
-						elif bkey == "cushion":
-							sm.set_shader_parameter("roughness_k", 0.92)
-					nb += 1
+							sm = ShaderMaterial.new()
+							sm.shader = KratorBiome.BARK
+							sm.set_shader_parameter("srgb_vcol", false)
+							sm.set_shader_parameter("dream_k", dream_val)
+							sm.set_shader_parameter("has_tex", true)
+							sm.set_shader_parameter("albedo_tex", atex)
+							sm.set_shader_parameter("colour", Vector3(2.35, 2.35, 2.35))
+							sm.set_shader_parameter("uv_repeat", Vector2(4.5, 4.5))
+							if ntex != null:
+								sm.set_shader_parameter("normal_tex", ntex)
+								sm.set_shader_parameter("has_normal", true)
+								sm.set_shader_parameter("normal_scale", float(spec[4]))
+							if rtex != null:
+								sm.set_shader_parameter("rough_tex", rtex)
+								sm.set_shader_parameter("has_rough", true)
+								sm.set_shader_parameter("rough_lift", float(spec[5]))
+						else:
+							sm.set_shader_parameter("albedo_tex", atex)
+							var c_mul: Vector3 = spec[3]
+							if c_mul != Vector3.ONE:
+								sm.set_shader_parameter("colour", c_mul)
+							if ntex != null:
+								sm.set_shader_parameter("normal_tex", ntex)
+								sm.set_shader_parameter("has_normal", true)
+								sm.set_shader_parameter("normal_scale", float(spec[4]))
+							if rtex != null:
+								sm.set_shader_parameter("rough_tex", rtex)
+								sm.set_shader_parameter("has_rough", true)
+								if not is_std:
+									sm.set_shader_parameter("rough_lift", float(spec[5]))
+						nb += 1
 				if sp_idx == 2 and sm.shader == KratorBiome.BARK and int(sm.get_shader_parameter("mode")) == 1 and not skip.has("trumpet"):
 					sm.set_shader_parameter("leaf_cup_k", 1.0)
 				# 3. Botanical flower & leaf library packs (restoring the packs openworld/xanadu-oidong-highrift's xapack overwrite dropped)

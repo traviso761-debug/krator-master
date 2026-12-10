@@ -16,6 +16,8 @@ var load_textures := true
 var kits_reg: KratorKits = null
 var loaded_kits := {}
 var missing_kits := {}
+var kit_fams := {}       # kit_id -> { fam_name -> [F_dict, tex_dir] }
+var mural_mat_cache := {}
 var protos := {}   # "<kitId>:<pieceKey>#<v>" -> { "surfaces": [{mesh, material, tris, quantiles}], "meta": Dictionary }
 ## optional: "<kitId>:<pieceKey>#<v>" -> true. When set, ensure_kit prepares only these prototypes (the crease bake and the
 ## colour conversion are the costly part of a kit's load); empty, every prototype as before.
@@ -65,6 +67,8 @@ func ensure_kit(kit_id: String) -> bool:
 	if load_textures:
 		var tex_dirs := _resolve_tex_dirs(kit_id, tex_rel)
 		kmat_report = _upgrade_kit_scene_materials(scene, state, tex_dirs, repo_root, kit_id)
+		kit_fams[kit_id] = kmat_report.get("_fams", {})
+		kmat_report.erase("_fams")
 
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
 	var indexed := 0
@@ -594,11 +598,36 @@ static func _upgrade_kit_scene_materials(scene: Node, state: GLTFState, tex_dirs
 						bm_s.vertex_color_is_srgb = false
 		for c in n.get_children():
 			stack.append(c)
+	out["_fams"] = fams
 	return out
 
 
 static func _bake_crease_uv2(arrays: Array) -> bool:
 	return KratorKmat.bake_crease_uv2(arrays)
+
+
+func _mural_override_mat(kit_id: String, mural_fam: String, base_mat: Material) -> Material:
+	var fdict: Dictionary = kit_fams.get(kit_id, {})
+	if not fdict.has(mural_fam):
+		return null
+	var ds := (base_mat is ShaderMaterial) and ((base_mat as ShaderMaterial).shader == KratorKmat.LIB_TWOSIDED)
+	var ckey := "%s|%s|%d" % [kit_id, mural_fam, 1 if ds else 0]
+	if mural_mat_cache.has(ckey):
+		return mural_mat_cache[ckey]
+	var pair: Array = fdict[mural_fam]
+	var F_entry: Dictionary = pair[0]
+	var F_dir := str(pair[1])
+	var cm := KratorKmat._material(F_entry, base_mat, F_dir, {}, ds, false)
+	var sc_a: Array = F_entry.get("scale", [3.0, 3.0])
+	var tx_m := maxf(0.05, float(sc_a[0])) if sc_a.size() >= 1 else 3.0
+	var ty_m := maxf(0.05, float(sc_a[1])) if sc_a.size() >= 2 else tx_m
+	cm.set_shader_parameter("uv_scale", Vector3(1.0 / tx_m, 1.0 / ty_m, 1.0))
+	cm.set_shader_parameter("mesh_tangents", true)
+	var bev_cls := KratorWeather.class_of(F_entry.get("lib"), mural_fam)
+	cm.set_shader_parameter("crease_uv2", true)
+	cm.set_shader_parameter("edge_bevel", _bevel_for_class(bev_cls))
+	mural_mat_cache[ckey] = cm
+	return cm
 
 
 static func _lot_transform(L: Dictionary, scale_vec := Vector3.ONE) -> Transform3D:
@@ -702,30 +731,58 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 	batch_keys.sort()
 	for pid0 in batch_keys:
 		var pid := str(pid0)
+		var kit_id_b := pid.get_slice(":", 0)
 		var P2: Dictionary = protos[pid]
 		var lots_list: Array = batches[pid]
 		var surfs: Array = P2["surfaces"]
 		for si in surfs.size():
 			var surf: Dictionary = surfs[si]
-			var single := ArrayMesh.new()
-			single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
-			if surf["material"] != null:
-				single.surface_set_material(0, surf["material"])
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = single
-			mm.instance_count = lots_list.size()
-			for li in lots_list.size():
-				mm.set_instance_transform(li, _lot_transform(lots_list[li]))
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = (pid + "_s" + str(si)).validate_node_name()
-			mmi.multimesh = mm
-			if not bool(surf.get("non_structural", false)):
-				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-			mmi.set_meta("krator_proto", pid)
-			mmi.set_meta("krator_count", lots_list.size())
-			inst_parent.add_child(mmi)
-			mm_nodes += 1
+			var raw_sfam := str(surf.get("fam", "")) if surf.get("fam", null) != null else ""
+			var sfam_tail := raw_sfam.get_slice(".", 1) if raw_sfam.contains(".") else raw_sfam
+			var is_wall_mural := sfam_tail.begins_with("xatM_") and not (sfam_tail in [
+				"xatM_tri_frieze", "xatM_tri_sunset", "xatM_lotus_xanadu", "xatM_greca_sanjuan",
+				"xatM_sprites_band", "xatM_zocalo_guatape", "xatM_zigzag", "xatM_lozenge",
+				"xatM_bird", "xatM_deer"
+			])
+			var sub_groups := {}
+			if is_wall_mural:
+				for L_m in lots_list:
+					var mk := str((L_m as Dictionary).get("mural", ""))
+					if not sub_groups.has(mk):
+						sub_groups[mk] = []
+					(sub_groups[mk] as Array).append(L_m)
+			else:
+				sub_groups[""] = lots_list
+			var sub_keys: Array = sub_groups.keys()
+			sub_keys.sort()
+			for mk_v in sub_keys:
+				var mk_s := str(mk_v)
+				var sub_lots: Array = sub_groups[mk_s]
+				var use_mat: Material = surf["material"]
+				if mk_s != "":
+					var ov := _mural_override_mat(kit_id_b, mk_s, use_mat)
+					if ov != null:
+						use_mat = ov
+				var single := ArrayMesh.new()
+				single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
+				if use_mat != null:
+					single.surface_set_material(0, use_mat)
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = single
+				mm.instance_count = sub_lots.size()
+				for li in sub_lots.size():
+					mm.set_instance_transform(li, _lot_transform(sub_lots[li]))
+				var mmi := MultiMeshInstance3D.new()
+				var sfx := ("_" + mk_s) if mk_s != "" else ""
+				mmi.name = (pid + "_s" + str(si) + sfx).validate_node_name()
+				mmi.multimesh = mm
+				if not bool(surf.get("non_structural", false)):
+					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+				mmi.set_meta("krator_proto", pid)
+				mmi.set_meta("krator_count", sub_lots.size())
+				inst_parent.add_child(mmi)
+				mm_nodes += 1
 
 	var light_rig := {}
 	var lit_buildings := 0

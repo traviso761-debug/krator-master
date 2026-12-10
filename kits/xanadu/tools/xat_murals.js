@@ -40,7 +40,10 @@ const PAL = {
   harvest: { ground: 0x263f88, a: 0x389c52, b: 0xf2c230, c: 0xe87428, d: 0xf5f0e2, e: 0xb83828 },   /* maize & sun harvest: indigo night/wash, stalk green, maize gold, marigold orange, cream, terracotta */
   reedlake:{ ground: 0x1b4d7e, a: 0x289eb0, b: 0xf6f4ec, c: 0xe86a92, d: 0x389852, e: 0xf2c234 },   /* herons & lotus: deep lake blue, teal ripple, white heron, lotus pink, reed green, stamen gold */
   greca_ochre:{ ground: 0xf4eee0, a: 0x1d3f8c, b: 0xd99426, c: 0x209eb0, d: 0xc4422a, e: 0x28221e },/* stepped-fret geometric: cream wash, indigo, saffron ochre, turquoise, terracotta, charcoal */
-  fiesta:  { ground: 0x1e3378, a: 0xe64882, b: 0xf2c02e, c: 0x24b4b8, d: 0xf6f3ea, e: 0x38a852 }    /* kaleido huipil star: deep cobalt, magenta-rose, gold, turquoise, white, emerald */
+  fiesta:  { ground: 0x1e3378, a: 0xe64882, b: 0xf2c02e, c: 0x24b4b8, d: 0xf6f3ea, e: 0x38a852 },   /* kaleido huipil star: deep cobalt, magenta-rose, gold, turquoise, white, emerald */
+  loom:    { ground: 0x1b2d68, a: 0xf0b228, b: 0xc8382c, c: 0x22a8b0, d: 0xf5efe0, e: 0x121936 },   /* Weaver geometric weave: indigo ground, saffron warp, crimson weft, turquoise brocade, cream yarn, shadow */
+  kubladome:{ ground: 0xf5ebd4, a: 0xe6a828, b: 0x1c468c, c: 0x28b2c4, d: 0xeef9fc, e: 0x9e322a, f: 0x2c7c50 },/* Kubla Khan pleasure-dome & caves of ice: sunlit sky, gold dome, cavern lapis, glacier cyan, frost white, maroon, garden green */
+  kublariver:{ ground: 0x1a3168, a: 0x24a8bc, b: 0xf4efe0, c: 0x2e8c52, d: 0xf0b62c, e: 0xc44832, f: 0x0e1836 }/* Kubla Khan sacred Alph & incense trees: twilight blue, Alph teal, white foam, emerald leaf, gold blossom, gorge red, sunless sea */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -641,6 +644,200 @@ const PAINT = {
     if (dMan < .76) {
       const ring = Math.floor(dOct / s) % 3;
       return ring === 0 ? 'e' : ring === 1 ? 'a' : 'c';
+    }
+    return 'ground';
+  },
+  /* Town motif (Weaver / Thrais-Wibh) — Interlocking over-and-under geometric warp-and-weft diamond-twill weave */
+  weave(T, P, x, y) {
+    const W = T.W, H = T.H, nx = 3, ny = 3;
+    const u = nx * x / W + ny * y / H, v = nx * x / W - ny * y / H;
+    const iu = Math.floor(u), iv = Math.floor(v);
+    const fu = u - iu - .5, fv = v - iv - .5;
+    const au = Math.abs(fu), av = Math.abs(fv);
+    const rw = .22, sh = .26;
+    const inU = au < rw, shU = au < sh;
+    const inV = av < rw, shV = av < sh;
+    const uCol = ((iu % 2) + 2) % 2 === 0 ? 'a' : 'c';
+    const vCol = ((iv % 2) + 2) % 2 === 0 ? 'b' : 'd';
+    const thread = (f, col) => {
+      const af = Math.abs(f);
+      if (af < .032) return col === 'd' ? 'b' : 'd';
+      if (af > .155 && af < .185) return 'd';
+      return col;
+    };
+    const uOver = (((iu + iv) % 2) + 2) % 2 === 0;
+    if (inU && inV) return uOver ? thread(fu, uCol) : thread(fv, vCol);
+    if (uOver) {
+      if (inU) return thread(fu, uCol);
+      if (shU && inV) return 'e';
+      if (inV) return thread(fv, vCol);
+    } else {
+      if (inV) return thread(fv, vCol);
+      if (shV && inU) return 'e';
+      if (inU) return thread(fu, uCol);
+    }
+    if (shU || shV) return 'e';
+    /* stepped brocade shuttle eye in the diamond window between woven ribbons */
+    const dm = Math.max(au, av), ds = au + av;
+    if (dm < .09) return uOver ? 'd' : 'a';
+    if (ds < .20) return uOver ? 'b' : 'c';
+    if (dm < .17 && (Math.abs(fu) < .045 || Math.abs(fv) < .045)) return 'd';
+    return 'ground';
+  },
+  /* Kubla Khan 1 — "A sunny pleasure-dome with caves of ice!" */
+  pleasuredome(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H, cx = W * .5, dx = T.dx(x, cx);
+    /* base subterranean Alph ripples */
+    if (yn < .08) {
+      const wv = .04 + .014 * Math.sin(x * Math.PI * 6 / W);
+      if (Math.abs(yn - wv) < .012) return 'd';
+      return yn < wv ? 'b' : 'c';
+    }
+    /* lower register (0.08..0.42): three vaulted Caves of Ice with hanging frost stalactites and rising crystal spires */
+    if (yn < .42) {
+      const bw = W / 3, bi = Math.floor(x / bw), bu = x - (bi + .5) * bw, abu = Math.abs(bu);
+      const archY = .12 + .25 * Math.sqrt(Math.max(0, 1 - Math.pow(abu / (bw * .44), 2)));
+      if (yn > archY + .032) return yn > .395 ? 'e' : 'b';
+      if (yn > archY) return 'c';
+      /* hanging ice stalactites from the cave vault */
+      const ns = 5, sw = (bw * .80) / ns, si = Math.round(bu / sw);
+      if (Math.abs(si) <= 2) {
+        const su = Math.abs(bu - si * sw), sLen = (.15 - .025 * Math.abs(si)) * H;
+        const topY = archY * H;
+        if (y <= topY && y >= topY - sLen) {
+          const frac = (topY - y) / sLen;
+          if (su < .075 * (1 - frac)) return su < .038 * (1 - frac) ? 'd' : 'c';
+        }
+      }
+      /* rising crystal ice-spires from the cavern floor */
+      for (const sp of [-.24, 0, .24]) {
+        const pu = Math.abs(bu - sp * bw), pH = (sp === 0 ? .13 : .09) * H, base = .08 * H;
+        if (y >= base && y <= base + pH) {
+          const frac = (y - base) / pH;
+          if (pu < .085 * (1 - frac)) return pu < .042 * (1 - frac) ? 'd' : 'c';
+        }
+      }
+      return 'b';
+    }
+    /* imperial terrace plinth & golden balustrade between dome and ice caves */
+    if (yn < .47) {
+      if (yn < .432 || yn > .458) return 'e';
+      return Math.floor(x / (W / 24)) % 2 === 0 ? 'a' : 'e';
+    }
+    /* upper register (0.47..1.0): sunny pleasure-dome, flanking chhatri pavilions, garden trees, and sun rays */
+    const adx = Math.abs(dx);
+    /* finials & main scalloped onion/lotus pleasure-dome */
+    if (yn >= .88 && yn < .95 && adx < .035 * (1 - (yn - .88) / .07) + .012) return 'a';
+    if (Math.hypot(dx, y - .88 * H) < .055) return 'e';
+    if (yn >= .64 && yn <= .88) {
+      const t = (yn - .64) / .24;
+      const domeW = (.23 * Math.sin(Math.PI * Math.pow(t, .72)) + .16 * (1 - t)) * W * .5;
+      if (adx < domeW) {
+        if (adx > domeW - .035) return 'e';
+        const rib = Math.abs((dx / Math.max(.08, domeW)) * 4 - Math.round((dx / Math.max(.08, domeW)) * 4));
+        if (rib < .11) return 'e';
+        return 'a';
+      }
+    }
+    /* colonnaded pavilion drum under the main dome */
+    if (yn >= .47 && yn < .65 && adx < W * .19) {
+      if (yn > .625) return 'a';
+      const colU = ((dx + W * .19) / (W * .38)) * 5, cf = colU - Math.floor(colU);
+      if (cf < .24 || cf > .76) return 'e';
+      const archTop = .585 - .04 * Math.pow((cf - .5) * 2.5, 2);
+      return yn < archTop ? 'b' : 'e';
+    }
+    /* two flanking chhatri cupolas & lush Xanadu garden crowns */
+    for (const sx of [-1, 1]) {
+      const px = cx + sx * W * .31, pdx = Math.abs(T.dx(x, px));
+      if (yn >= .61 && yn <= .72) {
+        const ct = (yn - .61) / .11, cw = .075 * W * Math.cos(ct * Math.PI * .5);
+        if (pdx < cw) return ct > .82 ? 'e' : 'a';
+      }
+      if (yn >= .47 && yn < .61 && pdx < W * .062) {
+        if (yn > .59) return 'e';
+        return (pdx > W * .042 || pdx < W * .014) ? 'e' : 'ground';
+      }
+      /* emerald garden foliage mounds */
+      const gx = cx + sx * W * .44, gdx = T.dx(x, gx);
+      if (yn >= .47 && Math.hypot(gdx / (.09 * W), (yn - .49) / .16) < 1) {
+        return Math.hypot(gdx / (.04 * W), (yn - .55) / .06) < 1 ? 'a' : 'f';
+      }
+    }
+    /* radiant sun halo & rays behind the dome */
+    const sr = Math.hypot(dx, y - .77 * H), sa = Math.atan2(y - .77 * H, dx);
+    if (sr < .44 * H && sr > .24 * H && yn > .52) {
+      const ray = Math.floor(((sa / (2 * Math.PI)) + 1) * 24) % 2;
+      if (ray === 0 && sr < .38 * H) return 'd';
+    }
+    return 'ground';
+  },
+  /* Kubla Khan 2 — "Where Alph, the sacred river, ran / Through caverns measureless to man / Down to a sunless sea" */
+  sacredalph(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    /* periodic sinuous sacred river Alph winding top-to-bottom */
+    const rCx = W * .5 + W * .13 * Math.sin(2 * Math.PI * yn);
+    const rDx = T.dx(x, rCx), arDx = Math.abs(rDx);
+    const rHalf = W * (.095 + .025 * Math.cos(2 * Math.PI * yn));
+    /* lower register (0..0.35): vaulted stone cavern mouth swallowing Alph into the dark sunless sea */
+    if (yn < .35) {
+      const mDx = Math.abs(T.dx(x, W * .5 + W * .04));
+      const archInner = W * .29 * Math.sqrt(Math.max(0, 1 - Math.pow(yn / .31, 2)));
+      const archOuter = W * .35 * Math.sqrt(Math.max(0, 1 - Math.pow(yn / .345, 2)));
+      if (mDx >= archOuter) {
+        if (yn > .332) return 'd';
+        const strata = Math.floor(yn * 16 + Math.abs(T.dx(x, W * .5)) * 1.2) % 3;
+        return strata === 0 ? 'e' : 'f';
+      }
+      if (mDx >= archInner) return 'e';
+      /* inside the dark cavern vault: sunless sea ripples & plunging sacred river */
+      for (const ry of [.055, .115, .175]) {
+        const wv = ry + .012 * Math.sin(x * Math.PI * 6 / W + ry * 30);
+        if (Math.abs(yn - wv) < .008) return arDx < rHalf * 1.15 ? 'b' : 'a';
+      }
+      if (arDx < rHalf * .88) {
+        if (arDx > rHalf * .88 - .032) return 'b';
+        return 'a';
+      }
+      return 'f';
+    }
+    /* garden terrace ridge above the caverns (0.35..0.39) */
+    if (yn < .385 && arDx >= rHalf) return yn < .365 ? 'e' : 'c';
+    /* the sacred river & surging white fountain crests */
+    if (arDx < rHalf) {
+      if (arDx > rHalf - .035) return 'b';
+      const ripple = Math.sin(2 * Math.PI * (3 * yn - rDx * 2.0));
+      if (ripple > .74 && arDx < rHalf - .065) return 'b';
+      return 'a';
+    }
+    /* surging fountain plumes near upper bend (yn ~ 0.80..0.92) */
+    for (const s of [-1, 1]) {
+      const fx = rCx + s * (rHalf + .15), fy = .84 * H;
+      const fu = T.dx(x, fx), fv = T.dy(y, fy);
+      const arch = fv + 1.9 * Math.pow(fu - s * .07, 2);
+      if (Math.abs(arch) < .038 && Math.abs(fu) < .19) return 'b';
+    }
+    /* blossoming incense-bearing trees rooted on the emerald banks (canopy drawn in front of trunk) */
+    for (const tr of [[W * .19, .66 * H], [W * .81, .69 * H]]) {
+      const tx = tr[0], ty = tr[1], tu = T.dx(x, tx), tv = y - ty;
+      let inCanopy = false;
+      for (const lb of [[0, .06, .34, .22], [-.20, -.04, .24, .17], [.20, -.03, .24, .17]]) {
+        const lu = tu - lb[0], lv = tv - lb[1] * H;
+        if ((lu * lu) / (lb[2] * lb[2]) + (lv * lv) / (lb[3] * lb[3]) < 1) inCanopy = true;
+      }
+      if (inCanopy) {
+        for (const bl of [[0, .11], [-.18, .01], [.17, .02], [-.09, -.07], [.10, -.06]]) {
+          const bu = tu - bl[0], bv = tv - bl[1] * H, br = Math.hypot(bu, bv), ba = Math.atan2(bv, bu);
+          if (br < .030) return 'e';
+          if (br < .080 * (.68 + .32 * Math.cos(5 * ba))) return 'd';
+        }
+        return 'c';
+      }
+      if (y >= .385 * H && tv <= 0 && Math.abs(tu - .035 * Math.sin(tv * 5)) < .048) return 'e';
+    }
+    /* starry diamond glints in the twilight sky */
+    for (const st of [[.12, .91], [.88, .92], [.31, .90], [.72, .46]]) {
+      if (Math.abs(T.dx(x, st[0] * W)) + Math.abs(T.dy(y, st[1] * H)) < .05) return 'd';
     }
     return 'ground';
   }

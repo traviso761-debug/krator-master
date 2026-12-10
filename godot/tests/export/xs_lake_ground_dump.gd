@@ -43,7 +43,9 @@ func _initialize() -> void:
 	for r_v: Variant in (table["towns"] as Array):
 		var r: Dictionary = r_v
 		var key := str(r.get("tune_key", ""))
-		if key == "" or str(r.get("kind", "")) != "lake-town" or (only != "" and key != only):
+		if key == "" and str(r.get("id", "")) == "spher0north1":
+			key = "pher"
+		if key == "" or (str(r.get("kind", "")) != "lake-town" and key != "pher") or (only != "" and key != only):
 			continue
 		var pin := Vector2(float(r["x"]), float(r["z"]))
 		if drawn:

@@ -815,11 +815,19 @@ function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P
    const qw=Q.w*c+Q.d*sn,qd=Q.d*c+Q.w*sn;if(du-(P.w+qw)/2>2.2)return false;
    const dv=Math.abs((Q.x-P.x)*f[0]+(Q.z-P.z)*f[1]);if((P.d+qd)/2-dv<3.0)return false;
    return Q.o.y>=P.o.y-2.5;});};
+ /* shared lake mural pool (naturalistic lake life + Kubla Khan themes + lake geometric) paired with each town's spec.murals */
+ const sp=XL.SPECS[key],tMur=(sp&&sp.murals)||[];
+ const mWeights=[];for(const tm of tMur)mWeights.push([tm,9]);
+ mWeights.push(['pleasure-dome',3],['sacred-alph',3],['volcano-lake',3],['flora-vine',3],['grain-sun',3],['herons-lotus',3],['stepped-fret',2],['kaleido-star',2]);
+ const mTot=mWeights.reduce((a,e)=>a+e[1],0);
  for(const P of L){const nbW=hasSideNb(P,-1),nbE=hasSideNb(P,1);
   P.frame=nbW&&nbE?'row':nbW?'end':nbE?'endw':'free';const tag=P.frame+(P.form==='flat'?'':'+'+P.form);
   const ent=M&&M.options&&(M.options[P.key]||[]).find(e=>XMODCITY.menuTag(e)===tag||(e.frame===P.frame&&(e.drop||'flat')===P.form));
   const n=on(ent&&ent.n!=null?ent.n:(M?M.option_n:4)),s=XMODCITY.lotSeed(0,P.id);
   P.v=Math.floor(KMODHOUSE.u(s,'xl.atl',0)*n)%n;P.gkey=P.key+'~'+tag;P.approx=!ent;P.o=Object.assign({},P.o,{frame:P.frame,drop:P.form});
+  if(P.frame!=='row'){let r=KMODHOUSE.u(s,'xl.mural:'+key,0)*mTot,pick=mWeights[0][0];
+   for(const e of mWeights){r-=e[1];if(r<=0){pick=e[0];break;}}
+   P.mural='xatM_'+pick.replace(/-/g,'_');}
   P.hid='lk.'+key+'/'+String(P.id).slice(key.length+1);}}
 /* slope-sinking non-Atitlan houses (layout.slopeHouses; Weaver, 2026-12-09): every regular Xanadu/Andean/Turkish or XMOD house
    turned so its front (+z) faces downhill, seated into the uphill bank, and stepped down its lot with its own undercroft slope form

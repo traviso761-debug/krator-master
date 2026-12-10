@@ -195,6 +195,7 @@ XL.SPECS={
   works:[{key:'xa_dye_works',n:2,at:'shore'},{key:'xa_warehouse',n:2,at:'shore'},{key:'xa_loom_house',n:10,at:'slope'},
    {key:'xa_wayside_shrine',n:3,at:'bench'}],
   craft:{dugouts:0,launches:2,barges:2},stalls:12,
+  murals:['geometric-weave'],
   wealth:[.50,.38,.12],andean:.25,ruins:null,
   /* packed onto the drawn world's steep shore (2026-12-08, the owner: "try the steepest case first"): within 450 m of its drawn point,
      the land's own slope (half again as steep as one in two past 100 m), contour rows every 40 m, the houses on their plinths */
