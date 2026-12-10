@@ -149,9 +149,9 @@ const VCMOD = (function () {
  };
  /* the engine draws a kind from these first; frameOf redraws by occupant */
  const WEALTH = {
-  poor:   { lot: [24, 18], front: 2.0, frame: [['clearing', 3], ['stilt', 3], ['lines', 1]] },
-  middle: { lot: [30, 26], front: 2.4, frame: [['stilt', 2], ['bahay', 5], ['blockhouse', 2]] },
-  rich:   { lot: [46, 38], front: 3.0, frame: [['bahay', 3], ['planter', 5], ['blockhouse', 1]] }
+  poor:   { lot: [27, 19], front: 2.0, frame: [['clearing', 3], ['stilt', 3], ['lines', 1]] },
+  middle: { lot: [35, 24], front: 2.4, frame: [['stilt', 2], ['bahay', 5], ['blockhouse', 2]] },
+  rich:   { lot: [40, 32], front: 3.0, frame: [['bahay', 3], ['planter', 5], ['blockhouse', 1]] }
  };
  const CAP = { poor: 4000, middle: 9000, rich: 18000 }, CAP_LINES = 6000;
  const PITCH = { wet: [45, 55], isle: [45, 55], savanna: [35, 45], cloud: [40, 50] };
@@ -468,16 +468,74 @@ const VCMOD = (function () {
   return slots;
  }
 
- function needOf(H) {
-  const F = H.frame, ver = PARTS[H.slots['ver.0']];
-  const side = { E: 0, W: 0, N: 0 };
-  for (const a of F.ann) {
-   const p = PARTS[H.slots[a.id]];
-   if (!p) continue;
-   if (a.side === 'N') side.N = Math.max(side.N, p.d + .6); else side[a.side] = Math.max(side[a.side], p.w + .6);
+ /* the plan the drawer and the lot share (plain numbers): the house centred on its cells, the veranda and roof overhangs,
+    the annexes round it (E, W, then a row on the N), the yard's lines; every extent in metres, origin at the cells' centre */
+ const EAVE = .6, HORN_END = 1.9;   /* the horn tip: the eave of 1.2 and the curl of .6 past it */
+ function roofRise(c, roof) { const p = PARTS[roof]; return p && !p.fallen && c.pitch != null ? r2((c.span / 2 + EAVE) * Math.tan(c.pitch * Math.PI / 180)) : .6; }
+ /* how far the way up runs out past the veranda's edge (the drawer lays it the same): a ladder leans out a third of its
+    height, an outside stair takes a 0.26 m tread for every 0.2 m of rise */
+ function accessRun(H) {
+  const acc = H.slots['access.0'], c = H.frame.cells.find(c => c.post > .6 || c.lower > 0);
+  if (!c) return 0;
+  const hgt = c.lower || c.post;
+  if (acc === 'st_ladder') return r2(Math.max(.5, hgt * .35) + .1);
+  if (acc === 'st_outside') return r2(Math.max(3, Math.ceil(hgt / .2)) * .26 + .1);
+  return 0;
+ }
+ /* an annex's highest point, as drawn: the cookhouse's chimney, the boiling house's stack, the watch tower's roof */
+ const ANN_TOP = { an_kitchen: 4.2, an_boilingHouse: 6.0, an_granary: 4.3, an_watchtower: 8.2, an_servants: 4.4, an_resinShed: 4.3,
+  an_boatShed: 4.3, an_dryingFloor: 2.0, an_cistern: 1.6, an_privy: 2.4 };
+ function plan(H) {
+  const F = H.frame, cells = F.cells, ver = PARTS[H.slots['ver.0']];
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const c of cells) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x + c.w); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z + c.d); }
+  const ox = -(x0 + x1) / 2, oz = -(z0 + z1) / 2, hw = (x1 - x0) / 2, hd = (z1 - z0) / 2;
+  const vd = ver ? ver.depth + .35 : 0, wrap = !!(ver && ver.wrap);
+  /* the house's own box: walls, veranda, eaves and horns */
+  let bx0 = -hw - (wrap ? vd : 0), bx1 = hw + (wrap ? vd : 0), bz0 = -hd - (wrap ? vd : 0), bz1 = hd + vd + accessRun(H);
+  /* the dress that stands in the yard (a post, a rack, jars) is drawn in a row 0.5 m before the house's front */
+  if (Object.keys(H.slots).some(k => /^dress\./.test(k) && /^dr_(ancestorPost|resinRack|jars)$/.test(H.slots[k]))) bz1 += 1.0;
+  let top = 0;
+  for (const c of cells) {
+   const roof = H.slots[c.id + '.roof'], p = PARTS[roof] || {};
+   const end = p.horn ? HORN_END : EAVE, cx0 = c.x + ox, cz0 = c.z + oz;
+   const ex = c.dir === 'x' ? end : EAVE, ez = c.dir === 'x' ? EAVE : end;
+   bx0 = Math.min(bx0, cx0 - ex); bx1 = Math.max(bx1, cx0 + c.w + ex); bz0 = Math.min(bz0, cz0 - ez); bz1 = Math.max(bz1, cz0 + c.d + ez);
+   const base = c.lower || c.post, jetty = c.use === 'tower' ? 2.0 : 0;
+   /* above the rise: a finial (.7), or a horn's sweep, its tip and its diamond (2.0) */
+   const rid = H.slots[c.id + '.ridge'] ? .7 : 0, hornUp = p.horn ? 2.0 : 0, fallen = p.fallen ? c.span * .45 : 0;
+   top = Math.max(top, base + c.h * c.storeys + jetty + (p.fallen ? fallen : roofRise(c, roof) + Math.max(rid, hornUp)));
   }
-  const vw = ver && ver.wrap ? 2 * ver.depth : 0, vd = ver ? (ver.wrap ? 2 * ver.depth : ver.depth) : 0;
-  return { front: WEALTH[H.wealth].front, w: r2(F.W + vw + side.E + side.W), d: r2(F.D + vd + side.N) };
+  /* annexes */
+  const ann = [];
+  let nx = bx0;
+  for (const a of F.ann) {
+   const id = H.slots[a.id], p = PARTS[id];
+   if (!p) continue;
+   const g = .8;
+   if (a.side === 'E') ann.push({ id: a.id, part: id, x: r3(bx1 + g + p.w / 2), z: 0, w: p.w, d: p.d });
+   else if (a.side === 'W') ann.push({ id: a.id, part: id, x: r3(bx0 - g - p.w / 2), z: 0, w: p.w, d: p.d });
+   else { ann.push({ id: a.id, part: id, x: r3(nx + p.w / 2), z: r3(bz0 - g - p.d / 2), w: p.w, d: p.d }); nx += p.w + g; }
+  }
+  for (const a of ann) top = Math.max(top, ANN_TOP[a.part] || 3.6);
+  let ax0 = bx0, ax1 = bx1, az0 = bz0, az1 = bz1;
+  for (const a of ann) { ax0 = Math.min(ax0, a.x - a.w / 2); ax1 = Math.max(ax1, a.x + a.w / 2); az0 = Math.min(az0, a.z - a.d / 2); az1 = Math.max(az1, a.z + a.d / 2); }
+  /* the yard's lines, 1.2 m outside everything */
+  const Y = .9, y = { x0: r3(ax0 - Y), x1: r3(ax1 + Y), z0: r3(az0 - Y), z1: r3(az1 + Y) };
+  const yard = [];
+  for (const k of Object.keys(H.slots).filter(k => /^yard\./.test(k)).sort()) {
+   const id = H.slots[k], side = k.split('.')[1];
+   if (id === 'y_killZone') continue;
+   yard.push({ id: k, part: id, side });
+  }
+  const fenced = yard.length > 0;
+  const X0 = fenced ? y.x0 : ax0, X1 = fenced ? y.x1 : ax1, Z0 = fenced ? y.z0 : az0, Z1 = fenced ? y.z1 : az1;
+  return { ox: r3(ox), oz: r3(oz), house: { x0: r3(bx0), x1: r3(bx1), z0: r3(bz0), z1: r3(bz1) }, ann, yard, yardBox: y,
+   box: { x0: r3(X0), x1: r3(X1), z0: r3(Z0), z1: r3(Z1) }, h: r2(top) };
+ }
+ function needOf(H) {
+  const P = plan(H);
+  return { front: WEALTH[H.wealth].front, w: r2(P.box.x1 - P.box.x0), d: r2(P.box.z1 - P.box.z0), h: P.h };
  }
  function extraTris(H) {
   let t = 0;
@@ -718,6 +776,10 @@ const VCMOD = (function () {
  E.WALL_T = {};
  for (const k in PARTS) if (PARTS[k].t != null) E.WALL_T[k] = PARTS[k].t;
  E.edgesOf = edges;
+ E.plan = plan;
+ E.roofRise = roofRise;
+ E.accessRun = accessRun;
+ E.EAVE = EAVE;
  /* a house's stable key: its wealth, seed and every option that made it (door ids, REG notes, the interior's key) */
  E.keyOf = H => 'vc_' + H.wealth + '@' + H.seed + ':' + [H.style.occupant, H.style.zone, H.style.ground, H.style.blend, H.style.state,
   H.style.crop, H.style.labour || '-', H.style.harbour ? 1 : 0, H.frame.kind === 'lines' ? H.frame.cells.length : 0].join(',');

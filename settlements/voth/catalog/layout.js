@@ -31,13 +31,13 @@
   const srcOf = (A) => A.source || 'voth-registry-v1';
   /* sheet order: the new work first, the first-generation registry, then
      the structures captured from the city */
-  const ORDER = ['voth-modular', 'voth-scrap-modular', 'voth-scrap', 'voth-housing', 'voth-manors', 'voth-shops',
+  const ORDER = ['voth-modular', 'voth-scrap-modular', 'voth-colony-modular', 'voth-scrap', 'voth-housing', 'voth-manors', 'voth-shops',
     'voth-taverns', 'voth-warehouses', 'voth-civic', 'voth-military', 'voth-registry-v1', 'voth-city-captured'];
   /* scrap & modular Voth's detail maps (PLAN-SCRAP.md; materials.json -> tex/ -> tex/kf-tex.js): entries are built unmerged
      (they are small) and given the library's grain by core/catalog's KF_API.detailize; every other entry is built as
      before. Without KF_TEX or the detail module the entries build merged and plain, as they did */
-  const TEXSRC = { 'voth-scrap': true, 'voth-modular': true, 'voth-scrap-modular': true };
-  const MODSRC = { 'voth-modular': true, 'voth-scrap-modular': true };
+  const TEXSRC = { 'voth-scrap': true, 'voth-modular': true, 'voth-scrap-modular': true, 'voth-colony-modular': true };
+  const MODSRC = { 'voth-modular': true, 'voth-scrap-modular': true, 'voth-colony-modular': true };
   function buildEntry(key, x, z, ry, opt) {
     const A = ASSET_BY_KEY[key];
     const tex = !!(A && TEXSRC[srcOf(A)] && typeof KF_TEX !== 'undefined' && typeof KF_API !== 'undefined' && KF_API.detailize);

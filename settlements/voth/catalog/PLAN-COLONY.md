@@ -232,6 +232,16 @@ A house that is not a plantation is `working` or `abandoned`; the other states b
 (lines widen to fit), middle 30 x 26, rich 46 x 38 m. Measured over 10,000 seeds a wealth: guarded plantations wet 0.31,
 isle 0.25, savanna 0.49, cloud 0.51; record triangles at most 3,780 / 5,320 / 11,450 (lines 5,500).
 
+**As built in VC1.** The drawer is `registry/voth-colony-modular.js` (no separate roof file: the horned saddle is its
+`saddle()`, strips along the ridge with the sag and the horns' sweep, the horn carried on past the gable in two rods and
+crowned with a diamond on the middle and rich). Three opt-in rows on the catalog page (`voth-colony-modular`, after the scrap
+rows): clearing and stilt houses (6 poor), stone-and-timber houses (6 middle), planters' houses (4 rich). `plan(H)` is the one
+measure of a house for record, lot and drawer alike: walls, veranda and its pent roof, eaves, horn tips (1.9 m past the gable),
+the way up, the yard dress, annexes with their real heights (`ANN_TOP`), the yard lines. Lots grew to poor 27 x 19,
+middle 35 x 24, rich 40 x 32 m. `shoot.py --audit --src voth-colony`: 16 builds, none broken, no size flag; drawn triangles
+1,650 to 5,050. Every opening has a leaf, shutter, blind, pane or a split-bamboo screen behind it (no black voids);
+an abandoned house's door hangs off one hinge.
+
 | Step | What | Done when |
 |---|---|---|
 | VC0 (done 2026-12-10) | `mod/voth-colony-mod-record.js`; `tests/test-voth-colony.js` (`T.neg`: a 5 m span, a flat roof on a bahay, a horned roof on a poor house, slave lines with no stockade, a guard rate off its band) | every rule holds over 10,000 seeds a wealth and zone |
