@@ -804,6 +804,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			# On level valley floors, keep both the foreground floor flora and full canopy in frame
 			tgt_v.y = ground_at_tgt + 10.5
 	_pose_camera_and_walker(eye_v, tgt_v, false)
+	_suppress_broken_cross_biome_export_flora(world_root)
 
 	# 7. Bind all look-dev enhancement passes synchronously (+ recycle inactive passes to keep RAM < 950 MB across all 42 biomes!)
 	if xa_station_pass != null:
@@ -3102,12 +3103,63 @@ func _apply_exported_flora_visibility() -> void:
 		ae_region_pass.visible = exported_flora_visible
 	if rs_region_pass != null and RsRegionLookScript.handles_biome(current_biome_id):
 		rs_region_pass.visible = exported_flora_visible
+	if hl_region_pass != null and HlRegionLookScript.handles_biome(current_biome_id):
+		hl_region_pass.visible = exported_flora_visible
+	if cd_region_pass != null and CdRegionLookScript.handles_biome(current_biome_id):
+		cd_region_pass.visible = exported_flora_visible
+	if sr_region_pass != null and SrRegionLookScript.handles_biome(current_biome_id):
+		sr_region_pass.visible = exported_flora_visible
+	if hg_thermosynth_pass != null and HgThermosynthScript.handles_station(current_biome_id, current_station_id):
+		hg_thermosynth_pass.visible = exported_flora_visible
+	if rh_volcanic_pass != null and RhVolcanicPassScript.handles_station(current_biome_id, current_station_id):
+		rh_volcanic_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
 		var n := world_root.get_node_or_null(nm) as Node3D
 		if n != null:
 			n.visible = exported_flora_visible
+
+
+static func _suppress_broken_cross_biome_export_flora(wroot: Node3D) -> void:
+	## Universally suppresses broken legacy Three.js stick-and-plate umbrella trees (`abyssal-savannah/barkU`,
+	## `rod`/`plate`/`leaflet`) and detached mid-air `eastabyss/pod` & `rift/pod` ("Hanging pods") across ALL
+	## 42 biomes & 235 stations (including cross-biome ecotone exports like `crater-drylands/salt`,
+	## `savannah-rim/rim-slope`, `savannah-rim/erim`, `northern-hyperjungle/savanna-edge`, and `galvanic/gossan`),
+	## where 5-stage 1K-PBR Godot trees supersede them cleanly.
+	if wroot == null:
+		return
+	var bnode := wroot.get_node_or_null("Buckets")
+	if bnode != null:
+		for bch: Node in bnode.get_children():
+			if not (bch is Node3D):
+				continue
+			var bmeta: Dictionary = bch.get_meta("krator", {}) if bch.has_meta("krator") else {}
+			var blbl := (str(bmeta.get("id", "")) + " " + str(bmeta.get("label", "")) + " " + bch.name).to_lower()
+			if blbl.contains("barku") or blbl.contains("umbrella-tree bark"):
+				(bch as Node3D).visible = false
+	var inode := wroot.get_node_or_null("Items")
+	if inode != null:
+		for ich: Node in inode.get_children():
+			if not (ich is Node3D):
+				continue
+			var imeta: Dictionary = ich.get_meta("krator", {}) if ich.has_meta("krator") else {}
+			var ilbl := (str(imeta.get("id", "")) + " " + str(imeta.get("label", "")) + " " + ich.name).to_lower()
+			if (
+				ilbl.contains("eastabyss/pod")
+				or ilbl.contains("rift/pod")
+				or ilbl.contains("hanging pods")
+				or ilbl.contains("abyssal-savannah/rod")
+				or ilbl.contains("abyssal-savannah/plate")
+				or ilbl.contains("abyssal-savannah/twig")
+				or ilbl.contains("abyssal-savannah/leaflet")
+				or ilbl.contains("eastabyss/leaflet")
+				or ilbl.contains("eastabyss/trunk2")
+				or ilbl.contains("eastabyss/rod")
+				or ilbl.contains("umbrella-tree crown plates")
+				or ilbl.contains("umbrella-tree foliage")
+			):
+				(ich as Node3D).visible = false
 
 
 func _on_layer_toggled(lname: String, on: bool) -> void:

@@ -289,26 +289,51 @@ static func _build_tree_mesh(sp: String, stage_idx: int, mats: Dictionary) -> Ar
 			CdBuilder._append_bough_rosette(st_e, head_p.lerp(spike_tip, 0.72), 0.72 * sm, 1.35 * sm, 6, Rect2(0, 0, 1, 1), false)
 
 	elif sp == "combtree_beehives":
-		# Giant gallery `combtree` (`28-40 m`) with 3-4 m golden `organic.comb.bee` giant-bee combs hanging beneath horizontal limbs!
+		# Giant gallery `combtree` (`28-40 m`, *Koompassia* tualang) with D-shaped golden `organic.comb.bee` giant-bee combs welded flush along near-horizontal limbs!
 		bmat = mats["bark_tualang"]
 		lmat = mats["card_cloud_broadleaf"]
 		var h_cb := 30.0 * sm
 		var r_cb := 0.68 * sqrt(sm)
-		CdBuilder._append_tapered_limb(st_w, Vector3(0, -0.25, 0), Vector3(0, h_cb * 0.66, 0), r_cb * 1.25, r_cb * 0.72, 10)
+		CdBuilder._append_tapered_limb(st_w, Vector3(0, -0.25, 0), Vector3(0, h_cb * 0.78, 0), r_cb * 1.25, r_cb * 0.68, 10)
+		CdBuilder._append_bough_rosette(st_f, Vector3(0, h_cb * 0.94, 0), 3.8 * sm, 1.6 * sm, 8, Rect2(0, 0, 1, 1), false)
 		if stage_idx >= 2:
 			has_extra = true
 			emat = mats["bee_comb"]
 			st_e.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for bi2: int in 4:
 			var ab2 := float(bi2) / 4.0 * TAU + 0.25
-			var b_end := Vector3(cos(ab2) * 5.2 * sm, h_cb * 0.88, sin(ab2) * 5.2 * sm)
-			var b_start := Vector3(0, h_cb * 0.64, 0)
-			CdBuilder._append_tapered_limb(st_w, b_start, b_end, r_cb * 0.42, r_cb * 0.16, 7)
-			CdBuilder._append_bough_rosette(st_f, b_end, 3.4 * sm, 1.5 * sm, 7, Rect2(0, 0, 1, 1), false)
+			var b_start := Vector3(0, h_cb * 0.76, 0)
+			var b_end := Vector3(cos(ab2) * 5.8 * sm, h_cb * 0.85, sin(ab2) * 5.8 * sm)
+			CdBuilder._append_tapered_limb(st_w, b_start, b_end, r_cb * 0.40, r_cb * 0.16, 7)
+			CdBuilder._append_bough_rosette(st_f, b_end, 3.5 * sm, 1.5 * sm, 7, Rect2(0, 0, 1, 1), false)
 			if has_extra:
-				var comb_top := b_start.lerp(b_end, 0.58) - Vector3(0, 0.15 * sm, 0)
-				var comb_bot := comb_top - Vector3(0, 2.4 * sm, 0)
-				CdBuilder._append_tapered_limb(st_e, comb_top, comb_bot, 0.72 * sm, 0.18 * sm, 8)
+				# D-shaped flat wax comb curtain welded directly into the limb centerline (`+0.08 * sm` embed, zero floating cone!)
+				var ax_b := (b_end - b_start).normalized()
+				var lat_b := Vector3(-sin(ab2), 0.0, cos(ab2)) * (0.11 * sm)
+				var mid_b := b_start.lerp(b_end, 0.50) + Vector3(0, 0.06 * sm, 0)
+				var half_l := 0.82 * sm
+				var drop_h := 1.08 * sm
+				var n_seg_c := 8
+				for ci_s: int in n_seg_c:
+					var u0 := float(ci_s) / float(n_seg_c)
+					var u1 := float(ci_s + 1) / float(n_seg_c)
+					var s0 := lerpf(-half_l, half_l, u0)
+					var s1 := lerpf(-half_l, half_l, u1)
+					var d0 := sin(u0 * PI) * drop_h
+					var d1 := sin(u1 * PI) * drop_h
+					var t0 := b_start.lerp(b_end, 0.50 + (u0 - 0.5) * 0.28) + Vector3(0, 0.06 * sm, 0)
+					var t1 := b_start.lerp(b_end, 0.50 + (u1 - 0.5) * 0.28) + Vector3(0, 0.06 * sm, 0)
+					var b0 := mid_b + ax_b * s0 - Vector3(0, d0, 0)
+					var b1 := mid_b + ax_b * s1 - Vector3(0, d1, 0)
+					for side_s: float in [-1.0, 1.0]:
+						var off_s := lat_b * side_s
+						var nrm_s := lat_b.normalized() * side_s
+						var q00 := t0 + off_s; var q10 := t1 + off_s
+						var q11 := b1 + off_s * 0.45; var q01 := b0 + off_s * 0.45
+						var tri_list := [[q00, q10, q11], [q00, q11, q01]] if side_s > 0.0 else [[q00, q11, q10], [q00, q01, q11]]
+						for tri_c: Array in tri_list:
+							for vp_c: Variant in tri_c:
+								st_e.set_normal(nrm_s); st_e.set_uv(Vector2(0.5, 0.5)); st_e.add_vertex(vp_c as Vector3)
 
 	elif sp == "bonegiant_widowhair":
 		# Towering bleached white standing-dead `bonegiant` (`55-85 m` in local scale) draped in hanging grey `widowhair` (`north`)!
