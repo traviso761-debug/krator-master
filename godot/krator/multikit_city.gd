@@ -91,6 +91,11 @@ func ensure_kit(kit_id: String) -> bool:
 				var msh := mi.mesh
 				for si in msh.get_surface_count():
 					var s_meta: Dictionary = surf_summaries[s_idx] if s_idx < surf_summaries.size() else {}
+					# Skip showcase-only lighthouse 140 m beam cones and Ortakoy's showcase-only fake water box in world scenes
+					if (str(pkey).begins_with("xa_lighthouse#") and msh.get_aabb().get_longest_axis_size() > 80.0) \
+							or (str(pkey).begins_with("xa_temple_ortakoy#") and str(s_meta.get("fam", "")) == "xWater"):
+						s_idx += 1
+						continue
 					var mat := msh.surface_get_material(si)
 					if mi.material_override != null:
 						mat = mi.material_override

@@ -1732,6 +1732,36 @@
     "sourceMean": 0.6355
    }
   },
+  "xatM_cacao_harvest": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_cacao_harvest.albedo.webp",
+    "normalMap": "xatM_cacao_harvest.normal.webp",
+    "roughnessMap": "xatM_cacao_harvest.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/cacao-harvest",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    3.6,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "55b22f3a459af4ea3776945207bcfc875c92a5c9",
+    "normal": "f1be084c42ef88840b64b3aa56877028d190f208",
+    "roughness": "641f7dca9f8e557ed8d55827968e7f408e577dab"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.37880251362819295,
+    "sourceMean": 0.3788
+   }
+  },
   "xatM_chev_lake": {
    "breakup": null,
    "card": false,
@@ -1940,6 +1970,36 @@
     "keep": 1.0,
     "mean": 0.6241842676469391,
     "sourceMean": 0.6242
+   }
+  },
+  "xatM_harbour_sails": {
+   "breakup": null,
+   "card": false,
+   "files": {
+    "map": "xatM_harbour_sails.albedo.webp",
+    "normalMap": "xatM_harbour_sails.normal.webp",
+    "roughnessMap": "xatM_harbour_sails.rough.webp"
+   },
+   "lib": "patterns/xanadu-atitlan/harbour-sails",
+   "metal": 0,
+   "normalScale": 0.4,
+   "roughLift": 0.0,
+   "scale": [
+    4.6,
+    3.0
+   ],
+   "size": 512,
+   "source": {
+    "albedo": "259939e98f67d843801a178e3243b8ee0fa6b347",
+    "normal": "7c0a5e3ede25b4a1047848c0a2a521f95d531050",
+    "roughness": "610e2a23864a6cf3759585d67b49445d4d00fce4"
+   },
+   "specular": 0.5,
+   "tint": {
+    "contrast": 1.0,
+    "keep": 1.0,
+    "mean": 0.666888510239545,
+    "sourceMean": 0.6669
    }
   },
   "xatM_harl_palopo": {

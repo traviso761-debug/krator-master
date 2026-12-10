@@ -62,13 +62,69 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	var nb := 0
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
 		var y0 := float(L.get("base", L["y"]))
 		var y1 := float(L["y"]) + float(L["h"])
+		var basis := Basis(Vector3.UP, float(L["ry"]))
+		var pos0 := Vector3(float(L["x"]), 0.0, float(L["z"]))
+		if bool(L.get("bridge", false)):
+			var widths := [6.0, 10.0, 13.0]
+			var bw := float(widths[clampi(int(L.get("v", 1)), 0, 2)])
+			var bd := float(L["d"])
+			var deck_cs := CollisionShape3D.new()
+			var deck_bs := BoxShape3D.new()
+			deck_bs.size = Vector3(bw, 0.85, bd + 1.2)
+			deck_cs.shape = deck_bs
+			deck_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, float(L["y"]) - 0.425, 0.0))
+			body.add_child(deck_cs)
+			nb += 1
+			for s_rail: float in [-1.0, 1.0]:
+				var r_cs := CollisionShape3D.new()
+				var r_bs := BoxShape3D.new()
+				r_bs.size = Vector3(0.55, 1.15, bd)
+				r_cs.shape = r_bs
+				r_cs.transform = Transform3D(basis, pos0 + basis * Vector3(s_rail * (bw * 0.5 - 0.25), float(L["y"]) + 0.575, 0.0))
+				body.add_child(r_cs)
+				nb += 1
+			continue
+		if bool(L.get("gate", false)):
+			var th_cs := CollisionShape3D.new()
+			var th_bs := BoxShape3D.new()
+			th_bs.size = Vector3(24.0, 1.0, 12.2)
+			th_cs.shape = th_bs
+			th_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, y0 + 0.10, 0.0))
+			body.add_child(th_cs)
+			nb += 1
+			for s_ap: float in [-1.0, 1.0]:
+				var ap_cs := CollisionShape3D.new()
+				var ap_bs := BoxShape3D.new()
+				ap_bs.size = Vector3(10.0, 0.8, 1.4)
+				ap_cs.shape = ap_bs
+				ap_cs.transform = Transform3D(basis, pos0 + basis * Vector3(0.0, y0 - 0.08, s_ap * 6.5))
+				body.add_child(ap_cs)
+				nb += 1
+			var gh := maxf(1.0, y1 - y0)
+			for s_tw: float in [-1.0, 1.0]:
+				var tw_cs := CollisionShape3D.new()
+				var tw_bs := BoxShape3D.new()
+				tw_bs.size = Vector3(8.2, gh, 11.0)
+				tw_cs.shape = tw_bs
+				tw_cs.transform = Transform3D(basis, pos0 + basis * Vector3(s_tw * 7.9, y0 + gh * 0.5, 0.0))
+				body.add_child(tw_cs)
+				nb += 1
+			var lh := maxf(1.0, gh - 8.2)
+			var ln_cs := CollisionShape3D.new()
+			var ln_bs := BoxShape3D.new()
+			ln_bs.size = Vector3(8.0, lh, 10.6)
+			ln_cs.shape = ln_bs
+			ln_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, y0 + 8.2 + lh * 0.5, 0.0))
+			body.add_child(ln_cs)
+			nb += 1
+			continue
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
 		bs.size = Vector3(float(L["w"]) * 0.9, maxf(1.0, y1 - y0), float(L["d"]) * 0.9)
 		cs.shape = bs
-		cs.transform = Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), (y0 + y1) * 0.5, float(L["z"])))
+		cs.transform = Transform3D(basis, Vector3(float(L["x"]), (y0 + y1) * 0.5, float(L["z"])))
 		body.add_child(cs)
 		nb += 1
 	st["box_colliders"] = nb
@@ -89,11 +145,41 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 
 ## the page's ways (the shore road, the side roads up the slope, the lanes along each bench, the tracks) draped on `height` in
 ## packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar): the strips drawn
-static func build_ways(parent: Node3D, ways: Array, height: Callable) -> int:
+static func build_ways(parent: Node3D, ways: Array, height: Callable, lots: Array = []) -> int:
 	if ways.is_empty():
 		return 0
+	var bridges: Array = []
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if bool(L.get("bridge", false)):
+			var widths := [6.0, 10.0, 13.0]
+			var bw := float(widths[clampi(int(L.get("v", 1)), 0, 2)])
+			var ry := float(L.get("ry", 0.0))
+			bridges.append({
+				"c": Vector2(float(L["x"]), float(L["z"])),
+				"u": Vector2(cos(ry), -sin(ry)),
+				"v": Vector2(sin(ry), cos(ry)),
+				"hw": bw * 0.5 + 0.6,
+				"hd": float(L["d"]) * 0.5,
+				"y": float(L["y"]) + 0.02,
+			})
 	var g := Ground.new()
-	g.height = height
+	if bridges.is_empty():
+		g.height = height
+	else:
+		g.height = func(x: float, z: float) -> float:
+			var h0 := float(height.call(x, z))
+			var p := Vector2(x, z)
+			for B_v: Variant in bridges:
+				var B: Dictionary = B_v
+				var d := p - (B["c"] as Vector2)
+				var du := absf(d.dot(B["u"] as Vector2))
+				var dv := absf(d.dot(B["v"] as Vector2))
+				var hd := float(B["hd"])
+				if du <= float(B["hw"]) and dv <= hd + 2.2:
+					var k := clampf((hd + 2.2 - dv) / 2.2, 0.0, 1.0)
+					h0 = maxf(h0, lerpf(h0, float(B["y"]), k))
+			return h0
 	var es: RefCounted = EsTown.new()
 	es.set("repo_root", ProjectSettings.globalize_path("res://").path_join("..").simplify_path())
 	es.set("ground", g)

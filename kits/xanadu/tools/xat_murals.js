@@ -43,7 +43,9 @@ const PAL = {
   fiesta:  { ground: 0x1e3378, a: 0xe64882, b: 0xf2c02e, c: 0x24b4b8, d: 0xf6f3ea, e: 0x38a852 },   /* kaleido huipil star: deep cobalt, magenta-rose, gold, turquoise, white, emerald */
   loom:    { ground: 0x1b2d68, a: 0xf0b228, b: 0xc8382c, c: 0x22a8b0, d: 0xf5efe0, e: 0x121936 },   /* Weaver geometric weave: indigo ground, saffron warp, crimson weft, turquoise brocade, cream yarn, shadow */
   kubladome:{ ground: 0xf5ebd4, a: 0xe6a828, b: 0x1c468c, c: 0x28b2c4, d: 0xeef9fc, e: 0x9e322a, f: 0x2c7c50 },/* Kubla Khan pleasure-dome & caves of ice: sunlit sky, gold dome, cavern lapis, glacier cyan, frost white, maroon, garden green */
-  kublariver:{ ground: 0x1a3168, a: 0x24a8bc, b: 0xf4efe0, c: 0x2e8c52, d: 0xf0b62c, e: 0xc44832, f: 0x0e1836 }/* Kubla Khan sacred Alph & incense trees: twilight blue, Alph teal, white foam, emerald leaf, gold blossom, gorge red, sunless sea */
+  kublariver:{ ground: 0x1a3168, a: 0x24a8bc, b: 0xf4efe0, c: 0x2e8c52, d: 0xf0b62c, e: 0xc44832, f: 0x0e1836 },/* Kubla Khan sacred Alph & incense trees: twilight blue, Alph teal, white foam, emerald leaf, gold blossom, gorge red, sunless sea */
+  harboursails:{ ground: 0xf6edd8, a: 0x1b4588, b: 0x24a4b8, c: 0xf0b22c, d: 0xc8422e, e: 0xf7f5ee, f: 0x563420 },/* Pher harbour sails & fishery: morning sky, deep lake blue, turquoise wave, saffron sail, crimson stripe, foam/fish white, hull timber */
+  cacaoharvest:{ ground: 0x1c3370, a: 0x2c8e50, b: 0x52b868, c: 0xf0b228, d: 0xc83e2e, e: 0xf5efe0, f: 0x623b24 } /* Pher cacao pods & fair: indigo ground, deep & bright cacao leaf, golden pod, ripe crimson pod, blossom cream, branch bark */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -838,6 +840,156 @@ const PAINT = {
     /* starry diamond glints in the twilight sky */
     for (const st of [[.12, .91], [.88, .92], [.31, .90], [.72, .46]]) {
       if (Math.abs(T.dx(x, st[0] * W)) + Math.abs(T.dy(y, st[1] * H)) < .05) return 'd';
+    }
+    return 'ground';
+  },
+  /* Pher 1 — North-Shore Harbour lateen cargo launches, Gret-Ail island silhouette, & leaping lake fish */
+  harboursails(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    const wvTop = .46 + .018 * Math.sin(2 * Math.PI * x / W * 3);
+    /* lateen-rigged lake barges / launches in foreground (drawn over water & horizon) */
+    for (const bt of [[W * .26, .43 * H, 1.0, 1], [W * .76, .47 * H, .86, -1]]) {
+      const bx = bt[0], by = bt[1], sc = bt[2], dir = bt[3];
+      const u = T.dx(x, bx) / sc, v = (y - by) / sc;
+      /* curved wooden hull + sheer strake + white bow foam */
+      if (v >= -.13 && v <= .05) {
+        const halfL = .52 + .22 * ((v + .13) / .18);
+        const bow = u * dir;
+        if (Math.abs(u) <= halfL) {
+          if (v > .012) return 'c';
+          if (v > -.025 && Math.abs(u) < halfL * .82) return 'd';
+          return 'f';
+        }
+        if (v < -.08 && bow > halfL && bow < halfL + .16 && Math.abs(v + .105) < .026) return 'e';
+      }
+      /* mast & pennant */
+      if (v > .04 && v < .98 && Math.abs(u + .03 * dir) < .024) return 'f';
+      if (v >= .91 && v <= .99) {
+        const pu = (u + .03 * dir) * (-dir);
+        if (pu >= 0 && pu < .22 && Math.abs(v - .95) < .04 * (1 - pu / .24)) return 'd';
+      }
+      /* billowing lateen triangular sail with yardarm & saffron/crimson/cream stripes */
+      const su = u * dir;
+      const yardV = .18 + .74 * ((su + .44) / .96);
+      const footV = .11 + .05 * Math.sin((su + .44) * 3.1);
+      const bellyR = .48 - .14 * Math.pow((v - .48), 2);
+      if (su >= -.44 && su <= .52 && v >= footV && v <= yardV && su <= bellyR) {
+        if (Math.abs(v - yardV) < .032) return 'f';
+        const band = Math.floor((su + v * .85 + 2) * 5.2) % 4;
+        return band === 0 ? 'd' : (band === 2 ? 'e' : 'c');
+      }
+    }
+    /* lower register: leaping silver-cream lake fish & scalloped harbour waves */
+    if (yn < wvTop) {
+      for (const fs of [[W * .51, .21 * H, 1], [W * .03, .16 * H, -1]]) {
+        const fu = T.dx(x, fs[0]) * fs[2], fv = y - fs[1];
+        const arc = fv - (.085 - .95 * fu * fu);
+        const bodyW = .088 * Math.max(0, 1 - Math.pow(fu / .26, 2));
+        if (Math.abs(fu) < .25 && Math.abs(arc) < bodyW) {
+          if (fu > .13 && Math.hypot(fu - .17, arc - .015) < .022) return 'a';
+          if (Math.abs(fu) < .09 && Math.abs(fu * 14 - Math.round(fu * 14)) < .18 && Math.abs(arc) < bodyW * .65) return 'b';
+          return 'e';
+        }
+        /* forked tail fin */
+        if (fu <= -.22 && fu >= -.35) {
+          const tu = -fu - .22, tailY = .085 - .95 * .24 * .24;
+          if (Math.abs(Math.abs(fv - tailY) - tu * .55) < .032) return 'c';
+        }
+      }
+      for (const wy of [.08, .19, .30, .40]) {
+        const cy = wy + .018 * Math.sin(2 * Math.PI * (x / W * 4 + wy * 5));
+        if (Math.abs(yn - cy) < .012) return 'e';
+        if (yn < cy && yn > cy - .042) return 'b';
+      }
+      return 'a';
+    }
+    /* distant Gret-Ail oblong monastery island on the horizon + golden sun disc */
+    const sunR = Math.hypot(T.dx(x, W * .52), y - .80 * H);
+    if (sunR < .11 * H) return 'c';
+    if (sunR < .155 * H && sunR > .128 * H) return 'd';
+    const ix = Math.abs(T.dx(x, W * .52));
+    const isleH = .46 + .13 * Math.max(0, 1 - Math.pow(ix / (W * .22), 2)) + .035 * Math.cos(ix * 11 / W);
+    if (ix < W * .22 && yn >= wvTop && yn < isleH) {
+      if (ix < .035 * W && yn > isleH - .03) return 'c';
+      return yn > isleH - .025 ? 'b' : 'a';
+    }
+    /* morning clouds */
+    for (const cl of [[.16, .84, .11], [.86, .82, .10]]) {
+      const cu = T.dx(x, cl[0] * W), cv = y - cl[1] * H;
+      if (cv > -.02 * H && (Math.hypot(cu / (cl[2] * W), cv / (.055 * H)) < 1 || Math.hypot((cu - .05 * W) / (.07 * W), (cv + .01 * H) / (.045 * H)) < 1)) return 'e';
+    }
+    return 'ground';
+  },
+  /* Pher 2 — Cacao harvest branches, ribbed golden/crimson cacao pods, blossoms & North-Shore Fair borders */
+  cacaoharvest(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    /* top and bottom North-Shore Fair geometric awning borders */
+    if (yn < .105 || yn > .895) {
+      const by = yn < .5 ? yn / .105 : (1 - yn) / .105;
+      if (by > .84) return 'c';
+      const cell = (x / W) * 12, fx = Math.abs((cell % 1 + 1) % 1 - .5) * 2;
+      const d = Math.abs(fx - .5) + Math.abs(by * .84 - .42);
+      if (d < .20) return 'e';
+      if (d < .36) return Math.floor(cell) % 2 ? 'd' : 'c';
+      return 'b';
+    }
+    /* two periodic horizontal-sinuous cacao boughs kept well inside the fair borders */
+    for (let bi = 0; bi < 2; bi++) {
+      const baseY = (bi === 0 ? .425 : .745) * H, ph = bi * Math.PI;
+      const bY = x0 => baseY + .046 * H * Math.sin(2 * Math.PI * x0 / W + ph);
+      const bSlope = x0 => (.046 * H * 2 * Math.PI / W) * Math.cos(2 * Math.PI * x0 / W + ph);
+      /* 5-petal cream cacao cauliflorous blossoms on open bough segments (drawn in front of bark) */
+      for (const bx0 of (bi === 0 ? [.04, .60] : [.21, .76])) {
+        const flx = bx0 * W, fly = bY(flx) + (bi === 0 ? .045 : -.042) * H;
+        const fu = T.dx(x, flx), fv = y - fly, fr = Math.hypot(fu, fv), fa = Math.atan2(fv, fu);
+        if (fr < .017 * W) return 'd';
+        if (fr < .048 * W * (.64 + .36 * Math.cos(5 * fa))) return 'e';
+      }
+      /* hanging ribbed cacao pods suspended by short woody stems right below branch nodes */
+      const podXs = bi === 0 ? [.16, .48, .82] : [.33, .66, .97];
+      for (let pi = 0; pi < podXs.length; pi++) {
+        const px = (podXs[pi] * W) % W, anchorY = bY(px);
+        const podCy = anchorY - .142 * H;
+        const u = T.dx(x, px), v = y - podCy;
+        /* pointed oval cacao pod silhouette + longitudinal ribs */
+        const pr = .098 * H, pw = .060 * W * (1 - .18 * (v / pr));
+        const norm = Math.hypot(u / Math.max(.01, pw), v / pr) + .14 * Math.pow(Math.abs(v) / pr, 3);
+        if (norm < 1.0) {
+          const isRipe = (pi + bi) % 2 === 0;
+          if (norm > .89) return 'f';
+          const rib = Math.cos((u / Math.max(.015, pw)) * Math.PI * 3.0);
+          if (rib < -.58 && norm < .83) return isRipe ? 'f' : 'd';
+          if (rib > .72 && norm < .70) return 'e';
+          return isRipe ? 'c' : 'd';
+        }
+        /* woody peduncle stem strictly connecting branch centreline down into pod crown */
+        if (y <= anchorY && y >= podCy + pr * .72 && Math.abs(u) < .017 * W) return 'f';
+      }
+      /* paired pointed cacao leaves attached cleanly at branch nodes via short petioles */
+      const leafNodes = bi === 0
+        ? [[.31, 1, .46], [.31, -1, -.44], [.66, 1, .44], [.96, -1, -.46]]
+        : [[.11, 1, .36], [.49, 1, .34], [.49, -1, -.44], [.84, 1, .36]];
+      for (const lf of leafNodes) {
+        const nx = (lf[0] * W) % W, ny = bY(nx), side = lf[1], ang = Math.atan(bSlope(nx)) + lf[2];
+        const dx = T.dx(x, nx), dy = y - ny;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const lu = dx * ca + dy * sa, lv = (-dx * sa + dy * ca) * side;
+        const s = (lu - .038 * W) / (.185 * W);
+        if (s >= 0 && s <= 1.0) {
+          const halfW = .054 * W * Math.sin(Math.PI * Math.pow(s, .78));
+          if (Math.abs(lv) <= halfW) {
+            if (Math.abs(lv) < .007 * W && s < .88) return 'e';
+            const vein = Math.abs(((s * 5.5 - Math.abs(lv) / (.054 * W) * 1.1) % 1 + 1) % 1 - .5);
+            if (vein < .08 && s > .12 && s < .86) return 'b';
+            return lv >= 0 ? 'a' : 'b';
+          }
+        }
+        /* short petiole from (0,0) on branch to leaf base */
+        if (lu >= 0 && lu <= .046 * W && Math.abs(lv) < .011 * W) return 'f';
+      }
+      /* main woody cacao bough */
+      const yd = Math.abs(y - bY(x));
+      if (yd < .022 * H) return 'f';
     }
     return 'ground';
   }

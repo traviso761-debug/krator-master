@@ -246,7 +246,7 @@
    "seat_src": "the X1 ground bake godot/data/xanadu-ground (16 m tiles: the median within 48 m of the pin)",
    "mount_r": 6000.0,
    "drop_r": 10667,
-   "scene": "",
+   "scene": "res://pher.tscn",
    "scene_args": "",
    "kit": "xanadu",
    "sim_id": "xan.pher",
@@ -255,7 +255,7 @@
    "parts": [],
    "polity_node": "",
    "in_sultanate": true,
-   "note": "the north shore's town; no Godot scene yet"
+   "note": "the north shore's town, seat of Province P7 North-Shor; Lower & Upper Main Squares mounted by xa_pher_mount.gd"
   },
   {
    "id": "sxan7r1sln",

@@ -95,6 +95,15 @@ func set_town(town: Dictionary) -> void:
 			var m := maxi(1, int(ceil(Vector2(bx - ax, bz - az).length() / BIN)))
 			for q in range(m + 1):
 				_add(sh, lerpf(ax, bx, float(q) / m), lerpf(az, bz, float(q) / m), r)
+	var sqs: Dictionary = town.get("squares", {})
+	for sq_v: Variant in sqs.values():
+		if sq_v is Dictionary:
+			var sq: Dictionary = sq_v
+			var scx := float(sq.get("cx", 0.0))
+			var scz := float(sq.get("cz", 0.0))
+			var srx := maxf(1.0, float(sq.get("rx", 10.0)) - 2.0)
+			var srz := maxf(1.0, float(sq.get("rz", 10.0)) - 2.0)
+			_add([2, scx, scz, srx, srz], scx, scz, maxf(srx, srz))
 
 
 func _add(sh: Array, x: float, z: float, r: float) -> void:
@@ -121,6 +130,11 @@ func _in_house(x: float, z: float, pad: float) -> bool:
 			var c: float = s[3]
 			var sn: float = s[4]
 			if absf(dx * c - dz * sn) < float(s[5]) + pad and absf(dx * sn + dz * c) < float(s[6]) + pad:
+				return true
+		elif int(s[0]) == 2:
+			var dx2 := (x - float(s[1])) / maxf(1.0, float(s[3]) + pad)
+			var dz2 := (z - float(s[2])) / maxf(1.0, float(s[4]) + pad)
+			if dx2 * dx2 + dz2 * dz2 < 1.0:
 				return true
 		else:
 			var a := Vector2(float(s[1]), float(s[2]))

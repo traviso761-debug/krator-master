@@ -76,7 +76,7 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 	var solos: Array = []
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
-		if bool(L.get("water", false)) or bool(L.get("ruin", false)):
+		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or bool(L.get("bridge", false)) or bool(L.get("gate", false)):
 			continue
 		if L.has("terrace") and not L.has("base"):
 			var tid := str(L["terrace"])
@@ -197,7 +197,7 @@ static func _make_site_guard(lots: Array, ways: Array) -> Dictionary:
 	var obbs: Array = []
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
-		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or str(L.get("kind", "")) == "stall":
+		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or bool(L.get("bridge", false)) or bool(L.get("gate", false)) or str(L.get("kind", "")) == "stall":
 			continue
 		var ry := float(L.get("ry", 0.0))
 		obbs.append({

@@ -43,9 +43,9 @@ func _process(_dt: float) -> bool:
 		return true
 	var pin_sc: Vector2 = region.call("sphere_to_scene", pin_sp.x, pin_sp.y)
 	var b := deg_to_rad(OPEN_BRG_DEG)
-	# +z toward open water (202 deg clockwise from north -z => dx = sin(b), dz = -cos(b)); +x along shore to the left looking inland
+	# +z toward open water (202 deg clockwise from north -z => dx = sin(b), dz = -cos(b)); +x = Y x Z = (ez.y, -ez.x) ESE along shore (right-handed!)
 	var ez := Vector2(sin(b), -cos(b))
-	var ex := Vector2(-ez.y, ez.x)
+	var ex := Vector2(ez.y, -ez.x)
 	# March from pin_sc along ez to find exact -520.0 m shoreline landing origin
 	var t_shore := 0.0
 	var prev_h := float(region.call("height_at", pin_sc.x, pin_sc.y)) - LAKE_Y

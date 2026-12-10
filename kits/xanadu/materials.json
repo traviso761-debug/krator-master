@@ -1430,6 +1430,34 @@
    },
    "metal": 0,
    "normalScale": 0.4
+  },
+  "xatM_harbour_sails": {
+   "lib": "patterns/xanadu-atitlan/harbour-sails",
+   "class": "flat",
+   "scale": [
+    4.6,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_cacao_harvest": {
+   "lib": "patterns/xanadu-atitlan/cacao-harvest",
+   "class": "flat",
+   "scale": [
+    3.6,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
   }
  }
 }
