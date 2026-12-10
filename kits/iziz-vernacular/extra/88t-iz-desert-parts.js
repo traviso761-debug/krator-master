@@ -63,7 +63,7 @@ function izdSlotPoint(H,c,e,i){
 /* ---- the parts. ctx: {H, col, c, O, p (slot point), y (floor), h (wall height), slot} */
 const IZD_DRAW={
  /* doors (vnDoor cuts the hollow wall; the leaf stands in the room) */
- door_curtain:function(k){const w=.85;vnDoor(k.p.x,k.y,k.p.z,k.p.ry,w,1.85,'dzPPalmwood',k.col.wood,k.col.cloth,false);
+ door_curtain:function(k){const w=.85;vnDoor(k.p.x,k.y,k.p.z,k.p.ry,w,1.85,'dzPPalmwood',k.col.wood,k.col.leaf,false);
   /* the curtain tied back to one jamb, its rod across the head: the way stays open (the as-built probe read a drawn-across
      curtain as a wall, and a walker cannot part one) */
   const q=loc(k.p.x,k.p.z,-w/2+.12,.16,k.p.ry),r=loc(k.p.x,k.p.z,0,.16,k.p.ry);
@@ -81,7 +81,7 @@ const IZD_DRAW={
      ochre band over it */
   const w=Math.max(1.2,k.c.w-2*k.O.t-.4),h=k.h-.45;
   const cut=typeof vnHole==='function'&&vnHole(k.p.x,k.y,k.p.z,k.p.ry,w,h,true);
-  if(!cut){const q=loc(k.p.x,k.p.z,0,.03,k.p.ry);vB('vDarkB',q[0],k.y,q[1],w,h,.06,k.p.ry);}
+  if(!cut){const q=loc(k.p.x,k.p.z,0,.03,k.p.ry);vB('vPlaster',q[0],k.y,q[1],w,h,.06,k.p.ry,IZ_ROOMC);}   /* on a solid body: the room's back (69e5's room card), never a void */
   const b=loc(k.p.x,k.p.z,0,.08,k.p.ry);vB('dzBOchre',b[0],k.y+h,b[1],w+.6,.25,.16,k.p.ry,k.col.ochre);},
  door_gate:function(k){const q=loc(k.p.x,k.p.z,0,0,k.p.ry);
   for(const s of[-1,1]){const r=loc(q[0],q[1],s*1.0,0,k.p.ry);vB('dzBMud',r[0],0,r[1],.55,2.6,.55,k.p.ry,k.col.wall);}
@@ -99,11 +99,11 @@ const IZD_DRAW={
  /* roof tops (k: {H, col, c, O, top: roof top y}) */
  top_badgir:function(k){const s=1.4,h=2.6,x=k.O.x1-s/2-.2,z=k.O.z0+s/2+.2;
   vB('dzBMud',x,k.top,z,s,h,s*.7,0,k.col.wall);
-  for(let i=0;i<3;i++){const q=loc(x,z,-s/2+.3+i*.4,s*.35+.01,0);vB('vDarkB',q[0],k.top+h-1.5,q[1],.16,1.2,.04,0);}
+  for(let i=0;i<3;i++){const q=loc(x,z,-s/2+.3+i*.4,s*.35+.01,0);vnOpening(q[0],k.top+h-1.5,q[1],0,.16,1.2,'shut',k.col.wood);}   /* the wind-catcher's louvres */
   vB('dzBMud',x,k.top+h,z,s+.2,.18,s*.7+.2,0,k.col.wall);},
  top_badgir4:function(k){const s=2.0,h=k.tall?4.6:3.6,x=k.c.shaft?k.O.x:k.O.x1-s/2-.3,z=k.c.shaft?k.O.z:k.O.z0+s/2+.3;
   vB('dzBBrick',x,k.top,z,s,h,s,0,k.col.wall);
-  for(const ry of[0,Math.PI/2,Math.PI,-Math.PI/2])for(let i=0;i<3;i++){const q=loc(x,z,-.5+i*.5,s/2+.01,ry);vB('vDarkB',q[0],k.top+h-2.0,q[1],.2,1.6,.04,ry);}
+  for(const ry of[0,Math.PI/2,Math.PI,-Math.PI/2])for(let i=0;i<3;i++){const q=loc(x,z,-.5+i*.5,s/2+.01,ry);vnOpening(q[0],k.top+h-2.0,q[1],ry,.2,1.6,'shut',k.col.wood);}
   vB('dzBOchre',x,k.top+h,z,s+.3,.22,s+.3,0,k.col.ochre);
   vB('dzBBrick',x,k.top+h+.22,z,s*.5,.3,s*.5,0,k.col.wall);},
  top_ladder:function(k){const q=[k.O.x0+.6,k.O.z1+.35];vnLadder(q[0],0,q[1],0,k.top+.9,k.col.wood);},
@@ -111,14 +111,14 @@ const IZD_DRAW={
  top_sleepframe:function(k){const x=k.O.x+.4,z=k.O.z+.2;for(const s of[-1,1])for(const t of[-1,1])vPst('dzPPalmwood',x+s*.9,k.top,z+t*.45,.04,.6,k.col.wood);
   vB('dzBReed',x,k.top+.55,z,1.9,.06,1.0,0,k.col.reed);},
  top_dovecote:function(k){const x=k.O.x-k.O.w*.25,z=k.O.z;vPst('dzRMud',x,k.top,z,.7,1.6,k.col.wall);vBall('dzDMud',x,k.top+1.6,z,.7,k.col.wall,.6);
-  for(let i=0;i<8;i++){const a=i*TAU/8,q=[x+Math.sin(a)*.71,z+Math.cos(a)*.71];vB('vDarkB',q[0],k.top+.9,q[1],.1,.12,.04,a);}}
+  for(let i=0;i<8;i++){const a=i*TAU/8,q=[x+Math.sin(a)*.71,z+Math.cos(a)*.71];vB('dzBPalmwood',q[0],k.top+.9,q[1],.16,.03,.14,a,k.col.wood);}}   /* perches at the pigeon holes */
 };
 
 /* annexes, the yard and the dress: ctx {H, col, at: [x, z], ry} */
 const IZD_ANNEX={
  ann_cistern:function(k){const[x,z]=k.at;vPst('dzRMud',x,0,z,1.25,1.0,k.col.wall);vBall('dzDMud',x,1.0,z,1.25,k.col.wall,.9);
-  vB('dzBMud',x+1.0,0,z,.5,1.6,.5,0,k.col.wall);vB('vDarkB',x,0,z+1.22,.6,.9,.06,0);},
- ann_oven:function(k){const[x,z]=k.at;vBall('dzDMud',x,0,z,.75,k.col.wall,1.0);vB('vDarkB',x,.12,z+.72,.36,.32,.06,0);},
+  vB('dzBMud',x+1.0,0,z,.5,1.6,.5,0,k.col.wall);vnOpening(x,0,z+1.25,0,.6,.9,'door',k.col.wood);},
+ ann_oven:function(k){const[x,z]=k.at;vBall('dzDMud',x,0,z,.75,k.col.wall,1.0);vB('dzBPalmwood',x,.12,z+.74,.4,.34,.05,0,k.col.wood);},   /* the oven's mouth, its board on */
  ann_pen:function(k){const[x,z]=k.at;vnFence(x,0,z,2.6,2.2,0,k.col.wood,true,1.1);},
  ann_resinstore:function(k){izdStore(k,k.col.wall);for(let i=0;i<3;i++)vBall('vGourd',k.at[0]-.6+i*.6,.25,k.at[1]+1.2,.22,k.col.jar,.32);},
  ann_datestore:function(k){izdStore(k,k.col.wall);vnSacks(k.at[0],0,k.at[1]+1.25,3);},
@@ -127,7 +127,7 @@ const IZD_ANNEX={
   vB('dzPPalmwood',x,1.9,z,2.0,.08,.08,0,k.col.wood);vB('vClothB',x,.5,z,1.6,1.3,.03,0,k.col.hide);}
 };
 function izdStore(k,c){const[x,z]=k.at;vB('dzBMud',x,0,z,2.2,1.8,2.0,0,c);
- const V=kput('dzVMud',[x,1.8,z],null,[1.1,.6,2.0],c);vB('vDarkB',x,0,z+1.01,.7,1.4,.04,0);}
+ const V=kput('dzVMud',[x,1.8,z],null,[1.1,.6,2.0],c);vnOpening(x,0,z+1.0,0,.7,1.4,'door',c);}
 
 const IZD_YARD={
  yard_mudwall:function(k){izdYardWall(k,'dzBMud',1.7);},

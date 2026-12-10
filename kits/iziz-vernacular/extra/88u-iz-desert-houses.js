@@ -27,13 +27,14 @@ function izdColors(H){
  return{
   wall,plinth:wall.clone().multiplyScalar(.78),
   roof:vC(vPick([0xc09a72,0xb89068,0xc8a47c])),
-  wood:vC(vPick([0x6e5238,0x5e4630,0x7a5a3c])),
-  leaf:vC(H.wealth==='poor'?0x6a5440:H.wealth==='rich'?0x4a2e1c:0x5e3e26),
+  /* timber and door leaves stay light: the wood's library map is dark, and a dark tint on it read as a black void (Travis, 2026-12-09) */
+  wood:vC(vPick([0xb08a60,0xa07c56,0xbc946a])),
+  leaf:vC(H.wealth==='poor'?0xc09c70:H.wealth==='rich'?0xa87648:0xb4885a),
   ochre:vC(vPick([0xd0632a,0xc85a24,0xd8702e])),
   ashlar:vC(vPick([0xc07250,0xb86a4a])),
   cloth:vC(vPick([0x3a2e26,0x4a3a2e])),
   awn:vC(vPick([0xd8702e,0xe08a3a])),
-  trim:vC(H.wealth==='rich'?0x2f6f6a:vPick([0x6e5238,0x2f6f6a])),
+  trim:vC(H.wealth==='rich'?0x3f8a84:vPick([0xa07c56,0x3f8a84])),
   pave:vC(0xd8cdb8),jar:vC(0x9a5a38),reed:vC(0xb8a070),salt:vC(0xeee8dc),hide:vC(0xb89a74),
   chitin:vC(0x6a7a3a),eye:vC(0x1a1a12),palm:vC(vPick([0x9a8a5a,0x8e7e50]))
  };

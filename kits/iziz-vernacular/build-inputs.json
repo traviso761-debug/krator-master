@@ -241,7 +241,7 @@
     "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/iziz-vernacular/PORT.md": "b9f0671f656655ef1fb05fae86769e886f7dbf9b5e01d5e4db4ed4dbc2c431cb",
+    "kits/iziz-vernacular/PORT.md": "7588cf0e86ba14cf4e49e15d437f25f85805caec9780d8cc34981a0870e93c32",
     "kits/iziz-vernacular/build.py": "f294f0d69c31a18661df3b241f72fd7fb61a0de66e84a8033716636ffbadcf07",
     "kits/iziz-vernacular/desert/tex/dzAshlar.albedo.webp": "ce97e077f2244c41edd89a33cf8c89e7a3763f9d32b379bb57ed00dff947a71e",
     "kits/iziz-vernacular/desert/tex/dzAshlar.normal.webp": "47b8ec55533853fcd7e318642d2d69755528577ca07bd750b5c5045be00c6603",
@@ -278,9 +278,9 @@
     "kits/iziz-vernacular/desert/tex/dzSand.rough.webp": "512f076ebdcc6965c8fdb6935be219e0e7e909cbf845b72f733626b4d8512d93",
     "kits/iziz-vernacular/desert/tex/pack.json": "c80deb6ebaa56104bd08d580aa2ab2d9b725fa707f67d634b80f79bb4d95f902",
     "kits/iziz-vernacular/extra/88s-iz-desert-record.js": "5148ef3fb99249685b6b7a4f7e75baf715abc91e096d2f700084445895426ce8",
-    "kits/iziz-vernacular/extra/88t-iz-desert-parts.js": "d1d24160d7a3f92dc0315e89b448521664b26f84eb2d9207cc8e51e821ce5f11",
-    "kits/iziz-vernacular/extra/88u-iz-desert-houses.js": "c391976d7c4700a04cd2d692d81aa3750d4cb50c55e777375ec5d94a7b68b4db",
-    "kits/iziz-vernacular/extra/88v-iz-desert-fixed.js": "abcff421079564926740eb9a3c8830b8a6d1dd8bc9cfa6be58db2d663fd1e841",
+    "kits/iziz-vernacular/extra/88t-iz-desert-parts.js": "3322ede91bc0be4850a90b330a76d8c13638c15a773eaf55697dadce379a8e5a",
+    "kits/iziz-vernacular/extra/88u-iz-desert-houses.js": "c5da8f645e2a9c03b7eeb0b08564ca5924f3e9873dea4bcbaa4de275e3ba94ba",
+    "kits/iziz-vernacular/extra/88v-iz-desert-fixed.js": "3289df9d750bfea8d6430351bafe92791108464e3cb07439629c2ee80d2c9938",
     "kits/iziz-vernacular/src/00-vsheet-head.html": "de0050458c16c8726081840b975fd656a70f2e1afae19ba1fc2098d2405860cf",
     "kits/iziz-vernacular/src/69b-vern-mat.js": "4026d092d3da80fdb0bad37c23f89b9b7a9ef3bd0a40bab9102d1843d94e8469",
     "kits/iziz-vernacular/src/69c-vern-helpers.js": "fc766fae77146bc7d66d22cd9218e0ffb343c154bc26799e9bda11315e34d9cb",
@@ -392,16 +392,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/iziz-vernacular/build-manifest-desert.json": "3d86bc4b7a874836d681eb30baf73c13f461fe39d5480afdf01c78e8798620da",
+    "kits/iziz-vernacular/build-manifest-desert.json": "7fdf7f433d0f4f7ce7bf8df13df56756f748230aabadc9b0dc8c6375aea19a0e",
     "kits/iziz-vernacular/build-manifest.json": "3f2d65cb9b1951f29634d1930a3b646db4d1de1aea2dd483b24f9717161d7f1a",
-    "kits/iziz-vernacular/dist/iziz-vernacular-desert.html": "6677eef33e8b710d3c3d5d729aa5901f396c38d26b34945239d7dfdb048731fc",
+    "kits/iziz-vernacular/dist/iziz-vernacular-desert.html": "d54e830ced9e20bfefe7d07fcd9ff9faed6964bfd63930a15169a396e08e9058",
     "kits/iziz-vernacular/dist/iziz-vernacular-desert.tex.iziz-desert.js": "9a9529038f494b4a1f96da4add4326957d0c82b1d229b5c52b2ad9cbbc106d3d",
     "kits/iziz-vernacular/dist/iziz-vernacular-desert.tex.iziz-vernacular.js": "0743a241221a1acdcb4e71412857d9bb0d6414d8a25d540d3e98902989940153"
    },
    "outputs_raw": {
-    "kits/iziz-vernacular/build-manifest-desert.json": "3d86bc4b7a874836d681eb30baf73c13f461fe39d5480afdf01c78e8798620da",
+    "kits/iziz-vernacular/build-manifest-desert.json": "7fdf7f433d0f4f7ce7bf8df13df56756f748230aabadc9b0dc8c6375aea19a0e",
     "kits/iziz-vernacular/build-manifest.json": "3f2d65cb9b1951f29634d1930a3b646db4d1de1aea2dd483b24f9717161d7f1a",
-    "kits/iziz-vernacular/dist/iziz-vernacular-desert.html": "6677eef33e8b710d3c3d5d729aa5901f396c38d26b34945239d7dfdb048731fc",
+    "kits/iziz-vernacular/dist/iziz-vernacular-desert.html": "d54e830ced9e20bfefe7d07fcd9ff9faed6964bfd63930a15169a396e08e9058",
     "kits/iziz-vernacular/dist/iziz-vernacular-desert.tex.iziz-desert.js": "9a9529038f494b4a1f96da4add4326957d0c82b1d229b5c52b2ad9cbbc106d3d",
     "kits/iziz-vernacular/dist/iziz-vernacular-desert.tex.iziz-vernacular.js": "0743a241221a1acdcb4e71412857d9bb0d6414d8a25d540d3e98902989940153"
    }

@@ -4,14 +4,14 @@
 "index": {
 "meshes": 47,
 "leaves": 1,
-"tris": 109650,
-"cap": 109650,
-"arch": 109650,
+"tris": 114954,
+"cap": 114954,
+"arch": 114954,
 "shell": 0,
 "ground": 0,
 "cells": 53900,
-"items": 272294,
-"ms": 63
+"items": 279314,
+"ms": 68
 },
 "findings": [
 {

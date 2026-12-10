@@ -13,7 +13,7 @@
 function izdFixedColors(){
  return{
   rubble:vC(vPick([0xb4654a,0xa85c44,0xbc6e50])),brick:vC(vPick([0xc49470,0xb88a66])),mud:vC(vPick([0xc8a27a,0xbf9870])),
-  ochre:vC(vPick([0xd0632a,0xc85a24])),wood:vC(vPick([0x6e5238,0x5e4630])),reed:vC(0xb8a070),palm:vC(0x8a7a4a),
+  ochre:vC(vPick([0xd0632a,0xc85a24])),wood:vC(vPick([0xb08a60,0xa07c56])),reed:vC(0xb8a070),palm:vC(0x8a7a4a),
   pave:vC(0xa88a6a),dark:vC(0x2a2420),water:vC(0x2f5a5a),cloth:vC(0xd8702e)};
 }
 
@@ -46,7 +46,7 @@ function izdVaultRoom(item,vault,vend,x,z,w,h,d,c,t,roofC){
 /* a wind-catcher: a square shaft, dark slots on each face, a capping slab */
 function izdBadgir(item,x,y,z,s,h,c){
  vB(item,x,y,z,s,h,s,0,c);
- for(const ry of[0,Math.PI/2,Math.PI,-Math.PI/2])for(let i=0;i<2;i++){const q=loc(x,z,-s/4+i*s/2,s/2+.01,ry);vB('vDarkB',q[0],y+h-1.6,q[1],.2,1.2,.04,ry);}
+ for(const ry of[0,Math.PI/2,Math.PI,-Math.PI/2])for(let i=0;i<2;i++){const q=loc(x,z,-s/4+i*s/2,s/2+.01,ry);vnOpening(q[0],y+h-1.6,q[1],ry,.2,1.2,'shut',vC(0xb08a60));}   /* louvres */
  vB(item,x,y+h,z,s+.24,.2,s+.24,0,c);
 }
 
@@ -66,8 +66,8 @@ function buildVernDesertPost(G,o){reseed(8811+(o.v|0));
  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*S/2,z=sz*S/2;
   izdFlatRoom('dzBSand',x,z,TW,TH,TW,C.rubble,.6,C.mud);
   vnDoor(x-sx*.6,0,z-sz*TW/2,sz>0?Math.PI:0,1.0,2.0,'dzBAshlar',C.rubble,C.wood);
-  for(const ry of[sx>0?Math.PI/2:-Math.PI/2])for(const yy of[2.4,5.0]){const q=loc(x,z,0,TW/2+.01,ry);vB('vDarkB',q[0],yy,q[1],.16,.9,.04,ry);}
-  {const q=loc(x,z,0,TW/2+.01,sz>0?0:Math.PI);vB('vDarkB',q[0],5.0,q[1],.16,.9,.04,sz>0?0:Math.PI);}}
+  for(const ry of[sx>0?Math.PI/2:-Math.PI/2])for(const yy of[2.4,5.0]){const q=loc(x,z,0,TW/2+.01,ry);vnOpening(q[0],yy,q[1],ry,.16,.9,'shut',C.wood);}   /* the slits' shutters */
+  {const q=loc(x,z,0,TW/2+.01,sz>0?0:Math.PI);vnOpening(q[0],5.0,q[1],sz>0?0:Math.PI,.16,.9,'shut',C.wood);}}
  /* the gate: two tall piers, the arch block over the way, the leaves swung open, the orange band and the banner */
  for(const s of[-1,1])vB('dzBAshlar',s*(gap/2+1.1),0,S/2,2.2,6.6,T+.5,0,C.rubble);
  vB('dzBAshlar',0,4.3,S/2,gap,2.3,T+.5,0,C.rubble);
@@ -79,7 +79,7 @@ function buildVernDesertPost(G,o){reseed(8811+(o.v|0));
  const tx=-(gap/2+2.6+.1),tz=S/2-T/2-2.1;
  izdFlatRoom('dzBSand',tx-1.0,tz,4.6,3.4,3.8,C.rubble,.5,C.mud);
  vnDoor(tx+1.3,0,tz,Math.PI/2,1.0,2.0,'dzBAshlar',C.rubble,C.wood);
- vnWin(tx-1.0,1.3,tz-1.9,Math.PI,.7,.8,'dark','dzBPalmwood',C.wood);
+ vnWin(tx-1.0,1.3,tz-1.9,Math.PI,.7,.8,'shut','dzBPalmwood',C.wood);
  vB('dzBPalmwood',tx+1.8,.9,tz-.4,.5,.12,1.6,0,C.wood);   /* the toll board at the door */
  /* the travellers' rooms along the west wall: vaulted, their doors on the yard */
  for(let i=0;i<3;i++){const z=-8.8+i*5.0,x=-S/2+T/2+2.15;
@@ -90,16 +90,16 @@ function buildVernDesertPost(G,o){reseed(8811+(o.v|0));
  for(let i=0;i<=bays;i++){const x=-bays*bw/2+i*bw;vPst('dzPPalmwood',x,0,bz+2.1,.12,3.2,C.wood);}
  vB('dzBReed',0,3.1,bz,bays*bw+.4,.16,4.6,0,C.reed);
  for(let i=0;i<4;i++)vB('dzBPalmwood',-bays*bw/2+bays*bw*(i+.5)/4,3.0,bz,.14,.12,4.4,0,C.wood);
- for(let i=0;i<bays;i++){const x=-bays*bw/2+(i+.5)*bw;vB('dzBMud',x,0,bz-1.4,2.4,.6,.7,0,C.mud);vB('vDarkB',x,.5,bz-1.4,2.1,.11,.45,0);}
+ for(let i=0;i<bays;i++){const x=-bays*bw/2+(i+.5)*bw;vB('dzBMud',x,0,bz-1.4,2.4,.6,.7,0,C.mud);vB('dzBGach',x,.5,bz-1.4,2.1,.11,.45,0,C.water);}   /* the troughs' water */
  /* the cistern in the yard: a drum, the dome, the portal to its stair, two wind-catchers */
  const cz=2.0,r=3.2;
  kput('dzRBrick',[0,0,cz],null,[r,1.5,r],C.brick);
  kput('dzDBrick',[0,1.5,cz],null,[r,r*.78,r],C.brick);
  vBall('vFinial',0,1.5+r*.78+.1,cz,.16);
- vB('dzBBrick',0,0,cz+r+.3,1.8,2.6,1.4,0,C.brick);vB('vDarkB',0,0,cz+r+1.01,1.0,1.9,.04,0);
+ vB('dzBBrick',0,0,cz+r+.3,1.8,2.6,1.4,0,C.brick);vnOpening(0,0,cz+r+1.0,0,1.0,1.9,'door',C.wood);
  vB('dzBOchre',0,2.6,cz+r+.3,2.0,.2,1.6,0,C.ochre);
  for(const s of[-1,1])izdBadgir('dzBBrick',s*(r+1.0),0,cz-1.2,1.4,6.0,C.brick);
- vB('dzBMud',3.6,0,cz+4.2,1.6,.7,.6,0,C.mud);vB('vDarkB',3.6,.6,cz+4.2,1.3,.11,.35,0);   /* a trough by the stair */
+ vB('dzBMud',3.6,0,cz+4.2,1.6,.7,.6,0,C.mud);vB('dzBGach',3.6,.6,cz+4.2,1.3,.11,.35,0,C.water);   /* a trough by the stair */
  vnSacks(-5.5,.06,-2,4);vnCrate(-6.4,.06,-.2,.9,0);
 }
 
@@ -117,7 +117,7 @@ function buildVernWellHouse(G,o){reseed(8821+(o.v|0));
  /* the portal (a pishtaq) and the stair going down to the water: steps into a dark well */
  const pz=cz+r+.4;
  vB('dzBAshlar',cx,0,pz+.3,3.6,4.6,1.0,0,C.rubble);
- vB('vDarkB',cx,0,pz+.81,1.8,3.3,.04,0);
+ vnOpening(cx,0,pz+.8,0,1.8,3.3,'door',C.wood);
  vB('dzBOchre',cx,3.6,pz+.82,2.6,.24,.04,0,C.ochre);
  izdMerlons(cx-1.8,pz+.3,cx+1.8,pz+.3,4.6,1.0,'dzBAshlar',C.rubble);
  for(let k=0;k<4;k++)vB('dzBAshlar',cx,-.02-k*.18+.02,pz+1.2+k*.32,1.8,.12,.32,0,C.rubble);
@@ -128,12 +128,12 @@ function buildVernWellHouse(G,o){reseed(8821+(o.v|0));
  vB('dzBMud',cx+2.4,0,6.9,2.6,.7,1.0,0,C.mud);vB('dzBGach',cx+2.4,.62,6.9,2.3,.04,.7,0,C.water);
  /* the qanat's shaft mounds, running off behind (north) */
  for(let i=0;i<4;i++){const z=cz-r-3.0-i*3.4;
-  kput('dzRMud',[cx,0,z],null,[1.1,.45,1.1],C.mud);kput('vDarkB',[cx,.46,z],null,[.7,.02,.7],null);}
+  kput('dzRMud',[cx,0,z],null,[1.1,.45,1.1],C.mud);kput('dzBPalmwood',[cx,.46,z],null,[.8,.06,.8],C.wood);   /* the shaft's cover */}
  /* the keeper's cell, west of the cistern: vaulted, its door on the court */
  const kx=-(r+3.0),kz=1.6;
  izdVaultRoom('dzBBrick','dzVBrick','dzEBrick',kx,kz,3.6,3.0,4.0,C.brick,.45,C.mud);
  vnDoor(kx,0,kz+2.0,0,.95,1.95,'dzBMud',C.brick,C.wood);
- vnWin(kx+1.8,1.3,kz,Math.PI/2,.6,.7,'dark','dzBPalmwood',C.wood);
+ vnWin(kx+1.8,1.3,kz,Math.PI/2,.6,.7,'shut','dzBPalmwood',C.wood);
  /* the Izani mark: a sun-and-orb on the portal, the jars the keeper fills */
  vBall('vFinial',cx,3.95,pz+.9,.24);
  for(let i=0;i<5;i++)vBall('vGourd',cx-2.6+i*.4,.06,pz+2.2,.22,vC(vPick([0x9a5a38,0xb87a4a])),.3);
