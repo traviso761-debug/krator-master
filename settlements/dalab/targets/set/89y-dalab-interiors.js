@@ -29,6 +29,20 @@ if(typeof KratorFurniture!=='undefined'&&typeof KratorInteriors!=='undefined'&&t
   };
  }
 
+ /* the as-built N2 storey-y check (2026-12-08, as-built session B): 69e6 floors the lowest hollow block of each planned shell at
+    the higher of the block's foot and the plan's floor, so a block standing more than 0.35 m over the plan's storey draws the floor
+    over the rooms' records and every piece placed at the record is sunk in it (the palace mound's terraces read 1.0-1.46 m).
+    Published as KBUILDCHECK['storey-y'].dalab ({checked, bad, first}) for the verify harness */
+ if(typeof vnHollowFlush==='function'){
+  const KC=(globalThis.KBUILDCHECK=globalThis.KBUILDCHECK||{}),SY=(KC['storey-y']=KC['storey-y']||{}),M=SY.dalab=SY.dalab||{checked:0,bad:0,first:[]};
+  const fl0=vnHollowFlush;vnHollowFlush=function(C){
+   try{const low=new Map();for(const B of C.hollow||[])if(B.shell&&B.shell.floor!==false&&(!low.has(B.shell)||B.y<low.get(B.shell).y))low.set(B.shell,B);
+    for(const [S,B] of low){M.checked++;const d=B.y-S.y;if(d<=.35)continue;M.bad++;
+     if(M.first.length<8){const w=loc(C.x,C.z,B.x,B.z,C.ry||0);M.first.push({id:((C.D&&C.D.key)||'?')+' '+S.id,at:[+w[0].toFixed(2),+w[1].toFixed(2)],why:'floor drawn at the block foot '+d.toFixed(2)+' m over the plan\'s storey (y '+S.y+')'});}}}
+   catch(e){reportErr('storey-y dalab: '+((e&&e.message)||e));}
+   return fl0.apply(this,arguments);};
+ }
+
  const dafPlanSeed=(it,pre)=>{
   const B=it&&it.bodies;if(!B)return 0;let id=null;
   for(let i=0;i<B.length;i++){

@@ -386,7 +386,7 @@
     "kits/dalab/src/77-dalab-trades.js": "f9cd5f65340d69e243c1d2a7789497453efbd7ce7a679b11c2e872b91e1c28fd",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
-    "kits/interiors/sets/dalab.js": "a2a00f38db310962312dcaf3fe9f2f2d145aba5e9b4bcb94e5db1a0ac08dae39",
+    "kits/interiors/sets/dalab.js": "f736a37b1840dc1f17e77eff6e870b9ed0dd721352bb58861b710810b6ce4b10",
     "kits/interiors/sets/fellgang.js": "c34813fb7e6079add1830f35fcc4f49333d1667cce3ea080294266c6066ff28e",
     "kits/interiors/sets/tungang.js": "a21b9a625120b42a1f959f567e0453f2bc645533e49860a997bce4b8b56474da",
     "kits/interiors/sets/xanadu.js": "a3bfe119ee4551218af75b895493c441d030e23a69e99dafba7e7f6e5b3ee5fa",
@@ -949,7 +949,7 @@
    "listed_by": "code",
    "outputs": {
     "settlements/blakhed/build-manifest.json": "42370e22f6758fffe24b1bcce3ba49fbb55116394219ec0d4a10123db86a97d7",
-    "settlements/blakhed/dist/blakhed.html": "540c72a80f4378be72af299346489b4cde0f3c9c665ce210225db9feeaa7700e",
+    "settlements/blakhed/dist/blakhed.html": "8adb715e14a9695e3fc3c19bd953f5f9ee98cc8dba91aa1f2639d6896a033433",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "a0a62b0f6852601e8dd7abb8d1a0fdd06a03e519aeaa8f8e57baac2a7f093860",
     "settlements/blakhed/dist/blakhed.tex.dalab-2.js": "0aa5812648a25d805d149320707a66021d626e1fe7e077fd946ae46edcecd8d2",
@@ -962,7 +962,7 @@
    },
    "outputs_raw": {
     "settlements/blakhed/build-manifest.json": "42370e22f6758fffe24b1bcce3ba49fbb55116394219ec0d4a10123db86a97d7",
-    "settlements/blakhed/dist/blakhed.html": "540c72a80f4378be72af299346489b4cde0f3c9c665ce210225db9feeaa7700e",
+    "settlements/blakhed/dist/blakhed.html": "8adb715e14a9695e3fc3c19bd953f5f9ee98cc8dba91aa1f2639d6896a033433",
     "settlements/blakhed/dist/blakhed.tex.blakhed.js": "6e0f150be8f16a9101669460d982a3cdb825cbd188528014a4e99a1d8180693f",
     "settlements/blakhed/dist/blakhed.tex.catalog-furniture.js": "a0a62b0f6852601e8dd7abb8d1a0fdd06a03e519aeaa8f8e57baac2a7f093860",
     "settlements/blakhed/dist/blakhed.tex.dalab-2.js": "0aa5812648a25d805d149320707a66021d626e1fe7e077fd946ae46edcecd8d2",

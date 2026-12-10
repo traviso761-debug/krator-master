@@ -1,16 +1,16 @@
-# The Dalab set, as built: review (2026-12-08)
+# The Dalab set, as built: review (2026-12-10)
 
 `tools/asbuilt` (adapter `dalab`, the Xanadu base with `classify: 'generic'`) on `settlements/dalab/dist/dalab-set.html`
 (origin/main e28e98461): every building of the set and the rooms core/furnish's `interior()` furnishes (kept through
 `sets.furnish`), the modular houses (`dalab_mod_*@<seed>`) included. `FINDINGS.md` lists every finding; the sheets (133)
-are not committed. Nothing in the build was changed.
+are not committed. Rerun 2026-12-10 (the towns session, after the palace mound's fix): 565 findings (635 before); section 2 says what changed.
 
 The run (rerun on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt, which takes the kit's closed door leaves, `vDoorLeaf`,
 `vDoorGlass`, `vDoorHw`, as leaves by mesh): page ready in 9 s, no page errors (the `dist/dalab-set.tex.*.js` bundles pulled
 from LFS first); 73 units, 227 rooms; the index read 170 meshes, 1.08 M triangles, as architecture, and the leaves apart;
 635 findings; 28 s.
 
-## 0. Read first: the first run's blocked street doors were the tool's; 24 doors are blocked in the build
+## 0. Read first: the first run's blocked street doors were the tool's; 24 doors were blocked in the build (22 on 2026-12-10)
 
 The first run (the tool before 80d7744ac) read every closed door leaf as wall: the leaves share the kit's unit box, so the
 probe's geometry match for leaves missed them, and 84 street doors read "into a wall" with 221 of 227 rooms cut off. With
@@ -34,21 +34,26 @@ The cut-off rooms are the rooms behind these doors: the palace mound (10), the h
 (6), the guildhall (6), the Voth embassy (4), the scribes, the specimen house, the healers. Move the panels and tanks off
 the doorways (or the doors off them) and these open.
 
-## 1. Doors not cut (9 "not opened"; the first run's 45 were mostly leaves)
+## 1. Doors not cut (11 "not opened" on 2026-12-10, 9 before; the first run's 45 were mostly leaves)
 
 The rowhouse's party walls (`dEarth`: both doors between cottage and cottage 2, and between 2 and 3, 0.04 to 0.42 m off),
 the halls' west third dormitory (`vStone`, on the line) and the great rotunda (`dRelief`), the palace mound's audience hall
 and library, the cryo sanctum's rotunda: the drawn wall has no opening on the record's door line.
-## 2. The palace mound: every terrace's floor drawn over its records (38 pieces over a void)
+## 2. The palace mound (fixed in part, 2026-12-10)
 
-`dalab_palace_mound`'s three terraces stand 1.0 to 1.46 m over their rooms' records (lower terrace 4.59 against 3.2, mid
-9.26 against 7.8, upper 13.21 against 12.2), and 38 of the 41 "over a void" pieces are there (the upper living room 10,
-the mid hall 8, the study 7 ...): placed at the record's floor, inside the terrace's fill. The noble house A's upper
-storey is the same (+1.37 m, bedroom, second bedroom and study), and the priest compound, the chapterhouse, the high mound
-and the clinic (+0.85 m in noble house B's bed alcove). Set the rooms' `y` to the drawn floor, or the drawing to the
-records. The smithy's metate and forge stand over no floor at all (2 pieces).
+Fixed: the three terraces' bodies (kits/interiors/sets/dalab.js, dalab_palace_mound) now stand on the drawn floors (lower
+y 4.59, mid 9.26, upper 13.21: they stood 1.0 to 1.46 m under), and a build check keeps them there: 	argets/set/89y hooks
+the Vernacular's nHollowFlush and records every lowest block floored over its plan's storey in KBUILDCHECK['storey-y'].dalab
+(42 checked, none bad). Pieces over a void: 41 to 3; the terraces' three uncut doors are cut (KDOORCUT.vauto 6 uncut to 3).
 
-## 3. Ceilings and shells (53 "shorter", 142 "shell inside", 17 "taller")
+Open: the mound's earth (mounds) comes down through the terrace rooms. Their drawn ceilings are 1.0 to 2.0 m under the
+records' tops (lower 7.85 to 8.06, mid 11.97 to 12.39, upper 15.28 to 15.47), the mid hall's and upper living room's second
+doors and the audience hall's meet the mound 0.15 to 0.38 m out, and the terrace rooms are still cut off (with the east wing's
+library, whose door meets Stone, and the sanctum, whose door meets a relief). The mound needs hollowing round its rooms
+(the builder) or the rooms lower records; a ruling for the owner. The noble house A's upper storey (+1.37 m), the priest
+compound, the chapterhouse, the high mound and the clinic stand as before (18 "floor").
+
+## 3. Ceilings and shells (57 "shorter", 117 "shell inside", 16 "taller" on 2026-12-10; 53, 142, 17 before)
 
 - The huts and the compound's huts read their drawn ceiling 0.55 to 0.62 m under the record's top (1.65 to 2.33 m from
   the floor), and 142 rooms have the outer architecture inside them (122 to 225 m² of faces in a single hut): the thatch

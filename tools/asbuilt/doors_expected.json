@@ -34,8 +34,8 @@
    "qiblai": 16
   },
   "dalab-set.html": {
-   "_why": "69e6 on the Dalab set: 62 planned, 56 cut, 6 uncut (dalab_warehouse: its face holds no opening; dalab_palace_mound terraces: on no hollow face) (2026-12-07).",
-   "vauto": 6
+   "_why": "69e6 on the Dalab set: 62 planned, 59 cut, 3 uncut (dalab_warehouse, dalab_biogel_vat, dalab_tithe_barn: the face outward of the room line holds no opening) (2026-12-10; the palace mound terraces cut since their bodies stand on the drawn floors).",
+   "vauto": 3
   },
   "blakhed.html": {
    "_why": "69e6: 45 planned, 44 cut, 1 uncut: xa_temple, on no hollow face (2026-12-07).",

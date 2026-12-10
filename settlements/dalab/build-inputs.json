@@ -262,7 +262,7 @@
     "kits/dalab/src/77-dalab-trades.js": "f9cd5f65340d69e243c1d2a7789497453efbd7ce7a679b11c2e872b91e1c28fd",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
-    "kits/interiors/sets/dalab.js": "a2a00f38db310962312dcaf3fe9f2f2d145aba5e9b4bcb94e5db1a0ac08dae39",
+    "kits/interiors/sets/dalab.js": "f736a37b1840dc1f17e77eff6e870b9ed0dd721352bb58861b710810b6ce4b10",
     "kits/interiors/sets/highlands.js": "10c548663f0dfd9afdf8780bb66323005114e6709fb86adc30d6685f3acda314",
     "kits/interiors/src/10-core.js": "4b940cf3cadd55615825e748e9179aa06ff8984be2d92dbefc3d085ae91e24e5",
     "kits/interiors/src/20-rooms.js": "d01b328fd9eccaae3aa3dac5b7fbd04871cd3ab587be35af1515168a6bae162c",
@@ -328,7 +328,7 @@
     "settlements/dalab/targets/city/91z-views.js": "ec14935b9c99fb281b6bbdcbaa132153878b9090ad6d07f45f53cdbf297d33e8",
     "settlements/dalab/targets/city/93-city-ui.js": "b9b6e1823a55bde33da746fcbda468f13f1514121286151f2049383b55a29ce4",
     "settlements/dalab/targets/city/95-city-life.js": "d591b63d6736b20411a77c039f285a599f6d364d9375adf8f5c942acee4449dc",
-    "settlements/dalab/targets/set/89y-dalab-interiors.js": "a04e4d0bf52559c821a95e39fa051eaf2b1c48d78bbf2ea7fb01abf319097f61",
+    "settlements/dalab/targets/set/89y-dalab-interiors.js": "ab0fa749a57861cbcca4664274c5f7d731971401338b1b3e7f6477d62f67c643",
     "settlements/dalab/targets/set/89z-rows.js": "a1d4972acb6084314fc08e120ad720c98a7cacbca3feb4700f9d166672929f26",
     "settlements/dalab/targets/set/91z-views.js": "f0367e954931e96fb1a14abd71e327a6e8b58ed41db9e580409daf2b746f7167",
     "settlements/dalab/tex/cloth.albedo.webp": "5f30b44e60a910aa92157f3a8f748f59b3159057cb0978662e36410cca9be4bb",
@@ -458,7 +458,8 @@
     "settlements/dalab/tex/woodV.rough.webp": "8df792868de730da67949922940e6e1ae855351c9d3d1ae092ed812b05e91d84",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -480,8 +481,8 @@
    "outputs": {
     "settlements/dalab/VENDOR.json": "d871a675319d47e91b4b88defbadd97f9b688dcbf1d8d98b9e42ef40d197b3cd",
     "settlements/dalab/build-manifest-city.json": "00cc0df036bbe7096f525b9e7958639e59fec284f88749f1a834ae52a7517b75",
-    "settlements/dalab/build-manifest-set.json": "77a4199c9e2c75a79a1328c3d3177e0e0d2523fa27ccd432e2b57877a4ec54bf",
-    "settlements/dalab/dist/dalab-set.html": "c306c9f2a1281082500ca6491686f9d2ac397d31dc36b04d7548f0198d3533d7",
+    "settlements/dalab/build-manifest-set.json": "3def7bdc7bec332f492e8d5e2404f99f75e45d492ec88c6660f35c3e4775620e",
+    "settlements/dalab/dist/dalab-set.html": "a4278a002061d579ece4c177295fd8be6b9f6ed46a8308df890851c0b6d95af8",
     "settlements/dalab/dist/dalab-set.tex.dalab-2.js": "73c99d90ff641c690e3187689d5cac5c1d07c9692cbc9186e88a4eaf9765e595",
     "settlements/dalab/dist/dalab-set.tex.dalab.js": "98504d6c34bbe9a059887052e04f3448e6f0c1a0718d9ab1e905fcd8f8646ecf",
     "settlements/dalab/dist/dalab-set.tex.swlowlands.js": "77d631e5d0ffb21e5e22e264c75b4e5767d62828265c33983c03e2687bb5e3b7",
@@ -493,8 +494,8 @@
    "outputs_raw": {
     "settlements/dalab/VENDOR.json": "d871a675319d47e91b4b88defbadd97f9b688dcbf1d8d98b9e42ef40d197b3cd",
     "settlements/dalab/build-manifest-city.json": "e964f259daaf091934104d050da985e283708626ec9e1356faec867db4fd9630",
-    "settlements/dalab/build-manifest-set.json": "b8849bdaff19f8169a1778acc3264fdb0efa3114c47307d11ba24ca3233e6574",
-    "settlements/dalab/dist/dalab-set.html": "c306c9f2a1281082500ca6491686f9d2ac397d31dc36b04d7548f0198d3533d7",
+    "settlements/dalab/build-manifest-set.json": "f8b80bcb5d9ea784a13dcb789996d052df850d981b0a881d69514275d0c70ed3",
+    "settlements/dalab/dist/dalab-set.html": "a4278a002061d579ece4c177295fd8be6b9f6ed46a8308df890851c0b6d95af8",
     "settlements/dalab/dist/dalab-set.tex.dalab-2.js": "73c99d90ff641c690e3187689d5cac5c1d07c9692cbc9186e88a4eaf9765e595",
     "settlements/dalab/dist/dalab-set.tex.dalab.js": "98504d6c34bbe9a059887052e04f3448e6f0c1a0718d9ab1e905fcd8f8646ecf",
     "settlements/dalab/dist/dalab-set.tex.swlowlands.js": "77d631e5d0ffb21e5e22e264c75b4e5767d62828265c33983c03e2687bb5e3b7",

@@ -1,5 +1,12 @@
 # kits/interiors — known issues
 
+- [ ] **`verify.py --sets --assert` fails 24 assertions on origin/main's sets** (checked 2026-12-10 by the towns session with and
+      without its Dalab change: the same list). `dalab_shops`: its upper storey has no stair or ladder (no room for one), so the store
+      cannot be reached from the street (4). Residences short of containers: `dalab_giant_hall` (4 units: 3 food, 2 item),
+      `dalab_giant_household` (2 units: no food), `br_bldg_rock_room_front` and its twin (no food) (5). Heights:
+      `khaayken_court_hanging` in `yt_chief_hall` and `khaayken_court_mask_board` in `yt_urasa` taller than the room (3). The run
+      also stalls after its checks (the watchdog kills it at 25 min): read the log, not the exit code.
+
 `verify.py --assert` passes on the demo, and `verify.py --sets --assert` on the building sets (978 rooms in 282
 items of five sets, every residence holding a bed, a food container and an item container per household).
 The demo: (37 rooms: 21 single rooms and 16 in 4 planned buildings, about 200
