@@ -100,7 +100,7 @@ side=side)` and `KMAT.bindMat('northbasin', MAT, {alias:{...}})`; `kits/dilihan/
 flat earth roof; the uplands and the lush south shore give log under shingle or sod. A house on an edge may take one of
 each.
 
-## 5. Kit pieces (7 frames, 55 parts)
+## 5. Kit pieces (7 frames, 56 parts)
 
 | Frame | Cells | Ground | Wealth | Reads as |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ each.
 | window (6) | `slit`, `gut`, `shutter` (painted; orange on Iziz-leaning houses), `nalichnik` (carved casing), `glazed` (rich only), `blank` |
 | roof (6) | `sod`, `reed` (hipped thatch), `earth` (flat), `burdei` (earth mound), `shingle` (uplands, lush shore), `sheet` (salvaged patch) |
 | ridge and top (7) | `okhlupen`, `rozetka`, `chimney` (Jimjam brick), `stack` (clustered brick, rich), `smokehole`, `funnel` (NBHULK funnel chimney), `stones` (sod weights) |
-| annex (8) | `byre`, `barn`, `granary` on posts, `banya`, `cellar` mound, `leanTo`, `boatShed`, `plateShed` (hull-plate byre or shed, NBHULK) |
+| annex (9) | `byre`, `barn`, `granary` on posts, `banya`, `cellar` mound, `leanTo`, `boatShed`, `plateShed` (hull-plate byre or shed, NBHULK), `watchtower` (the guard's tower beside a house that is not a koshki) |
 | yard (7) | `wattle` fence, `rail` fence, `drystone`, `rammed` wall, `stockade` (palisade; `platePalisade` near the beds), `gate` (column gateposts), `well` with sweep |
 | dress (6) | `shrine` (kapliczka), `dungStack`, `woodpile`, `veranda` (Iziz), `dayMark` (Jimjam almanac mark over the door, guess), `patch` |
 
@@ -187,11 +187,17 @@ before it is drawn), `core/door` (real leaves), `core/materials` (the shared tab
 `kits/interiors`, and `core/hamlet` for placement (HF4). No new PRNG, noise, sky or harness; `tools/check_core_use.py` runs
 before each step is called done.
 
+**As built in HF0.** The record keys parts by slot type (`w_`, `d_`, `win_`, `r_`, `fl_`, `rg_`, `an_`, `y_`, `dr_`); the plan's
+"ridge and top" slot is two, `<cell>.flue` (chimney, stack, smoke hole, funnel) and `<cell>.ridge` (okhlupen, rozetka, sod
+stones). Sod roofs also sit on log walls (the Rustic turf arestue). The guard is drawn with the frame, so the annex sites
+always hold what the occupant and the guard need. Lots: poor 20 x 16, middle 24 x 22, rich 30 x 28 m. Measured over 10,000
+seeds a wealth: guarded 0.25 to 0.27, record triangles at most 3,040 / 4,300 / 5,250 (the drawer adds the shells' detail).
+
 ## 9. Steps
 
 | Step | What | Done when |
 |---|---|---|
-| HF0 | `88p` record; `tests/test-hl-frontier.js` (`T.neg`: a 5 m pole span, sod on turluk, a guard rate off its band) | every rule holds over 10,000 seeds a wealth |
+| HF0 (done 2026-12-10) | `88p` record; `tests/test-hl-frontier.js` (`T.neg`: a 5 m pole span, sod on turluk, a guard rate off its band) | every rule holds over 10,000 seeds a wealth |
 | HF1 | the Highlands kit reads `kits/north-basin/materials.json`; `88q`, `88r` for `burdei`, `soddy`, `khata`; a `frontier` row on the Highlands sheet; a headless draw test | 24 seeds a wealth draw, under the caps |
 | HF2 | interior item, per-cell shell, `tests/test-hl-frontier-interiors.js`, the as-built pass | every door into a room, every room reached |
 | HF3 | `izba`, `dvor`, `koshki`, the NBHULK annexes, the four civic records; `verify.py --assert` on a GPU lane | rows verify; the owner looks at one shot a row |
