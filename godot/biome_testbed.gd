@@ -135,6 +135,7 @@ var _shot_path := ""
 var _shot_frames := 0
 var _batch_jobs: Array = []
 var _batch_idx := -1
+var _station_pois: Array = []
 var _atm_clock := 0.0
 var _sculpted_core_y := PackedFloat32Array()
 var _sculpted_core_v_at := PackedInt32Array()
@@ -2885,6 +2886,7 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 					"target": station_center,
 					"walk": false,
 				})
+	_station_pois = pois
 	host_ui.set_custom_pois(pois)
 
 	# Build NW-lit Minimap relief around station_center
@@ -3536,6 +3538,16 @@ func _apply_batch_job(job: Dictionary) -> void:
 				walker.global_position = Vector3(eye_j.x, gh_j + 0.05, eye_j.z)
 		grass_pass.call("rebuild_now", cam.global_position)
 		understory_pass.call("rebuild_understory_now", cam.global_position)
+	elif job.has("poi"):
+		var poi_q := str(job["poi"]).to_lower()
+		for p_v: Variant in _station_pois:
+			if p_v is Dictionary:
+				var pd := p_v as Dictionary
+				if str(pd.get("label", "")).to_lower().contains(poi_q) and pd.get("eye") is Vector3 and pd.get("target") is Vector3:
+					_pose_camera_and_walker(pd["eye"] as Vector3, pd["target"] as Vector3, false)
+					grass_pass.call("rebuild_now", cam.global_position)
+					understory_pass.call("rebuild_understory_now", cam.global_position)
+					break
 	elif not reloaded:
 		load_station(bid, sid)
 		if job.has("hour") and sky != null:

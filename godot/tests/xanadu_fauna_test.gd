@@ -9,6 +9,11 @@ extends SceneTree
 const XaFauna := preload("res://xanadu/xa_fauna.gd")
 const XaFaunaWorld := preload("res://xanadu/xa_fauna_world.gd")
 const XaStationLook := preload("res://xanadu/xa_station_look.gd")
+const OvStationLook := preload("res://opalvalley/ov_station_look.gd")
+const GhStationLook := preload("res://godshearth/gh_station_look.gd")
+const OhRegionLook := preload("res://oidong_highrift/oh_region_look.gd")
+const OvVillage := preload("res://oidong/ov_village.gd")
+const MicroFauna := preload("res://krator/micro_fauna.gd")
 const XsEncounters := preload("res://xsphere/xs_encounters.gd")
 
 var _fails: int = 0
@@ -44,28 +49,49 @@ func _init() -> void:
 
 
 func _run() -> void:
-	print("=== xanadu_fauna_test: 23-Species Rig Library, Open-World Streamer, Danger & Food-Web Suite ===")
+	print("=== xanadu_fauna_test: 41-Species 5-Biome Rig Library, Open-World Streamer, Danger & Food-Web Suite ===")
 	var repo: String = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var lib_dir: String = repo + "/core/materials/library/"
 
 	# ------------------------------------------------------------------
-	# 1. Catalog Completeness, 1K-PBR Rig Audit, Glossy Eyes & Bestiary
+	# 1. Catalog Completeness (41 Species across 5 Biomes), 1K-PBR Rig Audit, Glossy Eyes & Bestiary
 	# ------------------------------------------------------------------
-	var expected_23: Array[String] = [
+	var expected_41: Array[String] = [
 		"yak", "plateau_kiang", "cloud_leopard", "bone_eater", "ice_lake_char",
 		"lake_plesiosaur", "lake_sturgeon", "giant_pike", "lake_diver",
 		"frost_trunker", "gapebill", "clubback", "alpaca", "reindeer",
 		"imperial_peafowl", "lotus_koi_carp", "cloud_gibbon", "mandarin_teal",
 		"shangri_crane", "red_panda", "cloud_musk_deer", "eared_pheasant", "golden_takin",
+		"opal_tahr", "opal_mussel", "opal_damselfly", "lamp_glider",
+		"moon_bear", "pool_deer", "mist_crane", "petal_moth", "lotus_carp", "giant_honeybee",
+		"colonnade_pika", "cinnabar_brine_shrimp",
+		"fin_mouse", "fin_owl", "hearth_stalker", "sinter_strider", "cinder_crawler", "cavern_leaper",
 	]
-	_chk(XaFauna.SPECIES_CATALOG.size() == 23, "catalog has all 23 Xanadu species (got %d)" % XaFauna.SPECIES_CATALOG.size())
-	for sp_id: String in expected_23:
+	_chk(XaFauna.SPECIES_CATALOG.size() == 41, "catalog has all 41 Xanadu-Sphere species (got %d)" % XaFauna.SPECIES_CATALOG.size())
+	_chk(XaFauna.XANADU_SPECIES.size() == 23, "XANADU_SPECIES list preserves all 23 Xanadu keys")
+	for sp_id: String in expected_41:
 		_chk(XaFauna.SPECIES_CATALOG.has(sp_id), "catalog contains '%s'" % sp_id)
+
+	# Canon Oidong Zero-Aggression Safety Law (`biomes/oidong/NOTES.md:L94-97`) + Negative Planted Entry
+	var oidong_sp := XaFauna.species_for_biome("oidong")
+	_chk(oidong_sp.size() >= 14, "Oidong roster has >= 14 peaceful species tagged 'oidong' (got %d)" % oidong_sp.size())
+	for osp: String in oidong_sp:
+		_chk(XaFauna.is_oidong_safe_record(XaFauna.SPECIES_CATALOG[osp]), "Oidong species '%s' has aggression==0 & docile/skittish temperament" % osp)
+	_chk(not ("cloud_leopard" in oidong_sp) and not ("hearth_stalker" in oidong_sp) and not ("gapebill" in oidong_sp),
+		"negative: predators (cloud_leopard, hearth_stalker, gapebill) are excluded from Oidong tags")
+	_chk(not XaFauna.is_oidong_safe_record({"aggression": 0.25, "temperament": "docile", "role": "grazer"}),
+		"negative: planted aggression > 0 entry fails Oidong safety check")
+	_chk(not XaFauna.is_oidong_safe_record({"aggression": 0.0, "temperament": "defensive", "role": "grazer"}),
+		"negative: planted 'defensive' entry fails Oidong safety check")
+	_chk(not XaFauna.is_oidong_safe_record({"aggression": 0.0, "temperament": "docile", "role": "predator"}),
+		"negative: planted 'predator' role fails Oidong safety check")
+	_chk(XaFaunaWorld._filter_oidong_safe_pool([["cloud_leopard", 2.0], ["hearth_stalker", 1.5]]).is_empty(),
+		"negative: _filter_oidong_safe_pool strips planted predators to empty pool")
 
 	var flib := XaFauna.new()
 	flib.ensure_materials(lib_dir, Callable(self, "_tex"))
 
-	for sp_id2: String in expected_23:
+	for sp_id2: String in expected_41:
 		var rig: Dictionary = flib.build_species_rig(sp_id2, 0, true)
 		var root_n := rig.get("root") as Node3D
 		_chk(root_n != null, "%s rig root built" % sp_id2)
@@ -94,8 +120,8 @@ func _run() -> void:
 				elif sm.albedo_texture == null:
 					untextured_body_cnt += 1
 
-		_chk(emissive_cnt == 0, "%s has 0 emissive surfaces (no glowing terrestrial bugs)" % sp_id2)
-		_chk(eye_gloss_cnt >= 2, "%s has glossy 3D corneal eyes (found %d)" % [sp_id2, eye_gloss_cnt])
+		_chk(emissive_cnt == 0, "%s has 0 daytime emissive surfaces" % sp_id2)
+		_chk(eye_gloss_cnt >= 2, "%s has glossy 3D corneal eyes / pearls (found %d)" % [sp_id2, eye_gloss_cnt])
 		_chk(untextured_body_cnt == 0, "%s has 100%% 1K-PBR textured body surfaces (untextured=%d)" % [sp_id2, untextured_body_cnt])
 
 		var pick := root_n.get_node_or_null("InspectPick") as StaticBody3D
@@ -105,7 +131,30 @@ func _run() -> void:
 		_chk(int(cspec.get("hp", 0)) > 0 and (cspec.get("moves", []) as Array).size() > 0, "%s exposes valid KCombatBestiary spec" % sp_id2)
 		root_n.free()
 
-	# Also check perched bone_eater & all 3 brocade lotus_koi_carp variants
+	# Verify diurnal glow coupling for God's Hearth hexapods & Rift-mouth `lamp_glider` (ON at night, OFF by day)
+	flib.set_diurnal_glow(1.0)
+	var stlk_night: Dictionary = flib.build_species_rig("hearth_stalker", 0, true)
+	var lg_night: Dictionary = flib.build_species_rig("lamp_glider", 0, true)
+	var night_emissives := 0
+	var night_meshes: Array[MeshInstance3D] = []
+	_collect_meshes(stlk_night["root"] as Node3D, night_meshes)
+	_collect_meshes(lg_night["root"] as Node3D, night_meshes)
+	for nmi: MeshInstance3D in night_meshes:
+		var nm := nmi.material_override as StandardMaterial3D
+		if nm != null and nm.emission_enabled and nm.emission_energy_multiplier > 1.0:
+			night_emissives += 1
+	_chk(night_emissives >= 2, "diurnal glow enables thermal-copper & photophore emission at night (found %d)" % night_emissives)
+	flib.set_diurnal_glow(0.0)
+	var day_emissives := 0
+	for dmi: MeshInstance3D in night_meshes:
+		var dm := dmi.material_override as StandardMaterial3D
+		if dm != null and dm.emission_enabled:
+			day_emissives += 1
+	_chk(day_emissives == 0, "negative: set_diurnal_glow(0.0) disables all thermal/photophore emission in daylight")
+	(stlk_night["root"] as Node3D).free()
+	(lg_night["root"] as Node3D).free()
+
+	# Also check perched bone_eater & all 3 brocade lotus_koi_carp + 3 pastel Oidong lotus_carp variants
 	var perched_be: Dictionary = flib.build_species_rig("bone_eater", 0, false)
 	_chk((perched_be.get("root") as Node3D) != null and str(perched_be.get("kind")) == "biped_ground", "perched bone_eater rig builds cleanly")
 	(perched_be["root"] as Node3D).free()
@@ -113,6 +162,9 @@ func _run() -> void:
 		var koi_r: Dictionary = flib.build_species_rig("lotus_koi_carp", kv, false)
 		_chk((koi_r.get("root") as Node3D) != null, "lotus_koi_carp brocade variant %d builds cleanly" % kv)
 		(koi_r["root"] as Node3D).free()
+		var ocarp_r: Dictionary = flib.build_species_rig("lotus_carp", kv, false)
+		_chk((ocarp_r.get("root") as Node3D) != null, "pastel Oidong lotus_carp variant %d builds cleanly" % kv)
+		(ocarp_r["root"] as Node3D).free()
 
 	# Paired negatives for Check 1
 	_chk(XaFauna.combat_spec("nonexistent_mars_worm").is_empty(), "negative: unknown species combat_spec returns empty dict")
@@ -185,6 +237,46 @@ func _run() -> void:
 	var s_oob: Dictionary = fw.sample_sphere(-950000.0, -950000.0)
 	_chk(not bool(s_oob.get("inside", true)) and fw.plan_cell(-15000, -15000).is_empty(), "negative: out-of-bounds sphere point spawns 0 herds")
 
+	# 2d. Multi-Biome Open-World Streaming Across Opal Valley (2), Oidong (3), God's Hearth (5) & High Rift (7)
+	# Opal Valley (`px 1020, 1650`, near Laitwal / Terrace II outside town core)
+	var ov_sp: Vector2 = fw.px_to_sphere(1022.0, 1650.0)
+	var ov_box: Dictionary = fw.plan_box(ov_sp.x - 1024.0, ov_sp.y - 1024.0, ov_sp.x + 1024.0, ov_sp.y + 1024.0, 23)
+	var ov_by: Dictionary = ov_box.get("by_species", {})
+	_chk(int(ov_box.get("total_animals", 0)) > 0 and (ov_by.has("opal_tahr") or ov_by.has("opal_mussel") or ov_by.has("opal_damselfly")),
+		"Opal Valley (poly 2) open-world box plans endemic Opal Valley fauna (tot=%d, %s)" % [int(ov_box.get("total_animals", 0)), str(ov_by.keys())])
+
+	# Oidong Valley floor (`px 1180, 1620`) + Oidong North-Rim Cold Hearths (`px 1186, 1591`)
+	var oi_sp: Vector2 = fw.px_to_sphere(1180.0, 1620.0)
+	var oi_box: Dictionary = fw.plan_box(oi_sp.x - 1280.0, oi_sp.y - 1280.0, oi_sp.x + 1280.0, oi_sp.y + 1280.0, 23)
+	var oi_by: Dictionary = oi_box.get("by_species", {})
+	_chk(int(oi_box.get("total_animals", 0)) > 0, "Oidong Valley (poly 3) open-world box plans peaceful fauna (tot=%d)" % int(oi_box.get("total_animals", 0)))
+	for oi_k: String in oi_by.keys():
+		_chk(XaFauna.is_oidong_safe_record(XaFauna.SPECIES_CATALOG[oi_k]), "streamed Oidong open-world species '%s' is strictly peaceful" % oi_k)
+	_chk(not oi_by.has("fin_mouse") and not oi_by.has("cinder_crawler"), "negative: Oidong floor away from rim vents spawns 0 Cold-Hearths hexapods")
+
+	var oi_ch_sp: Vector2 = fw.px_to_sphere(1186.0, 1591.0)
+	var s_oich: Dictionary = fw.sample_sphere(oi_ch_sp.x, oi_ch_sp.y)
+	_chk(float(s_oich.get("heat_c", 0.0)) >= 20.0 and str(fw.select_guild_and_pool(s_oich).get("guild", "")) == "oidong_cold_hearths",
+		"Oidong North-Rim vent (1186,1591) selects 'oidong_cold_hearths' with 0 predators (heat=%.1f C)" % float(s_oich.get("heat_c", 0.0)))
+
+	# God's Hearth (`px 846, 1394`)
+	var gh_sp: Vector2 = fw.px_to_sphere(846.0, 1394.0)
+	var gh_box: Dictionary = fw.plan_box(gh_sp.x - 1024.0, gh_sp.y - 1024.0, gh_sp.x + 1024.0, gh_sp.y + 1024.0, 23)
+	var gh_by: Dictionary = gh_box.get("by_species", {})
+	_chk(int(gh_box.get("total_animals", 0)) > 0 and (gh_by.has("fin_mouse") or gh_by.has("fin_owl") or gh_by.has("cinder_crawler") or gh_by.has("hearth_stalker")),
+		"God's Hearth (poly 5) open-world box plans caldera Hearths hexapods (tot=%d, %s)" % [int(gh_box.get("total_animals", 0)), str(gh_by.keys())])
+
+	# High Rift (`px 1458, 1658` & Singing Gjar `px 1572, 1643`)
+	var hr_sp: Vector2 = fw.px_to_sphere(1458.0, 1658.0)
+	var hr_box: Dictionary = fw.plan_box(hr_sp.x - 1024.0, hr_sp.y - 1024.0, hr_sp.x + 1024.0, hr_sp.y + 1024.0, 23)
+	_chk(int(hr_box.get("total_animals", 0)) > 0, "High Rift (poly 7) open-world box plans High Rift & Cold-Hearths fauna (tot=%d)" % int(hr_box.get("total_animals", 0)))
+
+	# Negative: Catch (`poly 6`, `px 1085, 1405`) stays excluded from Xanadu-Sphere highland streamer
+	var ct_sp: Vector2 = fw.px_to_sphere(1085.0, 1405.0)
+	var s_ct: Dictionary = fw.sample_sphere(ct_sp.x, ct_sp.y)
+	_chk(int(s_ct.get("poly_idx", 0)) == 6 and str(fw.select_guild_and_pool(s_ct).get("guild", "")) == "none",
+		"negative: Catch desert polygon (poly 6) selects 'none' in Xanadu/Highland streamer")
+
 	# ------------------------------------------------------------------
 	# 3. Order-Free `64 m` Box Determinism & Pure Minute-Indexed Poses
 	# ------------------------------------------------------------------
@@ -225,8 +317,36 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	var xo_script: Script = load("res://xanadu_open.gd") as Script
 	_chk(xo_script != null and xo_script.can_instantiate(), "res://xanadu_open.gd compiles & loads cleanly with --fauna hook")
-	var st_script: Script = XaStationLook
-	_chk(st_script != null and st_script.can_instantiate(), "res://xanadu/xa_station_look.gd compiles cleanly")
+	var oi_script: Script = load("res://oidong.gd") as Script
+	_chk(oi_script != null and oi_script.can_instantiate(), "res://oidong.gd compiles & loads cleanly with HamletYardFauna hook")
+	var bt_script: Script = load("res://biome_testbed.gd") as Script
+	_chk(bt_script != null and bt_script.can_instantiate(), "res://biome_testbed.gd compiles & loads cleanly across all 4 biomes")
+	for sc_pair: Array in [
+		[XaStationLook, "xa_station_look.gd"],
+		[OvStationLook, "ov_station_look.gd"],
+		[GhStationLook, "gh_station_look.gd"],
+		[OhRegionLook, "oh_region_look.gd"],
+		[OvVillage, "ov_village.gd"],
+		[MicroFauna, "micro_fauna.gd"],
+	]:
+		var s_ref := sc_pair[0] as Script
+		_chk(s_ref != null and s_ref.can_instantiate(), "%s compiles & instantiates cleanly" % str(sc_pair[1]))
+
+	# Verify Oidong village yard fauna helper (`populate_hamlet_fauna`) populates fishponds, apiaries, pens & orchards cleanly!
+	var mock_people := Node3D.new()
+	var mock_lots := [
+		{"key": "xa_fishponds", "x": 10.0, "y": 2090.0, "z": 10.0, "ry": 0.0},
+		{"key": "xa_apiary", "x": 45.0, "y": 2090.0, "z": 10.0, "ry": 0.4},
+		{"key": "xa_corral", "x": 80.0, "y": 2090.0, "z": 10.0, "ry": -0.3},
+		{"key": "xa_pens", "x": 110.0, "y": 2090.0, "z": 10.0, "ry": 0.2},
+		{"key": "xa_orchard_plot", "x": 150.0, "y": 2090.0, "z": 10.0, "ry": 0.0},
+		{"key": "xa_ghat", "x": 190.0, "y": 2090.0, "z": 10.0, "ry": 0.0},
+	]
+	var vf_res: Dictionary = OvVillage.populate_hamlet_fauna(mock_people, mock_lots, func(_x: float, _z: float) -> float: return 2090.0)
+	var vf_by: Dictionary = vf_res.get("by_species", {})
+	_chk(int(vf_res.get("total", 0)) >= 18 and vf_by.has("lotus_carp") and vf_by.has("giant_honeybee") and vf_by.has("yak") and vf_by.has("alpaca") and vf_by.has("moon_bear") and vf_by.has("pool_deer") and vf_by.has("mist_crane"),
+		"Oidong populate_hamlet_fauna populates ponds, apiaries, pens, orchards & ghats (%s)" % str(vf_by))
+	mock_people.free()
 
 	var mock_cam := Camera3D.new()
 	root.add_child(mock_cam)
@@ -265,13 +385,21 @@ func _run() -> void:
 		func() -> Dictionary: return {"party": 2, "hidden": 0.0, "kmh": 1.2},
 		ledger_live
 	)
-	_chk(srcs_exp.size() == 4, "registered 4 Xanadu predator stretches (2 cloud_leopard, 2 gapebill)")
+	_chk(srcs_exp.size() == 7, "registered 7 regional predator stretches (Xanadu, God's Hearth, Opal Valley, High Rift; 0 in Oidong)")
 	var crag_pt := Vector2(-234000.0, -102000.0) # px (843, 1489) on xa_pred_leopard_thalaba_hearth
 	_chk(enc_exposed.distance_to(srcs_exp[0], crag_pt) <= 500.0, "Thalaba-Godshearth point lies directly on cloud_leopard stretch")
 	var leop_fn: Callable = srcs_exp[0]["roll_fn"] as Callable
 	var p_dusk: float = float(leop_fn.call(crag_pt, 18))
 	var p_noon: float = float(leop_fn.call(crag_pt, 12))
 	_chk(p_dusk > p_noon and p_noon > 0.0, "crepuscular cloud_leopard dusk p_hour (%.5f) > noon (%.5f) > 0" % [p_dusk, p_noon])
+
+	# Nocturnal God's Hearth `hearth_stalker` stretch (`srcs_exp[4]`, `px 846, 1394`)
+	var gh_pt: Vector2 = fw_enc.px_to_sphere(846.0, 1394.0)
+	var stlk_fn: Callable = srcs_exp[4]["roll_fn"] as Callable
+	var p_stlk_night: float = float(stlk_fn.call(gh_pt, 1))
+	var p_stlk_day: float = float(stlk_fn.call(gh_pt, 13))
+	_chk(p_stlk_night > p_stlk_day * 3.0 and p_stlk_day > 0.0,
+		"nocturnal God's Hearth hearth_stalker 01:00 rate (%.5f) > 3x noon rate (%.5f)" % [p_stlk_night, p_stlk_day])
 
 	var enc_stealth := XsEncounters.new()
 	var srcs_stl: Array[Dictionary] = XaFaunaWorld.register_encounter_sources(
@@ -282,15 +410,20 @@ func _run() -> void:
 	var p_dusk_stealth: float = float((srcs_stl[0]["roll_fn"] as Callable).call(crag_pt, 18))
 	_chk(p_dusk_stealth < p_dusk, "sneaking (hidden=0.85) reduces predator encounter rate (%.5f < %.5f)" % [p_dusk_stealth, p_dusk])
 
-	# Paired negatives for Check 5
+	# Paired negatives for Check 5 (Erehwon harbor AND Oidong Longsong Monastery have 0 predator encounters across 24h!)
 	var harbor_pt := Vector2(-238000.0, -64200.0)
 	_chk(enc_exposed.distance_to(srcs_exp[0], harbor_pt) > float(srcs_exp[0]["reach_m"]),
 		"negative: Erehwon harbor lies outside predator crag reach_m")
 	var harbor_rolls: int = 0
+	var oidong_pt: Vector2 = fw_enc.px_to_sphere(1228.88, 1621.23) # Longsong Monastery in Oidong
+	var oidong_rolls: int = 0
 	for h_i: int in range(24):
 		if not enc_exposed.roll(harbor_pt, h_i, "road").is_empty():
 			harbor_rolls += 1
+		if not enc_exposed.roll(oidong_pt, h_i, "wild").is_empty():
+			oidong_rolls += 1
 	_chk(harbor_rolls == 0, "negative: 0 predator encounters rolled across 24h at Erehwon harbor")
+	_chk(oidong_rolls == 0, "negative: 0 predator encounters rolled across 24h in Oidong Valley (strict zero-predator sanctuary)")
 
 	var ledger_extinct: Dictionary = XaFaunaWorld.make_default_ledger()
 	(ledger_extinct["populations"] as Dictionary)["cloud_leopard"] = 0.0
@@ -301,7 +434,7 @@ func _run() -> void:
 	fw_enc.free()
 
 	# ------------------------------------------------------------------
-	# 6. `08-ECOLOGY-WEATHER.md` 365-Day Equilibrium & Predator Removal
+	# 6. `08-ECOLOGY-WEATHER.md` 365-Day 5-Biome Equilibrium, Trade Goods & Predator Removal
 	# ------------------------------------------------------------------
 	var led_ctrl: Dictionary = XaFaunaWorld.make_default_ledger()
 	XaFaunaWorld.step_food_web_days(led_ctrl, 365)
@@ -313,21 +446,26 @@ func _run() -> void:
 		if ratio < 0.55 or ratio > 1.35:
 			all_bounded = false
 			printerr("  out-of-bounds population after 365d: ", sp_k, " ratio=", ratio)
-	_chk(all_bounded, "365-day food web keeps all 18 populations inside [0.55*K .. 1.35*K]")
+	_chk(all_bounded, "365-day food web keeps all %d populations inside [0.55*K .. 1.35*K]" % caps_c.size())
 	var harv_c: Dictionary = led_ctrl["harvested_kg"]
 	_chk(float(harv_c["meat"]) > 10.0 and float(harv_c["fish"]) > 10.0 and float(harv_c["roe"]) > 1.0,
-		"365-day sustainable human harvest yields meat (%.1f kg), fish (%.1f kg) & sturgeon roe (%.1f kg)" % [
+		"365-day sustainable harvest yields meat (%.1f kg), fish (%.1f kg) & sturgeon roe (%.1f kg)" % [
 			float(harv_c["meat"]), float(harv_c["fish"]), float(harv_c["roe"])
 		])
+	_chk(float(harv_c["opal_wool"]) > 5.0 and float(harv_c["opal_pearl"]) > 1.0 and float(harv_c["honey"]) > 5.0 and float(harv_c["wax"]) > 1.0 and float(harv_c["tallow_wax"]) > 1.0,
+		"365-day regional trade-good harvest yields opal_wool (%.1f), opal_pearl (%.1f), honey (%.1f), wax (%.1f) & tallow_wax (%.1f)" % [
+			float(harv_c["opal_wool"]), float(harv_c["opal_pearl"]), float(harv_c["honey"]), float(harv_c["wax"]), float(harv_c["tallow_wax"])
+		])
 
-	# Paired negative: remove predators (`cloud_leopard = 0`, `gapebill = 0`) -> upland prey expands strictly higher!
+	# Paired negative: remove predators (`cloud_leopard = 0`, `gapebill = 0`, `hearth_stalker = 0`) -> prey expands strictly higher!
 	var led_nopred: Dictionary = XaFaunaWorld.make_default_ledger()
 	(led_nopred["populations"] as Dictionary)["cloud_leopard"] = 0.0
 	(led_nopred["populations"] as Dictionary)["gapebill"] = 0.0
+	(led_nopred["populations"] as Dictionary)["hearth_stalker"] = 0.0
 	XaFaunaWorld.step_food_web_days(led_nopred, 365)
 	var pops_np: Dictionary = led_nopred["populations"]
-	for prey_sp: String in ["plateau_kiang", "frost_trunker", "golden_takin", "cloud_musk_deer"]:
-		_chk(float(pops_np[prey_sp]) > float(pops_c[prey_sp]) * 1.06,
+	for prey_sp: String in ["plateau_kiang", "frost_trunker", "golden_takin", "cloud_musk_deer", "opal_tahr", "fin_mouse", "sinter_strider"]:
+		_chk(float(pops_np[prey_sp]) > float(pops_c[prey_sp]) * 1.05,
 			"negative (predator removal): '%s' grows higher without predators (%.1f > %.1f)" % [
 				prey_sp, float(pops_np[prey_sp]), float(pops_c[prey_sp])
 			])

@@ -19,6 +19,7 @@ extends Node3D
 
 const OhFlora := preload("res://oidong_highrift/oh_flora.gd")
 const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
+const XaFauna := preload("res://xanadu/xa_fauna.gd")
 const OvCataract := preload("res://oidong/ov_cataract.gd")
 const OvShrine := preload("res://oidong/ov_shrine.gd")
 const SwMountainRelief := preload("res://catch_twins_bowl/sw_mountain_relief.gd")
@@ -32,6 +33,7 @@ var _flora_mats := {}
 var _pbr_mats := {}
 var _mtn_shader: Shader = null
 var _fauna: RefCounted = null
+var _xa_fauna: RefCounted = null
 var _oh_root: Node3D = null
 var _active_biome := ""
 var _active_station := ""
@@ -52,6 +54,8 @@ func clear_pass() -> void:
 	_active_sampler = null
 	if _fauna != null:
 		_fauna.call("clear_all")
+	if _xa_fauna != null:
+		_xa_fauna.call("clear_all")
 	if _oh_root != null:
 		for ch: Node in _oh_root.get_children():
 			_oh_root.remove_child(ch)
@@ -73,6 +77,8 @@ func _process(delta: float) -> void:
 		return
 	if _fauna != null:
 		_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler)
+	if _xa_fauna != null:
+		_xa_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler)
 	var host_p := get_parent()
 	if host_p != null:
 		var sky_v: Variant = host_p.get("sky")
@@ -80,6 +86,8 @@ func _process(delta: float) -> void:
 			var hr := float((sky_v as Object).get("hour"))
 			var night_k := maxf(smoothstep(17.2, 20.2, hr), 1.0 - smoothstep(4.6, 7.4, hr))
 			_sync_oh_env((sky_v as Object).get("env") as Environment, _active_biome, _active_station, night_k)
+			if _xa_fauna != null:
+				_xa_fauna.call("set_diurnal_glow", night_k)
 
 
 func _repo_root() -> String:
@@ -173,6 +181,9 @@ func _ensure_shared_assets() -> void:
 	if _fauna == null:
 		_fauna = OhSereneFauna.new()
 	_fauna.call("ensure_materials", lib_dir, Callable(self, "_tex"))
+	if _xa_fauna == null:
+		_xa_fauna = XaFauna.new()
+	_xa_fauna.call("ensure_materials", lib_dir, Callable(self, "_tex"))
 
 
 func apply_station(biome_id: String, station_id: String, world_root: Node3D, sampler: RefCounted, _cam: Camera3D) -> Dictionary:
@@ -206,7 +217,18 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		_stage_highrift_station(station_id, sampler, stats)
 
 	_populate_oh_flora(biome_id, station_id, sampler, stats)
-	stats["fauna_species"] = (_fauna.get("species_counts") as Dictionary).size()
+	var merged_counts: Dictionary = (_fauna.get("species_counts") as Dictionary).duplicate()
+	if _xa_fauna != null:
+		_xa_fauna.call("step", 0.35, sampler)
+		var xc: Dictionary = _xa_fauna.get("species_counts") as Dictionary
+		for xk: String in xc.keys():
+			merged_counts[xk] = int(merged_counts.get(xk, 0)) + int(xc[xk])
+	var tot_f := 0
+	for mk: String in merged_counts.keys():
+		tot_f += int(merged_counts[mk])
+	stats["fauna_total"] = tot_f
+	stats["fauna_species"] = merged_counts.size()
+	stats["fauna_by_species"] = merged_counts
 
 	var host_p := get_parent()
 	if host_p != null:
@@ -291,10 +313,27 @@ static func extra_station_pois(biome_id: String, station_id: String, sampler: Re
 	if biome_id == "oidong" and station_id == "lotus-mirror":
 		var p_eye := OhSereneFauna._safe_ground_point(sampler, 526.5, 39.2, false)
 		var p_tgt := OhSereneFauna._safe_ground_point(sampler, 522.2, 35.6, false)
+		var b_eye := OhSereneFauna._safe_ground_point(sampler, 531.6, 48.2, false)
+		var b_tgt := OhSereneFauna._safe_ground_point(sampler, 525.5, 43.2, false)
+		return [
+			{
+				"label": "[Fauna] Cloud-Bamboo Red Pandas & Lotus Shore Cranes",
+				"eye": p_eye + Vector3(0.0, 0.95, 0.0),
+				"target": p_tgt + Vector3(0.0, 0.28, 0.0),
+			},
+			{
+				"label": "[Fauna] Oidong Moon Bear, Pool Deer, Mist Cranes & Pastel Lotus Carp",
+				"eye": b_eye + Vector3(0.0, 1.55, 0.0),
+				"target": b_tgt + Vector3(0.0, 0.65, 0.0),
+			},
+		]
+	if biome_id == "oidong" and station_id == "hearths":
+		var h_eye := OhSereneFauna._safe_ground_point(sampler, -116.0, 260.0, false)
+		var h_tgt := OhSereneFauna._safe_ground_point(sampler, -94.0, 246.0, false)
 		return [{
-			"label": "[Fauna] Cloud-Bamboo Red Pandas & Lotus Shore Cranes",
-			"eye": p_eye + Vector3(0.0, 0.95, 0.0),
-			"target": p_tgt + Vector3(0.0, 0.28, 0.0),
+			"label": "[Fauna] Cold-Hearths Fin-Owls, Cinder-Crawlers & Mist Cranes",
+			"eye": h_eye + Vector3(0.0, 2.4, 0.0),
+			"target": h_tgt + Vector3(0.0, 1.4, 0.0),
 		}]
 	if biome_id == "oidong" and station_id == "passes":
 		var t_eye := OhSereneFauna._safe_ground_point(sampler, -89.0, 184.0, false)
@@ -305,11 +344,29 @@ static func extra_station_pois(biome_id: String, station_id: String, sampler: Re
 			"target": t_tgt + Vector3(0.0, 0.98, 0.0),
 		}]
 	if biome_id == "highrift" and station_id == "gjar":
+		var caps := _gjar_hex_caps()
+		var c_eye: Dictionary = caps[16] # south-central hex column cap
+		var c_tgt: Dictionary = caps[9]  # middle hex column cap carrying pikas & cavern-leapers
 		var base_y := maxf(3395.35, float(sampler.call("terrain_h", 164.0, -34.0)))
+		return [
+			{
+				"label": "[Landmark] Amethyst Vug Shrine & Singing Wind-Harp Pipes",
+				"eye": Vector3(150.0, base_y + 2.2, -16.0),
+				"target": Vector3(168.0, base_y + 1.8, -38.0),
+			},
+			{
+				"label": "[Fauna] Singing Gjar Basalt-Colonnade Pikas & Cavern-Leapers",
+				"eye": Vector3(float(c_tgt["x"]) - 3.1, float(c_tgt["y"]) + 1.15, float(c_tgt["z"]) + 3.4),
+				"target": Vector3(float(c_tgt["x"]) + 0.3, float(c_tgt["y"]) + 0.32, float(c_tgt["z"]) - 0.3),
+			},
+		]
+	if biome_id == "highrift" and station_id == "valley":
+		var v_eye := OhSereneFauna._safe_ground_point(sampler, 326.0, 148.0, false)
+		var v_tgt := OhSereneFauna._safe_ground_point(sampler, 314.0, 132.0, false)
 		return [{
-			"label": "[Landmark] Amethyst Vug Shrine & Singing Wind-Harp Pipes",
-			"eye": Vector3(150.0, base_y + 2.2, -16.0),
-			"target": Vector3(168.0, base_y + 1.8, -38.0),
+			"label": "[Fauna] Caldron Sinter-Striders, Cinnabar Swimmers & Fin-Owls",
+			"eye": v_eye + Vector3(0.0, 2.1, 0.0),
+			"target": v_tgt + Vector3(0.0, 0.7, 0.0),
 		}]
 	return []
 
@@ -603,17 +660,38 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			if _fauna.call("place_trailside_piece", _oh_root, sampler, "Darling_PaperDryingBoards", 522.0, 42.0, -0.85, 0.95) != null:
 				stats["shrines_placed"] = int(stats["shrines_placed"]) + 1
 
-			# Serene terrestrial wildlife shared with Xanadu on dry shore (`(518..532, 26..40)`) + wading Cranes at the shallow water margin (`(502, 36)`)
+			# Serene terrestrial wildlife & canonical peaceful Oidong endemics (`aggression == 0`):
+			# Moon Bear, Pool Deer, Mist Crane, Blossom Petal-Moth, Pastel Lotus Carp, Terrace Honeybee, Red Panda, Yak & Cranes!
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", 502.0, 34.0, -1.35, 3.0, 1.05)
-			_fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", 505.0, 40.0, -1.15, 3.0, 0.98)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "red_panda", 522.0, 36.0, 0.85, 0.4, 1.18)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "red_panda", 523.8, 34.6, 0.55, 0.4, 1.08)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "cloud_musk_deer", 516.0, 28.0, -1.45, 3.5, 1.04)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", 520.5, 38.2, 0.95, 0.5, 1.08)
-			var n_lm := 6
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "thermal_macaque", 528.0, 26.0, -1.3, 4.0) != null:
-				n_lm += 1
-			stats["fauna_total"] = n_lm
+			for sp_e: Array in [
+				["moon_bear", 527.5, 44.5, 0.88, 0.35, 1.08, 0],
+				["moon_bear", 521.0, 39.5, -1.15, 2.2, 0.96, 1],
+				["pool_deer", 523.8, 42.8, 0.55, 0.45, 1.05, 0],
+				["pool_deer", 522.4, 45.2, -0.75, 0.45, 0.98, 1],
+				["pool_deer", 525.0, 41.2, 0.35, 0.40, 0.78, 2],
+				["mist_crane", 518.5, 40.8, 0.65, 0.45, 1.05, 0],
+				["mist_crane", 516.8, 43.4, -0.95, 0.45, 0.98, 1],
+				["petal_moth", 526.0, 43.5, 0.35, 1.6, 1.08, 0],
+				["petal_moth", 524.0, 45.0, 1.25, 1.8, 1.02, 1],
+				["petal_moth", 518.0, 34.0, -0.65, 2.8, 0.98, 2],
+				["petal_moth", 525.0, 32.0, 2.05, 2.8, 1.04, 3],
+				["giant_honeybee", 528.2, 45.8, 0.45, 1.4, 1.06, 0],
+				["giant_honeybee", 525.2, 42.2, 1.55, 1.4, 1.00, 1],
+				["giant_honeybee", 521.0, 41.5, -0.85, 2.2, 1.04, 2],
+				["lotus_carp", 482.0, 36.0, 0.45, 4.5, 1.08, 0],
+				["lotus_carp", 484.5, 39.5, 1.15, 4.5, 1.02, 1],
+				["lotus_carp", 479.0, 42.0, -0.65, 4.5, 1.05, 2],
+				["lotus_carp", 476.5, 34.5, 1.85, 4.5, 0.96, 0],
+				["lotus_carp", 486.0, 45.0, -1.25, 4.5, 1.00, 1],
+				["lotus_carp", 474.0, 40.0, 0.25, 4.5, 0.94, 2],
+				["yak", 536.0, 24.0, -1.35, 4.5, 1.02, 0],
+				["yak", 541.0, 27.5, -1.15, 4.5, 0.96, 1],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_e[0]), float(sp_e[1]), float(sp_e[2]), float(sp_e[3]), float(sp_e[4]), float(sp_e[5]), int(sp_e[6]))
 
 		"valley":
 			# 300 m Eastern Headwall Cataract recessed inside and draped directly down the bowed Glaciated Tibetan-Granite Gorge Amphitheatre!
@@ -633,7 +711,27 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "red_panda", 1858.0, 124.0, 1.25, 3.5, 1.08)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "cloud_musk_deer", 1868.0, 118.0, 1.55, 4.5, 1.02)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", 1852.0, 120.0, 1.15, 3.0, 1.04)
-			stats["fauna_total"] = 4
+			for sp_v: Array in [
+				["moon_bear", 1864.0, 128.0, 1.15, 3.8, 1.05, 0],
+				["pool_deer", 1898.0, 134.0, 1.35, 3.2, 1.04, 0],
+				["pool_deer", 1901.0, 139.0, 1.15, 3.2, 0.98, 1],
+				["mist_crane", 1888.0, 132.0, 1.25, 3.5, 1.04, 0],
+				["mist_crane", 1891.0, 127.0, 1.55, 3.5, 0.98, 1],
+				["petal_moth", 1860.0, 122.0, 0.45, 3.0, 1.06, 0],
+				["petal_moth", 1872.0, 130.0, 1.65, 3.0, 1.00, 1],
+				["petal_moth", 1882.0, 116.0, -0.55, 3.0, 1.02, 2],
+				["giant_honeybee", 1874.0, 112.0, 0.75, 2.4, 1.04, 0],
+				["giant_honeybee", 1876.0, 114.0, -0.45, 2.4, 0.98, 1],
+				["lotus_carp", 1916.0, 142.0, 0.55, 4.5, 1.06, 0],
+				["lotus_carp", 1920.0, 147.0, 1.35, 4.5, 1.00, 1],
+				["lotus_carp", 1912.0, 149.0, -0.75, 4.5, 1.02, 2],
+				["yak", 1848.0, 98.0, 0.95, 5.0, 1.04, 0],
+				["yak", 1854.0, 94.0, 1.15, 5.0, 0.96, 1],
+				["plateau_kiang", 1836.0, 136.0, 0.85, 6.0, 1.02, 0],
+				["plateau_kiang", 1840.0, 142.0, 1.05, 6.0, 0.96, 1],
+				["bone_eater", 1920.0, 145.0, 0.35, 26.0, 1.04, 0],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_v[0]), float(sp_v[1]), float(sp_v[2]), float(sp_v[3]), float(sp_v[4]), float(sp_v[5]), int(sp_v[6]))
 
 		"passes":
 			# +5,050 m Tibetan Granite & White-Marble Pilgrim Saddle framed by Eroded Glaciated Snow-Couloir Massifs, Mani walls, twin Chortens & Golden Takin!
@@ -656,12 +754,18 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -74.0, 183.0, -1.65, 4.5, 0.96)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -64.0, 171.0, -1.15, 5.0, 0.92)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", -102.0, 188.0, 1.15, 3.0, 1.02)
-			var n_p := 4
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "yak", -110.0, 204.0, 0.85, 5.5) != null:
-				n_p += 1
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "yak", -116.0, 210.0, 1.05, 5.5) != null:
-				n_p += 1
-			stats["fauna_total"] = n_p
+			for sp_p: Array in [
+				["yak", -110.0, 204.0, 0.85, 5.5, 1.04, 0],
+				["yak", -116.0, 210.0, 1.05, 5.5, 0.98, 1],
+				["yak", -104.0, 208.0, 0.65, 5.5, 0.72, 2],
+				["alpaca", -96.0, 198.0, 0.95, 4.5, 1.02, 0],
+				["alpaca", -92.0, 202.0, 1.15, 4.5, 0.96, 1],
+				["plateau_kiang", -124.0, 176.0, 0.55, 6.5, 1.02, 0],
+				["plateau_kiang", -118.0, 170.0, 0.75, 6.5, 0.96, 1],
+				["bone_eater", -80.0, 176.0, 0.35, 24.0, 1.06, 0],
+				["bone_eater", -64.0, 168.0, 2.25, 26.0, 0.98, 1],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_p[0]), float(sp_p[1]), float(sp_p[2]), float(sp_p[3]), float(sp_p[4]), float(sp_p[5]), int(sp_p[6]))
 
 		"hearths":
 			# +4,330 m Cold Hearths 96 degC Boiling Sapphire Spring, Scalloped Geyserite Rimstone Disc & Glaciated Tibetan-Granite Cirque Backdrop!
@@ -675,13 +779,26 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			if _fauna.call("place_trailside_piece", _oh_root, sampler, "GreatWheelRoot", -114.0, 264.0, 0.65, 0.85) != null:
 				stats["shrines_placed"] = int(stats["shrines_placed"]) + 1
 
+			# Peaceful Cold-Hearths vent-disc guild (`fin_mouse`, `fin_owl`, `cinder_crawler`) + `mist_crane`, `yak` & `golden_takin` (0 `hearth_stalker`!)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", -109.0, 258.0, 0.95, 3.8, 1.04)
-			_fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", -105.0, 262.0, 1.25, 3.8, 0.98)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -118.0, 270.0, 0.85, 5.0, 1.02)
-			var n_h := 3
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "yak", -126.0, 274.0, 0.7, 5.5) != null:
-				n_h += 1
-			stats["fauna_total"] = n_h
+			for sp_h: Array in [
+				["mist_crane", -105.0, 262.0, 1.25, 3.8, 1.04, 0],
+				["mist_crane", -101.0, 265.0, 1.05, 3.8, 0.98, 1],
+				["yak", -126.0, 274.0, 0.70, 5.5, 1.04, 0],
+				["yak", -131.0, 270.0, 0.90, 5.5, 0.96, 1],
+				["fin_mouse", -108.0, 240.0, 0.45, 2.6, 1.08, 0],
+				["fin_mouse", -104.0, 236.0, 1.35, 2.6, 1.00, 1],
+				["fin_mouse", -78.0, 254.0, -0.75, 2.6, 1.04, 2],
+				["fin_owl", -92.0, 246.0, 0.25, 18.0, 1.06, 0],
+				["fin_owl", -94.0, 244.0, 2.15, 20.0, 1.00, 1],
+				["fin_owl", -88.0, 250.0, 4.05, 19.0, 0.96, 2],
+				["cinder_crawler", -111.0, 246.0, 0.65, 3.2, 1.04, 0],
+				["cinder_crawler", -108.0, 252.0, 1.45, 3.2, 0.96, 1],
+				["cinder_crawler", -74.0, 242.0, -1.15, 3.2, 1.00, 2],
+				["bone_eater", -92.0, 246.0, 1.15, 28.0, 1.04, 0],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_h[0]), float(sp_h[1]), float(sp_h[2]), float(sp_h[3]), float(sp_h[4]), float(sp_h[5]), int(sp_h[6]))
 
 
 # ==============================================================================
@@ -725,7 +842,26 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", 322.0, 144.0, -0.35, 4.0, 0.98)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "cloud_musk_deer", 336.0, 150.0, -0.65, 4.5, 1.04)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", 334.0, 156.0, -0.45, 3.0, 1.04)
-			stats["fauna_total"] = 4
+			for sp_hv: Array in [
+				["sinter_strider", 312.0, 128.0, -0.65, 3.5, 1.04, 0],
+				["sinter_strider", 315.0, 136.0, -0.45, 3.5, 0.98, 1],
+				["sinter_strider", 308.0, 122.0, -0.85, 3.5, 1.02, 2],
+				["cinnabar_brine_shrimp", 296.0, 118.0, 0.35, 4.0, 1.15, 0],
+				["cinnabar_brine_shrimp", 300.0, 124.0, 1.25, 4.0, 1.08, 1],
+				["cinnabar_brine_shrimp", 292.0, 112.0, -0.75, 4.0, 1.12, 2],
+				["cinnabar_brine_shrimp", 288.0, 120.0, 2.05, 4.0, 1.04, 3],
+				["ice_lake_char", 274.0, 96.0, 0.45, 6.5, 1.04, 0],
+				["ice_lake_char", 280.0, 102.0, 0.95, 6.5, 0.96, 1],
+				["fin_mouse", 328.0, 132.0, -0.55, 2.5, 1.06, 0],
+				["fin_mouse", 332.0, 126.0, 0.75, 2.5, 1.00, 1],
+				["fin_owl", 280.0, 88.0, 0.25, 20.0, 1.06, 0],
+				["fin_owl", 268.0, 72.0, 2.35, 22.0, 0.98, 1],
+				["cinder_crawler", 324.0, 122.0, -0.45, 3.2, 1.02, 0],
+				["cinder_crawler", 320.0, 116.0, 0.85, 3.2, 0.96, 1],
+				["hearth_stalker", 342.0, 118.0, -1.05, 4.5, 1.02, 0],
+				["bone_eater", 245.0, -20.0, 0.45, 26.0, 1.05, 0],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_hv[0]), float(sp_hv[1]), float(sp_hv[2]), float(sp_hv[3]), float(sp_hv[4]), float(sp_hv[5]), int(sp_hv[6]))
 
 		"mirror":
 			# Continuous 2-Tier Naturally-Eroded High-Rift Fault-Mirror Cordillera:
@@ -747,7 +883,26 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "cloud_musk_deer", -228.0, 242.0, 0.45, 5.5, 1.02)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -192.0, 218.0, -0.35, 5.5, 1.0)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", -232.0, 252.0, 0.25, 3.2, 1.02)
-			stats["fauna_total"] = 5
+			for sp_hm: Array in [
+				["sinter_strider", -202.0, 244.0, 0.35, 3.2, 1.04, 0],
+				["sinter_strider", -196.0, 238.0, 0.65, 3.2, 0.98, 1],
+				["cinnabar_brine_shrimp", -198.0, 268.0, 0.45, 4.5, 1.12, 0],
+				["cinnabar_brine_shrimp", -204.0, 274.0, 1.35, 4.5, 1.05, 1],
+				["cinnabar_brine_shrimp", -192.0, 272.0, -0.65, 4.5, 1.08, 2],
+				["ice_lake_char", -186.0, 282.0, 0.55, 7.0, 1.04, 0],
+				["ice_lake_char", -194.0, 288.0, 0.95, 7.0, 0.96, 1],
+				["fin_mouse", -214.0, 224.0, 0.45, 2.4, 1.05, 0],
+				["fin_mouse", -196.0, 226.0, -0.65, 2.4, 0.98, 1],
+				["fin_owl", -206.0, 232.0, 0.35, 18.0, 1.04, 0],
+				["fin_owl", -202.0, 228.0, 2.45, 20.0, 0.98, 1],
+				["cinder_crawler", -216.0, 234.0, 0.75, 2.8, 1.02, 0],
+				["plateau_kiang", -174.0, 196.0, -0.45, 6.5, 1.02, 0],
+				["plateau_kiang", -168.0, 190.0, -0.25, 6.5, 0.96, 1],
+				["cloud_leopard", -162.0, 148.0, -0.65, 4.5, 1.05, 0],
+				["bone_eater", -175.0, 115.0, 0.25, 28.0, 1.06, 0],
+				["bone_eater", -195.0, 135.0, 2.25, 26.0, 0.98, 1],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_hm[0]), float(sp_hm[1]), float(sp_hm[2]), float(sp_hm[3]), float(sp_hm[4]), float(sp_hm[5]), int(sp_hm[6]))
 
 		"wedge":
 			# +4,200 m Dorsal Wedge Median Horst: Continuous Glaciated Horst Cordillera, weathered granite tors, stone polygons & Golden Takin!
@@ -763,12 +918,22 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", 146.0, 392.0, 1.25, 4.5, 1.04)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", 156.0, 398.0, 0.95, 4.5, 0.96)
-			var n_w := 2
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "vicuna", 166.0, 384.0, 1.1, 6.0) != null:
-				n_w += 1
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "viscacha", 138.0, 382.0, 0.8, 3.0) != null:
-				n_w += 1
-			stats["fauna_total"] = n_w
+			for sp_hw: Array in [
+				["colonnade_pika", 154.0, 390.0, 0.65, 2.2, 1.12, 0],
+				["colonnade_pika", 159.0, 394.0, 1.35, 2.2, 1.05, 1],
+				["colonnade_pika", 163.0, 399.0, -0.55, 2.2, 1.08, 2],
+				["colonnade_pika", 149.0, 396.0, 2.05, 2.2, 1.00, 3],
+				["frost_trunker", 174.0, 406.0, 0.95, 5.5, 1.05, 0],
+				["frost_trunker", 180.0, 411.0, 1.15, 5.5, 0.98, 1],
+				["frost_trunker", 170.0, 413.0, 0.75, 5.5, 0.70, 2],
+				["plateau_kiang", 166.0, 382.0, 1.10, 6.0, 1.02, 0],
+				["plateau_kiang", 172.0, 378.0, 1.30, 6.0, 0.96, 1],
+				["gapebill", 204.0, 438.0, -2.15, 4.5, 1.04, 0],
+				["cloud_leopard", 158.0, 446.0, -1.65, 4.5, 1.02, 0],
+				["bone_eater", 190.0, 418.0, 0.45, 24.0, 1.06, 0],
+				["bone_eater", 215.0, 435.0, 2.45, 26.0, 0.98, 1],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_hw[0]), float(sp_hw[1]), float(sp_hw[2]), float(sp_hw[3]), float(sp_hw[4]), float(sp_hw[5]), int(sp_hw[6]))
 
 		"coulee":
 			# Fire-and-Ice Blocky Andesite Coulee Bench + Soaring Glaciated Snow-Couloir High-Rift Cordillera behind it + Aufeis & Geyser Cone!
@@ -781,10 +946,26 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -358.0, 248.0, 1.15, 5.0, 1.04)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", -348.0, 244.0, 1.45, 5.0, 0.96)
 			_fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", -372.0, 254.0, 1.05, 3.2, 1.02)
-			var n_c := 3
-			if _fauna.call("spawn_peaceful_herbivore", _oh_root, sampler, "crater_caribou", -364.0, 258.0, 1.2, 6.5) != null:
-				n_c += 1
-			stats["fauna_total"] = n_c
+			for sp_hc: Array in [
+				["reindeer", -364.0, 258.0, 1.20, 5.5, 1.04, 0],
+				["reindeer", -369.0, 262.0, 1.00, 5.5, 0.98, 1],
+				["reindeer", -359.0, 264.0, 1.35, 5.5, 0.94, 2],
+				["cavern_leaper", -306.0, 182.0, 0.85, 3.5, 1.04, 0],
+				["cavern_leaper", -312.0, 188.0, 1.15, 3.5, 0.96, 1],
+				["colonnade_pika", -324.0, 212.0, 0.65, 2.2, 1.08, 0],
+				["colonnade_pika", -319.0, 208.0, -0.55, 2.2, 1.02, 1],
+				["frost_trunker", -342.0, 236.0, 0.95, 5.0, 1.02, 0],
+				["frost_trunker", -336.0, 240.0, 1.15, 5.0, 0.96, 1],
+				["fin_mouse", -296.0, 198.0, 0.45, 2.4, 1.06, 0],
+				["fin_mouse", -282.0, 202.0, -0.75, 2.4, 1.00, 1],
+				["fin_owl", -288.0, 196.0, 0.35, 18.0, 1.05, 0],
+				["cinder_crawler", -298.0, 194.0, 0.65, 2.8, 1.02, 0],
+				["cinder_crawler", -280.0, 192.0, -1.05, 2.8, 0.96, 1],
+				["hearth_stalker", -274.0, 206.0, 2.15, 4.5, 1.02, 0],
+				["gapebill", -316.0, 168.0, 0.75, 4.5, 1.02, 0],
+				["bone_eater", -296.0, 178.0, 0.45, 26.0, 1.05, 0],
+			]:
+				_xa_fauna.call("spawn_species", _oh_root, sampler, str(sp_hc[0]), float(sp_hc[1]), float(sp_hc[2]), float(sp_hc[3]), float(sp_hc[4]), float(sp_hc[5]), int(sp_hc[6]))
 
 		"gjar":
 			# The Singing Gjar: 310 m Columnar-Basalt Chasm + Emergent Crystal Terrace (`y = 3395.35 > wl 3394.0`) + Amethyst Druzes & Wind-Harp Pipes!
@@ -917,6 +1098,21 @@ func _build_aufeis_shelves(cx: float, cz: float, count: int, rad_m: float, sampl
 		grp.add_child(sheet)
 
 
+static func _gjar_hex_caps() -> Array[Dictionary]:
+	var wl := 3394.0
+	var top_y := wl + 1.35
+	var rng := KRand.Stream.new(0x474A4152)
+	var out: Array[Dictionary] = []
+	for bi: int in range(28):
+		var bx_off := lerpf(138.0, 186.0, float(bi % 7) / 6.0) + (rng.next() - 0.5) * 4.5
+		var bz_off := lerpf(-56.0, 6.0, float(bi / 7) / 3.0) + (rng.next() - 0.5) * 5.0
+		var col_r := 4.8 + rng.next() * 3.6
+		var step_h := top_y + (rng.next() - 0.3) * 0.45
+		var rot_y := rng.next() * TAU
+		out.append({"x": bx_off, "y": step_h, "z": bz_off, "r": col_r, "rot_y": rot_y})
+	return out
+
+
 func _build_singing_gjar_chasm_setpiece(sampler: RefCounted, stats: Dictionary) -> void:
 	var wl := 3394.0
 	var top_y := wl + 1.35
@@ -926,11 +1122,14 @@ func _build_singing_gjar_chasm_setpiece(sampler: RefCounted, stats: Dictionary) 
 
 	# 1. Emergent dry hexagonal columnar-basalt causeway & crystal bench (`(142..186, -54..+4)`) rising +1.35 m out of Verdigris Beck!
 	var rng := KRand.Stream.new(0x474A4152)
+	var hex_caps: Array[Dictionary] = []
 	for bi: int in range(28):
 		var bx_off := lerpf(138.0, 186.0, float(bi % 7) / 6.0) + (rng.next() - 0.5) * 4.5
 		var bz_off := lerpf(-56.0, 6.0, float(bi / 7) / 3.0) + (rng.next() - 0.5) * 5.0
 		var col_r := 4.8 + rng.next() * 3.6
 		var step_h := top_y + (rng.next() - 0.3) * 0.45
+		var rot_y := rng.next() * TAU
+		hex_caps.append({"x": bx_off, "y": step_h, "z": bz_off, "r": col_r})
 		var col := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = col_r
@@ -940,7 +1139,7 @@ func _build_singing_gjar_chasm_setpiece(sampler: RefCounted, stats: Dictionary) 
 		col.mesh = cm
 		col.material_override = _pbr_mats["columnar_basalt"]
 		col.position = Vector3(bx_off, step_h - 3.5, bz_off)
-		col.rotation.y = rng.next() * TAU
+		col.rotation.y = rot_y
 		grp.add_child(col)
 
 	# Dry viewing promontory on the south side (`(114, 48)`) so the chasm hero camera stands on solid hexagonal basalt above water!
@@ -1020,19 +1219,49 @@ func _build_singing_gjar_chasm_setpiece(sampler: RefCounted, stats: Dictionary) 
 	if OvShrine.shrine(_oh_root, Vector3(156.0, top_y + 0.05, -32.0), h_terrace, 3, 7.5, 0.78, -0.45) != null:
 		stats["shrines_placed"] = int(stats["shrines_placed"]) + 1
 
-	var takin := _fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", 161.0, -24.0, -0.35, 0.0, 1.04) as Node3D
+	var c10: Dictionary = hex_caps[10]
+	var c11: Dictionary = hex_caps[11]
+	var c15: Dictionary = hex_caps[15]
+	var takin := _fauna.call("spawn_serene_species", _oh_root, sampler, "golden_takin", float(c10["x"]), float(c10["z"]), -0.45, 0.0, 1.04) as Node3D
 	if takin != null:
-		takin.position = Vector3(161.0, top_y + 0.08, -24.0)
-	var pheas := _fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", 164.0, -29.0, -0.55, 0.0, 1.06) as Node3D
+		takin.position = Vector3(float(c10["x"]) + 0.4, float(c10["y"]) + 0.01, float(c10["z"]) - 0.3)
+	var pheas := _fauna.call("spawn_serene_species", _oh_root, sampler, "eared_pheasant", float(c11["x"]), float(c11["z"]), -0.55, 0.0, 1.06) as Node3D
 	if pheas != null:
-		pheas.position = Vector3(164.0, top_y + 0.08, -29.0)
-	var crane := _fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", 148.0, -14.0, -0.45, 0.0, 1.04) as Node3D
+		pheas.position = Vector3(float(c11["x"]) - 0.5, float(c11["y"]) + 0.01, float(c11["z"]) + 0.4)
+	var crane := _fauna.call("spawn_serene_species", _oh_root, sampler, "shangri_crane", float(c15["x"]), float(c15["z"]), -0.45, 0.0, 1.04) as Node3D
 	if crane != null:
-		crane.position = Vector3(148.0, top_y + 0.08, -14.0)
+		crane.position = Vector3(float(c15["x"]), float(c15["y"]) + 0.01, float(c15["z"]))
+
+	# Singing Gjar endemic basalt-joint climbers (`colonnade_pika`, `cavern_leaper`) seated flush on exact hex column caps (`hex_caps[9]`, `[8]`, `[12]`, `[16]`)!
+	var c9: Dictionary = hex_caps[9]
+	var c8: Dictionary = hex_caps[8]
+	var c12: Dictionary = hex_caps[12]
+	var c16: Dictionary = hex_caps[16]
+	for gj_p: Array in [
+		["colonnade_pika", Vector3(float(c9["x"]) - 0.85, float(c9["y"]) + 0.01, float(c9["z"]) + 0.65), -0.65, 1.22],
+		["colonnade_pika", Vector3(float(c9["x"]) + 0.45, float(c9["y"]) + 0.01, float(c9["z"]) + 0.25), -0.85, 1.15],
+		["colonnade_pika", Vector3(float(c9["x"]) - 0.25, float(c9["y"]) + 0.01, float(c9["z"]) - 0.85), 0.35, 1.12],
+		["colonnade_pika", Vector3(float(c12["x"]) + 0.5, float(c12["y"]) + 0.01, float(c12["z"]) - 0.4), -0.85, 1.15],
+		["colonnade_pika", Vector3(float(c16["x"]) - 0.4, float(c16["y"]) + 0.01, float(c16["z"]) + 0.5), 0.25, 1.12],
+		["cavern_leaper", Vector3(float(c9["x"]) + 1.15, float(c9["y"]) + 0.01, float(c9["z"]) - 0.75), -0.75, 1.04],
+		["cavern_leaper", Vector3(float(c8["x"]) + 0.6, float(c8["y"]) + 0.01, float(c8["z"]) + 0.4), -0.35, 0.98],
+		["cavern_leaper", Vector3(float(c12["x"]) - 0.8, float(c12["y"]) + 0.01, float(c12["z"]) + 0.6), -0.95, 1.06],
+		["cavern_leaper", Vector3(float(c16["x"]) + 0.9, float(c16["y"]) + 0.01, float(c16["z"]) - 0.5), 0.35, 0.96],
+	]:
+		_xa_fauna.call("spawn_perched_at", _oh_root, str(gj_p[0]), gj_p[1] as Vector3, float(gj_p[2]), float(gj_p[3]))
+	for gj_w: Array in [
+		["bone_eater", 158.0, -24.0, 0.35, 22.0, 1.06, 0],
+		["bone_eater", 172.0, -40.0, 2.25, 24.0, 1.00, 1],
+		["cinnabar_brine_shrimp", 132.0, 12.0, 0.45, 3.8, 1.12, 0],
+		["cinnabar_brine_shrimp", 128.0, 18.0, 1.35, 3.8, 1.05, 1],
+		["cinnabar_brine_shrimp", 136.0, 8.0, -0.65, 3.8, 1.08, 2],
+		["ice_lake_char", 126.0, 24.0, 0.55, 6.0, 1.04, 0],
+		["ice_lake_char", 130.0, 28.0, 0.95, 6.0, 0.96, 1],
+	]:
+		_xa_fauna.call("spawn_species", _oh_root, sampler, str(gj_w[0]), float(gj_w[1]), float(gj_w[2]), float(gj_w[3]), float(gj_w[4]), float(gj_w[5]), int(gj_w[6]))
 
 	_fauna.call("add_steam_wisp_column", _oh_root, 142.0, wl + 0.1, -22.0, 6.5, 2.4)
 	stats["landmarks_built"] = int(stats["landmarks_built"]) + 6
-	stats["fauna_total"] = 3
 
 
 func _ensure_trail_on_terrace(piece_name: String, pos: Vector3, yaw: float, sc: float, stats: Dictionary) -> void:

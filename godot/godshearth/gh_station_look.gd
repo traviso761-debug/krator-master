@@ -54,7 +54,11 @@ func _process(delta: float) -> void:
 	var cam_pos := _active_cam.global_position if (_active_cam != null and is_instance_valid(_active_cam)) else Vector3.ZERO
 	_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler, cam_pos)
 
-	# Diurnal & eclipse Hearth thermosynthetic engine (`HEARTH.work` twin: open black at night & eclipse, silver spindle by day; 0 glow)
+	# Diurnal & eclipse Hearth thermosynthetic engine (`HEARTH.work` twin: open black at night & eclipse, silver spindle by day)
+	_sync_diurnal_engine()
+
+
+func _sync_diurnal_engine() -> void:
 	var host_p := get_parent()
 	if host_p != null:
 		var sky_v: Variant = host_p.get("sky")
@@ -68,7 +72,8 @@ func _process(delta: float) -> void:
 			if host_p.has_meta("bt_force_eclipse"):
 				ecl_k = maxf(ecl_k, float(host_p.get_meta("bt_force_eclipse")))
 			var work_k := clampf(maxf(night_k, ecl_k * 0.96), 0.0, 1.0)
-			_fauna.call("set_diurnal_glow", 0.0)
+			if _fauna != null:
+				_fauna.call("set_diurnal_glow", work_k)
 			if _radiator_mat != null:
 				_radiator_mat.set_shader_parameter("work_k", work_k)
 
@@ -148,6 +153,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	stats["fauna_species"] = int(f_stats.get("species_count", 0))
 	stats["fauna_by_species"] = f_stats.get("by_species", {})
 	stats["fauna_anchors"] = (_fauna.get("species_anchors") as Dictionary).duplicate()
+	_sync_diurnal_engine()
 	last_stats = stats
 	return stats
 
@@ -243,6 +249,18 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 			"eye": Vector3(ex2, ey2, ez2),
 			"target": Vector3(cx + 42.0, ty2, cz + 38.0),
 		})
+		var st_y := float(sampler.call("terrain_h", 86.7, -70.5))
+		out.append({
+			"label": "[Fauna] Coal-Moss Hearth-Stalker & Tallow Fin-Mice",
+			"eye": Vector3(82.8, st_y + 1.65, -66.6),
+			"target": Vector3(86.7, st_y + 0.72, -70.5),
+		})
+		var ft_y := float(sampler.call("terrain_h", 37.0, 162.3))
+		out.append({
+			"label": "[Fauna] Caldera Frost-Trunker & Silver Hearth Spindles",
+			"eye": Vector3(31.8, ft_y + 1.95, 167.2),
+			"target": Vector3(37.0, ft_y + 0.95, 162.3),
+		})
 	elif station_id == "terraces":
 		var ex4 := cx - 12.0
 		var ez4 := cz - 14.0
@@ -252,6 +270,12 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 			"label": "Mammoth Rimstone Dam Cascades & Sinter-Striders",
 			"eye": Vector3(ex4, ey4, ez4),
 			"target": Vector3(cx - 42.0, ty4, cz + 10.0),
+		})
+		var ss_y := maxf(float(sampler.call("terrain_h", -330.3, 607.5)), float(sampler.call("water_h", -330.3, 607.5)))
+		out.append({
+			"label": "[Fauna] Prismatic Sinter-Striders & Rimstone Gours",
+			"eye": Vector3(-325.2, ss_y + 1.95, 612.2),
+			"target": Vector3(-330.3, ss_y + 0.88, 607.5),
 		})
 	elif station_id == "amberheadwall":
 		var ex3 := cx - 68.0

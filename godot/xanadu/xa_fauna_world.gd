@@ -24,11 +24,33 @@ const XsDanger := preload("res://xsphere/xs_danger.gd")
 const SPHERE_DIR := "res://data/xanadu-sphere/"
 const WORLD_SEED := 0x58414E38
 const XANADU_POLY_IDX := 1
+const OPAL_VALLEY_POLY_IDX := 2
+const OIDONG_POLY_IDX := 3
+const GODSHEARTH_POLY_IDX := 5
+const HIGH_RIFT_POLY_IDX := 7
+const ACTIVE_SPHERE_POLYGONS: Array[int] = [1, 2, 3, 5, 7]
 const CELL_M := 64.0
 const ACTIVE_R := 280.0
 const RECYCLE_R := 320.0
 const FAR_ACTIVE_R := 620.0
 const FAR_RECYCLE_R := 680.0
+const FAR_SPECIES: Array[String] = ["bone_eater", "fin_owl", "lake_plesiosaur"]
+
+## Canonical scale-model `5.1` hydrothermal vent fields `[px, py, radius_m, peak_heat_c, poly_idx]`:
+##   - God's Hearth caldera vent lines (`poly 5`: Grand Prismatic, Outlet, Vent Grove, Terraces)
+##   - Oidong North-Rim Cold Hearths (`poly 3`: `biomes/hearths/PLAN.md` §5 `1186,1591` & `1097,1583`)
+##   - High Rift Caldron, Lake Verdigris & Singing Gjar fissure vents (`poly 7`)
+const GEOTHERMAL_VENTS_PX: Array[Array] = [
+	[846.0, 1394.0, 18000.0, 62.0, 5],
+	[839.0, 1398.0, 12000.0, 54.0, 5],
+	[851.0, 1392.0, 14000.0, 58.0, 5],
+	[856.0, 1405.0, 11000.0, 48.0, 5],
+	[1186.0, 1591.0, 4200.0, 56.0, 3],
+	[1097.0, 1583.0, 3600.0, 48.0, 3],
+	[1359.0, 1670.0, 7500.0, 52.0, 7],
+	[1458.0, 1658.0, 6200.0, 48.0, 7],
+	[1572.0, 1643.0, 5400.0, 44.0, 7],
+]
 
 const SALT_SPAWN := 0x7101
 const SALT_SPECIES := 0x7102
@@ -70,6 +92,16 @@ const PREDATOR_KINDS: Dictionary = {
 		"activity": [
 			0.45, 0.40, 0.35, 0.35, 0.50, 0.70, 0.85, 0.90, 0.85, 0.75, 0.70, 0.65,
 			0.65, 0.70, 0.75, 0.85, 0.90, 0.95, 0.85, 0.70, 0.60, 0.55, 0.50, 0.45,
+		],
+	},
+	"hearth_stalker": {
+		"sight_km": 0.55,
+		"roam_kmh": 1.4,
+		"engage": 0.78,
+		"nerve": 1.15,
+		"activity": [
+			0.95, 0.98, 1.00, 0.95, 0.80, 0.55, 0.25, 0.14, 0.10, 0.08, 0.08, 0.08,
+			0.08, 0.08, 0.10, 0.15, 0.30, 0.60, 0.85, 0.95, 1.00, 1.00, 0.98, 0.96,
 		],
 	},
 }
@@ -141,6 +173,54 @@ const PREDATOR_SOURCES: Array[Dictionary] = [
 		"reach_km": 4.0,
 		"reach_m": 4000.0,
 		"skill": 0.72,
+	},
+	{
+		"id": "gh_pred_hearth_stalker_caldera",
+		"kind": "hearth_stalker",
+		"species": "hearth_stalker",
+		"band": "godshearth_coal_moss_stalker",
+		"label": "Caldera Hearth-Stalker",
+		"people": "wildlife",
+		"tiers": [],
+		"base_groups": 3.0,
+		"groups": 3.0,
+		"size": [1, 2],
+		"along": [[839.0, 1398.0], [846.0, 1394.0], [856.0, 1405.0]],
+		"reach_km": 4.5,
+		"reach_m": 4500.0,
+		"skill": 0.68,
+	},
+	{
+		"id": "ov_pred_leopard_laitwal_terraces",
+		"kind": "cloud_leopard",
+		"species": "cloud_leopard",
+		"band": "opalvalley_terrace_leopard",
+		"label": "Sinter-Scarp Cloud Leopard",
+		"people": "wildlife",
+		"tiers": [],
+		"base_groups": 2.5,
+		"groups": 2.5,
+		"size": [1, 2],
+		"along": [[1012.0, 1650.0], [1024.0, 1648.0], [1044.0, 1666.0]],
+		"reach_km": 3.5,
+		"reach_m": 3500.0,
+		"skill": 0.62,
+	},
+	{
+		"id": "hr_pred_gapebill_singing_gjar",
+		"kind": "gapebill",
+		"species": "gapebill",
+		"band": "highrift_horst_gapebill",
+		"label": "High-Rift Horst Gapebill",
+		"people": "wildlife",
+		"tiers": [],
+		"base_groups": 2.2,
+		"groups": 2.2,
+		"size": [1, 2],
+		"along": [[1359.0, 1670.0], [1475.0, 1658.0], [1572.0, 1643.0]],
+		"reach_km": 4.2,
+		"reach_m": 4200.0,
+		"skill": 0.74,
 	},
 ]
 
@@ -370,6 +450,8 @@ func sample_sphere(sx: float, sz: float) -> Dictionary:
 		if d < float(tr["core_r"]):
 			in_town_core = true
 
+	var heat_c: float = hearth_heat_c(sx, sz, poly_idx)
+
 	return {
 		"sx": sx,
 		"sz": sz,
@@ -382,29 +464,329 @@ func sample_sphere(sx: float, sz: float) -> Dictionary:
 		"slope_deg": slope_deg,
 		"rain_mm": rain_mm,
 		"temp_c": temp_c,
+		"heat_c": heat_c,
 		"town_dist_m": town_dist,
 		"in_town_core": in_town_core,
 	}
 
 
-## Continuous physical-field guild & weighted species pool selector (never `match station_id:`!).
+## Deterministic continuous hydrothermal soil-heat excess (`degC` above ambient) from canonical scale-model `5.1` vents.
+func hearth_heat_c(sx: float, sz: float, poly_idx: int) -> float:
+	if poly_idx not in [GODSHEARTH_POLY_IDX, OIDONG_POLY_IDX, HIGH_RIFT_POLY_IDX]:
+		return 0.0
+	var heat: float = 0.0
+	for v_arr: Array in GEOTHERMAL_VENTS_PX:
+		if int(v_arr[4]) != poly_idx:
+			continue
+		var v_sp: Vector2 = px_to_sphere(float(v_arr[0]), float(v_arr[1]))
+		var rad: float = float(v_arr[2])
+		var peak: float = float(v_arr[3])
+		var dist: float = Vector2(sx - v_sp.x, sz - v_sp.y).length()
+		if dist < rad:
+			var k: float = 1.0 - dist / rad
+			heat = maxf(heat, peak * k * k)
+	# God's Hearth (`poly 5`) caldera floor also carries local vent-fault discs alternating with frosty Kobresia swards!
+	if poly_idx == GODSHEARTH_POLY_IDX:
+		var disc_wave: float = sin(sx * 0.00052 + 0.7) * cos(sz * 0.00048 - 0.4) + 0.45 * sin((sx + sz) * 0.0011)
+		if disc_wave > 0.18:
+			heat = maxf(heat, 18.0 + (disc_wave - 0.18) * 34.0)
+	return clampf(heat, 0.0, 75.0)
+
+
+static func _filter_oidong_safe_pool(pool: Array) -> Array:
+	var out: Array = []
+	for entry_v: Variant in pool:
+		var entry := entry_v as Array
+		var sp_k: String = str(entry[0])
+		var info: Dictionary = XaFauna.SPECIES_CATALOG.get(sp_k, {})
+		if XaFauna.is_oidong_safe_record(info):
+			out.append(entry)
+	return out
+
+
+## Continuous physical-field guild & weighted species pool selector across all 5 Xanadu-Sphere biomes:
+##   `1 = xanadu`, `2 = opal valley`, `3 = Oidong Valley`, `5 = godshearth`, `7 = High Rift`.
 func select_guild_and_pool(s: Dictionary) -> Dictionary:
 	if not bool(s.get("inside", false)) or bool(s.get("in_town_core", false)):
 		return {"guild": "none", "pool": []}
 	var pid: int = int(s.get("poly_idx", 0))
-	if only_xanadu_polygon and pid != 1:
+	if only_xanadu_polygon and pid != XANADU_POLY_IDX:
 		return {"guild": "none", "pool": []}
-	if not allow_ecotone_neighbours and pid != 1:
+	if not allow_ecotone_neighbours and pid != XANADU_POLY_IDX:
 		return {"guild": "none", "pool": []}
-	if pid not in [1, 2, 3, 7]:
+	if pid not in ACTIVE_SPHERE_POLYGONS:
 		return {"guild": "none", "pool": []}
 
 	var elev: float = float(s.get("elev_m", 0.0))
 	var depth: float = float(s.get("water_depth_m", 0.0))
 	var slope: float = float(s.get("slope_deg", 0.0))
 	var rain: float = float(s.get("rain_mm", 1100.0))
+	var heat_c: float = float(s.get("heat_c", 0.0))
 	var tdist: float = float(s.get("town_dist_m", INF))
 
+	# ==================================================================
+	# POLYGON 5 — GOD'S HEARTH (`godshearth`: 7 native caldera hexapods)
+	# ==================================================================
+	if pid == GODSHEARTH_POLY_IDX:
+		if depth >= 0.12:
+			return {
+				"guild": "godshearth_sinter_shoal",
+				"density": 0.26,
+				"pool": [
+					["sinter_strider", 4.2],
+					["cinder_crawler", 1.5 if depth <= 0.45 else 0.0],
+				],
+			}
+		if slope > 50.0:
+			return {"guild": "godshearth_headwall_sky", "density": 0.16, "pool": [["fin_owl", 3.4]]}
+		if slope >= 24.0 or elev >= 4050.0:
+			return {
+				"guild": "godshearth_headwall_crag",
+				"density": 0.20,
+				"pool": [
+					["cavern_leaper", 3.6],
+					["fin_owl", 2.4],
+					["frost_trunker", 1.8 if slope <= 34.0 else 0.0],
+				],
+			}
+		if heat_c >= 18.0:
+			return {
+				"guild": "godshearth_hearth_disc",
+				"density": 0.28,
+				"pool": [
+					["fin_mouse", 3.4],
+					["fin_owl", 2.6],
+					["cinder_crawler", 2.4],
+					["hearth_stalker", 1.4],
+					["sinter_strider", 1.4],
+				],
+			}
+		return {
+			"guild": "godshearth_kobresia_sward",
+			"density": 0.22,
+			"pool": [
+				["frost_trunker", 3.8],
+				["fin_owl", 1.6],
+				["cavern_leaper", 1.2],
+				["hearth_stalker", 0.6],
+			],
+		}
+
+	# ==================================================================
+	# POLYGON 2 — OPAL VALLEY (`opal valley`: Opal Tahr, Opal Mussel + neighbours)
+	# ==================================================================
+	if pid == OPAL_VALLEY_POLY_IDX:
+		if depth >= 2.2:
+			return {
+				"guild": "opal_deep_tarn",
+				"density": 0.24,
+				"pool": [
+					["ice_lake_char", 3.6],
+					["lake_diver", 2.6],
+					["opal_mussel", 2.2],
+				],
+			}
+		if depth >= 0.18:
+			return {
+				"guild": "opal_sinter_lakebed",
+				"density": 0.30,
+				"pool": [
+					["opal_mussel", 4.0],
+					["lake_diver", 2.2],
+					["ice_lake_char", 1.8 if elev >= 850.0 else 0.6],
+					["opal_damselfly", 2.8 if elev < 2200.0 else 0.0],
+				],
+			}
+		if slope > 46.0:
+			return {"guild": "opal_cliff_sky", "density": 0.15, "pool": [["bone_eater", 3.4], ["cloud_leopard", 0.8]]}
+		if elev < 380.0:
+			return {
+				"guild": "opal_rift_mouth",
+				"density": 0.24,
+				"pool": [
+					["lamp_glider", 3.2],
+					["opal_damselfly", 3.0],
+					["opal_tahr", 1.8],
+					["bone_eater", 1.2],
+				],
+			}
+		if elev >= 3250.0:
+			return {
+				"guild": "opal_glacier_moraine",
+				"density": 0.19,
+				"pool": [
+					["frost_trunker", 3.0],
+					["plateau_kiang", 2.4 if slope <= 25.0 else 0.0],
+					["opal_tahr", 2.2],
+					["bone_eater", 2.2],
+				],
+			}
+		if slope >= 19.0:
+			return {
+				"guild": "opal_sinter_crag",
+				"density": 0.23,
+				"pool": [
+					["opal_tahr", 4.0],
+					["cloud_leopard", 1.2],
+					["bone_eater", 2.0],
+				],
+			}
+		return {
+			"guild": "opal_terrace_bench",
+			"density": 0.24,
+			"pool": [
+				["opal_tahr", 3.0],
+				["yak", 2.4],
+				["plateau_kiang", 2.0 if elev >= 1500.0 else 0.5],
+				["opal_damselfly", 2.2 if elev < 2100.0 else 0.0],
+				["cloud_leopard", 0.8],
+				["bone_eater", 1.2],
+			],
+		}
+
+	# ==================================================================
+	# POLYGON 3 — OIDONG VALLEY (`Oidong Valley`: STRICT `aggression == 0`!)
+	# ==================================================================
+	if pid == OIDONG_POLY_IDX:
+		var oi_guild := "oidong_serene_floor"
+		var oi_dens: float = 0.17
+		var oi_pool: Array = []
+		if heat_c >= 18.0:
+			# North-Rim Cold Hearths discs (`biomes/oidong/NOTES.md:L113` — stays strictly inside the vent discs; 0 predators!)
+			oi_guild = "oidong_cold_hearths"
+			oi_dens = 0.22
+			oi_pool = [
+				["fin_mouse", 3.2],
+				["fin_owl", 2.4],
+				["cinder_crawler", 2.4],
+				["mist_crane", 1.6],
+				["yak", 1.4],
+			]
+		elif depth >= 2.2 and elev >= 2600.0:
+			oi_guild = "oidong_cold_tarn"
+			oi_dens = 0.20
+			oi_pool = [
+				["ice_lake_char", 3.8],
+				["mist_crane", 1.6],
+			]
+		elif depth >= 0.20:
+			oi_guild = "oidong_lotus_pool"
+			oi_dens = 0.24
+			oi_pool = [
+				["lotus_carp", 4.0],
+				["mist_crane", 2.6],
+				["shangri_crane", 1.8],
+				["ice_lake_char", 1.4 if elev >= 2300.0 else 0.4],
+			]
+		elif slope > 40.0 or elev >= 3600.0:
+			oi_guild = "oidong_high_pass_rim"
+			oi_dens = 0.14
+			oi_pool = [
+				["bone_eater", 2.8],
+				["golden_takin", 2.6 if slope <= 38.0 else 0.0],
+				["yak", 2.2 if slope <= 30.0 else 0.0],
+				["alpaca", 1.6 if slope <= 28.0 else 0.0],
+				["eared_pheasant", 1.4 if slope <= 34.0 else 0.0],
+			]
+		elif rain < 540.0 and slope <= 24.0:
+			oi_guild = "oidong_west_gravel"
+			oi_dens = 0.16
+			oi_pool = [
+				["plateau_kiang", 3.0],
+				["mist_crane", 2.2],
+				["yak", 1.8],
+				["eared_pheasant", 1.4],
+			]
+		elif tdist < 9000.0 and elev < 3200.0:
+			oi_guild = "oidong_monastery_terrace"
+			oi_dens = 0.20
+			oi_pool = [
+				["yak", 2.8],
+				["giant_honeybee", 2.8],
+				["moon_bear", 1.6],
+				["pool_deer", 2.2],
+				["mist_crane", 2.4],
+				["petal_moth", 2.4],
+				["alpaca", 1.6],
+				["red_panda", 1.6],
+			]
+		else:
+			oi_pool = [
+				["moon_bear", 2.0],
+				["pool_deer", 2.4],
+				["mist_crane", 2.4],
+				["petal_moth", 2.4],
+				["red_panda", 1.8],
+				["giant_honeybee", 1.6],
+				["shangri_crane", 1.4],
+				["eared_pheasant", 1.4],
+			]
+		return {
+			"guild": oi_guild,
+			"density": oi_dens,
+			"pool": _filter_oidong_safe_pool(oi_pool),
+		}
+
+	# ==================================================================
+	# POLYGON 7 — HIGH RIFT (`High Rift`: Gjar pikas, mineral swimmers, Cold Hearths & horst scarps)
+	# ==================================================================
+	if pid == HIGH_RIFT_POLY_IDX:
+		if depth >= 0.18:
+			return {
+				"guild": "highrift_mineral_water",
+				"density": 0.26,
+				"pool": [
+					["cinnabar_brine_shrimp", 3.6],
+					["sinter_strider", 2.6 if depth <= 1.2 else 0.4],
+					["ice_lake_char", 2.4 if depth >= 0.50 else 0.0],
+				],
+			}
+		if slope > 48.0:
+			return {"guild": "highrift_scarp_sky", "density": 0.16, "pool": [["bone_eater", 3.4], ["cloud_leopard", 0.7]]}
+		if heat_c >= 18.0:
+			return {
+				"guild": "highrift_cold_hearths",
+				"density": 0.25,
+				"pool": [
+					["fin_mouse", 3.0],
+					["fin_owl", 2.4],
+					["cinder_crawler", 2.2],
+					["sinter_strider", 1.6],
+					["hearth_stalker", 1.2],
+				],
+			}
+		if slope >= 22.0 or elev >= 3750.0:
+			return {
+				"guild": "highrift_gjar_and_horst",
+				"density": 0.20,
+				"pool": [
+					["colonnade_pika", 3.2],
+					["cavern_leaper", 2.6],
+					["frost_trunker", 2.2 if slope <= 34.0 else 0.0],
+					["golden_takin", 2.0 if slope <= 38.0 else 0.0],
+					["bone_eater", 2.6],
+					["gapebill", 1.1 if slope <= 42.0 else 0.0],
+					["cloud_leopard", 1.1 if slope <= 44.0 else 0.0],
+				],
+			}
+		return {
+			"guild": "highrift_larch_graben",
+			"density": 0.22,
+			"pool": [
+				["golden_takin", 2.4],
+				["plateau_kiang", 2.4],
+				["reindeer", 2.0],
+				["colonnade_pika", 2.0],
+				["cloud_musk_deer", 1.8],
+				["eared_pheasant", 1.8],
+				["shangri_crane", 1.6],
+				["cloud_leopard", 0.8],
+			],
+		}
+
+	# ==================================================================
+	# POLYGON 1 — XANADU (`xanadu`: Vale, Caldera Lakes, Cloud Belt & High Ranges)
+	# ==================================================================
 	# 1. Deep caldera & lower lakes (Erehwon, Gihon, Opal Lake)
 	if depth >= 3.2:
 		return {
@@ -619,10 +1001,17 @@ func plan_cell(ci: int, cj: int, seed_val: int = world_seed) -> Dictionary:
 				continue
 			if sp in ["mandarin_teal", "lake_diver"]:
 				my = m_wh
+			elif sp == "opal_mussel":
+				my = m_elev
+			elif sp == "sinter_strider":
+				my = maxf(m_elev, m_wh - 0.28)
 			else:
 				my = clampf(m_wh - 0.28, m_elev + 0.12, m_wh - 0.06)
 		elif hab == "sky":
-			my = maxf(m_elev, m_wh if m_depth > 0.0 else m_elev) + 34.0 + float(mi) * 4.5
+			var sky_lift: float = 19.0 if sp == "fin_owl" else 34.0
+			my = maxf(m_elev, m_wh if m_depth > 0.0 else m_elev) + sky_lift + float(mi) * 3.8
+		elif hab == "flutter":
+			my = maxf(m_elev, m_wh if m_depth > 0.0 else m_elev) + 1.6 + _u01(_kh(seed_val, [ci, cj, mi, SALT_VAR])) * 1.4
 		elif hab == "canopy":
 			if m_depth > 0.05:
 				continue
@@ -635,13 +1024,14 @@ func plan_cell(ci: int, cj: int, seed_val: int = world_seed) -> Dictionary:
 		var yaw: float = _u01(_kh(seed_val, [ci, cj, mi, SALT_YAW])) * TAU
 		var sc_k: float = lerpf(0.90, 1.12, _u01(_kh(seed_val, [ci, cj, mi, SALT_SCALE])))
 		var var_i: int = int(_kh(seed_val, [ci, cj, mi, SALT_VAR]) & 0x7)
+		var rr_m: float = 0.0 if sp == "opal_mussel" else (22.0 if hab == "sky" else (3.4 if hab == "flutter" else 6.5))
 		members.append({
 			"species": sp,
 			"pos": Vector3(mx, my, mz),
 			"yaw": yaw,
 			"scale": sc_k,
 			"variant": var_i,
-			"roam_r": 22.0 if hab == "sky" else 6.5,
+			"roam_r": rr_m,
 			"slot": mi,
 		})
 
@@ -810,7 +1200,7 @@ func refresh_around_eye_now() -> void:
 		var cz: float = (float(cell.y) + 0.5) * CELL_M
 		var dist: float = Vector2(cx - eye_sp.x, cz - eye_sp.y).length()
 		var recs: Array = _active_cells[cell]
-		var is_far_kind: bool = (not recs.is_empty()) and str((recs[0] as Dictionary).get("species", "")) in ["bone_eater", "lake_plesiosaur"]
+		var is_far_kind: bool = (not recs.is_empty()) and str((recs[0] as Dictionary).get("species", "")) in FAR_SPECIES
 		var lim: float = FAR_RECYCLE_R if is_far_kind else RECYCLE_R
 		if dist > lim:
 			to_drop.append(cell)
@@ -838,7 +1228,7 @@ func refresh_around_eye_now() -> void:
 			if herd.is_empty():
 				continue
 			var sp2: String = str(herd["species"])
-			var allow_far: bool = sp2 in ["bone_eater", "lake_plesiosaur"]
+			var allow_far: bool = sp2 in FAR_SPECIES
 			if d2 > (FAR_ACTIVE_R if allow_far else ACTIVE_R):
 				continue
 			var spawned: Array[Dictionary] = []
@@ -882,6 +1272,12 @@ func _process(dt: float) -> void:
 	if _scan_accum >= 0.65:
 		_scan_accum = 0.0
 		refresh_around_eye_now()
+		if fauna_lib != null and host_scene != null:
+			var sky_v: Variant = host_scene.get("sky")
+			if sky_v is Object and (sky_v as Object).get("hour") != null:
+				var hr_now: float = float((sky_v as Object).get("hour"))
+				var nk_now: float = maxf(smoothstep(17.5, 19.8, hr_now), 1.0 - smoothstep(4.8, 7.2, hr_now))
+				fauna_lib.call("set_diurnal_glow", nk_now)
 
 	var eye_scene: Vector3 = Vector3.ZERO
 	if cam != null:
@@ -913,11 +1309,17 @@ func _process(dt: float) -> void:
 				var nz: float = base_p.z + sin(ang_s) * rr * 0.8
 				rn.rotation.y = ang_s + PI * 0.5
 				rn.position = Vector3(nx, base_p.y + sin(t * 0.5) * 2.5, nz)
+			elif hab == "flutter":
+				walk_w = 1.0
+				var ang_f: float = ph + _clock * 0.45
+				rn.rotation.y = ang_f + PI * 0.5
+				rn.position = Vector3(base_p.x + cos(ang_f) * rr * 0.55, base_p.y + sin(t * 1.8) * 0.35, base_p.z + sin(ang_f * 2.0) * rr * 0.40)
 			elif hab in ["deep_water", "shallow_water"]:
 				walk_w = 1.0
-				var ang_w: float = ph + _clock * 0.14
-				rn.rotation.y = ang_w + PI * 0.5
-				rn.position = Vector3(base_p.x + cos(ang_w) * rr * 0.45, base_p.y, base_p.z + sin(ang_w) * rr * 0.35)
+				if rr > 0.1:
+					var ang_w: float = ph + _clock * 0.14
+					rn.rotation.y = ang_w + PI * 0.5
+					rn.position = Vector3(base_p.x + cos(ang_w) * rr * 0.45, base_p.y, base_p.z + sin(ang_w) * rr * 0.35)
 			elif hab != "canopy":
 				var cyc: float = fmod(t * 0.14, 1.0)
 				walk_w = smoothstep(0.0, 0.08, cyc) * (1.0 - smoothstep(0.46, 0.54, cyc))
@@ -954,8 +1356,23 @@ static func make_default_ledger() -> Dictionary:
 			"lake_sturgeon": 1200.0,
 			"lotus_koi_carp": 6400.0,
 			"mandarin_teal": 3800.0,
+			"opal_tahr": 1450.0,
+			"opal_mussel": 9200.0,
+			"moon_bear": 480.0,
+			"pool_deer": 2100.0,
+			"mist_crane": 1750.0,
+			"lotus_carp": 5800.0,
+			"giant_honeybee": 4400.0,
+			"colonnade_pika": 3600.0,
+			"cinnabar_brine_shrimp": 7400.0,
+			"fin_mouse": 4200.0,
+			"fin_owl": 620.0,
+			"sinter_strider": 1150.0,
+			"cinder_crawler": 1600.0,
+			"cavern_leaper": 1250.0,
 			"cloud_leopard": 190.0,
 			"gapebill": 110.0,
+			"hearth_stalker": 85.0,
 			"bone_eater": 340.0,
 			"lake_plesiosaur": 3.0,
 		},
@@ -974,25 +1391,44 @@ static func make_default_ledger() -> Dictionary:
 			"lake_sturgeon": 990.0,
 			"lotus_koi_carp": 6100.0,
 			"mandarin_teal": 3620.0,
+			"opal_tahr": 1180.0,
+			"opal_mussel": 8600.0,
+			"moon_bear": 455.0,
+			"pool_deer": 1980.0,
+			"mist_crane": 1690.0,
+			"lotus_carp": 5550.0,
+			"giant_honeybee": 4180.0,
+			"colonnade_pika": 3350.0,
+			"cinnabar_brine_shrimp": 7050.0,
+			"fin_mouse": 3550.0,
+			"fin_owl": 560.0,
+			"sinter_strider": 980.0,
+			"cinder_crawler": 1510.0,
+			"cavern_leaper": 1170.0,
 			"cloud_leopard": 172.0,
 			"gapebill": 98.0,
+			"hearth_stalker": 76.0,
 			"bone_eater": 325.0,
 			"lake_plesiosaur": 3.0,
 		},
-		"harvested_kg": {"meat": 0.0, "fish": 0.0, "roe": 0.0, "hide": 0.0, "wool": 0.0},
+		"harvested_kg": {
+			"meat": 0.0, "fish": 0.0, "roe": 0.0, "hide": 0.0, "wool": 0.0,
+			"opal_wool": 0.0, "opal_pearl": 0.0, "honey": 0.0, "wax": 0.0, "tallow_wax": 0.0,
+		},
 	}
 
 
-## Steps the regional food web forward by `days` (`08-ECOLOGY-WEATHER.md` acceptance law:
+## Steps the 5-biome Xanadu-Sphere food web forward by `days` (`08-ECOLOGY-WEATHER.md` acceptance law:
 ## with predators present, every species remains inside `[0.55*K .. 1.35*K]` over 365 days;
-## removing `cloud_leopard` & `gapebill` lets upland prey expand toward `K`, `> 1.15x` controlled).
+## removing `cloud_leopard`, `gapebill` & `hearth_stalker` lets upland/caldera prey expand toward `K`, `> 1.15x` controlled).
 static func step_food_web_days(ledger: Dictionary, days: int = 365, daily_human_hunt_rate: float = 0.00015) -> Dictionary:
 	var caps: Dictionary = ledger["carrying_cap"]
 	var pops: Dictionary = ledger["populations"]
 	var harv: Dictionary = ledger["harvested_kg"]
 
-	var prey_of_leopard: Array[String] = ["plateau_kiang", "cloud_musk_deer", "golden_takin"]
+	var prey_of_leopard: Array[String] = ["plateau_kiang", "cloud_musk_deer", "golden_takin", "opal_tahr"]
 	var prey_of_gapebill: Array[String] = ["frost_trunker", "golden_takin", "plateau_kiang"]
+	var prey_of_stalker: Array[String] = ["frost_trunker", "fin_mouse", "sinter_strider"]
 	var prey_of_plesio: Array[String] = ["ice_lake_char", "lake_sturgeon"]
 
 	for _d: int in range(days):
@@ -1001,36 +1437,42 @@ static func step_food_web_days(ledger: Dictionary, days: int = 365, daily_human_
 
 		var n_leop: float = maxf(0.0, float(pops.get("cloud_leopard", 0.0)))
 		var n_gape: float = maxf(0.0, float(pops.get("gapebill", 0.0)))
+		var n_stlk: float = maxf(0.0, float(pops.get("hearth_stalker", 0.0)))
 		var n_ples: float = maxf(0.0, float(pops.get("lake_plesiosaur", 0.0)))
 
 		var k_leop: float = maxf(1.0, float(caps.get("cloud_leopard", 190.0)))
 		var k_gape: float = maxf(1.0, float(caps.get("gapebill", 110.0)))
+		var k_stlk: float = maxf(1.0, float(caps.get("hearth_stalker", 85.0)))
 		var k_ples: float = maxf(1.0, float(caps.get("lake_plesiosaur", 3.0)))
 
-		# 1. Herbivores, birds & fish: logistic intrinsic growth minus predator & human harvest off-take
+		# 1. Herbivores, birds, bivalves, bees & fish: logistic intrinsic growth minus predator & human harvest off-take
 		for sp: String in caps.keys():
-			if sp in ["cloud_leopard", "gapebill", "lake_plesiosaur"]:
+			if sp in ["cloud_leopard", "gapebill", "hearth_stalker", "lake_plesiosaur"]:
 				continue
 			var n: float = maxf(0.0, float(pops.get(sp, 0.0)))
 			var k_cap: float = maxf(1.0, float(caps[sp]))
-			var r_day: float = 0.0042 if sp in ["ice_lake_char", "lotus_koi_carp", "mandarin_teal", "cloud_musk_deer"] else 0.0028
+			var r_day: float = 0.0042 if sp in ["ice_lake_char", "lotus_koi_carp", "lotus_carp", "opal_mussel", "fin_mouse", "mandarin_teal", "cloud_musk_deer"] else 0.0028
 			var dn: float = r_day * n * (1.0 - n / k_cap)
 			var pred_loss: float = 0.0
 			if sp in prey_of_leopard:
 				pred_loss += 0.00056 * (n_leop / k_leop) * n
 			if sp in prey_of_gapebill:
-				pred_loss += 0.00048 * (n_gape / k_gape) * n
+				pred_loss += 0.00042 * (n_gape / k_gape) * n
+			if sp in prey_of_stalker:
+				pred_loss += 0.00044 * (n_stlk / k_stlk) * n
 			if sp in prey_of_plesio:
 				pred_loss += 0.00068 * (n_ples / k_ples) * n
 
-			var hum_take: float = daily_human_hunt_rate * n if sp in ["plateau_kiang", "yak", "ice_lake_char", "lake_sturgeon"] else 0.0
+			var hum_take: float = daily_human_hunt_rate * n if sp in [
+				"plateau_kiang", "yak", "ice_lake_char", "lake_sturgeon",
+				"opal_tahr", "opal_mussel", "giant_honeybee", "fin_mouse"
+			] else 0.0
 			var info: Dictionary = XaFauna.SPECIES_CATALOG.get(sp, {})
 			var yields: Dictionary = info.get("yields", {})
 			if hum_take > 0.0:
-				harv["meat"] = float(harv.get("meat", 0.0)) + hum_take * float(yields.get("meat", 0.0))
-				harv["fish"] = float(harv.get("fish", 0.0)) + hum_take * float(yields.get("fish", 0.0))
-				harv["roe"] = float(harv.get("roe", 0.0)) + hum_take * float(yields.get("roe", 0.0))
-				harv["hide"] = float(harv.get("hide", 0.0)) + hum_take * float(yields.get("hide", 0.0))
+				for gk: String in ["meat", "fish", "roe", "hide", "wool", "opal_wool", "opal_pearl", "honey", "wax", "tallow_wax"]:
+					if yields.has(gk):
+						harv[gk] = float(harv.get(gk, 0.0)) + hum_take * float(yields[gk])
 
 			next_p[sp] = maxf(0.0, n + dn - pred_loss - hum_take)
 
@@ -1040,7 +1482,8 @@ static func step_food_web_days(ledger: Dictionary, days: int = 365, daily_human_
 				float(pops["plateau_kiang"]) / float(caps["plateau_kiang"])
 				+ float(pops["cloud_musk_deer"]) / float(caps["cloud_musk_deer"])
 				+ float(pops["golden_takin"]) / float(caps["golden_takin"])
-			) / 3.0
+				+ float(pops["opal_tahr"]) / float(caps["opal_tahr"])
+			) / 4.0
 			var eff_kl: float = maxf(10.0, k_leop * clampf(prey_ratio_l / 0.80, 0.35, 1.25))
 			next_p["cloud_leopard"] = maxf(0.0, n_leop + 0.0018 * n_leop * (1.0 - n_leop / eff_kl))
 		if n_gape > 0.0:
@@ -1051,6 +1494,14 @@ static func step_food_web_days(ledger: Dictionary, days: int = 365, daily_human_
 			) / 3.0
 			var eff_kg: float = maxf(6.0, k_gape * clampf(prey_ratio_g / 0.80, 0.35, 1.25))
 			next_p["gapebill"] = maxf(0.0, n_gape + 0.0015 * n_gape * (1.0 - n_gape / eff_kg))
+		if n_stlk > 0.0:
+			var prey_ratio_s: float = (
+				float(pops["frost_trunker"]) / float(caps["frost_trunker"])
+				+ float(pops["fin_mouse"]) / float(caps["fin_mouse"])
+				+ float(pops["sinter_strider"]) / float(caps["sinter_strider"])
+			) / 3.0
+			var eff_ks: float = maxf(5.0, k_stlk * clampf(prey_ratio_s / 0.82, 0.35, 1.25))
+			next_p["hearth_stalker"] = maxf(0.0, n_stlk + 0.0016 * n_stlk * (1.0 - n_stlk / eff_ks))
 		if n_ples > 0.0:
 			next_p["lake_plesiosaur"] = clampf(n_ples, 1.0, k_ples)
 
