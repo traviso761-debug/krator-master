@@ -370,9 +370,9 @@
     "kits/catalog/krator-master-furniture-republican.js": "27ebabd5ad8d0eb0f63eee2f44695212592140c7003294bb8fa07afc3679a06e",
     "kits/catalog/krator-master-furniture-rustic.js": "f11e9715a872703ded03b715526aa5def11b96a405193c7f62c35e570a0e4c58",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
-    "kits/highlands/PORT.md": "6516b747b6fce48d8d01e0889b219895588e2826aeb90e4e2d9b18ec28e39e34",
+    "kits/highlands/PORT.md": "5bdc355d071b6d54e72f2d1ba48f1bec25a4ffac1d23c416dc5844f6426875f2",
     "kits/highlands/build.py": "923b05701645f0eff2839006b46db3ff6acd467066cfdf3008172944adbd76b2",
-    "kits/highlands/extra/88p-hl-fr-mod-record.js": "db06078bed85a492bfeff4f90610952b7e08af0c4ad19a1994da64ade75d21e9",
+    "kits/highlands/extra/88p-hl-fr-mod-record.js": "231f3d0c46c225cd420aa000669fb0885dc4f7b9effd05198f408e91c35bafc4",
     "kits/highlands/extra/88q-hl-fr-mod-plan.js": "7c4078058c3b9404cdba1927e4f018c3d07592c3f33f07c0592afe316790c279",
     "kits/highlands/extra/88r-hl-fr-mod-houses.js": "7156446c336c1141f34bddd7c909ab580f0f406d51dd1f7d759cff0657df69ed",
     "kits/highlands/extra/88s-hl-fr-civic.js": "d0d7da5d6991011aec124deb13372a595d5be54f3270b0b3a7343d8851ecdcc8",
@@ -648,17 +648,17 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/highlands/build-manifest-frontier.json": "c7b04ff55b9d48e0649cc8f04ada66aa81819ac674da4a4158a03ab02a0493f3",
+    "kits/highlands/build-manifest-frontier.json": "e5f86156aa8a7a541dcec2ce93cf86ab1b8c7f781de92214658b5477babac406",
     "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands-frontier.html": "aed9bea38ee0619f0ebc7f0be9c573f8eaa38fa5da1f9c9c0530b4544c9e8740",
+    "kits/highlands/dist/highlands-frontier.html": "f3e1f5dfbafd408d180649bd3115f539bced0f9ac4c10096516c2c771613ace7",
     "kits/highlands/dist/highlands-frontier.tex.highlands-2.js": "833e03be1faf965477571cbc47372a935f8a080b7753d98fcb754873c5a6b93e",
     "kits/highlands/dist/highlands-frontier.tex.highlands.js": "f945784e53c9310b24392d82ee00ae14b69af8ec7a87d57d291b69c713bd216e",
     "kits/highlands/dist/highlands-frontier.tex.northbasin.js": "07bcfc101c517fb24b21e0c514f1959cfe5ff76654b3d17e18cf8fd5c128d76e"
    },
    "outputs_raw": {
-    "kits/highlands/build-manifest-frontier.json": "c7b04ff55b9d48e0649cc8f04ada66aa81819ac674da4a4158a03ab02a0493f3",
+    "kits/highlands/build-manifest-frontier.json": "e5f86156aa8a7a541dcec2ce93cf86ab1b8c7f781de92214658b5477babac406",
     "kits/highlands/build-manifest.json": "cf02f09dc857ba03d8e0e9ab9fd0d18196e01a4de4cdc9a9b1208f6dac125009",
-    "kits/highlands/dist/highlands-frontier.html": "aed9bea38ee0619f0ebc7f0be9c573f8eaa38fa5da1f9c9c0530b4544c9e8740",
+    "kits/highlands/dist/highlands-frontier.html": "f3e1f5dfbafd408d180649bd3115f539bced0f9ac4c10096516c2c771613ace7",
     "kits/highlands/dist/highlands-frontier.tex.highlands-2.js": "833e03be1faf965477571cbc47372a935f8a080b7753d98fcb754873c5a6b93e",
     "kits/highlands/dist/highlands-frontier.tex.highlands.js": "f945784e53c9310b24392d82ee00ae14b69af8ec7a87d57d291b69c713bd216e",
     "kits/highlands/dist/highlands-frontier.tex.northbasin.js": "07bcfc101c517fb24b21e0c514f1959cfe5ff76654b3d17e18cf8fd5c128d76e"

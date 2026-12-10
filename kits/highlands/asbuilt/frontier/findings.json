@@ -4,14 +4,14 @@
 "index": {
 "meshes": 35,
 "leaves": 1,
-"tris": 91762,
-"cap": 91780,
-"arch": 91762,
+"tris": 91642,
+"cap": 91660,
+"arch": 91642,
 "shell": 0,
 "ground": 0,
 "cells": 97760,
-"items": 290712,
-"ms": 78
+"items": 290236,
+"ms": 72
 },
 "findings": [
 {
@@ -359,19 +359,6 @@
 "down": 99
 },
 {
-"kind": "unfurnished",
-"sub": "stable",
-"x": -17.8,
-"y": 0,
-"z": -183.75,
-"text": "furnished by the record (stable, 6.48 m²) but holds no piece",
-"room": "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2",
-"unit": "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431",
-"plane": 0,
-"code": "F1",
-"sheet": "hlfr.hl_fr_middle@3110745431_veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431/00-y0.svg"
-},
-{
 "kind": "unclaimed",
 "sub": "enclosed",
 "x": 7.1,
@@ -392,19 +379,6 @@
 "beside": [],
 "up": 0.75,
 "down": 1.85
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": 12.1,
-"y": 1.15,
-"z": -184.5,
-"text": "the outer architecture stands inside the room: 1.47 m² of faces at about y 1.15 (kit hlf_box_poplar in ? 1.47 m²)",
-"room": "hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737:hl_fr_middle@2767484737.c2",
-"unit": "hlfr.hl_fr_middle@2767484737:farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737",
-"plane": 0.35,
-"code": "H1",
-"sheet": "hlfr.hl_fr_middle@2767484737_farmer,silt,0.16,iziz,1,0.27.hl_fr_middle@2767484737/00-y0_35.svg"
 },
 {
 "kind": "unclaimed",
@@ -1424,17 +1398,17 @@
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": -61.85,
+"x": -62.35,
 "y": 0.35,
 "z": -450.85,
 "unit": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850",
 "plane": 0.35,
-"text": "about 7 m² enclosed and claimed by no room (x -65.3..-58.4, z -451.4..-450.4); under kit hlf_box_reed in ? 0.3 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c4",
+"text": "about 8 m² enclosed and claimed by no room (x -66.3..-58.4, z -451.4..-450.4); under kit hlf_box_reed in ? 0.3 m over the probe, over nothing 99.0 m under it; beside hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0, hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c3",
 "code": "U3",
 "sheet": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850/00-y0_35.svg",
-"area": 7,
+"area": 8,
 "bbox": [
--65.35,
+-66.35,
 -58.35,
 -451.35,
 -450.35
@@ -1443,22 +1417,24 @@
 "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c1",
 "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c2",
 "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0",
-"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c4"
+"hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c3"
 ],
 "up": 0.33,
 "down": 99
 },
 {
-"kind": "height",
-"sub": "shell inside",
-"x": -67.9,
-"y": 1.15,
-"z": -449.9,
-"text": "the outer architecture stands inside the room: 1.47 m² of faces at about y 1.15 (kit hlf_box_poplar in ? 1.47 m²)",
-"room": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c3",
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.35,
+"text": "the way out hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0>out (\"outside\") comes out in enclosed space no room claims (under kit hlf_box_reed in ?, 0.28 m up)",
+"x": -66.1,
+"z": -451.6,
+"id": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0>out",
+"to": "outside",
+"room": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c0",
 "unit": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850",
 "plane": 0.35,
-"code": "H1",
+"code": "D1",
 "sheet": "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850/00-y0_35.svg"
 },
 {
@@ -3206,7 +3182,7 @@
 "hlfr.hl_fr_middle@3110745431:veteran,basalt,0.4,none,0,0.26.hl_fr_middle@3110745431:hl_fr_middle@3110745431.c2": {
 "floor": 0.04,
 "ceiling": 2.4,
-"pieces": 0,
+"pieces": 3,
 "floorWhat": "kit hlf_box_rammed in ?",
 "ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
@@ -3322,8 +3298,8 @@
 "ceilTri": [
 10.1,
 2.4,
--182.2,
-10.1,
+-185.8,
+12.9,
 2.4,
 -185.8,
 12.9,
@@ -3331,8 +3307,8 @@
 -182.2
 ],
 "ceilAt": [
-11.5,
--184
+12.14,
+-184.83
 ]
 },
 "hlfr.hl_fr_middle@3167453669:farmer,silt,0.43,iziz,1,0.28.hl_fr_middle@3167453669:hl_fr_middle@3167453669.c0": {
@@ -3635,7 +3611,7 @@
 "hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c3": {
 "floor": 0.04,
 "ceiling": 2.4,
-"pieces": 1,
+"pieces": 4,
 "floorWhat": "kit hlf_box_rammed in ?",
 "ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
@@ -3668,7 +3644,7 @@
 "hlfr.hl_fr_rich@456822285:farmer,basalt,0.34,none,0,0.30.hl_fr_rich@456822285:hl_fr_rich@456822285.c4": {
 "floor": 0.04,
 "ceiling": 2.4,
-"pieces": 1,
+"pieces": 3,
 "floorWhat": "kit hlf_box_rammed in ?",
 "ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
@@ -3800,7 +3776,7 @@
 "hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c3": {
 "floor": 0.04,
 "ceiling": 2.4,
-"pieces": 1,
+"pieces": 3,
 "floorWhat": "kit hlf_box_rammed in ?",
 "ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
@@ -3833,7 +3809,7 @@
 "hlfr.hl_fr_rich@1233744122:veteran,basalt,0.33,jimjam,0,0.31.hl_fr_rich@1233744122:hl_fr_rich@1233744122.c4": {
 "floor": 0.04,
 "ceiling": 2.4,
-"pieces": 1,
+"pieces": 4,
 "floorWhat": "kit hlf_box_rammed in ?",
 "ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
@@ -4328,7 +4304,7 @@
 "hlfr.hl_fr_rich@392125845:veteran,basalt,0.2,jimjam,0,0.34.hl_fr_rich@392125845:hl_fr_rich@392125845.c4": {
 "floor": 0.04,
 "ceiling": 2.4,
-"pieces": 1,
+"pieces": 4,
 "floorWhat": "kit hlf_box_rammed in ?",
 "ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
@@ -6406,31 +6382,31 @@
 },
 "hlfr.hl_fr_civic_waystation@41301.54.hl_fr_rich@628761850:hl_fr_rich@628761850.c3": {
 "floor": 0.35,
-"ceiling": 2.28,
+"ceiling": 2.4,
 "pieces": 1,
-"floorWhat": "kit hlf_box_hl:wood in ?",
-"ceilWhat": "kit hlf_box_reed in ?",
+"floorWhat": "kit hlf_box_basalt in ?",
+"ceilWhat": "kit hlf_box_hl:wood in ?",
 "floorTri": [
--70.6,
+-70.66,
 0.35,
--451.4,
--70.6,
+-451.46,
+-70.66,
 0.35,
--449.8,
--65.2,
+-447.74,
+-66.94,
 0.35,
--451.4
+-451.46
 ],
 "ceilTri": [
--70.75,
-2.21,
--449.65,
--70.75,
-2.39,
--451.55,
--65.05,
-2.21,
--449.65
+-70.2,
+2.4,
+-451.2,
+-67.4,
+2.4,
+-451.2,
+-67.4,
+2.4,
+-448.2
 ],
 "ceilAt": [
 -68.16,

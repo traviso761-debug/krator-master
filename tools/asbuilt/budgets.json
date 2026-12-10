@@ -30,7 +30,7 @@
    "piece:over a void": 0,
    "reach": 0,
    "sparse": 0,
-   "unfurnished": 1
+   "unfurnished": 0
   },
   "kits/marr/dist/marr-kit.html vassal-palace": {
    "door:into a wall": 8,

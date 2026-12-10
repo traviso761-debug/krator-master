@@ -541,7 +541,8 @@ const HLFR_MOD=(function(){
    const st=c.storeys||1;
    for(let s=0;s<st;s++){
     const y=s?r3(c.h*s):floorY(H,c),top=r3(c.h*(s+1)-(s+1<st?.12:0));
-    const R={id:c.id+(st>1?'s'+s:''),kind:roomKind(H,c,s),poly:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y,h:r2(top-y),doors:[],fixtures:[]};
+    let kind=roomKind(H,c,s);if(kind==='stable'&&(x1-x0)*(z1-z0)<8)kind='store';   /* a byre too small for a stall is the fodder store (the catalog has no stable piece under 8 m²) */
+    const R={id:c.id+(st>1?'s'+s:''),kind,poly:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y,h:r2(top-y),doors:[],fixtures:[]};
     if(st>1)R.fixtures.push({id:'ladder',kind:'ladder',x:r3(x0+.45),z:r3(z0+.35),ry:0,w:.6,d:.5,h:R.h,reach:false});
     rooms.push(R);}
   }
