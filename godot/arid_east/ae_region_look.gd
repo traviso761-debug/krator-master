@@ -385,7 +385,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 
 func _upgrade_exported_world(biome_id: String, station_id: String, world_root: Node3D) -> int:
 	var upgraded := 0
-	if biome_id == "eastabyss" and station_id in ["lakes", "delta-sabkha"]:
+	if biome_id == "eastabyss" and station_id == "lakes":
 		var brine_m := StandardMaterial3D.new()
 		brine_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		brine_m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -403,7 +403,11 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 			elif wn != null:
 				for wch: Node in wn.get_children():
 					if wch is MeshInstance3D:
-						(wch as MeshInstance3D).material_override = brine_m
+						var wmi := wch as MeshInstance3D
+						var wkm: Dictionary = wmi.get_meta("krator", {}) if wmi.has_meta("krator") else {}
+						var wkind := str(wkm.get("kind", ""))
+						if wkind not in ["flow", "fall"] and not wmi.name.ends_with("_plunge"):
+							wmi.material_override = brine_m
 	var bnode := world_root.get_node_or_null("Buckets")
 	if bnode != null:
 		for ch: Node in bnode.get_children():

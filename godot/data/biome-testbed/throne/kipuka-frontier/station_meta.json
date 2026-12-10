@@ -1,0 +1,70 @@
+{
+  "biome": "throne",
+  "station": "kipuka-frontier",
+  "page": "biomes/throne/dist/throne-kipuka.html",
+  "box": [
+    -808,
+    -2392,
+    -328,
+    -1912
+  ],
+  "hero_view": {
+    "name": "A kipuka from the young lava",
+    "pos": [
+      -356,
+      -296.1,
+      -1940
+    ],
+    "target": [
+      840,
+      -206.09,
+      550
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A kipuka from the young lava",
+      "pos": [
+        -356,
+        -296.1,
+        -1940
+      ],
+      "target": [
+        840,
+        -206.09,
+        550
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "A stream in the kipuka",
+      "pos": [
+        -503,
+        -303.02,
+        -2182.75
+      ],
+      "target": [
+        -588.31,
+        -314.83,
+        -2128.12
+      ],
+      "agl": 6.9,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 27,
+    "instances": 3318,
+    "buckets": 5,
+    "triangles": 16096,
+    "materials": 97,
+    "textures": 81,
+    "records": 127,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

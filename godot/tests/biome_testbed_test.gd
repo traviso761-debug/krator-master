@@ -12,9 +12,11 @@ extends SceneTree
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
-	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "ebadlands", "ehighlands", "eastabyss",
-	"firebliss", "galvanic", "godshearth", "godstep", "godthrone", "highrift", "labyrinth", "loom-chasms", "oidong", "opalvalley",
-	"rift", "riftrim", "seouterwall", "siphon-pits", "slabfields", "stalker-gate", "twins", "xanadu",
+	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "eastabyss", "ebadlands", "ehighlands",
+	"firebliss", "galvanic", "geyser", "godshearth", "godstep", "godthrone", "highrift", "k-guilin",
+	"labyrinth", "loom-chasms", "northern-hyperjungle", "nwbay", "oidong", "opalvalley",
+	"rift", "riftrim", "ringisles", "savage-hyperjungle", "seouterwall", "siphon-pits", "slabfields",
+	"stalker-gate", "swbay", "throne", "twins", "xanadu",
 ]
 
 var fails := 0
@@ -768,9 +770,11 @@ func _check_testbed_scene_and_ecology() -> void:
 		elif t_sid in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
 			spec_ok = int(tbs.get("homestead_pieces", 0)) >= 4 and int(tbs.get("yuni_flora", 0)) >= 80 and int(t_fauna.get("bactrian-camel", 0)) >= 1
 		elif t_bid == "siphon-pits" and t_sid == "pitfloor":
-			spec_ok = tb_p.find_child("WalkInAmethystGeode", true, false) != null and int(t_fauna.get("pipe-borer", 0)) >= 3 and int(gc_tb.get("near", -1)) == 0
+			spec_ok = tb_p.find_child("WalkInAmethystGeode", true, false) != null and tb_p.find_child("SiphonInversionFogDeck", true, false) != null and int(t_fauna.get("pipe-borer", 0)) >= 3 and int(gc_tb.get("near", -1)) == 0
 		elif t_bid == "siphon-pits" and t_sid == "arete":
-			spec_ok = int(tbs.get("homestead_pieces", 0)) >= 1 and int(t_fauna.get("flenser-hound", 0)) >= 3 and int(gc_tb.get("near", -1)) == 0
+			spec_ok = tb_p.find_child("SiphonInversionFogDeck", true, false) != null and int(tbs.get("homestead_pieces", 0)) >= 1 and int(t_fauna.get("flenser-hound", 0)) >= 3 and int(gc_tb.get("near", -1)) == 0
+		elif t_bid == "siphon-pits" and t_sid in ["gjar-siphon-hinge", "scarp"]:
+			spec_ok = tb_p.find_child("SiphonInversionFogDeck", true, false) != null
 		elif t_bid == "slabfields" and t_sid == "foot":
 			spec_ok = tb_p.find_child("SturzstromMegablockCave", true, false) != null and int(t_fauna.get("slabhorn", 0)) >= 2
 		elif t_bid == "slabfields" and t_sid == "leaner":
@@ -873,7 +877,83 @@ func _check_testbed_scene_and_ecology() -> void:
 				int(aes.get("sand_devils_spawned", 0)), ae_emissive
 			])
 
-	# 6. Smoke-load default station of every remaining biome to guarantee 25/25 load with zero errors
+	# 5p. Unified Hyperjungle, Bays, Ring Sea Isles, Throne & Geyser (all 8 biomes / 37 walkable stations)
+	var rs_biomes := {
+		"savage-hyperjungle": ["cathedral-canopy", "flooded-varzea", "great-bai", "talon-bluff"],
+		"northern-hyperjungle": ["blind-grass-lanes", "howl-bamboo-stream", "screamer-wood-edge"],
+		"nwbay": ["caverns", "stacks-jetty", "travertine-falls", "tsingy-tiankeng"],
+		"k-guilin": ["fengcong-peaks", "lakeshore-fenglin", "stone-forest", "wadi-paddies"],
+		"swbay": ["cataract-springs", "fungoid-shore", "parasol-savanna", "skarn-quarry"],
+		"ringisles": ["atoll-pass-motu", "geyser-salt-isle", "high-valley-falls", "windward-spice-bay"],
+		"throne": ["ash-plume", "caldera-rim", "elfin-cloud", "geyser-spice-isle", "kipuka-frontier", "lava-delta", "rift-vents"],
+		"geyser": ["basin", "corona", "cove", "ice", "puna", "steampits", "stills"],
+	}
+	var sky_rs: Object = tb.get("sky")
+	for rs_bid: String in rs_biomes.keys():
+		var rs_sids: Array = rs_biomes[rs_bid]
+		for rs_sid_v: Variant in rs_sids:
+			var rs_sid := str(rs_sid_v)
+			if sky_rs != null:
+				sky_rs.set("hour", 11.0)
+				sky_rs.call("_update")
+			var ok_rs := bool(tb.call("load_station", rs_bid, rs_sid))
+			var rs_p: Node3D = tb.get("rs_region_pass")
+			var rss: Dictionary = rs_p.get("last_stats") if rs_p != null else {}
+			var rs_stg: Dictionary = rss.get("stages", {})
+			var is_barren := (rs_bid == "throne" and rs_sid == "caldera-rim") or (rs_bid == "geyser" and rs_sid == "ice")
+			var rs_relief := int(rss.get("near_landforms", 0)) + int(rss.get("mid_landforms", 0)) + int(rss.get("far_landforms", 0))
+			var rs_flora_ok := (
+				(int(rss.get("trees_placed", -1)) == 0 and int(rss.get("understory_placed", -1)) == 0)
+				if is_barren
+				else (
+					int(rs_stg.get("seedling", 0)) > 0
+					and int(rs_stg.get("sapling", 0)) > 0
+					and int(rs_stg.get("juvenile", 0)) > 0
+					and int(rs_stg.get("mature", 0)) > 0
+					and int(rs_stg.get("veteran", 0)) > 0
+				)
+			)
+			var rs_sp_ratio := float(rss.get("terrestrial_species_ratio", 0.0))
+			var rs_ind_ratio := float(rss.get("terrestrial_fauna_ratio", 0.0))
+			var rs_fauna_ok := (
+				int(rss.get("fauna_total", -1)) == 0
+				if is_barren
+				else (
+					int(rss.get("terrestrial_species_count", 0)) == 6
+					and int(rss.get("alien_species_count", 0)) == 2
+					and rs_sp_ratio >= 0.72 and rs_sp_ratio <= 0.78
+					and rs_ind_ratio >= 0.72 and rs_ind_ratio <= 0.78
+					and int(rss.get("fauna_total", 0)) >= 18
+				)
+			)
+			var rs_geo_ok := true
+			if rs_bid == "geyser":
+				var g_root := rs_p.find_child("GeothermalShowRoot", true, false)
+				if rs_sid == "ice":
+					rs_geo_ok = g_root != null and int(rss.get("erebus_chimneys", 0)) >= 6 and rs_p.find_child("GlacierSnoutAblationPortal", true, false) != null and rs_p.find_child("GlacierSnowfieldApron", true, false) != null
+				else:
+					rs_geo_ok = g_root != null and (int(rss.get("geysers_active", 0)) + int(rss.get("springs_active", 0)) + int(rss.get("steam_plumes", 0))) >= 2
+			var rs_stalkers := _count_visible_stalker_nodes(rs_p)
+			var env_day: Environment = sky_rs.get("env") if sky_rs != null else null
+			var rs_day_fog_ok := env_day == null or (env_day.volumetric_fog_emission_energy == 0.0 and env_day.volumetric_fog_length <= 245.0)
+			var rs_night_ok := true
+			if rs_sid in ["cathedral-canopy", "fungoid-shore", "steampits", "caldera-rim"] and sky_rs != null:
+				sky_rs.set("hour", 1.5)
+				sky_rs.call("_update")
+				rs_p.call("_process", 0.032)
+				var env_n: Environment = sky_rs.get("env")
+				rs_night_ok = env_n == null or (not env_n.volumetric_fog_enabled and env_n.volumetric_fog_emission_energy == 0.0)
+				sky_rs.set("hour", 11.0)
+				sky_rs.call("_update")
+			ok("%s/%s builds Mav's-Refuge 3-tier landforms, 5-stage flora, 75%% terrestrial/arthropod fauna, geothermal/water & 0 night glow" % [rs_bid, rs_sid],
+				ok_rs and rs_relief >= 12 and rs_flora_ok and rs_fauna_ok and rs_geo_ok and rs_stalkers == 0 and rs_day_fog_ok and rs_night_ok,
+				"relief=%d, far_ht=%d, trees=%d, under=%d, fauna=%d (sp_terr=%.0f%%, ind_terr=%.0f%%), geysers=%d, springs=%d, boats=%d" % [
+					rs_relief, int(rss.get("far_hypertrees", 0)), int(rss.get("trees_placed", 0)), int(rss.get("understory_placed", 0)),
+					int(rss.get("fauna_total", 0)), rs_sp_ratio * 100.0, rs_ind_ratio * 100.0,
+					int(rss.get("geysers_active", 0)), int(rss.get("springs_active", 0)), int(rss.get("boats_moored", 0))
+				])
+
+	# 6. Smoke-load default station of every remaining biome to guarantee 33/33 load with zero errors
 	var loaded_all := 0
 	for req_b: String in REQUIRED_BIOMES:
 		if bool(tb.call("load_station", req_b, "")):

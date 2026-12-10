@@ -125,6 +125,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_gv := (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
 	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
 	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0") or (bid == "ebadlands" and OS.get_environment("KRATOR_AE_PASS") != "0")
+	var is_rs := (bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0")
 	var ov_vein_mode := 0.0
 	if is_ov:
 		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0
@@ -181,6 +182,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if is_lb and _near_lb_landmark(sid, wx, wz):
 				continue
 			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
+				continue
+			if is_rs and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
 				continue
 			if is_gv and ((sid == "deep" and dist < 95.0) or (sid == "strand" and dist < 68.0)):
 				continue
@@ -319,6 +322,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 				continue
 			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
 				continue
+			if is_rs and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
+				continue
 			var gh_c: float = float(sampler.call("terrain_h", wx, wz))
 			var wh_c: float = float(sampler.call("water_h", wx, wz))
 			if wh_c > gh_c - 0.25:
@@ -387,6 +392,8 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 			if is_lb and _near_lb_landmark(sid, wx, wz):
 				continue
 			if is_tb and _near_tb_landmark(bid, sid, wx, wz):
+				continue
+			if is_rs and wx > cbox.x - 16.0 and wx < cbox.z + 16.0 and wz > cbox.y - 16.0 and wz < cbox.w + 16.0:
 				continue
 			var gh: float = float(sampler.call("terrain_h", wx, wz))
 			var wh: float = float(sampler.call("water_h", wx, wz))

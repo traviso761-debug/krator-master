@@ -27,6 +27,7 @@ var _tb_root: Node3D = null
 var _active_biome := ""
 var _active_station := ""
 var _active_sampler: RefCounted = null
+var _inversion_deck: Node3D = null
 var last_stats: Dictionary = {}
 
 
@@ -41,6 +42,7 @@ func clear_pass() -> void:
 	_active_biome = ""
 	_active_station = ""
 	_active_sampler = null
+	_inversion_deck = null
 	if _fh != null:
 		_fh.call("clear_all")
 	if _tb_root != null:
@@ -129,6 +131,30 @@ func _read_station_meta(biome_id: String, station_id: String) -> Dictionary:
 
 func _upgrade_exported_buckets(world_root: Node3D) -> int:
 	var upgraded := 0
+	# On clear high-pressure thermal-inversion stations (`siphon-pits`), suppress imported whiteout blizzard snow-veils/flecks
+	# so the crisp upper air reveals the physical SiphonInversionFogDeck cloud-sea below (and never glows white at night!).
+	if _active_biome == "siphon-pits":
+		var atm_n := world_root.get_node_or_null("Atmos")
+		if atm_n != null:
+			for ach: Node in atm_n.get_children():
+				var anm := ach.name.to_lower()
+				if anm.contains("snow") or anm.contains("veil") or anm.contains("blizzard") or anm.contains("fleck") or anm.contains("streak"):
+					if ach is Node3D:
+						(ach as Node3D).visible = false
+	# Smoothly distance-fade tiny exported ground-crust/rime/lichen/dwarf-pore MultiMeshes past 220 m so close-up
+	# walkable detail stays 100% crisp while eliminating sub-pixel 1px white glints across 2-4 km maar floors!
+	var inode := world_root.get_node_or_null("Items")
+	if inode != null:
+		var max_clutter_sz := 6.5 if (_active_biome == "siphon-pits" and _active_station == "arete") else 1.85
+		for ich: Node in inode.get_children():
+			var immi := ich as MultiMeshInstance3D
+			if immi == null or immi.multimesh == null or immi.multimesh.mesh == null:
+				continue
+			var msz := immi.multimesh.mesh.get_aabb().size
+			if maxf(msz.x, maxf(msz.y, msz.z)) <= max_clutter_sz and immi.visibility_range_end <= 0.0:
+				immi.visibility_range_end = 220.0
+				immi.visibility_range_end_margin = 35.0
+				immi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	var bnode := world_root.get_node_or_null("Buckets")
 	if bnode == null:
 		return 0
@@ -604,6 +630,25 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 			add_flora.call("yuni_crop_saffron_yam", Vector2(-118.0, -62.0), 26.0, 22, 98715, true, true, 0.72)
 			add_flora.call("yuni_crop_grain", Vector2(-78.0, -108.0), 26.0, 24, 98716, true, true, 0.72)
 
+		# Physical Siphon Pits Thermal Inversion Fog & Cloud-Sea Deck (`SiphonInversionFogDeck`):
+		#   - `pitfloor`: +2,580 m sunlit amber-gold thermal lid 303 m overhead + drifting maar-floor geothermal veil
+		#   - `arete`: +4,055 m billowing Alpine/maar cloud-sea filling both 420 m deep twin craters below the +4,269 m knife-edge bridge
+		#   - `gjar-siphon-hinge`: +3,538 m geothermal cloud deck pooling inside the lower breached pioneer maar below the +3,620 m roper hoist
+		#   - `scarp`: +2,725 m lower basin cloud-sea below the Ostrukh Fault Wall switchbacks
+		#   - `polynya`: +1,861.5 m steaming winter-dawn frost-smoke inversion veil hovering over Lake Ostrukh's open thermal leads
+		if station_id == "pitfloor":
+			_inversion_deck = TbTerrain.build_siphon_inversion_fog_deck(Vector2(208.0, -192.0), 2580.0, 2277.0, 52.0, 5200.0, 0.50, 0.94, 28.0, true, 0.0022)
+		elif station_id == "arete":
+			_inversion_deck = TbTerrain.build_siphon_inversion_fog_deck(Vector2(-240.0, 0.0), 4128.0, 3849.0, 62.0, 6200.0, 0.12, 0.96, 32.0, false, 0.00025)
+		elif station_id == "gjar-siphon-hinge":
+			_inversion_deck = TbTerrain.build_siphon_inversion_fog_deck(Vector2(102.0, -68.0), 3562.0, 3478.0, 36.0, 4200.0, 0.30, 0.94, 18.0, false, 0.00035)
+		elif station_id == "scarp":
+			_inversion_deck = TbTerrain.build_siphon_inversion_fog_deck(Vector2(-608.0, -192.0), 2725.0, 2575.0, 46.0, 5400.0, 0.18, 0.94, 22.0, false, 0.00030)
+		elif station_id == "polynya":
+			_inversion_deck = TbTerrain.build_siphon_inversion_fog_deck(Vector2(960.0, -24.0), 1861.5, 1849.8, 10.5, 3800.0, 0.10, 0.42, 4.5, false, 0.00090)
+		if _inversion_deck != null:
+			_tb_root.add_child(_inversion_deck)
+
 	# ==========================================================================
 	# 3. SLAB FIELDS (6 STATIONS)
 	# ==========================================================================
@@ -780,22 +825,57 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 func _sync_tb_env(env: Environment, biome_id: String, station_id: String, night_k: float) -> void:
 	if env == null:
 		return
+	var day_light := clampf(1.0 - night_k, 0.0, 1.0)
 	var day_w := 1.0 - 0.88 * clampf(night_k, 0.0, 1.0)
+
+	# Coupling SiphonInversionFogDeck cloud-sea & FogVolume shaders strictly to sun direction & daylight (`0` night glow!)
+	if _inversion_deck != null and is_instance_valid(_inversion_deck):
+		_inversion_deck.visible = day_light > 0.025
+		var sun_dir := Vector3(0.42, 0.68, 0.60).normalized()
+		var host_p := get_parent()
+		if host_p != null:
+			var sky_v: Variant = host_p.get("sky")
+			if sky_v is Object and (sky_v as Object).get("sun") is DirectionalLight3D:
+				var sun_n := (sky_v as Object).get("sun") as DirectionalLight3D
+				sun_dir = sun_n.global_transform.basis.z.normalized()
+				if sun_dir.y < -0.05:
+					sun_dir = -sun_dir
+		var cm: ShaderMaterial = _inversion_deck.get_meta("cloud_mat", null) as ShaderMaterial
+		if cm != null:
+			cm.set_shader_parameter("u_daylight", day_light)
+			cm.set_shader_parameter("u_sun_dir", sun_dir)
+		var fm: ShaderMaterial = _inversion_deck.get_meta("fog_vol_mat", null) as ShaderMaterial
+		if fm != null:
+			fm.set_shader_parameter("u_daylight", day_light)
+
 	env.fog_enabled = true
 	if biome_id == "siphon-pits" and station_id == "pitfloor":
 		# Signature `+2,580 m` warm amber thermal-inversion hothouse fog lid (strictly zero emission at night!)
 		env.fog_light_color = Color(0.84, 0.67, 0.42).lerp(Color(0.03, 0.03, 0.04), night_k)
-		env.fog_density = 0.00042 * day_w
-		env.fog_aerial_perspective = 0.34 * day_w
-		env.volumetric_fog_enabled = day_w > 0.18
-		env.volumetric_fog_density = 0.0022 * day_w
+		env.fog_density = 0.00038 * day_w
+		env.fog_aerial_perspective = 0.32 * day_w
+		env.volumetric_fog_enabled = day_light > 0.14
+		env.volumetric_fog_density = 0.00035 * day_light
+		env.volumetric_fog_length = 240.0
 		env.volumetric_fog_albedo = Color(0.88, 0.72, 0.46)
+	elif biome_id == "siphon-pits" and station_id in ["arete", "gjar-siphon-hinge", "scarp"]:
+		# Crisp high-rim air above the maar inversion cloud-sea + localized FogVolume pooling inside the pits below!
+		env.fog_light_color = Color(0.79, 0.83, 0.89).lerp(Color(0.025, 0.03, 0.04), night_k)
+		env.fog_density = 0.00009 * day_w
+		env.fog_aerial_perspective = 0.22 * day_w
+		env.volumetric_fog_enabled = day_light > 0.14
+		env.volumetric_fog_density = 0.00010 * day_light
+		env.volumetric_fog_length = 240.0
+		env.volumetric_fog_albedo = Color(0.88, 0.86, 0.82)
 	elif biome_id == "siphon-pits" and station_id == "polynya":
 		# Steaming winter-dawn frost smoke over Lake Ostrukh
 		env.fog_light_color = Color(0.76, 0.84, 0.92).lerp(Color(0.03, 0.04, 0.05), night_k)
-		env.fog_density = 0.00024 * day_w
+		env.fog_density = 0.00022 * day_w
 		env.fog_aerial_perspective = 0.28 * day_w
-		env.volumetric_fog_enabled = false
+		env.volumetric_fog_enabled = day_light > 0.14
+		env.volumetric_fog_density = 0.00014 * day_light
+		env.volumetric_fog_length = 240.0
+		env.volumetric_fog_albedo = Color(0.84, 0.90, 0.96)
 	else:
 		# Crisp sun-sculpted flood-basalt chasm, halite playa, and high tilted-slab air
 		env.fog_light_color = Color(0.78, 0.81, 0.86).lerp(Color(0.025, 0.03, 0.04), night_k)
@@ -841,7 +921,7 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 		if station_id == "scarp":
 			return {"eye": _pt_agl(sampler, -626.0, -158.0, 9.5), "target": _pt_agl(sampler, -505.0, -232.0, 4.0)}
 		if station_id == "arete":
-			return {"eye": _pt_agl(sampler, 14.0, -0.3, 4.2), "target": _pt_agl(sampler, -46.0, 1.0, 2.2)}
+			return {"eye": _pt_agl(sampler, 16.0, -0.8, 6.8), "target": Vector3(-46.0, 4265.2, 1.0)}
 		if station_id == "gjar-siphon-hinge":
 			var maar_y := float(sampler.call("terrain_h", 102.0, -68.0))
 			return {"eye": _pt_agl(sampler, -31.0, -92.0, 8.5), "target": Vector3(78.0, maar_y + 24.0, -38.0)}
@@ -890,6 +970,7 @@ static func extra_station_pois(biome_id: String, station_id: String, sampler: Re
 			out.append({"label": "[Fauna] Danakil Brine Lens & Halite-Sifters", "eye": _pt_agl(sampler, -648.0, -592.0, 3.2), "target": _pt_agl(sampler, -615.0, -575.0, 1.0), "walk": false})
 	elif biome_id == "siphon-pits":
 		if station_id == "pitfloor":
+			out.append({"label": "[Inversion] +2,580 m Amber Thermal Lid Overlook", "eye": Vector3(-340.0, 2678.0, -520.0), "target": Vector3(208.0, 2525.0, -192.0), "walk": false})
 			out.append({"label": "[Geode] Walk-In Amethyst Geode Druze Vault", "eye": _pt_agl(sampler, 190.2, -144.8, 2.0), "target": _pt_agl(sampler, 184.0, -152.0, 1.5), "walk": false})
 			out.append({"label": "[Works] Pit-Head 04 Sulfur-Wax Cauldron & Woolly Siphons", "eye": _pt_agl(sampler, 218.0, -176.0, 3.6), "target": _pt_agl(sampler, 238.0, -196.0, 4.5), "walk": false})
 			out.append({"label": "[Fauna] Basalt Pipe-Borer Warren", "eye": _pt_agl(sampler, 254.0, -156.0, 2.6), "target": _pt_agl(sampler, 272.0, -168.0, 0.9), "walk": false})
@@ -900,6 +981,7 @@ static func extra_station_pois(biome_id: String, station_id: String, sampler: Re
 		elif station_id == "scarp":
 			out.append({"label": "[Herd] Wild Migrating Woolly Ghaunt-Oxen", "eye": _pt_agl(sampler, -536.0, -226.0, 3.2), "target": _pt_agl(sampler, -506.0, -246.0, 1.6), "walk": false})
 		elif station_id == "arete":
+			out.append({"label": "[Inversion] Twin-Maar Cloud-Sea Overlook", "eye": Vector3(34.0, 4282.0, -3.5), "target": Vector3(-240.0, 4188.0, -36.0), "walk": false})
 			out.append({"label": "[Gantry] Arete Rim Windlass & Flenser-Hounds", "eye": _pt_agl(sampler, -22.0, -0.8, 2.6), "target": _pt_agl(sampler, -46.0, 1.6, 2.0), "walk": false})
 		elif station_id == "gjar-siphon-hinge":
 			out.append({"label": "[Hinge] Breached Amethyst Vug & Pioneer Maar", "eye": _pt_agl(sampler, -36.0, 22.0, 3.2), "target": _pt_agl(sampler, -22.0, 8.0, 1.4), "walk": false})

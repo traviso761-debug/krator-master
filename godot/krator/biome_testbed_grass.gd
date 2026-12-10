@@ -344,6 +344,16 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		if sid in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
 			return 1.0 if moist > 0.30 else 2.0 # Yuni irrigated terrace sedge & golden piedmont loess verge
 		return 3.0 # cold flood-basalt bench & subpolar rim fellfield turf
+	if bid in ["savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles"]:
+		if sid in ["blind-grass-lanes", "parasol-savanna"]:
+			return 2.0 # tall golden-green savanna & termite-lane sward
+		return 1.0 if moist > 0.28 else 0.0 # lush emerald tropical forest floor & karst bank sward
+	if bid == "throne":
+		return 3.0 if sid == "elfin-cloud" else (1.0 if moist > 0.25 else 0.0)
+	if bid == "geyser":
+		if sid in ["puna", "basin"]:
+			return 3.0 # altiplano ichu & Yellowstone hydrothermal turf
+		return 1.0 if moist > 0.25 else 0.0
 	if moist > 0.35:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong"]:
@@ -405,6 +415,9 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
 		if (bid0 == "loom-chasms" and sid0 in ["whiteloom", "caelum"]) or (bid0 == "siphon-pits" and sid0 in ["arete", "pitfloor"]):
+			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if OS.get_environment("KRATOR_RS_PASS") != "0":
+		if (bid0 == "throne" and sid0 in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid0 == "geyser" and sid0 == "ice"):
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'

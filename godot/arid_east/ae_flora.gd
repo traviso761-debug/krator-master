@@ -71,10 +71,22 @@ const EASTABYSS_SAVANNA_SPECIES := [
 ]
 
 const FULL_CARD := Rect2(0.04, 0.04, 0.92, 0.92)
+const RECT_9CELL_MID := Rect2(0.338, 0.338, 0.324, 0.324)
+const RECT_3X1_MID := Rect2(0.340, 0.030, 0.320, 0.940)
+const RECT_2X3_LEFT_MID := Rect2(0.015, 0.338, 0.470, 0.324)
+const RECT_WHOLE_PLATE := Rect2(0.0, 0.0, 1.0, 1.0)
 
 
-static func _make_card_mat(folder: String, tex_fn: Callable, tint: Color, rough: float = 0.72) -> StandardMaterial3D:
+static func _make_card_mat(
+	folder: String,
+	tex_fn: Callable,
+	tint: Color,
+	rough: float = 0.72,
+	uv_rect: Rect2 = RECT_9CELL_MID
+) -> StandardMaterial3D:
 	var m := OhFauna.make_pbr(folder, tex_fn, tint, rough, 0.0, Vector3.ONE, false)
+	m.uv1_scale = Vector3(uv_rect.size.x, uv_rect.size.y, 1.0)
+	m.uv1_offset = Vector3(uv_rect.position.x, uv_rect.position.y, 0.0)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.alpha_scissor_threshold = 0.30
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -257,16 +269,16 @@ static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cach
 		"card_rabbitbrush": _make_card_mat(lib + "card.broom", tf, Color(0.88, 0.78, 0.26), 0.76),
 		"card_maidenhair": _make_card_mat(lib + "card.fern.green", tf, Color(0.36, 0.68, 0.36), 0.68),
 		"card_fireweed": _make_card_mat(lib + "card.fireweed", tf, Color(0.88, 0.30, 0.64), 0.68),
-		"card_krummholz": _make_card_mat(lib + "card.krummholz", tf, Color(0.36, 0.48, 0.34), 0.76),
+		"card_krummholz": _make_card_mat(lib + "card.krummholz", tf, Color(0.36, 0.48, 0.34), 0.76, RECT_2X3_LEFT_MID),
 		"card_campion": _make_card_mat(lib + "card.cushion.anemone", tf, Color(0.92, 0.62, 0.74), 0.72),
 		"card_clubmoss": _make_card_mat(lib + "card.clubmoss", tf, Color(0.36, 0.62, 0.44), 0.70),
 		"card_clubmoss_tri": _make_card_mat(lib + "card.clubmoss.sprig", tf, Color(0.76, 0.78, 0.76), 0.70),
-		"card_needle_whorl": _make_card_mat(lib + "card.frond.needle", tf, Color(0.44, 0.66, 0.42), 0.68),
+		"card_needle_whorl": _make_card_mat(lib + "card.frond.needle", tf, Color(0.44, 0.66, 0.42), 0.68, RECT_3X1_MID),
 		"card_sabkha_palm": _make_card_mat(lib + "card.palm.costa", tf, Color(0.52, 0.64, 0.38), 0.72),
 		"card_purple_vain": _make_card_mat(lib + "card.fern.porcelain", tf, Color(0.58, 0.34, 0.84), 0.66),
 		"card_emberlily": _make_card_mat(lib + "card.firelily", tf, Color(0.96, 0.32, 0.16), 0.62),
-		"card_umbrella": _make_card_mat(lib + "card.umbrella.plate", tf, Color(0.54, 0.64, 0.32), 0.74),
-		"card_araucaria": _make_card_mat(lib + "card.frond.fractal", tf, Color(0.34, 0.50, 0.32), 0.72),
+		"card_umbrella": _make_card_mat(lib + "card.umbrella.plate", tf, Color(0.54, 0.64, 0.32), 0.74, RECT_WHOLE_PLATE),
+		"card_araucaria": _make_card_mat(lib + "card.frond.fractal", tf, Color(0.34, 0.50, 0.32), 0.72, RECT_3X1_MID),
 		"card_samphire": _make_card_mat(lib + "card.samphire", tf, Color(0.84, 0.32, 0.30), 0.70),
 	}
 

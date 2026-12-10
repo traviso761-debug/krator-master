@@ -826,3 +826,330 @@ static func build_angular_basalt_block(extents: Vector3, mat: Material, seed_i: 
 			var d := c + 1
 			IDX.append_array([a, b, c, b, d, c])
 	return _finalize_grid_mesh(V, UV0, C, IDX, mat)
+
+
+# ==============================================================================
+# 5. SIPHON PITS THERMAL INVERSION FOG & CLOUD-SEA DECK
+# ==============================================================================
+
+static func _build_inversion_cloud_sea_shader() -> Shader:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled, unshaded, fog_disabled;
+
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform float u_daylight : hint_range(0.0, 1.5) = 1.0;
+uniform vec3 u_sun_dir = vec3(0.42, 0.68, 0.60);
+uniform float u_amber_mix : hint_range(0.0, 1.0) = 0.35;
+uniform float u_opacity : hint_range(0.0, 1.0) = 0.90;
+uniform float u_billow_amp = 18.0;
+uniform float u_shore_soft_m = 34.0;
+uniform float u_near_clear_m = 18.0;
+uniform vec2 u_wind_vel = vec2(2.6, 1.1);
+
+varying vec3 v_wp;
+varying float v_layer_t;
+varying float v_rad_fade;
+varying float v_crest;
+
+float inv_h21(vec2 p) {
+	vec3 p3 = fract(vec3(mod(p, 2048.0).xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float inv_vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	return mix(
+		mix(inv_h21(i), inv_h21(i + vec2(1.0, 0.0)), f.x),
+		mix(inv_h21(i + vec2(0.0, 1.0)), inv_h21(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+float inv_puff(vec2 p) {
+	// Rounded cumulus dome profile (convex puff tops + crisp dark cloud-street troughs)
+	float n = inv_vn(p) * 2.0 - 1.0;
+	return 1.0 - abs(n);
+}
+
+float inv_fbm(vec2 p) {
+	mat2 r37 = mat2(vec2(0.7986, -0.6018), vec2(0.6018, 0.7986));
+	float s = 0.0;
+	float a = 0.53;
+	for (int i = 0; i < 4; i++) {
+		s += a * inv_vn(p);
+		p = (r37 * p) * 2.05 + vec2(13.7, -7.3);
+		a *= 0.50;
+	}
+	return s;
+}
+
+float inv_cumulus_field(vec2 p, float layer_shift) {
+	mat2 r37 = mat2(vec2(0.7986, -0.6018), vec2(0.6018, 0.7986));
+	vec2 q = p + vec2(layer_shift * 0.55, -layer_shift * 0.35);
+	float s = 0.0;
+	s += 0.46 * inv_puff(q);
+	q = (r37 * q) * 2.08 + vec2(7.3, -4.9);
+	s += 0.29 * inv_puff(q);
+	q = (r37 * q) * 2.12 + vec2(-5.1, 9.4);
+	s += 0.16 * inv_puff(q);
+	q = (r37 * q) * 2.15 + vec2(3.7, 6.2);
+	s += 0.09 * inv_vn(q);
+	return clamp(s, 0.0, 1.0);
+}
+
+void vertex() {
+	v_layer_t = COLOR.r;
+	v_rad_fade = COLOR.a;
+	vec3 wp0 = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 drift = u_wind_vel * (TIME * 0.45);
+	vec2 q = (wp0.xz + drift) * 0.0022;
+	vec2 warp = vec2(inv_fbm(q + vec2(3.1, 7.4)), inv_fbm(q + vec2(-5.8, 2.3))) - vec2(0.5);
+	float crest = inv_cumulus_field(q * 1.45 + warp * 0.85, v_layer_t);
+	v_crest = crest;
+	float undul = (crest - 0.48) * u_billow_amp * (0.35 + 1.05 * v_layer_t);
+	VERTEX.y += undul;
+	v_wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 drift = u_wind_vel * (TIME * 0.45);
+	vec2 p = (v_wp.xz + drift) * 0.0025;
+	vec2 warp = vec2(inv_fbm(p + vec2(1.9, -4.2)), inv_fbm(p + vec2(6.3, 3.7))) - vec2(0.5);
+	float f_macro = inv_cumulus_field(p * 1.05 + warp * 0.80, v_layer_t * 0.5);
+	float f_main = inv_cumulus_field(p * 2.25 + warp * 1.15, v_layer_t);
+	float f_wisp = inv_fbm((v_wp.xz + drift * 1.55) * 0.0125 + warp * 1.85 + vec2(-2.7, 5.1));
+	float cloud_d = clamp(f_macro * 0.42 + f_main * 0.40 + f_wisp * 0.18, 0.0, 1.0);
+
+	// Soft DEPTH_TEXTURE vertical-column shoreline & basin-depth pooling:
+	// Reconstructs linear view-space depth `scene_z` from `INV_PROJECTION_MATRIX * vec4(0, 0, raw_d, 1)` (zero Vulkan/GL
+	// SCREEN_UV.y sign ambiguity!) and projects along the exact world fragment ray `v_wp - CAMERA_POSITION_WORLD` so the
+	// cloud-sea hugs right up against sheer crater cliffs while feathering wispy FBM tendrils up sloped rock gullies!
+	float raw_d = texture(depth_tex, SCREEN_UV).x;
+	bool is_sky = raw_d <= 0.000001;
+	float cloud_col_depth = 180.0;
+	float ray_gap = 180.0;
+	bool seen_from_above = CAMERA_POSITION_WORLD.y >= v_wp.y;
+	float shore_fade = 1.0;
+	if (!is_sky) {
+		float frag_z = max(1e-4, -VERTEX.z);
+		vec4 vp_z = INV_PROJECTION_MATRIX * vec4(0.0, 0.0, raw_d, 1.0);
+		float w_safe = abs(vp_z.w) > 1e-6 ? vp_z.w : 1e-6;
+		float scene_z = -vp_z.z / w_safe;
+		ray_gap = max(0.0, scene_z - frag_z);
+		vec3 scene_wp = CAMERA_POSITION_WORLD + (v_wp - CAMERA_POSITION_WORLD) * (scene_z / frag_z);
+		cloud_col_depth = seen_from_above ? max(0.0, v_wp.y - scene_wp.y) : ray_gap;
+		float soft_span = u_shore_soft_m * mix(0.26, 1.75, f_wisp);
+		shore_fade = smoothstep(0.0, max(2.2, soft_span), cloud_col_depth) * smoothstep(0.0, 3.0, ray_gap);
+	}
+	float deep_pool = seen_from_above ? smoothstep(14.0, 64.0, cloud_col_depth) : 0.0;
+
+	// Bottom 2 strata form a dense moody stratus shadow floor sealing the deep basin; upper 4 strata sculpt bold 3D cumulus domes!
+	bool is_base_stratus = seen_from_above && (v_layer_t < 0.28);
+	float erode_lo = is_base_stratus ? mix(0.16, -0.12, deep_pool) : mix(0.30, 0.54, v_layer_t);
+	float erode_hi = is_base_stratus ? mix(0.52, 0.24, deep_pool) : mix(0.56, 0.80, v_layer_t);
+	float puff_a = smoothstep(erode_lo, erode_hi, cloud_d);
+
+	// Analytical cumulus gradient normal for bold shadow-cascade-free 3D sunlit billows across 6 km maar bowls!
+	float eps = 11.0;
+	vec2 px1 = ((v_wp.xz + vec2(eps, 0.0)) + drift) * 0.0025;
+	vec2 pz1 = ((v_wp.xz + vec2(0.0, eps)) + drift) * 0.0025;
+	float fx = 0.48 * inv_cumulus_field(px1 * 1.05 + warp * 0.80, v_layer_t * 0.5) + 0.52 * inv_cumulus_field(px1 * 2.25 + warp * 1.15, v_layer_t);
+	float fz = 0.48 * inv_cumulus_field(pz1 * 1.05 + warp * 0.80, v_layer_t * 0.5) + 0.52 * inv_cumulus_field(pz1 * 2.25 + warp * 1.15, v_layer_t);
+	float fc = 0.48 * f_macro + 0.52 * f_main;
+	vec3 billow_n = normalize(vec3((fc - fx) * 14.0, 1.0, (fc - fz) * 14.0));
+
+	vec3 sun_n = normalize(u_sun_dir);
+	vec3 view_dir = normalize(v_wp - CAMERA_POSITION_WORLD);
+	float ndl = clamp(dot(billow_n, sun_n) * 0.82 + 0.24, 0.0, 1.0);
+	float cos_theta = clamp(dot(view_dir, sun_n), -1.0, 1.0);
+	float mie_t = clamp(cos_theta * 0.5 + 0.5, 0.001, 1.0);
+	float mie_fwd = mie_t * mie_t * mie_t * mie_t * mie_t;
+
+	// Deep cool Alpine slate-blue cloud valleys -> luminous silver-cream sunlit cumulus crests + warm geothermal sulfur-amber core
+	vec3 alpine_shadow = vec3(0.18, 0.26, 0.39);
+	vec3 alpine_lit = vec3(1.02, 1.01, 0.99);
+	vec3 amber_core = vec3(0.52, 0.35, 0.17);
+	vec3 amber_lit = vec3(1.02, 0.90, 0.66);
+
+	vec3 c_shadow = mix(alpine_shadow, amber_core, u_amber_mix * (seen_from_above ? 0.45 : 0.88));
+	vec3 c_lit = mix(alpine_lit, amber_lit, u_amber_mix * (seen_from_above ? 0.40 : 0.84));
+	float strata_sun = smoothstep(0.05, 0.82, v_layer_t);
+	float self_ao = smoothstep(0.26, 0.78, cloud_d) * (0.16 + 0.84 * strata_sun);
+	float lit_k = clamp(ndl * self_ao + 0.24 * smoothstep(0.35, 0.85, fc) * strata_sun, 0.0, 1.0);
+	if (!seen_from_above) {
+		// Looking up at the +2,580 m thermal inversion ceiling from the maar floor: luminous transmitted sunlight & dappled cloud ribs
+		lit_k = clamp(0.28 + 0.52 * (1.0 - cloud_d * 0.68) + 0.34 * mie_fwd, 0.0, 1.0);
+	}
+	vec3 cloud_rgb = mix(c_shadow, c_lit, lit_k) + vec3(0.15, 0.13, 0.09) * mie_fwd * strata_sun;
+
+	// Smooth camera pass-through & foreground clarity gate
+	float cam_dist = length(v_wp - CAMERA_POSITION_WORLD);
+	float vert_gap = abs(CAMERA_POSITION_WORLD.y - v_wp.y);
+	float cam_clear = smoothstep(u_near_clear_m * 0.35, u_near_clear_m, cam_dist) * smoothstep(1.2, 12.0, vert_gap + cam_dist * 0.08);
+
+	float layer_weight = seen_from_above ? (is_base_stratus ? mix(0.58, 0.92, deep_pool) : mix(0.62, 0.46, v_layer_t)) : mix(0.42, 0.22, v_layer_t);
+	float alpha = clamp(puff_a * u_opacity * layer_weight * shore_fade * cam_clear * v_rad_fade, 0.0, 0.97);
+
+	// STRICT ZERO NIGHT-GLOW COUPLING (`u_daylight` -> 0 at night!)
+	ALBEDO = cloud_rgb * u_daylight;
+	ALPHA = alpha * clamp(u_daylight * 1.25, 0.0, 1.0);
+}
+"""
+	return sh
+
+
+static func _build_inversion_fog_volume_shader() -> Shader:
+	var sh := Shader.new()
+	sh.code = """
+shader_type fog;
+
+uniform float u_lid_y = 2580.0;
+uniform float u_floor_y = 2276.0;
+uniform float u_density = 0.0026;
+uniform float u_daylight = 1.0;
+uniform vec3 u_albedo = vec3(0.88, 0.72, 0.46);
+
+float fv_h(vec2 p) {
+	return fract(sin(dot(mod(p, 4096.0), vec2(127.1, 311.7))) * 43758.5453);
+}
+float fv_n(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(fv_h(i), fv_h(i + vec2(1.0, 0.0)), f.x), mix(fv_h(i + vec2(0.0, 1.0)), fv_h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+void fog() {
+	float lid_fade = 1.0 - smoothstep(u_lid_y - 26.0, u_lid_y + 14.0, WORLD_POSITION.y);
+	float floor_pool = 1.0 + 0.65 * (1.0 - smoothstep(u_floor_y, u_floor_y + 65.0, WORLD_POSITION.y));
+	float wisp = 0.68 + 0.64 * fv_n(WORLD_POSITION.xz * 0.006 + vec2(TIME * 0.08, -TIME * 0.04));
+	DENSITY = u_density * lid_fade * floor_pool * wisp * clamp(u_daylight, 0.0, 1.0);
+	ALBEDO = u_albedo;
+	EMISSION = vec3(0.0);
+}
+"""
+	return sh
+
+
+static func build_siphon_inversion_fog_deck(
+	center_xz: Vector2,
+	lid_y: float,
+	floor_y: float,
+	thickness_m: float = 42.0,
+	extent_m: float = 4400.0,
+	amber_mix: float = 0.38,
+	opacity_k: float = 0.88,
+	billow_amp: float = 18.0,
+	add_low_floor_veil: bool = false,
+	vol_density: float = 0.0024
+) -> Node3D:
+	## Builds the physical Siphon Pits Thermal Inversion Fog & Cloud-Sea Deck (`SiphonInversionFogDeck`):
+	##   1) 6-strata 3D FBM-billowing `DEPTH_TEXTURE`-feathered `SiphonInversionCloudSea` mesh spanning the maar bowls
+	##      (silky wispy gully shorelines from above on `arete` / `gjar-siphon-hinge` / `scarp`, luminous dappled amber-silver
+	##      thermal ceiling from below on `pitfloor`, and zero 320 m shadow-cascade line!).
+	##   2) Optional ground-hugging geothermal floor mist veil (`pitfloor` warm vent floor).
+	##   3) Bounded `SiphonInversionFogVolume` pooling strictly beneath `lid_y` with `EMISSION = vec3(0.0)`.
+	var root := Node3D.new()
+	root.name = "SiphonInversionFogDeck"
+	root.position = Vector3(center_xz.x, 0.0, center_xz.y)
+
+	var cloud_mat := ShaderMaterial.new()
+	cloud_mat.shader = _build_inversion_cloud_sea_shader()
+	cloud_mat.set_shader_parameter("u_amber_mix", amber_mix)
+	cloud_mat.set_shader_parameter("u_opacity", opacity_k)
+	cloud_mat.set_shader_parameter("u_billow_amp", billow_amp)
+	cloud_mat.set_shader_parameter("u_shore_soft_m", clampf(thickness_m * 0.88, 12.0, 46.0))
+	cloud_mat.set_shader_parameter("u_near_clear_m", 34.0 if add_low_floor_veil else 16.0)
+	cloud_mat.render_priority = 2
+
+	var n_layers := 6
+	var grid_n := 72
+	var half_ext := extent_m * 0.5
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var UV0 := PackedVector2Array()
+	var C := PackedColorArray()
+	var IDX := PackedInt32Array()
+
+	var layer_specs: Array = []
+	for li: int in n_layers:
+		var lt := float(li) / float(maxi(1, n_layers - 1))
+		var ly := lerpf(lid_y - thickness_m * 0.72, lid_y + thickness_m * 0.28, lt)
+		layer_specs.append([ly, lt, 1.0])
+	if add_low_floor_veil:
+		# Delicate low drifting geothermal mist ribbon hovering 9-16 m over the warm maar floor vents
+		layer_specs.append([floor_y + 10.5, 0.35, 0.34])
+		layer_specs.append([floor_y + 18.0, 0.62, 0.26])
+
+	var stride := grid_n + 1
+	for spec_v: Variant in layer_specs:
+		var spec: Array = spec_v
+		var ly := float(spec[0])
+		var lt := float(spec[1])
+		var wt := float(spec[2])
+		var base_v := V.size()
+		for gz: int in range(grid_n + 1):
+			var vz := float(gz) / float(grid_n)
+			var lz := lerpf(-half_ext, half_ext, vz)
+			for gx: int in range(grid_n + 1):
+				var ux := float(gx) / float(grid_n)
+				var lx := lerpf(-half_ext, half_ext, ux)
+				var r_norm := Vector2(lx, lz).length() / maxf(half_ext, 1.0)
+				var edge_fade := (1.0 - sm01(0.76, 0.99, r_norm)) * wt
+				V.append(Vector3(lx, ly, lz))
+				N.append(Vector3.UP)
+				UV0.append(Vector2(ux, vz))
+				C.append(Color(lt, 0.0, 0.0, edge_fade))
+		for gz2: int in grid_n:
+			for gx2: int in grid_n:
+				var a := base_v + gz2 * stride + gx2
+				var b := a + 1
+				var c := a + stride
+				var d := c + 1
+				IDX.append_array([a, b, c, b, d, c])
+
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = UV0
+	arr[Mesh.ARRAY_COLOR] = C
+	arr[Mesh.ARRAY_INDEX] = IDX
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	am.surface_set_material(0, cloud_mat)
+
+	var cloud_mi := MeshInstance3D.new()
+	cloud_mi.name = "SiphonInversionCloudSea"
+	cloud_mi.mesh = am
+	cloud_mi.material_override = cloud_mat
+	cloud_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cloud_mi.extra_cull_margin = 120.0
+	root.add_child(cloud_mi)
+
+	var fv_mat := ShaderMaterial.new()
+	fv_mat.shader = _build_inversion_fog_volume_shader()
+	var fv_alb := Color(0.86, 0.89, 0.94).lerp(Color(0.89, 0.71, 0.43), amber_mix)
+	fv_mat.set_shader_parameter("u_lid_y", lid_y)
+	fv_mat.set_shader_parameter("u_floor_y", floor_y)
+	fv_mat.set_shader_parameter("u_density", vol_density)
+	fv_mat.set_shader_parameter("u_albedo", Vector3(fv_alb.r, fv_alb.g, fv_alb.b))
+
+	var fv := FogVolume.new()
+	fv.name = "SiphonInversionFogVolume"
+	fv.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	var depth_box := maxf(40.0, (lid_y - floor_y) + 32.0)
+	fv.size = Vector3(minf(extent_m * 0.75, 2600.0), depth_box, minf(extent_m * 0.75, 2600.0))
+	fv.position = Vector3(0.0, floor_y + depth_box * 0.5 - 12.0, 0.0)
+	fv.material = fv_mat
+	root.add_child(fv)
+
+	root.set_meta("cloud_mat", cloud_mat)
+	root.set_meta("fog_vol_mat", fv_mat)
+	root.set_meta("lid_y", lid_y)
+	return root

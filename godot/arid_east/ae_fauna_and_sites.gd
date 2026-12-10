@@ -1116,6 +1116,10 @@ func _populate_ebadlands_station(parent: Node3D, station_id: String, sampler: Re
 
 		"canyons":
 			_build_yuni_cliff_colonnade_arcade(parent, sampler, hero_eye, hero_tgt)
+			# Rim-crest & plunge-pool mist plumes on the 108 m Navajo sandstone staircase waterfall right beside the cliff colonnade!
+			_place_mist_plume(parent, Vector3(313.5, 444.8, 135.2), 11.0, 7.5, "mist_plume")
+			_place_mist_plume(parent, Vector3(244.0, 338.0, 116.6), 16.0, 11.5, "mist_plume")
+			_place_mist_plume(parent, Vector3(248.5, 340.5, 118.0), 13.5, 9.5, "mist_plume")
 			spawn_rigged_herd(parent, sampler, "donkey", 3, cx + 12.0, cz + 14.0, 20.0, 16.0, 1.05)
 			spawn_vloader_group(parent, sampler, "badland-bighorn", 4, cx - 28.0, cz + 24.0, 36.0, 1.08, "ground")
 			spawn_vloader_group(parent, sampler, "mule-deer", 4, cx + 22.0, cz - 18.0, 30.0, 1.05, "ground")

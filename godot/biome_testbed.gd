@@ -32,6 +32,8 @@ const BcRegionLookScript := preload("res://catch_twins_bowl/bc_region_look.gd")
 const OhRegionLookScript := preload("res://oidong_highrift/oh_region_look.gd")
 const TbRegionLookScript := preload("res://tectonic_basin/tb_region_look.gd")
 const AeRegionLookScript := preload("res://arid_east/ae_region_look.gd")
+const RsRegionLookScript := preload("res://ring_sea_hyperjungle/rs_region_look.gd")
+const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -66,6 +68,8 @@ var bc_region_pass: Node3D = null
 var oh_region_pass: Node3D = null
 var tb_region_pass: Node3D = null
 var ae_region_pass: Node3D = null
+var rs_region_pass: Node3D = null
+var micro_fauna_pass: Node3D = null
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -76,6 +80,7 @@ var grass_visible := true
 var cohorts_visible := true
 var understory_visible := true
 var landforms_visible := true
+var micro_fauna_visible := true
 var sdfgi_on := false
 var clock_rate := 0.0
 
@@ -118,6 +123,11 @@ var _shot_frames := 0
 var _batch_jobs: Array = []
 var _batch_idx := -1
 var _atm_clock := 0.0
+var _sculpted_core_y := PackedFloat32Array()
+var _sculpted_core_v_at := PackedInt32Array()
+var _far_grid_y := PackedFloat32Array()
+var _far_grid_dims := Vector2i.ZERO
+var _far_grid_origin_step := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -361,6 +371,14 @@ func _setup_passes() -> void:
 	ae_region_pass.name = "AeRegionLookPass"
 	add_child(ae_region_pass)
 
+	rs_region_pass = RsRegionLookScript.new()
+	rs_region_pass.name = "RsRegionLookPass"
+	add_child(rs_region_pass)
+
+	micro_fauna_pass = MicroFaunaScript.new()
+	micro_fauna_pass.name = "MicroFaunaPass"
+	add_child(micro_fauna_pass)
+
 
 func _setup_ui() -> void:
 	host_ui = KratorHostUI.new()
@@ -449,6 +467,7 @@ func _setup_ui() -> void:
 		["cohorts", "5-Stage Trees", "Toggle seedling/sapling/juvenile/mature/veteran tree growth cohorts"],
 		["understory", "Understory", "Toggle multi-tier ferns, shrubs, bamboo, cushions & nurse logs"],
 		["landforms", "Landforms", "Toggle geological rock outcrops, hoodoos, columns, seracs & boulders"],
+		["microfauna", "Micro-Fauna", "Toggle ambient butterflies, dragonflies, fireflies & sky-rays"],
 	]:
 		var pk := str(pdef[0])
 		var pb := KratorHostUI._make_btn(str(pdef[1]), str(pdef[2]), true)
@@ -574,15 +593,23 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	sampler.call("setup", b_rec, s_rec, world_root, wpath, fpath)
 	_sanitize_imported_flora(world_root)
 	# 2b. The station's hazards (its export's `hazards` section), live for the walker
+	# (suppress synthetic KHazardLook combat-footprint discs so broad exported climate/scald volumes never float or glow at night)
 	if hazard_world != null:
 		hazard_world.queue_free()
 	hazard_world = KHazardWorld.attach(self, world_root)
+	if hazard_world != null and hazard_world.hazards != null:
+		hazard_world.hazards.looks = false
 
 	# 3. Upgrade core Terrain material to PBR `biome_testbed_ground.gdshader` + ensure StaticBody3D collision + water polish
+	_sculpted_core_y = PackedFloat32Array()
+	_sculpted_core_v_at = PackedInt32Array()
+	_far_grid_y = PackedFloat32Array()
+	_far_grid_dims = Vector2i.ZERO
 	_upgrade_core_terrain_and_water(world_root)
 
-	# 4. Build seamless +-2.24 km `FarTerrain` & `FarWater` horizon mesh around core box
+	# 4. Build seamless +-2.24 km `FarTerrain` & `FarWater` horizon mesh around core box, then conform `flow` rivers & cliff falls!
 	_build_far_terrain(fpath)
+	_conform_water_flows_to_terrain(world_root)
 
 	# 5. Apply biome sky & atmosphere preset
 	_apply_biome_sky(b_rec)
@@ -681,6 +708,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		if ae_cam.has("eye") and ae_cam.has("target"):
 			eye_v = ae_cam["eye"]
 			tgt_v = ae_cam["target"]
+			used_curated = true
+	elif RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
+		var rs_cam := RsRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if rs_cam.has("eye") and rs_cam.has("target"):
+			eye_v = rs_cam["eye"]
+			tgt_v = rs_cam["target"]
 			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
@@ -844,9 +877,24 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			ae_region_pass.call("clear_pass")
+	if rs_region_pass != null:
+		if RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
+			var rsst: Dictionary = rs_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("rs_region_look (%s/%s): %d near/%d mid/%d far landforms, %d far hypertrees, %d trees, %d understory, %d fauna (%.0f%% terr), %d geysers/%d springs, %d boats" % [
+				current_biome_id, current_station_id,
+				int(rsst.get("near_landforms", 0)), int(rsst.get("mid_landforms", 0)), int(rsst.get("far_landforms", 0)),
+				int(rsst.get("far_hypertrees", 0)), int(rsst.get("trees_placed", 0)), int(rsst.get("understory_placed", 0)),
+				int(rsst.get("fauna_total", 0)), float(rsst.get("terrestrial_species_ratio", 1.0)) * 100.0,
+				int(rsst.get("geysers_active", 0)), int(rsst.get("springs_active", 0)), int(rsst.get("boats_moored", 0))
+			])
+		else:
+			rs_region_pass.call("clear_pass")
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
+	if micro_fauna_pass != null:
+		micro_fauna_pass.call("setup_for_biome_station", current_biome_id, sampler)
+		micro_fauna_pass.visible = micro_fauna_visible
 
 	# 8. Refresh HostUI POIs, Minimap & Summary
 	_refresh_station_ui(station_center)
@@ -1079,6 +1127,7 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 	if items_node == null:
 		return
 	var filter_candidates: Array[MultiMeshInstance3D] = []
+	var struct_stem_mmis: Array[MultiMeshInstance3D] = []
 	var dup_mats: Dictionary = {}
 
 	for ch_i: Node in items_node.get_children():
@@ -1106,6 +1155,7 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 		var stride := 12 + (4 if mm.use_colors else 0) + (4 if mm.use_custom_data else 0)
 		var buf := mm.buffer
 		var aabb := mm.mesh.get_aabb()
+		var is_struct_stem := iid_str.contains("trunk") or iid_str.contains("rod") or iid_str.contains("stems") or iid_str.contains("limb") or iid_str.contains("branch") or iid_str.contains("culm")
 
 		# Sample mean AGL & register grounded tall stems (palms, calamites, tree-ferns, pillars) into support_cells
 		var agl_sum := 0.0
@@ -1115,22 +1165,24 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 				var o_s := i_s * stride
 				if o_s + 11 >= buf.size():
 					break
-				var wx_s := mmi.position.x + buf[o_s + 3]
-				var wy_s := mmi.position.y + buf[o_s + 7]
-				var wz_s := mmi.position.z + buf[o_s + 11]
-				var sc_y := sqrt(buf[o_s + 1] * buf[o_s + 1] + buf[o_s + 5] * buf[o_s + 5] + buf[o_s + 9] * buf[o_s + 9])
-				var bot_y := wy_s + aabb.position.y * sc_y
-				var top_y := wy_s + (aabb.position.y + aabb.size.y) * sc_y
-				var gh_s: float = float(sampler.call("terrain_h", wx_s, wz_s))
+				var w_pos := Vector3(mmi.position.x + buf[o_s + 3], mmi.position.y + buf[o_s + 7], mmi.position.z + buf[o_s + 11])
+				var col_y := Vector3(buf[o_s + 1], buf[o_s + 5], buf[o_s + 9])
+				var p_a := w_pos + col_y * aabb.position.y
+				var p_b := w_pos + col_y * (aabb.position.y + aabb.size.y)
+				var bot_y := minf(p_a.y, p_b.y)
+				var top_y := maxf(p_a.y, p_b.y)
+				var gh_s: float = float(sampler.call("terrain_h", w_pos.x, w_pos.z))
 				if i_s < 32:
-					agl_sum += (wy_s - gh_s)
+					agl_sum += (w_pos.y - gh_s)
 					agl_cnt += 1
-				if bot_y <= gh_s + 3.0 and top_y >= gh_s + 2.6:
-					var h_span := maxf(top_y - bot_y, 1.0)
-					var n_seg := clampi(int(ceil(h_span / 3.0)), 1, 16)
+				if bot_y <= gh_s + 3.2 and top_y >= gh_s + 2.4:
+					var seg_len := maxf(p_a.distance_to(p_b), 1.0)
+					var n_seg := clampi(int(ceil(seg_len / 2.8)), 1, 20)
 					for ks: int in range(n_seg + 1):
-						var py_s := lerpf(bot_y, top_y, float(ks) / float(n_seg))
-						support_cells[_support_cell(wx_s, py_s, wz_s)] = true
+						var ps := p_a.lerp(p_b, float(ks) / float(n_seg))
+						support_cells[_support_cell(ps.x, ps.y, ps.z)] = true
+			if is_struct_stem:
+				struct_stem_mmis.append(mmi)
 			var keep_aerial_tb := (
 				current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"]
 				and (
@@ -1162,6 +1214,39 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 							dm.set_shader_parameter("root_anchor", 1.0)
 						dup_mats[mkey] = dm
 					mmi.material_override = dup_mats[mkey]
+			elif sm_i.shader != null and sm_i.shader.resource_path.ends_with("bark.gdshader"):
+				var is_beam_cyl := (not is_dyn) and absf(aabb.position.y + 0.5) < 0.08 and absf(aabb.size.y - 1.0) < 0.08 and (iid_str.contains("rod") or iid_str.contains("stems") or iid_str.contains("twig") or iid_str.contains("culm"))
+				if is_beam_cyl:
+					var bkey := "beam|%d" % sm_i.get_instance_id()
+					if not dup_mats.has(bkey):
+						var bdm := sm_i.duplicate() as ShaderMaterial
+						bdm.set_shader_parameter("beam_taper", true)
+						dup_mats[bkey] = bdm
+					mmi.material_override = dup_mats[bkey]
+
+	# Propagate support along elevated structural branches/rods/culms (e.g. Candelabra Cecropia forks, upper bamboo, boughs)
+	if not support_cells.is_empty() and not struct_stem_mmis.is_empty():
+		for _pass_i: int in range(2):
+			for smmi: MultiMeshInstance3D in struct_stem_mmis:
+				var smm := smmi.multimesh
+				var sn := smm.instance_count
+				var sstride := 12 + (4 if smm.use_colors else 0) + (4 if smm.use_custom_data else 0)
+				var sbuf := smm.buffer
+				var saabb := smm.mesh.get_aabb()
+				for si: int in sn:
+					var so := si * sstride
+					if so + 11 >= sbuf.size():
+						break
+					var sw := Vector3(smmi.position.x + sbuf[so + 3], smmi.position.y + sbuf[so + 7], smmi.position.z + sbuf[so + 11])
+					var scy := Vector3(sbuf[so + 1], sbuf[so + 5], sbuf[so + 9])
+					var spa := sw + scy * saabb.position.y
+					var spb := sw + scy * (saabb.position.y + saabb.size.y)
+					if _has_support_near(support_cells, spa.x, spa.y, spa.z) or _has_support_near(support_cells, spb.x, spb.y, spb.z) or _has_support_near(support_cells, sw.x, sw.y, sw.z):
+						var slen := maxf(spa.distance_to(spb), 1.0)
+						var sseg := clampi(int(ceil(slen / 2.8)), 1, 20)
+						for sk: int in range(sseg + 1):
+							var spt := spa.lerp(spb, float(sk) / float(sseg))
+							support_cells[_support_cell(spt.x, spt.y, spt.z)] = true
 
 	# Prune elevated orphan static instances (floating border-sliced foliage/vines with no trunk/stem/cliff support nearby)
 	if not support_cells.is_empty():
@@ -1178,15 +1263,14 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 				var o_f := i_f * stride_f
 				if o_f + 11 >= buf_f.size():
 					break
-				var wx_f := mmi_f.position.x + buf_f[o_f + 3]
-				var wy_f := mmi_f.position.y + buf_f[o_f + 7]
-				var wz_f := mmi_f.position.z + buf_f[o_f + 11]
-				var sc_yf := sqrt(buf_f[o_f + 1] * buf_f[o_f + 1] + buf_f[o_f + 5] * buf_f[o_f + 5] + buf_f[o_f + 9] * buf_f[o_f + 9])
-				var bot_yf := wy_f + aabb_f.position.y * sc_yf
-				var top_yf := wy_f + (aabb_f.position.y + aabb_f.size.y) * sc_yf
-				var gh_f: float = float(sampler.call("terrain_h", wx_f, wz_f))
+				var wf := Vector3(mmi_f.position.x + buf_f[o_f + 3], mmi_f.position.y + buf_f[o_f + 7], mmi_f.position.z + buf_f[o_f + 11])
+				var cy_f := Vector3(buf_f[o_f + 1], buf_f[o_f + 5], buf_f[o_f + 9])
+				var pa_f := wf + cy_f * aabb_f.position.y
+				var pb_f := wf + cy_f * (aabb_f.position.y + aabb_f.size.y)
+				var bot_yf := minf(pa_f.y, pb_f.y)
+				var gh_f: float = float(sampler.call("terrain_h", wf.x, wf.z))
 				if bot_yf > gh_f + 3.6:
-					if not _has_support_near(support_cells, wx_f, wy_f, wz_f) and not _has_support_near(support_cells, wx_f, bot_yf, wz_f) and not _has_support_near(support_cells, wx_f, top_yf, wz_f):
+					if not _has_support_near(support_cells, wf.x, wf.y, wf.z) and not _has_support_near(support_cells, pa_f.x, pa_f.y, pa_f.z) and not _has_support_near(support_cells, pb_f.x, pb_f.y, pb_f.z):
 						drop_list[i_f] = 1
 						dropped_n += 1
 			if dropped_n > 0:
@@ -1214,11 +1298,13 @@ func _soil_layer_for_biome(bid: String, stand: String) -> int:
 		if current_station_id in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
 			return 2 # fertile Yuni piedmont, terrace & warm-oasis loess soil
 		return 3 # flood-basalt scarp, halite evaporite & subpolar maar regolith
-	if stand == "treeless" or bid in ["bowl-sedesert", "catch", "twins", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth", "galvanic"]:
+	if stand == "treeless" or bid in ["bowl-sedesert", "catch", "twins", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth", "galvanic", "geyser"]:
 		if bid == "throne" and stand == "climax":
 			return 1 # kipuka forest humus pocket surrounded by basalt/lapilli
+		if bid == "geyser" and current_station_id in ["cove", "stills", "corona"]:
+			return 1 # warm humid geothermal rainforest/littoral humus
 		return 3 # gravel / scree / mineral crust / welded tuff regolith
-	if bid in ["xanadu", "oidong", "ehighlands", "ringisles"] and stand == "climax":
+	if bid in ["xanadu", "oidong", "ehighlands", "ringisles", "savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay"] and stand == "climax":
 		return 1 # forest moss & rich tropical/montane humus
 	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands", "firebliss", "labyrinth"]:
 		return 2 # alpine / montane / mammoth-steppe loess turf
@@ -1284,6 +1370,20 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		if sid == "warp-head":
 			return 18
 		return 20
+	if bid in ["nwbay", "k-guilin"]:
+		return 24 # tropical marine & tower karst limestone, vertical rain flutes & intertidal visor
+	if bid in ["swbay", "ringisles"]:
+		return 25 # cream coquina & epidote-garnet-magnetite skarn-marble
+	if bid in ["savage-hyperjungle", "northern-hyperjungle"]:
+		return 26 # Tharnish red-laterite & mossy hyperjungle humus mosaic
+	if bid == "throne":
+		return 27 # hot-spot titanium-basalt, acid-plume ochre ash & brimstone sulfur veins
+	if bid == "geyser":
+		if sid == "ice":
+			return 8 # glaciated high-wall gneiss & firn ice hollow
+		if sid == "puna":
+			return 14 # high-Andean borate/salar basin & dark volcanic scree
+		return 4 # opaline geyserite sinter terraces & hydrothermal mineral crusts
 	return 0
 
 
@@ -1330,6 +1430,14 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(1.04, 0.96, 0.88) # sunlit cream/rose welded rheomorphic tuff
 	if bid == "ringisles":
 		return Vector3(0.96, 0.93, 0.86) # golden coral-limestone & tropical island basalt
+	if bid in ["nwbay", "k-guilin"]:
+		return Vector3(0.95, 0.96, 0.93) # pale fluted Guilin/marine karst limestone & mossy visor
+	if bid == "swbay":
+		return Vector3(0.96, 0.94, 0.90) # cream coquina & epidote-garnet skarn-marble
+	if bid in ["savage-hyperjungle", "northern-hyperjungle"]:
+		return Vector3(0.94, 0.86, 0.80) # warm Tharnish red-laterite & mossy jungle bluffs
+	if bid == "geyser":
+		return Vector3(0.98, 0.96, 0.92) # opaline geyserite sinter & hydrothermal tufa
 	return Vector3(0.94, 0.90, 0.85)
 
 
@@ -1402,13 +1510,14 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 						var u01 := uu[i_01] * rep + off
 						var dx_w := p10.x - p00.x
 						var dz_w := p01.z - p00.z
-						if absf(dx_w) > 1.0 and absf(dz_w) > 1.0 and absf(u10.x - u00.x) > 1e-4 and absf(u01.y - u00.y) > 1e-4 and absf(u01.x - u00.x) < 1e-2:
+						var uv_span_max := maxf(absf(u10.x - u00.x), absf(u01.y - u00.y))
+						if absf(dx_w) > 1.0 and absf(dz_w) > 1.0 and absf(u10.x - u00.x) > 1e-4 and absf(u01.y - u00.y) > 1e-4 and absf(u01.x - u00.x) < 1e-2 and uv_span_max <= 1.05:
 							var ax := (u10.x - u00.x) / dx_w
 							var bx_u := u00.x - ax * p00.x
 							var az := (u01.y - u00.y) / dz_w
 							var bz_v := u00.y - az * p00.z
 							_core_world_uv_fit = Vector4(ax, bx_u, az, bz_v)
-							_core_clamp_map_uv = maxf(absf(u10.x - u00.x), absf(u01.y - u00.y)) <= 1.05
+							_core_clamp_map_uv = true
 							pmat.set_shader_parameter("world_uv_fit", _core_world_uv_fit)
 							pmat.set_shader_parameter("clamp_map_uv", _core_clamp_map_uv)
 
@@ -1507,6 +1616,7 @@ func _sculpt_steep_slope_relief(t_mi: MeshInstance3D) -> void:
 				v_at[gj * cnx + gi] = vi_g
 				mapped_n += 1
 		if mapped_n == cnx * cnz:
+			_sculpted_core_v_at = v_at
 			var q_off := 0
 			for gz: int in cnz - 1:
 				for gx: int in cnx - 1:
@@ -1624,6 +1734,11 @@ func _sculpt_steep_slope_relief(t_mi: MeshInstance3D) -> void:
 	if old_m != null:
 		new_am.surface_set_material(0, old_m)
 	t_mi.mesh = new_am
+	if _sculpted_core_v_at.size() == cnx * cnz:
+		_sculpted_core_y.resize(cnx * cnz)
+		for gi_s: int in cnx * cnz:
+			var vi_s := _sculpted_core_v_at[gi_s]
+			_sculpted_core_y[gi_s] = (xform * V[vi_s]).y
 
 
 func _make_water_mat(bid: String) -> StandardMaterial3D:
@@ -1660,8 +1775,10 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 	elif bid == "loom-chasms":
 		mat.albedo_color = Color(0.14, 0.44, 0.42, 0.86) # mineralized Lake Nim brine teal-amber
 	elif bid == "eastabyss":
-		if current_station_id in ["lakes", "delta-sabkha"]:
+		if current_station_id == "lakes":
 			mat.albedo_color = Color(0.56, 0.14, 0.13, 0.88) # hypersaline crimson archaeal Halobacterium / Dunaliella brine
+		elif current_station_id == "delta-sabkha":
+			mat.albedo_color = Color(0.06, 0.24, 0.30, 0.86) # deep marine-teal East Abyss salt sea matching water:0 (#06222e)
 		else:
 			mat.albedo_color = Color(0.12, 0.32, 0.26, 0.84) # dark tannic coal-swamp & bench stream water
 	elif bid == "ebadlands":
@@ -1741,6 +1858,9 @@ func _build_far_terrain(far_json_path: String) -> void:
 	var cu8 := KData.raw(fd["colour_rgb8"]) if fd.get("colour_rgb8") is Dictionary else PackedByteArray()
 	if nx < 2 or nz < 2 or h.size() < nx * nz:
 		return
+	_far_grid_y = h
+	_far_grid_dims = Vector2i(nx, nz)
+	_far_grid_origin_step = Vector3(x0, z0, step)
 
 	var hole: Array = fd.get("hole_box", [-240.0, -240.0, 240.0, 240.0])
 	var bx0 := float(hole[0])
@@ -1916,9 +2036,21 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("normal_cav_tex", fnct)
 			fmat.set_shader_parameter("nc_box", Vector4(x0, z0, 1.0 / maxf(step, 1.0), 0.0))
 			fmat.set_shader_parameter("nc_dims", Vector2(float(nx), float(nz)))
-	# Share Terrain's exact world-mapped ground texture & layer stack across FarTerrain so the 480 m box border vanishes!
+	# Share Terrain's exact world-mapped ground texture across FarTerrain ONLY when map_tex is a true [0..1] region bake
+	# (`_core_clamp_map_uv == true`, `core_ln == 0`, >8x8), never when map_tex is a repeating detail texture or 2x2 dummy!
 	if _core_terrain_mat != null:
-		if _core_terrain_mat.get_shader_parameter("has_map") == true and absf(_core_world_uv_fit.x) > 1e-7:
+		var core_mtex: Variant = _core_terrain_mat.get_shader_parameter("map_tex")
+		var core_ln := int(_core_terrain_mat.get_shader_parameter("layer_n")) if _core_terrain_mat.get_shader_parameter("layer_n") != null else 0
+		var real_region_map: bool = (
+			(_core_terrain_mat.get_shader_parameter("has_map") == true)
+			and _core_clamp_map_uv
+			and core_ln == 0
+			and core_mtex is Texture2D
+			and (core_mtex as Texture2D).get_width() > 8
+			and (core_mtex as Texture2D).get_height() > 8
+			and absf(_core_world_uv_fit.x) > 1e-7
+		)
+		if real_region_map:
 			for pname_f: String in ["map_tex", "has_map", "colour", "flip_v"]:
 				var pv_f: Variant = _core_terrain_mat.get_shader_parameter(pname_f)
 				if pv_f != null:
@@ -2012,6 +2144,198 @@ func _build_far_terrain(far_json_path: String) -> void:
 			far_terrain_root.add_child(fw_mi)
 
 
+func _drawn_terrain_y_at(wx: float, wz: float, quad_upper_k: float = 0.0) -> float:
+	if sampler == null:
+		return 0.0
+	var cnx := int(sampler.get("c_nx"))
+	var cnz := int(sampler.get("c_nz"))
+	var cx0 := float(sampler.get("c_x0"))
+	var cz0 := float(sampler.get("c_z0"))
+	var cst := maxf(float(sampler.get("c_step")), 0.5)
+	var cx1 := cx0 + float(maxi(0, cnx - 1)) * cst
+	var cz1 := cz0 + float(maxi(0, cnz - 1)) * cst
+	if cnx >= 2 and cnz >= 2 and wx >= cx0 and wx <= cx1 and wz >= cz0 and wz <= cz1:
+		if _sculpted_core_y.size() == cnx * cnz:
+			var gx := clampf((wx - cx0) / cst, 0.0, float(cnx - 1) - 1e-4)
+			var gz := clampf((wz - cz0) / cst, 0.0, float(cnz - 1) - 1e-4)
+			var gi := mini(int(floor(gx)), cnx - 2)
+			var gj := mini(int(floor(gz)), cnz - 2)
+			var fx := gx - float(gi)
+			var fz := gz - float(gj)
+			var y00 := _sculpted_core_y[gj * cnx + gi]
+			var y10 := _sculpted_core_y[gj * cnx + gi + 1]
+			var y01 := _sculpted_core_y[(gj + 1) * cnx + gi]
+			var y11 := _sculpted_core_y[(gj + 1) * cnx + gi + 1]
+			var y_bi := lerpf(lerpf(y00, y10, fx), lerpf(y01, y11, fx), fz)
+			if quad_upper_k <= 0.001:
+				return y_bi
+			var y_hi := maxf(maxf(y00, y10), maxf(y01, y11))
+			return lerpf(y_bi, y_hi, clampf(quad_upper_k, 0.0, 1.0))
+		return float(sampler.call("terrain_h", wx, wz))
+
+	var fnx := _far_grid_dims.x
+	var fnz := _far_grid_dims.y
+	if fnx >= 2 and fnz >= 2 and _far_grid_y.size() >= fnx * fnz:
+		var fx0 := _far_grid_origin_step.x
+		var fz0 := _far_grid_origin_step.y
+		var fst := maxf(_far_grid_origin_step.z, 1.0)
+		var fgx := clampf((wx - fx0) / fst, 0.0, float(fnx - 1) - 1e-4)
+		var fgz := clampf((wz - fz0) / fst, 0.0, float(fnz - 1) - 1e-4)
+		var fi := mini(int(floor(fgx)), fnx - 2)
+		var fj := mini(int(floor(fgz)), fnz - 2)
+		var ffx := fgx - float(fi)
+		var ffz := fgz - float(fj)
+		var fy00 := _far_grid_y[fj * fnx + fi]
+		var fy10 := _far_grid_y[fj * fnx + fi + 1]
+		var fy01 := _far_grid_y[(fj + 1) * fnx + fi]
+		var fy11 := _far_grid_y[(fj + 1) * fnx + fi + 1]
+		var y_tri := 0.0
+		if absf(fy00 - fy11) <= absf(fy10 - fy01):
+			if ffx >= ffz:
+				y_tri = fy00 + (fy10 - fy00) * ffx + (fy11 - fy10) * ffz
+			else:
+				y_tri = fy00 + (fy01 - fy00) * ffz + (fy11 - fy01) * ffx
+		else:
+			if ffx + ffz <= 1.0:
+				y_tri = fy00 + (fy10 - fy00) * ffx + (fy01 - fy00) * ffz
+			else:
+				y_tri = fy11 + (fy01 - fy11) * (1.0 - ffx) + (fy10 - fy11) * (1.0 - ffz)
+		# In the 1-cell collar transition band around core_box, bound above by sampler.terrain_h too
+		var d_core := maxf(maxf(cx0 - wx, wx - cx1), maxf(cz0 - wz, wz - cz1))
+		if d_core < fst * 1.5:
+			y_tri = maxf(y_tri, float(sampler.call("terrain_h", wx, wz)))
+		return y_tri
+	return float(sampler.call("terrain_h", wx, wz))
+
+
+func _conform_water_flows_to_terrain(wroot: Node3D) -> void:
+	## Subdivides coarse `flow` river/cataract ribbons and conforms them above both sculpted `Terrain`
+	## and `16-32 m` `FarTerrain` triangles so:
+	##   1) Cliff waterfalls (e.g. `ebadlands/canyons` 108 m Navajo staircase fall) never cut behind convex top cliff brows,
+	##   2) Valley & delta rivers never break into disconnected segments where `FarTerrain` cells average over narrow channels!
+	if wroot == null or sampler == null:
+		return
+	for w_path_str: String in ["Water", "PageFrame/Water"]:
+		var w_holder := wroot.get_node_or_null(w_path_str)
+		if w_holder == null:
+			continue
+		for ch_w: Node in w_holder.get_children():
+			var mi_w := ch_w as MeshInstance3D
+			if mi_w == null or not (mi_w.mesh is ArrayMesh) or not mi_w.has_meta("krator"):
+				continue
+			var km: Dictionary = mi_w.get_meta("krator")
+			var kind := str(km.get("kind", ""))
+			if kind != "flow":
+				continue
+			var am := mi_w.mesh as ArrayMesh
+			if am.get_surface_count() == 0 or am.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			var arr := am.surface_get_arrays(0)
+			if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array):
+				continue
+			var V_in: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var C0_in: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
+			var has_c1 := arr[Mesh.ARRAY_CUSTOM1] is PackedFloat32Array and (arr[Mesh.ARRAY_CUSTOM1] as PackedFloat32Array).size() == V_in.size() * 4
+			var C1_in: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM1] if has_c1 else PackedFloat32Array()
+			var rows := int(km.get("rows", 0))
+			if rows < 2 or V_in.size() < rows * 2 or (V_in.size() % rows) != 0 or C0_in.size() != V_in.size() * 4:
+				continue
+			var cols := int(V_in.size() / rows)
+			var mid_k := int(cols / 2)
+			var xform := mi_w.global_transform
+			var inv_xf := xform.affine_inverse()
+
+			var V_out := PackedVector3Array()
+			var C0_out := PackedFloat32Array()
+			var C1_out := PackedFloat32Array()
+			var new_rows := 0
+
+			for r: int in rows - 1:
+				var p_a := xform * V_in[r * cols + mid_k]
+				var p_b := xform * V_in[(r + 1) * cols + mid_k]
+				var d_xz := Vector2(p_b.x - p_a.x, p_b.z - p_a.z).length()
+				var dist_orig := Vector2(p_a.x, p_a.z).length()
+				var n_sub := clampi(int(ceil(d_xz / 4.0)), 1, 10) if dist_orig < 4200.0 else 1
+				var k_end := n_sub if (r == rows - 2) else (n_sub - 1)
+				for s_i: int in range(k_end + 1):
+					var t := float(s_i) / float(n_sub)
+					for c_i: int in cols:
+						var ia := r * cols + c_i
+						var ib := (r + 1) * cols + c_i
+						V_out.append(V_in[ia].lerp(V_in[ib], t))
+						for q: int in 4:
+							C0_out.append(lerpf(C0_in[ia * 4 + q], C0_in[ib * 4 + q], t))
+						if has_c1:
+							for q2: int in 4:
+								C1_out.append(lerpf(C1_in[ia * 4 + q2], C1_in[ib * 4 + q2], t))
+					new_rows += 1
+
+			if new_rows < 2:
+				continue
+
+			# Lift each row above drawn Terrain & FarTerrain triangles (level cross-section on flat rivers, per-vertex conform on steep cliff cataracts!)
+			for nr: int in new_rows:
+				var r_prev := maxi(0, nr - 1)
+				var r_next := mini(new_rows - 1, nr + 1)
+				var wp_prev := xform * V_out[r_prev * cols + mid_k]
+				var wp_next := xform * V_out[r_next * cols + mid_k]
+				var wp_mid := xform * V_out[nr * cols + mid_k]
+				var run_xz := maxf(Vector2(wp_next.x - wp_prev.x, wp_next.z - wp_prev.z).length(), 0.5)
+				var dy_ds := absf(wp_prev.y - wp_next.y) / run_xz
+				var slp_attr := C0_out[(nr * cols + mid_k) * 4 + 2]
+				var steep_k := smoothstep(0.20, 0.55, maxf(slp_attr, dy_ds))
+
+				var bed_max := _drawn_terrain_y_at(wp_mid.x, wp_mid.z, 0.25)
+				for c_i2: int in cols:
+					var bank_d := C0_out[(nr * cols + c_i2) * 4 + 3]
+					if bank_d >= -0.15:
+						var wp_c := xform * V_out[nr * cols + c_i2]
+						bed_max = maxf(bed_max, _drawn_terrain_y_at(wp_c.x, wp_c.z, 0.20))
+				var row_level_y := maxf(wp_mid.y, bed_max + 0.24)
+
+				for c_i3: int in cols:
+					var idx_v := nr * cols + c_i3
+					var wp_v := xform * V_out[idx_v]
+					var target_wy := maxf(wp_v.y, row_level_y)
+					if steep_k > 0.001:
+						var vg := _drawn_terrain_y_at(wp_v.x, wp_v.z, 0.68 * steep_k)
+						target_wy = maxf(target_wy, vg + lerpf(0.24, 1.25, steep_k))
+					wp_v.y = target_wy
+					V_out[idx_v] = inv_xf * wp_v
+
+			var IDX_out := PackedInt32Array()
+			IDX_out.resize((new_rows - 1) * (cols - 1) * 6)
+			var w_ptr := 0
+			for nr2: int in new_rows - 1:
+				for c_k: int in cols - 1:
+					var p0 := nr2 * cols + c_k
+					var q0 := p0 + cols
+					# Clockwise seen from +Y (matches water_import.gd _mesh turned winding!)
+					IDX_out[w_ptr] = p0; IDX_out[w_ptr + 1] = q0; IDX_out[w_ptr + 2] = q0 + 1
+					IDX_out[w_ptr + 3] = p0; IDX_out[w_ptr + 4] = q0 + 1; IDX_out[w_ptr + 5] = p0 + 1
+					w_ptr += 6
+
+			var N_out := PackedVector3Array()
+			N_out.resize(V_out.size())
+			N_out.fill(Vector3.UP)
+			var out_arr := []
+			out_arr.resize(Mesh.ARRAY_MAX)
+			out_arr[Mesh.ARRAY_VERTEX] = V_out
+			out_arr[Mesh.ARRAY_NORMAL] = N_out
+			out_arr[Mesh.ARRAY_CUSTOM0] = C0_out
+			out_arr[Mesh.ARRAY_INDEX] = IDX_out
+			var fmt := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+			if has_c1:
+				out_arr[Mesh.ARRAY_CUSTOM1] = C1_out
+				fmt |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+			var surf_mat := am.surface_get_material(0)
+			var new_flow_am := ArrayMesh.new()
+			new_flow_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arr, [], {}, fmt)
+			if surf_mat != null:
+				new_flow_am.surface_set_material(0, surf_mat)
+			mi_w.mesh = new_flow_am
+
+
 func _apply_biome_sky(b_rec: Dictionary) -> void:
 	if sky == null:
 		return
@@ -2092,6 +2416,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(TbRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	if current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
 		pois.append_array(AeRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
+		pois.append_array(RsRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -2305,6 +2631,10 @@ func _toggle_pass(pk: String, on: bool) -> void:
 	elif pk == "landforms":
 		landforms_visible = on
 		landform_pass.visible = on
+	elif pk == "microfauna":
+		micro_fauna_visible = on
+		if micro_fauna_pass != null:
+			micro_fauna_pass.visible = on
 
 
 func _apply_exported_flora_visibility() -> void:
@@ -2336,6 +2666,8 @@ func _apply_exported_flora_visibility() -> void:
 		tb_region_pass.visible = exported_flora_visible
 	if ae_region_pass != null and current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"]:
 		ae_region_pass.visible = exported_flora_visible
+	if rs_region_pass != null and RsRegionLookScript.handles_biome(current_biome_id):
+		rs_region_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -2449,7 +2781,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -2662,8 +2994,16 @@ func _physics_process(dt: float) -> void:
 func _apply_batch_job(job: Dictionary) -> void:
 	var bid := str(job.get("biome", "xanadu"))
 	var sid := str(job.get("station", ""))
+	if job.has("hour") and sky != null:
+		sky.hour = fposmod(float(job["hour"]), 24.0)
+		sky._update()
+	var reloaded := false
 	if bid != current_biome_id or (sid != "" and sid != current_station_id) or world_root == null:
 		load_station(bid, sid)
+		reloaded = true
+	if job.has("hour") and sky != null:
+		sky.hour = fposmod(float(job["hour"]), 24.0)
+		sky._update()
 	if job.get("pos") is Array and (job["pos"] as Array).size() >= 3:
 		var pa: Array = job["pos"]
 		var eye_j := Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
@@ -2685,9 +3025,11 @@ func _apply_batch_job(job: Dictionary) -> void:
 				walker.global_position = Vector3(eye_j.x, gh_j + 0.05, eye_j.z)
 		grass_pass.call("rebuild_now", cam.global_position)
 		understory_pass.call("rebuild_understory_now", cam.global_position)
-	if job.has("hour") and sky != null:
-		sky.hour = fposmod(float(job["hour"]), 24.0)
-		sky._update()
+	elif not reloaded:
+		load_station(bid, sid)
+		if job.has("hour") and sky != null:
+			sky.hour = fposmod(float(job["hour"]), 24.0)
+			sky._update()
 	if host_ui != null:
 		var hide_u := bool(job.get("hide_ui", false))
 		host_ui.set_chrome_visible(not hide_u)
@@ -2703,6 +3045,19 @@ func _apply_batch_job(job: Dictionary) -> void:
 func _process(dt: float) -> void:
 	_atm_clock += dt
 	RenderingServer.global_shader_parameter_set("atm_time", _atm_clock)
+	if sky != null:
+		var hr_now: float = float(sky.hour)
+		var nk_now := maxf(smoothstep(17.2, 20.2, hr_now), 1.0 - smoothstep(4.6, 7.4, hr_now))
+		if world_root != null:
+			var imp_atm := world_root.get_node_or_null("Atmos")
+			if imp_atm != null and imp_atm.get("hour") != null:
+				imp_atm.set("hour", hr_now)
+		RenderingServer.global_shader_parameter_set("atm_hour", hr_now)
+		RenderingServer.global_shader_parameter_set("atm_night", nk_now)
+		RenderingServer.global_shader_parameter_set("atm_light", lerpf(1.0, 0.02, nk_now))
+	if micro_fauna_pass != null and sky != null and sky.sun != null:
+		var sun_alt_bt: float = asin(clampf(sky.sun.global_transform.basis.z.y, -1.0, 1.0))
+		micro_fauna_pass.call("update_time_of_day", sun_alt_bt, 0.0, 0.0)
 
 	if host_ui != null and cam != null and sampler != null:
 		var btitle := "%s — %s" % [str(current_biome_rec.get("name", current_biome_id)), str(current_station_rec.get("name", current_station_id))]

@@ -208,6 +208,14 @@ const FAM_ALIASES := {
 	"skull": "bone",
 	"ivory": "bone",
 	"plain": "plaster",
+	"concreteR": "concrete",
+	"vsMud": "banco",
+	"vsWood": "wood",
+	"vsStone": "stone",
+	"vsBasalt": "schist",
+	"hkShellI": "hkShell",
+	"hkBoneI": "hkBone",
+	"hkBarnI": "stone",
 }
 
 

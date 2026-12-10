@@ -1,0 +1,70 @@
+{
+  "biome": "northern-hyperjungle",
+  "station": "screamer-wood-edge",
+  "page": "biomes/hyperjungle/dist/hyperjungle-north.html",
+  "box": [
+    220,
+    84,
+    820,
+    684
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      622.2,
+      14,
+      453
+    ],
+    "target": [
+      584,
+      7.3,
+      424
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        622.2,
+        14,
+        453
+      ],
+      "target": [
+        584,
+        7.3,
+        424
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "A bloodwood",
+      "pos": [
+        395.52,
+        3.11,
+        183.05
+      ],
+      "target": [
+        425.52,
+        12.72,
+        203.05
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 80,
+    "instances": 8559,
+    "buckets": 9,
+    "triangles": 7036,
+    "materials": 57,
+    "textures": 37,
+    "records": 197,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

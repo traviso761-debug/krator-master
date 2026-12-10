@@ -251,10 +251,24 @@ static func _add_cup_blossom(
 		IDX.append_array([b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2])
 
 
-static func _make_card_mat(folder: String, tex_fn: Callable, tint: Color, rough: float = 0.72) -> StandardMaterial3D:
+const RECT_9CELL_MID := Rect2(0.338, 0.338, 0.324, 0.324)
+const RECT_3X2_BOT_MID := Rect2(0.340, 0.510, 0.320, 0.470)
+const RECT_WHOLE_CARD := Rect2(0.0, 0.0, 1.0, 1.0)
+
+
+static func _make_card_mat(
+	folder: String,
+	tex_fn: Callable,
+	tint: Color,
+	rough: float = 0.72,
+	uv_rect: Rect2 = RECT_9CELL_MID
+) -> StandardMaterial3D:
 	var m := OhFauna.make_pbr(folder, tex_fn, tint, rough, 0.0, Vector3.ONE, false)
+	m.uv1_scale = Vector3(uv_rect.size.x, uv_rect.size.y, 1.0)
+	m.uv1_offset = Vector3(uv_rect.position.x, uv_rect.position.y, 0.0)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.alpha_scissor_threshold = 0.32
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.backlight_enabled = true
 	m.backlight = Color(0.28, 0.28, 0.22)
 	return m
@@ -284,11 +298,11 @@ static func build_all_prototypes(protos: Dictionary, repo_root: String, tex_cach
 		"slab_cushion": OhFauna.make_pbr(lib + "surface.cushion", tf, Color(0.54, 0.60, 0.36), 0.84, 0.0, Vector3(2.0, 2.0, 2.0), false),
 		"bark_poplar": OhFauna.make_pbr(lib + "bark.birch", tf, Color(0.86, 0.82, 0.74), 0.78, 0.0, Vector3(1.0, 2.4, 1.0), false),
 		"foliage_orchard": OhFauna.make_pbr(lib + "foliage.tea.clipped", tf, Color(0.46, 0.64, 0.30), 0.80, 0.0, Vector3(2.2, 2.2, 2.2), false),
-		# Alpha-scissored botanical cards
-		"card_treefern": _make_card_mat(lib + "card.treefern", tf, Color(0.72, 0.66, 0.42), 0.72),
+		# Alpha-scissored botanical cards (single-plant vs 3x2 vs 3x3 sprite-sheet cell mapping!)
+		"card_treefern": _make_card_mat(lib + "card.treefern", tf, Color(0.72, 0.66, 0.42), 0.72, RECT_WHOLE_CARD),
 		"card_beard": _make_card_mat(lib + "card.beard", tf, Color(0.68, 0.72, 0.56), 0.82),
 		"card_glasscane": _make_card_mat(lib + "card.glasscane", tf, Color(0.84, 0.92, 0.88), 0.36),
-		"card_wirebush": _make_card_mat(lib + "card.dwarfbirch", tf, Color(0.70, 0.62, 0.44), 0.76),
+		"card_wirebush": _make_card_mat(lib + "card.dwarfbirch", tf, Color(0.70, 0.62, 0.44), 0.76, RECT_3X2_BOT_MID),
 		"card_braidreed": _make_card_mat(lib + "card.reed", tf, Color(0.76, 0.72, 0.46), 0.64),
 		"card_grain": _make_card_mat(lib + "card.crop.grainhead", tf, Color(0.94, 0.82, 0.44), 0.74),
 		"card_bean": _make_card_mat(lib + "card.crop.bean", tf, Color(0.56, 0.76, 0.38), 0.74),

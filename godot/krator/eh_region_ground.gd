@@ -1555,7 +1555,34 @@ func _update_water(cam: Vector3) -> void:
 		holder.name = sid
 		water_node.add_child(holder)
 		for ln_v: Variant in runs:
-			_ribbon(holder, sid, ln_v as Array, float(S["w"]), 0.14, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
+			var run_ln: Array = ln_v
+			if run_ln.size() >= 2:
+				# Extend downstream river mouth smoothly into any adjacent lake/sea within 420 m so zero dry gap separates river & coast!
+				var p_tail: Array = run_ln[run_ln.size() - 1]
+				var p_prev: Array = run_ln[run_ln.size() - 2]
+				var tdir := Vector2(float(p_tail[0]) - float(p_prev[0]), float(p_tail[1]) - float(p_prev[1]))
+				if tdir.length() > 1.0:
+					tdir = tdir.normalized()
+					var hit_lk := {}
+					var hit_d := 0.0
+					for step_d: int in range(24, 432, 24):
+						var tx := float(p_tail[0]) + tdir.x * float(step_d)
+						var tz := float(p_tail[1]) + tdir.y * float(step_d)
+						var lk := lake_at(tx, tz)
+						if not lk.is_empty():
+							hit_lk = lk
+							hit_d = float(step_d)
+							break
+					if not hit_lk.is_empty():
+						var lk_lv := float(hit_lk["level"])
+						var reach_d := hit_d + 48.0
+						var n_ext := maxi(2, int(ceil(reach_d / 24.0)))
+						for ei: int in range(1, n_ext + 1):
+							var ed := reach_d * (float(ei) / float(n_ext))
+							var ex_m := float(p_tail[0]) + tdir.x * ed
+							var ez_m := float(p_tail[1]) + tdir.y * ed
+							run_ln.append([ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))])
+			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
 		_stream_nodes[sid] = holder
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):

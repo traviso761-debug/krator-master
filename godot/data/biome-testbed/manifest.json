@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-09T13:57:09",
-  "biome_count": 25,
-  "station_count": 142,
+  "generated": "2026-12-09T16:58:18",
+  "biome_count": 33,
+  "station_count": 179,
   "biomes": [
     {
       "id": "batteredisle",
@@ -3915,6 +3915,722 @@
       ]
     },
     {
+      "id": "geyser",
+      "name": "Geyser",
+      "source": "biomes/geyser",
+      "default_station": "steampits",
+      "region_note": "Planetary geothermal geyser fields spanning Krator's full barometric boiling curve (88 degC at 0.64 atm glacier flank to 121 degC at 2.03 atm Korona trench): the 1.90 atm Steampits hyperjungle geyser basin & travertine Stair, Boiling Bay phreatic cove & Hykkousoi galleys, wind-turning black-sail Still-Tree rings, Korona's multi-chemistry ring-fault trench, lodgepole & bobby-sock mountain geyser basin, El Tatio high-puna borate geysers, and Xanadu Wall Erebus fumarolic ice towers & blue-ice caves.",
+      "sky_preset": {
+        "turbidity": 3.05,
+        "mie": 0.0125,
+        "hour": 15.25,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.28,
+          0.52,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "cove",
+          "name": "Boiling Bay Phreatic Cove, Lime Stair & Hykkousoi Galleys",
+          "summary": "Breached 1.93 atm phreatic explosion crater on the northern Ring Sea shore (119.4 degC boiling): littoral Kettle Horn & Bay Fountain geysers, submarine boiling-bay vents & turquoise silica plumes, 30-pool CaCO3 Lime Stair travertine cascades, black tibasalt dike crusted with yellow native sulphur chimneys, and moored Hykkousoi Scroll-Sail Galleys.",
+          "source_page": "biomes/geyser/dist/geyser-cove.html",
+          "world_path": "res://data/biome-testbed/geyser/cove/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/cove/far_terrain.json",
+          "ready": true,
+          "box": [
+            -484,
+            -420,
+            116,
+            180
+          ],
+          "hero_view": {
+            "name": "The Kettle Horn",
+            "pos": [
+              -139.26,
+              5,
+              -107.51
+            ],
+            "target": [
+              -239,
+              17.2,
+              -137
+            ],
+            "agl": 5,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The Bay Fountain erupting",
+              "pos": [
+                75,
+                6,
+                -139.9
+              ],
+              "target": [
+                136,
+                18.03,
+                -246
+              ],
+              "agl": 6,
+              "wet": true
+            },
+            {
+              "name": "The Kettle Horn",
+              "pos": [
+                -139.26,
+                5,
+                -107.51
+              ],
+              "target": [
+                -239,
+                17.2,
+                -137
+              ],
+              "agl": 5,
+              "wet": true
+            },
+            {
+              "name": "The Lime Stair into the surf",
+              "pos": [
+                -26.82,
+                9,
+                -186.25
+              ],
+              "target": [
+                -96.82,
+                2.94,
+                -331.25
+              ],
+              "agl": 9,
+              "wet": true
+            },
+            {
+              "name": "The Lime Kettle and the notch",
+              "pos": [
+                -25,
+                70.2,
+                -366
+              ],
+              "target": [
+                -95,
+                30.2,
+                -486
+              ],
+              "agl": 58.73,
+              "wet": false
+            },
+            {
+              "name": "The scald line on the rim",
+              "pos": [
+                -287.3,
+                15.61,
+                -107.55
+              ],
+              "target": [
+                -294.92,
+                17.65,
+                -127.15
+              ],
+              "agl": 3.03,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "palm",
+          "grass_density": 0.52,
+          "understory_density": 0.78,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 42,
+            "instances": 42212,
+            "buckets": 11,
+            "triangles": 79626,
+            "materials": 58,
+            "textures": 45,
+            "records": 289,
+            "errors": 0,
+            "hazards": 19
+          }
+        },
+        {
+          "id": "puna",
+          "name": "El Tatio High-Altiplano Geyser Field, Borate Crust & Yareta",
+          "summary": "High-desert +3,896 m altiplano geyser basin (0.98 atm, ET, 0 degC mean, 99.4 degC boiling): billowing cold-air steam columns over spouting geyserite cones, orange-and-black cyanobacterial run-off crusts, white borate & salt flats, golden ichu bunchgrass & emerald yareta cushions on warm margins, and hardy highland terrestrial fauna.",
+          "source_page": "biomes/geyser/dist/geyser-puna.html",
+          "world_path": "res://data/biome-testbed/geyser/puna/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/puna/far_terrain.json",
+          "ready": true,
+          "box": [
+            20,
+            -180,
+            540,
+            340
+          ],
+          "hero_view": {
+            "name": "The Kettle of Dawn",
+            "pos": [
+              305.51,
+              18.05,
+              95.44
+            ],
+            "target": [
+              250.71,
+              19.98,
+              57.95
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Kettle of Dawn",
+              "pos": [
+                305.51,
+                18.05,
+                95.44
+              ],
+              "target": [
+                250.71,
+                19.98,
+                57.95
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.34,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 3,
+            "instances": 699,
+            "buckets": 1,
+            "triangles": 864,
+            "materials": 4,
+            "textures": 3,
+            "records": 41,
+            "errors": 0,
+            "hazards": 38
+          }
+        },
+        {
+          "id": "corona",
+          "name": "Korona Ring-Fault Trench Geysers & Chemical Quilt",
+          "summary": "Active mantle-plume ring-fault trench inside 2.03 atm hypertropic jungle (-1,892 m, +36 degC, 121 degC superheated boiling): 24 m fault scarp, violent 25-75 m cone & fountain geysers, multi-chemistry spring quilt (sulphur-gold, ferric-iron, copper-verdigris, opaline-silica), silica-drowned snags, giant colony spiders, and dense-air arthropods.",
+          "source_page": "biomes/geyser/dist/geyser-corona.html",
+          "world_path": "res://data/biome-testbed/geyser/corona/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/corona/far_terrain.json",
+          "ready": true,
+          "box": [
+            148,
+            -372,
+            748,
+            228
+          ],
+          "hero_view": {
+            "name": "The Plume's Throat",
+            "pos": [
+              491.56,
+              28.71,
+              32.37
+            ],
+            "target": [
+              400.57,
+              37.59,
+              -201.67
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Plume's Throat",
+              "pos": [
+                491.56,
+                28.71,
+                32.37
+              ],
+              "target": [
+                400.57,
+                37.59,
+                -201.67
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "The fault scarp",
+              "pos": [
+                407.37,
+                25.57,
+                -57.69
+              ],
+              "target": [
+                260,
+                9.18,
+                -120
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.68,
+          "understory_density": 0.88,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 39,
+            "instances": 101533,
+            "buckets": 6,
+            "triangles": 214981,
+            "materials": 56,
+            "textures": 42,
+            "records": 631,
+            "errors": 0,
+            "hazards": 44
+          }
+        },
+        {
+          "id": "basin",
+          "name": "Mountain Forest Geyser Basin, Lodgepoles & Bobby-Sock Pines",
+          "summary": "Yellowstone-and-Kamchatka montane shelf geyser basin (+3,249 m, 1.07 atm, Dwc, 101.9 degC boiling): 5-stage lodgepole pine forest framing an erupting sinter geyser shelf, white silica-mineralized bobby-sock ghost pine stands, 30 m prismatic spring, steaming panic-grass meadows, and montane wildlife.",
+          "source_page": "biomes/geyser/dist/geyser-basin.html",
+          "world_path": "res://data/biome-testbed/geyser/basin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/basin/far_terrain.json",
+          "ready": true,
+          "box": [
+            120,
+            -288,
+            680,
+            272
+          ],
+          "hero_view": {
+            "name": "The Lodge Geyser",
+            "pos": [
+              456.4,
+              0.91,
+              62.6
+            ],
+            "target": [
+              337.05,
+              16.27,
+              -87.8
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Lodge Geyser",
+              "pos": [
+                456.4,
+                0.91,
+                62.6
+              ],
+              "target": [
+                337.05,
+                16.27,
+                -87.8
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "The great spring",
+              "pos": [
+                300.5,
+                65.61,
+                192.87
+              ],
+              "target": [
+                210.5,
+                -4.39,
+                112.87
+              ],
+              "agl": 71.68,
+              "wet": false
+            },
+            {
+              "name": "Bobby-sock pines",
+              "pos": [
+                295.65,
+                -3.24,
+                -23.17
+              ],
+              "target": [
+                471.95,
+                -0.86,
+                -36.98
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.58,
+          "understory_density": 0.68,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 9,
+            "instances": 40560,
+            "buckets": 3,
+            "triangles": 74016,
+            "materials": 12,
+            "textures": 10,
+            "records": 741,
+            "errors": 0,
+            "hazards": 29
+          }
+        },
+        {
+          "id": "steampits",
+          "name": "Steampits Geyser Basin, Prismatic Springs & Travertine Stair",
+          "summary": "1.90 atm Steampits showcase basin walled in by 400 m hyperjungle (-1,440 m, 118.9 degC boiling): erupting Old Kettle & Grandmother geyser cones, Grand Prismatic sapphire-to-orange bacterial-mat hot springs, Pamukkale-style white travertine Stair pools stepping to the Ring Sea, stilt pandans, thermal kanuka, opaline Glass Cane, and Steam Combs.",
+          "source_page": "biomes/geyser/dist/geyser.html",
+          "world_path": "res://data/biome-testbed/geyser/steampits/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/steampits/far_terrain.json",
+          "ready": true,
+          "box": [
+            -460,
+            -548,
+            140,
+            52
+          ],
+          "hero_view": {
+            "name": "The Old Kettle erupting",
+            "pos": [
+              -191.18,
+              49.55,
+              -203.39
+            ],
+            "target": [
+              -120,
+              72.72,
+              -300
+            ],
+            "agl": 5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Geyser Hill",
+              "pos": [
+                -218.81,
+                60.3,
+                -193.63
+              ],
+              "target": [
+                -60,
+                53.46,
+                -360
+              ],
+              "agl": 16,
+              "wet": false
+            },
+            {
+              "name": "The Old Kettle erupting",
+              "pos": [
+                -191.18,
+                49.55,
+                -203.39
+              ],
+              "target": [
+                -120,
+                72.72,
+                -300
+              ],
+              "agl": 5,
+              "wet": false
+            },
+            {
+              "name": "The Twins and the Lantern",
+              "pos": [
+                -250.7,
+                46.12,
+                -135.39
+              ],
+              "target": [
+                -282,
+                50.97,
+                -198
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "A funnel pool",
+              "pos": [
+                -51.62,
+                46.5,
+                -153.08
+              ],
+              "target": [
+                -62,
+                37.85,
+                -160
+              ],
+              "agl": 2.4,
+              "wet": false
+            },
+            {
+              "name": "Thermophile life",
+              "pos": [
+                -321.38,
+                44.08,
+                -115.47
+              ],
+              "target": [
+                -310.95,
+                46.43,
+                -127.14
+              ],
+              "agl": 1.64,
+              "wet": false
+            },
+            {
+              "name": "The creek",
+              "pos": [
+                -422.79,
+                47.77,
+                -215.74
+              ],
+              "target": [
+                -459.74,
+                46.45,
+                -348.94
+              ],
+              "agl": 3.16,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.66,
+          "understory_density": 0.86,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 21,
+            "instances": 103160,
+            "buckets": 6,
+            "triangles": 201143,
+            "materials": 59,
+            "textures": 45,
+            "records": 604,
+            "errors": 0,
+            "hazards": 22
+          }
+        },
+        {
+          "id": "stills",
+          "name": "Steampits Still-Tree Rings, Black Sails & Glass Stills",
+          "summary": "Hearths Station 6 in the 1.90 atm Steampits geyser basin: 15-30 m heat-pipe Still Trees with 4-6 tiers of wind-and-sun-turning charcoal-black three-fan sails ringing every boiling spring & geyser spray-line, white silicified Glass Stills by cooled vents, scald spray-mats, and run-off Sail Cups.",
+          "source_page": "biomes/geyser/dist/geyser-stills.html",
+          "world_path": "res://data/biome-testbed/geyser/stills/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/stills/far_terrain.json",
+          "ready": true,
+          "box": [
+            -432,
+            -536,
+            128,
+            24
+          ],
+          "hero_view": {
+            "name": "The Old Kettle's ring",
+            "pos": [
+              -179.64,
+              50.83,
+              -220.48
+            ],
+            "target": [
+              -120,
+              62.72,
+              -300
+            ],
+            "agl": 6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Geyser Hill",
+              "pos": [
+                -218.81,
+                60.3,
+                -193.63
+              ],
+              "target": [
+                -60,
+                53.46,
+                -360
+              ],
+              "agl": 16,
+              "wet": false
+            },
+            {
+              "name": "The Old Kettle erupting",
+              "pos": [
+                -191.18,
+                49.55,
+                -203.39
+              ],
+              "target": [
+                -120,
+                72.72,
+                -300
+              ],
+              "agl": 5,
+              "wet": false
+            },
+            {
+              "name": "The Twins and the Lantern",
+              "pos": [
+                -250.7,
+                46.12,
+                -135.39
+              ],
+              "target": [
+                -282,
+                50.97,
+                -198
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "A funnel pool",
+              "pos": [
+                -51.62,
+                46.5,
+                -153.08
+              ],
+              "target": [
+                -62,
+                37.85,
+                -160
+              ],
+              "agl": 2.4,
+              "wet": false
+            },
+            {
+              "name": "Thermophile life",
+              "pos": [
+                -321.38,
+                44.08,
+                -115.47
+              ],
+              "target": [
+                -310.95,
+                46.43,
+                -127.14
+              ],
+              "agl": 1.64,
+              "wet": false
+            },
+            {
+              "name": "The Old Kettle's ring",
+              "pos": [
+                -179.64,
+                50.83,
+                -220.48
+              ],
+              "target": [
+                -120,
+                62.72,
+                -300
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.62,
+          "understory_density": 0.84,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 28,
+            "instances": 88188,
+            "buckets": 5,
+            "triangles": 170080,
+            "materials": 73,
+            "textures": 45,
+            "records": 668,
+            "errors": 0,
+            "hazards": 20
+          }
+        },
+        {
+          "id": "ice",
+          "name": "Xanadu Wall Erebus Fumarolic Ice Towers & Meltwater Caves",
+          "summary": "Glaciated +7,385 m flank vent on Xanadu's SE Wall (0.64 atm, HF, -21 degC, 88.0 degC boiling): warm volcanic-ash hollow melted 14 m into the glacier icefield beneath a blue-white ice cliff, hollow 6-11 m Mount Erebus fumarolic rime-ice chimneys venting steam, glowing internal-blue meltwater ice-cave portals, and steaming 88 degC pools.",
+          "source_page": "biomes/geyser/dist/geyser-ice.html",
+          "world_path": "res://data/biome-testbed/geyser/ice/world.json",
+          "far_terrain_path": "res://data/biome-testbed/geyser/ice/far_terrain.json",
+          "ready": true,
+          "box": [
+            104,
+            -120,
+            664,
+            440
+          ],
+          "hero_view": {
+            "name": "Ice towers",
+            "pos": [
+              369.47,
+              27.76,
+              145.39
+            ],
+            "target": [
+              394.24,
+              29.9,
+              176.8
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ice towers",
+              "pos": [
+                369.47,
+                27.76,
+                145.39
+              ],
+              "target": [
+                394.24,
+                29.9,
+                176.8
+              ],
+              "agl": 4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "opal_glacier",
+          "stats": {
+            "items": 2,
+            "instances": 96,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 3,
+            "textures": 3,
+            "records": 18,
+            "errors": 0,
+            "hazards": 15
+          }
+        }
+      ]
+    },
+    {
       "id": "godshearth",
       "name": "God's Hearth",
       "source": "biomes/godshearth",
@@ -5679,6 +6395,304 @@
       ]
     },
     {
+      "id": "k-guilin",
+      "name": "Karst Guilin",
+      "source": "biomes/k-guilin",
+      "default_station": "lakeshore-fenglin",
+      "region_note": "Submerged & tower-karst amphitheatre above the NW Ring Sea (1.89-1.90 atm, 0.75 g): 120-260 m fluted limestone fenglin towers & fengcong peak-clusters crowned by emerald cliff-figs, Shilin karren stone-forest lotus ponds, braided gravel wadis, bunded mirror rice paddies, and Hykkousoi/Izani sampan coves.",
+      "sky_preset": {
+        "turbidity": 3.25,
+        "mie": 0.0135,
+        "hour": 15.35,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.26,
+          0.54,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "fengcong-peaks",
+          "name": "Fengcong Peak-Cluster & Cliff Figs",
+          "summary": "Conical limestone peak-cluster depression (1.89 atm): sheer fluted white-and-charcoal dissolution walls, saddle mist, cliff-clinging strangler banyans and camphor-laurels, golden osmanthus ledges, and soaring dense-air dragonflies & pterosaurs.",
+          "source_page": "biomes/k-guilin/dist/k-guilin.html",
+          "world_path": "res://data/biome-testbed/k-guilin/fengcong-peaks/world.json",
+          "far_terrain_path": "res://data/biome-testbed/k-guilin/fengcong-peaks/far_terrain.json",
+          "ready": true,
+          "box": [
+            592,
+            624,
+            1152,
+            1184
+          ],
+          "hero_view": {
+            "name": "The fengcong",
+            "pos": [
+              848.5,
+              48.5,
+              918
+            ],
+            "target": [
+              900,
+              39.4,
+              880
+            ],
+            "agl": 11.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The fengcong",
+              "pos": [
+                848.5,
+                48.5,
+                918
+              ],
+              "target": [
+                900,
+                39.4,
+                880
+              ],
+              "agl": 11.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.76,
+          "understory_density": 0.94,
+          "landform": "karst",
+          "stats": {
+            "items": 33,
+            "instances": 133496,
+            "buckets": 9,
+            "triangles": 502449,
+            "materials": 63,
+            "textures": 46,
+            "records": 5379,
+            "errors": 0
+          }
+        },
+        {
+          "id": "lakeshore-fenglin",
+          "name": "Lakeshore Fenglin Towers & Sampan Cove",
+          "summary": "Isolated 180 m Li-River fenglin limestone towers rising straight out of jade-turquoise karst lake waters (1.90 atm): solution-notched waterlines, bamboo-raft & sampan landing jetty, giant lotus coves, water-buffalo shallows, and 6 m Meganeura dragonflies.",
+          "source_page": "biomes/k-guilin/dist/k-guilin.html",
+          "world_path": "res://data/biome-testbed/k-guilin/lakeshore-fenglin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/k-guilin/lakeshore-fenglin/far_terrain.json",
+          "ready": true,
+          "box": [
+            -624,
+            -872,
+            -64,
+            -312
+          ],
+          "hero_view": {
+            "name": "The lakeshore",
+            "pos": [
+              -260,
+              7.77,
+              -504.08
+            ],
+            "target": [
+              -439.1,
+              30,
+              -700.7
+            ],
+            "agl": 7,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The lakeshore",
+              "pos": [
+                -260,
+                7.77,
+                -504.08
+              ],
+              "target": [
+                -760,
+                30,
+                -1052.93
+              ],
+              "agl": 7,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.84,
+          "understory_density": 0.9,
+          "landform": "karst",
+          "stats": {
+            "items": 74,
+            "instances": 19419,
+            "buckets": 9,
+            "triangles": 69272,
+            "materials": 63,
+            "textures": 46,
+            "records": 295,
+            "errors": 0
+          }
+        },
+        {
+          "id": "stone-forest",
+          "name": "Shilin Stone Forest & Sacred Lotus Pond",
+          "summary": "Labyrinth of 12-28 m razor-fluted Shilin limestone karren pinnacles surrounding an emerald spring-fed sacred lotus pond: mossy root bridges, golden osmanthus & clumping bamboo, orchid mantises, giant eurypterids, and carved stone lantern steles.",
+          "source_page": "biomes/k-guilin/dist/k-guilin.html",
+          "world_path": "res://data/biome-testbed/k-guilin/stone-forest/world.json",
+          "far_terrain_path": "res://data/biome-testbed/k-guilin/stone-forest/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1004,
+            460,
+            -484,
+            980
+          ],
+          "hero_view": {
+            "name": "The pond in the stone forest",
+            "pos": [
+              -714.64,
+              31.85,
+              736.26
+            ],
+            "target": [
+              -775,
+              23.4,
+              705
+            ],
+            "agl": 4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "In the stone forest",
+              "pos": [
+                -866.46,
+                34.38,
+                802.55
+              ],
+              "target": [
+                -892.6,
+                39.68,
+                772.28
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "The pond in the stone forest",
+              "pos": [
+                -714.64,
+                31.85,
+                736.26
+              ],
+              "target": [
+                -775,
+                23.4,
+                705
+              ],
+              "agl": 4,
+              "wet": false
+            },
+            {
+              "name": "The lotus pond (close)",
+              "pos": [
+                -749.7,
+                25.6,
+                718.5
+              ],
+              "target": [
+                -775,
+                23.4,
+                705
+              ],
+              "agl": 2.2,
+              "wet": true
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.72,
+          "understory_density": 0.88,
+          "landform": "karst",
+          "stats": {
+            "items": 17,
+            "instances": 87826,
+            "buckets": 6,
+            "triangles": 857151,
+            "materials": 63,
+            "textures": 46,
+            "records": 1310,
+            "errors": 0
+          }
+        },
+        {
+          "id": "wadi-paddies",
+          "name": "Wadi Bars, Bunded Rice Paddies & Banyan Hamlet",
+          "summary": "Alluvial polje floor between fenglin karst towers (1.90 atm): stepped mirror-flooded bunded rice paddies, cobble wadi bars, a veteran strangler-banyan stilt hamlet, draught millipedes, water buffalo, and dense-air flyer flocks.",
+          "source_page": "biomes/k-guilin/dist/k-guilin.html",
+          "world_path": "res://data/biome-testbed/k-guilin/wadi-paddies/world.json",
+          "far_terrain_path": "res://data/biome-testbed/k-guilin/wadi-paddies/far_terrain.json",
+          "ready": true,
+          "box": [
+            112,
+            -240,
+            672,
+            320
+          ],
+          "hero_view": {
+            "name": "The paddies",
+            "pos": [
+              449.27,
+              12.7,
+              88.71
+            ],
+            "target": [
+              329.27,
+              23.7,
+              -21.29
+            ],
+            "agl": 8.45,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The paddies",
+              "pos": [
+                449.27,
+                12.7,
+                88.71
+              ],
+              "target": [
+                329.27,
+                23.7,
+                -21.29
+              ],
+              "agl": 8.45,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.88,
+          "understory_density": 0.86,
+          "landform": "karst",
+          "stats": {
+            "items": 84,
+            "instances": 61532,
+            "buckets": 9,
+            "triangles": 203875,
+            "materials": 63,
+            "textures": 46,
+            "records": 700,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "labyrinth",
       "name": "Labyrinth",
       "source": "biomes/labyrinth",
@@ -6403,6 +7417,736 @@
             "hazards": 1
           },
           "outcrop_density": 0.08
+        }
+      ]
+    },
+    {
+      "id": "northern-hyperjungle",
+      "name": "Northern Hyperjungle",
+      "source": "biomes/hyperjungle",
+      "default_station": "howl-bamboo-stream",
+      "region_note": "Haunted northern hyperjungle & Screamer frontier (1.88 atm, 0.75 g): wind-fluted resonant Howl-Bamboo river gorges, bleached Bone-Giant emergents hung with Widow's-Hair curtains, eye-spotted Watcher trunks & crimson Hand-Flower trees, and razor-edged Blind-Grass raider lanes.",
+      "sky_preset": {
+        "turbidity": 3.55,
+        "mie": 0.0155,
+        "hour": 15.45,
+        "fog_density": 0.00028,
+        "grass_tint": [
+          0.23,
+          0.48,
+          0.2
+        ]
+      },
+      "stations": [
+        {
+          "id": "blind-grass-lanes",
+          "name": "Blind-Grass Savanna, Bone Giants & Raider Lanes",
+          "summary": "Northern hyperjungle burn-ecotone (1.88 atm): 3.5 m silica-serrated Blind-Grass corridors parted by megafauna & Screamer paths, skeletal white Bone-Giant trees draped in Widow's-Hair moss, giant staghorn beetles, Arthropleura millipedes, and six-limbed hookstalkers.",
+          "source_page": "biomes/abyssal-savannah/dist/abyssal-savannah-north.html",
+          "world_path": "res://data/biome-testbed/northern-hyperjungle/blind-grass-lanes/world.json",
+          "far_terrain_path": "res://data/biome-testbed/northern-hyperjungle/blind-grass-lanes/far_terrain.json",
+          "ready": true,
+          "box": [
+            204,
+            -1124,
+            804,
+            -524
+          ],
+          "hero_view": {
+            "name": "The blind grass",
+            "pos": [
+              400,
+              19.86,
+              -900
+            ],
+            "target": [
+              628,
+              5,
+              -729
+            ],
+            "agl": 2.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The blind grass",
+              "pos": [
+                400,
+                19.86,
+                -900
+              ],
+              "target": [
+                628,
+                5,
+                -729
+              ],
+              "agl": 2.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.94,
+          "understory_density": 0.82,
+          "landform": "hoodoo",
+          "stats": {
+            "items": 12,
+            "instances": 14037,
+            "buckets": 10,
+            "triangles": 11354,
+            "materials": 35,
+            "textures": 28,
+            "records": 21,
+            "errors": 0
+          }
+        },
+        {
+          "id": "howl-bamboo-stream",
+          "name": "Howl-Bamboo Stream Valley & Ghost Pipes",
+          "summary": "Dense 1.88 atm northern river valley lined with 35 m emerald Howl-Bamboo culms pierced by borer-beetle wind apertures, buttressed ghostwood & ironbark giants, translucent waxy Ghost-Pipe clusters on nurse logs, giant whip-scorpions, and wingclaw gliders.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-north.html",
+          "world_path": "res://data/biome-testbed/northern-hyperjungle/howl-bamboo-stream/world.json",
+          "far_terrain_path": "res://data/biome-testbed/northern-hyperjungle/howl-bamboo-stream/far_terrain.json",
+          "ready": true,
+          "box": [
+            -476,
+            -420,
+            124,
+            180
+          ],
+          "hero_view": {
+            "name": "Howl bamboo (a grove; the culms bored through)",
+            "pos": [
+              -232.6,
+              -8.46,
+              -27.08
+            ],
+            "target": [
+              -197.6,
+              19.19,
+              -2.08
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Howl bamboo (a grove; the culms bored through)",
+              "pos": [
+                -232.6,
+                -8.46,
+                -27.08
+              ],
+              "target": [
+                -197.6,
+                19.19,
+                -2.08
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "A hand-flower tree",
+              "pos": [
+                -329.99,
+                -2.18,
+                136.45
+              ],
+              "target": [
+                -299.99,
+                17.41,
+                158.45
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "Ghost pipes under the bamboo",
+              "pos": [
+                14.55,
+                -9.36,
+                30.47
+              ],
+              "target": [
+                19.55,
+                -10.18,
+                34.47
+              ],
+              "agl": 1.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.8,
+          "understory_density": 0.98,
+          "landform": "karst",
+          "stats": {
+            "items": 158,
+            "instances": 23362,
+            "buckets": 14,
+            "triangles": 21239,
+            "materials": 57,
+            "textures": 37,
+            "records": 130,
+            "errors": 0
+          }
+        },
+        {
+          "id": "screamer-wood-edge",
+          "name": "Screamer Wood Edge, Watchers & Hand-Flower Trees",
+          "summary": "Old-growth Screamer borderland under 360 m Bone-Giants and Ghostwoods: pale ocellus-scarred Watcher boles, five-fingered scarlet Hand-Flower trees, glistening 8 m canopy spider-web spans, giant colony spiders, nightwing bats, and bone warning totems.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-north.html",
+          "world_path": "res://data/biome-testbed/northern-hyperjungle/screamer-wood-edge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/northern-hyperjungle/screamer-wood-edge/far_terrain.json",
+          "ready": true,
+          "box": [
+            220,
+            84,
+            820,
+            684
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              622.2,
+              14,
+              453
+            ],
+            "target": [
+              584,
+              7.3,
+              424
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                622.2,
+                14,
+                453
+              ],
+              "target": [
+                584,
+                7.3,
+                424
+              ],
+              "agl": 8.5,
+              "wet": false
+            },
+            {
+              "name": "A bloodwood",
+              "pos": [
+                395.52,
+                3.11,
+                183.05
+              ],
+              "target": [
+                425.52,
+                12.72,
+                203.05
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.74,
+          "understory_density": 1.0,
+          "landform": "karst",
+          "stats": {
+            "items": 80,
+            "instances": 8559,
+            "buckets": 9,
+            "triangles": 7036,
+            "materials": 57,
+            "textures": 37,
+            "records": 197,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "nwbay",
+      "name": "NW Bay",
+      "source": "biomes/nwbay",
+      "default_station": "travertine-falls",
+      "region_note": "Drowned tropical carbonate-karst embayment of the NW Ring Sea (1.88-1.93 atm, 0.75 g): Semuc-style turquoise travertine rimstone cascades under hyperjungle emergents, Phang-Nga notched sea stacks & Hykkousoi pearl jetty, razor-fluted Tsingy massif around a 220 m Tiankeng collapse sinkhole, and glowing karst spring sumps.",
+      "sky_preset": {
+        "turbidity": 3.35,
+        "mie": 0.014,
+        "hour": 15.3,
+        "fog_density": 0.00025,
+        "grass_tint": [
+          0.24,
+          0.52,
+          0.22
+        ]
+      },
+      "stations": [
+        {
+          "id": "caverns",
+          "name": "Cavern Sumps & Karst Spring Resurgence",
+          "summary": "Subterranean limestone resurgence opening onto NW Bay (1.93 atm): sapphire travertine sump pools, stalactite curtain arches, cyan-teal bioluminescent cave fungi, giant cave-olm salamanders, whip-scorpions, and eurypterids.",
+          "source_page": "biomes/nwbay/dist/nwbay-caverns.html",
+          "world_path": "res://data/biome-testbed/nwbay/caverns/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwbay/caverns/far_terrain.json",
+          "ready": true,
+          "box": [
+            444,
+            1004,
+            964,
+            1524
+          ],
+          "hero_view": {
+            "name": "The shore spring (the resurgence)",
+            "pos": [
+              706.52,
+              10.12,
+              1271.87
+            ],
+            "target": [
+              704.43,
+              1.12,
+              1257.87
+            ],
+            "agl": 9.15,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Shelf pools",
+              "pos": [
+                651.05,
+                10.63,
+                1431.01
+              ],
+              "target": [
+                609.05,
+                6.78,
+                1401.01
+              ],
+              "agl": 9,
+              "wet": false
+            },
+            {
+              "name": "The jetty",
+              "pos": [
+                701.68,
+                9,
+                1111.8
+              ],
+              "target": [
+                798.9,
+                3,
+                1152.46
+              ],
+              "agl": 7.66,
+              "wet": false
+            },
+            {
+              "name": "The tower",
+              "pos": [
+                733.48,
+                95.1,
+                1077.75
+              ],
+              "target": [
+                453.48,
+                85.1,
+                877.75
+              ],
+              "agl": 93.68,
+              "wet": false
+            },
+            {
+              "name": "The volcano",
+              "pos": [
+                651.47,
+                61.3,
+                1075.74
+              ],
+              "target": [
+                5600,
+                1000,
+                5600
+              ],
+              "agl": 60,
+              "wet": false
+            },
+            {
+              "name": "The shore spring (the resurgence)",
+              "pos": [
+                706.52,
+                10.12,
+                1271.87
+              ],
+              "target": [
+                704.43,
+                1.12,
+                1257.87
+              ],
+              "agl": 9.15,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.56,
+          "understory_density": 0.88,
+          "landform": "karst",
+          "stats": {
+            "items": 87,
+            "instances": 33088,
+            "buckets": 44,
+            "triangles": 49401,
+            "materials": 279,
+            "textures": 40,
+            "records": 279,
+            "errors": 0,
+            "hazards": 71
+          }
+        },
+        {
+          "id": "stacks-jetty",
+          "name": "Drowned Karst Sea Stacks & Ruined Stone Jetty",
+          "summary": "1.93 atm emerald-turquoise bay dotted with libration-notched Phang-Nga limestone sea stacks crowned by figs & pandanus: cyclopean ruined stone pearl-divers' jetty, moored Hykkousoi pearl boat & Beast-Rider waa, giant coconut crabs, and soaring Quetzalcoatlus.",
+          "source_page": "biomes/nwbay/dist/nwbay.html",
+          "world_path": "res://data/biome-testbed/nwbay/stacks-jetty/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwbay/stacks-jetty/far_terrain.json",
+          "ready": true,
+          "box": [
+            444,
+            828,
+            1044,
+            1428
+          ],
+          "hero_view": {
+            "name": "The jetty",
+            "pos": [
+              701.68,
+              9,
+              1111.8
+            ],
+            "target": [
+              798.9,
+              3,
+              1152.46
+            ],
+            "agl": 7.66,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bay from the shore",
+              "pos": [
+                616.12,
+                15.48,
+                969.67
+              ],
+              "target": [
+                962.6,
+                126.18,
+                1132.3
+              ],
+              "agl": 14,
+              "wet": false
+            },
+            {
+              "name": "The mangrove lagoon",
+              "pos": [
+                842.39,
+                4.63,
+                997.95
+              ],
+              "target": [
+                778.75,
+                2.42,
+                863.6
+              ],
+              "agl": 4.63,
+              "wet": true
+            },
+            {
+              "name": "The jetty",
+              "pos": [
+                701.68,
+                9,
+                1111.8
+              ],
+              "target": [
+                798.9,
+                3,
+                1152.46
+              ],
+              "agl": 7.66,
+              "wet": false
+            },
+            {
+              "name": "The tower",
+              "pos": [
+                733.48,
+                95.1,
+                1077.75
+              ],
+              "target": [
+                453.48,
+                85.1,
+                877.75
+              ],
+              "agl": 93.68,
+              "wet": false
+            },
+            {
+              "name": "The volcano",
+              "pos": [
+                651.47,
+                61.3,
+                1075.74
+              ],
+              "target": [
+                5600,
+                1000,
+                5600
+              ],
+              "agl": 60,
+              "wet": false
+            },
+            {
+              "name": "Krator rising",
+              "pos": [
+                863.6,
+                28.89,
+                863.6
+              ],
+              "target": [
+                3126.35,
+                650,
+                -550.61
+              ],
+              "agl": 28.89,
+              "wet": true
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "palm",
+          "grass_density": 0.68,
+          "understory_density": 0.86,
+          "landform": "karst",
+          "stats": {
+            "items": 87,
+            "instances": 52822,
+            "buckets": 8,
+            "triangles": 44604,
+            "materials": 78,
+            "textures": 40,
+            "records": 240,
+            "errors": 0
+          }
+        },
+        {
+          "id": "travertine-falls",
+          "name": "Semuc Travertine Terraces & Turquoise Cascades",
+          "summary": "Stepped cream-and-amber Semuc Champey travertine rimstone dams holding glowing milky-turquoise pools beneath 380 m Prism-Gum and Ghostwood emergents: white-ribbon cascades, fan-bananas, scarlet bromeliads, giant Meganeura dragonflies, and wading eurypterids.",
+          "source_page": "biomes/nwbay/dist/nwbay.html",
+          "world_path": "res://data/biome-testbed/nwbay/travertine-falls/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwbay/travertine-falls/far_terrain.json",
+          "ready": true,
+          "box": [
+            48,
+            208,
+            608,
+            768
+          ],
+          "hero_view": {
+            "name": "A terrace pool",
+            "pos": [
+              372.27,
+              22.22,
+              520.55
+            ],
+            "target": [
+              269.25,
+              16.34,
+              439.72
+            ],
+            "agl": 12,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The travertine terraces",
+              "pos": [
+                325.61,
+                45.52,
+                425.79
+              ],
+              "target": [
+                79.74,
+                34.05,
+                204.97
+              ],
+              "agl": 30,
+              "wet": false
+            },
+            {
+              "name": "A terrace pool",
+              "pos": [
+                372.27,
+                22.22,
+                520.55
+              ],
+              "target": [
+                269.25,
+                16.34,
+                439.72
+              ],
+              "agl": 12,
+              "wet": false
+            },
+            {
+              "name": "Into the rainforest",
+              "pos": [
+                368.63,
+                31.49,
+                227.21
+              ],
+              "target": [
+                227.21,
+                70.93,
+                15.08
+              ],
+              "agl": 10,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.78,
+          "understory_density": 0.96,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 83,
+            "instances": 37067,
+            "buckets": 6,
+            "triangles": 10472,
+            "materials": 78,
+            "textures": 40,
+            "records": 258,
+            "errors": 0
+          }
+        },
+        {
+          "id": "tsingy-tiankeng",
+          "name": "Tsingy Blade Massif & Great Tiankeng Sinkhole",
+          "summary": "Madagascarene Tsingy labyrinth of razor-sharp grey-white limestone dissolution blades surrounding a 220 m collapsed Tiankeng doline harbouring a virgin primeval hyperjungle refugium, bottle-trunk Pachypodium spinewands, draco gliders, and canopy sky-rays.",
+          "source_page": "biomes/nwbay/dist/nwbay.html",
+          "world_path": "res://data/biome-testbed/nwbay/tsingy-tiankeng/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwbay/tsingy-tiankeng/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1140,
+            -364,
+            -540,
+            236
+          ],
+          "hero_view": {
+            "name": "In the tiankeng",
+            "pos": [
+              -877.59,
+              95.37,
+              -35.63
+            ],
+            "target": [
+              -787.59,
+              126.17,
+              -95.63
+            ],
+            "agl": 8.99,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The tiankeng",
+              "pos": [
+                -697.59,
+                260.17,
+                64.37
+              ],
+              "target": [
+                -847.59,
+                96.17,
+                -55.63
+              ],
+              "agl": 108.02,
+              "wet": false
+            },
+            {
+              "name": "In the tiankeng",
+              "pos": [
+                -877.59,
+                95.37,
+                -35.63
+              ],
+              "target": [
+                -787.59,
+                126.17,
+                -95.63
+              ],
+              "agl": 8.99,
+              "wet": false
+            },
+            {
+              "name": "Traveller's fans",
+              "pos": [
+                -838.59,
+                95.44,
+                -30.07
+              ],
+              "target": [
+                -837.46,
+                94.31,
+                -52.97
+              ],
+              "agl": 9.39,
+              "wet": false
+            },
+            {
+              "name": "Umbrella thorns",
+              "pos": [
+                -692.03,
+                158.84,
+                -55.63
+              ],
+              "target": [
+                -882.95,
+                180.17,
+                -147.56
+              ],
+              "agl": 5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.66,
+          "understory_density": 0.94,
+          "landform": "karst",
+          "stats": {
+            "items": 59,
+            "instances": 32386,
+            "buckets": 12,
+            "triangles": 247197,
+            "materials": 78,
+            "textures": 40,
+            "records": 285,
+            "errors": 0
+          }
         }
       ]
     },
@@ -7923,6 +9667,609 @@
             "records": 5,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "ringisles",
+      "name": "Ring Sea Isles",
+      "source": "biomes/ringisles",
+      "default_station": "atoll-pass-motu",
+      "region_note": "Oceanic volcanic shields, makatea coral atolls, and geothermal spice islands scattered across the 1.93 atm Ring Sea: turquoise coral-head lagoons & Islander drua fish-camps, steaming leeward geyser salt-works, 400 m basalt amphitheatre headwall waterfalls, and lush breadfruit-clove-pandanus spice bays.",
+      "sky_preset": {
+        "turbidity": 3.05,
+        "mie": 0.013,
+        "hour": 15.25,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.25,
+          0.56,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "atoll-pass-motu",
+          "name": "Atoll Reef Pass, Coral Motu & Patch Reefs",
+          "summary": "1.93 atm Ring Sea coral atoll pass: blinding white coral-sand motu, coconut & stilt-rooted pandanus groves, turquoise lagoon patch reefs, Islander double-hulled drua & Kautoa royal shell-mint drill rig, giant 1 m coconut crabs, sea lions, and stack petrels.",
+          "source_page": "biomes/ringisles/dist/ringisles-lagoon.html",
+          "world_path": "res://data/biome-testbed/ringisles/atoll-pass-motu/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ringisles/atoll-pass-motu/far_terrain.json",
+          "ready": true,
+          "box": [
+            1876,
+            -2060,
+            2476,
+            -1460
+          ],
+          "hero_view": {
+            "name": "The north-east motu (the fish camp)",
+            "pos": [
+              2097.75,
+              22,
+              -1685.69
+            ],
+            "target": [
+              2273.36,
+              4.2,
+              -1849.29
+            ],
+            "agl": 22,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The north-east motu (the fish camp)",
+              "pos": [
+                2097.75,
+                22,
+                -1685.69
+              ],
+              "target": [
+                2273.36,
+                4.2,
+                -1849.29
+              ],
+              "agl": 22,
+              "wet": true
+            },
+            {
+              "name": "The beachrock tide pools",
+              "pos": [
+                2406.94,
+                2.35,
+                -1931.76
+              ],
+              "target": [
+                2399.94,
+                0.18,
+                -1936.76
+              ],
+              "agl": 1.71,
+              "wet": false
+            },
+            {
+              "name": "The far rim from the camp",
+              "pos": [
+                2273.36,
+                6,
+                -1849.29
+              ],
+              "target": [
+                -2341.4,
+                0,
+                1908.59
+              ],
+              "agl": 3.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "palm",
+          "grass_density": 0.64,
+          "understory_density": 0.84,
+          "landform": "karst",
+          "stats": {
+            "items": 57,
+            "instances": 82879,
+            "buckets": 8,
+            "triangles": 295592,
+            "materials": 59,
+            "textures": 52,
+            "records": 1022,
+            "errors": 0
+          }
+        },
+        {
+          "id": "geyser-salt-isle",
+          "name": "Geyser Vent, Leeward Salt Pan & Brine Works",
+          "summary": "Rain-shadow leeward volcanic coast (1.92 atm): steaming silica geyserite cones, pink-and-white solar evaporation salt pans, Islander brine-boiling racks, geothermal maleo birds incubating eggs in hot volcanic sand, land crabs, and isle tortoises.",
+          "source_page": "biomes/ringisles/dist/ringisles.html",
+          "world_path": "res://data/biome-testbed/ringisles/geyser-salt-isle/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ringisles/geyser-salt-isle/far_terrain.json",
+          "ready": true,
+          "box": [
+            -328,
+            -576,
+            232,
+            -16
+          ],
+          "hero_view": {
+            "name": "The geyser field",
+            "pos": [
+              18,
+              53.18,
+              -231.34
+            ],
+            "target": [
+              -123.42,
+              20.98,
+              -372.77
+            ],
+            "agl": 18,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The geyser field",
+              "pos": [
+                18,
+                53.18,
+                -231.34
+              ],
+              "target": [
+                -123.42,
+                20.98,
+                -372.77
+              ],
+              "agl": 18,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "palm",
+          "grass_density": 0.34,
+          "understory_density": 0.52,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 72,
+            "instances": 98712,
+            "buckets": 18,
+            "triangles": 241927,
+            "materials": 126,
+            "textures": 107,
+            "records": 750,
+            "errors": 0,
+            "hazards": 25
+          }
+        },
+        {
+          "id": "high-valley-falls",
+          "name": "High Shield Amphitheatre & 400 m Headwall Falls",
+          "summary": "Kauai-like fluted basalt shield amphitheatre (1.78 atm): twin 400 m silver waterfalls plunging into a fern-and-taro plunge basin beneath buttressed rainforest giants, traveler's fan-bananas, scarlet bromeliads, Meganeura dragonflies, and manta sky-rays.",
+          "source_page": "biomes/ringisles/dist/ringisles-high.html",
+          "world_path": "res://data/biome-testbed/ringisles/high-valley-falls/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ringisles/high-valley-falls/far_terrain.json",
+          "ready": true,
+          "box": [
+            616,
+            -272,
+            1256,
+            368
+          ],
+          "hero_view": {
+            "name": "The falls off the headwall",
+            "pos": [
+              1074.8,
+              238.02,
+              50
+            ],
+            "target": [
+              770.8,
+              757.74,
+              50
+            ],
+            "agl": 12,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The falls off the headwall",
+              "pos": [
+                1074.8,
+                238.02,
+                50
+              ],
+              "target": [
+                200,
+                757.74,
+                50
+              ],
+              "agl": 12,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.84,
+          "understory_density": 0.96,
+          "landform": "basalt",
+          "stats": {
+            "items": 23,
+            "instances": 109253,
+            "buckets": 4,
+            "triangles": 622394,
+            "materials": 119,
+            "textures": 99,
+            "records": 2658,
+            "errors": 0
+          }
+        },
+        {
+          "id": "windward-spice-bay",
+          "name": "Windward Mangal Lagoon, Tide Pools & Spice Gardens",
+          "summary": "Trade-wind drenched spice cove (1.93 atm): stilt-rooted Rhizophora mangrove lagoon, solution-notched makatea coral mushroom stacks, terraced breadfruit, clove & wild ranj spice gardens, Islander stilt-houses & oruwa outriggers, taro pigs, and giant coconut crabs.",
+          "source_page": "biomes/ringisles/dist/ringisles.html",
+          "world_path": "res://data/biome-testbed/ringisles/windward-spice-bay/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ringisles/windward-spice-bay/far_terrain.json",
+          "ready": true,
+          "box": [
+            360,
+            424,
+            920,
+            984
+          ],
+          "hero_view": {
+            "name": "The mangrove lagoon",
+            "pos": [
+              647.56,
+              2.6,
+              688.84
+            ],
+            "target": [
+              632.35,
+              6.02,
+              727.96
+            ],
+            "agl": 2.6,
+            "wet": true
+          },
+          "views": [
+            {
+              "name": "The mangrove lagoon",
+              "pos": [
+                647.56,
+                1.7,
+                688.84
+              ],
+              "target": [
+                632.35,
+                6.02,
+                727.96
+              ],
+              "agl": 1.7,
+              "wet": true
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.78,
+          "understory_density": 0.94,
+          "landform": "karst",
+          "stats": {
+            "items": 51,
+            "instances": 46694,
+            "buckets": 8,
+            "triangles": 425505,
+            "materials": 126,
+            "textures": 107,
+            "records": 1275,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "savage-hyperjungle",
+      "name": "Savage Hyperjungle",
+      "source": "biomes/hyperjungle",
+      "default_station": "cathedral-canopy",
+      "region_note": "Mav's-Refuge-standard climax equatorial-basin hyperjungle along the 1.90-1.93 atm Ring Sea coast (pO2 ~ 0.40 atm, 0.75 g): 380-480 m Ironbark, Ghostwood, rainbow Prism-Gum, Gate-Baobab, and Cathedral Comb-Fig emergents over flooded varzea blackwater, elephant-trampled megafauna bais, and Beast-Rider coquina-bluff lagoon roosts.",
+      "sky_preset": {
+        "turbidity": 3.5,
+        "mie": 0.015,
+        "hour": 15.5,
+        "fog_density": 0.00028,
+        "grass_tint": [
+          0.22,
+          0.5,
+          0.19
+        ]
+      },
+      "stations": [
+        {
+          "id": "cathedral-canopy",
+          "name": "Cathedral Figs, 480 m Comb Trees & Girder Ruin",
+          "summary": "Deep 1.91 atm climax hyperjungle floor under 480 m buttressed Ironbarks, rainbow Prism-Gums, violet-raceme Ghostwoods, and golden-comb Cathedral Figs engulfing a moss-shrouded Ancient girder truss: sky-pitchers, carrion arums, glowing nurse-log fungi, giant emperor hornets, Arthropleura millipedes, and Beast-Rider baobab capstan rig.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-savage.html",
+          "world_path": "res://data/biome-testbed/savage-hyperjungle/cathedral-canopy/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savage-hyperjungle/cathedral-canopy/far_terrain.json",
+          "ready": true,
+          "box": [
+            -516,
+            -76,
+            84,
+            524
+          ],
+          "hero_view": {
+            "name": "station_hero",
+            "pos": [
+              -177.8,
+              -2.4,
+              293
+            ],
+            "target": [
+              -216,
+              -9.7,
+              264
+            ],
+            "agl": 8.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "station_hero",
+              "pos": [
+                -177.8,
+                -2.4,
+                293
+              ],
+              "target": [
+                -216,
+                -9.7,
+                264
+              ],
+              "agl": 8.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.76,
+          "understory_density": 1.0,
+          "landform": "karst",
+          "stats": {
+            "items": 156,
+            "instances": 31571,
+            "buckets": 13,
+            "triangles": 26097,
+            "materials": 54,
+            "textures": 33,
+            "records": 132,
+            "errors": 0
+          }
+        },
+        {
+          "id": "flooded-varzea",
+          "name": "Flooded Varzea Forest & Blackwater Oxbow",
+          "summary": "Tannin-rich mirror blackwater oxbow & flooded varzea gallery (1.92 atm): stilt-rooted kapoks, descending banyan prop-root colonnades, candelabra cecropias, giant floating lily pads, rain-rippled shallows, 2.4 m eurypterids, forest tapirs, Meganeura dragonflies, and Beast-Rider river canoes.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-lake.html",
+          "world_path": "res://data/biome-testbed/savage-hyperjungle/flooded-varzea/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savage-hyperjungle/flooded-varzea/far_terrain.json",
+          "ready": true,
+          "box": [
+            -800,
+            -376,
+            -240,
+            184
+          ],
+          "hero_view": {
+            "name": "The v\u00e1rzea",
+            "pos": [
+              -640,
+              7,
+              -120
+            ],
+            "target": [
+              -330,
+              14,
+              -60
+            ],
+            "agl": 4.15,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The v\u00e1rzea",
+              "pos": [
+                -640,
+                7,
+                -120
+              ],
+              "target": [
+                -330,
+                14,
+                -60
+              ],
+              "agl": 4.15,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.82,
+          "understory_density": 0.96,
+          "landform": "karst",
+          "stats": {
+            "items": 93,
+            "instances": 21839,
+            "buckets": 15,
+            "triangles": 93557,
+            "materials": 49,
+            "textures": 33,
+            "records": 64,
+            "errors": 0
+          }
+        },
+        {
+          "id": "great-bai",
+          "name": "Great Megafauna Bai, Mud Wallows & Salt Licks",
+          "summary": "Sun-shafted mineral-spring clearing (bai) kept open inside the 450 m hyperjungle wall by congregating megafauna (1.91 atm): red-laterite salt licks, rain-dimpled mud wallows, Gate-Baobabs with gourd pods, jungle mammoths, threehorn tricorns, armoured glyptodonts, staghorn beetles, and canopy pterosaurs.",
+          "source_page": "biomes/hyperjungle/dist/hyperjungle-savage.html",
+          "world_path": "res://data/biome-testbed/savage-hyperjungle/great-bai/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savage-hyperjungle/great-bai/far_terrain.json",
+          "ready": true,
+          "box": [
+            52,
+            -652,
+            652,
+            -52
+          ],
+          "hero_view": {
+            "name": "The bai",
+            "pos": [
+              254,
+              -14.79,
+              -268
+            ],
+            "target": [
+              476.5,
+              19.34,
+              -446
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bai",
+              "pos": [
+                254,
+                -14.79,
+                -268
+              ],
+              "target": [
+                634,
+                19.34,
+                -572
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "A herd in the bai",
+              "pos": [
+                192.55,
+                -17.26,
+                -505.35
+              ],
+              "target": [
+                252.55,
+                -17.73,
+                -460.35
+              ],
+              "agl": 6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.88,
+          "understory_density": 0.9,
+          "landform": "karst",
+          "stats": {
+            "items": 63,
+            "instances": 59979,
+            "buckets": 6,
+            "triangles": 10186,
+            "materials": 54,
+            "textures": 33,
+            "records": 78,
+            "errors": 0
+          }
+        },
+        {
+          "id": "talon-bluff",
+          "name": "Talon Coquina-Bluff & Beast-Rider Lagoon Roost",
+          "summary": "Coastal Savage Hyperjungle headland (1.93 atm) where 400 m Prism-Gum and Ironbark canopy breaks directly onto a 16 m cream coquina-limestone sea-cliff & libration-notched Talon sea stacks above a turquoise coral-reef lagoon: spring cascade notch, Beast-Rider Quetzalcoatlus sky-roost platforms, beached waa outriggers, and Tl'aai glyph totems.",
+          "source_page": "biomes/hyperjungle",
+          "world_path": "res://data/biome-testbed/savage-hyperjungle/talon-bluff/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savage-hyperjungle/talon-bluff/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Talon Coquina Promontory, Hyperjungle Cliff & Turquoise Lagoon",
+            "pos": [
+              46.0,
+              26.4,
+              40.0
+            ],
+            "target": [
+              -34.0,
+              4.0,
+              16.0
+            ],
+            "agl": 7.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Talon Coquina Promontory, Hyperjungle Cliff & Turquoise Lagoon",
+              "pos": [
+                46.0,
+                26.4,
+                40.0
+              ],
+              "target": [
+                -34.0,
+                4.0,
+                16.0
+              ],
+              "agl": 7.5,
+              "wet": false
+            },
+            {
+              "name": "Coral-Sand Canoe Landing, Coquina Sea-Cliff & Talon Sea Stacks",
+              "pos": [
+                -62.0,
+                7.5,
+                32.0
+              ],
+              "target": [
+                56.0,
+                9.7,
+                58.0
+              ],
+              "agl": 7.5,
+              "wet": false
+            },
+            {
+              "name": "West Headland Beast-Rider Sky-Roost & Reef Pass",
+              "pos": [
+                -136.0,
+                14.2,
+                34.0
+              ],
+              "target": [
+                -26.0,
+                4.0,
+                22.0
+              ],
+              "agl": 7.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.8,
+          "understory_density": 0.96,
+          "landform": "karst",
+          "stats": {}
         }
       ]
     },
@@ -9615,6 +11962,1033 @@
           "understory_density": 0.72,
           "landform": "breccia",
           "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "swbay",
+      "name": "SW Bay",
+      "source": "biomes/swbay",
+      "default_station": "fungoid-shore",
+      "region_note": "Humid carbonate-and-skarn embayment of the SW Ring Sea (1.87-1.93 atm, 0.75 g) ruled by Voth chitin-wrights: giant tiered bioluminescent Cap-Trees & Weeping-Wisps along the fungoid shore, Meghalaya-style living-root bridges across travertine cataracts, 12 m red-clay termite cathedrals on parasol savanna, and uplifted epidote-garnet skarn-marble quarries.",
+      "sky_preset": {
+        "turbidity": 3.4,
+        "mie": 0.0145,
+        "hour": 15.4,
+        "fog_density": 0.00026,
+        "grass_tint": [
+          0.25,
+          0.5,
+          0.22
+        ]
+      },
+      "stations": [
+        {
+          "id": "cataract-springs",
+          "name": "Cataract River, Karst Springs & Living Root Bridge",
+          "summary": "Whitewater limestone cataract & sapphire karst resurgence gorge (1.90 atm) spanned by a woven Strangler-Banyan living root bridge beneath 350 m hyperjungle emergents, tiered shelf-fungi, Voth silt-strider elephant-bugs, giant dragonflies, and eurypterids.",
+          "source_page": "biomes/swbay/dist/swbay.html",
+          "world_path": "res://data/biome-testbed/swbay/cataract-springs/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swbay/cataract-springs/far_terrain.json",
+          "ready": true,
+          "box": [
+            488,
+            -920,
+            1048,
+            -360
+          ],
+          "hero_view": {
+            "name": "A cataract, close",
+            "pos": [
+              765,
+              190.2,
+              -627
+            ],
+            "target": [
+              774,
+              187.2,
+              -656
+            ],
+            "agl": 12.09,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A cataract, close",
+              "pos": [
+                765,
+                190.2,
+                -627
+              ],
+              "target": [
+                774,
+                187.2,
+                -656
+              ],
+              "agl": 12.09,
+              "wet": false
+            },
+            {
+              "name": "Monkey-puzzle parasols",
+              "pos": [
+                776.88,
+                181.53,
+                -522.33
+              ],
+              "target": [
+                897.09,
+                220.48,
+                -543.54
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.8,
+          "understory_density": 0.96,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 143,
+            "instances": 23730,
+            "buckets": 17,
+            "triangles": 39502,
+            "materials": 117,
+            "textures": 58,
+            "records": 129,
+            "errors": 0,
+            "hazards": 3
+          }
+        },
+        {
+          "id": "fungoid-shore",
+          "name": "Fungoid Bay Hyperjungle, Cap-Trees & Ruined Jetty",
+          "summary": "1.93 atm SW Bay shoreline where hyperjungle banyans intermix with 28 m tiered turquoise-gilled Cap-Trees, glowing Weeping-Wisp tendrils, and coral-shelf brackets: Voth chitin ship moored off the ruined limestone jetty, giant beetles, elephant-bugs, and spore-drifters.",
+          "source_page": "biomes/swbay/dist/swbay.html",
+          "world_path": "res://data/biome-testbed/swbay/fungoid-shore/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swbay/fungoid-shore/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1100,
+            36,
+            -500,
+            636
+          ],
+          "hero_view": {
+            "name": "Cap-trees",
+            "pos": [
+              -807.04,
+              14.34,
+              453.48
+            ],
+            "target": [
+              -785.82,
+              46.97,
+              191.85
+            ],
+            "agl": 10,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The bay from the shore",
+              "pos": [
+                -1012.1,
+                13.6,
+                559.55
+              ],
+              "target": [
+                -1358.58,
+                -6.96,
+                1358.58
+              ],
+              "agl": 12,
+              "wet": false
+            },
+            {
+              "name": "Cap-trees",
+              "pos": [
+                -807.04,
+                14.34,
+                453.48
+              ],
+              "target": [
+                -785.82,
+                46.97,
+                191.85
+              ],
+              "agl": 10,
+              "wet": false
+            },
+            {
+              "name": "Ironbarks",
+              "pos": [
+                -708.04,
+                9.67,
+                623.19
+              ],
+              "target": [
+                -510.05,
+                50.27,
+                481.77
+              ],
+              "agl": 8,
+              "wet": false
+            },
+            {
+              "name": "Under the tower",
+              "pos": [
+                -976.74,
+                67.27,
+                184.78
+              ],
+              "target": [
+                -969.67,
+                132.07,
+                262.56
+              ],
+              "agl": 50,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.74,
+          "understory_density": 0.98,
+          "landform": "karst",
+          "stats": {
+            "items": 175,
+            "instances": 50959,
+            "buckets": 29,
+            "triangles": 99762,
+            "materials": 117,
+            "textures": 58,
+            "records": 154,
+            "errors": 0
+          }
+        },
+        {
+          "id": "parasol-savanna",
+          "name": "Parasol Savanna & Giant Termite Cathedrals",
+          "summary": "Seasonally dry 1.88 atm clay bench inland of SW Bay: 8-15 m fluted red-laterite Giant Termite Cathedral mounds, flat-topped parasol trees &fungoid spires, Voth giant-beetle & elephant-bug caravans, mound-termites, cliff-racers, and marsh deer.",
+          "source_page": "biomes/swbay/dist/swbay.html",
+          "world_path": "res://data/biome-testbed/swbay/parasol-savanna/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swbay/parasol-savanna/far_terrain.json",
+          "ready": true,
+          "box": [
+            144,
+            -888,
+            704,
+            -328
+          ],
+          "hero_view": {
+            "name": "Giant termite cathedrals",
+            "pos": [
+              417.74,
+              162.57,
+              -604.15
+            ],
+            "target": [
+              431.24,
+              165.35,
+              -613.65
+            ],
+            "agl": 2.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Giant termite cathedrals",
+              "pos": [
+                417.74,
+                162.57,
+                -604.15
+              ],
+              "target": [
+                431.24,
+                165.35,
+                -613.65
+              ],
+              "agl": 2.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "acacia",
+          "grass_density": 0.88,
+          "understory_density": 0.78,
+          "landform": "hoodoo",
+          "stats": {
+            "items": 163,
+            "instances": 21578,
+            "buckets": 20,
+            "triangles": 40689,
+            "materials": 117,
+            "textures": 58,
+            "records": 137,
+            "errors": 0,
+            "hazards": 4
+          }
+        },
+        {
+          "id": "skarn-quarry",
+          "name": "Uplifted Skarn-Marble Cliffs & Voth Stone Quarry",
+          "summary": "Contact-metamorphosed white-and-rose marble bluff veined with pistachio epidote, red andradite garnet & specular magnetite (1.87 atm): stepped Voth stone-quarry benches, dressed marble ashlar blocks, chitin crane & beetle haul-teams, pit lizards, and giant whip-scorpions.",
+          "source_page": "biomes/swbay/dist/swbay-skarn.html",
+          "world_path": "res://data/biome-testbed/swbay/skarn-quarry/world.json",
+          "far_terrain_path": "res://data/biome-testbed/swbay/skarn-quarry/far_terrain.json",
+          "ready": true,
+          "box": [
+            -688,
+            -928,
+            -128,
+            -368
+          ],
+          "hero_view": {
+            "name": "Cut blocks on the raised bench",
+            "pos": [
+              -376.77,
+              295.51,
+              -631.26
+            ],
+            "target": [
+              -445.14,
+              303.4,
+              -665.19
+            ],
+            "agl": 38.66,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Cut blocks on the raised bench",
+              "pos": [
+                -376.77,
+                295.51,
+                -631.26
+              ],
+              "target": [
+                -445.14,
+                303.4,
+                -665.19
+              ],
+              "agl": 38.65,
+              "wet": false
+            },
+            {
+              "name": "The crown and its baobabs",
+              "pos": [
+                -623.23,
+                354.76,
+                -506.74
+              ],
+              "target": [
+                -561.73,
+                361.05,
+                -710.25
+              ],
+              "agl": 4,
+              "wet": false
+            },
+            {
+              "name": "Monkey puzzles on the treads",
+              "pos": [
+                -254.33,
+                295.39,
+                -784.42
+              ],
+              "target": [
+                -499.2,
+                427.6,
+                -666.79
+              ],
+              "agl": 40,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.52,
+          "understory_density": 0.72,
+          "landform": "mesa",
+          "stats": {
+            "items": 53,
+            "instances": 9122,
+            "buckets": 10,
+            "triangles": 25284,
+            "materials": 47,
+            "textures": 37,
+            "records": 71,
+            "errors": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "throne",
+      "name": "Throne",
+      "source": "biomes/throne",
+      "default_station": "kipuka-frontier",
+      "region_note": "Colossal +10.9 km oceanic hot-spot shield volcano rising directly out of the 1.93 atm Ring Sea into the 0.41 atm stratospheric Death Zone: boiling lava-delta sea cliffs, geothermal Ranj spice islets & windward hyperjungle kipukas, sulfur-and-bismuth rift fissures, Pink-Veil cloud-belt ravines, Pagoda-Cap ash deserts, and the unbreathable summit lava-lake caldera.",
+      "sky_preset": {
+        "turbidity": 2.95,
+        "mie": 0.012,
+        "hour": 15.3,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.26,
+          0.5,
+          0.22
+        ]
+      },
+      "stations": [
+        {
+          "id": "ash-plume",
+          "name": "Ash Desert, Pagoda Caps & CO2 Slime-Mat Hollow",
+          "summary": "Upper leeward acid-plume ash slope (+4,800 m, 0.88 atm): black-and-ochre tephra ripples, dense-air boundary transition to tiered xeno Pagoda-Caps, Lace-Fans & CO2-pooled slime-mat hollows, armoured fire salamanders, boring beetles, and cinder-crawlers.",
+          "source_page": "biomes/throne/dist/throne-ash.html",
+          "world_path": "res://data/biome-testbed/throne/ash-plume/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/ash-plume/far_terrain.json",
+          "ready": true,
+          "box": [
+            -440,
+            -40,
+            40,
+            440
+          ],
+          "hero_view": {
+            "name": "A chalice parasol over the ash",
+            "pos": [
+              12,
+              2201.4,
+              111.03
+            ],
+            "target": [
+              -39.1,
+              2215.39,
+              65.94
+            ],
+            "agl": 7.93,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The ash desert",
+              "pos": [
+                -200,
+                2197.9,
+                200
+              ],
+              "target": [
+                300,
+                2147.96,
+                700
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "A chalice parasol over the ash",
+              "pos": [
+                14.44,
+                2201.29,
+                111.03
+              ],
+              "target": [
+                -39.1,
+                2215.39,
+                65.94
+              ],
+              "agl": 7.93,
+              "wet": false
+            },
+            {
+              "name": "A drizzle trumpet",
+              "pos": [
+                -15.79,
+                2198.59,
+                7.07
+              ],
+              "target": [
+                -7.93,
+                2200.49,
+                4.49
+              ],
+              "agl": 2,
+              "wet": false
+            },
+            {
+              "name": "The ash storm",
+              "pos": [
+                -200,
+                2197.9,
+                200
+              ],
+              "target": [
+                300,
+                2147.96,
+                700
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Lightning in the plume",
+              "pos": [
+                -200,
+                2199.2,
+                200
+              ],
+              "target": [
+                100,
+                2459.2,
+                700
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "The plume overhead",
+              "pos": [
+                0,
+                2198.23,
+                0
+              ],
+              "target": [
+                120,
+                2458.23,
+                120
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.06,
+          "understory_density": 0.26,
+          "landform": "basalt",
+          "stats": {
+            "items": 123,
+            "instances": 8062,
+            "buckets": 4,
+            "triangles": 43877,
+            "materials": 133,
+            "textures": 121,
+            "records": 341,
+            "errors": 0,
+            "hazards": 311
+          }
+        },
+        {
+          "id": "caldera-rim",
+          "name": "Caldera Rim Death Zone (0.41 atm) & Lava Lake",
+          "summary": "Stratospheric +10,900 m summit caldera rim (0.41 atm hypoxic Death Zone): sheer columnar titanium-basalt precipice overlooking a churning incandescent lava lake, sulfur-encrusted spatter cones, and stark deep-indigo low-pressure sky \u2014 zero terrestrial flora or fauna survive.",
+          "source_page": "biomes/throne/dist/throne-caldera.html",
+          "world_path": "res://data/biome-testbed/throne/caldera-rim/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/caldera-rim/far_terrain.json",
+          "ready": true,
+          "box": [
+            924,
+            -716,
+            1444,
+            -196
+          ],
+          "hero_view": {
+            "name": "The lava lake, closer",
+            "pos": [
+              952,
+              10285.9,
+              -224
+            ],
+            "target": [
+              982.47,
+              10278,
+              117.67
+            ],
+            "agl": 12.85,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The lava lake, closer",
+              "pos": [
+                952,
+                10285.9,
+                -224
+              ],
+              "target": [
+                982.47,
+                10278,
+                117.67
+              ],
+              "agl": 12.85,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "basalt",
+          "stats": {
+            "items": 0,
+            "instances": 0,
+            "buckets": 0,
+            "triangles": 0,
+            "materials": 13,
+            "textures": 5,
+            "records": 0,
+            "errors": 0
+          }
+        },
+        {
+          "id": "elfin-cloud",
+          "name": "Elfin Cloud Belt, Pink Veil Trees & Ravine Falls",
+          "summary": "Orographic trade-wind condensation belt (+2,350 m, 1.28 atm): mossy ravine cataract draped in gnarled magenta-rose Pink-Veil cloud trees, giant tree-ferns, glowing epiphytes, orchid mantises, steam-kites, veil-gliders, and Zeijani rolling tuff-gate sanctuary.",
+          "source_page": "biomes/throne/dist/throne-cloud.html",
+          "world_path": "res://data/biome-testbed/throne/elfin-cloud/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/elfin-cloud/far_terrain.json",
+          "ready": true,
+          "box": [
+            -1828,
+            460,
+            -1308,
+            980
+          ],
+          "hero_view": {
+            "name": "Tree ferns in the north ravine",
+            "pos": [
+              -1336,
+              2885.3,
+              488
+            ],
+            "target": [
+              -600,
+              2924.9,
+              -1486.86
+            ],
+            "agl": 12,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Tree ferns in the north ravine",
+              "pos": [
+                -1336,
+                2885.3,
+                488
+              ],
+              "target": [
+                -600,
+                2924.9,
+                -1486.86
+              ],
+              "agl": 12,
+              "wet": false
+            },
+            {
+              "name": "The elfin woods",
+              "pos": [
+                -1572.76,
+                2856.09,
+                721.7
+              ],
+              "target": [
+                -1388.72,
+                2872.94,
+                874.31
+              ],
+              "agl": 1.7,
+              "wet": false
+            },
+            {
+              "name": "Moss on an elfin tree",
+              "pos": [
+                -1701.6,
+                2844.95,
+                621.3
+              ],
+              "target": [
+                -1701.95,
+                2847.4,
+                614.21
+              ],
+              "agl": 2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.72,
+          "understory_density": 0.94,
+          "landform": "basalt",
+          "stats": {
+            "items": 37,
+            "instances": 215995,
+            "buckets": 5,
+            "triangles": 2104281,
+            "materials": 57,
+            "textures": 52,
+            "records": 1678,
+            "errors": 0
+          }
+        },
+        {
+          "id": "geyser-spice-isle",
+          "name": "Geyser Spice Isle (1.93 atm), Wild Ranj & Lagoon",
+          "summary": "Offshore parasitic tuff-cone islet in the 1.93 atm Ring Sea: boiling turquoise geyser terrace, crimson-barked Wild Ranj spice groves with golden resin tears, Throne fumarole Ranj steam-kiln rig, fardel bales, maleo geothermal birds, giant coconut crabs, and Islander drua.",
+          "source_page": "biomes/throne/dist/throne-isle.html",
+          "world_path": "res://data/biome-testbed/throne/geyser-spice-isle/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/geyser-spice-isle/far_terrain.json",
+          "ready": true,
+          "box": [
+            -392,
+            -392,
+            88,
+            88
+          ],
+          "hero_view": {
+            "name": "The Prismatic Spring",
+            "pos": [
+              -165.07,
+              -1300.58,
+              36.64
+            ],
+            "target": [
+              -128.72,
+              -1312.32,
+              -2.72
+            ],
+            "agl": 11,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Prismatic Spring",
+              "pos": [
+                -165.07,
+                -1300.58,
+                36.64
+              ],
+              "target": [
+                -128.72,
+                -1312.32,
+                -2.72
+              ],
+              "agl": 11,
+              "wet": false
+            },
+            {
+              "name": "The Fountain (erupting)",
+              "pos": [
+                -74.16,
+                -1306.99,
+                -79.56
+              ],
+              "target": [
+                -49.2,
+                -1309.26,
+                -96.2
+              ],
+              "agl": 4,
+              "wet": false
+            },
+            {
+              "name": "The mud pots",
+              "pos": [
+                -78.89,
+                -1308.6,
+                -210.34
+              ],
+              "target": [
+                -84.1,
+                -1310.85,
+                -205.68
+              ],
+              "agl": 2.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "rainforest",
+          "grass_density": 0.7,
+          "understory_density": 0.88,
+          "landform": "hydrothermal",
+          "stats": {
+            "items": 66,
+            "instances": 56088,
+            "buckets": 9,
+            "triangles": 134590,
+            "materials": 115,
+            "textures": 90,
+            "records": 706,
+            "errors": 0
+          }
+        },
+        {
+          "id": "lava-delta",
+          "name": "Lava Delta Sea-Cliff Fall & Floating Pumice Rafts",
+          "summary": "Active sea-level tibasalt lava bench (1.93 atm) where incandescent pahoehoe tubes spill down black littoral sea-cliffs into boiling Ring Sea surf: drifting grey pumice rafts, pioneer screwpines, stack petrels, land crabs, fire salamanders, and sea lions.",
+          "source_page": "biomes/throne/dist/throne-delta.html",
+          "world_path": "res://data/biome-testbed/throne/lava-delta/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/lava-delta/far_terrain.json",
+          "ready": true,
+          "box": [
+            -392,
+            -392,
+            88,
+            88
+          ],
+          "hero_view": {
+            "name": "The laze",
+            "pos": [
+              -170.85,
+              -1482.1,
+              60
+            ],
+            "target": [
+              218.56,
+              -1410,
+              220.66
+            ],
+            "agl": 8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The laze",
+              "pos": [
+                -170.85,
+                -1482.1,
+                60
+              ],
+              "target": [
+                218.56,
+                -1410,
+                220.66
+              ],
+              "agl": 8,
+              "wet": false
+            },
+            {
+              "name": "The lava fall over the pali",
+              "pos": [
+                18.6,
+                -1485.61,
+                -86.55
+              ],
+              "target": [
+                -232.43,
+                -1346,
+                -125.44
+              ],
+              "agl": 5,
+              "wet": false
+            },
+            {
+              "name": "From the old flank",
+              "pos": [
+                -89.1,
+                -1211.13,
+                -371.95
+              ],
+              "target": [
+                168.56,
+                -1490,
+                170.66
+              ],
+              "agl": 3,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "palm",
+          "grass_density": 0.16,
+          "understory_density": 0.34,
+          "landform": "basalt",
+          "stats": {
+            "items": 25,
+            "instances": 4069,
+            "buckets": 3,
+            "triangles": 9288,
+            "materials": 27,
+            "textures": 25,
+            "records": 53,
+            "errors": 0,
+            "hazards": 5
+          }
+        },
+        {
+          "id": "rift-vents",
+          "name": "Rift Fissure, Brimstone Candelabras & Bismuth Geodes",
+          "summary": "Flank rift-zone solfatara (+1,650 m, 1.44 atm): dilational basalt fissure lined with 4 m lemon-yellow crystalline Brimstone Candelabra chimneys, iridescent hopper-crystal Bismuth Geode vugs, heat-loving fire salamanders, giant staghorn beetles, and vent-hunters.",
+          "source_page": "biomes/throne/dist/throne-vents.html",
+          "world_path": "res://data/biome-testbed/throne/rift-vents/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/rift-vents/far_terrain.json",
+          "ready": true,
+          "box": [
+            192,
+            -688,
+            672,
+            -208
+          ],
+          "hero_view": {
+            "name": "Vent country",
+            "pos": [
+              220,
+              1421.7,
+              -333.28
+            ],
+            "target": [
+              350.33,
+              1393.06,
+              -86.92
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Vent country",
+              "pos": [
+                220,
+                1421.7,
+                -333.28
+              ],
+              "target": [
+                350.33,
+                1393.06,
+                -86.92
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "The hot pools",
+              "pos": [
+                567.54,
+                1406.76,
+                -601.35
+              ],
+              "target": [
+                440.79,
+                1407.2,
+                -446.64
+              ],
+              "agl": 6,
+              "wet": false
+            },
+            {
+              "name": "A hot pool",
+              "pos": [
+                372.35,
+                1413.03,
+                -449.63
+              ],
+              "target": [
+                324.49,
+                1409.11,
+                -464.35
+              ],
+              "agl": 2.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.18,
+          "understory_density": 0.38,
+          "landform": "gills",
+          "stats": {
+            "items": 162,
+            "instances": 23325,
+            "buckets": 10,
+            "triangles": 85456,
+            "materials": 184,
+            "textures": 153,
+            "records": 375,
+            "errors": 0,
+            "hazards": 738
+          }
+        },
+        {
+          "id": "kipuka-frontier",
+          "name": "Windward Hyperjungle Kipuka & Ranj Spice Stream",
+          "summary": "Ancient high-pressure hyperjungle island (+420 m, 1.80 atm) encircled by young ropy black pahoehoe lava flows: 340 m Ironbark & Prism-Gum emergents, aromatic Wild Ranj spice trees overhanging a warm travertine stream, kipuka tortoises, Arthropleura millipedes, and Zeijani spice harvesters.",
+          "source_page": "biomes/throne/dist/throne-kipuka.html",
+          "world_path": "res://data/biome-testbed/throne/kipuka-frontier/world.json",
+          "far_terrain_path": "res://data/biome-testbed/throne/kipuka-frontier/far_terrain.json",
+          "ready": true,
+          "box": [
+            -808,
+            -2392,
+            -328,
+            -1912
+          ],
+          "hero_view": {
+            "name": "A kipuka from the young lava",
+            "pos": [
+              -356,
+              -296.1,
+              -1940
+            ],
+            "target": [
+              840,
+              -206.09,
+              550
+            ],
+            "agl": 3,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "A kipuka from the young lava",
+              "pos": [
+                -356,
+                -296.1,
+                -1940
+              ],
+              "target": [
+                840,
+                -206.09,
+                550
+              ],
+              "agl": 3,
+              "wet": false
+            },
+            {
+              "name": "A stream in the kipuka",
+              "pos": [
+                -503,
+                -303.02,
+                -2182.75
+              ],
+              "target": [
+                -588.31,
+                -314.83,
+                -2128.12
+              ],
+              "agl": 6.9,
+              "wet": true
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.82,
+          "understory_density": 0.96,
+          "landform": "basalt",
+          "stats": {
+            "items": 27,
+            "instances": 3318,
+            "buckets": 5,
+            "triangles": 16096,
+            "materials": 97,
+            "textures": 81,
+            "records": 127,
+            "errors": 0
+          }
         }
       ]
     },

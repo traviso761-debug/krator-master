@@ -214,7 +214,9 @@ void fragment() {
 	vec2 wp_warped = v_wp.xz + z_warp;
 
 	vec3 c = colour;
-	if (has_map) {
+	ivec2 map_sz = has_map ? textureSize(map_tex, 0) : ivec2(0);
+	bool valid_map = has_map && (map_sz.x > 4 && map_sz.y > 4);
+	if (valid_map) {
 		vec2 uv_base = (abs(world_uv_fit.x) > 1e-7)
 			? vec2(world_uv_fit.x * wp_warped.x + world_uv_fit.y, world_uv_fit.z * wp_warped.y + world_uv_fit.w)
 			: (UV * uv_repeat + uv_offset + z_warp * 0.0016);
@@ -237,7 +239,7 @@ void fragment() {
 	} else if (use_vc) {
 		c *= max(COLOR.rgb, vec3(0.0));
 	}
-	if (use_vc && (has_map || !has_far_col_tex) && abs(world_uv_fit.x) <= 1e-7 && has_map) {
+	if (use_vc && (valid_map || !has_far_col_tex) && abs(world_uv_fit.x) <= 1e-7 && valid_map) {
 		c *= max(COLOR.rgb, vec3(0.0));
 	}
 	if (layer_n > 0) {
@@ -252,6 +254,18 @@ void fragment() {
 			int ch = int(term_k[t].z);
 			float w = ch < 0 ? 1.0 : wt[ch];
 			c = wuv_layer(c, p, term_k[t].x, term_k[t].y * w);
+		}
+	}
+	// Guard against unbaked white/neutral dummy base color on hot tropical karst & hyperjungle stations (`k-guilin`, `nwbay`, `swbay`, `hyperjungle`):
+	if (strata_palette >= 24 && strata_palette <= 26) {
+		float raw_luma = dot(c, vec3(0.299, 0.587, 0.114));
+		float neutral_white = smoothstep(0.46, 0.68, raw_luma) * (1.0 - smoothstep(0.03, 0.11, abs(c.r - c.b) + abs(c.g - c.r)));
+		if (neutral_white > 0.01) {
+			float k_var = 0.58 * kg_vn(bt_rot(v_wp.xz) * 0.028, 405.0) + 0.42 * kg_vn(v_wp.xz * 0.085, 407.0);
+			vec3 karst_turf = mix(vec3(0.075, 0.145, 0.052), vec3(0.135, 0.215, 0.082), k_var);
+			vec3 karst_cap = mix(vec3(0.24, 0.26, 0.22), vec3(0.34, 0.35, 0.31), k_var);
+			float st_mesh = 1.0 - clamp(v_wn_mesh.y, 0.0, 1.0);
+			c = mix(c, mix(karst_turf, karst_cap, smoothstep(0.12, 0.38, st_mesh)), neutral_white);
 		}
 	}
 
@@ -292,6 +306,15 @@ void fragment() {
 	}
 
 	// Organic snow-drift & windswept rock breakup on bright snow transitions (Xanadu Ranges, SE Outer Wall, High Rift)
+	// Note: On Siphon Pits (`strata_palette == 19`), the exported blizzard-mode bake painted bright snow noise onto the warm
+	// geothermal maar floors (`< +4,225 m`); restore dark phreatomagmatic basaltic tephra & sulfur-ash across the maar bowls!
+	if (strata_palette == 19 && v_wp.y < 4245.0) {
+		float maar_tephra_k = 1.0 - smoothstep(4210.0, 4252.0, v_wp.y);
+		float snow_static_k = smoothstep(0.18, 0.42, dot(c, vec3(0.299, 0.587, 0.114)));
+		float teph_n = 0.62 * kg_vn(bt_rot(v_wp.xz) * 0.016, 287.0) + 0.38 * kg_vn(v_wp.xz * 0.055, 289.0);
+		vec3 maar_tephra = mix(vec3(0.048, 0.045, 0.049), vec3(0.095, 0.082, 0.066), teph_n);
+		c = mix(c, maar_tephra, maar_tephra_k * snow_static_k);
+	}
 	float c_luma0 = dot(c, vec3(0.299, 0.587, 0.114));
 	float st_pre = 1.0 - clamp(wn.y, 0.0, 1.0);
 	if (gl_snow_cover > 0.01) {
@@ -299,7 +322,7 @@ void fragment() {
 		vec3 gl_snow_c = vec3(0.80, 0.84, 0.90) * sas;
 		c = mix(c, gl_snow_c, gl_snow_cover * (1.0 - smoothstep(0.18, 0.44, st_pre) * 0.72));
 	}
-	if (c_luma0 > 0.34 && gl_snow_cover < 0.95) {
+	if (c_luma0 > 0.34 && gl_snow_cover < 0.95 && !(strata_palette >= 24 && strata_palette <= 26)) {
 		float drift_n = 0.62 * kg_vn(v_wp.xz * 0.065 + 4.3, 61.0) + 0.38 * kg_vn(v_wp.xz * 0.21 - 2.7, 67.0);
 		// Steep sun-scoured ribs shed snow to reveal dark alpine rock (never on active glacier ice!); sheltered hollows hold crisp snow drifts!
 		float bare_rib = smoothstep(0.16, 0.44, st_pre + (0.52 - drift_n) * 0.32 - (1.0 - cav) * 0.25) * smoothstep(0.34, 0.62, c_luma0) * (1.0 - gl_snow_cover);
@@ -375,7 +398,9 @@ void fragment() {
 		// Rich geological rock palette: either painted-desert polychrome stratigraphy (E Badlands / Zion / Catch / Bowl)
 		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures (or calved glacial blue-ice on snowy glacier snouts)!
 		float luma_c = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.06);
-		float snow_ice_cliff = max(gl_on_ice, smoothstep(0.34, 0.60, luma_c) * smoothstep(-0.02, 0.07, c.b - c.r * 0.94));
+		float snow_ice_cliff = (strata_palette >= 24 && strata_palette <= 26)
+			? 0.0
+			: max(gl_on_ice, smoothstep(0.34, 0.60, luma_c) * smoothstep(-0.02, 0.07, c.b - c.r * 0.94));
 		vec3 rock_col;
 		if (strata_palette == 1) {
 			// Polychrome Badland (Chinle/Moenkopi marls below 330 m) + Canyon (Navajo/Wingate cross-bedded sandstones above)!
@@ -521,7 +546,7 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
-		} else if (strata_palette >= 5 && strata_palette <= 23) {
+		} else if (strata_palette >= 5 && strata_palette <= 27) {
 			// Mountainous / Volcanic / Glacier (`5..9`), Galvanic (`10`), Labyrinth (`11`),
 			// Catch Evaporite-Strand (`12`), Twins Ti-Basalt/Obsidian/Sinter (`13`),
 			// Bowl Kalut/Red-Sandstone (`14`), SE Outer Wall / Stalker-Gate Megabreccia (`15`),
@@ -529,7 +554,9 @@ void fragment() {
 			// Loom Chasms `chasm-trap` (`18`), Siphon Pits `rift-volcanic` Maar-Diatreme (`19`),
 			// Slab Fields 7-9 deg Tilted `slab-floodbasalt` (`20`),
 			// E Badlands Polychrome Chinle Marl & Rills (`21`), E Badlands Navajo Cross-Bedded Varnish (`22`),
-			// & East Abyss Redbed Fault-Shelf + Rose-Halite Evaporite-Strand (`23`):
+			// East Abyss Redbed Fault-Shelf + Rose-Halite Evaporite-Strand (`23`),
+			// NW Bay / Karst Guilin Tropical Marine Limestone (`24`), SW Bay / Ring Isles Coquina & Skarn-Marble (`25`),
+			// Savage & Northern Hyperjungle Tharnish Laterite & Humus (`26`), and Throne Hot-Spot Ti-Basalt & Brimstone (`27`):
 			//   5 = Godthrone Shield (`tibasalt` ilmenite flows + Apollo-17 orange/black volcanic glass-bead horizons & ochre palagonite)
 			//   6 = Godthrone Rim (`megabreccia` polychrome overturned-flap angular blocks in dark pseudotachylite matrix)
 			//   7 = Godthrone Bloodfalls (`ice.rust` ferric-stained glacier cliff contacts, stepped `rust.terrace` & dark tibasalt)
@@ -779,7 +806,7 @@ void fragment() {
 					* smoothstep(0.32, 0.72, steep) * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, vec3(0.068, 0.052, 0.062), v_rib * 0.82);
 				opal_seam_mask = clamp(v_rib * 0.42, 0.0, 1.0);
-			} else {
+			} else if (strata_palette == 23) {
 				// strata_palette == 23: East Abyss Dual-Zone Step-Fault Redbed Shelf + Rose-Halite & Aragonite `evaporite-strand` Tufa Benches
 				float strand_k = 1.0 - smoothstep(14.0, 32.0, p_cliff.y);
 				// Upper redbed arkose & desert-varnished caprock scarp (`bench` 360 m wall & `chasm` shelf foot)
@@ -799,6 +826,64 @@ void fragment() {
 				sc_lo = mix(sc_lo, c_rose_h, rose_seam * 0.86);
 				sc_m = mix(sc_up, sc_lo, strand_k);
 				opal_seam_mask = clamp(mix(cap_v * 0.30, rose_seam * 0.55, strand_k), 0.0, 1.0);
+			} else if (strata_palette == 24) {
+				// strata_palette == 24: NW Bay & Karst Guilin Tropical Marine Limestone (`fenglin` / `tsingy` / `travertine`)
+				// Pale dove-grey & cream reef limestone beds, recessed marl partings, vertical charcoal cyanobacterial rain-flutes,
+				// and a dark intertidal libration-notch barnacle/algal band near sea/lake level (`y ~ -0.8..+2.2 m`)!
+				float lat_k = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				vec3 c_lime_lt = vec3(0.68, 0.67, 0.63);
+				vec3 c_lime_md = vec3(0.45, 0.46, 0.44);
+				vec3 c_trav_cr = vec3(0.76, 0.68, 0.52);
+				sc_m = mix(c_lime_md, c_lime_lt, smoothstep(0.18, 0.62, b_idx));
+				sc_m = mix(sc_m, c_trav_cr, smoothstep(0.74, 0.90, b_idx) * 0.65);
+				// Vertical rainwater dissolution flutes & black epilithic cyanobacterial drip-streaks
+				float flute_u = lat_k * 0.32 + (kg_vn(vec2(lat_k * 0.04, p_cliff.y * 0.015), 409.0) - 0.5) * 1.4;
+				float flute_g = (1.0 - smoothstep(0.0, 0.38, abs(fract(flute_u) * 2.0 - 1.0))) * nyq;
+				float drip_st = smoothstep(0.48, 0.82, kg_vn(vec2(lat_k * 0.11, p_cliff.y * 0.009 + 2.1), 419.0)) * smoothstep(0.35, 0.78, steep);
+				sc_m = mix(sc_m * (1.0 - 0.18 * flute_g), vec3(0.085, 0.095, 0.090), drip_st * 0.74);
+				float tide_visor = (1.0 - smoothstep(0.4, 2.4, abs(p_cliff.y - 0.6))) * step(-1.2, p_cliff.y);
+				sc_m = mix(sc_m, vec3(0.10, 0.13, 0.09), tide_visor * 0.68);
+			} else if (strata_palette == 25) {
+				// strata_palette == 25: SW Bay & Ring Sea Isles Cream Coquina `carbonate-shelf` & Epidote-Garnet-Magnetite `contact-marble` Skarn
+				vec3 c_coq    = vec3(0.74, 0.69, 0.57);
+				vec3 c_marb_w = vec3(0.84, 0.82, 0.79);
+				vec3 c_marb_r = vec3(0.74, 0.56, 0.54);
+				vec3 c_epid   = vec3(0.28, 0.48, 0.18); // pistachio epidote skarn
+				vec3 c_garn   = vec3(0.46, 0.12, 0.10); // red-brown andradite garnet
+				vec3 c_magn   = vec3(0.075, 0.080, 0.092); // specular magnetite ore selvage
+				sc_m = mix(c_coq, c_marb_w, smoothstep(0.22, 0.52, b_idx));
+				sc_m = mix(sc_m, c_marb_r, smoothstep(0.58, 0.76, b_idx) * 0.70);
+				float sk_n = smoothstep(0.44, 0.78, kg_vn(p_cliff.xz * 0.052 + dip_m * 0.06, 421.0));
+				float ep_band = (1.0 - smoothstep(0.018, 0.085, abs(b_idx - 0.36))) * sk_n;
+				float ga_band = (1.0 - smoothstep(0.015, 0.075, abs(b_idx - 0.82))) * sk_n;
+				float mg_vein = fissure * sk_n * nyq;
+				sc_m = mix(sc_m, c_epid, ep_band * 0.84);
+				sc_m = mix(sc_m, c_garn, ga_band * 0.82);
+				sc_m = mix(sc_m, c_magn, mg_vein * 0.78);
+				opal_seam_mask = clamp(max(ep_band, max(ga_band, mg_vein)) * 0.55, 0.0, 1.0);
+			} else if (strata_palette == 26) {
+				// strata_palette == 26: Savage & Northern Hyperjungle (Mav's-Refuge Tharnish Brick-Red Oxisol Laterite, Saprolite & Mossy Humus Banks)
+				vec3 c_lat_red = vec3(0.42, 0.15, 0.075);
+				vec3 c_sap_och = vec3(0.54, 0.34, 0.16);
+				vec3 c_hum_dk  = vec3(0.11, 0.10, 0.075);
+				vec3 c_moss_em = vec3(0.10, 0.25, 0.085);
+				sc_m = mix(c_sap_och, c_lat_red, smoothstep(0.18, 0.56, b_idx));
+				sc_m = mix(sc_m, c_hum_dk, smoothstep(0.76, 0.94, b_idx) * 0.82);
+				float moss_drp = smoothstep(0.42, 0.76, kg_vn(p_cliff.xz * 0.085 + vec2(0.0, p_cliff.y * 0.03), 431.0));
+				sc_m = mix(sc_m, c_moss_em, moss_drp * 0.52);
+			} else {
+				// strata_palette == 27: Throne Oceanic Hot-Spot Shield (`tibasalt` flows, acid-plume ochre ash beds & crystalline brimstone sulfur veins)
+				float col_th = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x) * 0.62;
+				float hex_th = 0.5 + 0.5 * cos(col_th * 3.14159);
+				vec3 c_tibas_th = vec3(0.045, 0.047, 0.058) * (0.86 + 0.24 * hex_th);
+				vec3 c_ash_och  = vec3(0.44, 0.35, 0.16);
+				vec3 c_scoria_r = vec3(0.28, 0.088, 0.045);
+				vec3 c_brimst   = vec3(0.88, 0.82, 0.14);
+				sc_m = mix(c_tibas_th, c_scoria_r, smoothstep(0.20, 0.38, b_idx) * (1.0 - smoothstep(0.44, 0.56, b_idx)));
+				sc_m = mix(sc_m, c_ash_och, smoothstep(0.64, 0.78, b_idx) * (1.0 - smoothstep(0.82, 0.92, b_idx)) * 0.76);
+				float brim_v = fissure * smoothstep(0.44, 0.78, kg_vn(p_cliff.xz * 0.055 + 5.7, 433.0)) * nyq * (1.0 - snow_ice_cliff);
+				sc_m = mix(sc_m, c_brimst, brim_v * 0.85);
+				opal_seam_mask = clamp(brim_v * 0.55, 0.0, 1.0);
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {
@@ -946,7 +1031,7 @@ void fragment() {
 	//   - Erg / Varnished Reg / Salt-Sabkha multi-hundred-metre province mosaic (never a single flat colour wash!)
 	//   - Forking asymmetric sawtooth wind-ripples (`0.56 m` crest-to-crest, `68/32` stoss/slipface, `4.5 cm` raked normal)
 	//   - Polygonal salt-thrust pressure ridges & desiccation-cracked playa polygons (`2.1 m` cells)
-	if ((strata_palette == 12 || strata_palette == 14 || strata_palette >= 21) && cliff_w < 0.62 && wet < 0.45) {
+	if ((strata_palette == 12 || strata_palette == 14 || (strata_palette >= 21 && strata_palette <= 23)) && cliff_w < 0.62 && wet < 0.45) {
 		float flat_ar = (1.0 - smoothstep(0.18, 0.58, cliff_w)) * (1.0 - smoothstep(0.15, 0.45, wet));
 		float snow_g_ar = smoothstep(0.42, 0.65, c_luma0) * smoothstep(-0.01, 0.07, c.b - c.r * 0.95);
 		flat_ar *= (1.0 - snow_g_ar);
@@ -997,6 +1082,26 @@ void fragment() {
 					ao *= 1.0 - 0.22 * rim_p * poly_w;
 				}
 			}
+		}
+	}
+
+	// 4D. Mav's-Refuge Dual-Grid `rot37` Hyperjungle & Tropical Karst Floor Mosaic (`strata_palette` 24, 25, 26):
+	// Breaks up broad rainforest & tropical polje floors with irrational-angle (`37 deg`) Tharnish red-laterite soil patches,
+	// damp dark decomposing leaf-litter hollows, and rich emerald bryophyte root-swell carpets without Cartesian tiling!
+	if ((strata_palette >= 24 && strata_palette <= 26) && cliff_w < 0.55) {
+		float flat_hj = 1.0 - smoothstep(0.18, 0.55, cliff_w);
+		float sand_guard = smoothstep(0.44, 0.64, c_luma0) * (1.0 - smoothstep(0.04, 0.16, c.g - c.r));
+		flat_hj *= (1.0 - sand_guard * 0.85);
+		if (flat_hj > 0.02) {
+			vec2 p_r37 = bt_rot(v_wp.xz);
+			float hj_m1 = kg_vn(p_r37 * (1.0 / 38.0), 439.0);
+			float hj_m2 = kg_vn(v_wp.xz * (1.0 / 14.5) + vec2(3.7, -2.1), 443.0);
+			float lat_patch = smoothstep(0.58, 0.82, hj_m1 * 0.65 + hj_m2 * 0.35) * flat_hj * (1.0 - wet * 0.6);
+			float litter_hollow = (1.0 - smoothstep(0.18, 0.42, hj_m1 * 0.55 + hj_m2 * 0.45)) * flat_hj;
+			c = mix(c, mix(c, vec3(0.24, 0.10, 0.055), 0.42), lat_patch * (strata_palette == 26 ? 0.78 : 0.42));
+			c *= mix(vec3(1.0), vec3(0.76, 0.84, 0.72), litter_hollow * 0.52);
+			rough = clamp(rough - 0.06 * litter_hollow + 0.04 * lat_patch, 0.22, 0.98);
+			ao *= 1.0 - 0.14 * litter_hollow;
 		}
 	}
 

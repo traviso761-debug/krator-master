@@ -1,0 +1,55 @@
+{
+  "biome": "k-guilin",
+  "station": "wadi-paddies",
+  "page": "biomes/k-guilin/dist/k-guilin.html",
+  "box": [
+    112,
+    -240,
+    672,
+    320
+  ],
+  "hero_view": {
+    "name": "The paddies",
+    "pos": [
+      449.27,
+      12.7,
+      88.71
+    ],
+    "target": [
+      329.27,
+      23.7,
+      -21.29
+    ],
+    "agl": 8.45,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The paddies",
+      "pos": [
+        449.27,
+        12.7,
+        88.71
+      ],
+      "target": [
+        329.27,
+        23.7,
+        -21.29
+      ],
+      "agl": 8.45,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 84,
+    "instances": 61532,
+    "buckets": 9,
+    "triangles": 203875,
+    "materials": 63,
+    "textures": 46,
+    "records": 700,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

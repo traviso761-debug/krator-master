@@ -30,7 +30,7 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --look           -> Material, Bevel & Weathering Look Lab (`res://look_lab.tscn`)
     Krator.exe --kits           -> Walkable 3D Building Kits Inspector (`res://kits_inspector.tscn`)
     Krator.exe --objects        -> Krator Objects, Furniture & Trade Cargo Inspector (`res://vehicles_inspector.tscn`)
-    Krator.exe --biomes         -> 15-Biome Godot Look Testbed (`res://biome_testbed.tscn`)
+    Krator.exe --biomes         -> 33-Biome Godot Look Testbed (`res://biome_testbed.tscn`)
     Krator.exe --demo           -> Vertical Slice Playable Demo Hub (`res://demo_launcher.tscn`)
     Krator.exe --skywatch       -> Skywatch Priory & Karavan-Pet (`res://skywatch.tscn`)
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
@@ -82,8 +82,8 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--kits": ("res://kits_inspector.tscn", [], "Building Kits & Interior Lighting Inspector"),
     "--objects": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
     "--vehicles": ("res://vehicles_inspector.tscn", [], "Props, Furniture & Vehicles Inspector"),
-    "--biomes": ("res://biome_testbed.tscn", [], "15-Biome Flora, Wind & Landform Testbed"),
-    "--biome-testbed": ("res://biome_testbed.tscn", [], "15-Biome Flora, Wind & Landform Testbed"),
+    "--biomes": ("res://biome_testbed.tscn", [], "33-Biome Flora, Wind & Landform Testbed"),
+    "--biome-testbed": ("res://biome_testbed.tscn", [], "33-Biome Flora, Wind & Landform Testbed"),
     "--demo": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
