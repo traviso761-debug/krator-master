@@ -10,6 +10,7 @@ extends "res://erehwon_vale/ev_flora.gd"
 ##     town's own (its gardens and orchards come with its kit), the trails' tread and a margin stay clear, as do the
 ##     rivers' channels (the wet field, as the Vale's).
 
+const SHRUB_VARY := {"hivelily": Vector2(0.45, 1.5), "silverscrub": Vector2(0.5, 1.4), "adenium": Vector2(0.6, 1.3)}
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
@@ -2149,6 +2150,16 @@ func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: flo
 		sxz *= ks.x
 		sy *= ks.y
 		sink *= ks.y
+	if SHRUB_VARY.has(sp):
+		# THE SHRUBS' SIZES (the owner, 2026-12-09: "those near-mid bushes need work, or maybe we need more variety in the shrub
+		# size"): the library's four prototypes of a low shrub stood as one dome size across the Oidong table. Each plant takes
+		# its own size from its place (not the stage's draw), wide and skewed small, its spread apart from its height
+		var hs := KRand.cell(SEED + 977, int(round(x * 4.0)), int(round(z * 4.0)))
+		var r := SHRUB_VARY[sp] as Vector2
+		var k := lerpf(r.x, r.y, pow(KRand.unit(hs), 1.6))
+		sy *= k
+		sxz *= k * lerpf(0.8, 1.25, KRand.unit(KRand.mix32(hs + 1)))
+		sink *= k
 	if not out.has(pkey):
 		out[pkey] = PackedFloat32Array()
 	_xform_3d(out[pkey], x, y - sink, z, yaw, sxz, sy)

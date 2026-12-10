@@ -461,7 +461,7 @@ vec2 forest_tilt = vec2(0.0);
 						for (int i = -1; i <= 1; i++) {
 							vec2 c = ci + vec2(float(i), float(j));
 							vec2 o = vec2(hsh(c + vec2(5.0, 61.0 + float(lay) * 13.0)), hsh(c + vec2(83.0, 2.0 + float(lay) * 7.0))) * 0.7 + 0.15;
-							float rad = lay == 0 ? 0.62 : 0.30 + 0.22 * hsh(c + vec2(19.0, 3.0));
+							float rad = lay == 0 ? 0.62 : 0.14 + 0.38 * pow(hsh(c + vec2(19.0, 3.0)), 1.6);
 							vec2 dv = (cg - c - o) / rad;
 							float dn = length(dv);
 							if (dn < cd) { cd = dn; cv = dv; ch = hsh(c + vec2(47.0, 29.0)); }
@@ -476,14 +476,16 @@ vec2 forest_tilt = vec2(0.0);
 						// the clumps: a third of the cells a dark rounded mass of scrub, lit on its sun side by the normal; only where the
 						// bushes have gone under a pixel (their own mean darkening stands in nearer)
 						float far_k = smoothstep(500.0, 1500.0, eye_d0);
-						float clump = step(ch, 0.34) * caa * far_k;
-						vec3 kc = mix(vec3(0.028, 0.050, 0.022), vec3(0.046, 0.060, 0.024), hsh(ci + vec2(31.0, 5.0)));
-						alb = mix(alb, kc * mix(0.6, 1.2, sqrt(dome)), clump * step(cd, 1.0) * sw * 0.85);
-						alb *= 1.0 - 0.25 * smoothstep(0.8, 1.0, cd) * smoothstep(1.45, 1.05, cd) * clump * sw;   // the dark seam round a clump
+						float clump = step(ch, 0.2) * caa * far_k;
+						vec3 kc = mix(vec3(0.028, 0.050, 0.022), vec3(0.046, 0.060, 0.024), hsh(ci + vec2(31.0, 5.0))) * 1.6;
+						alb = mix(alb, kc * mix(0.6, 1.2, sqrt(dome)), clump * smoothstep(1.0, 0.7, cd) * sw * 0.7);
+						alb *= 1.0 - 0.12 * smoothstep(0.8, 1.0, cd) * smoothstep(1.45, 1.05, cd) * clump * sw;   // the dark seam round a clump
 						sward_t += cv * 0.6 * clump * step(cd, 1.0);
 					} else {
-						float bden = 0.2 + 0.25 * smoothstep(0.4, 0.8, vn(sq * 0.006 + vec2(7.0, 3.0)));
-						float bush = step(ch, bden) * step(cd, 1.0);
+						// (the owner, 2026-12-09: the middle distance's bushes "look almost like skin tags all over the landscape": one cell in
+						// two to five, every one a hard dark disc of one size. Now fewer, in drifts, of many sizes, near the sward's tone, soft-edged)
+						float bden = 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq * 0.006 + vec2(7.0, 3.0)));
+						float bush = step(ch, bden) * smoothstep(1.0, 0.72, cd);
 						// the shadow: a bush about 2.4 m tall throws it away from the sun; the cell is looked up where the sun's ray
 						// from this point meets that height (a dark patch beside each bush, which is what makes it stand up from the sward)
 						vec2 sxz = sun_w.xz;
@@ -495,7 +497,7 @@ vec2 forest_tilt = vec2(0.0);
 							for (int i = -1; i <= 1; i++) {
 								vec2 c = si + vec2(float(i), float(j));
 								vec2 o = vec2(hsh(c + vec2(5.0, 74.0)), hsh(c + vec2(83.0, 9.0))) * 0.7 + 0.15;
-								float rad = 0.30 + 0.22 * hsh(c + vec2(19.0, 3.0));
+								float rad = 0.14 + 0.38 * pow(hsh(c + vec2(19.0, 3.0)), 1.6);
 								float dn = length((sg - c - o) / rad);
 								shd = max(shd, step(hsh(c + vec2(47.0, 29.0)), bden) * smoothstep(1.1, 0.8, dn));
 							}
@@ -504,10 +506,10 @@ vec2 forest_tilt = vec2(0.0);
 						float bfam = hsh(ci + vec2(13.0, 57.0));
 						vec3 bca = bfam > 0.8 ? vec3(0.060, 0.080, 0.022) : (bfam > 0.5 ? vec3(0.030, 0.066, 0.046) : vec3(0.040, 0.072, 0.028));
 						vec3 bcb = bfam > 0.8 ? vec3(0.090, 0.098, 0.030) : (bfam > 0.5 ? vec3(0.046, 0.080, 0.058) : vec3(0.066, 0.084, 0.034));
-						vec3 bc = mix(bca, bcb, hsh(ci + vec2(9.0, 9.0)));
-						alb = mix(alb, alb * 0.55, shd * (1.0 - bush) * caa * sw);
+						vec3 bc = mix(bca, bcb, hsh(ci + vec2(9.0, 9.0))) * 1.5;
+						alb = mix(alb, alb * 0.74, shd * (1.0 - bush) * caa * sw);
 						alb = mix(alb, bc * mix(0.7, 1.3, sqrt(dome)), bush * caa * sw);
-						alb = mix(alb, alb * (1.0 - 0.45 * bden), (1.0 - caa) * sw);   // a far pixel: the bushes' and their shadows' mean
+						alb = mix(alb, alb * (1.0 - 0.3 * bden), (1.0 - caa) * sw);   // a far pixel: the bushes' and their shadows' mean
 						sward_t += cv * 0.9 * bush * caa;
 					}
 				}
