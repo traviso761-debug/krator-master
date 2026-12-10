@@ -301,14 +301,15 @@
     "settlements/xanadu-lake/gen/69p-kcity-bundle.js": "e05aea6e11cd3a60705ef7ef6705fd261a4ed648cc4c18ca828cfe794fc33a27",
     "settlements/xanadu-lake/gen/86-bio-31b-core-leafset.js": "5dac9c3450924e1c65a5273e4dd8b498d2a32ffec14f8a8372588c8de2f30f9b",
     "settlements/xanadu-lake/gen/89zc-crops-bundle.js": "120b0f40ce5e7f71577a8efa1cbc52163fe6cdbcfc2aab2f4f7218667fadcd0f",
+    "settlements/xanadu-lake/gen/89zj-xl-mod-menu.js": "92e67342ca587c3ced9c02c593bea03bf35b3ae244f2478225a95d4ce6f5b0dd",
     "settlements/xanadu-lake/gen/89zk-xl-tune.js": "1db11e9c44b648cc2c6140162f67e719dcfcc0efecfd3e2346e5a41527f17afe",
     "settlements/xanadu-lake/kit.json": "19a0c62f33f9a91305421801291247553d77a9cff4c225a4b34110cfe3dd21c8",
     "settlements/xanadu-lake/targets/town/89z-rows.js": "37c569aea3be7ef886b9f7fb61d80f2b778bcd2aa7f416a93f0ceb5a485e3a87",
-    "settlements/xanadu-lake/targets/town/89zl-xl-specs.js": "a3c306b0ba249724f86861ec5a11260e6e9b0b64b6c570e003576235b6a58328",
+    "settlements/xanadu-lake/targets/town/89zl-xl-specs.js": "72ba979b9426703069f035d985fba180be0502e3c43590871d63a031c12ef7c9",
     "settlements/xanadu-lake/targets/town/89zm-xl-fit.js": "57d99712bf69e2475a2c625db337d0d89512de079335a5ace013c0bab6d81410",
     "settlements/xanadu-lake/targets/town/89zn-xl-days.js": "603aa7e477d2f6f427a87b2cb32dba6540c24f9c566579239c750dd60fbfca56",
     "settlements/xanadu-lake/targets/town/89zp-xl-site.js": "24d455dc62e8c129794c41bd9e5faad257b6f26e736f70c4454e8d5a37af82ee",
-    "settlements/xanadu-lake/targets/town/89zq-xl-plan.js": "67c604036f4256f402ba935bfc1a0688ae62d4e665d8dc3547f9460958ad0f16",
+    "settlements/xanadu-lake/targets/town/89zq-xl-plan.js": "7605af0848b12b983229f88f7da0d16da53dde2b03c2250bd4a375ccb3f00616",
     "settlements/xanadu-lake/targets/town/89zu-xl-people.js": "17504a94f9b58600cdf720e9db26025af6891586b6d537242080ea7b8e1f1bd7",
     "settlements/xanadu-lake/targets/town/90q-xl-world.js": "0a33b8aca3ee44b28262ef5a9a83c8fe3c4455b0aba09f122cb62cf88a375f8c",
     "settlements/xanadu-lake/targets/town/90r-xl-build.js": "32f8bc8bdb29ac23c008daded5ba78c404c7164b4e3fcfe0c75d5b3054c33ed4",
@@ -468,7 +469,7 @@
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
     "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
-    "settlements/xanadu-lake": "13ef19226a4c92fcfa3f80071896831399d9d41368e0a25a4ec43f52cc791355",
+    "settlements/xanadu-lake": "b29913d32614a1567b4e2e522283b64b0e3d87063442d7c8e432a7216e109872",
     "settlements/xanadu-lake/targets": "50ac81f970325a3e011f2437818adde426e1278dee5670dd359edfca43a72d79",
     "settlements/xanadu-lake/targets/town": "ea169f6d6cd3777f970ba1e769f26df8b1ccc089bca34ee0e41ca88e46a7e4c5",
     "settlements/xanadu/src": "4cd979a6dd0cce6ea10a40187f399cd486fd288a9f029bbf170e6ae2d83d0670",
@@ -480,16 +481,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/xanadu-lake/build-manifest-town.json": "f2baf13ddb405aefcae81df47eecf886f478f78756ce6d7ff8194bd99183633c",
-    "settlements/xanadu-lake/dist/xanadu-lake.html": "208e037be047e949cde5e18149e8cbb8f3ebae7cda1d3b0691f35114cfb01441",
-    "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b",
-    "settlements/xanadu-lake/gen/89zj-xl-mod-menu.js": "92e67342ca587c3ced9c02c593bea03bf35b3ae244f2478225a95d4ce6f5b0dd"
+    "settlements/xanadu-lake/build-manifest-town.json": "8eaaf256c6a6280f85bd61d7b247e17bb7ae04f4a73505cf3ccb594e470f81bc",
+    "settlements/xanadu-lake/dist/xanadu-lake.html": "344a10f83b5bf67520a5d3c6f7e41f61c2568c15fb44205f445efb2ccd8b4d8c",
+    "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b"
    },
    "outputs_raw": {
-    "settlements/xanadu-lake/build-manifest-town.json": "f2baf13ddb405aefcae81df47eecf886f478f78756ce6d7ff8194bd99183633c",
-    "settlements/xanadu-lake/dist/xanadu-lake.html": "208e037be047e949cde5e18149e8cbb8f3ebae7cda1d3b0691f35114cfb01441",
-    "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b",
-    "settlements/xanadu-lake/gen/89zj-xl-mod-menu.js": "92e67342ca587c3ced9c02c593bea03bf35b3ae244f2478225a95d4ce6f5b0dd"
+    "settlements/xanadu-lake/build-manifest-town.json": "8eaaf256c6a6280f85bd61d7b247e17bb7ae04f4a73505cf3ccb594e470f81bc",
+    "settlements/xanadu-lake/dist/xanadu-lake.html": "344a10f83b5bf67520a5d3c6f7e41f61c2568c15fb44205f445efb2ccd8b4d8c",
+    "settlements/xanadu-lake/dist/xanadu-lake.tex.xanadu.js": "ed8e3e3985da0271b67d36a862fd5bece372b9741847fa5a4c82edd161ec3e3b"
    }
   }
  }

@@ -236,6 +236,269 @@ function xlBandW(key,L,dA,dB,fA,fB,x0,x1,inset){const P=[],n=Math.max(1,Math.cei
  for(let i=0;i<=n;i++){const x=x0+inset+(x1-x0-2*inset)*i/n;P.push(L.P(x,zf(x,fA)-inset));}
  for(let i=n;i>=0;i--){const x=x0+inset+(x1-x0-2*inset)*i/n;P.push(L.P(x,zf(x,fB)+inset));}
  return P;}
+function xlSmoothPts(pts,passes){let P=pts.map(p=>[p[0],p[1]]);
+ for(let it=0;it<passes;it++){if(P.length<3)break;const N=[P[0]];
+  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(i>0)N.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<P.length-2)N.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}
+  N.push(P[P.length-1]);P=N;}
+ const out=[P[0]];for(let i=1;i<P.length;i++){const a=out[out.length-1],b=P[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(d>12){const m=Math.ceil(d/9);for(let k=1;k<=m;k++)out.push([a[0]+(b[0]-a[0])*k/m,a[1]+(b[1]-a[1])*k/m]);}
+  else if(d>=2.5||i===P.length-1)out.push(b);}
+ return out;}
+function xlPlaceDirect(key,L,k,x,z,ry,why,v0,mode){const K=KCITY.lib,SLx=K.SL,PLAN_=K.plan(),D=xlDims(k,v0|0),v=D?D.v:v0|0;if(!D)return null;
+ const q=L.P(x,z),u=[Math.cos(ry),-Math.sin(ry)],o=K.obb(q,u,D.w/2,D.d/2);
+ const lot={id:PLAN_.lots.length,cls:'landmark',role:why,key:k,v,slot:0,wealth:1,x:q[0],z:q[1],y:0,ry,w:D.w,d:D.d,h:D.h,lot:o,bo:o,way:-1,side:0,s:0,born:1,died:null,civic:true,why};
+ if(mode==='water'){lot.y=1.2;lot.water=true;}
+ else{const st=KCITY.stance(o,(a,b)=>L.h(a,b),{maxDrop:12});lot.y=st?st.y:L.h(q[0],q[1]);if(st)lot.drop=st.drop;}
+ PLAN_.lots.push(lot);SLx.hashLot(lot);SLx.register(lot);SLx.R.stampPoly(K.obbCorners(K.obb(q,u,D.w/2+2.6,D.d/2+2.6)),K.OCC.HARD,lot.id);return lot;}
+/* ORGANIC BRANCHING VILLAGE AROUND A CENTRAL MARKET & TEMPLE SQUARE (layout.branch; Weaver, 2026-12-10):
+   No coastal grid: a central market and temple plaza in the flat canyon bowl framed by the Temple, Governor's house, Market Hall
+   and wayside shrines; curved avenues radiating down to the harbour landing, up the gentle loom-house valley floor to the terrace
+   benches, and out across both amphitheatre flanks; secondary contour/spur streets and hillside alleys branching off them; and
+   houses lining the avenues, streets and alleys with larger courtyard dwellings on level valley ground and narrow terraced
+   Atitlan houses climbing the branching hillside lanes. */
+function xlBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,BR=Lay.branch,L=T.L,K=()=>KCITY.lib;
+ const sq=BR.sq,hx=BR.hx==null?0:BR.hx,west=-Lay.half,halfE=Lay.halfE==null?Lay.half:Lay.halfE,top=G.benches.length?G.benches[G.benches.length-1].d1:320;
+ const sqPoly=[[sq.x-30,sq.z+26],[sq.x+30,sq.z+26],[sq.x+34,sq.z+22],[sq.x+34,sq.z-22],[sq.x+30,sq.z-26],[sq.x-30,sq.z-26],[sq.x-34,sq.z-22],[sq.x-34,sq.z+22]];
+ const tq=xlQuarterTargets(key);T.quarterTarget=tq;
+ T.blocks=S.quarters.map((q,qi)=>({id:'br-'+q.id,i:qi,j:0,quarter:q.id,kind:q.id,poly:[L.P(-360,10),L.P(280,10),L.P(280,-560),L.P(-360,-560)]}));
+ const gradP=(x,z)=>[(xlH(key,x+3,z)-xlH(key,x-3,z))/6,(xlH(key,x,z+3)-xlH(key,x,z-3))/6];
+ return[
+ {name:'the ground',run(C){const k=K(),R=k.SL.R=new k.Raster(C.tune.rasterHalf,C.tune.cell);R.occ.fill(k.OCC.OUT);
+   const Z=[];for(let x=west-60;x<=halfE+60;x+=30)Z.push(L.P(x,xlShoreZ(key,x)-3));
+   for(let x=halfE+60;x>=west-60;x-=30)Z.push(L.P(x,xlHugT(key)?xlRowZ(key,x,top+16):xlShoreZ(key,x)-top-16));
+   k.SL.R.land=KCITY.site.zoneRaster(R,Z,{dry:1,h:L.h});k.SL.minSpacing=14;k.plan().zone=Z;
+   const mq=sqPoly.map(p=>L.P(p[0],p[1]));R.stampPoly(mq,k.OCC.GREEN,-1);
+   k.plan().greens.push({id:0,kind:'plaza',poly:mq,district:'the central market and temple square',born:2});
+   for(const F of T.fields)R.stampPoly(F.poly.map(p=>L.P(p[0],p[1])),k.OCC.GREEN,-1);}},
+ {name:'the civic pieces',run(C){const civ=[],push=l=>{if(l)civ.push(l);};
+   /* 1. Harbour landing at the canyon mouth & waterfront works */
+   push(xlPlaceDirect(key,L,'xa_ghat',hx,xlShoreZ(key,hx)-1.7,0,XL.WHY.xa_ghat,0,'water'));
+   push(xlPlaceDirect(key,L,'xa_quay',hx-38,xlShoreZ(key,hx-38)-3.0,0,XL.WHY.xa_quay,0,'water'));
+   const cur=[hx+22,hx-63];
+   for(const w of S.works){if(w.at!=='shore')continue;const D=xlDims(w.key,0);if(!D)continue;
+    for(let i=0;i<w.n;i++){let best=null;
+     for(const sd of[0,1]){const dir=sd===0?1:-1,x0=sd===0?cur[0]+D.w/2:cur[1]-D.w/2;
+      const f=xlBeachFit(key,D,x0,dir);if(!f)continue;const sp=xlBoxSpan(key,f.x,f.z,f.ry,D.w,D.d);if(!best||sp<best.sp)best={sd,f,sp};}
+     if(best){push(xlPlaceDirect(key,L,w.key,best.f.x,best.f.z,best.f.ry,XL.WHY[w.key]||'a work',i%3,'ground'));
+      if(best.sd===0)cur[0]=best.f.x+D.w/2+8;else cur[1]=best.f.x-D.w/2-8;}}}
+   /* 2. The Central Market & Temple Square landmarks: Temple at the uphill south head, Governor on the west, Market Hall on the east */
+   push(xlPlaceDirect(key,L,'xa_temple',sq.x,sq.z-55,0,XL.WHY.xa_temple,0,'ground'));
+   push(xlPlaceDirect(key,L,'xa_governor',sq.x-58,sq.z,Math.PI/2,XL.WHY.xa_governor,0,'ground'));
+   push(xlPlaceDirect(key,L,'xa_shops',sq.x+53,sq.z,-Math.PI/2,XL.WHY.xa_shops,0,'ground'));
+   const sh=S.works.find(w=>w.key==='xa_wayside_shrine');
+   if(sh){
+    if(sh.n>=1)push(xlPlaceDirect(key,L,'xa_wayside_shrine',sq.x-22,sq.z-39,0,'the west shrine at the temple square',0,'ground'));
+    if(sh.n>=2)push(xlPlaceDirect(key,L,'xa_wayside_shrine',sq.x+22,sq.z-39,0,'the east shrine at the temple square',1,'ground'));
+    if(sh.n>=3&&G.benches.length){const bp=xlAt(key,-60,G.benches[0].d0+17);push(xlPlaceDirect(key,L,'xa_wayside_shrine',bp[0],bp[1],Math.PI/2,'the wayside shrine at the upper valley head',2,'ground'));}}
+   T.civic=civ;}},
+ {name:'branching avenues, streets and alleys',run(C){const k=K(),S_=k.SL,R=S_.R,OCC=k.OCC;
+   const addW=(cls,ptsP,tag,wOpt)=>{const pts=ptsP.map(p=>L.P(p[0],p[1]));if(wOpt!=null)C.tune.width[cls]=wOpt;return S_.addWay(cls,pts,3,{tag});};
+   const onHard=(x,z,m)=>{const q=L.P(x,z);return T.civic.some(l=>{if(!l.bo||l.water)return false;const dx=q[0]-l.bo.c[0],dz=q[1]-l.bo.c[1],u=dx*l.bo.u[0]+dz*l.bo.u[1],v=-dx*l.bo.u[1]+dz*l.bo.u[0];return Math.abs(u)<l.bo.hw+m&&Math.abs(v)<l.bo.hd+m;});};
+   /* 1. The Central Square Promenade (two bowed half-rings meeting at North Harbour Gate & South Temple Forecourt) */
+   const nG=[sq.x,sq.z+32],sG=[sq.x,sq.z-32],nwG=[sq.x-33,sq.z+28],swG=[sq.x-33,sq.z-28],neG=[sq.x+33,sq.z+28],seG=[sq.x+33,sq.z-28];
+   const wProm=addW('avenue',xlSmoothPts([nG,nwG,[sq.x-40,sq.z],swG,sG],1),'the temple square west promenade',7);
+   const eProm=addW('avenue',xlSmoothPts([nG,neG,[sq.x+40,sq.z],seG,sG],1),'the temple square east promenade',7);
+   addW('lane',[nG,[sq.x,sq.z],sG],'the square temple walk',5);
+   addW('lane',[[sq.x-40,sq.z],[sq.x,sq.z],[sq.x+40,sq.z]],'the square market walk',4.5);
+   /* 2. Harbour Strand along the waterfront & Bench agricultural lanes */
+   const strandPts=[];for(let x=-180;x<=160;x+=17){let z=xlShoreZ(key,x)-36;while(onHard(x,z,4.5)&&z>-68)z-=3;strandPts.push([x,z]);}
+   const strand=addW('main',xlSmoothPts(strandPts,1),'the harbour strand',6);
+   const strandAt=x=>{let best=strandPts[0],bd=1e9;for(const p of strandPts){const d=Math.abs(p[0]-x);if(d<bd){bd=d;best=p;}}return[best[0],best[1]];};
+   const b0Pt=x=>xlAt(key,x,G.benches[0].d0+7),b1Pt=x=>xlAt(key,x,G.benches[1].d0+7);
+   for(const B of G.benches){const P=[];for(let x=B.x0+6;x<=B.x1-6;x+=16)P.push(xlAt(key,x,B.d0+7));addW('lane',P,'the lane on bench '+(B.i+1),4.5);}
+   /* 3. Radiating Primary Avenues off the Central Square */
+   const avenues=[wProm,eProm];
+   const avSpecs=[
+    ['the harbour avenue',[nG,[sq.x-3,sq.z+66],[hx-2,sq.z+104],strandAt(hx)]],
+    ['the loom valley avenue',[swG,[-32,sq.z-78],[-35,-308],[-44,-368],[-48,-426],b0Pt(-48),b1Pt(-48)]],
+    ['the east loom loop',[seG,[22,sq.z-78],[12,-304],[-6,-356],[-44,-368]]],
+    ['the west harbour avenue',[nwG,[-76,-116],[-124,-96],[-172,-88],[-198,-94]]],
+    ['the west harbour link',[[-124,-96],[-134,-64],strandAt(-136)]],
+    ['the west amphitheatre avenue',[nwG,[-68,-132],[-114,-154],[-158,-180],[-198,-206]]],
+    ['the southwest spur avenue',[swG,[-72,-214],[-118,-248],[-158,-282],[-188,-312]]],
+    ['the east harbour avenue',[neG,[70,-116],[116,-100],[158,-106],[194,-118]]],
+    ['the east harbour link',[[116,-100],[122,-66],strandAt(122)]],
+    ['the east amphitheatre avenue',[neG,[62,-142],[108,-168],[152,-198],[194,-232]]],
+    ['the southeast valley avenue',[seG,[66,-218],[112,-256],[150,-292],[184,-326]]]];
+   for(const[tg,ctrl]of avSpecs)avenues.push(addW('avenue',xlSmoothPts(ctrl,2),tg,6.5));
+   /* 4. Place the 10 Loom Houses along the gentle Valley & Lower Avenues before secondary streets sprout */
+   const loomSpec=S.works.find(w=>w.key==='xa_loom_house'),loomD=loomSpec?xlDims('xa_loom_house',0):null;
+   if(loomSpec&&loomD){const cands=[];
+    for(const w of avenues.concat([strand])){if(/promenade/.test(w.tag))continue;const F=w.F;
+     for(let s=16;s<F.len-16;s+=11){const a=F.at(s),tan=F.tan(s,4);
+      for(const sd of[1,-1]){const n=[tan[1]*sd,-tan[0]*sd],cL=[a[0]+n[0]*(w.w/2+1.6+loomD.d/2),a[1]+n[1]*(w.w/2+1.6+loomD.d/2)];
+       const px=cL[0]+L.o[0],pz=cL[1]+L.o[1],ry=Math.atan2(-n[0],-n[1]);
+       if(pz>xlShoreZ(key,px)-24||pz<-465)continue;
+       const g=gradP(px,pz),gl=Math.hypot(g[0],g[1]);if(gl>.46)continue;
+       const sp=xlBoxSpan(key,px,pz,ry,loomD.w,loomD.d);if(sp>10.5)continue;
+       const dSq=Math.hypot(px-sq.x,pz-sq.z);
+       cands.push({px,pz,ry,sc:sp*42+Math.abs(dSq-125)*.32+(pz<-210?-18:0)});}}}
+    cands.sort((a,b)=>a.sc-b.sc);
+    let placedL=0;
+    for(const c of cands){if(placedL>=loomSpec.n)break;
+     const q=L.P(c.px,c.pz),u=[Math.cos(c.ry),-Math.sin(c.ry)],bo=k.obb(q,u,loomD.w/2,loomD.d/2),pad=k.obb(q,u,loomD.w/2+4.5,loomD.d/2+4.5);
+     if(R.blockedRect(k.obb(q,u,loomD.w/2+1,loomD.d/2+1),.2))continue;
+     if(S_.streetHit(k.obb(q,u,loomD.w/2+.8,loomD.d/2+.8)))continue;
+     if(T.civic.some(l=>l.bo&&S_.pen(pad,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0))continue;
+     const lot=xlPlaceDirect(key,L,'xa_loom_house',c.px,c.pz,c.ry,XL.WHY.xa_loom_house,placedL%3,'ground');
+     if(lot){T.civic.push(lot);placedL++;}}}
+   /* 5. Sprout Secondary Branching Streets (w=4.5) & Tertiary Hillside Alleys (w=3.0) off the Avenues */
+   const stB=KRAND.stream(KRAND.child(T.seed,'branch-ways')),allWays=k.plan().ways;
+   const nearOtherWay=(x,z,rad,skipIds)=>{const q=L.P(x,z);
+    for(const w of allWays){if(skipIds.indexOf(w.id)>=0)continue;
+     for(let i=1;i<w.pts.length;i++){const a=w.pts[i-1],b=w.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l2=Math.max(1e-9,dx*dx+dz*dz);
+      const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dz)/l2));
+      if(Math.hypot(a[0]+dx*t-q[0],a[1]+dz*t-q[1])<rad)return w;}}
+    return null;};
+   const growBranch=(pStart,dir0,parentW,gen)=>{
+    const step=7.5,maxSteps=gen===1?19:10,minSteps=gen===1?5:3,gapR=gen===1?21:14.5,cls=gen===1?'side':'alley',wUse=gen===1?4.5:3.0;
+    const drift=(stB.next()*2-1)*(gen===1?.08:.14),pts=[pStart.slice()];
+    let p=pStart.slice(),prev=dir0.slice(),joined=false;
+    for(let s=1;s<=maxSteps;s++){
+     const g=gradP(p[0],p[1]),gl=Math.hypot(g[0],g[1]);
+     let dir=prev;
+     if(s>=2&&gl>.04){
+      let c1=[-g[1]/gl,g[0]/gl];if(c1[0]*prev[0]+c1[1]*prev[1]<0)c1=[-c1[0],-c1[1]];
+      const up=[-g[0]/gl*drift,-g[1]/gl*drift],wb=(stB.next()-.5)*.22;
+      const rx=c1[0]+up[0]-c1[1]*wb,rz=c1[1]+up[1]+c1[0]*wb,rl=Math.max(1e-9,Math.hypot(rx,rz));
+      dir=[prev[0]*.32+(rx/rl)*.68,prev[1]*.32+(rz/rl)*.68];const dl=Math.max(1e-9,Math.hypot(dir[0],dir[1]));dir=[dir[0]/dl,dir[1]/dl];}
+     const nx=p[0]+dir[0]*step,nz=p[1]+dir[1]*step;
+     if(nx<-204||nx>200||nz>xlShoreZ(key,nx)-20||nz<-378)break;
+     if(Math.abs(xlH(key,nx,nz)-xlH(key,p[0],p[1]))/step>.46)break;
+     const ng=gradP(nx,nz);if(Math.hypot(ng[0],ng[1])>.88)break;
+     const qL=L.P(nx,nz),occ=R.at(qL[0],qL[1]);
+     if(occ===OCC.OUT||occ===OCC.HARD||occ===OCC.GREEN||onHard(nx,nz,wUse/2+2.2))break;
+     const hitW=nearOtherWay(nx,nz,s<=2?wUse+2:gapR,s<=3?[parentW.id]:[]);
+     if(hitW){
+      if(s>=minSteps&&hitW.id!==parentW.id){const np=hitW.F.nearest(qL),jp=hitW.F.at(np.s);
+       const jPage=[jp[0]+L.o[0],jp[1]+L.o[1]];
+       if(Math.hypot(jPage[0]-p[0],jPage[1]-p[1])<=gapR+6&&!onHard(jPage[0],jPage[1],wUse/2+1.8)){pts.push(jPage);joined=true;}}
+      break;}
+     pts.push([nx,nz]);prev=dir;p=[nx,nz];}
+    if(pts.length<minSteps+1)return null;
+    const sm=xlSmoothPts(pts,1);sm[0]=pStart.slice();if(joined)sm[sm.length-1]=pts[pts.length-1].slice();
+    const w=addW(cls,sm,'branch '+(gen===1?'street ':'alley ')+allWays.length,wUse);w.joined=joined;return w;};
+   const gen1=[];
+   for(const av of avenues){if(/promenade|link/.test(av.tag))continue;
+    const ptsP=av.pts.map(q=>[q[0]+L.o[0],q[1]+L.o[1]]);let acc=0,nextAt=20+stB.next()*12;
+    for(let i=1;i<ptsP.length-1;i++){acc+=Math.hypot(ptsP[i][0]-ptsP[i-1][0],ptsP[i][1]-ptsP[i-1][1]);if(acc<nextAt)continue;
+     acc=0;nextAt=28+stB.next()*14;
+     const tx=ptsP[i+1][0]-ptsP[i-1][0],tz=ptsP[i+1][1]-ptsP[i-1][1],tl=Math.max(1e-9,Math.hypot(tx,tz));
+     for(const sd of(stB.next()<.5?[1,-1]:[-1,1])){
+      const ang=(stB.next()-.5)*.36,nx=(tz/tl)*sd,nz=(-tx/tl)*sd;
+      const dx=nx*Math.cos(ang)-nz*Math.sin(ang),dz=nx*Math.sin(ang)+nz*Math.cos(ang);
+      const br=growBranch(ptsP[i],[dx,dz],av,1);if(br)gen1.push(br);}}}
+   for(const stW of gen1.concat(avenues)){if(/promenade/.test(stW.tag))continue;
+    const ptsP=stW.pts.map(q=>[q[0]+L.o[0],q[1]+L.o[1]]);let acc=0,nextAt=18+stB.next()*12;
+    for(let i=1;i<ptsP.length-1;i++){acc+=Math.hypot(ptsP[i][0]-ptsP[i-1][0],ptsP[i][1]-ptsP[i-1][1]);if(acc<nextAt)continue;
+     acc=0;nextAt=24+stB.next()*14;
+     const tx=ptsP[i+1][0]-ptsP[i-1][0],tz=ptsP[i+1][1]-ptsP[i-1][1],tl=Math.max(1e-9,Math.hypot(tx,tz));
+     for(const sd of[1,-1]){if(stB.next()<.25)continue;
+      const nx=(tz/tl)*sd,nz=(-tx/tl)*sd,br=growBranch(ptsP[i],[nx,nz],stW,2);if(br)break;}}}}},
+ {name:'organic frontage and pocket courts',run(C){const k=K(),S_=k.SL,R=S_.R,OCC=k.OCC;
+   const pools=xlPools(S),atl=([kk])=>/^xa_atl_/.test(kk),fPools={},fxCompact={},aPools={};
+   for(const q of S.quarters){const pq=pools[q.id]||[];
+    aPools[q.id]=pq.filter(atl);
+    const fx=pq.filter(e=>!atl(e)&&xlDims(e[0],0)&&xlDims(e[0],0).w<=20&&xlDims(e[0],0).d<=16);
+    fPools[q.id]=fx.length?fx:pq;
+    const fc=fx.filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=16&&D.d<=15;});
+    fxCompact[q.id]=fc.length?fc:fPools[q.id];}
+   const looms=T.civic.filter(l=>l.key==='xa_loom_house').map(l=>[l.x+L.o[0],l.z+L.o[1]]);
+   const dyes=T.civic.filter(l=>l.key==='xa_dye_works').map(l=>[l.x+L.o[0],l.z+L.o[1]]);
+   const qAt=(px,pz)=>{
+    const dSq=Math.hypot(px-sq.x,pz-sq.z);
+    if(dSq<74||(pz<-390&&px>-135&&px<45))return'temple';
+    if(pz>-92&&px>-38)return'landing';
+    if(pz>-118&&(px<=-38||dyes.some(d=>Math.hypot(px-d[0],pz-d[1])<75)))return'dyes';
+    if((px>-92&&px<62&&pz<=-195&&pz>=-390)||looms.some(l=>Math.hypot(px-l[0],pz-l[1])<52))return'looms';
+    return'town';};
+   const stF=KRAND.stream(KRAND.child(T.seed,'branch-front')),placed=[];
+   const waysOrd=k.plan().ways.slice().sort((a,b)=>{
+    const rk=w=>/promenade/.test(w.tag)?0:w.cls==='avenue'?1:w.cls==='main'?2:w.cls==='side'?3:4;
+    return rk(a)-rk(b)||a.id-b.id;});
+   const pickPool=(qid,gLoc,cls)=>{
+    if(gLoc<=.32)return stF.next()<(cls==='alley'?.75:.96)?fPools[qid]:aPools[qid];
+    if(gLoc<=.60)return stF.next()<(cls==='avenue'?.88:cls==='side'?.72:.52)?fxCompact[qid]:aPools[qid];
+    return aPools[qid];};
+   const aprons=[],mkObb=(c,u,hw,hd)=>({c,u,v:[-u[1],u[0]],hw,hd}),hitApron=bo=>aprons.some(a=>S_.pen(a,bo)>0);
+   const hitAnyLot=bo=>k.plan().lots.some(l=>!l.died&&l.bo&&S_.pen(bo,mkObb(l.bo.c,l.bo.u,l.bo.hw,l.bo.hd))>0);
+   const inForecourt=(px,pz)=>(Math.abs(px-sq.x)<30&&pz<sq.z-17&&pz>sq.z-72)||(px<sq.x-32&&px>sq.x-74&&Math.abs(pz-sq.z)<16)||(px>sq.x+32&&px<sq.x+68&&Math.abs(pz-sq.z)<12);
+   const placeHouse=(kk,D,c,f,blk,marg,why,wayId)=>{
+    const px0=c[0]+L.o[0],pz0=c[1]+L.o[1];if(inForecourt(px0,pz0))return null;
+    const isAtl=/^xa_atl_/.test(kk),u0=[-f[1],f[0]],boTest=mkObb(c,u0,D.w/2+.15,D.d/2+.15);
+    if(hitApron(boTest))return null;
+    let apron=null;
+    if(!isAtl){
+     const hf=xlH(key,px0+f[0]*D.d/2,pz0+f[1]*D.d/2),hb=xlH(key,px0-f[0]*D.d/2,pz0-f[1]*D.d/2);
+     const df=hf<=hb?f:[-f[0],-f[1]],ud=[-df[1],df[0]];
+     apron=mkObb([c[0]+df[0]*(D.d/2+1.45),c[1]+df[1]*(D.d/2+1.45)],ud,D.w/2+.35,1.45);
+     if(hitAnyLot(apron)||hitApron(apron))return null;}
+    const rec=KCITY.courts.place(kk,c,f,blk,{margin:marg,step:12},why,{way:wayId});
+    if(rec&&apron){aprons.push(apron);R.stampPoly(k.obbCorners(apron),OCC.HARD,rec.id);}
+    return rec;};
+   for(const w of waysOrd){if(/^the lane on bench|^the square (temple|market) walk$/.test(w.tag))continue;
+    const F=w.F,isProm=/promenade/.test(w.tag),isStrand=w.tag==='the harbour strand',setB=isProm?1.4:w.cls==='avenue'?1.1:.65;
+    for(const sd of[1,-1]){
+     KCITY.prim.frontageRun({t0:3.5,t1:F.len-3.5,
+      attempt(t){
+       const a=F.at(t+3),tan=F.tan(Math.min(F.len-1,t+3),3),n=[tan[1]*sd,-tan[0]*sd];
+       const pr=[a[0]+n[0]*(w.w/2+6)+L.o[0],a[1]+n[1]*(w.w/2+6)+L.o[1]];
+       if(pr[1]>xlShoreZ(key,pr[0])-(isStrand?37:18))return{adv:4};
+       const qid=qAt(pr[0],pr[1]),g=gradP(pr[0],pr[1]),gl=Math.hypot(g[0],g[1]);
+       const pool=pickPool(qid,gl,w.cls);if(!pool||!pool.length)return{stop:true};
+       const kk=KCITY.courts.pick(stF,pool),D=xlDims(kk,0);if(!D)return{adv:3};
+       if(t+D.w>F.len-2.5)return{stop:true};
+       const m=t+D.w/2,am=F.at(m),tm=F.tan(m,3),nm=[tm[1]*sd,-tm[0]*sd];
+       const c=[am[0]+nm[0]*(w.w/2+setB+D.d/2),am[1]+nm[1]*(w.w/2+setB+D.d/2)],f=[-nm[0],-nm[1]];
+       const isAtl=/^xa_atl_/.test(kk),marg=isAtl?.06:.45;
+       const blk={id:'br-'+qid,kind:qid,wealth:.5};
+       const rec=placeHouse(kk,D,c,f,blk,marg,'branch frontage',w.id);
+       if(!rec){
+        if(!isAtl&&gl<=.60&&fxCompact[qid]&&fxCompact[qid].length){
+         const kc=KCITY.courts.pick(stF,fxCompact[qid]),Dc=xlDims(kc,0);
+         if(Dc&&t+Dc.w<=F.len-2.5){const mc=t+Dc.w/2,ac=F.at(mc),tc=F.tan(mc,3),nc=[tc[1]*sd,-tc[0]*sd];
+          const cc=[ac[0]+nc[0]*(w.w/2+setB+Dc.d/2),ac[1]+nc[1]*(w.w/2+setB+Dc.d/2)];
+          const rc=placeHouse(kc,Dc,cc,[-nc[0],-nc[1]],blk,.40,'branch frontage',w.id);
+          if(rc){placed.push({l:rc,q:qid,px:cc[0]+L.o[0],pz:cc[1]+L.o[1]});return{adv:Dc.w+.6+stF.next()*1.2,rec:rc};}}}
+        if(!isAtl&&aPools[qid]&&aPools[qid].length){
+         const k2=KCITY.courts.pick(stF,aPools[qid]),D2=xlDims(k2,0);
+         if(D2&&t+D2.w<=F.len-2.5){const m2=t+D2.w/2,a2=F.at(m2),t2=F.tan(m2,3),n2=[t2[1]*sd,-t2[0]*sd];
+          const c2=[a2[0]+n2[0]*(w.w/2+.65+D2.d/2),a2[1]+n2[1]*(w.w/2+.65+D2.d/2)];
+          const r2=placeHouse(k2,D2,c2,[-n2[0],-n2[1]],blk,.06,'branch frontage',w.id);
+          if(r2){placed.push({l:r2,q:qid,px:c2[0]+L.o[0],pz:c2[1]+L.o[1]});return{adv:D2.w+.15+stF.next()*.45,rec:r2};}}}
+        return{adv:2.5};}
+       placed.push({l:rec,q:qid,px:c[0]+L.o[0],pz:c[1]+L.o[1]});
+       const gap=isAtl?(.05+stF.next()*.55):(.8+stF.next()*1.8);
+       return{adv:D.w+gap,rec};}});}}
+   /* Pocket court infill in quiet crooks within 20 m of a street/alley so Y-junctions and bends feel organically settled */
+   for(let px=-285;px<=255;px+=8)for(let pz=-445;pz<=-38;pz+=8){
+    const jx=px+(stF.next()*2-1)*2.5,jz=pz+(stF.next()*2-1)*2.5;
+    if(jz>xlShoreZ(key,jx)-38)continue;
+    const g=gradP(jx,jz),gl=Math.hypot(g[0],g[1]);if(gl>.82)continue;
+    const qL=L.P(jx,jz);if(R.at(qL[0],qL[1])!==OCC.FREE)continue;
+    let bestW=null,bestD=21,bestPt=null;
+    for(const w of waysOrd){const np=w.F.nearest(qL),wp=w.F.at(np.s),d=Math.hypot(wp[0]-qL[0],wp[1]-qL[1]);if(d<bestD){bestD=d;bestW=w;bestPt=wp;}}
+    if(!bestW||bestD<6)continue;
+    const qid=qAt(jx,jz),pool=gl<=.56&&stF.next()<.70?fxCompact[qid]:aPools[qid];if(!pool||!pool.length)continue;
+    const kk=KCITY.courts.pick(stF,pool),D=xlDims(kk,0);if(!D)continue;
+    const fx=bestPt[0]-qL[0],fz=bestPt[1]-qL[1],fl=Math.max(1e-9,Math.hypot(fx,fz)),f=[fx/fl,fz/fl];
+    const isAtl=/^xa_atl_/.test(kk),rec=placeHouse(kk,D,qL,f,{id:'br-'+qid,kind:qid,wealth:.5},isAtl?.08:.45,'pocket court',bestW.id);
+    if(rec)placed.push({l:rec,q:qid,px:jx,pz:jz});}
+   /* Re-assign overflow between adjacent quarters & trim farthest fringe tips to hit each quarter's household target */
+   const anchorQ={temple:[sq.x,sq.z],landing:[hx,-32],dyes:[hx-75,-48],looms:[-20,-280],town:[sq.x,sq.z]};
+   const byQ={};for(const q of S.quarters)byQ[q.id]=[];
+   for(const e of placed)byQ[e.q].push(e);
+   /* If a specialized quarter is slightly short while `town` has surplus nearby, let adjacent houses join that quarter */
+   for(const q of S.quarters){if(q.id==='town')continue;const tqQ=tq[q.id]==null?0:tq[q.id],tqT=tq.town==null?0:tq.town,need=tqQ-byQ[q.id].length;
+    if(need>0&&byQ.town.length>tqT){const a=anchorQ[q.id]||[sq.x,sq.z];
+     byQ.town.sort((u,v)=>Math.hypot(u.px-a[0],u.pz-a[1])-Math.hypot(v.px-a[0],v.pz-a[1]));
+     const take=byQ.town.splice(0,Math.min(need,byQ.town.length-tqT));
+     for(const e of take){e.q=q.id;e.l.court='br-'+q.id;byQ[q.id].push(e);}}}
+   for(const q in byQ){const a=anchorQ[q]||[sq.x,sq.z],want=tq[q]==null?byQ[q].length:tq[q];
+    byQ[q].sort((u,v)=>{
+     const du=Math.hypot(u.px-a[0],u.pz-a[1])+(Math.hypot(...gradP(u.px,u.pz))*95),dv=Math.hypot(v.px-a[0],v.pz-a[1])+(Math.hypot(...gradP(v.px,v.pz))*95);
+     return du-dv||u.l.id-v.l.id;});
+    byQ[q].slice(want).forEach(e=>{e.l.died=13;e.l.why='let go: quarter full';});}}}];}
 function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=()=>KCITY.lib,R0=Lay.road,rows=Lay.rows,top=G.benches.length?G.benches[G.benches.length-1].d1:rows[rows.length-1];
  const west=-Lay.half,eastAll=G.stream?G.stream.x+80:Lay.half+60,mk=Lay.market||null,md0=mk?(mk.d0==null?R0+6:mk.d0):0,mkP=mk?[xlAt(key,mk.x-mk.w/2,md0),xlAt(key,mk.x+mk.w/2,md0),xlAt(key,mk.x+mk.w/2,md0+mk.d),xlAt(key,mk.x-mk.w/2,md0+mk.d)]:null;
  /* layout.halfE: the blocks' east edge when the town stops short of its half-width there (Weaver: its census keeps the houses nearest the
@@ -648,7 +911,7 @@ function xlWayParts(ways){const pts=[],par=ways.map((_,i)=>i),f=i=>par[i]===i?i:
 function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no spec '+key);
  /* the regular blocks' probe (layout.fixedBlocks under 1): the town once with no regular block, its houses counted by block, before
     this run (a run inside a run spoiled the outer's plan) */
- if(S.layout.atitlan&&XL.ATL&&S.layout.fixedBlocks!=null&&S.layout.fixedBlocks<1&&!XL._bcount[key]&&XL._probing!==key){XL._probing=key;let T0;try{T0=xlRun(key);}finally{XL._probing=null;}
+ if(!S.layout.branch&&S.layout.atitlan&&XL.ATL&&S.layout.fixedBlocks!=null&&S.layout.fixedBlocks<1&&!XL._bcount[key]&&XL._probing!==key){XL._probing=key;let T0;try{T0=xlRun(key);}finally{XL._probing=null;}
       const c={},pip=(q,p)=>{let o=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>q[1])!==(p[j][1]>q[1])&&q[0]<(p[j][0]-p[i][0])*(q[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])o=!o;return o;};for(const P of T0.place)if(P.kind==='house'){const B=T0.blocks.find(B=>pip([P.x,P.z],B.poly));if(B)c[B.id]=(c[B.id]||0)+1;}
       XL._bcount[key]=c;}const G=xlGeo(key),Lay=S.layout;
  const mid=[0,xlShoreZ(key,0)-(G.benches.length?G.benches[G.benches.length-1].d1:Lay.rows[Lay.rows.length-1])/2];
@@ -656,10 +919,10 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  /* the plan, run again (at most four times) with a larger share of blocks for any quarter that came out short of its
     households, the run with the least shortfall kept: deterministic, each run from the town's own seed */
  let T=null,best=null,marginQ=Object.assign({},Lay.marginQ||{});
- for(let attempt=0;attempt<4;attempt++){
+ for(let attempt=0;attempt<(Lay.branch?1:4);attempt++){
  T={key,seed:XL.seed(key),L,civic:[],blocks:[],fields:xlFields(key),marginQ:Object.assign({},marginQ)};
  const C=KCITY.create({name:'xanadu-lake:'+key,tune:xlTune(Math.ceil(Math.max(Lay.half+260,G.stream?G.stream.x+220:0,(Lay.rows[Lay.rows.length-1]+400)))/10*10,Lay.maxSlope,Lay.atitlan&&XL.ATL?12:null),seed:T.seed,ground:{h:L.h},kit:{dims:xlDims},
-  rand:'krand',index:{order:'insertion'},steps:xlSteps(key,T)});
+  rand:'krand',index:{order:'insertion'},steps:Lay.branch?xlBranchSteps(key,T):xlSteps(key,T)});
  T.C=C;T.plan=C.run();
  const got={};for(const l of T.plan.lots){if(l.died!=null||l.civic||!l.court)continue;const b=T.blocks.find(b=>b.id===l.court);if(b)got[b.quarter]=(got[b.quarter]||0)+1;}
  let short=0;const bump=[];for(const q in T.quarterTarget){const s=T.quarterTarget[q]-(got[q]||0);if(s>0){short+=s;if(s>T.quarterTarget[q]*.05)bump.push(q);}}
@@ -680,7 +943,12 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  xlAtlLots(key,place);xlSlopeHouses(key,place);xlCutLots(key,place);
  // the market's stalls (opt-in extra/88e): two rows in the square's lower half facing their aisle (the hall at its head), the
  // trade from each stall's own hash
- {const D=xlDims('xa_stall',0),mk=Lay.market;if(D&&mk&&S.stalls>0){const per=Math.ceil(S.stalls/2),dx=Math.min(9,(mk.w-16)/per);
+ {const D=xlDims('xa_stall',0),mk=Lay.market,sqB=Lay.branch&&Lay.branch.sq;if(D&&sqB&&S.stalls>0){
+  const xs=[-22,-15.5,-9,9,15.5,22],zs=[8.5,-8.5];
+  for(let r=0;r<2;r++)for(let i=0;i<xs.length&&r*xs.length+i<S.stalls;i++){const x=sqB.x+xs[i],z=sqB.z+zs[r],ry=r?0:Math.PI,v=KRAND.hash(T.seed,r,i)%4;
+   place.push({id:key+':stall:'+r+':'+i,key:'xa_stall',v,x,z,ry,w:D.w,d:D.d,h:D.h,o:{v,y:xlH(key,x,z)+.05},kind:'stall',quarter:'market',wealth:null,why:'a stall of the central market and temple square',water:false,
+    bo:{c:[x,z],u:[Math.cos(ry),-Math.sin(ry)],hw:D.w/2,hd:D.d/2},drop:0});}}
+  else if(D&&mk&&S.stalls>0){const per=Math.ceil(S.stalls/2),dx=Math.min(9,(mk.w-16)/per);
   for(let r=0;r<2;r++)for(let i=0;i<per&&r*per+i<S.stalls;i++){const x=mk.x-(per-1)*dx/2+i*dx,d=(mk.d0==null?Lay.road+6:mk.d0)+(r?19:9),q=xlAt(key,x,d),ry=r?0:Math.PI,v=KRAND.hash(T.seed,r,i)%4;
    place.push({id:key+':stall:'+r+':'+i,key:'xa_stall',v,x:q[0],z:q[1],ry,w:D.w,d:D.d,h:D.h,o:{v,y:xlH(key,q[0],q[1])+.05},kind:'stall',quarter:'market',wealth:null,why:'a stall of the market square',water:false,
     bo:{c:q,u:[Math.cos(ry),-Math.sin(ry)],hw:D.w/2,hd:D.d/2},drop:0});}}}
@@ -688,6 +956,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
     the census lets the farthest blocks go whole (2026-12-08), and a row on through them was a street across the grass */
  const stand=(KCITY.lib.KSPACE||KSPACE).create({cell:40});for(const p of place)if(!p.water&&p.kind!=='stall')stand.insert(p,p.x,p.z,Math.hypot(p.bo.hw,p.bo.hd));
  const lined=(x,z)=>stand.query(x,z,XL.ROW_REACH+30).some(p=>Math.hypot(p.x-x,p.z-z)-Math.hypot(p.bo.hw,p.bo.hd)<XL.ROW_REACH);
+ const linedBr=(x,z)=>stand.query(x,z,46).some(p=>Math.hypot(p.x-x,p.z-z)-Math.hypot(p.bo.hw,p.bo.hd)<14.5);
  /* THE STREETS ONLY WHERE THE TOWN IS (the owner, 2026-12-09: "we shouldn't have long stretches of street with no buildings"):
     a row, a bench lane, a terrace stair and the shore road run only as far as the buildings and fields that line them (XL.ROW_REACH
     m from one), and a stretch inside one longer than XL.GAP_MAX with nothing beside it is cut out, each cut kept only if it leaves
@@ -695,15 +964,31 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z);};
  const fieldAt=(x,z)=>(T.fields||[]).some(f=>f.poly&&(xlInPoly([x,z],f.poly)||f.poly.some((p,i)=>segD(x,z,p,f.poly[(i+1)%f.poly.length])<XL.ROW_REACH+6)));
  const lin=(x,z)=>lined(x,z)||fieldAt(x,z);
- const trimTag=tg=>/^row \d+( \(\d+\))?$/.test(tg)||/^the lane on bench/.test(tg)||/^the terrace stair/.test(tg)||/^the canyon lane/.test(tg)||tg==='the shore road';
+ const isFlankAv=tg=>/^the (west|east|southeast|southwest) (harbour|amphitheatre|valley|spur) avenue$/.test(tg);
+ const trimTag=tg=>/^row \d+( \(\d+\))?$/.test(tg)||/^the lane on bench/.test(tg)||/^the terrace stair/.test(tg)||/^the canyon lane/.test(tg)||tg==='the shore road'||tg==='the harbour strand'||/^branch /.test(tg)||isFlankAv(tg);
  const W=[],gaps=[];
- for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);const tg=w.tag||'';
-  if(trimTag(tg)&&!w.closed){let on=pts.map(p=>lin(p[0],p[1]));const a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;
-   const s0=a,s1=b+1;pts=pts.slice(s0,s1);on=on.slice(s0,s1);if(pts.length<2)continue;
-   const wi=W.length;let k=0;while(k<on.length){if(on[k]){k++;continue;}let e=k;while(e<on.length&&!on[e])e++;
-    let len=0;for(let q=Math.max(1,k);q<=Math.min(on.length-1,e);q++)len+=Math.hypot(pts[q][0]-pts[q-1][0],pts[q][1]-pts[q-1][1]);
-    if(k>0&&e<on.length&&len>XL.GAP_MAX)gaps.push({wi,k,e,len});k=e;}}
-  W.push({cls:w.cls,w:w.w,tag:w.tag,pts,closed:w.closed});}
+ for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);const tg=w.tag||'',isBr=/^branch /.test(tg)||isFlankAv(tg);
+  if(trimTag(tg)&&!w.closed&&!isBr){
+   const on=pts.map(p=>lin(p[0],p[1]));
+   const a=on.indexOf(true),b=on.lastIndexOf(true);if(a<0)continue;
+   pts=pts.slice(a,b+1);const on2=on.slice(a,b+1);if(pts.length<2)continue;
+   const wi=W.length;let k=0;while(k<on2.length){if(on2[k]){k++;continue;}let e=k;while(e<on2.length&&!on2[e])e++;
+    let len=0;for(let q=Math.max(1,k);q<=Math.min(on2.length-1,e);q++)len+=Math.hypot(pts[q][0]-pts[q-1][0],pts[q][1]-pts[q-1][1]);
+    if(k>0&&e<on2.length&&len>XL.GAP_MAX)gaps.push({wi,k,e,len});k=e;}}
+  W.push({cls:w.cls,w:w.w,tag:w.tag,pts,closed:w.closed,_isBr:isBr});}
+ /* Prune unlined outer branch tails leaf-to-root while preserving single-component street connectivity (xlWayParts) */
+ if(Lay.branch){const p0=xlWayParts(W);
+  for(let i=W.length-1;i>=0;i--){const w=W[i];if(!w._isBr)continue;
+   const onB=w.pts.map(p=>linedBr(p[0],p[1]));
+   if(!onB.slice(1).some(Boolean)){const W2=W.filter((_,j)=>j!==i);
+    if(xlWayParts(W2)<=p0){W.splice(i,1);for(const g of gaps)if(g.wi>i)g.wi--;continue;}}
+   const last=onB.lastIndexOf(true);
+   if(last>=1&&last+1<w.pts.length){const old=w.pts;w.pts=old.slice(0,last+1);if(xlWayParts(W)>p0)w.pts=old;}}
+  W.forEach((w,wi)=>{if(!w._isBr)return;const onB=w.pts.map(p=>linedBr(p[0],p[1]));let k=0;
+   while(k<onB.length){if(onB[k]){k++;continue;}let e=k;while(e<onB.length&&!onB[e])e++;
+    let len=0;for(let q=Math.max(1,k);q<=Math.min(onB.length-1,e);q++)len+=Math.hypot(w.pts[q][0]-w.pts[q-1][0],w.pts[q][1]-w.pts[q-1][1]);
+    if(k>0&&e<onB.length&&len>22)gaps.push({wi,k,e,len});k=e;}
+   delete w._isBr;});}
  /* a stretch whose cut would split the town (a stair across the empty belt to the bench fields) stays as a footpath: XL.TRACK_W wide,
     a lane, its tag "(track)" */
  const cut=new Set(),parts=(track)=>{const out=[];W.forEach((w,wi)=>{const g=gaps.filter(g=>g.wi===wi&&(cut.has(g)||track)).sort((p,q)=>p.k-q.k);
