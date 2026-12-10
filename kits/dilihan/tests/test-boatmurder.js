@@ -62,4 +62,15 @@ const plans = towns.slice(0, 4).map(t => BM.planTown(t)), pb = plans.filter(P =>
 T.ok('the town plans: valid primitives, inside the def, under 160,000 triangles, doors kept', pb.length === 0, plans.map(P => P.tris).join(','));
 const broken = { prims: plans[0].prims.concat([{ k: 'box', m: 'adobe', x: 260, y: 0, z: 0, w: 1, h: 1, d: 1, ry: 0 }]), tris: plans[0].tris };
 T.neg('a primitive outside the def is caught', planOK, broken, plans[0]);
+/* the boat graveyard round the town (kits/north-basin/src/42-nb-graveyard.js, NBGRAVE; Travis 2026-12-10): the dam basins'
+   wrecks on their strandlines and the channel, none on the town's ground or on one another, the old lines more broken */
+const GV = require('../../north-basin/src/42-nb-graveyard.js');
+const yards = towns.slice(0, 6).map(t => GV.graveyard({ seed: t.seed, clear: { x: t.centre[0], z: t.centre[1], r: t.radius + 64 } }));
+T.ok('every graveyard clear of its town and of itself, 30 wrecks or more', yards.every(Y => !GV.check(Y).length && Y.field.length >= 30),
+  yards.map(Y => Y.field.length + ':' + GV.check(Y).slice(0, 1)).join(' '));
+const whole = (Y, old) => { const L = Y.field.filter(w => /^grave:l/.test(w.id) && (old ? +w.id.split(':')[1].slice(1) <= 1 : +w.id.split(':')[1].slice(1) >= Y.lines.length - 2));
+  return L.filter(w => w.state === 'whole').length / Math.max(1, L.length); };
+T.ok('the newest strandlines more whole than the oldest', yards.reduce((a, Y) => a + whole(Y, false), 0) > yards.reduce((a, Y) => a + whole(Y, true), 0));
+const Y0 = yards[0], onTown = Object.assign({}, Y0, { field: Y0.field.concat([Object.assign({}, Y0.field[0], { id: 'grave:planted', x: Y0.clear.x, z: Y0.clear.z })]) });
+T.neg('a wreck on the town\'s ground is caught', Y => GV.check(Y).length === 0, onTown, Y0);
 T.done();

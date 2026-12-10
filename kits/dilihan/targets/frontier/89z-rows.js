@@ -60,8 +60,8 @@ const SHEET = {
       keys: [1, 2].map(function (s) { return { key: 'dil_fr_wreckcamp', o: { seed: s }, label: 'Wreck camp #' + s }; })
     },
     {
-      family: 'Boatmurder - the pile and its settlers',
-      keys: [{ key: 'dil_fr_boatmurder', o: { seed: 1 }, label: 'Boatmurder' }]
+      family: 'Boatmurder in the boat graveyard',
+      keys: [{ key: 'dil_fr_boatmurder', o: { seed: 1 }, label: 'Boatmurder and the graveyard' }]
     }
   ]
 };

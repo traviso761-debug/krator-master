@@ -86,7 +86,7 @@ EXTRA_JS = r"""() => {
 FRONTIER_VIEWS = ('Overview|Poor - vault rows on the steppe|Poor - claims of one cell in mud, reed or plate|'
                   'Middle - vault rows on the bench above the bed|Middle and rich - dome courts|Hulk steads on the strandline|Reed houses by the lake|'
                   'Wind towers on the east bed and muster towers on the bench|Civic - fire house, muster hall, granary yard, hulk hall|'
-                  'Hull-Breaker wreck camps|Boatmurder - the pile and its settlers')
+                  'Hull-Breaker wreck camps|Boatmurder in the boat graveyard')
 FRONTIER_JS = r"""() => {
   const R = [];
   /* 1. the three frontier defs, tagged */

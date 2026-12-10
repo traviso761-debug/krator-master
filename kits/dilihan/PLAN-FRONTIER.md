@@ -271,9 +271,19 @@ gate ramp, and a ring of settler houses round the pile; `DLFBM.check` proves roo
 reached from the gate, no house on another or on the pile. `wreckCamp(seed)` is one or two outlaw hulk steads and two to four
 claims, 12 to 30 Hull-Breakers, with a toll house. `planTown` and `planCamp` give the primitives; `88u` draws them as defs
 `dil_fr_boatmurder` and `dil_fr_wreckcamp`, two new rows on the page, and `verify.py` checks them (`boatmurder-town`).
-`tests/test-boatmurder.js` (13). **Not yet:** the pile is DLFBM's stand-in of lake boats (`standInPile`), not the graveyard
-station's own hulks on `core/sockets`; the rooms are records, drawn as openings in the plating, not walked interiors; the
-census gives about 450 to 500 in the stand-in pile of seven boats, so the full 2,000 waits on the graveyard's bigger pile.
+`tests/test-boatmurder.js`.
+
+**Known issues pass (2026-12-10, Travis: "implement known issues pass and interior implementation").** Boatmurder holds about
+2,000: with no pile given, the breakers' yard grows by four hulks until the census reaches it (1,900 to 2,200 over 40 seeds;
+34 to 42 hulks). The yard stands at the head of a boat graveyard (Travis: "use the dambasins hulks to design a boat
+graveyard"): `kits/north-basin/src/42-nb-graveyard.js` (`NBGRAVE`, `[G data]`) lays the dam basins' wrecks (DBW records:
+trawler, coaster, barge, tug; whole, snapped, in pieces, half sunk) on six strandlines, the oldest the most broken, and along a
+dredged channel to the old water, clear of the town; the page draws them with `DBW.draw`. The interiors are drawn: every
+house, tower and civic building on the sheet is hollow (88t `{hollow}`: cells walled round their rooms, the hull's plating cut
+at its door, a floor and ceiling in the hold), its storeys and ladders drawn by 69e and its rooms furnished by 95i; every
+planned door is cut (`KDOORCUT`, 120 of 120); `tools/asbuilt` reads the page (`asbuilt/REVIEW.md`, in the nightly). Still
+solid: Boatmurder's settler houses and the wreck camps (their rooms are records), and the hold rooms are openings in the
+plating, not walked rooms.
 
 | Step | What | Done when |
 |---|---|---|

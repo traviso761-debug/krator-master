@@ -132,18 +132,30 @@ VERN.def({key:'dil_fr_civic',name:'Dilihan Frontier Civic Building',family:'civi
    primitives; drawn here as the houses are. The pile is DLFBM's stand-in of lake boats until the graveyard station's own pile
    is handed over (88v, its header). */
 const DLF_TOWNS=[];   /* {key, town|camp, plan, check} (verify.py reads it) */
+/* the graveyard's wrecks (NBGRAVE, kits/north-basin 42) drawn by the dam basins' own wreck drawer (DBW.draw), in the north
+   basin's salvage and clinker under the wrecks' own rust shading (their vertex colours) */
+let DLF_WRECK_MAT=null;
+function dlfWreckMat(){if(DLF_WRECK_MAT)return DLF_WRECK_MAT;const DS=THREE.DoubleSide,mk=(src,c)=>{const m=(MAT[src]||MAT.nbSalvage).clone();
+  m.vertexColors=true;m.side=DS;m.color=vC(c);return m;};
+ return DLF_WRECK_MAT={hull:mk('nbSalvage',0xc4a898),deck:mk('nbSalvage',0x9a8476),house:mk('nbSalvage',0xb09080),dark:new THREE.MeshStandardMaterial({color:vC(0x16110e),roughness:.9,side:DS})};}
+function dlfGraveyard(G,Y){const M=dlfWreckMat(),flat=()=>0;
+ for(const w of Y.field){const g=DBW.draw(THREE,w,{ground:flat,materials:M});g.traverse(m=>{if(m.isMesh)m.userData.dlfWreck=w.id;});G.add(g);}}
 function dilFrSettle(kind,G,o){
  o=o||{};const seed=o.seed==null?1:o.seed>>>0,key=kind+'@'+seed;
  const T=kind==='boatmurder'?DLFBM.town({seed}):DLFBM.wreckCamp(seed),R=kind==='boatmurder'?DLFBM.planTown(T):DLFBM.planCamp(T);
+ /* Boatmurder stands in the breakers' yard at the head of the graveyard's channel: the field kept clear of the pile and its
+    ring of settlers (Travis, 2026-12-09) */
+ const Y=kind==='boatmurder'&&typeof NBGRAVE!=='undefined'?NBGRAVE.graveyard({seed,clear:{x:T.centre[0],z:T.centre[1],r:T.radius+64}}):null;
+ if(Y)dlfGraveyard(G,Y);
  const b=NBHULK.bounds(R.prims);
  vnReg(kind==='boatmurder'?'Boatmurder, the free town in the pile (the Admiral, the Hull-Breakers)':'A Hull-Breaker wreck camp',(b.x0+b.x1)/2,(b.z0+b.z1)/2,
   Math.max(b.x1-b.x0,b.z1-b.z0)*.5,8,{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:kind==='boatmurder'?['dwelling-multi','civic']:['dwelling-multi','military'],note:key});
  const real=typeof IZDOOR!=='undefined';let n=0;
  for(const p of R.prims){if(p.leaf&&real){IZDOOR.leaf(p.x,p.y,p.z,p.ry,p.w,p.h,Math.max(p.d,.05),p.c?vC(p.c):null,{locked:true,id:'dil_fr_'+key+'.door'+(n++)});continue;}
   dlfPut(p);}
- DLF_TOWNS.push({key,kind,rec:T,plan:R,check:kind==='boatmurder'?DLFBM.check(T):[]});
+ DLF_TOWNS.push({key,kind,rec:T,plan:R,graveyard:Y,check:kind==='boatmurder'?DLFBM.check(T).concat(Y?NBGRAVE.check(Y):['no graveyard']):[]});
 }
-VERN.def({key:'dil_fr_boatmurder',name:'Boatmurder (the free town in the pile)',family:'settlement-frontier',w:420,d:420,h:20,nv:1,
+VERN.def({key:'dil_fr_boatmurder',name:'Boatmurder in the boat graveyard',family:'settlement-frontier',w:880,d:900,h:20,nv:1,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['dwelling-multi','civic']},build:(G,o)=>dilFrSettle('boatmurder',G,o)});
 VERN.def({key:'dil_fr_wreckcamp',name:'Hull-Breaker Wreck Camp',family:'settlement-frontier',w:100,d:20,h:8,nv:3,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['dwelling-multi','military']},build:(G,o)=>dilFrSettle('wreckcamp',G,o)});

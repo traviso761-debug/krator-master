@@ -4,7 +4,8 @@
    elected Admiral who takes the title tongue in cheek, and more and more the Hull-Breakers' (BF-01), to many settlers'
    consternation.
 
-   The kit does not place hulks. DLFBM.town takes a pile of hulk records {id, kind, L, B, H, x, z, heading} (heading: the bow's
+   The page sets the town in the boat graveyard's breakers' yard (kits/north-basin/src/42-nb-graveyard.js, NBGRAVE, keeps the
+   field clear of it). The kit does not place hulks. DLFBM.town takes a pile of hulk records {id, kind, L, B, H, x, z, heading} (heading: the bow's
    direction, (sin h, cos h), as biomes/dambasins' graveyard pile records them) and fits the town into it:
      rooms     in each hulk's hold, level over level on the module along the keel (two abreast in a wide hull), and shacks on
                its deck; each a household, a store, a mess or a still; each with its faction
