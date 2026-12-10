@@ -67,6 +67,10 @@ Cells join edge to edge; a shared edge is one wall, drawn once.
 
 One shared north-basin table in `kits/north-basin/materials.json` (family names agreed with the Dilihan/Jimjam plan). The
 Highlands kit's own families (`turf`, `thatch`, `logs`, `brick`, `plaster`, `rubbleK`, `timber`, `wood`) are read beside it.
+A page binds the shared table as a second pack keyed `northbasin`: `matlib_pack.fragment(kits/north-basin, 'northbasin',
+side=side)` and `KMAT.bindMat('northbasin', MAT, {alias:{...}})`; `kits/dilihan/build.py --frontier` and its
+`targets/frontier/88y-dlfr-matlib.js` are the worked example. `diatomite` and `turfWall` are optional until their sets exist.
+`NBHULK.part(key, {at, w, h, d})` returns plain primitives the host turns into meshes (`kits/dilihan/extra/88u` `dlfPut`).
 
 | Material | Source in the basin | Used for | Family | Library set |
 |---|---|---|---|---|
@@ -79,7 +83,7 @@ Highlands kit's own families (`turf`, `thatch`, `logs`, `brick`, `plaster`, `rub
 | Diatomite blocks | the beds' pale layers | sawn wall blocks on the beds | `diatomite` | `rock.diatomite` (Meshy; PROMPTS-NEEDED section 98) |
 | Fired brick, Jimjam style | iron-rich silt, a local kiln | stoves, chimneys, bands; quoins on rich | `brick` | `brick.red`, `brick.buff` |
 | Gypsum plaster, whitewash | evaporites | the khata's white walls | `plaster` | `plaster`, `stone.rendered` |
-| Sod blocks | drill grass steppe | soddy walls | `turf` | gap: a sod-block wall set (section 10) |
+| Sod blocks | drill grass steppe | soddy walls | `turfWall` | `wall.sod.blocks` (Meshy; PROMPTS-NEEDED section 99) |
 | Sod roof | the same | roofs on poles | `turf` | `roof.turf`, `card.turf.native` |
 | Reed thatch, mats | tugai by the remnant lakes | khata roofs, ceilings, fences | `reed` | `roof.thatch.reed`, `reed.mat.woven`, `reed.bundle` |
 | Poplar poles | golden poplar | rafters, wattle, verandas, lofts | `poplar` | `bark.poplar.euphrates`, `wood.beam` |
