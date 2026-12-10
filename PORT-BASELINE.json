@@ -1700,6 +1700,10 @@
    "bytes": 1775884,
    "sha256": "9bf64ebe883a550f0967b036e43830e489a79021896158cd7245408300247c68"
   },
+  "kits/highlands/dist/highlands-frontier.html": {
+   "bytes": 2472125,
+   "sha256": "e5e9c4bcccad86724d9c8bb0e6baa7cb166614d72309a01d8cbeec47205a4db9"
+  },
   "kits/highlands/dist/highlands-halls.html": {
    "bytes": 2616955,
    "sha256": "d5887bbebc0c731f758bf69c753c55a32c98e41999f2856af37ddf43c3f5a1e8"

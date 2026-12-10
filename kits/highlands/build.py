@@ -4,6 +4,7 @@
     python3 build.py                    # build the sheet (python3 tools/build.py kits/highlands records its inputs)
     python3 build.py --no-checks        # skip the port lint and the shared-scope and seed checks
     python3 build.py --list-sources     # the repo files the page is made of (tools/dep_graph.py)
+    python3 build.py --frontier         # dist/highlands-frontier.html: the north-basin frontier homesteads (PLAN-FRONTIER.md, HF1)
 
 The page is the kit sheet of the kits on the Vernacular's contract (kits/iziz-vernacular/sheet.py: its shell, the Ancients core
 read in place from kits/ancients/src, core/rand, core/tags, core/walk, core/door, core/host, core/atmos/placeholder,
@@ -71,6 +72,32 @@ if '--halls' in sys.argv:
     ksheet.write(S, 'highlands-halls.html', do_checks='--no-checks' not in sys.argv)
     if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-halls.json
         with open(os.path.join(HERE, 'build-manifest-halls.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+    sys.exit(0)
+if '--frontier' in sys.argv:
+    # the highlander frontier homesteads of the north basin (PLAN-FRONTIER.md, HF1; 2026-12-10): dist/highlands-frontier.html, from
+    # targets/frontier/, with core/modhouse, the shared north-basin kit read in place (kits/north-basin: NBHULK's primitives and its
+    # materials as a second pack, 'northbasin', 88x5-nb-matlib-pack.js) and the kit's record, planner and drawer (extra/88p, 88q, 88r)
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import matlib_pack
+    NB_DIR = os.path.join(ROOT, 'kits', 'north-basin')
+    paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+    paths['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
+    paths['88o9-nb-hulk-record.js'] = os.path.join(NB_DIR, 'src', '40-nb-hulk-record.js')
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88p-hl-fr-mod-record.js', '88q-hl-fr-mod-plan.js', '88r-hl-fr-mod-houses.js', '88s-hl-fr-civic.js')})
+    side_nb = {}
+    virtual = {FURN_BUNDLE: furniture_bundle(), '88x5-nb-matlib-pack.js': matlib_pack.fragment(NB_DIR, 'northbasin', side=side_nb)}
+    S = ksheet.compose(HERE, paths, generative=generative + ['88r-hl-fr-mod-houses.js'], pack='highlands', virtual=virtual, target='frontier')
+    S['side'].update(side_nb)
+    BSRC.report()
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'highlands-frontier.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-frontier.json
+        with open(os.path.join(HERE, 'build-manifest-frontier.json'), 'wb') as fh:
             fh.write(open(mf, 'rb').read())
         if prev_mf is not None:
             with open(mf, 'wb') as fh:
