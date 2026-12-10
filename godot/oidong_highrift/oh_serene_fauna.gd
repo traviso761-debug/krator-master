@@ -65,6 +65,30 @@ static func ensure_mist_tex() -> Texture2D:
 	return _mist_tex
 
 
+static var _fallback_grain_alb: Texture2D = null
+static var _fallback_grain_nrm: Texture2D = null
+
+
+static func _ensure_fallback_grain() -> void:
+	if _fallback_grain_alb != null:
+		return
+	var sz := 64
+	var ia := Image.create(sz, sz, false, Image.FORMAT_RGB8)
+	var inrm := Image.create(sz, sz, false, Image.FORMAT_RGB8)
+	for y: int in range(sz):
+		for x: int in range(sz):
+			var g := 0.84 + 0.12 * sin(float(x) * 0.65 + float(y) * 0.22) + 0.04 * cos(float(x) * 1.9 - float(y) * 1.3)
+			var c := clampf(g, 0.68, 1.0)
+			ia.set_pixel(x, y, Color(c, c, c))
+			var nx := 0.5 + 0.08 * cos(float(x) * 0.65 + float(y) * 0.22)
+			var ny := 0.5 + 0.06 * sin(float(y) * 1.3)
+			inrm.set_pixel(x, y, Color(nx, ny, 1.0))
+	ia.generate_mipmaps()
+	inrm.generate_mipmaps()
+	_fallback_grain_alb = ImageTexture.create_from_image(ia)
+	_fallback_grain_nrm = ImageTexture.create_from_image(inrm)
+
+
 static func make_pbr(
 	folder: String,
 	tex_fn: Callable,
@@ -94,6 +118,14 @@ static func make_pbr(
 				m.normal_texture = ntex
 				m.normal_scale = 0.85
 				break
+	if m.albedo_texture == null:
+		# Unhydrated Git LFS worktree fallback: guarantee micro-grain PBR maps rather than flat untextured surfaces
+		_ensure_fallback_grain()
+		m.albedo_texture = _fallback_grain_alb
+		if not m.normal_enabled:
+			m.normal_enabled = true
+			m.normal_texture = _fallback_grain_nrm
+			m.normal_scale = 0.65
 	for rcand: String in ["/roughness.png", "/roughness.jpg", "/roughness.webp"]:
 		if FileAccess.file_exists(folder + rcand):
 			var rtex: Texture2D = tex_fn.call(folder + rcand, "data")

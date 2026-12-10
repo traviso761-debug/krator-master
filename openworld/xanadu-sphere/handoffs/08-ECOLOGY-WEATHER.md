@@ -16,9 +16,13 @@ in bands by a simple food web. Weather comes and goes in cells, and it matters: 
   (wave 1 built); Oidong moon bear, pool deer, mist crane, petal moth, lotus carp; Opal valley opal tahr and mussel.
   `openworld/PLAN-FAUNA.md` (says Xanadu has few animals and Oidong none: update it), `kits/fauna/fauna-lands.js`
   (placement by biome tag). No food-web code anywhere.
-- Godot fauna: `guari/gu_fauna.gd` + `gu_fauna_rigs.gd` (herds from `fauna.glb`, rigged at run time by
-  `krator/fauna_autorig.gd`), `krator/caravan_spawner.gd`, `krator/kmotion.gd` (baked motion), `creature_arena.gd`,
-  `kcombat_creature`, `kcombat_bestiary`. The sphere spawns only caravan glyptodont, camel and yak.
+- Godot fauna: `xanadu/xa_fauna.gd` + `xanadu/xa_fauna_world.gd` (**ready to flip on** — all 23 Xanadu species embodied
+  with 1K-PBR rigs, `64 m` deterministic sphere-cell ring streamer wired into `xanadu_open.gd` behind `--fauna`,
+  `XsDanger` `cloud_leopard`/`gapebill` stretches, 365-day food-web ledger, and `tests/xanadu_fauna_test.gd`; see
+  `HANDOFF-08-XANADU-FAUNA.md` for drop-in `08` activation); `guari/gu_fauna.gd` + `gu_fauna_rigs.gd` (herds from
+  `fauna.glb`, rigged at run time by `krator/fauna_autorig.gd`), `krator/caravan_spawner.gd`, `krator/kmotion.gd` (baked
+  motion), `creature_arena.gd`, `kcombat_creature`, `kcombat_bestiary`. The sphere spawns only caravan glyptodont, camel
+  and yak until `08` mounts `XaFaunaWorld`.
 - The Stalkers (`st_harpooner`, `st_blade`): `kits/mechs/krator-mechs-stalker*.js`; Godot `kcombat_stalker.gd`
   (BURIED → RISING → ACTIVE, the harpoon reel, `data/mechs/stalker_rigs.glb`) via `kparty_combat.enlist_mech`; used
   only in the Party Yard; no buried pose in the kit (`kits/mechs/KNOWN_ISSUES.md`).

@@ -13,6 +13,7 @@ extends Node3D
 
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
+const XaFauna := preload("res://xanadu/xa_fauna.gd")
 const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 
@@ -33,7 +34,7 @@ var _ori_protos := {}
 var _ori_by_species := {}
 var _ori_root: Node3D = null
 var _dream_air: Node3D = null
-var _serene_fauna: RefCounted = null
+var _xa_fauna: RefCounted = null
 var _active_sampler: RefCounted = null
 var last_stats := {}
 
@@ -51,8 +52,8 @@ func _ready() -> void:
 
 func clear_pass() -> void:
 	_active_sampler = null
-	if _serene_fauna != null:
-		_serene_fauna.call("clear_all")
+	if _xa_fauna != null:
+		_xa_fauna.call("clear_all")
 	if _ori_root != null:
 		for ch: Node in _ori_root.get_children():
 			_ori_root.remove_child(ch)
@@ -63,8 +64,8 @@ func clear_pass() -> void:
 
 
 func _process(delta: float) -> void:
-	if _ori_root != null and _ori_root.visible and _serene_fauna != null:
-		_serene_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler)
+	if _ori_root != null and _ori_root.visible and _xa_fauna != null:
+		_xa_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler)
 
 
 func _repo_root() -> String:
@@ -111,9 +112,9 @@ func _ensure_shared_assets() -> void:
 		_ori_ready = true
 		XaOrientalFlora.build_prototypes(_ori_protos, _ori_by_species)
 		XaOrientalFlora.dress_materials(_ori_protos, _repo_root(), _tex_cache, 0.95)
-	if _serene_fauna == null:
-		_serene_fauna = OhSereneFauna.new()
-	_serene_fauna.call("ensure_materials", _repo_root() + "/core/materials/library/", Callable(self, "_tex"))
+	if _xa_fauna == null:
+		_xa_fauna = XaFauna.new()
+	_xa_fauna.call("ensure_materials", _repo_root() + "/core/materials/library/", Callable(self, "_tex"))
 
 
 ## Main entry point called by `biome_testbed.gd` when `current_biome_id == "xanadu"`.
@@ -128,7 +129,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	var repo := _repo_root()
 	var xa_tex := repo + "/biomes/xanadu/tex/"
 	var lib_dir := repo + "/core/materials/library/"
-	var dream_k := 1.12 if station_id == "cloud" else (0.78 if station_id in ["ranges", "gills"] else 0.96)
+	var dream_k := 1.12 if station_id == "cloud" else (0.78 if station_id in ["ranges", "gills", "alph-head"] else 0.96)
 
 	var stats := {
 		"station": station_id,
@@ -144,70 +145,174 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	_dress_buckets(station_id, world_root, sampler, xa_tex, lib_dir, dream_k, stats)
 	_dress_items(station_id, world_root, sampler, xa_tex, lib_dir, dream_k, stats)
 	_populate_oriental_flora(station_id, sampler, stats)
-	_populate_shared_serene_fauna(station_id, sampler, stats)
+	_populate_xanadu_fauna(station_id, sampler, stats)
 	_ensure_dream_air(cam, station_id)
 	last_stats = stats
 
 	return stats
 
 
-func _populate_shared_serene_fauna(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
-	if _serene_fauna == null or sampler == null:
+func _sp(fgrp: Node3D, sampler: RefCounted, sp: String, wx: float, wz: float, yaw: float, rr: float = 4.0, sc: float = 1.0, var_i: int = 0) -> int:
+	var n: Node3D = _xa_fauna.call("spawn_species", fgrp, sampler, sp, wx, wz, yaw, rr, sc, var_i) as Node3D
+	return 1 if n != null else 0
+
+
+func _populate_xanadu_fauna(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
+	if _xa_fauna == null or sampler == null:
 		return
 	var fgrp := Node3D.new()
-	fgrp.name = "XanaduSharedSereneFauna"
+	fgrp.name = "XanaduFauna"
 	_ori_root.add_child(fgrp)
 	var total := 0
 	match station_id:
 		"steppe":
-			# Shared with Oidong & High Rift: Shangri-La cranes, tufted cloud musk-deer & white-eared pheasants in the orchard meadow
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -468.0, 1928.0, -0.55, 0.8, 1.08)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -464.5, 1925.5, -0.35, 0.8, 1.02)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", -466.5, 1925.0, -0.75, 0.8, 1.08)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", -459.0, 1922.0, -0.45, 3.5, 0.98)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -470.2, 1929.4, -0.65, 0.6, 1.08)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -469.0, 1927.2, -0.25, 1.2, 1.02)
-			total = 6
+			# Orchard meadows, dry outer spurs & Sacred River lotus shallows:
+			# Imperial Peafowl (displaying 11-plume 3D-ocelli wheel!), Plateau Kiang band, Shaggy Yak & Alpaca pasture,
+			# Dry-Margin Clubback 4-club hexapod, Shangri-La cranes, musk-deer, pheasants, Brocade Koi & Mandarin Ducks!
+			total += _sp(fgrp, sampler, "imperial_peafowl", -467.8, 1927.2, -0.42, 0.0, 1.18)
+			total += _sp(fgrp, sampler, "imperial_peafowl", -465.2, 1928.8, -0.85, 1.8, 1.06)
+			total += _sp(fgrp, sampler, "plateau_kiang", -462.5, 1922.5, -0.55, 2.2, 1.04)
+			total += _sp(fgrp, sampler, "plateau_kiang", -458.8, 1920.2, -0.35, 3.8, 0.98)
+			total += _sp(fgrp, sampler, "plateau_kiang", -464.8, 1918.5, -0.68, 3.2, 1.02)
+			total += _sp(fgrp, sampler, "yak", -471.2, 1923.8, 0.32, 1.8, 1.06)
+			total += _sp(fgrp, sampler, "yak", -474.6, 1920.8, 0.12, 2.8, 0.98)
+			total += _sp(fgrp, sampler, "alpaca", -469.2, 1919.4, 0.18, 2.0, 1.04)
+			total += _sp(fgrp, sampler, "alpaca", -467.0, 1917.4, -0.15, 2.5, 0.96)
+			total += _sp(fgrp, sampler, "clubback", -534.0, 1902.0, 0.72, 0.8, 1.0)
+			total += _sp(fgrp, sampler, "shangri_crane", -468.6, 1929.4, -0.55, 0.8, 1.06)
+			total += _sp(fgrp, sampler, "shangri_crane", -464.0, 1925.8, -0.35, 0.8, 1.02)
+			total += _sp(fgrp, sampler, "cloud_musk_deer", -466.5, 1925.0, -0.75, 0.8, 1.06)
+			total += _sp(fgrp, sampler, "eared_pheasant", -470.2, 1930.0, -0.65, 0.6, 1.08)
+			# Sacred River shallows (`water:1` at `(-381.9, 1958.9)`..`(-361.8, 1952.1)`):
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -381.9, 1958.9, 0.4, 1.8, 1.15, 0)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -380.8, 1958.3, 1.2, 1.8, 1.10, 1)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -382.7, 1959.4, -0.7, 1.8, 1.12, 2)
+			total += _sp(fgrp, sampler, "mandarin_teal", -379.8, 1957.9, 0.6, 1.5, 1.14)
+			total += _sp(fgrp, sampler, "mandarin_teal", -383.2, 1959.8, 0.9, 1.5, 1.08)
+			total += _sp(fgrp, sampler, "ice_lake_char", -361.8, 1952.1, 0.3, 2.5, 1.05)
+			total += _sp(fgrp, sampler, "giant_pike", -321.9, 1942.1, -0.5, 1.8, 1.04)
 		"floor":
-			# Shared with Oidong: Cloud-bamboo red pandas, Shangri-La cranes, tufted musk-deer & eared pheasants
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", -1291.5, -117.6, 0.85, 0.5, 1.18)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", -1293.2, -119.0, 0.55, 0.5, 1.10)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -1297.5, -122.5, 0.75, 1.5, 1.06)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", -1296.0, -119.8, 0.95, 1.5, 1.05)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -1290.0, -116.4, 0.70, 0.5, 1.10)
-			total = 5
+			# Climax Valley Floor Canopy & Adjacent Salt Lake Bay:
+			# Silken Cloud-Gibbons perched in climax tree crowns, Imperial Peafowl fan display, Red Pandas, Cranes,
+			# Musk-Deer & Pheasants on the bamboo glade, plus Lake Plesiosaur, Sturgeon, Char & Divers in the Salt Lake bay!
+			total += _sp(fgrp, sampler, "imperial_peafowl", -1291.2, -117.2, 0.65, 0.0, 1.20)
+			total += _sp(fgrp, sampler, "imperial_peafowl", -1294.6, -120.2, 0.95, 1.6, 1.06)
+			# Grounded mossy nurse-log in the sunlit glade with a pair of Silken Cloud-Gibbons + upper canopy gibbon!
+			var log_p := OhSereneFauna._safe_ground_point(sampler, -1295.6, -121.0, false)
+			var nlog := MeshInstance3D.new()
+			var nmesh := CylinderMesh.new()
+			nmesh.top_radius = 0.24
+			nmesh.bottom_radius = 0.28
+			nmesh.height = 2.6
+			nlog.mesh = nmesh
+			nlog.material_override = (_xa_fauna.get("_mats") as Dictionary).get("canopy_bough")
+			nlog.position = log_p + Vector3(0.0, 0.16, 0.0)
+			nlog.rotation_degrees = Vector3(0.0, -38.0, 90.0)
+			fgrp.add_child(nlog)
+			if _xa_fauna.call("spawn_perched_at", fgrp, "cloud_gibbon", log_p + Vector3(0.32, 0.34, -0.25), -0.92, 1.24) != null:
+				total += 1
+			if _xa_fauna.call("spawn_perched_at", fgrp, "cloud_gibbon", log_p + Vector3(-0.36, 0.36, 0.28), -0.72, 1.14) != null:
+				total += 1
+			total += _sp(fgrp, sampler, "cloud_gibbon", -1404.0, -220.0, 0.75, 0.0, 1.14)
+			total += _sp(fgrp, sampler, "red_panda", -1292.4, -118.2, 0.85, 0.5, 1.16)
+			total += _sp(fgrp, sampler, "red_panda", -1293.8, -119.4, 0.55, 0.5, 1.08)
+			total += _sp(fgrp, sampler, "shangri_crane", -1297.5, -122.5, 0.75, 1.5, 1.06)
+			total += _sp(fgrp, sampler, "cloud_musk_deer", -1296.0, -119.8, 0.95, 1.5, 1.05)
+			total += _sp(fgrp, sampler, "eared_pheasant", -1290.0, -116.4, 0.70, 0.5, 1.10)
+			# Salt Lake cove (`(-1040, -1024)` in FarWater / FarTerrain):
+			total += _sp(fgrp, sampler, "lake_plesiosaur", -1040.0, -1024.0, -0.45, 4.5, 1.06)
+			total += _sp(fgrp, sampler, "lake_sturgeon", -1034.0, -1018.0, 0.35, 3.5, 1.04)
+			total += _sp(fgrp, sampler, "ice_lake_char", -1046.0, -1020.0, 0.85, 3.5, 1.05)
+			total += _sp(fgrp, sampler, "lake_diver", -1036.0, -1028.0, -0.25, 2.5, 1.08)
 		"cloud":
-			# Cloud-belt karst & moss woods: red pandas, tufted musk-deer, golden takin & eared pheasants
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", 396.0, 1230.0, 1.35, 3.5, 1.06)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", 408.0, 1234.0, 1.55, 5.0, 1.0)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", 424.0, 1239.0, 1.25, 5.5, 0.98)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", 392.0, 1228.5, 1.75, 3.0, 1.02)
-			total = 4
+			# Cloud-Belt Karst & Moss Forest:
+			# Cloud Leopard ambush felids on karst crags, Silken Cloud-Gibbons on mossy boughs, Highland Reindeer,
+			# Golden Cloud-Takin, Red Pandas, Musk-Deer & Eared Pheasants
+			total += _sp(fgrp, sampler, "cloud_leopard", 402.5, 1232.0, -0.65, 0.4, 1.12)
+			total += _sp(fgrp, sampler, "cloud_leopard", 496.0, 1136.0, 0.55, 1.2, 1.06)
+			total += _sp(fgrp, sampler, "cloud_gibbon", 398.5, 1230.5, -0.45, 0.0, 1.18)
+			total += _sp(fgrp, sampler, "cloud_gibbon", 406.0, 1235.5, -0.95, 0.0, 1.12)
+			total += _sp(fgrp, sampler, "reindeer", 413.0, 1236.0, -0.85, 2.0, 1.04)
+			total += _sp(fgrp, sampler, "reindeer", 417.5, 1238.5, -0.60, 2.5, 0.98)
+			total += _sp(fgrp, sampler, "red_panda", 396.0, 1230.0, 1.35, 1.5, 1.08)
+			total += _sp(fgrp, sampler, "cloud_musk_deer", 408.0, 1234.0, 1.55, 2.5, 1.02)
+			total += _sp(fgrp, sampler, "golden_takin", 424.0, 1239.0, 1.25, 4.0, 1.0)
+			total += _sp(fgrp, sampler, "eared_pheasant", 393.5, 1228.5, 1.75, 1.5, 1.06)
 		"descent":
-			# Terraced river descent: Shangri-La cranes, red pandas, eared pheasants & giant oasis terrapin
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -994.0, -1072.0, -2.15, 4.5, 1.04)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "shangri_crane", -1001.0, -1077.0, -1.85, 4.5, 0.98)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "red_panda", -986.0, -1066.0, -2.35, 3.5, 1.05)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -983.0, -1064.0, -1.95, 3.0, 1.02)
-			if _serene_fauna.call("spawn_peaceful_herbivore", fgrp, sampler, "thermal_macaque", -1008.0, -1082.0, -2.0, 3.5) != null:
-				total += 1
-			total += 4
+			# Terraced River Descent & Deep Ālph Gorge Pools:
+			# Deep Gorge Lake Plesiosaur, Armoured Lake Sturgeon, Brocade Lotus Koi Carp (`kohaku`, `yamabuki`, `jade_sanke`),
+			# Jade-Winged Mandarin Ducks, Crested Lake Divers, Ice-Lake Char, Giant Reed-Pike, Dry-Bench Clubback,
+			# Imperial Peafowl, Cloud Gibbons, Cloud Leopard & Soaring Bone-Eater!
+			total += _sp(fgrp, sampler, "lake_plesiosaur", -1330.2, -1274.7, 0.78, 1.5, 1.05)
+			total += _sp(fgrp, sampler, "lake_sturgeon", -1333.0, -1277.2, 0.65, 2.0, 1.04)
+			total += _sp(fgrp, sampler, "lake_diver", -1327.8, -1272.4, 0.92, 1.2, 1.12)
+			total += _sp(fgrp, sampler, "mandarin_teal", -1283.4, -1229.8, 0.55, 1.0, 1.18)
+			total += _sp(fgrp, sampler, "mandarin_teal", -1284.6, -1230.9, 0.82, 1.0, 1.12)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -1282.8, -1229.2, 0.35, 1.2, 1.22, 0)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -1283.9, -1230.3, 1.15, 1.2, 1.18, 1)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -1285.0, -1231.2, -0.45, 1.2, 1.20, 2)
+			total += _sp(fgrp, sampler, "ice_lake_char", -1179.6, -1130.6, 0.45, 1.8, 1.08)
+			total += _sp(fgrp, sampler, "ice_lake_char", -1181.2, -1131.8, 0.72, 1.8, 1.02)
+			total += _sp(fgrp, sampler, "giant_pike", -1281.8, -1228.5, -0.65, 1.2, 1.06)
+			total += _sp(fgrp, sampler, "clubback", -1224.0, -1248.0, 0.62, 0.6, 1.02)
+			total += _sp(fgrp, sampler, "imperial_peafowl", -1219.5, -1251.5, 0.42, 0.0, 1.16)
+			total += _sp(fgrp, sampler, "cloud_gibbon", -996.0, -1074.0, -1.8, 0.0, 1.14)
+			total += _sp(fgrp, sampler, "cloud_leopard", -1256.0, -1188.0, 0.35, 1.0, 1.06)
+			total += _sp(fgrp, sampler, "bone_eater", -1240.0, -1240.0, 0.0, 30.0, 1.08)
+			total += _sp(fgrp, sampler, "shangri_crane", -994.0, -1072.0, -2.15, 2.5, 1.04)
+			total += _sp(fgrp, sampler, "red_panda", -986.0, -1066.0, -2.35, 2.0, 1.05)
+			total += _sp(fgrp, sampler, "eared_pheasant", -983.0, -1064.0, -1.95, 2.0, 1.04)
 		"ranges":
-			# High limestone pinnacles & subalpine: Golden Cloud-Takin, chamois & eared pheasants
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", -88.0, 1974.0, 0.35, 5.5, 1.04)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", -80.0, 1984.0, -0.25, 5.5, 0.96)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", -94.0, 1966.0, 0.55, 3.5, 1.02)
-			if _serene_fauna.call("spawn_peaceful_herbivore", fgrp, sampler, "vicuna", -72.0, 1994.0, 0.15, 6.5) != null:
-				total += 1
-			total += 3
+			# High Limestone Pinnacles & Subalpine (`5,500-6,220 m`):
+			# Woolly Frost Trunker 6-limbed cushion browsers, Highland Gapebill boulder ambusher (splitting cobalt-blue beak!),
+			# Bearded Bone-Eaters (1 crag-perched + 2 thermal-soaring), Cloud Leopard, Plateau Kiang, Yak, Reindeer, Alpaca & Takin!
+			total += _sp(fgrp, sampler, "frost_trunker", -84.8, 1973.6, -0.35, 0.3, 1.10)
+			total += _sp(fgrp, sampler, "frost_trunker", -86.6, 1976.4, -0.15, 1.5, 1.02)
+			total += _sp(fgrp, sampler, "frost_trunker", -89.8, 1979.4, 0.72, 1.8, 0.94)
+			total += _sp(fgrp, sampler, "gapebill", -81.4, 1973.2, -0.62, 0.2, 1.04)
+			total += _sp(fgrp, sampler, "bone_eater", -83.2, 1971.0, -0.45, 0.0, 1.16)
+			total += _sp(fgrp, sampler, "bone_eater", -84.0, 1978.0, 0.0, 26.0, 1.12)
+			total += _sp(fgrp, sampler, "bone_eater", -68.0, 1998.0, 1.8, 34.0, 1.06)
+			total += _sp(fgrp, sampler, "cloud_leopard", -91.8, 1969.2, 0.62, 0.5, 1.08)
+			total += _sp(fgrp, sampler, "plateau_kiang", -74.0, 1990.0, 0.22, 3.0, 1.04)
+			total += _sp(fgrp, sampler, "plateau_kiang", -70.5, 1993.5, 0.08, 3.5, 0.98)
+			total += _sp(fgrp, sampler, "yak", -66.5, 1997.5, -0.28, 2.5, 1.06)
+			total += _sp(fgrp, sampler, "reindeer", -78.5, 1986.5, 0.35, 2.5, 1.04)
+			total += _sp(fgrp, sampler, "alpaca", -76.0, 1988.8, 0.15, 2.2, 1.02)
+			total += _sp(fgrp, sampler, "golden_takin", -80.0, 1984.0, -0.25, 3.5, 1.02)
+			total += _sp(fgrp, sampler, "eared_pheasant", -93.5, 1967.5, 0.55, 2.0, 1.04)
 		"gills":
-			# Karst White Gills benches: Golden Cloud-Takin & Imperial Eared Pheasants on gentle travertine terraces
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "golden_takin", 196.0, -1194.0, -2.45, 4.0, 1.0)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "eared_pheasant", 201.0, -1186.0, -2.20, 3.0, 1.02)
-			_serene_fauna.call("spawn_serene_species", fgrp, sampler, "cloud_musk_deer", 190.0, -1204.0, -2.55, 4.5, 0.98)
-			total = 3
+			# Karst White Gills (`~5,500 m`, alongside native `breathrider`, `beadrunner`, `throatmaw` Gills hexapods):
+			# Soaring & crag-perched Bearded Bone-Eaters, Woolly Frost Trunkers, Highland Gapebill, Golden Takin & Musk-Deer
+			total += _sp(fgrp, sampler, "bone_eater", 172.0, -1242.0, 0.0, 32.0, 1.14)
+			total += _sp(fgrp, sampler, "bone_eater", 198.8, -1188.8, -2.25, 0.0, 1.10)
+			total += _sp(fgrp, sampler, "frost_trunker", 194.2, -1195.8, -2.40, 0.8, 1.06)
+			total += _sp(fgrp, sampler, "frost_trunker", 190.8, -1199.4, -2.15, 1.8, 0.98)
+			total += _sp(fgrp, sampler, "gapebill", 184.0, -1368.0, 0.55, 0.3, 1.02)
+			total += _sp(fgrp, sampler, "golden_takin", 196.5, -1192.5, -2.45, 2.5, 1.0)
+			total += _sp(fgrp, sampler, "cloud_musk_deer", 189.0, -1204.0, -2.55, 3.0, 0.98)
+			total += _sp(fgrp, sampler, "eared_pheasant", 201.0, -1186.0, -2.20, 1.8, 1.04)
+		"alph-head":
+			# Alph's Head Subglacial Caldera Pool (`Alph's pool` 240 m lake at `4,547.1 m`, `3.83 m` deep at `(-436, -64)`) & Rim:
+			# Solitary Lake Plesiosaur surfacing in Alph's Pool, Armoured Lake Sturgeon, Ice-Lake Char shoal, Lake Divers,
+			# Mandarin Ducks, Brocade Koi in calm cove, plus Frost Trunkers, Gapebill, Yak & soaring Bone-Eaters on the rim!
+			total += _sp(fgrp, sampler, "lake_plesiosaur", -436.0, -64.0, -2.35, 0.8, 1.08)
+			total += _sp(fgrp, sampler, "lake_sturgeon", -433.0, -61.5, -2.10, 1.8, 1.05)
+			total += _sp(fgrp, sampler, "ice_lake_char", -439.2, -66.5, -2.45, 2.0, 1.08)
+			total += _sp(fgrp, sampler, "ice_lake_char", -437.8, -68.0, -2.20, 2.0, 1.02)
+			total += _sp(fgrp, sampler, "lake_diver", -441.5, -67.8, -2.30, 1.2, 1.14)
+			total += _sp(fgrp, sampler, "mandarin_teal", -440.2, -69.2, -2.15, 1.0, 1.18)
+			total += _sp(fgrp, sampler, "mandarin_teal", -438.8, -70.0, -2.45, 1.0, 1.14)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -441.0, -68.5, -2.0, 1.2, 1.22, 0)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -439.8, -69.6, -1.6, 1.2, 1.18, 1)
+			total += _sp(fgrp, sampler, "lotus_koi_carp", -442.2, -69.2, -2.4, 1.2, 1.20, 2)
+			total += _sp(fgrp, sampler, "frost_trunker", -510.5, -168.0, 0.65, 1.2, 1.06)
+			total += _sp(fgrp, sampler, "gapebill", -512.0, -228.0, 0.45, 0.3, 1.02)
+			total += _sp(fgrp, sampler, "yak", -516.0, -164.0, 0.35, 2.2, 1.04)
+			total += _sp(fgrp, sampler, "golden_takin", -506.0, -173.0, 0.85, 2.5, 1.0)
+			total += _sp(fgrp, sampler, "bone_eater", -430.0, -70.0, 0.0, 32.0, 1.12)
 	stats["fauna_total"] = total
-	stats["fauna_species"] = (_serene_fauna.get("species_counts") as Dictionary).size()
+	stats["fauna_species"] = (_xa_fauna.get("species_counts") as Dictionary).size()
 
 
 ## Curated sightlines & extra POIs for Xanadu stations where raw HTML coordinates sat in a narrow ditch or behind a convex brow.
@@ -241,8 +346,11 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 		var ez := 1936.0
 		var tx := -352.0
 		var tz := 1888.0
-		var f_eye := OhSereneFauna._safe_ground_point(sampler, -474.5, 1931.5, false)
-		var f_tgt := OhSereneFauna._safe_ground_point(sampler, -464.5, 1925.5, false)
+		var f_eye := OhSereneFauna._safe_ground_point(sampler, -474.2, 1931.2, false)
+		var f_tgt := OhSereneFauna._safe_ground_point(sampler, -466.8, 1924.8, false)
+		var cb_hit: Dictionary = XaFauna.find_habitat_point(sampler, "land", -534.0, 1902.0, 0.0, 24.0)
+		var cb_p: Vector3 = cb_hit["pos"] as Vector3
+		var cb_eye := OhSereneFauna._safe_ground_point(sampler, cb_p.x + 7.4, cb_p.z - 3.6, false)
 		return [
 			{
 				"label": "[View] Orchard Meadow & Chasm Rim",
@@ -251,19 +359,80 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 				"walk": false,
 			},
 			{
-				"label": "[Fauna] Shangri-La Cranes & Tufted Musk-Deer Glade",
-				"eye": f_eye + Vector3(0.0, 1.65, 0.0),
-				"target": f_tgt + Vector3(0.0, 0.95, 0.0),
+				"label": "[Fauna] Imperial Peafowl, Plateau Kiang & Yak Meadow",
+				"eye": f_eye + Vector3(0.0, 1.55, 0.0),
+				"target": f_tgt + Vector3(0.0, 0.85, 0.0),
+				"walk": false,
+			},
+			{
+				"label": "[Fauna] Dry-Margin Clubback 4-Club Hexapod",
+				"eye": cb_eye + Vector3(0.0, 2.35, 0.0),
+				"target": cb_p + Vector3(0.0, 1.75, 0.0),
 				"walk": false,
 			},
 		]
 	if station_id == "floor":
-		var p_eye := OhSereneFauna._safe_ground_point(sampler, -1287.5, -114.5, false)
-		var p_tgt := OhSereneFauna._safe_ground_point(sampler, -1293.0, -119.0, false)
+		var p_eye := OhSereneFauna._safe_ground_point(sampler, -1287.2, -113.8, false)
+		var p_tgt := OhSereneFauna._safe_ground_point(sampler, -1292.2, -118.2, false)
+		var gb_p := OhSereneFauna._safe_ground_point(sampler, -1295.6, -121.0, false)
+		return [
+			{
+				"label": "[Fauna] Imperial Peafowl Fan, Red Pandas & Cranes",
+				"eye": p_eye + Vector3(0.0, 1.42, 0.0),
+				"target": p_tgt + Vector3(0.0, 0.68, 0.0),
+				"walk": false,
+			},
+			{
+				"label": "[Fauna] Silken Cloud-Gibbon Pair on Mossy Nurse-Log",
+				"eye": gb_p + Vector3(-2.35, 1.18, 1.85),
+				"target": gb_p + Vector3(0.0, 0.68, 0.0),
+				"walk": false,
+			},
+		]
+	if station_id == "cloud":
+		var cl_hit: Dictionary = XaFauna.find_habitat_point(sampler, "crag", 402.5, 1232.0, 0.0, 44.0)
+		var cl_p: Vector3 = cl_hit["pos"] as Vector3
+		var cl_eye := OhSereneFauna._safe_ground_point(sampler, cl_p.x - 5.2, cl_p.z - 4.8, false)
 		return [{
-			"label": "[Fauna] Cloud-Bamboo Red Pandas & Eared Pheasant",
-			"eye": p_eye + Vector3(0.0, 1.35, 0.0),
-			"target": p_tgt + Vector3(0.0, 0.45, 0.0),
+			"label": "[Fauna] Cloud Leopard, Canopy Gibbons & Reindeer",
+			"eye": cl_eye + Vector3(0.0, 1.65, 0.0),
+			"target": cl_p + Vector3(0.0, 0.85, 0.0),
+			"walk": false,
+		}]
+	if station_id == "descent":
+		var koi_hit: Dictionary = XaFauna.find_habitat_point(sampler, "shallow_water", -1283.4, -1229.8, 0.25, 90.0)
+		var koi_p: Vector3 = koi_hit["pos"] as Vector3
+		return [{
+			"label": "[Fauna] Ālph Pool Brocade Koi, Mandarin Ducks & Reed-Pike",
+			"eye": koi_p + Vector3(-3.8, 1.75, -3.6),
+			"target": koi_p + Vector3(0.0, 0.05, 0.0),
+			"walk": false,
+		}]
+	if station_id == "ranges":
+		var rg_tgt := OhSereneFauna._safe_ground_point(sampler, -84.2, 1973.8, false)
+		var rg_eye := OhSereneFauna._safe_ground_point(sampler, -90.8, 1966.8, false)
+		return [{
+			"label": "[Fauna] Frost Trunkers, Blue-Mawed Gapebill & Bone-Eater",
+			"eye": rg_eye + Vector3(0.0, 2.05, 0.0),
+			"target": rg_tgt + Vector3(0.0, 1.15, 0.0),
+			"walk": false,
+		}]
+	if station_id == "gills":
+		var gl_tgt := OhSereneFauna._safe_ground_point(sampler, 195.8, -1193.2, false)
+		var gl_eye := OhSereneFauna._safe_ground_point(sampler, 203.2, -1185.4, false)
+		return [{
+			"label": "[Fauna] White Gills Bone-Eater, Frost Trunkers & Takin",
+			"eye": gl_eye + Vector3(0.0, 1.85, 0.0),
+			"target": gl_tgt + Vector3(0.0, 1.05, 0.0),
+			"walk": false,
+		}]
+	if station_id == "alph-head":
+		var pl_hit: Dictionary = XaFauna.find_habitat_point(sampler, "deep_water", -436.0, -64.0, 2.20, 90.0)
+		var pl_p: Vector3 = pl_hit["pos"] as Vector3
+		return [{
+			"label": "[Fauna] Alph's Pool Lake Plesiosaur, Mandarin Ducks & Koi",
+			"eye": pl_p + Vector3(-6.2, 1.95, -6.4),
+			"target": pl_p + Vector3(0.0, 0.45, 0.0),
 			"walk": false,
 		}]
 	return []
@@ -709,8 +878,8 @@ func _populate_oriental_flora(station_id: String, sampler: RefCounted, stats: Di
 			ug_step = 9.5; ug_prob = 0.62
 			rad = 620.0; urad = 480.0
 			sc_range = Vector2(0.88, 1.24)
-		"gills":
-			# High-alpine wind-scoured karst White Gills (5,450..5,680 m): stunted windbonsai & frostlantern + brucite frost-cushions!
+		"gills", "alph-head":
+			# High-alpine wind-scoured karst White Gills (4,500..5,680 m): stunted windbonsai & frostlantern + brucite frost-cushions!
 			tree_pool = ["frostlantern", "windbonsai"]
 			ug_pool = ["xa_frostcushion", "xa_frostcushion", "xa_chalicebloom", "xa_jewelbells"]
 			tree_step = 21.5; tree_prob = 0.46; max_tree_sl = 0.64
