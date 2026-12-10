@@ -195,7 +195,7 @@ wheelhouse at the gate), `still`, `cuttingShed`, `ensign`, `nameBoard`, `rankLam
 - every house has a fuel stack, a zeer or a cistern, and a yard wall on its windward side;
 - outlaw and `BF-01` houses have no window under 1.8 m; veterans' houses have a barred door;
 - in Boatmurder, every room inside a hull or a cell, every gangway joining two decks;
-- caps (guess; measured in D1): poor 3,500, middle 8,000, rich 16,000, civic 22,000 triangles.
+- caps (guess; measured in D1): poor 4,000, middle 8,000, rich 16,000, civic 22,000 triangles.
 
 ```js
 DLFMOD.house({id:'df-5120', world:0, wealth:'poor', seed:5120, occupant:'breaker', site:'strand', nearBed:true}) ->

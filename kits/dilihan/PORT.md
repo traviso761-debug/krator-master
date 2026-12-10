@@ -34,4 +34,5 @@ Read in place, not tagged here: `kits/ancients` runtime, `kits/iziz-vernacular` 
 Opt-in modular houses (`extra/`, bundled under `python build.py --modular` -> `dist/dilihan-modular.html`):
 - `extra/88p-dil-mod-record.js`: `[G data]` — `DILMOD` engine-neutral modular house record on `KMODHOUSE` (`kitId: 'dilihan'`, `lockedSlots: ['frame', 'F.roof', 'brick_bond', 'cooling']`).
 - `extra/88q-dil-mod-parts.js`: `[draw]` — hollow-safe kiln-brick wing & louvered/jali/door part drawers (`DILMOD_DRAW`).
+- `extra/88s-dil-frontier-record.js`: `[G data]` — `DLFMOD`, the north-basin frontier homesteads' record on `KMODHOUSE` (`kitId: 'dilihan-frontier'`; `PLAN-FRONTIER.md`, step D0). Read by no page yet.
 - `extra/88r-dil-mod-houses.js`: `[draw]` — `dilModDraw` & `VERN.def` registrations (`dil_mod_poor`, `dil_mod_middle`, `dil_mod_rich`, `nv: 8`, seeds `39801..39839`).
