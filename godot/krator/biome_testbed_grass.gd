@@ -427,11 +427,26 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 		if (bid0 == "throne" and sid0 in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid0 == "geyser" and sid0 == "ice"):
 			return Vector4(0.0, 0.0, 0.0, 1.0)
 	if bid0 == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0":
-		if sid0 in ["hoar", "summit"]:
-			return Vector4(0.0, 0.0, 0.0, 1.0) # bare frost-shattered hoar table & black orthoquartzite rock pavement
-		if sid0 == "gorge" and Vector2(wx - 10.0, wz - (-12.0)).length() > 44.0:
+		if sid0 == "hoar":
+			var hm: float = float(smp.call("shore_moisture", wx, wz))
+			if hm < 0.24:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # frost-sorted polygons & rime snow bare except tarn sedge rims
+		elif sid0 == "summit":
+			var sm_m: float = float(smp.call("shore_moisture", wx, wz))
+			var gc_s: Color = smp.call("ground_color_linear", wx, wz)
+			if sm_m < 0.14 and (gc_s.g - gc_s.b) < 0.02:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # jointed orthoquartzite slabs bare; bog & silt pockets sedge-tufted
+		elif sid0 == "silkhead":
+			var sk_p := SamplerScript.vnoise2(wx * 0.09, wz * 0.09, 503)
+			if sk_p < 0.62:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # sparse grike-crevice tussocks only
+		elif sid0 == "hollow":
+			var gc_h: Color = smp.call("ground_color_linear", wx, wz)
+			if gc_h.r > 0.15 and gc_h.b > 0.12:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # keep crushed-quartzite Ham-cairn safe causeway clear
+		elif sid0 == "gorge" and Vector2(wx - 10.0, wz - (-12.0)).length() > 44.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0) # dry rain-shadow red arkose sand outside the single oasis collar
-		if sid0 == "trench" and wx > -32.0:
+		elif sid0 == "trench" and wx > -24.0:
 			return Vector4(0.0, 0.0, 0.0, 1.0) # dry east desert scree & white halite flats
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
@@ -734,6 +749,9 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 			var sc := 0.85 + 0.55 * SamplerScript.hash01(i, j, 947)
 
 			if rr_on and sid_g in ["barrens", "pass"]:
+				continue
+			if bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0":
+				# Dedicated `kr_ground_pass.gd` places bevelled orthoquartzite slab clasts, 3D peat hummocks & leaf-litter clusters (suppress polka-dot cube grid)
 				continue
 			if stand == "treeless":
 				var on_ov_glacier_snow := (bid == "opalvalley" and str(smp.get("station_id")) == "glacier" and ((wx > -356.0 and absf(wz) < 340.0) or (gcol.b > 0.34 and gcol.b > gcol.r * 1.03)))

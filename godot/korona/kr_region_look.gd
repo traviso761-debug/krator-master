@@ -20,6 +20,8 @@ const KRand := preload("res://tests/rand/krand.gd")
 const KrFlora := preload("res://korona/kr_flora.gd")
 const KrCarnivoreFauna := preload("res://korona/kr_carnivore_fauna.gd")
 const KrNativeFauna := preload("res://korona/kr_native_fauna.gd")
+const KrGroundPass := preload("res://korona/kr_ground_pass.gd")
+const KrLandformsAndProps := preload("res://korona/kr_landforms_and_props.gd")
 const WATER_FALL_SHADER := preload("res://shaders/water_fall.gdshader")
 
 var _kr_root: Node3D = null
@@ -33,6 +35,7 @@ var _prop_protos: Dictionary = {}
 
 var _carnivores: RefCounted = null
 var _fauna: RefCounted = null
+var _ground_pass: RefCounted = null
 var _active_station: String = ""
 var _active_sampler: RefCounted = null
 var _active_cam: Camera3D = null
@@ -118,28 +121,31 @@ func _ensure_shared_assets() -> void:
 		_assets_ready = true
 		_flora_mats = KrFlora.build_all_prototypes(_flora_protos, repo, tf)
 
-		# Geological & architectural 1K-PBR materials (all hydrated sets in `core/materials/library/`!)
-		_pbr_mats["quartzite_black"] = OhSereneFauna.make_pbr(lib + "rock.quartzite.tepui", tf, Color(0.20, 0.20, 0.22), 0.78, 0.03, Vector3(0.14, 0.14, 0.14), true)
-		_pbr_mats["quartzite_rust"] = OhSereneFauna.make_pbr(lib + "rock.quartzite.tepui", tf, Color(0.54, 0.36, 0.26), 0.80, 0.02, Vector3(0.12, 0.12, 0.12), true)
-		_pbr_mats["obsidian_flow"] = OhSereneFauna.make_pbr(lib + "rock.rhyolite.flowbanded", tf, Color(0.12, 0.12, 0.15), 0.18, 0.16, Vector3(0.20, 0.20, 0.20), true)
-		(_pbr_mats["obsidian_flow"] as StandardMaterial3D).clearcoat_enabled = true
-		(_pbr_mats["obsidian_flow"] as StandardMaterial3D).clearcoat_roughness = 0.08
-		_pbr_mats["perlite_froth"] = OhSereneFauna.make_pbr(lib + "rock.gypsum.bedded", tf, Color(0.72, 0.70, 0.66), 0.74, 0.02, Vector3(0.24, 0.24, 0.24), true)
-		_pbr_mats["halite_crust"] = OhSereneFauna.make_pbr(lib + "rock.halite.cut", tf, Color(0.92, 0.90, 0.86), 0.42, 0.04, Vector3(0.26, 0.26, 0.26), true)
-		_pbr_mats["quartz_crystal"] = OhSereneFauna.make_pbr(lib + "rock.marble.white", tf, Color(0.92, 0.84, 0.98), 0.12, 0.10, Vector3(0.36, 0.36, 0.36), true)
-		(_pbr_mats["quartz_crystal"] as StandardMaterial3D).clearcoat_enabled = true
-		(_pbr_mats["quartz_crystal"] as StandardMaterial3D).clearcoat_roughness = 0.05
+		# Geological & architectural 1K-PBR materials (100% hydrated sets in `core/materials/library/`, matte-organic stone & silk!)
+		_pbr_mats["quartzite_black"] = OhSereneFauna.make_pbr(lib + "rock.quartzite.tepui", tf, Color(0.28, 0.27, 0.29), 0.86, 0.0, Vector3(0.24, 0.24, 0.24), true)
+		_pbr_mats["quartzite_rust"] = OhSereneFauna.make_pbr(lib + "rock.sandstone.bedded.red", tf, Color(0.64, 0.39, 0.25), 0.86, 0.0, Vector3(0.24, 0.24, 0.24), true)
+		_pbr_mats["moss_cap"] = OhSereneFauna.make_pbr(lib + "bark.mossy", tf, Color(0.26, 0.44, 0.17), 0.92, 0.0, Vector3(0.45, 0.45, 0.45), true)
+		_pbr_mats["obsidian_flow"] = OhSereneFauna.make_pbr(lib + "rock.basalt.flowbanded", tf, Color(0.16, 0.16, 0.19), 0.46, 0.04, Vector3(0.26, 0.26, 0.26), true)
+		_pbr_mats["perlite_froth"] = OhSereneFauna.make_pbr(lib + "rock.hyaloclastite", tf, Color(0.68, 0.66, 0.62), 0.84, 0.0, Vector3(0.28, 0.28, 0.28), true)
+		_pbr_mats["halite_crust"] = OhSereneFauna.make_pbr(lib + "rock.halite.cut", tf, Color(0.90, 0.88, 0.84), 0.72, 0.0, Vector3(0.28, 0.28, 0.28), true)
 
-		var ice_mat := OhSereneFauna.make_pbr(lib + "rock.marble.white", tf, Color(0.68, 0.86, 0.98), 0.14, 0.04, Vector3(0.22, 0.22, 0.22), true)
-		ice_mat.clearcoat_enabled = true
-		ice_mat.clearcoat_roughness = 0.06
+		var q_cryst := OhSereneFauna.make_pbr(lib + "rock.quartz.vein", tf, Color(0.84, 0.88, 0.94), 0.22, 0.04, Vector3(0.45, 0.45, 0.45), true)
+		q_cryst.vertex_color_use_as_albedo = true
+		q_cryst.metallic_specular = 0.42
+		_pbr_mats["quartz_crystal"] = q_cryst
+
+		var ice_mat := OhSereneFauna.make_pbr(lib + "rock.quartz.vein", tf, Color(0.62, 0.82, 0.95), 0.28, 0.02, Vector3(0.26, 0.26, 0.26), true)
+		ice_mat.metallic_specular = 0.36
 		_pbr_mats["seep_ice"] = ice_mat
 
-		_pbr_mats["golden_silk"] = OhSereneFauna.make_pbr(lib + "cloth.silk", tf, Color(0.94, 0.74, 0.20), 0.34, 0.16, Vector3(2.2, 2.2, 2.2), false)
-		_pbr_mats["rattan_weave"] = OhSereneFauna.make_pbr(lib + "bark.cord.braided", tf, Color(0.58, 0.44, 0.24), 0.82, 0.0, Vector3(2.0, 2.0, 2.0), false)
+		_pbr_mats["golden_silk"] = OhSereneFauna.make_pbr(lib + "cloth.silk", tf, Color(0.88, 0.68, 0.20), 0.58, 0.0, Vector3(2.2, 2.2, 2.2), false)
+		_pbr_mats["rattan_weave"] = OhSereneFauna.make_pbr(lib + "bark.cord.braided", tf, Color(0.58, 0.44, 0.24), 0.84, 0.0, Vector3(2.0, 2.0, 2.0), false)
 		_pbr_mats["timber_dark"] = OhSereneFauna.make_pbr(lib + "bark.strangler", tf, Color(0.28, 0.22, 0.16), 0.86, 0.0, Vector3(1.4, 2.2, 1.4), false)
-		_pbr_mats["bone_ivory"] = OhSereneFauna.make_pbr(lib + "organic.chitin", tf, Color(0.90, 0.86, 0.76), 0.44, 0.02, Vector3(2.2, 2.2, 2.2), false)
-		_pbr_mats["crimson_bale"] = OhSereneFauna.make_pbr(lib + "bark.frill.ribbed", tf, Color(0.76, 0.16, 0.22), 0.62, 0.02, Vector3(2.4, 2.4, 2.4), false)
+		_pbr_mats["bone_ivory"] = OhSereneFauna.make_pbr(lib + "bone.horn", tf, Color(0.88, 0.83, 0.72), 0.70, 0.0, Vector3(2.2, 2.2, 2.2), false)
+		_pbr_mats["crimson_bale"] = OhSereneFauna.make_pbr(lib + "bark.frill.ribbed", tf, Color(0.72, 0.18, 0.20), 0.78, 0.0, Vector3(2.4, 2.4, 2.4), false)
+		for mk_matte: String in ["quartzite_black", "quartzite_rust", "moss_cap", "perlite_froth", "halite_crust", "golden_silk", "rattan_weave", "timber_dark", "bone_ivory", "crimson_bale"]:
+			if _pbr_mats.get(mk_matte) is StandardMaterial3D:
+				(_pbr_mats[mk_matte] as StandardMaterial3D).metallic_specular = 0.14
 
 		var tannin_fall := ShaderMaterial.new()
 		tannin_fall.shader = WATER_FALL_SHADER
@@ -154,7 +160,8 @@ func _ensure_shared_assets() -> void:
 		steam_m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		steam_m.billboard_keep_scale = true
 		steam_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		steam_m.albedo_color = Color(0.84, 0.88, 0.90, 0.28)
+		steam_m.albedo_texture = KrCarnivoreFauna.get_soft_puff_texture()
+		steam_m.albedo_color = Color(0.86, 0.90, 0.92, 0.30)
 		steam_m.roughness = 0.96
 		_pbr_mats["steam_puff"] = steam_m
 
@@ -166,6 +173,9 @@ func _ensure_shared_assets() -> void:
 	if _fauna == null:
 		_fauna = KrNativeFauna.new()
 	_fauna.ensure_materials(repo, tf)
+	if _ground_pass == null:
+		_ground_pass = KrGroundPass.new()
+	_ground_pass.ensure_resources(repo, tf)
 
 
 func _load_hydrated_korona_kit_and_props() -> void:
@@ -328,6 +338,23 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 				"eye": Vector3(-26.0, y_sp + 3.6, 22.0),
 				"target": Vector3(8.0, y_sp + 0.9, -10.0),
 			})
+		"basin":
+			var y_bs := float(sampler.call("terrain_h", -23.5, -21.0))
+			out.append({
+				"label": "[Fauna] Saddled Tepui Riding-Toads & Rainbow-Fan Shore",
+				"eye": Vector3(-27.8, y_bs + 1.55, -16.8),
+				"target": Vector3(-23.2, y_bs + 0.65, -21.4),
+			})
+		"trench":
+			var ex_tr := 15.2
+			var ez_tr := -38.8
+			var y_eye_tr := float(sampler.call("terrain_h", ex_tr, ez_tr))
+			var y_tr := float(sampler.call("terrain_h", 11.8, -33.2))
+			out.append({
+				"label": "[Fauna] Scarp Pronghorns & Orographic Crest Divide",
+				"eye": Vector3(ex_tr, maxf(y_eye_tr, y_tr) + 1.45, ez_tr),
+				"target": Vector3(11.8, y_tr + 0.85, -33.2),
+			})
 		"hoar":
 			var y_hr := float(sampler.call("terrain_h", -19.5, -16.0))
 			out.append({
@@ -336,11 +363,11 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 				"target": Vector3(-17.5, y_hr + 0.45, -15.5),
 			})
 		"silkhead":
-			var y_sh := float(sampler.call("terrain_h", -110.0, -6.0))
+			var y_sh := float(sampler.call("terrain_h", -112.0, 2.0))
 			out.append({
 				"label": "[Silkhead] Colonial Silk-Spiders, Golden-Cable Bridge & Ham Carvings",
-				"eye": Vector3(-122.0, y_sh + 2.6, 6.0),
-				"target": Vector3(-105.0, y_sh + 1.15, -6.0),
+				"eye": Vector3(-118.2, y_sh + 1.85, 4.2),
+				"target": Vector3(-111.5, y_sh + 0.65, 1.5),
 			})
 	return out
 
@@ -386,6 +413,12 @@ func apply_station(
 	}
 
 	_bind_ambient_climate_fields(station_id, hazard_world)
+	var far_tr: Node3D = get_parent().get("far_terrain_root") as Node3D if (get_parent() != null and get_parent().get("far_terrain_root") is Node3D) else null
+	var gst: Dictionary = _ground_pass.apply_ground_shader(station_id, world_root, far_tr, sampler)
+	stats["ground_surfaces_upgraded"] = int(gst.get("ground_surfaces_upgraded", 0))
+	var hov_g := curated_hero_override(station_id, sampler)
+	var cam_g := Vector2((hov_g.get("eye", Vector3.ZERO) as Vector3).x, (hov_g.get("eye", Vector3.ZERO) as Vector3).z)
+	stats["ground_micro_relief_placed"] = _ground_pass.scatter_ground_micro_relief(_kr_root, station_id, sampler, cam_g)
 	_stage_geology_and_culture(station_id, sampler, hazard_world, stats)
 	_populate_5stage_flora_and_tier1_bogs(station_id, sampler, stats)
 	_populate_stationary_carnivore_traps_and_fauna(station_id, sampler, hazard_world, stats)
@@ -471,12 +504,15 @@ func _stage_geology_and_culture(station_id: String, sampler: RefCounted, hazard_
 					continue
 				_place_quartzite_mushroom(sampler, mx, mz, 2.2 + rng.next() * 3.4, 3.4 + rng.next() * 4.5, rng.next() * TAU)
 				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
-			for cp: Vector2 in [Vector2(-32.0, 96.0), Vector2(28.0, 108.0), Vector2(-58.0, -24.0)]:
-				_place_quartz_crystal_pocket(sampler, cp.x, cp.y, 1.15, rng)
+			for cp: Vector2 in [Vector2(-20.5, 95.5), Vector2(-32.0, 96.0), Vector2(28.0, 108.0), Vector2(-58.0, -24.0)]:
+				_place_quartz_crystal_pocket(sampler, cp.x, cp.y, 1.25, rng)
 				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
 			_place_quartzite_mushroom(sampler, -28.0, 116.0, 3.6, 5.8, 0.4)
 			_place_quartzite_mushroom(sampler, 29.0, 120.0, 4.1, 6.4, 1.9)
-			stats["landforms_placed"] = int(stats["landforms_placed"]) + 2
+			_place_jointed_outcrop(sampler, -19.0, 102.0, 2.8, 1.8, 0.65)
+			_place_jointed_outcrop(sampler, 18.5, 98.0, 3.2, 2.1, -0.45)
+			_place_jointed_outcrop(sampler, -44.0, 66.0, 3.8, 2.4, 1.15)
+			stats["landforms_placed"] = int(stats["landforms_placed"]) + 5
 			_build_tannin_waterfall(Vector3(12.0, 1958.8, 134.0), 14.0, 240.0, 28.0)
 			_place_kit_building("kor_hum_shrine", sampler, -82.0, 62.0, 0.45, stats)
 			_build_ham_contour_panel(sampler, -76.0, 66.0, 0.35, stats)
@@ -537,13 +573,16 @@ func _stage_geology_and_culture(station_id: String, sampler: RefCounted, hazard_
 				})
 
 		"planthell":
-			# Flow-banded obsidian & frothy perlite dome ribs + fumarole steam vents + staked KT7 Carnivore-Milking Compound!
+			# Flow-banded obsidian & frothy perlite dome ribs strictly along the lower basal apron toe (`r = 224..248 m`, never perched sideways up on the steep dome wall!) + fumarole steam vents + staked KT7 Carnivore-Milking Compound!
 			for oi: int in range(14):
-				var ang_o := lerpf(-0.15, PI * 0.65, float(oi) / 13.0)
-				var rad_o := 185.0 + float(oi % 3) * 24.0
-				var ox := -255.0 + cos(ang_o) * rad_o
-				var oz := -245.0 + sin(ang_o) * rad_o
-				_place_obsidian_rib(sampler, ox, oz, 3.2 + rng.next() * 4.2, oi % 3 == 0, rng.next() * TAU)
+				var ang_o := lerpf(0.05, PI * 0.46, float(oi) / 13.0)
+				var rad_o := 224.0 + float(oi % 3) * 11.0
+				var ox := clampf(-255.0 + cos(ang_o) * rad_o, -234.0, 234.0)
+				var oz := clampf(-245.0 + sin(ang_o) * rad_o, -234.0, 234.0)
+				var sl_o := float(sampler.call("slope_deg", ox, oz)) if sampler.has_method("slope_deg") else 0.0
+				if sl_o > 24.0:
+					continue
+				_place_obsidian_rib(sampler, ox, oz, 2.8 + rng.next() * 3.4, oi % 3 == 0, rng.next() * TAU)
 				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
 			for vp: Vector2 in [Vector2(-108.0, -96.0), Vector2(-132.0, -68.0), Vector2(-82.0, -124.0)]:
 				_place_steam_vent(sampler, vp.x, vp.y)
@@ -598,9 +637,12 @@ func _stage_geology_and_culture(station_id: String, sampler: RefCounted, hazard_
 			_build_ham_contour_panel(sampler, -4.5, -50.0, -0.35, stats)
 
 		"hoar":
-			# Frozen blue seep-line icefalls, Hoar-clan lodge & peat smokehouse, and Frost-Tank freeze-crust tarn hazards!
+			# Frozen blue seep-line icefalls, stepped frost-shattered quartzite outcrops, Hoar-clan lodge & peat smokehouse, and Frost-Tank freeze-crust tarn hazards!
 			_build_seep_icefall(Vector3(22.0, 3758.5, 178.0), 15.0, 165.0)
 			_build_seep_icefall(Vector3(-58.0, 3758.5, 176.0), 11.0, 150.0)
+			for ho_pt: Array in [[-38.0, -4.0, 3.4, 2.1, 0.4], [54.0, -28.0, 4.0, 2.6, 1.2], [-14.0, 42.0, 3.0, 1.9, -0.7]]:
+				_place_jointed_outcrop(sampler, float(ho_pt[0]), float(ho_pt[1]), float(ho_pt[2]), float(ho_pt[3]), float(ho_pt[4]), false)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
 			_place_kit_building("kor_hoar_lodge", sampler, -64.0, -18.0, 0.55, stats)
 			_place_kit_building("kor_peat_smokehouse", sampler, -78.0, -8.0, 0.35, stats)
 			_place_trade_bale(sampler, -60.0, -14.0, 0.15, true, stats)
@@ -614,9 +656,12 @@ func _stage_geology_and_culture(station_id: String, sampler: RefCounted, hazard_
 				})
 
 		"silkhead":
-			# Twin Golden-Cable wild-silk suspension bridges spanning the +3,620 m rim lips (-106 -> +110 m), gorge winch, silk loft, smudge arbor & Ham carvings!
+			# Twin Golden-Cable wild-silk suspension bridges spanning the +3,620 m rim lips (-106 -> +110 m), stepped rim outcrops, gorge winch, silk loft, smudge arbor & Ham carvings!
 			_build_golden_cable_silk_span(sampler, -106.0, -8.0, 110.0, -8.0, 6.2, stats)
 			_build_golden_cable_silk_span(sampler, -106.0, 26.0, 110.0, 22.0, 6.8, stats)
+			for sk_pt: Array in [[-119.0, 32.0, 3.4, 2.2, 0.3], [-122.0, -28.0, 3.8, 2.5, 1.1], [118.0, 8.0, 4.2, 2.8, -0.5]]:
+				_place_jointed_outcrop(sampler, float(sk_pt[0]), float(sk_pt[1]), float(sk_pt[2]), float(sk_pt[3]), float(sk_pt[4]))
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
 			_build_cantilever_gorge_winch(sampler, -105.0, 9.0, stats)
 			_place_kit_building("sh_silk_loft", sampler, -132.0, 14.0, 1.55, stats)
 			_place_kit_building("sh_spider_smudge_arbor", sampler, -116.0, -18.0, 1.25, stats)
@@ -632,43 +677,42 @@ func _place_quartzite_mushroom(sampler: RefCounted, wx: float, wz: float, r_cap:
 	var gy := float(sampler.call("terrain_h", wx, wz))
 	if not is_finite(gy):
 		return
-	var grp := Node3D.new()
-	grp.position = Vector3(wx, gy - 0.45, wz)
-	grp.rotation.y = yaw
 	var mat: Material = _pbr_mats["quartzite_rust" if rust else "quartzite_black"]
-	OhSereneFauna._add_taper(grp, r_cap * 0.52, r_cap * 0.34, h_tot * 0.74, Vector3(0.0, h_tot * 0.37, 0.0), mat, Vector3.ZERO, 8)
-	OhSereneFauna._add_ellipsoid(grp, Vector3(r_cap, h_tot * 0.24, r_cap * 0.88), Vector3(0.0, h_tot * 0.80, 0.0), mat, Vector3.ZERO, 10)
+	var seed_i: int = absi(int(wx * 31.0 + wz * 17.0)) + 103
+	var grp := KrLandformsAndProps.build_tepui_pedestal_tor(r_cap, h_tot, mat, _pbr_mats["moss_cap"], seed_i, rust)
+	grp.position = Vector3(wx, gy - 0.18, wz)
+	grp.rotation.y = yaw
+	_kr_root.add_child(grp)
+
+
+func _place_jointed_outcrop(sampler: RefCounted, wx: float, wz: float, w_m: float, h_m: float, yaw: float, with_moss: bool = true) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	if not is_finite(gy):
+		return
+	var seed_i: int = absi(int(wx * 19.0 - wz * 23.0)) + 311
+	var grp := KrLandformsAndProps.build_jointed_block_outcrop(w_m, h_m, _pbr_mats["quartzite_black"], _pbr_mats["moss_cap"] if with_moss else null, seed_i)
+	grp.position = Vector3(wx, gy - 0.12, wz)
+	grp.rotation.y = yaw
 	_kr_root.add_child(grp)
 
 
 func _place_obsidian_rib(sampler: RefCounted, wx: float, wz: float, h_rib: float, perlite: bool, yaw: float) -> void:
 	var gy := float(sampler.call("terrain_h", wx, wz))
-	var grp := Node3D.new()
-	grp.position = Vector3(wx, gy - 0.4, wz)
+	if not is_finite(gy):
+		return
+	var seed_i: int = absi(int(wx * 13.0 + wz * 29.0)) + 509
+	var grp := KrLandformsAndProps.build_obsidian_coulee_rib(h_rib, perlite, _pbr_mats["obsidian_flow"], _pbr_mats["perlite_froth"], seed_i)
+	grp.position = Vector3(wx, gy - 0.25, wz)
 	grp.rotation.y = yaw
-	var mat: Material = _pbr_mats["perlite_froth" if perlite else "obsidian_flow"]
-	OhSereneFauna._add_taper(grp, 1.8, 0.35, h_rib, Vector3(0.0, h_rib * 0.5, 0.0), mat, Vector3(14.0, 0.0, -8.0), 6)
 	_kr_root.add_child(grp)
 
 
 func _place_quartz_crystal_pocket(sampler: RefCounted, wx: float, wz: float, sc: float, rng: RefCounted) -> void:
 	var gy := float(sampler.call("terrain_h", wx, wz))
-	var grp := Node3D.new()
-	grp.position = Vector3(wx, gy - 0.15, wz)
-	for i: int in range(7):
-		var a := float(i) / 7.0 * TAU
-		var bh := (1.1 + float(rng.call("next")) * 1.4) * sc
-		var cm := CylinderMesh.new()
-		cm.bottom_radius = 0.22 * sc
-		cm.top_radius = 0.02 * sc
-		cm.height = bh
-		cm.radial_segments = 6
-		var mi := MeshInstance3D.new()
-		mi.mesh = cm
-		mi.material_override = _pbr_mats["quartz_crystal"]
-		mi.position = Vector3(cos(a) * 0.45 * sc, bh * 0.42, sin(a) * 0.45 * sc)
-		mi.rotation_degrees = Vector3(-18.0 + float(rng.call("next")) * 36.0, float(i) * 51.0, -18.0 + float(rng.call("next")) * 36.0)
-		grp.add_child(mi)
+	if not is_finite(gy):
+		return
+	var grp := KrLandformsAndProps.build_quartz_druze_pocket(sc, _pbr_mats["quartz_crystal"], _pbr_mats["quartzite_black"], rng)
+	grp.position = Vector3(wx, gy - 0.08, wz)
 	_kr_root.add_child(grp)
 
 
@@ -716,14 +760,9 @@ func _build_tannin_waterfall(lip_pos: Vector3, width: float, drop_h: float, out_
 
 
 func _build_seep_icefall(lip_pos: Vector3, width: float, drop_h: float) -> void:
-	var grp := Node3D.new()
-	grp.name = "HoarSeepIcefall"
-	grp.position = lip_pos
-	for i: int in range(7):
-		var ox := lerpf(-width * 0.5, width * 0.5, float(i) / 6.0)
-		var ih := drop_h * (0.55 + float((i * 3) % 4) * 0.14)
-		OhSereneFauna._add_taper(grp, 0.95 + float(i % 2) * 0.4, 0.12, ih, Vector3(ox, -ih * 0.5, 2.2), _pbr_mats["seep_ice"], Vector3(180.0, 0.0, 0.0), 8)
-	_kr_root.add_child(grp)
+	var mi := KrLandformsAndProps.build_sculpted_seep_icefall(width, drop_h, _pbr_mats["seep_ice"])
+	mi.position = lip_pos
+	_kr_root.add_child(mi)
 
 
 func _place_steam_vent(sampler: RefCounted, wx: float, wz: float) -> void:
@@ -766,39 +805,18 @@ func _place_kit_building(proto_id: String, sampler: RefCounted, wx: float, wz: f
 
 
 func _build_ham_contour_panel(sampler: RefCounted, wx: float, wz: float, yaw: float, stats: Dictionary) -> void:
-	# Canonical 6-Tone Ham ("The Hum") rock-cut pitch-contour stele: 0 consonants/letters, mid-moss groove + 6 contour bars + vowel cupules!
 	var gy := float(sampler.call("terrain_h", wx, wz))
-	var stele := Node3D.new()
-	stele.name = "KoronaHamContourStele"
-	stele.position = Vector3(wx, gy - 0.15, wz)
+	var stele := KrLandformsAndProps.build_ham_carved_monolith(_pbr_mats["quartzite_black"], _pbr_mats["quartzite_rust"], _pbr_mats["moss_cap"], absi(int(wx * 17.0 + wz * 13.0)) + 811)
+	stele.position = Vector3(wx, gy - 0.06, wz)
 	stele.rotation.y = yaw
-	OhSereneFauna._add_ellipsoid(stele, Vector3(1.15, 1.45, 0.32), Vector3(0.0, 1.30, 0.0), _pbr_mats["quartzite_black"], Vector3.ZERO, 10)
-	# Horizontal moss-filled reference register groove
-	OhSereneFauna._add_ellipsoid(stele, Vector3(0.92, 0.035, 0.06), Vector3(0.0, 1.32, 0.30), _flora_mats["hoar_cushion"], Vector3.ZERO, 8)
-	# 6 carved pitch-contour bars (`level`, `rising`, `falling` across high & low registers) + vowel cupules
-	var tilts := [0.0, 24.0, -24.0, 0.0, 26.0, -22.0]
-	var regs := [1.62, 1.56, 1.64, 1.04, 0.98, 1.06]
-	for bi: int in range(6):
-		var bx := lerpf(-0.68, 0.68, float(bi) / 5.0)
-		OhSereneFauna._add_ellipsoid(stele, Vector3(0.11, 0.028, 0.05), Vector3(bx, float(regs[bi]), 0.31), _pbr_mats["golden_silk"], Vector3(0.0, 0.0, float(tilts[bi])), 8)
-		OhSereneFauna._add_ellipsoid(stele, Vector3.ONE * 0.036, Vector3(bx, float(regs[bi]) - 0.12, 0.31), _pbr_mats["quartzite_rust"], Vector3.ZERO, 8)
-	stele.set_meta("krator", {"id": "kor_ham_contour_stele", "kit": "korona", "name": "6-Tone Ham Pitch-Contour Rock Carving", "notes": "Son ko, pi no ko — the song crosses where feet cannot."})
 	_kr_root.add_child(stele)
 	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
 
 
-func _place_safe_path_cairn(sampler: RefCounted, wx: float, wz: float, rng: RefCounted, stats: Dictionary) -> void:
+func _place_safe_path_cairn(sampler: RefCounted, wx: float, wz: float, _rng: RefCounted, stats: Dictionary) -> void:
 	var gy := float(sampler.call("terrain_h", wx, wz))
-	var crn := Node3D.new()
-	crn.name = "KoronaSafePathHamCairn"
+	var crn := KrLandformsAndProps.build_safe_slab_cairn(_pbr_mats["quartzite_black"], _pbr_mats["moss_cap"], absi(int(wx * 23.0 + wz * 31.0)) + 401)
 	crn.position = Vector3(wx, gy - 0.04, wz)
-	var cur_y := 0.0
-	for si: int in range(4):
-		var r_s := (0.28 - float(si) * 0.052) * (0.92 + float(rng.call("next")) * 0.16)
-		var h_s := r_s * 0.62
-		OhSereneFauna._add_ellipsoid(crn, Vector3(r_s, h_s, r_s * 0.88), Vector3(0.0, cur_y + h_s * 0.85, 0.0), _pbr_mats["quartzite_rust" if si == 3 else "quartzite_black"], Vector3.ZERO, 9)
-		cur_y += h_s * 1.45
-	crn.set_meta("krator", {"id": "kor_safe_cairn", "kit": "korona", "name": "Toad-Men Safe-Path Cairn"})
 	_kr_root.add_child(crn)
 	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
 
@@ -807,35 +825,36 @@ func _place_bone_warning_stake(sampler: RefCounted, wx: float, wz: float, yaw: f
 	var gy := float(sampler.call("terrain_h", wx, wz))
 	var stk := Node3D.new()
 	stk.name = "KoronaManEaterBoneWarningStake"
-	stk.position = Vector3(wx, gy - 0.05, wz)
+	stk.position = Vector3(wx, gy - 0.06, wz)
 	stk.rotation.y = yaw
-	OhSereneFauna._add_taper(stk, 0.055, 0.032, 1.75, Vector3(0.0, 0.85, 0.0), _pbr_mats["timber_dark"], Vector3(4.0, 0.0, 0.0), 7)
-	OhSereneFauna._add_ellipsoid(stk, Vector3(0.16, 0.13, 0.20), Vector3(0.0, 1.72, 0.04), _pbr_mats["bone_ivory"], Vector3(14.0, 0.0, 0.0), 10)
-	OhSereneFauna._add_ellipsoid(stk, Vector3(0.22, 0.06, 0.22), Vector3(0.0, 1.42, 0.0), _pbr_mats["crimson_bale"], Vector3.ZERO, 10)
+	KrLandformsAndProps._add_beam(stk, Vector3(0.0, -0.10, 0.0), Vector3(0.06, 1.72, 0.04), 0.052, _pbr_mats["timber_dark"])
+	KrLandformsAndProps._add_beam(stk, Vector3(-0.34, 1.32, 0.02), Vector3(0.38, 1.38, 0.02), 0.034, _pbr_mats["timber_dark"])
+	KrLandformsAndProps._add_torus(stk, Vector3(0.04, 1.35, 0.03), 0.075, 0.028, Vector3.ZERO, _pbr_mats["rattan_weave"])
+	# Sculpted lofted cranium + horn tines atop stake
+	var c_bn := Color(0.92, 0.88, 0.78)
+	var sk_st := [
+		[Vector3(0.06, 1.68, 0.22), 0.035, 0.030, 0.025, c_bn, c_bn],
+		[Vector3(0.06, 1.73, 0.12), 0.085, 0.075, 0.060, c_bn, c_bn],
+		[Vector3(0.06, 1.76, 0.00), 0.125, 0.105, 0.085, c_bn, c_bn],
+		[Vector3(0.06, 1.74, -0.10), 0.055, 0.055, 0.045, c_bn, c_bn],
+	]
+	stk.add_child(KrNativeFauna._loft_organic_body(sk_st, _pbr_mats["bone_ivory"], 18, 2))
+	for sgn_b: float in [-1.0, 1.0]:
+		KrNativeFauna._build_continuous_limb(stk, [
+			Vector3(0.06 + sgn_b * 0.08, 1.78, 0.02),
+			Vector3(0.06 + sgn_b * 0.18, 1.94, -0.02),
+			Vector3(0.06 + sgn_b * 0.14, 2.04, -0.08),
+		], [0.028, 0.018, 0.005], [c_bn, c_bn, c_bn], _pbr_mats["bone_ivory"], 12, 2)
 	stk.set_meta("krator", {"id": "kor_bone_warning_stake", "kit": "korona", "name": "Carnivore-Mire Bone Warning Stake"})
 	_kr_root.add_child(stk)
 	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
 
 
 func _place_trade_bale(sampler: RefCounted, wx: float, wz: float, yaw: float, is_reagent_bale: bool, stats: Dictionary) -> void:
-	# Grounded (`min_y = 0.000 m`) cart-bed-compliant trade cargo: `korona_reagent_herb_bale` (0.50x0.38x0.36 m) or `spider_silk_hawser_reel`!
 	var gy := float(sampler.call("terrain_h", wx, wz))
-	var bale := Node3D.new()
+	var bale := KrLandformsAndProps.build_trade_cargo(is_reagent_bale, _pbr_mats["timber_dark"], _pbr_mats["rattan_weave"], _pbr_mats["golden_silk"], _pbr_mats["crimson_bale"])
 	bale.position = Vector3(wx, gy, wz)
 	bale.rotation.y = yaw
-	if is_reagent_bale:
-		bale.name = "KoronaReagentHerbBale"
-		OhSereneFauna._add_ellipsoid(bale, Vector3(0.25, 0.19, 0.18), Vector3(0.0, 0.19, 0.0), _pbr_mats["rattan_weave"], Vector3.ZERO, 10)
-		OhSereneFauna._add_ellipsoid(bale, Vector3(0.22, 0.08, 0.16), Vector3(0.0, 0.33, 0.0), _pbr_mats["crimson_bale"], Vector3.ZERO, 10)
-		for sgn: float in [-0.12, 0.12]:
-			OhSereneFauna._add_ellipsoid(bale, Vector3(0.025, 0.20, 0.19), Vector3(sgn, 0.19, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 8)
-		bale.set_meta("krator", {"id": "korona_reagent_herb_bale", "kit": "korona", "class": "trade_good", "good": "reagent", "kg": 24.0, "name": "Korona Apothecary Reagent Herb Bale (24 kg)"})
-	else:
-		bale.name = "SpiderSilkHawserReel"
-		OhSereneFauna._add_taper(bale, 0.22, 0.22, 0.42, Vector3(0.0, 0.21, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 12)
-		for ry: float in [0.03, 0.39]:
-			OhSereneFauna._add_taper(bale, 0.26, 0.26, 0.04, Vector3(0.0, ry, 0.0), _pbr_mats["timber_dark"], Vector3.ZERO, 12)
-		bale.set_meta("krator", {"id": "spider_silk_hawser_reel", "kit": "korona", "class": "trade_good", "good": "spider_silk", "kg": 32.0, "name": "Silkhead Golden-Cable Hawser Reel (32 kg)"})
 	_kr_root.add_child(bale)
 	stats["trade_cargo_placed"] = int(stats["trade_cargo_placed"]) + 1
 
@@ -933,6 +952,7 @@ func _build_golden_cable_silk_span(sampler: RefCounted, x0: float, z0: float, x1
 	cable_mi.material_override = _pbr_mats["golden_silk"]
 	span_grp.add_child(cable_mi)
 
+	var plank_mesh := KrLandformsAndProps._build_chamfered_bar_mesh(Vector3(2.20, 0.10, 2.32), _pbr_mats["rattan_weave"])
 	for i: int in range(steps):
 		var u0 := float(i) / float(steps)
 		var u1 := float(i + 1) / float(steps)
@@ -941,10 +961,14 @@ func _build_golden_cable_silk_span(sampler: RefCounted, x0: float, z0: float, x1
 		var pb_s := p0.lerp(p1, u1) - Vector3(0.0, 4.0 * sag * u1 * (1.0 - u1), 0.0)
 		var pm := p0.lerp(p1, um) - Vector3(0.0, 4.0 * sag * um * (1.0 - um), 0.0)
 		var pitch_deg := -rad_to_deg(atan2(pb_s.y - pa_s.y, Vector2(pb_s.x - pa_s.x, pb_s.z - pa_s.z).length()))
-		OhSereneFauna._add_ellipsoid(span_grp, Vector3(1.12, 0.065, 2.35), pm, _pbr_mats["rattan_weave"], Vector3(pitch_deg, rad_to_deg(yaw), 0.0), 8)
+		var p_mi := MeshInstance3D.new()
+		p_mi.mesh = plank_mesh
+		p_mi.position = pm
+		p_mi.rotation_degrees = Vector3(pitch_deg, rad_to_deg(yaw), 0.0)
+		span_grp.add_child(p_mi)
 		if i % 2 == 0:
 			for sgn2: float in [-1.05, 1.05]:
-				OhSereneFauna._add_taper(span_grp, 0.022, 0.022, 1.10, pm + perp * sgn2 + Vector3(0.0, 0.54, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 5)
+				OhSereneFauna._add_taper(span_grp, 0.022, 0.022, 1.10, pm + perp * sgn2 + Vector3(0.0, 0.54, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 10)
 	span_grp.set_meta("krator", {"id": "kor_golden_cable_span", "kit": "korona", "name": "Silkhead 1.3 GPa Golden-Cable Suspension Bridge"})
 	_kr_root.add_child(span_grp)
 	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
@@ -952,16 +976,8 @@ func _build_golden_cable_silk_span(sampler: RefCounted, x0: float, z0: float, x1
 
 func _build_cantilever_gorge_winch(sampler: RefCounted, wx: float, wz: float, stats: Dictionary) -> void:
 	var gy := float(sampler.call("terrain_h", wx, wz))
-	var rig := Node3D.new()
-	rig.name = "SilkheadCantileverGorgeWinch"
+	var rig := KrLandformsAndProps.build_cantilever_gorge_winch(_pbr_mats["timber_dark"], _pbr_mats["quartzite_black"], _pbr_mats["rattan_weave"], _pbr_mats["golden_silk"])
 	rig.position = Vector3(wx, gy, wz)
-	for sgn: float in [-1.1, 1.1]:
-		OhSereneFauna._add_taper(rig, 0.22, 0.16, 6.8, Vector3(2.2, 0.45, sgn), _pbr_mats["timber_dark"], Vector3(0.0, 0.0, -84.0), 8)
-		OhSereneFauna._add_taper(rig, 0.18, 0.14, 3.2, Vector3(-0.6, 1.6, sgn), _pbr_mats["timber_dark"], Vector3(0.0, 0.0, -14.0), 8)
-	OhSereneFauna._add_taper(rig, 0.42, 0.42, 2.1, Vector3(-0.6, 1.5, 0.0), _pbr_mats["golden_silk"], Vector3(90.0, 0.0, 0.0), 12)
-	OhSereneFauna._add_taper(rig, 0.035, 0.035, 18.0, Vector3(5.2, -8.2, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 6)
-	OhSereneFauna._add_ellipsoid(rig, Vector3(0.75, 0.55, 0.75), Vector3(5.2, -17.2, 0.0), _pbr_mats["rattan_weave"], Vector3.ZERO, 10)
-	rig.set_meta("krator", {"id": "kor_silkhead_gorge_winch", "kit": "korona", "name": "Silkhead Cantilevered Gorge Cargo Winch"})
 	_kr_root.add_child(rig)
 	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
 
@@ -1103,7 +1119,7 @@ func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCount
 		var pz := clampf(center.y + sin(ang) * rad, -295.0, 295.0)
 		if _in_sight_cone(Vector2(px, pz), cam_2d, tgt_2d, 11.5):
 			continue
-		if station_id == "planthell" and Vector2(px + 56.0, pz - 62.0).length() < 18.0:
+		if station_id == "planthell" and (Vector2(px + 56.0, pz - 62.0).length() < 18.0 or Vector2(px + 255.0, pz + 245.0).length() < 226.0):
 			continue
 		var sp := str(woody_pool[int(rng.next() * float(woody_pool.size())) % woody_pool.size()])
 		if station_id == "trench":
@@ -1119,6 +1135,8 @@ func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCount
 		var rad2 := 6.0 + sqrt(rng.next()) * span
 		var ux := clampf(center.x + cos(ang2) * rad2, -295.0, 295.0)
 		var uz := clampf(center.y + sin(ang2) * rad2, -295.0, 295.0)
+		if station_id == "planthell" and Vector2(ux + 255.0, uz + 245.0).length() < 224.0:
+			continue
 		var usp := str(under_pool[int(rng.next() * float(under_pool.size())) % under_pool.size()])
 		_queue_plant(placements, usp, KrFlora.STAGES[int(stats["understory_placed"]) % 5], ux, uz, sampler, rng, stats, false, false)
 
@@ -1423,9 +1441,9 @@ func _populate_stationary_carnivore_traps_and_fauna(
 				["groundstar", -134.0, -4.0, 0.35, 1.00],
 			]:
 				_carnivores.spawn_trap(tgrp, sampler, str(wt[0]), float(wt[1]), float(wt[2]), float(wt[3]), float(wt[4]))
-			for pe: Array in [[18.0, -30.0, 2.35], [24.0, -18.0, 2.15], [78.0, -24.0, 1.15], [86.0, -18.0, 0.95]]:
+			for pe: Array in [[11.5, -34.0, -0.55], [14.5, -28.0, -0.85], [24.0, -18.0, 2.15], [78.0, -24.0, 1.15]]:
 				var py_e := float(sampler.call("terrain_h", float(pe[0]), float(pe[1])))
-				_fauna.spawn_at(fgrp, "scarp_pronghorn", Vector3(float(pe[0]), py_e, float(pe[1])), float(pe[2]), 3.5, 1.04)
+				_fauna.spawn_at(fgrp, "scarp_pronghorn", Vector3(float(pe[0]), py_e, float(pe[1])), float(pe[2]), 0.0, 1.06)
 
 		"hoar":
 			# Canonical Cold Rule: 0 tropical active man-eater traps on the +3,760 m Hoar Table (only 5-stage Frost-Tanks & Butterworts + mist swiftlets)!
@@ -1433,12 +1451,12 @@ func _populate_stationary_carnivore_traps_and_fauna(
 				_fauna.spawn_at(fgrp, "chasm_swiftlet", Vector3(12.0, 3774.0 + float(sw3) * 3.0, 145.0), float(sw3) * 1.8, 26.0, 1.04)
 
 		"silkhead":
-			# Colonial Golden-Cable Silk Spiders on the west bridge anchors, smudge arbor, and silk cable spans!
+			# Colonial Golden-Cable Silk Spiders on the west bridge anchors, gorge winch apron, smudge arbor, and silk cable spans!
 			for sp_pt: Array in [
-				[-112.0, -13.0, 0.85, 1.08],
+				[-112.5, 1.8, 1.15, 1.12],
+				[-110.2, 4.2, 0.75, 1.02],
 				[-114.5, -20.5, 1.35, 0.96],
 				[-106.5, -5.0, 1.57, 1.12],
-				[-106.5, 23.5, 1.45, 1.04],
 				[109.5, -8.0, -1.57, 1.06],
 			]:
 				var sy_s := float(sampler.call("terrain_h", float(sp_pt[0]), float(sp_pt[1])))

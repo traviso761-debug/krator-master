@@ -118,6 +118,27 @@ func _check_5stage_flora_and_zero_day_glow() -> void:
 	ok("peristome_cyan_lure has day_glow_floor == 0.0 (no washed-out daytime glow)",
 		lu_mat != null and is_zero_approx(float(lu_mat.get_shader_parameter("day_glow_floor"))))
 
+	var matte_flora_ok := true
+	for mk_v: Variant in mats.keys():
+		var mk := String(mk_v)
+		if mk in ["mucilage_dew", "ice_crust"]:
+			continue
+		if mats[mk] is StandardMaterial3D:
+			var sm := mats[mk] as StandardMaterial3D
+			if sm.clearcoat_enabled or sm.roughness < 0.70 or sm.metallic_specular > 0.20:
+				matte_flora_ok = false
+	ok("all KrFlora botanical bark/leaf/pitcher materials are matte-organic (roughness >= 0.70, specular <= 0.20, clearcoat == false)", matte_flora_ok)
+
+	var abt_am := protos.get("abyssal_buttress_tree:veteran") as ArrayMesh
+	var abt_verts := 0
+	if abt_am != null:
+		for si_t: int in range(abt_am.get_surface_count()):
+			var arr_t := abt_am.surface_get_arrays(si_t)
+			if arr_t[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				abt_verts += (arr_t[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	ok("abyssal_buttress_tree:veteran builds real 3D compound foliage & spline-welded boughs (>= 1800 verts)",
+		abt_verts >= 1800, "verts=%d" % abt_verts)
+
 
 func _check_stationary_carnivore_rigs_and_combat_bestiary() -> void:
 	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
@@ -184,6 +205,45 @@ func _check_stationary_carnivore_rigs_and_combat_bestiary() -> void:
 
 	ok("all 11 stationary-fauna carnivore species build articulated multi-pivot 3D rigs", rigs_ok)
 	ok("all 11 stationary-fauna species bind cleanly into KCombatBestiary.flora & slaved KCombatCreature.flora", bestiary_ok)
+
+	var sp_puff_rig: Dictionary = cf.build_trap_rig("sporecannon")
+	var sp_puff_node := sp_puff_rig.get("puff") as CPUParticles3D
+	var sp_puff_qm := sp_puff_node.mesh as QuadMesh if sp_puff_node != null else null
+	var sp_puff_mat := sp_puff_qm.material as StandardMaterial3D if sp_puff_qm != null else null
+	ok("sporecannon SporeBurstParticles binds soft radial 64x64 alpha texture (0 blocky purple quads)",
+		sp_puff_mat != null and sp_puff_mat.albedo_texture != null and sp_puff_mat.albedo_texture.get_width() >= 64)
+	(sp_puff_rig["root"] as Node).free()
+
+	var trap_poly_ok := true
+	var trap_matte_ok := true
+	var trap_diag: Array[String] = []
+	for check_sp: String in ["maneater", "beartrap", "punjipit", "numbthorn"]:
+		var crig: Dictionary = cf.build_trap_rig(check_sp)
+		var crn := crig["root"] as Node3D
+		var tv := 0
+		var st_q: Array[Node] = [crn]
+		while not st_q.is_empty():
+			var cn: Node = st_q.pop_back()
+			for ch_c: Node in cn.get_children():
+				st_q.append(ch_c)
+			if cn is MeshInstance3D:
+				var cmi := cn as MeshInstance3D
+				if cmi.mesh != null:
+					for csi: int in range(cmi.mesh.get_surface_count()):
+						var carr := cmi.mesh.surface_get_arrays(csi)
+						if carr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+							tv += (carr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+						var cm := cmi.material_override if cmi.material_override != null else cmi.mesh.surface_get_material(csi)
+						if cm is StandardMaterial3D:
+							var csm := cm as StandardMaterial3D
+							if csm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and (csm.clearcoat_enabled or csm.roughness < 0.66):
+								trap_matte_ok = false
+		if tv < 2200:
+			trap_poly_ok = false
+		trap_diag.append("%s:v=%d" % [check_sp, tv])
+		crn.free()
+	ok("sculpted apex carnivore traps (maneater, beartrap, punjipit, numbthorn) are high-poly (>= 2200 verts) & matte-organic",
+		trap_poly_ok and trap_matte_ok, ", ".join(trap_diag))
 	holder.free()
 
 	# Live PartyCombat duel between two stationary predatory plants (`numbthorn` vs `beartrap`) within strike reach:
@@ -224,16 +284,61 @@ func _check_stationary_carnivore_rigs_and_combat_bestiary() -> void:
 		nt_f.position.distance_to(nt_p0) < 0.001 and bt_f.position.distance_to(bt_p0) < 0.001)
 	combat.free()
 
-	# Also verify all 5 endemic Korona mobile fauna build valid 3D meshes with skull-proud eyes
+	# Also verify all 5 endemic Korona mobile fauna build high-poly connected matte 3D rigs with grounded feet & skull-proud eyes
 	var nf := KrNativeFauna.new()
 	nf.ensure_materials(repo, tf)
 	var fholder := Node3D.new()
 	root.add_child(fholder)
+	var all_high_poly := true
+	var all_matte_bodies := true
+	var all_grounded := true
+	var fauna_diag := []
 	for fsp: String in ["tepui_riding_toad", "tepui_pebble_toad", "colonial_silk_spider", "scarp_pronghorn", "chasm_swiftlet"]:
-		nf.spawn_at(fholder, fsp, Vector3.ZERO, 0.0, 2.0, 1.0, fsp == "tepui_riding_toad")
+		var fn_node := nf.spawn_at(fholder, fsp, Vector3.ZERO, 0.0, 2.0, 1.0, fsp == "tepui_riding_toad")
+		var v_cnt := 0
+		var min_fy := INF
+		var stk: Array = [[fn_node, Transform3D.IDENTITY]]
+		while not stk.is_empty():
+			var pair: Array = stk.pop_back()
+			var cur := pair[0] as Node
+			var cur_xf: Transform3D = pair[1]
+			for ch_f: Node in cur.get_children():
+				var nxf := cur_xf * (ch_f as Node3D).transform if ch_f is Node3D else cur_xf
+				stk.append([ch_f, nxf])
+			if cur is MeshInstance3D:
+				var mi_f := cur as MeshInstance3D
+				if mi_f.mesh != null and mi_f.mesh.get_surface_count() > 0:
+					var arr_f := mi_f.mesh.surface_get_arrays(0)
+					if arr_f[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+						var pv := arr_f[Mesh.ARRAY_VERTEX] as PackedVector3Array
+						v_cnt += pv.size()
+						for pt_f: Vector3 in pv:
+							min_fy = minf(min_fy, (cur_xf * pt_f).y)
+					var m_f := mi_f.material_override if mi_f.material_override != null else mi_f.mesh.surface_get_material(0)
+					if m_f is StandardMaterial3D and mi_f.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+						var sm_f := m_f as StandardMaterial3D
+						if sm_f.clearcoat_enabled or sm_f.roughness < 0.56:
+							all_matte_bodies = false
+		if v_cnt < (800 if fsp == "chasm_swiftlet" else 1400):
+			all_high_poly = false
+		if fsp != "chasm_swiftlet" and (min_fy > 0.045 or min_fy < -0.06):
+			all_grounded = false
+		fauna_diag.append("%s:v=%d,y0=%.3f" % [fsp, v_cnt, min_fy])
 	nf.step(0.1, null)
-	ok("all 5 endemic Korona fauna species spawn & animate cleanly", nf.species_counts.size() == 5, str(nf.species_counts))
+	ok("all 5 endemic Korona fauna species build high-poly connected 3D meshes (>=1400 verts, grounded y0 ~ 0.0)",
+		nf.species_counts.size() == 5 and all_high_poly and all_grounded, ", ".join(fauna_diag))
+	ok("all Korona fauna body materials are matte-organic (roughness >= 0.56, clearcoat == false)", all_matte_bodies)
 	fholder.free()
+
+	# Verify chamfer-bevelled Roraima pedestal tor & hexagonal quartz druze mesh resolution
+	var KrLandforms := load("res://korona/kr_landforms_and_props.gd")
+	var dummy_mat := StandardMaterial3D.new()
+	var tor_n: Node3D = KrLandforms.build_tepui_pedestal_tor(3.5, 5.5, dummy_mat, dummy_mat, 101, false)
+	var tor_mi := tor_n.get_child(0) as MeshInstance3D
+	var tor_verts := (tor_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	ok("chamfer-bevelled Roraima pedestal tor builds high-resolution mesh (>= 800 primary verts + 4 bevelled talus blocks)",
+		tor_verts >= 800 and tor_n.get_child_count() >= 5, "verts=%d children=%d" % [tor_verts, tor_n.get_child_count()])
+	tor_n.free()
 
 
 func _run_live_testbed_suite() -> void:
@@ -257,6 +362,21 @@ func _run_live_testbed_suite() -> void:
 	ok("korona/summit has 0 apex Tier-4 man-eaters/punjipits/coiltendrils (ecological negative)",
 		int(traps_sum.get("maneater", 0)) == 0 and int(traps_sum.get("punjipit", 0)) == 0 and int(traps_sum.get("coiltendril", 0)) == 0,
 		str(traps_sum))
+	var wr_sum := tb.get("world_root") as Node3D
+	var fr_sum := tb.get("far_terrain_root") as Node3D
+	var gnode_sum: Node3D = wr_sum.get_meta("ground") as Node3D if wr_sum.has_meta("ground") else null
+	var tmi_sum: MeshInstance3D = gnode_sum as MeshInstance3D if gnode_sum is MeshInstance3D else gnode_sum.get_node_or_null("Terrain") as MeshInstance3D
+	var fmi_sum: MeshInstance3D = fr_sum.get_node_or_null("FarTerrain") as MeshInstance3D
+	var tmat_sum := tmi_sum.material_override as ShaderMaterial
+	var fmat_sum := fmi_sum.material_override as ShaderMaterial
+	var rock_tex := tmat_sum.get_shader_parameter("rock_alb") as Texture2D if tmat_sum != null else null
+	var moss_tex := tmat_sum.get_shader_parameter("moss_alb") as Texture2D if tmat_sum != null else null
+	ok("korona dedicated ground pass binds korona_ground.gdshader + hydrated 1K textures on Terrain & FarTerrain + >= 80 3D micro-relief clusters",
+		tmat_sum != null and tmat_sum.shader.resource_path.ends_with("korona_ground.gdshader")
+		and fmat_sum != null and fmat_sum.shader.resource_path.ends_with("korona_ground.gdshader")
+		and rock_tex != null and rock_tex.get_width() >= 512 and moss_tex != null and moss_tex.get_width() >= 512
+		and int(st_sum.get("ground_micro_relief_placed", 0)) >= 80,
+		"upgraded=%d relief=%d rock_w=%d" % [int(st_sum.get("ground_surfaces_upgraded", 0)), int(st_sum.get("ground_micro_relief_placed", 0)), rock_tex.get_width() if rock_tex != null else 0])
 
 	# 2. `hoar` (+3,760 m cold cryo table: Frost-Tanks & Butterworts present, 0 tropical active man-eater traps, temp < 0 C!)
 	var ok_hoar := bool(tb.call("load_station", "korona", "hoar"))
