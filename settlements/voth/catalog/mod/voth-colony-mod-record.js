@@ -27,7 +27,7 @@ const VCMOD = (function () {
  'use strict';
  if (typeof KRAND === 'undefined' && typeof require === 'function') require('../../../../core/rand/08-core-rand.js');
  const KMH = typeof KMODHOUSE !== 'undefined' ? KMODHOUSE : require('../../../../core/modhouse/10-core-modhouse.js');
- const { u, pickW, irng, r2, r3 } = KMH;
+ const { u, pickW, irng, r2, r3, rect } = KMH;
  const MOD = .6, EPS = 1e-6, LOWER = 2.4;
  const ALL = ['poor', 'middle', 'rich'], PM = ['poor', 'middle'], MR = ['middle', 'rich'], R = ['rich'];
 
@@ -376,11 +376,16 @@ const VCMOD = (function () {
   }
   /* the tower's own ground door, barred */
   if (F.kind === 'blockhouse') { const t = cells[0]; if (t !== main && E[t.id].S.free >= 1.2) slots[t.id + '.S.g0'] = abandoned ? 'd_gone' : 'd_barred'; }
+  /* the planter's service range and store open on the yard, each by its own plank door (VC2: every body has a way in) */
+  if (F.kind === 'planter') for (const c of cells) if ((c.use === 'service' || c.use === 'store') && c !== main && E[c.id].S.free >= 1.2)
+   slots[c.id + '.S.g0'] = abandoned ? 'd_gone' : guarded ? 'd_barred' : 'd_plank';
   /* access to the living storey */
   if (F.kind === 'lines' || F.kind === 'clearing') slots['access.0'] = poor ? 'st_ladder' : 'st_outside';
   else if (F.kind === 'stilt') slots['access.0'] = poor && u(seed, 'acc', 1) < .4 ? 'st_ladder' : 'st_outside';
   else if (guarded) slots['access.0'] = pickW(seed, 'acc', [['st_inner', 3], ['st_trap', 2]]);
   else slots['access.0'] = wealth === 'rich' ? 'st_inner' : pickW(seed, 'acc', [['st_outside', 1], ['st_inner', 1]]);
+  /* an outside stair to a stone house's veranda ends at a door into the living storey (VC2: no stair to nowhere) */
+  if (stone && slots['access.0'] === 'st_outside' && !slots[main.id + '.S.0']) slots[main.id + '.S.0'] = abandoned ? 'd_gone' : slots[main.id + '.S.g0'];
   /* windows: the living storey on the free edges; the ground storey on its street face */
   const winMenu = c => {
    if (c.use === 'tower') return [['win_slit', 1]];
@@ -483,6 +488,7 @@ const VCMOD = (function () {
   return 0;
  }
  /* an annex's highest point, as drawn: the cookhouse's chimney, the boiling house's stack, the watch tower's roof */
+ const LEAN = { an_boatShed: 1, an_resinShed: 1 };
  const ANN_TOP = { an_kitchen: 4.2, an_boilingHouse: 6.0, an_granary: 4.3, an_watchtower: 8.2, an_servants: 4.4, an_resinShed: 4.3,
   an_boatShed: 4.3, an_dryingFloor: 2.0, an_cistern: 1.6, an_privy: 2.4 };
  function plan(H) {
@@ -513,8 +519,13 @@ const VCMOD = (function () {
    const id = H.slots[a.id], p = PARTS[id];
    if (!p) continue;
    const g = .8;
-   if (a.side === 'E') ann.push({ id: a.id, part: id, x: r3(bx1 + g + p.w / 2), z: 0, w: p.w, d: p.d });
-   else if (a.side === 'W') ann.push({ id: a.id, part: id, x: r3(bx0 - g - p.w / 2), z: 0, w: p.w, d: p.d });
+   /* an open shed on a gable end is a lean-to against the house's wall, its roof tucked under the eave (no slit of sky
+      between two roofs: the owner's note on the VC1 shots); anything else stands apart, 0.8 m past the eaves */
+   const lean = LEAN[id] && (a.side === 'E' || a.side === 'W');
+   const wallX = hw + (wrap ? vd : 0), hi = r2(cells[0].lower + cells[0].post + cells[0].h * cells[0].storeys - .15);
+   if (lean) ann.push({ id: a.id, part: id, side: a.side, lean: true, hi, x: r3((a.side === 'E' ? 1 : -1) * (wallX + p.w / 2)), z: 0, w: p.w, d: p.d });
+   else if (a.side === 'E') ann.push({ id: a.id, part: id, side: a.side, x: r3(bx1 + g + p.w / 2), z: 0, w: p.w, d: p.d });
+   else if (a.side === 'W') ann.push({ id: a.id, part: id, side: a.side, x: r3(bx0 - g - p.w / 2), z: 0, w: p.w, d: p.d });
    else { ann.push({ id: a.id, part: id, x: r3(nx + p.w / 2), z: r3(bz0 - g - p.d / 2), w: p.w, d: p.d }); nx += p.w + g; }
   }
   for (const a of ann) top = Math.max(top, ANN_TOP[a.part] || 3.6);
@@ -536,6 +547,125 @@ const VCMOD = (function () {
  function needOf(H) {
   const P = plan(H);
   return { front: WEALTH[H.wealth].front, w: r2(P.box.x1 - P.box.x0), d: r2(P.box.z1 - P.box.z0), h: P.h };
+ }
+ /* ---------------------------------------------------------------- one measure for drawer and interior (VC2)
+    The drawn frame: the asset is centred on plan(H).box, so a cell's corner is (c.x + X, c.z + Z). A cell edge's free runs
+    (an edge another cell covers is a shared wall), longest first, as [a, b] along the edge; an opening stands on the longest,
+    a door a metre in from its start (or at its middle on a short one), a window at 1.3 + 1.8 n. The drawer and the interior
+    both read these, so a planned door is where the drawn one is. */
+ function origin(H) {
+  const P = plan(H);
+  return { X: r3(P.ox - (P.box.x0 + P.box.x1) / 2), Z: r3(P.oz - (P.box.z0 + P.box.z1) / 2) };
+ }
+ function freeRuns(H, c, ed) {
+  const along = ed === 'S' || ed === 'N';
+  const a0 = along ? c.x : c.z, a1 = along ? c.x + c.w : c.z + c.d, k = ed === 'S' ? c.z + c.d : ed === 'N' ? c.z : ed === 'E' ? c.x + c.w : c.x;
+  let runs = [[a0, a1]];
+  for (const o of H.frame.cells) {
+   if (o === c) continue;
+   const touch = ed === 'S' ? Math.abs(o.z - k) < EPS : ed === 'N' ? Math.abs(o.z + o.d - k) < EPS : ed === 'E' ? Math.abs(o.x - k) < EPS : Math.abs(o.x + o.w - k) < EPS;
+   if (!touch) continue;
+   const b0 = along ? o.x : o.z, b1 = along ? o.x + o.w : o.z + o.d, next = [];
+   for (const r of runs) { if (b1 <= r[0] || b0 >= r[1]) next.push(r); else { if (b0 > r[0]) next.push([r[0], b0]); if (b1 < r[1]) next.push([b1, r[1]]); } }
+   runs = next;
+  }
+  runs.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]) || p[0] - q[0]);
+  return runs;
+ }
+ const OPENING = /^(c\d+)\.([NSEW])\.(g?)(\d+)$/;
+ /* an opening's place: its cell, edge, distance t along the edge from the cell's corner, and the point on the wall's outer face
+    in the drawn frame (null where the edge has no free run) */
+ function openingAt(H, key, O) {
+  const m = OPENING.exec(key);
+  if (!m) return null;
+  const c = H.frame.cells.find(x => x.id === m[1]), ed = m[2], ground = m[3] === 'g', n = +m[4], run = freeRuns(H, c, ed)[0];
+  if (!run) return null;
+  const along = ed === 'S' || ed === 'N', start = run[0] - (along ? c.x : c.z), L = run[1] - run[0];
+  const door = PARTS[H.slots[key]] && PARTS[H.slots[key]].slot === 'door';
+  const t = r3(door ? start + Math.min(L / 2, 1.0) : start + 1.3 + n * 1.8);
+  O = O || origin(H);
+  const X0 = c.x + O.X, Z0 = c.z + O.Z;
+  const at = ed === 'S' ? [X0 + t, Z0 + c.d] : ed === 'N' ? [X0 + t, Z0] : ed === 'E' ? [X0 + c.w, Z0 + t] : [X0, Z0 + t];
+  return { cell: c, ed, t, n, ground, door, at: [r3(at[0]), r3(at[1])] };
+ }
+
+ /* ---------------------------------------------------------------- the interior (VC2): a kits/interiors set item from the record
+    Bodies: the main row (the cells that share a depth and a floor, side by side) is one body, so the planner cuts its rooms and
+    runs its stair; a blockhouse's tower and a planter's service range and store are bodies of their own, each with its door.
+    A stone house's body stands on the ground: its first level is the stone storey (stores, kitchen, the planter's hall and
+    office), the living storey above it, reached by the planner's own stair. A house on piles stands on its deck (y = the posts'
+    height): its door is the living storey's, up the ladder or the outside stair. The tower's timber fighting storey and the
+    roof spaces are not planned (the notes say so). An upper door off a veranda (an outside stair's end) is listed with to:
+    'balcony' for core/walk, as Xanadu's balconies are; the planner does not read it. */
+ const IXW = { poor: .2, middle: .5, rich: .8 }, IX_WALL = { stone: .4, timber: .2 }, IX_SLAB = .2;
+ function programOf(H, body, cells, ix) {
+  const F = H.frame, w = H.wealth, stone = cells[0].lower > 0, n = cells.length, use = cells.map(c => c.use);
+  const area = cells.reduce((a, c) => a + c.w * c.d, 0);
+  if (body === 'tower') return [['store']].concat(Array.from({ length: cells[0].storeys }, (_, i) => [i ? 'barracks' : 'store']));
+  if (body === 'wing') return stone ? [[cells[0].use === 'service' ? 'kitchen' : 'store'], ['dormitory']] : [[cells[0].use === 'service' ? 'kitchen' : 'store']];
+  if (F.kind === 'lines') return [Array.from({ length: Math.max(1, Math.round(n / 2)) }, () => 'dormitory')];
+  const living = [];
+  if (w === 'poor') living.push.apply(living, area < 20 ? ['cottage'] : n >= 3 ? ['living', 'bedroom', 'store'] : ['living', 'bedroom']);
+  else if (w === 'middle') living.push.apply(living, n >= 3 ? ['living', 'bedroom', 'bedroom'] : ['living', 'bedroom']);
+  else living.push.apply(living, n >= 4 ? ['living', 'bedroom', 'bedroom', 'study'] : n >= 3 ? ['living', 'bedroom', 'bedroom'] : ['living', 'bedroom']);
+  if (!stone) return [living];
+  let ground;
+  if (F.kind === 'planter') ground = ['hall', 'study', 'store'].slice(0, Math.max(2, Math.min(3, n - 1)));
+  else if (use.indexOf('shop') >= 0) ground = ['shop', 'store'];
+  else ground = n >= 3 ? ['store', 'kitchen', 'store'] : ['store', 'kitchen'];
+  /* the living storey's first room takes the stair's top: a hall or living room, never a bedroom */
+  return [ground, living];
+ }
+ function interior(H) {
+  const F = H.frame, O = origin(H), cells = F.cells, t = H.wealth;
+  const solo = c => c.use === 'tower' || (F.kind === 'planter' && (c.use === 'service' || c.use === 'store'));
+  /* the main rows: runs of cells side by side along x that share z, depth and floor */
+  const groups = [], seen = new Set();
+  for (const c of cells.slice().sort((a, b) => a.z - b.z || a.x - b.x)) {
+   if (seen.has(c.id)) continue;
+   seen.add(c.id);
+   if (solo(c)) { groups.push({ kind: c.use === 'tower' ? 'tower' : 'wing', cells: [c] }); continue; }
+   const g = [c];
+   for (;;) {
+    const last = g[g.length - 1], nx = cells.find(o => !seen.has(o.id) && !solo(o) && Math.abs(o.x - (last.x + last.w)) < EPS &&
+     Math.abs(o.z - c.z) < EPS && Math.abs(o.d - c.d) < EPS && o.lower === c.lower && o.post === c.post);
+    if (!nx) break;
+    seen.add(nx.id); g.push(nx);
+   }
+   groups.push({ kind: 'house', cells: g });
+  }
+  const bodies = [], balconies = [];
+  let gi = 0;
+  for (const G of groups) {
+   const cs = G.cells, c0 = cs[0], stone = c0.lower > 0;
+   const x0 = Math.min.apply(null, cs.map(c => c.x)) + O.X, x1 = Math.max.apply(null, cs.map(c => c.x + c.w)) + O.X;
+   const z0 = c0.z + O.Z, z1 = c0.z + c0.d + O.Z;
+   const levels = stone ? [{ h: r2(c0.lower - IX_SLAB) }].concat(Array.from({ length: c0.storeys }, () => ({ h: r2(c0.h - IX_SLAB) }))) :
+    Array.from({ length: c0.storeys }, () => ({ h: r2(c0.h - IX_SLAB) }));
+   const doors = [];
+   for (const k of Object.keys(H.slots).sort()) {
+    const m = OPENING.exec(k);
+    if (!m || cs.every(c => c.id !== m[1])) continue;
+    const q = openingAt(H, k, O);
+    if (!q || !q.door) continue;
+    const lower = stone ? q.ground : true;
+    if (lower) doors.push({ at: q.at, w: .95, id: H.id + '.' + k });
+    else balconies.push({ slot: k, body: G.kind + gi, level: 1, at: q.at, w: .95, to: 'balcony', y: r3(c0.lower) });
+   }
+   const id = G.kind === 'house' ? (gi ? 'house' + gi : 'house') : G.kind + '.' + c0.id;
+   bodies.push({ id, poly: rect(r2(x1 - x0), r2(z1 - z0), r3((x0 + x1) / 2), r3((z0 + z1) / 2)), y: stone ? 0 : r2(c0.post), levels,
+    wall: stone ? IX_WALL.stone : IX_WALL.timber, slab: IX_SLAB, roof: 'gable', inset: false, doors, program: programOf(H, G.kind, cs),
+    windows: G.kind !== 'tower', cells: cs.map(c => c.id) });
+   if (G.kind === 'house') gi++;
+  }
+  const kinds = bodies.reduce((a, b) => a.concat.apply(a, b.program), []);
+  const lines = F.kind === 'lines';
+  return {
+   key: E.keyOf(H), set: 'voth-colony', name: 'Throne colony house, ' + H.wealth + ' (' + F.kind + ')', culture: 'voth', wealth: IXW[t],
+   types: [lines ? 'barracks' : 'single-family dwelling'], residence: !lines, units: 1, lot: [H.lot.w, H.lot.d], bodies, rooms: [],
+   house: H.id, balconies, kinds,
+   note: 'made from the record (VCMOD.interior): ' + F.kind + ', ' + cells.length + ' cells; roof spaces' + (F.kind === 'blockhouse' ? ' and the tower\'s fighting storey' : '') + ' not planned'
+  };
  }
  function extraTris(H) {
   let t = 0;
@@ -779,6 +909,7 @@ const VCMOD = (function () {
  E.plan = plan;
  E.roofRise = roofRise;
  E.accessRun = accessRun;
+ E.origin = origin; E.freeRuns = freeRuns; E.openingAt = openingAt; E.interior = interior;
  E.EAVE = EAVE;
  /* a house's stable key: its wealth, seed and every option that made it (door ids, REG notes, the interior's key) */
  E.keyOf = H => 'vc_' + H.wealth + '@' + H.seed + ':' + [H.style.occupant, H.style.zone, H.style.ground, H.style.blend, H.style.state,

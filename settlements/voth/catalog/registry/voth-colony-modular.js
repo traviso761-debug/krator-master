@@ -103,37 +103,50 @@
 
     /* -------------------------------------------------- the horned saddle (and the plain one): strips along the ridge */
     function saddle(c, g, roof) {
-      const p = VCMOD.PARTS[roof], horn = !!p.horn, alongX = c.dir === 'x';
+      const p = VCMOD.PARTS[roof], alongX = c.dir === 'x';
       const len = alongX ? c.w : c.d, span = alongX ? c.d : c.w, EAVE = VCMOD.EAVE;
-      const end = horn ? 1.2 : EAVE, along = len + 2 * end, half = span / 2 + EAVE;
-      const tan = Math.tan((c.pitch || 45) * Math.PI / 180), rise = half * tan, y0 = g.top - EAVE * tan;
+      /* an end another cell abuts is a shared end: the roof runs on to meet the neighbour's, no overhang, no gable, no horn
+         (a horn there lifted both roofs apart and left a notch; the owner's note on the VC1 shots) */
+      const edP = alongX ? 'E' : 'S', edN = alongX ? 'W' : 'N';
+      const freeEnd = ed => { const r = VCMOD.freeRuns(H, c, ed); return r.length === 1 && r[0][1] - r[0][0] >= span - 1e-6; };
+      const openP = freeEnd(edP), openN = freeEnd(edN), horn = !!p.horn;
+      const endOf = open => open ? (horn ? 1.2 : EAVE) : 0;
+      const eP = endOf(openP), eN = endOf(openN), uP = len / 2 + eP, uN = -(len / 2 + eN), along = uP - uN;
+      const half = span / 2 + EAVE, tan = Math.tan((c.pitch || 45) * Math.PI / 180), rise = half * tan, y0 = g.top - EAVE * tan;
       const N = horn ? 10 : 4, th = p.thatch ? 0.28 : 0.14;
       const [col, fam] = roof === 'r_tile' || roof === 'r_hornedTile' ? [C.tile, FAM.tile] : roof === 'r_copper' ? [COPPER, FAM.copper] : thatchOf(roof);
-      const ridge = [];
       const at = (u, y, v) => alongX ? [g.cx + u, y, g.cz + v] : [g.cx + v, y, g.cz + u];
+      /* the ridge's height at u: the sag in the middle, the sweep up towards an open horned end */
+      const ridgeY = u => {
+        if (!horn) return y0 + rise;
+        const sn = u >= 0 ? u / uP : u / uN, s = Math.min(1, Math.abs(sn)), open = u >= 0 ? openP : openN;
+        return y0 + rise - 0.4 * (1 - s * s) + (open ? 1.5 * Math.pow(Math.max(0, (s - 0.45) / 0.55), 2) : 0);
+      };
+      const ridge = [];
       for (let i = 0; i < N; i++) {
-        const u0 = -along / 2 + i * along / N, um = u0 + along / N / 2, s = Math.abs(um) / (along / 2);
-        const sag = horn ? 0.4 * (1 - s * s) : 0, lift = horn ? 1.5 * Math.pow(Math.max(0, (s - 0.45) / 0.55), 2) : 0;
-        const ry = y0 + rise - sag + lift, ey = y0 + lift * 0.45;
+        const u0 = uN + i * along / N, um = u0 + along / N / 2, ry = ridgeY(um);
         ridge.push([um, ry]);
+        /* strips overlap their neighbours by 0.2 m, so a step in the ridge never opens a slit */
+        const wS = along / N + (i === 0 || i === N - 1 ? 0.04 : 0.2);
         for (const sg of [1, -1]) {
-          const a = at(um, ey, sg * half), b = at(um, ry, 0), wS = along / N + 0.04;
+          const a = at(um, y0, sg * half), b = at(um, ry, 0);
           F.beam(a[0], a[1], a[2], b[0], b[1], b[2], alongX ? wS : th, alongX ? th : wS, col, fam);
         }
       }
-      /* the ridge roll, the gables and their bargeboards in the house's trim */
-      if (!horn) { const a = at(-along / 2, y0 + rise, 0), b = at(along / 2, y0 + rise, 0); F.beam(a[0], a[1], a[2], b[0], b[1], b[2], 0.3, 0.3, shade(col, -0.2), fam); }
-      const gh = (span / 2) * tan;
+      /* the ridge roll over the strips' meeting line */
+      if (!horn) { const a = at(uN, y0 + rise, 0), b = at(uP, y0 + rise, 0); F.beam(a[0], a[1], a[2], b[0], b[1], b[2], 0.3, 0.3, shade(col, -0.2), fam); }
+      else for (let i = 0; i + 1 < N; i++) { const a = at(ridge[i][0], ridge[i][1], 0), b = at(ridge[i + 1][0], ridge[i + 1][1], 0); F.rod(a[0], a[1], a[2], b[0], b[1], b[2], 0.16, shade(col, -0.2), fam); }
       for (const sg of [1, -1]) {
-        const gp = at(sg * len / 2, g.top, 0);
-        const wcol = slot(c.id + '.upper') === 'uw_carved' ? CARVED : C.trim;
-        if (alongX) F.pyrRoof(gp[0], g.top, gp[2], 0.08, gh, span, 0, wcol, slot(c.id + '.upper') === 'uw_carved' ? FAM.carved : FAM.timber);
-        else F.pyrRoof(gp[0], g.top, gp[2], span, gh, 0.08, 0, wcol, slot(c.id + '.upper') === 'uw_carved' ? FAM.carved : FAM.timber);
-        /* the horn: the ridge's last strip swept out and up, a carved tip */
+        if (!(sg > 0 ? openP : openN)) continue;
+        /* the gable fills up to the roof's own line at the wall plane (the sweep included) */
+        const gp = at(sg * len / 2, g.top, 0), gh = ridgeY(sg * len / 2) - g.top + 0.05;
+        const carved = slot(c.id + '.upper') === 'uw_carved', wcol = carved ? CARVED : C.trim, wfam = carved ? FAM.carved : FAM.timber;
+        if (alongX) F.pyrRoof(gp[0], g.top - 0.05, gp[2], 0.1, gh, span + 0.1, 0, wcol, wfam);
+        else F.pyrRoof(gp[0], g.top - 0.05, gp[2], span + 0.1, gh, 0.1, 0, wcol, wfam);
         if (horn) {
-          /* the horn carries the ridge on past the last strip, curling up: two rods, the second steeper, and a thatch cap */
+          /* the horn carries the ridge on past the last strip, curling up: two rods, the second steeper */
           const last = ridge[sg > 0 ? N - 1 : 0];
-          const a = at(last[0], last[1], 0), m = at(sg * (along / 2 + 0.3), last[1] + 0.45, 0), b = at(sg * (along / 2 + 0.6), last[1] + 1.15, 0);
+          const a = at(last[0], last[1], 0), m = at(sg > 0 ? uP + 0.3 : uN - 0.3, last[1] + 0.45, 0), b = at(sg > 0 ? uP + 0.6 : uN - 0.6, last[1] + 1.15, 0);
           F.rod(a[0], a[1], a[2], m[0], m[1], m[2], 0.16, shade(col, -0.25), fam);
           F.rod(m[0], m[1], m[2], b[0], b[1], b[2], 0.11, shade(col, -0.3), fam);
           if (slot(c.id + '.ridge') === 'rg_hornDiamond') diamond(b[0], b[1] + 0.12, b[2], 0.34, C.trim === TRIM.purple ? GOLD : C.trim, !alongX, C.trim === TRIM.purple ? 'gold' : FAM.timber);
@@ -403,6 +416,16 @@
         F.box(x, 0, z, w, 2.2, d, 0, C.stone, C.stoneFam);
         little(2.2, tc, tf, 45);
         F.box(x + w * 0.3, 2.2, z, 0.5, 2.0, 0.5, 0, shade(C.stone, -0.1), C.stoneFam);
+      } else if (a.lean) {
+        /* a lean-to on the gable end: tall posts against the wall, short ones outside, one roof falling away from the house */
+        const sg = a.side === 'E' ? 1 : -1, xi = x - sg * w / 2, xo = x + sg * w / 2, lo = Math.max(2.2, a.hi - w * 0.55);
+        for (const zz of [z - d / 2 + 0.15, z + d / 2 - 0.15]) {
+          F.box(xi + sg * 0.12, 0, zz, 0.18, a.hi, 0.18, 0, C.timber, FAM.timber);
+          F.box(xo - sg * 0.12, 0, zz, 0.18, lo, 0.18, 0, C.timber, FAM.timber);
+        }
+        F.beam(xi - sg * 0.1, a.hi + 0.1, z, xo + sg * 0.35, lo - 0.15, z, 0.16, d + 0.4, tc, tf);
+        if (id === 'an_resinShed') for (let i = 0; i < 3; i++) F.box(x, 0.6 + i * 0.55, z, w - 0.6, 0.05, d - 0.8, 0, i === 1 ? RESIN : 0x6a4a30, 'wood');
+        if (id === 'an_boatShed') F.ell(x, 0.4, z, 0.45, 0.3, d * 0.42, 0, 0x5a4030, 'wood');
       } else if (id === 'an_resinShed' || id === 'an_dryingFloor' || id === 'an_boilingHouse' || id === 'an_servants' || id === 'an_boatShed') {
         const walled = id === 'an_boilingHouse' || id === 'an_servants';
         const hh = id === 'an_dryingFloor' ? 2.0 : 2.6;
