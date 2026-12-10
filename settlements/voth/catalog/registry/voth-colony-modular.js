@@ -571,6 +571,7 @@
       key: key, name: spec.name, culture: 'voth', family: 'housing', source: 'voth-colony-modular',
       districts: spec.districts, wealth: spec.wealthBand, blurb: spec.blurb,
       w: maxDim('w'), d: maxDim('d'), h: maxDim('h'), variants: wealths.length, variantDims: vDims,
+      ruinOf: function (v) { return houseAt(v, 0).style.state === 'abandoned'; },
       build: function (F) {
         const v = (F.variant | 0) % wealths.length, defA = 7, defB = 7 + v * 13;
         const extra = (F.seed != null && F.seed !== defA && F.seed !== defB && F.seed !== 1) ? (F.seed | 0) : 0;

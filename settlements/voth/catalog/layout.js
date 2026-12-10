@@ -276,7 +276,17 @@
       const d = entryDims(A, v);
       const lod = g.userData.lod;
       const tris = lod ? lod.levels.map((L) => Math.round(L.object.children.reduce((n, mm) => n + mm.geometry.attributes.position.count / 3, 0))) : [m.tris];
-      rows.push({ key: A.key, v, src: srcOf(A), fam: A.family, err: g.userData.error, empty: m.empty,
+      /* a ruin (an entry whose ruinOf(v) says so: the abandoned colony houses) is watched by core/ruins: nothing floats, every
+         wreck lies on the ground; a fault is a build error here */
+      let err = g.userData.error;
+      if (!err && A.ruinOf && A.ruinOf(v) && typeof KRUINS !== 'undefined' && KRUINS.watch) {
+        KRUINS.watched.length = 0;
+        KRUINS.watch(g, { name: A.key + '#' + v, ground: function () { return 0; } });
+        const rep = KRUINS.report()[0];
+        if (!rep.ok) err = 'core/ruins: ' + rep.detail;
+        KRUINS.watched.length = 0;
+      }
+      rows.push({ key: A.key, v, src: srcOf(A), fam: A.family, err: err, empty: m.empty,
         decl: [d.w, d.d, d.h], meas: [+m.w.toFixed(1), +m.d.toFixed(1), +m.h.toFixed(1)], tris, ms: Math.round(ms) });
     }
     clearInstances();
