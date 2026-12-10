@@ -45,10 +45,12 @@ if DESERT:
     paths.update({f: os.path.join(HERE, 'targets', 'modular', f) for f in ('88y-vsheet-matlib.js', '91t-vsheet-tags.js', '94m-vsheet-furnish.js')})
     for ff in ('50-core-furnish.js', '52-core-furnish-draw.js', '53-core-furnish-host.js'):
         paths[ff] = os.path.join(ROOT, 'core', 'furnish', ff)
+    # the failing houses' fallen roofs are watched by core/ruins (targets/desert/91u), read in place
+    paths.update({f: os.path.join(ROOT, 'core', 'ruins', f) for f in ('20-core-ruins.js', '21-core-ruins-host.js')})
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle
-    furn_virt = {'69d-furniture-bundle.js': furniture_bundle.bundle(['iziz', 'generic', 'generic-goods', 'jobs', 'arms']) + kit_bundle.bundle(['iziz'])}
+    furn_virt = {'69d-furniture-bundle.js': furniture_bundle.bundle(['iziz', 'generic', 'generic-goods', 'jobs', 'arms']) + kit_bundle.bundle(['iziz', 'iziz-desert'])}
     S = ksheet.compose(HERE, paths, generative=kvern.BUILDINGS + ['88u-iz-desert-houses.js', '88v-iz-desert-fixed.js'], pack='iziz-vernacular',
                        virtual=furn_virt, target='desert')
     # the tier's own pack (desert/materials.json, desert/tex/): kept out of the kit's pack so the pages that carry that one

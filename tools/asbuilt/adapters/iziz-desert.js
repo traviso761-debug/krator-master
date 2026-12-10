@@ -1,6 +1,6 @@
 // asbuilt-init: xanadu
 // asbuilt-base: xanadu
-// asbuilt-keep: (vern_dz_|vern_desert_post|vern_well_house)
+// asbuilt-keep: (vern_dz_|vern_desert_post|vern_well_house|vern_merchant_tower|vern_shrine)
 // tools/asbuilt/adapters/iziz-desert.js: the Iziz Vernacular's desert tier on its sheet (kits/iziz-vernacular/dist/iziz-vernacular-desert.html,
 // build.py --desert; PLAN-DESERT.md). Each modular house (vern_dz_*) is planned from its record by kits/interiors (88s makeInterior,
 // drawn through 69e vnIxStructure, VHOLLOW.jobs), which xanadu.init.js records; the fixed pieces (88v) are hollow bodies with no

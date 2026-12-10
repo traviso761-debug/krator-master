@@ -71,6 +71,7 @@ function izdRoof(H,c,O,top,col){
   for(let i=0;i<4;i++)vB('dzBPalmwood',O.x-O.w/2+O.w*(i+.5)/4,top-.08,O.z,.1,.1,O.l+.5,0,col.wood);
   return top+.22;
  }
+ if(c.id===H._down&&(id==='roof_vault'||id==='roof_dome'))return izdFallen(H,c,O,top,col,W,id);
  if(id==='roof_vault'){
   const alongZ=c.axis!=="x",span=alongZ?O.w:O.l,len=alongZ?O.l:O.w,rise=Math.round(Math.min(span*.32,1.4)*100)/100;
   const q=alongZ?null:qEuler(0,Math.PI/2,0);
@@ -91,9 +92,33 @@ function izdRoof(H,c,O,top,col){
  return top;
 }
 
+/* a fallen roof (IZDMOD.collapsed: a failing house on an abandoned site): the vault's end lunettes and a stub of it still on
+   one end wall, or a dome's ring with no dome; the room below full of the roof's mudbrick lying on its floor, the heap's pieces
+   touching each other and the walls (core/ruins watches the house: targets/desert/91u) */
+function izdFallen(H,c,O,top,col,W,id){
+ const t=O.t,iw=O.w-2*t,il=O.l-2*t,y0=H.frame.plinth;
+ if(id==='roof_vault'){
+  const alongZ=c.axis!=="x",span=alongZ?O.w:O.l,len=alongZ?O.l:O.w,rise=Math.round(Math.min(span*.32,1.4)*100)/100,stub=Math.round(len*.28*100)/100;
+  const q=alongZ?null:qEuler(0,Math.PI/2,0),e=-1;   /* the stub hangs from the back end wall */
+  kput(W.v,alongZ?[O.x,top,O.z+e*(len-stub)/2]:[O.x+e*(len-stub)/2,top,O.z],q,[span/2,rise,stub],col.roof);
+  for(const s of[-1,1]){const p=alongZ?[O.x,top,O.z+s*len/2]:[O.x+s*len/2,top,O.z];kput(W.e,p,alongZ?null:qEuler(0,Math.PI/2,0),[span/2,rise,1],col.wall);}
+ }else{
+  for(const s of[-1,1]){vB('dzBMud',O.x,top,O.z+s*(O.l/2-.25),O.w,.3,.5,0,col.wall);vB('dzBMud',O.x+s*(O.w/2-.25),top,O.z,.5,.3,O.l-1,0,col.wall);}
+ }
+ /* the heap: a 3 x 3 spread of broken courses on the floor, the middle piece with one more on it */
+ const nx=3,nz=3,gx=(iw-1.0)/(nx-1),gz=(il-1.0)/(nz-1);
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const rr=(lo,hi,k)=>KMODHOUSE.rng(H.seed,'fall.'+c.id+'.'+i+'.'+j+'.'+(k|0),lo,hi);   /* each piece from its own hash, not the draw count */
+  const x=O.x-iw/2+.5+i*gx,z=O.z-il/2+.5+j*gz,w=Math.min(gx+.25,rr(.8,1.1,1)),d=Math.min(gz+.25,rr(.8,1.1,2)),h=rr(.22,.42,3)+(i===1&&j===1?.2:0);
+  vB('dzBMud',x,y0,z,w,h,d,rr(-.4,.4,4),col.wall);
+  if(i===1&&j===1)vB('dzBMud',x+.1,y0+h,z-.1,w*.7,rr(.2,.3,5),d*.6,rr(-.6,.6,6),col.roof);}
+ izdParapet(H,c,O,id==='roof_dome'?top+.3:top,col);
+ return id==='roof_dome'?top+.3:top;
+}
+
 function izdDraw(H){
  reseed(8751+((H.seed>>>0)%11));
  const F=H.frame,col=izdColors(H),E=H._edges=IZDMOD.cellEdges(H);
+ H._down=IZDMOD.collapsed(H);
  const outs={};for(const c of F.cells)outs[c.id]=IZDMOD.cellOuter(H,c);
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,hMax=0;
  for(const c of F.cells){const O=outs[c.id];x0=Math.min(x0,O.x0);x1=Math.max(x1,O.x1);z0=Math.min(z0,O.z0);z1=Math.max(z1,O.z1);hMax=Math.max(hMax,c.h*c.storeys);}

@@ -311,6 +311,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 ## Ride along with the next all-builds rebuild
 
+- **The Vernacular's merchant tower and shrines' rooms into `kits/interiors/sets/iziz.js`** (2026-12-10): they are in
+  `sets/iziz-desert.js`, which only the desert page takes, because `iziz.js` reaches about 600 pages. Move the three items
+  (`vern_merchant_tower`, `vern_shrine`, `vern_shrine#1`/`vern_shrine_small`) across so every page with the Vernacular plans them.
+
 - **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
   2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws
   the helper made (as `kits/xanadu/src/72-xa-helpers.js` `xnSkipRng` does) so the builder's stream stays as it was. The

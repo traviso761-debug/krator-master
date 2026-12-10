@@ -86,7 +86,7 @@ function buildVernDesertPost(G,o){reseed(8811+(o.v|0));
   izdVaultRoom('dzBBrick','dzVBrick','dzEBrick',x,z,4.3,3.2,4.6,C.brick,.45,C.mud);
   vnDoor(x+2.15,0,z,Math.PI/2,.95,1.95,'dzBMud',C.brick,C.wood);}
  /* the caravan stalls along the back wall: palm posts, a reed roof on palm beams, troughs and tethers */
- const bays=5,bw=4.4,bz=-S/2+T/2+2.2;
+ const bays=4,bw=4.4,bz=-S/2+T/2+2.2;   /* four bays: a fifth stood in the first travellers' room (the as-built probe) */
  for(let i=0;i<=bays;i++){const x=-bays*bw/2+i*bw;vPst('dzPPalmwood',x,0,bz+2.1,.12,3.2,C.wood);}
  vB('dzBReed',0,3.1,bz,bays*bw+.4,.16,4.6,0,C.reed);
  for(let i=0;i<4;i++)vB('dzBPalmwood',-bays*bw/2+bays*bw*(i+.5)/4,3.0,bz,.14,.12,4.4,0,C.wood);

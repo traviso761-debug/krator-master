@@ -180,4 +180,22 @@ const set = (H, k, v) => D.edit(H, { slot: k, part: v });
   T.neg('a poor house with a lit window is caught', H => broken(H, 'wealth-legal and site-legal parts').length === 0, set(pr, pw, 'win_lit'), pr);
 }
 
+/* ---- the fallen roof of a failing house (abandoned sites): one vault or dome down, out of the plan, never on a lived-in house */
+{
+  let n = 0, bad = [];
+  for (let i = 0; i < 1500; i++) {
+    const H = D.house({ wealth: 'poor', seed: seedOf(i), abandoned: true }), down = D.collapsed(H);
+    if (!down) continue; n++;
+    const c = H.frame.cells.find(x => x.id === down), r = H.slots[down + '.roof'];
+    if (H.style.wear !== 'failing') bad.push(H.id + ': fallen on a ' + H.style.wear + ' house');
+    if (r !== 'roof_vault' && r !== 'roof_dome') bad.push(H.id + ': fallen ' + r);
+    if (down === H.frame.cells[0].id || c.iwan || H.frame.cells.some(h => h.via === down)) bad.push(H.id + ': ' + down + ' is a way in');
+    if (H.interior.bodies.some(b => b.id === down)) bad.push(H.id + ': ' + down + ' still planned');
+    if (H.interior.bodies.length !== H.frame.cells.length - 1) bad.push(H.id + ': ' + H.interior.bodies.length + ' bodies');
+  }
+  T.ok('a failing house loses one vault or dome, never its way in, and the fallen room is out of the plan', bad.length === 0 && n > 300, n + ' fallen; ' + bad.slice(0, 3).join(' | '));
+  const lived = find(H => H.style.wear === 'sound' && H.frame.cells.length > 1, 'poor');
+  T.neg('a lived-in house never has a fallen roof', H => D.collapsed(H) === null, D.edit(lived, { style: 'wear', value: 'failing' }), lived);
+}
+
 T.done();

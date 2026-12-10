@@ -497,7 +497,20 @@ const IZDMOD=(function(){
    note:'IZDMOD.interior ('+F.kind+', '+F.cells.length+' cells)'
   };
  }
- function interior(H,E){const it=makeInterior(H);E.fits(it);return it;}
+ /* the fallen roof of a failing house (abandoned sites only, PLAN-DESERT.md): one vault or dome down, its room full of rubble
+    and out of the plan. Never the entrance cell, an iwan, a hall, a shaft, a cell another opens through or a storey under
+    another; the house's other rooms keep their own doors. -> the cell's id, or null */
+ function collapsed(H){
+  if(!H.style||H.style.wear!=='failing')return null;
+  const F=H.frame,c0=F.cells[0]&&F.cells[0].id;
+  const ok=F.cells.filter(c=>c.id!==c0&&!c.iwan&&!c.hall&&!c.shaft&&c.storeys===1&&!F.cells.some(h=>h.via===c.id)&&
+   (H.slots[c.id+'.roof']==='roof_vault'||H.slots[c.id+'.roof']==='roof_dome'));
+  if(!ok.length)return null;
+  return ok[Math.min(ok.length-1,Math.floor(rng(H.seed,'collapse',0,ok.length)))].id;
+ }
+ function interior(H,E){const it=makeInterior(H),down=collapsed(H);
+  if(down){it.bodies=it.bodies.filter(b=>b.id!==down);it.note+='; '+down+' fallen in (not planned)';}
+  E.fits(it);return it;}
 
  /* ------------------------------------------------------------------ rules */
  const partsIn=(H,pred)=>Object.keys(H.slots).filter(k=>PARTS[H.slots[k]]&&pred(PARTS[H.slots[k]],k));
@@ -576,6 +589,7 @@ const IZDMOD=(function(){
   frameOf,styleOf,fill,needOf,extraTris,interior,rules:RULES,signature
  });
  E.cellEdges=cellEdges;
+ E.collapsed=collapsed;
  E.cellOuter=cellOuter;
  E.edgeLine=edgeLine;
  E.FRAMES=FRAMES;
