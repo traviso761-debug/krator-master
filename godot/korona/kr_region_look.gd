@@ -1,0 +1,1494 @@
+extends Node3D
+## Godot-Native 1K-PBR Regional Look, Tepui Geology, 5-Stage Flora, 4-Tier Carnivorous Stationary-Fauna
+## Spectrum, Cultural Architecture, Carnivore-Milking Setpieces & `KHazardWorld` Pass for Korona
+## (`godot/korona/kr_region_look.gd`).
+##
+## Covers all 9 Korona stations:
+##   1. `summit`    — +1,960 m Black-Quartzite Labyrinth, Crystal Pools & Tannin Cataract Lip (Tier 1)
+##   2. `sima`      — +1,860 -> +1,728 m Collapse Sinkhole Shaft, Dew-Curtains & Refugium Bog (Tier 2-3)
+##   3. `hollow`    — -668 m Acid Black-Peat Moor, 7 Sucking Bladder-Pools & Safe-Cairn Path (Tier 2-4)
+##   4. `planthell` — -1,490 m Obsidian-Dome Apron, Sub-Canopy Carnivore Death-Garden & Milking Pen (Tier 4)
+##   5. `basin`     — +379 m Fertile Tiers' Lake, Rainbow-Fan Shore, Toad-Men Stage & SW Bog (Contrast)
+##   6. `gorge`     — -380 m Rain-Shadow Dragon-Tree Wadi & Lethal Single-Spring Oasis Ring (Tier 0 -> 4)
+##   7. `trench`    — +1,620 m Orographic Ring-Ridge Knife-Crest & -2,100 m Salt-Lake Overlook (Split)
+##   8. `hoar`      — +3,760 m Cold Hoar-Table, Seep Icefalls & Frost-Tank Cryo-Carnivore Tarns (Cryo)
+##   9. `silkhead`  — +3,620 m Silkhead Gorge Rim, Golden-Cable Spider-Silk Spans & Ham Alcove (Vertical)
+
+const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
+const RfGeo := preload("res://rift/rf_alien_flora.gd")
+const KRand := preload("res://tests/rand/krand.gd")
+const KrFlora := preload("res://korona/kr_flora.gd")
+const KrCarnivoreFauna := preload("res://korona/kr_carnivore_fauna.gd")
+const KrNativeFauna := preload("res://korona/kr_native_fauna.gd")
+const WATER_FALL_SHADER := preload("res://shaders/water_fall.gdshader")
+
+var _kr_root: Node3D = null
+var _assets_ready: bool = false
+var _tex_cache: Dictionary = {}
+var _pbr_mats: Dictionary = {}
+var _flora_protos: Dictionary = {}
+var _flora_mats: Dictionary = {}
+var _kit_protos: Dictionary = {}
+var _prop_protos: Dictionary = {}
+
+var _carnivores: RefCounted = null
+var _fauna: RefCounted = null
+var _active_station: String = ""
+var _active_sampler: RefCounted = null
+var _active_cam: Camera3D = null
+var _active_hazard_world: Variant = null
+var _env_hazard_ids: Array[String] = []
+
+var last_stats: Dictionary = {}
+
+
+static func handles_biome(biome_id: String) -> bool:
+	return biome_id == "korona"
+
+
+func _ready() -> void:
+	_kr_root = Node3D.new()
+	_kr_root.name = "KoronaRegionPassRoot"
+	add_child(_kr_root)
+	set_process(true)
+
+
+func clear_pass() -> void:
+	if _active_hazard_world != null:
+		var hz_set: Variant = _active_hazard_world.get("hazards")
+		if hz_set != null:
+			if hz_set.has_method("remove"):
+				for hid: String in _env_hazard_ids:
+					hz_set.call("remove", hid)
+			if hz_set.has_method("provide"):
+				hz_set.call("provide", "pressure", Callable())
+				hz_set.call("provide", "temperature", Callable())
+	_env_hazard_ids.clear()
+	if _carnivores != null:
+		_carnivores.clear_all()
+	if _fauna != null:
+		_fauna.clear_all()
+	if _kr_root != null:
+		for ch: Node in _kr_root.get_children():
+			_kr_root.remove_child(ch)
+			ch.free()
+	_active_station = ""
+	_active_sampler = null
+	_active_cam = null
+	_active_hazard_world = null
+
+
+func _process(delta: float) -> void:
+	if _kr_root == null or not _kr_root.visible or _active_station == "":
+		return
+	var dt := clampf(delta, 0.0, 0.1)
+	var viewer_pos: Variant = null
+	var host_p := get_parent()
+	if host_p != null:
+		var walk_on := bool(host_p.get("walk_mode"))
+		var walker_n := host_p.get("walker") as Node3D
+		if walk_on and walker_n != null:
+			viewer_pos = walker_n.global_position
+		elif _active_cam != null:
+			viewer_pos = _active_cam.global_position
+		var sky_v: Variant = host_p.get("sky")
+		if sky_v is Object and (sky_v as Object).get("hour") != null and (sky_v as Object).get("env") is Environment:
+			var hr := float((sky_v as Object).get("hour"))
+			var night_k := maxf(smoothstep(17.2, 20.2, hr), 1.0 - smoothstep(4.6, 7.4, hr))
+			_sync_kr_env((sky_v as Object).get("env") as Environment, _active_station, night_k)
+	if _carnivores != null:
+		_carnivores.step(dt, _active_sampler, viewer_pos)
+	if _fauna != null:
+		_fauna.step(dt, _active_sampler)
+
+
+func _repo_root() -> String:
+	return ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+
+
+func _tex(abs_path: String, role: String) -> Texture2D:
+	return RfGeo._tex(abs_path, role, _tex_cache)
+
+
+func _ensure_shared_assets() -> void:
+	var repo := _repo_root()
+	var lib := repo + "/core/materials/library/"
+	var tf := Callable(self, "_tex")
+	if not _assets_ready:
+		_assets_ready = true
+		_flora_mats = KrFlora.build_all_prototypes(_flora_protos, repo, tf)
+
+		# Geological & architectural 1K-PBR materials (all hydrated sets in `core/materials/library/`!)
+		_pbr_mats["quartzite_black"] = OhSereneFauna.make_pbr(lib + "rock.quartzite.tepui", tf, Color(0.20, 0.20, 0.22), 0.78, 0.03, Vector3(0.14, 0.14, 0.14), true)
+		_pbr_mats["quartzite_rust"] = OhSereneFauna.make_pbr(lib + "rock.quartzite.tepui", tf, Color(0.54, 0.36, 0.26), 0.80, 0.02, Vector3(0.12, 0.12, 0.12), true)
+		_pbr_mats["obsidian_flow"] = OhSereneFauna.make_pbr(lib + "rock.rhyolite.flowbanded", tf, Color(0.12, 0.12, 0.15), 0.18, 0.16, Vector3(0.20, 0.20, 0.20), true)
+		(_pbr_mats["obsidian_flow"] as StandardMaterial3D).clearcoat_enabled = true
+		(_pbr_mats["obsidian_flow"] as StandardMaterial3D).clearcoat_roughness = 0.08
+		_pbr_mats["perlite_froth"] = OhSereneFauna.make_pbr(lib + "rock.gypsum.bedded", tf, Color(0.72, 0.70, 0.66), 0.74, 0.02, Vector3(0.24, 0.24, 0.24), true)
+		_pbr_mats["halite_crust"] = OhSereneFauna.make_pbr(lib + "rock.halite.cut", tf, Color(0.92, 0.90, 0.86), 0.42, 0.04, Vector3(0.26, 0.26, 0.26), true)
+		_pbr_mats["quartz_crystal"] = OhSereneFauna.make_pbr(lib + "rock.marble.white", tf, Color(0.92, 0.84, 0.98), 0.12, 0.10, Vector3(0.36, 0.36, 0.36), true)
+		(_pbr_mats["quartz_crystal"] as StandardMaterial3D).clearcoat_enabled = true
+		(_pbr_mats["quartz_crystal"] as StandardMaterial3D).clearcoat_roughness = 0.05
+
+		var ice_mat := OhSereneFauna.make_pbr(lib + "rock.marble.white", tf, Color(0.68, 0.86, 0.98), 0.14, 0.04, Vector3(0.22, 0.22, 0.22), true)
+		ice_mat.clearcoat_enabled = true
+		ice_mat.clearcoat_roughness = 0.06
+		_pbr_mats["seep_ice"] = ice_mat
+
+		_pbr_mats["golden_silk"] = OhSereneFauna.make_pbr(lib + "cloth.silk", tf, Color(0.94, 0.74, 0.20), 0.34, 0.16, Vector3(2.2, 2.2, 2.2), false)
+		_pbr_mats["rattan_weave"] = OhSereneFauna.make_pbr(lib + "bark.cord.braided", tf, Color(0.58, 0.44, 0.24), 0.82, 0.0, Vector3(2.0, 2.0, 2.0), false)
+		_pbr_mats["timber_dark"] = OhSereneFauna.make_pbr(lib + "bark.strangler", tf, Color(0.28, 0.22, 0.16), 0.86, 0.0, Vector3(1.4, 2.2, 1.4), false)
+		_pbr_mats["bone_ivory"] = OhSereneFauna.make_pbr(lib + "organic.chitin", tf, Color(0.90, 0.86, 0.76), 0.44, 0.02, Vector3(2.2, 2.2, 2.2), false)
+		_pbr_mats["crimson_bale"] = OhSereneFauna.make_pbr(lib + "bark.frill.ribbed", tf, Color(0.76, 0.16, 0.22), 0.62, 0.02, Vector3(2.4, 2.4, 2.4), false)
+
+		var tannin_fall := ShaderMaterial.new()
+		tannin_fall.shader = WATER_FALL_SHADER
+		tannin_fall.set_shader_parameter("colour", Vector3(0.38, 0.23, 0.09))
+		tannin_fall.set_shader_parameter("opacity", 0.94)
+		tannin_fall.set_shader_parameter("lip_k", 0.88)
+		tannin_fall.set_shader_parameter("foot_k", 0.86)
+		_pbr_mats["tannin_waterfall"] = tannin_fall
+
+		var steam_m := StandardMaterial3D.new()
+		steam_m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		steam_m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		steam_m.billboard_keep_scale = true
+		steam_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		steam_m.albedo_color = Color(0.84, 0.88, 0.90, 0.28)
+		steam_m.roughness = 0.96
+		_pbr_mats["steam_puff"] = steam_m
+
+		_load_hydrated_korona_kit_and_props()
+
+	if _carnivores == null:
+		_carnivores = KrCarnivoreFauna.new()
+	_carnivores.ensure_materials(repo, tf)
+	if _fauna == null:
+		_fauna = KrNativeFauna.new()
+	_fauna.ensure_materials(repo, tf)
+
+
+func _load_hydrated_korona_kit_and_props() -> void:
+	# 1. Load hydrated `res://data/kits/korona.glb` (20 architectural prototypes) via GLTFDocument!
+	var kit_abs := ProjectSettings.globalize_path("res://data/kits/korona.glb")
+	if FileAccess.file_exists(kit_abs) and FileAccess.get_file_as_bytes(kit_abs).size() > 1024:
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_file(kit_abs, st) == OK:
+			var sc_root := doc.generate_scene(st) as Node3D
+			if sc_root != null:
+				_strip_accidental_emissives(sc_root)
+				for ch: Node in sc_root.get_children():
+					if ch is Node3D:
+						sc_root.remove_child(ch)
+						_kit_protos[String(ch.name)] = ch
+				sc_root.free()
+
+	# 2. Load hydrated `res://data/characters/pieces/props/kor_*.glb` milking/hunting tools!
+	for p_id: String in [
+		"kor_carnivore_milking_tongs",
+		"kor_pitcher_chitin_shield",
+		"kor_numbthorn_blowpipe",
+		"kor_lacefan_glow_globe",
+	]:
+		var p_abs := ProjectSettings.globalize_path("res://data/characters/pieces/props/" + p_id + ".glb")
+		if FileAccess.file_exists(p_abs) and FileAccess.get_file_as_bytes(p_abs).size() > 1024:
+			var doc2 := GLTFDocument.new()
+			var st2 := GLTFState.new()
+			if doc2.append_from_file(p_abs, st2) == OK:
+				var pr_node := doc2.generate_scene(st2) as Node3D
+				if pr_node != null:
+					if p_id != "kor_lacefan_glow_globe":
+						_strip_accidental_emissives(pr_node)
+					_prop_protos[p_id] = pr_node
+
+
+static func _strip_accidental_emissives(n: Node) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.mesh != null:
+			for si: int in range(mi.mesh.get_surface_count()):
+				var sm := mi.mesh.surface_get_material(si)
+				if sm is StandardMaterial3D and not String(mi.name).to_lower().contains("lantern") and not String(mi.name).to_lower().contains("lacefan"):
+					(sm as StandardMaterial3D).emission_enabled = false
+	for ch: Node in n.get_children():
+		_strip_accidental_emissives(ch)
+
+
+func _exit_tree() -> void:
+	_free_unparented_protos()
+
+
+func _free_unparented_protos() -> void:
+	for k: Variant in _kit_protos.keys():
+		var n := _kit_protos[k] as Node
+		if n != null and is_instance_valid(n) and n.get_parent() == null:
+			n.free()
+	_kit_protos.clear()
+	for k2: Variant in _prop_protos.keys():
+		var n2 := _prop_protos[k2] as Node
+		if n2 != null and is_instance_valid(n2) and n2.get_parent() == null:
+			n2.free()
+	_prop_protos.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_free_unparented_protos()
+
+
+# ==============================================================================
+# 1. CURATED HERO CAMERAS & `[Carnivore]` / `[Hazard]` POIs ACROSS ALL 9 STATIONS
+# ==============================================================================
+
+static func curated_hero_override(station_id: String, sampler: RefCounted) -> Dictionary:
+	if sampler == null:
+		return {}
+	var spec := [0.0, 0.0, 5.5, 0.0, -30.0, 2.0]
+	match station_id:
+		"summit":
+			spec = [-26.0, 88.0, 5.4, 8.0, 122.0, -2.2]
+		"sima":
+			spec = [-16.0, -104.0, 5.2, 6.0, -10.0, -36.0]
+		"hollow":
+			spec = [-48.0, 38.0, 3.8, -14.0, -10.0, 0.8]
+		"planthell":
+			spec = [-16.0, 24.0, 3.4, -36.0, 2.0, 1.4]
+		"basin":
+			spec = [-52.0, 4.0, 3.6, -20.0, -24.0, 1.6]
+		"gorge":
+			spec = [-34.0, 22.0, 4.2, 10.0, -12.0, 1.2]
+		"trench":
+			spec = [-8.0, -58.0, 4.2, -10.0, 24.0, -3.5]
+		"hoar":
+			spec = [-30.0, 26.0, 4.0, 18.0, -14.0, 0.9]
+		"silkhead":
+			spec = [-125.0, 6.0, 5.8, 112.0, 4.0, -4.5]
+	var ex := float(spec[0])
+	var ez := float(spec[1])
+	var tx := float(spec[3])
+	var tz := float(spec[4])
+	var eg := maxf(float(sampler.call("terrain_h", ex, ez)), float(sampler.call("water_h", ex, ez)))
+	var tg := maxf(float(sampler.call("terrain_h", tx, tz)), float(sampler.call("water_h", tx, tz)))
+	return {
+		"eye": Vector3(ex, eg + float(spec[2]), ez),
+		"target": Vector3(tx, tg + float(spec[5]), tz),
+	}
+
+
+static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array:
+	if sampler == null:
+		return []
+	var out: Array = []
+	match station_id:
+		"summit":
+			var y_rf := float(sampler.call("terrain_h", -68.0, -12.0))
+			out.append({
+				"label": "[Flora] Crimson Rainbow-Fan Silt Garden & Coin-Trees",
+				"eye": Vector3(-75.5, y_rf + 2.1, -5.5),
+				"target": Vector3(-68.0, y_rf + 0.65, -12.0),
+			})
+			var y_lp := float(sampler.call("terrain_h", -52.0, 48.0))
+			out.append({
+				"label": "[Carnivore Tier 1] Summit Bog Lace-Pitchers & Sun-Pitchers",
+				"eye": Vector3(-57.2, y_lp + 1.45, 52.8),
+				"target": Vector3(-52.0, y_lp + 0.55, 48.0),
+			})
+		"sima":
+			var y_fl := maxf(float(sampler.call("terrain_h", 6.0, -8.0)), float(sampler.call("water_h", 6.0, -8.0)))
+			out.append({
+				"label": "[Carnivore Tier 2-3] Sima Floor Great Sundews, Dew-Curtains & Spore-Cannons",
+				"eye": Vector3(-8.5, y_fl + 2.4, 4.5),
+				"target": Vector3(4.5, y_fl + 1.1, -7.5),
+			})
+		"hollow":
+			var y_tp := maxf(float(sampler.call("terrain_h", -36.0, -32.0)), float(sampler.call("water_h", -36.0, -32.0)))
+			out.append({
+				"label": "[Carnivore Tier 3-4] Victoria Trap-Pads, Punji-Pits & Safe-Cairn Causeway",
+				"eye": Vector3(-23.5, y_tp + 2.5, -17.5),
+				"target": Vector3(-36.0, y_tp + 0.35, -31.5),
+			})
+		"planthell":
+			var y_ph := float(sampler.call("terrain_h", -28.0, 8.0))
+			out.append({
+				"label": "[Plant Hell Tier 4] Man-Eaters, Coil-Tendrils, Numbthorns & Punji-Pits",
+				"eye": Vector3(-19.5, y_ph + 2.15, 16.5),
+				"target": Vector3(-28.5, y_ph + 1.05, 7.5),
+			})
+			var y_mk := float(sampler.call("terrain_h", -56.0, 62.0))
+			out.append({
+				"label": "[Milking Compound] Staked Carnivore-Milking Pen, Chitin Tongs & Reagent Bales",
+				"eye": Vector3(-56.0, y_mk + 2.45, 71.5),
+				"target": Vector3(-56.0, y_mk + 1.05, 60.5),
+			})
+		"gorge":
+			var y_sp := maxf(float(sampler.call("terrain_h", 10.0, -12.0)), float(sampler.call("water_h", 10.0, -12.0)))
+			out.append({
+				"label": "[Carnivore Oasis] Lethal Spring Ring — Bear-Traps, Numbthorns & Bone Stakes",
+				"eye": Vector3(-26.0, y_sp + 3.6, 22.0),
+				"target": Vector3(8.0, y_sp + 0.9, -10.0),
+			})
+		"hoar":
+			var y_hr := float(sampler.call("terrain_h", -19.5, -16.0))
+			out.append({
+				"label": "[Cryo-Carnivores] Frost-Tank Freeze-Crust Urns & Greasy Butterworts",
+				"eye": Vector3(-25.5, y_hr + 1.65, -20.5),
+				"target": Vector3(-17.5, y_hr + 0.45, -15.5),
+			})
+		"silkhead":
+			var y_sh := float(sampler.call("terrain_h", -110.0, -6.0))
+			out.append({
+				"label": "[Silkhead] Colonial Silk-Spiders, Golden-Cable Bridge & Ham Carvings",
+				"eye": Vector3(-122.0, y_sh + 2.6, 6.0),
+				"target": Vector3(-105.0, y_sh + 1.15, -6.0),
+			})
+	return out
+
+
+# ==============================================================================
+# 2. MAIN STATION ORCHESTRATOR (`apply_station`)
+# ==============================================================================
+
+func apply_station(
+	biome_id: String,
+	station_id: String,
+	world_root: Node3D,
+	sampler: RefCounted,
+	cam: Camera3D,
+	hazard_world: Variant = null
+) -> Dictionary:
+	clear_pass()
+	if biome_id != "korona" or world_root == null or sampler == null:
+		return {}
+	_ensure_shared_assets()
+	_kr_root.visible = true
+	_active_station = station_id
+	_active_sampler = sampler
+	_active_cam = cam
+	_active_hazard_world = hazard_world
+	_carnivores.bind_hazard_world(hazard_world)
+
+	var stats := {
+		"station": station_id,
+		"landforms_placed": 0,
+		"trees_placed": 0,
+		"understory_placed": 0,
+		"tier1_carnivores_placed": 0,
+		"active_traps_placed": 0,
+		"active_traps_by_species": {},
+		"ambient_prey_placed": 0,
+		"fauna_total": 0,
+		"fauna_by_species": {},
+		"buildings_and_setpieces": 0,
+		"trade_cargo_placed": 0,
+		"hazards_added": 0,
+		"stages": {"seedling": 0, "sapling": 0, "juvenile": 0, "mature": 0, "veteran": 0},
+	}
+
+	_bind_ambient_climate_fields(station_id, hazard_world)
+	_stage_geology_and_culture(station_id, sampler, hazard_world, stats)
+	_populate_5stage_flora_and_tier1_bogs(station_id, sampler, stats)
+	_populate_stationary_carnivore_traps_and_fauna(station_id, sampler, hazard_world, stats)
+
+	_carnivores.step(0.15, sampler, null)
+	_fauna.step(0.15, sampler)
+
+	stats["active_traps_by_species"] = _carnivores.species_counts.duplicate()
+	var at_tot := 0
+	for tk: String in _carnivores.species_counts.keys():
+		at_tot += int(_carnivores.species_counts[tk])
+	stats["active_traps_placed"] = at_tot
+
+	stats["fauna_by_species"] = _fauna.species_counts.duplicate()
+	var fn_tot := 0
+	for fk: String in _fauna.species_counts.keys():
+		fn_tot += int(_fauna.species_counts[fk])
+	stats["fauna_total"] = fn_tot
+	stats["hazards_added"] = _env_hazard_ids.size() + _carnivores._added_hazard_ids.size()
+
+	last_stats = stats
+	return stats
+
+
+func _add_env_hazard(hazard_world: Variant, hz_id: String, pos: Vector3, spec: Dictionary) -> void:
+	if hazard_world == null:
+		return
+	var hz_set: Variant = hazard_world.get("hazards")
+	if hz_set == null or not hz_set.has_method("add"):
+		return
+	var d := spec.duplicate(true)
+	d["look"] = false
+	hz_set.call("add", KHazard.record(hz_id, pos, d))
+	_env_hazard_ids.append(hz_id)
+
+
+func _bind_ambient_climate_fields(station_id: String, hazard_world: Variant) -> void:
+	if hazard_world == null:
+		return
+	var hz_set: Variant = hazard_world.get("hazards")
+	if hz_set == null or not hz_set.has_method("provide"):
+		return
+	# Scale-model 5.1 barometric law P(h) = 1.60 * exp(-h / 8000) atm + station thermal regimes!
+	var temp_c := 22.0
+	match station_id:
+		"planthell":
+			temp_c = 38.5 # Abyssal 1.93 atm muggy heat
+		"hollow":
+			temp_c = 31.0
+		"gorge":
+			temp_c = 28.0
+		"basin":
+			temp_c = 27.0
+		"hoar":
+			temp_c = -9.5 # +3,760 m 0.80 atm freezing table!
+		"silkhead":
+			temp_c = 3.5
+		"summit", "sima", "trench":
+			temp_c = 17.5
+	hz_set.call("provide", "pressure", func(p: Vector3, _t: float) -> float: return 1.60 * exp(-p.y / 8000.0))
+	hz_set.call("provide", "temperature", func(_p: Vector3, _t: float) -> float: return temp_c)
+
+
+# ==============================================================================
+# 3. TEPUI GEOLOGY, WATERFALLS, SILK SPANS, HAM CARVINGS & MILKING SETPIECES
+# ==============================================================================
+
+func _stage_geology_and_culture(station_id: String, sampler: RefCounted, hazard_world: Variant, stats: Dictionary) -> void:
+	var rng := KRand.Stream.new(0x4B4F5230 + station_id.hash())
+	var hero_ov := curated_hero_override(station_id, sampler)
+	var cam_2d := Vector2((hero_ov.get("eye", Vector3.ZERO) as Vector3).x, (hero_ov.get("eye", Vector3.ZERO) as Vector3).z)
+	var tgt_2d := Vector2((hero_ov.get("target", Vector3.ZERO) as Vector3).x, (hero_ov.get("target", Vector3.ZERO) as Vector3).z)
+
+	match station_id:
+		"summit":
+			# Pedestal orthoquartzite rock mushrooms, quartz crystal pockets, tannin cataract veil, Hum shrine & lip fall hazard!
+			for mi: int in range(18):
+				var mx := lerpf(-210.0, 210.0, rng.next())
+				var mz := lerpf(-190.0, 118.0, rng.next())
+				if Vector2(mx + 46.0, mz - 88.0).length() < 18.0 or Vector2(mx + 68.0, mz + 12.0).length() < 16.0:
+					continue
+				if Vector2(mx, mz).distance_to(cam_2d) < 20.0 or _in_sight_cone(Vector2(mx, mz), cam_2d, tgt_2d, 14.0):
+					continue
+				_place_quartzite_mushroom(sampler, mx, mz, 2.2 + rng.next() * 3.4, 3.4 + rng.next() * 4.5, rng.next() * TAU)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+			for cp: Vector2 in [Vector2(-32.0, 96.0), Vector2(28.0, 108.0), Vector2(-58.0, -24.0)]:
+				_place_quartz_crystal_pocket(sampler, cp.x, cp.y, 1.15, rng)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+			_place_quartzite_mushroom(sampler, -28.0, 116.0, 3.6, 5.8, 0.4)
+			_place_quartzite_mushroom(sampler, 29.0, 120.0, 4.1, 6.4, 1.9)
+			stats["landforms_placed"] = int(stats["landforms_placed"]) + 2
+			_build_tannin_waterfall(Vector3(12.0, 1958.8, 134.0), 14.0, 240.0, 28.0)
+			_place_kit_building("kor_hum_shrine", sampler, -82.0, 62.0, 0.45, stats)
+			_build_ham_contour_panel(sampler, -76.0, 66.0, 0.35, stats)
+			_add_env_hazard(hazard_world, "kor_summit_lip_fall", Vector3(0.0, 1958.0, 144.0), {
+				"kind": "fall", "danger": 1.0, "shape": {"type": "box", "w": 420.0, "d": 18.0, "h": 180.0, "y0": -160.0}
+			})
+
+		"sima":
+			# Twin plunging blackwater rim waterfalls, Sima shaft quartz druzes, summit pedestal rocks & circular rim fall hazard!
+			_build_tannin_waterfall(Vector3(8.0, 1858.8, -86.0), 9.5, 131.0, 14.0)
+			_build_tannin_waterfall(Vector3(-14.0, 1858.6, -82.0), 6.5, 131.0, 12.0)
+			for si: int in range(12):
+				var sa := float(si) / 12.0 * TAU
+				var sr := 108.0 + rng.next() * 55.0
+				_place_quartzite_mushroom(sampler, 6.0 + cos(sa) * sr, -8.0 + sin(sa) * sr, 2.4 + rng.next() * 2.8, 3.6 + rng.next() * 3.5, sa)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+			for ci: int in range(4):
+				var ca := float(ci) / 4.0 * TAU + 0.4
+				_place_quartz_crystal_pocket(sampler, 6.0 + cos(ca) * 28.0, -8.0 + sin(ca) * 28.0, 1.25, rng)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+			_add_env_hazard(hazard_world, "kor_sima_shaft_fall", Vector3(6.0, 1858.0, -8.0), {
+				"kind": "fall", "danger": 0.95, "shape": {"type": "cyl", "r": 92.0, "y0": -125.0, "h": 128.0}
+			})
+
+		"hollow":
+			# Toad-Men Ham-cairn safe causeway stones every 13 m + Toad stilt hut & reed landing + 7 bladderpool sucking hazards!
+			for xi: int in range(-10, 11):
+				var px := float(xi) * 13.5
+				var pz := -0.72 * px + 16.0 * sin(px * 0.022)
+				_place_safe_path_cairn(sampler, px + 2.4, pz + 2.0, rng, stats)
+			for fg_c: Vector2 in [Vector2(-25.5, -20.5), Vector2(-22.0, -23.5), Vector2(-18.5, -26.5)]:
+				_place_safe_path_cairn(sampler, fg_c.x, fg_c.y, rng, stats)
+			_place_kit_building("kor_toad_stilt_hut", sampler, -112.0, 84.0, -0.65, stats)
+			_place_kit_building("kor_guide_canoe_stage", sampler, -98.0, 72.0, -0.55, stats)
+			_place_trade_bale(sampler, -104.0, 78.0, 0.35, true, stats)
+
+			var bpools := [
+				Vector3(-38.0, -668.2, -34.0), Vector3(46.0, -668.2, 28.0), Vector3(-78.0, -668.2, 22.0),
+				Vector3(76.0, -668.2, -32.0), Vector3(-12.0, -668.2, 76.0), Vector3(14.0, -668.2, -82.0),
+				Vector3(-92.0, -668.2, -74.0),
+			]
+			var brads := [22.0, 23.0, 19.0, 20.0, 21.0, 18.0, 17.0]
+			for bi: int in range(bpools.size()):
+				_add_env_hazard(hazard_world, "kor_bladderpool_%d" % bi, bpools[bi], {
+					"kind": "drown",
+					"effects": [{"effect": "hold", "dose": 0.85, "danger": 0.45}, {"effect": "drown", "dose": 0.55, "danger": 0.40}],
+					"shape": {"type": "cyl", "r": brads[bi], "y0": -2.6, "h": 4.2},
+					"move": {"speed": 0.36, "sink": 0.45, "pull": 1.6},
+				})
+			# Sticky blood-bulb styptic moor slow/bleed patches off the safe path
+			for sm_pt: Vector2 in [Vector2(8.0, 38.0), Vector2(-56.0, -6.0), Vector2(44.0, -56.0)]:
+				var sy := float(sampler.call("terrain_h", sm_pt.x, sm_pt.y))
+				_add_env_hazard(hazard_world, "kor_bloodbulb_moor_%d" % int(absf(sm_pt.x)), Vector3(sm_pt.x, sy, sm_pt.y), {
+					"kind": "thorn",
+					"effects": [{"effect": "bleed", "dose": 0.95, "danger": 0.25}],
+					"shape": {"type": "cyl", "r": 16.0, "y0": -0.3, "h": 1.8},
+					"move": {"speed": 0.68},
+				})
+
+		"planthell":
+			# Flow-banded obsidian & frothy perlite dome ribs + fumarole steam vents + staked KT7 Carnivore-Milking Compound!
+			for oi: int in range(14):
+				var ang_o := lerpf(-0.15, PI * 0.65, float(oi) / 13.0)
+				var rad_o := 185.0 + float(oi % 3) * 24.0
+				var ox := -255.0 + cos(ang_o) * rad_o
+				var oz := -245.0 + sin(ang_o) * rad_o
+				_place_obsidian_rib(sampler, ox, oz, 3.2 + rng.next() * 4.2, oi % 3 == 0, rng.next() * TAU)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+			for vp: Vector2 in [Vector2(-108.0, -96.0), Vector2(-132.0, -68.0), Vector2(-82.0, -124.0)]:
+				_place_steam_vent(sampler, vp.x, vp.y)
+				var vy := float(sampler.call("terrain_h", vp.x, vp.y))
+				_add_env_hazard(hazard_world, "kor_dome_vent_%d" % int(absf(vp.x)), Vector3(vp.x, vy, vp.y), {
+					"kind": "heat",
+					"effects": [{"effect": "burn", "dose": 1.8, "danger": 0.80}, {"effect": "suffocate", "dose": 1.1, "danger": 0.65}],
+					"shape": {"type": "cyl", "r": 8.5, "y0": -0.5, "h": 6.0},
+				})
+			# Razor volcanic-glass talus apron hazard at the toe of Obsidian Pancake Dome #1
+			_add_env_hazard(hazard_world, "kor_obsidian_talus_thorn", Vector3(-96.0, -1488.0, -88.0), {
+				"kind": "thorn",
+				"effects": [{"effect": "bleed", "dose": 2.2, "danger": 0.55}],
+				"shape": {"type": "cyl", "r": 34.0, "y0": -4.0, "h": 12.0},
+				"move": {"speed": 0.62},
+			})
+			_build_carnivore_milking_compound(sampler, -56.0, 62.0, stats)
+			for bw_pt: Vector2 in [Vector2(-38.0, 38.0), Vector2(-34.0, 18.0), Vector2(-14.0, 10.0)]:
+				_place_bone_warning_stake(sampler, bw_pt.x, bw_pt.y, rng.next() * TAU, stats)
+
+		"basin":
+			# Toad-Men stilt hall, canoe stage, reagent dryer & pressed rainbow-fan reagent bales!
+			_place_kit_building("kor_toad_stilt_hut", sampler, -30.0, -24.0, 0.35, stats)
+			_place_kit_building("kor_guide_canoe_stage", sampler, -18.0, -32.0, 0.15, stats)
+			_place_kit_building("kor_reagent_dryer", sampler, 28.0, 16.0, -0.45, stats)
+			_place_trade_bale(sampler, 24.0, 14.0, 0.25, true, stats)
+			_place_trade_bale(sampler, 25.2, 14.4, 0.65, true, stats)
+
+		"gorge":
+			# Bone warning stakes ringing the lethal oasis spring + red quartzite hoodoo columns!
+			for gi: int in range(6):
+				var ga := float(gi) / 6.0 * TAU + 0.2
+				_place_bone_warning_stake(sampler, 10.0 + cos(ga) * 38.0, -12.0 + sin(ga) * 38.0, ga + PI, stats)
+			for hi: int in range(10):
+				var hx := lerpf(-165.0, 165.0, rng.next())
+				var hz := lerpf(-180.0, 180.0, rng.next())
+				if Vector2(hx - 10.0, hz + 12.0).length() < 52.0:
+					continue
+				_place_quartzite_mushroom(sampler, hx, hz, 2.0 + rng.next() * 2.5, 4.5 + rng.next() * 5.5, rng.next() * TAU, true)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+
+		"trench":
+			# Crest prow orthoquartzite fins + Ham wind-shrine + white halite slabs on the dry east flank!
+			for fi: int in range(8):
+				var fz := -110.0 + float(fi) * 28.0
+				var fx := 16.0 * sin(fz * 0.011)
+				if Vector2(fx, fz).distance_to(cam_2d) < 22.0 or _in_sight_cone(Vector2(fx, fz), cam_2d, tgt_2d, 11.0):
+					continue
+				_place_quartzite_mushroom(sampler, fx, fz, 1.8 + rng.next() * 1.6, 5.2 + rng.next() * 4.0, 0.2)
+				stats["landforms_placed"] = int(stats["landforms_placed"]) + 1
+			_place_kit_building("kor_hum_shrine", sampler, -13.5, -48.0, 0.25, stats)
+			_build_ham_contour_panel(sampler, -4.5, -50.0, -0.35, stats)
+
+		"hoar":
+			# Frozen blue seep-line icefalls, Hoar-clan lodge & peat smokehouse, and Frost-Tank freeze-crust tarn hazards!
+			_build_seep_icefall(Vector3(22.0, 3758.5, 178.0), 15.0, 165.0)
+			_build_seep_icefall(Vector3(-58.0, 3758.5, 176.0), 11.0, 150.0)
+			_place_kit_building("kor_hoar_lodge", sampler, -64.0, -18.0, 0.55, stats)
+			_place_kit_building("kor_peat_smokehouse", sampler, -78.0, -8.0, 0.35, stats)
+			_place_trade_bale(sampler, -60.0, -14.0, 0.15, true, stats)
+			for ft_pt: Vector2 in [Vector2(-16.0, -14.0), Vector2(-58.0, 18.0), Vector2(76.0, 28.0)]:
+				var fy := float(sampler.call("terrain_h", ft_pt.x, ft_pt.y))
+				_add_env_hazard(hazard_world, "kor_frosttank_rim_%d" % int(absf(ft_pt.x * 10.0)), Vector3(ft_pt.x, fy, ft_pt.y), {
+					"kind": "cold",
+					"effects": [{"effect": "freeze", "dose": 1.35, "danger": 0.45}],
+					"shape": {"type": "cyl", "r": 9.5, "y0": -0.5, "h": 2.2},
+					"move": {"speed": 0.52},
+				})
+
+		"silkhead":
+			# Twin Golden-Cable wild-silk suspension bridges spanning the +3,620 m rim lips (-106 -> +110 m), gorge winch, silk loft, smudge arbor & Ham carvings!
+			_build_golden_cable_silk_span(sampler, -106.0, -8.0, 110.0, -8.0, 6.2, stats)
+			_build_golden_cable_silk_span(sampler, -106.0, 26.0, 110.0, 22.0, 6.8, stats)
+			_build_cantilever_gorge_winch(sampler, -105.0, 9.0, stats)
+			_place_kit_building("sh_silk_loft", sampler, -132.0, 14.0, 1.55, stats)
+			_place_kit_building("sh_spider_smudge_arbor", sampler, -116.0, -18.0, 1.25, stats)
+			_build_ham_contour_panel(sampler, -111.0, -1.5, 1.57, stats)
+			_place_trade_bale(sampler, -115.0, 6.5, 0.25, false, stats)
+			_place_trade_bale(sampler, -113.8, 7.1, 0.75, true, stats)
+			_add_env_hazard(hazard_world, "kor_silkhead_chasm_fall", Vector3(0.0, 3618.0, 0.0), {
+				"kind": "fall", "danger": 1.0, "shape": {"type": "box", "w": 152.0, "d": 480.0, "h": 520.0, "y0": -515.0}
+			})
+
+
+func _place_quartzite_mushroom(sampler: RefCounted, wx: float, wz: float, r_cap: float, h_tot: float, yaw: float, rust: bool = false) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	if not is_finite(gy):
+		return
+	var grp := Node3D.new()
+	grp.position = Vector3(wx, gy - 0.45, wz)
+	grp.rotation.y = yaw
+	var mat: Material = _pbr_mats["quartzite_rust" if rust else "quartzite_black"]
+	OhSereneFauna._add_taper(grp, r_cap * 0.52, r_cap * 0.34, h_tot * 0.74, Vector3(0.0, h_tot * 0.37, 0.0), mat, Vector3.ZERO, 8)
+	OhSereneFauna._add_ellipsoid(grp, Vector3(r_cap, h_tot * 0.24, r_cap * 0.88), Vector3(0.0, h_tot * 0.80, 0.0), mat, Vector3.ZERO, 10)
+	_kr_root.add_child(grp)
+
+
+func _place_obsidian_rib(sampler: RefCounted, wx: float, wz: float, h_rib: float, perlite: bool, yaw: float) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var grp := Node3D.new()
+	grp.position = Vector3(wx, gy - 0.4, wz)
+	grp.rotation.y = yaw
+	var mat: Material = _pbr_mats["perlite_froth" if perlite else "obsidian_flow"]
+	OhSereneFauna._add_taper(grp, 1.8, 0.35, h_rib, Vector3(0.0, h_rib * 0.5, 0.0), mat, Vector3(14.0, 0.0, -8.0), 6)
+	_kr_root.add_child(grp)
+
+
+func _place_quartz_crystal_pocket(sampler: RefCounted, wx: float, wz: float, sc: float, rng: RefCounted) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var grp := Node3D.new()
+	grp.position = Vector3(wx, gy - 0.15, wz)
+	for i: int in range(7):
+		var a := float(i) / 7.0 * TAU
+		var bh := (1.1 + float(rng.call("next")) * 1.4) * sc
+		var cm := CylinderMesh.new()
+		cm.bottom_radius = 0.22 * sc
+		cm.top_radius = 0.02 * sc
+		cm.height = bh
+		cm.radial_segments = 6
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		mi.material_override = _pbr_mats["quartz_crystal"]
+		mi.position = Vector3(cos(a) * 0.45 * sc, bh * 0.42, sin(a) * 0.45 * sc)
+		mi.rotation_degrees = Vector3(-18.0 + float(rng.call("next")) * 36.0, float(i) * 51.0, -18.0 + float(rng.call("next")) * 36.0)
+		grp.add_child(mi)
+	_kr_root.add_child(grp)
+
+
+func _build_tannin_waterfall(lip_pos: Vector3, width: float, drop_h: float, out_run: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := 14
+	var cols := 6
+	var grid: Array[Array] = []
+	for r: int in range(rows + 1):
+		var v := float(r) / float(rows)
+		var row_a: Array = []
+		for c: int in range(cols + 1):
+			var u := float(c) / float(cols)
+			var lx := (u - 0.5) * width * (1.0 + 0.35 * v)
+			var ly := -drop_h * (v * v * 0.85 + v * 0.15)
+			var lz := out_run * sin(v * PI * 0.5)
+			row_a.append([lip_pos + Vector3(lx, ly, lz), Vector3(0.0, 0.2, 1.0).normalized(), Vector2(u, v), Color.WHITE])
+		grid.append(row_a)
+	for r: int in range(rows):
+		for c: int in range(cols):
+			KrFlora._tri(st, grid[r][c], grid[r + 1][c], grid[r][c + 1])
+			KrFlora._tri(st, grid[r][c + 1], grid[r + 1][c], grid[r + 1][c + 1])
+	st.generate_tangents()
+	var mi := MeshInstance3D.new()
+	mi.name = "KoronaTanninWaterfall"
+	mi.mesh = st.commit()
+	mi.material_override = _pbr_mats["tannin_waterfall"]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_kr_root.add_child(mi)
+	var mist := CPUParticles3D.new()
+	mist.position = lip_pos + Vector3(0.0, -drop_h + 1.5, out_run)
+	mist.amount = 24
+	mist.lifetime = 3.2
+	var mq := QuadMesh.new()
+	mq.size = Vector2(width * 0.95, width * 0.95)
+	mq.material = _pbr_mats["steam_puff"]
+	mist.mesh = mq
+	mist.direction = Vector3(0.0, 1.0, 0.35)
+	mist.spread = 42.0
+	mist.initial_velocity_min = 1.4
+	mist.initial_velocity_max = 3.2
+	mist.gravity = Vector3(0.0, 0.22, 0.0)
+	_kr_root.add_child(mist)
+
+
+func _build_seep_icefall(lip_pos: Vector3, width: float, drop_h: float) -> void:
+	var grp := Node3D.new()
+	grp.name = "HoarSeepIcefall"
+	grp.position = lip_pos
+	for i: int in range(7):
+		var ox := lerpf(-width * 0.5, width * 0.5, float(i) / 6.0)
+		var ih := drop_h * (0.55 + float((i * 3) % 4) * 0.14)
+		OhSereneFauna._add_taper(grp, 0.95 + float(i % 2) * 0.4, 0.12, ih, Vector3(ox, -ih * 0.5, 2.2), _pbr_mats["seep_ice"], Vector3(180.0, 0.0, 0.0), 8)
+	_kr_root.add_child(grp)
+
+
+func _place_steam_vent(sampler: RefCounted, wx: float, wz: float) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var cp := CPUParticles3D.new()
+	cp.position = Vector3(wx, gy + 0.3, wz)
+	cp.amount = 18
+	cp.lifetime = 3.4
+	var qm := QuadMesh.new()
+	qm.size = Vector2(2.2, 2.2)
+	qm.material = _pbr_mats["steam_puff"]
+	cp.mesh = qm
+	cp.direction = Vector3(0.08, 1.0, 0.04)
+	cp.spread = 16.0
+	cp.initial_velocity_min = 0.8
+	cp.initial_velocity_max = 1.6
+	cp.gravity = Vector3(0.0, 0.18, 0.0)
+	_kr_root.add_child(cp)
+
+
+func _place_kit_building(proto_id: String, sampler: RefCounted, wx: float, wz: float, yaw: float, stats: Dictionary) -> Node3D:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	if not is_finite(gy):
+		return null
+	var inst: Node3D = null
+	if _kit_protos.has(proto_id):
+		inst = (_kit_protos[proto_id] as Node3D).duplicate() as Node3D
+	else:
+		# Clean 1K-PBR zero-metal rattan-and-quartzite procedural fallback hut
+		inst = Node3D.new()
+		inst.name = proto_id
+		OhSereneFauna._add_taper(inst, 2.4, 2.2, 2.4, Vector3(0.0, 1.2, 0.0), _pbr_mats["rattan_weave"], Vector3.ZERO, 8)
+		OhSereneFauna._add_taper(inst, 2.9, 0.2, 1.8, Vector3(0.0, 3.1, 0.0), _pbr_mats["timber_dark"], Vector3.ZERO, 8)
+	inst.position = Vector3(wx, gy - 0.08, wz)
+	inst.rotation.y = yaw
+	inst.set_meta("krator", {"id": proto_id, "kit": "korona", "name": proto_id, "biome": "korona"})
+	_kr_root.add_child(inst)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
+	return inst
+
+
+func _build_ham_contour_panel(sampler: RefCounted, wx: float, wz: float, yaw: float, stats: Dictionary) -> void:
+	# Canonical 6-Tone Ham ("The Hum") rock-cut pitch-contour stele: 0 consonants/letters, mid-moss groove + 6 contour bars + vowel cupules!
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var stele := Node3D.new()
+	stele.name = "KoronaHamContourStele"
+	stele.position = Vector3(wx, gy - 0.15, wz)
+	stele.rotation.y = yaw
+	OhSereneFauna._add_ellipsoid(stele, Vector3(1.15, 1.45, 0.32), Vector3(0.0, 1.30, 0.0), _pbr_mats["quartzite_black"], Vector3.ZERO, 10)
+	# Horizontal moss-filled reference register groove
+	OhSereneFauna._add_ellipsoid(stele, Vector3(0.92, 0.035, 0.06), Vector3(0.0, 1.32, 0.30), _flora_mats["hoar_cushion"], Vector3.ZERO, 8)
+	# 6 carved pitch-contour bars (`level`, `rising`, `falling` across high & low registers) + vowel cupules
+	var tilts := [0.0, 24.0, -24.0, 0.0, 26.0, -22.0]
+	var regs := [1.62, 1.56, 1.64, 1.04, 0.98, 1.06]
+	for bi: int in range(6):
+		var bx := lerpf(-0.68, 0.68, float(bi) / 5.0)
+		OhSereneFauna._add_ellipsoid(stele, Vector3(0.11, 0.028, 0.05), Vector3(bx, float(regs[bi]), 0.31), _pbr_mats["golden_silk"], Vector3(0.0, 0.0, float(tilts[bi])), 8)
+		OhSereneFauna._add_ellipsoid(stele, Vector3.ONE * 0.036, Vector3(bx, float(regs[bi]) - 0.12, 0.31), _pbr_mats["quartzite_rust"], Vector3.ZERO, 8)
+	stele.set_meta("krator", {"id": "kor_ham_contour_stele", "kit": "korona", "name": "6-Tone Ham Pitch-Contour Rock Carving", "notes": "Son ko, pi no ko — the song crosses where feet cannot."})
+	_kr_root.add_child(stele)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
+
+
+func _place_safe_path_cairn(sampler: RefCounted, wx: float, wz: float, rng: RefCounted, stats: Dictionary) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var crn := Node3D.new()
+	crn.name = "KoronaSafePathHamCairn"
+	crn.position = Vector3(wx, gy - 0.04, wz)
+	var cur_y := 0.0
+	for si: int in range(4):
+		var r_s := (0.28 - float(si) * 0.052) * (0.92 + float(rng.call("next")) * 0.16)
+		var h_s := r_s * 0.62
+		OhSereneFauna._add_ellipsoid(crn, Vector3(r_s, h_s, r_s * 0.88), Vector3(0.0, cur_y + h_s * 0.85, 0.0), _pbr_mats["quartzite_rust" if si == 3 else "quartzite_black"], Vector3.ZERO, 9)
+		cur_y += h_s * 1.45
+	crn.set_meta("krator", {"id": "kor_safe_cairn", "kit": "korona", "name": "Toad-Men Safe-Path Cairn"})
+	_kr_root.add_child(crn)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
+
+
+func _place_bone_warning_stake(sampler: RefCounted, wx: float, wz: float, yaw: float, stats: Dictionary) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var stk := Node3D.new()
+	stk.name = "KoronaManEaterBoneWarningStake"
+	stk.position = Vector3(wx, gy - 0.05, wz)
+	stk.rotation.y = yaw
+	OhSereneFauna._add_taper(stk, 0.055, 0.032, 1.75, Vector3(0.0, 0.85, 0.0), _pbr_mats["timber_dark"], Vector3(4.0, 0.0, 0.0), 7)
+	OhSereneFauna._add_ellipsoid(stk, Vector3(0.16, 0.13, 0.20), Vector3(0.0, 1.72, 0.04), _pbr_mats["bone_ivory"], Vector3(14.0, 0.0, 0.0), 10)
+	OhSereneFauna._add_ellipsoid(stk, Vector3(0.22, 0.06, 0.22), Vector3(0.0, 1.42, 0.0), _pbr_mats["crimson_bale"], Vector3.ZERO, 10)
+	stk.set_meta("krator", {"id": "kor_bone_warning_stake", "kit": "korona", "name": "Carnivore-Mire Bone Warning Stake"})
+	_kr_root.add_child(stk)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
+
+
+func _place_trade_bale(sampler: RefCounted, wx: float, wz: float, yaw: float, is_reagent_bale: bool, stats: Dictionary) -> void:
+	# Grounded (`min_y = 0.000 m`) cart-bed-compliant trade cargo: `korona_reagent_herb_bale` (0.50x0.38x0.36 m) or `spider_silk_hawser_reel`!
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var bale := Node3D.new()
+	bale.position = Vector3(wx, gy, wz)
+	bale.rotation.y = yaw
+	if is_reagent_bale:
+		bale.name = "KoronaReagentHerbBale"
+		OhSereneFauna._add_ellipsoid(bale, Vector3(0.25, 0.19, 0.18), Vector3(0.0, 0.19, 0.0), _pbr_mats["rattan_weave"], Vector3.ZERO, 10)
+		OhSereneFauna._add_ellipsoid(bale, Vector3(0.22, 0.08, 0.16), Vector3(0.0, 0.33, 0.0), _pbr_mats["crimson_bale"], Vector3.ZERO, 10)
+		for sgn: float in [-0.12, 0.12]:
+			OhSereneFauna._add_ellipsoid(bale, Vector3(0.025, 0.20, 0.19), Vector3(sgn, 0.19, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 8)
+		bale.set_meta("krator", {"id": "korona_reagent_herb_bale", "kit": "korona", "class": "trade_good", "good": "reagent", "kg": 24.0, "name": "Korona Apothecary Reagent Herb Bale (24 kg)"})
+	else:
+		bale.name = "SpiderSilkHawserReel"
+		OhSereneFauna._add_taper(bale, 0.22, 0.22, 0.42, Vector3(0.0, 0.21, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 12)
+		for ry: float in [0.03, 0.39]:
+			OhSereneFauna._add_taper(bale, 0.26, 0.26, 0.04, Vector3(0.0, ry, 0.0), _pbr_mats["timber_dark"], Vector3.ZERO, 12)
+		bale.set_meta("krator", {"id": "spider_silk_hawser_reel", "kit": "korona", "class": "trade_good", "good": "spider_silk", "kg": 32.0, "name": "Silkhead Golden-Cable Hawser Reel (32 kg)"})
+	_kr_root.add_child(bale)
+	stats["trade_cargo_placed"] = int(stats["trade_cargo_placed"]) + 1
+
+
+func _build_carnivore_milking_compound(sampler: RefCounted, cx: float, cz: float, stats: Dictionary) -> void:
+	# Staked KT7 Zero-Metal Carnivore-Milking Compound in `planthell`:
+	# Reagent dryer, obsidian knapping shelter, lacefan lantern post, staked milking ring around captive
+	# `maneater` & `numbthorn`, hydrated `kor_carnivore_milking_tongs` / `kor_pitcher_chitin_shield` / `kor_numbthorn_blowpipe`, and reagent bales!
+	_place_kit_building("kor_reagent_dryer", sampler, cx - 15.0, cz - 8.5, 0.45, stats)
+	_place_kit_building("kor_obsidian_knapping_shelter", sampler, cx + 15.5, cz - 7.5, -0.55, stats)
+	_place_kit_building("kor_lacefan_lantern_post", sampler, cx - 5.8, cz + 4.8, 0.2, stats)
+
+	var gy := float(sampler.call("terrain_h", cx, cz))
+	var pen := Node3D.new()
+	pen.name = "KT7_CarnivoreMilkingPen"
+	pen.position = Vector3(cx, gy, cz)
+	for pi: int in range(10):
+		var pa := float(pi) / 10.0 * TAU
+		if absf(pa - PI * 0.5) < 0.42:
+			continue # walk-in south gate gap (`+Z`) facing `[Milking Compound]` POI!
+		var post_p := Vector3(cos(pa) * 3.8, 0.0, sin(pa) * 3.8)
+		OhSereneFauna._add_taper(pen, 0.07, 0.045, 1.35, post_p + Vector3(0.0, 0.65, 0.0), _pbr_mats["timber_dark"], Vector3.ZERO, 7)
+		var na := float((pi + 1) % 10) / 10.0 * TAU
+		var nxt_p := Vector3(cos(na) * 3.8, 0.0, sin(na) * 3.8)
+		var mid := (post_p + nxt_p) * 0.5 + Vector3(0.0, 0.95, 0.0)
+		var chord := post_p.distance_to(nxt_p)
+		OhSereneFauna._add_taper(pen, 0.025, 0.025, chord, mid, _pbr_mats["golden_silk"], Vector3(90.0, rad_to_deg(atan2(nxt_p.x - post_p.x, nxt_p.z - post_p.z)), 0.0), 6)
+
+	# Work trestle bench displaying hydrated `kor_carnivore_milking_tongs`, `kor_pitcher_chitin_shield`, `kor_numbthorn_blowpipe`, `kor_lacefan_glow_globe`!
+	var bench := Node3D.new()
+	bench.position = Vector3(-2.6, 0.0, 2.4)
+	pen.add_child(bench)
+	OhSereneFauna._add_ellipsoid(bench, Vector3(0.95, 0.06, 0.42), Vector3(0.0, 0.78, 0.0), _pbr_mats["rattan_weave"], Vector3.ZERO, 10)
+	for lx: float in [-0.72, 0.72]:
+		OhSereneFauna._add_taper(bench, 0.05, 0.04, 0.78, Vector3(lx, 0.39, 0.0), _pbr_mats["timber_dark"], Vector3.ZERO, 6)
+	var prop_slots := [
+		["kor_carnivore_milking_tongs", Vector3(-0.48, 0.86, 0.0), Vector3(90.0, 25.0, 0.0)],
+		["kor_numbthorn_blowpipe", Vector3(0.05, 0.86, 0.12), Vector3(90.0, 82.0, 0.0)],
+		["kor_lacefan_glow_globe", Vector3(0.58, 0.92, -0.05), Vector3.ZERO],
+		["kor_pitcher_chitin_shield", Vector3(0.88, 0.48, 0.26), Vector3(-16.0, 22.0, 0.0)],
+	]
+	for ps: Array in prop_slots:
+		var pk := str(ps[0])
+		if _prop_protos.has(pk):
+			var p_inst := (_prop_protos[pk] as Node3D).duplicate() as Node3D
+			p_inst.position = ps[1] as Vector3
+			p_inst.rotation_degrees = ps[2] as Vector3
+			p_inst.set_meta("krator", {"id": pk, "kit": "korona", "name": pk})
+			bench.add_child(p_inst)
+	_kr_root.add_child(pen)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 2
+
+	# Captive staked Man-Eater & Numb-Thorn inside the milking ring + stacked 24 kg reagent bales beside the trestle!
+	_carnivores.spawn_trap(_kr_root, sampler, "maneater", cx - 0.9, cz - 0.6, 0.65, 0.96)
+	_carnivores.spawn_trap(_kr_root, sampler, "numbthorn", cx + 1.4, cz - 0.4, -0.35, 0.94)
+	_place_trade_bale(sampler, cx + 2.5, cz + 2.2, 0.3, true, stats)
+	_place_trade_bale(sampler, cx + 3.1, cz + 2.4, 0.8, true, stats)
+	_place_trade_bale(sampler, cx + 2.8, cz + 1.7, -0.2, true, stats)
+
+
+func _build_golden_cable_silk_span(sampler: RefCounted, x0: float, z0: float, x1: float, z1: float, sag: float, stats: Dictionary) -> void:
+	var y0 := float(sampler.call("terrain_h", x0, z0)) + 0.35
+	var y1 := float(sampler.call("terrain_h", x1, z1)) + 0.35
+	_place_kit_building("kor_silk_span_anchor", sampler, x0 - 3.0, z0, 0.0, stats)
+	_place_kit_building("kor_silk_span_anchor", sampler, x1 + 3.0, z1, PI, stats)
+
+	var span_grp := Node3D.new()
+	span_grp.name = "SilkheadGoldenCableSpan"
+	var p0 := Vector3(x0, y0, z0)
+	var p1 := Vector3(x1, y1, z1)
+	var yaw := atan2(p1.x - p0.x, p1.z - p0.z)
+	var perp := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var steps := 44
+	var st_silk := SurfaceTool.new()
+	st_silk.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for sgn: float in [-1.05, 1.05]:
+		var rail_pts: Array[Vector3] = []
+		var rail_rads: Array[float] = []
+		var rail_cols: Array[Color] = []
+		var sub_pts: Array[Vector3] = []
+		var sub_rads: Array[float] = []
+		for i: int in range(steps + 1):
+			var u := float(i) / float(steps)
+			var pc := p0.lerp(p1, u) - Vector3(0.0, 4.0 * sag * u * (1.0 - u), 0.0)
+			rail_pts.append(pc + perp * sgn + Vector3(0.0, 1.08, 0.0))
+			rail_rads.append(0.055)
+			rail_cols.append(Color.WHITE)
+			sub_pts.append(pc + perp * (sgn * 0.92) - Vector3(0.0, 0.06, 0.0))
+			sub_rads.append(0.042)
+		KrFlora._add_tube(st_silk, rail_pts, rail_rads, rail_cols, 7, false)
+		KrFlora._add_tube(st_silk, sub_pts, sub_rads, rail_cols, 6, false)
+	st_silk.generate_tangents()
+	var cable_mi := MeshInstance3D.new()
+	cable_mi.mesh = st_silk.commit()
+	cable_mi.material_override = _pbr_mats["golden_silk"]
+	span_grp.add_child(cable_mi)
+
+	for i: int in range(steps):
+		var u0 := float(i) / float(steps)
+		var u1 := float(i + 1) / float(steps)
+		var um := 0.5 * (u0 + u1)
+		var pa_s := p0.lerp(p1, u0) - Vector3(0.0, 4.0 * sag * u0 * (1.0 - u0), 0.0)
+		var pb_s := p0.lerp(p1, u1) - Vector3(0.0, 4.0 * sag * u1 * (1.0 - u1), 0.0)
+		var pm := p0.lerp(p1, um) - Vector3(0.0, 4.0 * sag * um * (1.0 - um), 0.0)
+		var pitch_deg := -rad_to_deg(atan2(pb_s.y - pa_s.y, Vector2(pb_s.x - pa_s.x, pb_s.z - pa_s.z).length()))
+		OhSereneFauna._add_ellipsoid(span_grp, Vector3(1.12, 0.065, 2.35), pm, _pbr_mats["rattan_weave"], Vector3(pitch_deg, rad_to_deg(yaw), 0.0), 8)
+		if i % 2 == 0:
+			for sgn2: float in [-1.05, 1.05]:
+				OhSereneFauna._add_taper(span_grp, 0.022, 0.022, 1.10, pm + perp * sgn2 + Vector3(0.0, 0.54, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 5)
+	span_grp.set_meta("krator", {"id": "kor_golden_cable_span", "kit": "korona", "name": "Silkhead 1.3 GPa Golden-Cable Suspension Bridge"})
+	_kr_root.add_child(span_grp)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
+
+
+func _build_cantilever_gorge_winch(sampler: RefCounted, wx: float, wz: float, stats: Dictionary) -> void:
+	var gy := float(sampler.call("terrain_h", wx, wz))
+	var rig := Node3D.new()
+	rig.name = "SilkheadCantileverGorgeWinch"
+	rig.position = Vector3(wx, gy, wz)
+	for sgn: float in [-1.1, 1.1]:
+		OhSereneFauna._add_taper(rig, 0.22, 0.16, 6.8, Vector3(2.2, 0.45, sgn), _pbr_mats["timber_dark"], Vector3(0.0, 0.0, -84.0), 8)
+		OhSereneFauna._add_taper(rig, 0.18, 0.14, 3.2, Vector3(-0.6, 1.6, sgn), _pbr_mats["timber_dark"], Vector3(0.0, 0.0, -14.0), 8)
+	OhSereneFauna._add_taper(rig, 0.42, 0.42, 2.1, Vector3(-0.6, 1.5, 0.0), _pbr_mats["golden_silk"], Vector3(90.0, 0.0, 0.0), 12)
+	OhSereneFauna._add_taper(rig, 0.035, 0.035, 18.0, Vector3(5.2, -8.2, 0.0), _pbr_mats["golden_silk"], Vector3.ZERO, 6)
+	OhSereneFauna._add_ellipsoid(rig, Vector3(0.75, 0.55, 0.75), Vector3(5.2, -17.2, 0.0), _pbr_mats["rattan_weave"], Vector3.ZERO, 10)
+	rig.set_meta("krator", {"id": "kor_silkhead_gorge_winch", "kit": "korona", "name": "Silkhead Cantilevered Gorge Cargo Winch"})
+	_kr_root.add_child(rig)
+	stats["buildings_and_setpieces"] = int(stats["buildings_and_setpieces"]) + 1
+
+
+# ==============================================================================
+# 4. 5-STAGE (`seedling`..`veteran`) FLORA & TIER-1 BOG CARNIVORES
+# ==============================================================================
+
+func _populate_5stage_flora_and_tier1_bogs(station_id: String, sampler: RefCounted, stats: Dictionary) -> void:
+	var rng := KRand.Stream.new(0x4B4F5246 + station_id.hash())
+	var hero := curated_hero_override(station_id, sampler)
+	var cam_2d := Vector2((hero.get("eye", Vector3.ZERO) as Vector3).x, (hero.get("eye", Vector3.ZERO) as Vector3).z)
+	var tgt_2d := Vector2((hero.get("target", Vector3.ZERO) as Vector3).x, (hero.get("target", Vector3.ZERO) as Vector3).z)
+	var placements: Dictionary = {}
+
+	var woody_pool: Array = []
+	var under_pool: Array = []
+	var tier1_pool: Array = []
+	var tree_goal := 48
+	var under_goal := 95
+	var tier1_goal := 75
+	var center := Vector2.ZERO
+	var span := 175.0
+
+	match station_id:
+		"summit":
+			center = Vector2(-12.0, 24.0); span = 165.0
+			woody_pool = ["cointree", "cointree", "tepui_bonnet"]
+			under_pool = ["stormpod", "yellowtube", "wallfern"]
+			tier1_pool = ["lacepitcher", "lacepitcher", "sunpitcher", "sunpitcher", "butterwort"]
+			tree_goal = 54; under_goal = 95; tier1_goal = 90
+			# Dedicated rich silt Rainbow-Fan reagent gardens at (-68, -12) and (74, 44), plus Tier-1 summit bog pitcher shelf at (-28, 46)!
+			for rf_c: Vector2 in [Vector2(-68.0, -12.0), Vector2(74.0, 44.0)]:
+				for ri: int in range(28):
+					var ra := rng.next() * TAU
+					var rr := sqrt(rng.next()) * 16.0
+					var r_sp: String = ["rainbowfan_crimson", "rainbowfan_crimson", "rainbowfan_teal", "rainbowfan_gold"][ri % 4]
+					_queue_plant(placements, r_sp, KrFlora.STAGES[ri % 5], rf_c.x + cos(ra) * rr, rf_c.y + sin(ra) * rr, sampler, rng, stats, false, false)
+			for pi_s: int in range(22):
+				var pa_s := float(pi_s) / 22.0 * TAU + rng.next() * 0.25
+				var pr_s := 0.5 + sqrt(rng.next()) * 4.2
+				var p_sp: String = ["lacepitcher", "sunpitcher", "bloodtrumpet", "cobralily", "butterwort"][pi_s % 5]
+				_queue_plant(placements, p_sp, KrFlora.STAGES[2 + (pi_s % 3)], -52.0 + cos(pa_s) * pr_s, 48.0 + sin(pa_s) * pr_s, sampler, rng, stats, false, true)
+			_queue_plant(placements, "cointree", "veteran", -46.5, 58.0, sampler, rng, stats, true, false)
+			_queue_plant(placements, "tepui_bonnet", "mature", -56.0, 56.0, sampler, rng, stats, true, false)
+
+		"sima":
+			center = Vector2(6.0, -8.0); span = 145.0
+			woody_pool = ["cointree", "tepui_bonnet", "lacefan"]
+			under_pool = ["wallfern", "yellowtube", "rainbowfan_teal"]
+			tier1_pool = ["cobralily", "bloodtrumpet", "sunpitcher", "lacepitcher"]
+			tree_goal = 46; under_goal = 85; tier1_goal = 80
+			# Hanging `carnmoss_curtain` & night-blue `monkeycup_vine` ringing the Sima collapse walls (`r = 76..88 m`)!
+			for wi: int in range(36):
+				var wa := float(wi) / 36.0 * TAU + rng.next() * 0.08
+				var wx := 6.0 + cos(wa) * 81.0
+				var wz := -8.0 + sin(wa) * 81.0
+				var wy := float(sampler.call("terrain_h", wx, wz)) - 2.0
+				var wsp := "monkeycup_vine" if (wi % 2 == 0) else "carnmoss_curtain"
+				_queue_exact_hang(placements, wsp, KrFlora.STAGES[wi % 5], Vector3(wx, wy, wz), wa + PI, stats)
+
+		"hollow":
+			center = Vector2(0.0, 0.0); span = 175.0
+			woody_pool = ["lacefan"] # kept to outer rim (`r > 165 m`) so central moor stays open!
+			under_pool = ["yellowtube", "wallfern"]
+			tier1_pool = ["bloodbulb", "bloodbulb", "bloodbulb", "cobralily", "cobralily", "bloodtrumpet"]
+			tree_goal = 26; under_goal = 65; tier1_goal = 135
+
+		"planthell":
+			center = Vector2(-24.0, 18.0); span = 165.0
+			woody_pool = ["abyssal_buttress_tree", "abyssal_buttress_tree", "lacefan", "lacefan"]
+			under_pool = ["wallfern", "rainbowfan_crimson"]
+			tier1_pool = ["bloodtrumpet", "bloodbulb", "cobralily", "monkeycup_vine"]
+			tree_goal = 68; under_goal = 85; tier1_goal = 110
+
+		"basin":
+			center = Vector2(0.0, 28.0); span = 165.0
+			woody_pool = ["abyssal_buttress_tree", "cointree", "lacefan"]
+			under_pool = ["rainbowfan_crimson", "rainbowfan_teal", "rainbowfan_gold", "stormpod"]
+			tier1_pool = ["lacepitcher", "bloodtrumpet", "cobralily"] # confined to SW bog corner!
+			tree_goal = 44; under_goal = 125; tier1_goal = 48
+			for bi_f: int in range(24):
+				var ba_f := rng.next() * TAU
+				var br_f := sqrt(rng.next()) * 14.0
+				var b_sp: String = ["rainbowfan_crimson", "rainbowfan_teal", "rainbowfan_gold"][bi_f % 3]
+				_queue_plant(placements, b_sp, KrFlora.STAGES[2 + (bi_f % 3)], -38.0 + cos(ba_f) * br_f, -10.0 + sin(ba_f) * br_f, sampler, rng, stats, false, false)
+
+		"gorge":
+			center = Vector2(10.0, -12.0); span = 175.0
+			woody_pool = ["dragon_blood_tree", "dragon_blood_tree", "bottle_tree"]
+			under_pool = ["yellowtube", "stormpod"]
+			tier1_pool = ["bloodtrumpet", "cobralily"] # strictly inside `r < 44 m` spring oasis collar!
+			tree_goal = 46; under_goal = 65; tier1_goal = 32
+
+		"trench":
+			center = Vector2(-25.0, 0.0); span = 175.0
+			woody_pool = ["cointree", "lacefan", "dragon_blood_tree", "bottle_tree"]
+			under_pool = ["stormpod", "yellowtube", "wallfern"]
+			tier1_pool = ["bloodbulb", "lacepitcher", "cobralily"] # strictly on wet west windward side (`x < -28 m`)!
+			tree_goal = 48; under_goal = 75; tier1_goal = 60
+			# Frame the wet west cloud-seep shoulder (`x < -24`) vs dry east desert shoulder (`x > +10`) along the knife-crest!
+			for ti_w: int in range(10):
+				var wz_t := -44.0 + float(ti_w) * 11.5
+				_queue_plant(placements, "lacefan" if ti_w % 2 == 0 else "cointree", KrFlora.STAGES[2 + (ti_w % 3)], -26.0 - float(ti_w % 3) * 6.5, wz_t, sampler, rng, stats, false, false)
+				_queue_plant(placements, "lacepitcher" if ti_w % 2 == 0 else "bloodbulb", KrFlora.STAGES[2 + (ti_w % 3)], -29.0 - float(ti_w % 2) * 5.0, wz_t + 3.0, sampler, rng, stats, false, true)
+			for ti_e: int in range(8):
+				var ez_t := -40.0 + float(ti_e) * 13.0
+				_queue_plant(placements, "dragon_blood_tree" if ti_e % 2 == 0 else "bottle_tree", KrFlora.STAGES[2 + (ti_e % 3)], 13.0 + float(ti_e % 3) * 6.5, ez_t, sampler, rng, stats, false, false)
+				_queue_plant(placements, "yellowtube", KrFlora.STAGES[2 + (ti_e % 3)], 16.0 + float(ti_e % 2) * 5.0, ez_t + 3.5, sampler, rng, stats, false, false)
+
+		"hoar":
+			center = Vector2(8.0, -10.0); span = 165.0
+			woody_pool = []
+			under_pool = ["hoar_cushion", "hoar_cushion"]
+			tier1_pool = ["frosttank", "frosttank", "butterwort", "butterwort"]
+			tree_goal = 0; under_goal = 115; tier1_goal = 95
+			for hi_f: int in range(18):
+				var ha_f := lerpf(2.85, 3.55, float(hi_f) / 17.0) + (rng.next() - 0.5) * 0.08
+				var hr_f := 40.5 + rng.next() * 4.2
+				var h_sp: String = "frosttank" if (hi_f % 3 != 2) else "butterwort"
+				_queue_plant(placements, h_sp, KrFlora.STAGES[2 + (hi_f % 3)], 22.0 + cos(ha_f) * hr_f, -16.0 + sin(ha_f) * hr_f, sampler, rng, stats, false, true)
+			for hc_i: int in range(8):
+				_queue_plant(placements, "hoar_cushion", KrFlora.STAGES[2 + (hc_i % 3)], -22.0 + float(hc_i) * 1.4, -18.0 + sin(float(hc_i)) * 2.5, sampler, rng, stats, false, false)
+
+		"silkhead":
+			center = Vector2(0.0, 4.0); span = 185.0
+			woody_pool = ["cointree", "tepui_bonnet"]
+			under_pool = ["hoar_cushion", "stormpod", "wallfern"]
+			tier1_pool = ["frosttank", "butterwort", "lacepitcher"]
+			tree_goal = 34; under_goal = 85; tier1_goal = 48
+
+	# 1. Woody 5-stage cohorts (keeping hero sightline clear!)
+	var tries := 0
+	while int(stats["trees_placed"]) < tree_goal and tries < tree_goal * 12 and not woody_pool.is_empty():
+		tries += 1
+		var ang := rng.next() * TAU
+		var rad := (165.0 + rng.next() * 55.0) if station_id == "hollow" else (14.0 + sqrt(rng.next()) * span)
+		var px := clampf(center.x + cos(ang) * rad, -295.0, 295.0)
+		var pz := clampf(center.y + sin(ang) * rad, -295.0, 295.0)
+		if _in_sight_cone(Vector2(px, pz), cam_2d, tgt_2d, 11.5):
+			continue
+		if station_id == "planthell" and Vector2(px + 56.0, pz - 62.0).length() < 18.0:
+			continue
+		var sp := str(woody_pool[int(rng.next() * float(woody_pool.size())) % woody_pool.size()])
+		if station_id == "trench":
+			sp = ("lacefan" if rng.next() < 0.55 else "cointree") if px < -25.0 else ("dragon_blood_tree" if rng.next() < 0.6 else "bottle_tree")
+		var st_name := KrFlora.STAGES[int(stats["trees_placed"]) % 5]
+		_queue_plant(placements, sp, st_name, px, pz, sampler, rng, stats, true, false)
+
+	# 2. Non-carnivorous understory 5-stage cohorts
+	var utries := 0
+	while int(stats["understory_placed"]) < under_goal and utries < under_goal * 10 and not under_pool.is_empty():
+		utries += 1
+		var ang2 := rng.next() * TAU
+		var rad2 := 6.0 + sqrt(rng.next()) * span
+		var ux := clampf(center.x + cos(ang2) * rad2, -295.0, 295.0)
+		var uz := clampf(center.y + sin(ang2) * rad2, -295.0, 295.0)
+		var usp := str(under_pool[int(rng.next() * float(under_pool.size())) % under_pool.size()])
+		_queue_plant(placements, usp, KrFlora.STAGES[int(stats["understory_placed"]) % 5], ux, uz, sampler, rng, stats, false, false)
+
+	# 3. Tier-1 5-stage bog & cryo-tarn carnivores (respecting Korona's soil-poverty & moisture laws!)
+	var ctries := 0
+	while int(stats["tier1_carnivores_placed"]) < tier1_goal and ctries < tier1_goal * 14 and not tier1_pool.is_empty():
+		ctries += 1
+		var cx := 0.0
+		var cz := 0.0
+		if station_id == "basin":
+			# Confined to leached SW sphagnum bog corner `(-96, +78, r <= 48 m)`!
+			var ba := rng.next() * TAU
+			var br := sqrt(rng.next()) * 44.0
+			cx = -96.0 + cos(ba) * br; cz = 78.0 + sin(ba) * br
+		elif station_id == "gorge":
+			# Strictly on the wet leached collar (`r = 24..42 m`) around the single oasis spring `(10, -12)`!
+			var ga := rng.next() * TAU
+			var gr := 24.5 + rng.next() * 17.5
+			cx = 10.0 + cos(ga) * gr; cz = -12.0 + sin(ga) * gr
+		elif station_id == "trench":
+			# Strictly on wet west windward gullies (`x < -44 m`)!
+			cx = -48.0 - rng.next() * 145.0
+			cz = lerpf(-160.0, 160.0, rng.next())
+		elif station_id == "hoar":
+			# Ringing the 5 meltwater tarns!
+			var t_ctrs := [Vector3(22.0, -16.0, 42.0), Vector3(-58.0, 34.0, 18.0), Vector3(76.0, 44.0, 17.0), Vector3(-44.0, -72.0, 19.0), Vector3(82.0, -66.0, 16.0)]
+			var tc: Vector3 = t_ctrs[ctries % t_ctrs.size()]
+			var ha := rng.next() * TAU
+			var hr_r := tc.z * (0.92 + rng.next() * 0.34)
+			cx = tc.x + cos(ha) * hr_r; cz = tc.y + sin(ha) * hr_r
+		else:
+			var ca2 := rng.next() * TAU
+			var cr2 := 5.0 + sqrt(rng.next()) * (68.0 if station_id == "sima" else span * 0.88)
+			cx = clampf(center.x + cos(ca2) * cr2, -290.0, 290.0)
+			cz = clampf(center.y + sin(ca2) * cr2, -290.0, 290.0)
+		var csp := str(tier1_pool[int(rng.next() * float(tier1_pool.size())) % tier1_pool.size()])
+		if csp == "monkeycup_vine":
+			csp = "bloodtrumpet"
+		_queue_plant(placements, csp, KrFlora.STAGES[int(stats["tier1_carnivores_placed"]) % 5], cx, cz, sampler, rng, stats, false, true)
+
+	var fgrp := Node3D.new()
+	fgrp.name = "Korona5Stage3DFlora"
+	_kr_root.add_child(fgrp)
+	for key_v: Variant in placements.keys():
+		var key := String(key_v)
+		var xfs: Array = placements[key]
+		if xfs.is_empty() or not _flora_protos.has(key):
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _flora_protos[key] as Mesh
+		mm.instance_count = xfs.size()
+		for i: int in range(xfs.size()):
+			mm.set_instance_transform(i, xfs[i] as Transform3D)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = ("MM_" + key).validate_node_name()
+		mmi.multimesh = mm
+		var sp_prefix := key.get_slice(":", 0)
+		var smeta: Dictionary = KrFlora.SPECIES_META.get(sp_prefix, {})
+		mmi.set_meta("krator", {
+			"id": "kor_flora_" + sp_prefix,
+			"kit": "korona",
+			"class": "flora",
+			"kind": sp_prefix,
+			"name": str(smeta.get("name", sp_prefix)),
+			"carnivore": bool(smeta.get("carnivore", false)),
+			"tier": int(smeta.get("tier", 0)),
+		})
+		fgrp.add_child(mmi)
+
+
+static func _in_sight_cone(p: Vector2, eye: Vector2, tgt: Vector2, half_w: float) -> bool:
+	var seg := tgt - eye
+	var l2 := seg.length_squared()
+	if l2 < 1.0:
+		return false
+	var u := clampf((p - eye).dot(seg) / l2, 0.0, 1.0)
+	return u < 0.72 and p.distance_to(eye + seg * u) < half_w
+
+
+func _queue_plant(
+	placements: Dictionary,
+	species: String,
+	stage: String,
+	px: float,
+	pz: float,
+	sampler: RefCounted,
+	rng: RefCounted,
+	stats: Dictionary,
+	is_woody: bool,
+	is_tier1_carn: bool
+) -> bool:
+	var th := float(sampler.call("terrain_h", px, pz))
+	var wh := float(sampler.call("water_h", px, pz))
+	if not is_finite(th) or (is_finite(wh) and wh > th - 0.04):
+		return false
+	var sl := float(sampler.call("slope_deg", px, pz)) if sampler.has_method("slope_deg") else 0.0
+	if sl > (22.0 if is_woody else 32.0):
+		return false
+	var key := species + ":" + stage
+	if not _flora_protos.has(key):
+		return false
+	if not placements.has(key):
+		placements[key] = []
+	var sc := 0.90 + float(rng.call("next")) * 0.24
+	(placements[key] as Array).append(Transform3D(Basis(Vector3.UP, float(rng.call("next")) * TAU).scaled(Vector3.ONE * sc), Vector3(px, th - 0.03, pz)))
+	var st_d := stats["stages"] as Dictionary
+	st_d[stage] = int(st_d.get(stage, 0)) + 1
+	if is_woody:
+		stats["trees_placed"] = int(stats["trees_placed"]) + 1
+	elif is_tier1_carn:
+		stats["tier1_carnivores_placed"] = int(stats["tier1_carnivores_placed"]) + 1
+	else:
+		stats["understory_placed"] = int(stats["understory_placed"]) + 1
+	return true
+
+
+func _queue_exact_hang(placements: Dictionary, species: String, stage: String, pos: Vector3, yaw: float, stats: Dictionary) -> void:
+	var key := species + ":" + stage
+	if not _flora_protos.has(key):
+		return
+	if not placements.has(key):
+		placements[key] = []
+	(placements[key] as Array).append(Transform3D(Basis(Vector3.UP, yaw), pos))
+	var st_d := stats["stages"] as Dictionary
+	st_d[stage] = int(st_d.get(stage, 0)) + 1
+	stats["tier1_carnivores_placed"] = int(stats["tier1_carnivores_placed"]) + 1
+
+
+# ==============================================================================
+# 5. TIER 2-4 STATIONARY-FAUNA PREDATORY CARNIVORES, PREY & ENDEMIC FAUNA
+# ==============================================================================
+
+func _populate_stationary_carnivore_traps_and_fauna(
+	station_id: String,
+	sampler: RefCounted,
+	_hazard_world: Variant,
+	stats: Dictionary
+) -> void:
+	var tgrp := Node3D.new()
+	tgrp.name = "KoronaStationaryCarnivoreFauna"
+	_kr_root.add_child(tgrp)
+
+	var fgrp := Node3D.new()
+	fgrp.name = "KoronaEndemicFauna"
+	_kr_root.add_child(fgrp)
+
+	match station_id:
+		"summit":
+			# Tier 1 summit has 0 man-eating apex traps, only a pair of seep-margin Great Sundews + summit pebble-toads & cataract swiftlets!
+			_carnivores.spawn_trap(tgrp, sampler, "greatsundew", -50.5, 49.5, 0.4, 0.92)
+			_carnivores.spawn_trap(tgrp, sampler, "greatsundew", 26.0, 82.0, -0.8, 0.88)
+			for pt: Array in [[-21.0, 53.0], [-23.5, 55.2], [10.0, 122.0], [-44.0, -28.0]]:
+				var py := float(sampler.call("terrain_h", float(pt[0]), float(pt[1])))
+				_fauna.spawn_at(fgrp, "tepui_pebble_toad", Vector3(float(pt[0]), py, float(pt[1])), 0.6, 0.0, 1.15)
+			for sw: int in range(4):
+				_fauna.spawn_at(fgrp, "chasm_swiftlet", Vector3(12.0, 1972.0 + float(sw) * 2.5, 136.0), float(sw) * 1.4, 22.0 + float(sw) * 4.0, 1.05)
+
+		"sima":
+			# Tier 2-3 vertical sinkhole refugium bog: Great Sundews, Snare-Flowers, Ground-Stars & Mycotoxin Spore-Cannons!
+			for tr: Array in [
+				["greatsundew", 4.5, -7.5, 0.35, 1.08],
+				["greatsundew", -2.5, -14.0, 1.25, 0.98],
+				["greatsundew", 14.0, -2.0, -0.75, 1.04],
+				["snareflower", 1.5, -4.0, 0.65, 1.05],
+				["snareflower", 10.5, -12.5, -0.55, 0.96],
+				["sporecannon", 7.8, -11.2, 0.25, 1.06],
+				["sporecannon", -5.0, -6.5, 1.45, 0.94],
+				["groundstar", 12.0, -9.0, 0.45, 1.00],
+				["gallows_vine", -1.0, -10.5, 0.85, 1.02],
+			]:
+				_carnivores.spawn_trap(tgrp, sampler, str(tr[0]), float(tr[1]), float(tr[2]), float(tr[3]), float(tr[4]))
+			for pr_pt: Vector2 in [Vector2(5.2, -6.8), Vector2(9.2, -10.4), Vector2(-1.8, -12.2)]:
+				_carnivores.spawn_ambient_prey(tgrp, sampler, "tepui_treefrog", pr_pt.x, pr_pt.y)
+				stats["ambient_prey_placed"] = int(stats["ambient_prey_placed"]) + 1
+			for sw2: int in range(3):
+				_fauna.spawn_at(fgrp, "chasm_swiftlet", Vector3(6.0, 1785.0 + float(sw2) * 8.0, -8.0), float(sw2) * 2.0, 28.0, 1.05)
+
+		"hollow":
+			# Tier 2-4 Quaking Bog: Giant folding Victoria Trap-Pads floating on the 7 bladder-pools + Bear-Traps, Ground-Stars & Punji-Pits OFF the safe causeway!
+			for pad: Array in [
+				[-36.0, -32.0, 0.45, 1.05], [-41.0, -37.0, 1.85, 0.92],
+				[45.0, 27.0, -0.65, 1.08], [49.0, 31.0, 0.95, 0.90],
+				[-77.0, 22.0, 0.25, 0.98], [75.0, -31.0, -1.05, 1.00],
+				[-12.0, 75.0, 0.75, 1.02], [14.0, -81.0, -0.35, 0.95],
+			]:
+				_carnivores.spawn_trap(tgrp, sampler, "trappad", float(pad[0]), float(pad[1]), float(pad[2]), float(pad[3]), true)
+			for bog_tr: Array in [
+				["punjipit", -26.0, -24.0, 0.35, 1.04],
+				["punjipit", 24.0, 14.0, 1.15, 1.00],
+				["punjipit", -52.0, 8.0, -0.65, 0.98],
+				["punjipit", 34.0, -44.0, 0.85, 1.06],
+				["beartrap", -29.5, -20.5, 0.55, 1.06],
+				["beartrap", 18.0, 22.0, -0.75, 1.02],
+				["beartrap", -44.0, 52.0, 1.25, 0.96],
+				["groundstar", -16.0, -34.0, 0.25, 1.04],
+				["groundstar", 30.0, 6.0, -0.95, 0.98],
+				["snareflower", -62.0, 40.0, 0.45, 1.02],
+				["maneater", 62.0, 52.0, -0.85, 1.05],
+			]:
+				_carnivores.spawn_trap(tgrp, sampler, str(bog_tr[0]), float(bog_tr[1]), float(bog_tr[2]), float(bog_tr[3]), float(bog_tr[4]))
+			for pr_h: Vector2 in [Vector2(-28.5, -21.0), Vector2(23.5, 14.5), Vector2(44.5, 26.8), Vector2(17.5, 21.5)]:
+				_carnivores.spawn_ambient_prey(tgrp, sampler, "bog_toadlet", pr_h.x, pr_h.y)
+				stats["ambient_prey_placed"] = int(stats["ambient_prey_placed"]) + 1
+			var ty_t := float(sampler.call("terrain_h", -94.0, 68.0))
+			_fauna.spawn_at(fgrp, "tepui_riding_toad", Vector3(-94.0, ty_t, 68.0), -0.65, 0.0, 1.05, true)
+
+		"planthell":
+			# MAXIMUM TIER-4 "PLANT HELL": Dense overlapping sub-canopy gauntlet of every lethal trap!
+			var hell_roster := [
+				["maneater", -29.0, 6.5, 0.55, 1.12],
+				["maneater", -23.5, 1.5, -0.65, 1.04],
+				["maneater", -40.0, -10.0, 1.15, 1.18],
+				["maneater", -10.0, -18.0, -1.05, 1.06],
+				["maneater", 14.0, -6.0, 0.35, 1.10],
+				["maneater", -52.0, -28.0, 0.85, 1.15],
+				["coiltendril", -26.5, 10.5, 0.35, 1.05],
+				["coiltendril", -35.0, -4.0, 1.65, 1.10],
+				["coiltendril", -8.0, -6.0, -0.75, 1.00],
+				["coiltendril", 8.0, 18.0, 0.95, 1.06],
+				["numbthorn", -22.0, 9.5, -0.85, 1.06],
+				["numbthorn", -33.5, 13.0, 0.45, 1.02],
+				["numbthorn", -14.0, -11.0, 1.35, 1.08],
+				["numbthorn", 4.0, 6.0, -1.15, 1.00],
+				["punjipit", -25.0, 13.5, 0.25, 1.04],
+				["punjipit", -31.5, 2.5, 0.95, 1.02],
+				["punjipit", -17.0, -3.5, -0.55, 1.06],
+				["punjipit", -45.0, 16.0, 1.45, 1.00],
+				["punjipit", 2.0, -16.0, -0.85, 1.04],
+				["beartrap", -20.5, 13.0, 0.65, 1.08],
+				["beartrap", -30.5, 16.0, -0.45, 1.00],
+				["beartrap", -12.0, 3.0, 1.15, 1.04],
+				["groundstar", -27.5, 4.0, 0.15, 1.06],
+				["groundstar", -38.0, 8.0, -0.95, 1.02],
+				["sporecannon", -32.0, -12.0, 0.45, 1.08],
+				["sporecannon", -16.0, 20.0, 1.35, 1.00],
+				["sporecannon", -64.0, -18.0, -0.65, 1.05],
+				["gallows_vine", -24.0, 5.5, 0.35, 1.05],
+				["gallows_vine", -36.0, 0.0, -0.75, 1.02],
+				["gallows_vine", -12.0, -14.0, 1.05, 1.04],
+				["greatsundew", -44.0, 26.0, 0.55, 1.04],
+				["snareflower", -18.0, 26.0, -0.55, 1.02],
+			]
+			for hr: Array in hell_roster:
+				_carnivores.spawn_trap(tgrp, sampler, str(hr[0]), float(hr[1]), float(hr[2]), float(hr[3]), float(hr[4]))
+			for pr_ph: Vector2 in [
+				Vector2(-26.0, 11.0), Vector2(-20.8, 12.8), Vector2(-28.5, 6.8),
+				Vector2(-33.0, 12.8), Vector2(-17.2, -3.2), Vector2(-31.8, -11.8),
+			]:
+				_carnivores.spawn_ambient_prey(tgrp, sampler, "bog_toadlet", pr_ph.x, pr_ph.y)
+				stats["ambient_prey_placed"] = int(stats["ambient_prey_placed"]) + 1
+			var ty_ph := float(sampler.call("terrain_h", -63.0, 66.0))
+			_fauna.spawn_at(fgrp, "tepui_riding_toad", Vector3(-63.0, ty_ph, 66.0), 0.75, 0.0, 1.04, true)
+
+		"basin":
+			# Toad-Men riding toads on the peninsula + mid-tier traps strictly in the SW leached bog corner `(-96, +78)`!
+			for td: Array in [[-23.0, -22.0, 0.45, true], [-26.5, -18.5, 0.85, false], [-33.0, -28.0, -0.35, true]]:
+				var ty_b := float(sampler.call("terrain_h", float(td[0]), float(td[1])))
+				_fauna.spawn_at(fgrp, "tepui_riding_toad", Vector3(float(td[0]), ty_b, float(td[1])), float(td[2]), 0.0, 1.02, bool(td[3]))
+			_carnivores.spawn_trap(tgrp, sampler, "trappad", -96.0, 78.0, 0.35, 0.96, true)
+			for bg: Array in [
+				["greatsundew", -52.0, 78.0, 0.35, 1.02],
+				["beartrap", -96.0, 123.0, -0.65, 1.00],
+				["snareflower", -140.0, 78.0, 0.85, 0.98],
+				["groundstar", -96.0, 34.0, -0.35, 0.96],
+			]:
+				_carnivores.spawn_trap(tgrp, sampler, str(bg[0]), float(bg[1]), float(bg[2]), float(bg[3]), float(bg[4]))
+			_carnivores.spawn_ambient_prey(tgrp, sampler, "bog_toadlet", -95.5, 122.5)
+			stats["ambient_prey_placed"] = int(stats["ambient_prey_placed"]) + 1
+
+		"gorge":
+			# 0 traps in the dry desert sand; EVERY lethal trap packed tightly inside `r = 25..38 m` around the single oasis spring `(10, -12)`!
+			var oasis_traps := [
+				["numbthorn", -14.0, 4.0, -0.75],
+				["beartrap", -10.5, 8.5, -0.55],
+				["maneater", -4.0, 14.5, -0.35],
+				["coiltendril", 12.0, 16.0, 0.25],
+				["numbthorn", 28.0, 10.0, 0.85],
+				["groundstar", 36.0, -6.0, 1.35],
+				["beartrap", 32.0, -24.0, 1.95],
+				["maneater", 14.0, -38.0, 2.75],
+				["punjipit", -8.0, -34.0, -2.35],
+				["snareflower", -18.0, -16.0, -1.45],
+			]
+			for ot: Array in oasis_traps:
+				_carnivores.spawn_trap(tgrp, sampler, str(ot[0]), float(ot[1]), float(ot[2]), float(ot[3]), 1.02)
+			_carnivores.spawn_ambient_prey(tgrp, sampler, "mire_skink", -10.2, 8.2)
+			stats["ambient_prey_placed"] = int(stats["ambient_prey_placed"]) + 1
+			for pg: Array in [[-68.0, 56.0, 0.65], [-74.0, 62.0, 0.45], [82.0, -64.0, -1.25]]:
+				var py_g := float(sampler.call("terrain_h", float(pg[0]), float(pg[1])))
+				_fauna.spawn_at(fgrp, "scarp_pronghorn", Vector3(float(pg[0]), py_g, float(pg[1])), float(pg[2]), 5.5, 1.02)
+
+		"trench":
+			# Wet west windward bench & upper gully (`x < -28 m`) carries Great Sundews & Snare-Flowers; dry east lee carries Scarp Pronghorns (`0` traps east!)
+			for wt: Array in [
+				["greatsundew", -30.0, -34.0, 0.45, 1.06],
+				["snareflower", -32.0, -18.0, 0.75, 1.04],
+				["greatsundew", -128.0, 14.0, 0.45, 1.04],
+				["greatsundew", -78.0, 14.0, -0.65, 0.98],
+				["snareflower", -104.0, -10.0, 0.85, 1.00],
+				["beartrap", -104.0, 42.0, -0.45, 0.96],
+				["groundstar", -134.0, -4.0, 0.35, 1.00],
+			]:
+				_carnivores.spawn_trap(tgrp, sampler, str(wt[0]), float(wt[1]), float(wt[2]), float(wt[3]), float(wt[4]))
+			for pe: Array in [[18.0, -30.0, 2.35], [24.0, -18.0, 2.15], [78.0, -24.0, 1.15], [86.0, -18.0, 0.95]]:
+				var py_e := float(sampler.call("terrain_h", float(pe[0]), float(pe[1])))
+				_fauna.spawn_at(fgrp, "scarp_pronghorn", Vector3(float(pe[0]), py_e, float(pe[1])), float(pe[2]), 3.5, 1.04)
+
+		"hoar":
+			# Canonical Cold Rule: 0 tropical active man-eater traps on the +3,760 m Hoar Table (only 5-stage Frost-Tanks & Butterworts + mist swiftlets)!
+			for sw3: int in range(3):
+				_fauna.spawn_at(fgrp, "chasm_swiftlet", Vector3(12.0, 3774.0 + float(sw3) * 3.0, 145.0), float(sw3) * 1.8, 26.0, 1.04)
+
+		"silkhead":
+			# Colonial Golden-Cable Silk Spiders on the west bridge anchors, smudge arbor, and silk cable spans!
+			for sp_pt: Array in [
+				[-112.0, -13.0, 0.85, 1.08],
+				[-114.5, -20.5, 1.35, 0.96],
+				[-106.5, -5.0, 1.57, 1.12],
+				[-106.5, 23.5, 1.45, 1.04],
+				[109.5, -8.0, -1.57, 1.06],
+			]:
+				var sy_s := float(sampler.call("terrain_h", float(sp_pt[0]), float(sp_pt[1])))
+				_fauna.spawn_at(fgrp, "colonial_silk_spider", Vector3(float(sp_pt[0]), sy_s, float(sp_pt[1])), float(sp_pt[2]), 0.0, float(sp_pt[3]))
+			for sw4: int in range(4):
+				_fauna.spawn_at(fgrp, "chasm_swiftlet", Vector3(0.0, 3628.0 + float(sw4) * 3.5, 6.0), float(sw4) * 1.5, 32.0, 1.05)
+
+
+# ==============================================================================
+# 6. SKY-COUPLED KORONA ATMOSPHERE (STRICTLY ZERO NIGHT GLOW)
+# ==============================================================================
+
+func _sync_kr_env(env: Environment, station_id: String, night_k: float) -> void:
+	if env == null:
+		return
+	var day_k := 1.0 - night_k
+	var haze_col := Color(0.74, 0.82, 0.86)
+	var dens := 0.00042
+	var v_dens := 0.00085
+	match station_id:
+		"planthell":
+			# Dense 1.93 atm steaming sub-canopy rainforest humidity (darkens cleanly to black at night!)
+			haze_col = Color(0.62, 0.72, 0.60)
+			dens = 0.00068
+			v_dens = 0.00145
+		"hollow", "sima":
+			haze_col = Color(0.68, 0.76, 0.72)
+			dens = 0.00054
+			v_dens = 0.00110
+		"gorge":
+			haze_col = Color(0.84, 0.76, 0.66)
+			dens = 0.00026
+			v_dens = 0.00045
+		"hoar", "silkhead":
+			haze_col = Color(0.76, 0.84, 0.92)
+			dens = 0.00024
+			v_dens = 0.00042
+
+	env.glow_bloom = 0.0
+	env.glow_intensity = 0.20
+	env.glow_hdr_threshold = 1.45
+	env.fog_enabled = true
+	env.fog_light_color = haze_col.lerp(Color(0.025, 0.035, 0.05), night_k)
+	env.fog_light_energy = lerpf(0.62, 0.035, night_k)
+	env.fog_sun_scatter = lerpf(0.05, 0.0, night_k)
+	env.fog_density = lerpf(dens * 0.76, dens * 0.30, night_k)
+	env.fog_aerial_perspective = lerpf(0.12, 0.0, night_k)
+	env.fog_sky_affect = lerpf(0.08, 0.0, night_k)
+	env.volumetric_fog_enabled = day_k > 0.08
+	env.volumetric_fog_density = lerpf(v_dens, 0.0, night_k)
+	env.volumetric_fog_albedo = haze_col.lerp(Color(0.03, 0.04, 0.05), night_k)
+	env.volumetric_fog_emission = Color.BLACK
+	env.volumetric_fog_emission_energy = 0.0

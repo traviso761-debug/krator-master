@@ -1391,6 +1391,124 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "korona",
+        "name": "Korona",
+        "source": "biomes/korona",
+        "default_station": "summit",
+        "region_note": "Active Venusian-type mantle-plume corona (-2,526 to +8,182 m, 0.58-2.21 atm): three concentric Precambrian-analog black orthoquartzite tepui rings, 4.8 km vertical walls, collapse sinkholes (simas), 5 deep-trench viscous obsidian pancake domes, extreme 40 km windward/leeward rain shadows, 6-tone Ham rock-cut pitch-contour script, Golden-Cable spider-silk spans, and a 4-tier carnivorous flora spectrum culminating in abyssal sub-canopy Plant Hell.",
+        "sky_preset": {"turbidity": 3.15, "mie": 0.0115, "hour": 15.3, "fog_density": 0.00018, "grass_tint": [0.24, 0.38, 0.20]},
+        "stations": [
+            {
+                "id": "basin",
+                "name": "Fertile Tiers' Lake — Rainbow-Fan Meadows & Toad-Men Reed Stage",
+                "synthetic": "korona_basin",
+                "summary": "Fertile alluvial lake bench (+379 m, 1.52 atm, Af): vibrant multi-hue rainbow-fan reagent meadows on rich silt, Toad-Men stilt hall & reed landing stage with amphibious riding toads, glow-willow shore, and one leached SW sphagnum bog corner holding mid-tier pitcher & snap traps.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.58,
+                "understory_density": 0.22,
+                "landform": "mesa",
+                "outcrop_density": 0.14,
+            },
+            {
+                "id": "gorge",
+                "name": "Lee Gorge — Socotran Dragon-Tree Scree & Lethal Oasis Spring",
+                "synthetic": "korona_gorge",
+                "summary": "Rain-shadow ring-trough corridor (-380 m, 1.68 atm, BWh/BSh, 240 mm) between 420 m orthoquartzite cliffs: bone-dry red arkose wadi with dragon-blood & bottle trees converging on a single 24 m spring oasis whose nutrient-leached wet rim concentrates numbthorns, bear-traps, ground-stars, coil-tendrils, and man-eaters around the only water.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.10,
+                "landform": "mesa",
+                "outcrop_density": 0.28,
+            },
+            {
+                "id": "hoar",
+                "name": "Hoar Table — Frozen Seep Icefalls & Cryo-Carnivore Melt Tarns",
+                "synthetic": "korona_hoar",
+                "summary": "High outer cold tepui plateau (+3,760 m, 0.80 atm, ET, +2/-24 degC): frost-shattered quartzite pavement under giantshine, frozen blue seep-line icefalls, lee snowdrifts, poured alpine velvet cushions, hoar-clan peat smokehouse, and summer meltwater tarns ringed by ankle-freezing frost-tank cryo-urns and glistening butterwort rosettes.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.08,
+                "understory_density": 0.08,
+                "landform": "mesa",
+                "outcrop_density": 0.24,
+            },
+            {
+                "id": "hollow",
+                "name": "Pitcher Hollow — Acid Black-Peat Moor, Sucking Bladder-Pools & Safe-Cairn Causeway",
+                "synthetic": "korona_hollow",
+                "summary": "Closed acid black-peat depression (-668 m, 1.74 atm, Af, 3,100 mm): seep-fed cobra-lily ring, sticky blood-bulb styptic moor, 7 tannin-black bladderwort sucking pools covered by giant folding Victoria trap-pads, bear-traps, and camouflaged punji-pit false floors threaded by a Toad-Men Ham-cairn safe path.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.34,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.12,
+            },
+            {
+                "id": "planthell",
+                "name": "Plant Hell — Abyssal Obsidian-Dome Apron & Sub-Canopy Carnivore Death-Garden",
+                "synthetic": "korona_planthell",
+                "summary": "Maximum Tier-4 carnivorous danger (-1,490 m, 1.93 atm, XA, 38 degC) at the foot of NW Trench Obsidian Pancake Dome #1: dim 35 m plank-buttressed rainforest & dusk-glowing lacefan canopy, canopy gallows-vines, steaming tannin sloughs, razor volcanic-glass talus, overlapping man-eater mega-pitchers, punji-pit minefields, lashing coil-tendrils, venomous numbthorns, ground-stars, spore-cannons, and a staked KT7 carnivore-milking compound.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.28,
+                "understory_density": 0.20,
+                "landform": "basalt",
+                "outcrop_density": 0.20,
+            },
+            {
+                "id": "silkhead",
+                "name": "Silkhead Gorge — +3,620 m Rim, Golden-Cable Spider-Silk Spans & Ham Alcove",
+                "synthetic": "korona_silkhead",
+                "summary": "Carved +3,620 m orthoquartzite lip (0.99 atm) cloven by the 180 m-wide Silkhead cleft plunging toward cloud-veiled trench depths: rock-cut 6-tone Ham contour-script alcove, twin Golden-Cable wild-silk suspension bridges & gorge winch hoist, Silkhead smudge arbors with live colonial silk-spiders, and hawser/reagent cargo.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.12,
+                "landform": "mesa",
+                "outcrop_density": 0.26,
+            },
+            {
+                "id": "sima",
+                "name": "Sima Sinkhole — Collapse Shaft, Hanging Dew-Curtains & Lost Refugium Bog",
+                "synthetic": "korona_sima",
+                "summary": "Sarisarinama-style circular collapse shaft (+1,860 m black summit table plunging 145 m into a sheltered +1,715 m vertical refugium, 1.31 atm): twin blackwater tannin rim waterfalls, weeping walls hung with sticky dew-curtains, staghorn wall-ferns & blue-rimmed monkey-cups, and an isolated shaft-floor bog of tree-fern great sundews, cobra-lilies, snare-flowers, and mycotoxin spore-cannons.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.22,
+            },
+            {
+                "id": "summit",
+                "name": "Tepui Summit — Black-Quartzite Labyrinth, Crystal Rock-Pools & Tannin Cataract Lip",
+                "synthetic": "korona_summit",
+                "summary": "Roraima-scale cloud-swept orthoquartzite table (+1,960 m, 1.25 atm, Cwa, 3,800 mm): dark cyanobacteria-crusted sandstone pavement, joint slot crevasses, pedestal rock mushrooms, quartz-crystal pockets, tea-dark tannin pools spilling off a 1,400 m cliff lip into cloud sea, 5-stage gnarled coin-trees, tepui bonnets, storm-pods, crimson rainbow-fan silt pockets, and Tier-1 small-prey bog pitchers & sundews.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.14,
+                "landform": "mesa",
+                "outcrop_density": 0.30,
+            },
+            {
+                "id": "trench",
+                "name": "The Trenches — Orographic Ring-Ridge Knife-Crest & -2,100 m Salt-Lake Overlook",
+                "synthetic": "korona_trench",
+                "summary": "Razor-sharp rain-shadow divide along an inner ring-fault spine (+1,620 m crest plunging toward below-datum trenches, 1.30-2.05 atm): lush windward west gullies of great sundews, blood-bulbs, and glowing lacefans separated by 30 m of quartzite prow crest from dry leeward dragon-tree scree and white evaporite salt-crust flats below.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.20,
+                "understory_density": 0.14,
+                "landform": "mesa",
+                "outcrop_density": 0.26,
+            },
+        ],
+    },
+    {
         "id": "labyrinth",
         "name": "Labyrinth",
         "source": "biomes/labyrinth",
@@ -5880,6 +5998,528 @@ def _build_talon_coquina_bluff_station(biome: dict[str, Any], station: dict[str,
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
 
 
+def _build_korona_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize high-resolution (2.0 m core + 32 m FarTerrain) krator-world stations for all 9 Korona
+    tepui, sima, bog, microclimate & Plant-Hell stations."""
+    os.makedirs(out_dir, exist_ok=True)
+    kind = str(station["synthetic"])
+    half = 320.0
+    step = 2.0
+    box = [-half, -half, half, half]
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0013, z * 0.0013, 8101)
+        n_med = _fbm2(x * 0.0065, z * 0.0065, 8209)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 8317)
+
+        if kind == "korona_summit":
+            table = 1960.0 + 2.2 * n_mac + 0.95 * n_med + 0.32 * n_fin
+            jx = abs(((x + 9.0 * n_med + 28.0) % 56.0) - 28.0)
+            jz = abs(((z + 9.0 * n_med + 31.0) % 62.0) - 31.0)
+            crev = max(1.0 - _sm01(1.8, 4.4, jx), 1.0 - _sm01(1.8, 4.4, jz)) * (1.0 - _sm01(95.0, 132.0, z))
+            table -= 1.65 * crev
+
+            st_x = 16.0 * math.sin(z * 0.017) + 5.0 * n_med
+            st_d = abs(x - st_x)
+            st_cut = (1.0 - _sm01(4.5, 13.5, st_d)) * (1.0 - _sm01(135.0, 152.0, z))
+            table -= 1.55 * st_cut
+
+            pool_k = 0.0
+            for px, pz, pr in [(-48.0, -34.0, 22.0), (44.0, -18.0, 19.0), (-16.0, 56.0, 24.0), (58.0, 62.0, 18.0)]:
+                pd = math.hypot(x - px + 3.5 * n_fin, z - pz + 3.5 * n_med)
+                pk = 1.0 - _sm01(pr * 0.68, pr, pd)
+                pool_k = max(pool_k, pk)
+            table -= 1.35 * pool_k
+
+            z_lip = 142.0 + 18.0 * math.sin(x * 0.011) + 9.0 * n_med - 14.0 * math.exp(-((x - st_x) / 22.0) ** 2)
+            over = z - z_lip
+            gorge_flr = 815.0 + 18.0 * n_mac + 6.0 * n_med - 0.04 * min(1200.0, max(0.0, over))
+            if over <= 0.0:
+                h = table
+            else:
+                drop_u = _sm01(0.0, 110.0, over)
+                ledge_wob = -14.0 * math.sin(drop_u * math.pi * 3.0) * (1.0 - drop_u)
+                h = table - (table - gorge_flr) * (drop_u ** 0.72) + ledge_wob
+
+            if z > 1120.0:
+                sib_k = _sm01(1120.0, 1340.0, z + 24.0 * n_med) ** 0.75
+                h = h * (1.0 - sib_k) + (1920.0 + 14.0 * n_mac) * sib_k
+
+            w = -1e9
+            if over <= 2.0 and (pool_k > 0.35 or st_d < 7.2):
+                w = 1958.85
+            elif over > 115.0 and z < 1100.0 and st_d < 24.0:
+                w = gorge_flr + 1.4
+
+            silt_k = max(
+                1.0 - _sm01(14.0, 28.0, math.hypot(x + 68.0, z + 12.0)),
+                1.0 - _sm01(12.0, 25.0, math.hypot(x - 74.0, z - 44.0)),
+            ) * (1.0 if over < -8.0 else 0.0)
+            bog_k = max(pool_k, 1.0 - _sm01(18.0, 36.0, math.hypot(x + 22.0, z - 54.0))) * (1.0 if over < -6.0 else 0.0)
+            c = _lerp3((0.055, 0.058, 0.062), (0.125, 0.118, 0.112), 0.45 + 0.45 * n_fin)
+            if bog_k > 0.12:
+                c = _lerp3(c, (0.095, 0.145, 0.055), bog_k * 0.85)
+            if silt_k > 0.10:
+                c = _lerp3(c, (0.16, 0.13, 0.075), silt_k * 0.82)
+            if over > 1.0 and over < 118.0:
+                bed = 0.5 + 0.5 * math.sin(h * 0.14 + n_med * 1.5)
+                c_cliff = _lerp3((0.18, 0.15, 0.13), (0.34, 0.24, 0.17), bed)
+                c = _lerp3(c, c_cliff, 0.90)
+            elif over >= 118.0 and z < 1120.0:
+                c = (0.05, 0.09, 0.04)
+            return h, w, c
+
+        if kind == "korona_sima":
+            summit = 1860.0 + 2.0 * n_mac + 0.85 * n_med + 0.28 * n_fin
+            dx = x - 6.0 + 5.5 * n_med
+            dz = z + 8.0 + 5.5 * _fbm2(x * 0.008 + 2.3, z * 0.008, 8513)
+            r = math.hypot(dx, dz)
+            r_sima = 92.0
+
+            n_st = abs(x - (8.0 + 10.0 * math.sin(z * 0.02)))
+            if z < -r_sima + 4.0:
+                summit -= 1.4 * (1.0 - _sm01(4.0, 11.0, n_st))
+
+            if r >= r_sima + 16.0:
+                h = summit
+                r_far = math.hypot(x, z)
+                if r_far > 980.0:
+                    fk = _sm01(980.0, 1220.0, r_far) ** 0.78
+                    h = h * (1.0 - fk) + (740.0 + 22.0 * n_mac) * fk
+            else:
+                wall_u = _sm01(r_sima - 14.0, r_sima + 12.0, r)
+                flr_base = 1728.0 + 1.1 * n_med + 0.35 * n_fin
+                isl_k = 1.0 - _sm01(22.0, 38.0, r)
+                tal_k = _sm01(54.0, 74.0, r) * (1.0 - _sm01(76.0, 84.0, r))
+                flr = flr_base + 3.1 * isl_k + 4.2 * tal_k
+                step_ledge = -5.0 * math.sin(wall_u * math.pi * 2.0) * _sm01(0.15, 0.85, wall_u)
+                h = flr + (summit - flr) * (wall_u ** 1.65) + step_ledge
+
+            w = -1e9
+            if r < r_sima - 14.0:
+                w = 1729.45
+            elif z < -r_sima + 2.0 and n_st < 6.5 and math.hypot(x, z) < 960.0:
+                w = 1859.0
+
+            c = _lerp3((0.055, 0.058, 0.064), (0.12, 0.115, 0.11), 0.45 + 0.45 * n_fin)
+            if r < r_sima + 10.0 and r > r_sima - 16.0:
+                bed = 0.5 + 0.5 * math.sin(h * 0.18 + n_fin)
+                c = _lerp3((0.10, 0.14, 0.08), (0.28, 0.21, 0.16), bed)
+            elif r <= r_sima - 16.0:
+                c = _lerp3((0.035, 0.045, 0.028), (0.09, 0.16, 0.055), _sm01(1728.6, 1731.2, h))
+            return h, w, c
+
+        if kind == "korona_hollow":
+            r_bowl = math.hypot(x * 0.92 + 12.0 * n_med, z * 1.04 + 12.0 * n_mac)
+            flr = -668.0 + 0.55 * n_med + 0.22 * n_fin
+            if r_bowl > 215.0:
+                rk = _sm01(215.0, 390.0, r_bowl)
+                wall_k = _sm01(390.0, 560.0, r_bowl) ** 0.80
+                flr = flr + 36.0 * rk + 410.0 * wall_k
+
+            p_axis = z - (-0.72 * x + 16.0 * math.sin(x * 0.022))
+            path_k = (1.0 - _sm01(3.2, 8.5, abs(p_axis))) * (1.0 - _sm01(185.0, 230.0, r_bowl))
+
+            pool_dep = 0.0
+            for px, pz, pr in [
+                (-38.0, -34.0, 23.0), (46.0, 28.0, 24.0), (-78.0, 22.0, 20.0),
+                (76.0, -32.0, 21.0), (-12.0, 76.0, 22.0), (14.0, -82.0, 19.0), (-92.0, -74.0, 18.0)
+            ]:
+                pd = math.hypot(x - px + 3.0 * n_fin, z - pz + 3.0 * n_med)
+                pk = (1.0 - _sm01(pr * 0.62, pr, pd)) * (1.0 - path_k * 0.95)
+                pool_dep = max(pool_dep, pk)
+
+            h = flr - 2.35 * pool_dep + 1.15 * path_k
+            w = -668.15 if (pool_dep > 0.24 and r_bowl < 205.0) else -1e9
+
+            c = _lerp3((0.032, 0.026, 0.024), (0.075, 0.095, 0.042), 0.4 + 0.5 * n_fin)
+            if pool_dep > 0.08:
+                c = _lerp3(c, (0.020, 0.018, 0.016), _sm01(0.08, 0.45, pool_dep))
+            if path_k > 0.20:
+                c = _lerp3(c, (0.22, 0.20, 0.17), path_k * 0.85)
+            if r_bowl > 360.0:
+                bed = 0.5 + 0.5 * math.sin(h * 0.12)
+                c = _lerp3(c, _lerp3((0.16, 0.14, 0.13), (0.30, 0.22, 0.16), bed), _sm01(360.0, 440.0, r_bowl))
+            return h, w, c
+
+        if kind == "korona_planthell":
+            flr = -1490.0 + 0.85 * n_med + 0.30 * n_fin
+            d_dome = math.hypot(x + 255.0 + 12.0 * n_med, z + 245.0 + 12.0 * n_mac)
+            dome_k = 1.0 - _sm01(135.0, 215.0, d_dome)
+            apron_k = _sm01(175.0, 210.0, d_dome) * (1.0 - _sm01(215.0, 268.0, d_dome))
+            dome_h = 138.0 * (dome_k ** 0.65) + 4.5 * math.sin(d_dome * 0.16) * dome_k
+
+            sl_wave = math.sin(x * 0.032 + 1.4 * n_med) * math.cos(z * 0.029 - 1.2 * n_med)
+            slough_k = _sm01(0.22, 0.52, sl_wave) * (1.0 - _sm01(255.0, 185.0, d_dome))
+
+            pad_d = math.hypot(x + 56.0, z - 62.0)
+            pad_k = 1.0 - _sm01(22.0, 36.0, pad_d)
+            slough_k *= (1.0 - pad_k)
+
+            h = flr + dome_h - 1.95 * slough_k
+            h = h * (1.0 - pad_k) + (-1487.4) * pad_k
+
+            wall_d = (0.65 * x + 0.76 * z) - 960.0 + 28.0 * n_mac
+            if wall_d > 0.0:
+                wk = _sm01(0.0, 480.0, wall_d) ** 0.76
+                h += 2150.0 * wk
+
+            w = -1490.25 if (slough_k > 0.30 and wall_d <= 0.0) else -1e9
+
+            c = _lerp3((0.028, 0.036, 0.022), (0.065, 0.105, 0.038), 0.45 + 0.45 * n_fin)
+            if dome_k > 0.04 or apron_k > 0.04:
+                ob_band = 0.5 + 0.5 * math.sin(d_dome * 0.24 + h * 0.22)
+                c_obs = _lerp3((0.035, 0.036, 0.044), (0.28, 0.27, 0.26), _sm01(0.72, 0.95, ob_band))
+                c = _lerp3(c, c_obs, max(dome_k, apron_k * 0.85))
+            if pad_k > 0.15:
+                c = _lerp3(c, (0.14, 0.11, 0.075), pad_k * 0.82)
+            if wall_d > 20.0:
+                c = _lerp3(c, (0.22, 0.17, 0.14), _sm01(20.0, 220.0, wall_d))
+            return h, w, c
+
+        if kind == "korona_basin":
+            shore_z = -18.0 + 22.0 * math.sin(x * 0.013) + 8.0 * n_med
+            pen_k = 1.0 - _sm01(20.0, 38.0, math.hypot(x + 28.0, z + 26.0))
+            inland = z - shore_z
+            if inland < 0.0:
+                h = 379.0 + max(-6.5, 0.08 * inland) + 0.4 * n_fin
+            else:
+                h = 379.2 + 0.032 * min(380.0, inland) + 1.4 * n_med + 0.35 * n_fin
+            h = h * (1.0 - pen_k) + 380.15 * pen_k
+
+            bog_d = math.hypot(x + 96.0 + 4.0 * n_fin, z - 78.0 + 4.0 * n_med)
+            bog_k = 1.0 - _sm01(34.0, 56.0, bog_d)
+            h = h * (1.0 - bog_k) + (378.75 + 0.35 * n_fin) * bog_k
+
+            mesa_d = math.hypot(x + 310.0, z + 285.0)
+            if mesa_d < 175.0:
+                mk = (1.0 - _sm01(95.0, 175.0, mesa_d)) ** 0.72
+                h += 245.0 * mk
+            if z > 840.0:
+                h += 920.0 * (_sm01(840.0, 1280.0, z) ** 0.78)
+
+            w = 379.0 if (h < 378.95) else -1e9
+            c = _lerp3((0.085, 0.165, 0.058), (0.14, 0.21, 0.085), 0.45 + 0.45 * n_fin)
+            if bog_k > 0.15:
+                c = _lerp3(c, (0.042, 0.048, 0.028), bog_k * 0.88)
+            if mesa_d < 170.0 or z > 860.0:
+                c = _lerp3(c, (0.20, 0.16, 0.13), 0.82)
+            return h, w, c
+
+        if kind == "korona_gorge":
+            wadi_x = 22.0 * math.sin(z * 0.009) + 9.0 * n_med
+            ax = abs(x - wadi_x)
+            flr = -380.0 + 0.018 * ax + 1.8 * n_med + 0.45 * n_fin
+            if ax > 195.0:
+                wk = _sm01(195.0, 325.0, ax) ** 0.72
+                ledge = -11.0 * math.sin(wk * math.pi * 3.0) * (1.0 - wk)
+                h = flr + 445.0 * wk + ledge
+            else:
+                h = flr
+
+            sp_d = math.hypot(x - 10.0 + 2.5 * n_fin, z + 12.0 + 2.5 * n_med)
+            sp_pool = 1.0 - _sm01(16.0, 24.5, sp_d)
+            sp_collar = (1.0 - _sm01(24.0, 44.0, sp_d)) * (1.0 - sp_pool)
+            h = h - 2.4 * sp_pool - 0.55 * sp_collar
+            w = -380.35 if sp_d < 23.0 else -1e9
+
+            c = _lerp3((0.36, 0.21, 0.12), (0.46, 0.30, 0.18), 0.45 + 0.45 * n_fin)
+            if sp_collar > 0.08 or sp_pool > 0.05:
+                c = _lerp3(c, (0.038, 0.055, 0.028), min(1.0, (sp_collar + sp_pool) * 1.15))
+            if ax > 198.0:
+                bed = 0.5 + 0.5 * math.sin(h * 0.15 + n_med)
+                c = _lerp3((0.20, 0.15, 0.13), (0.38, 0.25, 0.17), bed)
+            return h, w, c
+
+        if kind == "korona_trench":
+            ridge_x = 18.0 * math.sin(z * 0.011) + 7.0 * n_med
+            dx = x - ridge_x
+            ax = abs(dx)
+            crest = 1620.0 + 3.5 * n_mac + 1.2 * n_med + 26.0 * math.exp(-(((z + 68.0) / 42.0) ** 2)) * (1.0 - _sm01(18.0, 46.0, ax))
+            if ax <= 36.0:
+                h = crest - 0.08 * (ax ** 1.3)
+            elif dx < -36.0:
+                wu = _sm01(36.0, 420.0, -dx)
+                bench = 34.0 * math.exp(-(((-dx - 108.0) / 36.0) ** 2))
+                h = crest - 780.0 * (wu ** 0.85) + bench + 8.0 * math.sin(z * 0.045) * wu
+            else:
+                eu = _sm01(36.0, 390.0, dx)
+                h = crest - 940.0 * (eu ** 0.82)
+
+            seep_d = math.hypot(x - (ridge_x - 108.0), z - 16.0)
+            if seep_d < 22.0:
+                h -= 1.8 * (1.0 - _sm01(13.0, 22.0, seep_d))
+            w = -1e9
+            if seep_d < 17.5:
+                w = h + 1.15
+            elif dx > 420.0:
+                w = 681.0
+
+            if ax <= 38.0:
+                c = _lerp3((0.09, 0.09, 0.095), (0.19, 0.17, 0.15), 0.5 + 0.4 * n_fin)
+            elif dx < -38.0:
+                c = _lerp3((0.048, 0.115, 0.042), (0.095, 0.165, 0.062), 0.45 + 0.45 * n_fin)
+            elif dx > 385.0:
+                c = _lerp3((0.68, 0.66, 0.62), (0.82, 0.80, 0.77), 0.5 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.34, 0.22, 0.14), (0.24, 0.17, 0.13), _sm01(40.0, 340.0, dx))
+            return h, w, c
+
+        if kind == "korona_hoar":
+            plat = 3760.0 + 3.2 * n_mac + 1.15 * n_med + 0.35 * n_fin
+            tarn_k = 0.0
+            for px, pz, pr in [(22.0, -16.0, 42.0), (-58.0, 34.0, 18.0), (76.0, 44.0, 17.0), (-44.0, -72.0, 19.0), (82.0, -66.0, 16.0)]:
+                pd = math.hypot(x - px + 3.0 * n_fin, z - pz + 3.0 * n_med)
+                tarn_k = max(tarn_k, 1.0 - _sm01(pr * 0.65, pr, pd))
+            h = plat - 2.1 * tarn_k
+
+            z_lip = 178.0 + 16.0 * math.sin(x * 0.012) + 8.0 * n_med
+            over = z - z_lip
+            if over > 0.0:
+                du = _sm01(0.0, 125.0, over)
+                h = h - 680.0 * (du ** 0.74)
+
+            w = 3758.95 if (tarn_k > 0.28 and over <= 0.0) else -1e9
+            snow_k = _sm01(0.08, 0.52, n_med + 0.28) * (1.0 - tarn_k) * (1.0 if over <= 2.0 else 0.0)
+            c = _lerp3((0.11, 0.115, 0.125), (0.20, 0.205, 0.215), 0.45 + 0.45 * n_fin)
+            c = _lerp3(c, (0.72, 0.76, 0.82), snow_k * 0.78)
+            if over > 2.0:
+                ice_seep = math.exp(-(((x - 22.0) / 18.0) ** 2)) + math.exp(-(((x + 58.0) / 14.0) ** 2))
+                c_cl = _lerp3((0.16, 0.16, 0.18), (0.48, 0.66, 0.82), min(1.0, ice_seep))
+                c = _lerp3(c, c_cl, 0.90)
+            return h, w, c
+
+        cleft_cx = 14.0 * math.sin(z * 0.011) + 6.0 * n_med
+        cleft_d = abs(x - cleft_cx)
+        half_w = 82.0 + 14.0 * _sm01(140.0, 420.0, z)
+        rim_y = 3620.0 + (2.0 if x > cleft_cx else 0.0) + 2.8 * n_mac + 1.0 * n_med + 0.32 * n_fin
+        if cleft_d >= half_w + 22.0:
+            h = rim_y
+        else:
+            cu = _sm01(half_w - 14.0, half_w + 18.0, cleft_d)
+            flr_y = 3100.0 - 0.18 * max(0.0, z) + 3.5 * n_med
+            ledge = -9.5 * math.sin(cu * math.pi * 3.0) * _sm01(0.15, 0.85, cu)
+            h = flr_y + (rim_y - flr_y) * (cu ** 1.55) + ledge
+
+        if z > 920.0:
+            tk = _sm01(920.0, 1480.0, z) ** 0.78
+            h = h * (1.0 - tk) + (-420.0 + 24.0 * n_mac) * tk
+
+        w = (3103.5 - 0.18 * max(0.0, z)) if (cleft_d < half_w - 18.0 and z <= 920.0) else -1e9
+        c = _lerp3((0.08, 0.082, 0.09), (0.17, 0.165, 0.155), 0.45 + 0.45 * n_fin)
+        if cleft_d < half_w + 16.0 and cleft_d > half_w - 16.0:
+            bed = 0.5 + 0.5 * math.sin(h * 0.13 + n_med)
+            c = _lerp3((0.17, 0.14, 0.13), (0.34, 0.24, 0.17), bed)
+        elif cleft_d <= half_w - 16.0:
+            c = (0.04, 0.075, 0.038)
+        return h, w, c
+
+    nx = int(round((box[2] - box[0]) / step)) + 1
+    nz = int(round((box[3] - box[1]) / step)) + 1
+    heights: list[float] = []
+    waters: list[float] = []
+    uvs: list[float] = []
+    cols: list[float] = []
+    wet_any = False
+    for j in range(nz):
+        z = box[1] + j * step
+        for i in range(nx):
+            x = box[0] + i * step
+            h, w, c = eval_hw_col(x, z)
+            heights.append(h)
+            waters.append(w)
+            if w > h + 0.02:
+                wet_any = True
+            uvs.extend([i / float(nx - 1), j / float(nz - 1)])
+            cols.extend([c[0], c[1], c[2]])
+
+    hero_specs = {
+        "korona_summit": [
+            (-52.0, 82.0, 14.0, 142.0, "Black-Quartzite Summit Labyrinth & Tannin Cataract Lip"),
+            (-86.0, -4.0, -64.0, -16.0, "Crimson Rainbow-Fan Silt Pocket & Gnarled Coin-Trees"),
+            (-36.0, 38.0, -18.0, 54.0, "Tier-1 Summit Bog Lace-Pitchers & Sun-Pitchers"),
+        ],
+        "korona_sima": [
+            (-18.0, -108.0, 8.0, -12.0, "Sima Collapse Rim & Plunging Tannin Waterfalls"),
+            (-26.0, 14.0, 6.0, -8.0, "Inside the Sima Refugium Bog — Great Sundews & Dew-Curtains"),
+        ],
+        "korona_hollow": [
+            (-54.0, 44.0, -18.0, -12.0, "Ham-Cairn Safe Causeway Through Sucking Bladder-Pools & Trap-Pads"),
+            (18.0, 22.0, 44.0, 28.0, "Victoria Trap-Pad Jaws & Camouflaged Punji-Pit Moor"),
+        ],
+        "korona_planthell": [
+            (-24.0, 26.0, -68.0, -34.0, "Sub-Canopy Plant Hell — Man-Eaters, Coil-Tendrils & Obsidian Dome"),
+            (-86.0, 82.0, -56.0, 62.0, "Staked KT7 Carnivore-Milking Compound & Reagent Dryers"),
+        ],
+        "korona_basin": [
+            (-64.0, 12.0, -18.0, -24.0, "Fertile Tiers' Lake, Toad-Men Reed Stage & Rainbow-Fan Shore"),
+            (-118.0, 96.0, -94.0, 76.0, "Leached SW Sphagnum Bog Corner & Mid-Tier Traps"),
+        ],
+        "korona_gorge": [
+            (-48.0, 32.0, 10.0, -12.0, "Dry Lee Gorge Dragon-Trees Converging on Carnivore Oasis Spring"),
+            (-18.0, -42.0, 8.0, -14.0, "Oasis Spring Ambush Ring — Numbthorns, Bear-Traps & Bone Stakes"),
+        ],
+        "korona_trench": [
+            (-24.0, 28.0, 2.0, -64.0, "Orographic Knife-Crest — Wet Windward Cloud Gullies vs Dry Salt Lee"),
+            (-132.0, 36.0, -106.0, 16.0, "Windward Cloud-Seep Bench — Great Sundews & Glowing Lacefans"),
+        ],
+        "korona_hoar": [
+            (-36.0, 32.0, 22.0, -16.0, "Hoar-Table Frozen Tarn, Frost-Tank Cryo-Urns & Velvet Cushions"),
+            (-28.0, 152.0, 18.0, 182.0, "Hoar-Table Cliff Lip & Frozen Blue Seep-Line Icefalls"),
+        ],
+        "korona_silkhead": [
+            (-104.0, 44.0, 62.0, -8.0, "Silkhead +3,620 m Rim, Golden-Cable Spider-Silk Spans & Gorge Winch"),
+            (-112.0, -24.0, -86.0, -8.0, "Ham Pitch-Contour Rock-Cut Alcove & Colonial Silk-Spider Arbor"),
+        ],
+    }[kind]
+
+    views: list[dict[str, Any]] = []
+    for ex, ez, tx, tz, vname in hero_specs:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        es = max(eh, ew)
+        ts = max(th, tw)
+        views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(es + 5.8, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ts + 2.2, 1), round(tz, 1)],
+            "agl": 5.8,
+            "wet": False,
+        })
+    hero = views[0]
+
+    world_doc: dict[str, Any] = {
+        "format": "krator-world",
+        "version": 1,
+        "build": f"{biome['id']}-{station['id']}",
+        "box": box,
+        "origin": [0.0, 0.0, 0.0],
+        "convention": {
+            "units": "m",
+            "up": "+Y",
+            "lod": {"cell": 1200},
+            "colours": {"materials": "linear", "stage": "linear"},
+        },
+        "sections": {
+            "terrain": {"status": "ok"},
+            "stage": {"status": "ok"},
+            "items": {"status": "empty"},
+            "buckets": {"status": "empty"},
+        },
+        "errors": [],
+        "stats": {"items": 0, "instances": 0, "buckets": 0, "triangles": 0, "materials": 0, "textures": 0, "records": 0},
+        "textures": [],
+        "materials": [],
+        "items": [],
+        "buckets": [],
+        "terrain": {
+            "grid": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "heights": _pack_float32(heights),
+                "water": _pack_float32(waters) if wet_any else None,
+            }
+        },
+        "stage": {
+            "format": "krator-stage",
+            "version": 1,
+            "renderer": {"toneMapping": "ACESFilmic", "exposure": 1.0, "output": "sRGB"},
+            "lights": {
+                "directional": [{"dir": [-0.52, -0.68, -0.51], "colour": "#fff3dc", "intensity": 2.4, "shadow": True}],
+                "hemisphere": [{"sky": "#8db7e8", "ground": "#34322c", "intensity": 0.65}],
+                "ambient": [],
+                "points": 0,
+            },
+            "fog": {"type": "exp2", "colour": "#b8c4cc", "density": 0.00018},
+            "background": "#84accf",
+            "environment": None,
+            "scenes": 1,
+            "sky": None,
+            "ground": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "uv": _pack_float32(uvs),
+                "colour": _pack_float32(cols),
+                "rays": "9/9",
+                "mesh": f"{biome['id']}_{station['id']}_terrain",
+                "material": {
+                    "type": "MeshStandardMaterial",
+                    "colour": "#ffffff",
+                    "map": None,
+                    "repeat": [1, 1],
+                    "offset": [0, 0],
+                    "flipY": True,
+                    "vertexColours": True,
+                    "roughness": 0.92,
+                    "hooked": False,
+                },
+            },
+        },
+    }
+
+    f_step = 32.0
+    f_half = 2240.0
+    f_nx = int(round((f_half * 2.0) / f_step)) + 1
+    f_nz = f_nx
+    f_h: list[float] = []
+    f_w: list[float] = []
+    f_c = bytearray(f_nx * f_nz * 3)
+    f_wet = 0
+    for j in range(f_nz):
+        z = -f_half + j * f_step
+        for i in range(f_nx):
+            x = -f_half + i * f_step
+            h, w, c = eval_hw_col(x, z)
+            f_h.append(h)
+            if w > h + 0.05:
+                f_w.append(w)
+                f_wet += 1
+            else:
+                f_w.append(-1e9)
+            o = (j * f_nx + i) * 3
+            f_c[o] = int(max(0.0, min(1.0, c[0])) * 255.0)
+            f_c[o + 1] = int(max(0.0, min(1.0, c[1])) * 255.0)
+            f_c[o + 2] = int(max(0.0, min(1.0, c[2])) * 255.0)
+
+    far_doc = {
+        "format": "krator-far-terrain",
+        "x0": -f_half,
+        "z0": -f_half,
+        "step": f_step,
+        "nx": f_nx,
+        "nz": f_nz,
+        "hole_box": box,
+        "heights": _pack_float32(f_h),
+        "water": _pack_float32(f_w) if f_wet > 0 else None,
+        "colour_rgb8": _pack_u8(bytes(f_c)),
+        "wet_cells": f_wet,
+    }
+
+    with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(world_doc, fh, separators=(",", ":"))
+    with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(far_doc, fh, separators=(",", ":"))
+    meta_doc_kr = {
+        "biome": biome["id"],
+        "station": station["id"],
+        "source": f"{biome['source']}/PLAN.md (Godot-native tepui, microclimate & carnivore-spectrum station)",
+        "synthetic": kind,
+        "box": box,
+        "hero_view": hero,
+        "views": views,
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc_kr, fh, indent=2)
+    return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -6270,6 +6910,8 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_talon_coquina_bluff_station(b, st, out_dir)
         elif str(b["id"]) in ("loom-chasms", "siphon-pits", "slabfields"):
             _build_tectonic_basin_station(b, st, out_dir)
+        elif str(b["id"]) == "korona":
+            _build_korona_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

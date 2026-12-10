@@ -39,6 +39,7 @@ const CdRegionLookScript := preload("res://crater_drylands/cd_region_look.gd")
 const SrRegionLookScript := preload("res://savannah_rim/sr_region_look.gd")
 const RhVolcanicPassScript := preload("res://rheolith/rh_volcanic_pass.gd")
 const VlLavaPassScript := preload("res://volcanic_lava/vl_lava_pass.gd")
+const KrRegionLookScript := preload("res://korona/kr_region_look.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -81,6 +82,7 @@ var cd_region_pass: Node3D = null
 var sr_region_pass: Node3D = null
 var rh_volcanic_pass: Node3D = null
 var vl_lava_pass: Node3D = null
+var kr_region_pass: Node3D = null
 var micro_fauna_pass: Node3D = null
 var _dirty_passes := {}
 var _core_terrain_mat: ShaderMaterial = null
@@ -416,6 +418,10 @@ func _setup_passes() -> void:
 	vl_lava_pass = VlLavaPassScript.new()
 	vl_lava_pass.name = "VlLavaPass"
 	add_child(vl_lava_pass)
+
+	kr_region_pass = KrRegionLookScript.new()
+	kr_region_pass.name = "KrRegionLookPass"
+	add_child(kr_region_pass)
 
 	micro_fauna_pass = MicroFaunaScript.new()
 	micro_fauna_pass.name = "MicroFaunaPass"
@@ -780,6 +786,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = sr_cam["eye"]
 			tgt_v = sr_cam["target"]
 			used_curated = true
+	elif KrRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_KR_PASS") != "0":
+		var kr_cam := KrRegionLookScript.curated_hero_override(current_station_id, sampler)
+		if kr_cam.has("eye") and kr_cam.has("target"):
+			eye_v = kr_cam["eye"]
+			tgt_v = kr_cam["target"]
+			used_curated = true
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		var hg_cam := HgThermosynthScript.curated_hero_override(current_biome_id, current_station_id, sampler)
 		if hg_cam.has("eye") and hg_cam.has("target"):
@@ -1057,6 +1069,20 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			_recycle_inactive_pass("vl_lava_pass", VlLavaPassScript, "VlLavaPass")
+	if kr_region_pass != null:
+		if KrRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_KR_PASS") != "0":
+			_dirty_passes["kr_region_pass"] = true
+			var krst: Dictionary = kr_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("kr_region_look (%s/%s): %d landforms, %d trees, %d understory, %d tier1 carnivores, %d active traps, %d fauna, %d setpieces, %d trade, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(krst.get("landforms_placed", 0)), int(krst.get("trees_placed", 0)),
+				int(krst.get("understory_placed", 0)), int(krst.get("tier1_carnivores_placed", 0)),
+				int(krst.get("active_traps_placed", 0)), int(krst.get("fauna_total", 0)),
+				int(krst.get("buildings_and_setpieces", 0)), int(krst.get("trade_cargo_placed", 0)),
+				int(krst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("kr_region_pass", KrRegionLookScript, "KrRegionLookPass")
 	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id)
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
@@ -1555,6 +1581,14 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
+	if bid == "korona":
+		if current_station_id in ["planthell", "hollow", "sima"]:
+			return 1 # acid black-peat bog & abyssal rainforest humus
+		if current_station_id == "basin":
+			return 0 # lush fertile Tiers' Lake alluvial meadow
+		if current_station_id == "silkhead":
+			return 2 # high tepui lip turf
+		return 3 # bare orthoquartzite pavement, red arkose sand, halite pan & hoar scree
 	if bid in ["loom-chasms", "siphon-pits", "slabfields"]:
 		if current_station_id in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
 			return 2 # fertile Yuni piedmont, terrace & warm-oasis loess soil
@@ -1667,6 +1701,16 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		if sid == "rim-slope":
 			return 22 # stratified redbed caprock scarp
 		return 26 # red-laterite breakaways & pisolitic ironstone savannah
+	if bid == "korona":
+		if sid == "planthell":
+			return 27 # flow-banded obsidian pancake dome & steaming volcanic apron
+		if sid == "gorge":
+			return 22 # cross-bedded redbed arkose sandstone & dark desert varnish
+		if sid == "trench":
+			return 23 # tilted quartzite/redbed scarp + white halite evaporite salt pan
+		if sid == "hoar":
+			return 8 # frost-shattered quartzite table & blue seep ice
+		return 18 # dark jointed Precambrian orthoquartzite cliffs & rust iron-seep horizons
 	return 0
 
 
@@ -1731,6 +1775,8 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(0.95, 0.95, 0.93) # Inner Wall megabreccia & mossy slickrock
 	if bid == "shighlands":
 		return Vector3(0.96, 0.95, 0.94) # alpine granite & basalt-limestone ablaq
+	if bid == "korona":
+		return Vector3(0.84, 0.82, 0.80) # dark weathered Precambrian orthoquartzite & warm iron-rust joints
 	return Vector3(0.94, 0.90, 0.85)
 
 
@@ -2087,6 +2133,15 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.12, 0.46, 0.50, 0.85) # steaming geothermal Lake Ostrukh & maar teal
 	elif bid == "slabfields":
 		mat.albedo_color = Color(0.13, 0.42, 0.46, 0.84) # warm Siphon-Breach & mineralized patera tarn water
+	elif bid == "korona":
+		if current_station_id in ["summit", "sima", "hollow", "planthell"]:
+			mat.albedo_color = Color(0.07, 0.045, 0.025, 0.90) # tea-dark amber-blackwater tannin pools & sloughs
+		elif current_station_id == "hoar":
+			mat.albedo_color = Color(0.14, 0.44, 0.58, 0.86) # icy high-table meltwater tarn
+		elif current_station_id == "trench":
+			mat.albedo_color = Color(0.22, 0.48, 0.46, 0.86) # hypersaline halite brine sheet
+		else:
+			mat.albedo_color = Color(0.10, 0.38, 0.36, 0.84) # clear emerald-teal Tiers' Lake & perennial oasis spring
 	elif bid in ["eastabyss", "bowl-sedesert", "catch"]:
 		mat.albedo_color = Color(0.14, 0.34, 0.36, 0.84)
 	else:
@@ -2793,6 +2848,13 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 		KratorWeather.apply({"weather": 0.54, "wet": 0.08, "aridity": 0.28})
 	elif bid == "slabfields":
 		KratorWeather.apply({"weather": 0.48, "wet": 0.03, "aridity": 0.48})
+	elif bid == "korona":
+		if current_station_id == "gorge":
+			KratorWeather.apply({"weather": 0.44, "wet": 0.0, "aridity": 0.80})
+		elif current_station_id in ["planthell", "hollow", "sima"]:
+			KratorWeather.apply({"weather": 0.58, "wet": 0.18, "aridity": 0.05})
+		else:
+			KratorWeather.apply({"weather": 0.54, "wet": 0.10, "aridity": 0.16})
 	else:
 		KratorWeather.apply({"weather": 0.50, "wet": 0.05, "aridity": 0.30})
 	sky._update()
@@ -2854,6 +2916,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(RsRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	if HlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_HL_PASS") != "0":
 		pois.append_array(HlRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if KrRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_KR_PASS") != "0":
+		pois.append_array(KrRegionLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -3115,6 +3179,8 @@ func _apply_exported_flora_visibility() -> void:
 		hg_thermosynth_pass.visible = exported_flora_visible
 	if rh_volcanic_pass != null and RhVolcanicPassScript.handles_station(current_biome_id, current_station_id):
 		rh_volcanic_pass.visible = exported_flora_visible
+	if kr_region_pass != null and KrRegionLookScript.handles_biome(current_biome_id):
+		kr_region_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -3269,7 +3335,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {

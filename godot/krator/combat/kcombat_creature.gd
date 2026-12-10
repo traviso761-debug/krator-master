@@ -59,6 +59,20 @@ static func fauna(spawner: Object, key: String, p_ground: Callable = Callable())
 	return c
 
 
+## a stationary predatory carnivorous plant (`KCombatBestiary.flora`): rooted in place (`slaved = true`) while executing strikes
+static func flora(key: String, rig_node: Node3D, p_ground: Callable = Callable()) -> KCombatCreature:
+	var spec := KCombatBestiary.flora(key)
+	if spec.is_empty() or rig_node == null:
+		return null
+	if rig_node.get_parent() != null:
+		rig_node.get_parent().remove_child(rig_node)
+	var c := KCombatCreature.new()
+	c._take(spec, rig_node, null, "idle", "walk", p_ground)
+	c.slaved = true
+	c.stride = 0.0
+	return c
+
+
 ## a walker of the Mechs kit: its prototype's meshes, feet at the origin
 static func mech(loader: KratorVehiclesLoader, key: String, variant: int = 0, p_ground: Callable = Callable()) -> KCombatCreature:
 	var P := loader.get_proto("mechs", key, variant)

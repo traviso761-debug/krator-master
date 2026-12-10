@@ -1,0 +1,60 @@
+{
+  "biome": "korona",
+  "station": "gorge",
+  "source": "biomes/korona/PLAN.md (Godot-native tepui, microclimate & carnivore-spectrum station)",
+  "synthetic": "korona_gorge",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Dry Lee Gorge Dragon-Trees Converging on Carnivore Oasis Spring",
+    "pos": [
+      -48.0,
+      -373.2,
+      32.0
+    ],
+    "target": [
+      10.0,
+      -378.2,
+      -12.0
+    ],
+    "agl": 5.8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Dry Lee Gorge Dragon-Trees Converging on Carnivore Oasis Spring",
+      "pos": [
+        -48.0,
+        -373.2,
+        32.0
+      ],
+      "target": [
+        10.0,
+        -378.2,
+        -12.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    },
+    {
+      "name": "Oasis Spring Ambush Ring \u2014 Numbthorns, Bear-Traps & Bone Stakes",
+      "pos": [
+        -18.0,
+        -373.7,
+        -42.0
+      ],
+      "target": [
+        8.0,
+        -378.2,
+        -14.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

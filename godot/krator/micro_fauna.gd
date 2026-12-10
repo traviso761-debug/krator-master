@@ -143,11 +143,11 @@ func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 	var stand: String = str(sampler.get("stand_mode")) if sampler != null else "open"
 	var is_dense_ringsea := bid in [
 		"savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles", "hyperjungle"
-	] or (bid == "throne" and sid not in ["caldera-rim", "ash-plume"]) or (bid == "geyser" and sid in ["steampits", "cove", "stills", "corona"])
+	] or (bid == "throne" and sid not in ["caldera-rim", "ash-plume"]) or (bid == "geyser" and sid in ["steampits", "cove", "stills", "corona"]) or (bid == "korona" and sid in ["planthell", "hollow", "sima"])
 	var is_lush := is_dense_ringsea or bid in [
 		"eastabyss", "batteredisle", "catch", "oidong", "ehighlands", "xanadu", "rift", "bowl-sedesert"
-	] or (bid == "opalvalley" and sid != "glacier") or (bid == "highrift" and sid in ["valley", "mirror"]) or (bid == "geyser" and sid == "basin")
-	if not is_lush or stand == "treeless" or sid == "caldera-rim":
+	] or (bid == "opalvalley" and sid != "glacier") or (bid == "highrift" and sid in ["valley", "mirror"]) or (bid == "geyser" and sid == "basin") or (bid == "korona" and sid in ["basin", "summit", "silkhead"])
+	if not is_lush or (stand == "treeless" and bid != "korona") or sid == "caldera-rim":
 		_populate_mmi(butterfly_mmi, [], [], [])
 		_populate_mmi(dragonfly_mmi, [], [], [])
 		_populate_mmi(firefly_mmi, [], [], [])
@@ -201,6 +201,14 @@ func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 			Color(0.56, 0.88, 0.78),
 			Color(0.84, 0.76, 0.94),
 			Color(0.96, 0.86, 0.62),
+		]
+	elif bid == "korona":
+		bf_pal = [
+			Color(0.18, 0.94, 0.86),
+			Color(0.96, 0.24, 0.30),
+			Color(0.98, 0.76, 0.16),
+			Color(0.24, 0.88, 0.44),
+			Color(0.82, 0.36, 0.94),
 		]
 	for i: int in range(n_bf):
 		var wx: float = rng.randf_range(cx0, cx1)

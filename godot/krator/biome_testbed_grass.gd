@@ -355,6 +355,10 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		if sid in ["puna", "basin"]:
 			return 3.0 # altiplano ichu & Yellowstone hydrothermal turf
 		return 1.0 if moist > 0.25 else 0.0
+	if bid == "korona":
+		if sid in ["silkhead", "summit", "hoar"]:
+			return 3.0 # high tepui lip turf & bog fellfield
+		return 1.0 if moist > 0.20 else 0.0 # acid black-peat moor & abyssal rainforest sedge
 	if moist > 0.35:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong"]:
@@ -422,6 +426,13 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	if OS.get_environment("KRATOR_RS_PASS") != "0":
 		if (bid0 == "throne" and sid0 in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid0 == "geyser" and sid0 == "ice"):
 			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0":
+		if sid0 in ["hoar", "summit"]:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # bare frost-shattered hoar table & black orthoquartzite rock pavement
+		if sid0 == "gorge" and Vector2(wx - 10.0, wz - (-12.0)).length() > 44.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # dry rain-shadow red arkose sand outside the single oasis collar
+		if sid0 == "trench" and wx > -32.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # dry east desert scree & white halite flats
 	var sl: float = float(smp.call("slope", wx, wz))
 	# the steepest ground the sward takes: a sampler may say (the Eastern Highlands' open world: the ichu climbs the blocks'
 	# talus); 0.27 otherwise, as every station had it

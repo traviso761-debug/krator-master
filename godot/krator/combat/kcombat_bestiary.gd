@@ -55,6 +55,13 @@ const FAMILIES := {
 	"mech_large": {"skills": {"melee_atk": 58, "melee_def": 30, "dodge": 2, "toughness": 92, "strength": 100, "dexterity": 25, "perception": 50},
 		"armour": [0.72, 0.62, 0.42],
 		"moves": ["crush_stomp", "arm_slam"]},
+	# stationary predatory carnivorous flora (Korona / Throne / NE Canyons: dodge = 0, rooted in place)
+	"ambush_flora": {"skills": {"melee_atk": 54, "melee_def": 18, "dodge": 0, "toughness": 62, "strength": 76, "dexterity": 48, "perception": 68},
+		"armour": [0.22, 0.14, 0.26],
+		"moves": ["vine_lash", "jaw_snap", "thorn_sting"]},
+	"pitfall_flora": {"skills": {"melee_atk": 62, "melee_def": 24, "dodge": 0, "toughness": 84, "strength": 92, "dexterity": 32, "perception": 64},
+		"armour": [0.36, 0.28, 0.34],
+		"moves": ["jaw_snap", "acid_engulf"]},
 }
 
 ## the fauna rigs (krator/caravan_spawner.gd FAUNA_SPECS) by family; their box (w, h, l: metres, from the rigs)
@@ -86,6 +93,21 @@ const FAUNA := {
 	"slot_glider": ["small", [2.60, 0.38, 1.23]],
 }
 
+## stationary predatory carnivorous flora (kept separate from FAUNA so GLB fauna-pack probes stay untouched)
+const FLORA := {
+	"greatsundew": ["ambush_flora", [3.60, 1.65, 3.60]],
+	"snareflower": ["ambush_flora", [1.55, 1.45, 1.55]],
+	"trappad": ["pitfall_flora", [4.20, 1.20, 4.20]],
+	"groundstar": ["ambush_flora", [2.20, 0.55, 2.20]],
+	"sporecannon": ["ambush_flora", [1.35, 1.15, 1.35]],
+	"numbthorn": ["ambush_flora", [2.40, 2.25, 2.40]],
+	"gallows_vine": ["ambush_flora", [1.80, 3.80, 1.80]],
+	"beartrap": ["pitfall_flora", [2.10, 0.85, 2.10]],
+	"coiltendril": ["ambush_flora", [4.80, 2.40, 4.80]],
+	"punjipit": ["pitfall_flora", [2.00, 1.50, 2.00]],
+	"maneater": ["pitfall_flora", [2.15, 2.85, 2.15]],
+}
+
 ## each strike: damage and kind, poise, its line (zone; "legs" is the legs of one standing), how its body throws it
 ## (`motion`: the clip KCombatCreature makes, see there), when it lands (hit_t, s) and the clip's length (len, s)
 const MOVES := {
@@ -107,6 +129,10 @@ const MOVES := {
 	"arm_strike": {"label": "Arm Strike", "base_dmg": 22.0, "poise_dmg": 20.0, "dmg_type": "blunt", "zone": "chest", "motion": "swipe", "hit_t": 0.32, "len": 0.7},
 	"arm_slam": {"label": "Arm Slam", "base_dmg": 38.0, "poise_dmg": 52.0, "dmg_type": "blunt", "zone": "head", "motion": "sweep", "hit_t": 0.55, "len": 1.15, "heavy": true},
 	"crush_stomp": {"label": "Crushing Stomp", "base_dmg": 60.0, "poise_dmg": 85.0, "dmg_type": "blunt", "zone": "chest", "motion": "rear_slam", "hit_t": 0.80, "len": 1.6, "heavy": true},
+	"vine_lash": {"label": "Vine Lash", "base_dmg": 24.0, "poise_dmg": 38.0, "dmg_type": "blunt", "zone": "legs", "motion": "sweep", "hit_t": 0.34, "len": 0.85},
+	"jaw_snap": {"label": "Jaw Snap", "base_dmg": 34.0, "poise_dmg": 46.0, "dmg_type": "pierce", "zone": "legs", "motion": "snap", "hit_t": 0.24, "len": 0.70, "heavy": true},
+	"thorn_sting": {"label": "Venom Lash", "base_dmg": 28.0, "poise_dmg": 26.0, "dmg_type": "pierce", "zone": "chest", "motion": "swipe", "hit_t": 0.28, "len": 0.68},
+	"acid_engulf": {"label": "Digestive Engulf", "base_dmg": 44.0, "poise_dmg": 65.0, "dmg_type": "cut", "zone": "stomach", "motion": "rear_slam", "hit_t": 0.52, "len": 1.15, "heavy": true},
 }
 
 const ZONE_Y := {"head": 1.55, "chest": 1.30, "stomach": 1.05, "arm": 1.18, "legs": 0.50}
@@ -138,6 +164,16 @@ static func fauna(key: String) -> Dictionary:
 	return _spec(key, "fauna", String(e[0]), e[1])
 
 
+## a stationary predatory carnivorous plant's fighting record ({} if unknown)
+static func flora(key: String) -> Dictionary:
+	if not FLORA.has(key):
+		return {}
+	var e: Array = FLORA[key]
+	var sp := _spec(key, "flora", String(e[0]), e[1])
+	sp["stationary"] = true
+	return sp
+
+
 ## a walker of the Mechs kit (mechs.glb; its prototype's meta: w, d, h): small under 2.2 m, large over 5
 static func mech(key: String, meta: Dictionary) -> Dictionary:
 	var w := maxf(0.4, float(meta.get("w", 1.5)))
@@ -165,7 +201,7 @@ static func stats_for(spec: Dictionary) -> KCombatStats:
 		st.limbs[l]["armor_pierce"] = float(a[1])
 		st.limbs[l]["armor_blunt"] = float(a[2])
 	# a beast's limbs are not cut off as a man's are; a machine's are plate
-	st.sever_mode = "never" if String(spec.get("kind")) == "fauna" else "rare"
+	st.sever_mode = "never" if String(spec.get("kind")) in ["fauna", "flora"] else "rare"
 	st.armor_weight_kg = 0.0
 	st.recalculate_derived(true)
 	st.status.is_machine = String(spec.get("kind")) == "mech"

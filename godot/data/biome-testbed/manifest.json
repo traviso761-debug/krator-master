@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T03:27:48",
-  "biome_count": 42,
-  "station_count": 235,
+  "generated": "2026-12-10T14:58:06",
+  "biome_count": 43,
+  "station_count": 244,
   "biomes": [
     {
       "id": "batteredisle",
@@ -7827,6 +7827,662 @@
             "records": 700,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "korona",
+      "name": "Korona",
+      "source": "biomes/korona",
+      "default_station": "summit",
+      "region_note": "Active Venusian-type mantle-plume corona (-2,526 to +8,182 m, 0.58-2.21 atm): three concentric Precambrian-analog black orthoquartzite tepui rings, 4.8 km vertical walls, collapse sinkholes (simas), 5 deep-trench viscous obsidian pancake domes, extreme 40 km windward/leeward rain shadows, 6-tone Ham rock-cut pitch-contour script, Golden-Cable spider-silk spans, and a 4-tier carnivorous flora spectrum culminating in abyssal sub-canopy Plant Hell.",
+      "sky_preset": {
+        "turbidity": 3.15,
+        "mie": 0.0115,
+        "hour": 15.3,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.24,
+          0.38,
+          0.2
+        ]
+      },
+      "stations": [
+        {
+          "id": "basin",
+          "name": "Fertile Tiers' Lake \u2014 Rainbow-Fan Meadows & Toad-Men Reed Stage",
+          "summary": "Fertile alluvial lake bench (+379 m, 1.52 atm, Af): vibrant multi-hue rainbow-fan reagent meadows on rich silt, Toad-Men stilt hall & reed landing stage with amphibious riding toads, glow-willow shore, and one leached SW sphagnum bog corner holding mid-tier pitcher & snap traps.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/basin/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/basin/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Fertile Tiers' Lake, Toad-Men Reed Stage & Rainbow-Fan Shore",
+            "pos": [
+              -64.0,
+              386.5,
+              12.0
+            ],
+            "target": [
+              -18.0,
+              382.3,
+              -24.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Fertile Tiers' Lake, Toad-Men Reed Stage & Rainbow-Fan Shore",
+              "pos": [
+                -64.0,
+                386.5,
+                12.0
+              ],
+              "target": [
+                -18.0,
+                382.3,
+                -24.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Leached SW Sphagnum Bog Corner & Mid-Tier Traps",
+              "pos": [
+                -118.0,
+                384.8,
+                96.0
+              ],
+              "target": [
+                -94.0,
+                381.2,
+                76.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.58,
+          "understory_density": 0.22,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "hoar",
+          "name": "Hoar Table \u2014 Frozen Seep Icefalls & Cryo-Carnivore Melt Tarns",
+          "summary": "High outer cold tepui plateau (+3,760 m, 0.80 atm, ET, +2/-24 degC): frost-shattered quartzite pavement under giantshine, frozen blue seep-line icefalls, lee snowdrifts, poured alpine velvet cushions, hoar-clan peat smokehouse, and summer meltwater tarns ringed by ankle-freezing frost-tank cryo-urns and glistening butterwort rosettes.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/hoar/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/hoar/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Hoar-Table Frozen Tarn, Frost-Tank Cryo-Urns & Velvet Cushions",
+            "pos": [
+              -36.0,
+              3765.3,
+              32.0
+            ],
+            "target": [
+              22.0,
+              3761.1,
+              -16.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Hoar-Table Frozen Tarn, Frost-Tank Cryo-Urns & Velvet Cushions",
+              "pos": [
+                -36.0,
+                3765.3,
+                32.0
+              ],
+              "target": [
+                22.0,
+                3761.1,
+                -16.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Hoar-Table Cliff Lip & Frozen Blue Seep-Line Icefalls",
+              "pos": [
+                -28.0,
+                3765.3,
+                152.0
+              ],
+              "target": [
+                18.0,
+                3760.9,
+                182.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.08,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.24
+        },
+        {
+          "id": "gorge",
+          "name": "Lee Gorge \u2014 Socotran Dragon-Tree Scree & Lethal Oasis Spring",
+          "summary": "Rain-shadow ring-trough corridor (-380 m, 1.68 atm, BWh/BSh, 240 mm) between 420 m orthoquartzite cliffs: bone-dry red arkose wadi with dragon-blood & bottle trees converging on a single 24 m spring oasis whose nutrient-leached wet rim concentrates numbthorns, bear-traps, ground-stars, coil-tendrils, and man-eaters around the only water.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/gorge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/gorge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Dry Lee Gorge Dragon-Trees Converging on Carnivore Oasis Spring",
+            "pos": [
+              -48.0,
+              -373.2,
+              32.0
+            ],
+            "target": [
+              10.0,
+              -378.2,
+              -12.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Dry Lee Gorge Dragon-Trees Converging on Carnivore Oasis Spring",
+              "pos": [
+                -48.0,
+                -373.2,
+                32.0
+              ],
+              "target": [
+                10.0,
+                -378.2,
+                -12.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Oasis Spring Ambush Ring \u2014 Numbthorns, Bear-Traps & Bone Stakes",
+              "pos": [
+                -18.0,
+                -373.7,
+                -42.0
+              ],
+              "target": [
+                8.0,
+                -378.2,
+                -14.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.1,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.28
+        },
+        {
+          "id": "hollow",
+          "name": "Pitcher Hollow \u2014 Acid Black-Peat Moor, Sucking Bladder-Pools & Safe-Cairn Causeway",
+          "summary": "Closed acid black-peat depression (-668 m, 1.74 atm, Af, 3,100 mm): seep-fed cobra-lily ring, sticky blood-bulb styptic moor, 7 tannin-black bladderwort sucking pools covered by giant folding Victoria trap-pads, bear-traps, and camouflaged punji-pit false floors threaded by a Toad-Men Ham-cairn safe path.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/hollow/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/hollow/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Ham-Cairn Safe Causeway Through Sucking Bladder-Pools & Trap-Pads",
+            "pos": [
+              -54.0,
+              -662.3,
+              44.0
+            ],
+            "target": [
+              -18.0,
+              -665.6,
+              -12.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ham-Cairn Safe Causeway Through Sucking Bladder-Pools & Trap-Pads",
+              "pos": [
+                -54.0,
+                -662.3,
+                44.0
+              ],
+              "target": [
+                -18.0,
+                -665.6,
+                -12.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Victoria Trap-Pad Jaws & Camouflaged Punji-Pit Moor",
+              "pos": [
+                18.0,
+                -662.1,
+                22.0
+              ],
+              "target": [
+                44.0,
+                -665.9,
+                28.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.34,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.12
+        },
+        {
+          "id": "planthell",
+          "name": "Plant Hell \u2014 Abyssal Obsidian-Dome Apron & Sub-Canopy Carnivore Death-Garden",
+          "summary": "Maximum Tier-4 carnivorous danger (-1,490 m, 1.93 atm, XA, 38 degC) at the foot of NW Trench Obsidian Pancake Dome #1: dim 35 m plank-buttressed rainforest & dusk-glowing lacefan canopy, canopy gallows-vines, steaming tannin sloughs, razor volcanic-glass talus, overlapping man-eater mega-pitchers, punji-pit minefields, lashing coil-tendrils, venomous numbthorns, ground-stars, spore-cannons, and a staked KT7 carnivore-milking compound.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/planthell/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/planthell/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Sub-Canopy Plant Hell \u2014 Man-Eaters, Coil-Tendrils & Obsidian Dome",
+            "pos": [
+              -24.0,
+              -1484.1,
+              26.0
+            ],
+            "target": [
+              -68.0,
+              -1487.8,
+              -34.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Sub-Canopy Plant Hell \u2014 Man-Eaters, Coil-Tendrils & Obsidian Dome",
+              "pos": [
+                -24.0,
+                -1484.1,
+                26.0
+              ],
+              "target": [
+                -68.0,
+                -1487.8,
+                -34.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Staked KT7 Carnivore-Milking Compound & Reagent Dryers",
+              "pos": [
+                -86.0,
+                -1484.3,
+                82.0
+              ],
+              "target": [
+                -56.0,
+                -1485.2,
+                62.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.28,
+          "understory_density": 0.2,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "silkhead",
+          "name": "Silkhead Gorge \u2014 +3,620 m Rim, Golden-Cable Spider-Silk Spans & Ham Alcove",
+          "summary": "Carved +3,620 m orthoquartzite lip (0.99 atm) cloven by the 180 m-wide Silkhead cleft plunging toward cloud-veiled trench depths: rock-cut 6-tone Ham contour-script alcove, twin Golden-Cable wild-silk suspension bridges & gorge winch hoist, Silkhead smudge arbors with live colonial silk-spiders, and hawser/reagent cargo.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/silkhead/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/silkhead/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Silkhead +3,620 m Rim, Golden-Cable Spider-Silk Spans & Gorge Winch",
+            "pos": [
+              -104.0,
+              3625.0,
+              44.0
+            ],
+            "target": [
+              62.0,
+              3105.7,
+              -8.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Silkhead +3,620 m Rim, Golden-Cable Spider-Silk Spans & Gorge Winch",
+              "pos": [
+                -104.0,
+                3625.0,
+                44.0
+              ],
+              "target": [
+                62.0,
+                3105.7,
+                -8.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Ham Pitch-Contour Rock-Cut Alcove & Colonial Silk-Spider Arbor",
+              "pos": [
+                -112.0,
+                3624.9,
+                -24.0
+              ],
+              "target": [
+                -86.0,
+                3325.2,
+                -8.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.12,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.26
+        },
+        {
+          "id": "sima",
+          "name": "Sima Sinkhole \u2014 Collapse Shaft, Hanging Dew-Curtains & Lost Refugium Bog",
+          "summary": "Sarisarinama-style circular collapse shaft (+1,860 m black summit table plunging 145 m into a sheltered +1,715 m vertical refugium, 1.31 atm): twin blackwater tannin rim waterfalls, weeping walls hung with sticky dew-curtains, staghorn wall-ferns & blue-rimmed monkey-cups, and an isolated shaft-floor bog of tree-fern great sundews, cobra-lilies, snare-flowers, and mycotoxin spore-cannons.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/sima/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/sima/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Sima Collapse Rim & Plunging Tannin Waterfalls",
+            "pos": [
+              -18.0,
+              1859.9,
+              -108.0
+            ],
+            "target": [
+              8.0,
+              1733.6,
+              -12.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Sima Collapse Rim & Plunging Tannin Waterfalls",
+              "pos": [
+                -18.0,
+                1859.9,
+                -108.0
+              ],
+              "target": [
+                8.0,
+                1733.6,
+                -12.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Inside the Sima Refugium Bog \u2014 Great Sundews & Dew-Curtains",
+              "pos": [
+                -26.0,
+                1735.2,
+                14.0
+              ],
+              "target": [
+                6.0,
+                1733.6,
+                -8.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "summit",
+          "name": "Tepui Summit \u2014 Black-Quartzite Labyrinth, Crystal Rock-Pools & Tannin Cataract Lip",
+          "summary": "Roraima-scale cloud-swept orthoquartzite table (+1,960 m, 1.25 atm, Cwa, 3,800 mm): dark cyanobacteria-crusted sandstone pavement, joint slot crevasses, pedestal rock mushrooms, quartz-crystal pockets, tea-dark tannin pools spilling off a 1,400 m cliff lip into cloud sea, 5-stage gnarled coin-trees, tepui bonnets, storm-pods, crimson rainbow-fan silt pockets, and Tier-1 small-prey bog pitchers & sundews.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/summit/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/summit/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Black-Quartzite Summit Labyrinth & Tannin Cataract Lip",
+            "pos": [
+              -52.0,
+              1964.4,
+              82.0
+            ],
+            "target": [
+              14.0,
+              1872.6,
+              142.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Black-Quartzite Summit Labyrinth & Tannin Cataract Lip",
+              "pos": [
+                -52.0,
+                1964.4,
+                82.0
+              ],
+              "target": [
+                14.0,
+                1872.6,
+                142.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Crimson Rainbow-Fan Silt Pocket & Gnarled Coin-Trees",
+              "pos": [
+                -86.0,
+                1964.4,
+                -4.0
+              ],
+              "target": [
+                -64.0,
+                1961.8,
+                -16.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Tier-1 Summit Bog Lace-Pitchers & Sun-Pitchers",
+              "pos": [
+                -36.0,
+                1965.5,
+                38.0
+              ],
+              "target": [
+                -18.0,
+                1961.0,
+                54.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.14,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.3
+        },
+        {
+          "id": "trench",
+          "name": "The Trenches \u2014 Orographic Ring-Ridge Knife-Crest & -2,100 m Salt-Lake Overlook",
+          "summary": "Razor-sharp rain-shadow divide along an inner ring-fault spine (+1,620 m crest plunging toward below-datum trenches, 1.30-2.05 atm): lush windward west gullies of great sundews, blood-bulbs, and glowing lacefans separated by 30 m of quartzite prow crest from dry leeward dragon-tree scree and white evaporite salt-crust flats below.",
+          "source_page": "biomes/korona",
+          "world_path": "res://data/biome-testbed/korona/trench/world.json",
+          "far_terrain_path": "res://data/biome-testbed/korona/trench/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Orographic Knife-Crest \u2014 Wet Windward Cloud Gullies vs Dry Salt Lee",
+            "pos": [
+              -24.0,
+              1618.6,
+              28.0
+            ],
+            "target": [
+              2.0,
+              1645.3,
+              -64.0
+            ],
+            "agl": 5.8,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Orographic Knife-Crest \u2014 Wet Windward Cloud Gullies vs Dry Salt Lee",
+              "pos": [
+                -24.0,
+                1618.6,
+                28.0
+              ],
+              "target": [
+                2.0,
+                1645.3,
+                -64.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            },
+            {
+              "name": "Windward Cloud-Seep Bench \u2014 Great Sundews & Glowing Lacefans",
+              "pos": [
+                -132.0,
+                1467.0,
+                36.0
+              ],
+              "target": [
+                -106.0,
+                1550.2,
+                16.0
+              ],
+              "agl": 5.8,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.14,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.26
         }
       ]
     },
