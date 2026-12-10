@@ -225,9 +225,16 @@ is called done.
 
 ## 9. Steps
 
+**As built in VC0.** 72 parts (the plan's 62 plus a plain tile saddle, a fallen roof for abandoned houses, an empty doorway,
+two ground-storey windows, the four access parts and ship salvage split from patching). Slots add `<cell>.lower` or
+`<cell>.posts`, `<cell>.upper`, ground-storey openings `<cell>.<edge>.g<n>` and `access.0`; each cell carries its roof pitch.
+A house that is not a plantation is `working` or `abandoned`; the other states belong to plantations. Lots: poor 24 x 18
+(lines widen to fit), middle 30 x 26, rich 46 x 38 m. Measured over 10,000 seeds a wealth: guarded plantations wet 0.31,
+isle 0.25, savanna 0.49, cloud 0.51; record triangles at most 3,780 / 5,320 / 11,450 (lines 5,500).
+
 | Step | What | Done when |
 |---|---|---|
-| VC0 | `mod/voth-colony-mod-record.js`; `tests/test-voth-colony.js` (`T.neg`: a 5 m span, a flat roof on a bahay, a horned roof on a poor house, slave lines with no stockade, a guard rate off its band) | every rule holds over 10,000 seeds a wealth and zone |
+| VC0 (done 2026-12-10) | `mod/voth-colony-mod-record.js`; `tests/test-voth-colony.js` (`T.neg`: a 5 m span, a flat roof on a bahay, a horned roof on a poor house, slave lines with no stockade, a guard rate off its band) | every rule holds over 10,000 seeds a wealth and zone |
 | VC1 | the new `materials.json` families packed; `mod/voth-colony-roof.js`; the drawer for `clearing`, `stilt`, `bahay`; a `voth-colony-modular` row on the catalog page; a headless draw test | 24 seeds a wealth draw under the caps; one shot a frame for the owner |
 | VC2 | the interior item, the two-floor shell, `tests/test-voth-colony-interiors.js`, the as-built pass | every door leads into a room, every room is reached |
 | VC3 | `planter`, `lines`, `blockhouse`, the crop works, the `state` dress (with `core/ruins`), the four civic records; `verify.py --assert` on a GPU lane | rows verify; the owner looks at one shot a row |
