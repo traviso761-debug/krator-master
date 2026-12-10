@@ -4,14 +4,14 @@
 "index": {
 "meshes": 170,
 "leaves": 1,
-"tris": 1077696,
+"tris": 1096248,
 "cap": 2097152,
-"arch": 1077696,
+"arch": 1096248,
 "shell": 0,
 "ground": 0,
 "cells": 439798,
-"items": 2582647,
-"ms": 244
+"items": 2635495,
+"ms": 196
 },
 "findings": [
 {
@@ -1451,6 +1451,30 @@
 "plane": 0,
 "code": "H2",
 "sheet": "dalab_dyer/00-y0.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 38.47,
+"y": 0.9,
+"z": 273.67,
+"unit": "dalab_windmill",
+"plane": 0.9,
+"text": "about 5 m² enclosed and claimed by no room (x 36.4..40.4, z 272.4..274.4); under mesh #40240e 14.4x14.4x0.2 under ? in ? 7.9 m over the probe, over nothing 99.0 m under it; beside dalab_windmill:dalab_windmill.mill_base",
+"code": "U1",
+"sheet": "dalab_windmill/00-y0_9.svg",
+"area": 5,
+"bbox": [
+36.37,
+40.37,
+272.37,
+274.37
+],
+"beside": [
+"dalab_windmill:dalab_windmill.mill_base"
+],
+"up": 7.88,
+"down": 99
 },
 {
 "kind": "height",
@@ -6280,18 +6304,18 @@
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": -15,
+"x": -15.5,
 "y": 4.59,
 "z": 1460.82,
 "unit": "dalab_palace_mound",
 "plane": 4.59,
-"text": "about 15 m² enclosed and claimed by no room (x -17.5..-12.5, z 1459.3..1462.3); under kit dChecker in ? 3.4 m over the probe, over mounds in ? 1.9 m under it; beside dalab_palace_mound:lower_terrace.antechamber",
+"text": "about 12 m² enclosed and claimed by no room (x -17.5..-13.5, z 1459.3..1462.3); under kit dChecker in ? 3.4 m over the probe, over mounds in ? 2.2 m under it; beside dalab_palace_mound:lower_terrace.antechamber",
 "code": "U1",
 "sheet": "dalab_palace_mound/00-y4_59.svg",
-"area": 15,
+"area": 12,
 "bbox": [
 -17.5,
--12.5,
+-13.5,
 1459.32,
 1462.32
 ],
@@ -6299,20 +6323,20 @@
 "dalab_palace_mound:lower_terrace.antechamber"
 ],
 "up": 3.43,
-"down": 1.87
+"down": 2.25
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
 "x": 0,
 "y": 4.59,
-"z": 1435.95,
+"z": 1436.01,
 "unit": "dalab_palace_mound",
 "plane": 4.59,
-"text": "about 1609 m² enclosed and claimed by no room (x -19.5..19.5, z 1415.3..1458.3); under mounds in ? 10.9 m over the probe, over nothing 99.0 m under it; beside dalab_palace_mound:lower_terrace.audience, dalab_palace_mound:lower_terrace.guard, dalab_palace_mound:lower_terrace.antechamber",
+"text": "about 1613 m² enclosed and claimed by no room (x -19.5..19.5, z 1415.3..1458.3); under mounds in ? 10.9 m over the probe, over nothing 99.0 m under it; beside dalab_palace_mound:lower_terrace.audience, dalab_palace_mound:lower_terrace.guard, dalab_palace_mound:lower_terrace.antechamber",
 "code": "U2",
 "sheet": "dalab_palace_mound/00-y4_59.svg",
-"area": 1609,
+"area": 1613,
 "bbox": [
 -19.5,
 19.5,
@@ -6330,17 +6354,17 @@
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 15,
+"x": 15.5,
 "y": 4.59,
 "z": 1460.82,
 "unit": "dalab_palace_mound",
 "plane": 4.59,
-"text": "about 15 m² enclosed and claimed by no room (x 12.5..17.5, z 1459.3..1462.3); under kit dChecker in ? 3.4 m over the probe, over mounds in ? 1.9 m under it; beside dalab_palace_mound:lower_terrace.audience",
+"text": "about 12 m² enclosed and claimed by no room (x 13.5..17.5, z 1459.3..1462.3); under kit dChecker in ? 3.4 m over the probe, over mounds in ? 2.2 m under it; beside dalab_palace_mound:lower_terrace.audience",
 "code": "U3",
 "sheet": "dalab_palace_mound/00-y4_59.svg",
-"area": 15,
+"area": 12,
 "bbox": [
-12.5,
+13.5,
 17.5,
 1459.32,
 1462.32
@@ -6349,15 +6373,15 @@
 "dalab_palace_mound:lower_terrace.audience"
 ],
 "up": 3.43,
-"down": 1.87
+"down": 2.25
 },
 {
 "kind": "height",
 "sub": "shell inside",
-"x": -10.42,
-"y": 7.23,
-"z": 1459.61,
-"text": "the outer architecture stands inside the room: 26.23 m² of faces at about y 7.23 (mounds in ? 21.61 m², kit vStone in ? 4.62 m²)",
+"x": -11.9,
+"y": 8.36,
+"z": 1459.33,
+"text": "the outer architecture stands inside the room: 4.62 m² of faces at about y 8.36 (kit vStone in ? 4.62 m²)",
 "room": "dalab_palace_mound:lower_terrace.antechamber",
 "unit": "dalab_palace_mound",
 "plane": 4.59,
@@ -6366,135 +6390,53 @@
 },
 {
 "kind": "height",
-"sub": "shorter",
-"x": -10.18,
-"y": 9.09,
-"z": 1460.25,
-"text": "drawn ceiling at 7.97 (mounds in ?), the record's top at 9.09 (-1.12 m)",
-"room": "dalab_palace_mound:lower_terrace.antechamber",
+"sub": "shell inside",
+"x": 11.9,
+"y": 8.36,
+"z": 1460.07,
+"text": "the outer architecture stands inside the room: 4.62 m² of faces at about y 8.36 (kit vStone in ? 4.62 m²)",
+"room": "dalab_palace_mound:lower_terrace.audience",
 "unit": "dalab_palace_mound",
 "plane": 4.59,
 "code": "H2",
 "sheet": "dalab_palace_mound/00-y4_59.svg"
 },
 {
-"kind": "height",
-"sub": "shorter",
-"x": 5.9,
-"y": 9.09,
-"z": 1460.25,
-"text": "drawn ceiling at 8.06 (mounds in ?), the record's top at 9.09 (-1.03 m)",
-"room": "dalab_palace_mound:lower_terrace.audience",
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -12.64,
+"y": 9.26,
+"z": 1456.91,
 "unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "H3",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": 6.03,
-"y": 7.28,
-"z": 1459.55,
-"text": "the outer architecture stands inside the room: 183.5 m² of faces at about y 7.28 (kit vStone in ? 120.7 m², mounds in ? 62.8 m²)",
-"room": "dalab_palace_mound:lower_terrace.audience",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "H4",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": -5.59,
-"y": 5.62,
-"z": 1459.43,
-"text": "the outer architecture stands inside the room: 152.89 m² of faces at about y 5.62 (kit vStone in ? 116.08 m², mounds in ? 36.81 m²)",
-"room": "dalab_palace_mound:lower_terrace.guard",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "H5",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "height",
-"sub": "shorter",
-"x": -4.27,
-"y": 9.09,
-"z": 1460.25,
-"text": "drawn ceiling at 7.85 (mounds in ?), the record's top at 9.09 (-1.24 m)",
-"room": "dalab_palace_mound:lower_terrace.guard",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "H6",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "door",
-"sub": "not opened",
-"y": 4.59,
-"text": "the doorway dalab_palace_mound:lower_terrace.audience>out#1 is not cut in the drawn wall (mounds in ?, -0.22 m from the record's door line)",
-"x": 0,
-"z": 1462.95,
-"id": "dalab_palace_mound:lower_terrace.audience>out#1",
-"to": "outside",
-"room": "dalab_palace_mound:lower_terrace.audience",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "D1",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:lower_terrace.antechamber",
-"x": -10.18,
-"y": 4.59,
-"z": 1460.25,
-"text": "no way in from any entrance: one of 3 rooms cut off together; 1 door, 0 links",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "R1",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:lower_terrace.audience",
-"x": 5.9,
-"y": 4.59,
-"z": 1460.25,
-"text": "no way in from any entrance: one of 3 rooms cut off together; 2 doors, 0 links; blocked: dalab_palace_mound:lower_terrace.audience>out#1",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "R2",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
-},
-{
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:lower_terrace.guard",
-"x": -4.27,
-"y": 4.59,
-"z": 1460.25,
-"text": "no way in from any entrance: one of 3 rooms cut off together; 2 doors, 0 links",
-"unit": "dalab_palace_mound",
-"plane": 4.59,
-"code": "R3",
-"sheet": "dalab_palace_mound/00-y4_59.svg"
+"plane": 9.26,
+"text": "about 11 m² enclosed and claimed by no room (x -14.5..-10.5, z 1455.3..1458.3); under kit dChecker in ? 2.7 m over the probe, over mounds in ? 1.8 m under it; beside dalab_palace_mound:mid_terrace.study",
+"code": "U1",
+"sheet": "dalab_palace_mound/01-y9_26.svg",
+"area": 11,
+"bbox": [
+-14.5,
+-10.5,
+1455.32,
+1458.32
+],
+"beside": [
+"dalab_palace_mound:mid_terrace.study"
+],
+"up": 2.71,
+"down": 1.79
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
 "x": 0,
 "y": 9.26,
-"z": 1433.75,
+"z": 1433.69,
 "unit": "dalab_palace_mound",
 "plane": 9.26,
-"text": "about 1431 m² enclosed and claimed by no room (x -19.5..19.5, z 1415.3..1454.3); under mounds in ? 6.2 m over the probe, over nothing 99.0 m under it; beside dalab_palace_mound:mid_terrace.hall, dalab_palace_mound:mid_terrace.study",
-"code": "U1",
+"text": "about 1427 m² enclosed and claimed by no room (x -19.5..19.5, z 1415.3..1454.3); under mounds in ? 6.2 m over the probe, over nothing 99.0 m under it; beside dalab_palace_mound:mid_terrace.hall, dalab_palace_mound:mid_terrace.study",
+"code": "U2",
 "sheet": "dalab_palace_mound/01-y9_26.svg",
-"area": 1431,
+"area": 1427,
 "bbox": [
 -19.5,
 19.5,
@@ -6509,62 +6451,34 @@
 "down": 99
 },
 {
-"kind": "height",
-"sub": "shorter",
-"x": 3.41,
-"y": 13.56,
-"z": 1456,
-"text": "drawn ceiling at 12.39 (mounds in ?), the record's top at 13.56 (-1.17 m)",
-"room": "dalab_palace_mound:mid_terrace.hall",
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 12.64,
+"y": 9.26,
+"z": 1456.91,
 "unit": "dalab_palace_mound",
 "plane": 9.26,
-"code": "H1",
-"sheet": "dalab_palace_mound/01-y9_26.svg"
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": 4.37,
-"y": 11.34,
-"z": 1455.74,
-"text": "the outer architecture stands inside the room: 187.47 m² of faces at about y 11.34 (kit vStone in ? 131.31 m², mounds in ? 55.74 m², kit vWood in ? 0.31 m²)",
-"room": "dalab_palace_mound:mid_terrace.hall",
-"unit": "dalab_palace_mound",
-"plane": 9.26,
-"code": "H2",
-"sheet": "dalab_palace_mound/01-y9_26.svg"
-},
-{
-"kind": "height",
-"sub": "shorter",
-"x": -6.03,
-"y": 13.56,
-"z": 1456,
-"text": "drawn ceiling at 11.97 (mounds in ?), the record's top at 13.56 (-1.59 m)",
-"room": "dalab_palace_mound:mid_terrace.study",
-"unit": "dalab_palace_mound",
-"plane": 9.26,
-"code": "H3",
-"sheet": "dalab_palace_mound/01-y9_26.svg"
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": -5.4,
-"y": 11.34,
-"z": 1456.44,
-"text": "the outer architecture stands inside the room: 57.6 m² of faces at about y 11.34 (mounds in ? 35.97 m², kit vStone in ? 21.63 m²)",
-"room": "dalab_palace_mound:mid_terrace.study",
-"unit": "dalab_palace_mound",
-"plane": 9.26,
-"code": "H4",
-"sheet": "dalab_palace_mound/01-y9_26.svg"
+"text": "about 11 m² enclosed and claimed by no room (x 10.5..14.5, z 1455.3..1458.3); under kit dChecker in ? 2.7 m over the probe, over mounds in ? 1.8 m under it; beside dalab_palace_mound:mid_terrace.hall",
+"code": "U3",
+"sheet": "dalab_palace_mound/01-y9_26.svg",
+"area": 11,
+"bbox": [
+10.5,
+14.5,
+1455.32,
+1458.32
+],
+"beside": [
+"dalab_palace_mound:mid_terrace.hall"
+],
+"up": 2.71,
+"down": 1.79
 },
 {
 "kind": "door",
-"sub": "not opened",
+"sub": "onto unclaimed",
 "y": 9.26,
-"text": "the doorway dalab_palace_mound:mid_terrace.hall>out#1 is not cut in the drawn wall (mounds in ?, -0.15 m from the record's door line)",
+"text": "the way out dalab_palace_mound:mid_terrace.hall>out#1 (\"outside\") comes out in enclosed space no room claims (under kit vStone in ?, 1.8 m up)",
 "x": 0,
 "z": 1458.48,
 "id": "dalab_palace_mound:mid_terrace.hall>out#1",
@@ -6576,48 +6490,22 @@
 "sheet": "dalab_palace_mound/01-y9_26.svg"
 },
 {
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:mid_terrace.hall",
-"x": 3.41,
-"y": 9.26,
-"z": 1456,
-"text": "no way in from any entrance: one of 2 rooms cut off together; 2 doors, 0 links; blocked: dalab_palace_mound:mid_terrace.hall>out#1",
-"unit": "dalab_palace_mound",
-"plane": 9.26,
-"code": "R1",
-"sheet": "dalab_palace_mound/01-y9_26.svg"
-},
-{
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:mid_terrace.study",
-"x": -6.03,
-"y": 9.26,
-"z": 1456,
-"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
-"unit": "dalab_palace_mound",
-"plane": 9.26,
-"code": "R2",
-"sheet": "dalab_palace_mound/01-y9_26.svg"
-},
-{
 "kind": "unclaimed",
 "sub": "enclosed",
 "x": 0,
 "y": 13.21,
-"z": 1431.89,
+"z": 1431.79,
 "unit": "dalab_palace_mound",
 "plane": 13.21,
-"text": "about 1204 m² enclosed and claimed by no room (x -19.5..19.5, z 1415.3..1451.3); under mounds in ? 2.2 m over the probe, over nothing 99.0 m under it; beside dalab_palace_mound:upper_terrace.living, dalab_palace_mound:upper_terrace.bedroom",
+"text": "about 1198 m² enclosed and claimed by no room (x -19.5..19.5, z 1415.3..1450.3); under mounds in ? 2.2 m over the probe, over nothing 99.0 m under it; beside dalab_palace_mound:upper_terrace.living, dalab_palace_mound:upper_terrace.bedroom",
 "code": "U1",
 "sheet": "dalab_palace_mound/02-y13_21.svg",
-"area": 1204,
+"area": 1198,
 "bbox": [
 -19.5,
 19.5,
 1415.32,
-1451.32
+1450.32
 ],
 "beside": [
 "dalab_palace_mound:upper_terrace.living",
@@ -6625,147 +6513,6 @@
 ],
 "up": 2.24,
 "down": 99
-},
-{
-"kind": "height",
-"sub": "shorter",
-"x": -4.57,
-"y": 17.31,
-"z": 1452.25,
-"text": "drawn ceiling at 15.28 (mounds in ?), the record's top at 17.31 (-2.03 m)",
-"room": "dalab_palace_mound:upper_terrace.bedroom",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "H1",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": -3.87,
-"y": 14.86,
-"z": 1452.58,
-"text": "the outer architecture stands inside the room: 51.67 m² of faces at about y 14.86 (kit vStone in ? 27.85 m², mounds in ? 23.82 m²)",
-"room": "dalab_palace_mound:upper_terrace.bedroom",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "H2",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "height",
-"sub": "shorter",
-"x": 2.87,
-"y": 17.31,
-"z": 1452.25,
-"text": "drawn ceiling at 15.47 (mounds in ?), the record's top at 17.31 (-1.84 m)",
-"room": "dalab_palace_mound:upper_terrace.living",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "H3",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "height",
-"sub": "shell inside",
-"x": 2.87,
-"y": 15.06,
-"z": 1452.54,
-"text": "the outer architecture stands inside the room: 70.35 m² of faces at about y 15.06 (mounds in ? 42.5 m², kit vStone in ? 27.85 m²)",
-"room": "dalab_palace_mound:upper_terrace.living",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "H4",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "door",
-"sub": "not opened",
-"y": 13.21,
-"text": "the doorway dalab_palace_mound:upper_terrace.living>out#1 is not cut in the drawn wall (mounds in ?, -0.38 m from the record's door line)",
-"x": 0,
-"z": 1454.48,
-"id": "dalab_palace_mound:upper_terrace.living>out#1",
-"to": "outside",
-"room": "dalab_palace_mound:upper_terrace.living",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "D1",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:upper_terrace.bedroom",
-"x": -4.57,
-"y": 13.21,
-"z": 1452.25,
-"text": "no way in from any entrance: one of 2 rooms cut off together; 1 door, 0 links",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "R1",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "reach",
-"sub": "cut off",
-"room": "dalab_palace_mound:upper_terrace.living",
-"x": 2.87,
-"y": 13.21,
-"z": 1452.25,
-"text": "no way in from any entrance: one of 2 rooms cut off together; 2 doors, 0 links; blocked: dalab_palace_mound:upper_terrace.living>out#1",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"code": "R2",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "overlap",
-"a": "dalab_palace_mound:mid_terrace.hall",
-"b": "dalab_palace_mound:upper_terrace.bedroom",
-"area": 0.75,
-"height": 0.35,
-"x": -2.19,
-"z": 1454.02,
-"y": 13.21,
-"text": "dalab_palace_mound:mid_terrace.hall and dalab_palace_mound:upper_terrace.bedroom share 0.75 m² of plan over 0.35 m of height",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"room": "dalab_palace_mound:mid_terrace.hall",
-"code": "O1",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "overlap",
-"a": "dalab_palace_mound:mid_terrace.hall",
-"b": "dalab_palace_mound:upper_terrace.living",
-"area": 9,
-"height": 0.35,
-"x": 2.86,
-"z": 1454.02,
-"y": 13.21,
-"text": "dalab_palace_mound:mid_terrace.hall and dalab_palace_mound:upper_terrace.living share 9 m² of plan over 0.35 m of height",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"room": "dalab_palace_mound:mid_terrace.hall",
-"code": "O2",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
-},
-{
-"kind": "overlap",
-"a": "dalab_palace_mound:mid_terrace.study",
-"b": "dalab_palace_mound:upper_terrace.bedroom",
-"area": 4.75,
-"height": 0.35,
-"x": -5,
-"z": 1454.02,
-"y": 13.21,
-"text": "dalab_palace_mound:mid_terrace.study and dalab_palace_mound:upper_terrace.bedroom share 4.75 m² of plan over 0.35 m of height",
-"unit": "dalab_palace_mound",
-"plane": 13.21,
-"room": "dalab_palace_mound:mid_terrace.study",
-"code": "O3",
-"sheet": "dalab_palace_mound/02-y13_21.svg"
 },
 {
 "kind": "door",
@@ -13305,10 +13052,10 @@
 },
 "dalab_palace_mound:lower_terrace.audience": {
 "floor": 4.59,
-"ceiling": 8.06,
+"ceiling": 9.06,
 "pieces": 14,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -12.66,
 4.59,
@@ -13321,15 +13068,15 @@
 1457.34
 ],
 "ceilTri": [
-10.65,
-7.29,
-1459.27,
-10.25,
-8.45,
-1458.15,
-7.75,
-8.45,
-1458.93
+-13.08,
+9.06,
+1456.92,
+13.08,
+9.06,
+1456.92,
+13.08,
+9.06,
+1463.58
 ],
 "ceilAt": [
 8.87,
@@ -13338,10 +13085,10 @@
 },
 "dalab_palace_mound:lower_terrace.guard": {
 "floor": 4.59,
-"ceiling": 7.85,
+"ceiling": 9.06,
 "pieces": 6,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -12.66,
 4.59,
@@ -13354,27 +13101,27 @@
 1457.34
 ],
 "ceilTri": [
--5.41,
-7.29,
-1460.67,
--2.71,
-7.29,
-1461.03,
--5.2,
-8.45,
-1459.5
+-13.08,
+9.06,
+1456.92,
+13.08,
+9.06,
+1456.92,
+13.08,
+9.06,
+1463.58
 ],
 "ceilAt": [
--4.27,
-1460.25
+-2.61,
+1459.01
 ]
 },
 "dalab_palace_mound:lower_terrace.antechamber": {
 "floor": 4.59,
-"ceiling": 7.97,
+"ceiling": 9.06,
 "pieces": 5,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -12.66,
 4.59,
@@ -13387,15 +13134,15 @@
 1457.34
 ],
 "ceilTri": [
--8.06,
-7.29,
-1460.09,
--7.75,
-8.45,
-1458.93,
--10.25,
-8.45,
-1458.15
+-13.08,
+9.06,
+1463.58,
+-13.08,
+9.06,
+1456.92,
+13.08,
+9.06,
+1463.58
 ],
 "ceilAt": [
 -9.18,
@@ -13404,10 +13151,10 @@
 },
 "dalab_palace_mound:mid_terrace.hall": {
 "floor": 9.26,
-"ceiling": 12.39,
+"ceiling": 13.01,
 "pieces": 13,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -9.66,
 9.26,
@@ -13420,27 +13167,27 @@
 1453.34
 ],
 "ceilTri": [
-4.66,
-11.84,
-1456.45,
-4.46,
-12.88,
-1455.31,
-2.24,
-12.88,
-1455.6
+-10.08,
+13.01,
+1452.92,
+10.08,
+13.01,
+1452.92,
+10.08,
+13.01,
+1459.08
 ],
 "ceilAt": [
-3.41,
-1456
+6.15,
+1454.86
 ]
 },
 "dalab_palace_mound:mid_terrace.study": {
 "floor": 9.26,
-"ceiling": 11.97,
+"ceiling": 13.01,
 "pieces": 7,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -9.66,
 9.26,
@@ -13453,27 +13200,27 @@
 1453.34
 ],
 "ceilTri": [
--6.95,
-11.84,
-1455.94,
--4.66,
-11.84,
-1456.45,
--6.65,
-12.88,
-1454.82
+-10.08,
+13.01,
+1459.08,
+-10.08,
+13.01,
+1452.92,
+10.08,
+13.01,
+1459.08
 ],
 "ceilAt": [
--6.03,
-1456
+-4.49,
+1454.86
 ]
 },
 "dalab_palace_mound:upper_terrace.living": {
 "floor": 13.21,
-"ceiling": 15.47,
+"ceiling": 17.31,
 "pieces": 14,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -7.66,
 13.21,
@@ -13486,27 +13233,27 @@
 1449.84
 ],
 "ceilTri": [
-1.96,
-15.47,
-1452.38,
-3.9,
-15.47,
-1452.12,
-1.86,
-16.09,
-1451.31
+-8.08,
+17.31,
+1449.42,
+8.08,
+17.31,
+1449.42,
+8.08,
+17.31,
+1455.08
 ],
 "ceilAt": [
-2.87,
-1452.25
+4.94,
+1451.22
 ]
 },
 "dalab_palace_mound:upper_terrace.bedroom": {
 "floor": 13.21,
-"ceiling": 15.28,
+"ceiling": 17.31,
 "pieces": 8,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "mounds in ?",
+"ceilWhat": "kit vStone in ?",
 "floorTri": [
 -7.66,
 13.21,
@@ -13519,19 +13266,19 @@
 1449.84
 ],
 "ceilTri": [
--4.09,
-14.71,
-1453.19,
--3.9,
-15.47,
-1452.12,
--5.81,
-15.47,
-1451.7
+-8.08,
+17.31,
+1455.08,
+-8.08,
+17.31,
+1449.42,
+8.08,
+17.31,
+1455.08
 ],
 "ceilAt": [
--4.57,
-1452.25
+-3.28,
+1451.22
 ]
 },
 "dalab_palace_mound:palace_sanctum.dalab_prompt": {

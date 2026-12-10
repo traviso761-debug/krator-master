@@ -3,7 +3,7 @@
 `tools/asbuilt` (adapter `dalab`, the Xanadu base with `classify: 'generic'`) on `settlements/dalab/dist/dalab-set.html`
 (origin/main e28e98461): every building of the set and the rooms core/furnish's `interior()` furnishes (kept through
 `sets.furnish`), the modular houses (`dalab_mod_*@<seed>`) included. `FINDINGS.md` lists every finding; the sheets (133)
-are not committed. Rerun 2026-12-10 (the towns session, after the palace mound's fix): 565 findings (635 before); section 2 says what changed.
+are not committed. Rerun 2026-12-10 (the towns session, after the palace mound's fixes): 544 findings (635 before, 565 after the first fix); section 2 says what changed.
 
 The run (rerun on `claude/asbuilt-checks-2` 80d7744ac's tools/asbuilt, which takes the kit's closed door leaves, `vDoorLeaf`,
 `vDoorGlass`, `vDoorHw`, as leaves by mesh): page ready in 9 s, no page errors (the `dist/dalab-set.tex.*.js` bundles pulled
@@ -34,26 +34,36 @@ The cut-off rooms are the rooms behind these doors: the palace mound (10), the h
 (6), the guildhall (6), the Voth embassy (4), the scribes, the specimen house, the healers. Move the panels and tanks off
 the doorways (or the doors off them) and these open.
 
-## 1. Doors not cut (11 "not opened" on 2026-12-10, 9 before; the first run's 45 were mostly leaves)
+## 1. Doors not cut (8 "not opened" on 2026-12-10, 9 before; the first run's 45 were mostly leaves)
 
 The rowhouse's party walls (`dEarth`: both doors between cottage and cottage 2, and between 2 and 3, 0.04 to 0.42 m off),
 the halls' west third dormitory (`vStone`, on the line) and the great rotunda (`dRelief`), the palace mound's audience hall
 and library, the cryo sanctum's rotunda: the drawn wall has no opening on the record's door line.
-## 2. The palace mound (fixed in part, 2026-12-10)
+## 2. The palace mound (fixed, 2026-12-10)
 
-Fixed: the three terraces' bodies (kits/interiors/sets/dalab.js, dalab_palace_mound) now stand on the drawn floors (lower
-y 4.59, mid 9.26, upper 13.21: they stood 1.0 to 1.46 m under), and a build check keeps them there: 	argets/set/89y hooks
-the Vernacular's nHollowFlush and records every lowest block floored over its plan's storey in KBUILDCHECK['storey-y'].dalab
-(42 checked, none bad). Pieces over a void: 41 to 3; the terraces' three uncut doors are cut (KDOORCUT.vauto 6 uncut to 3).
+The three terraces' bodies (kits/interiors/sets/dalab.js, dalab_palace_mound) stand on the drawn floors (lower y 4.59, mid
+9.26, upper 13.21: they stood 1.0 to 1.46 m under), and a build check keeps them there: `targets/set/89y` hooks the
+Vernacular's `vnHollowFlush` and records every lowest block floored over its plan's storey in `KBUILDCHECK['storey-y'].dalab`
+(42 checked, none bad).
 
-Open: the mound's earth (mounds) comes down through the terrace rooms. Their drawn ceilings are 1.0 to 2.0 m under the
-records' tops (lower 7.85 to 8.06, mid 11.97 to 12.39, upper 15.28 to 15.47), the mid hall's and upper living room's second
-doors and the audience hall's meet the mound 0.15 to 0.38 m out, and the terrace rooms are still cut off (with the east wing's
-library, whose door meets Stone, and the sanctum, whose door meets a relief). The mound needs hollowing round its rooms
-(the builder) or the rooms lower records; a ruling for the owner. The noble house A's upper storey (+1.37 m), the priest
-compound, the chapterhouse, the high mound and the clinic stand as before (18 "floor").
+The owner's ruling (2026-12-10): hollow the mound round the rooms. Done in the builder (kits/dalab):
+- `dnMound` (69e) takes `o.hollow`, boxes in the mound's frame: all the earth over a box's footprint is pressed under its
+  floor, on a finer lathe (`o.seg` 240 round, `o.rad` 44 out) so the cut follows the walls. Only the palace mound asks; every
+  other mound draws as before.
+- The landing in front of each upper range was a solid block from the slope up to its paving, standing through the range
+  below; and each lower range's cornice and roof rose 2.4 m over its top, 2 m above the next floor and across the next door.
+  Now the lower two ranges are roofed by the landing above them (a 0.2 m roof under the next range's body, paved at the next
+  floor; the landing's flanks beyond the range below still stand on the slope), and their bodies are held under it (lower
+  4.47 m, mid 3.74 m, from 4.5 and 4.3). Only the top range keeps its cornice and crest.
+- The front colonnade's beam stood 1.3 m into the rooms; it runs from the face out.
 
-## 3. Ceilings and shells (57 "shorter", 117 "shell inside", 16 "taller" on 2026-12-10; 53, 142, 17 before)
+The rerun: the mound is out of every room's findings, the three terraces' ceilings clear (no "shorter"), their doors open and
+all seven rooms are reached (reach 178 of 227 rooms, 173 before; 49 cut off, 54). Left: 4.6 m2 of stone at about y 8.4
+standing into the lower audience hall and antechamber (not found; a slab or the gate's lintel), and the mid hall's way out
+reads as enclosed under its colonnade's beam (a porch: the sides are open). The east wing's library (its door meets stone)
+and the sanctum (its door meets a relief) stay cut off, as before.
+
+## 3. Ceilings and shells (50 "shorter", 112 "shell inside", 16 "taller" on 2026-12-10; 53, 142, 17 before)
 
 - The huts and the compound's huts read their drawn ceiling 0.55 to 0.62 m under the record's top (1.65 to 2.33 m from
   the floor), and 142 rooms have the outer architecture inside them (122 to 225 m² of faces in a single hut): the thatch
