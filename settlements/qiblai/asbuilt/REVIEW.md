@@ -1,4 +1,4 @@
-# Qiblai (the city), as built: review (2026-12-08)
+# Qiblai (the city), as built: review (2026-12-10)
 
 `tools/asbuilt` (adapter `qiblai-city`, `--index-per-unit`) on `settlements/qiblai/dist/qiblai.html` (origin/main e28e98461):
 every lot building's interior (targets/city/90u-qc-lot-interiors.js `QC_LIX`: each type planned once by the Qiblai kit and
@@ -13,30 +13,20 @@ blocked doors were mostly leaves): the same doors, reach (6,576 of 6,726 from 1,
 and kinds of finding as below, 11,971 in all (106 of them the tool's new "sparse" check). What blocks the doors of section 1 is the kit's cut wall (`kit cut in chunk:*`) and the landmark's cube
 (`qCubeW98`), never a leaf: section 1 is the build's. Section 0 is not settled by the rerun.
 
-## 0. Read first: 196 lots read as unbuilt, by building type (not yet explained)
+## 0. Settled (2026-12-10, the towns session): the 196 "unbuilt" lots were the tool's
 
-196 of the 1,099 lots carry nearly all of the "piece over a void" (7,221), "no ceiling" (1,221), "no floor" (360) and
-"floor" (944) findings: their rooms, at every storey, see the terrain under them (the upper storeys' records 2.8 to 3.1 m
-over it: `lot:1`, `lot:2`, bedrooms at 23.6 to 23.9 over ground at 20.8) and nothing over them within 80 m, the ground
-storey's halls included. So in those lots no floor, partition or roof of the building is read at all.
+The city's chunk groups are hidden away from the camera, as Opal Ford's are, and the probe skipped hidden meshes: in the
+lots far from the load camera no floor, partition or roof was read. The adapter now reads them (indexHidden: true in
+	ools/asbuilt/adapters/qiblai-city.js, passed through xanadu.base.js). The rerun (26 s to ready, 23 min on the arc lane,
+SVG sheets only): 2,020 findings (11,971 before). Gone: every "piece over a void" (7,221), "no ceiling" (1,221) and "no floor"
+(360); "floor" 944 to 231, "enclosed" 894 to 306. Nothing in the build was changed.
 
-It goes with the building type, not with the distance (these lots lie 408 to 812 m from the centre; the good ones 14 to 975
-m): nine of the Qiblai kit's types (ids `3534608103`, `569057476`, `416174551`, `783859898`, `419268289`, `2042590156`,
-`2596848579`, `184702290`, `3717156592`) appear almost only in them (3534608103: 1,008 findings in these lots, 13 in the
-rest).
+With those lots' walls now read, reach is 6,554 of 6,726 rooms from 1,050 entrances (172 cut off in 49 groups, 150 in 44
+before), doors "into a wall" 28 and "not opened" 29 (26 and 26 before), ways out "onto unclaimed" 247 (181): the faults of
+sections 1 and 2 in the lots the first runs could not see. Section 1 and 2 below are the first runs' reading, still true in
+kind; the counts are the rerun's.
 
-Two readings, not settled by this run:
-- **the tool's**: these types' shells are drawn somewhere the Xanadu base does not read as walls. Its classify keeps the
-  `chunk:` and `interior` groups and leaves out anything under a group named `qiblai-interiors` (taken as furniture) and
-  any LOD copy. If `QC_LIX.place` draws these types' shells inside its own group, they were skipped.
-- **the build's**: these types' exteriors are not drawn on their lots (a missing kit piece, a type whose shell is never
-  built, or lots whose building is culled), so the interior stands on bare ground.
-
-Check one lot of type 3534608103 in the page (its group's names and children after `QC_LIX.place`), then either widen the
-adapter's classify (`classify` in qiblai-city.js) and rerun, or fix the type. Until then, read sections 1 to 3 as the
-findings of the other 903 lots.
-
-## 1. Shop doors that open into a wall, or are not cut (26 "into a wall", 26 "not opened")
+## 1. Shop doors that open into a wall, or are not cut (28 "into a wall", 29 "not opened"; 26 and 26 before)
 
 - The house type's shop (`house.shop`, 17 doors: `lot:421`, `844`, `878`, `973` ...): its street doors (`>out#1`, `>out#2`)
   run into the kit's cut wall 0.2 to 0.28 m beyond their own line. The shop's second and third doors are placed on a
@@ -46,7 +36,7 @@ findings of the other 903 lots.
 - The monastery's walk-in halls (`qb_ix_hall`, `gatehall`, `sanctum`, `assembly`, `hostel`, `vault`): one door each into
   a wall.
 
-## 2. Houses that cannot be entered (150 rooms "cut off" in 44 groups)
+## 2. Houses that cannot be entered (172 rooms "cut off" in 49 groups; 150 in 44 before)
 
 Each group is one lot's house behind the door of section 1: the shop's street door uncut (`lot:36`: shop, store, cottage,
 second store, 4 rooms), or the hall type's (`1049476103`: the hall and its bedrooms). Fix the doors and these open.
