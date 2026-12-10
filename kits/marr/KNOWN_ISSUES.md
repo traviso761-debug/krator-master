@@ -14,3 +14,8 @@
   the upper floor 1.19 m high and the ground ceilings 2.08 m low). The palace publishes `KBUILDCHECK['storey-y'].marr` (every
   slab, pavilion disc and roof ceiling within 0.35 m of the plan): 31 checked, 0 bad. The audience hall rises through both
   storeys (ceiling 10.98), and its record says so (the owner, "records say double": `kits/interiors/sets/marr.js`).
+- **Fixed 2026-12-08 (554ca2a6d): the sim and Ring Sea bundle went into `dist/marr.html` twice.** Every target ran the post-pass
+  over `dist/`, so `--target=halls` inserted the bundle a second time (7.76 MB against 6.95 MB) and the two targets' records
+  disagreed. `build.py` (line 98) now skips a page whose bundle header is already there; the integration round carries an
+  identical guard. Any `build.py` whose post-pass loops over `dist/` files for every target can do the same (grep `for _fname in`
+  and `_h.replace(` in build.py files).

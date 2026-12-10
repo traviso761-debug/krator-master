@@ -88,3 +88,19 @@ calls and triangles as three.js counts them; sky passes not included):
 | kit: The Project foot | 100 / 6.41 M | 54 / 1.64 M |
 
 Every target (worn, spire, canyon, ...) takes it the same way.
+
+## Variants, ruin dressing and target builds (sweep 2026-12-08)
+
+- **A new state of a site is a branch of its one builder**, gated on a flag (`buildHub01(..., d, opt)`, d=2 burnt for Hub 02), not
+  a new builder. Prove the old states unchanged with a page fingerprint (mesh vertex counts plus weighted sums of positions,
+  instance matrices and instance colours) against the previous commit. Leave every seed expression the old states use as it was:
+  changing one for the new state moved Hub 01's dome holes (`src/8aq-hub01.js:645`).
+- **Burnt and soot tints wash out on the page** (linear colour, strong lights): pick them dark (Hub 02's ledges took 0x0e0c0b), and
+  remap the kit's door voids and lids, which stay pale otherwise.
+- **Remove dressing without moving the `rng()` stream**: mark `KIT.items[name].length` before the dressing call, filter after, and
+  decrement `tcur()` (Theodiga's 77-dam.js; `8zz-interiors.js`'s hollow pass does the same).
+- **Ruin dressing lands on every FACE surface**, decks included (`mossOnSurface`, `vinesFromLedge`, `vinesOnRing`), so it reaches
+  inhabited rooms; things that sat on solid blocks float once the blocks are hollowed (KRUINS catches some).
+- **Target builds**: `python tools/build.py kits/ancients --help` runs the full build; a `--target` build writes
+  `build-inputs.json` with only its own record, so verifies read STALE PASS until one full kit build (do one before committing);
+  every build leaves `build-manifest-*.json` modified by CRLF alone (`git checkout` the ones `git diff --numstat` shows unchanged).

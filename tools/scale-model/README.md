@@ -148,7 +148,36 @@ Heights decode with the data's own `lo`/`hi` (`smodel.page.heights`). The histor
   the new hash when `D.get('edit_551')` is set (befdd2c25). Every section that hashes a window needs the same when an edit
   crosses it.
 - In a skip-smudge worktree edit 44's test crashes reading an LFS pointer: `git lfs pull` that file (`model/data` is not in LFS).
+  The file is `godot/data/oidong-valley/region/model_base.npz`
+  (`git lfs pull --include=godot/data/oidong-valley/region/model_base.npz`); rebuilding oidong-highrift and Lightwall after an
+  edit needs `tools/lfs_needs.py <build> --pull` first.
+- **Edit 44's checks know nothing of later edits** (OPEN, sweep 2026-12-08): "only land inside the Oidong Valley polygon moved"
+  and the rain check (`tests/test_smodel.py:1145-1149` and `:1166`) fail for any later edit inside edit 44's base window. Edit 52
+  excluded its own changed box (and the box grown by 6 cells for the rain check) on `claude/map-edit-52-alph` (0e7cd61ea); the
+  next edit in that window must add its box too, until the check excludes the union of every later report's `changed_box_px`.
 
+**Edit method notes (edit 52, sweep 2026-12-08).** The edit itself (5.1e52, the Ālph's gorge below Theodiga's dam) and its
+"Drawn heights and sightlines" section are on `claude/map-edit-52-alph`, not on `main` yet; next key 5.1e53.
+- **Margin for a drawn map's averaging**: xs01 averages real ground over 480 m, and a river's bed sits at most 8 m under the drawn
+  ground. Give a floor a flat half-width of at least a cell (1.2 to 1.9 px there), and expect a sightline to lose about 20 m drawn
+  (the model's +55 m became +31.9 m on xs01's map): aim for about 50 m on the model to get 30 m drawn.
+- **Sightlines**: check them on the model as a straight line in real space (both maps are affine over a reach that short), with a
+  negative (the same line swung aside must be blocked); skip the eye's own slope (xs01 started 150 m out).
+- **Carve safely below a dam**: lower cells only, and only on the downstream half-plane of the dam axis, so the face stays a sharp
+  step. Assert that drainage runs through the notch to the mouth, the lakes are unchanged, the held points are kept, and no new
+  closed hollow appears.
+- **Rewriting a river record**: keep the record's own points upstream and shift its length by the change in km; don't recompute the
+  length (the convention differs).
+- **A before/after script** diffing Erehwon's cells, the water raster, raised cells, a monotonic bed, the drainage end and the pit
+  count in the box found every regression early.
+- **`tools/reach.py` on `h.png` and `rivers.json`** gave 22 build commands; all rebuilt byte-identical but their `build-inputs.json`.
+- **`E51.held_cells(setts)` filters by E51's own HOLD list** (OPEN; `edit_551_erehwon_rivers.py:215`): another edit passing its own
+  pins gets nothing back (edit 52 wrote its own `held_of()`). Make it take the pin list before another edit imports it.
+- **Merging two sessions' edits** (the integration round, 2026-12-08: xs01 carried edit 52 by one cherry-pick): compare bytes,
+  not text. Where `main`'s `tools/scale-model` files equal the branch's own base edit's (`git rev-parse HEAD:<f>` against
+  `<edit51>:<f>`), take the branch side whole; a region's data and plan re-cut from that edit go with it; README, test_smodel and
+  `.gitignore` conflicts that are two independent additions resolve as a union. `git cherry` still lists edit 52's three commits
+  as unmatched after a squashed cherry-pick: check with `git diff HEAD claude/map-edit-52-alph -- tools/scale-model <region dirs>`.
 **Open (2026-12-03).**
 - Re-running `smodel/volcanoes.py` reverts edit 43's tube: it writes `tube_lesser_06` in legacy coordinates (`volcanoes.py:1056`;
   `model/data/tubes.json` is live). Move the record or mark `volcanoes.py` history-only.

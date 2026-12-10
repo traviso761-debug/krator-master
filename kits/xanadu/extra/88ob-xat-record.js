@@ -68,32 +68,35 @@ const XATMOD=(function(){
    feature:[['none',6],['ironbal',3]],roof:[['flat',5],['sheet',4],['half',2]],
    top:[['tinaco',5],['laundry',3],['flags',2],['stairbox',1]],ntop:[0,2],
    awn:[['none',5],['sheetawn',3],['cloth',1]],band:[['none',6],['stripe',3]],dado:[['none',3],['band',2]],
-   mural:[['none',4],['frieze',3],['wall',2]],span:[['ground',1]],plants:[['none',3],['pots',1]],
-   sheet:[['rust',4],['red',3],['blue',3]],wall:[['yellow',3],['turquoise',3],['pink',2],['sky',2],['lime',2],['white',2],['orange',2]]},
+   mural:[['none',5],['frieze',3],['wall',1]],span:[['ground',1]],plants:[['none',3],['pots',1]],
+   sheet:[['rust',4],['red',3],['blue',3]],wall:[['earth',4],['wash',3],['ochre',2],['turquoise',2],['cobalt',1],['redearth',1]]},
   middle:{lot:[7,9.5],back:[.8,1.5],h0:2.9,h:2.7,plinth:.34,skirt:2.8,storeys:[[3,6],[4,3]],
    frame:[['row',5],['end',3],['step',2],['free',1]],finish:[['render',6],['part',3],['bare',1]],base:[['block',4],['stone',3]],
    gwin:[['grille',4],['glass',3],['tib',2]],uwin:[['glass',4],['tib',3],['grille',2]],door:[['door',4],['tienda',4],['store',2]],
    feature:[['balcony',5],['ironbal',3],['none',2]],roof:[['terrace',4],['flat',3],['half',3],['sheet',2]],
    top:[['tinaco',4],['stairbox',3],['laundry',3],['flags',3],['pots',2],['pergola',3],['pavilion',3]],ntop:[1,3],
    awn:[['none',4],['sheetawn',3],['cloth',3]],band:[['stripe',4],['xanadu',2],['none',2]],dado:[['band',3],['none',2]],
-   mural:[['wall',4],['frieze',3],['panel',2],['none',2]],span:[['ground',3],['all',2]],plants:[['none',2],['pots',2]],
-   sheet:[['red',4],['blue',4],['rust',1]],wall:[['yellow',3],['orange',3],['turquoise',3],['pink',3],['white',2],['sky',2],['lime',1]]},
+   mural:[['frieze',4],['wall',1],['panel',2],['none',3]],span:[['ground',3],['all',1]],plants:[['none',2],['pots',2]],
+   sheet:[['red',4],['blue',4],['rust',1]],wall:[['wash',5],['ochre',3],['turquoise',2],['cobalt',2],['saffron',1],['redearth',1],['earth',1]]},
   rich:{lot:[9,11],back:[1.0,2.0],h0:3.1,h:2.9,plinth:.51,skirt:3,storeys:[[3,4],[4,5]],
    frame:[['end',4],['step',4],['free',3],['row',2]],finish:[['render',1]],base:[['stone',5],['block',1]],
    gwin:[['glass',4],['tib',3]],uwin:[['tib',4],['glass',3]],door:[['door2',4],['door',3],['tienda',2]],
    feature:[['balcony',6],['ironbal',2]],roof:[['terrace',6],['half',3]],
    top:[['stairbox',4],['tinaco',3],['pergola',4],['pavilion',5],['garden',5],['flags',3],['pots',3]],ntop:[2,3],
    awn:[['cloth',3],['none',3],['sheetawn',1]],band:[['xanadu',5],['stripe',3]],dado:[['band',3],['none',1]],
-   mural:[['wall',5],['frieze',3],['panel',2]],span:[['all',3],['ground',2]],plants:[['pots',3],['none',1]],
-   sheet:[['red',5],['blue',4]],wall:[['white',3],['yellow',3],['orange',2],['turquoise',2],['pink',2],['sky',1]]}
+   mural:[['frieze',4],['wall',2],['panel',2]],span:[['ground',3],['all',2]],plants:[['pots',3],['none',1]],
+   sheet:[['red',5],['blue',4]],wall:[['wash',6],['ochre',3],['redearth',2],['cobalt',1],['turquoise',1]]}
  };
  /* the caps (the lake towns' houses stand in their hundreds: a stone house is boxes) and the frame's own triangles a storey */
  const CAP={poor:10000,middle:15000,rich:19000};   /* a stepped two-undercroft house, six storeys from its lane, and its roof stair */
  const FRAME_TRIS={poor:220,middle:300,rich:380};
- /* the house's colours by name (the drawer's hex: 88od XAT_COL); the trim a contrasting colour drawn by the trim's seed */
- const WALLS=['yellow','orange','turquoise','pink','sky','lime','white','coral'];
- const TRIMS={yellow:['blue','green','red'],orange:['blue','white','green'],turquoise:['white','orange','red'],pink:['white','blue','green'],
-  sky:['white','yellow','red'],lime:['white','blue','red'],white:['blue','red','green','turquoise'],coral:['white','blue'],grey:['blue','red','green']};
+ /* the house's colours by name (the drawer's hex: 88oc XAT_COL). They are the Xanadu kit's own washes (71-xa-mat XPAL; the
+    owner, 2026-12-09: the lake towns mix these houses with the kit's, so they share one palette): whitewash leads, then ochre,
+    mud render on the poor, red-earth, and the Palopo dress's turquoise and cobalt (88-xa-dress XPALOPO). The trim is Xanadu's
+    painted trim (blue and red lead), orange or yellow on the Palopo blues, drawn by the trim's seed */
+ const WALLS=['wash','ochre','saffron','earth','redearth','turquoise','cobalt','pink','coral'];
+ const TRIMS={wash:['blue','red','turquoise','green'],ochre:['blue','red','white'],saffron:['blue','red','green'],earth:['blue','red','green'],
+  redearth:['white','blue'],pink:['white','blue','green'],coral:['white','blue'],turquoise:['orange','yellow','white'],cobalt:['orange','yellow','white'],grey:['blue','red','green']};
 
  /* ---------------------------------------------------------------- the murals (the owner's references, 2026-12-08: Santa
     Catarina Palopo and San Juan La Laguna, walls painted in the huipils' brocade): library sets, each a periodic tile of tile
@@ -197,6 +200,9 @@ const XATMOD=(function(){
   /* a one-storey-rendered house is no house: part finish means the top storey left bare over rendered ones (2 storeys up) */
   if(S.finish==='part'&&F.storeys<2)S.finish='render';
   S.wall=S.finish==='bare'?'grey':pickW(seed,'wall',M.wall);
+  /* the occasional pastel house (the owner, 2026-12-09): pink or coral, on a roll of its own key, so every other house keeps its
+     colours */
+  if(S.wall!=='grey'&&pickW(seed,'tint',[['keep',wealth==='middle'?14:18],['pink',1],['coral',1]])!=='keep')S.wall=pickW(seed,'tintc',[['pink',1],['coral',1]]);
   const T=TRIMS[S.wall];S.trim=T[Math.floor(u(seed,'trim',0)*T.length)%T.length];
   S.base=pickW(seed,'base',M.base);S.sheet=pickW(seed,'sheet',M.sheet);
   S.dado=S.finish==='bare'?'none':pickW(seed,'dado',M.dado);

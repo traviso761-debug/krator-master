@@ -2045,8 +2045,8 @@
    "sha256": "dc6ba422e053f23f85705d5017e1bd0493e198eb0499c4c71bc7e9737592ceb2"
   },
   "kits/xanadu/dist/xanadu-atitlan.html": {
-   "bytes": 5018481,
-   "sha256": "77ac4718c266bfd4068d54208f550da0a53d8f1fb41932310d1e3632458abcf2"
+   "bytes": 5020141,
+   "sha256": "5649a5fd091b61c4e84eac7e3d8856cf90b3fa3618ec917e57254fc9d743b901"
   },
   "kits/xanadu/dist/xanadu-halls.html": {
    "bytes": 5243683,
@@ -2485,8 +2485,8 @@
    "sha256": "af4bb9d8b7d022e62fa739d4868ec029c110b58a34b62a96873f3b0ac7143b35"
   },
   "settlements/xanadu-lake/dist/xanadu-lake.html": {
-   "bytes": 8896678,
-   "sha256": "ce21d066a5c31bb6a8cda7c36d95821ff88d5b313643c8daa49d9711e7864e8a"
+   "bytes": 8897033,
+   "sha256": "2b87d92f44eed92285d3161f6facd4c32127291860f03b9ab5f7c60dd0071ff8"
   },
   "settlements/xanadu-works/dist/xanadu-works.html": {
    "bytes": 11757286,

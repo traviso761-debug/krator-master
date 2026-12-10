@@ -157,9 +157,15 @@ skips it (`BUILD_FAILS`); measured on the page it is unchecked.
 - **`80g` `xfDrawPlan` draws each curtain whole, cut only at breaches, and takes towers as solid**, so a curtain runs through a
   hollow keep's storeys (the Tempest's utse: `settlements/tempest/KNOWN_ISSUES.md`). Not fixed. Look for a curtain segment
   through a tower marked hollow or inset in every fort on 80g (Erewhon's citadel, Xanadu's walls, any Qiblai fort).
-- **XAK for a host that places interiors needs `hollow=True`**: Theodiga today's scrap houses were planned inside solid
-  battered blocks, the leaf stood on the face, until `kits/ancients/build.py` `th_xak()` asked for it (the arcologies branch).
-  Check every other XAK host that places interiors (Longsong's villages, Strongbow's town, Erewhon).
+- **The scrap houses' doors are planned through solid battered blocks** (`xBatW`, `xWashB`, `xEarthB`). Corrected by the
+  2026-12-08 sweep: `hollow=True` on XAK (the 12-07 entry here) does not open them, since hollow mode swaps only blocks matching a
+  shell of the def's interiors-set item, and the arcologies session reverted it. Fixed for Theodiga only, by door cuts on the
+  flattened prototypes (`8ay1b-th-town-doors.js`, 6f5265dbc; `README.md`, "What hollow mode does not cover"). Still open on every
+  other build drawing `xa_scrap_*` with interiors: Scrap Xanadu (`claude/scrap-xanadu`), Drum's vernacular, any isle or town
+  with the `xanadu-scrap` set. Move 8ay1b into this kit (or core) and call it from each proto.
+- **The scrap set left `vnBody` undefined** (its 88u houses call it, but `kit_bundle.py` took `HOLLOW_VERN` only with `modular`):
+  fixed in 5bc9bf038 (`modular or scrap`). Check other option sets that skip a hollow their fragments use. **Open on `main`:**
+  FLOATING_MED reads 17 against a baseline of 16 since the 88l mine works (35ae654ee) (the integration round, 2026-12-08).
 - **The modular draw test never measured** (`tests/test-modular-draw.js` read the record off the wrong group); fixed in 4d97fb15b
   (`claude/xanadu-modular-plan-982fd6`). Measured, the records' triangle estimates run up to 1.4x low. The same template is in
   `test-scrap-modular-draw.js`, Qiblai's QMOD and the other modular kits: grep for a cap check that reads `userData` off the

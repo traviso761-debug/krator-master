@@ -14,9 +14,10 @@ const xatMurKey=id=>'xatM_'+id.replace(/-/g,'_');
 for(const id in XATMOD.MURAL){const m=XATMOD.MURAL[id],k=xatMurKey(id);if(MAT[k])continue;
  MAT[k]=xStd({map:TEX.xWash,roughness:.85});if(m.kind!=='panel')vWorldUV(MAT[k],1);kdef(k+'B',VBOX,MAT[k]);}
 
-/* the house's named colours (the record's names: 88ob WALLS, TRIMS): painted render, bright as the Palopo walls */
-const XAT_COL={yellow:0xf0c040,orange:0xe88a3a,turquoise:0x3ab8b0,pink:0xe87aa0,sky:0x7ab8e0,lime:0x9ac84a,white:0xf2efe6,coral:0xe86a5a,
- grey:0x9a9890,blue:0x2a5aa8,green:0x2f8a4a,red:0xb83228};
+/* the house's named colours (the record's names: 88ob WALLS, TRIMS), on the Xanadu kit's palette so the lake towns' two sets agree
+   (the owner, 2026-12-09): the walls XPAL's washes and the Palopo dress's blues (88-xa-dress XPALOPO, its hex copied: the dress is not on every page), the trims XPAL's and the Palopo orange and yellow */
+const XAT_COL={wash:XPAL.wash[0],ochre:XPAL.ochre[0],saffron:0xd9a040,earth:XPAL.earth[0],redearth:XPAL.redwall[0],turquoise:0x1fb5c8,cobalt:0x2a5fd0,pink:0xeab0b8,coral:0xe8907a,
+ grey:0x9a9890,white:XPAL.white,blue:XPAL.blue,red:XPAL.red,green:XPAL.green,orange:0xe8632a,yellow:0xf2c12e};
 const XAT_SHEET={red:0xb03a2a,blue:0x2a5aa0};
 function xatReg(c,r,h){const p=XATMOD.PARTS[c.H.slots[c.slot]];vnReg((p?p.name:'part')+' ('+c.slot+')',c.x,c.z,r,h);};
 const xatAt=(c,u,o)=>loc(c.x,c.z,u,o,c.ry);

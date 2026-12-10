@@ -129,7 +129,7 @@ VC.suiteStorey = function (P, M, sp, S, s, si, allSt) {
       else { ring.push([u0, u1, v0, v0 + g], [u0, u1, v1 - g, v1]); if (!hs) ring.push([u0, u0 + g, v0 + g, v1 - g], [u1 - g, u1, v0 + g, v1 - g]); inner = [hs ? u0 : u0 + g, hs ? u1 : u1 - g, v0 + g, v1 - g]; }
       /* the strips, less the grand stairs' runs under this storey's gallery (the flights arrive on what is left) */
       var gaps = B.stairGaps[j - from] || [];
-      ring.forEach(function (q) { var f = rect(q[0], q[1], q[2], q[3], s.y, 0, 'gallery'); CANT.rectMinus([f.x0, f.x1, f.z0, f.z1], gaps).forEach(function (p) { if (p[1] - p[0] > 0.2 && p[3] - p[2] > 0.2) P.floors.push({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y: s.y, kind: 'gallery', storey: si, noceil: true, suite: r.id }); }); });
+      ring.forEach(function (q) { var f = rect(q[0], q[1], q[2], q[3], s.y, 0, 'gallery'); CANT.rectMinus([f.x0, f.x1, f.z0, f.z1], gaps).forEach(function (p) { if (p[1] - p[0] > 0.2 && p[3] - p[2] > 0.2) { P.floors.push({ x0: p[0], x1: p[1], z0: p[2], z1: p[3], y: s.y, kind: 'gallery', storey: si, noceil: true, suite: r.id }); (o2.ring = o2.ring || []).push({ x0: p[0], x1: p[1], z0: p[2], z1: p[3] }); } }); });   /* o2.ring: what of the gallery's record is floor (the ring, not the void) */
       /* the railing round the void, with the same gaps */
       var ir = rect(inner[0], inner[1], inner[2], inner[3], 0, 0, 'x');
       VC.intRailsRect(P, ir, s.y, si, gaps);
@@ -221,6 +221,7 @@ VC.suiteExit = function (P, M, sp, S, s, si, pt, rect, uEdge, v, w, outDir, isEn
   var rF = VC.faceOut ? VC.faceOut(M, function (r) { return pt(sgn * r, v); }, Rw, s.y, tier.k) : null, uOut = sgn * (rF != null ? rF : Rw);
   var a = pt(uEdge - (uOut > 0 ? 0.3 : -0.3), v), b = pt(uOut, v);
   var tun = Object.assign({ y: s.y, h: Math.min(s.h, T.tunnelH + 1.5), kind: 'tunnel', storey: si, tier: S.tier, door: 'exit_' + P.n + '_' + P.suite.exits.length, exit: true }, VC.intSeg(a, b, w / 2));
+  VC.intTunnelUnder(P, M, tun);   /* (40-vc-interiors.js: under the course it passes under) */
   P.tunnels.push(tun);
   var D = { id: tun.door, canton: P.n, kind: 'terrace', x: b[0], z: b[1], y: s.y, n: out.slice(), w: w, h: tun.h, storey: si, entrance: !!isEntrance };
   P.suite.exits.push(D);

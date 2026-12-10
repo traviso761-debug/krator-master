@@ -15,7 +15,9 @@ const XMOD_FLAT={wash:'xWashB',earth:'xEarthB',stone:'xRubB',dressed:'vStone'},X
 function xmodWall(H,x,y,z,w,h,d,c,kind){const C=VERN.cur;
  if(C&&C.hollow&&H.interior){const k=xnBatterK(w,h,d);vnBody(XMOD_FLAT[kind]||'xWashB',x,y,z,w,h,d,0,c,{t:XMOD_T[H.wealth],k:1-k});return k;}
  return xnWall(x,y,z,w,h,d,0,c,kind);}
-const XMOD_WALL={wash:XPAL.wash,ochre:XPAL.ochre,earth:XPAL.earth,stone:XPAL.stone};
+const XMOD_WALL={wash:XPAL.wash,ochre:XPAL.ochre,earth:XPAL.earth,stone:XPAL.stone,pink:[0xeab0b8,0xe6a4b0,0xf0bcc2],coral:[0xe8907a,0xec9c84,0xe08670]};
+/* pink, coral: the occasional pastel house (the owner, 2026-12-09; 88p styleOf's 'tint' roll), painted over the whitewash (xmodKind
+   'wash'); the same hex as the Atitlan houses' (88oc XAT_COL) */
 const XMOD_TRIM={blue:XPAL.blue,red:XPAL.red,turquoise:XPAL.turquoise,saffron:XPAL.saffron};
 function xmodCols(H){const S=H.style,poor=H.wealth==='poor';
  const wall=xC(xPick(XMOD_WALL[S.wall]||XPAL.wash));

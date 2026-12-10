@@ -57,4 +57,4 @@
   storeys. The fix is a gap in the curtain under hollow towers, in 80g (every Xanadu fort) or in this page's plan records
   (`kits/xanadu/KNOWN_ISSUES.md`). Storey 5's wall offset and bedroom pieces are still to probe. The review is in
   `asbuilt/REVIEW.md` on `claude/monastery-asbuilt-fixes-8f96c0`.
-- **The page is at 15.8 MB** of its 16 MB cap: shared growth in a kit's `src/` reaches it (`settlements/beacon/KNOWN_ISSUES.md`).
+- **The page is at 16.01 MB** on `main` (fbb1d9081; the integration round, 2026-12-08), over its 16 MB cap; it was 15.8 MB: shared growth in a kit's `src/` reaches it (`settlements/beacon/KNOWN_ISSUES.md`).

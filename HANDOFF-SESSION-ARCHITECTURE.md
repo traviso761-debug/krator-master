@@ -578,6 +578,77 @@ through their domain session's brief.
   mode and runs every node test even with `--no-build` (five sessions running it at once spent hours each).
 - A message to a busy session can time out (300 s) undelivered: write the brief to a file too.
 
+**From the 2026-12-08 sweep** (`SWEEP-2026-12-08.md`):
+
+*Rebuilds, reach and the baseline.*
+- `python tools/port_baseline.py` lists the CHANGED pages: `--update` exactly those, then run it again for 0 differ. In a
+  skip-smudge worktree filter its output for `CHANGED|updated|differ` (it prints hundreds of "NOT BUILT HERE (LFS pointer)" lines).
+- Find a change's real reach from the built pages (`Select-String -List -Quiet` over `*/dist/*.html`, names only) and from the
+  builds' `build-inputs.json` (`core/hamlet/rooms/rooms.json` is read only by settlements/longsong and openworld/oidong-highrift).
+  To list the builds that take a file but not its dependency, diff two `tools/reach.py` outputs.
+- Some builds have extra page commands a plain `build.py` skips (kits/xanadu `--halls` and `--temples`, the kits/ancients
+  targets): list the pages you expect to change and diff the list against `git diff --name-only` after the round.
+- A kits/ancients `--target` build writes `build-inputs.json` short, and its verify reads STALE PASS until one full kit build:
+  do a full build before committing. `python tools/build.py kits/ancients --help` runs the full build.
+- `check_stale` UNRECORDED on a build whose two targets write one page: compare the page's hash after each target before
+  assuming the record is stale.
+- `tools/lfs_needs.py <build> --pull` fetches a build's inputs, not its built page: a skip-smudge worktree rebuilds before a
+  verify or an as-built run.
+- After a history rewrite on `main`, re-base in a new worktree (`git worktree add -b <new> <dir> origin/main`), re-apply only the
+  source edits and rebuild there; pages built on the old base are stale wherever `main` moved a shared input.
+
+*Runs and lanes.*
+- One background chain script per round: probes on `harness.py lock --lane arc`, then the verifies on `auto`, each step to its
+  own log, with a summary log of exit codes and a done-file; a second chain can wait on the first's `DONE` line. A step can exit 1
+  with no output: check each step's log length and the output files' timestamps, not just the last exit code. A Voth cycle
+  (build, query, verify, as-built, baseline) is about an hour.
+- A probe's `harness.verify_page(query=...)` takes the query as given: it needs its leading `?`.
+- Run `python tools/harness.py` from the worktree root: a PowerShell `Set-Location` into `godot/` persists, and the harness then
+  exits 2 with no output.
+- Godot shot runs exit 255 for leaked RIDs at exit even when every shot saved: read the "Saved" lines.
+- Hold `window._hostPending` while a page's bakes run so the harness waits for them.
+- The 20 GB floor tripped twice mid-round and free RAM sat at 0.7-1.1 GB through an edit 52 round: gate every step, check free RAM
+  before test_smodel and each build, resume with `-From`.
+
+*Merging and committing.*
+- Before handing a branch over, `git merge-base --is-ancestor <yours> <theirs>`: Theodiga's branch already held the arcologies
+  one, so integration needed only one branch.
+- Restore many generated files in one `git checkout -- <list>` (one call per file: about 4 minutes for 177).
+- A merge refused because of untracked files `main` now tracks: `git diff --no-index` them first; if identical, move them aside.
+- After a commit, `git status` can still list about 64 files as modified (CRLF `build-manifest-*.json`, LFS pages from stale stat
+  data): `git diff --numstat` / `git diff --name-only` is the truth. `git add -u` normalises the CRLF-only manifests; `git checkout`
+  the ones with no numstat diff.
+- A commit that takes an LFS page can outrun the 2-minute tool timeout and finish in the background: check `git log -1` before
+  retrying.
+- Auto mode refuses a `git checkout <file>` that drops uncommitted work: revert by edit.
+
+*PowerShell and tools.*
+- `>` and `*>` write UTF-16 (or a BOM): a patch saved that way fails `git apply` ("patch does not apply"), and logs break grep
+  monitors and `json.load`. Write patches with `git diff --output=<file>`; redirect logs through `cmd /c "... > log 2>&1"`, or read
+  with utf-8-sig.
+- `git archive | tar` fails in PowerShell: use `--format=zip` and Expand-Archive.
+- `python -c "..."` with nested quotes (an apostrophe in the text) breaks under PowerShell 5.1: write a scratch `.py`, or use Edit.
+- Measuring a worktree with `robocopy /L` took over 10 minutes; `[IO.Directory]::EnumerateFiles` took seconds (3.8 GB).
+- An archived session cannot be messaged, by name or id, and unarchiving re-creates its worktree: send the note to the brief's
+  author.
+
+*From the integration round (2026-12-08, `claude/merge-1205`).*
+- Prove whose red it is before fixing: smudge `main`'s page beside yours (`git show origin/main:<page>` piped to
+  `git lfs smudge <page>`, in Python for bytes, saved as `dist/_main_<page>`), run its verify (about 20 s), delete the copy.
+- Merge a peer's scale-model branch by bytes: where `main`'s file equals the branch's own base commit's
+  (`git rev-parse HEAD:<f>` against `<base>:<f>`), take the branch side whole; a region re-cut of the same edit takes the branch
+  side too; README, test and `.gitignore` conflicts that are two independent additions resolve as a union.
+- A push that uploads GBs of LFS objects can fail "cannot lock ref" because `main` moved meanwhile: merge `main` and push again
+  (the objects are already up, so the retry is quick).
+- `openworld/east-abyss`'s `build-inputs.json` carries a local edit no branch commits: leave it out of rebuild lists, and save and
+  restore it around `git merge` (the merge refused to start over it).
+- `Get-Content -Raw` in PowerShell 5.1 reads UTF-8 as cp1252: a round trip mangles every non-ASCII character (commit.py's
+  MOJIBAKE check caught it in `kits/zeijani/src/99-host-take.js`). Edit with Python `open(p, encoding='utf-8', newline='')` or Edit.
+- A command that `cd`s outside the session's folders resets the shell's directory for the next one: `Set-Location` to your
+  worktree at the start of each command.
+- The arc lane takes jobs beside rtx (the owner, 2026-12-08: "we can also use arc lane"): `harness.py lock --lane arc` with
+  `KRATOR_GPU_LANE=arc`; to move a queued job, stop its waiter and requeue it on arc.
+- A "ready to merge" message says how the owner opens the work (which scene, page or flag).
 ---
 
 ## 10. Rules added 2026-12-03 (owner-approved)

@@ -81,7 +81,12 @@ The owner: "remove all dark voids and make all windows, doors and portals actual
 - [ ] (2026-12-07 sweep) **Uncut doors recorded as expected failures** on `claude/asbuilt-checks-d324df` (every one "no opening of
       the kit at it", the 91f hook): Drum 1,406 of 1,466 planned, Torus 690 of 715, Screamers 25 of 26. The counts predate 91g
       above; recount once both branches are in.
-- [ ] (2026-12-07 sweep) **`verify.py --assert` printed every assert PASS and "OK", then exited 1.** Cause unknown; rerun with
-      `--no-cache` next.
+- [x] (2026-12-07 sweep) **`verify.py --assert` printed every assert PASS and "OK", then exited 1.** Closed 2026-12-08: with
+      `--no-cache` it exits 0, and the exit 1 did not come back.
+- [ ] (2026-12-08 sweep) **91g is on `main`** (98cfb3900, with the arcologies branch), and so are two build-time checks this kit's
+      hosts publish: `storey-y` (`lgStoreyCheck`, `src/42-lg-dwell.js`) and Torus's `slabs-drawn`. **Drum's tank pods are partly
+      fixed**: `src/40-dw-small.js` puts the pod floor at the record's height; 153 pieces and 29 floor findings remain. Other small
+      dwellings whose record y and drawn floor come from separate constants may show the same. The rebuild also changed Hook,
+      Screamers and Span, which `tools/reach.py` does not list (the `GLUE_AFTER` under-report, still open).
 - [ ] (2026-12-07 sweep) **A change to `kits/interiors/sets/post-apoc.js` reaches 99 builds**: fix this kit's interiors in its
       own floor geometry (40-dw-small, 42-lg-dwell, as the arcologies session did) and run `tools/reach.py` before touching the set.

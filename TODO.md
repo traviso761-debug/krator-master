@@ -253,7 +253,7 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 - `kchar_test`: "activities: 2 of 3560 differ".
 - `godot_native_kits_test`: "scyvoi defines 13 tiers (expected 12)".
 - `kits/qiblai/tests/test-modular-draw.js` fails three ways (`kits/qiblai/KNOWN_ISSUES.md`); the kits/qiblai sheet's
-  `qnMedPlant` "c is not defined" (89q3m), which reaches kits/ancients.
+  `qnMedPlant` "c is not defined" (89q3m) is fixed (5f35b339e, 2026-12-08).
 - `kits/xanadu/tests/test-scrap-modular-draw.js` (`vBeam` not defined in 88u); `godot/tests/erewhon_test.gd`, two lake towns.
 - From the as-built checks' stopped `test_all`: stale entries in the dep allowlist and its flashing-eye to longsong edge; the Godot
   copy of `peoples.json` out of step; ORNUM in umapampa and others; talovolci's card cells; FOLK_HELPER (88m); kits-manifest
@@ -262,6 +262,52 @@ Pre-existing reds carried through every merge, each left to its owner (besides t
 - Voth left stale on purpose: its rebuilt page fails verify (`settlements/voth/KNOWN_ISSUES.md`).
 - `kits/shumari --modular --inline-packs` at 22.2 MB; Marr's halls target and plain build clobber each other's record
   (each kit's `KNOWN_ISSUES.md`).
+
+## Open after the 2026-12-08 rounds *(the as-built, Hub, edit 52, Longsong and xs01 sessions; `SWEEP-2026-12-08.md`)*
+
+Tools:
+- `tools/asbuilt`: "shell inside" insets the room's bbox, not its polygon (772 false findings on Theodiga's arc gallery; check
+  Hub, Ring, Crescent, Drum, Torus); the `ancients` adapter has no stair links (every upper storey "cut off"); a `--query` mode and
+  a `--diff <old findings.json>` flag (`tools/asbuilt/README.md`).
+- `tools/reach.py` under-reports what `apoc_bundle.GLUE_AFTER` reaches (Hook, Screamers and Span changed unlisted).
+- `tools/scale-model`: `E51.held_cells(setts)` ignores another edit's pins (`edit_551_erehwon_rivers.py:215`); test_smodel's edit-44
+  checks fail for every later edit in their window until they exclude every later report's `changed_box_px` (`README.md`, Tests).
+- kits/interiors: warn on a door with `swing: 'in'` and w > 2.5 m; grep the sets for full-room stairwell fixtures.
+- The catalog: a lint for open `F.lathe` profiles; the Xanadu caravan tea table's kettle is still open.
+
+Builds:
+- Torus's unnamed `?` mesh about 1 m over the catwalks; Drum's tank pods (153 pieces, 29 floor findings); Strongbow's gallery and
+  ring doors; arcoindian3's empty Conservatory volumes (each build's `KNOWN_ISSUES.md`).
+- The Xanadu scrap set's doors through solid blocks, fixed for Theodiga only: move `settlements/theodiga/src/8ay1b-th-town-doors.js`
+  into kits/xanadu and call it from every scrap proto (Scrap Xanadu, Drum's vernacular; `kits/xanadu/KNOWN_ISSUES.md`).
+- Theodiga: 370 opened town doors under a `vDoorLeaf`/`xPaint`; the Long Gallery's floor, ceiling and door.
+- Hub 01 / Hub 02: a GPU verify (SwiftShader only so far) and a full Ancients rebuild to clear hub01's STALE PASS.
+- The half-scale Theodiga dam on edit 52's new floor in the open world: unassigned, for whoever merges `claude/map-edit-52-alph`.
+- Voth (`claude/voth-asbuilt-fixes`, unpushed): the steps from the walk onto the garden band (wants the owner's look), the Palace's
+  28 records with no way in, five uncut gallery doors, lintels.
+- Godot furnishers copied from `XaFurnish` (Erewhon's interiors, `es_interiors`): the bed fix of eb83f32e6.
+
+Reported red on `main` by the sessions, not checked by the sweep (no `test_all`): `tools/dep_graph.py` (an edge flashing-eye →
+longsong), `check_vendor` (settlements/xanadu against 30-kit.js), `kits/interiors/tests/test-xanadu-scrap.js --xak`, `check_core_use`
+(1 new), `check_source` (28 over baseline), the catalog verify's declared-size and tags (Dalab, Vrivolci, Islander, Hook fleet,
+pirate, Xanadu pieces); from a skip-smudge worktree: korona core/tags, mantis/qoripata ORNUM, the `peoples.json` twin, `kit_pack`'s
+Longsong sealer crash, the audio / rooms / east-rift / catch tests. For the integration session.
+
+From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `main`'s own pages):
+- **The drawn terrain stands 60 m over `WORLD.H` at Erehwon's farm-1** (site s57bkv9741, about x -693500, z -120550, on
+  xanadu-oidong-highrift: `TERRAIN.heightDrawn` -447.8 against H -507.8 at the temple's door). The world camera clamps the eye to
+  the drawn ground (`core/world/90-world-camera.js` `ground()`, line 42), so the temple can't be looked into and verify's
+  `hamlet-rooms-lit (inside xa_temple)` fails. Check every site seated by `WORLD.H` near a scarp (edit 52's gorge). The region /
+  core/world terrain's owner.
+- Thalaba's `thalaba-laid` (dalab 5 against 3, from 9eab93031); xanadu FLOATING_MED 17 against 16 (88l mine works, 35ae654ee);
+  Tempest 16.01 MB over its cap; shumari's `--modular --inline-packs` page over its cap; `oidong_test`'s two plant checks
+  (`swap_standins` wants porting to flora sockets).
+- Sphere 01's own: `xanadu_open_test -- --drawn` fails 3 (the dam's site s4zvgepuru at its carved foot -710.9 against its
+  recorded ground -539.8; bridges on posts; 4-5 of 191 river samples above).
+- After 9280ab8dd (stand-ins out): node tests fixed in 5bc9bf038 may show content reds once a crashing test runs again; other
+  `kit_bundle` option sets may skip a hollow their fragments use (Xanadu's scrap set lacked `vnBody` until `modular or scrap`).
+- `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
+  commits. Leave it out of rebuild lists.
 
 ## Ride along with the next all-builds rebuild
 

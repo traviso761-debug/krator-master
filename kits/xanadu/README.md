@@ -89,6 +89,15 @@ solid mass in the pack); `godot/xanadu/xa_rooms.gd` collides and `xa_furnish.gd`
 (their builders' blocks match no shell of the item): `xa_caravanserai` 9 of 21 rooms, `xa_house_turk_a` 1, `xa_rich_c` 2,
 `qb_gate_market` 20 of 26, `qb_hall_decree` 6 of 9, `qb_monastery` 5 of 27 (the Godot side fills those rooms solid).
 
+**What hollow mode does not cover** (sweep 2026-12-08). `89yh-xak-hollow.js` only swaps a battered block that matches a shell of
+the def's interiors-set item. The scrap set's battered blocks (`xBatW`, `xWashB`, `xEarthB`) match none, so `bundle(hollow=True)`
+leaves the scrap houses solid: on Theodiga today it changed no finding (708 town, 125 dam, before and after) and was reverted.
+Theodiga opens them instead by cutting the doors into the flattened prototype (`settlements/theodiga/src/8ay1b-th-town-doors.js`,
+called in `8ay1-th-town.js` `proto()`): the per-material geometries of a (key, variant) prototype are clipped once at the plan's
+out doors (the as-built adapter's rule: no room within 0.8 m) and the cut is lined with jambs and a head; the plan is memoised
+per key|v (`46-th-town-rooms.js` `planOf`), so the doors cut and the rooms planned are one instance. Every other build on the
+scrap set with interiors needs the same (`KNOWN_ISSUES.md`).
+
 **The citadel: built by the citadel sessions** (2026-11-09; the Pleasure Domes `-pleasuredome`, the rest `-citadel`). The Sultan's Palace (`xa_palace`), both Pleasure Domes (`xa_pleasure_dome`,
 `xa_pleasure_dome_bay`), the Grand Vizier's palace (`xa_vizier`) and the palace gate (`xa_palace_gate`), the citadel of
 `settlements/xanadu/citadel/BLUEPRINT.md`, are not planned by this set: their items are skips that say so, and this work

@@ -433,6 +433,34 @@ seen when using walk mode ... add some multi-storey open space inside them in pl
   chandeliers, or more rarely exterior light wells"): a paper lantern under every room's ceiling (a candle sconce in a cell, a
   store, a dormitory), lanterns down the halls with torch brackets between, chandeliers in the great halls and over the atria,
   every fitting drawn lit; a pool of twelve point lights follows the camera onto the nearest fittings.
+* **Decoration stands on a wall's face and stops at a doorway** (2026-12-08; the as-built review, `asbuilt/REVIEW.md`). Every
+  wall-fixed piece (the dado, the tapestries, the nooks, the torches and sconces, the great halls' banners, the frescos) is laid
+  on the face of a wall that stands there (`VC.intWallCover`: the storey's wall boxes, by line), never in the wall's body and
+  never across an opening; the dado runs in stretches between openings and stops 0.1 m short of each. Until then these were
+  drawn on the wall's centre line: buried in the wall, and seen only where a doorway cut it (the band across 5,083 doorways).
+  The decoration's batches carry `userData.decor`; the solid pieces among them (pillars, statues, daises, basins, the training
+  posts, the wells) do not.
+* **A storey stops under the stone over it** (`VC.intStoneOver`, `VC.INT_UNDER`): each tier of a canton's captured stack starts
+  about 1 m under the level it stands on, and the pieces standing on a deck are sunk the same way, so the top storey of a tier
+  (and the dungeon) ends 0.37 m under the lowest of them: about 1 m lower than the other storeys of its tier. The Ancestry's two
+  steps that lay through its catacombs are framed outside them, as the courses through the storeys are (the galleries stand
+  their full 4.6 m; they were 2 m). A tunnel or passage lower than its storey has its own ceiling.
+* **The galleries are rings** (`ring` on a gallery record: the strips of floor round the void, not the tall room's whole rect),
+  and **the blueprint's rooms give way** (`VC.bpStorey`, three passes: the open floors, stairs and galleries; the rooms, each
+  the largest piece left of it; the zones, in up to four pieces) to what was laid before them and to the tall rooms standing
+  up from the storey below. **A door onto a stair shaft opens at the shaft's foot** (`VC.bpStairFoot`: the strip of floor
+  before the first step), not in the flank of its flights, and a door slides along its shared wall (0.5 m steps) clear of the
+  grand stairs' runs on its storey; a pair with no clear spot gets no door. **A terrace exit comes out at its tier's face** where a raised
+  garden band rings the tier's foot (`VC.faceOut`; owner, 2026-12-08: "shorten to tier face"): the porch's opening stands
+  at the foot of the batter, on the walk between the face and the band. The tunnels had run on through the bands to the
+  open terrace beyond, 40 m and more, with the bands never cut for them. **An exit tunnel stops under the stone it passes
+  under** (`VC.intTunnelUnder`: the Palace's four ground-storey terrace doors run out under the masses on tier 0's faces,
+  whose undersides stand at 13.56 m; the Temple's north entrance comes out under the mass on that face, 2.93 m high.
+  The tunnel keeps its storey's height where the stone would leave it under 2.4 m).
+* **The builder checks itself** (`VC.intBuildCheck`, at load; `tools/asbuilt` N1 and N2): `KBUILDCHECK['decor-gaps'].voth` (every
+  doorway in a decorated wall against the decoration's wall runs, laid dry) and `KBUILDCHECK['storey-y'].voth` (every floor slab
+  and ceiling against its storey, every storey against the stone over it, every tunnel against the raised bands across it).
+  `verify.py` asserts them as `planned-<check> voth`; what is accepted for now is in `tools/asbuilt/checks_expected.json`.
 * **The core's ceiling** on the ground storey has the stair well cut out (it was a solid slab the walker's head passed through),
   and **the near plane** stays at 12 cm while walking (`targets/voth-site/50-site-scene.js`: it grew with the camera's height
   over the ground, so inside a canton 60 m up it stood at 2 m and cut every wall an arm away).

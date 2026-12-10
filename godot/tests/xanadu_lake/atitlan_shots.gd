@@ -6,10 +6,16 @@ extends SceneTree
 ## row's open end. Shots need a renderer (not --headless):
 ##   python tools/harness.py lock --lane rtx -- godot --path godot --script res://tests/xanadu_lake/atitlan_shots.gd -- --out=<dir>
 ## It checks the lot table loads, every lot found its proto in the pack (a missing one would be drawn as massing), and writes
-## five PNGs.
+## five PNGs. When the Xanadu kit's pack is here too (res://data/erewhon/kits/xanadu.glb, git-ignored: tools/kit_pack.py
+## --export-glb xanadu), a line of the kit's own houses stands on the shore flat before the hill, the two sets as a lake town
+## mixes them (the owner, 2026-12-09: the Atitlan palette is the kit's), and a sixth shot looks at them together.
 const SkyScript := preload("res://krator/sky.gd")
 const KIT_DIR := "res://data/xanadu-lake/kits"
 const KIT := "xanadu-atitlan"
+const XKIT_DIR := "res://data/erewhon/kits"
+## the shore line of the Xanadu kit's buildings: modular houses of every wealth, its fixed houses, a shop row, a temple
+const SHORE := [["xa_mod_poor#3", "xa_shops#0", "xa_mod_middle#5", "xa_mid_a#0"], ["xa_mod_rich#2", "xa_mod_poor#8", "xa_mod_middle#11", "xa_poor_b#0"]]
+const SHORE_Z := 58.0   # the line's backs, beyond the first shot's camera; a 16 m gap in its middle shows the hill from the lake
 const GRADE := 0.7       # 35 degrees
 const STREET := 4.0      # a contour street's width
 const ROWS := [["poor", "middle", "poor", "middle", "poor", "rich"], ["middle", "poor", "poor", "rich", "poor"], ["rich", "middle", "poor", "middle"]]
@@ -49,8 +55,8 @@ func _initialize() -> void:
 	sky.site_px = Vector2(852.0, 1494.0)
 	sky.pressure = 1.48
 	sky.cover = 0.2
-	sky.hour = 9.4
-	sky.day = 30.0
+	sky.hour = 12.0
+	sky.day = 10.0
 	sky.running = false
 	world.add_child(sky)
 	sky._constants()
@@ -76,6 +82,7 @@ func _initialize() -> void:
 	var rep: Dictionary = croot.get_meta("report", {})
 	ok("no lot drawn as massing", int(rep.get("massing_lots", 0)) == 0, str(rep))
 	_ground(world)
+	var mixed := _shore(world)
 	cam = Camera3D.new()
 	cam.fov = 55.0
 	cam.far = 1200.0
@@ -87,6 +94,9 @@ func _initialize() -> void:
 		["03-the-slope-side", Vector3(46.0, 14.0, 6.0), Vector3(6.0, 10.0, -6.0)],
 		["04-contour-street", Vector3(-14.0, 7.8, 2.0), Vector3(10.0, 9.0, 0.0)],
 	]
+	if mixed:
+		cams.append(["05-mixed-lake-town", Vector3(-6.0, 20.0, 128.0), Vector3(0.0, 12.0, 0.0)])
+		cams.append(["06-mixed-shore-street", Vector3(30.0, 12.0, 54.0), Vector3(-4.0, 8.0, 14.0)])
 	_aim()
 
 
@@ -112,6 +122,35 @@ func _process(_dt: float) -> bool:
 		return false
 	print("%d failed" % fails)
 	quit(1 if fails > 0 else 0)
+	return true
+
+
+## the Xanadu kit's own buildings in a line on the shore flat, facing the lake as the hill's houses do; false when its pack is not here
+func _shore(world: Node3D) -> bool:
+	var jp := ProjectSettings.globalize_path(XKIT_DIR).path_join("xanadu.glb.json")
+	if not FileAccess.file_exists(jp):
+		print("SKIP  the mixed shore line: no Xanadu kit pack at ", jp)
+		return false
+	var jd: Variant = JSON.parse_string(FileAccess.get_file_as_string(jp))
+	var P: Dictionary = (jd as Dictionary)["prototypes"]
+	var lots: Array = []
+	for side in 2:
+		var grp: Array = SHORE[side]
+		var x := 8.0 if side == 1 else -8.0
+		for i in grp.size():
+			var k: String = grp[i]
+			var w := float((P[k] as Dictionary)["w"])
+			var d := float((P[k] as Dictionary)["d"])
+			var cx := x + w / 2.0 if side == 1 else x - w / 2.0
+			lots.append({"id": "xa.%d.%d" % [side, i], "kit": "xanadu", "key": k.get_slice("#", 0), "v": int(k.get_slice("#", 1)),
+				"x": cx, "y": 0.0, "z": SHORE_Z + d / 2.0, "ry": 0.0})
+			x += (w + 1.5) * (1.0 if side == 1 else -1.0)
+	var xc := KratorMultikitCity.new(XKIT_DIR, "xanadu")
+	ok("the Xanadu kit's pack loads from " + XKIT_DIR, xc.ensure_kit("xanadu"))
+	var xr := xc.build_plan({"lots": lots}, {})
+	world.add_child(xr)
+	var rep: Dictionary = xr.get_meta("report", {})
+	ok("no shore lot drawn as massing", int(rep.get("massing_lots", 0)) == 0, str(rep))
 	return true
 
 
@@ -185,7 +224,7 @@ func _ground(world: Node3D) -> void:
 	var ytop: float = last[1] + GRADE * last[2]
 	var ztop: float = last[0] - last[2]
 	_quad(st, Vector3(-hw, ytop, ztop), Vector3(hw, ytop, ztop), Vector3(hw, ytop + GRADE * 60.0, ztop - 60.0), Vector3(-hw, ytop + GRADE * 60.0, ztop - 60.0))
-	_quad(st, Vector3(-hw, -0.05, 80.0), Vector3(hw, -0.05, 80.0), Vector3(hw, -0.05, 24.0), Vector3(-hw, -0.05, 24.0))
+	_quad(st, Vector3(-hw, -0.05, 140.0), Vector3(hw, -0.05, 140.0), Vector3(hw, -0.05, 24.0), Vector3(-hw, -0.05, 24.0))
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()

@@ -23,7 +23,8 @@ const C = require(path.join(__dirname, '..', 'extra', '88rc-xa-mod-city.js'));
 const KMH = require(path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js'));
 
 /* the default records: a town's options must not move a house that takes none */
-const DIGEST = '5a5322640b7e13cd5ef12905348a13632d64824ece314005d586943fb60d01c8';
+/* re-pinned 2026-12-09: the occasional pink or coral house (88p styleOf, the 'tint' roll) */
+const DIGEST = '20946bcda07dded6490f880d9d42f0c50374228788a515a300f459f6eea26f7e';
 { const h = crypto.createHash('sha256');
   for (const w of ['poor', 'middle', 'rich']) for (let i = 0; i < 10000; i++) {
     const H = X.house({ wealth: w, seed: 1000003 * i + 17, id: w + '-' + i });
