@@ -19,7 +19,7 @@ function vldWattle(a,b,y,h,c){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ry=Math.at
  for(let i=0;i<=k;i++)vPst('vPost',a[0]+(b[0]-a[0])*i/k,y,a[1]+(b[1]-a[1])*i/k,.04,h+rr(.02,.14),c);
  for(let j=0;j<Math.round(h/.13);j++){const off=(j%2?.025:-.025);vB('vWood',(a[0]+b[0])/2+nx*off,y+.06+j*.13,(a[1]+b[1])/2+nz*off,L,.09,.05,ry,c.clone().multiplyScalar(j%3?1:.88));}}
 // a trough hewn from a log: the log, its dark hollow, a skin of water or slops
-function vldTrough(x,y,z,ry,L,c,wet){vB('vWood',x,y,z,L,.42,.55,ry,c);vB('vDarkB',x,y+.43,z,L-.25,.02,.36,ry);if(wet)vldWater(x,y+.4,z,L-.3,.32,ry,wet);}
+function vldTrough(x,y,z,ry,L,c,wet){vB('vWood',x,y,z,L,.42,.55,ry,c);vB('vClayB',x,y+.43,z,L-.25,.02,.36,ry,vC(0x2f5a5a));if(wet)vldWater(x,y+.4,z,L-.3,.32,ry,wet);}
 // a two-wheeled farm cart: board bed with raves, two spoked wheels (hoops on a stave hub), shafts resting on the ground
 function vldCart(x,y,z,ry,c){const R=.62;const p=(lx,lz)=>loc(x,z,lx,lz,ry);
  {const q=p(0,0);vB('vWood',q[0],y+R+.1,q[1],1.5,.12,2.5,ry,c);}
@@ -46,9 +46,9 @@ function vldLogs(x,y,z,ry,L,rows,c){for(let r=0;r<rows;r++){const n=rows-r;for(l
 function vldDugout(x,y,z,ry,L,c){const p=(lx,lz)=>loc(x,z,lx,lz,ry);
  {const q=p(-L*.3,0);kput('vStave',[q[0],y,q[1]],vQ(ry,0,-Math.PI/2),[.36,L*.6,.3],c);}
  for(const s of[-1,1]){const q=p(s*L*.3,0);kput('vPostB',[q[0],y,q[1]],vQ(ry,0,-s*Math.PI/2),[.34,L*.16,.28],c);const e=p(s*L*.43,0);kput('vPostB',[e[0],y+.04,e[1]],vQ(ry,0,-s*Math.PI/2),[.24,L*.08,.2],c);}
- {const q=p(0,0);vB('vDarkB',q[0],y+.26,q[1],L*.7,.04,.42,ry);const a=p(-L*.25,-.32),b=p(L*.12,.3);vBeam([a[0],y+.34,a[1]],[b[0],y+.34,b[1]],.06,vC(0x8a6a48));}}
+ {const q=p(0,0);vB('vStone',q[0],y+.26,q[1],L*.7,.04,.42,ry,vC(0x5a4a40));const a=p(-L*.25,-.32),b=p(L*.12,.3);vBeam([a[0],y+.34,a[1]],[b[0],y+.34,b[1]],.06,vC(0x8a6a48));}}
 // a carrying basket (a short stave tub tinted as wicker), optionally with a catch in it
-function vldBasket(x,y,z,r,fish){vPst('vStave',x,y,z,r,r*1.3,vC(vPick([0xb09a6a,0x9a845a,0xc0a878])));vB('vDarkB',x,y+r*1.3,z,r*1.5,.02,r*1.5,0);
+function vldBasket(x,y,z,r,fish){vPst('vStave',x,y,z,r,r*1.3,vC(vPick([0xb09a6a,0x9a845a,0xc0a878])));vB('vClayB',x,y+r*1.3,z,r*1.5,.02,r*1.5,0,vC(0x6a5034));
  if(fish)for(let k=0;k<3;k++)kput('vBallW',[x+rr(-r*.4,r*.4),y+r*1.3+.02,z+rr(-r*.4,r*.4)],qEuler(0,rng()*TAU,Math.PI/2),[.05,.18,.04],vC(vPick([0xa8b0b0,0x8a9494])));}
 
 // ---------------------------------------------------------------- FARMHOUSE (middle): the farm belt's homestead
@@ -228,7 +228,7 @@ function buildVernBoatyard(G,o){reseed(8531+(o.v|0));const wood=vC(vPick(VPAL.wo
  {const BXs=6.2,BZ=4.8;for(const z of[BZ-1.6,BZ+1.6]){for(const s of[-1,1])vBeam([BXs+s*.5,0,z],[BXs+s*.1,1.0,z],.08,woodP);vB('vWood',BXs,.95,z,1.1,.1,.14,0,woodP);}
   vB('vWood',BXs,1.05,BZ,.62,.6,4.4,0,wood.clone().multiplyScalar(.8));for(let k=-2;k<=2;k++)vB('vIron',BXs,1.02,BZ+k*1,.68,.66,.06,0,iron);
   vB('vWood',BXs,1.15,BZ+2.25,.5,.4,.06,0,vC(0x5a3e2a));kput('vWood',[BXs+.1,1.3,BZ+2.6],qEuler(.1,0,0),[.22,.04,1.0],wood);   // its door, a plank coming out
-  const fx=BXs+1.6,fz=BZ+2.4;vB('vStone',fx,0,fz,1.2,.5,1.2,0,vC(0x7a7068));vB('vDarkB',fx,.1,fz+.6,.5,.3,.04,0);vBall('vEmber',fx,.22,fz+.5,.12);
+  const fx=BXs+1.6,fz=BZ+2.4;vB('vStone',fx,0,fz,1.2,.5,1.2,0,vC(0x7a7068));vB('vRustB',fx,.1,fz+.6,.5,.3,.04,0);vBall('vEmber',fx,.22,fz+.5,.12);
   vPst('vTankR',fx,.5,fz,.42,.8,null);vBeam([fx,1.3,fz],[BXs+.2,1.35,BZ+2.0],.08,null,'vPipeR');vnChimney(fx+.3,1.3,fz-.3,.9,.07,true);
   for(let k=0;k<6;k++){const a=-.6+k*.24;vPst('vPost',BXs-1.4+Math.sin(a)*1.6,0,BZ-.6+Math.cos(a)*1.6-1.6,.04,.7,woodP);}   // the bending form's pegs
   for(let k=0;k<5;k++){const a0=-.6+k*.24,a1=a0+.24;vBeam([BXs-1.4+Math.sin(a0)*1.55,.5,BZ-2.2+Math.cos(a0)*1.55],[BXs-1.4+Math.sin(a1)*1.55,.5,BZ-2.2+Math.cos(a1)*1.55],.06,wood);}}
@@ -251,7 +251,7 @@ function buildVernBoatyard(G,o){reseed(8531+(o.v|0));const wood=vC(vPick(VPAL.wo
   vnWaterButt(WX+W/2+.6,0,WZ-1.8,.4,1.0);vnChimney(WX-W/2+1.2,top+.4,WZ-1.5,2.4,.12,true);}
  // timber: logs seasoning behind the shed, stickered plank stacks, a sawpit with a log on its trestle
  vldLogs(SX,0,-9.4,0,7.6,3,woodP);vldStack(2.4,0,2.4,Math.PI/2,5.2,4,wood);vldStack(11.2,0,4.2,Math.PI/2,4.4,3,woodP);
- {const px=2.3,pz=-4.4;vB('vDarkB',px,-.02,pz,1.0,.06,3.4,0);for(const s of[-1,1])vB('vWood',px+s*.6,0,pz,.14,.3,3.6,0,woodP);
+ {const px=2.3,pz=-4.4;vB('vStone',px,-.02,pz,1.0,.06,3.4,0,vC(0x4a4640));for(const s of[-1,1])vB('vWood',px+s*.6,0,pz,.14,.3,3.6,0,woodP);
   kput('vPostB',[px,.55,pz-1.8],qEuler(Math.PI/2,0,0),[.3,3.6,.3],woodP);vB('vIron',px,.5,pz+.2,.04,1.6,.3,0,iron);}
  // a river skiff finished and turned over on trestles
  {const kx=10.4,kz=.4;for(const s of[-1,1])vB('vWood',kx+s*1.4,0,kz,.15,.8,1.2,0,woodP);

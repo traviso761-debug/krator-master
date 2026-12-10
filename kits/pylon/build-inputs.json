@@ -93,16 +93,16 @@
     "kits/iziz-vernacular/src/69e5-iziz-openings.js": "951bf3c9679dcddc4275465c1b1f58b8bce43630e667aee5b7dd74a5008ac9c7",
     "kits/iziz-vernacular/src/69f-iziz-fixtures.js": "051a517813ef02267e3075f08614c43867cefc7b60f5d76bda211388c887c643",
     "kits/iziz-vernacular/src/70-vern-dwellings.js": "b74c970628c7f5407c1292b4fab1b4cb6331293fda5d048296b35e9d38451579",
-    "kits/iziz-vernacular/src/71-vern-trade.js": "7607b4a09af47ad07733d8647ece9e7bb296fe6662cc1555a0beca5cd22de94d",
+    "kits/iziz-vernacular/src/71-vern-trade.js": "1f2ad19e74c2a556305715d0ec2eafb197c3934f03c2d3fa3ac73647dc1913ca",
     "kits/iziz-vernacular/src/71a-vern-food.js": "66529319724c6adc586d2edd3c8caca76df09a3b34fb3998eee6eecbe0d0e1b0",
-    "kits/iziz-vernacular/src/71b-vern-cloth.js": "4e2d400bb8d380b74acc48fb2dfc8a66a67295b977c403b7c2a036e29c8d2991",
-    "kits/iziz-vernacular/src/71c-vern-craft.js": "f0ebade1aa442f2ef266f395a4da634dfb31f2b490ba938efa34ed0b7d59abf3",
-    "kits/iziz-vernacular/src/72-vern-civic.js": "57a295513c1af913574b808e5de2c043e8fcbf8ff89cdf3064f8251044389e98",
-    "kits/iziz-vernacular/src/73-vern-infra.js": "a7c884d57e7b6cab3463b9476608b1742f4493dbc6b9bf6e87bd417a50ae525d",
-    "kits/iziz-vernacular/src/73b-vern-works.js": "33c6be7a29b3f45a8583c4f54452adbe44bddc50a1add2fc938d10b56f19aba1",
-    "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
+    "kits/iziz-vernacular/src/71b-vern-cloth.js": "d6077f547747e0bb6297fbfe8959349dda1cc373caad7193cfc14385504607ab",
+    "kits/iziz-vernacular/src/71c-vern-craft.js": "d24765fe1aea8c6de5324e27736a6410a67b4e7d41fdea52ad208484502a59be",
+    "kits/iziz-vernacular/src/72-vern-civic.js": "a01a631c0bc9c73b09ed1f80e0207f8b184eb8ed380308d1577f69e59b4f1c17",
+    "kits/iziz-vernacular/src/73-vern-infra.js": "e418d2c9a3759407413092316b9030011cb90b3afa9e44f51c420be63bdd683d",
+    "kits/iziz-vernacular/src/73b-vern-works.js": "8a81a5f19eddddbcd388d49e7879eddb61ab84795703df05bef9ca23fdb73651",
+    "kits/iziz-vernacular/src/73c-vern-land.js": "444e3b13debc3fc645707fc383086efbc172e48e8523f5a17095617d7f2918df",
     "kits/iziz-vernacular/src/73d-vern-docks.js": "12387e2cf4b742ee995e3c6ca4c53d87eacb78bb196ddb95ad1b9142c2388cf1",
-    "kits/iziz-vernacular/src/74-vern-guilds.js": "309e48d88dfc272c8b27935cb9edc1a4f5166c58b069cdd81249c5b2f372f277",
+    "kits/iziz-vernacular/src/74-vern-guilds.js": "cd8fce4b44ff34d8619b6da9fe1664545583c85469be0f1c503c85a5869744a0",
     "kits/iziz-vernacular/src/74b-vern-frontier.js": "90565a75372dafa976b3d42030b8483385fe64aae7e76937fbc5246d1443997e",
     "kits/iziz-vernacular/src/74z-vern-trades.js": "68f70fe6f59b2b591beb99df7465ad2b73f1f205906bbb46092e418034a8b362",
     "kits/post-apoc/src/10-core.js": "674334cefa9c57737ee957c856abf9f5fb538603109e053e0970dc813996e85b",
@@ -487,18 +487,18 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/pylon/build-manifest-kit.json": "435dc7049612947bd5cacd3895d460ccf7190db103d2e8d26976b344ce1bdc09",
+    "kits/pylon/build-manifest-kit.json": "ccb9c2a4ca238ac12cd2855f7fe1f23cd125e922327b3a1d103adb266b279702",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "8affef8e388d944aa9852cbbab59901dcb1893184e0a61732c145be8a01063ff"
+    "kits/pylon/dist/pylon.html": "cc3fee80ef669009a27bbaaa17444159e757cb90288bd69b52fda409a92b8694"
    },
    "outputs_raw": {
-    "kits/pylon/build-manifest-kit.json": "435dc7049612947bd5cacd3895d460ccf7190db103d2e8d26976b344ce1bdc09",
+    "kits/pylon/build-manifest-kit.json": "ccb9c2a4ca238ac12cd2855f7fe1f23cd125e922327b3a1d103adb266b279702",
     "kits/pylon/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/pylon/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
     "kits/pylon/dist/iziz.tex.pylon.js": "b55002cc7cadea946a90eae4ae8210246a5635dab63c413e1ea803b75d05fa6f",
-    "kits/pylon/dist/pylon.html": "8affef8e388d944aa9852cbbab59901dcb1893184e0a61732c145be8a01063ff"
+    "kits/pylon/dist/pylon.html": "cc3fee80ef669009a27bbaaa17444159e757cb90288bd69b52fda409a92b8694"
    }
   }
  }
