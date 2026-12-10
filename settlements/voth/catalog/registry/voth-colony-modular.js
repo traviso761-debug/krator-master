@@ -236,7 +236,7 @@
           const p = onEdge(c, g, ed, L * t, 0.42);
           F.box(p[0], jy + 0.9, p[1], ed === 'S' || ed === 'N' ? 0.16 : 0.06, 0.6, ed === 'S' || ed === 'N' ? 0.06 : 0.16, 0, SCREEN, FAM.bamboo);
         }
-      } else {
+      } else if (c.storeys > 0) {
         const wcol = { uw_tarred: TARRED, uw_batten: C.timber, uw_bamboo: BAMBOO, uw_mat: MAT, uw_carved: CARVED, uw_shutter: C.timber, uw_stone: C.stone }[up];
         const wfam = { uw_tarred: FAM.tarred, uw_batten: FAM.timber, uw_bamboo: FAM.bamboo, uw_mat: FAM.mat, uw_carved: FAM.carved, uw_shutter: FAM.timber, uw_stone: C.stoneFam }[up];
         const H2 = c.h * c.storeys;
@@ -310,7 +310,7 @@
         }
         continue;
       }
-      const sill = p.sill, ww = id === 'win_slit' ? 0.2 : id === 'gw_vent' ? 0.55 : 0.8, wh = id === 'win_slit' ? 0.7 : id === 'gw_vent' ? 0.3 : id === 'win_lancet' ? 1.3 : 1.0;
+      const sill = p.sill, ww = id === 'win_slit' ? 0.2 : id === 'gw_vent' ? 0.55 : 0.8, wh = id === 'win_slit' ? 0.7 : id === 'gw_vent' ? 0.3 : id === 'win_lancet' ? 1.3 : id === 'gw_lancet' ? 1.9 : 1.0;
       const by = y + sill;
       /* the opening is never an empty void (the owner's rule): a dark inner lattice of split bamboo behind every kind */
       faceBox(c, g, ed, t, by, ww, wh, 0.08, off, SCREEN, FAM.bamboo);
@@ -323,7 +323,7 @@
         for (const sg of [-1, 1]) faceBox(c, g, ed, t + sg * (ww / 2 + 0.22), by, 0.42, wh, 0.05, off + 0.03, C.trim, FAM.timber);
       } else if (id === 'win_blind') {
         faceBox(c, g, ed, t, by + wh * 0.45, ww + 0.06, wh * 0.55, 0.04, off + 0.06, MAT, FAM.mat);
-      } else if (id === 'win_lancet') {
+      } else if (id === 'win_lancet' || id === 'gw_lancet') {
         faceBox(c, g, ed, t, by, ww - 0.12, wh - 0.1, 0.03, off + 0.06, 0x7fa9b8, 'glass');
         const a = onEdge(c, g, ed, t - ww / 2, off + 0.05), b = onEdge(c, g, ed, t + ww / 2, off + 0.05), q = onEdge(c, g, ed, t, off + 0.05);
         F.beam(a[0], by + wh, a[1], q[0], by + wh + 0.4, q[1], along ? 0.12 : 0.14, along ? 0.14 : 0.12, C.trim, FAM.timber);
@@ -448,6 +448,14 @@
       } else if (id === 'an_cistern') {
         F.cyl(x, 0, z, w / 2 - 0.05, 1.6, 0, C.stone, C.stoneFam);
         F.cyl(x, 1.55, z, w / 2 - 0.25, 0.06, 0, WATER, 'glass');
+      } else if (id === 'an_stable') {
+        /* the stable range: stone stalls' back wall, posts on the yard side, a long thatch saddle, mangers and a hay rack */
+        F.box(x, 0, z - d / 2 + 0.25, w, 2.4, 0.5, 0, C.stone, C.stoneFam);
+        for (let i = 0; i <= 4; i++) { const zz = z - d / 2 + 0.6 + (d - 0.9) * i / 4; F.box(x + w / 2 - 0.15, 0, zz, 0.2, 2.4, 0.2, 0, C.timber, FAM.timber); F.box(x - w / 2 + 0.15, 0, zz, 0.2, 2.4, 0.2, 0, C.timber, FAM.timber); }
+        for (let i = 1; i < 4; i++) F.box(x, 0, z - d / 2 + d * i / 4, w - 0.4, 1.3, 0.08, 0, shade(C.timber, 0.1), FAM.timber);
+        const tan = Math.tan(45 * Math.PI / 180), rise = (w / 2 + 0.4) * tan;
+        for (const sg of [1, -1]) F.beam(x + sg * (w / 2 + 0.4), 2.4, z, x, 2.4 + rise, z, 0.18, d + 0.6, tc, tf);
+        for (const sg of [1, -1]) F.pyrRoof(x, 2.4, z + sg * d / 2, w, rise - 0.1, 0.08, 0, C.timber, FAM.timber);
       } else if (id === 'an_privy') {
         F.box(x, 0, z, w, 2.0, d, 0, BAMBOO, FAM.bamboo);
         F.beam(x, 2.3, z - d / 2 - 0.15, x, 2.0, z + d / 2 + 0.15, w + 0.3, 0.12, tc, tf);
@@ -509,6 +517,28 @@
         else if (id === 'dr_diamondMark') { const p = onEdge(c0, g0, 'S', c0.w / 2, 0.05); diamond(p[0], g0.top - 0.6, p[1], 0.4, C.trim, true, FAM.timber); }
         else if (id === 'dr_rainChain') { const p = onEdge(c0, g0, 'S', 0.3, 0.6); F.rod(p[0], 0.5, p[1], p[0], g0.top - 0.1, p[1], 0.03, COPPER, FAM.copper); F.cyl(p[0], 0, p[1], 0.22, 0.5, 0, JAR, 'terracotta'); }
         else if (id === 'dr_patch') { const p = onEdge(c0, g0, 'S', c0.w * 0.7, 0.04); F.box(p[0], g0.base + 0.6, p[1], 0.9, 0.7, 0.04, 0, shade(C.timber, 0.25), FAM.timber); }
+        else if (id === 'dr_bellFrame') {
+          /* two posts and a beam beside the chapel's front, the bell hung under a little thatch cap */
+          for (const sg of [-0.7, 0.7]) F.box(dx + sg, 0, yard, 0.22, 3.4, 0.22, 0, C.timber, FAM.timber);
+          F.box(dx, 3.3, yard, 1.8, 0.2, 0.24, 0, C.timber, FAM.timber);
+          F.frustum(dx, 2.5, yard, 0.24, 0.12, 0.7, 0, 0x8a6a3a, 'bronze', 12);
+          F.pyrRoof(dx, 3.5, yard, 2.0, 0.6, 0.7, 0, C.palm, FAM.palm);
+          dx += 2.2;
+        }
+        else if (id === 'dr_sunDisc') {
+          /* the Sun's gilt disc on the front gable, its rays as a ring of short rods */
+          const p = onEdge(c0, g0, 'S', c0.w / 2, 0.12), cy = g0.top + (c0.w / 2) * Math.tan((c0.pitch || 45) * Math.PI / 180) * 0.45;
+          F.rod(p[0], cy, p[1], p[0], cy, p[1] + 0.08, 0.5, GOLD, 'gold');
+          for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; F.rod(p[0] + Math.cos(a) * 0.55, cy + Math.sin(a) * 0.55, p[1] + 0.05, p[0] + Math.cos(a) * 0.8, cy + Math.sin(a) * 0.8, p[1] + 0.05, 0.03, GOLD, 'gold'); }
+        }
+        else if (id === 'dr_scales') {
+          /* the crown's resin scales: a beam on a post, two pans, weights stacked by it */
+          const p = onEdge(c0, g0, 'S', c0.w * 0.75, 1.2);
+          F.box(p[0], 0, p[1], 0.16, 2.2, 0.16, 0, C.timber, FAM.timber);
+          F.box(p[0], 2.1, p[1], 1.6, 0.08, 0.08, 0, IRON, 'metal');
+          for (const sg of [-0.75, 0.75]) { F.rod(p[0] + sg, 2.1, p[1], p[0] + sg, 1.2, p[1], 0.01, IRON, 'metal'); F.cyl(p[0] + sg, 1.15, p[1], 0.3, 0.05, 0, 0x8a6a3a, 'bronze'); }
+          F.box(p[0] + 1.2, 0, p[1], 0.5, 0.4, 0.4, 0, IRON, 'metal');
+        }
         else if (id === 'dr_salvage') { const p = onEdge(c0, g0, 'S', c0.w * 0.3, 0.05); F.box(p[0], g0.base + 0.3, p[1], 1.1, 0.9, 0.06, 0, 0x6a6a60, 'wood'); }
       }
     }
@@ -572,6 +602,14 @@
       { occupant: 'trader', zone: 'isle' }, { occupant: 'planter', zone: 'cloud', state: 'working' }],
     districts: ['plantation', 'wealthy'], wealthBand: [0.66, 1.0],
     blurb: 'Planters\' and factors\' houses over the groves: an arcaded tuff basement, a wrap-round veranda, horned hips in fired tile or Zey\'danin copper, the crop\'s works, the servants\' range.'
+  });
+  registerColonyEntry({
+    key: 'voth_colony_civic', name: 'Throne Colony: Civic Buildings', base: 4601,
+    wealths: ['rich', 'rich', 'rich', 'rich', 'rich'],
+    opts: [{ civic: 'chapel', zone: 'wet', blend: 0.8 }, { civic: 'chapel', zone: 'isle', blend: 0.2 }, { civic: 'garrison', zone: 'savanna' },
+      { civic: 'resinHouse', zone: 'wet' }, { civic: 'waystation', zone: 'cloud', blend: 0.7 }],
+    districts: ['civic', 'frontier'], wealthBand: [0.5, 1.0],
+    blurb: 'The colonies\' four civic buildings: the Sun chapel (a tall stone nave under horned tile or Zey\'danin copper, the Sun\'s gilt disc on its gable, a bell frame), the garrison post (a blockhouse and a barracks range in a stockade round a drill yard), the resin house where the crown weighs the Ranj (stone to the eaves, a barred strongroom, the scales), and the waystation on the cart road (a stable range and a cistern).'
   });
   registerColonyEntry({
     key: 'voth_colony_lines', name: 'Throne Colony: Labour Lines', base: 4401,

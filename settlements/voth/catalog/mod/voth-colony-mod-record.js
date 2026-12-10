@@ -69,6 +69,7 @@ const VCMOD = (function () {
   win_blank:   { slot: 'window', wealth: ALL, tris: 0, name: 'blank wall' },
   gw_vent:     { slot: 'window', wealth: ALL, tris: 30, sill: 2.0, ground: true, name: 'high ground-storey vent' },
   gw_grille:   { slot: 'window', wealth: MR, tris: 80, sill: 1.0, ground: true, name: 'iron-grilled ground-storey window' },
+  gw_lancet:   { slot: 'window', wealth: R, tris: 150, sill: 1.6, ground: true, glass: true, civic: true, name: 'a chapel\'s tall glazed lancet' },
   /* access to the living storey (4) */
   st_ladder:   { slot: 'access', wealth: ['poor'], tris: 40, name: 'notched-log ladder' },
   st_outside:  { slot: 'access', wealth: ALL, tris: 160, name: 'outside stair to the veranda' },
@@ -103,6 +104,7 @@ const VCMOD = (function () {
   an_privy:    { slot: 'annex', wealth: ALL, tris: 60, w: 1.2, d: 1.2, name: 'privy' },
   an_watchtower:{ slot: 'annex', wealth: ALL, tris: 380, w: 3.0, d: 3.0, guard: true, name: 'watch tower (the overseer\'s post)' },
   an_servants: { slot: 'annex', wealth: R, tris: 360, w: 3.6, d: 7.2, name: 'servants\' range' },
+  an_stable:   { slot: 'annex', wealth: R, tris: 420, w: 4.8, d: 8.4, civic: true, name: 'the waystation\'s stable range' },
   /* yard (6) */
   y_bamboo:    { slot: 'yard', wealth: ALL, tris: 120, name: 'bamboo fence' },
   y_laterite:  { slot: 'yard', wealth: MR, tris: 140, name: 'laterite yard wall' },
@@ -118,7 +120,10 @@ const VCMOD = (function () {
   dr_jars:     { slot: 'dress', wealth: ALL, tris: 80, name: 'water jars and crates' },
   dr_rainChain:{ slot: 'dress', wealth: MR, tris: 50, name: 'rain chain into a jar' },
   dr_patch:    { slot: 'dress', wealth: ALL, tris: 40, name: 'a patched roof or wall' },
-  dr_salvage:  { slot: 'dress', wealth: PM, tris: 60, salvage: true, name: 'ship salvage: a hatch cover, planks off a wreck' }
+  dr_salvage:  { slot: 'dress', wealth: PM, tris: 60, salvage: true, name: 'ship salvage: a hatch cover, planks off a wreck' },
+  dr_bellFrame:{ slot: 'dress', wealth: R, tris: 160, civic: true, name: 'the chapel\'s bell frame' },
+  dr_sunDisc:  { slot: 'dress', wealth: R, tris: 120, civic: true, gilt: true, name: 'the Sun\'s disc on the chapel\'s front gable' },
+  dr_scales:   { slot: 'dress', wealth: R, tris: 140, civic: true, name: 'the crown\'s resin scales under the eaves' }
  };
  for (const k in PARTS) PARTS[k].lit = false;
 
@@ -131,7 +136,10 @@ const VCMOD = (function () {
  const LABOURS = ['slave', 'indentured', 'hired'];
  const FRAMES = ['clearing', 'stilt', 'bahay', 'planter', 'lines', 'blockhouse'];
  const FRAME_WEALTH = { clearing: ['poor'], stilt: PM, bahay: MR, planter: R, lines: ['poor'], blockhouse: MR };
- const STONE_FRAMES = ['bahay', 'planter', 'blockhouse'];
+ /* the four civic buildings (a fixed plan each, wealth 'rich', option civic): not drawn by the frame menus, so not in FRAMES */
+ const CIVIC = ['chapel', 'garrison', 'resinHouse', 'waystation'];
+ const CIVIC_OCC = { chapel: 'colonist', garrison: 'overseer', resinHouse: 'trader', waystation: 'trader' };
+ const STONE_FRAMES = ['bahay', 'planter', 'blockhouse'].concat(CIVIC);
  const OCC_WEALTH = { planter: R, colonist: ALL, overseer: MR, trader: ALL, fisher: PM, convert: PM, labourer: ['poor'] };
  const OCC_WEIGHT = {
   poor:   [['colonist', 4], ['fisher', 3], ['convert', 3], ['labourer', 2], ['trader', 1]],
@@ -153,7 +161,7 @@ const VCMOD = (function () {
   middle: { lot: [35, 24], front: 2.4, frame: [['stilt', 2], ['bahay', 5], ['blockhouse', 2]] },
   rich:   { lot: [40, 32], front: 3.0, frame: [['bahay', 3], ['planter', 5], ['blockhouse', 1]] }
  };
- const CAP = { poor: 4000, middle: 9000, rich: 18000 }, CAP_LINES = 6000;
+ const CAP = { poor: 4000, middle: 9000, rich: 18000 }, CAP_LINES = 6000, CAP_CIVIC = 24000;
  const PITCH = { wet: [45, 55], isle: [45, 55], savanna: [35, 45], cloud: [40, 50] };
  const MAXSPAN = 4.8, MAXSPAN_CLOUD = 3.6;
  /* the guard rate on plantation houses, by zone (the owner: one in three; the contested zones one in two) */
@@ -167,7 +175,8 @@ const VCMOD = (function () {
  /* the lot's context: every option, drawn from the seed when the caller gives none */
  function ctx(seed, wealth, o) {
   o = o || {};
-  const occupant = isIn(OCCUPANTS, o.occupant) && isIn(OCC_WEALTH[o.occupant], wealth) ? o.occupant : pickW(seed, 'occupant', OCC_WEIGHT[wealth]);
+  const civic = wealth === 'rich' && isIn(CIVIC, o.civic) ? o.civic : null;
+  const occupant = civic ? CIVIC_OCC[civic] : isIn(OCCUPANTS, o.occupant) && isIn(OCC_WEALTH[o.occupant], wealth) ? o.occupant : pickW(seed, 'occupant', OCC_WEIGHT[wealth]);
   const zone = isIn(ZONES, o.zone) ? o.zone :
    pickW(seed, 'zone', occupant === 'fisher' ? [['isle', 3], ['wet', 2]] : [['wet', 4], ['isle', 2], ['savanna', 2], ['cloud', 1.5]]);
   const gm = zone === 'wet' ? [['basalt', 3], ['tuff', 3], ['laterite', 3]] : zone === 'isle' ? [['coral', 4], ['basalt', 2]] :
@@ -175,7 +184,7 @@ const VCMOD = (function () {
   const ground = isIn(GROUNDS, o.ground) ? o.ground : pickW(seed, 'ground', gm);
   const bl = { convert: [.75, 1], planter: [.4, .9], colonist: [.2, .8], trader: [.3, .8], overseer: [.1, .5], fisher: [.5, .9], labourer: [.4, .7] }[occupant];
   const blend = o.blend != null && isFinite(+o.blend) ? r2(clamp(+o.blend, 0, 1)) : r2(bl[0] + (bl[1] - bl[0]) * u(seed, 'blend', 1));
-  const plantation = isIn(PLANTATION, occupant);
+  const plantation = !civic && isIn(PLANTATION, occupant);
   let crop = isIn(CROPS, o.crop) ? o.crop : null;
   let state = isIn(STATES, o.state) ? o.state : null;
   if (!state) state = crop === 'coffee' || crop === 'sugar' ? 'converted' :
@@ -188,7 +197,7 @@ const VCMOD = (function () {
   const harbour = o.harbour != null ? !!o.harbour : zone === 'isle' || occupant === 'fisher' ? true :
    u(seed, 'harbour', 1) < (occupant === 'trader' ? .6 : .1);
   const nb = o.bays == null ? NaN : Math.round(+o.bays), bays = isFinite(nb) ? clamp(nb, 4, 8) : null;
-  return { occupant, zone, ground, blend, state, crop, labour, harbour, bays, plantation };
+  return { occupant, zone, ground, blend, state, crop, labour, harbour: civic ? false : harbour, bays, plantation, civic };
  }
 
  function pickFrame(seed, wealth, C) {
@@ -231,6 +240,8 @@ const VCMOD = (function () {
 
  function guardOf(seed, wealth, kind, C) {
   if (kind === 'blockhouse') return 'blockhouse';
+  if (kind === 'garrison') return 'stockade';
+  if (C.civic) return 'none';
   if (C.occupant === 'labourer') return C.labour === 'slave' ? 'stockade' : 'none';
   if (C.occupant === 'overseer') return u(seed, 'guardKind', 1) < .5 ? 'stockade' : 'blockhouse';
   const p = C.plantation ? GUARD_P[C.zone] : GUARD_OTHER[C.zone];
@@ -240,7 +251,7 @@ const VCMOD = (function () {
 
  function frameOf(seed, wealth, kind0, o) {
   const C = ctx(seed, wealth, o), M = WEALTH[wealth];
-  const kind = pickFrame(seed, wealth, C);
+  const kind = C.civic || pickFrame(seed, wealth, C);
   const cloud = C.zone === 'cloud';
   const hh = wealth === 'rich' ? 3.0 : wealth === 'middle' ? 2.7 : 2.4;
   const cells = [];
@@ -266,6 +277,27 @@ const VCMOD = (function () {
   } else if (kind === 'lines') {
    const n = C.bays != null ? C.bays : irng(seed, 'n', 4, 8);
    rowX(seed, cells, 0, 0, n, 3.6, 0, .9, 2.4, ['bay'], 5, 5);
+  } else if (kind === 'chapel') {
+   /* the Sun chapel: a tall tuff or basalt nave, its ridge running back from the street gable, a sacristy at the back */
+   const span = cloud ? 3.6 : 4.8, len = mods(seed, 'nave', 16, 20);
+   cells.push(cell('c0', 0, 0, 'z', len, span, 4.2, 0, 0, 'nave', { storeys: 0 }));
+   cells.push(cell('c1', span, 0, 'x', 3.6, 3.6, 3.0, 0, 0, 'sacristy', { storeys: 0 }));
+  } else if (kind === 'garrison') {
+   /* the garrison post: a blockhouse tower, a two-storey barracks range, all in a stockade round a drill yard */
+   const ts = cloud ? 3.6 : 4.8, span = cloud ? 3.6 : 4.2;
+   tower = { id: 'c0', storeys: 2 };
+   cells.push(cell('c0', 0, 0, 'x', ts, ts, LOWER, 0, 2.7, 'tower', { storeys: 2 }));
+   rowX(seed, cells, ts, 0, 3, span, LOWER, 0, 2.7, ['barracks', 'barracks', 'store'], 8, 10);
+   lot = { w: 46, d: 40 };
+  } else if (kind === 'resinHouse') {
+   /* the resin house: a stone grading hall and the factor's office over it, the strongroom at the end, stone to the eaves */
+   const span = cloud ? 3.6 : 4.8;
+   cells.push(cell('c0', 0, 0, 'x', 3.6, 3.6, LOWER, 0, 0, 'strong', { storeys: 0 }));
+   rowX(seed, cells, 3.6, 0, 2, span, LOWER, 0, 2.7, ['grading', 'office'], 9, 11);
+  } else if (kind === 'waystation') {
+   /* the waystation on the cart road: a long stone-and-timber house with a stable range and a cistern */
+   const span = cloud ? 3.6 : 4.2;
+   rowX(seed, cells, 0, 0, 3, span, LOWER, 0, 2.7, ['taproom', 'kitchen', 'sleep'], 8, 10);
   } else { /* blockhouse: the stone tower, its timber fighting storey jettied over the top, and a low range */
    const ts = cloud ? 3.6 : pickW(seed, 'tspan', [[4.2, 1], [4.8, 1]]);
    tower = { id: 'c0', storeys: 2 };
@@ -284,7 +316,7 @@ const VCMOD = (function () {
   const ann = [];
   for (let i = 0; i < 5; i++) ann.push({ id: 'ann.' + i, side: ['E', 'W', 'N', 'N', 'N'][i] });
   const frame = { kind, module: MOD, cells, edges: edges(cells), W, D, cx: 0, cz: r3(dz + z1 - D / 2),
-   storeys: tower ? 3 : (cells.some(c => c.lower > 0) ? 2 : 1), tower, ann, guard, ctx: C };
+   storeys: tower ? 3 : Math.max.apply(null, cells.map(c => (c.lower > 0 ? 1 : 0) + c.storeys)), tower, ann, guard, ctx: C, civic: C.civic };
   return { lot, frame };
  }
 
@@ -309,6 +341,13 @@ const VCMOD = (function () {
  function roofOf(seed, wealth, F, S, c) {
   const thatch = S.zone === 'savanna' || S.zone === 'cloud' ? 'r_grass' : 'r_palm', rk = rowKey(F, c), wing = rk !== 'main';
   const horns = wealth !== 'poor' && S.blend >= .4;
+  /* civic: the chapel in horned tile or Zey'danin copper, the rest in fired tile (the garrison's tower and the waystation may
+     take horns) */
+  if (F.civic) {
+   if (F.kind === 'chapel') return horns && u(seed, 'chRoof', 1) < .6 ? 'r_hornedTile' : 'r_copper';
+   if (F.kind === 'waystation' && horns && u(seed, 'wsRoof', 1) < .5) return 'r_hornedTile';
+   return 'r_tile';
+  }
   if (F.kind === 'clearing' && c.id !== 'c0' && u(seed, 'shed' + c.id, 1) < .3) return 'r_shed';
   if (wealth === 'poor') return thatch;
   if (F.kind === 'planter' && !wing) return horns ? 'r_hipHorned' : (u(seed, 'cu' + rk, 1) < .3 ? 'r_copper' : 'r_tile');
@@ -345,14 +384,16 @@ const VCMOD = (function () {
    else slots[c.id + '.posts'] = F.kind === 'stilt' ? pickW(seed, 'posts' + c.id, [['p_pile', 5], ['p_column', S.ground === 'basalt' ? 2 : 0], ['p_stonePier', poor ? 0 : 2]]) : 'p_pile';
    if (F.kind === 'planter' && c.use !== 'service' && c.use !== 'store' && E[c.id].S.free > 0) slots[c.id + '.posts'] = 'p_arcade';
    let up;
-   if (c.use === 'tower') up = 'uw_stone';
+   if (c.storeys === 0) up = null;   /* a chapel's nave, a sacristy, a strongroom: one stone storey to the eaves */
+   else if (c.use === 'tower' || F.kind === 'resinHouse') up = 'uw_stone';
+   else if (F.kind === 'garrison') up = 'uw_tarred';
    else if (cloud) up = pickW(seed, 'upper' + c.id, [['uw_tarred', 4], ['uw_batten', 3], ['uw_stone', poor ? 0 : 2]]);
    else if (F.kind === 'lines') up = pickW(seed, 'upper' + c.id, S.labour === 'slave' ? [['uw_batten', 1]] : [['uw_bamboo', 3], ['uw_mat', 2], ['uw_batten', 1]]);
    else if (poor) up = pickW(seed, 'upper' + c.id, [['uw_bamboo', 4], ['uw_mat', 3], ['uw_batten', 2]]);
    else if (wealth === 'middle') up = pickW(seed, 'upper' + c.id, [['uw_tarred', 4], ['uw_batten', 3], ['uw_mat', 1], ['uw_shutter', 2]]);
    else up = pickW(seed, 'upper' + c.id, [['uw_tarred', 3], ['uw_carved', c.use === 'hall' ? 4 : 1], ['uw_shutter', 3], ['uw_batten', 1]]);
    if (guarded && (up === 'uw_shutter' || up === 'uw_mat')) up = 'uw_batten';
-   slots[c.id + '.upper'] = up;
+   if (up) slots[c.id + '.upper'] = up;
    const roof = fallen[c.id] ? 'r_fallen' : roofOf(seed, wealth, F, S, c);
    slots[c.id + '.roof'] = roof;
    c.pitch = pitchOf(seed, S.zone, roof, rowKey(F, c));
@@ -367,7 +408,7 @@ const VCMOD = (function () {
    if (c.id === 'c0' && u(seed, 'dia', 1) < .6) slots[c.id + '.ridge'] = 'rg_diamond';
   }
   /* the entrance: in the ground storey of a stone house, else in the living storey up the access */
-  const main = cells.find(c => c.use !== 'tower' && E[c.id].S.free >= 1.2) || cells[0];
+  const main = cells.find(c => c.use !== 'tower' && c.use !== 'strong' && E[c.id].S.free >= 1.2) || cells[0];
   {
    let d;
    if (abandoned) d = 'd_gone';
@@ -378,10 +419,13 @@ const VCMOD = (function () {
    slots[main.id + '.S.' + (stone ? 'g0' : '0')] = d;
   }
   /* the tower's own ground door, barred */
-  if (F.kind === 'blockhouse') { const t = cells[0]; if (t !== main && E[t.id].S.free >= 1.2) slots[t.id + '.S.g0'] = abandoned ? 'd_gone' : 'd_barred'; }
+  if (F.kind === 'blockhouse' || F.kind === 'garrison') { const t = cells[0]; if (t !== main && E[t.id].S.free >= 1.2) slots[t.id + '.S.g0'] = abandoned ? 'd_gone' : 'd_barred'; }
   /* the planter's service range and store open on the yard, each by its own plank door (VC2: every body has a way in) */
   if (F.kind === 'planter') for (const c of cells) if ((c.use === 'service' || c.use === 'store') && c !== main && E[c.id].S.free >= 1.2)
    slots[c.id + '.S.g0'] = abandoned ? 'd_gone' : guarded ? 'd_barred' : 'd_plank';
+  /* civic: the chapel's sacristy and the resin house's strongroom have their own doors (the strongroom's barred) */
+  if (F.kind === 'chapel' && E.c1.S.free >= 1.2) slots['c1.S.g0'] = abandoned ? 'd_gone' : 'd_plank';
+  if (F.kind === 'resinHouse' && E.c0.S.free >= 1.2 && main !== cells[0]) slots['c0.S.g0'] = abandoned ? 'd_gone' : 'd_barred';
   /* access to the living storey */
   if (F.kind === 'lines' || F.kind === 'clearing') slots['access.0'] = poor ? 'st_ladder' : 'st_outside';
   else if (F.kind === 'stilt') slots['access.0'] = poor && u(seed, 'acc', 1) < .4 ? 'st_ladder' : 'st_outside';
@@ -400,6 +444,19 @@ const VCMOD = (function () {
   };
   for (const c of cells) {
    let lancets = 0;
+   if (c.storeys === 0) {
+    /* one stone storey: the chapel's lancets down both sides of the nave and either side of its door; vents elsewhere */
+    for (const ed of ['S', 'E', 'W']) {
+     const e = E[c.id][ed], n = Math.min(c.use === 'nave' ? 4 : 1, Math.floor((e.free - .3) / 1.8));
+     for (let i = 0; i < n; i++) {
+      const sl = c.id + '.' + ed + '.g' + i;
+      if (slots[sl]) continue;
+      if (c.use === 'nave') slots[sl] = 'gw_lancet';
+      else if (ed === 'S' || c.use !== 'strong') slots[sl] = 'gw_vent';
+     }
+    }
+    continue;
+   }
    for (const ed of ['S', 'E', 'W', 'N']) {
     const e = E[c.id][ed];
     let n = Math.floor((e.free - .3) / 1.8);
@@ -429,19 +486,24 @@ const VCMOD = (function () {
    pickW(seed, 'ver', [['v_front', 3], ['v_gallery', 2]]);
   else if (F.kind === 'stilt') { if (!poor || u(seed, 'ver', 1) < .6) slots['ver.0'] = pickW(seed, 'verK', [['v_front', 2], ['v_gallery', 2]]); }
   else if (F.kind === 'clearing' && u(seed, 'ver', 1) < .3) slots['ver.0'] = 'v_front';
+  else if (F.kind === 'waystation') slots['ver.0'] = 'v_front';
   /* annexes: what the occupant must have first, then what the wealth adds */
   const must = [];
   const works = { ranj: 'an_resinShed', coffee: 'an_dryingFloor', sugar: 'an_boilingHouse' }[S.crop];
   if (S.guard === 'blockhouse' && F.kind !== 'blockhouse') must.push('an_watchtower');
   if (F.kind === 'lines') { must.push('an_kitchen'); if (S.labour === 'slave' && !isIn(must, 'an_watchtower')) must.push('an_watchtower'); }
+  else if (F.kind === 'chapel' || F.kind === 'resinHouse') { /* no hearth: the priest and the factor eat at home */ }
   else if (!poor) must.push('an_kitchen');
+  if (F.kind === 'waystation') must.push('an_stable', 'an_cistern');
+  if (F.kind === 'garrison') must.push('an_cistern');
+  if (F.kind === 'chapel') must.push('an_cistern');
   if (works) must.push(works);
   if (S.occupant === 'planter') must.push('an_servants');
-  if (S.occupant === 'colonist') must.push('an_granary');
+  if (S.occupant === 'colonist' && !F.civic) must.push('an_granary');
   if (S.occupant === 'fisher' || (S.occupant === 'trader' && S.harbour)) must.push('an_boatShed');
   const extra = F.kind === 'lines' ? [['an_privy', 2]] :
    [['an_granary', isIn(must, 'an_granary') ? 0 : 2], ['an_cistern', poor ? 0 : 3], ['an_privy', 2]];
-  const nAnn = Math.min(5, Math.max(must.length, poor ? 1 : wealth === 'middle' ? 2 : 3));
+  const nAnn = F.civic ? must.length : Math.min(5, Math.max(must.length, poor ? 1 : wealth === 'middle' ? 2 : 3));
   const used = {};
   let ai = 0;
   for (const a of F.ann) {
@@ -467,6 +529,8 @@ const VCMOD = (function () {
   if (S.occupant === 'convert') dr.push('dr_sunNiche', 'dr_ancestorPost');
   else if (vothic && u(seed, 'niche', 1) < .6) dr.push('dr_sunNiche');
   if (vothic && u(seed, 'mark', 1) < .5) dr.push('dr_diamondMark');
+  if (F.kind === 'chapel') dr.unshift('dr_sunDisc', 'dr_bellFrame');
+  if (F.kind === 'resinHouse') dr.unshift('dr_scales', 'dr_resinRack');
   if (S.crop === 'ranj' && !abandoned && u(seed, 'rack', 1) < .6) dr.push('dr_resinRack');
   if (!abandoned && u(seed, 'jars', 1) < .4) dr.push('dr_jars');
   if (!poor && !abandoned && cells.some(c => isIn(['r_tile', 'r_copper', 'r_hornedTile', 'r_hipHorned'], slots[c.id + '.roof'])) && u(seed, 'chain', 1) < .5) dr.push('dr_rainChain');
@@ -535,7 +599,7 @@ const VCMOD = (function () {
   let ax0 = bx0, ax1 = bx1, az0 = bz0, az1 = bz1;
   for (const a of ann) { ax0 = Math.min(ax0, a.x - a.w / 2); ax1 = Math.max(ax1, a.x + a.w / 2); az0 = Math.min(az0, a.z - a.d / 2); az1 = Math.max(az1, a.z + a.d / 2); }
   /* the yard's lines, 1.2 m outside everything */
-  const Y = .9, y = { x0: r3(ax0 - Y), x1: r3(ax1 + Y), z0: r3(az0 - Y), z1: r3(az1 + Y) };
+  const Y = .9, y = { x0: r3(ax0 - Y), x1: r3(ax1 + Y), z0: r3(az0 - Y), z1: r3(az1 + Y + (F.kind === 'garrison' ? 12 : 0)) };   /* the garrison's drill yard: 12 m of beaten ground inside the stockade, before the range */
   const yard = [];
   for (const k of Object.keys(H.slots).filter(k => /^yard\./.test(k)).sort()) {
    const id = H.slots[k], side = k.split('.')[1];
@@ -609,6 +673,14 @@ const VCMOD = (function () {
   const L = Math.max(inner.w, inner.d), two = stone || cells[0].storeys > 1, fit = list => list.slice(0, roomsFit(L, two));
   if (body === 'tower') return inner.levels === 1 ? [['store']] : [['store']].concat(Array.from({ length: inner.levels - 1 }, (_, i) => [i ? 'barracks' : 'store']));
   if (body === 'wing') return [[cells[0].use === 'service' ? 'kitchen' : 'store']];
+  if (F.civic) {
+   /* the civic plans: a chapel's nave is one room for the rite, its sacristy a store; the rest by their trade */
+   const one = cells[0].storeys === 0;
+   if (F.kind === 'chapel') return [[cells[0].use === 'nave' ? 'shrine' : 'store']];
+   if (F.kind === 'resinHouse') return one ? [['store']] : [fit(['workshop', 'store']), fit(['study', 'store'])];
+   if (F.kind === 'garrison') return [fit(['hall', 'store']), fit(['barracks', 'barracks'])];
+   if (F.kind === 'waystation') return [fit(['tavern', 'kitchen', 'store']), fit(['bedroom', 'bedroom', 'bedroom'])];
+  }
   if (F.kind === 'lines') return [Array.from({ length: Math.min(roomsFit(L, false), Math.max(1, Math.round(n / 2))) }, () => 'dormitory')];
   let living;
   if (w === 'poor') living = n >= 3 ? ['living', 'bedroom', 'store'] : ['living', 'bedroom'];
@@ -643,7 +715,7 @@ const VCMOD = (function () {
    const g = [c];
    for (;;) {
     const last = g[g.length - 1], nx = cells.find(o => !seen.has(o.id) && !solo(o) && Math.abs(o.x - (last.x + last.w)) < EPS &&
-     Math.abs(o.z - c.z) < EPS && Math.abs(o.d - c.d) < EPS && o.lower === c.lower && o.post === c.post);
+     Math.abs(o.z - c.z) < EPS && Math.abs(o.d - c.d) < EPS && o.lower === c.lower && o.post === c.post && o.storeys === c.storeys);
     if (!nx) break;
     seen.add(nx.id); g.push(nx);
    }
@@ -680,7 +752,8 @@ const VCMOD = (function () {
    if (G.kind === 'house') gi++;
   }
   const item = { key: E.keyOf(H), set: 'voth-colony', name: 'Throne colony house, ' + H.wealth + ' (' + F.kind + ')', culture: 'voth', wealth: IXW[t],
-   types: [F.kind === 'lines' ? 'barracks' : 'single-family dwelling'], residence: F.kind !== 'lines', units: 1, lot: [H.lot.w, H.lot.d], bodies, rooms: [],
+   types: [F.civic ? { chapel: 'temple', garrison: 'barracks', resinHouse: 'workshop', waystation: 'tavern' }[F.civic] : F.kind === 'lines' ? 'barracks' : 'single-family dwelling'],
+   residence: F.kind !== 'lines' && !F.civic, units: 1, lot: [H.lot.w, H.lot.d], bodies, rooms: [],
    house: H.id, balconies };
   /* the programme a body's storeys can hold is the planner's to say: try the full one, then one room fewer a storey, then
      one room a storey (a cottage upstairs), and keep the first the fit hook accepts (VCMOD.setFit: a page or a test with the
@@ -713,7 +786,7 @@ const VCMOD = (function () {
  const slotType = sl => /\.lower$/.test(sl) ? 'lower' : /\.posts$/.test(sl) ? 'posts' : /\.upper$/.test(sl) ? 'upper' : /\.roof$/.test(sl) ? 'roof' :
   /\.ridge$/.test(sl) ? 'ridge' : /^access\./.test(sl) ? 'access' : /^ver\./.test(sl) ? 'veranda' : /^ann\./.test(sl) ? 'annex' :
   /^yard\./.test(sl) ? 'yard' : /^dress\./.test(sl) ? 'dress' : isOpening(sl) ? 'opening' : null;
- const capOf = H => H.frame.kind === 'lines' ? CAP_LINES : CAP[H.wealth];
+ const capOf = H => H.frame.kind === 'lines' ? CAP_LINES : H.frame.civic ? CAP_CIVIC : CAP[H.wealth];
  const RULES = {
   'within triangle cap': H => H.tris <= capOf(H) ? [] : [H.tris + ' > ' + capOf(H)],
   'fits on lot': H => {
@@ -775,7 +848,16 @@ const VCMOD = (function () {
    return b;
   },
   'a cookhouse apart on every house of middle wealth and up, and the lines': H =>
-   (H.wealth !== 'poor' || H.frame.kind === 'lines') && !has(H, 'an_kitchen') ? ['no cookhouse'] : [],
+   (H.wealth !== 'poor' || H.frame.kind === 'lines') && H.frame.kind !== 'chapel' && H.frame.kind !== 'resinHouse' && !has(H, 'an_kitchen') ? ['no cookhouse'] : [],
+  'civic parts on civic buildings only, and each its own': H => {
+   const b = [], k = H.frame.kind;
+   for (const sl in H.slots) { const p = PARTS[H.slots[sl]]; if (p && p.civic && !H.frame.civic) b.push(sl + ': ' + H.slots[sl] + ' on a ' + k); }
+   if (k === 'chapel' && !(has(H, 'dr_sunDisc') && has(H, 'dr_bellFrame'))) b.push('a chapel without its disc and bell');
+   if (k === 'waystation' && !has(H, 'an_stable')) b.push('a waystation without a stable');
+   if (k === 'resinHouse' && !has(H, 'dr_scales')) b.push('a resin house without the crown\'s scales');
+   if (k === 'garrison' && H.style.guard !== 'stockade') b.push('a garrison outside a stockade');
+   return b;
+  },
   'horns on middle and rich houses of blend 0.4 and over; prestige parts on the rich': H => {
    const b = [];
    for (const sl in H.slots) {
@@ -857,7 +939,7 @@ const VCMOD = (function () {
   'roof life on the veranda': H => {
    const v = H.slots['ver.0'], k = H.frame.kind;
    if (k === 'planter' && v !== 'v_wrap') return ['a planter\'s house without its wrap-round veranda'];
-   if (H.wealth !== 'poor' && k !== 'blockhouse' && !v) return ['a ' + H.wealth + ' ' + k + ' without a veranda or gallery'];
+   if (H.wealth !== 'poor' && k !== 'blockhouse' && !(H.frame.civic && k !== 'waystation') && !v) return ['a ' + H.wealth + ' ' + k + ' without a veranda or gallery'];
    return [];
   },
   'converts keep both shrines; ancestor posts only theirs': H => {
@@ -870,8 +952,9 @@ const VCMOD = (function () {
    const b = [];
    for (const c of H.frame.cells) {
     const w = H.slots[c.id + '.upper'];
-    if (!w) { b.push(c.id + ' has no living-storey wall'); continue; }
-    if (w === 'uw_stone' && H.style.zone !== 'cloud' && c.use !== 'tower') b.push(c.id + ': stone to the eaves outside the cloud belt');
+    if (!w) { if (c.storeys !== 0) b.push(c.id + ' has no living-storey wall'); continue; }
+    if (c.storeys === 0) { b.push(c.id + ': a living-storey wall on a one-storey cell'); continue; }
+    if (w === 'uw_stone' && H.style.zone !== 'cloud' && c.use !== 'tower' && H.frame.kind !== 'resinHouse') b.push(c.id + ': stone to the eaves outside the cloud belt');
     if (H.style.zone === 'cloud' && isIn(['uw_mat', 'uw_bamboo', 'uw_shutter'], w)) b.push(c.id + ': ' + w + ' in the cloud belt');
     if (c.use === 'tower' && w !== 'uw_stone') b.push(c.id + ': a timber tower');
    }
@@ -906,7 +989,7 @@ const VCMOD = (function () {
   'occupant must-haves': H => {
    const S = H.style, b = [];
    if (S.occupant === 'planter' && !has(H, 'an_servants')) b.push('a planter without a servants\' range');
-   if (S.occupant === 'colonist' && !has(H, 'an_granary')) b.push('a colonist without a granary');
+   if (S.occupant === 'colonist' && !H.frame.civic && !has(H, 'an_granary')) b.push('a colonist without a granary');
    if ((S.occupant === 'fisher' || (S.occupant === 'trader' && S.harbour)) && !has(H, 'an_boatShed')) b.push(S.occupant + ' without a boat shed');
    if (S.occupant === 'labourer' && H.frame.kind !== 'lines') b.push('a labourer outside the lines');
    if (H.frame.kind === 'lines' && S.occupant !== 'labourer') b.push('lines for a ' + S.occupant);
@@ -932,7 +1015,7 @@ const VCMOD = (function () {
   frameOf, styleOf, fill, needOf, extraTris, rules: RULES, signature
  });
  E.OCCUPANTS = OCCUPANTS; E.ZONES = ZONES; E.GROUNDS = GROUNDS; E.STATES = STATES; E.CROPS = CROPS; E.LABOURS = LABOURS;
- E.FRAMES = FRAMES; E.FRAME_WEALTH = FRAME_WEALTH; E.OCC_WEALTH = OCC_WEALTH; E.CAP_LINES = CAP_LINES;
+ E.CIVIC = CIVIC; E.CAP_CIVIC = CAP_CIVIC; E.FRAMES = FRAMES; E.FRAME_WEALTH = FRAME_WEALTH; E.OCC_WEALTH = OCC_WEALTH; E.CAP_LINES = CAP_LINES;
  E.pitchBand = zone => PITCH[zone].slice();
  E.guardTarget = zone => GUARD_P[zone];
  E.WALL_T = {};
@@ -945,7 +1028,7 @@ const VCMOD = (function () {
  E.EAVE = EAVE;
  /* a house's stable key: its wealth, seed and every option that made it (door ids, REG notes, the interior's key) */
  E.keyOf = H => 'vc_' + H.wealth + '@' + H.seed + ':' + [H.style.occupant, H.style.zone, H.style.ground, H.style.blend, H.style.state,
-  H.style.crop, H.style.labour || '-', H.style.harbour ? 1 : 0, H.frame.kind === 'lines' ? H.frame.cells.length : 0].join(',');
+  H.style.crop, H.style.labour || '-', H.style.harbour ? 1 : 0, H.frame.kind === 'lines' ? H.frame.cells.length : 0].join(',') + (H.frame.civic ? ':' + H.frame.civic : '');
  return E;
 })();
 if (typeof module !== 'undefined') module.exports = VCMOD;

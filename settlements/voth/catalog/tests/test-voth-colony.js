@@ -201,4 +201,25 @@ const bahay = (() => { for (let s = 1; ; s++) { const H = M.house({ wealth: 'mid
 }
 T.neg('a guard rate off its band is caught', g => inBand('wet', g), 0.45, 0.33);
 
+/* the four civic plans (VC3): each in every zone and state keeps every rule, under the civic cap */
+{
+  const bad = [], tris = {};
+  for (const cv of M.CIVIC) for (const z of M.ZONES) for (let s = 1; s <= 250; s++) for (const st of [null, 'abandoned']) {
+    const H = M.house({ id: 'cv', wealth: 'rich', seed: s * 7919 + 3, civic: cv, zone: z, state: st });
+    tris[cv] = Math.max(tris[cv] || 0, H.tris);
+    if (H.frame.kind !== cv) bad.push(cv + ' drew a ' + H.frame.kind);
+    const v = M.validate(H);
+    if (v.length) bad.push(cv + ' ' + z + ' seed ' + s + ': ' + JSON.stringify(v[0]).slice(0, 120));
+  }
+  console.log('  civic: tris max ' + JSON.stringify(tris) + ' (cap ' + M.CAP_CIVIC + ')');
+  T.ok('civic: the chapel, garrison post, resin house and waystation keep every rule (4 zones x 250 seeds x 2 states each)', bad.length === 0, bad.slice(0, 3).join(' | '));
+  const ch = M.house({ id: 'ch', wealth: 'rich', seed: 77, civic: 'chapel', zone: 'wet' }), bell = Object.keys(ch.slots).find(k => ch.slots[k] === 'dr_bellFrame');
+  const fault = clone(ch), fix = clone(ch);
+  delete fault.slots[bell];
+  T.neg('a chapel without its bell frame is caught', rule('civic parts on civic buildings only, and each its own'), fault, fix);
+  const hb = clone(bahay), hf = clone(bahay);
+  hb.slots['dress.5'] = 'dr_sunDisc';
+  T.neg('a civic part on a house is caught', rule('civic parts on civic buildings only, and each its own'), hb, hf);
+}
+
 T.done();

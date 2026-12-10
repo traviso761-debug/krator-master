@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* settlements/voth/catalog/tests/test-voth-colony-interiors.js: the Throne colony houses' interiors (VC2; PLAN-COLONY.md;
    mod/voth-colony-mod-record.js VCMOD.interior). Every house carries a kits/interiors set item made from its record. Over
-   N seeds a wealth (default 600, with every zone and the forced frames on top) the item is planned with the interiors core
+   N seeds a wealth (default 600, with every zone, the forced frames and the four civic plans in every zone on top) the item is planned with the interiors core
    (kits/interiors/kit_bundle.py, no sets) and:
      - it plans without a planner warning (a stair that fits neither as a stair nor as a ladder) and every room is reached;
      - every body has a door, on its outline, opening into a ground-storey room ("every door leads into a room");
@@ -65,7 +65,7 @@ function planFaults(H, it) {
     const y0 = Math.min(...B.rooms.map(r => r.y));
     if (!B.rooms.some(r => Math.abs(r.y - y0) < 1e-6 && (r.doors || []).some(d => d.to === 'street'))) b.push(B.id + ': the street door opens into no ground room');
     if (B.levels.length > 1 && !(B.stairs || []).length) b.push(B.id + ': two levels and no stair or ladder');
-    if (it.residence === false && B.rooms.every(r => r.kind !== 'dormitory') && /house/.test(B.id)) b.push(B.id + ': lines without a dormitory');
+    if (H.frame.kind === 'lines' && B.rooms.every(r => r.kind !== 'dormitory') && /house/.test(B.id)) b.push(B.id + ': lines without a dormitory');
   }
   for (const B of it.bodies) for (const d of B.doors || []) {
     const slot = d.id.slice(H.id.length + 1), q = M.openingAt(H, slot, O);
@@ -112,6 +112,7 @@ function run(wealth, opt, n) {
 for (const w of ['poor', 'middle', 'rich']) run(w, null, N);
 for (const z of M.ZONES) for (const w of ['poor', 'middle', 'rich']) run(w, { zone: z }, Math.max(20, N / 10 | 0));
 for (const w of ['poor', 'middle', 'rich']) for (const k of Object.keys(M.FRAME_WEALTH)) if (M.FRAME_WEALTH[k].indexOf(w) >= 0) run(w, { frame: k }, Math.max(20, N / 10 | 0));
+for (const cv of M.CIVIC) for (const z of M.ZONES) run('rich', { civic: cv, zone: z }, Math.max(20, N / 20 | 0));
 for (const st of ['abandoned', 'working']) run('rich', { occupant: 'planter', state: st }, Math.max(20, N / 10 | 0));
 console.log('  ' + stats.houses + ' houses, ' + stats.rooms + ' rooms planned, ' + stats.dropped + ' dropped, ' + stats.stairs + ' stairs, ' + stats.ladders + ' ladders; frames ' + JSON.stringify(stats.byKind));
 
