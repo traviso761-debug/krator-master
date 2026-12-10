@@ -124,6 +124,9 @@ function xlBeachFit(key,D,x,dir){const R0=XL.SPECS[key].layout.road;
    const z=Math.min(...fr.map(q=>xlShoreZ(key,q[0])-dfr-q[1]));   /* every front corner dfr m or more up the beach */
    if(Math.max(...bk.map(q=>xlShoreZ(key,q[0])-(q[1]+z)))<=R0-5)return{x,z,ry};}}
  return null;}
+function xlBoxSpan(key,x,z,ry,w,d){const ca=Math.cos(ry),sa=Math.sin(ry);let lo=1e9,hi=-1e9;
+ for(const sx of[-.5,0,.5])for(const sz of[-.5,0,.5]){const h=xlH(key,x+sx*w*ca+sz*d*sa,z-sx*w*sa+sz*d*ca);if(h<lo)lo=h;if(h>hi)hi=h;}
+ return hi-lo;}
 function xlCivicSpec(key){const S=XL.SPECS[key],G=xlGeo(key),L=S.layout,out=[],R=L.road,mk=L.market,main=xlMain(L);
  const lm=S.landmarks.filter(l=>l.at!=='slope'||l.key==='xa_shops'),has=k=>lm.some(l=>l.key===k);
  if(has('xa_ghat'))out.push(['xa_ghat',main,'ghat',0,XL.WHY.xa_ghat,0]);
@@ -132,6 +135,11 @@ function xlCivicSpec(key){const S=XL.SPECS[key],G=xlGeo(key),L=S.layout,out=[],R
  // sheds standing out into the lake); a side that is full passes its piece to the other
  const east=G.stream?G.stream.x-40:L.half+40,west=-L.half-40,cur=[main+(has('xa_ghat')?20:8),main-(has('xa_quay')?61:8)];let side=0;
  for(const w of S.works){if(w.at!=='shore')continue;for(let i=0;i<w.n;i++){const D=xlDims(w.key,0);if(!D)continue;let placed=false;
+  if(L.levelBig&&!XL.WATER_KEYS[w.key]){let best=null;
+   for(const sd of[0,1]){const dir=sd===0?1:-1,x0=sd===0?cur[0]+D.w/2:cur[1]-D.w/2,ok=sd===0?cur[0]+D.w<=east:cur[1]-D.w>=west;if(!ok)continue;
+    const f=xlBeachFit(key,D,x0,dir);if(!f)continue;const sp=xlBoxSpan(key,f.x,f.z,f.ry,D.w,D.d);if(!best||sp<best.sp)best={sd,f,sp};}
+   if(best){const why=XL.WHY[w.key]||'a work of the town\'s trade';out.push([w.key,best.f.x,{z:best.f.z,ry:best.f.ry},0,why,i%3]);placed=true;
+    if(best.sd===0)cur[0]=best.f.x+D.w/2+8;else cur[1]=best.f.x-D.w/2-8;}}
   for(let t=0;t<2&&!placed;t++){const sd=(side+t)%2;
    const dir=sd===0?1:-1,x0=sd===0?cur[0]+D.w/2:cur[1]-D.w/2,ok=sd===0?cur[0]+D.w<=east:cur[1]-D.w>=west;if(!ok)continue;
    const why=XL.WHY[w.key]||'a work of the town\'s trade';
@@ -144,7 +152,11 @@ function xlCivicSpec(key){const S=XL.SPECS[key],G=xlGeo(key),L=S.layout,out=[],R
  const lc=[main-20,main+20];let ls=0;
  for(const l of lm){if(l.key==='xa_ghat'||l.key==='xa_quay'||l.key==='xa_bridge')continue;const D=xlDims(l.key,0);if(!D)continue;
   if(l.key==='xa_shops'){if(mk){const D=xlDims('xa_shops',0);out.push(['xa_shops',mk.x,(mk.d0==null?R+6:mk.d0)+mk.d-D.d/2,0,XL.WHY.xa_shops,0]);}continue;}   /* inside the square's head */
-  const x=ls===0?lc[0]-D.w/2:lc[1]+D.w/2;if(ls===0)lc[0]-=D.w+6;else lc[1]+=D.w+6;ls=1-ls;
+  let sUse=ls;if(L.levelBig){const dL=R+D.d/2+8,xA=lc[0]-D.w/2,xB=lc[1]+D.w/2,pA=xlAt(key,xA,dL),pB=xlAt(key,xB,dL);
+   const okM=xx=>!mk||Math.abs(xx-mk.x)>=mk.w/2+D.w/2+6;
+   const sA=okM(xA)?xlBoxSpan(key,pA[0],pA[1],0,D.w,D.d):1e9,sB=okM(xB)?xlBoxSpan(key,pB[0],pB[1],0,D.w,D.d):1e9;
+   if(sA<1e8||sB<1e8)sUse=sA<=sB?0:1;}
+  const x=sUse===0?lc[0]-D.w/2:lc[1]+D.w/2;if(sUse===0)lc[0]-=D.w+6;else lc[1]+=D.w+6;ls=1-sUse;
   out.push([l.key,x,R+D.d/2+8,0,XL.WHY[l.key]||'a landmark',0,true]);}
  if(has('xa_bridge')&&G.stream)out.push(['xa_bridge',xlStreamXd(G,R),R,Math.PI/2,XL.WHY.xa_bridge,0]);
  return out;}
@@ -303,22 +315,40 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    const far=(b,a)=>{const c=xlPolyC(b.poly),x=c[0]+L.o[0],z=c[1]+L.o[1];return Math.hypot(x-a[0],xlDwInv(key,x,xlShoreZ(key,x)-z)-a[1]);};
    /* a host stands in a block of its quarter (else of the rest quarter) with no host yet, clear of the market square and of every
       civic piece already placed (core/city's exact overlap, SL.pen, with 3 m between) */
-   const mkC=mkP?xlPolyC(mkP):null,clash=(c,D)=>{const SLx=k.SL,o={c,u:[1,0],v:[0,1],hw:D.w/2+3,hd:D.d/2+3};
-     if(mkC&&Math.abs(c[0]+L.o[0]-mkC[0])<mk.w/2+D.w/2+3&&Math.abs(c[1]+L.o[1]-mkC[1])<mk.d/2+D.d/2+3)return true;
+   const mkC=mkP?xlPolyC(mkP):null,mkB=mkP&&Lay.levelBig?[Math.min(...mkP.map(p=>p[0])),Math.max(...mkP.map(p=>p[0])),Math.min(...mkP.map(p=>p[1])),Math.max(...mkP.map(p=>p[1]))]:null;
+   const clash=(c,D)=>{const SLx=k.SL,o={c,u:[1,0],v:[0,1],hw:D.w/2+3,hd:D.d/2+3};
+     if(mkB){const X=c[0]+L.o[0],Z=c[1]+L.o[1];if(X>mkB[0]-D.w/2-6&&X<mkB[1]+D.w/2+6&&Z>mkB[2]-D.d/2-6&&Z<mkB[3]+D.d/2+6)return true;}
+     else if(mkC&&Math.abs(c[0]+L.o[0]-mkC[0])<mk.w/2+D.w/2+3&&Math.abs(c[1]+L.o[1]-mkC[1])<mk.d/2+D.d/2+3)return true;
      return T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0);};
    /* the piece as placed (turned to the shore's line there, which bends at a town's edge on xs01's ground: Sēkrid-Rībhar's drying
       floors, 2026-12-08) clear of every civic piece by 3 m */
-   const placedClash=(b,D)=>{const SLx=k.SL,x=b.at[0],hw0=D.w/2+10,sl=xlHugT(key)?xlRowSl(key,x,b.at[1],hw0):(xlShoreZ(key,x+hw0)-xlShoreZ(key,x-hw0))/(2*hw0),
-     rt=Math.max(-1.2,Math.min(1.2,Math.atan2(-sl,1))),bc=L.P(x,xlRowZ(key,x,b.at[1])),bu=[Math.cos(rt),-Math.sin(rt)],v=[-bu[1],bu[0]],
-     bo={c:bc,u:bu,hw:D.w/2,hd:D.d/2},o={c:bc,u:bu,v,hw:bo.hw+3,hd:bo.hd+3};   /* xlPlaceCivic's turn for a piece in a block */
+   const placedClash=(b,D,xUse,dUse,pad)=>{const SLx=k.SL,x=xUse==null?b.at[0]:xUse,d0=dUse==null?b.at[1]:dUse,p0=pad==null?3:pad,hw0=D.w/2+10,sl=xlHugT(key)?xlRowSl(key,x,d0,hw0):(xlShoreZ(key,x+hw0)-xlShoreZ(key,x-hw0))/(2*hw0),
+     rt=Math.max(-1.2,Math.min(1.2,Math.atan2(-sl,1))),bc=L.P(x,xlRowZ(key,x,d0)),bu=[Math.cos(rt),-Math.sin(rt)],v=[-bu[1],bu[0]],
+     bo={c:bc,u:bu,hw:D.w/2,hd:D.d/2},o={c:bc,u:bu,v,hw:bo.hw+p0,hd:bo.hd+p0};   /* xlPlaceCivic's turn for a piece in a block */
      if(T.civic.some(l=>l.bo&&SLx.pen(o,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0))return true;
+     if(b.bench){const xs=b.poly.map(p=>p[0]+L.o[0]);return x-D.w/2<Math.min(...xs)+4||x+D.w/2>Math.max(...xs)-4;}
      if(b.j==null||rows[b.j+1]==null)return false;
+     const xs=b.poly.map(p=>p[0]+L.o[0]),xLo=Math.min(...xs)+4,xHi=Math.max(...xs)-4;
      for(const sx of [-1,1])for(const sz of [-1,1]){const X=bc[0]+bu[0]*bo.hw*sx+v[0]*bo.hd*sz+L.o[0],Z=bc[1]+bu[1]*bo.hw*sx+v[1]*bo.hd*sz+L.o[1],d=xlDwInv(key,X,xlShoreZ(key,X)-Z);
+      if(xUse!=null&&(X<xLo||X>xHi))return true;
       if(b.fA!=null){const wa=xlDw(key,X,rows[b.j]),wb=xlDw(key,X,rows[b.j+1]),wd=xlDw(key,X,d),m=4.5/Math.max(1,wb-wa),f=(wd-wa)/Math.max(1,wb-wa);if(f<b.fA+m||f>b.fB-m)return true;continue;}   /* a canyon lane's block: its share of the gap at the corner's own x (the lanes bend across a column) */
       if(d<(b.lo==null?rows[b.j]:b.lo)+4.5||d>(b.hi==null?rows[b.j+1]:b.hi)-4.5)return true;}   /* a merged block (layout.omit): its own bounds */
      return false;};
    /* deep: only a block whose rows stand far enough apart for the piece's depth (its insets and 4 m): the Orders' temples and the\n      slope's works (on xs01's ground, 2026-12-08, Sēkrid-Rībhar's drying floors outgrew their rows onto the street) */
    const host=(wk,qid,a,why,v,deep)=>{const D=xlDims(wk,v|0);if(!D)return false;const fits=b=>!deep||(b.j<rows.length-1&&(b.lo==null?rows[b.j+1]-rows[b.j]:xlDw(key,b.at[0],b.hi)-xlDw(key,b.at[0],b.lo))-9-4>=D.d);   /* a canyon lane's block: its own depth */
+    if(Lay.levelBig){const slots=[];
+     for(const q2 of [qid,rest&&rest.id,'*']){if(!q2)continue;const tier=q2===qid?0:(q2==='*'?1:.5);
+      for(const b of blocks){if(!(q2==='*'?b.quarter&&(qid==='*'||b.quarter!==qid&&(!rest||b.quarter!==rest.id)):b.quarter===q2))continue;
+       const hn=b.hostN==null?0:b.hostN;if((b.bench&&D.d>24)||(!b.bench&&!fits(b))||hn>=(b.bench?1:2))continue;
+       const xs=b.poly.map(p=>p[0]+L.o[0]),xLo=Math.min(...xs)+D.w/2+6,xHi=Math.max(...xs)-D.w/2-6,xList=[b.at[0]];
+       for(let dx=28;dx<=140;dx+=28){if(b.at[0]-dx>=xLo)xList.push(b.at[0]-dx);if(b.at[0]+dx<=xHi)xList.push(b.at[0]+dx);}
+       for(const xx of xList){const d0=b.at[1],zz=xlRowZ(key,xx,d0),c=L.P(xx,zz);if(clash(c,D)||placedClash(b,D,xx,d0,8))continue;
+        const hw0=D.w/2+10,sl=xlHugT(key)?xlRowSl(key,xx,d0,hw0):0,rt=Math.max(-1.2,Math.min(1.2,Math.atan2(-sl,1)));
+        const sp=xlBoxSpan(key,xx,zz,rt,D.w,D.d),dist=Math.hypot(xx-a[0],d0-a[1]);
+        slots.push({b,xx,d0,sc:tier*60+sp*55+dist*.6+hn*30});}}}
+     slots.sort((u,w)=>u.sc-w.sc);
+     if(slots.length){const s=slots[0],lot=xlPlaceCivic(key,C,L,[[wk,s.xx,s.d0,0,why,v|0,false,true]])[0];
+      if(lot&&lot.bo){s.b.host={c:lot.bo.c,u:lot.bo.u,hw:lot.bo.hw,hd:lot.bo.hd};s.b.hostN=(s.b.hostN==null?0:s.b.hostN)+1;T.civic.push(lot);return true;}}}
     /* its quarter's blocks, the rest quarter's, then any slope block (MC3: the small houses moved the re-runs' margins, and
        Dānsing-Rāk's rest quarter came out with fewer blocks than its eight slope works) */
     for(const q2 of [qid,rest&&rest.id,'*']){if(!q2)continue;const cand=blocks.filter(b=>(q2==='*'?b.quarter&&(qid==='*'||b.quarter!==qid&&(!rest||b.quarter!==rest.id)):b.quarter===q2)&&!b.host&&!b.bench&&fits(b)).sort((u,w)=>far(u,a)-far(w,a)||u.i-w.i||u.j-w.j);
@@ -345,17 +375,19 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
       too, like 25%"): drawn into the same run, a wide fixed house the row could not take left a 6 m hole and broke every row,
       so a seeded share of the blocks (layout.fixedBlocks) takes only the quarter's fixed houses (kind <quarter>:x), the rest
       only its Atitlan houses, each wall to wall */
+   const bGrade=b=>{const xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]),g=[];for(let x=Math.min(...xs);x<=Math.max(...xs);x+=8)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=8)
+     if(Lay.levelBig?xlInPoly([x,z],b.poly):(KCITY.lib.pointInPoly?KCITY.lib.pointInPoly([x,z],b.poly):true))g.push(Math.hypot(L.h(x+2,z)-L.h(x-2,z),L.h(x,z+2)-L.h(x,z-2))/4);g.sort((a,c)=>a-c);return g.length?g[g.length>>1]:1;};
    if(S.layout.atitlan&&XL.ATL){const atl=([kk])=>/^xa_atl_/.test(kk),fb=S.layout.fixedBlocks==null?.3:S.layout.fixedBlocks;
     for(const q of S.quarters){const pq=pools[q.id];if(!pq||q.role==='ruin')continue;const A=pq.filter(atl),X=pq.filter(e=>!atl(e));if(!A.length||!X.length)continue;
      /* only the fixed houses a block between streets 28 m apart can hold (16 m deep, the kerbs' insets and the setback off its
         19 m): a deeper one is refused and its 6 m step leaves a hole (Weaver's regular blocks thinned to a house or two) */
      const gapR=Math.min(...Lay.rows.slice(1).map((r,i)=>r-Lay.rows[i])),dMax=Math.max(12,gapR-12),fit=([kk])=>{const D=xlDims(kk,0);return D&&D.d<=dMax&&D.w<=22;};
-     const X2=X.filter(fit);
-     pools[q.id]=A;pools[q.id+':x']=(X2.length?X2:X).concat(S.layout.fixedMix?A.map(e=>[e[0],(e[1]==null?1:e[1])*S.layout.fixedMix].concat(e.slice(2))):[]);   /* layout.fixedMix: a regular block may take Atitlan houses where a regular one does not fit (Weaver's thin terrace bands) */gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];}
+     const X2=X.filter(fit),X3=X2.filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=16&&D.d<=15;});
+     pools[q.id]=A;pools[q.id+':x']=(X2.length?X2:X).concat(S.layout.fixedMix?A.map(e=>[e[0],(e[1]==null?1:e[1])*S.layout.fixedMix].concat(e.slice(2))):[]);   /* layout.fixedMix: a regular block may take Atitlan houses where a regular one does not fit (Weaver's thin terrace bands) */gaps[q.id+':x']=XL.GAPS[q.role]||[3,7];garden[q.id+':x']=garden[q.id];
+     if(S.layout.levelBig&&X3.length){pools[q.id+':xs']=X3;gaps[q.id+':xs']=gaps[q.id+':x'];garden[q.id+':xs']=garden[q.id];}}
     /* only on gentle ground (layout.fixedGrade: the block's median gradient, 0.45): a fixed house 13-16 m deep on Weaver's
        40-degree flanks falls 12-16 m, past the stance's drop, and its block stood near empty (2026-12-09) */
-    const grade=b=>{const xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]),g=[];for(let x=Math.min(...xs);x<=Math.max(...xs);x+=8)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=8)
-      if(KCITY.lib.pointInPoly?KCITY.lib.pointInPoly([x,z],b.poly):true)g.push(Math.hypot(L.h(x+2,z)-L.h(x-2,z),L.h(x,z+2)-L.h(x,z-2))/4);g.sort((a,c)=>a-c);return g.length?g[g.length>>1]:1;};
+    const grade=bGrade;
     const gMax=S.layout.fixedGrade==null?.45:S.layout.fixedGrade;
     /* fb under 1: the regular blocks by area, a share fb of the eligible blocks' ground, taken in seeded order, each block only
        where it brings the share nearer (a town of few blocks, old Thalaba's, jumped 15-51 % on a per-block coin, 2026-12-09) */
@@ -365,12 +397,12 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
     const ok=blocks.filter(b=>pools[b.quarter+':x']&&grade(b)<gMax&&depth(b)>=(S.layout.fixedMinD||0)&&!(S.layout.fixedSkip||[]).includes(b.quarter));
     /* weighed by the houses each block holds once the census has cut the town (a probe run with no regular block: area alone
        missed, the census keeps only the blocks nearest the landing; Romantik-Kazam drew 0 %) */
-    if(fb>=1)for(const b of ok)b.kind=b.quarter+':x';
+    if(fb>=1)for(const b of ok)b.kind=b.quarter+(S.layout.levelBig&&grade(b)>.26&&pools[b.quarter+':xs']?':xs':':x');
     else if(XL._probing!==key&&XL._bcount[key]){
-     const cnt=XL._bcount[key],ar=b=>cnt[b.id]||0;
+     const cnt=XL._bcount[key],ar=b=>cnt[b.id]==null?0:cnt[b.id];
      const tot=ok.reduce((s,b)=>s+ar(b),0)||1;let got=0;
-     const ord=ok.map(b=>[KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0),b]).sort((p,q)=>p[0]-q[0]);
-     for(const[,b]of ord){const n=(got+ar(b))/tot;if(Math.abs(n-fb)<Math.abs(got/tot-fb)){b.kind=b.quarter+':x';got+=ar(b);}}}}
+     const ord=S.layout.levelBig?ok.map(b=>[grade(b),b]).sort((p,q)=>p[0]-q[0]):ok.map(b=>[KMODHOUSE.u(XMODCITY.lotSeed(0,key+':'+b.id),'xl.fixedblock',0),b]).sort((p,q)=>p[0]-q[0]);
+     for(const[gb,b]of ord){const n=(got+ar(b))/tot;if(Math.abs(n-fb)<Math.abs(got/tot-fb)){b.kind=b.quarter+(S.layout.levelBig&&gb>.26&&pools[b.quarter+':xs']?':xs':':x');got+=ar(b);}}}}
    for(const q in pools)small[q]=pools[q].filter(([kk])=>{const D=xlDims(kk,0);return D&&D.w<=20&&D.d<=20;});
    T.courts=KCITY.strategies['frontage-courts'].run(blocks,Object.assign({},XL.COURTS,S.layout.atitlan&&XL.ATL?XL.ATL_COURTS:{},{seed:T.seed,focus:L.P(main,xlShoreZ(key,main)),pools,small,gaps,garden}));
    /* the census: each quarter kept to its households, the farthest from the landing let go first */
@@ -379,7 +411,7 @@ function xlSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,L=T.L,K=
    T.quarterTarget=tq;
    /* block by block (the owner, 2026-12-08, "denser"): a quarter's blocks nearest the landing kept whole, the farthest emptied, the
       last one kept thinned from its far side; one by one over the whole quarter left every block half empty */
-   const bD={};for(const b of blocks){const c=xlPolyC(b.poly);bD[b.id]=Math.hypot(c[0]+L.o[0]-main,c[1]+L.o[1]);}
+   const bD={};for(const b of blocks){const c=xlPolyC(b.poly);bD[b.id]=Math.hypot(c[0]+L.o[0]-main,c[1]+L.o[1])+(Lay.levelBig?bGrade(b)*280:0);}
    for(const q in byQ){const list=byQ[q].map(l=>({l,b:bD[l.court],d:Math.hypot(l.x+L.o[0]-main,l.z+L.o[1])})).sort((a,b)=>a.b-b.b||a.d-b.d||a.l.id-b.l.id);
     list.slice(tq[q]==null?list.length:tq[q]).forEach(e=>{e.l.died=13;e.l.why='let go: the quarter is full (the tune\'s households)';});
     /* layout.remnant: the last block kept, thinned to fewer houses than this, let go whole (a house or five standing alone in an
@@ -494,14 +526,23 @@ function xlModLot(key,P,block){const o=XL.modOpts(key,P,block);
    reaches (DROPS.<wealth>.<form>.take); its frame 'row' where a house abuts its east side (local +x), else 'end' (the open side);
    gkey <def>~<frame>[+<form>], v from the lot's seed over the entry's n. P.base is where its walls stop: a lot dropping past the
    last form's reach stands on a plinth below that (godot/xsphere/xs_lake_plinths.gd) */
+function xlGridH(key,x,z){const c=10,x0=Math.floor(x/c)*c,z0=Math.floor(z/c)*c,tx=(x-x0)/c,tz=(z-z0)/c;
+ const h00=xlH(key,x0,z0),h10=xlH(key,x0+c,z0),h01=xlH(key,x0,z0+c),h11=xlH(key,x0+c,z0+c);
+ return(h00*(1-tx)+h10*tx)*(1-tz)+(h01*(1-tx)+h11*tx)*tz;}
+function xlSurfMax(key,x,z,ry,xs,zs){const fx=Math.sin(ry),fz=Math.cos(ry),rx=Math.cos(ry),rz=-Math.sin(ry);let hi=-1e9;
+ for(const lx of xs)for(const lz of zs){const qx=x+rx*lx+fx*lz,qz=z+rz*lx+fz*lz,g=Math.max(xlH(key,qx,qz),xlGridH(key,qx,qz));if(g>hi)hi=g;}
+ return hi;}
 function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P=>P.kind==='house'&&/^xa_atl_/.test(P.key));if(!L.length)return;
- const h=(x,z)=>xlH(key,x,z),M=XL.MOD_MENU,on=n=>Math.max(1,n|0);
+ const h=(x,z)=>xlH(key,x,z),M=XL.MOD_MENU,on=n=>Math.max(1,n|0),chkDoor=!!(XL.SPECS[key]&&XL.SPECS[key].layout.slopeHouses);
  const edge=(P,s)=>{const f=[Math.sin(P.ry),Math.cos(P.ry)],r=[Math.cos(P.ry),-Math.sin(P.ry)],v=[];
   for(const a of[-.4,0,.4])v.push(h(P.x+f[0]*s*P.d/2+r[0]*a*P.w,P.z+f[1]*s*P.d/2+r[1]*a*P.w));return v;};
  for(const P of L){let F=edge(P,1),B=edge(P,-1);const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
   if(mean(F)>mean(B)){P.ry+=Math.PI;[F,B]=[B,F];}
-  const y=Math.max(...B),drop=Math.max(0,y-Math.min(...F)),D=A.DROPS[P.wealth]||A.DROPS.poor;
-  let form='flat';for(const f in D)if(drop>=D[f].take[0]&&D[f].drop>=D[form].drop)form=f;
+  const fMax=chkDoor?xlSurfMax(key,P.x,P.z,P.ry,[-P.w*.42,0,P.w*.42],[P.d/2-1.1,P.d/2-.3,P.d/2+.6]):-1e9;
+  const y=chkDoor?Math.max(Math.max(...B),fMax+.08):Math.max(...B),drop=Math.max(0,y-Math.min(...F)),D=A.DROPS[P.wealth]||A.DROPS.poor;
+  let form='flat';for(const f in D){if(drop<D[f].take[0]||D[f].drop<D[form].drop)continue;
+   if(chkDoor&&f!=='cellar'&&f!=='flat'){const pl=D[f].plinth==null?.22:D[f].plinth;if(y-D[f].drop+pl<fMax+.16)continue;}
+   form=f;}
   P.o.y=+y.toFixed(3);P.drop=+drop.toFixed(2);P.form=form;P.base=+(y-D[form].drop).toFixed(3);}
  for(const P of L){const r=[Math.cos(P.ry),-Math.sin(P.ry)];
   const nb=L.some(Q=>Q!==P&&Math.abs(Math.cos(Q.ry-P.ry))>.9&&Math.abs((Q.x-P.x)*r[0]+(Q.z-P.z)*r[1]-(P.w+Q.w)/2)<.8&&
@@ -522,14 +563,15 @@ function xlSlopeHouses(key,place){const S=XL.SPECS[key];if(!S||!S.layout.slopeHo
   for(const a of[-.4,0,.4])v.push(h(P.x+f[0]*s*P.d/2+r[0]*a*P.w,P.z+f[1]*s*P.d/2+r[1]*a*P.w));return v;};
  for(const P of L){let F=edge(P,1),B=edge(P,-1);const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
   if(mean(F)>mean(B)){P.ry+=Math.PI;[F,B]=[B,F];if(P.bo&&P.bo.u)P.bo.u=[-P.bo.u[0],-P.bo.u[1]];}
-  const gC=h(P.x,P.z),lo=Math.min(gC,...F,...B);
-  const y=Math.max(gC-1.5,lo,Math.min(Math.max(...B),Math.max(lo+8.6,gC+2)));
-  const fDoor=Math.max(Math.min(...F),(Math.min(F[0],F[1])+F[1])*.5),drop=Math.max(0,y-fDoor);
+  const gC=h(P.x,P.z),lo=Math.min(gC,...F,...B),isAnd=/andean|_palopo$/.test(P.key);
+  const fDoorMax=xlSurfMax(key,P.x,P.z,P.ry,isAnd?[-2.2,0,2.2,3.8]:[-2.2,0,2.2],[P.d/2-1.0,P.d/2-.2,P.d/2+.8]);
+  const y=Math.max(fDoorMax+.22,gC-1.5,lo,Math.min(Math.max(...B),Math.max(lo+8.6,gC+2.4)));
+  const dropMin=Math.max(0,y-Math.min(...F)),dropDoor=Math.max(0,y-fDoorMax+.08);
   const isMod=/^xa_mod_/.test(P.key),wCls=P.wealth?P.wealth:'poor',T=isMod&&typeof XMOD!=='undefined'&&XMOD.takes?XMOD.takes(wCls):null;
   let form='flat',fDrop=0;
-  if(T){for(const fk in T)if(drop>=T[fk].take[0]&&T[fk].drop>=fDrop){form=fk;fDrop=T[fk].drop;}}
-  else{for(const fk in XL.FIXED_DROPS){const fd=XL.FIXED_DROPS[fk];if(drop>=fd&&fd>=fDrop){form=fk;fDrop=fd;}}}
-  P.o.y=+y.toFixed(3);P.drop=+drop.toFixed(2);P.form=form;P.base=+(y-fDrop).toFixed(3);
+  if(T){for(const fk in T){const td=T[fk].drop;if(fk==='cellar'?dropMin>=T[fk].take[0]:(dropDoor>=td&&dropMin>=T[fk].take[0]))if(td>=fDrop){form=fk;fDrop=td;}}}
+  else{for(const fk in XL.FIXED_DROPS){const fd=XL.FIXED_DROPS[fk];if(fk==='cellar'?dropMin>=fd:dropDoor>=fd)if(fd>=fDrop){form=fk;fDrop=fd;}}}
+  P.o.y=+y.toFixed(3);P.drop=+dropMin.toFixed(2);P.form=form;P.base=+(y-fDrop).toFixed(3);
   if(isMod){const op=Object.assign({},P.o,form==='flat'?{}:{drop:form});delete op.frame;delete op.trade;
    const tag=XMODCITY.menuTag(op),ent=M&&M.options?(M.options[P.key]||[]).find(e=>XMODCITY.menuTag(e)===tag):null;
    if(ent&&tag){const n=on(ent.n==null?(M.option_n==null?4:M.option_n):ent.n),s=XMODCITY.lotSeed(0,P.id);

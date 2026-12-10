@@ -514,10 +514,9 @@ func _run_audit() -> void:
 	ok("all %d terrace access climbs keep >= %.1f m vertical headroom" % [access_jobs.size(), HEADROOM_M],
 		access_jobs.size() >= 10 and acc_head_bad.is_empty(), "%d failed: %s" % [acc_head_bad.size(), str(acc_head_bad.slice(0, 4))])
 
-	# ------------------------------------------------------------------ 3b. SLOPE-SUNK NON-ATITLAN HOUSES (downhill orientation, undercroft base & front door approach)
+	# ------------------------------------------------------------------ 3b. SLOPE-SUNK NON-ATITLAN HOUSES (downhill orientation, unburied doors & physical stair climbs onto doorstep)
 	var slope_houses: Array = []
 	var orient_bad: Array = []
-	var door_jobs: Array = []
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
 		if str(L.get("kind", "")) != "house" or str(L.get("key", "")).begins_with("xa_atl_"):
@@ -531,34 +530,38 @@ func _run_audit() -> void:
 		var gb := _town_h(c.x - v.x * hd, c.y - v.y * hd)
 		if (not L.has("base")) or L.has("terrace") or gf > gb + 0.6:
 			orient_bad.append("%s (base=%s terr=%s gf=%.1f gb=%.1f)" % [str(L.get("id", "")), str(L.has("base")), str(L.has("terrace")), gf, gb])
-			continue
-		var p_out := c + v * (hd + 3.0)
-		var p_door := c + v * (hd + 0.95)
-		var g_out := _town_h(p_out.x, p_out.y)
-		var g_door := _town_h(p_door.x, p_door.y)
-		if absf(g_out - g_door) <= 3.0:
-			var wps_d := PackedVector3Array([
-				_town_to_global(Vector3(p_out.x, g_out, p_out.y)),
-				_town_to_global(Vector3(p_door.x, g_door, p_door.y)),
-			])
-			door_jobs.append({
-				"name": "door " + str(L["id"]),
-				"waypoints": wps_d,
-				"start_y_glob": wps_d[0].y,
-				"tol_xz": 0.95,
-			})
 	ok("all %d non-Atitlan houses sink into terrain facing downhill without terrace pedestals" % slope_houses.size(),
 		slope_houses.size() >= 70 and orient_bad.is_empty(),
 		"%d failed: %s" % [orient_bad.size(), str(orient_bad.slice(0, 5))])
+
+	var door_jobs: Array = []
+	var house_stair_n := 0
+	for HR_v: Variant in (tw_meta.get("house_routes", []) as Array):
+		var HR: Dictionary = HR_v
+		if str(HR.get("kind", "")) == "stair":
+			house_stair_n += 1
+		var wps_d := PackedVector3Array()
+		for p_v: Variant in (HR["waypoints"] as Array):
+			wps_d.append(_town_to_global(p_v as Vector3))
+		door_jobs.append({
+			"name": "door " + str(HR["id"]) + " (" + str(HR.get("kind", "")) + ")",
+			"waypoints": wps_d,
+			"start_y_glob": wps_d[0].y,
+			"deck_y_glob": _town_to_global(Vector3(0.0, float(HR["top_y"]), 0.0)).y,
+			"tol_xz": 0.90,
+		})
 	var door_res := await _drive_batch(door_jobs)
 	var door_bad: Array = []
 	for R_v: Variant in door_res:
 		var R: Dictionary = R_v
 		var J: Dictionary = R["job"]
-		if (not bool(R["reached"])) or float(R["max_under"]) > FALL_TOL or int(R["headroom_hits"]) > 0:
-			door_bad.append(str(J["name"]))
-	ok("all %d downhill front approaches to slope-sunk non-Atitlan houses walkable on ground with >= %.1f m headroom" % [door_jobs.size(), HEADROOM_M],
-		door_jobs.size() >= 60 and door_bad.is_empty(),
+		var want_y := float(J["deck_y_glob"])
+		var got_y := float((R["end_pos"] as Vector3).y)
+		if (not bool(R["reached"])) or absf(got_y - want_y) > DECK_Y_TOL or float(R["max_under"]) > FALL_TOL or int(R["headroom_hits"]) > 0:
+			door_bad.append("%s [reached=%s dy=%.2fm head=%d]" % [
+				str(J["name"]), str(R["reached"]), got_y - want_y, int(R["headroom_hits"])])
+	ok("all %d slope-sunk non-Atitlan house front doors (%d via exterior stone stairs) physically reachable on foot onto threshold with >= %.1f m headroom" % [door_jobs.size(), house_stair_n, HEADROOM_M],
+		door_jobs.size() == slope_houses.size() and house_stair_n >= 30 and door_bad.is_empty(),
 		"%d/%d failed, first: %s" % [door_bad.size(), door_jobs.size(), str(door_bad.slice(0, 6))])
 
 	# ------------------------------------------------------------------ 4. ALONG-ROW TERRACE TRAVERSAL (work terrace runs both directions)

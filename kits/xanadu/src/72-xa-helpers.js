@@ -68,7 +68,7 @@ function xnSlopeUndercroft(D,dk,o){
   const nv=Math.max(2,Math.min(5,Math.round(cw/2.8)));
   for(let i=0;i<nv;i++)cellarVent(-cw/2+cw*(i+.5)/nv,y,h);
  }else{
-  const nb=Math.max(2,Math.min(5,Math.round(cw/3.0))),bw=cw/nb,db=nb>=3?1:0;
+  const nb=cw>=13.5?5:3,bw=cw/nb,db=(nb-1)>>1;
   let y=g0+P;
   const aPal=xPick([[0x1c2fb8,0xf07020,0xf2c12e,0x3fbf4a],[0xf07020,0xf2c12e,0x3fbf4a,0xd0282a],[0x2a9ad8,0x1e3fa8,0xf2c12e,0xf07020],[0x36c0c8,0xf2c12e,0xd04a8a,0xf0ead8]]);
   const tWall=xC(xPick([0xefe4c8,0xd8b070,0x8aa08a])),tTim=xC(0x7a4a22),tWin=xC(0xb87030);
@@ -83,7 +83,7 @@ function xnSlopeUndercroft(D,dk,o){
      if(i===0&&b===db){
       vnDoor(bx,y,zf-.05,0,1.1,Math.min(2.2,h-.4),'xPaint',trC,darkC,false);
       vB('vStone',bx,g0,zf+.16,1.5,P+.02,.38,0,stoneC);
-     }else if(i===0&&b===(db===0?1:0)&&bw>=2.3){
+     }else if(i===0&&b===db+1&&bw>=2.3){
       const sw=Math.min(2.2,bw-.55),sh=Math.min(1.95,h-.75);
       xnPane(bx,y+.28,zf+.01,sw,sh,.08,0,'glass');vB('xPaint',bx,y+.28+sh,zf+.04,sw+.16,.24,.06,0,trC);
       for(let k=0;k<4;k++)vB('xPaint',bx,y+.5+k*.42,zf+.03,sw,.05,.04,0,xC(aPal[2]));
@@ -136,14 +136,14 @@ function xnSlopeUndercroft(D,dk,o){
  vB(wealth==='poor'&&!isAndean&&!isTurk?'xEarthB':'vStone',0,-.06,0,tw,.055,td,0,wealth==='poor'&&!isAndean&&!isTurk?earthC:stoneC);
  vB('vStone',0,-.15,0,tw+.08,.09,td+.08,0,stoneC);
  if(!XN_FRONT_WALLED[D.key]){
-  const rz=td/2-.14,rw=tw-.36;
-  if((isAndean||isPalopo)&&typeof xnXORail==='function'){xnXORail(0,0,rz,0,rw,0xf2c12e);}
-  else if(isTurk){const ir=xC(0x2e2a26);vBeam([-rw/2,.86,rz],[rw/2,.86,rz],.045,ir,'vIron');vBeam([-rw/2,.12,rz],[rw/2,.12,rz],.035,ir,'vIron');
-   const nr=Math.max(4,Math.round(rw/.24));for(let k=0;k<=nr;k++)vPst('vPipe',-rw/2+rw*k/nr,.12,rz,.015,.74,ir);}
-  else if(wealth==='poor'){const np=Math.max(3,Math.round(rw/2.4));for(let k=0;k<=np;k++)vPst('vPost',-rw/2+rw*k/np,0,rz,.05,.80,agedC);
-   vB('vWood',0,.74,rz,rw,.06,.07,0,agedC);vB('vWood',0,.38,rz,rw,.05,.06,0,agedC);}
-  else{const seg=Math.max(1.2,(rw-2.2)/2);for(const s of[-1,1]){const sx=s*(rw/2-seg/2);
-   vB('xWashB',sx,0,rz,seg,.62,.22,0,washC);vB('vStone',sx,.62,rz,seg+.08,.09,.28,0,stoneC);}}}
+  const rz=td/2-.14,rw=tw-.36,segs=dr.cellar&&rw>3.6?[[-rw/2+(rw-2.2)/4,(rw-2.2)/2],[rw/2-(rw-2.2)/4,(rw-2.2)/2]]:[[0,rw]];
+  for(const[sx,sw]of segs){
+   if((isAndean||isPalopo)&&typeof xnXORail==='function'){xnXORail(sx,0,rz,0,sw,0xf2c12e);}
+   else if(isTurk){const ir=xC(0x2e2a26);vBeam([sx-sw/2,.86,rz],[sx+sw/2,.86,rz],.045,ir,'vIron');vBeam([sx-sw/2,.12,rz],[sx+sw/2,.12,rz],.035,ir,'vIron');
+    const nr=Math.max(2,Math.round(sw/.24));for(let k=0;k<=nr;k++)vPst('vPipe',sx-sw/2+sw*k/nr,.12,rz,.015,.74,ir);}
+   else if(wealth==='poor'){const np=Math.max(1,Math.round(sw/2.2));for(let k=0;k<=np;k++)vPst('vPost',sx-sw/2+sw*k/np,0,rz,.05,.80,agedC);
+    vB('vWood',sx,.74,rz,sw,.06,.07,0,agedC);vB('vWood',sx,.38,rz,sw,.05,.06,0,agedC);}
+   else{vB('xWashB',sx,0,rz,sw,.62,.22,0,washC);vB('vStone',sx,.62,rz,sw+.08,.09,.28,0,stoneC);}}}
 }
 const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
 const _xnGeoBB=new Map();

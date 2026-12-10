@@ -69,7 +69,7 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 	var n := 0
 	var n_stairs := 0
 	var max_drop := 0.0
-	var walk_meta := {"access_routes": [], "run_walks": []}
+	var walk_meta := {"access_routes": [], "run_walks": [], "house_routes": []}
 	var guard := _make_site_guard(lots, ways)
 
 	var runs := {}
@@ -131,14 +131,30 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 			var vf := Vector2(sin(ry), cos(ry))
 			if float(h.call(x + vf.x * d * 0.5, z + vf.y * d * 0.5)) > float(h.call(x - vf.x * d * 0.5, z - vf.y * d * 0.5)):
 				ry += PI
-		var g := ground_min(h, x, z, w, d, ry)
-		var drop := y - g
-		if drop < MIN_DROP:
-			continue
-		var top := y - 0.04
 		var u := Vector2(cos(ry), -sin(ry))
 		var v := Vector2(sin(ry), cos(ry))
 		var c := Vector2(x, z)
+		var g := ground_min(h, x, z, w, d, ry)
+		var drop := y - g
+		var built_house_stair := false
+		if is_atl and str(L.get("kind", "")) == "house":
+			var key_s := str(L.get("key", ""))
+			var is_atl_kit := key_s.begins_with("xa_atl_")
+			var form_s := str(L.get("form", "flat"))
+			if not (is_atl_kit and form_s == "cellar"):
+				var entry_y := float(L["y"]) if ((not is_atl_kit) and form_s in ["flat", "cellar"]) else y
+				var hs := _ensure_house_door_stair(L, c, u, v, w, d, entry_y, is_atl_kit, h, st_wall, st_deck, body, guard, walk_meta)
+				if hs > 0:
+					built_house_stair = true
+					has_wall = true
+					has_deck = true
+					n_stairs += hs
+					max_drop = maxf(max_drop, entry_y - g)
+		if drop < MIN_DROP:
+			if built_house_stair:
+				n += 1
+			continue
+		var top := y - 0.04
 		var spad := 0.0 if is_atl else (0.20 if is_stall else SIDE_PAD)
 		var fpad := 0.0 if is_atl else (0.25 if is_stall else _front_pad_for(guard, str(L.get("id", "")), c, u, v, w * 0.5, d * 0.5, y))
 		var bpad := 0.0 if is_atl else (0.20 if is_stall else PAD)
@@ -908,6 +924,300 @@ static func _emit_wall_stair(st_wall: SurfaceTool, st_deck: SurfaceTool, body: S
 	var cs := CollisionShape3D.new()
 	cs.shape = sh
 	body.add_child(cs)
+
+
+## Ensure exterior stone stoop + walkable steps up to an elevated slope-sunk house front entrance (undercroft door at L["base"],
+## or upper front threshold at L["y"] on fixed 'flat'/'cellar' houses), and record physical walk routes for non-Atitlan houses.
+static func _ensure_house_door_stair(L: Dictionary, c: Vector2, u: Vector2, v: Vector2, w: float, d: float,
+		entry_y: float, is_atl_kit: bool, h: Callable, st_wall: SurfaceTool, st_deck: SurfaceTool,
+		body: StaticBody3D, guard: Dictionary, walk_meta: Dictionary) -> int:
+	var lot_id := str(L.get("id", ""))
+	var form_s := str(L.get("form", "flat"))
+	var hd := d * 0.5
+	var top_s := entry_y - 0.04
+	var stoop_w := minf(1.85, w * 0.68) if is_atl_kit else 2.15
+	var stoop_d := 1.00 if is_atl_kit else 1.24
+	if _hits_building(guard, c + v * (hd + stoop_d * 0.82), 0.42, INF, lot_id):
+		stoop_d = 0.88
+	var p_stoop := c + v * (hd + stoop_d * 0.55)
+	var g_stoop := float(h.call(p_stoop.x, p_stoop.y))
+	var p_probe := c + v * (hd + stoop_d + 0.50)
+	var g_probe := float(h.call(p_probe.x, p_probe.y))
+	var need_rise := top_s - minf(g_stoop, g_probe)
+	var min_trigger := 0.42 if is_atl_kit else 0.34
+
+	if need_rise < min_trigger:
+		var emitted := 0
+		if (not is_atl_kit) and (form_s == "cellar" or top_s - g_stoop >= 0.14):
+			_emit_house_stoop_only(st_wall, st_deck, body, h, c, u, v, hd, stoop_w, stoop_d, top_s)
+			emitted = 1
+		if not is_atl_kit:
+			var p_out := c + v * (hd + 2.50)
+			if _hits_building(guard, p_out, 0.46, INF, lot_id):
+				for lat: float in [1.8, -1.8, 3.0, -3.0]:
+					var cand_o := c + v * (hd + 1.35) + u * lat
+					if not _hits_building(guard, cand_o, 0.44, INF, lot_id):
+						p_out = cand_o
+						break
+			var g_out := float(h.call(p_out.x, p_out.y))
+			var surf_y := maxf(top_s, g_stoop) if emitted > 0 else g_stoop
+			(walk_meta["house_routes"] as Array).append({
+				"id": lot_id,
+				"kind": "grade",
+				"top_y": surf_y,
+				"waypoints": [
+					Vector3(p_out.x, g_out, p_out.y),
+					Vector3(p_stoop.x, surf_y, p_stoop.y),
+				],
+			})
+		return emitted
+
+	var plan := _plan_house_stair(lot_id, c, u, v, w, hd, stoop_w, stoop_d, top_s, is_atl_kit, h, guard, false)
+	if plan.is_empty():
+		plan = _plan_house_stair(lot_id, c, u, v, w, hd, stoop_w, stoop_d, top_s, is_atl_kit, h, guard, true)
+	if plan.is_empty():
+		if not is_atl_kit:
+			_emit_house_stoop_only(st_wall, st_deck, body, h, c, u, v, hd, stoop_w, stoop_d, top_s)
+		return 0
+
+	_emit_house_stair(st_wall, st_deck, body, h, plan)
+	if not is_atl_kit:
+		(walk_meta["house_routes"] as Array).append({
+			"id": lot_id,
+			"kind": "stair",
+			"top_y": top_s,
+			"waypoints": plan["waypoints"],
+		})
+	return 1
+
+
+static func _plan_house_stair(lot_id: String, c: Vector2, u: Vector2, v: Vector2, w: float, hd: float,
+		stoop_w: float, stoop_d: float, top_s: float, is_atl_kit: bool,
+		h: Callable, guard: Dictionary, relaxed: bool) -> Dictionary:
+	var p_stoop := c + v * (hd + stoop_d * 0.55)
+	if _hits_building(guard, p_stoop, 0.36, INF, lot_id):
+		return {}
+	var max_grade := 1.04 if relaxed else 0.88
+	var min_grade := 0.38 if relaxed else 0.45
+	var need_way_d := 0.0 if relaxed else (0.80 if is_atl_kit else 1.15)
+	var margin_b := 0.38 if relaxed else 0.46
+	var best := {}
+
+	# 1. Straight-out downhill flight (+v from front edge of stoop)
+	var fw := minf(1.46, stoop_w)
+	var max_straight := 5.6 if relaxed else 4.2
+	var run_s := 0.85
+	while run_s <= max_straight + 0.001:
+		var p_foot := c + v * (hd + stoop_d + run_s)
+		var p_entry := p_foot + v * 0.82
+		var g_foot := float(h.call(p_foot.x, p_foot.y))
+		var g_entry := float(h.call(p_entry.x, p_entry.y))
+		var rise := top_s - g_foot
+		if rise >= 0.26:
+			var grade := rise / run_s
+			if grade >= min_grade and grade <= max_grade and (relaxed or g_entry <= g_foot + 0.58):
+				var clear := not _hits_building(guard, p_entry, margin_b, INF, lot_id)
+				var min_wc := _min_way_dist(guard, p_entry)
+				if clear:
+					for kt in range(5):
+						var qp := p_stoop.lerp(p_foot, float(kt) / 4.0)
+						if _hits_building(guard, qp, margin_b, INF, lot_id):
+							clear = false
+							break
+						min_wc = minf(min_wc, _min_way_dist(guard, qp))
+				if clear and min_wc >= need_way_d:
+					var way_pen := maxf(0.0, 2.2 - min_wc) * 2.0
+					var len_pen := maxf(0.0, run_s - 2.2) * 0.55
+					var score := absf(grade - STAIR_GRADE) * 4.0 + way_pen + len_pen
+					if best.is_empty() or score < float(best["score"]):
+						best = {
+							"mode": "straight",
+							"score": score,
+							"c": c, "u": u, "v": v, "hd": hd,
+							"stoop_w": stoop_w, "stoop_d": stoop_d,
+							"fw": fw, "top": top_s,
+							"run_m": run_s, "g_foot": g_foot,
+							"waypoints": [
+								Vector3(p_entry.x, g_entry, p_entry.y),
+								Vector3(p_foot.x, g_foot + 0.03, p_foot.y),
+								Vector3(p_stoop.x, top_s, p_stoop.y),
+							],
+						}
+					if grade <= STAIR_GRADE and not relaxed:
+						break
+		run_s += 0.35
+
+	# 2. Wall-hugging L-turn side flights (descending left or right off the stoop along the house's front skirt)
+	var max_side := w * 0.5 + (5.5 if relaxed else 3.8)
+	for dir_s: float in [1.0, -1.0]:
+		var p_turn := c - u * (dir_s * stoop_w * 0.24) + v * (hd + stoop_d * 0.55)
+		var run_m := 0.95
+		while run_m <= max_side + 0.001:
+			var s_foot := stoop_w * 0.5 + run_m
+			var p_foot := c - u * (dir_s * s_foot) + v * (hd + stoop_d * 0.55)
+			var p_entry := p_foot - u * (dir_s * 0.82)
+			var g_foot := float(h.call(p_foot.x, p_foot.y))
+			var g_entry := float(h.call(p_entry.x, p_entry.y))
+			var rise := top_s - g_foot
+			if rise >= 0.26:
+				var grade := rise / run_m
+				if grade >= min_grade and grade <= max_grade and (relaxed or g_entry <= g_foot + 0.62):
+					var clear := not _hits_building(guard, p_entry, margin_b, INF, lot_id)
+					var min_wc := _min_way_dist(guard, p_entry)
+					if clear:
+						for kt in range(6):
+							var qp := p_turn.lerp(p_foot, float(kt) / 5.0)
+							if _hits_building(guard, qp, margin_b, INF, lot_id):
+								clear = false
+								break
+							min_wc = minf(min_wc, _min_way_dist(guard, qp))
+					if clear and min_wc >= need_way_d:
+						var over_pen := maxf(0.0, s_foot - w * 0.5) * 0.40
+						var way_pen := maxf(0.0, 2.0 - min_wc) * 1.8
+						var score := absf(grade - STAIR_GRADE) * 4.0 + over_pen + way_pen + 0.12
+						if best.is_empty() or score < float(best["score"]):
+							best = {
+								"mode": "side",
+								"score": score,
+								"c": c, "u": u, "v": v, "hd": hd,
+								"stoop_w": stoop_w, "stoop_d": stoop_d,
+								"dir_s": dir_s, "top": top_s,
+								"run_m": run_m, "g_foot": g_foot,
+								"waypoints": [
+									Vector3(p_entry.x, g_entry, p_entry.y),
+									Vector3(p_foot.x, g_foot + 0.03, p_foot.y),
+									Vector3(p_turn.x, top_s, p_turn.y),
+									Vector3(p_stoop.x, top_s, p_stoop.y),
+								],
+							}
+						if grade <= STAIR_GRADE and not relaxed:
+							break
+			run_m += 0.35
+	return best
+
+
+static func _emit_house_stoop_only(st_wall: SurfaceTool, st_deck: SurfaceTool, body: StaticBody3D, h: Callable,
+		c: Vector2, u: Vector2, v: Vector2, hd: float, stoop_w: float, stoop_d: float, top_s: float) -> void:
+	var hw := stoop_w * 0.5
+	var s_bl := c - u * hw + v * (hd - 0.18)
+	var s_br := c + u * hw + v * (hd - 0.18)
+	var s_fr := c + u * hw + v * (hd + stoop_d)
+	var s_fl := c - u * hw + v * (hd + stoop_d)
+	var g_st := _ground_min_quad(h, s_bl, s_br, s_fr, s_fl)
+	var bot_st := minf(g_st, top_s - 0.30) - SINK
+	var bo := v * (BATTER * 0.5 * maxf(0.0, top_s - bot_st))
+	_emit_prism(st_wall, st_deck, s_bl, s_br, s_fr, s_fl, s_bl, s_br, s_fr + bo, s_fl + bo, top_s, bot_st, false, true)
+	_add_convex_collider(body, s_bl, s_br, s_fr, s_fl, s_bl, s_br, s_fr + bo, s_fl + bo, top_s, bot_st)
+	_emit_coping_edge(st_deck, s_fl, s_fr, top_s, v)
+
+
+static func _emit_house_stair(st_wall: SurfaceTool, st_deck: SurfaceTool, body: StaticBody3D, h: Callable, S: Dictionary) -> void:
+	var c: Vector2 = S["c"]
+	var u: Vector2 = S["u"]
+	var v: Vector2 = S["v"]
+	var hd := float(S["hd"])
+	var stoop_w := float(S["stoop_w"])
+	var stoop_d := float(S["stoop_d"])
+	var top_s := float(S["top"])
+	var run_m := float(S["run_m"])
+	var g_foot := float(S["g_foot"])
+	var mode := str(S["mode"])
+
+	var hw := stoop_w * 0.5
+	var s_bl := c - u * hw + v * (hd - 0.18)
+	var s_br := c + u * hw + v * (hd - 0.18)
+	var s_fr := c + u * hw + v * (hd + stoop_d)
+	var s_fl := c - u * hw + v * (hd + stoop_d)
+	var g_st := _ground_min_quad(h, s_bl, s_br, s_fr, s_fl)
+	var bot_st := minf(minf(g_st, g_foot), top_s - 0.35) - SINK
+	var bo_st := v * (BATTER * 0.55 * maxf(0.0, top_s - bot_st))
+	_emit_prism(st_wall, st_deck, s_bl, s_br, s_fr, s_fl, s_bl, s_br, s_fr + bo_st, s_fl + bo_st, top_s, bot_st, false, true)
+	_add_convex_collider(body, s_bl, s_br, s_fr, s_fl, s_bl, s_br, s_fr + bo_st, s_fl + bo_st, top_s, bot_st)
+
+	var y_foot := g_foot + 0.03
+	var rise := maxf(0.24, top_s - y_foot)
+	var n_st := maxi(2, int(ceil(rise / RISER_MAX)))
+	var yf_c := g_foot - 0.05
+
+	if mode == "straight":
+		var fhw := float(S["fw"]) * 0.5
+		_emit_coping_edge(st_deck, s_bl, s_fl, top_s, -u)
+		_emit_coping_edge(st_deck, s_fr, s_br, top_s, u)
+		for k in range(n_st):
+			var t0 := float(k) / float(n_st)
+			var t1 := float(k + 1) / float(n_st)
+			var d0 := hd + stoop_d + run_m * (1.0 - t1)
+			var d1 := hd + stoop_d + run_m * (1.0 - t0)
+			var q_bl := c - u * fhw + v * (d0 - 0.04)
+			var q_br := c + u * fhw + v * (d0 - 0.04)
+			var q_fr := c + u * fhw + v * d1
+			var q_fl := c - u * fhw + v * d1
+			var y_s := lerpf(y_foot, top_s, t1)
+			var gk := _ground_min_quad(h, q_bl, q_br, q_fr, q_fl)
+			var bot_k := minf(gk, y_s - 0.25) - SINK
+			_emit_prism(st_wall, st_deck, q_bl, q_br, q_fr, q_fl, q_bl, q_br, q_fr, q_fl, y_s, bot_k, false, true)
+		var c_head_l := c - u * fhw + v * (hd + stoop_d - 0.22)
+		var c_head_r := c + u * fhw + v * (hd + stoop_d - 0.22)
+		var c_seam_l := c - u * fhw + v * (hd + stoop_d)
+		var c_seam_r := c + u * fhw + v * (hd + stoop_d)
+		var c_foot_l := c - u * fhw + v * (hd + stoop_d + run_m)
+		var c_foot_r := c + u * fhw + v * (hd + stoop_d + run_m)
+		var pts_s := PackedVector3Array([
+			Vector3(c_head_l.x, top_s, c_head_l.y), Vector3(c_head_r.x, top_s, c_head_r.y),
+			Vector3(c_seam_l.x, top_s, c_seam_l.y), Vector3(c_seam_r.x, top_s, c_seam_r.y),
+			Vector3(c_foot_r.x, yf_c, c_foot_r.y), Vector3(c_foot_l.x, yf_c, c_foot_l.y),
+			Vector3(c_head_l.x, top_s - 0.45, c_head_l.y), Vector3(c_head_r.x, top_s - 0.45, c_head_r.y),
+			Vector3(c_foot_r.x, yf_c - 0.45, c_foot_r.y), Vector3(c_foot_l.x, yf_c - 0.45, c_foot_l.y),
+		])
+		var sh_s := ConvexPolygonShape3D.new()
+		sh_s.points = pts_s
+		var cs_s := CollisionShape3D.new()
+		cs_s.shape = sh_s
+		body.add_child(cs_s)
+	else:
+		var dir_s := float(S["dir_s"])
+		_emit_coping_edge(st_deck, s_fl, s_fr, top_s, v)
+		if dir_s > 0.0:
+			_emit_coping_edge(st_deck, s_fr, s_br, top_s, u)
+		else:
+			_emit_coping_edge(st_deck, s_bl, s_fl, top_s, -u)
+		var s_ls := -dir_s * hw
+		var s_foot := -dir_s * (hw + run_m)
+		for k in range(n_st):
+			var t0 := float(k) / float(n_st)
+			var t1 := float(k + 1) / float(n_st)
+			var u0 := lerpf(s_foot, s_ls, t0)
+			var u1 := lerpf(s_foot, s_ls, t1)
+			var ua := minf(u0, u1)
+			var ub := maxf(u0, u1)
+			var q_bl := c + u * ua + v * (hd - 0.06)
+			var q_br := c + u * ub + v * (hd - 0.06)
+			var q_fr := c + u * ub + v * (hd + stoop_d)
+			var q_fl := c + u * ua + v * (hd + stoop_d)
+			var y_s := lerpf(y_foot, top_s, t1)
+			var gk := _ground_min_quad(h, q_bl, q_br, q_fr, q_fl)
+			var bot_k := minf(gk, y_s - 0.25) - SINK
+			var bo := v * (BATTER * 0.45 * maxf(0.0, y_s - bot_k))
+			_emit_prism(st_wall, st_deck, q_bl, q_br, q_fr, q_fl, q_bl, q_br, q_fr + bo, q_fl + bo, y_s, bot_k, false, true)
+		var s_head := s_ls + dir_s * 0.22
+		var c_head_in := c + u * s_head + v * (hd - 0.04)
+		var c_head_out := c + u * s_head + v * (hd + stoop_d)
+		var c_seam_in := c + u * s_ls + v * (hd - 0.04)
+		var c_seam_out := c + u * s_ls + v * (hd + stoop_d)
+		var c_foot_in := c + u * s_foot + v * (hd - 0.04)
+		var c_foot_out := c + u * s_foot + v * (hd + stoop_d)
+		var pts_w := PackedVector3Array([
+			Vector3(c_head_in.x, top_s, c_head_in.y), Vector3(c_head_out.x, top_s, c_head_out.y),
+			Vector3(c_seam_in.x, top_s, c_seam_in.y), Vector3(c_seam_out.x, top_s, c_seam_out.y),
+			Vector3(c_foot_out.x, yf_c, c_foot_out.y), Vector3(c_foot_in.x, yf_c, c_foot_in.y),
+			Vector3(c_head_in.x, top_s - 0.45, c_head_in.y), Vector3(c_head_out.x, top_s - 0.45, c_head_out.y),
+			Vector3(c_foot_out.x, yf_c - 0.45, c_foot_out.y), Vector3(c_foot_in.x, yf_c - 0.45, c_foot_in.y),
+		])
+		var sh_w := ConvexPolygonShape3D.new()
+		sh_w.points = pts_w
+		var cs_w := CollisionShape3D.new()
+		cs_w.shape = sh_w
+		body.add_child(cs_w)
 
 
 ## Highest ground along the front edge (t_depth in [0.78, 1.0]) of a gap terrace step so the front wall never dips underground
