@@ -455,15 +455,15 @@
     key: 'dalab_palace_mound', name: "High Priest's palace mound", wealth: PRIEST, types: ['religious', 'civic'], lot: [100, 110],
     bodies: [
       {
-        id: 'lower_terrace', poly: rect(25.6, 6.3, 0, 30.25), y: 3.2, inset: true, levels: [{ h: 4.2 }], wall: 0.45, roof: 'flat',
+        id: 'lower_terrace', poly: rect(25.6, 6.3, 0, 30.25), y: 4.59, inset: true, levels: [{ h: 4.5 }], wall: 0.45, roof: 'flat',
         doors: [{ at: [0, 33.4], w: 2.4 }], program: ['audience', 'guard', 'antechamber']
       },
       {
-        id: 'mid_terrace', poly: rect(19.6, 5.8, 0, 26.0), y: 7.8, inset: true, levels: [{ h: 4.0 }], wall: 0.42, roof: 'flat',
+        id: 'mid_terrace', poly: rect(19.6, 5.8, 0, 26.0), y: 9.26, inset: true, levels: [{ h: 4.3 }], wall: 0.42, roof: 'flat',
         doors: [{ at: [0, 28.9], w: 1.8 }], program: ['hall', 'study']
       },
       {
-        id: 'upper_terrace', poly: rect(15.6, 5.3, 0, 22.25), y: 12.2, inset: true, levels: [{ h: 3.8 }], wall: 0.42, roof: 'flat',
+        id: 'upper_terrace', poly: rect(15.6, 5.3, 0, 22.25), y: 13.21, inset: true, levels: [{ h: 4.1 }], wall: 0.42, roof: 'flat',
         doors: [{ at: [0, 24.9], w: 1.8 }], program: ['living', 'bedroom']
       },
       {
@@ -479,7 +479,7 @@
         doors: [{ at: [9.1, 1.5], w: 1.3 }], program: ['library', 'store']
       }
     ],
-    note: 'three stepped stone ranges cut into the mound\'s front slope and the summit palace sanctum with its two wings'
+    note: 'three stepped stone ranges cut into the mound\'s front slope (each range\'s y and h are its drawn block\'s: the mound profile at its face, less 0.3 m, and the range height plus 0.3; the as-built storey-y check, 2026-12-08) and the summit palace sanctum with its two wings'
   });
   add({
     key: 'dalab_priest_compound', name: "Priests' compound", wealth: PRIEST, types: ['religious', 'single-family dwelling'], units: 3, lot: [52, 52],

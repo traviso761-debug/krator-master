@@ -1701,16 +1701,16 @@
    "sha256": "530f34d3908b2c9e2213f039b850b2b8f0b240e67e958d54f0e218cb09210574"
   },
   "kits/interiors/dist/interiors-sets.html": {
-   "bytes": 1862851,
-   "sha256": "915b62c148be55a58dd1449a4234dc21d968c5bb2d34ac915014cfbc7265170f"
+   "bytes": 1863016,
+   "sha256": "5365e73e0151b92e8107db1c5786787c1038cca12de863ce1f82d73d6f54e9a6"
   },
   "kits/interiors/dist/interiors-sets.oidong.html": {
    "bytes": 411402,
    "sha256": "4885d11152a31cd17b247d856a81fbea3b7db1fb59f6a777e85bc4e7e85e2c01"
   },
   "kits/interiors/dist/interiors-walk.html": {
-   "bytes": 13495872,
-   "sha256": "d7f50641d57f0241c58b230cb03cd51a5e9284a2441a262903c75dd34ea5417b"
+   "bytes": 13496037,
+   "sha256": "b60680dcbf5c52fb7ecdf561353fae8becfca57c3309c9bfddc633f978f36607"
   },
   "kits/interiors/dist/interiors.html": {
    "bytes": 390605,
@@ -2169,12 +2169,12 @@
    "sha256": "c1fd4b92706439a679c52b1b886bd619061e83c465ff7c2226aca62fc4f9e1ab"
   },
   "settlements/blakhed/dist/blakhed.html": {
-   "bytes": 6542754,
-   "sha256": "7d85cd29f0c7df31fb84390428b395e6a1923f6c70e0143f8544c073c5564629"
+   "bytes": 6542701,
+   "sha256": "0d6d569d3be36a582670c6f4e66bb14a3671c809dd8b5c8d82807e99dcfbebcc"
   },
   "settlements/dalab/dist/dalab-set.html": {
-   "bytes": 5449297,
-   "sha256": "c306c9f2a1281082500ca6491686f9d2ac397d31dc36b04d7548f0198d3533d7"
+   "bytes": 5450784,
+   "sha256": "a4278a002061d579ece4c177295fd8be6b9f6ed46a8308df890851c0b6d95af8"
   },
   "settlements/dalab/dist/dalab.html": {
    "bytes": 1529179,
