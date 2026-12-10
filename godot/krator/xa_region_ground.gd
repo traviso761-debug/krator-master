@@ -129,9 +129,22 @@ const BASIN_BANK := 0.45
 var basins: Array = []                # {c: Vector2, r, level, depth, out (the bank's reach)}
 
 
+const BASIN_BIN := 256.0
+var _basin_bins := {}                 # Vector2i (BASIN_BIN cells) -> Array of basins reaching it: every sample walked every
+                                      # basin, and the Great Cataract's broad reach (100 bowls) more than doubled the ground's bake
+
+
 func add_basin(c: Vector2, r: float, level: float, depth: float, reach: float) -> void:
-	basins.append({"c": c, "r": r, "level": level, "depth": depth, "out": r + reach})
-	_invalidate_box(c.x - r - reach, c.y - r - reach, c.x + r + reach, c.y + r + reach)
+	var B := {"c": c, "r": r, "level": level, "depth": depth, "out": r + reach}
+	basins.append(B)
+	var o := r + reach
+	for bj in range(floori((c.y - o) / BASIN_BIN), floori((c.y + o) / BASIN_BIN) + 1):
+		for bi in range(floori((c.x - o) / BASIN_BIN), floori((c.x + o) / BASIN_BIN) + 1):
+			var k := Vector2i(bi, bj)
+			if not _basin_bins.has(k):
+				_basin_bins[k] = []
+			(_basin_bins[k] as Array).append(B)
+	_invalidate_box(c.x - o, c.y - o, c.x + o, c.y + o)
 
 
 ## the dug bowl's height at a point (INF beyond its bank)
@@ -165,6 +178,10 @@ func add_step(lip: Vector2, lip_h: float, d: Vector2, half: float, depth: float,
 
 static func step_h(S: Dictionary, x: float, z: float, h: float) -> float:
 	var p := Vector2(x, z) - (S["lip"] as Vector2)
+	# far from the cut (its run, its half and flanks, the walls' roughness): nothing (the noise below ran for every sample)
+	var far := float(S["run"]) + float(S["half"]) + float(S["depth"]) * float(S.get("flank_k", 1.6)) + float(S.get("rough", 0.0)) * 1.5 + 10.0
+	if absf(p.x) > far or absf(p.y) > far:
+		return h
 	var d: Vector2 = S["d"]
 	var a := p.dot(d)
 	var cs := p.dot(Vector2(-d.y, d.x))
@@ -323,8 +340,11 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 		h = scarp_h(Sc, x, z, h)
 	for S: Dictionary in steps:
 		h = step_h(S, x, z, h)
-	for B: Dictionary in basins:
-		h = minf(h, basin_h(B, x, z))
+	if not basins.is_empty():
+		var bl: Variant = _basin_bins.get(Vector2i(floori(x / BASIN_BIN), floori(z / BASIN_BIN)))
+		if bl != null:
+			for B: Dictionary in (bl as Array):
+				h = minf(h, basin_h(B, x, z))
 	if fill_on and not in_block and not in_dam:
 		h = theo_fill_h(x, z, h)
 	# (not in the dam's block: the page's canyon and its plateau are the ground there, Lake Theodiga's water their reservoir)
@@ -990,6 +1010,8 @@ func _behind_step(x: float, z: float, bed: float) -> bool:
 		if bed > float(S["lip_h"]) - 10.0:
 			continue
 		var v := Vector2(x, z) - (S["lip"] as Vector2)
+		if absf(v.x) > 1500.0 or absf(v.y) > 1500.0:
+			continue
 		var d: Vector2 = S["d"]
 		if v.dot(d) < -1.0 and absf(v.dot(Vector2(-d.y, d.x))) < float(S["half"]) + float(S["depth"]) * float(S.get("flank_k", 1.6)) + 60.0:
 			return true
