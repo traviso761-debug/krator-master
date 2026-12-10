@@ -98,7 +98,7 @@
    tops[c.id]={top,eave:Ht,flat:r==='mud'};}
   /* openings */
   for(const o of ops){const fn=YFMOD_DRAW.open[o.part];if(!fn)continue;const c=byId[o.cell];
-   fn(F,Object.assign({},o,{t:c.t,seed:seed+o.slot.length,hollow}));}
+   fn(F,Object.assign({},o,{t:c.t,seed:seed+o.slot.length,hollow,top:(o.storey+1)*c.h}));}
   /* roof tops */
   for(const c of FR.cells){const T0=tops[c.id],keys=Object.keys(H.slots).filter(k=>k.indexOf(c.id+'.top.')===0).sort();
    const cx=(c.x0+c.x1)/2,cz=(c.z0+c.z1)/2;

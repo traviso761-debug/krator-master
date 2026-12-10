@@ -14,8 +14,8 @@ const YFMOD_DRAW={open:{},top:{},ann:{},dress:{}};
  const O=YFMOD_DRAW.open,T=YFMOD_DRAW.top,A=YFMOD_DRAW.ann,D=YFMOD_DRAW.dress;
 
  /* ---------------------------------------------------------------- doors */
- function leaf(F,c,colour,style){const n=NRM[c.edge],p=at(c,0,.02);
-  return F.door(p[0],p[1],n[0],n[1],c.w,c.y1-c.y0,colour,c.y0,{noReveal:!!c.hollow,style});}
+ function leaf(F,c,colour,style,noReveal){const n=NRM[c.edge],p=at(c,0,.02);
+  return F.door(p[0],p[1],n[0],n[1],c.w,c.y1-c.y0,colour,c.y0,{noReveal:!!(c.hollow||noReveal),style});}
  function lintel(F,c,fam,colour,h){const p=at(c,0,-c.t/2+.05);F.box(p[0],c.y1,p[1],c.w+.5,h||.28,c.t+.1,RY[c.edge],colour,fam);}
  O.plankDoor=(F,c)=>{leaf(F,c,col('plank',c.seed));lintel(F,c,'timber',col('timber',c.seed),.18);};
  O.slabDoor=(F,c)=>{leaf(F,c,col('plank',c.seed));lintel(F,c,'basalt',col('basalt',c.seed),.32);};
@@ -26,9 +26,21 @@ const YFMOD_DRAW={open:{},top:{},ann:{},dress:{}};
  O.feltDoor=(F,c)=>{leaf(F,c,col('felt',c.seed),'mat');lintel(F,c,'timber',col('timber',c.seed),.14);};
  O.hideDoor=(F,c)=>{leaf(F,c,col('hide',c.seed),'mat');lintel(F,c,'timber',col('timber',c.seed),.14);};
  O.hurdle=(F,c)=>{leaf(F,c,col('thatch',c.seed));lintel(F,c,'timber',col('timber',c.seed),.14);};
- O.parabDoor=(F,c)=>{leaf(F,c,col('plank',c.seed));const p=at(c,0,.05);
-  F.archband('plaster',p[0],c.y0,p[1],RY[c.edge],c.w+.36,c.y1-c.y0+.3,.26,.16,col('whitewash',0));
-  F.archband('mosaic',p[0],c.y0+.1,p[1],RY[c.edge],c.w+.7,c.y1-c.y0+.55,.14,.1,col('mosaicBlue',c.seed));};
+ /* the Gaudi door: the leaf fills its opening between two whitewashed jambs, and a parabolic head springs from the jambs' tops over
+    a plank tympanum, so no corner of the square leaf crosses the curve (a parabola as wide as the leaf meets its top corners at
+    the springing line only). The head is as tall as the wall above the opening allows; with too little room it is a flat lintel. */
+ const FACE={S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2};
+ O.parabDoor=(F,c)=>{leaf(F,c,col('plank',c.seed),null,true);   /* no reveal: its head would stand over the tympanum */
+ 
+  const tb=.22,tm=.1,head=Math.min(.9,(c.top==null?c.y1+1:c.top)-c.y1-tb-tm-.08);
+  if(head<.3){lintel(F,c,'plaster',col('whitewash',0),.24);return;}
+  const fc=FACE[c.edge],ry=RY[c.edge],h=c.y1-c.y0;
+  for(const sd of[-1,1]){const j=at(c,sd*(c.w/2+tb/2),.05),m=at(c,sd*(c.w/2+tb+tm/2),.06);
+   F.box(j[0],c.y0,j[1],tb,h,.1,ry,col('whitewash',0),'plaster');F.box(m[0],c.y0,m[1],tm,h,.08,ry,col('mosaicBlue',c.seed),'mosaic');}
+  const ty=at(c,0,.03),hb=at(c,0,.05),hm=at(c,0,.06);
+  const tt=Math.min(c.w/2,head)-.001;F.archband('plank',ty[0],c.y1-.03,ty[1],fc,c.w-2*tt,head-tt+.03,tt,0,col('plank',c.seed+3));
+  F.archband('plaster',hb[0],c.y1,hb[1],fc,c.w,head,tb,.16,col('whitewash',0));
+  F.archband('mosaic',hm[0],c.y1,hm[1],fc,c.w+2*tb,head+tb,tm,.1,col('mosaicBlue',c.seed));};
 
  /* ---------------------------------------------------------------- windows */
  function pane(F,c){const n=NRM[c.edge],p=at(c,0,.02);F.window(p[0],(c.y0+c.y1)/2,p[1],n[0],n[1],c.w,c.y1-c.y0,{noReveal:!!c.hollow});}
