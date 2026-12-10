@@ -1,0 +1,214 @@
+{
+ "build": "north-basin",
+ "note": "The north basin's shared material table (kits/dilihan/PLAN-FRONTIER.md section 4), read in place by the Dilihan/Jimjam frontier kit (kits/dilihan, its --frontier page binds these families through an alias: nbAdobe takes adobe) and the highlander frontier kit (kits/highlands). Family names are the two plans' shared names. diatomite (rock.diatomite) and turfWall (wall.sod.blocks) are owed (core/materials/PROMPTS-NEEDED.md sections 98 and 99): optional until delivered. Scales and tint keeps are first guesses, to be judged on the frontier page. Run python3 tools/textures/pack.py kits/north-basin after any change.",
+ "size": 512,
+ "families": {
+  "adobe": {
+   "lib": "brick.mud.coursed",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "brick": {
+   "lib": "brick.red",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "clinker": {
+   "lib": "brick.dark",
+   "scale": [
+    1.7,
+    1.7
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "plaster": {
+   "lib": "rock.gypsum.bedded",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.7,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "reed": {
+   "lib": "reed.bundle",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "poplar": {
+   "lib": "bark.poplar.euphrates",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "salvage": {
+   "lib": "metal.rust.plate",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2,
+   "metal": 0.35
+  },
+  "tarp": {
+   "lib": "cloth.tarp",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "dung": {
+   "lib": "earth.dung.stack",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "basalt": {
+   "lib": "rock.basalt.vesicular",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "rammed": {
+   "lib": "earth.rammed",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "turf": {
+   "lib": "roof.turf",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "wattle": {
+   "lib": "fibre.wicker",
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "felt": {
+   "lib": "cloth.felt",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.6,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "salt": {
+   "lib": "rock.halite.cut",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2
+  },
+  "diatomite": {
+   "lib": "rock.diatomite",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2,
+   "optional": true
+  },
+  "turfWall": {
+   "lib": "wall.sod.blocks",
+   "scale": [
+    1.6,
+    1.6
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.2,
+   "optional": true
+  }
+ }
+}

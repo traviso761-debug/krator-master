@@ -128,6 +128,7 @@ const DLFMOD=(function(){
  };
  const CAP={poor:4000,middle:8000,rich:16000};   /* guess; measured with the drawer in D1 (a poor hulk house reaches 3,590 in the record) */
  const FRAME_TRIS={poor:200,middle:300,rich:400};
+ const ANNEX=3.6,LOT_D=7.2;   /* the annex strip east of the house, and a lot's least depth (D1) */
  const HULLS={trawler:{L:[24,42],B:[6.5,9]},tug:{L:[18,28],B:[6,8]},barge:{L:[30,60],B:[8,9]}};
 
  /* ---- the context (occupant, site, ...): pure in (seed, wealth, o), so frameOf and styleOf agree */
@@ -201,7 +202,9 @@ const DLFMOD=(function(){
    F.doorCell='hull';
   }
   const ex=extents(F);
-  const lot={w:r2(Math.ceil((ex.x1-ex.x0+2*M.side)/MOD)*MOD),d:r2(Math.ceil((ex.z1-ex.z0+M.front+M.back)/MOD)*MOD)};
+  /* the lot: the side, front and back margins, an annex strip on the east (D1: the drawer stacks the annexes and the pen
+     there) and a depth that holds three of them */
+  const lot={w:r2(Math.ceil((ex.x1-ex.x0+2*M.side+ANNEX)/MOD)*MOD),d:r2(Math.max(LOT_D,Math.ceil((ex.z1-ex.z0+M.front+M.back)/MOD)*MOD))};
   return{lot,frame:F};
  }
  function rects(F){const out=F.cells.map(c=>({id:c.id,x0:c.x-c.sx/2,x1:c.x+c.sx/2,z0:c.z-c.sz/2,z1:c.z+c.sz/2}));
@@ -383,6 +386,6 @@ const DLFMOD=(function(){
   parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,frameOf,styleOf,fill,needOf,extraTris,rules:RULES,signature});
  /* the key every later step uses (interiors, the hamlet): it takes every option that changes the house */
  E.keyOf=H=>'dil_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.site,H.style.nearBed?1:0,H.style.faction,H.style.bed,H.style.windward].join(',');
- return Object.assign(E,{OCCUPANTS,SITES,HULK_P,HULLS,SPAN,MOD,ctxOf,rects});
+ return Object.assign(E,{OCCUPANTS,SITES,HULK_P,HULLS,SPAN,MOD,ANNEX,WEALTH_M:WEALTH,ctxOf,rects,extents});
 })();
 if(typeof module!=='undefined')module.exports=DLFMOD;

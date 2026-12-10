@@ -39,11 +39,11 @@ fast-drain band) is on the highlanders' side but drawn by this kit.
 | File (new) | What | Tag |
 |---|---|---|
 | `kits/north-basin/materials.json` | the shared material table (section 4) | data |
-| `kits/north-basin/src/40-nb-hulk-record.js` | `NBHULK`: the hulk parts as records (section 5) | `[G data]` |
-| `kits/north-basin/src/41-nb-hulk-draw.js` | `NBHULK_DRAW`: their drawing | draw |
+| `kits/north-basin/src/40-nb-hulk-record.js` | `NBHULK`: the hulk parts as records and plain primitives (section 5) | `[G data]` |
 | `kits/dilihan/extra/88s-dil-frontier-record.js` | `DLFMOD`: parts, menus by wealth, cell frames, style, rules, interior item, Boatmurder's frames | `[G data]` |
-| `kits/dilihan/extra/88t-dil-frontier-parts.js` | vaults, domes, gypsum trim, the bandit parts | draw |
-| `kits/dilihan/extra/88u-dil-frontier-houses.js` | the drawer; defs `dil_fr_poor`, `dil_fr_middle`, `dil_fr_rich`, `dil_fr_civic` | draw |
+| `kits/dilihan/extra/88t-dil-frontier-plan.js` | `DLFPLAN`: a record laid out as plain primitives (vaults, domes, gypsum trim; later the bandit parts) | `[G data]` |
+| `kits/dilihan/extra/88u-dil-frontier-houses.js` | the drawer: primitives to kit items, real doors; defs `dil_fr_poor`, `dil_fr_middle`, `dil_fr_rich` (`dil_fr_civic` in D3) | draw |
+| `kits/dilihan/targets/frontier/` | the page's material binding (both packs), rows and tags | web, data |
 | `kits/dilihan/tests/test-frontier*.js` | record, draw and interiors tests on `tools/ktest.js` | test |
 
 - A page of its own: `python3 tools/build.py kits/dilihan --frontier` writes `dist/dilihan-frontier.html`, as `--halls` does.
@@ -107,8 +107,10 @@ benches, rubble footings under brick; by the lakes, poplar and reed.
 | `funnelChimney`, `boilerStove` | a funnel as a chimney, a ship's boiler as a stove | both |
 | `gangway`, `crowsNest` | plank or ladder between decks, a lookout on a mast stump | Boatmurder |
 
-Each part is a record (`NBHULK.part(key, {seed, size, wear})`: dimensions, sockets it fits, tris, material keys) and a
-drawer; a kit's spec names the keys in its menus. A part may carry a painted hull name or number (`dress`).
+Each part is a record (`NBHULK.PARTS[key]`: slot, tris, name) and a list of plain primitives (`NBHULK.part(key, {at, w, h,
+d})`: boxes, drums, vaults, domes, jali, hips, wind-catchers, each with a family from section 4), which each kit's host
+turns into meshes, so there is no separate draw file and a Godot importer can read the same list; a kit's spec names the
+keys in its menus. A part may carry a painted hull name or number (`dress`).
 
 ## 6. Kit pieces (8 frames, 54 parts)
 
@@ -216,6 +218,19 @@ catalog's generic and Iziz pieces, and likely a frontier set of 12 to 15 (a ship
 stove, zeer stands). The kit has interiors, so `tools/asbuilt` runs on its page before it is called done (CLAUDE.md).
 
 ## 10. Steps
+
+**D1 as built (2026-12-10).** The planner is engine-neutral: `88t` (`DLFPLAN.plan(H)`) lays a record out as `NBHULK.P`
+primitives in its lot's frame (the lot centred, +z the front) and `88u` only turns primitives into kit items, so there is
+no `NBHULK_DRAW` file. The record's lot gained an annex strip 3.6 m wide on the east and a least depth of 7.2 m (the
+annexes and the pen stack there, back to front; `DLFMOD.ANNEX`). The cells are solid masses until D3. A hulk stead draws
+`NBHULK`'s stand-in hull (a plated block on its keel) until D2. Door leaves are real doors (core/door through `IZDOOR`), shut
+and locked. The north-basin families are a second pack, `northbasin`, on the frontier page only; `88u` makes `MAT.nb*` keys
+and `targets/frontier/88y` binds them by alias, so the kit's other pages are unchanged. Planned triangles over 3,000 seeds a
+wealth: poor 2,444, middle 3,796, rich 4,236, well under the caps. The diatomite and sod-block sets are not generated yet
+(no Meshy connector in a cloud session; `PROMPTS-NEEDED.md` sections 98 and 99): both families are optional in
+`materials.json` and nothing draws them yet. The page: `python3 tools/build.py kits/dilihan --frontier`, then
+`python3 kits/dilihan/verify.py kits/dilihan/dist/dilihan-frontier.html --assert` (passed on SwiftShader; a GPU lane pass is
+D3's).
 
 | Step | What | Done when |
 |---|---|---|
