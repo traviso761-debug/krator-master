@@ -1304,6 +1304,90 @@
    },
    "metal": 0,
    "normalScale": 0.4
+  },
+  "xatM_volcano_lake": {
+   "lib": "patterns/xanadu-atitlan/volcano-lake",
+   "class": "flat",
+   "scale": [
+    4.8,
+    3.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_flora_vine": {
+   "lib": "patterns/xanadu-atitlan/flora-vine",
+   "class": "flat",
+   "scale": [
+    3.6,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_grain_sun": {
+   "lib": "patterns/xanadu-atitlan/grain-sun",
+   "class": "flat",
+   "scale": [
+    3.6,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_herons_lotus": {
+   "lib": "patterns/xanadu-atitlan/herons-lotus",
+   "class": "flat",
+   "scale": [
+    4.2,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_stepped_fret": {
+   "lib": "patterns/xanadu-atitlan/stepped-fret",
+   "class": "flat",
+   "scale": [
+    3.0,
+    2.4
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_kaleido_star": {
+   "lib": "patterns/xanadu-atitlan/kaleido-star",
+   "class": "flat",
+   "scale": [
+    3.2,
+    3.2
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
   }
  }
 }

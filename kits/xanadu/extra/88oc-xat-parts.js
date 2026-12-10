@@ -101,11 +101,11 @@ XATMOD_DRAW.cloth=c=>xatAwn(c,'xatPangB',xC(0xffffff),1.2);
 
 /* ---------------------------------------------------------------- the roofs over the top storey: R {cx, cz, w, d, y} is the
    storey's top; each returns the deck the tops stand on and the spots it leaves them */
-function xatParapet(c,R,h){const t=.15,P=c.H.frame.party,col=c.col;
+function xatParapet(c,R,h){const t=.15,P=c.H.frame.party,col=c.col,renB=c.H.style.finish!=='bare';
  const wall=(x,z,w,d,face)=>vB(face==='party'?'xatBlockB':'xatRenderB',x,R.y,z,w,h,d,0,face==='party'?col.block:col.wall);
  /* the back wall: a gap at its west end where the roof stair lands (R.gap) */
- wall(R.cx,R.cz+R.d/2-t/2,R.w,t,'front');const g=R.gap||0;wall(R.cx+g/2,R.cz-R.d/2+t/2,R.w-g,t,c.H.wealth==='rich'?'front':'party');
- wall(R.cx-R.w/2+t/2,R.cz,t,R.d-2*t,P==='none'?'front':'party');wall(R.cx+R.w/2-t/2,R.cz,t,R.d-2*t,P==='both'?'party':'front');
+ wall(R.cx,R.cz+R.d/2-t/2,R.w,t,'front');const g=R.gap||0;wall(R.cx+g/2,R.cz-R.d/2+t/2,R.w-g,t,renB?'front':'party');
+ wall(R.cx-R.w/2+t/2,R.cz,t,R.d-2*t,(P==='none'||P==='E')?'front':'party');wall(R.cx+R.w/2-t/2,R.cz,t,R.d-2*t,(P==='none'||P==='W')?'front':'party');
  vB('xatSlabB',R.cx,R.y+h,R.cz+R.d/2-t/2,R.w,.06,t+.04,0,col.slab);}
 function xatSheetRoof(c,R,w,d,cz,y0){const rise=.45,pitch=Math.atan2(rise,d),col=c.col,np=Math.max(2,Math.round(w/3)+1);
  for(let i=0;i<np;i++){const x=R.cx-w/2+.15+(w-.3)*i/(np-1);for(const s of[1,-1]){const z=cz+s*(d/2-.15),h=2.2+(s>0?rise:0);
@@ -116,7 +116,7 @@ const xatRoofs={
  /* the plain flat roof: the deck flagged over its slab, a low coping of dressed stone round its open edges (nothing left standing) */
  flat(c,R){vB('xatSlabB',R.cx,R.y,R.cz,R.w,.2,R.d,0,c.col.slab);const y=R.y+.2,P=c.H.frame.party,t=.3,h=.3;
   const g=R.gap||0;vB('xatSlabB',R.cx,y,R.cz+R.d/2-t/2,R.w,h,t,0,c.col.slab);vB('xatSlabB',R.cx+g/2,y,R.cz-R.d/2+t/2,R.w-g,h,t,0,c.col.slab);
-  if(P==='none')vB('xatSlabB',R.cx-R.w/2+t/2,y,R.cz,t,h,R.d-2*t,0,c.col.slab);if(P!=='both')vB('xatSlabB',R.cx+R.w/2-t/2,y,R.cz,t,h,R.d-2*t,0,c.col.slab);
+  if(P==='none'||P==='E')vB('xatSlabB',R.cx-R.w/2+t/2,y,R.cz,t,h,R.d-2*t,0,c.col.slab);if(P==='none'||P==='W')vB('xatSlabB',R.cx+R.w/2-t/2,y,R.cz,t,h,R.d-2*t,0,c.col.slab);
   return{y,walk:true};},
  terrace(c,R){vB('xatSlabB',R.cx,R.y,R.cz,R.w,.2,R.d,0,c.col.slab);vB('xTilesB',R.cx,R.y+.2,R.cz,R.w-.3,.03,R.d-.3,0,xC(0xb8694a));
   xatParapet(c,{cx:R.cx,cz:R.cz,w:R.w,d:R.d,y:R.y+.2,gap:R.gap},.95);return{y:R.y+.23,walk:true};},

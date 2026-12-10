@@ -63,7 +63,7 @@ const XATMOD=(function(){
  const WEALTH={
   poor:{lot:[5,8],back:[.6,1.2],h0:2.6,h:2.6,   /* h 2.6: a roof stair's 2.2 m headroom (2.5 left 2.15 on a free house's short run) */
    plinth:.2,skirt:2.5,storeys:[[2,5],[3,4]],
-   frame:[['row',6],['end',3],['free',1]],finish:[['bare',4],['part',4],['render',3]],base:[['block',5],['stone',2]],
+   frame:[['row',6],['end',2],['endw',2],['free',1]],finish:[['render',6],['part',3],['bare',2]],base:[['block',5],['stone',2]],
    gwin:[['grille',4],['shutter',3],['vent',1]],uwin:[['grille',4],['shutter',3],['glass',2]],door:[['door',6],['tienda',3]],
    feature:[['none',6],['ironbal',3]],roof:[['flat',5],['sheet',4],['half',2]],
    top:[['tinaco',5],['laundry',3],['flags',2],['stairbox',1]],ntop:[0,2],
@@ -71,7 +71,7 @@ const XATMOD=(function(){
    mural:[['none',5],['frieze',3],['wall',1]],span:[['ground',1]],plants:[['none',3],['pots',1]],
    sheet:[['rust',4],['red',3],['blue',3]],wall:[['earth',4],['wash',3],['ochre',2],['turquoise',2],['cobalt',1],['redearth',1]]},
   middle:{lot:[7,9.5],back:[.8,1.5],h0:2.9,h:2.7,plinth:.34,skirt:2.8,storeys:[[3,6],[4,3]],
-   frame:[['row',5],['end',3],['step',2],['free',1]],finish:[['render',6],['part',3],['bare',1]],base:[['block',4],['stone',3]],
+   frame:[['row',5],['end',2],['endw',2],['step',2],['free',1]],finish:[['render',7],['part',2],['bare',1]],base:[['block',4],['stone',3]],
    gwin:[['grille',4],['glass',3],['tib',2]],uwin:[['glass',4],['tib',3],['grille',2]],door:[['door',4],['tienda',4],['store',2]],
    feature:[['balcony',5],['ironbal',3],['none',2]],roof:[['terrace',4],['flat',3],['half',3],['sheet',2]],
    top:[['tinaco',4],['stairbox',3],['laundry',3],['flags',3],['pots',2],['pergola',3],['pavilion',3]],ntop:[1,3],
@@ -79,7 +79,7 @@ const XATMOD=(function(){
    mural:[['frieze',4],['wall',1],['panel',2],['none',3]],span:[['ground',3],['all',1]],plants:[['none',2],['pots',2]],
    sheet:[['red',4],['blue',4],['rust',1]],wall:[['wash',5],['ochre',3],['turquoise',2],['cobalt',2],['saffron',1],['redearth',1],['earth',1]]},
   rich:{lot:[9,11],back:[1.0,2.0],h0:3.1,h:2.9,plinth:.51,skirt:3,storeys:[[3,4],[4,5]],
-   frame:[['end',4],['step',4],['free',3],['row',2]],finish:[['render',1]],base:[['stone',5],['block',1]],
+   frame:[['end',3],['endw',3],['step',4],['free',3],['row',2]],finish:[['render',1]],base:[['stone',5],['block',1]],
    gwin:[['glass',4],['tib',3]],uwin:[['tib',4],['glass',3]],door:[['door2',4],['door',3],['tienda',2]],
    feature:[['balcony',6],['ironbal',2]],roof:[['terrace',6],['half',3]],
    top:[['stairbox',4],['tinaco',3],['pergola',4],['pavilion',5],['garden',5],['flags',3],['pots',3]],ntop:[2,3],
@@ -112,12 +112,19 @@ const XATMOD=(function(){
    {id:'sprites-sanjuan',gen:'sprites',pal:'sanjuan',tile:[4,2.4]},
 {id:'harl-palopo',gen:'harlequin',pal:'carnival',tile:[3.6,2.88]},{id:'hex-palopo',gen:'hex',pal:'carnival',tile:[1.98,1.9]},
 {id:'rays-santamarta',gen:'rays',pal:'favela',tile:[8,4]},{id:'rays-green',gen:'rays',pal:'favelag',tile:[8,4]},{id:'beads-raquira',gen:'beads',pal:'raquira',tile:[2.2,1.8]},
-{id:'rombos-catarina',gen:'rombos',pal:'catarina',tile:[3.2,2.4]},{id:'waves-catarina',gen:'waves',pal:'catalake',tile:[2.7,2.2]},{id:'stars-catarina',gen:'stars',pal:'catarina',tile:[2.8,2.1]}],
+{id:'rombos-catarina',gen:'rombos',pal:'catarina',tile:[3.2,2.4]},{id:'waves-catarina',gen:'waves',pal:'catalake',tile:[2.7,2.2]},{id:'stars-catarina',gen:'stars',pal:'catarina',tile:[2.8,2.1]},
+{id:'volcano-lake',gen:'volcanolake',pal:'vista',tile:[4.8,3.2]},{id:'flora-vine',gen:'floravine',pal:'botanical',tile:[3.6,3.0]},
+{id:'grain-sun',gen:'grainsun',pal:'harvest',tile:[3.6,3.0]},{id:'herons-lotus',gen:'herons',pal:'reedlake',tile:[4.2,2.8]},
+{id:'stepped-fret',gen:'fretwork',pal:'greca_ochre',tile:[3.0,2.4]},{id:'kaleido-star',gen:'kaleido',pal:'fiesta',tile:[3.2,3.2]}],
   frieze:[{id:'tri-frieze',gen:'tri',pal:'frieze',tile:[2,.8]},{id:'tri-sunset',gen:'tri',pal:'sunset',tile:[2,.8]},
    {id:'lotus-xanadu',gen:'lotus',pal:'xanadu',tile:[2,.8]},{id:'greca-sanjuan',gen:'greca',pal:'sanjuan',tile:[2,.8]},{id:'sprites-band',gen:'sprites',pal:'sanjuan',tile:[2.4,.8]},{id:'zocalo-guatape',gen:'zocalo',pal:'guatape',tile:[2.4,.8]},
    {id:'zigzag',lib:'patterns/xanadu/zigzag',tile:[1.8,.9]},{id:'lozenge',lib:'patterns/xanadu/lozenge',tile:[2,.6]}],
   panel:[{id:'bird',lib:'patterns/xanadu/bird',tile:[1.8,.95]},{id:'deer',lib:'patterns/xanadu/deer',tile:[1.8,1.0]}]};
  const MURAL={};for(const k in MURALS)for(const m of MURALS[k]){m.kind=k;m.lib=m.lib||'patterns/xanadu-atitlan/'+m.id;MURAL[m.id]=m;}
+ const SIDE_MURALS=[['volcano-lake',4],['flora-vine',4],['grain-sun',4],['herons-lotus',3],['stepped-fret',4],['kaleido-star',4],
+  ['chev-palopo',2],['chev-lake',2],['birds-sanjuan',2],['birds-xanadu',2],['harl-palopo',2],['rombos-catarina',2],['waves-catarina',2],
+  ['stars-catarina',2],['rays-santamarta',1],['rays-green',1],['wheel-xanadu',2]];
+ const sideMuralOn=(F,S,fId,s)=>!!(S.sideMuralSet&&s>=F.nd&&(S.sideMuralFace==='both'||S.sideMuralFace===fId)&&(S.sideMuralSpan==='all'||s<=F.nd+(F.storeys-F.nd>=3?1:0)));
 
  /* ---------------------------------------------------------------- the lot table (what a town's plan reads in place of
     XL.MOD_DIMS, settlements/xanadu-lake/targets/town/89zq-xl-plan.js): a lot box per def, and the def by wealth. h is the
@@ -137,7 +144,7 @@ const XATMOD=(function(){
              sides open, 0.6 m from the lot line), step (a row house whose top storey stands back over a front terrace)
     o.mix    a district's mix: {frame:{kind:factor}, part:{part:factor}}
     o.drop   a slope form (DROPS): flat (the default), cellar, one, one-tall, two, two-tall */
- const KINDS=['row','end','free','step'];
+ const KINDS=['row','end','endw','free','step'];
  const SIDE=.6;   /* an open side's gap to its lot line: a light slot, a lane's half */
  /* the roof stair (the owner, 2026-12-08: a used roof is walked to): an open masonry switchback in the back light well, two lanes of
     0.9 m either side of a newel wall, from the street floor to the roof deck. A storey is two half flights, risers up to 0.18 m on
@@ -170,8 +177,8 @@ const XATMOD=(function(){
   const dk=o.drop||'flat';if(!DROPS[dk])throw new Error('XATMOD: no drop '+dk);const lower=DROPS[dk].lower,nd=lower.length;
   /* a slope house keeps at most three storeys over its street: five at most from the downhill lane */
   if(nd&&storeys>3)storeys=3;const above=storeys;storeys=nd+above;
-  const party=kind==='row'||kind==='step'?'both':kind==='end'?'W':'none';
-  const W=r2(lot.w-(party==='both'?0:party==='W'?SIDE:2*SIDE));
+  const party=kind==='row'||kind==='step'?'both':kind==='end'?'W':kind==='endw'?'E':'none';
+  const W=r2(lot.w-(party==='both'?0:party==='W'||party==='E'?SIDE:2*SIDE));
   /* the bays: about 2.6-3.4 m each across the front */
   const bays=Math.max(2,Math.min(4,Math.round(W/(wealth==='rich'?3.0:2.8))));
   const bayW=r2(W/bays);
@@ -181,13 +188,13 @@ const XATMOD=(function(){
   const D=r2(lot.d-front-back);
   const hs=lower.slice();for(let i=0;i<above;i++)hs.push(i===0?M.h0:M.h);
   /* the house's footprint: x from the lot's west line (a party wall stands on it), z from its front */
-  const cx=r2(party==='both'?0:party==='W'?-lot.w/2+W/2:0),cz=r2(lot.d/2-front-D/2);
+  const cx=r2(party==='both'?0:party==='W'?-lot.w/2+W/2:party==='E'?lot.w/2-W/2:0),cz=r2(lot.d/2-front-D/2);
   const F={kind,bays,bayW,W,D,cx,cz,plinth:M.plinth,steps,skirt:M.skirt,hs,storeys,party,faces:[{id:'F',storeys,bays}],
    nd,drop:dropOf(wealth,dk),dropKind:dk,cellar:!!DROPS[dk].cellar,stair};
   /* the open sides: a bay a 4 m of depth */
   const sb=D>7?2:1;
   if(party==='W'||party==='none')F.faces.push({id:'E',storeys,bays:sb,side:1});
-  if(party==='none')F.faces.push({id:'W',storeys,bays:sb,side:-1});
+  if(party==='E'||party==='none')F.faces.push({id:'W',storeys,bays:sb,side:-1});
   F.faces.push({id:'B',storeys,bays:1});
   /* the stepped frame: the top storey stands back from the front by a terrace's depth */
   if(kind==='step')F.setback=r2(Math.min(3.2,D*.38));
@@ -197,6 +204,8 @@ const XATMOD=(function(){
  /* ---------------------------------------------------------------- the style, then the slots */
  function styleOf(seed,wealth,F,o){const M=WEALTH[wealth],S={},mp=o&&o.mix&&o.mix.part,X=L=>mixed(L,mp);
   S.finish=pickW(seed,'finish',M.finish);
+  /* an open-sided house (end, endw, free) never exposes a whole unpainted stone/brick side to the street: only wall-to-wall row houses stay bare */
+  if(F.party!=='both'&&S.finish==='bare')S.finish='render';
   /* a one-storey-rendered house is no house: part finish means the top storey left bare over rendered ones (2 storeys up) */
   if(S.finish==='part'&&F.storeys<2)S.finish='render';
   S.wall=S.finish==='bare'?'grey':pickW(seed,'wall',M.wall);
@@ -215,6 +224,13 @@ const XATMOD=(function(){
   S.muralSpan=S.mural==='wall'?pickW(seed,'span',M.span):null;
   /* a painted house's frieze under the wall mural (the Palopo walls: a triangle band at the top of the painted storey) */
   S.frieze=S.mural==='wall'&&u(seed,'frieze2',0)<.5?MURALS.frieze[Math.floor(u(seed,'friezeSet',0)*MURALS.frieze.length)%MURALS.frieze.length].id:S.mural==='frieze'?S.muralSet:null;
+  /* exposed open-side murals (geometric & naturalistic gables on end, endw and free houses, salted per frame+drop menu entry) */
+  const smP=wealth==='rich'?.62:wealth==='middle'?.55:.48,smS=KRAND.child(seed,'sm:'+F.kind+':'+F.dropKind);
+  if(F.party!=='both'&&S.finish!=='bare'&&u(smS,'sideMur',0)<smP){
+   S.sideMuralSet=pickW(smS,'sideMurSet',SIDE_MURALS);
+   S.sideMuralSpan=pickW(smS,'sideMurSpan',[['all',3],['street',2]]);
+   S.sideMuralFace=F.party==='W'?'E':F.party==='E'?'W':pickW(smS,'sideMurFace',[['W',3],['E',3],['both',2]]);
+  }else{S.sideMuralSet=null;S.sideMuralSpan=null;S.sideMuralFace=null;}
   S.plants=pickW(seed,'plants',M.plants);
   S.gwin=pickW(seed,'gwin',X(M.gwin.filter(e=>PARTS[e[0]].minBay<=F.bayW)));
   S.uwin=pickW(seed,'uwin',X(M.uwin.filter(e=>PARTS[e[0]].minBay<=F.bayW)));
@@ -245,9 +261,9 @@ const XATMOD=(function(){
   /* a balcony storey: its door at the door's bay (or the middle), the others its windows */
   for(const s of S.balStoreys){slots['F.bal.'+s]=S.feature;const db=n%2?(n-1)/2:S.doorBay;slots['F.'+s+'.'+db]='bdoor';
    if(n>=4)slots['F.'+s+'.'+(db===0?n-1:0)]='bdoor';}
-  /* the open sides, flat windows of the storey's family (no tienda, no Tibetan window round a corner: glass or a grille) */
+  /* the open sides, flat windows of the storey's family (or blank across a painted side-mural span so no window chops the mural) */
   const sideWin=s=>{const w=s===0?S.gwin:S.uwin;return w==='tib'?'glass':w==='bdoor'?'glass':w;};
-  for(const f of F.faces)if(f.id==='E'||f.id==='W')for(let s=F.nd;s<f.storeys;s++)for(let b=0;b<f.bays;b++)slots[f.id+'.'+s+'.'+b]=sideWin(s);
+  for(const f of F.faces)if(f.id==='E'||f.id==='W')for(let s=F.nd;s<f.storeys;s++)for(let b=0;b<f.bays;b++)slots[f.id+'.'+s+'.'+b]=sideMuralOn(F,S,f.id,s)?'blank':sideWin(s);
   /* the back: a small window onto the light well from every upper storey */
   /* a slope house: nothing in the buried undercrofts' back, the door onto the uphill street on the street floor */
   for(let s=F.nd+1;s<F.storeys;s++)slots['B.'+s+'.0']=wealth==='rich'?'glass':S.gwin==='vent'?'vent':'glass';
@@ -342,7 +358,7 @@ const XATMOD=(function(){
   'a door onto the uphill street':H=>{const F=H.frame;if(!F.nd)return[];const p=PARTS[H.slots['B.'+F.nd+'.0']];return p&&p.slot==='door'?[]:['no door onto the uphill street'];},
   'nothing in the buried storeys':H=>Object.keys(H.slots).filter(k=>isWin(k)&&k[0]!=='F'&&parse(k).storey<H.frame.nd),
   /* the party wall rule: wall to wall, nothing opens or stands on a party face */
-  'nothing on a party wall':H=>{const p=H.frame.party,shut=p==='both'?['E','W']:p==='W'?['W']:[];return Object.keys(H.slots).filter(k=>shut.indexOf(k[0])>=0&&isWin(k));},
+  'nothing on a party wall':H=>{const p=H.frame.party,shut=p==='both'?['E','W']:p==='W'?['W']:p==='E'?['E']:[];return Object.keys(H.slots).filter(k=>shut.indexOf(k[0])>=0&&isWin(k));},
   'a face for every side slot':H=>Object.keys(H.slots).filter(k=>isWin(k)&&!H.frame.faces.some(f=>f.id===k[0])),
   'one window family a storey':H=>{const bad=[],fam={};for(const k in H.slots){if(!isWin(k)||k[0]!=='F')continue;const id=H.slots[k];
    if(PARTS[id]&&PARTS[id].slot!=='window'||id==='bdoor'||id==='blank')continue;const s=k.split('.')[1];if(fam[s]==null)fam[s]=id;else if(fam[s]!==id)bad.push(k+' '+id+' beside '+fam[s]);}return bad;},
@@ -355,12 +371,15 @@ const XATMOD=(function(){
   'a walked top on a walked roof':H=>{const r=PARTS[H.slots['F.roof']];return Object.keys(H.slots).filter(k=>k.startsWith('top.')&&PARTS[H.slots[k]]&&
    ((PARTS[H.slots[k]].walked&&!(r&&r.walk))||(H.slots[k]==='pots'&&!(r&&r.parapet))));},
   'an unfinished house has no finished roof':H=>H.style.finish!=='render'&&H.slots['F.roof']==='terrace'?['a terrace on a '+H.style.finish+' house']:[],
-  'on its lot':H=>{const F=H.frame,L=H.lot,bad=[],side=F.party==='both'?0:F.party==='W'?SIDE:2*SIDE;
+  'on its lot':H=>{const F=H.frame,L=H.lot,bad=[],side=F.party==='both'?0:F.party==='W'||F.party==='E'?SIDE:2*SIDE;
    if(Math.abs(F.W+side-L.w)>1e-6)bad.push('width '+F.W+' + '+side+' on a '+L.w+' lot');
-   if(F.party!=='none'&&Math.abs(F.cx-F.W/2+L.w/2)>1e-6)bad.push('the party wall off the lot line');
+   if((F.party==='W'||F.party==='both')&&Math.abs(F.cx-F.W/2+L.w/2)>1e-6)bad.push('the party wall off the lot line');
+   if(F.party==='E'&&Math.abs(F.cx+F.W/2-L.w/2)>1e-6)bad.push('the east party wall off the lot line');
    const front=r2(L.d/2-(F.cz+F.D/2));if(H.need.front>front+1e-9)bad.push('front needs '+H.need.front+', has '+front);
    if(F.cz-F.D/2<-L.d/2+.5-1e-9)bad.push('no light well behind');return bad;},
-  'a mural of its kind on a rendered wall':H=>{const S=H.style,bad=[];if(S.mural==='none')return S.muralSet?['a set with no mural']:[];
+  'a mural of its kind on a rendered wall':H=>{const S=H.style,bad=[];
+   if(S.sideMuralSet){if(S.finish==='bare')bad.push('a side mural on a bare house');const sm=MURAL[S.sideMuralSet];if(!sm||sm.kind!=='wall')bad.push('side set '+S.sideMuralSet);}
+   if(S.mural==='none')return S.muralSet?bad.concat(['a set with no mural']):bad;
    if(S.finish==='bare')bad.push('a mural on a bare house');const m=MURAL[S.muralSet];if(!m||m.kind!==S.mural)bad.push('set '+S.muralSet+' is no '+S.mural);
    if(S.frieze&&!(MURAL[S.frieze]&&MURAL[S.frieze].kind==='frieze'))bad.push('frieze '+S.frieze);return bad;},
   /* the roof stair: a walked roof has one (and only a walked roof), in a light well deep enough, each storey's two flights and
@@ -381,13 +400,13 @@ const XATMOD=(function(){
   'under its cap':H=>H.tris>CAP[H.wealth]?['tris '+H.tris+' over '+CAP[H.wealth]]:[]
  };
  function signature(H){const F=H.frame,S=H.style,ks=Object.keys(H.slots).sort();
-  return[H.wealth,F.kind,F.dropKind,F.bays,F.storeys,S.finish,S.wall,S.trim,S.base,S.sheet,S.dado,S.band,S.mural,S.muralSet,S.muralSpan,S.frieze,S.plants].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
+  return[H.wealth,F.kind,F.dropKind,F.bays,F.storeys,S.finish,S.wall,S.trim,S.base,S.sheet,S.dado,S.band,S.mural,S.muralSet,S.muralSpan,S.frieze,S.sideMuralSet,S.sideMuralSpan,S.sideMuralFace,S.plants].join('/')+'|'+ks.map(k=>k+'='+H.slots[k]).join(',');}
 
  const E=KMH.create({name:'XATMOD',idPrefix:'xatmod-',defaultWealth:'middle',parts:PARTS,wealth:WEALTH,cap:CAP,frameTris:FRAME_TRIS,
   frameOf,styleOf,fill,needOf,extraTris,interior:H=>interior(H),rules:RULES,signature});
  /* the def's record for (wealth, v, options): what 88od's defs draw and the Godot pack's menu entry <key>#v names */
  E.forDef=(wealth,v,o)=>{const wi=['poor','middle','rich'].indexOf(wealth);o=o||{};
   return E.house(Object.assign({},o,{wealth,seed:o.seed!=null?o.seed:KMH.seedFor(SEED0,wi,v|0),id:o.id!=null?o.id:MOD[wealth]+(o.frame||o.drop?'~'+[o.frame,o.drop].filter(Boolean).join('+'):'')+'#'+(v|0)}));};
- return Object.assign(E,{MURALS,MURAL,LOTS,MOD,MOD_DIMS,SEED0,KINDS,SIDE,WALLS,TRIMS,heightOf,ROOF_H,TOP_H,DROPS,dropOf,takes,RETAIN,STAIR,flightSteps,stairN,interior,storeysOf,WALL_T,SLAB:SLAB});
+ return Object.assign(E,{MURALS,MURAL,SIDE_MURALS,sideMuralOn,LOTS,MOD,MOD_DIMS,SEED0,KINDS,SIDE,WALLS,TRIMS,heightOf,ROOF_H,TOP_H,DROPS,dropOf,takes,RETAIN,STAIR,flightSteps,stairN,interior,storeysOf,WALL_T,SLAB:SLAB});
 })();
 if(typeof module!=='undefined')module.exports=XATMOD;

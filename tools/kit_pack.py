@@ -3762,7 +3762,17 @@ function punchUpGodotSurface(THREE, geo, sortedIndex, cmat) {
         if (Math.abs(ua[i]) > 1e-5) { hasNonZeroUV = true; break; }
       }
     }
-    if (!hasNonZeroUV) {
+    if (hasNonZeroUV && mud.uvMetres) {
+      // KCITY.flattenProto bakes Three.js flipY=true world-metre UVs (+v up);
+      // Godot keeps flip_v=false on uvMetres surfaces (expecting v = -y like synUV below), so negate v into glTF top-down space.
+      const ua = uvAttr.array;
+      const flipUV = new Float32Array(nVert * 2);
+      for (let vi = 0; vi < nVert; vi++) {
+        flipUV[vi * 2] = ua[vi * 2];
+        flipUV[vi * 2 + 1] = -ua[vi * 2 + 1];
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(flipUV, 2));
+    } else if (!hasNonZeroUV) {
       const synUV = new Float32Array(nVert * 2);
       for (let vi = 0; vi < nVert; vi++) {
         const vx = pos[vi * 3], vy = pos[vi * 3 + 1], vz = pos[vi * 3 + 2];

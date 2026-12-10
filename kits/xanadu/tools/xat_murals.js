@@ -34,7 +34,13 @@ const PAL = {
   favelag: { ground: 0xf4f2ea, a: 0x3ab04a, b: 0x2ab8c0, c: 0xa8d040, d: 0xf4f2ea, e: 0x2f5fc0 },   /* Santa Marta's greens: green, turquoise, lime, blue */
   catarina:{ ground: 0xf4f2ea, a: 0x1f4fc0, b: 0x22b0c8, c: 0x6a3aa8, d: 0x2aa06a, e: 0x0f2a78 },   /* Santa Catarina Palopo: indigo, turquoise, purple, green on white */
   catalake:{ ground: 0xf4f2ea, a: 0x0f2a78, b: 0x1f6fd0, c: 0x6a3aa8, d: 0x22b0c8, e: 0x2aa06a },   /* its lake: deep blue to turquoise */
-  raquira: { ground: 0xd8372c, a: 0x2f4fae, b: 0xf2c12e, c: 0x3aa84a, d: 0xf4f2ea, e: 0x1f3f8a }    /* Raquira: red ground, white dot triangles, blue rope */
+  raquira: { ground: 0xd8372c, a: 0x2f4fae, b: 0xf2c12e, c: 0x3aa84a, d: 0xf4f2ea, e: 0x1f3f8a },   /* Raquira: red ground, white dot triangles, blue rope */
+  vista:   { ground: 0xf5ecd8, a: 0x224a9e, b: 0x1ea8b8, c: 0x2e8a52, d: 0xf0b830, e: 0xd85232, f: 0xfbf9f2 }, /* volcano-lake vista: warm sky, indigo peak, teal lake, pine green, sun gold, coral, cloud */
+  botanical:{ ground: 0xf4efe2, a: 0x247a48, b: 0x4eb868, c: 0xd83a34, d: 0xf2b82e, e: 0x1e6eb8, f: 0x5c3a24 },/* botanical vine: warm limewash, deep & jade leaf, crimson & gold blossom, azure bird, stem */
+  harvest: { ground: 0x263f88, a: 0x389c52, b: 0xf2c230, c: 0xe87428, d: 0xf5f0e2, e: 0xb83828 },   /* maize & sun harvest: indigo night/wash, stalk green, maize gold, marigold orange, cream, terracotta */
+  reedlake:{ ground: 0x1b4d7e, a: 0x289eb0, b: 0xf6f4ec, c: 0xe86a92, d: 0x389852, e: 0xf2c234 },   /* herons & lotus: deep lake blue, teal ripple, white heron, lotus pink, reed green, stamen gold */
+  greca_ochre:{ ground: 0xf4eee0, a: 0x1d3f8c, b: 0xd99426, c: 0x209eb0, d: 0xc4422a, e: 0x28221e },/* stepped-fret geometric: cream wash, indigo, saffron ochre, turquoise, terracotta, charcoal */
+  fiesta:  { ground: 0x1e3378, a: 0xe64882, b: 0xf2c02e, c: 0x24b4b8, d: 0xf6f3ea, e: 0x38a852 }    /* kaleido huipil star: deep cobalt, magenta-rose, gold, turquoise, white, emerald */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -370,6 +376,273 @@ const PAINT = {
     if (Math.abs(col) > half + .01) return 'ground';
     const du = u - col * p, dv = v - row * p;
     return du * du + dv * dv < (.014) * (.014) ? (row % 3 === 2 ? 'b' : 'd') : 'ground';
+  },
+  /* Naturalistic 1 — twin volcanic peaks over shimmering Lake Atitlan/Erehwon waters, radiant sun halo, clouds, and shoreline reeds */
+  volcanolake(T, P, x, y) {
+    const W = T.W, H = T.H, u = x / W, v = y / H;
+    /* foreground shoreline reeds rising from the bottom border */
+    const nReed = 16, rx = u * nReed, ri = Math.floor(rx), rf = rx - ri - .5;
+    const sway = Math.sin(v * 9 + ri * 1.7) * .12, rh = .16 + ((ri * 7) % 5) * .022;
+    if (v < rh && Math.abs(rf - sway * (v / rh)) < .055 * (1 - v / (rh * 1.35))) return ri % 3 === 0 ? 'd' : 'c';
+    if (v < rh + .035 && v >= rh - .02 && ri % 2 === 0 && Math.abs(rf - sway) < .085) return 'e';
+    /* shimmering lake bands (lower 34% of tile) */
+    if (v < .34) {
+      const wave = Math.sin(u * Math.PI * 8 + Math.floor(v * 22) * 1.3) * .009;
+      const band = Math.floor((v + wave) * 24);
+      if (Math.abs(T.dx(x, W * .62)) < .32 * (1 - v / .38) && band % 2 === 0) return 'd'; /* golden sun reflection */
+      return band % 3 === 0 ? 'a' : band % 3 === 1 ? 'b' : 'f';
+    }
+    /* twin volcano cones + distant ridge (periodic in u) */
+    const cone = (cu, baseW, pkH) => {
+      const du = Math.abs(T.dx(u * W, cu * W)) / W;
+      return .34 + Math.max(0, pkH * (1 - Math.pow(du / baseW, .88)));
+    };
+    const h1 = cone(.28, .34, .46), h2 = cone(.74, .30, .38), ridge = .34 + .09 * (.5 + .5 * Math.sin(u * Math.PI * 4 + .6));
+    const mTop = Math.max(h1, h2, ridge);
+    if (v < mTop) {
+      const jag = Math.sin(u * Math.PI * 24) * .018;
+      if ((h1 >= h2 && v > .66 + jag) || (h2 > h1 && v > .60 + jag)) return 'f'; /* jagged summit snow/cloud cap */
+      const slopeShade = T.dx(u * W, (h1 >= h2 ? .28 : .74) * W) > 0;
+      const foothill = .42 + .035 * Math.sin(u * Math.PI * 12);
+      if (v < foothill) return slopeShade ? 'c' : 'b';
+      return slopeShade ? 'a' : 'c';
+    }
+    /* golden sun disc + scalloped rays in upper sky */
+    const sx = T.dx(x, W * .62), sy = y - H * .79, sr = Math.hypot(sx, sy), sa = Math.atan2(sy, sx);
+    if (sr < .22) return 'e';
+    if (sr < .31) return 'd';
+    if (sr < .48 && Math.cos(sa * 12) > .35) return 'd';
+    /* stylized layered folk-art clouds */
+    for (const [cx, cy, cw] of [[.16, .82, .36], [.88, .86, .28]]) {
+      const cu = T.dx(x, cx * W), cv = y - cy * H;
+      if (cv > -.06 && cv < .14 && (cu * cu) / (cw * cw) + (cv * cv) / (.13 * .13) < 1) return 'f';
+      if (cv > .02 && cv < .18 && ((cu - .12) * (cu - .12)) / (.18 * .18) + ((cv - .05) * (cv - .05)) / (.11 * .11) < 1) return 'f';
+    }
+    return 'ground';
+  },
+  /* Naturalistic 2 — climbing highland botanical vines, stem-attached veined leaves, crimson/gold blossoms, and perched birds */
+  floravine(T, P, x, y) {
+    const W = T.W, H = T.H, cols = 2, cw = W / cols, ci = Math.floor(x / cw), lx = x - (ci + .5) * cw;
+    const stemAt = yy => Math.sin((yy / H) * Math.PI * 2 + (ci % 2) * Math.PI) * (cw * .22);
+    const nNodes = 4, nh = H / nNodes, ni0 = Math.floor(y / nh);
+    /* 1. Foreground: perched songbird/quetzal or 6-petal hibiscus blossom at branch tip */
+    for (const dni of [-1, 0, 1]) {
+      const ni = ((ni0 + dni) % nNodes + nNodes) % nNodes, yNode = (ni + .5) * nh, ny = T.dy(y, yNode);
+      const side = ((ni + ci) % 2) ? 1 : -1, sxN = stemAt(yNode), bx = sxN + side * cw * .22, by = .04 * nh;
+      if ((ni + ci) % 2 === 0) {
+        const du = lx - bx, dv = ny - by, r = Math.hypot(du, dv), a = Math.atan2(dv, du);
+        if (r < .065) return 'd';
+        if (r < .095) return 'f';
+        const pet = .22 * (.58 + .42 * Math.cos(6 * a));
+        if (r < pet) return r > pet - .028 ? 'd' : 'c';
+      } else {
+        const f = figure(T, QUETZAL, x, y, (ci + .5) * cw + bx, yNode + by + .10, .042, side);
+        if (f) return f === 'e' ? 'ground' : f === 'a' ? 'e' : f === 'b' ? 'c' : 'd';
+      }
+    }
+    /* 2. Botanical leaves attached directly by their petiole base onto the main vine stem (periodic across node boundaries) */
+    for (const dni of [-1, 0, 1]) {
+      const ni = ((ni0 + dni) % nNodes + nNodes) % nNodes, yNode = (ni + .5) * nh, ny = T.dy(y, yNode);
+      const side = ((ni + ci) % 2) ? 1 : -1;
+      for (const [lyOff, ls] of [[-.26 * nh, -side], [.24 * nh, side]]) {
+        const yBase = yNode + lyOff, sxL = stemAt(yBase);
+        const dx = (lx - sxL) * ls, dy = ny - lyOff;
+        const ca = .819, sa = .574;
+        const ru = dx * ca + dy * sa, rv = -dx * sa + dy * ca;
+        if (ru >= -.02 && ru <= .075 && Math.abs(rv) < .018) return 'f';
+        const Llen = .39;
+        if (ru >= .045 && ru <= Llen) {
+          const tL = (ru - .045) / (Llen - .045);
+          const halfW = .125 * Math.pow(Math.sin(tL * Math.PI), .78) * (1 - .22 * tL);
+          if (Math.abs(rv) < halfW) {
+            if (Math.abs(rv) < .012 && tL < .88) return ls > 0 ? 'b' : 'a';
+            const vein = Math.abs((((ru - Math.abs(rv) * .85) * 14) % 1 + 1) % 1 - .5);
+            if (vein < .085 && Math.abs(rv) < halfW * .78) return 'b';
+            return ls > 0 ? 'a' : 'b';
+          }
+        }
+      }
+    }
+    /* 3. Main climbing vine stem & curving lateral twig out to blossom/bird */
+    if (Math.abs(lx - stemAt(y)) < .036) return 'f';
+    for (const dni of [-1, 0, 1]) {
+      const ni = ((ni0 + dni) % nNodes + nNodes) % nNodes, yNode = (ni + .5) * nh, ny = T.dy(y, yNode);
+      const side = ((ni + ci) % 2) ? 1 : -1, sxN = stemAt(yNode), bx = sxN + side * cw * .22, by = .04 * nh;
+      const tBr = (lx - sxN) / (bx - sxN || 1e-6);
+      if (tBr > 0 && tBr < 1) {
+        const brY = Math.sin(tBr * Math.PI) * .09 * nh + by * tBr;
+        if (Math.abs(ny - brY) < .024) return 'f';
+      }
+    }
+    /* 4. Scattered small 4-petal blossoms in the open field between vines */
+    for (const [fx, fy] of [[.50, .24], [.50, .74], [.0, .49]]) {
+      const du = T.dx(x, fx * W), dv = T.dy(y, fy * H), r = Math.hypot(du, dv), a = Math.atan2(dv, du);
+      if (r < .048) return 'c';
+      if (r < .16 * (.55 + .45 * Math.abs(Math.cos(2 * a)))) return 'd';
+    }
+    return 'ground';
+  },
+  /* Naturalistic 3 — Xanadu highland grain harvest mural: nodding golden vale-rice sheaves & amaranth plumes flanking a sun medallion */
+  grainsun(T, P, x, y) {
+    const W = T.W, H = T.H, u = x / W, v = y / H;
+    /* stepped terracotta & gold terrace border at foot and top */
+    if (v < .08 || v > .93) return (Math.floor(u * 16) + Math.floor(v * 24)) % 2 ? 'e' : 'b';
+    if (Math.abs(v - .095) < .012 || Math.abs(v - .915) < .012) return 'd';
+    /* central radiant sun medallion */
+    const sx = T.dx(x, W * .5), sy = y - H * .55, sr = Math.hypot(sx, sy), sa = Math.atan2(sy, sx);
+    if (sr < .24) {
+      if (sr > .175 && sr < .205) return 'e';
+      if (sr < .085) return 'c';
+      return 'b';
+    }
+    if (sr < .34) return Math.floor(((sa / (Math.PI * 2) + 1) * 16)) % 2 ? 'c' : 'd';
+    if (sr < .52 && Math.cos(sa * 16) > .38) return 'b';
+    /* paired bundles of golden vale-rice grain ears (left & right of the sun, nodding inward toward the sun) */
+    for (const [mx, dir] of [[.17 * W, 1], [.83 * W, -1]]) {
+      for (const [xOff, hTop, lean] of [[-.055, .80, .22], [.0, .85, .30], [.055, .76, .38]]) {
+        const bx = mx + xOff * dir, dx = (T.dx(x, bx)) * dir;
+        /* slender curving culm (grain stem) from v=0.10 up to panicle base v0 */
+        const v0 = hTop - .24;
+        if (v >= .10 && v <= v0) {
+          const tS = (v - .10) / (v0 - .10), stemCurve = lean * .32 * tS * tS;
+          if (Math.abs(dx - stemCurve) < .017) return 'a';
+        }
+        /* arching bearded grain ear (chevron rows of golden spikelets along curved rachis from v0 to hTop) */
+        if (v >= v0 - .02 && v <= hTop + .05) {
+          const tE = Math.max(0, Math.min(1.12, (v - v0) / (hTop - v0)));
+          const rCurve = lean * (.32 + .78 * Math.pow(tE, 1.35));
+          const dr = dx - rCurve;
+          if (tE <= 1.0 && Math.abs(dr) < .013) return 'b'; /* golden rachis */
+          /* 7 paired chevron grain kernels + fine golden awns along the ear */
+          for (let k = 0; k < 7; k++) {
+            const tk = (k + .5) / 7.2, yk = (v0 + tk * (hTop - v0)) * H;
+            const xk = lean * (.32 + .78 * Math.pow(tk, 1.35));
+            const tanX = lean * .78 * 1.35 * Math.pow(Math.max(.05, tk), .35), tanY = (hTop - v0) * H;
+            const tl = Math.hypot(tanX, tanY), tx = tanX / tl, ty = tanY / tl;
+            for (const gs of [-1, 1]) {
+              const ang = Math.atan2(ty, tx) + gs * .52;
+              const ku = (dx - xk) * Math.cos(ang) + (y - yk) * Math.sin(ang);
+              const kv = -(dx - xk) * Math.sin(ang) + (y - yk) * Math.cos(ang);
+              const sc = 1 - .35 * tk;
+              /* plump grain kernel */
+              if (ku >= .01 && ku <= .115 * sc) {
+                const kw = .028 * sc * Math.sin(((ku - .01) / (.105 * sc)) * Math.PI);
+                if (Math.abs(kv) < kw) return k % 2 ? 'b' : 'c';
+              }
+              /* delicate golden beard/awn extending past kernel tip */
+              if (ku > .10 * sc && ku <= .19 * sc && Math.abs(kv) < .007) return 'd';
+            }
+          }
+        }
+      }
+      /* sweeping grass-blade leaves attached directly onto the main culm at lower nodes */
+      const dx0 = T.dx(x, mx) * dir;
+      for (const [tv, sd] of [[.22, -1], [.32, 1], [.42, -1]]) {
+        const stemAtN = leanNode => .30 * .32 * Math.pow((tv - .10) / .51, 2);
+        const lx = (dx0 - stemAtN(tv)) * sd, ly = y - tv * H;
+        if (lx >= -.01 && lx < .38) {
+          const tB = Math.max(0, lx / .38), arc = .14 * Math.sin(tB * Math.PI * .85) - .04 * tB * tB;
+          if (Math.abs(ly - arc) < .030 * (1 - tB * .85)) return 'a';
+        }
+      }
+    }
+    /* four small 4-point stars/diamonds in the indigo sky */
+    for (const [px, py] of [[.36, .24], [.64, .24], [.36, .82], [.64, .82]]) {
+      const du = Math.abs(T.dx(x, px * W)), dv = Math.abs(y - py * H);
+      if (du + dv < .075 && (du < .020 || dv < .020)) return 'd';
+    }
+    return 'ground';
+  },
+  /* Naturalistic 4 — Lake herons/egrets wading among blooming pink water-lotuses, lily pads, and reeds */
+  herons(T, P, x, y) {
+    const W = T.W, H = T.H, u = x / W, v = y / H;
+    /* 1. Two graceful wading white herons per tile (drawn in foreground first so pads/ripples never clip them) */
+    for (const [hx, hy, fl] of [[.30, .46, 1], [.78, .48, -1]]) {
+      const du = T.dx(x, hx * W) * fl, dv = y - hy * H;
+      if (du >= .20 && du <= .35 && Math.abs(dv - .355 + (du - .20) * .12) < .022 * (1 - (du - .20) / .17)) return 'e';
+      if (Math.hypot(du - .16, dv - .36) < .054) return Math.hypot(du - .176, dv - .368) < .015 ? 'ground' : 'b';
+      const ny = dv - .04;
+      if (ny >= 0 && ny <= .32) {
+        const nx = .13 + Math.sin((ny / .32) * Math.PI * 1.25) * .065;
+        if (Math.abs(du - nx) < .031 * (1 - ny / .54)) return 'b';
+      }
+      const bu = du * .92 + dv * .25, bv = -du * .25 + dv * .92;
+      if ((bu * bu) / (.23 * .23) + (bv * bv) / (.108 * .108) < 1) return bv < -.032 && bu < .05 ? 'a' : 'b';
+      if (dv > -.32 && dv < .02 && (Math.abs(du + .03) < .016 || Math.abs(du - .04 - dv * .12) < .016)) return 'e';
+    }
+    /* 2. Blooming multi-petal pink & gold water-lotuses */
+    for (const [lx, ly] of [[.53, .26], [.14, .28], [.54, .72]]) {
+      const du = T.dx(x, lx * W), dv = y - ly * H;
+      if (dv > -.03 && dv < .24) {
+        for (let k = -2; k <= 2; k++) {
+          const ang = k * .38, px = Math.sin(ang) * .09, py = Math.cos(ang) * .08;
+          const ru = (du - px) * Math.cos(ang) - (dv - py) * Math.sin(ang);
+          const rv = (du - px) * Math.sin(ang) + (dv - py) * Math.cos(ang);
+          if ((ru * ru) / (.048 * .048) + (rv * rv) / (.12 * .12) < 1) return Math.abs(k) === 0 ? 'e' : k % 2 ? 'b' : 'c';
+        }
+      }
+    }
+    /* 3. Floating notched lily pads (positioned clear of the two herons) */
+    for (const [px, py, pr] of [[.14, .20, .22], [.53, .18, .25], [.88, .22, .20], [.54, .64, .21], [.14, .74, .19]]) {
+      const du = T.dx(x, px * W), dv = T.dy(y, py * H) * 1.7, r = Math.hypot(du, dv), a = Math.atan2(dv, du);
+      if (r < pr && !(a > -.35 && a < .35 && r > pr * .25)) return r > pr - .025 ? 'e' : 'd';
+    }
+    /* 4. Vertical swaying reed clusters */
+    for (const rx0 of [.03, .065, .96]) {
+      const du = T.dx(x, rx0 * W), sw = Math.sin(v * 7 + rx0 * 20) * .028;
+      if (v < .82 && Math.abs(du - sw) < .018) return 'd';
+    }
+    /* 5. Thin wavy water-ripple lines */
+    const wf = ((v * 11 + Math.sin(u * Math.PI * 6) * .16) % 1 + 1) % 1;
+    if (wf < .075 && Math.sin(u * Math.PI * 4 + v * 19) > -.2) return 'a';
+    return 'ground';
+  },
+  /* Geometric 5 — Mesoamerican/Andean interlocking stepped-fret (xicalcoliuhqui) spirals & terraced diamond bands */
+  fretwork(T, P, x, y) {
+    const W = T.W, H = T.H, rows = 2, rh = H / rows, rj = Math.floor(y / rh), ry = y - rj * rh;
+    /* top and bottom terraced border bands */
+    if (ry < .11 * rh || ry > .89 * rh) return 'a';
+    if (ry < .16 * rh || ry > .84 * rh) return 'b';
+    /* central stepped-fret spiral grid (12x8 sub-cells per panel) */
+    const cols = 3, cw = W / cols, ci = Math.floor(x / cw), rx = (ci + rj) % 2 ? (cw - (x - ci * cw)) : (x - ci * cw);
+    const gx = Math.floor((rx / cw) * 12), gy = Math.floor(((ry - .16 * rh) / (.68 * rh)) * 8);
+    const F = [
+      'aaaaaaaaaaaa',
+      'a..........a',
+      'a.cccccccc.a',
+      'a.c......c.a',
+      'a.c.dddd.c.a',
+      'a.c.d..c.c.a',
+      'a.c.dddd.c.a',
+      'a..........a'
+    ];
+    if (gy >= 0 && gy < 8 && gx >= 0 && gx < 12) {
+      const ch = F[gy][gx];
+      if (ch !== '.') return ch;
+    }
+    return 'ground';
+  },
+  /* Geometric 6 — Kaleidoscopic woven huipil octagonal star-mandalas framed by jagged mountain-chevron borders */
+  kaleido(T, P, x, y) {
+    const W = T.W, H = T.H, n = 2, m = 2, cw = W / n, ch = H / m;
+    const i = Math.floor(x / cw), j = Math.floor(y / ch), u = x - (i + .5) * cw, v = y - (j + .5) * ch;
+    const au = Math.abs(u), av = Math.abs(v), s = .045;
+    /* stepped diamond frame along cell borders */
+    const bd = Math.min(cw / 2 - au, ch / 2 - av);
+    if (bd < .09) return Math.floor((au + av) / .09) % 2 ? 'b' : 'd';
+    /* concentric 8-point woven mandala */
+    const dOct = Math.max(au, av, (au + av) * .7071), dMan = au + av;
+    const alt = (i + j) % 2;
+    if (dOct < .12) return 'd';
+    if (dOct < .22) return alt ? 'a' : 'b';
+    if (dMan < .42 && (au < .11 || av < .11 || Math.abs(au - av) < .085)) return 'd';
+    if (dOct < .44) return alt ? 'c' : 'a';
+    if (dOct < .52) return 'b';
+    if (dMan < .76) {
+      const ring = Math.floor(dOct / s) % 3;
+      return ring === 0 ? 'e' : ring === 1 ? 'a' : 'c';
+    }
+    return 'ground';
   }
 };
 

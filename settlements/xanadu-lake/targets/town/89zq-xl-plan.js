@@ -368,11 +368,11 @@ function xlBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,BR
      const ng=gradP(nx,nz);if(Math.hypot(ng[0],ng[1])>.88)break;
      const qL=L.P(nx,nz),occ=R.at(qL[0],qL[1]);
      if(occ===OCC.OUT||occ===OCC.HARD||occ===OCC.GREEN||onHard(nx,nz,wUse/2+2.2))break;
-     const hitW=nearOtherWay(nx,nz,s<=2?wUse+2:gapR,s<=3?[parentW.id]:[]);
+     const hitW=nearOtherWay(nx,nz,s<=2?wUse+2:gapR,s<=4?[parentW.id]:[]);
      if(hitW){
-      if(s>=minSteps&&hitW.id!==parentW.id){const np=hitW.F.nearest(qL),jp=hitW.F.at(np.s);
+      if(gen===1&&s>=minSteps&&hitW.id!==parentW.id&&hitW.cls==='avenue'){const np=hitW.F.nearest(qL),jp=hitW.F.at(np.s);
        const jPage=[jp[0]+L.o[0],jp[1]+L.o[1]];
-       if(Math.hypot(jPage[0]-p[0],jPage[1]-p[1])<=gapR+6&&!onHard(jPage[0],jPage[1],wUse/2+1.8)){pts.push(jPage);joined=true;}}
+       if(Math.hypot(jPage[0]-pStart[0],jPage[1]-pStart[1])>=75&&Math.hypot(jPage[0]-p[0],jPage[1]-p[1])<=gapR+6&&!onHard(jPage[0],jPage[1],wUse/2+1.8)){pts.push(jPage);joined=true;}}
       break;}
      pts.push([nx,nz]);prev=dir;p=[nx,nz];}
     if(pts.length<minSteps+1)return null;
@@ -807,10 +807,16 @@ function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P
    if(chkDoor&&f!=='cellar'&&f!=='flat'){const pl=D[f].plinth==null?.22:D[f].plinth;if(y-D[f].drop+pl<fMax+.16)continue;}
    form=f;}
   P.o.y=+y.toFixed(3);P.drop=+drop.toFixed(2);P.form=form;P.base=+(y-D[form].drop).toFixed(3);}
- for(const P of L){const r=[Math.cos(P.ry),-Math.sin(P.ry)];
-  const nb=L.some(Q=>Q!==P&&Math.abs(Math.cos(Q.ry-P.ry))>.9&&Math.abs((Q.x-P.x)*r[0]+(Q.z-P.z)*r[1]-(P.w+Q.w)/2)<.8&&
-   Math.abs((Q.x-P.x)*Math.sin(P.ry)+(Q.z-P.z)*Math.cos(P.ry))<Math.min(P.d,Q.d)/2);
-  P.frame=nb?'row':'end';const tag=P.frame+(P.form==='flat'?'':'+'+P.form);
+ const allB=place.filter(Q=>!Q.water&&Q.kind!=='stall'&&Q.o&&Q.o.y!=null);
+ const hasSideNb=(P,sd)=>{const r=[Math.cos(P.ry),-Math.sin(P.ry)],f=[Math.sin(P.ry),Math.cos(P.ry)];
+  return allB.some(Q=>{if(Q===P)return false;
+   const du=((Q.x-P.x)*r[0]+(Q.z-P.z)*r[1])*sd;if(du<=0)return false;
+   const c=Math.abs(Math.cos(Q.ry-P.ry)),sn=Math.abs(Math.sin(Q.ry-P.ry));
+   const qw=Q.w*c+Q.d*sn,qd=Q.d*c+Q.w*sn;if(du-(P.w+qw)/2>2.2)return false;
+   const dv=Math.abs((Q.x-P.x)*f[0]+(Q.z-P.z)*f[1]);if((P.d+qd)/2-dv<3.0)return false;
+   return Q.o.y>=P.o.y-2.5;});};
+ for(const P of L){const nbW=hasSideNb(P,-1),nbE=hasSideNb(P,1);
+  P.frame=nbW&&nbE?'row':nbW?'end':nbE?'endw':'free';const tag=P.frame+(P.form==='flat'?'':'+'+P.form);
   const ent=M&&M.options&&(M.options[P.key]||[]).find(e=>XMODCITY.menuTag(e)===tag||(e.frame===P.frame&&(e.drop||'flat')===P.form));
   const n=on(ent&&ent.n!=null?ent.n:(M?M.option_n:4)),s=XMODCITY.lotSeed(0,P.id);
   P.v=Math.floor(KMODHOUSE.u(s,'xl.atl',0)*n)%n;P.gkey=P.key+'~'+tag;P.approx=!ent;P.o=Object.assign({},P.o,{frame:P.frame,drop:P.form});
@@ -940,7 +946,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
   if(l.order){P.order=l.order;P.o.order=l.order;P.o.seed=l.tseed;P.o.id=l.tid;}
   if(kind==='house'&&/^xa_mod_/.test(l.key))xlModLot(key,P,T.blocks.find(b=>b.id===l.court));
   place.push(P);}
- xlAtlLots(key,place);xlSlopeHouses(key,place);xlCutLots(key,place);
+ xlSlopeHouses(key,place);xlAtlLots(key,place);xlCutLots(key,place);
  // the market's stalls (opt-in extra/88e): two rows in the square's lower half facing their aisle (the hall at its head), the
  // trade from each stall's own hash
  {const D=xlDims('xa_stall',0),mk=Lay.market,sqB=Lay.branch&&Lay.branch.sq;if(D&&sqB&&S.stalls>0){

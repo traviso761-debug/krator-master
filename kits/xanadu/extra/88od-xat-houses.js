@@ -44,8 +44,8 @@ function xatSkinCut(S){const B=S.B,along=S.face<2,sg=S.face===0||S.face===3?1:-1
   let y=y0;for(const h of hs){box(a,b,y,h[0]);y=Math.max(y,h[1]);}box(a,b,y,y1);}}
 
 function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
- const F=H.frame,S=H.style,col=xatCols(H),P=F.plinth,g=O.y,W=F.W,n=F.bays,cx=F.cx+O.x,cz=F.cz+O.z,mural=S.muralSet?xatMurKey(S.muralSet)+'B':null;
- const partyW=F.party!=='none',partyE=F.party==='both',baseIt=S.base==='stone'?'xRubB':'xatBlockB';
+ const F=H.frame,S=H.style,col=xatCols(H),P=F.plinth,g=O.y,W=F.W,n=F.bays,cx=F.cx+O.x,cz=F.cz+O.z,mural=S.muralSet?xatMurKey(S.muralSet)+'B':null,sideMur=S.sideMuralSet?xatMurKey(S.sideMuralSet)+'B':null;
+ const partyW=F.party==='W'||F.party==='both',partyE=F.party==='E'||F.party==='both',baseIt=S.base==='stone'?'xRubB':'xatBlockB',openPaint=S.finish!=='bare';
  /* a proud strip across the front: its x run stops short of a party wall's lot line (no neighbour's z-fight) */
  const run=(o)=>{const x0=cx-W/2+(partyW?0:-o),x1=cx+W/2+(partyE?0:o);return[(x0+x1)/2,x1-x0];};
  vnReg('Atitlan stone house, '+H.wealth+' ('+F.kind+(F.nd?', '+F.dropKind+' down the slope':'')+', '+n+' bays, '+F.storeys+' storeys, '+S.finish+')',cx,cz,Math.max(W,F.D)/2,g+XATMOD.heightOf(H));
@@ -67,18 +67,27 @@ function xatDraw(H,O){O=O||{x:0,y:0,z:0};reseed(36201+(H.seed%9973));
    if(i>0&&BOD[i-1]&&BOD[i-1].B!==BOD[i].B){const tt=BOD[i].t-.01;vB('xatSlabB',cx,y-.2,z,W-2*tt,.2,d-2*tt,0,col.slab);}}
   else vB('xatBlockB',cx,y,z,W,h,d,0,col.block);
   const ren=xatRendered(H,i),painted=ren&&mural&&S.mural==='wall'&&(S.muralSpan==='all'||i===0);
-  if(ren){/* the front's skin: the render, or the wall mural; the open sides render; a rich house's back */
-   if(painted)sk(mural,i,0,cx,y,fz+.015,W,h-.2,.03,xC(0xffffff));else sk('xatRenderB',i,0,cx,y,fz+.015,W,h-.2,.03,col.wall);
-   if(!partyW)sk('xatRenderB',i,3,cx-W/2-.015,y,z,.03,h-.2,d,col.wall);
-   if(!partyE)sk('xatRenderB',i,2,cx+W/2+.015,y,z,.03,h-.2,d,col.wall);
-   if(H.wealth==='rich')sk('xatRenderB',i,1,cx,y,z-d/2-.015,W,h-.2,.03,col.wall);}
+  if(ren){/* the front's skin: the render, or the wall mural */
+   if(painted)sk(mural,i,0,cx,y,fz+.015,W,h-.2,.03,xC(0xffffff));else sk('xatRenderB',i,0,cx,y,fz+.015,W,h-.2,.03,col.wall);}
   else{/* a bare storey: dressed quoins at its open corners, long and short in turn, proud of the rubble */
    for(const sd of[-1,1]){if(sd<0?partyW:partyE)continue;for(let q=0;q<Math.floor((h-.2)/.3);q++){const L=q%2?.32:.52;vB('xatSlabB',cx+sd*(W/2-L/2+.02),y+q*.3,fz+.02,L,.29,.05,0,col.slab);}}}
+  /* open sides & exposed back storeys: painted lime-render on every non-bare house so no whole empty brick side faces the street */
+  if(openPaint){
+   if(!partyW&&!XATMOD.sideMuralOn(F,S,'W',i))sk('xatRenderB',i,3,cx-W/2-.015,y,z,.03,h-.2,d,col.wall);
+   if(!partyE&&!XATMOD.sideMuralOn(F,S,'E',i))sk('xatRenderB',i,2,cx+W/2+.015,y,z,.03,h-.2,d,col.wall);
+   if(i>=F.nd)sk('xatRenderB',i,1,cx,y,z-d/2-.015,W,h-.2,.03,col.wall);}
   /* the slab's edge at the storey's top (the next storey's floor, or the roof's), the stripe band on a painted house */
   const r=run(.05);vB(ren&&S.band==='stripe'?'xatRenderB':'xatSlabB',r[0],y+h-.2,fz+.05,r[1],.2,.1,0,ren&&S.band==='stripe'?col.trim:ren?col.wall:col.slab);
-  if(!partyW)vB('xatSlabB',cx-W/2-.05,y+h-.2,z,.1,.2,d,0,ren?col.wall:col.slab);
-  if(!partyE)vB('xatSlabB',cx+W/2+.05,y+h-.2,z,.1,.2,d,0,ren?col.wall:col.slab);
+  if(!partyW&&!(sideMur&&XATMOD.sideMuralOn(F,S,'W',i)&&XATMOD.sideMuralOn(F,S,'W',i+1)))vB(openPaint&&S.band==='stripe'?'xatRenderB':'xatSlabB',cx-W/2-.05,y+h-.2,z,.1,.2,d,0,openPaint?(S.band==='stripe'?col.trim:col.wall):col.slab);
+  if(!partyE&&!(sideMur&&XATMOD.sideMuralOn(F,S,'E',i)&&XATMOD.sideMuralOn(F,S,'E',i+1)))vB(openPaint&&S.band==='stripe'?'xatRenderB':'xatSlabB',cx+W/2+.05,y+h-.2,z,.1,.2,d,0,openPaint?(S.band==='stripe'?col.trim:col.wall):col.slab);
   y+=h;}
+ /* seamless full-bleed geometric & naturalistic murals on exposed open side gables (end, endw, free) */
+ if(sideMur&&openPaint){
+  for(const[fId,sd]of[['W',-1],['E',1]]){if(sd<0?partyW:partyE)continue;
+   let m0=-1,m1=-1;for(let i=0;i<F.storeys;i++)if(XATMOD.sideMuralOn(F,S,fId,i)){if(m0<0)m0=i;m1=i;}
+   if(m0>=0){const yA=ST[m0].y,yB=ST[m1].y+ST[m1].h-.2,hM=yB-yA;
+    vnReg('painted side mural ('+S.sideMuralSet+')',cx+sd*(W/2+.02),ST[m0].cz,ST[m0].d/2,yB);
+    vB(sideMur,cx+sd*(W/2+.018),yA,ST[m0].cz,.03,hM,ST[m0].d,0,xC(0xffffff));}}}
  const T=ST[ST.length-1],front0=ST[0].cz+ST[0].d/2;
  if(HX){C.hollow.reverse();
   /* a stepped house's terrace: the slab over the storey below's front strip, where the top storey stands back */
