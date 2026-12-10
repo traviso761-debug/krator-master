@@ -113,6 +113,20 @@ for (const key of keys.filter(k => XL.FIT[k])) {
   const mb = menuBad(MOD);
   T.ok(N + ': every modular lot a menu entry Godot holds (' + MOD.length + ' lots, ' + new Set(MOD.map(p => p.gkey)).size + ' option sets)', mb.length === 0, mb.length + ', first ' + (mb[0] && mb[0].id + ' ' + mb[0].gkey));
   T.neg(N + ': ...its negative: a lot asking for a set the menu lacks is caught', L => menuBad(L).length === 0, MOD.slice(0, 3).map(p => Object.assign({}, p, { gkey: p.key + '~arcade+dyer' })), MOD.slice(0, 3));
+  if (S.layout.slopeHouses) {
+    const FX = HS.filter(p => !/^xa_(mod|atl)_/.test(p.key));
+    const fxBad = L => L.filter(p => {
+      const f = [Math.sin(p.ry), Math.cos(p.ry)], fH = xlH(key, p.x + f[0] * p.d / 2, p.z + f[1] * p.d / 2), bH = xlH(key, p.x - f[0] * p.d / 2, p.z - f[1] * p.d / 2);
+      if (fH > bH + 0.6) return true;
+      const [b, tag] = String(p.gkey || p.key).split('~');
+      if (!tag) return p.form !== 'flat';
+      const ent = (XA_MOD_MENU.options[b] || []).find(e => e.drop === tag);
+      return !ent || !(p.v >= 0 && p.v < (ent.n == null ? XA_MOD_MENU.option_n : ent.n));
+    });
+    T.ok(N + ': every slope-sunk fixed house faces downhill and names a packed slope menu entry (' + FX.length + ' houses)', fxBad(FX).length === 0, fxBad(FX).slice(0, 3).map(p => p.id + ' ' + p.gkey).join(', '));
+    T.neg(N + ': ...its negative: a slope-sunk fixed house turned uphill or naming a missing form is caught', L => fxBad(L).length === 0,
+      FX.slice(0, 2).map(p => Object.assign({}, p, { gkey: p.key + '~three' })), FX.slice(0, 2));
+  }
   const rb = []; for (const p of MOD.filter(p => /^xa_mod_/.test(p.key))) {   /* XMOD's rules on its own houses (the Atitlan houses are XATMOD's: kits/xanadu/tests/test-atitlan.js) */ const pick = { modular: true, key: p.key, seed: KMODHOUSE.seedFor(XMODCITY.MENU_BASE, ['poor', 'middle', 'rich'].indexOf(p.wealth), p.v), opts: p.o };
     for (const v of XMODCITY.check({ id: p.id, cls: p.wealth }, pick)) rb.push(v); if (rb.length) break; }
   T.ok(N + ': every modular house\'s record holds XMOD\'s rules on its lot (frame, trade, small)', rb.length === 0, rb.slice(0, 2).join('; '));

@@ -508,13 +508,60 @@ func _run_audit() -> void:
 				str(J["name"]), str(R["reached"]), got_y - want_y, got_y, want_y])
 		if int(R["headroom_hits"]) > 0:
 			acc_head_bad.append("%s (%s)" % [str(J["name"]), str(R["headroom_at"])])
-	ok("all %d elevated terrace runs and solo plinths reachable on foot from ground onto deck" % access_jobs.size(),
-		access_jobs.size() >= 48 and acc_bad.is_empty(),
+	ok("all %d elevated work/civic terrace runs and solo plinths reachable on foot from ground onto deck" % access_jobs.size(),
+		access_jobs.size() >= 10 and acc_bad.is_empty(),
 		"%d/%d unreachable, first: %s" % [acc_bad.size(), access_jobs.size(), str(acc_bad.slice(0, 6))])
 	ok("all %d terrace access climbs keep >= %.1f m vertical headroom" % [access_jobs.size(), HEADROOM_M],
-		access_jobs.size() >= 48 and acc_head_bad.is_empty(), "%d failed: %s" % [acc_head_bad.size(), str(acc_head_bad.slice(0, 4))])
+		access_jobs.size() >= 10 and acc_head_bad.is_empty(), "%d failed: %s" % [acc_head_bad.size(), str(acc_head_bad.slice(0, 4))])
 
-	# ------------------------------------------------------------------ 4. ALONG-ROW TERRACE TRAVERSAL (t0 .. t24 both directions)
+	# ------------------------------------------------------------------ 3b. SLOPE-SUNK NON-ATITLAN HOUSES (downhill orientation, undercroft base & front door approach)
+	var slope_houses: Array = []
+	var orient_bad: Array = []
+	var door_jobs: Array = []
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if str(L.get("kind", "")) != "house" or str(L.get("key", "")).begins_with("xa_atl_"):
+			continue
+		slope_houses.append(L)
+		var ry := float(L.get("ry", 0.0))
+		var v := Vector2(sin(ry), cos(ry))
+		var c := Vector2(float(L["x"]), float(L["z"]))
+		var hd := float(L["d"]) * 0.5
+		var gf := _town_h(c.x + v.x * hd, c.y + v.y * hd)
+		var gb := _town_h(c.x - v.x * hd, c.y - v.y * hd)
+		if (not L.has("base")) or L.has("terrace") or gf > gb + 0.6:
+			orient_bad.append("%s (base=%s terr=%s gf=%.1f gb=%.1f)" % [str(L.get("id", "")), str(L.has("base")), str(L.has("terrace")), gf, gb])
+			continue
+		var p_out := c + v * (hd + 3.0)
+		var p_door := c + v * (hd + 0.95)
+		var g_out := _town_h(p_out.x, p_out.y)
+		var g_door := _town_h(p_door.x, p_door.y)
+		if absf(g_out - g_door) <= 3.0:
+			var wps_d := PackedVector3Array([
+				_town_to_global(Vector3(p_out.x, g_out, p_out.y)),
+				_town_to_global(Vector3(p_door.x, g_door, p_door.y)),
+			])
+			door_jobs.append({
+				"name": "door " + str(L["id"]),
+				"waypoints": wps_d,
+				"start_y_glob": wps_d[0].y,
+				"tol_xz": 0.95,
+			})
+	ok("all %d non-Atitlan houses sink into terrain facing downhill without terrace pedestals" % slope_houses.size(),
+		slope_houses.size() >= 70 and orient_bad.is_empty(),
+		"%d failed: %s" % [orient_bad.size(), str(orient_bad.slice(0, 5))])
+	var door_res := await _drive_batch(door_jobs)
+	var door_bad: Array = []
+	for R_v: Variant in door_res:
+		var R: Dictionary = R_v
+		var J: Dictionary = R["job"]
+		if (not bool(R["reached"])) or float(R["max_under"]) > FALL_TOL or int(R["headroom_hits"]) > 0:
+			door_bad.append(str(J["name"]))
+	ok("all %d downhill front approaches to slope-sunk non-Atitlan houses walkable on ground with >= %.1f m headroom" % [door_jobs.size(), HEADROOM_M],
+		door_jobs.size() >= 60 and door_bad.is_empty(),
+		"%d/%d failed, first: %s" % [door_bad.size(), door_jobs.size(), str(door_bad.slice(0, 6))])
+
+	# ------------------------------------------------------------------ 4. ALONG-ROW TERRACE TRAVERSAL (work terrace runs both directions)
 	var row_jobs := _build_row_traversal_jobs(lots, tw_meta)
 	var row_res := await _drive_batch(row_jobs)
 	var row_bad: Array = []
@@ -526,8 +573,8 @@ func _run_audit() -> void:
 			row_bad.append("%s [reached=%s fell=%s wp_y_ok=%s(err=%.2f) head=%d end=(%.1f,%.1f,y=%.1f)]" % [
 				str(J["name"]), str(R["reached"]), str(R["fell_off"]), str(R["wp_y_ok"]), float(R["wp_y_err"]),
 				int(R["headroom_hits"]), et.x, et.z, et.y - LAKE_LVL])
-	ok("all %d stepped terrace runs traversable both directions (%d walks) along their front walkway" % [row_jobs.size() / 2, row_jobs.size()],
-		row_jobs.size() >= 50 and row_bad.is_empty(),
+	ok("all %d stepped work terrace runs traversable both directions (%d walks) along their front walkway" % [row_jobs.size() / 2, row_jobs.size()],
+		row_jobs.size() >= 2 and row_bad.is_empty(),
 		"%d/%d blocked or fell, first: %s" % [row_bad.size(), row_jobs.size(), str(row_bad.slice(0, 6))])
 
 	# ------------------------------------------------------------------ 5. SOLID WALL STOP & PAIRED NEGATIVE CHECKS
@@ -679,7 +726,7 @@ func _build_row_traversal_jobs(lots: Array, tw_meta: Dictionary) -> Array:
 
 
 func _run_wall_and_negatives(ways: Array, access_jobs: Array) -> void:
-	# 5a. Building wall stop: try walking from front terrace ledge straight through the centre of 8 buildings
+	# 5a. Building wall stop: try walking from front terrace/street straight through the centre of 8 buildings (including slope undercrofts)
 	var t_data: Dictionary = town_rec["town"]
 	var lots: Array = t_data["lots"]
 	var wall_jobs: Array = []
@@ -687,13 +734,15 @@ func _run_wall_and_negatives(ways: Array, access_jobs: Array) -> void:
 		var L: Dictionary = L_v
 		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or str(L.get("kind", "")) == "stall":
 			continue
-		if not L.has("terrace"):
+		var has_terr := L.has("terrace")
+		var is_slope_fixed := str(L.get("kind", "")) == "house" and (not str(L.get("key", "")).begins_with("xa_atl_")) and L.has("base")
+		if (not has_terr) and (not is_slope_fixed):
 			continue
-		var ry := float(L.get("pry", L.get("ry", 0.0)))
+		var ry := float(L.get("pry", L.get("ry", 0.0))) if has_terr else float(L.get("ry", 0.0))
 		var v := Vector2(sin(ry), cos(ry))
 		var c := Vector2(float(L["x"]), float(L["z"]))
-		var top_y := LAKE_LVL + float(L["y"]) - 0.04
-		var p_start := c + v * (float(L["d"]) * 0.5 + 0.72)
+		var p_start := c + v * (float(L["d"]) * 0.5 + (0.72 if has_terr else 1.15))
+		var top_y := (LAKE_LVL + float(L["y"]) - 0.04) if has_terr else _town_h(p_start.x, p_start.y)
 		wall_jobs.append({
 			"name": "wall " + str(L["id"]),
 			"waypoints": PackedVector3Array([

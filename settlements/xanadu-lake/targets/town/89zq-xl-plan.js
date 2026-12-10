@@ -511,13 +511,41 @@ function xlAtlLots(key,place){const A=XL.ATL;if(!A)return;const L=place.filter(P
   const n=on(ent&&ent.n!=null?ent.n:(M?M.option_n:4)),s=XMODCITY.lotSeed(0,P.id);
   P.v=Math.floor(KMODHOUSE.u(s,'xl.atl',0)*n)%n;P.gkey=P.key+'~'+tag;P.approx=!ent;P.o=Object.assign({},P.o,{frame:P.frame,drop:P.form});
   P.hid='lk.'+key+'/'+String(P.id).slice(key.length+1);}}
+/* slope-sinking non-Atitlan houses (layout.slopeHouses; Weaver, 2026-12-09): every regular Xanadu/Andean/Turkish or XMOD house
+   turned so its front (+z) faces downhill, seated into the uphill bank, and stepped down its lot with its own undercroft slope form
+   (cellar, one, one-tall, two, two-tall: 72-xa-helpers XA.DROPS / 88p XMOD.DROPS) instead of standing on a tall terrace podium */
+XL.FIXED_DROPS={flat:0,cellar:1.5,one:3.2,'one-tall':4.4,two:6,'two-tall':7.2};
+function xlSlopeHouses(key,place){const S=XL.SPECS[key];if(!S||!S.layout.slopeHouses)return;
+ const L=place.filter(P=>P.kind==='house'&&!/^xa_atl_/.test(P.key)&&!P.water&&!P.ruin&&P.o&&P.o.y!=null);if(!L.length)return;
+ const h=(x,z)=>xlH(key,x,z),M=XL.MOD_MENU,on=n=>Math.max(1,n|0);
+ const edge=(P,s)=>{const f=[Math.sin(P.ry),Math.cos(P.ry)],r=[Math.cos(P.ry),-Math.sin(P.ry)],v=[];
+  for(const a of[-.4,0,.4])v.push(h(P.x+f[0]*s*P.d/2+r[0]*a*P.w,P.z+f[1]*s*P.d/2+r[1]*a*P.w));return v;};
+ for(const P of L){let F=edge(P,1),B=edge(P,-1);const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  if(mean(F)>mean(B)){P.ry+=Math.PI;[F,B]=[B,F];if(P.bo&&P.bo.u)P.bo.u=[-P.bo.u[0],-P.bo.u[1]];}
+  const gC=h(P.x,P.z),lo=Math.min(gC,...F,...B);
+  const y=Math.max(gC-1.5,lo,Math.min(Math.max(...B),Math.max(lo+8.6,gC+2)));
+  const fDoor=Math.max(Math.min(...F),(Math.min(F[0],F[1])+F[1])*.5),drop=Math.max(0,y-fDoor);
+  const isMod=/^xa_mod_/.test(P.key),wCls=P.wealth?P.wealth:'poor',T=isMod&&typeof XMOD!=='undefined'&&XMOD.takes?XMOD.takes(wCls):null;
+  let form='flat',fDrop=0;
+  if(T){for(const fk in T)if(drop>=T[fk].take[0]&&T[fk].drop>=fDrop){form=fk;fDrop=T[fk].drop;}}
+  else{for(const fk in XL.FIXED_DROPS){const fd=XL.FIXED_DROPS[fk];if(drop>=fd&&fd>=fDrop){form=fk;fDrop=fd;}}}
+  P.o.y=+y.toFixed(3);P.drop=+drop.toFixed(2);P.form=form;P.base=+(y-fDrop).toFixed(3);
+  if(isMod){const op=Object.assign({},P.o,form==='flat'?{}:{drop:form});delete op.frame;delete op.trade;
+   const tag=XMODCITY.menuTag(op),ent=M&&M.options?(M.options[P.key]||[]).find(e=>XMODCITY.menuTag(e)===tag):null;
+   if(ent&&tag){const n=on(ent.n==null?(M.option_n==null?4:M.option_n):ent.n),s=XMODCITY.lotSeed(0,P.id);
+    P.v=Math.floor(KMODHOUSE.u(s,'xl.slope',0)*n)%n;P.gkey=P.key+'~'+tag;P.approx=false;P.o=Object.assign({v:P.v,y:P.o.y},op.small?{small:true}:{},form==='flat'?{}:{drop:form});}
+   else if(form!=='flat'){P.base=P.o.y;P.form='flat';}}
+  else{if(form!=='flat'){const ent=M&&M.options?(M.options[P.key]||[]).find(e=>e.drop===form):null;
+    if(ent){const n=on(ent.n==null?4:ent.n);P.v=(P.v|0)%n;P.gkey=P.key+'~'+form;P.o=Object.assign({},P.o,{v:P.v,drop:form});}
+    else{P.base=P.o.y;P.form='flat';}}
+   else P.gkey=P.key;}}}
 /* a regular house on an own-ground town's slope (layout.own; the owner, 2026-12-09: "keep shrinking" the podiums) is cut into the
    hill: its floor lowered from the uphill corner by XL.CUT of its drop (at most XL.CUT_MAX m), its back sunk into the slope as a
    hillside house's is, so the plinth under its downhill side stands that much lower. P.cut records it */
 XL.CUT=.35;XL.CUT_MAX=2.4;XL._bcount={};XL._probing=null;
 function xlCutLots(key,place){const S=XL.SPECS[key],C=S&&S.layout.cut;if(!S||!S.layout.own)return;
  for(const P of place){const wk=C&&C.works&&(P.kind==='work'||P.kind==='civic');
-  if((P.kind!=='house'&&!wk)||/^xa_atl_/.test(P.key)||P.water||P.ruin||!P.o||P.o.y==null||!(P.drop>0))continue;
+  if((P.kind!=='house'&&!wk)||/^xa_atl_/.test(P.key)||P.base!=null||P.water||P.ruin||!P.o||P.o.y==null||!(P.drop>0))continue;
   /* a piece whose stance already fell back to center ground has drop 0 (already half-sunk); a low cottage (h <= 7) or work caps its cut so its uphill eave stays clear */
   const hCap=wk?3.2:(P.h!=null&&P.h<=7?3.4:(C&&C.max!=null?C.max:XL.CUT_MAX)),kUse=wk?.45:(P.h!=null&&P.h<=7?.55:(C&&C.k!=null?C.k:XL.CUT));
   let c=+Math.min(hCap,P.drop*kUse).toFixed(2);   /* layout.cut {k, max, works}: a town's own (Weaver's steep flanks, 2026-12-09) */
@@ -530,7 +558,7 @@ function xlCutLots(key,place){const S=XL.SPECS[key],C=S&&S.layout.cut;if(!S||!S.
    P.pod {w, du}, P.terrace, P.tord, P.pry; T.terraces [{id, n}] */
 function xlTerraceLots(key,place,ways){const S=XL.SPECS[key],O=S&&S.layout.terrace;if(!O)return[];
  const gap=O.gap==null?6:O.gap,dry=O.ry==null?.12:O.ry,lat=O.lat==null?3:O.lat,wlat=Math.min(lat,3);
- const H=place.filter(P=>(P.kind==='house'||(O.works&&P.kind==='work'))&&!/^xa_atl_/.test(P.key)&&P.o&&P.o.y!=null&&!P.water&&!P.ruin);
+ const H=place.filter(P=>(P.kind==='house'||(O.works&&P.kind==='work'))&&!/^xa_atl_/.test(P.key)&&P.base==null&&P.o&&P.o.y!=null&&!P.water&&!P.ruin);
  const pry=H.map(P=>{const r=P.ry==null?0:P.ry,fx=Math.sin(r),fz=Math.cos(r);
   return xlH(key,P.x+fx*P.d*.5,P.z+fz*P.d*.5)<=xlH(key,P.x-fx*P.d*.5,P.z-fz*P.d*.5)?r:r+Math.PI;});
  const keep=H.map(P=>{const r=P.ry==null?0:P.ry,ca=Math.cos(r),sa=Math.sin(r);let lo=1e9;
@@ -607,7 +635,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
   if(l.order){P.order=l.order;P.o.order=l.order;P.o.seed=l.tseed;P.o.id=l.tid;}
   if(kind==='house'&&/^xa_mod_/.test(l.key))xlModLot(key,P,T.blocks.find(b=>b.id===l.court));
   place.push(P);}
- xlAtlLots(key,place);xlCutLots(key,place);
+ xlAtlLots(key,place);xlSlopeHouses(key,place);xlCutLots(key,place);
  // the market's stalls (opt-in extra/88e): two rows in the square's lower half facing their aisle (the hall at its head), the
  // trade from each stall's own hash
  {const D=xlDims('xa_stall',0),mk=Lay.market;if(D&&mk&&S.stalls>0){const per=Math.ceil(S.stalls/2),dx=Math.min(9,(mk.w-16)/per);

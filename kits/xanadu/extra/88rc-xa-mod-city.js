@@ -68,24 +68,25 @@ const XMODCITY=(function(){
   const key='xa_mod_'+wealth,wi=WEALTHS.indexOf(wealth);let v=null,s=seed,gkey=key,approx=false;
   const opts={v:0,id:o.simId!=null?houseId(o.simId,lot.id):String(lot.id),world};
   for(const k of['mix','trade','frame'])if(o[k]!=null)opts[k]=o[k];
+  if(typeof o.drop==='string'&&o.drop&&o.drop!=='flat')opts.drop=o.drop;
   if(o.small&&wealth==='poor')opts.small=true;
   /* the menu: a number (the plain entries) or kits/xanadu/mod-menu.json ({n, option_n, options}): a lot whose options are listed
-     takes the option entry <key>~<tag>#v (v in 0..option_n-1), else the plain entry and approx (Godot draws the plain house; the
+     takes the option entry <key>~<tag>#v (v in 0..(entry.n || option_n)-1), else the plain entry and approx (Godot draws the plain house; the
      page draws the plain one too, so the two agree) */
   if(o.menu){const M=typeof o.menu==='number'?{n:o.menu}:o.menu,tag=menuTag(opts);
-   const listed=tag&&M.options&&(M.options[key]||[]).some(e=>menuTag(e)===tag);
-   const n=listed?(M.option_n||M.n):M.n;
+   const ent=tag&&M.options?(M.options[key]||[]).find(e=>menuTag(e)===tag):null,listed=!!ent;
+   const n=listed?(ent.n==null?(M.option_n?M.option_n:M.n):ent.n):M.n;
    v=Math.floor(KMH.u(seed,'menu',0)*n);s=KMH.seedFor(MENU_BASE,wi,v);
-   if(listed)gkey=key+'~'+tag;else if(tag){approx=true;delete opts.frame;delete opts.trade;delete opts.small;delete opts.mix;}}
+   if(listed)gkey=key+'~'+tag;else if(tag){approx=true;delete opts.frame;delete opts.trade;delete opts.small;delete opts.mix;delete opts.drop;}}
   opts.v=v==null?0:v;
   if(v==null)opts.seed=s;
   return{modular:true,key,gkey,v,seed:s,opts,lot,approx};}
- /* a town option's menu tag (tools/kit_pack.py menu_tag): frame, trade, 'small', joined by '+'; '' for none */
- function menuTag(op){op=op||{};return[op.frame,op.trade,op.small?'small':null].filter(x=>x).join('+');}
+ /* a town option's menu tag (tools/kit_pack.py menu_tag): frame, drop, trade, 'small', joined by '+'; '' for none */
+ function menuTag(op){op=op||{};return[op.frame,op.drop&&op.drop!=='flat'?op.drop:null,op.trade,op.small?'small':null].filter(x=>x).join('+');}
  function dims(key,o){const D=DIMS[key];if(!D)return null;return o&&o.small&&key==='xa_mod_poor'?Object.assign({},SMALL):Object.assign({},D);}
  function houseId(simId,lotId){return String(simId)+'/'+String(lotId);}
  function house(p){if(!p||!p.modular)return null;const O=p.opts;
-  return XM().house({wealth:p.key.slice(7),seed:p.seed,id:O.id,world:O.world,mix:O.mix,trade:O.trade,small:O.small,frame:O.frame});}
+  return XM().house({wealth:p.key.slice(7),seed:p.seed,id:O.id,world:O.world,mix:O.mix,trade:O.trade,small:O.small,frame:O.frame,drop:O.drop});}
  function check(lot,p,avail){const bad=[];if(!p)return bad;
   if(WEALTHS.indexOf(lot.cls)<0)bad.push(lot.id+': a '+lot.cls+' lot takes no house ('+p.key+')');
   if(p.modular&&!DIMS[p.key])bad.push(lot.id+': no modular def '+p.key);

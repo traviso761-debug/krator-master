@@ -64,9 +64,11 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		var L: Dictionary = L_v
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
-		bs.size = Vector3(float(L["w"]) * 0.9, float(L["h"]), float(L["d"]) * 0.9)
+		var y0 := float(L.get("base", L["y"]))
+		var y1 := float(L["y"]) + float(L["h"])
+		bs.size = Vector3(float(L["w"]) * 0.9, maxf(1.0, y1 - y0), float(L["d"]) * 0.9)
 		cs.shape = bs
-		cs.transform = Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]) + float(L["h"]) * 0.5, float(L["z"])))
+		cs.transform = Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), (y0 + y1) * 0.5, float(L["z"])))
 		body.add_child(cs)
 		nb += 1
 	st["box_colliders"] = nb

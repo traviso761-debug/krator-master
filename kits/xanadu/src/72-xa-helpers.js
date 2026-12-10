@@ -11,13 +11,140 @@
 // builder runs (xnFooting), so a building set on a hillside with its base at the uphill grade shows a closed,
 // leaning stone base on the downhill side instead of a floating slab. A def may give its own footing footprint as
 // fw/fd (default 92% of w/d). The hillside row in the showcase (82-xa-hill.js) uses this on every house.
+const XN_DROPS={flat:{plinth:0,lower:[]},cellar:{plinth:.3,lower:[1.2],cellar:true},one:{plinth:.4,lower:[2.8]},'one-tall':{plinth:.4,lower:[4.0]},two:{plinth:.4,lower:[2.8,2.8]},'two-tall':{plinth:.4,lower:[4.0,2.8]}};
+const XN_FRONT_WALLED={xa_mid_b:1,xa_rich_a:1,xa_house_turk_a:1,xa_mid_b_palopo:1,xa_rich_a_palopo:1,xa_house_turk_a_palopo:1,xa_mid_b_badgir:1,xa_rich_a_badgir:1,xa_house_turk_a_badgir:1};
 const XA={
+ DROPS:XN_DROPS,
+ dropOf(id){const d=XN_DROPS[id];return d&&d.lower.length?Math.round((d.plinth+d.lower.reduce((a,b)=>a+b,0))*100)/100:0;},
+ takes(){const L=Object.keys(XN_DROPS).map(id=>[id,XA.dropOf(id)]).sort((a,b)=>a[1]-b[1]),o={};
+  L.forEach((e,i)=>{o[e[0]]={drop:e[1],take:[e[1],i+1<L.length?L[i+1][1]:Math.round((e[1]+1.6)*100)/100],undercrofts:XN_DROPS[e[0]].lower.length};});return o;},
  def(D){D.tags=Object.assign({culture:'xanadu',kit:'xanadu'},D.tags||{});D.family=D.family||'misc';D.kit='xanadu';D.nv=D.nv||(D.tags.wealth==='civic'?3:5);   // variants a def offers (o.v)
-  const inner=D.build;D.build=function(G,o){if(o&&o.drop>0){xnFooting(0,0,D.fw||D.w*.92,D.fd||D.d*.92,0,o.drop,o.footC!=null?xC(o.footC):undefined);}inner(G,o);};return VERN.def(D);},   // o.footC: a world tints the footing to its ground
+  const inner=D.build,ownSlope=/^xa_(mod|atl)_/.test(D.key);
+  D.build=function(G,o){
+   if(!ownSlope){
+    const P0=(typeof XMOD_PROTO_OPTS!=='undefined'&&XMOD_PROTO_OPTS)||null;
+    const dk=(o&&typeof o.drop==='string'?o.drop:null)||(P0&&typeof P0.drop==='string'?P0.drop:null);
+    if(dk&&dk!=='flat'&&XN_DROPS[dk]){const C=VERN.cur,sh=C&&C.hollow;if(C)C.hollow=null;try{xnSlopeUndercroft(D,dk,o);}finally{if(C)C.hollow=sh;}}
+    else if(o&&typeof o.drop==='number'&&o.drop>0){xnFooting(0,0,D.fw||D.w*.92,D.fd||D.d*.92,0,o.drop,o.footC!=null?xC(o.footC):undefined);}
+   }
+   inner(G,o);};return VERN.def(D);},   // o.footC: a world tints the footing to its ground
  keys(){return VERN.order.filter(k=>VERN.defs[k].kit==='xanadu');},
  // families in definition order: [{family, keys:[…]}]
  families(){const out=[],idx={};for(const k of XA.keys()){const f=VERN.defs[k].family;if(idx[f]===undefined){idx[f]=out.length;out.push({family:f,keys:[]});}out[idx[f]].keys.push(k);}return out;},
 };
+// Slope-sinking architectural undercroft for fixed Xanadu, Andean and Turkish dwellings (opt-in string o.drop: cellar, one, one-tall, two, two-tall).
+// y = 0 is the uphill street grade (supporting the full upper house and yard props), +z faces downhill with 1-2 culturally matched undercroft storeys & entrance door at -dropH.
+function xnSlopeUndercroft(D,dk,o){
+ const dr=XN_DROPS[dk];if(!dr||!dr.lower.length)return;
+ const v=(o&&o.v)|0,dropH=XA.dropOf(dk),P=dr.plinth,g0=-dropH,skirt=2.2;
+ let kh=0;for(let i=0;i<D.key.length;i++)kh=(kh*31+D.key.charCodeAt(i))&0x7fff;
+ reseed(34901+kh+v*37+dk.length*13);
+ const wealth=(D.tags&&D.tags.wealth)||'poor',lit=wealth==='rich'&&xLit();
+ const isAndean=/^xa_andean_/.test(D.key),isTurk=/_(house|shop)_turk_/.test(D.key),isPalopo=/_palopo$/.test(D.key);
+ const tw=Math.max(4,D.w-.24),td=Math.max(4,D.d-.24),ud=Math.max(3.6,D.d-1.12),uz=(td-ud)/2-.44,zf=uz+ud/2;
+ const cw=Math.min(tw-.36,Math.max(6.2,(D.fw||tw*.74)+1.4)),ww=(tw-cw)/2;
+ const rubC=xC(xPick(XPAL.rubble)),stoneC=xC(xPick(XPAL.stone)),agedC=xC(xPick(XPAL.aged)),timC=xC(xPick(XPAL.timber)),darkC=xC(xPick(XPAL.dark));
+ const earthC=xC(xPick(XPAL.earth)),washC=xC(xPick(/xa_(mid|rich)_b/.test(D.key)?XPAL.ochre:XPAL.wash)),trimC=xC(xPick(XPAL.trim)),clothC=xC(xPick(XPAL.cloth)),maroonC=xC(xPick(XPAL.maroon));
+ const baseIt=wealth==='poor'&&!isAndean&&!isTurk?'xRubB':'vStone',baseC=wealth==='poor'&&!isAndean&&!isTurk?rubC:stoneC;
+ vnReg(D.name+' — slope undercroft ('+dk+')',0,0,Math.max(tw,td)/2,0);
+ // flanking recessed stone retaining wings where the lot is wider than the house's central facade
+ if(ww>.28){const wd=Math.max(2,ud-.28),wz=uz-.14;
+  for(const s of[-1,1]){const wx=s*(cw/2+ww/2);
+   vB(baseIt,wx,g0-skirt,wz,ww,dropH+skirt-.06,wd,0,wealth==='poor'?rubC:stoneC.clone().multiplyScalar(.93));
+   vB('vStone',wx,-.14,wz,ww+.08,.11,wd+.08,0,stoneC);}}
+ // full-lot foundation skirt & doorstep plinth at g0 (flush with XsLakePlinths), undercroft wall slightly recessed behind doorstep
+ vB(baseIt,0,g0-skirt,0,tw,skirt,td,0,baseC);
+ vB('vStone',0,g0,0,tw+.08,P,td+.08,0,stoneC);
+ const cellarVent=(bx,y,h)=>{const vw=.82,vh=.44,vy=y+Math.max(.32,h-.64);
+  vB('vDarkB',bx,vy,zf-.02,vw,vh,.06,0,darkC);
+  for(const s of[-1,1])vB('vStone',bx+s*(vw/2+.06),vy-.05,zf+.03,.12,vh+.10,.12,0,stoneC);
+  vB('vStone',bx,vy+vh,zf+.04,vw+.26,.10,.14,0,stoneC);vB('vStone',bx,vy-.09,zf+.04,vw+.26,.09,.14,0,stoneC);
+  for(let b=1;b<4;b++)vPst('vIron',bx-vw/2+vw*b/4,vy,zf+.02,.015,vh,darkC);};
+ if(dr.cellar){
+  const h=dr.lower[0],y=g0+P;
+  if(isAndean){const aCol=xC(xPick([0x1c2fb8,0x2a9ad8,0xf07020,0xd0282a])),aTrim=xC(xPick([0xf2c12e,0xf07020,0x3fbf4a]));
+   vB('vPlaster',0,y,uz,cw,h,ud,0,aCol);vB('xPaint',0,y+h-.24,uz,cw+.12,.20,ud+.10,0,aTrim);}
+  else{vB(baseIt,0,y,uz,cw,h,ud,0,baseC);if(isTurk)vB('xTilesB',0,y+h-.28,zf+.02,cw,.22,.06,0,xC(xPick(XPAL.tile)));}
+  const nv=Math.max(2,Math.min(5,Math.round(cw/2.8)));
+  for(let i=0;i<nv;i++)cellarVent(-cw/2+cw*(i+.5)/nv,y,h);
+ }else{
+  const nb=Math.max(2,Math.min(5,Math.round(cw/3.0))),bw=cw/nb,db=nb>=3?1:0;
+  let y=g0+P;
+  const aPal=xPick([[0x1c2fb8,0xf07020,0xf2c12e,0x3fbf4a],[0xf07020,0xf2c12e,0x3fbf4a,0xd0282a],[0x2a9ad8,0x1e3fa8,0xf2c12e,0xf07020],[0x36c0c8,0xf2c12e,0xd04a8a,0xf0ead8]]);
+  const tWall=xC(xPick([0xefe4c8,0xd8b070,0x8aa08a])),tTim=xC(0x7a4a22),tWin=xC(0xb87030);
+  for(let i=0;i<dr.lower.length;i++){
+   const h=dr.lower[i];
+   if(isAndean||isPalopo){
+    const wC=xC(aPal[0]),trC=xC(aPal[1]);
+    vB('vPlaster',0,y,uz,cw,h,ud,0,wC);
+    vB('xPaint',0,y+h-.30,uz,cw+.14,.26,ud+.12,0,trC);
+    if(typeof xnXOZigzag==='function')xnXOZigzag(0,y+h-.68,zf-.04,0,cw-1.0,.40,aPal[2],aPal[3]);
+    for(let b=0;b<nb;b++){const bx=-cw/2+bw*(b+.5);
+     if(i===0&&b===db){
+      vnDoor(bx,y,zf-.05,0,1.1,Math.min(2.2,h-.4),'xPaint',trC,darkC,false);
+      vB('vStone',bx,g0,zf+.16,1.5,P+.02,.38,0,stoneC);
+     }else if(i===0&&b===(db===0?1:0)&&bw>=2.3){
+      const sw=Math.min(2.2,bw-.55),sh=Math.min(1.95,h-.75);
+      xnPane(bx,y+.28,zf+.01,sw,sh,.08,0,'glass');vB('xPaint',bx,y+.28+sh,zf+.04,sw+.16,.24,.06,0,trC);
+      for(let k=0;k<4;k++)vB('xPaint',bx,y+.5+k*.42,zf+.03,sw,.05,.04,0,xC(aPal[2]));
+     }else if(wealth!=='poor'&&typeof xnXOFrame==='function'&&bw>=2.7&&h>=2.7){
+      xnXOFrame(bx,y+.22,zf-.10,0,Math.min(2.9,bw-.45),h-.66,[aPal[1],aPal[2],aPal[3]],lit);
+     }else{
+      xnTibWin(bx,y+.82,zf-.05,0,Math.min(.95,bw-.9),1.1,lit?'lit':'glass',trC,{noVal:true});
+     }}
+   }else if(isTurk){
+    if(i===0){
+     vB('vStone',0,y,uz,cw,h,ud,0,stoneC.clone().multiplyScalar(.96));
+     vB('xTilesB',0,y+h-.38,zf+.02,cw,.32,.06,0,xC(xPick(XPAL.tile)));
+    }else{
+     vB('vPlaster',0,y,uz,cw,h,ud,0,tWall);vB('vWood',0,y-.10,uz,cw+.14,.16,ud+.12,0,tTim);
+    }
+    for(let b=0;b<nb;b++){const bx=-cw/2+bw*(b+.5);
+     if(i===0&&b===db){
+      xnArch('xArchS',bx,y,zf-.08,0,Math.min(2.2,bw-.35),Math.min(2.8,h-.28),.22,stoneC,{});
+      vnDoor(bx,y,zf-.05,0,1.1,Math.min(2.15,h-.45),'vWood',tTim,tWin,false);
+      vB('vStone',bx,g0,zf+.16,1.55,P+.02,.38,0,stoneC);
+     }else if(typeof xnXTArchWin==='function'){
+      xnXTArchWin(bx,y+.76,zf-.05,0,Math.min(1.15,bw-.85),Math.min(1.85,h-.95),i===0?stoneC:tWin,i===0?'vStone':'vWood',lit);
+     }else{
+      vnWin(bx,y+.85,zf-.03,0,.9,1.2,lit?'lit':'glass','vWood',tTim,false);
+     }}
+   }else{
+    const st0=i===0;
+    const wIt=st0?baseIt:(wealth==='poor'?'xEarthB':'xWashB'),wCol=st0?baseC:(wealth==='poor'?earthC:washC);
+    vB(wIt,0,y,uz,cw,h,ud,0,wCol);
+    if(i===dr.lower.length-1&&wealth!=='poor')vB('xBandB',0,y+h-.40,uz,cw+.08,.28,ud+.08,0,maroonC);
+    else vB(wealth==='poor'?'vWood':'vStone',0,y+h-.14,uz,cw+.12,.14,ud+.10,0,wealth==='poor'?agedC:stoneC);
+    for(let b=0;b<nb;b++){const bx=-cw/2+bw*(b+.5);
+     if(st0&&b===db){
+      const dw=wealth==='poor'?1.3:1.25,dh=Math.min(wealth==='poor'?2.0:2.2,h-.42);
+      if(wealth==='rich')xnArch('xArchS',bx,y,zf-.08,0,Math.min(2.3,bw-.35),Math.min(3.0,h-.25),.22,stoneC,{});
+      vnDoor(bx,y,zf-.05,0,dw,dh,'vWood',wealth==='poor'?agedC:timC,wealth==='poor'?agedC:darkC,false);
+      vB('vWood',bx,y+dh+.06,zf+.02,dw+.5,.16,.18,0,wealth==='poor'?agedC:timC);
+      if(wealth!=='poor'){xnCorbels(bx,y+dh+.22,zf-.05,0,dw+.4,4,timC,.38);kput('xValance',[bx,y+dh-.02,zf+.08],null,[dw+.35,.38,1],clothC);}
+      vB('vStone',bx,g0,zf+.16,dw+.35,P+.02,.38,0,stoneC);
+     }else if(wealth==='poor'&&st0){
+      vnWin(bx,y+.92,zf-.03,0,.68,.78,'shut','vWood',agedC,false);
+     }else{
+      xnTibWin(bx,y+.84,zf-.06,0,Math.min(.86,bw-.95),1.05,lit?'lit':(st0||wealth==='poor'?'shut':'glass'),trimC,{shutters:!st0&&wealth==='middle',noVal:st0||wealth==='poor',valC:clothC});
+     }}
+   }
+   y+=h;
+  }
+ }
+ // upper house terrace cap at y = -0.055..-0.005 (flush below y=0 props/plinths with zero Z-fighting) + low downhill parapet where the def has no front court wall
+ vB(wealth==='poor'&&!isAndean&&!isTurk?'xEarthB':'vStone',0,-.06,0,tw,.055,td,0,wealth==='poor'&&!isAndean&&!isTurk?earthC:stoneC);
+ vB('vStone',0,-.15,0,tw+.08,.09,td+.08,0,stoneC);
+ if(!XN_FRONT_WALLED[D.key]){
+  const rz=td/2-.14,rw=tw-.36;
+  if((isAndean||isPalopo)&&typeof xnXORail==='function'){xnXORail(0,0,rz,0,rw,0xf2c12e);}
+  else if(isTurk){const ir=xC(0x2e2a26);vBeam([-rw/2,.86,rz],[rw/2,.86,rz],.045,ir,'vIron');vBeam([-rw/2,.12,rz],[rw/2,.12,rz],.035,ir,'vIron');
+   const nr=Math.max(4,Math.round(rw/.24));for(let k=0;k<=nr;k++)vPst('vPipe',-rw/2+rw*k/nr,.12,rz,.015,.74,ir);}
+  else if(wealth==='poor'){const np=Math.max(3,Math.round(rw/2.4));for(let k=0;k<=np;k++)vPst('vPost',-rw/2+rw*k/np,0,rz,.05,.80,agedC);
+   vB('vWood',0,.74,rz,rw,.06,.07,0,agedC);vB('vWood',0,.38,rz,rw,.05,.06,0,agedC);}
+  else{const seg=Math.max(1.2,(rw-2.2)/2);for(const s of[-1,1]){const sx=s*(rw/2-seg/2);
+   vB('xWashB',sx,0,rz,seg,.62,.22,0,washC);vB('vStone',sx,.62,rz,seg+.08,.09,.28,0,stoneC);}}}
+}
 const XN_NONSOLID=new Set(['vRope','xPaintPl','xValance','xLeaf','vBulb','vBallW','xWaterB','xOctW','xDiscWater','xPalBand','xPalZig','xPalSun','xPalStar','xPalBird','xPalEye','vCloth','vClothB','vDarkB']);
 const _xnGeoBB=new Map();
 function xnItemBB(name){

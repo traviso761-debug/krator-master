@@ -83,17 +83,24 @@ T.ok('the lot boxes: one box a key, the small poor lot 10 x 10', C.dims('xa_mod_
 /* the town's options over many seeds: every context frame, every trade, the small lot, under the record's own rules */
 { const bad = [], N = 400;
   const cases = [];
-  for (const w of ['poor', 'middle', 'rich']) { for (const e of X.CTX[w]) cases.push([w, { frame: e[0] }]); for (const t of Object.keys(X.TRADES)) cases.push([w, { trade: t }]); }
-  cases.push(['poor', { small: true }], ['poor', { small: true, trade: 'farmer' }], ['middle', { mix: { frame: { terrace: 2, arcade: 1, ghat: 1 }, part: { badgir: 3 } } }]);
+  for (const w of ['poor', 'middle', 'rich']) { for (const e of X.CTX[w]) cases.push([w, { frame: e[0] }]); for (const t of Object.keys(X.TRADES)) cases.push([w, { trade: t }]);
+    for (const d of ['cellar', 'one', 'one-tall', 'two', 'two-tall']) cases.push([w, { drop: d }]); }
+  cases.push(['poor', { small: true }], ['poor', { small: true, drop: 'two' }], ['poor', { small: true, trade: 'farmer' }], ['middle', { mix: { frame: { terrace: 2, arcade: 1, ghat: 1 }, part: { badgir: 3 } } }]);
   for (const [w, o] of cases) for (let i = 0; i < N; i++) {
     const H = X.house(Object.assign({ wealth: w, seed: 7919 * i + 11, id: 't' + i }, o)), v = X.validate(H);
     if (v.length) { bad.push(w + ' ' + JSON.stringify(o) + ' #' + i + ': ' + v[0]); continue; }
     if (o.frame && H.frame.kind !== o.frame) bad.push(w + ' ' + o.frame + ' drew ' + H.frame.kind);
     if (o.trade && !Object.keys(H.slots).some(s => s.startsWith('yard.'))) bad.push(w + ' ' + o.trade + ' #' + i + ': no yard');
+    if (o.drop && (H.frame.dropKind !== o.drop || !(H.frame.drop > 0) || H.slots['B.' + H.frame.nd + '.0'] !== 'door')) bad.push(w + ' ' + o.drop + ' #' + i + ': missing uphill door or drop');
   }
-  T.ok('every context frame, trade, the small lot and a mix pass the rules (' + cases.length + ' cases x ' + N + ' seeds)', bad.length === 0, bad.slice(0, 4).join(' || ')); }
+  T.ok('every context frame, trade, slope drop, the small lot and a mix pass the rules (' + cases.length + ' cases x ' + N + ' seeds)', bad.length === 0, bad.slice(0, 4).join(' || ')); }
 { let threw = 0; try { X.house({ wealth: 'rich', seed: 1, id: 'x', frame: 'hut' }); } catch (e) { threw++; } try { X.house({ wealth: 'poor', seed: 1, id: 'x', trade: 'smith' }); } catch (e) { threw++; }
-  T.ok('a frame the wealth has not, or a trade not in the table, is refused', threw === 2); }
+  try { X.house({ wealth: 'middle', seed: 1, id: 'x', drop: 'three' }); } catch (e) { threw++; }
+  T.ok('a frame the wealth has not, a trade or drop not in the table, is refused', threw === 3); }
+{ const Hs = X.house({ wealth: 'middle', seed: 19, id: 'sl', drop: 'two' }), Hb1 = JSON.parse(JSON.stringify(Hs)), Hb2 = JSON.parse(JSON.stringify(Hs));
+  delete Hb1.slots['B.' + Hs.frame.nd + '.0']; Hb2.slots['E.0.0'] = 'tib';
+  T.neg('a slope house missing its uphill street door is caught', h => X.validate(h).length === 0, Hb1, Hs);
+  T.neg('a slope house opening a window in a buried side storey is caught', h => X.validate(h).length === 0, Hb2, Hs); }
 
 /* negatives: a fault and its fix */
 const civic = { id: 'C1', cls: 'civic' }, home = { id: 'H1', cls: 'middle' }, mp = pick(home, { fixedShare: 0 });
