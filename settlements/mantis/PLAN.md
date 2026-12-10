@@ -180,8 +180,10 @@ lake is a level sheet over ground cut under it).
 
 ## 9. Stand-ins and what is owed
 
-- **The Izani merchant tower with its wind-catcher** and **the domed shrine**: neither is in `kits/iziz-vernacular`. Drawn
-  with Yuni's `rich_tower_house` (the towers) and `civic_sankore_spire` (the shrine): `openworld/catch-bowl/PROPS-NEEDED.md`.
+- ~~**The Izani merchant tower with its wind-catcher** and **the domed shrine**~~: swapped 2026-12-10 for the Vernacular's own
+  (`vern_merchant_tower`, the three houses' towers; `vern_shrine`, the crown), which replaced Yuni's `rich_tower_house` and
+  `civic_sankore_spire` (`kits/iziz-vernacular/PLAN-DESERT.md` D4). The layout reflowed round the new footprints; the old
+  town's vacant share went from 0.1 to 0.15 to keep the census on the tune (15,246; 1,474 lots). Not yet looked at in Godot.
 - **The myrrh tree**: the region's flora has no Commiphora; drawn with `desert_ironwood` (a low thorny tree of the right
   habit). The **garden fig** is the region's `mantis_fig` at a garden tree's size.
 - **The factor's house** (`vern_customs_house`) and **the weigh beam** (native timber): `PROPS-NEEDED.md` #47, #48.

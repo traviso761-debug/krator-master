@@ -31,13 +31,13 @@
   const srcOf = (A) => A.source || 'voth-registry-v1';
   /* sheet order: the new work first, the first-generation registry, then
      the structures captured from the city */
-  const ORDER = ['voth-modular', 'voth-scrap-modular', 'voth-scrap', 'voth-housing', 'voth-manors', 'voth-shops',
+  const ORDER = ['voth-modular', 'voth-scrap-modular', 'voth-colony-modular', 'voth-scrap', 'voth-housing', 'voth-manors', 'voth-shops',
     'voth-taverns', 'voth-warehouses', 'voth-civic', 'voth-military', 'voth-registry-v1', 'voth-city-captured'];
   /* scrap & modular Voth's detail maps (PLAN-SCRAP.md; materials.json -> tex/ -> tex/kf-tex.js): entries are built unmerged
      (they are small) and given the library's grain by core/catalog's KF_API.detailize; every other entry is built as
      before. Without KF_TEX or the detail module the entries build merged and plain, as they did */
-  const TEXSRC = { 'voth-scrap': true, 'voth-modular': true, 'voth-scrap-modular': true };
-  const MODSRC = { 'voth-modular': true, 'voth-scrap-modular': true };
+  const TEXSRC = { 'voth-scrap': true, 'voth-modular': true, 'voth-scrap-modular': true, 'voth-colony-modular': true };
+  const MODSRC = { 'voth-modular': true, 'voth-scrap-modular': true, 'voth-colony-modular': true };
   function buildEntry(key, x, z, ry, opt) {
     const A = ASSET_BY_KEY[key];
     const tex = !!(A && TEXSRC[srcOf(A)] && typeof KF_TEX !== 'undefined' && typeof KF_API !== 'undefined' && KF_API.detailize);
@@ -276,7 +276,17 @@
       const d = entryDims(A, v);
       const lod = g.userData.lod;
       const tris = lod ? lod.levels.map((L) => Math.round(L.object.children.reduce((n, mm) => n + mm.geometry.attributes.position.count / 3, 0))) : [m.tris];
-      rows.push({ key: A.key, v, src: srcOf(A), fam: A.family, err: g.userData.error, empty: m.empty,
+      /* a ruin (an entry whose ruinOf(v) says so: the abandoned colony houses) is watched by core/ruins: nothing floats, every
+         wreck lies on the ground; a fault is a build error here */
+      let err = g.userData.error;
+      if (!err && A.ruinOf && A.ruinOf(v) && typeof KRUINS !== 'undefined' && KRUINS.watch) {
+        KRUINS.watched.length = 0;
+        KRUINS.watch(g, { name: A.key + '#' + v, ground: function () { return 0; } });
+        const rep = KRUINS.report()[0];
+        if (!rep.ok) err = 'core/ruins: ' + rep.detail;
+        KRUINS.watched.length = 0;
+      }
+      rows.push({ key: A.key, v, src: srcOf(A), fam: A.family, err: err, empty: m.empty,
         decl: [d.w, d.d, d.h], meas: [+m.w.toFixed(1), +m.d.toFixed(1), +m.h.toFixed(1)], tris, ms: Math.round(ms) });
     }
     clearInstances();

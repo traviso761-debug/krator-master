@@ -1,0 +1,4799 @@
+{
+"page": "kits/iziz-vernacular/dist/iziz-vernacular-desert.html",
+"adapter": "iziz-desert",
+"index": {
+"meshes": 47,
+"leaves": 1,
+"tris": 115918,
+"cap": 115918,
+"arch": 115918,
+"shell": 0,
+"ground": 0,
+"cells": 53900,
+"items": 280950,
+"ms": 63
+},
+"findings": [
+{
+"kind": "height",
+"sub": "taller",
+"x": -36.94,
+"y": 3.07,
+"z": -7.5,
+"text": "drawn ceiling at 4.65 (kit dzVMud in ?), the record's top at 3.07 (+1.58 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c0:c0.cottage",
+"unit": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c0",
+"plane": 0.41,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c0/00-y0_41.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -32.85,
+"y": 3.07,
+"z": -7.5,
+"text": "drawn ceiling at 4.54 (kit dzVMud in ?), the record's top at 3.07 (+1.47 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c1:c1.store",
+"unit": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c1",
+"plane": 0.41,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c1/00-y0_41.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -28.91,
+"y": 3.07,
+"z": -7.5,
+"text": "drawn ceiling at 4.56 (kit dzVMud in ?), the record's top at 3.07 (+1.49 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c2:c2.kitchen",
+"unit": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c2",
+"plane": 0.41,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c2/00-y0_41.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 32.2,
+"y": 0.38,
+"z": -11.06,
+"unit": "vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0",
+"plane": 0.38,
+"text": "about 16 m² enclosed and claimed by no room (x 28.2..36.2, z -12.1..-10.1); under kit dzBSand in ? 3.6 m over the probe, over kit dzBSand in ? 1.9 m under it; beside vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0:c0.cottage, vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1:c1.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0/00-y0_38.svg",
+"area": 16,
+"bbox": [
+28.21,
+36.21,
+-12.06,
+-10.06
+],
+"beside": [
+"vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0:c0.cottage",
+"vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1:c1.store"
+],
+"up": 3.63,
+"down": 1.88
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 33.34,
+"y": 0.38,
+"z": -11.06,
+"unit": "vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1",
+"plane": 0.38,
+"text": "about 14 m² enclosed and claimed by no room (x 29.8..36.8, z -12.1..-10.1); under kit dzBSand in ? 3.6 m over the probe, over kit dzBSand in ? 1.9 m under it; beside vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0:c0.cottage, vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1:c1.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1/00-y0_38.svg",
+"area": 14,
+"bbox": [
+29.84,
+36.84,
+-12.06,
+-10.06
+],
+"beside": [
+"vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0:c0.cottage",
+"vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1:c1.store"
+],
+"up": 3.63,
+"down": 1.88
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 51.21,
+"y": 3.12,
+"z": -7.5,
+"text": "drawn ceiling at 4.73 (kit dzVKershef in ?), the record's top at 3.12 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c0:c0.cottage",
+"unit": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c0",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c0/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 55.37,
+"y": 3.12,
+"z": -7.5,
+"text": "drawn ceiling at 4.61 (kit dzVKershef in ?), the record's top at 3.12 (+1.49 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c1:c1.store",
+"unit": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c1",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c1/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 59.16,
+"y": 3.12,
+"z": -7.5,
+"text": "drawn ceiling at 4.52 (kit dzVKershef in ?), the record's top at 3.12 (+1.4 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c2:c2.kitchen",
+"unit": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c2",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c2/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -79.67,
+"y": 3.21,
+"z": -47.5,
+"text": "drawn ceiling at 4.8 (kit dzVMud in ?), the record's top at 3.21 (+1.59 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c0:c0.living",
+"unit": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c0",
+"plane": 0.33,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c0/00-y0_33.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -74.63,
+"y": 3.21,
+"z": -47.5,
+"text": "drawn ceiling at 4.81 (kit dzVMud in ?), the record's top at 3.21 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c1:c1.kitchen",
+"unit": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c1",
+"plane": 0.33,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c1/00-y0_33.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -69.95,
+"y": 3.21,
+"z": -47.5,
+"text": "drawn ceiling at 4.81 (kit dzVMud in ?), the record's top at 3.21 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c2:c2.bedroom",
+"unit": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c2",
+"plane": 0.33,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c2/00-y0_33.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -45,
+"y": 3.27,
+"z": -42.43,
+"text": "drawn ceiling at 4.6 (kit dzVMud in ?), the record's top at 3.27 (+1.33 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c0:c0.living",
+"unit": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c0",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c0/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -50.19,
+"y": 3.27,
+"z": -42.43,
+"text": "drawn ceiling at 4.87 (kit dzVMud in ?), the record's top at 3.27 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c1:c1.study",
+"unit": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c1",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c1/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -39.81,
+"y": 3.27,
+"z": -42.43,
+"text": "drawn ceiling at 4.87 (kit dzVMud in ?), the record's top at 3.27 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c2:c2.kitchen",
+"unit": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c2",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c2/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -45,
+"y": 3.67,
+"z": -52.57,
+"text": "drawn ceiling at 5.15 (kit dzVMud in ?), the record's top at 3.67 (+1.48 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c3:c3.hall",
+"unit": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c3",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c3/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -50.31,
+"y": 3.27,
+"z": -52.57,
+"text": "drawn ceiling at 4.87 (kit dzVMud in ?), the record's top at 3.27 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c4:c4.bedroom",
+"unit": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c4",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c4/00-y0_37.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -51.37,
+"y": 3.27,
+"z": -47.5,
+"text": "drawn ceiling at 4.87 (kit dzVMud in ?), the record's top at 3.27 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c6:c6.bedroom",
+"unit": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c6",
+"plane": 0.37,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c6/00-y0_37.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -14.77,
+"y": 0.35,
+"z": -51.54,
+"unit": "vmod.vern_dz_middle.8.vern_dz_middle_ledge_redrock_warden@2843916380.c0",
+"plane": 0.35,
+"text": "about 10 m² enclosed and claimed by no room (x -17.3..-12.3, z -52.5..-50.5); under kit dzBSand in ? 3.8 m over the probe, over kit dzBSand in ? 1.9 m under it; beside vmod.vern_dz_middle.8.vern_dz_middle_ledge_redrock_warden@2843916380.c0:c0.living",
+"code": "U1",
+"sheet": "vmod.vern_dz_middle.8.vern_dz_middle_ledge_redrock_warden@2843916380.c0/00-y0_35.svg",
+"area": 10,
+"bbox": [
+-17.27,
+-12.27,
+-52.54,
+-50.54
+],
+"beside": [
+"vmod.vern_dz_middle.8.vern_dz_middle_ledge_redrock_warden@2843916380.c0:c0.living"
+],
+"up": 3.78,
+"down": 1.85
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 9.9,
+"y": 3.05,
+"z": -42.57,
+"text": "drawn ceiling at 4.66 (kit dzVMud in ?), the record's top at 3.05 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c1:c1.barracks",
+"unit": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c1",
+"plane": 0.34,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c1/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 20.1,
+"y": 3.05,
+"z": -42.57,
+"text": "drawn ceiling at 4.66 (kit dzVMud in ?), the record's top at 3.05 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c2:c2.kitchen",
+"unit": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c2",
+"plane": 0.34,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c2/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 15,
+"y": 3.45,
+"z": -52.43,
+"text": "drawn ceiling at 4.96 (kit dzVMud in ?), the record's top at 3.45 (+1.51 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c3:c3.hall",
+"unit": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c3",
+"plane": 0.34,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c3/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 9.79,
+"y": 3.05,
+"z": -52.43,
+"text": "drawn ceiling at 4.66 (kit dzVMud in ?), the record's top at 3.05 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c4:c4.bedroom",
+"unit": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c4",
+"plane": 0.34,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c4/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 20.22,
+"y": 3.05,
+"z": -52.43,
+"text": "drawn ceiling at 4.66 (kit dzVMud in ?), the record's top at 3.05 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c5:c5.bedroom",
+"unit": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c5",
+"plane": 0.34,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c5/00-y0_34.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 8.79,
+"y": 3.05,
+"z": -47.5,
+"text": "drawn ceiling at 4.66 (kit dzVMud in ?), the record's top at 3.05 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c6:c6.store",
+"unit": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c6",
+"plane": 0.34,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c6/00-y0_34.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 37.23,
+"y": 0.39,
+"z": -42.96,
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0",
+"plane": 0.39,
+"text": "about 6 m² enclosed and claimed by no room (x 35.7..38.7, z -44.0..-42.0); under kit dzBReed in ? 1.0 m over the probe, over nothing 99.0 m under it; beside vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0:c0.living",
+"code": "U1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0/00-y0_39.svg",
+"area": 6,
+"bbox": [
+35.73,
+38.73,
+-43.96,
+-41.96
+],
+"beside": [
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0:c0.living"
+],
+"up": 1,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 38.72,
+"y": 3.1,
+"z": -47.5,
+"text": "drawn ceiling at 4.7 (kit dzVKershef in ?), the record's top at 3.1 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0:c0.living",
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0",
+"plane": 0.39,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0/00-y0_39.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 43.24,
+"y": 3.1,
+"z": -47.5,
+"text": "drawn ceiling at 4.56 (kit dzVKershef in ?), the record's top at 3.1 (+1.46 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c1:c1.kitchen",
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c1",
+"plane": 0.39,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c1/00-y0_39.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 50.69,
+"y": 0.39,
+"z": -43.04,
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2",
+"plane": 0.39,
+"text": "about 7 m² enclosed and claimed by no room (x 48.8..52.8, z -44.0..-42.0); under kit dzBReed in ? 1.0 m over the probe, over nothing 99.0 m under it; beside vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom, vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2:c2.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2/00-y0_39.svg",
+"area": 7,
+"bbox": [
+48.76,
+52.76,
+-43.96,
+-41.96
+],
+"beside": [
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom",
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2:c2.bedroom"
+],
+"up": 1,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 47.25,
+"y": 3.1,
+"z": -47.5,
+"text": "drawn ceiling at 4.66 (kit dzVKershef in ?), the record's top at 3.1 (+1.56 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2:c2.bedroom",
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2",
+"plane": 0.39,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2/00-y0_39.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 51.44,
+"y": 0.39,
+"z": -42.97,
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3",
+"plane": 0.39,
+"text": "about 10 m² enclosed and claimed by no room (x 48.9..53.9, z -44.0..-42.0); under kit dzBReed in ? 1.0 m over the probe, over nothing 99.0 m under it; beside vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom, vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2:c2.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3/00-y0_39.svg",
+"area": 10,
+"bbox": [
+48.94,
+53.94,
+-43.96,
+-41.96
+],
+"beside": [
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom",
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2:c2.bedroom"
+],
+"up": 1,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 51.61,
+"y": 3.1,
+"z": -47.5,
+"text": "drawn ceiling at 4.71 (kit dzVKershef in ?), the record's top at 3.1 (+1.61 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom",
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3",
+"plane": 0.39,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3/00-y0_39.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.39,
+"text": "the way out vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom>out (\"outside\") comes out in enclosed space no room claims (under kit dzBPalmwood in ?, 0.51 m up)",
+"x": 51.61,
+"z": -45.035,
+"id": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom>out",
+"to": "outside",
+"room": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom",
+"unit": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3",
+"plane": 0.39,
+"code": "D1",
+"sheet": "vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3/00-y0_39.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 75,
+"y": 3,
+"z": -42.44,
+"text": "drawn ceiling at 4.39 (kit dzVMud in ?), the record's top at 3 (+1.39 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c0:c0.living",
+"unit": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c0",
+"plane": 0.27,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c0/00-y0_27.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 69.4,
+"y": 3,
+"z": -42.44,
+"text": "drawn ceiling at 4.59 (kit dzVMud in ?), the record's top at 3 (+1.59 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c1:c1.study",
+"unit": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c1",
+"plane": 0.27,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c1/00-y0_27.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 69.35,
+"y": 3,
+"z": -52.55,
+"text": "drawn ceiling at 4.59 (kit dzVMud in ?), the record's top at 3 (+1.59 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c4:c4.kitchen",
+"unit": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c4",
+"plane": 0.27,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c4/00-y0_27.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 68.3,
+"y": 3,
+"z": -47.5,
+"text": "drawn ceiling at 4.59 (kit dzVMud in ?), the record's top at 3 (+1.59 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c6:c6.bedroom",
+"unit": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c6",
+"plane": 0.27,
+"code": "H1",
+"sheet": "vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c6/00-y0_27.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -55.5,
+"y": 3.29,
+"z": -93.34,
+"text": "drawn ceiling at 4.65 (kit dzVBrick in ?), the record's top at 3.29 (+1.36 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c0:c0.living",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c0",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c0/00-y0_28.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -60.74,
+"y": 3.29,
+"z": -93.34,
+"text": "drawn ceiling at 4.89 (kit dzVBrick in ?), the record's top at 3.29 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c1:c1.study",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c1",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c1/00-y0_28.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -50.26,
+"y": 3.29,
+"z": -93.34,
+"text": "drawn ceiling at 4.89 (kit dzVBrick in ?), the record's top at 3.29 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c2:c2.kitchen",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c2",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c2/00-y0_28.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.09,
+"y": 0.28,
+"z": -100.25,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3",
+"plane": 0.28,
+"text": "about 4 m² enclosed and claimed by no room (x -58.1..-56.1, z -101.2..-99.2); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3/00-y0_28.svg",
+"area": 4,
+"bbox": [
+-58.09,
+-56.09,
+-101.25,
+-99.25
+],
+"beside": [
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom"
+],
+"up": 1.3,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -53.59,
+"y": 0.28,
+"z": -100.25,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3",
+"plane": 0.28,
+"text": "about 6 m² enclosed and claimed by no room (x -55.1..-52.1, z -101.2..-99.2); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5:c5.bedroom, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7:c7.bedroom",
+"code": "U2",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3/00-y0_28.svg",
+"area": 6,
+"bbox": [
+-55.09,
+-52.09,
+-101.25,
+-99.25
+],
+"beside": [
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5:c5.bedroom",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7:c7.bedroom"
+],
+"up": 1.3,
+"down": 1.7
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -55.5,
+"y": 4.09,
+"z": -103.45,
+"text": "drawn ceiling at 5.64 (kit dzVBrick in ?), the record's top at 4.09 (+1.55 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3/00-y0_28.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.59,
+"y": 4.78,
+"z": -108.25,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3",
+"plane": 4.78,
+"text": "about 6 m² enclosed and claimed by no room (x -57.1..-54.1, z -109.2..-107.2); under kit vDomeC in ? 2.2 m over the probe, over kit dzRBrick in ? 0.4 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3/01-y4_78.svg",
+"area": 6,
+"bbox": [
+-57.09,
+-54.09,
+-109.25,
+-107.25
+],
+"beside": [],
+"up": 2.19,
+"down": 0.39
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -57.21,
+"y": 0.28,
+"z": -100.25,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4",
+"plane": 0.28,
+"text": "about 6 m² enclosed and claimed by no room (x -58.7..-55.7, z -101.2..-99.2); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6:c6.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4/00-y0_28.svg",
+"area": 6,
+"bbox": [
+-58.71,
+-55.71,
+-101.25,
+-99.25
+],
+"beside": [
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6:c6.store"
+],
+"up": 1.3,
+"down": 1.7
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -60.9,
+"y": 3.29,
+"z": -103.45,
+"text": "drawn ceiling at 4.89 (kit dzVBrick in ?), the record's top at 3.29 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4/00-y0_28.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.5,
+"y": 4.78,
+"z": -108.32,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4",
+"plane": 4.78,
+"text": "about 7 m² enclosed and claimed by no room (x -57.7..-53.7, z -109.2..-107.2); under kit vDomeC in ? 2.1 m over the probe, over kit dzRBrick in ? 0.4 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4/01-y4_78.svg",
+"area": 7,
+"bbox": [
+-57.71,
+-53.71,
+-109.25,
+-107.25
+],
+"beside": [],
+"up": 2.06,
+"down": 0.39
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -53.41,
+"y": 0.28,
+"z": -100.25,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5",
+"plane": 0.28,
+"text": "about 6 m² enclosed and claimed by no room (x -54.9..-51.9, z -101.2..-99.2); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5:c5.bedroom, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7:c7.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5/00-y0_28.svg",
+"area": 6,
+"bbox": [
+-54.91,
+-51.91,
+-101.25,
+-99.25
+],
+"beside": [
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5:c5.bedroom",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7:c7.bedroom"
+],
+"up": 1.3,
+"down": 1.7
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -50.1,
+"y": 3.29,
+"z": -103.45,
+"text": "drawn ceiling at 4.89 (kit dzVBrick in ?), the record's top at 3.29 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5:c5.bedroom",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5/00-y0_28.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.41,
+"y": 4.78,
+"z": -108.25,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5",
+"plane": 4.78,
+"text": "about 6 m² enclosed and claimed by no room (x -56.9..-53.9, z -109.2..-107.2); under kit vDomeC in ? 2.2 m over the probe, over kit dzRBrick in ? 0.4 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5/01-y4_78.svg",
+"area": 6,
+"bbox": [
+-56.91,
+-53.91,
+-109.25,
+-107.25
+],
+"beside": [],
+"up": 2.19,
+"down": 0.39
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -56.96,
+"y": 0.28,
+"z": -100.4,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6",
+"plane": 0.28,
+"text": "about 4 m² enclosed and claimed by no room (x -58.7..-55.7, z -101.7..-99.7); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall, vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6:c6.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6/00-y0_28.svg",
+"area": 4,
+"bbox": [
+-58.71,
+-55.71,
+-101.65,
+-99.65
+],
+"beside": [
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall",
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6:c6.store"
+],
+"up": 1.3,
+"down": 1.7
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -61.91,
+"y": 3.29,
+"z": -98.4,
+"text": "drawn ceiling at 4.89 (kit dzVBrick in ?), the record's top at 3.29 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6:c6.store",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6/00-y0_28.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -49.09,
+"y": 3.29,
+"z": -98.4,
+"text": "drawn ceiling at 4.89 (kit dzVBrick in ?), the record's top at 3.29 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7:c7.bedroom",
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7",
+"plane": 0.28,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7/00-y0_28.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -55.69,
+"y": 4.78,
+"z": -108.74,
+"unit": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c8",
+"plane": 4.78,
+"text": "about 9 m² enclosed and claimed by no room (x -57.3..-53.3, z -110.3..-107.3); under kit vDomeC in ? 2.1 m over the probe, over kit dzRBrick in ? 0.4 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c8/01-y4_78.svg",
+"area": 9,
+"bbox": [
+-57.3,
+-53.3,
+-110.35,
+-107.35
+],
+"beside": [],
+"up": 2.12,
+"down": 0.39
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -14.86,
+"y": 0.77,
+"z": -95.63,
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0",
+"plane": 0.77,
+"text": "about 8 m² enclosed and claimed by no room (x -17.6..-12.6, z -96.5..-94.5); under kit dzBReed in ? 1.0 m over the probe, over nothing 99.0 m under it; beside vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1:c1.living, vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0/00-y0_77.svg",
+"area": 8,
+"bbox": [
+-17.6,
+-12.6,
+-96.5,
+-94.5
+],
+"beside": [
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1:c1.living",
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.store"
+],
+"up": 1,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -19.96,
+"y": 2.19,
+"z": -98.82,
+"text": "the outer architecture stands inside the room: 1.41 m² of faces at about y 2.19 (kit vWood in ? 1.41 m²)",
+"room": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.store",
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0",
+"plane": 0.77,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0/00-y0_77.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": -17.04,
+"y": 5.14,
+"z": -99.07,
+"text": "the outer architecture stands inside the room: 1.41 m² of faces at about y 5.14 (kit vWood in ? 1.41 m²)",
+"room": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.living",
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0",
+"plane": 3.72,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0/01-y3_72.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -18.6,
+"y": 11.17,
+"z": -99.5,
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0",
+"plane": 11.17,
+"text": "about 4 m² enclosed and claimed by no room (x -19.6..-17.6, z -100.5..-98.5); under kit dzBBrick in ? 1.7 m over the probe, over kit dzVBrick in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0/03-y11_17.svg",
+"area": 4,
+"bbox": [
+-19.6,
+-17.6,
+-100.5,
+-98.5
+],
+"beside": [],
+"up": 1.7,
+"down": 1.54
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -16.39,
+"y": 0.77,
+"z": -95.54,
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1",
+"plane": 0.77,
+"text": "about 8 m² enclosed and claimed by no room (x -18.4..-14.4, z -96.5..-94.5); under kit dzBReed in ? 1.0 m over the probe, over nothing 99.0 m under it; beside vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.store, vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1:c1.living",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1/00-y0_77.svg",
+"area": 8,
+"bbox": [
+-18.39,
+-14.39,
+-96.54,
+-94.54
+],
+"beside": [
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.store",
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1:c1.living"
+],
+"up": 1,
+"down": 99
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -14.01,
+"y": 3.8,
+"z": -99.42,
+"text": "drawn ceiling at 5.23 (kit dzVBrick in ?), the record's top at 3.8 (+1.43 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1:c1.living",
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1",
+"plane": 0.77,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1/00-y0_77.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -18.39,
+"y": 9.77,
+"z": -99.54,
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1",
+"plane": 9.77,
+"text": "about 4 m² enclosed and claimed by no room (x -19.4..-17.4, z -100.5..-98.5); under kit dzBBrick in ? 3.1 m over the probe, over kit dzVBrick in ? 0.1 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1/02-y9_77.svg",
+"area": 4,
+"bbox": [
+-19.39,
+-17.39,
+-100.54,
+-98.54
+],
+"beside": [],
+"up": 3.1,
+"down": 0.14
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -22.91,
+"y": 3.8,
+"z": -99.42,
+"text": "drawn ceiling at 5.19 (kit dzVBrick in ?), the record's top at 3.8 (+1.39 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c2:c2.study",
+"unit": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c2",
+"plane": 0.77,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c2/00-y0_77.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 13.49,
+"y": 3.17,
+"z": -92.92,
+"text": "drawn ceiling at 4.77 (kit dzVBrick in ?), the record's top at 3.17 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c1:c1.barracks",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c1",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c1/00-y0_26.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 23.51,
+"y": 3.17,
+"z": -92.92,
+"text": "drawn ceiling at 4.77 (kit dzVBrick in ?), the record's top at 3.17 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c2:c2.kitchen",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c2",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c2/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.56,
+"y": 0.26,
+"z": -100.61,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3",
+"plane": 0.26,
+"text": "about 6 m² enclosed and claimed by no room (x 17.1..20.1, z -101.6..-99.6); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3/00-y0_26.svg",
+"area": 6,
+"bbox": [
+17.06,
+20.06,
+-101.61,
+-99.61
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom"
+],
+"up": 1.3,
+"down": 1.68
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 18.5,
+"y": 3.97,
+"z": -103.88,
+"text": "drawn ceiling at 5.43 (kit dzVBrick in ?), the record's top at 3.97 (+1.46 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3/00-y0_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 0.26,
+"text": "the way out vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall>out (\"outside\") comes out in enclosed space no room claims (under kit dzBAshlar in ?, 1.3 m up)",
+"x": 18.51,
+"z": -102.15,
+"id": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall>out",
+"to": "outside",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3",
+"plane": 0.26,
+"code": "D1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.56,
+"y": 4.76,
+"z": -108.61,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3",
+"plane": 4.76,
+"text": "about 6 m² enclosed and claimed by no room (x 17.1..20.1, z -109.6..-107.6); under kit vDomeC in ? 2.0 m over the probe, over kit dzRBrick in ? 0.5 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3/01-y4_76.svg",
+"area": 6,
+"bbox": [
+17.06,
+20.06,
+-109.61,
+-107.61
+],
+"beside": [],
+"up": 1.98,
+"down": 0.49
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 17.06,
+"y": 0.26,
+"z": -100.61,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4",
+"plane": 0.26,
+"text": "about 10 m² enclosed and claimed by no room (x 14.6..19.6, z -101.6..-99.6); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4/00-y0_26.svg",
+"area": 10,
+"bbox": [
+14.56,
+19.56,
+-101.61,
+-99.61
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store"
+],
+"up": 1.3,
+"down": 1.68
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 13.31,
+"y": 3.17,
+"z": -103.88,
+"text": "drawn ceiling at 4.77 (kit dzVBrick in ?), the record's top at 3.17 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.26,
+"y": 4.76,
+"z": -108.71,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4",
+"plane": 4.76,
+"text": "about 5 m² enclosed and claimed by no room (x 16.6..19.6, z -109.6..-107.6); under kit vDomeC in ? 2.0 m over the probe, over kit dzRBrick in ? 0.5 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4/01-y4_76.svg",
+"area": 5,
+"bbox": [
+16.56,
+19.56,
+-109.61,
+-107.61
+],
+"beside": [],
+"up": 1.96,
+"down": 0.49
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 19.34,
+"y": 0.26,
+"z": -100.67,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5",
+"plane": 0.26,
+"text": "about 9 m² enclosed and claimed by no room (x 16.9..21.9, z -101.6..-99.6); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBGach in ? 1.7 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5/00-y0_26.svg",
+"area": 9,
+"bbox": [
+16.95,
+21.95,
+-101.61,
+-99.61
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom"
+],
+"up": 1.3,
+"down": 1.68
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 23.7,
+"y": 3.17,
+"z": -103.88,
+"text": "drawn ceiling at 4.77 (kit dzVBrick in ?), the record's top at 3.17 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.45,
+"y": 4.76,
+"z": -108.61,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5",
+"plane": 4.76,
+"text": "about 6 m² enclosed and claimed by no room (x 16.9..19.9, z -109.6..-107.6); under kit vDomeC in ? 2.0 m over the probe, over kit dzRBrick in ? 0.5 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5/01-y4_76.svg",
+"area": 6,
+"bbox": [
+16.95,
+19.95,
+-109.61,
+-107.61
+],
+"beside": [],
+"up": 1.98,
+"down": 0.49
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 10.73,
+"y": 0.26,
+"z": -97.32,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6",
+"plane": 0.26,
+"text": "about 9 m² enclosed and claimed by no room (x 9.6..13.6, z -101.2..-95.2); under kit dzBAshlar in ? 1.7 m over the probe, over kit dzBSand in ? 1.5 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c1:c1.barracks, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6/00-y0_26.svg",
+"area": 9,
+"bbox": [
+9.56,
+13.56,
+-101.15,
+-95.15
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c1:c1.barracks",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom"
+],
+"up": 1.71,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 16.06,
+"y": 0.26,
+"z": -101.98,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6",
+"plane": 0.26,
+"text": "about 9 m² enclosed and claimed by no room (x 14.6..17.6, z -105.2..-100.2); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBMud in ? 1.5 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store",
+"code": "U2",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6/00-y0_26.svg",
+"area": 9,
+"bbox": [
+14.56,
+17.56,
+-105.15,
+-100.15
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store"
+],
+"up": 1.3,
+"down": 1.5
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 12.29,
+"y": 3.17,
+"z": -98.4,
+"text": "drawn ceiling at 4.77 (kit dzVBrick in ?), the record's top at 3.17 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 20.49,
+"y": 0.26,
+"z": -101.25,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7",
+"plane": 0.26,
+"text": "about 5 m² enclosed and claimed by no room (x 19.0..22.0, z -102.2..-100.2); under kit dzBAshlar in ? 1.3 m over the probe, over kit dzBSand in ? 1.5 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7/00-y0_26.svg",
+"area": 5,
+"bbox": [
+18.99,
+21.99,
+-102.15,
+-100.15
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom"
+],
+"up": 1.3,
+"down": 1.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 24.99,
+"y": 0.26,
+"z": -95.65,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7",
+"plane": 0.26,
+"text": "about 4 m² enclosed and claimed by no room (x 23.0..27.0, z -96.2..-95.2); under kit dzBAshlar in ? 1.7 m over the probe, over kit dzBMud in ? 1.5 m under it; beside vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c2:c2.kitchen, vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom",
+"code": "U2",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7/00-y0_26.svg",
+"area": 4,
+"bbox": [
+22.99,
+26.99,
+-96.15,
+-95.15
+],
+"beside": [
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c2:c2.kitchen",
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom"
+],
+"up": 1.71,
+"down": 1.48
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 24.72,
+"y": 3.17,
+"z": -98.4,
+"text": "drawn ceiling at 4.77 (kit dzVBrick in ?), the record's top at 3.17 (+1.6 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom",
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7",
+"plane": 0.26,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7/00-y0_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 18.47,
+"y": 4.76,
+"z": -109.03,
+"unit": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c8",
+"plane": 4.76,
+"text": "about 8 m² enclosed and claimed by no room (x 16.9..19.9, z -110.4..-107.4); under kit vDomeC in ? 1.9 m over the probe, over kit dzRBrick in ? 0.5 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c8/01-y4_76.svg",
+"area": 8,
+"bbox": [
+16.85,
+19.85,
+-110.41,
+-107.41
+],
+"beside": [],
+"up": 1.9,
+"down": 0.49
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 53.99,
+"y": 2.04,
+"z": -98.77,
+"text": "the outer architecture stands inside the room: 1.41 m² of faces at about y 2.04 (kit vWood in ? 1.41 m²)",
+"room": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0:c0.store",
+"unit": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0",
+"plane": 0.62,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0/00-y0_62.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 57.01,
+"y": 4.99,
+"z": -99.02,
+"text": "the outer architecture stands inside the room: 1.41 m² of faces at about y 4.99 (kit vWood in ? 1.41 m²)",
+"room": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0:c0.living",
+"unit": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0",
+"plane": 3.57,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0/01-y3_57.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 55.35,
+"y": 11.02,
+"z": -99.55,
+"unit": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0",
+"plane": 11.02,
+"text": "about 4 m² enclosed and claimed by no room (x 54.4..56.4, z -100.5..-98.5); under kit dzBBrick in ? 1.7 m over the probe, over kit dzVBrick in ? 1.6 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0/03-y11_02.svg",
+"area": 4,
+"bbox": [
+54.35,
+56.35,
+-100.55,
+-98.55
+],
+"beside": [],
+"up": 1.7,
+"down": 1.55
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 60.14,
+"y": 3.6,
+"z": -99.48,
+"text": "drawn ceiling at 5.08 (kit dzVMud in ?), the record's top at 3.6 (+1.48 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c1:c1.living",
+"unit": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c1",
+"plane": 0.62,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c1/00-y0_62.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": 50.91,
+"y": 3.6,
+"z": -99.48,
+"text": "drawn ceiling at 5.06 (kit dzVMud in ?), the record's top at 3.6 (+1.46 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c2:c2.study",
+"unit": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c2",
+"plane": 0.62,
+"code": "H1",
+"sheet": "vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c2/00-y0_62.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -56.1,
+"y": 0.05,
+"z": -240.6,
+"unit": "vmod.vern_desert_post.16.vern_desert_post.tower-nw",
+"plane": 0.05,
+"text": "about 4 m² enclosed and claimed by no room (x -58.1..-54.1, z -241.1..-240.1); under kit dzBBrick in ? 1.6 m over the probe, over kit dzBMud in ? 1.5 m under it; beside vmod.vern_desert_post.16.vern_desert_post.travellers1:travellers1.dormitory",
+"code": "U1",
+"sheet": "vmod.vern_desert_post.16.vern_desert_post.tower-nw/00-y0_05.svg",
+"area": 4,
+"bbox": [
+-58.1,
+-54.1,
+-241.1,
+-240.1
+],
+"beside": [
+"vmod.vern_desert_post.16.vern_desert_post.travellers1:travellers1.dormitory"
+],
+"up": 1.65,
+"down": 1.49
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": -51.54,
+"y": 0.05,
+"z": -241.87,
+"unit": "vmod.vern_desert_post.16.vern_desert_post.travellers1",
+"plane": 0.05,
+"text": "about 9 m² enclosed and claimed by no room (x -52.6..-50.6, z -244.2..-239.2); under kit dzBReed in ? 1.6 m over the probe, over kit dzBMud in ? 1.5 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_desert_post.16.vern_desert_post.travellers1/00-y0_05.svg",
+"area": 9,
+"bbox": [
+-52.6,
+-50.6,
+-244.15,
+-239.15
+],
+"beside": [],
+"up": 1.55,
+"down": 1.49
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -55.9,
+"y": 3.25,
+"z": -238.3,
+"text": "drawn ceiling at 4.48 (kit dzVBrick in ?), the record's top at 3.25 (+1.23 m, the space over the record no room claims)",
+"room": "vmod.vern_desert_post.16.vern_desert_post.travellers1:travellers1.dormitory",
+"unit": "vmod.vern_desert_post.16.vern_desert_post.travellers1",
+"plane": 0.05,
+"code": "H1",
+"sheet": "vmod.vern_desert_post.16.vern_desert_post.travellers1/00-y0_05.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -55.9,
+"y": 3.25,
+"z": -233.3,
+"text": "drawn ceiling at 4.48 (kit dzVBrick in ?), the record's top at 3.25 (+1.23 m, the space over the record no room claims)",
+"room": "vmod.vern_desert_post.16.vern_desert_post.travellers2:travellers2.dormitory",
+"unit": "vmod.vern_desert_post.16.vern_desert_post.travellers2",
+"plane": 0.05,
+"code": "H1",
+"sheet": "vmod.vern_desert_post.16.vern_desert_post.travellers2/00-y0_05.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -55.9,
+"y": 3.25,
+"z": -228.3,
+"text": "drawn ceiling at 4.48 (kit dzVBrick in ?), the record's top at 3.25 (+1.23 m, the space over the record no room claims)",
+"room": "vmod.vern_desert_post.16.vern_desert_post.travellers3:travellers3.dormitory",
+"unit": "vmod.vern_desert_post.16.vern_desert_post.travellers3",
+"plane": 0.05,
+"code": "H1",
+"sheet": "vmod.vern_desert_post.16.vern_desert_post.travellers3/00-y0_05.svg"
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -16.9,
+"y": 3.05,
+"z": -227.9,
+"text": "drawn ceiling at 4.07 (kit dzVBrick in ?), the record's top at 3.05 (+1.02 m, the space over the record no room claims)",
+"room": "vmod.vern_well_house.17.vern_well_house.keeper:keeper.cottage",
+"unit": "vmod.vern_well_house.17.vern_well_house.keeper",
+"plane": 0.05,
+"code": "H1",
+"sheet": "vmod.vern_well_house.17.vern_well_house.keeper/00-y0_05.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 10.84,
+"y": 3.12,
+"z": -231.99,
+"text": "the outer architecture stands inside the room: 41.92 m² of faces at about y 3.12 (kit vPlaster in ? 41.92 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 0.55,
+"code": "H1",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/00-y0_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 10.67,
+"y": 3.25,
+"z": -227.33,
+"text": "the outer architecture stands inside the room: 51.09 m² of faces at about y 3.25 (kit vPlaster in ? 48.5 m², kit vWood in ? 2.59 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 0.55,
+"code": "H2",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/00-y0_55.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 11.17,
+"y": 8.26,
+"z": -231.9,
+"text": "the outer architecture stands inside the room: 37.49 m² of faces at about y 8.26 (kit vPlaster in ? 35.32 m², kit vWood in ? 2.17 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store2",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 5.95,
+"code": "H1",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/01-y5_95.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 11.39,
+"y": 8.13,
+"z": -227.91,
+"text": "the outer architecture stands inside the room: 30.33 m² of faces at about y 8.13 (kit vPlaster in ? 30.33 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study2",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 5.95,
+"code": "H2",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/01-y5_95.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 9.87,
+"y": 12.77,
+"z": -232.23,
+"text": "the outer architecture stands inside the room: 32.98 m² of faces at about y 12.77 (kit vPlaster in ? 30.85 m², kit vWood in ? 2.12 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.kitchen",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 10.57,
+"code": "H1",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/02-y10_57.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 9.77,
+"y": 12.65,
+"z": -228.37,
+"text": "the outer architecture stands inside the room: 26.31 m² of faces at about y 12.65 (kit vPlaster in ? 26.31 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.living",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 10.57,
+"code": "H2",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/02-y10_57.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 55.92,
+"y": 5.14,
+"z": -231.08,
+"unit": "vmod.vern_shrine_small.20.vern_shrine_small.cella",
+"plane": 5.14,
+"text": "about 11 m² enclosed and claimed by no room (x 54.2..58.2, z -232.8..-228.8); under kit vPostS in ? 0.5 m over the probe, over kit vPostS in ? 1.6 m under it; beside no room",
+"code": "U1",
+"sheet": "vmod.vern_shrine_small.20.vern_shrine_small.cella/01-y5_14.svg",
+"area": 11,
+"bbox": [
+54.24,
+58.24,
+-232.76,
+-228.76
+],
+"beside": [],
+"up": 0.51,
+"down": 1.64
+},
+{
+"kind": "height",
+"sub": "taller",
+"x": -23.83,
+"y": 3.11,
+"z": -290.6,
+"text": "drawn ceiling at 4.68 (kit dzVKershef in ?), the record's top at 3.11 (+1.57 m, the space over the record no room claims)",
+"room": "vmod.vern_dz_poor.21.vern_dz_poor_vaultrow_salt_keeper@836329973.c0:c0.cottage",
+"unit": "vmod.vern_dz_poor.21.vern_dz_poor_vaultrow_salt_keeper@836329973.c0",
+"plane": 0.4,
+"code": "H1",
+"sheet": "vmod.vern_dz_poor.21.vern_dz_poor_vaultrow_salt_keeper@836329973.c0/00-y0_4.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 20.24,
+"y": 0.41,
+"z": -294.94,
+"unit": "vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0",
+"plane": 0.41,
+"text": "about 24 m² enclosed and claimed by no room (x 16.2..24.2, z -296.4..-293.4); under kit dzBSand in ? 3.9 m over the probe, over kit dzBSand in ? 1.9 m under it; beside vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0:c0.cottage, vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0/00-y0_41.svg",
+"area": 24,
+"bbox": [
+16.24,
+24.24,
+-296.43,
+-293.43
+],
+"beside": [
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0:c0.cottage",
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store"
+],
+"up": 3.88,
+"down": 1.91
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 22.24,
+"y": 0.41,
+"z": -294.94,
+"unit": "vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1",
+"plane": 0.41,
+"text": "about 30 m² enclosed and claimed by no room (x 17.2..27.2, z -296.4..-293.4); under kit dzBSand in ? 3.9 m over the probe, over kit dzBSand in ? 1.9 m under it; beside vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0:c0.cottage, vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2:c2.kitchen, vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1/00-y0_41.svg",
+"area": 30,
+"bbox": [
+17.24,
+27.24,
+-296.43,
+-293.43
+],
+"beside": [
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0:c0.cottage",
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2:c2.kitchen",
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store"
+],
+"up": 3.88,
+"down": 1.91
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 24.54,
+"y": 0.41,
+"z": -294.94,
+"unit": "vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2",
+"plane": 0.41,
+"text": "about 24 m² enclosed and claimed by no room (x 20.5..28.5, z -296.4..-293.4); under kit dzBSand in ? 3.9 m over the probe, over kit dzBSand in ? 1.9 m under it; beside vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2:c2.kitchen, vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store",
+"code": "U1",
+"sheet": "vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2/00-y0_41.svg",
+"area": 24,
+"bbox": [
+20.54,
+28.54,
+-296.43,
+-293.43
+],
+"beside": [
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2:c2.kitchen",
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store"
+],
+"up": 3.88,
+"down": 1.91
+}
+],
+"rooms": {
+"vmod.vern_dz_poor.0.vern_dz_poor_arish_oasis_tapper@836329973.c0:c0.cottage": {
+"floor": 0.12,
+"ceiling": 2.45,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBPalm in ?",
+"floorTri": [
+-56.69,
+0.12,
+-6.11,
+-53.31,
+0.12,
+-6.11,
+-53.31,
+0.12,
+-8.89
+],
+"ceilTri": [
+-57.08,
+2.45,
+-9.32,
+-52.92,
+2.45,
+-9.32,
+-52.92,
+2.45,
+-5.68
+],
+"ceilAt": [
+-54.23,
+-8.13
+]
+},
+"vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c0:c0.cottage": {
+"floor": 0.43,
+"ceiling": 4.65,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-38.53,
+0.43,
+-9.79,
+-38.53,
+0.43,
+-5.21,
+-35.34,
+0.43,
+-9.79
+],
+"ceilTri": [
+-36.46,
+4.71,
+-10.33,
+-36.46,
+4.71,
+-4.67,
+-36.01,
+4.6,
+-10.33
+],
+"ceilAt": [
+-36.21,
+-8.55
+]
+},
+"vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c1:c1.store": {
+"floor": 0.43,
+"ceiling": 4.54,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-34.27,
+0.43,
+-9.79,
+-34.27,
+0.43,
+-5.21,
+-31.44,
+0.43,
+-9.79
+],
+"ceilTri": [
+-32.42,
+4.59,
+-10.33,
+-32.42,
+4.59,
+-4.67,
+-32.01,
+4.5,
+-10.33
+],
+"ceilAt": [
+-32.21,
+-8.55
+]
+},
+"vmod.vern_dz_poor.1.vern_dz_poor_vaultrow_oasis_gardener@732373487.c2:c2.kitchen": {
+"floor": 0.43,
+"ceiling": 4.56,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-30.37,
+0.43,
+-9.79,
+-30.37,
+0.43,
+-5.21,
+-27.47,
+0.43,
+-9.79
+],
+"ceilTri": [
+-29.78,
+4.51,
+-10.33,
+-29.78,
+4.51,
+-4.67,
+-29.36,
+4.61,
+-10.33
+],
+"ceilAt": [
+-29.58,
+-8.55
+]
+},
+"vmod.vern_dz_poor.2.vern_dz_poor_domecell_salt_salt@3046051316.c0:c0.cottage": {
+"floor": 0.43,
+"ceiling": 3.6,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-12.62,
+0.43,
+-9.12,
+-12.62,
+0.43,
+-5.87,
+-9.37,
+0.43,
+-9.12
+],
+"ceilTri": [
+-13.16,
+3.6,
+-9.66,
+-8.84,
+3.6,
+-9.66,
+-8.84,
+3.6,
+-5.34
+],
+"ceilAt": [
+-10.26,
+-8.24
+]
+},
+"vmod.vern_dz_poor.2.vern_dz_poor_domecell_salt_salt@3046051316.c1:c1.store": {
+"floor": 0.43,
+"ceiling": 3.6,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-8.3,
+0.43,
+-9.12,
+-8.3,
+0.43,
+-6.15,
+-5.87,
+0.43,
+-9.12
+],
+"ceilTri": [
+-8.84,
+3.6,
+-9.66,
+-5.34,
+3.6,
+-9.66,
+-5.34,
+3.6,
+-5.61
+],
+"ceilAt": [
+-6.53,
+-8.32
+]
+},
+"vmod.vern_dz_poor.2.vern_dz_poor_domecell_salt_salt@3046051316.c2:c2.kitchen": {
+"floor": 0.43,
+"ceiling": 3.6,
+"pieces": 2,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-12.58,
+0.43,
+-10.2,
+-9.37,
+0.43,
+-10.2,
+-9.37,
+0.43,
+-12.86
+],
+"ceilTri": [
+-13.12,
+3.6,
+-13.4,
+-8.83,
+3.6,
+-13.4,
+-8.83,
+3.6,
+-9.66
+],
+"ceilAt": [
+-10.25,
+-12.14
+]
+},
+"vmod.vern_dz_poor.3.vern_dz_poor_domecell_redrock_keeper@882708328.c0:c0.cottage": {
+"floor": 0.35,
+"ceiling": 3.33,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+9.26,
+0.35,
+-9.24,
+9.26,
+0.35,
+-5.76,
+12.74,
+0.35,
+-9.24
+],
+"ceilTri": [
+8.66,
+3.33,
+-9.84,
+13.34,
+3.33,
+-9.84,
+13.34,
+3.33,
+-5.16
+],
+"ceilAt": [
+11.8,
+-8.3
+]
+},
+"vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c0:c0.cottage": {
+"floor": 0.4,
+"ceiling": 3.24,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+30.19,
+0.4,
+-9.07,
+30.19,
+0.4,
+-5.93,
+32.65,
+0.4,
+-9.07
+],
+"ceilTri": [
+29.6,
+3.24,
+-9.66,
+33.24,
+3.24,
+-9.66,
+33.24,
+3.24,
+-5.34
+],
+"ceilAt": [
+31.98,
+-8.22
+]
+},
+"vmod.vern_dz_poor.4.vern_dz_poor_ledge_redrock_caravan@3120159476.c1:c1.store": {
+"floor": 0.4,
+"ceiling": 3.24,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+33.83,
+0.4,
+-9.07,
+33.83,
+0.4,
+-5.93,
+35.81,
+0.4,
+-9.07
+],
+"ceilTri": [
+33.24,
+3.24,
+-9.66,
+36.4,
+3.24,
+-9.66,
+36.4,
+3.24,
+-5.34
+],
+"ceilAt": [
+35.27,
+-8.22
+]
+},
+"vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c0:c0.cottage": {
+"floor": 0.39,
+"ceiling": 4.73,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+49.62,
+0.39,
+-9.86,
+49.62,
+0.39,
+-5.14,
+52.8,
+0.39,
+-9.86
+],
+"ceilTri": [
+50.26,
+4.68,
+-10.45,
+50.26,
+4.68,
+-4.55,
+50.72,
+4.78,
+-10.45
+],
+"ceilAt": [
+50.48,
+-8.58
+]
+},
+"vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c1:c1.store": {
+"floor": 0.39,
+"ceiling": 4.61,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+53.98,
+0.39,
+-9.86,
+53.98,
+0.39,
+-5.14,
+56.76,
+0.39,
+-9.86
+],
+"ceilTri": [
+54.51,
+4.56,
+-10.45,
+54.51,
+4.56,
+-4.55,
+54.93,
+4.66,
+-10.45
+],
+"ceilAt": [
+54.74,
+-8.58
+]
+},
+"vmod.vern_dz_poor.5.vern_dz_poor_vaultrow_salt_warden@2949912870.c2:c2.kitchen": {
+"floor": 0.39,
+"ceiling": 4.52,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+57.94,
+0.39,
+-9.86,
+57.94,
+0.39,
+-5.14,
+60.38,
+0.39,
+-9.86
+],
+"ceilTri": [
+58.37,
+4.47,
+-10.45,
+58.37,
+4.47,
+-4.55,
+58.76,
+4.55,
+-10.45
+],
+"ceilAt": [
+58.6,
+-8.58
+]
+},
+"vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c0:c0.living": {
+"floor": 0.35,
+"ceiling": 4.8,
+"pieces": 8,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-81.83,
+0.35,
+-49.87,
+-81.83,
+0.35,
+-45.13,
+-77.51,
+0.35,
+-49.87
+],
+"ceilTri": [
+-79.08,
+4.87,
+-44.65,
+-78.52,
+4.77,
+-44.65,
+-78.52,
+4.77,
+-50.35
+],
+"ceilAt": [
+-78.68,
+-48.58
+]
+},
+"vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c1:c1.kitchen": {
+"floor": 0.35,
+"ceiling": 4.81,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-76.53,
+0.35,
+-49.87,
+-76.53,
+0.35,
+-45.13,
+-72.72,
+0.35,
+-49.87
+],
+"ceilTri": [
+-74.1,
+4.87,
+-50.35,
+-74.1,
+4.87,
+-44.65,
+-73.59,
+4.77,
+-50.35
+],
+"ceilAt": [
+-73.76,
+-48.58
+]
+},
+"vmod.vern_dz_middle.6.vern_dz_middle_vaultrow_oasis_hunter@1946014510.c2:c2.bedroom": {
+"floor": 0.35,
+"ceiling": 4.81,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-71.74,
+0.35,
+-49.87,
+-71.74,
+0.35,
+-45.13,
+-68.16,
+0.35,
+-49.87
+],
+"ceilTri": [
+-69.44,
+4.87,
+-50.35,
+-69.44,
+4.87,
+-44.65,
+-68.96,
+4.77,
+-50.35
+],
+"ceilAt": [
+-69.13,
+-48.58
+]
+},
+"vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c0:c0.living": {
+"floor": 0.39,
+"ceiling": 4.6,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-46.24,
+0.39,
+-40.64,
+-43.76,
+0.39,
+-40.64,
+-43.76,
+0.39,
+-44.22
+],
+"ceilTri": [
+-45.75,
+4.56,
+-40.15,
+-45.38,
+4.64,
+-40.15,
+-45.38,
+4.64,
+-44.71
+],
+"ceilAt": [
+-45.56,
+-41.61
+]
+},
+"vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c1:c1.study": {
+"floor": 0.39,
+"ceiling": 4.87,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-53.16,
+0.39,
+-40.64,
+-47.22,
+0.39,
+-40.64,
+-47.22,
+0.39,
+-44.22
+],
+"ceilTri": [
+-46.72,
+4.93,
+-42.94,
+-46.72,
+4.83,
+-43.42,
+-53.65,
+4.83,
+-43.42
+],
+"ceilAt": [
+-48.83,
+-43.25
+]
+},
+"vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c2:c2.kitchen": {
+"floor": 0.39,
+"ceiling": 4.87,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-42.78,
+0.39,
+-40.64,
+-36.84,
+0.39,
+-40.64,
+-36.84,
+0.39,
+-44.22
+],
+"ceilTri": [
+-36.35,
+4.93,
+-42.94,
+-36.35,
+4.83,
+-43.42,
+-43.28,
+4.83,
+-43.42
+],
+"ceilAt": [
+-38.45,
+-43.25
+]
+},
+"vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c3:c3.hall": {
+"floor": 0.39,
+"ceiling": 5.15,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-46.48,
+0.39,
+-54.36,
+-46.48,
+0.39,
+-50.78,
+-43.52,
+0.39,
+-54.36
+],
+"ceilTri": [
+-45.85,
+5.11,
+-50.29,
+-45.44,
+5.2,
+-50.29,
+-45.44,
+5.2,
+-54.85
+],
+"ceilAt": [
+-45.68,
+-51.75
+]
+},
+"vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c4:c4.bedroom": {
+"floor": 0.39,
+"ceiling": 4.87,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-53.17,
+0.39,
+-50.78,
+-47.46,
+0.39,
+-50.78,
+-47.46,
+0.39,
+-54.36
+],
+"ceilTri": [
+-53.66,
+4.83,
+-51.58,
+-46.97,
+4.83,
+-51.58,
+-53.66,
+4.93,
+-52.06
+],
+"ceilAt": [
+-51.62,
+-51.75
+]
+},
+"vmod.vern_dz_middle.7.vern_dz_middle_court_oasis_merchant@266035415.c6:c6.bedroom": {
+"floor": 0.39,
+"ceiling": 4.87,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+-53.16,
+0.39,
+-49.81,
+-53.16,
+0.39,
+-45.19,
+-49.58,
+0.39,
+-49.81
+],
+"ceilTri": [
+-50.86,
+4.93,
+-50.29,
+-50.86,
+4.93,
+-44.71,
+-50.38,
+4.83,
+-50.29
+],
+"ceilAt": [
+-50.55,
+-48.56
+]
+},
+"vmod.vern_dz_middle.8.vern_dz_middle_ledge_redrock_warden@2843916380.c0:c0.living": {
+"floor": 0.37,
+"ceiling": 3.33,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-16.28,
+0.37,
+-45.44,
+-13.72,
+0.37,
+-45.44,
+-13.72,
+0.37,
+-49.56
+],
+"ceilTri": [
+-16.87,
+3.33,
+-50.15,
+-13.13,
+3.33,
+-50.15,
+-13.13,
+3.33,
+-44.85
+],
+"ceilAt": [
+-14.42,
+-48.44
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c0:c0.living": {
+"floor": 0.36,
+"ceiling": 3.3,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+13.74,
+0.36,
+-40.92,
+16.25,
+0.36,
+-40.92,
+16.25,
+0.36,
+-44.22
+],
+"ceilTri": [
+13.2,
+3.3,
+-44.76,
+16.8,
+3.3,
+-44.76,
+16.8,
+3.3,
+-40.37
+],
+"ceilAt": [
+15.57,
+-43.33
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c1:c1.barracks": {
+"floor": 0.36,
+"ceiling": 4.66,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+7.13,
+0.36,
+-40.92,
+12.67,
+0.36,
+-40.92,
+12.67,
+0.36,
+-44.22
+],
+"ceilTri": [
+13.2,
+4.61,
+-41.62,
+13.2,
+4.71,
+-42.08,
+6.59,
+4.71,
+-42.08
+],
+"ceilAt": [
+11.16,
+-41.81
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c2:c2.kitchen": {
+"floor": 0.36,
+"ceiling": 4.66,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+17.33,
+0.36,
+-40.92,
+22.88,
+0.36,
+-40.92,
+22.88,
+0.36,
+-44.22
+],
+"ceilTri": [
+16.8,
+4.61,
+-41.62,
+23.41,
+4.61,
+-41.62,
+16.8,
+4.71,
+-42.08
+],
+"ceilAt": [
+18.84,
+-41.81
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c3:c3.hall": {
+"floor": 0.36,
+"ceiling": 4.96,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+13.52,
+0.36,
+-54.08,
+13.52,
+0.36,
+-50.78,
+16.48,
+0.36,
+-54.08
+],
+"ceilTri": [
+14.13,
+4.91,
+-50.24,
+14.55,
+5.01,
+-50.24,
+14.55,
+5.01,
+-54.62
+],
+"ceilAt": [
+14.33,
+-51.67
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c4:c4.bedroom": {
+"floor": 0.36,
+"ceiling": 4.66,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+7.13,
+0.36,
+-50.78,
+12.44,
+0.36,
+-50.78,
+12.44,
+0.36,
+-54.08
+],
+"ceilTri": [
+6.59,
+4.71,
+-52.92,
+12.98,
+4.71,
+-52.92,
+6.59,
+4.61,
+-53.38
+],
+"ceilAt": [
+8.57,
+-53.19
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c5:c5.bedroom": {
+"floor": 0.36,
+"ceiling": 4.66,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+17.56,
+0.36,
+-50.78,
+22.88,
+0.36,
+-50.78,
+22.88,
+0.36,
+-54.08
+],
+"ceilTri": [
+17.01,
+4.71,
+-52.92,
+23.42,
+4.71,
+-52.92,
+17.01,
+4.61,
+-53.38
+],
+"ceilAt": [
+19,
+-53.19
+]
+},
+"vmod.vern_dz_middle.9.vern_dz_middle_court_redrock_mercenary@1447093826.c6:c6.store": {
+"floor": 0.36,
+"ceiling": 4.66,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+7.14,
+0.36,
+-49.69,
+7.14,
+0.36,
+-45.31,
+10.44,
+0.36,
+-49.69
+],
+"ceilTri": [
+7.84,
+4.61,
+-50.24,
+7.84,
+4.61,
+-44.76,
+8.3,
+4.71,
+-50.24
+],
+"ceilAt": [
+8.03,
+-48.51
+]
+},
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c0:c0.living": {
+"floor": 0.41,
+"ceiling": 4.7,
+"pieces": 8,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+36.72,
+0.41,
+-49.97,
+36.72,
+0.41,
+-45.03,
+40.73,
+0.41,
+-49.97
+],
+"ceilTri": [
+39.3,
+4.76,
+-44.44,
+39.85,
+4.66,
+-44.44,
+39.85,
+4.66,
+-50.56
+],
+"ceilAt": [
+39.64,
+-46.37
+]
+},
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c1:c1.kitchen": {
+"floor": 0.41,
+"ceiling": 4.56,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+41.91,
+0.41,
+-49.97,
+41.91,
+0.41,
+-45.03,
+44.57,
+0.41,
+-49.97
+],
+"ceilTri": [
+43.67,
+4.6,
+-50.56,
+43.67,
+4.6,
+-44.44,
+44.07,
+4.51,
+-50.56
+],
+"ceilAt": [
+43.85,
+-48.63
+]
+},
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c2:c2.bedroom": {
+"floor": 0.41,
+"ceiling": 4.66,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+45.75,
+0.41,
+-49.97,
+45.75,
+0.41,
+-45.03,
+48.75,
+0.41,
+-49.97
+],
+"ceilTri": [
+46.34,
+4.61,
+-44.44,
+46.78,
+4.71,
+-44.44,
+46.78,
+4.71,
+-50.56
+],
+"ceilAt": [
+46.56,
+-46.37
+]
+},
+"vmod.vern_dz_middle.10.vern_dz_middle_vaultrow_salt_keeper@1964728441.c3:c3.bedroom": {
+"floor": 0.41,
+"ceiling": 4.71,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+49.93,
+0.41,
+-49.97,
+49.93,
+0.41,
+-45.03,
+53.29,
+0.41,
+-49.97
+],
+"ceilTri": [
+52.12,
+4.76,
+-50.56,
+52.12,
+4.76,
+-44.44,
+52.59,
+4.66,
+-50.56
+],
+"ceilAt": [
+52.38,
+-48.63
+]
+},
+"vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c0:c0.living": {
+"floor": 0.29,
+"ceiling": 4.39,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+73.67,
+0.29,
+-44.62,
+73.67,
+0.29,
+-40.25,
+76.33,
+0.29,
+-44.62
+],
+"ceilTri": [
+74.21,
+4.35,
+-39.76,
+74.6,
+4.43,
+-39.76,
+74.6,
+4.43,
+-45.11
+],
+"ceilAt": [
+74.39,
+-41.44
+]
+},
+"vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c1:c1.study": {
+"floor": 0.29,
+"ceiling": 4.59,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+66.11,
+0.29,
+-40.25,
+72.69,
+0.29,
+-40.25,
+72.69,
+0.29,
+-44.62
+],
+"ceilTri": [
+65.62,
+4.56,
+-41.28,
+73.18,
+4.56,
+-41.28,
+65.62,
+4.66,
+-41.84
+],
+"ceilAt": [
+67.89,
+-41.44
+]
+},
+"vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c3:c3.hall": {
+"floor": 0.29,
+"ceiling": 3.65,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+73.57,
+0.29,
+-54.74,
+73.57,
+0.29,
+-50.36,
+76.43,
+0.29,
+-54.74
+],
+"ceilTri": [
+73.07,
+3.65,
+-55.22,
+76.93,
+3.65,
+-55.22,
+76.93,
+3.65,
+-49.87
+],
+"ceilAt": [
+75.66,
+-53.55
+]
+},
+"vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c4:c4.kitchen": {
+"floor": 0.29,
+"ceiling": 4.59,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+66.11,
+0.29,
+-50.36,
+72.58,
+0.29,
+-50.36,
+72.58,
+0.29,
+-54.74
+],
+"ceilTri": [
+65.63,
+4.56,
+-51.39,
+73.07,
+4.56,
+-51.39,
+65.63,
+4.66,
+-51.95
+],
+"ceilAt": [
+67.87,
+-51.55
+]
+},
+"vmod.vern_dz_middle.11.vern_dz_middle_court_oasis_merchant@1316687966.c6:c6.bedroom": {
+"floor": 0.29,
+"ceiling": 4.59,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+66.12,
+0.29,
+-49.39,
+66.12,
+0.29,
+-45.61,
+70.49,
+0.29,
+-49.39
+],
+"ceilTri": [
+68.9,
+4.66,
+-45.12,
+69.46,
+4.56,
+-45.12,
+69.46,
+4.56,
+-49.88
+],
+"ceilAt": [
+69.3,
+-48.36
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c0:c0.living": {
+"floor": 0.3,
+"ceiling": 4.65,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-56.78,
+0.3,
+-95.15,
+-56.78,
+0.3,
+-91.53,
+-54.22,
+0.3,
+-95.15
+],
+"ceilTri": [
+-55.11,
+4.69,
+-91.04,
+-54.73,
+4.61,
+-91.04,
+-54.73,
+4.61,
+-95.64
+],
+"ceilAt": [
+-54.92,
+-92.51
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c1:c1.study": {
+"floor": 0.3,
+"ceiling": 4.89,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-63.72,
+0.3,
+-95.15,
+-63.72,
+0.3,
+-91.53,
+-57.76,
+0.3,
+-95.15
+],
+"ceilTri": [
+-64.21,
+4.85,
+-92.34,
+-57.27,
+4.85,
+-92.34,
+-64.21,
+4.95,
+-92.83
+],
+"ceilAt": [
+-62.11,
+-92.51
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c2:c2.kitchen": {
+"floor": 0.3,
+"ceiling": 4.89,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-53.24,
+0.3,
+-95.15,
+-53.24,
+0.3,
+-91.53,
+-47.28,
+0.3,
+-95.15
+],
+"ceilTri": [
+-53.73,
+4.85,
+-92.34,
+-46.79,
+4.85,
+-92.34,
+-53.73,
+4.95,
+-92.83
+],
+"ceilAt": [
+-51.63,
+-92.51
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c3:c3.hall": {
+"floor": 0.3,
+"ceiling": 5.64,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-57.1,
+0.3,
+-105.26,
+-57.1,
+0.3,
+-101.64,
+-53.9,
+0.3,
+-105.26
+],
+"ceilTri": [
+-56.41,
+5.6,
+-101.15,
+-55.97,
+5.7,
+-101.15,
+-55.97,
+5.7,
+-105.75
+],
+"ceilAt": [
+-56.23,
+-102.62
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c4:c4.bedroom": {
+"floor": 0.3,
+"ceiling": 4.89,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-63.72,
+0.3,
+-105.26,
+-63.72,
+0.3,
+-101.64,
+-58.08,
+0.3,
+-105.26
+],
+"ceilTri": [
+-64.21,
+4.85,
+-102.45,
+-57.59,
+4.85,
+-102.45,
+-64.21,
+4.95,
+-102.94
+],
+"ceilAt": [
+-62.19,
+-102.62
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c5:c5.bedroom": {
+"floor": 0.3,
+"ceiling": 4.89,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-52.92,
+0.3,
+-105.26,
+-52.92,
+0.3,
+-101.64,
+-47.28,
+0.3,
+-105.26
+],
+"ceilTri": [
+-46.79,
+4.85,
+-102.45,
+-46.79,
+4.95,
+-102.94,
+-53.41,
+4.95,
+-102.94
+],
+"ceilAt": [
+-48.81,
+-102.62
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c6:c6.store": {
+"floor": 0.3,
+"ceiling": 4.89,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-63.72,
+0.3,
+-100.67,
+-63.72,
+0.3,
+-96.14,
+-60.1,
+0.3,
+-100.67
+],
+"ceilTri": [
+-61.4,
+4.95,
+-101.15,
+-61.4,
+4.95,
+-95.65,
+-60.91,
+4.85,
+-101.15
+],
+"ceilAt": [
+-61.08,
+-99.44
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c7:c7.bedroom": {
+"floor": 0.3,
+"ceiling": 4.89,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-50.9,
+0.3,
+-100.67,
+-50.9,
+0.3,
+-96.14,
+-47.28,
+0.3,
+-100.67
+],
+"ceilTri": [
+-50.09,
+4.85,
+-101.15,
+-50.09,
+4.85,
+-95.65,
+-49.6,
+4.95,
+-101.15
+],
+"ceilAt": [
+-49.92,
+-99.44
+]
+},
+"vmod.vern_dz_rich.12.vern_dz_rich_court_oasis_merchant@2318195655.c8:c8.study": {
+"floor": 0.3,
+"ceiling": 4.59,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-58.31,
+0.3,
+-106.24,
+-52.69,
+0.3,
+-106.24,
+-52.69,
+0.3,
+-111.36
+],
+"ceilTri": [
+-58.8,
+4.59,
+-105.75,
+-58.8,
+4.59,
+-111.85,
+-52.2,
+4.59,
+-105.75
+],
+"ceilAt": [
+-55.5,
+-108.8
+]
+},
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.store": {
+"floor": 0.79,
+"ceiling": 3.47,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-20.61,
+0.79,
+-97.29,
+-16.39,
+0.79,
+-97.29,
+-16.39,
+0.79,
+-101.51
+],
+"ceilTri": [
+-20.62,
+3.47,
+-101.53,
+-16.37,
+3.47,
+-101.53,
+-16.37,
+3.47,
+-99.44
+],
+"ceilAt": [
+-17.53,
+-100.37
+]
+},
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.living": {
+"floor": 3.72,
+"ceiling": 6.42,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+-20.62,
+3.72,
+-99.44,
+-16.37,
+3.72,
+-99.44,
+-16.37,
+3.72,
+-101.53
+],
+"ceilTri": [
+-20.62,
+6.42,
+-101.53,
+-16.37,
+6.42,
+-101.53,
+-16.37,
+6.42,
+-99.69
+],
+"ceilAt": [
+-17.53,
+-100.37
+]
+},
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c0:c0.bedroom": {
+"floor": 6.67,
+"ceiling": 9.77,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit dzBBrick in ?",
+"floorTri": [
+-20.62,
+6.67,
+-99.69,
+-16.37,
+6.67,
+-99.69,
+-16.37,
+6.67,
+-101.53
+],
+"ceilTri": [
+-19.5,
+9.77,
+-100.4,
+-17.5,
+9.77,
+-100.4,
+-17.5,
+9.77,
+-98.4
+],
+"ceilAt": [
+-17.53,
+-100.37
+]
+},
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c1:c1.living": {
+"floor": 0.79,
+"ceiling": 5.23,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-15.41,
+0.79,
+-101.55,
+-15.41,
+0.79,
+-97.29,
+-12.61,
+0.79,
+-101.55
+],
+"ceilTri": [
+-14.83,
+5.19,
+-102.04,
+-14.83,
+5.19,
+-96.8,
+-14.43,
+5.28,
+-102.04
+],
+"ceilAt": [
+-14.65,
+-100.4
+]
+},
+"vmod.vern_dz_rich.13.vern_dz_rich_tower_oasis_merchant@1644776247.c2:c2.study": {
+"floor": 0.79,
+"ceiling": 5.19,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-24.23,
+0.79,
+-101.55,
+-24.23,
+0.79,
+-97.29,
+-21.59,
+0.79,
+-101.55
+],
+"ceilTri": [
+-22.51,
+5.23,
+-102.04,
+-22.51,
+5.23,
+-96.8,
+-22.12,
+5.15,
+-102.04
+],
+"ceilAt": [
+-22.31,
+-100.4
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c0:c0.living": {
+"floor": 0.28,
+"ceiling": 3.42,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+17.42,
+0.28,
+-94.66,
+17.42,
+0.28,
+-91.18,
+19.58,
+0.28,
+-94.66
+],
+"ceilTri": [
+16.93,
+3.42,
+-95.15,
+20.07,
+3.42,
+-95.15,
+20.07,
+3.42,
+-90.69
+],
+"ceilAt": [
+18.99,
+-93.72
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c1:c1.barracks": {
+"floor": 0.28,
+"ceiling": 4.77,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+10.54,
+0.28,
+-91.18,
+16.44,
+0.28,
+-91.18,
+16.44,
+0.28,
+-94.66
+],
+"ceilTri": [
+16.93,
+4.73,
+-91.95,
+16.93,
+4.83,
+-92.42,
+10.05,
+4.83,
+-92.42
+],
+"ceilAt": [
+14.84,
+-92.12
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c2:c2.kitchen": {
+"floor": 0.28,
+"ceiling": 4.77,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+20.56,
+0.28,
+-94.66,
+20.56,
+0.28,
+-91.18,
+26.46,
+0.28,
+-94.66
+],
+"ceilTri": [
+26.95,
+4.73,
+-91.95,
+26.95,
+4.83,
+-92.42,
+20.07,
+4.83,
+-92.42
+],
+"ceilAt": [
+24.86,
+-92.12
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c3:c3.hall": {
+"floor": 0.28,
+"ceiling": 5.43,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+17.05,
+0.28,
+-105.62,
+17.05,
+0.28,
+-102.14,
+19.95,
+0.28,
+-105.62
+],
+"ceilTri": [
+17.66,
+5.39,
+-101.65,
+18.07,
+5.48,
+-101.65,
+18.07,
+5.48,
+-106.11
+],
+"ceilAt": [
+17.84,
+-103.08
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c4:c4.bedroom": {
+"floor": 0.28,
+"ceiling": 4.77,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+10.55,
+0.28,
+-102.14,
+16.07,
+0.28,
+-102.14,
+16.07,
+0.28,
+-105.62
+],
+"ceilTri": [
+10.06,
+4.73,
+-102.91,
+16.56,
+4.73,
+-102.91,
+10.06,
+4.83,
+-103.38
+],
+"ceilAt": [
+12.05,
+-103.08
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c5:c5.bedroom": {
+"floor": 0.28,
+"ceiling": 4.77,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+20.94,
+0.28,
+-102.14,
+26.46,
+0.28,
+-102.14,
+26.46,
+0.28,
+-105.62
+],
+"ceilTri": [
+20.45,
+4.73,
+-102.91,
+26.95,
+4.73,
+-102.91,
+20.45,
+4.83,
+-103.38
+],
+"ceilAt": [
+22.44,
+-103.08
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c6:c6.store": {
+"floor": 0.28,
+"ceiling": 4.77,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+10.55,
+0.28,
+-101.16,
+10.55,
+0.28,
+-95.64,
+14.03,
+0.28,
+-101.16
+],
+"ceilTri": [
+11.32,
+4.73,
+-101.65,
+11.32,
+4.73,
+-95.15,
+11.79,
+4.83,
+-101.65
+],
+"ceilAt": [
+11.49,
+-99.66
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c7:c7.bedroom": {
+"floor": 0.28,
+"ceiling": 4.77,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+22.98,
+0.28,
+-101.16,
+22.98,
+0.28,
+-95.64,
+26.46,
+0.28,
+-101.16
+],
+"ceilTri": [
+23.75,
+4.73,
+-95.15,
+24.22,
+4.83,
+-95.15,
+24.22,
+4.83,
+-101.65
+],
+"ceilAt": [
+23.92,
+-97.13
+]
+},
+"vmod.vern_dz_rich.14.vern_dz_rich_court_redrock_mercenary@162625304.c8:c8.study": {
+"floor": 0.28,
+"ceiling": 4.47,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+15.84,
+0.28,
+-106.6,
+21.16,
+0.28,
+-106.6,
+21.16,
+0.28,
+-111.42
+],
+"ceilTri": [
+15.35,
+4.47,
+-111.91,
+21.65,
+4.47,
+-111.91,
+21.65,
+4.47,
+-106.11
+],
+"ceilAt": [
+19.72,
+-110.11
+]
+},
+"vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0:c0.store": {
+"floor": 0.64,
+"ceiling": 3.32,
+"pieces": 8,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+53.33,
+0.64,
+-97.24,
+57.67,
+0.64,
+-97.24,
+57.67,
+0.64,
+-101.57
+],
+"ceilTri": [
+53.33,
+3.32,
+-101.57,
+57.67,
+3.32,
+-101.57,
+57.67,
+3.32,
+-99.4
+],
+"ceilAt": [
+56.49,
+-100.39
+]
+},
+"vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0:c0.living": {
+"floor": 3.57,
+"ceiling": 6.27,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+53.33,
+3.57,
+-99.4,
+57.67,
+3.57,
+-99.4,
+57.67,
+3.57,
+-101.57
+],
+"ceilTri": [
+53.33,
+6.27,
+-101.57,
+57.67,
+6.27,
+-101.57,
+57.67,
+6.27,
+-99.65
+],
+"ceilAt": [
+56.49,
+-100.39
+]
+},
+"vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c0:c0.bedroom": {
+"floor": 6.52,
+"ceiling": 9.62,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit dzBBrick in ?",
+"floorTri": [
+53.33,
+6.52,
+-99.65,
+57.67,
+6.52,
+-99.65,
+57.67,
+6.52,
+-101.57
+],
+"ceilTri": [
+54.5,
+9.62,
+-100.4,
+56.5,
+9.62,
+-100.4,
+56.5,
+9.62,
+-98.4
+],
+"ceilAt": [
+56.49,
+-100.39
+]
+},
+"vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c1:c1.living": {
+"floor": 0.64,
+"ceiling": 5.08,
+"pieces": 7,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+58.65,
+0.64,
+-97.24,
+61.63,
+0.64,
+-97.24,
+61.63,
+0.64,
+-101.72
+],
+"ceilTri": [
+59.28,
+5.04,
+-102.21,
+59.28,
+5.04,
+-96.75,
+59.7,
+5.14,
+-102.21
+],
+"ceilAt": [
+59.46,
+-100.51
+]
+},
+"vmod.vern_dz_rich.15.vern_dz_rich_tower_oasis_merchant@1990340770.c2:c2.study": {
+"floor": 0.64,
+"ceiling": 5.06,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVMud in ?",
+"floorTri": [
+49.47,
+0.64,
+-97.24,
+52.35,
+0.64,
+-97.24,
+52.35,
+0.64,
+-101.72
+],
+"ceilTri": [
+50.07,
+5.02,
+-102.21,
+50.07,
+5.02,
+-96.75,
+50.48,
+5.11,
+-102.21
+],
+"ceilAt": [
+50.25,
+-100.51
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.tower-nw:tower-nw.store": {
+"floor": 0.02,
+"ceiling": 7.35,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-60.11,
+0.02,
+-242.89,
+-56.89,
+0.02,
+-242.89,
+-56.89,
+0.02,
+-246.11
+],
+"ceilTri": [
+-60.7,
+7.35,
+-246.7,
+-56.3,
+7.35,
+-246.7,
+-56.3,
+7.35,
+-242.3
+],
+"ceilAt": [
+-57.76,
+-245.24
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.tower-sw:tower-sw.guard": {
+"floor": 0.02,
+"ceiling": 7.35,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-60.11,
+0.02,
+-216.11,
+-60.11,
+0.02,
+-212.89,
+-56.89,
+0.02,
+-216.11
+],
+"ceilTri": [
+-60.7,
+7.35,
+-216.7,
+-56.3,
+7.35,
+-216.7,
+-56.3,
+7.35,
+-212.3
+],
+"ceilAt": [
+-57.76,
+-215.24
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.tower-ne:tower-ne.store": {
+"floor": 0.02,
+"ceiling": 7.35,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-30.11,
+0.02,
+-242.89,
+-26.89,
+0.02,
+-242.89,
+-26.89,
+0.02,
+-246.11
+],
+"ceilTri": [
+-30.7,
+7.35,
+-246.7,
+-26.3,
+7.35,
+-246.7,
+-26.3,
+7.35,
+-242.3
+],
+"ceilAt": [
+-27.76,
+-245.24
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.tower-se:tower-se.guard": {
+"floor": 0.02,
+"ceiling": 7.35,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-30.11,
+0.02,
+-216.11,
+-30.11,
+0.02,
+-212.89,
+-26.89,
+0.02,
+-216.11
+],
+"ceilTri": [
+-30.7,
+7.35,
+-216.7,
+-26.3,
+7.35,
+-216.7,
+-26.3,
+7.35,
+-212.3
+],
+"ceilAt": [
+-27.76,
+-215.24
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.travellers1:travellers1.dormitory": {
+"floor": 0.06,
+"ceiling": 4.48,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-58.05,
+0.06,
+-244.05,
+-58.05,
+0.06,
+-214.95,
+-28.95,
+0.06,
+-244.05
+],
+"ceilTri": [
+-56.83,
+4.44,
+-236,
+-56.38,
+4.55,
+-236,
+-56.38,
+4.55,
+-240.6
+],
+"ceilAt": [
+-56.68,
+-237.45
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.travellers2:travellers2.dormitory": {
+"floor": 0.06,
+"ceiling": 4.48,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-58.05,
+0.06,
+-244.05,
+-58.05,
+0.06,
+-214.95,
+-28.95,
+0.06,
+-244.05
+],
+"ceilTri": [
+-56.83,
+4.44,
+-231,
+-56.38,
+4.55,
+-231,
+-56.38,
+4.55,
+-235.6
+],
+"ceilAt": [
+-56.68,
+-232.45
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.travellers3:travellers3.dormitory": {
+"floor": 0.06,
+"ceiling": 4.48,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-58.05,
+0.06,
+-244.05,
+-58.05,
+0.06,
+-214.95,
+-28.95,
+0.06,
+-244.05
+],
+"ceilTri": [
+-56.83,
+4.44,
+-226,
+-56.38,
+4.55,
+-226,
+-56.38,
+4.55,
+-230.6
+],
+"ceilAt": [
+-56.68,
+-227.45
+]
+},
+"vmod.vern_desert_post.16.vern_desert_post.toll:toll.guard": {
+"floor": 0.06,
+"ceiling": 3.35,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-58.05,
+0.06,
+-214.95,
+-28.95,
+0.06,
+-214.95,
+-28.95,
+0.06,
+-244.05
+],
+"ceilTri": [
+-51.6,
+3.35,
+-218.95,
+-47,
+3.35,
+-218.95,
+-47,
+3.35,
+-215.15
+],
+"ceilAt": [
+-48.47,
+-217.69
+]
+},
+"vmod.vern_well_house.17.vern_well_house.keeper:keeper.cottage": {
+"floor": 0.02,
+"ceiling": 4.07,
+"pieces": 4,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVBrick in ?",
+"floorTri": [
+-18.26,
+0.02,
+-226.34,
+-15.54,
+0.02,
+-226.34,
+-15.54,
+0.02,
+-229.46
+],
+"ceilTri": [
+-16.5,
+4.12,
+-229.9,
+-16.5,
+4.12,
+-225.9,
+-16.12,
+4.04,
+-229.9
+],
+"ceilAt": [
+-16.28,
+-228.61
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study": {
+"floor": 0.57,
+"ceiling": 5.7,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.97,
+0.57,
+-224.97,
+16.03,
+0.57,
+-224.97,
+16.03,
+0.57,
+-234.03
+],
+"ceilTri": [
+6.96,
+5.7,
+-227.63,
+6.96,
+5.7,
+-234.04,
+14.84,
+5.7,
+-227.63
+],
+"ceilAt": [
+13.58,
+-228.65
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store": {
+"floor": 0.57,
+"ceiling": 5.7,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.97,
+0.57,
+-234.03,
+6.97,
+0.57,
+-224.97,
+16.03,
+0.57,
+-234.03
+],
+"ceilTri": [
+6.96,
+5.7,
+-234.04,
+14.84,
+5.7,
+-234.04,
+14.84,
+5.7,
+-227.63
+],
+"ceilAt": [
+13.58,
+-232.97
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study2": {
+"floor": 5.95,
+"ceiling": 10.32,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+5.95,
+-227.63,
+14.84,
+5.95,
+-227.63,
+14.84,
+5.95,
+-234.04
+],
+"ceilTri": [
+6.96,
+10.32,
+-229.88,
+14.24,
+10.32,
+-229.88,
+14.24,
+10.32,
+-226.76
+],
+"ceilAt": [
+12.7,
+-228.63
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store2": {
+"floor": 5.95,
+"ceiling": 10.32,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+5.95,
+-234.04,
+6.96,
+5.95,
+-227.63,
+14.84,
+5.95,
+-234.04
+],
+"ceilTri": [
+6.96,
+10.32,
+-234.04,
+14.24,
+10.32,
+-234.04,
+14.24,
+10.32,
+-231.08
+],
+"ceilAt": [
+12.7,
+-232.84
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.kitchen": {
+"floor": 10.57,
+"ceiling": 14.72,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+10.57,
+-231.08,
+14.24,
+10.57,
+-231.08,
+14.24,
+10.57,
+-234.04
+],
+"ceilTri": [
+6.96,
+14.72,
+-233.29,
+13.64,
+14.72,
+-233.29,
+13.64,
+14.72,
+-227.36
+],
+"ceilAt": [
+12.27,
+-232.85
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.living": {
+"floor": 10.57,
+"ceiling": 14.72,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+10.57,
+-226.76,
+14.24,
+10.57,
+-226.76,
+14.24,
+10.57,
+-229.88
+],
+"ceilTri": [
+6.96,
+14.72,
+-233.29,
+13.64,
+14.72,
+-233.29,
+13.64,
+14.72,
+-227.36
+],
+"ceilAt": [
+12.27,
+-228.8
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.bedroom": {
+"floor": 14.97,
+"ceiling": 18.47,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+6.96,
+14.97,
+-233.29,
+6.96,
+14.97,
+-227.36,
+13.64,
+14.97,
+-233.29
+],
+"ceilTri": [
+6.32,
+18.47,
+-234.68,
+14.28,
+18.47,
+-234.68,
+14.28,
+18.47,
+-226.72
+],
+"ceilAt": [
+11.83,
+-232.23
+]
+},
+"vmod.vern_shrine.19.vern_shrine.cella:cella.shrine": {
+"floor": 0.67,
+"ceiling": 5.45,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+29.15,
+0.67,
+-227.75,
+39.85,
+0.67,
+-227.75,
+39.85,
+0.67,
+-237.45
+],
+"ceilTri": [
+28.52,
+5.45,
+-238.08,
+40.48,
+5.45,
+-238.08,
+40.48,
+5.45,
+-227.12
+],
+"ceilAt": [
+36.96,
+-234.83
+]
+},
+"vmod.vern_shrine_small.20.vern_shrine_small.cella:cella.shrine": {
+"floor": 0.66,
+"ceiling": 3.84,
+"pieces": 6,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+53.23,
+0.66,
+-228.23,
+58.77,
+0.66,
+-228.23,
+58.77,
+0.66,
+-233.77
+],
+"ceilTri": [
+52.72,
+3.84,
+-234.28,
+59.28,
+3.84,
+-234.28,
+59.28,
+3.84,
+-227.72
+],
+"ceilAt": [
+57.27,
+-232.27
+]
+},
+"vmod.vern_dz_poor.21.vern_dz_poor_vaultrow_salt_keeper@836329973.c0:c0.cottage": {
+"floor": 0.42,
+"ceiling": 4.68,
+"pieces": 6,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzVKershef in ?",
+"floorTri": [
+-25.35,
+0.42,
+-288.18,
+-22.31,
+0.42,
+-288.18,
+-22.31,
+0.42,
+-293.02
+],
+"ceilTri": [
+-23.36,
+4.73,
+-293.62,
+-23.36,
+4.73,
+-287.58,
+-22.91,
+4.63,
+-293.62
+],
+"ceilAt": [
+-23.13,
+-291.71
+]
+},
+"vmod.vern_dz_poor.22.vern_dz_poor_domecell_salt_warden@732373487.c0:c0.cottage": {
+"floor": 0.43,
+"ceiling": 3.37,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-1.62,
+0.43,
+-288.99,
+1.62,
+0.43,
+-288.99,
+1.62,
+0.43,
+-292.21
+],
+"ceilTri": [
+-2.2,
+3.37,
+-292.8,
+2.2,
+3.37,
+-292.8,
+2.2,
+3.37,
+-288.4
+],
+"ceilAt": [
+0.74,
+-291.34
+]
+},
+"vmod.vern_dz_poor.22.vern_dz_poor_domecell_salt_warden@732373487.c1:c1.store": {
+"floor": 0.43,
+"ceiling": 3.37,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+2.8,
+0.43,
+-292.21,
+2.8,
+0.43,
+-288.94,
+5.47,
+0.43,
+-292.21
+],
+"ceilTri": [
+2.21,
+3.37,
+-292.8,
+6.06,
+3.37,
+-292.8,
+6.06,
+3.37,
+-288.35
+],
+"ceilAt": [
+4.74,
+-291.33
+]
+},
+"vmod.vern_dz_poor.22.vern_dz_poor_domecell_salt_warden@732373487.c2:c2.kitchen": {
+"floor": 0.43,
+"ceiling": 3.37,
+"pieces": 2,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+-1.98,
+0.43,
+-293.39,
+1.62,
+0.43,
+-293.39,
+1.62,
+0.43,
+-296.39
+],
+"ceilTri": [
+-2.57,
+3.37,
+-292.8,
+-2.57,
+3.37,
+-296.98,
+2.21,
+3.37,
+-292.8
+],
+"ceilAt": [
+-1,
+-294.2
+]
+},
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c0:c0.cottage": {
+"floor": 0.43,
+"ceiling": 3.55,
+"pieces": 5,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+17.23,
+0.43,
+-292.45,
+17.23,
+0.43,
+-288.76,
+20.15,
+0.43,
+-292.45
+],
+"ceilTri": [
+16.69,
+3.55,
+-292.99,
+20.69,
+3.55,
+-292.99,
+20.69,
+3.55,
+-288.21
+],
+"ceilAt": [
+19.36,
+-291.44
+]
+},
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c1:c1.store": {
+"floor": 0.43,
+"ceiling": 3.55,
+"pieces": 3,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+21.22,
+0.43,
+-288.76,
+23.44,
+0.43,
+-288.76,
+23.44,
+0.43,
+-292.45
+],
+"ceilTri": [
+20.68,
+3.55,
+-292.99,
+23.98,
+3.55,
+-292.99,
+23.98,
+3.55,
+-288.21
+],
+"ceilAt": [
+22.84,
+-291.44
+]
+},
+"vmod.vern_dz_poor.23.vern_dz_poor_ledge_redrock_hunter@3046051316.c2:c2.kitchen": {
+"floor": 0.43,
+"ceiling": 3.55,
+"pieces": 2,
+"floorWhat": "kit dzBMud in ?",
+"ceilWhat": "kit dzBMud in ?",
+"floorTri": [
+24.53,
+0.43,
+-292.45,
+24.53,
+0.43,
+-288.76,
+26.78,
+0.43,
+-292.45
+],
+"ceilTri": [
+23.99,
+3.55,
+-292.99,
+27.32,
+3.55,
+-292.99,
+27.32,
+3.55,
+-288.21
+],
+"ceilAt": [
+26.17,
+-291.44
+]
+}
+}
+}

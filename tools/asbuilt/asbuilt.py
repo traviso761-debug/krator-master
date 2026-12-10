@@ -165,8 +165,11 @@ async def run(a):
     async with async_playwright() as p:
         b = await H.launch_chromium(p)
         try:
-            with H.serve(folder) as port:
-                pg, errs, ready = await H.open_page(b, page, port, size='1280x800', here=build, query=query, init=init)
+            # `// asbuilt-root: repo`: a page that loads its sources by path from outside its folder (the Voth catalog's
+            # colony-interiors.html reads core/ and kits/ in place) is served from the repo root
+            root = H.ROOT if hdr('root') == 'repo' else None
+            with H.serve(root or folder) as port:
+                pg, errs, ready = await H.open_page(b, page, port, size='1280x800', here=build, query=query, init=init, root=root)
                 for f in init:
                     if os.path.basename(f) == '_cfg.js':
                         os.remove(f)

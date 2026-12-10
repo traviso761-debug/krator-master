@@ -21,7 +21,7 @@ function vcrCoil(x,y,z,ry,r,c){const p=loc(x,z,0,.08,ry);vB('vWood',p[0],y+r-.05
  for(let k=0;k<4;k++){const q=loc(x,z,rr(-.03,.03),.1+k*.025,ry);kput('vHoop',[q[0],y+rr(-.02,.02),q[1]],qEuler(0,ry,rr(-.2,.2)),[r*rr(.92,1.05),r*rr(.92,1.05),r*1.6],c||vC(vPick([0x8a8478,0x6a5a48,0xc8a070])));}}
 // a salvaged Ancient panel on a wall: ghost-white face, a grid of dark cell slots, a few coloured terminals
 function vcrPanel(x,y,z,ry,w,h){const p=loc(x,z,0,.06,ry);vB('vPanelB',p[0],y,p[1],w,h,.06,ry);const nx=Math.max(2,Math.round(w/.36)),ny=Math.max(1,Math.round(h/.36));
- for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){if(rng()<.18)continue;const q=loc(x,z,-w/2+(i+.5)*w/nx,.1,ry);vB(rng()<.7?'vDarkB':'vRustB',q[0],y+(j+.5)*h/ny-.1,q[1],w/nx*.7,h/ny*.55,.02,ry);}
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){if(rng()<.18)continue;const q=loc(x,z,-w/2+(i+.5)*w/nx,.1,ry);{const dk=rng()<.7;vB(dk?'vClayB':'vRustB',q[0],y+(j+.5)*h/ny-.1,q[1],w/nx*.7,h/ny*.55,.02,ry,dk?vC(0x5a6670):null);}   /* slate cells, not black voids (Travis, 2026-12-10) */}
  for(let k=0;k<3;k++){const q=loc(x,z,rr(-w/2+.1,w/2-.1),.1,ry);vBall('vClayB',q[0],y+h-.07,q[1],.04,vC(vPick([0xc9442a,0x2f8f8a,0xe0a030])));}}
 // shield cells: a shelf of Ancient white canisters with dark bands
 function vcrCells(x,y,z,ry,L,n){const p=loc(x,z,0,0,ry);vB('vWood',p[0],y-.06,p[1],L,.06,.36,ry,vC(0x7a6a56));
@@ -75,7 +75,7 @@ function buildVernApothecary(G,o){reseed(8301+(o.v|0));const W=9.6,D=8.4,H1=3.3,
  {const lx=-W/2-1.5,LW=3.0,LD=5.2;vB('vStone',lx,-.1,-.4,LW+.2,.3,LD,0,vC(0x8a7a6a));
   for(const sz of[-1,1])vPst('vPost',lx-LW/2+.15,.2,-.4+sz*(LD/2-.2),.12,2.6,wood);
   vnShedRoof(lx-.25,2.8,-.4,LD,LW+.5,.55,-Math.PI/2,'vCorr',null,.35,.12);
-  const sx=lx-.2,sz=-1.2;vB('vStone',sx,.2,sz,1.2,.75,1.2,0,vC(0x6a625a));vB('vDarkB',sx,.3,sz+.58,.5,.35,.06,0);vBall('vEmber',sx,.45,sz+.5,.14);
+  const sx=lx-.2,sz=-1.2;vB('vStone',sx,.2,sz,1.2,.75,1.2,0,vC(0x6a625a));vB('vRustB',sx,.3,sz+.58,.5,.35,.06,0);vBall('vEmber',sx,.45,sz+.5,.14);
   vPst('vPipeC',sx,.95,sz,.48,.7,copper);kput('vDomeC',[sx,1.65,sz],null,[.48,.42,.48],copper);vPst('vPipeC',sx,2.0,sz,.1,.25,copper);
   const tx=lx-.6,tz=.9;vnBarrel(tx,.2,tz,.38,1.0,wood);for(let k=0;k<3;k++)kput('vHoop',[tx,.7+k*.18,tz],qEuler(Math.PI/2,0,0),[.26,.26,.6],copper);
   vBeam([sx,2.2,sz],[tx,1.25,tz],.06,copper,'vPipeC');
@@ -158,7 +158,7 @@ function buildVernGlassworks(G,o){reseed(8321+(o.v|0));const W=11.4,D=8.2,H=4.0,
   const sx=fx+.2,sz=fz-.9;let y=1.1,s=1.5;for(let k=0;k<6;k++){const h=k?2.0:2.4;vB('vStone',sx,y,sz,s,h,s,0,brick.clone().multiplyScalar(k%2?1:.92));y+=h;
    vB('vStone',sx,y-.12,sz,s+.16,.16,s+.16,0,vC(vPick(VPAL.stoneDark)));s-=.08;}
   vB('vStone',sx,y,sz,s+.3,.3,s+.3,0,vC(vPick(VPAL.stoneDark)));for(const q of[[-1,-1],[1,-1],[1,1],[-1,1]])vB('vStone',sx+q[0]*(s/2),y+.3,sz+q[1]*(s/2),.25,.4,.25,0,brick);
-  vB('vDarkB',sx,y+.31,sz,s-.2,.02,s-.2,0);
+  vB('vStone',sx,y+.31,sz,s-.2,.02,s-.2,0,vC(0x5a4a40));
   // the marver (an iron table), a rack of blowpipes, the annealing oven against the hall wall, a quench tub
   vB('vIron',fx-.2,.28,fz+2.4,1.4,.85,.7,0,iron);vB('vWood',fx+1.5,.28,fz+2.1,.5,.6,.5,0,wood);
   for(let k=0;k<5;k++)kput('vPipe',[fx+2.4,.3,fz+1.2+k*.18],vQ(0,0,-.25),[.02,1.7,.02],iron);vB('vWood',fx+2.5,1.5,fz+1.55,.1,.1,1.0,0,wood);
@@ -180,7 +180,7 @@ function buildVernGlassworks(G,o){reseed(8321+(o.v|0));const W=11.4,D=8.2,H=4.0,
 // ---------------------------------------------------------------- salvage breaker's yard: Ancient scrap broken up under a pipe gantry, sorted in piles; a shop, an office
 function buildVernSalvageYard(G,o){reseed(8331+(o.v|0));const W=29,D=23,WH=2.6;const wood=vC(vPick(VPAL.woodPoor)),iron=vC(0x2e2a26);
  vnReg('Salvage breaker\'s yard (poor)',0,0,17,11);
- vnPaving(0,.02,0,W-2,D-2,0,vC(0x6e665e),150);for(let i=0;i<10;i++)vB('vDarkB',rr(-W/2+3,W/2-3),.0,rr(-D/2+3,D/2-3),rr(.6,1.8),.035,rr(.5,1.4),rng()*TAU);   // oil stains
+ vnPaving(0,.02,0,W-2,D-2,0,vC(0x6e665e),150);for(let i=0;i<10;i++)vB('vClayB',rr(-W/2+3,W/2-3),.0,rr(-D/2+3,D/2-3),rr(.6,1.8),.035,rr(.5,1.4),rng()*TAU,vC(0x4a4238));   // oil stains
  // the wall: pipe posts with salvaged sheet and panel between, a gate in the front with tall gateposts and a sign panel
  {const G2=6.0;const segs=[[[-W/2,-D/2],[W/2,-D/2]],[[W/2,-D/2],[W/2,D/2]],[[-W/2,D/2],[-W/2,-D/2]],[[-W/2,D/2],[-G2/2,D/2]],[[G2/2,D/2],[W/2,D/2]]];
   segs.forEach((s,si)=>{const L=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1]),n=Math.max(1,Math.round(L/2.4)),ux=(s[1][0]-s[0][0])/L,uz=(s[1][1]-s[0][1])/L,ry=Math.atan2(-uz,ux);
@@ -235,7 +235,7 @@ function buildVernSalvageYard(G,o){reseed(8331+(o.v|0));const W=29,D=23,WH=2.6;c
   for(let k=0;k<4;k++)vB('vWood',PX-2.2,0,-7+k*3.3,.12,.9,.12,0,wood);}   // the bay markers
  // the cutting forge under its lean-to on the back wall: hearth and embers, hood and stack, anvil, quench, cut plate
  {const FX=1.2,FZ=-D/2+1.8;for(const x of[-2.4,2.4])vPst('vPipeR',FX+x,0,FZ+1.6,.1,2.9,null);vnShedRoof(FX,2.7,FZ+.2,5.6,3.4,.7,0,'vRustB',null,.4,.1);
-  vB('vStone',FX-1.2,0,FZ-.2,2.4,1.0,1.6,0,vC(0x6a625a));vB('vDarkB',FX-1.2,1.0,FZ-.2,1.8,.12,1.1,0);for(let k=0;k<5;k++)vBall('vEmber',FX-1.2+rr(-.7,.7),1.12,FZ-.2+rr(-.4,.4),rr(.08,.16));
+  vB('vStone',FX-1.2,0,FZ-.2,2.4,1.0,1.6,0,vC(0x6a625a));vB('vStone',FX-1.2,1.0,FZ-.2,1.8,.12,1.1,0,vC(0x5a4a40));for(let k=0;k<5;k++)vBall('vEmber',FX-1.2+rr(-.7,.7),1.12,FZ-.2+rr(-.4,.4),rr(.08,.16));
   kput('vRustB',[FX-1.2,2.1,FZ-.3],null,[2.2,.9,1.4],null);vnChimney(FX-1.2,2.55,FZ-.4,3.4,.3,true);
   vPst('vPostB',FX+.9,0,FZ+.3,.3,.7,wood);vB('vIron',FX+.9,.7,FZ+.3,.9,.3,.36,0,iron);vnWaterButt(FX+2.0,0,FZ-.4,.42,.85);
   vB('vWood',FX+1.6,0,FZ+1.2,1.8,.8,.7,0,wood);for(let k=0;k<5;k++)kput('vRustB',[FX+1.6+rr(-.6,.6),.85+k*.05,FZ+1.2],qEuler(0,rr(-.3,.3),0),[rr(.4,.8),.04,rr(.3,.5)],null);

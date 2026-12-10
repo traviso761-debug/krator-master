@@ -7,6 +7,9 @@
 //                    of the world seed, the cell and an index; never of how many draws came before), placed by what the
 //                    water left (o.accept: how welcome a wreck is at a point, from the bed's bands and strandlines)
 //   DBW.draw(T, rec, o)  one wreck as a THREE.Group of merged meshes (o: ground(x,z), materials {hull, deck, house, dark})
+//   DBW.hullOf(K, L, B, H)  a hull's shape: {sec(t) -> one side's half-section [[x, y]...] keel to deck edge at station t
+//                    (stern 0, bow 1), L, B, H}; the Dilihan frontier's hulk steads stand a cut of it on its keel
+//                    (kits/dilihan/PLAN-FRONTIER.md, D2)
 // Engine-neutral but for draw (it takes THREE as T): no port-kit helper, no DOM. The page binds it (91a-db-wrecks.js).
 const DBW=(function(){
  const R=KRAND,u=(h,k)=>R.unit(R.hash(h,k)),lerpN=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>v<a?a:v>b?b:v;
@@ -113,4 +116,4 @@ function debris(rec,bufs,hh,n,g){for(let k=0;k<n;k++){const a=u(hh,70+k)*Math.PI
     const m=new T.Mesh(geo,o.materials[k]);m.userData.inspectLabel=rec.kind+', its torn plates';m.userData.dbWreck=rec.id;grp.add(m);}
    grp.position.set(rec.x,0,rec.z);G.add(grp);}
   return G;}
- return {KINDS,STATES,records,draw};})();
+ return {KINDS,STATES,records,draw,hullOf};})();

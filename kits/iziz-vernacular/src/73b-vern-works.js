@@ -112,7 +112,7 @@ function buildVernMine(G,o){reseed(8401+(o.v|0));const wood=vC(vPick(VPAL.woodPo
  vwkLogs(5.4,8.6,.1,3.4,5,3,.14,dark);
  for(let k=0;k<4;k++){const x=HX+2.6-k*.45;vBeam([x,0,HZ+HD/2+.35],[x+.1,1.5,HZ+HD/2+.1],.05,dark);vB('vIron',x+.1,1.45,HZ+HD/2+.1,.5,.07,.07,0,iron);}   // picks against the hut
  kput('vPanelB',[5.3,1.65,-4.2],vQ(-.25,-.22,.08),[2.4,3.3,.14],vC(0xd8d4cc));
- vwkCyl('vTankW',[-12.2,.45,9.4],[-8.6,.45,8.4],.5,vC(0xd0ccc4));vB('vDarkB',-12.2,0,9.4,.1,.85,.85,-.27);
+ vwkCyl('vTankW',[-12.2,.45,9.4],[-8.6,.45,8.4],.5,vC(0xd0ccc4));vB('vRustB',-12.2,0,9.4,.1,.85,.85,-.27);
  }
 
 // ---------------------------------------------------------------- quarry: a stepped cut in a block of orange stone, shear legs, sledge ramp, block stacks, masons' lodge
@@ -128,8 +128,8 @@ function buildVernQuarry(G,o){reseed(8411+(o.v|0));const wood=vC(vPick(VPAL.wood
  const T=[[2.6,-3.5],[5.2,-6.2],[7.6,-8.9]];
  T.forEach(([y,zf],i)=>{const d=-12-zf,c=i%2?st2:st;vB('vStone',0,0,(zf-12)/2,14.2,y,-d,0,c);
   for(let k=1;k<4;k++)vB('vStone',0,y*k/4-.03,zf+.01,14.2,.06,.04,0,c.clone().multiplyScalar(.78));      // bedding lines
-  for(let k=0;k<11;k++){const x=-6.5+k*1.3+rr(-.2,.2);vB('vDarkB',x,y-rr(.6,1.3),zf+.02,.05,rr(.5,1.2),.04,0);}   // half-drill grooves
-  if(i<2)for(let k=0;k<2;k++){const x=(k?-1:1)*rr(1.5,5.5);vB('vDarkB',x,y,T[i+1][1]+1.05,1.9,.04,1.05,0);      // a block being parted from the bench
+  for(let k=0;k<11;k++){const x=-6.5+k*1.3+rr(-.2,.2);vB('vStone',x,y-rr(.6,1.3),zf+.02,.05,rr(.5,1.2),.04,0,vC(0x6a5e54));}   // half-drill grooves
+  if(i<2)for(let k=0;k<2;k++){const x=(k?-1:1)*rr(1.5,5.5);vB('vStone',x,y,T[i+1][1]+1.05,1.9,.04,1.05,0,vC(0x6a5e54));      // a block being parted from the bench
    vB('vStone',x,y,T[i+1][1]+.55,1.7,.85,.9,0,c.clone().multiplyScalar(1.06));vB('vIron',x+.4,y+.85,T[i+1][1]+.5,.06,.18,.06,0,iron);vB('vIron',x-.3,y+.85,T[i+1][1]+.5,.06,.18,.06,0,iron);}});
  kput('vRock',[0,7.6,-10.9],null,[6.5,.7,1.4],soil);for(let k=0;k<5;k++)kput('vRock',[-5+k*2.5+rr(-.4,.4),7.65,-10.6+rr(-.5,.5)],qEuler(0,rr(0,3),0),[rr(.9,1.5),rr(.4,.7),rr(.8,1.2)],soil.clone().multiplyScalar(rr(.8,1.2)));
  // the cut has bared a buried Ancient wall in the +x flank: ghost-white panels standing proud of the stone
@@ -206,7 +206,7 @@ function buildVernMill(G,o){reseed(8421+(o.v|0));const wood=vC(vPick(VPAL.woodMi
  const C0=-3.6,C1=8.2;vB('vStone',3.35,0,(C0+C1)/2+.1,2.0,.18,C1-C0,0,stn.clone().multiplyScalar(.8));
  vB('vWinGlass',3.35,.18,(C0+C1)/2,1.9,.22,C1-C0-.1,0,water);
  vB('vStone',4.55,0,(C0+C1)/2,.45,.95,C1-C0+.4,0,stn);vB('vStone',3.35,0,C0-.2,2.9,.95,.4,0,stn);
- vB('vStone',3.35,0,C1+.2,2.9,1.15,.45,0,stn);vB('vDarkB',3.35,.2,C1-.02,1.6,.6,.1,0);           // the culvert where the tail race goes under
+ vB('vStone',3.35,0,C1+.2,2.9,1.15,.45,0,stn);vB('vRustB',3.35,.2,C1-.02,1.6,.6,.1,0);           // the culvert where the tail race goes under
  vB('vStone',WX+1.45,0,0,.6,WY-.15,1.0,0,stl);vB('vWood',WX+1.45,WY-.2,0,.7,.25,.6,0,dark);
  // the overshot wheel: two rims, spokes, buckets between, the axle into the wall
  for(const s of[-1,1])vwkWheel(WX+s*.5,WY,0,WR,dark,8,2);
@@ -254,7 +254,7 @@ function buildVernFungusShed(G,o){reseed(8431+(o.v|0));const wood=vC(vPick(VPAL.
  // the heavy thatch: low eaves down on the bank, a thick ridge, vent cowls of rusted pipe
  vnGableRoof(0,FY+H,Z,W,D,2.4,0,'vGableT',th,1.25,'vGableW',wood,.5);
  const RY=FY+H+2.4;for(const x of[-4,0,4]){vPst('vPipeR',x,RY-.6,Z,.24,1.35,rust);kput('vConeI',[x,RY+.72,Z],null,[.44,.36,.44],rust.clone().multiplyScalar(.8));
-  for(const s of[-1,1])vB('vIron',x+s*.32,RY+.55,Z,.05,.24,.05,0,vC(0x2e2a26));vB('vDarkB',x,RY+.52,Z,.36,.12,.36,0);}
+  for(const s of[-1,1])vB('vIron',x+s*.32,RY+.55,Z,.05,.24,.05,0,vC(0x2e2a26));vB('vStone',x,RY+.52,Z,.36,.12,.36,0,vC(0x4a4640));}
  // inoculated logs: crib stacks either side of the front, an A-frame of leaning logs, all fruiting
  for(const cx of[-7.6,-4.4]){for(let k=0;k<6;k++){const alongX=k%2===0;for(let i=0;i<4;i++){const u=(i-1.5)*.3,y=.12+k*.22;
     const a=alongX?[cx-.75,y,4.6+u]:[cx+u,y,4.6-.75],b=alongX?[cx+.75,y,4.6+u]:[cx+u,y,4.6+.75];vwkCyl('vPost',a,b,.11,bark.clone().multiplyScalar(rr(.8,1.15)));}}

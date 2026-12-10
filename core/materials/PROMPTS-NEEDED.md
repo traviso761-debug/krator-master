@@ -3,7 +3,7 @@
 Every texture or pattern sheet the owner still has to source or generate, each with its finished prompt. Paste a block
 as it is, one image per block. **Everything delivered lives in `PROMPTS-archived.md`** (checked against `core/materials/library/`, `patterns/` and each build's `materials.json` on `origin/main`, 2026-10-19); this file holds only what is still owed.
 
-**Count: 9 prompts** (+1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
+**Count: 12 prompts** (+3 in the merge of the five frontier kits, 2026-12-10: sections 98 and 99, `rock.diatomite` and `wall.sod.blocks` for `kits/north-basin`, and section 100, `wood.cactus.rib`, the Iziz desert tier's cardon ribs (section 98 on its own branch); +1 on 2026-12-08: section 97, `wood.lacquer.black`, the neutral lacquer every non-red lacquer is drawn on; +7 on 2026-12-07: section 96, the modular temples' halls for `kits/xanadu`; +1 then -1 on 2026-12-07: section 95, `card.calligonum` for `biomes/catch`, delivered the same day by Meshy and moved to `PROMPTS-archived.md` section 95; +1 on 2026-12-05: section 94, `card.tree.lacquer` for `kits/crops`; -3 delivered 2026-12-05 by Meshy, gpt-image-2: the Warden cliff-town kit's tile, carved sandstone and stained cedar (numbered section 92 on that branch), moved to `PROMPTS-archived.md` section 93, after +3 that day for them; -8 delivered 2026-12-05 by Meshy, gpt-image-2, the third run of `tools/textures/gen_meshy.py`: sections 88-92 and the Arachnoid Canyons' chasm-web card, moved to `PROMPTS-archived.md` section 88. Before: 8, +1 on 2026-12-05: section 92, the wool bale's toned-down fleece; +1 on 2026-12-04: section 91, the long-tail ferry's garland flowers; +5 in sections 88-90, 2026-12-03: godot-unity's sections 74-76 (Esper, Solta and the Catch-Bowl bands 2, Mantis's green ground 1, the Eastern Firebliss valleys and Barricade 2), renumbered in the merge into main; -67 delivered 2026-12-01 by Meshy, gpt-image-2, the second run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 87; left owed, the Arachnoid Canyons' chasm-web card, whose first take came back off its prompt. Before: 68, -9 delivered 2026-12-01 by Meshy, gpt-image-2, the first run of `tools/textures/gen_meshy.py`: moved to `PROMPTS-archived.md` section 86. Before: 77, +50 at the texture-gap audit, 2026-12-01, sections 74-84: the owner found this list far behind the
 builds. Seven biomes merged 2026-11-27/28 (doubledelta, drownlands, crook, spiderlake, arachnoids, compasshills, thedome) had each
 planned in its step 0 to append its prompts here and none had; Voth's eight canton sets were left in `PROMPTS-ready.md`; the
 cybernetic arms' rows were only in `PLAN.md`; Rift station 3's cloud forest and Ancient's Valley's melt glass were owed with no
@@ -730,3 +730,87 @@ When it is delivered: point the catalog's `lacquer` row (`kits/catalog/materials
 `f_lacquer`, and the station builders' black and violet lacquers (`godot/tools/build_xanadu_guild_stations.py`
 `lacquer_violet`, `godot/tools/build_rift_war_carts.py` `RiftCart_BlackLacquer`) at it, and delete this section.
 
+
+---
+
+## 98. Diatomite blocks: the north-basin frontier (`kits/north-basin`, 2026-12-09)
+
+The drained dam beds of the north basin (`biomes/nsemiarid/PLAN.md` section 3: "pale diatomite" among the bed sediments)
+give a light, chalky stone that the frontier settlers cut into blocks for walls and dugout fronts (`kits/dilihan/PLAN-FRONTIER.md`
+section 4; the highlander frontier kit reads the same family). No library set shows it. The owner asked for it to be
+generated on Meshy (2026-12-09): `python3 tools/textures/gen_meshy.py plan --ids rock.diatomite`. **1 prompt.**
+
+`rock.diatomite` (tintable; the shared family `diatomite` in `kits/north-basin/materials.json`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a wall of rough-sawn diatomite blocks about 40 by
+25 cm in irregular courses with thin mud mortar; the stone is very pale,
+chalky, porous and light, off-white to pale cream (#e8e2d2), soft and
+powdery, with faint fine horizontal laminations, saw and chisel marks,
+crumbled edges and corners, a few darker fossil-reed streaks. Keep colours
+natural but slightly muted and even, so the texture can be tinted to
+different palettes without looking stained.
+```
+
+When it is delivered: add `diatomite` to `kits/north-basin/materials.json`, pack it, and delete this section.
+
+---
+
+## 99. Sod-block walls: the north-basin frontier (`kits/north-basin`, 2026-12-09)
+
+The highlander frontier kit's soddies (`kits/highlands`, its frontier plan) lay walls of cut sod; `roof.turf` covers roofs
+but no set shows a sod-block wall. Shared through `kits/north-basin/materials.json` (family `turf`, walls). Asked by the
+highlander frontier thread with the diatomite set (section 98); same Meshy run. **1 prompt.**
+
+`wall.sod.blocks` (tintable; family `turf` for walls, `roof.turf` stays for roofs):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: a wall laid of cut prairie sod blocks in staggered
+courses, each block about 60 cm long and 25 cm high, grass side down; dark
+brown loam faces matted with pale dry grass roots, the joints packed with
+loose soil, a few dry grass tufts sprouting from the joints, edges slightly
+slumped and rounded by weather. Keep colours natural but slightly muted and
+even, so the texture can be tinted to different palettes without looking
+stained.
+```
+
+When it is delivered: add it to the `turf` family in `kits/north-basin/materials.json`, pack it, and delete this section.
+
+---
+
+## 100. Cardon ribs, the desert tier's cactus timber (`kits/iziz-vernacular`, desert tier, 2026-12-10)
+
+The Iziz Vernacular's desert tier (`kits/iziz-vernacular/PLAN-DESERT.md`) roofs its poorest rooms and lattices its shade screens
+with the dried woody ribs of a columnar cactus (the cardon), the one roofing timber the Bowl and the eastern desert grow. The library
+has no such set: `dzCane` (`kits/iziz-vernacular/desert/materials.json`) stands in with `fibre.cane`. **1 prompt.**
+
+`wood.cactus.rib` (tintable; `record.tint: true`):
+
+```
+Seamless tileable texture, square, 2048x2048. Orthographic top-down view,
+perfectly flat surface filling the whole frame edge to edge. Flat, even,
+shadowless lighting, as if scanned: no highlights, no vignette, no shading
+gradient across the image. No perspective, no objects, no text, no border,
+no watermark. The left edge must continue into the right edge and the top
+into the bottom. Material: dried cardon cactus ribs laid side by side and
+tied, the long straight woody rods (each about two fingers wide) running
+vertically across the whole frame; each rib a pale silver-grey to straw
+weathered wood (#b9ad94) with the cactus wood's open, net-like lattice of
+elongated holes and slits along its length, dark gaps between the ribs, a
+few lashings of dull twine every so often. Keep colours natural but slightly
+muted and even, so the texture can be tinted to different palettes without
+looking stained.
+```
+
+When it is delivered: point `dzCane` in `kits/iziz-vernacular/desert/materials.json` at it, run
+`python3 tools/textures/pack.py kits/iziz-vernacular/desert`, rebuild `build.py --desert`, and delete this section.

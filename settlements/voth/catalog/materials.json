@@ -1,6 +1,6 @@
 {
  "build": "settlements/voth/catalog",
- "note": "The Voth building catalog page's detail maps, so far for scrap Voth (registry/voth-scrap.js, PLAN-SCRAP.md; the owner, 2026-11-12: 'these look very lightly textured, can we wire in textures?'). Keys are the registry's texture families (mat(): 'tex/render', userData.texFamily); grey detail maps (tint keep 0) under the buildings' own colours, the pack's tint.mean divided back out by core/catalog/krator-furniture-detail.js (KF_API.detailize, triplanar). Pack: python3 tools/textures/pack.py settlements/voth/catalog, then python3 settlements/voth/catalog/kftex.py (writes tex/kf-tex.js, the KF_TEX the page loads). The city build (build.py) does not read this: voth-city.html is unchanged.",
+ "note": "The Voth building catalog page's detail maps, so far for scrap Voth (registry/voth-scrap.js, PLAN-SCRAP.md; the owner, 2026-11-12: 'these look very lightly textured, can we wire in textures?'). Keys are the registry's texture families (mat(): 'tex/render', userData.texFamily); grey detail maps (tint keep 0) under the buildings' own colours, the pack's tint.mean divided back out by core/catalog/krator-furniture-detail.js (KF_API.detailize, triplanar). Pack: python3 tools/textures/pack.py settlements/voth/catalog, then python3 settlements/voth/catalog/kftex.py (writes tex/kf-tex.js, the KF_TEX the page loads). The city build (build.py) does not read this: voth-city.html is unchanged. The Throne colonies (registry/voth-colony-modular.js, PLAN-COLONY.md) take the vc* families: basalt, tuff, laterite and coral ground storeys, limewash render, hardwood, tarred boards, carved boards, bamboo, palm and grass thatch, palm matting, clay tile, green copper and sailcloth.",
  "size": 256,
  "families": {
   "vsStone": {"lib": "stone.cut", "scale": [3.0, 3.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.25}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
@@ -13,6 +13,21 @@
   "vsWood": {"lib": "wood.weathered_brown_planks", "scale": [1.6, 1.6], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
   "vsCloth": {"lib": "cloth.canvas", "scale": [1.5, 1.5], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
   "vsCont": {"lib": "metal.container", "scale": [2.4, 2.4], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.25}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
-  "vsSand": {"lib": "ground.park_sand", "scale": [3.0, 3.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.3}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true}
+  "vsSand": {"lib": "ground.park_sand", "scale": [3.0, 3.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.3}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcBasalt": {"lib": "rock.basalt.vesicular", "scale": [2.0, 2.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.3}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcTuff": {"lib": "stone.ashlar.tuff", "scale": [2.4, 2.4], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcLaterite": {"lib": "rock.laterite", "scale": [2.0, 2.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.3}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcCoral": {"lib": "stone.coral.colonial", "scale": [2.4, 2.4], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcRender": {"lib": "wall.rubble.limewash", "scale": [2.4, 2.4], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcTimber": {"lib": "wood.mahogany", "scale": [1.6, 1.6], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcTarred": {"lib": "wood.tarred", "scale": [1.6, 1.6], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcCarved": {"lib": "wood.carved.reddish", "scale": [1.2, 1.2], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcBamboo": {"lib": "wood.bamboo_wall", "scale": [1.6, 1.6], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcPalm": {"lib": "leaf.palm.thatch", "scale": [2.0, 2.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.3}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcGrass": {"lib": "roof.thatch", "scale": [2.0, 2.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.3}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcMat": {"lib": "weave.matting.palm", "scale": [1.2, 1.2], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcTile": {"lib": "roof.clay_roof_tiles", "scale": [1.6, 1.6], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.25}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcCopper": {"lib": "metal.copper.weathered.streaked", "scale": [2.0, 2.0], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.2}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true},
+  "vcCloth": {"lib": "cloth.weave.canvas", "scale": [1.5, 1.5], "tint": {"keep": 0.0, "mean": 0.55, "contrast": 1.1}, "roughLift": 0.3, "specular": 0.2, "mapOnly": true}
  }
 }

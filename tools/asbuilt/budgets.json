@@ -158,6 +158,66 @@
    "height:floor": 0,
    "piece:over a void": 0,
    "unfurnished": 0
+  },
+  "kits/dilihan/dist/dilihan-frontier.html dilihan-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 14,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 14,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/highlands/dist/highlands-frontier.html highlands-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/yuni/dist/yuni-frontier.html yuni-frontier": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 2
+  },
+  "settlements/voth/catalog/colony-interiors.html voth-colony": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
+  "kits/iziz-vernacular/dist/iziz-vernacular-desert.html iziz-desert": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
   }
  },
  "what": "K4 (tools/asbuilt/FIX-PLANS.md plan 3): per page (its path, adapter and the nightly run's unit arguments), the gated as-built counts of the last accepted run (tools/asbuilt/asbuilt.py --assert <this file> --accept). A count may only fall: a run over any one fails the nightly. Seeded 2026-12-07 from the reviews' findings.json (the runs before K5 and the furnishing table): a kind missing here (reach and sparse, newer than those runs) only warns until a run is accepted."

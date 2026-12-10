@@ -67,7 +67,7 @@ function buildVernWeaver(G,o){reseed(8201+(o.v|0));const W=10,D=7.6,H1=3.7,H2=2.
  {const lz=zb-1.45;vnShedRoof(.2,2.55,lz,7.2,2.9,.85,Math.PI,'vCorr',null,.5,.12);
   for(const x of[-3.2,.3,3.6])vPst('vPost',x,0,lz-1.35,.1,2.55,wood);vB('vWood',.2,2.45,lz-1.35,7.4,.16,.18,0,wood);
   vB('vStone',-1.3,0,lz,4.2,.55,1.2,0,vC(0x8a7a6a));                                            // the hearth bench
-  for(let k=0;k<3;k++){vB('vDarkB',-2.6+k*1.3,.08,lz+.62,.4,.32,.06,0);vBall('vEmber',-2.6+k*1.3,.2,lz+.58,.1);vclVat(-2.6+k*1.3,.55,lz,.5,.75,[0xe07a2a,0x2f8f8a,0x2f3a7a][k]);}
+  for(let k=0;k<3;k++){vB('vRustB',-2.6+k*1.3,.08,lz+.62,.4,.32,.06,0);vBall('vEmber',-2.6+k*1.3,.2,lz+.58,.1);vclVat(-2.6+k*1.3,.55,lz,.5,.75,[0xe07a2a,0x2f8f8a,0x2f3a7a][k]);}
   vnChimney(-3.3,.55,lz-.45,3.0,.16,true);
   vB('vWood',5.2,0,lz-1.0,.8,.55,1.8,0,wood);vB('vPanelB',5.2,.5,lz-1.0,.6,.06,1.6,0,vC(0x5a7a8a));   // the rinse trough
   for(let k=0;k<5;k++)vPst('vPostB',-3.6+rr(-.1,.1),.05+k*.2,lz-1.9,.09,1.0,vC(0x6a4a30),qEuler(0,0,Math.PI/2));   // firewood under the eave
@@ -119,7 +119,7 @@ function buildVernTannery(G,o){reseed(8211+(o.v|0));const SX=-3,SW=10.6,SD=7.4,H
   vnPatch(OX,OY,OZ-OD/2,Math.PI,OW,OH,3);vnPatch(OX+OW/2,OY,OZ+.2,Math.PI/2,OD,OH,1);
   vnSign(OX-2.4,OY+2.3,OZ+OD/2,0,vC(0x8a5a36));}
  // the yard: the drain to the back, water butts, tallow barrels, a lime heap, a hand cart of finished hides
- vB('vDarkB',SX+5.4,-.02,-SD/2-1.8,.35,.06,3.6,0);for(const s of[-1,1])vB('vWood',SX+5.4+s*.24,0,-SD/2-1.8,.1,.12,3.6,0,wood);
+ vB('vStone',SX+5.4,-.02,-SD/2-1.8,.35,.06,3.6,0,vC(0x4a4640));for(const s of[-1,1])vB('vWood',SX+5.4+s*.24,0,-SD/2-1.8,.1,.12,3.6,0,wood);
  vnWaterButt(SX+SW/2+.6,0,1.3,.45,1.1);vnWaterButt(SX-SW/2-.7,0,-1.6,.42,1.0);
  for(let k=0;k<3;k++)vnBarrel(1.4+k*.85,0,-6.4,.36,.9,wood);
  for(let i=0;i<9;i++)vBall('vRock',SX+5.4+rr(-.8,.8),rr(.05,.35),-6.4+rr(-.6,.6),rr(.3,.6),vC(0xe0dccc),.35);vnSacks(SX+4.4,0,-6.6,3);

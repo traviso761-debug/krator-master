@@ -70,6 +70,8 @@ ASBUILT_NIGHTLY = [
     ('kits/cascade/dist/cascade.html', 'cascade', []),
     # the Atitlan houses' roof stairs and decks (no interiors yet: the storeys are solid stone, unclaimed volume, never gated)
     ('kits/xanadu/dist/xanadu-atitlan.html', 'xanadu-atitlan', []),
+    # the highlander frontier homesteads and civic buildings (kits/highlands PLAN-FRONTIER.md HF2; review kits/highlands/asbuilt/frontier)
+    ('kits/highlands/dist/highlands-frontier.html', 'highlands-frontier', []),
     # N7: the vassal kits' governor's palaces (their kit sheets) and Voth's cantons, indexed a unit at a time (the whole city
     # ran the browser out of memory three times); budgets accepted from the reviews of 2026-12-07 (338f400b1's tool)
     ('settlements/iziz/dist/iziz-vernacular.html', 'vassal-palace', []),
@@ -77,6 +79,12 @@ ASBUILT_NIGHTLY = [
     ('kits/talia/dist/talia.html', 'vassal-palace', []),
     ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
     ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+    # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
+    ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
+    ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
+    ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
+    # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
+    ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
 ]
 
 

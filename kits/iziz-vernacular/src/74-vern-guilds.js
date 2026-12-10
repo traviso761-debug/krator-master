@@ -10,7 +10,7 @@
 function vgBanner(x,y,z,ry,w,h,c,sheaf){vB('vWood',x,y-.08,z,w+.3,.08,.08,ry,vC(0x5a4632));vPl('vCloth',x,y-.1-h/2,z,w,h,ry,c||vC(vPick(VPAL.awning)));
  if(sheaf){const p=loc(x,z,0,.05,ry);vB('vThatchB',p[0],y-.1-h*.68,p[1],w*.3,h*.36,.05,ry,vC(0xd8b860));vB('vWood',p[0],y-.1-h*.52,p[1],w*.36,.06,.06,ry,vC(0x5a4632));}}
 // feeding trough: board box with a dark bed, on two sleepers
-function vgTrough(x,y,z,L,ry,c){vB('vWood',x,y+.2,z,L,.55,.8,ry,c);vB('vDarkB',x,y+.62,z,L-.16,.12,.64,ry);for(const s of[-1,1]){const p=loc(x,z,s*(L/2-.4),0,ry);vB('vWood',p[0],y,p[1],.14,.22,1.0,ry,c);}}
+function vgTrough(x,y,z,L,ry,c){vB('vWood',x,y+.2,z,L,.55,.8,ry,c);vB('vClayB',x,y+.62,z,L-.16,.12,.64,ry,vC(0x6a5a3a));for(const s of[-1,1]){const p=loc(x,z,s*(L/2-.4),0,ry);vB('vWood',p[0],y,p[1],.14,.22,1.0,ry,c);}}
 // tethering post with an iron ring
 function vgTether(x,z,c){vPst('vPostB',x,-.15,z,.13,1.75,c);vBq('vHoop',x,1.3,z,.2,.2,1,qEuler(Math.PI/2,0,0),vC(0x2e2a26));}
 // drying rack with hides (tarp planes tinted hide-brown) over a rail
@@ -33,12 +33,12 @@ function vgCart(x,z,ry,c){const q=loc(x,z,0,0,ry);vB('vWood',q[0],.75,q[1],1.5,.
  for(const s of[-1,1]){const a=loc(x,z,s*.6,1.5,ry),b=loc(x,z,s*.6,3.6,ry);vBeam([a[0],.9,a[1]],[b[0],.2,b[1]],.08,c);}
  vnSacks(q[0],.97,q[1]-.6,3);}
 // courtyard well: stone ring, two posts, a windlass beam, a little corrugate roof, rope and bucket
-function vgWell(x,z,wood,st){vPst('vPostS',x,0,z,1.35,1.05,st.clone().multiplyScalar(.7));vB('vDarkB',x,1.05,z,1.7,.08,1.7,0);vB('vStone',x,1.0,z,3.1,.14,3.1,0,st.clone().multiplyScalar(.9));
+function vgWell(x,z,wood,st){vPst('vPostS',x,0,z,1.35,1.05,st.clone().multiplyScalar(.7));vB('vClayB',x,1.05,z,1.7,.08,1.7,0,vC(0x2f5a5a));vB('vStone',x,1.0,z,3.1,.14,3.1,0,st.clone().multiplyScalar(.9));
  for(const s of[-1,1])vPst('vPost',x+s*1.3,0,z,.1,2.8,wood);kput('vPost',[x-1.3,2.55,z],qEuler(0,0,-Math.PI/2),[.12,2.6,.12],wood);vB('vWood',x+1.5,2.5,z,.5,.08,.08,0,wood);
  vnHipRoof('vHipC',x,3.1,z,2.2,2.2,.9,0,null,.5);vPst('vRope',x,1.1,z,.02,1.4,vC(0xa89878));vPst('vBarrel',x+.4,1.05,z+.4,.22,.36,wood);}
 // brazier: iron bowl on three legs, embers
 function vgBrazier(x,z){const iron=vC(0x2e2a26);for(let k=0;k<3;k++){const a=k/3*TAU;vPst('vPipe',x+Math.cos(a)*.3,0,z+Math.sin(a)*.3,.03,.85,iron,qEuler(Math.sin(a)*.25,0,-Math.cos(a)*.25));}
- vPst('vPipe',x,.8,z,.42,.28,iron);vB('vDarkB',x,1.05,z,.6,.06,.6,0);for(let k=0;k<3;k++)vBall('vEmber',x+rr(-.15,.15),1.1,z+rr(-.15,.15),rr(.08,.14));}
+ vPst('vPipe',x,.8,z,.42,.28,iron);vB('vClayB',x,1.05,z,.6,.06,.6,0,vC(0x2f5a5a));for(let k=0;k<3;k++)vBall('vEmber',x+rr(-.15,.15),1.1,z+rr(-.15,.15),rr(.08,.14));}
 // scrap pile in the smithy idiom: rusted plates, pipe offcuts and ghost-panel scraps within rx × rz
 function vgScrap(x,z,rx,rz,n){for(let i=0;i<n;i++){const px=x+rr(-rx,rx),pz=z+rr(-rz,rz);const r=rng();const hgt=Math.pow(rng(),2)*.5;
   if(r<.5)kput('vRustB',[px,hgt+.05,pz],qEuler(rr(-.5,.5),rng()*TAU,rr(-.5,.5)),[rr(.5,1.3),rr(.03,.08),rr(.4,1.1)],null);
@@ -267,7 +267,7 @@ function buildVernForgemasters(G,o){reseed(7731+(o.v|0));const st=vC(vPick(VPAL.
   vB('vRustB',-10.6,Y0+1.45,mz+2,.6,.1,.3,0,null);for(let k=0;k<4;k++)vB('vIron',-11.4+k*.4,Y0+.9,mz+1.6,.05,.5,.05,0,iron);
   vnLadder(-2.6,Y0,mz+2.6,0,5.4,wood);}
  // forge in the back-left corner: hearth, embers, hood, a chimney out through the copper roof; tool wall, drums
- {const fx=-10.5,fz=HZ-D/2+2.6;vB('vStone',fx,Y0,fz,3.2,1.1,2.4,0,stD);vB('vDarkB',fx,Y0+1.2,fz,2.6,.15,1.7,0);for(let k=0;k<6;k++)vBall('vEmber',fx+rr(-.9,.9),Y0+1.32,fz+rr(-.6,.6),rr(.1,.22));
+ {const fx=-10.5,fz=HZ-D/2+2.6;vB('vStone',fx,Y0,fz,3.2,1.1,2.4,0,stD);vB('vStone',fx,Y0+1.2,fz,2.6,.15,1.7,0,vC(0x5a4a40));for(let k=0;k<6;k++)vBall('vEmber',fx+rr(-.9,.9),Y0+1.32,fz+rr(-.6,.6),rr(.1,.22));
   kput('vRustB',[fx,Y0+3.0,fz],null,[3.0,1.3,2.2],null);kput('vRustB',[fx,Y0+2.3,fz],null,[3.4,.2,2.6],null);vnChimney(fx,Y0+3.6,fz,top+4.6-Y0-3.6,.42,true);
   vPst('vPostB',fx+3.2,Y0,fz+1.2,.36,.8,wood);vB('vIron',fx+3.2,Y0+.8,fz+1.2,1.2,.36,.42,0,iron);vnWaterButt(fx+4.6,Y0,fz+.4,.45,.9);
   vB('vWood',W/2-T-.6,Y0,HZ-D/2+4,1.0,1.0,6.0,0,wood);for(let k=0;k<8;k++)vB('vIron',W/2-T-.6,Y0+1.0,HZ-D/2+1.4+k*.7,.06,.6,.06,0,iron);

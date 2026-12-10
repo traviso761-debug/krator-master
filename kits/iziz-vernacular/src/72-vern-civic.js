@@ -134,10 +134,10 @@ function buildVernAlchemist(G,o){reseed(7531+(o.v|0));const st=vC(vPick(VPAL.sto
    vPst('vPipeC',px,3.35,pz,.14,.7,cu);kput('vPipeC',[px+.8,3.9,pz],qEuler(0,0,Math.PI/2*.9),[.1,1.6,.1],cu);for(let j=0;j<4;j++)vBq('vHoop',px+1.6,3.3-j*.35,pz,.32,.32,1,qEuler(0,Math.PI/2,0),cu.clone().multiplyScalar(.8));
    vPst('vBarrel',px+1.6,.4,pz,.4,1.6,wood);vBall('vEmber',px,.75,pz+.85,.16);}
   vB('vWood',sx,.4,sz+3.4,SW-1.4,.9,.8,0,wood);for(let k=0;k<6;k++){const x=sx-3.2+k*1.28;mesh(lathe({rFn:y=>.28*Math.sqrt(clamp(1-Math.pow(y/.5-1,2),0,1))+.04,H:1.0,nu:12,nv:8}),MAT.glass,G,x,1.3,sz+3.4);vPst('vClayPot',x+.5,1.3,sz+3.4,.1,.3,vC(vPick([0x9a5a38,0x5a7a8a])));}
-  vB('vStone',sx-3.2,.4,sz-3.2,2.2,1.6,1.6,0,stD);vB('vDarkB',sx-3.2,.9,sz-2.4,.9,.6,.2,0);vBall('vEmber',sx-3.2,1.1,sz-2.35,.14);vnChimney(sx-3.2,2.0,sz-3.2,5.4,.3,true);}
+  vB('vStone',sx-3.2,.4,sz-3.2,2.2,1.6,1.6,0,stD);vB('vRustB',sx-3.2,.9,sz-2.4,.9,.6,.2,0);vBall('vEmber',sx-3.2,1.1,sz-2.35,.14);vnChimney(sx-3.2,2.0,sz-3.2,5.4,.3,true);}
  // herb beds, a well, drying racks with bundles, jars along the wall
  for(let k=0;k<4;k++)vnPlanter(-9+k*3.4,0,6.5,2.8,1.2,0,wood);for(let k=0;k<3;k++)vnPlanter(-9+k*3.4,0,9.2,2.8,1.2,0,wood);
- {const wx=7,wz=6;vPst('vPostS',wx,0,wz,1.3,1.1,stD);vB('vDarkB',wx,1.1,wz,1.6,.1,1.6,0);for(const s of[-1,1])vPst('vPost',wx+s*1.2,0,wz,.09,2.6,wood);vB('vWood',wx,2.5,wz,2.8,.14,.14,0,wood);vnHipRoof('vHipCu',wx,2.8,wz,2.0,2.0,.9,0,cu,.5);vPst('vRope',wx,1.2,wz,.02,1.3,vC(0xa89878));vnBarrel(wx+.4,1.1,wz+.3,.22,.35,wood);}
+ {const wx=7,wz=6;vPst('vPostS',wx,0,wz,1.3,1.1,stD);vB('vClayB',wx,1.1,wz,1.6,.1,1.6,0,vC(0x2f5a5a));for(const s of[-1,1])vPst('vPost',wx+s*1.2,0,wz,.09,2.6,wood);vB('vWood',wx,2.5,wz,2.8,.14,.14,0,wood);vnHipRoof('vHipCu',wx,2.8,wz,2.0,2.0,.9,0,cu,.5);vPst('vRope',wx,1.2,wz,.02,1.3,vC(0xa89878));vnBarrel(wx+.4,1.1,wz+.3,.22,.35,wood);}
  vnDryingRack(-5,0,-CD/2+1.6,0,5);for(let k=0;k<7;k++)vPst('vClayPot',-CW/2+1.2,0,-8+k*1.3,rr(.22,.32),rr(.5,.8),vC(vPick([0x9a5a38,0xb87a4a,0x7a4a30,0x5a7a8a])));
  vnPaving(0,.02,(CD/2-3)/2+2,2.6,CD/2-3,0,st,6);vnLamp(-3.5,3.4,-1,0);
  }
@@ -169,59 +169,62 @@ function buildVernMerchantTower(G,o){reseed(7541+(o.v|0));
  for(const x of[-2.6,2.6]){vnWin(x,Y0+1.4,-D1/2,Math.PI,1.0,1.4,'glass','vStone',st);vnIronBars(x,Y0+1.4,-D1/2,Math.PI,1.0,1.4,3,iron);}
  const c1=vnCorniceBand('vStone',0,Y0+H1,0,W1,D1,0,or,2,true,.48);
  // tier 2: timber-laced lime-plaster clerk & archive floor
- const W2=8.8,D2=8.8,H2=4.3;
- vnBody('vPlaster',0,c1,0,W2,H2,D2,0,pl,{t:.38});
- for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*(W2/2-.04),c1,sz*(D2/2-.04),.18,H2,wood);
- for(const ly of[1.35,2.95])vnBand('vWood',0,c1+ly,0,W2+.24,.2,D2+.24,0,wood,.26);
- for(const x of[-2.45,2.45])vnWin(x,c1+1.45,D2/2,0,1.15,1.5,'lit','vWood',wood,true);
- vnStrip(0,c1+.95,D2/2+.02,0,.68,2.5,'vWood',or);
- for(const s of[-1,1])for(const z of[-2.3,2.3])vnWin(s*W2/2,c1+1.45,z,s*Math.PI/2,1.1,1.45,'lit','vWood',wood,true);
- for(const x of[-2.2,2.2])vnWin(x,c1+1.5,-D2/2,Math.PI,1.05,1.4,'glass','vWood',wood);
- const c2=c1+H2+.32;vnBand('vWood',0,c1+H2,0,W2+.38,.32,D2+.38,0,wood,.42);
+ // the storeys above step in at the front and the east side only: their backs and west sides stand on the counting room's
+ // back and west walls, so the stairs (ladders) can run up along those two walls (the interiors planner's rule;
+ // kits/interiors/sets/iziz-desert.js plans every floor). Each tier's centre is (ox, oz) from the counting room's.
+ const W2=8.8,D2=8.8,H2=4.3,ox2=-(W1-W2)/2,oz2=-(D1-D2)/2;
+ vnBody('vPlaster',ox2,c1,oz2,W2,H2,D2,0,pl,{t:.38});
+ for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',ox2+sx*(W2/2-.04),c1,oz2+sz*(D2/2-.04),.18,H2,wood);
+ for(const ly of[1.35,2.95])vnBand('vWood',ox2,c1+ly,oz2,W2+.24,.2,D2+.24,0,wood,.26);
+ for(const x of[-2.45,2.45])vnWin(ox2+x,c1+1.45,oz2+D2/2,0,1.15,1.5,'lit','vWood',wood,true);
+ vnStrip(ox2,c1+.95,oz2+D2/2+.02,0,.68,2.5,'vWood',or);
+ for(const s of[-1,1])for(const z of[-2.3,2.3])vnWin(ox2+s*W2/2,c1+1.45,oz2+z,s*Math.PI/2,1.1,1.45,'lit','vWood',wood,true);
+ for(const x of[-2.2,2.2])vnWin(ox2+x,c1+1.5,oz2-D2/2,Math.PI,1.05,1.4,'glass','vWood',wood);
+ const c2=c1+H2+.32;vnBand('vWood',ox2,c1+H2,oz2,W2+.38,.32,D2+.38,0,wood,.42);
  // tier 3: merchant family reception storey with cantilevered carved mashrabiya oriel on +z
- const W3=8.2,D3=8.2,H3=4.1;
- vnBody('vPlaster',0,c2,0,W3,H3,D3,0,pl.clone().multiplyScalar(1.03),{t:.34});
- for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*(W3/2-.04),c2,sz*(D3/2-.04),.17,H3,wood);
- vnBand('vWood',0,c2+1.95,0,W3+.22,.18,D3+.22,0,wood,.24);
- {const oz=D3/2+.56,ow=2.9,oh=2.45,oy=c2+.85;
-  for(const x of[-1.1,0,1.1])vBeam([x,oy-.65,D3/2-.05],[x,oy+.05,oz+.36],.14,wood);
-  vB('vWood',0,oy-.12,oz,ow+.16,.16,1.15,0,wood);vB('vWood',0,oy+.04,oz+.04,ow,oh,1.05,0,wood);
-  for(let k=-3;k<=3;k++)vB('vWood',k*.36,oy+.22,oz+.59,.06,oh-.38,.06,0,trim);
-  vB('vWinLit',0,oy+.32,oz+.53,ow-.42,oh-.62,.06,0);
-  vnHipRoof('vHipCu',0,oy+oh+.04,oz,ow+.18,1.15,.68,0,cu,.24);}
- for(const x of[-2.55,2.55])vnStrip(x,c2+.85,D3/2+.02,0,.58,2.45,'vWood',wood);
- for(const s of[-1,1]){vnWin(s*W3/2,c2+1.35,-2.1,s*Math.PI/2,1.05,1.45,'lit','vWood',wood,true);vnWin(s*W3/2,c2+1.35,2.1,s*Math.PI/2,1.05,1.45,'lit','vWood',wood,true);}
- for(const x of[-2.1,0,2.1])vnWin(x,c2+1.4,-D3/2,Math.PI,1.0,1.35,'lit','vWood',wood);
- const c3=c2+H3+.30;vnBand('vWood',0,c2+H3,0,W3+.36,.30,D3+.36,0,or,.40);
+ const W3=8.2,D3=8.2,H3=4.1,ox3=-(W1-W3)/2,oz3=-(D1-D3)/2;
+ vnBody('vPlaster',ox3,c2,oz3,W3,H3,D3,0,pl.clone().multiplyScalar(1.03),{t:.34});
+ for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',ox3+sx*(W3/2-.04),c2,oz3+sz*(D3/2-.04),.17,H3,wood);
+ vnBand('vWood',ox3,c2+1.95,oz3,W3+.22,.18,D3+.22,0,wood,.24);
+ {const oz=oz3+D3/2+.56,ow=2.9,oh=2.45,oy=c2+.85;
+  for(const x of[-1.1,0,1.1])vBeam([ox3+x,oy-.65,oz3+D3/2-.05],[ox3+x,oy+.05,oz+.36],.14,wood);
+  vB('vWood',ox3,oy-.12,oz,ow+.16,.16,1.15,0,wood);vB('vWood',ox3,oy+.04,oz+.04,ow,oh,1.05,0,wood);
+  for(let k=-3;k<=3;k++)vB('vWood',ox3+k*.36,oy+.22,oz+.59,.06,oh-.38,.06,0,trim);
+  vB('vWinLit',ox3,oy+.32,oz+.53,ow-.42,oh-.62,.06,0);
+  vnHipRoof('vHipCu',ox3,oy+oh+.04,oz,ow+.18,1.15,.68,0,cu,.24);}
+ for(const x of[-2.55,2.55])vnStrip(ox3+x,c2+.85,oz3+D3/2+.02,0,.58,2.45,'vWood',wood);
+ for(const s of[-1,1]){vnWin(ox3+s*W3/2,c2+1.35,oz3-2.1,s*Math.PI/2,1.05,1.45,'lit','vWood',wood,true);vnWin(ox3+s*W3/2,c2+1.35,oz3+2.1,s*Math.PI/2,1.05,1.45,'lit','vWood',wood,true);}
+ for(const x of[-2.1,0,2.1])vnWin(ox3+x,c2+1.4,oz3-D3/2,Math.PI,1.0,1.35,'lit','vWood',wood);
+ const c3=c2+H3+.30;vnBand('vWood',ox3,c2+H3,oz3,W3+.36,.30,D3+.36,0,or,.40);
  // tier 4: upper belvedere & deep corbelled cornice
- const W4=7.6,D4=7.6,H4=3.5;
- vnBody('vPlaster',0,c3,0,W4,H4,D4,0,pl,{t:.32});
- for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',sx*(W4/2-.04),c3,sz*(D4/2-.04),.16,H4,wood);
- vnBand('vPlaster',0,c3+H4-.55,0,W4+.18,.32,D4+.18,0,or,.22);
- for(let f=0;f<4;f++){const a=f*Math.PI/2;for(const u of[-1.85,1.85]){const p=loc(0,0,u,W4/2,a);vnWin(p[0],c3+1.05,p[1],a,1.0,1.45,'lit','vWood',or);}}
- const cTop=vnCornice('vStone',0,c3+H4,0,W4,D4,0,or,3,true);
+ const W4=7.6,D4=7.6,H4=3.5,ox4=-(W1-W4)/2,oz4=-(D1-D4)/2;
+ vnBody('vPlaster',ox4,c3,oz4,W4,H4,D4,0,pl,{t:.32});
+ for(const sx of[-1,1])for(const sz of[-1,1])vPst('vPost',ox4+sx*(W4/2-.04),c3,oz4+sz*(D4/2-.04),.16,H4,wood);
+ vnBand('vPlaster',ox4,c3+H4-.55,oz4,W4+.18,.32,D4+.18,0,or,.22);
+ for(let f=0;f<4;f++){const a=f*Math.PI/2;for(const u of[-1.85,1.85]){const p=loc(ox4,oz4,u,W4/2,a);vnWin(p[0],c3+1.05,p[1],a,1.0,1.45,'lit','vWood',or);}}
+ const cTop=vnCornice('vStone',ox4,c3+H4,oz4,W4,D4,0,or,3,true);
  // corner roof parapet & 4 copper-capped corner pinnacles
- for(const sx of[-1,1])for(const sz of[-1,1]){const px=sx*(W4/2-.55),pz=sz*(D4/2-.55);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const px=ox4+sx*(W4/2-.55),pz=oz4+sz*(D4/2-.55);
   vB('vStone',px,cTop,pz,.95,.95,.95,0,st);kput('vPyrCu',[px,cTop+.95,pz],null,[1.15,.85,1.15],cu);vBall('vFinial',px,cTop+1.9,pz,.14,gold);}
- // 4-SIDED OPEN-LOUVRED BADGIR WIND-CATCHER HEAD (y = cTop .. ~26.6 m)
- const BW=5.2,BH=4.0,by=cTop+.28;
- vB('vStone',0,cTop,0,BW+.55,.28,BW+.55,0,stD);
- // 4 corner masonry piers + 4 mid-face mullions + dark interior shaft floor so wind shafts read deeply open
- vB('vDarkB',0,by,0,BW-1.1,.18,BW-1.1,0);
- for(const sx of[-1,1])for(const sz of[-1,1])vB('vStone',sx*(BW/2-.34),by,sz*(BW/2-.34),.68,BH,.68,0,orSt);
- for(let f=0;f<4;f++){const a=f*Math.PI/2,m=loc(0,0,0,BW/2-.24,a);vB('vStone',m[0],by,m[1],.42,BH,.48,a,st);
+ // 4-SIDED OPEN-LOUVRED BADGIR WIND-CATCHER HEAD (y = cTop .. ~26.6 m), over tier 4's centre
+ const BW=5.2,BH=4.0,by=cTop+.28,bx=ox4,bz=oz4;
+ vB('vStone',bx,cTop,bz,BW+.55,.28,BW+.55,0,stD);
+ // 4 corner masonry piers + 4 mid-face mullions + the shaft's plank floor
+ vB('vWood',bx,by,bz,BW-1.1,.18,BW-1.1,0,wood);   /* the shaft's plank floor (a dark plate read as a void: Travis, 2026-12-10) */
+ for(const sx of[-1,1])for(const sz of[-1,1])vB('vStone',bx+sx*(BW/2-.34),by,bz+sz*(BW/2-.34),.68,BH,.68,0,orSt);
+ for(let f=0;f<4;f++){const a=f*Math.PI/2,m=loc(bx,bz,0,BW/2-.24,a);vB('vStone',m[0],by,m[1],.42,BH,.48,a,st);
   // twin open-louvred wind-intake bays per face: 6 angled hardwood louvre slats + projecting tie-poles
   for(const bu of[-1.12,1.12]){
-   for(let l=0;l<6;l++){const ly=by+.52+l*.54,lp=loc(0,0,bu,BW/2-.22,a);
+   for(let l=0;l<6;l++){const ly=by+.52+l*.54,lp=loc(bx,bz,bu,BW/2-.22,a);
     vBq('vWood',lp[0],ly,lp[1],1.48,.07,.32,vQ(a,.46,0),wood);}
-   for(const py of[by+1.35,by+2.95]){const a0=loc(0,0,bu,BW/2-.45,a),a1=loc(0,0,bu,BW/2+.42,a);vBeam([a0[0],py,a0[1]],[a1[0],py,a1[1]],.08,wood);}}}
+   for(const py of[by+1.35,by+2.95]){const a0=loc(bx,bz,bu,BW/2-.45,a),a1=loc(bx,bz,bu,BW/2+.42,a);vBeam([a0[0],py,a0[1]],[a1[0],py,a1[1]],.08,wood);}}}
  // internal X-diagonal masonry wind-baffle vanes dividing the shaft into 4 quadrants
- vB('vPlaster',0,by+.1,0,BW*1.12,BH-.15,.22,Math.PI/4,pl);
- vB('vPlaster',0,by+.1,0,BW*1.12,BH-.15,.22,-Math.PI/4,pl);
+ vB('vPlaster',bx,by+.1,bz,BW*1.12,BH-.15,.22,Math.PI/4,pl);
+ vB('vPlaster',bx,by+.1,bz,BW*1.12,BH-.15,.22,-Math.PI/4,pl);
  // badgir crown cornice, ribbed copper pyramidal cap & tall copper finial
- const bTop=vnCornice('vStone',0,by+BH,0,BW,BW,0,or,2,true);
- vnPyrRoof('vPyrCu',0,bTop,0,BW+.2,BW+.2,1.55,0,cu,.48);
- vPst('vPipeC',0,bTop+1.45,0,.11,1.35,cu);vBall('vFinial',0,bTop+2.2,0,.28,gold);vBall('vFinial',0,bTop+2.9,0,.16,gold);
+ const bTop=vnCornice('vStone',bx,by+BH,bz,BW,BW,0,or,2,true);
+ vnPyrRoof('vPyrCu',bx,bTop,bz,BW+.2,BW+.2,1.55,0,cu,.48);
+ vPst('vPipeC',bx,bTop+1.45,bz,.11,1.35,cu);vBall('vFinial',bx,bTop+2.2,bz,.28,gold);vBall('vFinial',bx,bTop+2.9,bz,.16,gold);
  vnBannerPole(W1/2-.4,Y0,D1/2+.55,0,6.2,or);}
 
 // ---------------------------------------------------------------- village domed shrine (#39 small, 9 x 12 m): core/hamlet Iziz religious slot
@@ -262,7 +265,7 @@ function buildVernShrineSmall(G,o){reseed(7551+(o.v|0));
  vPst('vPipeC',0,dy+dH-.05,CZ,.12,.95,cu);vBall('vFinial',0,dy+dH+.95,CZ,.24,gold);
  // forecourt incense brazier + votive lamps & bell frame
  {const bz=FZ+2.95;vPst('vPostS',0,PY,bz,.46,.42,stD);vPst('vPipeC',0,PY+.42,bz,.52,.24,cu);
-  vB('vDarkB',0,PY+.64,bz,.62,.05,.62,0);vBall('vEmber',0,PY+.72,bz,.16);vBall('vEmber',.14,PY+.7,bz-.08,.11);}
+  vB('vStone',0,PY+.64,bz,.62,.05,.62,0,vC(0x8a8078));   /* the brazier's ash bed */vBall('vEmber',0,PY+.72,bz,.16);vBall('vEmber',.14,PY+.7,bz-.08,.11);}
  for(const s of[-1,1])vnLampPost(s*2.85,PY,FZ+3.1,2.7);
  {const bx=-3.25,bz=FZ+1.5;for(const s of[-1,1])vPst('vPost',bx+s*.55,PY,bz,.07,2.35,wood);
   vB('vWood',bx,PY+2.35,bz,1.35,.14,.18,0,wood);vBall('vFinial',bx,PY+1.95,bz,.26,gold,1.25);}}
@@ -287,7 +290,7 @@ function buildVernTownShrine(G,o){reseed(7561+(o.v|0));
   // grand bronze-and-ashlar incense altar brazier in the centre of the forecourt
   const bz=FZ+3.85;vPst('vPostS',0,Y0,bz,1.15,.36,stD);vPst('vPostS',0,Y0+.36,bz,.82,.55,orSt);
   vPst('vPipeC',0,Y0+.91,bz,.95,.36,cu);vBq('vHoop',0,Y0+1.1,bz,.98,.98,1,qEuler(Math.PI/2,0,0),gold);
-  vB('vDarkB',0,Y0+1.24,bz,1.15,.06,1.15,0);
+  vB('vStone',0,Y0+1.24,bz,1.15,.06,1.15,0,vC(0x8a8078));   /* the altar brazier's ash bed */
   for(let e=0;e<6;e++){const a=e/6*TAU;vBall('vEmber',Math.cos(a)*.32,Y0+1.34,bz+Math.sin(a)*.32,.15);}
   vBall('vEmber',0,Y0+1.42,bz,.22);
   // flanking copper incense censers on tripods & Izani banners
