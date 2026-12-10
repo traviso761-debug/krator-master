@@ -20,6 +20,18 @@
    "piece:over a void": 0,
    "unfurnished": 44
   },
+  "kits/highlands/dist/highlands.html highlands": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 62,
+   "door:not opened": 71,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 45,
+   "piece:over a void": 116,
+   "reach": 187,
+   "sparse": 91,
+   "unfurnished": 0
+  },
   "kits/marr/dist/marr-kit.html vassal-palace": {
    "door:into a wall": 8,
    "door:not opened": 0,
@@ -71,6 +83,18 @@
    "piece:over a void": 0,
    "unfurnished": 0
   },
+  "settlements/dalab/dist/dalab-set.html dalab": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 22,
+   "door:not opened": 8,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 18,
+   "piece:over a void": 3,
+   "reach": 49,
+   "sparse": 15,
+   "unfurnished": 0
+  },
   "settlements/drum/dist/drum.html drum --skip-units ^(arcology|forest_ring_arcology)$": {
    "door:into a wall": 450,
    "door:not opened": 743,
@@ -109,6 +133,18 @@
    "sparse": 0,
    "unfurnished": 0
   },
+  "settlements/jimjam/dist/jimjam.html jimjam": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 1,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 3,
+   "piece:over a void": 31,
+   "reach": 2,
+   "sparse": 23,
+   "unfurnished": 0
+  },
   "settlements/longsong/dist/longsong.html longsong": {
    "door:into a wall": 49,
    "door:not opened": 18,
@@ -117,6 +153,42 @@
    "height:floor": 3,
    "piece:over a void": 10,
    "unfurnished": 1
+  },
+  "settlements/opal-ford/dist/opal-ford.html opal-ford": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 1,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 2,
+   "sparse": 7,
+   "unfurnished": 0
+  },
+  "settlements/qiblai/dist/qiblai.html qiblai-city": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 28,
+   "door:not opened": 29,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 231,
+   "piece:over a void": 0,
+   "reach": 172,
+   "sparse": 106,
+   "unfurnished": 0
+  },
+  "settlements/strongwall/dist/strongwall.html strongwall": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 4,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
   },
   "settlements/tempest/dist/tempest.html tempest": {
    "door:into a wall": 90,
