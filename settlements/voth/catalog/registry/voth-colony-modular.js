@@ -103,11 +103,31 @@
         return !H.frame.cells.some(o => o !== c && Math.abs(topOf(o) - myTop) < 0.3 &&
           (ed === 'E' ? Math.abs(o.x - k) < 1e-6 : ed === 'W' ? Math.abs(o.x + o.w - k) < 1e-6 : ed === 'S' ? Math.abs(o.z - k) < 1e-6 : Math.abs(o.z + o.d - k) < 1e-6));
       };
-      const openP = freeEnd(edP), openN = freeEnd(edN), horn = !!p.horn;
-      const endOf = open => open ? (horn ? 1.2 : EAVE) : 0;
-      const eP = endOf(openP), eN = endOf(openN), uP = len / 2 + eP, uN = -(len / 2 + eN), along = uP - uN;
+      /* an end butted against a taller neighbour (the chapel's sacristy against the nave's side, a range against its
+         tower) is buried: no gable, no horn, no overhang, and the strips run on under the neighbour's roof until its slope
+         covers our ridge (the owner's "still roof gap" on the chapel: the sacristy's horned gable stood off the nave) */
+      const tanOf = o => Math.tan((o.pitch || 45) * Math.PI / 180), spanOf = o => o.dir === 'x' ? o.d : o.w;
+      const ridgeOf = o => topOf(o) + spanOf(o) / 2 * tanOf(o), myRidge = ridgeOf(c);
+      const buriedBy = ed => {
+        const k = ed === 'E' ? c.x + c.w : ed === 'W' ? c.x : ed === 'S' ? c.z + c.d : c.z, ew = ed === 'E' || ed === 'W';
+        let best = null;
+        for (const o of H.frame.cells) {
+          if (o === c || ridgeOf(o) < myRidge + 0.3) continue;
+          const face = ed === 'E' ? o.x : ed === 'W' ? o.x + o.w : ed === 'S' ? o.z : o.z + o.d;
+          if (Math.abs(face - k) > 1e-6) continue;
+          const lap = ew ? Math.min(c.z + c.d, o.z + o.d) - Math.max(c.z, o.z) : Math.min(c.x + c.w, o.x + o.w) - Math.max(c.x, o.x);
+          if (lap > 0.3 && (!best || ridgeOf(o) > ridgeOf(best))) best = o;
+        }
+        if (!best) return 0;
+        if (best.dir === c.dir) return 0.15;   /* its gable wall stands across our end: tuck the strips into it */
+        return Math.max(0.2, Math.min(spanOf(best) / 2, (myRidge + 0.3 - topOf(best)) / tanOf(best)));
+      };
+      const bP = buriedBy(edP), bN = buriedBy(edN);
+      const openP = !bP && freeEnd(edP), openN = !bN && freeEnd(edN), horn = !!p.horn;
+      const endOf = (open, b) => b ? b : open ? (horn ? 1.2 : EAVE) : 0;
+      const eP = endOf(openP, bP), eN = endOf(openN, bN), uP = len / 2 + eP, uN = -(len / 2 + eN), along = uP - uN;
       const half = span / 2 + EAVE, tan = Math.tan((c.pitch || 45) * Math.PI / 180), rise = half * tan, y0 = g.top - EAVE * tan;
-      const N = horn ? 10 : 4, th = p.thatch ? 0.28 : 0.14;
+      const N = horn ? 16 : 4, th = p.thatch ? 0.28 : 0.14;
       const [col, fam] = roof === 'r_tile' || roof === 'r_hornedTile' ? [C.tile, FAM.tile] : roof === 'r_copper' ? [COPPER, FAM.copper] : thatchOf(roof);
       const at = (u, y, v) => alongX ? [g.cx + u, y, g.cz + v] : [g.cx + v, y, g.cz + u];
       /* the ridge's height at u: the sag in the middle, the sweep up towards an open horned end */
@@ -117,14 +137,24 @@
         return y0 + rise - 0.4 * (1 - s * s) + (open ? 1.5 * Math.pow(Math.max(0, (s - 0.45) / 0.55), 2) : 0);
       };
       const ridge = [];
+      for (let i = 0; i < N; i++) { const um = uN + (i + 0.5) * along / N; ridge.push([um, ridgeY(um)]); }
       for (let i = 0; i < N; i++) {
-        const u0 = uN + i * along / N, um = u0 + along / N / 2, ry = ridgeY(um);
-        ridge.push([um, ry]);
-        /* strips overlap their neighbours by 0.2 m, so a step in the ridge never opens a slit */
+        const um = ridge[i][0], ry = ridge[i][1];
+        /* strips overlap their neighbours by 0.2 m, and a strip is as thick as its step to either neighbour at the ridge,
+           so its side face closes the step: the sweep to a horned end opened slits between flat strips (the owner's
+           "still roof gap" on the chapel's nave) */
         const wS = along / N + (i === 0 || i === N - 1 ? 0.04 : 0.2);
-        for (const sg of [1, -1]) {
-          const a = at(um, y0, sg * half), b = at(um, ry, 0);
-          F.beam(a[0], a[1], a[2], b[0], b[1], b[2], alongX ? wS : th, alongX ? th : wS, col, fam);
+        const step = Math.max(i > 0 ? Math.abs(ry - ridge[i - 1][1]) : 0, i + 1 < N ? Math.abs(ry - ridge[i + 1][1]) : 0);
+        /* the step is nothing at the eave and all of it at the ridge: a stepped strip is laid in four pieces, each as thick
+           as the step where it ends, so the eave keeps its thin edge */
+        const K = step > th / 2 ? 4 : 1;
+        for (const sg of [1, -1]) for (let j = 0; j < K; j++) {
+          const f0 = j / K, f1 = (j + 1) / K, ext = K > 1 && j + 1 < K ? 0.03 : 0;
+          const tS = Math.max(th, K > 1 ? step * f1 + th : th);
+          /* the extra thickness hangs below the roof plane only, so the top stays one smooth sweep */
+          const Ls = Math.hypot(half, ry - y0), dn = (tS - th) / 2, nv = -sg * (ry - y0) / Ls * dn, ny = -half / Ls * dn;
+          const a = at(um, y0 + (ry - y0) * f0 + ny, sg * half * (1 - f0) + nv), b = at(um, y0 + (ry - y0) * (f1 + ext) + ny, sg * half * (1 - f1 - ext) + nv);
+          F.beam(a[0], a[1], a[2], b[0], b[1], b[2], alongX ? wS : tS, alongX ? tS : wS, col, fam);
         }
       }
       /* the ridge roll over the strips' meeting line */
@@ -404,8 +434,11 @@
       const x = a.x + sx, z = a.z + sz, w = a.w, d = a.d, id = a.part;
       const [tc, tf] = thatchOf(slot('c0.roof') === 'r_grass' ? 'r_grass' : 'r_palm');
       const little = (h, col, fam, pitch) => {   /* a small saddle on a box, ridge along x */
-        const tan = Math.tan((pitch || 45) * Math.PI / 180), rise = (d / 2 + 0.3) * tan;
-        for (const sg of [1, -1]) F.beam(x, h, z + sg * (d / 2 + 0.3), x, h + rise, z, w + 0.5, 0.18, col, fam);
+        /* the eave starts below the wall head by its overhang, so the roof sits on the wall plate, and both gables are
+           boarded up to the roof line (the owner's "gable gap" on the bahay's kitchen) */
+        const tan = Math.tan((pitch || 45) * Math.PI / 180), ov = 0.3, y0 = h - ov * tan, rise = (d / 2 + ov) * tan;
+        for (const sg of [1, -1]) F.beam(x, y0, z + sg * (d / 2 + ov), x, y0 + rise, z, w + 0.5, 0.18, col, fam);
+        for (const sg of [1, -1]) F.pyrRoof(x + sg * (w / 2 - 0.04), h - 0.05, z, 0.08, (d / 2) * tan + 0.05, d, 0, C.timber, FAM.timber);
       };
       if (id === 'an_kitchen') {
         F.box(x, 0, z, w, 2.2, d, 0, C.stone, C.stoneFam);
@@ -453,9 +486,9 @@
         F.box(x, 0, z - d / 2 + 0.25, w, 2.4, 0.5, 0, C.stone, C.stoneFam);
         for (let i = 0; i <= 4; i++) { const zz = z - d / 2 + 0.6 + (d - 0.9) * i / 4; F.box(x + w / 2 - 0.15, 0, zz, 0.2, 2.4, 0.2, 0, C.timber, FAM.timber); F.box(x - w / 2 + 0.15, 0, zz, 0.2, 2.4, 0.2, 0, C.timber, FAM.timber); }
         for (let i = 1; i < 4; i++) F.box(x, 0, z - d / 2 + d * i / 4, w - 0.4, 1.3, 0.08, 0, shade(C.timber, 0.1), FAM.timber);
-        const tan = Math.tan(45 * Math.PI / 180), rise = (w / 2 + 0.4) * tan;
-        for (const sg of [1, -1]) F.beam(x + sg * (w / 2 + 0.4), 2.4, z, x, 2.4 + rise, z, 0.18, d + 0.6, tc, tf);
-        for (const sg of [1, -1]) F.pyrRoof(x, 2.4, z + sg * d / 2, w, rise - 0.1, 0.08, 0, C.timber, FAM.timber);
+        const tan = Math.tan(45 * Math.PI / 180), y0 = 2.4 - 0.4 * tan, rise = (w / 2 + 0.4) * tan;
+        for (const sg of [1, -1]) F.beam(x + sg * (w / 2 + 0.4), y0, z, x, y0 + rise, z, 0.18, d + 0.6, tc, tf);
+        for (const sg of [1, -1]) F.pyrRoof(x, 2.35, z + sg * (d / 2 - 0.04), w, (w / 2) * tan + 0.05, 0.08, 0, C.timber, FAM.timber);
       } else if (id === 'an_privy') {
         F.box(x, 0, z, w, 2.0, d, 0, BAMBOO, FAM.bamboo);
         F.beam(x, 2.3, z - d / 2 - 0.15, x, 2.0, z + d / 2 + 0.15, w + 0.3, 0.12, tc, tf);
