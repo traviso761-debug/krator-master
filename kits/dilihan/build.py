@@ -5,6 +5,7 @@
     python3 tools/build.py kits/dilihan     # build dist/dilihan.html, dist/dilihan.tex.dilihan.js & build-inputs.json
     python3 build.py --modular              # build dist/dilihan-modular.html (DILMOD modular houses + hollow interiors)
     python3 build.py --halls                # build dist/dilihan-halls.html (the Order's chapterhouse, HM-13b, on core/hall)
+    python3 build.py --frontier             # build dist/dilihan-frontier.html (DLFMOD north-basin homesteads, PLAN-FRONTIER.md D1)
     python3 build.py --list-sources         # the repo files the page is made of (tools/dep_graph.py)
 
 The default page is the kit sheet on the Iziz Vernacular contract (kits/iziz-vernacular/sheet.py) with kits/iziz-vernacular
@@ -14,7 +15,10 @@ read in place, this kit's fragments (dilihan.py FILES: 69r..73d), and targets/sh
 dist/dilihan-modular.html while keeping dist/dilihan.html intact. With --halls, it takes core/hall (KHALL, the chapters 60/70)
 and core/modhouse under it, the kit's record and dress (extra/87hr, 87hs), the Vernacular helper layer's hall and chapter
 drawers, views and furnishing pass read in place (kits/iziz-vernacular/extra/87ha, 87hc, 91v, 94h) and targets/halls/ into
-dist/dilihan-halls.html (core/hall/PLAN-CHAPTERHOUSES.md, C2)."""
+dist/dilihan-halls.html (core/hall/PLAN-CHAPTERHOUSES.md, C2). With --frontier, it takes core/modhouse, the frontier record,
+planner and houses (extra/88s, 88t, 88u), kits/north-basin's hulk parts (src/40-nb-hulk-record.js, read in place) and its
+materials as a second pack ('northbasin', 88x5-nb-matlib-pack.js), and targets/frontier/ into dist/dilihan-frontier.html
+(PLAN-FRONTIER.md). Its manifest is build-manifest-frontier.json; build-manifest.json stays the sheet's."""
 import base64, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -89,6 +93,8 @@ def modular_furniture_bundle(extra=()):
 ksheet.port_lint(HERE)
 modular = '--modular' in sys.argv
 halls = '--halls' in sys.argv
+frontier = '--frontier' in sys.argv
+NB_DIR = os.path.join(ROOT, 'kits', 'north-basin')
 paths = kdil.full_paths(include_vern_buildings=True)
 generative = list(kvern.BUILDINGS + kdil.BUILDINGS)
 side = {}
@@ -125,16 +131,35 @@ if halls:
     generative.append('87hs-dil-halls.js')
     virtual[FURN_BUNDLE] = modular_furniture_bundle(['oidong'])   # the chapter's Order furniture (KHALL.ORDER_PIECES)
 
-S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target='modular' if modular else 'halls' if halls else 'sheet')
+if frontier:
+    # the north-basin frontier homesteads (PLAN-FRONTIER.md, D1): the record, its planner and drawer, the shared hulk parts
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import matlib_pack
+    paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+    paths['11-modhouse-seed.js'] = os.path.join(ROOT, 'core', 'modhouse', 'host', '11-modhouse-seed.js')
+    paths['88s0-nb-hulk-record.js'] = os.path.join(NB_DIR, 'src', '40-nb-hulk-record.js')
+    paths['88s1-nb-graveyard.js'] = os.path.join(NB_DIR, 'src', '42-nb-graveyard.js')   # the boat graveyard round Boatmurder (NBGRAVE)
+    paths['50-db-wrecks.js'] = os.path.join(ROOT, 'biomes', 'dambasins', 'src', '50-db-wrecks.js')   # DBW.hullOf: the hulk steads' hulls (D2)
+    paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88s-dil-frontier-record.js', '88t-dil-frontier-plan.js', '88u-dil-frontier-houses.js', '88v-dil-boatmurder.js')})   # 88v: Boatmurder and the wreck camps (D5)
+    generative.append('88u-dil-frontier-houses.js')
+    virtual['88x5-nb-matlib-pack.js'] = matlib_pack.fragment(NB_DIR, 'northbasin', side=side)
+    # the interiors drawn (2026-12-10): hollow houses planned and furnished as the modular page's are (69e, 95i, core/furnish)
+    paths['95i-iziz-interiors.js'] = os.path.join(ROOT, 'settlements', 'iziz', 'src', '95i-iziz-interiors.js')
+    paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
+    virtual[FURN_BUNDLE] = modular_furniture_bundle()
+
+target = 'modular' if modular else 'halls' if halls else 'frontier' if frontier else 'sheet'
+S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target=target)
 S['side'] = side
 S['pack'] = 'dilihan'
 BSRC.report()   # --list-sources: every file read above, then exit
-out = 'dilihan-modular.html' if modular else 'dilihan-halls.html' if halls else 'dilihan.html'
+out = 'dilihan-modular.html' if modular else 'dilihan-halls.html' if halls else 'dilihan-frontier.html' if frontier else 'dilihan.html'
 mf = os.path.join(HERE, 'build-manifest.json')
-prev_mf = open(mf, 'rb').read() if halls and os.path.isfile(mf) else None
+own_mf = 'build-manifest-halls.json' if halls else 'build-manifest-frontier.json' if frontier else None
+prev_mf = open(mf, 'rb').read() if own_mf and os.path.isfile(mf) else None
 ksheet.write(S, out, do_checks='--no-checks' not in sys.argv)
-if halls and os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is build-manifest-halls.json
-    with open(os.path.join(HERE, 'build-manifest-halls.json'), 'wb') as fh:
+if own_mf and os.path.isfile(mf):   # the sheet keeps build-manifest.json; this page's is its own
+    with open(os.path.join(HERE, own_mf), 'wb') as fh:
         fh.write(open(mf, 'rb').read())
     if prev_mf is not None:
         with open(mf, 'wb') as fh:
