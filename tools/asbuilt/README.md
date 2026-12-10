@@ -122,6 +122,7 @@ The adapter's first lines may carry headers that `asbuilt.py` reads:
 | `// asbuilt-init: <name>` | `adapters/<name>.init.js` runs before the page's own scripts (Playwright's init script): it can catch records a page builds and then throws away |
 | `// asbuilt-keep: <regex>` | only the buildings whose key matches (handed to the init script as `window.__ASB_CFG.keep`) |
 | `// asbuilt-base: <name>` | `adapters/<name>.base.js` is appended after the adapter: a shared adapter the page's own one configures |
+| `// asbuilt-root: repo` | the page is served from the repo root, not its own folder: a page that reads its sources in place by relative path (`settlements/voth/catalog/colony-interiors.html`) |
 
 `adapters/longsong.js` is the worked example (LS.ROOMS, LSIXD's units and cutaway, LSIX's records,
 `buildShellsForExport`). Another settlement whose rooms are records (`core/city`'s interiors, Verge, Voth's palace)

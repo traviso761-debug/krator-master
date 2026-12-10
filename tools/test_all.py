@@ -81,6 +81,8 @@ ASBUILT_NIGHTLY = [
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
+    # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
+    ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
 ]
 
 

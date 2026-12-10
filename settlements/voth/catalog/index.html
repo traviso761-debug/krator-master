@@ -39,6 +39,7 @@
 <script src="../../../core/modhouse/20-modhouse-donors.js"></script>
 <script src="mod/voth-mod-record.js"></script>
 <script src="mod/voth-scrap-mod-record.js"></script>
+<script src="mod/voth-colony-mod-record.js"></script>   <!-- the Throne colonies (PLAN-COLONY.md) -->
 <script src="../../../kits/catalog/krator-master-buildings-voth.js"></script>
 <script src="registry/voth-city-captured.data.js"></script>
 <script src="registry/voth-city-captured.js"></script>
@@ -52,11 +53,15 @@
 <script src="registry/voth-scrap.js"></script>   <!-- scrap Voth (PLAN-SCRAP.md): opt-in, not in the city build -->
 <script src="registry/voth-modular.js"></script>
 <script src="registry/voth-scrap-modular.js"></script>
+<script src="registry/voth-colony-modular.js"></script>   <!-- the Throne colonies: opt-in, not in the city build -->
 <!-- the library's detail maps for scrap Voth (materials.json -> tex/; KF_API.detailize, applied in layout.js) -->
 <script src="../../../core/catalog/krator-furniture-runtime.js"></script>
 <script src="tex/kf-tex.js"></script>
 <script src="../../../core/catalog/krator-furniture-detail.js"></script>
 <script src="../../../core/catalog/inspector.js"></script>
+<!-- core/ruins: the abandoned colony houses' wreckage is watched (nothing floats; layout.js _auditAll asserts it) -->
+<script src="../../../core/ruins/20-core-ruins.js"></script>
+<script src="../../../core/ruins/21-core-ruins-host.js"></script>
 <script src="layout.js"></script>
 </body>
 </html>
