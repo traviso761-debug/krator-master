@@ -80,6 +80,7 @@ ASBUILT_NIGHTLY = [
     # the Dilihan frontier homesteads, hollow since 2026-12-10 (kits/dilihan/asbuilt/REVIEW.md)
     ('kits/dilihan/dist/dilihan-frontier.html', 'dilihan-frontier', []),
     ('kits/yuni/dist/yuni-frontier.html', 'yuni-frontier', []),   # the frontier homesteads' interiors (kits/yuni/asbuilt/REVIEW.md)
+    ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
 ]
 
 

@@ -4,6 +4,7 @@
     python3 build.py                    # build the sheet (python3 tools/build.py kits/iziz-vernacular records its inputs)
     python3 build.py --modular          # build dist/iziz-vernacular-modular.html (IZMOD + cross-kit donor grafts + interiors)
     python3 build.py --halls            # build dist/iziz-vernacular-halls.html (the guild halls and mercenary halls: core/hall, extra/87h*)
+    python3 build.py --desert           # build dist/iziz-vernacular-desert.html (the desert tier: IZDMOD, extra/88s..88u; PLAN-DESERT.md)
     python3 build.py --no-checks        # skip the port lint and the shared-scope and seed checks
     python3 build.py --list-sources     # the repo files the page is made of (tools/dep_graph.py)
 
@@ -31,9 +32,45 @@ import vernacular as kvern   # the kit's file list
 CORE_RAND, CORE_TAGS, CORE_WALK = ksheet.CORE_RAND, ksheet.CORE_TAGS, ksheet.CORE_WALK   # core/rand, core/tags, core/walk (tools/check_core_use.py reads these names)
 MODULAR = '--modular' in sys.argv
 HALLS = '--halls' in sys.argv
+DESERT = '--desert' in sys.argv
 
 ksheet.port_lint(HERE)
-if HALLS:
+if DESERT:
+    # the desert tier (PLAN-DESERT.md, step D2): core/modhouse with the tier's record, parts and drawer (extra/88s..88u), the
+    # modular page's matlib, tags and furnishing pass read in place (targets/modular/), the rows from targets/desert/
+    paths = kvern.paths()
+    paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
+    for ef in ('88s-iz-desert-record.js', '88t-iz-desert-parts.js', '88u-iz-desert-houses.js', '88v-iz-desert-fixed.js'):
+        paths[ef] = os.path.join(HERE, 'extra', ef)
+    paths.update({f: os.path.join(HERE, 'targets', 'modular', f) for f in ('88y-vsheet-matlib.js', '91t-vsheet-tags.js', '94m-vsheet-furnish.js')})
+    for ff in ('50-core-furnish.js', '52-core-furnish-draw.js', '53-core-furnish-host.js'):
+        paths[ff] = os.path.join(ROOT, 'core', 'furnish', ff)
+    # the failing houses' fallen roofs are watched by core/ruins (targets/desert/91u), read in place
+    paths.update({f: os.path.join(ROOT, 'core', 'ruins', f) for f in ('20-core-ruins.js', '21-core-ruins-host.js')})
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'catalog'))
+    sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
+    import furniture_bundle, kit_bundle
+    furn_virt = {'69d-furniture-bundle.js': furniture_bundle.bundle(['iziz', 'generic', 'generic-goods', 'jobs', 'arms']) + kit_bundle.bundle(['iziz', 'iziz-desert'])}
+    S = ksheet.compose(HERE, paths, generative=kvern.BUILDINGS + ['88u-iz-desert-houses.js', '88v-iz-desert-fixed.js'], pack='iziz-vernacular',
+                       virtual=furn_virt, target='desert')
+    # the tier's own pack (desert/materials.json, desert/tex/): kept out of the kit's pack so the pages that carry that one
+    # (the kit's other sheets, Verge, Dilihan, Jimjam, Blakhed) do not carry the desert's maps; targets/desert/88y2 binds it
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'textures'))
+    import matlib_pack
+    S['bodies']['88x2-desert-pack.js'] = matlib_pack.fragment(os.path.join(HERE, 'desert'), 'iziz-desert', side=S['side'])
+    S['scoped'].add('88x2-desert-pack.js')
+    S['order'] = sorted(S['bodies'])
+    BSRC.report()
+    mf = os.path.join(HERE, 'build-manifest.json')
+    prev_mf = open(mf, 'rb').read() if os.path.isfile(mf) else None
+    ksheet.write(S, 'iziz-vernacular-desert.html', do_checks='--no-checks' not in sys.argv)
+    if os.path.isfile(mf):
+        with open(os.path.join(HERE, 'build-manifest-desert.json'), 'wb') as fh:
+            fh.write(open(mf, 'rb').read())
+        if prev_mf is not None:
+            with open(mf, 'wb') as fh:
+                fh.write(prev_mf)
+elif HALLS:
     # the guild halls and mercenary halls (core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md H3; 2026-12-07): dist/iziz-vernacular-halls.html,
     # from targets/halls/, with core/hall (KHALL: the programmes, the set-out, the layout, the spec), core/modhouse under it, the kit's
     # record and dress (extra/87hr, 87hs) and the helper layer's hall drawer, views and furnishing pass (extra/87ha, 91v, 94h).

@@ -53,9 +53,11 @@ var MN_TOWN=(function(){
   mid_bluewash_townhouse:18,mid_djenne_house:16,mid_stacked_cubes:18,mid_round_tower_house:18,mid_courtyard_house:18,trade_shop_house:10,
   trade_tavern:10,trade_potter_yard:6,trade_smithy:7,trade_dyer_yard:7,trade_craft_shed:6,trade_caravanserai:90,trade_market_hall:6,
   poor_musgum:12,poor_egg_hut:8,poor_mud_house:10,poor_compound:16,rich_family_compound:44,rich_merchant_palace:30,rich_terrace_apartments:70,
-  rich_tower_house:26,civic_bathhouse:5,civic_bell_tower:1,civic_sankore_spire:4};
+  rich_tower_house:26,civic_bathhouse:5,civic_bell_tower:1,civic_sankore_spire:4,vern_merchant_tower:26,vern_shrine:4};
  /* the frontage left open, by quarter: yards, courts, the gardens' plots (rules.vacant) */
- const VACANT={old:.1,lake:.2,yuni:.05,izani:.05,gardens:.05};
+ /* old .15 (was .1) since the Vernacular's tower and shrine replaced the stand-ins (2026-12-10): the layout reflowed and the
+    census ran 7% over the tune; .15 brings it back to 15,246 */
+ const VACANT={old:.15,lake:.2,yuni:.05,izani:.05,gardens:.05};
  const Q=(q,o)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[q+'.'+k,v.map(key=>[key,0])]));
  const CLASSES=Object.assign(
   /* the standard names are the old town's (core/city reads 'middle' for its spacing rule and 'rich' for a civic lot's fallback) */
@@ -107,9 +109,11 @@ var MN_TOWN=(function(){
    {key:'civic_bell_tower',v:0,near:'caravan'},{key:'trade_smithy',v:0,near:'caravan'},{key:'trade_smithy',v:0,near:'serai'},
    {key:'trade_tavern',v:0,near:'caravan'},{key:'trade_tavern',v:0,near:'yuni'},{key:'ds_jabal_caravanserai',v:0,near:'serai'},
    /* the Izani merchant houses: three houses' seats and their towers, the counting houses, the resin stores, the shrine */
-   {key:'civic_sankore_spire',v:0,near:'crown'},{key:'vern_house_rich_a',v:0,near:'crown'},{key:'rich_tower_house',v:0,near:'crown'},
-   {key:'vern_house_rich_b',v:0,near:'izani'},{key:'rich_tower_house',v:0,near:'izani'},{key:'vern_house_rich_a',v:0,near:'izgate'},
-   {key:'rich_tower_house',v:0,near:'izgate'},{key:'vern_customs_house',v:0,near:'izgate'},{key:'vern_scribe',v:0,near:'izani'},
+   /* the tower and the shrine are the Vernacular's own since 2026-12-10 (PROPS-NEEDED #38, #39; kits/iziz-vernacular PLAN-DESERT.md D4):
+      they were Yuni's rich_tower_house and civic_sankore_spire standing in */
+   {key:'vern_shrine',v:0,near:'crown'},{key:'vern_house_rich_a',v:0,near:'crown'},{key:'vern_merchant_tower',v:0,near:'crown'},
+   {key:'vern_house_rich_b',v:0,near:'izani'},{key:'vern_merchant_tower',v:0,near:'izani'},{key:'vern_house_rich_a',v:0,near:'izgate'},
+   {key:'vern_merchant_tower',v:0,near:'izgate'},{key:'vern_customs_house',v:0,near:'izgate'},{key:'vern_scribe',v:0,near:'izani'},
    {key:'vern_scribe',v:0,near:'crown'},{key:'vern_warehouse',v:0,near:'izgate'},{key:'vern_warehouse',v:0,near:'izgate'},
    {key:'vern_warehouse',v:0,near:'izani'},{key:'vern_market',v:0,near:'izani'},{key:'vern_watch_house',v:0,near:'izgate'},
    {key:'vern_apothecary',v:0,near:'izani'},
@@ -216,7 +220,7 @@ var MN_TOWN=(function(){
    if(hit){dropped.push({id:r.id,key:r.key,why:'stands in '+hit});lots.splice(i,1);kc.splice(i,1);}}
   /* the roles the sim reads (stage M3) */
   const ROLE={ds_jabal_spice_khan:'resin-khan',ds_jabal_caravanserai:'serai',vern_fish_landing:'fish-landing',vern_boatyard:'boatyard',
-   ds_vil_salt_shed:'drying-shed',trade_market_hall:'market',vern_market:'market',civic_sankore_spire:'shrine',rich_tower_house:'merchant-tower',
+   ds_vil_salt_shed:'drying-shed',trade_market_hall:'market',vern_market:'market',vern_shrine:'shrine',vern_merchant_tower:'merchant-tower',
    vern_customs_house:'counting-house',vern_scribe:'counting-house',vern_warehouse:'resin-store',ds_vil_saqiya_well:'well',ds_vil_granary:'store',
    ds_jabal_hammam_cistern:'cistern',ds_jabal_call_tower:'call-tower',civic_bell_tower:'bell',civic_bathhouse:'baths',ds_jabal_weaver_dyer:'cloth',
    trade_smithy:'repairs',ds_jabal_salt_warehouse:'salt-store',vern_watch_house:'watch'};

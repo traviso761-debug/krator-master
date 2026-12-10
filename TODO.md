@@ -319,6 +319,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   rooms are planned on a sheet; the Yuni frontier page answers under that name (`kits/yuni/src/66-yf-frontier-furnish.js` sets
   `window.LOCF = YFF`). Make it `YS_INTERIORS_ON` (or similar) that both set, and drop the alias. Changes every page on the sheet
   shell (Yuni, its chapters and frontier pages, Locus, Locus's chapters, the Eastern Abyssal kit).
+- **The Vernacular's merchant tower and shrines' rooms into `kits/interiors/sets/iziz.js`** (2026-12-10): they are in
+  `sets/iziz-desert.js`, which only the desert page takes, because `iziz.js` reaches about 600 pages. Move the three items
+  (`vern_merchant_tower`, `vern_shrine`, `vern_shrine#1`/`vern_shrine_small`) across so every page with the Vernacular plans them.
+
 - **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
   2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws
   the helper made (as `kits/xanadu/src/72-xa-helpers.js` `xnSkipRng` does) so the builder's stream stays as it was. The

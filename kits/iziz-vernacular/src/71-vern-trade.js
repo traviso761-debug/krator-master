@@ -85,7 +85,7 @@ function buildVernWorkshopA(G,o){reseed(7421+(o.v|0));const W=9,D=7,H=3.4;const 
  for(let k=0;k<7;k++)kput('vWood',HX?[W/2-1.6,.35+k*.16,1.0]:[W/2-1.2,.35+k*.16,-D*.1],qEuler(0,(HX?Math.PI/2:0)+rr(-.06,.06),0),[.28,.14,HX?2.6:4.2],wood.clone().multiplyScalar(rr(.85,1.1)));   // plank stack
  const SZ=HX?.95:D/2-3.2;for(const x of[-1,1])for(const s of[-1,1])kput('vWood',[x*.9+s*.35,.55,SZ],vQ(0,0,s*.35),[.08,1.1,.08],wood);kput('vWood',[0,1.05,SZ],null,[2.6,.14,.14],wood);   // sawhorses + beam
  for(let k=0;k<5;k++)vPst('vPostB',-W/2-1.2+rr(-.3,.3),0,-2+k*.9,rr(.18,.3),rr(1.5,3.2),vC(vPick(VPAL.woodPoor)),qEuler(Math.PI/2*.98,rng()*.3,0));   // logs lying outside
- vB('vDarkB',0,-.02,D/2+2.4,3.0,.06,1.2,0);for(const s of[-1,1])vB('vWood',s*1.6,0,D/2+2.4,.12,.3,1.3,0,wood);                                   // sawpit
+ vB('vClayB',0,-.02,D/2+2.4,3.0,.06,1.2,0,vC(0x5a4632));for(const s of[-1,1])vB('vWood',s*1.6,0,D/2+2.4,.12,.3,1.3,0,wood);                                   // sawpit
  vnCrate(W/2+.8,0,1.2,.9,.4,wood);vnBarrel(W/2+1,0,-.6,.4,1,wood);}
 // B — potter: plaster workshop with a domed clay kiln, drying racks of pots, chimney
 function buildVernWorkshopB(G,o){reseed(7431+(o.v|0));const W=8,D=7,H=3.2,Y0=.3;const wood=vC(vPick(VPAL.woodMid)),pl=vC(vPick(VPAL.adobe));
@@ -98,7 +98,7 @@ function buildVernWorkshopB(G,o){reseed(7431+(o.v|0));const W=8,D=7,H=3.2,Y0=.3;
  for(const s of[-1,1])vnWin(s*W/2,Y0+1.3,0,s*Math.PI/2,1.0,1.0,'open','vWood',wood,true);
  // kiln: a clay dome on a stone base with a stoke hole and a tall clay chimney; pots drying on shelves beside
  {const kx=W/2+3.2,kz=-.8;vB('vStone',kx,0,kz,3.6,.7,3.6,0,vC(0x8a7a6a));kput('vDomeP',[kx,.7,kz],null,[1.7,1.7,1.7],vC(0xa06a44));
-  vB('vDarkB',kx,.7,kz+1.55,.8,.7,.3,0);vBall('vEmber',kx,1.05,kz+1.5,.18);vPst('vClayPot',kx-.3,2.2,kz-.5,.28,2.2,vC(0xa06a44));vnChimney(kx-.3,4.4,kz-.5,.6,.2,true);
+  vB('vRustB',kx,.7,kz+1.55,.8,.7,.3,0);vBall('vEmber',kx,1.05,kz+1.5,.18);vPst('vClayPot',kx-.3,2.2,kz-.5,.28,2.2,vC(0xa06a44));vnChimney(kx-.3,4.4,kz-.5,.6,.2,true);
   for(let k=0;k<2;k++){vB('vWood',kx-.2,1.6+k*.8,kz+2.6,3.0,.08,.5,0,wood);for(let j=0;j<6;j++)vPst('vClayPot',kx-1.5+j*.55,1.68+k*.8,kz+2.6,.15,.35,vC(vPick([0xb08a6a,0x9a5a38])));}
   for(const s of[-1,1])vPst('vPost',kx-.2+s*1.5,0,kz+2.6,.06,2.6,wood);}
  vnBarrel(-W/2-.8,0,D/2-1.4,.42,1.0,wood);vB('vClayB',-W/2-1.0,0,-1.6,1.4,.6,1.4,.3,vC(0x8a5a3a));   // clay heap
@@ -115,7 +115,7 @@ function buildVernSmithy(G,o){reseed(7441+(o.v|0));const W=11,D=8,H=3.8;const wo
  // back wall of plate and sheet, patched
  vB('vRustB',0,.2,-D/2+.15,W-.2,H-.2,.15,0);vnPatch(0,.2,-D/2+.15,0,W,H-.4,5);
  // forge hearth: stone block, ember bed, hood and a tall reclaimed-pipe stack through the roof
- {const fx=-2.6,fz=-D/2+1.6;vB('vStone',fx,.2,fz,2.8,1.1,2.0,0,vC(0x6a625a));vB('vDarkB',fx,1.3,fz,2.2,.15,1.4,0);for(let k=0;k<5;k++)vBall('vEmber',fx+rr(-.8,.8),1.42,fz+rr(-.5,.5),rr(.1,.2));
+ {const fx=-2.6,fz=-D/2+1.6;vB('vStone',fx,.2,fz,2.8,1.1,2.0,0,vC(0x6a625a));vB('vStone',fx,1.3,fz,2.2,.15,1.4,0,vC(0x5a4a40));for(let k=0;k<5;k++)vBall('vEmber',fx+rr(-.8,.8),1.42,fz+rr(-.5,.5),rr(.1,.2));
   kput('vRustB',[fx,2.9,fz],null,[2.6,1.2,1.8],null);kput('vRustB',[fx,2.3,fz],null,[3.0,.2,2.2],null);vnChimney(fx,3.5,fz,H+4.2,.42,true);}
  // anvil on a stump, quench barrel, bellows box, workbench with tongs
  vPst('vPostB',.6,.2,-.4,.34,.75,wood);vB('vIron',.6,.95,-.4,1.1,.35,.4,0,iron);vB('vIron',.6,1.3,-.4,.5,.12,.3,0,iron);
