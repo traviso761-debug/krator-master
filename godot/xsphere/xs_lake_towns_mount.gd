@@ -85,6 +85,7 @@ func _bin_keep(t: Dictionary, pin: Vector2) -> void:
 		var w := float(L.get("w", 10.0)) + 2.0 * LOT_PAD
 		var d := float(L.get("d", 10.0)) + 2.0 * LOT_PAD
 		var p: Vector2 = e["p"]
+		_stamp(p)
 		var ca := cos(float(e["yaw"]))
 		var sa := sin(float(e["yaw"]))
 		var u := -w * 0.5
@@ -106,6 +107,7 @@ func _bin_keep(t: Dictionary, pin: Vector2) -> void:
 			var m := maxi(1, int(ceil(a.distance_to(b) / (KEEP_BIN * 0.5))))
 			for q in range(m + 1):
 				var c := a.lerp(b, float(q) / m)
+				_stamp(c)
 				var s := -half
 				while s <= half + 0.01:
 					_stamp(c + nrm * s)

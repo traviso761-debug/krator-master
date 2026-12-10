@@ -51,7 +51,7 @@ function xlGeo(key){if(XL_GEO[key])return XL_GEO[key];const S=XL.SPECS[key],F=xl
  const cx=xlOwnGround(F)?Math.max(L.half,L.benchHalf)+60:Infinity,core=cx<L.core.x?Object.assign({},L.core,{x:cx,fade:Math.min(L.core.fade,150)}):L.core;
  const G={key,S,F,L,stream:st?{x:st.x,drift:st.drift,to:st.to}:null,core,benches:[],
   wf:[-L.half-120,Math.max(L.half,st?st.x+60:-1e9)+120]};   /* the town's waterfront (tools/fit_lake_town.py's e0, e1) */
- L.benches.forEach(([d0,d1],i)=>{const x1=st?Math.min(L.benchHalf,st.x+st.drift*d0-60):L.benchHalf,x0=-L.benchHalf;
+ L.benches.forEach(([d0,d1],i)=>{const hi=L.benchE==null?L.benchHalf:Math.min(L.benchHalf,L.benchE),x1=st?Math.min(hi,st.x+st.drift*d0-60):hi,x0=-L.benchHalf;
   G.benches.push({i,d0,d1,x0,x1,y:+xlProf(F,(d0+d1)/2).toFixed(2)});});
  return XL_GEO[key]=G;}
 /* THE CONTOUR ROWS (layout.hug on an own-ground town; the owner, 2026-12-09: "less grid-like, hugging its canyon as it slopes

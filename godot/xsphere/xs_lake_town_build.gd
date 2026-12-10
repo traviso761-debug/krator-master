@@ -70,9 +70,10 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		body.add_child(cs)
 		nb += 1
 	st["box_colliders"] = nb
-	# the plinths: a house on the slope (its base at its highest corner) on coursed stone down to the ground (xs_lake_plinths.gd),
-	# limewashed rubble: a Tibetan house's whitewashed stone base (Weaver's shots, 2026-12-09; slate read as a dark box)
-	var pl: Dictionary = XsLakePlinths.build(lots, height, XaPbrMaterials.get_palette()["rubble_limewash"] as Material)
+	# the plinths and terraces: regular rows share continuous stepped lake-stone retaining walls crowned with flagstone coping and
+	# paved terrace decks (xs_lake_plinths.gd); Atitlan skirts use the same weathered lake stone below their undercrofts
+	var pal := XaPbrMaterials.get_palette()
+	var pl: Dictionary = XsLakePlinths.build(lots, height, pal["terrace_stone"] as Material, pal["flagstone"] as Material)
 	if pl["mesh"] != null:
 		parent.add_child(pl["mesh"] as Node)
 		parent.add_child(pl["body"] as Node)
