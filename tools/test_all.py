@@ -75,6 +75,7 @@ ASBUILT_NIGHTLY = [
     ('kits/talia/dist/talia.html', 'vassal-palace', []),
     ('kits/marr/dist/marr-kit.html', 'vassal-palace', []),
     ('settlements/voth/dist/voth-city.html', 'voth', ['--index-per-unit']),
+    ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
 ]
 
 

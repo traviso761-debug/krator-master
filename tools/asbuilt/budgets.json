@@ -20,6 +20,18 @@
    "piece:over a void": 0,
    "unfurnished": 44
   },
+  "kits/iziz-vernacular/dist/iziz-vernacular-desert.html iziz-desert": {
+   "door:barred by decoration": 0,
+   "door:into a wall": 0,
+   "door:not opened": 0,
+   "door:onto no room": 0,
+   "door:wrong room": 0,
+   "height:floor": 0,
+   "piece:over a void": 0,
+   "reach": 0,
+   "sparse": 0,
+   "unfurnished": 0
+  },
   "kits/marr/dist/marr-kit.html vassal-palace": {
    "door:into a wall": 8,
    "door:not opened": 0,

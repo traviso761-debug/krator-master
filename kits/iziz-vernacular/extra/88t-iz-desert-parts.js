@@ -47,6 +47,10 @@ const IZD_WALL={
 };
 
 /* the point on cell c's face e at the opening slot i (the record's own run), world-local to the house */
+/* the first of xs (points along a cell's street face) where a w-wide patch keeps 0.75 m clear of every opening there: null if none */
+function izdClearX(H,c,w,xs){const E=H._edges||(H._edges=IZDMOD.cellEdges(H)),ed=E[c.id].S,P=[];
+ for(let j=0;j<ed.n;j++)if(H.slots[c.id+'.S.'+j])P.push(izdSlotPoint(H,c,'S',j).x);
+ for(const x of xs)if(P.every(px=>Math.abs(px-x)>=w/2+.75))return x;return null;}
 function izdSlotPoint(H,c,e,i){
  const E=H._edges||(H._edges=IZDMOD.cellEdges(H)),ed=E[c.id][e],O=IZDMOD.cellOuter(H,c);
  const at=ed.fa+(ed.fb-ed.fa)*(i+.5)/ed.n;
@@ -60,7 +64,10 @@ function izdSlotPoint(H,c,e,i){
 const IZD_DRAW={
  /* doors (vnDoor cuts the hollow wall; the leaf stands in the room) */
  door_curtain:function(k){const w=.85;vnDoor(k.p.x,k.y,k.p.z,k.p.ry,w,1.85,'dzPPalmwood',k.col.wood,k.col.cloth,false);
-  const q=loc(k.p.x,k.p.z,0,.16,k.p.ry);vB('vClothB',q[0],k.y+.35,q[1],w+.1,1.5,.04,k.p.ry,k.col.cloth);},
+  /* the curtain tied back to one jamb, its rod across the head: the way stays open (the as-built probe read a drawn-across
+     curtain as a wall, and a walker cannot part one) */
+  const q=loc(k.p.x,k.p.z,-w/2+.12,.16,k.p.ry),r=loc(k.p.x,k.p.z,0,.16,k.p.ry);
+  vB('vClothB',q[0],k.y+.25,q[1],.22,1.55,.08,k.p.ry,k.col.cloth);vB('dzBPalmwood',r[0],k.y+1.8,r[1],w+.2,.05,.05,k.p.ry,k.col.wood);},
  door_palmboard:function(k){vnDoor(k.p.x,k.y,k.p.z,k.p.ry,.9,1.95,'dzBPalmwood',k.col.wood,k.col.wood,true);},
  door_barred:function(k){vnDoor(k.p.x,k.y,k.p.z,k.p.ry,.9,1.95,'dzBPalmwood',k.col.wood,k.col.wood,true);
   for(const dy of[.6,1.3]){const q=loc(k.p.x,k.p.z,0,.24,k.p.ry);vB('vIron',q[0],k.y+dy,q[1],1.2,.07,.07,k.p.ry);}},
@@ -100,7 +107,7 @@ const IZD_DRAW={
   vB('dzBOchre',x,k.top+h,z,s+.3,.22,s+.3,0,k.col.ochre);
   vB('dzBBrick',x,k.top+h+.22,z,s*.5,.3,s*.5,0,k.col.wall);},
  top_ladder:function(k){const q=[k.O.x0+.6,k.O.z1+.35];vnLadder(q[0],0,q[1],0,k.top+.9,k.col.wood);},
- top_jars:function(k){for(let i=0;i<3;i++)vBall('vGourd',k.O.x-.6+i*.55,k.top+.3,k.O.z-.4,.26,k.col.jar,1.2);},
+ top_jars:function(k){for(let i=0;i<3;i++)vBall('vGourd',k.O.x-.6+i*.55,k.top+.3,k.O.z-.4,.26,k.col.jar,.34);},
  top_sleepframe:function(k){const x=k.O.x+.4,z=k.O.z+.2;for(const s of[-1,1])for(const t of[-1,1])vPst('dzPPalmwood',x+s*.9,k.top,z+t*.45,.04,.6,k.col.wood);
   vB('dzBReed',x,k.top+.55,z,1.9,.06,1.0,0,k.col.reed);},
  top_dovecote:function(k){const x=k.O.x-k.O.w*.25,z=k.O.z;vPst('dzRMud',x,k.top,z,.7,1.6,k.col.wall);vBall('dzDMud',x,k.top+1.6,z,.7,k.col.wall,.6);
@@ -113,7 +120,7 @@ const IZD_ANNEX={
   vB('dzBMud',x+1.0,0,z,.5,1.6,.5,0,k.col.wall);vB('vDarkB',x,0,z+1.22,.6,.9,.06,0);},
  ann_oven:function(k){const[x,z]=k.at;vBall('dzDMud',x,0,z,.75,k.col.wall,1.0);vB('vDarkB',x,.12,z+.72,.36,.32,.06,0);},
  ann_pen:function(k){const[x,z]=k.at;vnFence(x,0,z,2.6,2.2,0,k.col.wood,true,1.1);},
- ann_resinstore:function(k){izdStore(k,k.col.wall);for(let i=0;i<3;i++)vBall('vGourd',k.at[0]-.6+i*.6,.25,k.at[1]+1.2,.22,k.col.jar,1.1);},
+ ann_resinstore:function(k){izdStore(k,k.col.wall);for(let i=0;i<3;i++)vBall('vGourd',k.at[0]-.6+i*.6,.25,k.at[1]+1.2,.22,k.col.jar,.32);},
  ann_datestore:function(k){izdStore(k,k.col.wall);vnSacks(k.at[0],0,k.at[1]+1.25,3);},
  ann_saltstore:function(k){izdStore(k,k.col.salt);for(let i=0;i<4;i++)vB('dzBKershef',k.at[0]-.7+i*.45,0,k.at[1]+1.2,.4,.3,.3,0,k.col.salt);},
  ann_hideframe:function(k){const[x,z]=k.at;for(const s of[-1,1])vPst('dzPPalmwood',x+s*.9,0,z,.05,2.0,k.col.wood);
@@ -152,5 +159,7 @@ const IZD_DRESS={
    const a=loc(p.x,p.z,s*.35,.4,p.ry);kput('vConeT',[a[0],y+.2,a[1]],vQ(p.ry,.9,s*.6),[.04,.9,.04],k.col.chitin);}},
  dress_saltcrust:function(k){for(const c of k.H.frame.cells){const O=IZDMOD.cellOuter(k.H,c);
   vB('dzBKershef',O.x,0,O.z,O.w+.04,.35,O.l+.04,0,k.col.salt);}},
- dress_patch:function(k){const O=k.O0;vnPatch(O.x1-.8,k.y+.9,O.z1+.02,0,1.0,1.1,2);}
+ dress_patch:function(k){const O=k.O0,x=izdClearX(k.H,k.H.frame.cells[0],1.0,[O.x1-.8,O.x0+.8,O.x]);if(x==null)return;
+  /* two sheets of a known size (vnPatch draws them up to 2.8 m wide, over the door beside them) */
+  kput('vSheet',[x,k.y+1.4,O.z1+.1],vQ(0,0,.05),[.95,1.05,1],null);kput('vPlateW',[x+.18,k.y+1.0,O.z1+.11],vQ(0,0,-.07),[.6,.7,1],null);}
 };

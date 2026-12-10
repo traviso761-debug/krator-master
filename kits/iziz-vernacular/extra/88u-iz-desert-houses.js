@@ -113,9 +113,19 @@ function izdDraw(H){
   const cc=H.slots[c.id+'.wall']==='wall_ashlar'?col.ashlar:H.slots[c.id+'.wall']==='wall_frond'?col.palm:col.wall;
   vnBody(W.b,O.x,F.plinth,O.z,O.w,hh,O.l,0,cc,{t:O.t,k:dasri?.04:0,floor:'dzBMud',floorC:col.pave});
   if(dasri){for(let k=1;k<=Math.floor(hh/.9);k++){const y=F.plinth+k*.9-.05;
-   for(const e of['S','N','E','W']){if(E[c.id][e].shared)continue;const f=1-.04*k*.9/hh;
-    if(e==='S'||e==='N')vB('dzBBrick',O.x,y,(e==='S'?O.z1:O.z0)+(e==='S'?-1:1)*(.04*O.l/2)*(k*.9/hh)+(e==='S'?.03:-.03),O.w*f,.07,.08,0,col.plinth);
-    else vB('dzBBrick',(e==='E'?O.x1:O.x0)+(e==='E'?-1:1)*(.04*O.w/2)*(k*.9/hh)+(e==='E'?.03:-.03),y,O.z,.08,.07,O.l*f,0,col.plinth);}}}
+   for(const e of['S','N','E','W']){if(E[c.id][e].shared)continue;const f=1-.04*k*.9/hh,ns=e==='S'||e==='N';
+    /* the course runs round the face's openings below their heads (the as-built probe met a course across a door) */
+    const L=ns?O.w*f:O.l*f,c0=ns?O.x:O.z,cuts=[];
+    for(let j=0;j<E[c.id][e].n;j++){const id=H.slots[c.id+'.'+e+'.'+j];if(!id)continue;const q=izdSlotPoint(H,c,e,j),u=ns?q.x:q.z;
+     if(id==='door_iwan'){if(y<F.plinth+c.h)cuts.push([u-Math.max(1.2,c.w-2*O.t-.4)/2-.1,u+Math.max(1.2,c.w-2*O.t-.4)/2+.1]);}
+     else if(y<F.plinth+2.4)cuts.push([u-.7,u+.7]);}
+    if(c.via&&e===c.open&&y<F.plinth+2.4){const q=izdSlotPoint(H,c,c.open,0),u=ns?q.x:q.z;cuts.push([u-.7,u+.7]);}
+    cuts.sort((a,b)=>a[0]-b[0]);let a0=c0-L/2;const runs=[];
+    for(const ct of cuts){if(ct[0]>a0)runs.push([a0,Math.min(ct[0],c0+L/2)]);a0=Math.max(a0,ct[1]);}
+    if(a0<c0+L/2)runs.push([a0,c0+L/2]);
+    const off=(ns?(e==='S'?O.z1:O.z0):(e==='E'?O.x1:O.x0))+(e==='S'||e==='E'?-1:1)*(.04*(ns?O.l:O.w)/2)*(k*.9/hh)+(e==='S'||e==='E'?.03:-.03);
+    for(const r of runs){const len=r[1]-r[0];if(len<.15)continue;const m=(r[0]+r[1])/2;
+     if(ns)vB('dzBBrick',m,y,off,len,.07,.08,0,col.plinth);else vB('dzBBrick',off,y,m,.08,.07,len,0,col.plinth);}}}}
   tops[c.id]=F.plinth+hh;
   izdRoof(H,c,O,F.plinth+hh,col);
  }
@@ -178,7 +188,10 @@ function izdDraw(H){
   if(fn)fn({H,col,door:door0,y:F.plinth,O0,top:tops.c0});}
  if(H.style.wear!=='sound'){const n=H.style.wear==='failing'?6:3;
   for(let i=0;i<n;i++){const c=F.cells[i%F.cells.length],O=outs[c.id],u=((H.seed>>>(i*3))%97)/97;
-   vB('dzBBrick',O.x0+.6+(O.w-1.2)*u,F.plinth+.4+((H.seed>>>(i*5))%7)*.25,O.z1+.02,.7+.3*u,.5,.04,0,col.plinth);}}
+   /* a patch on the cell's street face only, and never over an opening (the as-built probe found patches across doors) */
+   if(E[c.id].S.shared)continue;const px=O.x0+.6+(O.w-1.2)*u,pw=.7+.3*u;let clear=true;
+   for(let j=0;j<E[c.id].S.n;j++){if(!H.slots[c.id+'.S.'+j])continue;const q=izdSlotPoint(H,c,'S',j);if(Math.abs(q.x-px)<pw/2+.75)clear=false;}
+   if(clear)vB('dzBBrick',px,F.plinth+.4+((H.seed>>>(i*5))%7)*.25,O.z1+.02,pw,.5,.04,0,col.plinth);}}
 
  /* 8. hollow walls and the planned rooms (69e) */
  const C=VERN.cur;

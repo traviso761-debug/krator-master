@@ -11,7 +11,7 @@ const SHEET={
  ground:'sand',
  groundRepeat:150,
  haze:.00055,
- owns:function(k){return /^vern_dz_/.test(k);},
+ owns:function(k){return /^vern_dz_/.test(k)||k==='vern_desert_post'||k==='vern_well_house';},
  panes:['vWinClear','vWinLit'],
  budget:{showcase:{tris:4500000,calls:600}},
  rows:[
@@ -26,6 +26,7 @@ const SHEET={
   {family:'Rich — the merchant houses',keys:izdRow('vern_dz_rich','Rich',[
    {kind:'court',site:'oasis',occupant:'merchant',place:'mantis'},{kind:'tower',site:'oasis',occupant:'merchant',place:'mantis'},
    {kind:'court',site:'redrock',occupant:'mercenary'},{kind:'tower',site:'oasis',occupant:'merchant'}])},
+  {family:'Fixed pieces — road post, well house; Mantis\'s tower and shrines',keys:['vern_desert_post','vern_well_house','vern_merchant_tower','vern_shrine','vern_shrine_small']},
   {family:'Abandoned and failing',keys:izdRow('vern_dz_poor','Abandoned',[
    {kind:'vaultrow',site:'salt',abandoned:true},{kind:'domecell',site:'salt',abandoned:true},{kind:'ledge',site:'redrock',abandoned:true}])}
  ]

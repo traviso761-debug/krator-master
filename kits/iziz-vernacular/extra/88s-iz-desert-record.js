@@ -217,8 +217,8 @@ const IZDMOD=(function(){
   }else if(kind==='court'){
    const rich=wealth==='rich';
    /* the court is wide enough that every range keeps a run of wall on it: the front rooms either side of the entrance,
-      the back rooms either side of the iwan (each at least 1.6 m on the court) */
-   const cw=r2(rng(seed,'cw',rich?7.2:6.6,rich?9.0:7.6)),cl=r2(rng(seed,'cl',rich?6.0:4.6,rich?8.0:6.2));
+      the back rooms either side of the iwan (each at least 2.5 m on the court, a door's width inside its walls) */
+   const cw=r2(rng(seed,'cw',rich?8.4:8.2,rich?9.6:8.8)),cl=r2(rng(seed,'cl',rich?6.0:4.6,rich?8.0:6.2));
    const dR=r2(rng(seed,'dR',3.8,4.9));
    const X=cw/2+dR,zF=cl/2+dR/2,zB=-(cl/2+dR/2);
    court={x:0,z:0,w:cw,l:cl};
@@ -229,7 +229,7 @@ const IZDMOD=(function(){
    cells.push(cell('c1',-(ew/2+sideW/2),zF,sideW,dR,h1,{axis:'x',open:'N'}));
    if(rich||u(seed,'fr2',1)<.5)cells.push(cell('c2',ew/2+sideW/2,zF,sideW,dR,h1,{axis:'x',open:'N'}));
    /* the back range: the iwan in the middle, rooms either side */
-   const iw=r2(rng(seed,'iw',3.4,Math.min(4.6,cw-3.2)));
+   const iw=r2(rng(seed,'iw',3.2,Math.min(4.6,cw-5.0)));   /* each back room keeps 2.5 m on the court: a door inside its walls */
    const bw=X-iw/2;
    cells.push(cell('c3',0,zB,iw,dR,r2(h1+(rich?.8:.4)),{axis:'z',open:'S',iwan:true}));
    cells.push(cell('c4',-(iw/2+bw/2),zB,bw,dR,h1,{axis:'x',open:'S'}));
@@ -289,7 +289,16 @@ const IZDMOD=(function(){
    for(const e of EDGES){const L=edgeLine(c,e),len=r2(L.b-L.a),ov=overlaps(cells,c,e),rock=c.rock===e;
     let run=freeRun(L,ov),n=0;
     if(c.via&&c.open===e){const v=ov.find(o=>o.cell===c.via);if(v){run={a:v.a,b:v.b};n=1;}}
-    else if(!rock){const rl=run.b-run.a;n=rl<1.2?0:Math.max(1,Math.floor((rl-.4)/1.6));}
+    else if(!rock){
+     /* the run an opening can use: inside the cell's own walls (a cell that yields a shared wall stands its own wall inside
+        it, cellOuter) and clear of a neighbour's wall astride the run's end (the as-built probe found a back room's door cut
+        half into the iwan's wall) */
+     /* at the thickest wall a cell can take (TMAX), so the slots do not hang on which wall the fill picks */
+     const t=TMAX,cells0=cells,idx=cells0.indexOf(c),yl=k=>overlaps(cells0,c,k).some(o=>cells0.findIndex(d=>d.id===o.cell)<idx);
+     const k0=L.axis==='x'?'W':'N',k1=L.axis==='x'?'E':'S',e0=L.axis==='x'?c.x-c.w/2:c.z-c.l/2,e1=L.axis==='x'?c.x+c.w/2:c.z+c.l/2;
+     const lo=e0+(yl(k0)?1.5*t:t/2),hi=e1-(yl(k1)?1.5*t:t/2);
+     run={a:Math.max(run.a>L.a+1e-6?run.a+t/2:run.a,lo),b:Math.min(run.b<L.b-1e-6?run.b-t/2:run.b,hi)};
+     const rl=run.b-run.a;n=rl<1.2?0:Math.max(1,Math.floor((rl-.4)/1.6));}
     const covered=ov.reduce((t,o)=>t+o.b-o.a,0);
     E[e]={len,shared:covered>=len*.5,rock,fa:r2(run.a),fb:r2(run.b),n};}
    out[c.id]=E;}
@@ -306,6 +315,7 @@ const IZDMOD=(function(){
   const x0=c.x-c.w/2-out.W,x1=c.x+c.w/2+out.E,z0=c.z-c.l/2-out.N,z1=c.z+c.l/2+out.S;
   return{x0:r3(x0),x1:r3(x1),z0:r3(z0),z1:r3(z1),w:r3(x1-x0),l:r3(z1-z0),x:r3((x0+x1)/2),z:r3((z0+z1)/2),t};
  }
+ const TMAX=.6;   /* the thickest wall part (kershef, rubble) */
  function wallT(H,c){const p=PARTS[H.slots&&H.slots[c.id+'.wall']];return p?p.t:.5;}
 
  /* ------------------------------------------------------------------ the style */

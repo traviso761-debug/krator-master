@@ -40,7 +40,7 @@ if DESERT:
     # modular page's matlib, tags and furnishing pass read in place (targets/modular/), the rows from targets/desert/
     paths = kvern.paths()
     paths['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
-    for ef in ('88s-iz-desert-record.js', '88t-iz-desert-parts.js', '88u-iz-desert-houses.js'):
+    for ef in ('88s-iz-desert-record.js', '88t-iz-desert-parts.js', '88u-iz-desert-houses.js', '88v-iz-desert-fixed.js'):
         paths[ef] = os.path.join(HERE, 'extra', ef)
     paths.update({f: os.path.join(HERE, 'targets', 'modular', f) for f in ('88y-vsheet-matlib.js', '91t-vsheet-tags.js', '94m-vsheet-furnish.js')})
     for ff in ('50-core-furnish.js', '52-core-furnish-draw.js', '53-core-furnish-host.js'):
@@ -49,7 +49,7 @@ if DESERT:
     sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
     import furniture_bundle, kit_bundle
     furn_virt = {'69d-furniture-bundle.js': furniture_bundle.bundle(['iziz', 'generic', 'generic-goods', 'jobs', 'arms']) + kit_bundle.bundle(['iziz'])}
-    S = ksheet.compose(HERE, paths, generative=kvern.BUILDINGS + ['88u-iz-desert-houses.js'], pack='iziz-vernacular',
+    S = ksheet.compose(HERE, paths, generative=kvern.BUILDINGS + ['88u-iz-desert-houses.js', '88v-iz-desert-fixed.js'], pack='iziz-vernacular',
                        virtual=furn_virt, target='desert')
     # the tier's own pack (desert/materials.json, desert/tex/): kept out of the kit's pack so the pages that carry that one
     # (the kit's other sheets, Verge, Dilihan, Jimjam, Blakhed) do not carry the desert's maps; targets/desert/88y2 binds it
