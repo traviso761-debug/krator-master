@@ -85,6 +85,14 @@ ASBUILT_NIGHTLY = [
     ('kits/iziz-vernacular/dist/iziz-vernacular-desert.html', 'iziz-desert', []),   # the desert tier's houses (PLAN-DESERT.md D3)
     # the Throne colony kit's houses drawn hollow with their interiors (settlements/voth/catalog/colony-interiors.html)
     ('settlements/voth/catalog/colony-interiors.html', 'voth-colony', []),
+    # the towns (as-built session B, 2026-12-10; budgets accepted from each town's reviewed findings.json). Qiblai's city
+    # takes about 23 minutes on a GPU lane; Jimjam, Qiblai and Strongwall index a unit at a time, as their reviews ran
+    ('kits/highlands/dist/highlands.html', 'highlands', []),
+    ('settlements/opal-ford/dist/opal-ford.html', 'opal-ford', []),
+    ('settlements/jimjam/dist/jimjam.html', 'jimjam', ['--index-per-unit']),
+    ('settlements/dalab/dist/dalab-set.html', 'dalab', []),
+    ('settlements/qiblai/dist/qiblai.html', 'qiblai-city', ['--index-per-unit']),
+    ('settlements/strongwall/dist/strongwall.html', 'strongwall', ['--index-per-unit']),
 ]
 
 

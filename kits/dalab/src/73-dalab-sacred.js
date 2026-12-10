@@ -98,28 +98,39 @@ function buildDalabHighMound(G,o){reseed(8641+(o.v|0));const R=49,RT=20.5,H=26;c
 // aloes, yuccas, golden grass, toyon, ferns).
 function buildDalabPalaceMound(G,o){reseed(8651+(o.v|0));const R=42,RT=18,H=17;const st=dCol(DPAL.sacred),stD=dCol(DPAL.trim,.92),tr=dCol(DPAL.trim),sh=dCol(DPAL.shingle),grey=dCol(DPAL.stone);
  vnReg("High Priest's palace mound",0,0,R+4,H+18,{landmark:true,role:'palace'});
- const M=dnMound(0,0,R,RT,H,0,{stoneC:grey,noStair:true});const pf=M.prof;
  // the terraces: [face radius, depth, height, width]; the landing in front of each is (range width + 9) wide
  const TERR=[[33.5,6.5,4.2,26],[29,6,4.0,20],[25,5.5,3.8,16]];
+ /* the mound hollowed round the three ranges (the owner's ruling, 2026-12-10): the rooms keep their planned size and the
+    earth is cut away between each range's floor and roof; a finer lathe (240 round, 44 out) so the cut follows the walls */
+ const pf0=dnMoundProfile(R,RT,H);
+ const HOL=TERR.map(T=>{const [rf,depth,hh,ww]=T,yf=pf0(rf);return{x0:-ww/2,x1:ww/2,z0:rf-depth,z1:rf,y0:yf-.3,y1:yf+hh};});
+ const M=dnMound(0,0,R,RT,H,0,{stoneC:grey,noStair:true,seg:240,rad:44,hollow:HOL});const pf=M.prof;
  const yfs=TERR.map(T=>pf(T[0]));const LW=TERR.map((T,i)=>i===0?T[3]+9:TERR[i-1][3]+9);const SX=TERR.map(T=>T[3]/2+2.6);
  const LD=3.8;                                                                        // landing depth
  // ground apron and the axial flight to the first landing
  vnPaving(0,.02,R+5,16,8,0,grey.clone().multiplyScalar(.92),18);dnChecker(0,.03,R+5,5,8,0);dnStele(-3.6,0,R+3.6,0,3.2,st,true);dnStele(3.6,0,R+3.6,0,3.2,st,true);
  dnFlight(0,0,R+3,0,yfs[0],TERR[0][0]+LD,4.6,grey,-1);
- TERR.forEach((T,i)=>{const [rf,depth,hh,ww]=T;const yf=yfs[i];const zc=rf-depth/2;const lw=LW[i];
+ TERR.forEach((T,i)=>{const [rf,depth,hh0,ww]=T;const yf=yfs[i];const zc=rf-depth/2;const lw=LW[i];
+  /* a range with one above it is roofed by that range's landing (as-built, 2026-12-10: the landing was a solid block from the
+     slope up through the range below, and the cornice over it stood 2 m above the next floor, across the next door); its
+     height leaves a 0.2 m roof under the next range's body, which stands 0.3 m below its floor */
+  const yn=i<TERR.length-1?yfs[i+1]:null,hh=yn==null?hh0:Math.min(hh0,yn-.5-yf);
   // the landing: a stone platform faced down to the slope, paved, with a balustrade on its front edge and ends
-  const yb=pf(rf+LD+1.5)-1.2;vB('vStone',0,yb,rf+LD/2,lw,yf-yb,LD,0,grey.clone().multiplyScalar(.9));dnChecker(0,yf+.02,rf+LD/2,lw-1,LD-.6,0);
+  const yb=pf(rf+LD+1.5)-1.2;
+  if(i===0)vB('vStone',0,yb,rf+LD/2,lw,yf-yb,LD,0,grey.clone().multiplyScalar(.9));
+  else{const pw=TERR[i-1][3]/2+.08,fw=lw/2-pw;for(const sd of[-1,1])vB('vStone',sd*(pw+fw/2),yb,rf+LD/2,fw,yf-yb,LD,0,grey.clone().multiplyScalar(.9));}dnChecker(0,yf+.02,rf+LD/2,lw-1,LD-.6,0);
   const gaps=i===0?[[-2.6,2.6]]:[[-SX[i-1]-2.6,-SX[i-1]+2.6],[SX[i-1]-2.6,SX[i-1]+2.6]];
   let xs=-lw/2+.3;const zf=rf+LD-.2;for(const g of gaps){dnBalustrade(xs,yf,zf,g[0],yf,zf,tr);xs=g[1];}dnBalustrade(xs,yf,zf,lw/2-.3,yf,zf,tr);
   for(const sd of[-1,1])dnBalustrade(sd*(lw/2-.3),yf,zf,sd*(lw/2-.3),yf,rf-.5,tr);
   // the range: buried at the back, battered face, relief either side of the door, a colonnade, a corniced parapet
-  vB('vStone',0,yf-.3,zc,ww,hh+.3,depth,0,st);
+  vB('vStone',0,yf-.3,zc,ww,hh+.3,depth,0,st);   /* hollowed on the interiors page by 69e6, as every planned block */
   for(const sd of[-1,1])dnFretBand(sd*(ww/4+1.4),yf+.4,rf,0,ww/2-3.2,1.0);for(const sd of[-1,1])dnDecoPanel(sd*(ww/2-1.1),yf+.4,rf,0,.9,hh-.8);
   dnRelicLetters(0,yf+hh-.98,rf+1.32,0,ww-2.4,.44,8651+i*13);
-  const c=dnCornice(0,yf+hh,zc,ww,depth,0,st,2,tr);vB('vStone',0,c,zc,ww-.8,.5,depth-.8,0,stD);if(i===2)dnCrest(0,c+.5,zc,ww*.55,0,st);
+  if(yn!=null){const rn=TERR[i+1][0];vB('vStone',0,yf+hh,zc,ww+.16,yn-.3-yf-hh,depth+.16,0,st);vB('vStone',0,yn-.3,(rn+rf+.08)/2,ww+.16,.3,rf+.08-rn,0,st);}
+  else{const c=dnCornice(0,yf+hh,zc,ww,depth,0,st,2,tr);vB('vStone',0,c,zc,ww-.8,.5,depth-.8,0,stD);dnCrest(0,c+.5,zc,ww*.55,0,st);}
   for(const sd of[-1,1])for(let k=0;k<3;k++){const x=sd*(3.4+k*3.6);if(Math.abs(x)>ww/2-1.2)continue;dnGodWin(x,yf+1.6,rf,0,1.0,1.5,'vStone',st);}
   for(const sd of[-1,1])for(let k=0;k<Math.floor((ww/2-3)/3.6)+1;k++){const x=sd*(3.6+k*3.6);if(Math.abs(x)>ww/2-1)continue;vPst('vPostS',x,yf,rf+1.6,.26,hh-.4,tr);}
-  vB('vStone',0,yf+hh-.5,rf+1.0,ww+.4,.4,2.6,0,tr);
+  vB('vStone',0,yf+hh-.4,rf+1.3,ww+.4,.4,2.6,0,tr);   /* the colonnade's beam, from the face out (it stood 1.3 m into the rooms) */
   for(const sd of[-1,1])dnGodLamp(sd*2.6,yf+3.2,rf,0);
   if(i===0){dnGate(0,yf,rf+.45,0,2.6,4.0,st,tr);vnDoor(0,yf,rf+.12,0,2.4,3.8,'vStone',st,vC(0x2a2a30),false);dnSkipRng(2);dnSkipRng(2);}
   else{vnDoor(0,yf,rf+.12,0,1.8,3.0,'vStone',tr,vC(0x2a2a30),false);vB('vStone',0,yf+3.0,rf+.14,2.6,.3,.5,0,tr);dnFretBand(0,yf+3.35,rf,0,2.8,.5);}

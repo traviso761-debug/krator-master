@@ -111,8 +111,15 @@ function dnMoundProfile(r,rt,h){return rho=>{if(rho<=rt)return h;if(rho>=r)retur
 const DMOUND_GEOS=[];
 function dnMoundGeo(geo,x,z){const c=VERN.cur;geo.translate(x,-.05,z);if(c)geo.applyMatrix4(c.G.matrix);DMOUND_GEOS.push(geo);const t=tcur();if(t){t.meshes++;t.tris+=triOf(geo);}}
 function dnMound(x,z,r,rt,h,ry,o){o=o||{};const prof=dnMoundProfile(r,rt,h);
- const mk=(R,RT,H,pf)=>{const pts=[];const N=22;for(let k=0;k<=N;k++){const rho=R-(R-RT)*k/N;pts.push(new THREE.Vector2(rho*(1+(fbm(k*.7,R,3.3,2)-.5)*.02),pf(rho)));}
-  pts.push(new THREE.Vector2(RT*.6,H),new THREE.Vector2(0,H));const g=new THREE.LatheGeometry(pts,72);g.computeVertexNormals();return g;};
+ const mk=(R,RT,H,pf)=>{const pts=[];const N=o.rad==null?22:o.rad;for(let k=0;k<=N;k++){const rho=R-(R-RT)*k/N;pts.push(new THREE.Vector2(rho*(1+(fbm(k*.7,R,3.3,2)-.5)*.02),pf(rho)));}
+  pts.push(new THREE.Vector2(RT*.6,H),new THREE.Vector2(0,H));const g=new THREE.LatheGeometry(pts,o.seg==null?72:o.seg);
+  /* o.hollow: boxes {x0,x1,z0,z1,y0} in the mound's frame (rooms set into the slope, the palace mound's ranges): all the earth
+     over a box's footprint is pressed down under its floor, so the room is clear and its roof stands free; with a fine lathe
+     (o.seg round, o.rad out) the strip left behind the roof is narrower than its cornice (as-built, 2026-12-10: the terrace
+     rooms' ceilings read 1 to 2 m low and their doors met the mound) */
+  if(o.hollow&&o.hollow.length){const P=g.attributes.position;for(let i=0;i<P.count;i++){const vx=P.getX(i),vy=P.getY(i),vz=P.getZ(i);
+   for(const B of o.hollow)if(vx>B.x0&&vx<B.x1&&vz>B.z0&&vz<B.z1&&vy>B.y0-.1){P.setY(i,B.y0-.1);break;}}P.needsUpdate=true;}
+  g.computeVertexNormals();return g;};
  dnMoundGeo(mk(r,rt,h,prof),x,z);
  if(o.terrace){const T=o.terrace;const pf=dnMoundProfile(T.r,r-2,T.h);dnMoundGeo(mk(T.r,r-2,T.h,pf),x,z);}
  const stC0=o.stoneC||dCol(DPAL.stone);

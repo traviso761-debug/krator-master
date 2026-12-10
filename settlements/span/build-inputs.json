@@ -116,13 +116,13 @@
     "kits/catalog/krator-master-furniture-post-apoc.js": "3c0e4921653baad9472be5a9f4480fc00252b49e8e2e98b16c322676e645c1da",
     "kits/catalog/krator-master-furniture-scrap.js": "0ad3a75771ab03e7b22e7f558b601ac9e6208418e49275625d199bc44bde720c",
     "kits/dalab/src/69d-dalab-mat.js": "af87ed05d662f84d97eb4005ab441cf8af19e2c954f41caec2e23de7cd47e7a7",
-    "kits/dalab/src/69e-dalab-helpers.js": "6a9d8397bff396aa4759ed136a0d5925f53487b2cdcf6698cdaad20f0dea8dd1",
+    "kits/dalab/src/69e-dalab-helpers.js": "257fcb57f314877464e4dad76d82deb05e73c3bbee84d569de4bcae448682844",
     "kits/dalab/src/70-dalab-dwellings.js": "1f7ea4cfed6c3b16de163a0db5f306ddb88404519dc42de68a55e316b7b91777",
     "kits/dalab/src/71-dalab-trade.js": "566f6a483906682c2b1138d9e5b0975e0cb7b071d5e73515957be286ce7f5e9e",
     "kits/dalab/src/71c-dalab-town.js": "cfec2d742200af26c60096001b7f0792699e721e93bdc6725328e275e2e28c73",
     "kits/dalab/src/72-dalab-civic.js": "433d72a3332674d61b6e11fee91d4209b8d618842e921488421f4c206c9598dc",
     "kits/dalab/src/72b-dalab-marks.js": "2bda4c8600c8248c53db882c6ad12cc4f63261a14621186202885194a1034a03",
-    "kits/dalab/src/73-dalab-sacred.js": "3ab1faba2159f486a89a30b1e135af22b4d86f78a4d6c43ffc97b534c5e0dec3",
+    "kits/dalab/src/73-dalab-sacred.js": "07f2261d98bf12de8c8f1187f7bd26b9bf0994d42f56056eccc5c05e4065e64a",
     "kits/interiors/adapters/runtime-adapter.js": "5958f459962e0bfd8dde8490ec1b0bca3697dd3c86f9697b1c083cfe5f206a57",
     "kits/interiors/kit_bundle.py": "7c5d0b463783851d47ef2e3857d8341b421bb4235e75eaea8e297819aecd4384",
     "kits/interiors/sets/post-apoc.js": "9d7dc61c1c8f62fe563c4a8226932f4c6fd666a456ab14d61dedfbcdba0e45e0",
@@ -318,7 +318,8 @@
     "settlements/span/tex/pillarTop.albedo.webp": "2a32ef5f23c9215dbb367499da0d9ceb4e0faa27530c3e0a3723c1eb00d2217f",
     "settlements/span/tex/pillarWall.albedo.webp": "d8bbfcef4d0c6e3aba12874b970a25a3e78496e96e6fc22f1615d485506447f7",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "core/furnish": "ce80f99bac79c2ceb339d05ec0e601e97b7ebdf9aba7b964e57178fb20fccdd4",
@@ -334,14 +335,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/span/dist/span.html": "9f9d46f00f6a4375f2df9e8db486f169b63a8de2e25467d956025388375d797c",
+    "settlements/span/dist/span.html": "ac4b7c4176ae6a357daaa167bd564edc7e3ba4e06e3851259785cd22cae76ec5",
     "settlements/span/dist/span.tex.ancients.js": "7d64c65e9cb0989ca9b07f08c3c090b46791ec73915e9af727a4b5d05d409349",
     "settlements/span/dist/span.tex.dalab-2.js": "f526b3dc0e2438d876987e698e6900b3acaf1a0da12dadc5039a89314995bb94",
     "settlements/span/dist/span.tex.dalab.js": "ed602ccc5977f37c18dc73afa899289c67953db66da2b0985bf486e14cfe0eb1",
     "settlements/span/dist/span.tex.span.js": "f71dd7d64211262fd6d14d8e71013c888ed706cb5419b4df8555c5552bb402b8"
    },
    "outputs_raw": {
-    "settlements/span/dist/span.html": "9f9d46f00f6a4375f2df9e8db486f169b63a8de2e25467d956025388375d797c",
+    "settlements/span/dist/span.html": "ac4b7c4176ae6a357daaa167bd564edc7e3ba4e06e3851259785cd22cae76ec5",
     "settlements/span/dist/span.tex.ancients.js": "7d64c65e9cb0989ca9b07f08c3c090b46791ec73915e9af727a4b5d05d409349",
     "settlements/span/dist/span.tex.dalab-2.js": "f526b3dc0e2438d876987e698e6900b3acaf1a0da12dadc5039a89314995bb94",
     "settlements/span/dist/span.tex.dalab.js": "ed602ccc5977f37c18dc73afa899289c67953db66da2b0985bf486e14cfe0eb1",

@@ -11,6 +11,38 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
   const T = (typeof KTAGS !== 'undefined' && KTAGS.page) ? KTAGS.page : KTAGS.create({ build: 'jimjam' });
   KTAGS.page = T;
 
+  /* the caravanserai's cells in its builder's frame (JJHOSP_CS: court at z 6.5, the court's half-width 17, the cell rows from
+     2.0 to 7.4 m behind the court's arcade line at 17.6, nine 34/9 m bays, the ground slab's top 0.06, the gallery floor 5.0,
+     the roof's underside 9.5) */
+  function jjCaravanseraiCells() {
+    const C = JJHOSP_CS, cz = C.Z, F = C.court + 0.6, bw = 34 / 9, v0 = 2.0, v1 = 7.4 - 0.19;
+    /* each side: its name, and the map from (along, out) to the builder's (x, z); out grows away from the court */
+    const sides = [
+      ['front', function (u, v) { return [-u, cz + F + v]; }, true],
+      ['back',  function (u, v) { return [u, cz - F - v]; }, true],
+      ['west',  function (u, v) { return [-F - v, cz - u]; }, false],
+      ['east',  function (u, v) { return [F + v, cz + u]; }, false]
+    ];
+    const lv = [
+      { dy: 0.06, h: 4.7, name: 'Ground Cells — Caravan Stores Round the Court', rooms: [] },
+      { dy: 5.0, h: 4.5, name: 'Upper Gallery — Merchant Sleeping Cells', rooms: [] }
+    ];
+    for (const [name, at, gate] of sides) {
+      for (let k = 0; k < 9; k++) {
+        const ua = -17 + k * bw, ub = ua + bw, um = (ua + ub) / 2;
+        const p = at(ua, v0), q = at(ub, v1), d = at(um, v0);
+        const box = [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])].map(function (n) { return +n.toFixed(3); });
+        for (let li = 0; li < 2; li++) {
+          if (li === 0 && gate && k === 4) continue;
+          lv[li].rooms.push({
+            suffix: name + (li ? '_upper_' : '_ground_') + k, kind: li ? 'bedroom' : 'store', box: box,
+            doors: [{ lx: +d[0].toFixed(3), lz: +d[1].toFixed(3), w: 1.12, to: 'street', leaf: false }]
+          });
+        }
+      }
+    }
+    return lv;
+  }
   function findStructById(id) {
     for (let i = 0; i < L.structures.length; i++) {
       if (L.structures[i].id === id) return L.structures[i];
@@ -312,24 +344,13 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         title: 'Cut-Gate Royal Caravanserai',
         culture: 'jimjam',
         wealth: 0.72,
-        levels: [
-          {
-            dy: 0.35, h: 4.1, name: 'Ground Arcade — Caravan Taproom & Marble Weigh-Store',
-            rooms: [
-              { suffix: 'taproom', kind: 'tavern', box: [-14, -12, 2, 12], doors: [{ lx: -6, lz: -12, w: 2.0, to: 'street', style: 'plank+ring' }, { lx: 2, lz: 0, w: 1.4, to: 'bales', style: 'plank+ring' }] },
-              { suffix: 'bales',   kind: 'store',  box: [2, -12, 14, 12],  doors: [{ lx: 2, lz: 0, w: 1.4, to: 'taproom', leaf: false }] }
-            ],
-            stairToNext: { x0: -11.0, z0: 3.0, x1: -11.0, z1: 10.5, w: 2.0 }
-          },
-          {
-            dy: 4.75, h: 3.6, name: 'Upper Gallery — Merchant Sleeping Chambers',
-            rooms: [
-              { suffix: 'gallery_beds', kind: 'bedroom', box: [-13, -10, 13, 10], doors: [{ lx: 0, lz: -10, w: 1.4, to: 'street', style: 'plank+ring' }] }
-            ]
-          }
-        ]
-      },
-      {
+        /* the cells as the builder draws them (72-jj-hospitality buildJjHospCaravanserai; the owner's ruling, 2026-12-10): four
+           ranges of nine bays round the court, a ground and an upper cell in each bay, the gate passage in the middle bay of the
+           front and back ranges' ground storey. Each cell runs between its party walls' centre lines and from the outer wall's to
+           the front wall's, and opens by its own door onto the arcade (the ground gallery, or the upper gallery the four court
+           stairs climb to). The builder hangs each cell's door (leaf: false here); the cells are furnished here, the builder's own cell furnishing being left out on this page (89zp) */
+        levels: jjCaravanseraiCells()
+      },      {
         struct: findStructById('lm.whitepass_compound'),
         unitId: 'cut.whitepass',
         title: 'White-Pass Khaayken Yeti & Yonni/Rian Scholar Fondouk',

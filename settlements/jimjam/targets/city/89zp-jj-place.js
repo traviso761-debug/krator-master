@@ -4,6 +4,10 @@
 // structures + vessels + 7-gate walls + Great Pilgrim's Market stalls + citizens, draws core/water (+429.78 m Great
 // Trough Lake, Four-Day Lotus Tank, Thirteen Tar-Sea Pool & Monsoon Canal), wires KWALK, bakes biomes/nwlowlands flora,
 // and drives three-regime liturgical lighting (Day, Whorl-Olive Oil Night, and Double-Dark Fire-Out Vigil).
+/* the caravanserai's cells are recorded and furnished by 90-jj-interiors (kits/interiors, the owner's ruling of 2026-12-10:
+   its rooms on its bays): the builder's own cell furnishing (72-jj-hospitality, role 'cell', used by no other builder) is
+   left out on this page so no cell is furnished twice; the kit sheet keeps it */
+if (typeof jjFurnishRoom === 'function') jjFurnishRoom = (function (f0) { return function (x0, x1, z0, z1, y, role) { if (role === 'cell') return; return f0.apply(this, arguments); }; })(jjFurnishRoom);
 const JJ_PLACE = (function () {
   /* 1. Isolate JJ.place & JJFURN.place from 69c-vern-helpers.js KXF/_XFSTACK and strip PointLights on city scale */
   function wrapIsolated(obj, method) {

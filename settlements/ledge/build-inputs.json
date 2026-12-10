@@ -122,13 +122,13 @@
     "kits/ancients/tex/whiteWorn.normal.webp": "6ecfa7ca0abf0adad1ad60dd5c21f15b887262643b000021d6dab37993d2b141",
     "kits/ancients/tex/whiteWorn.rough.webp": "1edab8491d7bb602ec78b43d1568da5923b08354b0790184767d6c005b2722e8",
     "kits/dalab/src/69d-dalab-mat.js": "af87ed05d662f84d97eb4005ab441cf8af19e2c954f41caec2e23de7cd47e7a7",
-    "kits/dalab/src/69e-dalab-helpers.js": "6a9d8397bff396aa4759ed136a0d5925f53487b2cdcf6698cdaad20f0dea8dd1",
+    "kits/dalab/src/69e-dalab-helpers.js": "257fcb57f314877464e4dad76d82deb05e73c3bbee84d569de4bcae448682844",
     "kits/dalab/src/70-dalab-dwellings.js": "1f7ea4cfed6c3b16de163a0db5f306ddb88404519dc42de68a55e316b7b91777",
     "kits/dalab/src/71-dalab-trade.js": "566f6a483906682c2b1138d9e5b0975e0cb7b071d5e73515957be286ce7f5e9e",
     "kits/dalab/src/71c-dalab-town.js": "cfec2d742200af26c60096001b7f0792699e721e93bdc6725328e275e2e28c73",
     "kits/dalab/src/72-dalab-civic.js": "433d72a3332674d61b6e11fee91d4209b8d618842e921488421f4c206c9598dc",
     "kits/dalab/src/72b-dalab-marks.js": "2bda4c8600c8248c53db882c6ad12cc4f63261a14621186202885194a1034a03",
-    "kits/dalab/src/73-dalab-sacred.js": "3ab1faba2159f486a89a30b1e135af22b4d86f78a4d6c43ffc97b534c5e0dec3",
+    "kits/dalab/src/73-dalab-sacred.js": "07f2261d98bf12de8c8f1187f7bd26b9bf0994d42f56056eccc5c05e4065e64a",
     "kits/tungang/src/26k-kit.js": "f0208d65bfe4f66f30467e807ec2913b1c4c3b5bdd174dcded952e25f0f38404",
     "kits/tungang/src/37-wk-rec.js": "8296f36b2cb3df3a03b2da97519bef222e7edc25c6d079a2768616e358355a72",
     "kits/tungang/src/40-fg-kit.js": "9ae8fc29b7edd5f6f7ef3a08588062817510b6ebc59d611ae956578c6c6e0cab",
@@ -355,7 +355,8 @@
     "settlements/ledge/tex/turf.albedo.webp": "70912fdb2f95fa5e1e8628fe0e2e55d5f14853129ffdaeedad1716725b9bf1f8",
     "tools/build_sources.py": "a862e294facdf1ff56d94458a3e1a688aa8886d3842d8e4982dbc9aa77d243dc",
     "tools/buildlib.py": "24ec6d636869007e626446a0b8e9cc886fd595af0c9f95b78c4d4b272a18ec0e",
-    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47"
+    "tools/check_port.py": "18958ffcff3faf2119cca97e25f4c3f4df2e97c96833fa0813681436e6b5aa47",
+    "tools/textures/matlib_pack.py": "4f8ea08bc25a33c5c1d2d9e175e69ce81b49a8d3e7183cb064a81813a6f2a644"
    },
    "listings": {
     "kits/tungang/src": "2db439b05aff06c744b32a7f3270095a47cdd5322bf3c5c965910097930f7bce",
@@ -365,7 +366,7 @@
    },
    "listed_by": "code",
    "outputs": {
-    "settlements/ledge/dist/ledge.html": "a46f79d526d7aed8011cac915074e14298391fe6fbff62fd3f3a232c1e22d4e3",
+    "settlements/ledge/dist/ledge.html": "6e92fc7d44f30558f946a9e78cdcea4e2cecce8f2ee34d1c3b987b1002312359",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",
@@ -373,7 +374,7 @@
     "settlements/ledge/dist/ledge.tex.tungang.js": "cad7db8cf3ea696836ea5afb16c43f273af22544d4789d7cc2fafe6623f2bc50"
    },
    "outputs_raw": {
-    "settlements/ledge/dist/ledge.html": "a46f79d526d7aed8011cac915074e14298391fe6fbff62fd3f3a232c1e22d4e3",
+    "settlements/ledge/dist/ledge.html": "6e92fc7d44f30558f946a9e78cdcea4e2cecce8f2ee34d1c3b987b1002312359",
     "settlements/ledge/dist/ledge.tex.ancients.js": "3bdd7a3008399e260ef0c692f5835e3c345c3e1ae65a3e803e7dcd9864ec51da",
     "settlements/ledge/dist/ledge.tex.dalab-2.js": "b5850fb3b523bc4be86b5cad095d68144e1ea14abc65b73901793072f3928327",
     "settlements/ledge/dist/ledge.tex.dalab.js": "c21496e442da218096bb98978a5a0b57d252aeac439294af9a06d09247213201",

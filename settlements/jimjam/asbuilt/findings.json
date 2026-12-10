@@ -6,7 +6,7 @@
 "arch": 405736,
 "shell": 0,
 "ground": 0,
-"meshes": 177,
+"meshes": 232,
 "perUnit": true
 },
 "findings": [
@@ -1763,650 +1763,3064 @@
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 180,
-"y": 40.55,
-"z": 1061,
+"x": 141.69,
+"y": 40.26,
+"z": 1039.69,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 4 m² enclosed and claimed by no room (x 179.0..181.0, z 1060.0..1062.0); under kit jj_box_marble in ? 3.0 m over the probe, over kit jj_box_ochre in ? 1.8 m under it; beside lm.caravanserai_cut:caravanserai.bales",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 140.7..142.7, z 1038.2..1041.2); under kit jj_box_brickDeep in ? 15.2 m over the probe, over kit jjhosp_p17.00_17.50_7.40_6.20_3.40_brickYellow in ? 1.6 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_5, lm.caravanserai_cut:caravanserai.front_ground_6",
 "code": "U1",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+140.69,
+142.69,
+1038.19,
+1041.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_5",
+"lm.caravanserai_cut:caravanserai.front_ground_6"
+],
+"up": 15.24,
+"down": 1.56
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 141.69,
+"y": 40.26,
+"z": 1050.69,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 140.7..142.7, z 1049.2..1052.2); under kit jj_box_brickDeep in ? 15.2 m over the probe, over kit jjhosp_p17.00_17.50_7.40_6.20_3.40_brickYellow in ? 1.6 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_2, lm.caravanserai_cut:caravanserai.front_ground_3",
+"code": "U2",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+140.69,
+142.69,
+1049.19,
+1052.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_2",
+"lm.caravanserai_cut:caravanserai.front_ground_3"
+],
+"up": 15.24,
+"down": 1.56
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 145.85,
+"y": 40.26,
+"z": 1067.59,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 71 m² enclosed and claimed by no room (x 140.7..151.7, z 1062.2..1073.2); under kit jj_box_brickDeep in ? 7.9 m over the probe, over kit jj_box_bandBrick in ? 1.6 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_0, lm.caravanserai_cut:caravanserai.east_ground_8",
+"code": "U3",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 71,
+"bbox": [
+140.69,
+151.69,
+1062.19,
+1073.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_0",
+"lm.caravanserai_cut:caravanserai.east_ground_8"
+],
+"up": 7.94,
+"down": 1.56
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 146.74,
+"y": 40.26,
+"z": 1022.28,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 85 m² enclosed and claimed by no room (x 140.7..159.7, z 1017.2..1028.2); under kit jj_cyl_brickYellow_32 in ? 7.8 m over the probe, over kit jj_box_bandBrick in ? 1.6 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_0, lm.caravanserai_cut:caravanserai.front_ground_8, lm.caravanserai_cut:caravanserai.west_ground_1, lm.caravanserai_cut:caravanserai.west_ground_2",
+"code": "U4",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 85,
+"bbox": [
+140.69,
+159.69,
+1017.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_0",
+"lm.caravanserai_cut:caravanserai.front_ground_8",
+"lm.caravanserai_cut:caravanserai.west_ground_1",
+"lm.caravanserai_cut:caravanserai.west_ground_2"
+],
+"up": 7.84,
+"down": 1.58
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 40.26,
+"z": 1041.19,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 148.7..151.7, z 1040.2..1042.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_5, lm.caravanserai_cut:caravanserai.front_ground_6",
+"code": "U5",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+148.69,
+151.69,
+1040.19,
+1042.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_5",
+"lm.caravanserai_cut:caravanserai.front_ground_6"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.36,
+"y": 40.26,
+"z": 1048.86,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 148.7..151.7, z 1047.2..1050.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_3, lm.caravanserai_cut:caravanserai.front_ground_2",
+"code": "U6",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+148.69,
+151.69,
+1047.19,
+1050.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_3",
+"lm.caravanserai_cut:caravanserai.front_ground_2"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.36,
+"y": 40.26,
+"z": 1052.52,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 148.7..151.7, z 1051.2..1054.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_2, lm.caravanserai_cut:caravanserai.front_ground_1, lm.caravanserai_cut:caravanserai.front_ground_3",
+"code": "U7",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+148.69,
+151.69,
+1051.19,
+1054.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_2",
+"lm.caravanserai_cut:caravanserai.front_ground_1",
+"lm.caravanserai_cut:caravanserai.front_ground_3"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.39,
+"y": 40.26,
+"z": 1030.09,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1029.2..1031.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_8, lm.caravanserai_cut:caravanserai.front_ground_7",
+"code": "U8",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1029.19,
+1031.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_8",
+"lm.caravanserai_cut:caravanserai.front_ground_7"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.39,
+"y": 40.26,
+"z": 1037.29,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1036.2..1038.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_6, lm.caravanserai_cut:caravanserai.front_ground_5, lm.caravanserai_cut:caravanserai.front_ground_7",
+"code": "U9",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1036.19,
+1038.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_6",
+"lm.caravanserai_cut:caravanserai.front_ground_5",
+"lm.caravanserai_cut:caravanserai.front_ground_7"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.39,
+"y": 40.26,
+"z": 1060.09,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1059.2..1061.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_0, lm.caravanserai_cut:caravanserai.front_ground_1",
+"code": "U10",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1059.19,
+1061.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_0",
+"lm.caravanserai_cut:caravanserai.front_ground_1"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.48,
+"y": 40.26,
+"z": 1033.69,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 7 m² enclosed and claimed by no room (x 148.7..151.7, z 1032.2..1035.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.front_ground_7, lm.caravanserai_cut:caravanserai.front_ground_6, lm.caravanserai_cut:caravanserai.front_ground_8",
+"code": "U11",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 7,
+"bbox": [
+148.69,
+151.69,
+1032.19,
+1035.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_ground_7",
+"lm.caravanserai_cut:caravanserai.front_ground_6",
+"lm.caravanserai_cut:caravanserai.front_ground_8"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 152.69,
+"y": 40.26,
+"z": 1056.19,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 4 m² enclosed and claimed by no room (x 151.7..153.7, z 1055.2..1057.2); under kit jj_box_marble in ? 3.3 m over the probe, over kit jj_box_ochre in ? 1.5 m under it; beside no room",
+"code": "U12",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
 "area": 4,
 "bbox": [
-179,
-181,
-1060,
-1062
+151.69,
+153.69,
+1055.19,
+1057.19
 ],
-"beside": [
-"lm.caravanserai_cut:caravanserai.bales"
-],
-"up": 3.03,
-"down": 1.81
+"beside": [],
+"up": 3.32,
+"down": 1.52
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 188.5,
-"y": 40.55,
-"z": 1029.43,
+"x": 153.59,
+"y": 40.26,
+"z": 1026.89,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 15 m² enclosed and claimed by no room (x 185.0..191.0, z 1027.0..1031.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit jj_box_ochre in ? 1.8 m under it; beside lm.caravanserai_cut:caravanserai.taproom",
-"code": "U2",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
-"area": 15,
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 152.7..154.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_0, lm.caravanserai_cut:caravanserai.west_ground_1",
+"code": "U13",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
 "bbox": [
-185,
-191,
-1027,
-1031
+152.69,
+154.69,
+1025.19,
+1028.19
 ],
 "beside": [
-"lm.caravanserai_cut:caravanserai.taproom"
+"lm.caravanserai_cut:caravanserai.west_ground_0",
+"lm.caravanserai_cut:caravanserai.west_ground_1"
 ],
-"up": 2.91,
-"down": 1.81
+"up": 2.39,
+"down": 1.7
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 188.5,
-"y": 40.55,
-"z": 1060.69,
+"x": 156.69,
+"y": 40.26,
+"z": 1029.19,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 16 m² enclosed and claimed by no room (x 185.0..191.0, z 1059.0..1063.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit vStone in ? 1.9 m under it; beside lm.caravanserai_cut:caravanserai.bales",
-"code": "U3",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
-"area": 16,
+"plane": 40.26,
+"text": "about 4 m² enclosed and claimed by no room (x 155.7..157.7, z 1028.2..1030.2); under kit jj_box_marble in ? 3.3 m over the probe, over kit jj_box_ochre in ? 1.5 m under it; beside no room",
+"code": "U14",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 4,
 "bbox": [
-185,
-191,
-1059,
-1063
+155.69,
+157.69,
+1028.19,
+1030.19
 ],
-"beside": [
-"lm.caravanserai_cut:caravanserai.bales"
-],
-"up": 2.91,
-"down": 1.87
+"beside": [],
+"up": 3.32,
+"down": 1.52
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 189.1,
-"y": 40.55,
-"z": 1037.5,
+"x": 157.19,
+"y": 40.26,
+"z": 1026.44,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 10 m² enclosed and claimed by no room (x 187.0..191.0, z 1036.0..1039.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit jj_box_carpetB in ? 1.8 m under it; beside lm.caravanserai_cut:caravanserai.taproom",
-"code": "U4",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
+"plane": 40.26,
+"text": "about 4 m² enclosed and claimed by no room (x 155.7..158.7, z 1025.2..1027.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_1, lm.caravanserai_cut:caravanserai.west_ground_0, lm.caravanserai_cut:caravanserai.west_ground_2",
+"code": "U15",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 4,
+"bbox": [
+155.69,
+158.69,
+1025.19,
+1027.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_1",
+"lm.caravanserai_cut:caravanserai.west_ground_0",
+"lm.caravanserai_cut:caravanserai.west_ground_2"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 160.79,
+"y": 40.26,
+"z": 1026.89,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 159.7..161.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_2, lm.caravanserai_cut:caravanserai.west_ground_3, lm.caravanserai_cut:caravanserai.west_ground_1",
+"code": "U16",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+159.69,
+161.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_2",
+"lm.caravanserai_cut:caravanserai.west_ground_3",
+"lm.caravanserai_cut:caravanserai.west_ground_1"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 162.76,
+"y": 40.26,
+"z": 1062.56,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 47 m² enclosed and claimed by no room (x 152.7..173.7, z 1061.2..1064.2); under kit jj_box_marble in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.east_ground_6, lm.caravanserai_cut:caravanserai.east_ground_4, lm.caravanserai_cut:caravanserai.east_ground_7, lm.caravanserai_cut:caravanserai.east_ground_8",
+"code": "U17",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 47,
+"bbox": [
+152.69,
+173.69,
+1061.19,
+1064.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.east_ground_6",
+"lm.caravanserai_cut:caravanserai.east_ground_4",
+"lm.caravanserai_cut:caravanserai.east_ground_7",
+"lm.caravanserai_cut:caravanserai.east_ground_8"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 164.69,
+"y": 40.26,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 163.7..165.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_3, lm.caravanserai_cut:caravanserai.west_ground_2, lm.caravanserai_cut:caravanserai.west_ground_4",
+"code": "U18",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+163.69,
+165.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_3",
+"lm.caravanserai_cut:caravanserai.west_ground_2",
+"lm.caravanserai_cut:caravanserai.west_ground_4"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 168.59,
+"y": 40.26,
+"z": 1026.89,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 167.7..169.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_4, lm.caravanserai_cut:caravanserai.west_ground_3, lm.caravanserai_cut:caravanserai.west_ground_5",
+"code": "U19",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+167.69,
+169.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_4",
+"lm.caravanserai_cut:caravanserai.west_ground_3",
+"lm.caravanserai_cut:caravanserai.west_ground_5"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 169.62,
+"y": 40.26,
+"z": 1046.62,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 14 m² enclosed and claimed by no room (x 166.7..171.7, z 1044.2..1048.2); under kit jj_box_brickYellow in ? 3.4 m over the probe, over kit jj_round_plaza_floor in ? 0.7 m under it; beside no room",
+"code": "U20",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 14,
+"bbox": [
+166.69,
+171.69,
+1044.19,
+1048.19
+],
+"beside": [],
+"up": 3.39,
+"down": 0.71
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 172.36,
+"y": 40.26,
+"z": 1026.86,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 170.7..173.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_5, lm.caravanserai_cut:caravanserai.west_ground_4, lm.caravanserai_cut:caravanserai.west_ground_6",
+"code": "U21",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+170.69,
+173.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_5",
+"lm.caravanserai_cut:caravanserai.west_ground_4",
+"lm.caravanserai_cut:caravanserai.west_ground_6"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 175.99,
+"y": 40.26,
+"z": 1063.29,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 174.7..177.7, z 1062.2..1064.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.east_ground_2, lm.caravanserai_cut:caravanserai.east_ground_1, lm.caravanserai_cut:caravanserai.east_ground_3",
+"code": "U22",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+174.69,
+177.69,
+1062.19,
+1064.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.east_ground_2",
+"lm.caravanserai_cut:caravanserai.east_ground_1",
+"lm.caravanserai_cut:caravanserai.east_ground_3"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 176.02,
+"y": 40.26,
+"z": 1026.86,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 174.7..177.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_6, lm.caravanserai_cut:caravanserai.west_ground_7, lm.caravanserai_cut:caravanserai.west_ground_5",
+"code": "U23",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+174.69,
+177.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_6",
+"lm.caravanserai_cut:caravanserai.west_ground_7",
+"lm.caravanserai_cut:caravanserai.west_ground_5"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 179.69,
+"y": 40.26,
+"z": 1062.19,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 8 m² enclosed and claimed by no room (x 178.7..180.7, z 1060.2..1064.2); under kit jj_box_marble in ? 3.3 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.east_ground_1, lm.caravanserai_cut:caravanserai.east_ground_0, lm.caravanserai_cut:caravanserai.east_ground_2",
+"code": "U24",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 8,
+"bbox": [
+178.69,
+180.69,
+1060.19,
+1064.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.east_ground_1",
+"lm.caravanserai_cut:caravanserai.east_ground_0",
+"lm.caravanserai_cut:caravanserai.east_ground_2"
+],
+"up": 3.32,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 179.79,
+"y": 40.26,
+"z": 1026.89,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 178.7..180.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_7, lm.caravanserai_cut:caravanserai.west_ground_8, lm.caravanserai_cut:caravanserai.west_ground_6",
+"code": "U25",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+178.69,
+180.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_7",
+"lm.caravanserai_cut:caravanserai.west_ground_8",
+"lm.caravanserai_cut:caravanserai.west_ground_6"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 183.48,
+"y": 40.26,
+"z": 1062.55,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 7 m² enclosed and claimed by no room (x 181.7..184.7, z 1061.2..1064.2); under kit jj_box_marble in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.east_ground_0, lm.caravanserai_cut:caravanserai.east_ground_1",
+"code": "U26",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 7,
+"bbox": [
+181.69,
+184.69,
+1061.19,
+1064.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.east_ground_0",
+"lm.caravanserai_cut:caravanserai.east_ground_1"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 183.59,
+"y": 40.26,
+"z": 1026.89,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 5 m² enclosed and claimed by no room (x 182.7..184.7, z 1025.2..1028.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_8, lm.caravanserai_cut:caravanserai.west_ground_7",
+"code": "U27",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 5,
+"bbox": [
+182.69,
+184.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_8",
+"lm.caravanserai_cut:caravanserai.west_ground_7"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 184.73,
+"y": 40.26,
+"z": 1021.48,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 24 m² enclosed and claimed by no room (x 176.7..188.7, z 1019.2..1027.2); under kit jj_box_marble in ? 7.8 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.west_ground_8, lm.caravanserai_cut:caravanserai.west_ground_7, lm.caravanserai_cut:caravanserai.west_ground_6, lm.caravanserai_cut:caravanserai.back_ground_0",
+"code": "U28",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 24,
+"bbox": [
+176.69,
+188.69,
+1019.19,
+1027.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_ground_8",
+"lm.caravanserai_cut:caravanserai.west_ground_7",
+"lm.caravanserai_cut:caravanserai.west_ground_6",
+"lm.caravanserai_cut:caravanserai.back_ground_0"
+],
+"up": 7.84,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 185.95,
+"y": 40.26,
+"z": 1032.22,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 17 m² enclosed and claimed by no room (x 183.7..187.7, z 1029.2..1035.2); under kit jj_box_marble in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.back_ground_0, lm.caravanserai_cut:caravanserai.back_ground_1, lm.caravanserai_cut:caravanserai.back_ground_2",
+"code": "U29",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 17,
+"bbox": [
+183.69,
+187.69,
+1029.19,
+1035.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.back_ground_0",
+"lm.caravanserai_cut:caravanserai.back_ground_1",
+"lm.caravanserai_cut:caravanserai.back_ground_2"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 186.19,
+"y": 40.26,
+"z": 1041.52,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 6 m² enclosed and claimed by no room (x 184.7..187.7, z 1040.2..1043.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.back_ground_3, lm.caravanserai_cut:caravanserai.back_ground_2",
+"code": "U30",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 6,
+"bbox": [
+184.69,
+187.69,
+1040.19,
+1043.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.back_ground_3",
+"lm.caravanserai_cut:caravanserai.back_ground_2"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 186.69,
+"y": 40.26,
+"z": 1037.19,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 4 m² enclosed and claimed by no room (x 185.7..187.7, z 1036.2..1038.2); under kit jj_box_brick in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.back_ground_2, lm.caravanserai_cut:caravanserai.back_ground_1, lm.caravanserai_cut:caravanserai.back_ground_3",
+"code": "U31",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 4,
+"bbox": [
+185.69,
+187.69,
+1036.19,
+1038.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.back_ground_2",
+"lm.caravanserai_cut:caravanserai.back_ground_1",
+"lm.caravanserai_cut:caravanserai.back_ground_3"
+],
+"up": 2.39,
+"down": 1.7
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 186.69,
+"y": 40.26,
+"z": 1067.69,
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"text": "about 10 m² enclosed and claimed by no room (x 185.7..187.7, z 1065.2..1070.2); under kit jj_box_bandBrick in ? 7.9 m over the probe, over kit jj_box_bandBrick in ? 1.6 m under it; beside lm.caravanserai_cut:caravanserai.east_ground_0",
+"code": "U32",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
 "area": 10,
 "bbox": [
-187,
-191,
-1036,
-1039
+185.69,
+187.69,
+1065.19,
+1070.19
 ],
 "beside": [
-"lm.caravanserai_cut:caravanserai.taproom"
+"lm.caravanserai_cut:caravanserai.east_ground_0"
 ],
-"up": 2.91,
-"down": 1.79
+"up": 7.94,
+"down": 1.56
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 189.1,
-"y": 40.55,
-"z": 1052.5,
+"x": 187.15,
+"y": 40.26,
+"z": 1050.81,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 10 m² enclosed and claimed by no room (x 187.0..191.0, z 1051.0..1054.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit jj_box_carpetB in ? 1.8 m under it; beside lm.caravanserai_cut:caravanserai.bales",
-"code": "U5",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
-"area": 10,
+"plane": 40.26,
+"text": "about 51 m² enclosed and claimed by no room (x 184.7..193.7, z 1044.2..1061.2); under kit jj_box_marble in ? 2.4 m over the probe, over kit vStone in ? 1.7 m under it; beside lm.caravanserai_cut:caravanserai.back_ground_5, lm.caravanserai_cut:caravanserai.back_ground_6, lm.caravanserai_cut:caravanserai.back_ground_7, lm.caravanserai_cut:caravanserai.back_ground_3",
+"code": "U33",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 51,
 "bbox": [
-187,
-191,
-1051,
-1054
+184.69,
+193.69,
+1044.19,
+1061.19
 ],
 "beside": [
-"lm.caravanserai_cut:caravanserai.bales"
+"lm.caravanserai_cut:caravanserai.back_ground_5",
+"lm.caravanserai_cut:caravanserai.back_ground_6",
+"lm.caravanserai_cut:caravanserai.back_ground_7",
+"lm.caravanserai_cut:caravanserai.back_ground_3"
 ],
-"up": 2.91,
-"down": 1.79
+"up": 2.39,
+"down": 1.7
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 189.28,
-"y": 40.55,
-"z": 1033.61,
+"x": 190.88,
+"y": 40.26,
+"z": 1064.92,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 9 m² enclosed and claimed by no room (x 187.0..191.0, z 1032.0..1035.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit jj_box_carpetA in ? 1.8 m under it; beside lm.caravanserai_cut:caravanserai.taproom",
-"code": "U6",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
-"area": 9,
+"plane": 40.26,
+"text": "about 26 m² enclosed and claimed by no room (x 188.7..193.7, z 1062.2..1069.2); under kit jj_box_brickDeep in ? 7.9 m over the probe, over kit jj_box_bandBrick in ? 1.6 m under it; beside lm.caravanserai_cut:caravanserai.back_ground_8",
+"code": "U34",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 26,
 "bbox": [
-187,
-191,
-1032,
-1035
+188.69,
+193.69,
+1062.19,
+1069.19
 ],
 "beside": [
-"lm.caravanserai_cut:caravanserai.taproom"
+"lm.caravanserai_cut:caravanserai.back_ground_8"
 ],
-"up": 2.91,
-"down": 1.79
+"up": 7.94,
+"down": 1.58
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 189.28,
-"y": 40.55,
-"z": 1056.39,
+"x": 192.25,
+"y": 40.26,
+"z": 1022.31,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 9 m² enclosed and claimed by no room (x 187.0..191.0, z 1055.0..1058.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit jj_box_carpetA in ? 1.8 m under it; beside lm.caravanserai_cut:caravanserai.bales",
-"code": "U7",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
-"area": 9,
+"plane": 40.26,
+"text": "about 52 m² enclosed and claimed by no room (x 188.7..196.7, z 1017.2..1028.2); under kit jj_box_brickDeep in ? 3.3 m over the probe, over kit jj_cyl_brickDeep_32 in ? 0.6 m under it; beside lm.caravanserai_cut:caravanserai.back_ground_0",
+"code": "U35",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 52,
 "bbox": [
-187,
-191,
-1055,
-1058
+188.69,
+196.69,
+1017.19,
+1028.19
 ],
 "beside": [
-"lm.caravanserai_cut:caravanserai.bales"
+"lm.caravanserai_cut:caravanserai.back_ground_0"
 ],
-"up": 2.91,
-"down": 1.79
+"up": 3.29,
+"down": 0.56
 },
 {
 "kind": "unclaimed",
 "sub": "enclosed",
-"x": 189.3,
-"y": 40.55,
-"z": 1045,
+"x": 193.27,
+"y": 40.26,
+"z": 1070.15,
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"text": "about 30 m² enclosed and claimed by no room (x 187.0..191.0, z 1040.0..1050.0); under kit jj_box_ochre in ? 2.9 m over the probe, over kit vStone in ? 2.0 m under it; beside lm.caravanserai_cut:caravanserai.taproom, lm.caravanserai_cut:caravanserai.bales",
-"code": "U8",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg",
-"area": 30,
+"plane": 40.26,
+"text": "about 26 m² enclosed and claimed by no room (x 190.7..196.7, z 1067.2..1073.2); under kit jj_cyl_brickYellow_32 in ? 3.3 m over the probe, over kit jj_cyl_brickDeep_32 in ? 0.6 m under it; beside no room",
+"code": "U36",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg",
+"area": 26,
 "bbox": [
-187,
-191,
-1040,
-1050
+190.69,
+196.69,
+1067.19,
+1073.19
 ],
-"beside": [
-"lm.caravanserai_cut:caravanserai.taproom",
-"lm.caravanserai_cut:caravanserai.bales"
-],
-"up": 2.91,
-"down": 1.99
-},
-{
-"kind": "height",
-"sub": "no ceiling",
-"x": 175,
-"y": 44.65,
-"z": 1053,
-"text": "nothing drawn over the room within 80 m (record top 44.65)",
-"room": "lm.caravanserai_cut:caravanserai.bales",
-"unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "H1",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
+"beside": [],
+"up": 3.29,
+"down": 0.56
 },
 {
 "kind": "height",
 "sub": "shell inside",
-"x": 179.03,
+"x": 192.1,
+"y": 43.07,
+"z": 1033.82,
+"text": "the outer architecture stands inside the room: 23.45 m² of faces at about y 43.07 (kit jj_cyl_brick_undefined in ? 17.74 m², kit jj_cyl_brickDeep_undefined in ? 5.71 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_1",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H1",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 192.21,
+"y": 43.04,
+"z": 1036.52,
+"text": "the outer architecture stands inside the room: 11.84 m² of faces at about y 43.04 (kit jj_cyl_brick_undefined in ? 8.87 m², kit jj_cyl_brickDeep_undefined in ? 2.97 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_2",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H2",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 192.31,
+"y": 43.23,
+"z": 1053.45,
+"text": "the outer architecture stands inside the room: 16.27 m² of faces at about y 43.23 (kit jj_cyl_brick_undefined in ? 13.3 m², kit jj_cyl_brickDeep_undefined in ? 2.97 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_6",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H3",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 192,
+"y": 42.91,
+"z": 1056.15,
+"text": "the outer architecture stands inside the room: 19.01 m² of faces at about y 42.91 (kit jj_cyl_brick_undefined in ? 13.3 m², kit jj_cyl_brickDeep_undefined in ? 5.71 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_7",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H4",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 168.42,
+"y": 42.83,
+"z": 1068.27,
+"text": "the outer architecture stands inside the room: 26.75 m² of faces at about y 42.83 (kit jj_cyl_brick_undefined in ? 17.74 m², kit jj_cyl_brickDeep_undefined in ? 9.01 m²)",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_4",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H5",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 144.29,
+"y": 41.03,
+"z": 1058.8,
+"text": "the outer architecture stands inside the room: 1.02 m² of faces at about y 41.03 (kit jj_cyl_brickDeep_32 in ? 0.81 m², kit jj_cyl_marble_32 in ? 0.17 m², kit jj_cyl_brickYellow_16 in ? 0.05 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_0",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H6",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 144.73,
 "y": 42.18,
-"z": 1051.34,
-"text": "the outer architecture stands inside the room: 303.08 m² of faces at about y 42.18 (kit jjhosp_p3.78_5.00_2.70_2.55_1.20_brick in ? 110.59 m², kit jj_round_plaza_floor in ? 47.93 m², kit jj_cyl_brickYellow_32 in ? 44.67 m²)",
-"room": "lm.caravanserai_cut:caravanserai.bales",
+"z": 1056.33,
+"text": "the outer architecture stands inside the room: 36.45 m² of faces at about y 42.18 (kit jj_cyl_marble_32 in ? 10.21 m², kit jj_cyl_brickDeep_32 in ? 8.55 m², kit jj_shaft_round_shaft_chevron in ? 8.05 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_1",
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "H2",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
+"plane": 40.26,
+"code": "H7",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
 "kind": "height",
 "sub": "shell inside",
-"x": 179.2,
-"y": 41.98,
-"z": 1039.73,
-"text": "the outer architecture stands inside the room: 1051.03 m² of faces at about y 41.98 (kit jj_box_brick in ? 350.92 m², kit jj_cyl_brickYellow_32 in ? 120.54 m², kit jj_round_plaza_floor in ? 111.71 m²)",
-"room": "lm.caravanserai_cut:caravanserai.taproom",
+"x": 144.16,
+"y": 41.19,
+"z": 1053.85,
+"text": "the outer architecture stands inside the room: 0.55 m² of faces at about y 41.19 (kit jj_cyl_brickDeep_32 in ? 0.4 m², kit jj_cyl_marble_32 in ? 0.13 m², kit jj_cyl_brickYellow_16 in ? 0.02 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_2",
 "unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "H3",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
-},
-{
-"kind": "door",
-"sub": "not opened",
-"y": 40.55,
-"text": "the doorway lm.caravanserai_cut:caravanserai.taproom>out is not cut in the drawn wall (kit jj_box_brick in ?, -0.31 m from the record's door line)",
-"x": 187,
-"z": 1039,
-"id": "lm.caravanserai_cut:caravanserai.taproom>out",
-"to": "outside",
-"room": "lm.caravanserai_cut:caravanserai.taproom",
-"unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "D1",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
-},
-{
-"kind": "piece",
-"sub": "over a void",
-"x": 186.695,
-"y": 40.55,
-"z": 1056.88,
-"key": "jimjam_common_almirah",
-"text": "jimjam_common_almirah stands over no drawn floor (nothing within 0.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.bales",
-"unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "P1",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
-},
-{
-"kind": "sparse",
-"sub": "store",
-"x": 175,
-"y": 40.55,
-"z": 1053,
-"text": "288 m² holds 9 pieces: one per 32 m² (the target for store: 12)",
-"room": "lm.caravanserai_cut:caravanserai.bales",
-"unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "S1",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
-},
-{
-"kind": "sparse",
-"sub": "tavern",
-"x": 175,
-"y": 40.55,
-"z": 1039,
-"text": "384 m² holds 17 pieces: one per 22.59 m² (the target for tavern: 14)",
-"room": "lm.caravanserai_cut:caravanserai.taproom",
-"unit": "lm.caravanserai_cut",
-"plane": 40.55,
-"code": "S2",
-"sheet": "lm.caravanserai_cut/00-y40_55.svg"
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 187.98,
-"y": 44.95,
-"z": 1037.28,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 46 m² enclosed and claimed by no room (x 185.0..191.0, z 1032.0..1043.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_brick in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U1",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 46,
-"bbox": [
-185,
-191,
-1032,
-1043
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.23
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 188,
-"y": 44.95,
-"z": 1045,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 12 m² enclosed and claimed by no room (x 185.0..191.0, z 1044.0..1046.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_carpetB in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U2",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 12,
-"bbox": [
-185,
-191,
-1044,
-1046
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.23
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 188.1,
-"y": 44.95,
-"z": 1052.57,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 15 m² enclosed and claimed by no room (x 185.0..191.0, z 1051.0..1054.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_carpetB in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U3",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 15,
-"bbox": [
-185,
-191,
-1051,
-1054
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.23
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 188.1,
-"y": 44.95,
-"z": 1056.43,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 15 m² enclosed and claimed by no room (x 185.0..191.0, z 1055.0..1058.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_carpetA in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U4",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 15,
-"bbox": [
-185,
-191,
-1055,
-1058
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.23
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 188.27,
-"y": 44.95,
-"z": 1048.73,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 13 m² enclosed and claimed by no room (x 185.0..191.0, z 1047.0..1050.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_carpetA in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U5",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 13,
-"bbox": [
-185,
-191,
-1047,
-1050
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.23
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 188.31,
-"y": 44.95,
-"z": 1029.56,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 16 m² enclosed and claimed by no room (x 185.0..191.0, z 1027.0..1032.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_carpetB in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U6",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 16,
-"bbox": [
-185,
-191,
-1027,
-1032
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.23
-},
-{
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 188.33,
-"y": 44.95,
-"z": 1060.89,
-"unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"text": "about 18 m² enclosed and claimed by no room (x 185.0..191.0, z 1059.0..1063.0); under kit jj_box_brickDeep in ? 3.2 m over the probe, over kit jj_box_brickDeep in ? 1.2 m under it; beside lm.caravanserai_cut:caravanserai.gallery_beds",
-"code": "U7",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg",
-"area": 18,
-"bbox": [
-185,
-191,
-1059,
-1063
-],
-"beside": [
-"lm.caravanserai_cut:caravanserai.gallery_beds"
-],
-"up": 3.25,
-"down": 1.24
+"plane": 40.26,
+"code": "H8",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
 "kind": "height",
 "sub": "shell inside",
-"x": 169.67,
-"y": 45.79,
-"z": 1044.14,
-"text": "the outer architecture stands inside the room: 210.86 m² of faces at about y 45.79 (kit jj_box_marble in ? 77.6 m², kit jj_box_brickYellow in ? 68.89 m², kit jj_cyl_brick_32 in ? 32.07 m²)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"x": 144.16,
+"y": 40.89,
+"z": 1036.15,
+"text": "the outer architecture stands inside the room: 0.55 m² of faces at about y 40.89 (kit jj_cyl_brickDeep_32 in ? 0.4 m², kit jj_cyl_marble_32 in ? 0.13 m², kit jj_cyl_brickYellow_16 in ? 0.02 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_6",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "H1",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 40.26,
+"code": "H9",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
 "kind": "height",
-"sub": "floor",
-"x": 175,
-"y": 44.95,
-"z": 1045,
-"text": "drawn floor at 40.29 (kit jj_box_marble in ?), the record's at 44.95 (-4.66 m)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"sub": "shell inside",
+"x": 144.73,
+"y": 42.19,
+"z": 1033.55,
+"text": "the outer architecture stands inside the room: 36.6 m² of faces at about y 42.19 (kit jj_cyl_marble_32 in ? 10.21 m², kit jj_cyl_brickDeep_32 in ? 8.55 m², kit jj_shaft_round_shaft_tracery in ? 8.05 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_7",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "H2",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 40.26,
+"code": "H10",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
 "kind": "height",
-"sub": "no ceiling",
-"x": 175,
-"y": 48.55,
-"z": 1045,
-"text": "nothing drawn over the room within 80 m (record top 48.55)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"sub": "shell inside",
+"x": 144.29,
+"y": 41.03,
+"z": 1031.2,
+"text": "the outer architecture stands inside the room: 1.02 m² of faces at about y 41.03 (kit jj_cyl_brickDeep_32 in ? 0.81 m², kit jj_cyl_marble_32 in ? 0.17 m², kit jj_cyl_brickYellow_16 in ? 0.05 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_8",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "H3",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 40.26,
+"code": "H11",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 168.58,
+"y": 42.82,
+"z": 1021.73,
+"text": "the outer architecture stands inside the room: 26.75 m² of faces at about y 42.82 (kit jj_cyl_brick_undefined in ? 17.74 m², kit jj_cyl_brickDeep_undefined in ? 9.01 m²)",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_4",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "H12",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
 "kind": "door",
 "sub": "onto unclaimed",
-"y": 44.95,
-"text": "the way out lm.caravanserai_cut:caravanserai.gallery_beds>out (\"outside\") comes out in enclosed space no room claims (under kit jjhosp_r1.25_0.25_0.62_marble in ?, 1.83 m up)",
-"x": 185,
-"z": 1045,
-"id": "lm.caravanserai_cut:caravanserai.gallery_beds>out",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1029.889,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_0>out",
 "to": "outside",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_0",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
+"plane": 40.26,
 "code": "D1",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.09,
-"y": 46.05,
-"z": 1057.57,
-"key": "iziz_court_scroll",
-"text": "iziz_court_scroll stands over no drawn floor (nothing within 1.8 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1033.667,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_1",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P1",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 40.26,
+"code": "D2",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.27,
-"y": 44.95,
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1037.444,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_2",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D3",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1041.222,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_3",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D4",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1048.778,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_5",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D5",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1052.556,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_6",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D6",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1056.333,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_7",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D7",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_ground_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 188.1,
+"z": 1060.111,
+"id": "lm.caravanserai_cut:caravanserai.back_ground_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_ground_8",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D8",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 183.611,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_0",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D9",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 179.833,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_1",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D10",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 176.056,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_2",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D11",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 172.278,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_3",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D12",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_4>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 168.5,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_4>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_4",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D13",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 164.722,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_5",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D14",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 160.944,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_6",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D15",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 157.167,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_7",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D16",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_ground_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 153.389,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_ground_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_ground_8",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D17",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1060.111,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_0",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D18",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1056.333,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_1",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D19",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1052.556,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_2",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D20",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1048.778,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_3",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D21",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1041.222,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_5",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D22",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1037.444,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_6",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D23",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1033.667,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_7",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D24",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_ground_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 148.9,
+"z": 1029.889,
+"id": "lm.caravanserai_cut:caravanserai.front_ground_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_ground_8",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D25",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 153.389,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_0",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D26",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 157.167,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_1",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D27",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 160.944,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_2",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D28",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 164.722,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_3",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D29",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_4>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 168.5,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_4>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_4",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D30",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 172.278,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_5",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D31",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 176.056,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_6",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D32",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 179.833,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_7",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D33",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 40.26,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_ground_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brick in ?, 2.39 m up)",
+"x": 183.611,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_ground_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_ground_8",
+"unit": "lm.caravanserai_cut",
+"plane": 40.26,
+"code": "D34",
+"sheet": "lm.caravanserai_cut/00-y40_26.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 142.19,
+"y": 45.2,
+"z": 1039.19,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 12 m² enclosed and claimed by no room (x 140.7..143.7, z 1037.2..1041.2); under kit jj_box_brickDeep in ? 10.3 m over the probe, over kit jjhosp_p17.00_17.50_7.40_6.20_3.40_brickYellow in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_5, lm.caravanserai_cut:caravanserai.front_upper_6",
+"code": "U1",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 12,
+"bbox": [
+140.69,
+143.69,
+1037.19,
+1041.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_5",
+"lm.caravanserai_cut:caravanserai.front_upper_6"
+],
+"up": 10.3,
+"down": 6.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 142.19,
+"y": 45.2,
+"z": 1050.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 9 m² enclosed and claimed by no room (x 140.7..143.7, z 1049.2..1052.2); under kit jj_box_brickDeep in ? 10.3 m over the probe, over kit jjhosp_p17.00_17.50_7.40_6.20_3.40_brickYellow in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_2, lm.caravanserai_cut:caravanserai.front_upper_3",
+"code": "U2",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 9,
+"bbox": [
+140.69,
+143.69,
+1049.19,
+1052.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_2",
+"lm.caravanserai_cut:caravanserai.front_upper_3"
+],
+"up": 10.3,
+"down": 6.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 145.99,
+"y": 45.2,
+"z": 1067.29,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 70 m² enclosed and claimed by no room (x 140.7..151.7, z 1062.2..1073.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_bandBrick in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_0, lm.caravanserai_cut:caravanserai.east_upper_8",
+"code": "U3",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 70,
+"bbox": [
+140.69,
+151.69,
+1062.19,
+1073.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_0",
+"lm.caravanserai_cut:caravanserai.east_upper_8"
+],
+"up": 3,
+"down": 6.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 146.12,
+"y": 45.2,
+"z": 1022.93,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 70 m² enclosed and claimed by no room (x 140.7..151.7, z 1017.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_bandBrick in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_8, lm.caravanserai_cut:caravanserai.west_upper_0",
+"code": "U4",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 70,
+"bbox": [
+140.69,
+151.69,
+1017.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_8",
+"lm.caravanserai_cut:caravanserai.west_upper_0"
+],
+"up": 3,
+"down": 6.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 149.69,
+"y": 45.2,
+"z": 1041.19,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 148.7..150.7, z 1040.2..1042.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_5, lm.caravanserai_cut:caravanserai.front_upper_4, lm.caravanserai_cut:caravanserai.front_upper_6",
+"code": "U5",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+148.69,
+150.69,
+1040.19,
+1042.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_5",
+"lm.caravanserai_cut:caravanserai.front_upper_4",
+"lm.caravanserai_cut:caravanserai.front_upper_6"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 45.2,
+"z": 1029.94,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 148.7..151.7, z 1029.2..1031.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_8, lm.caravanserai_cut:caravanserai.front_upper_7",
+"code": "U6",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+148.69,
+151.69,
+1029.19,
+1031.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_8",
+"lm.caravanserai_cut:caravanserai.front_upper_7"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 45.2,
+"z": 1033.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1032.2..1035.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_7, lm.caravanserai_cut:caravanserai.front_upper_6, lm.caravanserai_cut:caravanserai.front_upper_8",
+"code": "U7",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1032.19,
+1035.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_7",
+"lm.caravanserai_cut:caravanserai.front_upper_6",
+"lm.caravanserai_cut:caravanserai.front_upper_8"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 45.2,
+"z": 1037.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1036.2..1039.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_6, lm.caravanserai_cut:caravanserai.front_upper_5, lm.caravanserai_cut:caravanserai.front_upper_7",
+"code": "U8",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1036.19,
+1039.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_6",
+"lm.caravanserai_cut:caravanserai.front_upper_5",
+"lm.caravanserai_cut:caravanserai.front_upper_7"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 45.2,
+"z": 1044.94,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 148.7..151.7, z 1044.2..1046.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_4, lm.caravanserai_cut:caravanserai.front_upper_5, lm.caravanserai_cut:caravanserai.front_upper_3",
+"code": "U9",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+148.69,
+151.69,
+1044.19,
+1046.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_4",
+"lm.caravanserai_cut:caravanserai.front_upper_5",
+"lm.caravanserai_cut:caravanserai.front_upper_3"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 45.2,
+"z": 1048.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1047.2..1050.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_3, lm.caravanserai_cut:caravanserai.front_upper_2, lm.caravanserai_cut:caravanserai.front_upper_4",
+"code": "U10",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1047.19,
+1050.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_3",
+"lm.caravanserai_cut:caravanserai.front_upper_2",
+"lm.caravanserai_cut:caravanserai.front_upper_4"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.19,
+"y": 45.2,
+"z": 1052.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1051.2..1054.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_2, lm.caravanserai_cut:caravanserai.front_upper_1, lm.caravanserai_cut:caravanserai.front_upper_3",
+"code": "U11",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1051.19,
+1054.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_2",
+"lm.caravanserai_cut:caravanserai.front_upper_1",
+"lm.caravanserai_cut:caravanserai.front_upper_3"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 150.39,
+"y": 45.2,
+"z": 1056.29,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 148.7..151.7, z 1055.2..1057.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.front_upper_1, lm.caravanserai_cut:caravanserai.front_upper_0, lm.caravanserai_cut:caravanserai.front_upper_2",
+"code": "U12",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+148.69,
+151.69,
+1055.19,
+1057.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.front_upper_1",
+"lm.caravanserai_cut:caravanserai.front_upper_0",
+"lm.caravanserai_cut:caravanserai.front_upper_2"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 153.44,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 152.7..154.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_0, lm.caravanserai_cut:caravanserai.west_upper_1",
+"code": "U13",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+152.69,
+154.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_0",
+"lm.caravanserai_cut:caravanserai.west_upper_1"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 157.19,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 155.7..158.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_1, lm.caravanserai_cut:caravanserai.west_upper_0, lm.caravanserai_cut:caravanserai.west_upper_2",
+"code": "U14",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+155.69,
+158.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_1",
+"lm.caravanserai_cut:caravanserai.west_upper_0",
+"lm.caravanserai_cut:caravanserai.west_upper_2"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 161.19,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 159.7..162.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_2, lm.caravanserai_cut:caravanserai.west_upper_3, lm.caravanserai_cut:caravanserai.west_upper_1",
+"code": "U15",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+159.69,
+162.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_2",
+"lm.caravanserai_cut:caravanserai.west_upper_3",
+"lm.caravanserai_cut:caravanserai.west_upper_1"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 164.69,
+"y": 45.2,
+"z": 1026.19,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 163.7..165.7, z 1025.2..1027.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_3, lm.caravanserai_cut:caravanserai.west_upper_2, lm.caravanserai_cut:caravanserai.west_upper_4",
+"code": "U16",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+163.69,
+165.69,
+1025.19,
+1027.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_3",
+"lm.caravanserai_cut:caravanserai.west_upper_2",
+"lm.caravanserai_cut:caravanserai.west_upper_4"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 168.43,
+"y": 45.2,
+"z": 1062.56,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 76 m² enclosed and claimed by no room (x 152.7..184.7, z 1061.2..1064.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.east_upper_2, lm.caravanserai_cut:caravanserai.east_upper_6, lm.caravanserai_cut:caravanserai.east_upper_1, lm.caravanserai_cut:caravanserai.east_upper_4",
+"code": "U17",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 76,
+"bbox": [
+152.69,
+184.69,
+1061.19,
+1064.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.east_upper_2",
+"lm.caravanserai_cut:caravanserai.east_upper_6",
+"lm.caravanserai_cut:caravanserai.east_upper_1",
+"lm.caravanserai_cut:caravanserai.east_upper_4"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 168.44,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 167.7..169.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_4, lm.caravanserai_cut:caravanserai.west_upper_3, lm.caravanserai_cut:caravanserai.west_upper_5",
+"code": "U18",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+167.69,
+169.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_4",
+"lm.caravanserai_cut:caravanserai.west_upper_3",
+"lm.caravanserai_cut:caravanserai.west_upper_5"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 172.19,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 170.7..173.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_5, lm.caravanserai_cut:caravanserai.west_upper_4, lm.caravanserai_cut:caravanserai.west_upper_6",
+"code": "U19",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+170.69,
+173.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_5",
+"lm.caravanserai_cut:caravanserai.west_upper_4",
+"lm.caravanserai_cut:caravanserai.west_upper_6"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 176.19,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 5 m² enclosed and claimed by no room (x 174.7..177.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_6, lm.caravanserai_cut:caravanserai.west_upper_7, lm.caravanserai_cut:caravanserai.west_upper_5",
+"code": "U20",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 5,
+"bbox": [
+174.69,
+177.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_6",
+"lm.caravanserai_cut:caravanserai.west_upper_7",
+"lm.caravanserai_cut:caravanserai.west_upper_5"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 179.94,
+"y": 45.2,
+"z": 1026.69,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 4 m² enclosed and claimed by no room (x 178.7..180.7, z 1025.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brickDeep in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_7, lm.caravanserai_cut:caravanserai.west_upper_8, lm.caravanserai_cut:caravanserai.west_upper_6",
+"code": "U21",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 4,
+"bbox": [
+178.69,
+180.69,
+1025.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_7",
+"lm.caravanserai_cut:caravanserai.west_upper_8",
+"lm.caravanserai_cut:caravanserai.west_upper_6"
+],
+"up": 3,
+"down": 1.48
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 186.06,
+"y": 45.2,
+"z": 1044.93,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 76 m² enclosed and claimed by no room (x 184.7..187.7, z 1029.2..1061.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_brick in ? 1.5 m under it; beside lm.caravanserai_cut:caravanserai.back_upper_2, lm.caravanserai_cut:caravanserai.back_upper_6, lm.caravanserai_cut:caravanserai.back_upper_3, lm.caravanserai_cut:caravanserai.back_upper_4",
+"code": "U22",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 76,
+"bbox": [
+184.69,
+187.69,
+1029.19,
+1061.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.back_upper_2",
+"lm.caravanserai_cut:caravanserai.back_upper_6",
+"lm.caravanserai_cut:caravanserai.back_upper_3",
+"lm.caravanserai_cut:caravanserai.back_upper_4"
+],
+"up": 3,
+"down": 1.49
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 186.75,
+"y": 45.2,
+"z": 1067.47,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 9 m² enclosed and claimed by no room (x 185.7..187.7, z 1065.2..1070.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_bandBrick in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.east_upper_0",
+"code": "U23",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 9,
+"bbox": [
+185.69,
+187.69,
+1065.19,
+1070.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.east_upper_0"
+],
+"up": 3,
+"down": 6.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 186.84,
+"y": 45.2,
+"z": 1023.45,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 17 m² enclosed and claimed by no room (x 185.7..188.7, z 1019.2..1028.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_bandBrick in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.west_upper_8, lm.caravanserai_cut:caravanserai.back_upper_0",
+"code": "U24",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 17,
+"bbox": [
+185.69,
+188.69,
+1019.19,
+1028.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.west_upper_8",
+"lm.caravanserai_cut:caravanserai.back_upper_0"
+],
+"up": 3,
+"down": 6.5
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 190.79,
+"y": 45.2,
+"z": 1065.01,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 25 m² enclosed and claimed by no room (x 188.7..193.7, z 1062.2..1069.2); under kit jj_box_brickDeep in ? 3.0 m over the probe, over kit jj_box_bandBrick in ? 6.5 m under it; beside lm.caravanserai_cut:caravanserai.back_upper_8",
+"code": "U25",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 25,
+"bbox": [
+188.69,
+193.69,
+1062.19,
+1069.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.back_upper_8"
+],
+"up": 3,
+"down": 6.52
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 192.37,
+"y": 45.2,
+"z": 1022.14,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 51 m² enclosed and claimed by no room (x 188.7..196.7, z 1017.2..1027.2); under kit jj_cyl_brickYellow_32 in ? 2.5 m over the probe, over kit jj_cyl_brickYellow_32 in ? 1.4 m under it; beside lm.caravanserai_cut:caravanserai.back_upper_0",
+"code": "U26",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 51,
+"bbox": [
+188.69,
+196.69,
+1017.19,
+1027.19
+],
+"beside": [
+"lm.caravanserai_cut:caravanserai.back_upper_0"
+],
+"up": 2.55,
+"down": 1.35
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 193.65,
+"y": 45.2,
+"z": 1070.15,
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"text": "about 28 m² enclosed and claimed by no room (x 190.7..196.7, z 1067.2..1073.2); under kit jj_cyl_brickYellow_32 in ? 2.5 m over the probe, over kit jj_cyl_brickYellow_32 in ? 1.4 m under it; beside no room",
+"code": "U27",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg",
+"area": 28,
+"bbox": [
+190.69,
+196.69,
+1067.19,
+1073.19
+],
+"beside": [],
+"up": 2.55,
+"down": 1.35
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 191.95,
+"y": 47.39,
+"z": 1033.81,
+"text": "the outer architecture stands inside the room: 13.3 m² of faces at about y 47.39 (kit jj_cyl_brick_undefined in ? 13.3 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_1",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "H1",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 192.31,
+"y": 47.39,
+"z": 1036.55,
+"text": "the outer architecture stands inside the room: 13.3 m² of faces at about y 47.39 (kit jj_cyl_brick_undefined in ? 13.3 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_2",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "H2",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 192.17,
+"y": 47.39,
+"z": 1053.48,
+"text": "the outer architecture stands inside the room: 8.87 m² of faces at about y 47.39 (kit jj_cyl_brick_undefined in ? 8.87 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_6",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "H3",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "height",
+"sub": "shell inside",
+"x": 192.09,
+"y": 47.39,
 "z": 1056.23,
-"key": "iziz_common_chair",
-"text": "iziz_common_chair stands over no drawn floor (nothing within 0.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"text": "the outer architecture stands inside the room: 17.74 m² of faces at about y 47.39 (kit jj_cyl_brick_undefined in ? 17.74 m²)",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_7",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P2",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H4",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.43,
-"y": 44.95,
-"z": 1034.57,
-"key": "jimjam_common_carved_screen",
-"text": "jimjam_common_carved_screen stands over no drawn floor (nothing within 0.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "height",
+"sub": "shell inside",
+"x": 168.62,
+"y": 47.39,
+"z": 1068.13,
+"text": "the outer architecture stands inside the room: 17.74 m² of faces at about y 47.39 (kit jj_cyl_brick_undefined in ? 17.74 m²)",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_4",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P3",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H5",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.51,
-"y": 46.95,
-"z": 1057.695,
-"key": "iziz_common_candle",
-"text": "iziz_common_candle stands over no drawn floor (nothing within 2.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "height",
+"sub": "shell inside",
+"x": 144.4,
+"y": 46.5,
+"z": 1058.91,
+"text": "the outer architecture stands inside the room: 0.52 m² of faces at about y 46.5 (kit jj_cyl_marble_32 in ? 0.35 m², kit jj_cyl_brickYellow_32 in ? 0.14 m², kit jj_cyl_brickYellow_16 in ? 0.03 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_0",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P4",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H6",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.63,
-"y": 44.95,
-"z": 1032.305,
-"key": "jimjam_common_almirah",
-"text": "jimjam_common_almirah stands over no drawn floor (nothing within 0.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "height",
+"sub": "shell inside",
+"x": 144.25,
+"y": 46.86,
+"z": 1056.42,
+"text": "the outer architecture stands inside the room: 36.78 m² of faces at about y 46.86 (kit jj_cyl_marble_32 in ? 16.99 m², kit jj_cyl_brickYellow_32 in ? 10.28 m², kit jj_shaft_octagon_shaft_chevron in ? 4.73 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_1",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P5",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H7",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.63,
-"y": 46.95,
-"z": 1032.305,
-"key": "iziz_court_jug",
-"text": "iziz_court_jug stands over no drawn floor (nothing within 2.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "height",
+"sub": "shell inside",
+"x": 144.25,
+"y": 46.86,
+"z": 1033.65,
+"text": "the outer architecture stands inside the room: 36.83 m² of faces at about y 46.86 (kit jj_cyl_marble_32 in ? 16.99 m², kit jj_cyl_brickYellow_32 in ? 10.28 m², kit jj_shaft_octagon_shaft_tracery in ? 4.73 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_7",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P6",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H8",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.87,
-"y": 44.95,
-"z": 1057.695,
-"key": "jimjam_common_almirah",
-"text": "jimjam_common_almirah stands over no drawn floor (nothing within 0.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "height",
+"sub": "shell inside",
+"x": 144.4,
+"y": 46.5,
+"z": 1031.09,
+"text": "the outer architecture stands inside the room: 0.52 m² of faces at about y 46.5 (kit jj_cyl_marble_32 in ? 0.35 m², kit jj_cyl_brickYellow_32 in ? 0.14 m², kit jj_cyl_brickYellow_16 in ? 0.03 m²)",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_8",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P7",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H9",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 165.87,
-"y": 46.95,
-"z": 1057.695,
-"key": "iziz_common_jug",
-"text": "iziz_common_jug stands over no drawn floor (nothing within 2.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "height",
+"sub": "shell inside",
+"x": 168.38,
+"y": 47.39,
+"z": 1021.87,
+"text": "the outer architecture stands inside the room: 17.74 m² of faces at about y 47.39 (kit jj_cyl_brick_undefined in ? 17.74 m²)",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_4",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P8",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "H10",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "piece",
-"sub": "over a void",
-"x": 166.65,
-"y": 44.95,
-"z": 1032.45,
-"key": "iziz_court_lamp",
-"text": "iziz_court_lamp stands over no drawn floor (nothing within 0.7 m under it)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1029.889,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_0",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "P9",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "D1",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
 },
 {
-"kind": "sparse",
-"sub": "bedroom",
-"x": 175,
-"y": 44.95,
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1033.667,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_1",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D2",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1037.444,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_2",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D3",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1041.222,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_3",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D4",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_4>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
 "z": 1045,
-"text": "520 m² holds 10 pieces: one per 52 m² (the target for bedroom: 9)",
-"room": "lm.caravanserai_cut:caravanserai.gallery_beds",
+"id": "lm.caravanserai_cut:caravanserai.back_upper_4>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_4",
 "unit": "lm.caravanserai_cut",
-"plane": 44.95,
-"code": "S1",
-"sheet": "lm.caravanserai_cut/01-y44_95.svg"
+"plane": 45.2,
+"code": "D5",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1048.778,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_5",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D6",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1052.556,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_6",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D7",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1056.333,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_7",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D8",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.back_upper_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 188.1,
+"z": 1060.111,
+"id": "lm.caravanserai_cut:caravanserai.back_upper_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.back_upper_8",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D9",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 183.611,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_0",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D10",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 179.833,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_1",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D11",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 176.056,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_2",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D12",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 172.278,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_3",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D13",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_4>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 168.5,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_4>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_4",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D14",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 164.722,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_5",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D15",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 160.944,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_6",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D16",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 157.167,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_7",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D17",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.east_upper_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 153.389,
+"z": 1064.6,
+"id": "lm.caravanserai_cut:caravanserai.east_upper_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.east_upper_8",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D18",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1060.111,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_0",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D19",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1056.333,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_1",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D20",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1052.556,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_2",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D21",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1048.778,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_3",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D22",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_4>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1045,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_4>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_4",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D23",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1041.222,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_5",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D24",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1037.444,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_6",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D25",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1033.667,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_7",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D26",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.front_upper_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 148.9,
+"z": 1029.889,
+"id": "lm.caravanserai_cut:caravanserai.front_upper_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.front_upper_8",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D27",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_0>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 153.389,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_0>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_0",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D28",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_1>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 157.167,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_1>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_1",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D29",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_2>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 160.944,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_2>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_2",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D30",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_3>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 164.722,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_3>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_3",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D31",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_4>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 168.5,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_4>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_4",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D32",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_5>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 172.278,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_5>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_5",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D33",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_6>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 176.056,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_6>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_6",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D34",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_7>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 179.833,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_7>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_7",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D35",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "door",
+"sub": "onto unclaimed",
+"y": 45.2,
+"text": "the way out lm.caravanserai_cut:caravanserai.west_upper_8>out (\"outside\") comes out in enclosed space no room claims (under kit jj_box_brickDeep in ?, 3 m up)",
+"x": 183.611,
+"z": 1025.4,
+"id": "lm.caravanserai_cut:caravanserai.west_upper_8>out",
+"to": "outside",
+"room": "lm.caravanserai_cut:caravanserai.west_upper_8",
+"unit": "lm.caravanserai_cut",
+"plane": 45.2,
+"code": "D36",
+"sheet": "lm.caravanserai_cut/01-y45_2.svg"
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 141.89,
+"y": 49.7,
+"z": 1045.39,
+"unit": "lm.caravanserai_cut",
+"plane": 49.7,
+"text": "about 37 m² enclosed and claimed by no room (x 140.7..143.7, z 1037.2..1053.2); under kit jj_box_brickDeep in ? 5.8 m over the probe, over kit jjhosp_r3.70_0.30_3.52_marble in ? 2.6 m under it; beside no room",
+"code": "U1",
+"sheet": "lm.caravanserai_cut/02-y49_7.svg",
+"area": 37,
+"bbox": [
+140.69,
+143.69,
+1037.19,
+1053.19
+],
+"beside": [],
+"up": 5.8,
+"down": 2.6
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 143.15,
+"y": 49.7,
+"z": 1070.19,
+"unit": "lm.caravanserai_cut",
+"plane": 49.7,
+"text": "about 24 m² enclosed and claimed by no room (x 140.7..145.7, z 1067.2..1073.2); under kit jj_cyl_brick_32 in ? 1.5 m over the probe, over kit jj_cyl_brickYellow_32 in ? 1.6 m under it; beside no room",
+"code": "U2",
+"sheet": "lm.caravanserai_cut/02-y49_7.svg",
+"area": 24,
+"bbox": [
+140.69,
+145.69,
+1067.19,
+1073.19
+],
+"beside": [],
+"up": 1.5,
+"down": 1.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 143.24,
+"y": 49.7,
+"z": 1019.74,
+"unit": "lm.caravanserai_cut",
+"plane": 49.7,
+"text": "about 22 m² enclosed and claimed by no room (x 140.7..145.7, z 1017.2..1022.2); under kit jj_cyl_brick_32 in ? 1.5 m over the probe, over kit jj_cyl_brickYellow_32 in ? 1.6 m under it; beside no room",
+"code": "U3",
+"sheet": "lm.caravanserai_cut/02-y49_7.svg",
+"area": 22,
+"bbox": [
+140.69,
+145.69,
+1017.19,
+1022.19
+],
+"beside": [],
+"up": 1.5,
+"down": 1.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 193.65,
+"y": 49.7,
+"z": 1019.65,
+"unit": "lm.caravanserai_cut",
+"plane": 49.7,
+"text": "about 24 m² enclosed and claimed by no room (x 190.7..196.7, z 1017.2..1022.2); under kit jj_cyl_brick_32 in ? 1.5 m over the probe, over kit jj_cyl_brickYellow_32 in ? 1.6 m under it; beside no room",
+"code": "U4",
+"sheet": "lm.caravanserai_cut/02-y49_7.svg",
+"area": 24,
+"bbox": [
+190.69,
+196.69,
+1017.19,
+1022.19
+],
+"beside": [],
+"up": 1.5,
+"down": 1.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 194.01,
+"y": 49.7,
+"z": 1070.51,
+"unit": "lm.caravanserai_cut",
+"plane": 49.7,
+"text": "about 22 m² enclosed and claimed by no room (x 190.7..196.7, z 1067.2..1073.2); under kit jj_cyl_brick_32 in ? 1.5 m over the probe, over kit jj_cyl_brickYellow_32 in ? 1.6 m under it; beside no room",
+"code": "U5",
+"sheet": "lm.caravanserai_cut/02-y49_7.svg",
+"area": 22,
+"bbox": [
+190.69,
+196.69,
+1067.19,
+1073.19
+],
+"beside": [],
+"up": 1.5,
+"down": 1.65
+},
+{
+"kind": "unclaimed",
+"sub": "enclosed",
+"x": 141.99,
+"y": 54.2,
+"z": 1045.19,
+"unit": "lm.caravanserai_cut",
+"plane": 54.2,
+"text": "about 40 m² enclosed and claimed by no room (x 140.7..143.7, z 1037.2..1053.2); under kit jj_box_brickDeep in ? 1.3 m over the probe, over kit jjhosp_r3.70_0.30_3.52_marble in ? 7.1 m under it; beside no room",
+"code": "U1",
+"sheet": "lm.caravanserai_cut/03-y54_2.svg",
+"area": 40,
+"bbox": [
+140.69,
+143.69,
+1037.19,
+1053.19
+],
+"beside": [],
+"up": 1.3,
+"down": 7.1
 },
 {
 "kind": "unclaimed",
@@ -4564,78 +6978,2315 @@
 40.63
 ]
 },
-"lm.caravanserai_cut:caravanserai.taproom": {
-"floor": 40.28,
-"ceiling": 45.15,
-"pieces": 17,
-"floorWhat": "kit jj_box_marble in ?",
-"ceilWhat": "kit jj_box_brickYellow in ?",
+"lm.caravanserai_cut:caravanserai.front_ground_0": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
 "floorTri": [
-185.51,
-40.28,
-1042,
-151.49,
-40.28,
-1042,
-185.51,
-40.28,
-1048
+143.87,
+40.26,
+1062.01,
+148.75,
+40.26,
+1062.01,
+143.87,
+40.26,
+1046.88
 ],
 "ceilTri": [
-165.8,
-45.15,
-1042.3,
-171.2,
-45.15,
-1042.3,
-165.8,
-45.15,
-1047.7
+148.89,
+44.96,
+1062.02,
+143.73,
+44.96,
+1062.02,
+148.89,
+44.96,
+1027.98
 ],
 "ceilAt": [
-169.48,
-1042.68
+147.49,
+1059.24
 ]
 },
-"lm.caravanserai_cut:caravanserai.bales": {
-"floor": 40.24,
-"ceiling": null,
-"pieces": 9,
+"lm.caravanserai_cut:caravanserai.front_ground_1": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
 "floorWhat": "kit jj_box_ochre in ?",
-"ceilWhat": null,
+"ceilWhat": "kit jj_box_ochre in ?",
 "floorTri": [
-185.5,
-40.24,
-1028,
-151.5,
-40.24,
-1028,
-185.5,
-40.24,
-1062
+148.75,
+40.26,
+1062.01,
+148.75,
+40.26,
+1046.88,
+143.87,
+40.26,
+1046.88
 ],
-"ceilTri": null,
-"ceilAt": null
+"ceilTri": [
+148.89,
+44.96,
+1062.02,
+143.73,
+44.96,
+1062.02,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+146.3,
+1056.33
+]
 },
-"lm.caravanserai_cut:caravanserai.gallery_beds": {
-"floor": 40.29,
-"ceiling": null,
-"pieces": 10,
-"floorWhat": "kit jj_box_marble in ?",
-"ceilWhat": null,
+"lm.caravanserai_cut:caravanserai.front_ground_2": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
 "floorTri": [
-171.5,
-40.29,
+148.75,
+40.26,
+1062.01,
+148.75,
+40.26,
+1046.88,
+143.87,
+40.26,
+1046.88
+],
+"ceilTri": [
+143.73,
+44.96,
+1062.02,
+143.73,
+44.96,
+1027.98,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+145.1,
+1051.69
+]
+},
+"lm.caravanserai_cut:caravanserai.front_ground_3": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+148.75,
+40.26,
+1062.01,
+148.75,
+40.26,
+1046.88,
+143.87,
+40.26,
+1046.88
+],
+"ceilTri": [
+148.89,
+44.96,
+1062.02,
+143.73,
+44.96,
+1062.02,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+147.49,
+1047.91
+]
+},
+"lm.caravanserai_cut:caravanserai.front_ground_5": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+143.87,
+40.26,
+1043.12,
+148.75,
+40.26,
+1043.12,
+143.87,
+40.26,
+1027.99
+],
+"ceilTri": [
+148.89,
+44.96,
+1062.02,
+143.73,
+44.96,
+1062.02,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+147.49,
+1040.35
+]
+},
+"lm.caravanserai_cut:caravanserai.front_ground_6": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+148.75,
+40.26,
+1043.12,
+148.75,
+40.26,
 1027.99,
-165.5,
-40.29,
+143.87,
+40.26,
+1027.99
+],
+"ceilTri": [
+143.73,
+44.96,
+1062.02,
+143.73,
+44.96,
+1027.98,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+147.49,
+1036.58
+]
+},
+"lm.caravanserai_cut:caravanserai.front_ground_7": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+148.75,
+40.26,
+1043.12,
+148.75,
+40.26,
 1027.99,
-171.5,
-40.29,
+143.87,
+40.26,
+1027.99
+],
+"ceilTri": [
+143.73,
+44.96,
+1062.02,
+143.73,
+44.96,
+1027.98,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+146.3,
+1033.67
+]
+},
+"lm.caravanserai_cut:caravanserai.front_ground_8": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+148.75,
+40.26,
+1043.12,
+148.75,
+40.26,
+1027.99,
+143.87,
+40.26,
+1027.99
+],
+"ceilTri": [
+143.73,
+44.96,
+1062.02,
+143.73,
+44.96,
+1027.98,
+148.89,
+44.96,
+1027.98
+],
+"ceilAt": [
+145.1,
+1029.02
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_0": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+193.13,
+40.26,
+1027.99,
+188.25,
+40.26,
+1027.99,
+193.13,
+40.26,
+1043.12
+],
+"ceilTri": [
+188.11,
+44.96,
+1027.98,
+193.27,
+44.96,
+1027.98,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1029.02
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_1": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+193.13,
+40.26,
+1027.99,
+188.25,
+40.26,
+1027.99,
+193.13,
+40.26,
+1043.12
+],
+"ceilTri": [
+188.11,
+44.96,
+1027.98,
+193.27,
+44.96,
+1027.98,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1032.8
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_2": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+188.25,
+40.26,
+1027.99,
+188.25,
+40.26,
+1043.12,
+193.13,
+40.26,
+1043.12
+],
+"ceilTri": [
+188.11,
+44.96,
+1027.98,
+193.27,
+44.96,
+1027.98,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1036.58
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_3": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+188.25,
+40.26,
+1027.99,
+188.25,
+40.26,
+1043.12,
+193.13,
+40.26,
+1043.12
+],
+"ceilTri": [
+193.27,
+44.96,
+1027.98,
+193.27,
+44.96,
+1062.02,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1040.35
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_5": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+193.13,
+40.26,
+1046.88,
+188.25,
+40.26,
+1046.88,
+193.13,
+40.26,
 1062.01
 ],
-"ceilTri": null,
-"ceilAt": null
+"ceilTri": [
+193.27,
+44.96,
+1027.98,
+193.27,
+44.96,
+1062.02,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1047.91
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_6": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+193.13,
+40.26,
+1046.88,
+188.25,
+40.26,
+1046.88,
+193.13,
+40.26,
+1062.01
+],
+"ceilTri": [
+193.27,
+44.96,
+1027.98,
+193.27,
+44.96,
+1062.02,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1051.69
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_7": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+188.25,
+40.26,
+1046.88,
+188.25,
+40.26,
+1062.01,
+193.13,
+40.26,
+1062.01
+],
+"ceilTri": [
+193.27,
+44.96,
+1027.98,
+193.27,
+44.96,
+1062.02,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1055.46
+]
+},
+"lm.caravanserai_cut:caravanserai.back_ground_8": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+188.25,
+40.26,
+1046.88,
+188.25,
+40.26,
+1062.01,
+193.13,
+40.26,
+1062.01
+],
+"ceilTri": [
+193.27,
+44.96,
+1027.98,
+193.27,
+44.96,
+1062.02,
+188.11,
+44.96,
+1062.02
+],
+"ceilAt": [
+191.9,
+1059.24
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_0": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1020.38,
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1025.39,
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+154.26,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_1": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1020.38,
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1025.39,
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+158.04,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_2": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1020.38,
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+161.81,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_3": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1020.38,
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+165.59,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_4": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+169.37,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_5": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1020.38,
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+173.15,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_6": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1020.38,
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+176.92,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_7": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+180.7,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_ground_8": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+151.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1025.24,
+185.5,
+40.26,
+1020.38
+],
+"ceilTri": [
+151.48,
+44.96,
+1020.23,
+185.52,
+44.96,
+1020.23,
+185.52,
+44.96,
+1025.39
+],
+"ceilAt": [
+184.48,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_0": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1069.62,
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+184.48,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_1": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1069.62,
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+180.7,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_2": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1069.62,
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+176.92,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_3": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+173.15,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_4": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+169.37,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_5": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+165.59,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_6": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1064.61,
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+161.81,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_7": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+158.04,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_ground_8": {
+"floor": 40.26,
+"ceiling": 44.96,
+"pieces": 8,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_ochre in ?",
+"floorTri": [
+185.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1064.76,
+151.5,
+40.26,
+1069.62
+],
+"ceilTri": [
+185.52,
+44.96,
+1069.77,
+151.48,
+44.96,
+1069.77,
+151.48,
+44.96,
+1064.61
+],
+"ceilAt": [
+154.26,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_0": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+143.73,
+45.2,
+1062.02,
+148.89,
+45.2,
+1062.02,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+151.7,
+49.7,
+1020,
+151.7,
+49.7,
+1070,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1059.24
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_1": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+143.73,
+45.2,
+1062.02,
+148.89,
+45.2,
+1062.02,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+151.7,
+49.7,
+1020,
+151.7,
+49.7,
+1070,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1055.46
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_2": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+151.7,
+49.7,
+1020,
+151.7,
+49.7,
+1070,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1051.69
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_3": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+151.7,
+49.7,
+1020,
+151.7,
+49.7,
+1070,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1047.91
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_4": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+143.3,
+49.7,
+1020,
+151.7,
+49.7,
+1020,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1044.13
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_5": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+143.3,
+49.7,
+1020,
+151.7,
+49.7,
+1020,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1040.35
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_6": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+143.3,
+49.7,
+1020,
+151.7,
+49.7,
+1020,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1036.58
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_7": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+143.3,
+49.7,
+1020,
+151.7,
+49.7,
+1020,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1032.8
+]
+},
+"lm.caravanserai_cut:caravanserai.front_upper_8": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+148.89,
+45.2,
+1062.02,
+148.89,
+45.2,
+1027.98,
+143.73,
+45.2,
+1027.98
+],
+"ceilTri": [
+143.3,
+49.7,
+1020,
+151.7,
+49.7,
+1020,
+143.3,
+49.7,
+1070
+],
+"ceilAt": [
+147.49,
+1029.02
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_0": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+185.3,
+49.7,
+1020,
+193.7,
+49.7,
+1020,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1029.02
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_1": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1032.8
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_2": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1036.58
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_3": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1040.35
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_4": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1044.13
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_5": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1047.91
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_6": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+193.27,
+45.2,
+1027.98,
+188.11,
+45.2,
+1027.98,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1051.69
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_7": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+188.11,
+45.2,
+1027.98,
+188.11,
+45.2,
+1062.02,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1055.46
+]
+},
+"lm.caravanserai_cut:caravanserai.back_upper_8": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+188.11,
+45.2,
+1027.98,
+188.11,
+45.2,
+1062.02,
+193.27,
+45.2,
+1062.02
+],
+"ceilTri": [
+193.7,
+49.7,
+1020,
+193.7,
+49.7,
+1070,
+185.3,
+49.7,
+1070
+],
+"ceilAt": [
+191.9,
+1059.24
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_0": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1020.23,
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+154.26,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_1": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1020.23,
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+158.04,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_2": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1020.23,
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+161.81,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_3": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1020.23,
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+165.59,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_4": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+169.37,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_5": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1020.23,
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+173.15,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_6": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+151.7,
+49.7,
+1019.8,
+185.3,
+49.7,
+1019.8,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+176.92,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_7": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+185.3,
+49.7,
+1019.8,
+185.3,
+49.7,
+1028.2,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+180.7,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.west_upper_8": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+151.48,
+45.2,
+1025.39,
+185.52,
+45.2,
+1025.39,
+185.52,
+45.2,
+1020.23
+],
+"ceilTri": [
+185.3,
+49.7,
+1019.8,
+185.3,
+49.7,
+1028.2,
+151.7,
+49.7,
+1028.2
+],
+"ceilAt": [
+184.48,
+1021.6
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_0": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1069.77,
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+185.3,
+49.7,
+1061.8,
+185.3,
+49.7,
+1070.2,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+184.48,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_1": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1069.77,
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+185.3,
+49.7,
+1061.8,
+185.3,
+49.7,
+1070.2,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+180.7,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_2": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1069.77,
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+185.3,
+49.7,
+1061.8,
+185.3,
+49.7,
+1070.2,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+176.92,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_3": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+185.3,
+49.7,
+1061.8,
+185.3,
+49.7,
+1070.2,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+173.15,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_4": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+185.3,
+49.7,
+1061.8,
+185.3,
+49.7,
+1070.2,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+169.37,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_5": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+151.7,
+49.7,
+1061.8,
+185.3,
+49.7,
+1061.8,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+165.59,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_6": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+151.7,
+49.7,
+1061.8,
+185.3,
+49.7,
+1061.8,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+161.81,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_7": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+151.7,
+49.7,
+1061.8,
+185.3,
+49.7,
+1061.8,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+158.04,
+1066.01
+]
+},
+"lm.caravanserai_cut:caravanserai.east_upper_8": {
+"floor": 45.2,
+"ceiling": 49.7,
+"pieces": 6,
+"floorWhat": "kit jj_box_ochre in ?",
+"ceilWhat": "kit jj_box_brickDeep in ?",
+"floorTri": [
+185.52,
+45.2,
+1064.61,
+151.48,
+45.2,
+1064.61,
+151.48,
+45.2,
+1069.77
+],
+"ceilTri": [
+151.7,
+49.7,
+1061.8,
+185.3,
+49.7,
+1061.8,
+151.7,
+49.7,
+1070.2
+],
+"ceilAt": [
+154.26,
+1066.01
+]
 },
 "lm.whitepass_compound:whitepass.barter_hall": {
 "floor": -23.55,
