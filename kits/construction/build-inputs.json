@@ -175,7 +175,7 @@
     "kits/iziz-vernacular/src/71a-vern-food.js": "66529319724c6adc586d2edd3c8caca76df09a3b34fb3998eee6eecbe0d0e1b0",
     "kits/iziz-vernacular/src/71b-vern-cloth.js": "4e2d400bb8d380b74acc48fb2dfc8a66a67295b977c403b7c2a036e29c8d2991",
     "kits/iziz-vernacular/src/71c-vern-craft.js": "f0ebade1aa442f2ef266f395a4da634dfb31f2b490ba938efa34ed0b7d59abf3",
-    "kits/iziz-vernacular/src/72-vern-civic.js": "cfa7fed75586320e0eeb9d3de1cdb80517c2b8902d505e8552aa13f7cf1e8910",
+    "kits/iziz-vernacular/src/72-vern-civic.js": "57a295513c1af913574b808e5de2c043e8fcbf8ff89cdf3064f8251044389e98",
     "kits/iziz-vernacular/src/73-vern-infra.js": "a7c884d57e7b6cab3463b9476608b1742f4493dbc6b9bf6e87bd417a50ae525d",
     "kits/iziz-vernacular/src/73b-vern-works.js": "33c6be7a29b3f45a8583c4f54452adbe44bddc50a1add2fc938d10b56f19aba1",
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
@@ -301,14 +301,14 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/construction/dist/construction.html": "fbe04ab31556e62c2774dd3bd1e44484daae17dc1a4589af82b79cda1e8af824",
+    "kits/construction/dist/construction.html": "a5507e248c1f6679c88a62e7e34501eac6749fc6c416edd94fad5384e0cf1ea3",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",
     "kits/construction/dist/construction.tex.xanadu.js": "fe3d5f3dcbc361a25142439ed045723fe71c66f683b5f167bfd3d408ab0b11b1"
    },
    "outputs_raw": {
-    "kits/construction/dist/construction.html": "fbe04ab31556e62c2774dd3bd1e44484daae17dc1a4589af82b79cda1e8af824",
+    "kits/construction/dist/construction.html": "a5507e248c1f6679c88a62e7e34501eac6749fc6c416edd94fad5384e0cf1ea3",
     "kits/construction/dist/construction.tex.construction.js": "e744060d1c2aeaf2d3b502fe55472287aa522bdaeab569e58de368b4dde2b0e8",
     "kits/construction/dist/construction.tex.islanders.js": "3c957f12243b7dd0790f5e970c307e017f5bddeaa7a6363fb387834e1881cd6b",
     "kits/construction/dist/construction.tex.iziz.js": "6501adb39f0473e45872a82461a7feb2cbb3cb2bac155f621d405ab51ab88fe3",

@@ -41,14 +41,17 @@
       doors: [{ at: [-6.4, 3.6], w: 0.95 }], program: ['cottage'] }],
     note: 'the keeper\'s cell; the cistern is a solid drum and dome, its portal door shut, and the qanat runs under the ground' });
 
-  /* the merchant tower (src/72): four storeys stepping in on every side (10, 8.8, 8.2, 7.6 m) on the cornice bands, floors at
-     0.55, 5.95, 10.57, 14.97. The planner runs a stair along a wall both storeys share (API.md, "The planner's door and stair
-     rules"), and a tower stepping in all round has none, so only the counting room is planned; the three floors above stay
-     the builder's hollow storeys until the tower's stair is drawn (an explicit `stairs` record, or a newel in the builder) */
-  add({ key: 'vern_merchant_tower', name: 'Merchant wind-catcher tower', wealth: RICH, types: ['civic', 'market/shop'], lot: [12, 12],
-    bodies: [{ id: 'counting', poly: rect(10, 10), y: 0.55, levels: [{ h: 4.5 }],
-      wall: 0.48, roof: 'flat', doors: [{ at: [0, 5], w: 1.6 }], program: ['study', 'store'] }],
-    note: 'the counting room and its strongroom; the clerks\' floor, the family\'s storey and the belvedere wait on a stair; the oriel and the badgir head are not planned' });
+  /* the merchant tower (src/72): four storeys stepping in at the front and the east side (10, 8.8, 8.2, 7.6 m) on the cornice
+     bands, their backs (z -5) and west sides (x -5) on one plane since 2026-12-10, so the planner's ladders run up those walls (API.md, "The planner's
+     door and stair rules"); floors at 0.55, 5.95, 10.57, 14.97, each level's h putting the next floor on the drawn one. The
+     wall is the counting room's (0.48), so every storey's plan stays inside its drawn walls. The badgir head is open louvres */
+  add({ key: 'vern_merchant_tower', name: 'Merchant wind-catcher tower', wealth: RICH, types: ['civic', 'single-family dwelling'], lot: [12, 12],
+    residence: true, units: 1,
+    bodies: [{ id: 'tower', poly: rect(10, 10), y: 0.55,
+      levels: [{ h: 5.15 }, { h: 4.37, poly: rect(8.8, 8.8, -0.6, -0.6) }, { h: 4.15, poly: rect(8.2, 8.2, -0.9, -0.9) }, { h: 3.5, poly: rect(7.6, 7.6, -1.2, -1.2) }],
+      wall: 0.48, roof: 'flat', doors: [{ at: [0, 5], w: 1.6 }],
+      program: [['study', 'store'], ['study', 'store'], ['kitchen', 'living'], ['bedroom']] }],
+    note: 'the counting room and its strongroom, the clerks\' and archive floor, the family\'s reception storey, the belvedere; the oriel and the badgir head are not planned' });
 
   /* the domed shrines (src/72): the cella only; the porch, the forecourt and the dome's drum are open or solid */
   const town = { name: 'Domed shrine', wealth: CIVIC, types: ['religious', 'civic'], lot: [16, 20],

@@ -90,7 +90,7 @@
     "kits/iziz-vernacular/src/71a-vern-food.js": "66529319724c6adc586d2edd3c8caca76df09a3b34fb3998eee6eecbe0d0e1b0",
     "kits/iziz-vernacular/src/71b-vern-cloth.js": "4e2d400bb8d380b74acc48fb2dfc8a66a67295b977c403b7c2a036e29c8d2991",
     "kits/iziz-vernacular/src/71c-vern-craft.js": "f0ebade1aa442f2ef266f395a4da634dfb31f2b490ba938efa34ed0b7d59abf3",
-    "kits/iziz-vernacular/src/72-vern-civic.js": "cfa7fed75586320e0eeb9d3de1cdb80517c2b8902d505e8552aa13f7cf1e8910",
+    "kits/iziz-vernacular/src/72-vern-civic.js": "57a295513c1af913574b808e5de2c043e8fcbf8ff89cdf3064f8251044389e98",
     "kits/iziz-vernacular/src/73-vern-infra.js": "a7c884d57e7b6cab3463b9476608b1742f4493dbc6b9bf6e87bd417a50ae525d",
     "kits/iziz-vernacular/src/73b-vern-works.js": "33c6be7a29b3f45a8583c4f54452adbe44bddc50a1add2fc938d10b56f19aba1",
     "kits/iziz-vernacular/src/73c-vern-land.js": "d54ca28499205db3f278f1c7d0ed81cfa5424e0a61010b2b5fc099808e3cc5c4",
@@ -431,16 +431,16 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/shell/build-manifest-kit.json": "fff011d751324f5479ee4741f096c9a977cc391bdc0c01e860acdc2af34e6d76",
+    "kits/shell/build-manifest-kit.json": "cd6c35e83a30b536f9c4b627b0c57648f8c69f4db5f1f39426eabc015c1f4809",
     "kits/shell/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/shell/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
-    "kits/shell/dist/shell.html": "56647b636d6f71e840d5ef0c0b7aac78f1d702f0fb5b287237d7832b70424815"
+    "kits/shell/dist/shell.html": "aa4b419dbfe18f364a2cfed561e6ebc637801f0c195959289ac1703e009af4d9"
    },
    "outputs_raw": {
-    "kits/shell/build-manifest-kit.json": "fff011d751324f5479ee4741f096c9a977cc391bdc0c01e860acdc2af34e6d76",
+    "kits/shell/build-manifest-kit.json": "cd6c35e83a30b536f9c4b627b0c57648f8c69f4db5f1f39426eabc015c1f4809",
     "kits/shell/dist/iziz.tex.iziz-2.js": "67dde6d9eef09e6088163cf900dce234481e2e328627abaef2f63a7bc6d8d5ab",
     "kits/shell/dist/iziz.tex.iziz.js": "81e64b6b5b31ce55185134145b31d10ebbca2c4362c95072006bf1fbf9c22f23",
-    "kits/shell/dist/shell.html": "56647b636d6f71e840d5ef0c0b7aac78f1d702f0fb5b287237d7832b70424815"
+    "kits/shell/dist/shell.html": "aa4b419dbfe18f364a2cfed561e6ebc637801f0c195959289ac1703e009af4d9"
    }
   }
  }

@@ -4,14 +4,14 @@
 "index": {
 "meshes": 47,
 "leaves": 1,
-"tris": 115054,
-"cap": 115054,
-"arch": 115054,
+"tris": 115918,
+"cap": 115918,
+"arch": 115918,
 "shell": 0,
 "ground": 0,
 "cells": 53900,
-"items": 279395,
-"ms": 85
+"items": 280950,
+"ms": 63
 },
 "findings": [
 {
@@ -1572,119 +1572,79 @@
 "kind": "height",
 "sub": "shell inside",
 "x": 10.84,
-"y": 2.8,
+"y": 3.12,
 "z": -231.99,
-"text": "the outer architecture stands inside the room: 36.63 m² of faces at about y 2.8 (kit vPlaster in ? 36.63 m²)",
-"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting:counting.store",
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
+"text": "the outer architecture stands inside the room: 41.92 m² of faces at about y 3.12 (kit vPlaster in ? 41.92 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
 "plane": 0.55,
 "code": "H1",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/00-y0_55.svg"
-},
-{
-"kind": "height",
-"sub": "taller",
-"x": 11.5,
-"y": 5.05,
-"z": -232.07,
-"text": "drawn ceiling at 18.47 (kit vStone in ?), the record's top at 5.05 (+13.42 m, the space over the record no room claims)",
-"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting:counting.store",
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
-"plane": 0.55,
-"code": "H2",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/00-y0_55.svg"
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/00-y0_55.svg"
 },
 {
 "kind": "height",
 "sub": "shell inside",
-"x": 10.84,
-"y": 2.92,
-"z": -227.32,
-"text": "the outer architecture stands inside the room: 41.89 m² of faces at about y 2.92 (kit vPlaster in ? 41.89 m²)",
-"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting:counting.study",
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
+"x": 10.67,
+"y": 3.25,
+"z": -227.33,
+"text": "the outer architecture stands inside the room: 51.09 m² of faces at about y 3.25 (kit vPlaster in ? 48.5 m², kit vWood in ? 2.59 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
 "plane": 0.55,
-"code": "H3",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/00-y0_55.svg"
+"code": "H2",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/00-y0_55.svg"
 },
 {
 "kind": "height",
-"sub": "taller",
-"x": 11.5,
-"y": 5.05,
-"z": -227.49,
-"text": "drawn ceiling at 18.47 (kit vStone in ?), the record's top at 5.05 (+13.42 m, the space over the record no room claims)",
-"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting:counting.study",
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
-"plane": 0.55,
-"code": "H4",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/00-y0_55.svg"
+"sub": "shell inside",
+"x": 11.17,
+"y": 8.26,
+"z": -231.9,
+"text": "the outer architecture stands inside the room: 37.49 m² of faces at about y 8.26 (kit vPlaster in ? 35.32 m², kit vWood in ? 2.17 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store2",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 5.95,
+"code": "H1",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/01-y5_95.svg"
 },
 {
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 11.28,
-"y": 5.05,
-"z": -229.99,
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
-"plane": 5.05,
-"text": "about 59 m² enclosed and claimed by no room (x 7.0..15.0, z -234.0..-226.0); under kit vStone in ? 11.9 m over the probe, over kit vWood in ? 6.0 m under it; beside no room",
-"code": "U1",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/01-y5_05.svg",
-"area": 59,
-"bbox": [
-6.98,
-14.98,
--234.02,
--226.02
-],
-"beside": [],
-"up": 11.92,
-"down": 5.98
+"kind": "height",
+"sub": "shell inside",
+"x": 11.39,
+"y": 8.13,
+"z": -227.91,
+"text": "the outer architecture stands inside the room: 30.33 m² of faces at about y 8.13 (kit vPlaster in ? 30.33 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study2",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 5.95,
+"code": "H2",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/01-y5_95.svg"
 },
 {
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 11.48,
-"y": 9.55,
-"z": -229.52,
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
-"plane": 9.55,
-"text": "about 49 m² enclosed and claimed by no room (x 8.0..15.0, z -233.0..-226.0); under kit vStone in ? 7.4 m over the probe, over kit vWood in ? 10.5 m under it; beside no room",
-"code": "U1",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/02-y9_55.svg",
-"area": 49,
-"bbox": [
-7.98,
-14.98,
--233.02,
--226.02
-],
-"beside": [],
-"up": 7.42,
-"down": 10.48
+"kind": "height",
+"sub": "shell inside",
+"x": 9.87,
+"y": 12.77,
+"z": -232.23,
+"text": "the outer architecture stands inside the room: 32.98 m² of faces at about y 12.77 (kit vPlaster in ? 30.85 m², kit vWood in ? 2.12 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.kitchen",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 10.57,
+"code": "H1",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/02-y10_57.svg"
 },
 {
-"kind": "unclaimed",
-"sub": "enclosed",
-"x": 11.48,
-"y": 14.05,
-"z": -229.52,
-"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting",
-"plane": 14.05,
-"text": "about 49 m² enclosed and claimed by no room (x 8.0..15.0, z -233.0..-226.0); under kit vStone in ? 2.9 m over the probe, over kit vWood in ? 15.0 m under it; beside no room",
-"code": "U1",
-"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.counting/03-y14_05.svg",
-"area": 49,
-"bbox": [
-7.98,
-14.98,
--233.02,
--226.02
-],
-"beside": [],
-"up": 2.92,
-"down": 14.98
+"kind": "height",
+"sub": "shell inside",
+"x": 9.77,
+"y": 12.65,
+"z": -228.37,
+"text": "the outer architecture stands inside the room: 26.31 m² of faces at about y 12.65 (kit vPlaster in ? 26.31 m²)",
+"room": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.living",
+"unit": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower",
+"plane": 10.57,
+"code": "H2",
+"sheet": "vmod.vern_merchant_tower.18.vern_merchant_tower.tower/02-y10_57.svg"
 },
 {
 "kind": "unclaimed",
@@ -4307,12 +4267,12 @@
 -228.61
 ]
 },
-"vmod.vern_merchant_tower.18.vern_merchant_tower.counting:counting.study": {
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study": {
 "floor": 0.57,
-"ceiling": 18.47,
+"ceiling": 5.7,
 "pieces": 7,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "kit vStone in ?",
+"ceilWhat": "kit vWood in ?",
 "floorTri": [
 6.97,
 0.57,
@@ -4325,27 +4285,27 @@
 -234.03
 ],
 "ceilTri": [
-7.52,
-18.47,
--233.48,
-15.48,
-18.47,
--233.48,
-15.48,
-18.47,
--225.52
+6.96,
+5.7,
+-227.63,
+6.96,
+5.7,
+-234.04,
+14.84,
+5.7,
+-227.63
 ],
 "ceilAt": [
 13.58,
 -228.65
 ]
 },
-"vmod.vern_merchant_tower.18.vern_merchant_tower.counting:counting.store": {
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store": {
 "floor": 0.57,
-"ceiling": 18.47,
-"pieces": 9,
+"ceiling": 5.7,
+"pieces": 8,
 "floorWhat": "kit vWood in ?",
-"ceilWhat": "kit vStone in ?",
+"ceilWhat": "kit vWood in ?",
 "floorTri": [
 6.97,
 0.57,
@@ -4358,19 +4318,184 @@
 -234.03
 ],
 "ceilTri": [
-7.52,
-18.47,
--233.48,
-15.48,
-18.47,
--233.48,
-15.48,
-18.47,
--225.52
+6.96,
+5.7,
+-234.04,
+14.84,
+5.7,
+-234.04,
+14.84,
+5.7,
+-227.63
 ],
 "ceilAt": [
 13.58,
 -232.97
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.study2": {
+"floor": 5.95,
+"ceiling": 10.32,
+"pieces": 7,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+5.95,
+-227.63,
+14.84,
+5.95,
+-227.63,
+14.84,
+5.95,
+-234.04
+],
+"ceilTri": [
+6.96,
+10.32,
+-229.88,
+14.24,
+10.32,
+-229.88,
+14.24,
+10.32,
+-226.76
+],
+"ceilAt": [
+12.7,
+-228.63
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.store2": {
+"floor": 5.95,
+"ceiling": 10.32,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+5.95,
+-234.04,
+6.96,
+5.95,
+-227.63,
+14.84,
+5.95,
+-234.04
+],
+"ceilTri": [
+6.96,
+10.32,
+-234.04,
+14.24,
+10.32,
+-234.04,
+14.24,
+10.32,
+-231.08
+],
+"ceilAt": [
+12.7,
+-232.84
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.kitchen": {
+"floor": 10.57,
+"ceiling": 14.72,
+"pieces": 8,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+10.57,
+-231.08,
+14.24,
+10.57,
+-231.08,
+14.24,
+10.57,
+-234.04
+],
+"ceilTri": [
+6.96,
+14.72,
+-233.29,
+13.64,
+14.72,
+-233.29,
+13.64,
+14.72,
+-227.36
+],
+"ceilAt": [
+12.27,
+-232.85
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.living": {
+"floor": 10.57,
+"ceiling": 14.72,
+"pieces": 9,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vWood in ?",
+"floorTri": [
+6.96,
+10.57,
+-226.76,
+14.24,
+10.57,
+-226.76,
+14.24,
+10.57,
+-229.88
+],
+"ceilTri": [
+6.96,
+14.72,
+-233.29,
+13.64,
+14.72,
+-233.29,
+13.64,
+14.72,
+-227.36
+],
+"ceilAt": [
+12.27,
+-228.8
+]
+},
+"vmod.vern_merchant_tower.18.vern_merchant_tower.tower:tower.bedroom": {
+"floor": 14.97,
+"ceiling": 18.47,
+"pieces": 10,
+"floorWhat": "kit vWood in ?",
+"ceilWhat": "kit vStone in ?",
+"floorTri": [
+6.96,
+14.97,
+-233.29,
+6.96,
+14.97,
+-227.36,
+13.64,
+14.97,
+-233.29
+],
+"ceilTri": [
+6.32,
+18.47,
+-234.68,
+14.28,
+18.47,
+-234.68,
+14.28,
+18.47,
+-226.72
+],
+"ceilAt": [
+11.83,
+-232.23
 ]
 },
 "vmod.vern_shrine.19.vern_shrine.cella:cella.shrine": {
