@@ -518,6 +518,27 @@ XL.CUT=.35;XL.CUT_MAX=2.4;XL._bcount={};XL._probing=null;
 function xlCutLots(key,place){const S=XL.SPECS[key];if(!S||!S.layout.own)return;
  for(const P of place){if(P.kind!=='house'||/^xa_atl_/.test(P.key)||!P.o||P.o.y==null||!(P.drop>0))continue;
   const c=+Math.min(S.layout.cut&&S.layout.cut.max!=null?S.layout.cut.max:XL.CUT_MAX,P.drop*(S.layout.cut&&S.layout.cut.k!=null?S.layout.cut.k:XL.CUT)).toFixed(2);   /* layout.cut {k, max}: a town's own (Weaver's steep flanks, 2026-12-09) */if(c<.2)continue;P.o.y=+(P.o.y-c).toFixed(3);P.drop=+(P.drop-c).toFixed(2);P.cut=c;}}
+/* TERRACES (layout.terrace {gap, step, ry, lat}; the owner, 2026-12-09, "terrace them" rather than a podium a house): a town's regular
+   houses on the slope that stand side by side along their row (turned within ry of each other, their fronts within lat m, the gap
+   between their footprints at most gap m, their floors within step m) share one terrace: one floor (the run's highest, so no house
+   is buried), one retaining wall under the whole run. T.terraces [{id, x, z, ry, w, d, y, n}] in the plan's frame; each house's
+   P.terrace names its own, and the Godot builder (xsphere/xs_lake_plinths.gd) stands the terrace in place of their podiums */
+function xlTerraceLots(key,place){const S=XL.SPECS[key],O=S&&S.layout.terrace;if(!O)return[];
+ const gap=O.gap==null?6:O.gap,step=O.step==null?1.5:O.step,dry=O.ry==null?.12:O.ry,lat=O.lat==null?3:O.lat;
+ const H=place.filter(P=>P.kind==='house'&&!/^xa_atl_/.test(P.key)&&P.o&&P.o.y!=null&&P.drop>.25&&!P.water&&!P.ruin);
+ const par=H.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+ const ax=P=>{const r=P.ry||0;return{u:[Math.cos(r),-Math.sin(r)],v:[Math.sin(r),Math.cos(r)]};};
+ for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const A=H[i],B=H[j];if(Math.abs((A.ry||0)-(B.ry||0))>dry||Math.abs(A.o.y-B.o.y)>step)continue;
+  const a=ax(A),dx=B.x-A.x,dz=B.z-A.z,du=dx*a.u[0]+dz*a.u[1],dv=dx*a.v[0]+dz*a.v[1];
+  if(Math.abs(dv+(B.d-A.d)/2)>lat&&Math.abs(dv-(B.d-A.d)/2)>lat)continue;   /* their fronts or backs in line */
+  if(Math.abs(du)-(A.w+B.w)/2>gap)continue;par[f(i)]=f(j);}
+ const R={};H.forEach((P,i)=>{(R[f(i)]=R[f(i)]||[]).push(P);});const out=[];
+ for(const r in R){const G=R[r];if(G.length<2)continue;const A=G[0],a=ax(A),ry=A.ry||0;let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9,y=-1e9;
+  for(const P of G){const du=(P.x-A.x)*a.u[0]+(P.z-A.z)*a.u[1],dv=(P.x-A.x)*a.v[0]+(P.z-A.z)*a.v[1];u0=Math.min(u0,du-P.w/2);u1=Math.max(u1,du+P.w/2);v0=Math.min(v0,dv-P.d/2);v1=Math.max(v1,dv+P.d/2);y=Math.max(y,P.o.y);}
+  const id='t'+out.length,cu=(u0+u1)/2,cv=(v0+v1)/2;
+  for(const P of G){P.drop=+(P.drop+(y-P.o.y)).toFixed(2);P.o.y=+y.toFixed(3);P.terrace=id;}
+  out.push({id,x:+(A.x+a.u[0]*cu+a.v[0]*cv).toFixed(3),z:+(A.z+a.u[1]*cu+a.v[1]*cv).toFixed(3),ry,w:+(u1-u0).toFixed(2),d:+(v1-v0).toFixed(2),y:+y.toFixed(3),n:G.length});}
+ return out;}
 /* how many separate pieces a town's streets fall into (ways touching within half their widths and 4 m): its cuts may not raise it */
 function xlWayParts(ways){const pts=[],par=ways.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
  ways.forEach((w,wi)=>{for(let i=0;i<w.pts.length;i++){const a=w.pts[i],b=w.pts[Math.min(i+1,w.pts.length-1)],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));
