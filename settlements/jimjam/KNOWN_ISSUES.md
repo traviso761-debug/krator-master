@@ -1,5 +1,12 @@
 # Jimjam: known issues
 
+- [x] (2026-12-10) **The city page baked its walls uncut** (as-built, `asbuilt/REVIEW.md`): the builders' doors and windows were
+      registered (`JJ_OPENINGS`) but only the kit page carved them. `targets/city/89zp-jj-place.js` `jjCityCarve` carves tile by
+      tile (the full scan did not load in 15 min on the whole city). Other builds that read `63-jj-zfix.js` (Voth, Skywatch:
+      `tools/reach.py`) may bake Jimjam pieces uncut the same way.
+- [ ] **Interiors left open by the as-built** (`asbuilt/REVIEW.md`, Still open): the Raja's Eye's door in its brick drum, the
+      caravanserai's rooms over its court instead of its bays, upper storeys with no floor drawn, the temple's low ceilings.
+
 - [x] (2026-10-15) Jimjam on core/host (ROADMAP.md section 10, step 5; core/host/README.md): the camera, the controls, the walk
       (F), the frame loop, the panel, the probe's frame, the inspector (I hover, a click: core/tags records, REG read into
       `KTAGS.page` by `src/91t-jj-tags.js`, 206 records, 0 unknowns), marks (P, they replace the polygon tool) and the minimap

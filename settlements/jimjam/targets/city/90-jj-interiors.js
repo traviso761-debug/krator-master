@@ -187,7 +187,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.92,
         levels: [
           {
-            dy: 0.4, h: 4.6, name: 'Long-Count Ephemeris Undercroft',
+            dy: 0.9, h: 4.6, name: 'Long-Count Ephemeris Undercroft',
             rooms: [
               { suffix: 'undercroft', kind: 'study', box: [-10, -14, 10, 4], doors: [{ lx: 0, lz: 4, w: 1.8, to: 'street', style: 'banded' }] },
               { suffix: 'archive',    kind: 'library', box: [-10, 4, 10, 18], doors: [{ lx: 0, lz: 4, w: 1.4, to: 'undercroft', leaf: false }] }
@@ -211,7 +211,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.96,
         levels: [
           {
-            dy: 4.5, h: 5.0, name: 'Ground Storey — Petition Vestibule & Solar Treasury',
+            dy: 5.31, h: 5.0, name: 'Ground Storey — Petition Vestibule & Solar Treasury',
             rooms: [
               { suffix: 'vestibule', kind: 'antechamber', box: [-16, -24, 16, -4], doors: [{ lx: 0, lz: -24, w: 2.6, to: 'street', style: 'banded' }, { lx: 0, lz: -4, w: 2.0, to: 'treasury', style: 'panel+pull' }] },
               { suffix: 'treasury',  kind: 'store',       box: [-14, -4, 14, 14],  doors: [{ lx: 0, lz: -4, w: 2.0, to: 'vestibule', leaf: false }] }
@@ -219,7 +219,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
             stairToNext: { x0: -13.0, z0: -18.0, x1: -13.0, z1: -8.0, w: 2.6 }
           },
           {
-            dy: 10.2, h: 5.4, name: 'Piano Nobile — Great Darbar Hall & Council of Three Wheels',
+            dy: 10.65, h: 5.4, name: 'Piano Nobile — Great Darbar Hall & Council of Three Wheels',
             rooms: [
               { suffix: 'darbar',  kind: 'hall',  box: [-18, -20, 18, 4],  doors: [{ lx: 0, lz: 4, w: 2.2, to: 'council', style: 'glazed+pull' }] },
               { suffix: 'council', kind: 'study', box: [-15, 4, 15, 20],   doors: [{ lx: 0, lz: 4, w: 2.2, to: 'darbar', leaf: false }] }
@@ -227,7 +227,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
             stairToNext: { x0: 13.0, z0: -16.0, x1: 13.0, z1: -6.0, w: 2.4 }
           },
           {
-            dy: 16.2, h: 4.6, name: 'Upper Suite — Ruby Zenana & Split Alabaster Oracle Screen',
+            dy: 16.65, h: 4.6, name: 'Upper Suite — Ruby Zenana & Split Alabaster Oracle Screen',
             rooms: [
               { suffix: 'zenana', kind: 'bedroom', box: [-14, -14, 14, 2],  doors: [{ lx: 0, lz: 2, w: 1.6, to: 'oracle', style: 'scrolled' }] },
               { suffix: 'oracle', kind: 'shrine',  box: [-12, 2, 12, 16],   doors: [{ lx: 0, lz: 2, w: 1.6, to: 'zenana', leaf: false }] }
@@ -243,17 +243,14 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.78,
         levels: [
           {
-            dy: 0.4, h: 4.0, name: 'Ground Cloister — Lecture Hall & Ephemeris Scriptorium',
+            /* the builder's ranges are solid (73-jj-civic buildJjCivSchool: jjBox masses 4.3 m deep), so the rooms are the
+               cloister court (21.4 x 17.4 m on the plinth, y 0.56), open to the sky, entered by the front range's gate passage
+               (x -1.6..1.6). The upper dormitory stood over no drawn floor and is dropped until the ranges are hollow
+               (as-built, 2026-12-08) */
+            dy: 0.56, h: 4.6, name: 'Ground Cloister — Lecture Hall & Ephemeris Scriptorium',
             rooms: [
-              { suffix: 'lecture',     kind: 'school',  box: [-10, -9, 0, 9], doors: [{ lx: -5, lz: 9, w: 1.5, to: 'street', style: 'panel+pull' }, { lx: 0, lz: 0, w: 1.3, to: 'scriptorium', style: 'panel+pull' }] },
-              { suffix: 'scriptorium', kind: 'library', box: [0, -9, 10, 9],  doors: [{ lx: 0, lz: 0, w: 1.3, to: 'lecture', leaf: false }] }
-            ],
-            stairToNext: { x0: 7.5, z0: -7.0, x1: 7.5, z1: 1.0, w: 1.8 }
-          },
-          {
-            dy: 4.7, h: 3.6, name: 'Upper Gallery — Kauntavan Fellows Dormitory',
-            rooms: [
-              { suffix: 'dorm', kind: 'bedroom', box: [-9, -8, 9, 8], doors: [{ lx: 0, lz: 8, w: 1.3, to: 'street', style: 'panel+pull' }] }
+              { suffix: 'lecture',     kind: 'school',  box: [-10.7, -8.7, 0, 8.7], doors: [{ lx: -0.8, lz: 8.7, w: 1.5, to: 'street', leaf: false }, { lx: 0, lz: 0, w: 1.3, to: 'scriptorium', leaf: false }] },
+              { suffix: 'scriptorium', kind: 'library', box: [0, -8.7, 10.7, 8.7],  doors: [{ lx: 0, lz: 0, w: 1.3, to: 'lecture', leaf: false }] }
             ]
           }
         ]
@@ -266,7 +263,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.90,
         levels: [
           {
-            dy: 0.6, h: 4.8, name: 'Meridian Chronograph Rotunda & Lens Vault',
+            dy: 2.85, h: 4.8, name: 'Meridian Chronograph Rotunda & Lens Vault',
             rooms: [
               { suffix: 'rotunda', kind: 'study', box: [-7, -7, 7, 3], doors: [{ lx: 0, lz: -7, w: 1.5, to: 'street', style: 'glazed+pull' }, { lx: 0, lz: 3, w: 1.2, to: 'vault', style: 'panel+pull' }] },
               { suffix: 'vault',   kind: 'store', box: [-6, 3, 6, 8],  doors: [{ lx: 0, lz: 3, w: 1.2, to: 'rotunda', leaf: false }] }
@@ -282,7 +279,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.80,
         levels: [
           {
-            dy: 0.4, h: 4.2, name: 'Chronicle Reading Hall & Savant Lodging',
+            dy: 0.8, h: 4.2, name: 'Chronicle Reading Hall & Savant Lodging',
             rooms: [
               { suffix: 'archives', kind: 'library', box: [-9, -8, 2, 8], doors: [{ lx: -3, lz: 8, w: 1.5, to: 'street', style: 'banded' }, { lx: 2, lz: 0, w: 1.2, to: 'cells', style: 'panel+pull' }] },
               { suffix: 'cells',    kind: 'bedroom', box: [2, -8, 9, 8],  doors: [{ lx: 2, lz: 0, w: 1.2, to: 'archives', leaf: false }] }
@@ -298,10 +295,13 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.84,
         levels: [
           {
-            dy: 0.5, h: 4.6, name: 'White-Marble Civil Bench & Black-Clinker Tribunal',
+            /* the two benches are the builder's two blocks (73-jj-civic buildJjCivCourt: x -15.6..-0.2 and 0.2..15.6, z -11.4..7.4,
+               walls 0.3 thick, 0.4 m apart), each entered by its own street door (x -4.4 and 4.4 on z 7.4); the rooms run on the
+               walls' centre lines. There is no door between them: the blocks do not touch (as-built, 2026-12-08) */
+            dy: 1.43, h: 9.0, name: 'White-Marble Civil Bench & Black-Clinker Tribunal',
             rooms: [
-              { suffix: 'civil_bench',    kind: 'hall',  box: [-12, -9, 0, 9], doors: [{ lx: -6, lz: 9, w: 1.8, to: 'street', style: 'banded' }, { lx: 0, lz: 0, w: 1.4, to: 'criminal_bench', style: 'panel+pull' }] },
-              { suffix: 'criminal_bench', kind: 'study', box: [0, -9, 12, 9],  doors: [{ lx: 0, lz: 0, w: 1.4, to: 'civil_bench', leaf: false }] }
+              { suffix: 'civil_bench',    kind: 'hall',  box: [-15.45, -11.25, -0.35, 7.25], doors: [{ lx: -4.4, lz: 7.25, w: 1.9, to: 'street', style: 'banded' }] },
+              { suffix: 'criminal_bench', kind: 'study', box: [0.35, -11.25, 15.45, 7.25],  doors: [{ lx: 4.4, lz: 7.25, w: 1.9, to: 'street', style: 'banded' }] }
             ]
           }
         ]
@@ -354,7 +354,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         ruin: true,
         levels: [
           {
-            dy: 0.45, h: 4.4, name: 'Ruined Praetorium — Rag-Paper Vats & Republican Minder Desk',
+            dy: 1.28, h: 4.4, name: 'Ruined Praetorium — Rag-Paper Vats & Republican Minder Desk',
             rooms: [
               { suffix: 'rag_paper',   kind: 'workshop', box: [-13, -9, 1, 9], doors: [{ lx: -6, lz: 9, w: 1.8, to: 'street', style: 'plank+ring' }, { lx: 1, lz: 0, w: 1.3, to: 'minder_cell', style: 'plank+ring' }] },
               { suffix: 'minder_cell', kind: 'study',    box: [1, -9, 12, 9],  doors: [{ lx: 1, lz: 0, w: 1.3, to: 'rag_paper', leaf: false }] }
@@ -370,18 +370,26 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.88,
         levels: [
           {
-            dy: 0.35, h: 3.8, name: 'Ground Courtyard — Reception Diwan, Kitchen & Larder',
+            /* the rooms are the builder's ranges round its court (70-jj-housing buildJjHouseRichA, shifted 0.325 m back: the
+               front ranges either side of the vaulted entrance, the back range, the two side ranges), on the walls' centre
+               lines, each opening into the court by the door the builder cuts. The rooms stood across the court before
+               (as-built, 2026-12-08: the diwan's door 0.59 m off any wall, the bedroom over the open court) */
+            dy: 1.6, h: 4.0, name: 'Ground Courtyard — Reception Diwan, Kitchen & Larder',
             rooms: [
-              { suffix: 'diwan',   kind: 'hall',    box: [-7, -6, 1, 6],  doors: [{ lx: -3, lz: 6, w: 1.4, to: 'street', style: 'scrolled' }, { lx: 1, lz: -2, w: 1.1, to: 'kitchen', style: 'panel+pull' }] },
-              { suffix: 'kitchen', kind: 'kitchen', box: [1, -6, 7, 1],   doors: [{ lx: 1, lz: -2, w: 1.1, to: 'diwan', leaf: false }, { lx: 4, lz: 1, w: 1.0, to: 'larder', style: 'plank+ring' }] },
-              { suffix: 'larder',  kind: 'store',   box: [1, 1, 7, 6],    doors: [{ lx: 4, lz: 1, w: 1.0, to: 'kitchen', leaf: false }] }
+              { suffix: 'entrance', kind: 'antechamber', box: [-1.7, 5.425, 1.7, 8.425], doors: [{ lx: 0, lz: 8.425, w: 2.4, to: 'street', leaf: false }, { lx: 0, lz: 5.425, w: 2.4, to: 'court', leaf: false }] },
+              { suffix: 'diwan',   kind: 'hall',    box: [-10.85, 5.575, -2.0, 8.275],  doors: [{ lx: -3.8, lz: 5.575, w: 1.1, to: 'court', style: 'scrolled' }] },
+              { suffix: 'kitchen', kind: 'kitchen', box: [2.0, 5.575, 10.85, 8.275],    doors: [{ lx: 3.8, lz: 5.575, w: 1.1, to: 'court', style: 'panel+pull' }] },
+              { suffix: 'larder',  kind: 'store',   box: [-10.85, -7.425, -7.65, 5.275], doors: [{ lx: -7.65, lz: -1.075, w: 1.2, to: 'court', style: 'plank+ring' }] },
+              { suffix: 'study',   kind: 'study',   box: [7.65, -7.425, 10.85, 5.275],   doors: [{ lx: 7.65, lz: -1.075, w: 1.2, to: 'court', style: 'panel+pull' }] },
+              { suffix: 'store',   kind: 'store',   box: [-10.85, -11.925, 10.85, -7.725], doors: [{ lx: 0, lz: -7.725, w: 1.3, to: 'court', style: 'plank+ring' }, { lx: -3.8, lz: -7.725, w: 1.1, to: 'court', style: 'plank+ring' }] },
+              { suffix: 'court',   kind: 'yard',    box: [-7.65, -7.725, 7.65, 5.425], doors: [{ lx: 0, lz: 5.425, w: 2.4, to: 'entrance', leaf: false }, { lx: -3.8, lz: 5.425, w: 1.1, to: 'diwan', leaf: false }, { lx: 3.8, lz: 5.425, w: 1.1, to: 'kitchen', leaf: false }, { lx: -7.65, lz: -1.075, w: 1.2, to: 'larder', leaf: false }, { lx: 7.65, lz: -1.075, w: 1.2, to: 'study', leaf: false }, { lx: 0, lz: -7.725, w: 1.3, to: 'store', leaf: false }] }
             ],
-            stairToNext: { x0: -5.5, z0: -4.5, x1: -5.5, z1: 1.5, w: 1.5 }
+            stairToNext: { x0: 1.5, z0: -9.8, x1: 9.5, z1: -9.8, w: 1.2 }
           },
           {
-            dy: 4.35, h: 3.5, name: 'Upper Terrace — Household Sleeping Suite',
+            dy: 5.81, h: 4.0, name: 'Upper Terrace — Household Sleeping Suite',
             rooms: [
-              { suffix: 'bedroom', kind: 'bedroom', box: [-6.5, -5.5, 6.5, 5.5], doors: [{ lx: 0, lz: 5.5, w: 1.2, to: 'street', style: 'scrolled' }] }
+              { suffix: 'bedroom', kind: 'bedroom', box: [-10.85, -11.925, 10.85, -7.725], doors: [{ lx: 0, lz: -7.725, w: 1.3, to: 'street', style: 'scrolled' }] }
             ]
           }
         ]
@@ -394,7 +402,7 @@ const JJ_INTERIORS = (function buildJjInteriorsAndDoors() {
         wealth: 0.58,
         levels: [
           {
-            dy: 0.30, h: 3.4, name: 'Ground Storey — Shop-Kitchen & Spice Store',
+            dy: 0.76, h: 3.1, name: 'Ground Storey — Shop-Kitchen & Spice Store',
             rooms: [
               { suffix: 'kitchen', kind: 'kitchen', box: [-5.5, -5, 1.5, 5], doors: [{ lx: -2, lz: 5, w: 1.2, to: 'street', style: 'panel+pull' }, { lx: 1.5, lz: 0, w: 1.0, to: 'store', style: 'plank+ring' }] },
               { suffix: 'store',   kind: 'store',   box: [1.5, -5, 5.5, 5],  doors: [{ lx: 1.5, lz: 0, w: 1.0, to: 'kitchen', leaf: false }] }

@@ -192,3 +192,22 @@ identifier 'https'` (the LFS pointer read as a script) and draws untextured. Arc
   (name, `p`, `s`) within 3 m. The culprit (`rubble`, `shantyBox`, `waterButt`) is named directly; no screenshot needed.
 - **A grid plate's bay doors live on the room (`R.doors`), not on a partition (`st.walls[].door`).** A check that collects
   doorways from walls alone misses them (`AI.gridPlate`).
+
+## Recipes: rooms nobody can reach (the towns session, 2026-12-08)
+
+- **Almost every room cut off, and `KDOORCUT` empty or missing: the cutter is not on the page.** Highlands' kit sheet (19 of 829
+  rooms reached) never took the Vernacular's hollow walls (`69e`, `69e6`: `khl.HOLLOW` in its `build.py`); Opal Ford's town
+  (176 of 178 once fixed) placed the Qiblai kit's clones without `qnIxCut`; Jimjam's city page never called `jjCarveOpenings`
+  before its bake (the kit page does). Before reading single doors, check on the page that the builder's cutter ran at all:
+  `KDOORCUT` (keys and counts), `JJ_OPENINGS.length` left over after the bake, or grep the built page for the cutter's call.
+  Where else: any page that bakes a kit's pieces itself (a city target, a sheet with its own `build.py` list) rather than
+  through the kit's own scene fragment.
+- **Almost nothing read at all (rooms "unbuilt", no walls near a door): the page hides its chunks.** Opal Ford's (and Qiblai's
+  city's) chunk groups are `visible=false` away from the camera; the probe skipped them. Set `indexHidden:true` in the adapter
+  (`xanadu.base.js` passes it through) so the index reads hidden meshes. Where else: every page on Xanadu's chunk groups
+  that streams by distance.
+- **A sheet's own verify can call the interiors' unlocked leaves a fault.** `kits/iziz-vernacular/sheet_verify.py --interiors`
+  loads the sheet with `?interiors=1`, where a hollow def's leaves are unlocked by design (69e6).
+- **A drawn floor over the record's floor sinks every piece into the slab** ("floor" and "over a void" together). Read the
+  drawn floor from the findings (`yf`) and set the record's storey to it; where the drawing is the builder's (a Vernacular
+  block's foot), a build check (`KBUILDCHECK['storey-y']`) catches it at build time: Dalab's `89y` hooks `vnHollowFlush`.
