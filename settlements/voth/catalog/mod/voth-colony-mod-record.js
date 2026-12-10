@@ -271,7 +271,7 @@ const VCMOD = (function () {
    tower = { id: 'c0', storeys: 2 };
    cells.push(cell('c0', 0, 0, 'x', ts, ts, LOWER, 0, 2.7, 'tower', { storeys: 2 }));
    const n = wealth === 'middle' ? 1 : irng(seed, 'n', 1, 2), span = cloud ? 3.6 : pickW(seed, 'span', [[3.6, 1], [4.2, 1]]);
-   rowX(seed, cells, ts, 0, n, span, LOWER, 0, hh, ['living', 'sleep'], 6, 8);
+   rowX(seed, cells, ts, 0, n, span, LOWER, 0, hh, ['living', 'sleep'], 8, 10);   /* 4.8 to 6 m a cell: room for the inner stair (VC2) */
   }
   /* centre on the lot, the street face (+z) a front margin in from the lot line */
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -598,23 +598,35 @@ const VCMOD = (function () {
     roof spaces are not planned (the notes say so). An upper door off a veranda (an outside stair's end) is listed with to:
     'balcony' for core/walk, as Xanadu's balconies are; the planner does not read it. */
  const IXW = { poor: .2, middle: .5, rich: .8 }, IX_WALL = { stone: .4, timber: .2 }, IX_SLAB = .2;
- function programOf(H, body, cells, ix) {
+ /* how many rooms a storey of this inner size takes: the planner cuts across the longer side, never under 2.2 m, and a storey
+    with a stair gives up about 2.2 m of it (the flight and its landing's clearance) */
+ const roomsFit = (L, stair) => Math.max(1, Math.floor((L - (stair ? 2.2 : 0)) / 2.6));
+ function programOf(H, body, cells, inner) {
   const F = H.frame, w = H.wealth, stone = cells[0].lower > 0, n = cells.length, use = cells.map(c => c.use);
-  const area = cells.reduce((a, c) => a + c.w * c.d, 0);
-  if (body === 'tower') return [['store']].concat(Array.from({ length: cells[0].storeys }, (_, i) => [i ? 'barracks' : 'store']));
-  if (body === 'wing') return stone ? [[cells[0].use === 'service' ? 'kitchen' : 'store'], ['dormitory']] : [[cells[0].use === 'service' ? 'kitchen' : 'store']];
-  if (F.kind === 'lines') return [Array.from({ length: Math.max(1, Math.round(n / 2)) }, () => 'dormitory')];
-  const living = [];
-  if (w === 'poor') living.push.apply(living, area < 20 ? ['cottage'] : n >= 3 ? ['living', 'bedroom', 'store'] : ['living', 'bedroom']);
-  else if (w === 'middle') living.push.apply(living, n >= 3 ? ['living', 'bedroom', 'bedroom'] : ['living', 'bedroom']);
-  else living.push.apply(living, n >= 4 ? ['living', 'bedroom', 'bedroom', 'study'] : n >= 3 ? ['living', 'bedroom', 'bedroom'] : ['living', 'bedroom']);
+  const L = Math.max(inner.w, inner.d), two = stone || cells[0].storeys > 1, fit = list => list.slice(0, roomsFit(L, two));
+  if (body === 'tower') return inner.levels === 1 ? [['store']] : [['store']].concat(Array.from({ length: inner.levels - 1 }, (_, i) => [i ? 'barracks' : 'store']));
+  if (body === 'wing') return [[cells[0].use === 'service' ? 'kitchen' : 'store']];
+  if (F.kind === 'lines') return [Array.from({ length: Math.min(roomsFit(L, false), Math.max(1, Math.round(n / 2))) }, () => 'dormitory')];
+  let living;
+  if (w === 'poor') living = n >= 3 ? ['living', 'bedroom', 'store'] : ['living', 'bedroom'];
+  else if (w === 'middle') living = n >= 3 ? ['living', 'bedroom', 'bedroom'] : ['living', 'bedroom'];
+  else living = n >= 4 ? ['living', 'bedroom', 'bedroom', 'study'] : n >= 3 ? ['living', 'bedroom', 'bedroom'] : ['living', 'bedroom'];
+  living = fit(living);
+  if (living.length < 2) living = ['cottage'];   /* one room: a home in one room, bed and hearth together */
   if (!stone) return [living];
   let ground;
-  if (F.kind === 'planter') ground = ['hall', 'study', 'store'].slice(0, Math.max(2, Math.min(3, n - 1)));
+  if (F.kind === 'planter') ground = ['hall', 'study', 'store'];
   else if (use.indexOf('shop') >= 0) ground = ['shop', 'store'];
   else ground = n >= 3 ? ['store', 'kitchen', 'store'] : ['store', 'kitchen'];
-  /* the living storey's first room takes the stair's top: a hall or living room, never a bedroom */
-  return [ground, living];
+  return [fit(ground), living];
+ }
+ /* one step down a storey's list: step 1 drops its last room, step 2 keeps one; a home's storey that ends with one room
+    is a cottage */
+ function degrade(L, step) {
+  if (!step || L.length <= 1) return L.slice();
+  const keep = step === 1 ? L.length - 1 : 1, home = L.some(k => k === 'living' || k === 'bedroom' || k === 'cottage');
+  const out = L.slice(0, keep);
+  return home && out.length === 1 ? ['cottage'] : out;
  }
  function interior(H) {
   const F = H.frame, O = origin(H), cells = F.cells, t = H.wealth;
@@ -640,8 +652,14 @@ const VCMOD = (function () {
    const cs = G.cells, c0 = cs[0], stone = c0.lower > 0;
    const x0 = Math.min.apply(null, cs.map(c => c.x)) + O.X, x1 = Math.max.apply(null, cs.map(c => c.x + c.w)) + O.X;
    const z0 = c0.z + O.Z, z1 = c0.z + c0.d + O.Z;
-   const levels = stone ? [{ h: r2(c0.lower - IX_SLAB) }].concat(Array.from({ length: c0.storeys }, () => ({ h: r2(c0.h - IX_SLAB) }))) :
+   const wallT = stone ? IX_WALL.stone : IX_WALL.timber, inner = { w: r2(x1 - x0 - 2 * wallT), d: r2(z1 - z0 - 2 * wallT) };
+   let levels = stone ? [{ h: r2(c0.lower - IX_SLAB) }].concat(Array.from({ length: c0.storeys }, () => ({ h: r2(c0.h - IX_SLAB) }))) :
     Array.from({ length: c0.storeys }, () => ({ h: r2(c0.h - IX_SLAB) }));
+   /* a service range is one tall room open to its rafters (a cookhouse lets its smoke out through the thatch); a tower too narrow
+      for the planner's ladder (3 m with its landings) plans its ground storey only, the trap ladder above it left to the notes */
+   if (G.kind === 'wing') levels = [{ h: r2(c0.lower + c0.h * c0.storeys - IX_SLAB) }];
+   if (G.kind === 'tower' && Math.max(inner.w, inner.d) < 3.1) levels = levels.slice(0, 1);
+   inner.levels = levels.length;
    const doors = [];
    for (const k of Object.keys(H.slots).sort()) {
     const m = OPENING.exec(k);
@@ -654,18 +672,29 @@ const VCMOD = (function () {
    }
    const id = G.kind === 'house' ? (gi ? 'house' + gi : 'house') : G.kind + '.' + c0.id;
    bodies.push({ id, poly: rect(r2(x1 - x0), r2(z1 - z0), r3((x0 + x1) / 2), r3((z0 + z1) / 2)), y: stone ? 0 : r2(c0.post), levels,
-    wall: stone ? IX_WALL.stone : IX_WALL.timber, slab: IX_SLAB, roof: 'gable', inset: false, doors, program: programOf(H, G.kind, cs),
+    wall: wallT, slab: IX_SLAB, roof: 'gable', inset: false, doors, program: programOf(H, G.kind, cs, inner),
     windows: G.kind !== 'tower', cells: cs.map(c => c.id) });
    if (G.kind === 'house') gi++;
   }
+  const item = { key: E.keyOf(H), set: 'voth-colony', name: 'Throne colony house, ' + H.wealth + ' (' + F.kind + ')', culture: 'voth', wealth: IXW[t],
+   types: [F.kind === 'lines' ? 'barracks' : 'single-family dwelling'], residence: F.kind !== 'lines', units: 1, lot: [H.lot.w, H.lot.d], bodies, rooms: [],
+   house: H.id, balconies };
+  /* the programme a body's storeys can hold is the planner's to say: try the full one, then one room fewer a storey, then
+     one room a storey (a cottage upstairs), and keep the first the fit hook accepts (VCMOD.setFit: a page or a test with the
+     interiors core sets it; with no hook the full programme stands, as Xanadu's record does) */
+  const full = bodies.map(b => b.program);
+  for (let step = 0; step < 3; step++) {
+   bodies.forEach((b, i) => { b.program = full[i].map(L => degrade(L, step)); });
+   if (E.fits(item)) break;
+  }
   const kinds = bodies.reduce((a, b) => a.concat.apply(a, b.program), []);
+  const narrowTower = bodies.some(b => /^tower/.test(b.id) && b.levels.length === 1);
   const lines = F.kind === 'lines';
-  return {
-   key: E.keyOf(H), set: 'voth-colony', name: 'Throne colony house, ' + H.wealth + ' (' + F.kind + ')', culture: 'voth', wealth: IXW[t],
-   types: [lines ? 'barracks' : 'single-family dwelling'], residence: !lines, units: 1, lot: [H.lot.w, H.lot.d], bodies, rooms: [],
-   house: H.id, balconies, kinds,
-   note: 'made from the record (VCMOD.interior): ' + F.kind + ', ' + cells.length + ' cells; roof spaces' + (F.kind === 'blockhouse' ? ' and the tower\'s fighting storey' : '') + ' not planned'
-  };
+  item.kinds = kinds;
+  item.note = 'made from the record (VCMOD.interior): ' + F.kind + ', ' + cells.length + ' cells; roof spaces' + (F.kind === 'blockhouse' ? ' and the tower\'s fighting storey' : '') + ' not planned' +
+   (narrowTower ? '; the tower is too narrow for a planned ladder: its upper storeys are reached by a trap ladder, not planned' : '');
+  return item;
+
  }
  function extraTris(H) {
   let t = 0;

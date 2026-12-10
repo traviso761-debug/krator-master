@@ -241,6 +241,21 @@ the way up, the yard dress, annexes with their real heights (`ANN_TOP`), the yar
 middle 35 x 24, rich 40 x 32 m. `shoot.py --audit --src voth-colony`: 16 builds, none broken, no size flag; drawn triangles
 1,650 to 5,050. Every opening has a leaf, shutter, blind, pane or a split-bamboo screen behind it (no black voids);
 an abandoned house's door hangs off one hinge.
+After the owner's notes on the shots: a saddle's end that another cell abuts runs on into the neighbour's roof (no
+overhang, gable or horn there), and an open shed on a gable end is a lean-to under the eave.
+
+**As built in VC2.** `VCMOD.interior(H)` makes a kits/interiors set item (set `voth-colony`) from the record: the main row
+of cells is one body (a stone house's first level is its stone storey, the living storey above it on the planner's stair;
+a house on piles stands on its deck), a blockhouse's tower and a planter's service range and store are bodies of their own
+(the range one tall room open to its rafters; a tower under 3.1 m inside plans its ground storey only, its trap ladder in the
+notes). Doors come from `VCMOD.openingAt`, which the drawer now reads too, so every planned door is a drawn one; an outside
+stair's top door is a `to: 'balcony'` door for core/walk. A storey's programme is fitted by the hook (`VCMOD.setFit`): the
+full list, one room fewer, one room (a cottage upstairs). New doors in the record: the planter's range and store open on the
+yard; an outside stair to a stone house ends at a door into the living storey. Blockhouse ranges grew to 4.8-6 m a cell.
+`tests/test-voth-colony-interiors.js`: 3,180 houses (every wealth, zone, frame and planter state), 13,321 rooms, none
+dropped, no planner warning, every room reached, every door on its outline and opening into a ground room, every home a
+home by its planned rooms; 3 negatives. Not yet: the hollow interiors drawn on a page, and so `tools/asbuilt` on it; both go
+with the verify page in VC3.
 
 | Step | What | Done when |
 |---|---|---|

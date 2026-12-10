@@ -52,23 +52,9 @@
     };
   }
 
-  /* the free stretches of a cell edge (an edge another cell covers is a shared wall) as [a, b] along the edge */
-  function freeRuns(H, c, ed) {
-    const along = ed === 'S' || ed === 'N';
-    const a0 = along ? c.x : c.z, a1 = along ? c.x + c.w : c.z + c.d, k = ed === 'S' ? c.z + c.d : ed === 'N' ? c.z : ed === 'E' ? c.x + c.w : c.x;
-    let runs = [[a0, a1]];
-    for (const o of H.frame.cells) {
-      if (o === c) continue;
-      const touch = ed === 'S' ? Math.abs(o.z - k) < 1e-6 : ed === 'N' ? Math.abs(o.z + o.d - k) < 1e-6 : ed === 'E' ? Math.abs(o.x - k) < 1e-6 : Math.abs(o.x + o.w - k) < 1e-6;
-      if (!touch) continue;
-      const b0 = along ? o.x : o.z, b1 = along ? o.x + o.w : o.z + o.d;
-      const next = [];
-      for (const r of runs) { if (b1 <= r[0] || b0 >= r[1]) next.push(r); else { if (b0 > r[0]) next.push([r[0], b0]); if (b1 < r[1]) next.push([b1, r[1]]); } }
-      runs = next;
-    }
-    runs.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
-    return runs;
-  }
+  /* the free stretches of a cell edge and an opening's place are the record's (VCMOD.freeRuns, VCMOD.openingAt): the interior
+     plans its doors from the same measure, so every planned door is a drawn one */
+  const freeRuns = (H, c, ed) => VCMOD.freeRuns(H, c, ed);
 
   function drawColonyHouse(F, H) {
     const P = VCMOD.plan(H), S = H.style, C = paletteOf(H), sd = H.seed;
@@ -278,14 +264,12 @@
       const m = /^(c\d+)\.([NSEW])\.(g?)(\d+)$/.exec(k);
       if (!m) continue;
       const c = cells.find(x => x.id === m[1]), g = geomOf(c), ed = m[2], ground = m[3] === 'g', n = +m[4];
-      const run = freeRuns(H, c, ed)[0];
-      if (!run) continue;
+      const q0 = VCMOD.openingAt(H, k);
+      if (!q0) continue;
       const along = ed === 'S' || ed === 'N';
-      const start = run[0] - (along ? c.x : c.z), L = run[1] - run[0];
       const p = VCMOD.PARTS[slot(k)], id = slot(k);
       if (id === 'win_blank') continue;
-      const isDoor = p.slot === 'door';
-      const t = isDoor ? start + Math.min(L / 2, 1.0) : start + 0.9 + n * 1.8 + (isDoor ? 0 : 0.4);
+      const isDoor = p.slot === 'door', t = q0.t;
       const y = ground ? 0 : g.base, off = (ed === 'S' || ed === 'N' ? 0 : 0) + 0.03;
       if (isDoor) {
         const dh = 2.0, dw = 0.95;
