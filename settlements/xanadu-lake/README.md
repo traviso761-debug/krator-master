@@ -105,7 +105,9 @@ node settlements/xanadu-lake/tools/export_godot_lake_towns.js                   
   (`xlCanyonLanes`, ending at a stair within 70 m, broken round a civic piece) and the blocks there split at them (`xlBandW`),
   so the canyon floor is built, not a field. `layout.cut {k, max}` sets a town's own cut of its regular houses into the slope
   (Weaver 0.6 and 4.5 m: their plinths 3.3 m at the median, from 6.3), and Weaver's regular houses stand in the landing and
-  looms quarters on the canyon floor, not on the steep flanks (`fixedSkip`).
+  looms quarters on the canyon floor, not on the steep flanks (`fixedSkip`). `layout.halfE` ends the blocks short of the
+  half-width on the east (Weaver 300: its census keeps the houses nearest the landing, and its far-east blocks held only two
+  loom houses its rows ran on to); the streets-only-where-the-town-is pass trims the canyon lanes too.
 - **The mount (2026-12-09).** `xanadu_open` mounts every town fitted to the ground it draws (`frame.fit` `drawn` on `--drawn`,
   `xs01` on the sphere's): `godot/xsphere/xs_lake_towns_mount.gd` sets the cut before the first chunks, puts the lots and ways
   in the plants' keep-out bins, and builds the town with the lake scene's own builder (`xs_lake_town_build.gd`, which
