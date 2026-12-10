@@ -25,6 +25,14 @@
    "_why": "69e6 on the Highlands' Roketstad: 2,899 planned, 1,916 cut, 983 uncut, mostly 'on no hollow face' (hl_rep_wall_tower_reclaimed and its kin, drawn solid) (2026-12-07).",
    "vauto": 983
   },
+  "highlands.html": {
+   "_why": "69e6 on the Highlands kit's sheet (kits/highlands verify.py --assert --interiors, 2026-12-08, as-built session B): 256 planned, 231 cut, 25 uncut. 8 are the arcaded tenement's shop doors (hl_rep_house_mid_c and its reclaimed twin) read 'off the footprint': 69e6 vaPlanDoors measures a door against the body's poly, not its level-0 poly (the tenement's ground storey stands back behind the arcade), a fix that reaches 46 builds (TODO.md ride-along). 17 are 'on no hollow face': the builder's block does not match the plan's shell (the farmstead's byre: a 1.4 m rubble box under a 20 m Fach box against a 17 m record; the poor house B's lean-to, the arsenal's fronts, the scavengers' depot, the wall tower, the koshki towers, the saltpeter mill).",
+   "vauto": 25
+  },
+  "opal-ford.html": {
+   "_why": "the Qiblai cutter (kits/qiblai 89q5s qnIxCut), called from targets/town/90s-of-interiors.js since 2026-12-08 (as-built session B; before, no door was cut and no room reached). With every lot placed: 30 planned, 14 cut, 16 uncut, every one 'a face of kit #n crosses the doorway, not parallel to it' (the cell ranges' 4, the college ranges' 7, the workshops' 3, the caravanserai, the cell range's hall). A verify places only the lots near its camera (3 uncut of 5 on 2026-12-08). The as-built walker gets through all but one (house:33's hall door): the faces are jambs and piers the cutter will not cut across, not walls.",
+   "qiblai": 16
+  },
   "dalab-set.html": {
    "_why": "69e6 on the Dalab set: 62 planned, 56 cut, 6 uncut (dalab_warehouse: its face holds no opening; dalab_palace_mound terraces: on no hollow face) (2026-12-07).",
    "vauto": 6

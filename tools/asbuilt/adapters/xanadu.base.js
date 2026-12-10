@@ -107,6 +107,8 @@ window.ASBUILT_ADAPTER={name:O.name||'a page on Xanadu\'s',
  shouldFurnish(r){return r.furnish!==false&&!r.outdoor&&!r.stair;},
  showFloor(){},   // these pages have no cutaway: the picture's camera stands at the storey and sees what is under it
  prepare(){return null;},
+ // O.indexHidden: index meshes hidden at the time (Opal Ford's town chunks are shown only near the camera; probe.js flags)
+ indexHidden:!!O.indexHidden,
  // a label for the findings: the mesh's own name, else its material's, with the group it stands in
  // an unnamed mesh (the generic pages' merged buildings) says what it can: its nearest named parent, its material's colour and
  // its drawn size (w x h x d m), so a review can tell a step, an eave or a leaf from a wall

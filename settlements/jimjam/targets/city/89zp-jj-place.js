@@ -410,6 +410,54 @@ const JJ_PLACE = (function () {
     }
     return conf;
   }
+  /* 63-jj-zfix's jjCarveOpenings tile by tile: it reads every wall box against every opening, which on the whole city did not
+     load in 15 min. Each 48 m tile's boxes (by their centres) are carved against the openings within the tile's reach (its
+     largest box's half-diagonal and the widest opening), the same cut as the full scan */
+  function jjCityCarve() {
+    const ops = JJ_OPENINGS.slice();
+    JJ_OPENINGS.length = 0;
+    if (!ops.length) return 0;
+    const T = 48, names = [], tiles = new Map();
+    let maxW = 0;
+    for (let i = 0; i < ops.length; i++) if (ops[i].w > maxW) maxW = ops[i].w;
+    for (let ni = 0; ni < KIT.order.length; ni++) {
+      const n = KIT.order[ni];
+      if (n.indexOf('jj_box_') !== 0 || !JJ_CARVE_MATS.has(n.slice(7)) || !KIT.items[n] || !KIT.items[n].length) continue;
+      names.push(n);
+      const src = KIT.items[n];
+      for (let i = 0; i < src.length; i++) {
+        const it = src[i], tx = Math.floor(it.p[0] / T), tz = Math.floor(it.p[2] / T), k = tx + ',' + tz;
+        let t = tiles.get(k);
+        if (!t) tiles.set(k, t = { tx: tx, tz: tz, r: 0, items: {} });
+        const s = typeof it.s === 'number' ? [it.s, it.s, it.s] : it.s;
+        t.r = Math.max(t.r, Math.hypot(s[0], s[2]) / 2);
+        (t.items[n] || (t.items[n] = [])).push(it);
+      }
+    }
+    const out = {};
+    names.forEach(function (n) { out[n] = []; });
+    let carved = 0;
+    tiles.forEach(function (t) {
+      const m = t.r + maxW / 2 + 1, x0 = t.tx * T - m, x1 = (t.tx + 1) * T + m, z0 = t.tz * T - m, z1 = (t.tz + 1) * T + m;
+      let nOps = 0;
+      for (let i = 0; i < ops.length; i++) {
+        const op = ops[i];
+        if (op.x >= x0 && op.x <= x1 && op.z >= z0 && op.z <= z1) { JJ_OPENINGS.push(op); nOps++; }
+      }
+      if (nOps) {
+        names.forEach(function (n) { KIT.items[n] = t.items[n] || []; });
+        carved += jjCarveOpenings();
+        JJ_OPENINGS.length = 0;
+      }
+      names.forEach(function (n) {
+        const L = nOps ? KIT.items[n] : (t.items[n] || []);
+        for (let i = 0; i < L.length; i++) out[n].push(L[i]);
+      });
+    });
+    names.forEach(function (n) { KIT.items[n] = out[n]; });
+    return carved;
+  }
+
   function jjCityZFix() {
     for (let p = 0; p < 2; p++) {
       if (!jjCityZFixPass(false)) break;
@@ -423,6 +471,7 @@ const JJ_PLACE = (function () {
     if (typeof VERN === 'undefined' || !VERN.defs[key]) return null;
     const r0 = REG.length;
     const d0 = (typeof KDOOR !== 'undefined' && KDOOR.list) ? KDOOR.list.length : 0;
+    const o0 = (typeof JJ_OPENINGS !== 'undefined') ? JJ_OPENINGS.length : 0;
     KIT.order.forEach(function (n) { KIT.items[n].length = 0; });
 
     const protoG = new THREE.Group();
@@ -438,6 +487,8 @@ const JJ_PLACE = (function () {
     KIT_BAKED = false;
     window._instances = 0;
     REG.length = r0;
+    /* a prototype's openings are at the origin: the city's carve must not cut them out of whatever stands there */
+    if (typeof JJ_OPENINGS !== 'undefined') JJ_OPENINGS.length = o0;
     if (typeof KDOOR !== 'undefined' && KDOOR.list && KDOOR.list.length > d0) {
       const dropSet = new Set(KDOOR.list.slice(d0));
       if (typeof KDOOR.prune === 'function') KDOOR.prune(function (D) { return dropSet.has(D); });
@@ -649,6 +700,10 @@ const JJ_PLACE = (function () {
   }
 
   TSTAT.cur = null;
+  /* the builders' doors, windows and bays cut out of their walls (63-jj-zfix jjCarveOpenings, as the kit page's 90-scene does
+     before kbake): the city page baked them uncut, so every street door the builders register met a solid wall (as-built,
+     2026-12-08: the court's, the school's, the poor house's) */
+  if (typeof jjCarveOpenings === 'function') window._jjCityCarved = jjCityCarve();
   jjCityZFix();
   JJ_CITYGLUE.furn.flush(scene);
 

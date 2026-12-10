@@ -50,8 +50,9 @@ ASSERT_JS = r"""(o)=>{const A=window._api,R=[];if(!A)return [{name:'probe',ok:fa
  {const T=A.tagAudit();R.push({name:'reg-tags',ok:T.bad===0,detail:T.bad?T.bad+' volumes lack class/culture/type/wealth: '+T.first.join(' | '):'every volume classed and tagged'});}
  {const D=A.doors(),X=A.doorExport().doors||[],ids=new Set(X.map(d=>d.id)),bad=X.filter(d=>!(d.at||[]).every(isFinite));
   const hol=window._hollowDoors|0;   // a def a builder draws hollow declares its unlocked leaves (kits/xanadu 78d: the Pleasure Dome); every other door is locked
-  const ok=D.doors>0&&D.locked===D.doors-hol&&ids.size===X.length&&X.length===D.doors&&!bad.length&&D.blocks>0;
-  R.push({name:'doors',ok,detail:D.doors+' doors in KDOOR ('+D.locked+' locked, '+(hol?hol+' unlocked in hollow defs, ':'')+ids.size+' unique ids, '+D.blocks+' walk blocks'+(bad.length?', '+bad.length+' at no finite point':'')+'), '+D.panes+' glass panes, '+D.voids+' dark voids left (not openings)'});}
+  const ixOn=/[?&]interiors=1/.test(location.search);   // with the interiors on, a hollow def's leaves open into its rooms (69e6, UNLOCKED)
+  const ok=D.doors>0&&(ixOn?D.locked<=D.doors:D.locked===D.doors-hol)&&ids.size===X.length&&X.length===D.doors&&!bad.length&&D.blocks>0;
+  R.push({name:'doors',ok,detail:D.doors+' doors in KDOOR ('+D.locked+' locked, '+(ixOn?(D.doors-D.locked)+' unlocked with the interiors on, ':'')+(hol?hol+' unlocked in hollow defs, ':'')+ids.size+' unique ids, '+D.blocks+' walk blocks'+(bad.length?', '+bad.length+' at no finite point':'')+'), '+D.panes+' glass panes, '+D.voids+' dark voids left (not openings)'});}
  {const M=A.materials(),recs=M&&M.records||[],lib=recs.filter(r=>r.lib),side=window.KMAT_SIDE&&window.KMAT_SIDE[o.pack],nf=side?Object.keys(side).length:0;
   R.push({name:'textures-load',ok:nf>0&&A.texPending()===0&&lib.length>0,detail:'pack '+o.pack+': '+nf+' families loaded from the sidecar, '+A.texPending()+' maps still decoding; '+recs.length+' material records, '+lib.length+' bound to a library set'});}
  {const T=A.trades();if(T){const bad=T.bad.filter(b=>!o.foreign.some(f=>b.indexOf(f)===0));
@@ -65,6 +66,8 @@ async def _run(a, pack, foreign, census, extra=None):
     q = []
     if a.only:
         q.append('only=' + a.only)
+    if a.interiors:   # the furnished defs hollow and planned (69e, 69e6): KDOORCUT.vauto counts their doors for doors-cut
+        q.append('interiors=1')
     here = os.path.dirname(os.path.dirname(os.path.abspath(a.html)))
     async with verify_page(a.html, here=here, size=a.size, query=('?' + '&'.join(q)) if q else '', settle_ms=0) as V:
         pg, fails = V.page, V.fails
@@ -142,6 +145,7 @@ def run(pack, foreign=(), census=False, extra=None):
     ap.add_argument('--views', default='')
     ap.add_argument('--all-views', action='store_true')
     ap.add_argument('--only')
+    ap.add_argument('--interiors', action='store_true', help='open the page with ?interiors=1 (the hollow walls; doors-cut reads KDOORCUT.vauto)')
     ap.add_argument('--cam')
     ap.add_argument('--shot', help='file name for the --cam shot')
     ap.add_argument('--eval', action='append')

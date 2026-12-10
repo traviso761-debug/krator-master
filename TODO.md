@@ -322,6 +322,12 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **The Vernacular's merchant tower and shrines' rooms into `kits/interiors/sets/iziz.js`** (2026-12-10): they are in
   `sets/iziz-desert.js`, which only the desert page takes, because `iziz.js` reaches about 600 pages. Move the three items
   (`vern_merchant_tower`, `vern_shrine`, `vern_shrine#1`/`vern_shrine_small`) across so every page with the Vernacular plans them.
+- **69e6 measures a planned door against the body's poly, not its storey's** (as-built session B, 2026-12-08):
+  `kits/iziz-vernacular/src/69e6-vern-autobody.js` `vaPlanDoors` takes `P=b.poly`; a body whose ground storey has its own
+  `levels[0].poly` (the Highlands' arcaded tenement, set back behind its arcade) reads its doors "off the footprint" and
+  leaves them uncut (8 on `kits/highlands/dist/highlands.html`). Take `(b.levels&&b.levels[0]&&b.levels[0].poly)||b.poly`.
+  It reaches 46 builds (`tools/reach.py`); lower `tools/asbuilt/doors_expected.json` (`highlands.html` and any other
+  page whose count falls) once it is rebuilt.
 
 - **A baked box townsfolk left in Nulab** (`tools/check_kit_proxies.py` FOLK_HELPER; the as-built checks' verify,
   2026-12-07): `settlements/nulab/targets/town/90o-nl-build.js:32` still calls `dnFolk`. Replace it with the `rng()` draws

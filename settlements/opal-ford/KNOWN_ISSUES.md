@@ -2,6 +2,10 @@
 
 ## Owed
 
+- **Three of five placed clones keep uncut doors** (	ools/asbuilt/doors_expected.json, qiblai: 16): qnIxCut finds no
+  shell face at them. House:33's hall door is one; sbuilt/REVIEW.md lists the rest (9 ways out onto unclaimed space,
+  89 ceilings 0.67 m short under the Qiblai kit's roofs). Fixed 2026-12-08: 	argets/town/90s-of-interiors.js now calls
+  qnIxCut on every clone (176 of 178 rooms reached, was none).
 - **The house's two pieces live on this page** (`src/89q8-of-order-pieces.js`: `of_cell_range`, `of_college_range` and its `_m`
   and `_s` lengths, on the Qiblai kit's contract): they move into `kits/qiblai/src/89q3-qb-sacred.js` with the all-builds rebuild
   (TODO.md, "Ride along"), where every page that takes the kit gains them (Qiblai's and Lightwall's pages rebuilt then).
