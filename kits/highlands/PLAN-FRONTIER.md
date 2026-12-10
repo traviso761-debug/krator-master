@@ -34,8 +34,9 @@ Republican record stays unchanged.
 | File (new) | What | Tag |
 |---|---|---|
 | `extra/88p-hl-fr-mod-record.js` | `HLFR_MOD`: parts, menus by wealth, cell frames, style, fill, rules, signature, interior item | `[G data]` |
-| `extra/88q-hl-fr-mod-parts.js` | the new parts; reuses the Rustic parts' plank door, shutters, carved boards, okhlupen | draw |
-| `extra/88r-hl-fr-mod-houses.js` | the drawer, the per-cell shell, defs `hl_fr_poor`, `hl_fr_middle`, `hl_fr_rich`, `hl_fr_civic` (family `frontier`) | draw |
+| `extra/88q-hl-fr-mod-plan.js` | `HLFRPLAN`: the planner, a record to `NBHULK.P` primitives (masses, run roofs, openings on free edges, flues, ridges, annexes, yard and dress by a search over the lot) | `[G data]` |
+| `extra/88r-hl-fr-mod-houses.js` | the drawer (kdef/kput per kind and material, real door leaves), defs `hl_fr_poor`, `hl_fr_middle`, `hl_fr_rich` (family `Frontier homesteads`) | draw |
+| `targets/frontier/` | the frontier page `dist/highlands-frontier.html` (`build.py --frontier`): rows, the two packs' bind, tags | data, web |
 | `tests/test-hl-frontier*.js` | record, headless draw and interiors tests on `tools/ktest.js` | test |
 
 - Opt-in like the other modular extras, never in `highlands.py`'s `FOUNDATION` or `SETS`.
@@ -198,14 +199,22 @@ seeds a wealth: guarded 0.25 to 0.27, record triangles at most 3,040 / 4,300 / 5
 | Step | What | Done when |
 |---|---|---|
 | HF0 (done 2026-12-10) | `88p` record; `tests/test-hl-frontier.js` (`T.neg`: a 5 m pole span, sod on turluk, a guard rate off its band) | every rule holds over 10,000 seeds a wealth |
-| HF1 | the Highlands kit reads `kits/north-basin/materials.json`; `88q`, `88r` for `burdei`, `soddy`, `khata`; a `frontier` row on the Highlands sheet; a headless draw test | 24 seeds a wealth draw, under the caps |
+| HF1 (done 2026-12-10) | the Highlands kit reads `kits/north-basin/materials.json`; `88q`, `88r` for `burdei`, `soddy`, `khata`; a `frontier` row on the Highlands sheet; a headless draw test | 24 seeds a wealth draw, under the caps |
 | HF2 | interior item, per-cell shell, `tests/test-hl-frontier-interiors.js`, the as-built pass | every door into a room, every room reached |
 | HF3 | `izba`, `dvor`, `koshki`, the NBHULK annexes, the four civic records; `verify.py --assert` on a GPU lane | rows verify; the owner looks at one shot a row |
 | HF4 | a `core/hamlet` extension takes `hl_fr_*` keys with occupant, ground, wet and lean | a lot draws the same house build after build |
 
-HF1 depends on `kits/north-basin` existing (the Dilihan/Jimjam plan's first step). Its palette change alters the bytes of
-the Highlands and Roketstad pages, and Reed Lake, Dalab and Ys run `--vendor-check` against the foundation: it rides with
-the next all-builds rebuild (`TODO.md`, "Ride along"), then `tools/port_baseline.py`.
+**As built in HF1.** Dilihan's frontier pattern, not a row on the Highlands sheet: the frontier has its own page,
+`dist/highlands-frontier.html` (`python3 tools/build.py kits/highlands --frontier`, manifest `build-manifest-frontier.json`),
+which binds the `highlands` pack and the `northbasin` pack (`88x5-nb-matlib-pack.js`) side by side, so no other Highlands,
+Roketstad, Reed Lake, Dalab or Ys page changes and nothing waits for the ride-along. The planner `88q` (`[G data]`) does
+what the planned `88q` parts file would have, as plain primitives a Godot importer can read; all six frames draw already
+(HF3 keeps the civic records and the asserts on a GPU lane). The cells are solid masses with run roofs (gables, reed hips)
+until HF2. Measured over 3,000 seeds a wealth: planned triangles at most 2,756 / 3,588 / 4,344, every primitive on the
+ground and inside its lot (`tests/test-hl-frontier-draw.js`). `verify.py dist/highlands-frontier.html --assert` passes
+(SwiftShader): 54 houses in nine rows, every frame, 12 north-basin sets bound, no overlaps. Two notes: the shared `wattle`
+set (`fibre.wicker`) is a cut-out with a magenta key, so a solid wattle fence is drawn in `reed` until the kit gives it an
+alpha; the vesicular basalt set is near black, so basalt walls read dark (true to the stone; a lighter tint is a choice).
 
 ## 10. Texture gap: sod-block walls
 

@@ -463,6 +463,8 @@ const HLFR_MOD=(function(){
  E.OCCUPANTS=OCCUPANTS;E.GROUNDS=GROUNDS;E.LEANS=LEANS;
  E.WALL_T={};for(const k in PARTS)if(PARTS[k].slot==='wall')E.WALL_T[k]=PARTS[k].t;
  E.edgesOf=edges;
+ /* a house's stable key: its wealth, seed and the options that made it (the page's door ids and REG notes) */
+ E.keyOf=H=>'hl_fr_'+H.wealth+'@'+H.seed+':'+[H.style.occupant,H.style.ground,H.style.wet,H.style.lean,H.style.beds?1:0,H.style.wear==='failing'?1:0].join(',');
  return E;
 })();
 if(typeof module!=='undefined')module.exports=HLFR_MOD;
