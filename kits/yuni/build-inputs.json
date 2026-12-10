@@ -396,12 +396,12 @@
     "kits/interiors/src/48b-sets.js": "02cbc8536110a5f9e4689b4b03dd41281a94f33698832b8cdce366cbb603fcab",
     "kits/interiors/src/49-exports.js": "7e82aa654402da6427f41635f0f59a0146aa19e19773a7c389ea2b6bd7ea12cf",
     "kits/interiors/src/49b-walk.js": "d90cf2cba70ac876a1831790124e5a4c5ba7072e90599572e458dca1704c16ac",
-    "kits/yuni/PORT.md": "be776353c38aa98f4fbe1ad102dfa5c5b40c911cc1be686def085cdc512829db",
+    "kits/yuni/PORT.md": "19c96ee2e0d232ac58f9e7ccf15aeb7f34a7722d85080bb3986772c9b0bc60bb",
     "kits/yuni/build.py": "acd352bb6a835847a77012e996c62164c0227310c91970a75ef0f5b5d7fdaa8f",
     "kits/yuni/src/06-yf-families.js": "aa6904eb8fc4193ac19e79b22827996da41d680535700c48faedb02aa6f8d005",
     "kits/yuni/src/59f-yu-frontier-record.js": "6dca637549b17ea66ee3b72bd3250910e0a021d61187e99b0bad0f29736531d2",
     "kits/yuni/src/59g-yu-frontier-parts.js": "5e4919e86bf2eea2c7734afb4e4e788fbeb83e6aa49366641e44059ab36dfa76",
-    "kits/yuni/src/59h-yu-frontier-houses.js": "fc9bc2498f8389eecd9de73ffc350c8b4261d1d71e5279bea82f860fe74f339e",
+    "kits/yuni/src/59h-yu-frontier-houses.js": "f39379795013a1420da1ca5fe76ad7b0654d5aaed599ee5e57a27e02ee4eaadc",
     "kits/yuni/src/59m-yu-mod-record.js": "4f23743f75b6f401a5b895ed62bfc35d048877567072af3ebb29e008e7e1c709",
     "kits/yuni/src/66-yf-frontier-furnish.js": "e93abba6a987599ba0ea1e6c3487dd2eddeba1d3b51e93a27a123b6a04f1ae56",
     "kits/yuni/targets/sheet/00-head.html": "c0aa38fac8c0e5d0adc329364de1ffeefa79ebde86eb31367fd9ec2d79683bcf",
@@ -505,7 +505,7 @@
     "core/rand": "2174a8e3e509270343eb7e2c6e69ec9c0a221daa415e05d960123007b253bc77",
     "core/tags": "cd6f040d0e4dc63956ba50d287f27cda97e471bfd15ee98f2638981d4f9e1127",
     "kits/catalog": "fe4600f983aca102baa1111ba5818cb5ac4f735161a68fe8fd861da51c8daba0",
-    "kits/interiors/sets": "d30972bc166b39b4d0962a3d304fc0a85856ff170bbb8792278dddaa9dc54c0f",
+    "kits/interiors/sets": "48ac474e834f0985d5b835f54e356bfd73376bb12aa76b99f87ad29e09d3a160",
     "kits/interiors/src": "fe72f6be1b5eb6012c769b91a5fc7c558f24144155f758942db210e347392bab",
     "kits/yuni": "d28dba23e2027fa1acd1f1caf7e23a2471ec286beea17b7f4b2fc5c1efeff8c4",
     "kits/yuni/dist": "0272e5a6af82ebaac8f50bae20717eb78b6868728b0fbddc22a49677f357cc82",
@@ -515,15 +515,15 @@
    },
    "listed_by": "code",
    "outputs": {
-    "kits/yuni/build-manifest-frontier.json": "88f8ba056a35adf430d9d3eba0662be659dc1641c9663aa530bdf285b0b12030",
+    "kits/yuni/build-manifest-frontier.json": "9be6e702f902199ce2035baae6d8946b119d3909a84d8c7406b6a24ef33a0734",
     "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni-frontier.html": "a7fd2da3a02941f8b79d625a1e6d85f553d32367bf1e2b64382054c61b156b8f",
+    "kits/yuni/dist/yuni-frontier.html": "3d49b092128b059721b2d40bad7cde78abf49dc6aebdf7b9da5d186df0049998",
     "kits/yuni/dist/yuni-frontier.tex.yuni.js": "ea31b598cad7221391357f7f24cd343f010fae82a750f48542ebf403554e821c"
    },
    "outputs_raw": {
-    "kits/yuni/build-manifest-frontier.json": "88f8ba056a35adf430d9d3eba0662be659dc1641c9663aa530bdf285b0b12030",
+    "kits/yuni/build-manifest-frontier.json": "9be6e702f902199ce2035baae6d8946b119d3909a84d8c7406b6a24ef33a0734",
     "kits/yuni/build-manifest.json": "ef575018bf40cec2c881bfec5c7b6be0fb76bc550cf74731847eed0e0d147237",
-    "kits/yuni/dist/yuni-frontier.html": "a7fd2da3a02941f8b79d625a1e6d85f553d32367bf1e2b64382054c61b156b8f",
+    "kits/yuni/dist/yuni-frontier.html": "3d49b092128b059721b2d40bad7cde78abf49dc6aebdf7b9da5d186df0049998",
     "kits/yuni/dist/yuni-frontier.tex.yuni.js": "ea31b598cad7221391357f7f24cd343f010fae82a750f48542ebf403554e821c"
    }
   }

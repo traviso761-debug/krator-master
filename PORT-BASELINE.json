@@ -1645,8 +1645,8 @@
    "sha256": "0cc466e35481e3fc3ab6787a5b2bc063dc3527868c1a5a12e255cc7567e22732"
   },
   "kits/dilihan/dist/dilihan-frontier.html": {
-   "bytes": 2052853,
-   "sha256": "62224796118a8f69c22502e27cad9d34c08bcb1b2baa262d4debf1835ea83e82"
+   "bytes": 2054006,
+   "sha256": "11c2938abd0674aa5ba0027411bfc9a78fe24c817dfaffc1caa0c18eca37e7e8"
   },
   "kits/dilihan/dist/dilihan-halls.html": {
    "bytes": 2141832,
@@ -1749,8 +1749,8 @@
    "sha256": "f82ea0a462d54911df6cf950bae43b3579c4270907325e68ef7e58fe8e69ee65"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-desert.html": {
-   "bytes": 1826602,
-   "sha256": "9c1cf5e6420aee9fde1a6812f1350805277405afc9d04da530a2779853be670f"
+   "bytes": 1826636,
+   "sha256": "5f451d285aa2456234434591780a26a2573e30990925a16ce36939e9d4b44137"
   },
   "kits/iziz-vernacular/dist/iziz-vernacular-halls.html": {
    "bytes": 1469776,
@@ -2093,8 +2093,8 @@
    "sha256": "3dae599ff2fb368751deb45c8c8a8f41ce4844363817ac4fd0ffba415c259d68"
   },
   "kits/yuni/dist/yuni-frontier.html": {
-   "bytes": 1432767,
-   "sha256": "a7fd2da3a02941f8b79d625a1e6d85f553d32367bf1e2b64382054c61b156b8f"
+   "bytes": 1432782,
+   "sha256": "3d49b092128b059721b2d40bad7cde78abf49dc6aebdf7b9da5d186df0049998"
   },
   "kits/yuni/dist/yuni.html": {
    "bytes": 752776,

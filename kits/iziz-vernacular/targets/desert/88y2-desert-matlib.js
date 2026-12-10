@@ -8,5 +8,5 @@ const VSHEET_MATLIB_DZ=KMAT.bindMat('iziz-desert',MAT,{tile:KMAT.ANCIENT_TILES})
   recs[k]={id:'iziz-desert.'+k,family:k,colour:'#'+m.color.getHexString(),scale:L.scale.slice(),tint:true,
    roughness:Math.min(1,m.roughness),metal:Math.min(1,m.metalness),specular:L.specular!=null?L.specular:.5,emissive:null,doubleSided:m.side===THREE.DoubleSide,
    breakup:L.breakup?L.breakup:null,lib:L.lib,bake:false,hook:vsheetMatHook(m,L),note:'library set '+L.lib+', tint keep '+(L.tint&&L.tint.keep)};}
- KMAT.adapter('iziz-desert',recs);const T=KMAT.table('iziz-vernacular'),D=KMAT.table('iziz-desert');
- T.records=T.records.filter(r=>!(r.name in recs)).concat(D.records);window._materials=T;})();
+ KMAT.adapter('iziz-desert',recs);const T=window._materials,D=KMAT.table('iziz-desert');   // 88y's table, extended in place (no second window._materials)
+ T.records=T.records.filter(r=>!(r.name in recs)).concat(D.records);})();

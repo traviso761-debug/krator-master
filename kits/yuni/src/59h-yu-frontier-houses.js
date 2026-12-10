@@ -76,7 +76,7 @@
     const X0=f.rect[0]+t,X1=f.rect[1]-t,Z0=f.rect[2]+t,Z1=f.rect[3]-t,y=f.y-f.thick,pl=(a,b,cc,d)=>{if(b-a>.05&&d-cc>.05)F.box((a+b)/2,y,(cc+d)/2,b-a,f.thick,d-cc,0,col('plank',seed+f.level),'plank');};
     const h=f.holes[0];if(!h){pl(X0,X1,Z0,Z1);continue;}
     pl(X0,X1,Z0,Math.max(Z0,h[2]));pl(X0,X1,Math.min(Z1,h[3]),Z1);pl(X0,Math.max(X0,h[0]),Math.max(Z0,h[2]),Math.min(Z1,h[3]));pl(Math.min(X1,h[1]),X1,Math.max(Z0,h[2]),Math.min(Z1,h[3]));}
-   for(const st of LP.stairs){const dx=st.top[0]-st.foot[0],dz=st.top[1]-st.foot[1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,px=-uz,pz=ux,n=st.risers||10,ry=Math.atan2(ux,uz);
+   for(const st of LP.stairs){const dx=st.top[0]-st.foot[0],dz=st.top[1]-st.foot[1],L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,px=-uz,pz=ux,n=st.risers==null?10:st.risers,ry=Math.atan2(ux,uz);
     if(st.kind==='ladder'){for(const sd of[-1,1]){const ox=px*sd*st.w/2,oz=pz*sd*st.w/2;
       F.beam(st.foot[0]+ox,st.y0,st.foot[1]+oz,st.top[0]+ox,st.y1+.9,st.top[1]+oz,.07,.07,col('timber',seed),'timber');}
      for(let i=1;i<n;i++){const k=i/n,x=st.foot[0]+dx*k,z=st.foot[1]+dz*k;F.box(x,st.y0+(st.y1-st.y0)*k,z,Math.abs(px)*st.w+Math.abs(ux)*.05,.04,Math.abs(pz)*st.w+Math.abs(uz)*.05,0,col('timber',seed+1),'timber');}}
