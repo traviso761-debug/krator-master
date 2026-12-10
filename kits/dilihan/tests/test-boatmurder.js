@@ -33,8 +33,10 @@ const adm2 = JSON.parse(JSON.stringify(t0)); adm2.admiralty.rooms = adm2.admiral
 T.neg('an admiralty without its assembly is caught', admOK, adm2, t0);
 
 const mixed = t => t.census.breakerHouseholds > 0 && t.census.breakerHouseholds < t.census.households;
+/* Travis: about 2,000 people (2026-12-09) */
+T.ok('about 2,000 a town (1,600 to 2,400)', towns.every(t => t.census.pop >= 1600 && t.census.pop <= 2400), towns.map(t => t.census.pop).join(','));
 T.ok('both peoples in every town (Breaker households ' + Math.round(100 * towns.reduce((a, t) => a + t.census.breakerShare, 0) / N) + '% on average; '
-  + Math.round(towns.reduce((a, t) => a + t.census.pop, 0) / N) + ' people a stand-in pile)', towns.every(mixed));
+  + Math.round(towns.reduce((a, t) => a + t.census.pop, 0) / N) + ' people a pile)', towns.every(mixed));
 T.neg('a town of one people is caught', c => mixed({ census: c }), { households: 40, breakerHouseholds: 40 }, t0.census);
 
 const houseBad = t => t.houses.map(p => E.validate(E.house(p.opts))).filter(v => v.length);
@@ -50,14 +52,14 @@ T.ok('every wreck camp: 12 to 30 Hull-Breakers, a toll house, every house valid'
 const free = JSON.parse(JSON.stringify(camps[0])); free.houses[0].house = E.edit(free.houses[0].house, { style: 'faction', value: 'free' });
 T.neg('a camp house that is not the Breakers\' is caught', campOK, free, camps[0]);
 
-/* the plan for the page: every primitive valid, the town within 102 m of its centre (the def is 204 square), every house's
-   door leaves kept, and under 60,000 triangles */
+/* the plan for the page: every primitive valid, the town within 210 m of its centre (the def is 420 square), every house's
+   door leaves kept, and under 160,000 triangles */
 global.NBHULK = global.NBHULK || require('../../north-basin/src/40-nb-hulk-record.js');
 global.DLFPLAN = global.DLFPLAN || require('../extra/88t-dil-frontier-plan.js');
 const NB = global.NBHULK;
-const planOK = P => { const b = NB.bounds(P.prims); return P.prims.every(p => !NB.valid(p)) && Math.max(-b.x0, b.x1, -b.z0, b.z1) <= 102 && P.tris < 60000 && P.prims.some(p => p.leaf); };
+const planOK = P => { const b = NB.bounds(P.prims); return P.prims.every(p => !NB.valid(p)) && Math.max(-b.x0, b.x1, -b.z0, b.z1) <= 210 && P.tris < 160000 && P.prims.some(p => p.leaf); };
 const plans = towns.slice(0, 4).map(t => BM.planTown(t)), pb = plans.filter(P => !planOK(P));
-T.ok('the town plans: valid primitives, inside the def, under 60,000 triangles, doors kept', pb.length === 0, plans.map(P => P.tris).join(','));
-const broken = { prims: plans[0].prims.concat([{ k: 'box', m: 'adobe', x: 150, y: 0, z: 0, w: 1, h: 1, d: 1, ry: 0 }]), tris: plans[0].tris };
+T.ok('the town plans: valid primitives, inside the def, under 160,000 triangles, doors kept', pb.length === 0, plans.map(P => P.tris).join(','));
+const broken = { prims: plans[0].prims.concat([{ k: 'box', m: 'adobe', x: 260, y: 0, z: 0, w: 1, h: 1, d: 1, ry: 0 }]), tris: plans[0].tris };
 T.neg('a primitive outside the def is caught', planOK, broken, plans[0]);
 T.done();

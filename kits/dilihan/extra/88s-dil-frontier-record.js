@@ -358,14 +358,18 @@ const DLFMOD=(function(){
   const lx=i===0?-.18:.22;
   return a[1]==='S'?[r3(x+lx*sx),r3(z+sz/2)]:a[1]==='N'?[r3(x-lx*sx),r3(z-sz/2)]:a[1]==='E'?[r3(x+sx/2),r3(z-lx*sz)]:[r3(x-sx/2),r3(z+lx*sz)];}
  function interior(H){
-  const F=H.frame,M=WEALTH[H.wealth],key='dil_fr_'+H.wealth+'@'+H.seed,bodies=[];
+  const F=H.frame,M=WEALTH[H.wealth],bodies=[];
+  /* one key a distinct house (a page plans an item once by its key): the civic building by its kind, a house by every option
+     that changes it (E.keyOf) */
+  const key=H.civic?'dil_fr_civic_'+H.civic+'@'+H.seed:E.keyOf(H).replace(/[:,]/g,'.');
   for(const c of F.cells){const wp=PARTS[H.slots[c.id+'.wall']]||PARTS.mud,lv=[],use=H.civic&&c.use==='store'&&H.civic!=='granaryYard'?'store':c.use;
-   for(let st=0;st<c.storeys;st++)lv.push({h:r2(st<c.storeys-1?M.h-SLAB:M.h)});
+   /* the ground storey from the plinth's top, so the rooms end where the walls do (the as-built read, 2026-12-10) */
+   for(let st=0;st<c.storeys;st++)lv.push({h:r2((st<c.storeys-1?M.h-SLAB:M.h)-(st===0&&wp.masonry?PLINTH:0))});
    const d=doorAt(H,c.id);
    bodies.push({id:c.id,poly:rectP(c.sx,c.sz,c.x,c.z),y:wp.masonry?PLINTH:0,levels:lv,wall:c.storeys>1?.3:Math.min(.45,Math.max(.12,wp.thick==null?.3:wp.thick)),slab:SLAB,
     roof:'flat',doors:d?[{at:d,w:.9}]:[],program:lv.map((_,st)=>[st?(use==='lookout'?'guard':'store'):(PROG[use]||'store')])});}
   if(F.hull){const h=F.hull,d=doorAt(H,'hull');
-   bodies.push({id:'hull',poly:rectP(h.len,r2(h.beam*.8),h.x,h.z),y:r2((h.keelGap==null?0:h.keelGap)+1.0),levels:[{h:r2(Math.max(2.2,h.depth-1.2))}],
+   bodies.push({id:'hull',poly:rectP(h.len,r2(h.beam*.8),h.x,h.z),y:r2((h.keelGap==null?0:h.keelGap)+1.0),levels:[{h:r2(Math.max(1.9,h.depth-1.25))}],
     wall:.12,slab:SLAB,roof:'flat',doors:d?[{at:d,w:.9}]:[],program:[[H.civic?'hall':F.cells.length?'living':'cottage']]});}
   return{key,set:'dilihan-frontier',name:'Dilihan frontier homestead, '+H.wealth+' ('+F.kind+')',culture:'iziz',wealth:IXW[H.wealth]==null?.8:IXW[H.wealth],
    types:[H.civic?'civic':'single-family dwelling'],lot:[H.lot.w,H.lot.d],bodies,rooms:[],units:1,residence:!H.civic,house:H.id};}

@@ -37,16 +37,24 @@ function dlfQ(ry,rx){return new THREE.Quaternion().setFromEuler(new THREE.Euler(
    the cut's length), y up from the keel, z across; the plating both sides and the deck. A cap is the section at one station. */
 const DLF_HULLS={};
 function dlfHullShape(h){const K=DBW.KINDS[h.kind];return DBW.hullOf(K,h.srcL,h.beam,h.depth);}
-function dlfHullGeo(h,cap){const key=(cap?'cap|'+h.t+'|':'cut|')+[h.kind,h.srcL,h.beam,h.depth,h.cut[0],h.cut[1]].join('|');
+function dlfHullGeo(h,cap){const holes=!cap&&h.holes||[],key=(cap?'cap|'+h.t+'|':'cut|')+[h.kind,h.srcL,h.beam,h.depth,h.cut[0],h.cut[1]].join('|')+(holes.length?'|'+JSON.stringify(holes):'');
  if(DLF_HULLS[key])return DLF_HULLS[key];
  const HB=dlfHullShape(h),P=[],UV=[],tri=(a,b,c)=>{for(const v of[a,b,c]){P.push(v[0],v[1],v[2]);UV.push(v[0]*4,v[1]/4);}};
  if(cap){const sec=HB.sec(h.t),M=sec.length,cy=sec[M-1][1]*.5;
   const ring=sec.map(p=>[0,p[1],p[0]]).concat(sec.slice().reverse().map(p=>[0,p[1],-p[0]]));
   for(let k=0;k<ring.length-1;k++){const a=ring[k],b=ring[k+1],c=[0,cy,0];tri(a,b,c);tri(b,a,c);}}
  else{const t0=h.cut[0],t1=h.cut[1],N=Math.max(6,Math.round((t1-t0)*h.srcL/1.4)),S=[];
-  for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;S.push({x:i/N-.5,p:HB.sec(t)});}
-  for(let i=0;i<N;i++){const A=S[i],B=S[i+1],M=A.p.length;
+  /* a door cut in the plating (h.holes: {sd, x0, x1, y0, y1}, x over -0.5..0.5, y up from the keel): a station at each of its
+     edges, the section's points every 0.4 m or less, and the quads inside it left out */
+  const xs=[];for(let i=0;i<=N;i++)xs.push(i/N-.5);for(const o of holes)xs.push(o.x0,o.x1);xs.sort((a,b)=>a-b);
+  const dense=p0=>{if(!holes.length)return p=>p;const n=[];for(let k=0;k<p0.length-1;k++)n.push(Math.max(1,Math.ceil(Math.hypot(p0[k+1][0]-p0[k][0],p0[k+1][1]-p0[k][1])/.4)));
+   return p=>{const o=[p[0]];for(let k=0;k<p.length-1;k++)for(let j=1;j<=n[k];j++){const f=j/n[k];o.push([p[k][0]+(p[k+1][0]-p[k][0])*f,p[k][1]+(p[k+1][1]-p[k][1])*f]);}return o;};};
+  const dn=dense(HB.sec((t0+t1)/2));
+  for(const x of xs){if(S.length&&x-S[S.length-1].x<1e-4)continue;S.push({x,p:dn(HB.sec(t0+(t1-t0)*(x+.5)))});}
+  const inHole=(sd,xm,ym)=>holes.some(o=>o.sd===sd&&xm>o.x0&&xm<o.x1&&ym>o.y0&&ym<o.y1);
+  for(let i=0;i<S.length-1;i++){const A=S[i],B=S[i+1],M=A.p.length;
    for(const sd of[1,-1])for(let k=0;k<M-1;k++){const a=[A.x,A.p[k][1],A.p[k][0]*sd],b=[B.x,B.p[k][1],B.p[k][0]*sd],c=[B.x,B.p[k+1][1],B.p[k+1][0]*sd],d=[A.x,A.p[k+1][1],A.p[k+1][0]*sd];
+    if(inHole(sd,(A.x+B.x)/2,(A.p[k][1]+A.p[k+1][1])/2))continue;
     if(sd>0){tri(a,c,b);tri(a,d,c);}else{tri(a,b,c);tri(a,c,d);}}
    const ea=A.p[M-1],eb=B.p[M-1];tri([A.x,ea[1],-ea[0]],[A.x,ea[1],ea[0]],[B.x,eb[1],eb[0]]);tri([A.x,ea[1],-ea[0]],[B.x,eb[1],eb[0]],[B.x,eb[1],-eb[0]]);}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));
@@ -63,7 +71,7 @@ function dlfPut(p){const q=dlfQ(p.ry,p.rx),c=p.c?vC(p.c):null;
  else if(p.k==='hullCut')kput(dlfHullItem(p,false),[p.x,p.y,p.z],q,[p.w,1,1],c);
  else if(p.k==='hullCap')kput(dlfHullItem(p,true),[p.x,p.y,p.z],q,[1,1,1],c);
  else if(p.k==='jali'){/* a dark backing and a lattice of bars in the part's material */
-  const P=NBHULK.P,o=[P.box('dark',p.x,p.y,p.z,p.w,p.h,.04,p.ry)];
+  const P=NBHULK.P,o=p.open?[]:[P.box('dark',p.x,p.y,p.z,p.w,p.h,.04,p.ry)];   /* p.open: in a hollow wall's gap, no backing */
   for(let i=0;i<=3;i++){const [x,z]=P.at(p.x,p.z,-p.w/2+i*p.w/3,.04,p.ry);o.push(P.box(p.m,x,p.y,z,.06,p.h,.06,p.ry));}
   for(let j=0;j<=3;j++){const [x,z]=P.at(p.x,p.z,0,.04,p.ry);o.push(P.box(p.m,x,p.y+j*(p.h-.06)/3,z,p.w,.06,.06,p.ry));}
   o.forEach(dlfPut);}
@@ -81,17 +89,34 @@ function dlfHouse(wealth,o){
   if(o.kind&&H.frame.kind!==o.kind)continue;if(n++===v)return H;}
  throw new Error('dlfHouse: no '+wealth+' '+(o.kind||'house')+' #'+v+' in 4000 seeds');
 }
+/* the record's interior in the plan's frame (the planner centres the lot: its origin is the frame's offset) */
+function dlfShiftItem(it,o){const dx=o[0],dz=o[1];if(!dx&&!dz)return it;
+ return Object.assign({},it,{bodies:it.bodies.map(b=>Object.assign({},b,{poly:b.poly.map(p=>[p[0]+dx,p[1]+dz]),
+  doors:b.doors.map(d=>Object.assign({},d,{at:[d.at[0]+dx,d.at[1]+dz]}))}))});}
+/* hollow when the sheet draws interiors (VERN.interiors, the 69e wrapper opened the placement's hollow list) and the interiors
+   kit is on the page: the walls cut round the rooms (DLFPLAN hollow), the storeys, stairs and ladders drawn and the house
+   furnished by the Vernacular's pass (69e vnIxStructure, 95i), the doors shut but not locked */
+function dlfHollow(H){const C=VERN.cur;return !!(VERN.interiors&&C&&Array.isArray(C.hollow)&&typeof KratorInteriors!=='undefined'&&H.interior&&H.interior.bodies.length);}
 function dilFrBuild(wealth,G,o){
  o=o||{};
- const H=o.house||(wealth==='civic'?DLFMOD.civic(o.kind||'fireHouse',o.seed==null?1:o.seed):dlfHouse(wealth,o)),R=DLFPLAN.plan(H);
+ const H=o.house||(wealth==='civic'?DLFMOD.civic(o.kind||'fireHouse',o.seed==null?1:o.seed):dlfHouse(wealth,o)),hollow=dlfHollow(H),R=DLFPLAN.plan(H,{hollow});
  G.userData.xmod=H;G.userData.dlfKey=DLFMOD.keyOf(H);
  const L=R.lot;
  vnReg((H.civic?'Dilihan frontier '+H.civic:'Dilihan frontier homestead ('+H.wealth+', '+H.frame.kind+', '+H.style.occupant+')'),0,0,Math.max(L.x1-L.x0,L.z1-L.z0)*.48,6,
   {culture:'iziz',style:'dilihan-frontier',wealth:H.civic?'civic':H.wealth,type:[H.civic?'civic':'dwelling-single'],note:(H.civic||DLFMOD.keyOf(H))+' '+H.frame.kind});
- /* a door leaf is a real door (core/door through the Vernacular's IZDOOR): shut and locked, the house being solid in D1 */
+ /* a door leaf is a real door (core/door through the Vernacular's IZDOOR): shut, and locked only on a solid house */
  const real=typeof IZDOOR!=='undefined';let n=0;
- for(const p of R.prims){if(p.leaf&&real){IZDOOR.leaf(p.x,p.y,p.z,p.ry,p.w,p.h,Math.max(p.d,.05),p.c?vC(p.c):null,{locked:true,id:(H.civic?'dil_fr_civic:'+H.civic:DLFMOD.keyOf(H))+'.door'+(n++)});continue;}
+ for(const p of R.prims){if(p.leaf&&real){IZDOOR.leaf(p.x,p.y,p.z,p.ry,p.w,p.h,Math.max(p.d,.05),p.c?vC(p.c):null,{locked:!hollow,id:(H.civic?'dil_fr_civic:'+H.civic:DLFMOD.keyOf(H))+'.door'+(n++)});
+   if(hollow)globalThis._hollowDoors=(globalThis._hollowDoors|0)+1;   /* declared to the sheet's door check (sheet_verify) */
+   continue;}
   dlfPut(p);}
+ if(hollow){const it=dlfShiftItem(H.interior,R.origin);vnIxStructure(VERN.cur,it);
+  /* every planned door cut (kits/interiors API.md section 7: the harness's doors-cut) */
+  const K=(globalThis.KDOORCUT=globalThis.KDOORCUT||{}),T=K['dilihan-frontier']||(K['dilihan-frontier']={planned:0,cut:0,uncut:0,first:[]});
+  for(const b of it.bodies)for(const d of b.doors){T.planned++;
+   /* the hold's room is inset from the plating (beam x 0.8): its door is matched along the hull, the cut being in the plating */
+   if(R.cuts.some(c=>b.id==='hull'?Math.abs(c[0]-d.at[0])<.5&&Math.abs(c[1]-d.at[1])<1.6:Math.hypot(c[0]-d.at[0],c[1]-d.at[1])<.5))T.cut++;
+   else{T.uncut++;if(T.first.length<12)T.first.push({key:it.key,room:b.id,door:d.at.join(','),at:d.at,why:'no gap within 0.5 m'});}}}
  DLF_PLACED.push({key:H.civic?'dil_fr_civic:'+H.civic:DLFMOD.keyOf(H),house:H,plan:R});
 }
 VERN.def({key:'dil_fr_poor',name:'Dilihan Frontier Homestead (Poor)',family:'dwellings-frontier',w:27,d:12,h:6,nv:6,
@@ -118,7 +143,7 @@ function dilFrSettle(kind,G,o){
   dlfPut(p);}
  DLF_TOWNS.push({key,kind,rec:T,plan:R,check:kind==='boatmurder'?DLFBM.check(T):[]});
 }
-VERN.def({key:'dil_fr_boatmurder',name:'Boatmurder (the free town in the pile)',family:'settlement-frontier',w:204,d:204,h:20,nv:1,
+VERN.def({key:'dil_fr_boatmurder',name:'Boatmurder (the free town in the pile)',family:'settlement-frontier',w:420,d:420,h:20,nv:1,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['dwelling-multi','civic']},build:(G,o)=>dilFrSettle('boatmurder',G,o)});
 VERN.def({key:'dil_fr_wreckcamp',name:'Hull-Breaker Wreck Camp',family:'settlement-frontier',w:100,d:20,h:8,nv:3,
  tags:{culture:'iziz',style:'dilihan-frontier',wealth:'civic',type:['dwelling-multi','military']},build:(G,o)=>dilFrSettle('wreckcamp',G,o)});

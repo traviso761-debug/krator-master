@@ -37,12 +37,12 @@ const DLFBM=(function(){
  function along(h,t,s){const fx=Math.sin(h.heading),fz=Math.cos(h.heading);return[h.x+fx*h.L*t+fz*s*h.B/2,h.z+fz*h.L*t-fx*s*h.B/2];}
 
  /* ---- a stand-in pile for the view: lake boats jammed together, each clear of the ones placed before it */
- function standInPile(seed,n){seed=seed>>>0;n=n==null?7:n;const out=[];const K=KR();
+ function standInPile(seed,n){seed=seed>>>0;n=n==null?38:n;const rMax=17*Math.sqrt(n);const out=[];const K=KR();
   const MIX=[['coaster',4],['trawler',3],['barge',2],['tug',1]];
-  for(let i=0;i<60&&out.length<n;i++){const s=K.hash(seed,i,1);
+  for(let i=0;i<n*8&&out.length<n;i++){const s=K.hash(seed,i,1);
    let t=u(s,'kind')*10,kind='coaster';for(const m of MIX){if(t<m[1]){kind=m[0];break;}t-=m[1];}
-   const B0=BOATS[kind],h={id:'hulk-'+out.length,kind,L:r2(lerp(B0.L[0],Math.min(B0.L[1],64),u(s,'L'))),B:r2(lerp(B0.B[0],B0.B[1],u(s,'B'))),H:r2(lerp(B0.H[0],B0.H[1],u(s,'H')))};
-   for(let tr=0;tr<24;tr++){const q=K.hash(s,tr,7),r=out.length?lerp(8,46,Math.sqrt(u(q,'r'))):0,a=u(q,'a')*Math.PI*2;
+   const B0=BOATS[kind],h={id:'hulk-'+out.length,kind,L:r2(lerp(B0.L[0],B0.L[1],u(s,'L'))),B:r2(lerp(B0.B[0],B0.B[1],u(s,'B'))),H:r2(lerp(B0.H[0],B0.H[1],u(s,'H')))};
+   for(let tr=0;tr<40;tr++){const q=K.hash(s,tr,7),r=out.length?lerp(8,rMax,Math.sqrt(u(q,'r'))):0,a=u(q,'a')*Math.PI*2;
     Object.assign(h,{x:r2(Math.cos(a)*r),z:r2(Math.sin(a)*r*.8),heading:r2((u(q,'h')-.5)*Math.PI*1.2)});
     if(out.every(o=>!hit(disks(o,1.5),disks(h,1.5)))){out.push(Object.assign({},h));break;}}}
   return out;}
@@ -91,7 +91,12 @@ const DLFBM=(function(){
   return G;}
 
  /* ---- the town */
- function town(o){o=o||{};const seed=(o.seed==null?1:o.seed)>>>0,pile=(o.pile||standInPile(seed)).map(h=>Object.assign({},h));
+ /* with no pile given, the stand-in pile grows by four hulks until the town holds about o.people (default 2,000, Travis
+    2026-12-09) */
+ function town(o){o=o||{};if(!o.pile){const want=o.people==null?2000:o.people;let T=null;
+   for(let n=30;n<=70;n+=4){T=town(Object.assign({},o,{pile:standInPile(o.seed==null?1:o.seed,n),standIn:n}));if(T.census.pop>=want*.95)break;}
+   return T;}
+  const seed=(o.seed==null?1:o.seed)>>>0,pile=o.pile.map(h=>Object.assign({},h));
   const base=o.breakerShare==null?.55:+o.breakerShare,K=KR();
   const adm=pile.reduce((m,h)=>!m||h.L*h.B>m.L*m.B?h:m,null);
   const decks=pile.map((h,i)=>({id:'deck-'+i,hulk:h.id,name:['Foredeck','Quarterdeck','Orlop','Poop','Spar','Gun','Lower','Boat','Hurricane','Weather'][i%10]+' Deck',
@@ -104,9 +109,9 @@ const DLFBM=(function(){
   const R=pile.reduce((m,h)=>Math.max(m,Math.hypot(h.x-cx,h.z-cz)+h.L/2),0);
   const gate={x:r2(near.p[0]),z:r2(near.p[1]-near.h.B/2-14),ry:0,ramp:{from:[r2(near.p[0]),0,r2(near.p[1]-near.h.B/2-10)],to:[r2(near.p[0]),near.h.H,r2(near.p[1]-near.h.B*.45)],hulk:near.h.id}};
   /* the settlers' houses round the pile's foot */
-  const nH=o.houses==null?10:o.houses,houses=[],D0=D();
+  const nH=o.houses==null?48:o.houses,houses=[],D0=D();
   for(let i=0;i<nH;i++){const q=K.hash(seed,'house',i);
-   for(let tr=0;tr<12;tr++){const a=(i+.5)/nH*Math.PI*2+(u(q,'a',tr)-.5)*.4,r=R+16+tr*3;
+   for(let tr=0;tr<12;tr++){const a=(i+.5)/nH*Math.PI*2+(u(q,'a',tr)-.5)*.4,r=R+16+(i%2)*22+tr*3;
     const x=r2(cx+Math.cos(a)*r),z=r2(cz+Math.sin(a)*r);if(Math.hypot(x-gate.x,z-gate.z)<18)continue;
     const share=r2(base*.8),bf=u(q,'bf')<share*.7;
     const opts={wealth:pick(q,'w',[['poor',6],['middle',3],['rich',1]]),seed:K.hash(q,'seed'),occupant:pick(q,'occ',[['breaker',4],['fisher',2],['farmer',1],['burner',1]]),

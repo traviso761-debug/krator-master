@@ -1,7 +1,10 @@
 // TARGET: frontier — the north-basin frontier homesteads (kits/dilihan/build.py --frontier; PLAN-FRONTIER.md step D1).
-// [G data]. DLFMOD houses (88s) laid out by DLFPLAN (88t) and drawn by 88u as solid masses: the steppe's vault rows, the
+// [G data]. DLFMOD houses (88s) laid out by DLFPLAN (88t) and drawn by 88u: the steppe's vault rows, the
 // claims, the bench houses near the bed (a plate scrap now and then), the dome courts (D1); the hulk steads on the
-// strandline and the reed houses by the lake (D2); the wind and muster towers and the four civic buildings (D3).
+// strandline and the reed houses by the lake (D2); the wind and muster towers and the four civic buildings (D3); Boatmurder and the
+// wreck camps (D5). The houses are hollow, their rooms drawn and furnished (?interiors=0: solid, as before).
+
+VERN.interiors = typeof KratorInteriors !== 'undefined' && !/[?&]interiors=0\b/.test(location.search);
 
 const SHEET = {
   title: 'Dilihan Frontier Homesteads (north basin)',

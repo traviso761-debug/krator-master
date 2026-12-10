@@ -109,9 +109,9 @@ const NBHULK=(function(){
   crowsNest(o){const a=o.at,h=(o.h==null?5:o.h);
    return[P.cyl('salvage',a.x,a.y,a.z,.3,h,0),P.cyl('salvage',a.x,a.y+h,a.z,1.4,.9,0),P.cyl('dark',a.x,a.y+h+.85,a.z,1.3,.05,0)];},
   hullSection(o){/* the cut stood on its keel (on chocks when the keel stands clear), both ends walled (o.endWall, mud brick) */
-   const a=o.at,h=o.hull,g=h.keelGap==null?0:h.keelGap,out=[],H={kind:h.kind,srcL:h.srcL,beam:h.beam,depth:h.depth,cut:h.cut};
+   const a=o.at,h=o.hull,g=h.keelGap==null?0:h.keelGap,out=[],H={kind:h.kind,srcL:h.srcL,beam:h.beam,depth:h.depth,cut:h.cut};   /* h.holes: doors cut in the plating (the cut only) */
    if(g>.02)for(const f of[-.35,0,.35])out.push(P.box('basalt',a.x+f*h.len,a.y,a.z,.6,g,.9,0));
-   out.push(P.hullCut('salvage',a.x,a.y+g,a.z,h.len,H,0));
+   out.push(P.hullCut('salvage',a.x,a.y+g,a.z,h.len,h.holes&&h.holes.length?Object.assign({holes:h.holes},H):H,0));
    out.push(P.hullCap(o.endWall||'adobe',a.x-h.len/2,a.y+g,a.z,Object.assign({t:h.cut[0]},H),0),
     P.hullCap(o.endWall||'adobe',a.x+h.len/2,a.y+g,a.z,Object.assign({t:h.cut[1]},H),0));
    return out;}

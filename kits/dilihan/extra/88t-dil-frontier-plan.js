@@ -8,7 +8,7 @@
    the yard on the lot's edges and the annexes stacked in the lot's east strip (DLFMOD.ANNEX). Every part has a planner entry
    (DLFPLAN.PARTS), which tests/test-frontier-draw.js checks over the record's seeds.
 
-   DLFPLAN.plan(H) -> {prims, lot:{x0,x1,z0,z1}, tris, leaves}   leaves: the door leaves among prims (p.leaf), for a host with core/door     DLFPLAN.WALL_FAMILY, DLFPLAN.PARTS (the entries by part) */
+   DLFPLAN.plan(H, {hollow}) -> {prims, lot:{x0,x1,z0,z1}, tris, leaves, origin: the frame's offset in the lot, hollow, cuts: the doorways cut, [x, z]}   leaves: the door leaves among prims (p.leaf), for a host with core/door     DLFPLAN.WALL_FAMILY, DLFPLAN.PARTS (the entries by part) */
 const DLFPLAN=(function(){
  'use strict';
  const NB=typeof NBHULK!=='undefined'?NBHULK:require('../../north-basin/src/40-nb-hulk-record.js');
@@ -30,30 +30,59 @@ const DLFPLAN=(function(){
  /* the place of opening i on a face: the door left of centre, a window right */
  function opening(H,key){const a=key.split('.'),f=face(H,a[0],a[1]),i=+a[2],lx=(i===0?-.18:.22)*f.len;
   const hull=a[0]==='hull',[x,z]=P.at(f.x,f.z,lx,hull?-.04:.01,f.ry);return{x,y:hull?HULL_SILL+(H.frame.hull.keelGap==null?0:H.frame.hull.keelGap):0,z,ry:f.ry,len:f.len};}
+ let HOLLOW=false;   /* set while plan() lays out a hollow house: the parts that would cross a room draw round it */
+ /* a band round a cell, outside its walls (a solid slab through it would cross the rooms) */
+ const ring=(m,c,y,h,e)=>[P.box(m,c.x,y,c.z+c.sz/2+e/2,c.sx+2*e,h,e,0),P.box(m,c.x,y,c.z-c.sz/2-e/2,c.sx+2*e,h,e,0),
+  P.box(m,c.x+c.sx/2+e/2,y,c.z,e,h,c.sz,0),P.box(m,c.x-c.sx/2-e/2,y,c.z,e,h,c.sz,0)];
  const HULL_SILL=1.0;   /* a door cut in the plating stands above the bilge's turn, reached by steps */
  const cellH=(H,c)=>DM.WEALTH_M[H.wealth].h*(c.storeys==null?1:c.storeys);
 
- /* ---- the cells: plinth, mass, cornice */
- function cells(H,out){
+ /* ---- the gaps a hollow wall leaves for its openings (u along the face from its centre, y from the ground) */
+ const GAP_DOOR={zaguan:[1.5,2.5],brickArch:[.96,2.1],rampCut:[1.2,2.2]};
+ const GAP_WIN={slit:[.22,0,.6],jaliMud:[.8,0,.8],jaliGypsum:[.8,0,.9],porthole:[.5,.05,.55],plateShutter:[.6,0,.6],gunPort:[.55,.2,.62],louver:[.8,0,1.1]};
+ function gaps(H,id,edge){const out=[];
+  for(let i=0;i<4;i++){const k=id+'.'+edge+'.'+i,p=H.slots[k];if(!p)continue;const o=opening(H,k),f=face(H,id,edge);
+   const u=edge==='S'?o.x-f.x:edge==='N'?f.x-o.x:edge==='E'?f.z-o.z:o.z-f.z;
+   if(OPEN_DOOR[p]||GAP_DOOR[p]){const g=GAP_DOOR[p]||[.9,2.0];out.push({u0:u-g[0]/2,u1:u+g[0]/2,y0:-1,y1:o.y+g[1],door:1,at:[o.x,o.z]});}
+   else if(GAP_WIN[p]){const g=GAP_WIN[p],y0=o.y+H.style.sill+g[1];out.push({u0:u-g[0]/2,u1:u+g[0]/2,y0,y1:y0+g[2]});}}
+  return out;}
+ /* a hollow face: the wall's pieces round its gaps (len along the face, from y0 to y1, t thick, set in from the face) */
+ function wallFace(fam,c,edge,y0,y1,t,G,out){
+  const along=edge==='S'||edge==='N',len=along?c.sx:c.sz-2*t,sg=edge==='S'||edge==='E'?1:-1;
+  const put=(a,b,ya,yb)=>{if(b-a<.04||yb-ya<.04)return;const m=(a+b)/2;
+   if(along)out.push(P.box(fam,c.x+(edge==='S'?m:-m),ya,c.z+sg*(c.sz/2-t/2),b-a,yb-ya,t,0));
+   else out.push(P.box(fam,c.x+sg*(c.sx/2-t/2),ya,c.z+(edge==='E'?-m:m),t,yb-ya,b-a,0));};
+  let u=-len/2;
+  for(const g of G.slice().sort((p,q)=>p.u0-q.u0)){const a=Math.max(-len/2,g.u0),b=Math.min(len/2,g.u1);if(b<=u)continue;
+   put(u,a,y0,y1);put(a,b,y0,Math.max(y0,g.y0));put(a,b,Math.min(y1,g.y1),y1);u=b;}
+  put(u,len/2,y0,y1);}
+
+ /* ---- the cells: plinth, mass (or, hollow, four walls round the record's rooms), cornice */
+ function cells(H,out,hollow){
   for(const c of H.frame.cells){
    const wall=H.slots[c.id+'.wall'],fam=WALL_FAMILY[wall]||'adobe',h=cellH(H,c),masonry=wall!=='reed'&&wall!=='plate';
    if(masonry)out.push(P.box('clinker',c.x,0,c.z,c.sx+.16,.3,c.sz+.16,0));
-   out.push(P.box(fam,c.x,masonry?.3:0,c.z,c.sx,h-(masonry?.3:0),c.sz,0));
-   if(wall==='bandedFired')for(const y of[h*.4,h*.75])out.push(P.box('ochre',c.x,y,c.z,c.sx+.02,.24,c.sz+.02,0));
+   if(hollow){const t=hollow.wall(c.id);for(const e of['S','N','E','W']){const G=gaps(H,c.id,e);for(const g of G)if(g.door)hollow.cuts.push(g.at);wallFace(fam,c,e,masonry?.3:0,h,t,G,out);}
+    if(!masonry)out.push(P.box('poplar',c.x,0,c.z,c.sx-2*t,.06,c.sz-2*t,0));}
+   else out.push(P.box(fam,c.x,masonry?.3:0,c.z,c.sx,h-(masonry?.3:0),c.sz,0));
+   if(wall==='bandedFired')for(const y of[h*.4,h*.75])out.push(...(hollow?ring('ochre',c,Math.max(y,2.6+(y>h*.5?.4:0)),.24,.03):[P.box('ochre',c.x,y,c.z,c.sx+.02,.24,c.sz+.02,0)]));
    if(wall==='reed'||wall==='plate')for(const [dx,dz] of[[-1,-1],[1,-1],[-1,1],[1,1]])out.push(P.box('poplar',c.x+dx*c.sx/2,0,c.z+dz*c.sz/2,.14,h+.1,.14,0));
-   if(c.storeys>1)for(let s=1;s<c.storeys;s++)out.push(P.box('poplar',c.x,DM.WEALTH_M[H.wealth].h*s-.1,c.z,c.sx+.12,.14,c.sz+.12,0));
+   if(c.storeys>1)for(let s=1;s<c.storeys;s++){const y=DM.WEALTH_M[H.wealth].h*s-.1;
+    if(!hollow)out.push(P.box('poplar',c.x,y,c.z,c.sx+.12,.14,c.sz+.12,0));
+    else out.push(P.box('poplar',c.x,y,c.z+c.sz/2+.03,c.sx+.12,.14,.06,0),P.box('poplar',c.x,y,c.z-c.sz/2-.03,c.sx+.12,.14,.06,0),
+     P.box('poplar',c.x+c.sx/2+.03,y,c.z,.06,.14,c.sz,0),P.box('poplar',c.x-c.sx/2-.03,y,c.z,.06,.14,c.sz,0));}
   }
  }
  /* ---- the roofs */
  const ROOF={
   vault(H,c,h,out){const along=c.sx>=c.sz,L=Math.max(c.sx,c.sz)+.1,S=Math.min(c.sx,c.sz)+.1;
-   out.push(P.vault('adobe',c.x,h,c.z,L,S*.5,S,along?0:PI/2));},
+   out.push(P.vault('adobe',c.x,h,c.z,L,S*.5,S,along?0:PI/2));if(HOLLOW)out.push(P.box('plaster',c.x,h,c.z,c.sx,.04,c.sz,0));},   /* hollow: the room's plastered ceiling at the spring */
   dome(H,c,h,out){const D=Math.max(c.sx,c.sz)+.1;out.push(P.box('adobe',c.x,h,c.z,c.sx+.1,.25,c.sz+.1,0),P.dome('adobe',c.x,h+.25,c.z,D,D*.5));},
   domeBanded(H,c,h,out){const D=Math.max(c.sx,c.sz)+.1;
    out.push(P.box('brick',c.x,h,c.z,c.sx+.1,.35,c.sz+.1,0),P.dome('brick',c.x,h+.35,c.z,D,D*.5),P.dome('plaster',c.x,h+.35+D*.5-.28,c.z,D*.3,.3));},
   flatReed(H,c,h,out){out.push(P.box('poplar',c.x,h,c.z,c.sx+.5,.12,c.sz+.5,0),P.box('reed',c.x,h+.12,c.z,c.sx+.4,.06,c.sz+.4,0),
    P.box('adobe',c.x,h+.18,c.z,c.sx+.3,.14,c.sz+.3,0));},
-  plateLean(H,c,h,out){out.push(...NB.part('plateLean',{at:{x:c.x,y:h,z:c.z+c.sz/2,ry:0},w:c.sx,d:c.sz,h:.5}));},
+  plateLean(H,c,h,out){if(HOLLOW)out.push(P.box('poplar',c.x,h,c.z,c.sx,.06,c.sz,0));out.push(...NB.part('plateLean',{at:{x:c.x,y:h,z:c.z+c.sz/2,ry:0},w:c.sx,d:c.sz,h:.5}));},
   tile(H,c,h,out){out.push(P.box('timber',c.x,h,c.z,c.sx+.2,.16,c.sz+.2,0),P.hip('terracotta',c.x,h+.16,c.z,c.sx+.6,Math.min(c.sx,c.sz)*.45,c.sz+.6,0));}
  };
  /* the top of a cell's roof */
@@ -67,11 +96,11 @@ const DLFPLAN=(function(){
   brickArch(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.96,2.1,.08,a.ry));
    for(const s of[-1,1])out.push(P.box('brick',...pt(a,s*.6,.06),.24,2.1,.14,a.ry));
    out.push(P.vault('brick',...ptY(a,0,.06,2.1),.14,.36,1.44,a.ry+PI/2),P.box('timber',...pt(a,0,.05),.86,2.0,.04,a.ry,{leaf:1}));},
-  curtain(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.9,1.9,.06,a.ry),P.box('tarp',...pt(a,0,.06),.95,1.85,.03,a.ry,{c:'#a08a64'}),
+  curtain(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.9,1.9,.06,a.ry),HOLLOW?P.box('tarp',...pt(a,-.5,.08),.22,1.85,.08,a.ry,{c:'#a08a64'}):P.box('tarp',...pt(a,0,.06),.95,1.85,.03,a.ry,{c:'#a08a64'}),
    P.box('poplar',...ptY(a,0,.08,1.85),1.1,.06,.06,a.ry));},
   barred(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,.92,2.0,.08,a.ry),P.box('timber',...pt(a,0,.05),.86,1.96,.06,a.ry,{leaf:1}));
    for(const y of[.5,1.0,1.5])out.push(P.box('salvage',...ptY(a,0,.1,y),.98,.06,.04,a.ry,{c:'#3a3430'}));
-   out.push(P.box('poplar',...ptY(a,0,.14,1.2),1.3,.14,.12,a.ry));},
+   out.push(HOLLOW?P.box('poplar',...ptY(a,-.75,.14,0),.14,1.3,.12,a.ry):P.box('poplar',...ptY(a,0,.14,1.2),1.3,.14,.12,a.ry));},   /* the bar across, or stood by the door */
   zaguan(H,a,out){out.push(P.box('dark',a.x,a.y,a.z,1.6,2.6,.08,a.ry),P.box('timber',...pt(a,0,.05),1.52,2.2,.06,a.ry,{leaf:1}),
    P.jali('plaster',...ptY(a,0,.06,2.2),1.5,.4,a.ry));
    for(const s of[-1,1])out.push(P.box('brick',...pt(a,s*.95,.08),.34,2.9,.2,a.ry));},
@@ -100,7 +129,7 @@ const DLFPLAN=(function(){
   clusterChimney(H,c,y,out){for(const dx of[-.3,0,.3])out.push(P.cyl('brick',c.x-c.sx*.25+dx,y-.3,c.z,.3,1.6,0));
    out.push(P.box('brick',c.x-c.sx*.25,y+1.3,c.z,1.1,.12,.5,0));},
   funnelChimney(H,c,y,out){out.push(...NB.part('funnelChimney',{at:{x:c.x-c.sx*.25,y:y-.3,z:c.z,ry:0},h:2.2}));},
-  ladder(H,c,y,out){const h=cellH(H,c)+.32,x=c.x+c.sx/2+.12,z=c.z+c.sz*.2;
+  ladder(H,c,y,out){const h=cellH(H,c)+.32,x=c.x+c.sx/2+.12,z=c.z-c.sz*.3;   /* clear of an east door (at +0.18 of the face) */
    for(const s of[-1,1])out.push(P.box('poplar',x,0,z+s*.22,.06,h+.8,.06,0));
    for(let r=.3;r<h;r+=.35)out.push(P.box('poplar',x,r,z,.05,.04,.5,0));},
   malqaf(H,c,y,out){out.push(P.windCatcher('brick',c.x,y-.4,c.z,1.2,3.0,1.2,0));},
@@ -155,13 +184,13 @@ const DLFPLAN=(function(){
    P.box('poplar',a.x+.6,.7,a.z+.4,.06,.8,.06,0),P.cyl('timber',a.x+.6,1.0,a.z+.4,.25,.25,0));},
   jaliYard(H,a,out){out.push(P.jali('adobe',a.x,0,a.z,2.4,1.8,0),P.box('adobe',a.x,0,a.z,2.6,.2,.3,0));},
   sail(H,a,out){out.push(P.box('poplar',a.x-1.3,0,a.z,.08,2.5,.08,0),P.box('poplar',a.x+1.3,0,a.z,.08,2.5,.08,0),
-   P.box('orange',a.x,2.4,a.z-.6,2.8,.02,2.0,0,{rx:.12}));},
+   P.box('orange',a.x,2.4,a.z-(HOLLOW?0:.6),2.8,.02,2.0,0,{rx:.12}));},
   windwell(H,a,out){out.push(P.box('plaster',a.x,0,a.z,1.6,.5,1.6,0),P.windCatcher('brick',a.x,.5,a.z,1.0,3.2,1.0,0));}
  };
  const DRESS={
   dungStack(H,a,out){out.push(P.box('dung',a.x,0,a.z,1.0,.9,.7,0),P.box('dung',a.x,.9,a.z,.8,.3,.5,0));},
   gypsumBand(H,a,out){const c=H.frame.cells.find(q=>q.id==='c0')||H.frame.cells[0];if(!c)return;const h=cellH(H,c);
-   out.push(P.box('plaster',c.x,h-.35,c.z,c.sx+.06,.16,c.sz+.06,0));},
+   out.push(...(HOLLOW?ring('plaster',c,h-.35,.16,.04):[P.box('plaster',c.x,h-.35,c.z,c.sx+.06,.16,c.sz+.06,0)]));},
   sunDisc(H,a,out){out.push(P.cyl('orange',a.x,(a.y==null?0:a.y)+2.3,a.z,.4,.04,a.ry,{rx:PI/2}));},
   patch(H,a,out){out.push(P.box(WALL_FAMILY[H.style.wallAlt]||'clinker',a.x+.9,.6,a.z,.9,.7,.04,a.ry));},
   ensign(H,a,out){const [x,z]=P.at(a.x,a.z,.7,.25,a.ry),y=a.y==null?0:a.y;
@@ -180,16 +209,29 @@ const DLFPLAN=(function(){
  PARTS.hullSection='hull';
  for(const k of['mud','fired','bandedFired','clinker','reed','plate'])PARTS[k]='wall';
 
- function plan(H){
+ /* o.hollow (D3 drawn, 2026-12-10): the cells as four walls round the interior's rooms, cut at their doors and windows, and the
+    hull's plating cut at its door, a board floor in its hold; the doorways and windows then have no dark plate, so the room
+    shows through. The record's interior (H.interior) gives each wall's thickness. */
+ function plan(H,o){o=o||{};
   const F=H.frame,M=DM.WEALTH_M[H.wealth],ex=DM.extents(F),out=[];
   const L={x0:ex.x0-M.side,z0:ex.z0-M.back};L.x1=L.x0+H.lot.w;L.z1=L.z0+H.lot.d;
-  cells(H,out);
-  if(F.hull){const endWall=H.wealth==='rich'?'brick':'adobe';
-   out.push(...NB.part('hullSection',{at:{x:F.hull.x,y:0,z:F.hull.z,ry:0},hull:F.hull,endWall}));}
+  const bodies=o.hollow&&H.interior?H.interior.bodies:null;
+  const hollow=bodies?{wall:id=>{const b=bodies.find(q=>q.id===id);return b?b.wall:.3;},cuts:[]}:null;
+  HOLLOW=!!hollow;cells(H,out,hollow);
+  if(F.hull){const endWall=H.wealth==='rich'?'brick':'adobe',hull=Object.assign({},F.hull);
+   if(hollow){const dk=Object.keys(H.slots).filter(k=>/^hull\.[SN]\.\d$/.test(k)&&(OPEN_DOOR[H.slots[k]]||GAP_DOOR[H.slots[k]]));
+    hull.holes=dk.map(k=>{const p=H.slots[k],op=opening(H,k),g=GAP_DOOR[p]||[.9,2.0],sd=k.split('.')[1]==='S'?1:-1,cx=(op.x-F.hull.x)/F.hull.len;
+     hollow.cuts.push([op.x,op.z]);return{sd,x0:Math.round((cx-g[0]/2/F.hull.len)*1e4)/1e4,x1:Math.round((cx+g[0]/2/F.hull.len)*1e4)/1e4,y0:HULL_SILL,y1:Math.min(F.hull.depth-.2,HULL_SILL+g[1])};});
+    const g=F.hull.keelGap==null?0:F.hull.keelGap,hb=bodies.find(b=>b.id==='hull'),top=hb?hb.y+hb.levels[0].h:g+F.hull.depth-.2;
+    out.push(P.box('timber',F.hull.x,g+.94,F.hull.z,F.hull.len-.2,.06,F.hull.beam*.82,0),   /* the hold's board floor and its ceiling under the deck */
+     P.box('timber',F.hull.x,Math.min(g+F.hull.depth-.12,top),F.hull.z,F.hull.len-.2,.06,F.hull.beam*.82,0));}
+   out.push(...NB.part('hullSection',{at:{x:F.hull.x,y:0,z:F.hull.z,ry:0},hull,endWall}));}
   for(const c of F.cells){const r=H.slots[c.id+'.roof'];if(ROOF[r])ROOF[r](H,c,cellH(H,c),out);}
   const keys=Object.keys(H.slots).sort();
   for(const k of keys){const p=H.slots[k],a=k.split('.');
-   if(OPEN[p]&&a.length===3&&FACE[a[1]]){const o=opening(H,k);OPEN[p](H,o,out);
+   if(OPEN[p]&&a.length===3&&FACE[a[1]]){const o=opening(H,k),n0=out.length;OPEN[p](H,o,out);
+    if(hollow&&(a[0]!=='hull'||OPEN_DOOR[p]||GAP_DOOR[p])){/* through a hollow wall: no dark plate, a lattice with no backing */
+     for(let i=out.length-1;i>=n0;i--){if(out[i].m==='dark')out.splice(i,1);else if(out[i].k==='jali')out[i].open=1;}}
     if(a[0]==='hull'&&OPEN_DOOR[p]){/* steps up to a door in the plating */
      const n=Math.round(o.y/.25);for(let s2=0;s2<n;s2++)out.push(P.box('timber',...ptY(o,0,.35+(n-1-s2)*.3,0),1.0,(s2+1)*o.y/n,.3,o.ry));}}
    else if(TOP[p]&&a[1]==='top'){const c=F.cells.find(q=>q.id===a[0]);if(c)TOP[p](H,c,roofTop(H,c),out);}}
@@ -213,8 +255,9 @@ const DLFPLAN=(function(){
   /* the lot centred on the origin */
   const ox=-(L.x0+L.x1)/2,oz=-(L.z0+L.z1)/2;
   for(const p of out){p.x=Math.round((p.x+ox)*1000)/1000;p.z=Math.round((p.z+oz)*1000)/1000;}
-  const lot={x0:L.x0+ox,x1:L.x1+ox,z0:L.z0+oz,z1:L.z1+oz};
-  return{prims:out,lot,tris:NB.tris(out),leaves:out.filter(p=>p.leaf)};
+  const cuts=hollow?hollow.cuts.map(c=>[Math.round((c[0]+ox)*1000)/1000,Math.round((c[1]+oz)*1000)/1000]):[];
+  const lot={x0:L.x0+ox,x1:L.x1+ox,z0:L.z0+oz,z1:L.z1+oz};HOLLOW=false;
+  return{prims:out,lot,tris:NB.tris(out),leaves:out.filter(p=>p.leaf),origin:[Math.round(ox*1000)/1000,Math.round(oz*1000)/1000],hollow:!!hollow,cuts};
  }
  return{plan,PARTS,WALL_FAMILY};
 })();

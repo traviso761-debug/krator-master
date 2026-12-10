@@ -142,6 +142,10 @@ if frontier:
     paths.update({f: os.path.join(HERE, 'extra', f) for f in ('88s-dil-frontier-record.js', '88t-dil-frontier-plan.js', '88u-dil-frontier-houses.js', '88v-dil-boatmurder.js')})   # 88v: Boatmurder and the wreck camps (D5)
     generative.append('88u-dil-frontier-houses.js')
     virtual['88x5-nb-matlib-pack.js'] = matlib_pack.fragment(NB_DIR, 'northbasin', side=side)
+    # the interiors drawn (2026-12-10): hollow houses planned and furnished as the modular page's are (69e, 95i, core/furnish)
+    paths['95i-iziz-interiors.js'] = os.path.join(ROOT, 'settlements', 'iziz', 'src', '95i-iziz-interiors.js')
+    paths.update({f: os.path.join(FURNISH_DIR, f) for f in FURNISH_FILES})
+    virtual[FURN_BUNDLE] = modular_furniture_bundle()
 
 target = 'modular' if modular else 'halls' if halls else 'frontier' if frontier else 'sheet'
 S = ksheet.compose(HERE, paths, generative=generative, pack=None, virtual=virtual, target=target)

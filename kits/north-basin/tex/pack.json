@@ -57,7 +57,7 @@
    "tint": {
     "contrast": 1.0,
     "keep": 0.85,
-    "mean": 0.38126152411367376,
+    "mean": 0.56,
     "sourceMean": 0.3813
    }
   },
@@ -429,7 +429,7 @@
     "normalMap": "wattle.normal.webp",
     "roughnessMap": "wattle.rough.webp"
    },
-   "lib": "fibre.wicker",
+   "lib": "fibre.cane",
    "metal": 0,
    "normalScale": 1.0,
    "roughLift": 0.2,
@@ -439,16 +439,16 @@
    ],
    "size": 512,
    "source": {
-    "albedo": "e55416ff9852ae4c3c088089d197033931f7f07c",
-    "normal": "e27410e36e38f4f45f1b17079790e46bae525777",
-    "roughness": "85b768ea6e701be3677f4efb51f5d1aefc290fc9"
+    "albedo": "e026e993f355807773db73a3133ac6e68ea6768c",
+    "normal": "66ae7e3e783a9b0abe2d8c968fdc1cdba3233d85",
+    "roughness": "d4883cea5ad3f7f3e854af363a1fa81205d25cd2"
    },
    "specular": 0.5,
    "tint": {
     "contrast": 1.0,
     "keep": 0.85,
-    "mean": 0.5178014881148993,
-    "sourceMean": 0.5178
+    "mean": 0.56594771291097,
+    "sourceMean": 0.5659
    }
   }
  },
