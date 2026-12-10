@@ -160,8 +160,13 @@ The lake towns mix these houses with the Xanadu kit's own, so the walls take the
   red-earth wash of its sacred upper storeys. The Palopo dress's turquoise and cobalt (`88-xa-dress` `XPALOPO`) are rarer.
 - **Trim:** Xanadu's painted trim, blue and red leading, with orange or yellow on the Palopo blues.
 - **A bare house** stays the lake's grey fieldstone, like the kit's rubble.
+- **The occasional pastel house** (the owner, 2026-12-09) is pastel pink or coral, on a roll of its own (`88ob` styleOf,
+  `tint`), so no other house changes colour. It is about 6% of the poor, 8.5% of the middle and 10% of the rich, with white,
+  blue or green trim. The Xanadu kit's modular houses take the same two colours, the same way (`88p` styleOf, `88r`
+  `XMOD_WALL`): 11% of middle and 7.5% of rich houses, painted over the whitewash. Their poor houses stay earth and stone.
 
-Of 400 houses drawn per wealth, the looks run like this:
+Of 400 houses drawn per wealth, the looks ran like this before the pastel roll, which takes its share from every column but
+bare stone:
 
 | Wealth | Whitewash | Ochre and saffron | Earth | Red-earth | Turquoise and cobalt | Bare stone | Whole-wall mural |
 |---|---|---|---|---|---|---|---|

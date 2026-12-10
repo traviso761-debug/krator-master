@@ -94,9 +94,9 @@ const XATMOD=(function(){
     owner, 2026-12-09: the lake towns mix these houses with the kit's, so they share one palette): whitewash leads, then ochre,
     mud render on the poor, red-earth, and the Palopo dress's turquoise and cobalt (88-xa-dress XPALOPO). The trim is Xanadu's
     painted trim (blue and red lead), orange or yellow on the Palopo blues, drawn by the trim's seed */
- const WALLS=['wash','ochre','saffron','earth','redearth','turquoise','cobalt'];
+ const WALLS=['wash','ochre','saffron','earth','redearth','turquoise','cobalt','pink','coral'];
  const TRIMS={wash:['blue','red','turquoise','green'],ochre:['blue','red','white'],saffron:['blue','red','green'],earth:['blue','red','green'],
-  redearth:['white','blue'],turquoise:['orange','yellow','white'],cobalt:['orange','yellow','white'],grey:['blue','red','green']};
+  redearth:['white','blue'],pink:['white','blue','green'],coral:['white','blue'],turquoise:['orange','yellow','white'],cobalt:['orange','yellow','white'],grey:['blue','red','green']};
 
  /* ---------------------------------------------------------------- the murals (the owner's references, 2026-12-08: Santa
     Catarina Palopo and San Juan La Laguna, walls painted in the huipils' brocade): library sets, each a periodic tile of tile
@@ -200,6 +200,9 @@ const XATMOD=(function(){
   /* a one-storey-rendered house is no house: part finish means the top storey left bare over rendered ones (2 storeys up) */
   if(S.finish==='part'&&F.storeys<2)S.finish='render';
   S.wall=S.finish==='bare'?'grey':pickW(seed,'wall',M.wall);
+  /* the occasional pastel house (the owner, 2026-12-09): pink or coral, on a roll of its own key, so every other house keeps its
+     colours */
+  if(S.wall!=='grey'&&pickW(seed,'tint',[['keep',wealth==='middle'?14:18],['pink',1],['coral',1]])!=='keep')S.wall=pickW(seed,'tintc',[['pink',1],['coral',1]]);
   const T=TRIMS[S.wall];S.trim=T[Math.floor(u(seed,'trim',0)*T.length)%T.length];
   S.base=pickW(seed,'base',M.base);S.sheet=pickW(seed,'sheet',M.sheet);
   S.dado=S.finish==='bare'?'none':pickW(seed,'dado',M.dado);
