@@ -251,6 +251,16 @@ room reached. `DLFMOD.civic(kind, seed)` makes the four civic buildings (`fireHo
 the build does not join `ASBUILT_NIGHTLY`; a hollow drawing (walls cut round the planned doors, `KDOORCUT`) is the next step
 for interiors on the page. A GPU-lane `verify.py --assert` and the owner's look at a shot a row are still owed.
 
+**D4 as built (2026-12-10).** `core/hamlet/ext/25-hamlet-dilihan-frontier.js` (`[G data]`, opt-in) adds the row
+`dilihan_frontier`: houses `dil_fr_poor`, `dil_fr_middle`, `dil_fr_rich` (head), services all `dil_fr_civic`; foci farming,
+ranch, fishing and the row's own `breaking` (boat-breakers on a strandline) and `brick` (brick-burners). `KHAMLET.DLF.house(rec,
+spec)` gives a placed record's DLFMOD options (the seed a hash of world, village and index; occupant and site from the focus; a
+village's head a veteran one time in three; a civic record's building from its service: fire house, muster hall, hulk hall,
+granary yard), and `KHAMLET.DLF.pick(DLFMOD, rec, spec)` the house, the first of its seeds whose lot fits the box.
+`core/hamlet/ext/test-hamlet-dilihan-frontier.js`: five foci lay villages, all 222 records draw valid houses inside their
+boxes, the breakers' village has its hulk steads and hulk hall, the same village draws the same houses twice. No page takes the
+row yet (a north-basin region page would, as `openworld/isle-demo` takes the others).
+
 | Step | What | Done when |
 |---|---|---|
 | D0 | `88s` record; `tests/test-frontier.js` (`T.neg`: a dome on reed walls, a 4.8 m vault, a hull off the bed) | every rule holds over 10,000 seeds a wealth |
