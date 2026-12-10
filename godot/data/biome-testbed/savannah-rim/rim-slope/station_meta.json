@@ -1,0 +1,55 @@
+{
+  "biome": "savannah-rim",
+  "station": "rim-slope",
+  "page": "biomes/abyssal-savannah/dist/abyssal-savannah.html",
+  "box": [
+    -400,
+    -184,
+    160,
+    376
+  ],
+  "hero_view": {
+    "name": "Down the slope from the bench",
+    "pos": [
+      132,
+      197.2,
+      150
+    ],
+    "target": [
+      -2200,
+      86.02,
+      0
+    ],
+    "agl": 22,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Down the slope from the bench",
+      "pos": [
+        132,
+        197.2,
+        150
+      ],
+      "target": [
+        -2200,
+        86.02,
+        0
+      ],
+      "agl": 22,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 20885,
+    "buckets": 1,
+    "triangles": 12064,
+    "materials": 41,
+    "textures": 35,
+    "records": 143,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

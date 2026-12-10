@@ -1,0 +1,55 @@
+{
+  "biome": "nhighlands",
+  "station": "foothills",
+  "page": "biomes/nhighlands/dist/nhighlands-foothills.html",
+  "box": [
+    -1252,
+    -2012,
+    -732,
+    -1492
+  ],
+  "hero_view": {
+    "name": "A sprawl oak on the golden grass",
+    "pos": [
+      -959.48,
+      469.25,
+      -1736.63
+    ],
+    "target": [
+      -1026.27,
+      478.62,
+      -1765.25
+    ],
+    "agl": 2.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A sprawl oak on the golden grass",
+      "pos": [
+        -959.48,
+        468.65,
+        -1736.63
+      ],
+      "target": [
+        -1026.27,
+        478.62,
+        -1765.25
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 30,
+    "instances": 12405,
+    "buckets": 9,
+    "triangles": 39948,
+    "materials": 44,
+    "textures": 39,
+    "records": 52,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

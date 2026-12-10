@@ -1,0 +1,79 @@
+{
+  "biome": "firebliss",
+  "station": "glass",
+  "page": "biomes/firebliss/dist/firebliss-glass.html",
+  "box": [
+    88,
+    1096,
+    648,
+    1656
+  ],
+  "hero_view": {
+    "name": "The hunting camp",
+    "pos": [
+      378.8,
+      4216.11,
+      1388.4
+    ],
+    "target": [
+      350,
+      4207.65,
+      1350
+    ],
+    "agl": 11,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The thermal ground",
+      "pos": [
+        243.08,
+        4251.79,
+        1286.79
+      ],
+      "target": [
+        -911.82,
+        4526.09,
+        604.05
+      ],
+      "agl": 46,
+      "wet": false
+    },
+    {
+      "name": "The hunting camp",
+      "pos": [
+        378.8,
+        4216.11,
+        1388.4
+      ],
+      "target": [
+        350,
+        4207.65,
+        1350
+      ],
+      "agl": 11,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 12079,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 18,
+    "textures": 16,
+    "records": 41,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10",
+  "geyser_records": {
+    "geysers": [],
+    "springs": [],
+    "mud": [],
+    "fumaroles": [],
+    "ice_towers": [],
+    "ice_caves": [],
+    "bay_vents": []
+  }
+}

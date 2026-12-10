@@ -1,0 +1,86 @@
+{
+  "biome": "throne",
+  "station": "lava-delta",
+  "page": "biomes/throne/dist/throne-delta.html",
+  "box": [
+    -392,
+    -392,
+    88,
+    88
+  ],
+  "hero_view": {
+    "name": "The laze",
+    "pos": [
+      -170.85,
+      -1482.1,
+      60
+    ],
+    "target": [
+      218.56,
+      -1410,
+      220.66
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The laze",
+      "pos": [
+        -170.85,
+        -1482.1,
+        60
+      ],
+      "target": [
+        218.56,
+        -1410,
+        220.66
+      ],
+      "agl": 8,
+      "wet": false
+    },
+    {
+      "name": "The lava fall over the pali",
+      "pos": [
+        18.6,
+        -1485.61,
+        -86.55
+      ],
+      "target": [
+        -232.43,
+        -1346,
+        -125.44
+      ],
+      "agl": 5,
+      "wet": false
+    },
+    {
+      "name": "From the old flank",
+      "pos": [
+        -89.1,
+        -1211.13,
+        -371.95
+      ],
+      "target": [
+        168.56,
+        -1490,
+        170.66
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 25,
+    "instances": 4069,
+    "buckets": 3,
+    "triangles": 9288,
+    "materials": 27,
+    "textures": 25,
+    "records": 53,
+    "errors": 0,
+    "hazards": 5
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

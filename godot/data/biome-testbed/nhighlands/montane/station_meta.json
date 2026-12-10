@@ -1,0 +1,55 @@
+{
+  "biome": "nhighlands",
+  "station": "montane",
+  "page": "biomes/nhighlands/dist/nhighlands-montane.html",
+  "box": [
+    -1344,
+    -1144,
+    -784,
+    -584
+  ],
+  "hero_view": {
+    "name": "Ember giants in a draw",
+    "pos": [
+      -1044.95,
+      940.49,
+      -853.39
+    ],
+    "target": [
+      -1078.95,
+      981.93,
+      -875.39
+    ],
+    "agl": 2.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ember giants in a draw",
+      "pos": [
+        -1044.95,
+        939.89,
+        -853.39
+      ],
+      "target": [
+        -1078.95,
+        981.93,
+        -875.39
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 57,
+    "instances": 43482,
+    "buckets": 12,
+    "triangles": 70645,
+    "materials": 36,
+    "textures": 30,
+    "records": 268,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

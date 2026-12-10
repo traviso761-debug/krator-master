@@ -1,0 +1,55 @@
+{
+  "biome": "k-guilin",
+  "station": "fengcong-peaks",
+  "page": "biomes/k-guilin/dist/k-guilin.html",
+  "box": [
+    592,
+    624,
+    1152,
+    1184
+  ],
+  "hero_view": {
+    "name": "The fengcong",
+    "pos": [
+      848.5,
+      48.5,
+      918
+    ],
+    "target": [
+      900,
+      39.4,
+      880
+    ],
+    "agl": 11.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The fengcong",
+      "pos": [
+        848.5,
+        48.5,
+        918
+      ],
+      "target": [
+        900,
+        39.4,
+        880
+      ],
+      "agl": 11.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 33,
+    "instances": 133496,
+    "buckets": 9,
+    "triangles": 502449,
+    "materials": 63,
+    "textures": 46,
+    "records": 5379,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

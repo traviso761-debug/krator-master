@@ -1,0 +1,60 @@
+{
+  "biome": "siphon-pits",
+  "station": "gjar-siphon-hinge",
+  "source": "biomes/siphon-pits/PLAN.md (Godot-native geological & Yuni station)",
+  "synthetic": "siphon_gjar_hinge",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Gjar Fissure Tip Erupting into Steaming Siphon Maar",
+    "pos": [
+      -64.0,
+      3686.7,
+      -42.0
+    ],
+    "target": [
+      96.0,
+      3553.0,
+      -66.0
+    ],
+    "agl": 9.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Gjar Fissure Tip Erupting into Steaming Siphon Maar",
+      "pos": [
+        -64.0,
+        3686.7,
+        -42.0
+      ],
+      "target": [
+        96.0,
+        3553.0,
+        -66.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Yuni Roper Relay Homestead & Cold-Frame Terraces",
+      "pos": [
+        -144.0,
+        3686.0,
+        -112.0
+      ],
+      "target": [
+        -92.0,
+        3678.2,
+        -78.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-09"
+}

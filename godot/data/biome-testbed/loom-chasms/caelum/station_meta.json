@@ -1,0 +1,56 @@
+{
+  "biome": "loom-chasms",
+  "station": "caelum",
+  "page": "biomes/loom-chasms/dist/loom-chasms-caelum.html",
+  "box": [
+    -36,
+    -660,
+    724,
+    100
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      302.2,
+      4328.9,
+      -147
+    ],
+    "target": [
+      264,
+      4321.9,
+      -176
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        302.2,
+        4328.9,
+        -147
+      ],
+      "target": [
+        264,
+        4321.9,
+        -176
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 17,
+    "instances": 2206,
+    "buckets": 3,
+    "triangles": 492,
+    "materials": 19,
+    "textures": 10,
+    "records": 19,
+    "errors": 0,
+    "hazards": 6
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

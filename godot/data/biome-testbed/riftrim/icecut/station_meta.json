@@ -1,0 +1,55 @@
+{
+  "biome": "riftrim",
+  "station": "icecut",
+  "page": "biomes/riftrim/dist/riftrim-icecut.html",
+  "box": [
+    -256,
+    -248,
+    304,
+    312
+  ],
+  "hero_view": {
+    "name": "From afar_ground",
+    "pos": [
+      44.4,
+      3631.7,
+      46.1
+    ],
+    "target": [
+      0,
+      3628.1,
+      0
+    ],
+    "agl": 11.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "From afar_ground",
+      "pos": [
+        44.4,
+        3631.7,
+        46.1
+      ],
+      "target": [
+        0,
+        3628.1,
+        0
+      ],
+      "agl": 11.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 11,
+    "instances": 4529,
+    "buckets": 35,
+    "triangles": 111844,
+    "materials": 45,
+    "textures": 9,
+    "records": 67,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

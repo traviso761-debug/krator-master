@@ -1,0 +1,55 @@
+{
+  "biome": "nhighlands",
+  "station": "alpine",
+  "page": "biomes/nhighlands/dist/nhighlands-alpine.html",
+  "box": [
+    1076,
+    828,
+    1596,
+    1348
+  ],
+  "hero_view": {
+    "name": "The cirque tarn",
+    "pos": [
+      1219.83,
+      1805.82,
+      994.75
+    ],
+    "target": [
+      1477.9,
+      1842.57,
+      1205.2
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The cirque tarn",
+      "pos": [
+        1219.83,
+        1805.82,
+        994.75
+      ],
+      "target": [
+        1477.9,
+        1842.57,
+        1205.2
+      ],
+      "agl": 8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 43,
+    "instances": 22789,
+    "buckets": 5,
+    "triangles": 32924,
+    "materials": 20,
+    "textures": 16,
+    "records": 15,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

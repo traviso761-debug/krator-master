@@ -1,0 +1,56 @@
+{
+  "biome": "nhighlands",
+  "station": "bogs",
+  "page": "biomes/nhighlands/dist/nhighlands-bogs.html",
+  "box": [
+    -904,
+    -608,
+    -344,
+    -48
+  ],
+  "hero_view": {
+    "name": "The dubh lochan",
+    "pos": [
+      -651.96,
+      812.8,
+      -359.35
+    ],
+    "target": [
+      -590,
+      809.66,
+      -290
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The dubh lochan",
+      "pos": [
+        -651.96,
+        812.8,
+        -359.35
+      ],
+      "target": [
+        -590,
+        809.66,
+        -290
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 41,
+    "instances": 32838,
+    "buckets": 7,
+    "triangles": 25679,
+    "materials": 45,
+    "textures": 39,
+    "records": 163,
+    "errors": 0,
+    "hazards": 21
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

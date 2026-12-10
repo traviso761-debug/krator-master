@@ -16,6 +16,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const BARK_SHADER := preload("res://shaders/bark.gdshader")
 const FOLIAGE_SHADER := preload("res://shaders/foliage.gdshader")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
+const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
 
 const TEX_DIR := "res://data/catch-bowl/tex/"
 const STAGES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
@@ -260,8 +261,38 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 	# native exported flora inside the 480 m core box! Instead, place multi-stage cohorts in the outer transition belt
 	# around the core box (so FarTerrain seamlessly continues the stand and ecological cohort structure stays intact!).
 	var bid_c: String = str(sampler.get("biome_id"))
-	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley"
 	var sid_c: String = str(sampler.get("station_id")) if sampler.get("station_id") != null else ""
+	var mvg_active := (bid_c in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0")
+	if mvg_active and (bid_c in ["godthrone", "copperglacier"] or (bid_c == "firebliss" and sid_c == "mons")):
+		# Airless Godthrone (`0.09..0.82 atm`, PLAN.md §1/§5: zero trees!), Copper Glacier, and 5,485 m Firebliss Mons crater are strictly treeless!
+		return
+	var gv_active := (bid_c == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0")
+	if gv_active:
+		# Galvanic pH 2-4 battery flats use bespoke electro-trophic towers & high-margin savanna kin (`gv_electro_flora.gd`)!
+		return
+	if bid_c in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		# Tectonic Basin biomes are 100% treeless native xeno-ecology (+ introduced Yuni orchard/windbreak trees placed by `tb_region_look.gd`)!
+		return
+	if bid_c in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+		# Arid East biomes (`bowl-sedesert`, `ebadlands`, `eastabyss`) use bespoke 5-stage desert, Great Basin/alpine, and Palaeozoic dense-air flora (`ae_flora.gd` + `ctb_flora.gd`), never generic temperate trees!
+		return
+	if bid_c in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0":
+		# Ring Sea, Hyperjungle, Throne & Geyser use 30 bespoke 5-stage 1K-PBR species + 3D Far-Forest Hypertree Giants (`rs_flora.gd` + `rs_materials_and_landforms.gd`)!
+		return
+	if bid_c in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0":
+		# Highlands & Lowlands 5 biomes use 25 bespoke 5-stage 1K-PBR species + FarTerrain cohorts (`hl_flora.gd` + `hl_region_look.gd`)!
+		return
+	var rr_active := (bid_c == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
+	if rr_active and sid_c in ["barrens", "pass", "hearths"]:
+		# South-Rim Black Barrens / 7.5 km Outer Wall Crossing & Winter Hearth Field use bespoke alien beacons (`rr_rim_flora.gd`), never generic Earth pines!
+		return
+	var lb_active := (bid_c == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
+	var ct_active := (bid_c == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0")
+	var tw_active := (bid_c == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0")
+	var bc_active := (bid_c in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0")
+	if tw_active or (ct_active and sid_c in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active and bid_c == "bowl-sedesert" and sid_c in ["bowl", "jabal-solta"]):
+		return
+	var has_native_canopy: bool = bool(sampler.get("has_exported_canopy")) or bid_c == "opalvalley" or rr_active or lb_active or ct_active or bc_active
 	var is_xa_ranges := (bid_c == "xanadu" and sid_c == "ranges")
 	var core_bx: Vector4 = sampler.get("core_box")
 	var station_ctr := Vector2(0.5 * (core_bx.x + core_bx.z), 0.5 * (core_bx.y + core_bx.w))
@@ -279,6 +310,10 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 139) - 0.5) * 0.82) * adult_step
 			var d_cam := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam < 12.5 or d_cam > adult_r:
+				continue
+			if LandformsScript._near_ctb_landmark(bid_c, sid_c, wx, wz):
+				continue
+			if mvg_active and bid_c == "firebliss" and sid_c == "glen" and Vector2(wx + 1200.0, wz - 925.0).length() < 68.0:
 				continue
 			if has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0)):
 				continue
@@ -348,6 +383,8 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 547) - 0.5) * 0.86) * rec_step
 			var d_cam2 := Vector2(wx - cohort_origin.x, wz - cohort_origin.z).length()
 			if d_cam2 < 7.5 or d_cam2 > rec_r:
+				continue
+			if LandformsScript._near_ctb_landmark(bid_c, sid_c, wx, wz):
 				continue
 			var in_core := has_native_canopy and bool(sampler.call("in_core_box", wx, wz, -6.0))
 			if in_core and bid_c != "xanadu":
@@ -510,7 +547,7 @@ func rebuild_understory_now(cam_pos: Vector3) -> void:
 	_under_pending.clear()
 	_last_under_cam = cam_pos
 	_clear_mmi_dict(_under_mmis)
-	understory_counts = {"fern": 0, "shrub": 0, "bamboo": 0, "cushion": 0, "log": 0, "forb": 0, "total": 0}
+	understory_counts = {"fern": 0, "shrub": 0, "bamboo": 0, "cushion": 0, "log": 0, "forb": 0, "banana": 0, "bromeliad": 0, "total": 0}
 	if sampler == null or not understory_enabled:
 		return
 	var res := _compute_understory_buffers(sampler, cam_pos)
@@ -540,12 +577,29 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 		return {"origin": Vector3.ZERO, "bufs": bufs, "counts": counts}
 
 	var bid: String = str(smp.get("biome_id"))
+	var sid_u: String = str(smp.get("station_id")) if smp.get("station_id") != null else ""
 	var stand: String = str(smp.get("stand_mode"))
-	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley), keep procedural understory subtle so native flora shines!
+	var mvg_u := (OS.get_environment("KRATOR_MVG_PASS") != "0")
+	if (mvg_u and (bid in ["godthrone", "copperglacier"] or (bid == "firebliss" and sid_u == "mons"))) or (bid == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0") or (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0"):
+		dens = 0.0
+	var rr_active_u := (bid == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0")
+	var lb_active_u := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
+	var ct_active_u := (bid == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0")
+	var tw_active_u := (bid == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0")
+	var bc_active_u := (bid in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0")
+	var oh_active_u := (bid in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0")
+	var ae_active_u := (bid in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0")
+	var rs_active_u := (bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0")
+	var hl_active_u := (bid in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0")
+	if tw_active_u or (ct_active_u and sid_u in ["salt-al-ban", "sand-sea", "white-dragon", "gills-candles"]) or (bc_active_u and bid == "bowl-sedesert" and sid_u in ["bowl", "jabal-solta", "erg-kaluts"]) or (ae_active_u and sid_u in ["erg-kaluts", "bowl", "jabal-solta", "waste", "lakes"]) or (rs_active_u and ((bid == "throne" and sid_u in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid == "geyser" and sid_u in ["ice", "puna"]))) or (hl_active_u and bid == "shighlands" and sid_u in ["fellfield", "ordeal"]):
+		dens = 0.0
+	elif ae_active_u or rs_active_u or hl_active_u:
+		dens *= 0.18
+	# When station already has dense exported floor flora (eastabyss, rift, ebadlands, xanadu, opalvalley, riftrim, labyrinth), keep procedural understory subtle so native flora shines!
 	if bool(smp.get("has_exported_canopy")) and bid in ["eastabyss", "rift", "ebadlands", "xanadu"]:
 		dens *= 0.34
-	elif bid == "opalvalley":
-		dens *= 0.28
+	elif bid in ["opalvalley", "firebliss"] or rr_active_u or lb_active_u or ct_active_u or bc_active_u or oh_active_u:
+		dens *= 0.24
 	var ox := floorf(cam_pos.x / 16.0) * 16.0
 	var oy := floorf(cam_pos.y / 16.0) * 16.0
 	var oz := floorf(cam_pos.z / 16.0) * 16.0
@@ -564,7 +618,9 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 			var wz := (float(j) + (SamplerScript.hash01(i, j, 1151) - 0.5) * 0.88) * u_step
 			if (wx - cam_pos.x) * (wx - cam_pos.x) + (wz - cam_pos.z) * (wz - cam_pos.z) > ur2:
 				continue
-			if bid == "opalvalley" and bool(smp.call("in_core_box", wx, wz, -10.0)):
+			if LandformsScript._near_ctb_landmark(bid, str(smp.get("station_id")), wx, wz):
+				continue
+			if (bid == "opalvalley" or rr_active_u or lb_active_u or ct_active_u or bc_active_u or oh_active_u or rs_active_u or hl_active_u) and bool(smp.call("in_core_box", wx, wz, -10.0)):
 				continue
 			var gh: float = float(smp.call("terrain_h", wx, wz))
 			var wh: float = float(smp.call("water_h", wx, wz))
@@ -608,15 +664,16 @@ static func _compute_understory_buffers(smp: RefCounted, cam_pos: Vector3) -> Di
 					col = Color(0.58, 0.62, 0.44, 1.0)
 					sc_xz = lerpf(0.55, 1.15, u_sz); sc_y = lerpf(0.35, 0.72, u_sz)
 				else:
-					if bid == "ebadlands" and str(smp.get("station_id")) == "tundra":
-						ut = "cushion" if roll < 0.68 else "forb"
-						col = Color(0.64, 0.76, 0.46, 1.0)
+					if (bid == "ebadlands" and str(smp.get("station_id")) == "tundra") or bid in ["oidong", "highrift", "seouterwall"]:
+						ut = "cushion" if roll < 0.74 else "forb"
+						col = Color(0.62, 0.74, 0.48, 1.0)
+						sc_xz = lerpf(0.55, 1.15, u_sz); sc_y = lerpf(0.32, 0.66, u_sz)
 					else:
 						ut = "shrub" if roll < 0.58 else "forb"
 						col = Color(0.72, 0.76, 0.60, 1.0)
-					sc_xz = lerpf(0.65, 1.35, u_sz); sc_y = lerpf(0.50, 1.05, u_sz)
+						sc_xz = lerpf(0.65, 1.35, u_sz); sc_y = lerpf(0.50, 1.05, u_sz)
 			elif stand == "climax":
-				var is_trop := bid in ["hyperjungle", "eastabyss", "ringisles", "throne", "catch"]
+				var is_trop := bid in ["savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles", "throne", "geyser", "eastabyss", "catch"]
 				if is_trop and roll < 0.14:
 					ut = "banana"
 					col = Color(0.46, 0.78, 0.34, 1.0)
@@ -832,9 +889,9 @@ func _ensure_prototypes() -> void:
 	# 2. Build 6 understory types with smooth noise-staggered distance fade (110..275 m, zero abrupt 175 m circle!)
 	var u_fade := Vector2(110.0, 275.0)
 	var u_specs := {
-		"fern":    {"bark": "",                  "leaf": "leaf_fern.webp",   "bcol": Color.WHITE,               "lcol": Color(0.42, 0.66, 0.32)},
-		"shrub":   {"bark": "bark_monsoon.webp", "leaf": "leaf_fig.webp",    "bcol": Color(0.46, 0.40, 0.32),   "lcol": Color(0.40, 0.60, 0.30)},
-		"bamboo":  {"bark": "bark_palm.webp",    "leaf": "leaf_strap.webp",  "bcol": Color(0.42, 0.56, 0.30),   "lcol": Color(0.42, 0.66, 0.32)},
+		"fern":      {"bark": "",                  "leaf": "leaf_fern.webp",   "bcol": Color.WHITE,               "lcol": Color(0.42, 0.66, 0.32)},
+		"shrub":     {"bark": "bark_monsoon.webp", "leaf": "leaf_fig.webp",    "bcol": Color(0.46, 0.40, 0.32),   "lcol": Color(0.40, 0.60, 0.30)},
+		"bamboo":    {"bark": "bark_palm.webp",    "leaf": "leaf_strap.webp",  "bcol": Color(0.42, 0.56, 0.30),   "lcol": Color(0.42, 0.66, 0.32)},
 		"cushion":   {"bark": "bark_ribbed.webp",  "leaf": "",                 "bcol": Color(0.50, 0.60, 0.38),   "lcol": Color.WHITE},
 		"log":       {"bark": "bark_monsoon.webp", "leaf": "leaf_fern.webp",   "bcol": Color(0.42, 0.36, 0.28),   "lcol": Color(0.42, 0.64, 0.32)},
 		"forb":      {"bark": "",                  "leaf": "leaf_puya.webp",   "bcol": Color.WHITE,               "lcol": Color(0.62, 0.70, 0.46)},

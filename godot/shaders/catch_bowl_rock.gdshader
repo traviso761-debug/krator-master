@@ -251,9 +251,48 @@ void fragment() {
 		spec = mix(spec, 0.34, varn * 0.55);
 	}
 
-	// --- 4. OPAL VALLEY BOULDER-OPAL VEINS (`1..2`) & GOD'S HEARTH OBSIDIAN-PANCAKE / PELE'S-AMBER TIBASALT (`3`)
+	// --- 4. OPAL VALLEY (`1..2`), GOD'S HEARTH (`3`), GODTHRONE (`4`), COPPER GLACIER SKARN (`5`) & FIREBLISS OBSIDIAN (`6`)
 	float opal_gem_w = 0.0;
-	if (opal_vein_mode > 2.5 && mid_str > 0.02) {
+	if (opal_vein_mode > 3.5 && mid_str > 0.02) {
+		float host_m = km_n(vec3(wp_exact / 7.8, 101.0));
+		float dip_m = lp.y + 0.020 * lp.x - 0.016 * lp.z + (km_n(vec3(lp.xz / 11.0, 107.0)) - 0.5) * 2.1;
+		if (opal_vein_mode < 4.5) {
+			// Mode 4: Godthrone ilmenite-sheen titanium basalt + Apollo-17 orange glass-bead pockets & megabreccia clasts
+			vec3 ilmen = vec3(0.042, 0.045, 0.060);
+			c = mix(c, mix(c, ilmen, 0.52), mid_str);
+			float bead_v = smoothstep(0.62, 0.86, km_n(vec3(lp / 1.45 + 17.3))) * (1.0 - steep * 0.5);
+			c = mix(c, vec3(0.86, 0.34, 0.05), bead_v * 0.55 * near_str);
+			rough = mix(rough, 0.36, 0.45 * mid_str);
+			spec = mix(spec, 0.42, 0.45 * mid_str);
+		} else if (opal_vein_mode < 5.5) {
+			// Mode 5: Copper Glacier banded gneiss & Cu-porphyry-skarn threaded with malachite-green & azurite-blue veins!
+			float sk_band = abs(fract(dip_m * 0.42 + host_m * 0.85) - 0.5) * 2.0;
+			float mal_w = (1.0 - smoothstep(0.04, 0.20, sk_band)) * smoothstep(0.32, 0.66, host_m);
+			float azu_w = (1.0 - smoothstep(0.03, 0.15, abs(fract(dip_m * 0.68 - host_m * 0.6) - 0.5) * 2.0)) * smoothstep(0.46, 0.78, host_m);
+			c = mix(c, vec3(0.05, 0.44, 0.29), mal_w * 0.86 * mid_str);
+			c = mix(c, vec3(0.04, 0.19, 0.58), azu_w * 0.88 * mid_str);
+			opal_gem_w = clamp(max(mal_w, azu_w) * 0.72 * mid_str, 0.0, 1.0);
+			rough = mix(rough, 0.24, opal_gem_w);
+			spec = mix(spec, 0.62, opal_gem_w);
+		} else {
+			// Mode 6: Firebliss vitreous peacock-iridescent flow-banded `obsidian-pancake` & canary-sulfur fumarole crusts
+			if (host_m > 0.34) {
+				float fl_n = km_n(vec3(lp.xz / 2.0, lp.y / 0.80 + 23.1));
+				float bm = smoothstep(0.40, 0.78, sin(dip_m * 2.8 + fl_n * 5.4) * 0.5 + 0.5);
+				vec3 ob_c = mix(vec3(0.018, 0.018, 0.024), vec3(0.24, 0.082, 0.034), bm * 0.66);
+				vec3 vd = rk_safe_n(-v_cam_rel, wn);
+				float fr = pow(1.0 - clamp(dot(wn, vd), 0.0, 1.0), 3.0);
+				ob_c += mix(vec3(0.04, 0.22, 0.26), vec3(0.20, 0.10, 0.28), bm) * fr * 0.85;
+				c = mix(c, ob_c, 0.88 * mid_str);
+				opal_gem_w = 0.86 * mid_str;
+				rough = mix(rough, 0.14, opal_gem_w);
+				spec = mix(spec, 0.74, opal_gem_w);
+			} else {
+				float sf = smoothstep(0.50, 0.82, km_n(vec3(lp / 1.10 + 47.3)));
+				c = mix(c, vec3(0.86, 0.76, 0.14), sf * 0.62 * near_str);
+			}
+		}
+	} else if (opal_vein_mode > 2.5 && mid_str > 0.02) {
 		float host_sel = km_n(vec3(wp_exact / 8.5, 83.0));
 		float dip_gh = lp.y + 0.018 * lp.x + 0.015 * lp.z + (km_n(vec3(lp.xz / 12.0, 89.0)) - 0.5) * 1.9;
 		if (family_mode == 1 || family_mode == 2) {

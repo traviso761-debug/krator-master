@@ -1,0 +1,171 @@
+{
+  "biome": "siphon-pits",
+  "station": "polynya",
+  "page": "biomes/siphon-pits/dist/siphon-pits-polynya.html",
+  "box": [
+    388,
+    -364,
+    1068,
+    316
+  ],
+  "hero_view": {
+    "name": "The bay at dawn",
+    "pos": [
+      416,
+      1922.3,
+      -80
+    ],
+    "target": [
+      1421.18,
+      1856,
+      60
+    ],
+    "agl": 24,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The bay at dawn",
+      "pos": [
+        416,
+        1922.3,
+        -80
+      ],
+      "target": [
+        1421.18,
+        1856,
+        60
+      ],
+      "agl": 24,
+      "wet": false
+    },
+    {
+      "name": "The quay and the granaries",
+      "pos": [
+        1011.1,
+        1857,
+        10
+      ],
+      "target": [
+        812.95,
+        1862.12,
+        -190
+      ],
+      "agl": 7,
+      "wet": true
+    },
+    {
+      "name": "A qanat mouth",
+      "pos": [
+        688.79,
+        1869.01,
+        -71.66
+      ],
+      "target": [
+        629.39,
+        1873.74,
+        -58.22
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 15,
+    "instances": 39925,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 9,
+    "textures": 7,
+    "records": 22,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "site_records": [
+    {
+      "id": "The quay (Ostrukh-on-Water's waterfront on the frozen bay: a site for the Yuni kit; placeholder)",
+      "key": "quay",
+      "role": "quay",
+      "culture": "yuni",
+      "x": 969.14,
+      "y": 1850.22,
+      "z": 15,
+      "ry": 0,
+      "r": 215,
+      "h": 8
+    },
+    {
+      "id": "A granary (slate and basalt: the Siphon Pits' grain and fodder store; placeholder)",
+      "key": "granary",
+      "role": "granary",
+      "culture": "yuni",
+      "x": 819.56,
+      "y": 1855.85,
+      "z": -330,
+      "ry": 0,
+      "r": 12.6,
+      "h": 16
+    },
+    {
+      "id": "A granary (slate and basalt: the Siphon Pits' grain and fodder store; placeholder)",
+      "key": "granary",
+      "role": "granary",
+      "culture": "yuni",
+      "x": 812.95,
+      "y": 1856.12,
+      "z": -190,
+      "ry": 0,
+      "r": 11.2,
+      "h": 16
+    },
+    {
+      "id": "A granary (slate and basalt: the Siphon Pits' grain and fodder store; placeholder)",
+      "key": "granary",
+      "role": "granary",
+      "culture": "yuni",
+      "x": 816.51,
+      "y": 1855.8,
+      "z": 420,
+      "ry": 0,
+      "r": 12.6,
+      "h": 16
+    },
+    {
+      "id": "The wax-caravan staging yard (the Siphon-Ropers' wax ingots and amethyst geodes from the Arete Way; placeholder)",
+      "key": "yard",
+      "role": "yard",
+      "culture": "yuni",
+      "x": 780.57,
+      "y": 1858.41,
+      "z": 110,
+      "ry": 0,
+      "r": 55,
+      "h": 10
+    },
+    {
+      "id": "A qanat's mouth (the gallery from the plain's aquifer daylights here: clear water all winter)",
+      "key": "qanat",
+      "role": "qanat",
+      "culture": "yuni",
+      "x": 629.39,
+      "y": 1872.14,
+      "z": -58.22,
+      "ry": 0,
+      "r": 6,
+      "h": 8
+    },
+    {
+      "id": "A qanat's mouth (the gallery from the plain's aquifer daylights here: clear water all winter)",
+      "key": "qanat",
+      "role": "qanat",
+      "culture": "yuni",
+      "x": 619.6,
+      "y": 1872.29,
+      "z": 552.73,
+      "ry": 0,
+      "r": 6,
+      "h": 8
+    }
+  ]
+}

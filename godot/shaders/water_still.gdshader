@@ -56,14 +56,13 @@ void fragment() {
 			c_lin = mix(c_lin, c_emer, smoothstep(0.46, 0.70, rn));
 			c_lin = mix(c_lin, c_gold, smoothstep(0.70, 0.85, rn));
 			c_lin = mix(c_lin, c_oran, smoothstep(0.84, 0.98, rn));
-			em_lin = c_lin * (0.20 * (1.0 - 0.65 * fresnel));
+			c_lin *= 1.18;
 		} else {
 			// Hot opaline sinter / travertine pool: luminous turquoise-jade center to warm mineral rim
 			float temp = thermal_center.w;
 			vec3 c_hot = mix(vec3(0.018, 0.14, 0.16), vec3(0.012, 0.22, 0.30), temp);
 			vec3 c_rim = mix(vec3(0.18, 0.24, 0.12), vec3(0.06, 0.28, 0.26), temp);
-			c_lin = mix(c_hot, c_rim, smoothstep(0.45, 0.96, rn));
-			em_lin = c_lin * 0.12;
+			c_lin = mix(c_hot, c_rim, smoothstep(0.45, 0.96, rn)) * 1.12;
 		}
 	}
 	ALBEDO = k_albedo(c_lin);

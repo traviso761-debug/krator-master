@@ -21,6 +21,7 @@ extends "res://esper.gd"
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
+const XaFaunaWorld := preload("res://xanadu/xa_fauna_world.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
 const XaBushes := preload("res://xanadu/xa_bushes.gd")
 const XaDam := preload("res://xanadu/xa_dam.gd")
@@ -53,6 +54,7 @@ var opal_sites: Node3D = null           # Opal Valley's station features (xanadu
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
+var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
 var bushes: Node3D = null              # xanadu/xa_bushes.gd
@@ -204,6 +206,15 @@ func _setup_life() -> void:
 				bushes.set("sampler", sampler)
 				bushes.set("cam", cam)
 				anchor.add_child(bushes)
+	# THE ANIMALS (xanadu/xa_fauna_world.gd; Milestone X7 / 08): floating-origin 64 m sphere-cell ring pool under SceneAnchor.
+	# Enabled via `--fauna` (ready for 08 to flip default-on once ecology tuning is signed off; `--no-fauna` forces off).
+	if OS.get_cmdline_user_args().has("--fauna") and not OS.get_cmdline_user_args().has("--no-fauna"):
+		var tf := Time.get_ticks_msec()
+		fauna_world = XaFaunaWorld.new()
+		fauna_world.name = "XanaduFaunaWorld"
+		anchor.add_child(fauna_world)
+		metrics["fauna_loaded"] = bool(fauna_world.call("setup_open_world", self, region, cam))
+		metrics["fauna_ms"] = Time.get_ticks_msec() - tf
 
 
 func _setup_world() -> void:

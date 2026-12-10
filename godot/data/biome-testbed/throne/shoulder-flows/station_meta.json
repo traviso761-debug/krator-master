@@ -1,0 +1,85 @@
+{
+  "biome": "throne",
+  "station": "shoulder-flows",
+  "page": "biomes/throne/dist/throne.html",
+  "box": [
+    -316,
+    -76,
+    204,
+    444
+  ],
+  "hero_view": {
+    "name": "The plume's edge",
+    "pos": [
+      -288,
+      1850.8,
+      200
+    ],
+    "target": [
+      498.88,
+      1870.69,
+      155.02
+    ],
+    "agl": 3.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The plume's edge",
+      "pos": [
+        -288,
+        1850.8,
+        200
+      ],
+      "target": [
+        498.88,
+        1870.69,
+        155.02
+      ],
+      "agl": 3.2,
+      "wet": false
+    },
+    {
+      "name": "A wild Ranj tree",
+      "pos": [
+        36.77,
+        1852.33,
+        -5.31
+      ],
+      "target": [
+        43.24,
+        1855.28,
+        -14.2
+      ],
+      "agl": 2.34,
+      "wet": false
+    },
+    {
+      "name": "Gill-parasols on the seam",
+      "pos": [
+        -11.88,
+        1836.8,
+        234.2
+      ],
+      "target": [
+        27.72,
+        1842.91,
+        228.56
+      ],
+      "agl": 6.82,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 153,
+    "instances": 19803,
+    "buckets": 8,
+    "triangles": 99213,
+    "materials": 188,
+    "textures": 175,
+    "records": 420,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

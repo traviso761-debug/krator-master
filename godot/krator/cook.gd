@@ -185,6 +185,9 @@ static func texture_file(path: String, role := "albedo") -> ImageTexture:
 static func decode(bytes: PackedByteArray, name: String, role := "albedo", rgba8 := false) -> Image:
 	if bytes.is_empty():
 		return null
+	# Skip Git LFS ASCII pointer stubs ("version https://git-lfs.github.com/spec/v1") without spamming C++ loader errors
+	if bytes.size() < 256 and bytes.size() >= 8 and bytes[0] == 0x76 and bytes[1] == 0x65 and bytes[2] == 0x72 and bytes[3] == 0x73:
+		return null
 	var img := Image.new()
 	var ext := name.get_extension().to_lower()
 	var err := img.load_webp_from_buffer(bytes) if ext == "webp" else (img.load_jpg_from_buffer(bytes) if ext in ["jpg", "jpeg"] else img.load_png_from_buffer(bytes))

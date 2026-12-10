@@ -1,0 +1,471 @@
+{
+  "biome": "geyser",
+  "station": "steampits",
+  "page": "biomes/geyser/dist/geyser.html",
+  "box": [
+    -460,
+    -548,
+    140,
+    52
+  ],
+  "hero_view": {
+    "name": "The Old Kettle erupting",
+    "pos": [
+      -191.18,
+      49.55,
+      -203.39
+    ],
+    "target": [
+      -120,
+      72.72,
+      -300
+    ],
+    "agl": 5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Geyser Hill",
+      "pos": [
+        -218.81,
+        60.3,
+        -193.63
+      ],
+      "target": [
+        -60,
+        53.46,
+        -360
+      ],
+      "agl": 16,
+      "wet": false
+    },
+    {
+      "name": "The Old Kettle erupting",
+      "pos": [
+        -191.18,
+        49.55,
+        -203.39
+      ],
+      "target": [
+        -120,
+        72.72,
+        -300
+      ],
+      "agl": 5,
+      "wet": false
+    },
+    {
+      "name": "The Twins and the Lantern",
+      "pos": [
+        -250.7,
+        46.12,
+        -135.39
+      ],
+      "target": [
+        -282,
+        50.97,
+        -198
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "A funnel pool",
+      "pos": [
+        -51.62,
+        46.5,
+        -153.08
+      ],
+      "target": [
+        -62,
+        37.85,
+        -160
+      ],
+      "agl": 2.4,
+      "wet": false
+    },
+    {
+      "name": "Thermophile life",
+      "pos": [
+        -321.38,
+        44.08,
+        -115.47
+      ],
+      "target": [
+        -310.95,
+        46.43,
+        -127.14
+      ],
+      "agl": 1.64,
+      "wet": false
+    },
+    {
+      "name": "The creek",
+      "pos": [
+        -422.79,
+        47.77,
+        -215.74
+      ],
+      "target": [
+        -459.74,
+        46.45,
+        -348.94
+      ],
+      "agl": 3.16,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 21,
+    "instances": 103160,
+    "buckets": 6,
+    "triangles": 201143,
+    "materials": 59,
+    "textures": 45,
+    "records": 604,
+    "errors": 0,
+    "hazards": 22
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "geyser_records": {
+    "geysers": [
+      {
+        "key": "kettle",
+        "name": "The Old Kettle (a cone geyser)",
+        "kind": "cone",
+        "x": -120,
+        "z": -300,
+        "y": 55.22,
+        "H": 52,
+        "r": 36
+      },
+      {
+        "key": "grandmother",
+        "name": "Grandmother (a great fountain geyser in her crater pool)",
+        "kind": "fountain",
+        "x": 95,
+        "z": -430,
+        "y": 50.16,
+        "H": 64,
+        "r": 44
+      },
+      {
+        "key": "bellows",
+        "name": "The Bellows (a fountain geyser)",
+        "kind": "fountain",
+        "x": 160,
+        "z": -250,
+        "y": 46.39,
+        "H": 26,
+        "r": 24
+      },
+      {
+        "key": "twins",
+        "name": "The Twins (two cones that play together)",
+        "kind": "cone",
+        "x": -282,
+        "z": -198,
+        "y": 47.27,
+        "H": 17,
+        "r": 15
+      },
+      {
+        "key": "lantern",
+        "name": "The Lantern (a tall cone)",
+        "kind": "cone",
+        "x": -22,
+        "z": -478,
+        "y": 56.03,
+        "H": 36,
+        "r": 22
+      },
+      {
+        "key": "eastgate",
+        "name": "The East Gate (a cone geyser)",
+        "kind": "cone",
+        "x": 250,
+        "z": -80,
+        "y": 45.67,
+        "H": 22,
+        "r": 18
+      },
+      {
+        "key": "chatter",
+        "name": "The Chatterer (a spouter)",
+        "kind": "spouter",
+        "x": -206,
+        "z": -372,
+        "y": 48.06,
+        "H": 4.5,
+        "r": 12
+      },
+      {
+        "key": "sputter",
+        "name": "A spouter",
+        "kind": "spouter",
+        "x": 38,
+        "z": -196,
+        "y": 45.1,
+        "H": 3.2,
+        "r": 9
+      },
+      {
+        "key": "drum",
+        "name": "The Drum (a spouter)",
+        "kind": "spouter",
+        "x": 362,
+        "z": -58,
+        "y": 42.49,
+        "H": 5.5,
+        "r": 13
+      }
+    ],
+    "springs": [
+      {
+        "key": "prism",
+        "name": "The Great Prism (a prismatic spring)",
+        "mineral": "sinter",
+        "x": -170,
+        "z": 42,
+        "level": 42.1,
+        "r": 46,
+        "temp": 1
+      },
+      {
+        "key": "littleprism",
+        "name": "The Little Prism",
+        "mineral": "sinter",
+        "x": 305,
+        "z": 42,
+        "level": 40.77,
+        "r": 16,
+        "temp": 0.85
+      },
+      {
+        "key": "glory",
+        "name": "The Glory Pool (a funnel: blue at its throat, the mats round its rim)",
+        "mineral": "sinter",
+        "x": -62,
+        "z": -160,
+        "level": 44.57,
+        "r": 5.2,
+        "temp": 0.8
+      },
+      {
+        "key": "sapphire",
+        "name": "The Sapphire (a boiling funnel)",
+        "mineral": "sinter",
+        "x": -205,
+        "z": -262,
+        "level": 45.85,
+        "r": 4.2,
+        "temp": 1
+      },
+      {
+        "key": "emerald",
+        "name": "The Emerald (a cooler pool: green)",
+        "mineral": "sinter",
+        "x": 205,
+        "z": -158,
+        "level": 44.34,
+        "r": 6.2,
+        "temp": 0.6
+      },
+      {
+        "key": "chromatic",
+        "name": "The Chromatic Pool",
+        "mineral": "sinter",
+        "x": 382,
+        "z": 105,
+        "level": 39.27,
+        "r": 5.2,
+        "temp": 0.68
+      },
+      {
+        "key": "ochre",
+        "name": "An ochre pool (cool: the mats fill it)",
+        "mineral": "sinter",
+        "x": 330,
+        "z": -128,
+        "level": 43.6,
+        "r": 3.6,
+        "temp": 0.4
+      },
+      {
+        "key": "pearl",
+        "name": "A boiling funnel",
+        "mineral": "sinter",
+        "x": -312,
+        "z": -332,
+        "level": 46.96,
+        "r": 3,
+        "temp": 1
+      },
+      {
+        "key": "opal",
+        "name": "The Opal Pool",
+        "mineral": "sinter",
+        "x": 138,
+        "z": 122,
+        "level": 38.74,
+        "r": 4.2,
+        "temp": 0.75
+      },
+      {
+        "key": "teal",
+        "name": "A teal pool",
+        "mineral": "sinter",
+        "x": -40,
+        "z": -372,
+        "level": 48.2,
+        "r": 3.4,
+        "temp": 0.85
+      }
+    ],
+    "mud": [],
+    "fumaroles": [
+      {
+        "x": 380.71,
+        "z": -242.94,
+        "y": 44.97,
+        "s": 0.73
+      },
+      {
+        "x": 395.41,
+        "z": -336.1,
+        "y": 46.26,
+        "s": 0.75
+      },
+      {
+        "x": 373.88,
+        "z": -309.61,
+        "y": 46.08,
+        "s": 0.87
+      },
+      {
+        "x": 381.18,
+        "z": -279.24,
+        "y": 45.31,
+        "s": 0.56
+      },
+      {
+        "x": -121.2,
+        "z": -591.39,
+        "y": 66.49,
+        "s": 0.61
+      },
+      {
+        "x": -140.78,
+        "z": -573.85,
+        "y": 58.68,
+        "s": 0.42
+      },
+      {
+        "x": -3.14,
+        "z": -582.82,
+        "y": 65.12,
+        "s": 0.5
+      },
+      {
+        "x": -29.09,
+        "z": -499.77,
+        "y": 50.1,
+        "s": 0.71
+      },
+      {
+        "x": 23.26,
+        "z": -560.53,
+        "y": 56.04,
+        "s": 0.5
+      },
+      {
+        "x": -40.44,
+        "z": -638.87,
+        "y": 88.76,
+        "s": 0.41
+      },
+      {
+        "x": -57.44,
+        "z": -531.18,
+        "y": 50.79,
+        "s": 0.32
+      },
+      {
+        "x": 367.14,
+        "z": -396.89,
+        "y": 48.52,
+        "s": 0.48
+      },
+      {
+        "x": 328.05,
+        "z": -432.01,
+        "y": 49.33,
+        "s": 0.47
+      },
+      {
+        "x": 357.93,
+        "z": -387.52,
+        "y": 48.34,
+        "s": 0.67
+      },
+      {
+        "x": 333.98,
+        "z": -393.54,
+        "y": 48.48,
+        "s": 0.54
+      },
+      {
+        "x": 341.92,
+        "z": -374.93,
+        "y": 48.07,
+        "s": 0.41
+      },
+      {
+        "x": -349.87,
+        "z": -28.4,
+        "y": 40.74,
+        "s": 0.37
+      },
+      {
+        "x": -364.46,
+        "z": -61.03,
+        "y": 41.42,
+        "s": 0.54
+      },
+      {
+        "x": -388.08,
+        "z": -68.72,
+        "y": 41.67,
+        "s": 0.48
+      },
+      {
+        "x": -350.41,
+        "z": -40.28,
+        "y": 40.98,
+        "s": 0.75
+      },
+      {
+        "x": 166.84,
+        "z": 189.86,
+        "y": 36.69,
+        "s": 0.75
+      },
+      {
+        "x": 198.59,
+        "z": 177.07,
+        "y": 37.01,
+        "s": 0.57
+      },
+      {
+        "x": 244.59,
+        "z": 244.02,
+        "y": 46.37,
+        "s": 0.36
+      }
+    ],
+    "ice_towers": [],
+    "ice_caves": [],
+    "bay_vents": []
+  }
+}

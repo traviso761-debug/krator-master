@@ -1,0 +1,333 @@
+{
+  "biome": "loom-chasms",
+  "station": "monocline",
+  "page": "biomes/loom-chasms/dist/loom-chasms-monocline.html",
+  "box": [
+    -696,
+    -416,
+    24,
+    304
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      -377.8,
+      1539.6,
+      -83
+    ],
+    "target": [
+      -416,
+      1533.3,
+      -112
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        -377.8,
+        1539.6,
+        -83
+      ],
+      "target": [
+        -416,
+        1533.3,
+        -112
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 14,
+    "instances": 5209,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 24,
+    "textures": 12,
+    "records": 38,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "site_records": [
+    {
+      "id": "way:wall-gate-w",
+      "key": "yuni:wall",
+      "role": "wall",
+      "culture": "yuni",
+      "x": -427.76,
+      "y": 1531.08,
+      "z": -88.66,
+      "ry": 0,
+      "r": 8.03,
+      "h": 7.4
+    },
+    {
+      "id": "way:wall-gate-e",
+      "key": "yuni:wall",
+      "role": "wall",
+      "culture": "yuni",
+      "x": -399.02,
+      "y": 1531.08,
+      "z": -97.28,
+      "ry": 0,
+      "r": 8.03,
+      "h": 7.4
+    },
+    {
+      "id": "way:wall-back",
+      "key": "yuni:wall",
+      "role": "wall",
+      "culture": "yuni",
+      "x": -426.61,
+      "y": 1531.08,
+      "z": -137.03,
+      "ry": 0,
+      "r": 23.01,
+      "h": 7.4
+    },
+    {
+      "id": "way:wall-w",
+      "key": "yuni:wall",
+      "role": "wall",
+      "culture": "yuni",
+      "x": -442.03,
+      "y": 1531.08,
+      "z": -108.39,
+      "ry": 0,
+      "r": 23.01,
+      "h": 7.4
+    },
+    {
+      "id": "way:wall-e",
+      "key": "yuni:wall",
+      "role": "wall",
+      "culture": "yuni",
+      "x": -397.97,
+      "y": 1531.08,
+      "z": -121.61,
+      "ry": 0,
+      "r": 23.01,
+      "h": 7.4
+    },
+    {
+      "id": "way:tower-0",
+      "key": "yuni:civic_bell_tower",
+      "role": "defence",
+      "culture": "yuni",
+      "x": -448.64,
+      "y": 1531.08,
+      "z": -130.42,
+      "ry": 0,
+      "r": 4.95,
+      "h": 11.9
+    },
+    {
+      "id": "way:tower-1",
+      "key": "yuni:civic_bell_tower",
+      "role": "defence",
+      "culture": "yuni",
+      "x": -404.58,
+      "y": 1531.08,
+      "z": -143.64,
+      "ry": 0,
+      "r": 4.95,
+      "h": 11.9
+    },
+    {
+      "id": "way:tower-2",
+      "key": "yuni:civic_bell_tower",
+      "role": "defence",
+      "culture": "yuni",
+      "x": -391.36,
+      "y": 1531.08,
+      "z": -99.58,
+      "ry": 0,
+      "r": 4.95,
+      "h": 11.9
+    },
+    {
+      "id": "way:tower-3",
+      "key": "yuni:civic_bell_tower",
+      "role": "defence",
+      "culture": "yuni",
+      "x": -435.42,
+      "y": 1531.08,
+      "z": -86.36,
+      "ry": 0,
+      "r": 4.95,
+      "h": 11.9
+    },
+    {
+      "id": "way:gatehouse",
+      "key": "yuni:gate",
+      "role": "gate",
+      "culture": "yuni",
+      "x": -413.39,
+      "y": 1531.08,
+      "z": -92.97,
+      "ry": 0,
+      "r": 5.41,
+      "h": 10.4
+    },
+    {
+      "id": "way:keeper",
+      "key": "yuni:rich_tower_house",
+      "role": "keeper",
+      "culture": "yuni",
+      "x": -438.68,
+      "y": 1531.08,
+      "z": -125.06,
+      "ry": 0,
+      "r": 7.07,
+      "h": 17.9
+    },
+    {
+      "id": "way:room-0",
+      "key": "yuni:trade_tavern",
+      "role": "lodging",
+      "culture": "yuni",
+      "x": -430.11,
+      "y": 1531.08,
+      "z": -131.28,
+      "ry": 0,
+      "r": 4.81,
+      "h": 6.1
+    },
+    {
+      "id": "way:room-1",
+      "key": "yuni:trade_tavern",
+      "role": "lodging",
+      "culture": "yuni",
+      "x": -423.21,
+      "y": 1531.08,
+      "z": -133.35,
+      "ry": 0,
+      "r": 4.81,
+      "h": 6.1
+    },
+    {
+      "id": "way:room-2",
+      "key": "yuni:trade_tavern",
+      "role": "lodging",
+      "culture": "yuni",
+      "x": -416.31,
+      "y": 1531.08,
+      "z": -135.42,
+      "ry": 0,
+      "r": 4.81,
+      "h": 6.1
+    },
+    {
+      "id": "way:room-3",
+      "key": "yuni:trade_tavern",
+      "role": "lodging",
+      "culture": "yuni",
+      "x": -409.42,
+      "y": 1531.08,
+      "z": -137.49,
+      "ry": 0,
+      "r": 4.81,
+      "h": 6.1
+    },
+    {
+      "id": "way:store-0",
+      "key": "yuni:prop_granary_store",
+      "role": "store",
+      "culture": "yuni",
+      "x": -438.58,
+      "y": 1531.08,
+      "z": -112.56,
+      "ry": 0,
+      "r": 5.32,
+      "h": 5.9
+    },
+    {
+      "id": "way:store-1",
+      "key": "yuni:prop_granary_store",
+      "role": "store",
+      "culture": "yuni",
+      "x": -436.14,
+      "y": 1531.08,
+      "z": -104.42,
+      "ry": 0,
+      "r": 5.32,
+      "h": 5.9
+    },
+    {
+      "id": "way:store-2",
+      "key": "yuni:prop_granary_store",
+      "role": "store",
+      "culture": "yuni",
+      "x": -433.7,
+      "y": 1531.08,
+      "z": -96.27,
+      "ry": 0,
+      "r": 5.32,
+      "h": 5.9
+    },
+    {
+      "id": "way:stable",
+      "key": "yuni:prop_animal_pen",
+      "role": "stable",
+      "culture": "yuni",
+      "x": -407.55,
+      "y": 1531.08,
+      "z": -118.74,
+      "ry": 0,
+      "r": 17,
+      "h": 3.5
+    },
+    {
+      "id": "way:cistern",
+      "key": "yuni:prop_well",
+      "role": "water",
+      "culture": "yuni",
+      "x": -417.51,
+      "y": 1531.08,
+      "z": -113.66,
+      "ry": 0,
+      "r": 3.54,
+      "h": 3
+    },
+    {
+      "id": "way:palisade-w1",
+      "key": "yuni:palisade",
+      "role": "windbreak",
+      "culture": "yuni",
+      "x": -451.61,
+      "y": 1531.08,
+      "z": -105.52,
+      "ry": 0,
+      "r": 35.01,
+      "h": 4.7
+    },
+    {
+      "id": "way:palisade-w2",
+      "key": "yuni:palisade",
+      "role": "windbreak",
+      "culture": "yuni",
+      "x": -462.34,
+      "y": 1531.08,
+      "z": -106.48,
+      "ry": 0,
+      "r": 33.01,
+      "h": 4.3
+    },
+    {
+      "id": "way:palisade-n",
+      "key": "yuni:palisade",
+      "role": "windbreak",
+      "culture": "yuni",
+      "x": -435.23,
+      "y": 1531.08,
+      "z": -144.88,
+      "ry": 0,
+      "r": 33.01,
+      "h": 4.5
+    }
+  ]
+}

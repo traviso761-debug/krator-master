@@ -3,54 +3,54 @@
   "station": "paddocks",
   "page": "biomes/labyrinth/dist/labyrinth-paddocks.html",
   "box": [
-    -576,
-    144,
-    -96,
-    624
+    44,
+    -276,
+    644,
+    324
   ],
   "hero_view": {
-    "name": "The Paddocks",
+    "name": "station_hero",
     "pos": [
-      -548,
-      1844,
-      596
+      318.2,
+      1834.4,
+      141
     ],
     "target": [
-      1400,
-      2962.07,
-      -1600
+      280,
+      1828.6,
+      112
     ],
-    "agl": 24,
-    "wet": true
+    "agl": 8.5,
+    "wet": false
   },
   "views": [
     {
-      "name": "The Paddocks",
+      "name": "station_hero",
       "pos": [
-        -548,
-        1844,
-        596
+        318.2,
+        1834.4,
+        141
       ],
       "target": [
-        1400,
-        2962.07,
-        -1600
+        280,
+        1828.6,
+        112
       ],
-      "agl": 24,
-      "wet": true
+      "agl": 8.5,
+      "wet": false
     }
   ],
   "stats": {
-    "items": 0,
-    "instances": 0,
-    "buckets": 0,
-    "triangles": 0,
+    "items": 21,
+    "instances": 39636,
+    "buckets": 7,
+    "triangles": 209458,
     "materials": 65,
     "textures": 17,
-    "records": 2,
+    "records": 448,
     "errors": 0,
-    "hazards": 2
+    "hazards": 7
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

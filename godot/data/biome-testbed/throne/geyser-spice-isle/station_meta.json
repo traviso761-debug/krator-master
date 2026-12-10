@@ -1,0 +1,85 @@
+{
+  "biome": "throne",
+  "station": "geyser-spice-isle",
+  "page": "biomes/throne/dist/throne-isle.html",
+  "box": [
+    -392,
+    -392,
+    88,
+    88
+  ],
+  "hero_view": {
+    "name": "The Prismatic Spring",
+    "pos": [
+      -165.07,
+      -1300.58,
+      36.64
+    ],
+    "target": [
+      -128.72,
+      -1312.32,
+      -2.72
+    ],
+    "agl": 11,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Prismatic Spring",
+      "pos": [
+        -165.07,
+        -1300.58,
+        36.64
+      ],
+      "target": [
+        -128.72,
+        -1312.32,
+        -2.72
+      ],
+      "agl": 11,
+      "wet": false
+    },
+    {
+      "name": "The Fountain (erupting)",
+      "pos": [
+        -74.16,
+        -1306.99,
+        -79.56
+      ],
+      "target": [
+        -49.2,
+        -1309.26,
+        -96.2
+      ],
+      "agl": 4,
+      "wet": false
+    },
+    {
+      "name": "The mud pots",
+      "pos": [
+        -78.89,
+        -1308.6,
+        -210.34
+      ],
+      "target": [
+        -84.1,
+        -1310.85,
+        -205.68
+      ],
+      "agl": 2.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 66,
+    "instances": 56088,
+    "buckets": 9,
+    "triangles": 134590,
+    "materials": 115,
+    "textures": 90,
+    "records": 706,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

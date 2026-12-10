@@ -1,0 +1,85 @@
+{
+  "biome": "throne",
+  "station": "penitentes",
+  "page": "biomes/throne/dist/throne-penitentes.html",
+  "box": [
+    -740,
+    -252,
+    -220,
+    268
+  ],
+  "hero_view": {
+    "name": "Penitentes on a tread",
+    "pos": [
+      -440,
+      5893.87,
+      25
+    ],
+    "target": [
+      -540,
+      5879.52,
+      -10
+    ],
+    "agl": 5.62,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Penitentes on a tread",
+      "pos": [
+        -440,
+        5893.87,
+        25
+      ],
+      "target": [
+        -540,
+        5879.52,
+        -10
+      ],
+      "agl": 5.62,
+      "wet": false
+    },
+    {
+      "name": "Among the blades",
+      "pos": [
+        -458,
+        5880.76,
+        15.4
+      ],
+      "target": [
+        -470,
+        5880.3,
+        13.4
+      ],
+      "agl": 1.6,
+      "wet": false
+    },
+    {
+      "name": "The penitentes at night",
+      "pos": [
+        -460,
+        5881.16,
+        8
+      ],
+      "target": [
+        -540,
+        5884.52,
+        0
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 3,
+    "instances": 11685,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 3,
+    "textures": 2,
+    "records": 4,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}
