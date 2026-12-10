@@ -257,6 +257,26 @@ dropped, no planner warning, every room reached, every door on its outline and o
 home by its planned rooms; 3 negatives. Not yet: the hollow interiors drawn on a page, and so `tools/asbuilt` on it; both go
 with the verify page in VC3.
 
+**As built in VC3.** The planter, lines and blockhouse frames draw on the catalog page with their crop works as annexes
+(the boat shed and resin shed are lean-tos against a gable end, so no shed stands under its own roof beside the house).
+The four civic buildings are records of their own (`VCMOD.CIVIC`, every one rich, its occupants the priest, the garrison,
+the resin factor and the waystation keeper): the chapel (a nave of 16 to 20 modules on a stone basement, lancet windows,
+a bell frame, a sun disc on its gable, a sacristy), the garrison (a 4.8 m tower and three range cells round a stockaded
+drill yard), the resin house (a strongroom and two timber cells) and the waystation (three cells, a stable and a cistern).
+A rule keeps civic parts on civic buildings, each its own. The `state` axis dresses a house as struggling or abandoned (a
+fallen roof, a door hanging off one hinge, shutters gone); every abandoned variant is watched by `core/ruins` on the page and
+the catalog audit fails a floating or buried wreck. Rows `voth_colony_lines`, `voth_colony_blockhouse`, `voth_colony_civic`;
+the audit reads 29 colony builds, none broken, no size flag. Not yet: the hollow interiors on a page (and `tools/asbuilt`)
+and `verify.py --assert` on a GPU lane, which the cloud session has none of.
+
+**As built in VC4.** `core/hamlet/ext/27-hamlet-voth-colony.js` is the opt-in row `KHAMLET.CULTURES.voth_colony`: farming
+(a plantation of labour lines, the planter's house and a blockhouse, 80 jobs, about 180 people) and fishing (stilt houses
+with boat sheds); its services are the four civic buildings and a trader's house. Every key is a declared box (the VCMOD lot)
+so any page lays its footprints; with VCMOD on the page `KHAMLET.vothColony.house(rec, o)` draws the record's house from
+(world, record id) and the village's zone, ground, blend, state, crop and labour. `node core/hamlet/ext/test-hamlet-voth-colony.js`:
+a plantation lays on five worlds and a fishing hamlet too, every house keeps every rule in all four zones, draws the same
+house build after build and fits its box; 4 negatives.
+
 | Step | What | Done when |
 |---|---|---|
 | VC0 (done 2026-12-10) | `mod/voth-colony-mod-record.js`; `tests/test-voth-colony.js` (`T.neg`: a 5 m span, a flat roof on a bahay, a horned roof on a poor house, slave lines with no stockade, a guard rate off its band) | every rule holds over 10,000 seeds a wealth and zone |
