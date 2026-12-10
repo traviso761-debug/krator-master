@@ -34,3 +34,13 @@ pieces stand past the floor's edge.
   yard or the keep's own volume, not recorded as a room.
 - 191 "enclosed": strips about 1 m wide (x -69.9 to -68.9, z -148 to -107 ...) under mesh 7.4 m up: the curtain wall's
   wall-walk and the gaps between the ranges and the wall. Expected.
+
+## Status (the towns session, 2026-12-10)
+
+Accepted as sound; nothing in the build was changed and the run was not repeated. Open, low priority:
+- The 0.81 m ceiling offset (section 1) is one constant across every ground-storey room: the Xanadu kit draws its slab or
+  roof lower than the plan's storey height. It is the kit's, not the fort's: other Xanadu-kit pages may show it (Opal Ford's
+  rooms under the Qiblai kit's roofs read a like constant, 0.67 m). Fix it in the kit's storey height or the plan's, then
+  rerun every page that takes the kit.
+- The keep's four pieces over no floor (section 2): check the keep's upper floors under the audience room's lamp and the
+  bedroom's locker and candelabra.
