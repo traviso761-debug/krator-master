@@ -54,6 +54,7 @@ var opal_sites: Node3D = null           # Opal Valley's station features (xanadu
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
+var oh_sites: Node3D = null             # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
 var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
@@ -347,6 +348,20 @@ func _setup_world() -> void:
 	_load_towns()
 	if drawn:
 		_build_trails()
+	# OIDONG AND THE HIGH RIFT'S STATIONS (xanadu/xa_oh_sites.gd: the stations' own builder, oidong_highrift/oh_region_look.gd, run
+	# in place on the finished ground; they dig nothing, so they come after the rivers and trails). --no-oh; --oh-only=<biome/st,..>
+	if drawn and not OS.get_cmdline_user_args().has("--no-oh"):
+		var t_oh := Time.get_ticks_msec()
+		var only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--oh-only="):
+				only = Array(a.trim_prefix("--oh-only=").split(",", false))
+		oh_sites = (load("res://xanadu/xa_oh_sites.gd") as GDScript).new()
+		oh_sites.name = "OidongHighRiftSites"
+		anchor.add_child(oh_sites)
+		oh_sites.call("place", region, only)
+		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
+		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -858,6 +873,22 @@ func _next_batch_job() -> void:
 					j[key] = [s3.x, s3.y, s3.z]
 			if not bool(strongbow.get("built")) and strongbow.is_inside_tree():
 				strongbow.call("build_now")
+		# "oh_frame": "<biome>/<station>": eye and at in that station's page frame (xanadu/xa_oh_sites.gd: the station's own
+		# builder's metres and heights; the testbed manifest's views), turned into the scene frame by the station node's transform
+		if j.has("oh_frame") and oh_sites != null:
+			var lk: Node3D = (oh_sites.get("looks") as Dictionary).get(str(j["oh_frame"]))
+			if lk != null:
+				for key: String in ["eye", "at"]:
+					if j.has(key):
+						var q: Array = j[key]
+						var s3: Vector3 = lk.transform * Vector3(float(q[0]), float(q[1]), float(q[2]))
+						j[key] = [s3.x, s3.y, s3.z]
+				# "eye_agl" / "at_agl" in the page's x, z (metres over the drawn ground kept)
+				for key2: String in ["eye_agl", "at_agl"]:
+					if j.has(key2):
+						var q2: Array = j[key2]
+						var s4: Vector3 = lk.transform * Vector3(float(q2[0]), 0.0, float(q2[2]))
+						j[key2] = [s4.x, float(q2[1]), s4.z]
 		if j.has("town"):
 			var r := town_record(str(j["town"]))
 			if not r.is_empty():
