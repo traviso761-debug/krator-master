@@ -410,7 +410,30 @@ def _build_catalog_props_sources():
     if cdir not in sys.path:
         sys.path.insert(0, cdir)
     import furniture_bundle
-    return furniture_bundle.bundle(cultures=None, harvested=True, tex=False)
+    js = furniture_bundle.bundle(cultures=None, harvested=True, tex=False)
+    inner_extra = '\n;\n'.join(
+        '/* %s */\n%s' % (p, rd(os.path.join(ROOT, *p.split('/'))))
+        for p in (
+            'kits/dzagh-vardzi/dzagh-vardzi_furniture.js',
+            'kits/yonni/yonni_furniture.js',
+        )
+    )
+    js = js.replace('return KF_API;', inner_extra + '\nreturn KF_API;', 1)
+    outer_extra = '\n;\n'.join(
+        '/* %s */\n%s' % (p, rd(os.path.join(ROOT, *p.split('/'))))
+        for p in (
+            'kits/hueru-kuran/src/39-hk-furn.js',
+            'kits/hush-kin/src/39-hs-furn.js',
+            'kits/kulanewa/src/39-kl-furn.js',
+            'kits/molu-che/src/39-mc-furn.js',
+            'kits/ria/src/39-ra-furn.js',
+            'kits/shore-kin/src/39-sk-furn.js',
+            'kits/spider-lake/src/39-sl-furn.js',
+            'kits/tabisti/src/39-tb-furn.js',
+            'kits/timpar-kuran/src/39-tk-furn.js',
+        )
+    )
+    return js + '\n;\n' + outer_extra + '\n'
 
 
 # ==============================================================================
@@ -2448,14 +2471,74 @@ function loadResourcesCollection() {
   return { pieces, builders };
 }
 
-function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, prefixKey) {
+const GLF = require(path.join(ROOT, 'tools', 'godot_legacy_furniture.js'));
+const _SHARED_MAT_CACHE = new Map();
+
+function getSharedCatalogMaterial(colId, THREE_OUT, opts) {
+  const key = [
+    colId,
+    opts.genTexFile || opts.famKey,
+    opts.roughness,
+    opts.metalness,
+    opts.specular,
+    opts.gain,
+    opts.isGlass ? 1 : 0,
+    opts.isGlow ? 1 : 0,
+    opts.emissiveHex || 0,
+    opts.triplanar ? 1 : 0,
+    opts.shardIdx == null ? 0 : opts.shardIdx
+  ].join('|');
+  let cmat = _SHARED_MAT_CACHE.get(key);
+  if (cmat) return cmat;
+
+  const F = opts.F;
+  cmat = new THREE_OUT.MeshStandardMaterial({
+    color: new THREE_OUT.Color(0xffffff),
+    roughness: opts.isGlass ? 0.06 : opts.roughness,
+    metalness: opts.isGlass ? 0.25 : opts.metalness,
+    side: THREE_OUT.DoubleSide,
+    transparent: !!opts.isGlass,
+    opacity: opts.isGlass ? 0.42 : 1.0,
+    vertexColors: !opts.genTexFile
+  });
+  if (opts.isGlow) {
+    cmat.emissive = new THREE_OUT.Color(opts.emissiveHex || 0xffb454);
+    cmat.emissiveIntensity = 1.65;
+  }
+  cmat.name = colId + '.' + (opts.genTexFile || opts.famKey) + (opts.triplanar ? '.tri' : '');
+  cmat.userData = {
+    collection: colId,
+    texDir: (!opts.genTexFile && F) ? 'kits/catalog/tex' : null,
+    fam: F ? opts.famKey : opts.rawFam,
+    lib: F ? F.lib : null,
+    genTex: opts.genTexFile,
+    uvScale: (!opts.genTexFile && F && F.scale) ? [r3(1 / F.scale[0]), r3(1 / F.scale[1])] : [1, 1],
+    gain: opts.gain,
+    roughness: opts.isGlass ? 0.06 : opts.roughness,
+    metalness: opts.isGlass ? 0.25 : opts.metalness,
+    specular: opts.specular,
+    triplanar: !!opts.triplanar,
+    tint: !opts.genTexFile,
+    doubleSided: true,
+    alphaCutout: 0.0,
+    glass: !!opts.isGlass,
+    emissive: !!opts.isGlow,
+    nonStructural: !!(opts.isGlow || opts.isGlass)
+  };
+  _SHARED_MAT_CACHE.set(key, cmat);
+  return cmat;
+}
+
+function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, prefixKey, entryMeta, shardIdx) {
   const outParts = [];
   for (let pi = 0; pi < flat.parts.length; pi++) {
     const pt = flat.parts[pi];
     const srcMat = pt.mat;
     const mud = (srcMat && srcMat.userData) || {};
-    const famRaw = String(mud.texFamily || mud.family || 'wood');
-    const baseFam = String(mud.family || 'wood');
+    const rawFam0 = String(mud.texFamily || mud.family || 'wood');
+    const baseFam0 = String(mud.family || 'wood');
+    const famRaw = GLF.LEGACY_FAMILY_MAP[rawFam0] || rawFam0;
+    const baseFam = GLF.LEGACY_FAMILY_MAP[baseFam0] || baseFam0;
     const fKey = 'f_' + famRaw;
     const F = catPack[fKey] || catPack[famRaw] || catPack['f_' + baseFam] || catPack[baseFam] || catPack['wood'] || null;
     const resolvedFam = catPack[fKey] ? fKey : (catPack[famRaw] ? famRaw : (catPack['f_' + baseFam] ? ('f_' + baseFam) : (catPack[baseFam] ? baseFam : 'wood')));
@@ -2468,67 +2551,94 @@ function convertCatalogFlatParts(colId, flat, catPack, THREE_OUT, genTexDir, pre
     const geo = new THREE_OUT.BufferGeometry();
     const posF = new Float32Array(pt.geo.attributes.position.array);
     const norF = pt.geo.attributes.normal ? new Float32Array(pt.geo.attributes.normal.array) : null;
+    const grainF = pt.geo.attributes.aGrain ? pt.geo.attributes.aGrain.array : null;
     const mc = (srcMat && srcMat.color) ? srcMat.color : { r: 1, g: 1, b: 1 };
     const srcC = pt.geo.attributes.color ? pt.geo.attributes.color.array : null;
     const nV = posF.length / 3;
     const colF = new Float32Array(nV * 3);
+    let avgR = 0, avgG = 0, avgB = 0;
     for (let i = 0; i < nV; i++) {
       if (genTexFile) {
         colF[i * 3] = 1; colF[i * 3 + 1] = 1; colF[i * 3 + 2] = 1;
+        avgR += 1; avgG += 1; avgB += 1;
       } else {
-        colF[i * 3] = srgbToLin((srcC ? srcC[i * 3] : 1) * mc.r);
-        colF[i * 3 + 1] = srgbToLin((srcC ? srcC[i * 3 + 1] : 1) * mc.g);
-        colF[i * 3 + 2] = srgbToLin((srcC ? srcC[i * 3 + 2] : 1) * mc.b);
+        const sr = (srcC ? srcC[i * 3] : 1) * mc.r;
+        const sg = (srcC ? srcC[i * 3 + 1] : 1) * mc.g;
+        const sb2 = (srcC ? srcC[i * 3 + 2] : 1) * mc.b;
+        avgR += sr; avgG += sg; avgB += sb2;
+        colF[i * 3] = srgbToLin(sr);
+        colF[i * 3 + 1] = srgbToLin(sg);
+        colF[i * 3 + 2] = srgbToLin(sb2);
       }
     }
+    if (nV > 0) { avgR /= nV; avgG /= nV; avgB /= nV; }
+
     geo.setAttribute('position', new THREE_OUT.BufferAttribute(posF, 3));
     if (norF) geo.setAttribute('normal', new THREE_OUT.BufferAttribute(norF, 3));
     if (pt.geo.attributes.uv && genTexFile) {
       geo.setAttribute('uv', new THREE_OUT.BufferAttribute(new Float32Array(pt.geo.attributes.uv.array), 2));
     } else {
-      geo.setAttribute('uv', new THREE_OUT.BufferAttribute(makeBoxUVs(posF, norF), 2));
+      geo.setAttribute('uv', new THREE_OUT.BufferAttribute(GLF.makeGrainOrBoxUVs(posF, norF, grainF), 2));
     }
     geo.setAttribute('color', new THREE_OUT.BufferAttribute(colF, 3));
     const Arr = nV > 65535 ? Uint32Array : Uint16Array;
     geo.setIndex(new THREE_OUT.BufferAttribute(new Arr(pt.geo.index.array), 1));
 
+    const isGlass = famRaw === 'glass' || baseFam === 'glass' || !!(srcMat && srcMat.transparent && (srcMat.opacity == null ? 1 : srcMat.opacity) < 0.85);
+    const isGlow = !isGlass && (
+      famRaw === 'glow' || baseFam === 'glow' ||
+      !!(srcMat && srcMat.isMeshBasicMaterial) ||
+      !!(srcMat && srcMat.emissive && (srcMat.emissive.r + srcMat.emissive.g + srcMat.emissive.b) > 0.1)
+    );
     const mean = (F && F.tint && F.tint.mean) ? F.tint.mean : 0.6;
     const gain = (!genTexFile && F) ? r3(1 / Math.max(0.05, Math.pow(mean, 2.2))) : 1.0;
-    const isGlow = famRaw === 'glow' || famRaw === 'flame' || !!(srcMat && srcMat.emissive && (srcMat.emissive.r + srcMat.emissive.g + srcMat.emissive.b) > 0.1);
-    const cmat = new THREE_OUT.MeshStandardMaterial({
-      color: new THREE_OUT.Color(0xffffff),
-      roughness: (srcMat && srcMat.roughness != null) ? srcMat.roughness : 0.82,
-      metalness: (srcMat && srcMat.metalness != null) ? srcMat.metalness : 0.0,
-      side: THREE_OUT.DoubleSide,
-      vertexColors: !genTexFile
-    });
+
+    const glossy = GLF.GLOSSY_FAMILIES[resolvedFam] || GLF.GLOSSY_FAMILIES[baseFam] || null;
+    const roughV = r3(glossy ? glossy[0] : ((srcMat && srcMat.roughness != null) ? srcMat.roughness : 0.82));
+    const metalV = r3(glossy ? glossy[1] : ((F && F.metal != null && F.metal > 0) ? F.metal : ((srcMat && srcMat.metalness != null) ? srcMat.metalness : 0.0)));
+    const specV = r3(glossy ? glossy[2] : ((F && F.specular != null) ? F.specular : 0.35));
+
+    let emissiveHex = 0x000000;
     if (isGlow) {
-      cmat.emissive = new THREE_OUT.Color(0xffb454);
-      cmat.emissiveIntensity = 1.6;
+      const er = Math.max(0, Math.min(255, Math.round(avgR * 255)));
+      const eg = Math.max(0, Math.min(255, Math.round(avgG * 255)));
+      const eb = Math.max(0, Math.min(255, Math.round(avgB * 255)));
+      emissiveHex = (er << 16) | (eg << 8) | eb;
+      if (emissiveHex === 0) emissiveHex = 0xffb454;
     }
-    cmat.name = colId + '.' + (genTexFile || famRaw);
-    cmat.userData = {
-      collection: colId,
-      texDir: (!genTexFile && F) ? 'kits/catalog/tex' : null,
-      fam: F ? resolvedFam : famRaw,
-      lib: F ? F.lib : null,
-      genTex: genTexFile,
-      uvScale: (!genTexFile && F && F.scale) ? [r3(1 / F.scale[0]), r3(1 / F.scale[1])] : [1, 1],
+
+    /* Curved non-aGrain furniture surfaces (F.lathe, F.tube, F.dome, F.ball) use smooth triplanar projection in Godot */
+    const useTriplanar = colId === 'catalog-props' && !genTexFile && !isGlass && !isGlow && !grainF;
+    const cmat = getSharedCatalogMaterial(colId, THREE_OUT, {
+      famKey: F ? resolvedFam : famRaw,
+      rawFam: famRaw,
+      F,
+      roughness: roughV,
+      metalness: metalV,
+      specular: specV,
       gain,
-      tint: !genTexFile,
-      doubleSided: true,
-      alphaCutout: 0.0,
-      glass: false,
-      emissive: isGlow,
-      nonStructural: isGlow
-    };
+      genTexFile,
+      isGlass,
+      isGlow,
+      emissiveHex,
+      triplanar: useTriplanar,
+      shardIdx: shardIdx == null ? 0 : shardIdx
+    });
     outParts.push({ geo, mat: cmat });
   }
-  const m0 = measureParts(outParts);
-  const dx = -0.5 * (m0.minX + m0.maxX), dy = -m0.minY, dz = -0.5 * (m0.minZ + m0.maxZ);
-  for (const pt of outParts) {
-    const pa = pt.geo.attributes.position.array;
-    for (let i = 0; i < pa.length; i += 3) { pa[i] += dx; pa[i + 1] += dy; pa[i + 2] += dz; }
+
+  if (colId === 'catalog-props') {
+    const getStrutMat = (opts) => getSharedCatalogMaterial(colId, THREE_OUT, Object.assign({ rawFam: opts.famKey, shardIdx: shardIdx == null ? 0 : shardIdx }, opts));
+    const rep = GLF.enforceFurnitureStructuralQuality(outParts, entryMeta, THREE_OUT, getStrutMat, catPack);
+    outParts._repairedStruts = rep.repairedStruts;
+    outParts._mountY = rep.mountY;
+  } else {
+    const m0 = measureParts(outParts);
+    const dx = -0.5 * (m0.minX + m0.maxX), dy = -m0.minY, dz = -0.5 * (m0.minZ + m0.maxZ);
+    for (const pt of outParts) {
+      const pa = pt.geo.attributes.position.array;
+      for (let i = 0; i < pa.length; i += 3) { pa[i] += dx; pa[i + 1] += dy; pa[i + 2] += dz; }
+    }
   }
   return outParts;
 }
@@ -2560,7 +2670,7 @@ function loadPlantsCollection(genTexDir) {
       if (!grp) return null;
       const flat = sb.KCITY.flattenProto(grp, {});
       if (!flat || !flat.parts.length) return null;
-      const outParts = convertCatalogFlatParts('plants', flat, catPack, THREE_OUT, genTexDir, P.key);
+      const outParts = convertCatalogFlatParts('plants', flat, catPack, THREE_OUT, genTexDir, P.key, null, 0);
       return { parts: outParts, deckY: 0, draft: 0, fixtures: extractEmissiveFixtures(outParts, 2) };
     };
   }
@@ -2572,61 +2682,136 @@ function loadCatalogPropsCollection(genTexDir) {
   vm.runInContext(fs.readFileSync(cfg.sources.catalogProps, 'utf8') + '\n;globalThis._KF = KratorFurniture;', sb);
   const KF = sb._KF;
   if (typeof KF.setForm === 'function') KF.setForm({ chamfer: 0.006, grain: true });
+  GLF.registerStandaloneLegacySets(KF);
+  const transitEntries = GLF.loadAncientTransitEntries(ROOT, createSandbox);
   const catPack = readPack('kits/catalog/tex');
 
-  // Curate a rich showcase spanning workstations (jobs), arms/armor, market goods, biome fruits, and all Tier 4 custom furniture across cultures!
-  const picked = [];
+  /* Exact 21 keys already in carts-sleds.glb so tool-carts / wheel-stacks / hearths are never skipped */
+  const CARTS_SLEDS_KEYS = new Set([
+    'at_rail_boxcar', 'at_rail_coach', 'at_rail_flatcar', 'at_rail_loco', 'at_rail_tankcar',
+    'eternian_wrack_cart', 'fellgang_common_ice_sledge', 'fellgang_vardo_wagon',
+    'hl_rep_farm_cart', 'hl_rep_hand_cart', 'hl_rep_wagon', 'hl_rus_cart',
+    'iziz_depot_tool_cart', 'nomad_camel_cart', 'nomad_camel_hawdaj', 'pa_hand_cart',
+    'scyvoi_cart_ger', 'scyvoi_cart_supply', 'scyvoi_wagon_chief',
+    'voth_city_caravan_cart', 'xanadu_court_palanquin'
+  ]);
+
+  /* Partition into Shard 0 (active settlement / Tier 4 keys in catalog-props.glb) + Shards 1..3 (all remaining legacy furniture!) */
+  const shard0 = [];
+  const legacyPool = [];
   const seen = new Set();
-  const byCulture = {};
-  const tier4Cultures = new Set(['kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote', 'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin', 'islander', 'hookfleet', 'pirates']);
-  // --only names its pieces outright: any catalog key, not just the showcase's picks (the Xanadu sphere's interiors take
-  // 150 Xanadu pieces the showcase leaves out)
-  const onlyPick = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
+  const byCultureFallback = {};
+  const tier4Cultures = new Set([
+    'kimr', 'lizardmen', 'dalab', 'fellgang', 'jimjam', 'dasri', 'pylon', 'coyote',
+    'tabisti', 'painted', 'korona', 'silkhead', 'fleet-born', 'shore-kin',
+    'islander', 'hookfleet', 'pirates'
+  ]);
+  const MUST_SHARD0 = new Set([
+    'br_h_winged_totem', 'br_h_reviewing_dais', 'br_h_viewing_stand', 'br_h_guard_shelter', 'br_h_nest',
+    'xanadu_court_peacock_throne', 'xanadu_court_bath_pool', 'xanadu_court_council_table',
+    'xanadu_court_state_bed', 'xanadu_court_great_wheel', 'reedlake_common_bar',
+    'yuni_order_reading_table', 'generic_trade_bunk', 'generic_trade_trough', 'generic_trade_hayrack',
+    'generic_trade_barrel', 'generic_trade_bin', 'generic_trade_weapon_rack', 'generic_trade_armour_stand',
+    'generic_poor_hearth', 'generic_trade_larder', 'generic_trade_display', 'generic_trade_forge', 'generic_trade_anvil'
+  ]);
+
   for (const A of KF.FURNS) {
-    if (!A || !A.key || seen.has(A.key)) continue;
-    if (onlyPick) {
-      if (onlyPick.has(A.key)) { seen.add(A.key); picked.push(A); }
-      continue;
-    }
-    // Skip carts/sleds already in carts-sleds (except Solta's works handcart & halite drag-sledge)
-    if (!/^solta_/.test(A.key) && /cart|wagon|sled/i.test(A.key)) continue;
+    if (!A || !A.key || seen.has(A.key) || CARTS_SLEDS_KEYS.has(A.key)) continue;
+    seen.add(A.key);
     const cu = A.culture || 'generic';
-    if ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) || /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|xanadu_(guild|tears|devisers|serai|order|war|mine|mill|assay|strongroom|mint|treasury)_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_|oidong_)/.test(A.key) && !/_training_/.test(A.key)) {
-      seen.add(A.key);
-      picked.push(A);
-      continue;
+    const isPriority = MUST_SHARD0.has(A.key) || (
+      ((tier4Cultures.has(cu) && !/_(trade|works|training)_/.test(A.key)) ||
+       /^(war_|dil_|iziz_vassal_|ard_|hl_rus_|solta_|esper_|guari_|htalei_|mantis_|dasri_|geo_|qiblai_|yuni_(court|common|sahelian|poor)_|coyote_|tabisti_|xanadu_caravan_|xanadu_expat_|twohorns_|br_court_|br_common_|painted_|korona_|silkhead_)/.test(A.key))
+      && !/_training_/.test(A.key)
+    );
+    if (isPriority) {
+      shard0.push(A);
+    } else {
+      (byCultureFallback[cu] = byCultureFallback[cu] || []).push(A);
     }
-    (byCulture[cu] = byCulture[cu] || []).push(A);
   }
-  // Pick up to 5 iconic pieces (largest/richest footprint or job/arm/fruit) from each remaining culture so every Krator culture is represented!
-  for (const cu of Object.keys(byCulture).sort()) {
-    const arr = byCulture[cu].slice().sort((a, b) => {
+
+  for (const cu of Object.keys(byCultureFallback).sort()) {
+    const arr = byCultureFallback[cu].slice().sort((a, b) => {
       const sa = (a.job ? 4 : 0) + ((a.w || 1) * (a.d || 1) + (a.h || 1));
       const sb2 = (b.job ? 4 : 0) + ((b.w || 1) * (b.d || 1) + (b.h || 1));
       return sb2 - sa;
     });
     const cap = cu === 'generic' ? 24 : 5;
-    for (const A of arr.slice(0, cap)) {
-      seen.add(A.key);
-      picked.push(A);
+    for (let i = 0; i < arr.length; i++) {
+      if (i < cap) shard0.push(arr[i]);
+      else legacyPool.push(arr[i]);
     }
+  }
+
+  const SHARD_SIZE = 960;
+  const allEntries = [];
+  for (const A of shard0) allEntries.push({ kind: 'furn', A, shardIdx: 0 });
+  for (let i = 0; i < legacyPool.length; i++) {
+    allEntries.push({ kind: 'furn', A: legacyPool[i], shardIdx: 1 + Math.floor(i / SHARD_SIZE) });
+  }
+  const transitStart = legacyPool.length;
+  for (let i = 0; i < transitEntries.length; i++) {
+    if (seen.has(transitEntries[i].key)) continue;
+    seen.add(transitEntries[i].key);
+    allEntries.push({ kind: 'transit', T: transitEntries[i], shardIdx: 1 + Math.floor((transitStart + i) / SHARD_SIZE) });
   }
 
   const pieces = [];
   const builders = {};
-  // --only: a build's own subset pack (Esper's interiors take 20 pieces of the 450); empty, every picked piece as before
   const onlyKeys = (cfg.onlyKeys && cfg.onlyKeys.length) ? new Set(cfg.onlyKeys) : null;
-  for (const A of picked) {
+
+  for (const item of allEntries) {
+    if (item.kind === 'transit') {
+      const T = item.T;
+      if (onlyKeys && !onlyKeys.has(T.key)) continue;
+      const useShard = onlyKeys ? 0 : item.shardIdx;
+      const mountY = GLF.computeMountY(T, T.h);
+      pieces.push({
+        key: T.key,
+        name: T.name,
+        culture: T.culture,
+        family: T.type,
+        anchor: 'floor',
+        mountY: r3(mountY),
+        shardIdx: useShard,
+        role: T.role,
+        blurb: `${T.name} (${T.culture}, ${T.role}).`,
+        w: r3(T.w), d: r3(T.d), h: r3(T.h),
+        draft: 0, deckY: 0,
+        variants: 1,
+        variantNames: [T.variantNames[0]],
+        waterline: false
+      });
+      builders[T.key] = (v, THREE_OUT) => {
+        const res = T.buildGroup(v);
+        if (!res || !res.grp) return null;
+        const flat = res.sb.KCITY.flattenProto(res.grp, {});
+        if (!flat || !flat.parts.length) return null;
+        const outParts = convertCatalogFlatParts('catalog-props', flat, catPack, THREE_OUT, genTexDir, T.key, T, useShard);
+        const fixtures = extractEmissiveFixtures(outParts, 3);
+        return { parts: outParts, deckY: 0, draft: 0, fixtures, repairedStruts: outParts._repairedStruts || 0 };
+      };
+      continue;
+    }
+
+    const A = item.A;
     if (onlyKeys && !onlyKeys.has(A.key)) continue;
+    const useShard = onlyKeys ? 0 : item.shardIdx;
     const dm = KF.entryDims ? KF.entryDims(A, 0) : { w: A.w || 1.2, d: A.d || 1.2, h: A.h || 1.2 };
     const ftype = Array.isArray(A.type) ? A.type[0] : (A.type || 'prop');
+    const anc = A.anchor || 'floor';
+    const mountY = GLF.computeMountY(A, dm.h || A.h || 1.0);
     pieces.push({
       key: A.key,
       name: A.name || A.key,
       culture: A.culture || 'generic',
       family: ftype,
+      anchor: anc,
+      mountY: r3(mountY),
+      shardIdx: useShard,
       role: A.job ? ('trade: ' + A.job) : ftype,
-      blurb: `${A.name || A.key} (${A.culture || 'generic'}${A.job ? ', ' + A.job : ''}).`,
+      blurb: `${A.name || A.key} (${A.culture || 'generic'}${A.job ? ', ' + A.job : ''}, ${anc}).`,
       w: r3(dm.w || 1.2), d: r3(dm.d || 1.2), h: r3(dm.h || 1.2),
       draft: 0, deckY: 0,
       variants: 1,
@@ -2635,20 +2820,22 @@ function loadCatalogPropsCollection(genTexDir) {
     });
     builders[A.key] = (v, THREE_OUT) => {
       const b = KF.batch({ indexed: true });
-      const rec = b.place(A.key, 0, 0, 0, 0, { variant: 0, seed: 1, wealth: 0.85 });
+      const rec = b.place(A.key, 0, 0, 0, 0, { variant: v | 0, seed: 1, wealth: 0.85 });
       const grp = new sb.THREE.Group();
       b.flush(grp);
       const flat = sb.KCITY.flattenProto(grp, {});
       if (!flat || !flat.parts.length) return null;
-      const outParts = convertCatalogFlatParts('catalog-props', flat, catPack, THREE_OUT, genTexDir, A.key);
-      const fixtures = [];
-      if (rec && Array.isArray(rec.lights)) {
+      const outParts = convertCatalogFlatParts('catalog-props', flat, catPack, THREE_OUT, genTexDir, A.key, A, useShard);
+      let fixtures = [];
+      if (rec && Array.isArray(rec.lights) && rec.lights.length > 0) {
         for (const L of rec.lights.slice(0, 4)) {
-          const c = new sb.THREE.Color(L.color || 0xffb454);
+          const c = new sb.THREE.Color(L.color == null ? 0xffb454 : L.color);
           fixtures.push({ pos: [r3(L.x || 0), r3(Math.max(0.2, L.y || 1.0)), r3(L.z || 0)], dir: [0, -1, 0], kind: 'lantern', color: [r3(c.r), r3(c.g), r3(c.b)], range: r3(L.distance || 8.0), amp: r3(L.intensity || 1.0) });
         }
+      } else {
+        fixtures = extractEmissiveFixtures(outParts, 2);
       }
-      return { parts: outParts, deckY: 0, draft: 0, fixtures };
+      return { parts: outParts, deckY: 0, draft: 0, fixtures, repairedStruts: outParts._repairedStruts || 0, mountY: outParts._mountY };
     };
   }
   return { pieces, builders };
@@ -2681,23 +2868,35 @@ async function run() {
     const order = [];
     const culturesSet = new Set();
 
-    const root = new THREE_OUT.Group();
-    root.name = 'vehicles_' + cid;
-    root.userData = {
-      format: 'krator-vehicles-library',
-      version: 1,
-      collectionId: cid,
-      category: colSpec.category,
-      waterline: !!colSpec.waterline
+    const shardRoots = new Map();
+    const getShardRoot = (sIdx) => {
+      let sr = shardRoots.get(sIdx);
+      if (!sr) {
+        sr = new THREE_OUT.Group();
+        sr.name = sIdx === 0 ? ('vehicles_' + cid) : ('vehicles_' + cid + '_' + sIdx);
+        sr.userData = {
+          format: 'krator-vehicles-library',
+          version: 1,
+          collectionId: cid,
+          shardIndex: sIdx,
+          category: colSpec.category,
+          waterline: !!colSpec.waterline
+        };
+        shardRoots.set(sIdx, sr);
+      }
+      return sr;
     };
+    getShardRoot(0);
 
     const protoMeta = {};
-    let builtProtos = 0, totalTris = 0, smokeErrors = [];
+    let builtProtos = 0, totalTris = 0, repairedPieces = 0, repairedStrutsTotal = 0, smokeErrors = [];
 
     for (const p of loaded.pieces) {
       order.push(p.key);
       if (p.culture) culturesSet.add(p.culture);
       const nv = cfg.mode === 'manifest' ? 1 : Math.min(maxVars, p.variants || 1);
+      const sIdx = p.shardIdx == null ? 0 : p.shardIdx;
+      const shardFile = sIdx === 0 ? (cid + '.glb') : (cid + '-' + sIdx + '.glb');
       let measuredV0 = null;
 
       for (let v = 0; v < nv; v++) {
@@ -2713,9 +2912,14 @@ async function run() {
           smokeErrors.push(`${p.key}#${v}: empty geometry`);
           continue;
         }
+        if (built.repairedStruts > 0) {
+          repairedPieces++;
+          repairedStrutsTotal += built.repairedStruts;
+        }
         const m = measureParts(built.parts);
+        const effMountY = built.mountY != null ? r3(built.mountY) : (p.mountY || 0);
         if (v === 0) {
-          measuredV0 = { w: m.w, d: m.d, h: m.h, airH: m.airH, draft: built.draft != null ? built.draft : m.draft, deckY: built.deckY || 0, tris: m.tris, bounds: [m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ] };
+          measuredV0 = { w: m.w, d: m.d, h: m.h, airH: m.airH, draft: built.draft != null ? built.draft : m.draft, deckY: built.deckY || 0, mountY: effMountY, tris: m.tris, bounds: [m.minX, m.minY, m.minZ, m.maxX, m.maxY, m.maxZ] };
         }
         builtProtos++;
         totalTris += m.tris;
@@ -2739,6 +2943,7 @@ async function run() {
               genTex: mud.genTex || null,
               glass: !!mud.glass,
               emissive: !!mud.emissive,
+              triplanar: !!mud.triplanar,
               nonStructural: !!mud.nonStructural
             };
             pGroup.add(mesh);
@@ -2752,6 +2957,7 @@ async function run() {
               glass: !!mud.glass,
               emissive: !!mud.emissive,
               foam: !!mud.foam,
+              triplanar: !!mud.triplanar,
               nonStructural: !!mud.nonStructural
             });
           });
@@ -2760,17 +2966,23 @@ async function run() {
             collection: cid,
             key: p.key,
             variant: v,
+            anchor: p.anchor || 'floor',
+            mountY: effMountY,
             w: m.w, d: m.d, h: m.h,
             draft: built.draft != null ? built.draft : m.draft,
             deckY: built.deckY || 0,
             tris: m.tris
           };
-          root.add(pGroup);
+          getShardRoot(sIdx).add(pGroup);
           protoMeta[p.key + '#' + v] = {
             node: nodeName,
+            glb: shardFile,
             key: p.key,
             v,
             variantName: (p.variantNames && p.variantNames[v]) || ('v' + v),
+            anchor: p.anchor || 'floor',
+            mountY: effMountY,
+            repairedStruts: built.repairedStruts || 0,
             w: m.w, d: m.d, h: m.h,
             airH: m.airH,
             draft: built.draft != null ? built.draft : m.draft,
@@ -2785,6 +2997,7 @@ async function run() {
       }
 
       const pEntry = Object.assign({}, p);
+      delete pEntry.shardIdx;
       if (measuredV0) {
         pEntry.w = measuredV0.w;
         pEntry.d = measuredV0.d;
@@ -2794,34 +3007,47 @@ async function run() {
         pEntry.deckY = measuredV0.deckY;
         pEntry.tris = measuredV0.tris;
         pEntry.bounds = measuredV0.bounds;
+        if (cid === 'catalog-props') {
+          pEntry.mountY = measuredV0.mountY;
+        }
       }
       piecesDict[p.key] = pEntry;
     }
 
     let glbBytes = 0;
+    const shardFiles = [];
     if (cfg.exportGlb) {
-      const ab = await new Promise((res, rej) => {
-        try {
-          const exp = new THREE_OUT.GLTFExporter();
-          exp.parse(root, out => res(out), { binary: true, onlyVisible: true, embedImages: false });
-        } catch (e) { rej(e); }
-      });
-      const buf = Buffer.from(ab);
-      glbBytes = buf.length;
-      const glbPath = path.join(cfg.outDir, cid + '.glb');
+      const sortedShardIdxs = Array.from(shardRoots.keys()).sort((a, b) => a - b);
+      for (const sIdx of sortedShardIdxs) {
+        const sRoot = shardRoots.get(sIdx);
+        const sFile = sIdx === 0 ? (cid + '.glb') : (cid + '-' + sIdx + '.glb');
+        const ab = await new Promise((res, rej) => {
+          try {
+            const exp = new THREE_OUT.GLTFExporter();
+            exp.parse(sRoot, out => res(out), { binary: true, onlyVisible: true, embedImages: false });
+          } catch (e) { rej(e); }
+        });
+        const buf = Buffer.from(ab);
+        glbBytes += buf.length;
+        fs.writeFileSync(path.join(cfg.outDir, sFile), buf);
+        shardFiles.push(sFile);
+        sRoot.clear();
+      }
       const metaPath = path.join(cfg.outDir, cid + '.glb.json');
-      fs.writeFileSync(glbPath, buf);
       fs.writeFileSync(metaPath, JSON.stringify({
         format: 'krator-vehicles-glb-meta',
-        version: 1,
+        version: 2,
         collectionId: cid,
         category: colSpec.category,
         waterline: !!colSpec.waterline,
         texDirs: colSpec.texDirs || [],
         glbFile: cid + '.glb',
+        shards: shardFiles,
         bytes: glbBytes,
         protoCount: builtProtos,
         totalTris,
+        repairedPieces,
+        repairedStrutsTotal,
         prototypes: protoMeta
       }, null, 2) + '\n', 'utf8');
     }
@@ -2834,6 +3060,9 @@ async function run() {
       source: colSpec.source,
       texDirs: colSpec.texDirs || [],
       blurb: colSpec.blurb || '',
+      shards: shardFiles.length ? shardFiles : undefined,
+      repairedPieces,
+      repairedStrutsTotal,
       pieceCount: order.length,
       protoCount: builtProtos,
       totalTris,
@@ -2949,14 +3178,16 @@ def _run_node_pipeline(col_ids, mode='smoke', out_dir=DEFAULT_OUT, variants=4, o
             'sources': sources,
         }))
         open(runner_path, 'w', encoding='utf-8').write(NODE_RUNNER_JS)
-        res = subprocess.run([node, '--max-old-space-size=4096', runner_path, cfg_path], capture_output=True, text=True, encoding='utf-8')
+        res = subprocess.run([node, '--max-old-space-size=8192', runner_path, cfg_path], capture_output=True, text=True, encoding='utf-8')
         if res.returncode != 0:
             raise RuntimeError('vehicles_pack Node runner failed:\n%s' % (res.stderr[-3500:] or res.stdout[-3500:]))
         data = json.loads(res.stdout)
         if mode == 'export':
             for cid in col_ids:
-                glb_p = os.path.join(out_dir, cid + '.glb')
-                validate_glb_bytes(open(glb_p, 'rb').read())
+                shards = data['collections'].get(cid, {}).get('shards') or [cid + '.glb']
+                for sf in shards:
+                    glb_p = os.path.join(out_dir, sf)
+                    validate_glb_bytes(open(glb_p, 'rb').read())
         return data
 
 
@@ -2965,11 +3196,8 @@ def write_manifest(out_dir=DEFAULT_OUT, summary=None):
     if summary is None:
         summary = _run_node_pipeline([c['id'] for c in COLLECTIONS], mode='manifest', out_dir=out_dir, variants=1)
     cols = summary['collections']
-    total_pieces = sum(cols[c['id']]['pieceCount'] for c in COLLECTIONS if c['id'] in cols)
-    total_protos = sum(cols[c['id']]['protoCount'] for c in COLLECTIONS if c['id'] in cols)
-    total_tris = sum(cols[c['id']]['totalTris'] for c in COLLECTIONS if c['id'] in cols)
 
-    # If partial export, merge with existing manifest if present
+    # If partial export, merge with existing manifest for registered COLLECTIONS only
     manifest_path = os.path.join(out_dir, 'vehicles-manifest.json')
     existing_cols = {}
     if os.path.isfile(manifest_path):
@@ -2977,8 +3205,11 @@ def write_manifest(out_dir=DEFAULT_OUT, summary=None):
             existing_cols = json.load(open(manifest_path, encoding='utf-8')).get('collections', {})
         except Exception:
             existing_cols = {}
-    merged_cols = dict(existing_cols)
+    registered_ids = [c['id'] for c in COLLECTIONS]
+    merged_cols = {cid: existing_cols[cid] for cid in registered_ids if cid in existing_cols}
     for cid, cdata in cols.items():
+        if cid not in COLLECTION_BY_ID:
+            continue
         clean_c = dict(cdata)
         clean_c.pop('errors', None)
         merged_cols[cid] = clean_c

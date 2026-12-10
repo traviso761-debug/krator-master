@@ -83,118 +83,161 @@ func ensure_collection(col_id: String) -> bool:
 		if md is Dictionary:
 			meta_doc = md
 
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	var err := doc.append_from_file(glb_path, state)
-	if err != OK:
-		missing_collections[col_id] = true
-		return false
-	var scene: Node = doc.generate_scene(state)
-	if scene == null:
-		missing_collections[col_id] = true
-		return false
-
 	var proto_table: Dictionary = meta_doc.get("prototypes", {})
-	# with only_protos set, only the materials those prototypes use are prepared (their textures are the load's cost)
-	var needed := {}
-	if not only_protos.is_empty():
-		for pkey_n in proto_table:
-			if not only_protos.has("%s:%s" % [col_id, str(pkey_n)]):
-				continue
-			var nn := str((proto_table[pkey_n] as Dictionary).get("node", ""))
-			var pn := scene.find_child(nn.validate_node_name(), true, false)
-			if pn == null:
-				pn = scene.find_child(nn, true, false)
-			if pn == null:
-				continue
-			for ch in pn.get_children():
-				if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
-					var mm_n := (ch as MeshInstance3D).mesh
-					if (ch as MeshInstance3D).material_override != null:
-						needed[(ch as MeshInstance3D).material_override] = true
-					for si_n in mm_n.get_surface_count():
-						var m_n := mm_n.surface_get_material(si_n)
-						if m_n != null:
-							needed[m_n] = true
-	var mat_swap := _build_material_map(state, needed)
-	var indexed := 0
+	var shard_order: Array = []
+	var shard_keys := {}
+	var default_glb := "%s.glb" % col_id
+
 	for pkey_v in proto_table:
 		var pkey := str(pkey_v)
 		if not only_protos.is_empty() and not only_protos.has("%s:%s" % [col_id, pkey]):
 			continue
-		var pmeta: Dictionary = proto_table[pkey]
-		var node_name := str(pmeta.get("node", ""))
-		var pnode := scene.find_child(node_name.validate_node_name(), true, false)
-		if pnode == null:
-			pnode = scene.find_child(node_name, true, false)
-		if pnode == null:
-			continue
+		var pmeta_s: Dictionary = proto_table[pkey]
+		var s_file := str(pmeta_s.get("glb", default_glb))
+		if s_file == "":
+			s_file = default_glb
+		if not shard_keys.has(s_file):
+			shard_keys[s_file] = []
+			shard_order.append(s_file)
+		(shard_keys[s_file] as Array).append(pkey)
 
-		var surfaces: Array = []
-		var surf_summaries: Array = pmeta.get("surfaces", [])
-		var s_idx := 0
-		for child in pnode.get_children():
-			if not (child is MeshInstance3D):
+	if shard_order.is_empty() and only_protos.is_empty():
+		shard_order.append(default_glb)
+		shard_keys[default_glb] = []
+
+	for sf_v in shard_order:
+		var sf_path := "%s/%s" % [data_dir, str(sf_v)]
+		if not FileAccess.file_exists(sf_path) or KratorGalleryNav.is_lfs_pointer(sf_path):
+			missing_collections[col_id] = true
+			return false
+
+	# catalog-props already builds 6 mm geometric chamfers (KF.setForm({chamfer:0.006})) and plants are organic:
+	# skipping the 26 mm ship-hull UV2 crease bevel preserves thin furniture profiles and loads ~15x faster.
+	var col_bevel := bevel and not (col_id in ["catalog-props", "plants"])
+	var indexed := 0
+	var total_mats := 0
+
+	for sf_v in shard_order:
+		var s_file := str(sf_v)
+		var sf_path := "%s/%s" % [data_dir, s_file]
+		var keys_in_shard: Array = shard_keys[s_file]
+
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		var err := doc.append_from_file(sf_path, state)
+		if err != OK:
+			missing_collections[col_id] = true
+			return false
+
+		# Read GLTFState nodes + ImporterMesh arrays directly (skipping doc.generate_scene(), which runs
+		# expensive meshoptimizer LOD + mikktspace tangent + shadow-mesh passes on every surface!).
+		var gnodes: Array = state.get_nodes()
+		var gmeshes: Array = state.get_meshes()
+		if gnodes.is_empty():
+			missing_collections[col_id] = true
+			return false
+
+		var node_idx_by_name := {}
+		for ni in gnodes.size():
+			var gn: GLTFNode = gnodes[ni]
+			if gn.original_name != "" and not node_idx_by_name.has(gn.original_name):
+				node_idx_by_name[gn.original_name] = ni
+			if gn.resource_name != "" and not node_idx_by_name.has(gn.resource_name):
+				node_idx_by_name[gn.resource_name] = ni
+
+		# with only_protos set, only the materials those prototypes use are prepared (their textures are the load's cost)
+		var needed := {}
+		if not only_protos.is_empty():
+			for pkey_n in keys_in_shard:
+				var nn := str((proto_table[pkey_n] as Dictionary).get("node", ""))
+				var pni: int = int(node_idx_by_name.get(nn, node_idx_by_name.get(nn.validate_node_name(), -1)))
+				if pni < 0:
+					continue
+				var pgn: GLTFNode = gnodes[pni]
+				for cni in pgn.children:
+					var cgn: GLTFNode = gnodes[int(cni)]
+					if cgn.mesh >= 0 and cgn.mesh < gmeshes.size():
+						var im_n: ImporterMesh = (gmeshes[cgn.mesh] as GLTFMesh).mesh
+						if im_n != null:
+							for si_n in im_n.get_surface_count():
+								var m_n := im_n.get_surface_material(si_n)
+								if m_n != null:
+									needed[m_n] = true
+
+		var mat_swap := _build_material_map(state, needed)
+		total_mats += mat_swap.size()
+
+		for pkey_v in keys_in_shard:
+			var pkey := str(pkey_v)
+			var pmeta: Dictionary = proto_table[pkey]
+			var node_name := str(pmeta.get("node", ""))
+			var pni2: int = int(node_idx_by_name.get(node_name, node_idx_by_name.get(node_name.validate_node_name(), -1)))
+			if pni2 < 0:
 				continue
-			var mi := child as MeshInstance3D
-			if mi.mesh == null:
-				continue
-			var msh := mi.mesh
-			for si in msh.get_surface_count():
-				var s_meta: Dictionary = surf_summaries[s_idx] if s_idx < surf_summaries.size() else {}
-				var orig_mat := msh.surface_get_material(si)
-				if mi.material_override != null:
-					orig_mat = mi.material_override
-				var mat: Material = mat_swap.get(orig_mat, orig_mat)
+			var pgn2: GLTFNode = gnodes[pni2]
 
-				var arrays := msh.surface_get_arrays(si)
-				var is_glass := bool(s_meta.get("glass", false))
-				var is_emissive := bool(s_meta.get("emissive", false))
-				var is_foam := bool(s_meta.get("foam", false))
-				var non_struct := bool(s_meta.get("nonStructural", false))
-				var skip_bevel := is_glass or is_emissive or is_foam or non_struct
+			var surfaces: Array = []
+			var surf_summaries: Array = pmeta.get("surfaces", [])
+			var s_idx := 0
+			for cni2 in pgn2.children:
+				var cgn2: GLTFNode = gnodes[int(cni2)]
+				if cgn2.mesh < 0 or cgn2.mesh >= gmeshes.size():
+					continue
+				var im: ImporterMesh = (gmeshes[cgn2.mesh] as GLTFMesh).mesh
+				if im == null:
+					continue
+				for si in im.get_surface_count():
+					var s_meta: Dictionary = surf_summaries[s_idx] if s_idx < surf_summaries.size() else {}
+					var orig_mat := im.get_surface_material(si)
+					var mat: Material = mat_swap.get(orig_mat, orig_mat)
 
-				if bevel and not skip_bevel and mat is ShaderMaterial:
-					var sm := mat as ShaderMaterial
-					if KratorKmat.is_lib(sm.shader) and sm.shader != KratorKmat.LIB_CUTOUT:
-						if KratorKmat.bake_crease_uv2(arrays):
-							mat = KratorKmat.beveled(sm, 0.026)
+					var arrays := im.get_surface_arrays(si)
+					var is_glass := bool(s_meta.get("glass", false))
+					var is_emissive := bool(s_meta.get("emissive", false))
+					var is_foam := bool(s_meta.get("foam", false))
+					var non_struct := bool(s_meta.get("nonStructural", false))
+					var skip_bevel := is_glass or is_emissive or is_foam or non_struct
 
-				var am := ArrayMesh.new()
-				am.add_surface_from_arrays(msh.surface_get_primitive_type(si), arrays)
-				if mat != null:
-					am.surface_set_material(0, mat)
+					if col_bevel and not skip_bevel and mat is ShaderMaterial:
+						var sm := mat as ShaderMaterial
+						if KratorKmat.is_lib(sm.shader) and sm.shader != KratorKmat.LIB_CUTOUT:
+							if KratorKmat.bake_crease_uv2(arrays):
+								mat = KratorKmat.beveled(sm, 0.026)
 
-				var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
-				var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
-				surfaces.append({
-					"arrays": arrays,
-					"array_mesh": am,
-					"material": mat,
-					"tris": tri_cnt,
-					"fam": s_meta.get("fam", null),
-					"lib": s_meta.get("lib", null),
-					"tex_dir": s_meta.get("texDir", null),
-					"gen_tex": s_meta.get("genTex", null),
-					"glass": is_glass,
-					"emissive": is_emissive,
-					"foam": is_foam,
-					"non_structural": non_struct,
-				})
-				s_idx += 1
+					var am := ArrayMesh.new()
+					am.add_surface_from_arrays(im.get_surface_primitive_type(si), arrays)
+					if mat != null:
+						am.surface_set_material(0, mat)
 
-		if not surfaces.is_empty():
-			protos["%s:%s" % [col_id, pkey]] = {
-				"surfaces": surfaces,
-				"meta": pmeta,
-			}
-			indexed += 1
+					var idx_arr: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
+					surfaces.append({
+						"arrays": arrays,
+						"array_mesh": am,
+						"material": mat,
+						"tris": tri_cnt,
+						"fam": s_meta.get("fam", null),
+						"lib": s_meta.get("lib", null),
+						"tex_dir": s_meta.get("texDir", null),
+						"gen_tex": s_meta.get("genTex", null),
+						"glass": is_glass,
+						"emissive": is_emissive,
+						"foam": is_foam,
+						"non_structural": non_struct,
+					})
+					s_idx += 1
 
-	scene.free()
+			if not surfaces.is_empty():
+				protos["%s:%s" % [col_id, pkey]] = {
+					"surfaces": surfaces,
+					"meta": pmeta,
+				}
+				indexed += 1
+
 	loaded_collections[col_id] = {
 		"collectionId": col_id,
 		"prototypes": indexed,
-		"materials": mat_swap.size(),
+		"materials": total_mats,
 	}
 	return true
 
@@ -291,10 +334,11 @@ func _build_material_map(state: GLTFState, needed: Dictionary = {}) -> Dictionar
 			g_mat.resource_name = "glass"
 			g_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			g_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			g_mat.albedo_color = Color(base_col.r, base_col.g, base_col.b, 0.38)
-			g_mat.roughness = 0.08
-			g_mat.metallic = 0.28
-			g_mat.metallic_specular = 0.85
+			var gl_op := clampf(float(ex.get("opacity", base_col.a if base_col.a < 0.99 else 0.38)), 0.18, 0.78)
+			g_mat.albedo_color = Color(base_col.r, base_col.g, base_col.b, gl_op)
+			g_mat.roughness = clampf(rough_v, 0.04, 0.28)
+			g_mat.metallic = clampf(metal_v if ex.has("metalness") else 0.24, 0.0, 0.65)
+			g_mat.metallic_specular = 0.88
 			g_mat.vertex_color_use_as_albedo = true
 			g_mat.vertex_color_is_srgb = false
 			if load_textures and tex_rel != "" and fam_key != "":
@@ -385,6 +429,12 @@ func _build_material_map(state: GLTFState, needed: Dictionary = {}) -> Dictionar
 				psm.set_shader_parameter("uv_offset", uv_of)
 				var lin_base := base_col.srgb_to_linear()
 				psm.set_shader_parameter("colour", Vector3(lin_base.r * gain, lin_base.g * gain, lin_base.b * gain))
+				if bool(ex.get("triplanar", false)):
+					var sc_arr: Array = F.get("scale", [0.4, 0.4]) if F.get("scale") is Array else [0.4, 0.4]
+					var sc_m := maxf(0.05, float(sc_arr[0]) if sc_arr.size() >= 1 else 0.4)
+					psm.set_shader_parameter("triplanar", true)
+					psm.set_shader_parameter("tri_per_m", 1.0 / sc_m)
+					psm.set_shader_parameter("tri_gain", 1.0)
 				# For mapOnly detail packs (mechs, catalog, motor-vehicles without roughnessMap/nrcMap), bind library normal/roughness maps when present on disk, else material scalars!
 				var files: Dictionary = F.get("files", {})
 				var has_r := (int(F.get("packVersion", 1)) == 2 and files.has("nrcMap")) or files.has("roughnessMap")
@@ -410,6 +460,11 @@ func _build_material_map(state: GLTFState, needed: Dictionary = {}) -> Dictionar
 							has_r = true
 				if not has_r:
 					psm.set_shader_parameter("roughness_k", rough_v)
+				elif ex.has("specular") and rough_v < 0.48:
+					# Scale matte library roughness down for glazed ceramic, lacquer, jade, obsidian, nacre, water & gilt metals
+					psm.set_shader_parameter("roughness_k", clampf(rough_v / 0.52, 0.16, 1.0))
+				if ex.has("specular"):
+					psm.set_shader_parameter("specular_k", clampf(float(ex["specular"]), 0.0, 1.0))
 				if not F.has("metal") or ex.has("metalness"):
 					psm.set_shader_parameter("metal", metal_v)
 				swap[imp] = psm

@@ -4,7 +4,7 @@
    the plot centre on the ground, +z the front (the door side), metres. Each body is the builder's
    vnBody (hollow when the item exists); `poly` is its outer face, `y` its base, `levels` its
    storey heights.
-   Furniture culture: iziz (kits/catalog/krator-master-furniture-iziz.js), chained to generic.
+   Furniture culture: marr (kits/catalog/krator-master-furniture-marr.js), chained to iziz, talia, dasri, generic.
    Wealth from the def's tag: poor 0.2, middle 0.5, rich 0.8, civic 0.65.
    The governor's palace (mar_governor_palace) uses the shared vassal palace blueprint (same room
    cells, partitions, doors, and seven corner/flank pavilions as talia.js and pylon.js), drawn by
@@ -18,8 +18,9 @@
   const POOR = 0.2, MID = 0.5, RICH = 0.8, CIVIC = 0.65;
   const SF = ['single-family dwelling'], MF = ['multi-family dwelling'], CIV = ['civic'];
   const SEATS = IX.SEAT_TYPES, ITEM = IX.ITEM_ROLES, FOOD = IX.FOOD_ROLES, SURFACE = IX.SURFACE_GROUP;
-  if (!IX.CULTURE_FAMILY['marr-dasri']) IX.CULTURE_FAMILY['marr-dasri'] = ['dasri', 'iziz', 'eastabyss', 'nomad', 'generic'];
-  const marKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = w || 1.4; } };
+  if (!IX.CULTURE_FAMILY.marr) IX.CULTURE_FAMILY.marr = ['iziz', 'talia', 'dasri', 'generic'];
+  if (!IX.CULTURE_FAMILY['marr-dasri']) IX.CULTURE_FAMILY['marr-dasri'] = ['dasri', 'marr', 'iziz', 'eastabyss', 'nomad', 'generic'];
+  const marKind = function (k, spec, alias, w) { if (!IX.PROGRAMS[k]) { IX.PROGRAMS[k] = spec; IX.KIND_ALIAS[k] = alias; IX.KIND_WEIGHT[k] = (w == null ? 1.4 : w); } };
   marKind('ds_mafraj', {
     require: [{ need: 'diwan', types: ['seating'], n: 2 }, { need: 'qishr hearth', types: ['brazier', 'stove'], n: 1 }, { need: 'cupboard', types: ['storage'], roles: ITEM, n: 1 }],
     optional: [{ types: ['table'], max: 2 }, { types: SEATS, max: 3 }, { types: ['rug', 'banner', 'art'], max: 2 }, { types: ['lamp'], max: 2 }, SURFACE],
@@ -36,7 +37,7 @@
     extra: 5
   }, ['shop', 'store', 'workshop', 'market', 'yard'], 1.5);
   const L = [];
-  const add = function (it) { it.culture = it.culture || 'iziz'; L.push(it); return it; };
+  const add = function (it) { it.culture = it.culture || 'marr'; L.push(it); return it; };
 
   /* ---------------- COURTYARDS & GRID-BREAK LOTS (70m) */
   add({ key: 'mar_grid_break_lots', name: 'Grid-break expanded N/S lots & lane', wealth: MID, types: ['market/shop'].concat(MF), units: 2, lot: [20, 28],
@@ -578,5 +579,5 @@
   ];
   for (const [key, name, lot, wealth, types, why] of SKIP) add({ key: key, name: name, lot: lot, wealth: wealth, types: types, skip: why });
 
-  IX.sets.add({ set: 'marr', title: 'Marr (Porta Marr)', culture: 'iziz', items: L });
+  IX.sets.add({ set: 'marr', title: 'Marr (Porta Marr)', culture: 'marr', items: L });
 })(KratorInteriors);

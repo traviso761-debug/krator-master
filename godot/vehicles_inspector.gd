@@ -162,6 +162,7 @@ var _obj_comment_copy_btn: Button = null
 var _mat_pier_wood: StandardMaterial3D = null
 var _mat_pier_pile: StandardMaterial3D = null
 var _mat_quay_stone: StandardMaterial3D = null
+var _mat_display_wall: StandardMaterial3D = null
 var _mat_bollard: StandardMaterial3D = null
 var _mat_proving_ground: StandardMaterial3D = null
 var _mat_pad_concrete: StandardMaterial3D = null
@@ -171,9 +172,12 @@ var _mat_sleeper: StandardMaterial3D = null
 var _mat_rail_steel: StandardMaterial3D = null
 var _mat_scale_human: StandardMaterial3D = null
 var _human_mesh: ArrayMesh = null
+var _placard_post_mesh: CylinderMesh = null
 
 # CLI / Screenshot automation
 var _cli_piece := ""
+var _cli_keys := PackedStringArray()
+var _cli_anchor := ""
 var _cli_view := ""
 var _cli_cam := ""
 var _cli_inspect_center := false
@@ -234,6 +238,10 @@ func _parse_startup_context() -> void:
 				current_collection = cid
 		elif arg.begins_with("--culture="):
 			current_culture = arg.trim_prefix("--culture=").strip_edges()
+		elif arg.begins_with("--keys="):
+			_cli_keys = arg.trim_prefix("--keys=").strip_edges().split(",", false)
+		elif arg.begins_with("--anchor="):
+			_cli_anchor = arg.trim_prefix("--anchor=").strip_edges().to_lower()
 		elif arg.begins_with("--piece="):
 			_cli_piece = arg.trim_prefix("--piece=").strip_edges()
 			# Automatically switch to the collection owning _cli_piece if needed
@@ -296,6 +304,10 @@ func _init_shared_materials() -> void:
 	_mat_quay_stone.albedo_color = Color(0.52, 0.48, 0.41)
 	_mat_quay_stone.roughness = 0.88
 
+	_mat_display_wall = StandardMaterial3D.new()
+	_mat_display_wall.albedo_color = Color(0.68, 0.64, 0.56)
+	_mat_display_wall.roughness = 0.89
+
 	_mat_bollard = StandardMaterial3D.new()
 	_mat_bollard.albedo_color = Color(0.18, 0.16, 0.14)
 	_mat_bollard.metallic = 0.55
@@ -331,13 +343,20 @@ func _init_shared_materials() -> void:
 	_mat_scale_human.albedo_color = Color(0.76, 0.62, 0.38)
 	_mat_scale_human.metallic = 0.25
 	_mat_scale_human.roughness = 0.55
+	_human_mesh = _build_scale_human_mesh()
+	if _human_mesh.get_surface_count() > 0:
+		_human_mesh.surface_set_material(0, _mat_scale_human)
+
+	_placard_post_mesh = CylinderMesh.new()
+	_placard_post_mesh.top_radius = 0.032
+	_placard_post_mesh.bottom_radius = 0.042
+	_placard_post_mesh.height = 1.42
+	_placard_post_mesh.material = _mat_bollard
 
 	var wsh := Shader.new()
 	wsh.code = WATER_SHADER_CODE
 	water_mat = ShaderMaterial.new()
 	water_mat.shader = wsh
-
-	_human_mesh = _build_scale_human_mesh()
 
 
 static func _build_scale_human_mesh() -> ArrayMesh:
@@ -860,25 +879,56 @@ func _rebuild_stage() -> void:
 	var active_cols: Array = collection_ids.duplicate() if current_collection == "all" else [current_collection]
 	_refresh_culture_dropdown(active_cols)
 
+	var cols: Dictionary = manifest.get("collections", {})
+	var key_filter := {}
+	if not _cli_keys.is_empty():
+		for kv in _cli_keys:
+			var ks := str(kv).strip_edges()
+			if ks != "":
+				key_filter[ks] = true
+
+	loader.only_protos.clear()
+	if not key_filter.is_empty():
+		for cid_v in active_cols:
+			var cid := str(cid_v)
+			if loader.loaded_collections.has(cid):
+				continue
+			var pmap_f: Dictionary = (cols.get(cid, {}) as Dictionary).get("pieces", {})
+			for ks in key_filter:
+				if pmap_f.has(ks):
+					var nv := maxi(1, int((pmap_f[ks] as Dictionary).get("variants", 1)))
+					for vi in nv:
+						loader.only_protos["%s:%s#%d" % [cid, ks, vi]] = true
+
 	for cid_v in active_cols:
 		loader.ensure_collection(str(cid_v))
 
 	var water_items: Array = []
 	var land_items: Array = []
-	var cols: Dictionary = manifest.get("collections", {})
 
 	for cid_v in active_cols:
 		var cid := str(cid_v)
 		var cinfo: Dictionary = cols.get(cid, {})
 		var is_water := bool(cinfo.get("waterline", false))
 		var pmap: Dictionary = cinfo.get("pieces", {})
-		var porder: Array = cinfo.get("order", pmap.keys())
+		var porder: Array = []
+		if not _cli_keys.is_empty():
+			for kv in _cli_keys:
+				var ks := str(kv).strip_edges()
+				if pmap.has(ks) and not porder.has(ks):
+					porder.append(ks)
+		else:
+			porder = cinfo.get("order", pmap.keys())
 		for pk_v in porder:
 			var pkey := str(pk_v)
 			if not pmap.has(pkey):
 				continue
+			if not key_filter.is_empty() and not key_filter.has(pkey):
+				continue
 			var pd: Dictionary = pmap[pkey]
 			if current_culture != "" and str(pd.get("culture", "")) != current_culture:
+				continue
+			if _cli_anchor != "" and str(pd.get("anchor", "floor")).to_lower() != _cli_anchor:
 				continue
 			var n_vars := maxi(1, int(pd.get("variants", 1)))
 			if show_all_variants:
@@ -1267,13 +1317,38 @@ func _build_causeway_bridge(land_x_right: float, harbor_x0: float) -> void:
 	stage_root.add_child(ramp)
 
 
+static func _emit_box_multimesh(parent: Node3D, node_name: String, mat: Material, xf_list: Array) -> void:
+	if xf_list.is_empty():
+		return
+	var bm := BoxMesh.new()
+	bm.size = Vector3.ONE
+	bm.material = mat
+	_emit_mesh_multimesh(parent, node_name, bm, xf_list)
+
+
+static func _emit_mesh_multimesh(parent: Node3D, node_name: String, msh: Mesh, xf_list: Array) -> void:
+	if xf_list.is_empty() or msh == null:
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = msh
+	mm.instance_count = xf_list.size()
+	for i in xf_list.size():
+		mm.set_instance_transform(i, xf_list[i] as Transform3D)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = mm
+	parent.add_child(mmi)
+
+
 func _build_proving_ground_zone(items: Array, right_edge_x: float, grow_left: bool, bounds: Dictionary, strips: Array) -> void:
 	var pg_node := Node3D.new()
 	pg_node.name = "ProvingGround"
 	stage_root.add_child(pg_node)
 
-	# Group into clean rows (~95 m wide) keeping rail rolling stock together on continuous steel tracks!
+	# Group into clean rows keeping rail rolling stock together on continuous steel tracks!
 	var use_trimesh := items.size() <= 65
+	var dense_batch := items.size() > 260
 	var non_rail: Array = []
 	var rail_items: Array = []
 	for it_v in items:
@@ -1294,9 +1369,11 @@ func _build_proving_ground_zone(items: Array, right_edge_x: float, grow_left: bo
 		var it2: Dictionary = it_v
 		var pd2: Dictionary = it2["piece"]
 		var is_r := bool(pd2.get("rail", false))
-		var w := maxf(1.5, float(pd2.get("w", 3.5)))
-		var slot_w := w + clampf(w * 0.55, 2.8, 11.0)
-		if not cur_row.is_empty() and (is_r != cur_is_rail or cur_span + slot_w > 110.0):
+		var is_prop2 := str(it2.get("col_id", "")) == "catalog-props"
+		var w := maxf(1.05 if is_prop2 else 1.5, float(pd2.get("w", 3.5)))
+		var slot_w := w + clampf(w * 0.55, 1.35 if is_prop2 else 2.8, 11.0)
+		var row_budget := 78.0 if is_prop2 else 110.0
+		if not cur_row.is_empty() and (is_r != cur_is_rail or cur_span + slot_w > row_budget):
 			rows.append({"items": cur_row, "rail": cur_is_rail})
 			cur_row = []
 			cur_span = 0.0
@@ -1306,27 +1383,47 @@ func _build_proving_ground_zone(items: Array, right_edge_x: float, grow_left: bo
 	if not cur_row.is_empty():
 		rows.append({"items": cur_row, "rail": cur_is_rail})
 
+	var xf_pad_conc: Array = []
+	var xf_pad_trim: Array = []
+	var xf_disp_wall: Array = []
+	var xf_wood: Array = []
+	var xf_stone: Array = []
+	var xf_humans: Array = []
+	var xf_posts: Array = []
+
 	var z_cursor := 0.0
 	var min_x := right_edge_x if grow_left else 0.0
 	var max_x := right_edge_x if grow_left else 0.0
+	var spawned_count := 0
 
 	for ri in rows.size():
 		var rdict: Dictionary = rows[ri]
 		var ritems: Array = rdict["items"]
 		var is_rail_row := bool(rdict["rail"])
 
-		var row_max_d := 2.6
-		var row_max_h := 2.4
+		var row_max_d := 1.8
+		var row_max_h := 2.2
 		var total_w := 0.0
 		for it_v in ritems:
-			var pd0: Dictionary = (it_v as Dictionary)["piece"]
-			var w0 := maxf(1.5, float(pd0.get("w", 3.5)))
-			row_max_d = maxf(row_max_d, float(pd0.get("d", 3.0)))
-			row_max_h = maxf(row_max_h, float(pd0.get("h", 2.5)))
-			total_w += w0 + clampf(w0 * 0.55, 2.8, 11.0)
+			var it0: Dictionary = it_v
+			var pd0: Dictionary = it0["piece"]
+			var is_prop0 := str(it0.get("col_id", "")) == "catalog-props"
+			var w0 := maxf(1.05 if is_prop0 else 1.5, float(pd0.get("w", 3.5)))
+			var d0 := maxf(1.10 if is_prop0 else 1.8, float(pd0.get("d", 3.0)))
+			var h0 := maxf(0.8, float(pd0.get("h", 2.5)))
+			var anc0 := str(pd0.get("anchor", "floor")).to_lower()
+			if anc0 == "ceiling":
+				h0 = maxf(3.05, h0 + 1.55)
+			elif anc0 == "wall":
+				h0 = maxf(2.55, float(pd0.get("mountY", 0.0)) + h0 + 0.35)
+			elif anc0 == "surface":
+				h0 += 0.80
+			row_max_d = maxf(row_max_d, d0)
+			row_max_h = maxf(row_max_h, h0)
+			total_w += w0 + clampf(w0 * 0.55, 1.35 if is_prop0 else 2.8, 11.0)
 
 		var pad_center_z := z_cursor + row_max_d * 0.5 + 2.0
-		var walk_lane_z := pad_center_z + row_max_d * 0.5 + 4.8
+		var walk_lane_z := pad_center_z + row_max_d * 0.5 + (3.4 if row_max_d < 3.2 else 4.8)
 		var x_start := (right_edge_x - total_w) if grow_left else (-total_w * 0.5)
 		var x_cursor := x_start
 
@@ -1340,55 +1437,103 @@ func _build_proving_ground_zone(items: Array, right_edge_x: float, grow_left: bo
 			if P.is_empty():
 				continue
 			var pmeta: Dictionary = P.get("meta", {})
-			var w := maxf(1.5, float(pmeta.get("w", pd3.get("w", 3.5))))
-			var d := maxf(1.8, float(pmeta.get("d", pd3.get("d", 5.0))))
-			var h := maxf(1.0, float(pmeta.get("h", pd3.get("h", 4.0))))
-			var gap_x := clampf(w * 0.55, 2.8, 11.0)
+			var is_prop3 := (cid == "catalog-props")
+			var real_w := maxf(0.05, float(pmeta.get("w", pd3.get("w", 3.5))))
+			var real_d := maxf(0.05, float(pmeta.get("d", pd3.get("d", 5.0))))
+			var real_h := maxf(0.05, float(pmeta.get("h", pd3.get("h", 4.0))))
+			var w := maxf(1.05 if is_prop3 else 1.5, real_w)
+			var d := maxf(1.10 if is_prop3 else 1.8, real_d)
+			var gap_x := clampf(w * 0.55, 1.35 if is_prop3 else 2.8, 11.0)
+
+			var anchor := str(pmeta.get("anchor", pd3.get("anchor", "floor"))).to_lower()
+			var mount_y := maxf(0.0, float(pmeta.get("mountY", pd3.get("mountY", 0.0))))
 
 			var unit_x := x_cursor + w * 0.5 + gap_x * 0.5
-			var rail_lift := 0.16 if is_rail_row else 0.03
-			var unit_pos := Vector3(unit_x, rail_lift, pad_center_z)
-			var rec := _spawn_unit_instance(it3, P, unit_pos, false, use_trimesh)
+			var unit_y := 0.16 if is_rail_row else 0.03
+			var eff_h := maxf(1.0, real_h)
+
+			if not is_rail_row:
+				if anchor == "surface":
+					# Dressed 0.76 m tabletop exhibition plinth so tabletop lamps/vessels/instruments sit at waist height
+					var pl_w := maxf(0.56, real_w + 0.22)
+					var pl_d := maxf(0.56, real_d + 0.22)
+					xf_stone.append(Transform3D(Basis.IDENTITY.scaled(Vector3(pl_w, 0.70, pl_d)), Vector3(unit_x, 0.03 + 0.35, pad_center_z)))
+					xf_wood.append(Transform3D(Basis.IDENTITY.scaled(Vector3(pl_w + 0.08, 0.06, pl_d + 0.08)), Vector3(unit_x, 0.03 + 0.73, pad_center_z)))
+					unit_y = 0.79
+					eff_h = 0.79 + real_h
+				elif anchor == "wall":
+					# Dressed plaster-and-timber architectural backing wall flush behind -real_d * 0.5
+					unit_y = 0.03 + mount_y
+					var wall_th := 0.18
+					var wall_w := maxf(1.30, real_w + 0.52)
+					var wall_h := maxf(2.50, mount_y + real_h + 0.32)
+					var wall_z := pad_center_z - real_d * 0.5 - wall_th * 0.5 + 0.004
+					xf_disp_wall.append(Transform3D(Basis.IDENTITY.scaled(Vector3(wall_w, wall_h, wall_th)), Vector3(unit_x, 0.03 + wall_h * 0.5, wall_z)))
+					xf_wood.append(Transform3D(Basis.IDENTITY.scaled(Vector3(wall_w + 0.08, 0.07, wall_th + 0.08)), Vector3(unit_x, 0.03 + wall_h + 0.035, wall_z)))
+					eff_h = wall_h + 0.10
+				elif anchor == "ceiling":
+					# Dressed timber pergola gantry crossbeam so chandeliers, censers & hanging lamps suspend cleanly overhead
+					var ceil_y := maxf(3.05, real_h + 1.55)
+					unit_y = ceil_y - real_h + 0.005
+					var g_span := maxf(1.80, real_w + 0.90)
+					var beam_d := maxf(0.22, minf(1.10, real_d * 0.45))
+					for sx in [-1.0, 1.0]:
+						xf_wood.append(Transform3D(Basis.IDENTITY.scaled(Vector3(0.14, ceil_y, 0.14)), Vector3(unit_x + sx * (g_span * 0.5), 0.03 + ceil_y * 0.5, pad_center_z)))
+					xf_wood.append(Transform3D(Basis.IDENTITY.scaled(Vector3(g_span + 0.34, 0.16, beam_d)), Vector3(unit_x, 0.03 + ceil_y + 0.08, pad_center_z)))
+					eff_h = ceil_y + 0.24
+
+			var unit_pos := Vector3(unit_x, unit_y, pad_center_z)
+			var with_collider := (not dense_batch) or (spawned_count < 240) or (pkey == _cli_piece)
+			var rec := _spawn_unit_instance(it3, P, unit_pos, false, use_trimesh, with_collider)
+			rec["anchor"] = anchor
+			rec["mount_y"] = mount_y
+			rec["eff_h"] = eff_h
 			rec["walk_pos"] = Vector3(unit_x, 0.05, walk_lane_z)
 			rec["deck_world"] = Vector3(unit_x + w * 0.5 + 1.8, 0.05, pad_center_z)
 
 			if is_rail_row:
 				_build_rail_pad(pg_node, Vector3(unit_x, 0.0, pad_center_z), d + 3.6)
 			else:
-				_build_inspection_pad(pg_node, Vector3(unit_x, 0.0, pad_center_z), w + 2.0, d + 2.2)
+				var pw := w + (1.1 if is_prop3 else 2.0)
+				var pd_len := d + (1.3 if is_prop3 else 2.2)
+				xf_pad_conc.append(Transform3D(Basis.IDENTITY.scaled(Vector3(pw, 0.03, pd_len)), Vector3(unit_x, 0.015, pad_center_z)))
+				for sz in [-1.0, 1.0]:
+					xf_pad_trim.append(Transform3D(Basis.IDENTITY.scaled(Vector3(pw, 0.042, 0.09)), Vector3(unit_x, 0.021, pad_center_z + sz * (pd_len * 0.5))))
 
 			# 1.75 m human scale figure beside the pad + 3D Placard at +Z front of pad
-			var hmi := MeshInstance3D.new()
-			hmi.mesh = _human_mesh
-			hmi.material_override = _mat_scale_human
-			hmi.position = Vector3(unit_x + w * 0.5 + 0.95, 0.02, pad_center_z + minf(1.8, d * 0.3))
-			placard_root.add_child(hmi)
+			xf_humans.append(Transform3D(Basis.IDENTITY, Vector3(unit_x + w * 0.5 + (0.62 if is_prop3 else 0.95), 0.02, pad_center_z + minf(1.5, d * 0.28))))
 
-			_spawn_placard(rec, Vector3(unit_x, 0.0, pad_center_z + d * 0.5 + 1.55))
+			var plac_pos := Vector3(unit_x, 0.0, pad_center_z + d * 0.5 + (1.05 if is_prop3 else 1.55))
+			xf_posts.append(Transform3D(Basis.IDENTITY, plac_pos + Vector3(0.0, 0.71, 0.0)))
+			if (not dense_batch) or (spawned_count < 220) or (pkey == _cli_piece):
+				_spawn_placard_label(rec, plac_pos)
 
+			spawned_count += 1
 			min_x = minf(min_x, unit_x - w * 0.5 - 6.0)
 			max_x = maxf(max_x, unit_x + w * 0.5 + 6.0)
 			bounds["min_x"] = minf(float(bounds["min_x"]), min_x)
 			bounds["max_x"] = maxf(float(bounds["max_x"]), max_x)
 			bounds["min_z"] = minf(float(bounds["min_z"]), pad_center_z - d * 0.5 - 8.0)
 			bounds["max_z"] = maxf(float(bounds["max_z"]), walk_lane_z + 8.0)
-			bounds["max_h"] = maxf(float(bounds["max_h"]), row_max_h)
+			bounds["max_h"] = maxf(float(bounds["max_h"]), maxf(row_max_h, eff_h))
 
 			x_cursor += w + gap_x
 
 		# Paved walkway avenue in front (+Z) of the row
 		var av_w := maxf(20.0, x_cursor - x_start + 8.0)
 		var av_cx := x_start + (x_cursor - x_start) * 0.5
-		var av_mi := MeshInstance3D.new()
-		var av_bm := BoxMesh.new()
-		av_bm.size = Vector3(av_w, 0.03, 4.4)
-		av_bm.material = _mat_pad_concrete
-		av_mi.mesh = av_bm
-		av_mi.position = Vector3(av_cx, 0.015, walk_lane_z)
-		pg_node.add_child(av_mi)
-		strips.append({"x0": av_cx - av_w * 0.5, "x1": av_cx + av_w * 0.5, "z": walk_lane_z, "w": 4.4, "name": "Motor Pool Row %d" % (ri + 1)})
+		xf_pad_conc.append(Transform3D(Basis.IDENTITY.scaled(Vector3(av_w, 0.03, 4.0)), Vector3(av_cx, 0.015, walk_lane_z)))
+		strips.append({"x0": av_cx - av_w * 0.5, "x1": av_cx + av_w * 0.5, "z": walk_lane_z, "w": 4.0, "name": "Motor Pool Row %d" % (ri + 1)})
 
-		z_cursor = walk_lane_z + clampf(row_max_h * 0.35 + 6.0, 7.0, 18.0)
+		z_cursor = walk_lane_z + clampf(row_max_h * 0.35 + (4.6 if items.size() > 120 else 6.0), 5.4, 18.0)
+
+	_emit_box_multimesh(pg_node, "InspectionPads", _mat_pad_concrete, xf_pad_conc)
+	_emit_box_multimesh(pg_node, "InspectionPadTrims", _mat_pad_trim, xf_pad_trim)
+	_emit_box_multimesh(pg_node, "ArchitecturalBackingWalls", _mat_display_wall, xf_disp_wall)
+	_emit_box_multimesh(pg_node, "ArchitecturalTimberFrames", _mat_pier_wood, xf_wood)
+	_emit_box_multimesh(pg_node, "ExhibitionPlinths", _mat_quay_stone, xf_stone)
+	_emit_mesh_multimesh(placard_root, "HumanScaleFigures", _human_mesh, xf_humans)
+	_emit_mesh_multimesh(placard_root, "PlacardPosts", _placard_post_mesh, xf_posts)
 
 	# Dressed Proving Ground Ground Collider & Surface
 	var pad_ext := 220.0
@@ -1419,26 +1564,6 @@ func _build_proving_ground_zone(items: Array, right_edge_x: float, grow_left: bo
 	gbody.add_child(gmi)
 	gbody.set_meta("krator_ground", true)
 	pg_node.add_child(gbody)
-
-
-func _build_inspection_pad(parent: Node3D, center: Vector3, pw: float, pd: float) -> void:
-	var pmi := MeshInstance3D.new()
-	var pbm := BoxMesh.new()
-	pbm.size = Vector3(pw, 0.03, pd)
-	pbm.material = _mat_pad_concrete
-	pmi.mesh = pbm
-	pmi.position = center + Vector3(0.0, 0.015, 0.0)
-	parent.add_child(pmi)
-
-	# Subtle brass corner/edge curb along front & back
-	for sz in [-1.0, 1.0]:
-		var tmi := MeshInstance3D.new()
-		var tbm := BoxMesh.new()
-		tbm.size = Vector3(pw, 0.042, 0.10)
-		tbm.material = _mat_pad_trim
-		tmi.mesh = tbm
-		tmi.position = center + Vector3(0.0, 0.021, sz * (pd * 0.5))
-		parent.add_child(tmi)
 
 
 func _build_rail_pad(parent: Node3D, center: Vector3, track_len: float) -> void:
@@ -1479,7 +1604,7 @@ func _build_rail_pad(parent: Node3D, center: Vector3, track_len: float) -> void:
 		parent.add_child(rmi)
 
 
-func _spawn_unit_instance(item: Dictionary, P: Dictionary, world_pos: Vector3, is_water: bool, use_trimesh: bool = true) -> Dictionary:
+func _spawn_unit_instance(item: Dictionary, P: Dictionary, world_pos: Vector3, is_water: bool, use_trimesh: bool = true, with_collider: bool = true) -> Dictionary:
 	var cid := str(item["col_id"])
 	var cinfo: Dictionary = item["col_info"]
 	var pkey := str(item["key"])
@@ -1524,7 +1649,7 @@ func _spawn_unit_instance(item: Dictionary, P: Dictionary, world_pos: Vector3, i
 			"non_structural": non_struct,
 		})
 
-		if use_trimesh and not non_struct and col_faces.size() < 120000:
+		if with_collider and use_trimesh and not non_struct and col_faces.size() < 120000:
 			_append_mesh_faces(col_faces, surf.get("arrays", []), 36000)
 
 	var real_w := maxf(0.05, float(pmeta.get("w", pd.get("w", 4.0))))
@@ -1536,25 +1661,27 @@ func _spawn_unit_instance(item: Dictionary, P: Dictionary, world_pos: Vector3, i
 	var draft := float(pmeta.get("draft", pd.get("draft", 0.0)))
 	var deck_y := float(pmeta.get("deckY", pd.get("deckY", 0.0)))
 
-	var sb := StaticBody3D.new()
-	sb.name = "UnitCollider"
-	if use_trimesh and col_faces.size() >= 9:
-		var cs := CollisionShape3D.new()
-		var cshape := ConcavePolygonShape3D.new()
-		cshape.backface_collision = true
-		cshape.set_faces(col_faces)
-		cs.shape = cshape
-		sb.add_child(cs)
-	else:
-		# Fast bounding deck/chassis/pedestal collider for dense 200+ item collections
-		var cs2 := CollisionShape3D.new()
-		var bshape := BoxShape3D.new()
-		var box_h := maxf(0.8, deck_y + draft) if is_water else h
-		bshape.size = Vector3(maxf(0.5, w * 0.88), box_h, maxf(0.5, d * 0.88))
-		cs2.shape = bshape
-		cs2.position = Vector3(0.0, (deck_y - draft) * 0.5 if is_water else h * 0.5, 0.0)
-		sb.add_child(cs2)
-	unode.add_child(sb)
+	var sb: StaticBody3D = null
+	if with_collider:
+		sb = StaticBody3D.new()
+		sb.name = "UnitCollider"
+		if use_trimesh and col_faces.size() >= 9:
+			var cs := CollisionShape3D.new()
+			var cshape := ConcavePolygonShape3D.new()
+			cshape.backface_collision = true
+			cshape.set_faces(col_faces)
+			cs.shape = cshape
+			sb.add_child(cs)
+		else:
+			# Fast bounding deck/chassis/pedestal collider for dense 200+ item collections
+			var cs2 := CollisionShape3D.new()
+			var bshape := BoxShape3D.new()
+			var box_h := maxf(0.8, deck_y + draft) if is_water else h
+			bshape.size = Vector3(maxf(0.5, w * 0.88), box_h, maxf(0.5, d * 0.88))
+			cs2.shape = bshape
+			cs2.position = Vector3(0.0, (deck_y - draft) * 0.5 if is_water else h * 0.5, 0.0)
+			sb.add_child(cs2)
+		unode.add_child(sb)
 
 	# Register light fixtures (headlights, taillights, ship lanterns, plasma cells, mech optics)
 	var fix_arr: Array = pmeta.get("fixtures", [])
@@ -1598,6 +1725,7 @@ func _spawn_unit_instance(item: Dictionary, P: Dictionary, world_pos: Vector3, i
 		"blurb": str(pd.get("blurb", "")),
 		"crew": pd.get("crew", 1),
 		"rail": bool(pd.get("rail", false)),
+		"anchor": str(pmeta.get("anchor", pd.get("anchor", "floor"))),
 		"w": real_w,
 		"d": real_d,
 		"h": real_h,
@@ -1615,8 +1743,9 @@ func _spawn_unit_instance(item: Dictionary, P: Dictionary, world_pos: Vector3, i
 	}
 	unode.set_meta("krator_vehicle_record", rec)
 	unode.set_meta("krator_piece_record", rec)
-	sb.set_meta("krator_vehicle_record", rec)
-	sb.set_meta("krator_piece_record", rec)
+	if sb != null:
+		sb.set_meta("krator_vehicle_record", rec)
+		sb.set_meta("krator_piece_record", rec)
 	placed_units.append(rec)
 	return rec
 
@@ -1663,28 +1792,14 @@ static func _make_lamp_bulb(local_pos: Vector3, col: Color, radius: float) -> Me
 	return mi
 
 
-func _spawn_placard(rec: Dictionary, pos: Vector3) -> void:
-	var pnode := Node3D.new()
-	pnode.position = pos
-	placard_root.add_child(pnode)
-
-	var post := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.032
-	cyl.bottom_radius = 0.042
-	cyl.height = 1.42
-	cyl.material = _mat_bollard
-	post.mesh = cyl
-	post.position = Vector3(0.0, 0.71, 0.0)
-	pnode.add_child(post)
-
+func _spawn_placard_label(rec: Dictionary, pos: Vector3) -> void:
 	var v_tag := " (%s)" % str(rec["variant_name"]) if int(rec["variants_total"]) > 1 else ""
 	var dim_s := "%.1f×%.1f×%.1f m" % [float(rec["d"]), float(rec["w"]), float(rec["h"])]
 	if bool(rec["waterline"]) and float(rec["draft"]) > 0.05:
 		dim_s += " (draft %.1f m)" % float(rec["draft"])
 
 	var lbl := Label3D.new()
-	lbl.position = Vector3(0.0, 1.72, 0.0)
+	lbl.position = pos + Vector3(0.0, 1.72, 0.0)
 	lbl.pixel_size = 0.0042
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.modulate = Color(0.96, 0.90, 0.72)
@@ -1696,7 +1811,15 @@ func _spawn_placard(rec: Dictionary, pos: Vector3) -> void:
 		str(rec["culture"]), str(rec["role"] if str(rec["role"]) != "" else rec["family"]),
 		dim_s, _fmt_int(int(rec["tris"]))
 	]
-	pnode.add_child(lbl)
+	placard_root.add_child(lbl)
+
+
+func _spawn_placard(rec: Dictionary, pos: Vector3) -> void:
+	var post := MeshInstance3D.new()
+	post.mesh = _placard_post_mesh
+	post.position = pos + Vector3(0.0, 0.71, 0.0)
+	placard_root.add_child(post)
+	_spawn_placard_label(rec, pos)
 
 
 # ==============================================================================
@@ -1720,8 +1843,9 @@ func _populate_pois_and_minimap(bounds: Dictionary, strips: Array) -> void:
 		"walk": false,
 	})
 
-	for u_v in placed_units:
-		var u: Dictionary = u_v
+	var poi_cap := mini(placed_units.size(), 240)
+	for pi_idx in poi_cap:
+		var u: Dictionary = placed_units[pi_idx]
 		var upos: Vector3 = u["pos"]
 		var uw := float(u["w"])
 		var ud := float(u["d"])
@@ -1754,8 +1878,9 @@ func _populate_pois_and_minimap(bounds: Dictionary, strips: Array) -> void:
 				mm.add_strip(Vector2(float(st["x0"]), float(st["z0"])), Vector2(float(st["x0"]), float(st["z1"])), float(st["w"]), {"tag": "road", "name": "Harbor Head-Quay"})
 			else:
 				mm.add_strip(Vector2(float(st["x0"]), float(st["z"])), Vector2(float(st["x1"]), float(st["z"])), float(st["w"]), {"tag": "road", "name": str(st.get("name", "Pier"))})
+		var rect_stride := maxi(1, int(ceil(float(placed_units.size()) / 600.0)))
 		var label_stride := maxi(1, int(ceil(float(placed_units.size()) / 18.0)))
-		for ui in placed_units.size():
+		for ui in range(0, placed_units.size(), rect_stride):
 			var r: Dictionary = placed_units[ui]
 			var lp: Vector3 = r["pos"]
 			var hw := float(r["w"]) * 0.5
@@ -1766,8 +1891,10 @@ func _populate_pois_and_minimap(bounds: Dictionary, strips: Array) -> void:
 				"name": "%s (%s)" % [str(r["name"]), str(r["key"])],
 				"piece_key": str(r["key"]),
 			})
-			if ui % label_stride == 0:
-				mm.add_label(lp.x, lp.z, str(r["key"]), {"size": 9, "col": Color(0.95, 0.90, 0.76)})
+		for ui2 in range(0, placed_units.size(), label_stride):
+			var r2: Dictionary = placed_units[ui2]
+			var lp2: Vector3 = r2["pos"]
+			mm.add_label(lp2.x, lp2.z, str(r2["key"]), {"size": 9, "col": Color(0.95, 0.90, 0.76)})
 		mm.reset_view()
 
 
@@ -1787,12 +1914,12 @@ func _place_default_overview(bounds: Dictionary) -> void:
 		var hd := float(u["d"]) * 0.5
 		sx0 = minf(sx0, p.x - hw); sx1 = maxf(sx1, p.x + hw)
 		sz0 = minf(sz0, p.z - hd); sz1 = maxf(sz1, p.z + hd)
-		max_h = maxf(max_h, float(u["h"]))
+		max_h = maxf(max_h, float(u.get("eff_h", u["h"])))
 	var cx := (sx0 + sx1) * 0.5
 	var cz := (sz0 + sz1) * 0.5
-	var span := maxf(10.0, maxf(sx1 - sx0, sz1 - sz0))
-	var eye := Vector3(cx - span * 0.25, clampf(span * 0.24 + max_h * 0.26, 3.4, 90.0), sz1 + span * 0.36)
-	var tgt := Vector3(cx, clampf(max_h * 0.26, 0.80, 18.0), cz)
+	var span := maxf(8.5, maxf(sx1 - sx0, sz1 - sz0))
+	var eye := Vector3(cx - span * 0.11, clampf(span * 0.27 + max_h * 0.30, 3.6, 95.0), sz1 + span * 0.56)
+	var tgt := Vector3(cx, clampf(max_h * 0.30, 0.95, 18.0), cz)
 	_place_viewer(eye, tgt, false)
 	# Also park walker safely on the first pier or walkway so pressing `F` immediately walks!
 	var u0: Dictionary = placed_units[0]

@@ -268,3 +268,179 @@ FURN({
     }
   }
 });
+
+/* ======== Wave #3 Pylon Arcology & Monolith Salvage Expansion (+8 pieces -> 16 total) ======== */
+
+/* 9. Salvage Capsule-Tank Double Bunk */
+FURN({
+  key: 'pylon_capsule_tank_bunk', name: 'Salvaged Ancient capsule-tank double bunk',
+  culture: 'pylon', tier: 'common', type: 'bed', role: 'bunk', setting: 'indoor',
+  rooms: ['bedroom', 'dormitory', 'barracks', 'cottage'], anchor: 'wall', clearance: { front: 0.65 },
+  materials: ['stone', 'plastic', 'metal', 'timber', 'cloth'],
+  w: 2.08, d: 0.96, h: 1.82, variants: 1,
+  build: function (F) {
+    const conc = F.col('concrete'), pan = F.col('ancientPanel'), gun = F.col('gunmetal'), org = F.col('orangeRender');
+    /* Board-formed concrete end bulkheads flush to z = -0.48 + orange berth liners */
+    for (const sx of [-0.97, 0.97]) {
+      F.box(sx, 0, 0, 0.14, 1.82, 0.96, 0, conc, 'stone');
+      F.box(sx * 0.92, 0.28, 0, 0.04, 0.56, 0.84, 0, org, 'stone');
+      F.box(sx * 0.92, 1.06, 0, 0.04, 0.56, 0.84, 0, org, 'stone');
+    }
+    F.box(0, 0, -0.45, 1.80, 1.80, 0.06, 0, pan, 'plastic');
+    for (const by of [0.28, 1.06]) {
+      F.box(0, by, 0.02, 1.80, 0.08, 0.88, 0, pan, 'plastic');
+      F.box(0, by + 0.08, 0.44, 1.24, 0.09, 0.035, 0, F.col('walnut'), 'wood');
+      F.pillow(0, by + 0.13, 0.02, 1.74, 0.10, 0.80, 0, F.col('linenWhite'), 'cloth', { side: 0.55 });
+      F.pillow(0.24, by + 0.18, 0.02, 1.16, 0.05, 0.78, 0, F.col('orangeLeather'), 'cloth', { side: 0.5 });
+      F.bolster(-0.66, by + 0.22, 0.02, 0.68, 0.075, F.TAU / 4, F.col('orangeLeather'), 'cloth');
+    }
+    for (const lx of [0.54, 0.82]) F.rod(lx, 0.04, 0.47, lx, 1.56, 0.47, 0.016, gun, 'metal');
+    for (const ry of [0.34, 0.64, 0.94, 1.24]) F.rod(0.54, ry, 0.47, 0.82, ry, 0.47, 0.013, F.col('steelBright'), 'metal');
+  }
+});
+
+/* 10. Neo-Ancient Orange Pill-Niche Shelving */
+FURN({
+  key: 'pylon_pill_niche_shelving', name: 'Neo-Ancient orange pill-niche shelving wall',
+  culture: 'pylon', tier: 'common', type: 'shelf', role: 'bookcase', setting: 'indoor',
+  rooms: ['living', 'study', 'library', 'hall', 'shop', 'store'], anchor: 'wall', clearance: { front: 0.55 },
+  materials: ['stone', 'timber', 'cloth', 'bronze'],
+  w: 1.68, d: 0.46, h: 1.96, variants: 1,
+  build: function (F) {
+    const wht = F.col('renderWhite'), org = F.col('orangeRender'), wal = F.col('walnut');
+    /* Monolithic #EEEBE5 render surround flush to z = -0.23 framing twin orange pill-niches */
+    F.box(0, 0, -0.19, 1.68, 1.96, 0.08, 0, wht, 'stone');
+    F.box(0, 0, 0.04, 1.68, 0.24, 0.38, 0, wht, 'stone');
+    F.box(0, 1.76, 0.04, 1.68, 0.20, 0.38, 0, wht, 'stone');
+    for (const px of [-0.76, 0, 0.76]) F.box(px, 0.24, 0.04, 0.16, 1.52, 0.38, 0, wht, 'stone');
+    for (const nx of [-0.38, 0.38]) {
+      F.box(nx, 0.24, -0.13, 0.60, 1.52, 0.04, 0, org, 'stone');
+      for (const sy of [0.62, 1.02, 1.42]) F.box(nx, sy, 0.03, 0.60, 0.035, 0.34, 0, wal, 'wood');
+      for (let b = 0; b < 4; b++) {
+        F.box(nx - 0.18 + b * 0.11, 0.655, 0.03, 0.085, 0.28, 0.24, 0, b % 2 === 0 ? F.col('orangeLeather') : F.col('linenWhite'), 'cloth');
+      }
+      F.lathe(nx, 1.055, 0.04, [[0.07, 0], [0.11, 0.14], [0.08, 0.26]], 0, F.col('copperCoil'), 'bronze', { nu: 12 });
+    }
+  }
+});
+
+/* 11. Monolith Relic Assay Vitrine (Court Electric/Cyan Tier) */
+FURN({
+  key: 'pylon_monolith_relic_vitrine', name: 'Monolith relic assay vitrine pedestal',
+  culture: 'pylon', tier: 'court', type: 'workstation', job: 'customs', setting: 'indoor',
+  rooms: ['study', 'hall', 'shop', 'workshop', 'library'], anchor: 'floor', clearance: { front: 0.65, back: 0.55 },
+  materials: ['stone', 'timber', 'metal', 'glass', 'emissive', 'bronze'],
+  w: 0.96, d: 0.72, h: 1.52, variants: 1,
+  build: function (F) {
+    const conc = F.col('concrete'), wal = F.col('walnut'), gun = F.col('gunmetal');
+    F.box(0, 0, 0, 0.92, 0.82, 0.68, 0, conc, 'stone');
+    F.box(0, 0.16, 0.33, 0.68, 0.48, 0.03, 0, F.col('orangeRender'), 'stone');
+    F.box(0, 0.82, 0, 0.96, 0.06, 0.72, 0, wal, 'wood');
+    /* Gunmetal corner mullions, glass vitrine hood & glowing cyan Monolith core relic on brass cradle */
+    for (const sx of [-0.42, 0.42]) for (const sz of [-0.30, 0.30]) F.box(sx, 0.88, sz, 0.035, 0.58, 0.035, 0, gun, 'metal');
+    F.box(0, 1.46, 0, 0.90, 0.05, 0.66, 0, gun, 'metal');
+    F.box(0, 0.88, 0, 0.82, 0.58, 0.58, 0, F.col('cyanCell'), 'glass');
+    F.lathe(0, 0.88, 0, [[0.14, 0], [0.09, 0.08], [0.12, 0.12]], 0, F.col('brassTag'), 'bronze', { nu: 12 });
+    F.lathe(0, 1.00, 0, [[0.08, 0], [0.13, 0.16], [0.08, 0.32]], 0, F.col('cyanCell'), 'glow', { nu: 12 });
+    F.lamp(0, 1.16, 0, 0.55, 4);
+  }
+});
+
+/* 12. Crawler Mechanic's Standing Hex-Grille Tool Rack */
+FURN({
+  key: 'pylon_crawler_mechanic_tool_rack', name: "Crawler mechanic's gunmetal tool rack",
+  culture: 'pylon', tier: 'common', type: 'rack', role: 'rack', job: 'smithing', setting: 'indoor',
+  rooms: ['workshop', 'smithy', 'store', 'barracks'], anchor: 'wall', hung: false, clearance: { front: 0.65 },
+  materials: ['metal', 'stone', 'bronze'],
+  w: 1.46, d: 0.42, h: 1.72, variants: 1,
+  build: function (F) {
+    const gun = F.col('gunmetal'), stl = F.col('steelBright'), org = F.col('orangeRender');
+    /* Standing concrete foot-blocks & gunmetal tool frame flush to z = -0.21 */
+    for (const sx of [-0.64, 0.64]) {
+      F.box(sx, 0, 0, 0.14, 0.12, 0.42, 0, F.col('concrete'), 'stone');
+      F.box(sx, 0.12, -0.15, 0.06, 1.58, 0.08, 0, gun, 'metal');
+    }
+    F.box(0, 0.42, -0.02, 1.38, 0.06, 0.36, 0, gun, 'metal');
+    F.box(0, 0.72, -0.18, 1.32, 0.96, 0.04, 0, gun, 'metal');
+    F.box(0, 1.56, -0.15, 1.32, 0.12, 0.05, 0, org, 'stone');
+    /* Hung torque spanners, copper coils & hydraulic cylinders (0% English) */
+    for (let i = 0; i < 5; i++) {
+      const tx = -0.48 + i * 0.24;
+      F.rod(tx, 0.92, -0.14, tx, 1.44, -0.14, 0.016, stl, 'metal');
+      F.cyl(tx, 1.42, -0.14, 0.036, 0.04, Math.PI / 2, stl, 'metal');
+    }
+    for (const cx of [-0.36, 0, 0.36]) F.cyl(cx, 0.48, 0.0, 0.085, 0.18, 0, F.col('copperCoil'), 'bronze');
+  }
+});
+
+/* 13. Board-Formed Concrete & Walnut Dining Table */
+FURN({
+  key: 'pylon_concrete_dining_table', name: 'Board-formed concrete and walnut dining table',
+  culture: 'pylon', tier: 'common', type: 'table', setting: 'indoor',
+  rooms: ['hall', 'living', 'kitchen', 'tavern', 'cottage'], anchor: 'floor',
+  clearance: { front: 0.65, back: 0.65, left: 0.55, right: 0.55 },
+  materials: ['stone', 'timber', 'metal'],
+  w: 2.10, d: 0.98, h: 0.78, variants: 1,
+  build: function (F) {
+    const conc = F.col('concrete'), wal = F.col('walnut');
+    for (const sx of [-0.74, 0.74]) {
+      F.box(sx, 0, 0, 0.18, 0.70, 0.74, 0, conc, 'stone');
+      F.box(sx, 0, 0, 0.26, 0.08, 0.82, 0, F.col('concreteLight'), 'stone');
+    }
+    F.box(0, 0.28, 0, 1.48, 0.08, 0.12, 0, F.col('gunmetal'), 'metal');
+    F.box(0, 0.70, 0, 2.10, 0.08, 0.98, 0, wal, 'wood');
+  }
+});
+
+/* 14. Salvaged Hex-Grille Floor Brazier */
+FURN({
+  key: 'pylon_hex_grille_brazier', name: 'Salvaged Ancient hex-grille brazier',
+  culture: 'pylon', tier: 'common', type: 'brazier', setting: 'both',
+  rooms: ['living', 'hall', 'tavern', 'antechamber', 'workshop'], anchor: 'floor',
+  clearance: { front: 0.45, back: 0.45, left: 0.45, right: 0.45 },
+  materials: ['stone', 'metal', 'emissive'],
+  w: 0.84, d: 0.84, h: 0.62, variants: 1,
+  build: function (F) {
+    F.frustum(0, 0, 0, 0.40, 0.34, 0.16, 0, F.col('concrete'), 'stone', 6);
+    F.frustum(0, 0.16, 0, 0.32, 0.40, 0.36, 0, F.col('gunmetal'), 'metal', 6);
+    F.frustum(0, 0.52, 0, 0.42, 0.42, 0.04, 0, F.col('steelBright'), 'metal', 6);
+    F.pillow(0, 0.53, 0, 0.48, 0.08, 0.48, 0, F.col('ember'), 'glow');
+    for (const fx of [-0.10, 0.08]) F.cone(fx, 0.56, 0, 0.06, 0.08, 0, F.col('flame'), 'glow');
+  }
+});
+
+/* 15. Board-Formed Concrete Plinth Bench */
+FURN({
+  key: 'pylon_concrete_plinth_bench', name: 'Board-formed concrete and orange-leather bench',
+  culture: 'pylon', tier: 'common', type: 'bench', setting: 'both',
+  rooms: ['hall', 'living', 'tavern', 'antechamber', 'barracks'], anchor: 'floor',
+  clearance: { front: 0.5 },
+  materials: ['stone', 'timber', 'hide'],
+  w: 1.64, d: 0.50, h: 0.50, variants: 1,
+  build: function (F) {
+    for (const sx of [-0.62, 0.62]) F.box(sx, 0, 0, 0.18, 0.38, 0.46, 0, F.col('concrete'), 'stone');
+    F.box(0, 0.38, 0, 1.64, 0.05, 0.50, 0, F.col('walnut'), 'wood');
+    F.pillow(0, 0.465, 0, 1.54, 0.07, 0.44, 0, F.col('orangeLeather'), 'leather', { side: 0.5 });
+  }
+});
+
+/* 16. Repurposed Ancient Bulkhead Larder Locker (FOOD Role: 'larder') */
+FURN({
+  key: 'pylon_salvage_larder_locker', name: 'Repurposed Ancient bulkhead larder locker',
+  culture: 'pylon', tier: 'common', type: 'storage', role: 'larder', setting: 'indoor',
+  rooms: ['kitchen', 'living', 'cottage', 'store', 'tavern'], anchor: 'wall', clearance: { front: 0.6 },
+  materials: ['stone', 'plastic', 'metal', 'timber'],
+  w: 1.16, d: 0.56, h: 1.68, variants: 1,
+  build: function (F) {
+    const conc = F.col('concrete'), pan = F.col('ancientPanel'), gun = F.col('gunmetal');
+    /* Concrete plinth & walnut cap flush to z = -0.28 */
+    F.box(0, 0, 0, 1.16, 0.14, 0.56, 0, conc, 'stone');
+    F.box(0, 0.14, -0.02, 1.10, 1.46, 0.52, 0, pan, 'plastic');
+    F.box(0, 1.60, 0, 1.16, 0.08, 0.56, 0, F.col('walnut'), 'wood');
+    for (const sy of [0.18, 0.88]) {
+      F.box(0, sy, 0.25, 1.00, 0.64, 0.03, 0, F.col('orangeRender'), 'stone');
+      F.cyl(0.36, sy + 0.32, 0.275, 0.055, 0.025, Math.PI / 2, gun, 'metal');
+    }
+  }
+});
+

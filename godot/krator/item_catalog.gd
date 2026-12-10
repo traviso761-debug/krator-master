@@ -180,6 +180,22 @@ const PACKAGING_CULTURE_ALIASES: Dictionary = {
 	"free_company": "iron_republic",
 	"republican": "iron_republic",
 	"screamers": "fellgangs",
+	"marr": "izani",
+	"pylon": "izani",
+	"talia": "izani",
+	"shell": "izani",
+	"eidolon": "izani",
+	"scyvoi": "beast_riders",
+	"borunsa": "beast_riders",
+	"talovolci": "ardent",
+	"vrivolci": "ardent",
+	"free_giants": "ardent",
+	"glazier": "oidong",
+	"glaziers": "oidong",
+	"laitwal": "oidong",
+	"warden": "kimr",
+	"kraghoul": "kimr",
+	"extraplanar": "compass_hills",
 }
 
 const BASE_CONTAINER_SPECS: Dictionary = {
@@ -474,6 +490,46 @@ const BASE_CONTAINER_SPECS: Dictionary = {
 	"bdt_ol_cache_plunder_sack_and_ransom_crate": {
 		"label": "Iron-Strapped Outlaw Ransom Crate & Corded Plunder Sack", "cat_proto": "", "trade_glb": "bdt_ol_cache_plunder_sack_and_ransom_crate", "culture": "bandits",
 		"size": Vector3(0.52, 0.42, 0.41), "cap_m3": 0.064, "cap_kg": 68.0, "tare_kg": 11.5,
+	},
+	"marr_rrom_puncheon_cask": {
+		"label": "Charred-Oak Marr Rrom Puncheon Cask", "cat_proto": "", "trade_glb": "marr_rrom_puncheon_cask", "culture": "marr",
+		"size": Vector3(0.48, 0.46, 0.41), "cap_m3": 0.032, "cap_kg": 34.0, "tare_kg": 6.5,
+	},
+	"dilihan_potash_salt_cask": {
+		"label": "Tin-Hooped Salpan Potash & Salt Cask", "cat_proto": "", "trade_glb": "dilihan_potash_salt_cask", "culture": "dilihan",
+		"size": Vector3(0.44, 0.48, 0.44), "cap_m3": 0.028, "cap_kg": 38.0, "tare_kg": 6.0,
+	},
+	"eidolon_sky_poppy_ampoule_crate": {
+		"label": "Straw-Packed Eidolon Sky-Poppy Ampoule Crate", "cat_proto": "", "trade_glb": "eidolon_sky_poppy_ampoule_crate", "culture": "dilihan",
+		"size": Vector3(0.51, 0.36, 0.41), "cap_m3": 0.018, "cap_kg": 16.0, "tare_kg": 4.5,
+	},
+	"hykkousoi_murex_nacre_amphora_crate": {
+		"label": "Rope-Slung Murex Dye & Nacre Amphora Crate", "cat_proto": "", "trade_glb": "hykkousoi_murex_nacre_amphora_crate", "culture": "hykkousoi",
+		"size": Vector3(0.49, 0.43, 0.37), "cap_m3": 0.040, "cap_kg": 30.0, "tare_kg": 7.0,
+	},
+	"scyvoi_myrrh_and_felt_bale": {
+		"label": "Felt-Wrapped Scyvoi Myrrh & Kuren Felt Bale", "cat_proto": "", "trade_glb": "scyvoi_myrrh_and_felt_bale", "culture": "scyvoi",
+		"size": Vector3(0.50, 0.39, 0.37), "cap_m3": 0.040, "cap_kg": 30.0, "tare_kg": 3.0,
+	},
+	"talovolci_scinropos_hawser_coil": {
+		"label": "Tarred Scinropos Lung-Skin Hawser Coil", "cat_proto": "", "trade_glb": "talovolci_scinropos_hawser_coil", "culture": "talovolci",
+		"size": Vector3(0.50, 0.33, 0.46), "cap_m3": 0.042, "cap_kg": 34.0, "tare_kg": 2.0,
+	},
+	"vrivolci_nitre_saltpeter_cask": {
+		"label": "Cork-Oak West-Crater Nitre & Saltpeter Cask", "cat_proto": "", "trade_glb": "vrivolci_nitre_saltpeter_cask", "culture": "vrivolci",
+		"size": Vector3(0.44, 0.48, 0.44), "cap_m3": 0.048, "cap_kg": 58.0, "tare_kg": 8.0,
+	},
+	"glazier_leaded_moonglass_crate": {
+		"label": "Straw-Bedded Leaded Moonglass Pane Crate", "cat_proto": "", "trade_glb": "glazier_leaded_moonglass_crate", "culture": "glaziers",
+		"size": Vector3(0.54, 0.44, 0.40), "cap_m3": 0.052, "cap_kg": 68.0, "tare_kg": 9.5,
+	},
+	"warden_mist_tea_and_saffron_pannier": {
+		"label": "Wallhemp Cliff Pannier of Mist-Tea & Saffron", "cat_proto": "", "trade_glb": "warden_mist_tea_and_saffron_pannier", "culture": "warden",
+		"size": Vector3(0.50, 0.43, 0.38), "cap_m3": 0.038, "cap_kg": 24.0, "tare_kg": 3.5,
+	},
+	"kraghoul_melinbru_and_obsidian_cask": {
+		"label": "Salvage-Hooped Melinbru Cask & Obsidian Pack", "cat_proto": "", "trade_glb": "kraghoul_melinbru_and_obsidian_cask", "culture": "kraghoul",
+		"size": Vector3(0.50, 0.39, 0.40), "cap_m3": 0.036, "cap_kg": 32.0, "tare_kg": 6.0,
 	},
 }
 

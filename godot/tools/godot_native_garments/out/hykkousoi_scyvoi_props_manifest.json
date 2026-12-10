@@ -1,0 +1,659 @@
+{
+ "compiler_version": 2,
+ "culture": "hykkousoi_scyvoi",
+ "module": "hykkousoi_scyvoi_props",
+ "compile_seconds": 23.54,
+ "male_count": 0,
+ "female_count": 0,
+ "prop_count": 35,
+ "arsenal_glb_completions": [
+  "msh_hykkousoi_boarding_drepane",
+  "msh_hykkousoi_pelta_shield",
+  "msh_hykkousoi_toxotes_horn_bow"
+ ],
+ "avg_garment_kb": 0.0,
+ "total_glb_mb": 12.54,
+ "people": null,
+ "male_items": [],
+ "female_items": [],
+ "props": [
+  {
+   "id": "msh_scyvoi_fire_lance_hook",
+   "name": "Scyvoi Bone-and-Iron Salamander-Rider Fire-Fruit Goad-Lance",
+   "label": "Scyvoi Bone-and-Iron Salamander-Rider Fire-Fruit Goad-Lance",
+   "glb": "pieces/props/msh_scyvoi_fire_lance_hook.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.26,
+    0.0,
+    0.0,
+    0.68,
+    0.0
+   ],
+   "blade": [
+    1.14,
+    1.48
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Arms"
+  },
+  {
+   "id": "msh_scyvoi_round_shield",
+   "name": "Scyvoi Salamander-Hide & Tamga-Felt Round Shield",
+   "label": "Scyvoi Salamander-Hide & Tamga-Felt Round Shield",
+   "glb": "pieces/props/msh_scyvoi_round_shield.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "shield",
+   "grip": "fist",
+   "low_turn": 90,
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Arms"
+  },
+  {
+   "id": "scyvoi_kumis_horn_flask",
+   "name": "Scyvoi Brass-Mounted Tamga-Branded Kumis Horn Flask",
+   "label": "Scyvoi Brass-Mounted Tamga-Branded Kumis Horn Flask",
+   "glb": "pieces/props/scyvoi_kumis_horn_flask.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.1,
+    0.04
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Provisions"
+  },
+  {
+   "id": "hyk_pearl_diver_abalone_pry",
+   "name": "Hykkousoi Pearl-Diver Bronze & Abalone Reef-Pry",
+   "label": "Hykkousoi Pearl-Diver Bronze & Abalone Reef-Pry",
+   "glb": "pieces/props/hyk_pearl_diver_abalone_pry.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_nacre_grafting_scalpel",
+   "name": "Hykkousoi Nacre-Handled Pearl-Grafting Bronze Scalpel",
+   "label": "Hykkousoi Nacre-Handled Pearl-Grafting Bronze Scalpel",
+   "glb": "pieces/props/hyk_nacre_grafting_scalpel.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_gill_hydration_sponge_ampulla",
+   "name": "Hykkousoi Trueborn Rib-Gill Hydration Sponge Ampulla",
+   "label": "Hykkousoi Trueborn Rib-Gill Hydration Sponge Ampulla",
+   "glb": "pieces/props/hyk_gill_hydration_sponge_ampulla.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_amphitriton_bronze_psephos_token",
+   "name": "League of Amphitriton Bronze & Nacre Psephos Allotment Token",
+   "label": "League of Amphitriton Bronze & Nacre Psephos Allotment Token",
+   "glb": "pieces/props/hyk_amphitriton_bronze_psephos_token.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Civic & Sacred"
+  },
+  {
+   "id": "hyk_genelab_etched_vial_slate",
+   "name": "Ys Drowned-Genelab Etched Hykkousik Assay Slate & Culture Vials",
+   "label": "Ys Drowned-Genelab Etched Hykkousik Assay Slate & Culture Vials",
+   "glb": "pieces/props/hyk_genelab_etched_vial_slate.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_murex_purple_skimmer_ladle",
+   "name": "Kallipolis Bay-Purple Murex Dyeworks Bronze Skimmer Ladle",
+   "label": "Kallipolis Bay-Purple Murex Dyeworks Bronze Skimmer Ladle",
+   "glb": "pieces/props/hyk_murex_purple_skimmer_ladle.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_aril_blue_pestle_shell",
+   "name": "Hykkousoi Marble & Nacre Aril-Blue Pigment Muller Pestle",
+   "label": "Hykkousoi Marble & Nacre Aril-Blue Pigment Muller Pestle",
+   "glb": "pieces/props/hyk_aril_blue_pestle_shell.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_tethis_arcology_rivet_chisel",
+   "name": "Tethis Salvaged Arcology-Steel & Bronze Rivet-Shear Chisel",
+   "label": "Tethis Salvaged Arcology-Steel & Bronze Rivet-Shear Chisel",
+   "glb": "pieces/props/hyk_tethis_arcology_rivet_chisel.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_trigon_stone_orchid_basket",
+   "name": "Trigon Cliff-Gatherer Sea-Reed Karst Stone-Orchid Basket",
+   "label": "Trigon Cliff-Gatherer Sea-Reed Karst Stone-Orchid Basket",
+   "glb": "pieces/props/hyk_trigon_stone_orchid_basket.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_pontus_sulfur_ladle",
+   "name": "Pontus Pumice-Hafted Verdigris Bronze Fumarole Sulfur Ladle",
+   "label": "Pontus Pumice-Hafted Verdigris Bronze Fumarole Sulfur Ladle",
+   "glb": "pieces/props/hyk_pontus_sulfur_ladle.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_nephtos_shipwright_bronze_adze",
+   "name": "Nephtos Trireme-Yard Nacre-Collared Bronze Shipwright Adze",
+   "label": "Nephtos Trireme-Yard Nacre-Collared Bronze Shipwright Adze",
+   "glb": "pieces/props/hyk_nephtos_shipwright_bronze_adze.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Biotech & Sea-Trades"
+  },
+  {
+   "id": "hyk_nautilus_aulos_double_flute",
+   "name": "Hykkousoi Nautilus-Windchamber Bone & Bronze Double Aulos",
+   "label": "Hykkousoi Nautilus-Windchamber Bone & Bronze Double Aulos",
+   "glb": "pieces/props/hyk_nautilus_aulos_double_flute.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Civic & Sacred"
+  },
+  {
+   "id": "hyk_archon_nacre_trident_sceptre",
+   "name": "Archon of Amphitriton Nacre, Bronze & Sea-Pearl Trident Sceptre",
+   "label": "Archon of Amphitriton Nacre, Bronze & Sea-Pearl Trident Sceptre",
+   "glb": "pieces/props/hyk_archon_nacre_trident_sceptre.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "spear",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.24,
+    0.0,
+    0.0,
+    0.56,
+    0.0
+   ],
+   "blade": [
+    0.88,
+    1.18
+   ],
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Civic & Sacred"
+  },
+  {
+   "id": "scv_tamga_branding_iron",
+   "name": "Borunsa Glowing Geometric Tamga Livestock & Salamander Branding Iron",
+   "label": "Borunsa Glowing Geometric Tamga Livestock & Salamander Branding Iron",
+   "glb": "pieces/props/scv_tamga_branding_iron.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_kiln_fire_tinder_horn",
+   "name": "Scyvoi Kiln-Country Bison Tinder-Horn & Steel Flint-Striker",
+   "label": "Scyvoi Kiln-Country Bison Tinder-Horn & Steel Flint-Striker",
+   "glb": "pieces/props/scv_kiln_fire_tinder_horn.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_myrrh_resin_scraping_adze",
+   "name": "Scyvoi Dryland Myrrh-Resin Tapping & Scraping Adze",
+   "label": "Scyvoi Dryland Myrrh-Resin Tapping & Scraping Adze",
+   "glb": "pieces/props/scv_myrrh_resin_scraping_adze.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_ebon_scrap_bloom_tongs",
+   "name": "Fort Ebon Bloomery Box-Jaw Tongs & Glowing Lamellar Coupon",
+   "label": "Fort Ebon Bloomery Box-Jaw Tongs & Glowing Lamellar Coupon",
+   "glb": "pieces/props/scv_ebon_scrap_bloom_tongs.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Fort Ebon Smithing"
+  },
+  {
+   "id": "scv_felt_fulling_beater",
+   "name": "Borunsa Grooved Walnut & Tamga-Wrapped Yurt-Felt Fulling Beater",
+   "label": "Borunsa Grooved Walnut & Tamga-Wrapped Yurt-Felt Fulling Beater",
+   "glb": "pieces/props/scv_felt_fulling_beater.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_kilim_comb_shuttle",
+   "name": "Scyvoi Bone-Toothed Walnut Kilim Weft-Comb & Wound Yarn Shuttle",
+   "label": "Scyvoi Bone-Toothed Walnut Kilim Weft-Comb & Wound Yarn Shuttle",
+   "glb": "pieces/props/scv_kilim_comb_shuttle.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_baelu_cistern_waterskin",
+   "name": "Baelu Fire-Redoubt Pitch-Lined Goat-Hide Cistern Waterskin",
+   "label": "Baelu Fire-Redoubt Pitch-Lined Goat-Hide Cistern Waterskin",
+   "glb": "pieces/props/scv_baelu_cistern_waterskin.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_chariot_linchpin_maul",
+   "name": "Scyvoi Iron-Hooped Chariot Wheelwright & Linchpin Maul",
+   "label": "Scyvoi Iron-Hooped Chariot Wheelwright & Linchpin Maul",
+   "glb": "pieces/props/scv_chariot_linchpin_maul.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "club",
+   "grip": "fist",
+   "blade": [
+    0.22,
+    0.44
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_salamander_nose_ring_lead",
+   "name": "Borunsa Braided Brass Salamander Nose-Ring & Tamga Lead",
+   "label": "Borunsa Braided Brass Salamander Nose-Ring & Tamga Lead",
+   "glb": "pieces/props/scv_salamander_nose_ring_lead.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_horsehair_kobuz_fiddle",
+   "name": "Scyvoi Carved Walnut & Hide Two-String Horsehair Kobuz Fiddle",
+   "label": "Scyvoi Carved Walnut & Hide Two-String Horsehair Kobuz Fiddle",
+   "glb": "pieces/props/scv_horsehair_kobuz_fiddle.glb",
+   "godot_native": true,
+   "hand": "L",
+   "kind": "tool",
+   "grip": "wide",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Culture & Ritual"
+  },
+  {
+   "id": "scv_firebreak_beater_flail",
+   "name": "Borunsa Salamander-Hide Grass-Firebreak Beater Flail",
+   "label": "Borunsa Salamander-Hide Grass-Firebreak Beater Flail",
+   "glb": "pieces/props/scv_firebreak_beater_flail.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.52,
+    0.0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "scv_kopje_granophyre_sling",
+   "name": "Scyvoi Braided Goat-Hair & Tamga-Pouch Kopje Granophyre Sling",
+   "label": "Scyvoi Braided Goat-Hair & Tamga-Pouch Kopje Granophyre Sling",
+   "glb": "pieces/props/scv_kopje_granophyre_sling.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Arms"
+  },
+  {
+   "id": "scv_ashmillet_winnowing_fork",
+   "name": "Borunsa Steamed-Poplar & Rawhide Four-Tined Ashmillet Winnowing Fork",
+   "label": "Borunsa Steamed-Poplar & Rawhide Four-Tined Ashmillet Winnowing Fork",
+   "glb": "pieces/props/scv_ashmillet_winnowing_fork.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.22,
+    0.0,
+    0.0,
+    0.54,
+    0.0
+   ],
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Pastoral & Craft"
+  },
+  {
+   "id": "Bite_HykkousoiPickledOysterSkewer",
+   "name": "Hykkousoi Bronze-Pin Pickled Oyster & Sea-Fennel Skewer",
+   "label": "Hykkousoi Bronze-Pin Pickled Oyster & Sea-Fennel Skewer",
+   "glb": "pieces/props/Bite_HykkousoiPickledOysterSkewer.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "point": [
+    0.0,
+    0.165,
+    0.0
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Provisions"
+  },
+  {
+   "id": "Bite_HykkousoiOlivePomeloBarleyCake",
+   "name": "Hykkousoi Nacre-Shell Olive, Candied Pomelo & Barley Maza Cake",
+   "label": "Hykkousoi Nacre-Shell Olive, Candied Pomelo & Barley Maza Cake",
+   "glb": "pieces/props/Bite_HykkousoiOlivePomeloBarleyCake.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.032,
+    0.038
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Provisions"
+  },
+  {
+   "id": "Sip_HykkousoiResinatedSeaWineKylix",
+   "name": "Hykkousoi Bronze & Wave-Nacre Resinated Sea-Wine Kylix",
+   "label": "Hykkousoi Bronze & Wave-Nacre Resinated Sea-Wine Kylix",
+   "glb": "pieces/props/Sip_HykkousoiResinatedSeaWineKylix.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.092,
+    0.068
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Provisions"
+  },
+  {
+   "id": "Sip_TrigonStoneOrchidTisaneCup",
+   "name": "Trigon Fluted Shell-Porcelain Karst Stone-Orchid Tisane Cup",
+   "label": "Trigon Fluted Shell-Porcelain Karst Stone-Orchid Tisane Cup",
+   "glb": "pieces/props/Sip_TrigonStoneOrchidTisaneCup.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.088,
+    0.046
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "hykkousoi",
+   "culture_label": "Hykkousoi",
+   "subset": "Hykkousoi Provisions"
+  },
+  {
+   "id": "Bite_ScyvoiSmokedBisonCarobFlatbread",
+   "name": "Borunsa Smoked Steppe-Bison, Ashmillet & Kiln-Carob Flatbread",
+   "label": "Borunsa Smoked Steppe-Bison, Ashmillet & Kiln-Carob Flatbread",
+   "glb": "pieces/props/Bite_ScyvoiSmokedBisonCarobFlatbread.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "point": [
+    0.0,
+    0.032,
+    0.04
+   ],
+   "edible": {
+    "kind": "food",
+    "mode": "eat",
+    "stages": [
+     "Bite_0",
+     "Bite_1",
+     "Bite_2"
+    ]
+   },
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Provisions"
+  },
+  {
+   "id": "Sip_ScyvoiFermentedKumisHorn",
+   "name": "Borunsa Ceremonial Tamga-Felt & Brass Fermented Kumis Drinking Horn",
+   "label": "Borunsa Ceremonial Tamga-Felt & Brass Fermented Kumis Drinking Horn",
+   "glb": "pieces/props/Sip_ScyvoiFermentedKumisHorn.glb",
+   "godot_native": true,
+   "hand": "R",
+   "kind": "tool",
+   "grip": "wide",
+   "upright": [
+    0,
+    1,
+    0
+   ],
+   "point": [
+    0.0,
+    0.106,
+    0.036
+   ],
+   "edible": {
+    "kind": "drink",
+    "mode": "drink",
+    "stages": [
+     "Sip_0",
+     "Sip_1",
+     "Sip_2"
+    ]
+   },
+   "people": "scyvoi",
+   "culture_label": "Scyvoi (Borunsa)",
+   "subset": "Scyvoi Provisions"
+  }
+ ]
+}

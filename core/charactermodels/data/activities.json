@@ -537,6 +537,47 @@
       "R": "Bite_RepFrostoatMeatPirog",
       "L": "Bite_RepCloudberryRyeKvassBread"
      }
+    },
+    "hykkousoi": {
+     "prop": {
+      "L": "Bite_HykkousoiPickledOysterSkewer",
+      "R": "Sip_HykkousoiResinatedSeaWineKylix"
+     }
+    },
+    "scyvoi": {
+     "prop": {
+      "L": "Bite_ScyvoiSmokedBisonCarobFlatbread",
+      "R": "Sip_ScyvoiFermentedKumisHorn"
+     }
+    },
+    "talovolci": {
+     "prop": {
+      "L": "Bite_TalovolciCombCakeWedge",
+      "R": "Sip_TalovolciHeatherBraggotHorn"
+     }
+    },
+    "free_giants": {
+     "prop": {
+      "L": "Bite_VrivolciRilleRoastBoarLoaf",
+      "R": "Sip_VrivolciGreenstepMistTeaTankard"
+     }
+    },
+    "glaziers": {
+     "prop": {
+      "L": "Bite_GlazierDarkAditAlecapPasty",
+      "R": "Sip_GlazierCeladonOidongTeaCup"
+     }
+    },
+    "warden": {
+     "prop": {
+      "L": "Bite_WardenSaffronFigBarleyCake",
+      "R": "Sip_WardenCliffMistTeaCup"
+     }
+    },
+    "kraghoul": {
+     "prop": {
+      "R": "Sip_KraghoulMelinbruMelonBeerGourd"
+     }
     }
    }
   },
@@ -798,6 +839,36 @@
      "prop": {
       "R": "Sip_RepFootfallPeatScotchFlask"
      }
+    },
+    "hykkousoi": {
+     "prop": {
+      "R": "Sip_HykkousoiResinatedSeaWineKylix"
+     }
+    },
+    "talovolci": {
+     "prop": {
+      "R": "Sip_TalovolciHeatherBraggotHorn"
+     }
+    },
+    "free_giants": {
+     "prop": {
+      "R": "Sip_VrivolciGreenstepMistTeaTankard"
+     }
+    },
+    "glaziers": {
+     "prop": {
+      "R": "Sip_GlazierCeladonOidongTeaCup"
+     }
+    },
+    "warden": {
+     "prop": {
+      "R": "Sip_WardenCliffMistTeaCup"
+     }
+    },
+    "kraghoul": {
+     "prop": {
+      "R": "Sip_KraghoulMelinbruMelonBeerGourd"
+     }
     }
    }
   },
@@ -987,6 +1058,21 @@
      ],
      "prop": {
       "R": "Sip_PirateStonewareGrogJug"
+     }
+    },
+    "glaziers": {
+     "prop": {
+      "R": "Sip_GlazierCeladonOidongTeaCup"
+     }
+    },
+    "warden": {
+     "prop": {
+      "R": "Sip_WardenCliffMistTeaCup"
+     }
+    },
+    "free_giants": {
+     "prop": {
+      "R": "Sip_VrivolciGreenstepMistTeaTankard"
      }
     }
    },

@@ -27,6 +27,7 @@ const FAUNA_PACK_FARSIDE_BATTERED := "res://data/vehicles/farside_battered_fauna
 const FAUNA_PACK_ANCIENT_WALKERS := "res://data/vehicles/ancient_keeper_walkers_rigged.glb"
 const FAUNA_PACK_FLEETBORN := "res://data/vehicles/fleetborn_pelagic_fauna_rigged.glb"
 const FAUNA_PACK_ZEIJANI_THRONE_RINGSEA := "res://data/fauna/zeijani_throne_ringsea_fauna_rigged.glb"
+const FAUNA_PACK_SCYVOI := "res://data/vehicles/scyvoi_salamander_fauna_rigged.glb"
 
 const TRAILER_PACK_FRONTIER := "res://data/vehicles/frontier_barges_wagons_artillery.glb"
 const TRAILER_PACK_FELLGANG := "res://data/vehicles/fellgang_sledges_and_vardos.glb"
@@ -860,6 +861,34 @@ const FAUNA_SPECS: Dictionary = {
 		"idle_clip": "idle_breathe",
 		"flying": false,
 		"stride_mps": 1.15,
+	},
+	# --- Pack: `scyvoi_salamander_fauna_rigged.glb` (3 Scyvoi fire-salamander mounts) ---
+	"scyvoi_fire_salamander_riding": {
+		"glb_path": FAUNA_PACK_SCYVOI,
+		"node_name": "scyvoi_fire_salamander_riding",
+		"tack_slots": ["Slot_Tack_ScyvoiRiding"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.70,
+	},
+	"scyvoi_fire_salamander_war_barded": {
+		"glb_path": FAUNA_PACK_SCYVOI,
+		"node_name": "scyvoi_fire_salamander_war_barded",
+		"tack_slots": ["Slot_Tack_ScyvoiWarBarded"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.45,
+	},
+	"scyvoi_fire_salamander_draught_yoke": {
+		"glb_path": FAUNA_PACK_SCYVOI,
+		"node_name": "scyvoi_fire_salamander_draught_yoke",
+		"tack_slots": ["Slot_Tack_ScyvoiDraughtYoke"],
+		"move_clip": "walk",
+		"idle_clip": "idle_breathe",
+		"flying": false,
+		"stride_mps": 1.10,
 	},
 }
 

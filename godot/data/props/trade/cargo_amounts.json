@@ -950,6 +950,11 @@
    "holds_m3": 0.006,
    "holds_kg": 15.0
   },
+  "dilihan_potash_salt_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.028,
+   "holds_kg": 38.0
+  },
   "east_abyss_lac_amber_crate": {
    "mode": "parcels",
    "holds_m3": 0.029,
@@ -1305,6 +1310,11 @@
    ],
    "base": "east_abyss_rubber_crepe_bale__base"
   },
+  "eidolon_sky_poppy_ampoule_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.018,
+   "holds_kg": 16.0
+  },
   "etched_logic_circuit_board_case": {
    "mode": "parcels",
    "holds_m3": 0.022,
@@ -1454,6 +1464,11 @@
    "holds_m3": 0.07,
    "holds_kg": 120.0
   },
+  "glazier_leaded_moonglass_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.052,
+   "holds_kg": 68.0
+  },
   "gold_ore_sack": {
    "mode": "parcels",
    "holds_m3": 0.034,
@@ -1485,6 +1500,11 @@
    "mode": "parcels",
    "holds_m3": 0.04,
    "holds_kg": 40.0
+  },
+  "hykkousoi_murex_nacre_amphora_crate": {
+   "mode": "parcels",
+   "holds_m3": 0.04,
+   "holds_kg": 30.0
   },
   "jimjam_long_count_almanac_chest": {
    "mode": "stack",
@@ -1972,6 +1992,11 @@
    "holds_m3": 0.352,
    "holds_kg": 60.0
   },
+  "kraghoul_melinbru_and_obsidian_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.036,
+   "holds_kg": 32.0
+  },
   "lacquer_sap_tapping_cask": {
    "mode": "parcels",
    "holds_m3": 0.028,
@@ -1986,6 +2011,11 @@
    "mode": "parcels",
    "holds_m3": 0.048,
    "holds_kg": 28.0
+  },
+  "marr_rrom_puncheon_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.032,
+   "holds_kg": 34.0
   },
   "marsh_bird_egg_straw_crate": {
    "mode": "stack",
@@ -2570,6 +2600,11 @@
    "holds_m3": 0.048,
    "holds_kg": 42.0
   },
+  "scyvoi_myrrh_and_felt_bale": {
+   "mode": "parcels",
+   "holds_m3": 0.04,
+   "holds_kg": 30.0
+  },
   "sealed_dairy_milk_churns": {
    "mode": "parcels",
    "holds_m3": 0.021,
@@ -2834,6 +2869,11 @@
    ],
    "base": "talovolci_checked_plaid_bale__base"
   },
+  "talovolci_scinropos_hawser_coil": {
+   "mode": "parcels",
+   "holds_m3": 0.042,
+   "holds_kg": 34.0
+  },
   "tea_chest": {
    "mode": "parcels",
    "holds_m3": 0.033,
@@ -2867,6 +2907,16 @@
    "mode": "parcels",
    "holds_m3": 0.045,
    "holds_kg": 25.0
+  },
+  "vrivolci_nitre_saltpeter_cask": {
+   "mode": "parcels",
+   "holds_m3": 0.048,
+   "holds_kg": 58.0
+  },
+  "warden_mist_tea_and_saffron_pannier": {
+   "mode": "parcels",
+   "holds_m3": 0.038,
+   "holds_kg": 24.0
   },
   "washed_silica_cullet_sack": {
    "mode": "parcels",

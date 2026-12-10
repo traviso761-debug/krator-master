@@ -16,6 +16,9 @@ const PREVIEW_CAP_PER_GROUP := 12
 static var pending_collection_id := ""
 static var pending_piece_key := ""
 static var pending_walk := false
+static var _cached_manifest := {}
+static var _cached_mtime := -1
+static var _cached_size := -1
 
 
 static func _strip_article(s: String) -> String:
@@ -27,6 +30,11 @@ static func _strip_article(s: String) -> String:
 
 
 static func load_manifest() -> Dictionary:
+	var cur_mtime := int(FileAccess.get_modified_time(MANIFEST_PATH)) if FileAccess.file_exists(MANIFEST_PATH) else -2
+	var cur_size := int(FileAccess.get_size(MANIFEST_PATH)) if FileAccess.file_exists(MANIFEST_PATH) else -2
+	if not _cached_manifest.is_empty() and cur_mtime == _cached_mtime and cur_size == _cached_size:
+		return _cached_manifest
+
 	var raw: Variant = KData.read_json(MANIFEST_PATH)
 	if not (raw is Dictionary):
 		return {
@@ -36,7 +44,7 @@ static func load_manifest() -> Dictionary:
 			"object_count": 0,
 			"proto_count": 0,
 		}
-	var doc: Dictionary = (raw as Dictionary).duplicate(true)
+	var doc: Dictionary = raw as Dictionary
 	var cols_dict: Dictionary = doc.get("collections", {}) if doc.get("collections") is Dictionary else {}
 
 	var col_arr: Array = []
@@ -46,28 +54,50 @@ static func load_manifest() -> Dictionary:
 
 	for cid_v: Variant in cols_dict.keys():
 		var cid := str(cid_v)
-		var cinfo: Dictionary = (cols_dict[cid_v] as Dictionary).duplicate(true)
-		cinfo["id"] = cid
+		var src_c: Dictionary = cols_dict[cid_v] as Dictionary
+		var cinfo := {
+			"id": cid,
+			"name": src_c.get("name", cid),
+			"category": src_c.get("category", "prop"),
+			"waterline": src_c.get("waterline", false),
+			"source": src_c.get("source", ""),
+			"blurb": src_c.get("blurb", ""),
+			"protoCount": src_c.get("protoCount", 0),
+			"_sort": _strip_article(str(src_c.get("name", cid))),
+		}
 		var glb_path := "res://data/vehicles/%s.glb" % cid
 		var ready := FileAccess.file_exists(glb_path) and not KratorGalleryNav.is_lfs_pointer(glb_path)
 		cinfo["ready"] = ready
 		if ready:
 			ready_cols += 1
 
-		var pmap: Dictionary = cinfo.get("pieces", {}) if cinfo.get("pieces") is Dictionary else {}
+		var pmap: Dictionary = src_c.get("pieces", {}) if src_c.get("pieces") is Dictionary else {}
 		var items: Array = []
 		for pk_v: Variant in pmap.keys():
 			var pk := str(pk_v)
-			var pd: Dictionary = (pmap[pk_v] as Dictionary).duplicate(true)
-			pd["key"] = pk
-			pd["ready"] = ready
-			items.append(pd)
+			var src_p: Dictionary = pmap[pk_v] as Dictionary
+			var nm := str(src_p.get("name", pk))
+			items.append({
+				"key": pk,
+				"name": nm,
+				"culture": src_p.get("culture", "generic"),
+				"family": src_p.get("family", "object"),
+				"role": src_p.get("role", ""),
+				"blurb": src_p.get("blurb", ""),
+				"w": src_p.get("w", 0.0),
+				"d": src_p.get("d", 0.0),
+				"h": src_p.get("h", 0.0),
+				"draft": src_p.get("draft", 0.0),
+				"variants": src_p.get("variants", 1),
+				"ready": ready,
+				"_sort": _strip_article(nm),
+			})
 
 		# Strictly alphabetical A -> Z by item name (ignoring leading article "The ")
 		items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			var an := _strip_article(str(a.get("name", a.get("key", ""))))
-			var bn := _strip_article(str(b.get("name", b.get("key", ""))))
-			return an < bn if an != bn else str(a.get("key", "")) < str(b.get("key", ""))
+			var an := str(a["_sort"])
+			var bn := str(b["_sort"])
+			return an < bn if an != bn else str(a["key"]) < str(b["key"])
 		)
 		cinfo["items"] = items
 		total_objs += items.size()
@@ -76,12 +106,14 @@ static func load_manifest() -> Dictionary:
 
 	# Strictly alphabetical A -> Z by Collection Name
 	col_arr.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var an := _strip_article(str(a.get("name", a.get("id", ""))))
-		var bn := _strip_article(str(b.get("name", b.get("id", ""))))
-		return an < bn if an != bn else str(a.get("id", "")) < str(b.get("id", ""))
+		var an := str(a["_sort"])
+		var bn := str(b["_sort"])
+		return an < bn if an != bn else str(a["id"]) < str(b["id"])
 	)
 
-	return {
+	_cached_mtime = cur_mtime
+	_cached_size = cur_size
+	_cached_manifest = {
 		"collections": col_arr,
 		"collection_count": col_arr.size(),
 		"ready_collection_count": ready_cols,
@@ -89,6 +121,7 @@ static func load_manifest() -> Dictionary:
 		"proto_count": total_protos,
 		"total_tris": int(doc.get("totalTris", 0)),
 	}
+	return _cached_manifest
 
 
 static func open_object(tree: SceneTree, collection_id: String, piece_key: String = "", walk: bool = false) -> int:
