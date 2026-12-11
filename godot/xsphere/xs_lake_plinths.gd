@@ -76,7 +76,7 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 	var solos: Array = []
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
-		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or bool(L.get("bridge", false)) or bool(L.get("gate", false)):
+		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or bool(L.get("bridge", false)) or bool(L.get("gate", false)) or bool(L.get("garden", false)) or bool(L.get("walk_through", false)) or bool(L.get("hollow_cave", false)):
 			continue
 		if L.has("terrace") and not L.has("base"):
 			var tid := str(L["terrace"])
@@ -192,38 +192,81 @@ static func build(lots: Array, h: Callable, mat: Material, deck_mat: Material = 
 	return {"mesh": mi, "body": body, "n": n, "max_drop": max_drop, "stairs": n_stairs, "walk": walk_meta}
 
 
-## Precompute building TownCollider OBBs (0.9*w x 0.9*d) and street segments so stairs never block doors or carriageways
+const GUARD_CELL := 32.0
+
+## Precompute building TownCollider OBBs (0.9*w x 0.9*d) and street segments in 32 m spatial hash grids so large cities (2,400+ lots) build in < 2 s
 static func _make_site_guard(lots: Array, ways: Array) -> Dictionary:
 	var obbs: Array = []
+	var obb_grid := {}
 	for L_v: Variant in lots:
 		var L: Dictionary = L_v
 		if bool(L.get("water", false)) or bool(L.get("ruin", false)) or bool(L.get("bridge", false)) or bool(L.get("gate", false)) or str(L.get("kind", "")) == "stall":
 			continue
 		var ry := float(L.get("ry", 0.0))
+		var c := Vector2(float(L["x"]), float(L["z"]))
+		var hw := float(L["w"]) * 0.45
+		var hd := float(L["d"]) * 0.45
+		var r_ext := hypot_v2(hw, hd) + 3.0
+		var idx := obbs.size()
 		obbs.append({
 			"id": str(L.get("id", "")),
-			"c": Vector2(float(L["x"]), float(L["z"])),
+			"c": c,
 			"u": Vector2(cos(ry), -sin(ry)),
 			"v": Vector2(sin(ry), cos(ry)),
-			"hw": float(L["w"]) * 0.45,
-			"hd": float(L["d"]) * 0.45,
+			"hw": hw,
+			"hd": hd,
 			"y0": float(L.get("base", L["y"])),
 			"y1": float(L["y"]) + float(L.get("h", 8.0)),
 		})
+		var ix0 := floori((c.x - r_ext) / GUARD_CELL)
+		var ix1 := floori((c.x + r_ext) / GUARD_CELL)
+		var iz0 := floori((c.y - r_ext) / GUARD_CELL)
+		var iz1 := floori((c.y + r_ext) / GUARD_CELL)
+		for gx in range(ix0, ix1 + 1):
+			for gz in range(iz0, iz1 + 1):
+				var cell_k := Vector2i(gx, gz)
+				if not obb_grid.has(cell_k):
+					obb_grid[cell_k] = []
+				(obb_grid[cell_k] as Array).append(idx)
+
 	var segs: Array = []
+	var way_grid := {}
+	var w_pad := 28.0
 	for w_v: Variant in ways:
 		var w: Dictionary = w_v
 		var pts: Array = w.get("pts", [])
 		for k in range(1, pts.size()):
 			var a := pts[k - 1] as Array
 			var b := pts[k] as Array
-			segs.append([Vector2(float(a[0]), float(a[1])), Vector2(float(b[0]), float(b[1]))])
-	return {"obbs": obbs, "ways": segs}
+			var pa := Vector2(float(a[0]), float(a[1]))
+			var pb := Vector2(float(b[0]), float(b[1]))
+			var s_idx := segs.size()
+			segs.append([pa, pb])
+			var wx0 := floori((minf(pa.x, pb.x) - w_pad) / GUARD_CELL)
+			var wx1 := floori((maxf(pa.x, pb.x) + w_pad) / GUARD_CELL)
+			var wz0 := floori((minf(pa.y, pb.y) - w_pad) / GUARD_CELL)
+			var wz1 := floori((maxf(pa.y, pb.y) + w_pad) / GUARD_CELL)
+			for gx in range(wx0, wx1 + 1):
+				for gz in range(wz0, wz1 + 1):
+					var cell_k := Vector2i(gx, gz)
+					if not way_grid.has(cell_k):
+						way_grid[cell_k] = []
+					(way_grid[cell_k] as Array).append(s_idx)
+	return {"obbs": obbs, "obb_grid": obb_grid, "ways": segs, "way_grid": way_grid}
+
+
+static func hypot_v2(a: float, b: float) -> float:
+	return sqrt(a * a + b * b)
 
 
 static func _hits_building(guard: Dictionary, p: Vector2, margin: float = 0.48, y_at: float = INF, ignore_id: String = "") -> bool:
-	for O_v: Variant in (guard["obbs"] as Array):
-		var O: Dictionary = O_v
+	var cell_k := Vector2i(floori(p.x / GUARD_CELL), floori(p.y / GUARD_CELL))
+	var ogrid: Dictionary = guard.get("obb_grid", {})
+	if not ogrid.has(cell_k):
+		return false
+	var obbs: Array = guard["obbs"]
+	for idx_v: Variant in (ogrid[cell_k] as Array):
+		var O: Dictionary = obbs[int(idx_v)]
 		if ignore_id != "" and str(O["id"]) == ignore_id:
 			continue
 		if y_at != INF and (y_at >= float(O["y1"]) - 0.10 or y_at + 2.20 <= float(O["y0"])):
@@ -260,7 +303,16 @@ static func _walk_inset(guard: Dictionary, f_pt: Vector2, in_dir: Vector2, y_her
 
 static func _min_way_dist(guard: Dictionary, p: Vector2) -> float:
 	var best := 999.0
-	for S_v: Variant in (guard["ways"] as Array):
+	var cell_k := Vector2i(floori(p.x / GUARD_CELL), floori(p.y / GUARD_CELL))
+	var wgrid: Dictionary = guard.get("way_grid", {})
+	var segs: Array = guard["ways"]
+	if wgrid.has(cell_k):
+		for idx_v: Variant in (wgrid[cell_k] as Array):
+			var S: Array = segs[int(idx_v)]
+			var q := Geometry2D.get_closest_point_to_segment(p, S[0] as Vector2, S[1] as Vector2)
+			best = minf(best, p.distance_to(q))
+		return best
+	for S_v: Variant in segs:
 		var S: Array = S_v
 		var q := Geometry2D.get_closest_point_to_segment(p, S[0] as Vector2, S[1] as Vector2)
 		best = minf(best, p.distance_to(q))

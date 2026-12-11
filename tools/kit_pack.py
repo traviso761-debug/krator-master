@@ -1241,7 +1241,7 @@ def _seal_xanadu(spec):
     if xdir not in sys.path:
         sys.path.insert(0, xdir)
     xbundle = _load_mod('_xa_kit_bundle', os.path.join(xdir, 'kit_bundle.py'))
-    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('atitlan'), temples=bool(spec.get('temples')), atitlan=bool(spec.get('atitlan')))
+    raw_js, sources = xbundle.bundle(key='_XAK', scrap=bool(spec.get('scrap')), qiblai=bool(spec.get('qiblai')), hollow=bool(spec.get('hollow')), modular=not spec.get('temples') and not spec.get('atitlan') and not spec.get('garden'), temples=bool(spec.get('temples')), atitlan=bool(spec.get('atitlan')), garden=bool(spec.get('garden')))
     trades = load_trades_map(spec)
     kfilter = spec.get('key_filter')
     filt_js = ('var _KF = new RegExp(%s);' % json.dumps(kfilter)) if kfilter else 'var _KF = null;'
@@ -1673,6 +1673,10 @@ KITS = [
     {'id': 'xanadu-atitlan', 'name': 'Xanadu Atitlan Block Houses (the lake towns)', 'culture': 'xanadu', 'lineage': 'xanadu',
     'pack': 'xanadu', 'atitlan': True, 'key_filter': r'^xa_atl_(poor|middle|rich|wall)$', 'defaultDoorH': 2.2, 'access': 'ground',
     'mod_menu': 'kits/xanadu/mod-menu.json'},
+    {'id': 'xanadu-garden', 'name': 'Xanadu Tileable Gardens, Rills & Capital Monuments', 'culture': 'xanadu', 'lineage': 'xanadu',
+     'pack': 'xanadu', 'hollow': True, 'garden': True,
+     'key_filter': r'^xa_(garden_walk|garden_beds|planters|garden_gate|screen_wall|baradari|stepped_tank|lhakhang|stupa|wheel_house|poor_d|mid_d|rich_d|rill($|_(bend|cascade|cross|fall|fountain|jets|pool|ramp|step|tee|weir))|star_court|plunge_pool|lily_pond|cactus_court|pergola|brick_court|kiosk|vault_pavilion|bath_pool|gate_fall|parterre|garden_wall|pleasure_dome|pleasure_dome_bay|grand_bath|grand_temple|grand_temple_gold|monastery|monastery_white|monastery_violet|prison|ice_cave|guild_(gold|spicer|alch|mason|mine)|lacquer_works|mint_hall|assessors_hall|treasury|beast_stable|harbour_warehouse|mole_run|serai|dairy|farmhouse|gate|amphitheatre|arena|rich_a_badgir|rich_c_badgir|mid_a_badgir|house_turk_a_badgir|temple_palopo|rich_a_palopo|andean_rich_palopo|shops_palopo)$',
+     'defaultDoorH': 2.4, 'access': 'ground'},
 
     # Lineage 4: Yuni-Fork + Post-Apoc + SW-Arcology
     {'id': 'yuni', 'name': 'Yuni Sahel-Organic & Emirate', 'culture': 'yuni', 'lineage': 'yuni',

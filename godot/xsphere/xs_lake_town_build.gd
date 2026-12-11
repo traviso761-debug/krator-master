@@ -98,38 +98,83 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 			nb += 1
 			continue
 		if bool(L.get("gate", false)):
-			var th_cs := CollisionShape3D.new()
-			var th_bs := BoxShape3D.new()
-			th_bs.size = Vector3(24.0, 1.0, 12.2)
-			th_cs.shape = th_bs
-			th_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, y0 + 0.10, 0.0))
-			body.add_child(th_cs)
-			nb += 1
-			for s_ap: float in [-1.0, 1.0]:
-				var ap_cs := CollisionShape3D.new()
-				var ap_bs := BoxShape3D.new()
-				ap_bs.size = Vector3(10.0, 0.8, 1.4)
-				ap_cs.shape = ap_bs
-				ap_cs.transform = Transform3D(basis, pos0 + basis * Vector3(0.0, y0 - 0.08, s_ap * 6.5))
-				body.add_child(ap_cs)
-				nb += 1
+			# Flanking gatehouse tower colliders + overhead lintel; central portal stays open down to the road/terrain surface
+			var gw := float(L["w"])
+			var gd := float(L["d"])
 			var gh := maxf(1.0, y1 - y0)
+			var open_w := clampf(gw * 0.36, 4.4, 8.8)
+			var portal_h := clampf(gh * 0.48, 5.6, 8.4)
+			var tw_w := maxf(1.2, (gw - open_w) * 0.5)
+			var tw_x := open_w * 0.5 + tw_w * 0.5
 			for s_tw: float in [-1.0, 1.0]:
 				var tw_cs := CollisionShape3D.new()
 				var tw_bs := BoxShape3D.new()
-				tw_bs.size = Vector3(8.2, gh, 11.0)
+				tw_bs.size = Vector3(tw_w, gh, gd * 0.92)
 				tw_cs.shape = tw_bs
-				tw_cs.transform = Transform3D(basis, pos0 + basis * Vector3(s_tw * 7.9, y0 + gh * 0.5, 0.0))
+				tw_cs.transform = Transform3D(basis, pos0 + basis * Vector3(s_tw * tw_x, y0 + gh * 0.5, 0.0))
 				body.add_child(tw_cs)
 				nb += 1
-			var lh := maxf(1.0, gh - 8.2)
+			var lh := maxf(1.0, gh - portal_h)
 			var ln_cs := CollisionShape3D.new()
 			var ln_bs := BoxShape3D.new()
-			ln_bs.size = Vector3(8.0, lh, 10.6)
+			ln_bs.size = Vector3(open_w + 0.4, lh, gd * 0.90)
 			ln_cs.shape = ln_bs
-			ln_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, y0 + 8.2 + lh * 0.5, 0.0))
+			ln_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, y0 + portal_h + lh * 0.5, 0.0))
 			body.add_child(ln_cs)
 			nb += 1
+			continue
+		if bool(L.get("hollow_cave", false)):
+			# Walkable cavern floor + U-shaped side & rear rock-wall colliders leaving +z cavern mouth open
+			var fl_cs := CollisionShape3D.new()
+			var fl_bs := BoxShape3D.new()
+			fl_bs.size = Vector3(16.0, 0.44, 24.0)
+			fl_cs.shape = fl_bs
+			fl_cs.transform = Transform3D(basis, pos0 + basis * Vector3(0.0, y0 - 0.18, 2.0))
+			body.add_child(fl_cs)
+			nb += 1
+			for wall_spec: Array in [
+				[Vector3(-9.5, y0 + 5.0, 0.0), Vector3(3.0, 10.0, 22.0)],
+				[Vector3(9.5, y0 + 5.0, 0.0), Vector3(3.0, 10.0, 22.0)],
+				[Vector3(0.0, y0 + 5.0, -10.5), Vector3(18.0, 10.0, 3.0)],
+			]:
+				var w_cs := CollisionShape3D.new()
+				var w_bs := BoxShape3D.new()
+				w_bs.size = wall_spec[1] as Vector3
+				w_cs.shape = w_bs
+				w_cs.transform = Transform3D(basis, pos0 + basis * (wall_spec[0] as Vector3))
+				body.add_child(w_cs)
+				nb += 1
+			continue
+		if bool(L.get("walk_through", false)):
+			continue
+		if bool(L.get("garden", false)):
+			var gkey := str(L.get("key", ""))
+			if gkey == "xa_screen_wall":
+				var sw_cs := CollisionShape3D.new()
+				var sw_bs := BoxShape3D.new()
+				sw_bs.size = Vector3(float(L["w"]), 2.4, 0.55)
+				sw_cs.shape = sw_bs
+				sw_cs.transform = Transform3D(basis, Vector3(float(L["x"]), y0 + 1.2, float(L["z"])))
+				body.add_child(sw_cs)
+				nb += 1
+			elif gkey == "xa_garden_gate":
+				for s_jg: float in [-1.0, 1.0]:
+					var jg_cs := CollisionShape3D.new()
+					var jg_bs := BoxShape3D.new()
+					jg_bs.size = Vector3(2.1, 5.4, 2.8)
+					jg_cs.shape = jg_bs
+					jg_cs.transform = Transform3D(basis, pos0 + basis * Vector3(s_jg * 2.95, y0 + 2.7, 0.0))
+					body.add_child(jg_cs)
+					nb += 1
+			else:
+				# Walkable 8x8 garden court / walk / baradari / pergola paving deck
+				var gd_cs := CollisionShape3D.new()
+				var gd_bs := BoxShape3D.new()
+				gd_bs.size = Vector3(float(L["w"]), 0.28, float(L["d"]))
+				gd_cs.shape = gd_bs
+				gd_cs.transform = Transform3D(basis, Vector3(float(L["x"]), y0 - 0.12, float(L["z"])))
+				body.add_child(gd_cs)
+				nb += 1
 			continue
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
