@@ -34,9 +34,10 @@ float fol_irid(vec3 n, vec3 v, vec3 sun, vec3 wp, float t) {
 	return smoothstep(0.22, 0.78, sf * 1.15 - fr * 0.80 + 0.30 + sh);
 }
 
-// far cards keep more of their cut-out (three: diffuseColor.a *= 1 + clamp(d / 650, 0, 1.1)), depth in metres
+// far cards keep more of their cut-out across mip transitions (recovers fine pinnate frond, needle, and feather alpha
+// from 20..145 m so palm/fern crowns never thin out before 650 m, while keeping < 20 m close-up cutouts sharp)
 float fol_far_alpha(float a, float depth) {
-	return a * (1.0 + clamp(depth / 650.0, 0.0, 1.1));
+	return a * (1.0 + 0.44 * smoothstep(20.0, 145.0, depth) + 0.76 * clamp((depth - 85.0) / 565.0, 0.0, 1.0));
 }
 
 // M5 chlorophyll-saturated leaf transmittance: shifts transmitted sun toward warm yellow-green weighted by leaf pigment

@@ -130,6 +130,734 @@ static func _add_curved_frond(
 					st.add_vertex(tri[k] as Vector3)
 
 
+static var _rust_patina_cache: Dictionary = {}
+
+
+static func hull_beam_k(u: float) -> float:
+	var bk := sin(pow(clampf(u, 0.02, 0.99), 0.72) * PI)
+	if u < 0.25:
+		bk = maxf(bk, 0.62 * (u / 0.25 + 0.35))
+	return bk
+
+
+static func hull_sheer_y(u: float, depth: float) -> float:
+	return depth * (
+		1.0
+		+ 0.38 * pow(maxf(0.0, u - 0.55) / 0.45, 1.6)
+		+ 0.16 * pow(maxf(0.0, 0.30 - u) / 0.30, 1.4)
+	)
+
+
+static func hull_half_x_at(u: float, py: float, beam: float, depth: float) -> float:
+	var sh := hull_sheer_y(u, depth)
+	var ty := clampf((py + 0.45) / maxf(0.01, sh + 0.45), 0.0, 1.0)
+	return pow(ty, 0.68 / 1.45) * beam * 0.5 * hull_beam_k(u)
+
+
+static func _uniform_ship_rust_mat(base_rust_mat: Material, patina_idx: int) -> Material:
+	if base_rust_mat == null or not (base_rust_mat is StandardMaterial3D):
+		return base_rust_mat
+	var pid := posmod(patina_idx, 3)
+	if pid == 0:
+		return base_rust_mat
+	var ckey := "%d:%d" % [base_rust_mat.get_instance_id(), pid]
+	if _rust_patina_cache.has(ckey) and is_instance_valid(_rust_patina_cache[ckey]):
+		return _rust_patina_cache[ckey] as Material
+	var sm := (base_rust_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+	# Uniform weathered ferric/laterite rust across every part of a given vessel, with subtle per-hulk oxidation patina
+	if pid == 1:
+		sm.albedo_color = Color(0.50, 0.22, 0.13)
+		sm.roughness = 0.84
+		sm.metallic = 0.20
+	else:
+		sm.albedo_color = Color(0.59, 0.27, 0.15)
+		sm.roughness = 0.81
+		sm.metallic = 0.22
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sm.emission_enabled = false
+	sm.clearcoat_enabled = false
+	_rust_patina_cache[ckey] = sm
+	return sm
+
+
+static func _emit_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward_hint: Vector3, uv_scale: float = 0.24) -> void:
+	var n := (c - a).cross(b - a)
+	if n.length_squared() < 1e-10:
+		return
+	n = n.normalized()
+	var qa := a
+	var qb := b
+	var qc := c
+	var qd := d
+	if outward_hint.length_squared() > 1e-8 and n.dot(outward_hint) < 0.0:
+		qb = d
+		qd = b
+		n = -n
+	var t1 := (qb - qa)
+	if t1.length_squared() < 1e-10:
+		t1 = (qc - qa)
+	t1 = t1.normalized()
+	var t2 := n.cross(t1).normalized()
+	for v: Vector3 in [qa, qb, qc, qa, qc, qd]:
+		st.set_normal(n)
+		st.set_uv(Vector2(v.dot(t1), v.dot(t2)) * uv_scale)
+		st.add_vertex(v)
+
+
+static func _emit_box(st: SurfaceTool, c_p: Vector3, sz_b: Vector3, uv_scale: float = 0.26) -> void:
+	var hx := sz_b.x * 0.5
+	var hy := sz_b.y * 0.5
+	var hz := sz_b.z * 0.5
+	var p000 := c_p + Vector3(-hx, -hy, -hz)
+	var p100 := c_p + Vector3(hx, -hy, -hz)
+	var p101 := c_p + Vector3(hx, -hy, hz)
+	var p001 := c_p + Vector3(-hx, -hy, hz)
+	var p010 := c_p + Vector3(-hx, hy, -hz)
+	var p110 := c_p + Vector3(hx, hy, -hz)
+	var p111 := c_p + Vector3(hx, hy, hz)
+	var p011 := c_p + Vector3(-hx, hy, hz)
+	_emit_quad(st, p010, p110, p111, p011, Vector3.UP, uv_scale)
+	_emit_quad(st, p001, p101, p100, p000, Vector3.DOWN, uv_scale)
+	_emit_quad(st, p011, p111, p101, p001, Vector3.BACK, uv_scale)
+	_emit_quad(st, p110, p010, p000, p100, Vector3.FORWARD, uv_scale)
+	_emit_quad(st, p111, p110, p100, p101, Vector3.RIGHT, uv_scale)
+	_emit_quad(st, p010, p011, p001, p000, Vector3.LEFT, uv_scale)
+
+
+static func _emit_strut(st: SurfaceTool, p0: Vector3, p1: Vector3, half_w: float, half_h: float) -> void:
+	var dir := p1 - p0
+	var len_d := dir.length()
+	if len_d < 1e-4:
+		return
+	dir /= len_d
+	var ref_up := Vector3.FORWARD if absf(dir.y) > 0.92 else Vector3.UP
+	var rx := dir.cross(ref_up).normalized() * half_w
+	var ry := rx.cross(dir).normalized() * half_h
+	var a0 := p0 - rx - ry
+	var b0 := p0 + rx - ry
+	var c0 := p0 + rx + ry
+	var d0 := p0 - rx + ry
+	var a1 := p1 - rx - ry
+	var b1 := p1 + rx - ry
+	var c1 := p1 + rx + ry
+	var d1 := p1 - rx + ry
+	_emit_quad(st, d0, c0, c1, d1, ry)
+	_emit_quad(st, a1, b1, b0, a0, -ry)
+	_emit_quad(st, b0, b1, c1, c0, rx)
+	_emit_quad(st, d0, d1, a1, a0, -rx)
+	_emit_quad(st, a0, b0, c0, d0, -dir)
+	_emit_quad(st, d1, c1, b1, a1, dir)
+
+
+static func _emit_transverse_rib(
+	st: SurfaceTool,
+	u: float,
+	hull_len: float,
+	beam: float,
+	depth: float,
+	iv_min: int,
+	iv_max: int,
+	nv: int,
+	rib_depth: float,
+	rib_hz: float
+) -> void:
+	var pz := lerpf(-hull_len * 0.48, hull_len * 0.52, u)
+	var du := (rib_hz + 0.04) / maxf(10.0, hull_len)
+	var sh := hull_sheer_y(u, depth)
+	var pts_out: Array[Vector3] = []
+	var pts_in: Array[Vector3] = []
+	for iv: int in range(iv_min, iv_max + 1):
+		var w := (float(iv) / float(nv) - 0.5) * 2.0
+		var aw := absf(w)
+		var py := maxf(-0.37, lerpf(-0.45, sh, pow(aw, 1.45)))
+		var hx_safe := minf(
+			hull_half_x_at(clampf(u - du, 0.0, 1.0), py, beam, depth),
+			hull_half_x_at(clampf(u + du, 0.0, 1.0), py, beam, depth)
+		)
+		var px_o := signf(w) * hx_safe * 0.91
+		var p_out := Vector3(px_o, py, pz)
+		var in_dir := Vector3(-signf(w) * (0.45 + 0.55 * aw), 0.72 * (1.0 - 0.78 * aw), 0.0)
+		if in_dir.length_squared() < 1e-6:
+			in_dir = Vector3.UP
+		else:
+			in_dir = in_dir.normalized()
+		var p_in := p_out + in_dir * rib_depth
+		p_in.y = clampf(p_in.y, -0.34, sh - 0.03)
+		var hx_in := minf(
+			hull_half_x_at(clampf(u - du, 0.0, 1.0), p_in.y, beam, depth),
+			hull_half_x_at(clampf(u + du, 0.0, 1.0), p_in.y, beam, depth)
+		)
+		if absf(p_in.x) > hx_in * 0.86:
+			p_in.x = signf(p_in.x) * hx_in * 0.86
+		pts_out.append(p_out)
+		pts_in.append(p_in)
+
+	var dz := Vector3(0.0, 0.0, rib_hz)
+	for k: int in range(pts_out.size() - 1):
+		var o0 := pts_out[k]
+		var o1 := pts_out[k + 1]
+		var i0 := pts_in[k]
+		var i1 := pts_in[k + 1]
+		var in_hint := ((i0 - o0) + (i1 - o1))
+		if in_hint.length_squared() < 1e-6:
+			in_hint = Vector3.UP
+		_emit_quad(st, i0 - dz, i0 + dz, i1 + dz, i1 - dz, in_hint)
+		_emit_quad(st, o0 - dz, o1 - dz, o1 + dz, o0 + dz, -in_hint)
+		_emit_quad(st, o0 + dz, o1 + dz, i1 + dz, i0 + dz, Vector3.BACK)
+		_emit_quad(st, o0 - dz, i0 - dz, i1 - dz, o1 - dz, Vector3.FORWARD)
+
+
+static func _infer_wreck_state(tag: String, cx: float, cz: float, wreck_state: int) -> int:
+	if wreck_state >= 0:
+		return posmod(wreck_state, 5)
+	var us := tag.rfind("_")
+	if us >= 0 and us + 1 < tag.length():
+		var tail := tag.substr(us + 1)
+		if tail.is_valid_int():
+			var idx := tail.to_int()
+			var cycle := [0, 1, 2, 3, 4, 1, 0, 2, 3]
+			return int(cycle[posmod(idx, cycle.size())])
+	return posmod(tag.hash() + int(round(cx * 3.0 + cz * 7.0)), 5)
+
+
+static func _build_vessel_section(
+	section_parent: Node3D,
+	hull_len: float,
+	beam: float,
+	depth: float,
+	ship_mat: Material,
+	vine_mat: Material,
+	with_rust_garden: bool,
+	st_id: int,
+	iu_start: int,
+	iu_end: int,
+	include_aft_cabin: bool,
+	include_fwd_rig: bool,
+	high_port_side: bool,
+	name_suffix: String
+) -> void:
+	var nu := 24
+	var nv := 16
+	var grid_p: Array = []
+	var grid_n: Array = []
+	for iu: int in range(nu + 1):
+		var u := float(iu) / float(nu)
+		var pz := lerpf(-hull_len * 0.48, hull_len * 0.52, u)
+		var bk := hull_beam_k(u)
+		var sh := hull_sheer_y(u, depth)
+		var row_p: Array[Vector3] = []
+		var row_n: Array[Vector3] = []
+		for iv: int in range(nv + 1):
+			var w := (float(iv) / float(nv) - 0.5) * 2.0
+			var aw := absf(w)
+			var px := signf(w) * pow(aw, 0.68) * beam * 0.5 * bk
+			var py := lerpf(-0.45, sh, pow(aw, 1.45))
+			row_p.append(Vector3(px, py, pz))
+			row_n.append(Vector3(signf(w) * (0.42 + 0.58 * aw), -0.68 + 0.78 * aw, (u - 0.5) * 0.28).normalized())
+		grid_p.append(row_p)
+		grid_n.append(row_n)
+
+	var hold_floor_y := depth * 0.44
+	var hold_i0 := maxi(6, iu_start)
+	var hold_i1 := mini(16, iu_end)
+	var is_skeleton := (st_id == 3)
+
+	# 1. Outer Hull Skin, Closed Transom, Flush Weather Decks, Side-Deck Stringers & Enclosed Sunken Cargo Hold
+	var st_hull := SurfaceTool.new()
+	st_hull.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for iu2: int in range(iu_start, iu_end):
+		for iv2: int in range(nv):
+			var skip_plate := false
+			if is_skeleton:
+				# Scavenged plate-cutter skeleton: upper side strakes removed amidships, leaving curved lower bilge cradle & stem/stern hoods
+				var keep_end := (iu2 <= 3 or iu2 >= 20)
+				var keep_bilge := (iv2 >= 4 and iv2 <= 11)
+				var ragged_tab := ((iu2 * 5 + iv2 * 3) % 7 == 0) and (iv2 >= 3 and iv2 <= 12)
+				skip_plate = not (keep_bilge or keep_end or ragged_tab)
+			elif st_id == 1:
+				# Gutted/holed hulk: 2 corroded hull-side plate breaches exposing curved internal iron U-ribs
+				var hole_port := (iu2 >= 12 and iu2 <= 15 and iv2 >= 1 and iv2 <= 4)
+				var hole_stbd := (iu2 >= 7 and iu2 <= 10 and iv2 >= 11 and iv2 <= 14)
+				skip_plate = hole_port or hole_stbd
+			elif st_id == 2:
+				# Broken-backed split wreck: jagged torn strake teeth at the amidships fracture edge
+				if iu_end < nu and iu2 == iu_end - 1 and ((iv2 * 3 + 1) % 3 == 0):
+					skip_plate = true
+				elif iu_start > 0 and iu2 == iu_start and ((iv2 * 5 + 2) % 3 == 0):
+					skip_plate = true
+			elif st_id == 4:
+				# Rolled heavy-list hulk: stove-in upper bilge breach on the exposed high side
+				if iu2 >= 8 and iu2 <= 15:
+					skip_plate = (iv2 >= 1 and iv2 <= 5) if high_port_side else (iv2 >= 10 and iv2 <= 14)
+
+			if not skip_plate:
+				for qp: Array in [[iu2, iv2], [iu2 + 1, iv2], [iu2, iv2 + 1], [iu2, iv2 + 1], [iu2 + 1, iv2], [iu2 + 1, iv2 + 1]]:
+					var uu := int(qp[0])
+					var vv := int(qp[1])
+					var vp: Vector3 = grid_p[uu][vv]
+					st_hull.set_normal(grid_n[uu][vv])
+					st_hull.set_uv(Vector2(vp.z * 0.22, (vp.y + absf(vp.x)) * 0.22))
+					st_hull.add_vertex(vp)
+
+		if not is_skeleton:
+			var u0 := float(iu2) / float(nu)
+			var u1 := float(iu2 + 1) / float(nu)
+			var p_port0: Vector3 = grid_p[iu2][0]
+			var p_stbd0: Vector3 = grid_p[iu2][nv]
+			var p_port1: Vector3 = grid_p[iu2 + 1][0]
+			var p_stbd1: Vector3 = grid_p[iu2 + 1][nv]
+			var in_hold := (iu2 >= 6 and iu2 < 16)
+			if not in_hold:
+				_emit_quad(st_hull, p_port0, p_stbd0, p_stbd1, p_port1, Vector3.UP, 0.22)
+			else:
+				# Narrowed inner cargo-hold well strictly <= 0.56 * hull_half_x_at(u, hold_floor_y) + flush side-deck stringers!
+				var wh0 := 0.56 * hull_half_x_at(u0, hold_floor_y, beam, depth)
+				var wh1 := 0.56 * hull_half_x_at(u1, hold_floor_y, beam, depth)
+				var hp_top0 := Vector3(-wh0, p_port0.y, p_port0.z)
+				var hs_top0 := Vector3(wh0, p_stbd0.y, p_stbd0.z)
+				var hp_top1 := Vector3(-wh1, p_port1.y, p_port1.z)
+				var hs_top1 := Vector3(wh1, p_stbd1.y, p_stbd1.z)
+				var hp_bot0 := Vector3(-wh0, hold_floor_y, p_port0.z)
+				var hs_bot0 := Vector3(wh0, hold_floor_y, p_stbd0.z)
+				var hp_bot1 := Vector3(-wh1, hold_floor_y, p_port1.z)
+				var hs_bot1 := Vector3(wh1, hold_floor_y, p_stbd1.z)
+				# Port & starboard side-deck walkways
+				_emit_quad(st_hull, p_port0, hp_top0, hp_top1, p_port1, Vector3.UP, 0.22)
+				_emit_quad(st_hull, hs_top0, p_stbd0, p_stbd1, hs_top1, Vector3.UP, 0.22)
+				# Recessed cargo hold floor & inner longitudinal hold bulkheads
+				_emit_quad(st_hull, hp_bot0, hs_bot0, hs_bot1, hp_bot1, Vector3.UP, 0.22)
+				_emit_quad(st_hull, hp_top0, hp_bot0, hp_bot1, hp_top1, Vector3.RIGHT, 0.22)
+				_emit_quad(st_hull, hs_bot0, hs_top0, hs_top1, hs_bot1, Vector3.LEFT, 0.22)
+
+	# Closed stern transom plate at iu == 0
+	if iu_start == 0:
+		var half_nv := int(nv / 2)
+		for iv_t: int in range(half_nv):
+			if is_skeleton and iv_t < 3:
+				continue
+			var lp0: Vector3 = grid_p[0][iv_t]
+			var lp1: Vector3 = grid_p[0][iv_t + 1]
+			var rp1: Vector3 = grid_p[0][nv - (iv_t + 1)]
+			var rp0: Vector3 = grid_p[0][nv - iv_t]
+			_emit_quad(st_hull, lp0, rp0, rp1, lp1, Vector3.FORWARD, 0.24)
+
+	# Cargo-hold transverse end bulkheads
+	if not is_skeleton and hold_i0 < hold_i1:
+		for end_iu: int in [hold_i0, hold_i1]:
+			if (end_iu == iu_end and st_id == 2 and iu_end < nu) or (end_iu == iu_start and st_id == 2 and iu_start > 0):
+				continue # Leave amidships fracture open to expose broken ribs!
+			var ue := float(end_iu) / float(nu)
+			var whe := 0.56 * hull_half_x_at(ue, hold_floor_y, beam, depth)
+			var she := hull_sheer_y(ue, depth)
+			var ze := lerpf(-hull_len * 0.48, hull_len * 0.52, ue)
+			var n_end := Vector3.BACK if end_iu == hold_i0 else Vector3.FORWARD
+			_emit_quad(
+				st_hull,
+				Vector3(-whe, she, ze),
+				Vector3(whe, she, ze),
+				Vector3(whe, hold_floor_y, ze),
+				Vector3(-whe, hold_floor_y, ze),
+				n_end,
+				0.24
+			)
+
+	st_hull.generate_tangents()
+	var hmi := MeshInstance3D.new()
+	hmi.name = "RustedSteelHull" + name_suffix
+	hmi.mesh = st_hull.commit()
+	hmi.material_override = ship_mat
+	section_parent.add_child(hmi)
+
+	# 2. Internal Curved Transverse Iron U-Ribs, Keel Box-Girder Spine & Torn Fracture Stringers
+	var st_ribs := SurfaceTool.new()
+	st_ribs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rib_step := 2
+	for iu_r: int in range(maxi(2, iu_start + (0 if iu_start > 0 else 2)), mini(22, iu_end) + 1, rib_step):
+		var ur := float(iu_r) / float(nu)
+		var iv_lo := 0 if (is_skeleton or st_id in [1, 2, 4]) else 2
+		var iv_hi := nv if (is_skeleton or st_id in [1, 2, 4]) else (nv - 2)
+		_emit_transverse_rib(st_ribs, ur, hull_len, beam, depth, iv_lo, iv_hi, nv, 0.16 + 0.003 * hull_len, 0.085)
+
+	# Heavy keel spine & bilge stringers (prominent in skeleton, split-wreck fracture, and breached hulls)
+	var u_k0 := clampf(float(iu_start) / float(nu) + (0.0 if iu_start > 0 else 0.12), 0.10, 0.84)
+	var u_k1 := clampf(float(iu_end) / float(nu) - (0.0 if iu_end < nu else 0.14), u_k0 + 0.04, 0.86)
+	var z_k0 := lerpf(-hull_len * 0.48, hull_len * 0.52, u_k0)
+	var z_k1 := lerpf(-hull_len * 0.48, hull_len * 0.52, u_k1)
+	var keel_hw := minf(0.16, 0.35 * minf(hull_half_x_at(u_k0, -0.28, beam, depth), hull_half_x_at(u_k1, -0.28, beam, depth)))
+	_emit_box(st_ribs, Vector3(0.0, -0.18, 0.5 * (z_k0 + z_k1)), Vector3(maxf(0.04, keel_hw * 2.0), 0.18, z_k1 - z_k0))
+
+	if st_id == 2:
+		# Jagged torn deck & bilge girders jutting out into the broken-backed amidships fracture gap!
+		var u_brk := float(iu_end) / float(nu) if iu_end < nu else float(iu_start) / float(nu)
+		var z_brk := lerpf(-hull_len * 0.48, hull_len * 0.52, u_brk)
+		var dir_j := 1.0 if iu_end < nu else -1.0
+		var sh_b := hull_sheer_y(u_brk, depth)
+		var hx_b := 0.48 * hull_half_x_at(u_brk, hold_floor_y, beam, depth)
+		for sgn_j: float in [-1.0, 1.0]:
+			_emit_strut(
+				st_ribs,
+				Vector3(sgn_j * hx_b, hold_floor_y + 0.14, z_brk - dir_j * 0.6),
+				Vector3(sgn_j * hx_b * 0.88, hold_floor_y + 0.04 + 0.14 * sgn_j, z_brk + dir_j * 1.15),
+				0.09, 0.08
+			)
+			_emit_strut(
+				st_ribs,
+				Vector3(sgn_j * hx_b * 1.05, sh_b - 0.14, z_brk - dir_j * 0.5),
+				Vector3(sgn_j * hx_b * 0.92, sh_b - 0.36, z_brk + dir_j * 0.95),
+				0.10, 0.07
+			)
+	elif is_skeleton:
+		# Low corroded transverse engine-room bulkhead stubs, 2 surviving deck-arch tie beams & curved longitudinal gunwale/bilge stringers!
+		for u_bh: float in [0.22, 0.36]:
+			var z_bh := lerpf(-hull_len * 0.48, hull_len * 0.52, u_bh)
+			var y_bh_top := depth * 0.54
+			var w_bh := 0.62 * hull_half_x_at(u_bh, 0.05, beam, depth)
+			_emit_box(st_ribs, Vector3(0.0, 0.5 * (-0.20 + y_bh_top), z_bh), Vector3(w_bh * 2.0, y_bh_top + 0.20, 0.16))
+		for u_tb: float in [0.25, 0.67]:
+			var z_tb := lerpf(-hull_len * 0.48, hull_len * 0.52, u_tb)
+			var y_tb := hull_sheer_y(u_tb, depth) - 0.16
+			var du_tb := 0.14 / maxf(10.0, hull_len)
+			var w_tb := 0.80 * minf(hull_half_x_at(u_tb - du_tb, y_tb - 0.10, beam, depth), hull_half_x_at(u_tb + du_tb, y_tb - 0.10, beam, depth))
+			_emit_box(st_ribs, Vector3(0.0, y_tb, z_tb), Vector3(maxf(0.20, w_tb * 2.0), 0.16, 0.18))
+		for iv_s: int in [1, 4, 12, 15]:
+			var w_s := (float(iv_s) / float(nv) - 0.5) * 2.0
+			var aw_s := absf(w_s)
+			var is_gunwale_rail := (iv_s == 1 or iv_s == 15)
+			for iu_s: int in range(2, 22):
+				# Leave 1 torch-cut salvager breach gap along each upper gunwale stringer
+				if is_gunwale_rail and ((iv_s == 1 and iu_s in [10, 11]) or (iv_s == 15 and iu_s in [13, 14])):
+					continue
+				var us0 := float(iu_s) / float(nu)
+				var us1 := float(iu_s + 1) / float(nu)
+				var zs0 := lerpf(-hull_len * 0.48, hull_len * 0.52, us0)
+				var zs1 := lerpf(-hull_len * 0.48, hull_len * 0.52, us1)
+				var pys0 := lerpf(-0.45, hull_sheer_y(us0, depth), pow(aw_s, 1.45)) - 0.08
+				var pys1 := lerpf(-0.45, hull_sheer_y(us1, depth), pow(aw_s, 1.45)) - 0.08
+				var hxs0 := minf(hull_half_x_at(us0, pys0 - 0.08, beam, depth), hull_half_x_at(us1, pys0 - 0.08, beam, depth))
+				var hxs1 := minf(hull_half_x_at(us0, pys1 - 0.08, beam, depth), hull_half_x_at(us1, pys1 - 0.08, beam, depth))
+				var p0_s := Vector3(signf(w_s) * hxs0 * 0.82, pys0, zs0)
+				var p1_s := Vector3(signf(w_s) * hxs1 * 0.82, pys1, zs1)
+				_emit_strut(st_ribs, p0_s, p1_s, 0.055, 0.065)
+
+	st_ribs.generate_tangents()
+	var rmi := MeshInstance3D.new()
+	rmi.name = "InternalHullRibs" + name_suffix
+	rmi.mesh = st_ribs.commit()
+	rmi.material_override = ship_mat
+	section_parent.add_child(rmi)
+
+	if is_skeleton:
+		_attach_section_vines(section_parent, hull_len, beam, depth, vine_mat, with_rust_garden, st_id, iu_start, iu_end, high_port_side, name_suffix)
+		return
+
+	# 3. Hull-Conforming Tapered Aft Poop Deckhouse, Hollow-Framed Open-Window Wheelhouse, Coamings & Forecastle
+	var st_sup := SurfaceTool.new()
+	st_sup.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_sup_geom := false
+
+	if include_aft_cabin and iu_start <= 3 and iu_end >= 8:
+		has_sup_geom = true
+		var poop_y_top := depth * (1.36 if st_id == 4 else 1.48)
+		var p_stations: Array = []
+		for iu_p: int in range(3, 9):
+			var up := float(iu_p) / float(nu)
+			var zp := lerpf(-hull_len * 0.48, hull_len * 0.52, up)
+			var shp := hull_sheer_y(up, depth)
+			var y_bot := shp - 0.10 * depth
+			# Strictly <= 0.68 * outer hull half-width at y_bot so zero corners can EVER poke out through the flared aft hull!
+			var wp := 0.68 * hull_half_x_at(up, y_bot, beam, depth)
+			p_stations.append({"z": zp, "yb": y_bot, "w": wp})
+
+		for pi: int in range(p_stations.size() - 1):
+			var s0: Dictionary = p_stations[pi]
+			var s1: Dictionary = p_stations[pi + 1]
+			var w0 := float(s0["w"])
+			var w1 := float(s1["w"])
+			var yb0 := float(s0["yb"])
+			var yb1 := float(s1["yb"])
+			var z0 := float(s0["z"])
+			var z1 := float(s1["z"])
+			# Port & starboard tapered poop side walls + poop roof deck
+			_emit_quad(st_sup, Vector3(-w0, poop_y_top, z0), Vector3(-w1, poop_y_top, z1), Vector3(-w1, yb1, z1), Vector3(-w0, yb0, z0), Vector3.LEFT)
+			_emit_quad(st_sup, Vector3(w1, poop_y_top, z1), Vector3(w0, poop_y_top, z0), Vector3(w0, yb0, z0), Vector3(w1, yb1, z1), Vector3.RIGHT)
+			_emit_quad(st_sup, Vector3(-w0, poop_y_top, z0), Vector3(w0, poop_y_top, z0), Vector3(w1, poop_y_top, z1), Vector3(-w1, poop_y_top, z1), Vector3.UP)
+
+		var sa: Dictionary = p_stations[0]
+		var sf: Dictionary = p_stations[p_stations.size() - 1]
+		var wa := float(sa["w"])
+		var yba := float(sa["yb"])
+		var za := float(sa["z"])
+		var wf := float(sf["w"])
+		var ybf := float(sf["yb"])
+		var zf := float(sf["z"])
+		_emit_quad(st_sup, Vector3(wa, poop_y_top, za), Vector3(-wa, poop_y_top, za), Vector3(-wa, yba, za), Vector3(wa, yba, za), Vector3.FORWARD)
+		_emit_quad(st_sup, Vector3(-wf, poop_y_top, zf), Vector3(wf, poop_y_top, zf), Vector3(wf, ybf, zf), Vector3(-wf, ybf, zf), Vector3.BACK)
+
+		# Upper Navigation Wheelhouse with true open rusted steel window frames (0 solid black box!)
+		if st_id in [0, 1, 2]:
+			var u_br0 := 0.185
+			var u_br1 := 0.295
+			var z_br0 := lerpf(-hull_len * 0.48, hull_len * 0.52, u_br0)
+			var z_br1 := lerpf(-hull_len * 0.48, hull_len * 0.52, u_br1)
+			var z_brc := 0.5 * (z_br0 + z_br1)
+			var zl_br := z_br1 - z_br0
+			var hw_br := 0.76 * float((p_stations[1] as Dictionary)["w"])
+			var wt := 0.13
+			var y_w0 := poop_y_top - 0.03
+			var y_waist := poop_y_top + depth * 0.23
+			var y_brow := poop_y_top + depth * 0.46
+			var y_roof := poop_y_top + depth * 0.54
+			var intact_roof := (st_id == 0)
+
+			# Lower wheelhouse waist walls + interior rusted helm binnacle pedestal visible through the open windows
+			_emit_box(st_sup, Vector3(0.0, 0.5 * (y_w0 + y_waist), z_br1 - wt * 0.5), Vector3(hw_br * 2.0, y_waist - y_w0, wt))
+			_emit_box(st_sup, Vector3(-hw_br + wt * 0.5, 0.5 * (y_w0 + y_waist), z_brc), Vector3(wt, y_waist - y_w0, zl_br))
+			_emit_box(st_sup, Vector3(hw_br - wt * 0.5, 0.5 * (y_w0 + y_waist), z_brc), Vector3(wt, y_waist - y_w0, zl_br))
+			var aft_top := y_brow if intact_roof else (y_waist + depth * 0.11)
+			_emit_box(st_sup, Vector3(0.0, 0.5 * (y_w0 + aft_top), z_br0 + wt * 0.5), Vector3(hw_br * 2.0, aft_top - y_w0, wt))
+			_emit_box(st_sup, Vector3(0.0, poop_y_top + depth * 0.16, z_brc + zl_br * 0.12), Vector3(0.24, depth * 0.34, 0.24))
+
+			# Hollow window corner posts & mullions (bent/truncated when gutted in States 1 & 2)
+			var post_idx := 0
+			for px_m: float in [-hw_br + wt * 0.5, -hw_br * 0.33, hw_br * 0.33, hw_br - wt * 0.5]:
+				post_idx += 1
+				if not intact_roof and post_idx == 3:
+					continue
+				var top_m := y_brow if intact_roof else (y_waist + depth * (0.14 + 0.05 * float(post_idx % 2)))
+				_emit_strut(st_sup, Vector3(px_m, y_waist - 0.02, z_br1 - wt * 0.5), Vector3(px_m + (0.0 if intact_roof else 0.06), top_m, z_br1 - wt * 0.5), wt * 0.5, wt * 0.5)
+			for sgn_s: float in [-1.0, 1.0]:
+				var sx_m := sgn_s * (hw_br - wt * 0.5)
+				var top_c := y_brow if intact_roof else (y_waist + depth * 0.16)
+				_emit_strut(st_sup, Vector3(sx_m, y_waist - 0.02, z_br0 + wt * 0.5), Vector3(sx_m, top_c, z_br0 + wt * 0.5), wt * 0.5, wt * 0.5)
+				if intact_roof:
+					_emit_strut(st_sup, Vector3(sx_m, y_waist - 0.02, z_brc), Vector3(sx_m, y_brow, z_brc), wt * 0.45, wt * 0.45)
+
+			if intact_roof:
+				# Upper brow band, overhanging sun-visor roof slab & port/starboard open bridge-wing dodgers
+				_emit_box(st_sup, Vector3(0.0, 0.5 * (y_brow + y_roof), z_brc + 0.09), Vector3(hw_br * 2.16, y_roof - y_brow, zl_br + 0.34))
+				var wing_hw := minf(hw_br * 1.42, float((p_stations[2] as Dictionary)["w"]) * 1.08)
+				_emit_box(st_sup, Vector3(0.0, poop_y_top + 0.04, z_brc), Vector3(wing_hw * 2.0, 0.08, zl_br * 0.76))
+				for sgn_w: float in [-1.0, 1.0]:
+					_emit_box(st_sup, Vector3(sgn_w * (wing_hw - 0.07), poop_y_top + depth * 0.13, z_brc), Vector3(0.14, depth * 0.24, zl_br * 0.76))
+
+	# Raised midships cargo-hold hatch coaming walls & transverse hatch web beams
+	if hold_i0 < hold_i1:
+		has_sup_geom = true
+		var coam_t := 0.18
+		for iu_c: int in range(hold_i0, hold_i1):
+			var uc0 := float(iu_c) / float(nu)
+			var uc1 := float(iu_c + 1) / float(nu)
+			var zc0 := lerpf(-hull_len * 0.48, hull_len * 0.52, uc0)
+			var zc1 := lerpf(-hull_len * 0.48, hull_len * 0.52, uc1)
+			var shc0 := hull_sheer_y(uc0, depth)
+			var shc1 := hull_sheer_y(uc1, depth)
+			var whc0 := 0.56 * hull_half_x_at(uc0, hold_floor_y, beam, depth)
+			var whc1 := 0.56 * hull_half_x_at(uc1, hold_floor_y, beam, depth)
+			var ch0 := depth * (0.16 if (st_id == 4 and iu_c >= 10) else 0.26)
+			var ch1 := depth * (0.16 if (st_id == 4 and iu_c + 1 >= 10) else 0.26)
+			for sgn_c: float in [-1.0, 1.0]:
+				var xi0 := sgn_c * whc0
+				var xo0 := sgn_c * (whc0 + coam_t)
+				var xi1 := sgn_c * whc1
+				var xo1 := sgn_c * (whc1 + coam_t)
+				var yb_c0 := shc0 - 0.05 * depth
+				var yb_c1 := shc1 - 0.05 * depth
+				var yt_c0 := shc0 + ch0
+				var yt_c1 := shc1 + ch1
+				_emit_quad(st_sup, Vector3(xo0, yt_c0, zc0), Vector3(xo1, yt_c1, zc1), Vector3(xo1, yb_c1, zc1), Vector3(xo0, yb_c0, zc0), Vector3(sgn_c, 0.0, 0.0))
+				_emit_quad(st_sup, Vector3(xi0, yt_c0, zc0), Vector3(xi1, yt_c1, zc1), Vector3(xi1, yb_c1, zc1), Vector3(xi0, yb_c0, zc0), Vector3(-sgn_c, 0.0, 0.0))
+				_emit_quad(st_sup, Vector3(xi0, yt_c0, zc0), Vector3(xo0, yt_c0, zc0), Vector3(xo1, yt_c1, zc1), Vector3(xi1, yt_c1, zc1), Vector3.UP)
+
+		for end_ic: int in [hold_i0, hold_i1]:
+			if (end_ic == iu_end and st_id == 2 and iu_end < nu) or (end_ic == iu_start and st_id == 2 and iu_start > 0):
+				continue
+			var uec := float(end_ic) / float(nu)
+			var zec := lerpf(-hull_len * 0.48, hull_len * 0.52, uec)
+			var shec := hull_sheer_y(uec, depth)
+			var whec := 0.56 * hull_half_x_at(uec, hold_floor_y, beam, depth) + coam_t
+			_emit_box(st_sup, Vector3(0.0, shec + depth * 0.10, zec), Vector3(whec * 2.0, depth * 0.30, coam_t))
+
+		if st_id in [0, 1]:
+			for hbi: int in [8, 11, 14]:
+				if hbi <= hold_i0 or hbi >= hold_i1:
+					continue
+				var ub := float(hbi) / float(nu)
+				var zb := lerpf(-hull_len * 0.48, hull_len * 0.52, ub)
+				var shb := hull_sheer_y(ub, depth)
+				var whb := 0.55 * hull_half_x_at(ub, hold_floor_y, beam, depth)
+				if st_id == 1 and hbi == 11:
+					# Collapsed hatch web girder fallen diagonally down into the cargo hold!
+					_emit_strut(st_sup, Vector3(-whb * 0.92, shb + depth * 0.16, zb), Vector3(whb * 0.80, hold_floor_y + 0.18, zb + 0.45), 0.12, 0.10)
+				else:
+					_emit_box(st_sup, Vector3(0.0, shb + depth * 0.18, zb), Vector3(whb * 2.0, 0.20, 0.24))
+
+	# Forecastle winch plinth & twin bow mooring bollards seated strictly above bow sheer deck (`0` bow-flare clipping!)
+	if include_fwd_rig and iu_end == nu:
+		has_sup_geom = true
+		var u_w0 := 0.77
+		var u_w1 := 0.82
+		var y_wd := minf(hull_sheer_y(u_w0, depth), hull_sheer_y(u_w1, depth)) - 0.03 * depth
+		var hw_winch := 0.46 * hull_half_x_at(u_w1, y_wd, beam, depth)
+		var z_wc := lerpf(-hull_len * 0.48, hull_len * 0.52, 0.5 * (u_w0 + u_w1))
+		_emit_box(st_sup, Vector3(0.0, y_wd + depth * 0.14, z_wc), Vector3(maxf(0.32, hw_winch * 2.0), depth * 0.30, hull_len * 0.05))
+		var u_bol := 0.86
+		var y_bd := hull_sheer_y(u_bol, depth) - 0.02 * depth
+		var x_bol := maxf(0.18, 0.40 * hull_half_x_at(u_bol, y_bd, beam, depth))
+		var z_bol := lerpf(-hull_len * 0.48, hull_len * 0.52, u_bol)
+		for sgn_b: float in [-1.0, 1.0]:
+			_emit_box(st_sup, Vector3(sgn_b * x_bol, y_bd + 0.22, z_bol), Vector3(0.20, 0.46, 0.20))
+
+	if has_sup_geom:
+		st_sup.generate_tangents()
+		var cab := MeshInstance3D.new()
+		cab.name = "AftWheelhouseAndCoamings" + name_suffix
+		cab.mesh = st_sup.commit()
+		cab.material_override = ship_mat
+		section_parent.add_child(cab)
+
+	# 4. Uniform-Rust Exhaust Funnel & Forward Cargo Derrick Mast + Boom (varied by intactness state!)
+	if include_aft_cabin and st_id in [0, 1]:
+		var fun := CylinderMesh.new()
+		var intact_fun := (st_id == 0)
+		fun.top_radius = beam * (0.075 if intact_fun else 0.088)
+		fun.bottom_radius = beam * 0.095
+		fun.height = depth * (1.12 if intact_fun else 0.34)
+		fun.radial_segments = 16
+		var fmi := MeshInstance3D.new()
+		fmi.name = "ExhaustFunnel" + name_suffix
+		fmi.mesh = fun
+		fmi.material_override = ship_mat
+		var z_fun := lerpf(-hull_len * 0.48, hull_len * 0.52, 0.155)
+		fmi.position = Vector3(0.0, depth * 1.46 + fun.height * 0.46, z_fun)
+		fmi.rotation = Vector3(-0.15 if intact_fun else -0.26, 0.0, 0.0 if intact_fun else 0.18)
+		section_parent.add_child(fmi)
+
+	if include_fwd_rig and st_id in [0, 1, 2]:
+		var u_mast := 0.72
+		var z_mast := lerpf(-hull_len * 0.48, hull_len * 0.52, u_mast)
+		var y_mdeck := hull_sheer_y(u_mast, depth) - 0.04 * depth
+		var mast_h := hull_len * (0.25 if st_id == 0 else (0.12 if st_id == 1 else 0.09))
+		var mast := CylinderMesh.new()
+		mast.top_radius = 0.10 if st_id == 0 else 0.13
+		mast.bottom_radius = 0.18
+		mast.height = mast_h
+		mast.radial_segments = 12
+		var mmi := MeshInstance3D.new()
+		mmi.name = "CargoDerrickMast" + name_suffix
+		mmi.mesh = mast
+		mmi.material_override = ship_mat
+		mmi.position = Vector3(0.0, y_mdeck + mast_h * 0.48, z_mast)
+		if st_id == 1:
+			mmi.rotation = Vector3(0.10, 0.0, 0.14)
+		elif st_id == 2:
+			mmi.rotation = Vector3(0.22, 0.0, -0.26)
+		section_parent.add_child(mmi)
+
+		if st_id in [0, 1]:
+			var boom := CylinderMesh.new()
+			boom.top_radius = 0.07
+			boom.bottom_radius = 0.12
+			boom.height = hull_len * 0.23
+			boom.radial_segments = 10
+			var bmi := MeshInstance3D.new()
+			bmi.name = "CargoDerrickBoom" + name_suffix
+			bmi.mesh = boom
+			bmi.material_override = ship_mat
+			if st_id == 0:
+				bmi.position = Vector3(0.0, y_mdeck + depth * 0.30 + boom.height * 0.30, z_mast - boom.height * 0.36)
+				bmi.rotation.x = -0.88
+			else:
+				# Fallen derrick boom resting diagonally from mast heel across the starboard hatch coaming!
+				var u_rest := 0.48
+				var z_rest := lerpf(-hull_len * 0.48, hull_len * 0.52, u_rest)
+				var x_rest := 0.56 * hull_half_x_at(u_rest, hold_floor_y, beam, depth)
+				var y_rest := hull_sheer_y(u_rest, depth) + depth * 0.28
+				var p_heel := Vector3(0.0, y_mdeck + 0.30, z_mast - 0.15)
+				var p_tip := Vector3(x_rest, y_rest, z_rest)
+				var mid_b := 0.5 * (p_heel + p_tip)
+				var b_dir := (p_tip - p_heel).normalized()
+				var b_x := Vector3.UP.cross(b_dir)
+				if b_x.length_squared() < 1e-5:
+					b_x = Vector3.RIGHT
+				else:
+					b_x = b_x.normalized()
+				var b_z := b_x.cross(b_dir).normalized()
+				bmi.transform = Transform3D(Basis(b_x, b_dir, b_z), mid_b)
+			section_parent.add_child(bmi)
+
+	_attach_section_vines(section_parent, hull_len, beam, depth, vine_mat, with_rust_garden, st_id, iu_start, iu_end, high_port_side, name_suffix)
+
+
+static func _attach_section_vines(
+	section_parent: Node3D,
+	hull_len: float,
+	beam: float,
+	depth: float,
+	vine_mat: Material,
+	with_rust_garden: bool,
+	st_id: int,
+	iu_start: int,
+	iu_end: int,
+	high_port_side: bool,
+	name_suffix: String
+) -> void:
+	if not with_rust_garden or vine_mat == null:
+		return
+	var u_min := float(iu_start) / 24.0 + 0.03
+	var u_max := float(iu_end) / 24.0 - 0.03
+	if u_max <= u_min + 0.04:
+		return
+	var st_v := SurfaceTool.new()
+	st_v.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var c_stem := Color(0.28, 0.22, 0.15)
+	var c_leaf0 := Color(0.15, 0.36, 0.13)
+	var c_leaf1 := Color(0.46, 0.32, 0.14)
+	var emitted := 0
+	for vi: int in range(16):
+		var u_v := lerpf(0.14, 0.84, float(vi) / 15.0)
+		if u_v < u_min or u_v > u_max:
+			continue
+		var sgn := -1.0 if (vi % 2 == 0) else 1.0
+		# Skip corroded hull breach patches so vines never float in open air
+		if st_id == 1:
+			if sgn < 0.0 and u_v >= 0.48 and u_v <= 0.66:
+				continue
+			if sgn > 0.0 and u_v >= 0.27 and u_v <= 0.45:
+				continue
+		elif st_id == 4 and u_v >= 0.32 and u_v <= 0.66:
+			if (sgn < 0.0 and high_port_side) or (sgn > 0.0 and not high_port_side):
+				continue
+		var vz := lerpf(-hull_len * 0.48, hull_len * 0.52, u_v)
+		var bk_v := hull_beam_k(u_v)
+		var sh_v := hull_sheer_y(u_v, depth)
+		var aw_top := 0.50 if st_id == 3 else 0.98
+		var stem_pts: Array[Vector3] = []
+		var stem_r: Array[float] = []
+		var stem_c: Array[Color] = []
+		for si_v: int in range(6):
+			var tv := float(si_v) / 5.0
+			var aw_v := lerpf(0.28, aw_top, tv)
+			var px_v := sgn * (pow(aw_v, 0.68) * beam * 0.5 * bk_v + 0.035)
+			var py_v := lerpf(-0.32, sh_v + 0.06, pow(aw_v, 1.45))
+			var wz_v := vz + sin(tv * 4.2 + float(vi) * 1.7) * 0.36
+			var pt_v := Vector3(px_v, py_v, wz_v)
+			stem_pts.append(pt_v)
+			stem_r.append(lerpf(0.045, 0.018, tv))
+			stem_c.append(c_stem)
+			if si_v >= 1:
+				for l_side: float in [-1.0, 1.0]:
+					var lyaw := (PI * 0.5 if sgn > 0.0 else -PI * 0.5) + l_side * 0.85 + sin(float(vi + si_v)) * 0.25
+					_add_curved_frond(st_v, pt_v, lyaw, 0.18, 0.28, 0.28 + 0.08 * float(si_v % 2), 0.16, c_leaf0, c_leaf1, 3)
+		_add_tube(st_v, stem_pts, stem_r, stem_c, 5)
+		emitted += 1
+	if emitted > 0:
+		var vmi := MeshInstance3D.new()
+		vmi.name = "HulkvineRustGarden" + name_suffix
+		vmi.mesh = st_v.commit()
+		vmi.material_override = vine_mat
+		section_parent.add_child(vmi)
+
+
 static func build_rusted_vessel_hulk(
 	parent: Node3D,
 	sampler: RefCounted,
@@ -140,234 +868,71 @@ static func build_rusted_vessel_hulk(
 	heel_rad: float,
 	pitch_rad: float,
 	rust_mat: Material,
-	steel_mat: Material,
+	_steel_mat: Material,
 	vine_mat: Material,
 	with_rust_garden: bool,
-	tag: String
+	tag: String,
+	wreck_state: int = -1
 ) -> Node3D:
-	## Procedural 1K-PBR Pre-Breach Rusted Steel Working Vessel Hulk (`DBW` — 100% LFS-free!):
-	## Tapered double-ended flared bow/transom hull with open cargo coaming, aft wheelhouse cabin,
-	## raked exhaust stack, cargo boom mast & optional `hulkvine` rust-garden festoons!
+	## Procedural 1K-PBR Pre-Breach Uniform-Rust Steel Working Vessel Hulk (`DBW` — 100% LFS-free!):
+	## Hull-conforming tapered poop deckhouse (`0` hull-flare clipping!), open-framed wheelhouse windows,
+	## enclosed cargo hold well + side-deck stringers, internal curved transverse U-ribs, and 5 distinct
+	## structural intactness states (`0`: mostly intact coaster, `1`: gutted cabin + holed hull + fallen boom,
+	## `2`: broken-backed split-in-two amidships wreck, `3`: scavenged 11-rib skeleton hulk, `4`: heavy-list rolled hulk).
+	var st_id := _infer_wreck_state(tag, cx, cz, wreck_state)
+	var patina_idx := posmod(tag.hash() + st_id, 3)
+	var ship_mat := _uniform_ship_rust_mat(rust_mat, patina_idx)
+
 	var gy := float(sampler.call("terrain_h", cx, cz))
+	var sink_m := 0.52
+	var eff_heel := heel_rad
+	var eff_pitch := pitch_rad
+	if st_id == 1:
+		sink_m = 0.62
+	elif st_id == 2:
+		sink_m = 0.58
+		eff_heel *= 0.65
+	elif st_id == 3:
+		sink_m = 0.24
+		eff_heel *= 0.55
+	elif st_id == 4:
+		sink_m = 1.05
+		var roll_sgn := 1.0 if heel_rad >= 0.0 else -1.0
+		eff_heel = roll_sgn * (0.82 + 0.16 * absf(sin(cx * 0.13 + cz * 0.07)))
+
 	var root := Node3D.new()
 	root.name = tag
-	root.position = Vector3(cx, gy - 0.55, cz)
-	root.rotation = Vector3(pitch_rad, yaw, heel_rad)
+	root.position = Vector3(cx, gy - sink_m, cz)
+	root.rotation = Vector3(eff_pitch, yaw, eff_heel)
 	root.set_meta("dbw_wreck", true)
+	root.set_meta("dbw_wreck_state", st_id)
+	root.set_meta("dbw_hull_len", hull_len)
 	parent.add_child(root)
 
 	var beam := hull_len * 0.23
 	var depth := hull_len * 0.14
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nu := 18
-	var nv := 12
-	var grid_p: Array = []
-	var grid_n: Array = []
-	for iu: int in range(nu + 1):
-		var u := float(iu) / float(nu) # 0=stern, 1=pointed bow
-		var pz := lerpf(-hull_len * 0.48, hull_len * 0.52, u)
-		var beam_k := sin(pow(clampf(u, 0.02, 0.99), 0.72) * PI)
-		if u < 0.25:
-			beam_k = maxf(beam_k, 0.62 * (u / 0.25 + 0.35))
-		var shear_y := depth * (1.0 + 0.38 * pow(maxf(0.0, u - 0.55) / 0.45, 1.6) + 0.16 * pow(maxf(0.0, 0.30 - u) / 0.30, 1.4))
-		var row_p: Array[Vector3] = []
-		var row_n: Array[Vector3] = []
-		for iv: int in range(nv + 1):
-			var w := (float(iv) / float(nv) - 0.5) * 2.0 # -1 port gunwale -> 0 keel -> +1 stbd gunwale
-			var aw := absf(w)
-			var px := signf(w) * pow(aw, 0.68) * beam * 0.5 * beam_k
-			var py := lerpf(-0.45, shear_y, pow(aw, 1.45))
-			row_p.append(Vector3(px, py, pz))
-			row_n.append(Vector3(signf(w) * (0.4 + 0.6 * aw), -0.7 + 0.8 * aw, (u - 0.5) * 0.3).normalized())
-		grid_p.append(row_p)
-		grid_n.append(row_n)
+	var high_port := (eff_heel > 0.0) # Positive Z-roll lifts port (-X) side upward
 
-	for iu2: int in range(nu):
-		for iv2: int in range(nv):
-			for qp: Array in [[iu2, iv2], [iu2 + 1, iv2], [iu2, iv2 + 1], [iu2, iv2 + 1], [iu2 + 1, iv2], [iu2 + 1, iv2 + 1]]:
-				var uu := int(qp[0])
-				var vv := int(qp[1])
-				var vp: Vector3 = grid_p[uu][vv]
-				st.set_normal(grid_n[uu][vv])
-				st.set_uv(Vector2(vp.z * 0.22, (vp.y + absf(vp.x)) * 0.22))
-				st.add_vertex(vp)
-		# Deck & sunken cargo hold floor
-		var p_port0: Vector3 = grid_p[iu2][0]
-		var p_stbd0: Vector3 = grid_p[iu2][nv]
-		var p_port1: Vector3 = grid_p[iu2 + 1][0]
-		var p_stbd1: Vector3 = grid_p[iu2 + 1][nv]
-		var in_hold := (iu2 >= 5 and iu2 <= 12)
-		var drop_h := Vector3(0.0, -depth * 0.48, 0.0) if in_hold else Vector3.ZERO
-		for dp: Vector3 in [p_port0 + drop_h, p_port1 + drop_h, p_stbd0 + drop_h, p_stbd0 + drop_h, p_port1 + drop_h, p_stbd1 + drop_h]:
-			st.set_normal(Vector3.UP)
-			st.set_uv(Vector2(dp.x, dp.z) * 0.22)
-			st.add_vertex(dp)
-	st.generate_tangents()
+	if st_id == 2:
+		# Broken-backed wreck split cleanly in two halves amidships with exposed curved U-ribs & torn girders!
+		var stern_half := Node3D.new()
+		stern_half.name = "BrokenSternHalf"
+		stern_half.position = Vector3(-0.32, -0.20, -1.05)
+		stern_half.rotation = Vector3(-0.10, -0.05, -0.11)
+		stern_half.set_meta("dbw_hull_section", true)
+		root.add_child(stern_half)
+		_build_vessel_section(stern_half, hull_len, beam, depth, ship_mat, vine_mat, with_rust_garden, st_id, 0, 10, true, false, high_port, "_Stern")
 
-	var hmi := MeshInstance3D.new()
-	hmi.name = "RustedSteelHull"
-	hmi.mesh = st.commit()
-	hmi.material_override = rust_mat
-	root.add_child(hmi)
-
-	# Welded 2-Tier Aft Steel Deckhouse, Glazed Navigation Bridge, Bridge Wings, Raked Funnel,
-	# Cargo Hold Hatch Coaming & Forward Cargo Derrick Mast + Boom (`0` floating parts!)
-	var st_sup := SurfaceTool.new()
-	st_sup.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var add_box_to_st := func(st_b: SurfaceTool, c_p: Vector3, sz_b: Vector3) -> void:
-		var hx := sz_b.x * 0.5
-		var hy := sz_b.y * 0.5
-		var hz := sz_b.z * 0.5
-		var p000 := c_p + Vector3(-hx, -hy, -hz)
-		var p100 := c_p + Vector3(hx, -hy, -hz)
-		var p101 := c_p + Vector3(hx, -hy, hz)
-		var p001 := c_p + Vector3(-hx, -hy, hz)
-		var p010 := c_p + Vector3(-hx, hy, -hz)
-		var p110 := c_p + Vector3(hx, hy, -hz)
-		var p111 := c_p + Vector3(hx, hy, hz)
-		var p011 := c_p + Vector3(-hx, hy, hz)
-		for f_q: Array in [
-			[p010, p110, p111, p011, Vector3.UP],
-			[p001, p101, p100, p000, Vector3.DOWN],
-			[p011, p111, p101, p001, Vector3(0, 0, 1)],
-			[p110, p010, p000, p100, Vector3(0, 0, -1)],
-			[p111, p110, p100, p101, Vector3(1, 0, 0)],
-			[p010, p011, p001, p000, Vector3(-1, 0, 0)],
-		]:
-			var qa := f_q[0] as Vector3
-			var qb := f_q[1] as Vector3
-			var qc := f_q[2] as Vector3
-			var qd := f_q[3] as Vector3
-			var qn := f_q[4] as Vector3
-			for qv: Vector3 in [qa, qb, qc, qa, qc, qd]:
-				st_b.set_normal(qn)
-				st_b.set_uv(Vector2(qv.x + qv.z, qv.y) * 0.28)
-				st_b.add_vertex(qv)
-
-	# Lower aft poop deckhouse sunk `0.45 * depth` down into the aft hull deck so zero gap can ever appear
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 0.96, -hull_len * 0.25), Vector3(beam * 0.62, depth * 0.98, hull_len * 0.20))
-	# Upper wheelhouse navigation bridge + overhanging bridge-roof visor + port/starboard bridge wings
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 1.66, -hull_len * 0.21), Vector3(beam * 0.50, depth * 0.54, hull_len * 0.11))
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 1.95, -hull_len * 0.205), Vector3(beam * 0.76, depth * 0.08, hull_len * 0.125))
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 1.44, -hull_len * 0.21), Vector3(beam * 0.78, depth * 0.10, hull_len * 0.08))
-	add_box_to_st.call(st_sup, Vector3(-beam * 0.37, depth * 1.60, -hull_len * 0.21), Vector3(beam * 0.05, depth * 0.24, hull_len * 0.08))
-	add_box_to_st.call(st_sup, Vector3(beam * 0.37, depth * 1.60, -hull_len * 0.21), Vector3(beam * 0.05, depth * 0.24, hull_len * 0.08))
-	# Raised midships steel cargo-hold hatch coaming walls & 3 transverse hatch web beams
-	var hold_z0 := -hull_len * 0.09
-	var hold_z1 := hull_len * 0.22
-	var hold_zc := 0.5 * (hold_z0 + hold_z1)
-	var hold_zl := hold_z1 - hold_z0
-	var hold_w := beam * 0.58
-	add_box_to_st.call(st_sup, Vector3(-hold_w * 0.5, depth * 0.72, hold_zc), Vector3(0.24, depth * 0.62, hold_zl))
-	add_box_to_st.call(st_sup, Vector3(hold_w * 0.5, depth * 0.72, hold_zc), Vector3(0.24, depth * 0.62, hold_zl))
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 0.72, hold_z0), Vector3(hold_w, depth * 0.62, 0.24))
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 0.72, hold_z1), Vector3(hold_w, depth * 0.62, 0.24))
-	for hbi: int in range(3):
-		var hbz := lerpf(hold_z0 + hold_zl * 0.25, hold_z1 - hold_zl * 0.25, float(hbi) / 2.0)
-		add_box_to_st.call(st_sup, Vector3(0.0, depth * 0.96, hbz), Vector3(hold_w, 0.20, 0.26))
-	# Raised forecastle winch plinth & twin bow mooring bollards
-	add_box_to_st.call(st_sup, Vector3(0.0, depth * 1.02, hull_len * 0.34), Vector3(beam * 0.28, depth * 0.36, hull_len * 0.07))
-	add_box_to_st.call(st_sup, Vector3(-beam * 0.16, depth * 1.22, hull_len * 0.41), Vector3(0.24, 0.48, 0.24))
-	add_box_to_st.call(st_sup, Vector3(beam * 0.16, depth * 1.22, hull_len * 0.41), Vector3(0.24, 0.48, 0.24))
-	st_sup.generate_tangents()
-
-	var cab := MeshInstance3D.new()
-	cab.name = "AftWheelhouseAndCoamings"
-	cab.mesh = st_sup.commit()
-	cab.material_override = steel_mat
-	root.add_child(cab)
-
-	# Dark recessed wheelhouse window band
-	var win_bm := BoxMesh.new()
-	win_bm.size = Vector3(beam * 0.515, depth * 0.19, hull_len * 0.114)
-	var wmi := MeshInstance3D.new()
-	wmi.name = "BridgeWindowBand"
-	wmi.mesh = win_bm
-	var win_mat := StandardMaterial3D.new()
-	win_mat.albedo_color = Color(0.05, 0.06, 0.07)
-	win_mat.roughness = 0.42
-	win_mat.metallic = 0.15
-	wmi.material_override = win_mat
-	wmi.position = Vector3(0.0, depth * 1.73, -hull_len * 0.208)
-	root.add_child(wmi)
-
-	var fun := CylinderMesh.new()
-	fun.top_radius = beam * 0.075
-	fun.bottom_radius = beam * 0.095
-	fun.height = depth * 1.15
-	fun.radial_segments = 16
-	var fmi := MeshInstance3D.new()
-	fmi.name = "ExhaustFunnel"
-	fmi.mesh = fun
-	fmi.material_override = rust_mat
-	fmi.position = Vector3(0.0, depth * 1.82, -hull_len * 0.30)
-	fmi.rotation.x = -0.15
-	root.add_child(fmi)
-
-	# Forward Cargo Kingpost Mast + Angled Cargo Derrick Boom seated into deck
-	var mast := CylinderMesh.new()
-	mast.top_radius = 0.10
-	mast.bottom_radius = 0.18
-	mast.height = hull_len * 0.26
-	mast.radial_segments = 12
-	var mmi := MeshInstance3D.new()
-	mmi.name = "CargoDerrickMast"
-	mmi.mesh = mast
-	mmi.material_override = steel_mat
-	mmi.position = Vector3(0.0, depth * 0.65 + hull_len * 0.13, hull_len * 0.25)
-	root.add_child(mmi)
-
-	var boom := CylinderMesh.new()
-	boom.top_radius = 0.07
-	boom.bottom_radius = 0.12
-	boom.height = hull_len * 0.24
-	boom.radial_segments = 10
-	var bmi := MeshInstance3D.new()
-	bmi.name = "CargoDerrickBoom"
-	bmi.mesh = boom
-	bmi.material_override = rust_mat
-	bmi.position = Vector3(0.0, depth * 1.18 + hull_len * 0.04, hull_len * 0.16)
-	bmi.rotation.x = -0.88
-	root.add_child(bmi)
-
-	if with_rust_garden and vine_mat != null:
-		var st_v := SurfaceTool.new()
-		st_v.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var c_stem := Color(0.28, 0.22, 0.15)
-		var c_leaf0 := Color(0.15, 0.36, 0.13)
-		var c_leaf1 := Color(0.46, 0.32, 0.14)
-		for vi: int in range(16):
-			var u_v := lerpf(0.14, 0.84, float(vi) / 15.0)
-			var vz := lerpf(-hull_len * 0.48, hull_len * 0.52, u_v)
-			var bk_v := sin(pow(clampf(u_v, 0.02, 0.99), 0.72) * PI)
-			if u_v < 0.25:
-				bk_v = maxf(bk_v, 0.62 * (u_v / 0.25 + 0.35))
-			var sh_v := depth * (1.0 + 0.38 * pow(maxf(0.0, u_v - 0.55) / 0.45, 1.6) + 0.16 * pow(maxf(0.0, 0.30 - u_v) / 0.30, 1.4))
-			var sgn := -1.0 if (vi % 2 == 0) else 1.0
-			var stem_pts: Array[Vector3] = []
-			var stem_r: Array[float] = []
-			var stem_c: Array[Color] = []
-			for si_v: int in range(6):
-				var tv := float(si_v) / 5.0
-				var aw_v := lerpf(0.32, 1.0, tv)
-				var px_v := sgn * (pow(aw_v, 0.68) * beam * 0.5 * bk_v + 0.04)
-				var py_v := lerpf(-0.32, sh_v + 0.08, pow(aw_v, 1.45))
-				var wz_v := vz + sin(tv * 4.2 + float(vi) * 1.7) * 0.42
-				var pt_v := Vector3(px_v, py_v, wz_v)
-				stem_pts.append(pt_v)
-				stem_r.append(lerpf(0.045, 0.018, tv))
-				stem_c.append(c_stem)
-				if si_v >= 1:
-					for l_side: float in [-1.0, 1.0]:
-						var lyaw := (PI * 0.5 if sgn > 0.0 else -PI * 0.5) + l_side * 0.85 + sin(float(vi + si_v)) * 0.25
-						_add_curved_frond(st_v, pt_v, lyaw, 0.18, 0.28, 0.28 + 0.08 * float(si_v % 2), 0.16, c_leaf0, c_leaf1, 3)
-			_add_tube(st_v, stem_pts, stem_r, stem_c, 5)
-		var vmi := MeshInstance3D.new()
-		vmi.name = "HulkvineRustGarden"
-		vmi.mesh = st_v.commit()
-		vmi.material_override = vine_mat
-		root.add_child(vmi)
+		var bow_half := Node3D.new()
+		bow_half.name = "BrokenBowHalf"
+		bow_half.position = Vector3(0.82, -0.26, 1.25)
+		bow_half.rotation = Vector3(0.13, 0.16, 0.14)
+		bow_half.set_meta("dbw_hull_section", true)
+		root.add_child(bow_half)
+		_build_vessel_section(bow_half, hull_len, beam, depth, ship_mat, vine_mat, with_rust_garden, st_id, 12, 24, false, true, high_port, "_Bow")
+	else:
+		root.set_meta("dbw_hull_section", true)
+		_build_vessel_section(root, hull_len, beam, depth, ship_mat, vine_mat, with_rust_garden, st_id, 0, 24, true, true, high_port, "")
 
 	return root
 
@@ -675,6 +1240,7 @@ static func build_landforms_wrecks_and_salvage(
 		avoid_2d.append(Vector3(46.0, -22.0, 20.0))
 
 		# 3 Heeled Pre-Breach Rusted Steel Working Vessel Hulks stranded on the cracked mud harbor bed (`0` LFS `port-ships.glb`!)
+		var port_states: Array[int] = [0, 1, 3]
 		for w_rec: Array in [
 			[-8.0, 8.0, 0.42, 46.0, 0.28, -0.05],
 			[24.0, 32.0, -0.65, 34.0, -0.34, 0.06],
@@ -683,7 +1249,8 @@ static func build_landforms_wrecks_and_salvage(
 			build_rusted_vessel_hulk(
 				grp, sampler, float(w_rec[0]), float(w_rec[1]), float(w_rec[2]), float(w_rec[3]),
 				float(w_rec[4]), float(w_rec[5]), mats["hull_rust"] as Material, mats["dark_steel"] as Material,
-				mats["flora_vcol"] as Material, true, "PortStrandedVessel_%d" % wrecks_built
+				mats["flora_vcol"] as Material, true, "PortStrandedVessel_%d" % wrecks_built,
+				port_states[wrecks_built % port_states.size()]
 			)
 			wrecks_built += 1
 			avoid_2d.append(Vector3(float(w_rec[0]), float(w_rec[1]), float(w_rec[3]) * 0.45))
@@ -705,8 +1272,9 @@ static func build_landforms_wrecks_and_salvage(
 		avoid_2d.append(Vector3(-68.0, -34.0, 26.0))
 		avoid_2d.append(Vector3(68.0, -34.0, 26.0))
 
-		# 13 Jammed Rusted Steel Ship Hulks swept into the breach choke-point!
+		# 13 Jammed Rusted Steel Ship Hulks swept into the breach choke-point across all 5 intactness states!
 		var rng_w := KRand.Stream.new(0x44424759)
+		var graveyard_states: Array[int] = [4, 0, 3, 1, 3, 2, 4, 0, 0, 1, 2, 3, 4]
 		for wi: int in range(13):
 			var wx := -52.0 + float(wi % 4) * 34.0 + (rng_w.next() - 0.5) * 14.0
 			var wz := -18.0 + float(wi / 4) * 32.0 + (rng_w.next() - 0.5) * 12.0
@@ -716,7 +1284,7 @@ static func build_landforms_wrecks_and_salvage(
 			build_rusted_vessel_hulk(
 				grp, sampler, wx, wz, rng_w.next() * TAU, wlen, heel, pitch,
 				mats["hull_rust"] as Material, mats["dark_steel"] as Material, mats["flora_vcol"] as Material,
-				(wi % 2 == 0), "BreachJamHulk_%d" % wi
+				(wi % 2 == 0), "BreachJamHulk_%d" % wi, graveyard_states[wi]
 			)
 			wrecks_built += 1
 			avoid_2d.append(Vector3(wx, wz, wlen * 0.36))
@@ -742,11 +1310,13 @@ static func build_landforms_wrecks_and_salvage(
 			[4.0, -48.0, 0.95, 28.0, 0.30],
 			[-64.0, -26.0, -1.15, 33.0, -0.22],
 		]
+		var east_states: Array[int] = [1, 3, 0, 2, 4, 1]
 		for ew: Array in east_wrecks:
 			build_rusted_vessel_hulk(
 				grp, sampler, float(ew[0]), float(ew[1]), float(ew[2]), float(ew[3]),
 				float(ew[4]), 0.04, mats["hull_rust"] as Material, mats["dark_steel"] as Material,
-				mats["flora_vcol"] as Material, true, "EastMoatRustGardenHulk_%d" % wrecks_built
+				mats["flora_vcol"] as Material, true, "EastMoatRustGardenHulk_%d" % wrecks_built,
+				east_states[wrecks_built % east_states.size()]
 			)
 			wrecks_built += 1
 			avoid_2d.append(Vector3(float(ew[0]), float(ew[1]), float(ew[3]) * 0.38))

@@ -33,6 +33,8 @@ uniform float back_light = 0.30;
 uniform bool srgb_vcol = false;          // true when GLTFDocument converted glTF COLOR_0 from linear to sRGB
 uniform bool coupled_tree = false;       // true on 5-stage/understory trees: locks carrier sway 1:1 with bark.gdshader!
 uniform float root_anchor = 0.0;         // >0 on exported crowns over static bark: anchors stem center, flexes outer tips
+uniform bool uv2_sway_weight = false;    // true on wood-anchored merged crowns: scales sway by UV2.x (0 at branch, 1 at leaf tip)
+uniform float edge_fade_k = 0.0;         // >0 only on flat intersecting cards to soften < 6 deg razor edges (0 on 3D fronds/palms!)
 uniform vec2 dist_fade = vec2(0.0);      // (fade_start, fade_end) smooth staggered distance taper (0 = off)
 uniform bool thin_turf = false;          // true on fine blade cards (gturf) so far mipmaps never bloat > close-up blades
 uniform vec4 sn_k = vec4(0.0);          // o.season: (drop, k, stagger, 0); 0: no season (lib/season.gdshaderinc)
@@ -122,7 +124,10 @@ void vertex() {
 		wp += sc * (wg_tree * carrier + flutter) * sway_a;
 	} else {
 		float wg = sway_c + dot(sway_w, VERTEX);
-		if (root_anchor > 0.0) {
+		if (uv2_sway_weight) {
+			// Anchor leaf bases directly onto static/bark boughs (UV2.x ~ 0.06) while allowing outer leaf tips to flutter
+			wg *= clamp(UV2.x, 0.0, 1.0);
+		} else if (root_anchor > 0.0) {
 			// Anchor leaf-clump center to branch tip while allowing outer card tips to flutter gently in wind!
 			float rad_tip = smoothstep(0.08, 0.52, length(VERTEX));
 			wg *= mix(1.0, rad_tip * 0.24, clamp(root_anchor, 0.0, 1.0));
@@ -207,10 +212,11 @@ void fragment() {
 			}
 		}
 		float card_alpha = tx.a;
-		if ((crown_b.w > 0.0 || (use_an && dream_k > 0.0)) && has_tex) {
-			// Dissolve near-edge-on planar crown cards so flat intersecting quads never draw razor-straight line slashes
+		float ef_k = max(edge_fade_k, (use_an && dream_k > 0.0) ? 0.5 : 0.0);
+		if (ef_k > 0.0 && has_tex) {
+			// Only soften extreme < 5.5 deg razor-thin edge-on planes within 55 m (never 14..44% which dissolved palm fronds & lower bough pads!)
 			float edge_dot = abs(dot(gn_raw, V_dir));
-			card_alpha *= mix(1.0, smoothstep(0.14, 0.44, edge_dot), 1.0 - smoothstep(38.0, 115.0, v_depth));
+			card_alpha *= mix(1.0, smoothstep(0.015, 0.095, edge_dot), ef_k * (1.0 - smoothstep(26.0, 62.0, v_depth)));
 		}
 		vec3 col_raw = max(COLOR.rgb, vec3(0.0));
 		vec3 vcol = srgb_vcol ? k_s2l(col_raw) : col_raw;

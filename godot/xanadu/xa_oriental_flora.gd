@@ -1590,10 +1590,24 @@ static func pick_stage_key(by_species: Dictionary, sp_name: String, stage_name: 
 	return str(keys[int(unit_r * keys.size()) % keys.size()])
 
 
+static func _is_lfs_or_missing(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return true
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return true
+	var len_b := f.get_length()
+	f.close()
+	return len_b < 256
+
+
 static func _tex(path: String, role: String, cache: Dictionary) -> Texture2D:
 	var key := path + "|" + role
 	if cache.has(key):
 		return cache[key]
+	if _is_lfs_or_missing(path):
+		cache[key] = null
+		return null
 	var t := KratorCook.texture_file(path, role)
 	cache[key] = t
 	return t

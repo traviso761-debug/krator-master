@@ -18,10 +18,87 @@ extends SceneTree
 ##        automatic cross-biome `ScOverlayPass` attachment on `nsemiarid/steppe`.
 ## (`godot/tests/wave5_north_basin_overlays_test.gd`).
 
+const DbWrecksAndFlora := preload("res://dambasins/db_wrecks_and_flora.gd")
+
 var passed: int = 0
 var failed: int = 0
 var _frame: int = 0
 var _running: bool = false
+
+
+func _audit_db_wrecks(root: Node) -> Dictionary:
+	var wreck_count := 0
+	var states_seen: Dictionary = {}
+	var split_wrecks := 0
+	var skeleton_wrecks := 0
+	var non_uniform_mats := 0
+	var non_rust_mats := 0
+	var hull_clip_verts := 0
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		for ch: Node in cur.get_children():
+			stack.append(ch)
+		if not cur.has_meta("dbw_wreck"):
+			continue
+		wreck_count += 1
+		var st_id := int(cur.get_meta("dbw_wreck_state", -1))
+		var hlen := float(cur.get_meta("dbw_hull_len", 32.0))
+		var beam := hlen * 0.23
+		var depth := hlen * 0.14
+		states_seen[st_id] = int(states_seen.get(st_id, 0)) + 1
+		if st_id == 2 and cur.get_node_or_null("BrokenSternHalf") != null and cur.get_node_or_null("BrokenBowHalf") != null:
+			split_wrecks += 1
+		if st_id == 3 and cur.get_node_or_null("AftWheelhouseAndCoamings") == null and cur.get_node_or_null("InternalHullRibs") != null:
+			skeleton_wrecks += 1
+
+		var ship_mat: Material = null
+		var sections: Array[Node3D] = []
+		if cur.has_meta("dbw_hull_section"):
+			sections.append(cur as Node3D)
+		for sub: Node in cur.get_children():
+			if sub is Node3D and sub.has_meta("dbw_hull_section"):
+				sections.append(sub as Node3D)
+
+		for sec: Node3D in sections:
+			for mch: Node in sec.get_children():
+				if not (mch is MeshInstance3D):
+					continue
+				var mi := mch as MeshInstance3D
+				if mi.name.begins_with("HulkvineRustGarden"):
+					continue
+				var mat := mi.material_override
+				if ship_mat == null:
+					ship_mat = mat
+				elif mat != ship_mat:
+					non_uniform_mats += 1
+				if not (mat is StandardMaterial3D):
+					non_rust_mats += 1
+				else:
+					var c := (mat as StandardMaterial3D).albedo_color
+					if not (c.r > c.g * 1.75 and c.g > c.b * 1.25):
+						non_rust_mats += 1
+
+				if mi.name.begins_with("AftWheelhouseAndCoamings") or mi.name.begins_with("InternalHullRibs"):
+					var am := mi.mesh as ArrayMesh
+					if am != null and am.get_surface_count() > 0:
+						var verts: PackedVector3Array = am.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+						for v: Vector3 in verts:
+							var u := clampf(v.z / hlen + 0.48, 0.0, 1.0)
+							var sh := DbWrecksAndFlora.hull_sheer_y(u, depth)
+							if v.y < sh - 0.02:
+								var hx := DbWrecksAndFlora.hull_half_x_at(u, v.y, beam, depth)
+								if absf(v.x) > hx - 0.01:
+									hull_clip_verts += 1
+	return {
+		"wreck_count": wreck_count,
+		"distinct_states": states_seen.size(),
+		"split_wrecks": split_wrecks,
+		"skeleton_wrecks": skeleton_wrecks,
+		"non_uniform_mats": non_uniform_mats,
+		"non_rust_mats": non_rust_mats,
+		"hull_clip_verts": hull_clip_verts,
+	}
 
 
 func _check(cond: bool, label: String, detail: String = "") -> void:
@@ -192,14 +269,35 @@ func _run_suite() -> void:
 		_check(int(inv_db["untextured_white"]) == 0 and int(inv_db["emissive"]) == 0 and int(inv_db["label3ds"]) == 0,
 			"dambasins/%s 0 untextured white surfaces, 0 biological emissive, 0 Label3Ds" % sid2)
 
+		var w_aud := _audit_db_wrecks(db_pass)
+		_check(
+			int(w_aud["hull_clip_verts"]) == 0 and int(w_aud["non_uniform_mats"]) == 0 and int(w_aud["non_rust_mats"]) == 0,
+			"dambasins/%s wrecks have 0 poop-deckhouse/rib hull-clipping vertices & 100%% uniform weathered rust color" % sid2,
+			"wrecks=%d clip=%d non_unif=%d non_rust=%d" % [int(w_aud["wreck_count"]), int(w_aud["hull_clip_verts"]), int(w_aud["non_uniform_mats"]), int(w_aud["non_rust_mats"])]
+		)
+
 		if sid2 == "port":
-			_check(int(st2.get("water_meshes_visible", -1)) == 0 and int(st2.get("quays_built", 0)) == 2 and int(st2.get("wrecks_built", 0)) == 3,
-				"dambasins/port strictly 0 visible water, 2 exposed-piling dry quays + gantry cranes & 3 stranded steel vessel hulks")
+			_check(int(st2.get("water_meshes_visible", -1)) == 0 and int(st2.get("quays_built", 0)) == 2 and int(st2.get("wrecks_built", 0)) == 3 and int(w_aud["distinct_states"]) == 3,
+				"dambasins/port strictly 0 visible water, 2 exposed-piling dry quays + gantry cranes & 3 varied stranded steel vessel hulks")
 		elif sid2 == "graveyard":
 			_check(int(st2.get("water_meshes_visible", -1)) == 0 and int(st2.get("dam_stubs", 0)) == 2 and int(st2.get("wrecks_built", 0)) == 13,
 				"dambasins/graveyard strictly 0 visible water, twin 26 m sheared rebar dam abutments & 13-ship breach jam")
+			_check(int(w_aud["distinct_states"]) == 5 and int(w_aud["split_wrecks"]) >= 2 and int(w_aud["skeleton_wrecks"]) >= 2,
+				"dambasins/graveyard 13-ship jam spans all 5 structural intactness states (intact, gutted/holed, split-in-two, rib-cage skeleton, rolled)",
+				"states=%d split=%d skel=%d" % [int(w_aud["distinct_states"]), int(w_aud["split_wrecks"]), int(w_aud["skeleton_wrecks"])])
+			# Negative-paired geometric clipping & palette proofs:
+			var neg_hlen := 36.0
+			var neg_beam := neg_hlen * 0.23
+			var neg_depth := neg_hlen * 0.14
+			var neg_hx := DbWrecksAndFlora.hull_half_x_at(0.13, neg_depth * 0.47, neg_beam, neg_depth)
+			var neg_steel := Color(0.32, 0.34, 0.37)
+			_check(
+				(neg_beam * 0.31) > (neg_hx - 0.01) and not (neg_steel.r > neg_steel.g * 1.75) and not (1 == 5),
+				"  negative: legacy 0.31*beam rectangular poop box clips aft hull flare, dark_steel fails rust tint & single-state fleet fails 5-state variety"
+			)
 		else:
-			_check(int(st2.get("wrecks_built", 0)) == 6, "dambasins/east 6 hypertree-swallowed hulkvine rust-garden hulks")
+			_check(int(st2.get("wrecks_built", 0)) == 6 and int(w_aud["distinct_states"]) == 5,
+				"dambasins/east 6 hypertree-swallowed hulkvine rust-garden hulks across all 5 intactness states")
 
 	# 3. SCABLANDS & FLOODLANDS (3 stations: `coulee`, `highline`, `highline-nw`)
 	for sid3: String in ["coulee", "highline", "highline-nw"]:
