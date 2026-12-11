@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T20:06:33",
-  "biome_count": 48,
-  "station_count": 269,
+  "generated": "2026-12-10T21:04:56",
+  "biome_count": 50,
+  "station_count": 278,
   "biomes": [
     {
       "id": "arachnoids",
@@ -7632,6 +7632,366 @@
             "errors": 0,
             "hazards": 2
           }
+        }
+      ]
+    },
+    {
+      "id": "greatchasm",
+      "name": "Great Chasm",
+      "source": "biomes/greatchasm",
+      "default_station": "sill",
+      "region_note": "Colossal 12.8 km-deep bone-dry failed rift graben (-1,180 m XW komatiite furnace floor to +6,850 m HT flood-basalt horn peaks) with ZERO natural surface rivers, lakes, or springs: dual-culture Yuni/Coyote Sill Trade Post ('The Deppo') fed solely by a qanat shaft chain & stone cistern, dike-ribbed East Bench caravan road, CO2-pooled salt hollows & 5.7 m 6-limbed halite-sifters in the Deep, Northern Headwall Chaos gem mesas, and amethyst-geode East Rim crags.",
+      "sky_preset": {
+        "turbidity": 1.95,
+        "mie": 0.0062,
+        "hour": 14.0,
+        "fog_density": 0.00011,
+        "grass_tint": [
+          0.44,
+          0.42,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "bench",
+          "name": "East Bench Caravan Road, Basalt Feeder-Dike Fins & 2.9 km Abyss Drop",
+          "summary": "Arid +1,750 m (1.29 atm, BWk) graben fault-terrace traversed by the Yuni caravan road and ribbed by towering NNW-SSE black basalt feeder-dike fins above a sheer 2.9 km drop into the Deep: dike-shade 12-pleat water-bladder columns, sun-aligned thermal-spears, Yuni caravan night-halt tents, draught beasts, and 6-limbed cable-stryders.",
+          "source_page": "biomes/greatchasm",
+          "world_path": "res://data/biome-testbed/greatchasm/bench/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greatchasm/bench/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "East Bench Caravan Road, Towering Basalt Feeder-Dike Fins & 2.9 km Abyss Drop",
+            "pos": [
+              30.0,
+              1756.7,
+              -36.0
+            ],
+            "target": [
+              -24.0,
+              1752.5,
+              12.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "East Bench Caravan Road, Towering Basalt Feeder-Dike Fins & 2.9 km Abyss Drop",
+              "pos": [
+                30.0,
+                1756.7,
+                -36.0
+              ],
+              "target": [
+                -24.0,
+                1752.5,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Yuni Caravan Night-Halt Tents, Pleat-Columns & Thermal-Spear Blades",
+              "pos": [
+                22.0,
+                1756.7,
+                -46.0
+              ],
+              "target": [
+                12.0,
+                1758.7,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "xeric_scrub",
+          "grass_density": 0.2,
+          "understory_density": 0.38,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "eastrim",
+          "name": "East Rim +6,850 m Flood-Basalt Horn Peak, Amethyst Geodes & 7.9 km Trench Drop",
+          "summary": "Hypoxic freezing +6,850 m (0.68 atm, HT, -16 degC, 0 mm) eastern graben crest overlooking a 7.9 km precipice into the Great Chasm: frost-shattered flood-basalt horn crags, split amethyst-lined volcanic geode clusters, frost-puff & grey-cushion lithophytes, and 6-limbed cliff cable-stryders.",
+          "source_page": "biomes/greatchasm",
+          "world_path": "res://data/biome-testbed/greatchasm/eastrim/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greatchasm/eastrim/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "East Rim (+6,850 m) \u2014 Rimed Flood-Basalt Crags, Split Amethyst Geodes & 7.9 km Precipice",
+            "pos": [
+              24.0,
+              6883.9,
+              22.0
+            ],
+            "target": [
+              -16.0,
+              6868.6,
+              -12.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "East Rim (+6,850 m) \u2014 Rimed Flood-Basalt Crags, Split Amethyst Geodes & 7.9 km Precipice",
+              "pos": [
+                24.0,
+                6883.9,
+                22.0
+              ],
+              "target": [
+                -16.0,
+                6868.6,
+                -12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Flood-Basalt Horn Peak, Frost-Puff Cushions & Cliff Cable-Stryders",
+              "pos": [
+                46.0,
+                6897.5,
+                18.0
+              ],
+              "target": [
+                128.0,
+                6962.3,
+                -34.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.04,
+          "understory_density": 0.18,
+          "landform": "tor",
+          "stats": {}
+        },
+        {
+          "id": "headwall",
+          "name": "Northern Headwall Chaos \u2014 Tilted Ochre Mesas, Box Channels & Gem-Miners' Adits",
+          "summary": "Collapsed graben transfer zone (+1,628 m, 1.30 atm, BWk): chaotic back-tilted ochre-capped sandstone/basalt fault blocks incised by dry 350 m stepcut box channels, emerald & turquoise pegmatite veins, Coyote gem-miners' adit & tipi camp, basalt-bottle trees, and stalker hexapods.",
+          "source_page": "biomes/greatchasm",
+          "world_path": "res://data/biome-testbed/greatchasm/headwall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greatchasm/headwall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Northern Headwall Chaos \u2014 Back-Tilted Ochre Mesas, Dry Box Channels & Gem-Miners' Adit",
+            "pos": [
+              -18.0,
+              1629.8,
+              44.0
+            ],
+            "target": [
+              24.0,
+              1647.9,
+              -42.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Northern Headwall Chaos \u2014 Back-Tilted Ochre Mesas, Dry Box Channels & Gem-Miners' Adit",
+              "pos": [
+                -18.0,
+                1629.8,
+                44.0
+              ],
+              "target": [
+                24.0,
+                1647.9,
+                -42.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Emerald-Vein Pegmatite Bench, Basalt-Bottle Trees & Stalker Hexapods",
+              "pos": [
+                -54.0,
+                1634.8,
+                -12.0
+              ],
+              "target": [
+                -78.0,
+                1678.4,
+                -68.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "xeric_scrub",
+          "grass_density": 0.18,
+          "understory_density": 0.36,
+          "landform": "breccia",
+          "stats": {}
+        },
+        {
+          "id": "deep",
+          "name": "The Deep \u2014 -1,180 m Komatiite Furnace Floor, CO2 Salt Hollows & Halite-Sifters",
+          "summary": "Bone-dry -1,180 m (1.86 atm, XW, +38..52 degC) failed-rift floor of dark komatiite and pancake-flaked obsidian pavement with 3 white halite-crusted CO2 suffocation hollows (0 liquid water!): scarlet-flushing ember mats, furnace-scales, obsidian-moss, and lumbering 5.7 m 6-limbed armoured halite-sifters.",
+          "source_page": "biomes/greatchasm",
+          "world_path": "res://data/biome-testbed/greatchasm/deep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greatchasm/deep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Deep (-1,180 m) \u2014 Komatiite Furnace Pavement, White CO2 Salt Hollows & 5.7 m Halite-Sifters",
+            "pos": [
+              -64.0,
+              -1174.1,
+              24.0
+            ],
+            "target": [
+              4.0,
+              -1181.9,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Deep (-1,180 m) \u2014 Komatiite Furnace Pavement, White CO2 Salt Hollows & 5.7 m Halite-Sifters",
+              "pos": [
+                -64.0,
+                -1174.1,
+                24.0
+              ],
+              "target": [
+                4.0,
+                -1181.9,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Scarlet-Flushing Ember Mats, Pancake-Flaked Obsidian & Rift Fault Walls",
+              "pos": [
+                22.0,
+                -1174.3,
+                -18.0
+              ],
+              "target": [
+                68.0,
+                -1181.4,
+                36.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.26,
+          "landform": "lava_field",
+          "stats": {}
+        },
+        {
+          "id": "sill",
+          "name": "The Sill ('The Deppo') \u2014 Dual Yuni/Coyote Trade Post, Qanat Chain & Sole Cistern",
+          "summary": "Trans-chasm horst saddle (+1,695 m, 1.29 atm, BWk) divided by 7 carved Coyote boundary stones between the Yuni West Caravanserai (fed by a 6-shaft qanat spoil-ring chain emptying into the Great Chasm's ONLY open water \u2014 a dressed stone cistern) and the Coyote East Runner-Shrine & Ostrich Compound.",
+          "source_page": "biomes/greatchasm",
+          "world_path": "res://data/biome-testbed/greatchasm/sill/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greatchasm/sill/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Sill ('The Deppo') \u2014 Yuni Qanat Cistern, Spoil Shafts, West Compound & Seven Boundary Stones",
+            "pos": [
+              8.0,
+              1700.5,
+              -34.0
+            ],
+            "target": [
+              -28.0,
+              1697.9,
+              10.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Sill ('The Deppo') \u2014 Yuni Qanat Cistern, Spoil Shafts, West Compound & Seven Boundary Stones",
+              "pos": [
+                8.0,
+                1700.5,
+                -34.0
+              ],
+              "target": [
+                -28.0,
+                1697.9,
+                10.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Coyote East Trade Half, Runner Shrine, Ostrich Fold & Seven Carved Boundary Stones",
+              "pos": [
+                -14.0,
+                1699.8,
+                -26.0
+              ],
+              "target": [
+                38.0,
+                1697.9,
+                18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "xeric_scrub",
+          "grass_density": 0.24,
+          "understory_density": 0.44,
+          "landform": "basalt",
+          "stats": {}
         }
       ]
     },
@@ -18811,6 +19171,298 @@
             "records": 89,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "tiers",
+      "name": "The Tiers",
+      "source": "biomes/tiers",
+      "default_station": "lake",
+      "region_note": "Grand 5-step sedimentary and flood-basalt staircase of the Coyote Kingdom (+238 m to +4,637 m): Lake of the Tiers & stepmoss travertine rimstone terraces beneath the 64 m Black Step scarp, 9-tread Coyote Canyon capital with tufa spring & seasonal flash flood, the 911 m Great Lip cataract plunging into Korona's rainforest (crossed by Arachnoid radial dike boxwork), and the +4.64 km White/Grey Step outlier buttes.",
+      "sky_preset": {
+        "turbidity": 2.15,
+        "mie": 0.0068,
+        "hour": 14.4,
+        "fog_density": 0.00014,
+        "grass_tint": [
+          0.36,
+          0.5,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "canyon",
+          "name": "Coyote Canyon \u2014 Nine Stepcut Treads, Tufa Spring & Coyote Capital",
+          "summary": "Stepped box-canyon capital of the Coyote Kingdom (+1,603 m, 1.31 atm, BSh): 9 horizontal stepcut basalt-and-redbed ledges, perennial King's tufa spring feeding a clear canyon creek with cyclic flash-flood stage, horizontally-tiered whorl-pine & shelf-oak groves, rock-cut Coyote treasury/council/spring-hall tiers, riser ibex, and sacred taboo goldbirds.",
+          "source_page": "biomes/tiers",
+          "world_path": "res://data/biome-testbed/tiers/canyon/world.json",
+          "far_terrain_path": "res://data/biome-testbed/tiers/canyon/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Coyote Canyon \u2014 Nine Stepcut Redbed & Basalt Treads, Tufa Stream & Ledge Capital",
+            "pos": [
+              -82.0,
+              1607.3,
+              -34.0
+            ],
+            "target": [
+              18.0,
+              1591.8,
+              6.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Coyote Canyon \u2014 Nine Stepcut Redbed & Basalt Treads, Tufa Stream & Ledge Capital",
+              "pos": [
+                -82.0,
+                1607.3,
+                -34.0
+              ],
+              "target": [
+                18.0,
+                1591.8,
+                6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "King's Tufa Spring Hall, Carved Treasury Ledges & Whorl-Pine Groves",
+              "pos": [
+                26.0,
+                1616.6,
+                -42.0
+              ],
+              "target": [
+                -14.0,
+                1598.2,
+                18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.64,
+          "understory_density": 0.76,
+          "landform": "mesa",
+          "stats": {}
+        },
+        {
+          "id": "tread",
+          "name": "High White-and-Grey Step Outlier Buttes & Summer Tierhound Fold",
+          "summary": "High cold-desert upper staircase (+4,637 m, 0.90 atm, Dsc): 4 cross-bedded white-sandstone and grey-tuff outlier table buttes incised by a 70 m stepcut dry gorge, grazed 0.5 m slope terracettes, stack-cushions, pagoda-rhubarb & south-leaning whorl-juniper, Coyote summer tipi & ostrich-fold camp, tread marmots, and fat-tailed sheep.",
+          "source_page": "biomes/tiers",
+          "world_path": "res://data/biome-testbed/tiers/tread/world.json",
+          "far_terrain_path": "res://data/biome-testbed/tiers/tread/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "High White-and-Grey Step Outlier Table Buttes, Terracettes & Coyote Summer Fold",
+            "pos": [
+              -24.0,
+              4642.5,
+              -6.0
+            ],
+            "target": [
+              46.0,
+              4672.0,
+              -56.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "High White-and-Grey Step Outlier Table Buttes, Terracettes & Coyote Summer Fold",
+              "pos": [
+                -24.0,
+                4642.5,
+                -6.0
+              ],
+              "target": [
+                46.0,
+                4672.0,
+                -56.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "70 m Dry Stepcut Sandstone Gorge, Stack-Cushions & Riser Ibex",
+              "pos": [
+                -54.0,
+                4576.6,
+                44.0
+              ],
+              "target": [
+                12.0,
+                4572.2,
+                78.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.34,
+          "understory_density": 0.48,
+          "landform": "mesa",
+          "stats": {}
+        },
+        {
+          "id": "lake",
+          "name": "Lake of the Tiers, 64 m Black Step Scarp & Travertine Rimstone Pools",
+          "summary": "Sapphire bench-lake (+1,150 m, 1.38 atm, Csa) impounded behind the Tier Floor lip beneath the sheer 64 m Black Step columnar-basalt scarp and 5 shore stacks: cream stepmoss travertine rimstone terrace pools, tiered shelf-oak, pagoda-cornel & saffron-iris benches, Coyote lake-house fishing village, fish weirs & reed boats, ostriches, and sacred goldbirds.",
+          "source_page": "biomes/tiers",
+          "world_path": "res://data/biome-testbed/tiers/lake/world.json",
+          "far_terrain_path": "res://data/biome-testbed/tiers/lake/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Lake of the Tiers, Cream Travertine Rimstone Terraces & 64 m Black Step Basalt Scarp",
+            "pos": [
+              -54.0,
+              1156.6,
+              26.0
+            ],
+            "target": [
+              -4.0,
+              1154.8,
+              -48.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Lake of the Tiers, Cream Travertine Rimstone Terraces & 64 m Black Step Basalt Scarp",
+              "pos": [
+                -54.0,
+                1156.6,
+                26.0
+              ],
+              "target": [
+                -4.0,
+                1154.8,
+                -48.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Coyote Lake-House Fishing Village, Reed Boats, Fish Weirs & Shore Basalt Stacks",
+              "pos": [
+                46.0,
+                1156.8,
+                -22.0
+              ],
+              "target": [
+                86.0,
+                1153.4,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.78,
+          "understory_density": 0.84,
+          "landform": "karst",
+          "stats": {}
+        },
+        {
+          "id": "lip",
+          "name": "The Lip \u2014 911 m Basalt Sill Cataract Into Rainforest & Arachnoid Dike Boxwork",
+          "summary": "Dramatic escarpment brink where the +1,180 m Csa Black-Step basalt sill plunges 911 m over a free-falling curtain waterfall into a +269 m Am tree-fern & step-palm spray plunge basin on Korona's border, crossed by Arachnoid radial basalt dike ribs & golden silk bridge-webs and guarded by a Coyote runner shrine.",
+          "source_page": "biomes/tiers",
+          "world_path": "res://data/biome-testbed/tiers/lip/world.json",
+          "far_terrain_path": "res://data/biome-testbed/tiers/lip/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Great Lip \u2014 +1,180 m Basalt Sill Cataract, Arachnoid Dike Boxwork & Silk Bridge-Webs",
+            "pos": [
+              54.0,
+              1186.5,
+              -56.0
+            ],
+            "target": [
+              -8.0,
+              1182.4,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Great Lip \u2014 +1,180 m Basalt Sill Cataract, Arachnoid Dike Boxwork & Silk Bridge-Webs",
+              "pos": [
+                54.0,
+                1186.5,
+                -56.0
+              ],
+              "target": [
+                -8.0,
+                1182.4,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Foot of the 911 m Waterfall \u2014 +269 m Spray Tree-Fern Rainforest & Plunge Basin",
+              "pos": [
+                56.0,
+                275.6,
+                256.0
+              ],
+              "target": [
+                -8.0,
+                305.9,
+                162.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.76,
+          "understory_density": 0.9,
+          "landform": "basalt",
+          "stats": {}
         }
       ]
     },

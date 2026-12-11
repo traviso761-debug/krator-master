@@ -369,35 +369,76 @@ static func spawn_seated_kit_proto(
 	var inst := src.duplicate() as Node3D
 	inst.name = node_name
 	var aabb := compute_local_aabb(inst)
-	var foot_r := clampf(maxf(aabb.size.x, aabb.size.z) * 0.46 * scale_f, 1.8, 18.0)
+	var foot_r := clampf(maxf(aabb.size.x, aabb.size.z) * 0.42 * scale_f, 1.6, 11.0)
+
+	var pk_low := proto_key.to_lower()
+	var is_light_prop := (
+		pk_low.begins_with("tn-") or "tent" in pk_low or "tipi" in pk_low
+		or "urasa" in pk_low or "dome" in pk_low or "boat" in pk_low
+		or "cairn" in pk_low or "milestone" in pk_low or "boundary" in pk_low
+		or "shun_stone" in pk_low or "pen" in pk_low or "fold" in pk_low
+		or "corral" in pk_low or "stall" in pk_low or "weir" in pk_low
+	)
 
 	var cy := float(sampler.call("terrain_h", x, z)) if sampler != null else 0.0
 	var min_ty := cy
 	var max_ty := cy
 	if sampler != null:
+		var sample_r := minf(foot_r, 3.5) if is_light_prop else foot_r
 		for k_i: int in range(8):
 			var ang := float(k_i) * TAU / 8.0
-			var ty := float(sampler.call("terrain_h", x + cos(ang) * foot_r, z + sin(ang) * foot_r))
+			var ty := float(sampler.call("terrain_h", x + cos(ang) * sample_r, z + sin(ang) * sample_r))
 			min_ty = minf(min_ty, ty)
 			max_ty = maxf(max_ty, ty)
 
-	var base_y := max_ty - aabb.position.y * scale_f - sink_m
+	# Cap upward cliff-toe hoist so an adjacent cliff face embeds into the back wall rather than hoisting onto a tower cube!
+	var seat_ty := cy if is_light_prop else minf(max_ty, cy + 1.15)
+	var extra_sink := clampf((cy - min_ty) * 0.35, 0.0, 0.55) if is_light_prop else 0.0
+	var base_y := seat_ty - aabb.position.y * scale_f - sink_m - extra_sink
 	inst.scale = Vector3.ONE * scale_f
 	inst.rotation.y = yaw
 	inst.position = Vector3(x, base_y, z)
 	parent.add_child(inst)
 
-	# Build 8-point seated HillsideTerracePlinth whenever slope drop exceeds 0.22 m
-	var drop := max_ty - min_ty
-	if drop > 0.22 and plinth_mat != null:
-		var pl_h := drop + 0.95
-		var pl_w := maxf(3.2, aabb.size.x * scale_f + 1.1)
-		var pl_d := maxf(3.2, aabb.size.z * scale_f + 1.1)
-		var bm := BoxMesh.new()
-		bm.size = Vector3(pl_w, pl_h, pl_d)
+	# Build battered stone HillsideTerracePlinth for permanent masonry buildings when downslope drop > 0.28 m
+	var drop := seat_ty - min_ty
+	if (not is_light_prop) and drop > 0.28 and plinth_mat != null:
+		var pl_h := clampf(drop + 0.95, 0.8, 6.5)
+		var top_hx := maxf(1.6, aabb.size.x * scale_f * 0.5 + 0.45)
+		var top_hz := maxf(1.6, aabb.size.z * scale_f * 0.5 + 0.45)
+		var bot_hx := top_hx + pl_h * 0.24
+		var bot_hz := top_hz + pl_h * 0.24
+		var st_p := SurfaceTool.new()
+		st_p.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var y_t := pl_h * 0.5
+		var y_b := -pl_h * 0.5
+		var t0 := Vector3(-top_hx, y_t, -top_hz)
+		var t1 := Vector3(top_hx, y_t, -top_hz)
+		var t2 := Vector3(top_hx, y_t, top_hz)
+		var t3 := Vector3(-top_hx, y_t, top_hz)
+		var b0 := Vector3(-bot_hx, y_b, -bot_hz)
+		var b1 := Vector3(bot_hx, y_b, -bot_hz)
+		var b2 := Vector3(bot_hx, y_b, bot_hz)
+		var b3 := Vector3(-bot_hx, y_b, bot_hz)
+		for quad_p: Array in [
+			[t0, t1, t2, t3],
+			[t0, b0, b1, t1],
+			[t1, b1, b2, t2],
+			[t2, b2, b3, t3],
+			[t3, b3, b0, t0],
+		]:
+			var q0 := quad_p[0] as Vector3
+			var q1 := quad_p[1] as Vector3
+			var q2 := quad_p[2] as Vector3
+			var q3 := quad_p[3] as Vector3
+			var qn := ((q1 - q0).cross(q2 - q0)).normalized()
+			for vp_q: Vector3 in [q0, q1, q2, q0, q2, q3]:
+				st_p.set_normal(qn)
+				st_p.set_uv(Vector2(vp_q.x + vp_q.z, vp_q.y) * 0.35)
+				st_p.add_vertex(vp_q)
 		var pmi := MeshInstance3D.new()
 		pmi.name = node_name + "_HillsideTerracePlinth"
-		pmi.mesh = bm
+		pmi.mesh = st_p.commit()
 		pmi.material_override = plinth_mat
 		var local_cx := (aabb.position.x + aabb.size.x * 0.5) * scale_f
 		var local_cz := (aabb.position.z + aabb.size.z * 0.5) * scale_f
@@ -406,7 +447,7 @@ static func spawn_seated_kit_proto(
 		var wx := x + local_cx * cyaw + local_cz * syaw
 		var wz := z - local_cx * syaw + local_cz * cyaw
 		pmi.rotation.y = yaw
-		pmi.position = Vector3(wx, max_ty - pl_h * 0.5 - 0.08, wz)
+		pmi.position = Vector3(wx, seat_ty - pl_h * 0.5 - 0.08, wz)
 		parent.add_child(pmi)
 
 	return inst
