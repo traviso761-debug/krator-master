@@ -30,6 +30,7 @@ const RUPEES_PER_TALENT := 12.0
 const MONEY_SPREAD := 0.03
 const TILL_FLOAT_T := 2.5                  # what a till keeps back from the excise, Talents' worth
 const SHOP_BUY_SHARE := 0.6
+const DYAD_REACH_M := 2.8                  # who stand this near each other fall to talking (a step up, and a step back)
 const TILL_EXCISE := 0.25                  # of a till's day's takings over its float: the Crown's excise
 const TILL_KEEPER := 0.15                  # ... the keeper's household's share (the rest pays the merchant houses for the goods)                # what a shop pays for a good, of what it sells it for
 const PLAYER_PURSE_T := 40.0               # the player's purse on arrival, Talents
@@ -4919,6 +4920,10 @@ func _step_slice(dt_m: float) -> void:
 			if well_id != "":
 				_assign_task(c, {"act": "DRINK", "place_id": well_id, "dur": 10.0, "errand_kind": "", "errand_good": ""}, sim_minute, false)
 				continue
+			# nowhere to drink is open (a night watch): a drink from the water kept at the post, and back to it
+			_assign_task(c, {"act": "DRINK", "place_id": str(c["place_id"]), "dur": 6.0, "errand_kind": "", "errand_good": ""}, sim_minute, false)
+			metrics["drinks_at_post"] = int(metrics.get("drinks_at_post", 0)) + 1
+			continue
 
 		if sim_minute >= float(c["task_end_min"]):
 			_complete_current_task(c, sim_minute)
@@ -5455,6 +5460,10 @@ func _choose_hero_task(c: Dictionary, hr_now: float, _wday: int, initial_snap: b
 	var hk: String = str(c["hero_kind"])
 	var needs: Dictionary = c["needs"] as Dictionary
 	var cur_pos: Vector3 = c["pos"] as Vector3
+	# up for a cup of water where they sleep, between sleeps
+	if not initial_snap and str(c["act"]) == "SLEEP" and float(needs["drink"]) >= 60.0:
+		metrics["drinks_between_sleeps"] = int(metrics.get("drinks_between_sleeps", 0)) + 1
+		return {"act": "DRINK", "place_id": str(c["place_id"]), "dur": 5.0, "custom_spot": cur_pos, "exact_spot": true, "exact_y": true}
 
 	if hk == "phil":
 		var phil_sleep_hr: bool = (hr_now >= 2.25 and hr_now < 8.0)
@@ -5721,6 +5730,10 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 
 	var is_sleep_hours: bool = (hr_now >= 9.0 and hr_now < 16.5) if shift_s == "night" else (hr_now >= 22.2 or hr_now < 5.6)
 	if is_sleep_hours or float(needs["sleep"]) >= 92.0:
+		# up for a cup of water at home between sleeps (a day-sleeper's long sleep would otherwise go thirsty)
+		if not initial_snap and float(needs["drink"]) >= 60.0 and str(c["place_id"]) == hid:
+			metrics["drinks_between_sleeps"] = int(metrics.get("drinks_between_sleeps", 0)) + 1
+			return {"act": "DRINK", "place_id": hid, "dur": 5.0, "errand_kind": "", "errand_good": ""}
 		var sleep_dur: float = 110.0 if initial_snap else 85.0
 		if shift_s != "night" and hr_now < 5.6:
 			sleep_dur = clampf((5.80 - hr_now) * 60.0, 20.0, 85.0)
@@ -7592,12 +7605,34 @@ func _evaluate_all_poses(motion_min: float) -> void:
 						social_at_place[pid] = []
 					(social_at_place[pid] as Array).append(ci)
 
-	# Phase C: Form `1.15 m` face-to-face conversation dyads among co-present `SOCIALIZE` / `RELAX` citizens!
+	# Phase C: face-to-face conversations, 1.15 m apart, among those at a place to socialize or relax. A pair, once
+	# met, keeps its partner and its two spots as long as both stay (`dyad`: partner, place, spots, yaws); a new pair
+	# meets where the first of them stands, the other stepping up to face them
 	for pid_dy_v: Variant in social_at_place.keys():
 		var arr_dy: Array = social_at_place[pid_dy_v] as Array
-		if arr_dy.size() < 2:
-			continue
+		var pid_dy: String = str(pid_dy_v)
+		var here_dy: Dictionary = {}
+		for ci_h: Variant in arr_dy:
+			here_dy[int(ci_h)] = true
 		var paired_set: Dictionary = {}
+		# the pairs that were already talking here
+		for ci_k_v: Variant in arr_dy:
+			var a_k: int = int(ci_k_v)
+			if paired_set.has(a_k):
+				continue
+			var dk: Dictionary = citizens[a_k].get("dyad", {}) as Dictionary
+			if dk.is_empty() or str(dk["place"]) != pid_dy:
+				continue
+			var b_k: int = int(dk["with"])
+			if not here_dy.has(b_k) or paired_set.has(b_k):
+				continue
+			var dkb: Dictionary = citizens[b_k].get("dyad", {}) as Dictionary
+			if dkb.is_empty() or int(dkb["with"]) != a_k or str(dkb["place"]) != pid_dy:
+				continue
+			paired_set[a_k] = true
+			paired_set[b_k] = true
+			_dyad_pose(a_k, b_k, dk, dkb, motion_min)
+		# new pairs among the rest
 		for i_d: int in range(arr_dy.size()):
 			var a_ci: int = int(arr_dy[i_d])
 			if paired_set.has(a_ci):
@@ -7607,6 +7642,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 				var b_ci: int = int(arr_dy[j_d])
 				if paired_set.has(b_ci):
 					continue
+				if ((citizens[a_ci]["pos"] as Vector3).distance_to(citizens[b_ci]["pos"] as Vector3)) > DYAD_REACH_M:
+					continue                    # (only those near enough to step up to each other)
 				if _has_social_tie(a_ci, b_ci):
 					chosen_b = b_ci
 					break
@@ -7616,25 +7653,25 @@ func _evaluate_all_poses(motion_min: float) -> void:
 				paired_set[a_ci] = true
 				paired_set[chosen_b] = true
 				var ca: Dictionary = citizens[a_ci]
-				var cb: Dictionary = citizens[chosen_b]
-				var mid_p: Vector3 = ((ca["pos"] as Vector3) + (cb["pos"] as Vector3)) * 0.5
+				var pa_d: Vector3 = ca["pos"] as Vector3
+				var to_b: Vector3 = (citizens[chosen_b]["pos"] as Vector3) - pa_d
+				to_b.y = 0.0
 				var ang_d: float = float((a_ci + chosen_b) % 12) * (TAU / 12.0)
-				var dir_d := Vector3(cos(ang_d), 0.0, sin(ang_d))
-				var pa_d: Vector3 = mid_p - dir_d * 0.575
-				var pb_d: Vector3 = mid_p + dir_d * 0.575
-				var p_dy: Dictionary = places[str(pid_dy_v)] as Dictionary
-				if terrain != null and (not bool(p_dy["indoor"])) and mid_p.y < 12.0:
-					pa_d.y = _terrain_y_fast(pa_d.x, pa_d.z)
+				var dir_d: Vector3 = to_b.normalized() if to_b.length() > 0.05 else Vector3(cos(ang_d), 0.0, sin(ang_d))
+				var pb_d: Vector3 = pa_d + dir_d * 1.15
+				var p_dy: Dictionary = places[pid_dy] as Dictionary
+				if terrain != null and (not bool(p_dy["indoor"])) and pa_d.y < 12.0:
 					pb_d.y = _terrain_y_fast(pb_d.x, pb_d.z)
-				ca["pos"] = pa_d
-				cb["pos"] = pb_d
-				ca["yaw"] = atan2(dir_d.x, dir_d.z)
-				cb["yaw"] = atan2(-dir_d.x, -dir_d.z)
-				var a_speaks: bool = (int(floorf(motion_min * 2.0)) + a_ci) % 2 == 0
-				ca["conv_partner_idx"] = chosen_b
-				cb["conv_partner_idx"] = a_ci
-				ca["conv_listener"] = not a_speaks
-				cb["conv_listener"] = a_speaks
+				else:
+					pb_d.y = pa_d.y
+				var da: Dictionary = {"with": chosen_b, "place": pid_dy, "pos": pa_d, "yaw": atan2(dir_d.x, dir_d.z)}
+				var db: Dictionary = {"with": a_ci, "place": pid_dy, "pos": pb_d, "yaw": atan2(-dir_d.x, -dir_d.z)}
+				ca["dyad"] = da
+				citizens[chosen_b]["dyad"] = db
+				_dyad_pose(a_ci, chosen_b, da, db, motion_min)
+		for ci_u_v: Variant in arr_dy:
+			if not paired_set.has(int(ci_u_v)):
+				citizens[int(ci_u_v)].erase("dyad")
 
 	# two porters with a crate. First the mate walks to the crate's rear end while the lead stands by it and the crate
 	# stays on the ground; then the two lift it; then they walk, the mate the crate's length behind the lead (the front
@@ -7695,12 +7732,26 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			ct["yaw"] = cyw
 			ct["moving"] = motion_min >= ct0 - 1e-4    # (not yet set off: standing in its bay, where the way begins)
 			ct["progress_rem"] = (1.0 - cu) * ctot
+			ct["parked_fixed"] = false
+			ct.erase("parked_key")
+			ct.erase("parked_at")
 		else:
 			var d_pid: String = str(ct.get("bay_pid", ct.get("place_id", ct.get("dst_id", "sw_caravanserai"))))
 			if not places.has(d_pid):
 				d_pid = "sw_caravanserai"
 			var slot_d: Dictionary = _depot_dock_slot(d_pid, _cart_bay(ct, d_pid))
-			ct["pos"] = slot_d["pos"] as Vector3
+			# a parked cart stands in its bay's own slot, where it loads and unloads, until it moves off again: the wagons
+			# and carts that come and go give way to it (the headway pass below takes it first and never moves it)
+			var park_key: String = "%s:%d" % [d_pid, int(_cart_bay(ct, d_pid))]
+			if not ct.has("parked_at") or str(ct.get("parked_key", "")) != park_key:
+				if ct.has("parked_at"):
+					# given a bay elsewhere while it stood: it is put there with no drive (the sim's errand gives it no way;
+					# a finding, counted here)
+					metrics["carts_rebayed"] = int(metrics.get("carts_rebayed", 0)) + 1
+				ct["parked_at"] = slot_d["pos"] as Vector3
+				ct["parked_key"] = park_key
+			ct["pos"] = ct["parked_at"] as Vector3
+			ct["parked_fixed"] = true
 			ct["yaw"] = float(ct.get("park_yaw", slot_d["yaw"]))
 			ct["moving"] = false
 			ct["progress_rem"] = 0.0
@@ -7749,8 +7800,28 @@ func _evaluate_all_poses(motion_min: float) -> void:
 	_evaluate_visitor_poses(motion_min)
 
 
+## two citizens in conversation, at their pair's spots, facing each other, taking turns to speak
+func _dyad_pose(a_ci: int, b_ci: int, da: Dictionary, db: Dictionary, motion_min: float) -> void:
+	var ca: Dictionary = citizens[a_ci]
+	var cb: Dictionary = citizens[b_ci]
+	ca["pos"] = da["pos"] as Vector3
+	cb["pos"] = db["pos"] as Vector3
+	ca["yaw"] = float(da["yaw"])
+	cb["yaw"] = float(db["yaw"])
+	var a_speaks: bool = (int(floorf(motion_min * 2.0)) + a_ci) % 2 == 0
+	ca["conv_partner_idx"] = b_ci
+	cb["conv_partner_idx"] = a_ci
+	ca["conv_listener"] = not a_speaks
+	cb["conv_listener"] = a_speaks
+
+
 func _resolve_vehicle_headway() -> void:
 	var units: Array[Dictionary] = []
+	# carts already parked first: they stand, and everything placed after them keeps its distance
+	for ki_f: int in range(carts.size()):
+		var ct_f: Dictionary = carts[ki_f]
+		if bool(ct_f.get("parked_fixed", false)) and not bool(ct_f["moving"]):
+			units.append({"kind": "cart", "ki": ki_f, "pos": ct_f["pos"] as Vector3, "yaw": float(ct_f["yaw"]), "prio": ki_f, "fixed": true})
 	for vi: int in range(caravans.size()):
 		var cv: Dictionary = caravans[vi]
 		if not bool(cv["visible"]):
@@ -7769,6 +7840,8 @@ func _resolve_vehicle_headway() -> void:
 	var cart_order: Array = []
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
+		if bool(ct.get("parked_fixed", false)) and not bool(ct["moving"]):
+			continue
 		var pr: float = (10.0 + float(ki)) if not bool(ct["moving"]) else (100.0 + float(ct.get("progress_rem", 0.0)))
 		cart_order.append([pr, ki])
 	cart_order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
@@ -7795,7 +7868,7 @@ func _resolve_vehicle_headway() -> void:
 
 	var min_sep: float = 5.8
 	# Place units sequentially (0 .. N-1) so every unit `b_idx` is guaranteed `>= sep_req` from ALL `0 .. b_idx - 1` and `>= 4.6 m` from every building!
-	if not units.is_empty():
+	if not units.is_empty() and not bool(units[0].get("fixed", false)):
 		var p0: Vector3 = units[0]["pos"] as Vector3
 		if p0.x > -33.2 and p0.x < -6.8 and p0.z < 101.2:
 			p0.x = clampf(p0.x, -30.5, -8.5)
@@ -7805,6 +7878,8 @@ func _resolve_vehicle_headway() -> void:
 
 	for b_idx: int in range(1, units.size()):
 		var ub: Dictionary = units[b_idx]
+		if bool(ub.get("fixed", false)):
+			continue
 		var pb0: Vector3 = ub["pos"] as Vector3
 		var yb: float = float(ub["yaw"])
 		var fwd_b := Vector3(sin(yb), 0.0, cos(yb))

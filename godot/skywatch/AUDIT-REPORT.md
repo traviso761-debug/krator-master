@@ -308,6 +308,26 @@ The Block-Printer's tray didn't show from either angle tried, so it is unconfirm
 
 **Left over:** the tools resting on a rack are records, not drawn yet.
 
+## Piece 4: the smaller findings
+
+| Rule | Before | After |
+|---|---|---|
+| C2 hop (standing citizens jump) | 38,688 | 6 |
+| C2 in-place | 31 | 22 |
+| C9 need (thirst or hunger 95+) | 6 | 0, locked |
+| C11 bag slow home, I6 bag hoarded | 23, 16 at the audit | 0, locked (fixed by the carrier and bed pieces) |
+| C2 cart hop | 44 | 45 (see below) |
+
+- **Conversations (finding 8).** A pair that has met keeps its partner and its two spots for as long as both stay at the place. Before, the pairing was rebuilt every tick from whoever was present, so partners swapped and snapped up to 16 m.
+  - A new pair forms only between people standing within 2.8 m of each other. The second person steps up to face the first, along the line between them, so neither joining nor leaving is a jump.
+- **Thirst (finding 10).** Two gaps:
+  - A worker whose nearest drinking place is shut (a night watch) drinks from the water kept at the post (`metrics.drinks_at_post`).
+  - A sleeper gets up for a cup of water at home between sleeps. A day-sleeper's 7.5 hours otherwise took thirst to 100 (`metrics.drinks_between_sleeps`). Heroes too: Phil and Ambro reached 96.
+- **Parked carts (finding 9).** A parked cart stands in its bay's own slot. The headway pass takes it first and never moves it, so the caravans and carts that come and go give way to it.
+  - The cart hops did not fall, because most of them were never the resolver's. A cart's errand starts its way, and loads it, at a bay where it is not standing, so it jumps there.
+  - Starting the way where the cart stands turned the jump into a load from 31 m away, which fails I2. So the cart is still put at its new bay, counted in `metrics.carts_rebayed`.
+  - The fix belongs with finding 7 (carts load and unload beyond their bays): drive the cart to the bay before it loads.
+
 ## Money, shopkeepers and the trade screen (the owner, 2026-12-11)
 
 The owner asked for money, shopkeepers, paying to buy, and a trade screen for the player. The owner's ruling: Jimjam's coin is the rupee, 12 to the Izani Talent. It is now in LORE.md, under "Coinage is settled" and §6.14.
