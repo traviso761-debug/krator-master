@@ -4225,6 +4225,147 @@ BIOME_CATALOG: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "ricochetpeaks",
+        "name": "Ricochet Peaks",
+        "source": "biomes/ricochetpeaks",
+        "default_station": "ringlake",
+        "region_note": "12-crater secondary-impact boreal archipelago (+3,180 to +5,100 m, 1.08 to 0.82 atm, Dfb/Dfc/ET, 100% terrestrial flora & fauna, zero bioluminescence): annular sapphire moat-lakes around central rebound peak islands with radial shatter-cone suevite tors and inverted cold-air frost-hollow treelines, Skipper's Notch V-pass bandit toll-gate & spruce abatis, boiling hydrothermal sinter pools, glazed black tagamite impact-melt glass veined with meteoritic Fe-Ni-Au, 5 hollow Erebus fumarolic rime-ice chimneys, and Boreal-Yuni 62 deg snow-shingle over-roof homesteads.",
+        "sky_preset": {"turbidity": 2.35, "mie": 0.008, "hour": 14.4, "fog_density": 0.00010, "grass_tint": [0.22, 0.36, 0.18]},
+        "stations": [
+            {
+                "id": "ringlake",
+                "name": "Annular Moat-Lake, Shatter-Cone Rebound Island & Boreal-Yuni Homestead",
+                "synthetic": "rp_ringlake",
+                "summary": "Canonical secondary-impact crater (+3,250 m, 1.07 atm, Dfb): sapphire annular moat-lake ringing a central suevite rebound peak with radial shatter-cone tors, inverted cold-air frost-hollow sedge treeline (<+5.8 m) below a spruce-larch thermal belt, and a Boreal-Yuni shore homestead retrofitted with 62 deg larch snow-shingle over-roofs.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.56,
+                "understory_density": 0.55,
+                "landform": "tor",
+            },
+            {
+                "id": "notch",
+                "name": "Skipper's Notch — Twin-Crater V-Pass, Bandit Toll-Gate & Spruce Abatis",
+                "synthetic": "rp_notch",
+                "summary": "Venturi-swept septum V-pass (+3,820 m, 0.99 atm, Dfc) dividing twin sapphire crater lakes: wind-flagged rim junipers, The Skippers' timber watchtower, palisade toll-gate, and sharpened spruce chevaux-de-frise abatis.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.42,
+                "understory_density": 0.45,
+                "landform": "tor",
+            },
+            {
+                "id": "vents",
+                "name": "Hydrothermal Crater Basin — Boiling Sinter Pools & Soaking Macaques",
+                "synthetic": "rp_vents",
+                "summary": "Impact-fractured hydrothermal floor (+3,180 m, 1.08 atm, Dfb): six 62-74 C silica/sulfur/copper sinter fumarole pools ringed by bare >60 C scald aprons, warm emerald lake, soaking thermal macaques, and rival Boreal-Yuni bath-claim vs Skipper bandit camp.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.48,
+                "understory_density": 0.50,
+                "landform": "geyser",
+            },
+            {
+                "id": "glasssheet",
+                "name": "Glazed Tagamite Impact-Melt Pavement, Fe-Ni-Au Veins & Assay Post",
+                "synthetic": "rp_glasssheet",
+                "summary": "Frost-cracked black tagamite impact-melt glass sheet (+3,580 m, 1.02 atm, Dfc) cut by four meteoritic taenite Fe-Ni-Au ore veins colonized by cobalt-blue nickel heather and three-clawed bonsai glass pines, beside a Yuni Geomancer flux assay post.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "conifer",
+                "grass_density": 0.22,
+                "understory_density": 0.35,
+                "landform": "basalt",
+            },
+            {
+                "id": "highbowl",
+                "name": "High Frozen Bowl (+5,100 m) — Rime Tarn & Erebus Fumarolic Ice Chimneys",
+                "synthetic": "rp_highbowl",
+                "summary": "Periglacial summit impact crater (+5,100 m, 0.82 atm, ET, -12.5 C): frozen rime-crusted crater bowl where five 7.4-13.2 m hollow Erebus fumarolic rime-ice chimneys exhale warm steam lined with thermophilic steam moss and chimney algae.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.04,
+                "understory_density": 0.15,
+                "landform": "glacier",
+            },
+        ],
+    },
+    {
+        "id": "greenstep",
+        "name": "Greenstep",
+        "source": "biomes/greenstep",
+        "default_station": "tallwalls",
+        "region_note": "Five ponded windward Ti-basalt flood-lava terraces & collapsed/roofed lava-tube rilles (+920 to +3,280 m, zero bioluminescence): twin 430 m Great Veil & 600 m Gate curtain waterfalls, right-handed chiral cloud forest, roofed Da-Holwey lava-tube smithy gallery lit solely by a 90 m collapse skylight, three natural basalt rille bridges, and the Vrivolci four-armed Free-Giant sanctuary.",
+        "sky_preset": {"turbidity": 2.95, "mie": 0.012, "hour": 14.5, "fog_density": 0.00016, "grass_tint": [0.18, 0.40, 0.16]},
+        "stations": [
+            {
+                "id": "tallwalls",
+                "name": "Citadel of Tallwalls & Twin 430 m Great Veil Curtain Waterfalls",
+                "synthetic": "gs_tallwalls",
+                "summary": "Terrace III Citadel promontory (+1,980 m): Vrivolci trilithon gate, ishigaki walls, Unchained Hall, Council of Torcs, and Defaced Eye Monument perched between twin 430 m Great Veil curtain waterfalls and right-handed chiral coilbark groves.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.64,
+                "understory_density": 0.65,
+                "landform": "basalt",
+            },
+            {
+                "id": "gatestep",
+                "name": "Terrace I Gate Mere, 600 m Gate Falls & Vrivolci Toll Bastions",
+                "synthetic": "gs_gatestep",
+                "summary": "Lowest Ti-basalt threshold (+920 m): monumental 600 m Gate Falls thundering into Gate Mere between twin Vrivolci toll and gorge-catapult bastions, barge quay, and spray-drenched crozier tree-ferns.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.68,
+                "understory_density": 0.65,
+                "landform": "basalt",
+            },
+            {
+                "id": "loamstep",
+                "name": "Terrace II Loamstep — Bunded Free-Giant Paddy Pools & Cork-Timber Mill",
+                "synthetic": "gs_loamstep",
+                "summary": "Fertile volcanic-loam second terrace (+1,465 m) below the Great Veil spray: five bunded wet rice and taro paddy pools, Vrivolci paddy watermill granary, cork-oak timber mill, and Freedman's Court.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.72,
+                "understory_density": 0.65,
+                "landform": "basalt",
+            },
+            {
+                "id": "rilleforge",
+                "name": "Da-Holwey Roofed Lava-Tube Rille Forge & 90 m Collapse Skylight",
+                "synthetic": "gs_rilleforge",
+                "summary": "Roofed 35 m-wide columnar-basalt lava-tube gallery (+1,930 m) lit solely by a 90 m circular collapse skylight and warm smithy charcoal hearths (zero biological cave glow!), where a 14 m rille waterfall drives Vrivolci four-arm waterwheel trip-hammer forges.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.26,
+                "understory_density": 0.35,
+                "landform": "basalt",
+            },
+            {
+                "id": "cloudstep",
+                "name": "Terrace IV Cloudstep — Three Natural Basalt Rille Bridges & Chiral Forest",
+                "synthetic": "gs_cloudstep",
+                "summary": "Upper cloud-forest terrace (+2,595 m): unroofed Clodosriba lava-tube rille spanned by three 45-75 m natural columnar-basalt roof bridges, Vrivolci spiral trilithon shrine, right-handed chiral spiral-trumpets, and boulder-mimicking 6-limbed mosshorns.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.58,
+                "understory_density": 0.60,
+                "landform": "basalt",
+            },
+            {
+                "id": "headvent",
+                "name": "Terrace V Headvent — Fissure Spatter Cones & Steaming Paramo Crater-Bog",
+                "synthetic": "gs_headvent",
+                "summary": "Highest shield source terrace (+3,280 m): three black-red basaltic spatter cones, warm steaming fumarole crater-bog, giant groundsel paramo rosettes, Vrivolci herder ishigaki cot, and spiral-horned argali.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.46,
+                "understory_density": 0.45,
+                "landform": "basalt",
+            },
+        ],
+    },
 ]
 
 
@@ -8912,6 +9053,339 @@ def _build_greatchasm_station(biome: dict[str, Any], station: dict[str, Any], ou
     )
 
 
+def _build_ricochetpeaks_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Ricochet Peaks (`ringlake`, `notch`, `vents`, `glasssheet`, `highbowl`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 7507)
+        n_med = _fbm2(x * 0.0072, z * 0.0072, 7529)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 7547)
+        r = math.hypot(x, z) + 5.5 * n_med
+
+        if kind == "rp_ringlake":
+            # +3,250 m (`1.07 atm`, `Dfb`): central rebound peak island (`r < 54 m`), sapphire annular moat-lake (`54..110 m`, `w = 3250.0`),
+            # frost-hollow shore bench (`110..146 m`, `< +5.8 m` sedge belt + Boreal-Yuni homestead at `(-124, -32)`), and steep crater wall (`r > 148 m`)!
+            lake_w = 3250.0
+            if r < 54.0:
+                u = 1.0 - (r / 54.0)
+                h = lake_w + 2.2 + 24.0 * (u ** 1.35) + 2.4 * n_med + 0.35 * n_fin
+            elif r < 110.0:
+                u2 = math.sin(((r - 54.0) / 56.0) * math.pi)
+                h = lake_w - 6.2 * u2 + 0.4 * n_fin
+            elif r < 146.0:
+                u3 = (r - 110.0) / 36.0
+                h = lake_w + 0.55 + 4.4 * u3 + 0.5 * n_fin
+            else:
+                wu = _sm01(146.0, 1250.0, r)
+                rim_drop = _sm01(1150.0, 2100.0, r)
+                h = lake_w + 5.0 + 340.0 * (wu ** 0.80) - 180.0 * rim_drop + 14.0 * n_mac + 2.8 * n_med
+            w = lake_w if 50.0 < r < 114.0 and h < lake_w + 0.1 else -1e9
+            c = _lerp3((0.16, 0.25, 0.14), (0.28, 0.32, 0.20), 0.5 + 0.45 * n_fin)
+            if h > lake_w + 55.0:
+                c = _lerp3((0.24, 0.24, 0.26), (0.36, 0.34, 0.32), 0.5 + 0.4 * n_fin)
+            return h, w, c
+
+        if kind == "rp_notch":
+            # +3,820 m (`0.99 atm`, `Dfc`) Skipper's Notch V-septum pass (`|z| < 36 m`, `|x| < 58 m`) between twin crater lakes (`|x| > 64 m`, `w = 3816.0`)!
+            lake_n = 3816.0
+            h = 3821.5 + 1.4 * n_med + 0.3 * n_fin
+            # Steep N/S shatter-cone septum ridge horns flanking the V-notch
+            zd = abs(z - 4.0) + 4.0 * n_med
+            if zd > 34.0:
+                zu = _sm01(34.0, 980.0, zd)
+                h += 285.0 * (zu ** 0.76) + 12.0 * n_mac
+            # Twin crater lakes opening West (`x < -64`) & East (`x > 64`)
+            xd = abs(x) - 58.0
+            w = -1e9
+            if xd > 0.0 and zd < 135.0:
+                lu = _sm01(0.0, 62.0, xd) * (1.0 - _sm01(95.0, 135.0, zd))
+                h = h * (1.0 - lu) + (lake_n - 5.5 + 0.4 * n_fin) * lu
+                if h < lake_n + 0.1:
+                    w = lake_n
+            c = _lerp3((0.18, 0.26, 0.16), (0.30, 0.30, 0.26), _sm01(3825.0, 3890.0, h))
+            return h, w, c
+
+        if kind == "rp_vents":
+            # +3,180 m (`1.08 atm`, `Dfb`) hydrothermal crater floor (`h ~ 3181.6`) + 6 boiling sinter aprons + warm emerald lake (`z > 68 m`)
+            lake_v = 3179.5
+            h = 3181.6 + 1.1 * n_med + 0.25 * n_fin
+            if z > 66.0 and abs(x) < 165.0:
+                lu_v = _sm01(66.0, 108.0, z) * (1.0 - _sm01(125.0, 165.0, abs(x)))
+                h = h * (1.0 - lu_v) + (lake_v - 4.2) * lu_v
+            if r > 155.0:
+                wu_v = _sm01(155.0, 1300.0, r)
+                h += 310.0 * (wu_v ** 0.80) + 12.0 * n_mac
+            w = lake_v if (z > 64.0 and h < lake_v + 0.1) else -1e9
+
+            c = _lerp3((0.16, 0.26, 0.15), (0.26, 0.32, 0.18), 0.5 + 0.4 * n_fin)
+            sinter_k = 0.0
+            for px_v, pz_v, sr_v in ((-26.0, -14.0, 12.5), (18.0, -24.0, 11.5), (34.0, 14.0, 13.5), (-12.0, 28.0, 10.5), (-48.0, 20.0, 9.5), (8.0, 46.0, 11.0)):
+                d_p = math.hypot(x - px_v, z - pz_v)
+                if d_p < sr_v:
+                    sinter_k = max(sinter_k, 1.0 - _sm01(sr_v * 0.45, sr_v, d_p))
+            if sinter_k > 0.02:
+                c = _lerp3(c, (0.78, 0.74, 0.44), sinter_k * 0.95)
+            return h, w, c
+
+        if kind == "rp_glasssheet":
+            # +3,580 m (`1.02 atm`, `Dfc`) glazed black `tagamite` impact-melt glass pavement (`r < 138 m`) + pocket tarn `(68, -54)`
+            h = 3581.5 + 0.85 * n_med + 0.22 * n_fin
+            td = math.hypot(x - 68.0, z + 54.0)
+            w = -1e9
+            if td < 36.0:
+                tk = 1.0 - _sm01(18.0, 36.0, td)
+                h -= 3.2 * tk
+                if h < 3580.3:
+                    w = 3580.2
+            if r > 142.0:
+                wu_g = _sm01(142.0, 1300.0, r)
+                h += 295.0 * (wu_g ** 0.80) + 12.0 * n_mac
+            glass_k = 1.0 - _sm01(118.0, 146.0, r)
+            c_bor = _lerp3((0.18, 0.26, 0.16), (0.30, 0.30, 0.28), 0.5 + 0.4 * n_fin)
+            c = _lerp3(c_bor, (0.06, 0.07, 0.09), glass_k * 0.96)
+            return h, w, c
+
+        # `rp_highbowl`: +5,100 m (`0.82 atm`, `ET`, -12.5 C) frozen rime-ice crater bowl (`w = -1e9` frozen solid!)
+        h = 5101.2 + 0.75 * n_med + 0.20 * n_fin
+        if r > 124.0:
+            wu_h = _sm01(124.0, 1350.0, r)
+            h += 320.0 * (wu_h ** 0.78) + 14.0 * n_mac
+        snow_k = 1.0 - _sm01(112.0, 142.0, r)
+        c = _lerp3((0.24, 0.26, 0.30), (0.76, 0.82, 0.90), snow_k)
+        return h, -1e9, c
+
+    hero_specs = {
+        "rp_ringlake": [
+            (-118.0, 22.0, -4.0, -8.0, "Annular Sapphire Moat-Lake, Central Shatter-Cone Rebound Island & Thermal Spruce-Larch Belt"),
+            (-92.0, -56.0, -124.0, -28.0, "Boreal-Yuni Homestead with 62 deg Split-Larch Snow-Shingle Over-Roofs & Frost-Hollow Sedge"),
+        ],
+        "rp_notch": [
+            (38.0, -18.0, -16.0, 10.0, "Skipper's Notch V-Pass — Bandit Watchtower, Palisade Toll-Gate & Spruce Chevaux-de-Frise Abatis"),
+            (-14.0, -16.0, -110.0, -6.0, "West Sapphire Crater Lake & Wind-Flagged Venturi Rim Junipers"),
+        ],
+        "rp_vents": [
+            (-56.0, -44.0, 8.0, 12.0, "Hydrothermal Crater Basin — Six Boiling Sinter Fumarole Pools, Bare Scald Rings & Soaking Macaques"),
+            (48.0, -46.0, -18.0, 42.0, "Steaming Emerald Crater Lake, Sulfur Microbial Mats & Rival Bath-Claims"),
+        ],
+        "rp_glasssheet": [
+            (-52.0, -34.0, 12.0, 8.0, "Glazed Black Tagamite Impact-Melt Pavement, Taenite Fe-Ni-Au Veins, Cobalt Nickel-Heather & Bonsai Glass Pines"),
+            (-12.0, 46.0, -36.0, 16.0, "Yuni Geomancer Assay Forge & Tagamite Blade-Knapping Post"),
+        ],
+        "rp_highbowl": [
+            (-48.0, -42.0, 6.0, 8.0, "High Frozen Bowl (+5,100 m) — Five Hollow Erebus Fumarolic Rime-Ice Chimneys & Frozen Crater Tarn"),
+            (46.0, -32.0, -14.0, 16.0, "Steaming Ice-Chimney Throats, Thermophilic Steam-Moss & Frost-Shattered Suevite Rim"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/ricochetpeaks/PLAN.md (Godot-native 12-crater secondary-impact boreal archipelago, inverted treeline & Erebus ice chimneys)",
+        agl=6.6,
+    )
+
+
+def _build_greenstep_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Greenstep (`tallwalls`, `gatestep`, `loamstep`, `rilleforge`, `cloudstep`, `headvent`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0015, z * 0.0015, 7703)
+        n_med = _fbm2(x * 0.0070, z * 0.0070, 7727)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 7753)
+
+        if kind == "gs_tallwalls":
+            # +1,980 m Citadel of Tallwalls Ti-basalt promontory (`z < 26 m`) flanked by twin river intakes (`x = -54, +56`)
+            # plunging 430 m over the Great Veil escarpment (`26..182 m`) into the `+1,548 m` lower basin (`z > 182 m`),
+            # PLUS an eastern watch-bastion overlook spur around `(104, 88)` for panoramic views!
+            z_lip = 26.0 - 10.0 * _sm01(34.0, 78.0, abs(x)) + 3.0 * n_med
+            dz = z - z_lip
+            w = -1e9
+            if dz <= 0.0:
+                h = 1981.4 + 0.015 * (-dz) + 1.2 * n_med + 0.25 * n_fin
+                # Twin river channels feeding Great Veil West (`x = -54`) & Great Veil East (`x = +56`)
+                for rx_c in (-54.0, 56.0):
+                    rd = abs(x - rx_c - 4.0 * math.sin(z * 0.02))
+                    if rd < 18.0:
+                        rk = 1.0 - _sm01(9.0, 18.0, rd)
+                        h -= 3.2 * rk
+                        if h < 1980.3:
+                            w = 1980.2
+            else:
+                du = _sm01(0.0, 158.0, dz)
+                steps = -11.0 * math.sin(du * math.pi * 4.0) * (1.0 - du)
+                h = 1981.4 - 434.8 * (du ** 0.72) + steps + 1.4 * n_med
+                if dz > 152.0:
+                    pd = math.hypot(x * 0.55, z - 204.0)
+                    if pd < 64.0:
+                        pk = 1.0 - _sm01(42.0, 64.0, pd)
+                        h = min(h, 1548.0 - 3.6 * pk)
+                        if h < 1548.1:
+                            w = 1548.0
+
+            # Eastern basalt overlook spur `(104, 88)` so hero view 0 frames Tallwalls fortress + both 430 m Great Veil waterfalls!
+            spur_d = math.hypot((x - 112.0) * 0.78, (z - 92.0) * 1.05)
+            if spur_d < 46.0:
+                sk = 1.0 - _sm01(22.0, 46.0, spur_d)
+                h = max(h, 1550.0 + 426.0 * sk)
+                if sk > 0.45:
+                    w = -1e9
+
+            c = _lerp3((0.15, 0.34, 0.14), (0.24, 0.44, 0.18), 0.5 + 0.4 * n_fin)
+            if abs(x) < 32.0 and z < 16.0 and z > -76.0:
+                c = (0.16, 0.13, 0.16)  # Citadel cobble promontory (`rock_pave`)
+            elif dz > 2.0 and dz < 152.0:
+                c = _lerp3((0.14, 0.15, 0.18), (0.22, 0.24, 0.27), 0.5 + 0.45 * math.sin(h * 0.12 + n_fin))
+            return h, w, c
+
+        if kind == "gs_gatestep":
+            # +920 m Gate Mere (`-34 < z < 14`, `|x| < 62`, `w = 920.2`) fed by 600 m Gate Falls plunging from `+1,520 m` headwall (`z < -142 m`)!
+            w = -1e9
+            if z < -142.0:
+                h = 1521.5 + 0.015 * (-142.0 - z) + 2.4 * n_mac + 0.8 * n_med
+                rd_g = abs(x - 5.0 * math.sin(z * 0.02))
+                if rd_g < 22.0:
+                    h -= 3.2 * (1.0 - _sm01(11.0, 22.0, rd_g))
+                    if h < 1520.3:
+                        w = 1520.2
+            elif z < -28.0:
+                du_g = _sm01(-142.0, -28.0, z)
+                steps_g = -14.0 * math.sin(du_g * math.pi * 5.0) * (1.0 - du_g)
+                h = 1521.5 - 601.5 * (du_g ** 0.74) + steps_g + 1.5 * n_med
+            else:
+                h = 922.4 + 1.2 * n_med + 0.25 * n_fin
+                md = math.hypot(x * 0.72, z + 10.0)
+                if md < 54.0:
+                    mk = 1.0 - _sm01(34.0, 54.0, md)
+                    h = 922.4 - 6.2 * mk
+                    if h < 920.3:
+                        w = 920.2
+                elif abs(x) < 12.0 and z > 14.0:
+                    ok = 1.0 - _sm01(6.0, 12.0, abs(x))
+                    h -= 3.0 * ok
+                    if h < 920.3:
+                        w = 920.2
+            c = _lerp3((0.15, 0.36, 0.14), (0.24, 0.44, 0.18), 0.5 + 0.4 * n_fin)
+            if h > 945.0 and z > -145.0:
+                c = _lerp3((0.14, 0.15, 0.18), (0.22, 0.23, 0.26), 0.5 + 0.4 * n_fin)
+            return h, w, c
+
+        if kind == "gs_loamstep":
+            # +1,465 m Terrace II volcanic-loam paddy bench (`z > -68 m`) below `+1,595 m` feeder cascade (`z < -168 m`)
+            w = -1e9
+            if z < -168.0:
+                h = 1596.2 + 2.0 * n_mac + 0.8 * n_med
+                if abs(x + 8.0) < 16.0:
+                    h -= 2.6 * (1.0 - _sm01(8.0, 16.0, abs(x + 8.0)))
+                    if h < 1595.1:
+                        w = 1595.0
+            elif z < -76.0:
+                du_l = _sm01(-168.0, -76.0, z)
+                h = 1596.2 - 125.0 * (du_l ** 0.76) + 1.2 * n_med
+            else:
+                # Gently stepped paddy bench (`+1,465..1,471 m`)
+                raw_p = max(0.0, (120.0 - z) / 48.0)
+                st_p = math.floor(raw_p) + _sm01(0.0, 0.25, raw_p - math.floor(raw_p))
+                h = 1465.0 + st_p * 1.4 + 0.35 * n_fin
+                pd_l = math.hypot(x + 8.0, z + 74.0)
+                if pd_l < 24.0:
+                    h -= 3.2 * (1.0 - _sm01(14.0, 24.0, pd_l))
+                    if h < 1471.1:
+                        w = 1471.0
+            c = _lerp3((0.18, 0.38, 0.15), (0.48, 0.31, 0.14), _sm01(-55.0, 45.0, z) * 0.75)
+            return h, w, c
+
+        if kind == "gs_rilleforge":
+            # +1,930 m roofed 35 m-wide Da-Holwey lava-tube gallery (`|x| < 18.5 m`) with central rille stream (`|x| < 5.8 m`),
+            # 14 m rille waterfall (`z = -56..-34`, dropping from `1938.0` to `1923.6`), stone forge quays (`6..18 m`, `h = 1930.5`),
+            # and 24 m basalt tube side walls (`|x| > 18.5 m`, `h = 1954 m`)!
+            ax = abs(x)
+            w = -1e9
+            if ax > 19.5:
+                wu_r = _sm01(19.5, 28.0, ax)
+                h = 1930.5 + 24.0 * wu_r + 0.8 * n_med
+            elif ax > 5.8:
+                h = 1930.5 + 0.18 * n_fin
+            else:
+                fall_u = _sm01(-56.0, -34.0, z)
+                bed_y = 1937.0 * (1.0 - fall_u) + 1922.2 * fall_u
+                h = bed_y + 0.2 * n_fin
+                w = (1938.0 if z < -55.0 else (1923.8 if z > -35.0 else -1e9))
+                if w > -5000.0 and h >= w:
+                    w = -1e9
+            sky_r = math.hypot(x, z)
+            moss_k = 1.0 - _sm01(24.0, 46.0, sky_r)
+            c = _lerp3((0.15, 0.15, 0.18), (0.14, 0.46, 0.16), moss_k * 0.85)
+            return h, w, c
+
+        if kind == "gs_cloudstep":
+            # +2,595 m Terrace IV unroofed Clodosriba lava-tube rille (`|x| < 26 m`, floor `2566 m`, stream `w = 2567.4`)
+            # flanked by right-handed chiral cloud-forest plateau (`|x| > 30 m`, `h = 2595.5 m`) spanned by 3 natural basalt bridges!
+            ax_c = abs(x - 6.0 * math.sin(z * 0.015))
+            w = -1e9
+            if ax_c < 28.0:
+                ru = _sm01(28.0, 14.0, ax_c)
+                h = 2595.5 - 29.5 * ru + 0.6 * n_fin
+                if ax_c < 8.5:
+                    h -= 2.4 * (1.0 - _sm01(4.0, 8.5, ax_c))
+                    if h < 2567.5:
+                        w = 2567.4
+            else:
+                h = 2595.5 + 2.4 * n_mac + 0.9 * n_med + 0.25 * n_fin
+            c = _lerp3((0.14, 0.36, 0.15), (0.22, 0.44, 0.18), 0.5 + 0.4 * n_fin)
+            if ax_c > 12.0 and ax_c < 29.0:
+                c = (0.15, 0.16, 0.19)
+            return h, w, c
+
+        # `gs_headvent`: +3,280 m Terrace V fissure shield spatter cones & warm fumarole crater-bog
+        h = 3280.4 + 2.6 * n_mac + 0.85 * n_med + 0.25 * n_fin
+        bog_d = math.hypot((x - 4.0) * 0.9, (z + 6.0) * 1.1)
+        w = -1e9
+        if bog_d < 42.0:
+            bk = 1.0 - _sm01(24.0, 42.0, bog_d)
+            h -= 1.6 * bk
+            if h < 3279.6:
+                w = 3279.55
+        c = _lerp3((0.18, 0.34, 0.15), (0.48, 0.35, 0.18), 1.0 - _sm01(22.0, 52.0, bog_d))
+        for sx_h, sz_h, sr_h in ((-44.0, -38.0, 22.0), (38.0, -52.0, 25.0), (56.0, 28.0, 19.0)):
+            if math.hypot(x - sx_h, z - sz_h) < sr_h:
+                c = (0.14, 0.11, 0.12)  # dark basaltic spatter scoria apron
+        return h, w, c
+
+    hero_specs = {
+        "gs_tallwalls": [
+            (102.0, 84.0, -8.0, 22.0, "Citadel of Tallwalls Promontory & Twin 430 m Great Veil Curtain Waterfalls"),
+            (-22.0, -76.0, 2.0, -24.0, "Vrivolci Trilithon Gate, Unchained Hall, Defaced Eye Monument & Chiral Coilbark Grove"),
+        ],
+        "gs_gatestep": [
+            (28.0, 68.0, -12.0, 2.0, "Terrace I Gate Mere, Monumental 600 m Gate Falls & Vrivolci Toll Bastions"),
+            (52.0, 42.0, -28.0, 14.0, "Gorge-Catapult Bastion, Rille Barge Quay & Crozier Tree-Fern Spray Groves"),
+        ],
+        "gs_loamstep": [
+            (48.0, 38.0, -14.0, -24.0, "Terrace II Loamstep — Five Bunded Free-Giant Paddy Pools, Watermill Granary & Feeder Cascade"),
+            (-52.0, 22.0, 36.0, -18.0, "Vrivolci Cork-Oak Timber Mill, Freedman's Court & Taro Terraces"),
+        ],
+        "gs_rilleforge": [
+            (-13.5, 34.0, 2.0, -26.0, "Da-Holwey Roofed Lava-Tube Rille Forge, 90 m Collapse Skylight & 14 m Waterwheel Fall"),
+            (13.0, -6.0, -8.0, 12.0, "Four-Arm Trip-Hammer Smithies, Hollow-Way Shop House & Draught-Millipede Barn"),
+        ],
+        "gs_cloudstep": [
+            (46.0, -42.0, -4.0, 14.0, "Terrace IV Cloudstep — Three Natural Columnar-Basalt Roof Bridges & Chiral Cloud Forest"),
+            (-48.0, 28.0, 24.0, -16.0, "Vrivolci Spiral Trilithon Shrine, Right-Handed Spiral-Trumpets & 6-Limbed Mosshorns"),
+        ],
+        "gs_headvent": [
+            (-36.0, 48.0, 14.0, -26.0, "Terrace V Headvent — Fissure Spatter Cones, Warm Steaming Crater-Bog & Giant Groundsels"),
+            (28.0, 46.0, -26.0, -18.0, "Vrivolci Herder Ishigaki Cot, Paramo Rosettes & Spiral-Horned Argali"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/greenstep/PLAN.md (Godot-native 5-terrace Ti-basalt waterfalls, lava-tube rille skylight forge & Vrivolci sanctuary)",
+        agl=6.6,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -9318,6 +9792,10 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_tiers_station(b, st, out_dir)
         elif str(b["id"]) == "greatchasm":
             _build_greatchasm_station(b, st, out_dir)
+        elif str(b["id"]) == "ricochetpeaks":
+            _build_ricochetpeaks_station(b, st, out_dir)
+        elif str(b["id"]) == "greenstep":
+            _build_greenstep_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

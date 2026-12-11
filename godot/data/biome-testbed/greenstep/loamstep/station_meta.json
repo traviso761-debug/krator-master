@@ -1,0 +1,60 @@
+{
+  "biome": "greenstep",
+  "station": "loamstep",
+  "source": "biomes/greenstep/PLAN.md (Godot-native 5-terrace Ti-basalt waterfalls, lava-tube rille skylight forge & Vrivolci sanctuary)",
+  "synthetic": "gs_loamstep",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Terrace II Loamstep \u2014 Five Bunded Free-Giant Paddy Pools, Watermill Granary & Feeder Cascade",
+    "pos": [
+      48.0,
+      1474.5,
+      38.0
+    ],
+    "target": [
+      -14.0,
+      1471.5,
+      -24.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Terrace II Loamstep \u2014 Five Bunded Free-Giant Paddy Pools, Watermill Granary & Feeder Cascade",
+      "pos": [
+        48.0,
+        1474.5,
+        38.0
+      ],
+      "target": [
+        -14.0,
+        1471.5,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Vrivolci Cork-Oak Timber Mill, Freedman's Court & Taro Terraces",
+      "pos": [
+        -52.0,
+        1474.5,
+        22.0
+      ],
+      "target": [
+        36.0,
+        1471.6,
+        -18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

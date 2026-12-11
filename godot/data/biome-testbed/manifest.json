@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T21:04:56",
-  "biome_count": 50,
-  "station_count": 278,
+  "generated": "2026-12-10T21:47:47",
+  "biome_count": 52,
+  "station_count": 289,
   "biomes": [
     {
       "id": "arachnoids",
@@ -7996,6 +7996,434 @@
       ]
     },
     {
+      "id": "greenstep",
+      "name": "Greenstep",
+      "source": "biomes/greenstep",
+      "default_station": "tallwalls",
+      "region_note": "Five ponded windward Ti-basalt flood-lava terraces & collapsed/roofed lava-tube rilles (+920 to +3,280 m, zero bioluminescence): twin 430 m Great Veil & 600 m Gate curtain waterfalls, right-handed chiral cloud forest, roofed Da-Holwey lava-tube smithy gallery lit solely by a 90 m collapse skylight, three natural basalt rille bridges, and the Vrivolci four-armed Free-Giant sanctuary.",
+      "sky_preset": {
+        "turbidity": 2.95,
+        "mie": 0.012,
+        "hour": 14.5,
+        "fog_density": 0.00016,
+        "grass_tint": [
+          0.18,
+          0.4,
+          0.16
+        ]
+      },
+      "stations": [
+        {
+          "id": "tallwalls",
+          "name": "Citadel of Tallwalls & Twin 430 m Great Veil Curtain Waterfalls",
+          "summary": "Terrace III Citadel promontory (+1,980 m): Vrivolci trilithon gate, ishigaki walls, Unchained Hall, Council of Torcs, and Defaced Eye Monument perched between twin 430 m Great Veil curtain waterfalls and right-handed chiral coilbark groves.",
+          "source_page": "biomes/greenstep",
+          "world_path": "res://data/biome-testbed/greenstep/tallwalls/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greenstep/tallwalls/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Citadel of Tallwalls Promontory & Twin 430 m Great Veil Curtain Waterfalls",
+            "pos": [
+              102.0,
+              1982.6,
+              84.0
+            ],
+            "target": [
+              -8.0,
+              1984.4,
+              22.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Citadel of Tallwalls Promontory & Twin 430 m Great Veil Curtain Waterfalls",
+              "pos": [
+                102.0,
+                1982.6,
+                84.0
+              ],
+              "target": [
+                -8.0,
+                1984.4,
+                22.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Vrivolci Trilithon Gate, Unchained Hall, Defaced Eye Monument & Chiral Coilbark Grove",
+              "pos": [
+                -22.0,
+                1989.8,
+                -76.0
+              ],
+              "target": [
+                2.0,
+                1985.1,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.64,
+          "understory_density": 0.65,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "rilleforge",
+          "name": "Da-Holwey Roofed Lava-Tube Rille Forge & 90 m Collapse Skylight",
+          "summary": "Roofed 35 m-wide columnar-basalt lava-tube gallery (+1,930 m) lit solely by a 90 m circular collapse skylight and warm smithy charcoal hearths (zero biological cave glow!), where a 14 m rille waterfall drives Vrivolci four-arm waterwheel trip-hammer forges.",
+          "source_page": "biomes/greenstep",
+          "world_path": "res://data/biome-testbed/greenstep/rilleforge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greenstep/rilleforge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Da-Holwey Roofed Lava-Tube Rille Forge, 90 m Collapse Skylight & 14 m Waterwheel Fall",
+            "pos": [
+              -13.5,
+              1937.1,
+              34.0
+            ],
+            "target": [
+              2.0,
+              1926.2,
+              -26.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Da-Holwey Roofed Lava-Tube Rille Forge, 90 m Collapse Skylight & 14 m Waterwheel Fall",
+              "pos": [
+                -13.5,
+                1937.1,
+                34.0
+              ],
+              "target": [
+                2.0,
+                1926.2,
+                -26.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Four-Arm Trip-Hammer Smithies, Hollow-Way Shop House & Draught-Millipede Barn",
+              "pos": [
+                13.0,
+                1937.1,
+                -6.0
+              ],
+              "target": [
+                -8.0,
+                1932.9,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.26,
+          "understory_density": 0.35,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "gatestep",
+          "name": "Terrace I Gate Mere, 600 m Gate Falls & Vrivolci Toll Bastions",
+          "summary": "Lowest Ti-basalt threshold (+920 m): monumental 600 m Gate Falls thundering into Gate Mere between twin Vrivolci toll and gorge-catapult bastions, barge quay, and spray-drenched crozier tree-ferns.",
+          "source_page": "biomes/greenstep",
+          "world_path": "res://data/biome-testbed/greenstep/gatestep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greenstep/gatestep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Terrace I Gate Mere, Monumental 600 m Gate Falls & Vrivolci Toll Bastions",
+            "pos": [
+              28.0,
+              929.3,
+              68.0
+            ],
+            "target": [
+              -12.0,
+              922.6,
+              2.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Terrace I Gate Mere, Monumental 600 m Gate Falls & Vrivolci Toll Bastions",
+              "pos": [
+                28.0,
+                929.3,
+                68.0
+              ],
+              "target": [
+                -12.0,
+                922.6,
+                2.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Gorge-Catapult Bastion, Rille Barge Quay & Crozier Tree-Fern Spray Groves",
+              "pos": [
+                52.0,
+                929.3,
+                42.0
+              ],
+              "target": [
+                -28.0,
+                922.6,
+                14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.68,
+          "understory_density": 0.65,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "loamstep",
+          "name": "Terrace II Loamstep \u2014 Bunded Free-Giant Paddy Pools & Cork-Timber Mill",
+          "summary": "Fertile volcanic-loam second terrace (+1,465 m) below the Great Veil spray: five bunded wet rice and taro paddy pools, Vrivolci paddy watermill granary, cork-oak timber mill, and Freedman's Court.",
+          "source_page": "biomes/greenstep",
+          "world_path": "res://data/biome-testbed/greenstep/loamstep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greenstep/loamstep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Terrace II Loamstep \u2014 Five Bunded Free-Giant Paddy Pools, Watermill Granary & Feeder Cascade",
+            "pos": [
+              48.0,
+              1474.5,
+              38.0
+            ],
+            "target": [
+              -14.0,
+              1471.5,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Terrace II Loamstep \u2014 Five Bunded Free-Giant Paddy Pools, Watermill Granary & Feeder Cascade",
+              "pos": [
+                48.0,
+                1474.5,
+                38.0
+              ],
+              "target": [
+                -14.0,
+                1471.5,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Vrivolci Cork-Oak Timber Mill, Freedman's Court & Taro Terraces",
+              "pos": [
+                -52.0,
+                1474.5,
+                22.0
+              ],
+              "target": [
+                36.0,
+                1471.6,
+                -18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.72,
+          "understory_density": 0.65,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "cloudstep",
+          "name": "Terrace IV Cloudstep \u2014 Three Natural Basalt Rille Bridges & Chiral Forest",
+          "summary": "Upper cloud-forest terrace (+2,595 m): unroofed Clodosriba lava-tube rille spanned by three 45-75 m natural columnar-basalt roof bridges, Vrivolci spiral trilithon shrine, right-handed chiral spiral-trumpets, and boulder-mimicking 6-limbed mosshorns.",
+          "source_page": "biomes/greenstep",
+          "world_path": "res://data/biome-testbed/greenstep/cloudstep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greenstep/cloudstep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Terrace IV Cloudstep \u2014 Three Natural Columnar-Basalt Roof Bridges & Chiral Cloud Forest",
+            "pos": [
+              46.0,
+              2602.5,
+              -42.0
+            ],
+            "target": [
+              -4.0,
+              2569.8,
+              14.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Terrace IV Cloudstep \u2014 Three Natural Columnar-Basalt Roof Bridges & Chiral Cloud Forest",
+              "pos": [
+                46.0,
+                2602.5,
+                -42.0
+              ],
+              "target": [
+                -4.0,
+                2569.8,
+                14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Vrivolci Spiral Trilithon Shrine, Right-Handed Spiral-Trumpets & 6-Limbed Mosshorns",
+              "pos": [
+                -48.0,
+                2602.6,
+                28.0
+              ],
+              "target": [
+                24.0,
+                2595.2,
+                -16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.58,
+          "understory_density": 0.6,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "headvent",
+          "name": "Terrace V Headvent \u2014 Fissure Spatter Cones & Steaming Paramo Crater-Bog",
+          "summary": "Highest shield source terrace (+3,280 m): three black-red basaltic spatter cones, warm steaming fumarole crater-bog, giant groundsel paramo rosettes, Vrivolci herder ishigaki cot, and spiral-horned argali.",
+          "source_page": "biomes/greenstep",
+          "world_path": "res://data/biome-testbed/greenstep/headvent/world.json",
+          "far_terrain_path": "res://data/biome-testbed/greenstep/headvent/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Terrace V Headvent \u2014 Fissure Spatter Cones, Warm Steaming Crater-Bog & Giant Groundsels",
+            "pos": [
+              -36.0,
+              3287.5,
+              48.0
+            ],
+            "target": [
+              14.0,
+              3282.0,
+              -26.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Terrace V Headvent \u2014 Fissure Spatter Cones, Warm Steaming Crater-Bog & Giant Groundsels",
+              "pos": [
+                -36.0,
+                3287.5,
+                48.0
+              ],
+              "target": [
+                14.0,
+                3282.0,
+                -26.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Vrivolci Herder Ishigaki Cot, Paramo Rosettes & Spiral-Horned Argali",
+              "pos": [
+                28.0,
+                3287.5,
+                46.0
+              ],
+              "target": [
+                -26.0,
+                3282.4,
+                -18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.46,
+          "understory_density": 0.45,
+          "landform": "basalt",
+          "stats": {}
+        }
+      ]
+    },
+    {
       "id": "hearths",
       "name": "Hearth Holds",
       "source": "biomes/hearths",
@@ -13756,6 +14184,366 @@
             "errors": 0,
             "hazards": 7
           }
+        }
+      ]
+    },
+    {
+      "id": "ricochetpeaks",
+      "name": "Ricochet Peaks",
+      "source": "biomes/ricochetpeaks",
+      "default_station": "ringlake",
+      "region_note": "12-crater secondary-impact boreal archipelago (+3,180 to +5,100 m, 1.08 to 0.82 atm, Dfb/Dfc/ET, 100% terrestrial flora & fauna, zero bioluminescence): annular sapphire moat-lakes around central rebound peak islands with radial shatter-cone suevite tors and inverted cold-air frost-hollow treelines, Skipper's Notch V-pass bandit toll-gate & spruce abatis, boiling hydrothermal sinter pools, glazed black tagamite impact-melt glass veined with meteoritic Fe-Ni-Au, 5 hollow Erebus fumarolic rime-ice chimneys, and Boreal-Yuni 62 deg snow-shingle over-roof homesteads.",
+      "sky_preset": {
+        "turbidity": 2.35,
+        "mie": 0.008,
+        "hour": 14.4,
+        "fog_density": 0.0001,
+        "grass_tint": [
+          0.22,
+          0.36,
+          0.18
+        ]
+      },
+      "stations": [
+        {
+          "id": "ringlake",
+          "name": "Annular Moat-Lake, Shatter-Cone Rebound Island & Boreal-Yuni Homestead",
+          "summary": "Canonical secondary-impact crater (+3,250 m, 1.07 atm, Dfb): sapphire annular moat-lake ringing a central suevite rebound peak with radial shatter-cone tors, inverted cold-air frost-hollow sedge treeline (<+5.8 m) below a spruce-larch thermal belt, and a Boreal-Yuni shore homestead retrofitted with 62 deg larch snow-shingle over-roofs.",
+          "source_page": "biomes/ricochetpeaks",
+          "world_path": "res://data/biome-testbed/ricochetpeaks/ringlake/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ricochetpeaks/ringlake/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Annular Sapphire Moat-Lake, Central Shatter-Cone Rebound Island & Thermal Spruce-Larch Belt",
+            "pos": [
+              -118.0,
+              3258.4,
+              22.0
+            ],
+            "target": [
+              -4.0,
+              3273.2,
+              -8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Annular Sapphire Moat-Lake, Central Shatter-Cone Rebound Island & Thermal Spruce-Larch Belt",
+              "pos": [
+                -118.0,
+                3258.4,
+                22.0
+              ],
+              "target": [
+                -4.0,
+                3273.2,
+                -8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Boreal-Yuni Homestead with 62 deg Split-Larch Snow-Shingle Over-Roofs & Frost-Hollow Sedge",
+              "pos": [
+                -92.0,
+                3256.6,
+                -56.0
+              ],
+              "target": [
+                -124.0,
+                3255.4,
+                -28.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.56,
+          "understory_density": 0.55,
+          "landform": "tor",
+          "stats": {}
+        },
+        {
+          "id": "glasssheet",
+          "name": "Glazed Tagamite Impact-Melt Pavement, Fe-Ni-Au Veins & Assay Post",
+          "summary": "Frost-cracked black tagamite impact-melt glass sheet (+3,580 m, 1.02 atm, Dfc) cut by four meteoritic taenite Fe-Ni-Au ore veins colonized by cobalt-blue nickel heather and three-clawed bonsai glass pines, beside a Yuni Geomancer flux assay post.",
+          "source_page": "biomes/ricochetpeaks",
+          "world_path": "res://data/biome-testbed/ricochetpeaks/glasssheet/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ricochetpeaks/glasssheet/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Glazed Black Tagamite Impact-Melt Pavement, Taenite Fe-Ni-Au Veins, Cobalt Nickel-Heather & Bonsai Glass Pines",
+            "pos": [
+              -52.0,
+              3588.4,
+              -34.0
+            ],
+            "target": [
+              12.0,
+              3584.2,
+              8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Glazed Black Tagamite Impact-Melt Pavement, Taenite Fe-Ni-Au Veins, Cobalt Nickel-Heather & Bonsai Glass Pines",
+              "pos": [
+                -52.0,
+                3588.4,
+                -34.0
+              ],
+              "target": [
+                12.0,
+                3584.2,
+                8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Yuni Geomancer Assay Forge & Tagamite Blade-Knapping Post",
+              "pos": [
+                -12.0,
+                3588.2,
+                46.0
+              ],
+              "target": [
+                -36.0,
+                3584.3,
+                16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.22,
+          "understory_density": 0.35,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "highbowl",
+          "name": "High Frozen Bowl (+5,100 m) \u2014 Rime Tarn & Erebus Fumarolic Ice Chimneys",
+          "summary": "Periglacial summit impact crater (+5,100 m, 0.82 atm, ET, -12.5 C): frozen rime-crusted crater bowl where five 7.4-13.2 m hollow Erebus fumarolic rime-ice chimneys exhale warm steam lined with thermophilic steam moss and chimney algae.",
+          "source_page": "biomes/ricochetpeaks",
+          "world_path": "res://data/biome-testbed/ricochetpeaks/highbowl/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ricochetpeaks/highbowl/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "High Frozen Bowl (+5,100 m) \u2014 Five Hollow Erebus Fumarolic Rime-Ice Chimneys & Frozen Crater Tarn",
+            "pos": [
+              -48.0,
+              5108.1,
+              -42.0
+            ],
+            "target": [
+              6.0,
+              5103.8,
+              8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "High Frozen Bowl (+5,100 m) \u2014 Five Hollow Erebus Fumarolic Rime-Ice Chimneys & Frozen Crater Tarn",
+              "pos": [
+                -48.0,
+                5108.1,
+                -42.0
+              ],
+              "target": [
+                6.0,
+                5103.8,
+                8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Steaming Ice-Chimney Throats, Thermophilic Steam-Moss & Frost-Shattered Suevite Rim",
+              "pos": [
+                46.0,
+                5108.2,
+                -32.0
+              ],
+              "target": [
+                -14.0,
+                5103.8,
+                16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.04,
+          "understory_density": 0.15,
+          "landform": "glacier",
+          "stats": {}
+        },
+        {
+          "id": "vents",
+          "name": "Hydrothermal Crater Basin \u2014 Boiling Sinter Pools & Soaking Macaques",
+          "summary": "Impact-fractured hydrothermal floor (+3,180 m, 1.08 atm, Dfb): six 62-74 C silica/sulfur/copper sinter fumarole pools ringed by bare >60 C scald aprons, warm emerald lake, soaking thermal macaques, and rival Boreal-Yuni bath-claim vs Skipper bandit camp.",
+          "source_page": "biomes/ricochetpeaks",
+          "world_path": "res://data/biome-testbed/ricochetpeaks/vents/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ricochetpeaks/vents/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Hydrothermal Crater Basin \u2014 Six Boiling Sinter Fumarole Pools, Bare Scald Rings & Soaking Macaques",
+            "pos": [
+              -56.0,
+              3188.7,
+              -44.0
+            ],
+            "target": [
+              8.0,
+              3184.3,
+              12.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Hydrothermal Crater Basin \u2014 Six Boiling Sinter Fumarole Pools, Bare Scald Rings & Soaking Macaques",
+              "pos": [
+                -56.0,
+                3188.7,
+                -44.0
+              ],
+              "target": [
+                8.0,
+                3184.3,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Steaming Emerald Crater Lake, Sulfur Microbial Mats & Rival Bath-Claims",
+              "pos": [
+                48.0,
+                3188.7,
+                -46.0
+              ],
+              "target": [
+                -18.0,
+                3184.2,
+                42.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.48,
+          "understory_density": 0.5,
+          "landform": "geyser",
+          "stats": {}
+        },
+        {
+          "id": "notch",
+          "name": "Skipper's Notch \u2014 Twin-Crater V-Pass, Bandit Toll-Gate & Spruce Abatis",
+          "summary": "Venturi-swept septum V-pass (+3,820 m, 0.99 atm, Dfc) dividing twin sapphire crater lakes: wind-flagged rim junipers, The Skippers' timber watchtower, palisade toll-gate, and sharpened spruce chevaux-de-frise abatis.",
+          "source_page": "biomes/ricochetpeaks",
+          "world_path": "res://data/biome-testbed/ricochetpeaks/notch/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ricochetpeaks/notch/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Skipper's Notch V-Pass \u2014 Bandit Watchtower, Palisade Toll-Gate & Spruce Chevaux-de-Frise Abatis",
+            "pos": [
+              38.0,
+              3828.9,
+              -18.0
+            ],
+            "target": [
+              -16.0,
+              3824.3,
+              10.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Skipper's Notch V-Pass \u2014 Bandit Watchtower, Palisade Toll-Gate & Spruce Chevaux-de-Frise Abatis",
+              "pos": [
+                38.0,
+                3828.9,
+                -18.0
+              ],
+              "target": [
+                -16.0,
+                3824.3,
+                10.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "West Sapphire Crater Lake & Wind-Flagged Venturi Rim Junipers",
+              "pos": [
+                -14.0,
+                3828.6,
+                -16.0
+              ],
+              "target": [
+                -110.0,
+                3818.4,
+                -6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.42,
+          "understory_density": 0.45,
+          "landform": "tor",
+          "stats": {}
         }
       ]
     },

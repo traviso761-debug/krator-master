@@ -48,6 +48,8 @@ const NwRegionLookScript := preload("res://neouterwall/nw_region_look.gd")
 const NcRegionLookScript := preload("res://necanyons/nc_region_look.gd")
 const TrRegionLookScript := preload("res://tiers/tr_region_look.gd")
 const GcRegionLookScript := preload("res://greatchasm/gc_region_look.gd")
+const RpRegionLookScript := preload("res://ricochetpeaks/rp_region_look.gd")
+const GsRegionLookScript := preload("res://greenstep/gs_region_look.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -99,6 +101,8 @@ var nw_region_pass: Node3D = null
 var nc_region_pass: Node3D = null
 var tr_region_pass: Node3D = null
 var gc_region_pass: Node3D = null
+var rp_region_pass: Node3D = null
+var gs_region_pass: Node3D = null
 var _cli_ar_overlay := false
 var micro_fauna_pass: Node3D = null
 var _dirty_passes := {}
@@ -469,6 +473,14 @@ func _setup_passes() -> void:
 	gc_region_pass = GcRegionLookScript.new()
 	gc_region_pass.name = "GcRegionLookPass"
 	add_child(gc_region_pass)
+
+	rp_region_pass = RpRegionLookScript.new()
+	rp_region_pass.name = "RpRegionLookPass"
+	add_child(rp_region_pass)
+
+	gs_region_pass = GsRegionLookScript.new()
+	gs_region_pass.name = "GsRegionLookPass"
+	add_child(gs_region_pass)
 
 	ar_overlay_pass = ArOverlayPassScript.new()
 	ar_overlay_pass.name = "ArOverlayPass"
@@ -1222,6 +1234,18 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			gc_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
 		else:
 			_recycle_inactive_pass("gc_region_pass", GcRegionLookScript, "GcRegionLookPass")
+	if rp_region_pass != null:
+		if RpRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RP_PASS") != "0":
+			_dirty_passes["rp_region_pass"] = true
+			rp_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+		else:
+			_recycle_inactive_pass("rp_region_pass", RpRegionLookScript, "RpRegionLookPass")
+	if gs_region_pass != null:
+		if GsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_GS_PASS") != "0":
+			_dirty_passes["gs_region_pass"] = true
+			gs_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+		else:
+			_recycle_inactive_pass("gs_region_pass", GsRegionLookScript, "GsRegionLookPass")
 	if ar_overlay_pass != null:
 		var force_ov := _cli_ar_overlay or bool(ar_overlay_pass.get("force_overlay"))
 		if ArOverlayPassScript.handles_station(current_biome_id, current_station_id, force_ov) and OS.get_environment("KRATOR_AR_OVERLAY") != "0":
@@ -1734,6 +1758,14 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
+	if bid == "ricochetpeaks":
+		return 3 if current_station_id in ["glasssheet", "highbowl"] else 1
+	if bid == "greenstep":
+		return 3 if current_station_id == "rilleforge" else (0 if current_station_id == "loamstep" else 1)
+	if bid == "tiers":
+		return 3 if current_station_id == "tread" else (2 if current_station_id == "canyon" else 0)
+	if bid == "greatchasm":
+		return 3
 	if bid == "paintedhighlands":
 		return 2 if current_station_id in ["bloom", "cliff"] else 3
 	if bid == "arachnoids":
@@ -3826,6 +3858,10 @@ func _apply_batch_job(job: Dictionary) -> void:
 		tr_region_pass.call("_sync_clock")
 	if gc_region_pass != null and GcRegionLookScript.handles_biome(current_biome_id):
 		gc_region_pass.call("_sync_clock")
+	if rp_region_pass != null and RpRegionLookScript.handles_biome(current_biome_id):
+		rp_region_pass.call("_sync_clock")
+	if gs_region_pass != null and GsRegionLookScript.handles_biome(current_biome_id):
+		gs_region_pass.call("_sync_clock")
 	if ar_overlay_pass != null and job.has("ar_overlay"):
 		ar_overlay_pass.set("force_overlay", bool(job["ar_overlay"]))
 		if bool(job["ar_overlay"]) and current_biome_id != "arachnoids":
