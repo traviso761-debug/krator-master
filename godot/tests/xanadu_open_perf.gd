@@ -47,9 +47,19 @@ func _snap() -> Dictionary:
 		"pipe_draw": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW),
 		"pipe_spec": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION),
 		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"phys_active": Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
+		"phys_pairs": Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS),
+		"phys_islands": Performance.get_monitor(Performance.PHYSICS_3D_ISLAND_COUNT),
 		"vram_tex": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
 		"render_cpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu(), 0.1),
 		"render_gpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()), 0.1)}
+	# the plants' lattice: in flight, its centre (a centre that keeps moving is a lattice recomputed and applied again)
+	var fl: Object = scene.get("flora")
+	if fl != null:
+		s["flora_task"] = 1 if int(fl.get("_task")) != -1 else 0
+		s["flora_cx"] = snappedf((fl.get("_centre") as Vector2).x, 1.0)
+		s["flora_eye"] = snappedf((fl.call("_eye") as Vector2).x, 1.0)
 	var rs: Dictionary = region.get("stats")
 	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
 		s[k] = int(rs.get(k, 0))
@@ -187,7 +197,7 @@ func _process(_dt: float) -> bool:
 		for k: String in snap.keys():
 			if not k.ends_with("_ms") and snap[k] != spike_prev.get(k, snap[k]):
 				d[k] = snap[k] - spike_prev.get(k, 0)
-		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d})
+		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0)]})
 	spike_prev = snap
 	if times.size() < MEASURE:
 		return false
@@ -388,7 +398,28 @@ func _ablate_step() -> bool:
 	return false
 
 
+## --hide=<name>[,<name>]: those groups (a child of the scene or its anchor, by name) hidden and not processed for the whole
+## run: a cost that comes and goes (one stop after another) is found by halving the groups, where --ablate measures too late
+var _hid := false
+func _hide_groups() -> void:
+	if _hid:
+		return
+	_hid = true
+	for a: String in OS.get_cmdline_user_args():
+		if not a.begins_with("--hide="):
+			continue
+		var want := a.get_slice("=", 1).split(",")
+		var anchor: Node = scene.get("anchor")
+		for par: Node in [scene, anchor]:
+			for c: Node in par.get_children():
+				if str(c.name) in want and c is Node3D:
+					(c as Node3D).visible = false
+					c.process_mode = Node.PROCESS_MODE_DISABLED
+					print("  hidden for the run: ", scene.get_path_to(c))
+
+
 func _next() -> void:
+	_hide_groups()
 	job += 1
 	wait = 0
 	times = []
