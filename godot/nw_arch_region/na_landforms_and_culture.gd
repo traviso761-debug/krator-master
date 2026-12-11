@@ -11,6 +11,7 @@ const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
 const NaSharedFlora := preload("res://nw_arch_region/na_shared_flora.gd")
+const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 const WATERFALL_SHADER := preload("res://shaders/water_fall.gdshader")
 
 static var _puff_tex: Texture2D = null
@@ -1168,6 +1169,11 @@ static func build_station_landforms_and_culture(
 			if _seat_kit(root, sk_kit, "sk_serpentine_lodge#0", "SkTuffRingRefugeLodge", 46.0, 78.0, 2.9, 1.0, sampler, m_palag, avoid_2d) != null:
 				buildings_placed += 1
 			_add_steam_or_mist_emitter(root, "OffshoreSurtseyanEruptionPlume", Vector3(-42.0, 2.0, -168.0), Color(0.86, 0.88, 0.90, 0.62), 34, 6.2, 11.5, 11.0, 24.0)
+			# Rare Far-Inland Megatsunami-Stranded Ancient Ship Hulk (`182 m` inland at `(-84, 168)`, `+31.5 m` golden palagonite tuff apron, state 1!)
+			AncientShipHulks.place_tsunami_inland_castaway_hulk(
+				root, sampler, -84.0, 168.0, 4.71, 28.0, -0.20, 1, Vector2(0.0, -1.0),
+				m_palag, {}, avoid_2d, "NaSeamountsInlandTsunamiHulk_State1"
+			)
 			trade_anchor = Vector2(-24.0, 20.0)
 
 		"steaming-seamounts/caldera":
@@ -1267,6 +1273,11 @@ static func build_station_landforms_and_culture(
 			trade_anchor = Vector2(-58.0, -32.0)
 
 		"drownlands/bar":
+			# Rare Megatsunami-Castaway Broken-Backed Ancient Ship Hulk (`(42, -32)`, `+20.3 m` serpentinite boulder V-chevron crest, state 2!)
+			AncientShipHulks.place_tsunami_inland_castaway_hulk(
+				root, sampler, 42.0, -32.0, 2.36, 30.0, 0.18, 2, Vector2(-0.707, -0.707),
+				m_serp, {}, avoid_2d, "NaDrownlandsInlandTsunamiHulk_State2"
+			)
 			# 44 imbricated angular 4-10 m megatsunami serpentinite & basalt megablocks armoring the V-chevron bar!
 			for mb_i: int in range(44):
 				var arm_b := (mb_i % 2 == 0)
@@ -1274,6 +1285,8 @@ static func build_station_landforms_and_culture(
 				var bx0 := lerpf(-16.0, 96.0 if arm_b else 90.0, bt) + (float(rng.next()) - 0.5) * 14.0
 				var bz0 := lerpf(-4.0, 58.0 if arm_b else -66.0, bt) + (float(rng.next()) - 0.5) * 14.0
 				if Vector2(bx0 + 14.0, bz0 + 4.0).length() < 16.0 or Vector2(bx0 - 10.0, bz0 - 10.0).length() < 12.0:
+					continue
+				if Vector2(bx0 - 42.0, bz0 + 32.0).length() < 18.5 or Vector2(bx0 - 20.0, bz0 + 14.0).length() < 12.0:
 					continue
 				var bsz := Vector3(4.2 + 4.5 * float(rng.next()), 2.8 + 3.4 * float(rng.next()), 3.8 + 4.0 * float(rng.next()))
 				var b_ym := _min_footprint_terrain_y(sampler, bx0, bz0, maxf(bsz.x, bsz.z) * 0.6)

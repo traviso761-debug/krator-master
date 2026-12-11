@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-11T05:48:14",
+  "generated": "2026-12-11T07:20:55",
   "biome_count": 67,
-  "station_count": 349,
+  "station_count": 350,
   "biomes": [
     {
       "id": "arachnoids",
@@ -18852,7 +18852,7 @@
       "name": "Savage Hyperjungle",
       "source": "biomes/hyperjungle",
       "default_station": "cathedral-canopy",
-      "region_note": "Mav's-Refuge-standard climax equatorial-basin hyperjungle along the 1.90-1.93 atm Ring Sea coast (pO2 ~ 0.40 atm, 0.75 g): 380-480 m Ironbark, Ghostwood, rainbow Prism-Gum, Gate-Baobab, and Cathedral Comb-Fig emergents over flooded varzea blackwater, elephant-trampled megafauna bais, and Beast-Rider coquina-bluff lagoon roosts.",
+      "region_note": "Mav's-Refuge-standard climax equatorial-basin hyperjungle along the 1.90-1.93 atm Ring Sea coast (pO2 ~ 0.40 atm, 0.75 g): 380-480 m Ironbark, Ghostwood, rainbow Prism-Gum, Gate-Baobab, and Cathedral Comb-Fig emergents over flooded varzea blackwater, elephant-trampled megafauna bais, Beast-Rider coquina-bluff lagoon roosts, and Hook's Cataclysm-drowned mangrove ship graveyard.",
       "sky_preset": {
         "turbidity": 3.5,
         "mie": 0.015,
@@ -19142,6 +19142,105 @@
             "records": 78,
             "errors": 0
           }
+        },
+        {
+          "id": "hook-ship-graveyard",
+          "name": "Hook Mangrove Ship Graveyard \u2014 Drowned Cataclysm Lagoon, Rusted Ancient Hulks & Hukoa Salvage",
+          "summary": "Cataclysm-drowned brackish mangrove swamp behind Hook's southern Ring Sea spit (px 537,596; -1,495 m, 1.92 atm): seven rusted Ancient steel freighters, split coasters, rolled bilge hulks, and scavenged 11-rib skeletons grounded across tidal blackwater mudbars, strangled by arching stilt-root mangroves, descending banyan & cathedral-fig root curtains, and scarlet bromeliads, worked by a Hukoa plate-cutters' salvage landing & moored Ring Sea boats.",
+          "source_page": "biomes/hyperjungle",
+          "world_path": "res://data/biome-testbed/savage-hyperjungle/hook-ship-graveyard/world.json",
+          "far_terrain_path": "res://data/biome-testbed/savage-hyperjungle/hook-ship-graveyard/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Hook Mangrove Ship Graveyard \u2014 Strangled 48 m Ancient Freighter, Split Coaster & Stilt-Root Lagoon",
+            "pos": [
+              -28.0,
+              7.2,
+              48.0
+            ],
+            "target": [
+              8.0,
+              4.3,
+              -22.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Hook Mangrove Ship Graveyard \u2014 Strangled 48 m Ancient Freighter, Split Coaster & Stilt-Root Lagoon",
+              "pos": [
+                -28.0,
+                7.2,
+                48.0
+              ],
+              "target": [
+                8.0,
+                4.3,
+                -22.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Hukoa Plate-Cutters' Salvage Spit, Moored Ring Sea Galley & 11-Rib Skeleton Hulk",
+              "pos": [
+                -68.0,
+                10.1,
+                38.0
+              ],
+              "target": [
+                -48.0,
+                4.0,
+                8.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Rolled Starboard-Bilge Freighter, Arching Mangrove Prop-Root Cages & Hook Jungle Scarp",
+              "pos": [
+                26.0,
+                7.2,
+                24.0
+              ],
+              "target": [
+                56.0,
+                4.2,
+                -24.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Broken-Backed Ancient Coaster Split Across the Blackwater Mangrove Creek",
+              "pos": [
+                -18.0,
+                7.2,
+                -8.0
+              ],
+              "target": [
+                -44.0,
+                3.8,
+                -34.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "rainforest",
+          "grass_density": 0.62,
+          "understory_density": 0.92,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.14
         },
         {
           "id": "talon-bluff",

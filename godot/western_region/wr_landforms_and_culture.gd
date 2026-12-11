@@ -10,6 +10,7 @@ const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
 const WrSharedFlora := preload("res://western_region/wr_shared_flora.gd")
+const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 const WATERFALL_SHADER := preload("res://shaders/water_fall.gdshader")
 
 static var _puff_tex: Texture2D = null
@@ -854,6 +855,13 @@ static func build_station_landforms_and_culture(
 				bst.position = Vector3(bx_s, by_s, bz_s)
 				root.add_child(bst)
 
+			# Rare Far-Inland Megatsunami-Castaway Ancient Ship Hulk (`172 m` inland at `(-74, 112)`, `+9.0 m` dry scour plain, state 4 rolled bilge hulk!)
+			AncientShipHulks.place_tsunami_inland_castaway_hulk(
+				root, sampler, -74.0, 112.0, 1.57, 29.0, 0.86, 4, Vector2(0.0, -1.0),
+				mats["megabreccia"] as Material, {}, avoid_2d, "WrFarsideInlandTsunamiHulk_State4"
+			)
+			hero_landforms += 1
+
 		else: # `cloud`
 			# Seat Yith buildings FIRST so tors NEVER overlap `WrYithWalledTerraces`!
 			for fbs4: Array in [
@@ -974,6 +982,13 @@ static func build_station_landforms_and_culture(
 				if spi % 3 == 0:
 					_add_mist_or_smoke_emitter(root, "WrSpongeMistPuff_%d" % spi, Vector3(spx, spy + 2.2, spz), Color(0.86, 0.90, 0.94, 0.38), 12, 2.4, 1.1, 0.45, 2.1)
 				hero_landforms += 1
+
+			# Rare Far-Inland Megatsunami-Castaway Ancient Ship Skeleton (`(-112, 42)`, flat inland headland bench above rampart, state 3!)
+			AncientShipHulks.place_tsunami_inland_castaway_hulk(
+				root, sampler, -112.0, 42.0, 1.57, 27.0, -0.14, 3, Vector2(0.0, -1.0),
+				mats["hex_basalt"] as Material, {}, avoid_2d, "WrCrookInlandTsunamiHulk_State3"
+			)
+			hero_landforms += 1
 
 		elif station_id == "wash":
 			for dv_s: Array in [

@@ -25,6 +25,7 @@ const RsLandforms := preload("res://ring_sea_hyperjungle/rs_materials_and_landfo
 const RsFlora := preload("res://ring_sea_hyperjungle/rs_flora.gd")
 const RsFaunaSites := preload("res://ring_sea_hyperjungle/rs_fauna_and_sites.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
+const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 
 const HANDLED_BIOMES := [
 	"geyser",
@@ -49,6 +50,8 @@ var _active_biome := ""
 var _active_station := ""
 var _active_sampler: RefCounted = null
 var _active_cam: Camera3D = null
+var _active_hazard_world: Variant = null
+var _hazard_ids: Array[String] = []
 var last_stats: Dictionary = {}
 
 
@@ -64,6 +67,13 @@ func _ready() -> void:
 
 
 func clear_pass() -> void:
+	if _active_hazard_world != null and not _hazard_ids.is_empty():
+		var hz_set: Variant = _active_hazard_world.get("hazards")
+		if hz_set != null and hz_set.has_method("remove"):
+			for hid: String in _hazard_ids:
+				hz_set.call("remove", hid)
+	_hazard_ids.clear()
+	_active_hazard_world = null
 	_active_biome = ""
 	_active_station = ""
 	_active_sampler = null
@@ -148,6 +158,10 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 		ex = -78.0; ez = 36.0
 		tx = 22.0; tz = -42.0
 		has_pos_y = false; has_tgt_y = false
+	elif biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard":
+		ex = -26.0; ez = 44.0
+		tx = 6.0; tz = -18.0
+		has_pos_y = false; has_tgt_y = false
 	elif biome_id == "northern-hyperjungle" and station_id == "howl-bamboo-stream":
 		ex = -224.0; ez = -34.0
 		tx = -148.0; tz = 24.0
@@ -186,6 +200,9 @@ static func curated_hero_override(biome_id: String, station_id: String, sampler:
 	elif biome_id == "savage-hyperjungle" and station_id == "talon-bluff":
 		ey = eg + 7.4
 		ty = tg + 3.2
+	elif biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard":
+		ey = eg + 8.6
+		ty = tg + 4.4
 	elif biome_id == "northern-hyperjungle" and station_id == "howl-bamboo-stream":
 		ey = eg + 6.4
 		ty = tg + 4.2
@@ -226,7 +243,7 @@ static func extra_station_pois(biome_id: String, station_id: String, sampler: Re
 	return out
 
 
-func apply_station(biome_id: String, station_id: String, world_root: Node3D, sampler: RefCounted, cam: Camera3D) -> Dictionary:
+func apply_station(biome_id: String, station_id: String, world_root: Node3D, sampler: RefCounted, cam: Camera3D, hazard_world: Variant = null) -> Dictionary:
 	clear_pass()
 	if world_root == null or sampler == null or not handles_biome(biome_id):
 		return {}
@@ -236,6 +253,7 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	_active_station = station_id
 	_active_sampler = sampler
 	_active_cam = cam
+	_active_hazard_world = hazard_world
 
 	var stats := {
 		"biome": biome_id,
@@ -313,6 +331,15 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 	if biome_id == "throne" and station_id == "caldera-rim":
 		# Keep the 560 m convective caldera lava lake `(1450, -80)` free of procedural rock-stack landforms!
 		geyser_excls.append(Vector3(1450.0, -80.0, 568.0))
+
+	# 2b. Hook Mangrove Ship Graveyard (`savage-hyperjungle/hook-ship-graveyard`): 7 Rusted Ancient Hulks (states 0..4),
+	#     3D Stilt-Root Mangrove Swamp, Braided Strangler-Fig Hull Overgrowth, Hukoa Salvage Hoist & Trade Depot + KHazards!
+	if biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard":
+		var hk_stats := AncientShipHulks.populate_hook_ship_graveyard(
+			_rs_root, sampler, _mats, _flora_protos, _tex_cache, geyser_excls, hazard_world, _hazard_ids
+		)
+		for hk_k: String in hk_stats.keys():
+			stats[hk_k] = hk_stats[hk_k]
 
 	# 3. Cultural pavilions, moored Ring Sea watercraft, spider-web catenaries & 75% Terrestrial / 25% Alien Fauna
 	_life.call("populate_station_life_and_sites", _rs_root, sampler, biome_id, station_id, hero_dict, geyser_excls, stats)
@@ -419,7 +446,7 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 	var water_key := "water_turquoise"
 	if biome_id == "ringisles" or (biome_id == "savage-hyperjungle" and station_id == "talon-bluff") or (biome_id == "throne" and station_id in ["geyser-spice-isle", "lava-delta"]):
 		water_key = "water_atoll"
-	elif (biome_id == "savage-hyperjungle" and station_id == "flooded-varzea") or (biome_id == "swbay" and station_id == "fungoid-shore"):
+	elif (biome_id == "savage-hyperjungle" and station_id in ["flooded-varzea", "hook-ship-graveyard"]) or (biome_id == "swbay" and station_id == "fungoid-shore"):
 		water_key = "water_blackwater"
 	elif biome_id == "throne" and station_id in ["rift-vents", "caldera-rim", "ash-plume"]:
 		water_key = "water_acid"
@@ -441,7 +468,7 @@ func _upgrade_exported_world(biome_id: String, station_id: String, world_root: N
 						# upgrade flat water sheets, `still` ponds/paddies/lakes, varzea floodplains, and acid crater lakes to raindrop-rippled `w_mat`!
 						if wkind in ["flow", "fall"] or wmi.name.ends_with("_plunge"):
 							continue
-						if wkind == "open" and bool(wkm.get("bed", false)) and water_key != "water_acid" and station_id not in ["flooded-varzea", "fungoid-shore"]:
+						if wkind == "open" and bool(wkm.get("bed", false)) and water_key != "water_acid" and station_id not in ["flooded-varzea", "hook-ship-graveyard", "fungoid-shore"]:
 							continue
 						wmi.material_override = w_mat
 						upgraded += 1

@@ -885,7 +885,7 @@ static func build_rusted_vessel_hulk(
 	## structural intactness states (`0`: mostly intact coaster, `1`: gutted cabin + holed hull + fallen boom,
 	## `2`: broken-backed split-in-two amidships wreck, `3`: scavenged 11-rib skeleton hulk, `4`: heavy-list rolled hulk).
 	var st_id := _infer_wreck_state(tag, cx, cz, wreck_state)
-	var patina_idx := posmod(tag.hash() + st_id, 3)
+	var patina_idx := posmod(tag.hash() + st_id, 5)
 	var ship_mat := _uniform_ship_rust_mat(rust_mat, patina_idx)
 
 	var gy := float(sampler.call("terrain_h", cx, cz))

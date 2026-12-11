@@ -1183,6 +1183,8 @@ static func get_station_roster(biome_id: String, station_id: String) -> Dictiona
 			return {"terrestrial": ["giant_eurypterid", "br_giant_dragonfly", "br_loyalist_land_crab", "long-snout-gharial", "forest-tapir", "giant-river-otter"], "alien": ["reedneck", "veil-glider"]}
 		"savage-hyperjungle/great-bai":
 			return {"terrestrial": ["br_jungle_mammoth", "br_threehorn_tricorn", "br_staghorn_beetle", "br_quetzalcoatlus", "br_ridge_raptor", "mound-termite"], "alien": ["hyperjungle-strider", "bough-panther"]}
+		"savage-hyperjungle/hook-ship-graveyard":
+			return {"terrestrial": ["giant_eurypterid", "rs_wild_coconut_crab", "br_giant_dragonfly", "long-snout-gharial", "abyssal_draco_glider", "ring-cormorant"], "alien": ["aero_sky_ray", "tide-crawler"]}
 		"savage-hyperjungle/talon-bluff":
 			return {"terrestrial": ["giant_eurypterid", "rs_wild_coconut_crab", "br_quetzalcoatlus", "br_arena_tiger", "giant-sea-turtle", "ring-cormorant"], "alien": ["aero_sky_ray", "tide-crawler"]}
 
@@ -1362,7 +1364,11 @@ func _populate_cultural_sites_and_boats(
 		"savage-hyperjungle":
 			tongue = "tlaai"
 			plinth_mat = "plinth_timber"
-			if station_id == "talon-bluff" or station_id == "flooded-varzea":
+			if station_id == "hook-ship-graveyard":
+				tongue = "hykkousoi"
+				kit_pair = ["hykkousoi", "hyk_boat_shed"]
+				boat_keys = ["hykGalley", "beastWaa"]
+			elif station_id == "talon-bluff" or station_id == "flooded-varzea":
 				kit_pair = ["beast-riders", "br_bldg_canoe_shed"]
 				boat_keys = ["beastWaa", "beastWaa"]
 			elif station_id == "cathedral-canopy":
@@ -1446,17 +1452,21 @@ func _populate_cultural_sites_and_boats(
 	# Place primary cultural pavilion / shrine on dry slope-plinthed ground + canonical KScript stele
 	var bldg := _instantiate_kit_piece(kit_pair[0], kit_pair[1])
 	if bldg != null:
-		var spot := _find_dry_spot(sampler, tx + 34.0, tz - 26.0, 72.0, 1.05, 3.8, seed_b + 11)
+		var b_cx := -82.0 if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tx + 34.0)
+		var b_cz := 48.0 if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tz - 26.0)
+		var spot := _find_dry_spot(sampler, b_cx, b_cz, 72.0, 1.05, 3.8, seed_b + 11)
 		_seat_with_terrace_plinth(parent, sampler, bldg, spot.x, spot.z, float(seed_b % 314) * 0.02, 7.5, 0.22, plinth_mat)
 		var st_spot := _find_dry_spot(sampler, spot.x + 9.5, spot.z + 6.5, 22.0, 0.85, 3.5, seed_b + 17)
 		_place_krator_script_stele(parent, sampler, st_spot.x, st_spot.z, atan2(tx - st_spot.x, tz - st_spot.z), tongue, plinth_mat)
 
 	# Moor Ring Sea watercraft where navigable water (`depth >= 1.15 m`) exists
 	for bi: int in boat_keys.size():
-		_moor_vessel(parent, sampler, boat_keys[bi], tx + float(bi * 28 - 14), tz + float(bi * 22 - 11), 165.0, seed_b + 71 + bi * 43)
+		var m_cx := (-38.0 + float(bi * 18)) if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tx + float(bi * 28 - 14))
+		var m_cz := (38.0 + float(bi * 16)) if (biome_id == "savage-hyperjungle" and station_id == "hook-ship-graveyard") else (tz + float(bi * 22 - 11))
+		_moor_vessel(parent, sampler, boat_keys[bi], m_cx, m_cz, 165.0, seed_b + 71 + bi * 43)
 
 	# Glistening dew-beaded circular orb spider-web silk on sheltered canopy, Screamer Wood & karst stations (`0` on open savannas or geysers!)
-	var allow_webs := (biome_id == "savage-hyperjungle" and station_id in ["cathedral-canopy", "flooded-varzea"]) \
+	var allow_webs := (biome_id == "savage-hyperjungle" and station_id in ["cathedral-canopy", "flooded-varzea", "hook-ship-graveyard"]) \
 		or (biome_id == "northern-hyperjungle" and station_id in ["screamer-wood-edge", "howl-bamboo-stream"]) \
 		or (biome_id == "nwbay" and station_id == "tsingy-tiankeng") \
 		or (biome_id == "k-guilin" and station_id == "fengcong-peaks") \

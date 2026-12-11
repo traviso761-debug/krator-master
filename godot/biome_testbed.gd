@@ -60,6 +60,7 @@ const CutRegionLookScript := preload("res://cut/ct_region_look.gd")
 const WrRegionLookScript := preload("res://western_region/wr_region_look.gd")
 const NaRegionLookScript := preload("res://nw_arch_region/na_region_look.gd")
 const OlRegionLookScript := preload("res://outlands_region/ol_region_look.gd")
+const AncientShipHulks := preload("res://krator/ancient_ship_hulks.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -1131,7 +1132,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	if rs_region_pass != null:
 		if RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
 			_dirty_passes["rs_region_pass"] = true
-			var rsst: Dictionary = rs_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			var rsst: Dictionary = rs_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
 			print("rs_region_look (%s/%s): %d near/%d mid/%d far landforms, %d far hypertrees, %d trees, %d understory, %d fauna (%.0f%% terr), %d geysers/%d springs, %d boats" % [
 				current_biome_id, current_station_id,
 				int(rsst.get("near_landforms", 0)), int(rsst.get("mid_landforms", 0)), int(rsst.get("far_landforms", 0)),
@@ -1378,6 +1379,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			ol_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
 		else:
 			_recycle_inactive_pass("ol_region_pass", OlRegionLookScript, "OutlandsRegionLookPass")
+	if current_biome_id == "batteredisle" and current_station_id == "rampart" and world_root != null and sampler != null:
+		# Rare Far-Inland Megatsunami-Castaway Ancient Ship Hulk on Battered Isle's +38 m WNW Rampart bench (below +56 m trimline!)
+		AncientShipHulks.place_tsunami_inland_castaway_hulk(
+			world_root, sampler, 112.0, -80.0, 0.0, 31.0, 0.14, 0, Vector2(-1.0, 0.0),
+			null, {}, [], "BiRampartInlandTsunamiHulk_State0"
+		)
 	if ar_overlay_pass != null:
 		var force_ov := _cli_ar_overlay or bool(ar_overlay_pass.get("force_overlay"))
 		if ArOverlayPassScript.handles_station(current_biome_id, current_station_id, force_ov) and OS.get_environment("KRATOR_AR_OVERLAY") != "0":
@@ -3321,6 +3328,7 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(CbRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if OlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_OL_PASS") != "0":
 		pois.append_array(OlRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	pois.append_array(AncientShipHulks.tsunami_castaway_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):

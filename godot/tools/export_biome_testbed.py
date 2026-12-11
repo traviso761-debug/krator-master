@@ -2987,7 +2987,7 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         "name": "Savage Hyperjungle",
         "source": "biomes/hyperjungle",
         "default_station": "cathedral-canopy",
-        "region_note": "Mav's-Refuge-standard climax equatorial-basin hyperjungle along the 1.90-1.93 atm Ring Sea coast (pO2 ~ 0.40 atm, 0.75 g): 380-480 m Ironbark, Ghostwood, rainbow Prism-Gum, Gate-Baobab, and Cathedral Comb-Fig emergents over flooded varzea blackwater, elephant-trampled megafauna bais, and Beast-Rider coquina-bluff lagoon roosts.",
+        "region_note": "Mav's-Refuge-standard climax equatorial-basin hyperjungle along the 1.90-1.93 atm Ring Sea coast (pO2 ~ 0.40 atm, 0.75 g): 380-480 m Ironbark, Ghostwood, rainbow Prism-Gum, Gate-Baobab, and Cathedral Comb-Fig emergents over flooded varzea blackwater, elephant-trampled megafauna bais, Beast-Rider coquina-bluff lagoon roosts, and Hook's Cataclysm-drowned mangrove ship graveyard.",
         "sky_preset": {"turbidity": 3.5, "mie": 0.015, "hour": 15.5, "fog_density": 0.00028, "grass_tint": [0.22, 0.50, 0.19]},
         "stations": [
             {
@@ -3031,6 +3031,18 @@ BIOME_CATALOG: list[dict[str, Any]] = [
                 "grass_density": 0.88,
                 "understory_density": 0.90,
                 "landform": "karst",
+            },
+            {
+                "id": "hook-ship-graveyard",
+                "name": "Hook Mangrove Ship Graveyard — Drowned Cataclysm Lagoon, Rusted Ancient Hulks & Hukoa Salvage",
+                "synthetic": "savage_hook_ship_graveyard",
+                "summary": "Cataclysm-drowned brackish mangrove swamp behind Hook's southern Ring Sea spit (px 537,596; -1,495 m, 1.92 atm): seven rusted Ancient steel freighters, split coasters, rolled bilge hulks, and scavenged 11-rib skeletons grounded across tidal blackwater mudbars, strangled by arching stilt-root mangroves, descending banyan & cathedral-fig root curtains, and scarlet bromeliads, worked by a Hukoa plate-cutters' salvage landing & moored Ring Sea boats.",
+                "stand_mode": "climax",
+                "tree_guild": "rainforest",
+                "grass_density": 0.62,
+                "understory_density": 0.92,
+                "landform": "karst",
+                "outcrop_density": 0.14,
             },
             {
                 "id": "talon-bluff",
@@ -6572,6 +6584,7 @@ def _build_stalker_gate_station(station: dict[str, Any], out_dir: str) -> dict[s
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
 
 
+
 def _sm01(e0: float, e1: float, x: float) -> float:
     if abs(e1 - e0) < 1e-9:
         return 1.0 if x >= e1 else 0.0
@@ -7179,6 +7192,7 @@ def _build_tectonic_basin_station(biome: dict[str, Any], station: dict[str, Any]
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
 
 
+
 def _build_talon_coquina_bluff_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
     """Synthesize `savage-hyperjungle/talon-bluff` (PLAN-LANDS.md §9):
     1.93 atm coastal Savage Hyperjungle red-laterite plateau (+14..+23 m) breaking over a 16 m cream oolitic/coquina
@@ -7437,6 +7451,316 @@ def _build_talon_coquina_bluff_station(biome: dict[str, Any], station: dict[str,
         "station": station["id"],
         "source": "biomes/hyperjungle/PLAN-LANDS.md §9 (Talon Coquina-Bluff coastal hyperjungle station)",
         "synthetic": "savage_talon_bluff",
+        "box": box,
+        "hero_view": hero,
+        "views": views,
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc, fh, indent=2)
+    return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
+
+def _build_hook_ship_graveyard_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize `savage-hyperjungle/hook-ship-graveyard` (LORE.md §6 Hook px 537,596; -1,495 m, 1.92 atm):
+    Cataclysm-drowned brackish mangrove lagoon & tidal mudbars behind Port Hook's spit, cradling 7 grounded
+    Ancient steel vessel hulks (states 0..4), sinuous navigable blackwater-meets-brackish tidal creeks (`w = 0.0`),
+    Hukoa / Salvagers' Guild western shell-and-laterite landing spit, and Hook's jungle-draped inland scarp."""
+    os.makedirs(out_dir, exist_ok=True)
+    box = [-320.0, -320.0, 320.0, 320.0]
+    step = 2.0
+
+    def _sm(a: float, b: float, v: float) -> float:
+        if abs(b - a) < 1e-6:
+            return 1.0 if v >= b else 0.0
+        t = max(0.0, min(1.0, (v - a) / (b - a)))
+        return t * t * (3.0 - 2.0 * t)
+
+    def _l3(a: tuple[float, float, float], b: tuple[float, float, float], t: float) -> tuple[float, float, float]:
+        t = max(0.0, min(1.0, t))
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+
+    def _noise2(px: float, pz: float, freq: float) -> float:
+        u, v = px * freq, pz * freq
+        return (
+            0.52 * math.sin(u * 1.13 + math.cos(v * 0.91) * 1.4)
+            + 0.31 * math.cos(v * 1.37 - math.sin(u * 0.83) * 1.2)
+            + 0.17 * math.sin((u + v) * 1.91 + 0.7)
+        )
+
+    # Mudbars & mangrove islets cradling the 7 grounded ship hulks + surrounding stilt-root thickets:
+    # (cx, cz, rx, rz, yaw_rad, top_h)
+    mudbars = [
+        # 1. Central 48 m Freighter Mudbar (state 1, gutted & holed)
+        (6.0, -14.0, 18.0, 32.0, 0.36, 0.44),
+        # 2a & 2b. Flanking shoals across the tidal creek straddled by the 34 m Split-in-Two Coaster (state 2 at -44, -32)
+        (-51.0, -39.0, 14.0, 16.0, -0.52, 0.38),
+        (-36.0, -24.0, 14.0, 16.0, -0.52, 0.34),
+        # 3. East Bilge-Roll Mudflat (38 m heavy-list rolled vessel, state 4)
+        (58.0, -24.0, 17.0, 26.0, -0.28, 0.36),
+        # 4. North Thicket Coaster Spit (32 m upright intact coaster, state 0)
+        (-16.0, -68.0, 16.0, 24.0, 0.18, 0.62),
+        # 5. Hukoa Salvage Rib-Skeleton Flat (29 m 11-rib skeleton hulk, state 3 — half-awash)
+        (-52.0, 16.0, 13.0, 20.0, 0.68, 0.12),
+        # 6. South-East Auxiliary Barge Shoal (26 m holed coaster, state 1)
+        (42.0, 34.0, 14.0, 21.0, 0.85, 0.38),
+        # 7. Far North Mist-Channel Split Wreck Bar (36 m split wreck, state 2)
+        (28.0, -108.0, 16.0, 25.0, -0.40, 0.32),
+        # Surrounding braided mangrove root-islands & dry hyperjungle hammocks for 5-stage trees & fauna:
+        (-92.0, -18.0, 26.0, 34.0, 0.2, 1.95),
+        (-82.0, -84.0, 30.0, 34.0, -0.3, 2.65),
+        (98.0, -68.0, 28.0, 36.0, 0.4, 2.35),
+        (106.0, 12.0, 26.0, 32.0, -0.2, 1.85),
+        (-12.0, 74.0, 24.0, 20.0, 0.5, 1.35),
+        (78.0, 78.0, 26.0, 24.0, -0.4, 1.45),
+        (-112.0, 96.0, 30.0, 28.0, 0.3, 2.40),
+        (34.0, -58.0, 13.0, 15.0, 0.1, 0.72),
+    ]
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _noise2(x, z, 0.0048)
+        n_med = _noise2(x + 81.0, z - 53.0, 0.021)
+        n_fin = _noise2(x - 29.0, z + 67.0, 0.082)
+
+        # Base drowned lagoon bed (-1.55..-0.85 m) deepening toward SE Ring Sea opening (+X, +Z)
+        h = -1.28 - 0.0022 * max(0.0, x + z) + 0.42 * n_mac + 0.24 * n_med + 0.09 * n_fin
+
+        # Raise the 7 wreck mudbars & braided mangrove hammocks
+        mud_k = 0.0
+        for bx_m, bz_m, rx_m, rz_m, yaw_m, top_m in mudbars:
+            dx = x - bx_m
+            dz = z - bz_m
+            ca, sa = math.cos(-yaw_m), math.sin(-yaw_m)
+            lx = dx * ca - dz * sa
+            lz = dx * sa + dz * ca
+            ed = math.hypot(lx / rx_m, lz / rz_m) + 0.11 * n_med
+            if ed < 1.35:
+                mk = 1.0 - _sm(0.58, 1.28, ed)
+                bar_h = top_m + 0.18 * n_fin
+                h = max(h, h * (1.0 - mk) + bar_h * mk)
+                mud_k = max(mud_k, mk)
+
+        # Carve two sinuous navigable tidal blackwater creeks (depth -2.35..-1.85 m) winding between the wrecks!
+        # Channel A: SE lagoon entrance -> past Hukoa salvage mooring (-38, 36) -> central pass (-18, -10) -> north creek (4, -88)
+        ch_x_a = -22.0 + 34.0 * math.sin(z * 0.017 + 0.55) + 0.24 * max(0.0, z - 10.0)
+        d_ch_a = abs(x - ch_x_a) + 2.4 * n_med
+        if d_ch_a < 22.0:
+            ck_a = 1.0 - _sm(7.5, 20.5, d_ch_a)
+            h = h * (1.0 - ck_a * 0.88) + (-2.25 + 0.14 * n_fin) * (ck_a * 0.88)
+
+        # Channel B: E-W cross-creek cutting directly under the broken-backed split coaster at (-44, -32) -> (26, 8) -> (110, 48)
+        ch_z_b = -12.0 + 0.38 * x + 16.0 * math.sin(x * 0.024)
+        d_ch_b = abs(z - ch_z_b) + 2.0 * n_med
+        if d_ch_b < 16.0 and x < 145.0:
+            ck_b = 1.0 - _sm(4.8, 14.5, d_ch_b)
+            h = h * (1.0 - ck_b * 0.82) + (-1.85 + 0.12 * n_fin) * (ck_b * 0.82)
+
+        # Hukoa / Salvagers' Guild western shell-and-laterite landing spit around (-76, 44) (h = +2.35..+3.30 m, dry & walkable!)
+        spit_d = math.hypot((x + 76.0) / 34.0, (z - 44.0) / 28.0) + 0.08 * n_med
+        spit_k = 0.0
+        if spit_d < 1.35:
+            spit_k = 1.0 - _sm(0.62, 1.28, spit_d)
+            h_spit = 2.55 + 0.45 * (1.0 - min(1.0, spit_d)) + 0.12 * n_fin
+            h = h * (1.0 - spit_k) + h_spit * spit_k
+
+        # Inland Hook red-laterite & coquina jungle scarp along NW/N/W margin (rising to +18..+34 m, open to Ring Sea on SE!)
+        z_scarp = -138.0 + 22.0 * math.sin(x * 0.014) + 8.0 * n_mac
+        x_scarp = -148.0 + 20.0 * math.cos(z * 0.015) + 8.0 * n_mac
+        d_inland_n = z_scarp - z
+        d_inland_w = x_scarp - x
+        d_inland = max(d_inland_n, d_inland_w * 0.85)
+        scarp_face = 0.0
+        if d_inland > -18.0:
+            sk = _sm(-16.0, 28.0, d_inland)
+            h_bluff = 15.5 + 0.042 * min(420.0, max(0.0, d_inland)) + 3.2 * n_mac + 1.1 * n_med + 0.25 * n_fin
+            h = max(h, h * (1.0 - sk) + h_bluff * sk)
+            scarp_face = _sm(-10.0, 2.0, d_inland) * (1.0 - _sm(14.0, 28.0, d_inland))
+
+        # Far horizon: open Ring Sea water to SE (x + z > 240), gently undulating coastal hyperjungle plateau to NW
+        if x + z > 360.0 and d_inland < -20.0:
+            sea_k = _sm(360.0, 680.0, x + z)
+            h = h * (1.0 - sea_k) + (-3.4 + 0.5 * n_mac) * sea_k
+
+        w = 0.0 if h < 0.22 else -1e9
+
+        # Linear vertex colours: anoxic mangrove peat-silt -> rust-stained shell mudbar -> Hook red-laterite humus -> coquina scarp
+        c_lagoon_bed = _l3((0.05, 0.07, 0.05), (0.09, 0.10, 0.07), 0.5 + 0.4 * n_med)
+        c_mudbar = _l3((0.14, 0.12, 0.08), (0.22, 0.15, 0.09), 0.45 + 0.4 * n_fin)
+        c_spit = _l3((0.36, 0.31, 0.23), (0.28, 0.20, 0.13), 0.4 + 0.35 * n_fin)
+        c_jungle = _l3((0.10, 0.16, 0.07), (0.18, 0.12, 0.06), 0.38 + 0.35 * n_med)
+        c_coquina = _l3((0.13, 0.17, 0.08), (0.23, 0.16, 0.09), 0.5 + 0.4 * n_fin)
+
+        if h < -0.15:
+            c = _l3(c_mudbar, c_lagoon_bed, _sm(-0.15, -1.2, h))
+        elif h < 1.65:
+            c = _l3(c_mudbar, c_jungle, _sm(0.35, 1.55, h))
+        else:
+            c = c_jungle
+        if spit_k > 0.15:
+            c = _l3(c, c_spit, spit_k * 0.82)
+        if scarp_face > 0.05:
+            c = _l3(c, c_coquina, scarp_face * 0.78)
+        return h, w, c
+
+    nx = int(round((box[2] - box[0]) / step)) + 1
+    nz = int(round((box[3] - box[1]) / step)) + 1
+    heights: list[float] = []
+    waters: list[float] = []
+    uvs: list[float] = []
+    cols: list[float] = []
+    for j in range(nz):
+        z = box[1] + j * step
+        for i in range(nx):
+            x = box[0] + i * step
+            h, w, c = eval_hw_col(x, z)
+            heights.append(h)
+            waters.append(w)
+            uvs.extend([i / float(nx - 1), j / float(nz - 1)])
+            cols.extend([c[0], c[1], c[2]])
+
+    hero_specs = [
+        (-28.0, 48.0, 8.0, -22.0, "Hook Mangrove Ship Graveyard — Strangled 48 m Ancient Freighter, Split Coaster & Stilt-Root Lagoon"),
+        (-68.0, 38.0, -48.0, 8.0, "Hukoa Plate-Cutters' Salvage Spit, Moored Ring Sea Galley & 11-Rib Skeleton Hulk"),
+        (26.0, 24.0, 56.0, -24.0, "Rolled Starboard-Bilge Freighter, Arching Mangrove Prop-Root Cages & Hook Jungle Scarp"),
+        (-18.0, -8.0, -44.0, -34.0, "Broken-Backed Ancient Coaster Split Across the Blackwater Mangrove Creek"),
+    ]
+    views: list[dict[str, Any]] = []
+    for ex, ez, tx, tz, vname in hero_specs:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        es = max(eh, ew)
+        ts = max(th, tw)
+        views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(es + 7.2, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ts + 3.8, 1), round(tz, 1)],
+            "agl": 7.2,
+            "wet": False,
+        })
+    hero = views[0]
+
+    world_doc: dict[str, Any] = {
+        "format": "krator-world",
+        "version": 1,
+        "build": f"{biome['id']}-{station['id']}",
+        "box": box,
+        "origin": [0.0, 0.0, 0.0],
+        "convention": {
+            "units": "m",
+            "up": "+Y",
+            "lod": {"cell": 1200},
+            "colours": {"materials": "linear", "stage": "linear"},
+        },
+        "sections": {
+            "terrain": {"status": "ok"},
+            "stage": {"status": "ok"},
+            "items": {"status": "empty"},
+            "buckets": {"status": "empty"},
+        },
+        "errors": [],
+        "stats": {"items": 0, "instances": 0, "buckets": 0, "triangles": 0, "materials": 0, "textures": 0, "records": 0},
+        "textures": [],
+        "materials": [],
+        "items": [],
+        "buckets": [],
+        "terrain": {
+            "grid": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "heights": _pack_float32(heights),
+                "water": _pack_float32(waters),
+            }
+        },
+        "stage": {
+            "format": "krator-stage",
+            "version": 1,
+            "renderer": {"toneMapping": "ACESFilmic", "exposure": 1.0, "output": "sRGB"},
+            "lights": {
+                "directional": [{"dir": [-0.48, -0.71, -0.51], "colour": "#fff3dc", "intensity": 2.4, "shadow": True}],
+                "hemisphere": [{"sky": "#88c2e8", "ground": "#364628", "intensity": 0.65}],
+                "ambient": [],
+                "points": 0,
+            },
+            "fog": {"type": "exp2", "colour": "#b8d2cb", "density": 0.00026},
+            "background": "#84b9d9",
+            "environment": None,
+            "scenes": 1,
+            "sky": None,
+            "ground": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "uv": _pack_float32(uvs),
+                "colour": _pack_float32(cols),
+                "rays": "9/9",
+                "mesh": f"{biome['id']}_{station['id']}_terrain",
+                "material": {
+                    "type": "MeshStandardMaterial",
+                    "colour": "#ffffff",
+                    "map": None,
+                    "repeat": [1, 1],
+                    "offset": [0, 0],
+                    "flipY": True,
+                    "vertexColours": True,
+                    "roughness": 0.90,
+                    "hooked": False,
+                },
+            },
+        },
+    }
+
+    f_step = 32.0
+    f_half = 2240.0
+    f_nx = int(round((f_half * 2.0) / f_step)) + 1
+    f_nz = f_nx
+    f_h: list[float] = []
+    f_w: list[float] = []
+    f_c = bytearray(f_nx * f_nz * 3)
+    f_wet = 0
+    for j in range(f_nz):
+        z = -f_half + j * f_step
+        for i in range(f_nx):
+            x = -f_half + i * f_step
+            h, w, c = eval_hw_col(x, z)
+            f_h.append(h)
+            if w > h + 0.05:
+                f_w.append(w)
+                f_wet += 1
+            else:
+                f_w.append(-1e9)
+            o = (j * f_nx + i) * 3
+            f_c[o] = int(max(0.0, min(1.0, c[0])) * 255.0)
+            f_c[o + 1] = int(max(0.0, min(1.0, c[1])) * 255.0)
+            f_c[o + 2] = int(max(0.0, min(1.0, c[2])) * 255.0)
+
+    far_doc = {
+        "format": "krator-far-terrain",
+        "x0": -f_half,
+        "z0": -f_half,
+        "step": f_step,
+        "nx": f_nx,
+        "nz": f_nz,
+        "hole_box": box,
+        "heights": _pack_float32(f_h),
+        "water": _pack_float32(f_w) if f_wet > 0 else None,
+        "colour_rgb8": _pack_u8(bytes(f_c)),
+        "wet_cells": f_wet,
+    }
+
+    with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(world_doc, fh, separators=(",", ":"))
+    with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(far_doc, fh, separators=(",", ":"))
+    meta_doc = {
+        "biome": biome["id"],
+        "station": station["id"],
+        "source": "LORE.md §6 Hook (px 537,596) & settlements/hook/PROPOSAL-METROPOLIS.md (Cataclysm-drowned mangrove ship graveyard & Hukoa salvage station)",
+        "synthetic": "savage_hook_ship_graveyard",
         "box": box,
         "hero_view": hero,
         "views": views,
@@ -8572,6 +8896,7 @@ def _write_synth_world_bundle(
     with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta_doc, fh, indent=2)
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
 
 
 def _painted_bed_rgb(strat_y: float) -> tuple[float, float, float]:
@@ -12606,6 +12931,8 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
         t0 = time.time()
         if str(st.get("synthetic")) == "savage_talon_bluff":
             _build_talon_coquina_bluff_station(b, st, out_dir)
+        elif str(st.get("synthetic")) == "savage_hook_ship_graveyard":
+            _build_hook_ship_graveyard_station(b, st, out_dir)
         elif str(b["id"]) in ("loom-chasms", "siphon-pits", "slabfields"):
             _build_tectonic_basin_station(b, st, out_dir)
         elif str(b["id"]) == "korona":
