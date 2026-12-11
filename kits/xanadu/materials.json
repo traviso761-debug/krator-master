@@ -1584,6 +1584,174 @@
    },
    "metal": 0,
    "normalScale": 0.4
+  },
+  "xatM_shipwright_stocks": {
+   "lib": "patterns/xanadu-atitlan/shipwright-stocks",
+   "class": "flat",
+   "scale": [
+    4.2,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_saffron_crocus": {
+   "lib": "patterns/xanadu-atitlan/saffron-crocus",
+   "class": "flat",
+   "scale": [
+    3.6,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_kiln_amphorae": {
+   "lib": "patterns/xanadu-atitlan/kiln-amphorae",
+   "class": "flat",
+   "scale": [
+    4.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_tea_steps": {
+   "lib": "patterns/xanadu-atitlan/tea-steps",
+   "class": "flat",
+   "scale": [
+    4.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_thermal_fountain": {
+   "lib": "patterns/xanadu-atitlan/thermal-fountain",
+   "class": "flat",
+   "scale": [
+    4.2,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_windmills_grain": {
+   "lib": "patterns/xanadu-atitlan/windmills-grain",
+   "class": "flat",
+   "scale": [
+    4.4,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_citron_rill": {
+   "lib": "patterns/xanadu-atitlan/citron-rill",
+   "class": "flat",
+   "scale": [
+    4.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_ashlar_quarry": {
+   "lib": "patterns/xanadu-atitlan/ashlar-quarry",
+   "class": "flat",
+   "scale": [
+    4.0,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_pomegranate_boughs": {
+   "lib": "patterns/xanadu-atitlan/pomegranate-boughs",
+   "class": "flat",
+   "scale": [
+    3.8,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_reed_lotus": {
+   "lib": "patterns/xanadu-atitlan/reed-lotus",
+   "class": "flat",
+   "scale": [
+    4.0,
+    2.8
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_silver_catch": {
+   "lib": "patterns/xanadu-atitlan/silver-catch",
+   "class": "flat",
+   "scale": [
+    4.2,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
+  },
+  "xatM_crag_gulls": {
+   "lib": "patterns/xanadu-atitlan/crag-gulls",
+   "class": "flat",
+   "scale": [
+    4.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 1,
+    "mean": null
+   },
+   "metal": 0,
+   "normalScale": 0.4
   }
  }
 }

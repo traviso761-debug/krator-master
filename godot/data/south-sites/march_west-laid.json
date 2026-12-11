@@ -1,0 +1,561 @@
+{
+  "frame": {
+    "key": "march_west",
+    "table_id": "smarchw0001",
+    "name": "West Watch Fort \u2014 Western Scarp Bastion",
+    "origin_sphere": [
+      -241961.5,
+      -62276.7
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -46.0,
+    "centre_local": [
+      0.0,
+      -46.0,
+      0.0
+    ],
+    "mount_r": 6500.0,
+    "drop_r": 11500.0
+  },
+  "lots": [
+    {
+      "id": "mw.fort_watch",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_watch",
+      "v": 0,
+      "x": 0.0,
+      "z": -14.0,
+      "ry": 0.0,
+      "w": 82.0,
+      "d": 68.0,
+      "h": 30.0,
+      "y": -46.0,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "mw.outer_gate",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_gate",
+      "v": 0,
+      "x": 0.0,
+      "z": 48.0,
+      "ry": 1.5708,
+      "w": 6.0,
+      "d": 36.0,
+      "h": 10.0,
+      "y": -46.0,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "mw.wall.s.-42",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -42.0,
+      "z": 48.0,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.s.-26",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -26.0,
+      "z": 48.0,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.s.26",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 26.0,
+      "z": 48.0,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.s.42",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 42.0,
+      "z": 48.0,
+      "ry": 0.0,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.bastion.s.-50",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_bastion",
+      "v": 0,
+      "x": -50.0,
+      "z": 48.0,
+      "ry": 0.0,
+      "w": 13.8,
+      "d": 13.8,
+      "h": 9.0,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.bastion.n.-50",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_bastion",
+      "v": 0,
+      "x": -50.0,
+      "z": -44.0,
+      "ry": 0.0,
+      "w": 13.8,
+      "d": 13.8,
+      "h": 9.0,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.-50.-28",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -50.0,
+      "z": -28.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.-50.-12",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -50.0,
+      "z": -12.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.-50.4",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -50.0,
+      "z": 4.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.-50.20",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -50.0,
+      "z": 20.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.-50.34",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -50.0,
+      "z": 34.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.bastion.s.50",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_bastion",
+      "v": 0,
+      "x": 50.0,
+      "z": 48.0,
+      "ry": 0.0,
+      "w": 13.8,
+      "d": 13.8,
+      "h": 9.0,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.bastion.n.50",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_bastion",
+      "v": 0,
+      "x": 50.0,
+      "z": -44.0,
+      "ry": 0.0,
+      "w": 13.8,
+      "d": 13.8,
+      "h": 9.0,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.50.-28",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 50.0,
+      "z": -28.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.50.-12",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 50.0,
+      "z": -12.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.50.4",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 50.0,
+      "z": 4.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.50.20",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 50.0,
+      "z": 20.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.wall.side.50.34",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 50.0,
+      "z": 34.0,
+      "ry": 1.5708,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.watch_tower",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_tower",
+      "v": 0,
+      "x": 36.0,
+      "z": 22.0,
+      "ry": 0.0,
+      "w": 4.8,
+      "d": 12.6,
+      "h": 8.2,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.cistern",
+      "kit": "marches",
+      "key": "mr_cistern",
+      "v": 0,
+      "x": -24.0,
+      "z": 28.0,
+      "ry": 0.0,
+      "w": 7.0,
+      "d": 7.0,
+      "h": 3.0,
+      "y": -46.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "mw.shrine",
+      "kit": "marches",
+      "key": "mr_wayside_shrine",
+      "v": 0,
+      "x": 24.0,
+      "z": 30.0,
+      "ry": 0.0,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 6.4,
+      "y": -46.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": -11.5,
+      "z": 48.0,
+      "w": 13.0,
+      "d": 3.4,
+      "y0": -46.5,
+      "y1": -38.4,
+      "mat": "slate_wall"
+    },
+    {
+      "x": 11.5,
+      "z": 48.0,
+      "w": 13.0,
+      "d": 3.4,
+      "y0": -46.5,
+      "y1": -38.4,
+      "mat": "slate_wall"
+    },
+    {
+      "x": 28.0,
+      "z": -34.0,
+      "w": 5.4,
+      "d": 5.4,
+      "y0": -47.5,
+      "y1": -43.6,
+      "mat": "sandstone_ashlar"
+    },
+    {
+      "x": -22.0,
+      "z": 40.0,
+      "w": 6.0,
+      "d": 6.0,
+      "y0": -47.5,
+      "y1": -44.8,
+      "mat": "slate_wall"
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 6.5,
+      "pts": [
+        [
+          0.0,
+          148.0
+        ],
+        [
+          0.0,
+          78.0
+        ],
+        [
+          0.0,
+          24.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.5,
+      "pts": [
+        [
+          0.0,
+          -140.0
+        ],
+        [
+          -62.0,
+          -64.0
+        ],
+        [
+          -62.0,
+          62.0
+        ],
+        [
+          0.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.0,
+      "pts": [
+        [
+          -28.0,
+          24.0
+        ],
+        [
+          28.0,
+          24.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "flashing_eye_heliograph",
+      "name": "WestFortHeliograph",
+      "x": 28.0,
+      "z": -34.0,
+      "y": -43.58,
+      "ry": 0.4
+    },
+    {
+      "id": "xw_bronze_field_gun_carriage",
+      "name": "WestFortFieldGun",
+      "x": -22.0,
+      "z": 40.0,
+      "y": -44.78,
+      "ry": 0.0
+    },
+    {
+      "id": "frontier_barricade_toll_gate",
+      "name": "WestMarchTollBarricade",
+      "x": 6.2,
+      "z": 68.0,
+      "ry": 0.0
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "WestFortRelayStele",
+      "x": -14.0,
+      "z": 58.0,
+      "ry": 0.2,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/world/xanadu_frontier_props_kit.glb",
+      "root": "Marches_MatchlockArmoryRack",
+      "name": "WestFortMatchlocks",
+      "x": -14.0,
+      "z": 20.0,
+      "y": -46.0,
+      "ry": 0.0,
+      "box": [
+        2.2,
+        1.5,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "WestFortPowderKeg",
+      "x": -18.0,
+      "z": 38.0,
+      "y": -46.0,
+      "ry": 0.1,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_round_shot_stack.glb",
+      "root": "",
+      "name": "WestFortShotStack",
+      "x": -25.0,
+      "z": 38.0,
+      "y": -46.0,
+      "ry": 0.0,
+      "box": [
+        0.9,
+        0.7,
+        0.9
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -8.0,
+      52.0,
+      -46.0
+    ],
+    [
+      8.0,
+      52.0,
+      -46.0
+    ],
+    [
+      -8.0,
+      18.0,
+      -46.0
+    ],
+    [
+      8.0,
+      18.0,
+      -46.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "WestWatchSignalFire",
+      "x": 28.0,
+      "y": -40.8,
+      "z": -34.0,
+      "color": [
+        1.0,
+        0.72,
+        0.34
+      ],
+      "energy": 3.0,
+      "range": 54.0
+    }
+  ]
+}

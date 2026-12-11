@@ -54,7 +54,19 @@ const PAL = {
   crescentnets:{ ground: 0x182e68, a: 0xf2be2c, b: 0x24a8bc, c: 0xf4f2ea, d: 0xd84632, e: 0x683e24, f: 0x10204a }, /* Wening-Mun crescent & nets: twilight lapis, moon/twine gold, wave teal, silver fish, coral float, frame timber, deep water */
   riverestuary:{ ground: 0xf5ecd6, a: 0x20448c, b: 0x22a2b6, c: 0xd89638, d: 0xf9f7f0, e: 0x2c864e, f: 0xb8422c }, /* Romantik-Kazam estuary & bridge: morning cream, chasm indigo, stream teal, bridge ochre, foam white, bank pine, cured fish */
   ancestralruins:{ ground: 0x1c2f66, a: 0xdca24a, b: 0x329854, c: 0x24a4b8, d: 0xf5f1e4, e: 0xd84438, f: 0x4a3628 },/* Ansestral-Bhois old town ruins: evening indigo, sandstone arch, vine emerald, shore teal, sail cream, blossom red, mortar */
-  indigocloths:{ ground: 0xf6efe0, a: 0x1b3b8c, b: 0xc8342e, c: 0xf0b428, d: 0x20a4b0, e: 0x9e4e2a, f: 0x4a2e1e }  /* Dalsimar dye vats & cloths: sunwash cream, indigo cloth, madder red, saffron gold, verdigris teal, copper vat, line timber */
+  indigocloths:{ ground: 0xf6efe0, a: 0x1b3b8c, b: 0xc8342e, c: 0xf0b428, d: 0x20a4b0, e: 0x9e4e2a, f: 0x4a2e1e }, /* Dalsimar dye vats & cloths: sunwash cream, indigo cloth, madder red, saffron gold, verdigris teal, copper vat, line timber */
+  shipwright:{ ground: 0xf5edd8, a: 0x1a3e84, b: 0x8b4c28, c: 0xc8823c, d: 0x22a2b4, e: 0xd23e2e, f: 0xf9f7f0 },   /* Sanles-Si boatyard: sunlit cream, deep navy, cedar hull, oak rib ochre, cove teal, pennant crimson, sail white */
+  saffroncrocus:{ ground: 0x1c2d6b, a: 0x8244b8, b: 0xb074e0, c: 0xdc3024, d: 0xf2b828, e: 0x2e9450, f: 0xf6f2e6 },/* Insens-Bering saffron: indigo wash, royal violet petal, lavender inner petal, fiery crimson stigma, stamen gold, leaf emerald, stone cream */
+  kilnware:{ ground: 0xf4ece0, a: 0xc4482c, b: 0x1e4490, c: 0xebaa28, d: 0x249ca8, e: 0x4a2e20, f: 0xfaf7f0 },     /* Plezhar-Dom pottery: claywash cream, terracotta vessel, cobalt glaze, ochre slip, turquoise band, kiln charcoal, smoke white */
+  teagarden:{ ground: 0xf5efe0, a: 0x227844, b: 0x4eb464, c: 0x1e8ca0, d: 0xd8882c, e: 0xfaf8f2, f: 0x4e3220 },    /* Sani-Grinari tea terraces: mist cream, deep tea green, young flush green, lake teal, bronze kettle, camellia white, bark/stone */
+  hotbath:{ ground: 0x19346e, a: 0x26b0c0, b: 0xf4f1e6, c: 0xf2c62c, d: 0xd85634, e: 0x76d6dc, f: 0x3b4862 },      /* Maiti-Phauntan hot baths: twilight lapis, mineral turquoise, marble cream, sulfur crystal gold, terracotta dome, steam cyan, slate */
+  alphgrain:{ ground: 0xf6eed8, a: 0xe8a824, b: 0x1d468e, c: 0x24a0b2, d: 0xc4462e, e: 0x328e4e, f: 0x583822 },    /* Sekrid-Ribhar alph-head: sunlit wash, golden wheat, cobalt sky/trim, Alph river teal, mill roof red, bank green, mill timber */
+  citrongarden:{ ground: 0xf4eee0, a: 0x229eb0, b: 0x288448, c: 0xf2be28, d: 0xc84432, e: 0x1e3f86, f: 0x5a3822 }, /* Gardans-Brait garden: limewash cream, rill fountain turquoise, foliage green, ripe citron gold, wall brick red, tile lapis, trunk */
+  quarrystone:{ ground: 0x1e3572, a: 0xf2ece0, b: 0xd8a248, c: 0x8e98a8, d: 0xc8422e, e: 0x24a2b2, f: 0x4e321e },  /* Dansing-Rak quarry: mountain cobalt, dressed white ashlar, warm sandstone, chisel steel/slate, pulley red, shore teal, derrick timber */
+  pomegranate:{ ground: 0xf5eedc, a: 0x267e46, b: 0xc82e34, c: 0xf09e28, d: 0x621824, e: 0x1e488e, f: 0x5a3822 },  /* Sidarn-Kabhar orchard: warm cream, cedar/leaf green, pomegranate crimson,hive/blossom gold, ruby aril dark, trim cobalt, bough bark */
+  lotusmarsh:{ ground: 0x173b6c, a: 0x24a2b4, b: 0xdeb044, c: 0xea6690, d: 0x329652, e: 0xf7f4eb, f: 0x9c6e24 },   /* Sinyuas-Rilz lotus: marsh navy, sinuous channel teal, golden woven reed, lotus pink, pad emerald, egret/petal white, reed shadow */
+  fishmarket:{ ground: 0x1a3474, a: 0xdce6ee, b: 0x26a8bc, c: 0xe85238, d: 0xf0b82c, e: 0xf8f5ec, f: 0x5c3822 },   /* Mingal-Mejar fish-market: harbour cobalt, silver trout, wave turquoise, coral fin/canopy, brass scale gold, foam white, dugout timber */
+  seastack:{ ground: 0xf4ecd8, a: 0x263858, b: 0x1e5694, c: 0x26a6b8, d: 0xfaf8f2, e: 0xd85032, f: 0xe8ae2c }      /* Chaph-Phlel stack: sea-sky cream, basalt crag dark, deep water blue, cove turquoise, surf/gull white, boat hull red, beacon gold */
 };
 
 /* ---------------------------------------------------------------- the brocade's figures (huipil birds and deer are laid on a
@@ -1599,6 +1611,601 @@ const PAINT = {
         if (yn < bot + .038 && yn > bot + .016) return acc;
         if (yn < bot + .062 && yn > bot + .050) return 'ground';
         return col;
+      }
+    }
+    return 'ground';
+  },
+  /* Sanles-Si (boatyard) — ribbed cedar hull on slipway stocks with mast, lateen yard, crimson pennant & cove waves */
+  shipwrightstocks(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    const cu = T.dx(x, .5 * W), acu = Math.abs(cu);
+    /* lower register (yn = 0.04..0.24): slipway keel blocks dipping into turquoise cove waves */
+    if (yn <= .23) {
+      for (let k = -3; k <= 3; k++) {
+        const bx = k * .09 * W;
+        if (Math.abs(cu - bx) < .022 * W && yn >= .17 && yn <= .26) return 'b';
+      }
+      const wTop = .19 + .018 * Math.sin(2 * Math.PI * (x / W) * 5);
+      if (yn <= wTop) {
+        const wv = Math.sin(2 * Math.PI * (x / W) * 6 + yn * 30);
+        return (yn > wTop - .018 || wv > .58) ? 'f' : wv < -.48 ? 'a' : 'd';
+      }
+    }
+    /* upper mast, billowing white lateen sail & crimson shipwright pennant (yn = 0.46..0.90) */
+    if (Math.abs(cu) < .011 * W && yn >= .44 && yn <= .89) return 'b';
+    if (cu >= .011 * W && cu <= .14 * W && yn >= .83 && yn <= .89 && Math.abs(yn - .86) < .028 * (1 - (cu - .011 * W) / (.14 * W))) return 'e';
+    /* lateen yard & furled/set triangular sail */
+    {
+      const yardY = .66 + .36 * (cu / W);
+      if (cu >= -.24 * W && cu <= .26 * W && Math.abs(yn - yardY) < .012) return 'c';
+      const sailBot = .50 + .03 * Math.sin(Math.PI * ((cu + .22 * W) / (.46 * W)));
+      if (cu >= -.22 * W && cu <= .24 * W && yn <= yardY - .012 && yn >= sailBot) {
+        if (Math.abs(yn - sailBot - .025) < .012) return 'e';
+        return Math.abs(((cu / W * 16) % 1) - .5) < .06 ? 'c' : 'f';
+      }
+    }
+    /* central ribbed cedar hull on timber shores/stocks (yn = 0.24..0.50, acu <= 0.35*W) */
+    if (acu <= .36 * W && yn >= .23 && yn <= .54) {
+      const sheer = .46 + .075 * Math.pow(acu / (.35 * W), 2.1);
+      const keel = .25 + .15 * Math.pow(acu / (.35 * W), 2.6);
+      if (yn <= sheer && yn >= keel) {
+        if (yn > sheer - .022 || yn < keel + .022) return 'a';
+        /* exposed oak shipwright ribs inside upper strake + cedar planking below */
+        const rib = Math.abs(((cu / W * 22) % 1 + 1) % 1 - .5) < .14;
+        if (yn > sheer - .075) return rib ? 'c' : 'f';
+        const strake = Math.abs(((yn * 26) % 1) - .5) < .10;
+        return strake ? 'a' : rib ? 'c' : 'b';
+      }
+      /* diagonal shipwright shoring struts under the bilge */
+      for (const sx of [-.22, -.11, .11, .22]) {
+        const sLine = .19 + (sx < 0 ? 1.1 : -1.1) * ((cu / W) - sx);
+        if (yn >= .18 && yn <= keel + .01 && Math.abs(yn - sLine) < .015) return 'c';
+      }
+    }
+    /* corner crossed shipwright adze / compass rosettes */
+    for (const rx of [.10, .90]) {
+      const ru = T.dx(x, rx * W), rv = y - .76 * H, rr = Math.hypot(ru, rv);
+      if (rr < .055 * W) return rr < .020 * W ? 'e' : rr > .042 * W ? 'a' : 'c';
+    }
+    return 'ground';
+  },
+  /* Insens-Bering (saffron) — stepped stone crocus terraces crowned with blooming violet saffron flowers & crimson triple-stigmas */
+  saffroncrocus(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'd';
+    /* lower stepped dry-stone terrace bands (yn = 0.04..0.28) */
+    if (yn <= .26) {
+      const step = yn < .15 ? 0 : 1;
+      const topY = step === 0 ? .145 : .255;
+      if (Math.abs(yn - topY) < .014) return 'e';
+      const jv = Math.abs((yn * 24) - Math.round(yn * 24)) < .12;
+      const jh = Math.abs(((x / W * 14 + step * .5) % 1) - .5) < .06;
+      return (jv || jh) ? 'ground' : 'f';
+    }
+    /* 3 large hero saffron crocus blooms rising cleanly from the upper terrace (cx = 1/6, 3/6, 5/6 W) */
+    const nB = 3, bw = W / nB, bi = Math.floor(x / bw), bx = (bi + .5) * bw;
+    const u = T.dx(x, bx), au = Math.abs(u);
+    const base = .26 * H;
+    /* slender grassy crocus leavesarching cleanly from stem base */
+    for (const lf of [[-1, .52, .11], [1, .55, .11], [-1, .42, .15], [1, .44, .15]]) {
+      const hLeaf = lf[1] * H;
+      if (y >= base && y <= hLeaf) {
+        const t = (y - base) / (hLeaf - base);
+        const lx = lf[0] * lf[2] * W * Math.pow(t, 1.45);
+        if (Math.abs(u - lx) < .011 * W * (1 - .55 * t)) return 'e';
+      }
+    }
+    /* pale stem tube connecting terrace to chalice (yn = 0.26..0.48) */
+    const cupY = ((bi % 2) ? .50 : .46) * H;
+    if (y >= base && y <= cupY + .03 * H && au < .014 * W) return 'f';
+    /* 3 fiery crimson saffron stigma threads arching proudly out of the cup + golden anthers */
+    for (const sg of [-1, 0, 1]) {
+      const sTop = cupY + (.27 - .02 * Math.abs(sg)) * H;
+      if (y >= cupY + .04 * H && y <= sTop) {
+        const t = (y - (cupY + .04 * H)) / (sTop - (cupY + .04 * H));
+        const sx = sg * .082 * W * Math.pow(t, 1.35);
+        const rad = (.007 + .006 * t) * W;
+        if (Math.abs(u - sx) < rad) return 'c';
+      }
+    }
+    for (const an of [-.022, .022]) {
+      if (y >= cupY + .03 * H && y <= cupY + .13 * H && Math.abs(u - an * W) < .008 * W) return 'd';
+    }
+    /* 6-petal violet & lavender crocus chalice (outer & inner petals overlapping cleanly at cupY) */
+    for (const pet of [[0, .23, .052, 'b'], [-.048, .21, .046, 'a'], [.048, .21, .046, 'a'], [-.085, .17, .038, 'b'], [.085, .17, .038, 'b']]) {
+      const py = cupY + pet[1] * .5 * H, tilt = pet[0] * 1.9;
+      const du = u - pet[0] * W, dv = y - py;
+      const ru = du * Math.cos(tilt) - dv * Math.sin(tilt), rv = du * Math.sin(tilt) + dv * Math.cos(tilt);
+      if ((ru * ru) / Math.pow(pet[2] * W, 2) + (rv * rv) / Math.pow(pet[1] * .55 * H, 2) < 1.0) {
+        return Math.abs(ru) < .006 * W && rv < .04 * H ? 'd' : pet[3];
+      }
+    }
+    /* upper saffron-sun border */
+    if (Math.abs(yn - .90) < .012) return 'd';
+    return 'ground';
+  },
+  /* Plezhar-Dom (pottery) — cobalt-and-terracotta glazed amphorae with handles beside beehive brick dome kiln */
+  kilnamphorae(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'b';
+    /* lower sherd-mosaic dado band (yn = 0.04..0.16) */
+    if (yn <= .15) {
+      if (yn > .134) return 'b';
+      const d = Math.abs((((x / W) * 12) % 1) - .5) + Math.abs(((yn - .09) / .10));
+      return d < .42 ? 'a' : d < .56 ? 'c' : 'd';
+    }
+    /* central brick beehive pottery kiln with glowing fire-mouth & white smoke wisp (x ~ 0.5*W) */
+    const ku = T.dx(x, .5 * W), aku = Math.abs(ku);
+    if (yn >= .56 && yn <= .90) {
+      const sw = .028 * W * Math.sin((yn - .56) * 22);
+      if (Math.abs(ku - sw) < .024 * W * (1 - (yn - .56) / .42)) return 'f';
+    }
+    if (yn >= .15 && yn <= .58 && aku <= .17 * W) {
+      const domeTop = .24 + .33 * Math.sqrt(Math.max(0, 1 - Math.pow(aku / (.165 * W), 2)));
+      if (yn <= domeTop) {
+        if (aku < .035 * W && yn > domeTop - .03) return 'e';
+        if (yn <= .30 && aku < .052 * W && yn < .15 + .14 * Math.sqrt(Math.max(0, 1 - Math.pow(aku / (.052 * W), 2)))) {
+          return aku < .028 * W && yn < .24 ? 'c' : 'e';
+        }
+        const brk = Math.abs((yn * 26) - Math.round(yn * 26)) < .12 || Math.abs(((ku / W * 16 + Math.floor(yn * 26) * .5) % 1) - .5) < .07;
+        return brk ? 'e' : 'a';
+      }
+    }
+    /* twin hero painted Xanadu amphorae flanking the kiln (x = 0.18*W and 0.82*W) */
+    for (const ax of [.18, .82]) {
+      const u = T.dx(x, ax * W), au = Math.abs(u);
+      if (yn >= .15 && yn <= .78 && au <= .15 * W) {
+        /* curved loop handles attached cleanly from shoulder (yn=0.56) to neck (yn=0.70) */
+        for (const hs of [-1, 1]) {
+          const hu = u - hs * .078 * W, hv = (yn - .625) * H;
+          const hr = Math.hypot(hu / (.046 * W), hv / (.075 * H));
+          if (hr <= 1.0 && hr >= .58 && hu * hs > -.01 * W) return 'a';
+        }
+        /* lathe silhouette profile of amphora */
+        let rad = 0;
+        if (yn < .20) rad = .048 + (.20 - yn) * .35;
+        else if (yn < .58) rad = .042 + .078 * Math.sin(Math.PI * ((yn - .17) / .44));
+        else if (yn < .72) rad = .036 + .018 * Math.pow((yn - .65) / .07, 2);
+        else rad = .062;
+        if (au <= rad * W) {
+          if (yn > .74 || (yn > .15 && yn < .18)) return 'b';
+          if (Math.abs(yn - .43) < .048) {
+            /* turquoise & cobalt wave-fret belly band */
+            const wf = Math.abs((((u / W) * 18) % 1 + 1) % 1 - .5);
+            return Math.abs(yn - .43) > .034 ? 'b' : wf < .24 ? 'b' : 'd';
+          }
+          if (Math.abs(yn - .53) < .014 || Math.abs(yn - .33) < .014) return 'c';
+          return ax < .5 ? 'a' : 'b';
+        }
+      }
+    }
+    return 'ground';
+  },
+  /* Sani-Grinari (tea-terraces) — contoured emerald tea-bush benches, white tea-camellia blossoms & steaming bronze kettle */
+  teasteps(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    const cu = T.dx(x, .5 * W), acu = Math.abs(cu);
+    /* central medallion (yn = 0.50..0.88): steaming bronze pilgrim tea-kettle framed by white camellia-tea blossoms */
+    if (yn >= .52 && yn <= .92 && acu <= .24 * W) {
+      /* rising fragrant tea steam directly from the kettle spout tip (cu ~ +0.138*W, yn = 0.71..0.89) */
+      if (yn >= .71 && yn <= .89 && Math.abs((cu - .138 * W) - .016 * W * Math.sin((yn - .71) * 28)) < .015 * W) return 'c';
+      /* kettle overhead bail handle */
+      const hr = Math.hypot(cu / (.075 * W), (yn - .72) / .085);
+      if (yn >= .71 && hr <= 1.0 && hr >= .76) return 'f';
+      /* curved kettle spout (right) */
+      if (cu >= .06 * W && cu <= .138 * W) {
+        const sy = .63 + .95 * ((cu / W) - .06);
+        if (Math.abs(yn - sy) < .016) return 'd';
+      }
+      /* rounded bronze kettle body & lid knob */
+      if (Math.hypot(cu / (.085 * W), (yn - .64) / .075) < 1.0) {
+        if (Math.abs(yn - .69) < .010) return 'f';
+        return Math.abs(yn - .64) < .012 ? 'e' : 'd';
+      }
+      if (Math.hypot(cu / (.018 * W), (yn - .725) / .018) < 1.0) return 'd';
+    }
+    /* twin 5-petal white camellia-tea flowers IN FRONT of their attached emerald tea leaves (x = 0.18*W, 0.82*W, y = 0.72*H) */
+    for (const fx of [.18, .82]) {
+      const fu = T.dx(x, fx * W), fv = y - .72 * H, fr = Math.hypot(fu, fv), fa = Math.atan2(fv, fu);
+      if (fr < .020 * W) return 'd';
+      if (fr < .060 * W * (.72 + .28 * Math.cos(5 * fa))) return 'e';
+      for (const la of [-.55, 2.55]) {
+        const lu = fu * Math.cos(la) + fv * Math.sin(la), lv = -fu * Math.sin(la) + fv * Math.cos(la);
+        const ls = lu / (.115 * W);
+        if (ls >= 0 && ls <= 1 && Math.abs(lv) <= .036 * W * Math.sin(Math.PI * ls)) {
+          return Math.abs(lv) < .004 * W ? 'b' : 'a';
+        }
+      }
+    }
+    /* lower & middle registers (yn = 0.04..0.50): 4 contoured stepped benches of sculpted tea bushes */
+    for (let k = 3; k >= 0; k--) {
+      const base = .05 + k * .105 + .022 * Math.sin(2 * Math.PI * (x / W) * 2 + k);
+      const bushTop = base + .078 + .018 * Math.abs(Math.sin(2 * Math.PI * (x / W) * 9 + k * 1.7));
+      if (yn <= bushTop && yn >= base) {
+        if (yn < base + .020) return 'f'; /* stone terrace riser */
+        return yn > bushTop - .022 ? 'b' : 'a'; /* young light-green flush over deep tea crown */
+      }
+    }
+    if (yn < .08) return 'c';
+    return 'ground';
+  },
+  /* Maiti-Phauntan (hot-bath) — domed marble bath pavilion over gushing turquoise mineral fountain & golden sulfur crystals */
+  thermalfountain(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'c';
+    const cu = T.dx(x, .5 * W), acu = Math.abs(cu);
+    /* lower register (yn = 0.04..0.25): stepped marble bathing pool with turquoise thermal water & flanking sulfur crystals */
+    for (const sx of [.12, .88]) {
+      const su = T.dx(x, sx * W);
+      for (const cr of [[-.028, .25, .018], [0, .30, .022], [.028, .24, .017]]) {
+        const du = Math.abs(su - cr[0] * W), top = cr[1];
+        if (yn >= .16 && yn <= top && du <= cr[2] * W * Math.min(1, (top - yn) / .045)) return 'c';
+      }
+    }
+    if (yn <= .20) {
+      if (Math.abs(yn - .195) < .014 || acu > .36 * W) return 'b';
+      const rip = Math.sin(2 * Math.PI * (x / W) * 6 + yn * 34);
+      return rip > .52 ? 'e' : 'a';
+    }
+    /* central mighty gushing mineral fountain jet & cascading symmetric arcs inside the bath arch (yn = 0.20..0.62) */
+    if (acu < .026 * W && yn >= .20 && yn <= .60) return acu < .011 * W ? 'b' : 'e';
+    for (const jet of [[.13, .56], [.21, .46]]) {
+      const arcY = jet[1] - 6.5 * Math.pow((acu / W) - jet[0] * .5, 2);
+      if (acu >= .01 * W && acu <= jet[0] * W && yn >= .20 && Math.abs(yn - arcY) < .018) return 'e';
+    }
+    /* rising cyan thermal steam plumes flanking the dome (yn = 0.44..0.88) */
+    for (const stx of [-.29, .29]) {
+      const sw = stx * W + .020 * W * Math.sin((yn - .40) * 20);
+      if (yn >= .38 && yn <= .86 && Math.abs(cu - sw) < .018 * W * (1 - (yn - .38) / .55)) return 'e';
+    }
+    /* marble spring-house arcade & terracotta dome crowning the fountain (yn = 0.20..0.88) */
+    if (acu <= .25 * W) {
+      /* finial spire */
+      if (acu < .012 * W && yn >= .83 && yn <= .90) return 'c';
+      /* terracotta ribbed dome (yn = 0.66..0.84) */
+      if (yn >= .66 && yn <= .84) {
+        const dR = .21 * W * Math.cos(((yn - .66) / .18) * Math.PI * .5);
+        if (acu <= dR) return Math.abs((((cu / W * 20) % 1 + 1) % 1) - .5) < .10 ? 'c' : 'd';
+      }
+      if (Math.abs(yn - .65) < .016 && acu <= .24 * W) return 'c';
+      /* marble columns & cusped arch framing the fountain */
+      if (yn >= .20 && yn <= .64) {
+        const archY = .48 + .13 * Math.sqrt(Math.max(0, 1 - Math.pow(acu / (.165 * W), 2)));
+        const inArch = acu < .165 * W && yn < archY;
+        if (!inArch && acu <= .23 * W) {
+          return (Math.abs(acu - .195 * W) < .020 * W && yn < .48) ? 'b' : yn > .61 ? 'c' : 'b';
+        }
+      }
+    }
+    return 'ground';
+  },
+  /* Sekrid-Ribhar (alph-head) — four-sail ridge windmills turning above golden wheat sheaves & Sacred Alph outflow waves */
+  windmillsgrain(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'b';
+    /* lower register (yn = 0.04..0.22): Sacred Alph river outflow waves */
+    if (yn <= .20) {
+      const wTop = .18 + .018 * Math.sin(2 * Math.PI * (x / W) * 4);
+      if (yn <= wTop) {
+        const r = Math.sin(2 * Math.PI * (x / W) * 6 + yn * 32);
+        return (yn > wTop - .016 || r > .56) ? 'b' : 'c';
+      }
+    }
+    /* twin four-sail tower windmills at x = 0.25*W and 0.75*W, flanked by tied golden wheat sheaves at x = 0, 0.5*W */
+    for (const sx of [0, .5]) {
+      const su = T.dx(x, sx * W), asu = Math.abs(su);
+      /* bound golden wheat sheaf (yn = 0.22..0.56) */
+      if (yn >= .22 && yn <= .56 && asu <= .095 * W) {
+        const waist = .034 + .055 * Math.pow((yn - .36) / .18, 2);
+        if (asu <= waist * W) {
+          if (Math.abs(yn - .36) < .016) return 'd'; /* crimson tie band */
+          const stalk = Math.abs((((su / W * 36) % 1 + 1) % 1) - .5) < .16;
+          return (yn > .46 && stalk) ? 'f' : 'a';
+        }
+      }
+    }
+    for (const mx of [.25, .75]) {
+      const u = T.dx(x, mx * W), au = Math.abs(u);
+      const hubY = .68 * H;
+      /* 4 diagonal lattice windmill sails rotated at 45 deg around (mx*W, hubY) */
+      const dv = y - hubY;
+      for (const ang of [Math.PI * .25, Math.PI * .75, -Math.PI * .25, -Math.PI * .75]) {
+        const ru = u * Math.cos(ang) + dv * Math.sin(ang), rv = -u * Math.sin(ang) + dv * Math.cos(ang);
+        if (ru >= .015 * W && ru <= .21 * W && Math.abs(rv) < .007 * W) return 'f';
+        if (ru >= .045 * W && ru <= .20 * W && rv >= .007 * W && rv <= .044 * W) {
+          const slat = Math.abs(((ru / W * 28) % 1) - .5) < .14;
+          return slat ? 'f' : 'a';
+        }
+      }
+      if (Math.hypot(u, dv) < .020 * W) return 'd';
+      /* battered white-stone windmill tower & conical red cap (yn = 0.22..0.77) */
+      if (yn >= .22 && yn <= .66) {
+        const tw = (.082 - .024 * ((yn - .22) / .44)) * W;
+        if (au <= tw) {
+          if (yn < .33 && au < .024 * W) return 'f';
+          return Math.abs(yn - .48) < .022 && au < .018 * W ? 'b' : 'b';
+        }
+      }
+      if (yn > .66 && yn <= .77 && au <= .064 * W * (1 - (yn - .66) / .11)) return 'd';
+    }
+    /* green riverbank sward under mills & sheaves */
+    if (yn >= .18 && yn <= .23) return 'e';
+    return 'ground';
+  },
+  /* Gardans-Brait (garden) — turquoise stepped rill fountain channel between garden walls & golden fruit-laden citron trees */
+  citronrill(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'e';
+    const cu = T.dx(x, .5 * W), acu = Math.abs(cu);
+    /* lower crenellated brick garden wall & lapis tile coping (yn = 0.04..0.22) */
+    if (yn <= .20 && acu > .11 * W) {
+      const merlon = Math.abs((((x / W) * 10) % 1) - .5) < .28;
+      if (yn <= (.16 + (merlon ? .04 : 0))) {
+        return yn > (.14 + (merlon ? .04 : 0)) ? 'e' : 'd';
+      }
+    }
+    /* central char-bagh stepped rill fountain & octagonal lotus basin (x ~ 0.5*W, yn = 0.04..0.88) */
+    if (yn >= .58 && yn <= .86) {
+      const oct = Math.max(acu / (.15 * W), Math.abs(yn - .72) / .13, (acu / (.15 * W) + Math.abs(yn - .72) / .13) * .72);
+      if (oct <= 1.0) {
+        if (oct > .84) return 'e';
+        const jet = Math.hypot(cu / (.035 * W), (yn - .72) / .04);
+        return jet < 1.0 ? (jet < .45 ? 'ground' : 'c') : 'a';
+      }
+    }
+    if (yn >= .04 && yn <= .60 && acu <= .095 * W) {
+      if (acu > .074 * W) return 'e';
+      const cascade = Math.abs(((yn * 14) % 1) - .5) < .13;
+      return cascade ? 'ground' : 'a';
+    }
+    /* twin sculpted citron trees heavy with golden citrons flanking the rill (x = 0.20*W and 0.80*W) */
+    for (const tx of [.20, .80]) {
+      const u = T.dx(x, tx * W), au = Math.abs(u);
+      /* trunk & branches rooted cleanly on wall terrace (yn = 0.20..0.52) */
+      if (yn >= .20 && yn <= .50 && au <= (.026 - .010 * ((yn - .20) / .30)) * W) return 'f';
+      /* golden citron fruits hanging with short stems inside lush emerald crown (yn = 0.44..0.84) */
+      for (const fr of [[-.07, .54], [.07, .55], [-.04, .68], [.05, .70], [0, .59]]) {
+        const fu = u - fr[0] * W, fv = y - fr[1] * H;
+        if (Math.abs(fu) < .004 * W && fv >= .018 * H && fv <= .038 * H) return 'f';
+        if (Math.hypot(fu / (.024 * W), fv / (.032 * H)) < 1.0) return 'c';
+      }
+      const cr = Math.hypot(u / (.155 * W), (yn - .63) / .19) - .06 * Math.cos(6 * Math.atan2(yn - .63, u / W));
+      if (cr < 1.0) return cr > .88 ? 'e' : 'b';
+    }
+    return 'ground';
+  },
+  /* Dansing-Rak (quarry) — stepped white ashlar quarry face, timber shear-leg derrick hoisting a dressed block & lake barge */
+  ashlarquarry(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    const cu = T.dx(x, .5 * W);
+    /* lower turquoise shore & stone-slip quay (yn = 0.04..0.20) */
+    if (yn <= .18) {
+      if (yn > .15 && Math.abs(cu) < .32 * W) return 'b';
+      const wv = Math.sin(2 * Math.PI * (x / W) * 5 + yn * 30);
+      return wv > .55 ? 'a' : 'e';
+    }
+    /* stepped white & warm-ochre quarry benches rising across left & right flanks (yn = 0.18..0.82) */
+    const stepIdx = Math.min(4, Math.floor(Math.abs(cu) / (.10 * W)));
+    const benchTop = .28 + stepIdx * .125;
+    /* central shear-leg timber derrick hoisting a freshly dressed white ashlar block (yn = 0.28..0.90) */
+    {
+      const apexY = .88;
+      for (const s of [-1, 1]) {
+        const legX = s * .18 * W * (1 - (yn - .28) / (apexY - .28));
+        if (yn >= .28 && yn <= apexY && Math.abs(cu - legX) < .014 * W) return 'f';
+      }
+      /* pulley block, hoist rope & suspended white ashlar block */
+      if (Math.hypot(cu / (.022 * W), (yn - .84) / .026) < 1.0) return 'd';
+      if (Math.abs(cu) < .006 * W && yn >= .56 && yn <= .84) return 'b';
+      if (yn >= .43 && yn <= .56 && Math.abs(cu) <= .075 * W) {
+        if (Math.abs(cu) > .063 * W || yn > .542 || yn < .448) return 'c';
+        return 'a';
+      }
+      /* iron quarry sling hooks gripping the ashlar block */
+      if (yn >= .52 && yn <= .59 && Math.abs(Math.abs(cu) - .045 * W * (1 - (yn - .52) / .08)) < .008 * W) return 'd';
+    }
+    if (yn >= .18 && yn <= benchTop) {
+      if (yn > benchTop - .018) return 'b';
+      const course = Math.floor(yn * 18);
+      const jv = Math.abs((yn * 18) - Math.round(yn * 18)) < .11;
+      const jh = Math.abs(((x / W * 12 + (course % 2) * .5) % 1) - .5) < .06;
+      if (jv || jh) return 'c';
+      return ((course + stepIdx) % 3 === 0) ? 'b' : 'a';
+    }
+    return 'ground';
+  },
+  /* Sidarn-Kabhar (orchard) — arching pomegranate boughs with attached leaves, split ruby pomegranates & orchard beehives */
+  pomegranateboughs(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'e';
+    /* lower register (yn = 0.04..0.28): woven golden skep beehives on stone orchard wall */
+    if (yn <= .12) return yn > .102 ? 'e' : 'f';
+    for (const hx of [.25, .75]) {
+      const hu = T.dx(x, hx * W), ahu = Math.abs(hu);
+      if (yn >= .12 && yn <= .29) {
+        const rad = .072 * W * Math.cos(((yn - .12) / .17) * Math.PI * .48);
+        if (ahu <= rad) {
+          if (yn < .17 && ahu < .020 * W) return 'd';
+          return Math.abs(((yn * 36) % 1) - .5) < .16 ? 'f' : 'c';
+        }
+      }
+    }
+    /* periodic sinuous cedar/pomegranate bough arching cleanly across yn = 0.56..0.72 */
+    const boughY = (.64 + .08 * Math.sin(2 * Math.PI * (x / W))) * H;
+    const boughSlope = (.08 * 2 * Math.PI / W) * Math.cos(2 * Math.PI * (x / W)) * H;
+    /* 3 hanging ripe crimson pomegranates with calyces & ruby aril windows IN FRONT of leaves, stems attached directly to boughY! */
+    for (const px of [.19, .50, .81]) {
+      const py0 = (.64 + .08 * Math.sin(2 * Math.PI * px)) * H;
+      const fy = py0 - .145 * H;
+      const u = T.dx(x, px * W), au = Math.abs(u), dv = y - fy;
+      /* 3-tooth pomegranate crown calyx at bottom of hanging fruit */
+      if (dv <= -.058 * H && dv >= -.088 * H && au <= .028 * W) {
+        if ((((u / W * 55) % 1 + 1) % 1) < .58) return 'b';
+      }
+      /* globe fruit with split ruby-seed aril crescent */
+      if (Math.hypot(u / (.068 * W), dv / (.068 * H)) < 1.0) {
+        if (Math.hypot((u - .014 * W) / (.030 * W), (dv + .005 * H) / (.038 * H)) < 1.0) {
+          const seed = Math.abs((((u / W * 58) % 1 + 1) % 1) - .5) < .24 && Math.abs(((yn * 58) % 1) - .5) < .24;
+          return seed ? 'c' : 'd';
+        }
+        return 'b';
+      }
+      /* woody stem from bough right down into fruit top */
+      if (au < .008 * W && y <= py0 && y >= fy + .05 * H) return 'f';
+    }
+    /* opposite-paired lance leaves attached directly at their petiole base along the bough! */
+    for (let k = 0; k < 8; k++) {
+      const lx0 = (k + .5) / 8 * W;
+      const ly0 = (.64 + .08 * Math.sin(2 * Math.PI * (lx0 / W))) * H;
+      const du = T.dx(x, lx0), dv = y - ly0;
+      for (const side of [-1, 1]) {
+        const ang = (side > 0 ? .85 : -.95) + ((k % 2) ? .15 : -.15);
+        const lu = du * Math.cos(ang) + dv * Math.sin(ang), lv = -du * Math.sin(ang) + dv * Math.cos(ang);
+        const s = lu / (.125 * W);
+        if (s >= 0 && s <= 1 && Math.abs(lv) <= .034 * W * Math.sin(Math.PI * Math.pow(s, .85))) {
+          return Math.abs(lv) < .004 * W ? 'c' : 'a';
+        }
+      }
+    }
+    if (Math.abs(y - boughY) < (.015 + .003 * Math.abs(boughSlope)) * H) return 'f';
+    return 'ground';
+  },
+  /* Sinyuas-Rilz (lotus) — woven golden reed-mat herringbone frieze, sinuous marsh rills, lilypads & blooming pink lotuses */
+  reedlotus(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'b';
+    /* lower register (yn = 0.04..0.28): woven golden reed-mat herringbone twill panel (xa_mat_shed craft!) */
+    if (yn <= .27) {
+      if (yn > .252) return 'e';
+      const u = Math.floor((x / W) * 32), v = Math.floor(yn * 28);
+      const zig = ((u + ((v % 4 < 2) ? v : -v)) % 4 + 4) % 4;
+      return zig < 2 ? 'b' : 'f';
+    }
+    /* 3 floating emerald lilypads & tall pink lotus crowns rising IN FRONT OF the water rills */
+    const nL = 3, lw = W / nL, li = Math.floor(x / lw), lx = (li + .5) * lw;
+    const u = T.dx(x, lx), au = Math.abs(u);
+    const padY = ((li % 2) ? .43 : .39) * H;
+    const bloomY = ((li % 2) ? .74 : .70) * H;
+    /* multi-petal pink & white lotus blossom with golden seed-pod heart at bloomY */
+    {
+      const dv = y - bloomY;
+      if (Math.hypot(u / (.032 * W), (dv - .015 * H) / (.024 * H)) < 1.0) return 'b';
+      for (const pet of [[0, .13, .036, 'e'], [-.036, .12, .034, 'c'], [.036, .12, .034, 'c'], [-.072, .095, .032, 'e'], [.072, .095, .032, 'e'], [-.102, .065, .028, 'c'], [.102, .065, .028, 'c']]) {
+        const tilt = pet[0] * 4.2, pu = u - pet[0] * W, pv = dv - pet[1] * .35 * H;
+        const ru = pu * Math.cos(tilt) - pv * Math.sin(tilt), rv = pu * Math.sin(tilt) + pv * Math.cos(tilt);
+        if ((ru * ru) / Math.pow(pet[2] * W, 2) + (rv * rv) / Math.pow(pet[1] * .55 * H, 2) < 1.0) return pet[3];
+      }
+    }
+    /* upright green lotus stem rising cleanly from pad center up to bloomY */
+    if (au < .009 * W && y >= padY && y <= bloomY) return 'd';
+    /* notched floating emerald lilypad at padY */
+    {
+      const du = u, dv = y - padY;
+      const notch = du > 0 && Math.abs(dv) < du * .38;
+      if (!notch && Math.hypot(du / (.125 * W), dv / (.042 * H)) < 1.0) {
+        return Math.hypot(du / (.110 * W), dv / (.033 * H)) > 1.0 ? 'b' : 'd';
+      }
+    }
+    /* middle sinuous turquoise rills winding across the marsh navy ground behind the pads & stems */
+    for (const rY of [.35, .49]) {
+      const wy = rY + .030 * Math.sin(2 * Math.PI * (x / W) * 2 + rY * 10);
+      if (Math.abs(yn - wy) < .022) return Math.abs(yn - wy) < .007 ? 'e' : 'a';
+    }
+    return 'ground';
+  },
+  /* Mingal-Mejar (fish-market) — brass balance market scales over leaping silver-and-coral lake trout & market waves */
+  silvercatch(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'd';
+    const cu = T.dx(x, .5 * W), acu = Math.abs(cu);
+    /* upper market-stall scalloped coral-and-cream canopy valance (yn = 0.84..0.96) */
+    {
+      const sc = .86 + .028 * Math.abs(Math.cos(Math.PI * (x / W) * 8));
+      if (yn >= sc) return (Math.floor((x / W) * 16) % 2) ? 'c' : 'e';
+    }
+    /* central brass fish-market balance scale (yn = 0.50..0.82) */
+    if (acu < .010 * W && yn >= .52 && yn <= .82) return 'd';
+    if (yn >= .76 && yn <= .785 && acu <= .22 * W) return 'd';
+    if (Math.hypot(cu / (.024 * W), (yn - .775) / .028) < 1.0) return 'c';
+    for (const ps of [-.20, .20]) {
+      const pu = cu - ps * W, apu = Math.abs(pu);
+      /* 2 suspension chains from beam tip (yn=0.77) down to scale pan (yn=0.58) */
+      if (yn >= .58 && yn <= .77 && Math.abs(apu - .055 * W * (1 - (yn - .58) / .19)) < .006 * W) return 'd';
+      if (yn >= .54 && yn <= .585 && apu <= .068 * W) {
+        const panBot = .54 + .04 * Math.pow(apu / (.068 * W), 2);
+        if (yn >= panBot) return 'd';
+      }
+    }
+    /* school of 4 sleek silver-and-coral lake trout swimming above turquoise harbour waves (yn = 0.22..0.48) */
+    for (const tr of [[.18, .38, 1], [.50, .33, -1], [.82, .39, 1], [.34, .63, 1], [.66, .63, -1]]) {
+      const fu = T.dx(x, tr[0] * W) * tr[2], fv = y - tr[1] * H;
+      /* forked coral tail fin */
+      if (fu <= -.070 * W && fu >= -.115 * W) {
+        const sp = (-.060 * W - fu) * .85;
+        if (Math.abs(fv) <= sp && Math.abs(fv) >= sp * .28) return 'c';
+      }
+      /* dorsal fin */
+      if (fu >= -.025 * W && fu <= .025 * W && fv >= .028 * H && fv <= .055 * H * (1 - Math.abs(fu) / (.03 * W))) return 'c';
+      /* streamlined silver body, coral lateral stripe & crisp dark eye */
+      if (Math.hypot(fu / (.080 * W), fv / (.034 * H)) < 1.0) {
+        if (Math.hypot(fu - .048 * W, fv - .006 * H) < .008 * W) return 'ground';
+        if (Math.abs(fv) < .007 * H) return 'c';
+        return fv > 0 ? 'a' : 'e';
+      }
+    }
+    /* lower harbour waves (yn = 0.04..0.22) */
+    if (yn <= .21) {
+      const wTop = .19 + .020 * Math.sin(2 * Math.PI * (x / W) * 5);
+      if (yn <= wTop) {
+        const wv = Math.sin(2 * Math.PI * (x / W) * 6 + yn * 30);
+        return (yn > wTop - .018 || wv > .56) ? 'e' : 'b';
+      }
+    }
+    return 'ground';
+  },
+  /* Chaph-Phlel (stack) — columnar basalt sea-stack crag rising from white breakers, lee fishing dugout & soaring gulls */
+  craggulls(T, P, x, y) {
+    const W = T.W, H = T.H, yn = y / H;
+    if (yn < .04 || yn > .96) return 'a';
+    const cu = T.dx(x, .46 * W), acu = Math.abs(cu);
+    /* soaring white lake gulls in upper sky (clear of stack peak!) */
+    for (const gl of [[.16, .80, .055], [.24, .72, .042], [.78, .82, .055], [.86, .73, .044]]) {
+      const gu = T.dx(x, gl[0] * W), agu = Math.abs(gu);
+      if (agu <= gl[2] * W) {
+        const wingY = gl[1] + .026 * Math.sin(Math.PI * (agu / (gl[2] * W)));
+        if (Math.abs(yn - wingY) < .009) return 'a';
+      }
+    }
+    /* golden beacon shrine lantern on stack summit + golden sun disk to right */
+    if (Math.hypot(T.dx(x, .78 * W), y - .58 * H) < .065 * W) return 'f';
+    /* lee-cove crimson fishing dugout at right foot of the stack (x ~ 0.78*W, yn = 0.20..0.34) */
+    {
+      const bu = T.dx(x, .78 * W), bv = yn - .24;
+      if (Math.abs(bu) < .006 * W && yn >= .24 && yn <= .38) return 'a';
+      if (bu >= 0 && bu <= .075 * W && yn >= .27 && yn <= .37 && bu <= (.38 - yn) * .72 * W) return 'd';
+      if (Math.abs(bu) <= .095 * W && bv <= .008 && bv >= -.034 * Math.cos((bu / (.095 * W)) * Math.PI * .5)) return 'e';
+    }
+    /* lower crashing white surf & deep turquoise-blue waves (yn = 0.04..0.24) */
+    if (yn <= .23) {
+      const surf = .21 + .022 * Math.sin(2 * Math.PI * (x / W) * 6) + (acu < .24 * W ? .025 : 0);
+      if (yn <= surf) {
+        if (yn > surf - .024) return 'd';
+        const r = Math.sin(2 * Math.PI * (x / W) * 5 + yn * 32);
+        return r > .52 ? 'd' : yn < .12 ? 'b' : 'c';
+      }
+    }
+    /* towering columnar basalt sea-stack crag & natural sea-arch at water's edge (x ~ 0.46*W, yn = 0.20..0.84) */
+    if (yn >= .19 && yn <= .84 && acu <= .24 * W) {
+      const cragW = (.22 - .12 * Math.pow((yn - .19) / .65, 1.3) + .022 * Math.sin(yn * 26)) * W;
+      const arch = cu > .03 * W && cu < .14 * W && yn < .31 && Math.hypot((cu - .085 * W) / (.048 * W), (yn - .19) / .11) < 1.0;
+      if (acu <= cragW && !arch) {
+        if (yn > .80 && acu < .032 * W) return 'f'; /* summit shrine lantern */
+        /* vertical columnar basalt joints */
+        const col = Math.abs(((cu / W * 28) % 1 + 1) % 1 - .5) < .11;
+        return col ? 'b' : 'a';
       }
     }
     return 'ground';

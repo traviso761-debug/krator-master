@@ -258,7 +258,8 @@ function xlPlaceDirect(key,L,k,x,z,ry,why,v0,mode){const K=KCITY.lib,SLx=K.SL,PL
    (Phlōting-Hēr), bench orchards & apiaries, Ansestral-Bhōis's waterfront village + 331-house ruined upper town, and strict
    5x5 plinth-padded road clearance so zero buildings or stone terrace decks ever encroach on a street. */
 function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layout,BR=Lay.branch,L=T.L,K=()=>KCITY.lib;
- const sq=BR.sq,sqW=sq.w==null?64:sq.w,sqD=sq.d==null?52:sq.d,hx=BR.hx==null?0:BR.hx,R0=Lay.road;
+ const sqW=BR.sq.w==null?64:BR.sq.w,sqD=BR.sq.d==null?52:BR.sq.d,hx=BR.hx==null?0:BR.hx,R0=Lay.road;
+ const sq={x:BR.sq.x,z:Math.min(BR.sq.z,xlShoreZ(key,BR.sq.x)-126)};
  const west=-Lay.half,halfE=Lay.halfE==null?Lay.half:Lay.halfE,top=G.benches.length?G.benches[G.benches.length-1].d1:360;
  const eastLim=d=>G.stream?Math.min(halfE,xlEast(G,d)):halfE;
  const hwSq=sqW/2,hdSq=sqD/2;
@@ -268,6 +269,7 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
  T.blocks=S.quarters.map((q,qi)=>({id:'br-'+q.id,i:qi,j:0,quarter:q.id,kind:q.id,poly:[L.P(west-40,15),L.P(halfE+40,15),L.P(halfE+40,-top-40),L.P(west-40,-top-40)]}));
  const gradP=(x,z)=>[(xlH(key,x+3,z)-xlH(key,x-3,z))/6,(xlH(key,x,z+3)-xlH(key,x,z-3))/6];
  const hasLm=k=>S.landmarks.some(l=>l.key===k);
+ const vOf=(kk,i)=>{const D=xlDims(kk,0);return i%Math.max(1,(D&&D.nv)||3);};
  const segDist2=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz;
   const t=l2>1e-9?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/l2)):0;
   return Math.hypot(ax+dx*t-px,az+dz*t-pz);};
@@ -296,8 +298,11 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
    for(const F of T.fields)R.stampPoly(F.poly.map(p=>L.P(p[0],p[1])),k.OCC.GREEN,-1);}},
  {name:'the civic pieces',run(C){const civ=[],push=l=>{if(l)civ.push(l);};deferredShoreWorks=[];
    /* 1. Harbour landing (ghat & quay) + water/beach works */
-   if(hasLm('xa_ghat'))push(xlPlaceDirect(key,L,'xa_ghat',hx,xlShoreZ(key,hx)-1.7,0,XL.WHY.xa_ghat,0,'water'));
-   if(hasLm('xa_quay'))push(xlPlaceDirect(key,L,'xa_quay',hx-38,xlShoreZ(key,hx-38)-3.0,0,XL.WHY.xa_quay,0,'water'));
+   const wetFrontZ=(kk,xx,off0)=>{const Dk=xlDims(kk,0),hd=Dk?Dk.d/2:6;let zz=xlShoreZ(key,xx)+off0;
+    for(let it=0;it<45&&xlH(key,xx,zz+hd)>=-.25;it++)zz+=1.0;
+    return zz;};
+   if(hasLm('xa_ghat'))push(xlPlaceDirect(key,L,'xa_ghat',hx,wetFrontZ('xa_ghat',hx,-1.7),0,XL.WHY.xa_ghat,0,'water'));
+   if(hasLm('xa_quay'))push(xlPlaceDirect(key,L,'xa_quay',hx-38,wetFrontZ('xa_quay',hx-38,-3.0),0,XL.WHY.xa_quay,0,'water'));
    const eastB=G.stream?G.stream.x-28:halfE+32,westB=west-32,cur=[hx+20,hx-62];let wSide=0;
    /* Place waterline boatsheds first, then dry beach racks/works; defer any excess shore works to inland strand frontage */
    const shoreW=S.works.filter(w=>w.at==='shore').slice().sort((a,b)=>(XL.WATER_KEYS[b.key]?1:0)-(XL.WATER_KEYS[a.key]?1:0));
@@ -307,7 +312,7 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
       for(let t=0;t<2&&!done;t++){const sd=(wSide+t)%2,x0=sd===0?cur[0]+D.w/2:cur[1]-D.w/2;
        if(sd===0?x0+D.w/2>eastB:x0-D.w/2<westB)continue;
        const sl=(xlShoreZ(key,x0+12)-xlShoreZ(key,x0-12))/24,rt=Math.max(-.32,Math.min(.32,Math.atan2(-sl,1)));
-       push(xlPlaceDirect(key,L,w.key,x0,xlShoreZ(key,x0)-D.d/2+5,rt,XL.WHY[w.key]||'a boat shed',i%3,'water'));
+       push(xlPlaceDirect(key,L,w.key,x0,xlShoreZ(key,x0)-D.d/2+5,rt,XL.WHY[w.key]||'a boat shed',vOf(w.key,i),'water'));
        if(sd===0)cur[0]=x0+D.w/2+6;else cur[1]=x0-D.w/2-6;done=true;}
       wSide=1-wSide;continue;}
      let best=null;
@@ -317,9 +322,9 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
       if(sd===0?f.x+D.w/2>eastB:f.x-D.w/2<westB)continue;
       if(badWaterOrStream(f.x,f.z,f.ry,D.w,D.d)&&!{xa_fish_racks:1,xa_dye_works:1}[w.key])continue;
       const sp=xlBoxSpan(key,f.x,f.z,f.ry,D.w,D.d);if(!best||sp<best.sp)best={sd,f,sp};}
-     if(best){push(xlPlaceDirect(key,L,w.key,best.f.x,best.f.z,best.f.ry,XL.WHY[w.key]||'a shore work',i%3,'ground'));
+     if(best){push(xlPlaceDirect(key,L,w.key,best.f.x,best.f.z,best.f.ry,XL.WHY[w.key]||'a shore work',vOf(w.key,i),'ground'));
       if(best.sd===0)cur[0]=best.f.x+D.w/2+5.5;else cur[1]=best.f.x-D.w/2-5.5;}
-     else deferredShoreWorks.push({key:w.key,v:i%3});}}
+     else deferredShoreWorks.push({key:w.key,v:vOf(w.key,i)});}}
    /* 2. Central Market & Temple Square landmarks + Order Chapel */
    const steepSq=Math.hypot(...gradP(sq.x,sq.z))>.26;
    if(hasLm('xa_temple')){const Dt=xlDims('xa_temple',0);push(xlPlaceDirect(key,L,'xa_temple',sq.x,sq.z-hdSq-15-Dt.d/2,0,XL.WHY.xa_temple,0,'ground'));}
@@ -347,7 +352,8 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
     const shRy=(px,pz)=>{const g=gradP(px,pz),gl=Math.hypot(g[0],g[1]);return gl>.08?Math.atan2(-g[0],-g[1]):0;};
     if(sh.n>=1)push(xlPlaceDirect(key,L,'xa_wayside_shrine',sq.x-23,sq.z-hdSq-14,shRy(sq.x-23,sq.z-hdSq-14),'the west shrine at the temple square',0,'ground'));
     if(sh.n>=2)push(xlPlaceDirect(key,L,'xa_wayside_shrine',sq.x+23,sq.z-hdSq-14,shRy(sq.x+23,sq.z-hdSq-14),'the east shrine at the temple square',1,'ground'));
-    if(sh.n>=3&&G.benches.length){const bp=xlAt(key,-52,G.benches[0].d0+18);push(xlPlaceDirect(key,L,'xa_wayside_shrine',bp[0],bp[1],shRy(bp[0],bp[1]),'the wayside shrine on bench 1',2,'ground'));}}
+    if(sh.n>=3&&G.benches.length){const bp=xlAt(key,-52,G.benches[0].d0+18);push(xlPlaceDirect(key,L,'xa_wayside_shrine',bp[0],bp[1],shRy(bp[0],bp[1]),'the wayside shrine on bench 1',2,'ground'));}
+    if(sh.n>=4&&G.benches.length){const bp2=xlAt(key,52,G.benches[G.benches.length>1?1:0].d0+18);push(xlPlaceDirect(key,L,'xa_wayside_shrine',bp2[0],bp2[1],shRy(bp2[0],bp2[1]),'the wayside shrine on bench 2',3,'ground'));}}
    /* 3. Bench works (apiaries, rearing workshops) & bench orchard plots (cacao, mulberry) */
    const bw=xlPlaceCivic(key,C,L,xlBenchWorks(key).map(([wk,bx,bd])=>[wk,bx,bd,0,XL.WHY[wk]||'a bench work',0,false,true]));
    for(const l of bw)push(l);
@@ -384,8 +390,10 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
    addW('lane',[[sq.x-hwSq-7,sq.z],[sq.x,sq.z],[sq.x+hwSq+7,sq.z]],'the square market walk',4.5);
    /* 2. Harbour Strand & Stream Footbridge (mouth) + Bench agricultural lanes */
    const stX0=west+12,stX1=G.stream?G.stream.x+42:halfE-12,strandPts=[];
-   for(let x=stX0;x<=stX1;x+=14){let z=xlShoreZ(key,x)-R0;while(onHard(x,z,5.5)&&z>xlShoreZ(key,x)-R0-42)z-=3;strandPts.push([x,z]);}
-   const strand=addW('main',xlSmoothPts(strandPts,1),'the harbour strand',6);
+   for(let x=stX0;x<=stX1;x+=10){let z=xlShoreZ(key,x)-R0;while(onHard(x,z,7.4)&&z>xlShoreZ(key,x)-R0-52)z-=2.5;strandPts.push([x,z]);}
+   const smStrand=xlSmoothPts(strandPts,1);
+   for(let i=0;i<smStrand.length;i++)while(onHard(smStrand[i][0],smStrand[i][1],6.2)&&smStrand[i][1]>xlShoreZ(key,smStrand[i][0])-R0-54)smStrand[i][1]-=2.0;
+   const strand=addW('main',smStrand,'the harbour strand',6);
    if(hasLm('xa_bridge')&&G.stream){
     const bx0=xlStreamXd(G,R0),bz0=xlShoreZ(key,bx0)-R0,q0=L.P(bx0,bz0),np=strand.F.nearest(q0);
     const pB=strand.F.at(np.s),tB=strand.F.tan(np.s,6),bx=pB[0]+L.o[0],bz=pB[1]+L.o[1],bry=Math.atan2(tB[0],tB[1]);
@@ -403,18 +411,21 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
    const avenues=[wProm,eProm],eA=Math.min(halfE-22,eastLim(180)-18),wA=west+22;
    const stMid=Lay.stairs.indexOf(0)>=0?0:xlMain(Lay),stW0=Lay.stairs[0],stE0=Lay.stairs[Lay.stairs.length-1];
    const midZ1=-(G.benches.length?G.benches[0].d0-34:250),midZ0=(sq.z-hdSq-36+midZ1)/2;
+   const inSt=(xx,zz)=>[xx,Math.min(zz,strandAt(xx)[1]-16)];
+   const wH1=inSt(wA*.48,sq.z+26),wH2=inSt(wA*.78,sq.z+38),wH3=inSt(wA,sq.z+30);
+   const eH1=inSt(eA*.48,sq.z+24),eH2=inSt(eA*.78,sq.z+36),eH3=inSt(eA,sq.z+26);
    const avSpecs=[
     ['the harbour avenue',[nG,[sq.x+(hx-sq.x)*.45,(sq.z+hdSq+strandAt(hx)[1])*.5],strandAt(hx)]],
     ['the upper valley avenue',[swG,[sq.x-34,sq.z-hdSq-28],[-22,midZ0],[stMid,midZ1],bPt(0,stMid),bPt(G.benches.length>1?1:0,stMid)]],
     ['the east valley avenue',[seG,[sq.x+34,sq.z-hdSq-28],[38,midZ0],[Math.min(eA-10,stE0),midZ1],bPt(0,Math.min(eA-10,stE0))]],
-    ['the west harbour avenue',[nwG,[wA*.48,sq.z+26],[wA*.78,sq.z+38],[wA,sq.z+30]]],
-    ['the west harbour link',[[wA*.48,sq.z+26],[wA*.52,(sq.z+26+strandAt(wA*.52)[1])*.5],strandAt(wA*.52)]],
-    ['the west amphitheatre avenue',[nwG,[sq.x-hwSq-18,sq.z+12],[wA*.58,sq.z-24],[wA,sq.z-68]]],
-    ['the southwest spur avenue',[swG,[sq.x-hwSq-16,sq.z-hdSq-18],[wA*.58,midZ0-8],[wA,midZ1+10]]],
-    ['the east harbour avenue',[neG,[eA*.48,sq.z+24],[eA*.78,sq.z+36],[eA,sq.z+26]]],
-    ['the east harbour link',[[eA*.48,sq.z+24],[eA*.52,(sq.z+24+strandAt(eA*.52)[1])*.5],strandAt(eA*.52)]],
-    ['the east amphitheatre avenue',[neG,[sq.x+hwSq+18,sq.z+12],[eA*.58,sq.z-26],[eA,sq.z-72]]],
-    ['the southeast valley avenue',[seG,[sq.x+hwSq+16,sq.z-hdSq-18],[eA*.58,midZ0-10],[eA,midZ1+8]]]];
+    ['the west harbour avenue',[nwG,wH1,wH2,wH3]],
+    ['the west harbour link',[wH1,[wA*.52,(wH1[1]+strandAt(wA*.52)[1])*.5],strandAt(wA*.52)]],
+    ['the west amphitheatre avenue',[nwG,[sq.x-hwSq-52,sq.z+20],inSt(wA*.65,sq.z-24),inSt(wA,sq.z-68)]],
+    ['the southwest spur avenue',[swG,[sq.x-hwSq-16,sq.z-hdSq-18],inSt(wA*.58,midZ0-8),inSt(wA,midZ1+10)]],
+    ['the east harbour avenue',[neG,eH1,eH2,eH3]],
+    ['the east harbour link',[eH1,[eA*.52,(eH1[1]+strandAt(eA*.52)[1])*.5],strandAt(eA*.52)]],
+    ['the east amphitheatre avenue',[neG,[sq.x+hwSq+46,sq.z+20],inSt(eA*.65,sq.z-26),inSt(eA,sq.z-72)]],
+    ['the southeast valley avenue',[seG,[sq.x+hwSq+16,sq.z-hdSq-18],inSt(eA*.58,midZ0-10),inSt(eA,midZ1+8)]]];
    if(S.ruins){
     /* Old-Thalaba's overgrown upper contour streets winding across the 331-house ruined town */
     avSpecs.push(['the lower ruins contour',[[wA+6,-136],[-110,-142],[0,-138],[110,-144],[eA-6,-136]]]);
@@ -426,9 +437,15 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
    if(G.stream){
     const sxM=xlStreamXd(G,135)-24,sxU=xlStreamXd(G,230)-24;
     avSpecs.push(['the stream bank lane',[strandAt(xlStreamXd(G,R0)-26),[sxM,-135],[sxU,-230]]]);}
+   if(XL.households(key)>=600){
+    /* Extra organic contour avenues for the two 4,000-person market hubs (alph-head, fish-market) */
+    avSpecs.push(['the west midslope avenue',[[wA+12,midZ0+36],[wA*.55,midZ0+22],[sq.x-hwSq-22,midZ0+16]]]);
+    avSpecs.push(['the east midslope avenue',[[sq.x+hwSq+22,midZ0+16],[eA*.55,midZ0+24],[eA-12,midZ0+38]]]);
+    avSpecs.push(['the west upper avenue',[[wA+16,midZ1+26],[wA*.52,midZ1+18],[-28,midZ1+14]]]);
+    avSpecs.push(['the east upper avenue',[[34,midZ1+14],[eA*.52,midZ1+18],[eA-16,midZ1+26]]]);}
    for(const[tg,ctrl]of avSpecs){
     let eased=ctrl.map(p=>p.slice());
-    if(key==='hive'||key==='dyer'){
+    if({hive:1,dyer:1,boatyard:1,garden:1,quarry:1}[key]){
      /* Subdivide long spans & insert contour switchbacks across >40-deg local bluffs on steep cliff towns (hive, dyer) */
      eased=[ctrl[0].slice()];
      for(let i=1;i<ctrl.length;i++){const a=ctrl[i-1],b=ctrl[i],m=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/26));
@@ -469,37 +486,40 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
    if(hasLm('xa_caravanserai')){
     const Dh=xlDims('xa_caravanserai',0);
     if(Dh){let bestH=null;
-     for(const w of avenues){if(!/west (harbour|amphitheatre)|southwest/.test(w.tag))continue;const F=w.F;
+     for(const w of avenues){if(Lay.side==='west'&&!/west (harbour|amphitheatre)|southwest/.test(w.tag))continue;if(/promenade|link/.test(w.tag))continue;const F=w.F;
       for(let s=24;s<F.len-18;s+=12){const a=F.at(s),tn=F.tan(s,4);
        for(const sd of[1,-1]){const n=[tn[1]*sd,-tn[0]*sd],off=w.w/2+3.4+Dh.d/2;
         const cL=[a[0]+n[0]*off,a[1]+n[1]*off],px=cL[0]+L.o[0],pz=cL[1]+L.o[1],ry=Math.atan2(-n[0],-n[1]),u0=[Math.cos(ry),-Math.sin(ry)];
-        if(px>sq.x-35||px<west+20||pz>xlShoreZ(key,px)-28||pz<-top+30)continue;
+        if((Lay.side==='west'&&px>sq.x-35)||px<west+20||px>eastLim(Math.max(0,-pz))-20||pz>xlShoreZ(key,px)-28||pz<-top+30)continue;
         if(badWaterOrStream(px,pz,ry,Dh.w,Dh.d)||hitsWay5(cL,u0,Dh.w,Dh.d,2.5))continue;
         if(R.blockedRect(k.obb(cL,u0,Dh.w/2+1.5,Dh.d/2+1.5),.15))continue;
         const pad=k.obb(cL,u0,Dh.w/2+4,Dh.d/2+4);
         if(T.civic.some(l=>l.bo&&S_.pen(pad,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0))continue;
         const sp=xlBoxSpan(key,px,pz,ry,Dh.w,Dh.d);if(!bestH||sp<bestH.sp)bestH={px,pz,ry,sp};}}}
      if(bestH){const hl=xlPlaceDirect(key,L,'xa_caravanserai',bestH.px,bestH.pz,bestH.ry,XL.WHY.xa_caravanserai,0,'ground');if(hl)T.civic.push(hl);}}}
-   /* 4. Place Slope, Stream & Deferred Shore Works along the Avenues & Strand with strict 5x5 plinth road clearance */
+   /* 4. Place Additional South-Shore Landmarks (xa_bath, xa_warehouse, xa_teahouse, xa_rill_garden) + Slope, Stream & Deferred Shore Works */
    const workQueue=[];
+   for(const lm of S.landmarks){
+    if(['xa_ghat','xa_quay','xa_temple','xa_governor','xa_shops','xa_bridge','xa_river_span','xa_caravanserai','xa_serai_ruin'].indexOf(lm.key)>=0)continue;
+    if(!T.civic.some(c=>c.key===lm.key))workQueue.push({key:lm.key,v:0,at:lm.at||'slope',lm:true});}
    for(const dw of deferredShoreWorks)workQueue.push({key:dw.key,v:dw.v,at:'shore'});
-   for(const w of S.works)if(w.at==='slope'||w.at==='stream')for(let i=0;i<w.n;i++)workQueue.push({key:w.key,v:i%3,at:w.at});
+   for(const w of S.works)if(w.at==='slope'||w.at==='stream')for(let i=0;i<w.n;i++)workQueue.push({key:w.key,v:vOf(w.key,i),at:w.at});
    for(const wi of workQueue){const Dw=xlDims(wi.key,wi.v);if(!Dw)continue;const cands=[];
     const wayPool=wi.at==='shore'?[strand].concat(avenues):avenues.concat([strand]);
-    for(const w of wayPool){if(/promenade/.test(w.tag))continue;
-     if(wi.at==='shore'&&w!==strand&&!/harbour/.test(w.tag))continue;
+    for(const w of wayPool){if(/promenade/.test(w.tag)&&!wi.lm)continue;
+     if(wi.at==='shore'&&!wi.lm&&w!==strand&&!/harbour/.test(w.tag))continue;
      const F=w.F;
      for(let s=10;s<F.len-10;s+=7){const a=F.at(s),tn=F.tan(s,4);
       for(const sd of[1,-1]){const n=[tn[1]*sd,-tn[0]*sd],off=w.w/2+2.6+Dw.d/2;
        const cL=[a[0]+n[0]*off,a[1]+n[1]*off],px=cL[0]+L.o[0],pz=cL[1]+L.o[1],ry=Math.atan2(-n[0],-n[1]),u0=[Math.cos(ry),-Math.sin(ry)];
        if(px<west+10||px>eastLim(Math.max(0,-pz))-10||pz>xlShoreZ(key,px)-18||pz<-top+20)continue;
        if(badWaterOrStream(px,pz,ry,Dw.w,Dw.d))continue;
-       const sp=xlBoxSpan(key,px,pz,ry,Dw.w,Dw.d);if(sp>14.5)continue;
+       const sp=xlBoxSpan(key,px,pz,ry,Dw.w,Dw.d);if(sp>(wi.lm?22:18.5))continue;
        if(hitsWay5(cL,u0,Dw.w,Dw.d,2.1))continue;
        if(R.blockedRect(k.obb(cL,u0,Dw.w/2+.8,Dw.d/2+.8),.15))continue;
        const pad=k.obb(cL,u0,Dw.w/2+2.6,Dw.d/2+2.6);
        if(T.civic.some(l=>l.bo&&S_.pen(pad,{c:l.bo.c,u:l.bo.u,v:[-l.bo.u[1],l.bo.u[0]],hw:l.bo.hw,hd:l.bo.hd})>0))continue;
-       const sideBias=wi.at==='stream'&&Lay.side==='west'?(px<0?0:140):0;
+       const sideBias=wi.at==='stream'&&Lay.side==='west'?(px<0?0:140):(wi.at==='stream'&&G.stream?Math.abs(px-xlStreamXd(G,Math.max(0,-pz)))*.6:0);
        const shoreBias=wi.at==='shore'?Math.abs(xlShoreZ(key,px)-pz-R0-14)*1.5:0;
        cands.push({px,pz,ry,sc:sp*38+sideBias+shoreBias+Math.hypot(px-sq.x,pz-sq.z)*.18});}}}
     cands.sort((a,b)=>a.sc-b.sc);
@@ -598,8 +618,8 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
    const recordPlaced=e=>{placed.push(e);if(e.q!==ruinId){nLive++;if(!/^xa_(mod|atl)_/.test(e.l.key))nFix++;}};
    const pickPool=(qid,gLoc,cls)=>{
     if(qid===ruinId)return XL.RUIN_POOL;
-    if(gLoc>.62)return aPools[qid];
     const deficit=XL.FIXED+(isRuinTown?.12:.06)-nFix/Math.max(1,nLive);
+    if(gLoc>(deficit>.05?.96:.62))return aPools[qid];
     const pFix=deficit>.04?(cls==='alley'?.72:.92):deficit>-.02?(cls==='avenue'?.68:cls==='main'?.60:.45):.12;
     if(stF.next()<pFix)return gLoc<=.30?fPools[qid]:fxCompact[qid];
     return aPools[qid];};
@@ -661,7 +681,7 @@ function xlNorthBranchSteps(key,T){const S=XL.SPECS[key],G=xlGeo(key),Lay=S.layo
        const gap=isRuin?(.10+stF.next()*.45):isAtl?(.05+stF.next()*.55):(.8+stF.next()*1.8);
        return{adv:D.w+gap,rec};}});}}
    /* Pocket court infill within 24 m (64 m in Old-Thalaba's ruined upper town & 38 m in bench strips) of a street/alley */
-   const stepIn=isRuinTown?3.6:(XL.households(key)>=320?6.5:7.5);
+   const stepIn=isRuinTown?3.6:(XL.households(key)>=600?5.2:XL.households(key)>=320?6.5:7.5);
    for(let px=west+8;px<=halfE-8;px+=stepIn)for(let pz=-top+14;pz<=-R0-4;pz+=stepIn){
     const jx=px+(stF.next()*2-1)*1.4,jz=pz+(stF.next()*2-1)*1.4;let dIn=xlShoreZ(key,jx)-jz;
     if(dIn<R0+3||jx>eastLim(Math.max(0,dIn))-8)continue;
@@ -1441,7 +1461,7 @@ function xlRun(key){const S=XL.SPECS[key];if(!S)throw new Error('xanadu-lake: no
  const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(a[0]+dx*u-x,a[1]+dz*u-z);};
  const fieldAt=(x,z)=>(T.fields||[]).some(f=>f.poly&&(xlInPoly([x,z],f.poly)||f.poly.some((p,i)=>segD(x,z,p,f.poly[(i+1)%f.poly.length])<XL.ROW_REACH+6)));
  const lin=(x,z)=>lined(x,z)||fieldAt(x,z);
- const isFlankAv=tg=>/^the (west|east|southeast|southwest|lower ruins|mid-low ruins|mid ruins|mid-high ruins|upper ruins|top ruins) (harbour|amphitheatre|valley|spur|contour)( avenue)?$/.test(tg)||tg==='the stream bank lane';
+ const isFlankAv=tg=>/^the (west|east|southeast|southwest|lower ruins|mid-low ruins|mid ruins|mid-high ruins|upper ruins|top ruins) (harbour|amphitheatre|valley|spur|contour|midslope|upper)( avenue)?$/.test(tg)||tg==='the stream bank lane';
  const trimTag=tg=>/^row \d+( \(\d+\))?$/.test(tg)||/^the lane on bench/.test(tg)||/^the terrace stair/.test(tg)||/^the canyon lane/.test(tg)||tg==='the shore road'||tg==='the harbour strand'||/^branch /.test(tg)||isFlankAv(tg);
  const W=[],gaps=[];
  for(const w of T.plan.ways){let pts=w.pts.map(p=>[p[0]+L.o[0],p[1]+L.o[1]]);const tg=w.tag||'',isBr=/^branch /.test(tg)||isFlankAv(tg);

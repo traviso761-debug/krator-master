@@ -1,0 +1,299 @@
+{
+  "frame": {
+    "key": "march_south",
+    "table_id": "smarchs0001",
+    "name": "South Watch Fort \u2014 Gold March Road Fortress",
+    "origin_sphere": [
+      -237894.1,
+      -60355.0
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -288.0,
+    "centre_local": [
+      0.0,
+      -288.0,
+      0.0
+    ],
+    "mount_r": 6500.0,
+    "drop_r": 11500.0
+  },
+  "lots": [
+    {
+      "id": "ms.fort_march",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_march",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 1.5708,
+      "w": 214.0,
+      "d": 191.0,
+      "h": 40.0,
+      "y": -288.0,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "ms.outpost_w",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_post",
+      "v": 0,
+      "x": -114.0,
+      "z": -28.0,
+      "ry": 1.5708,
+      "w": 18.0,
+      "d": 17.0,
+      "h": 12.0,
+      "y": -288.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ms.cistern",
+      "kit": "marches",
+      "key": "mr_cistern",
+      "v": 0,
+      "x": 22.0,
+      "z": 24.0,
+      "ry": 0.0,
+      "w": 7.0,
+      "d": 7.0,
+      "h": 3.0,
+      "y": -288.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "ms.shrine",
+      "kit": "marches",
+      "key": "mr_wayside_shrine",
+      "v": 0,
+      "x": -104.0,
+      "z": 22.0,
+      "ry": -1.5708,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 6.4,
+      "y": -288.0,
+      "y_mode": "abs"
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": 0.0,
+      "z": 86.0,
+      "w": 196.0,
+      "d": 4.2,
+      "y0": -330.0,
+      "y1": -287.9,
+      "batter": 0.12,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 46.0,
+      "z": 78.0,
+      "w": 6.4,
+      "d": 6.4,
+      "y0": -290.0,
+      "y1": -285.2,
+      "mat": "sandstone_ashlar"
+    },
+    {
+      "x": -22.0,
+      "z": 78.0,
+      "w": 6.0,
+      "d": 6.0,
+      "y0": -290.0,
+      "y1": -286.8,
+      "mat": "slate_wall"
+    },
+    {
+      "x": 22.0,
+      "z": 78.0,
+      "w": 6.0,
+      "d": 6.0,
+      "y0": -290.0,
+      "y1": -286.8,
+      "mat": "slate_wall"
+    }
+  ],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 7.0,
+      "pts": [
+        [
+          -195.0,
+          8.0
+        ],
+        [
+          -104.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          104.0,
+          0.0
+        ],
+        [
+          195.0,
+          -14.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.5,
+      "pts": [
+        [
+          0.0,
+          -36.0
+        ],
+        [
+          0.0,
+          36.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "beacon_shutter_searchlight",
+      "name": "SouthFortSearchlight",
+      "x": 46.0,
+      "z": 78.0,
+      "y": -285.18,
+      "ry": 0.0
+    },
+    {
+      "id": "xw_bronze_field_gun_carriage",
+      "name": "SouthFortGun_West",
+      "x": -22.0,
+      "z": 78.0,
+      "y": -286.78,
+      "ry": 0.0
+    },
+    {
+      "id": "xw_bronze_field_gun_carriage",
+      "name": "SouthFortGun_East",
+      "x": 22.0,
+      "z": 78.0,
+      "y": -286.78,
+      "ry": 0.0
+    },
+    {
+      "id": "frontier_barricade_toll_gate",
+      "name": "GoldMarchTollGate",
+      "x": -108.0,
+      "z": 4.8,
+      "ry": -1.5707963267948966
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "GoldMarchRelayStele",
+      "x": -112.0,
+      "z": -14.0,
+      "ry": 1.5707963267948966,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/world/xanadu_frontier_props_kit.glb",
+      "root": "Marches_MatchlockArmoryRack",
+      "name": "SouthFortMatchlocks",
+      "x": 16.0,
+      "z": -18.0,
+      "y": -288.0,
+      "ry": 0.0,
+      "box": [
+        2.2,
+        1.5,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_powder_keg.glb",
+      "root": "",
+      "name": "SouthFortPowderKeg",
+      "x": -18.0,
+      "z": 74.0,
+      "y": -288.0,
+      "ry": 0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/xw_arrow_sheaf.glb",
+      "root": "",
+      "name": "SouthFortArrowSheaf",
+      "x": 18.0,
+      "z": 74.0,
+      "y": -288.0,
+      "ry": -0.2,
+      "box": [
+        0.8,
+        0.9,
+        0.8
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -96.0,
+      -10.0,
+      -288.0
+    ],
+    [
+      -96.0,
+      10.0,
+      -288.0
+    ],
+    [
+      0.0,
+      -10.0,
+      -288.0
+    ],
+    [
+      0.0,
+      10.0,
+      -288.0
+    ],
+    [
+      96.0,
+      -10.0,
+      -288.0
+    ],
+    [
+      96.0,
+      10.0,
+      -288.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "SouthWatchBeaconGlow",
+      "x": 46.0,
+      "y": -282.4,
+      "z": 78.0,
+      "color": [
+        1.0,
+        0.82,
+        0.44
+      ],
+      "energy": 3.4,
+      "range": 64.0
+    }
+  ]
+}

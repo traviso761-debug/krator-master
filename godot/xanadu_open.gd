@@ -29,6 +29,7 @@ const XaPherMount := preload("res://xanadu/xa_pher_mount.gd")
 const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
 const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
+const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -72,6 +73,7 @@ var pher_mount: RefCounted = null      # Pher's mount on the north shore (xanadu
 var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xanadu/xa_thalaba_mount.gd)
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
+var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
 
 
 func _settlement_polity_id() -> String:
@@ -200,6 +202,8 @@ func _setup_life() -> void:
 			erehwon_mount.call("keep_plants", flora)
 		if caves_of_ice_mount != null:
 			caves_of_ice_mount.call("keep_plants", flora)
+		if south_sites_mount != null:
+			south_sites_mount.call("keep_plants", flora)
 		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, the towns' cores and the trails kept bare), in
 		# the scene's frame under the anchor as the plants are. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
@@ -386,6 +390,17 @@ func _setup_world() -> void:
 				extra_cuts.append(cc)
 		else:
 			caves_of_ice_mount = null
+	if drawn and not OS.get_cmdline_user_args().has("--no-south-sites"):
+		south_sites_mount = XaSouthSitesMount.new()
+		if not _batch_jobs.is_empty():
+			south_sites_mount.set("auto", false)
+		if bool(south_sites_mount.call("setup", region, anchor, towns_table)):
+			metrics["south_sites"] = south_sites_mount.get("stats")
+			var scs: Array = south_sites_mount.get("cut_records")
+			if not scs.is_empty():
+				extra_cuts.append_array(scs)
+		else:
+			south_sites_mount = null
 	if not extra_cuts.is_empty():
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
@@ -771,25 +786,29 @@ func _process(dt: float) -> void:
 	_wind_water()
 	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
 	XaDam.update_town(anchor, cam.global_position)
-	# the lake towns, Pher, Thalaba, Erehwon & Caves of Ice: mounted on one worker task at a time so concurrent GLB parses never contend
+	# the lake towns, Pher, Thalaba, Erehwon, Caves of Ice & South Sites: mounted on one worker task at a time so concurrent GLB parses never contend
 	var lt_busy := lake_towns != null and int(lake_towns.get("_task")) >= 0
 	var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
 	var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
 	var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
 	var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
-	if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy:
+	var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
+	if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy:
 		erehwon_mount.call("update", cam.global_position)
 		er_busy = int(erehwon_mount.get("_task")) >= 0
-	if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy:
+	if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy:
 		caves_of_ice_mount.call("update", cam.global_position)
 		ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
-	if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy:
+	if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy:
+		south_sites_mount.call("update", cam.global_position)
+		ss_busy = int(south_sites_mount.get("_task")) >= 0
+	if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
 		lake_towns.call("update", cam.global_position)
 		lt_busy = int(lake_towns.get("_task")) >= 0
-	if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy:
+	if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
 		pher_mount.call("update", cam.global_position)
 		ph_busy = int(pher_mount.get("_task")) >= 0
-	if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy:
+	if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
 		thalaba_mount.call("update", cam.global_position)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
@@ -938,6 +957,20 @@ func _next_batch_job() -> void:
 				var sc2: Vector3 = cx * Vector3(float(wc2[0]), 0.0, float(wc2[1]))
 				j["walk_pos"] = [sc2.x, sc2.z]
 			caves_of_ice_mount.call("mount_now")
+		if j.has("south_site") and south_sites_mount != null:
+			var SS: Dictionary = south_sites_mount.call("site_of", str(j["south_site"]))
+			if not SS.is_empty():
+				var sx_xf: Transform3D = SS["xf"]
+				for key_s: String in ["eye", "at", "eye_agl", "at_agl"]:
+					if j.has(key_s):
+						var qs: Array = j[key_s]
+						var ss3: Vector3 = sx_xf * Vector3(float(qs[0]), float(qs[1]), float(qs[2]))
+						j[key_s] = [ss3.x, ss3.y, ss3.z]
+				if j.has("walk_pos"):
+					var ws2: Array = j["walk_pos"]
+					var ss2: Vector3 = sx_xf * Vector3(float(ws2[0]), 0.0, float(ws2[1]))
+					j["walk_pos"] = [ss2.x, ss2.z]
+				south_sites_mount.call("mount_now", str(SS["key"]))
 		if j.has("lake_town") and lake_towns != null:
 			var LT: Dictionary = lake_towns.call("town_of", str(j["lake_town"]))
 			if not LT.is_empty():
@@ -1006,6 +1039,8 @@ func _next_batch_job() -> void:
 		erehwon_mount.call("mount_now")
 	if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
 		caves_of_ice_mount.call("mount_now")
+	if south_sites_mount != null:
+		south_sites_mount.call("mount_now", "", cam.global_position)
 	if flora != null:
 		# the plants round the new eye stand before the frames are counted
 		flora.call("settle")

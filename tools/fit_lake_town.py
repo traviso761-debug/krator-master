@@ -256,6 +256,14 @@ def fit(key, ground='region'):
     from scipy import ndimage
     lab, _ = ndimage.label(G < 0)
     lake = set(np.unique(lab[-1, :])) - {0}
+    if ground in ('xs01', 'drawn'):
+        # On narrow island straits or across Great Isle (< 3.4 km wide), the surrounding lake also touches the side & back frame edges.
+        j_z0, i_x0 = int(round((0 - GZ0) / GS_)), int(round((0 + GX) / GS_))
+        lake |= (set(np.unique(lab[0, :])) | set(np.unique(lab[:, 0])) | set(np.unique(lab[:, -1]))) - {0}
+        for dj in range(1, 30):
+            if j_z0 + dj < nz and lab[j_z0 + dj, i_x0] > 0:
+                lake.add(int(lab[j_z0 + dj, i_x0]))
+                break
     hollow = (lab > 0) & ~np.isin(lab, list(lake))
     G[hollow] = 0.3
     G2[hollow] = np.maximum(G2[hollow], 0.3)
@@ -265,16 +273,18 @@ def fit(key, ground='region'):
     # of it (the re-run's model, 2026-11-24: low banks 300-500 m off Saphran's and Gardan's straight shores)
     raw = np.full(nx, np.nan)
     j0 = int(round((-1500 - GZ0) / GS_))
+    strait = (W.get(ground) or {}).get('strait') if ground in ('xs01', 'drawn') else None
+    j_top = min(nz - 1, int(round((strait - GZ0) / GS_))) if strait else (nz - 1)
     isl = (W.get(ground) or {}).get('islet', W.get('islet')) if ground in ('xs01', 'drawn') else W.get('islet')   # world.drawn.islet: the land across a bay
     kin = int(math.ceil((isl or 0) / GS_))
     for i in range(nx):
         col = G[:, i]
-        for j in range(nz - 1, max(j0, 1) - 1, -1):
+        for j in range(j_top, max(j0, 1) - 1, -1):
             if col[j - 1] >= 0 and col[j] < 0 and (kin == 0 or (col[max(0, j - 1 - kin):j - 1] >= 0).all()):
                 raw[i] = zs[j - 1] + GS_ * col[j - 1] / (col[j - 1] - col[j])
                 break
     ok = ~np.isnan(raw)
-    if ok.sum() < nx * .5:
+    if ok.sum() < nx * (.35 if strait else .5):
         sys.exit('fit_lake_town: the level is crossed in only %d of %d columns' % (ok.sum(), nx))
     raw_f = np.interp(xs, xs[ok], raw[ok])
     # the page's shore every 50 m, a Gaussian of SMOOTH m over the raw line
