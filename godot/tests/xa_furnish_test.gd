@@ -35,8 +35,8 @@ var c_overlaps := 0
 var c_on_doors := 0
 
 
-## one room's pieces: inside [ib0, ib2]..[x1, z1], clear of each other (rugs apart) and of the keep-outs
-func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dictionary) -> void:
+## one room's pieces: inside its sub-box (or [ib0, ib2]..[x1, z1]), clear of each other (rugs apart) and of the keep-outs
+func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dictionary, valid_boxes: Array = []) -> void:
 	var boxes: Array = []
 	for r_v: Variant in rr:
 		var r: Dictionary = r_v
@@ -46,7 +46,16 @@ func check_room(rr: Array, ib: Array, x1: float, z1: float, doors: Array, D: Dic
 		var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
 		var u: float = r["u"]
 		var v: float = r["v"]
-		if u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
+		if not valid_boxes.is_empty():
+			var fits := false
+			for vb_v: Variant in valid_boxes:
+				var vb: Array = vb_v
+				if u - hu >= float(vb[0]) - 0.01 and u + hu <= float(vb[3]) + 0.01 and v - hv >= float(vb[2]) - 0.01 and v + hv <= float(vb[5]) + 0.01:
+					fits = true
+					break
+			if not fits:
+				c_outside += 1
+		elif u - hu < float(ib[0]) - 0.01 or u + hu > x1 + 0.01 or v - hv < float(ib[2]) - 0.01 or v + hv > z1 + 0.01:
 			c_outside += 1
 		if str(r["key"]) in XaFurnish.RUGS:
 			continue
@@ -104,7 +113,8 @@ func _run() -> void:
 		var key := str(L["key"])
 		var lt: Dictionary = XaFurnish.kit_lighting(str(L["kit"]), key)
 		var exact := XaFurnish.EXACT.has(key)
-		var hollow := not exact and XaRooms.walkable(key, int(L.get("v", 0)))
+		# (the Pleasure Domes draw their own walls, so are not walkable, but are furnished room by room from their set item)
+		var hollow := not exact and (XaRooms.walkable(key, int(L.get("v", 0))) or key in XaRooms.OWN_WALLS)
 		if hollow:
 			hollow_lots += 1
 			var it := XaRooms.item(key, int(L.get("v", 0)))
@@ -119,7 +129,7 @@ func _run() -> void:
 				var R: Dictionary = R_v
 				if groups.has(str(R["id"])):
 					var ib := XaRooms.room_box(R)
-					check_room(groups[str(R["id"])], ib, float(ib[3]), float(ib[5]), XaRooms.keepouts(it, R), D)
+					check_room(groups[str(R["id"])], ib, float(ib[3]), float(ib[5]), XaRooms.keepouts(it, R), D, XaRooms.room_boxes(R))
 		else:
 			var ib: Array = (XaFurnish.EXACT[key]["box"] as Array) if exact else (lt["interiorBox"] as Array)
 			var x1: float = float(ib[3]) if exact else minf(float(ib[3]), float(ib[0]) + XaFurnish.MAX_ROOM.x)
@@ -254,8 +264,9 @@ func _run() -> void:
 	get_root().add_child(body)
 	var shapes := 0
 	var test_lots: Array = []
-	for k: String in ["xa_mid_b", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery"]:
-		var TL := {"id": "p." + k, "kit": "qiblai" if k.begins_with("qb_") else "xanadu", "key": k, "v": 0,
+	for k: String in ["xa_mid_b", "xa_mid_c~two-tall", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery", "xa_cit_palace", "xa_pleasure_dome", "xa_pleasure_dome_bay"]:
+		var kit_id := "qiblai" if k.begins_with("qb_") else ("xanadu-citadel" if k.begins_with("xa_cit_") else "xanadu")
+		var TL := {"id": "p." + k, "kit": kit_id, "key": k, "v": 0,
 			"x": 200.0 * float(test_lots.size()), "y": 10.0, "z": 0.0, "ry": 0.7}
 		test_lots.append(TL)
 		shapes += XaRooms.add_colliders(TL, body)
@@ -276,10 +287,17 @@ func _run() -> void:
 			if not bool(R["open"]):
 				continue
 			all_rooms += 1
-			var b: Array = R["box"]
+			var b: Array = (R["rects"][0] as Array) if R.has("rects") else (R["box"] as Array)
 			var pq := PhysicsPointQueryParameters3D.new()
 			pq.position = xf * Vector3((float(b[0]) + float(b[2])) * 0.5, float(R["y"]) + 1.0, (float(b[1]) + float(b[3])) * 0.5)
-			if space.intersect_point(pq).is_empty():
+			var room_free := space.intersect_point(pq).is_empty()
+			if not room_free:
+				for t_off: float in [0.18, 0.82]:
+					pq.position = xf * Vector3(lerpf(float(b[0]), float(b[2]), t_off), float(R["y"]) + 1.0, lerpf(float(b[1]), float(b[3]), 0.18))
+					if space.intersect_point(pq).is_empty():
+						room_free = true
+						break
+			if room_free:
 				free_rooms += 1
 			for d_v: Variant in (R["doors"] as Array):
 				var d: Dictionary = d_v

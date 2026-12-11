@@ -198,10 +198,180 @@ if (mod && mod.n > 0) {
     }
   }
 }
+// decompose a non-rectangular polygon into disjoint axis-aligned inscribed rectangles [[x0, z0, x1, z1], ...]
+function polyIn(pt, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+    if (((zi > pt[1]) !== (zj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - zi) / (zj - zi) + xi)) c = !c;
+  }
+  return c;
+}
+function polyArea(poly) {
+  let a = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]);
+  return Math.abs(a) * 0.5;
+}
+function polyRects(poly) {
+  const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);
+  const bx0 = Math.min(...xs), bx1 = Math.max(...xs), bz0 = Math.min(...zs), bz1 = Math.max(...zs);
+  const bArea = Math.max(1e-6, (bx1 - bx0) * (bz1 - bz0));
+  if (poly.length === 4 && polyArea(poly) >= 0.97 * bArea) return null;
+  const uz = [...new Set(zs.map(r3))].sort((a, b) => a - b);
+  const slices = [];
+  for (let iz = 0; iz < uz.length - 1; iz++) {
+    const z0 = uz[iz], z1 = uz[iz + 1];
+    if (z1 - z0 < 0.25) continue;
+    // conservative interior x-intervals across both z0+eps and z1-eps so sloped edges stay strictly inside poly
+    const cutsAt = (zm) => {
+      const xc = [];
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const x1 = poly[j][0], y1 = poly[j][1], x2 = poly[i][0], y2 = poly[i][1];
+        if ((y1 <= zm && y2 > zm) || (y2 <= zm && y1 > zm)) xc.push(x1 + (zm - y1) * (x2 - x1) / (y2 - y1));
+      }
+      xc.sort((a, b) => a - b);
+      const iv = [];
+      for (let k = 0; k + 1 < xc.length; k += 2) iv.push([xc[k], xc[k + 1]]);
+      return iv;
+    };
+    const eps = Math.min(0.05, (z1 - z0) * 0.15);
+    const ivA = cutsAt(z0 + eps), ivB = cutsAt(z1 - eps);
+    for (const a of ivA) {
+      for (const b of ivB) {
+        const x0 = r3(Math.max(a[0], b[0])), x1 = r3(Math.min(a[1], b[1]));
+        if (x1 - x0 >= 0.8 && polyIn([(x0 + x1) * 0.5, (z0 + z1) * 0.5], poly)) slices.push([x0, z0, x1, z1]);
+      }
+    }
+  }
+  slices.sort((p, q) => (p[0] - q[0]) || (p[2] - q[2]) || (p[1] - q[1]));
+  const merged = [];
+  for (const s of slices) {
+    const prev = merged.length ? merged[merged.length - 1] : null;
+    if (prev && Math.abs(prev[0] - s[0]) < 0.02 && Math.abs(prev[2] - s[2]) < 0.02 && Math.abs(prev[3] - s[1]) < 0.02) prev[3] = s[3];
+    else merged.push(s);
+  }
+  return merged.length ? merged : null;
+}
+// Pleasure Dome (78-xa-palace.js + 78d-xa-dome-in.js): XPDOME.OZ = 1.35 shifts the GLB +1.35 on Z; adds stairs, piers, garden court & outer walls
+function domeExtraWalk(dz) {
+  const Y0 = 0.3, Y1 = 8.3, Y2 = 14.8, rise = Y1 - Y0, GW = 105, GD = 110, GS = 52.5, TAU = Math.PI * 2;
+  const Z = (z) => r3(z + dz);
+  const floors = [], strips = [], blocks = [];
+  // Chahar Bagh garden paving & outer garden wall (gapped at 4.4 m south gate and north range)
+  floors.push({ pts: rectPts(-20, 20, Z(0), Z(GS)), y: 0 });
+  floors.push({ pts: rectPts(-GW / 2, GW / 2, Z(50), Z(GS)), y: 0 });
+  for (const s of [-1, 1]) {
+    const wx = s * (GW / 2 - 0.3);
+    blocks.push([r3(wx - 0.3), r3(wx + 0.3), Z(-GD / 2), Z(GS), 0, 2.6]);
+  }
+  blocks.push([r3(-GW / 2), -2.2, Z(GS - 0.6), Z(GS), 0, 2.6]);
+  blocks.push([2.2, r3(GW / 2), Z(GS - 0.6), Z(GS), 0, 2.6]);
+  blocks.push([r3(-GW / 2), -20.3, Z(-GD / 2), Z(-GD / 2 + 0.6), 0, 2.6]);
+  blocks.push([7.3, r3(GW / 2), Z(-GD / 2), Z(-GD / 2 + 0.6), 0, 2.6]);
+  // threshold steps from ground (y=0) up to palace floor (y=0.3) at garden & North Door portals
+  strips.push({ a: [0, Z(1.2), 0], b: [0, Z(-0.4), Y0], w: 4.2 });
+  strips.push({ a: [0, Z(-58.0), 0], b: [0, Z(-56.5), Y0], w: 3.2 });
+  strips.push({ a: [-18.8, Z(10), 0], b: [-20.4, Z(10), Y0], w: 1.6 });
+  strips.push({ a: [-18.8, Z(41), 0], b: [-20.4, Z(41), Y0], w: 1.6 });
+  strips.push({ a: [18.8, Z(9), 0], b: [20.4, Z(9), Y0], w: 2.4 });
+  strips.push({ a: [18.8, Z(40), 0], b: [20.4, Z(40), Y0], w: 1.6 });
+  // Hall of Feasts 1.6 m striped arcade piers & 4 corner planters
+  const doneP = new Set();
+  for (let i = 0; i <= 5; i++) {
+    const t = -14 + i * 5.6;
+    for (const [px, pz] of [[t, -34], [t, -6], [-14, -20 + t], [14, -20 + t]]) {
+      const pk = px.toFixed(1) + ',' + pz.toFixed(1);
+      if (doneP.has(pk)) continue;
+      doneP.add(pk);
+      blocks.push([r3(px - 0.8), r3(px + 0.8), Z(pz - 0.8), Z(pz + 0.8), Y0, 14.5]);
+    }
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const px = sx * 10.6, pz = -20 + sz * 10.6;
+    blocks.push([r3(px - 1.1), r3(px + 1.1), Z(pz - 1.1), Z(pz + 1.1), Y0, Y0 + 2.0]);
+  }
+  // gallery balustrade blocks around the Hall of Feasts void (west, east, south faces)
+  blocks.push([-14.1, -13.9, Z(-34), Z(-6), Y1, Y1 + 1.0]);
+  blocks.push([13.9, 14.1, Z(-34), Z(-6), Y1, Y1 + 1.0]);
+  blocks.push([-14, 14, Z(-6.1), Z(-5.9), Y1, Y1 + 1.0]);
+  // 1) Grand spiral stair in rotunda (-44, 25)
+  {
+    const cx = -44, cz = 25, r0 = 3.5, r1 = 6.5, rm = 5.0, a0 = Math.PI / 2 + 0.35, a1 = Math.PI * 2, NS = 16;
+    for (let k = 0; k < NS; k++) {
+      const t0 = k / NS, t1 = (k + 1) / NS, a = a0 + (a1 - a0) * t0, b = a0 + (a1 - a0) * t1;
+      strips.push({ a: [r3(cx + Math.cos(a) * rm), Z(cz + Math.sin(a) * rm), r3(Y0 + rise * t0)],
+        b: [r3(cx + Math.cos(b) * rm), Z(cz + Math.sin(b) * rm), r3(Y0 + rise * t1)], w: r3(r1 - r0 - 0.2) });
+    }
+    floors.push({ pts: rectPts(cx + 3.5, cx + 7.2, Z(cz - 0.2), Z(cz + 1.7)), y: Y1 });
+  }
+  // 2) West & East 4-flight gallery stairs around central 2.9 m striped pier
+  for (const S of [{ q: [-20, -14, -46, -40], sx: 1 }, { q: [14, 20, -46, -40], sx: -1 }]) {
+    const q = S.q, lw = 1.5, cx = (q[0] + q[1]) / 2, cz = (q[2] + q[3]) / 2;
+    const xa = S.sx > 0 ? q[1] - lw / 2 : q[0] + lw / 2, xb = S.sx > 0 ? q[0] + lw / 2 : q[1] - lw / 2;
+    const zs = q[3] - lw / 2, zn = q[2] + lw / 2, CN = [[xa, zs], [xa, zn], [xb, zn], [xb, zs], [xa, zs]];
+    blocks.push([r3(cx - 1.45), r3(cx + 1.45), Z(cz - 1.45), Z(cz + 1.45), Y0, Y2]);
+    for (let f = 0; f < 4; f++) {
+      const a = CN[f], b = CN[f + 1], ya = r3(Y0 + rise * f / 4), yb = r3(Y0 + rise * (f + 1) / 4);
+      const dx = Math.sign(b[0] - a[0]), dzz = Math.sign(b[1] - a[1]);
+      floors.push({ pts: rectPts(b[0] - lw / 2, b[0] + lw / 2, Z(b[1] - lw / 2), Z(b[1] + lw / 2)), y: yb });
+      strips.push({ a: [r3(a[0] + dx * lw / 2), Z(a[1] + dzz * lw / 2), ya],
+        b: [r3(b[0] - dx * lw / 2), Z(b[1] - dzz * lw / 2), yb], w: r3(lw - 0.1) });
+    }
+  }
+  // 3) Sweeping stair in stairE (x=30..45, z=9) + upper landing
+  strips.push({ a: [30, Z(9), Y0], b: [45, Z(9), Y1], w: 3.1 });
+  floors.push({ pts: rectPts(45, 49.68, Z(3.32), Z(14.68)), y: Y1 });
+  // Great bath pool curb
+  blocks.push([26, 44, Z(34.7), Z(45.3), Y0, r3(Y0 + 0.6)]);
+  return { floors, strips, blocks };
+}
+// Pleasure Dome of the Bay (87c + 78d xbayBuild): hollow rotunda round a central pool, podium steps and south dock door
+function bayDomeItem() {
+  const R = 22, DR = R * 0.62, DH = 8, y0 = 2.0, N = 24, TAU = Math.PI * 2;
+  const ringPts = (rad, n) => {
+    const pts = [];
+    for (let k = 0; k < n; k++) { const a = k / n * TAU; pts.push([r3(Math.cos(a) * rad), r3(Math.sin(a) * rad)]); }
+    return pts;
+  };
+  const blocks = [], floors = [], strips = [], colsFx = [[0, 0, 3.8, 3.8]];
+  const pw = TAU * (DR - 0.25) / N + 0.06;
+  for (let k = 0; k < N; k++) {
+    if (k === 6) continue; // south dock doorway at (0, +DR)
+    const th = k / N * TAU, cx = Math.cos(th) * DR, cz = Math.sin(th) * DR, h = pw * 0.36;
+    blocks.push([r3(cx - h), r3(cx + h), r3(cz - h), r3(cz + h), y0, r3(y0 + DH)]);
+  }
+  blocks.push([-3.6, 3.6, -3.6, 3.6, y0, r3(y0 + 0.9)]); // central pool
+  for (let k = 0; k < 8; k++) {
+    const a = (k + 0.5) / 8 * TAU, x = Math.cos(a) * 8.4, z = Math.sin(a) * 8.4;
+    blocks.push([r3(x - 0.36), r3(x + 0.36), r3(z - 0.36), r3(z + 0.36), y0, r3(y0 + DH)]);
+    colsFx.push([r3(x), r3(z), 0.55, 0.55]);
+  }
+  for (let k = 0; k < 4; k++) {
+    const a = k / 4 * TAU + Math.PI / 4, x = Math.cos(a) * 11, z = Math.sin(a) * 11;
+    blocks.push([r3(x - 0.8), r3(x + 0.8), r3(z - 0.8), r3(z + 0.8), y0, r3(y0 + 2.0)]);
+    colsFx.push([r3(x), r3(z), 0.95, 0.95]);
+  }
+  floors.push({ pts: ringPts(R + 1, 20), y: r3(y0 - 0.1) });
+  floors.push({ pts: ringPts(DR - 0.5, 20), y: y0 });
+  strips.push({ a: [0, r3(R + 8.2), 0], b: [0, r3(R - 0.6), r3(y0 - 0.1)], w: 7.0 });
+  strips.push({ a: [0, r3(DR + 1.2), r3(y0 - 0.1)], b: [0, r3(DR - 0.8), y0], w: r3(pw * 0.8) });
+  const rooms = [
+    { id: 'xa_pleasure_dome_bay.north', kind: 'xc_harem', level: 0, y: y0, h: DH, box: [-7.5, -11.2, 7.5, -4.2], open: true,
+      doors: [], fixtures: colsFx },
+    { id: 'xa_pleasure_dome_bay.west', kind: 'xc_dome_pool', level: 0, y: y0, h: DH, box: [-11.2, -7.2, -4.2, 7.2], open: true,
+      doors: [], fixtures: colsFx },
+    { id: 'xa_pleasure_dome_bay.east', kind: 'xc_dome_pool', level: 0, y: y0, h: DH, box: [4.2, -7.2, 11.2, 7.2], open: true,
+      doors: [], fixtures: colsFx },
+    { id: 'xa_pleasure_dome_bay.south', kind: 'xc_dome_pool', level: 0, y: y0, h: DH, box: [-7.5, 4.2, 7.5, 11.2], open: true,
+      doors: [{ id: 'xa_pleasure_dome_bay.door', at: [0, r3(DR - 0.5)], w: r3(pw * 0.82), h: 4.2, to: 'street', n: [0, 1] }], fixtures: colsFx },
+  ];
+  return { hollow: true, rooms, walk: { blocks, floors, strips }, elevated: [] };
+}
 {
   for (const [key, it, atlH] of todo) {
     if (it.skip || out.items[key]) continue;
-    const inst = IX.sets.instantiate(it, 0, 0, 0, { baseY: 0, register: false, seed: 0, prefix: 'local.' });
+    const dz = key === 'xa_pleasure_dome' ? 1.35 : 0;
+    const inst = IX.sets.instantiate(it, 0, dz, 0, { baseY: 0, register: false, seed: 0, prefix: 'local.' });
     const extraExits = [];
     for (const b of (it.bodies || [])) {
       for (const e of (b.exits || [])) {
@@ -232,16 +402,40 @@ if (mod && mod.n > 0) {
       extraFloors = xw.floors;
       extraStrips = xw.strips;
     }
+    if (key === 'xa_pleasure_dome') {
+      const dw = domeExtraWalk(dz);
+      mergedBlocks = mergedBlocks.concat(dw.blocks);
+      extraFloors = extraFloors.concat(dw.floors);
+      extraStrips = extraStrips.concat(dw.strips);
+    }
+    if (Array.isArray(it.stairs)) {
+      for (const s of it.stairs) {
+        extraStrips.push({ a: [r3(s.a[0]), r3(s.a[1] + dz), r3(s.a[2])], b: [r3(s.b[0]), r3(s.b[1] + dz), r3(s.b[2])], w: r3(s.w || 1.2) });
+      }
+      if (key === 'xa_cit_palace') {
+        mergedBlocks.push([-26, -20, -33, -27, 0.45, 14.0]); // Ramp of the Sultan central masonry core
+        extraStrips.push({ a: [0, 45.4, 0], b: [0, 43.8, 0.45], w: 4.4 }); // Gate iwan threshold step
+      }
+    }
     const rooms = inst.rooms.map((R) => {
       const xs = R.poly.map((p) => p[0]), zs = R.poly.map((p) => p[1]);
-      return { id: R.id.replace(/^local\./, ''), kind: R.kind, level: R.level | 0, y: r3(R.y), h: r3(R.h),
+      const rec = { id: R.id.replace(/^local\./, ''), kind: R.kind, level: R.level | 0, y: r3(R.y), h: r3(R.h),
         box: [r3(Math.min(...xs)), r3(Math.min(...zs)), r3(Math.max(...xs)), r3(Math.max(...zs))],
         doors: (R.doors || []).map((D) => ({ id: String(D.id).replace(/^local\./, ''), at: D.at.map(r3), w: r3(D.w), h: r3(D.h || 2.1),
           to: String(D.to || '').replace(/^local\./, ''), n: (D.n || [0, 0]).map(r3) })) };
+      const rects = polyRects(R.poly);
+      if (rects) rec.rects = rects;
+      if (R.fixtures && R.fixtures.length) {
+        rec.fixtures = R.fixtures.map((f) => [r3(f.x), r3(f.z), r3((f.w || 1) * 0.5), r3((f.d || 1) * 0.5)]);
+      }
+      return rec;
     });
     out.items[key] = { rooms, walk: { blocks: mergedBlocks,
       floors: floors.filter((f) => f.pts && f.pts.length >= 3).map((f) => ({ pts: f.pts.map((p) => [r3(p[0]), r3(p[1])]), y: r3(f.pts[0][2]) })).concat(extraFloors),
       strips: strips.map((s) => ({ a: s.a.map(r3), b: s.b.map(r3), w: r3(s.w) })).concat(extraStrips) }, elevated: res.elevated || [] };
+  }
+  if (sets.includes('xanadu') && !out.items['xa_pleasure_dome_bay']) {
+    out.items['xa_pleasure_dome_bay'] = bayDomeItem();
   }
 }
 process.stdout.write(JSON.stringify(out));
@@ -345,10 +539,22 @@ def probe_pack(items, glb_path):
         T = np.concatenate(tris(ni, np.eye(4)) or [np.zeros((0, 3, 3))])
         n_open = 0
         for R in it['rooms']:
-            x0, z0, x1, z1 = R['box']
-            o = (m0 @ np.array([(x0 + x1) / 2, R['y'] + 1.2, (z0 + z1) / 2, 1.0]))[:3]
-            rays = [odd(T, o, d) for d in dirs]
-            R['open'] = sum(r[0] for r in rays) <= 1 or sum(r[1] for r in rays) <= 1
+            bx = R['rects'][0] if R.get('rects') else R['box']
+            x0, z0, x1, z1 = bx
+            samples = [((x0 + x1) * 0.5, (z0 + z1) * 0.5)]
+            rid = R.get('id', '').lower()
+            if R.get('fixtures') or 'stair' in rid or 'ramp' in rid:
+                for tx in (0.18, 0.82):
+                    for tz in (0.18, 0.82):
+                        samples.append((x0 + (x1 - x0) * tx, z0 + (z1 - z0) * tz))
+            is_open = False
+            for sx, sz in samples:
+                o = (m0 @ np.array([sx, R['y'] + 1.2, sz, 1.0]))[:3]
+                rays = [odd(T, o, d) for d in dirs]
+                if sum(r[0] for r in rays) <= 1 or sum(r[1] for r in rays) <= 1:
+                    is_open = True
+                    break
+            R['open'] = is_open
             n_open += R['open']
         it['hollow'] = n_open == len(it['rooms'])
         probed[key] = (n_open, len(it['rooms']))

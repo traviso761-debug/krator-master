@@ -44,17 +44,26 @@ static func items() -> Dictionary:
 	return res
 
 
-## the set item of a def (its variant's own item first: the sets key some variants as key#v)
+## the set item of a def (its variant's own item first: the sets key some variants as key#v). A Xanadu slope house
+## (`xa_mid_a~two-tall`, ~cellar .. ~two-tall: the kit's base house drawn hollow, unchanged and in the same frame, over its
+## undercroft) has no item of its own: it takes its base house's rooms (its undercroft closed by add_colliders' CellarBase)
 static func item(key: String, v: int = 0) -> Dictionary:
 	var it := items()
 	if it.has("%s#%d" % [key, v]):
 		return it["%s#%d" % [key, v]]
-	return it.get(key, {})
+	if it.has(key):
+		return it[key]
+	if "~" in key and not key.begins_with("xa_atl_"):
+		var base := key.get_slice("~", 0)
+		if it.has("%s#%d" % [base, v]):
+			return it["%s#%d" % [base, v]]
+		return it.get(base, {})
+	return {}
 
 
-## defs whose builder draws its own walls, floors and doors (kits/xanadu 78c/78d: the Pleasure Domes), where the set item's
-## rooms are only each room's largest rectangle: their walk records would wall the L-shaped rooms off
-const OWN_WALLS := ["xa_pleasure_dome", "xa_pleasure_dome_bay"]
+## defs whose builder draws its own walls without a walk record (none: 78c/78d's Pleasure Domes now carry full OZ-aligned
+## polygon rooms, fixtures, stairs and unblocked wall runs in xanadu-rooms.json)
+const OWN_WALLS: Array[String] = []
 
 
 static func walkable(key: String, v: int = 0) -> bool:
@@ -229,8 +238,22 @@ static func room_box(R: Dictionary) -> Array:
 	return [float(bx[0]) + ROOM_PAD, y, float(bx[1]) + ROOM_PAD, float(bx[2]) - ROOM_PAD, y + float(R["h"]), float(bx[3]) - ROOM_PAD]
 
 
+## disjoint furnished sub-boxes of a room (an L-, U- or C-shaped room's decomposed rects, so nothing is placed into a
+## neighbor's stairwell or over an open mezzanine void; a rectangular room's single room_box)
+static func room_boxes(R: Dictionary) -> Array:
+	if not R.has("rects"):
+		return [room_box(R)]
+	var y: float = float(R["y"])
+	var y1: float = y + float(R["h"])
+	var out: Array = []
+	for q_v: Variant in (R["rects"] as Array):
+		var q: Array = q_v
+		out.append([float(q[0]) + ROOM_PAD, y, float(q[1]) + ROOM_PAD, float(q[2]) - ROOM_PAD, y1, float(q[3]) - ROOM_PAD])
+	return out if not out.is_empty() else [room_box(R)]
+
+
 ## what a piece in this room must keep clear of, as [u, v, half_u, half_v]: its doors' swing (1.4 m into the room each side
-## of the wall, the opening's width and 0.45 m more along it) and every flight that rises in it or lands in it
+## of the wall, the opening's width and 0.45 m more along it), every flight that rises in it or lands in it, and built-in fixtures
 static func keepouts(it: Dictionary, R: Dictionary) -> Array:
 	var out: Array = []
 	for d_v: Variant in (R.get("doors", []) as Array):
@@ -240,6 +263,10 @@ static func keepouts(it: Dictionary, R: Dictionary) -> Array:
 		var hw: float = float(d.get("w", 1.0)) * 0.5 + 0.45
 		var across := absf(float(nrm[0])) > 0.7   # the wall runs along z: the swing goes along x
 		out.append([float(at[0]), float(at[1]), 1.4 if across else hw, hw if across else 1.4])
+	for fx_v: Variant in (R.get("fixtures", []) as Array):
+		var fx: Array = fx_v
+		if fx.size() >= 4:
+			out.append([float(fx[0]), float(fx[1]), float(fx[2]) + 0.15, float(fx[3]) + 0.15])
 	var y0: float = float(R["y"]) - 0.1
 	var y1: float = float(R["y"]) + float(R["h"])
 	for s_v: Variant in ((it.get("walk", {}) as Dictionary).get("strips", []) as Array):

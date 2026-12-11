@@ -244,6 +244,9 @@ func _run_audits() -> void:
 	ok("Erehwon City all 33 animated Hero Stations spawned", int(tw_stats.get("stations", 0)) == 33, "stations=%d" % int(tw_stats.get("stations", 0)))
 	ok("Erehwon City all 31 Setpieces, Gates, Fauna & Cargo spawned", int(tw_stats.get("setpieces", 0)) == 31, "setpieces=%d" % int(tw_stats.get("setpieces", 0)))
 	ok("Erehwon City all 9 Lake Fleet vessels spawned", int(tw_stats.get("boats_placed", 0)) == 9, "boats=%d" % int(tw_stats.get("boats_placed", 0)))
+	ok("Erehwon City >= 1,300 hollow walkable lots & >= 40,000 furnished interior pieces",
+		int(tw_stats.get("hollow_lots", 0)) >= 1300 and int(tw_stats.get("furniture_pieces", 0)) >= 40000,
+		"hollow=%d furniture=%d" % [int(tw_stats.get("hollow_lots", 0)), int(tw_stats.get("furniture_pieces", 0))])
 
 	await physics_frame
 	await physics_frame
@@ -294,6 +297,21 @@ func _run_audits() -> void:
 	ok("Walk 1c: Climb Terrace Stair Alley L -150 from the Char-Bagh basin to the Mid-Bluff (3 tiers)",
 		bool(r_alley["reached"]) and not r_alley.has("sank_at"),
 		"reached=%s ticks=%d end=%s min_y=%.1f sank_at=%s" % [str(r_alley["reached"]), int(r_alley["ticks"]), str(r_alley["end_pos"]), float(r_alley["min_y"]), str(r_alley.get("sank_at", "-"))])
+
+	# Swing unlocked doors open (as E-key interaction does) and walk physically into the Sultan's Palace and Pleasure Dome
+	var er_node: Node3D = er_mount.get("node") as Node3D
+	var bldgs_node: Node3D = er_node.get_node_or_null("Buildings") as Node3D if er_node != null else null
+	var drig: Dictionary = bldgs_node.get_meta("door_rig", {}) if (bldgs_node != null and bldgs_node.has_meta("door_rig")) else {}
+	var n_doors_opened := KratorKitDoors.set_all_open(drig, 1.0, true)
+	await physics_frame
+	var r_palace := await _walk_route(er_xf, [[0, 505], [0, 513], [-3.5, 530], [-3.5, 547], [0, 550.5], [-4.5, 557]])
+	ok("Walk 8: Walk through Sultan's Palace Gate Iwan & Forecourt into furnished Audience Hall",
+		bool(r_palace["reached"]) and n_doors_opened > 100,
+		"reached=%s doors=%d ticks=%d end=%s hit=%s" % [str(r_palace["reached"]), n_doors_opened, int(r_palace["ticks"]), str(r_palace["end_pos"]), str(r_palace.get("hit_collider", ""))])
+	var r_dome := await _walk_route(er_xf, [[-128, 532.5], [-128, 526], [-123.2, 520], [-123.2, 480], [-128, 477.3], [-125.0, 463.0]])
+	ok("Walk 9: Walk through Pleasure Dome South Gate & Chahar Bagh into furnished Hall of Feasts",
+		bool(r_dome["reached"]),
+		"reached=%s ticks=%d end=%s hit=%s" % [str(r_dome["reached"]), int(r_dome["ticks"]), str(r_dome["end_pos"]), str(r_dome.get("hit_collider", ""))])
 
 	# 4. Self-Contained Caves of Ice Mount + Cavern Walk-In + Dynamic Pin Relocation Audit
 	var ice_sc: Vector2 = ice_mount.get("origin_sc")

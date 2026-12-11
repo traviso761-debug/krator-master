@@ -358,23 +358,6 @@ const STALL_ROOM := [["xanadu_trade_hayrack", 0.0, 0.3, 1], ["xanadu_trade_troug
 	["xanadu_trade_bin", 1.0, 0.8, 3]]
 const ANTECHAMBER_ROOM := [["xanadu_common_butter_lamp_rack", 0.0, 0.3, 1], ["xanadu_common_prayer_wheels", 1.0, 0.3, 3],
 	["xanadu_common_bench", 0.0, 0.75, 1], ["xanadu_court_censer", 0.5, 0.1, 0]]
-const KINDS := {
-	"bedroom": {"poor": BEDROOM_POOR, "mid": BEDROOM_MID, "rich": BEDROOM_RICH},
-	"cottage": {"poor": POOR_ROOM, "mid": POOR_ROOM, "rich": MID_ROOM},
-	"living": {"poor": POOR_ROOM, "mid": MID_ROOM, "rich": RICH_ROOM},
-	"store": STORE_ROOM, "magazine": WAREHOUSE_ROOM,
-	"kitchen": KITCHEN_ROOM,
-	"study": {"poor": STUDY_MID, "mid": STUDY_MID, "rich": STUDY_RICH},
-	"hall": {"poor": MID_ROOM, "mid": MID_ROOM, "rich": HALL_RICH}, "audience": HALL_RICH,
-	"shop": SHOP_ROOM, "tavern": TEAHOUSE_ROOM, "bath": BATH_ROOM,
-	"library": LIBRARY_ROOM, "school": SCHOOL_ROOM, "workshop": WORKSHOP_ROOM,
-	"shrine": TEMPLE_ROOM, "xa_theodiga": TEMPLE_ROOM, "qb_dukhang": TEMPLE_ROOM, "antechamber": ANTECHAMBER_ROOM,
-	"xa_dream_nave": DREAM_HALL, "xa_waking": DREAM_HALL,
-	"dormitory": DORMITORY_ROOM, "barracks": BARRACKS_ROOM, "qb_hospital": HOSPITAL_ROOM,
-	"committee": COUNCIL_ROOM, "guard": GATE_ROOM, "xa_fort_guard": GATE_ROOM,
-	"xa_prism_work": ALCHEMY_ROOM, "xa_apothecary": ALCHEMY_ROOM, "xa_assay": TREASURER_ROOM,
-	"stable": STALL_ROOM,
-}
 ## the kinds people sleep in, and on what: a wealth's bed (BEDS by the house's class), or a fixed one
 const BED_KINDS := {"bedroom": "", "cottage": "", "dormitory": "cot", "barracks": "bunk", "qb_hospital": "cot"}
 ## sleepers in a building with no lot head-count (a monastery's monks, a barracks' men): beds per square metre of the room
@@ -444,6 +427,73 @@ const DREAM_HALL := [
 	["xanadu_common_tablet_rack", 1.0, 0.6, 3],
 	["xanadu_common_waking_booth", 0.5, 0.9, 2],
 ]
+## the Pleasure Dome's Hall of Feasts under the gored dome (28 x 34 m): couches round a fountain, the musicians at the back
+const FEAST_HALL := [
+	["xanadu_court_musicians_dais", 0.5, 0.0, 0], ["xanadu_court_dulcimer", 0.62, 0.08, 2],
+	["xanadu_court_kubla_hanging", 0.2, 0.0, 0], ["xanadu_court_kubla_hanging", 0.8, 0.0, 0],
+	["xanadu_court_fountain_basin", 0.5, 0.5, 0], ["xanadu_court_carpet", 0.5, 0.3, 0], ["xanadu_court_carpet", 0.5, 0.72, 0],
+	["xanadu_court_dining_couch", 0.0, 0.3, 1], ["xanadu_court_dining_couch", 0.0, 0.55, 1], ["xanadu_court_dining_couch", 0.0, 0.8, 1],
+	["xanadu_court_dining_couch", 1.0, 0.3, 3], ["xanadu_court_dining_couch", 1.0, 0.55, 3], ["xanadu_court_dining_couch", 1.0, 0.8, 3],
+	["xanadu_court_sorbet_table", 0.18, 0.42, 0], ["xanadu_court_sorbet_table", 0.82, 0.42, 0],
+	["xanadu_court_sorbet_table", 0.18, 0.68, 0], ["xanadu_court_sorbet_table", 0.82, 0.68, 0],
+	["xanadu_court_lamp_tree", 0.06, 0.06, 0], ["xanadu_court_lamp_tree", 0.94, 0.06, 0],
+	["xanadu_court_lamp_tree", 0.06, 0.94, 0], ["xanadu_court_lamp_tree", 0.94, 0.94, 0],
+	["xanadu_court_birdcage", 0.3, 0.02, 0], ["xanadu_court_censer", 0.35, 0.95, 0], ["xanadu_court_censer", 0.65, 0.95, 0],
+]
+## the harem's apartments: couch and cushions on a suzani, sherbet and nard, a lamp tree and a songbird
+const HAREM_ROOM := [
+	["xanadu_court_suzani", 0.5, 0.0, 0], ["xanadu_court_dining_couch", 0.0, 0.55, 1], ["xanadu_court_floor_cushions", 0.62, 0.55, 0],
+	["xanadu_court_nard_table", 0.4, 0.62, 0], ["xanadu_court_sorbet_table", 1.0, 0.4, 3], ["xanadu_court_lamp_tree", 0.95, 0.95, 0],
+	["xanadu_court_birdcage", 1.0, 0.8, 3], ["xanadu_court_dowry_chest", 0.1, 0.95, 2],
+]
+## the musicians' rooms and the music box over them
+const MUSIC_ROOM := [
+	["xanadu_court_musicians_dais", 0.5, 0.0, 0], ["xanadu_court_dulcimer", 0.5, 0.3, 2], ["xanadu_court_floor_cushions", 0.2, 0.7, 0],
+	["xanadu_court_floor_cushions", 0.8, 0.7, 0], ["xanadu_court_lamp_tree", 0.05, 0.05, 0],
+]
+## the palace's dining halls and the Sultan's bedchamber
+const DINING_ROOM := [
+	["xanadu_court_carpet", 0.5, 0.5, 0], ["xanadu_court_dining_couch", 0.0, 0.5, 1], ["xanadu_court_dining_couch", 1.0, 0.5, 3],
+	["xanadu_court_sorbet_table", 0.5, 0.5, 0], ["xanadu_court_lamp_tree", 0.05, 0.05, 0], ["xanadu_court_lamp_tree", 0.95, 0.05, 0],
+	["xanadu_court_censer", 0.5, 0.95, 0],
+]
+const BEDCHAMBER := [
+	["xanadu_court_kubla_hanging", 0.5, 0.0, 0], ["xanadu_court_lulling_dais", 0.5, 0.25, 0], ["xanadu_court_screen", 0.0, 0.85, 1],
+	["xanadu_court_dowry_chest", 1.0, 0.5, 3], ["xanadu_court_lamp_tree", 0.05, 0.05, 0], ["xanadu_court_lamp_tree", 0.95, 0.05, 0],
+	["xanadu_court_floor_cushions", 0.5, 0.75, 0],
+]
+## the gift rooms (the envoys' tribute): chests, a tapestry, a lamp
+const GIFTS_ROOM := [
+	["xanadu_court_envoy_tapestry", 0.5, 0.0, 0], ["xanadu_court_dowry_chest", 0.2, 0.5, 0], ["xanadu_court_dowry_chest", 0.8, 0.5, 0],
+	["xanadu_court_lamp_tree", 0.05, 0.95, 0], ["xanadu_court_censer", 0.5, 0.95, 0],
+]
+const KINDS := {
+	"bedroom": {"poor": BEDROOM_POOR, "mid": BEDROOM_MID, "rich": BEDROOM_RICH},
+	"cottage": {"poor": POOR_ROOM, "mid": POOR_ROOM, "rich": MID_ROOM},
+	"living": {"poor": POOR_ROOM, "mid": MID_ROOM, "rich": RICH_ROOM},
+	"store": STORE_ROOM, "magazine": WAREHOUSE_ROOM,
+	"kitchen": KITCHEN_ROOM,
+	"study": {"poor": STUDY_MID, "mid": STUDY_MID, "rich": STUDY_RICH},
+	"hall": {"poor": MID_ROOM, "mid": MID_ROOM, "rich": HALL_RICH}, "audience": HALL_RICH,
+	"shop": SHOP_ROOM, "tavern": TEAHOUSE_ROOM, "bath": BATH_ROOM,
+	"library": LIBRARY_ROOM, "school": SCHOOL_ROOM, "workshop": WORKSHOP_ROOM,
+	"shrine": TEMPLE_ROOM, "xa_theodiga": TEMPLE_ROOM, "qb_dukhang": TEMPLE_ROOM, "antechamber": ANTECHAMBER_ROOM,
+	"xa_dream_nave": DREAM_HALL, "xa_waking": DREAM_HALL,
+	"dormitory": DORMITORY_ROOM, "barracks": BARRACKS_ROOM, "qb_hospital": HOSPITAL_ROOM,
+	"committee": COUNCIL_ROOM, "guard": GATE_ROOM, "xa_fort_guard": GATE_ROOM,
+	"xa_prism_work": ALCHEMY_ROOM, "xa_apothecary": ALCHEMY_ROOM, "xa_assay": TREASURER_ROOM,
+	"stable": STALL_ROOM,
+	# the citadel (kits/interiors/sets/xanadu-citadel.js) and the Pleasure Dome (78c's plan) room kinds (2026-12-11)
+	"lobby": ANTECHAMBER_ROOM, "xc_lobby": ANTECHAMBER_ROOM, "xc_kora": ANTECHAMBER_ROOM,
+	"armoury": GARRISON_HALL, "xc_mess": TEAHOUSE_ROOM, "xc_chancery": COUNCIL_ROOM, "office": STUDY_MID,
+	"xc_hall": HALL_RICH, "xc_reception": HALL_RICH, "xc_gifts": GIFTS_ROOM, "xc_audience": THRONE_HALL,
+	"xc_divan": PLEASURE_COURT, "xc_dayroom": PLEASURE_COURT, "xc_sultan_day": PLEASURE_COURT, "xc_dining": DINING_ROOM,
+	"xc_loggia": BAY_PAVILION, "xc_guest": BEDROOM_RICH, "xc_family": BEDROOM_RICH, "xc_bedchamber": BEDCHAMBER,
+	"xc_cage": BEDROOM_RICH, "xc_study": STUDY_RICH, "xc_treasury": TREASURER_ROOM, "xc_wardrobe": STORE_ROOM,
+	"xc_litter": STORE_ROOM, "xc_bath": BATH_ROOM, "xc_temple": TEMPLE_ROOM, "xc_cell": BEDROOM_POOR,
+	"xc_dome_feast": FEAST_HALL, "xc_harem": HAREM_ROOM, "xc_dorm": DORMITORY_ROOM,
+	"xc_music": MUSIC_ROOM, "xc_musicbox": MUSIC_ROOM,
+}
 const HALLS := {"throne": THRONE_HALL, "pleasure": PLEASURE_COURT, "bay": BAY_PAVILION, "serai": SERAI_HALL,
 	"garrison": GARRISON_HALL, "dream": DREAM_HALL}
 
@@ -584,7 +634,8 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 	var key := str(L.get("key", ""))
 	if EXACT.has(key):
 		_exact_into(res, L, EXACT[key])
-	elif XaRooms.walkable(key, int(L.get("v", 0))):
+	elif XaRooms.walkable(key, int(L.get("v", 0))) or key in XaRooms.OWN_WALLS:
+		# (the Pleasure Domes draw their own walls: not walkable from the set item's rectangles, but its rooms furnish)
 		_rooms_into(res, L, XaRooms.item(key, int(L.get("v", 0))))
 	elif ROOMS.has(key):
 		var lt := kit_lighting(str(L.get("kit", "xanadu")), key)
@@ -630,7 +681,7 @@ static func wealth_of(key: String) -> String:
 		return str(ROOMS[key][1])
 	if "poor" in key:
 		return "poor"
-	if "rich" in key or "governor" in key or "palace" in key or "court_house" in key:
+	if "rich" in key or "governor" in key or "palace" in key or "court_house" in key or "dome" in key or "xa_cit_" in key:
 		return "rich"
 	return "mid"
 
@@ -676,34 +727,114 @@ static func _rooms_into(res: Dictionary, L: Dictionary, it: Dictionary) -> void:
 		var sub := {"records": [], "beds": [], "dropped": []}
 		var RL := L.duplicate()
 		RL["id"] = "%s.%s" % [str(L.get("id", "")), str(R["id"])]
-		var ib := XaRooms.room_box(R)
-		if float(ib[3]) - float(ib[0]) < 1.6 or float(ib[5]) - float(ib[2]) < 1.6:
-			continue
-		_plan_into(sub, RL, ib, XaRooms.keepouts(it, R), table, bed_class if share > 0 else "", share)
-		var D := dims()
-		for r_v: Variant in (sub["records"] as Array):
-			var r: Dictionary = r_v
-			# a piece larger than the room (plan_room clamps it to the middle, where it still pokes through): dropped
-			var dm: Vector2 = D.get(str(r["key"]), Vector2.ZERO)
-			var q := int(r["q"])
-			var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
-			var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
-			if float(r["u"]) - hu < float(ib[0]) - 0.01 or float(r["u"]) + hu > float(ib[3]) + 0.01 \
-					or float(r["v"]) - hv < float(ib[2]) - 0.01 or float(r["v"]) + hv > float(ib[5]) + 0.01:
-				(res["dropped"] as Array).append(str(r["key"]))
-				if str(r.get("use", "")) == "bed":
-					sub["beds"] = (sub["beds"] as Array).filter(func(p: Vector2) -> bool: return p.distance_to(Vector2(float(r["x"]), float(r["z"]))) > 1.2)
+		var rboxes := XaRooms.room_boxes(R)
+		var cells: Array = []
+		var cell_rbox: Array = []
+		for rb_v: Variant in rboxes:
+			var rb: Array = rb_v
+			if float(rb[3]) - float(rb[0]) < 1.6 or float(rb[5]) - float(rb[2]) < 1.6:
 				continue
-			r["box"] = ib
-			r["rid"] = str(R["id"])
-			(res["records"] as Array).append(r)
+			for cb_v: Variant in _cells(rb, kind):
+				cells.append(cb_v)
+				cell_rbox.append(rb)
+		if cells.is_empty():
+			continue
+		var keep: Array = XaRooms.keepouts(it, R)
+		var Dm := dims()
+		var D := dims()
+		for ci in range(cells.size()):
+			var cb: Array = cells[ci]
+			var rb: Array = cell_rbox[ci]
+			var ctab: Array = table if ci == 0 else _fill_table(kind, table)
+			var CL := RL.duplicate()
+			if ci > 0:
+				CL["id"] = "%s~%d" % [str(RL["id"]), ci]
+			var cell_sub := {"records": [], "beds": [], "dropped": []}
+			_plan_into(cell_sub, CL, cb, keep, ctab, bed_class if (share > 0 and ci == 0) else "", share if ci == 0 else 0)
+			for r_v: Variant in (cell_sub["records"] as Array):
+				var r: Dictionary = r_v
+				# a piece larger than its sub-box (plan_room clamps it to the middle, where it still pokes through): dropped
+				var dm: Vector2 = D.get(str(r["key"]), Vector2.ZERO)
+				var q := int(r["q"])
+				var hu: float = (dm.y if q % 2 == 1 else dm.x) * 0.5
+				var hv: float = (dm.x if q % 2 == 1 else dm.y) * 0.5
+				if float(r["u"]) - hu < float(rb[0]) - 0.01 or float(r["u"]) + hu > float(rb[3]) + 0.01 \
+						or float(r["v"]) - hv < float(rb[2]) - 0.01 or float(r["v"]) + hv > float(rb[5]) + 0.01:
+					(res["dropped"] as Array).append(str(r["key"]))
+					if str(r.get("use", "")) == "bed":
+						cell_sub["beds"] = (cell_sub["beds"] as Array).filter(func(p: Vector2) -> bool: return p.distance_to(Vector2(float(r["x"]), float(r["z"]))) > 1.2)
+					continue
+				r["box"] = rb
+				r["rid"] = str(R["id"])
+				(sub["records"] as Array).append(r)
+				keep = keep + [[float(r["u"]), float(r["v"]), hu + 0.05, hv + 0.05]]
+			(sub["beds"] as Array).append_array(cell_sub["beds"])
+			(sub["dropped"] as Array).append_array(cell_sub["dropped"])
+		(res["records"] as Array).append_array(sub["records"])
 		(res["beds"] as Array).append_array(sub["beds"])
 		(res["dropped"] as Array).append_array(sub["dropped"])
 
 
 static func _area(R: Dictionary) -> float:
+	if R.has("rects"):
+		var a := 0.0
+		for q_v: Variant in (R["rects"] as Array):
+			var q: Array = q_v
+			a += maxf(0.0, float(q[2]) - float(q[0])) * maxf(0.0, float(q[3]) - float(q[1]))
+		if a > 0.0:
+			return a
 	var b: Array = R["box"]
 	return (float(b[2]) - float(b[0])) * (float(b[3]) - float(b[1]))
+
+
+## a great room (a palace hall, the Pleasure Dome's harem, a 30 m dining hall) is furnished cell by cell, each cell about a
+## MAX_ROOM: the room's own table in the cell at the middle of its back wall, the others a fill (2026-12-11: one table
+## spread over 700 m2 left the citadel's halls and the Dome's rooms looking empty). A sleeping room keeps one box.
+const CELL_ROOM := Vector2(12.0, 10.0)
+const LOUNGE_FILL := [
+	["xanadu_court_carpet", 0.5, 0.5, 0], ["xanadu_court_dining_couch", 0.5, 0.0, 0], ["xanadu_court_sorbet_table", 0.5, 0.45, 0],
+	["xanadu_court_floor_cushions", 0.2, 0.7, 0], ["xanadu_court_floor_cushions", 0.8, 0.7, 0], ["xanadu_court_lamp_tree", 0.0, 0.0, 0],
+]
+const FEAST_FILL := [
+	["xanadu_court_carpet", 0.5, 0.5, 0], ["xanadu_court_dining_couch", 0.0, 0.5, 1], ["xanadu_court_dining_couch", 1.0, 0.5, 3],
+	["xanadu_court_sorbet_table", 0.5, 0.5, 0], ["xanadu_court_lamp_tree", 0.5, 0.0, 0],
+]
+const HALL_FILL := [
+	["xanadu_court_carpet", 0.5, 0.5, 0], ["xanadu_court_masnad", 0.0, 0.5, 1], ["xanadu_court_masnad", 1.0, 0.5, 3],
+	["xanadu_court_lamp_tree", 0.5, 0.0, 0], ["xanadu_court_censer", 0.5, 1.0, 0],
+]
+
+
+static func _cells(ib: Array, kind: String) -> Array:
+	var w: float = float(ib[3]) - float(ib[0])
+	var d: float = float(ib[5]) - float(ib[2])
+	if BED_KINDS.has(kind) or (w <= MAX_ROOM.x and d <= MAX_ROOM.y):
+		return [ib]
+	var nx := maxi(1, int(ceil(w / CELL_ROOM.x)))
+	var nz := maxi(1, int(ceil(d / CELL_ROOM.y)))
+	var cw := w / float(nx)
+	var cd := d / float(nz)
+	var out: Array = []
+	var mid := nx / 2
+	for iz in range(nz):
+		for ix in range(nx):
+			var c := [float(ib[0]) + cw * ix, float(ib[1]), float(ib[2]) + cd * iz, float(ib[0]) + cw * (ix + 1), float(ib[4]),
+				float(ib[2]) + cd * (iz + 1)]
+			if iz == 0 and ix == mid:
+				out.push_front(c)
+			else:
+				out.append(c)
+	return out
+
+
+static func _fill_table(kind: String, table: Array) -> Array:
+	if kind == "xc_dome_feast" or kind == "xc_dining":
+		return FEAST_FILL
+	if kind in ["xc_audience", "xc_hall", "xc_reception", "xc_gifts", "audience", "hall"]:
+		return HALL_FILL
+	if kind.begins_with("xc_") or table == PLEASURE_COURT or table == HAREM_ROOM or table == BAY_PAVILION:
+		return LOUNGE_FILL
+	return table
 
 
 ## a hall's program: `hall` names a table in HALLS; `cfg` is the build_hall cfg (origin, w, d, back_wall);

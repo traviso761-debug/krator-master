@@ -635,7 +635,7 @@ placeFixed('xa_cit_palace', 0, 552, Math.PI, { kit: 'xanadu-citadel', v: 0, kind
 placeFixed('xa_pleasure_dome', -128, 476, 0, { kit: 'xanadu-garden', v: 0, kind: 'landmark' });
 placeFixed('xa_cit_temple', -122, 594, 0, { kit: 'xanadu-citadel', v: 0, kind: 'sacred' });
 placeFixed('xa_cit_envoys', -180, 565, Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
-placeFixed('xa_cit_barracks', -144, 428, 0, { kit: 'xanadu-citadel', v: 0, kind: 'military' });
+placeFixed('xa_cit_barracks', -180, 616, Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'military' });
 placeFixed('xa_cit_treasurer', 98, 438, -Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
 placeFixed('xa_mint_hall', 166, 492, -Math.PI * 0.5, { kit: 'xanadu-garden', v: 0, kind: 'work' });
 placeFixed('xa_cit_mines', 166, 428, 0, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
@@ -804,12 +804,13 @@ placeFixed('xa_windmill', 95, 1060, 0, { kit: 'xanadu', v: 0, kind: 'work' });
 const HOUSE_POOLS = {
   upper_royal: [
     { key: 'xa_rich_a_badgir', kit: 'xanadu-garden', wealth: 'rich', big: true, hh: 36 },
-    { key: 'xa_rich_c_badgir', kit: 'xanadu-garden', wealth: 'rich', big: true, hh: 34 },
     { key: 'xa_rich_a_palopo', kit: 'xanadu-garden', wealth: 'rich', big: true, hh: 32 },
     { key: 'xa_rich_a', kit: 'xanadu', wealth: 'rich', big: true, hh: 30 },
     { key: 'xa_rich_b', kit: 'xanadu', wealth: 'rich', big: true, hh: 34 },
-    { key: 'xa_rich_d', kit: 'xanadu-garden', wealth: 'rich', big: false, hh: 26 },
-    { key: 'xa_house_turk_a_badgir', kit: 'xanadu-garden', wealth: 'rich', big: false, hh: 26 },
+    { key: 'xa_rich_c', kit: 'xanadu', wealth: 'rich', big: true, hh: 30 },
+    { key: 'xa_andean_rich', kit: 'xanadu', wealth: 'rich', big: true, hh: 32 },
+    { key: 'xa_house_turk_b', kit: 'xanadu', wealth: 'rich', big: false, hh: 26 },
+    { key: 'xa_house_turk_a', kit: 'xanadu', wealth: 'rich', big: false, hh: 26 },
   ],
   bazaar_trade: [
     { key: 'xa_shops', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
@@ -817,7 +818,7 @@ const HOUSE_POOLS = {
     { key: 'xa_shop_turk_b', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
     { key: 'xa_house_turk_a', kit: 'xanadu', wealth: 'middle', big: false, hh: 26 },
     { key: 'xa_house_turk_b', kit: 'xanadu', wealth: 'middle', big: false, hh: 26 },
-    { key: 'xa_mid_a_badgir', kit: 'xanadu-garden', wealth: 'middle', big: false, hh: 22 },
+    { key: 'xa_shops_palopo', kit: 'xanadu-garden', wealth: 'middle', big: false, hh: 22 },
     { key: 'xa_workshop', kit: 'xanadu', wealth: 'middle', big: false, hh: 20 },
   ],
   hill_villa: [
@@ -834,8 +835,8 @@ const HOUSE_POOLS = {
     { key: 'xa_andean_poor', kit: 'xanadu', wealth: 'poor', big: false, hh: 18 },
     { key: 'xa_poor_c', kit: 'xanadu', wealth: 'poor', big: false, hh: 16 },
     { key: 'xa_mid_c', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
-    { key: 'xa_mid_d', kit: 'xanadu-garden', wealth: 'middle', big: false, hh: 22 },
-    { key: 'xa_poor_d', kit: 'xanadu-garden', wealth: 'poor', big: false, hh: 12 },
+    { key: 'xa_shop_turk_a', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
+    { key: 'xa_mid_b', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
     { key: 'xa_andean_mid', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
     { key: 'xa_mid_a', kit: 'xanadu', wealth: 'middle', big: false, hh: 20 },
     { key: 'xa_mid_b', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },

@@ -1,8 +1,8 @@
 {
   "format": "krator-town-lods-v1",
   "count": 32,
-  "total_tris": 1065379,
-  "total_bytes": 140662928,
+  "total_tris": 1064925,
+  "total_bytes": 140603000,
   "settlements": [
     {
       "slug": "lake_mouth",
@@ -251,8 +251,8 @@
       "name": "Erehwon City",
       "glb": "erehwon_city.glb",
       "lots": 2466,
-      "tris": 253895,
-      "bytes": 33515176,
+      "tris": 253441,
+      "bytes": 33455248,
       "mount_r": 9000.0,
       "drop_r": 16000.0
     },

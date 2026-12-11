@@ -240,7 +240,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
-		if str(L.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden"]:
+		if str(L.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden", "xanadu-citadel"]:
 			var nr := XaRooms.add_colliders(L, body)
 			if nr > 0:
 				nb += nr
@@ -266,7 +266,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 			var Lf: Dictionary = L_f
 			if bool(Lf.get("bridge", false)) or bool(Lf.get("gate", false)) or bool(Lf.get("garden", false)) or bool(Lf.get("walk_through", false)):
 				continue
-			if str(Lf.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden"]:
+			if str(Lf.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden", "xanadu-citadel"]:
 				furn_recs.append_array(XaFurnish.plan_lot(Lf)["records"])
 		if not furn_recs.is_empty():
 			var fz := XaFurnish.new()
