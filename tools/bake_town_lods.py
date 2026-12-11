@@ -191,6 +191,10 @@ class KitLibrary:
                         continue
                     V = self._acc(attrs["POSITION"]).astype(np.float32)
                     V = (np.c_[V, np.ones(len(V), dtype=np.float32)] @ m.T)[:, :3]
+                    # Skip the showcase-only lighthouse 140 m beam cones (multikit_city.gd skips them in world scenes
+                    # too): baked solid, a beam stood as a tall grey slab over the lake until the town itself mounted
+                    if key.startswith("xa_lighthouse") and len(V) and float((V.max(axis=0) - V.min(axis=0)).max()) > 80.0:
+                        continue
                     if "COLOR_0" in attrs:
                         C = self._acc(attrs["COLOR_0"]).astype(np.float32)[:, :3] * m_rgb[None, :]
                     else:
@@ -525,7 +529,8 @@ def main() -> None:
                     parts_C.append(fb[2])
 
             # Hillside stone plinth skirt down to terrain base so terraced rows never look floating from afar
-            if ly - lbase > 0.45 and not key.startswith("xa_atl_wall"):
+            # (never more than 40 m: a taller skirt means a lot whose y and base are in different frames)
+            if 0.45 < ly - lbase < 40.0 and not key.startswith("xa_atl_wall"):
                 pl = make_box_tris(lx, lbase - 0.8, ly + 0.05, lz, lw * 0.90, ld * 0.84, ry, plinth_col, top_cap=False)
                 if pl:
                     parts_T.append(pl[0])

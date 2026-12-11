@@ -1,8 +1,8 @@
 {
   "format": "krator-town-lods-v1",
   "count": 32,
-  "total_tris": 1042203,
-  "total_bytes": 137603692,
+  "total_tris": 1033481,
+  "total_bytes": 136452392,
   "settlements": [
     {
       "slug": "lake_mouth",
@@ -250,9 +250,9 @@
       "key": "erehwon_city",
       "name": "Erehwon City",
       "glb": "erehwon_city.glb",
-      "lots": 2589,
-      "tris": 230503,
-      "bytes": 30427432,
+      "lots": 2574,
+      "tris": 221997,
+      "bytes": 29304640,
       "mount_r": 9000.0,
       "drop_r": 16000.0
     },
@@ -311,8 +311,8 @@
       "name": "B\u0113-\u0100il \u2014 The Sultan's Fishponds",
       "glb": "south_bay_isle.glb",
       "lots": 43,
-      "tris": 2620,
-      "bytes": 346860,
+      "tris": 2404,
+      "bytes": 318352,
       "mount_r": 5500.0,
       "drop_r": 9500.0
     },

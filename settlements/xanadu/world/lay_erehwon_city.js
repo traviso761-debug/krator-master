@@ -282,11 +282,11 @@ function placeFixed(key, x, z, ry, opts) {
 // A. Formal Imperial Boulevards & Waterfront Esplanade
 addWay('avenue', 10.0, 'Sultans Boulevard West Carriageway', [[-16, -14], [-16, 48], [-16, 120], [-16, 138]]);
 addWay('avenue', 10.0, 'Sultans Boulevard East Carriageway', [[16, -14], [16, 48], [16, 120], [16, 138]]);
-addWay('avenue', 9.0, 'Golden Way Lower Ramp', [[0, 138], [0, 232]]);
-addWay('avenue', 9.0, 'Mid-Bluff Civic Promenade', [[-285, 223], [-16, 223], [0, 234], [0, 282], [84, 282]]);
-addWay('avenue', 8.0, 'Mid-Bluff North Promenade', [[44, 228], [308, 228]]);
-addWay('avenue', 8.0, 'Mid-Bluff South Promenade', [[-285, 302], [-50, 302]]);
-addWay('avenue', 9.0, 'Golden Way Upper Ramp', [[0, 282], [0, 384]]);
+addWay('avenue', 9.0, 'Golden Way Lower Ramp', [[0, 138], [0, 230]]);
+addWay('avenue', 9.0, 'Mid-Bluff Civic Promenade', [[-285, 230], [-16, 230], [0, 236], [0, 282], [84, 282]]);
+addWay('avenue', 8.0, 'Mid-Bluff North Promenade', [[44, 230], [308, 230]]);
+addWay('avenue', 6.0, 'Mid-Bluff South Promenade', [[-285, 301], [-50, 301]]);
+addWay('avenue', 9.0, 'Golden Way Upper Ramp', [[0, 282], [0, 392]]);
 
 // Waterfront Quay Esplanade -> Mainland East Lighthouse Headland
 addWay('avenue', 9.0, 'Lake Gate Harbour Esplanade', [[-315, -14], [-16, -14], [16, -14], [195, -14], [265, -8], [445, 22], [620, 18], [820, -28], [1065, -84]]);
@@ -294,15 +294,54 @@ addWay('avenue', 9.0, 'Lake Gate Harbour Esplanade', [[-315, -14], [-16, -14], [
 // Garden Boulevard (East-West axis across Lower Basin: Great Caravan Halt <-> Bazaar <-> Char-Bagh <-> Alph Bridges <-> East Slope)
 addWay('avenue', 8.5, 'Garden Boulevard', [[-945, 155], [-760, 125], [-520, 120], [-140, 120], [-16, 120], [16, 120], [140, 120], [214, 120], [510, 120]]);
 addWay('avenue', 7.5, 'Lower Harbour Cross Street', [[-520, 48], [-16, 48], [16, 48], [202, 48], [490, 72]]);
-addWay('avenue', 7.5, 'Upper Bazaar West Cross Street', [[-495, 180], [-52, 180]]);
-addWay('avenue', 7.5, 'Upper Alph East Cross Street', [[52, 180], [228, 180], [495, 180]]);
+// (The old Upper Bazaar / Upper Alph cross streets at Z 180 now sit on the lower terraces: replaced by the terrace lanes below.)
 
 // Theodiga Pilgrim & Barge-Portage Highway (matching xd.trail.0)
 addWay('avenue', 8.0, 'Theodiga Pilgrim Highway', [[202, 48], [376, 70], [623, 50], [870, 30], [990, -4], [1160, -24]]);
 
 // Formal Secondary Streets in Grand Bazaar (D5), Brocade/Lacquer Ward (D6), Caravan Halt & Iziz/Dasri Quarter (D7), & Upper Royal Villas (D10)
-for (const bx of [-455, -355, -250, -145]) addWay('street', 5.5, `Bazaar North-South ${bx}`, [[bx, 48], [bx, 180]]);
-for (const lx of [145, 280, 385, 495]) addWay('street', 5.5, `Alph Ward North-South ${lx}`, [[lx, lx < 200 ? 48 : 68], [lx, 180]]);
+for (const bx of [-455, -355, -250, -145]) addWay('street', 5.5, `Bazaar North-South ${bx}`, [[bx, 48], [bx, 144]]);
+for (const lx of [145, 280, 385, 495]) addWay('street', 5.5, `Alph Ward North-South ${lx}`, [[lx, lx < 200 ? 48 : 68], [lx, 144]]);
+
+// Terraced amphitheatre lanes (2026-12-11 rework, matches bake_erehwon_drawn_city_ground.py): every level bench of the
+// 5 lower tiers (Z 148..226, 15.6 m run) and 6 upper tiers (Z 304..392, 14.67 m run) carries a contour lane at its
+// downhill edge; houses line its uphill side only, fronts to the lake, backs set into the next riser.
+const TERR_LANES = [];
+const ssJs = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+function terraceLatHalf(z) {
+  if (z < 175) return 485;
+  if (z < 325) return 485 - 175 * ssJs(175, 245, z);
+  return 310 - 92 * ssJs(325, 400, z);
+}
+// the bake's tiers wander with the flanks' natural spurs: zf = Z - 0.5 * wave_flank(X)
+const waveFlank = x => (12 * Math.sin(x / 66) + 6 * Math.cos(x / 32)) * ssJs(260, 340, Math.abs(x));
+function alphXAt(z) {
+  for (let i = 1; i < ALPH_PTS.length; i++) {
+    const a = ALPH_PTS[i - 1], b = ALPH_PTS[i];
+    if ((z - a[1]) * (z - b[1]) <= 0) return a[0] + (b[0] - a[0]) * (z - a[1]) / ((b[1] - a[1]) || 1);
+  }
+  return 230;
+}
+function laneLine(z, x0, x1) {
+  const pts = [], n = Math.max(1, Math.ceil(Math.abs(x1 - x0) / 16));
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push([+x.toFixed(2), +(z + Math.max(0.5 * waveFlank(x), -2.0)).toFixed(2)]); }
+  return pts;
+}
+for (let k = 0; k < 4; k++) TERR_LANES.push({ z: 148 + 15.6 * k + 0.34 * 15.6 + 2.4, tier: `L${k + 1}` });
+for (let k = 0; k < 5; k++) TERR_LANES.push({ z: 304 + 14.667 * k + 0.34 * 14.667 + 2.4, tier: `U${k + 1}` });
+for (const L of TERR_LANES) {
+  const lat = Math.min(terraceLatHalf(L.z) - 55, 380); // (the bake terraces |X| < 392 only: the far flanks keep the smooth profile)
+  const ax = alphXAt(L.z);
+  // the West Bluff switchback's graded bench (bake: [-495,180] -> [-355,224], eased 16 m) cuts the lower west lanes' ends
+  const swX = (L.z >= 172 && L.z <= 232) ? -495 + (Math.min(224, Math.max(180, L.z)) - 180) / 44 * 140 + 40 : -1e9;
+  addWay('street', L.tier[0] === 'U' ? 3.6 : 4.0, `Terrace Lane ${L.tier} West`, laneLine(L.z, Math.max(-lat, swX), -29), { side: 1, terrace: L.tier });
+  if (ax - 16 > 60) addWay('street', L.tier[0] === 'U' ? 3.6 : 4.0, `Terrace Lane ${L.tier} East`, laneLine(L.z, 29, Math.min(lat, ax - 16)), { side: 1, terrace: L.tier });
+  if (lat > ax + 30) addWay('street', L.tier[0] === 'U' ? 3.6 : 4.0, `Terrace Lane ${L.tier} Alph East`, laneLine(L.z, ax + 16, lat), { side: 1, terrace: L.tier });
+}
+// Stair alleys straight up the tiers (the bake grades them through every lane's level: ~41 deg flights between lanes)
+// (the alleys' graded flights blend over ~6 m either side on the 4 m ground grid: no house stands in that band)
+for (const sx of [-300, -150, 150, 300]) { addWay('street', 3.5, `Terrace Stair Alley L ${sx}`, [[sx, 138], [sx, 226]], { alley: true }); addKeepRect(sx - 6.5, 146, sx + 6.5, 226); }
+for (const sx of [-100, 100]) { addWay('street', 3.5, `Terrace Stair Alley U ${sx}`, [[sx, 298], [sx, 386]], { alley: true }); addKeepRect(sx - 6.5, 302, sx + 6.5, 392); }
 
 // Great Caravan Halt & Iziz/Dasri Embassy Streets (D7)
 addWay('avenue', 7.5, 'Caravan & Embassy North Road', [[-880, -58], [-620, -52], [-455, -52], [-455, 48]]);
@@ -481,13 +520,13 @@ function buildTileableGarden(name, gx0, gz0, nc, nr, mode, skipFn) {
 
 // Central Sultan's Boulevard Rill Spine + Golden Way Axial Ceremonial Keep-Out (keeps random houses off the Palace Gate axis!)
 addKeepRect(-11, -12, 11, 146);
-addKeepRect(-54, 138, 54, 385);
+addKeepRect(-26, 138, 26, 393); // (narrowed 2026-12-11: the terraces' houses press right up to the Golden Way stair)
 for (let z = 0; z <= 128; z += 8) {
   let key = 'xa_rill', v = 2;
   if (z === 0) key = 'xa_rill_pool';
   else if (z === 48 || z === 120) { key = 'xa_star_court'; v = 0; }
   else if (z === 88) { key = 'xa_kiosk'; v = 0; }
-  else if (z === 128) { key = 'xa_gate_fall'; v = 0; }
+  else if (z === 128) { key = 'xa_rill_jets'; v = 1; } // (was xa_gate_fall: its tall arch blocked the axial view of the Palace Gate)
   else if (z % 24 === 0) { key = 'xa_rill_jets'; v = 1; }
   placeFixed(key, 0, z, 0, { kit: 'xanadu-garden', v, w: 8, d: 8, y: H(0, z) + 0.08, kind: 'garden', pad: -0.15, extra: { garden: true } });
 }
@@ -495,8 +534,8 @@ for (let z = 0; z <= 128; z += 8) {
 // 1A & 1B. Twin Public Pleasure Gardens of the Great Char-Bagh (flanking Sultan's Boulevard in D4)
 buildTileableGarden('West Great Char-Bagh Public Garden', -124, 60, 12, 6, 'public');
 buildTileableGarden('East Great Char-Bagh Public Garden', 36, 60, 12, 6, 'public');
-buildTileableGarden('South-West Char-Bagh Lotus Garden', -124, 132, 11, 4, 'public');
-buildTileableGarden('South-East Char-Bagh Baradari Garden', 44, 132, 11, 4, 'public');
+buildTileableGarden('South-West Char-Bagh Lotus Garden', -124, 132, 11, 2, 'public');
+buildTileableGarden('South-East Char-Bagh Baradari Garden', 44, 132, 11, 2, 'public');
 
 // 2. Mid-Bluff Grand Bath & Public Hot-Pool Promenade Garden (D8 West, around xa_grand_bath rotated E-W so 62m depth sits flat on shelf!)
 placeFixed('xa_grand_bath', -172, 268, Math.PI * 0.5, { kit: 'xanadu-garden', v: 0, kind: 'landmark' });
@@ -559,23 +598,24 @@ placeFixed('vern_shrine_small', -510, -28, 0, { kit: 'iziz-vernacular', v: 0, ki
 /* =========================================================================
    4. WALLED IMPERIAL CITADEL (D9: ONLY WALLED PRECINCT IN EREHWON)
    ========================================================================= */
-addKeepRect(-228, 370, 238, 658);
+addKeepRect(-228, 390, 238, 658);
 // Palace Gate on the X=0 Meridian facing North (-Z, ry = Math.PI) toward Golden Way, Bay Islet & Mount Abora
-placeFixed('xa_palace_gate', 0, 380, Math.PI, { kit: 'xanadu', v: 0, kind: 'military', extra: { gate: true } });
+// (2026-12-11: north wall moved back to Z 404 so the gate stands on the level landing at the head of the terraced Golden Way)
+placeFixed('xa_palace_gate', 0, 404, Math.PI, { kit: 'xanadu', v: 0, kind: 'military', extra: { gate: true } });
 
 // Citadel Slate Perimeter Walls (`xa_slate_wall` w=16m, stepped edge-to-edge every 16m with ZERO gaps!) & Bastions
-for (const [bx, bz] of [[-208, 380], [-112, 380], [112, 380], [208, 380], [208, 514], [208, 648], [112, 648], [-112, 648], [-208, 648], [-208, 514]]) {
+for (const [bx, bz] of [[-208, 404], [-112, 404], [112, 404], [208, 404], [208, 526], [208, 648], [112, 648], [-112, 648], [-208, 648], [-208, 526]]) {
   placeFixed('xa_slate_bastion', bx, bz, 0, { kit: 'xanadu-citadel', v: 0, kind: 'military', pad: -0.2 });
 }
 for (let wx = -192; wx <= 192; wx += 16) {
   if (Math.abs(wx) >= 22 && Math.abs(Math.abs(wx) - 112) > 6) {
-    placeFixed('xa_slate_wall', wx, 380, Math.PI, { kit: 'xanadu-citadel', v: 0, kind: 'military', pad: -0.3 });
+    placeFixed('xa_slate_wall', wx, 404, Math.PI, { kit: 'xanadu-citadel', v: 0, kind: 'military', pad: -0.3 });
     placeFixed('xa_slate_wall', wx, 648, 0, { kit: 'xanadu-citadel', v: 0, kind: 'military', pad: -0.3 });
   }
 }
 placeFixed('xa_slate_gate', 0, 648, Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'military', extra: { gate: true } });
-for (let wz = 396; wz <= 636; wz += 16) {
-  if (Math.abs(wz - 514) > 6) {
+for (let wz = 414; wz <= 638; wz += 16) {
+  if (Math.abs(wz - 526) > 6) {
     placeFixed('xa_slate_wall', -208, wz, -Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'military', pad: -0.3 });
     placeFixed('xa_slate_wall', 208, wz, Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'military', pad: -0.3 });
   }
@@ -586,10 +626,10 @@ placeFixed('xa_cit_palace', 0, 552, Math.PI, { kit: 'xanadu-citadel', v: 0, kind
 placeFixed('xa_pleasure_dome', -128, 476, 0, { kit: 'xanadu-garden', v: 0, kind: 'landmark' });
 placeFixed('xa_cit_temple', -122, 594, 0, { kit: 'xanadu-citadel', v: 0, kind: 'sacred' });
 placeFixed('xa_cit_envoys', -180, 565, Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
-placeFixed('xa_cit_barracks', -144, 412, 0, { kit: 'xanadu-citadel', v: 0, kind: 'military' });
+placeFixed('xa_cit_barracks', -144, 428, 0, { kit: 'xanadu-citadel', v: 0, kind: 'military' });
 placeFixed('xa_cit_treasurer', 98, 438, -Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
 placeFixed('xa_mint_hall', 166, 492, -Math.PI * 0.5, { kit: 'xanadu-garden', v: 0, kind: 'work' });
-placeFixed('xa_cit_mines', 166, 424, 0, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
+placeFixed('xa_cit_mines', 166, 428, 0, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
 placeFixed('xa_cit_chancellor', 92, 514, -Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
 placeFixed('xa_cit_vizier', 104, 594, -Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'civic' });
 placeFixed('xa_cit_kitchens', 174, 578, -Math.PI * 0.5, { kit: 'xanadu-citadel', v: 0, kind: 'work' });
@@ -598,7 +638,7 @@ placeFixed('xa_generator', 174, 622, 0, { kit: 'xanadu', v: 0, kind: 'work' });
 // Contiguous edge-to-edge 8m Citadel Palace Rill & Royal Parterre Gardens (keeping Palace Gate walk X=-12..+12 and Court Mint yard open!)
 for (let gz = 420; gz <= 476; gz += 8) {
   for (let gx = -64; gx <= 64; gx += 8) {
-    if (Math.abs(gx) <= 8) continue; // open 18m ceremonial walk straight from Palace Gate (0,380) -> Walk 1 goal (0,412) -> Throne Dais (0,492)
+    if (Math.abs(gx) <= 8) continue; // open 18m ceremonial walk straight from Palace Gate (0,404) -> Walk 1 goal (0,418) -> Throne Dais (0,492)
     let gk = 'xa_parterre', gv = (Math.abs(gx + gz) / 8) % 3, gry = 0;
     if (Math.abs(gx) === 40 && gz === 444) { gk = 'xa_baradari'; gv = gx < 0 ? 1 : 2; }
     else if (Math.abs(gx) === 40) { gk = 'xa_rill'; gry = 0; }
@@ -659,7 +699,7 @@ boats.push(
 );
 
 // Alph Stream Bridges (`xa_bridge`, local Z spans along road direction across the N-S stream -> ry = Math.PI * 0.5!)
-for (const [bid, bx, bz] of [['harbour', 196, -16], ['lower', 202, 48], ['garden', 214, 120], ['upper', 228, 180], ['midbluff', 252, 282]]) {
+for (const [bid, bx, bz] of [['harbour', 196, -16], ['lower', 202, 48], ['garden', 214, 120], ['midbluff', 252, 282]]) {
   placeFixed('xa_bridge', bx, bz, Math.PI * 0.5, {
     kit: 'xanadu', v: 2, w: 13, d: 20, h: 3,
     y: H(bx - 12, bz) + 0.35,
@@ -672,19 +712,19 @@ for (const [bid, bx, bz] of [['harbour', 196, -16], ['lower', 202, 48], ['garden
 placeFixed('xa_guild_gold', -202, 86, 0, { kit: 'xanadu-garden', v: 0, kind: 'trade' });
 placeFixed('xa_guild_spicer', -398, 86, 0, { kit: 'xanadu-garden', v: 0, kind: 'trade' });
 placeFixed('xa_guild_alch', -302, 86, 0, { kit: 'xanadu-garden', v: 0, kind: 'trade' });
-placeFixed('xa_guild_mason', -398, 158, Math.PI, { kit: 'xanadu-garden', v: 0, kind: 'trade' });
-placeFixed('xa_shops_palopo', -202, 158, Math.PI, { kit: 'xanadu-garden', v: 0, kind: 'trade' }); // Musical Banks Arcade
-placeFixed('xa_smithy', -302, 158, Math.PI, { kit: 'xanadu', v: 0, kind: 'work' });
+placeFixed('xa_guild_mason', -362, 800, 0, { kit: 'xanadu-garden', v: 0, kind: 'trade' }); // (moved off the new lower terraces: the masons keep the Citadel, on the Upper Royal tableland)
+placeFixed('xa_shops_palopo', -202, 136, Math.PI, { kit: 'xanadu-garden', v: 0, kind: 'trade' }); // Musical Banks Arcade
+placeFixed('xa_smithy', -302, 136, Math.PI, { kit: 'xanadu', v: 0, kind: 'work' });
 placeFixed('xa_generator', -485, 86, 0, { kit: 'xanadu', v: 1, kind: 'work' });
 
 // D6. Alph Stream Silk-Brocade (200), Reeling, Dye Works & Lacquerers' Quarter (60)
 placeFixed('xa_dye_works', 238, 76, 0, { kit: 'xanadu', v: 0, kind: 'work' });
-placeFixed('xa_watermill', 228, 156, -Math.PI * 0.5, { kit: 'xanadu', v: 0, kind: 'work' });
+placeFixed('xa_watermill', 224, 136, -Math.PI * 0.5, { kit: 'xanadu', v: 0, kind: 'work' });
 placeFixed('xa_loom_house', 325, 92, 0, { kit: 'xanadu', v: 0, kind: 'work' });
-placeFixed('xa_loom_house', 325, 158, Math.PI, { kit: 'xanadu', v: 1, kind: 'work' });
+placeFixed('xa_loom_house', 325, 136, Math.PI, { kit: 'xanadu', v: 1, kind: 'work' });
 placeFixed('xa_reeling_house', 432, 96, 0, { kit: 'xanadu', v: 0, kind: 'work' });
-placeFixed('xa_lacquer_works', 432, 162, Math.PI, { kit: 'xanadu-garden', v: 0, kind: 'work' });
-placeFixed('xa_lacquer_works', 468, 162, Math.PI, { kit: 'xanadu-garden', v: 1, kind: 'work' });
+placeFixed('xa_lacquer_works', 432, 136, Math.PI, { kit: 'xanadu-garden', v: 0, kind: 'work' });
+placeFixed('xa_lacquer_works', 468, 136, Math.PI, { kit: 'xanadu-garden', v: 1, kind: 'work' });
 
 // D7. Great Caravan Halt & Three Chartered Houses' Fondacos (Two Horns, Golden Tears, Rare Devisers)
 placeFixed('xa_caravanserai', -810, 84, 0, { kit: 'xanadu', v: 0, kind: 'trade' });
@@ -805,15 +845,15 @@ function pickHouse(rng, x, z, sl, rowPass) {
   return cands[Math.floor(rng.next() * cands.length)];
 }
 
-function canStandHouse(x, z, ry, w, d, isAtl) {
+function canStandHouse(x, z, ry, w, d, isAtl, terr) {
   if (x < -1120 || x > 1050 || z < -120 || z > 1150) return false;
   // Never encroach on Lake Erehwon shore (< 3.2 m over -520 m lake) or Alph Stream (< 10 m)
   const gr = lotGroundRange(x, z, ry, w, d);
   if (gr.lo < 1.8) return false;
-  if (gr.span > (isAtl ? 11.5 : 10.5)) return false;
+  if (gr.span > (terr ? terr.span : (isAtl ? 11.5 : 10.5))) return false;
   if (alphDist(x, z) < Math.max(w, d) * 0.5 + 7.5) return false;
   if (inKeepZone(x, z, w, d)) return false;
-  if (hitsWay(x, z, ry, w, d, isAtl ? 1.85 : 2.65)) return false;
+  if (hitsWay(x, z, ry, w, d, terr ? terr.wayPad : (isAtl ? 1.85 : 2.65))) return false;
   const obb = obbMake(x, z, ry, w, d, isAtl ? 0.04 : 0.48);
   for (const P of placed) {
     if (obbOverlap(obb, P.obb)) return false;
@@ -844,12 +884,15 @@ let totalPeople = 4200; // Citadel (1,200) + Dome (260) + Guild/Harbour/Caravan 
 const TARGET_PEOPLE = 35000;
 let houseSeq = 0;
 
+// the terrace lanes fill first so the amphitheatre is always built-up before the population cap is reached
+const WAY_ORDER = ways.map((w, i) => i).sort((a, b) => (ways[b].terrace ? 1 : 0) - (ways[a].terrace ? 1 : 0) || a - b);
 for (let rowPass = 0; rowPass < 2; rowPass++) {
-  for (let wi = 0; wi < ways.length; wi++) {
+  for (const wi of WAY_ORDER) {
     if (totalPeople >= TARGET_PEOPLE) break;
     const wy = ways[wi];
     if (/Golden Way|Prison Cliff|Esplanade/.test(wy.tag) && rowPass === 1) continue;
-    if (/Golden Way/.test(wy.tag)) continue;
+    if (/Golden Way/.test(wy.tag) || wy.alley) continue;
+    if (wy.terrace && rowPass === 1) continue; // one row a terrace bench (the next lane is right behind it)
     const rng = KRAND.stream(KRAND.child(SEED, `erway:${wi}:r${rowPass}`));
     const pts = wy.pts;
     const cum = [0];
@@ -859,6 +902,7 @@ for (let rowPass = 0; rowPass < 2; rowPass++) {
     const totLen = cum[cum.length - 1];
     for (const side of [-1, 1]) {
       if (totalPeople >= TARGET_PEOPLE) break;
+      if (wy.side && side !== wy.side) continue;
       let cursor = 4.0;
       while (cursor < totLen - 4.0) {
         if (totalPeople >= TARGET_PEOPLE) break;
@@ -866,20 +910,25 @@ for (let rowPass = 0; rowPass < 2; rowPass++) {
         if (!probe) break;
         const pnx = -probe.tz * side, pnz = probe.tx * side;
         const sl = slopeAt(probe.wx + pnx * 10, probe.wz + pnz * 10, 5);
-        const pick = pickHouse(rng, probe.wx + pnx * 12, probe.wz + pnz * 12, sl, rowPass);
+        // terrace benches: compact Atitlan rows only (a bench holds a <= 10 m deep house between its lane and the next)
+        const tr = wy.terrace ? rng.next() : -1;
+        const pick = wy.terrace
+          ? (tr < 0.74 ? { key: 'xa_atl_middle', kit: 'xanadu-atitlan', wealth: tr < 0.2 ? 'rich' : 'middle', atl: true, hh: 20 }
+                       : { key: 'xa_atl_poor', kit: 'xanadu-atitlan', wealth: 'poor', atl: true, hh: 16 })
+          : pickHouse(rng, probe.wx + pnx * 12, probe.wz + pnz * 12, sl, rowPass);
         const D = dimOf(pick.kit, pick.key);
         const gap = pick.atl ? (rng.next() < 0.16 ? 1.8 : 0.12) : (1.2 + rng.next() * 2.0);
         const centerS = cursor + gap + D.w * 0.5;
         const at = pointOnWayAt(pts, cum, centerS);
         if (!at) break;
         const nx = -at.tz * side, nz = at.tx * side;
-        const setback = rowPass === 0
+        const setback = wy.terrace ? (wy.w * 0.5 + D.d * 0.5 + 0.62) : rowPass === 0
           ? (wy.w * 0.5 + D.d * 0.5 + (pick.atl ? 1.55 : 3.1))
           : (wy.w * 0.5 + D.d * 0.5 + (pick.atl ? 12.8 : 22.5));
         const hx = at.wx + nx * setback, hz = at.wz + nz * setback;
         const hry = Math.atan2(-nx, -nz);
 
-        if (canStandHouse(hx, hz, hry, D.w, D.d, !!pick.atl)) {
+        if (canStandHouse(hx, hz, hry, D.w, D.d, !!pick.atl, wy.terrace ? { span: 15.5, wayPad: 0.12 } : null)) {
           const gr = lotGroundRange(hx, hz, hry, D.w, D.d);
           placed.push({
             id: `er:h:${houseSeq++}`,
@@ -924,9 +973,14 @@ for (const P of atlHouses) {
     [F, B] = [B, F];
   }
   const fMax = surfMax(P.x, P.z, P.ry, [-P.w * 0.42, 0, P.w * 0.42], [P.d * 0.5 - 1.1, P.d * 0.5 - 0.3, P.d * 0.5 + 0.6]);
-  const y = Math.max(Math.max(...B), fMax + 0.08);
-  const drop = Math.max(0, y - Math.min(...F));
   const DT = XATMOD.takes(P.wealth || 'middle');
+  // A house backed into a terrace riser taller than its deepest undercroft sets its back into the riser
+  // (rather than standing on stilts at the riser's top): its floor never more than a 'two-tall' drop over its front.
+  const ttPl = DT['two-tall'].plinth == null ? 0.22 : DT['two-tall'].plinth;
+  const yCap = Math.max(Math.min(...F), fMax - ttPl + 0.17) + DT['two-tall'].drop + 0.02;
+  const y = Math.max(Math.min(Math.max(...B), yCap), fMax + 0.08);
+  if (Math.max(...B) > y + 0.5) P.backSet = r3(Math.max(...B) - y);
+  const drop = Math.max(0, y - Math.min(...F));
   let form = 'flat';
   for (const fk in DT) {
     if (drop < DT[fk].take[0] || DT[fk].drop < DT[form].drop) continue;
@@ -1052,7 +1106,7 @@ const stations = [
   { id: 'xau_crucible_tilting_furnace',          name: 'CourtMintMeltFurnace',  x: 132.0,  z: 496.0, ry: -Math.PI * 0.5, half: 1.4 },
   { id: 'xau_mint_rolling_mill',                 name: 'CourtMintRollingMill',  x: 132.0,  z: 510.0, ry: -Math.PI * 0.5, half: 1.4 },
   { id: 'xau_mint_blank_cutter',                 name: 'CourtMintBlankCutter',  x: 144.0,  z: 524.0, ry: 0.0,            half: 1.2 },
-  { id: 'xw_bronze_field_gun_carriage',          name: 'PalaceGateCulverin',    x: -36.0,  z: 366.0, ry: Math.PI,        half: 1.6 },
+  { id: 'xw_bronze_field_gun_carriage',          name: 'PalaceGateCulverin',    x: -36.0,  z: 396.0, ry: Math.PI,        half: 1.6 },
   { id: 'flashing_eye_heliograph',               name: 'CitadelSouthHeliograph',x: 24.0,   z: 636.0, ry: 0.0,            half: 1.3 },
   { id: 'azure_dream_shutter_and_cot',           name: 'PleasureDomeDreamCot',  x: -66.0,  z: 472.0, ry: Math.PI * 0.5,  half: 1.3 },
 
@@ -1062,7 +1116,7 @@ const stations = [
   // Mid-Bluff Sacred, Hospital & Pilgrimage Circuit (D8 — seated flat on Z=234 Grand Temple forecourt!)
   { id: 'theodiga_great_prayer_wheel',           name: 'GrandTemplePrayerWheel',x: 148.0,  z: 234.0, ry: Math.PI,        half: 1.6 },
   { id: 'pil_tiered_votive_lamp_rack_rig',       name: 'GrandTempleVotiveRack', x: 132.0,  z: 234.0, ry: Math.PI,        half: 1.3 },
-  { id: 'pil_reliquary_procession_litter_rig',   name: 'GoldenWayReliquary',    x: 24.0,   z: 204.0, ry: Math.PI,        half: 1.5 },
+  { id: 'pil_reliquary_procession_litter_rig',   name: 'GoldenWayReliquary',    x: 30.0,   z: 221.0, ry: Math.PI,        half: 1.5 },
   { id: 'xau_gilders_roof_scaffold',             name: 'GrandTempleGilders',    x: 196.0,  z: 284.0, ry: Math.PI * 0.5,  half: 1.6 },
   { id: 'lily_opium_cake_press',                 name: 'WhiteLilyHospitalPress',x: 238.0,  z: 284.0, ry: -Math.PI * 0.5, half: 1.3 },
 
@@ -1085,7 +1139,7 @@ const stations = [
 
 const setpieces = [
   // Imperial Palanquins
-  { glb: 'res://data/vehicles/xanadu_palanquin.glb', root: '', name: 'PalaceGatePalanquin', x: 22.0, z: 366.0, ry: 2.8, box: [2.4, 2.2, 3.4] },
+  { glb: 'res://data/vehicles/xanadu_palanquin.glb', root: '', name: 'PalaceGatePalanquin', x: 24.0, z: 395.0, ry: 2.8, box: [2.4, 2.2, 3.4] },
   { glb: 'res://data/vehicles/xanadu_palanquin.glb', root: '', name: 'GrandBathPalanquin',  x: -142.0, z: 231.0, ry: 1.57, box: [2.4, 2.2, 3.4] },
 
   // Three Chartered Houses' Expat Factor Gates + Fondaco Stele + Iziz/Dasri Embassy Stele
@@ -1113,7 +1167,7 @@ const setpieces = [
   { glb: 'res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb', root: 'Pilgrim_XanaduCircuitChortenPillar',name: 'TeaSquareCircuitChorten',  x: 572.0, z: 246.0, ry: 0.4, box: [2.4, 4.4, 2.4] },
   { glb: 'res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb', root: 'Pilgrim_WaysideCisternRestShelter', name: 'WestSwitchbackSabil',      x: -346.0, z: 312.0, ry: 0.3, box: [3.6, 3.2, 3.2] },
   { glb: 'res://data/props/world/pilgrimage_diplomacy_trailside_kit.glb', root: 'Pilgrim_WaysideCisternRestShelter', name: 'EastSwitchbackSabil',      x: 472.0, z: 258.0, ry: -0.3, box: [3.6, 3.2, 3.2] },
-  { glb: 'res://data/xanadu/xanadu_oidong_trailside_kit.glb', root: 'Oidong_CourierRelayStele',          name: 'ChanceryRelayStele',       x: 36.0,  z: 366.0, ry: Math.PI, box: [1.5, 2.8, 1.5] },
+  { glb: 'res://data/xanadu/xanadu_oidong_trailside_kit.glb', root: 'Oidong_CourierRelayStele',          name: 'ChanceryRelayStele',       x: 36.0,  z: 396.0, ry: Math.PI, box: [1.5, 2.8, 1.5] },
   { glb: 'res://data/xanadu/xanadu_oidong_trailside_kit.glb', root: 'Oidong_ZenGraniteTriadAndManiWall', name: 'OrdersUplandManiWall',     x: 708.0, z: 1008.0, ry: -0.4, box: [3.8, 2.2, 1.8] },
   { glb: 'res://data/xanadu/xanadu_oidong_trailside_kit.glb', root: 'Longsong_QuietVaultStele',          name: 'OrdersSaffronQuietStele',  x: 662.0, z: 1008.0, ry: 0.3, box: [1.4, 2.6, 1.4] },
 
@@ -1122,7 +1176,7 @@ const setpieces = [
   { glb: 'res://data/props/trade/xau_gold_thread_spool_case.glb',     root: '', name: 'GoldThreadSpoolCase',    x: -182.0, z: 60.0,  ry: 0.1,  box: [1.1, 0.9, 0.9] },
   { glb: 'res://data/props/trade/xau_gold_leaf_packet_crate.glb',     root: '', name: 'GoldLeafPacketCrate',    x: -220.0, z: 60.0,  ry: -0.2, box: [1.1, 0.9, 0.9] },
   { glb: 'res://data/props/trade/brocade_bolt_stack.glb',             root: '', name: 'BrocadeBoltStack',       x: 334.0,  z: 78.0,  ry: 0.0,  box: [1.4, 1.1, 1.2] },
-  { glb: 'res://data/props/trade/refined_lacquer_jar_crate.glb',      root: '', name: 'LacquerJarCrate',        x: 432.0,  z: 188.0, ry: 0.15, box: [1.3, 1.0, 1.1] },
+  { glb: 'res://data/props/trade/refined_lacquer_jar_crate.glb',      root: '', name: 'LacquerJarCrate',        x: 450.0,  z: 136.0, ry: 0.15, box: [1.3, 1.0, 1.1] },
   { glb: 'res://data/props/trade/cacao_cake_stack.glb',               root: '', name: 'HarbourCacaoStack',      x: -218.0, z: 10.0,  ry: 0.4,  box: [1.3, 1.0, 1.2] },
   { glb: 'res://data/props/trade/tea_chest.glb',                      root: '', name: 'TeaSquareChestStack',    x: 602.0,  z: 214.0, ry: -0.3, box: [1.2, 1.0, 1.0] },
   { glb: 'res://data/props/trade/theodiga_deviser_artifact_crate.glb',root: '', name: 'DevisersFondacoCrate',   x: -662.0, z: 66.0,  ry: 0.2,  box: [1.4, 1.1, 1.2] },
@@ -1131,6 +1185,8 @@ const setpieces = [
 // Oil-dynamo avenue lamps along Sultan's Boulevard, Harbour Esplanade, Garden Boulevard & Citadel (`T.lit.s57bkv9741 = 0.35`)
 const lamps = [];
 for (let z = -12; z <= 148; z += 24) { lamps.push([-10.5, z]); lamps.push([10.5, z]); }
+// the Golden Way's two flights and the Palace Gate landing
+for (const z of [156, 172, 188, 204, 220, 312, 328, 344, 360, 376, 388]) { lamps.push([-6.8, z]); lamps.push([6.8, z]); }
 for (let x = -280; x <= 240; x += 36) lamps.push([x, -10.5]);
 for (let x = -480; x <= 480; x += 40) if (Math.abs(x) > 22) lamps.push([x, 114.5]);
 for (const fs of FOCAL_SQUARES) { lamps.push([fs.cx - 10, fs.cz - 10]); lamps.push([fs.cx + 10, fs.cz + 10]); }

@@ -158,6 +158,9 @@ func _walk_route(xf_frame: Transform3D, pts_xz: Array) -> Dictionary:
 	var hit0 := space.intersect_ray(rq0)
 	var y0 := float((hit0["position"] as Vector3).y) if not hit0.is_empty() else p0.y
 	var w := _make_walker(Vector3(p0.x, y0 + 0.22, p0.z))
+	# let the new body enter the physics space before its first move: settling it in its spawn frame could
+	# depenetrate it sideways and down through the ground heightmap (it fell through at the terrace stair alley)
+	await physics_frame
 
 	var tot_len := 0.0
 	for k in range(1, wps.size()):
@@ -187,6 +190,10 @@ func _walk_route(xf_frame: Transform3D, pts_xz: Array) -> Dictionary:
 			state["ticks"] = int(state["ticks"]) + 1
 			var pos := w.global_position
 			state["min_y"] = minf(float(state["min_y"]), pos.y)
+			if not state.has("sank_at") and int(state["ticks"]) % 8 == 0:
+				var lp := anchor.to_local(pos)
+				if lp.y < float(region.call("height_at", lp.x, lp.z)) - 6.0:
+					state["sank_at"] = lp
 			state["max_y"] = maxf(float(state["max_y"]), pos.y)
 			if int(state["ticks"]) % 4 == 0:
 				var hq := PhysicsRayQueryParameters3D.create(pos + Vector3(0.0, 0.45, 0.0), pos + Vector3(0.0, HEADROOM_M, 0.0))
@@ -243,7 +250,7 @@ func _run_audits() -> void:
 	var er_xf: Transform3D = er_mount.get("xf")
 
 	# 3. Physical 3D CharacterBody3D Walkability Routes across Erehwon City
-	var r_axial := await _walk_route(er_xf, [[-16, -12], [-16, 138], [0, 138], [0, 234], [0, 282], [0, 380], [0, 412]])
+	var r_axial := await _walk_route(er_xf, [[-16, -12], [-16, 138], [0, 138], [0, 234], [0, 282], [0, 392], [0, 404], [0, 422]])
 	ok("Walk 1: Lake Gate -> Sultan's Blvd -> 2-Flight Golden Way -> through Palace Gate into Citadel",
 		bool(r_axial["reached"]) and int(r_axial["headroom_hits"]) == 0,
 		"reached=%s ticks=%d headroom_hits=%d end=%s" % [str(r_axial["reached"]), int(r_axial["ticks"]), int(r_axial["headroom_hits"]), str(r_axial["end_pos"])])
@@ -251,7 +258,7 @@ func _run_audits() -> void:
 	var r_pub_gdn := await _walk_route(er_xf, [[-76, 48], [-76, 54.8], [-76, 68], [-76, 84]])
 	ok("Walk 2: Enter Public Char-Bagh Garden through xa_garden_gate & walk 8m tiles",
 		bool(r_pub_gdn["reached"]) and int(r_pub_gdn["headroom_hits"]) == 0,
-		"reached=%s headroom_hits=%d" % [str(r_pub_gdn["reached"]), int(r_pub_gdn["headroom_hits"])])
+		"reached=%s headroom_hits=%d end=%s hit=%s" % [str(r_pub_gdn["reached"]), int(r_pub_gdn["headroom_hits"]), str(r_pub_gdn["end_pos"]), str(r_pub_gdn.get("hit_collider", ""))])
 
 	var r_tmp_gdn := await _walk_route(er_xf, [[68, 228], [68, 239], [68, 252], [60, 252], [60, 268]])
 	ok("Walk 3: Enter Grand Temple & White Lily Physic Garden through xa_garden_gate",
@@ -266,7 +273,7 @@ func _run_audits() -> void:
 	var r_bridge := await _walk_route(er_xf, [[185, 120], [214, 120], [244, 120]])
 	ok("Walk 5: Cross Alph Meltwater Stream Bridge (xa_bridge + 20 deg ramps) into Brocade Ward",
 		bool(r_bridge["reached"]) and float(r_bridge["min_y"]) > -509.0,
-		"reached=%s min_y=%.2f" % [str(r_bridge["reached"]), float(r_bridge["min_y"])])
+		"reached=%s min_y=%.2f end=%s hit=%s" % [str(r_bridge["reached"]), float(r_bridge["min_y"]), str(r_bridge["end_pos"]), str(r_bridge.get("hit_collider", ""))])
 
 	var r_sw_west := await _walk_route(er_xf, [[-495, 180], [-355, 224], [-480, 282], [-335, 322], [-405, 355]])
 	ok("Walk 6: Climb Organic West Bluff Switchback into FS1 Silk-Villa Focal Square",
@@ -276,7 +283,17 @@ func _run_audits() -> void:
 	var r_sw_east := await _walk_route(er_xf, [[510, 120], [645, 152], [568, 192], [595, 228]])
 	ok("Walk 7: Climb Organic East Bluff Switchback into FS4 Tea-Press & Pilgrim Square",
 		bool(r_sw_east["reached"]),
-		"reached=%s ticks=%d" % [str(r_sw_east["reached"]), int(r_sw_east["ticks"])])
+		"reached=%s ticks=%d end=%s hit=%s" % [str(r_sw_east["reached"]), int(r_sw_east["ticks"]), str(r_sw_east["end_pos"]), str(r_sw_east.get("hit_collider", ""))])
+
+	# the terraced amphitheatre (2026-12-11): a level contour lane along the 2nd lower bench, and a stair alley up all 5 tiers
+	var r_lane := await _walk_route(er_xf, [[-262, 171.3], [-200, 171.3], [-140, 171.3], [-62, 171.3]])
+	ok("Walk 1b: Along Terrace Lane L2 West (level bench between Atitlan rows)",
+		bool(r_lane["reached"]) and int(r_lane["headroom_hits"]) == 0,
+		"reached=%s headroom_hits=%d end=%s" % [str(r_lane["reached"]), int(r_lane["headroom_hits"]), str(r_lane["end_pos"])])
+	var r_alley := await _walk_route(er_xf, [[-150, 140], [-150, 155.7], [-150, 171.3], [-150, 186.9], [-150, 202.5], [-150, 220]])
+	ok("Walk 1c: Climb Terrace Stair Alley L -150 from the Char-Bagh basin to the Mid-Bluff",
+		bool(r_alley["reached"]) and not r_alley.has("sank_at"),
+		"reached=%s ticks=%d end=%s min_y=%.1f sank_at=%s" % [str(r_alley["reached"]), int(r_alley["ticks"]), str(r_alley["end_pos"]), float(r_alley["min_y"]), str(r_alley.get("sank_at", "-"))])
 
 	# 4. Self-Contained Caves of Ice Mount + Cavern Walk-In + Dynamic Pin Relocation Audit
 	var ice_sc: Vector2 = ice_mount.get("origin_sc")

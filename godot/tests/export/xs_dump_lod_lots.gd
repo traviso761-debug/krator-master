@@ -179,7 +179,23 @@ func _initialize() -> void:
 			var sh_fn: Callable = sm.call("_height_fn", S)
 			var sr := st.split_and_resolve_lots(sh_fn)
 			var slots: Array = (sr["buildings"] as Array).duplicate()
-			slots.append_array(sr["gardens"] as Array)
+			# garden tiles keep their raw (relative / missing) y in split_and_resolve_lots: seat them exactly as
+			# XaSouthSitesTown's garden pass does, else a y=0 garden bakes a 515 m plinth skirt (the Bay Isle "tower")
+			for G_v: Variant in (sr["gardens"] as Array):
+				var GL: Dictionary = (G_v as Dictionary).duplicate()
+				var gx := float(GL["x"])
+				var gz := float(GL["z"])
+				var g_hi := float(sh_fn.call(gx, gz))
+				var g_lo := g_hi
+				for ox: float in [-3.6, 3.6]:
+					for oz: float in [-3.6, 3.6]:
+						var gh := float(sh_fn.call(gx + ox, gz + oz))
+						g_hi = maxf(g_hi, gh)
+						g_lo = minf(g_lo, gh)
+				if not (str(GL.get("y_mode", "live")) == "abs" and GL.has("y")):
+					GL["y"] = lerpf(g_lo, g_hi, 0.65) + 0.08
+				GL["base"] = minf(g_lo, float(GL["y"]))
+				slots.append(GL)
 			slots.append_array(st.boat_lots(sh_fn))
 			settlements.append({
 				"slug": "south_" + skey,
