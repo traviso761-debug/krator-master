@@ -8,6 +8,7 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KMoney := preload("res://krator/items/kmoney.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
+const TradeWindow := preload("res://krator/items/trade_window.gd")
 var fails := 0
 var passes := 0
 
@@ -113,5 +114,34 @@ func _init() -> void:
 	lg = KTrade.ledger(m, shop)
 	ok("and booked, the shop's ledger closes: till and stock", bool(lg["ok"]), str(lg))
 	ok("and the money's books close", m.check().is_empty(), str(m.check()))
+
+	# ---- the screen ---------------------------------------------------------------------------------------------------
+	shop["stock"]["kt_grain"] = 4.0
+	var win: PanelContainer = TradeWindow.new()
+	root.add_child(win)
+	var winv := KInventory.new(15.0)
+	win.call("bind", m, shop, winv, "player")
+	var wares: Tree = win.get("_wares")
+	var bag: Tree = win.get("_bag")
+	var rows: Array = []
+	for ti: TreeItem in wares.get_root().get_children():
+		rows.append([str(ti.get_metadata(0)), ti.get_text(0), ti.get_text(1), ti.get_text(2)])
+	ok("the screen lists each ware with its count and its price in rupees and Talents: %s" % str(rows), rows.size() >= 1 and str(rows[0][2]).begins_with("×") and str(rows[0][3]).contains("rupees") and str(rows[0][3]).contains("Talents"))
+	var note_b: TreeItem = bag.get_root().get_child(0)
+	ok("an empty bag says so, and what the shop buys is on its tip (%s)" % note_b.get_text(0), bag.get_root().get_child_count() == 1 and str(note_b.get_metadata(0)) == "" and note_b.get_tooltip_text(0).contains("It buys"))
+	var gi: TreeItem = null
+	for ti2: TreeItem in wares.get_root().get_children():
+		if str(ti2.get_metadata(0)) == "kt_grain":
+			gi = ti2
+	gi.select(0)
+	win.call("_update_buttons")
+	var bt: Button = win.get("_buy")
+	ok("a ware chosen, Buy names its price (%s)" % bt.text, not bt.disabled and bt.text.begins_with("Buy for "))
+	var traded: Array = []
+	win.connect("traded", func(k: String, g: String, n: int, _r: Dictionary) -> void: traded.append([k, g, n]))
+	win.call("_do_buy")
+	ok("and Buy trades through the shop's rules: one grain into the bag, the screen tells the host", winv.amount("kt_grain") == 1.0 and traded == [["buy", "kt_grain", 1]] and float(shop["stock"]["kt_grain"]) == 3.0, str(traded))
+	ok("the shop's ledger and the books still close", bool(KTrade.ledger(m, shop)["ok"]) and m.check().is_empty())
+	win.queue_free()
 	print("trade_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

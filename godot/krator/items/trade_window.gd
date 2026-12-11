@@ -21,19 +21,17 @@ var payer := ""
 var _title: Label
 var _purse: Label
 var _till: Label
-var _wares: ItemList
-var _bag: ItemList
+var _wares: Tree      # the shop's wares: good, how many, price each
+var _bag: Tree        # what the shop will buy out of the bag
 var _qty: SpinBox
 var _buy: Button
 var _sell: Button
 var _note: Label
-var _ware_ids: Array = []
-var _bag_ids: Array = []
 
 
 func _init() -> void:
 	name = "TradeWindow"
-	custom_minimum_size = Vector2(640, 420)
+	custom_minimum_size = Vector2(660, 470)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.082, 0.071, 0.054, 0.96)
 	sb.border_color = Color(0.76, 0.58, 0.26, 0.92)
@@ -56,16 +54,16 @@ func _init() -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.pressed.connect(close)
 	head.add_child(x)
-	var cols := HBoxContainer.new()
+	var cols := VBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override("separation", 10)
+	cols.add_theme_constant_override("separation", 6)
 	v.add_child(cols)
 	_wares = _column(cols, "For sale")
 	_bag = _column(cols, "The shop will buy")
-	_wares.item_selected.connect(func(_i: int): _bag.deselect_all(); _update_buttons())
-	_bag.item_selected.connect(func(_i: int): _wares.deselect_all(); _update_buttons())
-	_wares.item_activated.connect(func(_i: int): _do_buy())
-	_bag.item_activated.connect(func(_i: int): _do_sell())
+	_wares.item_selected.connect(func(): _bag.deselect_all(); _update_buttons())
+	_bag.item_selected.connect(func(): _wares.deselect_all(); _update_buttons())
+	_wares.item_activated.connect(_do_buy)
+	_bag.item_activated.connect(_do_sell)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)
@@ -98,7 +96,7 @@ func _init() -> void:
 	v.add_child(_note)
 
 
-func _column(parent: Container, head_s: String) -> ItemList:
+func _column(parent: Container, head_s: String) -> Tree:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(col)
@@ -106,11 +104,41 @@ func _column(parent: Container, head_s: String) -> ItemList:
 	h.text = head_s
 	h.add_theme_color_override("font_color", Color(0.86, 0.80, 0.68))
 	col.add_child(h)
-	var il := ItemList.new()
-	il.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	il.custom_minimum_size = Vector2(290, 260)
-	col.add_child(il)
-	return il
+	var tr := Tree.new()
+	tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tr.custom_minimum_size = Vector2(620, 140)
+	tr.columns = 3
+	tr.hide_root = true
+	tr.select_mode = Tree.SELECT_ROW
+	tr.set_column_expand(0, true)
+	tr.set_column_expand(1, false)
+	tr.set_column_custom_minimum_width(1, 56)
+	tr.set_column_expand(2, false)
+	tr.set_column_custom_minimum_width(2, 236)
+	col.add_child(tr)
+	return tr
+
+
+## a row of a table: the good's label, how many, and the price each; `g` the good it stands for ("" for a note)
+func _row(tr: Tree, g: String, label_s: String, n: int, price_s: String, tip: String = "") -> void:
+	var root := tr.get_root()
+	if root == null:
+		root = tr.create_item()
+	var ti := tr.create_item(root)
+	ti.set_text(0, label_s)
+	ti.set_metadata(0, g)
+	if g == "":
+		ti.set_custom_color(0, Color(0.62, 0.58, 0.50))
+		for c in 3:
+			ti.set_selectable(c, false)
+		return
+	ti.set_text(1, "×%d" % n)
+	ti.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
+	ti.set_text(2, price_s)
+	ti.set_text_alignment(2, HORIZONTAL_ALIGNMENT_RIGHT)
+	if tip != "":
+		for c in 3:
+			ti.set_tooltip_text(c, tip)
 
 
 func _small(parent: Container) -> Label:
@@ -152,10 +180,9 @@ func refresh() -> void:
 	var scur: String = str(shop["currency"])
 	_purse.text = "Your purse: " + str(money.call("format", int(money.call("balance", payer)), pcur, true))
 	_till.text = "The till: " + str(money.call("format", int(money.call("balance", str(shop["till"]))), scur, true))
-	var sel_w := _selected(_wares, _ware_ids)
-	var sel_b := _selected(_bag, _bag_ids)
+	var sel_w := _selected(_wares)
+	var sel_b := _selected(_bag)
 	_wares.clear()
-	_ware_ids.clear()
 	var stock: Dictionary = shop.get("stock", {}) as Dictionary
 	var goods: Array = (shop.get("prices", {}) as Dictionary).keys()
 	goods.sort()
@@ -166,11 +193,10 @@ func refresh() -> void:
 			continue
 		var each: String = str(money.call("format", int(shop["prices"][g]), scur, true))
 		var it := KTrade.item_of(shop, g)
-		_wares.add_item("%s  ×%d   %s each" % [KItems.label(it), have, each])
-		_wares.set_item_tooltip(_wares.item_count - 1, "%.1f kg each" % KItems.kg(it))
-		_ware_ids.append(g)
+		_row(_wares, g, KItems.label(it), have, each, "%.1f kg each" % KItems.kg(it))
+	if _wares.get_root() == null or _wares.get_root().get_child_count() == 0:
+		_row(_wares, "", "Nothing on the shelves just now", 0, "")
 	_bag.clear()
-	_bag_ids.clear()
 	var buys: Array = (shop.get("buys", {}) as Dictionary).keys()
 	buys.sort()
 	for g_v: Variant in buys:
@@ -179,27 +205,36 @@ func refresh() -> void:
 		if mine <= 0:
 			continue
 		var offer: String = str(money.call("format", int(shop["buys"][g]), scur, true))
-		_bag.add_item("%s  ×%d   %s each" % [KItems.label(KTrade.item_of(shop, g)), mine, offer])
-		_bag_ids.append(g)
-	_reselect(_wares, _ware_ids, sel_w)
-	_reselect(_bag, _bag_ids, sel_b)
+		_row(_bag, g, KItems.label(KTrade.item_of(shop, g)), mine, offer)
+	if _bag.get_root() == null or _bag.get_root().get_child_count() == 0:
+		var deals: Array = []
+		for g_v: Variant in buys:
+			deals.append(KItems.label(KTrade.item_of(shop, str(g_v))))
+		_row(_bag, "", "You carry nothing this shop buys" if not deals.is_empty() else "This shop buys nothing", 0, "")
+		if not deals.is_empty():
+			_bag.get_root().get_child(0).set_tooltip_text(0, "It buys: " + ", ".join(deals))
+	_reselect(_wares, sel_w)
+	_reselect(_bag, sel_b)
 	_update_buttons()
 
 
-func _selected(il: ItemList, ids: Array) -> String:
-	var s := il.get_selected_items()
-	return str(ids[s[0]]) if s.size() > 0 and s[0] < ids.size() else ""
+func _selected(tr: Tree) -> String:
+	var ti := tr.get_selected()
+	return str(ti.get_metadata(0)) if ti != null and ti.get_metadata(0) != null else ""
 
 
-func _reselect(il: ItemList, ids: Array, g: String) -> void:
-	var i := ids.find(g)
-	if i >= 0:
-		il.select(i)
+func _reselect(tr: Tree, g: String) -> void:
+	if g == "" or tr.get_root() == null:
+		return
+	for ti: TreeItem in tr.get_root().get_children():
+		if str(ti.get_metadata(0)) == g:
+			ti.select(0)
+			return
 
 
 func _update_buttons() -> void:
-	var gw := _selected(_wares, _ware_ids)
-	var gb := _selected(_bag, _bag_ids)
+	var gw := _selected(_wares)
+	var gb := _selected(_bag)
 	var n := int(_qty.value)
 	_buy.disabled = gw == ""
 	_sell.disabled = gb == ""
@@ -214,14 +249,14 @@ func _update_buttons() -> void:
 
 
 func _do_buy() -> void:
-	var g := _selected(_wares, _ware_ids)
+	var g := _selected(_wares)
 	if g == "":
 		return
 	_settle("buy", g, KTrade.buy(money, shop, inv, payer, g, int(_qty.value)))
 
 
 func _do_sell() -> void:
-	var g := _selected(_bag, _bag_ids)
+	var g := _selected(_bag)
 	if g == "":
 		return
 	_settle("sell", g, KTrade.sell(money, shop, inv, payer, g, int(_qty.value)))
