@@ -12,7 +12,8 @@ extends RefCounted
 ##   High Rift: the valley's opal canes; the Mirror's and the Coulee's golden larches; the Wedge treeless; the Gjar's opal canes
 ## Over the treeline (the placer's alpine zone) the woody species give way, but for the cold-hearth spindle, which stands on the
 ## ground's own heat. The border is a dithered ecotone BAND wide, as God's Hearth's and Opal Valley's.
-## [G data] except build_protos, which builds and dresses meshes (on the main thread: oh_flora.gd binds its textures as it builds).
+## [G data] except build_protos, which builds and dresses meshes (on the placer's worker, into a library of its own that the
+## placer merges between lattices: xa_flora.gd _merge_oh).
 
 const KRand := preload("res://tests/rand/krand.gd")
 const Smp := preload("res://krator/biome_testbed_sampler.gd")
@@ -176,7 +177,8 @@ static func lotus_at(sx: float, sz: float) -> bool:
 
 ## the stations' prototypes into the placer's library: oh_flora.gd's own build (every species in its five stages, dressed with
 ## its 1K library cards and barks), each mesh cut into one part per surface (the placer draws one multimesh per part, with the
-## part's material as its override). Its parts are marked so the placer's own dresser passes them by. Main thread.
+## part's material as its override). Its parts are marked so the placer's own dresser passes them by. Runs on a
+## worker: it touches only the dictionaries it is handed.
 static func build_protos(protos: Dictionary, by_species: Dictionary, repo: String, tex_cache: Dictionary) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var built := {}

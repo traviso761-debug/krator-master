@@ -282,6 +282,14 @@ func _finish_job() -> void:
 	var sn := _snap()
 	results[-1]["render_gpu_ms"] = sn["render_gpu_ms"]
 	results[-1]["render_cpu_ms"] = sn["render_cpu_ms"]
+	# --groups: the drawn load split by group (tests/perf_groups.gd), the largest first
+	if OS.get_cmdline_user_args().has("--groups") and ResourceLoader.exists("res://tests/perf_groups.gd"):
+		var G: Dictionary = (load("res://tests/perf_groups.gd") as GDScript).call("count", scene)
+		results[-1]["groups"] = G
+		var ks: Array = G.keys()
+		ks.sort_custom(func(x: String, y: String) -> bool: return int(G[x]["surfaces"]) > int(G[y]["surfaces"]))
+		for k: String in ks.slice(0, 14):
+			print("      %-34s %5d nodes %6d surfaces %8d instances %6d shadow" % [k, G[k]["nodes"], G[k]["surfaces"], G[k]["instances"], G[k]["shadow_surfaces"]])
 	print("%s  %-16s %5.2f h  %6.1f fps (p50 %.2f ms, 1%% worst %.2f ms; gpu %.1f ms, render cpu %.1f ms)  %d draws, %d prims, %d of %d frames drawn" % ["PASS" if good else "FAIL", str(st[0]), hr, fps, p50, p99, float(sn["render_gpu_ms"]), float(sn["render_cpu_ms"]), dc, prims, drawn, MEASURE])
 
 

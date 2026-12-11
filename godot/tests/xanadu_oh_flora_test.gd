@@ -3,6 +3,7 @@ extends SceneTree
 ## Headless, on the drawn Xanadu sphere at 1:20:
 ##   & <godot> --headless --path godot --script res://tests/xanadu_oh_flora_test.gd '--' --drawn --no-grass --no-strongbow --no-oh
 ## Checks, each with a negative:
+##   - the library is built on a worker and merged in under 20 ms (negative: the build itself takes seconds)
 ##   - the library is the stations' own (oh_flora.gd: ten species in five stages, every part with its surface's dress)
 ##   - the masks read inside at every station (negative: 8 km out reads outside both)
 ##   - the stations' species are picked round each station (negative: 8 km out none is)
@@ -88,6 +89,10 @@ func _audit(fl: Node) -> void:
 	ok("the library is the stations' own (oh_flora.gd, ten species in five stages)", int(st.get("protos", 0)) == 50 and XaOH.loaded(), str(st))
 	if st.is_empty():
 		return
+	# built on a worker; the main thread pays only the merge (negative: the build's own time, which it paid before)
+	var merge_ms := float(st.get("merge_us", 1e9)) / 1000.0
+	ok("built on a worker, merged on the main thread in under 20 ms", bool(st.get("worker", false)) and merge_ms < 20.0, "merge %.2f ms" % merge_ms)
+	ok("  negative: the build itself would have frozen the main thread", float(st.get("ms", 0)) > 20.0 * 10.0, "build %d ms" % int(st.get("ms", 0)))
 	var protos: Dictionary = fl.get("protos")
 	var undressed := 0
 	var parts := 0

@@ -155,11 +155,16 @@ func _adopt_lib() -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 	# Oidong Valley's and the High Rift's own flora (xa_oh.gd: oh_flora.gd's five-stage species, already dressed), after the
-	# dresser so its passes never see their parts
+	# dresser so its passes never see their parts. Built on a worker into its own library (7.4 s on the main thread froze the
+	# walk), merged in _process between lattices (_merge_oh)
 	if lib_ok and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("oh") and XaOH.load_masks():
 		var repo_oh := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
-		oh_stats = XaOH.build_protos(protos, by_species, repo_oh, {})
-		print("xa_flora: Oidong & High Rift: %d prototypes (%d species in %d stages, %d vertices) in %d ms" % [oh_stats["protos"], oh_stats["species"], oh_stats["stages"], oh_stats["vertices"], oh_stats["ms"]])
+		_oh_lib = {}
+		_oh_task = WorkerThreadPool.add_task(func() -> void:
+			var P := {}
+			var B := {}
+			var st := XaOH.build_protos(P, B, repo_oh, {})
+			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
@@ -185,7 +190,9 @@ var ribbon_stats := {}
 var crown_stats := {}
 var oriental_stats := {}
 var station_stats := {}
-var oh_stats := {}                  # Oidong Valley's and the High Rift's prototypes (xa_oh.gd)
+var oh_stats := {}                  # Oidong Valley's and the High Rift's prototypes (xa_oh.gd), once merged
+var _oh_task := -1                  # their build on a worker
+var _oh_lib := {}                   # what it built: {protos, by_species, stats}
 var gh_stats := {}                  # God's Hearth's prototypes (xa_godshearth.gd): its four trees in five stages, three floor species
 var opal_stats := {}                # Opal Valley's prototypes (xa_opal.gd): natives in their stages, the stations' floor
 var _dream_air: Node3D = null
@@ -1559,7 +1566,7 @@ func loading() -> bool:
 
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
-	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
+	return loading() or _task != -1 or _oh_task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
 
 
 ## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
@@ -2509,6 +2516,8 @@ func _process(_dt: float) -> void:
 			_task = -1
 			_apply(_res)
 		return
+	if _oh_task != -1 and WorkerThreadPool.is_task_completed(_oh_task):
+		_merge_oh()
 	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()
@@ -2516,7 +2525,29 @@ func _process(_dt: float) -> void:
 		_request(c)
 
 
+## Oidong's and the High Rift's library, built on its worker, joins the placer's: only here, with no lattice in flight (a
+## lattice reads protos and by_species on its worker), and the lattice asked for again so it draws them
+func _merge_oh() -> void:
+	WorkerThreadPool.wait_for_task_completion(_oh_task)
+	_oh_task = -1
+	if _oh_lib.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	protos.merge(_oh_lib["protos"] as Dictionary, true)
+	by_species.merge(_oh_lib["by_species"] as Dictionary, true)
+	var st: Dictionary = _oh_lib["stats"]
+	st["merge_us"] = Time.get_ticks_usec() - t0
+	st["worker"] = true
+	_oh_lib = {}
+	oh_stats = st
+	_centre = Vector2(INF, INF)
+	print("xa_flora: Oidong & High Rift: %d prototypes (%d species in %d stages, %d vertices) in %d ms on a worker, merged in %d us" % [st["protos"], st["species"], st["stages"], st["vertices"], st["ms"], st["merge_us"]])
+
+
 func _exit_tree() -> void:
+	if _oh_task != -1:
+		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()
 		_dream_air = null
