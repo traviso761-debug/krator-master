@@ -215,6 +215,8 @@ var abl: Array = []                    # [name, Node3D or null for the baseline]
 var abl_wait := 0
 var abl_cpu: Array = []
 var abl_ms: Array = []
+var abl_gpu: Array = []
+var abl_prims: Array = []
 var abl_t := 0
 var abl_res: Array = []
 
@@ -234,7 +236,7 @@ func _ablate_start() -> void:
 					if k is Node3D:
 						cands.append(k)
 	if OS.get_cmdline_user_args().has("--ablate=settings"):
-		cands = []
+		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
 	for c: Node3D in cands:
 		if c.visible:
 			abl.append([str(scene.get_path_to(c)), c])
@@ -250,13 +252,15 @@ func _ablate_start() -> void:
 		"objects_in_frame": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)}
 	print("  render state: ", JSON.stringify(st))
 	results[-1]["render_state"] = st
-	for k: String in ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate"]:
+	for k: String in ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]:
 		abl.append([k, k])
 	abl.append(["(baseline again)", null])
 	abl_i = 0
 	abl_wait = 0
 	abl_cpu = []
 	abl_ms = []
+	abl_gpu = []
+	abl_prims = []
 	print("  ablating %d groups at the last stop" % (abl.size() - 2))
 
 
@@ -301,6 +305,9 @@ func _setting(k: String, on: bool) -> void:
 			if sun: sun.shadow_enabled = abl_saved if on else false
 		"root_process":
 			scene.set_process(on)
+		_ when k.begins_with("ground:"):
+			var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
+			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
 		_ when k.begins_with("skip:"):
 			var ps: Dictionary = scene.get("perf_skip")
 			if on:
@@ -345,15 +352,21 @@ func _ablate_step() -> bool:
 	if abl_wait > ABL_WARM:
 		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
 		abl_ms.append(float(now - abl_t) / 1000.0)
+		abl_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+		abl_prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	abl_t = now
 	if abl_cpu.size() < ABL_FRAMES:
 		return false
 	abl_cpu.sort()
 	abl_ms.sort()
+	abl_gpu.sort()
 	var cpu: float = abl_cpu[abl_cpu.size() / 2]
 	var ms: float = abl_ms[abl_ms.size() / 2]
-	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "frame_ms": snappedf(ms, 0.01)})
-	print("    %-60s render cpu %6.2f ms  frame %6.2f ms" % [str(e[0]).left(60), cpu, ms])
+	var gpu: float = abl_gpu[abl_gpu.size() / 2]
+	abl_prims.sort()
+	var prims: float = abl_prims[abl_prims.size() / 2]
+	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01)})
+	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims)])
 	if e[1] is String:
 		_setting(e[1], true)
 	elif e[1] != null:
@@ -363,6 +376,8 @@ func _ablate_step() -> bool:
 	abl_wait = 0
 	abl_cpu = []
 	abl_ms = []
+	abl_gpu = []
+	abl_prims = []
 	if abl_i >= abl.size():
 		results[-1]["ablation"] = abl_res
 		abl_i = -2
