@@ -102,15 +102,14 @@ func _physics_process(_dt: float) -> bool:
 		v["place_id"] = stall
 		v["task"] = "shop"
 		v["spot"] = (places[stall] as Dictionary)["door"]
-		var money: Dictionary = sim.get("money")
-		var m0 := float(money["market_talents"])
+		var m0 := float(sim.call("_acct_t", "guild:bazaar"))
 		sim.call("_visitor_arrived", v, now)
-		var paid_a := float(money["market_talents"]) - m0
+		var paid_a := float(sim.call("_acct_t", "guild:bazaar")) - m0
 		var bought_a := str(v["bought"])
 		news.learn("notice:" + stall, wn, now)
-		m0 = float(money["market_talents"])
+		m0 = float(sim.call("_acct_t", "guild:bazaar"))
 		sim.call("_visitor_arrived", v, now)
-		var paid_b := float(money["market_talents"]) - m0
+		var paid_b := float(sim.call("_acct_t", "guild:bazaar")) - m0
 		ok("a caravaneer at a stall buys what is dear at home (%s), and pays over the usual once the stall has heard: %.2f talents, then %.2f" % [bought_a, paid_a, paid_b],
 			bought_a == ware and paid_a > 0.0 and paid_b > paid_a * 1.15 and int((sim.get("metrics") as Dictionary).get("news_premium_sales", 0)) >= 1)
 

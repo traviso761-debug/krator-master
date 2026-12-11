@@ -130,13 +130,16 @@ func _physics_process(_dt: float) -> bool:
 
 	# an empty treasury has only its guards
 	var t_now := float(sim.get("sim_minute"))
-	var held := float(money["treasury_talents"])
-	money["market_talents"] = float(money["market_talents"]) + held          # (moved, not lost: the books stay whole)
-	money["treasury_talents"] = 0.0
+	# (the treasury's money moved aside, not lost: the books stay whole)
+	var km: RefCounted = sim.get("kmoney")
+	var held_t: int = int(km.call("balance", "treasury:skywatch"))
+	var held_r: int = int(km.call("balance", "crown:skywatch"))
+	km.call("pay", "treasury:skywatch", "guild:bazaar", held_t, "aside")
+	km.call("pay", "crown:skywatch", "changer:rupee", held_r, "aside")
 	var crack0 := int(m2.get("unrest_crackdowns", 0))
 	sim.call("_unrest_answer", {"measure": "relief", "grievance": u.grievance()}, int(floorf(t_now / 60.0)) + 1)
-	money["treasury_talents"] = held
-	money["market_talents"] = float(money["market_talents"]) - held
+	km.call("pay", "guild:bazaar", "treasury:skywatch", held_t, "back")
+	km.call("pay", "changer:rupee", "crown:skywatch", held_r, "back")
 	ok("with nothing in the treasury the answer is a crackdown, which rankles after", int((sim.get("metrics") as Dictionary).get("unrest_crackdowns", 0)) == crack0 + 1 and u.presses.has("crackdown"))
 
 	# the player: past strike, and over the rim

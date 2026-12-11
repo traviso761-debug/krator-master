@@ -21,6 +21,19 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
+const KMoney := preload("res://krator/items/kmoney.gd")
+const KTrade := preload("res://krator/items/ktrade.gd")
+## Money (the owner, 2026-12-11; LORE.md, "Coinage is settled"): Jimjam's coin is the rupee, 12 to the Izani Talent.
+## Households, tills and the Crown's purse for wages keep rupees; the Raja's treasury, the bazaar's merchant houses
+## (who deal with the caravans) and the player keep Talents, changed at the money changers less their spread.
+const RUPEES_PER_TALENT := 12.0
+const MONEY_SPREAD := 0.03
+const TILL_FLOAT_T := 2.5                  # what a till keeps back from the excise, Talents' worth
+const SHOP_BUY_SHARE := 0.6
+const TILL_EXCISE := 0.25                  # of a till's day's takings over its float: the Crown's excise
+const TILL_KEEPER := 0.15                  # ... the keeper's household's share (the rest pays the merchant houses for the goods)                # what a shop pays for a good, of what it sells it for
+const PLAYER_PURSE_T := 40.0               # the player's purse on arrival, Talents
+const WAGE_T := 0.35                       # a day's wage from the Crown, Talents' worth (paid in rupees)
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
 const KCrime := preload("res://krator/crime.gd")
@@ -315,9 +328,11 @@ var _last_hour_bucket: int = -1
 var _last_day_bucket: int = -1
 var imports_enabled: bool = true
 
+## the town's books (krator/items/kmoney.gd: accounts in rupees and Talents); `money` keeps the ledger's totals in
+## Talents' worth and the flows by kind
+var kmoney: RefCounted = null
+signal trade_requested(pid: String, keeper_idx: int)   # the player asked a shopkeeper to trade: the host opens its screen
 var money: Dictionary = {
-	"treasury_talents": 640.0,
-	"market_talents": 260.0,
 	"opening": 0.0,
 	"in": 0.0,
 	"out": 0.0,
@@ -480,6 +495,7 @@ func setup_simulation(
 	_spawn_economy_carts_and_caravans()
 	_build_storage_containers()
 	_seed_initial_stocks_within_budgets()
+	_open_money()
 	reset_ledger()
 	_load_fauna_draft_beasts()
 	_build_embodiment_multimeshes()
@@ -2216,7 +2232,7 @@ func _populate_village(target_n: int) -> void:
 			"kit": kit_c,
 			"tools_in_hand": false,
 			"tool_wear": rng.randf_range(0.04, 0.22) if is_hero else rng.randf_range(0.05, 0.45),
-			"wallet_talents": 18.0 if is_hero else rng.randf_range(2.5, 8.5),
+			"purse_seed_t": 18.0 if is_hero else rng.randf_range(2.5, 8.5),
 			"carrying_good": "",
 			"carrying_qty": 0.0,
 			"porter_cargo_good": "",
@@ -4335,10 +4351,99 @@ func get_total_city_holdings() -> Dictionary:
 
 
 func get_total_money_talents() -> float:
-	var tot_m: float = float(money["treasury_talents"]) + float(money["market_talents"])
-	for c: Dictionary in citizens:
-		tot_m += float(c.get("wallet_talents", 0.0))
+	if kmoney == null:
+		return 0.0
+	var tot_m: float = 0.0
+	for id_v: Variant in kmoney.get("order"):
+		tot_m += _acct_t(str(id_v))
 	return tot_m
+
+
+# ---- money: accounts, units ------------------------------------------------------------------------------------------
+
+## the books: the Raja's treasury (Talents) and the Crown's purse for wages (rupees), the bazaar's merchant houses
+## (Talents), a till for every shop (rupees, its keeper's), a purse for every citizen (rupees), the player's (Talents),
+## and the money changers'
+func _open_money() -> void:
+	kmoney = KMoney.new({
+		"talent": {"name": "Izani Talent", "talent": 1.0, "unit": "Talents"},
+		"rupee": {"name": "rupee", "talent": 1.0 / RUPEES_PER_TALENT, "unit": "rupees"},
+	}, MONEY_SPREAD)
+	kmoney.mint("changer:talent", _mt(400.0), "opening")
+	kmoney.mint("changer:rupee", _mr(500.0), "opening")
+	kmoney.account({"id": "treasury:skywatch", "owner": "raja", "kind": "treasury", "currency": "talent", "settlement": "skywatch", "name": "the Raja's treasury"})
+	kmoney.account({"id": "crown:skywatch", "owner": "raja", "kind": "treasury", "currency": "rupee", "settlement": "skywatch", "name": "the Crown's purse for wages"})
+	kmoney.account({"id": "guild:bazaar", "owner": "bazaar", "kind": "guild", "currency": "talent", "settlement": "skywatch", "name": "the bazaar's merchant houses"})
+	kmoney.mint("treasury:skywatch", _mt(560.0), "opening")
+	kmoney.mint("crown:skywatch", _mr(80.0), "opening")
+	kmoney.mint("guild:bazaar", _mt(240.0), "opening")
+	for pid: String in places:
+		var p: Dictionary = places[pid]
+		if (p.get("shop", []) as Array).is_empty():
+			continue
+		var keeper: int = -1
+		for c: Dictionary in citizens:
+			if str(c.get("work_id", "")) == pid and not bool(c.get("is_hero", false)):
+				keeper = int(c["idx"])
+				break
+		p["keeper"] = keeper
+		kmoney.account({"id": "till:" + pid, "owner": pid, "kind": "workplace", "currency": "rupee", "settlement": "skywatch",
+			"owned_by": ("cit:%d" % keeper) if keeper >= 0 else null, "name": str(p.get("name", pid)) + "'s till"})
+		kmoney.mint("till:" + pid, _mr(TILL_FLOAT_T), "opening")
+	for c: Dictionary in citizens:
+		var aid := "cit:%d" % int(c["idx"])
+		kmoney.account({"id": aid, "owner": str(c["id"]), "kind": "household", "currency": "rupee", "settlement": "skywatch", "name": str(c["name"])})
+		kmoney.mint(aid, _mr(float(c.get("purse_seed_t", 0.0))), "opening")
+		c.erase("purse_seed_t")
+	kmoney.account({"id": "player", "owner": "player", "kind": "player", "currency": "talent", "settlement": null, "name": "your purse"})
+	kmoney.mint("player", _mt(PLAYER_PURSE_T), "opening")
+
+
+## Talents to hundredths of a Talent, and a Talents' worth to hundredths of a rupee
+static func _mt(t: float) -> int:
+	return maxi(0, int(roundf(t * KMoney.MINOR)))
+
+
+static func _mr(t: float) -> int:
+	return maxi(0, int(roundf(t * RUPEES_PER_TALENT * KMoney.MINOR)))
+
+
+## an account's balance in Talents' worth
+func _acct_t(id: String) -> float:
+	if kmoney == null or not kmoney.call("has", id):
+		return 0.0
+	var a: Dictionary = kmoney.call("acct", id)
+	return float(a["balance"]) / KMoney.MINOR * float((kmoney.get("cur") as Dictionary)[a["currency"]]["talent"])
+
+
+## what the Raja's treasury holds, Talents and the Crown's rupees together, in Talents' worth
+func treasury_talents() -> float:
+	return _acct_t("treasury:skywatch") + _acct_t("crown:skywatch")
+
+
+## a citizen's purse, in Talents' worth (rupees in hand)
+func citizen_purse_t(c: Dictionary) -> float:
+	return _acct_t("cit:%d" % int(c["idx"]))
+
+
+func citizen_purse_text(c: Dictionary) -> String:
+	if kmoney == null:
+		return ""
+	return str(kmoney.call("format", int(kmoney.call("balance", "cit:%d" % int(c["idx"]))), "rupee", false))
+
+
+## the Crown's wage purse is kept in rupees: when it is short of what is due the treasury changes Talents for rupees
+func _crown_rupees_for(need_r: int) -> void:
+	var have: int = int(kmoney.call("balance", "crown:skywatch"))
+	if have >= need_r:
+		return
+	var cost_t: int = int(kmoney.call("cost_in", need_r - have, "rupee", "talent"))
+	cost_t = mini(cost_t, int(kmoney.call("balance", "treasury:skywatch")))
+	if cost_t > 0:
+		kmoney.call("exchange", "treasury:skywatch", "crown:skywatch", cost_t, "the Crown's wages changed")
+
+
+const POOL_ACCT := {"treasury_talents": "treasury:skywatch", "market_talents": "guild:bazaar"}
 
 
 func reset_ledger() -> void:
@@ -4352,6 +4457,8 @@ func reset_ledger() -> void:
 		(ledger["spoiled"] as Dictionary)[gk] = 0.0
 		(ledger["short"] as Dictionary)[gk] = 0.0
 	money["opening"] = get_total_money_talents()
+	if kmoney != null:
+		kmoney.call("open_books")
 	money["in"] = 0.0
 	money["out"] = 0.0
 	money["subsidy_received"] = 0.0
@@ -4450,24 +4557,27 @@ func _book_consume_dict(dict_ref: Dictionary, good_id: String, want_qty: float) 
 	return take
 
 
+## money from beyond the town (the Crown's subsidy, a caravan's payment, a pilgrim's) into one of its Talent accounts
 func _book_money_in(pool_key: String, amount: float, kind_key: String = "") -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or kmoney == null:
 		return
-	money[pool_key] = float(money.get(pool_key, 0.0)) + amount
-	money["in"] = float(money["in"]) + amount
+	var got: int = int(kmoney.call("mint", str(POOL_ACCT.get(pool_key, pool_key)), _mt(amount), kind_key if kind_key != "" else "in"))
+	var got_t: float = float(got) / KMoney.MINOR
+	money["in"] = float(money["in"]) + got_t
 	if kind_key != "" and money.has(kind_key):
-		money[kind_key] = float(money[kind_key]) + amount
+		money[kind_key] = float(money[kind_key]) + got_t
 
 
+## money paid out of the town (a caravan's bill) from one of its Talent accounts, as far as it holds. -> Talents paid
 func _book_money_out(pool_key: String, amount: float, kind_key: String = "") -> float:
-	var avail: float = float(money.get(pool_key, 0.0))
-	var paid: float = minf(avail, maxf(0.0, amount))
-	if paid > 0.0:
-		money[pool_key] = avail - paid
-		money["out"] = float(money["out"]) + paid
-		if kind_key != "" and money.has(kind_key):
-			money[kind_key] = float(money[kind_key]) + paid
-	return paid
+	if amount <= 0.0 or kmoney == null:
+		return 0.0
+	var paid: int = int(kmoney.call("burn", str(POOL_ACCT.get(pool_key, pool_key)), _mt(amount), kind_key if kind_key != "" else "out"))
+	var paid_t: float = float(paid) / KMoney.MINOR
+	money["out"] = float(money["out"]) + paid_t
+	if kind_key != "" and money.has(kind_key):
+		money[kind_key] = float(money[kind_key]) + paid_t
+	return paid_t
 
 
 func set_external_imports_enabled(enabled: bool) -> void:
@@ -5019,7 +5129,7 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 						last_fg = fg
 			c["carrying_good"] = last_fg
 			c["carrying_qty"] = total_b
-			_citizen_spend_internal(c, cost_b)
+			_citizen_spend_internal(c, cost_b, pid)
 		elif ekind == "tool":
 			var got_t: float = _draw_good_from_place_or_warehouses(pid, "fine_tools", 1.0, true)
 			if got_t >= 0.5:
@@ -5029,7 +5139,7 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 				c["carrying_good"] = "fine_tools"
 				_carry_in(c, "fine_tools", 1.0)
 				c["carrying_qty"] = got_t
-				_citizen_spend_internal(c, 1.8 * price_factor("fine_tools"))
+				_citizen_spend_internal(c, 1.8 * price_factor("fine_tools"), pid)
 		elif ekind == "clothes":
 			var got_c: float = _draw_good_from_place_or_warehouses(pid, "cloth", 1.0, true)
 			if got_c >= 0.5:
@@ -5037,14 +5147,14 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 				c["carrying_good"] = "cloth"
 				_carry_in(c, "cloth", 1.0)
 				c["carrying_qty"] = got_c
-				_citizen_spend_internal(c, 1.5 * price_factor("cloth"))
+				_citizen_spend_internal(c, 1.5 * price_factor("cloth"), pid)
 		elif ekind == "poultice":
 			var got_p: float = _draw_good_from_place_or_warehouses(pid, "poultice", 1.0, true)
 			if got_p >= 0.5:
 				c["carrying_good"] = "poultice"
 				_carry_in(c, "poultice", 1.0)
 				c["carrying_qty"] = got_p
-				_citizen_spend_internal(c, 1.2 * price_factor("poultice"))
+				_citizen_spend_internal(c, 1.2 * price_factor("poultice"), pid)
 		needs["material"] = maxf(0.0, float(needs["material"]) - 38.0)
 		var hh_done: int = int(c.get("household_id", -1))
 		if hh_done >= 0 and hh_done < households.size() and int((households[hh_done] as Dictionary).get("active_shopper_idx", -1)) == int(c["idx"]):
@@ -5061,12 +5171,13 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 			c["carrying_qty"] = 0.0
 
 
-func _citizen_spend_internal(c: Dictionary, amount_t: float) -> void:
-	# Internal circulation (`citizen wallet -> market_talents`): leaves `get_total_money_talents()` strictly invariant!
-	var pay: float = minf(float(c.get("wallet_talents", 0.0)), maxf(0.0, amount_t))
-	if pay > 0.0:
-		c["wallet_talents"] = float(c["wallet_talents"]) - pay
-		money["market_talents"] = float(money["market_talents"]) + pay
+## a citizen pays for what it bought, in rupees, into the till of the place that sold it (the Crown's purse where the
+## place keeps none: a mess, a hall's own kitchen). Money moves between accounts; none is made
+func _citizen_spend_internal(c: Dictionary, amount_t: float, pid: String = "") -> void:
+	if kmoney == null or amount_t <= 0.0:
+		return
+	var to: String = ("till:" + pid) if kmoney.call("has", "till:" + pid) else "crown:skywatch"
+	kmoney.call("pay", "cit:%d" % int(c["idx"]), to, _mr(amount_t), "bought at " + (pid if pid != "" else "the hall"))
 
 
 func _consume_meal_at(c: Dictionary, p: Dictionary, now_min: float) -> void:
@@ -5108,7 +5219,7 @@ func _consume_meal_at(c: Dictionary, p: Dictionary, now_min: float) -> void:
 				out_used += 1
 		ate_any = out_used >= 1
 		ate_two = out_used >= 1
-		_citizen_spend_internal(c, 0.45)
+		_citizen_spend_internal(c, 0.45, str(p["id"]))
 		metrics["eaten_out"] = int(metrics["eaten_out"]) + 1
 
 	if ate_two:
@@ -6309,10 +6420,29 @@ func _tick_hourly_pilgrims(hrs: float) -> void:
 
 
 func _tick_daily_wear_payroll_and_loyalty() -> void:
-	# Daily Crown Subsidy Payroll (`treasury_talents -> citizen wallets`) & Bazaar Excise (`market_talents -> treasury_talents`) — strictly conservative!
-	var excise: float = minf(float(money["market_talents"]) * 0.25, 120.0)
-	money["market_talents"] = float(money["market_talents"]) - excise
-	money["treasury_talents"] = float(money["treasury_talents"]) + excise
+	# a day's close at every till: of the takings over its float, a quarter to the Crown's purse in excise, a share to
+	# its keeper's household, and the rest to the bazaar's merchant houses for the goods, changed into their Talents
+	# (which brings the rupees back to the changers, who change them out again for the Crown's wages); then the Raja's
+	# excise on the merchant houses (a quarter, to 120 Talents a day), and the Crown's wages. Money moves; none is made
+	for pid_x: String in places:
+		var till_x: String = "till:" + pid_x
+		if kmoney.call("has", till_x):
+			var over: int = int(kmoney.call("balance", till_x)) - _mr(TILL_FLOAT_T)
+			if over > 0:
+				kmoney.call("pay", till_x, "crown:skywatch", int(over * TILL_EXCISE), "till excise")
+				var ki_x: int = int((places[pid_x] as Dictionary).get("keeper", -1))
+				if ki_x >= 0:
+					kmoney.call("pay", till_x, "cit:%d" % ki_x, int(over * TILL_KEEPER), "the keeper's share")
+				var whole_x: int = int(over * (1.0 - TILL_EXCISE - TILL_KEEPER))
+				if whole_x > 0 and int(kmoney.call("exchange", till_x, "guild:bazaar", whole_x, "the goods, to the merchant houses")) == 0:
+					kmoney.call("pay", till_x, "crown:skywatch", whole_x, "the goods, to the Crown's factor")
+	kmoney.call("pay", "guild:bazaar", "treasury:skywatch", mini(int(int(kmoney.call("balance", "guild:bazaar")) * 0.25), _mt(120.0)), "bazaar excise")
+	var wage_r: int = _mr(WAGE_T)
+	var due_all: int = 0
+	for c_w: Dictionary in citizens:
+		if not bool(c_w["dependant"]):
+			due_all += wage_r
+	_crown_rupees_for(due_all)
 
 	var due_n: int = 0
 	var unpaid_n: int = 0
@@ -6323,11 +6453,7 @@ func _tick_daily_wear_payroll_and_loyalty() -> void:
 		c["loyalty"] = clampf(float(c["loyalty"]) + (0.02 if hap >= 65.0 else (-0.03 if hap < 40.0 else 0.0)), 0.1, 1.0)
 		if not bool(c["dependant"]):
 			due_n += 1
-			if float(money["treasury_talents"]) >= 0.4:
-				var wage: float = 0.35
-				money["treasury_talents"] = float(money["treasury_talents"]) - wage
-				c["wallet_talents"] = float(c.get("wallet_talents", 0.0)) + wage
-			else:
+			if int(kmoney.call("pay", "crown:skywatch", "cit:%d" % ci, wage_r, "wages", true)) == 0:
 				unpaid_n += 1
 	metrics["wages_unpaid_share"] = float(unpaid_n) / float(maxi(1, due_n))
 
@@ -6730,7 +6856,8 @@ func _execute_caravan_exchange(cv: Dictionary) -> void:
 				held_g[str(sec["good"])] = true
 		for g_r: Variant in held_g.keys():
 			_unload_caravan(cv, dep, str(g_r), _cv_held(cv, str(g_r)) / parts_left)
-		_book_money_in("treasury_talents", 240.0 * float(ROYAL_PERIOD_DAYS), "subsidy_received")
+		# the week's subsidy, paid with the week's supplies, a part at each landing (it was the whole week at every part)
+		_book_money_in("treasury_talents", 240.0 * float(ROYAL_PERIOD_DAYS) / float(CARAVAN_EXCHANGES[0]), "subsidy_received")
 		_load_caravan(cv, dep, "almanacs", 14.0 * float(ROYAL_PERIOD_DAYS) / float(CARAVAN_EXCHANGES[0]) * _tq(cv, "almanacs", "out"), 6.0)
 		metrics["royal_subsidy_convoys"] = int(metrics["royal_subsidy_convoys"]) + 1
 	elif ckind == "precision_guild":
@@ -7798,16 +7925,19 @@ func _get_container_live_items(entry: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	var cmode: String = str(entry.get("currency_mode", ""))
 	if cmode == "treasury":
-		var tal: float = float(money.get("treasury_talents", 0.0))
+		# the Raja's Talents and the Crown's rupees, as they are held
+		var tal: float = _acct_t("treasury:skywatch")
+		var rup: float = _acct_t("crown:skywatch") * RUPEES_PER_TALENT
 		if tal >= 0.5:
-			out["talents"] = tal * 0.65
-			out["rupees"] = tal * 0.35 * 12.0
+			out["talents"] = tal
+		if rup >= 0.5:
+			out["rupees"] = rup
 		return out
 	elif cmode == "market":
-		var m_tal: float = float(money.get("market_talents", 0.0))
+		# the bazaar's merchant houses deal in Talents
+		var m_tal: float = _acct_t("guild:bazaar")
 		if m_tal >= 0.5:
-			out["talents"] = m_tal * 0.50
-			out["rupees"] = m_tal * 0.50 * 12.0
+			out["talents"] = m_tal
 		return out
 
 	var pid: String = str(entry["place_id"])
@@ -9681,10 +9811,10 @@ func build_citizen_dialogue(c: Dictionary) -> Array:
 	else:
 		line1 = "Taking a breather at %s. Our home is %s." % [pname, hname]
 
-	var line2: String = "Mood: %s (%d/100) · Purse %.1f Talents · Hunger %d%% · Thirst %d%% · Tool (%s) wear %d%%." % [
+	var line2: String = "Mood: %s (%d/100) · Purse %s · Hunger %d%% · Thirst %d%% · Tool (%s) wear %d%%." % [
 		str(c["mood"]).capitalize(),
 		int(round(float(c["happiness"]))),
-		float(c.get("wallet_talents", 0.0)),
+		citizen_purse_text(c),
 		int(round(float(needs["eat"]))),
 		int(round(float(needs["drink"]))),
 		str(c["tool_name"]).replace("_", " "),
@@ -10201,12 +10331,11 @@ func _unrest_answer(e: Dictionary, hour_i: int) -> void:
 		for c: Dictionary in citizens:
 			if not bool(c["dependant"]):
 				hands.append(c)
-		var each: float = minf(UNREST_DOLE_T, float(money["treasury_talents"]) * 0.3 / float(maxi(1, hands.size())))
+		var each: float = minf(UNREST_DOLE_T, treasury_talents() * 0.3 / float(maxi(1, hands.size())))
 		if each >= 0.1:
+			_crown_rupees_for(_mr(each) * hands.size())
 			for c2: Dictionary in hands:
-				c2["wallet_talents"] = float(c2.get("wallet_talents", 0.0)) + each
-			paid = each * float(hands.size())
-			money["treasury_talents"] = float(money["treasury_talents"]) - paid
+				paid += float(kmoney.call("pay", "crown:skywatch", "cit:%d" % int(c2["idx"]), _mr(each), "the Priory's dole")) / KMoney.MINOR / RUPEES_PER_TALENT
 		else:
 			measure = "crackdown"            # an empty treasury has only its guards
 	unrest.relieve(measure, sim_minute)
@@ -10331,18 +10460,82 @@ static func _is_priory_hand(role: String) -> bool:
 ## what the player can do in talk with this citizen now: Array of {id, label, tip}
 func get_talk_actions(cit_idx: int) -> Array:
 	var out: Array = []
-	if not unrest_enabled or not news_enabled or cit_idx < 0 or cit_idx >= citizens.size():
+	if cit_idx < 0 or cit_idx >= citizens.size():
+		return out
+	var shop_pid: String = keeper_shop_here(cit_idx)
+	if shop_pid != "":
+		out.append({"id": "trade", "label": "Trade", "tip": "See what %s sells and buys, and the prices." % str((places[shop_pid] as Dictionary).get("name", "the shop"))})
+	if not unrest_enabled or not news_enabled:
 		return out
 	out.append({"id": "stir", "label": "Stir up", "tip": "Say the town's grievance aloud. If they will listen, it spreads from them."})
 	if _unrest_stage_i >= 1:
 		out.append({"id": "calm", "label": "Speak for the Priory", "tip": "Ask patience. If they trust you, it spreads from them."})
 	if _is_priory_hand(str(citizens[cit_idx]["role"])):
 		out.append({"id": "favour", "label": "Ask them to look away", "tip": "One of the Priory's own: two days of letting things lie, if they think well of you."})
-	return out
+	return out.slice(0, 3)
+
+
+## the shop a citizen keeps, when the citizen is at it and working: "" otherwise
+func keeper_shop_here(cit_idx: int) -> String:
+	if kmoney == null or cit_idx < 0 or cit_idx >= citizens.size():
+		return ""
+	var c: Dictionary = citizens[cit_idx]
+	var pid: String = str(c.get("work_id", ""))
+	if not places.has(pid) or int((places[pid] as Dictionary).get("keeper", -1)) != cit_idx:
+		return ""
+	if str(c["act"]) != "WORK" or str(c["place_id"]) != pid:
+		return ""
+	return pid
+
+
+## a shop as KTrade's record: its stock (the place's own), prices in rupees, what it buys, its stores' room, its till
+func shop_record(pid: String) -> Dictionary:
+	var p: Dictionary = places[pid]
+	var prices: Dictionary = {}
+	var buys: Dictionary = {}
+	var room: Dictionary = {}
+	var items: Dictionary = {}
+	for g_v: Variant in p.get("shop", []):
+		var g: String = str(g_v)
+		var spec: Dictionary = SkywatchItemCatalogScript.ITEM_SPECS.get(g, {}) as Dictionary
+		if not spec.has("price_t"):
+			continue
+		var each: int = _mr(float(spec["price_t"]) * price_factor(g))
+		prices[g] = each
+		buys[g] = int(each * SHOP_BUY_SHARE)
+		room[g] = floorf(get_place_remaining_units_for_good(pid, g, "stock"))
+		items[g] = item_of(g)
+	var ki: int = int(p.get("keeper", -1))
+	return {"id": pid, "name": str(p.get("name", pid)), "keeper": str(citizens[ki]["name"]) if ki >= 0 else "",
+		"till": "till:" + pid, "currency": "rupee", "stock": p["stock"], "prices": prices, "buys": buys, "room": room, "items": items}
+
+
+## the player's bag (made when first wanted: the law makes it too)
+func get_player_inv() -> RefCounted:
+	if player_inv == null:
+		player_inv = KInventory.new(LAW_PLAYER_STRENGTH)
+	return player_inv
+
+
+## the player's trade at a shop, as the town's books see it: what was bought left the town's holdings for the player's
+## own, what was sold came into them
+func book_player_trade(kind: String, good: String, n: int) -> void:
+	if kind == "buy":
+		(ledger["exported"] as Dictionary)[good] = float((ledger["exported"] as Dictionary).get(good, 0.0)) + float(n)
+	elif kind == "sell":
+		(ledger["imported"] as Dictionary)[good] = float((ledger["imported"] as Dictionary).get(good, 0.0)) + float(n)
+	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1
 
 
 ## the player does one of them. -> {line: what is said back, ok}
 func do_talk_action(cit_idx: int, id: String) -> Dictionary:
+	if id == "trade" and cit_idx >= 0 and cit_idx < citizens.size():
+		var who_t: String = str(citizens[cit_idx]["name"])
+		var shop_pid: String = keeper_shop_here(cit_idx)
+		if shop_pid == "":
+			return {"ok": false, "line": "\"Come to the shop when it is open,\" says %s." % who_t}
+		trade_requested.emit(shop_pid, cit_idx)
+		return {"ok": true, "line": "\"Look, and ask the price of anything,\" says %s." % who_t}
 	if cit_idx < 0 or cit_idx >= citizens.size() or not _news_ready():
 		return {"ok": false, "line": ""}
 	var hour_i: int = int(floorf(sim_minute / 60.0))
@@ -10415,7 +10608,7 @@ func _law_ready() -> bool:
 		return false
 	if law == null:
 		law = KCrime.new(20261201, {})  # (crime.arrest and crime.jail from the table: no scene's own reach or sentence, the Sim master's ruling 2026-12-04; a polity's written law may set a sentence)
-		player_inv = KInventory.new(LAW_PLAYER_STRENGTH)
+		get_player_inv()
 	return true
 
 
@@ -11057,7 +11250,7 @@ func format_citizen_inspector_card(cit_idx: int) -> Dictionary:
 	var fdays: float = _household_food_days(str(c["home_id"]))
 
 	var lines := PackedStringArray()
-	lines.append("Role:      %s (%s · shift: %s · %.1f Talents)" % [str(c["role"]), str(c["people"]).capitalize(), str(c["shift"]), float(c.get("wallet_talents", 0.0))])
+	lines.append("Role:      %s (%s · shift: %s · %s)" % [str(c["role"]), str(c["people"]).capitalize(), str(c["shift"]), citizen_purse_text(c)])
 	lines.append("Home:      %s (Pantry: %.1f days)" % [hname, fdays])
 	lines.append("Workplace: %s" % wname)
 	lines.append("Activity:  %s" % state_s)
@@ -11221,7 +11414,7 @@ func format_sim_hud_text(day_val: float, hour_val: float) -> String:
 		int(metrics["active_pilgrims"]), int(metrics["active_outdoor"]), int(metrics["embodied_rigged"]), int(metrics["embodied_multimesh"])
 	])
 	lines.append("Treasury: %.0f Talents (Subsidy +%.0f T) | Hauling Carts: %d/%d | Porter Hauls: %d | Convoys: %d" % [
-		float(money["treasury_talents"]), float(money["subsidy_received"]),
+		treasury_talents(), float(money["subsidy_received"]),
 		active_carts, carts.size(), int(metrics["porter_hauls"]), vis_cv
 	])
 	lines.append("Storage Budget: %.1f / %.1f m³ (%.1f t / %.1f t · %d 3D Bays · Mesa Basement %.1f/%.1f m³) | Ledger Res: %.4f" % [

@@ -27,6 +27,7 @@ const KratorPlayerAvatarScript := PlayerAvatar
 const KPortraitCam := preload("res://krator/portrait_cam.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const InventoryWindow := preload("res://krator/items/inventory_window.gd")
+const TradeWindow := preload("res://krator/items/trade_window.gd")
 const EquipmentWindow := preload("res://krator/items/equipment_window.gd")
 const BiomeTestbedGrassScript := preload("res://krator/biome_testbed_grass.gd")
 const KratorWeatherFxScript := preload("res://krator/weather_fx.gd")
@@ -41,6 +42,7 @@ var host_ui: KratorHostUI = null
 var _portrait_cam: Node = null
 var _item_thumbs: Node = null
 var _inv_win: PanelContainer = null
+var _trade_win: PanelContainer = null   # the player at a shop (krator/items/trade_window.gd), opened by a shopkeeper's Trade
 var _eq_win: PanelContainer = null
 var _blank_tex: Texture2D = null
 
@@ -261,6 +263,25 @@ func _setup_polity_governance() -> void:
 func _connect_law_toasts() -> void:
 	if sim_layer != null and sim_layer.has_signal("law_said") and _interact_hud != null:
 		sim_layer.connect("law_said", func(title: String, body: String) -> void: _interact_hud.show_toast(title, body, 6.0))
+	if sim_layer != null and sim_layer.has_signal("trade_requested"):
+		sim_layer.connect("trade_requested", open_trade)
+
+
+## the trade screen at a shop: its wares and prices in rupees (with their Talents), what it buys, the player's purse
+func open_trade(pid: String, _keeper_idx: int = -1) -> void:
+	if host_ui == null or sim_layer == null:
+		return
+	if _trade_win == null:
+		_trade_win = TradeWindow.new()
+		_trade_win.visible = false
+		host_ui.add_child(_trade_win)
+		_trade_win.connect("traded", func(kind: String, good: String, n: int, _r: Dictionary) -> void:
+			sim_layer.call("book_player_trade", kind, good, n))
+	if _npc_talk != null and _npc_talk.is_open():
+		_npc_talk.close_talk()
+	_trade_win.call("bind", sim_layer.get("kmoney"), sim_layer.call("shop_record", pid), sim_layer.call("get_player_inv"), "player")
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	_trade_win.position = Vector2(maxf(12.0, (vp.x - 660.0) * 0.5), maxf(12.0, (vp.y - 460.0) * 0.5))
 
 
 func _wants_load_screen() -> bool:
@@ -3422,6 +3443,25 @@ func _apply_batch_job(job: Dictionary) -> void:
 			var t_steps_j: int = int(job.get("talk_step", 0))
 			for _tsj in t_steps_j:
 				_npc_talk.advance_or_close()
+	if _trade_win != null:
+		_trade_win.visible = false
+	if bool(job.get("trade_shop", false)) and sim_layer != null:
+		# the trade screen at the first shop whose keeper is at work, the camera on the keeper (`trade_nth` for later ones)
+		var nth_t: int = int(job.get("trade_nth", 0))
+		for c_t: Dictionary in sim_layer.get("citizens") as Array:
+			var pid_t: String = str(sim_layer.call("keeper_shop_here", int(c_t["idx"])))
+			if pid_t == "":
+				continue
+			if nth_t > 0:
+				nth_t -= 1
+				continue
+			var cp_t: Vector3 = c_t["pos"] as Vector3
+			var cy_t: float = float(c_t.get("yaw", 0.0))
+			_pose_camera_look(cp_t + Vector3(sin(cy_t), 0.0, cos(cy_t)) * 2.6 + Vector3(0.0, 1.7, 0.0), cp_t + Vector3(0.0, 1.2, 0.0))
+			sim_layer.call("_update_embodiment", cam.global_position, 0.02, true)
+			open_trade(pid_t, int(c_t["idx"]))
+			print("trade_shop: %s keeps %s" % [str(c_t["name"]), pid_t])
+			break
 	if job.has("sim_hud"):
 		set_sim_hud_open(bool(job["sim_hud"]))
 	if job.has("select_citizen"):

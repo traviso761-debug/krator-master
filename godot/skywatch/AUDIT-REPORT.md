@@ -200,6 +200,8 @@ What changed, in `sw_sim_layer.gd` alone:
 
 **Audit after the piece:** I2 teleport 0 (was 64 units), I4 0, C13 porter idle 0. I2 is now locked.
 
+**A bug found on the way:** the royal caravan lands its week in parts, and every part booked the whole week's subsidy. One visit paid 26,880 Talents instead of 1,680. Each part now books its share. The money test checks that every wage is paid for five days and that the subsidy is a week at a time.
+
 **Left over:**
 - I3 used remote, 4 units: the 36 pilgrims are a number, not people. They eat flatbread at the pilgrim inn and buy almanacs at the caravanserai without anyone drawn there. Giving them bodies is its own piece.
 - C2 in-place: 35 (porters set on another spot of the optics cellar).
@@ -305,6 +307,53 @@ Minutes at an eyepiece are exempt, because empty hands there are the rule. So is
 The Block-Printer's tray didn't show from either angle tried, so it is unconfirmed by eye.
 
 **Left over:** the tools resting on a rack are records, not drawn yet.
+
+## Money, shopkeepers and the trade screen (the owner, 2026-12-11)
+
+The owner asked for money, shopkeepers, paying to buy, and a trade screen for the player. The owner's ruling: Jimjam's coin is the rupee, 12 to the Izani Talent. It is now in LORE.md, under "Coinage is settled" and §6.14.
+
+**Shared** (`godot/krator/items/`, no Skywatch names):
+
+- **`kmoney.gd`**, a port of `SIM.money`'s M0 (`core/simulation/77-sim-6-money.js`) with its names: `account`, `pay`, `exchange`, `mint`, `burn`, `report`, `snap`, and a `check` that the books close.
+  - A currency is `{id, name, talent, unit}`.
+  - An account is `{id, owner, kind, currency, settlement, owned_by, name, balance}`, with whole hundredths in `balance`.
+  - Each currency's money changers get an account, and an exchange pays through them less a 3% spread.
+- **`ktrade.gd`** holds the rules of buying and selling at a shop record: `{till, currency, stock, prices, buys, room, items}`.
+  - A buyer in another currency pays through the changers.
+  - The shop refuses a buyer short of money, a load past twice what the buyer carries freely, more than the stock holds, and goods its stores have no room for or its till can't pay for.
+  - The shop's ledger closes.
+- **`trade_window.gd`** is the screen:
+  - the shop's wares with prices in rupees and their Talents
+  - what the shop will buy from the bag
+  - how many, Buy and Sell, the purse and the till
+- **`kmods.gd`** can now take its fee from an account: `{money, account, to}`, the fee in Talents. `{units}` purses still work.
+- **Tests:**
+  - `tests/trade_test.gd` (28 checks) covers payments, the spread, the books, and buying and selling both ways with every refusal.
+  - `mods_test` gained two checks.
+
+**Skywatch** (`sw_sim_layer.gd`):
+
+- **Accounts:**
+  - in Talents: the Raja's treasury, the bazaar's merchant houses (who deal with the caravans), and the player (40 T on arrival)
+  - in rupees: the Crown's purse for wages, a till for every shop owned by its keeper (the first citizen who works there), and every citizen's purse
+- **Where money goes:**
+  - A citizen's purchase pays the till of the place that sold it, or the Crown's purse at a hall's own kitchen.
+  - Each day a till's takings over its float are split: a quarter goes to the Crown as excise and 15% to the keeper's household. The rest pays the bazaar's merchant houses for the goods, changed into their Talents. That returns rupees to the changers, who change them out again for the Crown's wages. Without this step the changers ran out of rupees on the third day, and wages and the dole stopped.
+  - A quarter of the merchant houses' Talents (to 120 a day) goes to the treasury as excise.
+  - The Crown pays wages in rupees, changing the treasury's Talents at the changers when its purse runs short. The Priory's dole is paid the same way.
+  - Caravan revenue, the subsidy, customs and pilgrims' spending are booked as money in and out, as before, now as mints and burns on the accounts.
+- **Money in the world:** the coffers draw the coin the accounts hold, and the citizen panel shows a purse in rupees.
+- **The player trades:**
+  - A shopkeeper at work offers **Trade** in the talk window. It opens the trade screen on that shop's own stock, at prices from each good's `price_t`, scaled by the town's `price_factor`, in rupees. The shop buys back at 60%.
+  - What the player buys leaves the town's goods ledger as exported; what the player sells comes in as imported.
+- **Tests:**
+  - `tests/skywatch_money_test.gd` covers the tills, keepers and purses, a day of wages, takings and excise with both books closing, and the player's Trade through a keeper.
+  - The trade and unrest tests now read the accounts.
+
+**Left over:**
+- Coins have no weight in a purse yet. The realistic-logistics rule would make them items.
+- Jimjam's own browser sim calls its currency "Raja Solar Talent" (`settlements/jimjam/targets/city/78-jj-sim.js`). The label is one line, but changing it means rebuilding and re-verifying Jimjam's page, so it is a follow-up.
+- Wages (0.35 T a day) and prices are Skywatch's old numbers, not re-tuned to M1's labour cost.
 
 ## What goes to the owner
 
