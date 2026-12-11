@@ -1,0 +1,60 @@
+{
+  "biome": "dambasins",
+  "station": "graveyard",
+  "source": "biomes/dambasins/PLAN.md (Godot-native catastrophically drained pre-breach harbor quays, sheared rebar dam monoliths & 1K-PBR vessel hulks)",
+  "synthetic": "db_graveyard",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "West Notch Breach Graveyard \u2014 13 Jammed Steel Vessel Hulks & Twin 26 m Sheared Rebar Dam Monoliths",
+    "pos": [
+      0.0,
+      588.8,
+      94.0
+    ],
+    "target": [
+      0.0,
+      582.1,
+      -24.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "West Notch Breach Graveyard \u2014 13 Jammed Steel Vessel Hulks & Twin 26 m Sheared Rebar Dam Monoliths",
+      "pos": [
+        0.0,
+        588.8,
+        94.0
+      ],
+      "target": [
+        0.0,
+        582.1,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Sheared Rebar-Bristling Dam Abutment & Salvagers' Camp",
+      "pos": [
+        -36.0,
+        589.0,
+        -88.0
+      ],
+      "target": [
+        6.0,
+        582.0,
+        -12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

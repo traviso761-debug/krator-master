@@ -4366,6 +4366,135 @@ BIOME_CATALOG: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "nsemiarid",
+        "name": "N Semiarid (The Walking Steppe)",
+        "source": "biomes/nsemiarid/PLAN.md",
+        "default_station": "steppe",
+        "region_note": "Northern wind-swept loess steppe (+485 to +3,180 m): wind-spinning 8-vane trumpet rotor bells, nocturnal amber-gold floating lantern bulbs on the low steppe, 13 wind-travelling & dew-condensing weirds, south-aspect snowbed exclusion on the high steppe, and concentric aragonite/borate recession strandlines.",
+        "sky_preset": {"turbidity": 2.15, "mie": 0.006, "hour": 14.5, "fog_density": 0.00014, "grass_tint": [0.54, 0.48, 0.30]},
+        "stations": [
+            {
+                "id": "steppe",
+                "name": "The Walking Steppe — Spinning Wind-Trumpets, Night Lanterns & Barchan Nomad Halt",
+                "synthetic": "ns_steppe",
+                "summary": "Rolling northern loess steppe (+1,120 m) with crescentic barchan saxaul dunes, 14 wind-spinning 8-vane trumpet rotor bells, 16 nocturnal detaching amber-gold lantern bulbs, feral Ancient orchard groves, and Sadu nomad tents.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "steppe_scrub",
+                "grass_density": 0.44,
+                "understory_density": 0.42,
+                "landform": "loess",
+            },
+            {
+                "id": "high",
+                "name": "High Montane Steppe — Bristlecone Wind-Scarp & Bare South-Aspect Snowbeds",
+                "synthetic": "ns_high",
+                "summary": "Cold wind-scoured upper steppe bench (+3,180 m): twisted bristlecone, pinyon, drypine and juniper stands, lingering south-aspect snowbed hollows with strictly zero rooted flora, and high-pass pastoralist tents (`0` glow).",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "subalpine_gnarled",
+                "grass_density": 0.34,
+                "understory_density": 0.36,
+                "landform": "breccia",
+            },
+            {
+                "id": "strandlines",
+                "name": "Recession Strandlines — Concentric Aragonite Steps, Selenite Slabs & Rose Borate Pan",
+                "synthetic": "ns_strandlines",
+                "summary": "Eighteen concentric white aragonite and borate recession terraces (+485 m) stepping down to a rose-potash terminal pan, `yearsDry`-tiered stepcones, translucent non-glowing window plants, selenite crystal slabs, and salt-cutter camp (`0` glow).",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.28,
+                "landform": "evaporite",
+            },
+        ],
+    },
+    {
+        "id": "dambasins",
+        "name": "Dam Basins",
+        "source": "biomes/dambasins/PLAN.md",
+        "default_station": "port",
+        "region_note": "Catastrophically drained pre-breach reservoir basins (+582 to +1,050 m) + cross-biome `DbOverlayPass`: bone-dry mudcracked harbor beds (`0` water on `port` & `graveyard`!), +640 m white calcite bathtub rings, high-and-dry concrete quays on exposed pilings, twin 26 m sheared rebar-bristling dam abutments, and 1K-PBR rusted steel vessel hulks.",
+        "sky_preset": {"turbidity": 2.15, "mie": 0.006, "hour": 14.5, "fog_density": 0.00014, "grass_tint": [0.46, 0.42, 0.28]},
+        "stations": [
+            {
+                "id": "port",
+                "name": "High-and-Dry Port — Exposed-Piling Quays, Gantry Cranes & Stranded Harbor Hulks",
+                "synthetic": "db_port",
+                "summary": "Bone-dry mudcracked harbor basin (+598 m, strictly `0` water!) beneath the +640 m white calcite bathtub-ring scarp: two concrete pier quays on 11 m exposed pilings with lattice gantry cranes, three heeled rusted steel working vessels, and 6-limbed rust-crabs.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.25,
+                "landform": "loess",
+            },
+            {
+                "id": "graveyard",
+                "name": "West Notch Breach Graveyard — Sheared Rebar Dam Monoliths & 13-Ship Jam",
+                "synthetic": "db_graveyard",
+                "summary": "Drained breach throat (+582 m, strictly `0` water!) flanked by twin 26 m sheared concrete gravity-dam abutments bristling with bent rebar, choked with 13 jammed rusted steel vessel hulks and post-breach salvage scaffolds.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.22,
+                "landform": "breccia",
+            },
+            {
+                "id": "east",
+                "name": "East Moat Rust Gardens — Hypertree-Swallowed Hulks & Laterite Strandlines",
+                "synthetic": "db_east",
+                "summary": "Humid +1,050 m Korona-margin recession benches where six pre-breach rusted steel ship hulks are half-swallowed by buttressed hypertrees, ferrophile `hulkvine` rust gardens, and rust-fern colonies.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.42,
+                "understory_density": 0.56,
+                "landform": "laterite",
+            },
+        ],
+    },
+    {
+        "id": "scablands",
+        "name": "Channeled Scablands & Floodlands",
+        "source": "biomes/scablands/PLAN.md",
+        "default_station": "coulee",
+        "region_note": "Catastrophic dam-breach megaflood scablands (`floodzone`, +540 to +864 m) + cross-biome `ScOverlayPass`: 107 m horseshoe Dry Falls plucked columnar Ti-basalt fossil cataract, teardrop Palouse-loess islands, rebar-studded concrete erratics, walkable 9x8x7 m amethyst-druse geode cavern, +834 m stranded ship wrack line, and nocturnal violet `glowwillow` strait.",
+        "sky_preset": {"turbidity": 2.10, "mie": 0.0055, "hour": 14.5, "fog_density": 0.00012, "grass_tint": [0.34, 0.44, 0.24]},
+        "stations": [
+            {
+                "id": "coulee",
+                "name": "Grand Coulee & 107 m Dry Falls Fossil Cataract, Teardrop Loess Islands & Walkable Geode",
+                "synthetic": "sc_coulee",
+                "summary": "107 m horseshoe Dry Falls plucked columnar Ti-basalt fossil cataract (`0` waterfall!) plunging to an emerald plunge tarn, streamlined teardrop loess islands, vortex kolk potholes, rebar-concrete erratics, and a walkable 9x8x7 m split amethyst-druse geode cavern.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.30,
+                "landform": "basalt",
+            },
+            {
+                "id": "highline",
+                "name": "+834 m Megaflood High-Water Wrack Line, Touchet Rhythmites & Stranded Working Craft",
+                "synthetic": "sc_highline",
+                "summary": "Touchet graded silt-sand rhythmite benches and giant-current-ripple (`GCR`) flood-gravel waves crowned along the +834 m high-water mark by five stranded 28-66 m rusted steel working vessels, rebar erratics, and salvager yurts.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.32,
+                "understory_density": 0.34,
+                "landform": "loess",
+            },
+            {
+                "id": "highline-nw",
+                "name": "NW Flood Strait (+834 m Trimline) — Even-Aged Pioneer Forest & Nocturnal Violet Glowwillows",
+                "synthetic": "sc_highline_nw",
+                "summary": "100 m flood-stripped Ti-basalt strait below the +834 m trimline colonized by an even-aged post-flood pioneer birch, alder, and nocturnal-violet `glowwillow` cohort (`0` stage-4 snags below +834 m, untouched climax forest above!).",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.46,
+                "understory_density": 0.52,
+                "landform": "basalt",
+            },
+        ],
+    },
 ]
 
 
@@ -9386,6 +9515,262 @@ def _build_greenstep_station(biome: dict[str, Any], station: dict[str, Any], out
     )
 
 
+def _build_nsemiarid_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for N Semiarid (`steppe`, `high`, `strandlines`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0014, z * 0.0014, 8101)
+        n_med = _fbm2(x * 0.0068, z * 0.0068, 8123)
+        n_fin = _fbm2(x * 0.026, z * 0.026, 8147)
+
+        if kind == "ns_steppe":
+            # +1,120 m rolling northern loess steppe + 3 crescentic barchan saxaul dunes + west spring runnel (`x < -126 m`)
+            h = 1120.5 + 2.8 * n_mac + 0.75 * n_med + 0.18 * n_fin
+            dune_k = 0.0
+            for dx_c, dz_c, dr_c in ((-88.0, -64.0, 26.0), (86.0, 58.0, 28.0), (-96.0, 76.0, 24.0)):
+                lx = (x - dx_c) / dr_c
+                lz = (z - dz_c) / dr_c
+                # Crescentic barchan horn profile opening downwind (+X)
+                b_d = math.hypot(lx + 0.35 * (lz * lz), lz * 0.82)
+                if b_d < 1.15:
+                    bk = (1.0 - _sm01(0.25, 1.15, b_d)) * _sm01(-0.85, 0.25, lx + 0.55)
+                    h += 4.6 * bk
+                    dune_k = max(dune_k, bk)
+            w = -1e9
+            if x < -122.0:
+                sd = abs(x + 148.0 - 10.0 * math.sin(z * 0.022))
+                if sd < 18.0:
+                    sk = 1.0 - _sm01(7.0, 18.0, sd)
+                    h -= 3.2 * sk
+                    if h < 1118.4:
+                        w = 1118.3
+            c = _lerp3((0.36, 0.34, 0.22), (0.50, 0.43, 0.28), 0.45 + 0.45 * n_med)
+            if dune_k > 0.05:
+                c = _lerp3(c, (0.64, 0.53, 0.36), min(1.0, dune_k * 1.15))
+            return h, w, c
+
+        if kind == "ns_high":
+            # +3,180 m cold montane wind-steppe bench + 4 south-aspect snowbed hollows (`HIGH_SNOWBEDS` — `0` plants on snow!)
+            r = math.hypot(x, z)
+            h = 3181.0 + 4.8 * n_mac + 1.3 * n_med + 0.25 * n_fin
+            if r > 175.0:
+                wu = _sm01(175.0, 1400.0, r)
+                h += 280.0 * (wu ** 0.82) + 12.0 * n_mac
+            snow_k = 0.0
+            for sx_b, sz_b, sr_b in ((-48.0, 36.0, 26.0), (42.0, 48.0, 30.0), (-12.0, 88.0, 24.0), (86.0, 22.0, 22.0)):
+                sd_b = math.hypot(x - sx_b, z - sz_b)
+                if sd_b < sr_b + 3.0:
+                    sk_b = 1.0 - _sm01(sr_b * 0.58, sr_b + 1.5, sd_b)
+                    h -= 0.85 * sk_b
+                    snow_k = max(snow_k, sk_b)
+            c = _lerp3((0.30, 0.32, 0.24), (0.42, 0.40, 0.32), 0.5 + 0.4 * n_fin)
+            if snow_k > 0.04:
+                c = _lerp3(c, (0.82, 0.86, 0.92), min(1.0, snow_k * 1.12))
+            return h, -1e9, c
+
+        # `ns_strandlines`: +485 m 18+ concentric white aragonite/borate recession steps toward rose-potash terminal pan (`z > 106 m`)
+        rb = math.hypot(x * 0.72, z - 165.0)
+        raw_st = max(0.0, (rb - 58.0) / 14.5)
+        st_idx = math.floor(raw_st)
+        st_f = raw_st - st_idx
+        terr = min(22.0, st_idx + _sm01(0.0, 0.24, st_f))
+        h = 480.8 + terr * 0.92 + 0.25 * n_med + 0.08 * n_fin
+        w = 481.2 if (rb < 58.0 and h < 481.25) else -1e9
+        band = 0.5 + 0.5 * math.cos(raw_st * math.tau)
+        c_ar = _lerp3((0.58, 0.54, 0.44), (0.82, 0.80, 0.75), band * 0.85)
+        if rb < 72.0:
+            c_ar = _lerp3((0.72, 0.52, 0.54), c_ar, _sm01(48.0, 72.0, rb))
+        return h, w, c_ar
+
+    hero_specs = {
+        "ns_steppe": [
+            (-18.0, 44.0, 12.0, -14.0, "The Walking Steppe — Spinning 8-Vane Wind-Trumpets, Night Lantern Bulbs & Sadu Nomad Halt"),
+            (54.0, -34.0, 18.0, -14.0, "Sadu Weaver Tent, Camel-Line Camp, Saxaul Barchan Dunes & Steppe Weirds"),
+        ],
+        "ns_high": [
+            (-54.0, -48.0, -6.0, 22.0, "High Montane Steppe — Twisted Bristlecones, Pastoralist Camp & Bare South-Aspect Snowbeds"),
+            (14.0, 2.0, 42.0, 48.0, "Flora-Excluded South-Aspect Snowbed Hollow & Wind-Scoured Pinyon Bench"),
+        ],
+        "ns_strandlines": [
+            (-26.0, -78.0, -18.0, 28.0, "Eighteen Concentric Aragonite Recession Steps, Selenite Gypsum Slabs & Rose Borate Pan"),
+            (-86.0, -66.0, -56.0, -38.0, "Salt-Cutter Camp, Borate Crystal Blocks & `yearsDry`-Tiered Stepcones"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/nsemiarid/PLAN.md (Godot-native Walking Steppe, wind-spinning trumpet rotors, night lanterns & aragonite strandlines)",
+        agl=6.2,
+    )
+
+
+def _build_dambasins_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Dam Basins (`port`, `graveyard` [strictly `0` water!], `east`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 8311)
+        n_med = _fbm2(x * 0.0072, z * 0.0072, 8329)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 8353)
+
+        if kind == "db_port":
+            # Bone-dry drained harbor floor (`+598 m`, STRICTLY `w = -1e9` -> `0` water!) rising at `z < -92 m` / `|x| > 138 m`
+            # through the `+640 m` white calcite pre-breach bathtub-ring cliff!
+            wall_u = max(_sm01(-86.0, -165.0, z), _sm01(135.0, 225.0, abs(x)))
+            h = 598.2 + 54.0 * (wall_u ** 0.78) + 0.65 * n_med + 0.18 * n_fin
+            c = _lerp3((0.46, 0.41, 0.33), (0.56, 0.51, 0.42), 0.5 + 0.4 * n_fin)
+            # +640 m pre-breach white calcite bathtub ring (`634..643 m`)
+            ring_k = (1.0 - _sm01(1.5, 5.5, abs(h - 639.0)))
+            if ring_k > 0.02:
+                c = _lerp3(c, (0.86, 0.84, 0.79), ring_k * 0.94)
+            return h, -1e9, c
+
+        if kind == "db_graveyard":
+            # West Notch dry breach gorge (`+582 m`, STRICTLY `w = -1e9` -> `0` water!): twin canyon walls (`|x| > 78 m`)
+            # framing the twin 26 m sheared concrete dam abutments at `(+-68, -34)` & 13 jammed ship hulks!
+            ax = abs(x)
+            wall_g = _sm01(74.0, 185.0, ax)
+            scour = -2.4 * (1.0 - _sm01(18.0, 58.0, math.hypot(x * 0.8, z + 10.0)))
+            h = 582.5 + scour + 76.0 * (wall_g ** 0.76) + 0.9 * n_med + 0.22 * n_fin
+            c = _lerp3((0.44, 0.39, 0.32), (0.36, 0.34, 0.32), wall_g)
+            ring_g = 1.0 - _sm01(1.8, 6.0, abs(h - 640.0))
+            if ring_g > 0.02:
+                c = _lerp3(c, (0.85, 0.83, 0.78), ring_g * 0.92)
+            return h, -1e9, c
+
+        # `db_east`: +1,050 m humid Korona-moat laterite recession terraces (`z < 82 m` dry!) + residual emerald moat (`z > 86 m`)
+        w = -1e9
+        if z > 84.0:
+            mu = _sm01(84.0, 128.0, z)
+            h = 1050.6 - 5.2 * mu + 0.4 * n_fin
+            if h < 1047.6:
+                w = 1047.5
+        else:
+            raw_e = max(0.0, (82.0 - z) / 38.0)
+            st_e = math.floor(raw_e) + _sm01(0.0, 0.28, raw_e - math.floor(raw_e))
+            h = 1050.6 + st_e * 2.2 + 0.85 * n_med + 0.22 * n_fin
+        c = _lerp3((0.42, 0.26, 0.16), (0.18, 0.38, 0.16), 0.48 + 0.42 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "db_port": [
+            (-64.0, 56.0, -4.0, -12.0, "High-and-Dry Port — Bone-Dry Mudcracked Harbor, Stranded Steel Hulks, Exposed-Piling Quays & +640 m Calcite Ring"),
+            (18.0, -56.0, -18.0, 6.0, "Concrete Quay Pilings, Lattice Gantry Cranes & Salvage Watchtower"),
+        ],
+        "db_graveyard": [
+            (0.0, 94.0, 0.0, -24.0, "West Notch Breach Graveyard — 13 Jammed Steel Vessel Hulks & Twin 26 m Sheared Rebar Dam Monoliths"),
+            (-36.0, -88.0, 6.0, -12.0, "Sheared Rebar-Bristling Dam Abutment & Salvagers' Camp"),
+        ],
+        "db_east": [
+            (-6.0, 66.0, -2.0, -8.0, "East Moat Rust Gardens — Six Pre-Breach Steel Hulks Half-Swallowed by Buttressed Hypertrees & Hulkvine"),
+            (-56.0, -56.0, -14.0, 4.0, "Korona-Margin Salvage Longhouse, Rust-Crabs & Laterite Recession Benches"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/dambasins/PLAN.md (Godot-native catastrophically drained pre-breach harbor quays, sheared rebar dam monoliths & 1K-PBR vessel hulks)",
+        agl=6.6,
+    )
+
+
+def _build_scablands_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Channeled Scablands & Floodlands (`coulee`, `highline`, `highline-nw`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0015, z * 0.0015, 8501)
+        n_med = _fbm2(x * 0.0070, z * 0.0070, 8527)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 8543)
+
+        if kind == "sc_coulee":
+            # +540..+647 m Grand Coulee: 107 m-tall horseshoe Dry Falls plucked columnar Ti-basalt fossil cataract (`0` waterfall!),
+            # emerald plunge tarn (`(0, -24)`, `r < 34 m`, `w = 540.2`), and 2 streamlined teardrop Palouse-loess islands (`+-108, 48`)!
+            z_lip = -94.0 + 0.0034 * (x * x) + 2.5 * n_med
+            dz = z - z_lip
+            w = -1e9
+            loess_k = 0.0
+            if dz <= 0.0:
+                h = 647.4 + 0.012 * (-dz) + 1.1 * n_med + 0.25 * n_fin
+            elif dz < 22.0:
+                cu = _sm01(0.0, 22.0, dz)
+                h = 647.4 - 106.2 * (cu ** 0.72) + 0.8 * n_fin
+            else:
+                h = 541.2 + 0.65 * n_med + 0.20 * n_fin
+                # Emerald Dry Falls plunge tarn at cataract foot (`(0, -24)`, `r < 32 m`)
+                pd = math.hypot(x * 0.68, z + 24.0)
+                if pd < 34.0:
+                    pk = 1.0 - _sm01(20.0, 34.0, pd)
+                    h -= 4.2 * pk
+                    if h < 540.25:
+                        w = 540.2
+                # 2 Streamlined Teardrop Palouse-Loess Islands untouched above the flood-stripped basalt floor!
+                for ix_c, iz_c in ((-108.0, 44.0), (108.0, 52.0)):
+                    lx = (x - ix_c) / 28.0
+                    lz = (z - iz_c) / 48.0
+                    taper = 1.0 + 0.45 * max(-1.0, min(1.0, lz))
+                    td = math.hypot(lx * taper, lz)
+                    if td < 1.05:
+                        lk = 1.0 - _sm01(0.48, 1.05, td)
+                        h += 24.0 * lk
+                        loess_k = max(loess_k, lk)
+
+            c = _lerp3((0.15, 0.16, 0.19), (0.24, 0.25, 0.28), 0.5 + 0.4 * n_fin)
+            if loess_k > 0.15:
+                c = _lerp3(c, (0.48, 0.43, 0.28), min(1.0, loess_k * 1.15))
+            return h, w, c
+
+        if kind == "sc_highline":
+            # +834 m megaflood high-water wrack slope (`z ~ -18 m` = `+834.0 m`), Touchet rhythmite steps (`z < -26 m`),
+            # and Giant Current Ripple (`GCR`) flood-gravel waves (`z > -6 m`)!
+            slope_h = 834.0 - (z + 18.0) * 0.055
+            gcr_amp = 1.15 * math.sin(z * 0.34 + 2.2 * n_mac) * _sm01(-12.0, 24.0, z)
+            touchet = 0.85 * math.floor(max(0.0, (-22.0 - z) / 22.0)) if z < -22.0 else 0.0
+            h = slope_h + gcr_amp + touchet + 0.55 * n_med + 0.15 * n_fin
+            c = _lerp3((0.46, 0.41, 0.30), (0.34, 0.33, 0.32), _sm01(-18.0, 48.0, z))
+            return h, -1e9, c
+
+        # `sc_highline_nw`: +834 m trimline wrack over 100 m scoured NW Ti-basalt strait (`|z| < 48 m`, floor `822 m`,
+        # central emerald strait stream `|z| < 9.5 m`, `w = 820.2`), untouched climax rims above `+834 m` (`|z| > 50 m`)!
+        az = abs(z - 5.0 * math.sin(x * 0.014))
+        w = -1e9
+        if az < 9.5:
+            su = 1.0 - _sm01(4.5, 9.5, az)
+            h = 821.6 - 3.4 * su + 0.2 * n_fin
+            if h < 820.25:
+                w = 820.2
+        elif az < 52.0:
+            gu = _sm01(10.0, 52.0, az)
+            h = 821.8 + 14.2 * (gu ** 1.15) + 0.55 * n_med + 0.18 * n_fin
+        else:
+            ru_nw = _sm01(52.0, 145.0, az)
+            h = 836.0 + 26.0 * ru_nw + 1.8 * n_mac + 0.65 * n_med
+        c = _lerp3((0.18, 0.20, 0.22), (0.16, 0.36, 0.16), _sm01(824.0, 840.0, h))
+        return h, w, c
+
+    hero_specs = {
+        "sc_coulee": [
+            (-18.0, 92.0, 4.0, -32.0, "Grand Coulee — 107 m Horseshoe Dry Falls Fossil Cataract, Plunge Tarn, Rebar Erratics & Walkable Geode"),
+            (20.5, 65.5, 26.0, 52.0, "Walkable 9x8x7 m Split Hollow Amethyst-Druse Geode Cavern Boulder & Teardrop Loess Island"),
+        ],
+        "sc_highline": [
+            (-16.0, 62.0, 8.0, -18.0, "+834 m Megaflood Wrack Line — Five Stranded 28-66 m Rusted Steel Working Craft & Giant Current Ripples"),
+            (-72.0, 64.0, -44.0, 42.0, "Steppe Salvager Yurt Camp, Rebar-Studded Concrete Erratics & Touchet Rhythmites"),
+        ],
+        "sc_highline_nw": [
+            (-42.0, 28.0, 24.0, -10.0, "NW Flood Strait (+834 m Trimline) — Even-Aged Pioneer Birch/Alder Forest & Nocturnal Violet Glowwillows"),
+            (-26.0, -58.0, -56.0, -36.0, "Stranded +834 m Trimline Vessel Hulk & Climax Forest Above Flood Scour"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/scablands/PLAN.md (Godot-native 107 m Dry Falls fossil cataract, walkable amethyst geode cavern, +834 m ship wrack & glowwillow strait)",
+        agl=6.6,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -9796,6 +10181,12 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_ricochetpeaks_station(b, st, out_dir)
         elif str(b["id"]) == "greenstep":
             _build_greenstep_station(b, st, out_dir)
+        elif str(b["id"]) == "nsemiarid":
+            _build_nsemiarid_station(b, st, out_dir)
+        elif str(b["id"]) == "dambasins":
+            _build_dambasins_station(b, st, out_dir)
+        elif str(b["id"]) == "scablands":
+            _build_scablands_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

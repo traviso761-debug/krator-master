@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T21:47:47",
-  "biome_count": 52,
-  "station_count": 289,
+  "generated": "2026-12-10T22:18:08",
+  "biome_count": 55,
+  "station_count": 298,
   "biomes": [
     {
       "id": "arachnoids",
@@ -2193,6 +2193,230 @@
       ]
     },
     {
+      "id": "scablands",
+      "name": "Channeled Scablands & Floodlands",
+      "source": "biomes/scablands/PLAN.md",
+      "default_station": "coulee",
+      "region_note": "Catastrophic dam-breach megaflood scablands (`floodzone`, +540 to +864 m) + cross-biome `ScOverlayPass`: 107 m horseshoe Dry Falls plucked columnar Ti-basalt fossil cataract, teardrop Palouse-loess islands, rebar-studded concrete erratics, walkable 9x8x7 m amethyst-druse geode cavern, +834 m stranded ship wrack line, and nocturnal violet `glowwillow` strait.",
+      "sky_preset": {
+        "turbidity": 2.1,
+        "mie": 0.0055,
+        "hour": 14.5,
+        "fog_density": 0.00012,
+        "grass_tint": [
+          0.34,
+          0.44,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "highline",
+          "name": "+834 m Megaflood High-Water Wrack Line, Touchet Rhythmites & Stranded Working Craft",
+          "summary": "Touchet graded silt-sand rhythmite benches and giant-current-ripple (`GCR`) flood-gravel waves crowned along the +834 m high-water mark by five stranded 28-66 m rusted steel working vessels, rebar erratics, and salvager yurts.",
+          "source_page": "biomes/scablands/PLAN.md",
+          "world_path": "res://data/biome-testbed/scablands/highline/world.json",
+          "far_terrain_path": "res://data/biome-testbed/scablands/highline/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "+834 m Megaflood Wrack Line \u2014 Five Stranded 28-66 m Rusted Steel Working Craft & Giant Current Ripples",
+            "pos": [
+              -16.0,
+              836.9,
+              62.0
+            ],
+            "target": [
+              8.0,
+              836.2,
+              -18.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "+834 m Megaflood Wrack Line \u2014 Five Stranded 28-66 m Rusted Steel Working Craft & Giant Current Ripples",
+              "pos": [
+                -16.0,
+                836.9,
+                62.0
+              ],
+              "target": [
+                8.0,
+                836.2,
+                -18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Steppe Salvager Yurt Camp, Rebar-Studded Concrete Erratics & Touchet Rhythmites",
+              "pos": [
+                -72.0,
+                836.3,
+                64.0
+              ],
+              "target": [
+                -44.0,
+                834.1,
+                42.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.32,
+          "understory_density": 0.34,
+          "landform": "loess",
+          "stats": {}
+        },
+        {
+          "id": "coulee",
+          "name": "Grand Coulee & 107 m Dry Falls Fossil Cataract, Teardrop Loess Islands & Walkable Geode",
+          "summary": "107 m horseshoe Dry Falls plucked columnar Ti-basalt fossil cataract (`0` waterfall!) plunging to an emerald plunge tarn, streamlined teardrop loess islands, vortex kolk potholes, rebar-concrete erratics, and a walkable 9x8x7 m split amethyst-druse geode cavern.",
+          "source_page": "biomes/scablands/PLAN.md",
+          "world_path": "res://data/biome-testbed/scablands/coulee/world.json",
+          "far_terrain_path": "res://data/biome-testbed/scablands/coulee/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Grand Coulee \u2014 107 m Horseshoe Dry Falls Fossil Cataract, Plunge Tarn, Rebar Erratics & Walkable Geode",
+            "pos": [
+              -18.0,
+              547.6,
+              92.0
+            ],
+            "target": [
+              4.0,
+              542.6,
+              -32.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Grand Coulee \u2014 107 m Horseshoe Dry Falls Fossil Cataract, Plunge Tarn, Rebar Erratics & Walkable Geode",
+              "pos": [
+                -18.0,
+                547.6,
+                92.0
+              ],
+              "target": [
+                4.0,
+                542.6,
+                -32.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Walkable 9x8x7 m Split Hollow Amethyst-Druse Geode Cavern Boulder & Teardrop Loess Island",
+              "pos": [
+                20.5,
+                547.7,
+                65.5
+              ],
+              "target": [
+                26.0,
+                543.5,
+                52.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.3,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "highline-nw",
+          "name": "NW Flood Strait (+834 m Trimline) \u2014 Even-Aged Pioneer Forest & Nocturnal Violet Glowwillows",
+          "summary": "100 m flood-stripped Ti-basalt strait below the +834 m trimline colonized by an even-aged post-flood pioneer birch, alder, and nocturnal-violet `glowwillow` cohort (`0` stage-4 snags below +834 m, untouched climax forest above!).",
+          "source_page": "biomes/scablands/PLAN.md",
+          "world_path": "res://data/biome-testbed/scablands/highline-nw/world.json",
+          "far_terrain_path": "res://data/biome-testbed/scablands/highline-nw/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "NW Flood Strait (+834 m Trimline) \u2014 Even-Aged Pioneer Birch/Alder Forest & Nocturnal Violet Glowwillows",
+            "pos": [
+              -42.0,
+              834.4,
+              28.0
+            ],
+            "target": [
+              24.0,
+              824.0,
+              -10.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "NW Flood Strait (+834 m Trimline) \u2014 Even-Aged Pioneer Birch/Alder Forest & Nocturnal Violet Glowwillows",
+              "pos": [
+                -42.0,
+                834.4,
+                28.0
+              ],
+              "target": [
+                24.0,
+                824.0,
+                -10.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Stranded +834 m Trimline Vessel Hulk & Climax Forest Above Flood Scour",
+              "pos": [
+                -26.0,
+                842.6,
+                -58.0
+              ],
+              "target": [
+                -56.0,
+                831.1,
+                -36.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.46,
+          "understory_density": 0.52,
+          "landform": "basalt",
+          "stats": {}
+        }
+      ]
+    },
+    {
       "id": "clivobredos",
       "name": "Clivobredos",
       "source": "biomes/clivobredos",
@@ -3343,6 +3567,230 @@
             "errors": 0,
             "hazards": 7
           }
+        }
+      ]
+    },
+    {
+      "id": "dambasins",
+      "name": "Dam Basins",
+      "source": "biomes/dambasins/PLAN.md",
+      "default_station": "port",
+      "region_note": "Catastrophically drained pre-breach reservoir basins (+582 to +1,050 m) + cross-biome `DbOverlayPass`: bone-dry mudcracked harbor beds (`0` water on `port` & `graveyard`!), +640 m white calcite bathtub rings, high-and-dry concrete quays on exposed pilings, twin 26 m sheared rebar-bristling dam abutments, and 1K-PBR rusted steel vessel hulks.",
+      "sky_preset": {
+        "turbidity": 2.15,
+        "mie": 0.006,
+        "hour": 14.5,
+        "fog_density": 0.00014,
+        "grass_tint": [
+          0.46,
+          0.42,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "east",
+          "name": "East Moat Rust Gardens \u2014 Hypertree-Swallowed Hulks & Laterite Strandlines",
+          "summary": "Humid +1,050 m Korona-margin recession benches where six pre-breach rusted steel ship hulks are half-swallowed by buttressed hypertrees, ferrophile `hulkvine` rust gardens, and rust-fern colonies.",
+          "source_page": "biomes/dambasins/PLAN.md",
+          "world_path": "res://data/biome-testbed/dambasins/east/world.json",
+          "far_terrain_path": "res://data/biome-testbed/dambasins/east/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "East Moat Rust Gardens \u2014 Six Pre-Breach Steel Hulks Half-Swallowed by Buttressed Hypertrees & Hulkvine",
+            "pos": [
+              -6.0,
+              1059.1,
+              66.0
+            ],
+            "target": [
+              -2.0,
+              1059.1,
+              -8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "East Moat Rust Gardens \u2014 Six Pre-Breach Steel Hulks Half-Swallowed by Buttressed Hypertrees & Hulkvine",
+              "pos": [
+                -6.0,
+                1059.1,
+                66.0
+              ],
+              "target": [
+                -2.0,
+                1059.1,
+                -8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Korona-Margin Salvage Longhouse, Rust-Crabs & Laterite Recession Benches",
+              "pos": [
+                -56.0,
+                1065.7,
+                -56.0
+              ],
+              "target": [
+                -14.0,
+                1057.1,
+                4.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.42,
+          "understory_density": 0.56,
+          "landform": "laterite",
+          "stats": {}
+        },
+        {
+          "id": "port",
+          "name": "High-and-Dry Port \u2014 Exposed-Piling Quays, Gantry Cranes & Stranded Harbor Hulks",
+          "summary": "Bone-dry mudcracked harbor basin (+598 m, strictly `0` water!) beneath the +640 m white calcite bathtub-ring scarp: two concrete pier quays on 11 m exposed pilings with lattice gantry cranes, three heeled rusted steel working vessels, and 6-limbed rust-crabs.",
+          "source_page": "biomes/dambasins/PLAN.md",
+          "world_path": "res://data/biome-testbed/dambasins/port/world.json",
+          "far_terrain_path": "res://data/biome-testbed/dambasins/port/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "High-and-Dry Port \u2014 Bone-Dry Mudcracked Harbor, Stranded Steel Hulks, Exposed-Piling Quays & +640 m Calcite Ring",
+            "pos": [
+              -64.0,
+              604.6,
+              56.0
+            ],
+            "target": [
+              -4.0,
+              600.3,
+              -12.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "High-and-Dry Port \u2014 Bone-Dry Mudcracked Harbor, Stranded Steel Hulks, Exposed-Piling Quays & +640 m Calcite Ring",
+              "pos": [
+                -64.0,
+                604.6,
+                56.0
+              ],
+              "target": [
+                -4.0,
+                600.3,
+                -12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Concrete Quay Pilings, Lattice Gantry Cranes & Salvage Watchtower",
+              "pos": [
+                18.0,
+                604.7,
+                -56.0
+              ],
+              "target": [
+                -18.0,
+                600.2,
+                6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.25,
+          "landform": "loess",
+          "stats": {}
+        },
+        {
+          "id": "graveyard",
+          "name": "West Notch Breach Graveyard \u2014 Sheared Rebar Dam Monoliths & 13-Ship Jam",
+          "summary": "Drained breach throat (+582 m, strictly `0` water!) flanked by twin 26 m sheared concrete gravity-dam abutments bristling with bent rebar, choked with 13 jammed rusted steel vessel hulks and post-breach salvage scaffolds.",
+          "source_page": "biomes/dambasins/PLAN.md",
+          "world_path": "res://data/biome-testbed/dambasins/graveyard/world.json",
+          "far_terrain_path": "res://data/biome-testbed/dambasins/graveyard/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "West Notch Breach Graveyard \u2014 13 Jammed Steel Vessel Hulks & Twin 26 m Sheared Rebar Dam Monoliths",
+            "pos": [
+              0.0,
+              588.8,
+              94.0
+            ],
+            "target": [
+              0.0,
+              582.1,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "West Notch Breach Graveyard \u2014 13 Jammed Steel Vessel Hulks & Twin 26 m Sheared Rebar Dam Monoliths",
+              "pos": [
+                0.0,
+                588.8,
+                94.0
+              ],
+              "target": [
+                0.0,
+                582.1,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Sheared Rebar-Bristling Dam Abutment & Salvagers' Camp",
+              "pos": [
+                -36.0,
+                589.0,
+                -88.0
+              ],
+              "target": [
+                6.0,
+                582.0,
+                -12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.22,
+          "landform": "breccia",
+          "stats": {}
         }
       ]
     },
@@ -11060,6 +11508,230 @@
             "records": 650,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "nsemiarid",
+      "name": "N Semiarid (The Walking Steppe)",
+      "source": "biomes/nsemiarid/PLAN.md",
+      "default_station": "steppe",
+      "region_note": "Northern wind-swept loess steppe (+485 to +3,180 m): wind-spinning 8-vane trumpet rotor bells, nocturnal amber-gold floating lantern bulbs on the low steppe, 13 wind-travelling & dew-condensing weirds, south-aspect snowbed exclusion on the high steppe, and concentric aragonite/borate recession strandlines.",
+      "sky_preset": {
+        "turbidity": 2.15,
+        "mie": 0.006,
+        "hour": 14.5,
+        "fog_density": 0.00014,
+        "grass_tint": [
+          0.54,
+          0.48,
+          0.3
+        ]
+      },
+      "stations": [
+        {
+          "id": "high",
+          "name": "High Montane Steppe \u2014 Bristlecone Wind-Scarp & Bare South-Aspect Snowbeds",
+          "summary": "Cold wind-scoured upper steppe bench (+3,180 m): twisted bristlecone, pinyon, drypine and juniper stands, lingering south-aspect snowbed hollows with strictly zero rooted flora, and high-pass pastoralist tents (`0` glow).",
+          "source_page": "biomes/nsemiarid/PLAN.md",
+          "world_path": "res://data/biome-testbed/nsemiarid/high/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nsemiarid/high/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "High Montane Steppe \u2014 Twisted Bristlecones, Pastoralist Camp & Bare South-Aspect Snowbeds",
+            "pos": [
+              -54.0,
+              3186.6,
+              -48.0
+            ],
+            "target": [
+              -6.0,
+              3182.9,
+              22.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "High Montane Steppe \u2014 Twisted Bristlecones, Pastoralist Camp & Bare South-Aspect Snowbeds",
+              "pos": [
+                -54.0,
+                3186.6,
+                -48.0
+              ],
+              "target": [
+                -6.0,
+                3182.9,
+                22.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Flora-Excluded South-Aspect Snowbed Hollow & Wind-Scoured Pinyon Bench",
+              "pos": [
+                14.0,
+                3186.7,
+                2.0
+              ],
+              "target": [
+                42.0,
+                3181.8,
+                48.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "subalpine_gnarled",
+          "grass_density": 0.34,
+          "understory_density": 0.36,
+          "landform": "breccia",
+          "stats": {}
+        },
+        {
+          "id": "strandlines",
+          "name": "Recession Strandlines \u2014 Concentric Aragonite Steps, Selenite Slabs & Rose Borate Pan",
+          "summary": "Eighteen concentric white aragonite and borate recession terraces (+485 m) stepping down to a rose-potash terminal pan, `yearsDry`-tiered stepcones, translucent non-glowing window plants, selenite crystal slabs, and salt-cutter camp (`0` glow).",
+          "source_page": "biomes/nsemiarid/PLAN.md",
+          "world_path": "res://data/biome-testbed/nsemiarid/strandlines/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nsemiarid/strandlines/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Eighteen Concentric Aragonite Recession Steps, Selenite Gypsum Slabs & Rose Borate Pan",
+            "pos": [
+              -26.0,
+              499.1,
+              -78.0
+            ],
+            "target": [
+              -18.0,
+              488.8,
+              28.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Eighteen Concentric Aragonite Recession Steps, Selenite Gypsum Slabs & Rose Borate Pan",
+              "pos": [
+                -26.0,
+                499.1,
+                -78.0
+              ],
+              "target": [
+                -18.0,
+                488.8,
+                28.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Salt-Cutter Camp, Borate Crystal Blocks & `yearsDry`-Tiered Stepcones",
+              "pos": [
+                -86.0,
+                499.0,
+                -66.0
+              ],
+              "target": [
+                -56.0,
+                493.4,
+                -38.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.28,
+          "landform": "evaporite",
+          "stats": {}
+        },
+        {
+          "id": "steppe",
+          "name": "The Walking Steppe \u2014 Spinning Wind-Trumpets, Night Lanterns & Barchan Nomad Halt",
+          "summary": "Rolling northern loess steppe (+1,120 m) with crescentic barchan saxaul dunes, 14 wind-spinning 8-vane trumpet rotor bells, 16 nocturnal detaching amber-gold lantern bulbs, feral Ancient orchard groves, and Sadu nomad tents.",
+          "source_page": "biomes/nsemiarid/PLAN.md",
+          "world_path": "res://data/biome-testbed/nsemiarid/steppe/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nsemiarid/steppe/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Walking Steppe \u2014 Spinning 8-Vane Wind-Trumpets, Night Lantern Bulbs & Sadu Nomad Halt",
+            "pos": [
+              -18.0,
+              1126.4,
+              44.0
+            ],
+            "target": [
+              12.0,
+              1122.6,
+              -14.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Walking Steppe \u2014 Spinning 8-Vane Wind-Trumpets, Night Lantern Bulbs & Sadu Nomad Halt",
+              "pos": [
+                -18.0,
+                1126.4,
+                44.0
+              ],
+              "target": [
+                12.0,
+                1122.6,
+                -14.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Sadu Weaver Tent, Camel-Line Camp, Saxaul Barchan Dunes & Steppe Weirds",
+              "pos": [
+                54.0,
+                1126.2,
+                -34.0
+              ],
+              "target": [
+                18.0,
+                1122.7,
+                -14.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "steppe_scrub",
+          "grass_density": 0.44,
+          "understory_density": 0.42,
+          "landform": "loess",
+          "stats": {}
         }
       ]
     },
