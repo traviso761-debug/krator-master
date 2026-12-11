@@ -22,11 +22,15 @@ static func load_tex_cached(abs_path: String, cache: Dictionary) -> Texture2D:
 	if not FileAccess.file_exists(abs_path):
 		cache[abs_path] = null
 		return null
-	if FileAccess.get_file_as_bytes(abs_path).size() < 512:
+	var eff_path := KratorCook.resolve_lfs_path(abs_path)
+	if FileAccess.get_size(eff_path) < 512:
 		cache[abs_path] = null
 		return null
-	var img := Image.load_from_file(abs_path)
-	if img == null or img.is_empty():
+	var ext := abs_path.get_extension().to_lower()
+	var img := Image.new()
+	var bytes := FileAccess.get_file_as_bytes(eff_path)
+	var err := img.load_webp_from_buffer(bytes) if ext == "webp" else (img.load_png_from_buffer(bytes) if ext == "png" else img.load_jpg_from_buffer(bytes))
+	if err != OK or img.is_empty():
 		cache[abs_path] = null
 		return null
 	img.generate_mipmaps()

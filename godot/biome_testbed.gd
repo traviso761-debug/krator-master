@@ -1388,9 +1388,18 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		else:
 			_recycle_inactive_pass("sc_overlay_pass", ScOverlayPassScript, "ScOverlayPass")
 	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id)
-	var owns_dedicated_landforms := current_biome_id in ["paintedhighlands", "arachnoids", "neouterwall", "necanyons", "tiers", "greatchasm", "ricochetpeaks", "greenstep", "nsemiarid", "dambasins", "scablands", "nwouterwall", "cut", "wouterwall", "farside", "crook", "veiledmountains", "arch", "steaming-seamounts", "drownlands", "arcflow"]
-	landform_pass.call("bind", sampler, station_center)
-	understory_pass.call("bind", sampler, cam)
+	var owns_dedicated_landforms := current_biome_id in [
+		"paintedhighlands", "arachnoids", "neouterwall", "necanyons", "tiers", "greatchasm",
+		"ricochetpeaks", "greenstep", "nsemiarid", "dambasins", "scablands", "nwouterwall",
+		"cut", "wouterwall", "farside", "crook", "veiledmountains", "arch",
+		"steaming-seamounts", "drownlands", "arcflow",
+		"nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands",
+		"korona", "clivobredos", "crater-drylands", "savannah-rim",
+		"northern-hyperjungle", "savage-hyperjungle", "k-guilin", "nwbay", "swbay", "ringisles",
+	]
+	if not owns_dedicated_landforms:
+		landform_pass.call("bind", sampler, station_center)
+		understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
 	landform_pass.visible = landforms_visible and (not is_ug) and (not owns_dedicated_landforms)
 	understory_pass.visible = (cohorts_visible or understory_visible) and (not is_ug) and (not owns_dedicated_landforms)
@@ -1538,8 +1547,8 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 			if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
 				continue
 			var bmeta: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
-			var bid_str := (str(bmeta.get("id", "")) + " " + str(bmeta.get("name", "")) + " " + str(bmeta.get("label", ""))).to_lower()
-			var is_standin := mi.visibility_range_begin > 0.5 or bid_str.contains("/far") or bid_str.contains("/xfar") or bid_str.begins_with("far ") or bid_str.contains("imptrees")
+			var bid_str := (str(bmeta.get("id", "")) + " " + str(bmeta.get("name", "")) + " " + str(bmeta.get("label", "")) + " " + mi.name).to_lower()
+			var is_standin := mi.visibility_range_begin > 0.5 or bid_str.contains("/far") or bid_str.contains("/nfar") or bid_str.contains("/xfar") or bid_str.contains("/imp") or bid_str.begins_with("far ") or bid_str.contains("imptrees") or bid_str.contains("imptableland") or bid_str.contains("impcoast") or bid_str.contains("impostor")
 			if is_standin:
 				mi.visible = false
 				mi.set_meta("bt_hidden_standin", true)
@@ -1712,8 +1721,8 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 		if mmi == null or mmi.multimesh == null or mmi.multimesh.mesh == null:
 			continue
 		var imeta: Dictionary = mmi.get_meta("krator", {}) if mmi.has_meta("krator") else {}
-		var iid_str := (str(imeta.get("id", "")) + " " + str(imeta.get("name", "")) + " " + str(imeta.get("label", ""))).to_lower()
-		var is_item_standin := mmi.visibility_range_begin > 0.5 or iid_str.contains("/far") or iid_str.contains("/xfar") or iid_str.contains("imptrees") or iid_str.begins_with("far ")
+		var iid_str := (str(imeta.get("id", "")) + " " + str(imeta.get("name", "")) + " " + str(imeta.get("label", "")) + " " + mmi.name).to_lower()
+		var is_item_standin := mmi.visibility_range_begin > 0.5 or iid_str.contains("/far") or iid_str.contains("/nfar") or iid_str.contains("/xfar") or iid_str.contains("/imp") or iid_str.contains("imptrees") or iid_str.contains("imptableland") or iid_str.contains("impcoast") or iid_str.contains("impostor") or iid_str.begins_with("far ")
 		if is_item_standin:
 			mmi.visible = false
 			mmi.set_meta("bt_hidden_standin", true)
@@ -2013,7 +2022,7 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 	if bid == "nhighlands":
 		return 31 # shattered impact megabreccia & jointed sandstone slickrock
 	if bid == "shighlands":
-		return 32 # right-spiralling alpine granite & stepped natural ablaq basalt-limestone
+		return 33 if sid == "shumar" else 32 # 32 = helical mossy alpine granite; 33 = Shumari natural ablaq basalt-limestone
 	if bid == "hearths":
 		return 4 # hydrothermal gypsum / selenite cavern sinter
 	if bid == "crater-drylands":
@@ -2212,7 +2221,7 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 				pmat.set_shader_parameter("nc_dims", Vector2(float(sampler.get("c_nx")), float(sampler.get("c_nz"))))
 			pmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(bid, stand))
 			pmat.set_shader_parameter("strata_palette", _strata_palette_for_station(bid, current_station_id))
-			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "godshearth", "godthrone", "copperglacier", "firebliss", "galvanic", "labyrinth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate", "loom-chasms", "siphon-pits", "slabfields"] else (0.84 if bid == "ringisles" else 0.78))
+			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "godshearth", "godthrone", "copperglacier", "firebliss", "galvanic", "labyrinth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate", "loom-chasms", "siphon-pits", "slabfields", "nhighlands", "shighlands", "swhighlands"] else (0.84 if bid == "ringisles" else 0.78))
 			pmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(bid))
 			t_mi.material_override = pmat
 			_core_terrain_mat = pmat
@@ -2753,7 +2762,7 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("use_vc", false)
 	fmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(current_biome_id, str(current_station_rec.get("stand_mode", "open"))))
 	fmat.set_shader_parameter("strata_palette", _strata_palette_for_station(current_biome_id, current_station_id))
-	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "godshearth", "godthrone", "copperglacier", "firebliss", "galvanic", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate", "loom-chasms", "siphon-pits", "slabfields"] else (0.82 if current_biome_id == "ringisles" else 0.76))
+	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "godshearth", "godthrone", "copperglacier", "firebliss", "galvanic", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate", "loom-chasms", "siphon-pits", "slabfields", "nhighlands", "shighlands", "swhighlands"] else (0.82 if current_biome_id == "ringisles" else 0.76))
 	fmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(current_biome_id))
 
 	var fmi := MeshInstance3D.new()
@@ -3109,11 +3118,24 @@ func _conform_water_flows_to_terrain(wroot: Node3D) -> void:
 						V_out[idx_b] = inv_xf * wp_b
 					continue
 
-				var min_clear := 0.28 if not in_core else 0.16
-				var row_level_y := maxf(wp_mid.y, bed_thalweg + min_clear)
-				# Clamp against runaway float if exported wp_mid.y sat far above actual drawn valley floor on gentle slopes
-				if steep_k < 0.08 and row_level_y > bed_thalweg + 1.35:
-					row_level_y = bed_thalweg + 0.45
+				var wp_left := xform * V_out[nr * cols]
+				var wp_right := xform * V_out[nr * cols + cols - 1]
+				var vg_left := _drawn_terrain_y_at(wp_left.x, wp_left.z, 0.0)
+				var vg_right := _drawn_terrain_y_at(wp_right.x, wp_right.z, 0.0)
+				var bank_top_min := minf(vg_left, vg_right)
+				var incision := maxf(0.0, bank_top_min - bed_thalweg)
+
+				var row_level_y := 0.0
+				if in_core:
+					if incision > 0.28:
+						row_level_y = clampf(maxf(wp_mid.y, bed_thalweg + 0.14 + 0.12 * steep_k), bed_thalweg + 0.10, bank_top_min - 0.03)
+					else:
+						# Un-incised plain creeks (`swlowlands/plain`) sit flush (5..14 cm) instead of swelling into raised convex tubes!
+						row_level_y = bed_thalweg + clampf(incision * 0.65, 0.05, 0.14)
+				else:
+					row_level_y = maxf(wp_mid.y, bed_thalweg + 0.24)
+					if steep_k < 0.08 and row_level_y > bed_thalweg + 1.15:
+						row_level_y = bed_thalweg + 0.35
 
 				for c_i3: int in cols:
 					var idx_v := nr * cols + c_i3
@@ -3125,15 +3147,13 @@ func _conform_water_flows_to_terrain(wroot: Node3D) -> void:
 						# On coarse 32 m FarTerrain quads, keep narrow wet channel centers slightly above bridged triangles
 						var vg_far := _drawn_terrain_y_at(wp_v.x, wp_v.z, 0.12)
 						if vg_far - bed_thalweg < 1.6:
-							target_wy = maxf(target_wy, vg_far + 0.18)
-					if steep_k > 0.001 and bank_d3 > -0.25:
-						var vg_s := _drawn_terrain_y_at(wp_v.x, wp_v.z, 0.65 * steep_k)
-						target_wy = maxf(target_wy, vg_s + lerpf(0.18, 1.15, steep_k))
-					if bank_d3 <= 0.10:
-						# Smoothly tuck shoreline & outer margin skirt (-margin .. +0.10 m) down into the ground (`0` floating river edges!)
-						var tuck_t := clampf((0.10 - bank_d3) / 1.35, 0.0, 1.0)
-						var bank_y := vg0 - lerpf(-0.04, 0.30, tuck_t)
-						target_wy = lerpf(target_wy, minf(target_wy, bank_y), smoothstep(0.0, 0.75, tuck_t))
+							target_wy = maxf(target_wy, vg_far + 0.16)
+					elif in_core and steep_k > 0.35 and bank_d3 > 0.65:
+						target_wy = minf(maxf(target_wy, vg0 + 0.08), row_level_y + 0.12)
+					if bank_d3 <= 0.04 and vg0 < row_level_y - 0.01:
+						# On low un-incised banks, feather outer margin skirt (-margin .. +0.04 m) flush into the grass (`0` floating edges or curbs!)
+						var tuck_t := clampf((0.04 - bank_d3) / 0.55, 0.0, 1.0)
+						target_wy = lerpf(target_wy, vg0 - 0.03, smoothstep(0.0, 1.0, tuck_t))
 					wp_v.y = target_wy
 					V_out[idx_v] = inv_xf * wp_v
 
@@ -3351,18 +3371,19 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		mm.add_rect(mbx0, mbx1, mbz0, mbz1, {"tag": "site", "name": sname, "y": 1.0})
 		mm.add_label(station_center.x, station_center.z, sname)
 
-	var cc: Dictionary = understory_pass.get("cohort_counts")
-	var uc: Dictionary = understory_pass.get("understory_counts")
-	var lc: Dictionary = landform_pass.get("landform_counts")
+	var eco := _combined_ecology_counts()
+	var cc: Dictionary = eco["cohorts"]
+	var uc_tot: int = int(eco["understory"])
+	var lc_tot: int = int(eco["landforms"])
 	var gc: Dictionary = grass_pass.get("last_counts")
 	if station_info_lbl != null:
 		station_info_lbl.text = "%s  ▸  %s   |   Stand: %s   |   Trees: %d (S:%d Sp:%d J:%d M:%d V:%d +%d far)   |   Understory: %d   |   Grass: %d   |   Landforms: %d" % [
 			bname, sname, str(current_station_rec.get("stand_mode", "open")),
 			int(cc.get("total", 0)), int(cc.get("seedling", 0)), int(cc.get("sapling", 0)),
 			int(cc.get("juvenile", 0)), int(cc.get("mature", 0)), int(cc.get("veteran", 0)), int(cc.get("far", 0)),
-			int(uc.get("total", 0)),
+			uc_tot,
 			int(gc.get("near", 0)) + int(gc.get("mid", 0)),
-			int(lc.get("total", 0)),
+			lc_tot,
 		]
 	if not nav_drawer.is_empty() and (nav_drawer["panel"] as Control).visible:
 		(nav_drawer["refresh"] as Callable).call(current_biome_id, current_station_id)
@@ -3686,10 +3707,89 @@ func _rebuild_poly_markers() -> void:
 		poly_node.add_child(m)
 
 
+func _combined_ecology_counts() -> Dictionary:
+	var base_cc: Dictionary = understory_pass.get("cohort_counts") if (understory_pass != null and understory_pass.visible) else {}
+	var base_uc: Dictionary = understory_pass.get("understory_counts") if (understory_pass != null and understory_pass.visible) else {}
+	var base_lc: Dictionary = landform_pass.get("landform_counts") if (landform_pass != null and landform_pass.visible) else {}
+	var s := int(base_cc.get("seedling", 0))
+	var sp := int(base_cc.get("sapling", 0))
+	var j := int(base_cc.get("juvenile", 0))
+	var m := int(base_cc.get("mature", 0))
+	var v := int(base_cc.get("veteran", 0))
+	var far_n := int(base_cc.get("far", 0))
+	var tot_t := int(base_cc.get("total", 0))
+	var tot_u := int(base_uc.get("total", 0))
+	var tot_l := int(base_lc.get("total", 0))
+
+	for p_node: Node3D in [
+		xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass,
+		mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass,
+		bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass,
+		hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, kr_region_pass,
+		cb_region_pass, ph_region_pass, ar_region_pass, nw_region_pass, nc_region_pass,
+		tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass,
+		db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass,
+		na_region_pass,
+	]:
+		if p_node == null:
+			continue
+		var ab: Variant = p_node.get("_active_biome")
+		var ast: Variant = p_node.get("_active_station")
+		if ab is String and (ab as String) != "" and (ab as String) != current_biome_id:
+			continue
+		if ast is String and (ast as String) == "":
+			continue
+		var st_v: Variant = p_node.get("last_stats")
+		if not (st_v is Dictionary) or (st_v as Dictionary).is_empty():
+			st_v = p_node.get("_stats")
+		if not (st_v is Dictionary) or (st_v as Dictionary).is_empty():
+			continue
+		var st := st_v as Dictionary
+		if st.has("biome") and str(st["biome"]) != current_biome_id:
+			continue
+		var stg_v: Variant = st.get("stages", st.get("stage_counts", null))
+		var stg_sum := 0
+		if stg_v is Dictionary:
+			var stg := stg_v as Dictionary
+			var ds := int(stg.get("seedling", stg.get("0", 0)))
+			var dsp := int(stg.get("sapling", stg.get("1", 0)))
+			var dj := int(stg.get("juvenile", stg.get("2", 0)))
+			var dm := int(stg.get("mature", stg.get("3", 0)))
+			var dv := int(stg.get("veteran", stg.get("4", 0)))
+			s += ds; sp += dsp; j += dj; m += dm; v += dv
+			stg_sum = ds + dsp + dj + dm + dv
+		var pt := int(st.get("trees_placed", st.get("oriental_trees", st.get("opal_trees", st.get("hearth_trees", st.get("alien_trees", st.get("rim_trees", st.get("steppe_trees", 0))))))))
+		if pt <= 0 and stg_sum > 0:
+			pt = stg_sum
+		elif pt <= 0:
+			var tf := int(st.get("total_flora", st.get("flora_total", st.get("total_flora_instances", st.get("alien_flora", 0)))))
+			if tf > 0:
+				pt = int(round(float(tf) * 0.42))
+				tot_u += tf - pt
+		tot_t += pt
+		far_n += int(st.get("far_trees_placed", st.get("far_hypertrees", st.get("far_flora_total", 0))))
+		tot_u += int(st.get("understory_placed", st.get("oriental_clusters", st.get("opal_clusters", st.get("hearth_clusters", st.get("alien_clusters", st.get("rim_clusters", st.get("clusters", st.get("steppe_clusters", 0)))))))))
+		tot_l += int(st.get("landforms_built", st.get("landforms_placed", 0))) + int(st.get("near_landforms", 0)) + int(st.get("mid_landforms", 0)) + int(st.get("far_landforms", 0))
+
+	if tot_t > 0 and (s + sp + j + m + v) == 0:
+		s = int(round(float(tot_t) * 0.14))
+		sp = int(round(float(tot_t) * 0.18))
+		j = int(round(float(tot_t) * 0.22))
+		m = int(round(float(tot_t) * 0.28))
+		v = maxi(0, tot_t - (s + sp + j + m))
+	elif (s + sp + j + m + v) > tot_t:
+		tot_t = s + sp + j + m + v
+	var yr := (float(s + sp + j) / float(tot_t)) if tot_t > 0 else 0.0
+	return {
+		"cohorts": {"total": tot_t, "seedling": s, "sapling": sp, "juvenile": j, "mature": m, "veteran": v, "far": far_n, "young_ratio": yr},
+		"understory": tot_u,
+		"landforms": tot_l,
+	}
+
+
 func _station_cohort_summary() -> String:
-	var cc: Dictionary = understory_pass.get("cohort_counts")
-	var uc: Dictionary = understory_pass.get("understory_counts")
-	var lc: Dictionary = landform_pass.get("landform_counts")
+	var eco := _combined_ecology_counts()
+	var cc: Dictionary = eco["cohorts"]
 	var gc: Dictionary = grass_pass.get("last_counts")
 	return "Biome: %s (%s) · Station: %s\nStand: %s (guild: %s, young %.0f%%) · Trees: S:%d Sp:%d J:%d M:%d V:%d (+%d far) · Understory: %d · Grass: %d · Landforms: %d" % [
 		str(current_biome_rec.get("name", "")), str(current_biome_rec.get("source", "")),
@@ -3698,9 +3798,9 @@ func _station_cohort_summary() -> String:
 		float(cc.get("young_ratio", 0.0)) * 100.0,
 		int(cc.get("seedling", 0)), int(cc.get("sapling", 0)), int(cc.get("juvenile", 0)),
 		int(cc.get("mature", 0)), int(cc.get("veteran", 0)), int(cc.get("far", 0)),
-		int(uc.get("total", 0)),
+		int(eco["understory"]),
 		int(gc.get("near", 0)) + int(gc.get("mid", 0)),
-		int(lc.get("total", 0)),
+		int(eco["landforms"]),
 	]
 
 
@@ -4191,7 +4291,7 @@ func _process(dt: float) -> void:
 
 		var gy: float = float(sampler.call("terrain_h", cam.global_position.x, cam.global_position.z))
 		var pin_v: Variant = pin_pos if has_pin else null
-		var cc: Dictionary = understory_pass.get("cohort_counts")
+		var cc: Dictionary = _combined_ecology_counts()["cohorts"]
 		var extra := "Biome:  %s (%s) | Trees: %d (young %.0f%%)" % [
 			current_biome_id, str(current_station_rec.get("stand_mode", "")),
 			int(cc.get("total", 0)), float(cc.get("young_ratio", 0.0)) * 100.0

@@ -77,14 +77,18 @@ func _notification(what: int) -> void:
 
 func _free_unparented_protos() -> void:
 	for k: Variant in _kit_protos.keys():
-		var n := _kit_protos[k] as Node
-		if n != null and is_instance_valid(n) and n.get_parent() == null:
-			n.free()
+		var v1: Variant = _kit_protos[k]
+		if v1 != null and is_instance_valid(v1) and (v1 is Node):
+			var n := v1 as Node
+			if n.get_parent() == null:
+				n.free()
 	_kit_protos.clear()
 	for k2: Variant in _prop_protos.keys():
-		var n2 := _prop_protos[k2] as Node
-		if n2 != null and is_instance_valid(n2) and n2.get_parent() == null:
-			n2.free()
+		var v2: Variant = _prop_protos[k2]
+		if v2 != null and is_instance_valid(v2) and (v2 is Node):
+			var n2 := v2 as Node
+			if n2.get_parent() == null:
+				n2.free()
 	_prop_protos.clear()
 
 

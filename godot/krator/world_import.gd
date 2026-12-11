@@ -989,15 +989,29 @@ static func hazards(hz: Dictionary, by_id: Dictionary) -> Node3D:
 			"poly":
 				cs.free()
 				cs = null
-				var p := CollisionPolygon3D.new()   # its plane is local XY, extruded along z: turned so x, y read the record's dx, dz
 				var pts := PackedVector2Array()
 				for v in s.get("pts", []):
 					pts.append(Vector2(float(v[0]), float(v[1])))
-				p.polygon = pts
-				p.depth = y1 - y0
-				p.rotation.x = PI * 0.5
-				p.position.y = (y0 + y1) * 0.5
-				a.add_child(p)
+				var poly_area2 := 0.0
+				for pi_a: int in pts.size():
+					var p_cur := pts[pi_a]
+					var p_nxt := pts[(pi_a + 1) % pts.size()]
+					poly_area2 += p_cur.x * p_nxt.y - p_nxt.x * p_cur.y
+				var needs_buffer := pts.size() < 3 or absf(poly_area2) < 0.25
+				if not needs_buffer and Geometry2D.decompose_polygon_in_convex(pts).is_empty():
+					needs_buffer = true
+				if pts.size() >= 2 and needs_buffer:
+					var half_w := maxf(float(s["edge"]) if s.get("edge") != null else 1.5, 0.75)
+					var buffered := Geometry2D.offset_polyline(pts, half_w)
+					if not buffered.is_empty():
+						pts = buffered[0]
+				if pts.size() >= 3 and not Geometry2D.decompose_polygon_in_convex(pts).is_empty():
+					var p := CollisionPolygon3D.new()   # its plane is local XY, extruded along z: turned so x, y read the record's dx, dz
+					p.polygon = pts
+					p.depth = y1 - y0
+					p.rotation.x = PI * 0.5
+					p.position.y = (y0 + y1) * 0.5
+					a.add_child(p)
 			_:
 				cs.free()
 				cs = null

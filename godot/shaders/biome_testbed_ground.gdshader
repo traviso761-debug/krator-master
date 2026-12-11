@@ -268,6 +268,20 @@ void fragment() {
 			c = mix(c, mix(karst_turf, karst_cap, smoothstep(0.12, 0.38, st_mesh)), neutral_white);
 		}
 	}
+	// Guard against pale bleached HTML rock vertex colors on N Highlands mossy megabreccia waterfall & cirque ramps below snowline (`< 2,080 m`):
+	if (strata_palette == 31 && v_wp.y < 2080.0) {
+		float raw_luma31 = dot(c, vec3(0.299, 0.587, 0.114));
+		float pale_rock31 = smoothstep(0.32, 0.54, raw_luma31) * (1.0 - smoothstep(0.04, 0.14, abs(c.g - c.r) + abs(c.r - c.b)))
+			* (1.0 - smoothstep(1960.0, 2080.0, v_wp.y));
+		if (pale_rock31 > 0.01) {
+			float m_var31 = 0.60 * kg_vn(bt_rot(v_wp.xz) * 0.034 + vec2(v_wp.y * 0.02, 1.7), 495.0) + 0.40 * kg_vn(v_wp.xz * 0.11, 497.0);
+			vec3 wet_mega = mix(vec3(0.105, 0.115, 0.120), vec3(0.20, 0.195, 0.175), m_var31);
+			vec3 moss_ledge = vec3(0.085, 0.165, 0.075);
+			float st_m31 = 1.0 - clamp(v_wn_mesh.y, 0.0, 1.0);
+			vec3 dark_crag31 = mix(mix(wet_mega, moss_ledge, 0.52), wet_mega, smoothstep(0.08, 0.28, st_m31));
+			c = mix(c, dark_crag31, pale_rock31 * 0.94);
+		}
+	}
 
 	// 2. Smooth heightfield normal, gully cavity AO & shoreline wetness
 	vec3 wn = bt_safe_n(v_wn_mesh, vec3(0.0, 1.0, 0.0));
@@ -331,8 +345,8 @@ void fragment() {
 	}
 
 	float steep = 1.0 - clamp(wn.y, 0.0, 1.0);
-	// Activate cliff rock relief starting at ~26 deg (steep=0.10) and full by ~46 deg (steep=0.31)
-	float cliff_w = smoothstep(0.10, 0.31, steep);
+	// Activate cliff rock relief starting at ~26 deg (steep=0.10) and full by ~46 deg (steep=0.31), or ~18 deg on N Highlands waterfall ramps
+	float cliff_w = (strata_palette == 31) ? smoothstep(0.045, 0.21, steep) : smoothstep(0.10, 0.31, steep);
 	float scree_w = smoothstep(0.05, 0.14, steep) * (1.0 - smoothstep(0.24, 0.40, steep));
 	float rough = 0.89;
 	float spec = 0.16;
@@ -423,7 +437,10 @@ void fragment() {
 		// Rich geological rock palette: either painted-desert polychrome stratigraphy (E Badlands / Zion / Catch / Bowl)
 		// or natural weathered limestone/basalt/granite beds + dark tectonic fissures (or calved glacial blue-ice on snowy glacier snouts)!
 		float luma_c = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.06);
-		bool no_cliff_snow = (strata_palette >= 24 && strata_palette <= 26) || (strata_palette >= 28 && strata_palette <= 30);
+		bool no_cliff_snow = (strata_palette >= 24 && strata_palette <= 26)
+			|| (strata_palette >= 28 && strata_palette <= 30)
+			|| (strata_palette == 31 && p_cliff.y < 2080.0)
+			|| ((strata_palette == 32 || strata_palette == 33) && p_cliff.y < 4600.0);
 		float snow_ice_cliff = no_cliff_snow
 			? 0.0
 			: max(gl_on_ice, smoothstep(0.34, 0.60, luma_c) * smoothstep(-0.02, 0.07, c.b - c.r * 0.94));
@@ -572,7 +589,7 @@ void fragment() {
 				rock_col = mix(rock_col, vec3(0.88, 0.78, 0.14), sulf_vein * 0.82);
 				opal_seam_mask = clamp(max(amber_w * 0.85, obs_band * 0.75), 0.0, 1.0);
 			}
-		} else if (strata_palette >= 5 && strata_palette <= 32) {
+		} else if (strata_palette >= 5 && strata_palette <= 33) {
 			// Mountainous / Volcanic / Glacier (`5..9`), Galvanic (`10`), Labyrinth (`11`),
 			// Catch Evaporite-Strand (`12`), Twins Ti-Basalt/Obsidian/Sinter (`13`),
 			// Bowl Kalut/Red-Sandstone (`14`), SE Outer Wall / Stalker-Gate Megabreccia (`15`),
@@ -986,20 +1003,39 @@ void fragment() {
 				sc_m = mix(sc_m, c_mb_sand, smoothstep(0.54, 0.82, clast_31 * 0.65 + fine_31 * 0.35));
 				float moss_ch = smoothstep(0.44, 0.80, macro_chute) * (1.0 - snow_ice_cliff);
 				sc_m = mix(sc_m, c_mb_moss, moss_ch * 0.52);
+			} else if (strata_palette == 32) {
+				// strata_palette == 32: S Highlands Right-Handed (+1) Helical Jointed Alpine Biotite-Granite & Mossy Cloud-Scarp (`cloud`, `conifers`, `fellfield`, `ordeal`)
+				// Jointed 3D granite crag blocks, gently climbing right-handed (+1) foliation joints, dark wet drainage chutes & emerald cloud-moss shelves (ZERO zebra stripes!)
+				float g_mac32 = kg_vn(bt_rot(p_cliff.xz) * 0.036 + vec2(p_cliff.y * 0.022, 4.1), 509.0);
+				float g_mid32 = kg_vn(p_cliff.xz * 0.15 + vec2(-p_cliff.y * 0.09, 2.3), 513.0);
+				float hel_dip = p_cliff.y + 0.26 * p_cliff.x - 0.22 * p_cliff.z + (g_mac32 - 0.5) * 38.0;
+				float hel_jnt = (1.0 - smoothstep(0.02, 0.11, abs(fract(hel_dip * 0.026) - 0.5)))
+					* smoothstep(0.54, 0.84, kg_vn(p_cliff.xz * 0.018 + 1.9, 517.0));
+				vec3 c_gr_dk = vec3(0.24, 0.26, 0.28);
+				vec3 c_gr_lt = vec3(0.46, 0.46, 0.44);
+				vec3 c_gr_jn = vec3(0.14, 0.16, 0.17);
+				vec3 c_cl_ms = vec3(0.13, 0.27, 0.11);
+				sc_m = mix(c_gr_dk, c_gr_lt, smoothstep(0.22, 0.78, g_mac32 * 0.62 + g_mid32 * 0.38));
+				sc_m = mix(sc_m, c_gr_jn, hel_jnt * 0.65);
+				float wet_ch32 = smoothstep(0.44, 0.80, macro_chute) * (1.0 - snow_ice_cliff);
+				sc_m *= mix(1.0, 0.68, wet_ch32 * 0.72);
+				if (p_cliff.y < 3950.0) {
+					float moss_k32 = smoothstep(0.42, 0.78, g_mid32 * 0.6 + macro_chute * 0.4) * (1.0 - smoothstep(0.55, 0.88, steep)) * (1.0 - snow_ice_cliff);
+					sc_m = mix(sc_m, c_cl_ms, moss_k32 * 0.56);
+				}
 			} else {
-				// strata_palette == 32: S Highlands Helical Granite & Shumari Natural *Ablaq* Columnar-Basalt / Iron-Limestone Canyon Beds
-				float lat_32 = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
-				float col_32 = 0.5 + 0.5 * cos(lat_32 * 1.85 + kg_vn(p_cliff.xz * 0.08, 509.0) * 1.4);
-				// Right-handed (+1) helical foliation warp + stepped ablaq basalt/limestone alternation
+				// strata_palette == 33: Shumari Natural *Ablaq* Columnar-Basalt / Warm Iron-Limestone Canyon Beds (`shighlands/shumar` ONLY)
+				float lat_33 = (w_lat.x > w_lat.y ? p_cliff.z : p_cliff.x);
+				float col_33 = 0.5 + 0.5 * cos(lat_33 * 1.85 + kg_vn(p_cliff.xz * 0.08, 509.0) * 1.4);
 				float ab_dip = p_cliff.y + 0.18 * (p_cliff.x * 0.7 - p_cliff.z * 0.7) + (kg_vn(p_cliff.xz * 0.018, 521.0) - 0.5) * 26.0;
 				float ab_u   = fract(ab_dip * 0.046);
 				float ab_lens = smoothstep(0.32, 0.74, kg_vn(p_cliff.xz * 0.014 + 2.1, 523.0));
-				vec3 c_bas_ab  = vec3(0.075, 0.078, 0.092) * (0.84 + 0.28 * col_32);
-				vec3 c_lime_ab = vec3(0.68, 0.61, 0.48);
-				vec3 c_gran_sh = vec3(0.46, 0.45, 0.44);
+				vec3 c_bas_ab  = vec3(0.14, 0.145, 0.165) * (0.86 + 0.24 * col_33);
+				vec3 c_lime_ab = vec3(0.54, 0.48, 0.38);
+				vec3 c_gran_sh = vec3(0.40, 0.39, 0.38);
 				vec3 ablaq_bed = mix(c_bas_ab, c_lime_ab, smoothstep(0.36, 0.52, ab_u) * (1.0 - smoothstep(0.76, 0.88, ab_u)));
 				sc_m = mix(c_gran_sh, ablaq_bed, 0.55 + 0.45 * ab_lens);
-				sc_m *= mix(1.0, 0.68, smoothstep(0.46, 0.82, macro_chute) * (1.0 - snow_ice_cliff) * 0.72);
+				sc_m *= mix(1.0, 0.70, smoothstep(0.46, 0.82, macro_chute) * (1.0 - snow_ice_cliff) * 0.70);
 			}
 			rock_col = mix(c, sc_m * fine_lam * cliff_tint, 0.90);
 		} else {
@@ -1204,7 +1240,7 @@ void fragment() {
 	// 4D. Mav's-Refuge Dual-Grid `rot37` Hyperjungle, Tropical Karst, Lowland & Temperate Bog/Forest Floor Mosaic (`strata_palette` 24..26, 28..31):
 	// Breaks up broad rainforest, bayou, karst polje, blue-marl plain & raised-bog floors with irrational-angle (`37 deg`)
 	// soil/peat/terra-rossa patches, damp leaf-litter hollows, and bryophyte swells without Cartesian tiling!
-	if (((strata_palette >= 24 && strata_palette <= 26) || (strata_palette >= 28 && strata_palette <= 31)) && cliff_w < 0.55) {
+	if (((strata_palette >= 24 && strata_palette <= 26) || (strata_palette >= 28 && strata_palette <= 31) || (strata_palette == 32 && v_wp.y < 4100.0)) && cliff_w < 0.55) {
 		float flat_hj = 1.0 - smoothstep(0.18, 0.55, cliff_w);
 		float sand_guard = smoothstep(0.44, 0.64, c_luma0) * (1.0 - smoothstep(0.04, 0.16, c.g - c.r));
 		flat_hj *= (1.0 - sand_guard * 0.85);
@@ -1214,10 +1250,12 @@ void fragment() {
 			float hj_m2 = kg_vn(v_wp.xz * (1.0 / 14.5) + vec2(3.7, -2.1), 443.0);
 			float lat_patch = smoothstep(0.58, 0.82, hj_m1 * 0.65 + hj_m2 * 0.35) * flat_hj * (1.0 - wet * 0.6);
 			float litter_hollow = (1.0 - smoothstep(0.18, 0.42, hj_m1 * 0.55 + hj_m2 * 0.45)) * flat_hj;
-			vec3 soil_accent = (strata_palette == 30)
-				? vec3(0.28, 0.16, 0.11)
-				: ((strata_palette == 31) ? vec3(0.15, 0.10, 0.065) : vec3(0.24, 0.10, 0.055));
-			float patch_str = (strata_palette == 26) ? 0.78 : ((strata_palette >= 28) ? 0.46 : 0.42);
+			vec3 soil_accent = (strata_palette == 32)
+				? vec3(0.12, 0.24, 0.09)
+				: ((strata_palette == 30)
+					? vec3(0.28, 0.16, 0.11)
+					: ((strata_palette == 31) ? vec3(0.15, 0.10, 0.065) : vec3(0.24, 0.10, 0.055)));
+			float patch_str = (strata_palette == 26) ? 0.78 : ((strata_palette == 32) ? 0.68 : ((strata_palette >= 28) ? 0.46 : 0.42));
 			c = mix(c, mix(c, soil_accent, 0.42), lat_patch * patch_str);
 			c *= mix(vec3(1.0), vec3(0.76, 0.84, 0.72), litter_hollow * 0.52);
 			rough = clamp(rough - 0.06 * litter_hollow + 0.04 * lat_patch, 0.22, 0.98);

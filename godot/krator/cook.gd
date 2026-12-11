@@ -146,6 +146,69 @@ static func key(parts: Array) -> String:
 	return ("|".join(PackedStringArray(parts)) + "|v%d|%s" % [VERSION, _engine()]).md5_text()
 
 
+static var _lfs_media_dir := ""
+
+
+static func _find_lfs_media_dir() -> String:
+	if _lfs_media_dir != "":
+		return "" if _lfs_media_dir == "<none>" else _lfs_media_dir
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var dot_git := repo + "/.git"
+	if DirAccess.dir_exists_absolute(dot_git + "/lfs/objects"):
+		_lfs_media_dir = dot_git + "/lfs/objects"
+		return _lfs_media_dir
+	if FileAccess.file_exists(dot_git):
+		var raw := FileAccess.get_file_as_string(dot_git).strip_edges()
+		if raw.begins_with("gitdir:"):
+			var gdir := raw.substr(7).strip_edges().replace("\\", "/")
+			if not gdir.is_absolute_path():
+				gdir = (repo + "/" + gdir).simplify_path()
+			var cfile := gdir + "/commondir"
+			if FileAccess.file_exists(cfile):
+				var cdir := FileAccess.get_file_as_string(cfile).strip_edges().replace("\\", "/")
+				var common := (gdir + "/" + cdir).simplify_path()
+				if DirAccess.dir_exists_absolute(common + "/lfs/objects"):
+					_lfs_media_dir = common + "/lfs/objects"
+					return _lfs_media_dir
+			var up2 := gdir.get_base_dir().get_base_dir()
+			if DirAccess.dir_exists_absolute(up2 + "/lfs/objects"):
+				_lfs_media_dir = up2 + "/lfs/objects"
+				return _lfs_media_dir
+	_lfs_media_dir = "<none>"
+	return ""
+
+
+# If `path` is an unsmudged <256-byte Git LFS ASCII pointer stub in a git worktree, resolve its binary blob directly
+# from the repository's shared `.git/lfs/objects/<oid[0:2]>/<oid[2:4]>/<oid>` cache so textures & world.glb never break!
+static func resolve_lfs_path(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return path
+	var sz := FileAccess.get_size(path)
+	if sz < 80 or sz >= 256:
+		return path
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return path
+	var head := f.get_buffer(int(sz))
+	f.close()
+	if head.size() < 24 or head[0] != 0x76 or head[1] != 0x65 or head[2] != 0x72 or head[3] != 0x73:
+		return path
+	var txt := head.get_string_from_ascii()
+	if not txt.begins_with("version https://git-lfs"):
+		return path
+	for ln: String in txt.split("\n"):
+		var s := ln.strip_edges()
+		if s.begins_with("oid sha256:"):
+			var oid := s.substr(11).strip_edges()
+			if oid.length() == 64:
+				var mdir := _find_lfs_media_dir()
+				if mdir != "":
+					var blob := "%s/%s/%s/%s" % [mdir, oid.substr(0, 2), oid.substr(2, 2), oid]
+					if FileAccess.file_exists(blob):
+						return blob
+	return path
+
+
 # ---- textures (N3) ------------------------------------------------------------------------------------------------------
 
 # a map file as an Image ready for the GPU: decoded, mipmaps made, compressed for `role` (KratorKmat.vram). rgba8 converts
@@ -153,11 +216,12 @@ static func key(parts: Array) -> String:
 static func image_file(path: String, role := "albedo", rgba8 := false) -> Image:
 	if not FileAccess.file_exists(path):
 		return null
+	var eff_path := resolve_lfs_path(path)
 	var mode := KratorKmat.vram_mode()
 	var cached := enabled() and mode != "none"   # uncompressed, a map is quicker to decode than to read back at four bytes a pixel
 	var cp := ""
 	if cached:
-		var h := file_md5(path)
+		var h := file_md5(eff_path)
 		if h != "":
 			cp = "%s/tex/%s.kimg" % [root(), key([h, role, mode, "rgba8" if rgba8 else "src"])]
 			var img := _read_image(cp)
@@ -165,7 +229,7 @@ static func image_file(path: String, role := "albedo", rgba8 := false) -> Image:
 				_count("tex_hit", 1)
 				return img
 	var t0 := Time.get_ticks_usec()
-	var out := decode(FileAccess.get_file_as_bytes(path), path, role, rgba8)
+	var out := decode(FileAccess.get_file_as_bytes(eff_path), path, role, rgba8)
 	if out == null:
 		return null
 	_count("tex_ms", (Time.get_ticks_usec() - t0) / 1000.0)
@@ -254,9 +318,10 @@ static func _read_image(path: String) -> Image:
 # and shadow meshes, and saved. out["cook"] says which. null when the glb does not load (out["error"] has the code).
 # Without the cook this is the parse alone, as before.
 static func scene(glb: String, out := {}) -> Node:
+	var eff_glb := resolve_lfs_path(glb)
 	var cp := ""
 	if enabled():
-		var h := file_md5(glb)
+		var h := file_md5(eff_glb)
 		if h != "":
 			cp = "%s/mesh/%s.res" % [root(), key([h, "lods" if lods else "nolods", "shadow" if shadow_meshes else "noshadow", str(LOD_MERGE_DEG)])]
 			var t0 := Time.get_ticks_usec()
@@ -269,7 +334,7 @@ static func scene(glb: String, out := {}) -> Node:
 	KratorGltf._register_instancing()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var err := doc.append_from_file(glb, state)
+	var err := doc.append_from_file(eff_glb, state)
 	if err != OK:
 		out["error"] = err
 		return null
