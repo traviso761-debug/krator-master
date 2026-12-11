@@ -9,10 +9,19 @@ extends SceneTree
 ## (frame time p50) at every stop and hour; the 1% worst frame is reported beside it. With --drawn the plants and the sward are
 ## on (P5): each stop waits for them to stand, a fifth stop (meadow) is in the open country where they are thickest, and each
 ## result carries the trees, clusters and blades drawn.
+## THE JUMP SETTLE (the owner, 2026-12-11; tests/xanadu_open_perf.md): the gate teleports the camera kilometres between stops,
+## which no player does (no teleport: travel is walking, riding or the clock). For about 15 s after such a jump the engine
+## loses about 16 ms of main thread on a third of the frames while the plants drawn round the old stop give way to the new
+## (inside the render server or driver: no script time, the plants' own work 3-6 us a frame). So after each jump to a new stop
+## the gate waits JUMP_SETTLE_S seconds after everything has settled before it measures (--jump-settle=<s> to change it, 0
+## to see the stall). The hours at one stop are not jumps. The plants' main-thread work is still held to FLORA_US_MAX.
 
 const GATE_FPS := 50.0
 const WARM := 120
 const MEASURE := 360
+const JUMP_SETTLE_S := 20.0        # seconds after a jump to a new stop, once settled, before the warm-up (see above)
+var jump_settle_s := JUMP_SETTLE_S
+var jump_until := 0                # msec: the settle's end, after a jump
 
 var scene: Node3D = null
 var region: RefCounted = null
@@ -157,6 +166,8 @@ func _process(_dt: float) -> bool:
 				stops = stops.filter(func(s: Array) -> bool: return keep.has(str(s[0])))
 			elif a.begins_with("--hours="):
 				hours = Array(a.get_slice("=", 1).split(",")).map(func(h: String) -> float: return float(h))
+			elif a.begins_with("--jump-settle="):
+				jump_settle_s = float(a.get_slice("=", 1))
 		scene.set("clock_rate", 0.0)
 		job = -1
 		_next()
@@ -168,6 +179,12 @@ func _process(_dt: float) -> bool:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
+			# a jump to a new stop (its first hour): the engine's post-jump stall plays out before the warm-up
+			if job % hours.size() == 0 and jump_settle_s > 0.0:
+				jump_until = Time.get_ticks_msec() + int(jump_settle_s * 1000.0)
+				print("  jump settle: %.0f s before measuring (JUMP_SETTLE_S)" % jump_settle_s)
+		return false
+	if Time.get_ticks_msec() < jump_until:
 		return false
 	wait += 1
 	if wait <= WARM:
