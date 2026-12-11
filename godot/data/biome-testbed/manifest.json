@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-11T01:01:05",
-  "biome_count": 61,
-  "station_count": 320,
+  "generated": "2026-12-11T03:10:00",
+  "biome_count": 65,
+  "station_count": 338,
   "biomes": [
     {
       "id": "arachnoids",
@@ -298,6 +298,371 @@
           "landform": "karst",
           "stats": {},
           "outcrop_density": 0.16
+        }
+      ]
+    },
+    {
+      "id": "arcflow",
+      "name": "Arcflow",
+      "source": "biomes/arcflow",
+      "default_station": "klint",
+      "region_note": "Foredeep obduction front ENE of The Arch (*Kulaneva*, +3 to +208 m, 1.62 to 1.59 atm, strictly zero ecological bioluminescence) where the Arch ophiolite/serpentinite/zebra-cumulate slab overrides golden kukersite oil-shale, merevaik amber, and blue glauconite clay along the Mere-Upe river: 55 m undercut Klint horseshoe waterfall, Bushveld zebra-cumulate Koski rapids & Hiidenkirnu amber potholes, pH 11.5 cerulean travertine seeps with abiotic Jumala-Tuli H2/CH4 cold-flames, raha-maak Fe-Ni penny-ore bogs dotted with Mg/Ca>8 ruby-crimson Carnelian Erythrophyll islands, a 68 m Orbital Bleach-Swath remediated by a rotating 3-legged Ancient ecof_soil_auger Terra-Doser Rig, and Kulaneva Karum/Ikki Free-Towns.",
+      "sky_preset": {
+        "turbidity": 2.55,
+        "mie": 0.0092,
+        "hour": 14.5,
+        "fog_density": 0.00017,
+        "grass_tint": [
+          0.28,
+          0.5,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "auger",
+          "name": "Ancient Soil-Auger & Bleach-Swath \u2014 68 m Sterile Swath, Rotating Terra-Doser Rig & 45 m Earth Oasis",
+          "summary": "High Mg/Ca=14 crimson Carnelian serpentinite plateau (+164 to +196 m, 1.59 atm) scarred across N62E by a sterile 68 m-wide bone-white Orbital Eigenweapon Bleach-Swath of petrified chitin skeletons: at (64,-28) stands a 28 m 3-legged Ancient ecof_soil_auger Terra-Doser Rig with a rotating helical lime-injection drill sustaining a circular 45.0 m green Earth birch-clover-woad oasis, watched from a Kulaneva frustum tower.",
+          "source_page": "biomes/arcflow",
+          "world_path": "res://data/biome-testbed/arcflow/auger/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arcflow/auger/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Ancient Soil-Auger & 68 m Orbital Bleach-Swath \u2014 28 m Rotating 3-Legged Rig, 45 m Green Earth Oasis & Carnelian Barren",
+            "pos": [
+              4.0,
+              178.2,
+              -64.0
+            ],
+            "target": [
+              56.0,
+              173.5,
+              -22.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ancient Soil-Auger & 68 m Orbital Bleach-Swath \u2014 28 m Rotating 3-Legged Rig, 45 m Green Earth Oasis & Carnelian Barren",
+              "pos": [
+                4.0,
+                178.2,
+                -64.0
+              ],
+              "target": [
+                56.0,
+                173.5,
+                -22.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Kulaneva Watch-Frustum Overlooking Petrified White Chitin Skeletons in the Sterile Bleach-Swath",
+              "pos": [
+                -54.0,
+                178.2,
+                48.0
+              ],
+              "target": [
+                -6.0,
+                172.6,
+                -6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.15,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "seep",
+          "name": "Jumala-Tuli Alkaline Seep \u2014 6-Tread Cerulean Travertine Cascade, H2/CH4 Cold-Flames & Ikki Citadel",
+          "summary": "Basal serpentinite obduction thrust (+144 to +206 m, 1.59 atm, interactive day vs dusk flame view) venting pH 11.5 Ca-OH water down a 6-tread chalk-white travertine gour cascade beside four eternal pale-blue abiotic Jumala-Tuli H2/CH4 cold-flames: sharp Mg/Ca>8 crimson Carnelian Erythrophyll upper scarp vs green Earth birch/linden lower bench, guarded by the Kulaneva Ikki Covenant Citadel & covered weir.",
+          "source_page": "biomes/arcflow",
+          "world_path": "res://data/biome-testbed/arcflow/seep/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arcflow/seep/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Jumala-Tuli Alkaline Seep \u2014 6-Tread Cerulean Travertine Cascade, 4 H2/CH4 Cold-Flames & Carnelian Thrust Scarp",
+            "pos": [
+              -44.0,
+              153.8,
+              46.0
+            ],
+            "target": [
+              2.0,
+              164.0,
+              -4.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Jumala-Tuli Alkaline Seep \u2014 6-Tread Cerulean Travertine Cascade, 4 H2/CH4 Cold-Flames & Carnelian Thrust Scarp",
+              "pos": [
+                -44.0,
+                153.8,
+                46.0
+              ],
+              "target": [
+                2.0,
+                164.0,
+                -4.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Kulaneva Ikki Covenant Citadel & Covered Weir Guarding the Serpentinite Obduction Front",
+              "pos": [
+                48.0,
+                154.0,
+                34.0
+              ],
+              "target": [
+                -34.0,
+                149.7,
+                18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "klint",
+          "name": "Kukersite Klint Cataract \u2014 55 m Undercut Horseshoe Falls, Glauconite Alcove & Karum Mill-Bridge",
+          "summary": "Foredeep Baltic-style Klint escarpment (+3.5 to +68 m, 1.62 atm, Dfb) where the Mere-Upe river plunges 55.0 m in three whitewater curtains over resistant dolostone & golden kukersite oil-shale past a recessed blue-green glauconite-clay & amber undercut cave: alvar juniper/birch/hepatica rim, emerald plunge basin, Kulaneva Karum mill-bridge, crane quay, kura granary, and moored river cog.",
+          "source_page": "biomes/arcflow",
+          "world_path": "res://data/biome-testbed/arcflow/klint/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arcflow/klint/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Kukersite Klint Cataract \u2014 55.0 m 3-Curtain Horseshoe Waterfall, Glauconite Alcove & Karum Mill-Bridge",
+            "pos": [
+              46.0,
+              13.5,
+              42.0
+            ],
+            "target": [
+              -2.0,
+              6.0,
+              -22.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Kukersite Klint Cataract \u2014 55.0 m 3-Curtain Horseshoe Waterfall, Glauconite Alcove & Karum Mill-Bridge",
+              "pos": [
+                46.0,
+                13.5,
+                42.0
+              ],
+              "target": [
+                -2.0,
+                6.0,
+                -22.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Kulaneva Karum Crane Quay, Kura Granary & Moored River Cog Below the Plunge Basin",
+              "pos": [
+                -38.0,
+                13.4,
+                38.0
+              ],
+              "target": [
+                12.0,
+                6.0,
+                26.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.28,
+          "understory_density": 0.18,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "neva",
+          "name": "Raha-Maak Penny-Ore Neva \u2014 Humic Fe-Ni Bog, 6 Serpentinite Carnelian Islands & Ore-Rake Landing",
+          "summary": "Patterned humic sedge-and-sundew fen (+48 to +68 m, 1.62 atm) precipitating rust-metallic raha-maak Fe-Ni penny-ore discs around dark tea-amber bog pools: pierced by six waxy green-black serpentinite kalju-selka basement islands (Mg/Ca>8) bursting with ruby-crimson Carnelian organ-pipes, erythra-veils, buoyant belldrifters & 6-limbed silicagrazers beside a Kulaneva sawmill, trestle cottage, treaty barge & ore-rakes.",
+          "source_page": "biomes/arcflow",
+          "world_path": "res://data/biome-testbed/arcflow/neva/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arcflow/neva/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Raha-Maak Penny-Ore Neva \u2014 Humic Fe-Ni Fen Pierced by 6 Ruby-Crimson Carnelian Serpentinite Islands",
+            "pos": [
+              -32.0,
+              56.3,
+              -56.0
+            ],
+            "target": [
+              8.0,
+              50.6,
+              4.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Raha-Maak Penny-Ore Neva \u2014 Humic Fe-Ni Fen Pierced by 6 Ruby-Crimson Carnelian Serpentinite Islands",
+              "pos": [
+                -32.0,
+                56.3,
+                -56.0
+              ],
+              "target": [
+                8.0,
+                50.6,
+                4.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Kulaneva Bog-Ore Rake Landing, Sawmill, Treaty Barge & Buoyant Belldrifter Medusoids",
+              "pos": [
+                56.0,
+                59.4,
+                -14.0
+              ],
+              "target": [
+                24.0,
+                51.9,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.28,
+          "understory_density": 0.18,
+          "landform": "evaporite",
+          "stats": {},
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "koski",
+          "name": "Zebra-Cumulate Koski Rapids \u2014 3-Step Chromitite Cataract, Hiidenkirnu Amber Pots & Sampo Forge",
+          "summary": "Obducted ophiolite-root rapids (+91 to +138 m, 1.60 atm, Dfb) slicing tilted Bushveld-style black-chromitite, bronze-pyroxenite & white-anorthosite zebra cumulates in a 3-step whitewater koski cataract: four wave-drilled Hiidenkirnu giant's-kettle potholes trapping golden merevaik amber nodules, Kulaneva Sampo hydro-forge, bell foundry & amber press, koski-otters, and Mg/Ca>8 crimson Carnelian outcrops.",
+          "source_page": "biomes/arcflow",
+          "world_path": "res://data/biome-testbed/arcflow/koski/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arcflow/koski/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Zebra-Cumulate Koski Rapids \u2014 3-Step Chromitite-Anorthosite Cataract, Hiidenkirnu Amber Pots & Sampo Forge",
+            "pos": [
+              62.0,
+              98.3,
+              24.0
+            ],
+            "target": [
+              -14.0,
+              107.8,
+              -2.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Zebra-Cumulate Koski Rapids \u2014 3-Step Chromitite-Anorthosite Cataract, Hiidenkirnu Amber Pots & Sampo Forge",
+              "pos": [
+                62.0,
+                98.3,
+                24.0
+              ],
+              "target": [
+                -14.0,
+                107.8,
+                -2.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Kulaneva Bell Foundry & Amber Press Facing Mg/Ca>8 Crimson Carnelian Ultramafic Ridges",
+              "pos": [
+                -42.0,
+                114.0,
+                -18.0
+              ],
+              "target": [
+                18.0,
+                103.7,
+                44.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "breccia",
+          "stats": {},
+          "outcrop_density": 0.18
         }
       ]
     },
@@ -20025,6 +20390,233 @@
       ]
     },
     {
+      "id": "steaming-seamounts",
+      "name": "Steaming Seamounts",
+      "source": "biomes/arch",
+      "default_station": "coast",
+      "region_note": "Active Surtseyan & Krakatoan phreatomagmatic seamount swarm off the SW tip of The Arch (0 to +148 m emergent cones over -680 m submarine throats, 1.63 atm, strictly zero bioluminescence): jet-black tephra-sand shores, perched pillow-lava tide pools, +70 m golden palagonite tuff-ring tsunami refuges, 55-62 C warm geothermal ash-brooder nesting grounds, breached sulphur-turquoise caldera rings, billowing white HCl laze lava-deltas, and 14-55 min near-field tsunami wave-trains.",
+      "sky_preset": {
+        "turbidity": 3.15,
+        "mie": 0.0128,
+        "hour": 15.1,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.28,
+          0.46,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "caldera",
+          "name": "Breached Krakatoan Caldera \u2014 +142 m Palagonite Ring, Sulphur-Turquoise Throat & Blister Islet",
+          "summary": "Main breached phreatomagmatic seamount caldera (px 176,322; 0 to +142 m, 1.62 atm): jagged golden-brown bedded palagonite & hyaloclastite ring walls breached open on the south to the sea, enclosing a steaming milky sulphur-turquoise flooded throat around an emergent resurgent hyaloclastite blister islet, >=62 C bare yellow native-sulphur fumaroles, steamfans, and outer araucaria-pandanus spurs.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/steaming-seamounts/caldera/world.json",
+          "far_terrain_path": "res://data/biome-testbed/steaming-seamounts/caldera/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Breached Krakatoan Palagonite Caldera (+142 m) \u2014 Steaming Sulphur-Turquoise Throat, Blister Islet & Sea Breach",
+            "pos": [
+              -68.0,
+              101.6,
+              -64.0
+            ],
+            "target": [
+              6.0,
+              2.6,
+              8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Breached Krakatoan Palagonite Caldera (+142 m) \u2014 Steaming Sulphur-Turquoise Throat, Blister Islet & Sea Breach",
+              "pos": [
+                -68.0,
+                101.6,
+                -64.0
+              ],
+              "target": [
+                6.0,
+                2.6,
+                8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Resurgent Hyaloclastite Blister Islet & >=62 C Bare Yellow Native-Sulphur Fumarole Aprons",
+              "pos": [
+                54.0,
+                38.9,
+                -48.0
+              ],
+              "target": [
+                2.0,
+                12.6,
+                -8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.14,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "laze-shoal",
+          "name": "Laze Lava-Delta Shoal \u2014 Quenching Basalt Front, HCl Laze Plumes, Spatter Cones & Brucite Vents",
+          "summary": "Active emergent vesicular-basalt lava delta (px 188,336; 1.63 atm) quenching directly into seawater along a 140 m boiling bench: billowing white corrosive HCl + glass-shard laze plumes, five rootless littoral spatter cones, eight shallow serpentinite-shoal Lost-City brucitestack chimneys, and pioneer lavaleaf & scoriafern kipukas.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/steaming-seamounts/laze-shoal/world.json",
+          "far_terrain_path": "res://data/biome-testbed/steaming-seamounts/laze-shoal/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Quenching Basalt Lava-Delta Shoal \u2014 Billowing White HCl Laze Plumes, Spatter Cones & Brucite Chimneys",
+            "pos": [
+              62.0,
+              9.6,
+              26.0
+            ],
+            "target": [
+              -14.0,
+              2.4,
+              -14.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Quenching Basalt Lava-Delta Shoal \u2014 Billowing White HCl Laze Plumes, Spatter Cones & Brucite Chimneys",
+              "pos": [
+                62.0,
+                9.6,
+                26.0
+              ],
+              "target": [
+                -14.0,
+                2.4,
+                -14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Vesicular Pahoehoe Lobe Front, Chloride Sublimates & Pioneer Lava-Leaf Kipukas",
+              "pos": [
+                -58.0,
+                13.1,
+                -52.0
+              ],
+              "target": [
+                -8.0,
+                2.4,
+                -16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.12,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "coast",
+          "name": "Surtseyan Black-Sand Coast \u2014 Pillow-Lava Tide Pools, +70 m Tuff-Ring Refuge & Warm Brooders",
+          "summary": "Jet-black tephra-sand beach & perched pillow-lava tide-pool reef (1.63 atm, interactive -5.8 m tsunami drawdown to +8.5 m surge) backed by a +70 m bedded golden palagonite tuff-ring tsunami refuge spur & Shore-Kin hydrophone gong post: 55-62 C warm geothermal black-sand apron of steamfan rosettes & nesting 6-limbed ash-brooder hexapods facing an erupting offshore Surtseyan steam plume.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/steaming-seamounts/coast/world.json",
+          "far_terrain_path": "res://data/biome-testbed/steaming-seamounts/coast/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Surtseyan Black-Sand Shore \u2014 Perched Pillow-Lava Tide Pools, +70 m Palagonite Tuff-Ring Refuge & Offshore Plume",
+            "pos": [
+              -54.0,
+              13.2,
+              16.0
+            ],
+            "target": [
+              16.0,
+              3.8,
+              -8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Surtseyan Black-Sand Shore \u2014 Perched Pillow-Lava Tide Pools, +70 m Palagonite Tuff-Ring Refuge & Offshore Plume",
+              "pos": [
+                -54.0,
+                13.2,
+                16.0
+              ],
+              "target": [
+                16.0,
+                3.8,
+                -8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "55-62 C Geothermal Black-Sand Apron \u2014 Thermotropic Steam-Fans & Nesting 6-Limbed Ash-Brooder Hexapods",
+              "pos": [
+                -18.0,
+                25.5,
+                44.0
+              ],
+              "target": [
+                -48.0,
+                9.7,
+                26.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.14,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.18
+        }
+      ]
+    },
+    {
       "id": "swbay",
       "name": "SW Bay",
       "source": "biomes/swbay",
@@ -21151,6 +21743,440 @@
       ]
     },
     {
+      "id": "arch",
+      "name": "The Arch",
+      "source": "biomes/arch",
+      "default_station": "cove",
+      "region_note": "Magma-starved NW tidal dilational ultramafic band (+0 to +948 m, 1.62 to 1.44 atm, strictly zero bioluminescence): exhumed green-black serpentinite megamullion domes, brick-red nickel-laterite plateaus incised by apple-green garnierite lavaka amphitheatres, pH 11.5 Lost-City brucite chimneys & abiotic H2/CH4 Chimaera rock-flames, ~540 mV Nernst proton-gradient confluences divided by two-faced native curtain membranes, Segment-9 flooded gjar basalt fissures, 14.3 m macrotidal Fleet-Born Sanctuary Cove under +76 m Arcoforte, and stepped Pamukkale Rift Lakes feeding Arcflow's Mere-Upe river.",
+      "sky_preset": {
+        "turbidity": 2.75,
+        "mie": 0.0102,
+        "hour": 14.3,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.24,
+          0.48,
+          0.34
+        ]
+      },
+      "stations": [
+        {
+          "id": "cove",
+          "name": "Fleet-Born Sanctuary Cove \u2014 +76 m Arcoforte Spur, 14.3 m Macrotide & Travertine Draperies",
+          "summary": "Horseshoe ultramafic harbour (1.62 atm, Cfb, interactive 14.3 m macrotide from -7.2 m Great Ebb to +7.1 m Great Flood): tsunami-safe +76 m eastern ophiolite cliff-prow crowning Arcoforte, five overhanging white travertine waterfall draperies & Chimaera H2/CH4 cliff-flames, fourteen tidal Lost-City brucite stacks, Shore-Kin paktong-foundry & byssus-court bench village, and moored Fleet-Born twin-hull arks.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/arch/cove/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arch/cove/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Fleet-Born Sanctuary Cove \u2014 +76 m Arcoforte Spur, 14.3 m Macrotide, Lost-City Stacks & Travertine Draperies",
+            "pos": [
+              -58.0,
+              6.9,
+              38.0
+            ],
+            "target": [
+              34.0,
+              2.4,
+              -16.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Fleet-Born Sanctuary Cove \u2014 +76 m Arcoforte Spur, 14.3 m Macrotide, Lost-City Stacks & Travertine Draperies",
+              "pos": [
+                -58.0,
+                6.9,
+                38.0
+              ],
+              "target": [
+                34.0,
+                2.4,
+                -16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Shore-Kin Paktong-Foundry & Byssus-Court Harbour Bench Village Above Moored Twin-Hull Arks",
+              "pos": [
+                -36.0,
+                6.6,
+                22.0
+              ],
+              "target": [
+                -82.0,
+                16.3,
+                -6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "barrens",
+          "name": "Nickel-Laterite Lavaka Barrens \u2014 Garnierite Gullies, Pycnandra Teal-Sap & Araucaria Spurs",
+          "summary": "Brick-red +410 m (1.53 atm, Cwa, Ni=180) limonite-goethite laterite plateau incised by six Madagascarene amphitheatre-headed lavaka erosion gullies exposing vivid apple-green garnierite saprolite walls: uncollapsed New Caledonian refuge spurs crowned by columnar araucaria, kauri, gymnostoma, nepenthes pitchers, and 25%-Ni electric-teal-sap pycnandra trees.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/arch/barrens/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arch/barrens/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Nickel-Laterite Barrens (+410 m, Ni=180) \u2014 Garnierite Lavaka Amphitheatres, Araucaria Spurs & Teal-Sap Pycnandra",
+            "pos": [
+              -18.0,
+              399.6,
+              8.0
+            ],
+            "target": [
+              -56.0,
+              404.9,
+              -40.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Nickel-Laterite Barrens (+410 m, Ni=180) \u2014 Garnierite Lavaka Amphitheatres, Araucaria Spurs & Teal-Sap Pycnandra",
+              "pos": [
+                -18.0,
+                399.6,
+                8.0
+              ],
+              "target": [
+                -56.0,
+                404.9,
+                -40.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Apple-Green Garnierite Saprolite Gully Walls & New Caledonian Ultramafic Refuge Canopy",
+              "pos": [
+                22.0,
+                401.4,
+                -12.0
+              ],
+              "target": [
+                66.0,
+                406.7,
+                -34.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.16,
+          "landform": "hoodoo",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "confluence",
+          "name": "Proton-Gradient Confluence \u2014 pH 11.5 vs pH 2.5 Streams, Nernst Curtain & Acid Mud Pots",
+          "summary": "Hydrochemical +185 m (1.60 atm, Cfb) junction where a milky-cerulean pH 11.5 serpentinite stream meets a rust-orange pH 2.5 gossan-laterite stream: 88 m side-by-side Nernst proton-gradient tongue (~540 mV) divided down its midline by living two-faced native curtain membranes, steaming >=62 C bare acid mud pots, abiotic H2/CH4 Chimaera rock-flames, electric-teal-sap pycnandra & verdigris metallophytes, and 6-limbed seam-wader hexapods.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/arch/confluence/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arch/confluence/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Proton-Gradient Confluence (+185 m) \u2014 pH 11.5 Cerulean vs pH 2.5 Rust Streams, Nernst Curtain & Chimaera Flames",
+            "pos": [
+              64.0,
+              190.4,
+              -26.0
+            ],
+            "target": [
+              -8.0,
+              187.3,
+              2.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Proton-Gradient Confluence (+185 m) \u2014 pH 11.5 Cerulean vs pH 2.5 Rust Streams, Nernst Curtain & Chimaera Flames",
+              "pos": [
+                64.0,
+                190.4,
+                -26.0
+              ],
+              "target": [
+                -8.0,
+                187.3,
+                2.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Boiling Gossan Acid Mud Pots (>=62 C Bare Sulfur Bench), Electric-Teal Pycnandra & Seam-Wader Hexapods",
+              "pos": [
+                -18.0,
+                194.4,
+                14.0
+              ],
+              "target": [
+                -44.0,
+                194.8,
+                46.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "sound",
+          "name": "Segment-9 Basalt Sound \u2014 Flooded Gjar Slots, Ropy Pahoehoe, CO2 Hollow & Lost-City Stacks",
+          "summary": "Magma-rich Segment-9 tidal threshold (0 to +64 m, 1.62 atm, Cfb) where fresh black ropy pahoehoe basalt and seven rootless littoral pseudocraters meet three flooded NE-trending gjar tension-fissure slots: eleven chalk-white Lost-City brucitestack chimneys in the sound, an inland CO2 mofette bone-drift hollow stalked by 6-limbed hollow-waiters, and verdigrismangrove margins.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/arch/sound/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arch/sound/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Segment-9 Flooded Gjar Basalt Sound \u2014 Ropy Pahoehoe Pseudocraters & 11 Lost-City Brucite White Stacks",
+            "pos": [
+              -52.0,
+              21.0,
+              28.0
+            ],
+            "target": [
+              4.0,
+              2.4,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Segment-9 Flooded Gjar Basalt Sound \u2014 Ropy Pahoehoe Pseudocraters & 11 Lost-City Brucite White Stacks",
+              "pos": [
+                -52.0,
+                21.0,
+                28.0
+              ],
+              "target": [
+                4.0,
+                2.4,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Sunken CO2 Mofette Bone-Drift Hollow & Stalking 6-Limbed Hollow-Waiter Hexapods",
+              "pos": [
+                28.0,
+                20.7,
+                24.0
+              ],
+              "target": [
+                56.0,
+                -5.1,
+                38.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.15,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "dome",
+          "name": "Serpentinite Core-Complex Dome \u2014 Megamullion Whaleback, Chrysotile Trench & Chimaera Flames",
+          "summary": "Exhumed +863 m (1.44 atm, Csb) mantle detachment dome corrugated with polished green-black serpentinite megamullions: 12 m-wide chrysotile-veined tectonic shear trench venting pH 11.5 alkaline springs down a 9-step chalk-white travertine gour staircase, four eternal abiotic H2/CH4 Chimaera rock-flames, brucite cushions, tealcoppice, and 6-limbed verdigris-browser hexapods.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/arch/dome/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arch/dome/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Exhumed Serpentinite Core-Complex Dome (+863 m) \u2014 Megamullions, 9-Step Travertine Stair & Chimaera Rock-Flames",
+            "pos": [
+              46.0,
+              894.7,
+              48.0
+            ],
+            "target": [
+              -14.0,
+              892.5,
+              8.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Exhumed Serpentinite Core-Complex Dome (+863 m) \u2014 Megamullions, 9-Step Travertine Stair & Chimaera Rock-Flames",
+              "pos": [
+                46.0,
+                894.7,
+                48.0
+              ],
+              "target": [
+                -14.0,
+                892.5,
+                8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Chrysotile-Veined Tectonic Shear Trench, pH 11.5 Alkaline Vent & Verdigris-Browser Hexapods",
+              "pos": [
+                -64.0,
+                906.1,
+                18.0
+              ],
+              "target": [
+                -12.0,
+                889.0,
+                -6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.14,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "lakes",
+          "name": "Stepped Rift Lakes \u2014 +14.5 m & +6.0 m Alkaline Basins, 16 Pamukkale Gours & Mere-Upe Head",
+          "summary": "Eastern Arch tectonic relay (+6 to +96 m, 1.61 atm, Cfb) linking The Arch directly to Arcflow: milky-cerulean Upper (+14.5 m) and Lower (+6.0 m) alkaline rift lakes bridged by a 56 m bright-white Pamukkale travertine sill of sixteen cascading turquoise rimstone gour pools, Chimaera rock-flames, araucaria & verdigrismangrove shores, and the Mere-Upe river outlet.",
+          "source_page": "biomes/arch",
+          "world_path": "res://data/biome-testbed/arch/lakes/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arch/lakes/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Stepped Rift Paternoster Lakes (+14.5 m & +6.0 m) \u2014 16 Pamukkale Travertine Gours & Mere-Upe Headwaters",
+            "pos": [
+              52.0,
+              15.0,
+              -38.0
+            ],
+            "target": [
+              -4.0,
+              14.3,
+              0.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Stepped Rift Paternoster Lakes (+14.5 m & +6.0 m) \u2014 16 Pamukkale Travertine Gours & Mere-Upe Headwaters",
+              "pos": [
+                52.0,
+                15.0,
+                -38.0
+              ],
+              "target": [
+                -4.0,
+                14.3,
+                0.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Upper Milky-Cerulean Alkaline Rift Basin, Chimaera Flames, Araucaria & Verdigris-Mangrove Shore",
+              "pos": [
+                -42.0,
+                23.7,
+                34.0
+              ],
+              "target": [
+                -84.0,
+                16.9,
+                -4.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.18,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.16
+        }
+      ]
+    },
+    {
       "id": "crook",
       "name": "The Crook",
       "source": "biomes/crook/PLAN.md",
@@ -21595,6 +22621,302 @@
           "understory_density": 0.0,
           "landform": "breccia",
           "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "drownlands",
+      "name": "The Drownlands",
+      "source": "biomes/drownlands",
+      "default_station": "shoal",
+      "region_note": "4:1 sea-to-skerry macrotidal tsunami-sieve archipelago south of The Arch & Steaming Seamounts (-84 to +196 m, 1.63 atm, strictly zero bioluminescence): dark waxy serpentinite skerries & Lost-City brucite chimneys beside -84 m Ark-Ward submarine escape trenches, razor-sharp +48.0 m megatsunami trimlines guarding New Caledonian araucaria/pycnandra cloud-forest caps, +24.5 m V-chevron megaboulder bars with Prou-Torre refuge keeps & 22%-Ni sacrificial ash retorts, subsiding coal-measure mineralized snaggrove lagoons, and maritime Fleet-Born twin-hull arks (zero land cottages).",
+      "sky_preset": {
+        "turbidity": 2.95,
+        "mie": 0.0118,
+        "hour": 14.6,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.22,
+          0.48,
+          0.36
+        ]
+      },
+      "stations": [
+        {
+          "id": "shoal",
+          "name": "Ark-Ward Trench Shoal \u2014 7 Serpentinite Skerries, -84 m Trench, Brucite Vents & Fleet-Born Arks",
+          "summary": "4:1 sea-to-skerry serpentinite archipelago (1.63 atm, interactive -9.5 m ghost-tsunami drawdown to +11.0 m runup) flanking the -84 m Ark-Ward submarine fault trench: nine Lost-City brucitestack chimneys, three perched >=+0.36 m pH 11.4 sinter pools, subtidal shoalkelp forests, electric-teal-sap verdigrismangrove & tealcoppice rims, cyclopean nephrite mooring rings, 260 Hz hydrophone buoy, and moored Fleet-Born twin-hull vessels.",
+          "source_page": "biomes/drownlands",
+          "world_path": "res://data/biome-testbed/drownlands/shoal/world.json",
+          "far_terrain_path": "res://data/biome-testbed/drownlands/shoal/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Ark-Ward Trench Shoal (-84 m Trench) \u2014 7 Serpentinite Skerries, Brucite Chimneys & Moored Fleet-Born Arks",
+            "pos": [
+              -14.0,
+              28.0,
+              34.0
+            ],
+            "target": [
+              18.0,
+              5.8,
+              -18.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ark-Ward Trench Shoal (-84 m Trench) \u2014 7 Serpentinite Skerries, Brucite Chimneys & Moored Fleet-Born Arks",
+              "pos": [
+                -14.0,
+                28.0,
+                34.0
+              ],
+              "target": [
+                18.0,
+                5.8,
+                -18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Interactive -9.5 m Ghost-Tsunami Drawdown Shelf, Subtidal Shoal-Kelp & 260 Hz Hydrophone Buoy",
+              "pos": [
+                36.0,
+                33.2,
+                -26.0
+              ],
+              "target": [
+                -52.0,
+                26.9,
+                -28.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.14,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "drowned",
+          "name": "Coal-Measure Snaggrove Lagoon \u2014 Mineralized White Trunks, Visor-Oysters & Zero Land Cottages",
+          "summary": "Subsiding SE sedimentary drown-coal-measure lagoon (1.63 atm, ultramafic=0 so strictly zero Ni-hyperaccumulators & zero land cottages): stepped buff-sandstone, grey-shale & jet-black 1.2 m coal-seam shore benches framing 140+ bone-white mineralized drowned snaggrove trunks collared <=+1.8 m by nacreous visoroyster reefs, driftwood harvest booms, snag-boobies, and moored Fleet-Born barter lighters.",
+          "source_page": "biomes/drownlands",
+          "world_path": "res://data/biome-testbed/drownlands/drowned/world.json",
+          "far_terrain_path": "res://data/biome-testbed/drownlands/drowned/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Coal-Measure Snaggrove Lagoon (Ultramafic=0) \u2014 140+ Mineralized White Trunks, Visor-Oysters & Moored Arks",
+            "pos": [
+              -48.0,
+              6.6,
+              -42.0
+            ],
+            "target": [
+              8.0,
+              2.4,
+              6.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Coal-Measure Snaggrove Lagoon (Ultramafic=0) \u2014 140+ Mineralized White Trunks, Visor-Oysters & Moored Arks",
+              "pos": [
+                -48.0,
+                6.6,
+                -42.0
+              ],
+              "target": [
+                8.0,
+                2.4,
+                6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Stepped Jet-Black Coal-Seam & Sandstone Shore Bench (Zero Ni-Hyperaccumulators, Zero Land Cottages)",
+              "pos": [
+                24.0,
+                6.6,
+                18.0
+              ],
+              "target": [
+                72.0,
+                15.1,
+                -34.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.15,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "skerry",
+          "name": "Horst Trimline Skerry \u2014 +196 m Serpentinite Island, Razor +48.0 m Trimline & Cloud-Forest Refuge",
+          "summary": "Uplifted +196 m ultramafic horst island (1.61 atm) Sliced at +48.0 m by a razor-sharp megatsunami trimline: wave-scoured serpentinite rock, brucite cushions & flexible tealcoppice below +48.0 m (strictly zero tall rigid trees), Fleet-Born +48.0 m trimline cairn & double-dark tide gauge overlooking a moored whaler cove, and virgin araucaria, kauri & teal-sap pycnandra cloud-forest sanctuary above +48.0 m.",
+          "source_page": "biomes/drownlands",
+          "world_path": "res://data/biome-testbed/drownlands/skerry/world.json",
+          "far_terrain_path": "res://data/biome-testbed/drownlands/skerry/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Horst Trimline Skerry (+196 m) \u2014 Razor-Sharp +48.0 m Megatsunami Trimline Below Virgin Araucaria Cloud-Forest",
+            "pos": [
+              -86.0,
+              6.6,
+              56.0
+            ],
+            "target": [
+              12.0,
+              196.7,
+              -10.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Horst Trimline Skerry (+196 m) \u2014 Razor-Sharp +48.0 m Megatsunami Trimline Below Virgin Araucaria Cloud-Forest",
+              "pos": [
+                -86.0,
+                6.6,
+                56.0
+              ],
+              "target": [
+                12.0,
+                196.7,
+                -10.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Fleet-Born +48.0 m Trimline Cairn, Double-Dark Tide Gauge & Sheltered Whaler Mooring Cove",
+              "pos": [
+                -52.0,
+                105.0,
+                24.0
+              ],
+              "target": [
+                -78.0,
+                2.4,
+                36.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "bar",
+          "name": "Megaboulder Chevron Bar \u2014 +24.5 m Tsunami Block Ridge, Prou-Torre Keep & Nickel-Ash Retort",
+          "summary": "V-chevron imbricated megatsunami boulder bar (+24.5 m crest, 1.63 atm) of 4-11 m angular serpentinite & basalt megablocks sheltering an inner tealcoppice & seagrass lagoon: knife-prowed Hueru-Kuran Prou-Torre tsunami inundation refuge keep, wave-splitter beacon, and a brick Fleet-Born sacrificial nickel-ash calcining retort smelting 22%-Ni phytomined coppice wood.",
+          "source_page": "biomes/drownlands",
+          "world_path": "res://data/biome-testbed/drownlands/bar/world.json",
+          "far_terrain_path": "res://data/biome-testbed/drownlands/bar/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Megatsunami Megaboulder Chevron Bar (+24.5 m) \u2014 Prou-Torre Wave-Splitter Keep & Inner Teal-Coppice Lagoon",
+            "pos": [
+              -54.0,
+              6.6,
+              34.0
+            ],
+            "target": [
+              6.0,
+              24.7,
+              -4.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Megatsunami Megaboulder Chevron Bar (+24.5 m) \u2014 Prou-Torre Wave-Splitter Keep & Inner Teal-Coppice Lagoon",
+              "pos": [
+                -54.0,
+                6.6,
+                34.0
+              ],
+              "target": [
+                6.0,
+                24.7,
+                -4.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Fleet-Born Sacrificial 22%-Ni Phytomined Nickel-Ash Calcining Retort & Sheltered Seagrass Basin",
+              "pos": [
+                38.0,
+                21.6,
+                -18.0
+              ],
+              "target": [
+                18.0,
+                24.4,
+                16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.14,
+          "landform": "breccia",
+          "stats": {},
+          "outcrop_density": 0.22
         }
       ]
     },

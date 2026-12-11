@@ -93,6 +93,262 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "arch",
+        "name": "The Arch",
+        "source": "biomes/arch",
+        "default_station": "cove",
+        "region_note": "Magma-starved NW tidal dilational ultramafic band (+0 to +948 m, 1.62 to 1.44 atm, strictly zero bioluminescence): exhumed green-black serpentinite megamullion domes, brick-red nickel-laterite plateaus incised by apple-green garnierite lavaka amphitheatres, pH 11.5 Lost-City brucite chimneys & abiotic H2/CH4 Chimaera rock-flames, ~540 mV Nernst proton-gradient confluences divided by two-faced native curtain membranes, Segment-9 flooded gjar basalt fissures, 14.3 m macrotidal Fleet-Born Sanctuary Cove under +76 m Arcoforte, and stepped Pamukkale Rift Lakes feeding Arcflow's Mere-Upe river.",
+        "sky_preset": {"turbidity": 2.75, "mie": 0.0102, "hour": 14.3, "fog_density": 0.00018, "grass_tint": [0.24, 0.48, 0.34]},
+        "stations": [
+            {
+                "id": "confluence",
+                "name": "Proton-Gradient Confluence — pH 11.5 vs pH 2.5 Streams, Nernst Curtain & Acid Mud Pots",
+                "synthetic": "arch_confluence",
+                "summary": "Hydrochemical +185 m (1.60 atm, Cfb) junction where a milky-cerulean pH 11.5 serpentinite stream meets a rust-orange pH 2.5 gossan-laterite stream: 88 m side-by-side Nernst proton-gradient tongue (~540 mV) divided down its midline by living two-faced native curtain membranes, steaming >=62 C bare acid mud pots, abiotic H2/CH4 Chimaera rock-flames, electric-teal-sap pycnandra & verdigris metallophytes, and 6-limbed seam-wader hexapods.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "dome",
+                "name": "Serpentinite Core-Complex Dome — Megamullion Whaleback, Chrysotile Trench & Chimaera Flames",
+                "synthetic": "arch_dome",
+                "summary": "Exhumed +863 m (1.44 atm, Csb) mantle detachment dome corrugated with polished green-black serpentinite megamullions: 12 m-wide chrysotile-veined tectonic shear trench venting pH 11.5 alkaline springs down a 9-step chalk-white travertine gour staircase, four eternal abiotic H2/CH4 Chimaera rock-flames, brucite cushions, tealcoppice, and 6-limbed verdigris-browser hexapods.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.14,
+                "landform": "tor",
+                "outcrop_density": 0.20,
+            },
+            {
+                "id": "barrens",
+                "name": "Nickel-Laterite Lavaka Barrens — Garnierite Gullies, Pycnandra Teal-Sap & Araucaria Spurs",
+                "synthetic": "arch_barrens",
+                "summary": "Brick-red +410 m (1.53 atm, Cwa, Ni=180) limonite-goethite laterite plateau incised by six Madagascarene amphitheatre-headed lavaka erosion gullies exposing vivid apple-green garnierite saprolite walls: uncollapsed New Caledonian refuge spurs crowned by columnar araucaria, kauri, gymnostoma, nepenthes pitchers, and 25%-Ni electric-teal-sap pycnandra trees.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.20,
+                "understory_density": 0.16,
+                "landform": "hoodoo",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "sound",
+                "name": "Segment-9 Basalt Sound — Flooded Gjar Slots, Ropy Pahoehoe, CO2 Hollow & Lost-City Stacks",
+                "synthetic": "arch_sound",
+                "summary": "Magma-rich Segment-9 tidal threshold (0 to +64 m, 1.62 atm, Cfb) where fresh black ropy pahoehoe basalt and seven rootless littoral pseudocraters meet three flooded NE-trending gjar tension-fissure slots: eleven chalk-white Lost-City brucitestack chimneys in the sound, an inland CO2 mofette bone-drift hollow stalked by 6-limbed hollow-waiters, and verdigrismangrove margins.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.15,
+                "landform": "basalt",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "cove",
+                "name": "Fleet-Born Sanctuary Cove — +76 m Arcoforte Spur, 14.3 m Macrotide & Travertine Draperies",
+                "synthetic": "arch_cove",
+                "summary": "Horseshoe ultramafic harbour (1.62 atm, Cfb, interactive 14.3 m macrotide from -7.2 m Great Ebb to +7.1 m Great Flood): tsunami-safe +76 m eastern ophiolite cliff-prow crowning Arcoforte, five overhanging white travertine waterfall draperies & Chimaera H2/CH4 cliff-flames, fourteen tidal Lost-City brucite stacks, Shore-Kin paktong-foundry & byssus-court bench village, and moored Fleet-Born twin-hull arks.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "lakes",
+                "name": "Stepped Rift Lakes — +14.5 m & +6.0 m Alkaline Basins, 16 Pamukkale Gours & Mere-Upe Head",
+                "synthetic": "arch_lakes",
+                "summary": "Eastern Arch tectonic relay (+6 to +96 m, 1.61 atm, Cfb) linking The Arch directly to Arcflow: milky-cerulean Upper (+14.5 m) and Lower (+6.0 m) alkaline rift lakes bridged by a 56 m bright-white Pamukkale travertine sill of sixteen cascading turquoise rimstone gour pools, Chimaera rock-flames, araucaria & verdigrismangrove shores, and the Mere-Upe river outlet.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.18,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.16,
+            },
+        ],
+    },
+    {
+        "id": "steaming-seamounts",
+        "name": "Steaming Seamounts",
+        "source": "biomes/arch",
+        "default_station": "coast",
+        "region_note": "Active Surtseyan & Krakatoan phreatomagmatic seamount swarm off the SW tip of The Arch (0 to +148 m emergent cones over -680 m submarine throats, 1.63 atm, strictly zero bioluminescence): jet-black tephra-sand shores, perched pillow-lava tide pools, +70 m golden palagonite tuff-ring tsunami refuges, 55-62 C warm geothermal ash-brooder nesting grounds, breached sulphur-turquoise caldera rings, billowing white HCl laze lava-deltas, and 14-55 min near-field tsunami wave-trains.",
+        "sky_preset": {"turbidity": 3.15, "mie": 0.0128, "hour": 15.1, "fog_density": 0.00024, "grass_tint": [0.28, 0.46, 0.26]},
+        "stations": [
+            {
+                "id": "coast",
+                "name": "Surtseyan Black-Sand Coast — Pillow-Lava Tide Pools, +70 m Tuff-Ring Refuge & Warm Brooders",
+                "synthetic": "ss_coast",
+                "summary": "Jet-black tephra-sand beach & perched pillow-lava tide-pool reef (1.63 atm, interactive -5.8 m tsunami drawdown to +8.5 m surge) backed by a +70 m bedded golden palagonite tuff-ring tsunami refuge spur & Shore-Kin hydrophone gong post: 55-62 C warm geothermal black-sand apron of steamfan rosettes & nesting 6-limbed ash-brooder hexapods facing an erupting offshore Surtseyan steam plume.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.14,
+                "landform": "basalt",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "caldera",
+                "name": "Breached Krakatoan Caldera — +142 m Palagonite Ring, Sulphur-Turquoise Throat & Blister Islet",
+                "synthetic": "ss_caldera",
+                "summary": "Main breached phreatomagmatic seamount caldera (px 176,322; 0 to +142 m, 1.62 atm): jagged golden-brown bedded palagonite & hyaloclastite ring walls breached open on the south to the sea, enclosing a steaming milky sulphur-turquoise flooded throat around an emergent resurgent hyaloclastite blister islet, >=62 C bare yellow native-sulphur fumaroles, steamfans, and outer araucaria-pandanus spurs.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.14,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.20,
+            },
+            {
+                "id": "laze-shoal",
+                "name": "Laze Lava-Delta Shoal — Quenching Basalt Front, HCl Laze Plumes, Spatter Cones & Brucite Vents",
+                "synthetic": "ss_laze_shoal",
+                "summary": "Active emergent vesicular-basalt lava delta (px 188,336; 1.63 atm) quenching directly into seawater along a 140 m boiling bench: billowing white corrosive HCl + glass-shard laze plumes, five rootless littoral spatter cones, eight shallow serpentinite-shoal Lost-City brucitestack chimneys, and pioneer lavaleaf & scoriafern kipukas.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.12,
+                "landform": "basalt",
+                "outcrop_density": 0.20,
+            },
+        ],
+    },
+    {
+        "id": "drownlands",
+        "name": "The Drownlands",
+        "source": "biomes/drownlands",
+        "default_station": "shoal",
+        "region_note": "4:1 sea-to-skerry macrotidal tsunami-sieve archipelago south of The Arch & Steaming Seamounts (-84 to +196 m, 1.63 atm, strictly zero bioluminescence): dark waxy serpentinite skerries & Lost-City brucite chimneys beside -84 m Ark-Ward submarine escape trenches, razor-sharp +48.0 m megatsunami trimlines guarding New Caledonian araucaria/pycnandra cloud-forest caps, +24.5 m V-chevron megaboulder bars with Prou-Torre refuge keeps & 22%-Ni sacrificial ash retorts, subsiding coal-measure mineralized snaggrove lagoons, and maritime Fleet-Born twin-hull arks (zero land cottages).",
+        "sky_preset": {"turbidity": 2.95, "mie": 0.0118, "hour": 14.6, "fog_density": 0.00022, "grass_tint": [0.22, 0.48, 0.36]},
+        "stations": [
+            {
+                "id": "shoal",
+                "name": "Ark-Ward Trench Shoal — 7 Serpentinite Skerries, -84 m Trench, Brucite Vents & Fleet-Born Arks",
+                "synthetic": "dw_shoal",
+                "summary": "4:1 sea-to-skerry serpentinite archipelago (1.63 atm, interactive -9.5 m ghost-tsunami drawdown to +11.0 m runup) flanking the -84 m Ark-Ward submarine fault trench: nine Lost-City brucitestack chimneys, three perched >=+0.36 m pH 11.4 sinter pools, subtidal shoalkelp forests, electric-teal-sap verdigrismangrove & tealcoppice rims, cyclopean nephrite mooring rings, 260 Hz hydrophone buoy, and moored Fleet-Born twin-hull vessels.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.14,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "bar",
+                "name": "Megaboulder Chevron Bar — +24.5 m Tsunami Block Ridge, Prou-Torre Keep & Nickel-Ash Retort",
+                "synthetic": "dw_bar",
+                "summary": "V-chevron imbricated megatsunami boulder bar (+24.5 m crest, 1.63 atm) of 4-11 m angular serpentinite & basalt megablocks sheltering an inner tealcoppice & seagrass lagoon: knife-prowed Hueru-Kuran Prou-Torre tsunami inundation refuge keep, wave-splitter beacon, and a brick Fleet-Born sacrificial nickel-ash calcining retort smelting 22%-Ni phytomined coppice wood.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.14,
+                "landform": "breccia",
+                "outcrop_density": 0.22,
+            },
+            {
+                "id": "drowned",
+                "name": "Coal-Measure Snaggrove Lagoon — Mineralized White Trunks, Visor-Oysters & Zero Land Cottages",
+                "synthetic": "dw_drowned",
+                "summary": "Subsiding SE sedimentary drown-coal-measure lagoon (1.63 atm, ultramafic=0 so strictly zero Ni-hyperaccumulators & zero land cottages): stepped buff-sandstone, grey-shale & jet-black 1.2 m coal-seam shore benches framing 140+ bone-white mineralized drowned snaggrove trunks collared <=+1.8 m by nacreous visoroyster reefs, driftwood harvest booms, snag-boobies, and moored Fleet-Born barter lighters.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.20,
+                "understory_density": 0.15,
+                "landform": "karst",
+                "outcrop_density": 0.14,
+            },
+            {
+                "id": "skerry",
+                "name": "Horst Trimline Skerry — +196 m Serpentinite Island, Razor +48.0 m Trimline & Cloud-Forest Refuge",
+                "synthetic": "dw_skerry",
+                "summary": "Uplifted +196 m ultramafic horst island (1.61 atm) Sliced at +48.0 m by a razor-sharp megatsunami trimline: wave-scoured serpentinite rock, brucite cushions & flexible tealcoppice below +48.0 m (strictly zero tall rigid trees), Fleet-Born +48.0 m trimline cairn & double-dark tide gauge overlooking a moored whaler cove, and virgin araucaria, kauri & teal-sap pycnandra cloud-forest sanctuary above +48.0 m.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.16,
+                "landform": "tor",
+                "outcrop_density": 0.18,
+            },
+        ],
+    },
+    {
+        "id": "arcflow",
+        "name": "Arcflow",
+        "source": "biomes/arcflow",
+        "default_station": "klint",
+        "region_note": "Foredeep obduction front ENE of The Arch (*Kulaneva*, +3 to +208 m, 1.62 to 1.59 atm, strictly zero ecological bioluminescence) where the Arch ophiolite/serpentinite/zebra-cumulate slab overrides golden kukersite oil-shale, merevaik amber, and blue glauconite clay along the Mere-Upe river: 55 m undercut Klint horseshoe waterfall, Bushveld zebra-cumulate Koski rapids & Hiidenkirnu amber potholes, pH 11.5 cerulean travertine seeps with abiotic Jumala-Tuli H2/CH4 cold-flames, raha-maak Fe-Ni penny-ore bogs dotted with Mg/Ca>8 ruby-crimson Carnelian Erythrophyll islands, a 68 m Orbital Bleach-Swath remediated by a rotating 3-legged Ancient ecof_soil_auger Terra-Doser Rig, and Kulaneva Karum/Ikki Free-Towns.",
+        "sky_preset": {"turbidity": 2.55, "mie": 0.0092, "hour": 14.5, "fog_density": 0.00017, "grass_tint": [0.28, 0.50, 0.26]},
+        "stations": [
+            {
+                "id": "klint",
+                "name": "Kukersite Klint Cataract — 55 m Undercut Horseshoe Falls, Glauconite Alcove & Karum Mill-Bridge",
+                "synthetic": "af_klint",
+                "summary": "Foredeep Baltic-style Klint escarpment (+3.5 to +68 m, 1.62 atm, Dfb) where the Mere-Upe river plunges 55.0 m in three whitewater curtains over resistant dolostone & golden kukersite oil-shale past a recessed blue-green glauconite-clay & amber undercut cave: alvar juniper/birch/hepatica rim, emerald plunge basin, Kulaneva Karum mill-bridge, crane quay, kura granary, and moored river cog.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.28,
+                "understory_density": 0.18,
+                "landform": "mesa",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "koski",
+                "name": "Zebra-Cumulate Koski Rapids — 3-Step Chromitite Cataract, Hiidenkirnu Amber Pots & Sampo Forge",
+                "synthetic": "af_koski",
+                "summary": "Obducted ophiolite-root rapids (+91 to +138 m, 1.60 atm, Dfb) slicing tilted Bushveld-style black-chromitite, bronze-pyroxenite & white-anorthosite zebra cumulates in a 3-step whitewater koski cataract: four wave-drilled Hiidenkirnu giant's-kettle potholes trapping golden merevaik amber nodules, Kulaneva Sampo hydro-forge, bell foundry & amber press, koski-otters, and Mg/Ca>8 crimson Carnelian outcrops.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "breccia",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "seep",
+                "name": "Jumala-Tuli Alkaline Seep — 6-Tread Cerulean Travertine Cascade, H2/CH4 Cold-Flames & Ikki Citadel",
+                "synthetic": "af_seep",
+                "summary": "Basal serpentinite obduction thrust (+144 to +206 m, 1.59 atm, interactive day vs dusk flame view) venting pH 11.5 Ca-OH water down a 6-tread chalk-white travertine gour cascade beside four eternal pale-blue abiotic Jumala-Tuli H2/CH4 cold-flames: sharp Mg/Ca>8 crimson Carnelian Erythrophyll upper scarp vs green Earth birch/linden lower bench, guarded by the Kulaneva Ikki Covenant Citadel & covered weir.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "neva",
+                "name": "Raha-Maak Penny-Ore Neva — Humic Fe-Ni Bog, 6 Serpentinite Carnelian Islands & Ore-Rake Landing",
+                "synthetic": "af_neva",
+                "summary": "Patterned humic sedge-and-sundew fen (+48 to +68 m, 1.62 atm) precipitating rust-metallic raha-maak Fe-Ni penny-ore discs around dark tea-amber bog pools: pierced by six waxy green-black serpentinite kalju-selka basement islands (Mg/Ca>8) bursting with ruby-crimson Carnelian organ-pipes, erythra-veils, buoyant belldrifters & 6-limbed silicagrazers beside a Kulaneva sawmill, trestle cottage, treaty barge & ore-rakes.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.28,
+                "understory_density": 0.18,
+                "landform": "evaporite",
+                "outcrop_density": 0.14,
+            },
+            {
+                "id": "auger",
+                "name": "Ancient Soil-Auger & Bleach-Swath — 68 m Sterile Swath, Rotating Terra-Doser Rig & 45 m Earth Oasis",
+                "synthetic": "af_auger",
+                "summary": "High Mg/Ca=14 crimson Carnelian serpentinite plateau (+164 to +196 m, 1.59 atm) scarred across N62E by a sterile 68 m-wide bone-white Orbital Eigenweapon Bleach-Swath of petrified chitin skeletons: at (64,-28) stands a 28 m 3-legged Ancient ecof_soil_auger Terra-Doser Rig with a rotating helical lime-injection drill sustaining a circular 45.0 m green Earth birch-clover-woad oasis, watched from a Kulaneva frustum tower.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.20,
+                "understory_density": 0.15,
+                "landform": "tor",
+                "outcrop_density": 0.18,
+            },
+        ],
+    },
+    {
         "id": "paintedhighlands",
         "name": "Painted Highlands",
         "source": "biomes/paintedhighlands",
@@ -10744,6 +11000,644 @@ def _build_veiledmountains_station(biome: dict[str, Any], station: dict[str, Any
     )
 
 
+def _build_arch_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for The Arch (`confluence`, `dome`, `barrens`, `sound`, `cove`, `lakes`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 9203)
+        n_med = _fbm2(x * 0.0074, z * 0.0074, 9227)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 9251)
+
+        if kind == "arch_confluence":
+            # Two tributary valleys (`x < 6`: N `pH 11.5` serpentinite arm `z < 0`, S `pH 2.5` laterite-gossan arm `z > 0`)
+            # merging at `x = 6` into an 88 m side-by-side Nernst proton-gradient tongue (`x in [6, 96]`, divided at `z = 0` by `curtain`)!
+            fork_sep = 25.0 * (1.0 - _sm01(-92.0, 8.0, x))
+            d_alk = abs(z + fork_sep) if x < 8.0 else abs(z + 3.2)
+            d_acd = abs(z - fork_sep) if x < 8.0 else abs(z - 3.2)
+            d_chan = min(d_alk, d_acd) if x < 8.0 else abs(z)
+            chan_hw = 7.2 if x < 8.0 else 9.6
+            grad_x = -0.042 * x
+            wall_u = _sm01(18.0, 185.0, abs(z) - (fork_sep * 0.65 if x < 8.0 else 0.0))
+            ridge_mid = 14.0 * (1.0 - _sm01(-75.0, 4.0, x)) * (1.0 - _sm01(3.0, 20.0, abs(z))) if x < 6.0 else 0.0
+            h = 186.6 + grad_x + 74.0 * (wall_u ** 1.35) + ridge_mid + 2.6 * n_mac + 0.8 * n_med + 0.20 * n_fin
+            # Flatten acid mud-pot hydrothermal bench at `(-42, 46)`, `r = 22 m`
+            mud_d = math.hypot(x + 42.0, z - 46.0)
+            if mud_d < 24.0:
+                mk = 1.0 - _sm01(12.0, 24.0, mud_d)
+                h = h * (1.0 - mk) + (192.4 + 0.35 * n_fin) * mk
+            w_lvl = 184.6 + grad_x
+            w = -1e9
+            if d_chan < chan_hw + 3.5:
+                ck = 1.0 - _sm01(chan_hw * 0.55, chan_hw + 3.5, d_chan)
+                h -= 4.2 * ck
+                if h < w_lvl:
+                    w = w_lvl
+            if mud_d < 15.0:
+                c = _lerp3((0.74, 0.68, 0.22), (0.64, 0.44, 0.18), 0.5 + 0.4 * n_med)
+            elif z < -1.5:
+                # North alkaline green-black serpentinite & white brucite-travertine rim
+                bruc_k = 1.0 - _sm01(5.0, 14.0, d_alk)
+                c = _lerp3((0.16, 0.28, 0.22), (0.82, 0.85, 0.86), bruc_k * 0.65)
+            else:
+                # South acid brick-red gossan-laterite
+                c = _lerp3((0.58, 0.22, 0.14), (0.68, 0.34, 0.16), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "arch_dome":
+            # Exhumed +863 m serpentinite detachment dome with ENE megamullion corrugations,
+            # `12 m`-wide chrysotile shear trench (`z ~ -6, x in [-115, 95]`), & 9-step white travertine gour stair (`x in [-48, 36], z in [-2, 34]`).
+            dome_r = math.hypot(x * 0.72, (z + 18.0) * 0.92)
+            dome_arch = 56.0 * (1.0 - _sm01(18.0, 210.0, dome_r) ** 1.18)
+            z_rot = -0.34 * x + 0.94 * z
+            mullion = 5.4 * math.sin(z_rot * (2.0 * math.pi / 32.0) + 0.8 * n_mac)
+            h = 842.0 + dome_arch + mullion + 2.8 * n_mac + 0.85 * n_med + 0.20 * n_fin
+            tr_d = abs(z + 6.0 - 3.5 * math.sin(x * 0.025))
+            if tr_d < 11.0 and -125.0 < x < 105.0:
+                tk = 1.0 - _sm01(4.2, 11.0, tr_d)
+                h -= 9.5 * tk
+            # Travertine staircase bench (`x in [-48, 34], z in [-2, 36]`)
+            in_stair = (-50.0 < x < 36.0 and -2.0 < z < 38.0)
+            w = -1e9
+            if in_stair:
+                su = _sm01(-2.0, 38.0, z)
+                step_y = 888.5 - 16.0 * (math.floor(su * 9.0) / 9.0)
+                sk = (1.0 - _sm01(28.0, 46.0, abs(x + 7.0))) * (1.0 - _sm01(30.0, 38.0, z))
+                h = h * (1.0 - 0.78 * sk) + step_y * (0.78 * sk)
+                if sk > 0.55:
+                    w = h + 0.18
+                c = _lerp3((0.18, 0.28, 0.23), (0.86, 0.88, 0.90), sk * 0.88)
+                return h, w, c
+            c = _lerp3((0.14, 0.25, 0.20), (0.24, 0.36, 0.28), 0.5 + 0.4 * n_med)
+            if tr_d < 6.5 and -120.0 < x < 100.0:
+                c = _lerp3(c, (0.76, 0.82, 0.78), 0.55)
+            return h, w, c
+
+        if kind == "arch_barrens":
+            # Brick-red nickel-laterite plateau (+418..+448 m) bitten by 6 Madagascarene `lavaka` amphitheatre gullies
+            # exposing vivid apple-green garnierite saprolite walls, draining into central wash `z ~ 0` (+392 m).
+            wash_d = abs(z - 8.0 * math.sin(x * 0.018))
+            plat_u = _sm01(10.0, 38.0, wash_d)
+            h = 393.0 + 34.0 * (plat_u ** 0.82) + 14.0 * _sm01(95.0, 215.0, abs(z)) + 2.4 * n_mac + 0.75 * n_med + 0.18 * n_fin
+            lavakas = [(-58.0, -42.0, 28.0), (12.0, -52.0, 31.0), (68.0, -36.0, 26.0), (-36.0, 48.0, 29.0), (34.0, 46.0, 27.0), (-96.0, 38.0, 24.0)]
+            garn_k = 0.0
+            for lx, lz, lr in lavakas:
+                ld = math.hypot((x - lx) * 0.92, (z - lz) * 0.82)
+                # Throat connecting amphitheatre to central wash
+                throat_w = abs(x - lx)
+                in_throat = (lz < 0.0 and lz < z < 0.0) or (lz > 0.0 and 0.0 < z < lz)
+                td = throat_w / 9.5 if in_throat else 9.0
+                ed = min(ld / lr, max(td, 0.35))
+                if ed < 1.18:
+                    cut = 1.0 - _sm01(0.58, 1.18, ed)
+                    h -= 22.5 * cut
+                    wall_band = _sm01(0.42, 0.82, ed) * (1.0 - _sm01(0.95, 1.18, ed))
+                    garn_k = max(garn_k, wall_band * 0.95 + cut * 0.45)
+            w = 392.4 if (wash_d < 4.8 and h < 392.4) else -1e9
+            c_lat = _lerp3((0.58, 0.21, 0.13), (0.68, 0.28, 0.16), 0.5 + 0.4 * n_med)
+            c_gar = _lerp3((0.22, 0.62, 0.36), (0.34, 0.72, 0.46), 0.5 + 0.35 * n_fin)
+            # Refuge forest spurs get dark rich humus-ultramafic tint where `plat_u > 0.85` and `garn_k < 0.05`
+            refuge_k = _sm01(58.0, 92.0, wash_d) * (1.0 - min(1.0, garn_k * 3.0))
+            c = _lerp3(c_lat, c_gar, min(1.0, garn_k))
+            c = _lerp3(c, (0.20, 0.38, 0.22), refuge_k * 0.72)
+            return h, w, c
+
+        if kind == "arch_sound":
+            # Segment-9 tidal sound (`z < -18`, `w = 0.0 m`) + 3 NE-trending flooded `gjar` fissure slots slicing onshore to `z = +54 m`,
+            # western black ropy pahoehoe basalt bench (`x < -8`), and eastern `CO2` mofette hollow at `(56, 38)`.
+            shore_u = _sm01(-34.0, 26.0, z)
+            h = -11.5 + 26.0 * shore_u + 34.0 * (_sm01(56.0, 205.0, z) ** 1.25) + 2.4 * n_mac + 0.75 * n_med + 0.20 * n_fin
+            # Carve 3 parallel NE-trending `gjar` fissure slots (`u_gja = (x - 0.38*z)`)
+            for gx0 in (-44.0, 4.0, 48.0):
+                gd = abs((x - 0.36 * z) - gx0)
+                if gd < 9.5 and z < 56.0:
+                    gk = (1.0 - _sm01(4.2, 9.5, gd)) * (1.0 - _sm01(42.0, 56.0, z))
+                    h -= 19.5 * gk
+            # Sunken `CO2` mofette bone-drift hollow at `(56, 38)` (`r = 18 m`)
+            co2_d = math.hypot(x - 56.0, z - 38.0)
+            if co2_d < 20.0:
+                ck = 1.0 - _sm01(9.0, 20.0, co2_d)
+                h -= 5.8 * ck
+            w = 0.0 if h < 0.0 and co2_d >= 16.0 else -1e9
+            if co2_d < 13.0:
+                c = (0.48, 0.46, 0.40)
+            elif x < -6.0:
+                c = _lerp3((0.12, 0.12, 0.14), (0.20, 0.19, 0.21), 0.5 + 0.4 * n_med)
+            else:
+                c = _lerp3((0.16, 0.28, 0.22), (0.24, 0.40, 0.26), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "arch_cove":
+            # Horseshoe Fleet-Born Sanctuary Cove (`center (0, 14)`, `rx = 94 m, rz = 78 m`, floor `-11.5 m`, mean sea `w = 0.0 m`):
+            #   - East `+76..+88 m` tsunami-safe ophiolite cliff-prow spur (`x > 52, z in [-76, 32]`) for `arcoforte_complex`
+            #   - North `+64 m` travertine-drapery & Chimaera-flame headwall (`z < -56`)
+            #   - West `+11..+22 m` Shore-Kin harbour bench (`x in [-126, -54], z in [-52, 52]`)
+            #   - South sea entrance (`z > 54, |x| < 64`)
+            basin_r = math.hypot(x / 88.0, (z - 12.0) / 74.0)
+            mouth_open = (1.0 - _sm01(34.0, 68.0, abs(x))) * _sm01(24.0, 76.0, z)
+            rim_u = _sm01(0.62, 1.24, basin_r) * (1.0 - 0.92 * mouth_open)
+            h = -10.8 + 32.0 * (rim_u ** 0.92) + 2.2 * n_mac + 0.68 * n_med + 0.16 * n_fin
+            # East `+76 m` Arcoforte cliff-prow spur (`center (84, -18)`)
+            spur_k = _sm01(42.0, 74.0, x) * (1.0 - _sm01(48.0, 96.0, abs(z + 18.0)))
+            h += 60.0 * (spur_k ** 0.85)
+            # Flat Arcoforte summit pad around `(82, -18)` (`r = 24 m` at `+77.5 m`)
+            pad_d = math.hypot(x - 82.0, z + 18.0)
+            if pad_d < 26.0:
+                pk = 1.0 - _sm01(15.0, 26.0, pad_d)
+                h = h * (1.0 - pk) + 77.5 * pk
+            # North travertine waterfall headwall (`z < -52`)
+            n_wall = _sm01(-46.0, -86.0, z) * (1.0 - 0.4 * spur_k)
+            h += 48.0 * (n_wall ** 0.95)
+            # West Shore-Kin village terrace bench (`x in [-118, -58], z in [-42, 42]` flattened around `+13.5..+17.5 m`)
+            if -124.0 < x < -54.0 and -48.0 < z < 48.0:
+                bk = (1.0 - _sm01(24.0, 36.0, abs(x + 86.0))) * (1.0 - _sm01(32.0, 48.0, abs(z)))
+                h = h * (1.0 - 0.65 * bk) + (14.8 + 0.08 * (-x - 58.0)) * (0.65 * bk)
+            w = 0.0 if h < 0.0 else -1e9
+            if z < -50.0 and abs(x) < 42.0:
+                c = _lerp3((0.20, 0.30, 0.25), (0.84, 0.86, 0.88), 0.65)
+            elif h < 7.2:
+                c = _lerp3((0.14, 0.24, 0.21), (0.76, 0.80, 0.82), 0.28 + 0.25 * n_med)
+            else:
+                c = _lerp3((0.16, 0.30, 0.22), (0.24, 0.44, 0.26), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        # `arch_lakes`: Upper Rift Lake (`x < -28`, `w = +14.5 m`) + 56 m Pamukkale travertine sill (`x in [-28, 28]`)
+        # + Lower Rift Lake (`x > 28`, `w = +6.0 m`, exiting ENE as `Mere-Upe` river)!
+        sill_u = _sm01(-32.0, 32.0, x)
+        base_y = 17.2 - 8.5 * sill_u
+        valley_wall = 68.0 * (_sm01(48.0, 195.0, abs(z)) ** 1.32)
+        h = base_y + valley_wall + 2.4 * n_mac + 0.72 * n_med + 0.18 * n_fin
+        w = -1e9
+        up_d = math.hypot((x + 86.0) / 62.0, (z + 4.0) / 44.0)
+        lo_d = math.hypot((x - 86.0) / 64.0, (z - 6.0) / 46.0)
+        if up_d < 1.12:
+            uk = 1.0 - _sm01(0.68, 1.12, up_d)
+            h = h * (1.0 - uk) + (9.2 + 0.3 * n_fin) * uk
+            if h < 14.5:
+                w = 14.5
+        elif lo_d < 1.12 or (x > 135.0 and abs(z - 10.0) < 12.0):
+            lk = (1.0 - _sm01(0.68, 1.12, lo_d)) if lo_d < 1.12 else (1.0 - _sm01(5.0, 12.0, abs(z - 10.0)))
+            h = h * (1.0 - lk) + (1.4 + 0.3 * n_fin) * lk
+            if h < 6.0:
+                w = 6.0
+        elif -30.0 <= x <= 30.0 and abs(z) < 34.0:
+            # Bright-white Pamukkale travertine gour sill descending `+14.5 -> +6.0 m`
+            sk = 1.0 - _sm01(20.0, 34.0, abs(z))
+            step_h = 14.4 - 8.2 * (math.floor(_sm01(-28.0, 28.0, x) * 8.0) / 8.0)
+            h = h * (1.0 - 0.82 * sk) + step_h * (0.82 * sk)
+            if sk > 0.45:
+                w = h + 0.16
+            c = _lerp3((0.18, 0.32, 0.24), (0.88, 0.90, 0.92), sk * 0.92)
+            return h, w, c
+        c = _lerp3((0.16, 0.30, 0.22), (0.26, 0.46, 0.28), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "arch_confluence": [
+            (64.0, -26.0, -8.0, 2.0, "Proton-Gradient Confluence (+185 m) — pH 11.5 Cerulean vs pH 2.5 Rust Streams, Nernst Curtain & Chimaera Flames"),
+            (-18.0, 14.0, -44.0, 46.0, "Boiling Gossan Acid Mud Pots (>=62 C Bare Sulfur Bench), Electric-Teal Pycnandra & Seam-Wader Hexapods"),
+        ],
+        "arch_dome": [
+            (46.0, 48.0, -14.0, 8.0, "Exhumed Serpentinite Core-Complex Dome (+863 m) — Megamullions, 9-Step Travertine Stair & Chimaera Rock-Flames"),
+            (-64.0, 18.0, -12.0, -6.0, "Chrysotile-Veined Tectonic Shear Trench, pH 11.5 Alkaline Vent & Verdigris-Browser Hexapods"),
+        ],
+        "arch_barrens": [
+            (-18.0, 8.0, -56.0, -40.0, "Nickel-Laterite Barrens (+410 m, Ni=180) — Garnierite Lavaka Amphitheatres, Araucaria Spurs & Teal-Sap Pycnandra"),
+            (22.0, -12.0, 66.0, -34.0, "Apple-Green Garnierite Saprolite Gully Walls & New Caledonian Ultramafic Refuge Canopy"),
+        ],
+        "arch_sound": [
+            (-52.0, 28.0, 4.0, -24.0, "Segment-9 Flooded Gjar Basalt Sound — Ropy Pahoehoe Pseudocraters & 11 Lost-City Brucite White Stacks"),
+            (28.0, 24.0, 56.0, 38.0, "Sunken CO2 Mofette Bone-Drift Hollow & Stalking 6-Limbed Hollow-Waiter Hexapods"),
+        ],
+        "arch_cove": [
+            (-58.0, 38.0, 34.0, -16.0, "Fleet-Born Sanctuary Cove — +76 m Arcoforte Spur, 14.3 m Macrotide, Lost-City Stacks & Travertine Draperies"),
+            (-36.0, 22.0, -82.0, -6.0, "Shore-Kin Paktong-Foundry & Byssus-Court Harbour Bench Village Above Moored Twin-Hull Arks"),
+        ],
+        "arch_lakes": [
+            (52.0, -38.0, -4.0, 0.0, "Stepped Rift Paternoster Lakes (+14.5 m & +6.0 m) — 16 Pamukkale Travertine Gours & Mere-Upe Headwaters"),
+            (-42.0, 34.0, -84.0, -4.0, "Upper Milky-Cerulean Alkaline Rift Basin, Chimaera Flames, Araucaria & Verdigris-Mangrove Shore"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+        agl=6.6,
+    )
+
+
+def _build_steaming_seamounts_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Steaming Seamounts (`coast`, `caldera`, `laze-shoal`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0017, z * 0.0017, 9311)
+        n_med = _fbm2(x * 0.0078, z * 0.0078, 9337)
+        n_fin = _fbm2(x * 0.029, z * 0.029, 9371)
+
+        if kind == "ss_coast":
+            # Black-sand beach & perched pillow-lava tide-pool reef (`z < 14`, `w = 0.0 m`) backed by `+74 m` golden palagonite
+            # tuff-ring tsunami refuge (`center (42, 82)`) and `55-62 C` warm `ash_brooder` geothermal sand apron (`(-46, 28)`).
+            beach_u = _sm01(-64.0, 26.0, z)
+            h = -9.2 + 17.5 * beach_u + 26.0 * (_sm01(38.0, 195.0, z) ** 1.18) + 2.0 * n_mac + 0.65 * n_med + 0.16 * n_fin
+            # Pillow-lava intertidal reef terrace (`x in [-34, 48], z in [-28, 6]` around `+0.6..+1.8 m`)
+            reef_k = (1.0 - _sm01(28.0, 46.0, abs(x - 6.0))) * (1.0 - _sm01(12.0, 24.0, abs(z + 11.0)))
+            h = h * (1.0 - 0.72 * reef_k) + (1.15 + 0.35 * n_med) * (0.72 * reef_k)
+            # `+74 m` golden palagonite tuff-ring tsunami refuge spur (`center (44, 82)`)
+            tuff_d = math.hypot((x - 44.0) * 0.78, (z - 82.0) * 0.92)
+            tuff_k = 1.0 - _sm01(20.0, 74.0, tuff_d)
+            h += 54.0 * (tuff_k ** 0.88)
+            w = 0.0 if h < 0.0 else -1e9
+            warm_d = math.hypot(x + 46.0, z - 28.0)
+            if tuff_k > 0.18:
+                c = _lerp3((0.58, 0.44, 0.22), (0.70, 0.54, 0.28), 0.5 + 0.4 * n_med)
+            elif warm_d < 24.0:
+                c = _lerp3((0.15, 0.14, 0.15), (0.48, 0.38, 0.20), (1.0 - warm_d / 24.0) * 0.65)
+            elif z < 18.0:
+                c = _lerp3((0.11, 0.11, 0.13), (0.17, 0.17, 0.19), 0.5 + 0.4 * n_med)
+            else:
+                c = _lerp3((0.18, 0.32, 0.20), (0.28, 0.44, 0.24), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "ss_caldera":
+            # Main breached Krakatoan palagonite caldera (`r_ring = 114 m`, `+64..+138 m` crest), south sea breach (`z > 55, |x| < 42`),
+            # steaming sulphur-turquoise flooded throat (`w = 0.2 m`, inner crater `-28 m`), & resurgent blister islet at `(0, -8)` (`+9.8 m`).
+            cr = math.hypot(x, z)
+            ring_prof = math.exp(-(((cr - 112.0) / 36.0) ** 2))
+            breach_k = (1.0 - _sm01(24.0, 52.0, abs(x))) * _sm01(34.0, 78.0, z)
+            throat_dep = 29.0 * (1.0 - _sm01(48.0, 86.0, cr))
+            outer_sea = 14.0 * _sm01(142.0, 215.0, cr)
+            azimuth_jag = 16.0 * math.sin(math.atan2(z, x) * 5.0 + 1.4 * n_mac) * ring_prof
+            h = 2.0 + (122.0 * ring_prof + azimuth_jag) * (1.0 - 0.94 * breach_k) - throat_dep - outer_sea + 2.8 * n_mac + 0.85 * n_med + 0.22 * n_fin
+            # Resurgent hyaloclastite blister islet at `(0, -8)` (`r = 22 m`, peak `+10.4 m`)
+            blist_d = math.hypot(x, z + 8.0)
+            if blist_d < 26.0:
+                bk = 1.0 - _sm01(10.0, 26.0, blist_d)
+                h = h * (1.0 - bk) + (10.2 + 0.5 * n_fin) * bk
+            w = 0.2 if (cr < 95.0 and h < 0.2) else (0.0 if h < 0.0 else -1e9)
+            if blist_d < 19.0 or (72.0 < cr < 92.0 and z < 10.0 and abs(n_med) > 0.16):
+                # Native yellow-sulphur fumarole aprons
+                c = _lerp3((0.72, 0.66, 0.20), (0.56, 0.44, 0.22), 0.45 + 0.4 * n_fin)
+            elif cr < 126.0:
+                c = _lerp3((0.58, 0.43, 0.22), (0.36, 0.28, 0.18), 0.4 + 0.4 * n_med)
+            else:
+                c = _lerp3((0.18, 0.34, 0.22), (0.44, 0.36, 0.22), 0.5 + 0.35 * n_med)
+            return h, w, c
+
+        # `ss_laze_shoal`: Active vesicular-basalt lava delta advancing from `z < -16` into sea (`z > -16`, `w = 0.0 m`)
+        # with undulating lobe front `z_front`, 5 littoral spatter cones, & east serpentinite brucite-vent shoal (`x > 46, z > -8`).
+        z_front = -14.0 + 11.0 * math.sin(x * 0.042 + 0.9 * n_mac)
+        delta_k = 1.0 - _sm01(z_front - 6.0, z_front + 10.0, z)
+        kipuka_rise = 28.0 * (_sm01(-24.0, -185.0, z) ** 1.12)
+        h = -8.6 + 14.5 * delta_k + kipuka_rise + 2.2 * n_mac + 0.72 * n_med + 0.20 * n_fin
+        # East serpentinite brucite shoal (`(72, 24)`, peaking around `-1.5..+3.2 m`)
+        shoal_d = math.hypot((x - 72.0) * 0.8, (z - 24.0) * 0.9)
+        if shoal_d < 42.0:
+            sk = 1.0 - _sm01(18.0, 42.0, shoal_d)
+            h = max(h, -2.2 + 5.2 * sk + 0.4 * n_fin)
+        w = 0.0 if h < 0.0 else -1e9
+        if shoal_d < 36.0:
+            c = _lerp3((0.16, 0.28, 0.23), (0.82, 0.85, 0.86), 0.45)
+        elif abs(z - z_front) < 11.0 and abs(x) < 82.0:
+            # White chloride sublimate & quenched glass-rind sea-entry bench
+            c = _lerp3((0.14, 0.14, 0.16), (0.74, 0.74, 0.70), 0.45 + 0.35 * n_fin)
+        elif z < -72.0:
+            c = _lerp3((0.16, 0.26, 0.18), (0.22, 0.36, 0.22), 0.5 + 0.4 * n_med)
+        else:
+            c = _lerp3((0.11, 0.11, 0.12), (0.18, 0.17, 0.18), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "ss_coast": [
+            (-54.0, 16.0, 16.0, -8.0, "Surtseyan Black-Sand Shore — Perched Pillow-Lava Tide Pools, +70 m Palagonite Tuff-Ring Refuge & Offshore Plume"),
+            (-18.0, 44.0, -48.0, 26.0, "55-62 C Geothermal Black-Sand Apron — Thermotropic Steam-Fans & Nesting 6-Limbed Ash-Brooder Hexapods"),
+        ],
+        "ss_caldera": [
+            (-68.0, -64.0, 6.0, 8.0, "Breached Krakatoan Palagonite Caldera (+142 m) — Steaming Sulphur-Turquoise Throat, Blister Islet & Sea Breach"),
+            (54.0, -48.0, 2.0, -8.0, "Resurgent Hyaloclastite Blister Islet & >=62 C Bare Yellow Native-Sulphur Fumarole Aprons"),
+        ],
+        "ss_laze_shoal": [
+            (62.0, 26.0, -14.0, -14.0, "Quenching Basalt Lava-Delta Shoal — Billowing White HCl Laze Plumes, Spatter Cones & Brucite Chimneys"),
+            (-58.0, -52.0, -8.0, -16.0, "Vesicular Pahoehoe Lobe Front, Chloride Sublimates & Pioneer Lava-Leaf Kipukas"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/arch/PLAN.md rmvseamounts (Godot-native Surtseyan black-sand tuff-ring shore, breached Krakatoan sulphur caldera & HCl laze lava-delta)",
+        agl=6.6,
+    )
+
+
+def _build_drownlands_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for The Drownlands (`shoal`, `bar`, `drowned`, `skerry`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 9413)
+        n_med = _fbm2(x * 0.0075, z * 0.0075, 9439)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 9467)
+
+        if kind == "dw_shoal":
+            # 4:1 sea-to-skerry serpentinite archipelago (`w = 0.0 m`) cut E-W along `z ~ 0` by the `-84 m` Ark-Ward trench,
+            # flanked by 7 dark waxy serpentinite skerries (`+19..+34 m`, all `< +48 m` trimline)!
+            h = -7.8 + 2.2 * n_mac + 0.65 * n_med + 0.18 * n_fin
+            trench_d = abs(z - 5.0 * math.sin(x * 0.019))
+            if trench_d < 22.0:
+                tk = 1.0 - _sm01(6.5, 22.0, trench_d)
+                h -= 76.0 * (tk ** 1.15)
+            skerries = [
+                (-68.0, -36.0, 34.0, 29.5), (52.0, -40.0, 38.0, 34.0), (-22.0, 46.0, 32.0, 24.5),
+                (76.0, 42.0, 34.0, 27.0), (-106.0, 38.0, 28.0, 21.0), (12.0, -86.0, 30.0, 26.0), (96.0, -82.0, 26.0, 19.5),
+            ]
+            bruc_rim = 0.0
+            for sx, sz, sr, sh_pk in skerries:
+                sd = math.hypot((x - sx) * 0.92, (z - sz) * 1.06)
+                if sd < sr * 1.35:
+                    sk = 1.0 - _sm01(sr * 0.22, sr * 1.35, sd)
+                    h = max(h, -6.0 + (sh_pk + 6.0) * (sk ** 0.90) + 0.7 * n_med)
+                    if 0.0 <= h <= 3.6:
+                        bruc_rim = max(bruc_rim, 1.0 - abs(h - 1.5) / 2.2)
+            w = 0.0 if h < 0.0 else -1e9
+            c = _lerp3((0.14, 0.25, 0.21), (0.20, 0.36, 0.28), 0.5 + 0.4 * n_med)
+            c = _lerp3(c, (0.84, 0.87, 0.88), bruc_rim * 0.60)
+            return h, w, c
+
+        if kind == "dw_bar":
+            # V-chevron imbricated megatsunami boulder bar (`apex (-14, -6)` at `+24.5 m`, arms to `(96, 58)` and `(88, -68)`)
+            # sheltering inner lagoon (`x > 12`, `w = 0.0 m`) from open western surf (`x < -20`, `w = 0.0 m`)!
+            # Distance to two chevron segments:
+            def seg_d(px: float, pz: float, ax: float, az: float, bx: float, bz: float) -> tuple[float, float]:
+                vx, vz = bx - ax, bz - az
+                t = max(0.0, min(1.0, ((px - ax) * vx + (pz - az) * vz) / max(1e-5, vx * vx + vz * vz)))
+                return math.hypot(px - (ax + t * vx), pz - (az + t * vz)), t
+
+            d1, t1 = seg_d(x, z, -16.0, -4.0, 102.0, 62.0)
+            d2, t2 = seg_d(x, z, -16.0, -4.0, 96.0, -72.0)
+            if d1 <= d2:
+                bd, bt = d1, t1
+            else:
+                bd, bt = d2, t2
+            bar_hw = 28.0 - 8.0 * bt
+            bar_pk = 24.8 - 9.5 * bt
+            h = -6.4 + 1.8 * n_mac + 0.65 * n_med + 0.20 * n_fin
+            if bd < bar_hw * 1.45:
+                bk = 1.0 - _sm01(bar_hw * 0.25, bar_hw * 1.45, bd)
+                h = max(h, -5.5 + (bar_pk + 5.5) * (bk ** 0.86) + 0.9 * n_med)
+            w = 0.0 if h < 0.0 else -1e9
+            c = _lerp3((0.16, 0.24, 0.21), (0.28, 0.30, 0.29), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "dw_drowned":
+            # Subsiding SE sedimentary `drown-coal-measure` lagoon (`ultramafic = 0`, `w = 0.0 m`, bed `-1.2..-4.4 m` for 140+ `snaggrove` trunks),
+            # framed on NE (`x > 54, z < -22`) & SW (`x < -64, z > 28`) by stepped buff-sandstone, grey-shale & jet-black coal-seam benches!
+            lag_r = math.hypot((x + 4.0) / 96.0, (z - 2.0) / 82.0)
+            bench_ne = _sm01(44.0, 88.0, x - 0.55 * z)
+            bench_sw = _sm01(52.0, 98.0, -x + 0.52 * z)
+            bench_u = max(bench_ne, bench_sw, _sm01(1.08, 1.85, lag_r) * 0.85)
+            # Stepped coal-measure bedding terraces (`+1.5 -> +16.5 m`)
+            stepped = 16.5 * (math.floor(bench_u * 6.0) / 6.0) * 0.55 + 16.5 * bench_u * 0.45
+            h = -3.2 + stepped + 1.4 * n_mac + 0.48 * n_med + 0.14 * n_fin
+            w = 0.0 if h < 0.0 else -1e9
+            # Jet-black 1.2 m coal seam exposed around `h in [2.6, 4.0]` & `[8.2, 9.4]`!
+            if (2.5 <= h <= 3.9) or (8.2 <= h <= 9.4):
+                c = (0.12, 0.12, 0.13)
+            elif h > 0.4:
+                c = _lerp3((0.54, 0.47, 0.36), (0.42, 0.41, 0.39), 0.5 + 0.4 * n_med)
+            else:
+                c = (0.28, 0.30, 0.27)
+            return h, w, c
+
+        # `dw_skerry`: Uplifted `+196 m` ultramafic horst island (`center (16, -12)`) surrounded by sea (`w = 0.0 m`)
+        # with razor-sharp `+48.0 m` megatsunami trimline separating bare/coppice serpentinite from virgin cloud-forest!
+        ir = math.hypot((x - 16.0) * 0.84, (z + 12.0) * 0.96)
+        az = math.atan2(z + 12.0, x - 16.0)
+        rib = 1.0 + 0.11 * math.sin(az * 4.0 + 0.8 * n_mac)
+        isl_u = 1.0 - _sm01(14.0, 146.0, ir / rib)
+        h = -11.0 + 207.0 * (isl_u ** 1.12) + 3.2 * n_mac + 0.9 * n_med + 0.22 * n_fin
+        # Carve sheltered whaler mooring cove at `(-82, 36)`
+        cove_d = math.hypot(x + 82.0, z - 36.0)
+        if cove_d < 34.0:
+            ck = 1.0 - _sm01(14.0, 34.0, cove_d)
+            h = min(h, -4.8 * ck + h * (1.0 - ck))
+        w = 0.0 if h < 0.0 else -1e9
+        if h < 48.0:
+            # Wave-scoured green-black serpentinite below `+48.0 m` trimline
+            c = _lerp3((0.14, 0.24, 0.20), (0.22, 0.32, 0.26), 0.5 + 0.4 * n_med)
+        else:
+            # Intact ultramafic refuge cloud-forest humus above `+48.0 m`
+            c = _lerp3((0.18, 0.40, 0.22), (0.26, 0.48, 0.26), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "dw_shoal": [
+            (-14.0, 34.0, 18.0, -18.0, "Ark-Ward Trench Shoal (-84 m Trench) — 7 Serpentinite Skerries, Brucite Chimneys & Moored Fleet-Born Arks"),
+            (36.0, -26.0, -52.0, -28.0, "Interactive -9.5 m Ghost-Tsunami Drawdown Shelf, Subtidal Shoal-Kelp & 260 Hz Hydrophone Buoy"),
+        ],
+        "dw_bar": [
+            (-54.0, 34.0, 6.0, -4.0, "Megatsunami Megaboulder Chevron Bar (+24.5 m) — Prou-Torre Wave-Splitter Keep & Inner Teal-Coppice Lagoon"),
+            (38.0, -18.0, 18.0, 16.0, "Fleet-Born Sacrificial 22%-Ni Phytomined Nickel-Ash Calcining Retort & Sheltered Seagrass Basin"),
+        ],
+        "dw_drowned": [
+            (-48.0, -42.0, 8.0, 6.0, "Coal-Measure Snaggrove Lagoon (Ultramafic=0) — 140+ Mineralized White Trunks, Visor-Oysters & Moored Arks"),
+            (24.0, 18.0, 72.0, -34.0, "Stepped Jet-Black Coal-Seam & Sandstone Shore Bench (Zero Ni-Hyperaccumulators, Zero Land Cottages)"),
+        ],
+        "dw_skerry": [
+            (-86.0, 56.0, 12.0, -10.0, "Horst Trimline Skerry (+196 m) — Razor-Sharp +48.0 m Megatsunami Trimline Below Virgin Araucaria Cloud-Forest"),
+            (-52.0, 24.0, -78.0, 36.0, "Fleet-Born +48.0 m Trimline Cairn, Double-Dark Tide Gauge & Sheltered Whaler Mooring Cove"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/drownlands/PLAN.md (Godot-native 4:1 serpentinite skerry archipelago, -84 m Ark-Ward trench, +48.0 m trimline & coal-measure snaggrove lagoon)",
+        agl=6.6,
+    )
+
+
+def _build_arcflow_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Arcflow / Kulaneva (`klint`, `koski`, `seep`, `neva`, `auger`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 9511)
+        n_med = _fbm2(x * 0.0074, z * 0.0074, 9539)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 9587)
+
+        if kind == "af_klint":
+            # Baltic-style `55.0 m` Klint horseshoe waterfall escarpment:
+            #   - Upper alvar limestone & kukersite plateau (`z < z_lip(x)`, `+60..+66 m`, upper river `|x| < 16`, `w = 58.6 m`)
+            #   - Horseshoe cliff arc around `(0, -24)` (`z_lip = -24 - 16*exp(-(x/26)^2)`) dropping `55.0 m` to `+3.6 m` plunge pool!
+            z_lip = -22.0 - 16.0 * math.exp(-((x / 26.0) ** 2))
+            scarp_u = 1.0 - _sm01(z_lip - 4.5, z_lip + 7.5, z)
+            h = 6.2 + 54.5 * scarp_u + 14.0 * _sm01(86.0, 215.0, abs(x)) + 1.8 * n_mac + 0.55 * n_med + 0.14 * n_fin
+            w = -1e9
+            pool_d = math.hypot(x / 32.0, (z - 2.0) / 28.0)
+            if z < z_lip - 2.0 and abs(x) < 17.5:
+                # Upper Mere-Upe river channel approaching lip (`w = 58.6 m`)
+                uk = 1.0 - _sm01(9.0, 17.5, abs(x))
+                h -= 3.8 * uk
+                if h < 58.6:
+                    w = 58.6
+            elif pool_d < 1.15 and z > z_lip + 3.0:
+                pk = 1.0 - _sm01(0.68, 1.15, pool_d)
+                h = h * (1.0 - pk) + (-1.2 + 0.25 * n_fin) * pk
+                if h < 3.6:
+                    w = 3.6
+            elif z >= 22.0 and abs(x - 6.0 * math.sin((z - 22.0) * 0.022)) < 16.5:
+                rd = abs(x - 6.0 * math.sin((z - 22.0) * 0.022))
+                rk = 1.0 - _sm01(8.5, 16.5, rd)
+                h -= 4.4 * rk
+                if h < 3.55:
+                    w = 3.55
+            if abs(z - z_lip) < 6.5:
+                # Golden kukersite oil-shale over blue-green glauconite clay cliff band
+                c = (0.64, 0.54, 0.34) if h > 24.0 else (0.24, 0.42, 0.42)
+            else:
+                c = _lerp3((0.24, 0.46, 0.22), (0.34, 0.52, 0.26), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "af_koski":
+            # 3-step Bushveld zebra-cumulate *koski* rapids (`x = -56` +112 m -> `x = -8` +104 m -> `x = 40` +96 m -> +90.5 m)
+            # along `|z| < 16`, with Earth spruce/birch north bank (`z < -16`) & Mg/Ca>8 crimson Carnelian ultramafic south ridge (`z > 32`)!
+            s1 = 7.8 * (1.0 - _sm01(-60.0, -50.0, x))
+            s2 = 7.8 * (1.0 - _sm01(-13.0, -3.0, x))
+            s3 = 6.2 * (1.0 - _sm01(35.0, 45.0, x))
+            base_r = 92.0 + s1 + s2 + s3 - 0.02 * x
+            bank_u = _sm01(14.0, 175.0, abs(z))
+            h = base_r + 44.0 * (bank_u ** 1.18) + 2.2 * n_mac + 0.72 * n_med + 0.18 * n_fin
+            rz = abs(z - 4.0 * math.sin(x * 0.026))
+            w = -1e9
+            if rz < 15.5:
+                rk = 1.0 - _sm01(8.0, 15.5, rz)
+                h -= 3.6 * rk
+                w = base_r - 0.85 if rz < 11.5 else -1e9
+            if rz < 24.0:
+                # Zebra-layered black chromitite / bronze pyroxenite / white anorthosite cumulate rock bench
+                band = math.sin((x * 0.42 + z * 0.24) * 1.35)
+                c = (0.14, 0.14, 0.16) if band < -0.35 else ((0.78, 0.78, 0.80) if band > 0.42 else (0.46, 0.36, 0.24))
+            elif z > 34.0:
+                # High Mg/Ca > 8 ultramafic Carnelian *Erythrophyll* south ridge
+                c = _lerp3((0.46, 0.16, 0.20), (0.34, 0.18, 0.20), 0.5 + 0.4 * n_med)
+            else:
+                c = _lerp3((0.24, 0.46, 0.22), (0.32, 0.50, 0.26), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "af_seep":
+            # Basal serpentinite obduction thrust (`z < -18`, `+168..+206 m` Mg/Ca>8 crimson Carnelian scarp) venting `pH 11.5` water
+            # down a 6-tread white travertine gour cascade (`x in [-28, 30], z in [-20, 38]`) + 4 *Jumala-Tuli* H2/CH4 cold-flames!
+            thrust_u = 1.0 - _sm01(-48.0, -8.0, z)
+            h = 146.5 + 48.0 * (thrust_u ** 1.08) + 18.0 * _sm01(92.0, 210.0, abs(x)) + 2.4 * n_mac + 0.75 * n_med + 0.18 * n_fin
+            w = -1e9
+            in_tufa = (-30.0 < x < 32.0 and -22.0 < z < 42.0)
+            if in_tufa:
+                tu = _sm01(-22.0, 42.0, z)
+                tk = (1.0 - _sm01(18.0, 30.0, abs(x - 1.0))) * (1.0 - _sm01(34.0, 42.0, z))
+                tread_y = 168.0 - 20.5 * (math.floor(tu * 6.0) / 6.0)
+                h = h * (1.0 - 0.82 * tk) + tread_y * (0.82 * tk)
+                if tk > 0.52:
+                    w = h + 0.18
+                c = _lerp3((0.24, 0.44, 0.24), (0.86, 0.89, 0.92), tk * 0.90)
+                return h, w, c
+            if z < -18.0:
+                # Mg/Ca > 8 serpentinite obduction scarp -> crimson Carnelian Erythrophyll cover!
+                c = _lerp3((0.46, 0.15, 0.19), (0.20, 0.28, 0.23), 0.35 + 0.3 * n_med)
+            else:
+                # Foredeep Ca-buffered carbonate bench -> green Earth broadleaf/spruce cover!
+                c = _lerp3((0.24, 0.48, 0.24), (0.34, 0.54, 0.26), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "af_neva":
+            # Patterned humic `raha-maak` Fe-Ni penny-ore fen (`+48.4..+50.2 m`, tea-amber pools & channel `w = +48.2 m`)
+            # pierced by 6 waxy serpentinite *kalju-selka* basement islands (`Mg/Ca > 8` crimson Carnelian flora)!
+            h = 48.8 + 0.9 * math.sin(x * 0.055 + n_mac) * math.cos(z * 0.052 + n_med) + 12.0 * (_sm01(135.0, 225.0, math.hypot(x, z)) ** 1.3) + 0.45 * n_med + 0.12 * n_fin
+            islands = [(-56.0, -26.0, 26.0, 14.5), (38.0, -34.0, 28.0, 16.5), (-10.0, 34.0, 24.0, 12.5), (74.0, 24.0, 26.0, 15.0), (-92.0, 40.0, 22.0, 11.5), (86.0, -56.0, 24.0, 13.5)]
+            carn_k = 0.0
+            for ix, iz, ir, ih in islands:
+                idist = math.hypot((x - ix) * 0.88, (z - iz) * 1.08)
+                if idist < ir * 1.25:
+                    ik = 1.0 - _sm01(ir * 0.25, ir * 1.25, idist)
+                    h += ih * (ik ** 0.90)
+                    carn_k = max(carn_k, _sm01(50.2, 52.0, h))
+            # Bog pools & sluggish fen stream (`z ~ -2 + 10*sin(x*0.02)`)
+            chan_d = abs(z + 2.0 - 10.0 * math.sin(x * 0.020))
+            pool1 = math.hypot(x + 22.0, z + 4.0)
+            pool2 = math.hypot(x - 24.0, z + 6.0)
+            pool3 = math.hypot(x + 34.0, z - 48.0)
+            w = -1e9
+            if carn_k < 0.05 and (chan_d < 7.5 or pool1 < 18.0 or pool2 < 17.0 or pool3 < 16.0):
+                pk = max(
+                    1.0 - _sm01(3.5, 7.5, chan_d),
+                    1.0 - _sm01(9.0, 18.0, pool1),
+                    1.0 - _sm01(8.5, 17.0, pool2),
+                    1.0 - _sm01(8.0, 16.0, pool3),
+                )
+                h -= 2.2 * pk
+                if h < 48.25:
+                    w = 48.25
+            if carn_k > 0.15:
+                c = _lerp3((0.46, 0.15, 0.19), (0.18, 0.26, 0.22), 0.32 + 0.3 * n_med)
+            elif h < 48.7:
+                # Rust-metallic `raha-maak` Fe-Ni penny-ore bog-pool apron
+                c = _lerp3((0.38, 0.22, 0.12), (0.28, 0.34, 0.18), 0.45 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.26, 0.46, 0.20), (0.38, 0.44, 0.22), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        # `af_auger`: High `Mg/Ca = 14` crimson Carnelian serpentinite plateau (+168..+194 m) sliced across N62E by a
+        # sterile `68.0 m`-wide (`|d_swath| <= 34.0 m`) bone-white Orbital Bleach-Swath, with the Ancient `ecof_soil_auger`
+        # Terra-Doser Rig at `(64.0, -28.0)` punching a circular `45.0 m` green Earth oasis disc!
+        h = 171.0 + 18.0 * _sm01(88.0, 215.0, math.hypot(x * 0.85, z)) + 2.6 * n_mac + 0.8 * n_med + 0.18 * n_fin
+        # N62E swath normal: `(-0.4695, 0.8829)` passing through `(0, -6)`
+        d_swath = abs(-0.4695 * x + 0.8829 * (z + 6.0))
+        if d_swath < 36.0:
+            sk = 1.0 - _sm01(28.0, 36.0, d_swath)
+            h -= 1.6 * sk
+        d_auger = math.hypot(x - 64.0, z + 28.0)
+        if d_auger < 46.0:
+            ak = 1.0 - _sm01(34.0, 46.0, d_auger)
+            h = h * (1.0 - 0.55 * ak) + (170.4 + 0.3 * n_fin) * (0.55 * ak)
+        if d_auger <= 45.0:
+            # Circular `45.0 m` limed Ca-dosed green Earth oasis (`birch`, `clover`, `hepatica`, `woad`)!
+            c = _lerp3((0.24, 0.52, 0.24), (0.34, 0.58, 0.28), 0.5 + 0.4 * n_med)
+        elif d_swath <= 34.0:
+            # Sterile bone-white Orbital Eigenweapon Bleach-Swath!
+            c = _lerp3((0.85, 0.84, 0.81), (0.90, 0.89, 0.86), 0.5 + 0.4 * n_fin)
+        else:
+            # Unremediated `Mg/Ca = 14` ruby-crimson Carnelian *Erythrophyll* serpentinite barren!
+            c = _lerp3((0.48, 0.15, 0.20), (0.34, 0.18, 0.21), 0.5 + 0.4 * n_med)
+        return h, -1e9, c
+
+    hero_specs = {
+        "af_klint": [
+            (46.0, 42.0, -2.0, -22.0, "Kukersite Klint Cataract — 55.0 m 3-Curtain Horseshoe Waterfall, Glauconite Alcove & Karum Mill-Bridge"),
+            (-38.0, 38.0, 12.0, 26.0, "Kulaneva Karum Crane Quay, Kura Granary & Moored River Cog Below the Plunge Basin"),
+        ],
+        "af_koski": [
+            (62.0, 24.0, -14.0, -2.0, "Zebra-Cumulate Koski Rapids — 3-Step Chromitite-Anorthosite Cataract, Hiidenkirnu Amber Pots & Sampo Forge"),
+            (-42.0, -18.0, 18.0, 44.0, "Kulaneva Bell Foundry & Amber Press Facing Mg/Ca>8 Crimson Carnelian Ultramafic Ridges"),
+        ],
+        "af_seep": [
+            (-44.0, 46.0, 2.0, -4.0, "Jumala-Tuli Alkaline Seep — 6-Tread Cerulean Travertine Cascade, 4 H2/CH4 Cold-Flames & Carnelian Thrust Scarp"),
+            (48.0, 34.0, -34.0, 18.0, "Kulaneva Ikki Covenant Citadel & Covered Weir Guarding the Serpentinite Obduction Front"),
+        ],
+        "af_neva": [
+            (-32.0, -56.0, 8.0, 4.0, "Raha-Maak Penny-Ore Neva — Humic Fe-Ni Fen Pierced by 6 Ruby-Crimson Carnelian Serpentinite Islands"),
+            (56.0, -14.0, 24.0, 12.0, "Kulaneva Bog-Ore Rake Landing, Sawmill, Treaty Barge & Buoyant Belldrifter Medusoids"),
+        ],
+        "af_auger": [
+            (4.0, -64.0, 56.0, -22.0, "Ancient Soil-Auger & 68 m Orbital Bleach-Swath — 28 m Rotating 3-Legged Rig, 45 m Green Earth Oasis & Carnelian Barren"),
+            (-54.0, 48.0, -6.0, -6.0, "Kulaneva Watch-Frustum Overlooking Petrified White Chitin Skeletons in the Sterile Bleach-Swath"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/arcflow/PLAN.md (Godot-native 55 m Kukersite Klint falls, zebra-cumulate Koski rapids, Jumala-Tuli H2/CH4 seep, Raha-Maak Carnelian islands & Ancient Soil-Auger)",
+        agl=6.6,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -11172,6 +12066,14 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_crook_station(b, st, out_dir)
         elif str(b["id"]) == "veiledmountains":
             _build_veiledmountains_station(b, st, out_dir)
+        elif str(b["id"]) == "arch":
+            _build_arch_station(b, st, out_dir)
+        elif str(b["id"]) == "steaming-seamounts":
+            _build_steaming_seamounts_station(b, st, out_dir)
+        elif str(b["id"]) == "drownlands":
+            _build_drownlands_station(b, st, out_dir)
+        elif str(b["id"]) == "arcflow":
+            _build_arcflow_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

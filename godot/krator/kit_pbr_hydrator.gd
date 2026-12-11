@@ -44,6 +44,47 @@ static func _resolve_spec(fam_raw: String, lib_raw: String) -> Array:
 	# 1. Exact cultural & lithological specialty mappings (Painted Men, Hum, Spider Lake, Coyote, Beast Riders, Yuni, Vrivolci)
 	# 0b. Yeti Pycrete, Snow/Ice, Soapstone & Dilihan Brick/Terracotta/Gilt Families (Wave 6)
 	# + Western Region Cultural Families (Wave 7: Hayrant, Farside Eternian, Hueru-Kuran, Dzagh-Vardzi, Hush-Kin, Timpar-Kuran, Dalab)
+	# + NW Ultramafic-Foredeep Cultural Families (Wave 8: Arcoforte, Shore-Kin, Fleet-Born, Kulaneva)
+	if fl in ["serpentinite", "dunite"]:
+		var c_sp := Color(0.18, 0.30, 0.24) if fl == "serpentinite" else Color(0.32, 0.38, 0.26)
+		return ["rock.serpentinite", c_sp, 0.78, 0.02, 0.48]
+	if fl in ["brucite", "limewash", "kura", "afshell", "salt"]:
+		return ["rock.marble.white", Color(0.88, 0.89, 0.90), 0.78, 0.0, 0.48]
+	if fl in ["pillowbasalt", "pumice", "sootstone", "coal"]:
+		var c_cb := Color(0.15, 0.15, 0.17) if fl in ["coal", "sootstone"] else (Color(0.62, 0.60, 0.56) if fl == "pumice" else Color(0.24, 0.25, 0.27))
+		return ["rock.basalt.pillow", c_cb, 0.84, 0.0, 0.50]
+	if fl in ["laterite", "kilnbrick"]:
+		return ["rock.laterite", Color(0.66, 0.30, 0.20), 0.85, 0.0, 0.48]
+	if fl in ["paktong", "nickel", "valgevask", "salvage"]:
+		return ["rock.ironstone.banded", Color(0.68, 0.71, 0.69), 0.52, 0.44, 0.64]
+	if fl in ["copper", "copperore", "afbronze", "brass"]:
+		var c_cp := Color(0.68, 0.42, 0.26) if fl in ["copper", "copperore"] else Color(0.64, 0.50, 0.28)
+		return ["rock.basalt.oxidised", c_cp, 0.56, 0.38, 0.60]
+	if fl in ["amber"]:
+		return ["bark.amber", Color(0.84, 0.54, 0.16), 0.52, 0.04, 0.72]
+	if fl in ["cobalt", "afglaze", "afaccent"]:
+		var c_cb2 := Color(0.20, 0.38, 0.66) if fl == "cobalt" else Color(0.24, 0.56, 0.54)
+		return ["rock.marble012", c_cb2, 0.56, 0.04, 0.62]
+	if fl in ["afconc", "afpave", "afsoffit"]:
+		return ["rock.hewn.drillmarked", Color(0.74, 0.72, 0.68), 0.82, 0.0, 0.46]
+	if fl in ["aftimber", "araucaria", "casuarina", "ohia", "mangrove", "darkcedar"]:
+		var c_aw := Color(0.42, 0.30, 0.22) if fl in ["darkcedar", "mangrove", "ohia"] else Color(0.54, 0.40, 0.27)
+		return ["bark.araucaria", c_aw, 0.85, 0.0, 0.66]
+	if fl in ["tarmangrove", "bitumen"]:
+		return ["wood.tarred", Color(0.18, 0.16, 0.15), 0.82, 0.02, 0.64]
+	if fl in ["byssus", "catechu", "catechutrim"]:
+		var c_by := Color(0.76, 0.58, 0.24) if fl == "byssus" else Color(0.56, 0.26, 0.18)
+		return ["cloth.silk", c_by, 0.74, 0.04, 0.88]
+	if fl in ["pandanus", "netting"]:
+		return ["bark.coir", Color(0.74, 0.64, 0.44), 0.88, 0.0, 0.74]
+	if fl in ["rayhide", "sharkhide", "gutskin", "pelt"]:
+		return ["skin.marine", Color(0.36, 0.40, 0.42), 0.78, 0.0, 0.78]
+	if fl in ["shellchime"]:
+		return ["bone.horn", Color(0.86, 0.84, 0.80), 0.64, 0.04, 0.84]
+	if fl in ["afturf", "foliage"]:
+		return ["bark.mossy", Color(0.26, 0.46, 0.24), 0.88, 0.0, 0.60]
+	if fl in ["water"]:
+		return ["rock.cut.polished", Color(0.20, 0.46, 0.52), 0.42, 0.04, 0.60]
 	if fl in ["formblack"]:
 		return ["bark.carved", Color(0.14, 0.14, 0.16), 0.78, 0.0, 0.72]
 	if fl in ["formred", "plaid", "kilim", "dreliefrd", "dbanner", "vpbanner"]:
@@ -306,7 +347,7 @@ static func load_hydrated_kit(kit_name: String, repo: String, tex_fn: Callable, 
 		holder = scene_root.get_child(0)
 
 	for ch: Node in holder.get_children():
-		if not (ch is Node3D):
+		if not (ch is Node3D) or _is_collision_proxy_name(str(ch.name)):
 			continue
 		holder.remove_child(ch)
 		var raw_nm := str(ch.name)
@@ -321,6 +362,83 @@ static func load_hydrated_kit(kit_name: String, repo: String, tex_fn: Callable, 
 			var base_nm := pname.substr(0, hash_idx)
 			if not out_protos.has(base_nm):
 				out_protos[base_nm] = ch
+	scene_root.free()
+	return out_protos
+
+
+static func _is_collision_proxy_name(nm: String) -> bool:
+	var low := nm.strip_edges().to_lower()
+	return low.ends_with("-convcolonly") or low.ends_with("-colonly") or low.find("-convcolonly") >= 0 or low.find("-colonly") >= 0
+
+
+static func _strip_collision_proxy_nodes(n: Node) -> void:
+	var to_remove: Array[Node] = []
+	for c: Node in n.get_children():
+		if _is_collision_proxy_name(str(c.name)):
+			to_remove.append(c)
+		else:
+			_strip_collision_proxy_nodes(c)
+	for dead: Node in to_remove:
+		n.remove_child(dead)
+		dead.free()
+
+
+static func _sanitize_embedded_node_materials(n: Node, fallback_mat: Material) -> void:
+	_strip_collision_proxy_nodes(n)
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if mi.material_override is StandardMaterial3D:
+			var mo := mi.material_override as StandardMaterial3D
+			mo.emission_enabled = false
+			mo.clearcoat_enabled = false
+			mo.roughness = maxf(mo.roughness, 0.44)
+		if mi.mesh != null:
+			for s_i: int in range(mi.mesh.get_surface_count()):
+				var cur_m := mi.get_surface_override_material(s_i)
+				if cur_m == null:
+					cur_m = mi.mesh.surface_get_material(s_i)
+				if cur_m is StandardMaterial3D:
+					var sm := cur_m as StandardMaterial3D
+					sm.emission_enabled = false
+					sm.clearcoat_enabled = false
+					sm.roughness = maxf(sm.roughness, 0.44)
+					if sm.metallic < 0.12:
+						sm.metallic_specular = 0.14
+				elif cur_m == null and fallback_mat != null:
+					mi.mesh.surface_set_material(s_i, fallback_mat)
+					mi.set_surface_override_material(s_i, fallback_mat)
+	for c: Node in n.get_children():
+		_sanitize_embedded_node_materials(c, fallback_mat)
+
+
+static func load_embedded_pbr_glb(res_path: String, repo: String, tex_fn: Callable, mat_cache: Dictionary) -> Dictionary:
+	## Loads an embedded-1K-PBR `.glb` pack (`res://data/vehicles/*.glb`, `res://data/props/*.glb`,
+	## `res://data/stations/*/*.glb`), keeps all embedded PBR albedo/normal/roughness maps intact while
+	## disabling any emission/clearcoat (`0` false biological/prop glow), and returns `{proto_name: Node3D}`.
+	var out_protos: Dictionary = {}
+	var glb_abs := ProjectSettings.globalize_path(res_path)
+	if not FileAccess.file_exists(glb_abs) or FileAccess.get_file_as_bytes(glb_abs).size() < 1024:
+		return out_protos
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_file(glb_abs, st) != OK:
+		return out_protos
+	var scene_root := doc.generate_scene(st)
+	if scene_root == null:
+		return out_protos
+	var fallback_mat := _make_surface_material("rubble", "rock.old_stone_wall", repo, tex_fn, mat_cache)
+	var holder: Node = scene_root
+	if scene_root.get_child_count() == 1 and scene_root.get_child(0).get_child_count() > 1 and str(scene_root.get_child(0).name).to_lower() in ["root", "scene", "rootnode"]:
+		holder = scene_root.get_child(0)
+	for ch: Node in holder.get_children():
+		if not (ch is Node3D) or _is_collision_proxy_name(str(ch.name)):
+			continue
+		holder.remove_child(ch)
+		_sanitize_embedded_node_materials(ch, fallback_mat)
+		var raw_nm := str(ch.name)
+		out_protos[raw_nm] = ch
+		var pname := raw_nm.replace("__v", "#")
+		out_protos[pname] = ch
 	scene_root.free()
 	return out_protos
 

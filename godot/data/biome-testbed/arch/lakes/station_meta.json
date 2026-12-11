@@ -1,0 +1,60 @@
+{
+  "biome": "arch",
+  "station": "lakes",
+  "source": "biomes/arch/PLAN.md (Godot-native NW ultramafic serpentinite dome, lavaka nickel-laterite barrens, Nernst proton-gradient curtain & 14.3 m macrotidal Arcoforte Cove)",
+  "synthetic": "arch_lakes",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Stepped Rift Paternoster Lakes (+14.5 m & +6.0 m) \u2014 16 Pamukkale Travertine Gours & Mere-Upe Headwaters",
+    "pos": [
+      52.0,
+      15.0,
+      -38.0
+    ],
+    "target": [
+      -4.0,
+      14.3,
+      0.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Stepped Rift Paternoster Lakes (+14.5 m & +6.0 m) \u2014 16 Pamukkale Travertine Gours & Mere-Upe Headwaters",
+      "pos": [
+        52.0,
+        15.0,
+        -38.0
+      ],
+      "target": [
+        -4.0,
+        14.3,
+        0.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Upper Milky-Cerulean Alkaline Rift Basin, Chimaera Flames, Araucaria & Verdigris-Mangrove Shore",
+      "pos": [
+        -42.0,
+        23.7,
+        34.0
+      ],
+      "target": [
+        -84.0,
+        16.9,
+        -4.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}
