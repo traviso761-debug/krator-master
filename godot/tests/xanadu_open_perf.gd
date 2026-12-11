@@ -60,6 +60,7 @@ func _snap() -> Dictionary:
 		s["flora_task"] = 1 if int(fl.get("_task")) != -1 else 0
 		s["flora_cx"] = snappedf((fl.get("_centre") as Vector2).x, 1.0)
 		s["flora_eye"] = snappedf((fl.call("_eye") as Vector2).x, 1.0)
+		s["flora_us"] = int((fl.get("process_us") as Dictionary).get("all", 0))
 	var rs: Dictionary = region.get("stats")
 	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
 		s[k] = int(rs.get(k, 0))
@@ -187,7 +188,9 @@ func _process(_dt: float) -> bool:
 	t_prev = now
 	# THE HITCHES: what changed over a long frame (pipelines compiled, ground chunks or tiles or water streamed, the main
 	# thread's own time against the GPU's)
+	_hide_tiles()
 	var snap := _snap()
+	flora_us_max = maxi(flora_us_max, int(snap.get("flora_us", 0)))
 	# the monitors read a frame late: the spike before this frame takes this frame's process and physics times
 	if not spikes.is_empty() and int((spikes[-1] as Dictionary)["frame"]) == times.size() - 1:
 		spikes[-1]["process_next_ms"] = snap["process_ms"]
@@ -197,7 +200,7 @@ func _process(_dt: float) -> bool:
 		for k: String in snap.keys():
 			if not k.ends_with("_ms") and snap[k] != spike_prev.get(k, snap[k]):
 				d[k] = snap[k] - spike_prev.get(k, 0)
-		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0)]})
+		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0), snap.get("flora_us", 0)]})
 	spike_prev = snap
 	if times.size() < MEASURE:
 		return false
@@ -406,20 +409,59 @@ func _hide_groups() -> void:
 		return
 	_hid = true
 	for a: String in OS.get_cmdline_user_args():
-		if not a.begins_with("--hide="):
+		# --hide-vis= only hides, --hide-proc= only stops processing: which half of a hidden group's cost it is
+		if not (a.begins_with("--hide=") or a.begins_with("--hide-vis=") or a.begins_with("--hide-proc=")):
 			continue
+		var vis := not a.begins_with("--hide-proc=")
+		var proc := not a.begins_with("--hide-vis=")
 		var want := a.get_slice("=", 1).split(",")
 		var anchor: Node = scene.get("anchor")
 		for par: Node in [scene, anchor]:
 			for c: Node in par.get_children():
 				if str(c.name) in want and c is Node3D:
-					(c as Node3D).visible = false
-					c.process_mode = Node.PROCESS_MODE_DISABLED
+					if vis:
+						(c as Node3D).visible = false
+					if proc:
+						c.process_mode = Node.PROCESS_MODE_DISABLED
 					print("  hidden for the run: ", scene.get_path_to(c))
+
+
+## --hide-tiles=<part>[;<part>]: the plants' tiles whose key holds a part ("ug|" the floor's clusters, "@s" the near heroes
+## and their shadow casters, "@h" the hero ring, "|1@" the mid trees) hidden, each frame (the lattice makes new ones)
+var _tiles_listed := false
+func _hide_tiles() -> void:
+	var fl: Object = scene.get("flora")
+	if fl == null:
+		return
+	for a: String in OS.get_cmdline_user_args():
+		if not a.begins_with("--hide-tiles="):
+			continue
+		var want := a.get_slice("=", 1).split(";")
+		var pools: Dictionary = fl.get("tile_pools")
+		if not _tiles_listed and times.size() == 1:
+			_tiles_listed = true
+			var in_pool := {}
+			for tk: String in pools.keys():
+				for m: Variant in (pools[tk] as Array):
+					in_pool[m] = true
+			var other := {}
+			for c: Node in (fl as Node).get_children():
+				if not in_pool.has(c):
+					var k := "%s %s vis=%s" % [c.get_class(), str(c.name).left(18), str((c as Node3D).visible if c is Node3D else "-")]
+					other[k] = int(other.get(k, 0)) + 1
+			print("  flora children outside the tiles: ", JSON.stringify(other))
+		for tkey: String in pools.keys():
+			for w: String in want:
+				if tkey.contains(w):
+					for m: Variant in (pools[tkey] as Array):
+						(m as Node3D).visible = false
 
 
 func _next() -> void:
 	_hide_groups()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--flora-stall-test=") and scene.get("flora") != null:
+			(scene.get("flora") as Node).set_meta("perf_stall_us", int(a.get_slice("=", 1)))
 	job += 1
 	wait = 0
 	times = []
@@ -475,6 +517,13 @@ func _life() -> Dictionary:
 	return d
 
 
+## THE PLANTS' MAIN-THREAD WORK after a jump (the coordinator, 2026-12-11): the flora's _process may take no more than
+## FLORA_US_MAX in any measured frame (its lattice is built on a worker; a build or swap on the main thread would show here).
+## The negative: --flora-stall-test=<us> makes the flora busy-wait that long a frame, and the stop must fail
+const FLORA_US_MAX := 3000
+var flora_us_max := 0
+
+
 func _finish_job() -> void:
 	var st: Array = stops[job / hours.size()]
 	var hr: float = hours[job % hours.size()]
@@ -491,13 +540,17 @@ func _finish_job() -> void:
 		img.save_png(out_dir.path_join(name + ".png"))
 	# a window that stops drawing (occluded, minimised) still ticks: its frame times and shots mean nothing
 	var drawn := Engine.get_frames_drawn() - drawn0
-	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95)
+	var flora_ok := flora_us_max <= FLORA_US_MAX
+	if not flora_ok:
+		print("FLORA %s %.2f h: the plants' main-thread work reached %d us in a frame (at most %d)" % [str(st[0]), hr, flora_us_max, FLORA_US_MAX])
+	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95) and flora_ok
 	if not good:
 		fails += 1
 	var rs: Dictionary = region.get("stats")
 	results.append({"stop": st[0], "hour": hr, "fps_p50": snappedf(fps, 0.1), "ms_p50": snappedf(p50, 0.01), "ms_p99": snappedf(p99, 0.01),
 		"draw_calls": dc, "primitives": prims, "chunks": int(rs.get("ground_chunks", 0)), "shot": name + ".png", "frames_drawn": drawn, "pass": good,
-		"life": _life(), "spikes": spikes.duplicate()})
+		"life": _life(), "flora_us_max": flora_us_max, "spikes": spikes.duplicate()})
+	flora_us_max = 0
 	for sp: Dictionary in spikes:
 		print("    spike frame %d: %.1f ms phases %s (gpu %.1f ms) %s" % [int(sp["frame"]), float(sp["ms"]), JSON.stringify(sp["phases"]), float(sp["render_gpu_ms"]), JSON.stringify(sp["changed"])])
 	spikes = []

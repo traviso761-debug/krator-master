@@ -2505,7 +2505,20 @@ func _apply(R: Dictionary) -> void:
 	ready_once = true
 
 
+## the main thread's time in this node's _process last frame, and in its parts (the perf gate reads it after a jump)
+var process_us := {}
+
+
 func _process(_dt: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_process_parts()
+	if has_meta("perf_stall_us"):   # the perf gate's negative only (tests/xanadu_open_perf.gd --flora-stall-test)
+		while Time.get_ticks_usec() - t0 < int(get_meta("perf_stall_us")):
+			pass
+	process_us["all"] = Time.get_ticks_usec() - t0
+
+
+func _process_parts() -> void:
 	if _lib_task != -1:
 		if WorkerThreadPool.is_task_completed(_lib_task):
 			_adopt_lib()
