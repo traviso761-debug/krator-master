@@ -79,7 +79,9 @@ Page-only keys: the Backrooms' N (noclip), M (sound), R (start again); the City'
 | `/babylon5` | `/babylon5.html`, `/b5`, `/babylon` | `babylon5.html` | Babylon 5 (fan work) |
 | `/rama` | `/rama.html`, `/rendezvous`, `/31-439` | `rama.html` | Rama, after Clarke's *Rendezvous with Rama* (fan work) |
 | `/deepsky` | `/deepsky.html`, `/blackhole`, `/pulsar`, `/supernova`, `/sgra`, `/whitedwarf`, `/kilonova` | `deepsky.html` | Deep Sky: how stars end (two black holes, a pulsar, a supernova, a white dwarf, a merger) |
+| `/dyson` | `/dyson.html`, `/dysonswarm`, `/dyson-swarm`, `/mercury` | `dyson.html` | Dyson: Mercury taken apart to build a Dyson swarm (the works, the foundry, the swarm) |
 | `/homeworld` | `/homeworld.html`, `/kharak`, `/hw` | `homeworld.html` | Homeworld: the Kharak system, missions 1 and 3 (fan work) |
+| `/hearth` | `/hearth.html`, `/hearthdeep`, `/deep` | `hearth.html` | Hearthdeep: the last city, a pit cut open from its engineering hall to the surface (original) |
 | `/silo` | `/silo.html`, `/silos`, `/wool` | `silo.html` | Silo 18: one of fifty, after Hugh Howey's *Wool* (fan work) |
 | `/kyrene` | `/hab.html`, `/habitat`, `/cylinder` | `hab.html` | Kyrene: a rotating habitat |
 | `/krator` | `/krator.html` | `krator.html` | Krator: A Primer |
@@ -2643,6 +2645,142 @@ An object's own buttons show only while it is on screen.
 Sound (`audio.js`) is synthesised, and starts only from a button. The golden's rows are each object's numbers (the page
 adds a model's `fingerprintRows()`), since most of what is drawn is glow and kept out of the mesh fingerprint.
 
+### `/dyson`: Dyson, Mercury into a swarm
+
+Original work (`src/dyson/`), on the starship page (`src/starship/page.js`, with its logarithmic depth buffer);
+`data/cities/dyson.json` holds the numbers, the cards and the views (a card may name a number the stage works out, as
+`{name}`). Mercury taken apart to build a Dyson swarm, after the classic sketch (Armstrong and Sandberg, 2013), in three
+stages of one industry. **Stages** (or `#stage=mine|foundry|swarm`) switches between them; a view may name its stage,
+year and the Sun's filter, and `#view=<name>` opens on them. The **year bar** at the foot is shared: the years since the
+seed landed, run by `growth.js` (pure functions, `tests/dyson.test.js`) from the city file's `growth` block. Its defaults
+(a swarm of 1 kg a square metre between 0.50 and 0.66 AU, a third of what is dug ending in collectors, an industry that
+doubles every nine months, one works digging 2 t a second in year 0) give 31.5 years and nine tenths of Mercury. The bar
+is paced by what happens, not evenly in years: its first 35% holds the 24 quiet years, the rest the last few, and Play
+runs it end to end in 28 seconds. `#year=<y>` opens at a year, `#play` runs them, `#goto=<stage>` flies there.
+
+- **The Mercury works** (`mine`, `mine.js`; a metre a unit): one works of the first generation at 78° north, the Sun
+  12° up casting kilometre shadows (a shadow map that follows the camera; a film tone curve while this stage is on). An
+  oval pit 2.5 by 1.6 km and 234 m deep in nine benches, rubble faces banded by the layers they cut, a ramp spiralling
+  down its shaded wall for the service trucks; five ballasted bucket-wheel excavators work its sunlit long wall, one to a
+  bench, grit flying off their wheels in clean vacuum arcs, bench conveyors carrying their ore to the incline belt (its
+  near-ground hole is snapped to the pit's edge, and the far ground sunk deep under it); floodlights, a belt to the
+  crusher, a rotary roaster driving
+  off Mercury's sulfur and graphite (the sulfur heap beside it), twenty molten-regolith electrolysis cells with a ladle
+  crane running over them, oxygen spheres, a solar furnace in a field of heliostats all round it (the Sun circles the
+  sky), the rolling mill and the slug press, slag haulers, crew rovers, thin-film panels tilted 65° off the Sun as
+  MESSENGER's were, radiators edge-on to it, power lines. **The driver yard**: six coilguns 3.3 km long at headings 60°
+  apart round a magazine fed by a 7 km slug belt. Mercury is not locked to the Sun and a slug from this far north is
+  bent 61° south by its gravity, so the rail that fires is the one at the Sun's bearing, each in turn for 29 days; it
+  fires a 900 kg slug a second at 300 g to 4.4 km/s, the bucket braking at 600 g, crossing at the loop and coming home
+  on the return track, the coil drivers' lamps lighting as it passes (**Driver: slow motion** for a twentieth of the
+  speed). The sixth rail is being laid from the seed factory; the lander that started it all stands by the control
+  station. Round the works: the spaceport (three pads in blast berms, a crew hopper that flies to the foundry and
+  back, a cargo lander, hydrolox in spheres under a sunshade) at the end of the ice road from the polar craters, its
+  water tankers driving off the map; the night store (sintered regolith banking heat through the 88-day night, when the
+  works stop); the switchyard; the maintenance hangar, a bucket wheel on its floor; the dishes; the spares yard and its
+  stacker crane. The ground is a near patch (graded on past its edge), a far one and a sphere of Mercury. The chart is what a
+  tonne of the crust becomes.
+- **The foundry** (`foundry`, `foundry.js`; ten metres a unit): where the stream goes, 97,000 km off Mercury, south of
+  its orbit and toward the Sun, hanging on the stream's 1.2 MN push against Mercury's pull; Mercury gibbous behind (drawn
+  at a tenth of the distance and size, so the camera's far plane holds it). The spinning net catcher, the slugs
+  coming into its mouth a second apart at their real 1.3 km/s for the last 30 km (scattered by the rails' aim, a flash
+  where each meets the net, a slide down the cone to the apex; the stream back to Mercury a faint dashed line), slugs riding the spine to the breaker and three furnaces at the foci of mirror
+  dishes, the film line, the converter line running to the assembly ring, where six arms turning with it hand out
+  hexagonal collectors that unfold, turn face-on to the Sun and leave on blue ion plumes past the ring's far end; panels, radiators, tugs. Round it: the crew's wheel (440 m, two
+  turns a minute) with a freighter from the Earth at its hub, the oxygen depot, the chip fab, the dish to the Earth, a
+  beam test where each new collector tries its emitter on a rectenna before it is let go, and the next foundry, half
+  built, its welds flashing; two trim stations on the stream that light as each slug passes (they nudge it on to the
+  net), the Mercury shuttle docking at a port on the spine, and the tug hangar. Its views are given in the foundry's frame and turned into the world's. The
+  chart is a square metre of collector, by mass.
+- **The swarm** (`swarm`, `swarm.js`; 10,000 km a unit): the Sun to scale and alive (`sun.js`): boiling granulation,
+  sunspot pairs that grow and decay and are carried round by differential rotation, faculae, limb darkening, flares;
+  **Sun: H-alpha** shows the chromosphere's network, filaments and plage, the spicules and the prominences at the limb,
+  some erupting; the corona's streamers turn round it. Mercury, Venus and the Earth on their Kepler orbits drawn eighty
+  times their size, and 96,000 points on 240 orbital rings, each ring at its own radius so none crosses another, each
+  point an equal share; the share built by the year is drawn, so for two decades there is almost nothing, then the rings
+  close in the last five years. Mercury shrinks to the ball what is left would make and glows where it is dug; the
+  collectors leave its orbit on transfer arcs. Seen from outside, the Sun dims as the swarm closes; **Infrared** shows
+  the swarm's backs shining with the heat it all ends as. Its infrastructure, drawn schematically (at 10,000 km a unit
+  a machine is far under a pixel): the ring being filled lit orange as the building front; the foundries round Mercury,
+  a glint per doubling of the works; power beams from the swarm back to Mercury's works (the feedback that makes the
+  growth exponential) and, once it catches more than humanity uses, to a ring of receivers round the Earth; relays at
+  the Earth's L4 and L5 that see round the Sun. Mercury turns metal once the digging reaches its iron core; **From the
+  Earth** rides the camera with the Earth, looking at the Sun (by the end the collectors' backs hide it). The chart is
+  the same numbers on a log scale. Over the year bar, diamonds mark the milestones (hover; click to jump). On the works,
+  **A Mercury day** runs its 176 Earth days in 90 s: the Sun swings low round the south and sets, and through the night
+  the works stop; Venus and the Earth with its Moon hang in the black sky. `src/dyson/IDEAS.md` holds a hundred more
+  ideas and which were picked.
+
+- **A receiver station** (`receiver`, `earth.js`; ten metres a unit): the Earth's end, 36,000 km up. From 0.4 to 1.6
+  AU a microwave beam would need a transmitter over a thousand km across to land on a field, a laser (a micron) only
+  tens of metres, but lasers do not go through cloud: so the collectors' lasers (infrared, drawn red) land on a 700 m
+  receiver of cells tuned to their line above the weather, converters turn the current into 5.8 GHz microwaves,
+  radiators edge-on to the Sun shed the rest, and a kilometre-wide phased array beams them down to a rectenna, aimed by
+  its pilot beam. The Earth below (a tenth of the distance and size, with clouds), the other stations on the
+  geostationary ring. Until the swarm has power to spare (the first milestone) the lasers and the beam are off. The
+  chart is what is left of 100 W of laser light at each step to the grid.
+- **A rectenna** (`rectenna`, `earth.js`; a metre a unit): the field at 40 north the beam lands on, 5 by 6 km (longer
+  north to south, the beam slanting in from 44 degrees up), some 2 GW: rows of dipole mesh on posts tilted to the station,
+  farmland painted round it and still grazed under it (sheep, a tractor in a lane), the pilot-beam mast at the middle,
+  eight converter stations, HVDC lines out, the fence, the control building, a village for scale; a blue sky dome and
+  haze while this stage is on. The beam is a faint column (it would not be seen). The chart is the beam's strength
+  against sunlight and a microwave oven's legal leak (**Land per GW** swaps it for land per gigawatt against other
+  sources). **Pilot: cut** drops the pilot beam and the beam loses its focus and spreads to nothing; **Rain** brings a
+  cloud deck and a downpour, the beam going on through it; **A day** runs a day in a minute, the beam steady at night.
+- **The grid** (`grid`, `earth.js`; 100 km a unit): the Earth at night from 30,000 km, its cities lit, and the rectennas
+  coming on in blue (a dot for every three) under the stations of the geostationary ring. The Earth's share is one
+  function (`earthTake`): nothing until the swarm catches a million times what humanity uses (year 13), then built out
+  over seven years to humanity's 19 TW; the receiver, the rectenna, the swarm's beams and two milestones all read it.
+
+Over every stage: a caption for each view; **Tour** (the views in order at their years, with captions; a click on the
+scene ends it); **What is real** (each stage's numbers sorted into physics, engineering and this page's guesses, with
+sources); **Share** (copies the view's link); keys (arrows step the year, Shift for bigger steps, Space plays, 1 to 6
+pick the stages); **Follow a slug** on the works rides one from the breech to the sky and on to the catcher; in the
+swarm, beams to the Earth that would pass within 8 degrees of the Sun go by the L4 or L5 relay (green). On a narrow
+screen the chart starts hidden and the caption sits above the bar; the bar's height is measured, so the year bar and
+panels clear it however the buttons wrap.
+
+**Events** (one panel, each stage's own): on the works a meteorite strike and a jammed wheel; at the foundry a slug
+that goes wide and the sweeper sent after it, a broken collector towed home, a solar storm (the crew to the hub's
+shelter); in the swarm a solar storm (the collectors edge-on as the cloud passes), a sungrazing comet, a sail ship
+pushed out on the swarm's light, the Earth's window (on by default) and Venus's, the rings coloured by build year,
+orbits thirty times faster, a second shell (Matrioshka) and following one collector out to its ring. Modes: **Heat**
+and **Thermal** (the works and the foundry by temperature, roughly), **Sound** (the drivers' thump through the
+ground), **Slow motion** at the foundry, **Site** on the rectenna (farmland, at sea, a desert beside a solar farm of
+the same power, far north with the field stretched), **Heat budget** on the grid. The swarm's **Chart: next** cycles
+growth (with the doubling time's ±20% shaded, the Kardashev line and a check that the books balance), the Sun's
+light seen from the Earth and from far off, where the power goes, and what the finish year rests on.
+
+The works also has: panels and heliostats turning with the Sun through a Mercury day, stars and a second works'
+lamps on the horizon at night, slag heaps growing with the year, coil robots on the rail, cleaning rigs on the panels,
+grit off the hopper's pad, the roaster's sodium tail, hollows, a cut-away electrolysis cell, crew in suits and a
+violet greenhouse, a radio telescope on a crater rim, and a lens flare. The foundry: patches on the net, the tugs'
+paths, furnaces defocusing as they are tapped, an old pitted collector, a light-lag clock and a collector ticker in
+the header. The rectenna: being built (posts, then mesh) before its first year, a maintenance robot, an airliner
+routed round and geese flying through, a hydrogen plant, a city at the end of a trunk line.
+
+**More** holds Numbers (mass budget, Kardashev, energy payback, delta-v, timescales), Year by year, Assumptions
+(doubling time, collector mass, a works' output and yield: the whole page follows; big numbers as powers of ten),
+Compare (the same swarm from Venus, the Moon, Mars, Ceres), a Calculator (light pressure, orbit, temperature), 26
+Questions, Words, a Timeline, Display (narration, cinematic, low detail, frame rate, light panels) and Credits. The
+Stages panel has a map of where each stage is. `src/dyson/IDEAS.md` marks what of its 200 ideas is done.
+The golden's rows are the stages' numbers and the growth model's, beside the meshes.
+
+**Mercury's ground** (`src/dyson/ground.js`). The works' terrain is a mesh at 40 m; everything finer is in its material, which
+samples a baked tile of craters at five sizes (3 to 430 m, each turned so that no two line up) and a baked noise tile, and adds
+the rays of the young craters and the hollows. `aGrade` on the mesh says how worked the ground is: 0 wild, 1 graded, 2 just
+cut or tipped (no craters). It also holds the scarp, the basin with its central peak, and what lies on the ground: boulders,
+overburden and dozers, wheel tracks, road posts, the paver and the prospecting grid.
+
+**The foundry** is three files. `foundry.js` lays out the machines along the spine. `yard.js` is the open factory floor under
+them, three decks where every departing collector is made, as one flow: melt, casting and a rolling mill at the head of
+each of four lines; parts down four belts from the shops on the spine, over the lines and onto feeders behind the arms; thirteen
+stops, 104 two-link arms; test stand, outfeed, five launch platforms, ion engines; scrap back to the melt shop. The moving parts
+are functions of the time alone. Pack `m` is finished at `3m` seconds by line `-m mod 4` and launched from platform `m mod 5`:
+keep the beat, the belt speed and the platforms' clock (`BEAT`, `VB`, `T0`) in step if you change one. The ring on the spine only
+takes old collectors apart. `fittings.js` is the detail on the rest (panel cells, radiator pipes, furnace plumbing, modules,
+stores, crew, pods) and the Sun, with shadows that follow the camera.
+
 ### `/homeworld`: Homeworld, the Kharak system
 
 Fan work. Homeworld belongs to its makers (Relic Entertainment, and now Gearbox); nothing from the game, its
@@ -2732,6 +2870,81 @@ Two missions of the campaign, and a switch between them (**Mission 1** and **Mis
 
 Views: three-quarter, the Mothership side on, the prow, the engines, the hangar bay, the Scaffold, the trials,
 the asteroid field, the cryo trays, the wreck of the Scaffold, Kharak below, far off.
+
+### `/novacula`: the Novacula
+
+Fan work after the Empire's superweapon in Foundation's third season (Apple TV+), which the series powers with a black
+hole. Foundation belongs to its makers; nothing from the series, its models, its art or its sound is used, and this is
+not a replica of the series' ship: every shape is this project's own geometry (`src/novacula/`), in the Imperial manner
+(black metal, gold, hard symmetry) and after the name (*novacula*, Latin for a razor). The weapon is built from real
+physics: a **black hole bomb** (Press and Teukolsky, 1972). It runs on the starship page.
+
+- **The ship** (`ship.js`): two blades from the heel (six drives, the command ziggurat, radiators, sensor dishes and a
+  shuttle dock) that bend out into claws round the cage and hold a gimbal ring 1.5 km across, set across the ship so the
+  bow is open; telescopic struts from the ring hold the cage. Down the middle, the spine: the feed from the heel's matter
+  store to a gold injector on the cage's aft wall, with sixteen rings. Every part is clickable.
+- **Her company** (`escorts.js`): four frigates in the same manner (a small blade and stepped tower). They are not
+  locked to her: each steers for a post off her stern (a damped spring with a top speed, heading where it goes and
+  banking into the turn), so when she swings to a new target they come round after her by their own paths. Shuttles
+  run between them and the dock, and the sun stands where the key light comes from.
+- **The bomb** (`cage.js`): a Kerr black hole (a = 0.99, its mass 80 m as a length: about 57 Jupiters) in a geodesic
+  mirror cage. The hole is ray traced in a shader on a sphere inside the cage: Schwarzschild bending plus frame dragging
+  in its weak-field form (not a full Kerr trace), so the shadow, the photon ring and the lensed inside of the mirror
+  show, and the scene behind the hole is lensed too. The violet skin is the ergosphere. The numbers are real (G = c = 1):
+  horizon r+, W_H = a / 2 r+; the cage's lowest electromagnetic mode (TM, l = m = 1) w = 2.744 / r_m, drawn as that mode
+  (its j1 radial shape, its m = 1 pattern turning round the axis, wound up near the horizon in the tortoise coordinate);
+  superradiant only if w < m W_H. The gain per reflection is the low-frequency Starobinsky form, and `chargeRun()`
+  integrates the charge from one photon (h-bar w, 1e-28 J): each joule the wave gains takes dJ = m dE / w of spin, the
+  hole's mass falls with it, and growth stops by itself when W_H has fallen to w. With the default cage (8.4 M: 670 m)
+  that is about 5,400 round trips, 25 ms and e^168: 7.6e44 J, the hole going from a = 0.99 to 0.88 and losing 7.7 % of
+  its mass.
+- **The cage at work** (`cage.js`): the mirror switches on in a front that sweeps from stern to bow; through the charge
+  the mode's m = 1 pattern turns across the tiles, faster as it grows, with a ripple each round trip; three containment
+  rings come up with the mirror and spin faster with the field; near saturation the aperture's tiles strain at their
+  latches and its rim glows, and the field arcs to the gimbal ring; after the shot the tiles cool through red.
+- **The shot** (`weapon.js`): idle, the cage stands wide (18 M) with its mirror off. Fire turns her to the target, draws
+  the cage in and switches the mirror on; the charge is the integrated run played back at its real proportions, slowed
+  (the HUD gives the physical clock, the round trips, the energy stored and how much slower it is shown). Then the bow
+  cap folds open and the light leaves as a one-cycle pulse a wavelength (about 1.5 km) long. That is longer than the
+  aperture, so it **diffracts**: a cone (1.22 lambda / D, here a hemisphere) expanding at c, its phase turning once round
+  the axis: **Beam: diffraction (physics)**. Everything inside the cone gets its share and is vaporised, not broken
+  (10^41 to 10^44 J against 10^16 to 10^26): a fireball whose colour follows its temperature as it expands. The default,
+  **Beam: focused (fiction)**, draws instead what the story wants: a beam out of the aperture (a soft core, energy
+  streaming down it, a helix twisting round it for the mode's angular momentum, a flare at the aperture and at the
+  target), held on the target alone.
+- **Targets** (`targets.js`): eleven, nearest first: a relay (28 km), a swarm of rocks, a shipyard with two cruisers half
+  built, a dreadnought 7 km long, a squadron of seven warships, a ring station, a moon 22 km across, a pair of
+  counter-rotating habitats, a comet (its tails away from the sun), an ice moon with plumes and, 1,100 km out, a dwarf
+  world 600 km across, each with its mass and the energy that destroys it. The list on the right aims at a click;
+  destroyed targets drop off it and the aim moves to the next. **Target** cycles what is left; **Widen cage** and **Tighten cage** set the operating cage and say what it would give (more energy and a
+  slower charge when wider, nothing at all under the threshold); **Penrose process** sends parcels into the ergosphere
+  that split, one half falling in on an orbit of negative energy (red), the other leaving with more energy than the
+  whole (gold); **Spin up** feeds co-rotating matter in; **New targets**.
+- Address: `#fire[=s]` fires (silently), `#ft=<s>` skips the turn and starts the charge that far along (past its end,
+  into the shot), `#slow=<0-1>` slows the weapon's clock, `#target=<n|name>`, `#diffraction`, `#kill=<i,j>` (destroyed at load), `#cage=<M>`, `#spin=<a>`,
+  `#penrose`, `#spinup`.
+
+The hole's lens, the targets, the shot and the particles are kept out of the fingerprint; the golden (`novacula-1`)
+holds the hull, the escorts, the ring and the cage's frame at its idle size.
+
+### `/hearth`: Hearthdeep, the last city
+
+Original work (`src/hearth/`), on the starship page (`src/starship/page.js`, with its logarithmic depth buffer);
+`data/cities/hearth.json` holds the seed and the views. One column six kilometres tall: the engineering hall, the city
+on eight terraces, the dock, the long rise, and the Harvest on the surface. Every part answers a click.
+
+- **`deep.js`** lays out the levels, the spine, the conduits, the surface and the storm, and runs the clock.
+- **`rock.js`** makes the pit's wall (beds that step in and out, buttresses, damp, veins; `wallR(angle, y)` is its radius,
+  which everything fixed to the wall asks for) and the floors' stone. Neither texture has a straight line in it: on a
+  floor, ruled lines read as planks.
+- **`section.js`** is the cutaway. From outside, a clipping plane that turns with the camera takes off the near half
+  below ground and the cut rock is drawn, with the rooms dug back into it. Coming in through the cut slides it away.
+- **`structure.js`** is what holds it up and how it was dug: piers, ribs, fins, wall struts, the shaft's rings, mast and
+  braces, the lid under the works; bolts, drill lines, adits, the Deep Heading and the Ninth Ledge.
+- **`detail.js`** and **`life.js`** are the people's things: the districts, water, rails and stairs, the towers hung from
+  the roof, the tram, the Inclines, road traffic, gondolas, float lamps, and everyone walking.
+
+`SITES` in `deep.js` says which stretch of which ledge each district has; homes are built only where `SITES.clear` allows.
 
 ### `/silo`: Silo 18, after *Wool*
 
@@ -3335,6 +3548,7 @@ src/
   babylon5/ main.js station.js visitors.js   Babylon 5: the sphere, the Cobra bays, the drum and the Garden, the arrays, the defence grid, the traffic, the gate; the destroyer, the Minbari, the raid
   deepsky/ main.js model.js audio.js blackhole.js sgra.js pulsar.js supernova.js whitedwarf.js merger.js   Deep Sky: the switch, the kit and the flight; sound; the traced black holes and the S-stars; the Crab; the supernova; the Ring Nebula; GW170817
   homeworld/ main.js ships.js kharak.js fleet.js   Homeworld: the Mothership, the Scaffold and the craft; Kharak and the sky; the two missions, the trails, the hyperspace windows, Sensors
+  novacula/ main.js ship.js cage.js weapon.js targets.js escorts.js    the Novacula (fan work): the hull, ring and claws; the black hole bomb (the traced hole, the mirror cage, the physics integrated from one photon, the Penrose parcels); the shot and its diffraction; five targets and their vaporising; the escorts, shuttles and sun
   silo/     main.js kit.js levels.js plant.js digger.js outside.js life.js crowd.js silo.js   Silo 18 (fan work after Wool): the merging kit; the level kits, the stair, level 1 and the generator hall; the turbine plant; the mines and the digger; the plain, the city and the field of fifty; the diners and the stair's walkers; the crowd; the cut, the modes, the clock, the screen and the happenings
   hab/      main.js world.js               Kyrene: its own renderer, and a world in cylinder coordinates
   beachcity/ main.js landmarks.js details.js life.js events.js   Beach City: the temple, the beach house, the lighthouse, the park's cliff, the shops, Funland, the car wash, the old docks; the surf, the boardwalk and the gulls

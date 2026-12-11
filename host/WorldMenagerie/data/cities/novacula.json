@@ -1,0 +1,151 @@
+{
+ "name": "The Novacula",
+ "note": "Fan work after the Empire's superweapon in Foundation's third season (Apple TV+). Nothing from the series, its models, its art or its sound is used: every shape is this project's own geometry in the Imperial manner (black metal, gold, hard symmetry). The weapon is a black hole bomb (Press and Teukolsky 1972), followed as physics: src/novacula/cage.js (the hole, the cage, the mode, the charge integrated from one photon) and weapon.js (the shot, diffraction). 'ship': holeM the hole's mass as a length (G M / c^2, metres), spin a / M, cageIdle the cage's idle radius in M (also its widest), cageMin; 'weapon': the seconds each phase is shown for (the physics inside them is slowed, and the HUD says by how much).",
+ "attribution": "Fan work: original geometry in src/novacula/. Foundation belongs to its makers. No assets used.",
+ "view0": {
+  "az": 2.3,
+  "el": 0.3,
+  "d": 13000,
+  "tx": -2400,
+  "ty": 0,
+  "tz": 0
+ },
+ "views": {
+  "Three-quarter": {
+   "az": 2.3,
+   "el": 0.3,
+   "d": 13000,
+   "tx": -2400,
+   "ty": 0,
+   "tz": 0
+  },
+  "The cage and the hole": {
+   "az": 2.0,
+   "el": 0.28,
+   "d": 4600
+  },
+  "Into the hole": {
+   "az": 1.5708,
+   "el": 0.06,
+   "d": 1800
+  },
+  "The ergosphere, from above": {
+   "az": 0.0,
+   "el": 0.95,
+   "d": 3200
+  },
+  "Over her shoulder": {
+   "az": 3.0,
+   "el": 0.12,
+   "d": 9000,
+   "tx": 2000,
+   "ty": 800,
+   "tz": 0
+  },
+  "The battle space": {
+   "az": 2.6,
+   "el": 0.5,
+   "d": 150000,
+   "tx": 30000,
+   "ty": 0,
+   "tz": 0
+  },
+  "The dwarf world": {
+   "az": 2.9,
+   "el": 0.15,
+   "d": 900000,
+   "tx": 400000,
+   "ty": 0,
+   "tz": 0
+  },
+  "The escorts": {
+   "az": 2.0,
+   "el": 0.2,
+   "d": 7000,
+   "tx": -6000,
+   "ty": 0,
+   "tz": 0
+  },
+  "The command ziggurat": {
+   "az": 0.7,
+   "el": 0.25,
+   "d": 2200,
+   "tx": -6150,
+   "ty": 500,
+   "tz": 0
+  },
+  "The engines": {
+   "az": -2.6,
+   "el": 0.15,
+   "d": 3600,
+   "tx": -6600,
+   "ty": 0,
+   "tz": 0
+  }
+ },
+ "ship": {
+  "seed": 3125,
+  "ringRadius": 1520,
+  "rings": 16,
+  "holeM": 80,
+  "spin": 0.99,
+  "cageIdle": 18,
+  "cageMin": 4
+ },
+ "weapon": {
+  "prep": 3.5,
+  "charge": 9,
+  "fire": 3.5,
+  "after": 5,
+  "relax": 3
+ },
+ "space": {
+  "seed": 31,
+  "stars": 4200,
+  "starSize": 1700,
+  "far": 1500000,
+  "starLight": {
+   "colour": "#fff0dc",
+   "az": -0.6,
+   "el": 0.5,
+   "intensity": 2.1,
+   "ambient": 0.32,
+   "lamp": 0.2
+  },
+  "fill": {
+   "colour": "#b08050",
+   "az": 2.4,
+   "el": -0.4,
+   "intensity": 0.45
+  },
+  "bodies": [
+   {
+    "kind": "gas",
+    "az": 1.9,
+    "el": -0.22,
+    "dist": 0.6,
+    "deg": 13,
+    "seg": 160,
+    "bands": 13,
+    "colours": [
+     "#7a5a3c",
+     "#a88458",
+     "#5e4430",
+     "#c4a274",
+     "#8c6a48"
+    ],
+    "rate": 3e-05
+   }
+  ],
+  "nebulae": [
+   {
+    "colour": "#5a3a78",
+    "az": -2.2,
+    "el": 0.25,
+    "dist": 0.86,
+    "puffs": 260,
+    "opacity": 0.0065
+   }
+  ]
+ }
+}

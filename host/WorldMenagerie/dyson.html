@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Dyson — Mercury into a swarm</title>
+<link rel="stylesheet" href="css/iziz.css">
+<link rel="stylesheet" href="css/chicago.css">
+<style>
+#stages{position:fixed;left:50%;bottom:calc(var(--barh,56px) + 62px);transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100% - 20px));max-height:calc(100% - 200px);overflow:auto;display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;padding:8px;background:rgba(12,10,8,.92);border:1px solid #7a5030;z-index:9;color:#f0e6d6}
+#stages.open{display:grid}
+#stages .sub{color:#c0b4a0;font:13px Helvetica,Arial,sans-serif}
+#stages button{background:rgba(24,18,12,.8);color:#f0e6d6;border:1px solid #7a5030;padding:9px 11px;font:14px Georgia,serif;text-align:left;border-radius:2px;cursor:pointer}
+#stages button[aria-current="true"]{background:#d8803a;color:#140c06}
+</style>
+</head>
+<body>
+<div id="loading">breaking ground…</div>
+<div id="title">DYSON<span id="seedtag"></span></div>
+<div id="hint"><span class="for-mouse">Drag to orbit. Right-drag or shift-drag to pan, scroll to zoom, WASD and Q/E to move. Stages switches between the works on Mercury, the foundry off it and the swarm round the Sun; the bar at the foot runs the years. Click anything to read about it.</span><span class="for-touch">Drag to orbit. Pinch to zoom, two fingers to pan. Tap anything to read about it.</span></div>
+<div id="ui"></div><div id="views" role="dialog" aria-label="Viewpoints"></div><div id="display" role="dialog" aria-label="Display"></div><div id="legend" aria-label="District colours"></div><div id="card" role="dialog" aria-label="Details" aria-live="polite"></div><button id="showui" type="button">Show interface</button><div id="lost" role="alert"><p>The graphics card was reset. Restoring the works…</p><button type="button" id="lostreload" hidden>Reload</button></div><div id="modebar" role="region" aria-label="Mode"></div><div id="side"></div><div id="errs"></div>
+<script src="vendor/three/three.min.js"></script>
+<script type="module" src="src/dyson/main.js"></script>
+</body>
+</html>
