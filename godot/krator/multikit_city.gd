@@ -12,6 +12,8 @@ var kit_dir := "res://data/kits"
 var repo_root := ""
 var default_kit := "islanders"
 var enable_lighting := true
+var enable_fixtures := true
+var birdseye_lightweight := false
 var load_textures := true
 var kits_reg: KratorKits = null
 var loaded_kits := {}
@@ -742,6 +744,8 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		var surfs: Array = P2["surfaces"]
 		for si in surfs.size():
 			var surf: Dictionary = surfs[si]
+			if birdseye_lightweight and (bool(surf.get("non_structural", false)) or bool(surf.get("glass", false))):
+				continue
 			var raw_sfam := str(surf.get("fam", "")) if surf.get("fam", null) != null else ""
 			var sfam_tail := raw_sfam.get_slice(".", 1) if raw_sfam.contains(".") else raw_sfam
 			var is_wall_mural := sfam_tail.begins_with("xatM_") and not (sfam_tail in [
@@ -763,15 +767,19 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 			for mk_v in sub_keys:
 				var mk_s := str(mk_v)
 				var sub_lots: Array = sub_groups[mk_s]
-				var use_mat: Material = surf["material"]
-				if mk_s != "":
-					var ov := _mural_override_mat(kit_id_b, mk_s, use_mat)
-					if ov != null:
-						use_mat = ov
-				var single := ArrayMesh.new()
-				single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
-				if use_mat != null:
-					single.surface_set_material(0, use_mat)
+				var cache_k := "_sm_" + mk_s
+				var single: ArrayMesh = surf.get(cache_k, null)
+				if single == null:
+					var use_mat: Material = surf["material"]
+					if mk_s != "":
+						var ov := _mural_override_mat(kit_id_b, mk_s, use_mat)
+						if ov != null:
+							use_mat = ov
+					single = ArrayMesh.new()
+					single.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surf["arrays"])
+					if use_mat != null:
+						single.surface_set_material(0, use_mat)
+					surf[cache_k] = single
 				var mm := MultiMesh.new()
 				mm.transform_format = MultiMesh.TRANSFORM_3D
 				mm.mesh = single
@@ -782,7 +790,9 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 				var sfx := ("_" + mk_s) if mk_s != "" else ""
 				mmi.name = (pid + "_s" + str(si) + sfx).validate_node_name()
 				mmi.multimesh = mm
-				if not bool(surf.get("non_structural", false)):
+				if birdseye_lightweight or bool(surf.get("non_structural", false)):
+					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				else:
 					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 				mmi.set_meta("krator_proto", pid)
 				mmi.set_meta("krator_count", sub_lots.size())
@@ -821,52 +831,57 @@ func build_plan(plan: Dictionary, lot_progress := {}) -> Node3D:
 		KitLighting.update_rig(light_rig, Vector3.ZERO, 0.35, KitLighting.MODE_AUTO, 0.0)
 		root.set_meta("lighting_rig", light_rig)
 
-	var door_rig := KratorKitDoors.create_rig(root, "Doors")
-	for pid0_d in batch_keys:
-		var pid_d := str(pid0_d)
-		var P_d: Dictionary = protos[pid_d]
-		var pmeta_d: Dictionary = P_d.get("meta", {})
-		var lmeta_d: Dictionary = pmeta_d.get("lighting", {})
-		if lmeta_d.is_empty():
-			continue
-		var parsed_d := KratorKits.parse_key(pid_d.split("#")[0], default_kit)
-		var kid_d := str(parsed_d.get("kitId", default_kit))
-		var raw_kd := str(parsed_d.get("key", ""))
-		var lots_d: Array = batches[pid_d]
-		for li_d in lots_d.size():
-			var lot_d: Dictionary = lots_d[li_d]
-			var lid_d := str(lot_d.get("tag", lot_d.get("id", "%s_%d" % [raw_kd, li_d])))
-			KratorKitDoors.add_building_doors(door_rig, {
-				"id": lid_d,
-				"kit_id": kid_d,
-				"piece_key": raw_kd,
-				"building_name": str(pmeta_d.get("name", raw_kd)),
-				"transform": _lot_transform(lot_d),
-				"lighting": lmeta_d,
-			}, true)
-	root.set_meta("door_rig", door_rig)
+	var door_rig := {}
+	if enable_fixtures:
+		door_rig = KratorKitDoors.create_rig(root, "Doors")
+		for pid0_d in batch_keys:
+			var pid_d := str(pid0_d)
+			var P_d: Dictionary = protos[pid_d]
+			var pmeta_d: Dictionary = P_d.get("meta", {})
+			var lmeta_d: Dictionary = pmeta_d.get("lighting", {})
+			if lmeta_d.is_empty():
+				continue
+			var parsed_d := KratorKits.parse_key(pid_d.split("#")[0], default_kit)
+			var kid_d := str(parsed_d.get("kitId", default_kit))
+			var raw_kd := str(parsed_d.get("key", ""))
+			var lots_d: Array = batches[pid_d]
+			for li_d in lots_d.size():
+				var lot_d: Dictionary = lots_d[li_d]
+				var lid_d := str(lot_d.get("tag", lot_d.get("id", "%s_%d" % [raw_kd, li_d])))
+				KratorKitDoors.add_building_doors(door_rig, {
+					"id": lid_d,
+					"kit_id": kid_d,
+					"piece_key": raw_kd,
+					"building_name": str(pmeta_d.get("name", raw_kd)),
+					"transform": _lot_transform(lot_d),
+					"lighting": lmeta_d,
+				}, true)
+		root.set_meta("door_rig", door_rig)
 
 	var fountains_parent := Node3D.new()
 	fountains_parent.name = "Fountains"
 	var total_fountains := 0
-	for pid0_f in batch_keys:
-		var pid_f := str(pid0_f)
-		var P_f: Dictionary = protos[pid_f]
-		var pmeta_f: Dictionary = P_f.get("meta", {})
-		var lmeta_f: Dictionary = pmeta_f.get("lighting", {})
-		var fnt_arr: Array = lmeta_f.get("fountains", []) if lmeta_f.get("fountains") is Array else []
-		if fnt_arr.is_empty():
-			continue
-		var lots_f: Array = batches[pid_f]
-		for li_f in lots_f.size():
-			var lot_f: Dictionary = lots_f[li_f]
-			var fnode := KratorKitFountains.build_fountains_for_proto(fnt_arr, 150.0)
-			if fnode != null:
-				fnode.transform = _lot_transform(lot_f)
-				fountains_parent.add_child(fnode)
-				total_fountains += fnt_arr.size()
+	if enable_fixtures:
+		for pid0_f in batch_keys:
+			var pid_f := str(pid0_f)
+			var P_f: Dictionary = protos[pid_f]
+			var pmeta_f: Dictionary = P_f.get("meta", {})
+			var lmeta_f: Dictionary = pmeta_f.get("lighting", {})
+			var fnt_arr: Array = lmeta_f.get("fountains", []) if lmeta_f.get("fountains") is Array else []
+			if fnt_arr.is_empty():
+				continue
+			var lots_f: Array = batches[pid_f]
+			for li_f in lots_f.size():
+				var lot_f: Dictionary = lots_f[li_f]
+				var fnode := KratorKitFountains.build_fountains_for_proto(fnt_arr, 150.0)
+				if fnode != null:
+					fnode.transform = _lot_transform(lot_f)
+					fountains_parent.add_child(fnode)
+					total_fountains += fnt_arr.size()
 	if total_fountains > 0:
 		root.add_child(fountains_parent)
+	else:
+		fountains_parent.free()
 
 	if not massing.is_empty():
 		var box := BoxMesh.new()

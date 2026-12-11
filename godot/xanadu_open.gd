@@ -25,6 +25,7 @@ const XaSampler := preload("res://xanadu/xa_sampler.gd")
 const XaBushes := preload("res://xanadu/xa_bushes.gd")
 const XaDam := preload("res://xanadu/xa_dam.gd")
 const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
+const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPherMount := preload("res://xanadu/xa_pher_mount.gd")
 const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
@@ -74,6 +75,9 @@ var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xa
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
 var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
+var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
+var _all_towns_mounted := false
+var _mount_all_queue: Array = []          # Incremental 2-per-frame mount queue preventing WDDM 2s TDR timeout
 
 
 func _settlement_polity_id() -> String:
@@ -407,11 +411,15 @@ func _setup_world() -> void:
 		region.call("set_town_cuts", all_cuts)
 	if drawn:
 		_build_trails()
+	if OS.get_cmdline_user_args().has("--mount-all-towns"):
+		_hold_all_towns = true
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
 	_settle_ground(Vector3(start.x, region.call("height_at", start.x, start.y) + 2.0, start.y))
 	region.call("collide_now", Vector3(start.x, 0.0, start.y))
+	if _hold_all_towns and _batch_jobs.is_empty():
+		_mount_all_basin_towns()
 	metrics["ground_ms"] = Time.get_ticks_msec() - t0
 	metrics["ground_settle_ms"] = _settle_ms
 	for k: String in (region.get("stats") as Dictionary).keys():
@@ -786,30 +794,35 @@ func _process(dt: float) -> void:
 	_wind_water()
 	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
 	XaDam.update_town(anchor, cam.global_position)
+	if _hold_all_towns and not _mount_all_queue.is_empty():
+		_step_mount_all_queue(2)
+		if _batch_wait > 0 and _batch_wait < 45:
+			_batch_wait = 45
 	# the lake towns, Pher, Thalaba, Erehwon, Caves of Ice & South Sites: mounted on one worker task at a time so concurrent GLB parses never contend
-	var lt_busy := lake_towns != null and int(lake_towns.get("_task")) >= 0
-	var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
-	var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
-	var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
-	var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
-	var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
-	if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy:
-		erehwon_mount.call("update", cam.global_position)
-		er_busy = int(erehwon_mount.get("_task")) >= 0
-	if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy:
-		caves_of_ice_mount.call("update", cam.global_position)
-		ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
-	if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy:
-		south_sites_mount.call("update", cam.global_position)
-		ss_busy = int(south_sites_mount.get("_task")) >= 0
-	if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
-		lake_towns.call("update", cam.global_position)
-		lt_busy = int(lake_towns.get("_task")) >= 0
-	if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
-		pher_mount.call("update", cam.global_position)
-		ph_busy = int(pher_mount.get("_task")) >= 0
-	if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
-		thalaba_mount.call("update", cam.global_position)
+	if not _hold_all_towns:
+		var lt_busy := lake_towns != null and int(lake_towns.get("_task")) >= 0
+		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
+		var tb_busy := thalaba_mount != null and int(thalaba_mount.get("_task")) >= 0
+		var er_busy := erehwon_mount != null and int(erehwon_mount.get("_task")) >= 0
+		var ci_busy := caves_of_ice_mount != null and int(caves_of_ice_mount.get("_task")) >= 0
+		var ss_busy := south_sites_mount != null and int(south_sites_mount.get("_task")) >= 0
+		if erehwon_mount != null and not lt_busy and not ph_busy and not tb_busy and not ci_busy and not ss_busy:
+			erehwon_mount.call("update", cam.global_position)
+			er_busy = int(erehwon_mount.get("_task")) >= 0
+		if caves_of_ice_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ss_busy:
+			caves_of_ice_mount.call("update", cam.global_position)
+			ci_busy = int(caves_of_ice_mount.get("_task")) >= 0
+		if south_sites_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy:
+			south_sites_mount.call("update", cam.global_position)
+			ss_busy = int(south_sites_mount.get("_task")) >= 0
+		if lake_towns != null and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+			lake_towns.call("update", cam.global_position)
+			lt_busy = int(lake_towns.get("_task")) >= 0
+		if pher_mount != null and not lt_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy:
+			pher_mount.call("update", cam.global_position)
+			ph_busy = int(pher_mount.get("_task")) >= 0
+		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
+			thalaba_mount.call("update", cam.global_position)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -1029,18 +1042,22 @@ func _next_batch_job() -> void:
 	var cp: Vector3 = region.call("local_to_scene", cam.global_position)
 	_settle_ground(cp)
 	# a shot's jump: the lake towns within their mount_r of the eye built at once (the worker is for the camera's approach)
-	if lake_towns != null:
-		lake_towns.call("mount_now", "", cam.global_position)
-	if pher_mount != null and float(pher_mount.call("distance_to", cam.global_position)) < float(pher_mount.get("mount_r")):
-		pher_mount.call("mount_now")
-	if thalaba_mount != null and float(thalaba_mount.call("distance_to", cam.global_position)) < float(thalaba_mount.get("mount_r")):
-		thalaba_mount.call("mount_now")
-	if erehwon_mount != null and float(erehwon_mount.call("distance_to", cam.global_position)) < float(erehwon_mount.get("mount_r")):
-		erehwon_mount.call("mount_now")
-	if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
-		caves_of_ice_mount.call("mount_now")
-	if south_sites_mount != null:
-		south_sites_mount.call("mount_now", "", cam.global_position)
+	if bool((_batch_jobs[_batch_i] as Dictionary).get("mount_all_towns", false)) or _hold_all_towns:
+		_hold_all_towns = true
+		_mount_all_basin_towns()
+	else:
+		if lake_towns != null:
+			lake_towns.call("mount_now", "", cam.global_position)
+		if pher_mount != null and float(pher_mount.call("distance_to", cam.global_position)) < float(pher_mount.get("mount_r")):
+			pher_mount.call("mount_now")
+		if thalaba_mount != null and float(thalaba_mount.call("distance_to", cam.global_position)) < float(thalaba_mount.get("mount_r")):
+			thalaba_mount.call("mount_now")
+		if erehwon_mount != null and float(erehwon_mount.call("distance_to", cam.global_position)) < float(erehwon_mount.get("mount_r")):
+			erehwon_mount.call("mount_now")
+		if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
+			caves_of_ice_mount.call("mount_now")
+		if south_sites_mount != null:
+			south_sites_mount.call("mount_now", "", cam.global_position)
 	if flora != null:
 		# the plants round the new eye stand before the frames are counted
 		flora.call("settle")
@@ -1053,6 +1070,79 @@ func _next_batch_job() -> void:
 	if grass != null:
 		grass.call("rebuild_now", grass.call("_eye"))
 	_batch_wait = maxi(_batch_wait, 90)
+
+
+func _mount_all_basin_towns() -> void:
+	if _all_towns_mounted or not _mount_all_queue.is_empty():
+		return
+	var t0 := Time.get_ticks_msec()
+	var union_lots: Array = []
+	if lake_towns != null:
+		for U_v: Variant in (lake_towns.get("towns") as Array):
+			union_lots.append_array((((U_v as Dictionary)["town"]) as Dictionary).get("lots", []) as Array)
+	if south_sites_mount != null:
+		union_lots.append_array(south_sites_mount.get("_all_proto_lots") as Array)
+	for m_laid: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+		if m_laid != null:
+			var ld: Dictionary = (m_laid as RefCounted).get("laid")
+			union_lots.append_array(ld.get("lots", []) as Array)
+			union_lots.append_array(ld.get("garden_lots", []) as Array)
+	var shared_city := XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), union_lots)
+	shared_city.enable_lighting = false
+	shared_city.enable_fixtures = false
+	shared_city.birdseye_lightweight = true
+	for m: Variant in [lake_towns, south_sites_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+		if m != null:
+			(m as RefCounted).set("auto", false)
+			(m as RefCounted).set("_city", shared_city)
+	if erehwon_mount != null:
+		_mount_all_queue.append(["erehwon", ""])
+	if caves_of_ice_mount != null:
+		_mount_all_queue.append(["caves_of_ice", ""])
+	if pher_mount != null:
+		_mount_all_queue.append(["pher", ""])
+	if thalaba_mount != null:
+		_mount_all_queue.append(["thalaba", ""])
+	if south_sites_mount != null:
+		for S_v: Variant in (south_sites_mount.get("sites") as Array):
+			_mount_all_queue.append(["south", str((S_v as Dictionary)["key"])])
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			_mount_all_queue.append(["lake", str((T_v as Dictionary)["key"])])
+	metrics["mount_all_prep_ms"] = Time.get_ticks_msec() - t0
+
+
+func _step_mount_all_queue(per_frame: int = 2) -> void:
+	var n := 0
+	while n < per_frame and not _mount_all_queue.is_empty():
+		var item: Array = _mount_all_queue.pop_front()
+		var kind := str(item[0])
+		var k := str(item[1])
+		match kind:
+			"erehwon":
+				if erehwon_mount != null:
+					erehwon_mount.call("mount_now")
+			"caves_of_ice":
+				if caves_of_ice_mount != null:
+					caves_of_ice_mount.call("mount_now")
+			"pher":
+				if pher_mount != null:
+					pher_mount.call("mount_now")
+			"thalaba":
+				if thalaba_mount != null:
+					thalaba_mount.call("mount_now")
+			"south":
+				if south_sites_mount != null:
+					south_sites_mount.call("mount_now", k)
+			"lake":
+				if lake_towns != null:
+					lake_towns.call("mount_now", k)
+		n += 1
+	if _mount_all_queue.is_empty():
+		for m2: Variant in [lake_towns, south_sites_mount, erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+			if m2 != null:
+				(m2 as RefCounted).set("_city", null)
+		_all_towns_mounted = true
 
 
 func _under_ground_ok(_p: Vector3) -> bool:
