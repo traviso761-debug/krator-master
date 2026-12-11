@@ -15,6 +15,7 @@ extends Node3D
 const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
+const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
@@ -1051,7 +1052,8 @@ func _add_place(spec: Dictionary) -> void:
 		"walkable_interior": bool(spec.get("walkable_interior", false)),
 		"subterranean": bool(spec.get("subterranean", false)),
 		"spots": spots_in,
-		"bed_spots": spec.get("bed_spots", []) as Array, # Array of `[Vector3, yaw_rad]` matching physical 3D mattresses!
+		# `[Vector3, yaw_rad]` for each drawn bed: the hall's own beds, then its sleeping loft's bunks (`sw_beds.gd`)
+		"bed_spots": (spec.get("bed_spots", []) as Array) + SkywatchBeds.bed_spots(str(spec["id"])),
 		"activities": spec.get("activities", []) as Array,
 		"hours": spec.get("hours", [0.0, 24.0]) as Array,
 		"beds": beds_n,
@@ -1487,7 +1489,7 @@ func _register_all_places() -> void:
 	_add_place({
 		"id": "sw_caravanserai", "name": "Raja-Pāsu Courtyard Caravanserai", "kind": "caravanserai",
 		"pos": Vector3(53.0, y0, 234.0), "door": Vector3(15.8, y0, 234.0), "nav_id": "tw_serai_court",
-		"indoor": false, "walkable_interior": true, "beds": 26, "rent_beds": 18, "rent_rate_talents": 0.20, "mess": true, "store": true,
+		"indoor": false, "walkable_interior": true, "beds": 34, "rent_beds": 18, "rent_rate_talents": 0.20, "mess": true, "store": true,
 		"budget_m3": 195.0, "budget_kg": 76000.0,
 		"spots": _make_ring_spots(Vector3(45.5, y0 + 0.05, 234.0), 7.5, 14),
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
@@ -1528,7 +1530,7 @@ func _register_all_places() -> void:
 	_add_place({
 		"id": "sw_chai_tavern", "name": "Chai Karavan Hausu (Chai & Caravan Inn)", "kind": "tavern",
 		"pos": Vector3(-26.5, y0 + 0.63, 215.0), "door": Vector3(-19.1, y0 + 0.63, 215.0), "nav_id": "tw_tavern_hall",
-		"indoor": true, "walkable_interior": true, "beds": 10, "rent_beds": 6, "rent_rate_talents": 0.18, "mess": true,
+		"indoor": true, "walkable_interior": true, "beds": 5, "rent_beds": 6, "rent_rate_talents": 0.18, "mess": true,
 		"spots": [
 			Vector3(-33.70, 3.43, 216.75),
 			Vector3(-29.20, 3.43, 213.40),

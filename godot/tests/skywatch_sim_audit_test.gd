@@ -55,7 +55,7 @@ var cart_prev_pids: Dictionary = {}     # cart index -> its places a tick ago
 var cart_cur_pids: Dictionary = {}
 # rules whose findings are fixed: these fail the test even with --warn-only, so nothing slips back
 const LOCKED := ["C1 teleport", "C1 cart teleport", "C3 route", "C4 commute", "C5 errand", "C6a stuck walking", "C6b overdue task",
-	"C6c long task", "C6d long walk", "C7 work", "C9 meals", "C10 social", "C11 no shopper", "C12 tool off work", "C13 porter idle",
+	"C6c long task", "C6d long walk", "C7 work", "C8 off bed", "C9 meals", "C10 social", "C11 no shopper", "C12 tool off work", "C13 porter idle",
 	"C13 cart stands laden", "I1 lost", "I2 teleport", "I4 no containers", "I4 over containers", "I5 cart over", "I5 wagon over", "I6 over lift", "I7 conjured"]
 var locked_failed := 0
 var passed := 0

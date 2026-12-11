@@ -541,6 +541,56 @@ func build_canopy_bed(parent: Node3D, pos: Vector3, yaw_r: float, quilt_mat: Str
 	return bd
 
 
+func build_charpoy_bunk(parent: Node3D, pos: Vector3, yaw_r: float, quilt_lo: String = "robe_saffron", quilt_hi: String = "robe_indigo") -> Node3D:
+	# `jimjam_dorm_bunk`: two string-woven charpoys one above the other on four teak posts, a ladder at the foot and a
+	# guard rail along the upper's sides (a dormitory's bunk: 2.0 x 0.9 m, the upper's mattress at 1.60 m; the sleeper
+	# spots are `sw_beds.gd`'s LOW_SPOT and HIGH_SPOT)
+	var bk := Node3D.new()
+	bk.position = pos
+	bk.rotation.y = yaw_r
+	parent.add_child(bk)
+	# the quilts are the library's quilted cloth in the named robe's dye, the gadda its coarse cotton
+	var q_lo: String = "quilt_" + quilt_lo.get_slice("_", 1)
+	var q_hi: String = "quilt_" + quilt_hi.get_slice("_", 1)
+	var hw: float = 0.45
+	var hl: float = 1.0
+	for sx: float in [-hw + 0.035, hw - 0.035]:
+		for sz: float in [-hl + 0.035, hl - 0.035]:
+			_box(bk, Vector3(sx, 1.025, sz), Vector3(0.07, 2.05, 0.07), "timber_teak", true)
+			_sphere(bk, Vector3(sx, 2.08, sz), 0.05, "timber_warm")
+	for deck_y: float in [0.36, 1.44]:
+		# the frame: side rails and end rails, the woven string bed, a cotton gadda and a folded quilt and bolster
+		for sx2: float in [-hw + 0.035, hw - 0.035]:
+			_box(bk, Vector3(sx2, deck_y, 0.0), Vector3(0.06, 0.09, BUNK_FRAME_L), "timber_dark")
+		for sz2: float in [-hl + 0.035, hl - 0.035]:
+			_box(bk, Vector3(0.0, deck_y, sz2), Vector3(BUNK_FRAME_W, 0.09, 0.06), "timber_dark")
+		_box(bk, Vector3(0.0, deck_y + 0.02, 0.0), Vector3(0.80, 0.03, 1.90), "gadda_cotton", true)
+		_box(bk, Vector3(0.0, deck_y + 0.09, 0.0), Vector3(0.78, 0.10, 1.86), "gadda_cotton")
+		_box(bk, Vector3(0.0, deck_y + 0.155, 0.30), Vector3(0.79, 0.04, 1.10), q_lo if deck_y < 1.0 else q_hi)
+		_bolster(bk, Vector3(0.0, deck_y + 0.20, -0.74), 0.66, 0.075, 0.0, "gadda_cotton")
+	# head and foot boards, the upper's guard rails (open at the ladder) and the ladder's rungs at the foot
+	_box(bk, Vector3(0.0, 0.66, -hl + 0.035), Vector3(0.80, 0.50, 0.04), "timber_warm")
+	_box(bk, Vector3(0.0, 1.80, -hl + 0.035), Vector3(0.80, 0.36, 0.04), "timber_warm")
+	# the guard rails run from the head post into a stanchion standing on the upper frame where the ladder opens
+	var px: float = hw - 0.035
+	var g_end: float = 0.52
+	for sx3: float in [-px, px]:
+		var g0: float = -hl + 0.035
+		_box(bk, Vector3(sx3, 1.84, (g0 + g_end) * 0.5), Vector3(0.05, 0.05, g_end - g0), "timber_dark")
+		_box(bk, Vector3(sx3, 1.665, g_end), Vector3(0.05, 0.40, 0.05), "timber_teak")
+	# the ladder: a stile from the floor to the upper frame, its rungs running from the stile into the foot post
+	var st_x: float = -0.12
+	var lz: float = hl - 0.035
+	_box(bk, Vector3(st_x, 0.95, lz), Vector3(0.05, 1.90, 0.05), "timber_teak")
+	for ry: float in [0.62, 0.92, 1.22, 1.70]:
+		_box(bk, Vector3((st_x + px) * 0.5, ry, lz), Vector3(px - st_x, 0.04, 0.045), "timber_teak")
+	return bk
+
+
+const BUNK_FRAME_L := 1.93
+const BUNK_FRAME_W := 0.83
+
+
 func build_takht_divan(parent: Node3D, pos: Vector3, yaw_r: float) -> Node3D:
 	# `jimjam_common_takht`: Carved teak divan with white cotton gadda & indigo/saffron silk bolsters
 	var tk := Node3D.new()

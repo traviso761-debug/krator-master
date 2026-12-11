@@ -205,6 +205,66 @@ What changed, in `sw_sim_layer.gd` alone:
 - C2 in-place: 35 (porters set on another spot of the optics cellar).
 - C9 need: the night sentinels and sight-keepers are thirsty (piece 4).
 
+## Piece 2, beds (done)
+
+Before this piece, 182 sleeper-hours in two days were spent hidden for want of a bed. The worst homes:
+
+| Home | Peak sleepers | Drawn beds |
+|---|---|---|
+| Scholars residence | 37 | 5 |
+| Visitor residence | 25 | 5 |
+| Porter lodge | 21 | 4 |
+| East scribe terrace | 22 | 0 |
+| Ateliers | 15 | 4 |
+| Historian atelier | 15 | 0 |
+| Caravanserai | 26 | none known to the sim |
+| Chai tavern | 10 | 2 |
+
+What changed:
+
+- **Sleeping lofts** in the six mesa halls (`sw_citadel_builder._build_sleeping_loft`, laid out by the new `sw_beds.gd`). Each hall is 7 to 9 m tall, so each got:
+  - a timber deck over its back half, on a front beam, ledgers and columns, left open round the hearth's chimney breast
+  - a rail with posts, mid rail and hand rail, all colliders, open where the stair lands
+  - a stair of open treads on stringers with a handrail, walked by a smooth ramp collider:
+    - in the residences it rises through a well by the right wall
+    - in the lodges and ateliers it runs along the right wall
+  - rows of two-tier charpoy bunks (`sw_interiors.build_charpoy_bunk`): teak posts, woven decks, a gadda, a quilt and a bolster, a guard rail on a stanchion, and a ladder on a stile
+
+  The bedding is the material library's `cloth.quilted` and `cloth.cotton.coarse`, the first library sets Skywatch takes (`sw_materials._make_lib_pbr`). Chandeliers, an almirah and a shelf moved clear of the stairs.
+
+  Beds per hall:
+
+  | Hall | Bunks | Loft beds | With the hall's own beds | Residents |
+  |---|---|---|---|---|
+  | Each residence | 22 | 44 | 49 | 47 |
+  | Each lodge | 10 | 20 | 26 | |
+  | Each atelier | 10 | 20 | 24 | |
+
+- **The kit pieces' own beds.** The jimjam caravanserai and tavern already draw beds that the sim did not know about:
+  - the caravanserai has one in each of its cells, 19 on the ground floor and 21 upstairs
+  - the tavern has three on its gallery
+
+  They were found by rays on a 0.1 m grid (`tests/skywatch_serai_floor_probe.gd`, which prints each piece's floors and beds) and are listed in each piece's own frame (`sw_beds.KIT_BEDS`).
+  - The tavern's `beds` now matches what it draws, 5 (two divans and three gallery beds).
+  - The caravanserai's `beds` is 34, of its 40.
+- **The sim takes every drawn bed.** `_add_place` adds `SkywatchBeds.bed_spots(id)` to a place's `bed_spots`. A bunk's spot sits 0.15 m toward its bolster, because the sleep pose stands on the hips.
+
+**Audit after the piece:**
+- C8 off bed: 0 (was 182 sleeper-hours). It is now locked.
+- C8 sleep: 1, Ambro alone. On a vigil night he keeps the sky from 22.2 h and sleeps only from 3.6 h to 8.0 h, by design. It stays unlocked.
+
+**GPU shots** (rtx lane), checked at noon and at 23.5 h: each loft, a bunk close up, a caravanserai cell and the tavern's gallery bed. Every sleeper lies on a bed, head on the pillow.
+
+Two things the shots needed in a fresh worktree:
+- the LFS textures outside `godot/` that Skywatch reads (`settlements/longsong/tex`, `settlements/jimjam/tex`, the props' `kits/*/tex`)
+- the git-ignored character pieces (`godot/data/characters/pieces`)
+
+Without them, surfaces draw flat and nobody is drawn at all.
+
+**Left over:**
+- The caravanserai is still the fallback home when no bed slot is free, and the fallback is not capped. It takes 36 sleepers tonight against 40 kit beds.
+- `rent_beds` guests are a number, not people, like the pilgrims (I3).
+
 ## What goes to the owner
 
 - Nothing in `core/simulation` was touched. Skywatch runs its own loop (`sw_sim_layer.gd`), so every fix above is local to Skywatch.
