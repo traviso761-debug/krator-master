@@ -1,0 +1,60 @@
+{
+  "biome": "arachnoids",
+  "station": "ledges",
+  "source": "biomes/arachnoids/PLAN.md (Godot-native radial dike boxwork, 0.75 g bridge-webs & vertical-inversion station)",
+  "synthetic": "arachnoids_ledges",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "6-Tier Horizontal-Hex Colonnade Benches, Outland-Tuff Ledges & 970 m Slot Drop",
+    "pos": [
+      -68.0,
+      1643.8,
+      16.0
+    ],
+    "target": [
+      22.0,
+      1615.2,
+      42.0
+    ],
+    "agl": 5.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "6-Tier Horizontal-Hex Colonnade Benches, Outland-Tuff Ledges & 970 m Slot Drop",
+      "pos": [
+        -68.0,
+        1643.8,
+        16.0
+      ],
+      "target": [
+        22.0,
+        1615.2,
+        42.0
+      ],
+      "agl": 5.6,
+      "wet": false
+    },
+    {
+      "name": "Smoky-Quartz Tension Kluft Cleft, Columnar Pines & Dike-Claw Lithophytes",
+      "pos": [
+        4.0,
+        1669.3,
+        -36.0
+      ],
+      "target": [
+        28.0,
+        1638.2,
+        -18.0
+      ],
+      "agl": 5.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

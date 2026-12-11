@@ -1,0 +1,60 @@
+{
+  "biome": "nwouterwall",
+  "station": "steppe",
+  "source": "biomes/nwouterwall/PLAN.md (Godot-native Khaay Qantir aspect-split steppe, 38 m split-ice pingo & Qoold Lheek pycrete capital)",
+  "synthetic": "no_steppe",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Leng Aspect-Split Forest-Steppe (+4,597 m) \u2014 Golden Furlarch, Valley Aufeis, Solar Pockets & Yeti-Occupied Leng Ruin",
+    "pos": [
+      28.0,
+      4611.7,
+      56.0
+    ],
+    "target": [
+      -18.0,
+      4601.7,
+      -32.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Leng Aspect-Split Forest-Steppe (+4,597 m) \u2014 Golden Furlarch, Valley Aufeis, Solar Pockets & Yeti-Occupied Leng Ruin",
+      "pos": [
+        28.0,
+        4611.7,
+        56.0
+      ],
+      "target": [
+        -18.0,
+        4601.7,
+        -32.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Drystone Leng Solar Thermal Snowpotato Pockets & Poisonous Purple Bearroot",
+      "pos": [
+        -36.0,
+        4611.7,
+        52.0
+      ],
+      "target": [
+        -30.0,
+        4602.5,
+        34.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

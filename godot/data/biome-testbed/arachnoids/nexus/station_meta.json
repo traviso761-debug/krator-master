@@ -1,0 +1,60 @@
+{
+  "biome": "arachnoids",
+  "station": "nexus",
+  "source": "biomes/arachnoids/PLAN.md (Godot-native radial dike boxwork, 0.75 g bridge-webs & vertical-inversion station)",
+  "synthetic": "arachnoids_nexus",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Ham-Tsek 3-Spoke Basalt Shut-In, Red Bole Contacts & 0.75 g Bridge-Webs",
+    "pos": [
+      -22.0,
+      667.5,
+      -74.0
+    ],
+    "target": [
+      4.0,
+      664.0,
+      8.0
+    ],
+    "agl": 5.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ham-Tsek 3-Spoke Basalt Shut-In, Red Bole Contacts & 0.75 g Bridge-Webs",
+      "pos": [
+        -22.0,
+        667.5,
+        -74.0
+      ],
+      "target": [
+        4.0,
+        664.0,
+        8.0
+      ],
+      "agl": 5.6,
+      "wet": false
+    },
+    {
+      "name": "Hum Webgate Toll-Pier, Silk Capstan Anchor & Notched Basalt Wind-Flute",
+      "pos": [
+        -92.0,
+        715.2,
+        44.0
+      ],
+      "target": [
+        -96.0,
+        705.3,
+        62.0
+      ],
+      "agl": 5.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

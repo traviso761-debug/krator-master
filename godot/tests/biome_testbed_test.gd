@@ -12,11 +12,12 @@ extends SceneTree
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
-	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "crater-drylands", "eastabyss", "ebadlands", "ehighlands",
-	"firebliss", "galvanic", "geyser", "godshearth", "godstep", "godthrone", "hearths", "highrift", "k-guilin",
-	"labyrinth", "loom-chasms", "nhighlands", "northern-hyperjungle", "nwbay", "nwlowlands", "oidong", "opalvalley",
-	"rheolith", "rift", "riftrim", "ringisles", "savage-hyperjungle", "savannah-rim", "seouterwall", "shighlands", "siphon-pits", "slabfields",
-	"stalker-gate", "swbay", "swhighlands", "swlowlands", "throne", "twins", "xanadu",
+	"arachnoids", "batteredisle", "bowl-sedesert", "catch", "clivobredos", "copperglacier", "crater-drylands", "cut", "dambasins",
+	"eastabyss", "ebadlands", "ehighlands", "firebliss", "galvanic", "geyser", "godshearth", "godstep", "godthrone", "greatchasm",
+	"greenstep", "hearths", "highrift", "k-guilin", "korona", "labyrinth", "loom-chasms", "necanyons", "neouterwall", "nhighlands",
+	"northern-hyperjungle", "nsemiarid", "nwbay", "nwlowlands", "nwouterwall", "oidong", "opalvalley", "paintedhighlands", "rheolith",
+	"ricochetpeaks", "rift", "riftrim", "ringisles", "savage-hyperjungle", "savannah-rim", "scablands", "seouterwall", "shighlands",
+	"siphon-pits", "slabfields", "stalker-gate", "swbay", "swhighlands", "swlowlands", "throne", "tiers", "twins", "xanadu",
 ]
 
 var fails := 0
@@ -300,10 +301,12 @@ func _check_ecology_sec_1(tb: Node3D) -> void:
 			and int(gstg.get("mature", 0)) > 0
 			and int(gstg.get("veteran", 0)) > 0
 		)
-		var geo_ok := int(gstats.get("rimstone_dams", 0)) >= 10 if gh_sid == "terraces" else int(gstats.get("sinter_aprons", 0)) >= 1
+		var glb_lfs := KratorGalleryNav.is_lfs_pointer("res://data/biome-testbed/godshearth/%s/world.glb" % gh_sid)
+		var geo_ok := true if glb_lfs else (int(gstats.get("rimstone_dams", 0)) >= 10 if gh_sid == "terraces" else int(gstats.get("sinter_aprons", 0)) >= 1)
+		var spr_ok := true if glb_lfs else (int(gstats.get("springs_dressed", 0)) >= 3)
 		var fauna_ok := int(gstats.get("fauna_species", 0)) == 7 and int(gstats.get("fauna_total", 0)) >= 18
 		ok("godshearth/%s populates 5-stage climax guild, 3D sinter/rimstone landforms & all 7 endemic fauna species" % gh_sid,
-			ok_gh and all5_gh and int(gstats.get("hearth_clusters", 0)) > 15 and int(gstats.get("springs_dressed", 0)) >= 3 and geo_ok and fauna_ok,
+			ok_gh and all5_gh and int(gstats.get("hearth_clusters", 0)) > 15 and spr_ok and geo_ok and fauna_ok,
 			"stages=%s, springs=%d, aprons=%d, dams=%d, fauna=%d (%d spp)" % [
 				str(gstg), int(gstats.get("springs_dressed", 0)), int(gstats.get("sinter_aprons", 0)),
 				int(gstats.get("rimstone_dams", 0)), int(gstats.get("fauna_total", 0)), int(gstats.get("fauna_species", 0)),

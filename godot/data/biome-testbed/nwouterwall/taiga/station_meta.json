@@ -1,0 +1,60 @@
+{
+  "biome": "nwouterwall",
+  "station": "taiga",
+  "source": "biomes/nwouterwall/PLAN.md (Godot-native Khaay Qantir aspect-split steppe, 38 m split-ice pingo & Qoold Lheek pycrete capital)",
+  "synthetic": "no_taiga",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Permafrost Furlarch Taiga (+5,068 m) \u2014 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alas",
+    "pos": [
+      -42.0,
+      5076.1,
+      34.0
+    ],
+    "target": [
+      14.0,
+      5071.9,
+      -36.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Permafrost Furlarch Taiga (+5,068 m) \u2014 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alas",
+      "pos": [
+        -42.0,
+        5076.1,
+        34.0
+      ],
+      "target": [
+        14.0,
+        5071.9,
+        -36.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Khaayken Permafrost Travel Dome, Raised Cache & Reindeer Herd",
+      "pos": [
+        -82.0,
+        5076.2,
+        56.0
+      ],
+      "target": [
+        -48.0,
+        5072.1,
+        40.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

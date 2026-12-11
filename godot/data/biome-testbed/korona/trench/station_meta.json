@@ -1,0 +1,60 @@
+{
+  "biome": "korona",
+  "station": "trench",
+  "source": "biomes/korona/PLAN.md (Godot-native tepui, microclimate & carnivore-spectrum station)",
+  "synthetic": "korona_trench",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Orographic Knife-Crest \u2014 Wet Windward Cloud Gullies vs Dry Salt Lee",
+    "pos": [
+      -24.0,
+      1618.6,
+      28.0
+    ],
+    "target": [
+      2.0,
+      1645.3,
+      -64.0
+    ],
+    "agl": 5.8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Orographic Knife-Crest \u2014 Wet Windward Cloud Gullies vs Dry Salt Lee",
+      "pos": [
+        -24.0,
+        1618.6,
+        28.0
+      ],
+      "target": [
+        2.0,
+        1645.3,
+        -64.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    },
+    {
+      "name": "Windward Cloud-Seep Bench \u2014 Great Sundews & Glowing Lacefans",
+      "pos": [
+        -132.0,
+        1467.0,
+        36.0
+      ],
+      "target": [
+        -106.0,
+        1550.2,
+        16.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

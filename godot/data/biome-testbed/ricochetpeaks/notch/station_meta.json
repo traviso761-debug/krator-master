@@ -1,0 +1,60 @@
+{
+  "biome": "ricochetpeaks",
+  "station": "notch",
+  "source": "biomes/ricochetpeaks/PLAN.md (Godot-native 12-crater secondary-impact boreal archipelago, inverted treeline & Erebus ice chimneys)",
+  "synthetic": "rp_notch",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Skipper's Notch V-Pass \u2014 Bandit Watchtower, Palisade Toll-Gate & Spruce Chevaux-de-Frise Abatis",
+    "pos": [
+      38.0,
+      3828.9,
+      -18.0
+    ],
+    "target": [
+      -16.0,
+      3824.3,
+      10.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Skipper's Notch V-Pass \u2014 Bandit Watchtower, Palisade Toll-Gate & Spruce Chevaux-de-Frise Abatis",
+      "pos": [
+        38.0,
+        3828.9,
+        -18.0
+      ],
+      "target": [
+        -16.0,
+        3824.3,
+        10.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "West Sapphire Crater Lake & Wind-Flagged Venturi Rim Junipers",
+      "pos": [
+        -14.0,
+        3828.6,
+        -16.0
+      ],
+      "target": [
+        -110.0,
+        3818.4,
+        -6.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

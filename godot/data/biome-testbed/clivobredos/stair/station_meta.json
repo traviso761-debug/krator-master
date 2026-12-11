@@ -1,0 +1,60 @@
+{
+  "biome": "clivobredos",
+  "station": "stair",
+  "source": "biomes/clivobredos/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+  "synthetic": "clivobredos_stair",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Cloud-Belt Ravine \u2014 Bredoladra Lung-Stair & Spiral Cloud Forest",
+    "pos": [
+      -42.0,
+      2201.3,
+      -34.0
+    ],
+    "target": [
+      -14.0,
+      2206.2,
+      22.0
+    ],
+    "agl": 5.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Cloud-Belt Ravine \u2014 Bredoladra Lung-Stair & Spiral Cloud Forest",
+      "pos": [
+        -42.0,
+        2201.3,
+        -34.0
+      ],
+      "target": [
+        -14.0,
+        2206.2,
+        22.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    },
+    {
+      "name": "Fallen 8 m Huscos Dead-Lung Ravine Bridge & Husk-Velvet",
+      "pos": [
+        22.0,
+        2205.2,
+        -36.0
+      ],
+      "target": [
+        48.0,
+        2198.6,
+        -8.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

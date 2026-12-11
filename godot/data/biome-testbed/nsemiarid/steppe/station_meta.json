@@ -1,0 +1,60 @@
+{
+  "biome": "nsemiarid",
+  "station": "steppe",
+  "source": "biomes/nsemiarid/PLAN.md (Godot-native Walking Steppe, wind-spinning trumpet rotors, night lanterns & aragonite strandlines)",
+  "synthetic": "ns_steppe",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Walking Steppe \u2014 Spinning 8-Vane Wind-Trumpets, Night Lantern Bulbs & Sadu Nomad Halt",
+    "pos": [
+      -18.0,
+      1126.4,
+      44.0
+    ],
+    "target": [
+      12.0,
+      1122.6,
+      -14.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Walking Steppe \u2014 Spinning 8-Vane Wind-Trumpets, Night Lantern Bulbs & Sadu Nomad Halt",
+      "pos": [
+        -18.0,
+        1126.4,
+        44.0
+      ],
+      "target": [
+        12.0,
+        1122.6,
+        -14.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Sadu Weaver Tent, Camel-Line Camp, Saxaul Barchan Dunes & Steppe Weirds",
+      "pos": [
+        54.0,
+        1126.2,
+        -34.0
+      ],
+      "target": [
+        18.0,
+        1122.7,
+        -14.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

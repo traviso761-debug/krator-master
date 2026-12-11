@@ -1,0 +1,60 @@
+{
+  "biome": "neouterwall",
+  "station": "steam",
+  "source": "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+  "synthetic": "neow_steam",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "90x30 m Inner Epidote Cave Mouth, Steaming Sulfur Spring, Sinter Stair & Dike Islets",
+    "pos": [
+      66.0,
+      2676.4,
+      14.0
+    ],
+    "target": [
+      -4.0,
+      2684.4,
+      -72.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "90x30 m Inner Epidote Cave Mouth, Steaming Sulfur Spring, Sinter Stair & Dike Islets",
+      "pos": [
+        66.0,
+        2676.4,
+        14.0
+      ],
+      "target": [
+        -4.0,
+        2684.4,
+        -72.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Coyote Phoenix Altar & Hum Pilgrim Shrine Above Steam Cauldron",
+      "pos": [
+        42.0,
+        2676.4,
+        -48.0
+      ],
+      "target": [
+        78.0,
+        2678.5,
+        -22.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

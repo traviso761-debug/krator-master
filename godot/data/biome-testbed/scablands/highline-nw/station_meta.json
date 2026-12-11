@@ -1,0 +1,60 @@
+{
+  "biome": "scablands",
+  "station": "highline-nw",
+  "source": "biomes/scablands/PLAN.md (Godot-native 107 m Dry Falls fossil cataract, walkable amethyst geode cavern, +834 m ship wrack & glowwillow strait)",
+  "synthetic": "sc_highline_nw",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "NW Flood Strait (+834 m Trimline) \u2014 Even-Aged Pioneer Birch/Alder Forest & Nocturnal Violet Glowwillows",
+    "pos": [
+      -42.0,
+      834.4,
+      28.0
+    ],
+    "target": [
+      24.0,
+      824.0,
+      -10.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "NW Flood Strait (+834 m Trimline) \u2014 Even-Aged Pioneer Birch/Alder Forest & Nocturnal Violet Glowwillows",
+      "pos": [
+        -42.0,
+        834.4,
+        28.0
+      ],
+      "target": [
+        24.0,
+        824.0,
+        -10.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Stranded +834 m Trimline Vessel Hulk & Climax Forest Above Flood Scour",
+      "pos": [
+        -26.0,
+        842.6,
+        -58.0
+      ],
+      "target": [
+        -56.0,
+        831.1,
+        -36.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

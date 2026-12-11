@@ -1,0 +1,60 @@
+{
+  "biome": "ricochetpeaks",
+  "station": "ringlake",
+  "source": "biomes/ricochetpeaks/PLAN.md (Godot-native 12-crater secondary-impact boreal archipelago, inverted treeline & Erebus ice chimneys)",
+  "synthetic": "rp_ringlake",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Annular Sapphire Moat-Lake, Central Shatter-Cone Rebound Island & Thermal Spruce-Larch Belt",
+    "pos": [
+      -118.0,
+      3258.4,
+      22.0
+    ],
+    "target": [
+      -4.0,
+      3273.2,
+      -8.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Annular Sapphire Moat-Lake, Central Shatter-Cone Rebound Island & Thermal Spruce-Larch Belt",
+      "pos": [
+        -118.0,
+        3258.4,
+        22.0
+      ],
+      "target": [
+        -4.0,
+        3273.2,
+        -8.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Boreal-Yuni Homestead with 62 deg Split-Larch Snow-Shingle Over-Roofs & Frost-Hollow Sedge",
+      "pos": [
+        -92.0,
+        3256.6,
+        -56.0
+      ],
+      "target": [
+        -124.0,
+        3255.4,
+        -28.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

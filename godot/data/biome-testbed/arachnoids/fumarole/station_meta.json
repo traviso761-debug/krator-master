@@ -1,0 +1,60 @@
+{
+  "biome": "arachnoids",
+  "station": "fumarole",
+  "source": "biomes/arachnoids/PLAN.md (Godot-native radial dike boxwork, 0.75 g bridge-webs & vertical-inversion station)",
+  "synthetic": "arachnoids_fumarole",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "9 Turquoise Basalt-Weir Step-Pools, Steaming Sinter Fumaroles & Tree-Ferns",
+    "pos": [
+      -74.0,
+      933.8,
+      34.0
+    ],
+    "target": [
+      18.0,
+      922.0,
+      -16.0
+    ],
+    "agl": 8.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "9 Turquoise Basalt-Weir Step-Pools, Steaming Sinter Fumaroles & Tree-Ferns",
+      "pos": [
+        -74.0,
+        933.8,
+        34.0
+      ],
+      "target": [
+        18.0,
+        922.0,
+        -16.0
+      ],
+      "agl": 8.2,
+      "wet": false
+    },
+    {
+      "name": "Hum Cassiterite-Tin & Gold Placer Riffle-Sluice Bar Beside Ham-Tsek",
+      "pos": [
+        76.0,
+        924.0,
+        -56.0
+      ],
+      "target": [
+        112.0,
+        918.6,
+        -36.0
+      ],
+      "agl": 8.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

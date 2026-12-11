@@ -169,7 +169,7 @@ static func handles_station(biome_id: String, station_id: String) -> bool:
 
 static func is_underground_station(biome_id: String, station_id: String) -> bool:
 	var k := biome_id + "/" + station_id
-	return HEARTH_STATIONS.get(k, "") == "underground" or k == "rift/maze"
+	return HEARTH_STATIONS.get(k, "") == "underground" or k == "rift/maze" or k == "neouterwall/cave"
 
 
 func _ready() -> void:
