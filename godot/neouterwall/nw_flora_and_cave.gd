@@ -9,6 +9,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
+const HgCrystalCaves := preload("res://hearths_gills/hg_crystal_caves.gd")
 
 const SPECIES_LIST: Array[String] = [
 	"treefern", "skarnpodo", "dikeplum", "furlarch", "stonepine",
@@ -588,22 +589,29 @@ static func _build_subterranean_marble_hall(
 	mats: Dictionary
 ) -> Dictionary:
 	var base_y := float(sampler.call("terrain_h", -20.0, 10.0))
+	var vault_mat := mats["cave_marble_vault"] as Material
+	var sel_mat := mats["selenite_crystal"] as Material
+	var chand_mat: Material = (mats["selenite_chandelier"] if mats.has("selenite_chandelier") else mats["selenite_crystal"]) as Material
 
-	# 1. Full Enclosed Subterranean Dark Banded-Marble & Epidote-Skarn Vault Dome + 5 Dissolution Cupolas (`0` sky leak!)
+	# 1. Enclosed Subterranean Skarn-Marble & Epidote Vault (`SITE.hall`: `240 x 150 m`, `rx=124, rz=82, h=48`)
+	#    with 5 Canonical Dissolution Cupolas (`SITE.hall.cupolas`) & Craggy Fluted Wall Buttresses (`0` sky/slope leak!)
 	var vault_st := SurfaceTool.new()
 	vault_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n_az := 56
-	var n_el := 22
-	var rx_v := 255.0
-	var rz_v := 235.0
-	var h_v := 62.0
+	var n_az := 64
+	var n_el := 24
+	var rx_v := 124.0
+	var rz_v := 82.0
+	var h_v := 48.0
 	var cupolas := [
-		Vector3(-48.0, 0.0, -18.0),
-		Vector3(6.0, 0.0, 16.0),
-		Vector3(52.0, 0.0, -10.0),
-		Vector3(-12.0, 0.0, -44.0),
-		Vector3(24.0, 0.0, 42.0),
+		Vector3(-60.0, 0.0, -20.0),
+		Vector3(35.0, 0.0, 25.0),
+		Vector3(80.0, 0.0, -30.0),
+		Vector3(-15.0, 0.0, 40.0),
+		Vector3(0.0, 0.0, 0.0),
 	]
+	var cupola_radii := [15.0, 17.0, 13.0, 14.0, 21.0]
+	var cupola_heights := [10.0, 11.5, 8.5, 9.5, 13.5]
+
 	var grid: Array = []
 	for ie: int in range(n_el + 1):
 		var v := float(ie) / float(n_el)
@@ -614,20 +622,23 @@ static func _build_subterranean_marble_hall(
 		for ia: int in range(n_az + 1):
 			var u := float(ia % n_az) / float(n_az)
 			var th := u * TAU
-			var px := cp * cos(th) * rx_v
-			var pz := cp * sin(th) * rz_v
-			var py := base_y - 12.0 + sp * h_v
-			# 5 hypogene upward dissolution cupolas carved into the upper marble vault ceiling + rough rock relief!
+			var wall_flute := 1.0 - 0.075 * cos(th * 9.0 + 0.6) * cp - 0.045 * sin(th * 15.0 - phi * 3.0) * cp
+			var px := cp * cos(th) * rx_v * wall_flute
+			var pz := cp * sin(th) * rz_v * wall_flute
+			var py := base_y - 16.0 + sp * (h_v + 14.0)
 			var cup_lift := 0.0
-			for cpos: Vector3 in cupolas:
+			for ci_c: int in range(cupolas.size()):
+				var cpos: Vector3 = cupolas[ci_c]
+				var cr_c := float(cupola_radii[ci_c])
+				var ch_c := float(cupola_heights[ci_c])
 				var d2 := Vector2(px - cpos.x, pz - cpos.z).length()
-				if d2 < 28.0:
-					cup_lift += 11.5 * pow(1.0 - d2 / 28.0, 1.6) * sp
-			var crag := 2.4 * sin(th * 7.0 + phi * 5.0) * sp + 1.5 * cos(th * 11.0 - phi * 4.0) * sp
+				if d2 < cr_c:
+					cup_lift += ch_c * pow(1.0 - d2 / cr_c, 1.5) * smoothstep(0.15, 0.55, sp)
+			var crag := (2.6 * sin(th * 7.0 + phi * 6.0) + 1.7 * cos(th * 13.0 - phi * 5.0)) * smoothstep(0.05, 0.45, sp)
 			var p := Vector3(px, py + cup_lift + crag, pz)
 			var n_in := -Vector3(cp * cos(th) / rx_v, sp / h_v, cp * sin(th) / rz_v).normalized()
-			var c_band := Color.WHITE.lerp(OrganicLoft.srgb(0.56, 0.64, 0.50), 0.5 + 0.5 * sin((py + crag) * 0.35))
-			row.append([p, n_in, Vector2(u * 14.0, v * 8.0), c_band])
+			var c_band := Color.WHITE.lerp(OrganicLoft.srgb(0.58, 0.68, 0.52), 0.5 + 0.5 * sin((py + crag) * 0.32))
+			row.append([p, n_in, Vector2(u * 16.0, v * 9.0), c_band])
 		grid.append(row)
 
 	for ie2: int in range(n_el):
@@ -638,108 +649,312 @@ static func _build_subterranean_marble_hall(
 	var vault_mi := MeshInstance3D.new()
 	vault_mi.name = "MarbleHallSubterraneanVaultDome"
 	vault_mi.mesh = vault_st.commit()
-	vault_mi.material_override = mats["cave_marble_vault"] as Material
+	vault_mi.material_override = vault_mat
 	parent.add_child(vault_mi)
 
-	# 2. Giant Flattened-Hexagonal Chisel-Tip Replacement Gypsum/Selenite Crystal Beams (`2.5-11.5 m`),
-	#    Shark-Tooth Floor/Wall Druses & Ceiling Hypogene Chandeliers!
-	var beam_mesh := _build_selenite_crystal_prism_mesh(1.0, mats["selenite_crystal"] as Material)
-	var druse_mesh := _build_selenite_druse_cluster_mesh(mats["selenite_crystal"] as Material)
+	# 1b. Sculpted 3D Marble-Skarn Perimeter Wall Buttresses, Breakdown Boulders & Replacement-Gypsum Benches!
 	var rng := KRand.Stream.new(0x4E454356)
-	var beam_xforms: Array[Transform3D] = []
-	var druse_xforms: Array[Transform3D] = []
+	for wi: int in range(16):
+		var wa := float(wi) / 16.0 * TAU + 0.18
+		var wx := cos(wa) * (rx_v * 0.90)
+		var wz := sin(wa) * (rz_v * 0.90)
+		var wy := float(sampler.call("terrain_h", wx, wz))
+		var butt := MeshInstance3D.new()
+		butt.name = "MarbleHallWallButtress_%d" % wi
+		var bw := 14.0 + 7.0 * rng.next()
+		var bh := 22.0 + 14.0 * rng.next()
+		var bd := 12.0 + 6.0 * rng.next()
+		butt.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(bw, bh, bd), 0.18, vault_mat, 1200 + wi, 12, 8)
+		butt.position = Vector3(wx, minf(wy, base_y) - 4.5, wz)
+		butt.rotation.y = -wa + 0.25 * (rng.next() - 0.5)
+		parent.add_child(butt)
 
-	# Hero crisscrossing Naica/Epidote-Cave replacement selenite megabeams around the Marble Hall & feeder well rim
-	for bi: int in range(44):
-		var ang := float(bi) * 2.39996
-		var rad := 16.0 + 78.0 * sqrt(float(bi + 1) / 45.0)
-		var bx := cos(ang) * rad * 1.12
-		var bz := sin(ang) * rad * 0.78
-		# Keep walking sightline lane `(-68, 26) -> (16, -8)` and feeder-well bore `(44, -8)` clear!
-		if Vector2(bx - 44.0, bz + 8.0).length() < 16.5:
+	for rbi: int in range(22):
+		var rbx := (rng.next() * 2.0 - 1.0) * 96.0
+		var rbz := (rng.next() * 2.0 - 1.0) * 58.0
+		if (rbx * rbx) / (102.0 * 102.0) + (rbz * rbz) / (64.0 * 64.0) > 1.0:
 			continue
-		if absf((bz - 26.0) * 84.0 - (bx + 68.0) * (-34.0)) / 90.6 < 7.5 and bx > -72.0 and bx < 20.0:
+		if Vector2(rbx - 44.0, rbz + 8.0).length() < 19.5:
 			continue
-		var by := float(sampler.call("terrain_h", bx, bz))
-		var len_c := 3.2 + 8.2 * pow(rng.next(), 1.3)
-		var rad_c := 0.24 + 0.065 * len_c
-		var tilt := 0.32 + 0.78 * rng.next()
-		var yaw := rng.next() * TAU
-		var bas := Basis.IDENTITY.rotated(Vector3.RIGHT, tilt).rotated(Vector3.UP, yaw)
-		bas = Basis(bas.x * rad_c, bas.y * len_c, bas.z * (rad_c * 0.62))
-		beam_xforms.append(Transform3D(bas, Vector3(bx, by - 0.55, bz)))
-
-	# Floor shark-tooth crystal druses + 18 overhead hypogene gypsum chandeliers hanging from the 5 dissolution cupolas!
-	for di: int in range(96):
-		var dx := (rng.next() * 2.0 - 1.0) * 104.0
-		var dz := (rng.next() * 2.0 - 1.0) * 68.0
-		if Vector2(dx - 44.0, dz + 8.0).length() < 18.0:
+		# Keep pilgrim walking aisle `(-68, 26) -> (16, -8)` & Coyote cairn anchors clear
+		if absf((rbz - 26.0) * 84.0 - (rbx + 68.0) * (-34.0)) / 90.6 < 6.5 and rbx > -74.0 and rbx < 24.0:
 			continue
-		var dy := float(sampler.call("terrain_h", dx, dz))
-		var sc_d := 0.65 + 1.15 * rng.next()
-		druse_xforms.append(_grounded_xform(dx, dy - 0.08, dz, Vector3.UP, rng.next() * TAU, sc_d, 0.0))
+		var rby := float(sampler.call("terrain_h", rbx, rbz))
+		if rby < base_y - 3.5:
+			continue
+		var bld := MeshInstance3D.new()
+		var is_bench := (rbi % 3 == 0)
+		var bsz := Vector3(4.2 + 3.8 * rng.next(), 0.85 + 0.65 * rng.next(), 3.2 + 2.8 * rng.next()) if is_bench else Vector3(2.2 + 2.6 * rng.next(), 1.3 + 1.8 * rng.next(), 1.8 + 2.2 * rng.next())
+		bld.mesh = OrganicLoft.build_bevelled_rock_mesh(bsz, 0.20, vault_mat, 1400 + rbi, 12, 7)
+		bld.position = Vector3(rbx, rby - 0.32, rbz)
+		bld.rotation.y = rng.next() * TAU
+		parent.add_child(bld)
 
-	for ci: int in range(cupolas.size()):
-		var cp_p: Vector3 = cupolas[ci]
-		for chi: int in range(3):
-			var ca := float(chi) * TAU / 3.0 + float(ci)
-			var chx := cp_p.x + cos(ca) * 7.5
-			var chz := cp_p.z + sin(ca) * 7.5
-			var r_norm := hypot_2d(chx / rx_v, chz / rz_v)
-			var ceil_y := base_y - 12.0 + sqrt(maxf(0.05, 1.0 - r_norm * r_norm)) * h_v + 6.5
-			var bas_ch := Basis.IDENTITY.rotated(Vector3.RIGHT, PI).rotated(Vector3.UP, ca) * 1.45
-			druse_xforms.append(Transform3D(bas_ch, Vector3(chx, ceil_y, chz)))
+	# 2. The `-79 m` Hypogene H2S/CO2 Fault-Feeder Well at `(44.0, -8.0)`:
+	#    Bevelled gypsum-crust lip collar, `48 C` `sulphur_thermal_water.gdshader` pool at `y = 5671.2 m`, warm amber lights & rising steam!
+	var well_pos := Vector2(44.0, -8.0)
+	var water_y := base_y - 77.4
+	if mats.has("cave_feeder_water"):
+		var w_mi := MeshInstance3D.new()
+		w_mi.name = "MarbleHallHypogeneFeederWater"
+		var w_pm := PlaneMesh.new()
+		w_pm.size = Vector2(36.0, 36.0)
+		w_pm.subdivide_width = 24
+		w_pm.subdivide_depth = 24
+		w_pm.material = mats["cave_feeder_water"] as Material
+		w_mi.mesh = w_pm
+		w_mi.position = Vector3(well_pos.x, water_y, well_pos.y)
+		parent.add_child(w_mi)
 
-	_spawn_mm(parent, "MarbleHallSeleniteMegabeams", beam_mesh, beam_xforms)
-	_spawn_mm(parent, "MarbleHallGypsumDrusesAndChandeliers", druse_mesh, druse_xforms)
+	for cri: int in range(14):
+		var ca_r := float(cri) / 14.0 * TAU
+		var crx := well_pos.x + cos(ca_r) * 16.2
+		var crz := well_pos.y + sin(ca_r) * 16.2
+		var cry := float(sampler.call("terrain_h", crx, crz))
+		var lip_rk := MeshInstance3D.new()
+		lip_rk.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(5.6, 1.45, 3.4), 0.22, vault_mat, 1600 + cri, 10, 6)
+		lip_rk.position = Vector3(crx, maxf(cry, base_y - 3.0) - 0.45, crz)
+		lip_rk.rotation.y = -ca_r + PI * 0.5
+		parent.add_child(lip_rk)
 
-	# 3. Steaming -79 m Hypogene H2S/CO2 Fault-Feeder Well Plume at `(44, -8)`
-	_add_shaded_steam_emitter(parent, Vector3(44.0, base_y - 6.0, -8.0), 6.5, mats["steam_puff"] as Material)
+	_add_shaded_steam_emitter(parent, Vector3(well_pos.x, water_y + 1.2, well_pos.y), 5.2, mats["steam_puff"] as Material)
+	_add_shaded_steam_emitter(parent, Vector3(well_pos.x, base_y - 5.0, well_pos.y), 6.2, mats["steam_puff"] as Material)
 
-	# 4. Warm Coyote Pilgrim Brazier/Lantern Posts & Localized Soft `OmniLight3D`s (ZERO biological emission!)
+	# 3. Carved Coyote Pilgrim Stone Braziers with Glowing Fire Bowls (`0` StandardMaterial3D biological emission!)
 	var lights: Array[OmniLight3D] = []
 	var brazier_pts := [
-		Vector3(-56.0, 0.0, 22.0),
-		Vector3(-34.0, 0.0, 12.0),
-		Vector3(-10.0, 0.0, 4.0),
-		Vector3(16.0, 0.0, 8.0),
-		Vector3(26.0, 0.0, -14.0),
-		Vector3(-24.0, 0.0, -24.0),
-		Vector3(6.0, 0.0, 32.0),
+		Vector3(-57.5, 0.0, 30.5),
+		Vector3(-50.5, 0.0, 15.8),
+		Vector3(-33.5, 0.0, 18.2),
+		Vector3(-25.5, 0.0, 4.2),
+		Vector3(-7.5, 0.0, 9.8),
+		Vector3(14.5, 0.0, 5.8),
+		Vector3(26.5, 0.0, -14.5),
 	]
+	var ember_unlit: Material = mats.get("pilgrim_ember_unlit", mats["basalt_dike"]) as Material
 	for bi2: int in range(brazier_pts.size()):
 		var bp: Vector3 = brazier_pts[bi2]
 		var py_b := float(sampler.call("terrain_h", bp.x, bp.z))
+		var br_grp := Node3D.new()
+		br_grp.name = "MarbleHallPilgrimBrazier_%d" % bi2
+		br_grp.position = Vector3(bp.x, py_b, bp.z)
+		parent.add_child(br_grp)
+
 		var post := MeshInstance3D.new()
-		post.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(0.55, 1.45, 0.55), 0.10, mats["basalt_dike"] as Material, 811 + bi2)
-		post.position = Vector3(bp.x, py_b - 0.15, bp.z)
-		parent.add_child(post)
+		post.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(0.72, 1.12, 0.72), 0.12, mats["basalt_dike"] as Material, 811 + bi2)
+		post.position = Vector3(0.0, -0.10, 0.0)
+		br_grp.add_child(post)
+
+		var bowl := MeshInstance3D.new()
+		bowl.mesh = OrganicLoft.build_bevelled_rock_mesh(Vector3(0.96, 0.32, 0.96), 0.10, mats["sinter_rim"] as Material, 851 + bi2)
+		bowl.position = Vector3(0.0, 0.96, 0.0)
+		br_grp.add_child(bowl)
+
+		var flame := MeshInstance3D.new()
+		var f_sp := SphereMesh.new()
+		f_sp.radius = 0.26
+		f_sp.height = 0.28
+		f_sp.radial_segments = 12
+		f_sp.rings = 6
+		f_sp.material = ember_unlit
+		flame.mesh = f_sp
+		flame.position = Vector3(0.0, 1.22, 0.0)
+		br_grp.add_child(flame)
 
 		var lt := OmniLight3D.new()
 		lt.name = "MarbleHallPilgrimLantern_%d" % bi2
-		lt.position = Vector3(bp.x, py_b + 2.4, bp.z)
+		lt.position = Vector3(bp.x, py_b + 2.35, bp.z)
 		lt.light_color = Color(1.0, 0.78, 0.48)
-		lt.light_energy = 2.65
-		lt.omni_range = 48.0
-		lt.omni_attenuation = 1.15
+		lt.light_energy = 2.85
+		lt.omni_range = 46.0
+		lt.omni_attenuation = 1.12
 		lt.shadow_enabled = false
+		lt.light_volumetric_fog_energy = 0.0
 		parent.add_child(lt)
 		lights.append(lt)
 
-	# High fill lantern bounce inside main cupola so crystal facets catch crisp specular highlights without sky leak
-	var vault_fill := OmniLight3D.new()
-	vault_fill.name = "MarbleHallPilgrimTorchBounce"
-	vault_fill.position = Vector3(-8.0, base_y + 24.0, 2.0)
-	vault_fill.light_color = Color(0.96, 0.84, 0.66)
-	vault_fill.light_energy = 1.85
-	vault_fill.omni_range = 135.0
-	vault_fill.omni_attenuation = 0.95
-	vault_fill.shadow_enabled = false
-	parent.add_child(vault_fill)
-	lights.append(vault_fill)
+	# Warm amber feeder-well shaft lights + upper cupola crystal-facet bounce lights!
+	for w_lt: Array in [
+		[Vector3(well_pos.x, water_y + 3.5, well_pos.y), Color(1.0, 0.58, 0.26), 3.6, 52.0],
+		[Vector3(well_pos.x, base_y - 34.0, well_pos.y), Color(1.0, 0.62, 0.30), 2.8, 48.0],
+		[Vector3(well_pos.x, base_y + 2.5, well_pos.y), Color(1.0, 0.68, 0.36), 3.1, 44.0],
+		[Vector3(-14.0, base_y + 24.0, 4.0), Color(0.94, 0.88, 0.78), 2.25, 130.0],
+		[Vector3(36.0, base_y + 22.0, 16.0), Color(0.90, 0.86, 0.78), 1.85, 110.0],
+	]:
+		var cl := OmniLight3D.new()
+		cl.position = w_lt[0] as Vector3
+		cl.light_color = w_lt[1] as Color
+		cl.light_energy = float(w_lt[2])
+		cl.omni_range = float(w_lt[3])
+		cl.omni_attenuation = 1.05
+		cl.shadow_enabled = false
+		cl.light_volumetric_fog_energy = 0.0
+		parent.add_child(cl)
+		lights.append(cl)
+
+	# 4. Giant Monoclinic Chisel-Tip Replacement Selenite Megabeams (`5.0..15.8 m`, `88` megabeams) &
+	#    Multi-Prism Floor Block Clusters (`156` clusters -> ~520 prisms) with `selenite_crystal.gdshader` Optical Scattering!
+	var prism_mesh := HgCrystalCaves.build_monoclinic_selenite_prism_mesh(sel_mat)
+	var prism_xfs: Array[Transform3D] = []
+	var prism_cust: Array[Color] = []
+
+	var eval_marble_glow := func(pt: Vector3, seed_u: float) -> Color:
+		var dw := Vector2(pt.x - well_pos.x, pt.z - well_pos.y).length()
+		var warm_k := 0.92 * (1.0 - smoothstep(4.0, 32.0, dw))
+		for bp_v: Vector3 in brazier_pts:
+			var db := Vector2(pt.x - bp_v.x, pt.z - bp_v.z).length()
+			warm_k = maxf(warm_k, 0.62 * (1.0 - smoothstep(1.5, 14.0, db)))
+		var cool_k := 0.24 + 0.32 * smoothstep(base_y + 2.0, base_y + 22.0, pt.y)
+		return Color(clampf(cool_k, 0.0, 1.0), clampf(warm_k, 0.0, 1.0), seed_u, 1.0)
+
+	# 4a. 26 Hero Crisscrossing Cathedral Megabeams flanking & arching across the `(-68, 26) -> (16, -8)` aisle + feeder well rim!
+	var aisle_p0 := Vector2(-64.0, 24.4)
+	var aisle_dir := (Vector2(22.0, -10.4) - aisle_p0).normalized()
+	var aisle_nrm := Vector2(-aisle_dir.y, aisle_dir.x)
+	for hi: int in range(26):
+		var side_s := -1.0 if (hi % 2 == 0) else 1.0
+		var along_u := float(hi) / 25.0
+		var base_2d := aisle_p0 + aisle_dir * (6.0 + along_u * 82.0) + aisle_nrm * (side_s * (5.2 + 7.5 * rng.next()))
+		if Vector2(base_2d.x - well_pos.x, base_2d.y - well_pos.y).length() < 15.2:
+			base_2d += aisle_nrm * (side_s * 8.0)
+		var hy := float(sampler.call("terrain_h", base_2d.x, base_2d.y))
+		if hy < base_y - 4.0:
+			continue
+		var h_len := 7.5 + 8.2 * rng.next()
+		var h_rad := 0.44 + 0.045 * h_len
+		# Pitch inward across the vault (`el` 34..66 deg) so beams cross high overhead like Naica's Cave of Crystals!
+		var inward_az := atan2(-aisle_nrm.y * side_s, -aisle_nrm.x * side_s) + (rng.next() - 0.5) * 0.68
+		var el := 0.58 + 0.56 * rng.next()
+		var dir_b := Vector3(cos(el) * cos(inward_az), sin(el), cos(el) * sin(inward_az)).normalized()
+		var orig_b := Vector3(base_2d.x, hy - 0.65, base_2d.y)
+		prism_xfs.append(HgCrystalCaves._oriented_prism_xform(orig_b, dir_b, rng.next() * TAU, Vector3(h_rad * 2.0, h_len, h_rad * 2.0)))
+		prism_cust.append(eval_marble_glow.call(orig_b + dir_b * (h_len * 0.5), rng.next()))
+
+	# 4b. 62 Additional Chamber, Wall-Cantilever & Feeder-Well Throat Megabeams!
+	for bi: int in range(74):
+		var ang := float(bi) * 2.39996
+		var is_well_spur := (bi < 12)
+		var bx := 0.0
+		var bz := 0.0
+		var by := base_y
+		var dir_c := Vector3.UP
+		var len_c := 5.5 + 9.5 * pow(rng.next(), 1.15)
+		if is_well_spur:
+			var wa_s := float(bi) / 12.0 * TAU + 0.3
+			bx = well_pos.x + cos(wa_s) * 15.2
+			bz = well_pos.y + sin(wa_s) * 15.2
+			by = base_y - 2.5 - float(bi % 4) * 5.5
+			var in_az := wa_s + PI + (rng.next() - 0.5) * 0.55
+			var w_el := 0.22 + 0.45 * rng.next()
+			dir_c = Vector3(cos(w_el) * cos(in_az), sin(w_el), cos(w_el) * sin(in_az)).normalized()
+			len_c = 6.2 + 6.5 * rng.next()
+		else:
+			var rad := 14.0 + 92.0 * sqrt(float(bi - 11) / 63.0)
+			bx = cos(ang) * minf(rad * 1.05, rx_v * 0.88)
+			bz = sin(ang) * minf(rad * 0.72, rz_v * 0.88)
+			if Vector2(bx - well_pos.x, bz - well_pos.y).length() < 16.0:
+				continue
+			if absf((bz - 26.0) * 84.0 - (bx + 68.0) * (-34.0)) / 90.6 < 4.8 and bx > -72.0 and bx < 20.0:
+				continue
+			by = float(sampler.call("terrain_h", bx, bz))
+			if by < base_y - 4.0:
+				continue
+			var az_c := rng.next() * TAU
+			var el_c := 0.36 + 0.78 * rng.next()
+			dir_c = Vector3(cos(el_c) * cos(az_c), sin(el_c), cos(el_c) * sin(az_c)).normalized()
+		var rad_c := 0.36 + 0.046 * len_c
+		var orig_c := Vector3(bx, by - 0.60, bz)
+		prism_xfs.append(HgCrystalCaves._oriented_prism_xform(orig_c, dir_c, rng.next() * TAU, Vector3(rad_c * 2.0, len_c, rad_c * 2.0)))
+		prism_cust.append(eval_marble_glow.call(orig_c + dir_c * (len_c * 0.5), rng.next()))
+
+	var megabeam_count := prism_xfs.size()
+
+	# 4c. 156 Multi-Prism Replacement-Gypsum Floor Block & Shark-Tooth Druse Clusters!
+	var druse_cluster_count := 0
+	for di: int in range(168):
+		var dx := (rng.next() * 2.0 - 1.0) * 106.0
+		var dz := (rng.next() * 2.0 - 1.0) * 68.0
+		if (dx * dx) / (110.0 * 110.0) + (dz * dz) / (70.0 * 70.0) > 1.0:
+			continue
+		if Vector2(dx - well_pos.x, dz - well_pos.y).length() < 15.8:
+			continue
+		if absf((dz - 26.0) * 84.0 - (dx + 68.0) * (-34.0)) / 90.6 < 3.4 and dx > -70.0 and dx < 18.0:
+			continue
+		var dy := float(sampler.call("terrain_h", dx, dz))
+		if dy < base_y - 3.5:
+			continue
+		druse_cluster_count += 1
+		var n_sub := 3 + int(rng.next() * 3.9)
+		for si_d: int in range(n_sub):
+			var sa_d := float(si_d) / float(n_sub) * TAU + rng.next() * 0.5
+			var stilt := 0.14 + 0.58 * rng.next()
+			var slen := 0.75 + 2.15 * pow(rng.next(), 1.2)
+			var srad := 0.14 + 0.09 * slen
+			var sdir := Vector3(sin(stilt) * cos(sa_d), cos(stilt), sin(stilt) * sin(sa_d)).normalized()
+			var sorig := Vector3(dx + cos(sa_d) * 0.28, dy - 0.22, dz + sin(sa_d) * 0.28)
+			prism_xfs.append(HgCrystalCaves._oriented_prism_xform(sorig, sdir, rng.next() * TAU, Vector3(srad * 2.0, slen, srad * 2.0)))
+			prism_cust.append(eval_marble_glow.call(sorig + sdir * (slen * 0.5), rng.next()))
+
+	if not prism_xfs.is_empty():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = prism_mesh
+		mm.instance_count = prism_xfs.size()
+		for i_p: int in range(prism_xfs.size()):
+			mm.set_instance_transform(i_p, prism_xfs[i_p])
+			mm.set_instance_custom_data(i_p, prism_cust[i_p])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "MarbleHallSeleniteMegabeams"
+		mmi.multimesh = mm
+		parent.add_child(mmi)
+
+	# 5. 25 Monumental Branching Hypogene Gypsum Chandeliers (`2.8..5.6 m`) & 45 Ceiling Stalactites in the 5 Dissolution Cupolas!
+	var chand_recs: Array = []
+	var stal_recs: Array = []
+	for ci: int in range(cupolas.size()):
+		var cp_p: Vector3 = cupolas[ci]
+		var cr_u := float(cupola_radii[ci])
+		var ch_u := float(cupola_heights[ci])
+		for chi: int in range(5):
+			var ca := float(chi) * TAU / 5.0 + float(ci) * 0.7
+			var rad_off := (0.0 if chi == 0 else cr_u * (0.38 + 0.22 * rng.next()))
+			var chx := cp_p.x + cos(ca) * rad_off
+			var chz := cp_p.z + sin(ca) * rad_off
+			var r_norm := hypot_2d(chx / rx_v, chz / rz_v)
+			var dome_sp := sqrt(maxf(0.05, 1.0 - r_norm * r_norm))
+			var d_cup := Vector2(chx - cp_p.x, chz - cp_p.z).length()
+			var c_lift := ch_u * pow(maxf(0.0, 1.0 - d_cup / cr_u), 1.5) * smoothstep(0.15, 0.55, dome_sp)
+			var ceil_y := base_y - 16.0 + dome_sp * (h_v + 14.0) + c_lift - 0.6
+			var arms: Array = []
+			var n_arms := 9 + (chi % 4) * 2
+			for ai: int in range(n_arms):
+				var a_az := float(ai) / float(n_arms) * TAU + rng.next() * 0.35
+				var a_tilt := 0.22 + 0.68 * rng.next()
+				var a_len := 2.6 + 2.8 * rng.next()
+				var a_w := 0.14 + 0.14 * rng.next()
+				arms.append([a_az, a_tilt, a_len, a_w])
+			chand_recs.append([chx, ceil_y, chz, 4.8, 1.35, arms])
+
+	for sti: int in range(45):
+		var st_a := float(sti) * 2.39996
+		var st_r := 0.18 + 0.64 * sqrt(float(sti + 1) / 46.0)
+		var stx := cos(st_a) * rx_v * st_r
+		var stz := sin(st_a) * rz_v * st_r
+		var r_n2 := hypot_2d(stx / rx_v, stz / rz_v)
+		var sp2 := sqrt(maxf(0.08, 1.0 - r_n2 * r_n2))
+		var sty := base_y - 16.0 + sp2 * (h_v + 14.0) - 0.4
+		stal_recs.append([stx, sty, stz, 1.8 + 2.6 * rng.next(), 0.18 + 0.16 * rng.next()])
+
+	var hypo_mesh := HgCrystalCaves._build_hypogene_chandeliers_and_dripstone_mesh(chand_recs, stal_recs, [], chand_mat)
+	if hypo_mesh != null:
+		var hypo_mi := MeshInstance3D.new()
+		hypo_mi.name = "MarbleHallGypsumDrusesAndChandeliers"
+		hypo_mi.mesh = hypo_mesh
+		parent.add_child(hypo_mi)
 
 	return {
-		"crystals": beam_xforms.size() + druse_xforms.size(),
+		"crystals": megabeam_count + druse_cluster_count + chand_recs.size(),
 		"cupolas": cupolas.size(),
 		"lights": lights,
 	}

@@ -753,6 +753,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	for ch2: Node in far_terrain_root.get_children():
 		far_terrain_root.remove_child(ch2)
 		ch2.free()
+	far_terrain_root.visible = true
 	world_root = null
 	if prev_biome_id != "" and prev_biome_id != current_biome_id:
 		_release_cross_biome_static_caches(prev_biome_id)
@@ -3328,6 +3329,10 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(CbRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if OlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_OL_PASS") != "0":
 		pois.append_array(OlRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
+		pois.append_array(HgThermosynthScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if NwRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_NW_PASS") != "0":
+		pois.append_array(NwRegionLookScript.extra_station_pois(current_station_id, sampler))
 	pois.append_array(AncientShipHulks.tsunami_castaway_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
@@ -4279,6 +4284,10 @@ func _apply_batch_job(job: Dictionary) -> void:
 				sc_overlay_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
 			else:
 				sc_overlay_pass.call("clear_pass")
+	if hg_thermosynth_pass != null and HgThermosynthScript.handles_station(current_biome_id, current_station_id):
+		hg_thermosynth_pass.call("sync_now")
+	if nw_region_pass != null and NwRegionLookScript.handles_biome(current_biome_id):
+		nw_region_pass.call("_sync_clock")
 	if host_ui != null:
 		var hide_u := bool(job.get("hide_ui", false))
 		host_ui.set_chrome_visible(not hide_u)

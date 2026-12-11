@@ -56,6 +56,7 @@ const OhFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const RsLandforms := preload("res://ring_sea_hyperjungle/rs_materials_and_landforms.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
+const HgCrystalCaves := preload("res://hearths_gills/hg_crystal_caves.gd")
 
 const HEARTH_STATIONS := {
 	"godshearth/prismbasin": "caldera",
@@ -125,6 +126,8 @@ var _active_key := ""
 var _active_family := "" # "hearths", "stills", "gills", "siphon"
 var _active_subkind := ""
 var _active_sampler: RefCounted = null
+var _active_cam: Camera3D = null
+var _ug_cave_state: Dictionary = {}
 var _clock := 0.0
 
 # Live-animated material & node handles
@@ -172,6 +175,10 @@ static func is_underground_station(biome_id: String, station_id: String) -> bool
 	return HEARTH_STATIONS.get(k, "") == "underground" or k == "rift/maze" or k == "neouterwall/cave"
 
 
+static func extra_station_pois(biome_id: String, station_id: String, _sampler: RefCounted = null) -> Array:
+	return HgCrystalCaves.extra_station_pois(biome_id, station_id)
+
+
 func _ready() -> void:
 	_root = Node3D.new()
 	_root.name = "HearthsStillsGillsPass"
@@ -190,10 +197,14 @@ func _exit_tree() -> void:
 
 
 func clear_pass() -> void:
+	if _active_subkind == "underground" and get_parent() != null and get_parent().get("far_terrain_root") is Node3D:
+		(get_parent().get("far_terrain_root") as Node3D).visible = true
 	_active_key = ""
 	_active_family = ""
 	_active_subkind = ""
 	_active_sampler = null
+	_active_cam = null
+	_ug_cave_state.clear()
 	_shade_cap_nodes.clear()
 	_gill_collar_mats.clear()
 	_gill_lamp_mats.clear()
@@ -1063,7 +1074,7 @@ func apply_station(
 	station_id: String,
 	world_root: Node3D,
 	sampler: RefCounted,
-	_cam: Camera3D,
+	cam: Camera3D,
 	hazard_world: KHazardWorld = null
 ) -> Dictionary:
 	clear_pass()
@@ -1074,6 +1085,7 @@ func apply_station(
 	_root.visible = true
 	_active_key = k
 	_active_sampler = sampler
+	_active_cam = cam
 
 	var stats := {
 		"station_key": k,
@@ -1382,108 +1394,18 @@ func _build_underground_hearths(
 	hazard_world: KHazardWorld,
 	stats: Dictionary
 ) -> void:
-	# Dress exported cavern & crystal buckets with 1K `mineral.selenite` & `rock.limestone.ironstained`
-	var buckets := world_root.get_node_or_null("Buckets")
-	if buckets != null:
-		for ch: Node in buckets.get_children():
-			var mi := ch as MeshInstance3D
-			if mi == null or mi.mesh == null:
-				continue
-			var meta: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
-			var nm := (str(meta.get("id", "")) + " " + str(meta.get("name", "")) + " " + mi.name).to_lower()
-			if nm.contains("crystal") or nm.contains("selenite") or nm.contains("beam") or nm.contains("gypsum") or nm.contains("chandelier"):
-				mi.material_override = _mats["selenite_crystal"]
-			elif nm.contains("fung") or nm.contains("crop"):
-				mi.material_override = _mats["dark_crop_fungus"]
-			else:
-				var cav_m := (_mats["cavern_rock"] as StandardMaterial3D).duplicate() as StandardMaterial3D
-				cav_m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				mi.material_override = cav_m
-
-	# Hero camera anchor inside the cavern (`crystals` at y ~ -38 m, `hold` at y ~ -65 m)
-	var center := Vector3(-514.0, -37.8, -366.0) if station_id == "crystals" else Vector3(-503.0, -65.5, -358.0)
-
-	# Enclosing dark iron-stained limestone cavern vault dome so exterior brown fog sky never shows behind ceiling stalactites!
-	var vault_mi := MeshInstance3D.new()
-	vault_mi.name = "CavernOverheadRockVault"
-	var vault_sm := SphereMesh.new()
-	vault_sm.radius = 68.0
-	vault_sm.height = 54.0
-	vault_sm.is_hemisphere = true
-	vault_sm.radial_segments = 28
-	vault_sm.rings = 10
-	var vault_mat := (_mats["cavern_rock"] as StandardMaterial3D).duplicate() as StandardMaterial3D
-	vault_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	vault_mat.albedo_color = Color(0.24, 0.20, 0.17)
-	vault_sm.material = vault_mat
-	vault_mi.mesh = vault_sm
-	vault_mi.position = center - Vector3(0.0, 5.5, 0.0)
-	_root.add_child(vault_mi)
-
-	# Giant faceted `mineral.selenite` megabeams spanning the chamber + localized warm Tungang hearth-wax lamps
-	var beam_count := 14 if station_id == "crystals" else 8
-	for bi: int in beam_count:
-		var a := float(bi) * 2.39996
-		var r := 6.0 + float(bi) * 2.1
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.42 + 0.22 * float(bi % 3)
-		bm.bottom_radius = bm.top_radius * 1.18
-		bm.height = 11.0 + 5.5 * float(bi % 4)
-		bm.radial_segments = 6 # hexagonal selenite crystal prism!
-		bm.material = _mats["selenite_crystal"]
-		var bmi := MeshInstance3D.new()
-		bmi.name = "SeleniteMegabeam_%d" % bi
-		bmi.mesh = bm
-		bmi.position = center + Vector3(cos(a) * r, 1.8 + float(bi % 3) * 1.4, sin(a) * r)
-		bmi.rotation = Vector3(0.58 + 0.24 * sin(float(bi)), a, 0.35 * cos(float(bi)))
-		_root.add_child(bmi)
-
-	# Warm Tungang hearth-wax lamps (`light_volumetric_fog_energy = 0.0` so zero fog washout!)
-	for li: int in 6:
-		var la := float(li) / 6.0 * TAU
-		var lp := center + Vector3(cos(la) * 11.5, 2.2, sin(la) * 11.5)
-		var ol := OmniLight3D.new()
-		ol.name = "TungangHearthWaxLamp_%d" % li
-		ol.light_color = Color(1.0, 0.80, 0.54) if li % 2 == 0 else Color(0.76, 0.90, 0.98)
-		ol.light_energy = 2.4
-		ol.omni_range = 28.0
-		ol.omni_attenuation = 1.15
-		ol.shadow_enabled = false
-		ol.light_volumetric_fog_energy = 0.0
-		ol.position = lp
-		_root.add_child(ol)
-
-	# On `hold`: Tungang dark-crop fungus shelves & hearth-wax / stalk-brine stores (`riftrim/PLAN.md:287-288`)
-	var trade_anchor := center + Vector3(4.5, -0.6, 5.2)
-	var ug_trade_paths: Array[String] = [
-		"res://data/props/trade/combtree_honey_wax_firkin.glb",
-		"res://data/props/trade/machine_wax_ingot_crate.glb",
-		"res://data/props/trade/frost_coral_brine_carboy.glb",
-		"res://data/characters/pieces/props/msh_tungang_lamp_staff.glb",
-	]
-	for ti: int in 4:
-		var path_t: String = ug_trade_paths[ti]
-		if _spawn_glb(_root, path_t, trade_anchor + Vector3(float(ti) * 0.85, 0.0, 0.25 * float(ti % 2)), float(ti) * 0.5) != null:
-			stats["trade_props"] = int(stats["trade_props"]) + 1
-
-	if station_id == "hold":
-		for si: int in 8:
-			var shelf := MeshInstance3D.new()
-			var cap_m := CylinderMesh.new()
-			cap_m.top_radius = 0.45; cap_m.bottom_radius = 0.28; cap_m.height = 0.36; cap_m.radial_segments = 10
-			cap_m.material = _mats["dark_crop_fungus"]
-			shelf.mesh = cap_m
-			shelf.position = trade_anchor + Vector3(-2.5 + float(si % 4) * 0.95, 0.18 + float(si / 4) * 0.45, -1.8)
-			_root.add_child(shelf)
-
-	if hazard_world != null and hazard_world.hazards != null:
-		hazard_world.hazards.add(KHazard.record("cavern_scalding_sump", center + Vector3(0.0, -1.5, -4.0), {
-			"kind": "heat", "danger": 0.90, "dose": 4.0, "shape": {"type": "cyl", "r": 9.0, "h": 3.5}, "look": false,
-		}))
-		hazard_world.hazards.add(KHazard.record("selenite_beam_slip", center, {
-			"kind": "slip", "danger": 0.35, "dose": 0.0, "shape": {"type": "cyl", "r": 18.0, "h": 4.0}, "look": false,
-		}))
-		stats["hazards_added"] = 2
+	_ug_cave_state = HgCrystalCaves.build_hearths_crystal_cavern(
+		self,
+		_root,
+		station_id,
+		world_root,
+		_active_cam,
+		hazard_world,
+		_repo_root(),
+		Callable(self, "_tex"),
+		Callable(self, "_spawn_glb"),
+		stats
+	)
 
 
 # ==============================================================================
@@ -2256,6 +2178,8 @@ func _sync_live_cycles(_dt: float) -> void:
 	var day_f := 0.0
 	var eclipse_k := 0.0
 	var sun_dir := Vector3(0.45, 0.78, 0.43)
+	var sky_env: Environment = null
+	var sky_sun: DirectionalLight3D = null
 	var host_p := get_parent()
 	if host_p != null:
 		var sky_v: Variant = host_p.get("sky")
@@ -2265,6 +2189,10 @@ func _sync_live_cycles(_dt: float) -> void:
 				hr = float(sky_o.get("hour"))
 			if sky_o.get("day") != null:
 				day_f = float(sky_o.get("day"))
+			if sky_o.get("env") is Environment:
+				sky_env = sky_o.get("env") as Environment
+			if sky_o.get("sun") is DirectionalLight3D:
+				sky_sun = sky_o.get("sun") as DirectionalLight3D
 			var st_v: Variant = sky_o.get("state")
 			if st_v is Dictionary:
 				var sd: Dictionary = st_v
@@ -2275,6 +2203,9 @@ func _sync_live_cycles(_dt: float) -> void:
 			eclipse_k = maxf(eclipse_k, float(host_p.get_meta("bt_force_eclipse")))
 	if force_eclipse >= 0.0:
 		eclipse_k = force_eclipse
+
+	if _active_family == "hearths" and _active_subkind == "underground":
+		HgCrystalCaves.sync_cavern_daylight_and_headlamp(_ug_cave_state, _active_cam, hr, sky_env, sky_sun)
 
 	var night_k := maxf(smoothstep(17.5, 19.6, hr), 1.0 - smoothstep(5.0, 7.1, hr))
 

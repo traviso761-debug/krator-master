@@ -11,7 +11,10 @@ const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const NwFloraAndCave := preload("res://neouterwall/nw_flora_and_cave.gd")
 const NwFauna := preload("res://neouterwall/nw_fauna.gd")
+const HgCrystalCaves := preload("res://hearths_gills/hg_crystal_caves.gd")
 const NEOW_GROUND_SHADER := preload("res://shaders/neouterwall_ground.gdshader")
+const CAVERN_ROCK_SHADER := preload("res://shaders/cavern_gypsum_rock.gdshader")
+const THERMAL_WATER_SHADER := preload("res://shaders/sulphur_thermal_water.gdshader")
 
 const STATION_MODES: Dictionary = {
 	"vitreous": 0,
@@ -39,6 +42,8 @@ var _ground_mats: Array[ShaderMaterial] = []
 var _water_mats: Array[ShaderMaterial] = []
 var _active_station: String = ""
 var _active_sampler: RefCounted = null
+var _active_cam: Camera3D = null
+var _cave_headlamp: SpotLight3D = null
 var _active_hazard_world: Variant = null
 var _hazard_ids: Array[String] = []
 var last_stats: Dictionary = {}
@@ -46,6 +51,36 @@ var last_stats: Dictionary = {}
 
 static func handles_biome(biome_id: String) -> bool:
 	return biome_id == "neouterwall"
+
+
+static func extra_station_pois(station_id: String, sampler: RefCounted = null) -> Array:
+	if station_id != "cave":
+		return []
+	var base_y := 5749.0
+	if sampler != null:
+		base_y = float(sampler.call("terrain_h", -20.0, 10.0))
+	return [
+		{
+			"label": "[Marble Hall] Giant Selenite Megabeams & Carved Pilgrim Braziers",
+			"eye": Vector3(-68.0, base_y + 4.5, 26.0),
+			"target": Vector3(16.0, base_y + 2.3, -8.0),
+		},
+		{
+			"label": "[Marble Hall] Steaming -79 m Hypogene Feeder Well & Thermal Water",
+			"eye": Vector3(31.5, base_y + 3.6, 2.5),
+			"target": Vector3(44.5, base_y - 75.0, -8.5),
+		},
+		{
+			"label": "[Marble Hall] Central Dissolution Cupola & Hypogene Gypsum Chandeliers",
+			"eye": Vector3(-22.0, base_y + 3.4, -18.0),
+			"target": Vector3(2.0, base_y + 38.0, 2.0),
+		},
+		{
+			"label": "[Marble Hall] Coyote Pilgrim Cairns & Epidote-Skarn Trade Stores",
+			"eye": Vector3(-56.0, base_y + 3.0, 28.5),
+			"target": Vector3(-41.0, base_y + 1.1, 14.5),
+		},
+	]
 
 
 func _ready() -> void:
@@ -84,8 +119,12 @@ func clear_pass() -> void:
 		for ch: Node in _nw_root.get_children():
 			_nw_root.remove_child(ch)
 			ch.free()
+	if _active_station == "cave" and get_parent() != null and get_parent().get("far_terrain_root") is Node3D:
+		(get_parent().get("far_terrain_root") as Node3D).visible = true
 	_active_station = ""
 	_active_sampler = null
+	_active_cam = null
+	_cave_headlamp = null
 	_active_hazard_world = null
 
 
@@ -125,33 +164,67 @@ func _ensure_assets() -> void:
 	_mats["garnet_cask"] = OhSereneFauna.make_pbr(lib + "rock.skarn.banded", tf, Color(0.56, 0.18, 0.16), 0.70, 0.04, Vector3(1.1, 1.1, 1.1), true)
 	_mats["sulfur_sack"] = OhSereneFauna.make_pbr(lib + "rock.tuff", tf, Color(0.82, 0.74, 0.26), 0.84, 0.0, Vector3(1.1, 1.1, 1.1), true)
 
-	# Subterranean Marble Hall vault & giant replacement selenite crystal materials hydrated from `stations/cave/tex/*.webp`!
-	var vault_m := StandardMaterial3D.new()
-	vault_m.albedo_texture = _tex(cave_tex + "rock.marble.albedo.webp")
-	vault_m.normal_enabled = true
-	vault_m.normal_texture = _tex_sets["marble"]["nrm"] as Texture2D
-	vault_m.albedo_color = Color(0.34, 0.36, 0.33)
-	vault_m.vertex_color_use_as_albedo = true
-	vault_m.roughness = 0.85
-	vault_m.metallic_specular = 0.12
-	vault_m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	vault_m.emission_enabled = false
-	_mats["cave_marble_vault"] = vault_m
+	# Subterranean Marble Hall 3-layer skarn-marble + epidote + replacement-gypsum shader & internal-refraction selenite crystal shaders!
+	var marble_alb := _tex(cave_tex + "rock.marble.albedo.webp")
+	if marble_alb == null:
+		marble_alb = _tex_sets["marble"]["alb"] as Texture2D
+	var skarn_alb := _tex(cave_tex + "rock.skarn.albedo.webp")
+	if skarn_alb == null:
+		skarn_alb = _tex_sets["skarn"]["alb"] as Texture2D
+	var gyp_ground_alb := _tex(cave_tex + "ground.gypsum.albedo.webp")
+	if gyp_ground_alb == null:
+		gyp_ground_alb = _tex_sets["gypsum"]["alb"] as Texture2D
 
-	var sel_m := StandardMaterial3D.new()
-	sel_m.albedo_texture = _tex(cave_tex + "crystal.gypsum.albedo.webp")
-	sel_m.normal_enabled = true
-	sel_m.normal_texture = _tex_sets["gypsum"]["nrm"] as Texture2D
-	sel_m.albedo_color = Color(0.88, 0.91, 0.93, 0.84)
-	sel_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sel_m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
-	sel_m.roughness = 0.26
-	sel_m.metallic = 0.02
-	sel_m.metallic_specular = 0.38
-	sel_m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	sel_m.emission_enabled = false
-	sel_m.clearcoat_enabled = false
-	_mats["selenite_crystal"] = sel_m
+	var vault_sm := ShaderMaterial.new()
+	vault_sm.shader = CAVERN_ROCK_SHADER
+	if marble_alb != null:
+		vault_sm.set_shader_parameter("base_rock_alb", marble_alb)
+	if _tex_sets["marble"]["nrm"] != null:
+		vault_sm.set_shader_parameter("base_rock_nrm", _tex_sets["marble"]["nrm"] as Texture2D)
+	if skarn_alb != null:
+		vault_sm.set_shader_parameter("stain_rock_alb", skarn_alb)
+	if gyp_ground_alb != null:
+		vault_sm.set_shader_parameter("gypsum_crust_alb", gyp_ground_alb)
+	vault_sm.set_shader_parameter("tri_scale", 0.088)
+	vault_sm.set_shader_parameter("upper_storey_y", 5748.8)
+	vault_sm.set_shader_parameter("lower_storey_y", 5668.5)
+	vault_sm.set_shader_parameter("water_table_y", 5671.2)
+	vault_sm.set_shader_parameter("marble_skarn_mode", true)
+	_mats["cave_marble_vault"] = vault_sm
+
+	var gyp_cryst_alb := _tex(cave_tex + "crystal.gypsum.albedo.webp")
+	if gyp_cryst_alb == null:
+		gyp_cryst_alb = _tex(lib + "mineral.selenite/albedo.jpg")
+	var gyp_cryst_nrm := _tex(lib + "mineral.selenite/normal.jpg")
+	if gyp_cryst_nrm == null:
+		gyp_cryst_nrm = _tex_sets["gypsum"]["nrm"] as Texture2D
+
+	_mats["selenite_crystal"] = HgCrystalCaves.make_selenite_shader_material(
+		gyp_cryst_alb, gyp_cryst_nrm,
+		Color(0.84, 0.90, 0.89, 0.88),
+		Color(0.76, 0.92, 0.86),
+		Color(1.00, 0.72, 0.40),
+		0.14, 0.035, 1.05, 18.0
+	)
+	_mats["selenite_chandelier"] = HgCrystalCaves.make_selenite_shader_material(
+		gyp_cryst_alb, gyp_cryst_nrm,
+		Color(0.88, 0.91, 0.87, 0.92),
+		Color(0.82, 0.93, 0.88),
+		Color(1.00, 0.76, 0.46),
+		0.18, 0.024, 0.92, 14.0
+	)
+
+	var cave_water_sm := ShaderMaterial.new()
+	cave_water_sm.shader = THERMAL_WATER_SHADER
+	cave_water_sm.set_shader_parameter("feeder_well_0", Vector3(44.0, 5671.2, -8.0))
+	cave_water_sm.set_shader_parameter("feeder_well_1", Vector3(44.0, 5671.2, -8.0))
+	_mats["cave_feeder_water"] = cave_water_sm
+
+	var ember_unlit := StandardMaterial3D.new()
+	ember_unlit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ember_unlit.albedo_color = Color(1.0, 0.58, 0.18)
+	ember_unlit.emission_enabled = false
+	_mats["pilgrim_ember_unlit"] = ember_unlit
 
 	var throat_dark := StandardMaterial3D.new()
 	throat_dark.albedo_color = Color(0.02, 0.022, 0.025)
@@ -202,7 +275,7 @@ func apply_station(
 	station_id: String,
 	world_root: Node3D,
 	sampler: RefCounted,
-	_cam: Camera3D,
+	cam: Camera3D,
 	hazard_world: Variant = null
 ) -> Dictionary:
 	clear_pass()
@@ -211,7 +284,22 @@ func apply_station(
 	_ensure_assets()
 	_active_station = station_id
 	_active_sampler = sampler
+	_active_cam = cam
 	_active_hazard_world = hazard_world
+
+	if station_id == "cave":
+		_cave_headlamp = SpotLight3D.new()
+		_cave_headlamp.name = "MarbleHallSpelunkerHeadlamp"
+		_cave_headlamp.light_color = Color(1.0, 0.95, 0.88)
+		_cave_headlamp.light_energy = 2.95
+		_cave_headlamp.spot_range = 88.0
+		_cave_headlamp.spot_angle = 44.0
+		_cave_headlamp.spot_attenuation = 1.05
+		_cave_headlamp.shadow_enabled = false
+		_cave_headlamp.light_volumetric_fog_energy = 0.0
+		if cam != null:
+			_cave_headlamp.global_transform = cam.global_transform
+		_nw_root.add_child(_cave_headlamp)
 
 	var mode := int(STATION_MODES.get(station_id, 0))
 	var far_root: Node3D = get_parent().get("far_terrain_root") as Node3D if get_parent() != null else null
@@ -283,7 +371,23 @@ func _sync_clock() -> void:
 	if _active_station == "cave":
 		night_k = 0.82
 		if sun_light != null:
-			sun_light.light_energy = 0.0  # Enclosed subterranean Marble Hall is lit solely by warm pilgrim lanterns!
+			sun_light.light_energy = 0.0  # Enclosed subterranean Marble Hall is lit solely by pilgrim braziers, feeder-well glow & headlamp!
+		if is_instance_valid(_cave_headlamp) and _active_cam != null:
+			_cave_headlamp.global_transform = _active_cam.global_transform.translated_local(Vector3(0.12, 0.18, 0.0))
+		if env != null:
+			env.background_mode = Environment.BG_COLOR
+			env.background_color = Color(0.05, 0.052, 0.048)
+			env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			env.ambient_light_color = Color(0.24, 0.25, 0.23)
+			env.ambient_light_energy = 0.68
+			env.fog_enabled = true
+			env.fog_light_color = Color(0.14, 0.145, 0.13)
+			env.fog_light_energy = 0.50
+			env.fog_sun_scatter = 0.0
+			env.fog_density = 0.0028
+			env.fog_aerial_perspective = 0.0
+			env.fog_sky_affect = 0.0
+			env.glow_intensity = 0.18
 	for wm: ShaderMaterial in _water_mats:
 		if wm != null:
 			wm.set_shader_parameter("night_k", night_k)
@@ -299,13 +403,18 @@ func _bind_ground_and_water(station_id: String, mode: int, world_root: Node3D, f
 	var gnode: Node3D = world_root.get_meta("ground") as Node3D if (world_root != null and world_root.has_meta("ground")) else null
 	var t_mi: MeshInstance3D = gnode as MeshInstance3D if gnode is MeshInstance3D else (gnode.get_node_or_null("Terrain") as MeshInstance3D if gnode != null else null)
 	if t_mi != null:
-		var prev_m := t_mi.material_override as ShaderMaterial
-		if prev_m == null and t_mi.mesh != null and t_mi.mesh.get_surface_count() > 0:
-			prev_m = t_mi.mesh.surface_get_material(0) as ShaderMaterial
-		var gm := _make_ground_mat(mode, prev_m)
-		t_mi.material_override = gm
-		_ground_mats.append(gm)
-		upgraded += 1
+		if station_id == "cave":
+			var cave_gm := (_mats["cave_marble_vault"] as ShaderMaterial)
+			t_mi.material_override = cave_gm
+			upgraded += 1
+		else:
+			var prev_m := t_mi.material_override as ShaderMaterial
+			if prev_m == null and t_mi.mesh != null and t_mi.mesh.get_surface_count() > 0:
+				prev_m = t_mi.mesh.surface_get_material(0) as ShaderMaterial
+			var gm := _make_ground_mat(mode, prev_m)
+			t_mi.material_override = gm
+			_ground_mats.append(gm)
+			upgraded += 1
 
 	if far_root != null:
 		far_root.visible = (station_id != "cave")
@@ -370,10 +479,12 @@ func _make_ground_mat(mode: int, prev_mat: ShaderMaterial) -> ShaderMaterial:
 func _scatter_micro_clasts(station_id: String, sampler: RefCounted, avoid_2d: Array) -> int:
 	var rng := KRand.Stream.new(0x4E574D43 + station_id.hash())
 	var bufs := {"skarn_clast": [], "dike_clast": []}
-	var half_b := 120.0 if station_id == "cave" else 280.0
+	var half_b := 115.0 if station_id == "cave" else 280.0
 	for _i: int in range(380):
 		var px := (rng.next() * 2.0 - 1.0) * half_b
-		var pz := (rng.next() * 2.0 - 1.0) * half_b
+		var pz := (rng.next() * 2.0 - 1.0) * (74.0 if station_id == "cave" else half_b)
+		if station_id == "cave" and ((px * px) / (114.0 * 114.0) + (pz * pz) / (72.0 * 72.0) > 1.0):
+			continue
 		var skip := false
 		for av: Vector3 in avoid_2d:
 			if Vector2(px - av.x, pz - av.y).length() < av.z:
