@@ -40,6 +40,7 @@ const SrRegionLookScript := preload("res://savannah_rim/sr_region_look.gd")
 const RhVolcanicPassScript := preload("res://rheolith/rh_volcanic_pass.gd")
 const VlLavaPassScript := preload("res://volcanic_lava/vl_lava_pass.gd")
 const KrRegionLookScript := preload("res://korona/kr_region_look.gd")
+const CbRegionLookScript := preload("res://clivobredos/cb_region_look.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -83,6 +84,7 @@ var sr_region_pass: Node3D = null
 var rh_volcanic_pass: Node3D = null
 var vl_lava_pass: Node3D = null
 var kr_region_pass: Node3D = null
+var cb_region_pass: Node3D = null
 var micro_fauna_pass: Node3D = null
 var _dirty_passes := {}
 var _core_terrain_mat: ShaderMaterial = null
@@ -422,6 +424,10 @@ func _setup_passes() -> void:
 	kr_region_pass = KrRegionLookScript.new()
 	kr_region_pass.name = "KrRegionLookPass"
 	add_child(kr_region_pass)
+
+	cb_region_pass = CbRegionLookScript.new()
+	cb_region_pass.name = "CbRegionLookPass"
+	add_child(cb_region_pass)
 
 	micro_fauna_pass = MicroFaunaScript.new()
 	micro_fauna_pass.name = "MicroFaunaPass"
@@ -792,6 +798,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = kr_cam["eye"]
 			tgt_v = kr_cam["target"]
 			used_curated = true
+	elif CbRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_CB_PASS") != "0":
+		var cb_cam := CbRegionLookScript.curated_hero_override(current_station_id, sampler)
+		if cb_cam.has("eye") and cb_cam.has("target"):
+			eye_v = cb_cam["eye"]
+			tgt_v = cb_cam["target"]
+			used_curated = true
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		var hg_cam := HgThermosynthScript.curated_hero_override(current_biome_id, current_station_id, sampler)
 		if hg_cam.has("eye") and hg_cam.has("target"):
@@ -1083,6 +1095,21 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			_recycle_inactive_pass("kr_region_pass", KrRegionLookScript, "KrRegionLookPass")
+	if cb_region_pass != null:
+		if CbRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_CB_PASS") != "0":
+			_dirty_passes["cb_region_pass"] = true
+			var cbst: Dictionary = cb_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("cb_region_look (%s/%s): %d lungs (%d mouths, %d bells, %d husks, %d shed), %d flora, %d fauna, %d buildings, %d trade, %d hazards, %d taboos" % [
+				current_biome_id, current_station_id,
+				int(cbst.get("lungs_count", 0)), int(cbst.get("mouths_count", 0)),
+				int(cbst.get("bells_count", 0)), int(cbst.get("husks_count", 0)),
+				int(cbst.get("shed_husks_count", 0)), int(cbst.get("total_flora_instances", 0)),
+				int(cbst.get("fauna_total", 0)), int(cbst.get("buildings_spawned", 0)),
+				int(cbst.get("trade_cargo_spawned", 0)), int(cbst.get("hazards_added", 0)),
+				int(cbst.get("taboos_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("cb_region_pass", CbRegionLookScript, "CbRegionLookPass")
 	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id)
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
@@ -1581,6 +1608,12 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
+	if bid == "clivobredos":
+		if current_station_id in ["bells", "tin-flume", "stair"]:
+			return 1 # dense-air hyperjungle humus & cloud-belt bryophyte moss
+		if current_station_id == "husks":
+			return 3 # sturzstrom megabreccia talus & paramo buttress
+		return 2 # +3,000 m frost-sorted paramo tussock & breath-meadow turf
 	if bid == "korona":
 		if current_station_id in ["planthell", "hollow", "sima"]:
 			return 1 # acid black-peat bog & abyssal rainforest humus
@@ -1701,6 +1734,8 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		if sid == "rim-slope":
 			return 22 # stratified redbed caprock scarp
 		return 26 # red-laterite breakaways & pisolitic ironstone savannah
+	if bid == "clivobredos":
+		return 31 # Outer-Wall impact megabreccia & mossy cloud-belt ledges
 	if bid == "korona":
 		if sid == "planthell":
 			return 27 # flow-banded obsidian pancake dome & steaming volcanic apron
@@ -1775,6 +1810,8 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(0.95, 0.95, 0.93) # Inner Wall megabreccia & mossy slickrock
 	if bid == "shighlands":
 		return Vector3(0.96, 0.95, 0.94) # alpine granite & basalt-limestone ablaq
+	if bid == "clivobredos":
+		return Vector3(0.94, 0.93, 0.91) # Outer-Wall impact-crater megabreccia & lichen scarp
 	if bid == "korona":
 		return Vector3(0.84, 0.82, 0.80) # dark weathered Precambrian orthoquartzite & warm iron-rust joints
 	return Vector3(0.94, 0.90, 0.85)
@@ -2133,6 +2170,8 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.12, 0.46, 0.50, 0.85) # steaming geothermal Lake Ostrukh & maar teal
 	elif bid == "slabfields":
 		mat.albedo_color = Color(0.13, 0.42, 0.46, 0.84) # warm Siphon-Breach & mineralized patera tarn water
+	elif bid == "clivobredos":
+		mat.albedo_color = Color(0.10, 0.34, 0.36, 0.84) # pure distilled Clivodeuos uelos condensate & Gowld Bruk stream
 	elif bid == "korona":
 		if current_station_id in ["summit", "sima", "hollow", "planthell"]:
 			mat.albedo_color = Color(0.07, 0.045, 0.025, 0.90) # tea-dark amber-blackwater tannin pools & sloughs
@@ -2848,6 +2887,13 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 		KratorWeather.apply({"weather": 0.54, "wet": 0.08, "aridity": 0.28})
 	elif bid == "slabfields":
 		KratorWeather.apply({"weather": 0.48, "wet": 0.03, "aridity": 0.48})
+	elif bid == "clivobredos":
+		if current_station_id in ["bells", "tin-flume"]:
+			KratorWeather.apply({"weather": 0.56, "wet": 0.16, "aridity": 0.06})
+		elif current_station_id == "stair":
+			KratorWeather.apply({"weather": 0.55, "wet": 0.14, "aridity": 0.10})
+		else:
+			KratorWeather.apply({"weather": 0.52, "wet": 0.08, "aridity": 0.18})
 	elif bid == "korona":
 		if current_station_id == "gorge":
 			KratorWeather.apply({"weather": 0.44, "wet": 0.0, "aridity": 0.80})
@@ -2918,6 +2964,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(HlRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	if KrRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_KR_PASS") != "0":
 		pois.append_array(KrRegionLookScript.extra_station_pois(current_station_id, sampler))
+	if CbRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_CB_PASS") != "0":
+		pois.append_array(CbRegionLookScript.extra_station_pois(current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -3181,6 +3229,8 @@ func _apply_exported_flora_visibility() -> void:
 		rh_volcanic_pass.visible = exported_flora_visible
 	if kr_region_pass != null and KrRegionLookScript.handles_biome(current_biome_id):
 		kr_region_pass.visible = exported_flora_visible
+	if cb_region_pass != null and CbRegionLookScript.handles_biome(current_biome_id):
+		cb_region_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -3335,7 +3385,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -3583,6 +3633,18 @@ func _apply_batch_job(job: Dictionary) -> void:
 			rh_volcanic_pass.call("sync_now")
 	if vl_lava_pass != null:
 		vl_lava_pass.call("sync_now")
+	if cb_region_pass != null and CbRegionLookScript.handles_biome(current_biome_id):
+		cb_region_pass.call(
+			"set_weather_override",
+			float(job.get("day", 12.0)),
+			float(job["summer"]) if job.has("summer") else NAN,
+			float(job.get("cloud", 0.0)),
+			float(job.get("wind", 7.0)),
+			float(job["force_breath"]) if job.has("force_breath") else NAN
+		)
+		var cb_hr: float = float(sky.get("hour")) if (sky != null and sky.get("hour") != null) else float(job.get("hour", 11.6))
+		var cb_env: Environment = sky.get("env") as Environment if (sky != null and sky.get("env") is Environment) else null
+		cb_region_pass.call("sync_clock_and_breath", cb_hr, cb_env)
 	if job.get("pos") is Array and (job["pos"] as Array).size() >= 3:
 		var pa: Array = job["pos"]
 		var eye_j := Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
@@ -3616,9 +3678,24 @@ func _apply_batch_job(job: Dictionary) -> void:
 					break
 	elif not reloaded:
 		load_station(bid, sid)
+		if job.has("day") and sky != null:
+			sky.day = float(job["day"])
 		if job.has("hour") and sky != null:
 			sky.hour = fposmod(float(job["hour"]), 24.0)
+		if (job.has("day") or job.has("hour")) and sky != null:
 			sky._update()
+		if cb_region_pass != null and CbRegionLookScript.handles_biome(current_biome_id):
+			cb_region_pass.call(
+				"set_weather_override",
+				float(job.get("day", 12.0)),
+				float(job["summer"]) if job.has("summer") else NAN,
+				float(job.get("cloud", 0.0)),
+				float(job.get("wind", 7.0)),
+				float(job["force_breath"]) if job.has("force_breath") else NAN
+			)
+			var cb_hr2: float = float(sky.get("hour")) if (sky != null and sky.get("hour") != null) else float(job.get("hour", 11.6))
+			var cb_env2: Environment = sky.get("env") as Environment if (sky != null and sky.get("env") is Environment) else null
+			cb_region_pass.call("sync_clock_and_breath", cb_hr2, cb_env2)
 	if host_ui != null:
 		var hide_u := bool(job.get("hide_ui", false))
 		host_ui.set_chrome_visible(not hide_u)

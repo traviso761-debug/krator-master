@@ -347,6 +347,88 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "clivobredos",
+        "name": "Clivobredos",
+        "source": "biomes/clivobredos",
+        "default_station": "mouths",
+        "region_note": "The Cliff Lungs (+529 to +3,120 m, 1.50 to 1.08 atm across the 3 km north-facing Southern Inner Wall scarp): coral-like right-handed clonal breathing flues banded by birth pressure (violet/teal -> sage -> ochre/rust/bone), driven by moist-adiabatic condensation (4-20 m3/day distilled Clivodeuos water & 290-1,160 kW dawn latent heat) and north-facing solar-chimney draw (standing noon cap-clouds & winter night cold-breath reversal), 24 strictly zero-glow breath-guild fungoids, 6-limbed flue-riders/ring-crawlers/mouth-maws, taboo left-handed Levtobredos mirror lungs, and Talovolci Cloud-Giant bredoladra lung-stairs, ropewalks & crest-well terraces.",
+        "sky_preset": {"turbidity": 2.65, "mie": 0.0095, "hour": 11.8, "fog_density": 0.00016, "grass_tint": [0.36, 0.50, 0.24]},
+        "stations": [
+            {
+                "id": "tin-flume",
+                "name": "Gowld Bruk — Cassiterite Tin Sluice, Viaduct Pier & Lower Bells",
+                "synthetic": "clivobredos_tin_flume",
+                "summary": "The +740 m (1.46 atm, Af/Cfa) Talovolci-Voth border bench where the cassiterite-rich torrent Gowld Bruk braids past massive violet-teal Andemouthos intake bells and a moss-swallowed Ancient viaduct pier, with Talovolci placer-tin sluices, ship-timber flume mill, stamped tin pigs & Scinropos hawser reels.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.34,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "mariobredos",
+                "name": "Mariobredos — Great-Mouth Crest Hamlet, Ropewalk & Fog-Fed Terraces",
+                "synthetic": "clivobredos_mariobredos",
+                "summary": "Talovolci Cloud-Giant crest-well hamlet (+3,120 m, 1.08 atm, Dfb/Dsb) clustered round Marios Bredos (a veteran 6.2 m-bore great mouth weeping 18.8 m3/day of warm distilled water): lung-stair watch-guardhouse, stone uelos aqueduct cistern, Scinropos lung-skin ropewalk, Combocacos comb-press house, stepped drystone Rinolinos-guttered crop terraces, and highland goats.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.38,
+                "understory_density": 0.14,
+                "landform": "karst",
+                "outcrop_density": 0.14,
+            },
+            {
+                "id": "bells",
+                "name": "The Bells — Hyperjungle Scarp Foot & Intake Fringes",
+                "synthetic": "clivobredos_bells",
+                "summary": "Foot of the 3 km Wall inside the +529 m (1.50 atm, Af, 2,039 mm) hyperjungle canopy: 8-16 m violet-teal Andemouthos intake bells gaping north on lithophagic prop-holdfasts & crag-claw talons, 28 Siltovilos strainer fringes streaming inward on noon draw and outward with freezing mist on winter cold-breath nights, draft-horns, sump-sieve mats, and banking 6-limbed fang-gliders.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.42,
+                "understory_density": 0.18,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "husks",
+                "name": "The Husks — Landslide Husk-Road, Regenerating Lungs & Levtonemetos Mirror Shrine",
+                "synthetic": "clivobredos_husks",
+                "summary": "Eastern megabreccia rock-avalanche chute (+2,380 m, 1.19 atm, Cfb/Dfb): dozens of split, pressure-banded dead huscos ring-drums digested by ochre Marvosamos felt and grazed by pale 6-limbed ring-crawlers, Stage 1-3 young pioneer lungs regrowing from the lower talus, and a taboo left-handed Levtobredos mirror lung crowned by a Talovolci Levtonemetos omen shrine and lurking mouth-maw.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.16,
+                "understory_density": 0.12,
+                "landform": "karst",
+                "outcrop_density": 0.24,
+            },
+            {
+                "id": "mouths",
+                "name": "The Mouths — +3,001 m Paramo Lip, Cap-Clouds & Fall-Out Lawns",
+                "synthetic": "clivobredos_mouths",
+                "summary": "Rain-shadowed +3,001 m (1.10 atm, Dfb) E-W paramo lip plunging 1,850 m north into the diurnal cloud sea: rust-and-bone Uxomouthos mouths leaning SE downwind with wet black weeping collars, dug uelos karst-spring wells, standing noon cap-clouds, vivid green Gunglomagos hyperjungle-seedling fall-out lawns ringed by dew-coils, plume-chalices, plume-vanes & rime-scrolls, soaring 6-limbed flue-riders, and ambushing mouth-maws.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.30,
+                "understory_density": 0.14,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "stair",
+                "name": "The Stair — Cloud-Belt Ravines, Bredoladra Lung-Stair & Husk Bridge",
+                "synthetic": "clivobredos_stair",
+                "summary": "Mid-face cloud-belt rain maximum (+2,023 m, 1.24 atm, Cfa, 3,529 mm) where all 24 native Lung species co-occur: right-handed spiral cloud forest climbing lower lung rings, walkable Talovolci bredoladra timber-and-Scinropos lung-stair with sphincter rest shelves, a fallen 8 m huscos dead-lung ravine bridge, and a walkable live bore lined with condenser-vela and 6-limbed ring-crawlers.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.36,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+        ],
+    },
+    {
         "id": "copperglacier",
         "name": "Copper Glacier",
         "source": "biomes/copperglacier",
@@ -6520,6 +6602,430 @@ def _build_korona_station(biome: dict[str, Any], station: dict[str, Any], out_di
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
 
 
+def _build_clivobredos_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize high-resolution (2.0 m core + 32 m FarTerrain) krator-world stations for all 6 Clivobredos
+    ('The Cliff Lungs') scarp-foot, cloud-stair, paramo-mouth, husk-landslide, crest-hamlet & tin-flume stations."""
+    os.makedirs(out_dir, exist_ok=True)
+    kind = str(station["synthetic"])
+    half = 320.0
+    step = 2.0
+    box = [-half, -half, half, half]
+
+    def _lawn_mask(x: float, z: float, ox: float, oz: float, length: float, width: float) -> tuple[float, float]:
+        # SE downwind plume along NW->SE wind vector (0.622, 0.783)
+        wx, wz = 0.622, 0.783
+        cx = ox + wx * (length * 0.5 + 8.0)
+        cz = oz + wz * (length * 0.5 + 8.0)
+        dx, dz = x - cx, z - cz
+        u_par = (dx * wx + dz * wz) / max(length * 0.5, 1.0)
+        u_perp = (-dx * wz + dz * wx) / max(width * 0.5, 1.0)
+        qq = math.hypot(u_par, u_perp)
+        return (1.0 - _sm01(0.70, 1.08, qq)), qq
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0012, z * 0.0012, 9101)
+        n_med = _fbm2(x * 0.0062, z * 0.0062, 9209)
+        n_fin = _fbm2(x * 0.026, z * 0.026, 9317)
+
+        if kind == "clivobredos_mouths":
+            # +3,001 m E-W paramo lip (`z_rim ~ -56 m`) plunging 1,850 m north (`-Z`) into +1,250 m cloud sea!
+            z_rim = -56.0 + 16.0 * math.sin(x * 0.011) + 7.5 * n_med
+            for rx in (-128.0, -8.0, 118.0):
+                z_rim += 14.0 * math.exp(-((x - rx) / 24.0) ** 2)
+            over = z_rim - z  # > 0 north of lip (down the 3 km scarp face)
+
+            plat = 3001.0 + max(0.0, z - z_rim) * 0.028 + 3.2 * n_mac + 1.15 * n_med + 0.32 * n_fin
+            # Paramo sphagnum bog hollow in SW plateau
+            bog_d = math.hypot(x + 142.0 + 4.0 * n_med, z - 138.0 + 4.0 * n_fin)
+            bog_k = (1.0 - _sm01(24.0, 42.0, bog_d)) * (1.0 if over < -12.0 else 0.0)
+            plat -= 1.85 * bog_k
+
+            # Dug `uelos` karst-spring wells SE of Live Mouth #0 (-8, -42) and Live Mouth #1 (118, -40)
+            w0_d = math.hypot(x - 4.5, z + 26.5)
+            w1_d = math.hypot(x - 129.0, z + 24.5)
+            well_k = max(1.0 - _sm01(3.8, 7.2, w0_d), 1.0 - _sm01(3.2, 6.2, w1_d)) * (1.0 if over < 2.0 else 0.0)
+            plat -= 1.65 * well_k
+
+            if over <= 0.0:
+                h = plat
+            else:
+                drop_u = _sm01(0.0, 1850.0, over)
+                bench = -22.0 * math.sin(drop_u * math.pi * 6.0) * _sm01(0.03, 0.18, drop_u) * (1.0 - drop_u)
+                rav = 0.0
+                for rx in (-128.0, -8.0, 118.0):
+                    rav = max(rav, math.exp(-((x - rx - 9.0 * math.sin(over * 0.012)) / 26.0) ** 2))
+                scarp_flr = 1140.0 + 20.0 * n_mac + 6.0 * n_med
+                h = plat - (plat - scarp_flr) * (drop_u ** 0.74) + bench - 34.0 * rav * _sm01(6.0, 120.0, over)
+
+            w = -1e9
+            if over <= 1.0 and (w0_d < 5.4 or w1_d < 4.6):
+                w = 2999.95
+            elif bog_k > 0.42:
+                w = 2999.85
+
+            # SE Gunglomagos emerald breath-meadow plumes downwind of live mouths #0 & #1 (0 lawn at dead husk #-128!)
+            l0_w, q0 = _lawn_mask(x, z, -8.0, -42.0, 168.0, 54.0)
+            l1_w, q1 = _lawn_mask(x, z, 118.0, -40.0, 136.0, 44.0)
+            lawn_w = max(l0_w, l1_w) * (1.0 if over < 2.0 else 0.0)
+            frost_rim = max(
+                _sm01(0.75, 1.0, q0) * (1.0 - _sm01(1.0, 1.16, q0)),
+                _sm01(0.75, 1.0, q1) * (1.0 - _sm01(1.0, 1.16, q1)),
+            ) * (1.0 if over < 2.0 else 0.0)
+
+            c = _lerp3((0.18, 0.16, 0.10), (0.26, 0.22, 0.13), 0.45 + 0.45 * n_fin)  # golden-olive paramo tussock
+            if bog_k > 0.10:
+                c = _lerp3(c, (0.14, 0.18, 0.07), bog_k * 0.88)
+            if lawn_w > 0.04:
+                c = _lerp3(c, (0.09, 0.24, 0.065), lawn_w * 0.92)  # vivid jungle-green Gunglomagos lawn!
+            if frost_rim > 0.05:
+                c = _lerp3(c, (0.28, 0.22, 0.12), frost_rim * 0.65)
+            for mx, mz in ((-8.0, -42.0), (118.0, -40.0)):
+                cd = math.hypot(x - mx, z - mz)
+                if cd < 14.0:
+                    c = _lerp3(c, (0.045, 0.052, 0.042), 1.0 - _sm01(6.0, 14.0, cd))  # dark wet condensate mat
+            if over > 4.0:
+                c = _lerp3((0.14, 0.13, 0.12), (0.24, 0.22, 0.20), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "clivobredos_bells":
+            # +529 m hyperjungle scarp foot (`z < 24 m` canopy floor; `z > 24 m` steep 2,800 m megabreccia scarp rising south!)
+            up = z - (24.0 + 12.0 * math.sin(x * 0.013) + 6.5 * n_med)
+            flr = 529.0 + 2.4 * n_mac + 0.95 * n_med + 0.28 * n_fin - max(0.0, -up) * 0.018
+            for px, pz, pr in ((-12.0, -6.0, 10.5), (86.0, -2.0, 9.5)):
+                pd = math.hypot(x - px + 2.0 * n_fin, z - pz + 2.0 * n_med)
+                flr -= 1.35 * (1.0 - _sm01(pr * 0.55, pr, pd))
+
+            if up <= 0.0:
+                h = flr
+            else:
+                talus = 38.0 * _sm01(0.0, 68.0, up)
+                wall_u = _sm01(34.0, 2100.0, up)
+                bench = -24.0 * math.sin(wall_u * math.pi * 7.0) * _sm01(0.04, 0.25, wall_u)
+                rav = 0.0
+                for rx in (-105.0, -12.0, 86.0):
+                    rav = max(rav, math.exp(-((x - rx - 8.0 * math.sin(up * 0.014)) / 25.0) ** 2))
+                h = flr + talus + 2650.0 * (wall_u ** 0.82) + bench - 30.0 * rav * _sm01(12.0, 95.0, up)
+
+            w = -1e9
+            for px, pz, pr in ((-12.0, -6.0, 8.2), (86.0, -2.0, 7.4)):
+                if math.hypot(x - px, z - pz) < pr and up < 4.0:
+                    w = 528.25
+
+            c = _lerp3((0.045, 0.085, 0.038), (0.095, 0.145, 0.058), 0.45 + 0.45 * n_fin)
+            if up > 28.0:
+                moss_k = 1.0 - _sm01(60.0, 380.0, up)
+                c_rock = _lerp3((0.13, 0.125, 0.12), (0.22, 0.20, 0.18), 0.5 + 0.4 * n_med)
+                c = _lerp3(c_rock, (0.07, 0.13, 0.05), moss_k * 0.55)
+            return h, w, c
+
+        if kind == "clivobredos_stair":
+            # +2,023 m mid-face cloud-belt benches & twin ravines (`x ~ -16` live stair lung; `x ~ +48` husk bridge ravine!)
+            # Continuous north-facing scarp rising from +1,050 m (`-Z`) up to +3,260 m (`+Z`), centered at +2,023 m at `z = 0`!
+            u_sc = clamp_u = max(0.0, min(1.0, (z + 1850.0) / 3700.0))
+            base_sc = 1040.0 + 2220.0 * (clamp_u ** 0.92) + 8.0 * n_mac + 2.2 * n_med + 0.45 * n_fin
+            # 3 broad slump benches inside core view (`z ~ -118, 0, +122`) so spiral cloud forest & stair landings stand proudly
+            for bz in (-118.0, 0.0, 122.0):
+                bk = math.exp(-((z - bz) / 36.0) ** 2)
+                base_sc -= (z - bz) * 0.48 * bk
+
+            rav1_x = -16.0 + 9.0 * math.sin(z * 0.013)
+            rav2_x = 48.0 + 7.0 * math.cos(z * 0.015)
+            r1 = math.exp(-((x - rav1_x) / 21.0) ** 2)
+            r2 = math.exp(-((x - rav2_x) / 16.5) ** 2)
+            h = base_sc - 18.0 * r1 - 22.0 * r2
+
+            w = -1e9
+            c = _lerp3((0.065, 0.125, 0.048), (0.12, 0.175, 0.072), 0.45 + 0.45 * n_fin)
+            if r1 > 0.35 or r2 > 0.35 or abs(z) > 165.0:
+                c = _lerp3(c, (0.14, 0.135, 0.128), 0.68)
+            return h, w, c
+
+        if kind == "clivobredos_husks":
+            # +2,380 m landslide husk-chute & intact eastern buttress (`(64, 78)` +2,464 m) bearing taboo Levtobredos mirror lung + Levtonemetos shrine!
+            z_rim = 92.0 + 12.0 * math.sin(x * 0.012) + 6.0 * n_med
+            over = z_rim - z
+            plat = 2464.0 + max(0.0, z - z_rim) * 0.025 + 2.8 * n_mac + 1.0 * n_med + 0.32 * n_fin
+
+            # Untouched Levtonemetos mirror-mouth `uelos` pool at (75.5, 93.5)
+            mw_d = math.hypot(x - 75.5, z - 93.5)
+            plat -= 1.55 * (1.0 - _sm01(3.4, 6.4, mw_d)) * (1.0 if over < 4.0 else 0.0)
+
+            chute_w = math.exp(-((x + 12.0 - 10.0 * math.sin(z * 0.01)) / 64.0) ** 2)
+            if over <= 0.0:
+                h = plat - 14.0 * chute_w * _sm01(-28.0, 0.0, -over)
+            else:
+                # Gently sloping 22 deg sturzstrom talus fan inside core (`over = 0..240 m`) before plunging down scarp!
+                talus_drop = 155.0 * _sm01(0.0, 240.0, over) + 1150.0 * (_sm01(220.0, 1750.0, over) ** 0.78)
+                buttress_lift = 34.0 * math.exp(-((x - 64.0) / 36.0) ** 2) * (1.0 - _sm01(0.0, 260.0, over))
+                rumble = 2.4 * n_fin * chute_w * _sm01(5.0, 80.0, over)
+                h = plat - talus_drop + buttress_lift - 18.0 * chute_w * _sm01(0.0, 140.0, over) + rumble
+
+            w = 2462.95 if (mw_d < 4.8 and over < 3.0) else -1e9
+            l_mir, _ = _lawn_mask(x, z, 64.0, 82.0, 118.0, 38.0)
+            c = _lerp3((0.16, 0.15, 0.13), (0.24, 0.22, 0.19), 0.45 + 0.45 * n_fin)  # pale megabreccia sturzstrom talus
+            if over <= 0.0:
+                c = _lerp3((0.16, 0.15, 0.10), (0.22, 0.19, 0.12), 0.5 + 0.4 * n_fin)
+            if l_mir > 0.05 and over < 4.0:
+                c = _lerp3(c, (0.09, 0.22, 0.065), l_mir * 0.88)
+            return h, w, c
+
+        if kind == "clivobredos_mariobredos":
+            # +3,120 m Talovolci crest-well hamlet round Marios Bredos (`(-14, -76)`), stone uelos cistern `(-1.5, -55)` & 4 stepped drystone breath-terraces!
+            z_rim = -86.0 + 14.0 * math.sin(x * 0.011) + 6.0 * n_med + 12.0 * math.exp(-((x + 14.0) / 24.0) ** 2)
+            over = z_rim - z
+            plat = 3120.0 + max(0.0, z - z_rim) * 0.022 + 2.4 * n_mac + 0.85 * n_med + 0.25 * n_fin
+
+            # Stepped fog-irrigated drystone crop terraces (`x in [-6..+66], z in [-38..+26]`)
+            in_terr = (1.0 - _sm01(30.0, 38.0, abs(x - 30.0))) * (1.0 - _sm01(28.0, 35.0, abs(z + 6.0)))
+            if in_terr > 0.02 and over < -4.0:
+                t_step = math.floor((z + 38.0) / 15.0) * 1.15 + 3120.4
+                plat = plat * (1.0 - in_terr * 0.88) + t_step * (in_terr * 0.88)
+
+            # Stone-lined `uelos` reservoir SE of Marios Bredos at (-1.5, -55.0)
+            res_d = math.hypot(x + 1.5, z + 55.0)
+            plat -= 1.85 * (1.0 - _sm01(5.2, 8.6, res_d)) * (1.0 if over < 2.0 else 0.0)
+
+            if over <= 0.0:
+                h = plat
+            else:
+                drop_u = _sm01(0.0, 1880.0, over)
+                rav = math.exp(-((x + 14.0 - 8.0 * math.sin(over * 0.012)) / 26.0) ** 2)
+                h = plat - 1960.0 * (drop_u ** 0.74) - 32.0 * rav * _sm01(6.0, 120.0, over)
+
+            w = 3119.05 if (res_d < 6.6 and over < 1.0) else -1e9
+            lm_w, _ = _lawn_mask(x, z, -14.0, -76.0, 195.0, 66.0)
+            c = _lerp3((0.18, 0.16, 0.10), (0.25, 0.21, 0.13), 0.45 + 0.45 * n_fin)
+            if lm_w > 0.04 and over < 2.0:
+                c = _lerp3(c, (0.09, 0.23, 0.068), lm_w * 0.86)
+            if in_terr > 0.25 and over < -4.0:
+                c = _lerp3(c, (0.12, 0.18, 0.075), in_terr * 0.75)  # cultivated woad/weld/frostoat terrace loam
+            if math.hypot(x + 36.0, z + 34.0) < 28.0 and over < -4.0:
+                c = _lerp3(c, (0.17, 0.15, 0.13), 0.72)  # compacted hamlet flagstone & cobble yard
+            if over > 4.0:
+                c = _lerp3((0.14, 0.13, 0.12), (0.24, 0.22, 0.20), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        # `clivobredos_tin_flume` (+740 m Gowld Bruk cassiterite placer bar, viaduct pier & lower intake bells!)
+        up_tf = z - (42.0 + 10.0 * math.sin(x * 0.014) + 5.5 * n_med)
+        bench_h = 740.0 + 1.8 * n_mac + 0.75 * n_med + 0.24 * n_fin - max(0.0, -up_tf) * 0.016
+        st_x = -22.0 + 16.0 * math.sin(z * 0.015) + 3.5 * n_med
+        st_d = abs(x - st_x)
+        st_cut = 1.0 - _sm01(6.5, 16.5, st_d)
+        bench_h -= 2.15 * st_cut * (1.0 - _sm01(45.0, 90.0, up_tf))
+
+        if up_tf <= 0.0:
+            h = bench_h
+        else:
+            talus_tf = 34.0 * _sm01(0.0, 62.0, up_tf)
+            wall_tf = _sm01(32.0, 2050.0, up_tf)
+            rav_tf = max(
+                math.exp(-((x - 34.0) / 24.0) ** 2),
+                math.exp(-((x + 78.0) / 24.0) ** 2),
+                math.exp(-((x - st_x) / 20.0) ** 2),
+            )
+            h = bench_h + talus_tf + 2480.0 * (wall_tf ** 0.82) - 28.0 * rav_tf * _sm01(10.0, 95.0, up_tf)
+
+        w = (bench_h + 2.15 * st_cut - 0.85) if (st_d < 9.2 and up_tf < 18.0) else -1e9
+        c = _lerp3((0.055, 0.105, 0.044), (0.105, 0.155, 0.064), 0.45 + 0.45 * n_fin)
+        if st_d < 19.0 and up_tf < 24.0:
+            c = _lerp3(c, (0.18, 0.16, 0.14), 1.0 - _sm01(8.0, 19.0, st_d))  # cassiterite gravel bar
+        if up_tf > 26.0:
+            c = _lerp3((0.13, 0.125, 0.12), (0.22, 0.20, 0.18), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    nx = int(round((box[2] - box[0]) / step)) + 1
+    nz = int(round((box[3] - box[1]) / step)) + 1
+    heights: list[float] = []
+    waters: list[float] = []
+    uvs: list[float] = []
+    cols: list[float] = []
+    wet_any = False
+    for j in range(nz):
+        z = box[1] + j * step
+        for i in range(nx):
+            x = box[0] + i * step
+            h, w, c = eval_hw_col(x, z)
+            heights.append(h)
+            waters.append(w)
+            if w > h + 0.02:
+                wet_any = True
+            uvs.extend([i / float(nx - 1), j / float(nz - 1)])
+            cols.extend([c[0], c[1], c[2]])
+
+    hero_specs = {
+        "clivobredos_mouths": [
+            (-36.0, -14.0, -4.0, -44.0, "Paramo Lip — Steaming Uxomouthos Mouth, Uelos Well & Cloud Sea"),
+            (28.0, 22.0, 42.0, 38.0, "Gunglomagos Fall-Out Lawn, Dew-Coils, Plume-Chalices & Rime-Scrolls"),
+        ],
+        "clivobredos_bells": [
+            (-34.0, -24.0, -12.0, 26.0, "Andemouthos Intake Bells & Violet Strainer Fringes Among Hyperjungle Crowns"),
+            (58.0, -22.0, 86.0, 24.0, "East Bell Drip-Apron, Draft-Horns & Sump-Sieve Mats"),
+        ],
+        "clivobredos_stair": [
+            (-42.0, -34.0, -14.0, 22.0, "Cloud-Belt Ravine — Bredoladra Lung-Stair & Spiral Cloud Forest"),
+            (22.0, -36.0, 48.0, -8.0, "Fallen 8 m Huscos Dead-Lung Ravine Bridge & Husk-Velvet"),
+        ],
+        "clivobredos_husks": [
+            (-38.0, -56.0, -8.0, 12.0, "Sturzstrom Husk-Talus Chute & Regenerating Young Pioneer Lungs"),
+            (38.0, 108.0, 64.0, 82.0, "Taboo Left-Handed Levtobredos Mirror Lung & Levtonemetos Omen Shrine"),
+        ],
+        "clivobredos_mariobredos": [
+            (-46.0, -42.0, -10.0, -68.0, "Marios Bredos Great Mouth, Lung-Stair Guardhouse & Uelos Cistern"),
+            (-8.0, 28.0, 28.0, -8.0, "Fog-Irrigated Rinolinos Terraces, Ropewalk & Comb-Press House"),
+        ],
+        "clivobredos_tin_flume": [
+            (-48.0, -44.0, 16.0, 28.0, "Gowld Bruk Cassiterite Sluice, Ancient Viaduct Pier & Lower Bells"),
+            (8.0, 6.0, 34.0, 42.0, "Lower 1.46 atm Violet-Teal Intake Bell & Timber-Flume Mill"),
+        ],
+    }[kind]
+
+    views: list[dict[str, Any]] = []
+    for ex, ez, tx, tz, vname in hero_specs:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        es = max(eh, ew)
+        ts = max(th, tw)
+        views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(es + 5.4, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ts + 2.4, 1), round(tz, 1)],
+            "agl": 5.4,
+            "wet": False,
+        })
+    hero = views[0]
+
+    world_doc: dict[str, Any] = {
+        "format": "krator-world",
+        "version": 1,
+        "build": f"{biome['id']}-{station['id']}",
+        "box": box,
+        "origin": [0.0, 0.0, 0.0],
+        "convention": {
+            "units": "m",
+            "up": "+Y",
+            "lod": {"cell": 1200},
+            "colours": {"materials": "linear", "stage": "linear"},
+        },
+        "sections": {
+            "terrain": {"status": "ok"},
+            "stage": {"status": "ok"},
+            "items": {"status": "empty"},
+            "buckets": {"status": "empty"},
+        },
+        "errors": [],
+        "stats": {"items": 0, "instances": 0, "buckets": 0, "triangles": 0, "materials": 0, "textures": 0, "records": 0},
+        "textures": [],
+        "materials": [],
+        "items": [],
+        "buckets": [],
+        "terrain": {
+            "grid": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "heights": _pack_float32(heights),
+                "water": _pack_float32(waters) if wet_any else None,
+            }
+        },
+        "stage": {
+            "format": "krator-stage",
+            "version": 1,
+            "renderer": {"toneMapping": "ACESFilmic", "exposure": 1.0, "output": "sRGB"},
+            "lights": {
+                "directional": [{"dir": [-0.42, -0.70, 0.58], "colour": "#fff4de", "intensity": 2.4, "shadow": True}],
+                "hemisphere": [{"sky": "#8db7e8", "ground": "#34322c", "intensity": 0.65}],
+                "ambient": [],
+                "points": 0,
+            },
+            "fog": {"type": "exp2", "colour": "#b8c6d0", "density": 0.00016},
+            "background": "#84accf",
+            "environment": None,
+            "scenes": 1,
+            "sky": None,
+            "ground": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "uv": _pack_float32(uvs),
+                "colour": _pack_float32(cols),
+                "rays": "9/9",
+                "mesh": f"{biome['id']}_{station['id']}_terrain",
+                "material": {
+                    "type": "MeshStandardMaterial",
+                    "colour": "#ffffff",
+                    "map": None,
+                    "repeat": [1, 1],
+                    "offset": [0, 0],
+                    "flipY": True,
+                    "vertexColours": True,
+                    "roughness": 0.92,
+                    "hooked": False,
+                },
+            },
+        },
+    }
+
+    f_step = 32.0
+    f_half = 2240.0
+    f_nx = int(round((f_half * 2.0) / f_step)) + 1
+    f_nz = f_nx
+    f_h: list[float] = []
+    f_w: list[float] = []
+    f_c = bytearray(f_nx * f_nz * 3)
+    f_wet = 0
+    for j in range(f_nz):
+        z = -f_half + j * f_step
+        for i in range(f_nx):
+            x = -f_half + i * f_step
+            h, w, c = eval_hw_col(x, z)
+            f_h.append(h)
+            if w > h + 0.05:
+                f_w.append(w)
+                f_wet += 1
+            else:
+                f_w.append(-1e9)
+            o = (j * f_nx + i) * 3
+            f_c[o] = int(max(0.0, min(1.0, c[0])) * 255.0)
+            f_c[o + 1] = int(max(0.0, min(1.0, c[1])) * 255.0)
+            f_c[o + 2] = int(max(0.0, min(1.0, c[2])) * 255.0)
+
+    far_doc = {
+        "format": "krator-far-terrain",
+        "x0": -f_half,
+        "z0": -f_half,
+        "step": f_step,
+        "nx": f_nx,
+        "nz": f_nz,
+        "hole_box": box,
+        "heights": _pack_float32(f_h),
+        "water": _pack_float32(f_w) if f_wet > 0 else None,
+        "colour_rgb8": _pack_u8(bytes(f_c)),
+        "wet_cells": f_wet,
+    }
+
+    with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(world_doc, fh, separators=(",", ":"))
+    with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(far_doc, fh, separators=(",", ":"))
+    meta_doc_cb = {
+        "biome": biome["id"],
+        "station": station["id"],
+        "source": f"{biome['source']}/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+        "synthetic": kind,
+        "box": box,
+        "hero_view": hero,
+        "views": views,
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc_cb, fh, indent=2)
+    return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -6912,6 +7418,8 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_tectonic_basin_station(b, st, out_dir)
         elif str(b["id"]) == "korona":
             _build_korona_station(b, st, out_dir)
+        elif str(b["id"]) == "clivobredos":
+            _build_clivobredos_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T14:58:06",
-  "biome_count": 43,
-  "station_count": 244,
+  "generated": "2026-12-10T17:13:20",
+  "biome_count": 44,
+  "station_count": 250,
   "biomes": [
     {
       "id": "batteredisle",
@@ -1893,6 +1893,440 @@
             "errors": 0
           },
           "outcrop_density": 0.18
+        }
+      ]
+    },
+    {
+      "id": "clivobredos",
+      "name": "Clivobredos",
+      "source": "biomes/clivobredos",
+      "default_station": "mouths",
+      "region_note": "The Cliff Lungs (+529 to +3,120 m, 1.50 to 1.08 atm across the 3 km north-facing Southern Inner Wall scarp): coral-like right-handed clonal breathing flues banded by birth pressure (violet/teal -> sage -> ochre/rust/bone), driven by moist-adiabatic condensation (4-20 m3/day distilled Clivodeuos water & 290-1,160 kW dawn latent heat) and north-facing solar-chimney draw (standing noon cap-clouds & winter night cold-breath reversal), 24 strictly zero-glow breath-guild fungoids, 6-limbed flue-riders/ring-crawlers/mouth-maws, taboo left-handed Levtobredos mirror lungs, and Talovolci Cloud-Giant bredoladra lung-stairs, ropewalks & crest-well terraces.",
+      "sky_preset": {
+        "turbidity": 2.65,
+        "mie": 0.0095,
+        "hour": 11.8,
+        "fog_density": 0.00016,
+        "grass_tint": [
+          0.36,
+          0.5,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "tin-flume",
+          "name": "Gowld Bruk \u2014 Cassiterite Tin Sluice, Viaduct Pier & Lower Bells",
+          "summary": "The +740 m (1.46 atm, Af/Cfa) Talovolci-Voth border bench where the cassiterite-rich torrent Gowld Bruk braids past massive violet-teal Andemouthos intake bells and a moss-swallowed Ancient viaduct pier, with Talovolci placer-tin sluices, ship-timber flume mill, stamped tin pigs & Scinropos hawser reels.",
+          "source_page": "biomes/clivobredos",
+          "world_path": "res://data/biome-testbed/clivobredos/tin-flume/world.json",
+          "far_terrain_path": "res://data/biome-testbed/clivobredos/tin-flume/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Gowld Bruk Cassiterite Sluice, Ancient Viaduct Pier & Lower Bells",
+            "pos": [
+              -48.0,
+              744.4,
+              -44.0
+            ],
+            "target": [
+              16.0,
+              742.8,
+              28.0
+            ],
+            "agl": 5.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Gowld Bruk Cassiterite Sluice, Ancient Viaduct Pier & Lower Bells",
+              "pos": [
+                -48.0,
+                744.4,
+                -44.0
+              ],
+              "target": [
+                16.0,
+                742.8,
+                28.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            },
+            {
+              "name": "Lower 1.46 atm Violet-Teal Intake Bell & Timber-Flume Mill",
+              "pos": [
+                8.0,
+                745.6,
+                6.0
+              ],
+              "target": [
+                34.0,
+                742.8,
+                42.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.34,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "mariobredos",
+          "name": "Mariobredos \u2014 Great-Mouth Crest Hamlet, Ropewalk & Fog-Fed Terraces",
+          "summary": "Talovolci Cloud-Giant crest-well hamlet (+3,120 m, 1.08 atm, Dfb/Dsb) clustered round Marios Bredos (a veteran 6.2 m-bore great mouth weeping 18.8 m3/day of warm distilled water): lung-stair watch-guardhouse, stone uelos aqueduct cistern, Scinropos lung-skin ropewalk, Combocacos comb-press house, stepped drystone Rinolinos-guttered crop terraces, and highland goats.",
+          "source_page": "biomes/clivobredos",
+          "world_path": "res://data/biome-testbed/clivobredos/mariobredos/world.json",
+          "far_terrain_path": "res://data/biome-testbed/clivobredos/mariobredos/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Marios Bredos Great Mouth, Lung-Stair Guardhouse & Uelos Cistern",
+            "pos": [
+              -46.0,
+              3126.9,
+              -42.0
+            ],
+            "target": [
+              -10.0,
+              3123.1,
+              -68.0
+            ],
+            "agl": 5.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Marios Bredos Great Mouth, Lung-Stair Guardhouse & Uelos Cistern",
+              "pos": [
+                -46.0,
+                3126.9,
+                -42.0
+              ],
+              "target": [
+                -10.0,
+                3123.1,
+                -68.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            },
+            {
+              "name": "Fog-Irrigated Rinolinos Terraces, Ropewalk & Comb-Press House",
+              "pos": [
+                -8.0,
+                3128.6,
+                28.0
+              ],
+              "target": [
+                28.0,
+                3125.1,
+                -8.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.38,
+          "understory_density": 0.14,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "bells",
+          "name": "The Bells \u2014 Hyperjungle Scarp Foot & Intake Fringes",
+          "summary": "Foot of the 3 km Wall inside the +529 m (1.50 atm, Af, 2,039 mm) hyperjungle canopy: 8-16 m violet-teal Andemouthos intake bells gaping north on lithophagic prop-holdfasts & crag-claw talons, 28 Siltovilos strainer fringes streaming inward on noon draw and outward with freezing mist on winter cold-breath nights, draft-horns, sump-sieve mats, and banking 6-limbed fang-gliders.",
+          "source_page": "biomes/clivobredos",
+          "world_path": "res://data/biome-testbed/clivobredos/bells/world.json",
+          "far_terrain_path": "res://data/biome-testbed/clivobredos/bells/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Andemouthos Intake Bells & Violet Strainer Fringes Among Hyperjungle Crowns",
+            "pos": [
+              -34.0,
+              534.3,
+              -24.0
+            ],
+            "target": [
+              -12.0,
+              532.5,
+              26.0
+            ],
+            "agl": 5.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Andemouthos Intake Bells & Violet Strainer Fringes Among Hyperjungle Crowns",
+              "pos": [
+                -34.0,
+                534.3,
+                -24.0
+              ],
+              "target": [
+                -12.0,
+                532.5,
+                26.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            },
+            {
+              "name": "East Bell Drip-Apron, Draft-Horns & Sump-Sieve Mats",
+              "pos": [
+                58.0,
+                534.1,
+                -22.0
+              ],
+              "target": [
+                86.0,
+                532.0,
+                24.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.42,
+          "understory_density": 0.18,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "husks",
+          "name": "The Husks \u2014 Landslide Husk-Road, Regenerating Lungs & Levtonemetos Mirror Shrine",
+          "summary": "Eastern megabreccia rock-avalanche chute (+2,380 m, 1.19 atm, Cfb/Dfb): dozens of split, pressure-banded dead huscos ring-drums digested by ochre Marvosamos felt and grazed by pale 6-limbed ring-crawlers, Stage 1-3 young pioneer lungs regrowing from the lower talus, and a taboo left-handed Levtobredos mirror lung crowned by a Talovolci Levtonemetos omen shrine and lurking mouth-maw.",
+          "source_page": "biomes/clivobredos",
+          "world_path": "res://data/biome-testbed/clivobredos/husks/world.json",
+          "far_terrain_path": "res://data/biome-testbed/clivobredos/husks/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Sturzstrom Husk-Talus Chute & Regenerating Young Pioneer Lungs",
+            "pos": [
+              -38.0,
+              2353.7,
+              -56.0
+            ],
+            "target": [
+              -8.0,
+              2416.0,
+              12.0
+            ],
+            "agl": 5.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Sturzstrom Husk-Talus Chute & Regenerating Young Pioneer Lungs",
+              "pos": [
+                -38.0,
+                2353.7,
+                -56.0
+              ],
+              "target": [
+                -8.0,
+                2416.0,
+                12.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            },
+            {
+              "name": "Taboo Left-Handed Levtobredos Mirror Lung & Levtonemetos Omen Shrine",
+              "pos": [
+                38.0,
+                2461.2,
+                108.0
+              ],
+              "target": [
+                64.0,
+                2497.7,
+                82.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.16,
+          "understory_density": 0.12,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.24
+        },
+        {
+          "id": "mouths",
+          "name": "The Mouths \u2014 +3,001 m Paramo Lip, Cap-Clouds & Fall-Out Lawns",
+          "summary": "Rain-shadowed +3,001 m (1.10 atm, Dfb) E-W paramo lip plunging 1,850 m north into the diurnal cloud sea: rust-and-bone Uxomouthos mouths leaning SE downwind with wet black weeping collars, dug uelos karst-spring wells, standing noon cap-clouds, vivid green Gunglomagos hyperjungle-seedling fall-out lawns ringed by dew-coils, plume-chalices, plume-vanes & rime-scrolls, soaring 6-limbed flue-riders, and ambushing mouth-maws.",
+          "source_page": "biomes/clivobredos",
+          "world_path": "res://data/biome-testbed/clivobredos/mouths/world.json",
+          "far_terrain_path": "res://data/biome-testbed/clivobredos/mouths/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Paramo Lip \u2014 Steaming Uxomouthos Mouth, Uelos Well & Cloud Sea",
+            "pos": [
+              -36.0,
+              3008.7,
+              -14.0
+            ],
+            "target": [
+              -4.0,
+              3004.0,
+              -44.0
+            ],
+            "agl": 5.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Paramo Lip \u2014 Steaming Uxomouthos Mouth, Uelos Well & Cloud Sea",
+              "pos": [
+                -36.0,
+                3008.7,
+                -14.0
+              ],
+              "target": [
+                -4.0,
+                3004.0,
+                -44.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            },
+            {
+              "name": "Gunglomagos Fall-Out Lawn, Dew-Coils, Plume-Chalices & Rime-Scrolls",
+              "pos": [
+                28.0,
+                3009.4,
+                22.0
+              ],
+              "target": [
+                42.0,
+                3006.6,
+                38.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.3,
+          "understory_density": 0.14,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "stair",
+          "name": "The Stair \u2014 Cloud-Belt Ravines, Bredoladra Lung-Stair & Husk Bridge",
+          "summary": "Mid-face cloud-belt rain maximum (+2,023 m, 1.24 atm, Cfa, 3,529 mm) where all 24 native Lung species co-occur: right-handed spiral cloud forest climbing lower lung rings, walkable Talovolci bredoladra timber-and-Scinropos lung-stair with sphincter rest shelves, a fallen 8 m huscos dead-lung ravine bridge, and a walkable live bore lined with condenser-vela and 6-limbed ring-crawlers.",
+          "source_page": "biomes/clivobredos",
+          "world_path": "res://data/biome-testbed/clivobredos/stair/world.json",
+          "far_terrain_path": "res://data/biome-testbed/clivobredos/stair/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Cloud-Belt Ravine \u2014 Bredoladra Lung-Stair & Spiral Cloud Forest",
+            "pos": [
+              -42.0,
+              2201.3,
+              -34.0
+            ],
+            "target": [
+              -14.0,
+              2206.2,
+              22.0
+            ],
+            "agl": 5.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Cloud-Belt Ravine \u2014 Bredoladra Lung-Stair & Spiral Cloud Forest",
+              "pos": [
+                -42.0,
+                2201.3,
+                -34.0
+              ],
+              "target": [
+                -14.0,
+                2206.2,
+                22.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            },
+            {
+              "name": "Fallen 8 m Huscos Dead-Lung Ravine Bridge & Husk-Velvet",
+              "pos": [
+                22.0,
+                2205.2,
+                -36.0
+              ],
+              "target": [
+                48.0,
+                2198.6,
+                -8.0
+              ],
+              "agl": 5.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.36,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
         }
       ]
     },

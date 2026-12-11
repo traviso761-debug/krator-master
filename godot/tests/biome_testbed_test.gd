@@ -12,7 +12,7 @@ extends SceneTree
 const BiomeTestbedNav := preload("res://krator/biome_testbed_nav.gd")
 
 const REQUIRED_BIOMES := [
-	"batteredisle", "bowl-sedesert", "catch", "copperglacier", "crater-drylands", "eastabyss", "ebadlands", "ehighlands",
+	"batteredisle", "bowl-sedesert", "catch", "clivobredos", "copperglacier", "crater-drylands", "eastabyss", "ebadlands", "ehighlands",
 	"firebliss", "galvanic", "geyser", "godshearth", "godstep", "godthrone", "hearths", "highrift", "k-guilin", "korona",
 	"labyrinth", "loom-chasms", "nhighlands", "northern-hyperjungle", "nwbay", "nwlowlands", "oidong", "opalvalley",
 	"rheolith", "rift", "riftrim", "ringisles", "savage-hyperjungle", "savannah-rim", "seouterwall", "shighlands", "siphon-pits", "slabfields",

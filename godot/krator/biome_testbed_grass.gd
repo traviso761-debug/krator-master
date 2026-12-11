@@ -359,6 +359,12 @@ static func _eco_mode_for(bid: String, moist: float, sid := "") -> float:
 		if sid in ["silkhead", "summit", "hoar"]:
 			return 3.0 # high tepui lip turf & bog fellfield
 		return 1.0 if moist > 0.20 else 0.0 # acid black-peat moor & abyssal rainforest sedge
+	if bid == "clivobredos":
+		if sid in ["bells", "tin-flume"]:
+			return 1.0 if moist > 0.22 else 0.0 # humid hyperjungle floor & stream-bench sward
+		if sid == "stair":
+			return 1.0 # bryophyte cloud-belt bench sedge
+		return 3.0 # golden-olive +3,000 m paramo tussock & breath-meadow sward
 	if moist > 0.35:
 		return 1.0 # moist sedge
 	if bid in ["xanadu", "oidong"]:
@@ -426,6 +432,15 @@ static func _eval_grass_suitability(smp: RefCounted, wx: float, wz: float) -> Ve
 	if OS.get_environment("KRATOR_RS_PASS") != "0":
 		if (bid0 == "throne" and sid0 in ["caldera-rim", "ash-plume", "lava-delta", "rift-vents"]) or (bid0 == "geyser" and sid0 == "ice"):
 			return Vector4(0.0, 0.0, 0.0, 1.0)
+	if bid0 == "clivobredos" and OS.get_environment("KRATOR_CB_PASS") != "0":
+		if sid0 == "husks":
+			var z_rim_cb := 92.0 + 12.0 * sin(wx * 0.012)
+			if z_rim_cb - wz > 2.0:
+				return Vector4(0.0, 0.0, 0.0, 1.0) # raw sturzstrom husk-landslide talus chute is bare rock & huscos drums
+		elif sid0 == "mariobredos" and Vector2(wx + 36.0, wz + 34.0).length() < 26.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # compacted Talovolci flagstone hamlet yard
+		elif sid0 == "tin-flume" and absf(wx - (-22.0 + 16.0 * sin(wz * 0.015))) < 18.0:
+			return Vector4(0.0, 0.0, 0.0, 1.0) # Gowld Bruk cassiterite placer gravel bar
 	if bid0 == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0":
 		if sid0 == "hoar":
 			var hm: float = float(smp.call("shore_moisture", wx, wz))
@@ -750,8 +765,8 @@ static func _build_all_buffers(smp: RefCounted, cam_pos: Vector3) -> Dictionary:
 
 			if rr_on and sid_g in ["barrens", "pass"]:
 				continue
-			if bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0":
-				# Dedicated `kr_ground_pass.gd` places bevelled orthoquartzite slab clasts, 3D peat hummocks & leaf-litter clusters (suppress polka-dot cube grid)
+			if (bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0") or (bid == "clivobredos" and OS.get_environment("KRATOR_CB_PASS") != "0"):
+				# Dedicated `kr_ground_pass.gd` / `cb_ground_pass.gd` places bevelled slab clasts, 3D hummocks & shed husk shards (suppress polka-dot cube grid)
 				continue
 			if stand == "treeless":
 				var on_ov_glacier_snow := (bid == "opalvalley" and str(smp.get("station_id")) == "glacier" and ((wx > -356.0 and absf(wz) < 340.0) or (gcol.b > 0.34 and gcol.b > gcol.r * 1.03)))

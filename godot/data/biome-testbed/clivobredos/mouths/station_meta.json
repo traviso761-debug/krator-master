@@ -1,0 +1,60 @@
+{
+  "biome": "clivobredos",
+  "station": "mouths",
+  "source": "biomes/clivobredos/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+  "synthetic": "clivobredos_mouths",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Paramo Lip \u2014 Steaming Uxomouthos Mouth, Uelos Well & Cloud Sea",
+    "pos": [
+      -36.0,
+      3008.7,
+      -14.0
+    ],
+    "target": [
+      -4.0,
+      3004.0,
+      -44.0
+    ],
+    "agl": 5.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Paramo Lip \u2014 Steaming Uxomouthos Mouth, Uelos Well & Cloud Sea",
+      "pos": [
+        -36.0,
+        3008.7,
+        -14.0
+      ],
+      "target": [
+        -4.0,
+        3004.0,
+        -44.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    },
+    {
+      "name": "Gunglomagos Fall-Out Lawn, Dew-Coils, Plume-Chalices & Rime-Scrolls",
+      "pos": [
+        28.0,
+        3009.4,
+        22.0
+      ],
+      "target": [
+        42.0,
+        3006.6,
+        38.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

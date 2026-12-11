@@ -143,11 +143,11 @@ func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 	var stand: String = str(sampler.get("stand_mode")) if sampler != null else "open"
 	var is_dense_ringsea := bid in [
 		"savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "ringisles", "hyperjungle"
-	] or (bid == "throne" and sid not in ["caldera-rim", "ash-plume"]) or (bid == "geyser" and sid in ["steampits", "cove", "stills", "corona"]) or (bid == "korona" and sid in ["planthell", "hollow", "sima"])
+	] or (bid == "throne" and sid not in ["caldera-rim", "ash-plume"]) or (bid == "geyser" and sid in ["steampits", "cove", "stills", "corona"]) or (bid == "korona" and sid in ["planthell", "hollow", "sima"]) or (bid == "clivobredos" and sid in ["bells", "tin-flume"])
 	var is_lush := is_dense_ringsea or bid in [
 		"eastabyss", "batteredisle", "catch", "oidong", "ehighlands", "xanadu", "rift", "bowl-sedesert"
-	] or (bid == "opalvalley" and sid != "glacier") or (bid == "highrift" and sid in ["valley", "mirror"]) or (bid == "geyser" and sid == "basin") or (bid == "korona" and sid in ["basin", "summit", "silkhead"])
-	if not is_lush or (stand == "treeless" and bid != "korona") or sid == "caldera-rim":
+	] or (bid == "opalvalley" and sid != "glacier") or (bid == "highrift" and sid in ["valley", "mirror"]) or (bid == "geyser" and sid == "basin") or (bid == "korona" and sid in ["basin", "summit", "silkhead"]) or (bid == "clivobredos" and sid in ["mouths", "mariobredos", "stair"])
+	if not is_lush or (stand == "treeless" and bid not in ["korona", "clivobredos"]) or sid == "caldera-rim":
 		_populate_mmi(butterfly_mmi, [], [], [])
 		_populate_mmi(dragonfly_mmi, [], [], [])
 		_populate_mmi(firefly_mmi, [], [], [])
@@ -230,7 +230,8 @@ func setup_for_biome_station(biome_id: String, sampler: RefCounted) -> void:
 			df_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_dc, sc_dc, sc_dc)), Vector3(wx, gh + rng.randf_range(1.2, 3.4), wz)))
 			df_cols.append(Color(0.14, 0.88, 0.82) if (i % 8 == 0) else Color(0.94, 0.62, 0.16))
 			df_cust.append(Color(rng.randf(), rng.randf_range(2.2, 6.2), rng.randf_range(0.85, 1.60), rng.randf()))
-		if i % 2 == 0:
+		if i % 2 == 0 and bid != "clivobredos":
+			# Clivobredos canon rule (owner, 2026-11-02): NOTHING GLOWS — zero bioluminescent fireflies!
 			var sc_f: float = rng.randf_range(0.09, 0.18)
 			ff_xforms.append(Transform3D(Basis.IDENTITY.scaled(Vector3(sc_f, sc_f, sc_f)), Vector3(wx, gh + rng.randf_range(0.8, 4.4), wz)))
 			ff_cols.append(Color(0.56, 1.0, 0.30) if (i % 3 != 0) else Color(0.20, 0.96, 0.84))

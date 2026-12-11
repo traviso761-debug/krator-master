@@ -171,7 +171,7 @@ func rebuild_for_station(center_pos: Vector3) -> void:
 	var is_lb := (bid == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0")
 	var is_ae := (bid in ["ebadlands", "eastabyss", "bowl-sedesert"] and OS.get_environment("KRATOR_AE_PASS") != "0")
 	var is_tb := (bid in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0") or is_ae
-	var is_rs := ((bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0") or (bid in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0") or (bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0"))
+	var is_rs := ((bid in ["geyser", "k-guilin", "northern-hyperjungle", "nwbay", "ringisles", "savage-hyperjungle", "swbay", "throne"] and OS.get_environment("KRATOR_RS_PASS") != "0") or (bid in ["nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands"] and OS.get_environment("KRATOR_HL_PASS") != "0") or (bid == "korona" and OS.get_environment("KRATOR_KR_PASS") != "0") or (bid == "clivobredos" and OS.get_environment("KRATOR_CB_PASS") != "0"))
 	var ov_vein_mode := 0.0
 	if is_ov:
 		ov_vein_mode = 2.0 if sid in ["lowerbed", "riftmouth"] else 1.0
