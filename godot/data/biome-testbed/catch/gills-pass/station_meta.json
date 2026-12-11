@@ -1,0 +1,56 @@
+{
+  "biome": "catch",
+  "station": "gills-pass",
+  "page": "biomes/xanadu/dist/xanadu-gills.html",
+  "box": [
+    1756,
+    -1500,
+    2436,
+    -820
+  ],
+  "hero_view": {
+    "name": "Ice pipes at the glacier's edge",
+    "pos": [
+      2065.56,
+      5977.13,
+      -1111.9
+    ],
+    "target": [
+      2125.08,
+      6068.69,
+      -1216.06
+    ],
+    "agl": 17.72,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Ice pipes at the glacier's edge",
+      "pos": [
+        2065.56,
+        5977.13,
+        -1111.9
+      ],
+      "target": [
+        2125.08,
+        6068.69,
+        -1216.06
+      ],
+      "agl": 17.72,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 7,
+    "instances": 317,
+    "buckets": 12,
+    "triangles": 153057,
+    "materials": 129,
+    "textures": 52,
+    "records": 71,
+    "errors": 0,
+    "hazards": 2
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

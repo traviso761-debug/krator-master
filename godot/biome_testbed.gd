@@ -18,10 +18,28 @@ const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const GrassScript := preload("res://krator/biome_testbed_grass.gd")
 const UnderstoryScript := preload("res://krator/biome_testbed_understory.gd")
 const LandformsScript := preload("res://krator/biome_testbed_landforms.gd")
-const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const XaStationLookScript := preload("res://xanadu/xa_station_look.gd")
 const OvStationLookScript := preload("res://opalvalley/ov_station_look.gd")
 const GhStationLookScript := preload("res://godshearth/gh_station_look.gd")
+const RfStationLookScript := preload("res://rift/rf_station_look.gd")
+const RrStationLookScript := preload("res://riftrim/rr_station_look.gd")
+const MvgRegionLookScript := preload("res://mountain_volcano_glacier/mvg_region_look.gd")
+const GvStationLookScript := preload("res://galvanic/gv_station_look.gd")
+const LbStationLookScript := preload("res://labyrinth/lb_station_look.gd")
+const CtStationLookScript := preload("res://catch_twins_bowl/ct_station_look.gd")
+const TwStationLookScript := preload("res://catch_twins_bowl/tw_station_look.gd")
+const BcRegionLookScript := preload("res://catch_twins_bowl/bc_region_look.gd")
+const OhRegionLookScript := preload("res://oidong_highrift/oh_region_look.gd")
+const TbRegionLookScript := preload("res://tectonic_basin/tb_region_look.gd")
+const AeRegionLookScript := preload("res://arid_east/ae_region_look.gd")
+const RsRegionLookScript := preload("res://ring_sea_hyperjungle/rs_region_look.gd")
+const HlRegionLookScript := preload("res://highlands_lowlands/hl_region_look.gd")
+const HgThermosynthScript := preload("res://hearths_gills/hg_thermosynth_and_gills.gd")
+const CdRegionLookScript := preload("res://crater_drylands/cd_region_look.gd")
+const SrRegionLookScript := preload("res://savannah_rim/sr_region_look.gd")
+const RhVolcanicPassScript := preload("res://rheolith/rh_volcanic_pass.gd")
+const VlLavaPassScript := preload("res://volcanic_lava/vl_lava_pass.gd")
+const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
 
@@ -42,10 +60,29 @@ var sampler: RefCounted = null
 var grass_pass: Node3D = null
 var understory_pass: Node3D = null
 var landform_pass: Node3D = null
-var micro_fauna_pass: Node3D = null
 var xa_station_pass: Node3D = null
 var ov_station_pass: Node3D = null
 var gh_station_pass: Node3D = null
+var rf_station_pass: Node3D = null
+var rr_station_pass: Node3D = null
+var mvg_region_pass: Node3D = null
+var gv_station_pass: Node3D = null
+var lb_station_pass: Node3D = null
+var ct_station_pass: Node3D = null
+var tw_station_pass: Node3D = null
+var bc_region_pass: Node3D = null
+var oh_region_pass: Node3D = null
+var tb_region_pass: Node3D = null
+var ae_region_pass: Node3D = null
+var rs_region_pass: Node3D = null
+var hl_region_pass: Node3D = null
+var hg_thermosynth_pass: Node3D = null
+var cd_region_pass: Node3D = null
+var sr_region_pass: Node3D = null
+var rh_volcanic_pass: Node3D = null
+var vl_lava_pass: Node3D = null
+var micro_fauna_pass: Node3D = null
+var _dirty_passes := {}
 var _core_terrain_mat: ShaderMaterial = null
 var _core_world_uv_fit := Vector4.ZERO
 var _core_clamp_map_uv := false
@@ -98,7 +135,13 @@ var _shot_path := ""
 var _shot_frames := 0
 var _batch_jobs: Array = []
 var _batch_idx := -1
+var _station_pois: Array = []
 var _atm_clock := 0.0
+var _sculpted_core_y := PackedFloat32Array()
+var _sculpted_core_v_at := PackedInt32Array()
+var _far_grid_y := PackedFloat32Array()
+var _far_grid_dims := Vector2i.ZERO
+var _far_grid_origin_step := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -122,6 +165,8 @@ func _ready() -> void:
 			sky._update()
 		if _init_hide_ui and host_ui != null:
 			host_ui.set_chrome_visible(false)
+			if _shot_path != "":
+				host_ui.visible = false
 		if _init_open_nav:
 			toggle_nav_drawer(true)
 
@@ -183,15 +228,19 @@ func _setup_sky() -> void:
 		sky.sun.directional_shadow_blend_splits = true
 	if sky.env != null:
 		sky.env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		sky.env.tonemap_agx_contrast = 1.18
-		sky.env.ambient_light_sky_contribution = 0.86
-		sky.env.ambient_light_color = Color(0.74, 0.72, 0.66)
-		sky.env.ambient_light_energy = 1.26
+		sky.env.tonemap_agx_contrast = 1.24
+		sky.env.ambient_light_sky_contribution = 0.96
+		sky.env.ambient_light_color = Color(0.56, 0.55, 0.52)
+		sky.env.ambient_light_energy = 1.02
+		sky.env.glow_bloom = 0.0
+		sky.env.glow_intensity = 0.18
+		sky.env.glow_hdr_threshold = 1.50
+		sky.env.glow_hdr_luminance_cap = 5.5
 		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and DisplayServer.get_name() != "headless":
 			sky.env.ssao_enabled = true
 			sky.env.ssao_radius = 1.05
-			sky.env.ssao_intensity = 1.18
-			sky.env.ssao_power = 1.35
+			sky.env.ssao_intensity = 1.22
+			sky.env.ssao_power = 1.38
 
 
 func _setup_walker_and_camera() -> void:
@@ -284,9 +333,6 @@ func _setup_passes() -> void:
 	grass_pass.name = "GrassPass"
 	add_child(grass_pass)
 
-	micro_fauna_pass = MicroFaunaScript.new()
-	micro_fauna_pass.name = "MicroFaunaPass"
-	add_child(micro_fauna_pass)
 	xa_station_pass = XaStationLookScript.new()
 	xa_station_pass.name = "XaStationLookPass"
 	add_child(xa_station_pass)
@@ -298,6 +344,82 @@ func _setup_passes() -> void:
 	gh_station_pass = GhStationLookScript.new()
 	gh_station_pass.name = "GhStationLookPass"
 	add_child(gh_station_pass)
+
+	rf_station_pass = RfStationLookScript.new()
+	rf_station_pass.name = "RfStationLookPass"
+	add_child(rf_station_pass)
+
+	rr_station_pass = RrStationLookScript.new()
+	rr_station_pass.name = "RrStationLookPass"
+	add_child(rr_station_pass)
+
+	mvg_region_pass = MvgRegionLookScript.new()
+	mvg_region_pass.name = "MvgRegionLookPass"
+	add_child(mvg_region_pass)
+
+	gv_station_pass = GvStationLookScript.new()
+	gv_station_pass.name = "GvStationLookPass"
+	add_child(gv_station_pass)
+
+	lb_station_pass = LbStationLookScript.new()
+	lb_station_pass.name = "LbStationLookPass"
+	add_child(lb_station_pass)
+
+	ct_station_pass = CtStationLookScript.new()
+	ct_station_pass.name = "CtStationLookPass"
+	add_child(ct_station_pass)
+
+	tw_station_pass = TwStationLookScript.new()
+	tw_station_pass.name = "TwStationLookPass"
+	add_child(tw_station_pass)
+
+	bc_region_pass = BcRegionLookScript.new()
+	bc_region_pass.name = "BcRegionLookPass"
+	add_child(bc_region_pass)
+
+	oh_region_pass = OhRegionLookScript.new()
+	oh_region_pass.name = "OhRegionLookPass"
+	add_child(oh_region_pass)
+
+	tb_region_pass = TbRegionLookScript.new()
+	tb_region_pass.name = "TbRegionLookPass"
+	add_child(tb_region_pass)
+
+	ae_region_pass = AeRegionLookScript.new()
+	ae_region_pass.name = "AeRegionLookPass"
+	add_child(ae_region_pass)
+
+	rs_region_pass = RsRegionLookScript.new()
+	rs_region_pass.name = "RsRegionLookPass"
+	add_child(rs_region_pass)
+
+	hl_region_pass = HlRegionLookScript.new()
+	hl_region_pass.name = "HlRegionLookPass"
+	add_child(hl_region_pass)
+
+	hg_thermosynth_pass = HgThermosynthScript.new()
+	hg_thermosynth_pass.name = "HgThermosynthAndGillsPass"
+	add_child(hg_thermosynth_pass)
+
+	cd_region_pass = CdRegionLookScript.new()
+	cd_region_pass.name = "CdRegionLookPass"
+	add_child(cd_region_pass)
+
+	sr_region_pass = SrRegionLookScript.new()
+	sr_region_pass.name = "SrRegionLookPass"
+	add_child(sr_region_pass)
+
+	rh_volcanic_pass = RhVolcanicPassScript.new()
+	rh_volcanic_pass.name = "RhVolcanicPass"
+	add_child(rh_volcanic_pass)
+
+	vl_lava_pass = VlLavaPassScript.new()
+	vl_lava_pass.name = "VlLavaPass"
+	add_child(vl_lava_pass)
+
+	micro_fauna_pass = MicroFaunaScript.new()
+	micro_fauna_pass.name = "MicroFaunaPass"
+	add_child(micro_fauna_pass)
 
 
 func _setup_ui() -> void:
@@ -482,6 +604,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		push_error("BiomeTestbed: no station in biome '%s'" % biome_id)
 		return false
 
+	var prev_biome_id := current_biome_id
 	current_biome_rec = b_rec
 	current_station_rec = s_rec
 	current_biome_id = str(b_rec.get("id", ""))
@@ -495,6 +618,8 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		far_terrain_root.remove_child(ch2)
 		ch2.free()
 	world_root = null
+	if prev_biome_id != "" and prev_biome_id != current_biome_id:
+		_release_cross_biome_static_caches(prev_biome_id)
 
 	var wpath := str(s_rec.get("world_path", ""))
 	var fpath := str(s_rec.get("far_terrain_path", ""))
@@ -513,15 +638,25 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	sampler.call("setup", b_rec, s_rec, world_root, wpath, fpath)
 	_sanitize_imported_flora(world_root)
 	# 2b. The station's hazards (its export's `hazards` section), live for the walker
+	# (suppress synthetic KHazardLook combat-footprint discs so broad exported climate/scald volumes never float or glow at night)
 	if hazard_world != null:
-		hazard_world.queue_free()
+		if hazard_world.get_parent() != null:
+			hazard_world.get_parent().remove_child(hazard_world)
+		hazard_world.free()
 	hazard_world = KHazardWorld.attach(self, world_root)
+	if hazard_world != null and hazard_world.hazards != null:
+		hazard_world.hazards.looks = false
 
 	# 3. Upgrade core Terrain material to PBR `biome_testbed_ground.gdshader` + ensure StaticBody3D collision + water polish
+	_sculpted_core_y = PackedFloat32Array()
+	_sculpted_core_v_at = PackedInt32Array()
+	_far_grid_y = PackedFloat32Array()
+	_far_grid_dims = Vector2i.ZERO
 	_upgrade_core_terrain_and_water(world_root)
 
-	# 4. Build seamless +-2.24 km `FarTerrain` & `FarWater` horizon mesh around core box
+	# 4. Build seamless +-2.24 km `FarTerrain` & `FarWater` horizon mesh around core box, then conform `flow` rivers & cliff falls!
 	_build_far_terrain(fpath)
+	_conform_water_flows_to_terrain(world_root)
 
 	# 5. Apply biome sky & atmosphere preset
 	_apply_biome_sky(b_rec)
@@ -555,6 +690,102 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			eye_v = gh_cam["eye"]
 			tgt_v = gh_cam["target"]
 			used_curated = true
+	elif current_biome_id == "rift":
+		var rf_cam := RfStationLookScript.curated_hero_override(current_station_id, sampler)
+		if rf_cam.has("eye") and rf_cam.has("target"):
+			eye_v = rf_cam["eye"]
+			tgt_v = rf_cam["target"]
+			used_curated = true
+	elif current_biome_id == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		var rr_cam := RrStationLookScript.curated_hero_override(current_station_id, sampler)
+		if rr_cam.has("eye") and rr_cam.has("target"):
+			eye_v = rr_cam["eye"]
+			tgt_v = rr_cam["target"]
+			used_curated = true
+	elif current_biome_id in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0":
+		var mvg_cam := MvgRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if mvg_cam.has("eye") and mvg_cam.has("target"):
+			eye_v = mvg_cam["eye"]
+			tgt_v = mvg_cam["target"]
+			used_curated = true
+	elif current_biome_id == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+		var gv_cam := GvStationLookScript.curated_hero_override(current_station_id, sampler)
+		if gv_cam.has("eye") and gv_cam.has("target"):
+			eye_v = gv_cam["eye"]
+			tgt_v = gv_cam["target"]
+			used_curated = true
+	elif current_biome_id == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+		var lb_cam := LbStationLookScript.curated_hero_override(current_station_id, sampler)
+		if lb_cam.has("eye") and lb_cam.has("target"):
+			eye_v = lb_cam["eye"]
+			tgt_v = lb_cam["target"]
+			used_curated = true
+	elif current_biome_id == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		var ct_cam := CtStationLookScript.curated_hero_override(current_station_id, sampler)
+		if ct_cam.has("eye") and ct_cam.has("target"):
+			eye_v = ct_cam["eye"]
+			tgt_v = ct_cam["target"]
+			used_curated = true
+	elif current_biome_id == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		var tw_cam := TwStationLookScript.curated_hero_override(current_station_id, sampler)
+		if tw_cam.has("eye") and tw_cam.has("target"):
+			eye_v = tw_cam["eye"]
+			tgt_v = tw_cam["target"]
+			used_curated = true
+	elif current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
+		var bc_cam := BcRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if bc_cam.has("eye") and bc_cam.has("target"):
+			eye_v = bc_cam["eye"]
+			tgt_v = bc_cam["target"]
+			used_curated = true
+	elif current_biome_id in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0":
+		var oh_cam := OhRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if oh_cam.has("eye") and oh_cam.has("target"):
+			eye_v = oh_cam["eye"]
+			tgt_v = oh_cam["target"]
+			used_curated = true
+	elif current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		var tb_cam := TbRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if tb_cam.has("eye") and tb_cam.has("target"):
+			eye_v = tb_cam["eye"]
+			tgt_v = tb_cam["target"]
+			used_curated = true
+	elif current_biome_id in ["ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+		var ae_cam := AeRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if ae_cam.has("eye") and ae_cam.has("target"):
+			eye_v = ae_cam["eye"]
+			tgt_v = ae_cam["target"]
+			used_curated = true
+	elif RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
+		var rs_cam := RsRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if rs_cam.has("eye") and rs_cam.has("target"):
+			eye_v = rs_cam["eye"]
+			tgt_v = rs_cam["target"]
+			used_curated = true
+	elif HlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_HL_PASS") != "0":
+		var hl_cam := HlRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if hl_cam.has("eye") and hl_cam.has("target"):
+			eye_v = hl_cam["eye"]
+			tgt_v = hl_cam["target"]
+			used_curated = true
+	elif CdRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_CD_PASS") != "0":
+		var cd_cam := CdRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if cd_cam.has("eye") and cd_cam.has("target"):
+			eye_v = cd_cam["eye"]
+			tgt_v = cd_cam["target"]
+			used_curated = true
+	elif SrRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_SR_PASS") != "0":
+		var sr_cam := SrRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if sr_cam.has("eye") and sr_cam.has("target"):
+			eye_v = sr_cam["eye"]
+			tgt_v = sr_cam["target"]
+			used_curated = true
+	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
+		var hg_cam := HgThermosynthScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if hg_cam.has("eye") and hg_cam.has("target"):
+			eye_v = hg_cam["eye"]
+			tgt_v = hg_cam["target"]
+			used_curated = true
 	if not used_curated:
 		var ground_at_eye: float = float(sampler.call("terrain_h", eye_v.x, eye_v.z))
 		var water_at_eye: float = float(sampler.call("water_h", eye_v.x, eye_v.z))
@@ -574,45 +805,346 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			# On level valley floors, keep both the foreground floor flora and full canopy in frame
 			tgt_v.y = ground_at_tgt + 10.5
 	_pose_camera_and_walker(eye_v, tgt_v, false)
+	_suppress_broken_cross_biome_export_flora(world_root)
 
-	# 7. Bind all look-dev enhancement passes synchronously (+ Xanadu & Opal Valley station PBR/photonic/dream passes)
+	# 7. Bind all look-dev enhancement passes synchronously (+ recycle inactive passes to keep RAM < 950 MB across all 42 biomes!)
 	if xa_station_pass != null:
 		if current_biome_id == "xanadu" and OS.get_environment("KRATOR_XA_PASS") != "0":
+			_dirty_passes["xa_station_pass"] = true
 			var xst: Dictionary = xa_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
 			print("xa_station_look (%s): dressed %d buckets, %d items (%d pipes grounded, %d orientalist trees, %d orientalist clusters)" % [
 				current_station_id, int(xst.get("buckets_dressed", 0)), int(xst.get("items_dressed", 0)),
 				int(xst.get("pipes_grounded", 0)), int(xst.get("oriental_trees", 0)), int(xst.get("oriental_clusters", 0))
 			])
 		else:
-			xa_station_pass.call("clear_pass")
+			_recycle_inactive_pass("xa_station_pass", XaStationLookScript, "XaStationLookPass")
 	if ov_station_pass != null:
 		if current_biome_id == "opalvalley" and OS.get_environment("KRATOR_OPAL_PASS") != "0":
+			_dirty_passes["ov_station_pass"] = true
 			var ost: Dictionary = ov_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
 			print("ov_station_look (%s): dressed %d buckets, %d items (%d opal trees, %d opal clusters)" % [
 				current_station_id, int(ost.get("buckets_dressed", 0)), int(ost.get("items_dressed", 0)),
 				int(ost.get("opal_trees", 0)), int(ost.get("opal_clusters", 0))
 			])
 		else:
-			ov_station_pass.call("clear_pass")
+			_recycle_inactive_pass("ov_station_pass", OvStationLookScript, "OvStationLookPass")
 	if gh_station_pass != null:
 		if current_biome_id == "godshearth" and OS.get_environment("KRATOR_GH_PASS") != "0":
+			_dirty_passes["gh_station_pass"] = true
 			var gst: Dictionary = gh_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
 			print("gh_station_look (%s): dressed %d buckets, %d items, %d springs (%d hearth trees, %d clusters)" % [
 				current_station_id, int(gst.get("buckets_dressed", 0)), int(gst.get("items_dressed", 0)),
 				int(gst.get("springs_dressed", 0)), int(gst.get("hearth_trees", 0)), int(gst.get("hearth_clusters", 0))
 			])
 		else:
-			gh_station_pass.call("clear_pass")
+			_recycle_inactive_pass("gh_station_pass", GhStationLookScript, "GhStationLookPass")
+	if rf_station_pass != null:
+		if current_biome_id == "rift" and OS.get_environment("KRATOR_RF_PASS") != "0":
+			_dirty_passes["rf_station_pass"] = true
+			var rst: Dictionary = rf_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("rf_station_look (%s [%s]): dressed %d buckets, %d items (%d alien trees, %d clusters, %d fauna)" % [
+				current_station_id, str(rst.get("guild", "")), int(rst.get("buckets_dressed", 0)),
+				int(rst.get("items_dressed", 0)), int(rst.get("alien_trees", 0)),
+				int(rst.get("alien_clusters", 0)), int(rst.get("fauna_total", 0))
+			])
+		else:
+			_recycle_inactive_pass("rf_station_pass", RfStationLookScript, "RfStationLookPass")
+	if rr_station_pass != null:
+		if current_biome_id == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+			_dirty_passes["rr_station_pass"] = true
+			var rrst: Dictionary = rr_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("rr_station_look (%s [%s]): dressed %d buckets, %d items, %d water (%d rim trees, %d clusters, %d fauna)" % [
+				current_station_id, str(rrst.get("rim", "")), int(rrst.get("buckets_dressed", 0)),
+				int(rrst.get("items_dressed", 0)), int(rrst.get("water_surfaces_built", 0)),
+				int(rrst.get("rim_trees", 0)), int(rrst.get("rim_clusters", 0)), int(rrst.get("fauna_total", 0))
+			])
+		else:
+			_recycle_inactive_pass("rr_station_pass", RrStationLookScript, "RrStationLookPass")
+	if mvg_region_pass != null:
+		if current_biome_id in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0":
+			_dirty_passes["mvg_region_pass"] = true
+			var mvgst: Dictionary = mvg_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("mvg_region_look (%s/%s): dressed %d buckets, %d items, %d water, %d landmarks, %d steam" % [
+				current_biome_id, current_station_id, int(mvgst.get("buckets_dressed", 0)),
+				int(mvgst.get("items_dressed", 0)), int(mvgst.get("water_surfaces", 0)),
+				int(mvgst.get("landmarks_built", 0)), int(mvgst.get("steam_plumes", 0))
+			])
+		else:
+			_recycle_inactive_pass("mvg_region_pass", MvgRegionLookScript, "MvgRegionLookPass")
+	if gv_station_pass != null:
+		if current_biome_id == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+			_dirty_passes["gv_station_pass"] = true
+			var gvst: Dictionary = gv_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("gv_station_look (%s): dressed %d buckets, %d items, %d water, %d landmarks (%d colonies, %d clusters, %d fauna)" % [
+				current_station_id, int(gvst.get("buckets_dressed", 0)), int(gvst.get("items_dressed", 0)),
+				int(gvst.get("water_surfaces", 0)), int(gvst.get("landmarks_built", 0)),
+				int(gvst.get("arch_colonies", 0)), int(gvst.get("clusters", 0)), int(gvst.get("fauna_total", 0))
+			])
+		else:
+			_recycle_inactive_pass("gv_station_pass", GvStationLookScript, "GvStationLookPass")
+	if lb_station_pass != null:
+		if current_biome_id == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+			_dirty_passes["lb_station_pass"] = true
+			var lbst: Dictionary = lb_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("lb_station_look (%s): dressed %d buckets (%d arch), %d items, %d water (%d trees, %d clusters, %d melons, %d tarn, %d fauna)" % [
+				current_station_id, int(lbst.get("buckets_dressed", 0)), int(lbst.get("host_arch_buckets", 0)),
+				int(lbst.get("items_dressed", 0)), int(lbst.get("water_surfaces", 0)),
+				int(lbst.get("steppe_trees", 0)), int(lbst.get("steppe_clusters", 0)),
+				int(lbst.get("wild_melon_patches", 0)), int(lbst.get("pit_tarn_iridescent", 0)),
+				int(lbst.get("fauna_total", 0))
+			])
+		else:
+			_recycle_inactive_pass("lb_station_pass", LbStationLookScript, "LbStationLookPass")
+	if ct_station_pass != null:
+		if current_biome_id == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+			_dirty_passes["ct_station_pass"] = true
+			var ctst: Dictionary = ct_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("ct_station_look (%s): %d compounds, %d hero stations, %d caravan rigs, %d trees, %d understory, %d fauna (stalkers pruned=%d)" % [
+				current_station_id, int(ctst.get("compounds_placed", 0)), int(ctst.get("hero_stations_placed", 0)),
+				int(ctst.get("caravan_rigs", 0)), int(ctst.get("trees_placed", 0)), int(ctst.get("understory_placed", 0)),
+				int(ctst.get("fauna_total", 0)), int(ctst.get("stalkers_pruned", 0))
+			])
+		else:
+			_recycle_inactive_pass("ct_station_pass", CtStationLookScript, "CtStationLookPass")
+	if tw_station_pass != null:
+		if current_biome_id == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+			_dirty_passes["tw_station_pass"] = true
+			var twst: Dictionary = tw_station_pass.call("apply_station", current_station_id, world_root, sampler, cam)
+			print("tw_station_look (%s): %d compounds, %d hero stations, %d caravan rigs, %d trees, %d understory, %d fauna (erebus=%d)" % [
+				current_station_id, int(twst.get("compounds_placed", 0)), int(twst.get("hero_stations_placed", 0)),
+				int(twst.get("caravan_rigs", 0)), int(twst.get("trees_placed", 0)), int(twst.get("understory_placed", 0)),
+				int(twst.get("fauna_total", 0)), int(twst.get("erebus_chimneys", 0))
+			])
+		else:
+			_recycle_inactive_pass("tw_station_pass", TwStationLookScript, "TwStationLookPass")
+	if bc_region_pass != null:
+		if current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
+			_dirty_passes["bc_region_pass"] = true
+			var bcst: Dictionary = bc_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("bc_region_look (%s/%s): %d compounds, %d hero stations, %d caravan rigs, %d trees, %d understory, %d fauna" % [
+				current_biome_id, current_station_id, int(bcst.get("compounds_placed", 0)), int(bcst.get("hero_stations_placed", 0)),
+				int(bcst.get("caravan_rigs", 0)), int(bcst.get("trees_placed", 0)), int(bcst.get("understory_placed", 0)),
+				int(bcst.get("fauna_total", 0))
+			])
+		else:
+			_recycle_inactive_pass("bc_region_pass", BcRegionLookScript, "BcRegionLookPass")
+	if oh_region_pass != null:
+		if current_biome_id in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0":
+			_dirty_passes["oh_region_pass"] = true
+			var ohst: Dictionary = oh_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("oh_region_look (%s/%s): dressed %d buckets, %d items, %d landmarks, %d shrines, %d trees, %d understory, %d fauna" % [
+				current_biome_id, current_station_id, int(ohst.get("buckets_dressed", 0)), int(ohst.get("items_dressed", 0)),
+				int(ohst.get("landmarks_built", 0)), int(ohst.get("shrines_placed", 0)), int(ohst.get("trees_placed", 0)),
+				int(ohst.get("understory_placed", 0)), int(ohst.get("fauna_total", 0))
+			])
+		else:
+			_recycle_inactive_pass("oh_region_pass", OhRegionLookScript, "OhRegionLookPass")
+	if tb_region_pass != null:
+		if current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+			_dirty_passes["tb_region_pass"] = true
+			var tbst: Dictionary = tb_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler)
+			print("tb_region_look (%s/%s): %d buckets, %d hydrated, %d homestead, %d cables, %d alien flora, %d yuni flora" % [
+				current_biome_id, current_station_id, int(tbst.get("upgraded_buckets", 0)),
+				int(tbst.get("hydrated_sites", 0)), int(tbst.get("homestead_pieces", 0)),
+				int(tbst.get("cables_built", 0)), int(tbst.get("alien_flora", 0)), int(tbst.get("yuni_flora", 0))
+			])
+		else:
+			_recycle_inactive_pass("tb_region_pass", TbRegionLookScript, "TbRegionLookPass")
+	if ae_region_pass != null:
+		if current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+			_dirty_passes["ae_region_pass"] = true
+			var aest: Dictionary = ae_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("ae_region_look (%s/%s): %d near/%d mid/%d far landforms, %d trees, %d understory, %d fauna (%.0f%% terr), %d setpieces, shimmer=%s, %d sand devils" % [
+				current_biome_id, current_station_id,
+				int(aest.get("near_landforms", 0)), int(aest.get("mid_landforms", 0)), int(aest.get("far_landforms", 0)),
+				int(aest.get("trees_placed", 0)), int(aest.get("understory_placed", 0)),
+				int(aest.get("fauna_total", 0)), float(aest.get("terrestrial_species_ratio", 1.0)) * 100.0,
+				int(aest.get("setpieces_placed", 0)), str(aest.get("shimmer_active", false)), int(aest.get("sand_devils_spawned", 0))
+			])
+		else:
+			_recycle_inactive_pass("ae_region_pass", AeRegionLookScript, "AeRegionLookPass")
+	if rs_region_pass != null:
+		if RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
+			_dirty_passes["rs_region_pass"] = true
+			var rsst: Dictionary = rs_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("rs_region_look (%s/%s): %d near/%d mid/%d far landforms, %d far hypertrees, %d trees, %d understory, %d fauna (%.0f%% terr), %d geysers/%d springs, %d boats" % [
+				current_biome_id, current_station_id,
+				int(rsst.get("near_landforms", 0)), int(rsst.get("mid_landforms", 0)), int(rsst.get("far_landforms", 0)),
+				int(rsst.get("far_hypertrees", 0)), int(rsst.get("trees_placed", 0)), int(rsst.get("understory_placed", 0)),
+				int(rsst.get("fauna_total", 0)), float(rsst.get("terrestrial_species_ratio", 1.0)) * 100.0,
+				int(rsst.get("geysers_active", 0)), int(rsst.get("springs_active", 0)), int(rsst.get("boats_moored", 0))
+			])
+		else:
+			_recycle_inactive_pass("rs_region_pass", RsRegionLookScript, "RsRegionLookPass")
+	if hl_region_pass != null:
+		if HlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_HL_PASS") != "0":
+			_dirty_passes["hl_region_pass"] = true
+			var hlst: Dictionary = hl_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam)
+			print("hl_region_look (%s/%s): %d buckets, %d landforms, %d trees (+%d far), %d understory, %d fauna (%.0f%% terr), %d setpieces" % [
+				current_biome_id, current_station_id,
+				int(hlst.get("upgraded_buckets", 0)), int(hlst.get("landforms_built", 0)),
+				int(hlst.get("trees_placed", 0)), int(hlst.get("far_trees_placed", 0)),
+				int(hlst.get("understory_placed", 0)), int(hlst.get("fauna_total", 0)),
+				float(hlst.get("terrestrial_fauna_ratio", 0.0)) * 100.0, int(hlst.get("setpieces_placed", 0))
+			])
+		else:
+			_recycle_inactive_pass("hl_region_pass", HlRegionLookScript, "HlRegionLookPass")
+	if cd_region_pass != null:
+		if CdRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_CD_PASS") != "0":
+			_dirty_passes["cd_region_pass"] = true
+			var cdst: Dictionary = cd_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("cd_region_look (%s/%s): %d buckets, %d/%d/%d landforms, %d trees, %d understory, %d fauna (%.0f%% terr), %d setpieces, %d trade, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(cdst.get("buckets_dressed", 0)), int(cdst.get("near_landforms", 0)), int(cdst.get("mid_landforms", 0)), int(cdst.get("far_landforms", 0)),
+				int(cdst.get("trees_placed", 0)), int(cdst.get("understory_placed", 0)),
+				int(cdst.get("fauna_total", 0)), float(cdst.get("terrestrial_fauna_ratio", 0.75)) * 100.0,
+				int(cdst.get("setpieces_placed", 0)), int(cdst.get("trade_props", 0)), int(cdst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("cd_region_pass", CdRegionLookScript, "CdRegionLookPass")
+	if sr_region_pass != null:
+		if SrRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_SR_PASS") != "0":
+			_dirty_passes["sr_region_pass"] = true
+			var srst: Dictionary = sr_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("sr_region_look (%s/%s): %d buckets, %d/%d/%d landforms, %d trees, %d understory, %d fauna (%.0f%% terr), %d setpieces, %d trade, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(srst.get("buckets_dressed", 0)), int(srst.get("near_landforms", 0)), int(srst.get("mid_landforms", 0)), int(srst.get("far_landforms", 0)),
+				int(srst.get("trees_placed", 0)), int(srst.get("understory_placed", 0)),
+				int(srst.get("fauna_total", 0)), float(srst.get("terrestrial_fauna_ratio", 0.75)) * 100.0,
+				int(srst.get("setpieces_placed", 0)), int(srst.get("trade_props", 0)), int(srst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("sr_region_pass", SrRegionLookScript, "SrRegionLookPass")
+	if hg_thermosynth_pass != null:
+		if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
+			_dirty_passes["hg_thermosynth_pass"] = true
+			var hgst: Dictionary = hg_thermosynth_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("hg_thermosynth (%s/%s [%s/%s]): hearths=%d dead=%d stills=%d glass=%d pipes=%d lamps=%d candles=%d siphons=%d waxpots=%d bellows=%d trade=%d hazards=%d" % [
+				current_biome_id, current_station_id, str(hgst.get("family", "")), str(hgst.get("subkind", "")),
+				int(hgst.get("hearth_trees", 0)), int(hgst.get("stalkdead_ring_count", 0)),
+				int(hgst.get("still_trees", 0)), int(hgst.get("stillglass_trees", 0)),
+				int(hgst.get("gill_pipes", 0)), int(hgst.get("gill_lamps", 0)),
+				int(hgst.get("candles_lit", 0)), int(hgst.get("siphon_trees", 0)),
+				int(hgst.get("siphon_waxpots", 0)), int(hgst.get("siphon_bellows", 0)),
+				int(hgst.get("trade_props", 0)), int(hgst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("hg_thermosynth_pass", HgThermosynthScript, "HgThermosynthAndGillsPass")
+	if rh_volcanic_pass != null:
+		if RhVolcanicPassScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_RH_PASS") != "0":
+			_dirty_passes["rh_volcanic_pass"] = true
+			var rhst: Dictionary = rh_volcanic_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("rh_volcanic (%s/%s [%s]): live=%d (coral=%d wire=%d foam=%d creep=%d) byprod=%d (egg=%d collar=%d bism=%d scar=%d blister=%d comb=%d skin=%d etch=%d) rigs=%d hazards=%d" % [
+				current_biome_id, current_station_id, str(rhst.get("subkind", "")),
+				int(rhst.get("live_guilds", 0)), int(rhst.get("chokecoral", 0)), int(rhst.get("wirevein", 0)),
+				int(rhst.get("foamreef", 0)), int(rhst.get("fluxcreeper", 0)),
+				int(rhst.get("surface_byproducts", 0)), int(rhst.get("staregg", 0)), int(rhst.get("throatcollar", 0)),
+				int(rhst.get("bismuthnest", 0)), int(rhst.get("scarplug", 0)), int(rhst.get("bellblister", 0)),
+				int(rhst.get("combplate", 0)), int(rhst.get("throatskin", 0)), int(rhst.get("etchhalo", 0)),
+				int(rhst.get("trade_rigs_and_goods", 0)), int(rhst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("rh_volcanic_pass", RhVolcanicPassScript, "RhVolcanicPass")
+	if vl_lava_pass != null:
+		if VlLavaPassScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_LAVA_PASS") != "0":
+			_dirty_passes["vl_lava_pass"] = true
+			var vlst: Dictionary = vl_lava_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("vl_lava (%s/%s [%s]): surfaces=%d upgraded=%d klava_cells=%d cones=%d lights=%d steam=%d hazards=%d" % [
+				current_biome_id, current_station_id, str(vlst.get("subkind", "")),
+				int(vlst.get("lava_surfaces", 0)), int(vlst.get("upgraded_meshes", 0)),
+				int(vlst.get("klava_cells", 0)), int(vlst.get("spatter_cones", 0)),
+				int(vlst.get("omni_lights", 0)), int(vlst.get("steam_plumes", 0)), int(vlst.get("hazards", 0))
+			])
+		else:
+			_recycle_inactive_pass("vl_lava_pass", VlLavaPassScript, "VlLavaPass")
+	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id)
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
+	landform_pass.visible = landforms_visible and (not is_ug)
+	understory_pass.visible = (cohorts_visible or understory_visible) and (not is_ug)
+	grass_pass.visible = grass_visible and (not is_ug)
 	if micro_fauna_pass != null:
 		micro_fauna_pass.call("setup_for_biome_station", current_biome_id, sampler)
-		micro_fauna_pass.visible = micro_fauna_visible
+		micro_fauna_pass.visible = micro_fauna_visible and (not is_ug)
 
 	# 8. Refresh HostUI POIs, Minimap & Summary
 	_refresh_station_ui(station_center)
 	return true
+
+
+func _recycle_inactive_pass(prop_name: String, script_res: Script, node_name: String) -> void:
+	var cur := get(prop_name) as Node3D
+	if cur == null:
+		return
+	if not bool(_dirty_passes.get(prop_name, false)):
+		return
+	_dirty_passes.erase(prop_name)
+	if cur.has_method("clear_pass"):
+		cur.call("clear_pass")
+	remove_child(cur)
+	cur.free()
+	var fresh := script_res.new() as Node3D
+	fresh.name = node_name
+	add_child(fresh)
+	set(prop_name, fresh)
+	# Also release heavy static unparented GLB scene caches when leaving Caravan/Catch/Twins/Bowl biomes
+	if prop_name in ["ct_station_pass", "tw_station_pass", "bc_region_pass"] and not (
+		bool(_dirty_passes.get("ct_station_pass", false))
+		or bool(_dirty_passes.get("tw_station_pass", false))
+		or bool(_dirty_passes.get("bc_region_pass", false))
+	):
+		for sp_path: String in ["res://krator/caravan_spawner.gd", "res://catch_twins_bowl/ctb_caravans_and_fauna.gd"]:
+			var sc: Script = load(sp_path) as Script
+			if sc == null:
+				continue
+			for cname: String in ["_proto_cache", "_pack_cache", "_setpiece_cache", "_trade_cache"]:
+				var dc_v: Variant = sc.get(cname)
+				if dc_v is Dictionary:
+					var dc := dc_v as Dictionary
+					for v_n: Variant in dc.values():
+						if is_instance_valid(v_n) and v_n is Node and (v_n as Node).get_parent() == null:
+							(v_n as Node).free()
+					dc.clear()
+			if sp_path.ends_with("ctb_caravans_and_fauna.gd"):
+				sc.set("_setpiece_loaded", false)
+
+
+func _release_cross_biome_static_caches(prev_bid: String) -> void:
+	for rec: Array in [
+		["res://krator/ktex_wire.gd", ["_tex_cache", "_packs"], ""],
+		["res://krator/kproc_mesh.gd", ["_tex_cache", "_lib_cache"], ""],
+		["res://arid_east/ae_fauna_and_sites.gd", ["_glb_cache", "_fauna_pbr_mats"], ""],
+		["res://tectonic_basin/tb_fauna_and_homesteads.gd", ["_glb_scene_cache", "_hexapod_fallback_mats"], ""],
+		["res://ring_sea_hyperjungle/rs_fauna_and_sites.gd", ["_fauna_pbr_mats"], ""],
+		["res://oidong_highrift/oh_serene_fauna.gd", ["_trail_cache"], "_trail_loaded"],
+		["res://krator/trailside_setpieces.gd", ["_glb_root_cache", "_loaded_glbs"], ""],
+		["res://krator/catch_bowl_network.gd", ["_kit_proto_cache", "_loaded_kit_glbs"], ""],
+	]:
+		var sc: Script = load(str(rec[0])) as Script
+		if sc == null:
+			continue
+		for cname: String in (rec[1] as Array):
+			var dv: Variant = sc.get(cname)
+			if dv is Dictionary:
+				var d := dv as Dictionary
+				for vn: Variant in d.values():
+					if is_instance_valid(vn) and vn is Node and (vn as Node).get_parent() == null:
+						(vn as Node).free()
+				d.clear()
+		var flag_nm := str(rec[2])
+		if flag_nm != "":
+			sc.set(flag_nm, false)
+	var hl_sc: Script = load("res://highlands_lowlands/hl_fauna_and_sites.gd") as Script
+	if hl_sc != null:
+		var fsc: Variant = hl_sc.get("_frontier_scene")
+		if is_instance_valid(fsc) and fsc is Node and (fsc as Node).get_parent() == null:
+			(fsc as Node).free()
+		hl_sc.set("_frontier_scene", null)
+	if prev_bid == "xanadu":
+		var xa_sc: Script = load("res://xanadu/xa_pbr_materials.gd") as Script
+		if xa_sc != null:
+			xa_sc.set("_shared_instance", null)
 
 
 func _sanitize_imported_atmos(wroot: Node3D) -> void:
@@ -698,9 +1230,9 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 			if V.size() < 3:
 				continue
 
-			var is_solid_host := bid_str.contains("host") or bid_str.contains("rock") or bid_str.contains("stone") or bid_str.contains("cliff") or bid_str.contains("alcove") or bid_str.contains("arcade") or bid_str.contains("pipe") or bid_str.contains("gill") or bid_str.contains("candle") or str(bmeta.get("kit", "")) == "host"
+			var is_solid_host := bid_str.contains("host") or bid_str.contains("rock") or bid_str.contains("stone") or bid_str.contains("cliff") or bid_str.contains("alcove") or bid_str.contains("arcade") or bid_str.contains("pipe") or bid_str.contains("gill") or bid_str.contains("candle") or bid_str.contains("pueblo") or bid_str.contains("gate") or bid_str.contains("stack") or str(bmeta.get("kit", "")) == "host"
 			if is_solid_host:
-				var s_step := maxi(1, int(V.size() / 3000))
+				var s_step := maxi(1, int(V.size() / 24000))
 				for vi: int in range(0, V.size(), s_step):
 					var wp_s := mi.position + V[vi]
 					support_cells[_support_cell(wp_s.x, wp_s.y, wp_s.z)] = true
@@ -870,8 +1402,16 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 		var buf := mm.buffer
 		var aabb := mm.mesh.get_aabb()
 		var is_struct_stem := iid_str.contains("trunk") or iid_str.contains("rod") or iid_str.contains("stems") or iid_str.contains("limb") or iid_str.contains("branch") or iid_str.contains("culm")
+		var is_wood_3d := iid_str.contains(":bark") or iid_str.contains(":root") or iid_str.contains(":trumpet") or str(imeta.get("family", "")) == "bark" or (is_struct_stem and maxf(aabb.size.x, aabb.size.z) > 2.5)
+		var wood_verts := PackedVector3Array()
+		var wood_v_step := 1
+		if is_wood_3d and mm.mesh is ArrayMesh and (mm.mesh as ArrayMesh).get_surface_count() > 0:
+			var w_arr := (mm.mesh as ArrayMesh).surface_get_arrays(0)
+			if w_arr.size() > Mesh.ARRAY_VERTEX and w_arr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				wood_verts = w_arr[Mesh.ARRAY_VERTEX]
+				wood_v_step = maxi(1, int(wood_verts.size() / 900))
 
-		# Sample mean AGL & register grounded tall stems (palms, calamites, tree-ferns, pillars) into support_cells
+		# Sample mean AGL & register grounded tall stems and 3D branching tree boughs into support_cells
 		var agl_sum := 0.0
 		var agl_cnt := 0
 		if not is_dyn:
@@ -880,7 +1420,9 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 				if o_s + 11 >= buf.size():
 					break
 				var w_pos := Vector3(mmi.position.x + buf[o_s + 3], mmi.position.y + buf[o_s + 7], mmi.position.z + buf[o_s + 11])
+				var col_x := Vector3(buf[o_s], buf[o_s + 4], buf[o_s + 8])
 				var col_y := Vector3(buf[o_s + 1], buf[o_s + 5], buf[o_s + 9])
+				var col_z := Vector3(buf[o_s + 2], buf[o_s + 6], buf[o_s + 10])
 				var p_a := w_pos + col_y * aabb.position.y
 				var p_b := w_pos + col_y * (aabb.position.y + aabb.size.y)
 				var bot_y := minf(p_a.y, p_b.y)
@@ -889,15 +1431,33 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 				if i_s < 32:
 					agl_sum += (w_pos.y - gh_s)
 					agl_cnt += 1
-				if bot_y <= gh_s + 3.2 and top_y >= gh_s + 2.4:
+				if bot_y <= gh_s + 3.6 and top_y >= gh_s + 2.0:
 					var seg_len := maxf(p_a.distance_to(p_b), 1.0)
 					var n_seg := clampi(int(ceil(seg_len / 2.8)), 1, 20)
 					for ks: int in range(n_seg + 1):
 						var ps := p_a.lerp(p_b, float(ks) / float(n_seg))
 						support_cells[_support_cell(ps.x, ps.y, ps.z)] = true
+					if not wood_verts.is_empty():
+						for wvi: int in range(0, wood_verts.size(), wood_v_step):
+							var lv := wood_verts[wvi]
+							var wp_v := w_pos + col_x * lv.x + col_y * lv.y + col_z * lv.z
+							support_cells[_support_cell(wp_v.x, wp_v.y, wp_v.z)] = true
 			if is_struct_stem:
 				struct_stem_mmis.append(mmi)
-			filter_candidates.append(mmi)
+			var keep_aerial_tb := (
+				current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"]
+				and (
+					iid_str.contains("loom-chasms/")
+					or iid_str.contains("siphon/")
+					or iid_str.contains("slabfields/")
+					or iid_str.contains("lichen")
+					or iid_str.contains("pleatcol")
+					or iid_str.contains("hwthorn")
+					or iid_str.contains("dikesilk")
+				)
+			)
+			if not keep_aerial_tb:
+				filter_candidates.append(mmi)
 
 		if mmi.material_override is ShaderMaterial:
 			var sm_i := mmi.material_override as ShaderMaterial
@@ -916,8 +1476,6 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 						dup_mats[mkey] = dm
 					mmi.material_override = dup_mats[mkey]
 			elif sm_i.shader != null and sm_i.shader.resource_path.ends_with("bark.gdshader"):
-				# BIO.beam('rod'/'twig') packs [2*r0, L, 2*r1] into scale on a centered [-0.5..+0.5] cylinder;
-				# enable circular base-to-tip taper so angled branches never render as wide flat elliptical planks!
 				var is_beam_cyl := (not is_dyn) and absf(aabb.position.y + 0.5) < 0.08 and absf(aabb.size.y - 1.0) < 0.08 and (iid_str.contains("rod") or iid_str.contains("stems") or iid_str.contains("twig") or iid_str.contains("culm"))
 				if is_beam_cyl:
 					var bkey := "beam|%d" % sm_i.get_instance_id()
@@ -928,7 +1486,6 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 					mmi.material_override = dup_mats[bkey]
 
 	# Propagate support along elevated structural branches/rods/culms (e.g. Candelabra Cecropia forks, upper bamboo, boughs)
-	# connected to grounded trunks so their terminal frond/leaf crowns are never misclassified as floating border orphans!
 	if not support_cells.is_empty() and not struct_stem_mmis.is_empty():
 		for _pass_i: int in range(2):
 			for smmi: MultiMeshInstance3D in struct_stem_mmis:
@@ -998,30 +1555,156 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
-	if stand == "treeless" or bid in ["bowl-sedesert", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth"]:
+	if bid in ["loom-chasms", "siphon-pits", "slabfields"]:
+		if current_station_id in ["cradle", "spindle-fan", "terraces", "polynya", "siphon-breach", "relay-corridor"]:
+			return 2 # fertile Yuni piedmont, terrace & warm-oasis loess soil
+		return 3 # flood-basalt scarp, halite evaporite & subpolar maar regolith
+	if stand == "treeless" or bid in ["bowl-sedesert", "catch", "twins", "ebadlands", "eastabyss", "godthrone", "throne", "rheolith", "copperglacier", "godshearth", "galvanic", "geyser"]:
 		if bid == "throne" and stand == "climax":
 			return 1 # kipuka forest humus pocket surrounded by basalt/lapilli
+		if bid == "geyser" and current_station_id in ["cove", "stills", "corona"]:
+			return 1 # warm humid geothermal rainforest/littoral humus
 		return 3 # gravel / scree / mineral crust / welded tuff regolith
-	if bid in ["xanadu", "oidong", "catch", "ehighlands", "ringisles", "hyperjungle"] and stand == "climax":
+	if bid in ["xanadu", "oidong", "ehighlands", "ringisles", "savage-hyperjungle", "northern-hyperjungle", "nwbay", "k-guilin", "swbay", "nhighlands", "swhighlands", "swlowlands", "nwlowlands", "shighlands"] and stand == "climax":
 		return 1 # forest moss & rich tropical/montane humus
-	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands"]:
-		return 2 # alpine / montane turf
+	if bid in ["highrift", "riftrim", "seouterwall", "stalker-gate", "godstep", "ehighlands", "firebliss", "labyrinth", "nhighlands", "shighlands", "swhighlands"]:
+		return 2 # alpine / montane / mammoth-steppe loess turf
 	return 0     # lush valley / coastal island grass
 
 
 func _strata_palette_for_station(bid: String, sid: String) -> int:
-	if bid in ["ebadlands", "rheolith"]:
+	if bid == "ebadlands":
+		if sid in ["hoodoos", "waste"]:
+			return 21 # 7-color polychrome Chinle/Danxia marls + vertical fall-line erosion rills
+		if sid in ["canyons", "slot-escarpment"]:
+			return 22 # cross-bedded Navajo sandstone + vertical dark manganese desert-varnish seep ribbons
+		return 16     # jointed montane / periglacial tundra granite batholith
+	if bid == "rheolith":
 		return 1
+	if bid == "eastabyss":
+		return 23     # dual-zone white aragonite / rose-halite evaporite strand + tilted redbed arkose scarp
 	if bid == "opalvalley":
 		return 3 if sid in ["lowerbed", "riftmouth"] else 2
 	if bid == "godshearth":
 		return 4
+	if bid == "godthrone":
+		if sid == "rim":
+			return 6
+		if sid == "blood":
+			return 7
+		return 5
+	if bid == "copperglacier":
+		return 8
+	if bid == "firebliss":
+		return 9
+	if bid == "galvanic":
+		return 10
+	if bid == "labyrinth":
+		return 11
+	if bid == "catch":
+		return 12
+	if bid == "twins":
+		return 13
+	if bid == "bowl-sedesert":
+		return 12 if sid in ["bowl", "jabal-solta"] else 14
+	if bid == "seouterwall":
+		if sid in ["gatetarn", "jadecrest"]:
+			return 16
+		if sid == "coppertarn":
+			return 8
+		return 15
+	if bid == "stalker-gate":
+		return 15
+	if bid == "oidong":
+		return 16
+	if bid == "highrift":
+		return 17
+	if bid == "loom-chasms":
+		return 18
+	if bid == "siphon-pits":
+		return 19
+	if bid == "slabfields":
+		if sid == "siphon-breach":
+			return 19
+		if sid == "warp-head":
+			return 18
+		return 20
+	if bid in ["nwbay", "k-guilin"]:
+		return 24 # tropical marine & tower karst limestone, vertical rain flutes & intertidal visor
+	if bid in ["swbay", "ringisles"]:
+		return 25 # cream coquina & epidote-garnet-magnetite skarn-marble
+	if bid in ["savage-hyperjungle", "northern-hyperjungle"]:
+		return 26 # Tharnish red-laterite & mossy hyperjungle humus mosaic
+	if bid == "throne":
+		return 27 # hot-spot titanium-basalt, acid-plume ochre ash & brimstone sulfur veins
+	if bid == "geyser":
+		if sid == "ice":
+			return 8 # glaciated high-wall gneiss & firn ice hollow
+		if sid == "puna":
+			return 14 # high-Andean borate/salar basin & dark volcanic scree
+		return 4 # opaline geyserite sinter terraces & hydrothermal mineral crusts
+	if bid == "swhighlands":
+		return 31 if sid == "treeline" else 28 # diagonal Liesegang sandstone, wrinkle-fold karst & ammolite lenses (megabreccia at treeline)
+	if bid == "swlowlands":
+		return 29 # oolitic carbonate-shelf limestone ledges & terra-rossa seams
+	if bid == "nwlowlands":
+		return 30 # incised blue-grey marl gorge & red flood-silt rim cap
+	if bid == "nhighlands":
+		return 31 # shattered impact megabreccia & jointed sandstone slickrock
+	if bid == "shighlands":
+		return 32 # right-spiralling alpine granite & stepped natural ablaq basalt-limestone
+	if bid == "hearths":
+		return 4 # hydrothermal gypsum / selenite cavern sinter
+	if bid == "crater-drylands":
+		if sid == "south":
+			return 27 # titanium-basalt flows & red regolith
+		if sid == "salt":
+			return 12 # polygonal halite salt pans
+		if sid == "edge":
+			return 29 # carbonate-shelf limestone & red termite earth
+		return 16 # differentiated impact-melt granophyre kopje batholith
+	if bid == "savannah-rim":
+		if sid == "rim-slope":
+			return 22 # stratified redbed caprock scarp
+		return 26 # red-laterite breakaways & pisolitic ironstone savannah
 	return 0
 
 
 func _cliff_tint_for_biome(bid: String) -> Vector3:
+	if bid == "loom-chasms":
+		return Vector3(0.95, 0.91, 0.87) # flood-basalt entablature/colonnade, brick-red bole & Lake Nim halite
+	if bid == "siphon-pits":
+		return Vector3(0.96, 0.93, 0.88) # maar-diatreme basalt, base-surge ash-tuff & amber sulfur-wax sinter
+	if bid == "slabfields":
+		return Vector3(0.95, 0.92, 0.89) # 7-9 deg South-tilted flood-basalt flows, red bole slide-planes & collapse scars
+	if bid == "oidong":
+		return Vector3(0.98, 0.98, 0.96) # pale Tibetan biotite-granite, jade-white marble & mossy clefts
+	if bid == "highrift":
+		return Vector3(0.96, 0.94, 0.96) # tilted redbeds, specular hematitic fault-mirror & epithermal amethyst/opal tuff
 	if bid == "godshearth":
 		return Vector3(1.00, 0.94, 0.88) # titanium-basalt scarps striped with blazing Pele's-Amber volcanic glass horizons
+	if bid == "godthrone":
+		return Vector3(0.96, 0.90, 0.86) # airless ilmenite-basalt, orange glass-beads & Bloodfalls hematite
+	if bid == "copperglacier":
+		return Vector3(0.94, 0.98, 1.00) # crisp banded gneiss & malachite/azurite skarn contacts
+	if bid == "firebliss":
+		return Vector3(0.98, 0.94, 0.90) # flow-banded basalt, obsidian-pancake coulees & solfatara sulfur
+	if bid == "galvanic":
+		return Vector3(1.02, 0.88, 0.80) # red leached iron-hat gossan & oxidized pyrite sulfide beds
+	if bid == "labyrinth":
+		return Vector3(1.00, 0.94, 0.86) # ponded flood-basalt, impact megabreccia & warm golden-buff aeolian loess
+	if bid == "catch":
+		return Vector3(1.00, 0.96, 0.88) # aragonite/trona lacustrine strand beds & White-Dragon evaporite marl
+	if bid == "twins":
+		return Vector3(0.92, 0.93, 0.96) # columnar titanium-basalt, vitreous obsidian & hydrothermal sinter veins
+	if bid == "bowl-sedesert":
+		return Vector3(1.02, 0.88, 0.76) # cross-bedded red-ochre sandstone, desert varnish & rose-halite Kaluts
+	if bid == "ebadlands":
+		return Vector3(1.02, 0.90, 0.82) # polychrome Chinle marls, cross-bedded Navajo sandstone & dark desert varnish
+	if bid == "eastabyss":
+		return Vector3(0.98, 0.90, 0.84) # white aragonite / rose-halite evaporite strand benches & tilted redbed arkose scarps
+	if bid in ["seouterwall", "stalker-gate"]:
+		return Vector3(0.95, 0.94, 0.92) # Outer Wall impact megabreccia, suevite glass & pseudotachylite veins
 	if bid == "opalvalley":
 		return Vector3(1.00, 0.96, 0.92) # warm rhyolite / ironstone / fire-opal tuff beds
 	if bid == "throne":
@@ -1030,6 +1713,24 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(1.04, 0.96, 0.88) # sunlit cream/rose welded rheomorphic tuff
 	if bid == "ringisles":
 		return Vector3(0.96, 0.93, 0.86) # golden coral-limestone & tropical island basalt
+	if bid in ["nwbay", "k-guilin"]:
+		return Vector3(0.95, 0.96, 0.93) # pale fluted Guilin/marine karst limestone & mossy visor
+	if bid == "swbay":
+		return Vector3(0.96, 0.94, 0.90) # cream coquina & epidote-garnet skarn-marble
+	if bid in ["savage-hyperjungle", "northern-hyperjungle"]:
+		return Vector3(0.94, 0.86, 0.80) # warm Tharnish red-laterite & mossy jungle bluffs
+	if bid == "geyser":
+		return Vector3(0.98, 0.96, 0.92) # opaline geyserite sinter & hydrothermal tufa
+	if bid == "swhighlands":
+		return Vector3(0.98, 0.94, 0.88) # warm Liesegang iron-sandstone & dove-grey karst fold limestone
+	if bid == "swlowlands":
+		return Vector3(0.99, 0.95, 0.89) # cream carbonate-shelf limestone & terra-rossa
+	if bid == "nwlowlands":
+		return Vector3(0.92, 0.96, 1.00) # cool blue-grey marl gorge walls
+	if bid == "nhighlands":
+		return Vector3(0.95, 0.95, 0.93) # Inner Wall megabreccia & mossy slickrock
+	if bid == "shighlands":
+		return Vector3(0.96, 0.95, 0.94) # alpine granite & basalt-limestone ablaq
 	return Vector3(0.94, 0.90, 0.85)
 
 
@@ -1102,13 +1803,14 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 						var u01 := uu[i_01] * rep + off
 						var dx_w := p10.x - p00.x
 						var dz_w := p01.z - p00.z
-						if absf(dx_w) > 1.0 and absf(dz_w) > 1.0 and absf(u10.x - u00.x) > 1e-4 and absf(u01.y - u00.y) > 1e-4 and absf(u01.x - u00.x) < 1e-2:
+						var uv_span_max := maxf(absf(u10.x - u00.x), absf(u01.y - u00.y))
+						if absf(dx_w) > 1.0 and absf(dz_w) > 1.0 and absf(u10.x - u00.x) > 1e-4 and absf(u01.y - u00.y) > 1e-4 and absf(u01.x - u00.x) < 1e-2 and uv_span_max <= 1.05:
 							var ax := (u10.x - u00.x) / dx_w
 							var bx_u := u00.x - ax * p00.x
 							var az := (u01.y - u00.y) / dz_w
 							var bz_v := u00.y - az * p00.z
 							_core_world_uv_fit = Vector4(ax, bx_u, az, bz_v)
-							_core_clamp_map_uv = maxf(absf(u10.x - u00.x), absf(u01.y - u00.y)) <= 1.05
+							_core_clamp_map_uv = true
 							pmat.set_shader_parameter("world_uv_fit", _core_world_uv_fit)
 							pmat.set_shader_parameter("clamp_map_uv", _core_clamp_map_uv)
 
@@ -1125,7 +1827,7 @@ func _upgrade_core_terrain_and_water(wroot: Node3D) -> void:
 				pmat.set_shader_parameter("nc_dims", Vector2(float(sampler.get("c_nx")), float(sampler.get("c_nz"))))
 			pmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(bid, stand))
 			pmat.set_shader_parameter("strata_palette", _strata_palette_for_station(bid, current_station_id))
-			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "godshearth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.84 if bid == "ringisles" else 0.78))
+			pmat.set_shader_parameter("strata_strength", 0.92 if bid in ["ebadlands", "rheolith", "opalvalley", "godshearth", "godthrone", "copperglacier", "firebliss", "galvanic", "labyrinth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate", "loom-chasms", "siphon-pits", "slabfields"] else (0.84 if bid == "ringisles" else 0.78))
 			pmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(bid))
 			t_mi.material_override = pmat
 			_core_terrain_mat = pmat
@@ -1207,6 +1909,7 @@ func _sculpt_steep_slope_relief(t_mi: MeshInstance3D) -> void:
 				v_at[gj * cnx + gi] = vi_g
 				mapped_n += 1
 		if mapped_n == cnx * cnz:
+			_sculpted_core_v_at = v_at
 			var q_off := 0
 			for gz: int in cnz - 1:
 				for gx: int in cnx - 1:
@@ -1324,6 +2027,11 @@ func _sculpt_steep_slope_relief(t_mi: MeshInstance3D) -> void:
 	if old_m != null:
 		new_am.surface_set_material(0, old_m)
 	t_mi.mesh = new_am
+	if _sculpted_core_v_at.size() == cnx * cnz:
+		_sculpted_core_y.resize(cnx * cnz)
+		for gi_s: int in cnx * cnz:
+			var vi_s := _sculpted_core_v_at[gi_s]
+			_sculpted_core_y[gi_s] = (xform * V[vi_s]).y
 
 
 func _make_water_mat(bid: String) -> StandardMaterial3D:
@@ -1347,8 +2055,40 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.14, 0.38, 0.46, 0.84)
 	elif bid == "opalvalley":
 		mat.albedo_color = Color(0.18, 0.54, 0.60, 0.86) # pearlescent opaline silica-flour tarn water
+	elif bid == "labyrinth":
+		mat.albedo_color = Color(0.10, 0.30, 0.36, 0.82) # clear canyon-graben lake & Gowd Warra mineral water
+	elif bid == "twins":
+		mat.albedo_color = Color(0.16, 0.56, 0.58, 0.84) # mineralized turquoise hydrothermal & sinter pool water
+	elif bid == "oidong":
+		mat.albedo_color = Color(0.10, 0.36, 0.42, 0.84) # serene jade-mirror & giant-lotus Shangri-La lake water
+	elif bid == "highrift":
+		mat.albedo_color = Color(0.12, 0.48, 0.54, 0.85) # Silfra-clear & Lake Verdigris turquoise mineral water
+	elif bid in ["seouterwall", "stalker-gate"]:
+		mat.albedo_color = Color(0.10, 0.40, 0.46, 0.85) # mineral cirque tarn & Lake Vapora caldera water
+	elif bid == "loom-chasms":
+		mat.albedo_color = Color(0.14, 0.44, 0.42, 0.86) # mineralized Lake Nim brine teal-amber
+	elif bid == "eastabyss":
+		if current_station_id == "lakes":
+			mat.albedo_color = Color(0.56, 0.14, 0.13, 0.88) # hypersaline crimson archaeal Halobacterium / Dunaliella brine
+		elif current_station_id == "delta-sabkha":
+			mat.albedo_color = Color(0.06, 0.24, 0.30, 0.86) # deep marine-teal East Abyss salt sea matching water:0 (#06222e)
+		else:
+			mat.albedo_color = Color(0.12, 0.32, 0.26, 0.84) # dark tannic coal-swamp & bench stream water
+	elif bid == "ebadlands":
+		if current_station_id == "waste":
+			mat.albedo_color = Color(0.20, 0.56, 0.28, 0.88) # Danakil acid-emerald hydrothermal sulfur-brine pools
+		elif current_station_id == "tundra":
+			mat.albedo_color = Color(0.18, 0.56, 0.62, 0.86) # milky turquoise glacial rock-flour proglacial tarn
+		else:
+			mat.albedo_color = Color(0.16, 0.38, 0.40, 0.82) # mineral red-canyon & montane granite river water
+	elif bid == "bowl-sedesert" and current_station_id in ["bowl", "jabal-solta"]:
+		mat.albedo_color = Color(0.46, 0.22, 0.24, 0.86)     # rose-ochre hypersaline Bowl evaporite brine
+	elif bid == "siphon-pits":
+		mat.albedo_color = Color(0.12, 0.46, 0.50, 0.85) # steaming geothermal Lake Ostrukh & maar teal
+	elif bid == "slabfields":
+		mat.albedo_color = Color(0.13, 0.42, 0.46, 0.84) # warm Siphon-Breach & mineralized patera tarn water
 	elif bid in ["eastabyss", "bowl-sedesert", "catch"]:
-		mat.albedo_color = Color(0.10, 0.28, 0.30, 0.82)
+		mat.albedo_color = Color(0.14, 0.34, 0.36, 0.84)
 	else:
 		mat.albedo_color = Color(0.08, 0.22, 0.28, 0.82)
 	return mat
@@ -1411,6 +2151,9 @@ func _build_far_terrain(far_json_path: String) -> void:
 	var cu8 := KData.raw(fd["colour_rgb8"]) if fd.get("colour_rgb8") is Dictionary else PackedByteArray()
 	if nx < 2 or nz < 2 or h.size() < nx * nz:
 		return
+	_far_grid_y = h
+	_far_grid_dims = Vector2i(nx, nz)
+	_far_grid_origin_step = Vector3(x0, z0, step)
 
 	var hole: Array = fd.get("hole_box", [-240.0, -240.0, 240.0, 240.0])
 	var bx0 := float(hole[0])
@@ -1580,9 +2323,27 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("has_far_col_tex", true)
 			fmat.set_shader_parameter("far_col_tex", fct)
 			fmat.set_shader_parameter("far_col_box", Vector4(x0, z0, 1.0 / maxf(step, 1.0), float(nx)))
-	# Share Terrain's exact world-mapped ground texture & layer stack across FarTerrain so the 480 m box border vanishes!
+		var fnct: ImageTexture = sampler.call("build_far_nc_texture")
+		if fnct != null:
+			fmat.set_shader_parameter("has_nc_tex", true)
+			fmat.set_shader_parameter("normal_cav_tex", fnct)
+			fmat.set_shader_parameter("nc_box", Vector4(x0, z0, 1.0 / maxf(step, 1.0), 0.0))
+			fmat.set_shader_parameter("nc_dims", Vector2(float(nx), float(nz)))
+	# Share Terrain's exact world-mapped ground texture across FarTerrain ONLY when map_tex is a true [0..1] region bake
+	# (`_core_clamp_map_uv == true`, `core_ln == 0`, >8x8), never when map_tex is a repeating detail texture or 2x2 dummy!
 	if _core_terrain_mat != null:
-		if _core_terrain_mat.get_shader_parameter("has_map") == true and absf(_core_world_uv_fit.x) > 1e-7:
+		var core_mtex: Variant = _core_terrain_mat.get_shader_parameter("map_tex")
+		var core_ln := int(_core_terrain_mat.get_shader_parameter("layer_n")) if _core_terrain_mat.get_shader_parameter("layer_n") != null else 0
+		var real_region_map: bool = (
+			(_core_terrain_mat.get_shader_parameter("has_map") == true)
+			and _core_clamp_map_uv
+			and core_ln == 0
+			and core_mtex is Texture2D
+			and (core_mtex as Texture2D).get_width() > 8
+			and (core_mtex as Texture2D).get_height() > 8
+			and absf(_core_world_uv_fit.x) > 1e-7
+		)
+		if real_region_map:
 			for pname_f: String in ["map_tex", "has_map", "colour", "flip_v"]:
 				var pv_f: Variant = _core_terrain_mat.get_shader_parameter(pname_f)
 				if pv_f != null:
@@ -1592,7 +2353,7 @@ func _build_far_terrain(far_json_path: String) -> void:
 			fmat.set_shader_parameter("use_vc", false)
 	fmat.set_shader_parameter("soil_layer_id", _soil_layer_for_biome(current_biome_id, str(current_station_rec.get("stand_mode", "open"))))
 	fmat.set_shader_parameter("strata_palette", _strata_palette_for_station(current_biome_id, current_station_id))
-	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "godshearth", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate"] else (0.82 if current_biome_id == "ringisles" else 0.76))
+	fmat.set_shader_parameter("strata_strength", 0.90 if current_biome_id in ["ebadlands", "rheolith", "opalvalley", "godshearth", "godthrone", "copperglacier", "firebliss", "galvanic", "throne", "bowl-sedesert", "eastabyss", "godstep", "stalker-gate", "loom-chasms", "siphon-pits", "slabfields"] else (0.82 if current_biome_id == "ringisles" else 0.76))
 	fmat.set_shader_parameter("cliff_tint", _cliff_tint_for_biome(current_biome_id))
 
 	var fmi := MeshInstance3D.new()
@@ -1676,12 +2437,347 @@ func _build_far_terrain(far_json_path: String) -> void:
 			far_terrain_root.add_child(fw_mi)
 
 
+func _drawn_terrain_y_at(wx: float, wz: float, quad_upper_k: float = 0.0) -> float:
+	if sampler == null:
+		return 0.0
+	var cnx := int(sampler.get("c_nx"))
+	var cnz := int(sampler.get("c_nz"))
+	var cx0 := float(sampler.get("c_x0"))
+	var cz0 := float(sampler.get("c_z0"))
+	var cst := maxf(float(sampler.get("c_step")), 0.5)
+	var cx1 := cx0 + float(maxi(0, cnx - 1)) * cst
+	var cz1 := cz0 + float(maxi(0, cnz - 1)) * cst
+	if cnx >= 2 and cnz >= 2 and wx >= cx0 and wx <= cx1 and wz >= cz0 and wz <= cz1:
+		if _sculpted_core_y.size() == cnx * cnz:
+			var gx := clampf((wx - cx0) / cst, 0.0, float(cnx - 1) - 1e-4)
+			var gz := clampf((wz - cz0) / cst, 0.0, float(cnz - 1) - 1e-4)
+			var gi := mini(int(floor(gx)), cnx - 2)
+			var gj := mini(int(floor(gz)), cnz - 2)
+			var fx := gx - float(gi)
+			var fz := gz - float(gj)
+			var y00 := _sculpted_core_y[gj * cnx + gi]
+			var y10 := _sculpted_core_y[gj * cnx + gi + 1]
+			var y01 := _sculpted_core_y[(gj + 1) * cnx + gi]
+			var y11 := _sculpted_core_y[(gj + 1) * cnx + gi + 1]
+			var y_bi := lerpf(lerpf(y00, y10, fx), lerpf(y01, y11, fx), fz)
+			if quad_upper_k <= 0.001:
+				return y_bi
+			var y_hi := maxf(maxf(y00, y10), maxf(y01, y11))
+			return lerpf(y_bi, y_hi, clampf(quad_upper_k, 0.0, 1.0))
+		return float(sampler.call("terrain_h", wx, wz))
+
+	var fnx := _far_grid_dims.x
+	var fnz := _far_grid_dims.y
+	if fnx >= 2 and fnz >= 2 and _far_grid_y.size() >= fnx * fnz:
+		var fx0 := _far_grid_origin_step.x
+		var fz0 := _far_grid_origin_step.y
+		var fst := maxf(_far_grid_origin_step.z, 1.0)
+		var fgx := clampf((wx - fx0) / fst, 0.0, float(fnx - 1) - 1e-4)
+		var fgz := clampf((wz - fz0) / fst, 0.0, float(fnz - 1) - 1e-4)
+		var fi := mini(int(floor(fgx)), fnx - 2)
+		var fj := mini(int(floor(fgz)), fnz - 2)
+		var ffx := fgx - float(fi)
+		var ffz := fgz - float(fj)
+		var fy00 := _far_grid_y[fj * fnx + fi]
+		var fy10 := _far_grid_y[fj * fnx + fi + 1]
+		var fy01 := _far_grid_y[(fj + 1) * fnx + fi]
+		var fy11 := _far_grid_y[(fj + 1) * fnx + fi + 1]
+		var y_tri := 0.0
+		if absf(fy00 - fy11) <= absf(fy10 - fy01):
+			if ffx >= ffz:
+				y_tri = fy00 + (fy10 - fy00) * ffx + (fy11 - fy10) * ffz
+			else:
+				y_tri = fy00 + (fy01 - fy00) * ffz + (fy11 - fy01) * ffx
+		else:
+			if ffx + ffz <= 1.0:
+				y_tri = fy00 + (fy10 - fy00) * ffx + (fy01 - fy00) * ffz
+			else:
+				y_tri = fy11 + (fy01 - fy11) * (1.0 - ffx) + (fy10 - fy11) * (1.0 - ffz)
+		# In the 1-cell collar transition band around core_box, bound above by sampler.terrain_h too
+		var d_core := maxf(maxf(cx0 - wx, wx - cx1), maxf(cz0 - wz, wz - cz1))
+		if d_core < fst * 1.5:
+			y_tri = maxf(y_tri, float(sampler.call("terrain_h", wx, wz)))
+		return y_tri
+	return float(sampler.call("terrain_h", wx, wz))
+
+
+func _conform_water_flows_to_terrain(wroot: Node3D) -> void:
+	## Subdivides coarse `flow` river/cataract ribbons and conforms both `fall` waterfall lips and `flow` river brinks
+	## against sculpted `Terrain` & `FarTerrain` so:
+	##   1) Recessed canyon / horseshoe-alcove waterfalls (e.g. `bowl-sedesert/abyss-cataract` 692 m fall) anchor directly
+	##      onto the actual bedrock cliff brink instead of floating 40-50 m out in empty canyon air!
+	##   2) River `flow` ribbons NEVER project as cantilevered diving-board slabs out over empty canyon space past a cliff drop!
+	##   3) Valley & delta rivers rest snugly on their channel thalwegs with bank skirts tucked into the ground!
+	if wroot == null or sampler == null:
+		return
+	for w_path_str: String in ["Water", "PageFrame/Water"]:
+		var w_holder := wroot.get_node_or_null(w_path_str)
+		if w_holder == null:
+			continue
+
+		# Pass A: Re-anchor any `fall` waterfall curtain whose top lip hovers over empty canyon air back onto the bedrock brink!
+		for ch_f: Node in w_holder.get_children():
+			var mi_f := ch_f as MeshInstance3D
+			if mi_f == null or not (mi_f.mesh is ArrayMesh) or not mi_f.has_meta("krator"):
+				continue
+			var km_f: Dictionary = mi_f.get_meta("krator")
+			if str(km_f.get("kind", "")) != "fall":
+				continue
+			var am_f := mi_f.mesh as ArrayMesh
+			if am_f.get_surface_count() == 0 or am_f.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			var arr_f := am_f.surface_get_arrays(0)
+			if not (arr_f[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+				continue
+			var Vf: PackedVector3Array = arr_f[Mesh.ARRAY_VERTEX]
+			if Vf.size() < 6:
+				continue
+			var xf_f := mi_f.global_transform
+			var inv_f := xf_f.affine_inverse()
+			var top_y := -1e9
+			var bot_y := 1e9
+			for vf0: Vector3 in Vf:
+				var wv0 := xf_f * vf0
+				if wv0.y > top_y:
+					top_y = wv0.y
+				if wv0.y < bot_y:
+					bot_y = wv0.y
+			if top_y - bot_y < 8.0:
+				continue
+			var lip_sum := Vector3.ZERO
+			var lip_n := 0.0
+			var bot_sum := Vector3.ZERO
+			var bot_n := 0.0
+			for vf1: Vector3 in Vf:
+				var wv1 := xf_f * vf1
+				if wv1.y >= top_y - 2.0:
+					lip_sum += wv1; lip_n += 1.0
+				if wv1.y <= bot_y + 12.0:
+					bot_sum += wv1; bot_n += 1.0
+			if lip_n < 1.0:
+				continue
+			var lip_mid := lip_sum / lip_n
+			var lip_ground_y := _drawn_terrain_y_at(lip_mid.x, lip_mid.z, 0.35)
+			if lip_ground_y >= top_y - 6.0:
+				continue
+			var f_dir := Vector2(1.0, 0.0)
+			if km_f.get("dir") is Array and (km_f["dir"] as Array).size() >= 2:
+				var da: Array = km_f["dir"]
+				var dv := Vector2(float(da[0]), float(da[1]))
+				if dv.length_squared() > 1e-4:
+					f_dir = dv.normalized()
+			elif bot_n >= 1.0:
+				var bot_mid := bot_sum / bot_n
+				var dv2 := Vector2(bot_mid.x - lip_mid.x, bot_mid.z - lip_mid.z)
+				if dv2.length_squared() > 1e-4:
+					f_dir = dv2.normalized()
+			var found_back := -1.0
+			var d_step := 2.0
+			while d_step <= 96.0:
+				var tx_b := lip_mid.x - f_dir.x * d_step
+				var tz_b := lip_mid.y * 0.0 + lip_mid.z - f_dir.y * d_step
+				if _drawn_terrain_y_at(tx_b, tz_b, 0.35) >= top_y - 4.5:
+					found_back = maxf(0.0, d_step - 1.5)
+					break
+				d_step += 2.0
+			if found_back > 1.5:
+				var drop_span := maxf(top_y - bot_y, 1.0)
+				for vi_f: int in Vf.size():
+					var wv2 := xf_f * Vf[vi_f]
+					var drop_u := clampf((top_y - wv2.y) / drop_span, 0.0, 1.0)
+					var shift_m := found_back * lerpf(1.0, 0.38, pow(drop_u, 0.70))
+					wv2.x -= f_dir.x * shift_m
+					wv2.z -= f_dir.y * shift_m
+					Vf[vi_f] = inv_f * wv2
+				arr_f[Mesh.ARRAY_VERTEX] = Vf
+				var smat_f := am_f.surface_get_material(0)
+				var fmt_f := am_f.surface_get_format(0)
+				var flags_f := 0
+				if (fmt_f & (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)) != 0:
+					flags_f |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+				if (fmt_f & (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)) != 0:
+					flags_f |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+				var new_fall_am := ArrayMesh.new()
+				new_fall_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr_f, [], {}, flags_f)
+				if smat_f != null:
+					new_fall_am.surface_set_material(0, smat_f)
+				mi_f.mesh = new_fall_am
+
+		# Pass B: Subdivide & conform `flow` river meshes, truncating/draping any cantilevered brink rows over cliff drops!
+		for ch_w: Node in w_holder.get_children():
+			var mi_w := ch_w as MeshInstance3D
+			if mi_w == null or not (mi_w.mesh is ArrayMesh) or not mi_w.has_meta("krator"):
+				continue
+			var km: Dictionary = mi_w.get_meta("krator")
+			var kind := str(km.get("kind", ""))
+			if kind != "flow":
+				continue
+			var am := mi_w.mesh as ArrayMesh
+			if am.get_surface_count() == 0 or am.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			var arr := am.surface_get_arrays(0)
+			if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arr[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array):
+				continue
+			var V_in: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var C0_in: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM0]
+			var has_c1 := arr[Mesh.ARRAY_CUSTOM1] is PackedFloat32Array and (arr[Mesh.ARRAY_CUSTOM1] as PackedFloat32Array).size() == V_in.size() * 4
+			var C1_in: PackedFloat32Array = arr[Mesh.ARRAY_CUSTOM1] if has_c1 else PackedFloat32Array()
+			var rows := int(km.get("rows", 0))
+			if rows < 2 or V_in.size() < rows * 2 or (V_in.size() % rows) != 0 or C0_in.size() != V_in.size() * 4:
+				continue
+			var cols := int(V_in.size() / rows)
+			var mid_k := int(cols / 2)
+			var xform := mi_w.global_transform
+			var inv_xf := xform.affine_inverse()
+
+			var V_out := PackedVector3Array()
+			var C0_out := PackedFloat32Array()
+			var C1_out := PackedFloat32Array()
+			var new_rows := 0
+
+			for r: int in rows - 1:
+				var p_a := xform * V_in[r * cols + mid_k]
+				var p_b := xform * V_in[(r + 1) * cols + mid_k]
+				var d_xz := Vector2(p_b.x - p_a.x, p_b.z - p_a.z).length()
+				var dist_orig := Vector2(p_a.x, p_a.z).length()
+				var n_sub := clampi(int(ceil(d_xz / 4.0)), 1, 10) if dist_orig < 4200.0 else 1
+				var k_end := n_sub if (r == rows - 2) else (n_sub - 1)
+				for s_i: int in range(k_end + 1):
+					var t := float(s_i) / float(n_sub)
+					for c_i: int in cols:
+						var ia := r * cols + c_i
+						var ib := (r + 1) * cols + c_i
+						V_out.append(V_in[ia].lerp(V_in[ib], t))
+						for q: int in 4:
+							C0_out.append(lerpf(C0_in[ia * 4 + q], C0_in[ib * 4 + q], t))
+						if has_c1:
+							for q2: int in 4:
+								C1_out.append(lerpf(C1_in[ia * 4 + q2], C1_in[ib * 4 + q2], t))
+					new_rows += 1
+
+			if new_rows < 2:
+				continue
+
+			# Conform each row to Terrain & FarTerrain WITHOUT bank-lifting wide rivers off the ground:
+			#   - Use the wet channel THALWEG minimum (`bed_thalweg`), NEVER `maxf` across bank/gravel-bar columns!
+			#   - Tuck outer bank-margin vertices (`bank_d <= 0.0`) smoothly down into the terrain so river edges never float in mid-air!
+			var bx_w: Array = current_station_rec.get("box", [-240.0, -240.0, 240.0, 240.0])
+			var wx0 := float(bx_w[0]) + 6.0; var wz0 := float(bx_w[1]) + 6.0
+			var wx1 := float(bx_w[2]) - 6.0; var wz1 := float(bx_w[3]) - 6.0
+			var brink_active := false
+			var brink_mid := Vector3.ZERO
+			var brink_dir := Vector2(1.0, 0.0)
+			for nr: int in new_rows:
+				var r_prev := maxi(0, nr - 1)
+				var r_next := mini(new_rows - 1, nr + 1)
+				var wp_prev := xform * V_out[r_prev * cols + mid_k]
+				var wp_next := xform * V_out[r_next * cols + mid_k]
+				var wp_mid := xform * V_out[nr * cols + mid_k]
+				var in_core := wp_mid.x >= wx0 and wp_mid.x <= wx1 and wp_mid.z >= wz0 and wp_mid.z <= wz1
+				var run_xz := maxf(Vector2(wp_next.x - wp_prev.x, wp_next.z - wp_prev.z).length(), 0.5)
+				var dy_ds := absf(wp_prev.y - wp_next.y) / run_xz
+				var slp_attr := C0_out[(nr * cols + mid_k) * 4 + 2]
+				var steep_k := smoothstep(0.22, 0.58, maxf(slp_attr, dy_ds))
+
+				var bed_thalweg := _drawn_terrain_y_at(wp_mid.x, wp_mid.z, 0.15 if not in_core else 0.0)
+				for c_i2: int in cols:
+					var bank_d2 := C0_out[(nr * cols + c_i2) * 4 + 3]
+					if bank_d2 >= 0.35:
+						var wp_c := xform * V_out[nr * cols + c_i2]
+						bed_thalweg = minf(bed_thalweg, _drawn_terrain_y_at(wp_c.x, wp_c.z, 0.10 if not in_core else 0.0))
+
+				# Detect cliff / recessed-alcove cataract brink where ground drops >6.5 m below river grade into empty space!
+				if not brink_active and nr >= 2 and (wp_mid.y - bed_thalweg) > 6.5:
+					brink_active = true
+					brink_mid = xform * V_out[(nr - 1) * cols + mid_k]
+					var bd := Vector2(wp_mid.x - brink_mid.x, wp_mid.z - brink_mid.z)
+					brink_dir = bd.normalized() if bd.length_squared() > 1e-4 else Vector2(1.0, 0.0)
+				elif brink_active and (wp_mid.y - bed_thalweg) < 3.5:
+					brink_active = false
+
+				if brink_active:
+					var d_over := maxf(0.0, Vector2(wp_mid.x - brink_mid.x, wp_mid.z - brink_mid.z).dot(brink_dir))
+					var d_clamp := minf(d_over, 2.8)
+					var shift_back := maxf(0.0, d_over - d_clamp)
+					var lip_drop_y := brink_mid.y - 0.42 * d_clamp * d_clamp
+					for c_ib: int in cols:
+						var idx_b := nr * cols + c_ib
+						var wp_b := xform * V_out[idx_b]
+						wp_b.x -= brink_dir.x * shift_back
+						wp_b.z -= brink_dir.y * shift_back
+						wp_b.y = lip_drop_y
+						V_out[idx_b] = inv_xf * wp_b
+					continue
+
+				var min_clear := 0.28 if not in_core else 0.16
+				var row_level_y := maxf(wp_mid.y, bed_thalweg + min_clear)
+				# Clamp against runaway float if exported wp_mid.y sat far above actual drawn valley floor on gentle slopes
+				if steep_k < 0.08 and row_level_y > bed_thalweg + 1.35:
+					row_level_y = bed_thalweg + 0.45
+
+				for c_i3: int in cols:
+					var idx_v := nr * cols + c_i3
+					var wp_v := xform * V_out[idx_v]
+					var bank_d3 := C0_out[idx_v * 4 + 3]
+					var vg0 := _drawn_terrain_y_at(wp_v.x, wp_v.z, 0.0)
+					var target_wy := row_level_y
+					if not in_core and bank_d3 > 0.0:
+						# On coarse 32 m FarTerrain quads, keep narrow wet channel centers slightly above bridged triangles
+						var vg_far := _drawn_terrain_y_at(wp_v.x, wp_v.z, 0.12)
+						if vg_far - bed_thalweg < 1.6:
+							target_wy = maxf(target_wy, vg_far + 0.18)
+					if steep_k > 0.001 and bank_d3 > -0.25:
+						var vg_s := _drawn_terrain_y_at(wp_v.x, wp_v.z, 0.65 * steep_k)
+						target_wy = maxf(target_wy, vg_s + lerpf(0.18, 1.15, steep_k))
+					if bank_d3 <= 0.10:
+						# Smoothly tuck shoreline & outer margin skirt (-margin .. +0.10 m) down into the ground (`0` floating river edges!)
+						var tuck_t := clampf((0.10 - bank_d3) / 1.35, 0.0, 1.0)
+						var bank_y := vg0 - lerpf(-0.04, 0.30, tuck_t)
+						target_wy = lerpf(target_wy, minf(target_wy, bank_y), smoothstep(0.0, 0.75, tuck_t))
+					wp_v.y = target_wy
+					V_out[idx_v] = inv_xf * wp_v
+
+			var IDX_out := PackedInt32Array()
+			IDX_out.resize((new_rows - 1) * (cols - 1) * 6)
+			var w_ptr := 0
+			for nr2: int in new_rows - 1:
+				for c_k: int in cols - 1:
+					var p0 := nr2 * cols + c_k
+					var q0 := p0 + cols
+					# Clockwise seen from +Y (matches water_import.gd _mesh turned winding!)
+					IDX_out[w_ptr] = p0; IDX_out[w_ptr + 1] = q0; IDX_out[w_ptr + 2] = q0 + 1
+					IDX_out[w_ptr + 3] = p0; IDX_out[w_ptr + 4] = q0 + 1; IDX_out[w_ptr + 5] = p0 + 1
+					w_ptr += 6
+
+			var N_out := PackedVector3Array()
+			N_out.resize(V_out.size())
+			N_out.fill(Vector3.UP)
+			var out_arr := []
+			out_arr.resize(Mesh.ARRAY_MAX)
+			out_arr[Mesh.ARRAY_VERTEX] = V_out
+			out_arr[Mesh.ARRAY_NORMAL] = N_out
+			out_arr[Mesh.ARRAY_CUSTOM0] = C0_out
+			out_arr[Mesh.ARRAY_INDEX] = IDX_out
+			var fmt := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+			if has_c1:
+				out_arr[Mesh.ARRAY_CUSTOM1] = C1_out
+				fmt |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+			var surf_mat := am.surface_get_material(0)
+			var new_flow_am := ArrayMesh.new()
+			new_flow_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out_arr, [], {}, fmt)
+			if surf_mat != null:
+				new_flow_am.surface_set_material(0, surf_mat)
+			mi_w.mesh = new_flow_am
+
+
 func _apply_biome_sky(b_rec: Dictionary) -> void:
 	if sky == null:
 		return
 	var sp: Dictionary = b_rec.get("sky_preset", {}) if b_rec.get("sky_preset") is Dictionary else {}
 	if _cli_hour < 0.0:
 		sky.hour = float(sp.get("hour", 15.0))
+	sky.pressure = -1.0
+	sky.cover = -1.0
 	var bid := str(b_rec.get("id", ""))
 	if bid in ["bowl-sedesert", "ebadlands", "eastabyss", "rheolith"]:
 		KratorWeather.apply({"weather": 0.45, "wet": 0.0, "aridity": 0.78})
@@ -1691,11 +2787,22 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 		KratorWeather.apply({"weather": 0.52, "wet": 0.16, "aridity": 0.08})
 	elif bid in ["xanadu", "opalvalley", "oidong", "catch", "rift"]:
 		KratorWeather.apply({"weather": 0.55, "wet": 0.12, "aridity": 0.10})
+	elif bid == "loom-chasms":
+		KratorWeather.apply({"weather": 0.46, "wet": 0.02, "aridity": 0.62})
+	elif bid == "siphon-pits":
+		KratorWeather.apply({"weather": 0.54, "wet": 0.08, "aridity": 0.28})
+	elif bid == "slabfields":
+		KratorWeather.apply({"weather": 0.48, "wet": 0.03, "aridity": 0.48})
 	else:
 		KratorWeather.apply({"weather": 0.50, "wet": 0.05, "aridity": 0.30})
-	if sky.env != null:
-		sky.env.fog_density = float(sp.get("fog_density", 0.00018))
 	sky._update()
+	if sky.env != null:
+		sky.env.fog_light_energy = 0.85
+		sky.env.fog_aerial_perspective = 0.0
+		sky.env.volumetric_fog_enabled = false
+		sky.env.volumetric_fog_emission = Color.BLACK
+		sky.env.volumetric_fog_emission_energy = 0.0
+		sky.env.fog_density = minf(float(sp.get("fog_density", 0.00018)), 0.00055)
 
 
 func _refresh_station_ui(station_center: Vector3) -> void:
@@ -1721,6 +2828,32 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(OvStationLookScript.extra_station_pois(current_station_id, sampler))
 	elif current_biome_id == "godshearth":
 		pois.append_array(GhStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "rift":
+		pois.append_array(RfStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "riftrim" and OS.get_environment("KRATOR_RR_PASS") != "0":
+		pois.append_array(RrStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id in ["godthrone", "copperglacier", "firebliss"] and OS.get_environment("KRATOR_MVG_PASS") != "0":
+		pois.append_array(MvgRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	elif current_biome_id == "galvanic" and OS.get_environment("KRATOR_GV_PASS") != "0":
+		pois.append_array(GvStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "labyrinth" and OS.get_environment("KRATOR_LB_PASS") != "0":
+		pois.append_array(LbStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "catch" and OS.get_environment("KRATOR_CT_PASS") != "0":
+		pois.append_array(CtStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id == "twins" and OS.get_environment("KRATOR_TW_PASS") != "0":
+		pois.append_array(TwStationLookScript.extra_station_pois(current_station_id, sampler))
+	elif current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"] and OS.get_environment("KRATOR_BC_PASS") != "0":
+		pois.append_array(BcRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	elif current_biome_id in ["oidong", "highrift"] and OS.get_environment("KRATOR_OH_PASS") != "0":
+		pois.append_array(OhRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	elif current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"] and OS.get_environment("KRATOR_TB_PASS") != "0":
+		pois.append_array(TbRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"] and OS.get_environment("KRATOR_AE_PASS") != "0":
+		pois.append_array(AeRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if RsRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_RS_PASS") != "0":
+		pois.append_array(RsRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
+	if HlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_HL_PASS") != "0":
+		pois.append_array(HlRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -1753,6 +2886,7 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 					"target": station_center,
 					"walk": false,
 				})
+	_station_pois = pois
 	host_ui.set_custom_pois(pois)
 
 	# Build NW-lit Minimap relief around station_center
@@ -1947,12 +3081,87 @@ func _apply_exported_flora_visibility() -> void:
 		ov_station_pass.visible = exported_flora_visible
 	if gh_station_pass != null and current_biome_id == "godshearth":
 		gh_station_pass.visible = exported_flora_visible
+	if rf_station_pass != null and current_biome_id == "rift":
+		rf_station_pass.visible = exported_flora_visible
+	if rr_station_pass != null and current_biome_id == "riftrim":
+		rr_station_pass.visible = exported_flora_visible
+	if mvg_region_pass != null and current_biome_id in ["godthrone", "copperglacier", "firebliss"]:
+		mvg_region_pass.visible = exported_flora_visible
+	if gv_station_pass != null and current_biome_id == "galvanic":
+		gv_station_pass.visible = exported_flora_visible
+	if lb_station_pass != null and current_biome_id == "labyrinth":
+		lb_station_pass.visible = exported_flora_visible
+	if ct_station_pass != null and current_biome_id == "catch":
+		ct_station_pass.visible = exported_flora_visible
+	if tw_station_pass != null and current_biome_id == "twins":
+		tw_station_pass.visible = exported_flora_visible
+	if bc_region_pass != null and current_biome_id in ["bowl-sedesert", "seouterwall", "stalker-gate"]:
+		bc_region_pass.visible = exported_flora_visible
+	if oh_region_pass != null and current_biome_id in ["oidong", "highrift"]:
+		oh_region_pass.visible = exported_flora_visible
+	if tb_region_pass != null and current_biome_id in ["loom-chasms", "siphon-pits", "slabfields"]:
+		tb_region_pass.visible = exported_flora_visible
+	if ae_region_pass != null and current_biome_id in ["bowl-sedesert", "ebadlands", "eastabyss"]:
+		ae_region_pass.visible = exported_flora_visible
+	if rs_region_pass != null and RsRegionLookScript.handles_biome(current_biome_id):
+		rs_region_pass.visible = exported_flora_visible
+	if hl_region_pass != null and HlRegionLookScript.handles_biome(current_biome_id):
+		hl_region_pass.visible = exported_flora_visible
+	if cd_region_pass != null and CdRegionLookScript.handles_biome(current_biome_id):
+		cd_region_pass.visible = exported_flora_visible
+	if sr_region_pass != null and SrRegionLookScript.handles_biome(current_biome_id):
+		sr_region_pass.visible = exported_flora_visible
+	if hg_thermosynth_pass != null and HgThermosynthScript.handles_station(current_biome_id, current_station_id):
+		hg_thermosynth_pass.visible = exported_flora_visible
+	if rh_volcanic_pass != null and RhVolcanicPassScript.handles_station(current_biome_id, current_station_id):
+		rh_volcanic_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
 		var n := world_root.get_node_or_null(nm) as Node3D
 		if n != null:
 			n.visible = exported_flora_visible
+
+
+static func _suppress_broken_cross_biome_export_flora(wroot: Node3D) -> void:
+	## Universally suppresses broken legacy Three.js stick-and-plate umbrella trees (`abyssal-savannah/barkU`,
+	## `rod`/`plate`/`leaflet`) and detached mid-air `eastabyss/pod` & `rift/pod` ("Hanging pods") across ALL
+	## 42 biomes & 235 stations (including cross-biome ecotone exports like `crater-drylands/salt`,
+	## `savannah-rim/rim-slope`, `savannah-rim/erim`, `northern-hyperjungle/savanna-edge`, and `galvanic/gossan`),
+	## where 5-stage 1K-PBR Godot trees supersede them cleanly.
+	if wroot == null:
+		return
+	var bnode := wroot.get_node_or_null("Buckets")
+	if bnode != null:
+		for bch: Node in bnode.get_children():
+			if not (bch is Node3D):
+				continue
+			var bmeta: Dictionary = bch.get_meta("krator", {}) if bch.has_meta("krator") else {}
+			var blbl := (str(bmeta.get("id", "")) + " " + str(bmeta.get("label", "")) + " " + bch.name).to_lower()
+			if blbl.contains("barku") or blbl.contains("umbrella-tree bark"):
+				(bch as Node3D).visible = false
+	var inode := wroot.get_node_or_null("Items")
+	if inode != null:
+		for ich: Node in inode.get_children():
+			if not (ich is Node3D):
+				continue
+			var imeta: Dictionary = ich.get_meta("krator", {}) if ich.has_meta("krator") else {}
+			var ilbl := (str(imeta.get("id", "")) + " " + str(imeta.get("label", "")) + " " + ich.name).to_lower()
+			if (
+				ilbl.contains("eastabyss/pod")
+				or ilbl.contains("rift/pod")
+				or ilbl.contains("hanging pods")
+				or ilbl.contains("abyssal-savannah/rod")
+				or ilbl.contains("abyssal-savannah/plate")
+				or ilbl.contains("abyssal-savannah/twig")
+				or ilbl.contains("abyssal-savannah/leaflet")
+				or ilbl.contains("eastabyss/leaflet")
+				or ilbl.contains("eastabyss/trunk2")
+				or ilbl.contains("eastabyss/rod")
+				or ilbl.contains("umbrella-tree crown plates")
+				or ilbl.contains("umbrella-tree foliage")
+			):
+				(ich as Node3D).visible = false
 
 
 func _on_layer_toggled(lname: String, on: bool) -> void:
@@ -2060,7 +3269,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -2273,8 +3482,41 @@ func _physics_process(dt: float) -> void:
 func _apply_batch_job(job: Dictionary) -> void:
 	var bid := str(job.get("biome", "xanadu"))
 	var sid := str(job.get("station", ""))
+	if job.has("force_eclipse"):
+		set_meta("bt_force_eclipse", float(job["force_eclipse"]))
+	elif has_meta("bt_force_eclipse"):
+		remove_meta("bt_force_eclipse")
+	if hg_thermosynth_pass != null:
+		hg_thermosynth_pass.set("force_eclipse", float(job["force_eclipse"]) if job.has("force_eclipse") else -1.0)
+		hg_thermosynth_pass.set("force_flinch", float(job["force_flinch"]) if job.has("force_flinch") else -1.0)
+		hg_thermosynth_pass.set("force_breath", float(job["force_breath"]) if job.has("force_breath") else -1.0)
+	if sky != null:
+		if job.has("day"):
+			sky.day = float(job["day"])
+		if job.has("hour"):
+			sky.hour = fposmod(float(job["hour"]), 24.0)
+		if job.has("day") or job.has("hour"):
+			sky._update()
+	var reloaded := false
 	if bid != current_biome_id or (sid != "" and sid != current_station_id) or world_root == null:
 		load_station(bid, sid)
+		reloaded = true
+	if sky != null:
+		if job.has("day"):
+			sky.day = float(job["day"])
+		if job.has("hour"):
+			sky.hour = fposmod(float(job["hour"]), 24.0)
+		if job.has("day") or job.has("hour"):
+			sky._update()
+	if hg_thermosynth_pass != null:
+		hg_thermosynth_pass.call("sync_now")
+	if rh_volcanic_pass != null:
+		if job.has("reagent_mode"):
+			rh_volcanic_pass.call("set_reagent_mode", str(job["reagent_mode"]))
+		else:
+			rh_volcanic_pass.call("sync_now")
+	if vl_lava_pass != null:
+		vl_lava_pass.call("sync_now")
 	if job.get("pos") is Array and (job["pos"] as Array).size() >= 3:
 		var pa: Array = job["pos"]
 		var eye_j := Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
@@ -2296,11 +3538,25 @@ func _apply_batch_job(job: Dictionary) -> void:
 				walker.global_position = Vector3(eye_j.x, gh_j + 0.05, eye_j.z)
 		grass_pass.call("rebuild_now", cam.global_position)
 		understory_pass.call("rebuild_understory_now", cam.global_position)
-	if job.has("hour") and sky != null:
-		sky.hour = fposmod(float(job["hour"]), 24.0)
-		sky._update()
+	elif job.has("poi"):
+		var poi_q := str(job["poi"]).to_lower()
+		for p_v: Variant in _station_pois:
+			if p_v is Dictionary:
+				var pd := p_v as Dictionary
+				if str(pd.get("label", "")).to_lower().contains(poi_q) and pd.get("eye") is Vector3 and pd.get("target") is Vector3:
+					_pose_camera_and_walker(pd["eye"] as Vector3, pd["target"] as Vector3, false)
+					grass_pass.call("rebuild_now", cam.global_position)
+					understory_pass.call("rebuild_understory_now", cam.global_position)
+					break
+	elif not reloaded:
+		load_station(bid, sid)
+		if job.has("hour") and sky != null:
+			sky.hour = fposmod(float(job["hour"]), 24.0)
+			sky._update()
 	if host_ui != null:
-		host_ui.set_chrome_visible(not bool(job.get("hide_ui", false)))
+		var hide_u := bool(job.get("hide_ui", false))
+		host_ui.set_chrome_visible(not hide_u)
+		host_ui.visible = not hide_u
 		if job.has("tool"):
 			host_ui.set_active_tool(str(job["tool"]))
 			_refresh_detail_panel()
@@ -2312,6 +3568,16 @@ func _apply_batch_job(job: Dictionary) -> void:
 func _process(dt: float) -> void:
 	_atm_clock += dt
 	RenderingServer.global_shader_parameter_set("atm_time", _atm_clock)
+	if sky != null:
+		var hr_now: float = float(sky.hour)
+		var nk_now := maxf(smoothstep(17.2, 20.2, hr_now), 1.0 - smoothstep(4.6, 7.4, hr_now))
+		if world_root != null:
+			var imp_atm := world_root.get_node_or_null("Atmos")
+			if imp_atm != null and imp_atm.get("hour") != null:
+				imp_atm.set("hour", hr_now)
+		RenderingServer.global_shader_parameter_set("atm_hour", hr_now)
+		RenderingServer.global_shader_parameter_set("atm_night", nk_now)
+		RenderingServer.global_shader_parameter_set("atm_light", lerpf(1.0, 0.02, nk_now))
 	if micro_fauna_pass != null and sky != null and sky.sun != null:
 		var sun_alt_bt: float = asin(clampf(sky.sun.global_transform.basis.z.y, -1.0, 1.0))
 		micro_fauna_pass.call("update_time_of_day", sun_alt_bt, 0.0, 0.0)

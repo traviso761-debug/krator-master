@@ -1,0 +1,60 @@
+{
+  "biome": "slabfields",
+  "station": "relay-corridor",
+  "source": "biomes/slabfields/PLAN.md (Godot-native geological & Yuni station)",
+  "synthetic": "slab_relay_corridor",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "En-Echelon Basalt Relay Ramp & Yuni Qanat Homestead",
+    "pos": [
+      -136.0,
+      2038.0,
+      64.0
+    ],
+    "target": [
+      28.0,
+      2037.5,
+      -24.0
+    ],
+    "agl": 9.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "En-Echelon Basalt Relay Ramp & Yuni Qanat Homestead",
+      "pos": [
+        -136.0,
+        2038.0,
+        64.0
+      ],
+      "target": [
+        28.0,
+        2037.5,
+        -24.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Daylighting Qanat Windcatcher & Canal Terraces",
+      "pos": [
+        -42.0,
+        2042.5,
+        -88.0
+      ],
+      "target": [
+        26.0,
+        2043.9,
+        -68.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-09"
+}

@@ -1,0 +1,70 @@
+{
+  "biome": "nwlowlands",
+  "station": "margins",
+  "page": "biomes/nwlowlands/dist/nwlowlands-margins.html",
+  "box": [
+    -88,
+    -344,
+    392,
+    136
+  ],
+  "hero_view": {
+    "name": "The flats",
+    "pos": [
+      153.75,
+      4.2,
+      -316
+    ],
+    "target": [
+      153.75,
+      4.08,
+      508.83
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The flats",
+      "pos": [
+        153.75,
+        4.2,
+        -316
+      ],
+      "target": [
+        153.75,
+        4.08,
+        508.83
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "Gallery forest",
+      "pos": [
+        49.77,
+        2.65,
+        -219.47
+      ],
+      "target": [
+        306.29,
+        11.46,
+        117.97
+      ],
+      "agl": 2.65,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 100,
+    "instances": 6642,
+    "buckets": 9,
+    "triangles": 1448,
+    "materials": 73,
+    "textures": 58,
+    "records": 44,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

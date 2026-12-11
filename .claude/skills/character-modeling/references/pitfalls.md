@@ -950,3 +950,11 @@ repeated. Each block goes at the end of the section with the same number.
   albedo texture, so `ehighlands_world_test`'s "zero untextured opaque non-metal StandardMaterial3D surfaces" fails. It
   predates the megalith and hero merges. Any world test running that audit over scenes with the figure (party, creator, the
   other open worlds) and any GLB from `godot/data/characters/pieces` may fail the same way.
+
+## Sweep 2026-12-08 additions
+
+- **Lying-dead figures from a crowd** (Hub 02's dead worker robots, 73298b6c7): `KCharCrowd.bake` one frame per clip at the
+  clip's end (`.999` of `dead`, `die`, `ual_death`, `knock_down`: `kits/ancients/targets/hub02/91x-hub02-dead.js:17`); the `dead`
+  clip kneels at t = 0, so a corpse posed there is kneeling. Seat each baked set by its geometry's bbox min y, draw it
+  instanced, and darken a burnt one with a Lambert multiplier. 267 robots bake in about 2.5 s; hold `window._hostPending`
+  while the bakes run so the harness waits. Any other settlement posing corpses from `dead` may show the kneel.

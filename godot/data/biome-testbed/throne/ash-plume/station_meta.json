@@ -1,0 +1,131 @@
+{
+  "biome": "throne",
+  "station": "ash-plume",
+  "page": "biomes/throne/dist/throne-ash.html",
+  "box": [
+    -440,
+    -40,
+    40,
+    440
+  ],
+  "hero_view": {
+    "name": "A chalice parasol over the ash",
+    "pos": [
+      12,
+      2201.4,
+      111.03
+    ],
+    "target": [
+      -39.1,
+      2215.39,
+      65.94
+    ],
+    "agl": 7.93,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The ash desert",
+      "pos": [
+        -200,
+        2197.9,
+        200
+      ],
+      "target": [
+        300,
+        2147.96,
+        700
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "A chalice parasol over the ash",
+      "pos": [
+        14.44,
+        2201.29,
+        111.03
+      ],
+      "target": [
+        -39.1,
+        2215.39,
+        65.94
+      ],
+      "agl": 7.93,
+      "wet": false
+    },
+    {
+      "name": "A drizzle trumpet",
+      "pos": [
+        -15.79,
+        2198.59,
+        7.07
+      ],
+      "target": [
+        -7.93,
+        2200.49,
+        4.49
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "The ash storm",
+      "pos": [
+        -200,
+        2197.9,
+        200
+      ],
+      "target": [
+        300,
+        2147.96,
+        700
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Lightning in the plume",
+      "pos": [
+        -200,
+        2199.2,
+        200
+      ],
+      "target": [
+        100,
+        2459.2,
+        700
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "The plume overhead",
+      "pos": [
+        0,
+        2198.23,
+        0
+      ],
+      "target": [
+        120,
+        2458.23,
+        120
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 123,
+    "instances": 8062,
+    "buckets": 4,
+    "triangles": 43877,
+    "materials": 133,
+    "textures": 121,
+    "records": 341,
+    "errors": 0,
+    "hazards": 311
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -3,27 +3,42 @@
   "station": "chasm",
   "page": "biomes/eastabyss/dist/eastabyss.html",
   "box": [
-    2064,
-    -360,
-    2544,
-    120
+    2080,
+    -520,
+    2640,
+    40
   ],
   "hero_view": {
-    "name": "Into the jungle",
+    "name": "Under the tower",
     "pos": [
-      2190,
-      12,
-      -80
+      2612,
+      57,
+      -492
     ],
     "target": [
-      2480,
-      60,
-      -180
+      2560,
+      120,
+      -420
     ],
-    "agl": 9.54,
+    "agl": 14.66,
     "wet": false
   },
   "views": [
+    {
+      "name": "Under the tower",
+      "pos": [
+        2612,
+        57,
+        -492
+      ],
+      "target": [
+        2560,
+        120,
+        -420
+      ],
+      "agl": 14.66,
+      "wet": false
+    },
     {
       "name": "Into the jungle",
       "pos": [
@@ -41,15 +56,15 @@
     }
   ],
   "stats": {
-    "items": 155,
-    "instances": 38080,
-    "buckets": 24,
-    "triangles": 81450,
+    "items": 171,
+    "instances": 71466,
+    "buckets": 25,
+    "triangles": 121199,
     "materials": 65,
     "textures": 49,
-    "records": 175,
+    "records": 219,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

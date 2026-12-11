@@ -3,46 +3,61 @@
   "station": "coulee",
   "page": "biomes/highrift/dist/highrift-coulee.html",
   "box": [
-    -568,
-    -104,
-    -88,
-    376
+    -620,
+    -180,
+    -20,
+    420
   ],
   "hero_view": {
-    "name": "The Gill's channel",
+    "name": "station_hero",
     "pos": [
-      -540,
-      3269.3,
-      -4.95
+      -217.8,
+      3265.9,
+      213
     ],
     "target": [
-      600,
-      3261.96,
-      358.78
+      -256,
+      3258.9,
+      184
     ],
-    "agl": 20,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "The Gill's channel",
+      "name": "station_hero",
       "pos": [
-        -540,
-        3269.3,
-        -4.95
+        -217.8,
+        3265.9,
+        213
       ],
       "target": [
-        600,
-        3261.96,
-        358.78
+        -256,
+        3258.9,
+        184
       ],
-      "agl": 20,
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "A lobe's front",
+      "pos": [
+        -600,
+        3244.24,
+        -34
+      ],
+      "target": [
+        -600,
+        3279.59,
+        -1100
+      ],
+      "agl": 3,
       "wet": false
     }
   ],
   "stats": {
     "items": 10,
-    "instances": 8674,
+    "instances": 12082,
     "buckets": 0,
     "triangles": 0,
     "materials": 20,
@@ -51,5 +66,5 @@
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

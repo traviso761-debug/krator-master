@@ -1,0 +1,131 @@
+{
+  "biome": "twins",
+  "station": "route-b-catch-lookout",
+  "page": "biomes/twins/dist/twins-catchlookout.html",
+  "box": [
+    -200,
+    -384,
+    440,
+    256
+  ],
+  "hero_view": {
+    "name": "The soaking basins",
+    "pos": [
+      135.83,
+      3681.76,
+      -35.71
+    ],
+    "target": [
+      36.84,
+      3681.63,
+      12.61
+    ],
+    "agl": 2.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Lookout Spring",
+      "pos": [
+        -43.81,
+        3685.75,
+        55.5
+      ],
+      "target": [
+        -19.81,
+        3682.59,
+        30.12
+      ],
+      "agl": 2.4,
+      "wet": false
+    },
+    {
+      "name": "The soaking basins",
+      "pos": [
+        135.83,
+        3681.76,
+        -35.71
+      ],
+      "target": [
+        36.84,
+        3681.63,
+        12.61
+      ],
+      "agl": 2.2,
+      "wet": false
+    },
+    {
+      "name": "The Catch from the lookout",
+      "pos": [
+        324.81,
+        3676.67,
+        -202.86
+      ],
+      "target": [
+        11718.79,
+        2789.9,
+        -8226.17
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The lookout cairn",
+      "pos": [
+        318.47,
+        3676.87,
+        -194.74
+      ],
+      "target": [
+        329.41,
+        3676.46,
+        -204.81
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Route B down the breach",
+      "pos": [
+        394.73,
+        3676.49,
+        60.76
+      ],
+      "target": [
+        669.54,
+        3643.04,
+        -34.01
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "Night at the spring",
+      "pos": [
+        -66.15,
+        3687.1,
+        125.79
+      ],
+      "target": [
+        -19.81,
+        3683.59,
+        30.12
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 77,
+    "instances": 36265,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 6,
+    "records": 30,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

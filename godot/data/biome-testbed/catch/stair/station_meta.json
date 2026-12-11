@@ -1,0 +1,115 @@
+{
+  "biome": "catch",
+  "station": "stair",
+  "page": "biomes/catch/dist/catch-oasis.html",
+  "box": [
+    -472,
+    -896,
+    648,
+    224
+  ],
+  "hero_view": {
+    "name": "The pool and its reeds",
+    "pos": [
+      -92,
+      1009.89,
+      40
+    ],
+    "target": [
+      -140,
+      997.4,
+      80
+    ],
+    "agl": 9,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Stair's spring from the Hill's foot",
+      "pos": [
+        330,
+        1020.43,
+        140
+      ],
+      "target": [
+        -140,
+        1001.2,
+        80
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "The pool and its reeds",
+      "pos": [
+        -92,
+        1009.89,
+        40
+      ],
+      "target": [
+        -140,
+        997.4,
+        80
+      ],
+      "agl": 9,
+      "wet": false
+    },
+    {
+      "name": "The caravans' campground",
+      "pos": [
+        280,
+        1005.21,
+        210
+      ],
+      "target": [
+        110,
+        1001.9,
+        40
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "The Theodiga tunnel's mouth and the divers' camp",
+      "pos": [
+        220,
+        1013.47,
+        -700
+      ],
+      "target": [
+        330,
+        1018.57,
+        -760
+      ],
+      "agl": 5,
+      "wet": false
+    },
+    {
+      "name": "Tugai, a Euphrates poplar",
+      "pos": [
+        -219.17,
+        1001.82,
+        131.2
+      ],
+      "target": [
+        -206.22,
+        1006.92,
+        113.42
+      ],
+      "agl": 2.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 33,
+    "instances": 31161,
+    "buckets": 10,
+    "triangles": 106162,
+    "materials": 31,
+    "textures": 19,
+    "records": 342,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

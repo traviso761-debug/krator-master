@@ -3,53 +3,53 @@
   "station": "lakes",
   "page": "biomes/eastabyss/dist/eastabyss-lakes.html",
   "box": [
-    -1456,
-    -832,
-    -976,
-    -352
+    -440,
+    -456,
+    120,
+    104
   ],
   "hero_view": {
-    "name": "The old bed",
+    "name": "station_hero",
     "pos": [
-      -1026.14,
-      14,
-      -400
+      -78,
+      8.5,
+      -76
     ],
     "target": [
-      -1526.14,
-      0.5,
-      -900
+      -40,
+      2.2,
+      -120
     ],
-    "agl": 12.04,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "The old bed",
+      "name": "station_hero",
       "pos": [
-        -1026.14,
-        14,
-        -400
+        -78,
+        8.5,
+        -76
       ],
       "target": [
-        -1526.14,
-        0.5,
-        -900
+        -40,
+        2.2,
+        -120
       ],
-      "agl": 12.04,
+      "agl": 8.5,
       "wet": false
     }
   ],
   "stats": {
-    "items": 44,
-    "instances": 6315,
-    "buckets": 7,
-    "triangles": 37781,
+    "items": 102,
+    "instances": 6804,
+    "buckets": 13,
+    "triangles": 22946,
     "materials": 50,
     "textures": 41,
-    "records": 82,
+    "records": 93,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

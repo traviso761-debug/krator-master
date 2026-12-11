@@ -273,10 +273,20 @@ func _update() -> void:
 	sun.look_at_from_position(Vector3.ZERO, -s["sunDir"], Vector3.UP if absf(s["sunDir"].y) < 0.99 else Vector3.FORWARD)
 	sun.light_color = _c(L["sunC"])
 	sun.light_energy = L["sunI"] if s["sunAlt"] > -1.0 else 0.0
-	shine.look_at_from_position(Vector3.ZERO, -s["giantDir"], Vector3.UP)
+	var night_f := clampf(float(L["night"]), 0.0, 1.0) * (1.0 - 0.55 * murk)
+	var g_dir: Vector3 = s["giantDir"]
+	if night_f > 0.01 and g_dir.y < 0.36:
+		g_dir = Vector3(g_dir.x, lerpf(g_dir.y, 0.42, night_f), g_dir.z).normalized()
+	shine.look_at_from_position(Vector3.ZERO, -g_dir, Vector3.UP if absf(g_dir.y) < 0.99 else Vector3.FORWARD)
 	shine.light_color = _c(L["shineC"])
-	shine.light_energy = L["shineI"]
-	env.tonemap_exposure = L["exp"]
+	# With the 30-deg Gas Giant + 63-deg Ring System + 6 sibling moons overhead, nights have navigable full-moon illumination
+	shine.light_energy = maxf(float(L["shineI"]), night_f * 0.36) * lerpf(1.0, 1.75, night_f)
+	var hemi_s := _c(L["hemiS"]) if L.has("hemiS") else Color(0.05, 0.07, 0.12)
+	var giant_hemi_night := Color(0.16, 0.22, 0.33)
+	env.ambient_light_color = hemi_s.lerp(giant_hemi_night, night_f)
+	env.ambient_light_sky_contribution = lerpf(0.88, 0.16, night_f)
+	env.ambient_light_energy = lerpf(1.0, 0.96, night_f)
+	env.tonemap_exposure = float(L["exp"]) * lerpf(1.0, 1.16, night_f)
 	env.fog_light_color = _c(L["fogC"])
 	env.fog_density = L["fogD"] * 0.8326   # one exponential matched to three's squared one (stage.gd)
 	env.fog_sky_affect = 0.0

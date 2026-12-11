@@ -23,6 +23,7 @@ const XaGH := preload("res://xanadu/xa_godshearth.gd")
 const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 
 const WANT := ["stations", "springs", "grand_prismatic", "geysers", "hearth_trees", "fauna"]
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const BOX := 240.0                     # the station box's half size (the testbed's core box)
 const POOL_T := {"prismatic": 82.0, "pool": 70.0, "mud": 88.0, "terrace": 52.0}   # a pool's rim temperature, C
 
@@ -91,6 +92,7 @@ func place(p_region: RefCounted, p_sky: Object = null) -> void:
 		if first == null:
 			first = look
 		looks[sid] = look
+		SiteGate.register(look, smp.core_box)
 		var springs := _pools(look, sc)
 		records.append({"station": sid, "at": [sc.x, smp.terrain_h(0.0, 0.0), sc.y], "springs": springs, "stats": stats})
 		placed["stations"] += 1

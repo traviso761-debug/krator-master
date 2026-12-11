@@ -226,16 +226,18 @@ static func _add_lathe_shell(B: Dictionary, center: Vector3, up_dir: Vector3, pr
 			_tri(B, i00, i11, i01, n_avg)
 
 
-## Double-sided 3D cupped & keeled Climax Hearth radiator fan sail:
-## - Outer dorsal face carries bright quicksilver-jade & celadon photosynthetic ribbing
-## - Inner skyward hollow carries deep obsidian-charcoal radiator skin lined with glowing copper-amber brine veins!
-static func _add_radiator_fan_blade(B: Dictionary, hinge_p: Vector3, az: float, tilt_from_up: float,
-		len_f: float, wid_f: float, cup_k: float, ribs: int, stiff_base: float, phase: float, tint_k: float) -> void:
-	var radial := Vector3(cos(az), 0.0, sin(az))
-	var lat := Vector3(-sin(az), 0.0, cos(az))
-	var axis := (Vector3.UP * cos(tilt_from_up) + radial * sin(tilt_from_up)).normalized()
-	# Normal pointing outward/downward (dorsal sunshield face); -dorsal_n points inward/skyward (ventral black radiator hollow)
-	var dorsal_n := (radial * cos(tilt_from_up) - Vector3.UP * sin(tilt_from_up)).normalized()
+## Double-sided 3D cupped & keeled Climax Hearth radiator fan sail (driven live by `hearth_fan_fold.gdshader`):
+## - Outer dorsal face (`side == 0`) carries silvered mirror pleats (`0xcfd4dc`) with green photosynthetic partner troughs (`0x253828`)
+## - Inner skyward hollow (`side == 1`) carries matte radiator-black (`~0.045` linear) heat-shedding skin (`0` iridescence, `0` glow!)
+static func _add_radiator_fan_blade(B: Dictionary, hinge_p: Vector3, az: float, _tilt_from_up: float,
+		len_f: float, wid_f: float, cup_k: float, ribs: int, _stiff_base: float, _phase: float, tint_k: float) -> void:
+	var rest_tilt := 0.75
+	var az_wrapped := fposmod(az, TAU)
+	var az_enc := clampf(az_wrapped / TAU, 0.0, 0.9999)
+	var radial := Vector3(cos(az_wrapped), 0.0, sin(az_wrapped))
+	var lat := Vector3(-sin(az_wrapped), 0.0, cos(az_wrapped))
+	var axis := (Vector3.UP * cos(rest_tilt) + radial * sin(rest_tilt)).normalized()
+	var dorsal_n := (radial * cos(rest_tilt) - Vector3.UP * sin(rest_tilt)).normalized()
 
 	var V: PackedVector3Array = B["v"]
 	var N: PackedVector3Array = B["n"]
@@ -250,33 +252,35 @@ static func _add_radiator_fan_blade(B: Dictionary, hinge_p: Vector3, az: float, 
 		var sgn := 1.0 if side == 0 else -1.0
 		for j in (nl + 1):
 			var v := float(j) / float(nl)
-			var w_env := sin(PI * minf(1.0, v * 1.10 + 0.06)) * (1.0 - 0.26 * v)
-			var stiff := lerpf(stiff_base, maxf(0.10, stiff_base - 0.55), v * v)
+			var s_m := v * len_f
+			var w_env := sin(PI * minf(1.0, v * 0.94 + 0.06)) * (1.0 - 0.18 * v)
+			var shell_half_t := len_f * (0.012 + 0.014 * sin(PI * clampf(v * 0.90 + 0.05, 0.0, 1.0)))
 			for i in (nw + 1):
 				var u := float(i) / float(nw) - 0.5
 				var is_rib := 1.0 if (i % 2 == 0) else 0.0
 				var mid := 1.0 - minf(1.0, absf(u) * 3.6)
 				var z_lat := u * wid_f * w_env
-				var cup := -cup_k * (u * u * 4.0) * wid_f * 0.34 * (0.30 + 0.70 * v)
-				var rib_ridge := 0.018 * len_f * is_rib * (1.0 - 0.55 * v)
-				var p := hinge_p + axis * (v * len_f) + lat * z_lat + dorsal_n * (cup + rib_ridge + sgn * 0.008 * len_f)
-				var slope_lat := -2.0 * cup_k * u * 1.35 * (0.30 + 0.70 * v)
+				var cup := -cup_k * (u * u * 4.0) * wid_f * 0.24 * (0.30 + 0.70 * v)
+				var rib_ridge := 0.016 * len_f * is_rib * (1.0 - 0.55 * v) * (1.0 if side == 0 else 0.35)
+				var p := hinge_p + axis * s_m + lat * z_lat + dorsal_n * (cup + sgn * (shell_half_t + rib_ridge))
+				var slope_lat := -2.0 * cup_k * u * 1.25 * (0.30 + 0.70 * v)
 				var nrm := (dorsal_n * sgn - lat * (slope_lat * sgn)).normalized()
 				V.append(p)
 				N.append(nrm)
 				UV0.append(Vector2((u + 0.5) * 1.4, v * 2.2))
-				UV2.append(Vector2(stiff, phase))
+				UV2.append(Vector2(hinge_p.y, s_m))
 				if side == 0:
-					# Quicksilver-jade & celadon ribbed outer sunshield
-					var sh := (1.08 if is_rib > 0.5 else 0.80) * (0.76 + 0.28 * v)
-					var r_c := lerpf(0.62, 0.84, tint_k) * sh + mid * 0.12
-					var g_c := lerpf(0.84, 0.94, tint_k) * sh + mid * 0.06
-					var b_c := lerpf(0.78, 0.88, tint_k) * sh
-					C.append(Color(r_c, g_c, b_c, 1.0))
+					# Canonical silvered outer spindle (`0xcfd4dc`) + green photosynthetic partner (`0x253828`) in pleated troughs!
+					if is_rib > 0.5:
+						var sv := lerpf(0.76, 0.88, tint_k) * (0.86 + 0.14 * v)
+						C.append(Color(sv * 0.96, sv * 0.98, sv * 1.02, az_enc))
+					else:
+						C.append(Color(0.14, 0.26, 0.16, az_enc))
 				else:
-					# Deep obsidian-charcoal radiator hollow + glowing copper-amber heat-pipe midrib & lateral veins
-					var vein := maxf(mid * 0.92, is_rib * 0.46) * (1.0 - 0.42 * v)
-					C.append(Color(0.055 + vein * 0.78, 0.052 + vein * 0.32, 0.065 + vein * 0.08, 1.0))
+					# Canonical matte radiator-black inner crown (`~0.045` linear charcoal + dark structural veins, `0` glow!)
+					var vein := maxf(mid * 0.65, is_rib * 0.40) * (1.0 - 0.35 * v)
+					var bk := 0.042 + vein * 0.048
+					C.append(Color(bk, bk, bk * 1.04, az_enc))
 		var stride := nw + 1
 		for j in nl:
 			var r0 := base + j * stride
@@ -362,20 +366,21 @@ static func _add_hearth_pipe_and_crown(stalk_b: Dictionary, fan_b: Dictionary, w
 		[r_pipe * 1.48, r_pipe * 1.04, r_pipe * 0.84, r_pipe * 0.70],
 		[c_col, c_mid, c_mid, c_top], segs, 2.0, 0.42, 0.96, 0.36, float(pipe_idx) * 0.7, 8, 0.10, true)
 
-	# Multi-tier lotus-parasol radiator crown at apex
+	# Non-overlapping lotus-parasol radiator crown at apex (`0` rim overlap or multi-tier coplanar Z-fighting!)
 	var ribs := 5 if is_hero else 3
-	for ti in n_tiers:
-		var y_frac := 1.0 - float(ti) * (fan_len * 0.30 / maxf(H, 1.5))
-		var hinge := base_p + Vector3(lean_vec.x * y_frac, H * y_frac, lean_vec.y * y_frac)
-		var f_cnt := maxi(5, int(round(float(n_fans0) / (1.0 + 0.34 * float(ti)))))
-		# Lower whorl sweeps wide (`66 deg` from vertical) like an alien parasol; upper whorl cups skyward (`42 deg`)!
-		var tilt := (1.16 if (n_tiers > 1 and ti == 0) else (0.86 if ti == 1 else 0.62))
-		var fl := fan_len * (1.08 if (n_tiers > 1 and ti == 0) else (1.0 - 0.14 * float(ti)))
-		var fw := fl * 0.56
+	var eff_tiers := mini(n_tiers, 2)
+	for ti in eff_tiers:
+		var y_lift := float(ti) * (fan_len * 0.34)
+		var hinge := base_p + Vector3(lean_vec.x, H + y_lift, lean_vec.y)
+		var f_cnt := maxi(6, int(round(float(n_fans0) / (1.0 + 0.42 * float(ti)))))
+		var tilt := 0.75
+		var fl := fan_len * (1.04 if ti == 0 else 0.64)
+		var arc_step := TAU / float(f_cnt)
+		var fw := fl * clampf(arc_step * 0.76, 0.18, 0.40)
 		for fi in f_cnt:
 			var u_j := KRand.unit(KRand.mix32(h_seed + pipe_idx * 97 + ti * 31 + fi))
-			var az := float(fi) * TAU / float(f_cnt) + float(ti) * 0.42 + (u_j - 0.5) * 0.14
-			_add_radiator_fan_blade(fan_b, hinge, az, tilt, fl, fw, 0.52, ribs, 0.48, float(pipe_idx) + float(fi) * 0.3, u_j)
+			var az := (float(fi) + 0.5 * float(ti)) * arc_step + (u_j - 0.5) * (arc_step * 0.10)
+			_add_radiator_fan_blade(fan_b, hinge, az, tilt, fl, fw, 0.42, ribs, 0.48, float(pipe_idx) + float(fi) * 0.3, u_j)
 
 	# Golden hearth-wax tallow beads & stalactites clinging snugly to the warm heat-pipe
 	if add_wax:
@@ -912,33 +917,47 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 			sm.set_shader_parameter("has_tex", true)
 		return sm
 
+	var fold_sh: Shader = load("res://shaders/hearth_fan_fold.gdshader")
+	var sm_fold := ShaderMaterial.new()
+	sm_fold.shader = fold_sh
+	sm_fold.set_shader_parameter("mode", 0)
+	sm_fold.set_shader_parameter("rest_tilt", 0.75)
+	sm_fold.set_shader_parameter("open_tilt", 1.34)
+	sm_fold.set_shader_parameter("shut_tilt", 0.12)
+	var sk_a := _tex(lib_dir + "organic.pleat.skin/albedo.jpg", "albedo", tex_cache)
+	var sk_n := _tex(lib_dir + "organic.pleat.skin/normal.jpg", "normal", tex_cache)
+	if sk_a != null:
+		sm_fold.set_shader_parameter("skin_tex", sk_a)
+		sm_fold.set_shader_parameter("has_skin_tex", true)
+	if sk_n != null:
+		sm_fold.set_shader_parameter("skin_nrm", sk_n)
+		sm_fold.set_shader_parameter("has_skin_nrm", true)
+
 	mats["pleat_stalk"] = make_bark.call(
 		lib_dir + "organic.pleat.skin/albedo.jpg", lib_dir + "organic.pleat.skin/normal.jpg", lib_dir + "organic.pleat.skin/roughness.png",
-		1.45, 1, Vector3(0.92, 1.06, 1.02), Vector3(1.12, 0.96, 0.88), 0.16, 0.032, 1.18, 0.06)
-	mats["pleat_radiator"] = make_bark.call(
-		lib_dir + "organic.pleat.skin/albedo.jpg", lib_dir + "organic.pleat.skin/normal.jpg", lib_dir + "organic.pleat.skin/roughness.png",
-		1.65, 1, Vector3(0.88, 1.10, 1.06), Vector3(1.24, 0.90, 0.74), 0.42, 0.055, 1.12, 0.05)
+		1.25, 0, Vector3.ONE, Vector3.ONE, 0.08, 0.032, 1.18, 0.22)
+	mats["pleat_radiator"] = sm_fold
 	mats["chalice_foot"] = make_bark.call(
 		lib_dir + "organic.chalicecap/albedo.jpg", lib_dir + "organic.chalicecap/normal.jpg", lib_dir + "organic.chalicecap/roughness.png",
-		0.85, 0, Vector3.ONE, Vector3.ONE, 0.14, 0.015, 1.15, 0.10)
+		0.85, 0, Vector3.ONE, Vector3.ONE, 0.10, 0.015, 1.15, 0.18)
 	mats["waxy_tallow"] = make_bark.call(
 		lib_dir + "organic.tube.waxy/albedo.jpg", lib_dir + "organic.tube.waxy/normal.jpg", lib_dir + "organic.tube.waxy/roughness.png",
-		1.25, 0, Vector3.ONE, Vector3.ONE, 0.72, 0.020, 0.95, 0.04)
+		1.15, 0, Vector3.ONE, Vector3.ONE, 0.35, 0.020, 0.95, 0.18)
 	mats["waxy_parasol"] = make_bark.call(
 		lib_dir + "organic.tube.waxy/albedo.jpg", lib_dir + "organic.tube.waxy/normal.jpg", lib_dir + "organic.tube.waxy/roughness.png",
-		1.45, 1, Vector3(1.02, 1.04, 1.00), Vector3(0.90, 1.06, 1.10), 0.58, 0.038, 0.95, 0.06)
+		1.25, 0, Vector3.ONE, Vector3.ONE, 0.32, 0.038, 0.95, 0.22)
 	mats["geyserite_sinter"] = make_bark.call(
 		lib_dir + "stone.geyserite/albedo.jpg", lib_dir + "stone.geyserite/normal.jpg", lib_dir + "stone.geyserite/roughness.png",
-		0.0, 0, Vector3.ONE, Vector3.ONE, 0.10, 0.012, 1.20, 0.16)
+		0.0, 0, Vector3.ONE, Vector3.ONE, 0.06, 0.012, 1.20, 0.22)
 	mats["cushion_turf"] = make_bark.call(
 		lib_dir + "surface.cushion/albedo.jpg", lib_dir + "surface.cushion/normal.jpg", lib_dir + "surface.cushion/roughness.png",
-		1.15, 0, Vector3.ONE, Vector3.ONE, 0.08, 0.008, 1.10, 0.22)
+		1.15, 0, Vector3.ONE, Vector3.ONE, 0.06, 0.008, 1.10, 0.26)
 
-	mats["card_hearthring"] = make_fol.call(lib_dir + "card.rosette.hearthring/albedo.png", 0.0, 0.34, 0.48, Vector4(1.06, 0.92, 0.74, 0.32), 0.020)
-	mats["card_ember"] = make_fol.call(lib_dir + "card.ember/albedo.png", 0.0, 0.34, 0.68, Vector4(1.18, 0.78, 0.28, 0.48), 0.032)
-	mats["card_brimreed"] = make_fol.call(lib_dir + "card.reed.brimstone/albedo.png", 0.0, 0.34, 0.56, Vector4(1.14, 0.96, 0.36, 0.42), 0.052)
-	mats["card_highland_bloom"] = make_fol.call(lib_dir + "card.flower.bloom.highland/albedo.png", 0.0, 0.36, 0.52, Vector4(0.88, 0.98, 1.16, 0.36), 0.044)
-	mats["card_edelweiss"] = make_fol.call(lib_dir + "card.edelweiss/albedo.png", 0.0, 0.36, 0.48, Vector4(1.02, 1.02, 0.98, 0.28), 0.036)
+	mats["card_hearthring"] = make_fol.call(lib_dir + "card.rosette.hearthring/albedo.png", 0.0, 0.34, 0.36, Vector4.ZERO, 0.020)
+	mats["card_ember"] = make_fol.call(lib_dir + "card.ember/albedo.png", 0.0, 0.34, 0.22, Vector4.ZERO, 0.024)
+	mats["card_brimreed"] = make_fol.call(lib_dir + "card.reed.brimstone/albedo.png", 0.0, 0.34, 0.42, Vector4.ZERO, 0.048)
+	mats["card_highland_bloom"] = make_fol.call(lib_dir + "card.flower.bloom.highland/albedo.png", 0.0, 0.36, 0.42, Vector4.ZERO, 0.044)
+	mats["card_edelweiss"] = make_fol.call(lib_dir + "card.edelweiss/albedo.png", 0.0, 0.36, 0.38, Vector4.ZERO, 0.036)
 
 	var bound := 0
 	for pkey: String in protos.keys():

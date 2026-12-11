@@ -1,0 +1,519 @@
+{
+  "biome": "geyser",
+  "station": "cove",
+  "page": "biomes/geyser/dist/geyser-cove.html",
+  "box": [
+    -484,
+    -420,
+    116,
+    180
+  ],
+  "hero_view": {
+    "name": "The Kettle Horn",
+    "pos": [
+      -139.26,
+      5,
+      -107.51
+    ],
+    "target": [
+      -239,
+      17.2,
+      -137
+    ],
+    "agl": 5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The Bay Fountain erupting",
+      "pos": [
+        75,
+        6,
+        -139.9
+      ],
+      "target": [
+        136,
+        18.03,
+        -246
+      ],
+      "agl": 6,
+      "wet": true
+    },
+    {
+      "name": "The Kettle Horn",
+      "pos": [
+        -139.26,
+        5,
+        -107.51
+      ],
+      "target": [
+        -239,
+        17.2,
+        -137
+      ],
+      "agl": 5,
+      "wet": true
+    },
+    {
+      "name": "The Lime Stair into the surf",
+      "pos": [
+        -26.82,
+        9,
+        -186.25
+      ],
+      "target": [
+        -96.82,
+        2.94,
+        -331.25
+      ],
+      "agl": 9,
+      "wet": true
+    },
+    {
+      "name": "The Lime Kettle and the notch",
+      "pos": [
+        -25,
+        70.2,
+        -366
+      ],
+      "target": [
+        -95,
+        30.2,
+        -486
+      ],
+      "agl": 58.73,
+      "wet": false
+    },
+    {
+      "name": "The scald line on the rim",
+      "pos": [
+        -287.3,
+        15.61,
+        -107.55
+      ],
+      "target": [
+        -294.92,
+        17.65,
+        -127.15
+      ],
+      "agl": 3.03,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 42,
+    "instances": 42212,
+    "buckets": 11,
+    "triangles": 79626,
+    "materials": 58,
+    "textures": 45,
+    "records": 289,
+    "errors": 0,
+    "hazards": 19
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "geyser_records": {
+    "geysers": [
+      {
+        "key": "kettlehorn",
+        "name": "The Kettle Horn (a littoral cone geyser)",
+        "kind": "cone",
+        "x": -239,
+        "z": -137,
+        "y": 8.8,
+        "H": 24,
+        "r": 22
+      },
+      {
+        "key": "fountain",
+        "name": "The Bay Fountain (a fountain geyser at the tide line)",
+        "kind": "fountain",
+        "x": 136,
+        "z": -246,
+        "y": 4.53,
+        "H": 30,
+        "r": 26
+      },
+      {
+        "key": "seahorn",
+        "name": "The Sea Horn (a cone geyser)",
+        "kind": "cone",
+        "x": 266,
+        "z": -57,
+        "y": 7.28,
+        "H": 16,
+        "r": 15
+      },
+      {
+        "key": "benchcone",
+        "name": "The Bench Cone (a cone geyser on the raised bench)",
+        "kind": "cone",
+        "x": -317,
+        "z": 18,
+        "y": 18.91,
+        "H": 20,
+        "r": 18
+      },
+      {
+        "key": "surf1",
+        "name": "A surf spouter",
+        "kind": "spouter",
+        "x": -261,
+        "z": 36,
+        "y": 3.2,
+        "H": 4,
+        "r": 10
+      },
+      {
+        "key": "surf2",
+        "name": "The Chatterer of the tide line (a spouter)",
+        "kind": "spouter",
+        "x": 218,
+        "z": -163,
+        "y": 3.41,
+        "H": 5,
+        "r": 11
+      },
+      {
+        "key": "surf3",
+        "name": "A surf spouter",
+        "kind": "spouter",
+        "x": 65,
+        "z": -270,
+        "y": 3.4,
+        "H": 3.4,
+        "r": 9
+      }
+    ],
+    "springs": [
+      {
+        "key": "limekettle",
+        "name": "The Lime Kettle (a carbonate spring: it feeds the Lime Stair)",
+        "mineral": "carbonate",
+        "x": -95,
+        "z": -486,
+        "level": 30.2,
+        "r": 10,
+        "temp": 0.85
+      },
+      {
+        "key": "opal",
+        "name": "The Opal Throat (a boiling funnel)",
+        "mineral": "sinter",
+        "x": -222,
+        "z": -196,
+        "level": 5.13,
+        "r": 4.4,
+        "temp": 1
+      },
+      {
+        "key": "surfkettle",
+        "name": "The Surf Kettle (a boiling pool on the apron)",
+        "mineral": "sinter",
+        "x": -278,
+        "z": -59,
+        "level": 5.08,
+        "r": 4.6,
+        "temp": 1
+      },
+      {
+        "key": "blueeye",
+        "name": "The Blue Eye (a boiling funnel)",
+        "mineral": "sinter",
+        "x": 197,
+        "z": -214,
+        "level": 4.94,
+        "r": 3.6,
+        "temp": 1
+      },
+      {
+        "key": "benchprism",
+        "name": "The Bench Prism (a prismatic spring)",
+        "mineral": "sinter",
+        "x": -268,
+        "z": 157,
+        "level": 14.79,
+        "r": 13,
+        "temp": 0.92
+      },
+      {
+        "key": "ochre",
+        "name": "An ochre pool (cooler: the mats fill it)",
+        "mineral": "sinter",
+        "x": 281,
+        "z": -159,
+        "level": 12.07,
+        "r": 4.2,
+        "temp": 0.55
+      },
+      {
+        "key": "chalk",
+        "name": "The Chalk Pool (a milky carbonate spring)",
+        "mineral": "carbonate",
+        "x": 300,
+        "z": 0,
+        "level": 12.78,
+        "r": 5,
+        "temp": 0.8
+      },
+      {
+        "key": "teal",
+        "name": "A teal pool",
+        "mineral": "sinter",
+        "x": -202,
+        "z": 192,
+        "level": 5.14,
+        "r": 3.4,
+        "temp": 0.85
+      },
+      {
+        "key": "pearl",
+        "name": "A boiling funnel",
+        "mineral": "sinter",
+        "x": 268,
+        "z": -107,
+        "level": 5.1,
+        "r": 2.8,
+        "temp": 1
+      }
+    ],
+    "mud": [
+      {
+        "x": 259.61,
+        "z": -145.45,
+        "level": 3.79,
+        "r": 4.32
+      },
+      {
+        "x": 311.25,
+        "z": -153.39,
+        "level": 24.5,
+        "r": 4.32
+      },
+      {
+        "x": 290.01,
+        "z": -131.64,
+        "level": 11.41,
+        "r": 5.82
+      },
+      {
+        "x": 279.2,
+        "z": -163.13,
+        "level": 10.53,
+        "r": 4.34
+      },
+      {
+        "x": 290.43,
+        "z": -175.26,
+        "level": 14.22,
+        "r": 3.25
+      },
+      {
+        "x": 298.35,
+        "z": -168.49,
+        "level": 19.53,
+        "r": 2.28
+      }
+    ],
+    "fumaroles": [
+      {
+        "x": 289.08,
+        "z": -162.53,
+        "y": 13.37,
+        "s": 0.49
+      },
+      {
+        "x": 272.6,
+        "z": -156.27,
+        "y": 11.61,
+        "s": 0.54
+      },
+      {
+        "x": 312.44,
+        "z": -172.51,
+        "y": 51.05,
+        "s": 0.95
+      },
+      {
+        "x": 281.6,
+        "z": -147.66,
+        "y": 11.88,
+        "s": 0.52
+      },
+      {
+        "x": 256.53,
+        "z": -152.39,
+        "y": 6.33,
+        "s": 0.55
+      },
+      {
+        "x": 253.98,
+        "z": -148.16,
+        "y": 4.05,
+        "s": 0.94
+      },
+      {
+        "x": 302.34,
+        "z": -158.85,
+        "y": 22.39,
+        "s": 0.7
+      },
+      {
+        "x": 254.18,
+        "z": -157.5,
+        "y": 6.92,
+        "s": 0.65
+      },
+      {
+        "x": 287.64,
+        "z": -116.84,
+        "y": 12.18,
+        "s": 0.79
+      },
+      {
+        "x": 285.45,
+        "z": -135.14,
+        "y": 11.84,
+        "s": 0.97
+      },
+      {
+        "x": 286.39,
+        "z": -126.04,
+        "y": 11.73,
+        "s": 0.81
+      },
+      {
+        "x": 286.08,
+        "z": -160.34,
+        "y": 12.84,
+        "s": 0.4
+      },
+      {
+        "x": 272.38,
+        "z": -243.19,
+        "y": 58.16,
+        "s": 0.72
+      },
+      {
+        "x": 263.53,
+        "z": -232.09,
+        "y": 41.87,
+        "s": 0.36
+      },
+      {
+        "x": 268.92,
+        "z": -233.97,
+        "y": 51.52,
+        "s": 0.66
+      },
+      {
+        "x": 265.24,
+        "z": -230.41,
+        "y": 42.78,
+        "s": 0.49
+      },
+      {
+        "x": 240.16,
+        "z": -210.8,
+        "y": 17.27,
+        "s": 0.67
+      },
+      {
+        "x": 242.32,
+        "z": -201.4,
+        "y": 12.96,
+        "s": 0.41
+      },
+      {
+        "x": 232.45,
+        "z": -206.7,
+        "y": 16.34,
+        "s": 0.64
+      },
+      {
+        "x": 227.89,
+        "z": -207.7,
+        "y": 12.66,
+        "s": 0.75
+      },
+      {
+        "x": 210.52,
+        "z": -188.46,
+        "y": 7.47,
+        "s": 0.73
+      },
+      {
+        "x": 199.23,
+        "z": -187.6,
+        "y": 2.89,
+        "s": 0.47
+      },
+      {
+        "x": 201.55,
+        "z": -188.28,
+        "y": 3.13,
+        "s": 0.43
+      },
+      {
+        "x": -168.46,
+        "z": -279.04,
+        "y": 2.72,
+        "s": 0.6
+      },
+      {
+        "x": -191.56,
+        "z": -293.46,
+        "y": 12.1,
+        "s": 0.41
+      },
+      {
+        "x": -147.47,
+        "z": -316.19,
+        "y": 4.62,
+        "s": 0.77
+      },
+      {
+        "x": -165.82,
+        "z": -274.37,
+        "y": 2.24,
+        "s": 0.49
+      },
+      {
+        "x": -182.29,
+        "z": 213.93,
+        "y": 2.45,
+        "s": 0.63
+      }
+    ],
+    "ice_towers": [],
+    "ice_caves": [],
+    "bay_vents": [
+      {
+        "x": -24,
+        "z": -148,
+        "h": 46
+      },
+      {
+        "x": 98,
+        "z": -167,
+        "h": 40
+      },
+      {
+        "x": -160,
+        "z": -122,
+        "h": 34
+      },
+      {
+        "x": 166,
+        "z": -64,
+        "h": 30
+      },
+      {
+        "x": 60,
+        "z": 94,
+        "h": 22
+      }
+    ]
+  }
+}

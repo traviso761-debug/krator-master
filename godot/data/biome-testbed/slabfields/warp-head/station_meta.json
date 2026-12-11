@@ -1,0 +1,75 @@
+{
+  "biome": "slabfields",
+  "station": "warp-head",
+  "source": "biomes/slabfields/PLAN.md (Godot-native geological & Yuni station)",
+  "synthetic": "slab_warp_head",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Pinching Warp-Head Amphitheatre & Living Cables",
+    "pos": [
+      -104.0,
+      2082.7,
+      48.0
+    ],
+    "target": [
+      -6.0,
+      1940.4,
+      96.0
+    ],
+    "agl": 9.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Pinching Warp-Head Amphitheatre & Living Cables",
+      "pos": [
+        -104.0,
+        2082.7,
+        48.0
+      ],
+      "target": [
+        -6.0,
+        1940.4,
+        96.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Silicified Loess Needles & Chasm Rim",
+      "pos": [
+        -188.0,
+        2105.1,
+        -24.0
+      ],
+      "target": [
+        -146.0,
+        2095.2,
+        -92.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    },
+    {
+      "name": "Amphitheatre Red-Bole Aquifer Spring Floor",
+      "pos": [
+        -18.0,
+        1926.8,
+        56.0
+      ],
+      "target": [
+        -4.0,
+        1946.6,
+        108.0
+      ],
+      "agl": 9.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-09"
+}

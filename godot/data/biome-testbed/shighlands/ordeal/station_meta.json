@@ -1,0 +1,100 @@
+{
+  "biome": "shighlands",
+  "station": "ordeal",
+  "page": "biomes/shighlands/dist/shighlands-ordeal.html",
+  "box": [
+    -240,
+    -192,
+    240,
+    288
+  ],
+  "hero_view": {
+    "name": "Up the Ordeal ramp to Godthrone",
+    "pos": [
+      -212,
+      4447.5,
+      -164
+    ],
+    "target": [
+      760,
+      4681.84,
+      820
+    ],
+    "agl": 16,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Up the Ordeal ramp to Godthrone",
+      "pos": [
+        -212,
+        4447.5,
+        -164
+      ],
+      "target": [
+        760,
+        4681.84,
+        820
+      ],
+      "agl": 16,
+      "wet": false
+    },
+    {
+      "name": "Thorn whorls and sorted spirals",
+      "pos": [
+        5.8,
+        4455.57,
+        29.8
+      ],
+      "target": [
+        14.5,
+        4452.75,
+        38.5
+      ],
+      "agl": 2.6,
+      "wet": false
+    },
+    {
+      "name": "The dry snowmelt boulder gulch",
+      "pos": [
+        128,
+        4465.82,
+        43
+      ],
+      "target": [
+        167.1,
+        4467.22,
+        81.68
+      ],
+      "agl": 4.2,
+      "wet": false
+    },
+    {
+      "name": "Lee snowbed on the slabs",
+      "pos": [
+        38,
+        4446.89,
+        -54
+      ],
+      "target": [
+        -0.65,
+        4442.64,
+        -93.13
+      ],
+      "agl": 2.8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 16,
+    "instances": 8248,
+    "buckets": 1,
+    "triangles": 47195,
+    "materials": 12,
+    "textures": 8,
+    "records": 149,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

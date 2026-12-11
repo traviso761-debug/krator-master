@@ -1,0 +1,55 @@
+{
+  "biome": "northern-hyperjungle",
+  "station": "blind-grass-lanes",
+  "page": "biomes/abyssal-savannah/dist/abyssal-savannah-north.html",
+  "box": [
+    204,
+    -1124,
+    804,
+    -524
+  ],
+  "hero_view": {
+    "name": "The blind grass",
+    "pos": [
+      400,
+      19.86,
+      -900
+    ],
+    "target": [
+      628,
+      5,
+      -729
+    ],
+    "agl": 2.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The blind grass",
+      "pos": [
+        400,
+        19.86,
+        -900
+      ],
+      "target": [
+        628,
+        5,
+        -729
+      ],
+      "agl": 2.6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 14037,
+    "buckets": 10,
+    "triangles": 11354,
+    "materials": 35,
+    "textures": 28,
+    "records": 21,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

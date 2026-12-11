@@ -49,3 +49,19 @@ Every modular kit must ship and pass three headless Node suites in `kits/<kit>/t
 - A modular def's `w`/`d` is its frames' lot with the yard. A fit or footprint check reads the drawn record's frame
   (`REG` record `.etmod.frame`: `hex.R`/`hex.ap`, `rect`, `podium`, plus the stair and a bay), not `DEFS[key]`.
 - Test the mix: the modular share of dwellings and shops, and the number of frames used.
+
+---
+
+## 5. Portal, Portico & Veranda Axis Clearance (`dalab_healers`, `dalab_noble_b`, `tallwalls`)
+
+- **4-Column (`Tetrastyle`) Portico Bay Widening**: Uniform spacing (`-half + i * sp` for `nCols = 4`) places the two inner columns at `u = ±half / 3` (`±0.77 m` on a `5.8 m` portico), encroaching into `1.8–2.2 m` central doorways. Explicitly widen the central bay (`inner4 = Math.min(half - (colR * 2 + 0.34), Math.max(half / 3, doorW / 2 + colR + 0.18))` in `dnThracianPortico`).
+- **Circular Ring-Veranda Half-Step**: Placing `n` veranda posts around a round house at `a = k / n * TAU` always drops `k = 0` at `a = 0` dead-center in front of the `+Z` portal (`dalab_noble_b`). Offset ring posts by half a bay (`(k + 0.5) / n * TAU`) and align radial exterior stairs to the exact doorway bearing (`tallwalls` roundhall).
+- **Clear Forecourt Sightlines**: Never span a continuous sun-pergola, bench row, or awning post pair across `x = 0` in front of a central stair or portico (`dalab_healers`); split forecourt shade structures into symmetric flanking bays outside `±(porticoW / 2 + 0.6 m)`.
+
+---
+
+## 6. Hollow Drum, Vestibule & Inset-Body Doorway Reachability (`DMOD`, `XMOD`)
+
+- **Consistent Hollow Drum Wrapping**: Never bypass a kit's hollowable wrapper (`dnDrum` in `88o-dalab-hollow-drum.js`) with raw `kput('dEarthDrum')` on enterable towers (`dalab_watchtower`), and wire operable `IZDOOR.leaf` + `vaThreshold` + `vnStoop` on modular round-drum dwellings (`88q-dalab-mod-parts.js`).
+- **Projecting Vestibules / Dromoi (`dalab_seed_bank`)**: A solid stone vestibule box placed proud of `R_drum` blocks entry into the hollow drum behind it. When `VERN.cur && VERN.cur.hollow`, draw two flanking side piers + overhead lintel instead of a solid block, and extend `hitDrum` + `vaThreshold` across the vestibule depth.
+- **Battered / Inset Interior Set Bodies (`xa_rich_c`)**: When an interior set body declares `inset: true` inside a battered outer wall, its planned door `d.at` sits `0.35–0.70 m` inside the outer wall plane, missing `vnFaceOf`'s `0.35 m` tolerance. Probe `0.35..0.75 m` outward along the door normal in `vaPlanDoors` when matching hollow faces.

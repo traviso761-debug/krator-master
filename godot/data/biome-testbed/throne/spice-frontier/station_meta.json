@@ -1,0 +1,55 @@
+{
+  "biome": "throne",
+  "station": "spice-frontier",
+  "page": "biomes/throne/dist/throne-frontier.html",
+  "box": [
+    -372,
+    -772,
+    148,
+    -252
+  ],
+  "hero_view": {
+    "name": "A fresh clearing",
+    "pos": [
+      -178.43,
+      -1433.74,
+      -480.39
+    ],
+    "target": [
+      -7.62,
+      -1423.86,
+      -563.61
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A fresh clearing",
+      "pos": [
+        -178.43,
+        -1433.74,
+        -480.39
+      ],
+      "target": [
+        -7.62,
+        -1423.86,
+        -563.61
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 52,
+    "instances": 24129,
+    "buckets": 13,
+    "triangles": 89624,
+    "materials": 88,
+    "textures": 65,
+    "records": 362,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

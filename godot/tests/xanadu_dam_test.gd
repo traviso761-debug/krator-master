@@ -492,6 +492,40 @@ func _process(_dt: float) -> bool:
 	ok("the terrace's cut eases out at no more than 3 m/m, or the drawn ground's own slope there + 0.5 (where it changed the ground)", t_steep <= 0.0,
 		"worst %.2f m/m over its limit at %s" % [t_steep, t_where])
 	ok("  negative: cut sheer at its far edge it would stand over the limit", sheer > 0.0, "%.1f m/m over 3" % sheer)
+	# ---------------------------------------------------------------- the distance gate (xa_dam.gd gate; the stations' xa_site_gate.gd)
+	# the levels and the town shown within 2.4 km of their boxes, hidden past 2.7 km, the gap holding the last state; the ruin never
+	var XD := load("res://xanadu/xa_dam.gd") as GDScript
+	var SG := load("res://xanadu/xa_site_gate.gd") as GDScript
+	var lv := anchor.get_node_or_null("TheodigaLevels") as Node3D
+	var tf := anchor.get_node_or_null("TheodigaTownFrame") as Node3D
+	if lv != null and tf != null:
+		var tb: Vector4 = tf.get_meta("gate_box", Vector4.ZERO)
+		var lb: Vector4 = lv.get_meta("gate_box", Vector4.ZERO)
+		ok("the levels and the town are registered with their boxes (the town's from its lots)", lv.has_meta("gate_box") and tf.has_meta("gate_box")
+			and tb.z - tb.x > 500.0 and tb.w - tb.y > 500.0 and lb.z - lb.x > 500.0, "town %s, levels %s" % [tb, lb])
+		var at := func(d_m: float) -> Vector3:   # a point d_m beyond the far one of the two boxes, upstream (dam frame -w) in global space
+			return lv.global_transform * Vector3(tb.x, 300.0, minf(lb.y, tb.y) - d_m)   # at the town's west edge (u): both boxes within the radii together
+		var near: Vector3 = lv.global_transform * Vector3(0.0, 300.0, 0.0)
+		var r0: Array = XD.gate(anchor, near)
+		ok("at the dam both are shown", lv.visible and tf.visible and int(r0[0]) == 2, str(r0))
+		var r1: Array = XD.gate(anchor, at.call(SG.HIDE + 300.0))
+		ok("past 2.7 km of both boxes both are hidden, and the ruin is not", not lv.visible and not tf.visible and W.visible and W.is_visible_in_tree() and int(r1[1]) == 2, str(r1))
+		XD.gate(anchor, at.call(0.5 * (SG.SHOW + SG.HIDE)))
+		ok("  in the gap they stay hidden (no flicker on the line)", not lv.visible and not tf.visible)
+		XD.gate(anchor, at.call(SG.SHOW - 100.0))
+		ok("within 2.4 km they are shown again", lv.visible and tf.visible)
+		XD.gate(anchor, at.call(0.5 * (SG.SHOW + SG.HIDE)))
+		ok("  and in the gap they stay shown", lv.visible and tf.visible)
+		# the negative: a gate without the boxes leaves them drawn from everywhere (the 12-11 perf hunt's 4,000 nodes)
+		var keep_lb = lv.get_meta("gate_box")
+		lv.remove_meta("gate_box")
+		XD.gate(anchor, at.call(SG.HIDE + 300.0))
+		ok("  negative: the levels unregistered are drawn from 3 km", lv.visible and not tf.visible)
+		lv.set_meta("gate_box", keep_lb)
+		XD.gate(anchor, near)
+		ok("  and back at the dam both are shown", lv.visible and tf.visible)
+	else:
+		ok("the levels and the town's frame are placed", false)
 	# ---------------------------------------------------------------- the town on the east bench (xanadu/xa_theodiga_mount.gd)
 	# mounted from the town table (s4zvgepuru's mount_r) on a worker: not built while the camera is past mount_r, built whole when
 	# it comes within; its ground (town-ground.bin, the bake every lot was seated on) is the drawn ground under it

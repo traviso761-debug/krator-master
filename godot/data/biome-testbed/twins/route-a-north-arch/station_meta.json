@@ -1,0 +1,100 @@
+{
+  "biome": "twins",
+  "station": "route-a-north-arch",
+  "page": "biomes/twins/dist/twins-catchlookout.html",
+  "box": [
+    172,
+    -228,
+    692,
+    292
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      494.2,
+      3669.3,
+      61
+    ],
+    "target": [
+      456,
+      3674.2,
+      32
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        494.2,
+        3669.3,
+        61
+      ],
+      "target": [
+        456,
+        3674.2,
+        32
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "The Catch from the lookout",
+      "pos": [
+        324.81,
+        3676.67,
+        -202.86
+      ],
+      "target": [
+        11718.79,
+        2789.9,
+        -8226.17
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The lookout cairn",
+      "pos": [
+        318.47,
+        3676.87,
+        -194.74
+      ],
+      "target": [
+        329.41,
+        3676.46,
+        -204.81
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Route B down the breach",
+      "pos": [
+        394.73,
+        3676.49,
+        60.76
+      ],
+      "target": [
+        669.54,
+        3643.04,
+        -34.01
+      ],
+      "agl": 1.8,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 32,
+    "instances": 3674,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 6,
+    "records": 15,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

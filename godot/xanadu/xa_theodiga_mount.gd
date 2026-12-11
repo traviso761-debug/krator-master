@@ -11,6 +11,7 @@ const TABLE_ID := "s4zvgepuru"
 
 var holder: Node3D = null          # the dam frame (a sibling of the ruin, under the anchor)
 var centre := Vector3.ZERO         # the town's centre in the dam frame (the bake's placement)
+var box := Vector4.ZERO            # the town's lots' extent in the dam frame (x0, z0, x1, z1): the distance gate's box (xa_dam.gd gate)
 var mount_r := 9000.0
 var drop_r := 16000.0
 var town: RefCounted = null
@@ -32,8 +33,12 @@ func setup(dam_holder: Node3D) -> bool:
 		return false
 	var P: Dictionary = (L as Dictionary).get("place", {})
 	var y := 0.0
+	box = Vector4(INF, INF, -INF, -INF)
 	for l_v: Variant in ((L as Dictionary).get("lots", []) as Array):
-		y += float((l_v as Dictionary)["y"])
+		var l := l_v as Dictionary
+		y += float(l["y"])
+		var r := 0.5 * maxf(float(l.get("w", 0.0)), float(l.get("d", 0.0)))
+		box = Vector4(minf(box.x, float(l["x"]) - r), minf(box.y, float(l["z"]) - r), maxf(box.z, float(l["x"]) + r), maxf(box.w, float(l["z"]) + r))
 	y /= maxf(1.0, float(((L as Dictionary).get("lots", []) as Array).size()))
 	centre = Vector3(float(P.get("x", 0.0)), y, float(P.get("z", 0.0)))
 	var T: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE))
