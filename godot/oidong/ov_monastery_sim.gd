@@ -24,6 +24,11 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
+const KSeats := preload("res://krator/kseats.gd")
+## the acts sat for where a place's room has seats, and what each is sat for (krator/kseats.gd's purposes); sat for
+## with no seat free, they are stood for (a diner waits for a place at the tables)
+const SIT_FOR := {"EAT": "eat", "MEAL": "eat", "TEA": "drink", "PRAY": "sit", "STUDY_IN": "sit", "READ_IN": "sit", "STUDY": "sit"}
+const FED_MIN := 120                # a diner fed this recently gives up its seat to the next
 const SIM_JSON := "res://data/oidong-valley/longsong/monastery-sim.json"
 
 const EMBODY_RADIUS := 115.0
@@ -88,6 +93,10 @@ var _slot_to_person := {} # slot idx -> person idx
 var _slot_group := {}     # slot idx -> group ("monk", "elder", "warden", "town")
 var _acc_embody := 0.0
 var carters: Array = []   # cart idx -> person idx
+var place_seats := {}     # place id -> KSeats: its room's seats and tables (the exporter's seats, the catalog's sizes)
+var seat_free := {}       # place id -> seats nobody has
+var _spot_next := {}      # place id -> the next standing spot dealt there (in turn: comers spread over the place)
+var place_load := {}      # place id -> people whose goal it is now (a place takes no more than its cap while another has room)
 
 var metrics := {
 	"loaded": false,
@@ -138,8 +147,9 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 			if not places_by_act.has(act_k):
 				places_by_act[act_k] = []
 			(places_by_act[act_k] as Array).append(pl)
+	_build_seats()
 	# the kitchens (the econ's refectory store in the ward): where the cooks work
-	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -7.5, "z": -62.0, "spots": [[30, -58, -7.5], [33, -56, -7.5], [36, -56, -7.5], [39, -56, -7.5], [42, -58, -7.5], [33, -66, -7.5], [39, -66, -7.5]]}
+	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -7.5, "z": -62.0, "spots": [[30, -58, -7.5], [33, -56, -7.5], [36, -56, -7.5], [39, -56, -7.5], [42, -58, -7.5], [33, -66, -7.5], [39, -66, -7.5], [36, -60, -7.5], [33, -60, -7.5], [39, -60, -7.5], [36, -64, -7.5], [33, -63, -7.5], [39, -63, -7.5]]}
 	place_node["kitchens"] = nearest_node(Vector3(36.0, -7.5, -62.0))
 	for k in range(72):
 		var a := float(k) / 72.0 * TAU
@@ -196,7 +206,7 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 			"node": -1, "goal_node": -1, "goal_kind": "", "goal_key": "", "path": PackedVector3Array(), "pi": 0,
 			"mode": "at", "need_path": false,
 			"fed_min": -1, "meals": 0, "meal_until": -1, "meal_try": -1,
-			"cargo": {}, "port": {}, "cart": -1, "worked_h": 0.0, "purse": "",
+			"cargo": {}, "port": {}, "cart": -1, "worked_h": 0.0, "purse": "", "seat": "", "seat_pid": "",
 		})
 		if job == "carter":
 			carters.append(i)
@@ -233,6 +243,13 @@ func bind_econ(p_econ: Node3D) -> void:
 	econ.set("carried_fn", Callable(self, "carried"))
 	for ci in range(carters.size()):
 		(people[carters[ci]] as Dictionary)["cart"] = ci
+	# the stores held in the store furniture drawn in their rooms
+	var room_pos := {}
+	for n_v: Variant in (data.get("nodes", []) as Array):
+		var n: Array = n_v
+		if str(n[0]).begins_with("R:"):
+			room_pos[str(n[0]).substr(2)] = Vector3(float(n[1]), float(n[2]), float(n[3]))
+	econ.call("use_drawn_stores", data.get("containers", []), data.get("piece_sizes", {}), room_pos)
 	var km: RefCounted = econ.get("kmoney")
 	for p_v: Variant in people:
 		var p: Dictionary = p_v
@@ -342,6 +359,11 @@ func _spot(pid: String, idx: int) -> Array:
 	if not spots.is_empty():
 		var s: Array = spots[idx % spots.size()]
 		pos = Vector3(float(s[0]), float(s[2]), float(s[1]))
+		# (a spot dealt again, every spot already held: a step aside of it, within the metre the spots keep from walls)
+		var share := idx / spots.size()
+		if share > 0:
+			var sa := float(share) * 2.39996
+			pos += Vector3(cos(sa), 0.0, sin(sa)) * 0.65
 	else:
 		var ang := float(idx % 24) / 24.0 * TAU
 		var r := 1.5 + float(idx % 5) * 0.9
@@ -375,15 +397,146 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 	elif act == "EAT":
 		pid = "refectory"
 	else:
-		var cands: Array = places_by_act.get(act, [])
-		pid = str((cands[idx % cands.size()] as Dictionary)["id"]) if not cands.is_empty() else str(p["home"])
-	var sp: Array = _spot(pid, idx)
-	return ["place", pid, sp[0], int(sp[1])]
+		pid = _place_for(p, act)
+	return _place_goal(p, pid, act, "place")
+
+
+## a goal at a place: a seat of its room when the act is sat for and one is free (or already its own), else a standing
+## spot (a diner fed in the last FED_MIN minutes stands, leaving the seat to the next)
+func _place_goal(p: Dictionary, pid: String, act: String, kind: String) -> Array:
+	var S: RefCounted = place_seats.get(pid, null)
+	var purpose := str(SIT_FOR.get(act, ""))
+	if S != null and purpose != "":
+		var eaten := purpose == "eat" and now_min - int(p["fed_min"]) < FED_MIN and int(p["meal_until"]) <= now_min
+		if not eaten:
+			var sid := str(p["seat"]) if str(p["seat_pid"]) == pid else ""
+			if sid == "" and int(seat_free.get(pid, 0)) > 0:
+				var near: Vector3 = _spot(pid, _my_spot(p, pid))[0]
+				sid = str(S.call("find", purpose, near, "", 400.0))
+				if sid != "":
+					_take_seat(p, pid, sid)
+			if sid != "":
+				var at: Vector3 = S.call("stand_spot", sid)
+				var key := "seat|%s|%s" % [pid, sid]
+				if not _spot_node.has(key):
+					_spot_node[key] = nearest_node(at)
+				return [kind, pid, at, int(_spot_node[key]), sid]
+	var sp: Array = _spot(pid, _my_spot(p, pid))
+	return [kind, pid, sp[0], int(sp[1])]
+
+
+## a person's standing spot at a place: dealt in turn as it comes there (a spot is shared only once every spot is held),
+## kept while it stays
+func _my_spot(p: Dictionary, pid: String) -> int:
+	if str(p.get("spot_pid", "")) != pid:
+		p["spot_pid"] = pid
+		p["spot_i"] = int(_spot_next.get(pid, 0))
+		_spot_next[pid] = int(p["spot_i"]) + 1
+	return int(p["spot_i"])
+
+
+func _take_seat(p: Dictionary, pid: String, sid: String) -> void:
+	_free_seat(p)
+	if bool((place_seats[pid] as RefCounted).call("claim", sid, str(p["id"]))):
+		p["seat"] = sid
+		p["seat_pid"] = pid
+		seat_free[pid] = int(seat_free[pid]) - 1
+
+
+func _free_seat(p: Dictionary) -> void:
+	if str(p["seat"]) == "":
+		return
+	var pid := str(p["seat_pid"])
+	(place_seats[pid] as RefCounted).call("release", str(p["id"]))
+	seat_free[pid] = int(seat_free[pid]) + 1
+	p["seat"] = ""
+	p["seat_pid"] = ""
+
+
+## each place's room's seats and tables (the exporter's `seats`, sized from the catalog: `piece_sizes`), cut into
+## sitters' places by krator/kseats.gd (a row of cushions is sat cross-legged, four to a row)
+func _build_seats() -> void:
+	var nodes: Array = data.get("nodes", [])
+	var room_place := {}
+	for pid: String in places_by_id:
+		var dn: Variant = ((places_by_id[pid] as Dictionary).get("door", {}) as Dictionary).get("node", null)
+		if dn == null or int(dn) < 0 or int(dn) >= nodes.size():
+			continue
+		var nid := str((nodes[int(dn)] as Array)[0])
+		if nid.begins_with("R:"):
+			room_place[nid.substr(2)] = pid
+	var sizes: Dictionary = data.get("piece_sizes", {})
+	for s_v: Variant in (data.get("seats", []) as Array):
+		var s: Array = s_v
+		var rid := str(s[0])
+		if not room_place.has(rid):
+			continue
+		var key := str(s[1])
+		var dl: Array = sizes.get(key, [])
+		var dm: Variant = dl[clampi(int(s[2]), 0, dl.size() - 1)] if not dl.is_empty() else null
+		if dm == null and not dl.is_empty():
+			dm = dl[0]
+		if dm == null:
+			continue
+		var pid: String = room_place[rid]
+		if not place_seats.has(pid):
+			place_seats[pid] = KSeats.new()
+		var d3 := Vector3(float(dm[0]), float(dm[1]), float(dm[2]))
+		# (a row of cushions is a seat by what it is, though its key names none of kseats' seat words; its top the cushions')
+		var cushion := key.ends_with("cushion")
+		(place_seats[pid] as RefCounted).call("add_piece", key + "_seat" if cushion else key, Vector3(float(s[3]), float(s[4]), float(s[5])),
+			float(s[6]), d3, rid, d3.y if cushion else NAN)
+	var total := 0
+	for pid1: String in place_seats.keys():
+		if ((place_seats[pid1] as RefCounted).get("seats") as Array).is_empty():
+			place_seats.erase(pid1)      # (tables and nothing to sit on: stood at)
+	for pid2: String in place_seats:
+		var S: RefCounted = place_seats[pid2]
+		S.call("link")
+		seat_free[pid2] = (S.get("seats") as Array).size()
+		total += int(seat_free[pid2])
+	metrics["seats"] = total
+
+
+## the place for an act: the person's own while it is there, else its turn of the places for it, the first with room under
+## its cap (the least loaded when all are full)
+func _place_for(p: Dictionary, act: String) -> String:
+	var cands: Array = places_by_act.get(act, [])
+	if cands.is_empty():
+		return str(p["home"])
+	var cur := str(p["place_id"])
+	for c_v: Variant in cands:
+		if str((c_v as Dictionary)["id"]) == cur:
+			return cur
+	var n := cands.size()
+	var start := int(p["idx"]) % n
+	var best := ""
+	var best_r := INF
+	for k in range(n):
+		var pl: Dictionary = cands[(start + k) % n]
+		var id := str(pl["id"])
+		var cap := maxf(1.0, float(pl.get("cap", 1)))
+		var r := float(place_load.get(id, 0)) / cap
+		if r < 1.0:
+			return id
+		if r < best_r:
+			best_r = r
+			best = id
+	return best
 
 
 func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
 	p["doing"] = doing
+	if str(g[1]) != str(p.get("load_pid", "")):
+		if str(p.get("load_pid", "")) != "":
+			place_load[str(p["load_pid"])] = int(place_load.get(str(p["load_pid"]), 1)) - 1
+		p["load_pid"] = str(g[1])
+		place_load[str(g[1])] = int(place_load.get(str(g[1]), 0)) + 1
 	var key := "%s|%s|%s" % [g[0], g[1], str(g[2])]
+	if g.size() < 5:
+		_free_seat(p)
+	if str(g[1]) != str(p.get("spot_pid", "")):
+		p["spot_pid"] = ""      # (gone elsewhere: coming back, it is dealt a spot again)
 	if key == str(p["goal_key"]):
 		return
 	p["goal_key"] = key
@@ -412,8 +565,7 @@ func _decide(p: Dictionary) -> void:
 	var busy := not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))
 	if awake and not busy and now_min - int(p["fed_min"]) >= int(HUNGRY_H * 60.0) and now_min - int(p["meal_try"]) >= 60:
 		var mp := "tea" if lay else "refectory"
-		var sp: Array = _spot(mp, int(p["idx"]))
-		_set_goal(p, ["meal", mp, sp[0], int(sp[1])], "MEAL")
+		_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
 		return
 	var job := str(p["job"])
 	if job == "porter" and (act in WORK_ACTS or not (p["port"] as Dictionary).is_empty()):
@@ -448,7 +600,7 @@ func _porter_decide(p: Dictionary) -> void:
 				best_short = short
 				best = [str(h[0]), str(h[1]), str(g)]
 	if best.is_empty():
-		var sp: Array = _spot("kitchens", int(p["idx"]))
+		var sp: Array = _spot("kitchens", _my_spot(p, "kitchens"))
 		_set_goal(p, ["place", "kitchens", sp[0], int(sp[1])], "WORK")
 		return
 	p["port"] = {"state": "to_src", "src": best[0], "dst": best[1], "good": best[2], "kg": minf(PORTER_KG, best_short)}
@@ -466,6 +618,9 @@ func _on_the_way(dst: String, g: String) -> float:
 
 
 func _hall_target(dst: String) -> Vector3:
+	# (a hall held in its drawn store furniture: at that store's room)
+	if econ != null and (econ.get("depots") as Dictionary).has(dst) and int(((econ.get("depots") as Dictionary)[dst] as Dictionary).get("drawn", 0)) > 0:
+		return ((econ.get("depots") as Dictionary)[dst] as Dictionary)["pos"]
 	return node_pos[int(place_node["refectory" if dst == "refectory_hall" else "assembly"])]
 
 
@@ -584,16 +739,21 @@ func _snap_all() -> void:
 	_last_day = day
 	_last_hour = hi
 	_path_queue.clear()
+	place_load.clear()
 	for p_v: Variant in people:
 		var p: Dictionary = p_v
 		p["port"] = {}
 		p["cargo"] = {}
 		p["meal_until"] = -1
+		_free_seat(p)
+		p["load_pid"] = ""
 		p["activity"] = _sched_act(p, day, hi)
 		var job := str(p["job"])
 		var act := str(p["activity"])
 		var g: Array = _goal_for(p, "WORK" if job in ["porter", "carter"] and act in WORK_ACTS else act)
 		p["goal_key"] = "%s|%s|%s" % [g[0], g[1], str(g[2])]
+		p["load_pid"] = str(g[1])
+		place_load[str(g[1])] = int(place_load.get(str(g[1]), 0)) + 1
 		p["goal_kind"] = str(g[0])
 		p["place_id"] = str(g[1])
 		p["target_pos"] = g[2]
@@ -774,8 +934,10 @@ func _at(p: Dictionary) -> void:
 	var doing := str(p["doing"])
 	if now_min - int(p["meal_try"]) < 30:
 		pass
-	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= 120:
-		_eat(p, "refectory_hall", false)
+	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+		# (at the tables: one waiting for a seat stands and waits)
+		if not place_seats.has(pid) or str(p["seat"]) != "":
+			_eat(p, "refectory_hall", false)
 	elif pid == "tea" and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
 		_eat(p, "market", true)
 
@@ -804,8 +966,7 @@ func _eat(p: Dictionary, store: String, pays: bool) -> void:
 	p["fed_min"] = now_min
 	p["meals"] = int(p["meals"]) + 1
 	metrics["meals"] = int(metrics["meals"]) + 1
-	if str(p["goal_kind"]) == "meal":
-		p["meal_until"] = now_min + MEAL_STAY_MIN
+	p["meal_until"] = now_min + MEAL_STAY_MIN
 
 
 func _count_staff(p: Dictionary) -> void:
@@ -906,6 +1067,10 @@ func _reassign_embodied(viewer_world: Vector3) -> void:
 		var dx := pp.x - vpage.x
 		var dz := pp.z - vpage.z
 		var d2 := dx * dx + dz * dz
+		# (one indoors beyond 15 m, at its place or abed, is out of sight from the street: ranked as if three times as far,
+		# so the drawn bodies go to those walking out of doors first)
+		if d2 > 225.0 and str(p["mode"]) == "at" and (str(p["goal_kind"]) == "bed" or bool((places_by_id.get(str(p["place_id"]), {}) as Dictionary).get("indoor", false))):
+			d2 *= 9.0
 		if d2 <= r2:
 			(by_grp[str(p["group"])] as Array).append([d2, int(p["idx"])])
 	for g_k: String in by_grp.keys():
@@ -946,11 +1111,23 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 		e["yaw"] = float(p["yaw"]) + mry
 		e["moving"] = bool(p["moving"])
 		var act := str(p["doing"])
+		var sid := str(p["seat"])
+		if sid != "" and str(p["mode"]) == "at" and str(p["place_id"]) == str(p["seat_pid"]) and not bool(p["moving"]):
+			# sat: the figure's origin as the seat and its clip have it (krator/kseats.gd), cross-legged on the cushions
+			var S: RefCounted = place_seats[str(p["seat_pid"])]
+			var clip := str(S.call("clip_at", sid, str(SIT_FOR.get(act, "sit"))))
+			e["world_pos"] = monastery.call("to_world", S.call("origin", sid, clip))
+			e["yaw"] = float(S.call("facing", sid)) + mry
+			e["moving"] = false
+			e["idle_clip"] = clip
+			bound[i] = str(p["id"])
+			continue
 		if act == "DRILL" and _last_hour == 12:
 			# Noon lightning-speed forms on the Drill Ground (LORE.md §6.15)
 			e["idle_clip"] = "attack"
 		else:
-			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "MEAL", "STUDY_IN", "READ_IN", "STUDY", "SLEEP", "TEA"] else "idle"
+			# (sitting is on a seat: one with none stands where it waits, never sat on the bare floor)
+			e["idle_clip"] = "sit" if act == "SLEEP" else "idle"
 		bound[i] = str(p["id"])
 	crowd.call("step_external_pool", dt, viewer_world, bound)
 

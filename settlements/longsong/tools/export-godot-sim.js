@@ -78,10 +78,52 @@ var places = LSS.placeRecs().map(function (pl) {
   return {
     id: pl.id, name: pl.name, x: r3(pl.x), y: r3(pl.y), z: r3(pl.z),
     door: pl.door ? { x: r3(pl.door.x), y: r3(pl.door.y), z: r3(pl.door.z), node: idx[pl.door.node] } : null,
-    activities: pl.activities, indoor: !!pl.indoor, cap: pl.cap,
-    spots: pl.spots ? pl.spots.slice(0, 120).map(function (s) { return [r3(s[0]), r3(s[1]), r3(s[2])]; }) : []
+    activities: pl.activities, indoor: pl.indoor === true, cap: pl.cap,   // (an outdoor place has indoor {} in LSS.placeRecs: true only when true)
+    spots: pl.spots ? pl.spots.slice(0, 600).map(function (s) { return [r3(s[0]), r3(s[1]), r3(s[2])]; }) : []
   };
 });
+// the seats and tables of the places' rooms (2026-12-11): where a place's eaters, readers and those at prayer sit, each piece
+// as the interiors' bake laid it ([room, key, variant, x, y, z, ry]) with its catalog size (seat_pieces: key -> [[w, h, d]]
+// per variant), for krator/kseats.gd to cut into sitters' places. A seat is a piece that is sat on (a row of cushions, a
+// bench, a chair, a stool, a reader's seat, a divan, a throne); a table one that is sat at. Work benches are neither.
+var SEAT_KEYS = /meditation_cushion$|_chair$|_stool$|common_bench$|poor_bench$|mirror_bench$|reader_seat$|court_throne$|court_divan$|log_seat$/;
+var TABLE_KEYS = /_table$|_desk$|scribe_desk$/;
+var placeRooms = {};
+places.forEach(function (pl) { var n = pl.door && G.nodes[pl.door.node]; if (n && /^R:/.test(n.id)) placeRooms[n.id.slice(2)] = pl.id; });
+var seats = [], seatKeys = {};
+Object.keys(placeRooms).sort().forEach(function (rid) {
+  var B = BAKE.rooms[rid];
+  (B && B.p || []).forEach(function (p) {
+    var k = String(p[0]);
+    if (!SEAT_KEYS.test(k) && !TABLE_KEYS.test(k)) return;
+    seats.push([rid, k, p[1] | 0, r3(p[3]), r3(p[4]), r3(p[5]), r3(p[6])]);
+    seatKeys[k] = true;
+  });
+});
+// the store furniture of every room (2026-12-11): the sacks, casks, jars, crates, bins, larders, vats, kegs, chests and
+// baskets the interiors' bake laid ([room, key, variant, x, y, z, ry]); a store's stock is held in these (CARGO.md), so
+// the Godot economy takes its stores' room from what is drawn
+var CONTAINER_KEYS = /_sack$|_barrel$|storage_jar$|_crate$|trade_bin$|_larder$|trade_vat$|_keg$|_chest$|poor_store$|meal_ark$|_basket$/;
+var NOT_CONTAINER = /bottle_crate|strongbox|bread_basket|relic|coffer/;
+var containers = [];
+Object.keys(BAKE.rooms).sort().forEach(function (rid) {
+  (BAKE.rooms[rid].p || []).forEach(function (p) {
+    var k = String(p[0]);
+    if (!CONTAINER_KEYS.test(k) || NOT_CONTAINER.test(k)) return;
+    containers.push([rid, k, p[1] | 0, r3(p[3]), r3(p[4]), r3(p[5]), r3(p[6])]);
+    seatKeys[k] = true;
+  });
+});
+// each piece's size (w, h, d per variant) from the catalog props' manifest the Godot scene draws them from
+var PROTOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'vehicles', 'catalog-props.glb.json'), 'utf8')).prototypes;
+var seatPieces = {};
+Object.keys(PROTOS).forEach(function (pk) {
+  var e = PROTOS[pk], k = e.key;
+  if (!seatKeys[k]) return;
+  (seatPieces[k] = seatPieces[k] || [])[e.v | 0] = [r3(e.w), r3(e.h), r3(e.d)];
+});
+var unsized = Object.keys(seatKeys).filter(function (k) { return !seatPieces[k]; });
+if (unsized.length) throw new Error('seat or store pieces with no size in the catalog props manifest: ' + unsized.join(', '));
 var people = (LS.PEOPLE || []).map(function (Pn) {
   var kc = kcharPeople[Pn.id] || {};
   return {
@@ -94,12 +136,12 @@ var doc = {
   format: 'krator-longsong-sim', version: 2, from: 'settlements/longsong/tools/export-godot-sim.js (src/40d-ls-sim.js LSS.graph, LSS.world, LSS.placeRecs, LS.PEOPLE)',
   frame: "the page's: metres; the origin the rock's foot on its north face; y 0 the avenue's head, the rock's top y 40. In the valley scene a point p stands at Basis(UP, ry) * p + (0, y, 0) (ground.json monastery)",
   stats: { nodes: G.nodes.length, edges: G.edges.length, edge_kinds: kinds, reached_from_gate: reached, rooms: Object.keys(rooms).length, rooms_cut_off: roomsCut,
-    patched: (LSS.patched || []).length, problems: (LSS.problems || []).length, beds: beds.length, sickbeds: sickbeds.length, places: places.length, people: people.length,
+    patched: (LSS.patched || []).length, problems: (LSS.problems || []).length, beds: beds.length, sickbeds: sickbeds.length, places: places.length, people: people.length, seat_pieces: seats.length, containers: containers.length,
     world: Object.keys(W).reduce(function (o, k) { o[k] = count(W[k]); return o; }, {}) },
   patched: LSS.patched || [], problems: LSS.problems || [],
   nodes: G.nodes.map(function (n) { return [n.id, r3(n.x), r3(n.y), r3(n.z), n.tag == null ? null : n.tag]; }),
   edges: G.edges.map(function (e) { return [idx[e.a], idx[e.b], e.kind, r3(e.len), e.w]; }),
-  rooms: rooms, beds: beds, sickbeds: sickbeds, places: places, people: people, festival: LS.FESTIVAL || { week: 7, day: 6, cycle: 1 }, world: W
+  rooms: rooms, beds: beds, sickbeds: sickbeds, seats: seats, containers: containers, piece_sizes: seatPieces, places: places, people: people, festival: LS.FESTIVAL || { week: 7, day: 6, cycle: 1 }, world: W
 };
 var text = JSON.stringify(doc) + '\n';
 console.log(JSON.stringify(doc.stats, null, 1));

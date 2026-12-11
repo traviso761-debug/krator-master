@@ -155,6 +155,8 @@ func _run() -> void:
 		for dep: Variant in Econ.CREW:
 			if float(ms.call("staff_at", str(dep))) > 0.0:
 				staffed_day["%d|%s" % [day, dep]] = true
+		if t % 10 == 0:
+			_seat_checks(people, t)
 		if t % 60 == 0:
 			var hold: Dictionary = me.call("get_total_holdings")
 			for g3: Variant in hold:
@@ -235,6 +237,7 @@ func _check_hand(p: Dictionary, was: String) -> void:
 	var near := INF
 	for dep: Variant in deps:
 		near = minf(near, pos.distance_to((deps[dep] as Dictionary)["bay"] as Vector3))
+		near = minf(near, pos.distance_to((deps[dep] as Dictionary)["pos"] as Vector3))
 	var pn: Dictionary = ms.get("place_node")
 	var np: PackedVector3Array = ms.get("node_pos")
 	for pl: String in ["refectory", "assembly"]:
@@ -301,11 +304,39 @@ func _goods_minute(day: int, hour: float, t: int) -> void:
 			made_seen[g2] = float(made[g2])
 
 
+## C10: each seat has one sitter, each sitter's seat is its own (krator/kseats.gd audit), nobody eats standing where
+## the tables have seats; C11: no more than two people stood on one spot
+func _seat_checks(people: Array, t: int) -> void:
+	var seats: Dictionary = ms.get("place_seats")
+	for pid: String in seats:
+		for line: Variant in ((seats[pid] as RefCounted).call("audit") as Array):
+			_off("C10 seats", "%s: %s" % [pid, str(line)])
+	var stood := {}
+	for p: Dictionary in people:
+		var sid := str(p["seat"])
+		if sid != "":
+			var S: RefCounted = seats[str(p["seat_pid"])]
+			if str(S.call("seat_of", str(p["id"]))) != sid:
+				_off("C10 seats", "%s thinks it holds %s, which is not its" % [p["id"], sid])
+		if str(p["mode"]) != "at":
+			continue
+		# (the refectory's meals are eaten at its tables; a tea house's may be taken standing at a stall)
+		if str(p["place_id"]) == "refectory" and seats.has("refectory") and str(p["doing"]) in ["EAT", "MEAL"] and int(p["meal_until"]) > t and sid == "":
+			_off("C10 seats", "%s eats standing at %s at minute %d" % [p["id"], p["place_id"], t])
+		if sid == "" and str(p["goal_kind"]) == "place":
+			var pos: Vector3 = p["page_pos"]
+			var k := "%d|%d|%d" % [int(round(pos.x * 10.0)), int(round(pos.y * 10.0)), int(round(pos.z * 10.0))]
+			stood[k] = int(stood.get(k, 0)) + 1
+	for k2: String in stood:
+		if int(stood[k2]) > 2:
+			_off("C11 stacked", "%d people stand on one spot (%s) at minute %d" % [int(stood[k2]), k2, t])
+
+
 func _report() -> void:
 	print("==== Longsong sim audit: %d days, %d people ====" % [days, (ms.get("people") as Array).size()])
 	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C2 cart hop", "C6a stuck walking", "C7 work", "C8 off bed",
 		"C8 housed past beds", "C9 meals", "I1 lost", "I2 teleport", "I3 used remote", "I4 over containers", "I4 no containers",
-		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade"]
+		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade", "C10 seats", "C11 stacked"]
 	for r: String in rules:
 		if found.has(r):
 			fails += 1

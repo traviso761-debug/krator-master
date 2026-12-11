@@ -79,6 +79,20 @@ const STORES := {
 	"refectory_hall": [["serving vat", 16, 300.0, 0.4]],
 	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06]],
 }
+## the stores whose stock is held in the store furniture drawn in their rooms (the interiors' sacks, casks, jars, crates,
+## bins, larders, vats, kegs, chests and baskets: the exporter's `containers`): their room is what those hold, and the
+## store stands in its first room (use_drawn_stores, from the sim). The rest keep the counted containers above, drawn
+## nowhere yet (the caravanserai's and the market's rooms hold too little for their trade: the owner's to settle)
+const DRAWN_STORES := {
+	"granary": ["ward.granary-w.k0.bins", "ward.granary-w.k1.oil-tea", "ward.granary-w.k2.loft"],
+	"printing_house": ["ward.printing-house.k1.loft", "ward.printing-house.k0.blocks"],
+	"refectory_hall": ["wp.k1.e.kitchen", "wp.k1.oe.stores"],
+}
+## what share of a store piece's box (its catalog w x h x d) its goods fill, by its kind (a cask is round, a jar narrows,
+## a rack of casks has air between them); its kg the m3 at 1100 kg/m3, the most a stored good weighs packed (salt)
+const FILL := [["_sack", 0.7], ["_barrel", 0.55], ["storage_jar", 0.45], ["_crate", 0.65], ["trade_bin", 0.7], ["_larder", 0.5],
+	["trade_vat", 0.6], ["_keg", 0.5], ["_chest", 0.6], ["poor_store", 0.5], ["meal_ark", 0.6], ["_basket", 0.5]]
+const BEAR_KG_M3 := 1100.0
 ## a meal (kg): tsampa and butter tea, drawn by the eater where it is eaten (the refectory hall, a tea house)
 const MEAL := {"tsampa": 0.25, "butter_tea": 0.35}
 ## what a person at prayer in the assembly hall burns an hour (kg): the butter lamps and the incense
@@ -1271,3 +1285,56 @@ func book_player_trade(kind: String, good: String, n: int) -> void:
 	elif kind == "sell":
 		_book("imported", good, float(n))
 	metrics["player_trades"] = int(metrics.get("player_trades", 0)) + 1
+
+
+## the stores held in their drawn furniture (DRAWN_STORES): each piece's room from its catalog size and FILL; the store
+## moves to its first room (a hall's hand-over there too). `containers`: the exporter's [room, key, variant, x, y, z, ry];
+## `sizes` key -> [[w, h, d] per variant]; `room_pos` room id -> its node (page frame)
+func use_drawn_stores(containers: Array, sizes: Dictionary, room_pos: Dictionary) -> void:
+	var by_room := {}
+	for c_v: Variant in containers:
+		var c: Array = c_v
+		if not by_room.has(str(c[0])):
+			by_room[str(c[0])] = []
+		(by_room[str(c[0])] as Array).append(c)
+	for id: String in DRAWN_STORES:
+		if not depots.has(id):
+			continue
+		var d: Dictionary = depots[id]
+		var kg := 0.0
+		var m3 := 0.0
+		var pieces: Array = []
+		for rid: String in DRAWN_STORES[id]:
+			for c2: Array in (by_room.get(rid, []) as Array):
+				var key := str(c2[1])
+				var dl: Array = sizes.get(key, [])
+				if dl.is_empty():
+					continue
+				var dm: Variant = dl[clampi(int(c2[2]), 0, dl.size() - 1)]
+				if dm == null:
+					dm = dl[0]
+				var fill := 0.0
+				for f: Array in FILL:
+					if key.ends_with(str(f[0])) or key.contains(str(f[0])):
+						fill = float(f[1])
+						break
+				var v := fill * float(dm[0]) * float(dm[1]) * float(dm[2])
+				m3 += v
+				kg += v * BEAR_KG_M3
+				pieces.append([rid, key, v])
+		if pieces.is_empty():
+			continue
+		var h := held(id)
+		if h.x > kg + 1e-6 or h.y > m3 + 1e-6:
+			push_warning("use_drawn_stores: %s holds %.0f kg / %.2f m3, more than its drawn furniture's %.0f / %.2f: kept as counted" % [id, h.x, h.y, kg, m3])
+			continue
+		d["containers"] = pieces
+		d["drawn"] = pieces.size()
+		d["cap_kg"] = kg
+		d["cap_m3"] = m3
+		var first := str((DRAWN_STORES[id] as Array)[0])
+		if room_pos.has(first):
+			d["pos"] = room_pos[first]
+			if str(d.get("kind", "")) == "hall":
+				d["bay"] = room_pos[first]
+	metrics["drawn_stores"] = DRAWN_STORES.size()
