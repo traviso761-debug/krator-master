@@ -38,9 +38,36 @@ var seen = new Uint8Array(G.nodes.length), q = [idx['gate-in'] != null ? idx['ga
 while (q.length) { var a = q.pop(); reached++; adj[a].forEach(function (b) { if (!seen[b]) { seen[b] = 1; q.push(b); } }); }
 var rooms = {}, roomsCut = [];
 G.nodes.forEach(function (n, i) { if (n.id.slice(0, 2) === 'R:') { rooms[n.id.slice(2)] = i; if (!seen[i]) roomsCut.push(n.id.slice(2)); } });
-var BEDS = /bed|bunk|cot|pallet/i, beds = [];
+// a berth is one sleeper's place: a bed, a cot, a sleeping mat, a place on a kang (a heated brick bed of three), a bunk's
+// tier (a bunk two, a tiered bunk three), each half of a cot pair. The infirmary's sickbeds and hospital beds are the
+// sick's, never a resident's: written apart (sickbeds). Each berth names the home it is in (the sim's place a person
+// sleeping there calls home), from its building: [room, piece, x, y, z, rotY, home, berth]
+var BERTHS = { xanadu_common_bed: [1, 'side'], xanadu_court_bed: [1, 'side'], xanadu_common_dream_cot: [1, 'side'],
+  yuni_order_cell_cot: [1, 'side'], xanadu_war_hakim_cot: [1, 'side'], generic_poor_mat: [1, 'side'],
+  xanadu_order_dream_hall_cot_pair: [2, 'side'], twohorns_sinter_steam_kang: [3, 'side'],
+  xanadu_trade_bunk: [2, 'tier'], xanadu_mine_bunk_tier: [3, 'tier'] };
+var SICK = /sickbed|hospital_bed/i;
+var homeOf = function (rid) {
+  if (/^ward\.(servants|geomancers)\./.test(rid)) return 'lay-houses';
+  if (/^(ward\.barracks|ward\.gatehouse|gate)\./.test(rid)) return 'barracks';
+  if (/^ward\.hostel\./.test(rid)) return 'hostel';
+  if (/^ward\.caravanserai\./.test(rid)) return 'caravanserai';
+  if (/^ward\.infirmary\./.test(rid)) return 'infirmary';
+  if (/^ward\./.test(rid)) return 'ward';
+  return 'cells';
+};
+var beds = [], sickbeds = [];
 Object.keys(BAKE.rooms).sort().forEach(function (rid) {
-  (BAKE.rooms[rid].p || []).forEach(function (p) { if (BEDS.test(String(p[0]))) beds.push([rid, p[0], r3(p[3]), r3(p[4]), r3(p[5]), r3(p[6])]); });
+  (BAKE.rooms[rid].p || []).forEach(function (p) {
+    var id = String(p[0]), b = BERTHS[id];
+    if (SICK.test(id)) { sickbeds.push([rid, id, r3(p[3]), r3(p[4]), r3(p[5]), r3(p[6])]); return; }
+    if (!b) return;
+    var ry = p[6], cs = Math.cos(ry), sn = Math.sin(ry);
+    for (var k = 0; k < b[0]; k++) {
+      var off = b[1] === 'tier' ? [0, 0.85 * k, 0] : [(k - (b[0] - 1) / 2) * 0.7, 0, 0];
+      beds.push([rid, id, r3(p[3] + off[0] * cs), r3(p[4] + off[1]), r3(p[5] - off[0] * sn), r3(ry), homeOf(rid), k]);
+    }
+  });
 });
 var W = LSS.world(), kinds = {};
 G.edges.forEach(function (e) { kinds[e.kind] = (kinds[e.kind] || 0) + 1; });
@@ -67,12 +94,12 @@ var doc = {
   format: 'krator-longsong-sim', version: 2, from: 'settlements/longsong/tools/export-godot-sim.js (src/40d-ls-sim.js LSS.graph, LSS.world, LSS.placeRecs, LS.PEOPLE)',
   frame: "the page's: metres; the origin the rock's foot on its north face; y 0 the avenue's head, the rock's top y 40. In the valley scene a point p stands at Basis(UP, ry) * p + (0, y, 0) (ground.json monastery)",
   stats: { nodes: G.nodes.length, edges: G.edges.length, edge_kinds: kinds, reached_from_gate: reached, rooms: Object.keys(rooms).length, rooms_cut_off: roomsCut,
-    patched: (LSS.patched || []).length, problems: (LSS.problems || []).length, beds: beds.length, places: places.length, people: people.length,
+    patched: (LSS.patched || []).length, problems: (LSS.problems || []).length, beds: beds.length, sickbeds: sickbeds.length, places: places.length, people: people.length,
     world: Object.keys(W).reduce(function (o, k) { o[k] = count(W[k]); return o; }, {}) },
   patched: LSS.patched || [], problems: LSS.problems || [],
   nodes: G.nodes.map(function (n) { return [n.id, r3(n.x), r3(n.y), r3(n.z), n.tag == null ? null : n.tag]; }),
   edges: G.edges.map(function (e) { return [idx[e.a], idx[e.b], e.kind, r3(e.len), e.w]; }),
-  rooms: rooms, beds: beds, places: places, people: people, festival: LS.FESTIVAL || { week: 7, day: 6, cycle: 1 }, world: W
+  rooms: rooms, beds: beds, sickbeds: sickbeds, places: places, people: people, festival: LS.FESTIVAL || { week: 7, day: 6, cycle: 1 }, world: W
 };
 var text = JSON.stringify(doc) + '\n';
 console.log(JSON.stringify(doc.stats, null, 1));

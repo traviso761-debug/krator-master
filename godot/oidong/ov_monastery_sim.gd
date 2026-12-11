@@ -1,18 +1,29 @@
 extends Node3D
-## Longsong Monastery Simulation & Embodiment Layer (PLAN-MONASTERY.md M3, after esper/es_sim_layer.gd):
+## Longsong Monastery Simulation & Embodiment Layer (PLAN-MONASTERY.md M3), on Skywatch's rules (skywatch/sw_sim_layer.gd;
+## the audit tests/longsong_sim_audit_test.gd reads both by the same rule names):
 ##   - Plain-data sim declared by settlements/longsong/src/40d-ls-sim.js and exported to
-##     godot/data/oidong-valley/longsong/monastery-sim.json (1,494 people, 28 places, 20 roles, 692 beds,
-##     8,416 walk-graph nodes, 15,926 edges).
-##   - Schedule stepping: evaluates every person's activity for (day, hour), assigns places & spots
-##     (sleepers onto baked beds first, remaining residents on mats with honest count in metrics),
-##     and places the Procrastinator's keepers at the wheel's push-bars at every bell.
-##   - Two-level routing: walk-graph door/room topology for macro transitions, Godot NavigationServer3D
-##     navmesh (ValleyMonastery.path) for local steering & avoidance of embodied actors.
-##   - LOD embodiment: only people within EMBODY_RADIUS (115 m) and within +/-14 m vertically of the eye
-##     are embodied as real rigged characters via KratorSimCrowd (external_sim_driven = true, zero box NPCs).
+##     godot/data/oidong-valley/longsong/monastery-sim.json (1,494 people, 29 places, 20 roles, the walk graph, the
+##     berths the interiors' bake lays: settlements/longsong/tools/export-godot-sim.js).
+##   - ONE CLOCK: the host passes the sky's day and hour; the people step a sim minute at a time to it and drive the
+##     economy (ov_monastery_econ.gd) on the same minute. A skip of more than MAX_CATCHUP_MIN puts everyone where they
+##     would be (the clock's fast travel), never mid-walk.
+##   - EVERYONE WALKS: each person walks the walk graph (AStar3D over its nodes and edges: doors, stairs, landings) to
+##     its place and spot at a walking pace, near the eye or not; only the drawing is limited to the 32 embodied.
+##   - A BERTH PER SLEEPER: every resident sleeps on a berth in its home (a bed, a cot, a mat, a place on a kang, a
+##     bunk's tier); a home houses no more than its berths, and the rest live in the valley and come in by the Great
+##     Gate each day (metrics housed_out).
+##   - NEEDS: hunger. A person eats at its meal hours (EAT) or when it has gone HUNGRY_H hours without, at the refectory
+##     (the Order feeds its own) or a tea house (the lay pay for it), drawing the meal from the serving store there.
+##   - WORK: the econ's works run on the crews at work there (staff_at); cooks in the kitchens, porters carrying food and
+##     lamp oil up to the halls on the rock by the walk graph, a carter with each cart. The lay are paid for the hours
+##     they work (krator/sim/town/ktown_money.gd), from the Order's treasury into their purses (kmoney); the tea houses'
+##     takings go back to the treasury at the day's close.
+##   - LOD embodiment: the 32 people nearest the eye (EMBODY_RADIUS, +/-EMBODY_DY) drawn by KratorSimCrowd.
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
+const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const SIM_JSON := "res://data/oidong-valley/longsong/monastery-sim.json"
 
 const EMBODY_RADIUS := 115.0
@@ -20,7 +31,38 @@ const EMBODY_DY := 14.0
 const EMBODY_EVERY := 0.5
 const POOL_SIZE := 32
 
+const WALK_M_MIN := 72.0            # 1.2 m/s
+const MAX_CATCHUP_MIN := 240        # more than this behind: a skip
+const PATHS_PER_TICK := 300         # walk-graph searches a minute (the rest set off a minute later)
+const HUNGRY_H := 6.5               # hours without a meal before a person goes to eat
+const MEAL_STAY_MIN := 25
+const TEA_MEAL_AFTER_H := 3.0       # at a tea house the lay eat if this long since their last meal
+const PORTER_KG := 25.0
+const WAGE_T := 0.35                # a day's wage, Talents (Skywatch's)
+const WORK_DAY_H := 9.0
+const TEA_MARKUP := 1.2
+const KORA_C := Vector2(0.0, 10.0)
+const KORA_R := Vector2(230.0, 235.0)
+const KORA_Y := -7.5
+const WHEEL_C := Vector3(0.0, -62.0, 160.0)
+const WHEEL_R := 10.6
+
+const SLEEP_ACTS := ["SLEEP", "REST", "REST_W", "REST_C", "LODGE"]
+const WORK_ACTS := ["WORK", "FARM", "TRADE"]
+const MONASTIC := ["monk", "novice", "elder", "operative", "master", "keeper", "warden"]
+const WAGED := ["servant", "artisan", "trader"]
+## the people's jobs, dealt to the servants in order (the rest keep their schedules)
+const JOBS := [["cook", 12], ["porter", 16], ["carter", 6]]
+## what the porters keep stocked up on the rock: [the store in the ward, the hall's store, {good: the level kept, kg}]
+const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 800.0}],
+	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}]]
+## the econ's works and who counts as at work there: [the sim's place, the activities, the people's jobs]
+const STAFF := {"gardens": [["gardens"], ["FARM"]], "orchard": [["orchard"], ["FARM"]],
+	"printing_house": [["workshops"], ["WORK"], 0], "restoration_halls": [["workshops"], ["WORK"], 1],
+	"refectory": [["kitchens"], ["WORK"]], "assembly": [["assembly"], ["PRAY"]]}
+
 var monastery: RefCounted = null
+var econ: Node3D = null             # ov_monastery_econ.gd, driven on this clock (set by the host)
 var crowd: Node3D = null
 var data: Dictionary = {}
 var roles_by_id := {}
@@ -30,12 +72,22 @@ var people: Array = []    # Array[Dictionary]
 var beds: Array = []
 var festival := {"week": 7, "day": 6, "cycle": 1}
 
+var astar := AStar3D.new()
+var node_pos := PackedVector3Array()
+var _grid := {}           # Vector2i -> PackedInt32Array of node indices (8 m cells)
+var place_node := {}      # place id -> node index
+var _spot_node := {}      # "place|i" -> node index
+var _kora_nodes: Array = []   # [angle, node] round the ring
+var _path_queue: Array = []
+var _staff := {}
+var now_min := -1
+var _frac := 0.0
+var _last_hour := -1
+var _last_day := -1
 var _slot_to_person := {} # slot idx -> person idx
 var _slot_group := {}     # slot idx -> group ("monk", "elder", "warden", "town")
 var _acc_embody := 0.0
-var _last_hour := -1
-var _last_day := -1
-var _sim_t := 0.0
+var carters: Array = []   # cart idx -> person idx
 
 var metrics := {
 	"loaded": false,
@@ -45,9 +97,18 @@ var metrics := {
 	"beds_total": 0,
 	"beds_assigned": 0,
 	"mat_sleepers": 0,
+	"housed_out": 0,
 	"embodied": 0,
 	"box_npcs_vis": 0,
 	"keepers_at_wheel": 0,
+	"walking": 0,
+	"paths": 0,
+	"path_fail": 0,
+	"skips": 0,
+	"meals": 0,
+	"meals_short": 0,
+	"wages_paid_t": 0.0,
+	"porter_trips": 0,
 }
 
 
@@ -61,89 +122,127 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 	data = doc
 	beds = data.get("beds", [])
 	festival = data.get("festival", {"week": 7, "day": 6, "cycle": 1})
+	_build_graph()
 
-	# Index roles
 	var world: Dictionary = data.get("world", {})
 	for r_v: Variant in (world.get("roles", []) as Array):
 		var r: Dictionary = r_v
 		roles_by_id[str(r["id"])] = r
-
-	# Index places & activities
 	for pl_v: Variant in (data.get("places", []) as Array):
 		var pl: Dictionary = pl_v
 		var pid := str(pl["id"])
 		places_by_id[pid] = pl
-		var acts: Dictionary = pl.get("activities", {})
-		for act_k: String in acts.keys():
+		var dn: Variant = (pl.get("door", {}) as Dictionary).get("node", null)
+		place_node[pid] = int(dn) if dn != null else nearest_node(Vector3(float(pl["x"]), float(pl["y"]), float(pl["z"])))
+		for act_k: String in (pl.get("activities", {}) as Dictionary).keys():
 			if not places_by_act.has(act_k):
 				places_by_act[act_k] = []
 			(places_by_act[act_k] as Array).append(pl)
+	# the kitchens (the econ's refectory store in the ward): where the cooks work
+	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -7.5, "z": -62.0, "spots": [[30, -58, -7.5], [33, -56, -7.5], [36, -56, -7.5], [39, -56, -7.5], [42, -58, -7.5], [33, -66, -7.5], [39, -66, -7.5]]}
+	place_node["kitchens"] = nearest_node(Vector3(36.0, -7.5, -62.0))
+	for k in range(72):
+		var a := float(k) / 72.0 * TAU
+		_kora_nodes.append([a, nearest_node(_kora_at(a))])
 
-	# Build people array & assign baked beds
+	# people, homes and berths: a home houses no more than its berths (the rest live in the valley)
+	var free_berths := {}
+	for bi in range(beds.size()):
+		var hm := str((beds[bi] as Array)[6]) if (beds[bi] as Array).size() > 6 else "cells"
+		if not free_berths.has(hm):
+			free_berths[hm] = []
+		(free_berths[hm] as Array).append(bi)
 	var raw_people: Array = data.get("people", [])
-	var bed_i := 0
-	var beds_assigned := 0
-	var mat_sleepers := 0
+	var assigned := 0
+	var housed_out := 0
+	var job_left := {}
+	for j: Array in JOBS:
+		job_left[j[0]] = int(j[1])
 	for i in range(raw_people.size()):
 		var rp: Dictionary = raw_people[i]
 		var base_role := str(rp.get("base_role", "monk"))
 		var home_id := str(rp.get("home", "cells"))
-		var has_bed := false
+		var bed_i := -1
+		if home_id != "away":
+			var fb: Array = free_berths.get(home_id, [])
+			if not fb.is_empty():
+				bed_i = int(fb.pop_front())
+				assigned += 1
+			else:
+				home_id = "away"
+				housed_out += 1
+		var job := ""
+		if base_role == "servant":
+			for j2: Array in JOBS:
+				if int(job_left[j2[0]]) > 0:
+					job = str(j2[0])
+					job_left[job] = int(job_left[job]) - 1
+					break
 		var bed_pos := Vector3.ZERO
 		var bed_ry := 0.0
-		var needs_bed := home_id != "away" and base_role in ["monk", "novice", "elder", "keeper", "master", "warden", "servant", "scholar", "artisan", "operative"]
-		if needs_bed:
-			if bed_i < beds.size():
-				var b: Array = beds[bed_i]
-				bed_pos = Vector3(float(b[2]), float(b[3]), float(b[4]))
-				bed_ry = float(b[5])
-				has_bed = true
-				bed_i += 1
-				beds_assigned += 1
-			else:
-				mat_sleepers += 1
-		var grp := _group_for_role(base_role)
+		if bed_i >= 0:
+			var b: Array = beds[bed_i]
+			bed_pos = Vector3(float(b[2]), float(b[3]), float(b[4]))
+			bed_ry = float(b[5])
 		people.append({
-			"idx": i,
-			"id": str(rp.get("id", "ls_%d" % i)),
-			"role": str(rp.get("role", "monk.0")),
-			"base_role": base_role,
-			"home": home_id,
-			"group": grp,
-			"people": str(rp.get("people", "historians")),
-			"tier": str(rp.get("tier", "monk")),
-			"body": str(rp.get("body", "mpfb_male")),
-			"seed": int(rp.get("seed", 1000 + i * 37)),
-			"has_bed": has_bed,
-			"bed_pos": bed_pos,
-			"bed_ry": bed_ry,
-			"activity": "",
-			"place_id": home_id,
-			"page_pos": bed_pos if has_bed else Vector3(0.0, 40.0, 51.0),
-			"target_pos": bed_pos if has_bed else Vector3(0.0, 40.0, 51.0),
-			"yaw": bed_ry,
-			"moving": false,
-			"nav_path": PackedVector3Array(),
-			"nav_idx": 0,
+			"idx": i, "id": str(rp.get("id", "ls_%d" % i)), "role": str(rp.get("role", "monk.0")), "base_role": base_role,
+			"home": home_id, "group": _group_for_role(base_role), "people": str(rp.get("people", "historians")),
+			"tier": str(rp.get("tier", "monk")), "body": str(rp.get("body", "mpfb_male")),
+			"seed": int(rp.get("seed", 1000 + i * 37)), "job": job,
+			"bed": bed_i, "has_bed": bed_i >= 0, "bed_pos": bed_pos, "bed_ry": bed_ry,
+			"bed_node": nearest_node(bed_pos) if bed_i >= 0 else -1,
+			"activity": "", "doing": "", "place_id": home_id,
+			"page_pos": Vector3.ZERO, "prev_pos": Vector3.ZERO, "target_pos": Vector3.ZERO, "yaw": bed_ry, "moving": false,
+			"node": -1, "goal_node": -1, "goal_kind": "", "goal_key": "", "path": PackedVector3Array(), "pi": 0,
+			"mode": "at", "need_path": false,
+			"fed_min": -1, "meals": 0, "meal_until": -1, "meal_try": -1,
+			"cargo": {}, "port": {}, "cart": -1, "worked_h": 0.0, "purse": "",
 		})
-
+		if job == "carter":
+			carters.append(i)
 	metrics["loaded"] = true
 	metrics["population"] = people.size()
 	metrics["places"] = places_by_id.size()
 	metrics["roles"] = roles_by_id.size()
 	metrics["beds_total"] = beds.size()
-	metrics["beds_assigned"] = beds_assigned
-	metrics["mat_sleepers"] = mat_sleepers
+	metrics["beds_assigned"] = assigned
+	metrics["mat_sleepers"] = 0
+	metrics["housed_out"] = housed_out
 
-	# Setup KratorSimCrowd external pool under people_root
 	if p_people_root != null:
 		crowd = KratorSimCrowdScript.new()
 		crowd.name = "MonasteryCrowd"
 		p_people_root.add_child(crowd)
 		_configure_pool()
 
-	_apply_schedule(day, int(floor(fposmod(hour, 24.0))), true)
+	now_min = day * 1440 + int(floor(fposmod(hour, 24.0) * 60.0))
+	for p_v: Variant in people:
+		(p_v as Dictionary)["fed_min"] = now_min - 60 - int((p_v as Dictionary)["idx"]) % 120
+	_snap_all()
 	return true
+
+
+## the econ this clock drives, and what it reads of the people
+func bind_econ(p_econ: Node3D) -> void:
+	econ = p_econ
+	if econ == null:
+		return
+	econ.set("clock_min", float(now_min))
+	econ.set("staff_fn", Callable(self, "staff_at"))
+	econ.set("carter_fn", Callable(self, "carter_with"))
+	econ.set("carried_fn", Callable(self, "carried"))
+	for ci in range(carters.size()):
+		(people[carters[ci]] as Dictionary)["cart"] = ci
+	var km: RefCounted = econ.get("kmoney")
+	for p_v: Variant in people:
+		var p: Dictionary = p_v
+		if str(p["base_role"]) in MONASTIC:
+			continue
+		var acc := "purse:" + str(p["id"])
+		km.call("account", {"id": acc, "owner": str(p["id"]), "kind": "household", "currency": "talent", "settlement": "longsong"})
+		var savings := {"trader": 3.0, "caravan": 4.0, "pilgrim": 1.5, "scholar": 1.0}.get(str(p["base_role"]), 0.6) as float
+		km.call("mint", acc, int(round(savings * 100.0)), "opening")
+		p["purse"] = acc
 
 
 static func _group_for_role(base_role: String) -> String:
@@ -156,6 +255,605 @@ static func _group_for_role(base_role: String) -> String:
 	return "monk"
 
 
+# ---------------------------------------------------------------- the walk graph
+func _build_graph() -> void:
+	var nodes: Array = data.get("nodes", [])
+	node_pos.resize(nodes.size())
+	astar.reserve_space(nodes.size())
+	for i in range(nodes.size()):
+		var n: Array = nodes[i]
+		var v := Vector3(float(n[1]), float(n[2]), float(n[3]))
+		node_pos[i] = v
+		astar.add_point(i, v)
+		var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
+		if not _grid.has(c):
+			_grid[c] = PackedInt32Array()
+		(_grid[c] as PackedInt32Array).append(i)
+	for e_v: Variant in (data.get("edges", []) as Array):
+		var e: Array = e_v
+		var a := int(e[0])
+		var b := int(e[1])
+		if a != b and not astar.are_points_connected(a, b):
+			astar.connect_points(a, b, true)
+
+
+## the graph node nearest a point, a node on the same level (within 3 m) before any other
+func nearest_node(v: Vector3) -> int:
+	var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
+	for r in [1, 3, 8, 20]:
+		var best := -1
+		var bd := INF
+		var best_any := -1
+		var bd_any := INF
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				var cell: Variant = _grid.get(c + Vector2i(dx, dz), null)
+				if cell == null:
+					continue
+				for ni: int in (cell as PackedInt32Array):
+					var w := node_pos[ni]
+					var d := Vector2(w.x - v.x, w.z - v.z).length_squared()
+					var dy := absf(w.y - v.y)
+					if dy <= 3.0 and d < bd:
+						bd = d
+						best = ni
+					var da := d + dy * dy * 9.0
+					if da < bd_any:
+						bd_any = da
+						best_any = ni
+		if best >= 0:
+			return best
+		if best_any >= 0 and r >= 8:
+			return best_any
+	return 0
+
+
+static func _kora_at(a: float) -> Vector3:
+	return Vector3(KORA_C.x + cos(a) * KORA_R.x, KORA_Y, KORA_C.y + sin(a) * KORA_R.y)
+
+
+func _kora_entry(seed: int) -> Array:
+	return _kora_nodes[posmod(seed, _kora_nodes.size())]
+
+
+# ---------------------------------------------------------------- schedules and goals
+func _schedule_key_for_day(role_rec: Dictionary, day: int) -> String:
+	var week: Array = role_rec.get("week", [])
+	if week.is_empty():
+		return "day"
+	return str(week[posmod(day, week.size())])
+
+
+func _sched_act(p: Dictionary, day: int, hour_i: int) -> String:
+	var rrec: Dictionary = roles_by_id.get(str(p["role"]), {})
+	var scheds: Dictionary = rrec.get("scheds", {})
+	var sched: Array = scheds.get(_schedule_key_for_day(rrec, day), scheds.get("day", []))
+	var act := str(sched[hour_i]) if hour_i >= 0 and hour_i < sched.size() else "SLEEP"
+	if act in SLEEP_ACTS and str(p["home"]) == "away":
+		act = "AWAY"
+	return act
+
+
+func _spot(pid: String, idx: int) -> Array:
+	var pl: Dictionary = places_by_id.get(pid, {})
+	var spots: Array = pl.get("spots", [])
+	var key := "%s|%d" % [pid, idx % maxi(1, spots.size())]
+	var pos: Vector3
+	if not spots.is_empty():
+		var s: Array = spots[idx % spots.size()]
+		pos = Vector3(float(s[0]), float(s[2]), float(s[1]))
+	else:
+		var ang := float(idx % 24) / 24.0 * TAU
+		var r := 1.5 + float(idx % 5) * 0.9
+		pos = Vector3(float(pl.get("x", 0.0)) + cos(ang) * r, float(pl.get("y", -7.5)), float(pl.get("z", -180.0)) + sin(ang) * r)
+		key = "%s|r%d" % [pid, idx % 120]
+	if not _spot_node.has(key):
+		_spot_node[key] = nearest_node(pos)
+	return [pos, int(_spot_node[key])]
+
+
+## what a person is set on now: [kind, place id, position, node]
+func _goal_for(p: Dictionary, act: String) -> Array:
+	var idx := int(p["idx"])
+	var job := str(p["job"])
+	if act in SLEEP_ACTS:
+		if bool(p["has_bed"]):
+			return ["bed", str(p["home"]), p["bed_pos"], int(p["bed_node"])]
+		act = "AWAY"
+	if act == "AWAY":
+		return ["away", "away", Vector3(float(idx % 9) - 4.0, -7.5, -190.0), int(place_node.get("away", 0))]
+	if act == "KORA":
+		var ke: Array = _kora_entry(int(p["seed"]))
+		return ["kora", "kora", _kora_at(float(ke[0])), int(ke[1])]
+	if act == "TURN_WHEEL":
+		var wa := float(idx % 3) / 3.0 * TAU
+		var wp := WHEEL_C + Vector3(cos(wa) * WHEEL_R, 0.0, sin(wa) * WHEEL_R)
+		return ["wheel", "wheel", wp, nearest_node(wp)]
+	var pid := ""
+	if act == "WORK" and job == "cook":
+		pid = "kitchens"
+	elif act == "EAT":
+		pid = "refectory"
+	else:
+		var cands: Array = places_by_act.get(act, [])
+		pid = str((cands[idx % cands.size()] as Dictionary)["id"]) if not cands.is_empty() else str(p["home"])
+	var sp: Array = _spot(pid, idx)
+	return ["place", pid, sp[0], int(sp[1])]
+
+
+func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
+	p["doing"] = doing
+	var key := "%s|%s|%s" % [g[0], g[1], str(g[2])]
+	if key == str(p["goal_key"]):
+		return
+	p["goal_key"] = key
+	p["goal_kind"] = str(g[0])
+	p["place_id"] = str(g[1])
+	p["target_pos"] = g[2]
+	p["goal_node"] = int(g[3])
+	if str(p["mode"]) == "ride":
+		_release_cart(p)
+	p["mode"] = "walk"
+	p["need_path"] = true
+	p["path"] = PackedVector3Array()
+	p["pi"] = 0
+	_path_queue.append(int(p["idx"]))
+
+
+## a person's goal from its schedule, its needs and its job, now
+func _decide(p: Dictionary) -> void:
+	var act := str(p["activity"])
+	var lay := not (str(p["base_role"]) in MONASTIC)
+	# a meal under way holds
+	if int(p["meal_until"]) > now_min:
+		return
+	# hunger: a person awake who has gone HUNGRY_H hours without goes to eat (a porter or carter mid-load finishes first)
+	var awake := not (act in SLEEP_ACTS) and act != "AWAY"
+	var busy := not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))
+	if awake and not busy and now_min - int(p["fed_min"]) >= int(HUNGRY_H * 60.0) and now_min - int(p["meal_try"]) >= 60:
+		var mp := "tea" if lay else "refectory"
+		var sp: Array = _spot(mp, int(p["idx"]))
+		_set_goal(p, ["meal", mp, sp[0], int(sp[1])], "MEAL")
+		return
+	var job := str(p["job"])
+	if job == "porter" and (act in WORK_ACTS or not (p["port"] as Dictionary).is_empty()):
+		_porter_decide(p)
+		return
+	if job == "carter" and (act in WORK_ACTS or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))):
+		_carter_decide(p)
+		return
+	if str(p["goal_kind"]) == "meal" and str(p["mode"]) == "at" and int(p["meal_until"]) <= now_min:
+		p["goal_key"] = ""
+	_set_goal(p, _goal_for(p, act), act)
+
+
+# ---------------------------------------------------------------- the porters and carters
+func _porter_decide(p: Dictionary) -> void:
+	var pt: Dictionary = p["port"]
+	if not pt.is_empty():
+		return   # a load under way: its goal stands until it arrives (_arrive)
+	if econ == null:
+		_set_goal(p, _goal_for(p, "WORK"), "WORK")
+		return
+	# the haul most wanted: the hall store furthest under its level, less what porters already carry to it
+	var best: Array = []
+	var best_short := 5.0
+	var deps: Dictionary = econ.get("depots")
+	for h: Array in HAULS:
+		var hall_stk: Dictionary = (deps[h[1]] as Dictionary)["stock"]
+		for g: Variant in (h[2] as Dictionary):
+			var short := float(h[2][g]) - float(hall_stk.get(g, 0.0)) - _on_the_way(str(h[1]), str(g))
+			var src_has := float(((deps[h[0]] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
+			if short > best_short and src_has >= 1.0:
+				best_short = short
+				best = [str(h[0]), str(h[1]), str(g)]
+	if best.is_empty():
+		var sp: Array = _spot("kitchens", int(p["idx"]))
+		_set_goal(p, ["place", "kitchens", sp[0], int(sp[1])], "WORK")
+		return
+	p["port"] = {"state": "to_src", "src": best[0], "dst": best[1], "good": best[2], "kg": minf(PORTER_KG, best_short)}
+	var bay: Vector3 = (deps[best[0]] as Dictionary)["bay"]
+	_set_goal(p, ["port", best[0], bay, nearest_node(bay)], "PORT")
+
+
+func _on_the_way(dst: String, g: String) -> float:
+	var n := 0.0
+	for p_v: Variant in people:
+		var pt: Dictionary = (p_v as Dictionary)["port"]
+		if not pt.is_empty() and str(pt["dst"]) == dst and str(pt["good"]) == g:
+			n += float(pt["kg"])
+	return n
+
+
+func _hall_target(dst: String) -> Vector3:
+	return node_pos[int(place_node["refectory" if dst == "refectory_hall" else "assembly"])]
+
+
+func _port_arrive(p: Dictionary) -> void:
+	var pt: Dictionary = p["port"]
+	var g := str(pt["good"])
+	var cg: Dictionary = p["cargo"]
+	match str(pt["state"]):
+		"to_src":
+			var got: float = float(econ.call("take", str(pt["src"]), g, float(pt["kg"])))
+			if got <= 1e-6:
+				p["port"] = {}
+				p["goal_key"] = ""
+				return
+			cg[g] = float(cg.get(g, 0.0)) + got
+			pt["kg"] = got
+			pt["state"] = "to_dst"
+			var hp := _hall_target(str(pt["dst"]))
+			_set_goal(p, ["port", str(pt["dst"]), hp, nearest_node(hp)], "PORT")
+		"to_dst":
+			var fit: float = float(econ.call("put", str(pt["dst"]), g, float(cg.get(g, 0.0))))
+			cg[g] = float(cg.get(g, 0.0)) - fit
+			metrics["porter_trips"] = int(metrics["porter_trips"]) + 1
+			if float(cg[g]) > 1e-6:
+				pt["state"] = "back"
+				var bay: Vector3 = ((econ.get("depots") as Dictionary)[str(pt["src"])] as Dictionary)["bay"]
+				_set_goal(p, ["port", str(pt["src"]), bay, nearest_node(bay)], "PORT")
+			else:
+				cg.erase(g)
+				p["port"] = {}
+				p["goal_key"] = ""
+		"back":
+			var fit2: float = float(econ.call("put", str(pt["src"]), g, float(cg.get(g, 0.0))))
+			cg[g] = float(cg.get(g, 0.0)) - fit2
+			if float(cg[g]) <= 1e-6:
+				cg.erase(g)
+				p["port"] = {}
+				p["goal_key"] = ""
+
+
+## what the porters carry now (counted in the econ's holdings)
+func carried() -> Dictionary:
+	var out := {}
+	for p_v: Variant in people:
+		var cg: Dictionary = (p_v as Dictionary)["cargo"]
+		for g: Variant in cg:
+			out[g] = float(out.get(g, 0.0)) + float(cg[g])
+	return out
+
+
+func _cart_busy(ci: int) -> bool:
+	if econ == null or ci < 0:
+		return false
+	var ct: Dictionary = (econ.get("carts") as Array)[ci]
+	return not (str(ct["state"]) in ["idle_serai", "idle_home"])
+
+
+func _carter_decide(p: Dictionary) -> void:
+	if econ == null or int(p["cart"]) < 0:
+		_set_goal(p, _goal_for(p, "WORK"), "WORK")
+		return
+	if str(p["mode"]) == "ride":
+		p["doing"] = "CART"
+		return
+	var ct: Dictionary = (econ.get("carts") as Array)[int(p["cart"])]
+	var cp: Vector3 = ct["pos"]
+	if str(p["goal_kind"]) == "cart" and (p["target_pos"] as Vector3).distance_to(cp) < 1.0:
+		return
+	_set_goal(p, ["cart", "cart_%d" % int(p["cart"]), cp + Vector3(1.2, 0.0, 0.0), nearest_node(cp)], "CART")
+
+
+func _release_cart(p: Dictionary) -> void:
+	p["mode"] = "walk"
+
+
+## the cart's carter is aboard (the econ dispatches a cart only then)
+func carter_with(ci: int) -> bool:
+	if ci < 0 or ci >= carters.size():
+		return false
+	return str((people[carters[ci]] as Dictionary)["mode"]) == "ride"
+
+
+# ---------------------------------------------------------------- the clock
+func step(dt: float, day: int, hour: float, viewer_world: Vector3) -> void:
+	if not bool(metrics["loaded"]):
+		return
+	var target := float(day) * 1440.0 + fposmod(hour, 24.0) * 60.0
+	if target - float(now_min) > float(MAX_CATCHUP_MIN) or target < float(now_min) - 1.0:
+		var back := target < float(now_min)
+		now_min = int(floor(target))
+		if back and econ != null:
+			# the clock set back (a test, a loaded save): the economy's clock goes with it, its stock as it stands
+			econ.set("clock_min", float(now_min))
+			econ.set("_next_hour_min", -1.0)
+		metrics["skips"] = int(metrics["skips"]) + 1
+		_snap_all()
+		if econ != null:
+			econ.call("advance_to", float(now_min))
+		if crowd != null and crowd.has_method("flush_spawns"):
+			crowd.call("flush_spawns")
+	while float(now_min + 1) <= target:
+		_tick()
+	_frac = clampf(target - float(now_min), 0.0, 1.0)
+
+	_acc_embody += dt
+	if _acc_embody >= EMBODY_EVERY:
+		_acc_embody = 0.0
+		_reassign_embodied(viewer_world)
+	_push_crowd_poses(dt, viewer_world)
+
+
+## everyone where they would be now (the start, a skip): at their goal, nobody mid-walk
+func _snap_all() -> void:
+	var day := int(floor(now_min / 1440.0))
+	var hi := int(floor(now_min / 60.0)) % 24
+	_last_day = day
+	_last_hour = hi
+	_path_queue.clear()
+	for p_v: Variant in people:
+		var p: Dictionary = p_v
+		p["port"] = {}
+		p["cargo"] = {}
+		p["meal_until"] = -1
+		p["activity"] = _sched_act(p, day, hi)
+		var job := str(p["job"])
+		var act := str(p["activity"])
+		var g: Array = _goal_for(p, "WORK" if job in ["porter", "carter"] and act in WORK_ACTS else act)
+		p["goal_key"] = "%s|%s|%s" % [g[0], g[1], str(g[2])]
+		p["goal_kind"] = str(g[0])
+		p["place_id"] = str(g[1])
+		p["target_pos"] = g[2]
+		p["goal_node"] = int(g[3])
+		p["page_pos"] = g[2]
+		p["prev_pos"] = g[2]
+		p["node"] = int(g[3])
+		p["path"] = PackedVector3Array()
+		p["need_path"] = false
+		p["doing"] = act
+		_arrive(p)
+	_count_wheel()
+
+
+func _tick() -> void:
+	now_min += 1
+	var day := int(floor(now_min / 1440.0))
+	var hi := int(floor(now_min / 60.0)) % 24
+	if day != _last_day:
+		_day_close()
+	if hi != _last_hour or day != _last_day:
+		_last_hour = hi
+		_last_day = day
+		for p_v: Variant in people:
+			(p_v as Dictionary)["activity"] = _sched_act(p_v as Dictionary, day, hi)
+	for p_v2: Variant in people:
+		var p: Dictionary = p_v2
+		p["prev_pos"] = p["page_pos"]
+		_decide(p)
+	_paths()
+	var walking := 0
+	var praying := 0
+	_staff = {}
+	for p_v3: Variant in people:
+		var p3: Dictionary = p_v3
+		var md := str(p3["mode"])
+		if md == "walk":
+			walking += 1
+			_walk(p3)
+		elif md == "kora":
+			_kora_step(p3)
+		elif md == "wheel":
+			_wheel_step(p3)
+		elif md == "ride":
+			_ride_step(p3)
+		elif md == "at":
+			_at(p3)
+			if str(p3["doing"]) == "PRAY" and str(p3["place_id"]) == "assembly":
+				praying += 1
+		_count_staff(p3)
+		if str(p3["doing"]) in WORK_ACTS or str(p3["doing"]) in ["PORT", "CART"]:
+			p3["worked_h"] = float(p3["worked_h"]) + 1.0 / 60.0
+	metrics["walking"] = walking
+	_count_wheel()
+	if econ != null:
+		if praying > 0:
+			econ.call("burn_for_prayer", float(praying) / 60.0)
+		econ.call("advance_to", float(now_min))
+
+
+func _paths() -> void:
+	var n := 0
+	while not _path_queue.is_empty() and n < PATHS_PER_TICK:
+		var p: Dictionary = people[int(_path_queue.pop_front())]
+		if not bool(p["need_path"]):
+			continue
+		n += 1
+		p["need_path"] = false
+		var from := int(p["node"])
+		if from < 0:
+			from = nearest_node(p["page_pos"] as Vector3)
+		var ids := astar.get_id_path(from, int(p["goal_node"]))
+		metrics["paths"] = int(metrics["paths"]) + 1
+		var pts := PackedVector3Array()
+		if ids.is_empty() and from != int(p["goal_node"]):
+			metrics["path_fail"] = int(metrics["path_fail"]) + 1
+		for id: int in ids:
+			pts.append(node_pos[id])
+		pts.append(p["target_pos"] as Vector3)
+		p["path"] = pts
+		p["ids"] = ids
+		p["pi"] = 0
+
+
+func _walk(p: Dictionary) -> void:
+	if bool(p["need_path"]):
+		return
+	var pts: PackedVector3Array = p["path"]
+	var ids: PackedInt64Array = p.get("ids", PackedInt64Array())
+	var pi := int(p["pi"])
+	var pos: Vector3 = p["page_pos"]
+	var budget := WALK_M_MIN
+	while pi < pts.size() and budget > 0.0:
+		var to := pts[pi]
+		var d := pos.distance_to(to)
+		if d <= budget:
+			budget -= d
+			if d > 1e-4:
+				p["yaw"] = atan2(to.x - pos.x, to.z - pos.z)
+			pos = to
+			if pi < ids.size():
+				p["node"] = int(ids[pi])
+			pi += 1
+		else:
+			var dir := (to - pos) / d
+			pos += dir * budget
+			p["yaw"] = atan2(dir.x, dir.z)
+			budget = 0.0
+	p["page_pos"] = pos
+	p["pi"] = pi
+	p["moving"] = true
+	if pi >= pts.size():
+		p["node"] = int(p["goal_node"])
+		_arrive(p)
+
+
+func _arrive(p: Dictionary) -> void:
+	p["moving"] = false
+	match str(p["goal_kind"]):
+		"kora":
+			p["mode"] = "kora"
+			p["kora_a"] = float(_kora_entry(int(p["seed"]))[0])
+		"wheel":
+			p["mode"] = "wheel"
+		"away":
+			p["mode"] = "away"
+		"cart":
+			p["mode"] = "ride"
+		"port":
+			p["mode"] = "at"
+			if econ != null and not (p["port"] as Dictionary).is_empty():
+				_port_arrive(p)
+		_:
+			p["mode"] = "at"
+			if str(p["goal_kind"]) == "bed":
+				p["yaw"] = float(p["bed_ry"])
+
+
+func _kora_step(p: Dictionary) -> void:
+	var a := float(p.get("kora_a", 0.0)) + WALK_M_MIN / ((KORA_R.x + KORA_R.y) * 0.5)
+	p["kora_a"] = a
+	var v := _kora_at(a)
+	p["yaw"] = atan2(v.x - (p["page_pos"] as Vector3).x, v.z - (p["page_pos"] as Vector3).z)
+	p["page_pos"] = v
+	p["moving"] = true
+	# leaving the ring: from the node nearest where it walks now
+	var k := int(round(fposmod(a, TAU) / TAU * float(_kora_nodes.size()))) % _kora_nodes.size()
+	p["node"] = int(_kora_nodes[k][1])
+
+
+func _wheel_step(p: Dictionary) -> void:
+	var a := float(int(p["idx"]) % 3) / 3.0 * TAU + float(now_min) * 2.1
+	p["page_pos"] = WHEEL_C + Vector3(cos(a) * WHEEL_R, 0.0, sin(a) * WHEEL_R)
+	p["yaw"] = -a
+	p["moving"] = true
+
+
+func _ride_step(p: Dictionary) -> void:
+	if econ == null or int(p["cart"]) < 0:
+		p["mode"] = "at"
+		return
+	var ct: Dictionary = (econ.get("carts") as Array)[int(p["cart"])]
+	var cp: Vector3 = ct["pos"]
+	var yaw := float(ct["yaw"])
+	p["page_pos"] = cp + Vector3(cos(yaw), 0.0, -sin(yaw)) * 1.2
+	p["yaw"] = yaw
+	p["moving"] = _cart_busy(int(p["cart"]))
+	p["node"] = nearest_node(cp)
+	var act := str(p["activity"])
+	if not (act in WORK_ACTS) and not _cart_busy(int(p["cart"])):
+		p["mode"] = "at"
+		p["goal_key"] = ""
+
+
+## at its place: the meal, the tea house, the hours worked
+func _at(p: Dictionary) -> void:
+	var pid := str(p["place_id"])
+	var doing := str(p["doing"])
+	if now_min - int(p["meal_try"]) < 30:
+		pass
+	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= 120:
+		_eat(p, "refectory_hall", false)
+	elif pid == "tea" and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
+		_eat(p, "market", true)
+
+
+func _eat(p: Dictionary, store: String, pays: bool) -> void:
+	p["meal_try"] = now_min
+	if econ == null:
+		p["fed_min"] = now_min
+		return
+	var km: RefCounted = econ.get("kmoney")
+	var price := 0
+	if pays:
+		var pr: Dictionary = econ.get("prices")
+		var t := 0.0
+		for g: Variant in Econ.MEAL:
+			t += float(Econ.MEAL[g]) * float(pr[g])
+		price = maxi(1, int(round(t * TEA_MARKUP * 100.0)))
+		if str(p["purse"]) == "" or int(km.call("balance", str(p["purse"]))) < price:
+			metrics["meals_short"] = int(metrics["meals_short"]) + 1
+			return
+	if not bool(econ.call("serve_meal", store)):
+		metrics["meals_short"] = int(metrics["meals_short"]) + 1
+		return
+	if pays:
+		km.call("pay", str(p["purse"]), "till:longsong_tea", price, "a meal")
+	p["fed_min"] = now_min
+	p["meals"] = int(p["meals"]) + 1
+	metrics["meals"] = int(metrics["meals"]) + 1
+	if str(p["goal_kind"]) == "meal":
+		p["meal_until"] = now_min + MEAL_STAY_MIN
+
+
+func _count_staff(p: Dictionary) -> void:
+	if str(p["mode"]) != "at":
+		return
+	var pid := str(p["place_id"])
+	var doing := str(p["doing"])
+	for dep: String in STAFF:
+		var s: Array = STAFF[dep]
+		if pid in (s[0] as Array) and doing in (s[1] as Array):
+			if s.size() > 2 and int(p["idx"]) % 2 != int(s[2]):
+				continue
+			_staff[dep] = int(_staff.get(dep, 0)) + 1
+
+
+func _count_wheel() -> void:
+	var k := 0
+	for p_v: Variant in people:
+		if str((p_v as Dictionary)["mode"]) == "wheel":
+			k += 1
+	metrics["keepers_at_wheel"] = k
+
+
+## the people at work at an econ works now
+func staff_at(dep: String) -> float:
+	return float(_staff.get(dep, 0))
+
+
+## the day's close: the lay paid for the hours they worked, the tea houses' takings to the treasury
+func _day_close() -> void:
+	if econ == null:
+		return
+	var km: RefCounted = econ.get("kmoney")
+	var tre: String = Econ.TREASURY
+	for p_v: Variant in people:
+		var p: Dictionary = p_v
+		if str(p["base_role"]) in WAGED and str(p["purse"]) != "" and float(p["worked_h"]) > 0.0:
+			var w := int(round(KTownMoney.wage(minf(float(p["worked_h"]), 13.5), WAGE_T / WORK_DAY_H) * 100.0))
+			var paid := int(km.call("pay", tre, str(p["purse"]), w, "wages"))
+			metrics["wages_paid_t"] = float(metrics["wages_paid_t"]) + float(paid) / 100.0
+		p["worked_h"] = 0.0
+	var till := int(km.call("balance", "till:longsong_tea"))
+	if till > 0:
+		km.call("pay", "till:longsong_tea", tre, till, "takings")
+	(econ.get("money") as Dictionary)["treasury"] = float(km.call("balance", tre)) / 100.0
+
+
+# ---------------------------------------------------------------- the 32 drawn
 func _configure_pool() -> void:
 	if crowd == null:
 		return
@@ -178,7 +876,6 @@ func _configure_pool() -> void:
 		specs.append(mk.call("LsWarden_%02d" % i, "historians", "warden", "mpfb_male" if i % 2 == 0 else "mpfb_female", "warden"))
 	for i in range(6):
 		specs.append(mk.call("LsTown_%02d" % i, "xanadu", "town", "mpfb_female" if i % 2 == 0 else "mpfb_male", "town"))
-
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 4)
@@ -188,117 +885,9 @@ func _configure_pool() -> void:
 		_slot_group[i] = str(specs[i]["group"])
 
 
-func _schedule_key_for_day(role_rec: Dictionary, day: int) -> String:
-	var week: Array = role_rec.get("week", [])
-	if week.is_empty():
-		return "day"
-	var idx := posmod(day, week.size())
-	return str(week[idx])
-
-
-func _apply_schedule(day: int, hour_i: int, snap: bool) -> void:
-	_last_day = day
-	_last_hour = hour_i
-	var wheel_k := 0
-	for p_v: Variant in people:
-		var p: Dictionary = p_v
-		var rrec: Dictionary = roles_by_id.get(str(p["role"]), {})
-		var scheds: Dictionary = rrec.get("scheds", {})
-		var skey := _schedule_key_for_day(rrec, day)
-		var sched: Array = scheds.get(skey, scheds.get("day", []))
-		var act := str(sched[hour_i]) if hour_i >= 0 and hour_i < sched.size() else "SLEEP"
-		p["activity"] = act
-
-		var pid := str(p["home"])
-		if act in ["SLEEP", "REST", "REST_W", "REST_C", "LODGE", "AWAY"]:
-			pid = str(p["home"])
-		else:
-			var cands: Array = places_by_act.get(act, [])
-			if not cands.is_empty():
-				pid = str((cands[int(p["idx"]) % cands.size()] as Dictionary)["id"])
-		p["place_id"] = pid
-
-		var tpos := _spot_for_person(p, pid, act, wheel_k)
-		if act == "TURN_WHEEL":
-			wheel_k += 1
-		p["target_pos"] = tpos
-		if snap:
-			p["page_pos"] = tpos
-			p["moving"] = false
-			p["nav_path"] = PackedVector3Array()
-			p["nav_idx"] = 0
-		else:
-			p["moving"] = (p["page_pos"] as Vector3).distance_to(tpos) > 0.6
-	metrics["keepers_at_wheel"] = wheel_k
-
-
-func _spot_for_person(p: Dictionary, pid: String, act: String, wheel_k: int) -> Vector3:
-	if act == "SLEEP" and bool(p["has_bed"]):
-		return p["bed_pos"] as Vector3
-	if act == "TURN_WHEEL":
-		var a := float(wheel_k % 3) / 3.0 * TAU + _sim_t * 0.035
-		return Vector3(cos(a) * 10.6, -62.0, 160.0 + sin(a) * 10.6)
-	var pl: Dictionary = places_by_id.get(pid, {})
-	if pl.is_empty():
-		return Vector3(0.0, -7.5, -180.0)
-	var spots: Array = pl.get("spots", [])
-	if not spots.is_empty():
-		var s: Array = spots[int(p["idx"]) % spots.size()]
-		return Vector3(float(s[0]), float(s[2]), float(s[1]))
-	# Kora elliptical path or open area fallback
-	var ang := fmod(float(int(p["seed"]) % 3600) * 0.001745 + _sim_t * 0.01, TAU)
-	if pid == "kora":
-		return Vector3(cos(ang) * 230.0, -7.5, 10.0 + sin(ang) * 235.0)
-	var r := 2.0 + float(int(p["idx"]) % 7) * 0.85
-	return Vector3(float(pl["x"]) + cos(ang) * r, float(pl["y"]), float(pl["z"]) + sin(ang) * r)
-
-
-func step(dt: float, day: int, hour: float, viewer_world: Vector3) -> void:
-	if not bool(metrics["loaded"]):
-		return
-	_sim_t += dt
-	var hi := int(floor(fposmod(hour, 24.0)))
-	if hi != _last_hour or day != _last_day:
-		var jumped: bool = absi(hi - _last_hour) > 1 or day != _last_day
-		_apply_schedule(day, hi, jumped)
-		if jumped and crowd != null and crowd.has_method("flush_spawns"):
-			crowd.call("flush_spawns")
-
-	# Advance embodied people smoothly toward targets (and keep wheel keepers rotating with the wheel)
-	var nav_map := RID()
-	var mnode: Node3D = monastery.get("node") as Node3D
-	if mnode != null and mnode.get_world_3d() != null:
-		nav_map = mnode.get_world_3d().navigation_map
-
-	for slot_i_v: Variant in _slot_to_person.keys():
-		var pi: int = _slot_to_person[slot_i_v]
-		if pi < 0 or pi >= people.size():
-			continue
-		var p: Dictionary = people[pi]
-		if str(p["activity"]) == "TURN_WHEEL":
-			var a := float(pi % 3) / 3.0 * TAU + _sim_t * 0.035
-			p["page_pos"] = Vector3(cos(a) * 10.6, -62.0, 160.0 + sin(a) * 10.6)
-			p["yaw"] = -a
-			p["moving"] = true
-			continue
-		var cur: Vector3 = p["page_pos"]
-		var tgt: Vector3 = p["target_pos"]
-		var d := cur.distance_to(tgt)
-		if d > 0.35:
-			var step_d := minf(d, 1.25 * dt)
-			var dir := (tgt - cur) / d
-			p["page_pos"] = cur + dir * step_d
-			p["yaw"] = atan2(dir.x, dir.z)
-			p["moving"] = true
-		else:
-			p["moving"] = false
-
-	_acc_embody += dt
-	if _acc_embody >= EMBODY_EVERY:
-		_acc_embody = 0.0
-		_reassign_embodied(viewer_world)
-
-	_push_crowd_poses(dt, viewer_world)
+## where a person is drawn now: between its last minute's place and this one's
+func draw_pos(p: Dictionary) -> Vector3:
+	return (p["prev_pos"] as Vector3).lerp(p["page_pos"] as Vector3, _frac)
 
 
 func _reassign_embodied(viewer_world: Vector3) -> void:
@@ -309,7 +898,7 @@ func _reassign_embodied(viewer_world: Vector3) -> void:
 	var r2 := EMBODY_RADIUS * EMBODY_RADIUS
 	for p_v: Variant in people:
 		var p: Dictionary = p_v
-		if str(p["activity"]) == "AWAY":
+		if str(p["mode"]) == "away":
 			continue
 		var pp: Vector3 = p["page_pos"]
 		if absf(pp.y - vpage.y) > EMBODY_DY:
@@ -318,11 +907,9 @@ func _reassign_embodied(viewer_world: Vector3) -> void:
 		var dz := pp.z - vpage.z
 		var d2 := dx * dx + dz * dz
 		if d2 <= r2:
-			var g := str(p["group"])
-			(by_grp[g] as Array).append([d2, int(p["idx"])])
+			(by_grp[str(p["group"])] as Array).append([d2, int(p["idx"])])
 	for g_k: String in by_grp.keys():
 		(by_grp[g_k] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-
 	var used := {}
 	var next_map := {}
 	var curs := {"monk": 0, "elder": 0, "warden": 0, "town": 0}
@@ -353,19 +940,17 @@ func _push_crowd_poses(dt: float, viewer_world: Vector3) -> void:
 		if not _slot_to_person.has(i):
 			continue
 		var e: Dictionary = entries[i]
-		var pi: int = _slot_to_person[i]
-		var p: Dictionary = people[pi]
-		var wpos: Vector3 = monastery.call("to_world", p["page_pos"] as Vector3)
+		var p: Dictionary = people[_slot_to_person[i]]
 		e["exact_y"] = true
-		e["world_pos"] = wpos
+		e["world_pos"] = monastery.call("to_world", draw_pos(p))
 		e["yaw"] = float(p["yaw"]) + mry
 		e["moving"] = bool(p["moving"])
-		var act := str(p["activity"])
+		var act := str(p["doing"])
 		if act == "DRILL" and _last_hour == 12:
 			# Noon lightning-speed forms on the Drill Ground (LORE.md §6.15)
 			e["idle_clip"] = "attack"
 		else:
-			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "STUDY_IN", "READ_IN", "STUDY", "SLEEP"] else "idle"
+			e["idle_clip"] = "sit" if act in ["PRAY", "EAT", "MEAL", "STUDY_IN", "READ_IN", "STUDY", "SLEEP", "TEA"] else "idle"
 		bound[i] = str(p["id"])
 	crowd.call("step_external_pool", dt, viewer_world, bound)
 
@@ -380,3 +965,12 @@ func get_occupancy() -> Dictionary:
 		by_place[pid] = int(by_place.get(pid, 0)) + 1
 		by_act[act] = int(by_act.get(act, 0)) + 1
 	return {"by_place": by_place, "by_activity": by_act}
+
+
+## a trader at work at the market now (the player can trade there only then)
+func trader_at_market() -> bool:
+	for p_v: Variant in people:
+		var p: Dictionary = p_v
+		if str(p["mode"]) == "at" and str(p["place_id"]) == "market" and str(p["doing"]) == "TRADE" and str(p["base_role"]) == "trader":
+			return true
+	return false

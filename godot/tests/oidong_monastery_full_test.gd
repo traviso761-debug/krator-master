@@ -122,15 +122,18 @@ func _physics_process(_dt: float) -> bool:
 	ok("M3: MonasterySim present", sim != null)
 	if sim != null:
 		var sm: Dictionary = sim.get("metrics")
-		ok("M3: 1,494 people & 692 beds loaded (pop=%d, beds=%d, mats=%d)" % [int(sm.get("population", 0)), int(sm.get("beds_assigned", 0)), int(sm.get("mat_sleepers", 0))],
-			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) == 692)
+		# every resident on a berth of its home or living in the valley (a home houses no more than its berths); no mats
+		ok("M3: 1,494 people, every resident on a berth or living in the valley (pop=%d, berths=%d of %d, in the valley=%d, mats=%d)" % [int(sm.get("population", 0)),
+			int(sm.get("beds_assigned", 0)), int(sm.get("beds_total", 0)), int(sm.get("housed_out", 0)), int(sm.get("mat_sleepers", 0))],
+			int(sm.get("population", 0)) == 1494 and int(sm.get("beds_assigned", 0)) + int(sm.get("housed_out", 0)) == 1344 and int(sm.get("mat_sleepers", 0)) == 0)
 		ok("M3: zero box NPCs drawn", int(sm.get("box_npcs_vis", -1)) == 0)
 		var debate_w: Vector3 = m.call("to_world", Vector3(0.0, 40.0, 51.0))
-		sim.call("step", 0.6, 0, 10.0, debate_w)
+		var d0 := int(floor(float(sim.get("now_min")) / 1440.0))
+		sim.call("step", 0.6, d0 + 1, 10.0, debate_w)
 		var occ_day: Dictionary = sim.call("get_occupancy")
 		var sleep_day := int((occ_day["by_activity"] as Dictionary).get("SLEEP", 0))
 		var emb_day := int((sim.get("metrics") as Dictionary).get("embodied", 0))
-		sim.call("step", 0.6, 0, 2.0, debate_w)
+		sim.call("step", 0.6, d0 + 2, 2.0, debate_w)
 		var occ_night: Dictionary = sim.call("get_occupancy")
 		var sleep_night := int((occ_night["by_activity"] as Dictionary).get("SLEEP", 0))
 		var keepers := int((sim.get("metrics") as Dictionary).get("keepers_at_wheel", 0))
@@ -183,7 +186,14 @@ func _physics_process(_dt: float) -> bool:
 	if econ != null:
 		econ.call("trigger_special_caravan", "gifts_of_fealty")
 		econ.call("trigger_special_caravan", "gifts_of_esteem")
-		econ.call("advance_hours", 24.0)
+		# a day on the one clock: the people step the economy (they eat its meals, crew its works)
+		if sim != null:
+			var t_now := float(sim.get("now_min"))
+			for hh in range(1, 25):
+				var tt := t_now + float(hh) * 60.0
+				sim.call("step", 1.0, int(floor(tt / 1440.0)), fposmod(tt / 60.0, 24.0), m.call("to_world", Vector3(0.0, 40.0, 51.0)))
+		else:
+			econ.call("advance_hours", 24.0)
 		var em: Dictionary = econ.get("metrics")
 		var rep: Dictionary = econ.call("get_ledger_report")
 		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f, crates=%d)" % [
@@ -279,9 +289,9 @@ func _physics_process(_dt: float) -> bool:
 		if maudio != null:
 			maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
 		var r_res: Dictionary = minteract.call("interact", v_pos)
-		ok("M10: 6 proximity [E] stations interact cleanly (stations=%d, map=%s, shingkha=%s, vault_toggle=%s)" % [
+		ok("M10: 7 proximity [E] stations interact cleanly (stations=%d, map=%s, shingkha=%s, vault_toggle=%s)" % [
 			st_arr.size(), str(r_map["ok"]), str(r_sh["ok"]), str(r_brk["ok"] and r_res["ok"])],
-			st_arr.size() == 6 and bool(r_map["ok"]) and bool(r_sh["ok"]) and bool(r_brk["ok"]) and bool(r_res["ok"]))
+			st_arr.size() == 7 and bool(r_map["ok"]) and bool(r_sh["ok"]) and bool(r_brk["ok"]) and bool(r_res["ok"]))
 	if maudio != null:
 		maudio.call("step", 1.5, mo, scene.get("monastery_affairs"), cham)
 		var ast: Dictionary = maudio.get("stats")
