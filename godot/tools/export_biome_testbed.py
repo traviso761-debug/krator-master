@@ -32,8 +32,124 @@ import harness  # noqa: E402
 
 OUT_ROOT = os.path.join(ROOT, "godot", "data", "biome-testbed")
 
-# Strictly canonical 18-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
+# Strictly canonical multi-biome catalog. Both biomes and stations are sorted A->Z when writing manifest.json.
 BIOME_CATALOG: list[dict[str, Any]] = [
+    {
+        "id": "arachnoids",
+        "name": "Arachnoid Canyons",
+        "source": "biomes/arachnoids",
+        "default_station": "nexus",
+        "region_note": "111,952 km2 volcano-tectonic radial Fe-Ti basalt dike boxwork & concentric ring-graben network (+660 to +4,784 m, 1.47 to 0.88 atm): warm humid hydrothermal slot shut-ins breached by the 1,295 m3/s Ham-Tsek river, 0.75 g multi-tier catenary Tsek-Ma bridge-webs, 6-tier horizontal-hex colonnade & smoky-quartz Kluft benches, sub-zero ET vitrophyre dike hogbacks, 25 inverted-microclimate flora species, 6 endemic fauna, and Hum gorge-warden silk toll-piers & placer sluices.",
+        "sky_preset": {"turbidity": 2.75, "mie": 0.0095, "hour": 13.4, "fog_density": 0.00018, "grass_tint": [0.34, 0.48, 0.25]},
+        "stations": [
+            {
+                "id": "ledges",
+                "name": "Colonnade Benches — 6-Tier Hex Basalt Stair, Smoky-Quartz Kluft & Belay Post",
+                "synthetic": "arachnoids_ledges",
+                "summary": "Mid-wall +1,629 m (1.31 atm, Csa) 6-tier horizontal-hex arch-rift-basalt colonnade & cream outland-tuff benches towering 970 m above the mist-filled Ham-Tsek slot abyss: walkable smoky-quartz tension Kluft cleft, columnar pine & amber pistache groves, gliding 6-limbed dike-geckos, cliff gorals, and a Hum belay bollard landing.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.14,
+                "landform": "mesa",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "frostrim",
+                "name": "Frost-Rim Lip — Periglacial Polygons, Obsidian Vitrophyre Dikes & 2 km Drop",
+                "synthetic": "arachnoids_frostrim",
+                "summary": "Treeless +4,784 m (0.88 atm, ET, -2 C) periglacial sorted-polygon granite felsenmeer pierced by three jet-black standing obsidian-vitrophyre dike hogbacks above a sheer 2,000 m radial chasm drop: zero webs, zero standing water, radially wind-sheared rim-krummholz banners, frost-cushions, whistling vitrophyre marmots, and Hum high-rim portage cairns.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.08,
+                "understory_density": 0.10,
+                "landform": "tor",
+                "outcrop_density": 0.24,
+            },
+            {
+                "id": "fumarole",
+                "name": "Fumarole Cauldron — 9 Turquoise Basalt-Weir Step-Pools, Sinter Cones & Tin Sluice",
+                "synthetic": "arachnoids_fumarole",
+                "summary": "Inverted +913 m (1.43 atm, Cfa, +28 C) ring-fault hydrothermal trough beside the 995 m3/s Ham-Tsek torrent: nine monotone-descending turquoise basalt-weir step-pools (+36.5 to +29.7 C) stocked with vent-loaches, steaming +68 C white-sinter & sulfur-crust fumaroles (strictly bare >= 62 C), fumarole tree-ferns, and a Hum cassiterite-tin & gold placer riffle-sluice bar.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "nexus",
+                "name": "Star-Junction Nexus — 3-Spoke Basalt Dike Shut-In, 0.75 g Bridge-Webs & Hum Toll-Pier",
+                "synthetic": "arachnoids_nexus",
+                "summary": "Deep +661 m (1.47 atm, Cfa, +24 C) 3-spoke radial basalt-dike star-junction breached by the 1,295 m3/s Ham-Tsek whitewater shut-in: brick-red bole contacts, glassy vitrophyre margins, five multi-tier 0.75 g Tsek-Ma catenary suspension bridge-webs, a hypogene saltpeter overhang with nitre-swifts, and the Hum Webgate silk-capstan toll-pier & notched basalt wind-flute.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.28,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.16,
+            },
+        ],
+    },
+    {
+        "id": "paintedhighlands",
+        "name": "Painted Highlands",
+        "source": "biomes/paintedhighlands",
+        "default_station": "stripes",
+        "region_note": "NNW-folded Danxia red-sandstone hogbacks over 10-bed polychrome bentonite-clay badlands (+1,320 to +3,393 m, 1.24 to 1.06 atm): seasonal spring-melt superbloom playas echoed by bed-keyed wildflower drifts, 560 m Painted Canyon ledge villages, 4-tier Mesa-Verde-style seep-alcove cliff towns with Yanta-Rringka blown ochre hand-stencils, standing-stone circles, celadonite-teal pigment quarries, and swift pronghorn & bighorn herds.",
+        "sky_preset": {"turbidity": 2.55, "mie": 0.0088, "hour": 14.4, "fog_density": 0.00013, "grass_tint": [0.54, 0.56, 0.28]},
+        "stations": [
+            {
+                "id": "cliff",
+                "name": "Canyon-Mouth Cliff Town — 4-Tier Seep Alcoves, Hand-Stencils & Hanging Gardens",
+                "synthetic": "painted_cliff",
+                "summary": "North-facing +2,061 m (1.24 atm, Cfa) 4-tier interfingered Danxia-over-badland escarpment above Korona's western moat lake: 16 KCARVE sandstone-clay contact seep-alcoves with perennial spring pools, hanging gardens, Yanta-Rringka blown ochre hand-stencil murals, notched Dogon log ladders, and Painted Men alcove & ledge dwellings.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.16,
+                "landform": "mesa",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "canyon",
+                "name": "Painted Canyon — 560 m Polychrome Gorge, Contact Ledges & Flash-Flood Stream",
+                "synthetic": "painted_canyon",
+                "summary": "560 m-deep gorge (+2,900 m floor to +3,290 m rims, 1.12 atm, BSk) slicing perpendicular across the folded Danxia-over-badland strata: 7 m clay-brown snowmelt stream with +2.4 m flash-flood high-water mark, 38-deg rilled polychrome clay lower walls, walkable sandstone-clay contact ledge villages, and soaring carrion condors & badland bighorns.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.20,
+                "understory_density": 0.14,
+                "landform": "hoodoo",
+                "outcrop_density": 0.20,
+            },
+            {
+                "id": "stripes",
+                "name": "Polychrome Stripes — Danxia Hogback Scarp, 10-Bed Clay Hills, Fins & Strike Wadi",
+                "synthetic": "painted_stripes",
+                "summary": "Type-section +2,926 m (1.11 atm, BSk) folded plateau: east-facing Danxia red-sandstone hogback scarp and 15 weathered sandstone fins standing out over rilled 10-bed polychrome bentonite badlands (pink, cream, gold, maroon, mauve, lignite, celadonite-teal), SSE dry cobble strike-wadi with melt pools, bed-keyed wildflower drifts, and swift pronghorns.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "hoodoo",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "bloom",
+                "name": "Superbloom Playa — Syncline Melt Pan, 3 Stone Circles & Teal Pigment Quarry",
+                "synthetic": "painted_bloom",
+                "summary": "High +3,393 m (1.06 atm, Dsb) syncline basin floored with spring-melt playa sheen and 9 bed-keyed superbloom wildflower drifts (sky-lupin, painter's-brush, scarlet-beard, stripe-daisy, guanaco-foot): three sacred Painted Men standing-stone circles (13, 9 & 11 monoliths), a stepped 26x7 m celadonite-teal pigment quarry pit, and ochre-press camp.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.30,
+                "understory_density": 0.18,
+                "landform": "evaporite",
+                "outcrop_density": 0.14,
+            },
+        ],
+    },
     {
         "id": "bowl-sedesert",
         "name": "Bowl / SE Desert",
@@ -7026,6 +7142,621 @@ def _build_clivobredos_station(biome: dict[str, Any], station: dict[str, Any], o
     return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
 
 
+def _write_synth_world_bundle(
+    biome: dict[str, Any],
+    station: dict[str, Any],
+    out_dir: str,
+    eval_hw_col: Any,
+    hero_specs: list[tuple[float, float, float, float, str]],
+    source_note: str,
+    half: float = 320.0,
+    step: float = 2.0,
+    agl: float = 5.6,
+) -> dict[str, Any]:
+    """Shared 2.0 m core + 32.0 m FarTerrain synthetic station bundle writer."""
+    os.makedirs(out_dir, exist_ok=True)
+    kind = str(station["synthetic"])
+    box = [-half, -half, half, half]
+    nx = int(round((box[2] - box[0]) / step)) + 1
+    nz = int(round((box[3] - box[1]) / step)) + 1
+    heights: list[float] = []
+    waters: list[float] = []
+    uvs: list[float] = []
+    cols: list[float] = []
+    wet_any = False
+    for j in range(nz):
+        z = box[1] + j * step
+        for i in range(nx):
+            x = box[0] + i * step
+            h, w, c = eval_hw_col(x, z)
+            heights.append(h)
+            waters.append(w)
+            if w > h + 0.02:
+                wet_any = True
+            uvs.extend([i / float(nx - 1), j / float(nz - 1)])
+            cols.extend([c[0], c[1], c[2]])
+
+    views: list[dict[str, Any]] = []
+    for ex, ez, tx, tz, vname in hero_specs:
+        eh, ew, _ = eval_hw_col(ex, ez)
+        th, tw, _ = eval_hw_col(tx, tz)
+        es = max(eh, ew)
+        ts = max(th, tw)
+        views.append({
+            "name": vname,
+            "pos": [round(ex, 1), round(es + agl, 1), round(ez, 1)],
+            "target": [round(tx, 1), round(ts + 2.4, 1), round(tz, 1)],
+            "agl": agl,
+            "wet": False,
+        })
+    hero = views[0]
+
+    world_doc: dict[str, Any] = {
+        "format": "krator-world",
+        "version": 1,
+        "build": f"{biome['id']}-{station['id']}",
+        "box": box,
+        "origin": [0.0, 0.0, 0.0],
+        "convention": {
+            "units": "m",
+            "up": "+Y",
+            "lod": {"cell": 1200},
+            "colours": {"materials": "linear", "stage": "linear"},
+        },
+        "sections": {
+            "terrain": {"status": "ok"},
+            "stage": {"status": "ok"},
+            "items": {"status": "empty"},
+            "buckets": {"status": "empty"},
+        },
+        "errors": [],
+        "stats": {"items": 0, "instances": 0, "buckets": 0, "triangles": 0, "materials": 0, "textures": 0, "records": 0},
+        "textures": [],
+        "materials": [],
+        "items": [],
+        "buckets": [],
+        "terrain": {
+            "grid": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "heights": _pack_float32(heights),
+                "water": _pack_float32(waters) if wet_any else None,
+            }
+        },
+        "stage": {
+            "format": "krator-stage",
+            "version": 1,
+            "renderer": {"toneMapping": "ACESFilmic", "exposure": 1.0, "output": "sRGB"},
+            "lights": {
+                "directional": [{"dir": [-0.48, -0.71, -0.51], "colour": "#fff3de", "intensity": 2.35, "shadow": True}],
+                "hemisphere": [{"sky": "#8ab5e6", "ground": "#36312a", "intensity": 0.64}],
+                "ambient": [],
+                "points": 0,
+            },
+            "fog": {"type": "exp2", "colour": "#b8c3cc", "density": 0.00016},
+            "background": "#84accf",
+            "environment": None,
+            "scenes": 1,
+            "sky": None,
+            "ground": {
+                "x0": box[0],
+                "z0": box[1],
+                "step": step,
+                "nx": nx,
+                "nz": nz,
+                "uv": _pack_float32(uvs),
+                "colour": _pack_float32(cols),
+                "rays": "9/9",
+                "mesh": f"{biome['id']}_{station['id']}_terrain",
+                "material": {
+                    "type": "MeshStandardMaterial",
+                    "colour": "#ffffff",
+                    "map": None,
+                    "repeat": [1, 1],
+                    "offset": [0, 0],
+                    "flipY": True,
+                    "vertexColours": True,
+                    "roughness": 0.92,
+                    "hooked": False,
+                },
+            },
+        },
+    }
+
+    f_step = 32.0
+    f_half = 2240.0
+    f_nx = int(round((f_half * 2.0) / f_step)) + 1
+    f_nz = f_nx
+    f_h: list[float] = []
+    f_w: list[float] = []
+    f_c = bytearray(f_nx * f_nz * 3)
+    f_wet = 0
+    for j in range(f_nz):
+        z = -f_half + j * f_step
+        for i in range(f_nx):
+            x = -f_half + i * f_step
+            h, w, c = eval_hw_col(x, z)
+            f_h.append(h)
+            if w > h + 0.05:
+                f_w.append(w)
+                f_wet += 1
+            else:
+                f_w.append(-1e9)
+            o = (j * f_nx + i) * 3
+            f_c[o] = int(max(0.0, min(1.0, c[0])) * 255.0)
+            f_c[o + 1] = int(max(0.0, min(1.0, c[1])) * 255.0)
+            f_c[o + 2] = int(max(0.0, min(1.0, c[2])) * 255.0)
+
+    far_doc = {
+        "format": "krator-far-terrain",
+        "x0": -f_half,
+        "z0": -f_half,
+        "step": f_step,
+        "nx": f_nx,
+        "nz": f_nz,
+        "hole_box": box,
+        "heights": _pack_float32(f_h),
+        "water": _pack_float32(f_w) if f_wet > 0 else None,
+        "colour_rgb8": _pack_u8(bytes(f_c)),
+        "wet_cells": f_wet,
+    }
+
+    with open(os.path.join(out_dir, "world.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(world_doc, fh, separators=(",", ":"))
+    with open(os.path.join(out_dir, "far_terrain.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(far_doc, fh, separators=(",", ":"))
+    meta_doc = {
+        "biome": biome["id"],
+        "station": station["id"],
+        "source": source_note,
+        "synthetic": kind,
+        "box": box,
+        "hero_view": hero,
+        "views": views,
+        "exported": time.strftime("%Y-%m-%d"),
+    }
+    with open(os.path.join(out_dir, "station_meta.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(meta_doc, fh, indent=2)
+    return {"box": box, "hero_view": hero, "views": views, "stats": world_doc["stats"]}
+
+
+def _painted_bed_rgb(strat_y: float) -> tuple[float, float, float]:
+    """10-bed polychrome badland bentonite-clay palette from `paintedhighlands` KSTRATA."""
+    beds = [
+        (0.36, 0.21, 0.19),  # pink-rose clay
+        (0.33, 0.31, 0.29),  # dove-grey clay
+        (0.44, 0.38, 0.29),  # cream ash-marl
+        (0.26, 0.12, 0.13),  # deep maroon mudstone
+        (0.42, 0.31, 0.15),  # ochre-gold siltstone
+        (0.27, 0.20, 0.26),  # mauve bentonite
+        (0.25, 0.29, 0.26),  # green-grey clay
+        (0.48, 0.45, 0.40),  # white volcanic ash
+        (0.11, 0.10, 0.09),  # black lignite coal seam
+        (0.14, 0.32, 0.28),  # rare celadonite-teal pigment bed
+    ]
+    pos = (strat_y * 0.16) % len(beds)
+    i0 = int(math.floor(pos)) % len(beds)
+    i1 = (i0 + 1) % len(beds)
+    f = pos - math.floor(pos)
+    t = _sm01(0.68, 0.96, f)
+    return _lerp3(beds[i0], beds[i1], t)
+
+
+def _build_paintedhighlands_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Painted Highlands (`stripes`, `bloom`, `canyon`, `cliff`)."""
+    kind = str(station["synthetic"])
+    # NNW fold strike [-0.3827, -0.9239] & normal [0.9239, -0.3827] (`45-host-stage.js`)
+    sx, sz = -0.3827, -0.9239
+    nx_v, nz_v = 0.9239, -0.3827
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        u = x * nx_v + z * nz_v
+        v = x * sx + z * sz
+        n_mac = _fbm2(x * 0.0014, z * 0.0014, 4401)
+        n_med = _fbm2(x * 0.0068, z * 0.0068, 4417)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 4433)
+        rill = math.sin(u * 0.18 + 2.4 * n_med) * math.cos(v * 0.11 + 1.8 * n_fin)
+
+        if kind == "painted_stripes":
+            # +2,926 m folded Danxia hogback scarp (west `u < -36`), 10-bed polychrome clay hills (`u > -30`), & SSE strike wadi (`u ~ +74`)
+            fold_dip = -u * 0.19 + 18.0 * math.sin(u * 0.0032)
+            hog_u = u + 58.0 + 10.0 * math.sin(v * 0.009) + 5.5 * n_med
+            if hog_u < 0.0:
+                # West gentle 14-deg Danxia red-sandstone dip-slope rising toward hogback crest at `hog_u = 0`
+                hog_lift = 68.0 * math.exp(-((hog_u + 18.0) / 145.0) ** 2) - hog_u * 0.14
+            else:
+                # Steep east-facing Danxia scarp face dropping onto badland bentonite clay hills
+                scarp_k = 1.0 - _sm01(0.0, 34.0, hog_u)
+                clay_hills = (16.0 * (0.5 + 0.5 * math.sin(u * 0.042 + 1.3 * n_mac)) + 7.5 * n_med + 1.6 * rill) * _sm01(12.0, 58.0, hog_u)
+                hog_lift = 68.0 * scarp_k + clay_hills
+
+            # SSE dry strike-valley wadi along `u_w ~ 78` with spring-melt pools
+            wadi_u = u - (78.0 + 14.0 * math.sin(v * 0.011) + 5.0 * n_med)
+            wadi_k = 1.0 - _sm01(8.0, 24.0, abs(wadi_u))
+            h = 2926.0 + 5.5 * n_mac + hog_lift - 7.8 * wadi_k
+
+            # Seasonal residual meltwater pools in deepest wadi scours
+            pool_osc = math.sin(v * 0.036 + 1.2)
+            w = 2919.65 if (abs(wadi_u) < 9.5 and pool_osc > 0.32 and abs(v) < 280.0) else -1e9
+
+            strat_y = h - fold_dip
+            if hog_u < 14.0:
+                c = _lerp3((0.40, 0.17, 0.11), (0.52, 0.25, 0.15), 0.5 + 0.45 * math.sin(strat_y * 0.22 + n_fin))
+            else:
+                c = _painted_bed_rgb(strat_y + 2.2 * n_med)
+            if wadi_k > 0.35:
+                c = _lerp3(c, (0.34, 0.30, 0.24), wadi_k * 0.72)
+            return h, w, c
+
+        if kind == "painted_bloom":
+            # +3,393 m syncline superbloom playa pan, west Danxia hogback scarp (`u < -135`), 3 stone-circle flats, & 26x7 m stepped teal quarry pit `(-14, 54)`
+            rad_u = abs(u + 8.0)
+            syn_lift = 0.0011 * (u * u) + 18.0 * _sm01(118.0, 260.0, rad_u) + 54.0 * _sm01(-115.0, -210.0, -u)
+            playa_k = (1.0 - _sm01(88.0, 148.0, math.hypot(u * 0.92, v * 0.68)))
+            rough_hills = (4.8 * n_mac + 2.2 * n_med + 0.55 * rill) * (1.0 - 0.86 * playa_k)
+            h = 3393.0 + syn_lift + rough_hills
+
+            # Stepped 26 m x 7 m celadonite-teal pigment quarry pit at (-14, 54), aligned with strike
+            dx_p, dz_p = x + 14.0, z - 54.0
+            pu = abs(dx_p * nx_v + dz_p * nz_v)
+            pv = abs(dx_p * sx + dz_p * sz)
+            pit_box = max(pu / 6.5, pv / 15.5)
+            if pit_box < 1.35:
+                # 4 crisp 0.9 m quarry benches down to -3.6 m
+                raw_d = (1.0 - _sm01(0.35, 1.32, pit_box)) * 3.6
+                stepped_d = math.floor(raw_d / 0.9 + 0.15) * 0.9
+                h -= stepped_d
+
+            # Thin 4 cm seasonal spring-melt water mirror in two shallow playa depressions (kept clear of stone circles & pit)
+            m1 = math.hypot(x - 16.0, z + 10.0)
+            m2 = math.hypot(x + 62.0, z - 14.0)
+            w = -1e9
+            if (m1 < 22.0 or m2 < 17.0) and pit_box > 1.5:
+                h = min(h, 3392.84)
+                w = 3392.92
+
+            strat_y = h + 0.14 * u + 12.0 * math.sin(v * 0.008)
+            c = _painted_bed_rgb(strat_y + 1.8 * n_med)
+            if playa_k > 0.25:
+                c = _lerp3(c, (0.28, 0.34, 0.18), playa_k * 0.45)  # spring flush across syncline clay pan
+            if pit_box < 1.28:
+                c = _lerp3((0.12, 0.36, 0.31), (0.20, 0.46, 0.40), 0.5 + 0.4 * n_fin)  # exposed celadonite-teal bed!
+            elif u < -138.0:
+                c = _lerp3((0.42, 0.18, 0.12), (0.54, 0.26, 0.16), 0.5 + 0.4 * n_fin)
+            return h, w, c
+
+        if kind == "painted_canyon":
+            # +2,900 m floor -> +3,275 m rims: W-to-E Painted Canyon with 7 m clay-brown melt stream, 38-deg rilled clay lower slopes, +2,968 m contact benches & stepped Danxia upper cliffs
+            cz = 18.0 * math.sin(x * 0.0085) + 6.5 * n_med
+            dz = abs(z - cz)
+            flr_y = 2900.0 - 0.006 * x + 0.35 * n_fin
+
+            if dz < 13.0:
+                # 26 m canyon floor with 7 m incised stream channel
+                ch_k = 1.0 - _sm01(2.8, 5.8, dz)
+                h = flr_y + 0.8 * _sm01(5.5, 13.0, dz) - 1.35 * ch_k
+            elif dz < 96.0:
+                # 38-deg rilled polychrome badland clay slope rising to sandstone-clay contact at +2,968 m
+                t_cl = (dz - 13.0) / 83.0
+                h = flr_y + 0.8 + 67.2 * (t_cl ** 0.94) + 2.4 * rill * math.sin(t_cl * math.pi)
+            elif dz < 122.0:
+                # 26 m-wide walkable contact bench (`+2,968..+2,972 m`) for Painted Men ledge villages!
+                t_bn = (dz - 96.0) / 26.0
+                h = flr_y + 68.0 + 4.2 * t_bn + 0.65 * n_fin
+            else:
+                # Stepped vertical Danxia red-sandstone upper canyon cliffs climbing to +3,275 m plateau rim
+                t_up = _sm01(122.0, 295.0, dz)
+                steps = -9.5 * math.sin(t_up * math.pi * 5.0) * (1.0 - t_up)
+                h = flr_y + 72.2 + 302.0 * (t_up ** 0.76) + steps + 5.5 * n_mac
+
+            w = (flr_y - 0.35) if dz < 4.6 else -1e9
+            contact_y = flr_y + 69.0 + 3.0 * math.sin(x * 0.012)
+            if dz < 7.5:
+                c = (0.32, 0.25, 0.19)  # clay-silt bank
+            elif h < contact_y:
+                c = _painted_bed_rgb(h - 0.08 * u + 1.8 * n_med)
+            else:
+                c = _lerp3((0.40, 0.17, 0.11), (0.53, 0.26, 0.16), 0.5 + 0.45 * math.sin(h * 0.18 + n_fin))
+            return h, w, c
+
+        # `painted_cliff`: North-facing (`-Z`) 4-tier interfingered Danxia-over-badland canyon-mouth cliff wall (+1,950..+2,210 m in core; +516 m lake in -Z FarTerrain, +3,380 m rim in +Z FarTerrain)
+        z_warp = z + 14.0 * math.sin(x * 0.011) + 5.5 * n_med
+        # Continuous 4-step staircase climbing from north (-Z) to south (+Z)
+        # Contacts / alcove benches at z ~ -165 (+1,962 m), z ~ -52 (+2,026 m), z ~ +58 (+2,094 m), z ~ +168 (+2,168 m)
+        base_slope = 2062.0 + z_warp * 0.62 + 3.5 * n_mac
+        stair_mod = 0.0
+        for tz_c in (-165.0, -52.0, 58.0, 168.0):
+            du = z_warp - tz_c
+            # Flatten a 28 m contact bench & alcove apron at `tz_c`, then jump sharply up a 34 m Danxia cliff wall at `du in [12..36]`!
+            bench_flat = math.exp(-((du) / 22.0) ** 2)
+            stair_mod -= du * 0.54 * bench_flat
+            cliff_jump = 24.0 * (_sm01(10.0, 34.0, du) - 0.5) * math.exp(-((du - 22.0) / 56.0) ** 2)
+            stair_mod += cliff_jump
+
+        h = base_slope + stair_mod + 0.85 * rill
+        # Carve recessed KCARVE seep-alcove pockets & shallow spring basins along Tiers 2 & 3 inside core view
+        w = -1e9
+        for ax, az, ar, fl_y in ((-82.0, -48.0, 22.0, 2025.5), (14.0, -46.0, 25.0, 2026.0), (106.0, -50.0, 20.0, 2025.2), (-36.0, 62.0, 24.0, 2094.0), (68.0, 60.0, 22.0, 2093.6)):
+            ad = math.hypot((x - ax) * 0.85, z - az)
+            if ad < ar:
+                ak = 1.0 - _sm01(ar * 0.52, ar, ad)
+                h = h * (1.0 - ak * 0.88) + fl_y * (ak * 0.88)
+                if math.hypot(x - ax, z - (az + 4.5)) < 4.4:
+                    h -= 0.75
+                    w = fl_y - 0.18
+
+        if z < -340.0:
+            # Plunge north into Korona's +516 m western canyon-mouth moat lake in FarTerrain!
+            lk_t = _sm01(-340.0, -1450.0, z)
+            h = h * (1.0 - lk_t) + (512.0 + 14.0 * n_mac) * lk_t
+            if z < -1180.0 and h < 516.0:
+                w = 516.0
+        elif z > 340.0:
+            rm_t = _sm01(340.0, 1850.0, z)
+            h = h + 980.0 * (rm_t ** 0.85)
+
+        # Interfingered Danxia red-sandstone cliff bands over 10-bed badland clay slopes
+        band_phase = ((h - 1960.0) % 68.0) / 68.0
+        if band_phase < 0.44:
+            c = _painted_bed_rgb(h + 1.6 * n_med)
+        else:
+            c = _lerp3((0.41, 0.18, 0.12), (0.54, 0.26, 0.16), 0.5 + 0.45 * math.sin(h * 0.22 + n_fin))
+        return h, w, c
+
+    hero_specs = {
+        "painted_stripes": [
+            (46.0, -58.0, -34.0, 12.0, "Folded Danxia Hogback Scarp, Sandstone Fins & 10-Bed Polychrome Badlands"),
+            (88.0, -18.0, 62.0, 48.0, "Strike-Valley Cobble Wadi, Spring-Melt Pool & Bed-Keyed Bloom Drifts"),
+        ],
+        "painted_bloom": [
+            (-82.0, -64.0, -26.0, 8.0, "Syncline Superbloom Playa, Melt Sheen & Sacred Standing-Stone Circles"),
+            (-48.0, 22.0, -14.0, 54.0, "Stepped 26x7 m Celadonite-Teal Pigment Quarry Pit & Ochre-Press Camp"),
+        ],
+        "painted_canyon": [
+            (-112.0, -24.0, 28.0, 12.0, "560 m Painted Canyon Floor, Melt Stream, Polychrome Slopes & Contact Ledges"),
+            (-56.0, -108.0, 18.0, -92.0, "North Contact-Bench Ledge Dwellings & Stepped Danxia Upper Cliffs"),
+        ],
+        "painted_cliff": [
+            (-18.0, -78.0, 14.0, -44.0, "4-Tier Interfingered Canyon-Mouth Wall, Seep-Alcove Houses & Dogon Ladders"),
+            (-64.0, -108.0, 8.0, -38.0, "Wide Canyon-Mouth Escarpment, Seep Alcoves & Hanging Gardens"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/paintedhighlands/PLAN.md (Godot-native folded Danxia/badland strata, superbloom & Painted Men station)",
+    )
+
+
+def _seg_dist_2d(ax: float, az: float, bx: float, bz: float, x: float, z: float) -> float:
+    dx, dz = bx - ax, bz - az
+    l2 = dx * dx + dz * dz
+    t = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / l2)) if l2 > 1e-9 else 0.0
+    return math.hypot(x - (ax + dx * t), z - (az + dz * t))
+
+
+def _build_arachnoids_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Arachnoid Canyons (`nexus`, `fumarole`, `ledges`, `frostrim`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0014, z * 0.0014, 7701)
+        n_med = _fbm2(x * 0.0068, z * 0.0068, 7717)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 7733)
+
+        if kind == "arachnoids_nexus":
+            # +660.6 m 3-spoke radial basalt-dike star-junction breached by 1,295 m3/s Ham-Tsek whitewater river (`x ~ 16*sin(z*0.01)`)
+            # with 3 towering radial Fe-Ti basalt dike fins & (-95, 60) Hum Webgate toll-pier shelf!
+            riv_x = 14.0 * math.sin(z * 0.011) + 4.0 * n_med
+            riv_d = abs(x - riv_x)
+            # Secondary cross-spoke slot canyon cutting ENE-WSW through `(0, 6)`
+            slot2_d = abs(z - (6.0 + 0.42 * x + 8.0 * math.sin(x * 0.014)))
+            gorge_d = min(riv_d, slot2_d * 1.15)
+
+            bed_y = 659.2 - 0.004 * z + 0.35 * n_fin
+            if gorge_d < 16.0:
+                h = bed_y + 1.4 * _sm01(9.0, 16.0, gorge_d)
+            else:
+                wall_u = _sm01(16.0, 118.0, gorge_d)
+                col_steps = -5.5 * math.sin(wall_u * math.pi * 6.0) * (1.0 - wall_u)
+                h = bed_y + 1.4 + 128.0 * (wall_u ** 0.72) + col_steps + 9.0 * n_mac + 2.2 * n_med
+
+            # 3 towering radial arch-rift-basalt dike ribs converging toward the central nexus shut-in (breached across the river channel!)
+            dikes = [
+                (-280.0, -165.0, -26.0, -14.0, 118.0),
+                (26.0, 14.0, 285.0, 172.0, 124.0),
+                (-255.0, 195.0, -30.0, 22.0, 112.0),
+                (28.0, -20.0, 270.0, -190.0, 116.0),
+                (-18.0, 34.0, -24.0, 290.0, 108.0),
+            ]
+            dike_k = 0.0
+            bole_k = 0.0
+            for ax, az, bx, bz, dh in dikes:
+                dd = _seg_dist_2d(ax, az, bx, bz, x, z)
+                dk = (1.0 - _sm01(4.5, 13.5, dd)) * _sm01(15.0, 28.0, riv_d)
+                bk = _sm01(7.0, 13.0, dd) * (1.0 - _sm01(13.0, 21.0, dd)) * _sm01(16.0, 28.0, riv_d)
+                if dk > 0.01:
+                    h = max(h, bed_y + 24.0 + dh * (0.45 + 0.55 * dk) + 1.8 * n_fin)
+                dike_k = max(dike_k, dk)
+                bole_k = max(bole_k, bk)
+
+            # Flatten Hum Webgate toll-pier rock shelf at (-95, 60) (`+694 m`, clear overlook of central bridge-webs!)
+            pier_d = math.hypot(x + 95.0, z - 60.0)
+            if pier_d < 26.0:
+                pk = 1.0 - _sm01(14.0, 26.0, pier_d)
+                h = h * (1.0 - pk * 0.90) + 694.0 * (pk * 0.90)
+
+            w = (661.6 - 0.004 * z) if riv_d < 13.5 else -1e9
+            c = _lerp3((0.12, 0.13, 0.14), (0.21, 0.22, 0.23), 0.45 + 0.45 * n_fin)  # dark Fe-Ti flood basalt
+            if dike_k > 0.25:
+                c = _lerp3(c, (0.06, 0.065, 0.075), dike_k * 0.85)  # glassy black vitrophyre selvage
+            elif bole_k > 0.15:
+                c = _lerp3(c, (0.36, 0.14, 0.10), bole_k * 0.82)  # baked brick-red contact bole!
+            if gorge_d > 20.0 and h < 725.0 and dike_k < 0.2:
+                c = _lerp3(c, (0.08, 0.19, 0.07), 0.48)  # warm slot moss & fern bench
+            return h, w, c
+
+        if kind == "arachnoids_fumarole":
+            # +912.6 m inverted hydrothermal cauldron trough: 9102 torrent along `z ~ -116`, 9 monotone-descending turquoise step-pools,
+            # 4 steaming sinter/sulfur fumarole mounds, and (112, -36) Hum cassiterite/gold placer bar!
+            caul_r = math.hypot(x * 0.78, z * 0.92)
+            rim_lift = 145.0 * (_sm01(148.0, 295.0, caul_r) ** 1.15)
+            h = 916.5 + rim_lift + 3.6 * n_mac + 1.2 * n_med + 0.3 * n_fin
+
+            # 9102 river channel along southern cauldron floor (`z ~ -116`)
+            riv_z = -116.0 + 10.0 * math.sin(x * 0.011) + 3.5 * n_med
+            riv_dz = abs(z - riv_z)
+            if riv_dz < 22.0:
+                h -= 6.2 * (1.0 - _sm01(9.0, 22.0, riv_dz))
+
+            w = (913.4 - 0.004 * x) if riv_dz < 12.5 else -1e9
+            c = _lerp3((0.14, 0.15, 0.15), (0.22, 0.21, 0.19), 0.45 + 0.45 * n_fin)
+
+            # 9 monotone-descending basalt-weir turquoise step-pools (`+925.6 -> +916.0 m`) from NW `(-64, 24)` to SE `(64, -48)`!
+            for idx_p in range(9):
+                t_p = idx_p / 8.0
+                px = -64.0 + t_p * 128.0 + 6.0 * math.sin(idx_p * 1.3)
+                pz = 24.0 - t_p * 72.0 + 5.0 * math.cos(idx_p * 1.1)
+                pr = 11.5 - 1.5 * (idx_p % 2)
+                lvl = 925.6 - idx_p * 1.20
+                pd = math.hypot((x - px) * 0.92, z - pz)
+                if pd < pr + 3.2:
+                    weir_lip = _sm01(pr - 1.4, pr + 0.4, pd) * (1.0 - _sm01(pr + 0.4, pr + 3.0, pd))
+                    basin_k = 1.0 - _sm01(pr - 2.2, pr, pd)
+                    p_flr = lvl - 0.92 * basin_k + 0.48 * weir_lip
+                    h = h * (1.0 - _sm01(pr + 3.0, pr - 0.5, pd)) + p_flr * _sm01(pr + 3.0, pr - 0.5, pd)
+                    if pd < pr - 0.45:
+                        w = max(w, lvl)
+                        c = (0.24, 0.42, 0.38)  # white-teal silica travertine pool bed
+                    elif weir_lip > 0.15:
+                        c = (0.34, 0.33, 0.30)  # basalt & sinter weir rim
+
+            # 4 point fumarole sinter cones (`54..68.5 C`) along northern ring-fault bench
+            for fx, fz, fh_m, tc in ((-18.0, 48.0, 3.8, 68.5), (-54.0, 62.0, 3.1, 64.0), (24.0, 56.0, 3.4, 61.5), (58.0, 34.0, 2.8, 56.0)):
+                fd = math.hypot(x - fx, z - fz)
+                if fd < 18.0:
+                    cone = fh_m * math.exp(-((fd / 6.5) ** 2)) - 1.1 * math.exp(-((fd / 1.8) ** 2))
+                    h += cone
+                    sk = 1.0 - _sm01(3.0, 16.0, fd)
+                    sinter_col = (0.64, 0.62, 0.56) if fd > 3.2 else (0.68, 0.58, 0.16)  # white silica apron + sulfur throat!
+                    c = _lerp3(c, sinter_col, sk * 0.88)
+
+            # Flatten Hum placer sluice gravel bar at (112, -36)
+            bar_d = math.hypot(x - 112.0, z + 36.0)
+            if bar_d < 22.0:
+                bk2 = 1.0 - _sm01(12.0, 22.0, bar_d)
+                h = h * (1.0 - bk2 * 0.85) + 916.2 * (bk2 * 0.85)
+                c = _lerp3(c, (0.26, 0.24, 0.21), bk2 * 0.72)
+            return h, w, c
+
+        if kind == "arachnoids_ledges":
+            # +1,629.0 m 6-tier horizontal-hex basalt colonnade & cream outland-tuff benches above a 970 m slot abyss (`z > 68` drops to +660 m in FarTerrain!)
+            z_w = z + 12.0 * math.sin(x * 0.012) + 5.0 * n_med
+            if z_w <= 68.0:
+                # 6 stepped colonnade & cream-tuff stair benches rising from +1,612 m (`z_w = 68`) up to +1,775 m (`z_w = -260`)
+                up_d = 68.0 - z_w
+                tier_f = up_d / 52.0
+                tier_i = math.floor(tier_f)
+                in_t = tier_f - tier_i
+                riser = _sm01(0.62, 0.94, in_t)
+                h = 1612.0 + (tier_i + riser) * 26.0 + in_t * 3.2 + 2.4 * n_mac + 0.6 * n_fin
+                is_tuff = (int(tier_i) % 2 == 1) and (in_t < 0.66)
+            else:
+                # Sheer 970 m chasm drop into the mist-filled Ham-Tsek slot abyss!
+                drop_d = z_w - 68.0
+                ab_u = _sm01(0.0, 920.0, drop_d)
+                ledge_steps = -16.0 * math.sin(ab_u * math.pi * 6.0) * (1.0 - ab_u)
+                h = 1612.0 - 952.0 * (ab_u ** 0.72) + ledge_steps + 7.5 * n_mac
+                is_tuff = False
+
+            # Cross-cutting radial basalt dike wall on east flank (`x ~ 118`)
+            dk_e = abs(x - (118.0 - 0.14 * z))
+            if dk_e < 14.0:
+                dk_k = 1.0 - _sm01(4.5, 14.0, dk_e)
+                h += 32.0 * dk_k
+
+            # Recessed walkable smoky-quartz tension Kluft cleft at `(28, -18)` on main +1,629 m bench!
+            kl_d = math.hypot((x - 28.0) * 1.4, (z + 18.0) * 0.55)
+            if kl_d < 13.0:
+                h -= 3.4 * (1.0 - _sm01(5.5, 13.0, kl_d))
+
+            # Silver 9102 river ribbon 970 m below in FarTerrain (`z_w in [960..1040]`)
+            w = 662.0 if (z_w > 940.0 and z_w < 1020.0 and h < 662.0) else -1e9
+            if is_tuff:
+                c = _lerp3((0.46, 0.41, 0.32), (0.56, 0.50, 0.39), 0.5 + 0.4 * n_fin)  # cream outland-tuff bench
+            else:
+                c = _lerp3((0.12, 0.13, 0.14), (0.21, 0.22, 0.24), 0.5 + 0.45 * n_fin)  # dark hex basalt colonnade
+            if dk_e < 14.0:
+                c = _lerp3(c, (0.06, 0.065, 0.075), 0.8)
+            return h, w, c
+
+        # `arachnoids_frostrim`: +4,784.3 m (0.88 atm, ET, -2 C) sorted-polygon granite felsenmeer pierced by 3 standing black
+        # obsidian-vitrophyre dike hogbacks (15-22 m tall) above a sheer 2,000 m radial chasm drop (`z > 132 m`); ZERO standing water!
+        lip_z = 132.0 + 14.0 * math.sin(x * 0.011) + 5.5 * n_med
+        if z <= lip_z:
+            # Gently rolling periglacial granite plateau (`+4,780..+4,805 m`)
+            h = 4784.3 + (lip_z - z) * 0.032 + 4.8 * n_mac + 1.5 * n_med + 0.35 * n_fin
+        else:
+            # Sheer 2,000 m radial chasm drop into the southern graben!
+            over = z - lip_z
+            dr_u = _sm01(0.0, 1650.0, over)
+            h = 4784.3 - 1980.0 * (dr_u ** 0.74) - 18.0 * math.sin(dr_u * math.pi * 5.0) * (1.0 - dr_u) + 11.0 * n_mac
+
+        # 3 jet-black standing obsidian-vitrophyre dike hogbacks (15-22 m tall) piercing the granite plateau radially toward the chasm!
+        hogbacks = [
+            (-96.0, -240.0, -78.0, 155.0, 18.5),
+            (12.0, -250.0, 24.0, 162.0, 21.5),
+            (108.0, -235.0, 92.0, 148.0, 16.5),
+        ]
+        vitro_k = 0.0
+        bole_f = 0.0
+        for ax, az, bx, bz, hh in hogbacks:
+            dd = _seg_dist_2d(ax, az, bx, bz, x, z)
+            vk = (1.0 - _sm01(2.8, 8.8, dd)) * (1.0 - _sm01(145.0, 210.0, z))
+            bf = _sm01(5.2, 9.0, dd) * (1.0 - _sm01(9.0, 15.0, dd)) * (1.0 - _sm01(145.0, 210.0, z))
+            if vk > 0.01:
+                jag = 1.0 + 0.16 * math.sin(z * 0.14 + ax) + 0.12 * n_fin
+                h += hh * vk * jag
+            vitro_k = max(vitro_k, vk)
+            bole_f = max(bole_f, bf)
+
+        w = -1e9  # Strictly zero standing liquid water on sub-zero ET frost-rim!
+        c = _lerp3((0.36, 0.35, 0.33), (0.48, 0.46, 0.43), 0.45 + 0.45 * n_fin)  # frost-sorted granite felsenmeer
+        if vitro_k > 0.20:
+            c = _lerp3(c, (0.045, 0.05, 0.06), vitro_k * 0.92)  # specular jet-black obsidian-vitrophyre hogback!
+        elif bole_f > 0.15:
+            c = _lerp3(c, (0.34, 0.15, 0.11), bole_f * 0.72)  # baked contact margin
+        return h, w, c
+
+    hero_specs = {
+        "arachnoids_nexus": [
+            (-22.0, -74.0, 4.0, 8.0, "Ham-Tsek 3-Spoke Basalt Shut-In, Red Bole Contacts & 0.75 g Bridge-Webs"),
+            (-92.0, 44.0, -96.0, 62.0, "Hum Webgate Toll-Pier, Silk Capstan Anchor & Notched Basalt Wind-Flute"),
+        ],
+        "arachnoids_fumarole": [
+            (-74.0, 34.0, 18.0, -16.0, "9 Turquoise Basalt-Weir Step-Pools, Steaming Sinter Fumaroles & Tree-Ferns"),
+            (76.0, -56.0, 112.0, -36.0, "Hum Cassiterite-Tin & Gold Placer Riffle-Sluice Bar Beside Ham-Tsek"),
+        ],
+        "arachnoids_ledges": [
+            (-68.0, 16.0, 22.0, 42.0, "6-Tier Horizontal-Hex Colonnade Benches, Outland-Tuff Ledges & 970 m Slot Drop"),
+            (4.0, -36.0, 28.0, -18.0, "Smoky-Quartz Tension Kluft Cleft, Columnar Pines & Dike-Claw Lithophytes"),
+        ],
+        "arachnoids_frostrim": [
+            (-52.0, -28.0, 18.0, 96.0, "Periglacial Polygons, 21 m Obsidian-Vitrophyre Dike Hogbacks & 2 km Chasm Lip"),
+            (-64.0, -48.0, -38.0, -32.0, "Hum High-Rim Obsidian Cairn, Portage Shelter & Wind-Sheared Rim-Krummholz"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/arachnoids/PLAN.md (Godot-native radial dike boxwork, 0.75 g bridge-webs & vertical-inversion station)",
+        agl=8.2 if kind == "arachnoids_fumarole" else 5.6,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -7420,6 +8151,10 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_korona_station(b, st, out_dir)
         elif str(b["id"]) == "clivobredos":
             _build_clivobredos_station(b, st, out_dir)
+        elif str(b["id"]) == "paintedhighlands":
+            _build_paintedhighlands_station(b, st, out_dir)
+        elif str(b["id"]) == "arachnoids":
+            _build_arachnoids_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

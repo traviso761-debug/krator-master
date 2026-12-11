@@ -1,10 +1,306 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T17:13:20",
-  "biome_count": 44,
-  "station_count": 250,
+  "generated": "2026-12-10T19:09:47",
+  "biome_count": 46,
+  "station_count": 258,
   "biomes": [
+    {
+      "id": "arachnoids",
+      "name": "Arachnoid Canyons",
+      "source": "biomes/arachnoids",
+      "default_station": "nexus",
+      "region_note": "111,952 km2 volcano-tectonic radial Fe-Ti basalt dike boxwork & concentric ring-graben network (+660 to +4,784 m, 1.47 to 0.88 atm): warm humid hydrothermal slot shut-ins breached by the 1,295 m3/s Ham-Tsek river, 0.75 g multi-tier catenary Tsek-Ma bridge-webs, 6-tier horizontal-hex colonnade & smoky-quartz Kluft benches, sub-zero ET vitrophyre dike hogbacks, 25 inverted-microclimate flora species, 6 endemic fauna, and Hum gorge-warden silk toll-piers & placer sluices.",
+      "sky_preset": {
+        "turbidity": 2.75,
+        "mie": 0.0095,
+        "hour": 13.4,
+        "fog_density": 0.00018,
+        "grass_tint": [
+          0.34,
+          0.48,
+          0.25
+        ]
+      },
+      "stations": [
+        {
+          "id": "ledges",
+          "name": "Colonnade Benches \u2014 6-Tier Hex Basalt Stair, Smoky-Quartz Kluft & Belay Post",
+          "summary": "Mid-wall +1,629 m (1.31 atm, Csa) 6-tier horizontal-hex arch-rift-basalt colonnade & cream outland-tuff benches towering 970 m above the mist-filled Ham-Tsek slot abyss: walkable smoky-quartz tension Kluft cleft, columnar pine & amber pistache groves, gliding 6-limbed dike-geckos, cliff gorals, and a Hum belay bollard landing.",
+          "source_page": "biomes/arachnoids",
+          "world_path": "res://data/biome-testbed/arachnoids/ledges/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arachnoids/ledges/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "6-Tier Horizontal-Hex Colonnade Benches, Outland-Tuff Ledges & 970 m Slot Drop",
+            "pos": [
+              -68.0,
+              1643.8,
+              16.0
+            ],
+            "target": [
+              22.0,
+              1615.2,
+              42.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "6-Tier Horizontal-Hex Colonnade Benches, Outland-Tuff Ledges & 970 m Slot Drop",
+              "pos": [
+                -68.0,
+                1643.8,
+                16.0
+              ],
+              "target": [
+                22.0,
+                1615.2,
+                42.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "Smoky-Quartz Tension Kluft Cleft, Columnar Pines & Dike-Claw Lithophytes",
+              "pos": [
+                4.0,
+                1669.3,
+                -36.0
+              ],
+              "target": [
+                28.0,
+                1638.2,
+                -18.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.14,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "frostrim",
+          "name": "Frost-Rim Lip \u2014 Periglacial Polygons, Obsidian Vitrophyre Dikes & 2 km Drop",
+          "summary": "Treeless +4,784 m (0.88 atm, ET, -2 C) periglacial sorted-polygon granite felsenmeer pierced by three jet-black standing obsidian-vitrophyre dike hogbacks above a sheer 2,000 m radial chasm drop: zero webs, zero standing water, radially wind-sheared rim-krummholz banners, frost-cushions, whistling vitrophyre marmots, and Hum high-rim portage cairns.",
+          "source_page": "biomes/arachnoids",
+          "world_path": "res://data/biome-testbed/arachnoids/frostrim/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arachnoids/frostrim/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Periglacial Polygons, 21 m Obsidian-Vitrophyre Dike Hogbacks & 2 km Chasm Lip",
+            "pos": [
+              -52.0,
+              4793.9,
+              -28.0
+            ],
+            "target": [
+              18.0,
+              4807.8,
+              96.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Periglacial Polygons, 21 m Obsidian-Vitrophyre Dike Hogbacks & 2 km Chasm Lip",
+              "pos": [
+                -52.0,
+                4793.9,
+                -28.0
+              ],
+              "target": [
+                18.0,
+                4807.8,
+                96.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "Hum High-Rim Obsidian Cairn, Portage Shelter & Wind-Sheared Rim-Krummholz",
+              "pos": [
+                -64.0,
+                4794.5,
+                -48.0
+              ],
+              "target": [
+                -38.0,
+                4790.6,
+                -32.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.1,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.24
+        },
+        {
+          "id": "fumarole",
+          "name": "Fumarole Cauldron \u2014 9 Turquoise Basalt-Weir Step-Pools, Sinter Cones & Tin Sluice",
+          "summary": "Inverted +913 m (1.43 atm, Cfa, +28 C) ring-fault hydrothermal trough beside the 995 m3/s Ham-Tsek torrent: nine monotone-descending turquoise basalt-weir step-pools (+36.5 to +29.7 C) stocked with vent-loaches, steaming +68 C white-sinter & sulfur-crust fumaroles (strictly bare >= 62 C), fumarole tree-ferns, and a Hum cassiterite-tin & gold placer riffle-sluice bar.",
+          "source_page": "biomes/arachnoids",
+          "world_path": "res://data/biome-testbed/arachnoids/fumarole/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arachnoids/fumarole/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "9 Turquoise Basalt-Weir Step-Pools, Steaming Sinter Fumaroles & Tree-Ferns",
+            "pos": [
+              -74.0,
+              933.8,
+              34.0
+            ],
+            "target": [
+              18.0,
+              922.0,
+              -16.0
+            ],
+            "agl": 8.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "9 Turquoise Basalt-Weir Step-Pools, Steaming Sinter Fumaroles & Tree-Ferns",
+              "pos": [
+                -74.0,
+                933.8,
+                34.0
+              ],
+              "target": [
+                18.0,
+                922.0,
+                -16.0
+              ],
+              "agl": 8.2,
+              "wet": false
+            },
+            {
+              "name": "Hum Cassiterite-Tin & Gold Placer Riffle-Sluice Bar Beside Ham-Tsek",
+              "pos": [
+                76.0,
+                924.0,
+                -56.0
+              ],
+              "target": [
+                112.0,
+                918.6,
+                -36.0
+              ],
+              "agl": 8.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "nexus",
+          "name": "Star-Junction Nexus \u2014 3-Spoke Basalt Dike Shut-In, 0.75 g Bridge-Webs & Hum Toll-Pier",
+          "summary": "Deep +661 m (1.47 atm, Cfa, +24 C) 3-spoke radial basalt-dike star-junction breached by the 1,295 m3/s Ham-Tsek whitewater shut-in: brick-red bole contacts, glassy vitrophyre margins, five multi-tier 0.75 g Tsek-Ma catenary suspension bridge-webs, a hypogene saltpeter overhang with nitre-swifts, and the Hum Webgate silk-capstan toll-pier & notched basalt wind-flute.",
+          "source_page": "biomes/arachnoids",
+          "world_path": "res://data/biome-testbed/arachnoids/nexus/world.json",
+          "far_terrain_path": "res://data/biome-testbed/arachnoids/nexus/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Ham-Tsek 3-Spoke Basalt Shut-In, Red Bole Contacts & 0.75 g Bridge-Webs",
+            "pos": [
+              -22.0,
+              667.5,
+              -74.0
+            ],
+            "target": [
+              4.0,
+              664.0,
+              8.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Ham-Tsek 3-Spoke Basalt Shut-In, Red Bole Contacts & 0.75 g Bridge-Webs",
+              "pos": [
+                -22.0,
+                667.5,
+                -74.0
+              ],
+              "target": [
+                4.0,
+                664.0,
+                8.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "Hum Webgate Toll-Pier, Silk Capstan Anchor & Notched Basalt Wind-Flute",
+              "pos": [
+                -92.0,
+                715.2,
+                44.0
+              ],
+              "target": [
+                -96.0,
+                705.3,
+                62.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.28,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        }
+      ]
+    },
     {
       "id": "batteredisle",
       "name": "Battered Isle",
@@ -11709,6 +12005,302 @@
             "errors": 0,
             "hazards": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "paintedhighlands",
+      "name": "Painted Highlands",
+      "source": "biomes/paintedhighlands",
+      "default_station": "stripes",
+      "region_note": "NNW-folded Danxia red-sandstone hogbacks over 10-bed polychrome bentonite-clay badlands (+1,320 to +3,393 m, 1.24 to 1.06 atm): seasonal spring-melt superbloom playas echoed by bed-keyed wildflower drifts, 560 m Painted Canyon ledge villages, 4-tier Mesa-Verde-style seep-alcove cliff towns with Yanta-Rringka blown ochre hand-stencils, standing-stone circles, celadonite-teal pigment quarries, and swift pronghorn & bighorn herds.",
+      "sky_preset": {
+        "turbidity": 2.55,
+        "mie": 0.0088,
+        "hour": 14.4,
+        "fog_density": 0.00013,
+        "grass_tint": [
+          0.54,
+          0.56,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "cliff",
+          "name": "Canyon-Mouth Cliff Town \u2014 4-Tier Seep Alcoves, Hand-Stencils & Hanging Gardens",
+          "summary": "North-facing +2,061 m (1.24 atm, Cfa) 4-tier interfingered Danxia-over-badland escarpment above Korona's western moat lake: 16 KCARVE sandstone-clay contact seep-alcoves with perennial spring pools, hanging gardens, Yanta-Rringka blown ochre hand-stencil murals, notched Dogon log ladders, and Painted Men alcove & ledge dwellings.",
+          "source_page": "biomes/paintedhighlands",
+          "world_path": "res://data/biome-testbed/paintedhighlands/cliff/world.json",
+          "far_terrain_path": "res://data/biome-testbed/paintedhighlands/cliff/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "4-Tier Interfingered Canyon-Mouth Wall, Seep-Alcove Houses & Dogon Ladders",
+            "pos": [
+              -18.0,
+              2018.0,
+              -78.0
+            ],
+            "target": [
+              14.0,
+              2028.2,
+              -44.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "4-Tier Interfingered Canyon-Mouth Wall, Seep-Alcove Houses & Dogon Ladders",
+              "pos": [
+                -18.0,
+                2018.0,
+                -78.0
+              ],
+              "target": [
+                14.0,
+                2028.2,
+                -44.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "Wide Canyon-Mouth Escarpment, Seep Alcoves & Hanging Gardens",
+              "pos": [
+                -64.0,
+                2005.2,
+                -108.0
+              ],
+              "target": [
+                8.0,
+                2028.0,
+                -38.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.16,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "canyon",
+          "name": "Painted Canyon \u2014 560 m Polychrome Gorge, Contact Ledges & Flash-Flood Stream",
+          "summary": "560 m-deep gorge (+2,900 m floor to +3,290 m rims, 1.12 atm, BSk) slicing perpendicular across the folded Danxia-over-badland strata: 7 m clay-brown snowmelt stream with +2.4 m flash-flood high-water mark, 38-deg rilled polychrome clay lower walls, walkable sandstone-clay contact ledge villages, and soaring carrion condors & badland bighorns.",
+          "source_page": "biomes/paintedhighlands",
+          "world_path": "res://data/biome-testbed/paintedhighlands/canyon/world.json",
+          "far_terrain_path": "res://data/biome-testbed/paintedhighlands/canyon/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "560 m Painted Canyon Floor, Melt Stream, Polychrome Slopes & Contact Ledges",
+            "pos": [
+              -112.0,
+              2906.8,
+              -24.0
+            ],
+            "target": [
+              28.0,
+              2902.8,
+              12.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "560 m Painted Canyon Floor, Melt Stream, Polychrome Slopes & Contact Ledges",
+              "pos": [
+                -112.0,
+                2906.8,
+                -24.0
+              ],
+              "target": [
+                28.0,
+                2902.8,
+                12.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "North Contact-Bench Ledge Dwellings & Stepped Danxia Upper Cliffs",
+              "pos": [
+                -56.0,
+                2973.9,
+                -108.0
+              ],
+              "target": [
+                18.0,
+                2967.3,
+                -92.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.2,
+          "understory_density": 0.14,
+          "landform": "hoodoo",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "stripes",
+          "name": "Polychrome Stripes \u2014 Danxia Hogback Scarp, 10-Bed Clay Hills, Fins & Strike Wadi",
+          "summary": "Type-section +2,926 m (1.11 atm, BSk) folded plateau: east-facing Danxia red-sandstone hogback scarp and 15 weathered sandstone fins standing out over rilled 10-bed polychrome bentonite badlands (pink, cream, gold, maroon, mauve, lignite, celadonite-teal), SSE dry cobble strike-wadi with melt pools, bed-keyed wildflower drifts, and swift pronghorns.",
+          "source_page": "biomes/paintedhighlands",
+          "world_path": "res://data/biome-testbed/paintedhighlands/stripes/world.json",
+          "far_terrain_path": "res://data/biome-testbed/paintedhighlands/stripes/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Folded Danxia Hogback Scarp, Sandstone Fins & 10-Bed Polychrome Badlands",
+            "pos": [
+              46.0,
+              2938.0,
+              -58.0
+            ],
+            "target": [
+              -34.0,
+              2953.8,
+              12.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Folded Danxia Hogback Scarp, Sandstone Fins & 10-Bed Polychrome Badlands",
+              "pos": [
+                46.0,
+                2938.0,
+                -58.0
+              ],
+              "target": [
+                -34.0,
+                2953.8,
+                12.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "Strike-Valley Cobble Wadi, Spring-Melt Pool & Bed-Keyed Bloom Drifts",
+              "pos": [
+                88.0,
+                2928.4,
+                -18.0
+              ],
+              "target": [
+                62.0,
+                2944.3,
+                48.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "hoodoo",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "bloom",
+          "name": "Superbloom Playa \u2014 Syncline Melt Pan, 3 Stone Circles & Teal Pigment Quarry",
+          "summary": "High +3,393 m (1.06 atm, Dsb) syncline basin floored with spring-melt playa sheen and 9 bed-keyed superbloom wildflower drifts (sky-lupin, painter's-brush, scarlet-beard, stripe-daisy, guanaco-foot): three sacred Painted Men standing-stone circles (13, 9 & 11 monoliths), a stepped 26x7 m celadonite-teal pigment quarry pit, and ochre-press camp.",
+          "source_page": "biomes/paintedhighlands",
+          "world_path": "res://data/biome-testbed/paintedhighlands/bloom/world.json",
+          "far_terrain_path": "res://data/biome-testbed/paintedhighlands/bloom/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Syncline Superbloom Playa, Melt Sheen & Sacred Standing-Stone Circles",
+            "pos": [
+              -82.0,
+              3401.8,
+              -64.0
+            ],
+            "target": [
+              -26.0,
+              3396.4,
+              8.0
+            ],
+            "agl": 5.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Syncline Superbloom Playa, Melt Sheen & Sacred Standing-Stone Circles",
+              "pos": [
+                -82.0,
+                3401.8,
+                -64.0
+              ],
+              "target": [
+                -26.0,
+                3396.4,
+                8.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            },
+            {
+              "name": "Stepped 26x7 m Celadonite-Teal Pigment Quarry Pit & Ochre-Press Camp",
+              "pos": [
+                -48.0,
+                3398.5,
+                22.0
+              ],
+              "target": [
+                -14.0,
+                3393.2,
+                54.0
+              ],
+              "agl": 5.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.3,
+          "understory_density": 0.18,
+          "landform": "evaporite",
+          "stats": {},
+          "outcrop_density": 0.14
         }
       ]
     },

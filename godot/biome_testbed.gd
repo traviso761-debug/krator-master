@@ -41,6 +41,9 @@ const RhVolcanicPassScript := preload("res://rheolith/rh_volcanic_pass.gd")
 const VlLavaPassScript := preload("res://volcanic_lava/vl_lava_pass.gd")
 const KrRegionLookScript := preload("res://korona/kr_region_look.gd")
 const CbRegionLookScript := preload("res://clivobredos/cb_region_look.gd")
+const PhRegionLookScript := preload("res://paintedhighlands/ph_region_look.gd")
+const ArRegionLookScript := preload("res://arachnoids/ar_region_look.gd")
+const ArOverlayPassScript := preload("res://arachnoids/ar_overlay_pass.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -85,6 +88,10 @@ var rh_volcanic_pass: Node3D = null
 var vl_lava_pass: Node3D = null
 var kr_region_pass: Node3D = null
 var cb_region_pass: Node3D = null
+var ph_region_pass: Node3D = null
+var ar_region_pass: Node3D = null
+var ar_overlay_pass: Node3D = null
+var _cli_ar_overlay := false
 var micro_fauna_pass: Node3D = null
 var _dirty_passes := {}
 var _core_terrain_mat: ShaderMaterial = null
@@ -205,6 +212,8 @@ func _parse_startup_context() -> void:
 			first_person = true
 		elif arg.begins_with("--shot="):
 			_shot_path = arg.trim_prefix("--shot=").strip_edges()
+		elif arg == "--arachnoid-overlay=1" or arg == "--arachnoid-overlay":
+			_cli_ar_overlay = true
 		elif arg.begins_with("--shot-batch="):
 			var bp := arg.trim_prefix("--shot-batch=").strip_edges()
 			var raw_text := FileAccess.get_file_as_string(bp)
@@ -428,6 +437,18 @@ func _setup_passes() -> void:
 	cb_region_pass = CbRegionLookScript.new()
 	cb_region_pass.name = "CbRegionLookPass"
 	add_child(cb_region_pass)
+
+	ph_region_pass = PhRegionLookScript.new()
+	ph_region_pass.name = "PhRegionLookPass"
+	add_child(ph_region_pass)
+
+	ar_region_pass = ArRegionLookScript.new()
+	ar_region_pass.name = "ArRegionLookPass"
+	add_child(ar_region_pass)
+
+	ar_overlay_pass = ArOverlayPassScript.new()
+	ar_overlay_pass.name = "ArOverlayPass"
+	add_child(ar_overlay_pass)
 
 	micro_fauna_pass = MicroFaunaScript.new()
 	micro_fauna_pass.name = "MicroFaunaPass"
@@ -1110,11 +1131,52 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			])
 		else:
 			_recycle_inactive_pass("cb_region_pass", CbRegionLookScript, "CbRegionLookPass")
+	if ph_region_pass != null:
+		if PhRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_PH_PASS") != "0":
+			_dirty_passes["ph_region_pass"] = true
+			var phst: Dictionary = ph_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("ph_region_look (%s/%s): %d fins, %d circles, %d alcoves, %d stencils, %d flora (bed_fid=%.2f), %d fauna, %d buildings, %d trade, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(phst.get("fins_placed", 0)), int(phst.get("stone_circles", 0)),
+				int(phst.get("seep_alcoves", 0)), int(phst.get("hand_stencil_panels", 0)),
+				int(phst.get("total_flora", 0)), float(phst.get("bed_fidelity", 0.0)),
+				int(phst.get("fauna_total", 0)), int(phst.get("buildings_placed", 0)),
+				int(phst.get("trade_cargo_placed", 0)), int(phst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("ph_region_pass", PhRegionLookScript, "PhRegionLookPass")
+	if ar_region_pass != null:
+		if ArRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_AR_PASS") != "0":
+			_dirty_passes["ar_region_pass"] = true
+			var arst: Dictionary = ar_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("ar_region_look (%s/%s): %d webs, %d speleo, %d flora (%d sp), %d fauna, %d buildings, %d trade, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(arst.get("webs_built", 0)), int(arst.get("speleo_features", 0)),
+				int(arst.get("total_flora", 0)), int(arst.get("species_present", 0)),
+				int(arst.get("fauna_total", 0)), int(arst.get("buildings_placed", 0)),
+				int(arst.get("trade_cargo_placed", 0)), int(arst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("ar_region_pass", ArRegionLookScript, "ArRegionLookPass")
+	if ar_overlay_pass != null:
+		var force_ov := _cli_ar_overlay or bool(ar_overlay_pass.get("force_overlay"))
+		if ArOverlayPassScript.handles_station(current_biome_id, current_station_id, force_ov) and OS.get_environment("KRATOR_AR_OVERLAY") != "0":
+			_dirty_passes["ar_overlay_pass"] = true
+			var ovst: Dictionary = ar_overlay_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+			print("ar_overlay_pass (%s/%s): %d dike_fins, %d lithophytes, %d webs, %d spiders, %d hazards" % [
+				current_biome_id, current_station_id,
+				int(ovst.get("dike_fins_placed", 0)), int(ovst.get("lithophytes_placed", 0)),
+				int(ovst.get("overlay_webs_built", 0)), int(ovst.get("spiders_placed", 0)),
+				int(ovst.get("hazards_added", 0))
+			])
+		else:
+			_recycle_inactive_pass("ar_overlay_pass", ArOverlayPassScript, "ArOverlayPass")
 	var is_ug := HgThermosynthScript.is_underground_station(current_biome_id, current_station_id)
+	var owns_dedicated_landforms := current_biome_id in ["paintedhighlands", "arachnoids"]
 	landform_pass.call("bind", sampler, station_center)
 	understory_pass.call("bind", sampler, cam)
 	grass_pass.call("bind", sampler, cam)
-	landform_pass.visible = landforms_visible and (not is_ug)
+	landform_pass.visible = landforms_visible and (not is_ug) and (not owns_dedicated_landforms)
 	understory_pass.visible = (cohorts_visible or understory_visible) and (not is_ug)
 	grass_pass.visible = grass_visible and (not is_ug)
 	if micro_fauna_pass != null:
@@ -1608,6 +1670,14 @@ func _sanitize_imported_flora(wroot: Node3D) -> void:
 
 
 func _soil_layer_for_biome(bid: String, stand: String) -> int:
+	if bid == "paintedhighlands":
+		return 2 if current_station_id in ["bloom", "cliff"] else 3
+	if bid == "arachnoids":
+		if current_station_id in ["nexus", "fumarole"]:
+			return 1
+		if current_station_id == "ledges":
+			return 2
+		return 3
 	if bid == "clivobredos":
 		if current_station_id in ["bells", "tin-flume", "stair"]:
 			return 1 # dense-air hyperjungle humus & cloud-belt bryophyte moss
@@ -1736,6 +1806,10 @@ func _strata_palette_for_station(bid: String, sid: String) -> int:
 		return 26 # red-laterite breakaways & pisolitic ironstone savannah
 	if bid == "clivobredos":
 		return 31 # Outer-Wall impact megabreccia & mossy cloud-belt ledges
+	if bid == "paintedhighlands":
+		return 21 # folded Danxia red-sandstone & 10-bed polychrome bentonite badlands
+	if bid == "arachnoids":
+		return 16 if sid == "frostrim" else 18 # radial Fe-Ti flood-basalt colonnade / periglacial granite
 	if bid == "korona":
 		if sid == "planthell":
 			return 27 # flow-banded obsidian pancake dome & steaming volcanic apron
@@ -1812,6 +1886,10 @@ func _cliff_tint_for_biome(bid: String) -> Vector3:
 		return Vector3(0.96, 0.95, 0.94) # alpine granite & basalt-limestone ablaq
 	if bid == "clivobredos":
 		return Vector3(0.94, 0.93, 0.91) # Outer-Wall impact-crater megabreccia & lichen scarp
+	if bid == "paintedhighlands":
+		return Vector3(1.02, 0.88, 0.80) # Danxia red-sandstone & polychrome bentonite clays
+	if bid == "arachnoids":
+		return Vector3(0.90, 0.90, 0.92) # dark Fe-Ti basalt colonnade, black vitrophyre & red bole
 	if bid == "korona":
 		return Vector3(0.84, 0.82, 0.80) # dark weathered Precambrian orthoquartzite & warm iron-rust joints
 	return Vector3(0.94, 0.90, 0.85)
@@ -2172,6 +2250,10 @@ func _make_water_mat(bid: String) -> StandardMaterial3D:
 		mat.albedo_color = Color(0.13, 0.42, 0.46, 0.84) # warm Siphon-Breach & mineralized patera tarn water
 	elif bid == "clivobredos":
 		mat.albedo_color = Color(0.10, 0.34, 0.36, 0.84) # pure distilled Clivodeuos uelos condensate & Gowld Bruk stream
+	elif bid == "paintedhighlands":
+		mat.albedo_color = Color(0.32, 0.21, 0.14, 0.86) if current_station_id == "canyon" else Color(0.14, 0.34, 0.36, 0.82)
+	elif bid == "arachnoids":
+		mat.albedo_color = Color(0.14, 0.48, 0.46, 0.86) if current_station_id == "fumarole" else Color(0.10, 0.34, 0.34, 0.86)
 	elif bid == "korona":
 		if current_station_id in ["summit", "sima", "hollow", "planthell"]:
 			mat.albedo_color = Color(0.07, 0.045, 0.025, 0.90) # tea-dark amber-blackwater tannin pools & sloughs
@@ -2894,6 +2976,15 @@ func _apply_biome_sky(b_rec: Dictionary) -> void:
 			KratorWeather.apply({"weather": 0.55, "wet": 0.14, "aridity": 0.10})
 		else:
 			KratorWeather.apply({"weather": 0.52, "wet": 0.08, "aridity": 0.18})
+	elif bid == "paintedhighlands":
+		KratorWeather.apply({"weather": 0.46, "wet": 0.04 if current_station_id in ["bloom", "cliff"] else 0.0, "aridity": 0.52})
+	elif bid == "arachnoids":
+		if current_station_id in ["nexus", "fumarole"]:
+			KratorWeather.apply({"weather": 0.56, "wet": 0.14, "aridity": 0.08})
+		elif current_station_id == "ledges":
+			KratorWeather.apply({"weather": 0.48, "wet": 0.03, "aridity": 0.38})
+		else:
+			KratorWeather.apply({"weather": 0.50, "wet": 0.0, "aridity": 0.62})
 	elif bid == "korona":
 		if current_station_id == "gorge":
 			KratorWeather.apply({"weather": 0.44, "wet": 0.0, "aridity": 0.80})
@@ -3231,6 +3322,12 @@ func _apply_exported_flora_visibility() -> void:
 		kr_region_pass.visible = exported_flora_visible
 	if cb_region_pass != null and CbRegionLookScript.handles_biome(current_biome_id):
 		cb_region_pass.visible = exported_flora_visible
+	if ph_region_pass != null and PhRegionLookScript.handles_biome(current_biome_id):
+		ph_region_pass.visible = exported_flora_visible
+	if ar_region_pass != null and ArRegionLookScript.handles_biome(current_biome_id):
+		ar_region_pass.visible = exported_flora_visible
+	if ar_overlay_pass != null and ArOverlayPassScript.handles_station(current_biome_id, current_station_id, _cli_ar_overlay):
+		ar_overlay_pass.visible = exported_flora_visible
 	if world_root == null:
 		return
 	for nm: String in ["Items", "Buckets"]:
@@ -3385,7 +3482,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass, ph_region_pass, ar_region_pass, ar_overlay_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -3645,6 +3742,15 @@ func _apply_batch_job(job: Dictionary) -> void:
 		var cb_hr: float = float(sky.get("hour")) if (sky != null and sky.get("hour") != null) else float(job.get("hour", 11.6))
 		var cb_env: Environment = sky.get("env") as Environment if (sky != null and sky.get("env") is Environment) else null
 		cb_region_pass.call("sync_clock_and_breath", cb_hr, cb_env)
+	if ph_region_pass != null and PhRegionLookScript.handles_biome(current_biome_id):
+		ph_region_pass.call("set_season_stage", str(job.get("season_stage", "bloom")))
+		ph_region_pass.call("set_flood_surge", float(job.get("flood_surge", 0.0)))
+	if ar_overlay_pass != null and job.has("ar_overlay"):
+		ar_overlay_pass.set("force_overlay", bool(job["ar_overlay"]))
+		if bool(job["ar_overlay"]) and current_biome_id != "arachnoids":
+			ar_overlay_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+		else:
+			ar_overlay_pass.call("clear_pass")
 	if job.get("pos") is Array and (job["pos"] as Array).size() >= 3:
 		var pa: Array = job["pos"]
 		var eye_j := Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
