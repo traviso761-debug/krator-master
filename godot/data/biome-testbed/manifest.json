@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T19:09:47",
-  "biome_count": 46,
-  "station_count": 258,
+  "generated": "2026-12-10T20:06:33",
+  "biome_count": 48,
+  "station_count": 269,
   "biomes": [
     {
       "id": "arachnoids",
@@ -10272,6 +10272,805 @@
             "records": 650,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "necanyons",
+      "name": "NE Canyons",
+      "source": "biomes/necanyons",
+      "default_station": "canyons",
+      "region_note": "1.88-to-1.40 atm red cross-bedded sandstone canyon-and-mesa rim & first-tepui orthoquartzite unconformity benches between the Northern Hyperjungle, Korona, and the Outlands: 300 m spring waterfalls, freestanding sandstone arches & natural bridges, 17 native dense-air species including 7 sub-lethal KTRAPS carnivores (nocturnal cold blue-green glowing monkeycup lures, 35 cm clapjaw snap-traps, ontogenetic turncoat lianas, rimdew, sunpitcher, yellowtube, potholewort), hollow clonal ring-grass spinifex savannas, Beast Rider Pinnacle Rock cliff-cut rookeries, and breached Fort Kreia at the 1.40 atm flyer ceiling.",
+      "sky_preset": {
+        "turbidity": 2.65,
+        "mie": 0.0098,
+        "hour": 15.1,
+        "fog_density": 0.00016,
+        "grass_tint": [
+          0.46,
+          0.54,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "savanna",
+          "name": "Abyssal Spinifex Savanna \u2014 Ring-Grass, Twin Salt Pans, Wadi Bridge & Creek",
+          "summary": "Low -1,150 m (1.86 atm, XV/BSh/Aw, +32 C) mottled golden-red abyssal sandplain north of Korona's 900 m ring ridge: hollow clonal ring-grass spinifex rings, cream-barked emberplum & poisoned rockbottle caudices, dry braided cobble wadi spanned by a 34 m sandstone natural bridge, two polygonal white-crust salt pans, and a monkeycup-draped gallery creek (strictly zero potholewort).",
+          "source_page": "biomes/necanyons",
+          "world_path": "res://data/biome-testbed/necanyons/savanna/world.json",
+          "far_terrain_path": "res://data/biome-testbed/necanyons/savanna/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Abyssal Spinifex Ring-Grass Savanna, Polygonal White Salt Pan & 34 m Wadi Bridge",
+            "pos": [
+              -98.0,
+              -1142.9,
+              8.0
+            ],
+            "target": [
+              -22.0,
+              -1148.1,
+              32.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Abyssal Spinifex Ring-Grass Savanna, Polygonal White Salt Pan & 34 m Wadi Bridge",
+              "pos": [
+                -98.0,
+                -1142.9,
+                8.0
+              ],
+              "target": [
+                -22.0,
+                -1148.1,
+                32.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Eastern Perennial Gallery Creek, Monkeycup Vines & Beast-Rider Watering Ford",
+              "pos": [
+                86.0,
+                -1144.0,
+                -18.0
+              ],
+              "target": [
+                134.0,
+                -1149.0,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.14,
+          "landform": "evaporite",
+          "stats": {},
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "fort-kreia",
+          "name": "Fort Kreia \u2014 1.40 atm Flyer-Ceiling Rim Ruin, Beast-Rider Camp & Pumpjack",
+          "summary": "High +1,059 m (1.40 atm, Csa, +21 C) red-sandstone rim promontory at the upper atmospheric ceiling of giant flyers overlooking a 1.7 km canyon drop: breached Imperial Izani border fort masonry re-occupied by a seasonal Beast Rider tent & sky-ray perch camp alongside a fenced Yuni Geomancer oil-seep pumpjack concession.",
+          "source_page": "biomes/necanyons",
+          "world_path": "res://data/biome-testbed/necanyons/fort-kreia/world.json",
+          "far_terrain_path": "res://data/biome-testbed/necanyons/fort-kreia/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Breached Fort Kreia Masonry, Beast-Rider Flyer Camp & 1.7 km Canyon Escarpment",
+            "pos": [
+              -8.0,
+              1069.5,
+              -36.0
+            ],
+            "target": [
+              12.0,
+              1062.1,
+              48.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Breached Fort Kreia Masonry, Beast-Rider Flyer Camp & 1.7 km Canyon Escarpment",
+              "pos": [
+                -8.0,
+                1069.5,
+                -36.0
+              ],
+              "target": [
+                12.0,
+                1062.1,
+                48.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Yuni Geomancer Rim Oil-Seep Pumpjack Concession & Storage Tanks",
+              "pos": [
+                -42.0,
+                1070.1,
+                -56.0
+              ],
+              "target": [
+                -78.0,
+                1064.8,
+                -32.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.14,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "benches",
+          "name": "Orthoquartzite Tepui Benches \u2014 Grey-over-Red Unconformity, Flametip & Rarrk",
+          "summary": "Mid-elevation +350 m (1.52 atm, Am/Cfa + BSh caps, +24 C) two-formation unconformity where sheer silver-grey orthoquartzite tepui table-caps rest on crimson cross-bedded canyon sandstone: spring-fed karst bench stream, 30 m sandstone arch, rain-filled caprock potholes stocked with potholewort, sunpitchers & clapjaws, scarlet-flushing flametip scrub, and a Painted Men rarrk barter overhang.",
+          "source_page": "biomes/necanyons",
+          "world_path": "res://data/biome-testbed/necanyons/benches/world.json",
+          "far_terrain_path": "res://data/biome-testbed/necanyons/benches/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Grey Orthoquartzite Tepui Caprock Over Red Canyon Sandstone Unconformity & 30 m Arch",
+            "pos": [
+              -18.0,
+              354.6,
+              44.0
+            ],
+            "target": [
+              18.0,
+              368.3,
+              -68.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Grey Orthoquartzite Tepui Caprock Over Red Canyon Sandstone Unconformity & 30 m Arch",
+              "pos": [
+                -18.0,
+                354.6,
+                44.0
+              ],
+              "target": [
+                18.0,
+                368.3,
+                -68.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Painted Men Rarrk Barter Gallery & Caprock Pothole Carnivore Garden",
+              "pos": [
+                -78.0,
+                354.8,
+                -12.0
+              ],
+              "target": [
+                -44.0,
+                368.5,
+                -44.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "canyons",
+          "name": "Pinnacle Rock \u2014 Red Sandstone Mesas, 285 m Waterfall, 38 m Arch & Rookery",
+          "summary": "Abyssal -950 m (1.88 atm, Aw/Am, +31 C) cross-bedded red-sandstone canyon floor beneath two-tier Bench & High Cap mesas: 285 m free-falling spring waterfall & turquoise plunge pool, 38 m freestanding sandstone arch, -z parting-seep fern alcoves, 160 m emergent floor hypertrees, night-glowing blue-green monkeycup peristome lures, and Beast Rider Pinnacle Rock cliff-cut chambers & flyer rookery.",
+          "source_page": "biomes/necanyons",
+          "world_path": "res://data/biome-testbed/necanyons/canyons/world.json",
+          "far_terrain_path": "res://data/biome-testbed/necanyons/canyons/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Pinnacle Rock Canyon \u2014 285 m Spring Waterfall, Plunge Pool, Monkeycups & High Cap Mesas",
+            "pos": [
+              12.0,
+              -943.3,
+              26.0
+            ],
+            "target": [
+              -38.0,
+              -949.2,
+              -76.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Pinnacle Rock Canyon \u2014 285 m Spring Waterfall, Plunge Pool, Monkeycups & High Cap Mesas",
+              "pos": [
+                12.0,
+                -943.3,
+                26.0
+              ],
+              "target": [
+                -38.0,
+                -949.2,
+                -76.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "38 m Natural Red-Sandstone Arch & Beast Rider Pinnacle Rock Cliff-Cut Rookery",
+              "pos": [
+                22.0,
+                -943.5,
+                14.0
+              ],
+              "target": [
+                88.0,
+                -945.6,
+                -22.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.18,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.16
+        }
+      ]
+    },
+    {
+      "id": "neouterwall",
+      "name": "NE Outer Wall",
+      "source": "biomes/neouterwall",
+      "default_station": "vitreous",
+      "region_note": "Glass-Skarn Bastion of the northeastern impact rim (+2,670 to +5,900 m surface & subterranean +5,750 m Marble Hall, 1.15 to 0.77 atm, strictly zero bioluminescence): airless-sealed hydrothermal skarn cauldrons cut by basalt dike swarms, stepped white silica sinter terraces, pistachio-green epidote badlands, polished black pseudotachylite fault-mirror slump scarps, Coyote Hounds' Road & Long-Wall posts, and hypogene giant-selenite caves.",
+      "sky_preset": {
+        "turbidity": 2.35,
+        "mie": 0.008,
+        "hour": 13.2,
+        "fog_density": 0.00014,
+        "grass_tint": [
+          0.36,
+          0.48,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "badlands",
+          "name": "Epidote Badlands \u2014 Pistachio Skarn Gullies, Magnetite Knobs & Dike Boxwork",
+          "summary": "Treeless +4,784 m (0.88 atm, ET, +4 C) pistachio-green epidote-skarn alpine bench incised by two 42 m-deep meandering badland gullies, studded with 12 resistant black-rust magnetite ore knobs, skarn metallophyte epidote-cushions, Coyote ore-sorting bench & tipi camp, and cross-cutting ENE Arachnoid vitrophyre dike boxwork (zero webs).",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/badlands/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/badlands/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Pistachio-Green Epidote-Skarn Badland Gullies, Magnetite Knobs & Vitrophyre Dikes",
+            "pos": [
+              -58.0,
+              4800.9,
+              26.0
+            ],
+            "target": [
+              22.0,
+              4754.3,
+              -16.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Pistachio-Green Epidote-Skarn Badland Gullies, Magnetite Knobs & Vitrophyre Dikes",
+              "pos": [
+                -58.0,
+                4800.9,
+                26.0
+              ],
+              "target": [
+                22.0,
+                4754.3,
+                -16.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "High-Alpine Skarn Prospectors' Ore-Sorting Bench & Tipi Camp",
+              "pos": [
+                -34.0,
+                4800.4,
+                96.0
+              ],
+              "target": [
+                -68.0,
+                4799.3,
+                64.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.1,
+          "landform": "hoodoo",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "garnet",
+          "name": "Garnet Hollow \u2014 Red Grossular-Skarn Tarn, 5-Tread Sinter Stair & Adit Camp",
+          "summary": "Hydrothermal +2,810 m (1.13 atm, WH, +10 C) red grossular-garnet-skarn cauldron tarn sliced by three N05W polygonal basalt dike rows and lobe islets: Garnet Spring feeding a 5-tread 22 m white-rose silica sinter terrace stair, magnetite-rust & hot sinter pools, flame-orange garnet-lichen walls, and a Coyote garnet prospector adit & sorting shed.",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/garnet/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/garnet/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Red Grossular-Garnet Cauldron Tarn, Garnet Spring, 5-Tread Sinter Stair & N05W Dikes",
+            "pos": [
+              68.0,
+              2819.5,
+              66.0
+            ],
+            "target": [
+              -14.0,
+              2812.4,
+              -22.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Red Grossular-Garnet Cauldron Tarn, Garnet Spring, 5-Tread Sinter Stair & N05W Dikes",
+              "pos": [
+                68.0,
+                2819.5,
+                66.0
+              ],
+              "target": [
+                -14.0,
+                2812.4,
+                -22.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Coyote Garnet Prospector Adit, Ore-Sorting Shed & Flame-Orange Lichen Scarp",
+              "pos": [
+                -36.0,
+                2823.4,
+                108.0
+              ],
+              "target": [
+                -76.0,
+                2820.5,
+                68.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.14,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "cave",
+          "name": "Marble Hall \u2014 Subterranean Giant-Selenite Vault, Druses & Hypogene Well",
+          "summary": "Enclosed subterranean +5,750 m (0.78 atm) banded-marble & epidote-skarn hypogene cavern with five overhead dissolution cupolas (zero exterior sky, zero biological glow): 2-11 m angled translucent replacement selenite/gypsum crystal beams, shark-tooth druses & ceiling chandeliers lit by warm Coyote pilgrim braziers beside a steaming -79 m H2S/CO2 fault-feeder well and pale 6-limbed cavern-leapers.",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/cave/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/cave/far_terrain.json",
+          "ready": true,
+          "box": [
+            -220.0,
+            -220.0,
+            220.0,
+            220.0
+          ],
+          "hero_view": {
+            "name": "Subterranean Marble Hall \u2014 Giant Angled Selenite Crystal Beams, Druses & Lanterns",
+            "pos": [
+              -68.0,
+              5753.3,
+              26.0
+            ],
+            "target": [
+              16.0,
+              5750.9,
+              -8.0
+            ],
+            "agl": 4.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Subterranean Marble Hall \u2014 Giant Angled Selenite Crystal Beams, Druses & Lanterns",
+              "pos": [
+                -68.0,
+                5753.3,
+                26.0
+              ],
+              "target": [
+                16.0,
+                5750.9,
+                -8.0
+              ],
+              "agl": 4.2,
+              "wet": false
+            },
+            {
+              "name": "Steaming -79 m Hypogene H2S/CO2 Fault-Feeder Well & Pale Cavern-Leapers",
+              "pos": [
+                12.0,
+                5753.0,
+                44.0
+              ],
+              "target": [
+                44.0,
+                5674.9,
+                -8.0
+              ],
+              "agl": 4.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.0
+        },
+        {
+          "id": "shoulder",
+          "name": "Outland Gate Shoulder \u2014 Pseudotachylite Fault-Mirrors & Long-Wall Bastion",
+          "summary": "East-falling +2,874 m (1.12 atm, Csa, +18 C) rain-shadow flank overlooking the Outland Gate Narrows: three back-tilted rotational megabreccia slump blocks exposing specular black pseudotachylite frictional-melt fault mirrors, 14 landslip spires, fur-larch & plumegrass steppe, and a Coyote Long-Wall watch-bastion & ostrich pen.",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/shoulder/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/shoulder/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Back-Tilted Slump Blocks, Polished Black Pseudotachylite Fault-Mirrors & Spires",
+            "pos": [
+              -68.0,
+              2891.7,
+              -44.0
+            ],
+            "target": [
+              24.0,
+              2831.7,
+              18.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Back-Tilted Slump Blocks, Polished Black Pseudotachylite Fault-Mirrors & Spires",
+              "pos": [
+                -68.0,
+                2891.7,
+                -44.0
+              ],
+              "target": [
+                24.0,
+                2831.7,
+                18.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Outland Gate Coyote Long-Wall Watch-Bastion, Wall Run & Ostrich Pen",
+              "pos": [
+                -62.0,
+                2890.1,
+                78.0
+              ],
+              "target": [
+                -24.0,
+                2878.1,
+                46.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.14,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "steam",
+          "name": "Steam Cauldron \u2014 90 m Hypogene Cave Mouth, Sulfur Spring & Dike Islets",
+          "summary": "Airless-sealed +2,670 m (1.15 atm, WH, +11 C) hydrothermal cauldron tarn dotted with 12 basalt dike islets beneath a banded marble-skarn cliff: monumental 90x30 m inner Epidote Cave mouth discharging a steaming yellow-sulfur hypogene outlet spring, copper-green pool & 6-tread sinter stair, warm-ring tree-ferns, and a Coyote/Hum pilgrim shrine.",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/steam/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/steam/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "90x30 m Inner Epidote Cave Mouth, Steaming Sulfur Spring, Sinter Stair & Dike Islets",
+            "pos": [
+              66.0,
+              2676.4,
+              14.0
+            ],
+            "target": [
+              -4.0,
+              2684.4,
+              -72.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "90x30 m Inner Epidote Cave Mouth, Steaming Sulfur Spring, Sinter Stair & Dike Islets",
+              "pos": [
+                66.0,
+                2676.4,
+                14.0
+              ],
+              "target": [
+                -4.0,
+                2684.4,
+                -72.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Coyote Phoenix Altar & Hum Pilgrim Shrine Above Steam Cauldron",
+              "pos": [
+                42.0,
+                2676.4,
+                -48.0
+              ],
+              "target": [
+                78.0,
+                2678.5,
+                -22.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "portal",
+          "name": "Upper Epidote Portal \u2014 Glaciated 5.9 km Scarp, Firn Apron & Seven Cairns",
+          "summary": "High +5,900 m (0.77 atm, EF, -8 C) glaciated marble-megabreccia headwall scarp above perennial firn snowfields: wind-scoured approach ridge marked by seven carved Coyote pilgrim cairns leading directly into the 60x22 m outer Epidote Cave portal, frost-coral crusts, woolly frost-trunkers, and pale cavern-leapers.",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/portal/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/portal/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Glaciated 5.9 km Headwall, Seven Carved Pilgrim Cairns & 60x22 m Epidote Cave Portal",
+            "pos": [
+              -36.0,
+              5907.9,
+              56.0
+            ],
+            "target": [
+              0.0,
+              5907.0,
+              -58.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Glaciated 5.9 km Headwall, Seven Carved Pilgrim Cairns & 60x22 m Epidote Cave Portal",
+              "pos": [
+                -36.0,
+                5907.9,
+                56.0
+              ],
+              "target": [
+                0.0,
+                5907.0,
+                -58.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Perennial Firn Snow Apron, Ice-Rimmed Megabreccia Blocks & Portal Threshold",
+              "pos": [
+                46.0,
+                5907.7,
+                22.0
+              ],
+              "target": [
+                -8.0,
+                5909.7,
+                -42.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.0,
+          "understory_density": 0.06,
+          "landform": "glacier_cirque",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "vitreous",
+          "name": "Vitreous Hollow \u2014 Cauldron Tarn, 7-Tread Sinter Stair & Hounds' Road Post",
+          "summary": "Type-section +2,950 m (1.11 atm, WH, +9 C) Glass-Skarn cauldron tarn & 350 m hydrothermal apron ringed by 11.5 km impact walls: three N25E polygonal basalt dike rows & islets, five colored mineral springs (boiling vitreous blue, warm clear, magnetite-rust, hot white sinter, copper-green), a 7-tread 26 m silica sinter terrace stair, warm-ring tree-ferns, and the Coyote Hounds' Road (NE3) halfway stage post.",
+          "source_page": "biomes/neouterwall",
+          "world_path": "res://data/biome-testbed/neouterwall/vitreous/world.json",
+          "far_terrain_path": "res://data/biome-testbed/neouterwall/vitreous/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Vitreous Hollow Tarn, 7-Tread White Silica Sinter Stair, Springs & N25E Dike Islets",
+            "pos": [
+              76.0,
+              2962.1,
+              74.0
+            ],
+            "target": [
+              -12.0,
+              2952.5,
+              -24.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Vitreous Hollow Tarn, 7-Tread White Silica Sinter Stair, Springs & N25E Dike Islets",
+              "pos": [
+                76.0,
+                2962.1,
+                74.0
+              ],
+              "target": [
+                -12.0,
+                2952.5,
+                -24.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Hounds' Road (NE3) Coyote Halfway Stage Post, Runner Station & Milestones",
+              "pos": [
+                -42.0,
+                2969.7,
+                114.0
+              ],
+              "target": [
+                -82.0,
+                2960.8,
+                74.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.24,
+          "understory_density": 0.16,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.16
         }
       ]
     },

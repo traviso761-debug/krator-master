@@ -299,11 +299,13 @@ static func _rebind_node_materials(
 static func free_kit_dict(kit_protos: Dictionary) -> void:
 	var freed: Dictionary = {}
 	for k: Variant in kit_protos.keys():
-		var n := kit_protos[k] as Node
-		if n != null and is_instance_valid(n) and not freed.has(n.get_instance_id()):
-			freed[n.get_instance_id()] = true
-			if n.get_parent() == null:
-				n.free()
+		var raw_v: Variant = kit_protos[k]
+		if raw_v != null and is_instance_valid(raw_v):
+			var n := raw_v as Node
+			if n != null and not freed.has(n.get_instance_id()):
+				freed[n.get_instance_id()] = true
+				if n.get_parent() == null:
+					n.free()
 	kit_protos.clear()
 
 

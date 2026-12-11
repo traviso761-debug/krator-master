@@ -168,7 +168,8 @@ func apply_station(
 		var f3 := -cam.global_transform.basis.z
 		if Vector2(f3.x, f3.z).length_squared() > 0.01:
 			cam_fwd_2d = Vector2(f3.x, f3.z).normalized()
-	var anchor_center := cam_2d + cam_fwd_2d * 46.0
+	var cam_right_2d := Vector2(-cam_fwd_2d.y, cam_fwd_2d.x)
+	var anchor_center := cam_2d + cam_fwd_2d * 50.0
 
 	var dike_fins := 0
 	var left_tops: Array[Vector3] = []
@@ -179,8 +180,15 @@ func apply_station(
 		var side := -1.0 if (di % 2 == 0) else 1.0
 		var along := -28.0 + float(di / 2) * 28.0 + (rng.next() - 0.5) * 4.0
 		var p2 := anchor_center + dir_2d * along + perp_2d * (side * 24.0)
-		if p2.distance_to(cam_2d) < 16.0:
-			p2 += cam_fwd_2d * 18.0
+		var rel_cam := p2 - cam_2d
+		var fwd_d := rel_cam.dot(cam_fwd_2d)
+		var lat_d := rel_cam.dot(cam_right_2d)
+		# Keep a clean 32 m unobstructed sightline corridor straight down the camera axis!
+		if fwd_d < 62.0 and absf(lat_d) < 16.0:
+			var push_sgn := -1.0 if (lat_d < 0.0 or (absf(lat_d) < 0.5 and side < 0.0)) else 1.0
+			p2 += cam_right_2d * (push_sgn * (17.5 - absf(lat_d)))
+		if p2.distance_to(cam_2d) < 20.0:
+			p2 += cam_fwd_2d * 20.0
 		var gy := float(sampler.call("terrain_h", p2.x, p2.y))
 		var wy := float(sampler.call("water_h", p2.x, p2.y))
 		# Step toward dry rim rock if a river/tarn sits under `p2` (keeping pair span within `32..88 m`!)

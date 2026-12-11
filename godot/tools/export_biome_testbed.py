@@ -151,6 +151,158 @@ BIOME_CATALOG: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "necanyons",
+        "name": "NE Canyons",
+        "source": "biomes/necanyons",
+        "default_station": "canyons",
+        "region_note": "1.88-to-1.40 atm red cross-bedded sandstone canyon-and-mesa rim & first-tepui orthoquartzite unconformity benches between the Northern Hyperjungle, Korona, and the Outlands: 300 m spring waterfalls, freestanding sandstone arches & natural bridges, 17 native dense-air species including 7 sub-lethal KTRAPS carnivores (nocturnal cold blue-green glowing monkeycup lures, 35 cm clapjaw snap-traps, ontogenetic turncoat lianas, rimdew, sunpitcher, yellowtube, potholewort), hollow clonal ring-grass spinifex savannas, Beast Rider Pinnacle Rock cliff-cut rookeries, and breached Fort Kreia at the 1.40 atm flyer ceiling.",
+        "sky_preset": {"turbidity": 2.65, "mie": 0.0098, "hour": 15.1, "fog_density": 0.00016, "grass_tint": [0.46, 0.54, 0.24]},
+        "stations": [
+            {
+                "id": "savanna",
+                "name": "Abyssal Spinifex Savanna — Ring-Grass, Twin Salt Pans, Wadi Bridge & Creek",
+                "synthetic": "necanyons_savanna",
+                "summary": "Low -1,150 m (1.86 atm, XV/BSh/Aw, +32 C) mottled golden-red abyssal sandplain north of Korona's 900 m ring ridge: hollow clonal ring-grass spinifex rings, cream-barked emberplum & poisoned rockbottle caudices, dry braided cobble wadi spanned by a 34 m sandstone natural bridge, two polygonal white-crust salt pans, and a monkeycup-draped gallery creek (strictly zero potholewort).",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.14,
+                "landform": "evaporite",
+                "outcrop_density": 0.14,
+            },
+            {
+                "id": "fort-kreia",
+                "name": "Fort Kreia — 1.40 atm Flyer-Ceiling Rim Ruin, Beast-Rider Camp & Pumpjack",
+                "synthetic": "necanyons_fort_kreia",
+                "summary": "High +1,059 m (1.40 atm, Csa, +21 C) red-sandstone rim promontory at the upper atmospheric ceiling of giant flyers overlooking a 1.7 km canyon drop: breached Imperial Izani border fort masonry re-occupied by a seasonal Beast Rider tent & sky-ray perch camp alongside a fenced Yuni Geomancer oil-seep pumpjack concession.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.14,
+                "landform": "mesa",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "benches",
+                "name": "Orthoquartzite Tepui Benches — Grey-over-Red Unconformity, Flametip & Rarrk",
+                "synthetic": "necanyons_benches",
+                "summary": "Mid-elevation +350 m (1.52 atm, Am/Cfa + BSh caps, +24 C) two-formation unconformity where sheer silver-grey orthoquartzite tepui table-caps rest on crimson cross-bedded canyon sandstone: spring-fed karst bench stream, 30 m sandstone arch, rain-filled caprock potholes stocked with potholewort, sunpitchers & clapjaws, scarlet-flushing flametip scrub, and a Painted Men rarrk barter overhang.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "mesa",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "canyons",
+                "name": "Pinnacle Rock — Red Sandstone Mesas, 285 m Waterfall, 38 m Arch & Rookery",
+                "synthetic": "necanyons_canyons",
+                "summary": "Abyssal -950 m (1.88 atm, Aw/Am, +31 C) cross-bedded red-sandstone canyon floor beneath two-tier Bench & High Cap mesas: 285 m free-falling spring waterfall & turquoise plunge pool, 38 m freestanding sandstone arch, -z parting-seep fern alcoves, 160 m emergent floor hypertrees, night-glowing blue-green monkeycup peristome lures, and Beast Rider Pinnacle Rock cliff-cut chambers & flyer rookery.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.18,
+                "landform": "mesa",
+                "outcrop_density": 0.16,
+            },
+        ],
+    },
+    {
+        "id": "neouterwall",
+        "name": "NE Outer Wall",
+        "source": "biomes/neouterwall",
+        "default_station": "vitreous",
+        "region_note": "Glass-Skarn Bastion of the northeastern impact rim (+2,670 to +5,900 m surface & subterranean +5,750 m Marble Hall, 1.15 to 0.77 atm, strictly zero bioluminescence): airless-sealed hydrothermal skarn cauldrons cut by basalt dike swarms, stepped white silica sinter terraces, pistachio-green epidote badlands, polished black pseudotachylite fault-mirror slump scarps, Coyote Hounds' Road & Long-Wall posts, and hypogene giant-selenite caves.",
+        "sky_preset": {"turbidity": 2.35, "mie": 0.0080, "hour": 13.2, "fog_density": 0.00014, "grass_tint": [0.36, 0.48, 0.26]},
+        "stations": [
+            {
+                "id": "badlands",
+                "name": "Epidote Badlands — Pistachio Skarn Gullies, Magnetite Knobs & Dike Boxwork",
+                "synthetic": "neow_badlands",
+                "summary": "Treeless +4,784 m (0.88 atm, ET, +4 C) pistachio-green epidote-skarn alpine bench incised by two 42 m-deep meandering badland gullies, studded with 12 resistant black-rust magnetite ore knobs, skarn metallophyte epidote-cushions, Coyote ore-sorting bench & tipi camp, and cross-cutting ENE Arachnoid vitrophyre dike boxwork (zero webs).",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.08,
+                "understory_density": 0.10,
+                "landform": "hoodoo",
+                "outcrop_density": 0.20,
+            },
+            {
+                "id": "garnet",
+                "name": "Garnet Hollow — Red Grossular-Skarn Tarn, 5-Tread Sinter Stair & Adit Camp",
+                "synthetic": "neow_garnet",
+                "summary": "Hydrothermal +2,810 m (1.13 atm, WH, +10 C) red grossular-garnet-skarn cauldron tarn sliced by three N05W polygonal basalt dike rows and lobe islets: Garnet Spring feeding a 5-tread 22 m white-rose silica sinter terrace stair, magnetite-rust & hot sinter pools, flame-orange garnet-lichen walls, and a Coyote garnet prospector adit & sorting shed.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.14,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "cave",
+                "name": "Marble Hall — Subterranean Giant-Selenite Vault, Druses & Hypogene Well",
+                "synthetic": "neow_cave",
+                "summary": "Enclosed subterranean +5,750 m (0.78 atm) banded-marble & epidote-skarn hypogene cavern with five overhead dissolution cupolas (zero exterior sky, zero biological glow): 2-11 m angled translucent replacement selenite/gypsum crystal beams, shark-tooth druses & ceiling chandeliers lit by warm Coyote pilgrim braziers beside a steaming -79 m H2S/CO2 fault-feeder well and pale 6-limbed cavern-leapers.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.0,
+                "landform": "karst",
+                "outcrop_density": 0.0,
+            },
+            {
+                "id": "shoulder",
+                "name": "Outland Gate Shoulder — Pseudotachylite Fault-Mirrors & Long-Wall Bastion",
+                "synthetic": "neow_shoulder",
+                "summary": "East-falling +2,874 m (1.12 atm, Csa, +18 C) rain-shadow flank overlooking the Outland Gate Narrows: three back-tilted rotational megabreccia slump blocks exposing specular black pseudotachylite frictional-melt fault mirrors, 14 landslip spires, fur-larch & plumegrass steppe, and a Coyote Long-Wall watch-bastion & ostrich pen.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.14,
+                "landform": "tor",
+                "outcrop_density": 0.20,
+            },
+            {
+                "id": "steam",
+                "name": "Steam Cauldron — 90 m Hypogene Cave Mouth, Sulfur Spring & Dike Islets",
+                "synthetic": "neow_steam",
+                "summary": "Airless-sealed +2,670 m (1.15 atm, WH, +11 C) hydrothermal cauldron tarn dotted with 12 basalt dike islets beneath a banded marble-skarn cliff: monumental 90x30 m inner Epidote Cave mouth discharging a steaming yellow-sulfur hypogene outlet spring, copper-green pool & 6-tread sinter stair, warm-ring tree-ferns, and a Coyote/Hum pilgrim shrine.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.16,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "portal",
+                "name": "Upper Epidote Portal — Glaciated 5.9 km Scarp, Firn Apron & Seven Cairns",
+                "synthetic": "neow_portal",
+                "summary": "High +5,900 m (0.77 atm, EF, -8 C) glaciated marble-megabreccia headwall scarp above perennial firn snowfields: wind-scoured approach ridge marked by seven carved Coyote pilgrim cairns leading directly into the 60x22 m outer Epidote Cave portal, frost-coral crusts, woolly frost-trunkers, and pale cavern-leapers.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.0,
+                "understory_density": 0.06,
+                "landform": "glacier_cirque",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "vitreous",
+                "name": "Vitreous Hollow — Cauldron Tarn, 7-Tread Sinter Stair & Hounds' Road Post",
+                "synthetic": "neow_vitreous",
+                "summary": "Type-section +2,950 m (1.11 atm, WH, +9 C) Glass-Skarn cauldron tarn & 350 m hydrothermal apron ringed by 11.5 km impact walls: three N25E polygonal basalt dike rows & islets, five colored mineral springs (boiling vitreous blue, warm clear, magnetite-rust, hot white sinter, copper-green), a 7-tread 26 m silica sinter terrace stair, warm-ring tree-ferns, and the Coyote Hounds' Road (NE3) halfway stage post.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.24,
+                "understory_density": 0.16,
+                "landform": "hydrothermal",
+                "outcrop_density": 0.16,
+            },
+        ],
+    },
+    {
         "id": "bowl-sedesert",
         "name": "Bowl / SE Desert",
         "source": "biomes/sedesert",
@@ -7757,6 +7909,549 @@ def _build_arachnoids_station(biome: dict[str, Any], station: dict[str, Any], ou
     )
 
 
+_NEOW_GRID_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def _load_neow_region_grid(site_id: str) -> dict[str, Any] | None:
+    if site_id in _NEOW_GRID_CACHE:
+        return _NEOW_GRID_CACHE[site_id]
+    p = os.path.join(ROOT, "biomes", "neouterwall", "region", f"station-{site_id}.json")
+    if not os.path.isfile(p):
+        return None
+    with open(p, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    _NEOW_GRID_CACHE[site_id] = doc
+    return doc
+
+
+def _sample_neow_grid_h(doc: dict[str, Any] | None, x: float, z: float, fallback: float) -> float:
+    if not doc or "grid" not in doc:
+        return fallback
+    g = doc["grid"]
+    x0, z0 = float(g["x0"]), float(g["z0"])
+    dx, dz = float(g["dx"]), float(g["dz"])
+    nx, nz = int(g["nx"]), int(g["nz"])
+    rows = g["h"]
+    fx = max(0.0, min(float(nx - 1) - 1e-4, (x - x0) / dx))
+    fz = max(0.0, min(float(nz - 1) - 1e-4, (z - z0) / dz))
+    ix, iz = int(fx), int(fz)
+    tx, tz = fx - ix, fz - iz
+    h00 = float(rows[iz][ix])
+    h10 = float(rows[iz][ix + 1])
+    h01 = float(rows[iz + 1][ix])
+    h11 = float(rows[iz + 1][ix + 1])
+    return (h00 * (1.0 - tx) + h10 * tx) * (1.0 - tz) + (h01 * (1.0 - tx) + h11 * tx) * tz
+
+
+def _build_neouterwall_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + Scale-Model-blended 32 m FarTerrain stations for NE Outer Wall (7 stations incl. subterranean Marble Hall)."""
+    kind = str(station["synthetic"])
+    site_map = {
+        "neow_vitreous": ("vitreous", 2950.1),
+        "neow_garnet": ("garnet", 2810.0),
+        "neow_badlands": ("badlands", 4784.0),
+        "neow_shoulder": ("shoulder", 2874.0),
+        "neow_steam": ("steam", 2670.0),
+        "neow_portal": ("portal", 5900.0),
+        "neow_cave": ("portal", 5750.0),
+    }
+    site_id, base_y = site_map[kind]
+    reg_doc = _load_neow_region_grid(site_id) if kind != "neow_cave" else None
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 6101)
+        n_med = _fbm2(x * 0.0075, z * 0.0075, 6119)
+        n_fin = _fbm2(x * 0.032, z * 0.032, 6133)
+        rad = math.hypot(x, z)
+        reg_h = _sample_neow_grid_h(reg_doc, x, z, base_y + 180.0 * _sm01(320.0, 2100.0, rad))
+
+        if kind in ("neow_vitreous", "neow_garnet"):
+            is_garnet = (kind == "neow_garnet")
+            t_cx, t_cz, t_r = (-36.0, -68.0, 114.0) if not is_garnet else (-32.0, -62.0, 106.0)
+            w_lvl = base_y
+            td = math.hypot((x - t_cx) * 0.94, (z - t_cz) * 1.06) + 8.5 * n_med
+            # Cauldron floor apron around tarn (`+1.5..+24 m`) rising to surrounding banded-skarn amphitheater walls
+            if td < t_r:
+                # 60 m-deep hydrothermal cauldron tarn basin
+                depth_u = 1.0 - _sm01(18.0, t_r, td)
+                h_loc = w_lvl - 2.2 - 48.0 * (depth_u ** 1.15) + 1.2 * n_fin
+            else:
+                apron_u = _sm01(t_r, 275.0, td)
+                wall_u = _sm01(235.0, 680.0, rad)
+                h_loc = w_lvl + 1.2 + 19.5 * (apron_u ** 1.12) + 215.0 * (wall_u ** 1.25) + 4.5 * n_mac + 1.1 * n_med
+
+            # Basalt dike rows (`N25E` on vitreous, `N05W` on garnet) cropping out across apron & as rocky tarn islets!
+            ang = math.radians(25.0 if not is_garnet else -5.0)
+            ca, sa = math.cos(ang), math.sin(ang)
+            u_dk = x * ca - z * sa
+            v_dk = x * sa + z * ca
+            dike_k = 0.0
+            for d_off, d_h in ((-86.0, 9.5), (-14.0, 11.5), (58.0, 8.5)):
+                dd = abs(u_dk - (d_off + 4.5 * math.sin(v_dk * 0.015)))
+                if dd < 6.8:
+                    dk = 1.0 - _sm01(2.2, 6.8, dd)
+                    # Break dike inside tarn into picturesque rocky islets (`pinch` oscillation)
+                    pinch = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(v_dk * 0.052 + d_off))
+                    lift = (d_h if td >= t_r else (w_lvl + 4.8 - h_loc) * pinch)
+                    if lift > 0.0:
+                        h_loc += lift * dk
+                    dike_k = max(dike_k, dk)
+
+            # Stepped white silica sinter terrace stair (`7` treads on vitreous, `5` treads on garnet) from main boiling spring down to tarn!
+            sp_x, sp_z = (28.0, 54.0) if not is_garnet else (24.0, 48.0)
+            n_treads = 7 if not is_garnet else 5
+            st_dx, st_dz = t_cx - sp_x, t_cz - sp_z
+            st_len = math.hypot(st_dx, st_dz)
+            ux_s, uz_s = st_dx / st_len, st_dz / st_len
+            px_s, pz_s = x - sp_x, z - sp_z
+            along = px_s * ux_s + pz_s * uz_s
+            perp = abs(-px_s * uz_s + pz_s * ux_s)
+            sinter_k = 0.0
+            stair_span = 84.0 if not is_garnet else 74.0
+            half_w = 14.0 if not is_garnet else 12.0
+            if -12.0 <= along <= stair_span and perp < half_w + 8.0:
+                lat_k = 1.0 - _sm01(half_w * 0.68, half_w + 7.5, perp)
+                t_prog = max(0.0, min(0.999, (along + 8.0) / (stair_span + 8.0)))
+                step_idx = math.floor(t_prog * n_treads)
+                frac = t_prog * n_treads - step_idx
+                lip_bump = 0.32 * math.exp(-((frac - 0.88) / 0.09) ** 2)
+                top_y = w_lvl + (13.6 if not is_garnet else 10.8)
+                tread_y = top_y - (step_idx / float(n_treads)) * (top_y - (w_lvl + 0.8)) + lip_bump
+                h_loc = h_loc * (1.0 - lat_k * 0.90) + tread_y * (lat_k * 0.90)
+                sinter_k = lat_k
+
+            # Flatten dry bench at `(-82, 74)` / `(-76, 68)` for Coyote stage post / garnet adit camp
+            bx_c, bz_c = (-82.0, 74.0) if not is_garnet else (-76.0, 68.0)
+            bd = math.hypot(x - bx_c, z - bz_c)
+            if bd < 32.0:
+                bk = 1.0 - _sm01(18.0, 32.0, bd)
+                h_loc = h_loc * (1.0 - bk * 0.86) + (w_lvl + 9.2) * (bk * 0.86)
+
+            far_blend = _sm01(215.0, 314.0, max(abs(x), abs(z)))
+            h = h_loc * (1.0 - far_blend) + (reg_h + 14.0 * n_mac) * far_blend
+            w = w_lvl if (rad < 310.0 and h < w_lvl - 0.04) else -1e9
+
+            if is_garnet:
+                c = _lerp3((0.36, 0.17, 0.14), (0.48, 0.25, 0.20), 0.5 + 0.45 * n_fin)  # red-brown grossular garnet skarn
+            else:
+                c = _lerp3((0.25, 0.30, 0.24), (0.38, 0.43, 0.35), 0.5 + 0.45 * n_fin)  # banded marble & epidote skarn
+            if sinter_k > 0.22:
+                c = _lerp3(c, (0.68, 0.66, 0.61) if not is_garnet else (0.68, 0.58, 0.55), sinter_k * 0.88)
+            if dike_k > 0.25:
+                c = _lerp3(c, (0.10, 0.11, 0.13), dike_k * 0.85)
+            return h, w, c
+
+        if kind == "neow_badlands":
+            # +4,784 m treeless pistachio-green epidote-skarn bench incised by 2 meandering 42 m-deep badland gullies & 12 magnetite knobs
+            rill = math.sin(x * 0.14 + 2.2 * n_med) * math.cos(z * 0.14 + 1.9 * n_fin)
+            h_loc = base_y + 12.0 + 7.5 * n_mac + 2.8 * n_med + 1.4 * rill
+            # Main meandering badland gully A & tributary B
+            gz_a = -16.0 + 28.0 * math.sin(x * 0.013) + 6.0 * n_med
+            da = abs(z - gz_a)
+            gx_b = 42.0 + 24.0 * math.sin(z * 0.015) + 5.0 * n_med
+            db = abs(x - gx_b) if z > gz_a - 12.0 else 999.0
+            dg = min(da, db * 1.12)
+            gully_k = 1.0 - _sm01(5.0, 38.0, dg)
+            h_loc -= 39.0 * (gully_k ** 1.25)
+
+            # 12 resistant black-rust magnetite ore knobs along interfluve ridges
+            mag_k = 0.0
+            knobs = [
+                (-118.0, -74.0, 14.0, 9.5), (-52.0, -64.0, 16.0, 11.0), (14.0, -78.0, 15.0, 10.2),
+                (92.0, -68.0, 17.0, 11.8), (-124.0, 42.0, 15.0, 9.0), (-18.0, 56.0, 16.0, 10.5),
+                (86.0, 38.0, 18.0, 12.2), (128.0, 92.0, 15.0, 9.4), (-96.0, 118.0, 16.0, 10.0),
+                (8.0, 124.0, 14.0, 8.8), (116.0, -124.0, 16.0, 10.6), (-36.0, -128.0, 15.0, 9.6),
+            ]
+            for kx, kz, kr, kh in knobs:
+                kd = math.hypot(x - kx, z - kz)
+                if kd < kr:
+                    kk = 1.0 - _sm01(kr * 0.28, kr, kd)
+                    h_loc += kh * kk
+                    mag_k = max(mag_k, kk)
+
+            # Dry prospector camp flat at `(-68, 64)`
+            cd = math.hypot(x + 68.0, z - 64.0)
+            if cd < 26.0:
+                ck = 1.0 - _sm01(14.0, 26.0, cd)
+                h_loc = h_loc * (1.0 - ck * 0.85) + (base_y + 13.5) * (ck * 0.85)
+
+            far_blend = _sm01(215.0, 314.0, max(abs(x), abs(z)))
+            h = h_loc * (1.0 - far_blend) + (reg_h + 16.0 * n_mac) * far_blend
+            w = -1e9
+            c = _lerp3((0.28, 0.38, 0.20), (0.40, 0.49, 0.28), 0.5 + 0.45 * n_fin)  # pistachio-green epidote skarn!
+            if gully_k > 0.35:
+                c = _lerp3(c, (0.24, 0.27, 0.22), gully_k * 0.65)
+            if mag_k > 0.22:
+                c = _lerp3(c, (0.12, 0.09, 0.08), mag_k * 0.90)  # black-rust magnetite ore knob
+            return h, w, c
+
+        if kind == "neow_shoulder":
+            # +2,874 m east-falling rain-shadow flank with 3 back-tilted rotational slump blocks & polished black pseudotachylite fault-mirror scarps!
+            xw = x + 14.0 * math.sin(z * 0.011) + 5.5 * n_med
+            # General eastward descent toward Outland Gate Narrows (`+X`), interrupted by 3 rotational back-tilted slump scarps
+            h_loc = base_y + 24.0 - xw * 0.22 + 5.2 * n_mac + 1.4 * n_med
+            mirror_k = 0.0
+            for sx_c, drop_h in ((-92.0, 28.0), (8.0, 34.0), (108.0, 30.0)):
+                du = xw - sx_c
+                # Steep east-facing (`du in [-10..+12]`) polished pseudotachylite fault-mirror scarp + gentle back-tilted bench (`du in [12..72]`)
+                scarp_step = -drop_h * _sm01(-10.0, 12.0, du)
+                back_tilt = 0.14 * max(0.0, min(64.0, du - 12.0)) * math.exp(-((du - 40.0) / 46.0) ** 2)
+                h_loc += scarp_step + back_tilt
+                mk = math.exp(-((du - 1.0) / 8.5) ** 2)
+                mirror_k = max(mirror_k, mk)
+
+            # Flatten Coyote Long-Wall watch-bastion bench around `(-24, 46)`
+            bd = math.hypot(x + 24.0, z - 46.0)
+            if bd < 28.0:
+                bk = 1.0 - _sm01(15.0, 28.0, bd)
+                h_loc = h_loc * (1.0 - bk * 0.85) + (base_y + 1.5) * (bk * 0.85)
+
+            far_blend = _sm01(215.0, 314.0, max(abs(x), abs(z)))
+            h = h_loc * (1.0 - far_blend) + (reg_h + 14.0 * n_mac) * far_blend
+            w = -1e9
+            c = _lerp3((0.35, 0.32, 0.27), (0.47, 0.43, 0.35), 0.5 + 0.45 * n_fin)  # impact megabreccia & golden steppe
+            if mirror_k > 0.25:
+                c = _lerp3(c, (0.05, 0.055, 0.065), mirror_k * 0.92)  # glassy black pseudotachylite fault mirror!
+            return h, w, c
+
+        if kind == "neow_steam":
+            # +2,670 m Steam Cauldron: south/center tarn (`(10, 56)`, r=110 m, 12 dike islets), north banded-marble cliff (`z < -76 m`)
+            # housing the 90x30 m `cav_epidote_inner_mouth` (`(0, -84)`, floor +2,683 m), sulfur outlet spring & 6-tread sinter stair!
+            w_lvl = base_y
+            td = math.hypot((x - 10.0) * 0.95, (z - 56.0) * 1.05) + 7.5 * n_med
+            if z < -74.0:
+                cliff_u = _sm01(-74.0, -245.0, z)
+                h_loc = w_lvl + 14.0 + 195.0 * (cliff_u ** 0.82) + 5.5 * n_mac + 1.4 * n_med
+            elif td < 108.0:
+                depth_u = 1.0 - _sm01(16.0, 108.0, td)
+                h_loc = w_lvl - 2.0 - 42.0 * (depth_u ** 1.15) + 1.0 * n_fin
+            else:
+                ap_u = _sm01(108.0, 270.0, td)
+                h_loc = w_lvl + 1.2 + 22.0 * (ap_u ** 1.15) + 3.8 * n_mac + 0.9 * n_med
+
+            # Carve recessed `90x30 m` inner Epidote Cave portal threshold pocket at `(0, -84)` at `+2,683 m`!
+            pm_d = math.hypot(x * 0.48, (z + 84.0) * 1.15)
+            if pm_d < 28.0:
+                pk = 1.0 - _sm01(15.0, 28.0, pm_d)
+                h_loc = h_loc * (1.0 - pk * 0.92) + (w_lvl + 13.0) * (pk * 0.92)
+
+            # 6-tread sinter stair descending from sulfur outlet spring `(0, -56)` (`+2,681.5 m`) down to tarn edge `(4, -2)`
+            if -64.0 <= z <= 4.0 and abs(x - 2.0) < 18.0:
+                lat_k = 1.0 - _sm01(11.0, 18.0, abs(x - 2.0))
+                tp = max(0.0, min(0.999, (z + 64.0) / 68.0))
+                si = math.floor(tp * 6.0)
+                tread_y = (w_lvl + 11.8) - (si / 6.0) * 10.8
+                h_loc = h_loc * (1.0 - lat_k * 0.88) + tread_y * (lat_k * 0.88)
+                sinter_k = lat_k
+            else:
+                sinter_k = 0.0
+
+            # 12 basalt dike islets emerging inside cauldron tarn
+            dike_k = 0.0
+            for ix_i in range(12):
+                ang_i = ix_i * 0.52 + 0.3
+                rad_i = 28.0 + (ix_i % 4) * 19.0
+                cx_i = 10.0 + math.cos(ang_i) * rad_i
+                cz_i = 56.0 + math.sin(ang_i) * rad_i * 0.82
+                id_d = math.hypot((x - cx_i) * 1.3, (z - cz_i) * 0.75)
+                if id_d < 10.5:
+                    ik = 1.0 - _sm01(3.2, 10.5, id_d)
+                    h_loc = max(h_loc, w_lvl - 3.0 + 7.4 * ik)
+                    dike_k = max(dike_k, ik)
+
+            # Dry east shrine bench `(78, -22)`
+            sd = math.hypot(x - 78.0, z + 22.0)
+            if sd < 26.0:
+                sk = 1.0 - _sm01(14.0, 26.0, sd)
+                h_loc = h_loc * (1.0 - sk * 0.86) + (w_lvl + 7.5) * (sk * 0.86)
+
+            far_blend = _sm01(215.0, 314.0, max(abs(x), abs(z)))
+            h = h_loc * (1.0 - far_blend) + (reg_h + 14.0 * n_mac) * far_blend
+            w = w_lvl if (rad < 305.0 and h < w_lvl - 0.04) else -1e9
+            c = _lerp3((0.32, 0.36, 0.30), (0.48, 0.50, 0.44), 0.5 + 0.45 * n_fin)  # banded marble-skarn
+            if sinter_k > 0.20:
+                c = _lerp3(c, (0.72, 0.68, 0.42), sinter_k * 0.88)  # sulfur-tinted white sinter apron
+            if dike_k > 0.25:
+                c = _lerp3(c, (0.09, 0.10, 0.12), dike_k * 0.88)
+            return h, w, c
+
+        if kind == "neow_portal":
+            # +5,900 m (`EF`, -8 C) glaciated upper headwall (`z < -48 m`) rising smoothly (`C1`-continuous!) from firn ridge into `60x22 m` `cav_epidote_portal` mouth at `(0, -64)`
+            ridge_taper = 1.0 - _sm01(-38.0, -72.0, z)
+            ridge_crest = 5.2 * math.exp(-((x + 8.0 - 12.0 * math.sin(z * 0.014)) / 36.0) ** 2) * ridge_taper
+            hw_u = _sm01(-48.0, -250.0, z)
+            apron_slope = -max(z + 48.0, 0.0) * 0.032
+            h_loc = base_y + 4.8 + apron_slope + ridge_crest + 212.0 * (hw_u ** 1.15) + 4.2 * n_mac + 1.1 * n_med
+
+            # Carve recessed `60x22 m` outer Epidote Cave portal threshold at `(0, -64)` (`+5,904.6 m`)
+            pd = math.hypot(x * 0.62, (z + 64.0) * 1.2)
+            if pd < 22.0:
+                pk = 1.0 - _sm01(11.0, 22.0, pd)
+                h_loc = h_loc * (1.0 - pk * 0.90) + (base_y + 4.6) * (pk * 0.90)
+
+            far_blend = _sm01(215.0, 314.0, max(abs(x), abs(z)))
+            h = h_loc * (1.0 - far_blend) + (reg_h + 18.0 * n_mac) * far_blend
+            w = -1e9  # Perennial -8 C EF snow/ice — zero open liquid water!
+            if z < -60.0 and pd > 16.0:
+                c = _lerp3((0.36, 0.38, 0.37), (0.54, 0.56, 0.55), 0.5 + 0.45 * n_fin)  # rimed marble-megabreccia headwall
+            else:
+                c = _lerp3((0.72, 0.76, 0.82), (0.86, 0.89, 0.94), 0.5 + 0.4 * n_fin)  # perennial firn snow & blue ice
+            return h, w, c
+
+        # `neow_cave`: Subterranean +5,750 m Marble Hall (`240x150 m` floor + `-79 m` steaming hypogene fault-feeder well at `(44, -8)`)
+        hall_ell = math.hypot(x / 128.0, z / 84.0) + 0.06 * n_med
+        flr_h = base_y + 2.2 * n_mac + 1.1 * n_med + 0.35 * n_fin
+        if hall_ell > 0.92:
+            # Solid perimeter cavern walls rising +58 m to seal seamlessly into the overhead dark marble-skarn vault dome!
+            wall_k = _sm01(0.92, 1.24, hall_ell)
+            h = flr_h + 58.0 * (wall_k ** 0.85)
+        else:
+            h = flr_h
+
+        # Vertical 30 m-wide hypogene fault-feeder well shaft at `(44, -8)` plunging -79 m to the +48 C H2S/CO2 lower water table!
+        wd = math.hypot((x - 44.0) * 0.92, (z + 8.0) * 1.12)
+        w = -1e9
+        if wd < 18.5:
+            wk = 1.0 - _sm01(11.5, 18.5, wd)
+            h -= 81.0 * (wk ** 1.35)
+            if wd < 13.5:
+                w = base_y - 77.5  # Steaming +5,672.5 m hypogene brine water table at shaft bottom!
+
+        c = _lerp3((0.56, 0.55, 0.52), (0.74, 0.72, 0.68), 0.5 + 0.45 * n_fin)  # white gypsum & banded cave marble
+        if wd < 19.0:
+            c = _lerp3(c, (0.24, 0.30, 0.22), 1.0 - _sm01(12.0, 19.0, wd))  # epidote-skarn hydrothermal throat
+        return h, w, c
+
+    hero_specs = {
+        "neow_vitreous": [
+            (76.0, 74.0, -12.0, -24.0, "Vitreous Hollow Tarn, 7-Tread White Silica Sinter Stair, Springs & N25E Dike Islets"),
+            (-42.0, 114.0, -82.0, 74.0, "Hounds' Road (NE3) Coyote Halfway Stage Post, Runner Station & Milestones"),
+        ],
+        "neow_garnet": [
+            (68.0, 66.0, -14.0, -22.0, "Red Grossular-Garnet Cauldron Tarn, Garnet Spring, 5-Tread Sinter Stair & N05W Dikes"),
+            (-36.0, 108.0, -76.0, 68.0, "Coyote Garnet Prospector Adit, Ore-Sorting Shed & Flame-Orange Lichen Scarp"),
+        ],
+        "neow_badlands": [
+            (-58.0, 26.0, 22.0, -16.0, "Pistachio-Green Epidote-Skarn Badland Gullies, Magnetite Knobs & Vitrophyre Dikes"),
+            (-34.0, 96.0, -68.0, 64.0, "High-Alpine Skarn Prospectors' Ore-Sorting Bench & Tipi Camp"),
+        ],
+        "neow_shoulder": [
+            (-68.0, -44.0, 24.0, 18.0, "Back-Tilted Slump Blocks, Polished Black Pseudotachylite Fault-Mirrors & Spires"),
+            (-62.0, 78.0, -24.0, 46.0, "Outland Gate Coyote Long-Wall Watch-Bastion, Wall Run & Ostrich Pen"),
+        ],
+        "neow_steam": [
+            (66.0, 14.0, -4.0, -72.0, "90x30 m Inner Epidote Cave Mouth, Steaming Sulfur Spring, Sinter Stair & Dike Islets"),
+            (42.0, -48.0, 78.0, -22.0, "Coyote Phoenix Altar & Hum Pilgrim Shrine Above Steam Cauldron"),
+        ],
+        "neow_portal": [
+            (-36.0, 56.0, 0.0, -58.0, "Glaciated 5.9 km Headwall, Seven Carved Pilgrim Cairns & 60x22 m Epidote Cave Portal"),
+            (46.0, 22.0, -8.0, -42.0, "Perennial Firn Snow Apron, Ice-Rimmed Megabreccia Blocks & Portal Threshold"),
+        ],
+        "neow_cave": [
+            (-68.0, 26.0, 16.0, -8.0, "Subterranean Marble Hall — Giant Angled Selenite Crystal Beams, Druses & Lanterns"),
+            (12.0, 44.0, 44.0, -8.0, "Steaming -79 m Hypogene H2S/CO2 Fault-Feeder Well & Pale Cavern-Leapers"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+        half=220.0 if kind == "neow_cave" else 320.0,
+        agl=4.2 if kind == "neow_cave" else 6.4,
+    )
+
+
+def _build_necanyons_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for NE Canyons (`canyons`, `benches`, `savanna`, `fort-kreia`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0015, z * 0.0015, 6203)
+        n_med = _fbm2(x * 0.0072, z * 0.0072, 6221)
+        n_fin = _fbm2(x * 0.030, z * 0.030, 6247)
+
+        if kind == "necanyons_canyons":
+            # -950 m canyon floor (1.88 atm): two-tier north/east Navajo red-sandstone mesas (`The Bench` +215 m, `High Cap` +295 m),
+            # 285 m free-falling spring waterfall into plunge pool `(-52, -112)`, clear gallery creek, & Pinnacle Rock east cliff (`x > 112`)
+            flr_y = -950.0 + 2.2 * n_mac + 0.55 * n_fin
+            # North High Cap cliff (`z < -126 m`) & middle Bench (`z in [-126..-86]`) + East Pinnacle Rock mesa (`x > 114 m`)
+            zw = z + 10.0 * math.sin(x * 0.013) + 4.5 * n_med
+            xw = x + 9.0 * math.sin(z * 0.014) + 4.0 * n_med
+
+            n_bench = 185.0 * _sm01(-84.0, -108.0, zw)
+            n_cap = 105.0 * _sm01(-132.0, -158.0, zw)
+            e_mesa = 195.0 * _sm01(112.0, 142.0, xw) + 85.0 * _sm01(172.0, 205.0, xw)
+            w_butte = 170.0 * _sm01(-168.0, -204.0, xw)
+            mesa_lift = max(n_bench + n_cap, max(e_mesa, w_butte))
+            h = flr_y + mesa_lift
+
+            # Gallery creek meandering N-to-S from plunge pool `(-52, -104)` across canyon floor
+            crk_x = -22.0 + 20.0 * math.sin((z + 40.0) * 0.013) + 4.0 * n_med
+            dc = abs(x - crk_x) if z > -106.0 else 999.0
+            pp_d = math.hypot(x + 52.0, z + 104.0)
+            w = -1e9
+            if pp_d < 25.0 and mesa_lift < 15.0:
+                pk = 1.0 - _sm01(14.0, 25.0, pp_d)
+                h = min(h, -950.5 - 3.6 * pk)
+                if pp_d < 21.5:
+                    w = -951.0
+            if dc < 11.5 and mesa_lift < 10.0:
+                ck = 1.0 - _sm01(5.2, 11.5, dc)
+                h = min(h, -950.4 - 2.1 * ck)
+                if dc < 6.8:
+                    w = max(w, -951.3)
+
+            # Dry slickrock pedestal bench at `(68, -28)` for freestanding 38 m natural red-sandstone arch
+            ad = math.hypot(x - 68.0, z + 28.0)
+            if ad < 30.0 and mesa_lift < 20.0:
+                ak = 1.0 - _sm01(16.0, 30.0, ad)
+                h = h * (1.0 - ak * 0.80) + (-946.5) * (ak * 0.80)
+
+            if mesa_lift > 12.0:
+                # Cross-bedded Navajo red sandstone with desert-varnish vertical streaks & dark cryptobiotic cap
+                c = _lerp3((0.46, 0.19, 0.11), (0.60, 0.28, 0.16), 0.5 + 0.45 * math.sin(h * 0.16 + n_fin))
+                if mesa_lift > 275.0:
+                    c = _lerp3(c, (0.18, 0.15, 0.13), 0.55)  # cryptobiotic crust cap
+            elif dc < 18.0 or pp_d < 32.0:
+                c = _lerp3((0.16, 0.24, 0.13), (0.24, 0.33, 0.17), 0.5 + 0.4 * n_fin)  # lush hyperjungle creek humus
+            else:
+                c = _lerp3((0.38, 0.22, 0.13), (0.50, 0.30, 0.18), 0.5 + 0.4 * n_fin)
+            return h, w, c
+
+        if kind == "necanyons_benches":
+            # +350 m two-formation unconformity: silver-grey orthoquartzite `tepui` table-caps (`> +408 m`) resting on red `canyon` sandstone!
+            zw = z + 11.0 * math.sin(x * 0.012) + 4.5 * n_med
+            flr_y = 348.0 + 1.8 * n_mac + 0.45 * n_fin
+            # Walkable red-sandstone middle bench (`zw in [-76..-28]`, `+366 m`), then sheer red cliff -> +408 m unconformity -> grey tepui cap (`+464 m`)!
+            bench_n = 18.0 * _sm01(-24.0, -36.0, zw)
+            red_cliff_n = 42.0 * _sm01(-74.0, -90.0, zw)
+            grey_cap_n = 56.0 * _sm01(-92.0, -106.0, zw)
+            south_mesa = 60.0 * _sm01(86.0, 104.0, zw) + 52.0 * _sm01(106.0, 120.0, zw)
+            h = flr_y + max(bench_n + red_cliff_n + grey_cap_n, south_mesa)
+
+            # Karst bench stream along `zw ~ +16`
+            ds = abs(zw - 16.0)
+            w = -1e9
+            if ds < 9.5 and h < 354.0:
+                sk = 1.0 - _sm01(4.2, 9.5, ds)
+                h -= 2.2 * sk
+                if ds < 5.4:
+                    w = 346.9
+
+            # 4 rain-filled sandstone caprock potholes (`WATER.pan`) on walkable +366 m bench (`z ~ -52`) for `potholewort` & `sunpitcher`!
+            for px_p, pz_p, pr_p in ((-22.0, -52.0, 5.2), (-6.0, -48.0, 4.4), (18.0, -54.0, 5.6), (38.0, -50.0, 4.6)):
+                pd = math.hypot(x - px_p, z - pz_p)
+                if pd < pr_p + 1.8 and 360.0 < h < 374.0:
+                    pk = 1.0 - _sm01(pr_p * 0.55, pr_p + 1.6, pd)
+                    h = min(h, 366.0 - 0.95 * pk)
+                    if pd < pr_p:
+                        w = 365.65
+
+            if h >= 408.0:
+                # Sheer pale silver-grey jointed orthoquartzite `tepui` caprock above the unconformity!
+                c = _lerp3((0.46, 0.47, 0.49), (0.60, 0.61, 0.63), 0.5 + 0.45 * math.sin(h * 0.25 + n_fin))
+            elif h > 353.0:
+                c = _lerp3((0.46, 0.18, 0.11), (0.58, 0.26, 0.15), 0.5 + 0.45 * math.sin(h * 0.18 + n_fin))
+            else:
+                c = _lerp3((0.22, 0.30, 0.16), (0.34, 0.40, 0.20), 0.5 + 0.4 * n_fin)
+            return h, w, c
+
+        if kind == "necanyons_savanna":
+            # -1,150 m mottled golden-red spinifex savanna: braided dry cobble wadi, 2 white polygonal `WATER.pan` salt pans,
+            # eastern perennial gallery creek (`x ~ +136`), & Korona's +900 m northern ring ridge rising in +Z FarTerrain!
+            h = -1150.0 + 3.4 * n_mac + 1.2 * n_med + 0.3 * n_fin
+
+            # Braided dry cobble wadi cutting W-to-E (`zw ~ -16`)
+            zw = -16.0 + 18.0 * math.sin(x * 0.011) + 4.5 * n_med
+            dw = abs(z - zw)
+            wadi_k = 1.0 - _sm01(7.0, 18.0, dw)
+            h -= 2.4 * wadi_k
+
+            # Eastern perennial gallery creek (`xc ~ 136`) with monkeycups (strictly 0 potholewort on savanna!)
+            xc = 136.0 + 14.0 * math.sin(z * 0.013) + 3.5 * n_med
+            dc = abs(x - xc)
+            w = -1e9
+            if dc < 10.5 and abs(z) < 310.0:
+                ck = 1.0 - _sm01(4.5, 10.5, dc)
+                h -= 2.3 * ck
+                if dc < 5.8:
+                    w = -1151.4
+
+            # 2 flat white polygonal `WATER.pan` evaporite salt pans at `(-62, 46)` (r=36 m) and `(52, -72)` (r=30 m)
+            pan_k = 0.0
+            for px_s, pz_s, pr_s, fl_s in ((-62.0, 46.0, 36.0, -1151.2), (52.0, -72.0, 30.0, -1151.1)):
+                sd = math.hypot((x - px_s) * 0.92, (z - pz_s) * 1.08) + 2.5 * n_fin
+                if sd < pr_s + 8.0:
+                    sk = 1.0 - _sm01(pr_s - 2.0, pr_s + 8.0, sd)
+                    h = h * (1.0 - sk * 0.94) + fl_s * (sk * 0.94)
+                    pan_k = max(pan_k, sk)
+                    if sd < pr_s * 0.44:
+                        w = max(w, fl_s + 0.06)  # Shallow reflective center brine film
+
+            # Korona's 900 m northern ring ridge rising steeply in southern (`+Z`) FarTerrain (`z > 420 m`)
+            if z > 420.0:
+                kr_u = _sm01(420.0, 1950.0, z)
+                h += 880.0 * (kr_u ** 1.15) + 16.0 * n_mac
+
+            c = _lerp3((0.46, 0.25, 0.13), (0.58, 0.42, 0.20), 0.5 + 0.45 * n_med)  # mottled red-sand & golden spinifex savanna
+            if wadi_k > 0.30:
+                c = _lerp3(c, (0.42, 0.36, 0.28), wadi_k * 0.78)
+            if dc < 16.0:
+                c = _lerp3(c, (0.18, 0.28, 0.14), 1.0 - _sm01(6.0, 16.0, dc))
+            if pan_k > 0.25:
+                c = _lerp3(c, (0.76, 0.75, 0.72), pan_k * 0.92)  # crisp white polygonal halite/gypsum pan crust!
+            return h, w, c
+
+        # `necanyons_fort_kreia`: +1,059 m (1.40 atm flyer ceiling) red-sandstone rim promontory (`z <= 64 m`) above a 1.7 km canyon drop (`z > 64 m`)!
+        lip_z = 64.0 + 18.0 * math.sin(x * 0.012) - 0.12 * abs(x) + 5.0 * n_med
+        if z <= lip_z:
+            # Stepped slickrock rim plateau (`+1,057..+1,076 m`) with level benches for Fort Kreia, Beast-Rider camp & pumpjack
+            h = 1059.0 + (lip_z - z) * 0.038 + 3.2 * n_mac + 0.9 * n_med
+            for fx, fz, fr, fy in ((-26.0, 22.0, 26.0, 1060.2), (30.0, 16.0, 28.0, 1060.0), (-78.0, -32.0, 24.0, 1062.4)):
+                fd = math.hypot(x - fx, z - fz)
+                if fd < fr:
+                    fk = 1.0 - _sm01(fr * 0.55, fr, fd)
+                    h = h * (1.0 - fk * 0.88) + fy * (fk * 0.88)
+        else:
+            # Sheer cross-bedded red-sandstone canyon drop (`+1,059 m` -> `+640 m` in core -> `-620 m` abyssal canyon floor in FarTerrain!)
+            over = z - lip_z
+            dr_u = _sm01(0.0, 1680.0, over)
+            benches = -18.0 * math.sin(dr_u * math.pi * 6.0) * (1.0 - dr_u)
+            h = 1059.0 - 1680.0 * (dr_u ** 0.70) + benches + 9.5 * n_mac
+
+        w = -618.0 if (z > 1420.0 and h < -618.0) else -1e9
+        if z <= lip_z + 6.0:
+            c = _lerp3((0.44, 0.25, 0.15), (0.56, 0.36, 0.21), 0.5 + 0.45 * n_fin)  # warm sandstone plateau & Csa grass
+        else:
+            c = _lerp3((0.46, 0.18, 0.11), (0.60, 0.27, 0.15), 0.5 + 0.45 * math.sin(h * 0.16 + n_fin))
+        return h, w, c
+
+    hero_specs = {
+        "necanyons_canyons": [
+            (12.0, 26.0, -38.0, -76.0, "Pinnacle Rock Canyon — 285 m Spring Waterfall, Plunge Pool, Monkeycups & High Cap Mesas"),
+            (22.0, 14.0, 88.0, -22.0, "38 m Natural Red-Sandstone Arch & Beast Rider Pinnacle Rock Cliff-Cut Rookery"),
+        ],
+        "necanyons_benches": [
+            (-18.0, 44.0, 18.0, -68.0, "Grey Orthoquartzite Tepui Caprock Over Red Canyon Sandstone Unconformity & 30 m Arch"),
+            (-78.0, -12.0, -44.0, -44.0, "Painted Men Rarrk Barter Gallery & Caprock Pothole Carnivore Garden"),
+        ],
+        "necanyons_savanna": [
+            (-98.0, 8.0, -22.0, 32.0, "Abyssal Spinifex Ring-Grass Savanna, Polygonal White Salt Pan & 34 m Wadi Bridge"),
+            (86.0, -18.0, 134.0, 12.0, "Eastern Perennial Gallery Creek, Monkeycup Vines & Beast-Rider Watering Ford"),
+        ],
+        "necanyons_fort_kreia": [
+            (-8.0, -36.0, 12.0, 48.0, "Breached Fort Kreia Masonry, Beast-Rider Flyer Camp & 1.7 km Canyon Escarpment"),
+            (-42.0, -56.0, -78.0, -32.0, "Yuni Geomancer Rim Oil-Seep Pumpjack Concession & Storage Tanks"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/necanyons/PLAN.md (Godot-native red sandstone canyon rim, tepui unconformity, 1.9 atm carnivores & Fort Kreia)",
+        agl=6.6,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -8155,6 +8850,10 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_paintedhighlands_station(b, st, out_dir)
         elif str(b["id"]) == "arachnoids":
             _build_arachnoids_station(b, st, out_dir)
+        elif str(b["id"]) == "neouterwall":
+            _build_neouterwall_station(b, st, out_dir)
+        elif str(b["id"]) == "necanyons":
+            _build_necanyons_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

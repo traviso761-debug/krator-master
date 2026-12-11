@@ -173,6 +173,7 @@ static func append_tube_to_st(
 			s_cols.append(ctrl_cols[i1].lerp(ctrl_cols[i2], t))
 
 	var rings: Array = []
+	var prev_side := Vector3.ZERO
 	for ri: int in range(s_pts.size()):
 		var tang: Vector3
 		if ri == 0:
@@ -183,8 +184,18 @@ static func append_tube_to_st(
 			tang = (s_pts[ri + 1] - s_pts[ri - 1]).normalized()
 		if tang.length_squared() < 1e-5:
 			tang = Vector3.UP
-		var up_ref := Vector3.BACK if absf(tang.y) > 0.90 else Vector3.UP
-		var side := up_ref.cross(tang).normalized()
+		var side: Vector3
+		if ri == 0 or prev_side.length_squared() < 1e-5:
+			var up_ref := Vector3.BACK if absf(tang.y) > 0.92 else Vector3.UP
+			side = up_ref.cross(tang).normalized()
+		else:
+			# Parallel-transport Bishop frame: prevents 90-deg twist kinks on arches & vertical stems!
+			side = prev_side - tang * prev_side.dot(tang)
+			if side.length_squared() < 1e-5:
+				var up_fb := Vector3.BACK if absf(tang.y) > 0.92 else Vector3.UP
+				side = up_fb.cross(tang)
+			side = side.normalized()
+		prev_side = side
 		var nrm_up := tang.cross(side).normalized()
 		var r := s_rads[ri]
 		var col := s_cols[ri]
@@ -387,7 +398,31 @@ static func build_bevelled_rock_mesh(
 			)
 
 	st.generate_tangents()
-	return st.commit()
+	var mesh := st.commit()
+	if mat != null and mesh.get_surface_count() > 0:
+		mesh.surface_set_material(0, mat)
+	return mesh
+
+
+static var _soft_puff_tex: ImageTexture = null
+
+
+static func make_soft_radial_puff_texture() -> Texture2D:
+	## 64x64 Gaussian-feathered circular puff texture so shaded steam/mist GPUParticles3D never draw square rectangles.
+	if _soft_puff_tex != null:
+		return _soft_puff_tex
+	var sz := 64
+	var img := Image.create(sz, sz, true, Image.FORMAT_RGBA8)
+	for y: int in range(sz):
+		var dy := (float(y) + 0.5) / float(sz) * 2.0 - 1.0
+		for x: int in range(sz):
+			var dx := (float(x) + 0.5) / float(sz) * 2.0 - 1.0
+			var r2 := dx * dx + dy * dy
+			var a := clampf(pow(maxf(0.0, 1.0 - r2), 2.2), 0.0, 1.0)
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	img.generate_mipmaps()
+	_soft_puff_tex = ImageTexture.create_from_image(img)
+	return _soft_puff_tex
 
 
 static func make_depth_feathered_water_material(
