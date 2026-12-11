@@ -79,7 +79,7 @@ function surfMax(x, z, ry, xs, zs) {
 const r3 = v => Math.round(v * 1000) / 1000;
 
 /* ---- Load actual packed kit prototypes & authoritative manifest dimensions ---- */
-const KIT_IDS = ['xanadu', 'xanadu-garden', 'xanadu-citadel', 'xanadu-atitlan', 'xanadu-temples', 'dasri', 'iziz-vernacular'];
+const KIT_IDS = ['xanadu', 'xanadu-garden', 'xanadu-citadel', 'xanadu-atitlan', 'xanadu-temples', 'dasri', 'iziz-vernacular', 'qiblai', 'xanadu-scrap'];
 const PACKS = {};
 const DIMS = {};
 for (const kid of KIT_IDS) {
@@ -104,6 +104,8 @@ function resolveKit(key, preferredKit) {
   if (/^ds_/.test(key)) return 'dasri';
   if (/^vern_/.test(key)) return 'iziz-vernacular';
   if (/^xa_atl_/.test(key)) return 'xanadu-atitlan';
+  if (/^qb_/.test(key)) return 'qiblai';
+  if (/^xa_scrap_/.test(key)) return 'xanadu-scrap';
   if (/^xa_(cit_|slate_|timber_yard)/.test(key)) return 'xanadu-citadel';
   if (/^xa_temple_(town|chapel)$/.test(key)) return 'xanadu-temples';
   if (PACKS['xanadu'][key + '#0']) return 'xanadu';
@@ -283,9 +285,9 @@ function placeFixed(key, x, z, ry, opts) {
 addWay('avenue', 10.0, 'Sultans Boulevard West Carriageway', [[-16, -14], [-16, 48], [-16, 120], [-16, 138]]);
 addWay('avenue', 10.0, 'Sultans Boulevard East Carriageway', [[16, -14], [16, 48], [16, 120], [16, 138]]);
 addWay('avenue', 9.0, 'Golden Way Lower Ramp', [[0, 138], [0, 230]]);
-addWay('avenue', 9.0, 'Mid-Bluff Civic Promenade', [[-285, 230], [-16, 230], [0, 236], [0, 282], [84, 282]]);
-addWay('avenue', 8.0, 'Mid-Bluff North Promenade', [[44, 230], [308, 230]]);
-addWay('avenue', 6.0, 'Mid-Bluff South Promenade', [[-285, 301], [-50, 301]]);
+addWay('avenue', 9.0, 'Mid-Bluff Civic Promenade', [[-285, 232], [-16, 232], [0, 236], [0, 282], [84, 282]]);
+addWay('avenue', 8.0, 'Mid-Bluff North Promenade', [[44, 232], [308, 232]]);
+// (the Mid-Bluff's south edge is the first upper terrace lane, U1 at Z 306.4)
 addWay('avenue', 9.0, 'Golden Way Upper Ramp', [[0, 282], [0, 392]]);
 
 // Waterfront Quay Esplanade -> Mainland East Lighthouse Headland
@@ -303,9 +305,10 @@ addWay('avenue', 8.0, 'Theodiga Pilgrim Highway', [[202, 48], [376, 70], [623, 5
 for (const bx of [-455, -355, -250, -145]) addWay('street', 5.5, `Bazaar North-South ${bx}`, [[bx, 48], [bx, 144]]);
 for (const lx of [145, 280, 385, 495]) addWay('street', 5.5, `Alph Ward North-South ${lx}`, [[lx, lx < 200 ? 48 : 68], [lx, 144]]);
 
-// Terraced amphitheatre lanes (2026-12-11 rework, matches bake_erehwon_drawn_city_ground.py): every level bench of the
-// 5 lower tiers (Z 148..226, 15.6 m run) and 6 upper tiers (Z 304..392, 14.67 m run) carries a contour lane at its
-// downhill edge; houses line its uphill side only, fronts to the lake, backs set into the next riser.
+// Terraced amphitheatre lanes (2026-12-11, matches bake_erehwon_drawn_city_ground.py): each of the 3 lower tiers
+// (Z 148..226, 26 m run, 23 m rise) and 3 upper tiers (Z 304..392, 29.3 m run, 27.8 m rise) carries a contour lane at
+// its foot; one row of ORIGINAL XANADU houses lines its uphill side, fronts to the lake, each straddling the tier's
+// 7.25 m sub-step on its own ~two-tall undercroft (street door on the lane, back door on the ledge behind).
 const TERR_LANES = [];
 const ssJs = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 function terraceLatHalf(z) {
@@ -327,18 +330,18 @@ function laneLine(z, x0, x1) {
   for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push([+x.toFixed(2), +(z + Math.max(0.5 * waveFlank(x), -2.0)).toFixed(2)]); }
   return pts;
 }
-for (let k = 0; k < 4; k++) TERR_LANES.push({ z: 148 + 15.6 * k + 0.34 * 15.6 + 2.4, tier: `L${k + 1}` });
-for (let k = 0; k < 5; k++) TERR_LANES.push({ z: 304 + 14.667 * k + 0.34 * 14.667 + 2.4, tier: `U${k + 1}` });
+for (let k = 0; k < 3; k++) TERR_LANES.push({ z: 148 + 26.0 * k + 2.4, tier: `L${k + 1}`, dMax: 16.2 });
+for (let k = 0; k < 3; k++) TERR_LANES.push({ z: 304 + 29.333 * k + 2.4, tier: `U${k + 1}`, dMax: 18.2 });
 for (const L of TERR_LANES) {
   const lat = Math.min(terraceLatHalf(L.z) - 55, 380); // (the bake terraces |X| < 392 only: the far flanks keep the smooth profile)
   const ax = alphXAt(L.z);
   // the West Bluff switchback's graded bench (bake: [-495,180] -> [-355,224], eased 16 m) cuts the lower west lanes' ends
   const swX = (L.z >= 172 && L.z <= 232) ? -495 + (Math.min(224, Math.max(180, L.z)) - 180) / 44 * 140 + 40 : -1e9;
-  addWay('street', L.tier[0] === 'U' ? 3.6 : 4.0, `Terrace Lane ${L.tier} West`, laneLine(L.z, Math.max(-lat, swX), -29), { side: 1, terrace: L.tier });
-  if (ax - 16 > 60) addWay('street', L.tier[0] === 'U' ? 3.6 : 4.0, `Terrace Lane ${L.tier} East`, laneLine(L.z, 29, Math.min(lat, ax - 16)), { side: 1, terrace: L.tier });
-  if (lat > ax + 30) addWay('street', L.tier[0] === 'U' ? 3.6 : 4.0, `Terrace Lane ${L.tier} Alph East`, laneLine(L.z, ax + 16, lat), { side: 1, terrace: L.tier });
+  addWay('street', 4.0, `Terrace Lane ${L.tier} West`, laneLine(L.z, Math.max(-lat, swX), -29), { side: 1, terrace: L.tier, dMax: L.dMax });
+  if (ax - 16 > 60) addWay('street', 4.0, `Terrace Lane ${L.tier} East`, laneLine(L.z, 29, Math.min(lat, ax - 16)), { side: 1, terrace: L.tier, dMax: L.dMax });
+  if (lat > ax + 30) addWay('street', 4.0, `Terrace Lane ${L.tier} Alph East`, laneLine(L.z, ax + 16, lat), { side: 1, terrace: L.tier, dMax: L.dMax });
 }
-// Stair alleys straight up the tiers (the bake grades them through every lane's level: ~41 deg flights between lanes)
+// Stair alleys straight up the tiers (the bake grades them through every lane's level: ~42 deg flights between lanes)
 // (the alleys' graded flights blend over ~6 m either side on the 4 m ground grid: no house stands in that band)
 for (const sx of [-300, -150, 150, 300]) { addWay('street', 3.5, `Terrace Stair Alley L ${sx}`, [[sx, 138], [sx, 226]], { alley: true }); addKeepRect(sx - 6.5, 146, sx + 6.5, 226); }
 for (const sx of [-100, 100]) { addWay('street', 3.5, `Terrace Stair Alley U ${sx}`, [[sx, 298], [sx, 386]], { alley: true }); addKeepRect(sx - 6.5, 302, sx + 6.5, 392); }
@@ -556,6 +559,12 @@ buildTileableGarden(
 
 // 4. Upper Alph Stream Lotus, Baradari & Lhakhang Temple-River Garden (D10 East, X in [184, 272], Z in [684, 820])
 placeFixed('xa_lhakhang', 228, 842, Math.PI, { kit: 'xanadu-garden', v: 1, kind: 'sacred' });
+// Qiblai-style kora round the Lhakhang (its quarter's houses are the `qiblai_temple` pool): chortens either side,
+// a prayer-wheel house and a kora arcade behind
+placeFixed('qb_chorten', 196, 842, 0, { kit: 'qiblai', v: 0, kind: 'sacred' });
+placeFixed('qb_chorten', 260, 842, 0, { kit: 'qiblai', v: 0, kind: 'sacred' });
+placeFixed('qb_wheel_house', 228, 872, Math.PI, { kit: 'qiblai', v: 0, kind: 'sacred' });
+placeFixed('qb_kora_arcade', 228, 888, Math.PI, { kit: 'qiblai', v: 0, kind: 'sacred' });
 buildTileableGarden(
   'Upper Alph Lotus & Baradari River Garden',
   184, 684, 11, 16, 'river',
@@ -737,6 +746,16 @@ placeFixed('xa_rich_a_badgir', -702, -4, 0, { kit: 'xanadu-garden', v: 0, kind: 
 placeFixed('xa_rich_c_badgir', -632, -4, 0, { kit: 'xanadu-garden', v: 0, kind: 'trade' }); // Golden Tears Fondaco (`tears.erehwon`)
 placeFixed('xa_guild_mine', -668, 96, 0, { kit: 'xanadu-garden', v: 0, kind: 'trade' });    // Rare Devisers Fondaco (`devisers.erehwon`)
 
+// D7b. Scrap Xanadu Artificers' District (2026-12-11): the Rare Devisers' salvage-wrights, tinkers and glint-smiths along
+// Caravan Cross -735 between the Fondaco & Embassy South Avenue (Z 48) and the Caravan Serai road; its houses are the
+// `scrap_artificer` pool (SCRAP_DISTRICT) and these its halls, stores and landmark tower
+placeFixed('xa_scrap_guild_salvage', -762, 82, Math.PI * 0.5, { kit: 'xanadu-scrap', v: 0, kind: 'work', extra: { district: 'Scrap Artificers' } });
+placeFixed('xa_scrap_tower', -759, 112, 0, { kit: 'xanadu-scrap', v: 1, kind: 'civic', extra: { district: 'Scrap Artificers' } });
+placeFixed('xa_scrap_bazaar', -760, 148, Math.PI * 0.5, { kit: 'xanadu-scrap', v: 0, kind: 'trade', extra: { district: 'Scrap Artificers' } });
+placeFixed('xa_scrap_guild_hall', -711, 74, -Math.PI * 0.5, { kit: 'xanadu-scrap', v: 0, kind: 'civic', extra: { district: 'Scrap Artificers' } });
+placeFixed('xa_scrap_store', -712, 106, -Math.PI * 0.5, { kit: 'xanadu-scrap', v: 1, kind: 'trade', extra: { district: 'Scrap Artificers' } });
+placeFixed('xa_scrap_silos', -711, 146, 0, { kit: 'xanadu-scrap', v: 0, kind: 'work', extra: { district: 'Scrap Artificers' } });
+
 // D11–D17. Organic Hillside Focal Square Anchors (FS1–FS7, all seated in clear plaza sectors off radial roads) & State Prison (D16)
 placeFixed('xa_prison', -1088, -134, 0.25, { kit: 'xanadu-garden', v: 0, kind: 'military' });
 placeFixed('xa_quarry_yard', -1025, -24, 0.4, { kit: 'xanadu', v: 0, kind: 'work' });
@@ -765,6 +784,9 @@ placeFixed('xa_monastery_violet', 638, 932, 0, { kit: 'xanadu-garden', v: 0, kin
 placeFixed('xa_monastery', 748, 952, -Math.PI * 0.5, { kit: 'xanadu-garden', v: 1, kind: 'sacred' });
 placeFixed('xa_temple_town', 748, 1048, -Math.PI * 0.5, { kit: 'xanadu-temples', v: 2, kind: 'sacred' });
 placeFixed('xa_wheel_house', 685, 1024, Math.PI, { kit: 'xanadu-garden', v: 0, kind: 'sacred' });
+// the Orders' Qiblai-style kora: a chorten between the two monasteries and a pilgrims' hostel west of the plaza
+placeFixed('qb_chorten', 690, 946, 0, { kit: 'qiblai', v: 0, kind: 'sacred' });
+placeFixed('qb_hostel', 606, 996, Math.PI * 0.5, { kit: 'qiblai', v: 0, kind: 'civic' });
 
 // D17. South Caldera Apron Orchards, Saffron Houses, Apiaries & Windmills
 for (const [ox, oz] of [[-320, 1075], [-160, 1055], [160, 1050], [320, 1070]]) {
@@ -808,18 +830,67 @@ const HOUSE_POOLS = {
   ],
   hill_artisan: [
     { key: 'xa_atl_middle', kit: 'xanadu-atitlan', wealth: 'middle', atl: true, hh: 20 },
-    { key: 'xa_atl_middle', kit: 'xanadu-atitlan', wealth: 'middle', atl: true, hh: 20 },
     { key: 'xa_atl_poor', kit: 'xanadu-atitlan', wealth: 'poor', atl: true, hh: 16 },
-    { key: 'xa_atl_rich', kit: 'xanadu-atitlan', wealth: 'rich', atl: true, hh: 22 },
+    { key: 'xa_andean_poor', kit: 'xanadu', wealth: 'poor', big: false, hh: 18 },
+    { key: 'xa_poor_c', kit: 'xanadu', wealth: 'poor', big: false, hh: 16 },
+    { key: 'xa_mid_c', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
+    { key: 'xa_mid_d', kit: 'xanadu-garden', wealth: 'middle', big: false, hh: 22 },
+    { key: 'xa_poor_d', kit: 'xanadu-garden', wealth: 'poor', big: false, hh: 12 },
     { key: 'xa_andean_mid', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
     { key: 'xa_mid_a', kit: 'xanadu', wealth: 'middle', big: false, hh: 20 },
     { key: 'xa_mid_b', kit: 'xanadu', wealth: 'middle', big: false, hh: 22 },
     { key: 'xa_poor_a', kit: 'xanadu', wealth: 'poor', big: false, hh: 18 },
     { key: 'xa_poor_b', kit: 'xanadu', wealth: 'poor', big: false, hh: 18 },
   ],
+  // Qiblai-style quarters round Erehwon's temple districts (the Lhakhang river-temple and the Prismatic Orders' kora)
+  qiblai_temple: [
+    { key: 'qb_row_poor', kit: 'qiblai', wealth: 'poor', big: false, hh: 14 },
+    { key: 'qb_row_mid', kit: 'qiblai', wealth: 'middle', big: false, hh: 20 },
+    { key: 'qb_row_mid', kit: 'qiblai', wealth: 'middle', big: false, hh: 20 },
+    { key: 'qb_corner_house', kit: 'qiblai', wealth: 'middle', big: false, hh: 22 },
+    { key: 'qb_row_rich', kit: 'qiblai', wealth: 'rich', big: false, hh: 24 },
+    { key: 'qb_shop_row', kit: 'qiblai', wealth: 'middle', big: false, hh: 20 },
+    { key: 'qb_court_house', kit: 'qiblai', wealth: 'rich', big: true, hh: 34 },
+  ],
+  // the Scrap Xanadu Artificers' District beside the Rare Devisers' fondaco (D7)
+  scrap_artificer: [
+    { key: 'xa_scrap_house', kit: 'xanadu-scrap', wealth: 'middle', big: false, hh: 18 },
+    { key: 'xa_scrap_house', kit: 'xanadu-scrap', wealth: 'middle', big: false, hh: 18 },
+    { key: 'xa_scrap_row', kit: 'xanadu-scrap', wealth: 'middle', big: false, hh: 26 },
+    { key: 'xa_scrap_glint', kit: 'xanadu-scrap', wealth: 'poor', big: false, hh: 14 },
+    { key: 'xa_scrap_row', kit: 'xanadu-scrap', wealth: 'middle', big: false, hh: 26 },
+    { key: 'xa_scrap_glint', kit: 'xanadu-scrap', wealth: 'poor', big: false, hh: 14 },
+    { key: 'xa_scrap_tank_house', kit: 'xanadu-scrap', wealth: 'poor', big: false, hh: 10 },
+    { key: 'xa_scrap_hull', kit: 'xanadu-scrap', wealth: 'poor', big: false, hh: 8 },
+  ],
 };
+// terrace rows: original Xanadu houses with ~two-tall undercrofts, <= 16 m deep on the lower tiers, <= 18 m above
+const TERRACE_POOL_LO = [
+  ['xa_poor_c', 'poor', 16, 3], ['xa_poor_b', 'poor', 18, 2], ['xa_poor_a', 'poor', 18, 2], ['xa_andean_poor', 'poor', 18, 2],
+  ['xa_mid_a', 'middle', 22, 4], ['xa_mid_c', 'middle', 24, 3], ['xa_andean_mid', 'middle', 24, 3],
+];
+const TERRACE_POOL_UP = [
+  ['xa_poor_c', 'poor', 16, 1], ['xa_poor_b', 'poor', 18, 1], ['xa_andean_poor', 'poor', 18, 1],
+  ['xa_mid_a', 'middle', 22, 3], ['xa_mid_c', 'middle', 24, 4], ['xa_andean_mid', 'middle', 24, 4],
+  ['xa_house_turk_b', 'rich', 26, 3], ['xa_shop_turk_b', 'middle', 22, 1],
+];
+function pickTerrace(rng, wy) {
+  const pool = (wy.terrace[0] === 'U' ? TERRACE_POOL_UP : TERRACE_POOL_LO).filter(e => dimOf('xanadu', e[0]).d <= wy.dMax);
+  let r = rng.next() * pool.reduce((a, e) => a + e[3], 0);
+  for (const e of pool) { r -= e[3]; if (r <= 0) return { key: e[0], kit: 'xanadu', wealth: e[1], big: false, hh: e[2] }; }
+  const e = pool[0];
+  return { key: e[0], kit: 'xanadu', wealth: e[1], big: false, hh: e[2] };
+}
+const QB_TEMPLE_QUARTERS = [{ x: 228, z: 812, r: 150 }, { x: 690, z: 985, r: 175 }];
+const SCRAP_DISTRICT = { x0: -800, x1: -688, z0: 52, z1: 176 };
+// Atitlan rows only on the lake shore and the steep bluff switchbacks (the owner, 2026-12-11)
+function atlAllowed(x, z, tag) {
+  return (H(x, z) < 12.0 && z < 80) || /Bluff Switchback|Prison/.test(tag || '');
+}
 
 function districtPool(x, z) {
+  if (x > SCRAP_DISTRICT.x0 && x < SCRAP_DISTRICT.x1 && z > SCRAP_DISTRICT.z0 && z < SCRAP_DISTRICT.z1) return 'scrap_artificer';
+  for (const Q of QB_TEMPLE_QUARTERS) if (Math.hypot(x - Q.x, z - Q.z) < Q.r) return 'qiblai_temple';
   if (z > 655 && Math.abs(x) < 465) return 'upper_royal';
   if (z < 215 && x > -900 && x < 525) return 'bazaar_trade';
   if (Math.abs(x) < 560 && z >= 215 && z <= 655) return 'hill_villa';
@@ -827,20 +898,34 @@ function districtPool(x, z) {
   return 'hill_artisan';
 }
 
-function pickHouse(rng, x, z, sl, rowPass) {
+function pickHouse(rng, x, z, sl, rowPass, tag) {
   const pName = districtPool(x, z);
   const slDeg = Math.atan(sl) * 180 / Math.PI;
+  const atlOK = atlAllowed(x, z, tag) && pName !== 'qiblai_temple' && pName !== 'scrap_artificer';
+  // the lake shore: a share of painted Atitlan rows among the harbour's Xanadu houses
+  if (atlOK && !/Bluff Switchback|Prison/.test(tag || '') && slDeg < 17.5 && rng.next() < 0.35) {
+    const r0 = rng.next();
+    if (r0 < 0.2) return { key: 'xa_atl_rich', kit: 'xanadu-atitlan', wealth: 'rich', atl: true, hh: 24 };
+    if (r0 < 0.7) return { key: 'xa_atl_middle', kit: 'xanadu-atitlan', wealth: 'middle', atl: true, hh: 20 };
+    return { key: 'xa_atl_poor', kit: 'xanadu-atitlan', wealth: 'poor', atl: true, hh: 16 };
+  }
+  if (slDeg >= 17.5 && !atlOK && pName !== 'qiblai_temple' && pName !== 'scrap_artificer') {
+    // steep ground away from the shore and the switchbacks: compact Xanadu houses on their own undercrofts
+    const steep = ['xa_poor_c', 'xa_poor_b', 'xa_mid_a', 'xa_andean_poor', 'xa_poor_a', 'xa_mid_c'];
+    const k = steep[Math.floor(rng.next() * steep.length)];
+    return { key: k, kit: 'xanadu', wealth: /poor/.test(k) ? 'poor' : 'middle', big: false, hh: /poor/.test(k) ? 18 : 22 };
+  }
   // NEW ORGANIC SLOPE RULES:
   //   • On steep >= 17 deg slopes: strongly favor stepped Atitlan masonry rows (`xa_atl_*`)!
   //   • On 10..17 deg slopes: forbid `big` (>24 m) courtyard mansions (`levelBig` rule!), use slope-sunk regular houses & Atitlan rows!
   //   • On < 10 deg benches/saddles: allow `big` badgir/courtyard villas and guild townhouses!
-  if (slDeg >= 17.5) {
+  if (slDeg >= 17.5 && atlOK) {
     const r = rng.next();
     if (pName === 'hill_villa' || r < 0.22) return { key: 'xa_atl_rich', kit: 'xanadu-atitlan', wealth: 'rich', atl: true, hh: 24 };
     if (r < 0.72) return { key: 'xa_atl_middle', kit: 'xanadu-atitlan', wealth: 'middle', atl: true, hh: 20 };
     return { key: 'xa_atl_poor', kit: 'xanadu-atitlan', wealth: 'poor', atl: true, hh: 16 };
   }
-  const pool = HOUSE_POOLS[pName].filter(item => !(slDeg >= 10.5 && item.big) && !(rowPass === 1 && item.big));
+  const pool = HOUSE_POOLS[pName].filter(item => !(slDeg >= 10.5 && item.big) && !(rowPass === 1 && item.big) && !(item.atl && !atlOK));
   const cands = pool.length ? pool : HOUSE_POOLS.hill_artisan;
   return cands[Math.floor(rng.next() * cands.length)];
 }
@@ -854,7 +939,7 @@ function canStandHouse(x, z, ry, w, d, isAtl, terr) {
   if (alphDist(x, z) < Math.max(w, d) * 0.5 + 7.5) return false;
   if (inKeepZone(x, z, w, d)) return false;
   if (hitsWay(x, z, ry, w, d, terr ? terr.wayPad : (isAtl ? 1.85 : 2.65))) return false;
-  const obb = obbMake(x, z, ry, w, d, isAtl ? 0.04 : 0.48);
+  const obb = obbMake(x, z, ry, w, d, terr ? 0.12 : isAtl ? 0.04 : 0.48);
   for (const P of placed) {
     if (obbOverlap(obb, P.obb)) return false;
   }
@@ -910,14 +995,10 @@ for (let rowPass = 0; rowPass < 2; rowPass++) {
         if (!probe) break;
         const pnx = -probe.tz * side, pnz = probe.tx * side;
         const sl = slopeAt(probe.wx + pnx * 10, probe.wz + pnz * 10, 5);
-        // terrace benches: compact Atitlan rows only (a bench holds a <= 10 m deep house between its lane and the next)
-        const tr = wy.terrace ? rng.next() : -1;
-        const pick = wy.terrace
-          ? (tr < 0.74 ? { key: 'xa_atl_middle', kit: 'xanadu-atitlan', wealth: tr < 0.2 ? 'rich' : 'middle', atl: true, hh: 20 }
-                       : { key: 'xa_atl_poor', kit: 'xanadu-atitlan', wealth: 'poor', atl: true, hh: 16 })
-          : pickHouse(rng, probe.wx + pnx * 12, probe.wz + pnz * 12, sl, rowPass);
+        // terrace benches: one row of original Xanadu houses straddling the tier's sub-step
+        const pick = wy.terrace ? pickTerrace(rng, wy) : pickHouse(rng, probe.wx + pnx * 12, probe.wz + pnz * 12, sl, rowPass, wy.tag);
         const D = dimOf(pick.kit, pick.key);
-        const gap = pick.atl ? (rng.next() < 0.16 ? 1.8 : 0.12) : (1.2 + rng.next() * 2.0);
+        const gap = wy.terrace ? (0.25 + rng.next() * 0.9) : pick.atl ? (rng.next() < 0.16 ? 1.8 : 0.12) : (1.2 + rng.next() * 2.0);
         const centerS = cursor + gap + D.w * 0.5;
         const at = pointOnWayAt(pts, cum, centerS);
         if (!at) break;
@@ -940,7 +1021,7 @@ for (let rowPass = 0; rowPass < 2; rowPass++) {
             kind: 'house',
             wealth: pick.wealth,
             atl: !!pick.atl,
-            obb: obbMake(hx, hz, hry, D.w, D.d, pick.atl ? 0.04 : 0.48)
+            obb: obbMake(hx, hz, hry, D.w, D.d, wy.terrace ? 0.12 : pick.atl ? 0.04 : 0.48)
           });
           totalPeople += (pick.hh || 20);
           cursor = centerS + D.w * 0.5;

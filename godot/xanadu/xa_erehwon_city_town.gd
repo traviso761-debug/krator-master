@@ -1,6 +1,6 @@
 extends RefCounted
-## Erehwon City's Godot-native hybrid capital builder (`s57bkv9741`, pop. ~35,000, ~2,430 lots across 7 kits:
-## `xanadu`, `xanadu-garden`, `xanadu-citadel`, `xanadu-atitlan`, `xanadu-temples`, `dasri`, `iziz-vernacular`).
+## Erehwon City's Godot-native hybrid capital builder (`s57bkv9741`, pop. ~35,000, ~2,440 lots across 9 kits:
+## `xanadu`, `xanadu-garden`, `xanadu-citadel`, `xanadu-atitlan`, `xanadu-temples`, `dasri`, `iziz-vernacular`, `qiblai`, `xanadu-scrap`).
 ## Builds:
 ##   1. MultiMesh-batched urban buildings, Citadel palaces/walls, Iziz & Dasri Trade Mission / Embassy Compound,
 ##      slope-sunk vernacular homes (`~cellar/one/two`), and neighbor-aware mural-painted Atitlan terraces (`xa_atl_*`),

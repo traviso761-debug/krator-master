@@ -104,6 +104,9 @@ python tools/harness.py lock --lane rtx '--' $godot --path godot res://xanadu_op
   `python tools/kit_pack.py --export-glb xanadu-atitlan --out godot/data/xanadu-lake/kits`, and
   `python tools/kit_pack.py --export-glb xanadu --variants 4 --only <towns.json xanadu_keys, base keys before "~", comma list> --out godot/data/xanadu-lake/kits`
   (without `--only` the pack is 1 GB).
+  Erehwon City also draws the Qiblai pack (its temple quarters) and the Scrap Xanadu pack (the Artificers' District):
+  `python tools/kit_pack.py --export-glb qiblai --out godot/data/xanadu-lake/kits` and
+  `python tools/kit_pack.py --export-glb xanadu-scrap --variants 3 --out godot/data/xanadu-lake/kits`.
 - `godot/data/xanadu-lake/towns.json` and `ground/weaver.f32` are committed with each change; only Weaver's entry should move
   (compare the other towns before committing).
 - Commit with `python tools/commit.py -F <message file>`; never commit `.uid` files; stop if C: has under 20 GB free.

@@ -113,33 +113,43 @@ def bake_erehwon_city(sample):
     w_berth = w_qx * smoothstep(-24.0, -34.0, Z) * (1.0 - smoothstep(-65.0, -90.0, Z))
     H = H + (-523.2 - H) * (w_berth * 0.85)
 
-    # 3–5. TERRACED AMPHITHEATRE (rework 2026-12-11, the owner: "more terraces / less steep ... tall but built-upon, a good
-    #      view of the gate at the top"). The two smooth 52-60 deg grass walls (66.7 m over 38 m, 83.5 m over 64 m) become
-    #      stepped tiers, each a level bench (a lane + a row of houses backed into the next riser) and a short stone riser,
-    #      over a longer run (the Char-Bagh basin now ends at Z 148, the Citadel's north wall moves back to Z 404):
-    #      • Lower Formal Char-Bagh Basin (Z = 34..148): -512.2 -> -503.6 m
-    #      • 5 Lower Terraces (Z = 148..226): -503.6 -> -436.0 m (13.5 m a tier over 15.6 m)
+    # 3–5. TERRACED AMPHITHEATRE (2026-12-11, the owner: "more terraces / less steep ... tall but built-upon, a good view of
+    #      the gate at the top", then: "those terraces should primarily be of original Xanadu architecture"). Xanadu's houses
+    #      are 13-18 m deep and climb a slope on their own undercrofts (~cellar .. ~two-tall, up to 7.2 m), so each tier is
+    #      made for one row of them:  a level LANE bench (lane + the houses' front halves) -> a 7.25 m SUB-STEP under the
+    #      houses' middles (their ~two-tall undercroft takes it: street door on the lane, back door on the ledge) -> a level
+    #      LEDGE (the houses' back halves and a back alley) -> the tier's tall MAIN RISER behind the roofs, which the
+    #      houses' own height (undercroft + 6.5-20 m) mostly hides.  Citadel north wall at Z 404.
+    #      • Lower Formal Char-Bagh Basin (Z = 34..148): -512.2 -> -505.0 m
+    #      • 3 Lower Terraces (Z = 148..226): -505.0 -> -436.0 m (23 m a tier over 26 m)
     #      • Mid-Bluff Grand Bath & Temple Terrace (Z = 226..304): flat -436.0 m
-    #      • 6 Upper Terraces (Z = 304..392): -436.0 -> -352.5 m (13.9 m a tier over 14.7 m)
+    #      • 3 Upper Terraces (Z = 304..392): -436.0 -> -352.5 m (27.8 m a tier over 29.3 m)
     #      • Walled Imperial Citadel Acropolis Plateau (Z = 392..655): -352.5 -> -348.0 m
     wave_flank = (12.0 * np.sin(X / 66.0) + 6.0 * np.cos(X / 32.0)) * smoothstep(260.0, 340.0, np.abs(X))
 
-    LOW_Z0, LOW_Z1, LOW_N = 148.0, 226.0, 5
-    UP_Z0, UP_Z1, UP_N = 304.0, 392.0, 6
+    LOW_Z0, LOW_Z1, LOW_N = 148.0, 226.0, 3
+    UP_Z0, UP_Z1, UP_N = 304.0, 392.0, 3
     Y_BASIN0, Y_LOW0, Y_MID, Y_CIT = -512.2, -505.0, -436.0, -352.5   # (Y_LOW0: the old basin's own height at Z 148)
-    RISER_FRAC = 0.34          # a tier's riser: its first third, eased; the rest a level bench
+    LANE_OFF = 2.4             # a tier's lane centre, metres in from the foot of the riser below it (lay_erehwon_city.js)
+    SUB_H, SUB_S0, SUB_S1 = 7.25, 9.5, 12.5   # the sub-step under the houses' middles
+    MAIN_W_LO, MAIN_W_UP = 5.0, 5.8            # the main riser's run at the back of a tier
 
-    def terraces(Zs, z0, z1, n, y0, y1):
+    def ease(e):
+        e = np.clip(e, 0.0, 1.0)
+        return e * e * (3.0 - 2.0 * e)
+
+    def terraces(Zs, z0, z1, n, y0, y1, main_w):
         run = (z1 - z0) / n
         rise = (y1 - y0) / n
         t = np.clip((Zs - z0) / run, 0.0, n - 1e-6)
         k = np.floor(t)
-        e = np.clip((t - k) / RISER_FRAC, 0.0, 1.0)
-        return y0 + rise * (k + e * e * (3.0 - 2.0 * e))
+        s = (t - k) * run
+        return (y0 + rise * k + SUB_H * ease((s - SUB_S0) / (SUB_S1 - SUB_S0))
+                + (rise - SUB_H) * ease((s - (run - main_w)) / main_w))
 
     zf = Z - np.maximum(wave_flank * 0.5, -2.0)   # the flanks' tiers wander a little with the natural spurs (<= 2 m north: the basin's rows stay level)
-    y_low = terraces(zf, LOW_Z0, LOW_Z1, LOW_N, Y_LOW0, Y_MID)
-    y_up = terraces(zf, UP_Z0, UP_Z1, UP_N, Y_MID, Y_CIT)
+    y_low = terraces(zf, LOW_Z0, LOW_Z1, LOW_N, Y_LOW0, Y_MID, MAIN_W_LO)
+    y_up = terraces(zf, UP_Z0, UP_Z1, UP_N, Y_MID, Y_CIT, MAIN_W_UP)
     y_cp = Y_CIT + 4.5 * np.clip((zf - UP_Z1) / 267.0, 0.0, 1.0)
 
     # The pre-terrace smooth amphitheatre profile, kept unchanged for the Char-Bagh basin and for the far flanks (|X| > 450)
@@ -174,13 +184,13 @@ def bake_erehwon_city(sample):
     H = H + (y_prof - H) * (w_lat * w_zspan * 0.95)
 
     # 5a. Stair alleys straight up the tiers (lay_erehwon_city.js `Terrace Stair Alley`): graded through every terrace
-    #     lane's own level at the lane's centre, so a lane crossing an alley stays level and the flights between are ~41 deg
+    #     lane's own level at the lane's centre, so a lane crossing an alley stays level and the flights between are ~42 deg
     lo_run, up_run = (LOW_Z1 - LOW_Z0) / LOW_N, (UP_Z1 - UP_Z0) / UP_N
     lo_rise, up_rise = (Y_MID - Y_LOW0) / LOW_N, (Y_CIT - Y_MID) / UP_N
-    lo_zs = [LOW_Z0 + lo_run * (RISER_FRAC - 1.0) + 2.4] + [LOW_Z0 + lo_run * (k + RISER_FRAC) + 2.4 for k in range(LOW_N)]
-    lo_ys = [Y_LOW0] + [Y_LOW0 + lo_rise * (k + 1) for k in range(LOW_N)]
-    up_zs = [UP_Z0 + up_run * (RISER_FRAC - 1.0) + 2.4] + [UP_Z0 + up_run * (k + RISER_FRAC) + 2.4 for k in range(UP_N)]
-    up_ys = [Y_MID] + [Y_MID + up_rise * (k + 1) for k in range(UP_N)]
+    lo_zs = [LOW_Z0 + lo_run * k + LANE_OFF for k in range(LOW_N)] + [LOW_Z1 + 1.0]
+    lo_ys = [Y_LOW0 + lo_rise * k for k in range(LOW_N)] + [Y_MID]
+    up_zs = [UP_Z0 + up_run * k + LANE_OFF for k in range(UP_N)] + [UP_Z1 + 1.0]
+    up_ys = [Y_MID + up_rise * k for k in range(UP_N)] + [Y_CIT]
     y_al_lo = np.interp(zf, lo_zs, lo_ys)
     y_al_up = np.interp(zf, up_zs, up_ys)
     w_al_lo_z = smoothstep(lo_zs[0] - 6.0, lo_zs[0], zf) * (1.0 - smoothstep(lo_zs[-1], lo_zs[-1] + 6.0, zf))
@@ -194,7 +204,7 @@ def bake_erehwon_city(sample):
 
     # 6. The Golden Way: one grand axial stair straight up through every tier (X in [-10, +10], eased to 22), a level landing at the
     #    Mid-Bluff and before the Palace Gate (Z 382..393), so the gate stands in full view from the Lake Gate quays
-    #    Flight 1: Z = 140 -> 218 (-505.0 m -> -436.0 m, 41.5 deg); Flight 2: Z = 297 -> 385 (-436.0 m -> -352.5 m, 43.5 deg)
+    #    Flight 1: Z = 150 -> 225 (-505.0 m -> -436.0 m, 41.5 deg); Flight 2: Z = 306 -> 391 (-436.0 m -> -352.5 m, 43.5 deg)
     gw_x = 1.0 - smoothstep(10.0, 22.0, np.abs(X))   # a 20 m stair, the terraces' houses close on either side
     gw1_z = smoothstep(132.0, 142.0, Z) * (1.0 - smoothstep(224.0, 234.0, Z))
     # (graded like the stair alleys: a landing level with every terrace lane where the lane meets the stair)

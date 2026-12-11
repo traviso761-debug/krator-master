@@ -286,12 +286,12 @@ func _run_audits() -> void:
 		"reached=%s ticks=%d end=%s hit=%s" % [str(r_sw_east["reached"]), int(r_sw_east["ticks"]), str(r_sw_east["end_pos"]), str(r_sw_east.get("hit_collider", ""))])
 
 	# the terraced amphitheatre (2026-12-11): a level contour lane along the 2nd lower bench, and a stair alley up all 5 tiers
-	var r_lane := await _walk_route(er_xf, [[-262, 171.3], [-200, 171.3], [-140, 171.3], [-62, 171.3]])
-	ok("Walk 1b: Along Terrace Lane L2 West (level bench between Atitlan rows)",
+	var r_lane := await _walk_route(er_xf, [[-262, 176.4], [-200, 176.4], [-140, 176.4], [-62, 176.4]])
+	ok("Walk 1b: Along Terrace Lane L2 West (level bench before a row of Xanadu houses)",
 		bool(r_lane["reached"]) and int(r_lane["headroom_hits"]) == 0,
 		"reached=%s headroom_hits=%d end=%s" % [str(r_lane["reached"]), int(r_lane["headroom_hits"]), str(r_lane["end_pos"])])
-	var r_alley := await _walk_route(er_xf, [[-150, 140], [-150, 155.7], [-150, 171.3], [-150, 186.9], [-150, 202.5], [-150, 220]])
-	ok("Walk 1c: Climb Terrace Stair Alley L -150 from the Char-Bagh basin to the Mid-Bluff",
+	var r_alley := await _walk_route(er_xf, [[-150, 140], [-150, 150.4], [-150, 176.4], [-150, 202.4], [-150, 224]])
+	ok("Walk 1c: Climb Terrace Stair Alley L -150 from the Char-Bagh basin to the Mid-Bluff (3 tiers)",
 		bool(r_alley["reached"]) and not r_alley.has("sank_at"),
 		"reached=%s ticks=%d end=%s min_y=%.1f sank_at=%s" % [str(r_alley["reached"]), int(r_alley["ticks"]), str(r_alley["end_pos"]), float(r_alley["min_y"]), str(r_alley.get("sank_at", "-"))])
 
