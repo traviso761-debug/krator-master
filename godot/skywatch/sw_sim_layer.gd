@@ -5537,6 +5537,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	var spots: Array = dst_p["spots"] as Array
 	var has_custom: bool = dec.get("custom_spot") is Vector3
 	var dst_spot: Vector3 = (dec["custom_spot"] as Vector3) if has_custom else (spots[(int(c["idx"]) + int(now_min)) % spots.size()] as Vector3)
+	var prev_act: String = str(c["act"])
 
 	c["act"] = str(dec["act"])
 	c["errand_kind"] = str(dec.get("errand_kind", ""))
@@ -5569,6 +5570,15 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 	if c.get("venues_visited") is Dictionary:
 		(c["venues_visited"] as Dictionary)[dst_id] = int((c["venues_visited"] as Dictionary).get(dst_id, 0)) + 1
 
+	# another task in the place it is already in: the same business goes on where it stands; other business there it
+	# walks to (before, it was set on another of the place's spots at once, up to 38 m off: the sim audit, C2)
+	var walk_here: bool = false
+	if src_id == dst_id and not snap_in_progress and not has_custom and not bool(c["at_eyepiece"]) and not bool(dec.get("walk_in_place", false)):
+		if str(c["act"]) == prev_act and c.get("spot") is Vector3:
+			dst_spot = c["spot"] as Vector3
+		elif (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
+			walk_here = true
+
 	var pts: Array[Vector3] = []
 	var snaps: Array[bool] = []
 	if src_id != dst_id and places.has(src_id):
@@ -5583,7 +5593,7 @@ func _assign_task(c: Dictionary, dec: Dictionary, now_min: float, snap_in_progre
 			snaps.append(bool(nd["snap"]))
 		pts.append(dst_spot)
 		snaps.append((not bool(c["exact_y"])) and (not bool(dst_p["indoor"])) and float(dst_spot.y) < 12.0)
-	elif bool(dec.get("walk_in_place", false)) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
+	elif (bool(dec.get("walk_in_place", false)) or walk_here) and (c["pos"] as Vector3).distance_to(dst_spot) > 0.4:
 		# a walk within one place (a porter between the dock's door, a cart and the store): straight, by the points given
 		pts.append(c["pos"] as Vector3)
 		snaps.append(false)
