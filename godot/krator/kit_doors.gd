@@ -381,11 +381,81 @@ static func add_building_doors(rig: Dictionary, info: Dictionary, with_collision
 		var rec := _portal_to_door_record(pd, lot_xf, door_id, def_open)
 		if rec.is_empty():
 			continue
-		var ent := _spawn_door_node(rig, rec, info, with_collision)
+		var ent := _lazy_door_entry(rig, rec, info, with_collision) if bool(rig.get("lazy", false)) else _spawn_door_node(rig, rec, info, with_collision)
 		if not ent.is_empty():
 			added.append(ent)
 			d_idx += 1
 	return added
+
+
+## LAZY DOOR RIGS (perf pass 2026-12-11; rig["lazy"] = true): a door is its record and its state (open, target, lock) only;
+## its leaf meshes and collider are made by stream() when the eye comes within the rig's radius and freed past 1.5 times it.
+## Erehwon City's 6,655 doors were 42,000 nodes made up front
+static func _lazy_door_entry(rig: Dictionary, rec: Dictionary, meta_info: Dictionary, with_collision: bool) -> Dictionary:
+	if not rig.has("active"):
+		rig["active"] = []
+	var init_open := clampf(float(rec.get("open", 0.0)), 0.0, 1.0)
+	var entry := {
+		"id": str(rec.get("id", "")),
+		"node": null,
+		"leaf_nodes": [],
+		"body": null,
+		"col_shapes": [],
+		"rec": rec,
+		"open": init_open,
+		"target": init_open,
+		"dir": 1.0,
+		"kit_id": str(meta_info.get("kit_id", "")),
+		"culture": str(meta_info.get("culture", "")),
+		"piece_key": str(meta_info.get("piece_key", "")),
+		"building_name": str(meta_info.get("building_name", meta_info.get("piece_key", ""))),
+		"glazed": false,
+		"pass_open": not bool(rec.get("locked", false)),
+		"active_list": rig["active"],
+		"_in_active": false,
+		"rig_root": rig.get("root"),
+		"lazy_meta": {"kit_id": str(meta_info.get("kit_id", "")), "culture": str(meta_info.get("culture", "")),
+			"piece_key": str(meta_info.get("piece_key", "")), "building_name": str(meta_info.get("building_name", ""))},
+		"lazy_collision": with_collision,
+	}
+	(rig["doors"] as Array).append(entry)
+	return entry
+
+
+## a lazy rig's doors near `eye_local` (the rig root's frame) made, far ones freed; returns the doors standing
+static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
+	if rig.is_empty() or not bool(rig.get("lazy", false)):
+		return 0
+	var r2_in := radius * radius
+	var r2_out := (radius * 1.5) * (radius * 1.5)
+	var n := 0
+	for e_v: Variant in (rig.get("doors", []) as Array):
+		var ent: Dictionary = e_v
+		var p0 := KDoor.p0_of(ent["rec"])
+		var d2 := p0.distance_squared_to(eye_local)
+		var dn: Variant = ent.get("node")
+		var live := dn != null and is_instance_valid(dn)
+		if not live and d2 < r2_in:
+			var built := _spawn_door_node({"root": rig.get("root"), "doors": [], "active": rig.get("active", [])}, ent["rec"], ent.get("lazy_meta", {}), bool(ent.get("lazy_collision", true)))
+			if built.is_empty():
+				continue
+			for k: String in ["node", "leaf_nodes", "body", "col_shapes", "glazed"]:
+				ent[k] = built[k]
+			(built["node"] as Node3D).set_meta("krator_door_entry", ent)
+			if built["body"] != null:
+				(built["body"] as Node3D).set_meta("krator_door_entry", ent)
+			_pose_entry(ent)
+			live = true
+		elif live and d2 > r2_out:
+			(dn as Node).queue_free()
+			ent["node"] = null
+			ent["leaf_nodes"] = []
+			ent["body"] = null
+			ent["col_shapes"] = []
+			live = false
+		if live:
+			n += 1
+	return n
 
 
 static func add_world_doors(rig: Dictionary, world_root: Node3D, with_collision := true) -> int:
@@ -471,11 +541,14 @@ static func _pose_entry(entry: Dictionary) -> void:
 
 
 static func door_world_pos(entry: Dictionary) -> Vector3:
-	var dn: Node3D = entry.get("node") as Node3D
+	var dn: Node3D = entry.get("node") as Node3D if is_instance_valid(entry.get("node")) else null
 	var rec: Dictionary = entry.get("rec", {})
 	var p0 := KDoor.p0_of(rec)
 	if dn != null and dn.is_inside_tree():
 		return dn.to_global(p0)
+	var rr: Variant = entry.get("rig_root")
+	if rr != null and is_instance_valid(rr) and (rr as Node3D).is_inside_tree():
+		return (rr as Node3D).to_global(p0)
 	return p0
 
 

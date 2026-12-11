@@ -16,8 +16,11 @@ extends RefCounted
 
 const EsInteriors := preload("res://esper/es_interiors.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const COL := "catalog-props"
-const CELL_M := 40.0
+## a MultiMesh a piece a CELL_M cell (perf pass 2026-12-11: 40 m cells made 22,000 furniture MultiMeshes in Erehwon City alone;
+## draw() widens each one's visibility range by the cell's half-diagonal, so a piece at the eye still stands)
+const CELL_M := 96.0
 const PACK_DIR := "res://data/xanadu/props"
 const KIT_DIRS := ["res://data/xanadu-lake/kits", "res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits"]
 static var _cache_mutex := Mutex.new()
@@ -954,7 +957,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 	var root := Node3D.new()
 	root.name = node_name
 	parent.add_child(root)
-	var body := StaticBody3D.new()
+	var body: StaticBody3D = XaShapeBody.new()   # a box a piece, straight onto the physics server (no node a piece)
 	body.name = node_name + "Colliders"
 	root.add_child(body)
 	var by_piece := {}
@@ -986,7 +989,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			mmi.name = "%s_s%d" % [gkey.replace("@", "_").replace(",", "_"), si]
 			mmi.multimesh = mm
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = vis_end
+			mmi.visibility_range_end = vis_end + CELL_M * 0.71   # measured from the cell's centre: its half-diagonal more
 			root.add_child(mmi)
 			si += 1
 		var m: Dictionary = P["meta"]
@@ -1005,10 +1008,7 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 		_cache_mutex.unlock()
 		for xf_v: Variant in xfs:
 			var xf: Transform3D = xf_v
-			var cs := CollisionShape3D.new()
-			cs.shape = bs
-			cs.transform = Transform3D(xf.basis, xf.origin + Vector3(0.0, size.y * 0.5, 0.0))
-			body.add_child(cs)
+			body.call("queue_shape", bs, Transform3D(xf.basis, xf.origin + Vector3(0.0, size.y * 0.5, 0.0)))
 			stats["colliders"] += 1
 		stats["pieces"] += xfs.size()
 	return root

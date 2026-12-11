@@ -3218,6 +3218,7 @@ const WORLD_KEY_ALIASES: Dictionary = {
 	"castra": "war-camps",
 }
 
+const _GlbTexShare := preload("res://krator/glb_tex_share.gd")
 static var _proto_cache: Dictionary = {}   # glb_path -> Node3D (with colliders already converted & loop modes set)
 static var _wav_cache: Dictionary = {}     # audio_kind -> AudioStreamWAV
 
@@ -3335,8 +3336,10 @@ static func _instantiate_cached_glb(glb_path: String) -> Node3D:
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		var abs_p := ProjectSettings.globalize_path(glb_path)
+		var tex_h := _GlbTexShare.image_hashes(abs_p)
 		if doc.append_from_file(abs_p, state) != OK:
 			return null
+		_GlbTexShare.share(state, tex_h)   # the stations embed the same library textures: one copy each, not one a GLB
 		var proto := doc.generate_scene(state) as Node3D
 		if proto == null:
 			return null

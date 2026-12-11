@@ -271,6 +271,11 @@ func _run_suite() -> void:
 		var outside_p := lot_xf * (f_pos + Vector3(0.0, 0.12, 0.78))
 		var inside_p := lot_xf * (f_pos + Vector3(0.0, 0.12, -0.85))
 
+		# the open world's door rig is lazy (perf pass 2026-12-11): stream its leaves and colliders round the door first, as
+		# esper.gd's 4 Hz lighting tick does in play
+		KratorMultikitCity.update_lighting(bldgs_nd, outside_p, 0.6)
+		await physics_frame
+
 		# Stand on front stoop outside shut front door & settle onto floor
 		tw.global_position = outside_p
 		tw.velocity = Vector3.ZERO

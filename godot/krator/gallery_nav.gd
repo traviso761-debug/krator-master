@@ -59,6 +59,7 @@ const ALIASES := {
 	"lab:jobs": "lab:trade",
 	"native:xanadu-sphere-01": "native:greater-xanadu",
 	"native:xanadu-sphere": "native:greater-xanadu",
+	"native:xanadu-rift": "native:greater-xanadu",   # retired pre-alpha East Rift overworld (xanadu_rift.tscn)
 }
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
@@ -146,15 +147,6 @@ const CURATED := {
 		"scene": "res://xanadu_lake_town.tscn",
 		"data_dir": "res://data/xanadu-lake",
 		"blurb": "All 20 Erehwon Lake Towns plus Grēt-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
-	},
-	"native:xanadu-rift": {
-		"name": "East Rift & Xanadu Province Overworld",
-		"section": "openworld",
-		"source": "godot/xanadu_rift.gd",
-		"tag": "Godot Native · Overworld",
-		"scene": "res://xanadu_rift.tscn",
-		"data_dir": "res://data/sim",
-		"blurb": "Province overworld connecting Lake Erehwon, Qiblai, Strongbow Scarp, Lāitwāl, Gihon, the Marches watch forts, and the Catch-Bowl Gateway, with live pack-glyptodont Great Caravans and Fifth accounting.",
 	},
 	"native:strongbow": {
 		"name": "Strongbow — Cliff Arcology & Scarp Lift",

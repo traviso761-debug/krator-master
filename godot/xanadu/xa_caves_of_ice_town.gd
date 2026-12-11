@@ -5,6 +5,7 @@ extends RefCounted
 ## `Longsong_QuietVaultStele`, `Pilgrim_XanaduCircuitChortenPillar`) live in the unit's own local frame `(0, 0)`,
 ## seated against a live `ext_height(x, z)` callable so the unit can be dropped at ANY `[x, z]` pin later.
 
+const _GlbTexShare := preload("res://krator/glb_tex_share.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
@@ -159,14 +160,23 @@ static func extract_glb_node(glb_path: String, root_name: String) -> Node3D:
 	f.close()
 	var doc := GLTFDocument.new()
 	var gst := GLTFState.new()
+	var tex_h := _GlbTexShare.image_hashes(glb_path)
 	if doc.append_from_file(glb_path, gst) != OK:
 		return null
+	_GlbTexShare.share(gst, tex_h)
+	# one prop of a world kit: generate that subtree only, not every prop in the file (perf pass 2026-12-11)
+	var pruned := _GlbTexShare.keep_only_node(gst, root_name)
 	var sc: Node = doc.generate_scene(gst)
 	if sc == null:
 		return null
 	XaInteriorBuilder.sanitize_runtime_gltf(sc)
 	if root_name.is_empty():
 		return sc as Node3D
+	if pruned and sc.get_child_count() == 1 and sc.get_child(0) is Node3D:
+		var only := sc.get_child(0) as Node3D
+		sc.remove_child(only)
+		sc.free()
+		return only
 	var target := sc.find_child(root_name, true, false)
 	if target == null:
 		target = sc.find_child(root_name.validate_node_name(), true, false)

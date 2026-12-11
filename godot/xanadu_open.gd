@@ -413,6 +413,7 @@ func _setup_world() -> void:
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
 		region.call("set_town_cuts", all_cuts)
+	_register_shared_city()
 	if drawn and not OS.get_cmdline_user_args().has("--no-town-lods"):
 		town_lods = XaTownLods.new()
 		if int(town_lods.call("setup", town_root, lake_towns, erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, south_sites_mount)) > 0:
@@ -1086,6 +1087,42 @@ func _next_batch_job() -> void:
 	if bool((_batch_jobs[_batch_i] as Dictionary).get("open_nearest_door", false)):
 		toggle_nearest_door(float((_batch_jobs[_batch_i] as Dictionary).get("open_door_range", 8.0)))
 	_batch_wait = maxi(_batch_wait, 90)
+
+
+## THE SHARED CITY (perf pass 2026-12-11; xsphere/xs_lake_town_build.gd set_shared_city): one KratorMultikitCity for every
+## settlement mount, holding the union of all their lots' protos, so each kit pack is parsed and prepared once instead of
+## once per mount (six copies of the ~2.5 GB of Xanadu packs paged a 16 GB machine down to 2 fps in Erehwon)
+func _shared_city_lots() -> Array:
+	var u: Array = []
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			u.append_array((((T_v as Dictionary)["town"]) as Dictionary).get("lots", []) as Array)
+	if south_sites_mount != null:
+		u.append_array(south_sites_mount.get("_all_proto_lots") as Array)
+	for m_v: Variant in [erehwon_mount, pher_mount, thalaba_mount, caves_of_ice_mount]:
+		if m_v == null:
+			continue
+		var ld: Dictionary = (m_v as RefCounted).get("laid")
+		u.append_array(ld.get("lots", []) as Array)
+		u.append_array(ld.get("garden_lots", []) as Array)
+		var boats: Variant = ld.get("boats", [])
+		if boats is Array:
+			u.append_array(boats as Array)
+		elif boats is Dictionary:
+			for g_v: Variant in (boats as Dictionary).values():
+				if g_v is Array:
+					u.append_array(g_v as Array)
+	return u
+
+
+func _register_shared_city() -> void:
+	if OS.get_cmdline_user_args().has("--no-shared-city"):
+		XsLakeTownBuild.clear_shared_city()
+		return
+	var t0 := Time.get_ticks_msec()
+	var lots := _shared_city_lots()
+	var city := XsLakeTownBuild.set_shared_city(XsLakeTownBuild.kit_dir(), lots)
+	metrics["shared_city"] = {"protos": city.only_protos.size(), "lots": lots.size(), "ms": Time.get_ticks_msec() - t0}
 
 
 func _mount_all_basin_towns() -> void:

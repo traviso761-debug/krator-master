@@ -9,6 +9,7 @@ const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const EsTown := preload("res://esper/es_town.gd")
 
 const LAKE_LVL := -520.0
@@ -34,8 +35,68 @@ static func page_lots(town: Dictionary) -> Array:
 	return out
 
 
+## THE SHARED CITY (perf pass 2026-12-11): every settlement mount in the open world (the 20 lake towns, the south sites,
+## Erehwon City, Pher, Thalaba, the Caves of Ice) used to build its own KratorMultikitCity, so each parsed the same kit packs
+## (xanadu.glb alone is ~950 MB) into its own copies: up to six of them in RAM and VRAM, 7+ GB on a 16 GB machine, and the
+## OS paging the game to 2 fps standing in Erehwon. Registered once with the union of every mount's lots, new_city() hands
+## the one city to every caller, so each pack is parsed and prepared once. The mounts' builds are serialized (xanadu_open.gd
+## runs one mount task at a time), so the city is never used by two threads at once.
+static var _shared_city: KratorMultikitCity = null
+static var _shared_dir := ""
+
+
+static func _proto_key(L: Dictionary) -> String:
+	return "%s:%s#%d" % [str(L.get("kit", "xanadu")), str(L.get("key", "")), int(L.get("v", 0))]
+
+
+## register the province-wide city (not loaded yet: its packs parse on the first mount's worker). `lots` the union of every
+## mount's lots (only kit, key and v are read)
+static func set_shared_city(kdir: String, lots: Array) -> KratorMultikitCity:
+	var city := KratorMultikitCity.new(kdir, "xanadu")
+	city.keep_arrays = false   # the open world never slices a lot under construction: its surfaces live on the GPU only
+	city.lazy_lighting = true  # each building's fixture lights made only as the eye comes near (KitLighting lazy rig)
+	city.light_full_m = 80.0
+	city.light_fade_m = 110.0
+	city.lazy_doors = true     # door leaves and colliders only within 60 m (KratorKitDoors.stream)
+	city.chunk_m = 96.0        # building MultiMeshes in 96 m cells: frustum, distance and shadow culling per cell
+	city.small_vis_m = 0.0     # no visibility range on building chunks: Godot checks every ranged instance every frame
+	for L_v: Variant in lots:
+		if L_v is Dictionary and str((L_v as Dictionary).get("key", "")) != "":
+			city.only_protos[_proto_key(L_v)] = true
+	_shared_city = city
+	_shared_dir = kdir
+	KratorMultikitCity._ensure_keep_ext()   # the parse preflight registered on the main thread, before any worker parses
+	return city
+
+
+static func shared_city() -> KratorMultikitCity:
+	return _shared_city
+
+
+static func clear_shared_city() -> void:
+	_shared_city = null
+	_shared_dir = ""
+
+
 ## a city holding the protos of every lot given (one for many towns: the lake pack is 0.5 GB, parsed once)
 static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
+	if _shared_city != null and _shared_dir == kdir:
+		var kits_s := {}
+		var late := 0
+		for L_v: Variant in lots:
+			var L: Dictionary = L_v
+			var pk := _proto_key(L)
+			var kid := str(L.get("kit", "xanadu"))
+			if not _shared_city.only_protos.has(pk):
+				_shared_city.only_protos[pk] = true
+				if _shared_city.loaded_kits.has(kid):
+					late += 1
+			kits_s[kid] = true
+		if late > 0:
+			push_warning("xs_lake_town_build: %d protos asked of the shared city after their pack loaded (drawn as variant 0 or massing)" % late)
+		for k_v: Variant in kits_s.keys():
+			_shared_city.ensure_kit(str(k_v))
+		return _shared_city
 	var city := KratorMultikitCity.new(kdir, "xanadu")
 	var kits := {}
 	for L_v: Variant in lots:
@@ -57,8 +118,9 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	st["lots_placed"] = int(rep.get("standing_lots", 0))
 	st["massing_lots"] = int(rep.get("massing_lots", 0))
 	st["kit_lots"] = int(st["lots_placed"]) - int(st["massing_lots"])
-	# volumetric BoxShape3D colliders per building
-	var body := StaticBody3D.new()
+	# volumetric BoxShape3D colliders per building (XaShapeBody: the hollow rooms' thousands of walls go straight onto the
+	# physics server as the town enters the tree, not as CollisionShape3D nodes)
+	var body: StaticBody3D = XaShapeBody.new()
 	body.name = "TownColliders"
 	parent.add_child(body)
 	var nb := 0

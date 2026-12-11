@@ -98,31 +98,51 @@ static func noise_texture() -> ImageTexture:
 
 static var _last_aridity := 0.0
 static var _last_wind_ang := 0.0
+## the noise texture bound to the k_weather_noise global (perf fix 2026-12-11): rebinding a TEXTURE global marks every
+## material that reads globals dirty and rebuilds its uniform set, so set_climate binding it every frame (from kair.gd and
+## atmos_fx.gd) cost a frame-wide stall that grew with every material loaded (~250 ms standing in Erehwon City). It is
+## bound once; k_weather (a vec4, cheap) is only written when it changes.
+static var _noise_bound: RID = RID()
+static var _last_k_weather := Vector4(-1.0, -1.0, -1.0, -1.0)
+
+
+static func _bind_noise() -> void:
+	var t := noise_texture()
+	if t.get_rid() != _noise_bound:
+		_noise_bound = t.get_rid()
+		RenderingServer.global_shader_parameter_set("k_weather_noise", t)
+
+
+static func _set_k_weather(v: Vector4) -> void:
+	if v.is_equal_approx(_last_k_weather):
+		return
+	_last_k_weather = v
+	RenderingServer.global_shader_parameter_set("k_weather", v)
 
 
 # the globals, from a look (krator/look.gd): weather (the stack's strength, 0 is off), wet, aridity, and optional wind
 static func apply(spec: Dictionary) -> void:
 	var k := clampf(float(spec.get("weather", 0.0)), 0.0, 1.5)
 	if k > 0.0:
-		RenderingServer.global_shader_parameter_set("k_weather_noise", noise_texture())
+		_bind_noise()
 	_last_aridity = clampf(float(spec.get("aridity", 0.0)), 0.0, 1.0)
 	_last_wind_ang = float(spec.get("wind_angle", _last_wind_ang))
-	RenderingServer.global_shader_parameter_set("k_weather", Vector4(k, clampf(float(spec.get("wet", 0.0)), 0.0, 1.0), _last_aridity, _last_wind_ang))
+	_set_k_weather(Vector4(k, clampf(float(spec.get("wet", 0.0)), 0.0, 1.0), _last_aridity, _last_wind_ang))
 
 
 # how wet the world is, 0..1 (krator/sky.gd's weather.wet, when a host passes it on); keeps current aridity & wind angle
 static func set_wet(k: float, wet: float) -> void:
-	RenderingServer.global_shader_parameter_set("k_weather", Vector4(clampf(k, 0.0, 1.5), clampf(wet, 0.0, 1.0), _last_aridity, _last_wind_ang))
+	_set_k_weather(Vector4(clampf(k, 0.0, 1.5), clampf(wet, 0.0, 1.0), _last_aridity, _last_wind_ang))
 
 
 # full climate update for arid/desert hosts: strength, wetness, aridity (0 temperate .. 1 desert), and wind vector
 static func set_climate(k: float, wet: float, aridity: float, wind := Vector2(1.0, 0.0)) -> void:
 	if k > 0.0:
-		RenderingServer.global_shader_parameter_set("k_weather_noise", noise_texture())
+		_bind_noise()
 	_last_aridity = clampf(aridity, 0.0, 1.0)
 	if wind.length_squared() > 1e-6:
 		_last_wind_ang = atan2(wind.y, wind.x)
-	RenderingServer.global_shader_parameter_set("k_weather", Vector4(clampf(k, 0.0, 1.5), clampf(wet, 0.0, 1.0), _last_aridity, _last_wind_ang))
+	_set_k_weather(Vector4(clampf(k, 0.0, 1.5), clampf(wet, 0.0, 1.0), _last_aridity, _last_wind_ang))
 
 
 # the stream's origin ([x, y, z], metres), so the noise stays on the world across a rebase

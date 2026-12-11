@@ -79,10 +79,13 @@ static func _xf(L: Dictionary) -> Transform3D:
 
 
 static func _box(body: Node, xf: Transform3D, c: Vector3, size: Vector3, nm: String) -> void:
-	var cs := CollisionShape3D.new()
-	cs.name = nm
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(maxf(size.x, 0.05), maxf(size.y, 0.05), maxf(size.z, 0.05))
+	if body.has_method("queue_shape"):
+		body.call("queue_shape", bs, xf * Transform3D(Basis.IDENTITY, c))
+		return
+	var cs := CollisionShape3D.new()
+	cs.name = nm
 	cs.shape = bs
 	cs.transform = xf * Transform3D(Basis.IDENTITY, c)
 	body.add_child(cs)
@@ -188,8 +191,14 @@ static func add_colliders(L: Dictionary, body: Node) -> int:
 	var xf := _xf(L)
 	var entries: Array = tpl["entries"]
 	var n := 0
+	# an XaShapeBody takes its shapes straight onto the physics server (no CollisionShape3D node a wall: perf pass 2026-12-11)
+	var direct := body.has_method("queue_shape")
 	for e_v: Variant in entries:
 		var e: Array = e_v
+		if direct:
+			body.call("queue_shape", e[0] as Shape3D, xf * (e[1] as Transform3D))
+			n += 1
+			continue
 		var cs := CollisionShape3D.new()
 		cs.name = str(e[2])
 		cs.shape = e[0] as Shape3D
