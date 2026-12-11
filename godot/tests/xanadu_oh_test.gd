@@ -91,6 +91,63 @@ func _process(_d: float) -> bool:
 	ok("the stations' own flora drawn (%d five-stage MultiMeshes)" % n_mm, n_mm >= 40)
 	ok("  negative: their trees and floor counted %d" % (int(P["trees"]) + int(P["understory"])), int(P["trees"]) + int(P["understory"]) > 500)
 
+	# THE FITTED STATIONS: inside the laid ground the drawn ground is the page's (less dy), and the page's water is drawn on it
+	var fit_worst := 0.0
+	var unfit_min := INF
+	var wet_bad := 0
+	var wet_n := 0
+	var wet_low := 0
+	for key3: String in looks.keys():
+		var look3: Node3D = looks[key3]
+		var smp3: RefCounted = look3.get_meta("sampler")
+		var bx3: Vector4 = smp3.get("core_box")
+		var dy3 := float(smp3.get("dy"))
+		var pg: RefCounted = look3.get_meta("page") if look3.has_meta("page") else null
+		var tmp: RefCounted = pg
+		if tmp == null:
+			tmp = (load("res://krator/biome_testbed_sampler.gd") as GDScript).new()
+			var srec: Dictionary = XaOhSites._stations_of(key3.get_slice("/", 0))
+			tmp.call("setup", srec["_biome"], srec[key3.get_slice("/", 1)], null, str(srec[key3.get_slice("/", 1)]["world_path"]),
+				str(srec[key3.get_slice("/", 1)]["far_terrain_path"]))
+		var e_max := 0.0
+		for j in 9:
+			for i in 9:
+				var px := lerpf(bx3.x + 90.0, bx3.z - 90.0, float(i) / 8.0)
+				var pz := lerpf(bx3.y + 90.0, bx3.w - 90.0, float(j) / 8.0)
+				var sp: Vector3 = look3.transform * Vector3(px, 0.0, pz)
+				var e := absf(float(rg.call("height_at", sp.x, sp.z)) - (float(tmp.call("terrain_h", px, pz)) - dy3))
+				# the page reads its 4 m cells as triangles, the region's shape bilinear: on a wall they part by up to about the
+				# slope x a quarter cell, so the allowance grows with the slope (the Gjar's walls stand at 1.7)
+				var sl := absf(float(tmp.call("terrain_h", px + 4.0, pz)) - float(tmp.call("terrain_h", px - 4.0, pz))) / 8.0
+				sl = maxf(sl, absf(float(tmp.call("terrain_h", px, pz + 4.0)) - float(tmp.call("terrain_h", px, pz - 4.0))) / 8.0)
+				if pg != null:
+					e = e / (0.3 + 0.75 * sl) * 0.3
+				e_max = maxf(e_max, e)
+		if pg != null:
+			fit_worst = maxf(fit_worst, e_max)
+			print("  fitted %s: worst %.2f m off its page's ground" % [key3, e_max])
+			var wm := look3.get_node_or_null("PageWater") as MeshInstance3D
+			if wm != null:
+				var V: PackedVector3Array = (wm.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				for q in range(0, V.size(), 4 * maxi(1, V.size() / 4 / 200)):
+					var cx := 0.5 * (V[q].x + V[q + 2].x)
+					var cz := 0.5 * (V[q].z + V[q + 2].z)
+					var sq: Vector3 = look3.transform * Vector3(cx, V[q].y, cz)
+					var g := float(rg.call("height_at", sq.x, sq.z))
+					wet_n += 1
+					if sq.y < g:
+						wet_bad += 1
+					if sq.y - 3.0 < g:
+						wet_low += 1
+		else:
+			unfit_min = minf(unfit_min, e_max)
+	ok("the three fitted stations stand on their page's own ground (%d fitted, worst %.2f m off it, at the flat's scale)" % [int(P["fitted"]), fit_worst],
+		int(P["fitted"]) == 3 and fit_worst < 0.3)
+	ok("  negative: an unfitted station's drawn ground is not its page's (the nearest %.0f m off)" % unfit_min, unfit_min > 5.0)
+	ok("their page's water drawn over the ground (%d cells; %d of %d sampled under it)" % [int(P["water_cells"]), wet_bad, wet_n],
+		int(P["water_cells"]) > 100 and wet_n > 0 and wet_bad == 0)
+	ok("  negative: 3 m lower, %d of them would sink under it" % wet_low, wet_low > 0)
+
 	# every station's pin lies on its biome's mask's station point, mapped to the scene
 	var far := 0.0
 	for r_v: Variant in recs:
