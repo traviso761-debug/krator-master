@@ -453,28 +453,30 @@ static func _add_foliage_spray(
 	spray_r: float,
 	c_inner: Color,
 	c_outer: Color,
-	n_outer: int = 11,
-	seed_phase: float = 0.0
+	n_outer: int = 8,
+	seed_phase: float = 0.0,
+	blade_steps: int = 3
 ) -> void:
-	# Lower/outer overarching leaf fronds
-	for i: int in range(n_outer):
-		var a := float(i) / float(n_outer) * TAU + seed_phase + sin(float(i) * 2.3) * 0.14
-		var fr_len := spray_r * (0.86 + 0.24 * sin(float(i) * 3.1 + seed_phase))
-		var fr_w := fr_len * 0.36
-		var pitch := -0.18 - 0.18 * (float(i % 3) / 2.0)
-		_add_ribbed_blade(st, center + Vector3(0.0, -0.04 * spray_r, 0.0), a, pitch, fr_len, fr_w, fr_len * 0.34, c_inner, c_outer, 5)
+	# Lower/outer overarching horizontal-to-drooping compound leaf fronds (`pitch > 0` bends `+Y` outward toward `+Z` horizontal!)
+	var n_eff := maxi(5, mini(n_outer, 9))
+	for i: int in range(n_eff):
+		var a := float(i) / float(n_eff) * TAU + seed_phase + sin(float(i) * 2.3) * 0.14
+		var fr_len := spray_r * (0.90 + 0.22 * sin(float(i) * 3.1 + seed_phase))
+		var fr_w := fr_len * 0.42
+		var pitch := 0.50 + 0.18 * (float(i % 3) / 2.0)
+		_add_ribbed_blade(st, center + Vector3(0.0, -0.02 * spray_r, 0.0), a, pitch, fr_len, fr_w, fr_len * 0.30, c_inner, c_outer, blade_steps)
 		# Paired lateral leaflets along each compound rachis
-		var dir_xz := Vector3(sin(a), 0.08, cos(a)).normalized()
-		var mid_p := center + dir_xz * (fr_len * 0.42)
-		_add_ribbed_blade(st, mid_p, a + 0.72, pitch - 0.08, fr_len * 0.52, fr_w * 0.62, fr_len * 0.16, c_inner, c_outer.lightened(0.06), 4)
-		_add_ribbed_blade(st, mid_p, a - 0.72, pitch - 0.08, fr_len * 0.52, fr_w * 0.62, fr_len * 0.16, c_inner, c_outer.lightened(0.06), 4)
+		var dir_xz := Vector3(sin(a), 0.04, cos(a)).normalized()
+		var mid_p := center + dir_xz * (fr_len * 0.44)
+		_add_ribbed_blade(st, mid_p, a + 0.78, pitch + 0.06, fr_len * 0.54, fr_w * 0.64, fr_len * 0.18, c_inner, c_outer.lightened(0.06), maxi(2, blade_steps - 1))
+		_add_ribbed_blade(st, mid_p, a - 0.78, pitch + 0.06, fr_len * 0.54, fr_w * 0.64, fr_len * 0.18, c_inner, c_outer.lightened(0.06), maxi(2, blade_steps - 1))
 
-	# Upper crown tuft of sunlit young leaves
-	var n_up := maxi(5, n_outer - 4)
+	# Upper crown dome whorl of sunlit young leaves
+	var n_up := maxi(4, n_eff - 3)
 	for j: int in range(n_up):
 		var a2 := float(j) / float(n_up) * TAU + seed_phase + 0.38
-		var l2 := spray_r * (0.58 + 0.18 * cos(float(j) * 1.9))
-		_add_ribbed_blade(st, center + Vector3(0.0, 0.05 * spray_r, 0.0), a2, -0.52 - float(j % 2) * 0.16, l2, l2 * 0.38, l2 * 0.20, c_inner.lightened(0.05), c_outer.lightened(0.14), 4)
+		var l2 := spray_r * (0.62 + 0.18 * cos(float(j) * 1.9))
+		_add_ribbed_blade(st, center + Vector3(0.0, 0.05 * spray_r, 0.0), a2, 0.24 + float(j % 2) * 0.14, l2, l2 * 0.42, l2 * 0.22, c_inner.lightened(0.05), c_outer.lightened(0.14), maxi(2, blade_steps - 1))
 
 
 static func _tri(st: SurfaceTool, a: Array, b: Array, c: Array) -> void:
@@ -586,14 +588,33 @@ static func _build_species_stage(sp: String, st_idx: int, sc: float, mats: Dicti
 
 			var tiers := 3 + st_idx
 			for ti: int in range(tiers):
-				var u_lf := lerpf(0.28, 0.97, float(ti) / float(maxi(1, tiers - 1)))
+				var u_lf := lerpf(0.28, 0.72, float(ti) / float(maxi(1, tiers - 1)))
 				var ev_lf := _eval_polyline(lf_pts, lf_rads, u_lf)
 				var attach_p: Vector3 = ev_lf[0]
 				var fans := 3 + (ti + st_idx) % 3
 				for fi: int in range(fans):
 					var fa := float(fi) / float(fans) * TAU + float(ti) * 0.85
-					var flen := (1.15 + float((ti + fi) % 2) * 0.42) * sc * (1.15 - 0.36 * u_lf)
-					_add_ribbed_blade(st1, attach_p, fa, -0.22, flen, flen * 0.64, 0.14 * sc, Color(0.90, 0.70, 0.56), Color(1.0, 0.88, 0.72), 7)
+					var flen := (1.35 + float((ti + fi) % 2) * 0.48) * sc * (1.15 - 0.28 * u_lf)
+					_add_ribbed_blade(st1, attach_p, fa, 0.62, flen, flen * 0.72, 0.14 * sc, Color(0.90, 0.70, 0.56), Color(1.0, 0.88, 0.72), 5)
+
+			# Upper spreading fungus-canopy limbs (`u = 0.66..0.96`) crowned with broad horizontal scalloped bioluminescent bracket umbrellas!
+			var lf_limbs := 3 + mini(st_idx, 3)
+			for li_f: int in range(lf_limbs):
+				var u_br := lerpf(0.66, 0.95, float(li_f) / float(maxi(1, lf_limbs - 1)))
+				var ev_br := _eval_polyline(lf_pts, lf_rads, u_br)
+				var br_o: Vector3 = ev_br[0]
+				var br_r: float = ev_br[1]
+				var bra := float(li_f) * 2.39996 + 0.52
+				var br_reach := (2.25 + float(li_f % 3) * 0.55) * sc
+				var br_rise := (0.95 + float(li_f % 2) * 0.45) * sc
+				var br_mid := br_o + Vector3(cos(bra) * br_reach * 0.52, br_rise * 0.68, sin(bra) * br_reach * 0.52)
+				var br_tip := br_o + Vector3(cos(bra) * br_reach, br_rise, sin(bra) * br_reach)
+				var br_sub := _subdivide_catmull([br_o, br_mid, br_tip], [br_r * 0.72, br_r * 0.42, br_r * 0.18], [Color.WHITE, Color.WHITE, Color.WHITE], 2)
+				_add_tube(st0, br_sub[0], br_sub[1], br_sub[2], 7)
+				for sfi: int in range(6):
+					var sfa := bra + float(sfi) / 6.0 * TAU
+					var sflen := (1.85 + float(sfi % 2) * 0.48) * sc
+					_add_ribbed_blade(st1, br_tip + Vector3(0.0, 0.05 * sc, 0.0), sfa, 0.58 + float(sfi % 2) * 0.08, sflen, sflen * 0.74, 0.16 * sc, Color(0.90, 0.70, 0.56), Color(1.0, 0.88, 0.72), 5)
 			return _commit_pair(st0, mats["bark_peach"], st1, mats["lacefan_shelf"], true)
 
 		"tepui_bonnet":
@@ -655,89 +676,118 @@ static func _build_species_stage(sp: String, st_idx: int, sc: float, mats: Dicti
 			return _commit_pair(st0, mats["bark_mossy"], st1, mats["canopy_leaf"], true)
 
 		"abyssal_buttress_tree":
-			# Towering 22..34 m plank-buttressed rainforest emergent:
-			# 100% spline-welded trunk -> primary boughs -> forked secondary limbs -> hanging lianas + rich 3D compound leaf sprays!
-			var ht := 23.5 * sc
-			var rbt := 0.78 * sc
+			# Towering 24..36 m plank-buttressed 1.93 atm rainforest emergent with TWO interlocking canopy tiers
+			# (lower sub-canopy umbrella limbs at 46..62% height + wide 26..36 m-diameter flat-topped upper vault crown),
+			# mid-bough epiphyte clusters, forked secondary limbs, and grounded aerial banyan prop-roots / lianas!
+			var ht := 24.5 * sc
+			var rbt := 0.86 * sc
 			var raw_ab: Array[Vector3] = [
-				Vector3(0.0, -0.30, 0.0),
+				Vector3(0.0, -0.35, 0.0),
 				Vector3(0.02 * sc, ht * 0.20, -0.02 * sc),
-				Vector3(0.20 * sc, ht * 0.52, -0.14 * sc),
-				Vector3(-0.08 * sc, ht * 0.78, 0.10 * sc),
-				Vector3(0.04 * sc, ht * 0.98, 0.02 * sc),
+				Vector3(0.22 * sc, ht * 0.50, -0.15 * sc),
+				Vector3(-0.10 * sc, ht * 0.76, 0.12 * sc),
+				Vector3(0.04 * sc, ht * 0.96, 0.02 * sc),
 			]
 			var sub_ab := _subdivide_catmull(
 				raw_ab,
-				[rbt * 1.90, rbt * 0.94, rbt * 0.70, rbt * 0.48, rbt * 0.20],
+				[rbt * 2.05, rbt * 0.98, rbt * 0.74, rbt * 0.52, rbt * 0.24],
 				[Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 3
 			)
 			var ab_pts: Array[Vector3] = sub_ab[0]
 			var ab_rads: Array[float] = sub_ab[1]
 			_add_tube(st0, ab_pts, ab_rads, sub_ab[2], 14)
 
-			# 5 sculpted 3D buttress root fins welded into the trunk base and grounding cleanly into the soil!
-			for pi: int in range(5):
-				var pa := float(pi) / 5.0 * TAU + 0.18
+			# 6 wide sculpted 3D plank-buttress root fins welded into the trunk base and grounding cleanly into the soil!
+			for pi: int in range(6):
+				var pa := float(pi) / 6.0 * TAU + 0.18
 				var dir_r := Vector3(cos(pa), 0.0, sin(pa))
 				var r_pts: Array[Vector3] = [
-					Vector3(0.0, ht * 0.20, 0.0),
-					dir_r * (1.05 * sc) + Vector3(0.0, ht * 0.11, 0.0),
-					dir_r * (2.25 * sc) + Vector3(0.0, ht * 0.03, 0.0),
-					dir_r * (3.35 * sc) + Vector3(0.0, -0.22, 0.0),
+					Vector3(0.0, ht * 0.22, 0.0),
+					dir_r * (1.25 * sc) + Vector3(0.0, ht * 0.12, 0.0),
+					dir_r * (2.65 * sc) + Vector3(0.0, ht * 0.035, 0.0),
+					dir_r * (3.95 * sc) + Vector3(0.0, -0.28, 0.0),
 				]
-				var r_sub := _subdivide_catmull(r_pts, [rbt * 0.56, rbt * 0.44, rbt * 0.28, rbt * 0.10], [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2)
+				var r_sub := _subdivide_catmull(r_pts, [rbt * 0.58, rbt * 0.46, rbt * 0.30, rbt * 0.11], [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2)
 				_add_tube(st0, r_sub[0], r_sub[1], r_sub[2], 8)
 
-			var c_in := Color(0.24, 0.46, 0.18)
-			var c_out := Color(0.46, 0.74, 0.28)
-			var boughs := 5 + st_idx
+			var c_in := Color(0.20, 0.42, 0.15)
+			var c_out := Color(0.42, 0.69, 0.25)
+
+			# TIER A: Lower Sub-Canopy Umbrella Boughs (`u = 0.48..0.62`, closing the 11..16 m mid-story ceiling!)
+			var sub_boughs := 3 + mini(st_idx, 2)
+			for sbi: int in range(sub_boughs):
+				var u_sb := lerpf(0.48, 0.62, float(sbi) / float(maxi(1, sub_boughs - 1)))
+				var ev_sb := _eval_polyline(ab_pts, ab_rads, u_sb)
+				var sb_orig: Vector3 = ev_sb[0]
+				var sb_r0: float = ev_sb[1]
+				var sba := float(sbi) * (TAU / float(sub_boughs)) + 0.92
+				var sb_reach := (5.0 + float(sbi % 2) * 1.3) * sc
+				var sb_rise := (1.35 + float(sbi % 2) * 0.65) * sc
+				var sb_mid := sb_orig + Vector3(cos(sba) * sb_reach * 0.50, sb_rise * 0.84, sin(sba) * sb_reach * 0.50)
+				var sb_end := sb_orig + Vector3(cos(sba) * sb_reach, sb_rise, sin(sba) * sb_reach)
+				var sb_sub := _subdivide_catmull([sb_orig, sb_mid, sb_end], [sb_r0 * 0.56, sb_r0 * 0.32, sb_r0 * 0.13], [Color.WHITE, Color.WHITE, Color.WHITE], 2)
+				_add_tube(st0, sb_sub[0], sb_sub[1], sb_sub[2], 7)
+				_add_foliage_spray(st1, sb_mid + Vector3(0.0, 0.16 * sc, 0.0), 3.10 * sc, c_in.darkened(0.10), c_out.darkened(0.08), 7, float(sbi) * 1.9, 3)
+				_add_foliage_spray(st1, sb_end, 3.70 * sc, c_in.darkened(0.06), c_out.darkened(0.04), 8, float(sbi) * 2.7 + 0.4, 3)
+
+			# TIER B: Wide Spreading Upper Umbrella Vault (`u = 0.68..0.96`, 8.4..11.2 * sc reach -> 26..36 m interlocking crown!)
+			var boughs := 6 + st_idx
 			for bi3: int in range(boughs):
-				var u_tr3 := lerpf(0.64, 0.96, float(bi3) / float(maxi(1, boughs - 1)))
+				var u_tr3 := lerpf(0.68, 0.96, float(bi3) / float(maxi(1, boughs - 1)))
 				var ev_tr3 := _eval_polyline(ab_pts, ab_rads, u_tr3)
 				var b_orig3: Vector3 = ev_tr3[0]
 				var r_orig3: float = ev_tr3[1]
 
 				var ba3 := float(bi3) * 2.39996 + 0.35
-				var reach3 := (4.2 + float(bi3 % 3) * 0.9) * sc * (1.08 - 0.24 * (u_tr3 - 0.64))
-				var rise3 := (1.5 + float(bi3 % 2) * 0.7) * sc
-				var b_mid3 := b_orig3 + Vector3(cos(ba3) * reach3 * 0.50, rise3 * 0.62, sin(ba3) * reach3 * 0.50)
+				var reach3 := (8.4 + float(bi3 % 3) * 1.35) * sc * (1.06 - 0.22 * (u_tr3 - 0.68))
+				var rise3 := (2.35 + float(bi3 % 2) * 0.95) * sc
+				var b_mid3 := b_orig3 + Vector3(cos(ba3) * reach3 * 0.50, rise3 * 0.80, sin(ba3) * reach3 * 0.50)
 				var b_end3 := b_orig3 + Vector3(cos(ba3) * reach3, rise3, sin(ba3) * reach3)
 				var b_sub3 := _subdivide_catmull(
 					[b_orig3, b_mid3, b_end3],
-					[r_orig3 * 0.70, r_orig3 * 0.40, r_orig3 * 0.16],
-					[Color.WHITE, Color.WHITE, Color.WHITE], 3
+					[r_orig3 * 0.70, r_orig3 * 0.40, r_orig3 * 0.15],
+					[Color.WHITE, Color.WHITE, Color.WHITE], 2
 				)
 				var b_pts3: Array[Vector3] = b_sub3[0]
 				var b_rads3: Array[float] = b_sub3[1]
-				_add_tube(st0, b_pts3, b_rads3, b_sub3[2], 10)
+				_add_tube(st0, b_pts3, b_rads3, b_sub3[2], 8)
 
-				# Terminal compound rainforest leaf spray at bough tip
-				_add_foliage_spray(st1, b_end3, 2.45 * sc, c_in, c_out, 11, float(bi3) * 1.3)
+				# Inner-bough + terminal wide horizontal umbrella compound leaf sprays so the crown closes overhead!
+				_add_foliage_spray(st1, b_mid3 + Vector3(0.0, 0.26 * sc, 0.0), 3.65 * sc, c_in, c_out, 7, float(bi3) * 1.7 + 0.5, 3)
+				_add_foliage_spray(st1, b_end3, 4.45 * sc, c_in, c_out, 8, float(bi3) * 1.3, 3)
 
-				# Two forked secondary limbs welded directly onto `b_pts3` at `u = 0.48` and `u = 0.74`!
+				# Two wide forked secondary limbs welded directly onto `b_pts3` at `u = 0.48` and `u = 0.76`!
 				for fk: int in range(2):
-					var u_fk := 0.48 + float(fk) * 0.26
+					var u_fk := 0.48 + float(fk) * 0.28
 					var ev_fk := _eval_polyline(b_pts3, b_rads3, u_fk)
 					var fk_orig: Vector3 = ev_fk[0]
 					var fk_r: float = ev_fk[1]
-					var fk_ang := ba3 + (0.68 if fk == 0 else -0.64)
-					var fk_len := reach3 * 0.46
-					var fk_tip := fk_orig + Vector3(cos(fk_ang) * fk_len, (0.55 + float(fk) * 0.25) * sc, sin(fk_ang) * fk_len)
-					_add_tube(st0, [fk_orig, (fk_orig + fk_tip) * 0.5 + Vector3(0.0, 0.18 * sc, 0.0), fk_tip], [fk_r * 0.78, fk_r * 0.48, fk_r * 0.22], [Color.WHITE, Color.WHITE, Color.WHITE], 7)
-					_add_foliage_spray(st1, fk_tip, 1.95 * sc, c_in, c_out, 9, float(bi3 * 3 + fk))
+					var fk_ang := ba3 + (0.72 if fk == 0 else -0.68)
+					var fk_len := reach3 * 0.48
+					var fk_tip := fk_orig + Vector3(cos(fk_ang) * fk_len, (0.65 + float(fk) * 0.30) * sc, sin(fk_ang) * fk_len)
+					_add_tube(st0, [fk_orig, (fk_orig + fk_tip) * 0.5 + Vector3(0.0, 0.24 * sc, 0.0), fk_tip], [fk_r * 0.76, fk_r * 0.46, fk_r * 0.18], [Color.WHITE, Color.WHITE, Color.WHITE], 6)
+					_add_foliage_spray(st1, fk_tip, 3.55 * sc, c_in, c_out, 7, float(bi3 * 3 + fk), 3)
 
-				# Hanging aerial liana anchored strictly to the bough centerline at `u = 0.56` down into the soil!
-				if st_idx >= 2 and bi3 % 2 == 0:
-					var ev_ln := _eval_polyline(b_pts3, b_rads3, 0.56)
+				# Sinuous trunk-hugging aerial strangler lianas (`u = 0.26`, `r ~ 2.0..2.8 m` into the buttress apron — zero vertical scaffolding poles!)
+				if st_idx >= 3 and (bi3 == 0 or bi3 == 3):
+					var ev_ln := _eval_polyline(b_pts3, b_rads3, 0.26)
 					var ln_top: Vector3 = ev_ln[0]
-					var ln_mid := Vector3(ln_top.x * 0.94 + 0.18 * sc, ln_top.y * 0.48, ln_top.z * 0.94 - 0.14 * sc)
-					var ln_bot := Vector3(ln_top.x * 0.90, -0.18, ln_top.z * 0.90)
-					var ln_sub := _subdivide_catmull([ln_top, ln_mid, ln_bot], [0.055 * sc, 0.042 * sc, 0.048 * sc], [Color.WHITE, Color.WHITE, Color.WHITE], 3)
+					var ln_mid1 := Vector3(ln_top.x * 0.74 + 0.38 * sc, ln_top.y * 0.66, ln_top.z * 0.74 - 0.32 * sc)
+					var ln_mid2 := Vector3(ln_top.x * 0.84 - 0.28 * sc, ln_top.y * 0.30, ln_top.z * 0.84 + 0.26 * sc)
+					var ln_bot := Vector3(ln_top.x * 0.96, -0.30, ln_top.z * 0.96)
+					var ln_sub := _subdivide_catmull([ln_top, ln_mid1, ln_mid2, ln_bot], [0.075 * sc, 0.056 * sc, 0.058 * sc, 0.095 * sc], [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2)
 					_add_tube(st0, ln_sub[0], ln_sub[1], ln_sub[2], 6, false)
 
-			# Emergent upper crown spray welded directly onto trunk apex
+			# Broad multi-lobe emergent upper dome closing the central crown apex
 			var ab_apex: Vector3 = ab_pts[ab_pts.size() - 1]
-			_add_foliage_spray(st1, ab_apex + Vector3(0.0, 0.25 * sc, 0.0), 3.10 * sc, c_in.lightened(0.04), c_out.lightened(0.08), 13, 0.7)
+			_add_foliage_spray(st1, ab_apex + Vector3(0.0, 0.30 * sc, 0.0), 4.85 * sc, c_in.lightened(0.04), c_out.lightened(0.08), 8, 0.7, 3)
+			for ap_i: int in range(3):
+				var ap_a := float(ap_i) * (TAU / 3.0) + 0.4
+				_add_foliage_spray(
+					st1,
+					ab_apex + Vector3(cos(ap_a) * 2.9 * sc, 0.14 * sc, sin(ap_a) * 2.9 * sc),
+					3.85 * sc, c_in.lightened(0.02), c_out.lightened(0.06), 7, float(ap_i) * 2.1, 3
+				)
 			return _commit_pair(st0, mats["bark_mossy"], st1, mats["canopy_leaf"], true)
 
 		"dragon_blood_tree":
@@ -982,3 +1032,190 @@ static func _build_species_stage(sp: String, st_idx: int, sc: float, mats: Dicti
 					var ev_d := _eval_polyline(s_pts, s_rads, 0.28 + float(di) * 0.30)
 					_add_disc_cluster(st1, ev_d[0] as Vector3, 0.038 * sc, 0.042 * sc, Color.WHITE, Color.WHITE, 14)
 			return _commit_pair(st0, mats["pitcher_cobra"], st1, mats["mucilage_dew"], true)
+
+
+# ==============================================================================
+# SUB-CANOPY MID-STORY (`6..17 m`) & FAR-TERRAIN EMERGENT CANOPY PROTOTYPES
+# ==============================================================================
+# Built separately from `SPECIES_META` (preserving the 22-species / 110-prototype
+# 5-stage contract) to fill the `6..17 m` vertical rainforest mid-story vault
+# and the `+-1.45 km` `FarTerrain` rainforest canopy sea!
+static func build_subcanopy_strata_prototypes(mats: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var c_in := Color(0.18, 0.39, 0.14)
+	var c_out := Color(0.40, 0.67, 0.24)
+
+	# 1. `subcanopy_treefern`: 7.6 m giant *Cyathea* tree-fern with 14 overarching bipinnate fronds (`~8.6 m` crown span)
+	if true:
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st1 := SurfaceTool.new()
+		st1.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tf_sub := _subdivide_catmull(
+			[Vector3(0.0, -0.35, 0.0), Vector3(0.10, 2.1, -0.06), Vector3(-0.08, 4.4, 0.08), Vector3(0.03, 6.3, 0.02)],
+			[0.36, 0.25, 0.21, 0.19],
+			[Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2
+		)
+		var tf_pts: Array[Vector3] = tf_sub[0]
+		_add_tube(st0, tf_pts, tf_sub[1], tf_sub[2], 9)
+		var crown_p: Vector3 = tf_pts[tf_pts.size() - 1]
+		for fi: int in range(14):
+			var fa := float(fi) / 14.0 * TAU + float(fi % 2) * 0.14
+			var upper := (fi % 2 == 1)
+			var flen := 4.25 if not upper else 3.65
+			var rise := 1.15 if not upper else 1.55
+			var drop := -0.65 if not upper else 0.10
+			var f_orig := crown_p + Vector3(0.0, 0.12 if upper else -0.10, 0.0)
+			var f_mid := f_orig + Vector3(cos(fa) * flen * 0.52, rise, sin(fa) * flen * 0.52)
+			var f_tip := f_orig + Vector3(cos(fa) * flen, drop, sin(fa) * flen)
+			var rach := _subdivide_catmull([f_orig, f_mid, f_tip], [0.065, 0.040, 0.014], [Color.WHITE, Color.WHITE, Color.WHITE], 2)
+			var r_pts: Array[Vector3] = rach[0]
+			var r_rads: Array[float] = rach[1]
+			_add_tube(st0, r_pts, r_rads, rach[2], 5)
+			var r_yaw := atan2(cos(fa), sin(fa))
+			for pi: int in range(7):
+				var u_p := lerpf(0.16, 0.92, float(pi) / 6.0)
+				var ev_p := _eval_polyline(r_pts, r_rads, u_p)
+				var p_node: Vector3 = ev_p[0]
+				var plen := (1.22 - 0.56 * absf(u_p - 0.46))
+				_add_ribbed_blade(st1, p_node, r_yaw + 1.24, 0.54, plen, plen * 0.36, plen * 0.24, c_in, c_out.lightened(0.05), 3)
+				_add_ribbed_blade(st1, p_node, r_yaw - 1.24, 0.54, plen, plen * 0.36, plen * 0.24, c_in, c_out.lightened(0.05), 3)
+			_add_ribbed_blade(st1, f_tip, r_yaw, 0.66, 0.95, 0.36, 0.26, c_in, c_out.lightened(0.08), 3)
+		for ci: int in range(3):
+			var ca := float(ci) / 3.0 * TAU + 0.4
+			_add_tube(
+				st0,
+				[crown_p, crown_p + Vector3(cos(ca) * 0.22, 0.72, sin(ca) * 0.22), crown_p + Vector3(cos(ca) * 0.08, 0.92, sin(ca) * 0.08)],
+				[0.055, 0.038, 0.026], [Color.WHITE, Color.WHITE, Color.WHITE], 5
+			)
+		out["subcanopy_treefern"] = _commit_pair(st0, mats["bark_dark"], st1, mats["canopy_leaf"], true)
+
+	# 2. `subcanopy_fanpalm`: 11.2 m stilt-rooted *Licuala* / *Mauritia* umbrella fan-palm (`~10.2 m` overarching pleated palmate crown)
+	if true:
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st1 := SurfaceTool.new()
+		st1.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var pm_sub := _subdivide_catmull(
+			[Vector3(0.0, -0.38, 0.0), Vector3(0.14, 3.1, 0.08), Vector3(-0.08, 6.4, -0.10), Vector3(0.05, 9.4, 0.04)],
+			[0.29, 0.23, 0.19, 0.17],
+			[Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2
+		)
+		var pm_pts: Array[Vector3] = pm_sub[0]
+		_add_tube(st0, pm_pts, pm_sub[1], pm_sub[2], 9)
+		for sr_i: int in range(6):
+			var sra := float(sr_i) / 6.0 * TAU + 0.3
+			var sr_sub := _subdivide_catmull(
+				[Vector3(0.08, 1.75, 0.04), Vector3(cos(sra) * 0.78, 0.85, sin(sra) * 0.78), Vector3(cos(sra) * 1.28, -0.38, sin(sra) * 1.28)],
+				[0.095, 0.072, 0.055], [Color.WHITE, Color.WHITE, Color.WHITE], 2
+			)
+			_add_tube(st0, sr_sub[0], sr_sub[1], sr_sub[2], 5)
+		var p_top: Vector3 = pm_pts[pm_pts.size() - 1]
+		for pi2: int in range(14):
+			var pa2 := float(pi2) / 14.0 * TAU + float(pi2 % 3) * 0.09
+			var tier_k := pi2 % 3 # 0: lower drooping skirt, 1: wide mid-umbrella, 2: upper arching fountain
+			var plen2 := 2.65 if tier_k == 1 else (2.45 if tier_k == 0 else 2.05)
+			var mid_rise := 0.55 if tier_k == 0 else (0.92 if tier_k == 1 else 1.28)
+			var tip_rise := -0.24 if tier_k == 0 else (0.22 if tier_k == 1 else 0.78)
+			var p_mid := p_top + Vector3(cos(pa2) * plen2 * 0.54, mid_rise, sin(pa2) * plen2 * 0.54)
+			var p_end := p_top + Vector3(cos(pa2) * plen2, tip_rise, sin(pa2) * plen2)
+			_add_tube(st0, [p_top, p_mid, p_end], [0.068, 0.045, 0.026], [Color.WHITE, Color.WHITE, Color.WHITE], 5)
+			var base_yaw := atan2(cos(pa2), sin(pa2))
+			var base_pitch := 0.72 if tier_k == 0 else (0.54 if tier_k == 1 else 0.36)
+			for fg: int in range(7):
+				var f_off := lerpf(-0.92, 0.92, float(fg) / 6.0)
+				var fg_len := 2.40 - 0.36 * absf(f_off)
+				_add_ribbed_blade(
+					st1, p_end, base_yaw + f_off, base_pitch + 0.16 * absf(f_off),
+					fg_len, 0.42, 0.44, c_in.darkened(0.04), c_out.lightened(0.06), 3
+				)
+		out["subcanopy_fanpalm"] = _commit_pair(st0, mats["bark_mossy"], st1, mats["canopy_leaf"], true)
+
+	# 3. `subcanopy_banyan`: 16.5 m wide-spreading strangler fig (`20 m` horizontal umbrella vault at `7.5..15 m` AGL + sinuous trunk-hugging aerial prop-roots!)
+	if true:
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st1 := SurfaceTool.new()
+		st1.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var bn_sub := _subdivide_catmull(
+			[Vector3(0.0, -0.40, 0.0), Vector3(0.18, 3.2, -0.12), Vector3(-0.14, 7.4, 0.16), Vector3(0.06, 12.8, -0.05)],
+			[0.92, 0.62, 0.46, 0.22],
+			[Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2
+		)
+		var bn_pts: Array[Vector3] = bn_sub[0]
+		var bn_rads: Array[float] = bn_sub[1]
+		_add_tube(st0, bn_pts, bn_rads, bn_sub[2], 10)
+		for bi: int in range(6):
+			var u_b := lerpf(0.46, 0.94, float(bi) / 5.0)
+			var ev_bn := _eval_polyline(bn_pts, bn_rads, u_b)
+			var b_o: Vector3 = ev_bn[0]
+			var b_r: float = ev_bn[1]
+			var ba := float(bi) * (TAU / 6.0) + 0.44
+			var reach := 7.2 + float(bi % 3) * 1.10
+			var rise := 2.05 + float(bi % 2) * 0.85
+			var b_m := b_o + Vector3(cos(ba) * reach * 0.48, rise * 0.82, sin(ba) * reach * 0.48)
+			var b_e := b_o + Vector3(cos(ba) * reach, rise, sin(ba) * reach)
+			var b_sub := _subdivide_catmull([b_o, b_m, b_e], [b_r * 0.70, b_r * 0.42, b_r * 0.15], [Color.WHITE, Color.WHITE, Color.WHITE], 2)
+			var bp: Array[Vector3] = b_sub[0]
+			var br: Array[float] = b_sub[1]
+			_add_tube(st0, bp, br, b_sub[2], 7)
+			_add_foliage_spray(st1, b_m + Vector3(0.0, 0.22, 0.0), 3.35, c_in.darkened(0.08), c_out.darkened(0.05), 7, float(bi) * 1.6, 3)
+			_add_foliage_spray(st1, b_e, 3.85, c_in, c_out, 8, float(bi) * 2.3, 3)
+			for fk: int in [-1, 1]:
+				var ev_fk := _eval_polyline(bp, br, 0.60)
+				var fo: Vector3 = ev_fk[0]
+				var fa_k := ba + float(fk) * 0.68
+				var ftip := fo + Vector3(cos(fa_k) * 3.5, 0.72, sin(fa_k) * 3.5)
+				_add_tube(st0, [fo, (fo + ftip) * 0.5 + Vector3(0.0, 0.22, 0.0), ftip], [float(ev_fk[1]) * 0.72, float(ev_fk[1]) * 0.40, 0.055], [Color.WHITE, Color.WHITE, Color.WHITE], 5)
+				_add_foliage_spray(st1, ftip, 3.15, c_in, c_out, 7, float(bi * 2 + fk), 3)
+			# Sinuous trunk-hugging banyan aerial prop-root column (`u = 0.24`, `r ~ 1.7..2.3 m` — organic strangler cage around trunk!)
+			if bi % 2 == 0:
+				var ev_pr := _eval_polyline(bp, br, 0.24)
+				var pr_top: Vector3 = ev_pr[0]
+				var pr_m1 := Vector3(pr_top.x * 0.76 + 0.34, pr_top.y * 0.64, pr_top.z * 0.76 - 0.28)
+				var pr_m2 := Vector3(pr_top.x * 0.92 - 0.26, pr_top.y * 0.28, pr_top.z * 0.92 + 0.24)
+				var pr_bot := Vector3(pr_top.x * 1.08, -0.42, pr_top.z * 1.08)
+				var pr_sub := _subdivide_catmull(
+					[pr_top, pr_m1, pr_m2, pr_bot],
+					[0.12, 0.088, 0.095, 0.16], [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 2
+				)
+				_add_tube(st0, pr_sub[0], pr_sub[1], pr_sub[2], 6, false)
+		_add_foliage_spray(st1, bn_pts[bn_pts.size() - 1] + Vector3(0.0, 0.45, 0.0), 4.45, c_in, c_out.lightened(0.06), 8, 0.9, 3)
+		out["subcanopy_banyan"] = _commit_pair(st0, mats["bark_mossy"], st1, mats["canopy_leaf"], true)
+
+	# 4. `far_abyssal_emergent`: Lightweight (`~1,850` verts, no shadow cascade load) 33 m tall / 28 m wide 3D buttressed rainforest canopy giant for `FarTerrain` `MultiMesh`!
+	if true:
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var st1 := SurfaceTool.new()
+		st1.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var fe_pts: Array[Vector3] = [
+			Vector3(0.0, -1.25, 0.0),
+			Vector3(0.15, 7.5, -0.10),
+			Vector3(-0.18, 17.5, 0.14),
+			Vector3(0.08, 28.2, 0.04),
+		]
+		var fe_rads: Array[float] = [1.95, 0.98, 0.72, 0.30]
+		_add_tube(st0, fe_pts, fe_rads, [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE], 7)
+		for bri: int in range(4):
+			var bra := float(bri) * (TAU / 4.0) + 0.35
+			_add_tube(
+				st0,
+				[Vector3(0.0, 6.2, 0.0), Vector3(cos(bra) * 2.4, 2.2, sin(bra) * 2.4), Vector3(cos(bra) * 4.4, -1.20, sin(bra) * 4.4)],
+				[0.56, 0.38, 0.16], [Color.WHITE, Color.WHITE, Color.WHITE], 5
+			)
+		for fbi: int in range(6):
+			var u_fb := lerpf(0.62, 0.96, float(fbi) / 5.0)
+			var ev_fb := _eval_polyline(fe_pts, fe_rads, u_fb)
+			var fbo: Vector3 = ev_fb[0]
+			var fba := float(fbi) * 2.39996 + 0.25
+			var fbreach := 9.8 + float(fbi % 3) * 1.25
+			var fbrise := 2.4 + float(fbi % 2) * 0.95
+			var fb_tip := fbo + Vector3(cos(fba) * fbreach, fbrise, sin(fba) * fbreach)
+			_add_tube(st0, [fbo, (fbo + fb_tip) * 0.5 + Vector3(0.0, 0.65, 0.0), fb_tip], [0.46, 0.28, 0.12], [Color.WHITE, Color.WHITE, Color.WHITE], 5)
+			_add_foliage_spray(st1, (fbo + fb_tip) * 0.56 + Vector3(0.0, 0.55, 0.0), 4.65, c_in.darkened(0.06), c_out.darkened(0.04), 6, float(fbi) * 1.4, 2)
+			_add_foliage_spray(st1, fb_tip, 5.55, c_in, c_out, 6, float(fbi) * 2.1, 2)
+		_add_foliage_spray(st1, Vector3(0.08, 29.0, 0.04), 6.15, c_in.lightened(0.03), c_out.lightened(0.07), 7, 0.5, 2)
+		out["far_abyssal_emergent"] = _commit_pair(st0, mats["bark_mossy"], st1, mats["canopy_leaf"], true)
+
+	return out
