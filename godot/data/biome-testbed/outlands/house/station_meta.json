@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "house",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_house",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Trickster's House (+2,132 m) \u2014 Half-Cave Ruined Arcoindian II Arcology, Aware Circuit Colony & Turned-Away Shun-Ring",
+    "pos": [
+      -38.0,
+      2139.2,
+      56.0
+    ],
+    "target": [
+      0.0,
+      2142.6,
+      -28.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Trickster's House (+2,132 m) \u2014 Half-Cave Ruined Arcoindian II Arcology, Aware Circuit Colony & Turned-Away Shun-Ring",
+      "pos": [
+        -38.0,
+        2139.2,
+        56.0
+      ],
+      "target": [
+        0.0,
+        2142.6,
+        -28.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Lake Quay & God's Road Terminus \u2014 Night-Cyan Glow Bells, Pulsing Shelf Tubes & Sacred Runner-Birds",
+      "pos": [
+        14.0,
+        2140.8,
+        44.0
+      ],
+      "target": [
+        -4.0,
+        2142.6,
+        -26.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

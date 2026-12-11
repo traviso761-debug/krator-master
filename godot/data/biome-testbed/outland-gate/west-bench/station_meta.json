@@ -1,0 +1,60 @@
+{
+  "biome": "outland-gate",
+  "station": "west-bench",
+  "source": "biomes/outlandgate/PLAN.md (Godot-native NE Outer Wall pull-apart trough, braided Hau-Gel river, Tierhounds' Derbent Long Wall & Toll Gate, skarn seeps, jokulhlaup ripples & Spider Lake mouth)",
+  "synthetic": "og_west_bench",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "West Bench (+2,100 m) \u2014 Five-Stepped Warm Travertine Skarn Seeps, Hanging Caravanserai & Singing Basalt Organ-Buttress",
+    "pos": [
+      46.0,
+      2109.2,
+      44.0
+    ],
+    "target": [
+      -14.0,
+      2110.0,
+      -4.0
+    ],
+    "agl": 7.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "West Bench (+2,100 m) \u2014 Five-Stepped Warm Travertine Skarn Seeps, Hanging Caravanserai & Singing Basalt Organ-Buttress",
+      "pos": [
+        46.0,
+        2109.2,
+        44.0
+      ],
+      "target": [
+        -14.0,
+        2110.0,
+        -4.0
+      ],
+      "agl": 7.4,
+      "wet": false
+    },
+    {
+      "name": "Arachnoid Columnar Basalt Dike Ribs Overlooking the Mist-Filled Outland Gate Trough",
+      "pos": [
+        -24.0,
+        2109.3,
+        -32.0
+      ],
+      "target": [
+        38.0,
+        2104.1,
+        8.0
+      ],
+      "agl": 7.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "mires",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_mires",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Mires (+3,885 m) \u2014 Arcuate Aapa String-Bog Pools, Ice-Cored Palsas, Bog-Pine Comb Masts & Trapping Camp",
+    "pos": [
+      -52.0,
+      3893.6,
+      58.0
+    ],
+    "target": [
+      6.0,
+      3886.8,
+      -8.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Mires (+3,885 m) \u2014 Arcuate Aapa String-Bog Pools, Ice-Cored Palsas, Bog-Pine Comb Masts & Trapping Camp",
+      "pos": [
+        -52.0,
+        3893.6,
+        58.0
+      ],
+      "target": [
+        6.0,
+        3886.8,
+        -8.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "Frost-Puff Fellfield & Cracked Peat-Face Palsas Across the Cold Boreal Muskeg",
+      "pos": [
+        46.0,
+        3892.4,
+        -42.0
+      ],
+      "target": [
+        -18.0,
+        3886.8,
+        12.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

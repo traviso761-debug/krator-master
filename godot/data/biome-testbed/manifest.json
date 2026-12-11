@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-11T03:10:00",
-  "biome_count": 65,
-  "station_count": 338,
+  "generated": "2026-12-11T05:48:14",
+  "biome_count": 67,
+  "station_count": 349,
   "biomes": [
     {
       "id": "arachnoids",
@@ -15145,6 +15145,805 @@
             "errors": 0,
             "hazards": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "outland-gate",
+      "name": "Outland Gate",
+      "source": "biomes/outlandgate",
+      "default_station": "narrows",
+      "region_note": "846 km pull-apart & outburst-flood trough through the NE Outer Wall (+1,396-2,100 m floor beneath 10-14 km airless walls, 1.23-1.35 atm, Cfa): the braided Hau-Gel ('Coyote-Gate River'), the Tierhounds' Derbent-style Long Wall, Toll Fort, Water-Gate & Seed-Law fodder pit at the Narrows, warm travertine skarn seeps & Arachnoid singing basalt dikes on the West Bench, jokulhlaup giant current ripples & one-way northward-leaking Outlands fungoid stragglers at Upper Gate Tarn, and golden silk-spanned estuary woods at the Spider Lake Threshold.",
+      "sky_preset": {
+        "turbidity": 2.65,
+        "mie": 0.0095,
+        "hour": 15.15,
+        "fog_density": 0.00016,
+        "grass_tint": [
+          0.3,
+          0.5,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "threshold",
+          "name": "Spider Lake Threshold \u2014 Hau-Gel Estuary Mouth, Silkhead Quay & Golden Web Woods",
+          "summary": "Humid Cfa mouth (+1,396 m, 1.35 atm, 1,929 mm) where the 640 m3/s Hau-Gel river opens into Spider Lake's eastern bay: hydrated Spider-Lake barge quay & Silkhead caravanserai, riparian gallery woods draped in golden Arachneapolita silk webs, Izani emerald/turquoise/feather trade cargo, and soaring raptors.",
+          "source_page": "biomes/outlandgate",
+          "world_path": "res://data/biome-testbed/outland-gate/threshold/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outland-gate/threshold/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Spider Lake Threshold (+1,396 m) \u2014 Hau-Gel Estuary Mouth, Silkhead Barge Quay & Golden Silk-Spanned Woods",
+            "pos": [
+              -56.0,
+              1412.4,
+              58.0
+            ],
+            "target": [
+              4.0,
+              1398.4,
+              -24.0
+            ],
+            "agl": 7.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Spider Lake Threshold (+1,396 m) \u2014 Hau-Gel Estuary Mouth, Silkhead Barge Quay & Golden Silk-Spanned Woods",
+              "pos": [
+                -56.0,
+                1412.4,
+                58.0
+              ],
+              "target": [
+                4.0,
+                1398.4,
+                -24.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            },
+            {
+              "name": "Eastern Bay Promontory Looking Across the Estuary Toward the Spider-Lake Caravanserai",
+              "pos": [
+                54.0,
+                1414.2,
+                26.0
+              ],
+              "target": [
+                -48.0,
+                1402.8,
+                26.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.72,
+          "understory_density": 0.68,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.18
+        },
+        {
+          "id": "narrows",
+          "name": "The Narrows & The Gate \u2014 Derbent Long Wall, Toll Fort & Hau-Gel Water-Gate",
+          "summary": "Narrowest pull-apart valley floor (+1,423 m, 1.34 atm, Cfa, px 1438,326) beneath 10-14 km Outer Wall scarps: braided Hau-Gel gravel bars spanned by the Tierhounds' wall-to-wall Derbent Long Wall, Toll Gate, arched Water-Gate & Gate-Shoulder Citadel, smoking Seed-Law fodder-burning pit, Runner-Bird Trickster Shrine on the God's Road, and Izani toll caravans.",
+          "source_page": "biomes/outlandgate",
+          "world_path": "res://data/biome-testbed/outland-gate/narrows/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outland-gate/narrows/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Narrows & Tierhounds' Gate (+1,423 m) \u2014 Derbent Long Wall, Toll Gate, Hau-Gel Water-Gate & Seed-Law Pit",
+            "pos": [
+              -36.0,
+              1430.6,
+              62.0
+            ],
+            "target": [
+              -6.0,
+              1425.8,
+              -20.0
+            ],
+            "agl": 7.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Narrows & Tierhounds' Gate (+1,423 m) \u2014 Derbent Long Wall, Toll Gate, Hau-Gel Water-Gate & Seed-Law Pit",
+              "pos": [
+                -36.0,
+                1430.6,
+                62.0
+              ],
+              "target": [
+                -6.0,
+                1425.8,
+                -20.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            },
+            {
+              "name": "North Caravan Approach \u2014 Braided Hau-Gel Gravel Bars, Runner-Bird Shrine & 10 km Outer Wall Scarps",
+              "pos": [
+                54.0,
+                1431.3,
+                -68.0
+              ],
+              "target": [
+                -12.0,
+                1424.9,
+                -16.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.58,
+          "understory_density": 0.48,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.24
+        },
+        {
+          "id": "tarn",
+          "name": "Upper Gate Tarn \u2014 Jokulhlaup Giant Current Ripples, Erratics & Leaking Fungoids",
+          "summary": "Southern outburst-flood floor (+1,521 m, 1.33 atm, WH/Cfa, px 1544,474) beneath the 2.2 km Nursery Bench headwall scarp: clear Upper Gate Tarn waters, Channeled-Scablands giant current ripple gravel waves & balanced flood erratics, and one-way northward-leaking Outlands fungoid stragglers (pleat columns, cap-shrubs, deck caps) mingling with wind-flagged riparian woods.",
+          "source_page": "biomes/outlandgate",
+          "world_path": "res://data/biome-testbed/outland-gate/tarn/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outland-gate/tarn/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Upper Gate Tarn (+1,521 m) \u2014 Jokulhlaup Giant Current Ripples, Flood Erratics & Leaking Outlands Pleat-Columns",
+            "pos": [
+              68.0,
+              1531.8,
+              46.0
+            ],
+            "target": [
+              -28.0,
+              1523.4,
+              -14.0
+            ],
+            "agl": 7.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Upper Gate Tarn (+1,521 m) \u2014 Jokulhlaup Giant Current Ripples, Flood Erratics & Leaking Outlands Pleat-Columns",
+              "pos": [
+                68.0,
+                1531.8,
+                46.0
+              ],
+              "target": [
+                -28.0,
+                1523.4,
+                -14.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            },
+            {
+              "name": "One-Way Ecotone Shore Looking South Toward the 2.2 km Nursery Bench Headwall Scarp",
+              "pos": [
+                22.0,
+                1528.4,
+                -48.0
+              ],
+              "target": [
+                24.0,
+                1525.4,
+                128.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.52,
+          "understory_density": 0.46,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.26
+        },
+        {
+          "id": "west-bench",
+          "name": "West Bench \u2014 Warm Travertine Skarn Seeps, Singing Basalt Organ-Buttress & Caravanserai",
+          "summary": "Hanging +2,100 m west fault bench (1.23 atm, Cfa/Csa, px 1441,306): five-stepped steaming cream-and-ochre travertine rimstone seep terraces, wind-sounding Arachnoid columnar basalt dike ribs ('Singing Organ-Buttress'), wind-flagged banner woods, and the Skarn-Seep Hanging Caravanserai where caravans await the Gate toll.",
+          "source_page": "biomes/outlandgate",
+          "world_path": "res://data/biome-testbed/outland-gate/west-bench/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outland-gate/west-bench/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "West Bench (+2,100 m) \u2014 Five-Stepped Warm Travertine Skarn Seeps, Hanging Caravanserai & Singing Basalt Organ-Buttress",
+            "pos": [
+              46.0,
+              2109.2,
+              44.0
+            ],
+            "target": [
+              -14.0,
+              2110.0,
+              -4.0
+            ],
+            "agl": 7.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "West Bench (+2,100 m) \u2014 Five-Stepped Warm Travertine Skarn Seeps, Hanging Caravanserai & Singing Basalt Organ-Buttress",
+              "pos": [
+                46.0,
+                2109.2,
+                44.0
+              ],
+              "target": [
+                -14.0,
+                2110.0,
+                -4.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            },
+            {
+              "name": "Arachnoid Columnar Basalt Dike Ribs Overlooking the Mist-Filled Outland Gate Trough",
+              "pos": [
+                -24.0,
+                2109.3,
+                -32.0
+              ],
+              "target": [
+                38.0,
+                2104.1,
+                8.0
+              ],
+              "agl": 7.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.44,
+          "understory_density": 0.42,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.28
+        }
+      ]
+    },
+    {
+      "id": "outlands",
+      "name": "Outlands",
+      "source": "biomes/outlands",
+      "default_station": "fog-wall",
+      "region_note": "Krator's isolated Socotran basin east of the Outer Wall (+705-4,450 m, 0.96-1.46 atm), home of the Coyote Men (Sunset, Sunrise, Valley & Peak tribes) and the one place on Krator where the native fungoid lineage became colonial: nine weighted Power-Voronoi mycelial colony types (32 role-specialized forms + 3 solitary decomposers) separated by bare dark 2-8 m zone-line seams guarded by comb-mast and scarlet ember wardens, co-evolved vertebrate-grade hexapods & ostriches, Muzo emerald / Persian turquoise / feather trade, and the aware House Colony haunting ruined Arcoindian II Trickster's House.",
+      "sky_preset": {
+        "turbidity": 2.45,
+        "mie": 0.0085,
+        "hour": 15.1,
+        "fog_density": 0.00014,
+        "grass_tint": [
+          0.46,
+          0.38,
+          0.28
+        ]
+      },
+      "stations": [
+        {
+          "id": "fog-wall",
+          "name": "The Fog Wall \u2014 9-Colony Mycelial Mosaic, Veil-Cap Cloud Belt & Copper Open-Cast Pit",
+          "summary": "South-facing windward escarpment transect (+4,080 m Dfb fog belt down to +3,180 m BWk copper shoulder): live ATMOS.fogBelt cloud band feeding 10-16 m Veil Caps, silver drip threads, gold night-lit Lantern Stalks & Pleat-Column cistern runners, Mast-colony Deck Caps & seam-lining Comb-Mast wardens, and Peak-tribe copper/turquoise open-cast pit benches crusted in Lace-Crust miners.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/fog-wall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/fog-wall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Fog Wall (+3,220 to +3,960 m) \u2014 Veil-Cap Cloud Belt, Seam Comb-Masts, Pleat-Columns & Copper Pit",
+            "pos": [
+              28.0,
+              3227.9,
+              118.0
+            ],
+            "target": [
+              -16.0,
+              3521.5,
+              -68.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Fog Wall (+3,220 to +3,960 m) \u2014 Veil-Cap Cloud Belt, Seam Comb-Masts, Pleat-Columns & Copper Pit",
+              "pos": [
+                28.0,
+                3227.9,
+                118.0
+              ],
+              "target": [
+                -16.0,
+                3521.5,
+                -68.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Under the Fog Belt \u2014 14 m Veil-Cap Drip Fringes, Dusk-Gold Lantern Stalks & Violet-Teal Fog Pelt",
+              "pos": [
+                -32.0,
+                3558.1,
+                -76.0
+              ],
+              "target": [
+                14.0,
+                3622.3,
+                -124.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "none",
+          "grass_density": 0.32,
+          "understory_density": 0.44,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.24
+        },
+        {
+          "id": "gems",
+          "name": "The Gem Hills \u2014 Malachite-Banded Mesas, Muzo Emerald Benches & Peak-Tribe Adits",
+          "summary": "Arid S4 gem shoulder (+2,274 m, 1.20 atm, BWk): red-basalt-over-tuff mesas and structural fins banded vivid malachite & chrysocolla, five-bench open-cast Muzo emerald & Persian turquoise quarry with spoil fans, Peak-tribe adit portals & sorting sheds, Copper colonies (lacecrust miners strictly on ore/spoil, turquoise shelves, green fans, water drums), and rock-grazer hexapods.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/gems/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/gems/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Gem Hills (+2,274 m) \u2014 Five-Bench Muzo Emerald & Turquoise Quarry, Copper Lace-Crust Miners & Peak Adits",
+            "pos": [
+              62.0,
+              2283.0,
+              56.0
+            ],
+            "target": [
+              4.0,
+              2256.9,
+              -10.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Gem Hills (+2,274 m) \u2014 Five-Bench Muzo Emerald & Turquoise Quarry, Copper Lace-Crust Miners & Peak Adits",
+              "pos": [
+                62.0,
+                2283.0,
+                56.0
+              ],
+              "target": [
+                4.0,
+                2256.9,
+                -10.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Malachite-Banded Mesas, Spoil-Heap Green Fans, Water Drums & Scraping Rock-Grazer Hexapods",
+              "pos": [
+                -54.0,
+                2281.2,
+                -34.0
+              ],
+              "target": [
+                46.0,
+                2269.5,
+                22.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.1,
+          "understory_density": 0.28,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.3
+        },
+        {
+          "id": "mires",
+          "name": "The Mires \u2014 Boreal String-Bog Muskeg, Ice-Cored Palsas & Coyote Winter Trapping Camp",
+          "summary": "Coldest wet flat boreal plateau (+3,885 m, 0.98 atm, Dfb, 1,160 mm): arcuate aapa string-bog sphagnum ridges and dark iron-tannin flark pools, frost-heaved ice-cored palsas & cut peat faces, dwarf bog-pine Comb Masts, Mire Pads, white woolly Frost Puffs, Coyote winter trapping camp with stacked peat fuel & bog-iron ore, and quaking sink + cold hazards.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/mires/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/mires/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Mires (+3,885 m) \u2014 Arcuate Aapa String-Bog Pools, Ice-Cored Palsas, Bog-Pine Comb Masts & Trapping Camp",
+            "pos": [
+              -52.0,
+              3893.6,
+              58.0
+            ],
+            "target": [
+              6.0,
+              3886.8,
+              -8.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Mires (+3,885 m) \u2014 Arcuate Aapa String-Bog Pools, Ice-Cored Palsas, Bog-Pine Comb Masts & Trapping Camp",
+              "pos": [
+                -52.0,
+                3893.6,
+                58.0
+              ],
+              "target": [
+                6.0,
+                3886.8,
+                -8.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Frost-Puff Fellfield & Cracked Peat-Face Palsas Across the Cold Boreal Muskeg",
+              "pos": [
+                46.0,
+                3892.4,
+                -42.0
+              ],
+              "target": [
+                -18.0,
+                3886.8,
+                12.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "none",
+          "grass_density": 0.42,
+          "understory_density": 0.38,
+          "landform": "hydrothermal",
+          "stats": {},
+          "outcrop_density": 0.14
+        },
+        {
+          "id": "nursery",
+          "name": "The Nursery Bench \u2014 Outland-Bore Yardangs, Pod-Tower Hexapod Nests & 2.2 km Gap Scarp",
+          "summary": "Dry BWk desert-pavement tableland (+3,963 m, 0.98 atm, 94 mm, px 1558,516) at the Outland Gate's head breaking off down a 2.2 km northern scarp: NNW-SSE streamlined yardangs cut by the night katabatic Outland Bore, spongy ochre Pod Towers, egg-studded orange Brood Pads, bone-violet Gall Stacks & Crust Rosettes tended by 6-limbed Nurser hexapods.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/nursery/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/nursery/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Nursery Bench (+3,963 m) \u2014 Outland-Bore Yardangs, Pod-Tower Hexapod Nests, Brood Pads & 2.2 km Gap Scarp",
+            "pos": [
+              -36.0,
+              3970.2,
+              48.0
+            ],
+            "target": [
+              8.0,
+              3965.7,
+              -56.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Nursery Bench (+3,963 m) \u2014 Outland-Bore Yardangs, Pod-Tower Hexapod Nests, Brood Pads & 2.2 km Gap Scarp",
+              "pos": [
+                -36.0,
+                3970.2,
+                48.0
+              ],
+              "target": [
+                8.0,
+                3965.7,
+                -56.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Gap-Head Rim Overlooking the 2.2 km Plunge into the Lush Outland Gate Trough",
+              "pos": [
+                48.0,
+                3970.3,
+                -44.0
+              ],
+              "target": [
+                -12.0,
+                3856.5,
+                -140.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.08,
+          "understory_density": 0.26,
+          "landform": "pedestal",
+          "stats": {},
+          "outcrop_density": 0.22
+        },
+        {
+          "id": "plains",
+          "name": "The Plains of Runners \u2014 Cold-Steppe Voronoi Mosaic, Scarlet Ember Seams & Rose Salt-Pan",
+          "summary": "High N1 cold steppe (+3,685 m, 1.01 atm, BSk) shelving SE into a polygonal rose-pink Brine-Film salt pan: cracked Power-Voronoi colonial territories of rust Needle-Fur & Grey Cushions bounded by bare dark 2-8 m zone-line seams, scarlet Ember warden hedges & contour-carved Coyote boundary stones, granite-basalt tors, Sunrise/Sunset herders' ostrich camp, and roaming ostrich & plaingrazer herds.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/plains/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/plains/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Plains of Runners (+3,685 m) \u2014 Cracked Voronoi Steppe Mosaic, Scarlet Ember Seams, Ostrich Herds & Rose Salt-Pan",
+            "pos": [
+              -56.0,
+              3692.4,
+              -38.0
+            ],
+            "target": [
+              28.0,
+              3681.3,
+              26.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Plains of Runners (+3,685 m) \u2014 Cracked Voronoi Steppe Mosaic, Scarlet Ember Seams, Ostrich Herds & Rose Salt-Pan",
+              "pos": [
+                -56.0,
+                3692.4,
+                -38.0
+              ],
+              "target": [
+                28.0,
+                3681.3,
+                26.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Rose-Pink Brine-Film Terminal Salt Pan, Desalinating Glass Tubes, Salt Fans & Sunrise-Tribe Camp",
+              "pos": [
+                42.0,
+                3685.3,
+                38.0
+              ],
+              "target": [
+                84.0,
+                3680.2,
+                86.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.48,
+          "understory_density": 0.34,
+          "landform": "tor",
+          "stats": {},
+          "outcrop_density": 0.2
+        },
+        {
+          "id": "river",
+          "name": "The River \u2014 Valley-Tribe Bronze-Age Terraces, Mast Slopes & 705 m Mire-Pad Lake",
+          "summary": "Perennial Outlands River (+712 to +705 m warm lake, 1.46 atm, BSh/Cfa): stone-kerbed irrigated bronze-age terraces and mud-brick homesteads of the Valley Tribe growing the only three ancestral Earth-like plants inside the basin (spring palm, withy willow, field weeds), alongside Mast-colony Deck Caps & Comb-Mast seams, hollow orange Pipe Reeds, Mire Pads, and night-cyan Glow Bells.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/river/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/river/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Outlands River & +705 m Lake \u2014 Valley-Tribe Bronze-Age Terraces, Spring Palms, Pipe Reeds & Mire Pads",
+            "pos": [
+              -58.0,
+              721.9,
+              46.0
+            ],
+            "target": [
+              12.0,
+              709.1,
+              18.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Outlands River & +705 m Lake \u2014 Valley-Tribe Bronze-Age Terraces, Spring Palms, Pipe Reeds & Mire Pads",
+              "pos": [
+                -58.0,
+                721.9,
+                46.0
+              ],
+              "target": [
+                12.0,
+                709.1,
+                18.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "East Mast-Colony Slope Looking Across the Perennial River Toward the Valley Tribe's Mud-Brick Village",
+              "pos": [
+                54.0,
+                716.1,
+                24.0
+              ],
+              "target": [
+                -48.0,
+                711.7,
+                -18.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "none",
+          "grass_density": 0.56,
+          "understory_density": 0.48,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "house",
+          "name": "Trickster's House \u2014 Half-Cave Ruined Arcoindian II Arcology, Aware Colony & Shun-Ring",
+          "summary": "Cursed west-wall half-cave alcove over a +2,132 m mountain lake quay (1.20 atm, Cfa, px 1240,330) at the terminus of the God's Road: ruined Arcoindian II terraced arcology colonized by the inchoately aware House Colony (copper Lace-Crust tracing live circuit conduits, pulsing ember-orange Glow Tubes, Turquoise Shelves, night-cyan Glow Bells), encircled by canted turned-away Coyote shun stones, escalating misfortune luck hazard, and darting sacred Runner-Birds.",
+          "source_page": "biomes/outlands",
+          "world_path": "res://data/biome-testbed/outlands/house/world.json",
+          "far_terrain_path": "res://data/biome-testbed/outlands/house/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Trickster's House (+2,132 m) \u2014 Half-Cave Ruined Arcoindian II Arcology, Aware Circuit Colony & Turned-Away Shun-Ring",
+            "pos": [
+              -38.0,
+              2139.2,
+              56.0
+            ],
+            "target": [
+              0.0,
+              2142.6,
+              -28.0
+            ],
+            "agl": 7.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Trickster's House (+2,132 m) \u2014 Half-Cave Ruined Arcoindian II Arcology, Aware Circuit Colony & Turned-Away Shun-Ring",
+              "pos": [
+                -38.0,
+                2139.2,
+                56.0
+              ],
+              "target": [
+                0.0,
+                2142.6,
+                -28.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            },
+            {
+              "name": "Lake Quay & God's Road Terminus \u2014 Night-Cyan Glow Bells, Pulsing Shelf Tubes & Sacred Runner-Birds",
+              "pos": [
+                14.0,
+                2140.8,
+                44.0
+              ],
+              "target": [
+                -4.0,
+                2142.6,
+                -26.0
+              ],
+              "agl": 7.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "none",
+          "grass_density": 0.28,
+          "understory_density": 0.36,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.26
         }
       ]
     },

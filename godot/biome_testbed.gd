@@ -59,6 +59,7 @@ const NoRegionLookScript := preload("res://nwouterwall/no_region_look.gd")
 const CutRegionLookScript := preload("res://cut/ct_region_look.gd")
 const WrRegionLookScript := preload("res://western_region/wr_region_look.gd")
 const NaRegionLookScript := preload("res://nw_arch_region/na_region_look.gd")
+const OlRegionLookScript := preload("res://outlands_region/ol_region_look.gd")
 const MicroFaunaScript := preload("res://krator/micro_fauna.gd")
 const BT_GROUND_SHADER := preload("res://shaders/biome_testbed_ground.gdshader")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -121,6 +122,7 @@ var no_region_pass: Node3D = null
 var cut_region_pass: Node3D = null
 var wr_region_pass: Node3D = null
 var na_region_pass: Node3D = null
+var ol_region_pass: Node3D = null
 var _cli_ar_overlay := false
 var _cli_db_overlay := false
 var _cli_sc_overlay := false
@@ -534,6 +536,10 @@ func _setup_passes() -> void:
 	na_region_pass.name = "NwArchRegionLookPass"
 	add_child(na_region_pass)
 
+	ol_region_pass = OlRegionLookScript.new()
+	ol_region_pass.name = "OutlandsRegionLookPass"
+	add_child(ol_region_pass)
+
 	ar_overlay_pass = ArOverlayPassScript.new()
 	ar_overlay_pass.name = "ArOverlayPass"
 	add_child(ar_overlay_pass)
@@ -932,6 +938,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		if na_cam.has("eye") and na_cam.has("target"):
 			eye_v = na_cam["eye"]
 			tgt_v = na_cam["target"]
+			used_curated = true
+	elif OlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_OL_PASS") != "0":
+		var ol_cam := OlRegionLookScript.curated_hero_override(current_biome_id, current_station_id, sampler)
+		if ol_cam.has("eye") and ol_cam.has("target"):
+			eye_v = ol_cam["eye"]
+			tgt_v = ol_cam["target"]
 			used_curated = true
 	if HgThermosynthScript.handles_station(current_biome_id, current_station_id) and OS.get_environment("KRATOR_HG_PASS") != "0":
 		var hg_cam := HgThermosynthScript.curated_hero_override(current_biome_id, current_station_id, sampler)
@@ -1360,6 +1372,12 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 			na_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
 		else:
 			_recycle_inactive_pass("na_region_pass", NaRegionLookScript, "NwArchRegionLookPass")
+	if ol_region_pass != null:
+		if OlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_OL_PASS") != "0":
+			_dirty_passes["ol_region_pass"] = true
+			ol_region_pass.call("apply_station", current_biome_id, current_station_id, world_root, sampler, cam, hazard_world)
+		else:
+			_recycle_inactive_pass("ol_region_pass", OlRegionLookScript, "OutlandsRegionLookPass")
 	if ar_overlay_pass != null:
 		var force_ov := _cli_ar_overlay or bool(ar_overlay_pass.get("force_overlay"))
 		if ArOverlayPassScript.handles_station(current_biome_id, current_station_id, force_ov) and OS.get_environment("KRATOR_AR_OVERLAY") != "0":
@@ -1392,7 +1410,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 		"paintedhighlands", "arachnoids", "neouterwall", "necanyons", "tiers", "greatchasm",
 		"ricochetpeaks", "greenstep", "nsemiarid", "dambasins", "scablands", "nwouterwall",
 		"cut", "wouterwall", "farside", "crook", "veiledmountains", "arch",
-		"steaming-seamounts", "drownlands", "arcflow",
+		"steaming-seamounts", "drownlands", "arcflow", "outlands", "outland-gate",
 		"nhighlands", "nwlowlands", "shighlands", "swhighlands", "swlowlands",
 		"korona", "clivobredos", "crater-drylands", "savannah-rim",
 		"northern-hyperjungle", "savage-hyperjungle", "k-guilin", "nwbay", "swbay", "ringisles",
@@ -1403,7 +1421,7 @@ func load_station(biome_id: String, station_id: String = "") -> bool:
 	grass_pass.call("bind", sampler, cam)
 	landform_pass.visible = landforms_visible and (not is_ug) and (not owns_dedicated_landforms)
 	understory_pass.visible = (cohorts_visible or understory_visible) and (not is_ug) and (not owns_dedicated_landforms)
-	grass_pass.visible = grass_visible and (not is_ug) and current_biome_id != "cut"
+	grass_pass.visible = grass_visible and (not is_ug) and not (current_biome_id in ["cut", "outlands"])
 	if micro_fauna_pass != null:
 		micro_fauna_pass.call("setup_for_biome_station", current_biome_id, sampler)
 		micro_fauna_pass.visible = micro_fauna_visible and (not is_ug)
@@ -3301,6 +3319,8 @@ func _refresh_station_ui(station_center: Vector3) -> void:
 		pois.append_array(KrRegionLookScript.extra_station_pois(current_station_id, sampler))
 	if CbRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_CB_PASS") != "0":
 		pois.append_array(CbRegionLookScript.extra_station_pois(current_station_id, sampler))
+	if OlRegionLookScript.handles_biome(current_biome_id) and OS.get_environment("KRATOR_OL_PASS") != "0":
+		pois.append_array(OlRegionLookScript.extra_station_pois(current_biome_id, current_station_id, sampler))
 	var s_views: Array = current_station_rec.get("views", []) if current_station_rec.get("views") is Array else []
 	for v_any: Variant in s_views:
 		if not (v_any is Dictionary):
@@ -3579,6 +3599,8 @@ func _apply_exported_flora_visibility() -> void:
 		tr_region_pass.visible = exported_flora_visible
 	if gc_region_pass != null and GcRegionLookScript.handles_biome(current_biome_id):
 		gc_region_pass.visible = exported_flora_visible
+	if ol_region_pass != null and OlRegionLookScript.handles_biome(current_biome_id):
+		ol_region_pass.visible = exported_flora_visible
 	if ar_overlay_pass != null and ArOverlayPassScript.handles_station(current_biome_id, current_station_id, _cli_ar_overlay):
 		ar_overlay_pass.visible = exported_flora_visible
 	if world_root == null:
@@ -3729,7 +3751,7 @@ func _combined_ecology_counts() -> Dictionary:
 		cb_region_pass, ph_region_pass, ar_region_pass, nw_region_pass, nc_region_pass,
 		tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass,
 		db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass,
-		na_region_pass,
+		na_region_pass, ol_region_pass,
 	]:
 		if p_node == null:
 			continue
@@ -3814,7 +3836,7 @@ func _inspect_biome_at(screen_pos: Vector2, lock_it := false) -> Dictionary:
 		roots.append(understory_pass)
 	if landform_pass != null:
 		roots.append(landform_pass)
-	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass, ph_region_pass, ar_region_pass, nw_region_pass, nc_region_pass, tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass, db_region_pass, sc_region_pass, ar_overlay_pass, db_overlay_pass, sc_overlay_pass]:
+	for extra_pass: Node3D in [xa_station_pass, ov_station_pass, gh_station_pass, rf_station_pass, rr_station_pass, mvg_region_pass, gv_station_pass, lb_station_pass, ct_station_pass, tw_station_pass, bc_region_pass, oh_region_pass, tb_region_pass, ae_region_pass, rs_region_pass, hl_region_pass, hg_thermosynth_pass, cd_region_pass, sr_region_pass, rh_volcanic_pass, vl_lava_pass, kr_region_pass, cb_region_pass, ph_region_pass, ar_region_pass, nw_region_pass, nc_region_pass, tr_region_pass, gc_region_pass, rp_region_pass, gs_region_pass, ns_region_pass, db_region_pass, sc_region_pass, no_region_pass, cut_region_pass, wr_region_pass, na_region_pass, ol_region_pass, ar_overlay_pass, db_overlay_pass, sc_overlay_pass]:
 		if extra_pass != null and extra_pass.visible:
 			roots.append(extra_pass)
 	var ctx := {
@@ -4122,6 +4144,8 @@ func _apply_batch_job(job: Dictionary) -> void:
 		if job.has("dusk_mode"):
 			na_region_pass.call("set_arcflow_dusk_mode", bool(job["dusk_mode"]))
 		na_region_pass.call("_sync_clock")
+	if ol_region_pass != null and OlRegionLookScript.handles_biome(current_biome_id):
+		ol_region_pass.call("_sync_clock")
 	if ar_overlay_pass != null and job.has("ar_overlay"):
 		ar_overlay_pass.set("force_overlay", bool(job["ar_overlay"]))
 		if bool(job["ar_overlay"]) and current_biome_id != "arachnoids":
@@ -4233,6 +4257,8 @@ func _apply_batch_job(job: Dictionary) -> void:
 			if job.has("dusk_mode"):
 				na_region_pass.call("set_arcflow_dusk_mode", bool(job["dusk_mode"]))
 			na_region_pass.call("_sync_clock")
+		if ol_region_pass != null and OlRegionLookScript.handles_biome(current_biome_id):
+			ol_region_pass.call("_sync_clock")
 		if db_overlay_pass != null and job.has("db_overlay"):
 			db_overlay_pass.set("force_overlay", bool(job["db_overlay"]))
 			if bool(job["db_overlay"]) and current_biome_id != "dambasins":

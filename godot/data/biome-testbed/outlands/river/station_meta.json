@@ -1,0 +1,60 @@
+{
+  "biome": "outlands",
+  "station": "river",
+  "source": "biomes/outlands/PLAN.md (Godot-native 9-colony Power-Voronoi mycelial mosaic, 32 colonial forms + 3 solitary decomposers, Fog Wall belt, Gem Hills emerald pits, Nursery Bench yardangs, Trickster's House & Mires)",
+  "synthetic": "ol_river",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Outlands River & +705 m Lake \u2014 Valley-Tribe Bronze-Age Terraces, Spring Palms, Pipe Reeds & Mire Pads",
+    "pos": [
+      -58.0,
+      721.9,
+      46.0
+    ],
+    "target": [
+      12.0,
+      709.1,
+      18.0
+    ],
+    "agl": 7.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Outlands River & +705 m Lake \u2014 Valley-Tribe Bronze-Age Terraces, Spring Palms, Pipe Reeds & Mire Pads",
+      "pos": [
+        -58.0,
+        721.9,
+        46.0
+      ],
+      "target": [
+        12.0,
+        709.1,
+        18.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    },
+    {
+      "name": "East Mast-Colony Slope Looking Across the Perennial River Toward the Valley Tribe's Mud-Brick Village",
+      "pos": [
+        54.0,
+        716.1,
+        24.0
+      ],
+      "target": [
+        -48.0,
+        711.7,
+        -18.0
+      ],
+      "agl": 7.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}
