@@ -18,6 +18,7 @@ extends "res://esper.gd"
 ##   godot --path godot res://xanadu_open.tscn [-- --drawn --start=<town id or name>|x,z (scene frame)] [--hour=...] [--shot-batch=<json>]
 ## A shot job's eye, at and walk_pos are in the scene frame (a job may name a town: "town": "<id>").
 
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -54,6 +55,11 @@ var opal_sites: Node3D = null           # Opal Valley's station features (xanadu
 var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
 var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
+var _gate_tick := 0
+var perf_skip := {}                     # the perf gate's ablation: parts of _process skipped by name (tests/xanadu_open_perf.gd)
+var _sun_w := Vector3.ZERO
+const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
+var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
 var oh_sites: Node3D = null             # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
 var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
@@ -742,30 +748,54 @@ func _mount_strongbow() -> void:
 		print("xanadu_open: Strongbow sited: %s" % str(metrics["strongbow"]))
 		return
 
+## the stations' distance gate, now (a shot's jump calls it before it counts frames)
+func gate_sites() -> void:
+	if cam == null or anchor == null:
+		return
+	var p := anchor.to_local(cam.global_position)
+	for root: Node3D in [gh_sites, oh_sites]:
+		if root != null and is_instance_valid(root):
+			gate_stats[str(root.name)] = SiteGate.update(root, p)
+
+
 func _process(dt: float) -> void:
-	super._process(dt)
+	if not perf_skip.has("super"):
+		super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
 		return
 	var u0 := Time.get_ticks_usec()
-	_rebase_locals()
+	if not perf_skip.has("rebase"):
+		_rebase_locals()
 	# the ground's noise fields keyed to the scene frame (es_ground.gdshader noise_off): set when the origin has moved
 	var org: Vector2 = region.get("origin")
 	if org != _noise_o:
 		_noise_o = org
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
-	# the way to the sun, world space (es_ground.gdshader sun_w): the far sward's bushes cast their shadows by it
+	# the way to the sun, world space (es_ground.gdshader sun_w): the far sward's bushes cast their shadows by it. Set only when the
+	# sun has moved (a parameter set dirties the ground's material whatever its value)
 	if sky != null and sky.get("sun") != null:
-		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized())
+		var sw := (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized()
+		if sw.dot(_sun_w) < SUN_W_EPS:
+			_sun_w = sw
+			(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", sw)
+	# the stations' distance gate (xanadu/xa_site_gate.gd): each station's pieces shown only within a few km of it
+	_gate_tick += 1
+	if _gate_tick % 8 == 0 and not perf_skip.has("gate"):
+		gate_sites()
 	var u1 := Time.get_ticks_usec()
-	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	if not perf_skip.has("region"):
+		region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	var last: Dictionary = metrics.get_or_add("last_us", {})
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1
-	_update_air(dt)
-	_wind_water()
+	if not perf_skip.has("air"):
+		_update_air(dt)
+	if not perf_skip.has("water"):
+		_wind_water()
 	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
-	XaDam.update_town(anchor, cam.global_position)
-	if strongbow != null and bool(strongbow.get("auto")):
+	if not perf_skip.has("town"):
+		XaDam.update_town(anchor, cam.global_position)
+	if strongbow != null and bool(strongbow.get("auto")) and not perf_skip.has("strongbow"):
 		strongbow.call("update", cam.global_position)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):

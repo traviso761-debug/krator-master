@@ -132,6 +132,8 @@ func _make_stops() -> void:
 func _process(_dt: float) -> bool:
 	if scene == null:
 		return false
+	if abl_i >= 0:
+		return _ablate_step()
 	if region == null:
 		region = scene.get("region")
 		if region == null:
@@ -190,8 +192,181 @@ func _process(_dt: float) -> bool:
 	if times.size() < MEASURE:
 		return false
 	_finish_job()
+	# --ablate: after the last stop, at its pose, each group hidden in turn and the render CPU measured without it
+	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings")) and abl_i < 0:
+		_ablate_start()
+		return false
 	_next()
 	if job >= stops.size() * hours.size():
+		_report()
+		quit(1 if fails > 0 else 0)
+		return true
+	return false
+
+
+## THE ABLATION (the render-CPU hunt, 2026-12-11): the groups under the scene and its anchor (and one level into the terrain
+## and the water), each hidden for ABL_FRAMES after ABL_WARM, its render CPU and frame time against the baseline's (measured
+## first and last, so a drift shows). A group is hidden and its processing stopped, so what falls is its drawing and its
+## per-frame work (material parameters set, buffers uploaded) together
+const ABL_WARM := 60
+const ABL_FRAMES := 150
+var abl_i := -1
+var abl: Array = []                    # [name, Node3D or null for the baseline]
+var abl_wait := 0
+var abl_cpu: Array = []
+var abl_ms: Array = []
+var abl_t := 0
+var abl_res: Array = []
+
+
+func _ablate_start() -> void:
+	abl = [["(baseline)", null]]
+	var anchor: Node3D = scene.get("anchor")
+	var cands: Array = []
+	for c: Node in scene.get_children():
+		if c is Node3D and c != anchor and not (c is Camera3D):
+			cands.append(c)
+	for c: Node in anchor.get_children():
+		if c is Node3D:
+			cands.append(c)
+			if str(c.name) in ["GodsHearthSites", "OidongHighRiftSites", "OpalValleySites", "TheodigaLevels"]:
+				for k: Node in c.get_children():
+					if k is Node3D:
+						cands.append(k)
+	if OS.get_cmdline_user_args().has("--ablate=settings"):
+		cands = []
+	for c: Node3D in cands:
+		if c.visible:
+			abl.append([str(scene.get_path_to(c)), c])
+	# the render settings, each turned off in turn (a string entry: the setting's name)
+	var env: Environment = _env()
+	var vp := root.get_viewport()
+	var sun := _sun()
+	var st := {"sdfgi": env.sdfgi_enabled if env else null, "vol_fog": env.volumetric_fog_enabled if env else null,
+		"ssr": env.ssr_enabled if env else null, "ssao": env.ssao_enabled if env else null, "ssil": env.ssil_enabled if env else null,
+		"glow": env.glow_enabled if env else null, "fog": env.fog_enabled if env else null, "msaa_3d": vp.msaa_3d,
+		"taa": vp.use_taa, "scaling_3d": vp.scaling_3d_scale, "sun_shadow": sun.shadow_enabled if sun else null,
+		"sun_mode": sun.directional_shadow_mode if sun else null, "sun_max": sun.directional_shadow_max_distance if sun else null,
+		"objects_in_frame": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)}
+	print("  render state: ", JSON.stringify(st))
+	results[-1]["render_state"] = st
+	for k: String in ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate"]:
+		abl.append([k, k])
+	abl.append(["(baseline again)", null])
+	abl_i = 0
+	abl_wait = 0
+	abl_cpu = []
+	abl_ms = []
+	print("  ablating %d groups at the last stop" % (abl.size() - 2))
+
+
+func _env() -> Environment:
+	var sky: Object = scene.get("sky")
+	if sky != null and sky.get("env") is Environment:
+		return sky.get("env")
+	var we := root.get_viewport().world_3d.environment if root.get_viewport().world_3d else null
+	return we
+
+
+func _sun() -> DirectionalLight3D:
+	var sky: Object = scene.get("sky")
+	return sky.get("sun") as DirectionalLight3D if sky != null else null
+
+
+var abl_saved: Variant = null
+
+
+## a render setting off (on = false) or back as it was (on = true); a setting's per-frame owner may set it again, so it is
+## set every frame while measured
+func _setting(k: String, on: bool) -> void:
+	var env := _env()
+	var vp := root.get_viewport()
+	var sun := _sun()
+	match k:
+		"sdfgi":
+			if env: env.sdfgi_enabled = abl_saved if on else false
+		"vol_fog":
+			if env: env.volumetric_fog_enabled = abl_saved if on else false
+		"ssr":
+			if env: env.ssr_enabled = abl_saved if on else false
+		"ssao":
+			if env: env.ssao_enabled = abl_saved if on else false
+		"ssil":
+			if env: env.ssil_enabled = abl_saved if on else false
+		"glow":
+			if env: env.glow_enabled = abl_saved if on else false
+		"msaa":
+			vp.msaa_3d = abl_saved if on else Viewport.MSAA_DISABLED
+		"sun_shadow":
+			if sun: sun.shadow_enabled = abl_saved if on else false
+		"root_process":
+			scene.set_process(on)
+		_ when k.begins_with("skip:"):
+			var ps: Dictionary = scene.get("perf_skip")
+			if on:
+				ps.erase(k.substr(5))
+			else:
+				ps[k.substr(5)] = true
+		"everything":
+			scene.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+			for c: Node in scene.get_children():
+				if c is Node3D and not (c is Camera3D):
+					(c as Node3D).visible = on
+		"sky_process":
+			var sky: Node = scene.get("sky") as Node
+			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func _setting_get(k: String) -> Variant:
+	var env := _env()
+	match k:
+		"sdfgi": return env.sdfgi_enabled if env else false
+		"vol_fog": return env.volumetric_fog_enabled if env else false
+		"ssr": return env.ssr_enabled if env else false
+		"ssao": return env.ssao_enabled if env else false
+		"ssil": return env.ssil_enabled if env else false
+		"glow": return env.glow_enabled if env else false
+		"msaa": return root.get_viewport().msaa_3d
+		"sun_shadow": return _sun().shadow_enabled if _sun() else false
+	return null
+
+
+func _ablate_step() -> bool:
+	var e: Array = abl[abl_i]
+	if e[1] is String:
+		if abl_wait == 0:
+			abl_saved = _setting_get(e[1])
+		_setting(e[1], false)
+	elif abl_wait == 0 and e[1] != null:
+		(e[1] as Node3D).visible = false
+		(e[1] as Node3D).process_mode = Node.PROCESS_MODE_DISABLED
+	abl_wait += 1
+	var now := Time.get_ticks_usec()
+	if abl_wait > ABL_WARM:
+		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
+		abl_ms.append(float(now - abl_t) / 1000.0)
+	abl_t = now
+	if abl_cpu.size() < ABL_FRAMES:
+		return false
+	abl_cpu.sort()
+	abl_ms.sort()
+	var cpu: float = abl_cpu[abl_cpu.size() / 2]
+	var ms: float = abl_ms[abl_ms.size() / 2]
+	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "frame_ms": snappedf(ms, 0.01)})
+	print("    %-60s render cpu %6.2f ms  frame %6.2f ms" % [str(e[0]).left(60), cpu, ms])
+	if e[1] is String:
+		_setting(e[1], true)
+	elif e[1] != null:
+		(e[1] as Node3D).visible = true
+		(e[1] as Node3D).process_mode = Node.PROCESS_MODE_INHERIT
+	abl_i += 1
+	abl_wait = 0
+	abl_cpu = []
+	abl_ms = []
+	if abl_i >= abl.size():
+		results[-1]["ablation"] = abl_res
+		abl_i = -2
+		_next()
 		_report()
 		quit(1 if fails > 0 else 0)
 		return true

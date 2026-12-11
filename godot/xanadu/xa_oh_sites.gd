@@ -49,6 +49,7 @@ const FIT_PAD := 600.0                 # the laid ground runs this far past the 
 const FIT_RAMP := 360.0                # over its outer part it eases into the drawn ground (whole inside FIT_PAD - FIT_RAMP)
 const FIT_CELL := 4.0
 const STILL := preload("res://shaders/water_still.gdshader")
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 
 
 ## the station's sampler on the open world's ground: page (x, z) to the scene's by off, heights lifted by dy
@@ -184,6 +185,7 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 				first = look
 			look.set_meta("sampler", smp)
 			looks[key] = look
+			SiteGate.register(look, smp.core_box)
 			records.append({"biome": biome, "station": sid, "at": [sc.x, float(region.call("height_at", sc.x, sc.y)), sc.y], "off": [sc.x - c.x, sc.y - c.y], "dy": dy,
 				"stats": stats})
 			placed["stations"] += 1

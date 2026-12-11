@@ -38,6 +38,26 @@ static func _key(scene: Node, n: Node) -> String:
 static func _walk(scene: Node, n: Node, out: Dictionary) -> void:
 	if n is Node3D and not (n as Node3D).visible:
 		return
+	# what costs the render CPU besides draws: lights (a shadowed omni or spot renders its own shadow map), particles, skeletons,
+	# reflection probes, decals
+	var extra := ""
+	if n is Light3D and not (n is DirectionalLight3D):
+		extra = "shadow_lights" if (n as Light3D).shadow_enabled else "lights"
+	elif n is DirectionalLight3D:
+		extra = "sun_lights"
+	elif n is GPUParticles3D or n is CPUParticles3D:
+		extra = "particles"
+	elif n is Skeleton3D:
+		extra = "skeletons"
+	elif n is ReflectionProbe:
+		extra = "probes"
+	elif n is Decal:
+		extra = "decals"
+	if extra != "":
+		var ke := _key(scene, n)
+		if not out.has(ke):
+			out[ke] = {"nodes": 0, "surfaces": 0, "instances": 0, "shadow_surfaces": 0}
+		out[ke][extra] = int((out[ke] as Dictionary).get(extra, 0)) + 1
 	if n is GeometryInstance3D:
 		var gi := n as GeometryInstance3D
 		var surf := 0
