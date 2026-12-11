@@ -43,6 +43,41 @@ static func _resolve_spec(fam_raw: String, lib_raw: String) -> Array:
 
 	# 1. Exact cultural & lithological specialty mappings (Painted Men, Hum, Spider Lake, Coyote, Beast Riders, Yuni, Vrivolci)
 	# 0b. Yeti Pycrete, Snow/Ice, Soapstone & Dilihan Brick/Terracotta/Gilt Families (Wave 6)
+	# + Western Region Cultural Families (Wave 7: Hayrant, Farside Eternian, Hueru-Kuran, Dzagh-Vardzi, Hush-Kin, Timpar-Kuran, Dalab)
+	if fl in ["formblack"]:
+		return ["bark.carved", Color(0.14, 0.14, 0.16), 0.78, 0.0, 0.72]
+	if fl in ["formred", "plaid", "kilim", "dreliefrd", "dbanner", "vpbanner"]:
+		return ["bark.carved", Color(0.66, 0.21, 0.17), 0.80, 0.0, 0.74]
+	if fl in ["formteal", "formcrest", "formcrestb", "nauticalcrest", "nauticalcrestb", "cyberform", "cyberformb", "cyberformc", "drelieftq", "dturqglaze"]:
+		return ["bark.carved", Color(0.20, 0.52, 0.46), 0.76, 0.0, 0.74]
+	if fl in ["inau", "attus", "matting", "puya"]:
+		return ["bark.coir", Color(0.82, 0.76, 0.62), 0.88, 0.0, 0.75]
+	if fl in ["tuff", "tuffpolished", "dbancoe", "vpbanco", "drammed"]:
+		return ["rock.sandstone_blocks_04", Color(0.78, 0.54, 0.39), 0.82, 0.0, 0.46]
+	if fl in ["quartz", "alabaster", "crystal", "hushwhite", "kanopiwhite", "white", "shellrender"]:
+		return ["rock.marble.white", Color(0.85, 0.85, 0.87), 0.72, 0.04, 0.48]
+	if fl in ["nephrite", "chimenephrite", "chime", "malachite", "turq"]:
+		return ["rock.marble012", Color(0.22, 0.58, 0.44), 0.68, 0.04, 0.56]
+	if fl in ["glaze", "dglaze"]:
+		return ["rock.marble012", Color(0.58, 0.74, 0.68), 0.56, 0.04, 0.64]
+	if fl in ["cyberchassis", "cyberchassisb", "gunmetal", "titanium", "kanopialloy", "hushalloy", "silver", "lead"]:
+		return ["rock.ironstone.banded", Color(0.46, 0.49, 0.53), 0.58, 0.40, 0.62]
+	if fl in ["whalebone", "ivory", "baleen", "antler"]:
+		return ["bone.horn", Color(0.84, 0.80, 0.71), 0.74, 0.0, 0.82]
+	if fl in ["kelp"]:
+		return ["bark.mossy", Color(0.32, 0.36, 0.18), 0.86, 0.0, 0.68]
+	if fl in ["block", "blockb", "blockc", "blockd", "blocke", "frieze", "faces", "maze", "mazeb", "mazec", "screenb", "sign"]:
+		return ["rock.hewn.drillmarked", Color(0.71, 0.68, 0.63), 0.84, 0.0, 0.48]
+	if fl in ["loess", "silt", "potash", "soda", "efflor", "sulphur"]:
+		var c_ls := Color(0.76, 0.66, 0.48) if fl != "sulphur" else Color(0.78, 0.70, 0.24)
+		return ["rock.loess", c_ls, 0.90, 0.0, 0.46]
+	if fl in ["cypress", "totemwood", "totem", "totemb", "planks", "driftwood", "timber", "silverwood"]:
+		var c_cy := Color(0.56, 0.32, 0.22) if fl in ["cypress", "totemwood", "totem", "totemb"] else (Color(0.64, 0.62, 0.58) if fl == "silverwood" else Color(0.48, 0.36, 0.25))
+		return ["bark.whorled", c_cy, 0.85, 0.0, 0.66]
+	if fl in ["cassiterite", "onyx", "dobsidian", "kaen", "tarwood"]:
+		return ["rock.basalt.polygonal", Color(0.20, 0.19, 0.19), 0.76, 0.06, 0.58]
+	if fl in ["colbasalt", "columnar", "megabreccia", "slatewall"]:
+		return ["rock.megabreccia", Color(0.42, 0.43, 0.45), 0.85, 0.0, 0.44]
 	if fl in ["pycrete", "course", "pycreteold"] or ll.find("pycrete") >= 0:
 		return ["rock.gypsum.bedded", Color(0.74, 0.81, 0.86), 0.72, 0.0, 0.52]
 	if fl in ["snow", "snowcap"] or ll.find("snow") >= 0:
@@ -190,7 +225,7 @@ static func _resolve_spec(fam_raw: String, lib_raw: String) -> Array:
 static func _make_surface_material(fam_raw: String, lib_raw: String, repo: String, tex_fn: Callable, mat_cache: Dictionary) -> Material:
 	var fl := fam_raw.strip_edges().to_lower()
 	var ll := lib_raw.strip_edges().to_lower()
-	if fl in ["paneclear", "panelit", "warmpane", "glass", "izglass", "darkglass"] or ll.find("glass") >= 0:
+	if fl in ["paneclear", "panelit", "panesmoked", "panefrosted", "seaglass", "kglass", "warmpane", "glass", "izglass", "darkglass"] or ll.find("glass") >= 0:
 		var gk := "__glass__"
 		if mat_cache.has(gk):
 			return mat_cache[gk]

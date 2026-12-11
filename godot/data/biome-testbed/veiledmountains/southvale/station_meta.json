@@ -1,0 +1,60 @@
+{
+  "biome": "veiledmountains",
+  "station": "southvale",
+  "source": "biomes/veiledmountains/PLAN.md (Godot-native Hoh-scale nurse-log rainforest, 95 m Kanopi Weeping Oculus, Sol-Cleft chasm logs & pillow-moss labyrinth)",
+  "synthetic": "vm_southvale",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Southvale Pillow-Moss Labyrinth (+2,865 m) \u2014 Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Red-Peat Trail",
+    "pos": [
+      -58.0,
+      2872.1,
+      28.0
+    ],
+    "target": [
+      16.0,
+      2871.8,
+      -14.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Southvale Pillow-Moss Labyrinth (+2,865 m) \u2014 Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Red-Peat Trail",
+      "pos": [
+        -58.0,
+        2872.1,
+        28.0
+      ],
+      "target": [
+        16.0,
+        2871.8,
+        -14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Hush-Border Timpar-Kuran Watch Lodge & Perpetual-Fog Moraine Tarn",
+      "pos": [
+        -54.0,
+        2875.4,
+        74.0
+      ],
+      "target": [
+        -92.0,
+        2870.1,
+        52.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

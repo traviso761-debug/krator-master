@@ -1,0 +1,60 @@
+{
+  "biome": "veiledmountains",
+  "station": "gorge",
+  "source": "biomes/veiledmountains/PLAN.md (Godot-native Hoh-scale nurse-log rainforest, 95 m Kanopi Weeping Oculus, Sol-Cleft chasm logs & pillow-moss labyrinth)",
+  "synthetic": "vm_gorge",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Sol-Cleft Mossy Slot Chasm (+2,560 m) \u2014 Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs & Split-Cedar Bridge",
+    "pos": [
+      62.0,
+      2558.5,
+      -24.0
+    ],
+    "target": [
+      -12.0,
+      2560.8,
+      2.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Sol-Cleft Mossy Slot Chasm (+2,560 m) \u2014 Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs & Split-Cedar Bridge",
+      "pos": [
+        62.0,
+        2558.5,
+        -24.0
+      ],
+      "target": [
+        -12.0,
+        2560.8,
+        2.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Cloud-Belt Crimson-Chalice & Veil-Comb Boles Beside the Timpar-Kuran Chasi-Noow Fort Spur",
+      "pos": [
+        46.0,
+        2570.2,
+        -64.0
+      ],
+      "target": [
+        82.0,
+        2572.4,
+        -72.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

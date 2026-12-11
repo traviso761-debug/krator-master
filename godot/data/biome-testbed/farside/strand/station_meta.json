@@ -1,0 +1,60 @@
+{
+  "biome": "farside",
+  "station": "strand",
+  "source": "biomes/farside/PLAN.md (Godot-native 40 m terrestrial land-kelp coast, emergent spray-coral strand, dead-kauri invasion front & Yith fog-sponge ridge)",
+  "synthetic": "fs_strand",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Low-Tide Spray-Coral Strand \u2014 Emergent Terrestrial Coral Reefs Out of Dry Sand & Sea-Palm Surf Point",
+    "pos": [
+      26.0,
+      6.6,
+      -64.0
+    ],
+    "target": [
+      -28.0,
+      5.2,
+      -24.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Low-Tide Spray-Coral Strand \u2014 Emergent Terrestrial Coral Reefs Out of Dry Sand & Sea-Palm Surf Point",
+      "pos": [
+        26.0,
+        6.6,
+        -64.0
+      ],
+      "target": [
+        -28.0,
+        5.2,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Downwind-Combed Eelgrass Dunes, Drift Coconuts, Wrack Heaps & Smouldering Kelp Kilns",
+      "pos": [
+        -18.0,
+        10.4,
+        32.0
+      ],
+      "target": [
+        24.0,
+        4.3,
+        -36.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

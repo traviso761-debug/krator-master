@@ -4581,6 +4581,222 @@ BIOME_CATALOG: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "wouterwall",
+        "name": "W Outer Wall",
+        "source": "biomes/wouterwall/PLAN.md",
+        "default_station": "tablelands",
+        "region_note": "Western impact-wall bench (+3,664 to +4,989 m, 1.01 -> 0.86 atm): 100-200 m wind-draped buff `loess` *yuan* plateaus & *mao* terraced knolls over Voronoi `megabreccia`, Hayrant *yaodong* cave-dwellings & *sutar-pira* cyber-totems (`hayrant.glb`), 5-crop rotated loess terraces, black wind-cemented `dusttower` mounds, rotational `megabreccia` landslip pinnacles & `puya` century spikes, paired old-soliflucted vs fresh-angular `sturzstrom` lobes, and Dalab southern escarpment spring-line box canyons (`0` glow, `0` hexapods!).",
+        "sky_preset": {"turbidity": 2.25, "mie": 0.0062, "hour": 14.5, "fog_density": 0.00013, "grass_tint": [0.54, 0.48, 0.26]},
+        "stations": [
+            {
+                "id": "tablelands",
+                "name": "Loess Yuan Tablelands (+3,664 m) — 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces",
+                "synthetic": "wow_tablelands",
+                "summary": "125 m buff loess *yuan* plateau & terraced *mao* knolls (+3,664 m, 1.01 atm, Dsb) incised by a 145 m trunk gully to basal `megabreccia` & contact spring brook: 5 rotated Hayrant terrace crops (`dustmillet`, `dust-lentil`, `redstem`, `bench-garlic`, `wallhemp`), *yaodong* cave-houses, *sutar-pira* cyber-totems, boulder-capped earth pillars, and plateau `dusttower` mounds.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.34,
+                "understory_density": 0.38,
+                "landform": "loess",
+            },
+            {
+                "id": "slumps",
+                "name": "Rotational Megabreccia Slumps (+4,688 m) — Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake",
+                "synthetic": "wow_slumps",
+                "summary": "Loess-free +4,688 m (0.89 atm, Dfc, -1 degC) rotational `megabreccia` landslip bench above the +4,430 m sag-trench lake: three back-tilted slump blocks with uphill-facing antithetic scarps & sag ponds, 16-42 m Storr-like landslip pinnacles, giant `puya` spear rosettes with century bloom spikes, and Hayrant trench-fishery camp.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "conifer",
+                "grass_density": 0.22,
+                "understory_density": 0.30,
+                "landform": "breccia",
+            },
+            {
+                "id": "sturzstrom",
+                "name": "Paired Sturzstrom Runout Lobes (+4,989 m) — Soliflucted Old Lobe vs Angular Fresh Megablocks & Rim-Dammed Lake",
+                "synthetic": "wow_sturzstrom",
+                "summary": "Paired high-wall rock-avalanche runout lobes (+4,989 m, 0.86 atm, Dfc/ET, -2 degC): weathered lichened old lobe ribbed with periglacial solifluction terraces beside an angular grooved fresh `megabreccia` lobe (`0` solifluction!) carrying 12-34 m rafted megablocks and damming a +4,978.5 m meltwater lake.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.22,
+                "landform": "breccia",
+            },
+            {
+                "id": "edge",
+                "name": "Eastern Escarpment Box Canyon (+3,680 m) — Mid-Wall Loess-Contact Spring Waterfall, Dust Towers & Dalab Ecotone",
+                "synthetic": "wow_edge",
+                "summary": "Southern escarpment edge (+3,680 m, 1.01 atm, Dfb/Dsb) overlooking Waywater & Ancient's Valley: 140 m amphitheatre-head box canyon slicing through buff loess into basal `megabreccia`, contact spring-line waterfall emerging halfway down the headwall (`0` water on dry plateau above!), plateau `dusttower` mounds, and Dalab road-station.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.30,
+                "understory_density": 0.36,
+                "landform": "loess",
+            },
+        ],
+    },
+    {
+        "id": "farside",
+        "name": "Farside",
+        "source": "biomes/farside/PLAN.md",
+        "default_station": "farport",
+        "region_note": "Storm-lashed NW Ocean coast & pelagic-invaded littoral highlands (0 to +1,725 m, 1.58 -> 1.00 atm, 3,500 mm/yr): 20-40 m lime-stiffened terrestrial `landkelp` forests (`60%` trimline height below +100 m tsunami warning stelae), <+65 m V-chevron megatsunami scour benches, emergent terrestrial `spraycoral` limestone reefs, steady-state `front` dead-kauri snag belt draped in crimson `wineweed`, Yith's fog-belt `fogsponge` wet forest (`0` `landkelp`!), `kelpgoat`s + 6 air-breathing pelagic-to-land fauna, and Mã-wè Eternian kelp/lime works & Farport *ma-gè* overseas factory (`0` glow, `0` hexapods!).",
+        "sky_preset": {"turbidity": 2.85, "mie": 0.011, "hour": 14.2, "fog_density": 0.00024, "grass_tint": [0.28, 0.46, 0.22]},
+        "stations": [
+            {
+                "id": "farport",
+                "name": "Farport Kelp Coast & Drowned Ling-Ma Harbour — 40 m Land Kelp, <+65 m Scour Chevrons, Spray-Coral Steps & +100 m Stelae",
+                "synthetic": "fs_farport",
+                "summary": "Drowned `Ling-Ma` estuary harbour (`0` breakers) & NW Ocean surf coast (0..+212 m, 1.56 atm): <+65 m salt-bleached megatsunami scour bench with +38 m boulder chevrons, +9 m perched saline plunge lagoon, 2.6 m-stepped `spraycoral` lime risers, +100 m tsunami warning stelae, downwind-streaming 20-40 m `landkelp` forest, smoking kelp/lime kilns, and Farport *ma-gè* factory quays.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.20,
+                "understory_density": 0.44,
+                "landform": "karst",
+            },
+            {
+                "id": "front",
+                "name": "Steady-State Kelp Invasion Front (+1,450 m) — Silvered Drowned-Kauri Dead Belt, Wineweed Snags, Burned Strips & Goat Line",
+                "synthetic": "fs_front",
+                "summary": "Inland +1,450 m (1.15 atm, Cfa/Cfb) invasion front where western `landkelp` stands meet the central dead belt — silvered 24-46 m salt-killed kauri/meranti snags draped in crimson `wineweed`, burned ash strips, and `kelpgoat`-browsed turf — holding back Farside's kelp advance from the living eastern `nwlowlands` wet rainforest.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.34,
+                "understory_density": 0.46,
+                "landform": "laterite",
+            },
+            {
+                "id": "strand",
+                "name": "Low-Tide Spray-Coral Strand — Emergent Terrestrial Coral Reefs, Sea-Palm Point, Combed Eelgrass Dunes & Kelp Kilns",
+                "synthetic": "fs_strand",
+                "summary": "Full-spray NW Ocean beach (0..+24 m, 1.58 atm, Af): emergent white, pink & lilac terrestrial `spraycoral` reefs growing out of dry sand above waterline, `seapalm` basalt surf-rock point, 3-14 m transverse dunes combed downwind in `eelgrass`, drift-sown `coconut` & `farsidepandan`, wrack heaps, and smouldering kelp-ash kilns.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.24,
+                "understory_density": 0.38,
+                "landform": "evaporite",
+            },
+            {
+                "id": "cloud",
+                "name": "Yith Orographic Fog-Belt Ridge (+1,695 m) — Fog-Sponge Bark Collars, Wineweed Crown Outriders & Walled Terraces",
+                "synthetic": "fs_cloud",
+                "summary": "Yith's high ridge (+1,695 m, 1.00 atm, Cfb, 2,900 mm/yr) wrapped in perpetual orographic fog (`0` `landkelp`!): living `nwlowlands` kauri, meranti & cloud tree-fern rainforest whose trunks wear ochre/orange `fogsponge` collars and crimson `wineweed` crown outriders beside Yith's walled wrack-fertilized terraces & goat fold.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.32,
+                "understory_density": 0.52,
+                "landform": "granite",
+            },
+        ],
+    },
+    {
+        "id": "crook",
+        "name": "The Crook",
+        "source": "biomes/crook/PLAN.md",
+        "default_station": "shore",
+        "region_note": "Western sea-to-hush mountain hook (0 to +4,390 m, 1.60 -> 0.88 atm, Krator's #1 Nephrite Jade Province): <+65 m tsunami-scoured hexagonal basalt benches encrusted with mist-puffing `basaltchimney` lithistid sponges, sharp +65 m trimline into `canopycup`-hung Sitka spruce & *benihi* red-cypress rainforest + Hueru-Kuran *nuraghi* & tsunami-drawdown float-well, Vardzieti V-gorge with 16 monotone-descending terracotta/celadon `rimstone` pools, metallic-bark `rustcedar`, porcelain-margin `skarnfern`, `chamberbamboo` Helmholtz brakes & Dzagh-Vardzi *koshki* needle-towers, and +15 degC thermogenic `hearthring` snow-melt wells climbing into Hush-Kin's Silent Vales (*Great Hush*) (`0` glow!).",
+        "sky_preset": {"turbidity": 2.45, "mie": 0.0085, "hour": 14.3, "fog_density": 0.00020, "grass_tint": [0.30, 0.48, 0.26]},
+        "stations": [
+            {
+                "id": "shore",
+                "name": "Crookshore (+65 m Megatsunami Trimline) — Lithistid Sponge Basalt Benches, Caldera Lagoon & Hueru-Kuran Drawdown Stepwell",
+                "synthetic": "ck_shore",
+                "summary": "1.60 atm WNW coast (0..+128 m): <+65 m wave-planed hexagonal `arch-rift-basalt` benches encrusted with mist-puffing `basaltchimney` & `spraycushion` sponges (`0` trees <+65 m!), drowned Cascade-Caldera lagoon, sharp +65 m trimline into 50 m spruce/red-cypress rainforest hung with celadon/amber `canopycup` sponges & +65..+116 m `coconut`s, and +84 m Hueru-Kuran *nuraghe* & nephrite tsunami-drawdown float-well.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.22,
+                "understory_density": 0.46,
+                "landform": "basalt",
+            },
+            {
+                "id": "wash",
+                "name": "Crookwash / Vardzieti Nephrite-Skarn Gorge (+1,480 m) — 16 Stepped Rimstone Pools, Metallic Rust-Cedars & Dzagh-Vardzi Koshki",
+                "synthetic": "ck_wash",
+                "summary": "Incised +1,480 m (1.20 atm) gneiss-and-nephrite-skarn V-gorge: Khopri-Tskhali whitewater torrent, 16 strictly monotone-descending terracotta/celadon/ochre `rimstonemoss` pools with giant `skarnsalamander`s, shaded metallic-bark `rustcedar` & milk-jade porcelain-margin `skarnfern` vs sunny rain-shadow aspect split, 145-290 Hz `chamberbamboo` brakes, and Dzagh-Vardzi *vovnashki* towers & chasm duel-bridge.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.28,
+                "understory_density": 0.48,
+                "landform": "marble",
+            },
+            {
+                "id": "head",
+                "name": "Crookhead & Silent Vales Threshold (+3,830 -> +4,320 m) — 48 Thermogenic Hearth-Ring Snow Wells & Great Hush Seed-Chimneys",
+                "synthetic": "ck_head",
+                "summary": "Western subalpine `furlarch` moraine tarn (+3,832 m) climbing across snow-blanketed `malachitecushion` tundra pierced by 48 +15 degC thermogenic `hearthring` rosettes melting crisp circular wells ringed by teal `cryosnow` algae, crossing `x = +95 m` into Silent Vales (*The Great Hush*) where Hush-Kin milky-quartz heliograph spires & nephrite belfries stand amid silent-swaying bone-white `seedchimney` stalks.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "conifer",
+                "grass_density": 0.16,
+                "understory_density": 0.34,
+                "landform": "granite",
+            },
+        ],
+    },
+    {
+        "id": "veiledmountains",
+        "name": "Veiled Mountains",
+        "source": "biomes/veiledmountains/PLAN.md",
+        "default_station": "hall",
+        "region_note": "Perpetually mist-veiled 0.75 g cool montane rainforest & subalpine megabreccia fastness (+2,380 to +3,790 m, 1.21 -> 0.79 atm, 3,420 mm/yr): Hoh-scale fallen nurse-log colonnades, 60 m stilt-rooted `veilcedar` & `sitkaspruce`, 14 m paleobotanical `veilfern` giants, 5 m bronze `sporespike` mire columns, aerial `crimsonchalice` water-tanks, nocturnal celadon-glimmering `veilcomb` mist-gills, the colossal 95 m tilted Ancient Weeping Oculus of `Kanopi`, boulder-burying `pillowmoss` labyrinths, and unconquered Timpar-Kuran formline plank-halls & *chasi-noow* ridge forts.",
+        "sky_preset": {"turbidity": 3.10, "mie": 0.014, "hour": 13.8, "fog_density": 0.00034, "grass_tint": [0.22, 0.44, 0.24]},
+        "stations": [
+            {
+                "id": "hall",
+                "name": "Nurse-Log Cathedral Valley (+2,380 m) — 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns, Mire Spore-Spikes & Timpar Hall",
+                "synthetic": "vm_hall",
+                "summary": "Hoh-scale glaciated U-valley (+2,380 m, 1.21 atm, 3,420 mm/yr): clear salmon cobble stream & boggy mire backwater, 5 fallen-giant nurse-log colonnades bearing stilt-rooted `veilcedar` & `sitkaspruce`, moss-bolstered `clubmaple` arches with branch-tip `clubdrape` curtains, 8-14 m `veilfern` groves, 2.5-5 m bronze `sporespike` columns, and Timpar-Kuran formline chieftain hall & salmon smokehouse.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.34,
+                "understory_density": 0.58,
+                "landform": "breccia",
+            },
+            {
+                "id": "gorge",
+                "name": "Sol-Cleft Mossy Slot Chasm (+2,560 m) — Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs, Veil-Combs & Chasi-Noow Fort",
+                "synthetic": "vm_gorge",
+                "summary": "Two-tier mossy `megabreccia` slot-canyon (+2,560 m, 1.18 atm) plunging into an emerald-jade plunge pool: two giant wedged `KSPAN` chasm nurse-logs & split-cedar Timpar-Kuran footbridge, sunken dark-red peat root trail, cloud-belt boles packed with `crimsonchalice`, `tankstrap` & nocturnal celadon-glimmering `veilcomb` brackets, and *chasi-noow* fort spur.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.26,
+                "understory_density": 0.54,
+                "landform": "breccia",
+            },
+            {
+                "id": "kanopi",
+                "name": "The Weeping Oculus of Kanopi (+2,650 m) — 95 m Tilted Ancient Intake Ring, 65 m Cataract, Stator-Rib Tarn & Clan Sanctuary",
+                "synthetic": "vm_kanopi",
+                "summary": "Sacred neutral Utari-Kuran amphitheatre cove (+2,650 m, 1.17 atm): colossal 95 m-diameter tilted circular Ancient arcology intake-oculus & verdigris-bronze/concrete stator ribs emerging from the forested `megabreccia` headwall, disgorging a roaring 65 m waterfall into a lily-and-moss tarn strewn with sunken stator ribs beside the neutral Kanopi shrine.",
+                "stand_mode": "climax",
+                "tree_guild": "conifer",
+                "grass_density": 0.30,
+                "understory_density": 0.54,
+                "landform": "breccia",
+            },
+            {
+                "id": "veilpass",
+                "name": "Veilpass & White Col (+3,520 -> +3,710 m) — Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Frost-Scree Hypoxia Col",
+                "synthetic": "vm_veilpass",
+                "summary": "Glaciated parabolic U-trough (+3,520 m, 1.05 -> 0.79 atm) climbing east to the treeless White Col frost scree: braided boulder meltwater torrent, four vivid lime-green `slidealder` avalanche-chute aprons dividing dark `furlarch` & `sitkaspruce` wedges, four 52-74 m `megabreccia` crag spires, `stonepine_krumm` mats (`>= +3,400 m`), and Timpar-Kuran ambush crib & *inau* posts.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.20,
+                "understory_density": 0.38,
+                "landform": "breccia",
+            },
+            {
+                "id": "southvale",
+                "name": "Southvale Pillow-Moss Labyrinth (+2,865 m) — Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Sunken Red-Peat Trail",
+                "synthetic": "vm_southvale",
+                "summary": "Perpetual-fog moraine boulder hollow (+2,865 m, 1.14 atm, Dfb) near the Silent Vales border: 1.0-2.4 m hemispherical `pillowmoss` waves burying glacial talus beneath writhing moss-velvet `cloudoak` vaults, cleft by a winding sunken dark-red peat raider trail, quiet mossy bog tarn, and Hush-border watch lodge.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.24,
+                "understory_density": 0.56,
+                "landform": "peat",
+            },
+        ],
+    },
 ]
 
 
@@ -10030,6 +10246,504 @@ def _build_cut_station(biome: dict[str, Any], station: dict[str, Any], out_dir: 
     )
 
 
+def _build_wouterwall_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for W Outer Wall (`tablelands`, `slumps`, `sturzstrom`, `edge`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0014, z * 0.0014, 8801)
+        n_med = _fbm2(x * 0.0068, z * 0.0068, 8823)
+        n_fin = _fbm2(x * 0.025, z * 0.025, 8847)
+
+        if kind == "wow_tablelands":
+            # +3,664 m buff loess *yuan* plateau & terraced *mao* knolls dissected by a trunk gully along `z ~ 6*sin(x*0.011)`
+            # exposing basal `megabreccia` below +3,590 m and a narrow contact spring brook (`w = 3573.2 m`)!
+            gz = z - 7.0 * math.sin(x * 0.011)
+            agz = abs(gz)
+            w = -1e9
+            if agz < 48.0:
+                gu = _sm01(4.2, 48.0, agz)
+                h = 3572.0 + 92.0 * (gu ** 1.35) + 1.8 * n_med * gu + 0.18 * n_fin
+                if agz < 4.2:
+                    w = 3573.2
+                    c = (0.34, 0.42, 0.48)
+                elif h < 3592.0:
+                    # Exposed basal `megabreccia` at gully foot (`vc.b` elevated slightly vs warm buff loess)
+                    c = _lerp3((0.40, 0.39, 0.41), (0.48, 0.45, 0.43), 0.5 + 0.4 * n_med)
+                else:
+                    # Shaded south-facing (`+Z` looking, i.e. `gz < 0`) vs sunny north-facing (`gz > 0`) loess gully walls
+                    c = (0.46, 0.48, 0.30) if gz < 0.0 else (0.72, 0.61, 0.42)
+                return h, w, c
+            # Yuan flat (`gz < -48`, shaded aspect) vs terraced *mao* knolls (`gz > +48`, 3.2 m terrace risers!)
+            if gz > 48.0:
+                knoll = 22.0 * _sm01(52.0, 145.0, agz) + 4.0 * n_mac
+                terr = math.floor(knoll / 3.2) * 3.2 + 0.25 * (knoll % 3.2)
+                h = 3664.0 + terr + 0.22 * n_fin
+                c = _lerp3((0.68, 0.58, 0.38), (0.44, 0.52, 0.26), 0.45 + 0.45 * math.sin(terr * 0.9))
+            else:
+                h = 3664.2 + 3.2 * n_mac + 0.75 * n_med + 0.16 * n_fin
+                c = _lerp3((0.64, 0.56, 0.38), (0.42, 0.48, 0.28), 0.35 + 0.35 * n_med)
+            return h, w, c
+
+        if kind == "wow_slumps":
+            # Loess-free +4,688 m western `megabreccia` headwall stepping across 3 back-tilted rotational slump blocks
+            # (`x` blocks with uphill-facing antithetic scarps & sag ponds) into the +4,430 m eastern sag-trench lake!
+            w = -1e9
+            if x > 82.0:
+                lk = _sm01(82.0, 118.0, x)
+                h = 4436.0 * (1.0 - lk) + (4426.0 + 0.6 * n_med) * lk
+                if h < 4430.0:
+                    w = 4430.05
+                c = _lerp3((0.44, 0.43, 0.42), (0.30, 0.40, 0.46), lk)
+                return h, w, c
+            # 3 rotational back-tilted blocks across `x in [-170, +82]`
+            base_slope = 4688.0 - 252.0 * _sm01(-190.0, 82.0, x)
+            antithetic = 0.0
+            for bx_c in (-112.0, -34.0, 38.0):
+                dx_b = x - (bx_c + 8.0 * math.sin(z * 0.015))
+                if abs(dx_b) < 26.0:
+                    # Back-tilt down toward west (`dx_b < 0`) + sharp uphill-facing scarp (`dx_b ~ -12`)
+                    antithetic += 9.5 * _sm01(-18.0, 4.0, dx_b) * (1.0 - _sm01(8.0, 26.0, dx_b)) - 4.2 * (1.0 - _sm01(-22.0, -6.0, dx_b))
+            h = base_slope + antithetic + 4.2 * n_mac + 1.3 * n_med + 0.28 * n_fin
+            # Small elliptical sag pond at `(-44, 24)`
+            sp_d = math.hypot((x + 44.0) * 1.2, (z - 24.0) * 0.75)
+            if sp_d < 18.0:
+                sk = 1.0 - _sm01(8.0, 18.0, sp_d)
+                h -= 3.8 * sk
+                if sp_d < 12.0:
+                    w = h + 1.2
+            c = _lerp3((0.42, 0.40, 0.39), (0.50, 0.46, 0.40), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "wow_sturzstrom":
+            # Paired rock-avalanche lobes (+4,989 m): weathered soliflucted old lobe (`z < -6 m`) beside angular grooved
+            # fresh lobe (`z > -6 m`, `0` solifluction!) + distal rampart rim (`x in [68, 104]`) damming +4,978.5 m lake (`x > 106`)!
+            w = -1e9
+            if x > 104.0 and abs(z) < 135.0:
+                lu = _sm01(104.0, 128.0, x) * (1.0 - _sm01(195.0, 235.0, x)) * (1.0 - _sm01(95.0, 135.0, abs(z)))
+                h = 4983.5 - 8.2 * lu + 1.2 * n_med
+                if h < 4978.5:
+                    w = 4978.55
+                c = _lerp3((0.44, 0.43, 0.42), (0.30, 0.42, 0.50), lu)
+                return h, w, c
+            scar_rise = 85.0 * (_sm01(-95.0, -240.0, x) ** 1.15)
+            rampart = 9.5 * math.exp(-(((x - 84.0) / 22.0) ** 2)) * (1.0 - _sm01(110.0, 155.0, abs(z)))
+            is_fresh = _sm01(-12.0, 8.0, z)
+            # Old lobe (`z < 0`): smooth periglacial solifluction step lobes; Fresh lobe (`z > 0`): sharp longitudinal shear grooves!
+            solifluct = (1.0 - is_fresh) * 1.45 * math.sin(x * 0.22 + 1.8 * n_mac)
+            grooves = is_fresh * (2.4 * math.sin(z * 0.28 + 1.2 * n_med) + 0.85 * abs(n_fin))
+            h = 4985.0 + scar_rise + rampart + solifluct + grooves + 3.4 * n_mac + 0.9 * n_med
+            c_old = _lerp3((0.42, 0.44, 0.32), (0.50, 0.48, 0.36), 0.5 + 0.4 * n_med)
+            c_fr = _lerp3((0.46, 0.45, 0.47), (0.36, 0.36, 0.39), 0.5 + 0.4 * n_fin)
+            c = _lerp3(c_old, c_fr, is_fresh)
+            return h, w, c
+
+        # `wow_edge`: +3,680 m buff-loess plateau incised on the east (`x > -34, |z| < 62`) by a 138 m amphitheatre box canyon
+        # into basal `megabreccia`, with water ONLY below the +3,608 m mid-wall loess/megabreccia contact!
+        w = -1e9
+        amph_d = math.hypot(max(0.0, -28.0 - x), z * 0.92)
+        in_canyon = (1.0 - _sm01(48.0, 68.0, amph_d)) if x < -28.0 else (1.0 - _sm01(48.0, 68.0, abs(z) * 0.92))
+        in_canyon *= _sm01(-82.0, -24.0, x)
+        h = 3680.0 - 138.0 * (in_canyon ** 1.45) + 2.8 * n_mac + 0.85 * n_med + 0.20 * n_fin
+        if in_canyon > 0.86 and abs(z) < 6.5 and x > -32.0:
+            w = h + 0.85
+            c = (0.32, 0.42, 0.46)
+        elif h < 3610.0:
+            c = _lerp3((0.40, 0.39, 0.41), (0.48, 0.44, 0.40), 0.5 + 0.4 * n_med)
+        else:
+            c = _lerp3((0.70, 0.60, 0.41), (0.52, 0.48, 0.32), 0.35 + 0.35 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "wow_tablelands": [
+            (-58.0, -64.0, 12.0, 18.0, "Loess Yuan Tablelands (+3,664 m) — 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces"),
+            (46.0, 84.0, -14.0, 12.0, "Terraced Mao Knolls, Rotated Hayrant Millet/Buckwheat Strips & Sutar-Pira Cyber-Totem"),
+        ],
+        "wow_slumps": [
+            (-26.0, -58.0, 42.0, 14.0, "Rotational Megabreccia Slumps (+4,688 m) — Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake"),
+            (54.0, 48.0, -24.0, -12.0, "Trench-Lake East Shore, Hayrant Fishery Lodge & Storr Landslip Pinnacles"),
+        ],
+        "wow_sturzstrom": [
+            (62.0, -54.0, -18.0, 16.0, "Paired Sturzstrom Runout Lobes (+4,989 m) — Soliflucted Old Lobe vs Angular Fresh Megablocks"),
+            (74.0, 42.0, 136.0, 4.0, "Distal Sturzstrom Rampart Damming the +4,978 m Meltwater Lake & Rafted Megablocks"),
+        ],
+        "wow_edge": [
+            (48.0, -68.0, -28.0, 0.0, "Eastern Escarpment Amphitheatre Box Canyon (+3,680 m) — Mid-Wall Loess-Contact Spring Waterfall"),
+            (-86.0, 44.0, -34.0, -18.0, "Yuan Plateau Dust-Tower Mounds & Southern Dalab Escarpment Road-Station"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/wouterwall/PLAN.md (Godot-native buff loess yuan tablelands, yaodong caves, rotational megabreccia slumps & paired sturzstrom lobes)",
+        agl=6.6,
+    )
+
+
+def _build_farside_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Farside (`farport`, `front`, `strand`, `cloud`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0015, z * 0.0015, 8901)
+        n_med = _fbm2(x * 0.0072, z * 0.0072, 8923)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 8947)
+
+        if kind == "fs_farport":
+            # Open NW Ocean (`z < -102`, `w = 0.0`) + sheltered drowned `Ling-Ma` estuary harbour (`x in [-92, -24], z in [-102, +38]`, `w = 0.0`),
+            # <+65 m salt-bleached megatsunami scour bench (`z in [-102, +32]`) with +9 m perched saline lagoon (`(52, -42)`),
+            # 2.6 m-stepped `spraycoral` risers, +100 m trimline (`z ~ +62`), rising to +155 m Farport kelp headlands!
+            in_harbour = (1.0 - _sm01(28.0, 38.0, abs(x + 58.0))) * (1.0 - _sm01(28.0, 42.0, z))
+            coast_u = _sm01(-104.0, 175.0, z)
+            h_raw = -6.5 + 168.0 * (coast_u ** 1.42) + 4.2 * n_mac + 1.1 * n_med + 0.20 * n_fin
+            # Stepped 2.6 m `spraycoral` limestone terraces across `h_raw in [4.0, 34.0]`
+            if 3.0 < h_raw < 36.0 and in_harbour < 0.25:
+                step_k = _sm01(3.0, 8.0, h_raw) * (1.0 - _sm01(28.0, 36.0, h_raw))
+                h_step = math.floor(h_raw / 2.6) * 2.6 + 0.30 * (h_raw % 2.6)
+                h_raw = h_raw * (1.0 - step_k * 0.72) + h_step * (step_k * 0.72)
+            # Carve sheltered drowned harbour basin
+            h = h_raw * (1.0 - in_harbour) + (-3.8 + 0.3 * n_fin) * in_harbour
+            w = 0.0 if h < 0.02 else -1e9
+            # Perched +9.0 m saline plunge lagoon on the <+65 m scour bench at `(52, -42)`
+            lag_d = math.hypot(x - 52.0, z + 42.0)
+            if lag_d < 25.0:
+                lk = 1.0 - _sm01(14.0, 25.0, lag_d)
+                h = h * (1.0 - lk) + (6.6 + 0.2 * n_fin) * lk
+                if h < 9.0:
+                    w = 9.02
+            if h < 3.0:
+                c = (0.52, 0.50, 0.44)
+            elif h < 65.0:
+                # Salt-bleached scour bench & pale pink-white `spraycoral` lime risers
+                c = _lerp3((0.72, 0.70, 0.66), (0.80, 0.74, 0.72), 0.45 + 0.4 * n_med)
+            else:
+                c = _lerp3((0.28, 0.38, 0.18), (0.36, 0.44, 0.22), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "fs_front":
+            # Steady-state +1,440 m invasion front: W `landkelp` ridge (`x < -46`), central burned/goat-cropped dead belt (`|x| <= 46`)
+            # with valley stream (`x ~ 16`), E living `nwlowlands` wet rainforest (`x > +46`)!
+            sx = x - (16.0 + 7.0 * math.sin(z * 0.014))
+            asx = abs(sx)
+            valley_dip = 16.0 * (1.0 - _sm01(4.0, 58.0, asx))
+            west_rise = 54.0 * (_sm01(-38.0, -185.0, x) ** 1.1)
+            east_rise = 62.0 * (_sm01(38.0, 190.0, x) ** 1.1)
+            h = 1448.0 - valley_dip + west_rise + east_rise + 3.6 * n_mac + 0.95 * n_med + 0.22 * n_fin
+            w = 1433.6 if asx < 3.8 else -1e9
+            if abs(x) < 46.0:
+                # Dead belt: charcoal-ash burn strips alternating with goat-cropped emerald turf!
+                ash_k = _sm01(0.15, 0.65, math.sin(z * 0.085 + 1.8 * n_mac))
+                c = _lerp3((0.34, 0.44, 0.24), (0.18, 0.17, 0.16), ash_k * 0.78)
+            elif x < -46.0:
+                c = _lerp3((0.34, 0.38, 0.18), (0.42, 0.42, 0.20), 0.5 + 0.4 * n_med)
+            else:
+                c = _lerp3((0.18, 0.38, 0.20), (0.24, 0.46, 0.24), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "fs_strand":
+            # Open NW Ocean (`z < -76`, `w = 0.0`), 60 m damp low-tide sand beach (`z in [-76, -16]`) with basalt surf-rock point
+            # (`x < -72, z in [-86, -38]`), 3-14 m transverse foredunes (`z in [-16, +74]`), back-dune kelp slope (`z > +74`)!
+            if z < -16.0:
+                su = _sm01(-82.0, -16.0, z)
+                h = -2.2 + 5.2 * su + 0.28 * n_med + 0.08 * n_fin
+                # Basalt surf-rock point on the west (`x < -72`)
+                pt_d = math.hypot((x + 96.0) * 0.75, (z + 62.0))
+                if pt_d < 28.0:
+                    pk = 1.0 - _sm01(10.0, 28.0, pt_d)
+                    h += 5.4 * pk + 0.8 * abs(n_fin) * pk
+                w = 0.0 if h < 0.02 else -1e9
+                c = (0.26, 0.27, 0.30) if pt_d < 22.0 else _lerp3((0.58, 0.54, 0.44), (0.76, 0.72, 0.60), su)
+                return h, w, c
+            du = _sm01(-16.0, 76.0, z)
+            dunes = (1.0 - _sm01(68.0, 115.0, z)) * (4.8 + 4.2 * math.sin(z * 0.14 + x * 0.025 + 1.6 * n_mac))
+            inland = 38.0 * (_sm01(72.0, 210.0, z) ** 1.2)
+            h = 3.0 + dunes * du + inland + 1.4 * n_med + 0.18 * n_fin
+            c = _lerp3((0.74, 0.70, 0.56), (0.32, 0.40, 0.20), _sm01(12.0, 92.0, z))
+            return h, -1e9, c
+
+        # `fs_cloud`: Yith's +1,695 m fog-belt ridge (`z ~ +16 m`) flanked by cloud valleys & mossy stream ravine (`z ~ -68 m`)!
+        rz = abs(z - 16.0 - 10.0 * math.sin(x * 0.012))
+        ridge = 68.0 * (1.0 - _sm01(12.0, 145.0, rz))
+        rav_d = abs(z + 68.0 - 6.0 * math.cos(x * 0.015))
+        rav_dip = 14.0 * (1.0 - _sm01(3.5, 28.0, rav_d))
+        h = 1626.0 + ridge - rav_dip + 4.2 * n_mac + 1.1 * n_med + 0.22 * n_fin
+        w = 1615.0 if rav_d < 3.6 and h < 1615.2 else -1e9
+        c = _lerp3((0.20, 0.40, 0.22), (0.34, 0.46, 0.24), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "fs_farport": [
+            (-16.0, -72.0, -32.0, 34.0, "Farport Kelp Coast & Drowned Ling-Ma Harbour — 40 m Land Kelp, Spray-Coral Steps & +100 m Warning Stelae"),
+            (18.0, -82.0, 52.0, -18.0, "Megatsunami <+65 m Scour Bench, +38 m Boulder Chevrons, Perched +9 m Lagoon & Kelp Kilns"),
+        ],
+        "fs_front": [
+            (-14.0, 74.0, 4.0, -28.0, "Steady-State Kelp Invasion Front (+1,450 m) — Land Kelp vs Silvered Drowned-Kauri Dead Belt & Living Rainforest"),
+            (28.0, -56.0, -26.0, 12.0, "Wineweed-Draped Kauri Snags, Burned Ash Strips & Kelp-Goat Line"),
+        ],
+        "fs_strand": [
+            (26.0, -64.0, -28.0, -24.0, "Low-Tide Spray-Coral Strand — Emergent Terrestrial Coral Reefs Out of Dry Sand & Sea-Palm Surf Point"),
+            (-18.0, 32.0, 24.0, -36.0, "Downwind-Combed Eelgrass Dunes, Drift Coconuts, Wrack Heaps & Smouldering Kelp Kilns"),
+        ],
+        "fs_cloud": [
+            (-58.0, -14.0, 16.0, 22.0, "Yith Orographic Fog-Belt Ridge (+1,695 m) — Fog-Sponge Bark Collars, Wineweed Outriders & Walled Terraces"),
+            (46.0, 38.0, -24.0, 14.0, "Yith Walled Wrack-Terraces, Goat Fold & Sponge-Encrusted Kauri Cloud Forest"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/farside/PLAN.md (Godot-native 40 m terrestrial land-kelp coast, emergent spray-coral strand, dead-kauri invasion front & Yith fog-sponge ridge)",
+        agl=6.6,
+    )
+
+
+def _build_crook_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for The Crook (`shore`, `wash`, `head`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0015, z * 0.0015, 9001)
+        n_med = _fbm2(x * 0.0070, z * 0.0070, 9023)
+        n_fin = _fbm2(x * 0.026, z * 0.026, 9047)
+
+        if kind == "ck_shore":
+            # 1.60 atm WNW coast: ocean (`z < -82`, `w = 0.0`), <+65 m hexagonal `arch-rift-basalt` benches (`z in [-82, +14]`, `h = 2..42 m`),
+            # drowned Cascade-Caldera lagoon (`(112, -36), r = 42 m, w = 0.2 m`), Kopa-Kawa glacial-flour river mouth (`x in [-32, -12], z < +14`),
+            # sharp +65.0 m megatsunami trimline bluff (`z in [+14, +34]`) rising onto +72..+126 m rainforest & Hueru-Kuran terrace (`z > +34`)!
+            if z < 14.0:
+                bu = _sm01(-84.0, 14.0, z)
+                # Wave-planed stepped hexagonal basalt benches strictly < +44 m below the +65 m trimline!
+                raw_b = -3.2 + 41.0 * (bu ** 1.08) + 1.8 * n_mac + 0.55 * n_med
+                h = math.floor(raw_b / 4.2) * 4.2 + 0.35 * (raw_b % 4.2) if raw_b > 1.2 else raw_b
+                # Kopa-Kawa river channel on `x in [-32, -12]`
+                riv_d = abs(x + 22.0 - 4.0 * math.sin(z * 0.03))
+                if riv_d < 14.0:
+                    rk = 1.0 - _sm01(5.0, 14.0, riv_d)
+                    h = h * (1.0 - rk) + (-1.8 + 0.2 * n_fin) * rk
+                # Drowned Cascade-Caldera nursery lagoon at `(112, -36)` with ejecta rim collar!
+                cal_d = math.hypot(x - 112.0, z + 36.0)
+                if cal_d < 56.0:
+                    rim_k = math.exp(-(((cal_d - 42.0) / 8.5) ** 2)) * (1.0 if z > -64.0 else 0.25)
+                    bowl_k = 1.0 - _sm01(24.0, 39.0, cal_d)
+                    h = h * (1.0 - bowl_k) + (-6.5 + 0.3 * n_fin) * bowl_k + 15.0 * rim_k
+                w = 0.0 if (z < -78.0 and cal_d >= 40.0) else (0.2 if h < 0.18 else -1e9)
+                c = _lerp3((0.22, 0.24, 0.28), (0.32, 0.35, 0.38), 0.5 + 0.4 * n_med)
+                return h, w, c
+            # Sharp +65 m trimline scarp (`z = 14 -> 34`: climbs from ~+38 m to +72 m, then forested terrace +72..+128 m!)
+            bluff_u = _sm01(14.0, 34.0, z)
+            terr_u = _sm01(34.0, 210.0, z)
+            h = 38.0 + 34.0 * bluff_u + 54.0 * (terr_u ** 0.92) + 3.2 * n_mac + 0.85 * n_med + 0.20 * n_fin
+            c = _lerp3((0.20, 0.38, 0.22), (0.28, 0.46, 0.26), 0.5 + 0.4 * n_med) if bluff_u > 0.75 else (0.34, 0.36, 0.38)
+            return h, -1e9, c
+
+        if kind == "ck_wash":
+            # Incised +1,472 m Vardzieti V-gorge: whitewater torrent along `|z - 5*sin(x*0.015)| < 11 m` (`w = 1472.2 m`),
+            # shaded moist nephrite-skarn & 16-pool travertine wall (`z < -11 m`), sunny dry `Csa` Dzagh-Vardzi koshki spur (`z > +11 m`)!
+            gz = z - 5.0 * math.sin(x * 0.015)
+            agz = abs(gz)
+            if agz < 11.5:
+                gu = _sm01(4.5, 11.5, agz)
+                h = 1469.6 + 4.2 * gu + 0.25 * n_fin
+                w = 1472.2 if agz < 8.8 else -1e9
+                c = (0.26, 0.44, 0.42)
+                return h, w, c
+            wu = _sm01(11.5, 195.0, agz)
+            # Gentle stepped bench at `gz in [-58, -16]` for the 16 monotone-descending `rimstone` pools, steeper walls beyond!
+            bench_flatten = 0.48 if (-62.0 < gz < -14.0 and -125.0 < x < 35.0) else 1.0
+            h = 1473.8 + 168.0 * (wu ** 0.92) * bench_flatten + 4.4 * n_mac + 1.2 * n_med + 0.25 * n_fin
+            if gz < 0.0:
+                # Shaded moist nephrite-skarn & iron-stained travertine wall
+                c = _lerp3((0.24, 0.44, 0.34), (0.58, 0.42, 0.28), 0.35 + 0.4 * n_med)
+            else:
+                # Sunny `Csa` rain-shadow gneiss & apricot-tuff spur
+                c = _lerp3((0.56, 0.48, 0.34), (0.66, 0.52, 0.38), 0.5 + 0.4 * n_med)
+            return h, -1e9, c
+
+        # `ck_head`: Western subalpine `furlarch` cirque & moraine tarn (`(-112, 18), r = 40 m, w = 3832.5 m`) climbing east across
+        # snow-blanketed `hearthring` & `malachitecushion` tundra (`x in [-52, +95]`) into `x > +95 m` Silent Vales (*Great Hush*) col!
+        col_u = _sm01(-185.0, 205.0, x)
+        valley_u = _sm01(18.0, 185.0, abs(z))
+        h = 3836.0 + 395.0 * (col_u ** 1.08) + 64.0 * (valley_u ** 1.2) + 3.6 * n_mac + 0.95 * n_med + 0.20 * n_fin
+        w = -1e9
+        tarn_d = math.hypot(x + 112.0, z - 18.0)
+        if tarn_d < 44.0:
+            tk = 1.0 - _sm01(24.0, 44.0, tarn_d)
+            h = h * (1.0 - tk) + (3827.5 + 0.3 * n_fin) * tk
+            if h < 3832.5:
+                w = 3832.55
+        # Snowfield tint across `x in [-48, +95]` (`vc.b > 0.78`), verdigris-granite & milky-quartz col east of `x = +95`!
+        snow_k = _sm01(-56.0, -18.0, x) * (1.0 - _sm01(88.0, 118.0, x))
+        if tarn_d < 38.0:
+            c = (0.28, 0.44, 0.48)
+        elif x >= 95.0:
+            c = _lerp3((0.62, 0.63, 0.66), (0.76, 0.78, 0.80), 0.5 + 0.4 * n_med)
+        else:
+            c_tundra = _lerp3((0.30, 0.44, 0.34), (0.48, 0.44, 0.32), 0.5 + 0.4 * n_med)
+            c = _lerp3(c_tundra, (0.84, 0.88, 0.92), snow_k * 0.85)
+        return h, w, c
+
+    hero_specs = {
+        "ck_shore": [
+            (-54.0, -56.0, 18.0, 38.0, "Crookshore (+65 m Megatsunami Trimline) — Lithistid Sponge Hex-Basalt Benches, Rainforest Bluff & Hueru-Kuran Nuraghe"),
+            (58.0, 52.0, 96.0, -28.0, "Hueru-Kuran Drawdown Stepwell Terrace (+84 m) Overlooking the Drowned Cascade-Caldera Lagoon"),
+        ],
+        "ck_wash": [
+            (-104.0, 34.0, -32.0, -24.0, "Crookwash / Vardzieti Nephrite-Skarn Gorge (+1,480 m) — 16 Monotone Stepped Rimstone Pools, Rust-Cedars & Koshki Towers"),
+            (58.0, -38.0, 14.0, 36.0, "Dzagh-Vardzi Vovnashki Needle-Towers, Chasm Duel-Bridge & Sunny vs Shaded Skarn Aspect Split"),
+        ],
+        "ck_head": [
+            (-26.0, -48.0, 28.0, 6.0, "Crookhead Snowfield (+4,020 m) — +15 DegC Thermogenic Hearth-Ring Melt-Wells, Cryosnow Rings & Malachite Cushions"),
+            (64.0, -32.0, 132.0, 8.0, "Silent Vales (*The Great Hush*, x >= +95 m) — Hush-Kin Milky-Quartz Heliograph, Palm Gate & Silent Seed-Chimneys"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/crook/PLAN.md (Godot-native +65 m tsunami-trimline sponge shore, 16-pool nephrite-skarn Vardzieti gorge & thermogenic hearth-ring Great Hush col)",
+        agl=6.6,
+    )
+
+
+def _build_veiledmountains_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Veiled Mountains (`hall`, `gorge`, `kanopi`, `veilpass`, `southvale`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0015, z * 0.0015, 9101)
+        n_med = _fbm2(x * 0.0072, z * 0.0072, 9123)
+        n_fin = _fbm2(x * 0.026, z * 0.026, 9147)
+
+        if kind == "vm_hall":
+            # Broad Hoh-scale glaciated U-valley (+2,380 m) flanked by 160 m `megabreccia` walls (`|z| > 98 m`),
+            # meandering clear salmon cobble stream (`z ~ 12*sin(x*0.018)`, `w = 2378.6 m`), & mire backwater (`(-28, -42)`).
+            sz = z - 12.0 * math.sin(x * 0.018)
+            asz = abs(sz)
+            wall_u = _sm01(92.0, 220.0, abs(z))
+            h = 2380.4 + 156.0 * (wall_u ** 1.45) + 2.4 * n_mac + 0.75 * n_med + 0.18 * n_fin
+            w = -1e9
+            if asz < 10.5:
+                sk = 1.0 - _sm01(4.2, 10.5, asz)
+                h -= 3.2 * sk
+                if h < 2378.6:
+                    w = 2378.62
+            mire_d = math.hypot((x + 28.0) * 0.85, z + 42.0)
+            if mire_d < 28.0:
+                mk = 1.0 - _sm01(14.0, 28.0, mire_d)
+                h -= 2.6 * mk
+                if h < 2378.5:
+                    w = 2378.52
+            c = _lerp3((0.18, 0.38, 0.20), (0.28, 0.44, 0.24), 0.5 + 0.4 * n_med) if wall_u < 0.35 else (0.34, 0.38, 0.36)
+            return h, w, c
+
+        if kind == "vm_gorge":
+            # Two-tier mossy `megabreccia` slot-chasm (+2,560 m): upper shelf (`x < -42`, +2,576 m) -> middle step (`x in [-42, -12]`, +2,563 m)
+            # -> undercut lip (`x = -12`) plunging into +2,550.5 m jade pool at `(20, 0)` + mossy walls (`|z| > 32`) spanned by wedged logs!
+            step1 = 13.0 * (1.0 - _sm01(-46.0, -38.0, x))
+            step2 = 12.5 * (1.0 - _sm01(-16.0, -8.0, x))
+            slot_wall = 74.0 * (_sm01(28.0, 145.0, abs(z)) ** 1.25)
+            h = 2551.2 + step1 + step2 + slot_wall + 2.8 * n_mac + 0.9 * n_med + 0.22 * n_fin
+            w = -1e9
+            pool_d = math.hypot((x - 20.0) * 0.85, z * 1.15)
+            if pool_d < 26.0 and x > -10.0:
+                pk = 1.0 - _sm01(13.0, 26.0, pool_d)
+                h -= 3.8 * pk
+                if h < 2550.5:
+                    w = 2550.55
+            elif x > 20.0 and abs(z) < 7.5:
+                rk = 1.0 - _sm01(3.2, 7.5, abs(z))
+                h -= 2.4 * rk
+                if h < 2550.4:
+                    w = 2550.45
+            elif x < -12.0 and abs(z) < 6.5:
+                uk = 1.0 - _sm01(2.8, 6.5, abs(z))
+                h -= 1.6 * uk
+                w = h + 0.55
+            c = _lerp3((0.20, 0.40, 0.22), (0.36, 0.38, 0.36), _sm01(18.0, 75.0, abs(z)))
+            return h, w, c
+
+        if kind == "vm_kanopi":
+            # Sacred amphitheatre cove (+2,650 m): curved `megabreccia` headwall around `x < -38` (`+2,720..+2,785 m`) cradling
+            # the 95 m tilted Ancient Weeping Oculus, pouring a 65 m waterfall into the +2,648.6 m lily-and-stator-rib tarn (`(14, 0)`)!
+            amph_r = math.hypot(max(0.0, -18.0 - x) * 1.35, z * 0.78)
+            wall_u = _sm01(52.0, 165.0, amph_r) if x < 18.0 else _sm01(88.0, 210.0, abs(z))
+            head_boost = 76.0 * _sm01(-26.0, -88.0, x) * (1.0 - _sm01(75.0, 155.0, abs(z)))
+            h = 2650.8 + 112.0 * (wall_u ** 1.3) + head_boost + 2.8 * n_mac + 0.85 * n_med + 0.20 * n_fin
+            w = -1e9
+            tarn_d = math.hypot((x - 14.0) / 50.0, z / 38.0)
+            if tarn_d < 1.12:
+                tk = 1.0 - _sm01(0.68, 1.12, tarn_d)
+                h = h * (1.0 - tk) + (2644.5 + 0.35 * n_fin) * tk
+                if h < 2648.6:
+                    w = 2648.62
+            c = _lerp3((0.20, 0.42, 0.24), (0.38, 0.40, 0.39), _sm01(2656.0, 2715.0, h))
+            return h, w, c
+
+        if kind == "vm_veilpass":
+            # Glaciated parabolic U-trough (+3,518 -> +3,655 m White Col frost scree on `x > +95`), braided boulder torrent (`|z| < 10`),
+            # and steep `megabreccia` walls (`|z| > 64`) grooved by 4 `slidealder` avalanche chutes!
+            col_climb = 136.0 * (_sm01(-185.0, 205.0, x) ** 1.12)
+            u_wall = 175.0 * (_sm01(58.0, 210.0, abs(z)) ** 1.38)
+            chute_dip = 0.0
+            for cx_c in (-84.0, -24.0, 36.0, 92.0):
+                chute_dip += 14.0 * math.exp(-(((x - cx_c) / 14.0) ** 2)) * _sm01(42.0, 125.0, abs(z))
+            h = 3518.0 + col_climb + u_wall - chute_dip + 3.4 * n_mac + 1.0 * n_med + 0.24 * n_fin
+            w = -1e9
+            bz = abs(z - 4.5 * math.sin(x * 0.024))
+            if bz < 10.5 and x < 125.0:
+                bk = 1.0 - _sm01(4.0, 10.5, bz)
+                h -= 2.6 * bk
+                w = h + 0.45 if bz < 6.2 else -1e9
+            scree_k = _sm01(85.0, 135.0, x)
+            c_low = _lerp3((0.24, 0.44, 0.22), (0.38, 0.40, 0.38), _sm01(38.0, 110.0, abs(z)))
+            c = _lerp3(c_low, (0.74, 0.78, 0.82), scree_k * 0.78)
+            return h, w, c
+
+        # `vm_southvale`: Perpetual-fog moraine boulder hollow (+2,865 m), pillow-moss hummocks, sunken dark-red peat trail, & bog tarn!
+        hum = 3.2 * math.sin(x * 0.075 + 1.5 * n_mac) * math.cos(z * 0.072 + 1.4 * n_med)
+        rim = 58.0 * (_sm01(105.0, 220.0, math.hypot(x * 0.8, z)) ** 1.3)
+        tr_d = abs(z - 14.0 * math.sin(x * 0.022))
+        tr_cut = 1.65 * (1.0 - _sm01(1.8, 5.2, tr_d))
+        h = 2866.4 + hum + rim - tr_cut + 2.2 * n_mac + 0.65 * n_med + 0.16 * n_fin
+        w = -1e9
+        tarn_d = math.hypot(x + 28.0, z + 44.0)
+        if tarn_d < 26.0:
+            tk = 1.0 - _sm01(13.0, 26.0, tarn_d)
+            h = h * (1.0 - tk) + (2861.8 + 0.2 * n_fin) * tk
+            if h < 2864.5:
+                w = 2864.52
+        c = (0.38, 0.18, 0.14) if tr_d < 2.8 else _lerp3((0.22, 0.46, 0.22), (0.30, 0.50, 0.26), 0.5 + 0.4 * n_med)
+        return h, w, c
+
+    hero_specs = {
+        "vm_hall": [
+            (-64.0, 38.0, 14.0, -12.0, "Nurse-Log Cathedral Valley (+2,380 m) — 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns & Mire Spore-Spikes"),
+            (54.0, -76.0, 92.0, -48.0, "Timpar-Kuran Formline Chieftain Totem-Hall, Salmon Smokehouse & Carved Inau Cairns"),
+        ],
+        "vm_gorge": [
+            (62.0, -24.0, -12.0, 2.0, "Sol-Cleft Mossy Slot Chasm (+2,560 m) — Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs & Split-Cedar Bridge"),
+            (46.0, -64.0, 82.0, -72.0, "Cloud-Belt Crimson-Chalice & Veil-Comb Boles Beside the Timpar-Kuran Chasi-Noow Fort Spur"),
+        ],
+        "vm_kanopi": [
+            (72.0, 36.0, -44.0, 0.0, "The Weeping Oculus of Kanopi (+2,650 m) — Colossal 95 m Tilted Ancient Intake Ring, 65 m Waterfall & Stator-Rib Tarn"),
+            (48.0, -68.0, 84.0, -46.0, "Sacred Neutral Utari-Kuran Kanopi Sanctuary Shrine & Salvaged Bronze Stator Ribs"),
+        ],
+        "vm_veilpass": [
+            (-76.0, -34.0, 28.0, 12.0, "Veilpass Parabolic U-Trough (+3,520 m) — Vivid Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Boulder Torrent"),
+            (56.0, -28.0, 132.0, 14.0, "White Col Frost-Scree Hypoxia Threshold (+3,655 m), Krummholz Stone-Pines & Timpar Ambush Crib"),
+        ],
+        "vm_southvale": [
+            (-58.0, 28.0, 16.0, -14.0, "Southvale Pillow-Moss Labyrinth (+2,865 m) — Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Red-Peat Trail"),
+            (-54.0, 74.0, -92.0, 52.0, "Hush-Border Timpar-Kuran Watch Lodge & Perpetual-Fog Moraine Tarn"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/veiledmountains/PLAN.md (Godot-native Hoh-scale nurse-log rainforest, 95 m Kanopi Weeping Oculus, Sol-Cleft chasm logs & pillow-moss labyrinth)",
+        agl=6.6,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -10450,6 +11164,14 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_nwouterwall_station(b, st, out_dir)
         elif str(b["id"]) == "cut":
             _build_cut_station(b, st, out_dir)
+        elif str(b["id"]) == "wouterwall":
+            _build_wouterwall_station(b, st, out_dir)
+        elif str(b["id"]) == "farside":
+            _build_farside_station(b, st, out_dir)
+        elif str(b["id"]) == "crook":
+            _build_crook_station(b, st, out_dir)
+        elif str(b["id"]) == "veiledmountains":
+            _build_veiledmountains_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

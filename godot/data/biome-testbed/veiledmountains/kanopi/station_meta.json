@@ -1,0 +1,60 @@
+{
+  "biome": "veiledmountains",
+  "station": "kanopi",
+  "source": "biomes/veiledmountains/PLAN.md (Godot-native Hoh-scale nurse-log rainforest, 95 m Kanopi Weeping Oculus, Sol-Cleft chasm logs & pillow-moss labyrinth)",
+  "synthetic": "vm_kanopi",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Weeping Oculus of Kanopi (+2,650 m) \u2014 Colossal 95 m Tilted Ancient Intake Ring, 65 m Waterfall & Stator-Rib Tarn",
+    "pos": [
+      72.0,
+      2658.1,
+      36.0
+    ],
+    "target": [
+      -44.0,
+      2669.3,
+      0.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Weeping Oculus of Kanopi (+2,650 m) \u2014 Colossal 95 m Tilted Ancient Intake Ring, 65 m Waterfall & Stator-Rib Tarn",
+      "pos": [
+        72.0,
+        2658.1,
+        36.0
+      ],
+      "target": [
+        -44.0,
+        2669.3,
+        0.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Sacred Neutral Utari-Kuran Kanopi Sanctuary Shrine & Salvaged Bronze Stator Ribs",
+      "pos": [
+        48.0,
+        2658.3,
+        -68.0
+      ],
+      "target": [
+        84.0,
+        2654.0,
+        -46.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

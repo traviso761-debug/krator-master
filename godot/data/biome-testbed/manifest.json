@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T22:56:54",
-  "biome_count": 57,
-  "station_count": 304,
+  "generated": "2026-12-11T01:01:05",
+  "biome_count": 61,
+  "station_count": 320,
   "biomes": [
     {
       "id": "arachnoids",
@@ -5139,6 +5139,298 @@
             "records": 133,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "farside",
+      "name": "Farside",
+      "source": "biomes/farside/PLAN.md",
+      "default_station": "farport",
+      "region_note": "Storm-lashed NW Ocean coast & pelagic-invaded littoral highlands (0 to +1,725 m, 1.58 -> 1.00 atm, 3,500 mm/yr): 20-40 m lime-stiffened terrestrial `landkelp` forests (`60%` trimline height below +100 m tsunami warning stelae), <+65 m V-chevron megatsunami scour benches, emergent terrestrial `spraycoral` limestone reefs, steady-state `front` dead-kauri snag belt draped in crimson `wineweed`, Yith's fog-belt `fogsponge` wet forest (`0` `landkelp`!), `kelpgoat`s + 6 air-breathing pelagic-to-land fauna, and M\u00e3-w\u00e8 Eternian kelp/lime works & Farport *ma-g\u00e8* overseas factory (`0` glow, `0` hexapods!).",
+      "sky_preset": {
+        "turbidity": 2.85,
+        "mie": 0.011,
+        "hour": 14.2,
+        "fog_density": 0.00024,
+        "grass_tint": [
+          0.28,
+          0.46,
+          0.22
+        ]
+      },
+      "stations": [
+        {
+          "id": "farport",
+          "name": "Farport Kelp Coast & Drowned Ling-Ma Harbour \u2014 40 m Land Kelp, <+65 m Scour Chevrons, Spray-Coral Steps & +100 m Stelae",
+          "summary": "Drowned `Ling-Ma` estuary harbour (`0` breakers) & NW Ocean surf coast (0..+212 m, 1.56 atm): <+65 m salt-bleached megatsunami scour bench with +38 m boulder chevrons, +9 m perched saline plunge lagoon, 2.6 m-stepped `spraycoral` lime risers, +100 m tsunami warning stelae, downwind-streaming 20-40 m `landkelp` forest, smoking kelp/lime kilns, and Farport *ma-g\u00e8* factory quays.",
+          "source_page": "biomes/farside/PLAN.md",
+          "world_path": "res://data/biome-testbed/farside/farport/world.json",
+          "far_terrain_path": "res://data/biome-testbed/farside/farport/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Farport Kelp Coast & Drowned Ling-Ma Harbour \u2014 40 m Land Kelp, Spray-Coral Steps & +100 m Warning Stelae",
+            "pos": [
+              -16.0,
+              6.6,
+              -72.0
+            ],
+            "target": [
+              -32.0,
+              22.2,
+              34.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Farport Kelp Coast & Drowned Ling-Ma Harbour \u2014 40 m Land Kelp, Spray-Coral Steps & +100 m Warning Stelae",
+              "pos": [
+                -16.0,
+                6.6,
+                -72.0
+              ],
+              "target": [
+                -32.0,
+                22.2,
+                34.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Megatsunami <+65 m Scour Bench, +38 m Boulder Chevrons, Perched +9 m Lagoon & Kelp Kilns",
+              "pos": [
+                18.0,
+                6.6,
+                -82.0
+              ],
+              "target": [
+                52.0,
+                16.4,
+                -18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.2,
+          "understory_density": 0.44,
+          "landform": "karst",
+          "stats": {}
+        },
+        {
+          "id": "strand",
+          "name": "Low-Tide Spray-Coral Strand \u2014 Emergent Terrestrial Coral Reefs, Sea-Palm Point, Combed Eelgrass Dunes & Kelp Kilns",
+          "summary": "Full-spray NW Ocean beach (0..+24 m, 1.58 atm, Af): emergent white, pink & lilac terrestrial `spraycoral` reefs growing out of dry sand above waterline, `seapalm` basalt surf-rock point, 3-14 m transverse dunes combed downwind in `eelgrass`, drift-sown `coconut` & `farsidepandan`, wrack heaps, and smouldering kelp-ash kilns.",
+          "source_page": "biomes/farside/PLAN.md",
+          "world_path": "res://data/biome-testbed/farside/strand/world.json",
+          "far_terrain_path": "res://data/biome-testbed/farside/strand/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Low-Tide Spray-Coral Strand \u2014 Emergent Terrestrial Coral Reefs Out of Dry Sand & Sea-Palm Surf Point",
+            "pos": [
+              26.0,
+              6.6,
+              -64.0
+            ],
+            "target": [
+              -28.0,
+              5.2,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Low-Tide Spray-Coral Strand \u2014 Emergent Terrestrial Coral Reefs Out of Dry Sand & Sea-Palm Surf Point",
+              "pos": [
+                26.0,
+                6.6,
+                -64.0
+              ],
+              "target": [
+                -28.0,
+                5.2,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Downwind-Combed Eelgrass Dunes, Drift Coconuts, Wrack Heaps & Smouldering Kelp Kilns",
+              "pos": [
+                -18.0,
+                10.4,
+                32.0
+              ],
+              "target": [
+                24.0,
+                4.3,
+                -36.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.24,
+          "understory_density": 0.38,
+          "landform": "evaporite",
+          "stats": {}
+        },
+        {
+          "id": "front",
+          "name": "Steady-State Kelp Invasion Front (+1,450 m) \u2014 Silvered Drowned-Kauri Dead Belt, Wineweed Snags, Burned Strips & Goat Line",
+          "summary": "Inland +1,450 m (1.15 atm, Cfa/Cfb) invasion front where western `landkelp` stands meet the central dead belt \u2014 silvered 24-46 m salt-killed kauri/meranti snags draped in crimson `wineweed`, burned ash strips, and `kelpgoat`-browsed turf \u2014 holding back Farside's kelp advance from the living eastern `nwlowlands` wet rainforest.",
+          "source_page": "biomes/farside/PLAN.md",
+          "world_path": "res://data/biome-testbed/farside/front/world.json",
+          "far_terrain_path": "res://data/biome-testbed/farside/front/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Steady-State Kelp Invasion Front (+1,450 m) \u2014 Land Kelp vs Silvered Drowned-Kauri Dead Belt & Living Rainforest",
+            "pos": [
+              -14.0,
+              1449.6,
+              74.0
+            ],
+            "target": [
+              4.0,
+              1435.9,
+              -28.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Steady-State Kelp Invasion Front (+1,450 m) \u2014 Land Kelp vs Silvered Drowned-Kauri Dead Belt & Living Rainforest",
+              "pos": [
+                -14.0,
+                1449.6,
+                74.0
+              ],
+              "target": [
+                4.0,
+                1435.9,
+                -28.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Wineweed-Draped Kauri Snags, Burned Ash Strips & Kelp-Goat Line",
+              "pos": [
+                28.0,
+                1442.1,
+                -56.0
+              ],
+              "target": [
+                -26.0,
+                1448.7,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.34,
+          "understory_density": 0.46,
+          "landform": "laterite",
+          "stats": {}
+        },
+        {
+          "id": "cloud",
+          "name": "Yith Orographic Fog-Belt Ridge (+1,695 m) \u2014 Fog-Sponge Bark Collars, Wineweed Crown Outriders & Walled Terraces",
+          "summary": "Yith's high ridge (+1,695 m, 1.00 atm, Cfb, 2,900 mm/yr) wrapped in perpetual orographic fog (`0` `landkelp`!): living `nwlowlands` kauri, meranti & cloud tree-fern rainforest whose trunks wear ochre/orange `fogsponge` collars and crimson `wineweed` crown outriders beside Yith's walled wrack-fertilized terraces & goat fold.",
+          "source_page": "biomes/farside/PLAN.md",
+          "world_path": "res://data/biome-testbed/farside/cloud/world.json",
+          "far_terrain_path": "res://data/biome-testbed/farside/cloud/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Yith Orographic Fog-Belt Ridge (+1,695 m) \u2014 Fog-Sponge Bark Collars, Wineweed Outriders & Walled Terraces",
+            "pos": [
+              -58.0,
+              1700.2,
+              -14.0
+            ],
+            "target": [
+              16.0,
+              1697.8,
+              22.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Yith Orographic Fog-Belt Ridge (+1,695 m) \u2014 Fog-Sponge Bark Collars, Wineweed Outriders & Walled Terraces",
+              "pos": [
+                -58.0,
+                1700.2,
+                -14.0
+              ],
+              "target": [
+                16.0,
+                1697.8,
+                22.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Yith Walled Wrack-Terraces, Goat Fold & Sponge-Encrusted Kauri Cloud Forest",
+              "pos": [
+                46.0,
+                1701.5,
+                38.0
+              ],
+              "target": [
+                -24.0,
+                1697.9,
+                14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.32,
+          "understory_density": 0.52,
+          "landform": "granite",
+          "stats": {}
         }
       ]
     },
@@ -20859,6 +21151,230 @@
       ]
     },
     {
+      "id": "crook",
+      "name": "The Crook",
+      "source": "biomes/crook/PLAN.md",
+      "default_station": "shore",
+      "region_note": "Western sea-to-hush mountain hook (0 to +4,390 m, 1.60 -> 0.88 atm, Krator's #1 Nephrite Jade Province): <+65 m tsunami-scoured hexagonal basalt benches encrusted with mist-puffing `basaltchimney` lithistid sponges, sharp +65 m trimline into `canopycup`-hung Sitka spruce & *benihi* red-cypress rainforest + Hueru-Kuran *nuraghi* & tsunami-drawdown float-well, Vardzieti V-gorge with 16 monotone-descending terracotta/celadon `rimstone` pools, metallic-bark `rustcedar`, porcelain-margin `skarnfern`, `chamberbamboo` Helmholtz brakes & Dzagh-Vardzi *koshki* needle-towers, and +15 degC thermogenic `hearthring` snow-melt wells climbing into Hush-Kin's Silent Vales (*Great Hush*) (`0` glow!).",
+      "sky_preset": {
+        "turbidity": 2.45,
+        "mie": 0.0085,
+        "hour": 14.3,
+        "fog_density": 0.0002,
+        "grass_tint": [
+          0.3,
+          0.48,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "head",
+          "name": "Crookhead & Silent Vales Threshold (+3,830 -> +4,320 m) \u2014 48 Thermogenic Hearth-Ring Snow Wells & Great Hush Seed-Chimneys",
+          "summary": "Western subalpine `furlarch` moraine tarn (+3,832 m) climbing across snow-blanketed `malachitecushion` tundra pierced by 48 +15 degC thermogenic `hearthring` rosettes melting crisp circular wells ringed by teal `cryosnow` algae, crossing `x = +95 m` into Silent Vales (*The Great Hush*) where Hush-Kin milky-quartz heliograph spires & nephrite belfries stand amid silent-swaying bone-white `seedchimney` stalks.",
+          "source_page": "biomes/crook/PLAN.md",
+          "world_path": "res://data/biome-testbed/crook/head/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crook/head/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Crookhead Snowfield (+4,020 m) \u2014 +15 DegC Thermogenic Hearth-Ring Melt-Wells, Cryosnow Rings & Malachite Cushions",
+            "pos": [
+              -26.0,
+              3979.4,
+              -48.0
+            ],
+            "target": [
+              28.0,
+              4054.8,
+              6.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Crookhead Snowfield (+4,020 m) \u2014 +15 DegC Thermogenic Hearth-Ring Melt-Wells, Cryosnow Rings & Malachite Cushions",
+              "pos": [
+                -26.0,
+                3979.4,
+                -48.0
+              ],
+              "target": [
+                28.0,
+                4054.8,
+                6.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Silent Vales (*The Great Hush*, x >= +95 m) \u2014 Hush-Kin Milky-Quartz Heliograph, Palm Gate & Silent Seed-Chimneys",
+              "pos": [
+                64.0,
+                4113.7,
+                -32.0
+              ],
+              "target": [
+                132.0,
+                4195.0,
+                8.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.16,
+          "understory_density": 0.34,
+          "landform": "granite",
+          "stats": {}
+        },
+        {
+          "id": "shore",
+          "name": "Crookshore (+65 m Megatsunami Trimline) \u2014 Lithistid Sponge Basalt Benches, Caldera Lagoon & Hueru-Kuran Drawdown Stepwell",
+          "summary": "1.60 atm WNW coast (0..+128 m): <+65 m wave-planed hexagonal `arch-rift-basalt` benches encrusted with mist-puffing `basaltchimney` & `spraycushion` sponges (`0` trees <+65 m!), drowned Cascade-Caldera lagoon, sharp +65 m trimline into 50 m spruce/red-cypress rainforest hung with celadon/amber `canopycup` sponges & +65..+116 m `coconut`s, and +84 m Hueru-Kuran *nuraghe* & nephrite tsunami-drawdown float-well.",
+          "source_page": "biomes/crook/PLAN.md",
+          "world_path": "res://data/biome-testbed/crook/shore/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crook/shore/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Crookshore (+65 m Megatsunami Trimline) \u2014 Lithistid Sponge Hex-Basalt Benches, Rainforest Bluff & Hueru-Kuran Nuraghe",
+            "pos": [
+              -54.0,
+              10.9,
+              -56.0
+            ],
+            "target": [
+              18.0,
+              75.6,
+              38.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Crookshore (+65 m Megatsunami Trimline) \u2014 Lithistid Sponge Hex-Basalt Benches, Rainforest Bluff & Hueru-Kuran Nuraghe",
+              "pos": [
+                -54.0,
+                10.9,
+                -56.0
+              ],
+              "target": [
+                18.0,
+                75.6,
+                38.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Hueru-Kuran Drawdown Stepwell Terrace (+84 m) Overlooking the Drowned Cascade-Caldera Lagoon",
+              "pos": [
+                58.0,
+                81.7,
+                52.0
+              ],
+              "target": [
+                96.0,
+                2.6,
+                -28.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.22,
+          "understory_density": 0.46,
+          "landform": "basalt",
+          "stats": {}
+        },
+        {
+          "id": "wash",
+          "name": "Crookwash / Vardzieti Nephrite-Skarn Gorge (+1,480 m) \u2014 16 Stepped Rimstone Pools, Metallic Rust-Cedars & Dzagh-Vardzi Koshki",
+          "summary": "Incised +1,480 m (1.20 atm) gneiss-and-nephrite-skarn V-gorge: Khopri-Tskhali whitewater torrent, 16 strictly monotone-descending terracotta/celadon/ochre `rimstonemoss` pools with giant `skarnsalamander`s, shaded metallic-bark `rustcedar` & milk-jade porcelain-margin `skarnfern` vs sunny rain-shadow aspect split, 145-290 Hz `chamberbamboo` brakes, and Dzagh-Vardzi *vovnashki* towers & chasm duel-bridge.",
+          "source_page": "biomes/crook/PLAN.md",
+          "world_path": "res://data/biome-testbed/crook/wash/world.json",
+          "far_terrain_path": "res://data/biome-testbed/crook/wash/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Crookwash / Vardzieti Nephrite-Skarn Gorge (+1,480 m) \u2014 16 Monotone Stepped Rimstone Pools, Rust-Cedars & Koshki Towers",
+            "pos": [
+              -104.0,
+              1495.0,
+              34.0
+            ],
+            "target": [
+              -32.0,
+              1478.9,
+              -24.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Crookwash / Vardzieti Nephrite-Skarn Gorge (+1,480 m) \u2014 16 Monotone Stepped Rimstone Pools, Rust-Cedars & Koshki Towers",
+              "pos": [
+                -104.0,
+                1495.0,
+                34.0
+              ],
+              "target": [
+                -32.0,
+                1478.9,
+                -24.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Dzagh-Vardzi Vovnashki Needle-Towers, Chasm Duel-Bridge & Sunny vs Shaded Skarn Aspect Split",
+              "pos": [
+                58.0,
+                1496.6,
+                -38.0
+              ],
+              "target": [
+                14.0,
+                1487.3,
+                36.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.28,
+          "understory_density": 0.48,
+          "landform": "marble",
+          "stats": {}
+        }
+      ]
+    },
+    {
       "id": "cut",
       "name": "The Cut (The Eigenweapon Bowl)",
       "source": "biomes/cut/PLAN.md",
@@ -23916,6 +24432,658 @@
             "hazards": 53
           },
           "outcrop_density": 0.2
+        }
+      ]
+    },
+    {
+      "id": "veiledmountains",
+      "name": "Veiled Mountains",
+      "source": "biomes/veiledmountains/PLAN.md",
+      "default_station": "hall",
+      "region_note": "Perpetually mist-veiled 0.75 g cool montane rainforest & subalpine megabreccia fastness (+2,380 to +3,790 m, 1.21 -> 0.79 atm, 3,420 mm/yr): Hoh-scale fallen nurse-log colonnades, 60 m stilt-rooted `veilcedar` & `sitkaspruce`, 14 m paleobotanical `veilfern` giants, 5 m bronze `sporespike` mire columns, aerial `crimsonchalice` water-tanks, nocturnal celadon-glimmering `veilcomb` mist-gills, the colossal 95 m tilted Ancient Weeping Oculus of `Kanopi`, boulder-burying `pillowmoss` labyrinths, and unconquered Timpar-Kuran formline plank-halls & *chasi-noow* ridge forts.",
+      "sky_preset": {
+        "turbidity": 3.1,
+        "mie": 0.014,
+        "hour": 13.8,
+        "fog_density": 0.00034,
+        "grass_tint": [
+          0.22,
+          0.44,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "hall",
+          "name": "Nurse-Log Cathedral Valley (+2,380 m) \u2014 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns, Mire Spore-Spikes & Timpar Hall",
+          "summary": "Hoh-scale glaciated U-valley (+2,380 m, 1.21 atm, 3,420 mm/yr): clear salmon cobble stream & boggy mire backwater, 5 fallen-giant nurse-log colonnades bearing stilt-rooted `veilcedar` & `sitkaspruce`, moss-bolstered `clubmaple` arches with branch-tip `clubdrape` curtains, 8-14 m `veilfern` groves, 2.5-5 m bronze `sporespike` columns, and Timpar-Kuran formline chieftain hall & salmon smokehouse.",
+          "source_page": "biomes/veiledmountains/PLAN.md",
+          "world_path": "res://data/biome-testbed/veiledmountains/hall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/veiledmountains/hall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Nurse-Log Cathedral Valley (+2,380 m) \u2014 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns & Mire Spore-Spikes",
+            "pos": [
+              -64.0,
+              2387.7,
+              38.0
+            ],
+            "target": [
+              14.0,
+              2383.5,
+              -12.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Nurse-Log Cathedral Valley (+2,380 m) \u2014 60 m Stilt-Rooted Veil-Cedars, 14 m Giant Veil-Ferns & Mire Spore-Spikes",
+              "pos": [
+                -64.0,
+                2387.7,
+                38.0
+              ],
+              "target": [
+                14.0,
+                2383.5,
+                -12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Timpar-Kuran Formline Chieftain Totem-Hall, Salmon Smokehouse & Carved Inau Cairns",
+              "pos": [
+                54.0,
+                2387.9,
+                -76.0
+              ],
+              "target": [
+                92.0,
+                2383.5,
+                -48.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.34,
+          "understory_density": 0.58,
+          "landform": "breccia",
+          "stats": {}
+        },
+        {
+          "id": "gorge",
+          "name": "Sol-Cleft Mossy Slot Chasm (+2,560 m) \u2014 Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs, Veil-Combs & Chasi-Noow Fort",
+          "summary": "Two-tier mossy `megabreccia` slot-canyon (+2,560 m, 1.18 atm) plunging into an emerald-jade plunge pool: two giant wedged `KSPAN` chasm nurse-logs & split-cedar Timpar-Kuran footbridge, sunken dark-red peat root trail, cloud-belt boles packed with `crimsonchalice`, `tankstrap` & nocturnal celadon-glimmering `veilcomb` brackets, and *chasi-noow* fort spur.",
+          "source_page": "biomes/veiledmountains/PLAN.md",
+          "world_path": "res://data/biome-testbed/veiledmountains/gorge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/veiledmountains/gorge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Sol-Cleft Mossy Slot Chasm (+2,560 m) \u2014 Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs & Split-Cedar Bridge",
+            "pos": [
+              62.0,
+              2558.5,
+              -24.0
+            ],
+            "target": [
+              -12.0,
+              2560.8,
+              2.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Sol-Cleft Mossy Slot Chasm (+2,560 m) \u2014 Two-Tier Jade Cataract, Wedged Chasm Nurse-Logs & Split-Cedar Bridge",
+              "pos": [
+                62.0,
+                2558.5,
+                -24.0
+              ],
+              "target": [
+                -12.0,
+                2560.8,
+                2.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Cloud-Belt Crimson-Chalice & Veil-Comb Boles Beside the Timpar-Kuran Chasi-Noow Fort Spur",
+              "pos": [
+                46.0,
+                2570.2,
+                -64.0
+              ],
+              "target": [
+                82.0,
+                2572.4,
+                -72.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.26,
+          "understory_density": 0.54,
+          "landform": "breccia",
+          "stats": {}
+        },
+        {
+          "id": "southvale",
+          "name": "Southvale Pillow-Moss Labyrinth (+2,865 m) \u2014 Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Sunken Red-Peat Trail",
+          "summary": "Perpetual-fog moraine boulder hollow (+2,865 m, 1.14 atm, Dfb) near the Silent Vales border: 1.0-2.4 m hemispherical `pillowmoss` waves burying glacial talus beneath writhing moss-velvet `cloudoak` vaults, cleft by a winding sunken dark-red peat raider trail, quiet mossy bog tarn, and Hush-border watch lodge.",
+          "source_page": "biomes/veiledmountains/PLAN.md",
+          "world_path": "res://data/biome-testbed/veiledmountains/southvale/world.json",
+          "far_terrain_path": "res://data/biome-testbed/veiledmountains/southvale/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Southvale Pillow-Moss Labyrinth (+2,865 m) \u2014 Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Red-Peat Trail",
+            "pos": [
+              -58.0,
+              2872.1,
+              28.0
+            ],
+            "target": [
+              16.0,
+              2871.8,
+              -14.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Southvale Pillow-Moss Labyrinth (+2,865 m) \u2014 Boulder-Burying Bryophyte Waves, Serpentine Cloud-Oaks & Red-Peat Trail",
+              "pos": [
+                -58.0,
+                2872.1,
+                28.0
+              ],
+              "target": [
+                16.0,
+                2871.8,
+                -14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Hush-Border Timpar-Kuran Watch Lodge & Perpetual-Fog Moraine Tarn",
+              "pos": [
+                -54.0,
+                2875.4,
+                74.0
+              ],
+              "target": [
+                -92.0,
+                2870.1,
+                52.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.24,
+          "understory_density": 0.56,
+          "landform": "peat",
+          "stats": {}
+        },
+        {
+          "id": "kanopi",
+          "name": "The Weeping Oculus of Kanopi (+2,650 m) \u2014 95 m Tilted Ancient Intake Ring, 65 m Cataract, Stator-Rib Tarn & Clan Sanctuary",
+          "summary": "Sacred neutral Utari-Kuran amphitheatre cove (+2,650 m, 1.17 atm): colossal 95 m-diameter tilted circular Ancient arcology intake-oculus & verdigris-bronze/concrete stator ribs emerging from the forested `megabreccia` headwall, disgorging a roaring 65 m waterfall into a lily-and-moss tarn strewn with sunken stator ribs beside the neutral Kanopi shrine.",
+          "source_page": "biomes/veiledmountains/PLAN.md",
+          "world_path": "res://data/biome-testbed/veiledmountains/kanopi/world.json",
+          "far_terrain_path": "res://data/biome-testbed/veiledmountains/kanopi/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Weeping Oculus of Kanopi (+2,650 m) \u2014 Colossal 95 m Tilted Ancient Intake Ring, 65 m Waterfall & Stator-Rib Tarn",
+            "pos": [
+              72.0,
+              2658.1,
+              36.0
+            ],
+            "target": [
+              -44.0,
+              2669.3,
+              0.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Weeping Oculus of Kanopi (+2,650 m) \u2014 Colossal 95 m Tilted Ancient Intake Ring, 65 m Waterfall & Stator-Rib Tarn",
+              "pos": [
+                72.0,
+                2658.1,
+                36.0
+              ],
+              "target": [
+                -44.0,
+                2669.3,
+                0.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Sacred Neutral Utari-Kuran Kanopi Sanctuary Shrine & Salvaged Bronze Stator Ribs",
+              "pos": [
+                48.0,
+                2658.3,
+                -68.0
+              ],
+              "target": [
+                84.0,
+                2654.0,
+                -46.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "conifer",
+          "grass_density": 0.3,
+          "understory_density": 0.54,
+          "landform": "breccia",
+          "stats": {}
+        },
+        {
+          "id": "veilpass",
+          "name": "Veilpass & White Col (+3,520 -> +3,710 m) \u2014 Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Frost-Scree Hypoxia Col",
+          "summary": "Glaciated parabolic U-trough (+3,520 m, 1.05 -> 0.79 atm) climbing east to the treeless White Col frost scree: braided boulder meltwater torrent, four vivid lime-green `slidealder` avalanche-chute aprons dividing dark `furlarch` & `sitkaspruce` wedges, four 52-74 m `megabreccia` crag spires, `stonepine_krumm` mats (`>= +3,400 m`), and Timpar-Kuran ambush crib & *inau* posts.",
+          "source_page": "biomes/veiledmountains/PLAN.md",
+          "world_path": "res://data/biome-testbed/veiledmountains/veilpass/world.json",
+          "far_terrain_path": "res://data/biome-testbed/veiledmountains/veilpass/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Veilpass Parabolic U-Trough (+3,520 m) \u2014 Vivid Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Boulder Torrent",
+            "pos": [
+              -76.0,
+              3546.7,
+              -34.0
+            ],
+            "target": [
+              28.0,
+              3593.4,
+              12.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Veilpass Parabolic U-Trough (+3,520 m) \u2014 Vivid Slide-Alder Avalanche Chutes, 65 m Megabreccia Spires & Boulder Torrent",
+              "pos": [
+                -76.0,
+                3546.7,
+                -34.0
+              ],
+              "target": [
+                28.0,
+                3593.4,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "White Col Frost-Scree Hypoxia Threshold (+3,655 m), Krummholz Stone-Pines & Timpar Ambush Crib",
+              "pos": [
+                56.0,
+                3612.8,
+                -28.0
+              ],
+              "target": [
+                132.0,
+                3643.5,
+                14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.2,
+          "understory_density": 0.38,
+          "landform": "breccia",
+          "stats": {}
+        }
+      ]
+    },
+    {
+      "id": "wouterwall",
+      "name": "W Outer Wall",
+      "source": "biomes/wouterwall/PLAN.md",
+      "default_station": "tablelands",
+      "region_note": "Western impact-wall bench (+3,664 to +4,989 m, 1.01 -> 0.86 atm): 100-200 m wind-draped buff `loess` *yuan* plateaus & *mao* terraced knolls over Voronoi `megabreccia`, Hayrant *yaodong* cave-dwellings & *sutar-pira* cyber-totems (`hayrant.glb`), 5-crop rotated loess terraces, black wind-cemented `dusttower` mounds, rotational `megabreccia` landslip pinnacles & `puya` century spikes, paired old-soliflucted vs fresh-angular `sturzstrom` lobes, and Dalab southern escarpment spring-line box canyons (`0` glow, `0` hexapods!).",
+      "sky_preset": {
+        "turbidity": 2.25,
+        "mie": 0.0062,
+        "hour": 14.5,
+        "fog_density": 0.00013,
+        "grass_tint": [
+          0.54,
+          0.48,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "edge",
+          "name": "Eastern Escarpment Box Canyon (+3,680 m) \u2014 Mid-Wall Loess-Contact Spring Waterfall, Dust Towers & Dalab Ecotone",
+          "summary": "Southern escarpment edge (+3,680 m, 1.01 atm, Dfb/Dsb) overlooking Waywater & Ancient's Valley: 140 m amphitheatre-head box canyon slicing through buff loess into basal `megabreccia`, contact spring-line waterfall emerging halfway down the headwall (`0` water on dry plateau above!), plateau `dusttower` mounds, and Dalab road-station.",
+          "source_page": "biomes/wouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/wouterwall/edge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/wouterwall/edge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Eastern Escarpment Amphitheatre Box Canyon (+3,680 m) \u2014 Mid-Wall Loess-Contact Spring Waterfall",
+            "pos": [
+              48.0,
+              3673.9,
+              -68.0
+            ],
+            "target": [
+              -28.0,
+              3547.1,
+              0.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Eastern Escarpment Amphitheatre Box Canyon (+3,680 m) \u2014 Mid-Wall Loess-Contact Spring Waterfall",
+              "pos": [
+                48.0,
+                3673.9,
+                -68.0
+              ],
+              "target": [
+                -28.0,
+                3547.1,
+                0.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Yuan Plateau Dust-Tower Mounds & Southern Dalab Escarpment Road-Station",
+              "pos": [
+                -86.0,
+                3685.5,
+                44.0
+              ],
+              "target": [
+                -34.0,
+                3559.1,
+                -18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.3,
+          "understory_density": 0.36,
+          "landform": "loess",
+          "stats": {}
+        },
+        {
+          "id": "tablelands",
+          "name": "Loess Yuan Tablelands (+3,664 m) \u2014 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces",
+          "summary": "125 m buff loess *yuan* plateau & terraced *mao* knolls (+3,664 m, 1.01 atm, Dsb) incised by a 145 m trunk gully to basal `megabreccia` & contact spring brook: 5 rotated Hayrant terrace crops (`dustmillet`, `dust-lentil`, `redstem`, `bench-garlic`, `wallhemp`), *yaodong* cave-houses, *sutar-pira* cyber-totems, boulder-capped earth pillars, and plateau `dusttower` mounds.",
+          "source_page": "biomes/wouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/wouterwall/tablelands/world.json",
+          "far_terrain_path": "res://data/biome-testbed/wouterwall/tablelands/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Loess Yuan Tablelands (+3,664 m) \u2014 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces",
+            "pos": [
+              -58.0,
+              3669.6,
+              -64.0
+            ],
+            "target": [
+              12.0,
+              3585.5,
+              18.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Loess Yuan Tablelands (+3,664 m) \u2014 145 m Trunk Gully, Yaodong Cave-Houses, Earth Pillars, Dust Towers & 5-Crop Terraces",
+              "pos": [
+                -58.0,
+                3669.6,
+                -64.0
+              ],
+              "target": [
+                12.0,
+                3585.5,
+                18.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Terraced Mao Knolls, Rotated Hayrant Millet/Buckwheat Strips & Sutar-Pira Cyber-Totem",
+              "pos": [
+                46.0,
+                3674.0,
+                84.0
+              ],
+              "target": [
+                -14.0,
+                3579.0,
+                12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.34,
+          "understory_density": 0.38,
+          "landform": "loess",
+          "stats": {}
+        },
+        {
+          "id": "sturzstrom",
+          "name": "Paired Sturzstrom Runout Lobes (+4,989 m) \u2014 Soliflucted Old Lobe vs Angular Fresh Megablocks & Rim-Dammed Lake",
+          "summary": "Paired high-wall rock-avalanche runout lobes (+4,989 m, 0.86 atm, Dfc/ET, -2 degC): weathered lichened old lobe ribbed with periglacial solifluction terraces beside an angular grooved fresh `megabreccia` lobe (`0` solifluction!) carrying 12-34 m rafted megablocks and damming a +4,978.5 m meltwater lake.",
+          "source_page": "biomes/wouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/wouterwall/sturzstrom/world.json",
+          "far_terrain_path": "res://data/biome-testbed/wouterwall/sturzstrom/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Paired Sturzstrom Runout Lobes (+4,989 m) \u2014 Soliflucted Old Lobe vs Angular Fresh Megablocks",
+            "pos": [
+              62.0,
+              4994.3,
+              -54.0
+            ],
+            "target": [
+              -18.0,
+              4984.3,
+              16.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Paired Sturzstrom Runout Lobes (+4,989 m) \u2014 Soliflucted Old Lobe vs Angular Fresh Megablocks",
+              "pos": [
+                62.0,
+                4994.3,
+                -54.0
+              ],
+              "target": [
+                -18.0,
+                4984.3,
+                16.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Distal Sturzstrom Rampart Damming the +4,978 m Meltwater Lake & Rafted Megablocks",
+              "pos": [
+                74.0,
+                4997.7,
+                42.0
+              ],
+              "target": [
+                136.0,
+                4980.9,
+                4.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.22,
+          "landform": "breccia",
+          "stats": {}
+        },
+        {
+          "id": "slumps",
+          "name": "Rotational Megabreccia Slumps (+4,688 m) \u2014 Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake",
+          "summary": "Loess-free +4,688 m (0.89 atm, Dfc, -1 degC) rotational `megabreccia` landslip bench above the +4,430 m sag-trench lake: three back-tilted slump blocks with uphill-facing antithetic scarps & sag ponds, 16-42 m Storr-like landslip pinnacles, giant `puya` spear rosettes with century bloom spikes, and Hayrant trench-fishery camp.",
+          "source_page": "biomes/wouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/wouterwall/slumps/world.json",
+          "far_terrain_path": "res://data/biome-testbed/wouterwall/slumps/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Rotational Megabreccia Slumps (+4,688 m) \u2014 Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake",
+            "pos": [
+              -26.0,
+              4535.7,
+              -58.0
+            ],
+            "target": [
+              42.0,
+              4461.4,
+              14.0
+            ],
+            "agl": 6.6,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Rotational Megabreccia Slumps (+4,688 m) \u2014 Antithetic Scarps, Landslip Pinnacles, Puya Spikes & +4,430 m Trench Lake",
+              "pos": [
+                -26.0,
+                4535.7,
+                -58.0
+              ],
+              "target": [
+                42.0,
+                4461.4,
+                14.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            },
+            {
+              "name": "Trench-Lake East Shore, Hayrant Fishery Lodge & Storr Landslip Pinnacles",
+              "pos": [
+                54.0,
+                4457.9,
+                48.0
+              ],
+              "target": [
+                -24.0,
+                4530.8,
+                -12.0
+              ],
+              "agl": 6.6,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.22,
+          "understory_density": 0.3,
+          "landform": "breccia",
+          "stats": {}
         }
       ]
     },
