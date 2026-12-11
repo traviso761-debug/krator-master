@@ -6889,6 +6889,32 @@ func _evaluate_all_poses(motion_min: float) -> void:
 	var outdoor_cnt: int = 0
 	var used_bed_slots: Dictionary = {} # place_id -> PackedByteArray
 	var social_at_place: Dictionary = {} # place_id -> Array[int]
+	# a sleeper keeps the bed it lay down in: those already abed claim their own beds first, so one who comes to bed
+	# later never turns another out of his (before, the beds were dealt again each frame in citizen order, and a sleeper
+	# was moved to another bed up to 19 m off whenever one with a lower number lay down: the sim audit, C2)
+	var kept_bed: Dictionary = {}       # citizen idx -> the bed slot it keeps
+	for ci_k: int in range(citizens.size()):
+		var ck: Dictionary = citizens[ci_k]
+		var slot_k: int = int(ck.get("bed_slot", -1))
+		if slot_k < 0:
+			continue
+		if str(ck["act"]) != "SLEEP" or str(ck.get("bed_pid", "")) != str(ck["place_id"]):
+			ck.erase("bed_slot")              # up and about: the bed is no longer his
+			continue
+		if motion_min < float(ck["travel_end_min"]):
+			continue
+		var bs_k: Array = (places[str(ck["place_id"])] as Dictionary).get("bed_spots", []) as Array
+		if slot_k >= bs_k.size():
+			continue
+		if not used_bed_slots.has(str(ck["place_id"])):
+			var ua_k := PackedByteArray()
+			ua_k.resize(bs_k.size())
+			used_bed_slots[str(ck["place_id"])] = ua_k
+		var used_k: PackedByteArray = used_bed_slots[str(ck["place_id"])] as PackedByteArray
+		if used_k[slot_k] == 0:
+			used_k[slot_k] = 1
+			used_bed_slots[str(ck["place_id"])] = used_k
+			kept_bed[ci_k] = slot_k
 
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
@@ -6923,8 +6949,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 			var act_s: String = str(c["act"])
 			if act_s == "SLEEP":
 				var bspots: Array = p.get("bed_spots", []) as Array
-				var claimed_slot: int = -1
-				if not bspots.is_empty():
+				var claimed_slot: int = int(kept_bed.get(ci, -1))
+				if claimed_slot < 0 and not bspots.is_empty():
 					if not used_bed_slots.has(pid):
 						var u_arr := PackedByteArray()
 						u_arr.resize(bspots.size())
@@ -6944,6 +6970,8 @@ func _evaluate_all_poses(motion_min: float) -> void:
 						used_arr[claimed_slot] = 1
 						used_bed_slots[pid] = used_arr
 				if claimed_slot >= 0:
+					c["bed_slot"] = claimed_slot
+					c["bed_pid"] = pid
 					var bs: Array = bspots[claimed_slot] as Array
 					c["pos"] = bs[0] as Vector3
 					c["yaw"] = float(bs[1])
