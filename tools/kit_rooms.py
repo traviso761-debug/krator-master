@@ -40,6 +40,12 @@ XA_MOD_FILES = [
     'kits/xanadu/extra/88ob-xat-record.js',
 ]
 
+EXTRA_SET_FILES = [
+    'core/rand/08-core-rand.js',
+    'kits/xanadu/src/80f-xa-fort-data.js',
+    'settlements/thalaba/src/89t2-tb-interiors.js',
+]
+
 RUNNER = r'''
 const fs = require('fs'), vm = require('vm');
 const ctx = { console, Math, JSON, Object, Array, Number, String, Map, Set };
@@ -166,6 +172,66 @@ function merge(B) {
 }
 const out = { sets, items: {} };
 const mod = JSON.parse(process.argv[4] || 'null'), todo = [];
+// Synthesize xanadu-fort interior items from XFORT.plan (matching 80g-xa-fort.js xfIxItem) when XFORT is loaded
+function registerFortSet() {
+  if (!ctx.XFORT || IX.sets.byName['xanadu-fort']) return;
+  const loc2 = (x, z, u, v, ry) => { const c = Math.cos(ry || 0), s = Math.sin(ry || 0); return [x + u * c + v * s, z - u * s + v * c]; };
+  const batK = (w, h, d) => { const want = 1 - 2 * h * 0.088 / Math.min(w, d); return want > 0.94 ? 0.96 : want > 0.89 ? 0.92 : want > 0.83 ? 0.86 : 0.8; };
+  const inset = (P, id, o) => {
+    const w = r3(P[1] - P[0]), d = r3(P[3] - P[2]), cx = r3((P[0] + P[1]) / 2), cz = r3((P[2] + P[3]) / 2);
+    const doors = (o.doors || []).map((D) => {
+      const x = D.at[0], z = D.at[1], ex = Math.min(Math.abs(x - P[0]), Math.abs(x - P[1])), ez = Math.min(Math.abs(z - P[2]), Math.abs(z - P[3]));
+      const outX = x < P[0] || x > P[1], outZ = z < P[2] || z > P[3], onX = outX && !outZ ? true : outZ && !outX ? false : ex < ez;
+      const at = onX ? [x < cx ? P[0] : P[1], Math.max(P[2] + 0.6, Math.min(P[3] - 0.6, z))] : [Math.max(P[0] + 0.6, Math.min(P[1] - 0.6, x)), z < cz ? P[2] : P[3]];
+      return Object.assign({}, D, { at: [r3(at[0]), r3(at[1])] });
+    });
+    return Object.assign({ id, poly: [[cx - w / 2, cz - d / 2], [cx + w / 2, cz - d / 2], [cx + w / 2, cz + d / 2], [cx - w / 2, cz + d / 2]].map((p) => [r3(p[0]), r3(p[1])]),
+      y: o.y == null ? 0 : o.y, levels: o.hs.map((h) => ({ h })), wall: 0.45, roof: 'flat', doors, program: o.program, inset: true }, o.windows === false ? { windows: false } : {});
+  };
+  const stack = (cx, cz, w, d, hs, o) => { let ww = w, dd = d; hs.forEach((h) => { const k = batK(ww, h, dd); ww *= k; dd *= k; }); return inset([cx - ww / 2, cx + ww / 2, cz - dd / 2, cz + dd / 2], o.id, Object.assign({}, o, { hs })); };
+  const RANGE = {
+    barracks: (n) => n > 3 ? [['barracks', 'hall', 'kitchen', 'barracks'], ['barracks', 'barracks', 'store', 'barracks']] : [['barracks', 'hall', 'kitchen'], ['barracks', 'barracks', 'store']],
+    'married-quarters': (n) => n > 3 ? [['living', 'kitchen', 'living', 'kitchen'], ['bedroom', 'bedroom', 'bedroom', 'bedroom']] : [['living', 'kitchen', 'living'], ['bedroom', 'bedroom', 'bedroom']],
+    'merchant-house': () => [['shop', 'store', 'kitchen'], ['living', 'bedroom', 'study']],
+    'ore-store': () => [['store', 'store'], ['store', 'study']],
+    range: (n) => n > 3 ? [['barracks', 'hall', 'kitchen', 'barracks'], ['barracks', 'barracks', 'store', 'barracks']] : [['barracks', 'hall', 'kitchen'], ['barracks', 'barracks', 'store']],
+    'stable-range': (n) => n > 3 ? [['stable', 'stable', 'store', 'stable'], ['barracks', 'barracks', 'barracks', 'barracks']] : [['stable', 'stable', 'store'], ['barracks', 'barracks', 'barracks']]
+  };
+  const SMALL = { 'assay-furnace': 'assay_furnace_hall', 'assay-weigh': 'assay_weighing_hall', smithy: 'smithy', 'wheel-house': 'shrine' };
+  const mkItem = (P, key, name, skipKeep) => {
+    const B = [];
+    for (const b of P.buildings) {
+      if (skipKeep && b.kind === 'keep') continue;
+      const x = b.at[0], z = b.at[1], w = b.w, d = b.d, h = b.h, front = z > 0 ? -1 : 1, Y = ctx.XFORT.recY(P, b);
+      if (Y) continue;
+      if (b.kind === 'keep' && b.passage) continue;
+      if (b.kind === 'keep') {
+        const n = h >= 25 ? 5 : 3, hs = []; for (let i = 0; i < n; i++) hs.push(i ? 4.3 : 4.8);
+        B.push(stack(x, z, w, d, hs, { id: b.id, y: 1.2, doors: [{ at: [x, z + d / 2], w: 1.8 }],
+          program: n === 5 ? [['hall', 'guard', 'store'], ['war_room', 'armoury', 'study'], ['audience', 'study'], ['living', 'bedroom', 'kitchen'], ['signals', 'store']]
+            : [['hall', 'guard', 'store'], ['war_room', 'armoury'], ['living', 'bedroom', 'kitchen']] }));
+      } else if (RANGE[b.kind]) {
+        const alongZ = d > w, L = alongZ ? d : w, D = alongZ ? w : d, ry = alongZ ? Math.PI / 2 : 0, face = alongZ ? (x > 0 ? -1 : 1) : (z > 0 ? -1 : 1), nd = Math.max(1, Math.round(L / 9)), doors = [];
+        for (let i = 0; i < nd; i++) { const q = loc2(x, z, -L / 2 + L * (i + 0.5) / nd, face * (D / 2), ry); doors.push({ at: [r3(q[0]), r3(q[1])], w: 1.2 }); }
+        B.push(stack(x, z, w, d, [3.3, 3.1], { id: b.id, y: 0.6, doors, program: RANGE[b.kind](Math.round(L / 8.5)) }));
+      } else if (b.kind === 'strongroom') {
+        B.push(stack(x, z, w * 0.96, d * 0.96, [h - 0.8], { id: b.id, y: 0.8, doors: [{ at: [x, z + front * d * 0.48], w: 1.2 }], program: ['strongroom'], windows: false }));
+      } else if (b.kind === 'magazine') {
+        B.push(stack(x, z, w, d, [h], { id: b.id, y: 0, doors: [{ at: [x, z + front * d / 2], w: 1.1 }], program: ['magazine'], windows: false }));
+      } else if (SMALL[b.kind]) {
+        B.push(stack(x, z, w, d, [h], { id: b.id, y: 0, doors: [{ at: [x, z + front * d / 2], w: 1.8 }], program: [SMALL[b.kind]] }));
+      }
+    }
+    return B.length ? { key, name, culture: 'xanadu', wealth: 0.65, types: ['military', 'civic'], lot: [P.w + 12, P.d + 12], bodies: B } : { key, name, types: ['military'], skip: 'no hollow stacks' };
+  };
+  const Pw = ctx.XFORT.plan({ size: 'watch' }), Pm = ctx.XFORT.plan({ size: 'march' });
+  IX.sets.add({ set: 'xanadu-fort', title: 'Xanadu: the forts (F4)', culture: 'xanadu', items: [
+    mkItem(Pw, 'xa_fort_watch', 'Watch fort'),
+    mkItem(Pw, 'xa_fort_beacon', 'Beacon fort', true),
+    mkItem(Pm, 'xa_fort_march', 'Strongwall march fort')
+  ] });
+}
+registerFortSet();
 for (const sn of sets) {
   const S = IX.sets.byName[sn];
   if (!S) throw new Error('no interior set ' + sn);
@@ -417,12 +483,14 @@ function bayDomeItem() {
         extraStrips.push({ a: [0, 45.4, 0], b: [0, 43.8, 0.45], w: 4.4 }); // Gate iwan threshold step
       }
     }
+    const isAlwaysHollowMod = key.startsWith('xa_mod_');
     const rooms = inst.rooms.map((R) => {
       const xs = R.poly.map((p) => p[0]), zs = R.poly.map((p) => p[1]);
       const rec = { id: R.id.replace(/^local\./, ''), kind: R.kind, level: R.level | 0, y: r3(R.y), h: r3(R.h),
         box: [r3(Math.min(...xs)), r3(Math.min(...zs)), r3(Math.max(...xs)), r3(Math.max(...zs))],
         doors: (R.doors || []).map((D) => ({ id: String(D.id).replace(/^local\./, ''), at: D.at.map(r3), w: r3(D.w), h: r3(D.h || 2.1),
           to: String(D.to || '').replace(/^local\./, ''), n: (D.n || [0, 0]).map(r3) })) };
+      if (isAlwaysHollowMod) rec.open = true;
       const rects = polyRects(R.poly);
       if (rects) rec.rects = rects;
       if (R.fixtures && R.fixtures.length) {
@@ -430,12 +498,47 @@ function bayDomeItem() {
       }
       return rec;
     });
-    out.items[key] = { rooms, walk: { blocks: mergedBlocks,
+    out.items[key] = Object.assign(isAlwaysHollowMod ? { hollow: true } : {}, { rooms, walk: { blocks: mergedBlocks,
       floors: floors.filter((f) => f.pts && f.pts.length >= 3).map((f) => ({ pts: f.pts.map((p) => [r3(p[0]), r3(p[1])]), y: r3(f.pts[0][2]) })).concat(extraFloors),
-      strips: strips.map((s) => ({ a: s.a.map(r3), b: s.b.map(r3), w: r3(s.w) })).concat(extraStrips) }, elevated: res.elevated || [] };
+      strips: strips.map((s) => ({ a: s.a.map(r3), b: s.b.map(r3), w: r3(s.w) })).concat(extraStrips) }, elevated: res.elevated || [] });
   }
   if (sets.includes('xanadu') && !out.items['xa_pleasure_dome_bay']) {
     out.items['xa_pleasure_dome_bay'] = bayDomeItem();
+  }
+  if (sets.includes('xanadu-orders') && !out.items['qb_ad_dream_hall']) {
+    const P = 1.2, HX = 16.2, HZ = 29.0, T = 1.2, H1 = 7.0, gy = P + 4.0;
+    const blocks = [
+      // South foot wall gapped at central 2.8 m door [-1.4..1.4]
+      [-HX, -1.4, HZ - T, HZ, P, P + H1],
+      [1.4, HX, HZ - T, HZ, P, P + H1],
+      // North head wall
+      [-HX, HX, -HZ, -HZ + T, P, P + H1],
+      // East wall
+      [HX - T, HX, -HZ + T, HZ - T, P, P + H1],
+      // West wall gapped at Waking Door [25.1..26.9]
+      [-HX, -HX + T, -HZ + T, 25.1, P, P + H1],
+      [-HX, -HX + T, 26.9, HZ - T, P, P + H1],
+      // Foot Gallery front railing
+      [-15.0, 15.0, 23.98, 24.12, gy, gy + 0.9]
+    ];
+    const floors = [
+      { pts: rectPts(-20.6, 20.6, -32.6, 32.6), y: P },
+      { pts: rectPts(-15.0, 9.6, 24.05, 28.35), y: gy },
+      { pts: rectPts(9.6, 15.0, 24.05, 26.45), y: gy }
+    ];
+    const strips = [
+      { a: [0, 35.1, 0], b: [0, 29.0, P], w: 6.0 },
+      { a: [6.6, 27.0, P], b: [13.8, 27.0, gy], w: 1.2 }
+    ];
+    const rooms = [
+      { id: 'qb_ad_dream_hall.sanctuary_w', kind: 'xa_dream_nave', level: 0, y: P, h: H1 - 0.4,
+        box: [-14.6, -27.5, -3.5, -24.7], open: true, doors: [], fixtures: [] },
+      { id: 'qb_ad_dream_hall.sanctuary_e', kind: 'shrine', level: 0, y: P, h: H1 - 0.4,
+        box: [3.5, -27.5, 14.6, -24.7], open: true, doors: [], fixtures: [] },
+      { id: 'qb_ad_dream_hall.foot_gallery', kind: 'xa_waking', level: 1, y: gy, h: 2.8,
+        box: [-14.4, 24.3, 5.8, 27.6], open: true, doors: [], fixtures: [] }
+    ];
+    out.items['qb_ad_dream_hall'] = { hollow: true, rooms, walk: { blocks, floors, strips }, elevated: ['qb_ad_dream_hall.foot_gallery'] };
   }
 }
 process.stdout.write(JSON.stringify(out));
@@ -584,14 +687,19 @@ def main():
         mod = {'n': a.xa_mod, 'options': opts, 'files': [os.path.join(ROOT, *f.split('/')) for f in XA_MOD_FILES]}
     with tempfile.TemporaryDirectory() as td:
         bp, rp = os.path.join(td, 'ix.js'), os.path.join(td, 'run.js')
+        real_sets = [s for s in a.sets if s not in ('thalaba', 'xanadu-fort')]
+        extra_js = '\n'.join(open(os.path.join(ROOT, *f.split('/')), encoding='utf-8').read() for f in EXTRA_SET_FILES)
         with open(bp, 'w', encoding='utf-8', newline='\n') as f:
-            f.write(kit_bundle.bundle(a.sets))
+            f.write(kit_bundle.bundle(real_sets) + '\n;this.KratorInteriors=KratorInteriors;\n' + extra_js + '\n;if(typeof XFORT!=="undefined")this.XFORT=XFORT;\n')
         with open(rp, 'w', encoding='utf-8', newline='\n') as f:
             f.write(RUNNER)
         txt = subprocess.run(['node', rp, bp, json.dumps(a.sets), json.dumps(mod)], check=True, capture_output=True, text=True, encoding='utf-8').stdout
     data = json.loads(txt)
     data['packs'] = []
     for pk in a.pack:
+        if not os.path.isfile(pk) or os.path.getsize(pk) < 512:
+            print('skipping LFS pointer / missing pack: %s' % pk)
+            continue
         probed = probe_pack(data['items'], pk)
         data['packs'].append(os.path.relpath(pk, ROOT).replace(os.sep, '/'))
         shut = {k: '%d/%d' % v for k, v in sorted(probed.items()) if v[0] < v[1]}

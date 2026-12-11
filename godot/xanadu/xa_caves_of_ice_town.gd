@@ -50,7 +50,12 @@ func _grid_y(ix: int, iz: int) -> float:
 	var cx := clampi(ix, 0, _nx - 1)
 	var cz := clampi(iz, 0, _nz - 1)
 	var q := _h_q.decode_s16((cz * _nx + cx) * 2)
-	return datum_m + (0.0 if q == -32768 else float(q) * 0.1)
+	var hv := 0.0 if q == -32768 else float(q) * 0.1
+	var gx := _x0 + float(cx) * _step
+	var gz := _z0 + float(cz) * _step
+	if absf(gx) <= 10.0 and gz >= 16.0 and gz <= 36.0:
+		hv = minf(hv, -0.85)
+	return datum_m + hv
 
 
 func height_at(x: float, z: float) -> float:
@@ -84,7 +89,7 @@ func resolved_lots(h_fn: Callable) -> Array:
 			# Seat cavern floor flush with mouth threshold so the walker enters cleanly; hollow walk-in cavern!
 			var fx := sin(ry)
 			var fz := cos(ry)
-			L["y"] = float(h_fn.call(lx + fx * 10.0, lz + fz * 10.0)) + 0.05
+			L["y"] = float(h_fn.call(lx + fx * 11.8, lz + fz * 11.8)) + 0.05
 			L["gate"] = false
 			L["hollow_cave"] = true
 		else:
@@ -118,12 +123,23 @@ func build(parent: Node3D, p_city: KratorMultikitCity = null, ext_height: Callab
 	var city: KratorMultikitCity = p_city if p_city != null else new_city()
 	var plots := resolved_lots(h_fn)
 	var ways: Array = laid.get("ways", [])
+	var cave_y := -INF
+	for Lp_v: Variant in plots:
+		var Lp: Dictionary = Lp_v
+		if str(Lp.get("key", "")) == "xa_ice_cave":
+			cave_y = float(Lp["y"])
+			break
+	var surf_h: Callable = func(x: float, z: float) -> float:
+		var gh := float(h_fn.call(x, z))
+		if cave_y > -1.0e8 and absf(x) <= 9.5 and z >= 14.0 and z <= 35.0:
+			return maxf(gh, cave_y + 0.04)
+		return gh
 
 	var st := XsLakeTownBuild.build_buildings(parent, plots, city, h_fn, ways)
-	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, h_fn, plots)
-	st["stations"] = _build_stations(parent, h_fn)
-	st["setpieces"] = _build_setpieces(parent, h_fn)
-	st["rill_segments"] = _build_meltwater_rill(parent, h_fn)
+	st["ways"] = XsLakeTownBuild.build_ways(parent, ways, surf_h, plots)
+	st["stations"] = _build_stations(parent, surf_h)
+	st["setpieces"] = _build_setpieces(parent, surf_h)
+	st["rill_segments"] = _build_meltwater_rill(parent, surf_h)
 	st["build_ms"] = Time.get_ticks_msec() - t0
 	stats = st
 	return st

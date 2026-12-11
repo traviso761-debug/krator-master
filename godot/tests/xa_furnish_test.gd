@@ -264,8 +264,22 @@ func _run() -> void:
 	get_root().add_child(body)
 	var shapes := 0
 	var test_lots: Array = []
-	for k: String in ["xa_mid_b", "xa_mid_c~two-tall", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery", "xa_cit_palace", "xa_pleasure_dome", "xa_pleasure_dome_bay"]:
-		var kit_id := "qiblai" if k.begins_with("qb_") else ("xanadu-citadel" if k.begins_with("xa_cit_") else "xanadu")
+	for k: String in ["xa_mid_b", "xa_mid_c~two-tall", "xa_rich_b", "xa_monastery", "qb_row_mid", "qb_monastery",
+			"xa_cit_palace", "xa_pleasure_dome", "xa_pleasure_dome_bay", "qb_ad_dream_hall", "qb_ad_waking",
+			"qb_fe_temple", "qb_fe_ember", "xa_fort_watch", "xa_fort_beacon", "xa_scrap_house", "tb_devisers"]:
+		var kit_id := "xanadu"
+		if k.begins_with("qb_ad_"):
+			kit_id = "azure-dream"
+		elif k.begins_with("qb_fe_"):
+			kit_id = "flashing-eye"
+		elif k.begins_with("qb_"):
+			kit_id = "qiblai"
+		elif k.begins_with("xa_cit_") or k.begins_with("xa_fort_"):
+			kit_id = "xanadu-citadel"
+		elif k.begins_with("xa_scrap_"):
+			kit_id = "xanadu-scrap"
+		elif k.begins_with("tb_"):
+			kit_id = "thalaba"
 		var TL := {"id": "p." + k, "kit": kit_id, "key": k, "v": 0,
 			"x": 200.0 * float(test_lots.size()), "y": 10.0, "z": 0.0, "ry": 0.7}
 		test_lots.append(TL)
@@ -321,5 +335,63 @@ func _run() -> void:
 		"shapes=%d rooms_free=%d/%d walls_solid=%d/%d" % [shapes, free_rooms, all_rooms, walls_hit, walls])
 	ok("Hollow colliders: the street doors are ways in", doors_all >= 5 and doors_open * 10 >= doors_all * 8,
 		"open=%d/%d" % [doors_open, doors_all])
+
+	# Province-wide settlement furnishing audit: all 20 Lake Towns, Order Monasteries, Watch Forts, Islands, Caves of Ice, Pher, Thalaba, Theodiga
+	var tj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/xanadu-lake/towns.json"))
+	var lake_empty: Array = []
+	var lake_pieces := 0
+	if tj is Dictionary:
+		var tarr: Array = (tj as Dictionary).get("towns", [])
+		for ti in range(tarr.size()):
+			var td: Dictionary = tarr[ti]
+			var tlots: Array = td.get("lots", [])
+			if tlots.is_empty():
+				continue
+			var tp := 0
+			for lv: Variant in tlots:
+				var Ld: Dictionary = lv
+				if bool(Ld.get("bridge", false)) or bool(Ld.get("gate", false)) or bool(Ld.get("garden", false)):
+					continue
+				tp += (XaFurnish.plan_lot(Ld)["records"] as Array).size()
+			lake_pieces += tp
+			if tp < 80:
+				lake_empty.append("lake:%d=%d" % [ti, tp])
+	ok("All 20 populated Lake Erehwon towns furnished", lake_empty.is_empty() and lake_pieces >= 40000,
+		"lake_pieces=%d low=%s" % [lake_pieces, str(lake_empty)])
+
+	var site_checks := [
+		["gret_ail", "res://data/south-sites/gret_ail-laid.json", 500],
+		["flashing_eye", "res://data/south-sites/flashing_eye-laid.json", 200],
+		["beacon", "res://data/south-sites/beacon-laid.json", 120],
+		["march_west", "res://data/south-sites/march_west-laid.json", 80],
+		["march_south", "res://data/south-sites/march_south-laid.json", 150],
+		["bay_isle", "res://data/south-sites/bay_isle-laid.json", 65],
+		["west_isle", "res://data/south-sites/west_isle-laid.json", 80],
+		["east_isle", "res://data/south-sites/east_isle-laid.json", 15],
+		["caves_of_ice", "res://data/caves-of-ice/site-laid.json", 18],
+		["pher", "res://data/pher/town-laid.json", 8000],
+		["thalaba", "res://data/thalaba/town-laid.json", 3000],
+		["theodiga", "res://data/theodiga/town-laid.json", 3000],
+	]
+	for sc: Array in site_checks:
+		var sname := str(sc[0])
+		var spath := str(sc[1])
+		var smin := int(sc[2])
+		var sdoc: Variant = JSON.parse_string(FileAccess.get_file_as_string(spath))
+		var spc := 0
+		var sfl := 0
+		if sdoc is Dictionary:
+			for lv2: Variant in ((sdoc as Dictionary).get("lots", []) as Array):
+				var Ld2: Dictionary = (lv2 as Dictionary).duplicate()
+				if sname == "theodiga":
+					Ld2["kit"] = "qiblai" if str(Ld2.get("key", "")).begins_with("qb_") else "xanadu-scrap"
+				if bool(Ld2.get("bridge", false)) or bool(Ld2.get("gate", false)) or bool(Ld2.get("garden", false)):
+					continue
+				var nrec := (XaFurnish.plan_lot(Ld2)["records"] as Array).size()
+				if nrec > 0:
+					sfl += 1
+					spc += nrec
+		ok("Site %s appropriately furnished" % sname, spc >= smin, "furnished_lots=%d pieces=%d (min=%d)" % [sfl, spc, smin])
+
 	print("RESULT passes=%d fails=%d" % [passes, fails])
 	quit(0 if fails == 0 else 1)

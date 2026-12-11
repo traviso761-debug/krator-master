@@ -611,8 +611,9 @@ func _run_audit() -> void:
 			(bld_body as StaticBody3D).collision_layer = 0 if disable_colliders else 1
 		if pl_body is StaticBody3D:
 			(pl_body as StaticBody3D).collision_layer = 0 if disable_colliders else 1
-		var start_t := Vector3(12.0, _town_h(12.0, 44.0), 44.0)
-		var inside_t := Vector3(12.0, _town_h(12.0, 14.0), 14.0) # center of Rare Devisers' House
+		# Probe solid stone south wall of hollow tb_devisers.hall.store (x_local=-9 -> x_town=3, south wall at z_town=5.71)
+		var start_t := Vector3(3.0, _town_h(3.0, 11.5), 11.5)
+		var inside_t := Vector3(3.0, _town_h(3.0, 1.0), 1.0)
 		var wps_w := PackedVector3Array([_town_to_global(start_t), _town_to_global(inside_t)])
 		var res_w := await _drive_batch([{"name": "wall_probe", "waypoints": wps_w, "start_y_glob": wps_w[0].y, "tol_xz": 1.2}])
 		if bld_body is StaticBody3D:

@@ -1662,7 +1662,7 @@ KITS = [
      'pack': 'xanadu', 'hollow': True, 'trades_dir': 'kits/xanadu', 'key_filter': r'^xa_(?!scrap_)', 'defaultDoorH': 2.5, 'access': 'ground',
      'mod_menu': 'kits/xanadu/mod-menu.json'},
     {'id': 'xanadu-scrap', 'name': 'Scrap Xanadu (Frontier Salvage)', 'culture': 'xanadu-scrap', 'lineage': 'xanadu',
-     'pack': 'xanadu', 'scrap': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
+     'pack': 'xanadu', 'scrap': True, 'hollow': True, 'key_filter': r'^xa_scrap_', 'defaultDoorH': 2.3, 'access': 'ground'},
     {'id': 'qiblai', 'name': 'Qiblai (Sacred & Script)', 'culture': 'qiblai', 'lineage': 'xanadu',
      'pack': 'qiblai', 'qiblai': True, 'hollow': True, 'key_filter': r'^qb_', 'defaultDoorH': 2.5, 'access': 'ground'},
     # the modular temples and Qiblai's eight grand chapels (kits/xanadu/PLAN-MODULAR-TEMPLES.md, kits/qiblai/PLAN-GRAND-CHAPELS.md):

@@ -10,8 +10,10 @@ extends RefCounted
 ##     `mount_r` (`6,000 m`), and drops cleanly past `drop_r` (`10,667 m`).
 
 const XaPherTown := preload("res://xanadu/xa_pher_town.gd")
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
 
 const LAID_PATH := "res://data/pher/town-laid.json"
+const GROUND_BIN_PATH := "res://data/pher/town-ground.bin"
 const TABLE_ID := "spher0north1"
 const KEEP_BIN := 4.0
 const LOT_PAD := 2.8
@@ -30,6 +32,7 @@ var drop_r := 10667.0
 var town: RefCounted = null
 var node: Node3D = null
 var keep_bins := {}
+var cut_record: Dictionary = {}
 var auto := DisplayServer.get_name() != "headless"
 var stats := {"mounted": 0, "dropped": 0, "failed": 0, "build_ms": 0, "keep_bins": 0}
 
@@ -62,8 +65,127 @@ func setup(p_region: RefCounted, p_holder: Node3D, table: Array) -> bool:
 			drop_r = float(r.get("drop_r", drop_r))
 			break
 
+	cut_record = _build_cut_record(rot)
 	XaPherTown.warm_materials()
 	return true
+
+
+func _build_cut_record(rot: float) -> Dictionary:
+	var gn := 601
+	var gcell := 4.0
+	var ghalf := 1200.0
+	var x0 := -1200.0
+	var z0 := -1400.0
+	var level := -520.0
+	var cut_lots: Array = []
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		if bool(L.get("water", false)) or bool(L.get("bridge", false)) or bool(L.get("garden", false)) or bool(L.get("gate", false)) or bool(L.get("walk_through", false)):
+			continue
+		if not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
+			continue
+		var lx := float(L["x"])
+		var lz := float(L["z"])
+		var ly := float(L.get("y", 0.0))
+		var ry := float(L.get("ry", 0.0))
+		var ca := cos(ry)
+		var sa := sin(ry)
+		var hw := maxf(1.8, float(L.get("w", 8.0)) * 0.5 - 0.45)
+		var hd := maxf(1.8, float(L.get("d", 8.0)) * 0.5 - 0.45)
+		var need := false
+		for su: float in [-1.0, 0.0, 1.0]:
+			for sv: float in [-1.0, 0.0, 1.0]:
+				var px := lx + su * hw * ca + sv * hd * sa
+				var pz := lz - su * hw * sa + sv * hd * ca
+				var sc := xf * Vector3(px, 0.0, pz)
+				if float(region.call("height_at", sc.x, sc.z)) - level > ly - 0.05:
+					need = true
+					break
+			if need:
+				break
+		if need:
+			cut_lots.append([lx, lz, ly, ca, sa, hw, hd])
+	if cut_lots.is_empty():
+		return {}
+
+	var cut_cell := 20.0
+	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
+	var mask := PackedFloat32Array()
+	mask.resize(mn * mn)
+	var active_m := PackedByteArray()
+	active_m.resize(mn * mn)
+	for j in range(mn):
+		var zg := -ghalf + float(j) * cut_cell
+		var lz := zg - 200.0
+		for i in range(mn):
+			var lx := -ghalf + float(i) * cut_cell
+			var best_d := INF
+			for cl_v: Variant in cut_lots:
+				var cl: Array = cl_v
+				var d := Vector2(lx - float(cl[0]), lz - float(cl[1])).length() - (float(cl[5]) + float(cl[6]))
+				if d < best_d:
+					best_d = d
+			if best_d < 44.0:
+				var edge := 1.0 - smoothstep(ghalf - 120.0, ghalf - 24.0, maxf(absf(lx), absf(zg)))
+				var w := (1.0 - smoothstep(14.0, 44.0, maxf(0.0, best_d))) * edge
+				mask[j * mn + i] = w
+				if w > 0.0005:
+					active_m[j * mn + i] = 1
+
+	var grid := PackedFloat32Array()
+	grid.resize(gn * gn)
+	for iz in range(gn):
+		var lz := z0 + float(iz) * gcell
+		var mj := clampi(int(floor(((lz + 200.0) + ghalf) / cut_cell)), 0, mn - 2)
+		var row_off := iz * gn
+		for ix in range(gn):
+			var lx := x0 + float(ix) * gcell
+			var mi := clampi(int(floor((lx + ghalf) / cut_cell)), 0, mn - 2)
+			if active_m[mj * mn + mi] == 0 and active_m[mj * mn + mi + 1] == 0 and active_m[(mj + 1) * mn + mi] == 0 and active_m[(mj + 1) * mn + mi + 1] == 0:
+				continue
+			var sc := xf * Vector3(lx, 0.0, lz)
+			grid[row_off + ix] = float(region.call("height_at", sc.x, sc.z)) - level
+
+	for cl_v: Variant in cut_lots:
+		var cl: Array = cl_v
+		var lx := float(cl[0]); var lz := float(cl[1]); var ly := float(cl[2])
+		var ca := float(cl[3]); var sa := float(cl[4]); var hw := float(cl[5]); var hd := float(cl[6])
+		var rad := hw + hd
+		var ix0 := clampi(int(floor((lx - rad - x0) / gcell)), 0, gn - 1)
+		var ix1 := clampi(int(ceil((lx + rad - x0) / gcell)), 0, gn - 1)
+		var iz0 := clampi(int(floor((lz - rad - z0) / gcell)), 0, gn - 1)
+		var iz1 := clampi(int(ceil((lz + rad - z0) / gcell)), 0, gn - 1)
+		for iz in range(iz0, iz1 + 1):
+			var dz := (z0 + float(iz) * gcell) - lz
+			var row_off := iz * gn
+			for ix in range(ix0, ix1 + 1):
+				var dx := (x0 + float(ix) * gcell) - lx
+				var u := dx * ca - dz * sa
+				var v := dx * sa + dz * ca
+				if absf(u) <= hw and absf(v) <= hd:
+					grid[row_off + ix] = minf(grid[row_off + ix], ly - 0.25)
+
+	var bx := Rect2(landing_sc, Vector2.ZERO)
+	for sx: float in [-ghalf, ghalf]:
+		for sz: float in [-1400.0, 400.0]:
+			var p3 := xf * Vector3(sx, 0.0, sz)
+			bx = bx.expand(Vector2(p3.x, p3.z))
+
+	return {
+		"key": "pher",
+		"pin": landing_sc,
+		"rot": rot + PI,
+		"c0": 0.0,
+		"c1": -200.0,
+		"level": level,
+		"grid": grid,
+		"gn": gn,
+		"gcell": gcell,
+		"ghalf": ghalf,
+		"mn": mn,
+		"mask": mask,
+		"box": bx,
+	}
 
 
 func _stamp_scene(p: Vector2) -> void:

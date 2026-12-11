@@ -105,6 +105,10 @@ func _initialize() -> void:
 	ok("far camera outside warm radius leaves Pher unmounted", mount.get("node") == null and int(mount.get("_task")) == -1)
 	mount.set("auto", false)
 
+	var pc: Dictionary = mount.get("cut_record")
+	if not pc.is_empty():
+		region.call("set_town_cuts", [pc])
+
 	# Center 1024x1024 HeightMapShape3D patch over core Pher (Harbour + Lower Square + Caravanserai + Climbing Ave + Upper Square)
 	var core_mid := xf * Vector3(-135.0, 0.0, -280.0)
 	region.call("rebase_to", core_mid.x, core_mid.z)
@@ -218,7 +222,9 @@ func _drive_batch(jobs: Array) -> Array:
 			"min_y_town": INF,
 		})
 
-	for _s in range(18):
+	# Settle newly spawned CharacterBody3D walkers 1 physics step per frame so none tunnel through HeightMapShape3D
+	for _s in range(10):
+		await physics_frame
 		for S_v: Variant in states:
 			var S: Dictionary = S_v
 			var w: CharacterBody3D = S["w"]
@@ -261,7 +267,8 @@ func _drive_batch(jobs: Array) -> Array:
 					if not hhit.is_empty():
 						S["headroom_hits"] = int(S["headroom_hits"]) + 1
 						if str(S["headroom_at"]) == "":
-							S["headroom_at"] = "(%.1f, %.1f) y+%.2fm" % [tp_now.x, tp_now.z, float((hhit["position"] as Vector3).y) - pos.y]
+							var cname := str((hhit["collider"] as Object).get("name")) if hhit.has("collider") and hhit["collider"] != null else "?"
+							S["headroom_at"] = "(%.1f, %.1f) y+%.2fm col=%s" % [tp_now.x, tp_now.z, float((hhit["position"] as Vector3).y) - pos.y, cname]
 
 				var tol := float(J.get("tol_xz", 1.55))
 				var mid_tol := float(J.get("mid_tol_xz", 1.25))
@@ -544,11 +551,14 @@ func _run_audit() -> void:
 		stair_jobs_n > 0 and stair_ok == stair_jobs_n)
 
 	# 6. Solid Wall Collider Check (+ Negative Pair) on Heir's Palace
+	var furn_body: Node = town_node.get_node_or_null("TownFurniture/TownFurnitureColliders")
 	var check_wall_stops := func(disable_colliders: bool) -> bool:
 		if bld_body is StaticBody3D:
 			(bld_body as StaticBody3D).collision_layer = 0 if disable_colliders else 1
 		if pl_body is StaticBody3D:
 			(pl_body as StaticBody3D).collision_layer = 0 if disable_colliders else 1
+		if furn_body is StaticBody3D:
+			(furn_body as StaticBody3D).collision_layer = 0 if disable_colliders else 1
 		var start_t := Vector3(-436.0, _town_h(-436.0, -502.0), -502.0)
 		var inside_t := Vector3(-436.0, _town_h(-436.0, -549.0), -549.0) # center of Heir's Palace (xa_vizier)
 		var wps_w := PackedVector3Array([_town_to_global(start_t), _town_to_global(inside_t)])
@@ -557,6 +567,8 @@ func _run_audit() -> void:
 			(bld_body as StaticBody3D).collision_layer = 1
 		if pl_body is StaticBody3D:
 			(pl_body as StaticBody3D).collision_layer = 1
+		if furn_body is StaticBody3D:
+			(furn_body as StaticBody3D).collision_layer = 1
 		return not bool((res_w[0] as Dictionary)["reached"])
 	var wall_stopped := bool(await check_wall_stops.call(false))
 	var wall_passed_when_off := not bool(await check_wall_stops.call(true))

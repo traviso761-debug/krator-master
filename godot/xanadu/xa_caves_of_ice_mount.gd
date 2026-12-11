@@ -98,9 +98,18 @@ func _build_cut_record() -> Dictionary:
 		return {}
 	var grid := PackedFloat32Array()
 	grid.resize(gn * gn)
-	for idx in range(gn * gn):
-		var q := raw.decode_s16(idx * 2)
-		grid[idx] = 0.0 if q == -32768 else float(q) * 0.1
+	for j_g in range(gn):
+		var gz := -ghalf + float(j_g) * gcell
+		for i_g in range(gn):
+			var gx := -ghalf + float(i_g) * gcell
+			var idx := j_g * gn + i_g
+			var q := raw.decode_s16(idx * 2)
+			var hv := 0.0 if q == -32768 else float(q) * 0.1
+			# Depress terrain under the walk-in xa_ice_cave cavern floor & sacred spring pool (x in [-10, 10], z in [16, 36])
+			# while keeping z=12 (-0.2 m) flush at the cavern mouth threshold and mountain flanks rising outside x = +-12 m.
+			if absf(gx) <= 10.0 and gz >= 16.0 and gz <= 36.0:
+				hv = minf(hv, -0.85)
+			grid[idx] = hv
 
 	var cut_cell := 20.0
 	var mn := int(round(2.0 * ghalf / cut_cell)) + 1
@@ -110,8 +119,8 @@ func _build_cut_record() -> Dictionary:
 		var lz := -ghalf + float(j) * cut_cell
 		for i in range(mn):
 			var lx := -ghalf + float(i) * cut_cell
-			var d := Vector2(lx / 58.0, (lz - 6.0) / 72.0).length()
-			var w := 1.0 - smoothstep(0.62, 1.55, d)
+			var d := Vector2(lx / 62.0, (lz - 8.0) / 76.0).length()
+			var w := 1.0 - smoothstep(0.76, 1.55, d)
 			var edge := 1.0 - smoothstep(ghalf - 44.0, ghalf - 8.0, maxf(absf(lx), absf(lz)))
 			mask[j * mn + i] = w * edge
 

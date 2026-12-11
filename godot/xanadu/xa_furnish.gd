@@ -293,6 +293,32 @@ const ROOMS := {
 	"xa_cit_chancellor": [CHANCELLOR_ROOM, ""],
 	"xa_cit_envoys": [ENVOYS_ROOM, ""],
 	"xa_cit_kitchens": [KITCHENS_ROOM, ""],
+	# Modular & Order temples, monasteries, lhakhangs, shrines & watch towers
+	"xa_temple_chapel": [TEMPLE_ROOM, "cot"], "xa_temple_town": [TEMPLE_ROOM, "cot"],
+	"xa_temple_grand": [TEMPLE_ROOM, "cot"], "xa_order_house": [TEMPLE_ROOM, "cot"],
+	"xa_lhakhang": [TEMPLE_ROOM, "cot"],
+	"xa_monastery_white": [HOSPITAL_ROOM, "cot"], "xa_monastery_violet": [GARRISON_HALL, "cot"],
+	"qb_wheel_house": [SHRINE_ROOM, ""], "mr_wayside_shrine": [SHRINE_ROOM, ""], "vern_shrine_small": [SHRINE_ROOM, ""],
+	"qb_fe_post": [STUDY_MID, "cot"], "qb_fe_tower": [GATE_ROOM, ""],
+	# Dalab mission & Iziz/Dasri embassy non-hollow buildings
+	"dalab_healers": [HOSPITAL_ROOM, "cot"], "dalab_seed_bank": [ALCHEMY_ROOM, ""],
+	"vern_factor_house": [CUSTOMS_ROOM, "rich"], "vern_merchant_tower": [TREASURER_ROOM, "rich"],
+	"ds_vil_shade_loggia": [TEAHOUSE_ROOM, ""], "ds_jabal_call_tower": [SHRINE_ROOM, ""],
+	# Frontier watch posts, bastions & civic compounds
+	"xa_fort_post": [GATE_ROOM, "bunk"], "xa_slate_bastion": [GATE_ROOM, ""],
+	"xa_prison": [GATE_ROOM, "bunk"], "xa_vizier": [HALL_RICH, "rich"],
+	"xa_rich_c_badgir": [RICH_ROOM, "rich"], "xa_muster": [GARRISON_HALL, ""],
+	# Scrap Xanadu salvage dwellings, bazaars & works (Erehwon Artificers' District & Theodiga)
+	"xa_scrap_tank_house": [POOR_ROOM, "poor"], "xa_scrap_hull": [POOR_ROOM, "poor"],
+	"xa_scrap_shacks": [POOR_ROOM, "poor"], "xa_scrap_silos": [POOR_ROOM, "poor"],
+	"xa_scrap_bazaar": [SHOP_ROOM, ""], "xa_scrap_granary": [GRANARY_ROOM, ""],
+	"xa_scrap_tower": [GATE_ROOM, ""], "xa_scrap_bath": [BATH_ROOM, ""], "xa_scrap_pavilion": [TEAHOUSE_ROOM, ""],
+	# Lake-town & island craft yards, mills, kilns & smokehouses
+	"qb_ad_smokehouse": [KITCHENS_ROOM, ""], "xa_lacquer_works": [WORKSHOP_ROOM, ""],
+	"xa_generator": [WORKSHOP_ROOM, ""], "xa_kiln_yard": [WORKSHOP_ROOM, ""],
+	"xa_mat_shed": [LOOM_ROOM, ""], "xa_quarry_yard": [WORKSHOP_ROOM, ""],
+	"xa_sulfur_works": [ALCHEMY_ROOM, ""], "xa_timber_yard": [WORKSHOP_ROOM, ""],
+	"xa_apiary": [SAFFRON_ROOM, ""], "xa_farm": [POOR_ROOM, "poor"], "xa_corral": [STALL_ROOM, ""],
 }
 ## buildings whose room is known exactly: the inner faces of their walls ([x0, floor, z0, x1, ceiling, z1]) and their pieces
 ## at [key, u, v, quarter_turns, use] in metres. The caravan stable (kits/xanadu 88m, XA_STABLE: 15.2 x 17.4 m outside, 0.6 m
@@ -314,7 +340,36 @@ const STABLE := {
 		["xanadu_trade_trough", 6.7, 6.0, 3], ["xanadu_trade_trough", 6.7, 7.4, 3], ["xanadu_trade_barrel", 4.2, 7.75, 2],
 	],
 }
-const EXACT := {"xa_beast_stable": STABLE}
+const ICE_CAVE := {
+	"box": [-6.8, 0.05, -7.2, 6.8, 5.5, 6.8],
+	"rows": [
+		["xanadu_court_altar", -4.8, -5.2, 1],
+		["xanadu_common_butter_lamp_rack", -5.8, -1.2, 1],
+		["xanadu_common_butter_lamp_rack", 5.8, -1.8, 3],
+		["xanadu_court_censer", -2.8, -2.2, 0],
+		["xanadu_court_censer", 2.8, -2.2, 0],
+		["xanadu_common_meditation_cushion", -2.8, 0.4, 1],
+		["xanadu_common_meditation_cushion", 2.8, 0.4, 3],
+		["xanadu_common_prayer_wheels", -5.8, 2.2, 1],
+		["xanadu_common_azure_lamp", -2.6, 4.8, 0],
+		["xanadu_common_azure_lamp", 2.6, 4.8, 0],
+	],
+}
+const AD_BOATHOUSE := {
+	"box": [-20.0, 4.42, -13.8, 20.0, 6.9, -1.5],
+	"rows": [
+		["xanadu_common_paddle_rack", -16.0, -13.2, 0],
+		["xanadu_common_paddle_rack", 16.0, -13.2, 0],
+		["xanadu_common_net_rack", -8.0, -13.1, 0],
+		["xanadu_common_net_rack", 8.0, -13.1, 0],
+		["xanadu_common_rope_walk_post", -3.0, -8.0, 0],
+		["xanadu_common_rope_walk_post", 3.0, -8.0, 0],
+		["xanadu_common_creel", -11.0, -7.5, 0],
+		["xanadu_common_creel", 11.0, -7.5, 0],
+		["xanadu_common_tool_rack", 0.0, -13.3, 0],
+	],
+}
+const EXACT := {"xa_beast_stable": STABLE, "xa_ice_cave": ICE_CAVE, "qb_ad_boathouse": AD_BOATHOUSE}
 
 # ------------------------------------------------------------------------------------------------ rooms by kind
 ## A hollow kit building (XaRooms.walkable: its pack draws the walls round its interior set item's rooms) is furnished room by
@@ -359,7 +414,8 @@ const STALL_ROOM := [["xanadu_trade_hayrack", 0.0, 0.3, 1], ["xanadu_trade_troug
 const ANTECHAMBER_ROOM := [["xanadu_common_butter_lamp_rack", 0.0, 0.3, 1], ["xanadu_common_prayer_wheels", 1.0, 0.3, 3],
 	["xanadu_common_bench", 0.0, 0.75, 1], ["xanadu_court_censer", 0.5, 0.1, 0]]
 ## the kinds people sleep in, and on what: a wealth's bed (BEDS by the house's class), or a fixed one
-const BED_KINDS := {"bedroom": "", "cottage": "", "dormitory": "cot", "barracks": "bunk", "qb_hospital": "cot"}
+const BED_KINDS := {"bedroom": "", "cottage": "", "dormitory": "cot", "barracks": "bunk", "qb_hospital": "cot",
+	"cell": "cot", "xs_drum": "poor", "xs_bunk": "poor", "ds_wadi_bedroom": "mid"}
 ## sleepers in a building with no lot head-count (a monastery's monks, a barracks' men): beds per square metre of the room
 const BEDS_PER_M2 := 0.08
 
@@ -493,6 +549,14 @@ const KINDS := {
 	"xc_litter": STORE_ROOM, "xc_bath": BATH_ROOM, "xc_temple": TEMPLE_ROOM, "xc_cell": BEDROOM_POOR,
 	"xc_dome_feast": FEAST_HALL, "xc_harem": HAREM_ROOM, "xc_dorm": DORMITORY_ROOM,
 	"xc_music": MUSIC_ROOM, "xc_musicbox": MUSIC_ROOM,
+	"xc_dome_pool": BAY_PAVILION, "xc_dome_pass": ANTECHAMBER_ROOM,
+	# Watch forts, guilds, mines, Scrap Xanadu, Order monasteries & Dasri/Iziz embassies
+	"strongroom": TREASURER_ROOM, "counting_house": TREASURER_ROOM, "war_room": COUNCIL_ROOM, "signals": STUDY_MID,
+	"assay_weighing_hall": TREASURER_ROOM, "assay_furnace_hall": ALCHEMY_ROOM,
+	"smithy": SMITHY_ROOM, "goldbeaters_shop": WORKSHOP_ROOM, "mint_workshop": WORKSHOP_ROOM,
+	"mine_tally_house": CUSTOMS_ROOM, "xa_lake_store": WAREHOUSE_ROOM,
+	"cell": BEDROOM_POOR, "gallery": TEMPLE_ROOM, "xs_drum": POOR_ROOM, "xs_bunk": BEDROOM_POOR,
+	"ds_spice_shop": SHOP_ROOM, "ds_tannur": KITCHENS_ROOM, "ds_mafraj": HALL_RICH, "ds_wadi_bedroom": BEDROOM_MID,
 }
 const HALLS := {"throne": THRONE_HALL, "pleasure": PLEASURE_COURT, "bay": BAY_PAVILION, "serai": SERAI_HALL,
 	"garrison": GARRISON_HALL, "dream": DREAM_HALL}
@@ -568,8 +632,8 @@ static func catalog_keys() -> Array:
 
 
 ## a kit prototype's `lighting` record (interiorBox, portals, fixtures) from the first kit pack that has it
-static func kit_lighting(kit: String, key: String) -> Dictionary:
-	var ck := kit + ":" + key
+static func kit_lighting(kit: String, key: String, v: int = 0) -> Dictionary:
+	var ck := "%s:%s#%d" % [kit, key, v]
 	if _proto_cache.has(ck):
 		return _proto_cache[ck]
 	var out := {}
@@ -581,7 +645,13 @@ static func kit_lighting(kit: String, key: String) -> Dictionary:
 			_ib_cache[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
 		var j: Variant = _ib_cache[path]
 		if j is Dictionary:
-			var p: Dictionary = ((j as Dictionary).get("prototypes", {}) as Dictionary).get(key + "#0", {})
+			var protos: Dictionary = (j as Dictionary).get("prototypes", {})
+			var p: Dictionary = protos.get("%s#%d" % [key, v], {})
+			if p.is_empty():
+				p = protos.get(key + "#0", {})
+			if p.is_empty() and "~" in key:
+				var base := key.get_slice("~", 0)
+				p = protos.get("%s#%d" % [base, v], protos.get(base + "#0", {}))
 			if not p.is_empty():
 				out = p.get("lighting", {})
 				break
@@ -626,28 +696,32 @@ static func door_keepouts(lighting: Dictionary, floor_y: float) -> Array:
 static func plan_lot(L: Dictionary) -> Dictionary:
 	_cache_mutex.lock()
 	var id := str(L.get("id", ""))
-	if id != "" and _plan_cache.has(id):
-		var cached := _seated(_plan_cache[id], L)
+	var cache_k := "%s@%.2f,%.2f,%.3f" % [id, float(L.get("x", 0.0)), float(L.get("z", 0.0)), float(L.get("ry", 0.0))] if id != "" else ""
+	if cache_k != "" and _plan_cache.has(cache_k):
+		var cached := _seated(_plan_cache[cache_k], L)
 		_cache_mutex.unlock()
 		return cached
 	var res := {"records": [], "beds": [], "dropped": []}
 	var key := str(L.get("key", ""))
+	var v := int(L.get("v", 0))
+	var base_key := key.get_slice("~", 0) if "~" in key else key
+	var rkey := key if ROOMS.has(key) else (base_key if ROOMS.has(base_key) else "")
 	if EXACT.has(key):
 		_exact_into(res, L, EXACT[key])
-	elif XaRooms.walkable(key, int(L.get("v", 0))) or key in XaRooms.OWN_WALLS:
+	elif XaRooms.walkable(key, v) or key in XaRooms.OWN_WALLS:
 		# (the Pleasure Domes draw their own walls: not walkable from the set item's rectangles, but its rooms furnish)
-		_rooms_into(res, L, XaRooms.item(key, int(L.get("v", 0))))
-	elif ROOMS.has(key):
-		var lt := kit_lighting(str(L.get("kit", "xanadu")), key)
+		_rooms_into(res, L, XaRooms.item(key, v))
+	elif rkey != "":
+		var lt := kit_lighting(str(L.get("kit", "xanadu")), key, v)
 		var ib: Array = (lt.get("interiorBox", []) as Array).duplicate()
 		if ib.size() >= 6 and float(ib[3]) - float(ib[0]) >= 2.6 and float(ib[5]) - float(ib[2]) >= 2.4:
 			# a compound's box: furnish a room of MAX_ROOM in its back left corner
 			ib[3] = minf(float(ib[3]), float(ib[0]) + MAX_ROOM.x)
 			ib[5] = minf(float(ib[5]), float(ib[2]) + MAX_ROOM.y)
-			_plan_into(res, L, ib, door_keepouts(lt, float(ib[1])), ROOMS[key][0], str(ROOMS[key][1]),
+			_plan_into(res, L, ib, door_keepouts(lt, float(ib[1])), ROOMS[rkey][0], str(ROOMS[rkey][1]),
 				maxi(2, int(L.get("people", 4))))
-	if id != "":
-		_plan_cache[id] = res
+	if cache_k != "":
+		_plan_cache[cache_k] = res
 	var seated := _seated(res, L)
 	_cache_mutex.unlock()
 	return seated
@@ -917,6 +991,23 @@ static func _plan_into(res: Dictionary, L: Dictionary, ib: Array, occupied: Arra
 		var more := EsInteriors.plan_room(L, ib, _to_walls(turned), D, occ, miss)
 		_occupy(occ, more, D, bed_key)
 		bed_recs.append_array(more)
+	if bed_recs.is_empty() and not rows.is_empty() and bed_class in ["rich", "mid"]:
+		for fb_cls: String in (["mid", "poor"] if bed_class == "rich" else ["poor"]):
+			var fb_key := str(BEDS[fb_cls][0])
+			var fb_rows: Array = []
+			for q_try: int in [0, 1, 3]:
+				fb_rows.append([fb_key, 0.0 if q_try != 3 else 1.0, 0.0 if q_try == 0 else 0.5, q_try])
+			var fb_miss: Array = []
+			var fb_placed := EsInteriors.plan_room(L, ib, _to_walls(fb_rows.slice(0, 1)), D, occ, fb_miss)
+			if fb_placed.is_empty():
+				fb_placed = EsInteriors.plan_room(L, ib, _to_walls(fb_rows.slice(1, 2)), D, occ, fb_miss)
+			if not fb_placed.is_empty():
+				bed_key = fb_key
+				per_bed = int(BEDS[fb_cls][1])
+				_occupy(occ, fb_placed, D, bed_key)
+				bed_recs.append_array(fb_placed)
+				miss = []
+				break
 	(res["dropped"] as Array).append_array(miss)
 	var rugs: Array = []
 	var rest: Array = []

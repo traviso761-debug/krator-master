@@ -209,8 +209,6 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(w_cs)
 				nb += 1
 			continue
-		if bool(L.get("walk_through", false)):
-			continue
 		if bool(L.get("garden", false)):
 			var gkey := str(L.get("key", ""))
 			if gkey == "xa_screen_wall":
@@ -240,12 +238,15 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
-		if str(L.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden", "xanadu-citadel"]:
-			var nr := XaRooms.add_colliders(L, body)
-			if nr > 0:
-				nb += nr
-				st["hollow_lots"] = int(st.get("hollow_lots", 0)) + 1
-				continue
+		if bool(L.get("walk_through", false)) and not str(L.get("key", "")).begins_with("xa_fort_"):
+			continue
+		var nr := XaRooms.add_colliders(L, body)
+		if nr > 0:
+			nb += nr
+			st["hollow_lots"] = int(st.get("hollow_lots", 0)) + 1
+			continue
+		if bool(L.get("walk_through", false)):
+			continue
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		var lkey := str(L.get("key", ""))
@@ -264,10 +265,9 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		var furn_recs: Array = []
 		for L_f: Variant in lots:
 			var Lf: Dictionary = L_f
-			if bool(Lf.get("bridge", false)) or bool(Lf.get("gate", false)) or bool(Lf.get("garden", false)) or bool(Lf.get("walk_through", false)):
+			if bool(Lf.get("bridge", false)) or bool(Lf.get("gate", false)) or bool(Lf.get("garden", false)):
 				continue
-			if str(Lf.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden", "xanadu-citadel"]:
-				furn_recs.append_array(XaFurnish.plan_lot(Lf)["records"])
+			furn_recs.append_array(XaFurnish.plan_lot(Lf)["records"])
 		if not furn_recs.is_empty():
 			var fz := XaFurnish.new()
 			fz.draw(parent, furn_recs, "TownFurniture", false, 58.0)

@@ -359,12 +359,16 @@ func _setup_world() -> void:
 			lake_towns.set("auto", false)
 		lake_towns.call("setup", region, anchor, towns_table, "drawn" if drawn else "xs01")
 		metrics["lake_towns"] = lake_towns.get("stats")
+	var extra_cuts: Array = []
 	if drawn and not OS.get_cmdline_user_args().has("--no-pher"):
 		pher_mount = XaPherMount.new()
 		if not _batch_jobs.is_empty():
 			pher_mount.set("auto", false)
 		if bool(pher_mount.call("setup", region, anchor, towns_table)):
 			metrics["pher"] = pher_mount.get("stats")
+			var pc: Dictionary = pher_mount.get("cut_record")
+			if not pc.is_empty():
+				extra_cuts.append(pc)
 		else:
 			pher_mount = null
 	if drawn and not OS.get_cmdline_user_args().has("--no-thalaba"):
@@ -373,9 +377,11 @@ func _setup_world() -> void:
 			thalaba_mount.set("auto", false)
 		if bool(thalaba_mount.call("setup", region, anchor, towns_table)):
 			metrics["thalaba"] = thalaba_mount.get("stats")
+			var tc: Dictionary = thalaba_mount.get("cut_record")
+			if not tc.is_empty():
+				extra_cuts.append(tc)
 		else:
 			thalaba_mount = null
-	var extra_cuts: Array = []
 	if drawn and not OS.get_cmdline_user_args().has("--no-erehwon"):
 		erehwon_mount = XaErehwonCityMount.new()
 		if not _batch_jobs.is_empty():

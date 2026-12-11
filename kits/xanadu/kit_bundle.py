@@ -236,7 +236,12 @@ def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, te
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) + (DOOR_BIND if f.endswith('20-core-glass.js') else '')
                    + (RAND_BIND if f.endswith('08-core-rand.js') else '') for f in fs)
     if hollow:
-        ix = _ix_bundle(['xanadu', 'qiblai'] if qiblai else ['xanadu'])
+        ix_sets = ['xanadu', 'xanadu-lake']
+        if qiblai:
+            ix_sets.append('qiblai')
+        if scrap:
+            ix_sets.append('xanadu-scrap')
+        ix = _ix_bundle(ix_sets)
         body = '/* ---- kits/interiors (kit_bundle.py) ---- */' + NL + ix + NL + body
         fs = [os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py')] + fs
     tail = TAIL
