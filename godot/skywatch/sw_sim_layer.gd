@@ -295,6 +295,7 @@ var _cart_reach_cache: Dictionary = {}
 var citizens: Array[Dictionary] = []
 var households: Array[Dictionary] = []
 var carts: Array[Dictionary] = []
+var tools: Array[Dictionary] = []      # each tool of each citizen's kit: {id, kind, owner, side, at (place id), carrier}
 var caravans: Array[Dictionary] = []
 var _cart_last_out: Dictionary = {}        # place id -> the minute a cart last left it (the next leaves CART_GAP_MIN after)
 var _bay_node_cache: Dictionary = {}
@@ -2051,7 +2052,7 @@ func _populate_village(target_n: int) -> void:
 			"people": "izani",
 			"dependant": true,
 			"seed": 4001,
-			"tool_name": "corsair_flask",
+			"tool_name": "copper_lota",
 		},
 		{
 			"id": "sw_priest_summit",
@@ -2079,7 +2080,7 @@ func _populate_village(target_n: int) -> void:
 			"people": "jimjam",
 			"dependant": false,
 			"seed": 4003,
-			"tool_name": "copper_ladle",
+			"tool_name": "chai_kettle",
 		},
 	]
 	for hdef: Dictionary in hero_defs:
@@ -2185,7 +2186,8 @@ func _populate_village(target_n: int) -> void:
 			"hardy": rng.randf_range(0.85, 1.25),
 			"tavern_proclivity": 4.0 if hero_k == "phil" else 1.0,
 		}
-		var tool_name: String = str(cs.get("tool_name", _tool_for_role(role_s, ci)))
+		var kit_c: Dictionary = {} if is_hero else _work_kit(role_s, int(cs.get("seed", 5000 + ci * 31)))
+		var tool_name: String = str(cs.get("tool_name", _kit_tool(kit_c)))
 		var citizen: Dictionary = {
 			"idx": ci,
 			"id": str(cs.get("id", "cit_%03d" % ci)),
@@ -2211,6 +2213,8 @@ func _populate_village(target_n: int) -> void:
 			"loyalty": rng.randf_range(0.76, 0.94),
 			"clothes_wear": rng.randf_range(0.05, 0.25) if is_hero else rng.randf_range(0.05, 0.42),
 			"tool_name": tool_name,
+			"kit": kit_c,
+			"tools_in_hand": false,
 			"tool_wear": rng.randf_range(0.04, 0.22) if is_hero else rng.randf_range(0.05, 0.45),
 			"wallet_talents": 18.0 if is_hero else rng.randf_range(2.5, 8.5),
 			"carrying_good": "",
@@ -2288,6 +2292,70 @@ func _register_goods_as_items() -> void:
 
 
 ## into and out of a citizen's own inventory, by measure
+## Tools are things (the owner, 2026-12-10): each tool of a citizen's kit is a record kept at its owner's work place
+## (on the workshop's rack, at the field's shed, in the gate's guardroom; at home for one with no work place) and in
+## hand only while its owner works there. A new tool bought for a worn one is carried to the work place and takes its
+## place there; the worn one is scrapped.
+func _build_tools() -> void:
+	tools.clear()
+	for c: Dictionary in citizens:
+		for side: String in ["R", "L"]:
+			var kind: String = str((c.get("kit", {}) as Dictionary).get(side, ""))
+			if kind == "":
+				continue
+			tools.append({"id": "tool_%04d" % tools.size(), "kind": kind, "owner": int(c["idx"]), "side": side,
+				"at": _tool_keep_place(c), "carrier": -1})
+
+
+func _tool_keep_place(c: Dictionary) -> String:
+	var wid: String = str(c.get("work_id", ""))
+	return wid if wid != "" and places.has(wid) else str(c["home_id"])
+
+
+## a tool is in its owner's hand while the owner works at the place it is kept, else on its rack there
+func _sync_tools() -> void:
+	if tools.is_empty():
+		_build_tools()
+	var in_hand: Dictionary = {}
+	for c: Dictionary in citizens:
+		var keep: String = _tool_keep_place(c)
+		var at_work: bool = str(c["act"]) == "WORK" and str(c["place_id"]) == keep and sim_minute >= float(c.get("travel_end_min", 0.0))
+		c["tools_in_hand"] = at_work
+		in_hand[int(c["idx"])] = at_work
+		# bought cloth, once home, is made up into the household's clothes
+		if str(c.get("carrying_good", "")) == "cloth" and str(c["place_id"]) == str(c["home_id"]) and not bool(c.get("moving", false)) and sim_minute >= float(c.get("travel_end_min", 0.0)):
+			_carry_out(c, "cloth")
+			c["carrying_good"] = ""
+			c["carrying_qty"] = 0.0
+			c["clothes_wear"] = 0.0
+			metrics["cloth_made_up"] = int(metrics.get("cloth_made_up", 0)) + 1
+		if at_work and bool(c.get("new_tool", false)):
+			c["new_tool"] = false
+			c["tool_wear"] = 0.0
+			if str(c.get("carrying_good", "")) == "fine_tools":
+				_carry_out(c, "fine_tools")
+				c["carrying_good"] = ""
+				c["carrying_qty"] = 0.0
+			metrics["tools_replaced"] = int(metrics.get("tools_replaced", 0)) + 1
+	for tl: Dictionary in tools:
+		var oi: int = int(tl["owner"])
+		if bool(in_hand.get(oi, false)):
+			tl["carrier"] = oi
+			tl["at"] = ""
+		else:
+			tl["carrier"] = -1
+			tl["at"] = _tool_keep_place(citizens[oi])
+
+
+## the tools resting at a place (a workshop's rack): kind -> count
+func get_tools_at(pid: String) -> Dictionary:
+	var out: Dictionary = {}
+	for tl: Dictionary in tools:
+		if str(tl["at"]) == pid:
+			out[str(tl["kind"])] = int(out.get(str(tl["kind"]), 0)) + 1
+	return out
+
+
 func _carry_in(c: Dictionary, good: String, qty: float) -> void:
 	if c.has("inv") and good != "" and qty > 0.0:
 		(c["inv"] as RefCounted).call("add_bulk", item_of(good), qty)
@@ -2689,24 +2757,80 @@ func _sync_citizen_hands(c: Dictionary) -> void:
 			worn.erase(hslot)
 
 
-static func _tool_for_role(role_s: String, seed_i: int = 0) -> String:
-	if role_s.contains("Farmer") or role_s.contains("Orchard") or role_s.contains("Yeoman"):
-		return "sickle" if seed_i % 2 == 0 else "hoe"
-	elif role_s.contains("Woodcutter"):
-		return "axe" if seed_i % 2 == 0 else "saw"
-	elif role_s.contains("Smith") or role_s.contains("Mechanician") or role_s.contains("Collimator"):
-		return "hammer"
-	elif role_s.contains("Astronomer") or role_s.contains("Heliographer") or role_s.contains("Watcher") or role_s.contains("Observer") or role_s.contains("Jeweler"):
-		return "brass_astrolabe"
-	elif role_s.contains("Ephemerist") or role_s.contains("Scribe") or role_s.contains("Clerk") or role_s.contains("Priest") or role_s.contains("Binder"):
-		return "reed_stylus"
-	elif role_s.contains("Guard") or role_s.contains("Sentinel"):
-		return "halberd_spear"
-	elif role_s.contains("Weaver") or role_s.contains("Outfitter"):
-		return "loom_shuttle"
-	elif role_s.contains("Baker") or role_s.contains("Brewer") or role_s.contains("Hosteler") or role_s.contains("Miller"):
-		return "copper_ladle"
-	return "satchel"
+## a trade's work kit: the tools its people own and hold at work, {"R", "L", "both"} (one table: the tool a citizen owns,
+## wears out and replaces is the one in their hand). An empty kit: a trade whose work is with empty hands (a porter
+## between loads, an astronomer at the eyepiece is kept empty by the hold rules).
+static func _work_kit(r: String, seed_i: int = 0) -> Dictionary:
+	if r.contains("Porter"):
+		return {}
+	elif r.contains("Guard") or r.contains("Sentinel"):
+		return {"R": "msh_xanadu_spear", "L": "msh_xanadu_oval_shield"}
+	elif r.contains("Farmer") or r.contains("Yeoman"):
+		return {"R": "sickle", "L": "basket"} if seed_i % 2 == 0 else {"R": "hoe"}
+	elif r.contains("Orchard"):
+		return {"R": "pruning_shears", "L": "basket"}
+	elif r.contains("Apothecary"):
+		return {"L": "mortar_pestle", "R": "pruning_shears"}
+	elif r.contains("Woodcutter"):
+		return {"R": "axe"} if seed_i % 2 == 0 else {"R": "saw"}
+	elif r.contains("Muleteer"):
+		return {"R": "goad", "L": "lantern"}
+	elif r.contains("Astrolabe Maker"):
+		return {"R": "hammer", "L": "brass_astrolabe"}
+	elif r.contains("Smith") or r.contains("smith") or r.contains("Mechanician") or r.contains("Collimator") or r.contains("Wheelwright"):
+		return {"R": "hammer", "L": "smith_tongs"}
+	elif r.contains("Optician"):
+		return {"R": "jj_emerald_collimator_loupe"}
+	elif r.contains("Clock-Keeper"):
+		return {"R": "jj_three_wheel_escapement"}
+	elif r.contains("Weaver") or r.contains("Outfitter"):
+		return {"R": "shuttle"}
+	elif r.contains("Block-Printer"):
+		return {"R": "jj_kalamkari_dye_tray"}
+	elif r.contains("Engraver"):
+		return {"R": "jj_iron_stylus", "L": "jj_palm_pothi_bundle"}
+	elif r.contains("Kilner"):
+		return {"R": "ladle", "L": "bucket"}
+	elif r.contains("Steam-Keeper"):
+		return {"R": "bucket", "L": "ladle"}
+	elif r.contains("Tapster"):
+		return {"R": "jj_palm_arrack_gourd", "L": "cup"}
+	elif r.contains("Brewer"):
+		return {"R": "chai_kettle", "L": "ladle"}
+	elif r.contains("Hosteler") or r.contains("Innkeeper") or r.contains("Hostel Keeper"):
+		return {"L": "serving_tray", "R": "chai_kettle"}
+	elif r.contains("Baker") or r.contains("Miller"):
+		return {"R": "baker_peel", "both": true} if seed_i % 2 == 0 else {"R": "ladle", "L": "bowl"}
+	elif r.contains("Fire-Keeper") or r.contains("Cantor"):
+		return {"R": "censer"}
+	elif r.contains("Star-Priest"):
+		return {"R": "jj_sibyl_alabaster_censer"}
+	elif r.contains("Chronicler"):
+		return {"L": "jj_palm_pothi_bundle", "R": "jj_iron_stylus"} if r.contains("Truce") else {"L": "book", "R": "quill"}
+	elif r.contains("Truce Witness"):
+		return {"R": "jj_palm_pothi_bundle"}
+	elif r.contains("Ephemerist") or r.contains("Scribe") or r.contains("Clerk") or r.contains("Binder"):
+		return {"L": "abacus_ledger", "R": "quill"}
+	elif r.contains("Assayer"):
+		return {"R": "xan_mint_assay_balance"}
+	elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper"):
+		return {"L": "brass_astrolabe", "R": "quill"}
+	elif r.contains("Heliograph"):
+		return {"R": "lantern"}
+	elif r.contains("Astronomer") or r.contains("Observer"):
+		return {"R": "brass_spyglass"}
+	elif r.contains("Steward"):
+		return {"R": "broom"}
+	elif r.contains("Warden"):
+		return {"R": "lantern", "L": "abacus_ledger"}
+	elif r.contains("Factor") or r.contains("Stallholder") or r.contains("Provisioner") or r.contains("Tally") or r.contains("Barterer"):
+		return {"L": "abacus_ledger"} if seed_i % 2 == 0 else {"L": "purse"}
+	return {}
+
+
+## the tool a citizen owns and wears out: the kit's main tool
+static func _kit_tool(kit: Dictionary) -> String:
+	return str(kit.get("R", kit.get("L", "")))
 
 
 static func _build_initial_combat_profile(hero_k: String, role_s: String, seed_i: int) -> Dictionary:
@@ -2759,6 +2883,9 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 		return {}
 	var hk: String = str(c.get("hero_kind", ""))
 	var act: String = str(c["act"])
+	# a sleeper's hands are empty: anything carried is set down by the bed
+	if act == "SLEEP":
+		return {}
 	if hk == "phil":
 		return {}
 	elif hk == "ambro":
@@ -2788,38 +2915,9 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 			if str(c.get("porter_state", "")) in ["rest", "to_cart"]:
 				return {}
 			return {"R": "sack"}
-		elif r.contains("Guard") or r.contains("Sentinel"):
-			return {"R": "msh_xanadu_spear", "L": "msh_xanadu_oval_shield"}
-		elif r.contains("Farmer") or r.contains("Yeoman"):
-			return {"R": "sickle", "L": "basket"} if int(c["seed"]) % 2 == 0 else {"R": "hoe"}
-		elif r.contains("Orchard"):
-			return {"R": "pruning_shears", "L": "basket"}
-		elif r.contains("Apothecary"):
-			return {"L": "mortar_pestle", "R": "pruning_shears"}
-		elif r.contains("Woodcutter"):
-			return {"R": "axe"} if int(c["seed"]) % 2 == 0 else {"R": "saw"}
-		elif r.contains("Muleteer"):
-			return {"R": "goad", "L": "lantern"}
-		elif r.contains("Smith") or r.contains("Mechanician") or r.contains("Collimator"):
-			return {"R": "hammer", "L": "smith_tongs"}
-		elif r.contains("Weaver") or r.contains("Outfitter"):
-			return {"R": "shuttle"}
-		elif r.contains("Brewer"):
-			return {"R": "chai_kettle", "L": "chai_glass"}
-		elif r.contains("Hosteler"):
-			return {"L": "serving_tray", "R": "chai_kettle"}
-		elif r.contains("Baker") or r.contains("Miller"):
-			return {"R": "baker_peel", "both": true} if int(c["seed"]) % 2 == 0 else {"L": "tandoori_naan"}
-		elif r.contains("Fire-Keeper") or r.contains("Cantor"):
-			return {"R": "censer"}
-		elif r.contains("Ephemerist") or r.contains("Scribe") or r.contains("Clerk") or r.contains("Binder"):
-			return {"L": "abacus_ledger", "R": "quill"}
-		elif r.contains("Watcher") or r.contains("Heliographer") or r.contains("Sight-Keeper"):
-			return {"L": "brass_astrolabe", "R": "quill"}
-		elif r.contains("Astronomer") or r.contains("Observer"):
-			return {"R": "brass_spyglass"}
-		elif r.contains("Factor") or r.contains("Stallholder") or r.contains("Provisioner") or r.contains("Tally"):
-			return {"L": "abacus_ledger"} if int(c["seed"]) % 2 == 0 else {"L": "purse"}
+		# the kit is in hand only once it has been taken off its rack at the work place (`_sync_tools`)
+		if c.has("kit"):
+			return (c["kit"] as Dictionary).duplicate() if bool(c.get("tools_in_hand", false)) else {}
 	return {}
 
 
@@ -4717,6 +4815,7 @@ func _step_slice(dt_m: float) -> void:
 			var next_dec: Dictionary = _choose_next_task(c, hr_now, wday, false)
 			_assign_task(c, next_dec, sim_minute, false)
 			_recompute_citizen_mood(c, sim_minute)
+	_sync_tools()
 
 	var hr_bucket: int = int(floorf(sim_minute / 60.0))
 	if hr_bucket != _last_hour_bucket:
@@ -4924,7 +5023,9 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 		elif ekind == "tool":
 			var got_t: float = _draw_good_from_place_or_warehouses(pid, "fine_tools", 1.0, true)
 			if got_t >= 0.5:
-				c["tool_wear"] = 0.0
+				# the new tool is made up from the guild's stock and carried to the work place, where it takes the
+				# worn one's place on the rack (`_sync_tools`); the worn one is scrapped there
+				c["new_tool"] = true
 				c["carrying_good"] = "fine_tools"
 				_carry_in(c, "fine_tools", 1.0)
 				c["carrying_qty"] = got_t
@@ -4932,7 +5033,7 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 		elif ekind == "clothes":
 			var got_c: float = _draw_good_from_place_or_warehouses(pid, "cloth", 1.0, true)
 			if got_c >= 0.5:
-				c["clothes_wear"] = 0.0
+				# the cloth is carried home and made up there (`_sync_tools`): the clothes are new only then
 				c["carrying_good"] = "cloth"
 				_carry_in(c, "cloth", 1.0)
 				c["carrying_qty"] = got_c
@@ -4952,7 +5053,8 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 		metrics["errands_completed"] = int(metrics["errands_completed"]) + 1
 	elif act == "SLEEP":
 		c["sleeps_count"] = int(c.get("sleeps_count", 0)) + 1
-		if pid == str(c["home_id"]):
+		# a new tool stays with its owner overnight, to be taken to work in the morning (`_sync_tools`)
+		if pid == str(c["home_id"]) and not bool(c.get("new_tool", false)):
 			if str(c.get("carrying_good", "")) != "":
 				_carry_out(c, str(c["carrying_good"]))
 			c["carrying_good"] = ""
@@ -5551,7 +5653,7 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	if not is_dep and wid != "" and not on_rest_day:
 		var win: Vector2 = _shift_window(shift_s)
 		if _is_hour_in_window(hr_now, win):
-			if float(c["tool_wear"]) >= 0.88 and hr_now >= 7.0 and hr_now < 19.0:
+			if float(c["tool_wear"]) >= 0.88 and not bool(c.get("new_tool", false)) and hr_now >= 7.0 and hr_now < 19.0:
 				var tool_shop: String = _find_shop_selling("fine_tools", cur_pos)
 				if tool_shop != "":
 					return {"act": "BUY", "place_id": tool_shop, "dur": 18.0, "errand_kind": "tool", "errand_good": "fine_tools"}

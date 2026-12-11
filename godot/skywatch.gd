@@ -3392,6 +3392,21 @@ func _apply_batch_job(job: Dictionary) -> void:
 		if job.has("sim_minutes"):
 			sim_layer.call("step_minutes", float(job["sim_minutes"]))
 		sim_layer.call("_update_embodiment", vw_batch, 0.02, true)
+	if job.has("focus_role") and sim_layer != null:
+		# the camera on the first citizen of a trade at work with its tools in hand (`focus_nth` for the next ones)
+		var nth_f: int = int(job.get("focus_nth", 0))
+		for c_f: Dictionary in sim_layer.get("citizens") as Array:
+			if str(c_f["role"]).contains(str(job["focus_role"])) and bool(c_f.get("tools_in_hand", false)):
+				if nth_f > 0:
+					nth_f -= 1
+					continue
+				var cp_f: Vector3 = c_f["pos"] as Vector3
+				var cy_f: float = float(c_f.get("yaw", 0.0)) + deg_to_rad(float(job.get("focus_turn", 35.0)))
+				var dist_f: float = float(job.get("focus_dist", 2.2))
+				_pose_camera_look(cp_f + Vector3(sin(cy_f), 0.0, cos(cy_f)) * dist_f + Vector3(0.0, 1.7, 0.0), cp_f + Vector3(0.0, 1.1, 0.0))
+				sim_layer.call("_update_embodiment", cam.global_position, 0.02, true)
+				print("focus_role %s: %s (%s) at %s holding %s" % [str(job["focus_role"]), str(c_f["name"]), str(c_f["role"]), str(cp_f), str(c_f.get("kit", {}))])
+				break
 	clear_selected_target()
 	if _npc_talk != null:
 		_npc_talk.close_talk()

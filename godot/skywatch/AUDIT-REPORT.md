@@ -265,6 +265,47 @@ Without them, surfaces draw flat and nobody is drawn at all.
 - The caravanserai is still the fallback home when no bed slot is free, and the fallback is not capped. It takes 36 sleepers tonight against 40 kit beds.
 - `rent_beds` guests are a number, not people, like the pilgrims (I3).
 
+## Piece 3, tools (done)
+
+Before this piece:
+- 22 trades worked empty-handed.
+- What a citizen owned and wore out (`tool_name`) was a different table from what it held: astronomers owned an astrolabe but held a spyglass.
+- A bought tool or bolt of cloth vanished at the shop.
+
+What changed, in `sw_sim_layer.gd`:
+
+- **One work kit per trade** (`_work_kit`, the owner's "tools are real items"). The tools a citizen owns are the tools in its hands at work.
+  - Its main tool is the one that wears out and is replaced.
+  - Every one of the 22 trades now has a kit, from the props the item table already draws: the Kilner's ladle and bucket, the Assayer's balance, the Engraver's iron stylus and palm-leaf bundle, the Block-Printer's dye tray, the Clock-Keeper's escapement, and so on.
+  - The Brewer's chai glass became a ladle, because everyone holds a chai glass at a meal.
+- **Each tool is a record** (`tools`: `{id, kind, owner, side, at, carrier}`), kept at its owner's work place, or at home for someone with no work place.
+  - It is in the owner's hand only while the owner works there; otherwise it rests there (`get_tools_at(pid)` lists a workshop's rack).
+  - `_sync_tools` runs every step.
+- **Bought things go home or to work.**
+  - A new tool is carried from the shop to the work place and replaces the worn one there. It stays with its owner overnight if bought late.
+  - Cloth is carried home and made up into clothes there; only then is the clothing new.
+- **Sleepers' hands are empty.** What they carry is set down by the bed.
+
+**Audit after the piece.** Five C12 rules pass, all locked:
+- C12 tool off work
+- C12 tool astray, checked hourly over every tool record
+- C12 empty-handed, now a rule: every trade with a kit has it in hand at work
+- C12 tool not held: the owned tool is the one in hand
+- C12 item undrawn
+
+Minutes at an eyepiece are exempt, because empty hands there are the rule. So is the hand prop of a good being carried.
+
+**GPU shots** (rtx lane, 10:30; the shot batch's new `focus_role` job puts the camera on a trade at work):
+- the Kilner with ladle and bucket
+- the Assayer with the balance
+- the Wheelwright with hammer and tongs
+- the Guards with spear and shield
+- the Engraver with stylus and bundle
+
+The Block-Printer's tray didn't show from either angle tried, so it is unconfirmed by eye.
+
+**Left over:** the tools resting on a rack are records, not drawn yet.
+
 ## What goes to the owner
 
 - Nothing in `core/simulation` was touched. Skywatch runs its own loop (`sw_sim_layer.gd`), so every fix above is local to Skywatch.

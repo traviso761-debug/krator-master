@@ -55,8 +55,8 @@ var cart_prev_pids: Dictionary = {}     # cart index -> its places a tick ago
 var cart_cur_pids: Dictionary = {}
 # rules whose findings are fixed: these fail the test even with --warn-only, so nothing slips back
 const LOCKED := ["C1 teleport", "C1 cart teleport", "C3 route", "C4 commute", "C5 errand", "C6a stuck walking", "C6b overdue task",
-	"C6c long task", "C6d long walk", "C7 work", "C8 off bed", "C9 meals", "C10 social", "C11 no shopper", "C12 tool off work", "C13 porter idle",
-	"C13 cart stands laden", "I1 lost", "I2 teleport", "I4 no containers", "I4 over containers", "I5 cart over", "I5 wagon over", "I6 over lift", "I7 conjured"]
+	"C6c long task", "C6d long walk", "C7 work", "C8 off bed", "C9 meals", "C10 social", "C11 no shopper", "C12 tool off work", "C12 tool astray",
+	"C12 empty-handed", "C12 tool not held", "C12 item undrawn", "C13 porter idle", "C13 cart stands laden", "I1 lost", "I2 teleport", "I4 no containers", "I4 over containers", "I5 cart over", "I5 wagon over", "I6 over lift", "I7 conjured"]
 var locked_failed := 0
 var passed := 0
 var failed := 0
@@ -98,6 +98,7 @@ var porter_loaded: Array = []       # [ci][day] -> bool
 var hand_by_role: Dictionary = {}   # role -> {item: minutes}
 var undrawn_items: Dictionary = {}  # item -> minutes held
 var tool_mismatch: Dictionary = {}  # role -> "owned X, held Y"
+var kit_roles: Dictionary = {}  # roles whose people own a work kit
 
 # offenders: rule -> Array of [score, text]
 var off: Dictionary = {}
@@ -434,7 +435,9 @@ func _observe_citizens(t: float, d_i: int) -> void:
 		var hs: Dictionary = hold_fn.call(c)
 		var hr: String = str(hs.get("R", ""))
 		var hl: String = str(hs.get("L", ""))
-		if act == "WORK" and arrived and str(c.get("porter_cargo_good", "")) == "" and str(c.get("carrying_good", "")) == "":
+		# at an eyepiece both hands are empty by rule; the tool waits on its rack
+		var peering: bool = str(sim.call("_clip_for_citizen_activity", c)) == "peer_eyepiece"
+		if act == "WORK" and arrived and not peering and str(c.get("porter_cargo_good", "")) == "" and str(c.get("carrying_good", "")) == "":
 			var role: String = str(c["role"])
 			if not hand_by_role.has(role):
 				hand_by_role[role] = {}
@@ -442,9 +445,12 @@ func _observe_citizens(t: float, d_i: int) -> void:
 			var key_h: String = (hr + "+" + hl) if (hr != "" or hl != "") else "(empty)"
 			hb[key_h] = int(hb.get(key_h, 0)) + 1
 			var tn: String = str(c.get("tool_name", ""))
+			if not (c.get("kit", {}) as Dictionary).is_empty():
+				kit_roles[role] = true
 			if tn != "" and tn != "satchel" and tn != hr and tn != hl and not tool_mismatch.has(role):
 				tool_mismatch[role] = "owns %s (worn, bought, replaced), holds %s at work" % [tn, key_h]
-		elif act != "WORK" and not bool(c.get("is_hero", false)):
+		elif act != "WORK" and not bool(c.get("is_hero", false)) and str(c.get("carrying_good", "")) == "" and str(c.get("porter_cargo_good", "")) == "":
+			# (a good being carried shows as its own hand prop, a basket of apricots, not the kit's basket)
 			var kit_off: Dictionary = c.get("kit", {}) as Dictionary
 			for it: String in [hr, hl]:
 				if it != "" and (TRADE_TOOLS.has(it) or kit_off.values().has(it)):
@@ -1039,10 +1045,21 @@ func _judge(t_end: float) -> void:
 	if soc_share < SOCIAL_SHARE:
 		_off("C10 social", soc_share, "%.0f%% of citizens kept company outside home in %d days (wants %.0f%%)" % [soc_share * 100.0, days, SOCIAL_SHARE * 100.0])
 
+	# C12: every trade with a kit has it in hand at work, holds the tool it owns, and holds only drawn items
+	for role_k: Variant in hand_by_role:
+		var hbk: Dictionary = hand_by_role[role_k]
+		if kit_roles.has(role_k) and hbk.size() == 1 and hbk.has("(empty)"):
+			_off("C12 empty-handed", float(hbk["(empty)"]), "%s works with empty hands" % str(role_k))
+	for role_m: Variant in tool_mismatch:
+		_off("C12 tool not held", 0.0, "%s %s" % [str(role_m), str(tool_mismatch[role_m])])
+	for it_u: Variant in undrawn_items:
+		_off("C12 item undrawn", float(undrawn_items[it_u]), "%s is held but not in the item table" % str(it_u))
+
 	print("\n==== citizens ====")
 	for r: String in ["C1 teleport", "C1 cart teleport", "C2 hop", "C2 in-place", "C2 cart hop", "C3 route", "C4 commute",
 			"C5 errand", "C6a stuck walking", "C6b overdue task", "C6c long task", "C6d long walk", "C7 work", "C8 sleep", "C8 off bed", "C9 meals",
-			"C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C12 tool astray", "C13 porter idle", "C13 cart stands laden"]:
+			"C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C12 tool astray", "C12 empty-handed", "C12 tool not held", "C12 item undrawn",
+			"C13 porter idle", "C13 cart stands laden"]:
 		_rule(r)
 	_rule("C4w commute", false)
 	_rule("C3 detour", false)
