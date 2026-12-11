@@ -815,6 +815,18 @@ func _match(t: float, g: String, bg: Dictionary, fl: Dictionary) -> void:
 			ga2[1] = float(ga2[1]) - q2
 			made_left -= q2
 			_xfer(t, g, q2, "(works)", k, 0.0, "made")
+	# 2b. rotted in the stores (the sim's nightly spoilage, booked as spoiled)
+	var rot_left: float = float(fl["spoiled"])
+	for la5: Array in lose:
+		if rot_left < EPS:
+			break
+		var k5: String = la5[0]
+		if float(la5[1]) < EPS or not (k5.begins_with("p:") and k5.ends_with(":stock")):
+			continue
+		var q5: float = minf(rot_left, float(la5[1]))
+		la5[1] = float(la5[1]) - q5
+		rot_left -= q5
+		_xfer(t, g, q5, k5, "(rotted)", 0.0, "spoiled")
 	# 3. what is left moves, however far
 	for pr2: Array in pairs:
 		var ga3: Array = gain[int(pr2[1])]

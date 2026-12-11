@@ -23,6 +23,12 @@ const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
 const KMoney := preload("res://krator/items/kmoney.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
+const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
+const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
+const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
+const KTownRota := preload("res://krator/sim/town/ktown_rota.gd")
+const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 ## Money (the owner, 2026-12-11; LORE.md, "Coinage is settled"): Jimjam's coin is the rupee, 12 to the Izani Talent.
 ## Households, tills and the Crown's purse for wages keep rupees; the Raja's treasury, the bazaar's merchant houses
 ## (who deal with the caravans) and the player keep Talents, changed at the money changers less their spread.
@@ -34,6 +40,7 @@ const DYAD_REACH_M := 2.8                  # who stand this near each other fall
 const TILL_EXCISE := 0.25                  # of a till's day's takings over its float: the Crown's excise
 const TILL_KEEPER := 0.15                  # ... the keeper's household's share (the rest pays the merchant houses for the goods)                # what a shop pays for a good, of what it sells it for
 const PLAYER_PURSE_T := 40.0               # the player's purse on arrival, Talents
+const WORK_DAY_H := 9.0                    # the hours of a full day's work, for a wage by the hour (krator/sim/town/ktown_money.gd)
 const WAGE_T := 0.35                       # a day's wage from the Crown, Talents' worth (paid in rupees)
 const KNews := preload("res://krator/news.gd")
 const KUnrest := preload("res://krator/unrest.gd")
@@ -72,6 +79,17 @@ const CARAVAN_TRADE: Dictionary = {
 	"izani_caravan": {"in": ["tea_leaves", "cotton_bale", "spirits", "rice"], "out": ["almanacs", "amber"]},
 	"historian_courier": {"in": ["birch_tar", "amber", "placer_gold", "palm_paper"], "out": ["brass_optics", "almanacs"]},
 }
+## the production governor (krator/sim/town/ktown_govern.gd): each workshop works as hard as the town's use and a few
+## days' cover ask, between a third of its full rate and half again over it. `least`: the shelf stock kept of a good
+## nobody has asked for lately (the almanacs the pilgrims and the caravans come for)
+const GOVERN := {"every": 60, "cover": 3.0, "ti": 1.5, "alpha": 0.3, "min": 0.3, "max": 1.5, "smooth": 2.0,
+	"least": {"almanacs": 40.0, "brass_optics": 6.0, "poultice": 6.0, "cloth": 8.0, "fine_tools": 4.0}}
+## what rots of a good's stock a night in the town's stores (krator/sim/town/ktown_spoil.gd; the households' larders
+## keep theirs): brewed chai within days, bread in a fortnight, fruit and fresh roots in weeks, grain, leaf and cotton
+## slowest; salt, metal, paper, cloth, glass, tar, amber and the almanacs never
+const SPOIL := {"spiced_chai": 0.25, "flatbread": 0.06, "apricot": 0.04, "goldroot": 0.03, "snowpotato": 0.015,
+	"poultice": 0.01, "flour": 0.004, "rice": 0.003, "frostoat": 0.003, "tea_leaves": 0.002, "ivanchai": 0.002,
+	"cotton_bale": 0.002, "qiviut_wool": 0.001}
 const PRICE_MEMORY_H := 72.0               # the town's sense of its usual stock of a good: an average over about this many hours
 const PRICE_MIN := 0.7
 const PRICE_MAX := 1.6
@@ -180,6 +198,26 @@ const WAGON_SECTIONS := 2                  # a wagon's bed in two strips across,
 const ROYAL_PERIOD_DAYS := 7               # the royal supply caravan comes once a week (the owner, 2026-12-10)
 const ROYAL_GOODS: Array[String] = ["rice", "salt", "tea_leaves", "charcoal_fuel", "cotton_bale", "palm_paper"]
 const ROYAL_REQUEST_WEEKS := 2.2            # it is asked for what the next week and a margin need, less what the town holds
+## Jimjam, the Raja's seat, as a town nobody is watching (the owner, 2026-12-11; krator/sim/town/ktown_abstract.gd):
+## the royal stores and the quarter they feed, kept as books. The royal caravan's load is drawn from its stores (what
+## they do not hold, it does not bring), and what the caravan takes from Skywatch lands there and is used there. Its
+## stores hold what their mass and volume allow; its workshops are governed; its grain and leaf keep slowly.
+const JIMJAM := {
+	"id": "jimjam", "name": "Jimjam (the royal stores)", "people": 3000,
+	"store": {"cap_kg": 60000.0, "cap_m3": 120.0},
+	"use": {"rice": 0.08, "salt": 0.002, "tea_leaves": 0.004, "charcoal_fuel": 0.02, "cotton_bale": 0.001, "palm_paper": 0.001, "almanacs": 0.0005},
+	"trades": {
+		"rice_farms": {"workers": 150, "shift": "early", "out": {"rice": 0.25}},
+		"salt_pans": {"workers": 25, "shift": "early", "out": {"salt": 0.05}},
+		"tea_gardens": {"workers": 36, "shift": "early", "out": {"tea_leaves": 0.06}},
+		"charcoal_burners": {"workers": 32, "shift": "day", "out": {"charcoal_fuel": 0.3}},
+		"cotton_fields": {"workers": 18, "shift": "early", "out": {"cotton_bale": 0.04}},
+		"palm_folio_makers": {"workers": 16, "shift": "day", "out": {"palm_paper": 0.04}},
+	},
+	"stock": {"rice": 960.0, "salt": 30.0, "tea_leaves": 50.0, "charcoal_fuel": 240.0, "cotton_bale": 14.0, "palm_paper": 14.0, "almanacs": 20.0},
+	"spoil": {"rice": 0.003, "tea_leaves": 0.002, "cotton_bale": 0.002},
+	"govern": {"cover": 4.0},
+}
 const TRADER_COME_PCT := 45                 # an independent caravan comes on about this share of days
 const CARAVAN_IMPORTS: Dictionary = {
 	"royal_subsidy": {"rice": 68.0, "salt": 16.0, "tea_leaves": 16.0, "charcoal_fuel": 22.0, "cotton_bale": 12.0, "palm_paper": 8.0},
@@ -422,6 +460,12 @@ var _unrest_calm: float = 0.0              # the goodwill the player's talk for 
 var _unrest_favours: Dictionary = {}       # citizen idx -> the minute that hand of the Priory stops looking away
 var _unrest_hinder_set: float = 0.0        # what unrest_player_hinder set (a deed, not a favour)
 var prices_enabled: bool = true            # a good's price moves with the town's stock of it
+var govern_enabled: bool = true            # the workshops work to the town's use (GOVERN)
+var spoil_enabled: bool = true             # perishables rot in the stores (SPOIL)
+var books := KTownBooks.new(3)             # the goods books by the day (made, used, short, sent away, taken in, rotted)
+var governor := KTownGovern.new(GOVERN)
+var jimjam_enabled: bool = true            # the royal caravan draws on Jimjam's books (JIMJAM); off, it brings what is asked
+var jimjam = null
 var _price_ref: Dictionary = {}            # good -> the stock of it the town has lately been used to
 var _price_fac: Dictionary = {}            # good -> its price now, as a multiple of the usual
 var _porter_idx: Array = []                # the porters' citizen indices
@@ -2006,23 +2050,13 @@ func _connect_places_to_nav() -> void:
 # 3. 420-CITIZEN POPULATION, BUDGETED STORAGE CONTAINERS & ZERO-RESIDUAL LEDGER
 # ===========================================================================
 
+## the shifts are the town rota's (krator/sim/town/ktown_rota.gd)
 func _shift_window(shift_key: String) -> Vector2:
-	match shift_key:
-		"early":
-			return Vector2(6.0, 15.0)
-		"market":
-			return Vector2(7.5, 18.0)
-		"late":
-			return Vector2(11.5, 22.5)
-		"night":
-			return Vector2(19.5, 5.0)
-	return Vector2(7.0, 16.5)
+	return KTownRota.window(shift_key)
 
 
 static func _is_hour_in_window(hr: float, win: Vector2) -> bool:
-	if win.x <= win.y:
-		return hr >= win.x and hr < win.y
-	return hr >= win.x or hr < win.y
+	return KTownRota.in_window(hr, win)
 
 
 var _jobs_unfilled_no_bed := 0      # job tickets left open at setup for want of a free bed
@@ -2230,7 +2264,7 @@ func _populate_village(target_n: int) -> void:
 			"home_id": hid,
 			"work_id": wid_c,
 			"shift": str(cs["shift"]),
-			"rest_day": -1 if is_hero else ((ci * 3 + 1) % 7),
+			"rest_day": -1 if is_hero else KTownRota.rest_day(ci),
 			"seed": int(cs.get("seed", 5000 + ci * 31)),
 			"needs": needs_d,
 			"traits": traits_d,
@@ -4467,6 +4501,7 @@ func reset_ledger() -> void:
 		(ledger["consumed"] as Dictionary)[gk] = 0.0
 		(ledger["spoiled"] as Dictionary)[gk] = 0.0
 		(ledger["short"] as Dictionary)[gk] = 0.0
+	books.rebase(_ledger_totals())
 	money["opening"] = get_total_money_talents()
 	if kmoney != null:
 		kmoney.call("open_books")
@@ -4948,6 +4983,11 @@ func _step_slice(dt_m: float) -> void:
 		_last_hour_bucket = hr_bucket
 		_restock_workshops_and_stalls_conservatively()
 		_tick_hourly_production(hrs_elapsed)
+		books.observe(sim_minute, _ledger_totals())
+		if jimjam_enabled:
+			_jimjam().hour(sim_minute, hrs_elapsed)
+		if govern_enabled:
+			_govern_hour()
 		if prices_enabled:
 			_tick_prices(hrs_elapsed)
 		_tick_unrest(hrs_elapsed, hr_bucket)
@@ -4956,6 +4996,10 @@ func _step_slice(dt_m: float) -> void:
 	var day_bucket: int = int(floorf(sim_minute / 1440.0))
 	if day_bucket != _last_day_bucket:
 		_last_day_bucket = day_bucket
+		if spoil_enabled:
+			_spoil_night()
+		if jimjam_enabled:
+			_jimjam().night(sim_minute)
 		_tick_daily_wear_payroll_and_loyalty()
 		_tick_daily_social_lifecycle()
 		_sync_moot_prop_mounts(false)
@@ -5060,6 +5104,10 @@ func _complete_current_task(c: Dictionary, now_min: float) -> void:
 	# Complete embodied Porter cargo drop-off (`0.00` conservation drift!)
 	var p_good: String = str(c.get("porter_cargo_good", ""))
 	var p_qty: float = float(c.get("porter_cargo_qty", 0.0))
+	# a load is set down only where it is going: a porter whose haul a drink or a meal broke off carries it on
+	var p_dst0: String = str(c.get("porter_dst_id", ""))
+	if p_dst0 != "" and places.has(p_dst0) and p_dst0 != pid:
+		p_good = ""
 	if p_good != "" and p_qty > 0.0:
 		var dst_p_id: String = str(c.get("porter_dst_id", pid))
 		if not places.has(dst_p_id):
@@ -5614,6 +5662,10 @@ func _choose_porter_work_task(c: Dictionary, initial_snap: bool) -> Dictionary:
 		c["porter_carry_back"] = false
 		return {"act": "WORK", "place_id": str(c.get("porter_dst_id", DOCK)), "dur": 12.0}
 	c["porter_carry_back"] = false
+	# a haul a drink or a meal broke off is taken on to where it was going
+	var held_dst: String = str(c.get("porter_dst_id", ""))
+	if str(c.get("porter_cargo_good", "")) != "" and str(c.get("porter_state", "")) != "from_cart" and places.has(held_dst) and held_dst != cur_pl:
+		return {"act": "WORK", "place_id": held_dst, "dur": 12.0}
 	if cur_pl != "sw_mesa_cliff_vault":
 		# Pick up finished Priory/Undercroft exports (`almanacs` or `brass_optics`) to bring down to the ground-level cart dock!
 		var up_stk: Dictionary = (places[cur_pl] as Dictionary)["stock"] as Dictionary if places.has(cur_pl) else {}
@@ -5738,7 +5790,7 @@ func _choose_next_task(c: Dictionary, hr_now: float, wday: int, initial_snap: bo
 	var shift_s: String = str(c["shift"])
 	var c_idx: int = int(c["idx"])
 
-	var is_sleep_hours: bool = (hr_now >= 9.0 and hr_now < 16.5) if shift_s == "night" else (hr_now >= 22.2 or hr_now < 5.6)
+	var is_sleep_hours: bool = KTownRota.asleep(shift_s, hr_now)
 	if is_sleep_hours or float(needs["sleep"]) >= 92.0:
 		# up for a cup of water at home between sleeps (a day-sleeper's long sleep would otherwise go thirsty)
 		if not initial_snap and float(needs["drink"]) >= 60.0 and str(c["place_id"]) == hid:
@@ -6291,6 +6343,8 @@ func _tick_hourly_production(hrs: float) -> void:
 	var place_eff_sum: Dictionary = {}
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
+		if str(c["act"]) == "WORK":
+			c["worked_h"] = float(c.get("worked_h", 0.0)) + hrs   # the hours on the job, its walks and hauls with them: the wage's
 		if str(c["act"]) == "WORK" and sim_minute >= float(c["travel_end_min"]):
 			var wid: String = str(c["place_id"])
 			place_eff_sum[wid] = float(place_eff_sum.get(wid, 0.0)) + float(c["eff"])
@@ -6442,6 +6496,107 @@ func _tick_hourly_pilgrims(hrs: float) -> void:
 		_book_money_in("market_talents", spend_t, "pilgrim_revenue")
 
 
+## the ledger's running totals as the day books read them
+func _ledger_totals() -> Dictionary:
+	return {"made": ledger["made"], "used": ledger["consumed"], "short": ledger["short"], "exported": ledger["exported"],
+		"imported": ledger["imported"], "spoiled": ledger["spoiled"]}
+
+
+## what the town holds of a good in its stores and on its carriers toward them: its supply line (not the households'
+## larders, the porters' and shoppers' bags, or what the player carries)
+func _supply_line() -> Dictionary:
+	var pos: Dictionary = {}
+	for pid: String in place_ids:
+		var stk: Dictionary = (places[pid] as Dictionary)["stock"] as Dictionary
+		for g_v: Variant in stk:
+			pos[g_v] = float(pos.get(g_v, 0.0)) + float(stk[g_v])
+	for ct: Dictionary in carts:
+		var cg: String = str(ct.get("good", ""))
+		if cg != "":
+			pos[cg] = float(pos.get(cg, 0.0)) + float(ct.get("qty", 0.0))
+	for c: Dictionary in citizens:
+		var pg: String = str(c.get("porter_cargo_good", ""))
+		if pg != "":
+			pos[pg] = float(pos.get(pg, 0.0)) + float(c.get("porter_cargo_qty", 0.0))
+	return pos
+
+
+## each hour: every workshop's rate, as the governor sets it from the day books and the supply line
+func _govern_hour() -> void:
+	var recipes: Dictionary = {}
+	var ins: Dictionary = {}
+	var n_in: Dictionary = {}
+	for pid: String in place_ids:
+		var rec: Dictionary = (places[pid] as Dictionary)["recipe"] as Dictionary
+		var outs: Dictionary = rec.get("out", {}) as Dictionary
+		if outs.is_empty():
+			continue
+		recipes[pid] = {"out": outs.keys()}
+		var o_sum: float = 0.0
+		for og: Variant in outs:
+			o_sum += float(outs[og])
+		var in_m: Dictionary = rec.get("in", {}) as Dictionary
+		for og2: Variant in outs:
+			if not ins.has(og2):
+				ins[og2] = {}
+			n_in[og2] = int(n_in.get(og2, 0)) + 1
+			for ig: Variant in in_m:
+				(ins[og2] as Dictionary)[ig] = float((ins[og2] as Dictionary).get(ig, 0.0)) + float(in_m[ig]) / maxf(o_sum, 1e-6)
+	for og3: Variant in ins:
+		for ig2: Variant in ins[og3]:
+			ins[og3][ig2] = float(ins[og3][ig2]) / float(n_in[og3])
+	var pos: Dictionary = _supply_line()
+	var k: Dictionary = governor.look(sim_minute, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+	for pid2: Variant in k:
+		var rec2: Dictionary = (places[pid2] as Dictionary)["recipe"] as Dictionary
+		if not rec2.has("per_hr_full"):
+			rec2["per_hr_full"] = float(rec2.get("per_hr", 1.0))
+		rec2["per_hr"] = float(rec2["per_hr_full"]) * float(k[pid2])
+
+
+## at midnight: the perishables rot in the town's stores, booked as spoiled
+func _spoil_night() -> void:
+	var stores: Array = []
+	for pid: String in place_ids:
+		stores.append((places[pid] as Dictionary)["stock"])
+	var rot: Dictionary = KTownSpoil.night(stores, SPOIL, {"whole": false})
+	for g_v: Variant in rot:
+		(ledger["spoiled"] as Dictionary)[g_v] = float((ledger["spoiled"] as Dictionary).get(g_v, 0.0)) + float(rot[g_v])
+		metrics["goods_spoiled"] = float(metrics.get("goods_spoiled", 0.0)) + float(rot[g_v])
+
+
+## what a unit of each good costs to make here: the labour (a worker-hour's wage over what the hour makes) and the
+## inputs at their own cost; a good not made here at its list price (krator/sim/town/ktown_money.gd)
+func get_cost_prices() -> Dictionary:
+	var recipes: Dictionary = {}
+	for pid: String in place_ids:
+		var rec: Dictionary = (places[pid] as Dictionary)["recipe"] as Dictionary
+		if not (rec.get("out", {}) as Dictionary).is_empty():
+			recipes[pid] = {"out": rec["out"], "in": rec.get("in", {})}
+	return KTownMoney.cost_prices(recipes, WAGE_T / WORK_DAY_H, func(g: Variant) -> float: return float((SkywatchItemCatalogScript.ITEM_SPECS.get(g, {}) as Dictionary).get("price_t", 1.0)))
+
+
+## Jimjam's books (made the first time they are asked for)
+func _jimjam():
+	if jimjam == null:
+		var spec: Dictionary = JIMJAM.duplicate(true)
+		var gd: Dictionary = {}
+		for g: String in ALL_GOODS:
+			gd[g] = {"kg": SkywatchItemCatalogScript.get_item_unit_kg(g), "m3": SkywatchItemCatalogScript.get_item_unit_m3(g)}
+		spec["goods"] = gd
+		jimjam = KTownAbstract.new(spec)
+	return jimjam
+
+
+func get_jimjam_report() -> Dictionary:
+	return _jimjam().report()
+
+
+## the governor's last look: {good: {use, pos, cap, mult, target}}
+func get_governed() -> Dictionary:
+	return governor.view
+
+
 func _tick_daily_wear_payroll_and_loyalty() -> void:
 	# a day's close at every till: of the takings over its float, a quarter to the Crown's purse in excise, a share to
 	# its keeper's household, and the rest to the bazaar's merchant houses for the goods, changed into their Talents
@@ -6460,11 +6615,14 @@ func _tick_daily_wear_payroll_and_loyalty() -> void:
 				if whole_x > 0 and int(kmoney.call("exchange", till_x, "guild:bazaar", whole_x, "the goods, to the merchant houses")) == 0:
 					kmoney.call("pay", till_x, "crown:skywatch", whole_x, "the goods, to the Crown's factor")
 	kmoney.call("pay", "guild:bazaar", "treasury:skywatch", mini(int(int(kmoney.call("balance", "guild:bazaar")) * 0.25), _mt(120.0)), "bazaar excise")
-	var wage_r: int = _mr(WAGE_T)
+	# a wage for the hours each worked since the last (a day off, or a day in the cells, earns nothing)
+	var wage_hr: float = WAGE_T / WORK_DAY_H
 	var due_all: int = 0
 	for c_w: Dictionary in citizens:
 		if not bool(c_w["dependant"]):
-			due_all += wage_r
+			c_w["wage_due"] = _mr(KTownMoney.wage(minf(float(c_w.get("worked_h", 0.0)), WORK_DAY_H * 1.5), wage_hr))
+			c_w["worked_h"] = 0.0
+			due_all += int(c_w["wage_due"])
 	_crown_rupees_for(due_all)
 
 	var due_n: int = 0
@@ -6474,9 +6632,9 @@ func _tick_daily_wear_payroll_and_loyalty() -> void:
 		c["clothes_wear"] = clampf(float(c["clothes_wear"]) + 0.06, 0.0, 1.0)
 		var hap: float = float(c["happiness"])
 		c["loyalty"] = clampf(float(c["loyalty"]) + (0.02 if hap >= 65.0 else (-0.03 if hap < 40.0 else 0.0)), 0.1, 1.0)
-		if not bool(c["dependant"]):
+		if not bool(c["dependant"]) and int(c.get("wage_due", 0)) > 0:
 			due_n += 1
-			if int(kmoney.call("pay", "crown:skywatch", "cit:%d" % ci, wage_r, "wages", true)) == 0:
+			if int(kmoney.call("pay", "crown:skywatch", "cit:%d" % ci, int(c["wage_due"]), "wages", true)) == 0:
 				unpaid_n += 1
 	metrics["wages_unpaid_share"] = float(unpaid_n) / float(maxi(1, due_n))
 
@@ -8726,6 +8884,15 @@ func _cv_base(cv: Dictionary, good_id: String) -> float:
 ## at home the caravan is loaded with its manifest, part by part of its stay, a part of each good in turn, as far as its
 ## wagons take it (the news's quantity bias read quietly: it is counted when the goods are dealt)
 func _load_caravan_manifest(cv: Dictionary, vi: int) -> void:
+	# the royal caravan home in Jimjam: what it took from Skywatch lands in the royal stores (what they have no room
+	# for is left with the caravan's masters, booked as an overflow)
+	if str(cv["convoy_kind"]) == "royal_subsidy" and jimjam_enabled:
+		for sec_h: Variant in (cv.get("load", []) as Array):
+			var sd: Dictionary = sec_h as Dictionary
+			if str(sd.get("good", "")) != "" and float(sd.get("qty", 0.0)) > 1e-6:
+				var landed: float = _jimjam().land(str(sd["good"]), float(sd["qty"]), sim_minute)
+				if landed < float(sd["qty"]) - 1e-6:
+					_jimjam().overflow[str(sd["good"])] = float(_jimjam().overflow.get(str(sd["good"]), 0.0)) + float(sd["qty"]) - landed
 	cv["load"] = []
 	var parts: int = CARAVAN_EXCHANGES[vi % CARAVAN_EXCHANGES.size()]
 	var imp: Dictionary = CARAVAN_IMPORTS.get(str(cv["convoy_kind"]), {}) as Dictionary
@@ -8736,7 +8903,11 @@ func _load_caravan_manifest(cv: Dictionary, vi: int) -> void:
 			for g0: String in imp:
 				req[g0] = float(imp[g0]) * 3.0
 		for g_q: Variant in req.keys():
-			_cv_stow(cv, str(g_q), float(req[g_q]))
+			if jimjam_enabled:
+				var want_j: float = minf(float(req[g_q]), _jimjam().available(str(g_q)))
+				_jimjam().draw(str(g_q), _cv_stow(cv, str(g_q), want_j), sim_minute)
+			else:
+				_cv_stow(cv, str(g_q), float(req[g_q]))
 		cv["manifest"] = req.duplicate()
 		cv["qty"] = _cv_held(cv, str(cv["good"]))
 		return
