@@ -4495,6 +4495,92 @@ BIOME_CATALOG: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "nwouterwall",
+        "name": "NW Outer Wall (Yeti High Country)",
+        "source": "biomes/nwouterwall/PLAN.md",
+        "default_station": "steppe",
+        "region_note": "Subarctic Outer Wall high country (*Khaay Qantïr*, +4,597 to +5,716 m, 0.90 -> 0.78 atm hypoxic moat): aspect-split Leng golden-larch forest-steppe & layered valley `aufeis`, Leng solar thermal `snowpotato` pockets (+ poisonous `bearroot`!), permafrost `taiga` with a 38 m split-ice-core `pingo` & thermokarst `alases`, and permanent wood-fiber pycrete capital *Qoold Lheek* (`0` glow, `0` hexapods!).",
+        "sky_preset": {"turbidity": 2.05, "mie": 0.005, "hour": 14.6, "fog_density": 0.00012, "grass_tint": [0.56, 0.48, 0.24]},
+        "stations": [
+            {
+                "id": "steppe",
+                "name": "Leng Forest-Steppe (+4,597 m) — Aspect-Split Golden Furlarch, Aufeis & Solar Thermal Pockets",
+                "synthetic": "no_steppe",
+                "summary": "Aspect-split Leng valley (+4,597 m, 0.90 atm): shaded south-facing slope in golden `furlarch` & `stonepine`, sunny north-facing slope in silver `plumegrass` & `furflower`, valley-floor layered blue-white `aufeis`, 14 drystone `snowpotato` solar thermal pockets, and Yeti-reoccupied Leng ruin.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.36,
+                "understory_density": 0.40,
+                "landform": "granite",
+            },
+            {
+                "id": "taiga",
+                "name": "Permafrost Furlarch Taiga (+5,068 m) — 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alases",
+                "synthetic": "no_taiga",
+                "summary": "Continuous permafrost tableland (+5,068 m, 0.85 atm, -2 degC): open `furlarch` & white `deerlichen` taiga, 16 m sorted stone polygons, four thermokarst `alases` ringed by `cottongrass` & `sphagnum`, a 38 m hydro-laccolith `pingo` ruptured at its summit exposing massive blue-white core ice, and Khaayken reindeer camp.",
+                "stand_mode": "open",
+                "tree_guild": "conifer",
+                "grass_density": 0.28,
+                "understory_density": 0.44,
+                "landform": "peat",
+            },
+            {
+                "id": "yeti",
+                "name": "Qoold Lheek (+5,716 m, 0.78 atm) — Permanent Pycrete Capital, Frozen High Lake & Woolly Snowballs",
+                "synthetic": "no_yeti",
+                "summary": "Hypoxic thin-air Yeti capital *Qoold Lheek* (+5,716 m, 0.78 atm, -4 degC) overlooking the frozen +5,680 m High Lake & ice quarry: permanent wood-fiber blue-white pycrete halls, domes, byres & corrals, lobate rock-glacier ridges, woolly `snowball` rosettes, `edelweiss`, and cliff `goldroot`.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.14,
+                "understory_density": 0.28,
+                "landform": "granite",
+            },
+        ],
+    },
+    {
+        "id": "cut",
+        "name": "The Cut (The Eigenweapon Bowl)",
+        "source": "biomes/cut/PLAN.md",
+        "default_station": "floor",
+        "region_note": "Ancient spherical Eigenweapon excision bowl (-1,456 m / 1.92 atm floor to +4,936 m / 0.88 atm razor lip): mirror-smooth zero-noise cut surfaces, `CUT.field(x, z)` radial/tangential combed `hyperbamboo` & `rankgrass`, strict `{0.7, 1.0, 1.4}` discrete size quantisation, clean mathematical spherical void bites, crepuscular ice-blue `hecho` dusk/dawn ghost echoes (`floor` ONLY!), `contact-marble` skarn & 3-size `measuremelon` terraces (`14%` `stuck`), and nested `circlelichen` rings on the unweathered `28°` sawn megabreccia face.",
+        "sky_preset": {"turbidity": 2.10, "mie": 0.0055, "hour": 14.5, "fog_density": 0.00011, "grass_tint": [0.32, 0.50, 0.26]},
+        "stations": [
+            {
+                "id": "floor",
+                "name": "Bowl Floor (-1,456 m, 1.92 atm) — Combed & Bitten Hyperbamboo, Twilight Echoes & Ranked Salt Steppe",
+                "synthetic": "ct_floor",
+                "summary": "Mirror-smooth concave Eigenweapon bowl floor (-1,456 m, 1.92 atm, warp `s = 0.80`, `0` terrain noise!) meeting calm Upper Salt Lake: 20-deg `CUT.field`-combed jade `hyperbamboo` groves quantised strictly to `{0.7, 1.0, 1.4}` with clean spherical bites exposing hollow node septa, crepuscular ice-blue `hecho` dusk/dawn ghost echoes, ruler-ranked salt-steppe `rankgrass`, and Dilihan camp.",
+                "stand_mode": "climax",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.0,
+                "understory_density": 0.0,
+                "landform": "evaporite",
+            },
+            {
+                "id": "wall",
+                "name": "Dilihan 11-Deg Cut Wall (-140 m, 1.64 atm) — Contact-Marble Skarn, 3-Size Measuremelon Terraces & Ravine",
+                "synthetic": "ct_wall",
+                "summary": "11-deg mirror-smooth cut wall (-140 m, 1.64 atm, warp `s = 0.25`) incised by a wet mountain ravine with nocturnal `greattrumpet` trees, white/blue-veined `contact-marble` & epidote-garnet skarn quarry adit, stone-retained `measuremelon` terraces (`{0.7, 1.0, 1.4}` sizes with `14%` permanently `stuck` green!), and Dilihan courtyard villa.",
+                "stand_mode": "open",
+                "tree_guild": "broadleaf",
+                "grass_density": 0.0,
+                "understory_density": 0.0,
+                "landform": "marble",
+            },
+            {
+                "id": "face",
+                "name": "Razor Cut Lip (+4,936 m, 0.88 atm) — Unweathered 28-Deg Sawn Megabreccia, Circle-Lichen & Crest Observatory",
+                "synthetic": "ct_face",
+                "summary": "Razor-sharp +4,936 m geometric boundary (`s = 0.0`, strictly `0` glow & `0` echoes!) where the unweathered 28-deg mirror-smooth `rock.cut.polished` sawn megabreccia plane (`0` caves, `0` stacks, dotted ONLY with nested non-touching `circlelichen` rings) slices into the jagged Outer Wall mountain crest and Republican astro-watch observatory.",
+                "stand_mode": "sparse_margin",
+                "tree_guild": "conifer",
+                "grass_density": 0.0,
+                "understory_density": 0.0,
+                "landform": "breccia",
+            },
+        ],
+    },
 ]
 
 
@@ -9771,6 +9857,179 @@ def _build_scablands_station(biome: dict[str, Any], station: dict[str, Any], out
     )
 
 
+def _build_nwouterwall_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for NW Outer Wall (`steppe`, `taiga`, `yeti`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0014, z * 0.0014, 8601)
+        n_med = _fbm2(x * 0.0068, z * 0.0068, 8623)
+        n_fin = _fbm2(x * 0.026, z * 0.026, 8647)
+
+        if kind == "no_steppe":
+            # +4,597 m aspect-split Leng valley: valley floor (`|z| < 18 m`) carries layered blue-white `aufeis` sheet (`vc.b` high!)
+            # + central meltwater lead (`|z| < 3.6 m`, `w = 4595.4`); south-facing shaded slope (`z < -18 m`, green moss/larch);
+            # north-facing sunny slope (`z > +18 m`, golden-tan plumegrass steppe)!
+            az = abs(z - 5.0 * math.sin(x * 0.013))
+            w = -1e9
+            if az < 3.6:
+                h = 4594.5 + 0.25 * (az / 3.6) + 0.12 * n_fin
+                w = 4595.35
+                c = (0.36, 0.44, 0.52)
+            elif az < 16.5:
+                # Layered blue-white valley-floor `aufeis` river-icing sheet (`vc.b > 0.72` triggers shader `ice_vc`!)
+                au = _sm01(3.6, 16.5, az)
+                h = 4595.55 + 0.65 * au + 0.14 * math.sin(az * 1.4 + n_med * 3.0)
+                c = _lerp3((0.66, 0.80, 0.92), (0.56, 0.70, 0.84), au * 0.6)
+            elif z < 0.0:
+                # Shaded south-facing (`+Z` looking) slope (`z < -16.5`): moist moss & golden `furlarch` forest
+                su = _sm01(16.5, 195.0, az)
+                h = 4596.2 + 58.0 * (su ** 0.86) + 3.2 * n_mac + 0.95 * n_med + 0.22 * n_fin
+                c = _lerp3((0.24, 0.38, 0.22), (0.32, 0.44, 0.24), 0.5 + 0.4 * n_med)
+            else:
+                # Sunny north-facing (`-Z` looking) slope (`z > +16.5`): dry golden `plumegrass` steppe & solar pockets
+                nu_s = _sm01(16.5, 195.0, az)
+                h = 4596.2 + 54.0 * (nu_s ** 0.88) + 2.8 * n_mac + 0.85 * n_med + 0.20 * n_fin
+                c = _lerp3((0.48, 0.42, 0.28), (0.56, 0.48, 0.32), 0.5 + 0.4 * n_med)
+            return h, w, c
+
+        if kind == "no_taiga":
+            # +5,068 m continuous permafrost tableland: 4 thermokarst `alases` (2 water-filled thaw lakes, 2 drained sedge basins)
+            h = 5068.2 + 3.4 * n_mac + 0.85 * n_med + 0.20 * n_fin
+            w = -1e9
+            c = _lerp3((0.30, 0.38, 0.22), (0.42, 0.44, 0.30), 0.5 + 0.4 * n_med)
+            for ax_c, az_c, ar_c, wet_alas in ((-62.0, -28.0, 28.0, True), (76.0, 46.0, 24.0, True), (-58.0, 82.0, 26.0, False), (84.0, -78.0, 25.0, False)):
+                ad = math.hypot((x - ax_c) * 0.88, z - az_c)
+                if ad < ar_c + 8.0:
+                    ak = 1.0 - _sm01(ar_c * 0.55, ar_c + 8.0, ad)
+                    h -= (3.6 if wet_alas else 2.2) * ak
+                    c = _lerp3(c, (0.20, 0.40, 0.20), ak * 0.85)
+                    if wet_alas and h < 5066.4:
+                        w = 5066.45
+            return h, w, c
+
+        # `no_yeti`: +5,716 m *Qoold Lheek* fellfield bench (`z > -32 m`) overlooking the frozen +5,680 m High Lake (`z < -42 m`)
+        # and lobate boulder-armored `rockglacier` tongue (`x > 74 m`)!
+        if z < -38.0:
+            lu = _sm01(-38.0, -56.0, z)
+            h = 5714.0 * (1.0 - lu) + (5680.2 + 0.12 * n_fin) * lu
+            # Solid blue-white frozen High Lake ice sheet (`vc.b > 0.76` -> shader `ice_vc`, `w = -1e9` frozen solid!)
+            c = _lerp3((0.46, 0.45, 0.43), (0.68, 0.82, 0.93), lu)
+            return h, -1e9, c
+
+        rg_k = _sm01(72.0, 110.0, x) * (1.0 - _sm01(165.0, 215.0, x))
+        rg_lobes = 2.6 * math.sin(z * 0.16 + 2.0 * n_mac) * rg_k
+        spur_u = _sm01(55.0, 210.0, z)
+        h = 5714.4 + 42.0 * (spur_u ** 0.88) + rg_lobes + 2.6 * n_mac + 0.85 * n_med + 0.22 * n_fin
+        c = _lerp3((0.44, 0.42, 0.38), (0.32, 0.38, 0.26), 0.35 + 0.45 * (1.0 - spur_u))
+        return h, -1e9, c
+
+    hero_specs = {
+        "no_steppe": [
+            (28.0, 56.0, -18.0, -32.0, "Leng Aspect-Split Forest-Steppe (+4,597 m) — Golden Furlarch, Valley Aufeis, Solar Pockets & Yeti-Occupied Leng Ruin"),
+            (-36.0, 52.0, -30.0, 34.0, "Drystone Leng Solar Thermal Snowpotato Pockets & Poisonous Purple Bearroot"),
+        ],
+        "no_taiga": [
+            (-42.0, 34.0, 14.0, -36.0, "Permafrost Furlarch Taiga (+5,068 m) — 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alas"),
+            (-82.0, 56.0, -48.0, 40.0, "Khaayken Permafrost Travel Dome, Raised Cache & Reindeer Herd"),
+        ],
+        "no_yeti": [
+            (-54.0, -18.0, 6.0, 26.0, "Qoold Lheek (+5,716 m, 0.78 atm) — Permanent Wood-Fiber Pycrete Halls & Domes Above the Frozen High Lake"),
+            (54.0, -28.0, 10.0, 14.0, "Frozen High Lake Ice Quarry, Pycrete Works, Musk-Oxen & Woolly Snowball Fellfield"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/nwouterwall/PLAN.md (Godot-native Khaay Qantir aspect-split steppe, 38 m split-ice pingo & Qoold Lheek pycrete capital)",
+        agl=6.4,
+    )
+
+
+def _build_cut_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize mirror-smooth Eigenweapon sphere geometry for The Cut (`floor`, `wall`, `face`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        if kind == "ct_floor":
+            # STRICT ZERO-NOISE MIRROR-SMOOTH CONCAVE SPHERICAL BOWL FLOOR (`-1,456 m`, `1.92 atm`, `s = 0.80`!):
+            # Exact spherical cap centered on `BOWL_FOCUS = (0, -420)` — `0.0` fBm noise anywhere on the cut surface!
+            r2 = (x * x) + ((z + 420.0) ** 2)
+            h = -1460.2 + 0.000024 * r2
+            w = -1456.0 if h < -1456.02 else -1e9
+            # Lush jade bamboo shore belt (`h < -1451.5`) transitioning to bright white evaporite salt-steppe flats!
+            salt_t = _sm01(-1453.5, -1447.5, h)
+            c = _lerp3((0.20, 0.42, 0.20), (0.72, 0.70, 0.65), salt_t)
+            return h, w, c
+
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 8701)
+        n_med = _fbm2(x * 0.0075, z * 0.0075, 8729)
+        n_fin = _fbm2(x * 0.028, z * 0.028, 8753)
+
+        if kind == "ct_wall":
+            # `-140 m`, `1.64 atm`, `s = 0.25`: `11 deg` (`tan 11 deg = 0.1944`) mirror-smooth Eigenweapon cut plane
+            # (`0` noise on the cut surface!) incised along `|x| < 24 m` by a natural wet mountain ravine!
+            h_cut = -140.0 + z * 0.1944
+            ax = abs(x - 4.0 * math.sin(z * 0.015))
+            w = -1e9
+            if ax < 24.0:
+                rk = 1.0 - _sm01(5.0, 24.0, ax)
+                h = h_cut - 7.8 * rk + 0.55 * n_med * rk
+                if ax < 3.2:
+                    w = h + 0.42
+                c = (0.20, 0.42, 0.22)
+            else:
+                h = h_cut
+                # West side (`x < -24 m`): white/blue-veined `contact-marble` & epidote-garnet skarn (`vc.b` high!);
+                # East side (`x > +24 m`): terraced Dilihan `measuremelon` wall!
+                marb_w = _sm01(-24.0, -44.0, x)
+                c = _lerp3((0.46, 0.43, 0.39), (0.64, 0.68, 0.78), marb_w)
+            return h, w, c
+
+        # `ct_face`: `+4,936 m`, `0.88 atm`, `s = 0.0`:
+        # Razor-sharp geometric intersection at `z_lip = +16.0 m` between:
+        #   - `z < +16.0 m`: Unweathered `28 deg` (`tan 28 deg = 0.5317`) mirror-smooth sawn `rock.cut.polished` megabreccia
+        #     (`0.0` noise! `vc.b > vc.g + 0.10` triggers shader `cut_k = 1.0` & nested `circlelichen` rings!)
+        #   - `z >= +16.0 m`: Jagged uncut Outer Wall mountain crest (`rock.megabreccia` + alpine turf + crest tarn)!
+        z_lip = 16.0
+        if z < z_lip:
+            h = 4936.0 + (z - z_lip) * 0.5317
+            return h, -1e9, (0.48, 0.48, 0.64)
+
+        dz = z - z_lip
+        h = 4936.0 + 26.0 * _sm01(0.0, 68.0, dz) + 11.5 * n_mac + 3.6 * n_med + 0.95 * n_fin
+        w = -1e9
+        td = math.hypot((x - 68.0) * 0.85, z - 112.0)
+        if td < 26.0:
+            tk = 1.0 - _sm01(14.0, 26.0, td)
+            h = h * (1.0 - tk) + (4954.0 - 2.6 * tk) * tk
+            if h < 4953.2:
+                w = 4953.25
+        c = _lerp3((0.44, 0.42, 0.38), (0.28, 0.42, 0.24), _sm01(4.0, 36.0, dz) * 0.65)
+        return h, w, c
+
+    hero_specs = {
+        "ct_floor": [
+            (-16.0, 74.0, 8.0, 12.0, "Eigenweapon Bowl Floor (-1,456 m, 1.92 atm) — 20-Deg Combed & Spherical-Bitten Hyperbamboo, Ranked Salt Steppe & Upper Salt Lake"),
+            (-52.0, 84.0, -44.0, 52.0, "Dilihan Bamboo-Cutters' Courtyard, Evaporite Salt Pans & Spherical-Bitten Megabreccia Boulders"),
+        ],
+        "ct_wall": [
+            (-18.0, 78.0, 6.0, 16.0, "Dilihan 11-Deg Mirror-Smooth Cut Wall (-140 m) — Contact-Marble Skarn, 3-Size Measuremelon Terraces, Ravine Aqueduct & Villa"),
+            (48.0, 8.0, 52.0, 38.0, "Calibrated Measuremelon Terraces (`{0.7, 1.0, 1.4}` Discrete Sizes & 14% Permanently Stuck Green Melons)"),
+        ],
+        "ct_face": [
+            (-64.0, 14.0, 16.0, 12.0, "Razor Cut Lip (+4,936 m) — Unweathered 28-Deg Mirror-Smooth Sawn Megabreccia & Circle-Lichen Meeting Broken Mountain Crest"),
+            (18.0, 68.0, -16.0, 38.0, "Highlands Republican Cut-Lip Stone Astro-Watch & Brass Armillary Observatory"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/cut/PLAN.md (Godot-native mirror-smooth Eigenweapon bowl floor, 11-deg Dilihan wall & 28-deg sawn razor lip)",
+        agl=6.4,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -10187,6 +10446,10 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_dambasins_station(b, st, out_dir)
         elif str(b["id"]) == "scablands":
             _build_scablands_station(b, st, out_dir)
+        elif str(b["id"]) == "nwouterwall":
+            _build_nwouterwall_station(b, st, out_dir)
+        elif str(b["id"]) == "cut":
+            _build_cut_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)

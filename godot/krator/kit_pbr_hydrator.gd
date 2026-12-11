@@ -42,6 +42,34 @@ static func _resolve_spec(fam_raw: String, lib_raw: String) -> Array:
 	var ll := lib_raw.strip_edges().to_lower()
 
 	# 1. Exact cultural & lithological specialty mappings (Painted Men, Hum, Spider Lake, Coyote, Beast Riders, Yuni, Vrivolci)
+	# 0b. Yeti Pycrete, Snow/Ice, Soapstone & Dilihan Brick/Terracotta/Gilt Families (Wave 6)
+	if fl in ["pycrete", "course", "pycreteold"] or ll.find("pycrete") >= 0:
+		return ["rock.gypsum.bedded", Color(0.74, 0.81, 0.86), 0.72, 0.0, 0.52]
+	if fl in ["snow", "snowcap"] or ll.find("snow") >= 0:
+		return ["rock.gypsum.bedded", Color(0.87, 0.90, 0.94), 0.84, 0.0, 0.48]
+	if fl == "ice" or ll.find("ice.lake") >= 0:
+		return ["rock.cut.polished", Color(0.64, 0.80, 0.90), 0.36, 0.04, 0.60]
+	if fl == "soap" or ll.find("soapstone") >= 0:
+		return ["rock.basalt.polygonal", Color(0.38, 0.42, 0.40), 0.74, 0.0, 0.65]
+	if fl in ["muskox", "caribou", "hidecap", "felt"] or ll.find("qiviut") >= 0 or ll.find("felt") >= 0:
+		return ["fur.yak", Color(0.44, 0.34, 0.25), 0.88, 0.0, 0.80]
+	if fl == "turfcap":
+		return ["bark.mossy", Color(0.34, 0.44, 0.24), 0.90, 0.0, 0.58]
+	if fl == "birch":
+		return ["bark.birch.white", Color(0.83, 0.79, 0.73), 0.84, 0.0, 0.70]
+	if fl == "larch":
+		return ["bark.whorled", Color(0.54, 0.38, 0.24), 0.84, 0.0, 0.65]
+	if fl in ["dlbrick", "dlbrickdeep", "dlbrickband", "dllaterite", "bandbrick", "brickdeep", "dometerracotta", "dltile"]:
+		return ["rock.laterite", Color(0.70, 0.38, 0.25), 0.84, 0.0, 0.50]
+	if fl in ["dlbrickochre", "brickyellow"]:
+		return ["rock.sandstone_blocks_04", Color(0.78, 0.62, 0.38), 0.84, 0.0, 0.46]
+	if fl == "domeslate":
+		return ["bark.wavy.slate", Color(0.32, 0.36, 0.42), 0.76, 0.0, 0.56]
+	if fl == "dlmortar":
+		return ["rock.loess", Color(0.80, 0.76, 0.68), 0.88, 0.0, 0.50]
+	if fl in ["dlgilt", "domegold"]:
+		return ["rock.cut.polished", Color(0.80, 0.64, 0.26), 0.54, 0.42, 0.65]
+
 	if fl == "handstencil" or ll.find("handstencils.b") == -1 and ll.find("handstencils") >= 0:
 		return ["rock.danxia.handstencils", Color(0.92, 0.86, 0.80), 0.86, 0.0, 0.52]
 	if fl == "handstencilb" or ll.find("handstencils.b") >= 0:
@@ -162,7 +190,7 @@ static func _resolve_spec(fam_raw: String, lib_raw: String) -> Array:
 static func _make_surface_material(fam_raw: String, lib_raw: String, repo: String, tex_fn: Callable, mat_cache: Dictionary) -> Material:
 	var fl := fam_raw.strip_edges().to_lower()
 	var ll := lib_raw.strip_edges().to_lower()
-	if fl in ["paneclear", "panelit", "glass", "izglass", "darkglass"] or ll.find("glass") >= 0:
+	if fl in ["paneclear", "panelit", "warmpane", "glass", "izglass", "darkglass"] or ll.find("glass") >= 0:
 		var gk := "__glass__"
 		if mat_cache.has(gk):
 			return mat_cache[gk]

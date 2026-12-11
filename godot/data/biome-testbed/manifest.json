@@ -1,9 +1,9 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-10T22:18:08",
-  "biome_count": 55,
-  "station_count": 298,
+  "generated": "2026-12-10T22:56:54",
+  "biome_count": 57,
+  "station_count": 304,
   "biomes": [
     {
       "id": "arachnoids",
@@ -13516,6 +13516,230 @@
       ]
     },
     {
+      "id": "nwouterwall",
+      "name": "NW Outer Wall (Yeti High Country)",
+      "source": "biomes/nwouterwall/PLAN.md",
+      "default_station": "steppe",
+      "region_note": "Subarctic Outer Wall high country (*Khaay Qant\u00efr*, +4,597 to +5,716 m, 0.90 -> 0.78 atm hypoxic moat): aspect-split Leng golden-larch forest-steppe & layered valley `aufeis`, Leng solar thermal `snowpotato` pockets (+ poisonous `bearroot`!), permafrost `taiga` with a 38 m split-ice-core `pingo` & thermokarst `alases`, and permanent wood-fiber pycrete capital *Qoold Lheek* (`0` glow, `0` hexapods!).",
+      "sky_preset": {
+        "turbidity": 2.05,
+        "mie": 0.005,
+        "hour": 14.6,
+        "fog_density": 0.00012,
+        "grass_tint": [
+          0.56,
+          0.48,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "steppe",
+          "name": "Leng Forest-Steppe (+4,597 m) \u2014 Aspect-Split Golden Furlarch, Aufeis & Solar Thermal Pockets",
+          "summary": "Aspect-split Leng valley (+4,597 m, 0.90 atm): shaded south-facing slope in golden `furlarch` & `stonepine`, sunny north-facing slope in silver `plumegrass` & `furflower`, valley-floor layered blue-white `aufeis`, 14 drystone `snowpotato` solar thermal pockets, and Yeti-reoccupied Leng ruin.",
+          "source_page": "biomes/nwouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/nwouterwall/steppe/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwouterwall/steppe/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Leng Aspect-Split Forest-Steppe (+4,597 m) \u2014 Golden Furlarch, Valley Aufeis, Solar Pockets & Yeti-Occupied Leng Ruin",
+            "pos": [
+              28.0,
+              4611.7,
+              56.0
+            ],
+            "target": [
+              -18.0,
+              4601.7,
+              -32.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Leng Aspect-Split Forest-Steppe (+4,597 m) \u2014 Golden Furlarch, Valley Aufeis, Solar Pockets & Yeti-Occupied Leng Ruin",
+              "pos": [
+                28.0,
+                4611.7,
+                56.0
+              ],
+              "target": [
+                -18.0,
+                4601.7,
+                -32.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Drystone Leng Solar Thermal Snowpotato Pockets & Poisonous Purple Bearroot",
+              "pos": [
+                -36.0,
+                4611.7,
+                52.0
+              ],
+              "target": [
+                -30.0,
+                4602.5,
+                34.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.36,
+          "understory_density": 0.4,
+          "landform": "granite",
+          "stats": {}
+        },
+        {
+          "id": "taiga",
+          "name": "Permafrost Furlarch Taiga (+5,068 m) \u2014 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alases",
+          "summary": "Continuous permafrost tableland (+5,068 m, 0.85 atm, -2 degC): open `furlarch` & white `deerlichen` taiga, 16 m sorted stone polygons, four thermokarst `alases` ringed by `cottongrass` & `sphagnum`, a 38 m hydro-laccolith `pingo` ruptured at its summit exposing massive blue-white core ice, and Khaayken reindeer camp.",
+          "source_page": "biomes/nwouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/nwouterwall/taiga/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwouterwall/taiga/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Permafrost Furlarch Taiga (+5,068 m) \u2014 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alas",
+            "pos": [
+              -42.0,
+              5076.1,
+              34.0
+            ],
+            "target": [
+              14.0,
+              5071.9,
+              -36.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Permafrost Furlarch Taiga (+5,068 m) \u2014 38 m Split-Ice-Core Pingo, Sorted Polygons & Thaw-Lake Alas",
+              "pos": [
+                -42.0,
+                5076.1,
+                34.0
+              ],
+              "target": [
+                14.0,
+                5071.9,
+                -36.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Khaayken Permafrost Travel Dome, Raised Cache & Reindeer Herd",
+              "pos": [
+                -82.0,
+                5076.2,
+                56.0
+              ],
+              "target": [
+                -48.0,
+                5072.1,
+                40.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "conifer",
+          "grass_density": 0.28,
+          "understory_density": 0.44,
+          "landform": "peat",
+          "stats": {}
+        },
+        {
+          "id": "yeti",
+          "name": "Qoold Lheek (+5,716 m, 0.78 atm) \u2014 Permanent Pycrete Capital, Frozen High Lake & Woolly Snowballs",
+          "summary": "Hypoxic thin-air Yeti capital *Qoold Lheek* (+5,716 m, 0.78 atm, -4 degC) overlooking the frozen +5,680 m High Lake & ice quarry: permanent wood-fiber blue-white pycrete halls, domes, byres & corrals, lobate rock-glacier ridges, woolly `snowball` rosettes, `edelweiss`, and cliff `goldroot`.",
+          "source_page": "biomes/nwouterwall/PLAN.md",
+          "world_path": "res://data/biome-testbed/nwouterwall/yeti/world.json",
+          "far_terrain_path": "res://data/biome-testbed/nwouterwall/yeti/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Qoold Lheek (+5,716 m, 0.78 atm) \u2014 Permanent Wood-Fiber Pycrete Halls & Domes Above the Frozen High Lake",
+            "pos": [
+              -54.0,
+              5721.9,
+              -18.0
+            ],
+            "target": [
+              6.0,
+              5717.8,
+              26.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Qoold Lheek (+5,716 m, 0.78 atm) \u2014 Permanent Wood-Fiber Pycrete Halls & Domes Above the Frozen High Lake",
+              "pos": [
+                -54.0,
+                5721.9,
+                -18.0
+              ],
+              "target": [
+                6.0,
+                5717.8,
+                26.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Frozen High Lake Ice Quarry, Pycrete Works, Musk-Oxen & Woolly Snowball Fellfield",
+              "pos": [
+                54.0,
+                5721.8,
+                -28.0
+              ],
+              "target": [
+                10.0,
+                5717.9,
+                14.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.14,
+          "understory_density": 0.28,
+          "landform": "granite",
+          "stats": {}
+        }
+      ]
+    },
+    {
       "id": "oidong",
       "name": "Oidong",
       "source": "biomes/oidong",
@@ -20631,6 +20855,230 @@
             "records": 89,
             "errors": 0
           }
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "name": "The Cut (The Eigenweapon Bowl)",
+      "source": "biomes/cut/PLAN.md",
+      "default_station": "floor",
+      "region_note": "Ancient spherical Eigenweapon excision bowl (-1,456 m / 1.92 atm floor to +4,936 m / 0.88 atm razor lip): mirror-smooth zero-noise cut surfaces, `CUT.field(x, z)` radial/tangential combed `hyperbamboo` & `rankgrass`, strict `{0.7, 1.0, 1.4}` discrete size quantisation, clean mathematical spherical void bites, crepuscular ice-blue `hecho` dusk/dawn ghost echoes (`floor` ONLY!), `contact-marble` skarn & 3-size `measuremelon` terraces (`14%` `stuck`), and nested `circlelichen` rings on the unweathered `28\u00b0` sawn megabreccia face.",
+      "sky_preset": {
+        "turbidity": 2.1,
+        "mie": 0.0055,
+        "hour": 14.5,
+        "fog_density": 0.00011,
+        "grass_tint": [
+          0.32,
+          0.5,
+          0.26
+        ]
+      },
+      "stations": [
+        {
+          "id": "floor",
+          "name": "Bowl Floor (-1,456 m, 1.92 atm) \u2014 Combed & Bitten Hyperbamboo, Twilight Echoes & Ranked Salt Steppe",
+          "summary": "Mirror-smooth concave Eigenweapon bowl floor (-1,456 m, 1.92 atm, warp `s = 0.80`, `0` terrain noise!) meeting calm Upper Salt Lake: 20-deg `CUT.field`-combed jade `hyperbamboo` groves quantised strictly to `{0.7, 1.0, 1.4}` with clean spherical bites exposing hollow node septa, crepuscular ice-blue `hecho` dusk/dawn ghost echoes, ruler-ranked salt-steppe `rankgrass`, and Dilihan camp.",
+          "source_page": "biomes/cut/PLAN.md",
+          "world_path": "res://data/biome-testbed/cut/floor/world.json",
+          "far_terrain_path": "res://data/biome-testbed/cut/floor/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Eigenweapon Bowl Floor (-1,456 m, 1.92 atm) \u2014 20-Deg Combed & Spherical-Bitten Hyperbamboo, Ranked Salt Steppe & Upper Salt Lake",
+            "pos": [
+              -16.0,
+              -1447.9,
+              74.0
+            ],
+            "target": [
+              8.0,
+              -1453.3,
+              12.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Eigenweapon Bowl Floor (-1,456 m, 1.92 atm) \u2014 20-Deg Combed & Spherical-Bitten Hyperbamboo, Ranked Salt Steppe & Upper Salt Lake",
+              "pos": [
+                -16.0,
+                -1447.9,
+                74.0
+              ],
+              "target": [
+                8.0,
+                -1453.3,
+                12.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Dilihan Bamboo-Cutters' Courtyard, Evaporite Salt Pans & Spherical-Bitten Megabreccia Boulders",
+              "pos": [
+                -52.0,
+                -1447.6,
+                84.0
+              ],
+              "target": [
+                -44.0,
+                -1452.4,
+                52.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "climax",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "evaporite",
+          "stats": {}
+        },
+        {
+          "id": "wall",
+          "name": "Dilihan 11-Deg Cut Wall (-140 m, 1.64 atm) \u2014 Contact-Marble Skarn, 3-Size Measuremelon Terraces & Ravine",
+          "summary": "11-deg mirror-smooth cut wall (-140 m, 1.64 atm, warp `s = 0.25`) incised by a wet mountain ravine with nocturnal `greattrumpet` trees, white/blue-veined `contact-marble` & epidote-garnet skarn quarry adit, stone-retained `measuremelon` terraces (`{0.7, 1.0, 1.4}` sizes with `14%` permanently `stuck` green!), and Dilihan courtyard villa.",
+          "source_page": "biomes/cut/PLAN.md",
+          "world_path": "res://data/biome-testbed/cut/wall/world.json",
+          "far_terrain_path": "res://data/biome-testbed/cut/wall/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Dilihan 11-Deg Mirror-Smooth Cut Wall (-140 m) \u2014 Contact-Marble Skarn, 3-Size Measuremelon Terraces, Ravine Aqueduct & Villa",
+            "pos": [
+              -18.0,
+              -118.8,
+              78.0
+            ],
+            "target": [
+              6.0,
+              -142.1,
+              16.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Dilihan 11-Deg Mirror-Smooth Cut Wall (-140 m) \u2014 Contact-Marble Skarn, 3-Size Measuremelon Terraces, Ravine Aqueduct & Villa",
+              "pos": [
+                -18.0,
+                -118.8,
+                78.0
+              ],
+              "target": [
+                6.0,
+                -142.1,
+                16.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Calibrated Measuremelon Terraces (`{0.7, 1.0, 1.4}` Discrete Sizes & 14% Permanently Stuck Green Melons)",
+              "pos": [
+                48.0,
+                -132.0,
+                8.0
+              ],
+              "target": [
+                52.0,
+                -130.2,
+                38.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "open",
+          "tree_guild": "broadleaf",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "marble",
+          "stats": {}
+        },
+        {
+          "id": "face",
+          "name": "Razor Cut Lip (+4,936 m, 0.88 atm) \u2014 Unweathered 28-Deg Sawn Megabreccia, Circle-Lichen & Crest Observatory",
+          "summary": "Razor-sharp +4,936 m geometric boundary (`s = 0.0`, strictly `0` glow & `0` echoes!) where the unweathered 28-deg mirror-smooth `rock.cut.polished` sawn megabreccia plane (`0` caves, `0` stacks, dotted ONLY with nested non-touching `circlelichen` rings) slices into the jagged Outer Wall mountain crest and Republican astro-watch observatory.",
+          "source_page": "biomes/cut/PLAN.md",
+          "world_path": "res://data/biome-testbed/cut/face/world.json",
+          "far_terrain_path": "res://data/biome-testbed/cut/face/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Razor Cut Lip (+4,936 m) \u2014 Unweathered 28-Deg Mirror-Smooth Sawn Megabreccia & Circle-Lichen Meeting Broken Mountain Crest",
+            "pos": [
+              -64.0,
+              4941.3,
+              14.0
+            ],
+            "target": [
+              16.0,
+              4936.3,
+              12.0
+            ],
+            "agl": 6.4,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Razor Cut Lip (+4,936 m) \u2014 Unweathered 28-Deg Mirror-Smooth Sawn Megabreccia & Circle-Lichen Meeting Broken Mountain Crest",
+              "pos": [
+                -64.0,
+                4941.3,
+                14.0
+              ],
+              "target": [
+                16.0,
+                4936.3,
+                12.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            },
+            {
+              "name": "Highlands Republican Cut-Lip Stone Astro-Watch & Brass Armillary Observatory",
+              "pos": [
+                18.0,
+                4967.0,
+                68.0
+              ],
+              "target": [
+                -16.0,
+                4948.1,
+                38.0
+              ],
+              "agl": 6.4,
+              "wet": false
+            }
+          ],
+          "stand_mode": "sparse_margin",
+          "tree_guild": "conifer",
+          "grass_density": 0.0,
+          "understory_density": 0.0,
+          "landform": "breccia",
+          "stats": {}
         }
       ]
     },
