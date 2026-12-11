@@ -656,6 +656,7 @@ const SKIP_DIRS := {
 	"lizardmen": true,
 	"m1_slice": true,
 	"sky": true,
+	"south-sites": true,
 	"strongbow": true,
 	"vehicles": true,
 	"west-rift-sphere": true,
