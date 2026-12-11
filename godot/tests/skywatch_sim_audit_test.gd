@@ -51,6 +51,13 @@ var frame := 0
 var days := 2
 var out_dir := "user://skywatch_audit"
 var warn_only := false
+var cart_prev_pids: Dictionary = {}     # cart index -> its places a tick ago
+var cart_cur_pids: Dictionary = {}
+# rules whose findings are fixed: these fail the test even with --warn-only, so nothing slips back
+const LOCKED := ["C1 teleport", "C1 cart teleport", "C3 route", "C4 commute", "C5 errand", "C6a stuck walking", "C6b overdue task",
+	"C6c long task", "C6d long walk", "C7 work", "C9 meals", "C10 social", "C11 no shopper", "C12 tool off work", "C13 porter idle",
+	"C13 cart stands laden", "I1 lost", "I2 teleport", "I4 no containers", "I4 over containers", "I5 cart over", "I5 wagon over", "I6 over lift", "I7 conjured"]
+var locked_failed := 0
 var passed := 0
 var failed := 0
 var warned := 0
@@ -78,6 +85,7 @@ var f_ev: FileAccess
 
 # per citizen state
 var prev_pos: Array = []
+var was_pos: Array = []                # each citizen's position a tick ago (a load handed over as a task ends is handed where it stood)
 var prev_moving: Array = []
 var prev_task: Array = []
 var stuck_run: Array = []
@@ -105,6 +113,7 @@ var conjured: Dictionary = {}            # "holder good" -> units
 var hh_short_since: Dictionary = {}      # home pid -> minute it fell under 1.8 days
 var cart_stand: Array = []
 var prev_cart_pos: Array = []
+var cart_was_pos: Array = []
 var prev_cart_moving: Array = []
 var item_lives: Dictionary = {}          # chosen trace subjects -> lines
 var watch_cits: Array = []
@@ -142,7 +151,7 @@ func _process(_dt: float) -> bool:
 	_run()
 	print("      wall time of the audit: %.0f s" % (float(Time.get_ticks_msec() - t_wall) / 1000.0))
 	print("skywatch_sim_audit_test: %d passed, %d failed, %d warnings" % [passed, failed, warned])
-	quit(0 if (failed == 0 or warn_only) else 1)
+	quit(0 if (failed == 0 or (warn_only and locked_failed == 0)) else 1)
 	return true
 
 
@@ -224,6 +233,7 @@ func _init_state() -> void:
 	for ci: int in range(n):
 		var c: Dictionary = cits[ci]
 		prev_pos.append(c["pos"])
+		was_pos.append(c["pos"])
 		prev_moving.append(bool(c["moving"]))
 		prev_task.append(_task_sig(c))
 		last_act.append(str(c["act"]))
@@ -245,6 +255,7 @@ func _init_state() -> void:
 	for ki: int in range(carts.size()):
 		cart_stand.append(0)
 		prev_cart_pos.append((carts[ki] as Dictionary)["pos"])
+		cart_was_pos.append((carts[ki] as Dictionary)["pos"])
 		prev_cart_moving.append(bool((carts[ki] as Dictionary).get("moving", false)))
 	prev_hold = _holders()
 	prev_ledger = _ledger_copy()
@@ -398,7 +409,8 @@ func _observe_citizens(t: float, d_i: int) -> void:
 		acc["max_eat"] = maxf(float(acc["max_eat"]), float(needs["eat"]))
 		acc["max_drink"] = maxf(float(acc["max_drink"]), float(needs["drink"]))
 		var is_porter: bool = str(c["role"]) == PORTER_ROLE
-		if act == "WORK" and arrived and (pid == str(c["work_id"]) or bool(c.get("is_hero", false)) or (is_porter and pid in ["sw_mesa_cliff_vault", "sw_mesa_optics_cellar", "sw_mesa_almanac_depository", "sw_mesa_provisions_cellar", "sw_ephemeris_library", "sw_summit_observatory"])):
+		# (a hero's work is wherever the hero works; the High Priest's is his contemplation)
+		if (act == "WORK" or (act == "CONTEMPLATE" and str(c.get("hero_kind", "")) == "ambro")) and arrived and (pid == str(c["work_id"]) or bool(c.get("is_hero", false)) or (is_porter and pid in ["sw_mesa_cliff_vault", "sw_mesa_optics_cellar", "sw_mesa_almanac_depository", "sw_mesa_provisions_cellar", "sw_ephemeris_library", "sw_summit_observatory"])):
 			acc["work"] = float(acc["work"]) + 1.0
 		if act == "SLEEP" and arrived:
 			var hp: Dictionary = places[pid]
@@ -433,8 +445,9 @@ func _observe_citizens(t: float, d_i: int) -> void:
 			if tn != "" and tn != "satchel" and tn != hr and tn != hl and not tool_mismatch.has(role):
 				tool_mismatch[role] = "owns %s (worn, bought, replaced), holds %s at work" % [tn, key_h]
 		elif act != "WORK" and not bool(c.get("is_hero", false)):
+			var kit_off: Dictionary = c.get("kit", {}) as Dictionary
 			for it: String in [hr, hl]:
-				if it != "" and TRADE_TOOLS.has(it):
+				if it != "" and (TRADE_TOOLS.has(it) or kit_off.values().has(it)):
 					_off("C12 tool off work", 0.0, "%s at %s: %s held while %s at %s" % [_cid(ci), _hm(t), it, act, pid])
 		for it2: String in [hr, hl]:
 			if it2 != "" and not KItemsS.has_item(it2):
@@ -462,6 +475,7 @@ func _observe_citizens(t: float, d_i: int) -> void:
 		if cg == "":
 			cg = str(c.get("carrying_good", ""))
 		lines.append("%.0f,%d,%.2f,%.2f,%.2f,%s,%s,%d,%d,%d,%s,%s,%s,%.1f" % [t, ci, pos.x, pos.y, pos.z, act, pid, int(moving), int(hidden), int(arrived), hr, hl, cg, carry_kg])
+		was_pos[ci] = prev_pos[ci]
 		prev_pos[ci] = pos
 		prev_moving[ci] = moving
 	f_cit.store_string("\n".join(lines) + "\n")
@@ -496,6 +510,8 @@ func _observe_vehicles(t: float) -> void:
 	var cap_fn := Callable(sim, "_cart_load_max")
 	for ki: int in range(carts.size()):
 		var ct: Dictionary = carts[ki]
+		cart_prev_pids[ki] = cart_cur_pids.get(ki, [])
+		cart_cur_pids[ki] = [str(ct.get("src_id", "")), str(ct.get("dst_id", "")), str(ct.get("bay_pid", "")), str(ct.get("place_id", ""))]
 		var p: Vector3 = ct["pos"]
 		var mv: bool = bool(ct.get("moving", false))
 		var d: float = p.distance_to(prev_cart_pos[ki] as Vector3)
@@ -503,6 +519,7 @@ func _observe_vehicles(t: float) -> void:
 			_off("C1 cart teleport", d, "cart %d at %s: %.0f m in a minute %s to %s (%s)" % [ki, _hm(t), d, _v(prev_cart_pos[ki]), _v(p), str(ct["state"])])
 		elif not mv and not bool(prev_cart_moving[ki]) and d > CART_HOP_M:
 			_off("C2 cart hop", d, "cart %d at %s: %.1f m while standing %s to %s (%s at %s)" % [ki, _hm(t), d, _v(prev_cart_pos[ki]), _v(p), str(ct["state"]), str(ct.get("bay_pid", ct.get("place_id", "")))])
+		cart_was_pos[ki] = prev_cart_pos[ki]
 		prev_cart_pos[ki] = p
 		prev_cart_moving[ki] = mv
 		var g: String = str(ct.get("good", ""))
@@ -587,9 +604,9 @@ func _holder_pts(key: String) -> Array:
 		"p":
 			return place_pts.get(parts[1], [])
 		"c":
-			return [(cits[int(parts[1])] as Dictionary)["pos"]]
+			return [(cits[int(parts[1])] as Dictionary)["pos"], was_pos[int(parts[1])]]
 		"k":
-			return [(carts[int(parts[1])] as Dictionary)["pos"]]
+			return [(carts[int(parts[1])] as Dictionary)["pos"], cart_was_pos[int(parts[1])]]
 		"v":
 			var out: Array = []
 			var cv: Dictionary = caravans[int(parts[1])]
@@ -605,10 +622,13 @@ func _holder_pts(key: String) -> Array:
 func _cart_place_pts(ki: int, pid: String) -> Array:
 	var ct: Dictionary = carts[ki]
 	var pts: Array = (place_pts.get(pid, []) as Array).duplicate()
-	if pid in [str(ct.get("src_id", "")), str(ct.get("dst_id", "")), str(ct.get("bay_pid", "")), str(ct.get("place_id", ""))]:
+	# its places now and a tick ago (a cart that unloads and takes its next job in the same minute has moved on in its record)
+	var its: Array = [str(ct.get("src_id", "")), str(ct.get("dst_id", "")), str(ct.get("bay_pid", "")), str(ct.get("place_id", ""))]
+	its.append_array(cart_prev_pids.get(ki, []) as Array)
+	if pid in its:
 		if not bay_pts.has(pid):
 			var bp: Array = []
-			for i: int in range(12):
+			for i: int in range(carts.size()):
 				bp.append((sim.call("_depot_dock_slot", pid, i) as Dictionary)["pos"])
 			bay_pts[pid] = bp
 		pts.append_array(bay_pts[pid] as Array)
@@ -725,6 +745,7 @@ func _match(t: float, g: String, bg: Dictionary, fl: Dictionary) -> void:
 			pairs.append([_dist(str((gain[gi] as Array)[0]), str((lose[li] as Array)[0])), gi, li])
 	pairs.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
 	# 1. hand-overs
+	var hands: Array = []
 	for pr: Array in pairs:
 		var ga: Array = gain[int(pr[1])]
 		var la: Array = lose[int(pr[2])]
@@ -735,7 +756,40 @@ func _match(t: float, g: String, bg: Dictionary, fl: Dictionary) -> void:
 			continue
 		ga[1] = float(ga[1]) - q
 		la[1] = float(la[1]) - q
-		_xfer(t, g, q, str(la[0]), str(ga[0]), float(pr[0]), "hand")
+		hands.append([str(la[0]), str(ga[0]), q, float(pr[0])])
+	# 1a. a greedy match by distance can cross two hand-overs (a cart into the dock's store as a porter sets a load in and
+	# another porter takes one off a cart down the queue): what is left is matched by swapping partners with a hand-over made
+	for pr0: Array in pairs:
+		var ga0: Array = gain[int(pr0[1])]
+		var la0: Array = lose[int(pr0[2])]
+		for h: Array in hands:
+			var q0: float = minf(minf(float(ga0[1]), float(la0[1])), float(h[2]))
+			if q0 < EPS:
+				continue
+			var d1: float = _dist(str(la0[0]), str(h[1]))
+			var d2: float = _dist(str(h[0]), str(ga0[0]))
+			if d1 <= _hand_limit(str(la0[0]), str(h[1])) and d2 <= _hand_limit(str(h[0]), str(ga0[0])):
+				h[2] = float(h[2]) - q0
+				ga0[1] = float(ga0[1]) - q0
+				la0[1] = float(la0[1]) - q0
+				hands.append([str(la0[0]), str(h[1]), q0, d1])
+				hands.append([str(h[0]), str(ga0[0]), q0, d2])
+	for h2: Array in hands:
+		if float(h2[2]) > EPS:
+			_xfer(t, g, float(h2[2]), str(h2[0]), str(h2[1]), float(h2[3]), "hand")
+	# 1b. through a store both stand at (one sets it in as the other takes it out, the same minute: the store's count is unchanged)
+	for pr1: Array in pairs:
+		var ga1: Array = gain[int(pr1[1])]
+		var la1: Array = lose[int(pr1[2])]
+		var q1: float = minf(float(ga1[1]), float(la1[1]))
+		if q1 < EPS:
+			continue
+		var via_k: String = _store_between(str(la1[0]), str(ga1[0]), g)
+		if via_k == "":
+			continue
+		ga1[1] = float(ga1[1]) - q1
+		la1[1] = float(la1[1]) - q1
+		_xfer(t, g, q1, str(la1[0]), str(ga1[0]), float(pr1[0]), "hand")
 	# 2. made at its works
 	var made_left: float = float(fl["made"])
 	for ga2: Array in gain:
@@ -776,6 +830,20 @@ func _match(t: float, g: String, bg: Dictionary, fl: Dictionary) -> void:
 			_xfer(t, g, float(la4[1]), k4, "(used)", 0.0, "used" if local else "used-remote")
 
 
+## a store holding the good that both a giver and a taker stand within hand's reach of
+func _store_between(a: String, b: String, g: String) -> String:
+	if a.begins_with("p:") or b.begins_with("p:"):
+		return ""
+	var pls: Dictionary = sim.get("places")
+	for pid: String in pls:
+		if not ((pls[pid] as Dictionary)["stock"] as Dictionary).has(g):
+			continue
+		var pk: String = "p:%s:stock" % pid
+		if _dist(a, pk) <= _hand_limit(a, pk) and _dist(pk, b) <= _hand_limit(pk, b):
+			return pk
+	return ""
+
+
 ## a loss to nobody is a use: someone eating, buying or working there, or a works whose recipe takes the good
 func _consumer_near(key: String, t: float) -> bool:
 	if not key.begins_with("p:"):
@@ -786,6 +854,15 @@ func _consumer_near(key: String, t: float) -> bool:
 		if str(c["place_id"]) == pid and t >= float(c["travel_end_min"]) and str(c["act"]) in ["EAT", "WORK", "BUY", "DRINK"]:
 			return true
 		if str(last_place[ci]) == pid and str(last_act[ci]) in ["EAT", "WORK", "BUY", "DRINK"]:
+			return true
+	# a caravan's people buy at the shops and taverns (an export sale): one of them at the place is a buyer there
+	for v_v: Variant in (sim.get("visitors") as Array):
+		var v: Dictionary = v_v
+		if bool(v.get("in_town", false)) and str(v.get("place_id", "")) == pid:
+			return true
+	# a caravan loading at its depot takes what it buys there
+	for cv: Dictionary in caravans:
+		if str(cv.get("depot_id", "")) == pid and str(cv.get("state", "")) in ["trading", "outbound"]:
 			return true
 	return false
 
@@ -839,6 +916,18 @@ func _hname(key: String) -> String:
 # ======================================================================================================================
 
 func _observe_hourly(t: float) -> void:
+	# C12: every tool is a thing: in its owner's hand only at work, else kept at its owner's work place (or home)
+	var tl_list: Variant = sim.get("tools")
+	if tl_list is Array:
+		var cits: Array = sim.get("citizens")
+		for tl: Dictionary in (tl_list as Array):
+			var oc: Dictionary = cits[int(tl["owner"])]
+			var keep: String = str(sim.call("_tool_keep_place", oc))
+			if int(tl["carrier"]) >= 0:
+				if str(oc["act"]) != "WORK" or str(oc["place_id"]) != keep:
+					_off("C12 tool astray", 0.0, "%s at %s: %s in hand while %s at %s" % [str(tl["id"]), _hm(t), str(tl["kind"]), str(oc["act"]), str(oc["place_id"])])
+			elif str(tl["at"]) != keep:
+				_off("C12 tool astray", 0.0, "%s at %s: %s of %s lies at %s, kept at %s" % [str(tl["id"]), _hm(t), str(tl["kind"]), _cid(int(tl["owner"])), str(tl["at"]), keep])
 	# I4: every place's goods in its containers
 	for pid: String in places:
 		var u: Dictionary = sim.call("get_place_storage_usage", pid)
@@ -887,7 +976,9 @@ func _rule(name: String, hard: bool = true, show: int = 10) -> void:
 		return
 	if hard:
 		failed += 1
-		print("FAIL  %s: %d" % [name, lst.size()])
+		if LOCKED.has(name):
+			locked_failed += 1
+		print("FAIL  %s: %d%s" % [name, lst.size(), "  (a fixed rule: fails even with --warn-only)" if LOCKED.has(name) else ""])
 	else:
 		warned += 1
 		print("WARN  %s: %d" % [name, lst.size()])
@@ -951,7 +1042,7 @@ func _judge(t_end: float) -> void:
 	print("\n==== citizens ====")
 	for r: String in ["C1 teleport", "C1 cart teleport", "C2 hop", "C2 in-place", "C2 cart hop", "C3 route", "C4 commute",
 			"C5 errand", "C6a stuck walking", "C6b overdue task", "C6c long task", "C6d long walk", "C7 work", "C8 sleep", "C8 off bed", "C9 meals",
-			"C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C13 porter idle", "C13 cart stands laden"]:
+			"C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C12 tool astray", "C13 porter idle", "C13 cart stands laden"]:
 		_rule(r)
 	_rule("C4w commute", false)
 	_rule("C3 detour", false)

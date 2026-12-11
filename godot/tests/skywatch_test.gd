@@ -1002,9 +1002,9 @@ func _check_village_sim_layer_and_embodiment() -> void:
 	ok("1:1 Physical 3D Props (42/42 goods, coins & tools), Mass/Volume/Density Storage Budgets (0 overflows) & Hidden-Until-Opened Containers",
 		all_rep_cnt == 42 and phys_metrics_ok and st_list.size() >= 75 and closed_hidden_cnt >= 35 and open_shown_cnt >= 12
 		and inspect_revealed and int(s_budget_rep.get("overflow_places", 99)) == 0 and float(s_budget_rep.get("mesa_basement_cap_m3", 0.0)) > 80.0,
-		"props=%d/42 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d mesa_cap=%.1fm3" % [
+		"props=%d/42 containers=%d closed_hidden=%d open_shown=%d inspect_reveal=%s overflows=%d %s mesa_cap=%.1fm3" % [
 			all_rep_cnt, st_list.size(), closed_hidden_cnt, open_shown_cnt, str(inspect_revealed),
-			int(s_budget_rep.get("overflow_places", -1)), float(s_budget_rep.get("mesa_basement_cap_m3", 0.0))
+			int(s_budget_rep.get("overflow_places", -1)), str(s_budget_rep.get("overflow_ids", [])), float(s_budget_rep.get("mesa_basement_cap_m3", 0.0))
 		])
 
 	# Verify Royal Subsidy + Precision Guild + Northern Frontier Convoys, Porter Hauls, Zero-Residual Ledger & Non-Self-Sufficiency!

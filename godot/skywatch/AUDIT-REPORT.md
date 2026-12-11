@@ -158,6 +158,53 @@ The other Skywatch tests are no worse. The failure set is identical before and a
 13. **Phil and Ambro reach need 96.** The heroes' schedules leave little room for meals. Low priority.
 14. **`walk_here` (fix 2) walks straight inside a place.** If the place has interior walls, give it the place's nav path.
 
+## The owner's rulings (2026-12-10)
+
+1. **Carry.** The restock and shopping from far stores are carried by porters or carts, never moved from store to store abstractly.
+2. **Add beds**, and homes if needed, so every resident sleeps in a drawn bed.
+3. **Tools are real items.** A tool is stored at home or in the workshop when not in use.
+4. **Caravans.**
+   - The royal supply caravan comes **once a week**. It carries the supplies that the prior week's caravan took back as a request.
+   - A few **independent caravans** may also arrive from day to day, trade, and leave.
+
+## Piece 1, carriers (done)
+
+What changed, in `sw_sim_layer.gd` alone:
+
+- **No more store-to-store restock.** Each hour `_plan_hauls()` writes down what each place wants and where it comes from:
+  - a works' recipe inputs
+  - a shop's goods
+  - a mess kitchen's food for its residents' next two days
+  - a caravan's export staging at its depot
+  - goods landed at a depot that is not a store, sent on to their store
+
+  Carts take these wants as jobs and stop loading at what was wanted. Porters carry a mesa hall's wants up from the dock, and carts first bring those goods to the dock.
+- **Shopping goes by weight.** A household buys a few days' food by kilogram, at the nearest stall that has food, and carries it home in the bag. A meal is 0.5 kg of food, not half a unit.
+- **Stores reach only next door.** A place draws from a store whose door is within 10 m, and no further.
+- **Caravans unload and load only at their depot.**
+  - The royal caravan comes every seven days, bringing what last week's caravan took back as a request.
+  - Independent caravans come on about 45% of days.
+- **Overflow stays on its carrier.**
+  - A cart whose destination is full drives its load to the roomiest store.
+  - A porter whose hall is full carries the load back down to the dock.
+- **Smaller fixes on the way:**
+  - The two mesa residence halls got larders.
+  - Larders start with 2.5 days' food and mess kitchens with two days'.
+  - Porters take loads in turn.
+  - Carts no longer take the dock's mesa supply away.
+  - A walk shorter than a tick ends at its spot before the task's hand-over.
+- **Tracer changes** (in `skywatch_sim_audit_test.gd`):
+  - It knows a cart's bays and a holder's position a tick back.
+  - It matches hand-overs through a store and crossed hand-overs.
+  - It counts caravan people as buyers and the High Priest's contemplation as his work.
+
+**Audit after the piece:** I2 teleport 0 (was 64 units), I4 0, C13 porter idle 0. I2 is now locked.
+
+**Left over:**
+- I3 used remote, 4 units: the 36 pilgrims are a number, not people. They eat flatbread at the pilgrim inn and buy almanacs at the caravanserai without anyone drawn there. Giving them bodies is its own piece.
+- C2 in-place: 35 (porters set on another spot of the optics cellar).
+- C9 need: the night sentinels and sight-keepers are thirsty (piece 4).
+
 ## What goes to the owner
 
 - Nothing in `core/simulation` was touched. Skywatch runs its own loop (`sw_sim_layer.gd`), so every fix above is local to Skywatch.
