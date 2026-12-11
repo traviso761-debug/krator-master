@@ -266,7 +266,8 @@ func _finish_job() -> void:
 	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var name := "%s-%02d%02d" % [str(st[0]), int(hr), int(round(fmod(hr, 1.0) * 60.0))]
 	var img: Image = root.get_viewport().get_texture().get_image()
-	img.save_png(out_dir.path_join(name + ".png"))
+	if img != null:   # (headless: no image; a --groups split still counts)
+		img.save_png(out_dir.path_join(name + ".png"))
 	# a window that stops drawing (occluded, minimised) still ticks: its frame times and shots mean nothing
 	var drawn := Engine.get_frames_drawn() - drawn0
 	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95)
