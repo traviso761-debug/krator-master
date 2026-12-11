@@ -311,9 +311,36 @@ func _nearest_on(line: Array, x: float, z: float) -> Vector2:
 	return Vector2(best, val)
 
 
+## the ground's baked cells (godot/tools/bake_ground_cells.py): the stacked Image split into the shader's Texture2DArray, made
+## once for every ground; null if the bake is missing (the far detail then gives its means)
+static var _cells_tex: Texture2DArray = null
+static var _cells_tried := false
+static func cells_texture() -> Texture2DArray:
+	if _cells_tried:
+		return _cells_tex
+	_cells_tried = true
+	var path := "res://esper/cells/ground_cells.res"
+	if not ResourceLoader.exists(path):
+		push_warning("es_ground: no baked cells at %s (python godot/tools/bake_ground_cells.py)" % path)
+		return null
+	var img: Image = load(path)
+	var n := img.get_width()
+	var layers: Array[Image] = []
+	for k in img.get_height() / n:
+		layers.append(img.get_region(Rect2i(0, k * n, n, n)))
+	_cells_tex = Texture2DArray.new()
+	_cells_tex.create_from_images(layers)
+	return _cells_tex
+
+
 func _layers_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GROUND_SHADER
+	var cells := cells_texture()
+	if cells != null:
+		m.set_shader_parameter("ground_cells", cells)
+		m.set_shader_parameter("ground_cells_n", cells)
+		m.set_shader_parameter("cells_on", 1.0)
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(layers_dir + "layers.json"))
 	var want := layer_slots.duplicate()
 	if not near_crust.is_empty():
