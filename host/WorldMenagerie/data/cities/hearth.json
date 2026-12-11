@@ -1,0 +1,277 @@
+{
+ "name": "Hearthdeep",
+ "note": "An original scene: the last city, kilometres down beside the planet's heat, drawn as a cutaway column of rock from the engineering hall to the surface. Seen from outside, the near half is cut away and the cut rock drawn (section.js). Every shape is this project's own geometry. Built by src/hearth/ on the starship page (src/starship/page.js); 'deep' holds its seed. y is up; the surface is at 3600 m and the city between -1820 and -500.",
+ "attribution": "Hearthdeep is an original scene: geometry and textures in src/hearth/. No assets used.",
+ "view0": {
+  "az": 0.7,
+  "el": 0.06,
+  "d": 15500,
+  "tx": 0,
+  "ty": 600,
+  "tz": 0
+ },
+ "views": {
+  "The whole column": {
+   "az": 0.7,
+   "el": 0.06,
+   "d": 15500,
+   "tx": 0,
+   "ty": 600,
+   "tz": 0
+  },
+  "The surface and the Harvest": {
+   "az": 0.5,
+   "el": 0.12,
+   "d": 9000,
+   "tx": 0,
+   "ty": 4300,
+   "tz": 0
+  },
+  "The shaft head": {
+   "az": 1.0,
+   "el": 0.18,
+   "d": 2600,
+   "tx": 0,
+   "ty": 3750,
+   "tz": 0
+  },
+  "A spire's crown": {
+   "az": 0.9,
+   "el": 0.05,
+   "d": 1500,
+   "tx": 1700,
+   "ty": 5400,
+   "tz": 1600
+  },
+  "The storm": {
+   "az": 0.6,
+   "el": -0.35,
+   "d": 5200,
+   "tx": 0,
+   "ty": 5200,
+   "tz": 0
+  },
+  "The Lookout": {
+   "az": 2.6,
+   "el": 0.6,
+   "d": 170,
+   "tx": 583,
+   "ty": 3610,
+   "tz": 2101
+  },
+  "The long rise": {
+   "az": 0.9,
+   "el": 0.05,
+   "d": 5200,
+   "tx": 0,
+   "ty": 2100,
+   "tz": 0
+  },
+  "The shaft steel": {
+   "az": 2.4,
+   "el": -0.25,
+   "d": 1500,
+   "tx": 0,
+   "ty": 2250,
+   "tz": 0
+  },
+  "The Halfway House": {
+   "az": 3.5,
+   "el": 0.14,
+   "d": 420,
+   "tx": 1423,
+   "ty": 1720,
+   "tz": 815
+  },
+  "The Glass Vein": {
+   "az": 2.9,
+   "el": 0.1,
+   "d": 420,
+   "tx": 1678,
+   "ty": 2200,
+   "tz": -202
+  },
+  "The dock": {
+   "az": 0.4,
+   "el": 0.14,
+   "d": 4300,
+   "tx": 0,
+   "ty": -100,
+   "tz": 0
+  },
+  "The dock floor": {
+   "az": 1.307,
+   "el": 0.26,
+   "d": 1150,
+   "tx": 0,
+   "ty": -330,
+   "tz": 0
+  },
+  "A runner in its cradle": {
+   "az": 1.42,
+   "el": 0.3,
+   "d": 330,
+   "tx": 682,
+   "ty": -350,
+   "tz": 675
+  },
+  "The seventh hull": {
+   "az": 3.1,
+   "el": 0.3,
+   "d": 360,
+   "tx": -691,
+   "ty": -350,
+   "tz": 694
+  },
+  "The city": {
+   "az": 0.5,
+   "el": 0.1,
+   "d": 3900,
+   "tx": 0,
+   "ty": -1080,
+   "tz": 0
+  },
+  "The terraces": {
+   "az": 1.9,
+   "el": 0.3,
+   "d": 900,
+   "tx": -653,
+   "ty": -1300,
+   "tz": -619
+  },
+  "The well and the bridges": {
+   "az": 0.2,
+   "el": 0.62,
+   "d": 900,
+   "tx": 0,
+   "ty": -1400,
+   "tz": 0
+  },
+  "The Hangings": {
+   "az": 0.9,
+   "el": -0.16,
+   "d": 800,
+   "tx": -556,
+   "ty": -610,
+   "tz": -643
+  },
+  "The market": {
+   "az": 4.45,
+   "el": 0.45,
+   "d": 300,
+   "tx": 158,
+   "ty": -1535,
+   "tz": 568
+  },
+  "The school and the court": {
+   "az": 0.95,
+   "el": 0.4,
+   "d": 340,
+   "tx": -299,
+   "ty": -1390,
+   "tz": -683
+  },
+  "The Gloaming garden": {
+   "az": 4.6,
+   "el": 0.35,
+   "d": 330,
+   "tx": 74,
+   "ty": -1110,
+   "tz": 1047
+  },
+  "An Incline": {
+   "az": 5.6,
+   "el": 0.15,
+   "d": 520,
+   "tx": -958,
+   "ty": -1090,
+   "tz": 287
+  },
+  "The Ninth Ledge": {
+   "az": 4.1,
+   "el": 0.1,
+   "d": 560,
+   "tx": 954,
+   "ty": -630,
+   "tz": 1334
+  },
+  "The Moot and the Hearthstone": {
+   "az": 0.72,
+   "el": 0.5,
+   "d": 470,
+   "tx": 0,
+   "ty": -1800,
+   "tz": 0
+  },
+  "The engineering hall": {
+   "az": 0.6,
+   "el": 0.1,
+   "d": 3900,
+   "tx": 0,
+   "ty": -2180,
+   "tz": 0
+  },
+  "The heat trench": {
+   "az": 0.52,
+   "el": 0.32,
+   "d": 950,
+   "tx": 0,
+   "ty": -2450,
+   "tz": 0
+  },
+  "The turbines": {
+   "az": 5.0,
+   "el": 0.2,
+   "d": 520,
+   "tx": 0,
+   "ty": -2380,
+   "tz": 1150
+  },
+  "The watch room": {
+   "az": 3.42,
+   "el": 0.16,
+   "d": 330,
+   "tx": -248,
+   "ty": -2178,
+   "tz": 865
+  },
+  "The Deep Heading": {
+   "az": 2.3,
+   "el": 0.25,
+   "d": 225,
+   "tx": 1063,
+   "ty": -2450,
+   "tz": -1169
+  },
+  "The great piers": {
+   "az": 3.3,
+   "el": 0.1,
+   "d": 700,
+   "tx": 965,
+   "ty": -2240,
+   "tz": 527
+  }
+ },
+ "deep": {
+  "seed": 2199
+ },
+ "space": {
+  "stars": 1,
+  "seed": 5,
+  "far": 900000,
+  "starLight": {
+   "colour": "#b8c4d8",
+   "az": 0.6,
+   "el": 1.1,
+   "intensity": 0.45,
+   "ambient": 0.3,
+   "lamp": 0.12
+  },
+  "fill": {
+   "colour": "#ff9a50",
+   "az": 2.6,
+   "el": -0.3,
+   "intensity": 0.15
+  }
+ }
+}

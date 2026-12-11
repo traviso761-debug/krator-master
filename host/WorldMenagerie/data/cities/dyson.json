@@ -1,0 +1,1802 @@
+{
+ "name": "Dyson",
+ "note": "Original work: Mercury taken apart to build a Dyson swarm. Three stages of one industry on the starship page (src/starship/page.js): the works on Mercury (src/dyson/mine.js), the foundry off it (foundry.js) and the swarm round the Sun (swarm.js); the year bar runs the growth model (growth.js) from the 'growth' block. Each stage has its own block of numbers, names and card text.",
+ "attribution": "Dyson: original work, src/dyson/. After the classic sketch of taking Mercury apart (Armstrong and Sandberg, 2013); the engineering is this page's own, and the cards say where it is a guess.",
+ "start": "mine",
+ "radius": 2000,
+ "minD": 4,
+ "startYear": 0,
+ "flySecs": 2.4,
+ "view0": {
+  "az": 0.75,
+  "el": 0.33,
+  "d": 5200,
+  "tx": 0,
+  "ty": 0,
+  "tz": -300
+ },
+ "stages": {
+  "mine": {
+   "name": "The Mercury works",
+   "scale": "the surface, at 78° north · a metre to a unit"
+  },
+  "foundry": {
+   "name": "The foundry",
+   "scale": "97,000 km off Mercury · ten metres to a unit"
+  },
+  "swarm": {
+   "name": "The swarm",
+   "scale": "the inner Solar System · 10,000 km to a unit"
+  },
+  "receiver": {
+   "name": "A receiver station",
+   "scale": "36,000 km above the Earth · ten metres to a unit"
+  },
+  "rectenna": {
+   "name": "A rectenna",
+   "scale": "on the Earth, at 40° north · a metre to a unit"
+  },
+  "grid": {
+   "name": "The grid",
+   "scale": "the Earth at night · a hundred km to a unit"
+  }
+ },
+ "growth": {
+  "mercuryKg": 3.301e+23,
+  "sunW": 3.828e+26,
+  "shells": [
+   0.5,
+   0.66
+  ],
+  "areal": 1.0,
+  "yield": 0.32,
+  "doublingYears": 0.75,
+  "efficiency": 0.2,
+  "humanityW": 19000000000000.0,
+  "collectorM2": 58500.0,
+  "worksKgPerSec": 2000,
+  "_": "areal: kg of swarm per square metre; yield: the share of what is dug that ends in a collector; worksKgPerSec: what one works digs (its driver ships some 45% of that, a 900 kg slug a second). growth.js turns these into the years."
+ },
+ "views": {
+  "Works: overview": {
+   "stage": "mine",
+   "az": 0.75,
+   "el": 0.33,
+   "d": 5200,
+   "tx": 0,
+   "ty": 0,
+   "tz": -300
+  },
+  "Works: the pit": {
+   "stage": "mine",
+   "az": -2.6,
+   "el": 0.45,
+   "d": 1700,
+   "tx": -2600,
+   "ty": -120,
+   "tz": -1400
+  },
+  "Works: in the pit": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.16,
+   "d": 150,
+   "tx": -2400,
+   "ty": -100,
+   "tz": -2200
+  },
+  "Works: crusher and cells": {
+   "stage": "mine",
+   "az": 2.2,
+   "el": 0.3,
+   "d": 650,
+   "tx": -900,
+   "ty": 10,
+   "tz": -1000
+  },
+  "Works: the solar furnace": {
+   "stage": "mine",
+   "az": -0.3,
+   "el": 0.22,
+   "d": 1700,
+   "tx": 500,
+   "ty": 80,
+   "tz": -2200
+  },
+  "Works: mill and slug press": {
+   "stage": "mine",
+   "az": 1.0,
+   "el": 0.3,
+   "d": 750,
+   "tx": 500,
+   "ty": 10,
+   "tz": -450
+  },
+  "Works: slag haulers": {
+   "stage": "mine",
+   "az": 2.0,
+   "el": 0.35,
+   "d": 750,
+   "tx": -1300,
+   "ty": 0,
+   "tz": 100
+  },
+  "Driver: the yard": {
+   "stage": "mine",
+   "az": -1.6,
+   "el": 0.62,
+   "d": 11000,
+   "tx": 2000,
+   "ty": 0,
+   "tz": 7000
+  },
+  "Driver: the breech": {
+   "stage": "mine",
+   "az": 2.4,
+   "el": 0.18,
+   "d": 280,
+   "tx": 900,
+   "ty": 15,
+   "tz": 1400
+  },
+  "Driver: along the rail": {
+   "stage": "mine",
+   "az": 3.1,
+   "el": 0.06,
+   "d": 110,
+   "tx": 1500,
+   "ty": 16,
+   "tz": 1400
+  },
+  "Driver: the muzzle": {
+   "stage": "mine",
+   "az": 1.9,
+   "el": 0.12,
+   "d": 420,
+   "tx": 10867,
+   "ty": 15,
+   "tz": 1400
+  },
+  "Works: seed factory and the sixth rail": {
+   "stage": "mine",
+   "az": 0.3,
+   "el": 0.4,
+   "d": 2600,
+   "tx": 300,
+   "ty": 0,
+   "tz": 3000
+  },
+  "Works: panels and radiators": {
+   "stage": "mine",
+   "az": 0.4,
+   "el": 0.3,
+   "d": 3400,
+   "tx": 3500,
+   "ty": 0,
+   "tz": -1500
+  },
+  "Works: the station and the seed": {
+   "stage": "mine",
+   "az": 1.2,
+   "el": 0.35,
+   "d": 1300,
+   "tx": -900,
+   "ty": 0,
+   "tz": 1200
+  },
+  "Foundry": {
+   "stage": "foundry",
+   "az": 0.9,
+   "el": 0.3,
+   "d": 620
+  },
+  "Foundry: Mercury behind": {
+   "stage": "foundry",
+   "az": 0.5,
+   "el": 0.65,
+   "d": 2600
+  },
+  "Foundry: collectors leaving": {
+   "stage": "foundry",
+   "az": -0.4,
+   "el": 0.2,
+   "d": 5200
+  },
+  "Swarm: year 0": {
+   "stage": "swarm",
+   "year": 0,
+   "az": 0.7,
+   "el": 0.55,
+   "d": 32000,
+   "filter": "white"
+  },
+  "Swarm: year 28": {
+   "stage": "swarm",
+   "year": 28,
+   "az": 0.7,
+   "el": 0.45,
+   "d": 30000,
+   "filter": "white"
+  },
+  "Swarm: whole, from outside": {
+   "stage": "swarm",
+   "year": 34,
+   "az": 0.7,
+   "el": 0.35,
+   "d": 40000,
+   "filter": "white"
+  },
+  "Swarm: inside it": {
+   "stage": "swarm",
+   "year": 34,
+   "az": 0.4,
+   "el": 0.25,
+   "d": 4200,
+   "filter": "white"
+  },
+  "Swarm: the Sun, close": {
+   "stage": "swarm",
+   "year": 0,
+   "az": 0.5,
+   "el": 0.2,
+   "d": 230,
+   "filter": "white"
+  },
+  "Swarm: the Sun in H-alpha": {
+   "stage": "swarm",
+   "year": 0,
+   "az": 0.5,
+   "el": 0.2,
+   "d": 230,
+   "filter": "ha"
+  },
+  "Foundry: the catcher": {
+   "stage": "foundry",
+   "az": 2.6,
+   "el": 0.25,
+   "d": 260,
+   "tx": -185,
+   "ty": 30,
+   "tz": -10
+  },
+  "Foundry: the crew wheel and the freighter": {
+   "stage": "foundry",
+   "az": -2.2,
+   "el": 0.3,
+   "d": 200,
+   "tx": -60,
+   "ty": 0,
+   "tz": -70
+  },
+  "Foundry: the beam test": {
+   "stage": "foundry",
+   "az": -1.2,
+   "el": 0.3,
+   "d": 300,
+   "tx": 270,
+   "ty": -120,
+   "tz": 60
+  },
+  "Foundry: the next foundry, being built": {
+   "stage": "foundry",
+   "az": -1.9,
+   "el": 0.35,
+   "d": 330,
+   "tx": -90,
+   "ty": 330,
+   "tz": -260
+  },
+  "Works: the spaceport": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Works: hangar, switchyard and night store": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the shuttle and the tug hangar": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: a trim station": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Swarm: year 24, the beams and the front": {
+   "stage": "swarm",
+   "year": 24,
+   "az": 0.9,
+   "el": 0.75,
+   "d": 27000,
+   "filter": "white"
+  },
+  "Foundry: a collector, close": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 48,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Receiver: the station": {
+   "stage": "receiver",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Receiver: the transmitter and the Earth": {
+   "stage": "receiver",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Receiver: the laser receiver": {
+   "stage": "receiver",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Receiver: the Earth and the ring": {
+   "stage": "receiver",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Rectenna: the field": {
+   "stage": "rectenna",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Rectenna: under the panels": {
+   "stage": "rectenna",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Rectenna: a converter station": {
+   "stage": "rectenna",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "Rectenna: from the village": {
+   "stage": "rectenna",
+   "year": 30,
+   "az": 0,
+   "el": 0.3,
+   "d": 500
+  },
+  "The grid: the Earth at night": {
+   "stage": "grid",
+   "year": 18,
+   "az": 0,
+   "el": 0.3,
+   "d": 230
+  },
+  "The grid: the ring of stations": {
+   "stage": "grid",
+   "year": 18,
+   "az": 0,
+   "el": 0.3,
+   "d": 230
+  },
+  "Swarm: among the collectors": {
+   "stage": "swarm",
+   "year": 34,
+   "az": 0.2,
+   "el": 0.3,
+   "d": 700,
+   "tx": 8677,
+   "ty": 0,
+   "tz": 0,
+   "filter": "white"
+  },
+  "Foundry: in the crew wheel": {
+   "stage": "foundry"
+  },
+  "Foundry: the ring's arms": {
+   "stage": "foundry"
+  },
+  "Foundry: an old collector": {
+   "stage": "foundry"
+  },
+  "Works: crew at the station": {
+   "stage": "mine"
+  },
+  "Works: an electrolysis cell, cut away": {
+   "stage": "mine"
+  },
+  "Works: the radio telescope": {
+   "stage": "mine"
+  },
+  "Works: hollows": {
+   "stage": "mine"
+  },
+  "Works: boulders at a young crater": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Works: overburden and the dozers": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Works: prospecting": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Works: the road being made": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Mercury: the scarp": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Mercury: the basin and its peak": {
+   "stage": "mine",
+   "az": 0,
+   "el": 0.3,
+   "d": 700,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the film line": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: furnaces and dishes": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the stores and the spine": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the radiators": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: slag in its net": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the yard": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the assembly lines": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the robot arms": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the launch platforms": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the melt shop and the mills": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: metal in": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: parts in": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: packs out": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: the shops and the dock": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  },
+  "Foundry: ion engines": {
+   "stage": "foundry",
+   "az": 0,
+   "el": 0.3,
+   "d": 200,
+   "tx": 0,
+   "ty": 0,
+   "tz": 0
+  }
+ },
+ "space": {
+  "seed": 31,
+  "stars": 4200,
+  "starSize": 1600,
+  "far": 1500000,
+  "starLight": {
+   "colour": "#fff6ea",
+   "az": 0.6,
+   "el": 0.25,
+   "intensity": 2.2,
+   "ambient": 0.35,
+   "lamp": 0.25
+  },
+  "fill": {
+   "colour": "#806a5a",
+   "az": -2.2,
+   "el": -0.5,
+   "intensity": 0.25
+  },
+  "bodies": [],
+  "nebulae": []
+ },
+ "mine": {
+  "seed": 1974,
+  "sun": {
+   "az": -0.9,
+   "el": 0.2
+  },
+  "sunI": 3.4,
+  "driver": {
+   "speed": 4400,
+   "g": 300,
+   "brakeG": 600,
+   "interval": 1,
+   "slugKg": 900,
+   "bucketKg": 300,
+   "rails": 6,
+   "laying": 5,
+   "laid": 0.6
+  },
+  "view": {
+   "az": 0.75,
+   "el": 0.33,
+   "d": 5200,
+   "tx": 0,
+   "ty": 0,
+   "tz": -300
+  },
+  "chartTitle": "What a tonne of Mercury's crust becomes",
+  "chartNote": "Roughly, by mass, from MESSENGER's spectrometers: a crust rich in magnesium and sulfur and poor in iron. Under it, a core four fifths of the planet's radius is iron.",
+  "composition": [
+   [
+    "Oxygen",
+    42,
+    "propellant, air; most let go",
+    "#8fb0ff"
+   ],
+   [
+    "Silicon",
+    25,
+    "solar cells, glass",
+    "#b0a8d8"
+   ],
+   [
+    "Magnesium",
+    11,
+    "frames, alloys",
+    "#c8c8c0"
+   ],
+   [
+    "Aluminium",
+    7,
+    "the mirror film",
+    "#e8e8f0"
+   ],
+   [
+    "Calcium",
+    5,
+    "slag, slug casings",
+    "#a89a88"
+   ],
+   [
+    "Sulfur",
+    3,
+    "refining acid",
+    "#e8d070"
+   ],
+   [
+    "Iron",
+    2,
+    "coils, motors",
+    "#b8703c"
+   ],
+   [
+    "The rest",
+    5,
+    "sodium, potassium, titanium…",
+    "#7a7068"
+   ]
+  ],
+  "names": {
+   "ground": "Mercury's north polar plains",
+   "pit": "The pit",
+   "excavator": "A bucket-wheel excavator",
+   "belt": "The belts",
+   "crusher": "The crusher and separator",
+   "cells": "Molten regolith electrolysis",
+   "oxygen": "The oxygen",
+   "furnace": "The solar furnace",
+   "heliostats": "The heliostats",
+   "mill": "The rolling mill and film line",
+   "press": "The slug press",
+   "driver": "The driver yard",
+   "slugs": "The slug belt",
+   "haulers": "The slag haulers",
+   "slag": "The slag heaps",
+   "panels": "The thin-film panels",
+   "radiators": "The radiators",
+   "lines": "The power lines",
+   "seed": "The seed factory",
+   "station": "The control station",
+   "lander": "The seed lander",
+   "roads": "The roads",
+   "roaster": "The roaster",
+   "crane": "The ladle crane",
+   "rover": "Crew rovers",
+   "ramp": "The haul ramp",
+   "benchbelt": "Bench conveyors",
+   "spaceport": "The spaceport",
+   "hopper": "The crew hopper",
+   "iceroad": "The ice road",
+   "nightstore": "The night store",
+   "switchyard": "The switchyard",
+   "hangar": "The maintenance hangar",
+   "comms": "The dishes",
+   "spares": "The spares yard",
+   "second": "The second works, 30 km off",
+   "robots": "Coil robots",
+   "cleaner": "Cleaning rigs",
+   "suits": "Crew, at a person's scale",
+   "greenhouse": "Greenhouse, under the slag",
+   "sodium": "Sodium and sulfur, escaping",
+   "hollows": "Hollows",
+   "cutaway": "An electrolysis cell, cut away",
+   "radio": "Radio telescope, on a crater rim",
+   "boulders": "Boulders",
+   "overburden": "Overburden",
+   "paver": "The road being made",
+   "prospect": "Prospecting the next pit",
+   "scarp": "A lobate scarp",
+   "basin": "A basin with a central peak"
+  },
+  "cards": {
+   "ground": "Smooth volcanic plains at about 78° north, peppered with craters. Mercury turns once in 59 days and goes round the Sun in 88, so its solar day is 176 Earth days long; its axis is almost upright, so up here the Sun never climbs more than about 12° and goes round the sky once a solar day. That is why the works are here: power nearly all the time from panels stood upright, shadows kilometres long to put radiators in, and, a few hundred kilometres north in the floors of the polar craters that never see the Sun, ice.",
+   "pit": "The first mine: an open pit about 2.5 km long and 1.6 wide, 234 m deep in nine benches of 26 m, its edge following the ground rather than a compass. The regolith here is broken rock and glass dust from four billion years of impacts, and needs no blasting for the first tens of metres; nor is there water to pump out, the curse of deep pits on Earth. The faces stand at about 45°: in 0.38 of the Earth's gravity the rubble's own cohesion counts for more, and they could stand a little steeper, but no one yet knows how Mercury's regolith behaves at depth. The banding in the faces is the layers they cut: lava flows and the ejecta of old impacts. A mine of the last years would not look like this: by then the industry is taking the planet apart from the top down, a continent at a time.",
+   "excavator": "A bucket-wheel excavator, less than half the size of the largest on Earth: the wheel turns, its buckets cut the bench face as the boom slews slowly across it, and the spoil goes back along the counter-boom to the bench conveyor. It advances a few metres an hour. Electric, slow and nearly unbreakable; and here, in 0.38 of the Earth's gravity, light: too light, in fact, since a digger needs weight to push against, so these carry slag ballast in their counterweights. With no air, the grit that spills off the wheel flies in clean arcs and lands at once: no dust cloud, but nothing to settle what is stirred up either, and the fine glassy dust that clings to everything is the worst wear on the machines. Every part of it after the first few was made on Mercury.",
+   "belt": "Belt conveyors carry the regolith up the pit face to the crusher and on to the roaster and the cells: on Earth the cheapest way to move rock any distance, and here there is no weather to cover them from. The incline belt runs at five metres a second.",
+   "crusher": "Breaks the regolith to gravel and sorts it: magnets pull out the iron grains the impacts have left in it, sieves take the fines, and the gravel goes on to the roaster.",
+   "cells": "Molten regolith electrolysis: the rock is melted at about 1,600 °C and a current run through it, as aluminium is made on Earth but with no carbon to burn. Oxygen bubbles off the anode; iron first, then silicon, then aluminium, magnesium and titanium are reduced at the cathode and tapped off, the order set by the voltage. It is the most power-hungry step of all, and the one most studied for the Moon (NASA and others have run lab cells since the 2000s). The tops glow because they are open to space. On Mercury the iron is the least of it: its crust holds under two per cent; what the cells make is mostly silicon, magnesium and aluminium.",
+   "oxygen": "Oxygen is more than two fifths of everything dug, by mass. Some is kept, for the people and as propellant for the collectors' engines, shipped up liquid in the slugs; the rest has nowhere to go and is let out, to be carried off by the solar wind: a faint tail of oxygen streaming away from Mercury, as its sodium does now.",
+   "furnace": "A tower 150 m high with a receiver at its top, lit by the field of mirrors round it: the heat for melting, for the mill and the casting, cheaper than turning sunlight to electricity and back. Mercury's orbit is eccentric, so a mirror here catches between 4.6 and 10.6 times the sunlight it would at the Earth: 6.3 kW a square metre at aphelion, 14.5 at perihelion.",
+   "heliostats": "{helioN} mirrors, each turning to keep the Sun's reflection on the receiver: its face halfway between the way to the Sun and the way to the tower. The Sun goes all the way round the sky here, so the field goes all the way round the tower: at any hour the mirrors on the far side from the Sun do most of the work, turned nearly square to it, and those on the near side least, nearly flat. On average a mirror catches {helioCos}% of the light it could; the field delivers about {helioMW} MW of heat.",
+   "mill": "Ingots from the cells are rolled here to foil, and coated, in vacuum, with the thin-film cells that will turn sunlight to power. Most of the collectors' film is made off Mercury in the foundry; this line makes the panels for the works themselves, and the foil packed into the slugs.",
+   "press": "Packs what the driver is to throw into slugs of {slug} kg: foil rolls, ingots, finished parts and tanks of liquid oxygen for the collectors' engines, cased in cast slag. The works digs about 2 tonnes a second; some 45% of it leaves in slugs, the oxygen let go or kept as propellant, the rest slag.",
+   "driver": "Six coilguns round one magazine, each {len} km long, at headings sixty degrees apart. A bucket carrying a {slug} kg slug is pushed down the rail by coils switched on just ahead of it, at {g} g for {te} seconds, and leaves at {v} km a second, a little over Mercury's escape speed of 4.25. Steel and packed foil take that easily: O'Neill's third model driver, in 1979, ran at 1,800 g. At the muzzle the bucket lets go and brakes over the next {brake} km at {bg} g, its energy run back into the flywheels, then crosses to the track beside the rail and comes home. One shot a second: {gj} GJ in each slug, some {gw} GW drawn while the rail fires.\n\nWhy six. Mercury is not locked to the Sun: it turns three times for every two trips round it, so its solar day is 176 Earth days, and a rail fixed to the ground points a different way as that day goes round. And from this far north, at a speed barely over escape, Mercury's gravity bends each slug's path round by about 61 degrees before it is clear: every slug leaves heading south of Mercury's orbit, at 1.1 km a second, and only the horizontal part of its heading is left to aim with. The foundry waits where that brings the stream when the rail points at the Sun's bearing. As the Sun moves round the sky the next rail takes over, each for {days} days in turn; while the sixth is still being laid, the works is idle for a sixth of every solar day.\n\nSlow motion shows the rail that fires at a twentieth of the speed. A slug in flight is only drawn as a glint: with no air there is no glow, no flash and no sound.",
+   "slugs": "Slugs of {slug} kg on the belt from the press to the yard, a slug a second: {mt} million tonnes a year from this works. The belt runs at 6 m a second, the 7 km in twenty minutes.",
+   "haulers": "Electric haulers take the slag from the cells to the heaps in insulated pots, still glowing. Slag is most of what comes out of the cells: calcium, magnesium and silicon oxides, a dark glass when it cools. It is not waste for long: cast, it is the slugs' casings, the works' foundations and their shielding.",
+   "slag": "Heaps of dark slag glass, still hot where the latest pots have been tipped.",
+   "panels": "Thin-film cells on light wire frames, {pvN} of them, turned to follow the Sun round the sky. Square to Mercury's Sun a panel runs at some 270 °C, too hot for its cells; these are tilted {pvOff}° back from it, as MESSENGER's were, which takes less than half the light and keeps them near 160 °C, and lays them almost flat, so the rows hardly shade each other. About {pvKm2} square kilometres here, giving some {pvGW} GW. That is a small part of what the works needs: the cells and the driver together draw around 40 GW, and most of the fields that feed them stand beyond what is drawn here.",
+   "radiators": "Everything the works use ends as heat, and the only way to shed heat in a vacuum is to radiate it. These fins stand edge-on to the Sun, so it does not warm them, and see only the black sky and the ground; and the ground here is not cold, at some 130 °C where the low Sun reaches it, so the fins run hotter than that to work at all. The cells alone would need square kilometres of them.",
+   "lines": "Power lines from the panels to the cells and on to the yard's flywheels: no weather, so no insulators to speak of.",
+   "seed": "The point of the whole works. This hall makes more excavators, more haulers, more cells, more coils, more panels, and more seed factories, out of what the works produce: here its coil line is feeding the yard's sixth rail, laid coil by coil from the magazine outward. The model on this page is that the industry doubles every nine months (Doubling time in the plan). Nothing like it has been built: the nearest are Earth's own factories, which make most of the machines that make them, but with millions of people in the loop.",
+   "station": "The control station: crew quarters under metres of regolith against the Sun's radiation and flares, an antenna to the Earth, a few dozen people watching machines that mostly run themselves, with a light-lag of four to fourteen minutes each way.",
+   "lander": "Where it started: year 0, the seed. A lander set down a few thousand tonnes of machines, enough to build the first small works, which built the next. Everything else on this page was made on Mercury.",
+   "roads": "Graded roads of compacted regolith: the haulers' loop, the crew's road to the yard, and the ways between the sites.",
+   "roaster": "A rotary kiln 150 m long, turning once a minute. Mercury's crust is odd: poor in iron but rich in sulfur (a few per cent) and in carbon, as graphite, which is why it is so dark. Both would foul the electrolysis cells, so the gravel is roasted first at about 1,000 °C: the sulfur comes off as vapour and is condensed in the tower to a yellow heap, the graphite is kept for steelmaking. Sodium and potassium boil off too, as they do from Mercury's surface now.",
+   "crane": "A ladle crane: a gantry on rails over both rows of cells, its trolley carrying a ladle of molten metal from the taps to the casting end. Metal at 1,600 °C, in a vacuum: it is the one place where the works' light is its own.",
+   "rover": "Pressurised rovers, the crew's way between the station and the yard. A few dozen people run this works; most of what they do is repair.",
+   "benchbelt": "Bench conveyors: one along each working bench, from its excavator to the foot of the incline belt, on short frames that are shifted sideways as the face moves back. The hopper at the end of each drops onto the incline belt.",
+   "ramp": "The haul ramp spirals 3.6 radians round the wall from the edge to the floor, at about one in ten: cut into the benches where they stand above it, built up where they fall below. The ore leaves by belt; the ramp is for the service trucks, the fuel-less electric ones that carry spares, crews in suits and the excavators' new buckets.",
+   "spaceport": "The spaceport: three pads of sintered regolith, each in a ring of bermed spoil, so the grit a rocket blasts off the ground (which leaves at hundreds of metres a second, and has no air to stop it) cannot sandblast the works. The crew hopper stands on one, a cargo lander on another. The propellant is local: oxygen from the cells, hydrogen from the ice road's water, kept as liquids in spheres under a sunshade.",
+   "hopper": "The crew hopper: the one way up to the foundry. Mercury has no air, so it needs no wings or heat shield; it does need some 4.3 km/s to leave Mercury's pull, on liquid hydrogen and oxygen made here. It flies every few weeks: people, instruments, the odd part the foundry cannot make.",
+   "iceroad": "The ice road, 510 km north to the pole. In the floors of Mercury's polar craters the Sun has not shone for a billion years, and they hold ice, some of it metres thick under a dark crust (seen by radar from the Earth and by MESSENGER). Tankers bring the water down to the spaceport: it is the crew's water and air, and split, the hoppers' hydrogen.",
+   "nightstore": "The night store. Mercury turns so slowly that a day here lasts 176 Earth days: 88 of sunlight, 88 of night. Through the night the pit, the cells and the driver stop, and the foundry runs on its stock of metal. What must not stop (the crew's station, the cells' frozen melt kept from cracking, the instruments) runs on heat banked by day: blocks of sintered regolith, heated to some 700 C, giving it back through a heat engine. Regolith is free here and holds heat well enough; the mass makes up for the rest.",
+   "switchyard": "The switchyard: the panels' direct current comes in on the lines, is broken into feeders and stepped down by DC converters (the finned boxes) to the few volts and the huge currents the electrolysis cells want. Breakers, busbars, and nothing that needs oil: transformer oil would boil off in the vacuum.",
+   "hangar": "The maintenance hangar. Nothing lasts here: the dust is glass, sharp and charged, and gets into every bearing; a bucket wheel's teeth wear through in weeks. Here wheels, buckets and haulers come in to be mended, mostly by robots, with a few of the crew in suits. The roof is a sunshade and the floor is graded flat; there is no air to keep in.",
+   "comms": "The dishes: to the Earth (seen from Mercury anywhere in the sky, since the Earth's orbit is outside Mercury's), to the foundry and to the relays. When the Sun lies between Mercury and the Earth the link goes quiet for days, and the works run on their orders.",
+   "spares": "The spares yard: what the seed factory has made and the works will want, kept in the open. Nothing rusts here, and nothing needs a roof but against the Sun's heat: the stacker crane runs on a gantry over the rows.",
+   "second": "The works' first copy, laid out by its seed factory 30 km away: at night a line of lamps on the horizon. By year 5 there are a hundred; by year 10, ten thousand: the doubling seen from the ground.",
+   "robots": "Robots walking the firing rail, testing each coil and swapping the ones that have failed: a rail has thousands of coils and fires a slug a second, so something is always wearing out.",
+   "cleaner": "Gantries that ride the panel rows and lift the dust off with a travelling electric field (an 'electrodynamic screen'): no water, no brushes. Mercury's dust is charged by sunlight and clings.",
+   "suits": "A crew in suits outside the station: people are a few dozen here, inspecting and deciding, while the machines do the work. The figures are to scale: a person is 1.8 m.",
+   "greenhouse": "A greenhouse buried under two metres of slag for shielding, lit by violet LEDs (red and blue light, what plants use). Food for the crew, and practice for later.",
+   "sodium": "The roaster's spent gases: what is not caught leaks off as sodium and sulfur, pushed away from the Sun by its light as Mercury's own thin sodium exosphere is (its faint tail, seen from the Earth). Drawn much brighter than it is.",
+   "hollows": "Hollows: bright, shallow, young pits where volatile minerals are boiling off into space, found on Mercury by MESSENGER. They are some of the youngest landforms on the planet.",
+   "cutaway": "Inside a cell: the melt at 1600 °C, current from the anode above through it to the floor. Oxygen bubbles up at the anode and is piped off; iron and silicon, heavier, pool at the bottom (silver here) and are tapped.",
+   "radio": "A radio telescope on a crater's rim, kilometres from the works: Mercury has no ionosphere to block the long wavelengths, and its far side would be one of the quietest places in the Solar System.",
+   "boulders": "Rock broken out of the plain by impacts and thrown a few crater-widths. They lie thickest at the rims of the young craters: on an airless world boulders are worn down only by small impacts and by the heat of the day and the cold of the night cracking them, so old craters have few left. The road crews push them aside; the crusher takes the rest.",
+   "overburden": "The top of the plain, broken small by four billion years of impacts. It is fine for paving and for burying things under, and too mixed to be worth smelting first, so dozers push it back from the pit's edge in heaps, to be used when the good rock is gone. With no wind it will stay exactly where it is put.",
+   "paver": "A road made of the ground it crosses. The paver levels the regolith, then melts the top few centimetres with microwaves and lets it set as a dark glassy stone behind it. Sintering lunar and Martian soil this way has been tried on Earth with simulants; the machine here is this page's guess. Its speed is exaggerated: the last stretch is shown laid over and over.",
+   "prospect": "The next pit, not yet dug. Holes are drilled on a grid two hundred metres apart and the cores laid out in order, to find where the rock is richest in metal and poorest in sulfur. The small gold cans are geophones: the drivers' recoil, once a second, is all the shaking they need to hear what is below.",
+   "scarp": "A cliff over a kilometre and a half high. Mercury is mostly iron core, and as the core cooled the whole planet shrank, by up to about seven kilometres in radius; the crust, too big for it, broke and rode up over itself in long curving cliffs like this one. The longest known, Enterprise Rupes, runs about a thousand kilometres. This one is invented.",
+   "basin": "Eighteen kilometres across. Above about ten kilometres on Mercury an impact is big enough that the floor springs back into a peak and the walls slump into terraces, where a smaller one leaves a plain bowl. This one is invented, in the shape of many that MESSENGER mapped."
+  }
+ },
+ "foundry": {
+  "seed": 88,
+  "collectorLife": 90,
+  "view": {
+   "az": 0.9,
+   "el": 0.3,
+   "d": 620
+  },
+  "chartTitle": "A square metre of collector: about 1 kg",
+  "chartNote": "The share of each part, by mass. The film is the least of it: what weighs is turning the light into a beam and pointing it somewhere useful. These shares are this page's guess.",
+  "budget": [
+   [
+    "Film and cells",
+    15,
+    "aluminium, silicon",
+    "#e8e8f0"
+   ],
+   [
+    "Frame, tethers",
+    25,
+    "magnesium alloy",
+    "#c8c8c0"
+   ],
+   [
+    "Converter, emitter",
+    45,
+    "to beam the power",
+    "#d8803a"
+   ],
+   [
+    "Control, sail",
+    15,
+    "attitude, spares",
+    "#8fb0ff"
+   ]
+  ],
+  "names": {
+   "mercury": "Mercury",
+   "truss": "The spine",
+   "catcher": "The catcher",
+   "breaker": "The breaker",
+   "furnace": "The furnaces",
+   "dish": "The concentrators",
+   "film": "The film line",
+   "ring": "The overhaul ring",
+   "collector": "A collector",
+   "panels": "Panels",
+   "radiators": "Radiators",
+   "tug": "A tug",
+   "line": "The converter hall",
+   "crew": "The crew wheel",
+   "freighter": "A freighter from the Earth",
+   "depot": "The oxygen depot",
+   "fab": "The chip fab",
+   "comms": "The dish to the Earth",
+   "beamtest": "The beam test",
+   "next": "The next foundry",
+   "trim": "A trim station",
+   "shuttle": "The Mercury shuttle",
+   "hangar": "The tug hangar",
+   "wreck": "An old collector, kept as a warning",
+   "rolls": "Film, rolled and waiting",
+   "gantry": "The spine crane",
+   "stores": "Stores",
+   "slagnet": "Slag, in a net",
+   "spacewalk": "People outside",
+   "pod": "A work pod",
+   "yard": "The yard",
+   "press": "A rolling mill and its press",
+   "lines": "An assembly line",
+   "arm": "A robot arm",
+   "crane": "A floor crane",
+   "cart": "A cart",
+   "pad": "A launch platform",
+   "melt": "The melt shop",
+   "feed": "A parts belt",
+   "outfeed": "The outfeed",
+   "pack": "A finished pack",
+   "test": "The test stand",
+   "scrap": "The scrap line",
+   "shops": "The shops",
+   "reserve": "Packs in reserve",
+   "engines": "The engine shop and the film folder",
+   "barge": "A barge for the next foundry"
+  },
+  "cards": {
+   "mercury": "Mercury from 97,000 km: 4,880 km across, about three degrees of sky, six times the Moon from the Earth. It is seen gibbous because the foundry is south of Mercury's orbit and toward the Sun. It is denser than any planet but the Earth: four fifths of its radius, and some seven tenths of its mass, is an iron core. Its surface gravity is 0.38 of the Earth's and its escape speed 4.25 km a second, the lowest of any planet: which, with the Sun so close, is why it is the one to take apart.",
+   "truss": "The spine: three kilometres of truss, every member of it rolled from Mercury's magnesium and aluminium. Half a million tonnes with everything on it.",
+   "catcher": "A cone of net 1 km across, spun for stiffness, its mouth to Mercury. The slugs come in one a second (drawn at their real speed for the last 30 km), each hits the net with a flash and slows down the cone to the apex in under a second, then drops into the breaker. The slugs leave the rails at 4.4 km a second and climb out of Mercury's gravity; by this distance they are down to about 1.3 km a second, each with the energy of a fifth of a tonne of TNT. Together they push on the catcher with about 1.2 meganewtons, and that is what holds the foundry here: the push balances Mercury's pull on its half a million tonnes, at this distance and no other. It is a balance on a knife edge (drift outward and the pull weakens), so the foundry trims it by how many slugs a second it lets the rails send. O'Neill's plan for the Moon had a catcher like this at L2.",
+   "breaker": "Where the slugs' casings are broken off and their energy dumped as heat: it is one of the reasons for the radiators.",
+   "furnace": "Each sphere sits at the focus of a mirror nearly 600 m across, facing the Sun: slugs are re-melted and the metal cast, refined and vaporised for the film line, by sunlight alone: up to ten and a half times the Earth's sunlight, at Mercury's closest to the Sun.",
+   "dish": "Concentrators: thin mirror film on a frame, a spherical cap nearly 600 m across, the furnace at its focus.",
+   "film": "Vacuum deposition, with all of space for the vacuum: aluminium is vaporised and laid on a drum a few microns thick, then coated with thin-film cells, and drawn off as a ribbon to the folder at its end. Two micrometres of aluminium weigh 5 grams a square metre.",
+   "ring": "Nothing new leaves from here. Collectors that fail or wear out are brought home to the ring, held at its rim and taken apart by its arms, a panel at a time: the metal goes to the melt shop, the engine and the emitter to be mended. New ones are made down in the yard.",
+   "collector": "A collector: a hexagon 300 m from corner to corner, its face to the Sun, a converter and emitter on its back to beam the power where it is wanted. Nearly six hectares, about 58 tonnes. Sunlight alone could not move it far: at a kilogram a square metre, light pressure gives it a hundred-thousandth of a metre a second each second, and getting out to its orbit would take some ten years. So it drives itself, on an ion engine run from its own cells (a hundred megawatts, once open), with oxygen from the works for propellant: about 9 km a second of change in speed, a quarter of its starting mass in oxygen, and two months on a transfer arc half way round the Sun. The engine's plume is drawn as a long blue-white flame: in fact it would be all but invisible. The whole swarm needs about 1.6 million million million of them.",
+   "panels": "The foundry's own power: panels facing the Sun.",
+   "radiators": "Radiators the size of the foundry, edge-on to the Sun: the furnaces, the breaker and the film line all end as heat.",
+   "tug": "Tugs move spares between the catcher, the furnaces and the hangar, and bring home collectors that have failed.",
+   "line": "The converter hall: each collector's converter, the heavy part of it, wound and cast here and sent down a belt to the third stop on each line. Slugs ride the other way along the spine, from the catcher to the breaker and the furnaces.",
+   "crew": "The crew's wheel: 440 m across, turning twice a minute, which gives about the Earth's gravity at its rim; its axis points at the Sun, so its shading side is always the same. Some sixty people live here, under a metre of slag against the radiation, and mostly mend things. Twice a minute is about as fast as people can turn without feeling it.",
+   "freighter": "A freighter from the Earth, docked at the wheel's hub. What it brings is small and precious: people, chips, instruments, the odd part nothing here can make yet. It goes home nearly empty: the trade is all one way until the swarm is beaming power back.",
+   "depot": "The oxygen depot: liquid oxygen, come up in the slugs from the works, kept in insulated spheres in the shade and piped down to the yard and along under its edge to the launch platforms, where each collector is filled. A quarter of a collector's starting mass is this oxygen, its engine's propellant.",
+   "fab": "The chip fab. A collector's converter needs control chips, and chips are the hardest thing an industry makes: the first foundries had them sent from the Earth, in the freighters. This fab makes coarse ones (old line widths, which radiation is kinder to anyway) from Mercury's silicon; the fine ones still come from home.",
+   "comms": "The dish to the Earth: telemetry and orders, four to fourteen minutes each way. The foundry runs itself between them.",
+   "beamtest": "The beam test. One collector from each batch is kept back on a tether and tries its emitter on a rectenna, a mesh of antennas a few hundred metres off: if the beam is not where it should be, or not as strong, the batch is called back. The beam is drawn blue; a microwave beam would not be seen.",
+   "next": "The next foundry, being built a few kilometres off: half its spine, its first furnace, the frame of its ring, and the tugs bringing it parts from this one. The foundries build their own successors as the works on Mercury build theirs, and both double every nine months. The flashes are welding: electron-beam welding needs a vacuum, and here it has one for free.",
+   "trim": "A trim station on the stream. The rails' aim scatters each slug by some metres per thousand kilometres, too much for the net. Each slug leaves the driver carrying a charge; stations along the stream track it by radar and, as it passes through their ring of electrodes, push it a few millimetres a second sideways. The last ones are a few kilometres from the catcher.",
+   "shuttle": "The Mercury shuttle: the crew hopper from the works, come up to its port on the spine. The climb from Mercury takes it some 4.3 km/s; the main engine burns far off, and here only its thrusters puff.",
+   "hangar": "The tug hangar: an open frame where the tugs are refuelled with Mercury's oxygen and mended. Nothing needs walls in a vacuum but a sunshade.",
+   "wreck": "One of the first collectors, brought back after five years at 0.5 AU: its film dulled and pitted by micrometeorites (a few holes a square metre a year, each smaller than a grain of sand), a corner torn. The cells lose a percent or two a year; a collector's life is decades, and then it comes back here to be melted.",
+   "rolls": "Finished film on its rolls, each a few collectors' worth. A roll is opened only in the folder: the film is microns thick, and once open it is a sail.",
+   "gantry": "A crane that straddles the spine and runs along it on rails. With no weight to lift, its work is stopping things: a ten-tonne module moves at a push and has to be caught.",
+   "stores": "Everything that cannot be made here yet, in the order it will be wanted, and everything that can, waiting its turn. They are kept in the panels' shade, where nothing heats and cools.",
+   "slagnet": "What the furnaces could not use. Thrown away loose it would be a cloud of shot on an orbit someone else has to cross, so it is kept in a net until there is enough to press into a block and send off with a tug, on a path that ends in the Sun or back on Mercury.",
+   "spacewalk": "Suits are for what a pod's arms cannot do. The foundry is three kilometres long; a person is the size of one of its bolts.",
+   "pod": "One person, two arms and a window: for work that would take longer to suit up for than to do. The blue lights round them are inspection drones, which do nothing but look for cracks.",
+   "yard": "Three decks side by side, 3.7 km by 1.3, open to the sky because there is no weather to keep out, and tipped toward the Sun so that the light rakes across them. Every collector that leaves the foundry is made here. Metal comes in at the west end and parts from the back; packs go out along the front. Nothing here has weight, so the belts and rollers grip what they carry with magnets, and people clip on. The yard runs about forty times faster here than it would: a pack every three seconds, for one every two minutes.",
+   "press": "A billet from the mould goes through five stands of rolls, longer, thinner and cooler at each, then through the shear and into the press, which stamps it into a collector's frame. One goes in each time the line moves. With no air to carry heat off, it cools only by glowing; the dark fins over the end of the mill take the glow up. Clean metal pressed on clean metal in a vacuum welds itself together, so the rolls and dies are coated.",
+   "lines": "Thirteen stops. The line stands for nine seconds while the arms work, then moves on one place: the frame first, the converter at the third stop, the emitter at the sixth, tanks and engine at the ninth, and the folded film at the eleventh. The last two are for welding and checking.",
+   "arm": "One of a hundred and twenty-eight: a hundred and four on the lines and the rest at the benches in the shops. Half pick a part off the feeder behind them and set it on the work; half weld. Welding needs no shielding gas here, since there is no air to keep out. Each arm is about ninety metres long, because what it builds opens to three hundred.",
+   "crane": "It straddles the whole floor and carries what is too big for a cart. The load weighs nothing but still has all its mass, so the hook is a clamp that can push as well as pull, and the crane starts and stops gently.",
+   "cart": "Parts to the arms, packs to the platforms, scrap back to the furnaces. They keep to the right.",
+   "pad": "Each pack rides in along the outfeed and waits while the tower's arms fill its tanks with oxygen. The arms swing back and three short coil rails throw it clear: there is no engine blast, because a plume here would coat everything in sight. Well out from the floor it unfolds, turns its face to the Sun and lights its ion engine. Five platforms, one launch every three seconds, as fast as the lines finish.",
+   "melt": "Melt from the solar furnaces runs down a covered runner to a holding furnace and along a channel to four vessels, one to a line, which tip in turn into the moulds below. With no weight to pour it, a melt would be pushed, not poured: pumped by magnetic fields, as aluminium works on the Earth already do. It is drawn pouring because that is easier to read.",
+   "feed": "Parts in. Converters, emitters, engines and folded film each come down from their own shop on the spine, cross over all four lines, and drop by lift to the belts behind the arms, just ahead of the stop where they are fitted. Follow one down and you can see where it goes on.",
+   "test": "The end of the line. Each pack waits under the arch while it is X-rayed and its circuits are tried; a green lamp passes it to the outfeed.",
+   "outfeed": "Packs out. The four lines finish in turn, one pack every three seconds, so they join the one belt without ever meeting. Each rides along the front of the yard and turns off to its own platform. Follow any pack: it is the same one that is launched.",
+   "pack": "A collector, folded: sixty metres across, and three hundred when it opens. Frame, converter, emitter, tanks and engine, and the film on top under its straps.",
+   "scrap": "Nothing is thrown away that can be melted. Offcuts from the presses and parts that fail their tests ride west again to the bunker in the melt shop, and go round once more.",
+   "shops": "Three open bays under a sawtooth of solar panels, where arms at benches finish the parts too fine for the lines: valves, motors, antenna tiles. Beside them is the oxygen tank farm, and past it the dock.",
+   "reserve": "Finished packs held back, so that the platforms can go on launching if a line has to stop.",
+   "engines": "Ion engines are built and fired here, the row of blue-lit nozzles on its side, before they go down to the lines. At the end of the film line its neighbour folds the film: six hectares of it into a pack sixty metres across.",
+   "barge": "Half of what the foundry makes goes into building the next one. Barges take frames, rollers and arms from the dock to the site a few kilometres off, on ion engines like the collectors' own, and come back empty."
+  }
+ },
+ "swarm": {
+  "seed": 1960,
+  "planetScale": 80,
+  "rings": 240,
+  "perRing": 400,
+  "daysPerSec": 6,
+  "transitDays": 61,
+  "view": {
+   "az": 0.7,
+   "el": 0.55,
+   "d": 32000
+  },
+  "names": {
+   "sun": "The Sun",
+   "mercury": "Mercury",
+   "venus": "Venus",
+   "earth": "The Earth",
+   "swarm": "The swarm",
+   "receivers": "Receivers round the Earth",
+   "relays": "Relay",
+   "foundries": "The foundries",
+   "front": "The building front",
+   "beams": "Power beams"
+  },
+  "cards": {
+   "sun": "The Sun, to scale: 1.39 million km across, giving out 3.8 × 10²⁶ watts, twenty million million times what humanity uses. In white light, as here: the surface boils with granulation, convection cells about 1,000 km across, each lasting ten minutes (drawn far larger than they are, and slowed down, or they would be a blur); sunspots come in pairs, a leader and a follower, grow and fade over weeks, and are carried round faster near the equator (once in 25 days) than near the poles (35), at the page's clock of six days a second; bright faculae show round them toward the edge, which is darker and redder than the middle because there we see higher, cooler gas. Now and then a flare: two bright ribbons either side of the line between a pair of spots.\n\nSun: H-alpha shows it through the red line of hydrogen, as a solar telescope does: the chromosphere above the surface, its network, dark filaments, bright plage round the spots, flares far brighter; and at the edge the spicules and the prominences, loops of gas held up by the magnetic field, some of which lift off. The corona's streamers turn slowly round it. The planets are drawn eighty times their size so as to be seen at all.",
+   "mercury": "Mercury, drawn eighty times its size, and as it is taken apart: what is left is drawn as the ball it would make, and glows where the works are. Building the swarm digs up nine tenths of it. A third of what is dug flies as collectors; much of the oxygen is their propellant; the rest is slag and heat. What is left at the end is mostly the iron core. A third of its mass is rock; the rest is its iron core, the biggest for its size of any planet. Once the rock is gone the digging is into the core, and what is left turns metal.",
+   "venus": "Venus at 0.72 AU, outside the swarm.",
+   "earth": "The Earth at 1 AU, outside the swarm. At full cover this swarm would catch the light the Earth lives by as well: a real plan keeps a lane open along the plane of the planets, or beams a share back. The page draws the swarm whole, and says so here. Press From the Earth to ride with it, looking at the Sun: by the end the collectors' backs hide it. A real swarm would leave a window on the Sun-Earth line (its collectors there turned edge-on), or the Earth would freeze.",
+   "swarm": "The swarm: collectors on circular orbits between 0.50 and 0.66 AU, ring after ring in planes tilted every way, so that between them they cover the sky round the Sun. Each ring has its own radius, about 100,000 km from the next, and two circular orbits of different radii never meet: however the rings are tilted, none crosses another. A swarm, not a shell: a solid shell round a star is unstable and could not be built of anything known, while separate collectors each simply orbit. Each point here stands for an equal share of the whole: about seventeen million million collectors. From inside you see their sunlit faces; from outside their backs, dark in ordinary light and, in Infrared, as bright as the Sun was, since every watt they catch, less what they beam away, is given off as heat at about 140 °C.",
+   "relays": "A relay at one of the Earth's Lagrange points, sixty degrees ahead of the Earth on its orbit or behind it, where a station stays put with little fuel. The Sun is between the Earth and half the swarm at any time, and its noise drowns a signal passing near it: from L4 and L5 the relays see round it, and the swarm's orders and telemetry go through them. They also bounce the lasers: when the Sun lies between part of the swarm and the Earth, its beams go to a relay mirror first.",
+   "foundries": "The foundries round Mercury, a glint for each doubling of the works (drawn round Mercury as it is drawn: their real orbits, some 100,000 km out, are inside the ball as drawn here). Each works on the ground has its foundries in space, catching its stream; the first one is the foundry stage. By the last years there are millions.",
+   "front": "The building front: the ring being filled now, lit orange. New collectors arrive at their rings over two months on their ion engines, half a turn round the Sun; the rings are filled one at a time, in an order that keeps the swarm balanced. Infrared hides it.",
+   "beams": "Power beams, each line standing for thousands. First back to Mercury: the works start on their own panels, but once the swarm has collectors to spare, its power is beamed back to them, and more power means more digging, which is what makes the growth exponential. From about year 13, when it catches a million times what humanity uses, to the receiver stations above the Earth. A beam that would pass close to the Sun, as the Earth sees it, goes by a relay at L4 or L5 instead (green): the corona's plasma would scatter it, and the station could not face the Sun to catch it.",
+   "receivers": "Receivers round the Earth: rectennas in orbit and on the ground, taking the swarm's beams. Humanity uses some 19 TW; the whole swarm catches 380 trillion TW. The Earth could never take more than a sliver: the rest of the power is for whatever is built next."
+  }
+ },
+ "playSecs": 28,
+ "kneeAt": 0.35,
+ "kneeCoverage": 0.001,
+ "receiver": {
+  "seed": 36,
+  "chartTitle": "Where the power goes, from the lasers to the grid",
+  "chartNote": "Out of each 100 watts of laser light reaching the station, what is left at each step. Cells tuned to one wavelength do far better than solar cells in sunlight. Turning sunlight into laser light, out at the collectors, costs about half again. These are this page's estimates.",
+  "chain": [
+   [
+    "Laser light",
+    100,
+    "in from the swarm",
+    "#e86a4a"
+   ],
+   [
+    "Tuned cells",
+    55,
+    "direct current",
+    "#d8803a"
+   ],
+   [
+    "Converters",
+    47,
+    "microwaves out",
+    "#d8a03a"
+   ],
+   [
+    "Caught",
+    44,
+    "by the rectenna",
+    "#9fd0ff"
+   ],
+   [
+    "Rectenna",
+    37,
+    "direct current",
+    "#8fb0ff"
+   ],
+   [
+    "To the grid",
+    36,
+    "after the lines",
+    "#e8e8f0"
+   ]
+  ],
+  "names": {
+   "earth": "The Earth",
+   "spine": "The spine",
+   "cells": "The laser receiver",
+   "lasers": "Lasers from the swarm",
+   "converters": "The converters",
+   "radiators": "The radiators",
+   "transmitter": "The transmitter",
+   "beamdown": "The beam down",
+   "hab": "The crew module"
+  },
+  "cards": {
+   "earth": "The Earth, 36,000 km below, drawn at a tenth of the distance and the size so that it fits inside the camera's far plane (it looks the same from here). From this height a station keeps pace with the Earth's turning and hangs over one spot on the equator, so its beam can stay on one field. The ring of such stations is the geostationary ring: by the end there are thousands on it.",
+   "spine": "The spine: a truss a kilometre long holding the receiver, the converters, the radiators and the transmitter apart. A station like this weighs some tens of thousands of tonnes, all of it from Mercury, sent out on the collectors' own engines.",
+   "cells": "The laser receiver: 700 m square of photovoltaic cells tuned to the lasers' wavelength. Solar cells waste most of sunlight because it comes in every colour; light of one colour matched to the cells' gap can be turned into current at 50 to 60%. A coating turns most of the sunlight away, since the station faces the Sun as well as the swarm, which is never more than 40 degrees from it in the sky.",
+   "lasers": "Lasers from the swarm. Why lasers: a beam spreads by its wavelength over the width of what sends it. From 0.5 AU, microwaves would need a transmitter over a thousand kilometres across to land on a field; infrared light around a micron needs only some tens of metres, which a collector, or a few of them working together, can be. But laser light is stopped by cloud: so it comes here, above the weather. The beams are infrared, unseen; they are drawn red.",
+   "converters": "The converters: the cells' direct current into microwaves at 5.8 GHz, by banks of solid-state amplifiers (magnetrons would do it more cheaply, and less cleanly), at about 85%.",
+   "radiators": "The radiators: what is not passed on is heat, about half of what comes in, some 4 GW for a station like this, and in a vacuum the only way to be rid of it is to shine it away. They lie edge-on to the Sun, so it does not heat them.",
+   "transmitter": "The transmitter: a phased array a kilometre across, tiled with small antennas, each one's timing set so the waves add up in one direction. No part moves to aim it. It aims by the pilot beam from the rectenna's mast: the array sends its power back along the way the pilot came. If the pilot is lost, the timing falls apart and the beam spreads into harmless noise.",
+   "beamdown": "The beam down: microwaves at 5.8 GHz, which pass through cloud and rain with little loss, landing on a field 5 to 6 km across. From a kilometre-wide transmitter 36,000 km up, that is as tight as the physics allows. It is drawn faintly blue; it would not be seen.",
+   "hab": "The crew module and a tug. The station runs itself; people come up a few times a year to mend what the robots cannot, on the same tugs that carry the parts."
+  }
+ },
+ "rectenna": {
+  "seed": 40,
+  "chartTitle": "How strong the beam is, W/m²",
+  "chartNote": "The beam is strongest in the middle and tapers to the edge. The middle is capped at about a quarter of noon sunlight. Outside the fence it is a few watts a square metre, under the leak a microwave oven's door is allowed. A bird can fly through it; an aircraft's skin shields its passengers.",
+  "density": [
+   [
+    "Noon sunlight",
+    1000,
+    "for scale",
+    "#e8e8f0"
+   ],
+   [
+    "Beam, middle",
+    230,
+    "the cap",
+    "#9fd0ff"
+   ],
+   [
+    "Half way out",
+    120,
+    "",
+    "#8fb0ff"
+   ],
+   [
+    "Oven door limit",
+    50,
+    "at 5 cm",
+    "#c0b4a0"
+   ],
+   [
+    "At the fence",
+    10,
+    "",
+    "#6a8ad0"
+   ]
+  ],
+  "names": {
+   "land": "Farmland",
+   "panels": "The rectenna",
+   "pilot": "The pilot-beam mast",
+   "beam": "The beam",
+   "converter": "A converter station",
+   "hvdc": "The HVDC lines",
+   "control": "The control building",
+   "village": "A village",
+   "sheep": "Sheep",
+   "tractor": "A tractor",
+   "city": "A city, 17 km off",
+   "hydrogen": "Hydrogen plant",
+   "robot": "Maintenance robot",
+   "aircraft": "An airliner, routed round",
+   "geese": "Geese, flying through",
+   "solarcmp": "A solar farm of the same average power: 40 km²"
+  },
+  "cards": {
+   "land": "Farmland at 40 degrees north. The fields go on under the rectenna: the mesh lets most of the sunlight through, so grass grows and sheep graze under it.",
+   "panels": "The rectenna (rectifying antenna): rows of wire mesh on posts, 20 m apart, each panel tilted to face the station, due south and 44 degrees up from here. On the mesh are dipoles a few centimetres long, each with a diode that turns the microwaves into direct current, at about 85%. The field is an ellipse, 5 by 6 km, longer north to south because the beam comes in slanting. It catches about 2.4 GW and gives some 2 GW. The Earth's whole use, about 19 TW, would take some ten thousand of these.",
+   "pilot": "The pilot-beam mast. It sends a weak signal up to the station, and the station's transmitter sends its power back the way the signal came. That is how the beam is aimed, and why it cannot wander: with no pilot, the beam cannot focus and spreads into harmless noise.",
+   "beam": "The beam, drawn as a faint column; in fact it would not be seen. In the middle it carries about 230 W a square metre, a quarter of noon sunlight, tapering to the edge. That cap is chosen, not forced: it keeps the beam safe for birds and anything that strays into it, at the price of a larger field.",
+   "converter": "A converter station: the rectenna's direct current gathered, conditioned and sent out on high-voltage direct-current lines. Eight of them stand round the fence.",
+   "hvdc": "The HVDC lines: high-voltage direct current, which loses less over long distances than alternating current, out to the grid.",
+   "control": "The control building at the south gate: people, a car park, and the link to the station.",
+   "village": "A village outside the fence, for scale. The beam there is weaker than a microwave oven's legal leak.",
+   "sheep": "Sheep. The ground under a rectenna is still good for grazing: the mesh shades it a little, and the beam is too weak to warm anything noticeably.",
+   "tractor": "A tractor in one of the lanes between the rows, which run north to south every 600 m for service and farming.",
+   "city": "The city at the end of one of the trunk lines: what the rectenna is for. One rectenna's 2 GW is a city of a million people's electricity, day and night.",
+   "hydrogen": "Electrolysers beside a converter station: water split into hydrogen with the rectenna's power when the grid needs less, for ships, aircraft and steelmaking. Power to fuel.",
+   "robot": "A robot running along a row, testing the diodes and swapping the ones that have failed: a rectenna has billions of them, and a few in a million fail each year.",
+   "aircraft": "Aircraft are routed round the beam's edge, marked on their charts as a restricted area. Inside it they would be safe (the beam is a quarter of sunlight at most, and their skin shields them), but the rule keeps the margin.",
+   "geese": "A skein of geese flying through the beam unharmed: at a quarter of noon sunlight's strength, in microwaves that warm water a little, a bird is warmed by a fraction of a degree as it crosses.",
+   "solarcmp": "For comparison: solar panels in the desert give about 250 W a square metre at noon but 50 W averaged over the day and night, so the same 2 GW, day and night, needs some 40 km² and storage for the night. The rectenna next to it is 12 km² and needs none."
+  },
+  "landTitle": "Land per gigawatt of average output, km²",
+  "landNote": "Rough medians from life-cycle land studies (they vary widely, and count different things): wind's figure is mostly the spacing between turbines, farmed between; the rectenna's land is farmed too. Coal includes its mines.",
+  "land": [
+   [
+    "Nuclear",
+    3,
+    "plant and mining",
+    "#c0b4a0"
+   ],
+   [
+    "Gas",
+    9,
+    "wells and plant",
+    "#c0b4a0"
+   ],
+   [
+    "Rectenna",
+    12,
+    "still farmed",
+    "#9fd8ff"
+   ],
+   [
+    "Hydro",
+    120,
+    "reservoirs",
+    "#c0b4a0"
+   ],
+   [
+    "Coal",
+    130,
+    "with its mines",
+    "#c0b4a0"
+   ],
+   [
+    "Solar farm",
+    170,
+    "panels",
+    "#d8a03a"
+   ],
+   [
+    "Wind",
+    870,
+    "spacing, farmed",
+    "#8fb0ff"
+   ]
+  ]
+ },
+ "grid": {
+  "seed": 71,
+  "chartNote": "Held at today's use; in fact it would grow, and the swarm could feed it many billion times over. A rectenna gives about 2 GW.",
+  "names": {
+   "earth": "The Earth at night",
+   "rectennas": "Rectennas",
+   "ring": "The geostationary ring"
+  },
+  "cards": {
+   "earth": "The Earth at night, from 30,000 km: its cities' lights, and once they are built the rectennas, drawn as blue points (each one stands for three). The page turns it once a minute.",
+   "rectennas": "Rectennas, each about 2 GW, each a field some 5 km across under a station on the ring. Carrying the 19 TW humanity uses takes about ten thousand of them: about as much land as a mid-sized country's farmland, still farmed. They are built from the year the swarm has a million times humanity's needs to spare, over seven years.",
+   "ring": "The geostationary ring, 36,000 km up: every station hangs over a fixed longitude, so a rectenna anywhere but the poles can see one. Its beam comes in at a slant the further the field is from the equator."
+  }
+ },
+ "tour": [
+  [
+   "Works: overview",
+   9
+  ],
+  [
+   "Works: in the pit",
+   8
+  ],
+  [
+   "Works: crusher and cells",
+   8
+  ],
+  [
+   "Driver: the breech",
+   8
+  ],
+  [
+   "Driver: the yard",
+   8
+  ],
+  [
+   "Foundry: the catcher",
+   9
+  ],
+  [
+   "Foundry",
+   8
+  ],
+  [
+   "Foundry: the yard",
+   9
+  ],
+  [
+   "Foundry: the melt shop and the mills",
+   8
+  ],
+  [
+   "Foundry: parts in",
+   8
+  ],
+  [
+   "Foundry: the robot arms",
+   8
+  ],
+  [
+   "Foundry: packs out",
+   8
+  ],
+  [
+   "Foundry: the launch platforms",
+   10
+  ],
+  [
+   "Foundry: a collector, close",
+   8
+  ],
+  [
+   "Foundry: collectors leaving",
+   8
+  ],
+  [
+   "Swarm: year 0",
+   8
+  ],
+  [
+   "Swarm: year 24, the beams and the front",
+   9
+  ],
+  [
+   "Swarm: year 28",
+   8
+  ],
+  [
+   "Receiver: the station",
+   9
+  ],
+  [
+   "Receiver: the transmitter and the Earth",
+   8
+  ],
+  [
+   "Rectenna: the field",
+   9
+  ],
+  [
+   "Rectenna: under the panels",
+   8
+  ],
+  [
+   "The grid: the Earth at night",
+   9
+  ],
+  [
+   "Swarm: whole, from outside",
+   10
+  ],
+  [
+   "Swarm: inside it",
+   10
+  ],
+  [
+   "Swarm: among the collectors",
+   8
+  ]
+ ],
+ "captions": {
+  "Works: overview": "One works of the first generation, 78° north on Mercury, the Sun twelve degrees up. Everything here, the machines included, is made of Mercury.",
+  "Works: the pit": "The pit: 2.5 by 1.6 km and 234 m deep, in nine benches. Bucket wheels on the sunlit wall dig 2 tonnes a second.",
+  "Works: in the pit": "A bucket-wheel excavator on its bench. With no air, the grit off its wheel flies in clean arcs and falls back in seconds.",
+  "Works: crusher and cells": "The crushed rock is roasted, then melted and split by electricity: oxygen off the top, iron, silicon and aluminium out of the bottom.",
+  "Works: the solar furnace": "A tower in a field of mirrors: the Sun, three times stronger than at the Earth, melts the rock with no fuel at all.",
+  "Works: mill and slug press": "Metal rolled, slag pressed into 900 kg slugs: this is what the driver throws.",
+  "Works: slag haulers": "Haulers take the hot slag to the heaps. Less than half of a tonne of crust is the metal the foundry wants.",
+  "Driver: the yard": "Six coilguns round one magazine, sixty degrees apart. Mercury is not locked to the Sun, so the one that fires is the one at the Sun's bearing, each in turn for 29 days.",
+  "Driver: the breech": "Where a slug is loaded into its bucket: then 300 g for a second and a half, to 4.4 km a second.",
+  "Driver: along the rail": "The coils, every 3 m for 3.3 km. Each fires as the bucket passes, its lamp lighting.",
+  "Driver: the muzzle": "The bucket brakes at 600 g and loops back; the slug flies on alone, out of Mercury's pull.",
+  "Works: seed factory and the sixth rail": "The seed factory makes the parts of the next works, and is laying the sixth rail now.",
+  "Works: panels and radiators": "Thin-film panels tilted 65° back from the Sun, or they would cook; radiators edge-on to it.",
+  "Works: the station and the seed": "The crew's station, under a metre of slag, and the lander that started it all: year 0.",
+  "Works: the spaceport": "Three pads in blast berms, the crew hopper, hydrogen and oxygen made on site. The ice comes from the pole.",
+  "Works: hangar, switchyard and night store": "The works' services: the hangar where machines are mended, the switchyard, and the heat store for the 88-day night.",
+  "Foundry": "The foundry, 97,000 km off Mercury, hanging on the stream it catches. Slugs in at one end; every collector that leaves has come down a line in the yard.",
+  "Foundry: Mercury behind": "Mercury behind the foundry; the stream of slugs comes up from its north.",
+  "Foundry: collectors leaving": "Thrown from the platforms one after another, each opens, turns face-on to the Sun and leaves on its ion engine, two months to its orbit.",
+  "Foundry: the catcher": "The catcher: a cone of net a kilometre across. A slug arrives every second at 1.3 km/s and is stopped in under a second.",
+  "Foundry: the crew wheel and the freighter": "Sixty people in a wheel spun for the Earth's gravity, and a freighter from the Earth with chips and spares.",
+  "Foundry: the beam test": "One collector from each batch tries its beam on a rectenna.",
+  "Foundry: the next foundry, being built": "The foundries build their successors, as the works on Mercury do: both double every nine months.",
+  "Foundry: the shuttle and the tug hangar": "The hopper from the works docks on the spine; the tugs are mended in an open frame.",
+  "Foundry: a trim station": "Each slug passes through rings like this on its way: radar finds where it is, an electric field nudges it onto the net.",
+  "Foundry: a collector, close": "A collector's back: the converter, the emitter that steers its beam with no moving parts, the ion engine and its oxygen.",
+  "Swarm: year 0": "Year 0: the inner Solar System. The swarm is there, but far too small to see.",
+  "Swarm: year 24, the beams and the front": "Year 24: the first rings filling, the building front in orange, power beamed back to Mercury and on to the Earth.",
+  "Swarm: year 28": "Year 28: an exponential's last years. Most of what will be built is built in the last few doublings.",
+  "Swarm: whole, from outside": "The swarm whole: every ray of the Sun caught. From outside, the Sun has gone dark, and the swarm glows warm in the infrared.",
+  "Swarm: inside it": "Inside the swarm: the sky walled by the collectors' bright faces.",
+  "Swarm: the Sun, close": "The Sun to scale: granulation, sunspots carried round by its differential rotation, flares.",
+  "Swarm: the Sun in H-alpha": "The Sun in the red light of hydrogen: the chromosphere, its filaments, and prominences at the limb.",
+  "Receiver: the station": "A receiver station 36,000 km above the equator. Lasers from the swarm in; microwaves down to the Earth.",
+  "Receiver: the transmitter and the Earth": "The transmitter, a kilometre across, beams to one field on the Earth, aimed by a pilot signal from that field.",
+  "Receiver: the laser receiver": "700 m of cells tuned to the lasers' one colour, which they turn into current at better than half.",
+  "Receiver: the Earth and the ring": "The geostationary ring: by the end, thousands of stations, each over its own patch of the Earth.",
+  "Rectenna: the field": "A rectenna at 40° north: 5 by 6 km of antenna mesh, some 2 GW, day and night.",
+  "Rectenna: under the panels": "Under the mesh: sheep graze, the grass grows. Most sunlight passes through; the beam is too weak to warm anything.",
+  "Rectenna: a converter station": "Where the rectenna's direct current is gathered and sent out on high-voltage lines.",
+  "Rectenna: from the village": "From the village: outside the fence the beam is weaker than a microwave oven's legal leak.",
+  "The grid: the Earth at night": "The Earth at night. From year 13 the rectennas come on, in blue; in seven years they carry everything humanity uses.",
+  "The grid: the ring of stations": "The ring of stations above the equator, and their beams down to the rectennas.",
+  "Swarm: among the collectors": "Among the collectors at 0.58 AU, every one drawn as a dot standing for millions: the sky is walled with their backs, the Sun showing only through the window kept for the Earth.",
+  "Foundry: in the crew wheel": "The crew wheel: 440 m across, two turns a minute for the Earth's gravity at its rim, where the cabins are.",
+  "Foundry: the ring's arms": "The overhaul ring: old collectors, brought home, are taken apart for what is in them.",
+  "Foundry: an old collector": "An old collector, brought home: dulled, pitted by micrometeorites, a corner torn.",
+  "Works: crew at the station": "Five people in suits outside the control station, to scale. Everything else on the page is machines.",
+  "Works: an electrolysis cell, cut away": "An electrolysis cell cut in half: the anode, the glowing melt, the iron pooling at the bottom.",
+  "Works: the radio telescope": "A radio telescope on a crater's rim, far from the works' noise.",
+  "Works: hollows": "Hollows: bright young pits where volatiles boil off, as MESSENGER found.",
+  "Works: boulders at a young crater": "A young crater, its boulders still round it. With no wind or rain, only impacts and the heat and cold wear them down.",
+  "Works: overburden and the dozers": "Dozers push the broken top of the plain back from the pit's edge. It stays where it is put: there is no wind.",
+  "Works: prospecting": "Drilling the next pit's ore body on a grid, the cores laid out in order beside each rig.",
+  "Works: the road being made": "A paver melts the top of the ground into glassy stone as it goes: a road made of what it crosses.",
+  "Mercury: the scarp": "Mercury shrank as its iron core cooled, and its crust broke and rode up over itself in cliffs like this one.",
+  "Mercury: the basin and its peak": "An impact big enough that the floor sprang back into a peak and the walls slumped into terraces.",
+  "Foundry: the film line": "Metal boiled onto a turning drum in the vacuum, a few microns thick, then rolled and racked.",
+  "Foundry: furnaces and dishes": "Three furnaces at the focus of three mirrors. The metal runs down to the film line, still bright.",
+  "Foundry: the stores and the spine": "Stores in the panels' shade, and the modules, tanks and cabinets along the spine.",
+  "Foundry: the radiators": "All the heat the foundry makes leaves here, as a dull red glow into the dark.",
+  "Foundry: slag in its net": "What the furnaces could not use, kept in a net so that it is never loose in anyone's path.",
+  "Foundry: the yard": "Metal in on the left, parts in from behind, packs out along the front to five platforms.",
+  "Foundry: the assembly lines": "Each line stands while the arms work, then moves on one place. A bare frame goes in; a packed collector comes out.",
+  "Foundry: the robot arms": "Half the arms take parts from the feeders behind them, half weld. Each does one job, all day.",
+  "Foundry: the launch platforms": "Each pack is filled with oxygen, thrown clear by coil rails, opens, and lights its ion engine.",
+  "Foundry: the melt shop and the mills": "Melt from the solar furnaces, cast into billets, and a rolling mill at the head of each line.",
+  "Foundry: metal in": "A billet goes through five stands of rolls, cooling as it goes, and is stamped into a frame.",
+  "Foundry: parts in": "Converters, emitters, engines and film come down from the shops, cross over the lines, and drop to the feeders.",
+  "Foundry: packs out": "Tested at the line's end, then along the outfeed to a platform. The pack on the belt is the one that is launched.",
+  "Foundry: the shops and the dock": "Benches under a sawtooth of panels, the oxygen tanks, packs in reserve, and barges for the next foundry.",
+  "Foundry: ion engines": "Ion engines: a thin push, kept up for two months."
+ },
+ "honesty": {
+  "mine": {
+   "physics": [
+    "Mercury's gravity (3.7 m/s²), its 176-day solar day, its 78°N Sun 12° up, its iron-rich make-up and its polar ice (MESSENGER).",
+    "Escape needs 4.25 km/s; the driver's 4.4 km/s and the 61° bend of the slugs' path follow from it.",
+    "A coilgun's length from its speed and acceleration: 3.3 km at 300 g."
+   ],
+   "engineering": [
+    "Molten-regolith electrolysis makes oxygen and metals (tested on Earth for the Moon).",
+    "Bucket-wheel excavators, rotary kilns, rolling mills: all exist on Earth.",
+    "Thin-film panels tilted to stay cool, as MESSENGER's were."
+   ],
+   "guesses": [
+    "That such machines can run unattended in Mercury's dust and heat for years.",
+    "The works' output, 2 tonnes a second, and that a works can copy itself in nine months.",
+    "The pit's shape and depth, the yard's layout."
+   ],
+   "sources": [
+    "MESSENGER results (NASA/JHU APL)",
+    "Armstrong and Sandberg 2013, Eternity in six hours",
+    "Mass-driver studies by O'Neill and Kolm"
+   ]
+  },
+  "foundry": {
+   "physics": [
+    "The foundry can hang on the stream: 900 kg/s at 1.3 km/s balances Mercury's pull at about 96,000 km.",
+    "A 1 kg/m² collector gains about 10 µm/s² from sunlight: too little to move it far, so it needs an engine."
+   ],
+   "engineering": [
+    "Vacuum deposition of thin metal films, electron-beam welding, ion engines: all used today.",
+    "Phased-array beams steered with no moving parts."
+   ],
+   "guesses": [
+    "The collector's mass (about 1 kg a square metre) and the shares of its parts.",
+    "A net catching 900 kg at 1.3 km/s every second, for years.",
+    "Chips made locally; people living here."
+   ],
+   "sources": [
+    "O'Neill's mass catcher",
+    "NASA ion propulsion (NSTAR, NEXT)"
+   ]
+  },
+  "swarm": {
+   "physics": [
+    "The Sun's output, 3.8e26 W, and the orbits of the planets (Kepler).",
+    "Rings at different radii never collide.",
+    "An exponential: 41 doublings from a seed to the whole Sun's light."
+   ],
+   "engineering": [
+    "Power beaming by laser and microwave.",
+    "Relays at L4 and L5 to see round the Sun."
+   ],
+   "guesses": [
+    "The doubling time of nine months, which sets the whole timeline.",
+    "That the swarm is built from the inside out and stays under control.",
+    "How much of Mercury is used (the model's own number)."
+   ],
+   "sources": [
+    "Armstrong and Sandberg 2013",
+    "Dyson 1960, Search for artificial stellar sources of infrared radiation"
+   ]
+  },
+  "receiver": {
+   "physics": [
+    "A beam spreads by its wavelength over its aperture: why lasers from the swarm, why microwaves to the ground.",
+    "Geostationary orbit: 35,786 km up, a 24-hour period."
+   ],
+   "engineering": [
+    "Cells tuned to one wavelength (50-60%), solid-state microwave amplifiers (about 85%).",
+    "Retrodirective phased arrays aimed by a pilot beam (1970s solar power satellite studies)."
+   ],
+   "guesses": [
+    "The station's size and the 36% from laser light to grid.",
+    "How many stations: some ten thousand by the end."
+   ],
+   "sources": [
+    "NASA/DOE Satellite Power System reference design, 1979",
+    "Caltech Space Solar Power Project, 2023 demonstration"
+   ]
+  },
+  "rectenna": {
+   "physics": [
+    "5.8 GHz passes cloud and rain, losing a few percent in a downpour.",
+    "The field's size from a 1 km transmitter at 36,000 km."
+   ],
+   "engineering": [
+    "Rectennas reach about 85% (Brown, 1970s); the 230 W/m² cap is from the 1979 reference design.",
+    "HVDC lines, converter stations: common today."
+   ],
+   "guesses": [
+    "Farming under the mesh; the land figures in the chart are rough medians."
+   ],
+   "sources": [
+    "Brown, The history of power transmission by radio waves, 1984",
+    "Our World in Data, land use per unit of electricity (Lovering et al. 2022)"
+   ]
+  },
+  "grid": {
+   "physics": [
+    "Humanity uses about 19 TW of primary power."
+   ],
+   "engineering": [
+    "Ten thousand 2 GW rectennas would carry it."
+   ],
+   "guesses": [
+    "When the rectennas are built (year 13) and how fast (seven years).",
+    "That humanity's use stays at today's; it would grow."
+   ],
+   "sources": [
+    "IEA World Energy Outlook"
+   ]
+  }
+ },
+ "more": {
+  "embodiedMJkg": 100,
+  "fromEarth": "Almost nothing: the seed (some hundreds of tonnes), people, and fine chips and instruments in the early years, perhaps a few hundred tonnes a year. Everything else is Mercury.",
+  "people": "A guess: a few hundred people at first, mostly on the Earth; on Mercury and at the foundries some dozens each. Robots by the end in the trillions, almost all of them parts of the works.",
+  "deltav": [
+   [
+    "Mercury's surface to escape",
+    "4.3",
+    "the mass driver, or the hopper's engine"
+   ],
+   [
+    "The slug's bend south",
+    "none",
+    "Mercury's gravity does it"
+   ],
+   [
+    "Foundry to a ring, 0.5 to 0.66 AU",
+    "about 9",
+    "each collector's ion engine, two months"
+   ],
+   [
+    "The Earth to geostationary orbit",
+    "about 4",
+    "(the stations are built from Mercury, not launched)"
+   ],
+   [
+    "Mercury to the Earth's ring of stations",
+    "about 12",
+    "tugs, years in the early days"
+   ]
+  ],
+  "timescales": [
+   [
+    "A slug along the rail",
+    "1.5 s"
+   ],
+   [
+    "A slug to the foundry",
+    "some hours"
+   ],
+   [
+    "A collector to its ring",
+    "two months"
+   ],
+   [
+    "A Mercury solar day",
+    "176 Earth days"
+   ],
+   [
+    "A doubling of the industry",
+    "9 months"
+   ],
+   [
+    "The seed to the swarm",
+    "31 years"
+   ],
+   [
+    "A collector's working life",
+    "decades (a guess)"
+   ]
+  ],
+  "timeline": [
+   [
+    0,
+    "The seed lands at 78° north and starts the first pit."
+   ],
+   [
+    1,
+    "The first rail fires; the first foundry catches its first slugs."
+   ],
+   [
+    5,
+    "About a hundred works on Mercury."
+   ],
+   [
+    10,
+    "Ten thousand works; the first rings of collectors, too thin to see."
+   ],
+   [
+    13,
+    "The swarm catches a million times what humanity uses: the Earth's first rectennas."
+   ],
+   [
+    20,
+    "The rectennas carry all humanity uses; Mercury's industry is a hundred million works."
+   ],
+   [
+    23,
+    "The digging reaches Mercury's iron core."
+   ],
+   [
+    26.5,
+    "A hundredth of the Sun caught."
+   ],
+   [
+    30.7,
+    "Half the Sun."
+   ],
+   [
+    31.5,
+    "The swarm is whole. About a tenth of Mercury is left."
+   ]
+  ],
+  "questions": [
+   [
+    "Why Mercury, and not the asteroids or the Moon?",
+    "Mercury is close to the Sun, so sunlight there is strong (power for the works) and the swarm's orbits are near; it is mostly metal; its gravity is weak enough to throw things off with a mass driver; and no one lives there. The asteroids are scattered and far from the Sun; the Moon is small and has the Earth's gravity well in the way. Venus has an atmosphere a hundred times the Earth's."
+   ],
+   [
+    "What could stop it?",
+    "Any doubling that fails: a seed that does not work, machines that wear out faster than they copy themselves, a bad batch of chips that spreads through the industry, a decision to stop. The exponential is the whole trick and the whole risk: half the swarm is built in the last nine months."
+   ],
+   [
+    "Is it safe, and is it right?",
+    "A swarm round the Sun can shade the Earth (see From the Earth on the swarm stage): it must leave a window, and whoever controls it controls the Earth's sunlight. Its beams must never be able to aim at a city: the pilot-beam design is part of that. Mercury is a world no one lives on, but it is a world, and this takes nine tenths of it."
+   ],
+   [
+    "What happens to dead collectors?",
+    "A collector that fails is pushed onto a disposal orbit that never crosses a ring, or caught and broken up at a foundry. Every collector's orbit is planned to cross no other: that is why each ring has its own radius."
+   ],
+   [
+    "Why do the rings never collide?",
+    "Two circular orbits of different radii never meet, however their planes are tilted: a point on one is always at its radius from the Sun, a point on the other at its own. So each ring is given its own radius, some 100,000 km apart."
+   ],
+   [
+    "Does the swarm make the Sun wobble?",
+    "No. The swarm's whole mass is some ten million millionths of the Sun's, spread all round it; its pull on the Sun nearly cancels and is too small to matter if it does not."
+   ],
+   [
+    "Could the collectors just sit still, held up by sunlight?",
+    "Only if they were much lighter. Sunlight's push balances the Sun's pull, at any distance, for a sail of about 1.5 grams a square metre. These collectors are a kilogram a square metre, so they orbit. A swarm of such 'statites' could hang still in any pattern, but would need films a thousandth as thick."
+   ],
+   [
+    "Why does the Earth not go dark?",
+    "It would, unless the swarm leaves a window: the collectors on the line from the Sun to the Earth turn edge-on as the Earth passes behind them. The same could be done for Venus, or Venus could be left to freeze."
+   ],
+   [
+    "Could the swarm be a telescope?",
+    "Collectors spread across 1.3 AU, timing their pick-up of light together, would make a telescope with an aperture the size of the inner Solar System, able to see the continents of planets round other stars."
+   ],
+   [
+    "What comes after?",
+    "A second shell outside the first, running on the first's heat (a 'Matrioshka brain'), lasers to push sail ships to other stars, or nothing more: just power, almost without limit, for the Earth."
+   ],
+   [
+    "How would other stars see it?",
+    "As a star that has gone dim in visible light and bright in the infrared: the swarm's films at about 420 K, their glow peaking near 7 µm. Astronomers have looked for such stars (the infrared surveys IRAS and WISE), so far without finding one. The swarm stage's chart, 'The Sun's light, by year', shows the change."
+   ],
+   [
+    "Why do the beams to the Earth sometimes bend at a relay?",
+    "A laser passing close to the Sun would go through its corona's plasma, and the receiver would have to face the Sun to catch it. So beams from the far side of the Sun go to a relay at the Earth's L4 or L5 first."
+   ],
+   [
+    "Is the geostationary ring big enough?",
+    "It is 265,000 km round: ten thousand stations would be 26 km apart, closer than today's satellites are allowed but far enough for beams at different angles not to cross. Their frequencies and pointing would need rules, as satellites' do now."
+   ],
+   [
+    "Would the beams spoil radio astronomy?",
+    "Near 5.8 GHz, yes, unless the beams keep to narrow bands and the rectennas stay away from radio quiet zones. It would need international rules, as radio does now."
+   ],
+   [
+    "Do the drivers shake Mercury?",
+    "Each slug's recoil is tiny, but a slug a second for years at every works would show on seismometers: a steady tremor at the beat of the drivers. Mercury itself would not move measurably."
+   ],
+   [
+    "Why does the catcher spin?",
+    "A net spun about its axis is held taut by its own spin, as a skirt flares out when a dancer turns: no heavy frame is needed to keep its shape."
+   ],
+   [
+    "What about the waste heat on the Earth?",
+    "Ten thousand rectennas bring 19 TW of energy to the Earth's surface that sunlight would not have: about 0.04 W a square metre spread over the Earth, a hundredth of what greenhouse gases add today. Much more than that, and it would start to warm the Earth."
+   ],
+   [
+    "Why does the Sun get brighter from the Earth during a storm?",
+    "It does not, quite: the collectors turn edge-on, so for a day the Earth's share of sunlight is no longer limited by the window's size. With the window open it changes nothing; without one, a storm is the only time the Earth would see the full Sun."
+   ],
+   [
+    "What keeps the foundry where it is?",
+    "Nothing natural: 97,000 km from Mercury, inside its gravity's reach, it would fall. It hangs on the stream it catches: each slug brings momentum, the catcher takes it, and the foundry's position is the balance of that push against Mercury's pull, trimmed by thrusters. An off-Kepler station, like a ball held up on a fountain."
+   ],
+   [
+    "Does a station keep its place against its own lasers?",
+    "The lasers coming in push on it: 300 GW of light is about 1,000 newtons. Its thrusters push back all the time, a few newtons per ion engine, and its fuel (the swarm's oxygen) is sent up with its parts."
+   ],
+   [
+    "What happens when a station passes through the Earth's shadow?",
+    "Twice a year, round the equinoxes, a geostationary station passes through the Earth's shadow for up to 70 minutes a night. It does not matter: its power is the swarm's lasers, not sunlight, and they reach it from far off the Earth-Sun line."
+   ],
+   [
+    "Where is the oxygen kept?",
+    "Most of Mercury's oxygen is thrown away: there is far more than the collectors' engines need. What is kept goes up liquid in the slugs to depots beside the foundries, and some to depots at the Sun-Mercury L4 and L5 points, which need no station-keeping, for the tugs."
+   ],
+   [
+    "What if a laser misses its station?",
+    "Nothing on the ground is at risk: by the time a laser from 0.58 AU reaches the Earth its beam is some 700 m across, spread far too thin to burn anything, and every collector stops firing the moment it loses its station's beacon. The danger is in space, to other stations, which is why each has its own frequency and its beam is aimed by the station's own signal."
+   ],
+   [
+    "Do collectors on different rings ever come close?",
+    "Two rings 100,000 km apart in radius come closest where their planes cross: two collectors pass there 100,000 km apart at least, a third of the way to the Moon. Within a ring the collectors keep their places, like cars on a roundabout all going the same speed."
+   ]
+  ],
+  "glossary": [
+   [
+    "Dyson swarm",
+    "Many separate collectors round a star, catching its light; not a solid shell, which could not hold together."
+   ],
+   [
+    "Mass driver",
+    "A coilgun: electromagnets fired in turn along a track, throwing a bucket and its load."
+   ],
+   [
+    "Slug",
+    "The 900 kg block of metal and slag a driver throws."
+   ],
+   [
+    "Regolith",
+    "A world's loose surface rock and dust."
+   ],
+   [
+    "Electrolysis",
+    "Splitting a substance with electric current: here molten rock into oxygen and metals."
+   ],
+   [
+    "Bucket-wheel excavator",
+    "A digging machine with a wheel of buckets on a boom."
+   ],
+   [
+    "Heliostat",
+    "A mirror that turns to keep sunlight on a fixed target."
+   ],
+   [
+    "Collector",
+    "One unit of the swarm: a film to catch light, a converter, an emitter, an engine."
+   ],
+   [
+    "Ion engine",
+    "Engine that accelerates charged atoms with electric fields: little thrust, very economical."
+   ],
+   [
+    "Phased array",
+    "Many small antennas whose timing together steers a beam with no moving parts."
+   ],
+   [
+    "Pilot beam",
+    "A weak signal from the ground that a transmitter aims back along."
+   ],
+   [
+    "Rectenna",
+    "Rectifying antenna: catches microwaves and turns them into direct current."
+   ],
+   [
+    "Geostationary orbit",
+    "36,000 km above the equator, where an orbit takes a day, so a station hangs over one spot."
+   ],
+   [
+    "L4, L5",
+    "Points 60° ahead of and behind a planet on its orbit, where a station keeps its place."
+   ],
+   [
+    "H-alpha",
+    "The red light of hydrogen, which shows the Sun's chromosphere."
+   ],
+   [
+    "Differential rotation",
+    "The Sun turning faster at its equator than near its poles."
+   ],
+   [
+    "Statite",
+    "A craft held still by the balance of sunlight's push and the Sun's pull."
+   ],
+   [
+    "HVDC",
+    "High-voltage direct current: power lines that lose less over long distances."
+   ],
+   [
+    "Kardashev scale",
+    "A measure of a civilisation by its power use: 1 for a planet's, 2 for a star's."
+   ],
+   [
+    "Delta-v",
+    "The change of speed a trip needs: a measure of how hard it is."
+   ],
+   [
+    "AU",
+    "Astronomical unit: the Earth's distance from the Sun, 150 million km."
+   ],
+   [
+    "Doubling time",
+    "How long the industry takes to copy itself."
+   ]
+  ],
+  "credits": [
+   "Dyson: original work for the World Menagerie. After Freeman Dyson (1960) and the sketch of taking Mercury apart by Stuart Armstrong and Anders Sandberg (2013, 'Eternity in six hours').",
+   "Mercury's facts from NASA's MESSENGER mission; power beaming from the 1979 NASA/DOE Satellite Power System reference design and W. C. Brown's rectennas; the Sun's rotation from published solar physics.",
+   "The engineering, the numbers marked as guesses and every mistake are this page's own. Three.js r128."
+  ]
+ }
+}
