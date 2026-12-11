@@ -2025,6 +2025,10 @@ static func _is_hour_in_window(hr: float, win: Vector2) -> bool:
 	return hr >= win.x or hr < win.y
 
 
+var _jobs_unfilled_no_bed := 0      # job tickets left open at setup for want of a free bed
+var _dependants_unhoused := 0       # dependants not settled for want of a free bed
+
+
 func _populate_village(target_n: int) -> void:
 	citizens.clear()
 	var rng := RandomNumberGenerator.new()
@@ -2126,9 +2130,12 @@ func _populate_village(target_n: int) -> void:
 			if best_bi < 0 or d_hb < best_d:
 				best_d = d_hb
 				best_bi = bi
-		var chosen_home: String = home_slots[best_bi] if best_bi >= 0 else "sw_caravanserai"
-		if best_bi >= 0:
-			used_bed[best_bi] = 1
+		# no bed free anywhere: the job stays open (the caravanserai took the overflow before, past its beds)
+		if best_bi < 0:
+			_jobs_unfilled_no_bed += 1
+			continue
+		var chosen_home: String = home_slots[best_bi]
+		used_bed[best_bi] = 1
 		citizen_specs.append({
 			"home_id": chosen_home,
 			"work_id": wid,
@@ -2146,10 +2153,13 @@ func _populate_village(target_n: int) -> void:
 	while citizen_specs.size() < target_n:
 		while bi_scan < home_slots.size() and used_bed[bi_scan] != 0:
 			bi_scan += 1
-		var dep_home: String = home_slots[bi_scan % home_slots.size()] if not home_slots.is_empty() else "sw_caravanserai"
-		if bi_scan < used_bed.size():
-			used_bed[bi_scan] = 1
-			bi_scan += 1
+		# the town is as many as its beds: no household past its last free bed (it wrapped round onto taken beds before)
+		if bi_scan >= home_slots.size():
+			_dependants_unhoused = target_n - citizen_specs.size()
+			break
+		var dep_home: String = home_slots[bi_scan]
+		used_bed[bi_scan] = 1
+		bi_scan += 1
 		var dep_idx: int = citizen_specs.size()
 		var is_mesa_dep: bool = float(((places[dep_home] as Dictionary)["door"] as Vector3).y) > 20.0
 		citizen_specs.append({

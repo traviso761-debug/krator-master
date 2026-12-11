@@ -264,7 +264,7 @@ Two things the shots needed in a fresh worktree:
 Without them, surfaces draw flat and nobody is drawn at all.
 
 **Left over:**
-- The caravanserai is still the fallback home when no bed slot is free, and the fallback is not capped. It takes 36 sleepers tonight against 40 kit beds.
+- ~~The caravanserai is still the fallback home when no bed slot is free, and the fallback is not capped.~~ Capped (2026-12-11). A job with no free bed anywhere stays open, and dependants stop at the last free bed; before, they wrapped round onto taken beds. Today every citizen has a bed: 0 jobs open, 0 dependants unsettled. The new audit rule "C8 housed past beds" is locked.
 - `rent_beds` guests are a number, not people, like the pilgrims (I3).
 
 ## Piece 3, tools (done)

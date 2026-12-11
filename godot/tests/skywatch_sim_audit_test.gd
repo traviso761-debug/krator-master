@@ -55,7 +55,7 @@ var cart_prev_pids: Dictionary = {}     # cart index -> its places a tick ago
 var cart_cur_pids: Dictionary = {}
 # rules whose findings are fixed: these fail the test even with --warn-only, so nothing slips back
 const LOCKED := ["C1 teleport", "C1 cart teleport", "C3 route", "C4 commute", "C5 errand", "C6a stuck walking", "C6b overdue task",
-	"C6c long task", "C6d long walk", "C7 work", "C8 off bed", "C9 meals", "C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C12 tool astray",
+	"C6c long task", "C6d long walk", "C7 work", "C8 off bed", "C8 housed past beds", "C9 meals", "C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C12 tool astray",
 	"C12 empty-handed", "C12 tool not held", "C12 item undrawn", "C13 porter idle", "C13 cart stands laden", "I1 lost", "I2 teleport", "I4 no containers", "I4 over containers", "I5 cart over", "I5 wagon over", "I6 over lift", "I6 bag hoarded", "I7 conjured"]
 var locked_failed := 0
 var passed := 0
@@ -1055,15 +1055,24 @@ func _judge(t_end: float) -> void:
 	for it_u: Variant in undrawn_items:
 		_off("C12 item undrawn", float(undrawn_items[it_u]), "%s is held but not in the item table" % str(it_u))
 
+	# C8: a home houses no more than its beds (the caravanserai was the uncapped fallback)
+	var pl_b: Dictionary = sim.get("places")
+	for pid_b: String in pl_b:
+		var pb: Dictionary = pl_b[pid_b]
+		var nres: int = (pb.get("residents", []) as Array).size()
+		if nres > int(pb.get("beds", 0)):
+			_off("C8 housed past beds", float(nres - int(pb.get("beds", 0))), "%s: %d residents, %d beds" % [pid_b, nres, int(pb.get("beds", 0))])
+
 	print("\n==== citizens ====")
 	for r: String in ["C1 teleport", "C1 cart teleport", "C2 hop", "C2 in-place", "C2 cart hop", "C3 route", "C4 commute",
-			"C5 errand", "C6a stuck walking", "C6b overdue task", "C6c long task", "C6d long walk", "C7 work", "C8 sleep", "C8 off bed", "C9 meals",
+			"C5 errand", "C6a stuck walking", "C6b overdue task", "C6c long task", "C6d long walk", "C7 work", "C8 sleep", "C8 off bed", "C8 housed past beds", "C9 meals",
 			"C9 need", "C10 social", "C11 no shopper", "C11 bag slow home", "C12 tool off work", "C12 tool astray", "C12 empty-handed", "C12 tool not held", "C12 item undrawn",
 			"C13 porter idle", "C13 cart stands laden"]:
 		_rule(r)
 	_rule("C4w commute", false)
 	_rule("C3 detour", false)
 	summary["C8 homes_without_beds_drawn"] = bedless_homes.size()
+	print("      C8 housing: %d jobs left open and %d dependants not settled for want of a free bed" % [int(sim.get("_jobs_unfilled_no_bed")), int(sim.get("_dependants_unhoused"))])
 	print("      C8 homes whose sleepers are hidden indoors (no bed spots, no walkable interior): %d, %d sleeper-minutes" % [bedless_homes.size(),
 		bedless_homes.values().reduce(func(a: int, b: int) -> int: return a + b, 0)])
 	print("      commutes: ", summary.get("commute_m", {}))
