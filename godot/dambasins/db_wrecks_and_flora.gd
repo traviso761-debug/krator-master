@@ -9,6 +9,7 @@ const KRand := preload("res://tests/rand/krand.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
+const RUSTED_HULK_SHADER := preload("res://shaders/rusted_hulk_pbr.gdshader")
 
 const ALL_SPECIES: Array[String] = [
 	"hulkvine", "rustfern", "calcitebush", "siltsedge", "mudcrack_goosefoot",
@@ -155,29 +156,33 @@ static func hull_half_x_at(u: float, py: float, beam: float, depth: float) -> fl
 
 
 static func _uniform_ship_rust_mat(base_rust_mat: Material, patina_idx: int) -> Material:
-	if base_rust_mat == null or not (base_rust_mat is StandardMaterial3D):
-		return base_rust_mat
-	var pid := posmod(patina_idx, 3)
-	if pid == 0:
-		return base_rust_mat
-	var ckey := "%d:%d" % [base_rust_mat.get_instance_id(), pid]
+	if base_rust_mat == null:
+		return null
+	var pid := posmod(patina_idx, 5)
+	var ckey := "%d:splotchy:%d" % [base_rust_mat.get_instance_id(), pid]
 	if _rust_patina_cache.has(ckey) and is_instance_valid(_rust_patina_cache[ckey]):
 		return _rust_patina_cache[ckey] as Material
-	var sm := (base_rust_mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-	# Uniform weathered ferric/laterite rust across every part of a given vessel, with subtle per-hulk oxidation patina
-	if pid == 1:
-		sm.albedo_color = Color(0.50, 0.22, 0.13)
-		sm.roughness = 0.84
-		sm.metallic = 0.20
-	else:
-		sm.albedo_color = Color(0.59, 0.27, 0.15)
-		sm.roughness = 0.81
-		sm.metallic = 0.22
-	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	sm.emission_enabled = false
-	sm.clearcoat_enabled = false
-	_rust_patina_cache[ckey] = sm
-	return sm
+	var sm_out := ShaderMaterial.new()
+	sm_out.shader = RUSTED_HULK_SHADER
+	sm_out.set_shader_parameter("patina_shift", float(pid) * 19.7 + 3.4)
+	sm_out.set_shader_parameter("tri_scale", 0.46)
+	sm_out.set_shader_parameter("splotch_contrast", 1.05)
+	if base_rust_mat is StandardMaterial3D:
+		var bsm := base_rust_mat as StandardMaterial3D
+		if bsm.albedo_texture != null:
+			sm_out.set_shader_parameter("rust_alb", bsm.albedo_texture)
+		if bsm.normal_enabled and bsm.normal_texture != null:
+			sm_out.set_shader_parameter("rust_nrm", bsm.normal_texture)
+			sm_out.set_shader_parameter("has_nrm", true)
+		else:
+			sm_out.set_shader_parameter("has_nrm", false)
+		if bsm.roughness_texture != null:
+			sm_out.set_shader_parameter("rust_rgh", bsm.roughness_texture)
+			sm_out.set_shader_parameter("has_rgh", true)
+		else:
+			sm_out.set_shader_parameter("has_rgh", false)
+	_rust_patina_cache[ckey] = sm_out
+	return sm_out
 
 
 static func _emit_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward_hint: Vector3, uv_scale: float = 0.24) -> void:
@@ -533,10 +538,10 @@ static func _build_vessel_section(
 				var zs1 := lerpf(-hull_len * 0.48, hull_len * 0.52, us1)
 				var pys0 := lerpf(-0.45, hull_sheer_y(us0, depth), pow(aw_s, 1.45)) - 0.08
 				var pys1 := lerpf(-0.45, hull_sheer_y(us1, depth), pow(aw_s, 1.45)) - 0.08
-				var hxs0 := minf(hull_half_x_at(us0, pys0 - 0.08, beam, depth), hull_half_x_at(us1, pys0 - 0.08, beam, depth))
-				var hxs1 := minf(hull_half_x_at(us0, pys1 - 0.08, beam, depth), hull_half_x_at(us1, pys1 - 0.08, beam, depth))
-				var p0_s := Vector3(signf(w_s) * hxs0 * 0.82, pys0, zs0)
-				var p1_s := Vector3(signf(w_s) * hxs1 * 0.82, pys1, zs1)
+				var hxs0 := hull_half_x_at(us0, pys0 - 0.08, beam, depth)
+				var hxs1 := hull_half_x_at(us1, pys1 - 0.08, beam, depth)
+				var p0_s := Vector3(signf(w_s) * hxs0 * 0.80, pys0, zs0)
+				var p1_s := Vector3(signf(w_s) * hxs1 * 0.80, pys1, zs1)
 				_emit_strut(st_ribs, p0_s, p1_s, 0.055, 0.065)
 
 	st_ribs.generate_tangents()

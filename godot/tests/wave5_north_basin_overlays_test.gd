@@ -72,12 +72,16 @@ func _audit_db_wrecks(root: Node) -> Dictionary:
 					ship_mat = mat
 				elif mat != ship_mat:
 					non_uniform_mats += 1
-				if not (mat is StandardMaterial3D):
-					non_rust_mats += 1
-				else:
+				if mat is ShaderMaterial:
+					var sh_m := mat as ShaderMaterial
+					if sh_m.shader != DbWrecksAndFlora.RUSTED_HULK_SHADER or sh_m.get_shader_parameter("rust_alb") == null or float(sh_m.get_shader_parameter("splotch_contrast")) < 0.75:
+						non_rust_mats += 1
+				elif mat is StandardMaterial3D:
 					var c := (mat as StandardMaterial3D).albedo_color
 					if not (c.r > c.g * 1.75 and c.g > c.b * 1.25):
 						non_rust_mats += 1
+				else:
+					non_rust_mats += 1
 
 				if mi.name.begins_with("AftWheelhouseAndCoamings") or mi.name.begins_with("InternalHullRibs"):
 					var am := mi.mesh as ArrayMesh
