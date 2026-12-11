@@ -125,7 +125,8 @@ func rebuild(at: Vector2) -> void:
 			if Vector2(x, z).distance_to(at) > NEAR:
 				continue
 			var r: float = b[2]
-			if bool(sampler.call("kept_out", x, z)) or float(sampler.call("slope", x, z)) > gmax:
+			var b_out := bool(sampler.call("kept_out_bush", x, z)) if sampler.has_method("kept_out_bush") else bool(sampler.call("kept_out", x, z))
+			if b_out or float(sampler.call("slope", x, z)) > gmax:
 				continue
 			if fl != null and bool((fl as Object).call("_in_house", x, z, r + 1.5 - XaFlora.TRAIL_CLEAR)):
 				continue

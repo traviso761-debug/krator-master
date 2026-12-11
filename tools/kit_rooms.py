@@ -32,8 +32,13 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 sys.path.insert(0, os.path.join(ROOT, 'kits', 'interiors'))
 import kit_bundle  # noqa: E402
 
-# the modular record's files, in load order (88p reads KRAND and KMODHOUSE as globals)
-XA_MOD_FILES = ['core/rand/08-core-rand.js', 'core/modhouse/10-core-modhouse.js', 'kits/xanadu/extra/88p-xa-mod-record.js']
+# the modular record's files, in load order (88p and 88ob read KRAND and KMODHOUSE as globals)
+XA_MOD_FILES = [
+    'core/rand/08-core-rand.js',
+    'core/modhouse/10-core-modhouse.js',
+    'kits/xanadu/extra/88p-xa-mod-record.js',
+    'kits/xanadu/extra/88ob-xat-record.js',
+]
 
 RUNNER = r'''
 const fs = require('fs'), vm = require('vm');
@@ -43,6 +48,106 @@ vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], 'utf8') + '\n;this.KratorInteriors=KratorInteriors;', ctx);
 const IX = ctx.KratorInteriors, sets = JSON.parse(process.argv[3]);
 const r3 = (v) => Math.round(v * 1000) / 1000;
+const segD = (p, a, b) => {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
+  const t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L2)) : 0;
+  return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t);
+};
+// carve an exterior exit doorway [at[0], at[1]], width w, floor ey..ey+eh out of merged wall blocks
+function carveDoorGap(blocks, at, w, ey, eh) {
+  const out = [], hw = w * 0.5 + 0.04, pad = 0.48;
+  for (const b of blocks) {
+    const [x0, x1, z0, z1, y0, y1] = b;
+    if (y1 <= ey + 0.02 || y0 >= ey + eh - 0.02) { out.push(b); continue; }
+    const alongX = (x1 - x0) >= (z1 - z0);
+    if (alongX) {
+      if (at[1] < z0 - pad || at[1] > z1 + pad || at[0] + hw <= x0 + 0.02 || at[0] - hw >= x1 - 0.02) { out.push(b); continue; }
+      if (at[0] - hw > x0 + 0.03) out.push([x0, r3(at[0] - hw), z0, z1, y0, y1]);
+      if (x1 > at[0] + hw + 0.03) out.push([r3(at[0] + hw), x1, z0, z1, y0, y1]);
+      if (y1 > ey + eh + 0.03) out.push([r3(Math.max(x0, at[0] - hw)), r3(Math.min(x1, at[0] + hw)), z0, z1, r3(ey + eh), y1]);
+    } else {
+      if (at[0] < x0 - pad || at[0] > x1 + pad || at[1] + hw <= z0 + 0.02 || at[1] - hw >= z1 - 0.02) { out.push(b); continue; }
+      if (at[1] - hw > z0 + 0.03) out.push([x0, x1, z0, r3(at[1] - hw), y0, y1]);
+      if (z1 > at[1] + hw + 0.03) out.push([x0, x1, r3(at[1] + hw), z1, y0, y1]);
+      if (y1 > ey + eh + 0.03) out.push([x0, x1, r3(Math.max(z0, at[1] - hw)), r3(Math.min(z1, at[1] + hw)), r3(ey + eh), y1]);
+    }
+  }
+  return out;
+}
+function rectPts(x0, x1, z0, z1) {
+  return [[r3(x0), r3(z0)], [r3(x1), r3(z0)], [r3(x1), r3(z1)], [r3(x0), r3(z1)]];
+}
+function atlExtraWalk(H) {
+  const F = H.frame, S = ctx.XATMOD.STAIR, g = -F.drop, cx = F.cx, cz = F.cz, W = F.W, zb = cz - F.D / 2, xW = cx - W / 2, xE = cx + W / 2;
+  const ST = []; let y = g + F.plinth;
+  for (let i = 0; i < F.storeys; i++) {
+    const sb = (F.kind === 'step' && i === F.storeys - 1) ? F.setback : 0;
+    ST.push({ y, h: F.hs[i], cx, cz: cz - sb / 2, w: W, d: F.D - sb });
+    y += F.hs[i];
+  }
+  const T = ST[ST.length - 1], rf = H.slots['F.roof'], Dy = T.y + T.h + ((rf === 'terrace' || rf === 'half') ? 0.23 : 0.20);
+  const floors = [], strips = [], blocks = [], exits = [];
+  // front door threshold / +cellar stone stoop
+  const db = H.style.doorBay, bw = W / F.bays, dx = cx - W / 2 + bw * (db + 0.5);
+  if (F.cellar) {
+    const st1 = ST[1], fz = st1.cz + st1.d / 2, rise = st1.y - g, ld = 0.84, lw = Math.min(1.7, bw - 0.1);
+    const dir = dx > cx ? -1 : 1, maxRun = Math.max(1.1, (cx + dir * W / 2 - (dx + dir * lw / 2)) * dir - 0.06);
+    const ns = Math.max(5, Math.ceil(rise / 0.185)), tr = Math.min(0.25, maxRun / ns);
+    floors.push({ pts: rectPts(dx - lw / 2, dx + lw / 2, fz - 0.2, fz + ld), y: r3(st1.y) });
+    strips.push({ a: [r3(dx + dir * (lw / 2 + ns * tr)), r3(fz + ld * 0.5), r3(g)], b: [r3(dx + dir * lw / 2), r3(fz + ld * 0.5), r3(st1.y)], w: r3(ld) });
+  } else if (F.plinth >= 0.12) {
+    const st0 = ST[0], fz = st0.cz + st0.d / 2;
+    strips.push({ a: [r3(dx), r3(fz + F.steps * 0.3 + 0.1), r3(g)], b: [r3(dx), r3(fz - 0.15), r3(st0.y)], w: 1.5 });
+  }
+  // stepped house front terrace deck
+  if (F.kind === 'step' && ST.length >= 2) {
+    const sPrev = ST[ST.length - 2], ty = sPrev.y + sPrev.h;
+    floors.push({ pts: rectPts(cx - W / 2 + 0.15, cx + W / 2 - 0.15, T.cz + T.d / 2 - 0.15, sPrev.cz + sPrev.d / 2), y: r3(ty) });
+  }
+  // front upper balconies & balcony doors
+  for (const s of (H.style.balStoreys || [])) {
+    const st = ST[s]; if (!st) continue;
+    const over = (ctx.XATMOD.PARTS[H.slots['F.bal.' + s]] || {}).over || 0.9, fz = st.cz + st.d / 2;
+    floors.push({ pts: rectPts(cx - W / 2 + 0.15, cx + W / 2 - 0.15, fz - 0.2, fz + over), y: r3(st.y) });
+    for (let b = 0; b < F.bays; b++) {
+      if (H.slots['F.' + s + '.' + b] === 'bdoor') exits.push({ at: [r3(cx - W / 2 + bw * (b + 0.5)), r3(fz)], w: 0.9, y: r3(st.y), h: 2.15 });
+    }
+  }
+  // timber back porch, switchback roof stair & walked roof terrace
+  if (F.stair) {
+    const t = S.tread, n = ctx.XATMOD.stairN(H).n, xs = Math.max(xW + S.landing, xE - S.landing - n * t), xe = xs + n * t;
+    const zA = zb - 0.05 - S.lane / 2, zW = zb - 0.1 - S.lane, zB = zb - 0.15 - S.lane * 1.5, zO = zb - 0.15 - 2 * S.lane;
+    const y0 = ST[F.nd].y, gb = F.nd ? y0 : g, nf = Math.max(0, Math.ceil((y0 - gb) / S.riser - 1e-9)), xp = (xW + xs) / 2;
+    if (!nf) {
+      floors.push({ pts: rectPts(xW, xs, zO, zb + 0.2), y: r3(y0) });
+    } else {
+      const zStepEnd = Math.min(zb - 0.25, zO + nf * t);
+      strips.push({ a: [r3(xp), r3(zO), r3(gb)], b: [r3(xp), r3(zStepEnd), r3(y0)], w: r3(Math.max(0.8, xs - xW)) });
+      floors.push({ pts: rectPts(xW, xs, zStepEnd - 0.05, zb + 0.2), y: r3(y0) });
+    }
+    for (let s = F.nd; s < F.storeys; s++) {
+      const ya = ST[s].y, yb = s < F.storeys - 1 ? ST[s + 1].y : Dy, ym = ya + (yb - ya) / 2;
+      strips.push({ a: [r3(xs), r3(zA), r3(ya)], b: [r3(xe), r3(zA), r3(ym)], w: r3(S.lane) });
+      floors.push({ pts: rectPts(xe - 0.06, xE, zO, zb + 0.05), y: r3(ym) });
+      strips.push({ a: [r3(xe), r3(zB), r3(ym)], b: [r3(xs), r3(zB), r3(yb)], w: r3(S.lane) });
+      floors.push({ pts: rectPts(xW, xs + 0.06, zO, zb + 0.25), y: r3(yb) });
+      // outer porch guardrail colliders so walkers cannot slip off elevated landings
+      blocks.push([r3(xe), r3(xE), r3(zO - 0.04), r3(zO + 0.06), r3(ym), r3(ym + 1.0)]);
+      blocks.push([r3(xE - 0.06), r3(xE + 0.04), r3(zO), r3(zb), r3(ym), r3(ym + 1.0)]);
+      blocks.push([r3(xW), r3(xs), r3(zO - 0.04), r3(zO + 0.06), r3(yb), r3(yb + 1.0)]);
+      blocks.push([r3(xW - 0.04), r3(xW + 0.06), r3(zO), r3(zb), r3(yb), r3(yb + 1.0)]);
+      if (s === F.storeys - 1) blocks.push([r3(xs - 0.06), r3(xs + 0.04), r3(zW), r3(zb), r3(yb), r3(yb + 1.0)]);
+    }
+    // walked roof deck + roof parapet colliders (with 1.0 m entry gap at west back corner [xW, xW + 1.0])
+    const rx0 = T.cx - T.w / 2, rx1 = T.cx + T.w / 2, rz0 = T.cz - T.d / 2, rz1 = T.cz + T.d / 2;
+    floors.push({ pts: rectPts(rx0, rx1, rz0 - 0.1, rz1), y: r3(Dy) });
+    blocks.push([r3(rx0), r3(rx1), r3(rz1 - 0.16), r3(rz1), r3(Dy), r3(Dy + 0.95)]);
+    if (rx1 > rx0 + 1.05) blocks.push([r3(rx0 + 1.05), r3(rx1), r3(rz0), r3(rz0 + 0.16), r3(Dy), r3(Dy + 0.95)]);
+    blocks.push([r3(rx0), r3(rx0 + 0.16), r3(rz0), r3(rz1), r3(Dy), r3(Dy + 0.95)]);
+    blocks.push([r3(rx1 - 0.16), r3(rx1), r3(rz0), r3(rz1), r3(Dy), r3(Dy + 0.95)]);
+  }
+  return { floors, strips, blocks, exits };
+}
 // the walls' small blocks merged into runs: same height band and the same cross-section, touching along the run
 function merge(B) {
   const pass = (list, a0, a1, b0, b1) => {
@@ -60,37 +165,73 @@ function merge(B) {
   return pass(pass(B, 0, 1, 2, 3), 2, 3, 0, 1).map((b) => b.map(r3));
 }
 const out = { sets, items: {} };
-// --xa-mod N: the modular houses' seed menu, xa_mod_<wealth>#v for v < N, each the record 88r's xmodBuild draws for (key, v):
-// its seed KMODHOUSE.seedFor(35201, wealth index, v) and its id 'xa_mod_<wealth>#<v>', with no fit hook (as the pack's bundle)
 const mod = JSON.parse(process.argv[4] || 'null'), todo = [];
 for (const sn of sets) {
   const S = IX.sets.byName[sn];
   if (!S) throw new Error('no interior set ' + sn);
-  for (const it of S.items) todo.push([it.key, it]);
+  for (const it of S.items) todo.push([it.key, it, null]);
 }
 if (mod && mod.n > 0) {
   for (const f of mod.files) vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
-  vm.runInContext('this.XMOD = XMOD; this.KMODHOUSE = KMODHOUSE;', ctx);
+  vm.runInContext('this.XMOD = XMOD; this.XATMOD = XATMOD; this.KMODHOUSE = KMODHOUSE;', ctx);
   const W = ['poor', 'middle', 'rich'];
-  // the plain entries, then each option entry of kits/xanadu/mod-menu.json (<key>~<tag>#v), as 88r's xmodBuild(key, v, opts) builds them
-  const runs = W.map((w) => ({ key: 'xa_mod_' + w, base: 'xa_mod_' + w, opts: {}, n: mod.n })).concat(mod.options || []);
+  const runs = W.map((w) => ({ key: 'xa_mod_' + w, base: 'xa_mod_' + w, opts: {}, n: mod.n }))
+    .concat(W.map((w) => ({ key: 'xa_atl_' + w, base: 'xa_atl_' + w, opts: {}, n: mod.n })))
+    .concat(mod.options || []);
   for (const r of runs) {
-    const w = r.base.slice(7), wi = W.indexOf(w);
-    for (let v = 0; v < r.n; v++) {
-      const H = ctx.XMOD.house(Object.assign({}, r.opts, { wealth: w, seed: ctx.KMODHOUSE.seedFor(35201, wi, v), id: r.base + '#' + v }));
-      if (!H.interior) throw new Error(r.key + '#' + v + ': no interior');
-      todo.push([r.key + '#' + v, H.interior]);
+    if (r.base.startsWith('xa_atl_')) {
+      const w = r.base.slice(7);
+      for (let v = 0; v < r.n; v++) {
+        const H = ctx.XATMOD.forDef(w, v, r.opts);
+        if (!H.interior) continue;
+        const it = JSON.parse(JSON.stringify(H.interior));
+        for (const B of it.bodies) B.y = r3(B.y - H.frame.drop);
+        todo.push([r.key + '#' + v, it, H]);
+      }
+    } else if (r.base.startsWith('xa_mod_')) {
+      const w = r.base.slice(7), wi = W.indexOf(w);
+      for (let v = 0; v < r.n; v++) {
+        const H = ctx.XMOD.house(Object.assign({}, r.opts, { wealth: w, seed: ctx.KMODHOUSE.seedFor(35201, wi, v), id: r.base + '#' + v }));
+        if (!H.interior) throw new Error(r.key + '#' + v + ': no interior');
+        todo.push([r.key + '#' + v, H.interior, null]);
+      }
     }
   }
 }
 {
-  for (const [key, it] of todo) {
+  for (const [key, it, atlH] of todo) {
     if (it.skip || out.items[key]) continue;
     const inst = IX.sets.instantiate(it, 0, 0, 0, { baseY: 0, register: false, seed: 0, prefix: 'local.' });
+    const extraExits = [];
+    for (const b of (it.bodies || [])) {
+      for (const e of (b.exits || [])) {
+        let best = null, bd = 1e9;
+        for (const R of inst.rooms) {
+          if (R.setBody !== b.id || (R.level | 0) !== e.level) continue;
+          for (let k = 0; k < R.poly.length; k++) {
+            const d = segD(e.at, R.poly[k], R.poly[(k + 1) % R.poly.length]);
+            if (d < bd) { bd = d; best = R; }
+          }
+        }
+        if (best && bd <= 0.65) {
+          best.doors.push({ id: e.id, at: e.at, w: e.w, h: 2.15, to: 'street', n: [0, -1] });
+          extraExits.push({ at: e.at, w: e.w, y: best.y, h: 2.15 });
+        }
+      }
+    }
     const blocks = [], floors = [], strips = [];
     const W = { floor: (o) => floors.push(o), poly: (o) => floors.push(o), strip: (o) => strips.push(o),
       block: (b) => { blocks.push(b); return b; }, blocked: () => false };
     const res = IX.walk.register(inst, W, {});
+    let mergedBlocks = merge(blocks);
+    let extraFloors = [], extraStrips = [];
+    if (atlH) {
+      const xw = atlExtraWalk(atlH);
+      for (const ex of extraExits.concat(xw.exits)) mergedBlocks = carveDoorGap(mergedBlocks, ex.at, ex.w, ex.y, ex.h);
+      mergedBlocks = mergedBlocks.concat(xw.blocks);
+      extraFloors = xw.floors;
+      extraStrips = xw.strips;
+    }
     const rooms = inst.rooms.map((R) => {
       const xs = R.poly.map((p) => p[0]), zs = R.poly.map((p) => p[1]);
       return { id: R.id.replace(/^local\./, ''), kind: R.kind, level: R.level | 0, y: r3(R.y), h: r3(R.h),
@@ -98,9 +239,9 @@ if (mod && mod.n > 0) {
         doors: (R.doors || []).map((D) => ({ id: String(D.id).replace(/^local\./, ''), at: D.at.map(r3), w: r3(D.w), h: r3(D.h || 2.1),
           to: String(D.to || '').replace(/^local\./, ''), n: (D.n || [0, 0]).map(r3) })) };
     });
-    out.items[key] = { rooms, walk: { blocks: merge(blocks),
-      floors: floors.filter((f) => f.pts && f.pts.length >= 3).map((f) => ({ pts: f.pts.map((p) => [r3(p[0]), r3(p[1])]), y: r3(f.pts[0][2]) })),
-      strips: strips.map((s) => ({ a: s.a.map(r3), b: s.b.map(r3), w: r3(s.w) })) }, elevated: res.elevated || [] };
+    out.items[key] = { rooms, walk: { blocks: mergedBlocks,
+      floors: floors.filter((f) => f.pts && f.pts.length >= 3).map((f) => ({ pts: f.pts.map((p) => [r3(p[0]), r3(p[1])]), y: r3(f.pts[0][2]) })).concat(extraFloors),
+      strips: strips.map((s) => ({ a: s.a.map(r3), b: s.b.map(r3), w: r3(s.w) })).concat(extraStrips) }, elevated: res.elevated || [] };
   }
 }
 process.stdout.write(JSON.stringify(out));
@@ -228,11 +369,12 @@ def main():
             menu = json.load(fh)
         opts = []
         for base, L in (menu.get('options') or {}).items():
-            if not base.startswith('xa_mod_'):   # the menu also lists the Atitlan block houses (xa_atl_*: no rooms yet, ATITLAN.md)
+            if not (base.startswith('xa_mod_') or base in ('xa_atl_poor', 'xa_atl_middle', 'xa_atl_rich')):
                 continue
             for o in L:
-                tag = '+'.join(str(x) for x in (o.get('frame'), o.get('trade'), 'small' if o.get('small') else None) if x)
-                opts.append({'key': base + '~' + tag, 'base': base, 'opts': o, 'n': int(menu.get('option_n') or a.xa_mod)})
+                tag = '+'.join(str(x) for x in (o.get('frame'), o.get('drop'), o.get('trade'), 'small' if o.get('small') else None) if x)
+                clean_o = {k: v for k, v in o.items() if k != 'n'}
+                opts.append({'key': base + '~' + tag, 'base': base, 'opts': clean_o, 'n': int(o.get('n') or menu.get('option_n') or a.xa_mod)})
         mod = {'n': a.xa_mod, 'options': opts, 'files': [os.path.join(ROOT, *f.split('/')) for f in XA_MOD_FILES]}
     with tempfile.TemporaryDirectory() as td:
         bp, rp = os.path.join(td, 'ix.js'), os.path.join(td, 'run.js')

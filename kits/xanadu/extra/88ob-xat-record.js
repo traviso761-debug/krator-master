@@ -174,12 +174,13 @@ const XATMOD=(function(){
  /* the roof stair (the owner, 2026-12-08: a used roof is walked to): an open masonry switchback in the back light well, two lanes of
     0.9 m either side of a newel wall, from the street floor to the roof deck. A storey is two half flights, risers up to 0.18 m on
     0.29 m treads, a landing at each end (0.95 m at least). The light well is deep enough for it wherever the roof is walked */
- const STAIR={d:2.1,lane:.9,landing:.95,riser:.18,easy:.13,tread:.29,waist:.02,land:.15,head:2.2};   /* head: godot/CLAUDE.md, a stair's walkable headroom */
+ const STAIR={d:2.1,lane:.9,landing:.9,riser:.18,easy:.13,tread:.25,waist:.02,land:.15,head:2.2};   /* head: godot/CLAUDE.md, a stair's walkable headroom */
  const flightSteps=h=>Math.ceil(h/2/STAIR.riser-1e-9);
  /* the stair's flights: every one takes the same count of steps, so they stack. As many as the run allows up to an easy riser
-    (0.13 m), never a riser over 0.18 m; each flight's waist is its riser and 2 cm thick upright (no step pokes below it) */
+    (0.13 m), never a riser over 0.18 m; each flight's waist is its riser and 2 cm thick upright (no step pokes below it).
+    Spans the house body's own width F.W (never protruding sideways past open end/free walls). */
  const stairHs=H=>{const F=H.frame;return F.hs.map((h,s)=>h+(s===F.storeys-1?.25:0));};
- const stairN=H=>{const F=H.frame,hh=stairHs(H),off=r2(F.cx-F.W/2+H.lot.w/2),span=r2(H.lot.w-off-2*STAIR.landing);let lo=1,want=1;
+ const stairN=H=>{const F=H.frame,hh=stairHs(H),span=r2(F.W-2*STAIR.landing);let lo=1,want=1;
   for(let s=F.nd;s<F.storeys;s++){lo=Math.max(lo,flightSteps(hh[s]));want=Math.max(want,Math.ceil(hh[s]/2/STAIR.easy-1e-9));}
   return{n:Math.max(lo,Math.min(want,Math.floor(span/STAIR.tread+1e-9))),lo,span};};
  /* the slope forms (Xanadu sphere 02's brief, 2026-12-08: the lake towns' 27-45 degree hills): a house steps down its lot with
@@ -260,7 +261,7 @@ const XATMOD=(function(){
   S.plants=pickW(seed,'plants',M.plants);
   S.gwin=pickW(seed,'gwin',X(M.gwin.filter(e=>PARTS[e[0]].minBay<=F.bayW)));
   S.uwin=pickW(seed,'uwin',X(M.uwin.filter(e=>PARTS[e[0]].minBay<=F.bayW)));
-  S.door=pickW(seed,'door',X(M.door.filter(e=>PARTS[e[0]].minBay<=F.bayW)));
+  S.door=pickW(seed,'door',X(M.door.filter(e=>PARTS[e[0]].minBay<=F.bayW&&(!F.cellar||e[0]!=='tienda'))));
   S.feature=F.storeys>1?pickW(seed,'feature',X(M.feature)):'none';
   /* the roof: a stepped frame's top is walked behind its terrace; a sheet roof shelters an unwalked top */
   S.roof=pickW(seed,'roof',X(M.roof));
@@ -284,6 +285,7 @@ const XATMOD=(function(){
  function fill(seed,wealth,F,S){const slots={},n=F.bays;
   for(let b=0;b<n;b++)slots['F.0.'+b]=F.cellar?'cellar':b===S.doorBay?S.door:S.gwin;
   for(let s=1;s<F.storeys;s++)for(let b=0;b<n;b++)slots['F.'+s+'.'+b]=S.uwin;
+  if(F.cellar)slots['F.1.'+S.doorBay]=S.door;
   /* a balcony storey: its door at the door's bay (or the middle), the others its windows */
   for(const s of S.balStoreys){slots['F.bal.'+s]=S.feature;const db=n%2?(n-1)/2:S.doorBay;slots['F.'+s+'.'+db]='bdoor';
    if(n>=4)slots['F.'+s+'.'+(db===0?n-1:0)]='bdoor';}
@@ -375,11 +377,11 @@ const XATMOD=(function(){
   'part in its slot':H=>Object.keys(H.slots).filter(k=>{const p=PARTS[H.slots[k]];if(!p)return false;
    if(k==='F.roof')return p.slot!=='roof';if(k.startsWith('top.'))return p.slot!=='top';if(k.startsWith('F.awn.'))return p.slot!=='awn';
    if(k.startsWith('F.bal.'))return p.slot!=='balcony';if(k==='F.terr')return p.slot!=='rail';if(!isWin(k))return true;
-   const s=parse(k);if(p.slot==='door')return!((s.storey===0&&s.face==='F')||(s.face==='B'&&H.frame.nd>0&&s.storey===H.frame.nd));if(p.slot!=='window')return true;
+   const s=parse(k);if(p.slot==='door')return!((s.storey===(H.frame.cellar?1:0)&&s.face==='F')||(s.face==='B'&&H.frame.nd>0&&s.storey===H.frame.nd));if(p.slot!=='window')return true;
    if(H.slots[k]==='bdoor'&&s.face==='B')return!H.frame.stair;if(p.storeys==='upper'&&s.storey<1)return true;if(p.storeys==='ground'&&s.storey>0)return true;return false;}),
   'wealth':H=>Object.keys(H.slots).filter(k=>{const p=PARTS[H.slots[k]];return p&&p.wealth.indexOf(H.wealth)<0;}),
   'bay width':H=>Object.keys(H.slots).filter(k=>{const p=PARTS[H.slots[k]];if(!p||p.minBay==null||!isWin(k)||k[0]!=='F')return false;return p.minBay>H.frame.bayW+1e-9;}),
-  'one front door':H=>{const d=Object.keys(H.slots).filter(k=>k.startsWith('F.0.')&&PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');const want=H.frame.cellar?0:1;return d.length===want?[]:['front doors: '+d.length+', want '+want];},
+  'one front door':H=>{const fs=H.frame.cellar?1:0,d=Object.keys(H.slots).filter(k=>k.startsWith('F.'+fs+'.')&&PARTS[H.slots[k]]&&PARTS[H.slots[k]].slot==='door');return d.length===1?[]:['front doors: '+d.length+', want 1'];},
   /* a slope house's uphill door, and nothing opens in its buried storeys (the back and the sides below the street floor) */
   'a door onto the uphill street':H=>{const F=H.frame;if(!F.nd)return[];const p=PARTS[H.slots['B.'+F.nd+'.0']];return p&&p.slot==='door'?[]:['no door onto the uphill street'];},
   'nothing in the buried storeys':H=>Object.keys(H.slots).filter(k=>isWin(k)&&k[0]!=='F'&&parse(k).storey<H.frame.nd),

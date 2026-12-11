@@ -31,6 +31,7 @@ const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
 const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
+const XaTownLods := preload("res://xanadu/xa_town_lods.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
@@ -75,6 +76,7 @@ var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xa
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
 var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
+var town_lods: RefCounted = null          # Horizon-ring pre-baked settlement LOD shells (xanadu/xa_town_lods.gd)
 var _hold_all_towns := false              # --mount-all-towns / "mount_all_towns": true keeps all 32 basin settlements mounted
 var _all_towns_mounted := false
 var _mount_all_queue: Array = []          # Incremental 2-per-frame mount queue preventing WDDM 2s TDR timeout
@@ -97,12 +99,12 @@ func _site_data_dir() -> String:
 
 
 func site_title() -> String:
-	return "The Xanadu sphere — open"
+	return "Greater Xanadu"
 
 
 ## the host panel's title (esper/es_host.gd: Esper's own otherwise)
 func host_title() -> String:
-	return "The Xanadu sphere"
+	return "Greater Xanadu"
 
 
 func site_subtitle() -> String:
@@ -195,7 +197,8 @@ func _setup_life() -> void:
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		metrics["flora_ms"] = Time.get_ticks_msec() - t0
-		# the lake towns' lots and ways kept clear of the plants and the sward (into their trail bins)
+		var overland_trails: Dictionary = (flora.get("trail_bins") as Dictionary).duplicate()
+		# the lake towns' lots and ways kept clear of the wild forest trees (into flora.trail_bins)
 		if lake_towns != null:
 			lake_towns.call("keep_plants", flora)
 		if pher_mount != null:
@@ -208,11 +211,12 @@ func _setup_life() -> void:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
 			south_sites_mount.call("keep_plants", flora)
-		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, the towns' cores and the trails kept bare), in
-		# the scene's frame under the anchor as the plants are. --no-grass
+		# THE SWARD (xanadu/xa_sampler.gd: Oidong's meadow on the drawn ground, growing inside town green areas while keeping
+		# paved streets, plazas, building footprints & overland trails bare), in the scene's frame under the anchor. --no-grass
 		if not OS.get_cmdline_user_args().has("--no-grass"):
 			var t1 := Time.get_ticks_msec()
-			sampler = XaSampler.new(region, flora)
+			sampler = XaSampler.new(region, flora, overland_trails)
+			_register_town_grass_paving(sampler)
 			# --exact-sward: the sward reads the height field itself, not the sampler's lattice (a comparison, a bisection)
 			if OS.get_cmdline_user_args().has("--exact-sward"):
 				sampler.set("exact_heights", true)
@@ -409,6 +413,12 @@ func _setup_world() -> void:
 		var all_cuts: Array = (region.get("town_cuts") as Array).duplicate()
 		all_cuts.append_array(extra_cuts)
 		region.call("set_town_cuts", all_cuts)
+	if drawn and not OS.get_cmdline_user_args().has("--no-town-lods"):
+		town_lods = XaTownLods.new()
+		if int(town_lods.call("setup", town_root, lake_towns, erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, south_sites_mount)) > 0:
+			metrics["town_lods"] = town_lods.get("stats")
+		else:
+			town_lods = null
 	if drawn:
 		_build_trails()
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
@@ -823,6 +833,8 @@ func _process(dt: float) -> void:
 			ph_busy = int(pher_mount.get("_task")) >= 0
 		if thalaba_mount != null and not lt_busy and not ph_busy and not er_busy and not ci_busy and not ss_busy:
 			thalaba_mount.call("update", cam.global_position)
+	if town_lods != null:
+		town_lods.call("update", cam.global_position, dt)
 	# a shot waits for the plants round its eye (the library reads on a worker that needs these frames: xa_flora.gd)
 	if flora != null and _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):
 		_batch_wait = 40
@@ -1058,6 +1070,8 @@ func _next_batch_job() -> void:
 			caves_of_ice_mount.call("mount_now")
 		if south_sites_mount != null:
 			south_sites_mount.call("mount_now", "", cam.global_position)
+	if town_lods != null:
+		town_lods.call("update", cam.global_position, 1.0, true)
 	if flora != null:
 		# the plants round the new eye stand before the frames are counted
 		flora.call("settle")
@@ -1069,6 +1083,8 @@ func _next_batch_job() -> void:
 		cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 	if grass != null:
 		grass.call("rebuild_now", grass.call("_eye"))
+	if bool((_batch_jobs[_batch_i] as Dictionary).get("open_nearest_door", false)):
+		toggle_nearest_door(float((_batch_jobs[_batch_i] as Dictionary).get("open_door_range", 8.0)))
 	_batch_wait = maxi(_batch_wait, 90)
 
 
@@ -1145,5 +1161,75 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 		_all_towns_mounted = true
 
 
-func _under_ground_ok(_p: Vector3) -> bool:
+func _collect_city_roots_in(nd: Node3D, out: Array) -> void:
+	if nd == null or not is_instance_valid(nd):
+		return
+	var b := nd.get_node_or_null("Buildings") as Node3D
+	if b != null and b.has_meta("door_rig"):
+		out.append(b)
+		return
+	for ch: Node in nd.get_children():
+		if ch is Node3D and ch.has_meta("door_rig"):
+			out.append(ch)
+
+
+func _active_city_roots() -> Array:
+	var out: Array = []
+	var ref_p := walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
+	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount]:
+		if m != null:
+			var nd := (m as RefCounted).get("node") as Node3D
+			if nd != null and is_instance_valid(nd) and nd.global_position.distance_to(ref_p) < 2200.0:
+				_collect_city_roots_in(nd, out)
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			var nd_t := (T_v as Dictionary).get("node") as Node3D
+			if nd_t != null and is_instance_valid(nd_t) and nd_t.global_position.distance_to(ref_p) < 1200.0:
+				_collect_city_roots_in(nd_t, out)
+	if south_sites_mount != null:
+		for S_v: Variant in (south_sites_mount.get("sites") as Array):
+			var nd_s := (S_v as Dictionary).get("node") as Node3D
+			if nd_s != null and is_instance_valid(nd_s) and nd_s.global_position.distance_to(ref_p) < 1400.0:
+				_collect_city_roots_in(nd_s, out)
+	if anchor != null:
+		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
+		if dw != null and dw.has_meta("town_mount"):
+			var tm := dw.get_meta("town_mount") as RefCounted
+			if tm != null:
+				var nd_d := tm.get("node") as Node3D
+				if nd_d != null and is_instance_valid(nd_d) and nd_d.global_position.distance_to(ref_p) < 1200.0:
+					_collect_city_roots_in(nd_d, out)
+	return out
+
+
+func _register_town_grass_paving(smp: RefCounted) -> void:
+	if smp == null:
+		return
+	if lake_towns != null:
+		for T_v: Variant in (lake_towns.get("towns") as Array):
+			var T: Dictionary = T_v
+			var t_d: Dictionary = T["town"]
+			smp.call("register_settlement_paving", T["xf"], t_d.get("lots", []) as Array, t_d.get("ways", []) as Array, T["pin"])
+	for m_s: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount]:
+		if m_s != null:
+			var ld: Dictionary = (m_s as RefCounted).get("laid")
+			var all_l: Array = (ld.get("lots", []) as Array).duplicate()
+			all_l.append_array(ld.get("garden_lots", []) as Array)
+			smp.call("register_settlement_paving", (m_s as RefCounted).get("xf"), all_l, ld.get("ways", []) as Array)
+	if south_sites_mount != null:
+		for S_v: Variant in (south_sites_mount.get("sites") as Array):
+			var S: Dictionary = S_v
+			var ld_s: Dictionary = S["laid"]
+			var all_ls: Array = (ld_s.get("lots", []) as Array).duplicate()
+			all_ls.append_array(ld_s.get("garden_lots", []) as Array)
+			smp.call("register_settlement_paving", S["xf"], all_ls, ld_s.get("ways", []) as Array, S["pin"])
+	smp.call("rebuild_town_cores")
+
+
+func _under_ground_ok(p: Vector3) -> bool:
+	if caves_of_ice_mount != null and caves_of_ice_mount.get("node") != null:
+		if float(caves_of_ice_mount.call("distance_to", p)) < 450.0 and p.y > height_at(p.x, p.z) - 28.0:
+			return true
+	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
+		return true
 	return false

@@ -35,7 +35,8 @@ as well as `godot --path godot res://gallery.tscn -- <flag>` and `res://characte
     Krator.exe --skywatch       -> Skywatch Priory & Karavan-Pet (`res://skywatch.tscn`)
     Krator.exe --oidong         -> Oidong Valley & Longsong Open World (`res://walk.tscn`)
     Krator.exe --ehighlands     -> Eastern Highlands Plateau Open World (`res://ehighlands.tscn`)
-    Krator.exe --xanadu-01      -> Xanadu Sphere 01, the drawn world (`res://xanadu_open.tscn -- --drawn`; the git-ignored bake)
+    Krator.exe --greater-xanadu -> Greater Xanadu (`res://xanadu_open.tscn -- --drawn`)
+    Krator.exe --xanadu         -> Greater Xanadu (`res://xanadu_open.tscn -- --drawn`)
     Krator.exe --catch-bowl     -> Catch & Bowl Open World (`res://catch_bowl.tscn`)
     Krator.exe --guari          -> Guari Silver-Assay Capital (`res://guari.tscn`)
     Krator.exe --viejo          -> Tiguantin Viejo Archive Monastery (`res://tiguantin_viejo.tscn`)
@@ -91,9 +92,9 @@ SHORTCUTS: dict[str, tuple[str, list[str], str]] = {
     "--hub": ("res://demo_launcher.tscn", [], "Vertical Slice Playable Demo Hub"),
     "--skywatch": ("res://skywatch.tscn", [], "Skywatch Priory & Karavan-Pet"),
     "--oidong": ("res://walk.tscn", [], "Oidong Valley & Longsong Open World"),
-    "--xanadu": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
-    "--xanadu-sphere": ("res://xanadu_sphere.tscn", [], "Functional Xanadu Sphere (6-Polygon Open World)"),
-    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn"], "Xanadu Sphere 01: the drawn world (needs the git-ignored bake)"),
+    "--greater-xanadu": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
+    "--xanadu-01": ("res://xanadu_open.tscn", ["--drawn"], "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora"),
     "--ehighlands": ("res://ehighlands.tscn", [], "Eastern Highlands Plateau (`e highlands` Open World)"),
     "--guari": ("res://guari.tscn", [], "Guari — Silver-Assay Plateau Capital"),
     "--viejo": ("res://tiguantin_viejo.tscn", [], "Tiguantin Viejo — Archive Monastery & Cloud Saddle"),

@@ -25,9 +25,24 @@ const xatAt=(c,u,o)=>loc(c.x,c.z,u,o,c.ry);
 function xatGrille(c,w,h,y){const n=Math.max(3,Math.round(w/.13)),col=c.col.iron;
  for(let i=0;i<=n;i++){const p=xatAt(c,-w/2+w*i/n,.2);vB('xatIronB',p[0],y-.04,p[1],.025,h+.08,.025,c.ry,col);}
  for(const f of[.02,.5,.98]){const p=xatAt(c,0,.2);vB('xatIronB',p[0],y+h*f-.02,p[1],w+.08,.04,.03,c.ry,col);}}
-/* the flight from the street up the plinth in front of a ground door (the plinth's steps, 0.17 m risers) */
-function xatFlight(c,w){if(c.s!==0||c.P<.12)return;const n=c.H.frame.steps,it=c.H.style.base==='stone'?'vStone':'xatSlabB';
- for(let k=0;k<n;k++){const p=xatAt(c,0,(k+.5)*.3);vB(it,p[0],c.g,p[1],w,c.P*(n-k)/(n+1),.31,c.ry,c.col.base);}}
+/* the flight from the street up the plinth in front of a ground door (0.17 m risers), or a side-turned stone stoop + iron rail
+   up the 1.2 m cellar base on a +cellar slope house's front door (F.cellar, storey 1) */
+function xatFlight(c,w){const it=c.H.style.base==='stone'?'vStone':'xatSlabB',F=c.H.frame;
+ if(c.s===0&&c.P>=.12){const n=F.steps;
+  for(let k=0;k<n;k++){const p=xatAt(c,0,(k+.5)*.3);vB(it,p[0],c.g,p[1],w,c.P*(n-k)/(n+1),.31,c.ry,c.col.base);}return;}
+ if(F.cellar&&c.s===1&&c.y-c.g>.2){
+  const rise=c.y-c.g,ld=.84,lw=Math.min(w+.1,c.bw-.1),lp=xatAt(c,0,ld/2);
+  vB(it,lp[0],c.g,lp[1],lw,rise,ld,c.ry,c.col.base);
+  const cx=c.cx!=null?c.cx:F.cx,dir=c.x>cx?-1:1,maxRun=Math.max(1.1,(cx+dir*F.W/2-(c.x+dir*lw/2))*dir-.06);
+  const ns=Math.max(5,Math.ceil(rise/.185)),tr=Math.min(.25,maxRun/ns);
+  for(let k=0;k<ns;k++){const u=dir*(lw/2+(k+.5)*tr),p=xatAt(c,u,ld/2),sh=rise*(ns-k)/(ns+1);
+   vB(it,p[0],c.g,p[1],tr+.01,sh,ld,c.ry,c.col.base);}
+  const iron=c.col.iron,r0=xatAt(c,-dir*lw/2,.04),r1=xatAt(c,-dir*lw/2,ld-.04),r2=xatAt(c,dir*lw/2,ld-.04),r3=xatAt(c,dir*(lw/2+ns*tr),ld-.04);
+  for(const q of[[r0,c.y],[r1,c.y],[r2,c.y],[r3,c.g]])vB('xatIronB',q[0][0],q[1],q[0][1],.035,.96,.035,c.ry,iron);
+  for(const hy of[.48,.94]){const th=hy>.8?.04:.03;
+   vBeam([r0[0],c.y+hy,r0[1]],[r1[0],c.y+hy,r1[1]],th,iron,'xatIronB');
+   vBeam([r1[0],c.y+hy,r1[1]],[r2[0],c.y+hy,r2[1]],th,iron,'xatIronB');
+   vBeam([r2[0],c.y+hy,r2[1]],[r3[0],c.g+hy,r3[1]],th,iron,'xatIronB');}}}
 
 /* ---------------------------------------------------------------- windows */
 function xatWin(c,kind,shut){const w=Math.min(1.2,c.bw-.9),h=c.s?1.25:1.3,y=c.y+c.sill;xatReg(c,w/2+.2,y+h);
@@ -89,8 +104,8 @@ function xatBalcony(c,kind){const d=XATMOD.PARTS[c.H.slots[c.slot]].over,y=c.y;x
  xatRail(c,kind,c.x,y,c.z,c.w,d);if(c.H.style.plants==='pots')xatPots(c,c.x,y,c.z,c.w,d,3);};
 XATMOD_DRAW.balcony=c=>xatBalcony(c,'cast');
 XATMOD_DRAW.ironbal=c=>xatBalcony(c,'iron');
-XATMOD_DRAW.balus=c=>{xatReg(c,c.w/2,c.y+1.1);xatRail(c,'cast',c.x,c.y,c.z,c.w,0);if(c.H.style.plants==='pots')xatPots(c,c.x,c.y,c.z-1.0,c.w,.6,4);};
-XATMOD_DRAW.ironrail=c=>{xatReg(c,c.w/2,c.y+1.1);xatRail(c,'iron',c.x,c.y,c.z,c.w,0);};
+XATMOD_DRAW.balus=c=>{const td=c.d||0;xatReg(c,c.w/2,c.y+1.1);xatRail(c,'cast',c.x,c.y,c.z-td,c.w,td);if(c.H.style.plants==='pots')xatPots(c,c.x,c.y,c.z-1.0,c.w,.6,4);};
+XATMOD_DRAW.ironrail=c=>{const td=c.d||0;xatReg(c,c.w/2,c.y+1.1);xatRail(c,'iron',c.x,c.y,c.z-td,c.w,td);};
 
 /* ---------------------------------------------------------------- awnings over a ground opening, pitched out from the wall */
 function xatAwn(c,item,colr,over){const w=c.bw-.2,y=c.y+2.65,p=xatAt(c,0,over/2),tilt=.28;xatReg(c,w/2,y+.4);

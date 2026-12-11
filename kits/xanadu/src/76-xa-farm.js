@@ -64,7 +64,7 @@ function buildXaGranary(G,o){reseed(30621+(o.v|0));const V=xV(o),W=V===2?11:7,D=
  const rub=xC(xPick(XPAL.rubble)),stone=xC(xPick(XPAL.stone)),wash=xC(xPick(XPAL.wash)),aged=xC(xPick(XPAL.aged)),trim=xC(xPick([XPAL.red,XPAL.blue]));
  vnReg('Granary',0,0,6.5,P+H+2);
  xnWall(0,0,0,W+1,P,D+1,0,rub,'stone');vB('vStone',0,P-.14,0,W+1.3,.14,D+1.3,0,stone);
- if(V===1){kput('xDrumE',[0,P,0],null,[W/2,H,W/2],xC(xPick(XPAL.earth)));kput('vConeT',[0,P+H-.1,0],null,[W/2+.5,3,W/2+.5],xC(xPick(VPAL.thatch)));vnDoor(0,P,W/2*.99,0,1,1.8,'vWood',aged,aged,false);vnLadder(0,0,W/2+1.2,0,P+.4,aged);vnSacks(-3.5,0,D/2+2,5);return;}   // the round granary
+ if(V===1){kput('xDrumE',[0,P,0],null,[W/2,H,W/2],xC(xPick(XPAL.earth)));kput('vConeT',[0,P+H-.1,0],null,[W/2+.5,3,W/2+.5],xC(xPick(VPAL.thatch)));vnDoor(0,P,W/2*.99,0,1,1.8,'vWood',aged,aged,false);vnLadder(0,0,D/2+1.05,0,P+.45,aged);vnSacks(-3.5,0,D/2+2,5);return;}   // the round granary
  const S=xnStack(0,P,0,W,D,0,[H],V===4?xC(xPick(XPAL.timber)):wash,'wash');if(V===4)vnFrame(0,P,0,W,H,D,0,xC(xPick(XPAL.dark)),.12);
  if(V===2)vB('xWashB',0,P,0,.3,H,D+.02,0,wash);
  for(const s of[-1,1])for(const z of[-3,-1,1,3])xnRoom(s*(W/2*.99),P+1.2,z,.06,1.0,.22,0);

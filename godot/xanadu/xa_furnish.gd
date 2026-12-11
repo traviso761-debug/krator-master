@@ -19,7 +19,10 @@ const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const COL := "catalog-props"
 const CELL_M := 40.0
 const PACK_DIR := "res://data/xanadu/props"
-const KIT_DIRS := ["res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits"]
+const KIT_DIRS := ["res://data/xanadu-lake/kits", "res://data/erewhon/kits", "res://data/xanadu/kits", "res://data/kits"]
+static var _cache_mutex := Mutex.new()
+static var _shared_loader: KratorVehiclesLoader = null
+static var _furn_shape_cache: Dictionary = {}
 
 # ------------------------------------------------------------------------------------------------ beds
 ## the bed a room class sleeps in, and how many sleepers it holds (the trade bunk is a double bunk)
@@ -568,9 +571,12 @@ static func door_keepouts(lighting: Dictionary, floor_y: float) -> Array:
 ## a lot's furnished ground floor: {records: [{key, x, y, z, ry, room, use}], beds: [Vector2 a sleeper],
 ## dropped: [keys]}; empty records when the piece has no table or no usable interior box
 static func plan_lot(L: Dictionary) -> Dictionary:
+	_cache_mutex.lock()
 	var id := str(L.get("id", ""))
 	if id != "" and _plan_cache.has(id):
-		return _seated(_plan_cache[id], L)
+		var cached := _seated(_plan_cache[id], L)
+		_cache_mutex.unlock()
+		return cached
 	var res := {"records": [], "beds": [], "dropped": []}
 	var key := str(L.get("key", ""))
 	if EXACT.has(key):
@@ -588,7 +594,9 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 				maxi(2, int(L.get("people", 4))))
 	if id != "":
 		_plan_cache[id] = res
-	return _seated(res, L)
+	var seated := _seated(res, L)
+	_cache_mutex.unlock()
+	return seated
 
 
 ## a cached plan seated at this lot's height: the plan is kept without one (the sim reads the laid lots, the drawing the
@@ -920,8 +928,13 @@ var stats := {"pieces": 0, "colliders": 0, "missing": []}
 
 ## draws records as MultiMeshes (one a piece a CELL_M cell) with a box collider a piece; `shadows` for outdoor pieces
 func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", shadows: bool = false, vis_end: float = 60.0) -> Node3D:
+	_cache_mutex.lock()
 	if loader == null:
-		loader = KratorVehiclesLoader.new(PACK_DIR if FileAccess.file_exists(PACK_DIR + "/catalog-props.glb") else "res://data/vehicles")
+		if _shared_loader == null:
+			_shared_loader = KratorVehiclesLoader.new(PACK_DIR if FileAccess.file_exists(PACK_DIR + "/catalog-props.glb") else "res://data/vehicles")
+			for ck_v: Variant in catalog_keys():
+				_shared_loader.only_protos["%s:%s#0" % [COL, str(ck_v)]] = true
+		loader = _shared_loader
 		stats["pack"] = loader.data_dir
 	# the loader prepares only the pieces named before its load: a later draw on this furnisher (Erewhon's street props after
 	# its rooms) that names new pieces drops the loaded collection, so it loads again with them
@@ -933,7 +946,9 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			added = true
 	if added and loader.loaded_collections.has(COL):
 		loader.loaded_collections.erase(COL)
-	if not loader.ensure_collection(COL):
+	var load_ok := loader.ensure_collection(COL)
+	_cache_mutex.unlock()
+	if not load_ok:
 		stats["error"] = "catalog-props not loaded"
 		return null
 	var root := Node3D.new()
@@ -981,11 +996,16 @@ func draw(parent: Node3D, records: Array, node_name: String = "XaFurniture", sha
 			stats["pieces"] += xfs.size()
 			continue
 		var size := Vector3(maxf(0.2, float(m.get("w", 1.0))), maxf(0.2, h), maxf(0.2, float(m.get("d", 1.0))))
+		_cache_mutex.lock()
+		var bs: BoxShape3D = _furn_shape_cache.get(key) as BoxShape3D
+		if bs == null:
+			bs = BoxShape3D.new()
+			bs.size = size
+			_furn_shape_cache[key] = bs
+		_cache_mutex.unlock()
 		for xf_v: Variant in xfs:
 			var xf: Transform3D = xf_v
 			var cs := CollisionShape3D.new()
-			var bs := BoxShape3D.new()
-			bs.size = size
 			cs.shape = bs
 			cs.transform = Transform3D(xf.basis, xf.origin + Vector3(0.0, size.y * 0.5, 0.0))
 			body.add_child(cs)

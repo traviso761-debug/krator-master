@@ -7,6 +7,8 @@ extends RefCounted
 
 const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const EsTown := preload("res://esper/es_town.gd")
 
 const LAKE_LVL := -520.0
@@ -176,14 +178,38 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
+		if str(L.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden"]:
+			var nr := XaRooms.add_colliders(L, body)
+			if nr > 0:
+				nb += nr
+				st["hollow_lots"] = int(st.get("hollow_lots", 0)) + 1
+				continue
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
-		bs.size = Vector3(float(L["w"]) * 0.9, maxf(1.0, y1 - y0), float(L["d"]) * 0.9)
+		var lkey := str(L.get("key", ""))
+		if lkey.begins_with("xa_atl_wall"):
+			bs.size = Vector3(maxf(0.5, float(L["w"])), maxf(0.8, y1 - y0), 0.65)
+			cs.transform = Transform3D(basis, Vector3(float(L["x"]), (y0 + y1) * 0.5, float(L["z"])))
+		else:
+			bs.size = Vector3(float(L["w"]) * 0.9, maxf(1.0, y1 - y0), float(L["d"]) * 0.9)
+			cs.transform = Transform3D(basis, Vector3(float(L["x"]), (y0 + y1) * 0.5, float(L["z"])))
 		cs.shape = bs
-		cs.transform = Transform3D(basis, Vector3(float(L["x"]), (y0 + y1) * 0.5, float(L["z"])))
 		body.add_child(cs)
 		nb += 1
 	st["box_colliders"] = nb
+	# furnish hollow rooms & ground-floor shops/halls from the Xanadu furniture catalog (skipped only in lightweight bird's-eye mode)
+	if not city.birdseye_lightweight:
+		var furn_recs: Array = []
+		for L_f: Variant in lots:
+			var Lf: Dictionary = L_f
+			if bool(Lf.get("bridge", false)) or bool(Lf.get("gate", false)) or bool(Lf.get("garden", false)) or bool(Lf.get("walk_through", false)):
+				continue
+			if str(Lf.get("kit", "")) in ["xanadu-atitlan", "xanadu", "qiblai", "xanadu-garden"]:
+				furn_recs.append_array(XaFurnish.plan_lot(Lf)["records"])
+		if not furn_recs.is_empty():
+			var fz := XaFurnish.new()
+			fz.draw(parent, furn_recs, "TownFurniture", false, 58.0)
+			st["furniture_pieces"] = int(fz.stats.get("pieces", 0))
 	# the plinths and terraces: regular rows share continuous stepped lake-stone retaining walls crowned with flagstone coping,
 	# paved terrace decks, inter-bay connecting steps and wall-hugging access stairs (xs_lake_plinths.gd)
 	var pal := XaPbrMaterials.get_palette()

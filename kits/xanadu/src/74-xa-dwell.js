@@ -42,8 +42,9 @@ function buildXaPoorB(G,o){reseed(30111+(o.v|0));const V=xV(o),U=V===3?[[-5,5,6.
   else for(const u of[-1.3,1.3])xnTibWin(x+u,cy+.9,d/2-.1,0,.7,.9,'shut',trim,{noVal:true});
   const top=xnFlatRoof(x,.4+2.5*n,0,S.w,S.d,0,earth,{parapet:.55,corner:i===1?'flag':null});
   if(i!==1)xnFodder(x,top-.5,-S.d/2+.3,S.w-1,0);});
- // a shared stair up the side of the tallest unit to its roof, sheets and a stovepipe
- xnFlight(8.4,0,3.2,Math.PI/2,1.0,2.9,'vStone',xC(xPick(XPAL.rubble)));vnLadder(8.4,2.9,-1,Math.PI/2,4.2,aged);
+ // a shared stair up the side of the east unit to a stone landing, then a timber ladder leaning onto its roof
+ {const eTop=.4+2.5*U[2][3],ly=2.5,lrun=xnFlight(8.4,0,3.0,0,1.0,ly,'vStone',xC(xPick(XPAL.rubble))),lz=3.0-lrun-.55;
+  vB('vStone',8.4,0,lz,1.0,ly,1.1,0,xC(xPick(XPAL.rubble)));vnLadder(8.35,ly,lz,Math.PI/2,eTop-ly+.85,aged);}
  vnChimney(1.2,7.9,-1.5,1.6,.12,true);vnPatch(0,.4,3.4,0,4.4,4.5,2);
  vPst('vPost',-2.3,5.4,2.8,.055,2.7,aged);vPst('vPost',2.3,7.9,2.9,.055,2.5,aged);
  xnPennants([-2.3,7.95,2.8],[2.3,10.25,2.9],8);vnDryingRack(-6,0,5.6,0,3.6);vnWaterButt(3.4,0,4.6,.4,.9);}

@@ -103,8 +103,13 @@ static func _door_leaf_material(kit_id: String, style_str: String) -> StandardMa
 		m.metallic = 0.58
 		m.roughness = 0.54
 		_apply_lib_pbr(m, "metal.door.blast", Vector3(1.0, 1.0, 1.0), 1.0, "cityRust")
-	elif kit_id in ["qiblai", "xanadu", "iziz-vernacular", "pylon", "talia", "marr", "voth", "highlands-republican", "eternian", "yuni", "dilihan", "chichani", "dasri", "shumari", "zeijani"]:
-		m.albedo_color = Color(0.88, 0.78, 0.68) if kit_id in ["qiblai", "xanadu"] else Color(0.82, 0.70, 0.58)
+	elif kit_id in ["xanadu-atitlan"]:
+		m.albedo_color = Color(0.84, 0.36, 0.28)
+		m.metallic = 0.28
+		m.roughness = 0.56
+		_apply_lib_pbr(m, "wood.wooden_gate", Vector3(1.0, 1.0, 1.0), 1.05, "woodV")
+	elif kit_id in ["qiblai", "xanadu", "xanadu-garden", "xanadu-temples", "xanadu-citadel", "azure-dream", "flashing-eye", "thalaba", "marches", "iziz-vernacular", "pylon", "talia", "marr", "voth", "highlands-republican", "eternian", "yuni", "dilihan", "chichani", "dasri", "shumari", "zeijani"]:
+		m.albedo_color = Color(0.88, 0.78, 0.68) if kit_id in ["qiblai", "xanadu", "xanadu-garden", "xanadu-temples", "xanadu-citadel", "azure-dream", "flashing-eye", "thalaba", "marches"] else Color(0.82, 0.70, 0.58)
 		m.metallic = 0.03
 		m.roughness = 0.78
 		_apply_lib_pbr(m, "wood.wooden_gate", Vector3(1.0, 1.0, 1.0), 1.05, "woodV")
@@ -339,6 +344,7 @@ static func _spawn_door_node(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 		"piece_key": str(meta_info.get("piece_key", "")),
 		"building_name": str(meta_info.get("building_name", meta_info.get("piece_key", ""))),
 		"glazed": is_glazed,
+		"pass_open": not bool(rec.get("locked", false)),
 		"active_list": rig["active"],
 		"_in_active": false,
 	}

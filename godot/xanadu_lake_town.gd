@@ -982,6 +982,25 @@ func _unhandled_input(ev: InputEvent) -> void:
 			walk_mode = not walk_mode
 		elif k == KEY_H and ui != null:
 			ui.set_chrome_visible(not ui.chrome_visible)
+		elif k == KEY_E and walk_mode:
+			toggle_nearest_door(4.8)
+
+
+func toggle_nearest_door(max_dist: float = 4.8) -> Dictionary:
+	if town_root == null or not is_instance_valid(town_root):
+		return {}
+	var b := town_root.get_node_or_null("Buildings") as Node3D
+	if b == null or not b.has_meta("door_rig"):
+		return {}
+	var viewer_pos := (walker.global_position + Vector3(0.0, 1.0, 0.0)) if (walk_mode and walker != null) else cam.global_position
+	var ro := cam.global_position if cam != null else viewer_pos
+	var rd := (-cam.global_transform.basis.z) if cam != null else Vector3.FORWARD
+	var rig: Dictionary = b.get_meta("door_rig")
+	var ent := KratorKitDoors.find_nearest(rig, viewer_pos, max_dist, ro, rd)
+	if not ent.is_empty():
+		ent["pass_open"] = true
+		KratorKitDoors.toggle_entry(ent, viewer_pos)
+	return ent
 
 
 func _input(ev: InputEvent) -> void:
@@ -1028,15 +1047,26 @@ func _physics_process(dt: float) -> void:
 			_vel_y = 6.2
 	else:
 		_vel_y = maxf(_vel_y - 20.0 * dt, -42.0)
+	var horiz := wish * spd * dt
+	if walker.is_on_floor() and horiz.length_squared() > 1e-6:
+		var kc := walker.move_and_collide(horiz, true)
+		if kc != null and kc.get_normal().y < 0.58:
+			var up_xf := walker.global_transform.translated(Vector3(0.0, 0.65, 0.0))
+			if not walker.test_move(up_xf, horiz):
+				walker.global_position.y += 0.42
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
-	if walker.global_position.y < height_at(walker.global_position.x, walker.global_position.z) - 2.0:
+	if not walker.is_on_floor() and walker.global_position.y < height_at(walker.global_position.x, walker.global_position.z) - 8.5:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 
 
 func _process(dt: float) -> void:
 	cam.rotation = Vector3(pitch, yaw, 0.0)
+	if town_root != null and is_instance_valid(town_root):
+		var b_doors := town_root.get_node_or_null("Buildings") as Node3D
+		if b_doors != null:
+			KratorMultikitCity.update_doors(b_doors, dt)
 	if clock_rate > 0.0 and sky != null:
 		sky.hour = fposmod(sky.hour + dt * clock_rate / 3600.0, 24.0)
 		sky._update()

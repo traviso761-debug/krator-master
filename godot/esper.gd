@@ -806,13 +806,19 @@ func _unhandled_input(ev: InputEvent) -> void:
 			host.toggle_chrome()
 		elif k == KEY_L and walk_mode:
 			preserve_nearest_body()
-		elif k == KEY_E and walk_mode and talk != null and not bool(talk.call("is_open")):
+		elif k == KEY_E and walk_mode and (talk == null or not bool(talk.call("is_open"))):
 			var fw: Vector3 = -cam.global_transform.basis.z
-			if not bool(talk.call("talk_to_nearest", walker.global_position, 3.2, fw, 0.42)) and party != null:
+			var handled_e := false
+			if talk != null and bool(talk.call("talk_to_nearest", walker.global_position, 3.2, fw, 0.42)):
+				handled_e = true
+			elif party != null:
 				# in the party: E on what is in front (a body to search, a store) does what a click on it would
 				var hit: Dictionary = party.call("pick", cam.global_position, fw)
 				if not hit.is_empty() and str(hit.get("id", "")) != "":
 					party.call("order_interact", str(hit["id"]))
+					handled_e = true
+			if not handled_e:
+				toggle_nearest_door(4.8)
 		elif k == KEY_P and polity_hud != null:
 			polity_hud.toggle_panel()
 
@@ -930,19 +936,56 @@ func _sun_alt() -> float:
 	return 0.6
 
 
+func _active_city_roots() -> Array:
+	if town != null and town.get("city_root") != null:
+		return [town.get("city_root")]
+	return []
+
+
+func toggle_nearest_door(max_dist: float = 4.8) -> Dictionary:
+	var viewer_pos := (walker.global_position + Vector3(0.0, 1.0, 0.0)) if (walk_mode and walker != null) else cam.global_position
+	var ro := cam.global_position if cam != null else viewer_pos
+	var rd := (-cam.global_transform.basis.z) if cam != null else Vector3.FORWARD
+	var best_entry: Dictionary = {}
+	var best_d := INF
+	for cr_v: Variant in _active_city_roots():
+		var cr := cr_v as Node3D
+		if cr == null or not is_instance_valid(cr) or not cr.has_meta("door_rig"):
+			continue
+		var rig: Dictionary = cr.get_meta("door_rig")
+		var cand := KratorKitDoors.find_nearest(rig, viewer_pos, max_dist, ro, rd)
+		if not cand.is_empty():
+			var d := viewer_pos.distance_to(KratorKitDoors.door_world_pos(cand))
+			if d < best_d:
+				best_d = d
+				best_entry = cand
+	if not best_entry.is_empty():
+		best_entry["pass_open"] = true
+		KratorKitDoors.toggle_entry(best_entry, viewer_pos)
+	return best_entry
+
+
 func _process(dt: float) -> void:
 	var u_top := Time.get_ticks_usec()
 	_apply_cam_rotation()
-	if town != null and town.get("city_root") != null:
-		var cr: Node3D = town.get("city_root")
+	var city_roots := _active_city_roots()
+	if not city_roots.is_empty():
 		var u0 := Time.get_ticks_usec()
-		KratorMultikitCity.update_doors(cr, dt)
+		for cr_v: Variant in city_roots:
+			var cr_d := cr_v as Node3D
+			if cr_d != null and is_instance_valid(cr_d):
+				KratorMultikitCity.update_doors(cr_d, dt)
 		var u1 := Time.get_ticks_usec()
 		# the lamps follow the sun and the walker slowly: four times a second is enough (Skywatch's throttled lighting tick)
 		_light_acc += dt
 		if _light_acc >= 0.25:
 			_light_acc = 0.0
-			KratorMultikitCity.update_lighting(cr, cam.global_position, _sun_alt(), "auto", Time.get_ticks_msec() / 1000.0)
+			var now_s := Time.get_ticks_msec() / 1000.0
+			var s_alt := _sun_alt()
+			for cr_v2: Variant in city_roots:
+				var cr_l := cr_v2 as Node3D
+				if cr_l != null and is_instance_valid(cr_l):
+					KratorMultikitCity.update_lighting(cr_l, cam.global_position, s_alt, "auto", now_s)
 		var u2 := Time.get_ticks_usec()
 		# the perf gate (E5): no shadow pass after dark. The moonlight's shadows were 1,200 draw calls and 2.2 M primitives
 		# in the night market for shadows nobody sees (Skywatch's shadowless night sun, 618265da3)

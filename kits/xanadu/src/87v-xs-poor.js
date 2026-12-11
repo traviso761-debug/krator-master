@@ -93,7 +93,7 @@ function buildXaScrapTankHouse(G,o){reseed(33151+(o.v|0));XS_SEED=33151+(o.v|0);
  for(let i=0;i<12;i++)if(i!==3)xnXSRail(P[i],P[(i+1)%12],top+.1,{S:XS_PLAIN});
  const up=xnXSTank(0,top+.1,-.6,1.6,2.3,{item:'xsDrumV',c:xC(XS.verd).multiplyScalar(.9),cap:'dome',rise:.4,band:3});
  vnDoor(0,top+.1,1.02,0,.8,1.8,'vWood',tim,dark,false);xnXSPort(-1.1,top+1.3,-.6+1.1,-.8,.28,false);
- vnLadder(R+1.25,0,0,-Math.PI/2,top+.1,tim);
+ vnLadder(R+1.25,0,0,Math.PI/2,top+.1,tim);
  /* the porch: the tarp over the door on two poles, a bench, the water butt fed from the roof, pots */
  vnAwning(0,2.75,R-.1,0,3.4,1.6,awn);for(const s of[-1,1])vPst('vPost',s*1.6,0,R+1.5,.06,2.4,tim);
  vB('vWood',-1.9,.4,R+.4,1.4,.42,.4,.3,tim);vnWaterButt(-R-.4,0,-1.2,.45,1.1);beam('xsCable',[-R+.1,top,-1.2],[-R-.4,1.2,-1.2],.05,.05,xC(XS_PLAIN.steel));

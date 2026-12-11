@@ -136,7 +136,6 @@ func ensure_kit(kit_id: String) -> bool:
 					var tri_cnt := int(idx_arr.size() / 3) if idx_arr.size() > 0 else int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 					surfaces.append({
 						"arrays": arrays,
-						"mesh": msh,
 						"surface_index": si,
 						"material": mat,
 						"tris": tri_cnt,
