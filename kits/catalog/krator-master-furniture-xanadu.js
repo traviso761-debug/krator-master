@@ -2301,7 +2301,7 @@ FURN({
 FURN({
   key: 'xanadu_common_mani_wall', name: 'Mani wall of carved prayer stones', culture: 'xanadu', tier: 'common', type: 'shrine', setting: 'outdoor',
   rooms: ['street', 'shrine', 'yard', 'court', 'pass', 'square'], anchor: 'floor', clearance: { front: 0.9, back: 0.9 },
-  materials: ['stone', 'plaster', 'gold', 'emissive'],
+  materials: ['stone', 'plaster', 'gold', 'emissive', 'metal'],
   w: 3.2, d: 0.9, h: 1.4, variants: 1,
   build: function (F) {
     /* a dry-stone wall walked round on the pilgrim circuit: courses of rough slate, a lime coping, carved and painted
@@ -2343,7 +2343,7 @@ FURN({
 FURN({
   key: 'xanadu_common_darchor', name: 'Prayer-flag pole with its lines', culture: 'xanadu', tier: 'common', type: 'banner', setting: 'outdoor',
   rooms: ['street', 'pass', 'shrine', 'yard', 'court', 'square', 'roof'], anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.6, right: 0.6 },
-  materials: ['timber', 'stone', 'cloth', 'gold', 'rope'],
+  materials: ['timber', 'stone', 'cloth', 'gold', 'rope', 'plaster'],
   w: 3.0, d: 3.0, h: 5.25, variants: 1,
   build: function (F) {
     /* a turned pole on a stepped whitewashed plinth, a gilt finial, a long saffron banner bound up its top; four lines of
@@ -2403,7 +2403,7 @@ FURN({
   key: 'xanadu_trade_glyptodont_stall', name: 'Pack-glyptodont stall: partition, manger and hay rack', culture: 'xanadu', tier: 'common',
   type: 'pen', role: 'stall', job: 'herding', setting: 'indoor',
   rooms: ['stable'], anchor: 'wall', clearance: { front: 1.5 },
-  materials: ['timber', 'stone', 'thatch', 'water', 'metal', 'rope'],
+  materials: ['timber', 'stone', 'thatch', 'glass', 'metal', 'rope'],
   w: 3.4, d: 5.0, h: 2.3, variants: 1,
   build: function (F) {
     /* sized for the Great Caravan's pack glyptodont (3.2 m long, 1.52 m across the shell, 1.65 m to its crown): one boarded
@@ -2423,7 +2423,7 @@ FURN({
     F.box(-0.45, 0, -2.12, 2.2, 0.75, 0.68, 0, st, 'stone');
     F.box(-0.45, 0.66, -2.12, 2.0, 0.1, 0.5, 0, hay, 'thatch');
     F.lathe(1.12, 0, -1.92, [[0.3, 0], [0.34, 0.08], [0.34, 0.6], [0.3, 0.62], [0.26, 0.6]], 0, st, 'stone', { nu: 16 });
-    F.cyl(1.12, 0.5, -1.92, 0.27, 0.04, 0, F.col('water'), 'water');
+    F.cyl(1.12, 0.5, -1.92, 0.27, 0.04, 0, F.col('water'), 'glass');
     /* the hay rack: a slanted frame of bars over the manger, hay in it */
     for (let i = 0; i < 10; i++) { const x = -1.35 + i * 0.2; F.rod(x, 1.2, -2.0, x, 2.06, -2.42, 0.014, dk, 'wood'); }
     F.rod(-1.37, 1.2, -2.0, 0.47, 1.2, -2.0, 0.03, wd, 'wood');

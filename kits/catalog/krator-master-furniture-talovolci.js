@@ -530,7 +530,7 @@ FURN({
   materials: ['stone', 'bronze', 'gold'], w: 0.88, d: 0.66, h: 2.68, variants: 1,
   build: function (F) {
     F.box(0, 0, 0, 0.86, 0.22, 0.64, 0, F.shade(F.col('stone'), -0.12), 'stone');
-    F.frustum(0, 0.22, 0, 0.28, 0.22, 2.32, Math.PI / 4, F.col('stone'), 'stone', 4);
+    F.frustum(0, 0.22, 0, 0.198, 0.156, 2.32, 0, F.col('stone'), 'stone', 4);
     F.cone(0, 2.54, 0, 0.22, 0.14, Math.PI / 4, F.col('stone'), 'stone');
     /* Bookending start (bottom) and end (top) clockwise spirals + edge-notched Ogham stave strokes along front arrises */
     TALOVOLCI_FX.spiral(F, 0, 0.56, 0.195, 0.14, 2.0, 0.012, F.col('bronze'), 'bronze', 'z');

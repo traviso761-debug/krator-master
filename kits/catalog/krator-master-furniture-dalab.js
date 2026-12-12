@@ -650,7 +650,7 @@ FURN({
     F.cyl(0, 1.98, 0, 0.11, 0.20, 0, F.col('gold'), 'bronze');
     /* Front draw-off spigot & terracotta catch amphora */
     F.tube([[0, 0.42, 0.60], [0, 0.42, 0.71], [0, 0.35, 0.72]], 0.020, F.col('gold'), 'bronze', { seg: 6 });
-    F.lathe(0, 0, 0.68, [[0.08, 0], [0.12, 0.12], [0.09, 0.26], [0.10, 0.30]], 0, F.col('clayPot'), 'terracotta', { nu: 12 });
+    F.lathe(0, 0, 0.64, [[0.08, 0], [0.12, 0.12], [0.09, 0.26], [0.10, 0.30]], 0, F.col('clayPot'), 'terracotta', { nu: 12 });
     F.lamp(0, 1.24, 0, 0.6, 4);
   }
 });
@@ -734,7 +734,7 @@ FURN({
     }
     /* Pedimented Thracian Solar-Eye headstone at -x & mossy biocompost return bed with bioluminescent buds */
     F.box(-1.04, 0.96, 0, 0.14, 0.46, 1.04, 0, F.col('sacred'), 'stone');
-    F.frustum(-1.04, 1.42, 0, 0.52, 0.08, 0.16, 0, F.col('cream'), 'stone', 4);
+    F.hipRoof(-1.04, 1.42, 0, 0.18, 0.16, 1.08, 0, F.col('cream'), 'stone');
     F.ball(-0.96, 1.20, 0, 0.065, F.col('god'), 'glow');
     F.box(0.06, 0.96, 0, 1.92, 0.06, 0.88, 0, F.col('earthDark'), 'reed');
     for (const [bx, bz] of [[-0.45, -0.18], [0.12, 0.20], [0.64, -0.14], [-0.12, -0.22], [0.42, 0.18]]) {

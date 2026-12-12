@@ -175,7 +175,7 @@ FURN({
   culture: 'islander', tier: 'common', type: 'stove', role: 'hearth',
   setting: 'indoor', rooms: ['kitchen', 'cottage', 'living', 'hall', 'isl_uma_house', 'isl_rumah_longhouse'],
   anchor: 'floor', clearance: { front: 0.65, back: 0.25, left: 0.25, right: 0.25 },
-  materials: ['stone', 'timber', 'rope', 'terracotta', 'emissive'],
+  materials: ['stone', 'timber', 'rope', 'terracotta', 'emissive', 'bamboo', 'reed'],
   w: 1.48, d: 1.18, h: 1.92, variants: 2, variantNames: ['sikau-four-post', 'smoked-grain-loft'],
   build: function (F) {
     /* Basalt kerb & packed ash-bed w/ 3 sacred hearth-stones (mata marapu) */
@@ -317,6 +317,9 @@ FURN({
       islFurn_paintHinggiIkat(bg, F.css(F.col('clothRedEarth')), F.css(F.col('tapaWhite')), F.css(F.col('clothSea')), F.css(F.col('brassMamuli'))), 'cloth');
     /* Polished ironwood beater-sword resting across lower shed */
     F.box(0.06, 0.78, 0.04, 1.08, 0.06, 0.022, 0.05, F.col('ironwood'), 'wood');
+    /* Wall batten flush to z = -d/2, the raked upright heads lashed back to it with coir */
+    F.box(0, 1.70, -0.31, 1.28, 0.08, 0.06, 0, F.col('timberKoaDark'), 'wood');
+    for (const sx of [-0.58, 0.58]) F.rod(sx, 1.78, -0.20, sx, 1.74, -0.29, 0.012, F.col('ropeCoir'), 'rope');
   }
 });
 
@@ -393,8 +396,8 @@ FURN({
   culture: 'islander', tier: 'common', type: 'table', job: 'shipwrighting',
   setting: 'both', rooms: ['study', 'hall', 'workshop', 'signals', 'isl_rumah_longhouse', 'isl_chief_hall'],
   anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.45, right: 0.45 },
-  materials: ['timber', 'bamboo', 'rope', 'nacre', 'bone'],
-  w: 1.62, d: 0.96, h: 0.78, variants: 2, variantNames: ['swell-rebbelib', 'star-compass'],
+  materials: ['timber', 'bamboo', 'rope', 'nacre', 'bone', 'reed'],
+  w: 1.62, d: 0.96, h: 0.84, variants: 2, variantNames: ['swell-rebbelib', 'star-compass'],
   build: function (F) {
     /* Twin dugout-canoe-rib A-frame trestles lashed with sennit */
     for (const sx of [-0.62, 0.62]) {
@@ -480,8 +483,8 @@ FURN({
     /* Acoustic resonant groove carved along underside/flanks */
     F.box(0, 0.22, 0, 1.24, 0.06, 0.36, 0, F.col('ironwood'), 'wood');
     /* Draped sheet of damp paper-mulberry tapa barkcloth over anvil & squared ironwood i'e mallet */
-    F.box(-0.12, 0.40, 0, 0.68, 0.025, 0.36, 0, F.col('tapaWhite'), 'tapa');
-    F.box(-0.12, 0.18, 0.185, 0.66, 0.23, 0.022, 0, F.variant === 0 ? F.col('tapaSand') : F.col('tapaBark'), 'tapa');
+    F.box(-0.12, 0.40, 0, 0.68, 0.025, 0.36, 0, F.col('tapaWhite'), 'cloth');
+    F.box(-0.12, 0.18, 0.185, 0.66, 0.23, 0.022, 0, F.variant === 0 ? F.col('tapaSand') : F.col('tapaBark'), 'cloth');
     F.box(0.42, 0.41, 0.02, 0.065, 0.065, 0.26, 0.35, F.col('ironwood'), 'wood');
     F.rod(0.42, 0.44, 0.14, 0.50, 0.44, 0.28, 0.018, F.col('timberKoaLight'), 'wood');
   }
@@ -493,11 +496,14 @@ FURN({
   culture: 'islander', tier: 'common', type: 'workstation', role: 'forge', job: 'smithing',
   setting: 'both', rooms: ['smithy', 'workshop', 'isl_valapo_smithy'],
   anchor: 'wall', clearance: { front: 0.65 },
-  materials: ['bamboo', 'timber', 'stone', 'metal', 'rope'],
+  materials: ['bamboo', 'timber', 'stone', 'metal', 'rope', 'terracotta'],
   w: 1.26, d: 0.68, h: 1.46, variants: 1,
   build: function (F) {
     /* Basalt hearth-back tuyere block & timber rack frame */
     F.box(0, 0, -0.10, 1.18, 0.24, 0.44, 0, F.col('stoneLava'), 'stone');
+    /* Wall-side koa back frame flush to z = -d/2: two stiles and two rails behind the bellows */
+    for (const sx of [-0.56, 0.56]) F.box(sx, 0.24, -0.315, 0.06, 0.92, 0.05, 0, F.col('timberKoaDark'), 'wood');
+    for (const ry of [0.62, 1.10]) F.box(0, ry, -0.315, 1.06, 0.06, 0.05, 0, F.col('timberKoa'), 'wood');
     /* Twin vertical Austronesian giant-bamboo piston cylinders + feather-ringed plungers */
     for (const sx of [-0.22, 0.22]) {
       F.lathe(sx, 0.24, -0.12, [[0.105, 0], [0.102, 0.86], [0.112, 0.90]], 0, F.col('bambooGold'), 'bamboo', { nu: 14 });
@@ -661,8 +667,8 @@ FURN({
   key: 'islander_salted_reef_drying_rack', name: 'Salted-Reef Drying Rack',
   culture: 'islander', tier: 'common', type: 'rack', role: 'larder', job: 'fishing',
   setting: 'both', rooms: ['kitchen', 'store', 'yard', 'isl_uma_house', 'isl_rumah_longhouse'],
-  anchor: 'wall', clearance: { front: 0.45 },
-  materials: ['bamboo', 'rope', 'food', 'stone'],
+  anchor: 'floor', clearance: { front: 0.45 },
+  materials: ['bamboo', 'rope', 'food', 'stone', 'timber'],
   w: 1.42, d: 0.58, h: 1.68, variants: 2, variantNames: ['reef-fish', 'octopus-and-salt'],
   build: function (F) {
     /* A-frame lashed golden bamboo drying stand + salt-pan trough underneath */

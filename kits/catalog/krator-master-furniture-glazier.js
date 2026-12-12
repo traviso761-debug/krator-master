@@ -76,7 +76,7 @@ const GLAZIER_FX = {
 FURN({
   key: 'glazier_poor_moonglass_lantern', name: 'Potch moonglass wax lantern', culture: 'glazier', tier: 'poor',
   type: 'lamp', setting: 'both', rooms: ['living', 'cottage', 'bedroom', 'dormitory', 'hall', 'workshop', 'shrine', 'study'],
-  anchor: 'floor', clearance: { front: 0.25 }, materials: ['bronze', 'glass', 'emissive'], w: 0.25, d: 0.25, h: 0.45, variants: 1,
+  anchor: 'floor', clearance: { front: 0.25 }, materials: ['bronze', 'glass', 'emissive', 'stone'], w: 0.25, d: 0.25, h: 0.45, variants: 1,
   build: function (F) {
     F.frustum(0, 0, 0, 0.11, 0.10, 0.05, 0, F.col('copperCame'), 'bronze', 8);
     F.cyl(0, 0.05, 0, 0.055, 0.14, 0, F.col('waxCream'), 'stone');
@@ -95,7 +95,7 @@ FURN({
 FURN({
   key: 'glazier_common_click_wheel', name: 'Opal & silica-spicule click wheel', culture: 'glazier', tier: 'common',
   type: 'shrine', setting: 'indoor', rooms: ['shrine', 'hall', 'living', 'antechamber', 'court'], anchor: 'floor',
-  clearance: { front: 0.8 }, materials: ['plaster', 'timber', 'gold', 'stone', 'glass'], w: 0.80, d: 0.80, h: 1.78, variants: 1,
+  clearance: { front: 0.8 }, materials: ['plaster', 'timber', 'gold', 'stone', 'glass', 'bronze', 'ceramic'], w: 0.80, d: 0.80, h: 1.78, variants: 1,
   build: function (F) {
     F.box(0, 0, 0, 0.78, 0.22, 0.78, 0, F.col('limeWhite'), 'plaster');
     F.box(0, 0.22, 0, 0.68, 0.06, 0.68, 0, F.col('choletTeal'), 'plaster');
@@ -119,7 +119,7 @@ FURN({
 FURN({
   key: 'glazier_common_tea_board', name: 'Low cholet tea board with celadon', culture: 'glazier', tier: 'common',
   type: 'table', role: 'low_table', setting: 'indoor', rooms: ['living', 'cottage', 'hall', 'tavern', 'study'], anchor: 'floor',
-  clearance: { front: 0.65, back: 0.65 }, materials: ['timber', 'plaster', 'gold', 'ceramic', 'food'], w: 1.16, d: 0.58, h: 0.35, variants: 1,
+  clearance: { front: 0.65, back: 0.65 }, materials: ['timber', 'plaster', 'gold', 'ceramic', 'food', 'bronze'], w: 1.16, d: 0.58, h: 0.35, variants: 1,
   build: function (F) {
     for (const sx of [-0.48, 0.48]) {
       for (const sz of [-0.21, 0.21]) {
@@ -249,14 +249,7 @@ FURN({
   clearance: {}, materials: ['cloth'], w: 2.86, d: 1.92, h: 0.20, variants: 1,
   build: function (F) {
     F.box(0, 0, 0, 2.86, 0.018, 1.92, 0, F.col('choletRose'), 'cloth');
-    const cRose = F.css(F.col('choletRose')), cTeal = F.css(F.col('choletTeal')), cSaff = F.css(F.col('choletSaffron')), cInd = F.css(F.col('pangdenIndigo'));
-    F.decal(0, 0.020, 0, 2.76, 1.82, -Math.PI / 2, 'glazier-xanadu-carpet', function (g, W, H) {
-      /* note: F.decal is vertical plane; for floor rug we keep rich woven border bands via 3D cloth inlays below */
-      g.fillStyle = cRose; g.fillRect(0, 0, W, H);
-      g.strokeStyle = cSaff; g.strokeRect(12, 12, W - 24, H - 24);
-      g.fillStyle = cTeal; g.fillRect(W * 0.2, H * 0.2, W * 0.6, H * 0.6);
-      g.fillStyle = cInd; g.beginPath(); g.arc(W * 0.5, H * 0.5, W * 0.16, 0, Math.PI * 2); g.fill();
-    }, 'cloth');
+    /* (F.decal stands upright, so the carpet's pattern is the flat 3D inlays below, not a painted panel) */
     /* True 3D stepped geometric kilim border & 8-lobed medallion on y = 0.018..0.026 + twin bolsters */
     F.box(0, 0.018, 0, 2.52, 0.006, 1.62, 0, F.col('choletSaffron'), 'cloth');
     F.box(0, 0.022, 0, 2.34, 0.006, 1.44, 0, F.col('pangdenIndigo'), 'cloth');
@@ -399,7 +392,7 @@ FURN({
 FURN({
   key: 'glazier_poor_ring_segment_bunk', name: 'Precast tunnel-ring gallery bunks', culture: 'glazier', tier: 'poor',
   type: 'bed', role: 'bunk', setting: 'indoor', rooms: ['dormitory', 'barracks', 'bedroom', 'cottage', 'cell'], anchor: 'wall',
-  clearance: { front: 0.75 }, materials: ['concrete', 'plaster', 'metal', 'cloth', 'glass'], w: 1.86, d: 0.88, h: 1.66, variants: 1,
+  clearance: { front: 0.75 }, materials: ['concrete', 'plaster', 'metal', 'cloth', 'glass', 'timber', 'bronze'], w: 1.86, d: 0.88, h: 1.66, variants: 1,
   build: function (F) {
     F.box(0, 0, -0.39, 1.84, 1.64, 0.08, 0, F.col('precast'), 'concrete');
     F.box(0, 0.12, -0.345, 1.72, 1.44, 0.02, 0, F.col('limeWhite'), 'plaster');
@@ -421,7 +414,7 @@ FURN({
 FURN({
   key: 'glazier_court_iridescent_lotus_altar', name: 'Iridescent crystal-opal & water-lotus altar', culture: 'glazier', tier: 'court',
   type: 'altar', setting: 'indoor', rooms: ['shrine', 'hall', 'court', 'temple'], anchor: 'wall',
-  clearance: { front: 1.0 }, materials: ['plaster', 'gold', 'ceramic', 'glass', 'emissive'], w: 1.38, d: 0.68, h: 1.30, variants: 1,
+  clearance: { front: 1.0 }, materials: ['plaster', 'gold', 'ceramic', 'glass', 'emissive', 'bronze', 'cloth'], w: 1.38, d: 0.68, h: 1.30, variants: 1,
   build: function (F) {
     F.box(0, 0, 0, 1.36, 0.68, 0.66, 0, F.col('limeWhite'), 'plaster');
     F.box(0, 0.56, 0.325, 1.28, 0.10, 0.02, 0, F.col('choletRose'), 'plaster');

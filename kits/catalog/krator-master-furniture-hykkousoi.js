@@ -385,7 +385,7 @@ FURN({
   culture: 'hykkousoi', tier: 'court', type: 'bed', setting: 'indoor',
   rooms: ['bedroom', 'hall', 'tavern', 'audience', 'barracks'],
   anchor: 'floor', clearance: { front: 0.65, back: 0.25, left: 0.4, right: 0.4 },
-  materials: ['timber', 'bronze', 'nacre', 'bone', 'cloth', 'glass'],
+  materials: ['timber', 'bronze', 'nacre', 'bone', 'cloth', 'glass', 'stone'],
   w: 2.08, d: 0.98, h: 0.94, variants: 2,
   variantNames: ['aril-blue-silk-and-nacre', 'bay-purple-murex-and-olive'],
   build: function (F) {
@@ -577,7 +577,7 @@ FURN({
   culture: 'hykkousoi', tier: 'common', type: 'vessel', role: 'washbasin', setting: 'indoor',
   rooms: ['bath', 'bedroom', 'hall', 'antechamber', 'shrine'],
   anchor: 'floor', clearance: { front: 0.6 },
-  materials: ['bronze', 'nacre', 'bone', 'glass', 'cloth'],
+  materials: ['bronze', 'nacre', 'bone', 'glass', 'cloth', 'stone'],
   w: 0.76, d: 0.76, h: 0.94, variants: 2,
   variantNames: ['iridescent-abalone', 'pearl-nacre-shell'],
   build: function (F) {
