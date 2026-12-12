@@ -1,0 +1,55 @@
+{
+  "biome": "catch",
+  "station": "lasso",
+  "page": "biomes/catch/dist/catch-fan.html",
+  "box": [
+    -640,
+    -2232,
+    -80,
+    -1672
+  ],
+  "hero_view": {
+    "name": "The gorge's mouth",
+    "pos": [
+      -150,
+      1707.91,
+      -2050
+    ],
+    "target": [
+      -400,
+      2111,
+      -2750
+    ],
+    "agl": 10,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The gorge's mouth",
+      "pos": [
+        -150,
+        1707.91,
+        -2050
+      ],
+      "target": [
+        -400,
+        2111,
+        -2750
+      ],
+      "agl": 10,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 2,
+    "instances": 2721,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 9,
+    "textures": 5,
+    "records": 2,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

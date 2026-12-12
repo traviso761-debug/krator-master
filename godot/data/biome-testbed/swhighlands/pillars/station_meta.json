@@ -1,0 +1,85 @@
+{
+  "biome": "swhighlands",
+  "station": "pillars",
+  "page": "biomes/swhighlands/dist/swhighlands-pillars.html",
+  "box": [
+    -112,
+    -296,
+    368,
+    184
+  ],
+  "hero_view": {
+    "name": "Dawn: mist round the towers",
+    "pos": [
+      200,
+      3.21,
+      122.72
+    ],
+    "target": [
+      0,
+      190,
+      -347.75
+    ],
+    "agl": 8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The watch pillar",
+      "pos": [
+        146.73,
+        0.31,
+        -101.88
+      ],
+      "target": [
+        260,
+        195.51,
+        -228.65
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "Dawn: mist round the towers",
+      "pos": [
+        200,
+        3.21,
+        122.72
+      ],
+      "target": [
+        0,
+        190,
+        -347.75
+      ],
+      "agl": 8,
+      "wet": false
+    },
+    {
+      "name": "Night: the pillar rim",
+      "pos": [
+        140,
+        0.8,
+        -118.65
+      ],
+      "target": [
+        260,
+        165.51,
+        -228.65
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 28,
+    "instances": 16629,
+    "buckets": 5,
+    "triangles": 49948,
+    "materials": 8,
+    "textures": 4,
+    "records": 22,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -1,0 +1,60 @@
+{
+  "biome": "cut",
+  "station": "face",
+  "source": "biomes/cut/PLAN.md (Godot-native mirror-smooth Eigenweapon bowl floor, 11-deg Dilihan wall & 28-deg sawn razor lip)",
+  "synthetic": "ct_face",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Razor Cut Lip (+4,936 m) \u2014 Unweathered 28-Deg Mirror-Smooth Sawn Megabreccia & Circle-Lichen Meeting Broken Mountain Crest",
+    "pos": [
+      -64.0,
+      4941.3,
+      14.0
+    ],
+    "target": [
+      16.0,
+      4936.3,
+      12.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Razor Cut Lip (+4,936 m) \u2014 Unweathered 28-Deg Mirror-Smooth Sawn Megabreccia & Circle-Lichen Meeting Broken Mountain Crest",
+      "pos": [
+        -64.0,
+        4941.3,
+        14.0
+      ],
+      "target": [
+        16.0,
+        4936.3,
+        12.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Highlands Republican Cut-Lip Stone Astro-Watch & Brass Armillary Observatory",
+      "pos": [
+        18.0,
+        4967.0,
+        68.0
+      ],
+      "target": [
+        -16.0,
+        4948.1,
+        38.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

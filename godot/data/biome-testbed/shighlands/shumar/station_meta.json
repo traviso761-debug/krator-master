@@ -1,0 +1,85 @@
+{
+  "biome": "shighlands",
+  "station": "shumar",
+  "page": "biomes/shighlands/dist/shighlands-shumar.html",
+  "box": [
+    -32,
+    -328,
+    448,
+    152
+  ],
+  "hero_view": {
+    "name": "The basalt gorge",
+    "pos": [
+      253.69,
+      3346.1,
+      -250
+    ],
+    "target": [
+      143.79,
+      3106.81,
+      175
+    ],
+    "agl": 22,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The basalt gorge",
+      "pos": [
+        253.69,
+        3346.1,
+        -250
+      ],
+      "target": [
+        143.79,
+        3106.81,
+        175
+      ],
+      "agl": 22,
+      "wet": false
+    },
+    {
+      "name": "Canyon floor by the poplars",
+      "pos": [
+        76.78,
+        3084.91,
+        -60.25
+      ],
+      "target": [
+        44.52,
+        3098.96,
+        -153.25
+      ],
+      "agl": 2.2,
+      "wet": false
+    },
+    {
+      "name": "The mirror-handed helix poplar",
+      "pos": [
+        57.88,
+        3085.62,
+        -0.11
+      ],
+      "target": [
+        53.06,
+        3091.43,
+        -21.58
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 30,
+    "instances": 23716,
+    "buckets": 4,
+    "triangles": 484576,
+    "materials": 20,
+    "textures": 16,
+    "records": 500,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

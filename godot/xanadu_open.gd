@@ -18,9 +18,11 @@ extends "res://esper.gd"
 ##   godot --path godot res://xanadu_open.tscn [-- --drawn --start=<town id or name>|x,z (scene frame)] [--hour=...] [--shot-batch=<json>]
 ## A shot job's eye, at and walk_pos are in the scene frame (a job may name a town: "town": "<id>").
 
+const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
+const XaFaunaWorld := preload("res://xanadu/xa_fauna_world.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
 const XaBushes := preload("res://xanadu/xa_bushes.gd")
 const XaDam := preload("res://xanadu/xa_dam.gd")
@@ -58,7 +60,16 @@ var weather_fx: Node3D = null
 var air: Node = null
 var flora: Node3D = null
 var opal_sites: Node3D = null           # Opal Valley's station features (xanadu/xa_opal_sites.gd)
+var oidong_sites: Node3D = null         # the Oidong escarpment's Great Cataract (xanadu/xa_oidong_sites.gd)
+var strongbow: Node3D = null            # Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd)
 var gh_sites: Node3D = null             # God's Hearth's stations, each its own builder (xanadu/xa_godshearth_sites.gd)
+var _gate_tick := 0
+var perf_skip := {}                     # the perf gate's ablation: parts of _process skipped by name (tests/xanadu_open_perf.gd)
+var _sun_w := Vector3.ZERO
+const SUN_W_EPS := 0.9999995            # cos of the sun's move (0.06 deg, about 15 s of the day) before sun_w is set again
+var gate_stats := {}                    # the last gate: site root's name -> [shown, hidden, changed]
+var oh_sites: Node3D = null             # Oidong's and the High Rift's stations, their own builder (xanadu/xa_oh_sites.gd)
+var fauna_world: Node3D = null         # Milestone X7 / 08 floating-origin fauna streamer (xanadu/xa_fauna_world.gd; --fauna)
 var grass: Node3D = null               # the meadow's sward (krator/biome_testbed_grass.gd, parent_frame) under the anchor
 var sampler: RefCounted = null
 var bushes: Node3D = null              # xanadu/xa_bushes.gd
@@ -235,6 +246,15 @@ func _setup_life() -> void:
 				bushes.set("sampler", sampler)
 				bushes.set("cam", cam)
 				anchor.add_child(bushes)
+	# THE ANIMALS (xanadu/xa_fauna_world.gd; Milestone X7 / 08): floating-origin 64 m sphere-cell ring pool under SceneAnchor.
+	# Enabled via `--fauna` (ready for 08 to flip default-on once ecology tuning is signed off; `--no-fauna` forces off).
+	if OS.get_cmdline_user_args().has("--fauna") and not OS.get_cmdline_user_args().has("--no-fauna"):
+		var tf := Time.get_ticks_msec()
+		fauna_world = XaFaunaWorld.new()
+		fauna_world.name = "XanaduFaunaWorld"
+		anchor.add_child(fauna_world)
+		metrics["fauna_loaded"] = bool(fauna_world.call("setup_open_world", self, region, cam))
+		metrics["fauna_ms"] = Time.get_ticks_msec() - tf
 
 
 func _setup_world() -> void:
@@ -342,6 +362,20 @@ func _setup_world() -> void:
 			gh_sites.call("place", region, sky)
 			metrics["gh_sites"] = {"placed": gh_sites.get("placed"), "outside": gh_sites.get("outside"), "notes": gh_sites.get("notes"),
 				"ms": Time.get_ticks_msec() - t_gh}
+		# THE OIDONG ESCARPMENT (xanadu/xa_oidong_sites.gd): the Great Cataract where Keb Riwā leaves the table, its cauldron cut
+		# before the rivers' beds and its water oidong/ov_cataract.gd's. --no-oidong
+		if not OS.get_cmdline_user_args().has("--no-oidong"):
+			var t_oi := Time.get_ticks_msec()
+			oidong_sites = (load("res://xanadu/xa_oidong_sites.gd") as GDScript).new()
+			oidong_sites.name = "OidongSites"
+			anchor.add_child(oidong_sites)
+			# STRONGBOW (xanadu/xa_strongbow_mount.gd): the cliff arcology in its bay on the spur's end face, built by its own scene's
+			# builder (strongbow/sb_arcology.gd) when the camera comes within the town table's mount_r. Sited once the scarp's ground
+			# is in and before its face is laid, which keeps out of the bay. --no-strongbow
+			if not OS.get_cmdline_user_args().has("--no-strongbow"):
+				oidong_sites.set("before_face", _mount_strongbow)
+			oidong_sites.call("place", region)
+			metrics["oidong_sites"] = {"placed": oidong_sites.get("placed"), "notes": oidong_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oi}
 		metrics["tree_line_m"] = snappedf(tree_line_m(region.get("meta")), 1.0)
 		if OS.get_cmdline_user_args().has("--no-far-forest"):
 			mg.set_shader_parameter("forest_far", 0.0)
@@ -430,6 +464,20 @@ func _setup_world() -> void:
 		_build_trails()
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
 		_hold_all_towns = true
+	# OIDONG AND THE HIGH RIFT'S STATIONS (xanadu/xa_oh_sites.gd: the stations' own builder, oidong_highrift/oh_region_look.gd, run
+	# in place on the finished ground; they dig nothing, so they come after the rivers and trails). --no-oh; --oh-only=<biome/st,..>
+	if drawn and not OS.get_cmdline_user_args().has("--no-oh"):
+		var t_oh := Time.get_ticks_msec()
+		var only: Array = []
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--oh-only="):
+				only = Array(a.trim_prefix("--oh-only=").split(",", false))
+		oh_sites = (load("res://xanadu/xa_oh_sites.gd") as GDScript).new()
+		oh_sites.name = "OidongHighRiftSites"
+		anchor.add_child(oh_sites)
+		oh_sites.call("place", region, only)
+		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
+		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
 	# the first look: the origin at the start, the rings round it built before the scene is shown
 	var start := _start_point()
 	region.call("rebase_to", start.x, start.y)
@@ -591,6 +639,8 @@ func _post(st: SurfaceTool, foot: Vector3, top: float) -> void:
 
 ## the town table, its seats carried into the scene frame
 func _load_towns() -> void:
+	if not towns_table.is_empty():
+		return   # (read already: Strongbow's mount reads it while the Oidong sites are laid)
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(TOWN_TABLE))
 	if not (doc is Dictionary):
 		push_warning("xanadu_open: no town table at %s (openworld/xanadu-sphere/tools/bake_town_table.py)" % TOWN_TABLE)
@@ -788,29 +838,77 @@ static func tree_line_m(meta: Dictionary) -> float:
 	return float(meta.get("datum_m", -512.0)) + (float(clim["tm"]) - TREE_LINE_C) / lapse
 
 
+
+## Strongbow on the Oidong scarp's spur (xanadu/xa_strongbow_mount.gd), from the town table's pin, down the Great Cataract's way
+func _mount_strongbow() -> void:
+	_load_towns()
+	for t_v: Variant in towns_table:
+		var tr: Dictionary = t_v
+		if str(tr.get("id", "")) != "sfgtxw10kr" or not tr.has("sx"):
+			continue
+		strongbow = (load("res://xanadu/xa_strongbow_mount.gd") as GDScript).new()
+		strongbow.name = "Strongbow"
+		anchor.add_child(strongbow)
+		var down: Variant = oidong_sites.get("lip_dir")
+		if not bool(strongbow.call("site", region, Vector2(float(tr["sx"]), float(tr["sz"])), down if down != null else Vector2(-0.936, -0.352))):
+			push_warning("xanadu_open: Strongbow's pin finds no face down the scarp; not mounted")
+			strongbow.queue_free()
+			strongbow = null
+			return
+		(oidong_sites.get("face_keep_out") as Array).append(strongbow.get("bay"))
+		metrics["strongbow"] = (strongbow.get("walk") as Dictionary).duplicate()
+		print("xanadu_open: Strongbow sited: %s" % str(metrics["strongbow"]))
+		return
+
+## the stations' distance gate, now (a shot's jump calls it before it counts frames)
+func gate_sites() -> void:
+	if cam == null or anchor == null:
+		return
+	var p := anchor.to_local(cam.global_position)
+	for root: Node3D in [gh_sites, oh_sites]:
+		if root != null and is_instance_valid(root):
+			gate_stats[str(root.name)] = SiteGate.update(root, p)
+
+
 func _process(dt: float) -> void:
-	super._process(dt)
+	if not perf_skip.has("super"):
+		super._process(dt)
 	if region == null or cam == null or not metrics.get("ground_loaded", false):
 		return
 	var u0 := Time.get_ticks_usec()
-	_rebase_locals()
+	if not perf_skip.has("rebase"):
+		_rebase_locals()
 	# the ground's noise fields keyed to the scene frame (es_ground.gdshader noise_off): set when the origin has moved
 	var org: Vector2 = region.get("origin")
 	if org != _noise_o:
 		_noise_o = org
 		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("noise_off", org)
-	# the way to the sun, world space (es_ground.gdshader sun_w): the far sward's bushes cast their shadows by it
+	# the way to the sun, world space (es_ground.gdshader sun_w): the far sward's bushes cast their shadows by it. Set only when the
+	# sun has moved (a parameter set dirties the ground's material whatever its value)
 	if sky != null and sky.get("sun") != null:
-		(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized())
+		var sw := (sky.get("sun") as DirectionalLight3D).global_transform.basis.z.normalized()
+		if sw.dot(_sun_w) < SUN_W_EPS:
+			_sun_w = sw
+			(region.get("mat_ground") as ShaderMaterial).set_shader_parameter("sun_w", sw)
+	# the stations' distance gate (xanadu/xa_site_gate.gd): each station's pieces shown only within a few km of it
+	_gate_tick += 1
+	if _gate_tick % 8 == 0 and not perf_skip.has("gate"):
+		gate_sites()
 	var u1 := Time.get_ticks_usec()
-	region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
+	if not perf_skip.has("region"):
+		region.call("update_local", cam.global_position, walker.global_position if walk_mode and walker != null else Vector3(INF, 0.0, 0.0))
 	var last: Dictionary = metrics.get_or_add("last_us", {})
 	last["us_rebase"] = u1 - u0
 	last["us_region"] = Time.get_ticks_usec() - u1
-	_update_air(dt)
-	_wind_water()
+	if not perf_skip.has("air"):
+		_update_air(dt)
+	if not perf_skip.has("water"):
+		_wind_water()
 	# Theodiga's town on the east bench: mounted from the town table on a worker (xanadu/xa_theodiga_mount.gd)
-	XaDam.update_town(anchor, cam.global_position)
+	if not perf_skip.has("town"):
+		XaDam.update_town(anchor, cam.global_position)
+	if strongbow != null and bool(strongbow.get("auto")) and not perf_skip.has("strongbow"):
+		strongbow.call("update", cam.global_position)
 	if _hold_all_towns and not _mount_all_queue.is_empty():
 		_step_mount_all_queue(2)
 		if _batch_wait > 0 and _batch_wait < 45:
@@ -938,6 +1036,32 @@ func _next_batch_job() -> void:
 			# a shot's jump: the town built at once on the main thread (the mount's worker is for the camera's approach)
 			if dw.has_meta("town_mount"):
 				(dw.get_meta("town_mount") as RefCounted).call("mount_now")
+		# "sb_frame": true: eye and at in Strongbow's builder frame (strongbow/sb_arcology.gd: its foot at y 760, the cliff toward
+		# -z), turned into the scene frame; the arcology built at once for the shot (the mount's worker is for the approach)
+		if bool(j.get("sb_frame", false)) and strongbow != null:
+			for key: String in ["eye", "at"]:
+				if j.has(key):
+					var q: Array = j[key]
+					var s3: Vector3 = strongbow.transform * Vector3(float(q[0]), float(q[1]), float(q[2]))
+					j[key] = [s3.x, s3.y, s3.z]
+			if not bool(strongbow.get("built")) and strongbow.is_inside_tree():
+				strongbow.call("build_now")
+		# "oh_frame": "<biome>/<station>": eye and at in that station's page frame (xanadu/xa_oh_sites.gd: the station's own
+		# builder's metres and heights; the testbed manifest's views), turned into the scene frame by the station node's transform
+		if j.has("oh_frame") and oh_sites != null:
+			var lk: Node3D = (oh_sites.get("looks") as Dictionary).get(str(j["oh_frame"]))
+			if lk != null:
+				for key: String in ["eye", "at"]:
+					if j.has(key):
+						var q: Array = j[key]
+						var s3: Vector3 = lk.transform * Vector3(float(q[0]), float(q[1]), float(q[2]))
+						j[key] = [s3.x, s3.y, s3.z]
+				# "eye_agl" / "at_agl" in the page's x, z (metres over the drawn ground kept)
+				for key2: String in ["eye_agl", "at_agl"]:
+					if j.has(key2):
+						var q2: Array = j[key2]
+						var s4: Vector3 = lk.transform * Vector3(float(q2[0]), 0.0, float(q2[2]))
+						j[key2] = [s4.x, float(q2[1]), s4.z]
 		# "lake_town": "<key>": eye, at and walk_pos in that lake town's frame (towns.json's, xanadu_lake_town.gd's: the lake toward
 		# -z, its heights absolute), turned into the scene frame by its mount (xsphere/xs_lake_towns_mount.gd)
 		if bool(j.get("pher_frame", false)) and pher_mount != null:

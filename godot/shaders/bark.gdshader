@@ -216,11 +216,11 @@ void fragment() {
 	}
 	vec3 bar = bark_ao_rough(luma, v_local_y, is_impostor || mode == 5);
 	if (has_rough && pbr_fade > 0.001) {
-		float r_map = clamp(textureGrad(rough_tex, uv, dx_uv, dy_uv).g * rough_k + rough_lift, 0.12, 1.0);
+		float r_map = clamp(textureGrad(rough_tex, uv, dx_uv, dy_uv).g * rough_k + rough_lift, 0.54, 1.0);
 		bar.y = mix(bar.y, r_map, pbr_fade);
 	}
 	if (leaf_t > 0.001) {
-		bar.y = mix(bar.y, 0.42, leaf_t * 0.85);
+		bar.y = mix(bar.y, 0.72, leaf_t * 0.85);
 	}
 	if (crown_ao.z > 0.0 && !is_impostor && mode != 5) {
 		float cao_t = smoothstep(crown_ao.x, max(crown_ao.y, crown_ao.x + 0.5), v_local_y);
@@ -266,18 +266,18 @@ void fragment() {
 	EMISSION = clamp(em_out, vec3(0.0), vec3(16.0));
 	c = clamp(c * bar.z, vec3(0.0), vec3(8.0));
 	if (dream_k > 0.0) {
-		float air_b = smoothstep(75.0, 1180.0, depth) * dream_k;
+		float day_b = clamp(sdir_safe.y * 2.4, 0.0, 1.0);
+		float air_b = smoothstep(100.0, 1280.0, depth) * dream_k * day_b;
 		if (air_b > 0.001) {
 			float sun_fb = smoothstep(-0.25, 0.85, dot(-V, sdir_safe));
-			float day_b = clamp(sdir_safe.y * 2.8 + 0.15, 0.0, 1.0);
-			vec3 haze_b = mix(vec3(0.20, 0.30, 0.44), vec3(0.45, 0.38, 0.30), sun_fb * 0.68) * mix(0.22, 1.0, day_b);
-			c = mix(c, haze_b, air_b * 0.33);
+			vec3 haze_b = mix(vec3(0.18, 0.27, 0.40), vec3(0.40, 0.34, 0.27), sun_fb * 0.65) * day_b;
+			c = mix(c, haze_b, air_b * 0.14);
 		}
 	}
 	ALBEDO = k_albedo(c);
 	NORMAL = bark_safe_n((VIEW_MATRIX * vec4(FRONT_FACING ? N : -N, 0.0)).xyz, vec3(0.0, 0.0, 1.0));
-	ROUGHNESS = clamp(bar.y, 0.08, 1.0);
-	SPECULAR = is_impostor ? 0.14 : mix(0.28, 0.36, leaf_t);
+	ROUGHNESS = clamp(bar.y, 0.48, 1.0);
+	SPECULAR = is_impostor ? 0.10 : mix(0.16, 0.14, leaf_t);
 	AO = clamp(bar.x, 0.1, 1.0);
 	AO_LIGHT_AFFECT = is_impostor ? 0.0 : 0.54;
 	if (leaf_t > 0.001) {

@@ -1,0 +1,80 @@
+{
+  "biome": "loom-chasms",
+  "station": "loom",
+  "page": "biomes/loom-chasms/dist/loom-chasms.html",
+  "box": [
+    780,
+    -380,
+    1460,
+    300
+  ],
+  "hero_view": {
+    "name": "A cable anchor",
+    "pos": [
+      1233.86,
+      1486.35,
+      -81.1
+    ],
+    "target": [
+      1243.79,
+      1482.35,
+      -65.24
+    ],
+    "agl": 42.13,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The slot from its lip",
+      "pos": [
+        1240.94,
+        1536.18,
+        27.27
+      ],
+      "target": [
+        1009.37,
+        1478.9,
+        -139.47
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "A cable anchor",
+      "pos": [
+        1233.86,
+        1486.35,
+        -81.1
+      ],
+      "target": [
+        1243.79,
+        1482.35,
+        -65.24
+      ],
+      "agl": 42.13,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 57,
+    "instances": 3586,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 24,
+    "textures": 18,
+    "records": 59,
+    "errors": 0,
+    "hazards": 7
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "fauna_records": [
+    {
+      "species": "cable-stryder",
+      "x": 1131.18,
+      "y": 1455.84,
+      "z": -88.56,
+      "yaw": 0
+    }
+  ]
+}

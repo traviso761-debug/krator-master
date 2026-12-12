@@ -1,0 +1,60 @@
+{
+  "biome": "necanyons",
+  "station": "savanna",
+  "source": "biomes/necanyons/PLAN.md (Godot-native red sandstone canyon rim, tepui unconformity, 1.9 atm carnivores & Fort Kreia)",
+  "synthetic": "necanyons_savanna",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Abyssal Spinifex Ring-Grass Savanna, Polygonal White Salt Pan & 34 m Wadi Bridge",
+    "pos": [
+      -98.0,
+      -1142.9,
+      8.0
+    ],
+    "target": [
+      -22.0,
+      -1148.1,
+      32.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Abyssal Spinifex Ring-Grass Savanna, Polygonal White Salt Pan & 34 m Wadi Bridge",
+      "pos": [
+        -98.0,
+        -1142.9,
+        8.0
+      ],
+      "target": [
+        -22.0,
+        -1148.1,
+        32.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Eastern Perennial Gallery Creek, Monkeycup Vines & Beast-Rider Watering Ford",
+      "pos": [
+        86.0,
+        -1144.0,
+        -18.0
+      ],
+      "target": [
+        134.0,
+        -1149.0,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

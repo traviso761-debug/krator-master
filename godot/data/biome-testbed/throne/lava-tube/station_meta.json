@@ -1,0 +1,115 @@
+{
+  "biome": "throne",
+  "station": "lava-tube",
+  "page": "biomes/throne/dist/throne-tube.html",
+  "box": [
+    -308,
+    -364,
+    132,
+    76
+  ],
+  "hero_view": {
+    "name": "A skylight from above",
+    "pos": [
+      -94.29,
+      1640.21,
+      -137.26
+    ],
+    "target": [
+      -77.18,
+      1597.72,
+      -162.87
+    ],
+    "agl": 16,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A skylight from below",
+      "pos": [
+        -92.34,
+        1598.43,
+        -166.48
+      ],
+      "target": [
+        -77.18,
+        1619.21,
+        -162.87
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Siphon trees in the light",
+      "pos": [
+        -97.22,
+        1598.44,
+        -176.03
+      ],
+      "target": [
+        -77.18,
+        1603.72,
+        -162.87
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "The side passage",
+      "pos": [
+        -171.38,
+        1603.28,
+        -228.75
+      ],
+      "target": [
+        -160.34,
+        1604.57,
+        -267.36
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The cave at night",
+      "pos": [
+        -28.02,
+        1595.67,
+        -129.95
+      ],
+      "target": [
+        -0.58,
+        1594.7,
+        -96.2
+      ],
+      "agl": 1.68,
+      "wet": false
+    },
+    {
+      "name": "A skylight from above",
+      "pos": [
+        -94.29,
+        1640.21,
+        -137.26
+      ],
+      "target": [
+        -77.18,
+        1597.72,
+        -162.87
+      ],
+      "agl": 16,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 68,
+    "instances": 4485,
+    "buckets": 2,
+    "triangles": 684,
+    "materials": 85,
+    "textures": 73,
+    "records": 77,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

@@ -44,7 +44,7 @@ func clear_pass() -> void:
 	if _gh_root != null:
 		for ch: Node in _gh_root.get_children():
 			_gh_root.remove_child(ch)
-			ch.queue_free()
+			ch.free()
 		_gh_root.visible = false
 
 
@@ -54,16 +54,28 @@ func _process(delta: float) -> void:
 	var cam_pos := _active_cam.global_position if (_active_cam != null and is_instance_valid(_active_cam)) else Vector3.ZERO
 	_fauna.call("step", clampf(delta, 0.0, 0.1), _active_sampler, cam_pos)
 
-	# Diurnal Hearth & thermal-gill engine (`HEARTH.work` twin): warm blackbody copper-amber glow rises at dusk & night
+	# Diurnal & eclipse Hearth thermosynthetic engine (`HEARTH.work` twin: open black at night & eclipse, silver spindle by day)
+	_sync_diurnal_engine()
+
+
+func _sync_diurnal_engine() -> void:
 	var host_p := get_parent()
 	if host_p != null:
 		var sky_v: Variant = host_p.get("sky")
 		if sky_v is Object and (sky_v as Object).get("hour") != null:
 			var hr := float((sky_v as Object).get("hour"))
-			var dusk_k := maxf(smoothstep(17.5, 20.2, hr), 1.0 - smoothstep(4.8, 7.4, hr))
-			_fauna.call("set_diurnal_glow", dusk_k)
+			var night_k := maxf(smoothstep(17.5, 19.6, hr), 1.0 - smoothstep(5.0, 7.1, hr))
+			var ecl_k := 0.0
+			var st_v: Variant = (sky_v as Object).get("state")
+			if st_v is Dictionary:
+				ecl_k = float((st_v as Dictionary).get("eclipse", 0.0))
+			if host_p.has_meta("bt_force_eclipse"):
+				ecl_k = maxf(ecl_k, float(host_p.get_meta("bt_force_eclipse")))
+			var work_k := clampf(maxf(night_k, ecl_k * 0.96), 0.0, 1.0)
+			if _fauna != null:
+				_fauna.call("set_diurnal_glow", work_k)
 			if _radiator_mat != null:
-				_radiator_mat.set_shader_parameter("irid_b", Vector3(lerpf(1.24, 1.85, dusk_k), lerpf(0.90, 1.08, dusk_k), lerpf(0.74, 0.56, dusk_k)))
+				_radiator_mat.set_shader_parameter("work_k", work_k)
 
 
 func _repo_root() -> String:
@@ -141,6 +153,7 @@ func apply_station(station_id: String, world_root: Node3D, sampler: RefCounted, 
 	stats["fauna_species"] = int(f_stats.get("species_count", 0))
 	stats["fauna_by_species"] = f_stats.get("by_species", {})
 	stats["fauna_anchors"] = (_fauna.get("species_anchors") as Dictionary).duplicate()
+	_sync_diurnal_engine()
 	last_stats = stats
 	return stats
 
@@ -236,6 +249,18 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 			"eye": Vector3(ex2, ey2, ez2),
 			"target": Vector3(cx + 42.0, ty2, cz + 38.0),
 		})
+		var st_y := float(sampler.call("terrain_h", 86.7, -70.5))
+		out.append({
+			"label": "[Fauna] Coal-Moss Hearth-Stalker & Tallow Fin-Mice",
+			"eye": Vector3(82.8, st_y + 1.65, -66.6),
+			"target": Vector3(86.7, st_y + 0.72, -70.5),
+		})
+		var ft_y := float(sampler.call("terrain_h", 37.0, 162.3))
+		out.append({
+			"label": "[Fauna] Caldera Frost-Trunker & Silver Hearth Spindles",
+			"eye": Vector3(31.8, ft_y + 1.95, 167.2),
+			"target": Vector3(37.0, ft_y + 0.95, 162.3),
+		})
 	elif station_id == "terraces":
 		var ex4 := cx - 12.0
 		var ez4 := cz - 14.0
@@ -245,6 +270,12 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 			"label": "Mammoth Rimstone Dam Cascades & Sinter-Striders",
 			"eye": Vector3(ex4, ey4, ez4),
 			"target": Vector3(cx - 42.0, ty4, cz + 10.0),
+		})
+		var ss_y := maxf(float(sampler.call("terrain_h", -330.3, 607.5)), float(sampler.call("water_h", -330.3, 607.5)))
+		out.append({
+			"label": "[Fauna] Prismatic Sinter-Striders & Rimstone Gours",
+			"eye": Vector3(-325.2, ss_y + 1.95, 612.2),
+			"target": Vector3(-330.3, ss_y + 0.88, 607.5),
 		})
 	elif station_id == "amberheadwall":
 		var ex3 := cx - 68.0
@@ -311,10 +342,8 @@ func _bind_pbr_slot(sm: ShaderMaterial, slot: String, lib_dir: String) -> void:
 			folder = "organic.tube.waxy"; desat = 1.15; n_scale = 0.95; r_lift = 0.05
 			sm.set_shader_parameter("silk_back_k", 0.55)
 		"pleatskin":
-			folder = "organic.pleat.skin"; desat = 1.35; n_scale = 1.15; r_lift = 0.06
-			sm.set_shader_parameter("mode", 1)
-			sm.set_shader_parameter("irid_a", Vector3(0.90, 1.08, 1.04))
-			sm.set_shader_parameter("irid_b", Vector3(1.18, 0.92, 0.78))
+			folder = "organic.pleat.skin"; desat = 1.25; n_scale = 1.15; r_lift = 0.24
+			sm.set_shader_parameter("mode", 0)
 		"cushion":
 			folder = "surface.cushion"; desat = 0.95; n_scale = 1.08; r_lift = 0.22
 		"jadeiron":
@@ -741,6 +770,56 @@ func _spawn_sinter_apron(sampler: RefCounted, cx: float, cz: float, water_y: flo
 	stats["sinter_aprons"] = int(stats["sinter_aprons"]) + 1
 
 
+static func _trim_long_waterfall_runout(mi: MeshInstance3D, max_runout_m: float) -> void:
+	## Trims excessive horizontal runout ribbons on low-drop cataract `fall` meshes (e.g. `xanaduspill` `water:30..34`
+	## whose `4.6 m` drops previously projected `88 m` flat ribbons straight across the centers of downstream pools!).
+	if mi == null or not (mi.mesh is ArrayMesh) or (mi.mesh as ArrayMesh).get_surface_count() == 0:
+		return
+	var am := mi.mesh as ArrayMesh
+	if am.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+		return
+	var arr := am.surface_get_arrays(0)
+	if not (arr[Mesh.ARRAY_VERTEX] is PackedVector3Array):
+		return
+	var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	if V.size() < 6:
+		return
+	var max_y := -1e9
+	for v: Vector3 in V:
+		if v.y > max_y:
+			max_y = v.y
+	var lip_sum := Vector2.ZERO
+	var lip_cnt := 0.0
+	for v2: Vector3 in V:
+		if v2.y >= max_y - 0.85:
+			lip_sum += Vector2(v2.x, v2.z)
+			lip_cnt += 1.0
+	if lip_cnt < 1.0:
+		return
+	var lip_xz := lip_sum / lip_cnt
+	var IDX: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+	var n_tri := int(IDX.size() / 3) if not IDX.is_empty() else int(V.size() / 3)
+	var kept_idx := PackedInt32Array()
+	var trimmed_any := false
+	for ti: int in n_tri:
+		var i0 := IDX[ti * 3] if not IDX.is_empty() else (ti * 3)
+		var i1 := IDX[ti * 3 + 1] if not IDX.is_empty() else (ti * 3 + 1)
+		var i2 := IDX[ti * 3 + 2] if not IDX.is_empty() else (ti * 3 + 2)
+		var c := (V[i0] + V[i1] + V[i2]) / 3.0
+		if Vector2(c.x, c.z).distance_to(lip_xz) > max_runout_m:
+			trimmed_any = true
+			continue
+		kept_idx.append(i0); kept_idx.append(i1); kept_idx.append(i2)
+	if trimmed_any and kept_idx.size() >= 3:
+		arr[Mesh.ARRAY_INDEX] = kept_idx
+		var surf_mat := am.surface_get_material(0)
+		var new_am := ArrayMesh.new()
+		new_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		if surf_mat != null:
+			new_am.surface_set_material(0, surf_mat)
+		mi.mesh = new_am
+
+
 func _dress_station_water_and_springs(station_id: String, world_root: Node3D, sampler: RefCounted, lib_dir: String, stats: Dictionary) -> Dictionary:
 	var spring_sites: Array = []
 	var terrace_sites: Array = []
@@ -767,6 +846,21 @@ func _dress_station_water_and_springs(station_id: String, world_root: Node3D, sa
 
 	var prism_mat := _make_spring_shader_mat(0, lib_dir, Color(0.015, 0.12, 0.50), Color(0.03, 0.72, 0.82), Color(0.96, 0.36, 0.05))
 	var pool_mat := _make_spring_shader_mat(1, lib_dir, Color(0.06, 0.44, 0.58), Color(0.24, 0.76, 0.78), Color(0.88, 0.82, 0.68))
+	# World-space emerald-turquoise geothermal plunge-basin water for natural `KWater` polygons (`xanaduspill` `water:25..28` — `0` UV-disc bullseye rings!)
+	var gorge_basin_mat := StandardMaterial3D.new()
+	gorge_basin_mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+	gorge_basin_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	gorge_basin_mat.albedo_color = Color(0.06, 0.44, 0.48, 1.0)
+	gorge_basin_mat.roughness = 0.055
+	gorge_basin_mat.metallic = 0.08
+	var gb_nrm := _tex(lib_dir + "ground.mat.thermal/normal.jpg", "normal")
+	if gb_nrm != null:
+		gorge_basin_mat.normal_enabled = true
+		gorge_basin_mat.normal_texture = gb_nrm
+		gorge_basin_mat.normal_scale = 0.16
+		gorge_basin_mat.uv1_triplanar = true
+		gorge_basin_mat.uv1_world_triplanar = true
+		gorge_basin_mat.uv1_scale = Vector3(0.18, 0.18, 0.18)
 	var mud_mat := _make_spring_shader_mat(2, lib_dir, Color(0.26, 0.24, 0.20), Color(0.48, 0.42, 0.32), Color(0.76, 0.62, 0.14))
 	var apron_mat := _make_spring_shader_mat(3, lib_dir, Color(0.015, 0.12, 0.50), Color(0.03, 0.72, 0.82), Color(0.96, 0.36, 0.05))
 	var veil_mat := _make_spring_shader_mat(4, lib_dir, Color(0.20, 0.70, 0.76), Color(0.96, 0.98, 0.97), Color(0.96, 0.98, 0.97))
@@ -786,27 +880,44 @@ func _dress_station_water_and_springs(station_id: String, world_root: Node3D, sa
 			if mi == null or mi.mesh == null:
 				continue
 			var km: Dictionary = mi.get_meta("krator", {}) if mi.has_meta("krator") else {}
-			var nm := (str(km.get("name", "")) + " " + str(km.get("kind", "")) + " " + mi.name).to_lower()
+			var w_kind := str(km.get("kind", "")).to_lower()
+			var nm := (str(km.get("name", "")) + " " + w_kind + " " + mi.name).to_lower()
 			var bb := mi.global_transform * mi.mesh.get_aabb()
 			var span := maxf(bb.size.x, bb.size.z)
 			var ctr := bb.position + bb.size * 0.5
-			if nm.contains("fall") or nm.contains("curtain"):
+			if w_kind == "fall" or nm.contains("fall") or nm.contains("curtain") or nm.contains("cataract drop"):
+				if station_id == "xanaduspill":
+					_trim_long_waterfall_runout(mi, 15.5)
+				continue
+			var has_thermal := km.get("thermal") is Dictionary and not (km.get("thermal") as Dictionary).is_empty()
+			var is_gorge_basin := (station_id == "xanaduspill" and not has_thermal and span > 45.0)
+			if is_gorge_basin:
+				# Stepped spillway cataract plunge basins (`water:25..28`): keep exact natural polygon inside earthen bank (`0` misaligned ring, `0` UV-disc bullseye!)
+				mi.material_override = gorge_basin_mat
+				mi.position.y += 0.12
+				var w_top_g := bb.position.y + bb.size.y + 0.12
+				_spawn_sinter_apron(sampler, ctr.x, ctr.z, w_top_g, span * 0.30, span * 0.72 + 10.0, apron_mat, "gb%d" % spring_sites.size(), stats)
+				spring_sites.append({"pos": Vector3(ctr.x, w_top_g, ctr.z), "r": span * 0.48, "kind": "pool"})
+				stats["springs_dressed"] = int(stats["springs_dressed"]) + 1
 				continue
 			if span > 2.5 and span < 120.0 and not nm.contains("hot lake"):
 				var is_terrace := nm.contains("terrace") or station_id == "terraces"
-				if not is_terrace and (nm.contains("prism") or nm.contains("spring") or nm.contains("cauldron") or nm.contains("funnel") or span > 22.0):
-					var rad := minf(bb.size.x, bb.size.z) * 0.50
+				if not is_terrace and (has_thermal or nm.contains("prism") or nm.contains("spring") or nm.contains("funnel")):
+					var th_d: Dictionary = km.get("thermal", {}) if has_thermal else {}
+					var sx_p := float(th_d.get("x", ctr.x))
+					var sz_p := float(th_d.get("z", ctr.z))
+					var rad := float(th_d.get("r", minf(bb.size.x, bb.size.z) * 0.50))
 					var water_y := bb.position.y + bb.size.y
 					mi.visible = false
 					var s_mi := MeshInstance3D.new()
 					s_mi.name = "PrismaticSpringDisc_%d" % spring_sites.size()
-					s_mi.mesh = _build_spring_disc_mesh(rad * 1.04, 0.02)
-					s_mi.position = Vector3(ctr.x, water_y + 0.08, ctr.z)
+					s_mi.mesh = _build_spring_disc_mesh(rad * 1.02, 0.02)
+					s_mi.position = Vector3(sx_p, water_y + 0.08, sz_p)
 					s_mi.material_override = prism_mat
 					s_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					_gh_root.add_child(s_mi)
-					_spawn_sinter_apron(sampler, ctr.x, ctr.z, water_y + 0.08, rad * 0.90, rad * 1.65 + 4.5, apron_mat, "sp%d" % spring_sites.size(), stats)
-					spring_sites.append({"pos": Vector3(ctr.x, water_y, ctr.z), "r": rad, "kind": "prismatic"})
+					_spawn_sinter_apron(sampler, sx_p, sz_p, water_y + 0.08, rad * 0.90, rad * 1.48 + 2.8, apron_mat, "sp%d" % spring_sites.size(), stats)
+					spring_sites.append({"pos": Vector3(sx_p, water_y, sz_p), "r": rad, "kind": "prismatic"})
 					stats["springs_dressed"] = int(stats["springs_dressed"]) + 1
 				else:
 					# Sculpt 3D fluted Mammoth travertine rimstone dam wall + spilling white cascade veil around each terrace pool!

@@ -1,0 +1,70 @@
+{
+  "biome": "swlowlands",
+  "station": "gorge",
+  "page": "biomes/swlowlands/dist/swlowlands-gorge.html",
+  "box": [
+    -288,
+    -352,
+    192,
+    128
+  ],
+  "hero_view": {
+    "name": "A rapid",
+    "pos": [
+      17.66,
+      24.19,
+      -102.51
+    ],
+    "target": [
+      -149.84,
+      11.8,
+      -133.01
+    ],
+    "agl": 10,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A rapid",
+      "pos": [
+        17.66,
+        24.19,
+        -102.51
+      ],
+      "target": [
+        -149.84,
+        11.8,
+        -133.01
+      ],
+      "agl": 10,
+      "wet": false
+    },
+    {
+      "name": "The bench spring",
+      "pos": [
+        -31.79,
+        52.31,
+        -335.9
+      ],
+      "target": [
+        26.38,
+        39.05,
+        -252.66
+      ],
+      "agl": 5.17,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 136,
+    "instances": 18194,
+    "buckets": 29,
+    "triangles": 74533,
+    "materials": 65,
+    "textures": 54,
+    "records": 87,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

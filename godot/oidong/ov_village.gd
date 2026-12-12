@@ -43,6 +43,7 @@ const QIBLAI_SHARE := 2.0 / 3.0
 static var qiblai_share := QIBLAI_SHARE
 const KRand := preload("res://tests/rand/krand.gd")
 const Kit := preload("res://oidong/kit/ov_kit.gd")
+const XaFauna := preload("res://xanadu/xa_fauna.gd")
 const FIELD_SHADER := preload("res://esper/es_field.gdshader")
 const SEED := 20261202
 ## a piece's footprint: width along the lane, depth back from it
@@ -783,3 +784,113 @@ static func build_fields(parent: Node3D, plots: Array, height_fn: Callable) -> M
 		wm.mesh = Kit.mesh_of(walls)
 		mi.add_child(wm)
 	return mi
+
+
+## Populates live peaceful 1K-PBR Oidong animals inside the hamlets' yards (`xa_fishponds`, `xa_apiary`,
+## `xa_corral`, `xa_pens`, `ov_byre`, `xa_dairy`, `xa_orchard_plot`, `xa_ghat`) under `people_root`
+## (`0` changes to `hamlets_node` / `OidongKit` batch counts, `0` predators/aggression per `oidong/NOTES.md`).
+static func populate_hamlet_fauna(
+	people_root: Node3D,
+	lots: Array,
+	height_fn: Callable,
+	lake_fn: Callable = Callable()
+) -> Dictionary:
+	if people_root == null or lots.is_empty():
+		return {"fauna_lib": null, "node": null, "total": 0, "by_species": {}}
+	var repo := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+	var tex_cache := {}
+	var tex_fn := func(abs_p: String, role: String) -> Texture2D:
+		var k := abs_p + "|" + role
+		if tex_cache.has(k):
+			return tex_cache[k]
+		var t: Texture2D = KratorCook.texture_file(abs_p, role) if FileAccess.file_exists(abs_p) else null
+		tex_cache[k] = t
+		return t
+
+	var flib := XaFauna.new()
+	flib.ensure_materials(repo + "/core/materials/library/", tex_fn)
+
+	var holder := Node3D.new()
+	holder.name = "HamletYardFauna"
+	people_root.add_child(holder)
+
+	var orchard_i := 0
+	for li: int in range(lots.size()):
+		var L: Dictionary = lots[li]
+		var key := str(L.get("key", ""))
+		var cx := float(L.get("x", 0.0))
+		var cy := float(L.get("y", 0.0))
+		var cz := float(L.get("z", 0.0))
+		var ry := float(L.get("ry", 0.0))
+		var ux := Vector2(cos(ry), -sin(ry))
+		var uz := Vector2(sin(ry), cos(ry))
+
+		match key:
+			"xa_fishponds":
+				# Pastel Oidong lotus carp schooling inside the terraced fishpond basins
+				for ci: int in range(4):
+					var ox := (float(ci % 2) * 2.0 - 1.0) * 4.2
+					var oz := (float(ci / 2) * 2.0 - 1.0) * 3.4
+					var p2 := Vector2(cx, cz) + ux * ox + uz * oz
+					var gy := float(height_fn.call(p2.x, p2.y)) if height_fn.is_valid() else cy
+					var carp := flib.spawn_perched_at(holder, "lotus_carp", Vector3(p2.x, maxf(cy + 0.36, gy + 0.22), p2.y), ry + float(ci) * 1.4, 0.96 + float(ci % 2) * 0.10)
+					if carp != null:
+						var last_rec: Dictionary = flib._actors[flib._actors.size() - 1]
+						last_rec["habitat"] = "flutter"
+						last_rec["roam_r"] = 1.6
+						last_rec["speed"] = 0.55
+			"xa_apiary":
+				# Docile terrace honeybees & dusk petal-moths foraging over the monastery/hamlet beehives
+				for bi: int in range(4):
+					var ang_b := float(bi) / 4.0 * TAU + 0.3
+					var p_b := Vector2(cx, cz) + Vector2(cos(ang_b), sin(ang_b)) * 3.2
+					var gy_b := float(height_fn.call(p_b.x, p_b.y)) if height_fn.is_valid() else cy
+					var bee := flib.spawn_perched_at(holder, "giant_honeybee", Vector3(p_b.x, gy_b + 1.65 + float(bi % 2) * 0.45, p_b.y), ang_b, 1.05)
+					if bee != null:
+						var b_rec: Dictionary = flib._actors[flib._actors.size() - 1]
+						b_rec["habitat"] = "flutter"
+						b_rec["roam_r"] = 2.4
+						b_rec["speed"] = 1.45
+			"xa_corral", "xa_pens", "ov_byre", "xa_dairy":
+				# Penned monastery/village dairy yaks & fine-fleece alpacas standing grounded in their yards
+				var sp_pen := "yak" if key in ["xa_corral", "ov_byre", "xa_dairy"] else "alpaca"
+				var n_pen := 2 if key in ["xa_dairy", "ov_byre"] else 3
+				for pi: int in range(n_pen):
+					var off := ux * ((float(pi) - 0.8) * 3.4) + uz * (1.8 if (pi % 2 == 0) else -1.6)
+					var p_p := Vector2(cx, cz) + off
+					var gy_p := float(height_fn.call(p_p.x, p_p.y)) if height_fn.is_valid() else cy
+					flib.spawn_perched_at(holder, sp_pen, Vector3(p_p.x, gy_p, p_p.y), ry + float(pi) * 1.15, 0.94 + float(pi % 2) * 0.08)
+			"xa_orchard_plot":
+				# Blossom petal-moths in every orchard + a docile windfall-browsing Oidong moon bear in every third orchard
+				for mi: int in range(2):
+					var p_m := Vector2(cx, cz) + ux * (float(mi * 2 - 1) * 5.0)
+					var gy_m := float(height_fn.call(p_m.x, p_m.y)) if height_fn.is_valid() else cy
+					var moth := flib.spawn_perched_at(holder, "petal_moth", Vector3(p_m.x, gy_m + 2.1, p_m.y), ry + float(mi), 1.06)
+					if moth != null:
+						var m_rec: Dictionary = flib._actors[flib._actors.size() - 1]
+						m_rec["habitat"] = "flutter"
+						m_rec["roam_r"] = 2.8
+						m_rec["speed"] = 1.15
+				if orchard_i % 3 == 0:
+					var p_br := Vector2(cx, cz) + uz * 4.5
+					var gy_br := float(height_fn.call(p_br.x, p_br.y)) if height_fn.is_valid() else cy
+					flib.spawn_perched_at(holder, "moon_bear", Vector3(p_br.x, gy_br, p_br.y), ry + 0.65, 1.02)
+				orchard_i += 1
+			"xa_ghat":
+				# Lake-hamlet shore: Oidong pool deer & rose-crowned mist cranes by the ghat
+				for si: int in range(2):
+					var sp_sh := "pool_deer" if si == 0 else "mist_crane"
+					var p_sh := Vector2(cx, cz) + ux * (9.5 if si == 0 else -9.5) - uz * 3.0
+					if lake_fn.is_valid() and not (lake_fn.call(p_sh.x, p_sh.y) as Dictionary).is_empty():
+						p_sh -= uz * 5.0
+					var gy_sh := float(height_fn.call(p_sh.x, p_sh.y)) if height_fn.is_valid() else cy
+					flib.spawn_perched_at(holder, sp_sh, Vector3(p_sh.x, gy_sh, p_sh.y), ry + float(si) * 0.8, 1.04)
+
+	flib.step(0.35, null)
+	var counts: Dictionary = flib.species_counts.duplicate()
+	var tot := 0
+	for k: String in counts.keys():
+		tot += int(counts[k])
+	holder.set_meta("fauna_total", tot)
+	holder.set_meta("fauna_by_species", counts)
+	return {"fauna_lib": flib, "node": holder, "total": tot, "by_species": counts}

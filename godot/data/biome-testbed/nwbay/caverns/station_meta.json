@@ -1,0 +1,116 @@
+{
+  "biome": "nwbay",
+  "station": "caverns",
+  "page": "biomes/nwbay/dist/nwbay-caverns.html",
+  "box": [
+    444,
+    1004,
+    964,
+    1524
+  ],
+  "hero_view": {
+    "name": "The shore spring (the resurgence)",
+    "pos": [
+      706.52,
+      10.12,
+      1271.87
+    ],
+    "target": [
+      704.43,
+      1.12,
+      1257.87
+    ],
+    "agl": 9.15,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Shelf pools",
+      "pos": [
+        651.05,
+        10.63,
+        1431.01
+      ],
+      "target": [
+        609.05,
+        6.78,
+        1401.01
+      ],
+      "agl": 9,
+      "wet": false
+    },
+    {
+      "name": "The jetty",
+      "pos": [
+        701.68,
+        9,
+        1111.8
+      ],
+      "target": [
+        798.9,
+        3,
+        1152.46
+      ],
+      "agl": 7.66,
+      "wet": false
+    },
+    {
+      "name": "The tower",
+      "pos": [
+        733.48,
+        95.1,
+        1077.75
+      ],
+      "target": [
+        453.48,
+        85.1,
+        877.75
+      ],
+      "agl": 93.68,
+      "wet": false
+    },
+    {
+      "name": "The volcano",
+      "pos": [
+        651.47,
+        61.3,
+        1075.74
+      ],
+      "target": [
+        5600,
+        1000,
+        5600
+      ],
+      "agl": 60,
+      "wet": false
+    },
+    {
+      "name": "The shore spring (the resurgence)",
+      "pos": [
+        706.52,
+        10.12,
+        1271.87
+      ],
+      "target": [
+        704.43,
+        1.12,
+        1257.87
+      ],
+      "agl": 9.15,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 87,
+    "instances": 33088,
+    "buckets": 44,
+    "triangles": 49401,
+    "materials": 279,
+    "textures": 40,
+    "records": 279,
+    "errors": 0,
+    "hazards": 71
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

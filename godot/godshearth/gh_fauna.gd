@@ -15,6 +15,7 @@ extends RefCounted
 ##     7. `cavern-leaper`  (Speleopus obsidianus)     — crane-hind-legged rock-fissure hexapod on obsidian crags & tibasalt talus
 
 const GhHearthFlora := preload("res://godshearth/gh_hearth_flora.gd")
+const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const KRand := preload("res://tests/rand/krand.gd")
 
 const ALL_SPECIES := [
@@ -97,54 +98,76 @@ func ensure_prototypes(lib_dir: String, tex_fn: Callable) -> void:
 		_templates[sp] = _build_species_template(sp)
 
 
-func _make_bark_pbr(lib_dir: String, tex_fn: Callable, folder: String, desat: float, n_scale: float, r_lift: float, rough_k: float, irid := false) -> ShaderMaterial:
-	var sm := ShaderMaterial.new()
-	sm.shader = KratorBiome.BARK
-	sm.set_shader_parameter("srgb_vcol", false)
-	sm.set_shader_parameter("rough_k", rough_k)
-	var at: Texture2D = tex_fn.call(lib_dir + folder + "/albedo.jpg", "albedo")
-	if at != null:
-		sm.set_shader_parameter("albedo_tex", at)
-		sm.set_shader_parameter("has_tex", true)
-		sm.set_shader_parameter("desat_gain", desat)
-	var nt: Texture2D = tex_fn.call(lib_dir + folder + "/normal.jpg", "normal")
-	if nt != null:
-		sm.set_shader_parameter("normal_tex", nt)
-		sm.set_shader_parameter("has_normal", true)
-		sm.set_shader_parameter("normal_scale", n_scale)
-	var rt: Texture2D = tex_fn.call(lib_dir + folder + "/roughness.png", "data")
-	if rt != null:
-		sm.set_shader_parameter("rough_tex", rt)
-		sm.set_shader_parameter("has_rough", true)
-		sm.set_shader_parameter("rough_lift", r_lift)
-	if irid:
-		sm.set_shader_parameter("mode", 1)
-		sm.set_shader_parameter("irid_a", Vector3(0.92, 1.06, 1.04))
-		sm.set_shader_parameter("irid_b", Vector3(1.16, 0.90, 0.76))
-	return sm
+func _make_hex_pbr(
+	lib_dir: String,
+	tex_fn: Callable,
+	folder: String,
+	rough: float,
+	metal: float = 0.04,
+	uv_sc: Vector3 = Vector3(2.2, 2.2, 2.2),
+	use_clearcoat: bool = false
+) -> StandardMaterial3D:
+	var m := OhSereneFauna.make_pbr(lib_dir + folder, tex_fn, Color.WHITE, rough, metal, uv_sc, false)
+	m.vertex_color_use_as_albedo = true
+	if use_clearcoat:
+		m.clearcoat_enabled = true
+		m.clearcoat_roughness = 0.22
+	return m
 
 
 func _build_materials(lib_dir: String, tex_fn: Callable) -> void:
-	_mats["sleek"] = _make_bark_pbr(lib_dir, tex_fn, "organic.pleat.skin", 1.25, 1.05, 0.08, 0.42, true)
-	_mats["obsidian"] = _make_bark_pbr(lib_dir, tex_fn, "stone.obsidian.pancake_flaked", 0.35, 1.18, 0.04, 0.32, false)
-	_mats["membrane"] = _make_bark_pbr(lib_dir, tex_fn, "organic.chalicecap", 0.85, 1.08, 0.10, 0.48, false)
-	_mats["shag"] = _make_bark_pbr(lib_dir, tex_fn, "surface.cushion", 1.05, 1.22, 0.24, 0.82, false)
-	_mats["sinter"] = _make_bark_pbr(lib_dir, tex_fn, "stone.geyserite", 0.55, 1.15, 0.16, 0.68, false)
-	_mats["sulfide"] = _make_bark_pbr(lib_dir, tex_fn, "rock.sulfide.chimney", 0.45, 1.20, 0.14, 0.56, false)
+	_mats["sleek"] = _make_hex_pbr(lib_dir, tex_fn, "organic.pleat.skin", 0.44, 0.06, Vector3(2.2, 2.2, 2.2), true)
+	_mats["obsidian"] = _make_hex_pbr(lib_dir, tex_fn, "stone.obsidian.pancake_flaked", 0.34, 0.12, Vector3(2.4, 2.4, 2.4), true)
+	_mats["membrane"] = _make_hex_pbr(lib_dir, tex_fn, "organic.chalicecap", 0.52, 0.03, Vector3(2.0, 2.0, 2.0), false)
+	_mats["shag"] = _make_hex_pbr(lib_dir, tex_fn, "surface.cushion", 0.84, 0.0, Vector3(2.2, 2.2, 2.2), false)
+	_mats["sinter"] = _make_hex_pbr(lib_dir, tex_fn, "stone.geyserite", 0.68, 0.04, Vector3(2.4, 2.4, 2.4), false)
+	_mats["sulfide"] = _make_hex_pbr(lib_dir, tex_fn, "rock.sulfide.chimney", 0.58, 0.10, Vector3(2.2, 2.2, 2.2), false)
 
-	_glow_mat = StandardMaterial3D.new()
+	# Diurnal / eclipse thermal-copper radiator veins & gill slits:
+	# 1K PBR burnished copper with 0 emission in full sun, ramping smoothly with `work_k` at dusk/night/eclipse!
+	_glow_mat = OhSereneFauna.make_pbr(lib_dir + "bone.horn", tex_fn, Color(0.96, 0.50, 0.16), 0.34, 0.24, Vector3(2.4, 2.4, 2.4), false)
 	_glow_mat.vertex_color_use_as_albedo = true
-	_glow_mat.albedo_color = Color(0.96, 0.48, 0.14)
-	_glow_mat.roughness = 0.25
-	_glow_mat.emission_enabled = true
+	_glow_mat.emission_enabled = false
 	_glow_mat.emission = Color(0.96, 0.42, 0.10)
-	_glow_mat.emission_energy_multiplier = 1.35
+	_glow_mat.emission_energy_multiplier = 0.0
 	_mats["glow"] = _glow_mat
+
+	# Skull-proud 3D glossy corneal gaze eyes (`roughness <= 0.035`, `clearcoat_enabled = true`, 0 emission)
+	for pair: Array in [
+		["eye_amber", Color(0.76, 0.46, 0.12)],
+		["eye_gold", Color(0.90, 0.68, 0.16)],
+		["eye_dark", Color(0.14, 0.09, 0.06)],
+	]:
+		var em := StandardMaterial3D.new()
+		em.albedo_color = pair[1] as Color
+		em.roughness = 0.032
+		em.metallic = 0.06
+		em.clearcoat_enabled = true
+		em.clearcoat_roughness = 0.02
+		_mats[str(pair[0])] = em
+	var ep := StandardMaterial3D.new()
+	ep.albedo_color = Color(0.02, 0.02, 0.03)
+	ep.roughness = 0.02
+	ep.clearcoat_enabled = true
+	ep.clearcoat_roughness = 0.015
+	_mats["eye_pupil"] = ep
 
 
 func set_diurnal_glow(night_k: float) -> void:
+	var k := clampf(night_k, 0.0, 1.0)
 	if _glow_mat != null:
-		_glow_mat.emission_energy_multiplier = lerpf(1.15, 3.4, clampf(night_k, 0.0, 1.0))
+		_glow_mat.emission_enabled = (k > 0.02)
+		_glow_mat.emission_energy_multiplier = lerpf(0.0, 1.45, k)
+
+
+func _add_corneal_eyes(head_piv: Node3D, x_off: float, y_off: float, z_fwd: float, radius: float, iris_key: String) -> void:
+	var imat: Material = _mats.get(iris_key, _mats["eye_amber"])
+	var pmat: Material = _mats["eye_pupil"]
+	for sgn: float in [-1.0, 1.0]:
+		var ep := Vector3(sgn * x_off, y_off, z_fwd)
+		OhSereneFauna._add_ellipsoid(head_piv, Vector3.ONE * radius, ep, imat, Vector3.ZERO, 12)
+		var gdir := Vector3(sgn * 0.62, 0.08, 0.78).normalized()
+		OhSereneFauna._add_ellipsoid(head_piv, Vector3.ONE * (radius * 0.56), ep + gdir * (radius * 0.54), pmat, Vector3.ZERO, 10)
 
 
 static func _add_ellipsoid(B: Dictionary, ctr: Vector3, rad: Vector3, col_top: Color, col_bot: Color, nu := 12, nv := 8) -> void:
@@ -312,7 +335,6 @@ func _build_species_template(sp: String) -> Node3D:
 
 			head_piv.position = Vector3(0.0, 0.68, 0.78)
 			var h_obs := GhHearthFlora._new_buf()
-			var h_glow := GhHearthFlora._new_buf()
 			GhHearthFlora._add_tube(h_obs, [
 				Vector3(0.0, 0.0, 0.0),
 				Vector3(0.0, 0.07, 0.22),
@@ -320,10 +342,9 @@ func _build_species_template(sp: String) -> Node3D:
 				Vector3(0.0, -0.01, 0.66),
 			], [0.16, 0.19, 0.14, 0.07], [c_top, c_top, c_bot, c_top], 10, 1.5, 1.5, 0.0, 0.0, 0.0)
 			for s: float in [-1.0, 1.0]:
-				_add_ellipsoid(h_glow, Vector3(s * 0.11, 0.11, 0.38), Vector3(0.028, 0.024, 0.032), Color(1.0, 0.72, 0.16), Color(0.95, 0.45, 0.10), 6, 5)
 				GhHearthFlora._add_tube(h_obs, [Vector3(s * 0.07, -0.02, 0.56), Vector3(s * 0.075, -0.15, 0.60)], [0.022, 0.004], [Color(0.94, 0.90, 0.80), Color(0.94, 0.90, 0.80)], 5, 1.0, 1.0, 0.0, 0.0, 0.0)
 			_add_mesh_child(head_piv, "HeadMesh", h_obs, "obsidian")
-			_add_mesh_child(head_piv, "EyesMesh", h_glow, "glow")
+			_add_corneal_eyes(head_piv, 0.125, 0.09, 0.36, 0.026, "eye_gold")
 
 			tail_piv.position = Vector3(0.0, 0.56, -0.92)
 			var t_obs := GhHearthFlora._new_buf()
@@ -385,14 +406,12 @@ func _build_species_template(sp: String) -> Node3D:
 
 			head_piv.position = Vector3(0.0, 0.06, 0.42)
 			var h_b := GhHearthFlora._new_buf()
-			var h_g := GhHearthFlora._new_buf()
 			_add_ellipsoid(h_b, Vector3(0.0, 0.02, 0.14), Vector3(0.12, 0.10, 0.15), c_back, c_bel, 10, 7)
 			for s: float in [-1.0, 1.0]:
-				_add_ellipsoid(h_g, Vector3(s * 0.068, 0.04, 0.24), Vector3(0.034, 0.034, 0.026), Color(1.0, 0.76, 0.18), Color(0.92, 0.46, 0.10), 7, 5)
 				# Thermal ear-vanes
 				GhHearthFlora._add_tube(h_b, [Vector3(s * 0.08, 0.08, 0.08), Vector3(s * 0.22, 0.24, -0.06)], [0.032, 0.008], [c_back, Color(0.76, 0.42, 0.18)], 5, 1.0, 1.0, 0.0, 0.0, 0.0)
 			_add_mesh_child(head_piv, "HeadMesh", h_b, "sleek")
-			_add_mesh_child(head_piv, "EyeGlow", h_g, "glow")
+			_add_corneal_eyes(head_piv, 0.078, 0.042, 0.22, 0.028, "eye_gold")
 
 			tail_piv.position = Vector3(0.0, 0.0, -0.54)
 			var t_b := GhHearthFlora._new_buf()
@@ -451,6 +470,7 @@ func _build_species_template(sp: String) -> Node3D:
 				_add_ellipsoid(hm, Vector3(s * 0.042, 0.052, 0.03), Vector3(0.022, 0.028, 0.010), c_cop, c_bel2, 6, 4)
 			_add_mesh_child(head_piv, "HeadMesh", hm, "sleek")
 			_add_mesh_child(head_piv, "PitGlow", hg, "glow")
+			_add_corneal_eyes(head_piv, 0.042, 0.024, 0.072, 0.011, "eye_dark")
 
 			tail_piv.position = Vector3(0.0, 0.14, -0.17)
 			var tm := GhHearthFlora._new_buf()
@@ -510,6 +530,7 @@ func _build_species_template(sp: String) -> Node3D:
 					Vector3(0.0, 0.84 - float(q) * 0.04, 0.02 - float(q) * 0.06),
 				], [0.018, 0.004], [c_caro, c_cream], 5, 1.0, 1.0, 0.0, 0.0, 0.0)
 			_add_mesh_child(head_piv, "NeckHeadMesh", hs, "sleek")
+			_add_corneal_eyes(head_piv, 0.056, 0.63, 0.26, 0.017, "eye_amber")
 
 			tail_piv.position = Vector3(0.0, 1.18, -0.42)
 			var ts := GhHearthFlora._new_buf()
@@ -567,6 +588,7 @@ func _build_species_template(sp: String) -> Node3D:
 				], [0.032, 0.022, 0.006], [Color(0.94, 0.90, 0.80), Color(0.96, 0.93, 0.84), Color(0.92, 0.86, 0.74)], 6, 1.0, 1.5, 0.0, 0.0, 0.0)
 			_add_mesh_child(head_piv, "HeadTrunkMesh", hf, "shag")
 			_add_mesh_child(head_piv, "TuskMesh", h_tusk, "sinter")
+			_add_corneal_eyes(head_piv, 0.165, 0.055, 0.18, 0.024, "eye_dark")
 
 			tail_piv.position = Vector3(0.0, 0.74, -0.76)
 			var tf := GhHearthFlora._new_buf()
@@ -611,6 +633,7 @@ func _build_species_template(sp: String) -> Node3D:
 			var hc := GhHearthFlora._new_buf()
 			_add_ellipsoid(hc, Vector3(0.0, 0.0, 0.14), Vector3(0.18, 0.10, 0.18), c_bas, c_sul, 9, 6)
 			_add_mesh_child(head_piv, "HeadMesh", hc, "sulfide")
+			_add_corneal_eyes(head_piv, 0.125, 0.045, 0.22, 0.020, "eye_gold")
 
 			tail_piv.position = Vector3(0.0, 0.30, -0.58)
 			var tc := GhHearthFlora._new_buf()
@@ -658,6 +681,7 @@ func _build_species_template(sp: String) -> Node3D:
 					Vector3(s * 0.44, 0.22, -0.34),
 				], [0.016, 0.010, 0.004], [c_pale, c_tan, c_pale], 5, 1.0, 1.5, 0.0, 0.0, 0.0)
 			_add_mesh_child(head_piv, "HeadMesh", hl, "sleek")
+			_add_corneal_eyes(head_piv, 0.105, 0.058, 0.22, 0.024, "eye_amber")
 
 			tail_piv.position = Vector3(0.0, 0.66, -0.50)
 			var tl := GhHearthFlora._new_buf()
@@ -691,6 +715,41 @@ func _build_species_template(sp: String) -> Node3D:
 					_add_mesh_child(lp, "LegMesh", lb, "sleek")
 
 	return root
+
+
+## Build an unparented `XaFauna` / `XaFaunaWorld`-compatible rig dictionary for pooling & multi-biome placement
+## (God's Hearth, Oidong Cold Hearths, High Rift Cold Hearths, and open-world `poly 5` / `poly 7`).
+func build_rig_for_world(sp_key: String) -> Dictionary:
+	var canon := sp_key.replace("_", "-")
+	if not _templates.has(canon):
+		canon = "fin-mouse"
+	var inst := (_templates[canon] as Node3D).duplicate() as Node3D
+	var head_n := inst.get_node_or_null("Body/HeadPivot") as Node3D
+	var tail_n := inst.get_node_or_null("Body/TailPivot") as Node3D
+	var legs: Array[Node3D] = []
+	for li: int in range(6):
+		var ln := inst.get_node_or_null("Body/Leg_%d" % li) as Node3D
+		if ln != null:
+			legs.append(ln)
+	var wings: Array[Node3D] = []
+	var w1l := inst.get_node_or_null("Body/Wing1_L") as Node3D
+	var w1r := inst.get_node_or_null("Body/Wing1_R") as Node3D
+	if w1l != null and w1r != null:
+		# Note: in `fin-owl`, `Wing1_L` is +X (`side = +1`) and `Wing1_R` is -X (`side = -1`);
+		# order `[-X, +X]` to match `XaFauna.pose_rig_at_time`'s `soarer` wing convention.
+		wings.append(w1r)
+		wings.append(w1l)
+	var kind := "soarer" if canon == "fin-owl" else "hexapod"
+	var hz := 0.85 if canon == "fin-owl" else (2.4 if canon in ["fin-mouse", "cinder-crawler"] else 1.35)
+	return {
+		"root": inst,
+		"head": head_n,
+		"tail": tail_n,
+		"legs": legs,
+		"wings": wings,
+		"kind": kind,
+		"stride_hz": hz,
+	}
 
 
 # ==============================================================================

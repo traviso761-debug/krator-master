@@ -1,0 +1,55 @@
+{
+  "biome": "throne",
+  "station": "caldera-rim",
+  "page": "biomes/throne/dist/throne-caldera.html",
+  "box": [
+    924,
+    -716,
+    1444,
+    -196
+  ],
+  "hero_view": {
+    "name": "The lava lake, closer",
+    "pos": [
+      952,
+      10285.9,
+      -224
+    ],
+    "target": [
+      982.47,
+      10278,
+      117.67
+    ],
+    "agl": 12.85,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The lava lake, closer",
+      "pos": [
+        952,
+        10285.9,
+        -224
+      ],
+      "target": [
+        982.47,
+        10278,
+        117.67
+      ],
+      "agl": 12.85,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 13,
+    "textures": 5,
+    "records": 0,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

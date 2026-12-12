@@ -1,0 +1,85 @@
+{
+  "biome": "crater-drylands",
+  "station": "burn-mosaic",
+  "page": "biomes/crater-drylands/dist/crater-drylands-n.html",
+  "box": [
+    -760,
+    -408,
+    -200,
+    152
+  ],
+  "hero_view": {
+    "name": "On the kopje: aloes and jade",
+    "pos": [
+      -710.76,
+      231.69,
+      -252.09
+    ],
+    "target": [
+      -713.48,
+      228.77,
+      -267.85
+    ],
+    "agl": 5.54,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "On the kopje: aloes and jade",
+      "pos": [
+        -710.76,
+        231.69,
+        -252.09
+      ],
+      "target": [
+        -713.48,
+        228.77,
+        -267.85
+      ],
+      "agl": 5.54,
+      "wet": false
+    },
+    {
+      "name": "Pincushion trees",
+      "pos": [
+        -709.4,
+        228.67,
+        -285.07
+      ],
+      "target": [
+        -699.08,
+        228.91,
+        -294.53
+      ],
+      "agl": 2,
+      "wet": false
+    },
+    {
+      "name": "The seep",
+      "pos": [
+        -432.47,
+        154.86,
+        -91.93
+      ],
+      "target": [
+        -486.87,
+        151.86,
+        -129.33
+      ],
+      "agl": 7.28,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 37,
+    "instances": 38235,
+    "buckets": 6,
+    "triangles": 230397,
+    "materials": 37,
+    "textures": 31,
+    "records": 627,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

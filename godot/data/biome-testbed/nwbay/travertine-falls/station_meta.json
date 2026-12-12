@@ -1,0 +1,85 @@
+{
+  "biome": "nwbay",
+  "station": "travertine-falls",
+  "page": "biomes/nwbay/dist/nwbay.html",
+  "box": [
+    48,
+    208,
+    608,
+    768
+  ],
+  "hero_view": {
+    "name": "A terrace pool",
+    "pos": [
+      372.27,
+      22.22,
+      520.55
+    ],
+    "target": [
+      269.25,
+      16.34,
+      439.72
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The travertine terraces",
+      "pos": [
+        325.61,
+        45.52,
+        425.79
+      ],
+      "target": [
+        79.74,
+        34.05,
+        204.97
+      ],
+      "agl": 30,
+      "wet": false
+    },
+    {
+      "name": "A terrace pool",
+      "pos": [
+        372.27,
+        22.22,
+        520.55
+      ],
+      "target": [
+        269.25,
+        16.34,
+        439.72
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "Into the rainforest",
+      "pos": [
+        368.63,
+        31.49,
+        227.21
+      ],
+      "target": [
+        227.21,
+        70.93,
+        15.08
+      ],
+      "agl": 10,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 83,
+    "instances": 37067,
+    "buckets": 6,
+    "triangles": 10472,
+    "materials": 78,
+    "textures": 40,
+    "records": 258,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

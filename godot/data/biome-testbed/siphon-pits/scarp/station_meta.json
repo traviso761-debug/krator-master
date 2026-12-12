@@ -1,0 +1,105 @@
+{
+  "biome": "siphon-pits",
+  "station": "scarp",
+  "page": "biomes/siphon-pits/dist/siphon-pits-scarp.html",
+  "box": [
+    -948,
+    -532,
+    -268,
+    148
+  ],
+  "hero_view": {
+    "name": "The tollhouse",
+    "pos": [
+      -637.3,
+      2620.61,
+      -237.6
+    ],
+    "target": [
+      -562,
+      2685.89,
+      -108
+    ],
+    "agl": 10,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The tollhouse",
+      "pos": [
+        -637.3,
+        2620.61,
+        -237.6
+      ],
+      "target": [
+        -562,
+        2685.89,
+        -108
+      ],
+      "agl": 10,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 22,
+    "instances": 39990,
+    "buckets": 1,
+    "triangles": 513,
+    "materials": 10,
+    "textures": 3,
+    "records": 15,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "site_records": [
+    {
+      "id": "The tollhouse and caravansary (a site under the ravine's wall: a building kit's to draw; placeholder)",
+      "key": "tollhouse",
+      "role": "tollhouse",
+      "culture": "yuni",
+      "x": -562,
+      "y": 2682.89,
+      "z": -108,
+      "ry": 0,
+      "r": 28,
+      "h": 16
+    },
+    {
+      "id": "The caravan road (16 switchbacks up the ravine's scree: a pack track, ~30%)",
+      "key": "road",
+      "role": "road",
+      "culture": "yuni",
+      "x": -661.55,
+      "y": 2610.13,
+      "z": -231.6,
+      "ry": 0,
+      "r": 300,
+      "h": 900
+    },
+    {
+      "id": "An iron beacon basket on the switchbacks",
+      "key": "beacon",
+      "role": "beacon",
+      "culture": "yuni",
+      "x": -440.15,
+      "y": 2679.35,
+      "z": -235.43,
+      "ry": 0,
+      "r": 3,
+      "h": 6
+    },
+    {
+      "id": "An iron beacon basket on the switchbacks",
+      "key": "beacon",
+      "role": "beacon",
+      "culture": "yuni",
+      "x": -191.75,
+      "y": 2965.48,
+      "z": -130.13,
+      "ry": 0,
+      "r": 3,
+      "h": 6
+    }
+  ]
+}

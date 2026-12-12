@@ -1,0 +1,60 @@
+{
+  "biome": "greenstep",
+  "station": "headvent",
+  "source": "biomes/greenstep/PLAN.md (Godot-native 5-terrace Ti-basalt waterfalls, lava-tube rille skylight forge & Vrivolci sanctuary)",
+  "synthetic": "gs_headvent",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Terrace V Headvent \u2014 Fissure Spatter Cones, Warm Steaming Crater-Bog & Giant Groundsels",
+    "pos": [
+      -36.0,
+      3287.5,
+      48.0
+    ],
+    "target": [
+      14.0,
+      3282.0,
+      -26.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Terrace V Headvent \u2014 Fissure Spatter Cones, Warm Steaming Crater-Bog & Giant Groundsels",
+      "pos": [
+        -36.0,
+        3287.5,
+        48.0
+      ],
+      "target": [
+        14.0,
+        3282.0,
+        -26.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Vrivolci Herder Ishigaki Cot, Paramo Rosettes & Spiral-Horned Argali",
+      "pos": [
+        28.0,
+        3287.5,
+        46.0
+      ],
+      "target": [
+        -26.0,
+        3282.4,
+        -18.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

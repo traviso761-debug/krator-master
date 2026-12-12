@@ -1,0 +1,70 @@
+{
+  "biome": "xanadu",
+  "station": "alph-head",
+  "page": "biomes/xanadu/dist/xanadu-gills.html",
+  "box": [
+    -740,
+    -396,
+    -60,
+    284
+  ],
+  "hero_view": {
+    "name": "Alph's breath, the fountain forced at the Bhlo",
+    "pos": [
+      -426.4,
+      4514.8,
+      1.8
+    ],
+    "target": [
+      -404.2,
+      4547.7,
+      -58.3
+    ],
+    "agl": 11.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Alph's breath, the fountain forced at the Bhlo",
+      "pos": [
+        -426.4,
+        4514.8,
+        1.8
+      ],
+      "target": [
+        -404.2,
+        4547.7,
+        -58.3
+      ],
+      "agl": 11.5,
+      "wet": false
+    },
+    {
+      "name": "Down Alph's chasm to the wildwood",
+      "pos": [
+        -334.8,
+        4586.78,
+        -179.8
+      ],
+      "target": [
+        -1297.04,
+        3530.28,
+        1504.12
+      ],
+      "agl": 39.91,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 68,
+    "instances": 31291,
+    "buckets": 4,
+    "triangles": 65436,
+    "materials": 129,
+    "textures": 52,
+    "records": 215,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

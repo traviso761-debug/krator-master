@@ -1,0 +1,60 @@
+{
+  "biome": "korona",
+  "station": "silkhead",
+  "source": "biomes/korona/PLAN.md (Godot-native tepui, microclimate & carnivore-spectrum station)",
+  "synthetic": "korona_silkhead",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Silkhead +3,620 m Rim, Golden-Cable Spider-Silk Spans & Gorge Winch",
+    "pos": [
+      -104.0,
+      3625.0,
+      44.0
+    ],
+    "target": [
+      62.0,
+      3105.7,
+      -8.0
+    ],
+    "agl": 5.8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Silkhead +3,620 m Rim, Golden-Cable Spider-Silk Spans & Gorge Winch",
+      "pos": [
+        -104.0,
+        3625.0,
+        44.0
+      ],
+      "target": [
+        62.0,
+        3105.7,
+        -8.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    },
+    {
+      "name": "Ham Pitch-Contour Rock-Cut Alcove & Colonial Silk-Spider Arbor",
+      "pos": [
+        -112.0,
+        3624.9,
+        -24.0
+      ],
+      "target": [
+        -86.0,
+        3325.2,
+        -8.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

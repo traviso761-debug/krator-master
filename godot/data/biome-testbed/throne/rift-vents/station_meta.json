@@ -1,0 +1,86 @@
+{
+  "biome": "throne",
+  "station": "rift-vents",
+  "page": "biomes/throne/dist/throne-vents.html",
+  "box": [
+    192,
+    -688,
+    672,
+    -208
+  ],
+  "hero_view": {
+    "name": "Vent country",
+    "pos": [
+      220,
+      1421.7,
+      -333.28
+    ],
+    "target": [
+      350.33,
+      1393.06,
+      -86.92
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Vent country",
+      "pos": [
+        220,
+        1421.7,
+        -333.28
+      ],
+      "target": [
+        350.33,
+        1393.06,
+        -86.92
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "The hot pools",
+      "pos": [
+        567.54,
+        1406.76,
+        -601.35
+      ],
+      "target": [
+        440.79,
+        1407.2,
+        -446.64
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "A hot pool",
+      "pos": [
+        372.35,
+        1413.03,
+        -449.63
+      ],
+      "target": [
+        324.49,
+        1409.11,
+        -464.35
+      ],
+      "agl": 2.4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 162,
+    "instances": 23325,
+    "buckets": 10,
+    "triangles": 85456,
+    "materials": 184,
+    "textures": 153,
+    "records": 375,
+    "errors": 0,
+    "hazards": 738
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -1,0 +1,55 @@
+{
+  "biome": "slabfields",
+  "station": "foot",
+  "page": "biomes/slabfields/dist/slabfields.html",
+  "box": [
+    -208,
+    64,
+    512,
+    784
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      190.2,
+      3393.2,
+      613
+    ],
+    "target": [
+      152,
+      3385,
+      584
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        190.2,
+        3393.2,
+        613
+      ],
+      "target": [
+        152,
+        3385,
+        584
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 2,
+    "instances": 54,
+    "buckets": 1,
+    "triangles": 32088,
+    "materials": 8,
+    "textures": 6,
+    "records": 8,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

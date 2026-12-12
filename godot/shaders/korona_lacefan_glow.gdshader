@@ -29,7 +29,7 @@ uniform float pulse_speed : hint_range(0.1, 4.0) = 1.15;
 uniform float vein_density : hint_range(1.0, 24.0) = 9.0;
 uniform float rim_power : hint_range(0.8, 6.0) = 2.25;
 uniform float normal_scale : hint_range(0.0, 2.5) = 1.0;
-uniform float roughness_bias : hint_range(-0.5, 0.5) = -0.06;
+uniform float roughness_bias : hint_range(-0.5, 0.5) = 0.04;
 uniform float lure_sway_amp : hint_range(0.0, 0.08) = 0.012;
 uniform float backlight_strength : hint_range(0.0, 1.0) = 0.36;
 uniform float night_override : hint_range(-1.0, 1.0) = -1.0;
@@ -72,7 +72,7 @@ void vertex() {
 
 void fragment() {
 	vec4 alb_s = has_albedo_tex ? texture(albedo_tex, UV) : vec4(1.0);
-	vec3 orm_s = has_orm_tex ? texture(orm_tex, UV).rgb : vec3(1.0, 0.44, 0.0);
+	vec3 orm_s = has_orm_tex ? texture(orm_tex, UV).rgb : vec3(1.0, 0.78, 0.0);
 
 	vec3 lin_alb = k_tex(max(alb_s.rgb, vec3(0.0))) * k_tex(base_tint);
 	ALBEDO = k_albedo(lin_alb);
@@ -87,9 +87,9 @@ void fragment() {
 
 	AO = clamp(orm_s.r, 0.35, 1.0);
 	AO_LIGHT_AFFECT = 0.55;
-	ROUGHNESS = clamp(orm_s.g + roughness_bias, 0.14, 0.95);
+	ROUGHNESS = clamp(orm_s.g + roughness_bias, 0.58, 0.95);
 	METALLIC = clamp(orm_s.b, 0.0, 1.0);
-	SPECULAR = 0.38;
+	SPECULAR = 0.14;
 
 	// Night-emissive bioluminescent envelope (`atm_night` from Atmos autoload, or `night_override` for tests).
 	float night_k = (night_override >= 0.0) ? night_override : clamp(atm_night, 0.0, 1.0);

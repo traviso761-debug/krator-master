@@ -11,7 +11,7 @@
     "name": "Lake Vapora Sinter Shore",
     "pos": [
       -148.0,
-      1925.3,
+      1925.5,
       74.0
     ],
     "target": [
@@ -27,7 +27,7 @@
       "name": "Lake Vapora Sinter Shore",
       "pos": [
         -148.0,
-        1925.3,
+        1925.5,
         74.0
       ],
       "target": [
@@ -42,7 +42,7 @@
       "name": "East Caldera Grove",
       "pos": [
         136.0,
-        1925.4,
+        1925.6,
         -82.0
       ],
       "target": [
@@ -54,5 +54,5 @@
       "wet": false
     }
   ],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

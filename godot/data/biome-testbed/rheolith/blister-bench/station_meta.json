@@ -1,0 +1,131 @@
+{
+  "biome": "rheolith",
+  "station": "blister-bench",
+  "page": "biomes/rheolith/dist/rheolith.html",
+  "box": [
+    -164,
+    -228,
+    276,
+    212
+  ],
+  "hero_view": {
+    "name": "Ringing lava blisters",
+    "pos": [
+      52,
+      5.96,
+      -44
+    ],
+    "target": [
+      76,
+      1.71,
+      -22
+    ],
+    "agl": 4.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Graben overlook",
+      "pos": [
+        -96,
+        29.98,
+        -112
+      ],
+      "target": [
+        4,
+        -19.58,
+        4
+      ],
+      "agl": 28,
+      "wet": false
+    },
+    {
+      "name": "Into the breached throat",
+      "pos": [
+        -21,
+        8.45,
+        -17
+      ],
+      "target": [
+        0,
+        -31.45,
+        0
+      ],
+      "agl": 5.2,
+      "wet": false
+    },
+    {
+      "name": "Honeycomb collar and skins",
+      "pos": [
+        -34,
+        4.88,
+        -59
+      ],
+      "target": [
+        -34,
+        0.02,
+        -48
+      ],
+      "agl": 3.2,
+      "wet": false
+    },
+    {
+      "name": "Split star-egg apron",
+      "pos": [
+        48,
+        1.61,
+        38
+      ],
+      "target": [
+        64,
+        -0.96,
+        48
+      ],
+      "agl": 2.6,
+      "wet": false
+    },
+    {
+      "name": "White-rime rotting vent",
+      "pos": [
+        -72,
+        3.32,
+        18
+      ],
+      "target": [
+        -58,
+        -0.95,
+        26
+      ],
+      "agl": 3.4,
+      "wet": false
+    },
+    {
+      "name": "Bismuth seam pocket",
+      "pos": [
+        8,
+        2.08,
+        74
+      ],
+      "target": [
+        18,
+        -2.29,
+        62
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 20,
+    "instances": 3270,
+    "buckets": 19,
+    "triangles": 57370,
+    "materials": 32,
+    "textures": 5,
+    "records": 219,
+    "errors": 0,
+    "hazards": 7
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

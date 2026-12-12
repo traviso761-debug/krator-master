@@ -1,0 +1,60 @@
+{
+  "biome": "greatchasm",
+  "station": "eastrim",
+  "source": "biomes/greatchasm/PLAN.md (Godot-native 12.8 km bone-dry failed rift graben, dual Sill post, CO2 hollows & halite-sifters)",
+  "synthetic": "greatchasm_eastrim",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "East Rim (+6,850 m) \u2014 Rimed Flood-Basalt Crags, Split Amethyst Geodes & 7.9 km Precipice",
+    "pos": [
+      24.0,
+      6883.9,
+      22.0
+    ],
+    "target": [
+      -16.0,
+      6868.6,
+      -12.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "East Rim (+6,850 m) \u2014 Rimed Flood-Basalt Crags, Split Amethyst Geodes & 7.9 km Precipice",
+      "pos": [
+        24.0,
+        6883.9,
+        22.0
+      ],
+      "target": [
+        -16.0,
+        6868.6,
+        -12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Flood-Basalt Horn Peak, Frost-Puff Cushions & Cliff Cable-Stryders",
+      "pos": [
+        46.0,
+        6897.5,
+        18.0
+      ],
+      "target": [
+        128.0,
+        6962.3,
+        -34.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

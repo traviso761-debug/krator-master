@@ -1,0 +1,71 @@
+{
+  "biome": "seouterwall",
+  "station": "babalhawa",
+  "page": "biomes/seouterwall/dist/seouterwall.html",
+  "box": [
+    -280,
+    -280,
+    280,
+    280
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      38.2,
+      5.8,
+      29
+    ],
+    "target": [
+      0,
+      -0.2,
+      0
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        38.2,
+        5.8,
+        29
+      ],
+      "target": [
+        0,
+        -0.2,
+        0
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "The saddle from the divide moraine",
+      "pos": [
+        -200,
+        8.42,
+        150
+      ],
+      "target": [
+        -300,
+        40.74,
+        -2600
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 34,
+    "instances": 95525,
+    "buckets": 2,
+    "triangles": 6872,
+    "materials": 42,
+    "textures": 32,
+    "records": 410,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

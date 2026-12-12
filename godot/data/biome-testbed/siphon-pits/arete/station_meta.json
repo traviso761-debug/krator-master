@@ -1,0 +1,120 @@
+{
+  "biome": "siphon-pits",
+  "station": "arete",
+  "page": "biomes/siphon-pits/dist/siphon-pits-arete.html",
+  "box": [
+    -568,
+    -320,
+    72,
+    320
+  ],
+  "hero_view": {
+    "name": "The gantry",
+    "pos": [
+      -370,
+      4069.02,
+      -30
+    ],
+    "target": [
+      -430,
+      4269.48,
+      30
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The knife-edge",
+      "pos": [
+        -260,
+        4270.27,
+        0
+      ],
+      "target": [
+        200,
+        4265.27,
+        0
+      ],
+      "agl": 2.2,
+      "wet": false
+    },
+    {
+      "name": "The gantry",
+      "pos": [
+        -370,
+        4069.02,
+        -30
+      ],
+      "target": [
+        -430,
+        4269.48,
+        30
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 44,
+    "instances": 15759,
+    "buckets": 1,
+    "triangles": 17118,
+    "materials": 10,
+    "textures": 3,
+    "records": 19,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "site_records": [
+    {
+      "id": "The Arete Way (the caravan trail on the knife-edge: iron stanchions and chains)",
+      "key": "trail",
+      "role": "trail",
+      "culture": "yuni",
+      "x": 0,
+      "y": 4265.79,
+      "z": 0,
+      "ry": 0,
+      "r": 640,
+      "h": 8
+    },
+    {
+      "id": "The rim windlass gantry (it lowers the ropers into the pit in rope cradles; placeholder)",
+      "key": "gantry",
+      "role": "gantry",
+      "culture": "yuni",
+      "x": -430,
+      "y": 4235.87,
+      "z": 33,
+      "ry": 0,
+      "r": 10,
+      "h": 14
+    }
+  ],
+  "fauna_records": [
+    {
+      "species": "flenser-hound",
+      "x": -260,
+      "y": 4061.89,
+      "z": 21.5,
+      "yaw": 0
+    },
+    {
+      "species": "flenser-hound",
+      "x": 180,
+      "y": 4038.28,
+      "z": -16,
+      "yaw": 0
+    },
+    {
+      "species": "flenser-hound",
+      "x": -560,
+      "y": 4039.98,
+      "z": -61,
+      "yaw": 0
+    }
+  ]
+}

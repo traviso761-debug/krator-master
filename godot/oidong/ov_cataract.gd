@@ -44,9 +44,11 @@ func build(C: Dictionary) -> void:
 	disc.position = Vector3(foot.x, foot.y + 0.12, foot.z)
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(disc)
-	# the mist
-	add_child(_mist("CauldronMist", Vector3(foot.x, foot.y + 30.0, foot.z), Vector3(foot_w * 0.6, 24.0, foot_w * 0.6), 520, 18.0, Vector3(0.0, 1.0, 0.0), 9.0, 22.0, 55.0, 150.0, 0.42))
-	add_child(_mist("CurtainSpray", Vector3(lip.x + d.x * out * 0.8, foot.y + drop * 0.32, lip.z + d.z * out * 0.8), Vector3(foot_w * 0.45, drop * 0.3, foot_w * 0.25), 260, 11.0, Vector3(d.x * 0.3, -1.0, d.z * 0.3), 8.0, 20.0, 35.0, 90.0, 0.26))
+	# the mist (`mist_k`: its sprites, their speeds and the cloud's rise scaled for a smaller fall; 1 the station's 1,200 m one.
+	# The open world's 260 m Great Cataract, xanadu/xa_oidong_sites.gd, takes 0.6: at 1 its cloud hid the curtain, at 0.4 it broke into puffs)
+	var mk := float(C.get("mist_k", 1.0))
+	add_child(_mist("CauldronMist", Vector3(foot.x, foot.y + 30.0 * mk, foot.z), Vector3(foot_w * 0.6, 24.0 * mk, foot_w * 0.6), 520, 18.0, Vector3(0.0, 1.0, 0.0), 9.0 * mk, 22.0 * mk, 55.0 * mk, 150.0 * mk, 0.42 * lerpf(0.6, 1.0, mk)))
+	add_child(_mist("CurtainSpray", Vector3(lip.x + d.x * out * 0.8, foot.y + drop * 0.32, lip.z + d.z * out * 0.8), Vector3(foot_w * 0.45, drop * 0.3, foot_w * 0.25), 260, 11.0, Vector3(d.x * 0.3, -1.0, d.z * 0.3), 8.0 * mk, 20.0 * mk, 35.0 * mk, 90.0 * mk, 0.26 * lerpf(0.6, 1.0, mk)))
 
 
 func _v3(a: Variant) -> Vector3:

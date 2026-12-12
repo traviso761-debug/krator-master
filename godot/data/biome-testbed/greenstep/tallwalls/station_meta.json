@@ -1,0 +1,60 @@
+{
+  "biome": "greenstep",
+  "station": "tallwalls",
+  "source": "biomes/greenstep/PLAN.md (Godot-native 5-terrace Ti-basalt waterfalls, lava-tube rille skylight forge & Vrivolci sanctuary)",
+  "synthetic": "gs_tallwalls",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Citadel of Tallwalls Promontory & Twin 430 m Great Veil Curtain Waterfalls",
+    "pos": [
+      102.0,
+      1982.6,
+      84.0
+    ],
+    "target": [
+      -8.0,
+      1984.4,
+      22.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Citadel of Tallwalls Promontory & Twin 430 m Great Veil Curtain Waterfalls",
+      "pos": [
+        102.0,
+        1982.6,
+        84.0
+      ],
+      "target": [
+        -8.0,
+        1984.4,
+        22.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Vrivolci Trilithon Gate, Unchained Hall, Defaced Eye Monument & Chiral Coilbark Grove",
+      "pos": [
+        -22.0,
+        1989.8,
+        -76.0
+      ],
+      "target": [
+        2.0,
+        1985.1,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

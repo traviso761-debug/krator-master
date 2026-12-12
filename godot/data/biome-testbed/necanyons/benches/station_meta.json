@@ -1,0 +1,60 @@
+{
+  "biome": "necanyons",
+  "station": "benches",
+  "source": "biomes/necanyons/PLAN.md (Godot-native red sandstone canyon rim, tepui unconformity, 1.9 atm carnivores & Fort Kreia)",
+  "synthetic": "necanyons_benches",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Grey Orthoquartzite Tepui Caprock Over Red Canyon Sandstone Unconformity & 30 m Arch",
+    "pos": [
+      -18.0,
+      354.6,
+      44.0
+    ],
+    "target": [
+      18.0,
+      368.3,
+      -68.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Grey Orthoquartzite Tepui Caprock Over Red Canyon Sandstone Unconformity & 30 m Arch",
+      "pos": [
+        -18.0,
+        354.6,
+        44.0
+      ],
+      "target": [
+        18.0,
+        368.3,
+        -68.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Painted Men Rarrk Barter Gallery & Caprock Pothole Carnivore Garden",
+      "pos": [
+        -78.0,
+        354.8,
+        -12.0
+      ],
+      "target": [
+        -44.0,
+        368.5,
+        -44.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

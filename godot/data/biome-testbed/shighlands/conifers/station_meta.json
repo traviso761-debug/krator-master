@@ -1,0 +1,115 @@
+{
+  "biome": "shighlands",
+  "station": "conifers",
+  "page": "biomes/shighlands/dist/shighlands-conifers.html",
+  "box": [
+    -432,
+    -1824,
+    48,
+    -1344
+  ],
+  "hero_view": {
+    "name": "The rope pines",
+    "pos": [
+      -190.73,
+      3694.27,
+      -1578.34
+    ],
+    "target": [
+      -204.5,
+      3700.58,
+      -1589.93
+    ],
+    "agl": 3.62,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The rope pines",
+      "pos": [
+        -190.73,
+        3694.27,
+        -1578.34
+      ],
+      "target": [
+        -204.5,
+        3700.58,
+        -1589.93
+      ],
+      "agl": 3.62,
+      "wet": false
+    },
+    {
+      "name": "A helix fir",
+      "pos": [
+        -213.93,
+        3694.43,
+        -1572.36
+      ],
+      "target": [
+        -198.79,
+        3704.96,
+        -1598.25
+      ],
+      "agl": 2.07,
+      "wet": false
+    },
+    {
+      "name": "Spiral cones",
+      "pos": [
+        -193.79,
+        3711.36,
+        -1594.25
+      ],
+      "target": [
+        -198.79,
+        3712.07,
+        -1598.25
+      ],
+      "agl": 19.68,
+      "wet": false
+    },
+    {
+      "name": "Under the conifers",
+      "pos": [
+        -200,
+        3694.14,
+        -1600
+      ],
+      "target": [
+        -162.86,
+        3690.73,
+        -1574.59
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The mirror-handed rope pine",
+      "pos": [
+        -198.7,
+        3694.07,
+        -1575.02
+      ],
+      "target": [
+        -204.5,
+        3699.8,
+        -1589.93
+      ],
+      "agl": 2.88,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 44633,
+    "buckets": 2,
+    "triangles": 301090,
+    "materials": 16,
+    "textures": 12,
+    "records": 356,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

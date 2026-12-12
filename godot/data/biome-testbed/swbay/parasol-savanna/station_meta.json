@@ -1,0 +1,56 @@
+{
+  "biome": "swbay",
+  "station": "parasol-savanna",
+  "page": "biomes/swbay/dist/swbay.html",
+  "box": [
+    144,
+    -888,
+    704,
+    -328
+  ],
+  "hero_view": {
+    "name": "Giant termite cathedrals",
+    "pos": [
+      417.74,
+      162.57,
+      -604.15
+    ],
+    "target": [
+      431.24,
+      165.35,
+      -613.65
+    ],
+    "agl": 2.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Giant termite cathedrals",
+      "pos": [
+        417.74,
+        162.57,
+        -604.15
+      ],
+      "target": [
+        431.24,
+        165.35,
+        -613.65
+      ],
+      "agl": 2.6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 163,
+    "instances": 21578,
+    "buckets": 20,
+    "triangles": 40689,
+    "materials": 117,
+    "textures": 58,
+    "records": 137,
+    "errors": 0,
+    "hazards": 4
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

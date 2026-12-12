@@ -10,6 +10,7 @@ extends "res://erehwon_vale/ev_flora.gd"
 ##     town's own (its gardens and orchards come with its kit), the trails' tread and a margin stay clear, as do the
 ##     rivers' channels (the wet field, as the Vale's).
 
+const SHRUB_VARY := {"hivelily": Vector2(0.45, 1.5), "silverscrub": Vector2(0.5, 1.4), "adenium": Vector2(0.6, 1.3)}
 const TRAIL_CLEAR := 5.0            # metres either side of a trail's line kept clear of trees and clusters
 const XaOrientalFlora := preload("res://xanadu/xa_oriental_flora.gd")
 const XaDreamAir := preload("res://xanadu/xa_dream_air.gd")
@@ -28,6 +29,7 @@ const XMOVE := 50.0                 # the eye's move that recomputes the lattice
 
 const XaMaquis := preload("res://xanadu/xa_maquis.gd")
 const XaGH := preload("res://xanadu/xa_godshearth.gd")
+const XaOH := preload("res://xanadu/xa_oh.gd")
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -147,10 +149,22 @@ func _adopt_lib() -> void:
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
 		_dress_lib()
 		_ensure_dream_air()
-	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again
+	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
+	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+	# Oidong Valley's and the High Rift's own flora (xa_oh.gd: oh_flora.gd's five-stage species, already dressed), after the
+	# dresser so its passes never see their parts. Built on a worker into its own library (7.4 s on the main thread froze the
+	# walk), merged in _process between lattices (_merge_oh)
+	if lib_ok and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("oh") and XaOH.load_masks():
+		var repo_oh := ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
+		_oh_lib = {}
+		_oh_task = WorkerThreadPool.add_task(func() -> void:
+			var P := {}
+			var B := {}
+			var st := XaOH.build_protos(P, B, repo_oh, {})
+			_oh_lib = {"protos": P, "by_species": B, "stats": st}, true, "xa_flora: Oidong & High Rift")
 	_centre = Vector2(INF, INF)
 	if lib_ok:
 		_request(_eye())
@@ -176,6 +190,9 @@ var ribbon_stats := {}
 var crown_stats := {}
 var oriental_stats := {}
 var station_stats := {}
+var oh_stats := {}                  # Oidong Valley's and the High Rift's prototypes (xa_oh.gd), once merged
+var _oh_task := -1                  # their build on a worker
+var _oh_lib := {}                   # what it built: {protos, by_species, stats}
 var gh_stats := {}                  # God's Hearth's prototypes (xa_godshearth.gd): its four trees in five stages, three floor species
 var opal_stats := {}                # Opal Valley's prototypes (xa_opal.gd): natives in their stages, the stations' floor
 var _dream_air: Node3D = null
@@ -1580,7 +1597,7 @@ func loading() -> bool:
 
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
-	return loading() or _task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
+	return loading() or _task != -1 or _oh_task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
 
 
 ## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
@@ -1727,7 +1744,7 @@ const GARDEN_TREES := {
 ## grows none); "?" leaves the point to Xanadu's (outside the valley, or the kin's share inside it)
 ## the opal lotus pads float on the lake, as Xanadu's lotus does
 func _cluster_y(sp: String, x: float, z: float, y: float) -> float:
-	if sp == "oppad":
+	if sp == "oppad" or sp == XaOH.LOTUS:
 		var L: Dictionary = ground.call("lake_at", x, z)
 		if not L.is_empty():
 			return float(L["level"]) + 0.01
@@ -1776,6 +1793,51 @@ func _gh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionar
 	if u2 >= XaGH.FLOOR_SHARE:
 		return "?"
 	var sp := XaGH.floor_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 2)))
+	if sp == "?" or sp == "":
+		return sp
+	return sp if by_species.has(sp) else "?"
+
+
+## OIDONG VALLEY AND THE HIGH RIFT (xa_oh.gd): inside their dithered weight, their nearest station's trees (none on the treeless
+## passes and the Wedge, the woody ones under the treeline), its floor by the same; "?" leaves the point to Xanadu's
+func _oh_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if oh_stats.is_empty() or not XaOH.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaOH.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hw := KRand.cell(SEED + 1311, int(floor(x / 3.0)), int(floor(z / 3.0)))
+	if KRand.unit(hw) >= w:
+		return "?"
+	if u2 >= XaOH.OWN_SHARE:
+		return "?"
+	if float(Z["sl"]) > XaOH.MAX_SLOPE:
+		return ""
+	var u_st := KRand.unit(KRand.mix32(hw + 1))
+	if u > XaOH.tree_p(sp2.x, sp2.y, u_st):
+		return ""
+	var sp := XaOH.tree_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 2)), u_st, float(Z.get("alpine", 0.0)))
+	if sp == "?" or sp == "":
+		return sp
+	return sp if by_species.has(sp) else "?"
+
+
+func _oh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) -> String:
+	if oh_stats.is_empty() or not XaOH.loaded():
+		return "?"
+	var sp2: Vector2 = region.call("scene_to_sphere", x, z)
+	var w := XaOH.weight(sp2.x, sp2.y)
+	if w <= 0.0:
+		return "?"
+	var hc := KRand.cell(SEED + 1313, int(floor(x / 2.0)), int(floor(z / 2.0)))
+	if KRand.unit(hc) >= w:
+		return "?"
+	if u2 >= XaOH.FLOOR_SHARE:
+		return "?"
+	if u > 0.5 or float(Z["sl"]) > XaOH.MAX_SLOPE:
+		return ""
+	var sp := XaOH.floor_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hc + 2)), KRand.unit(KRand.mix32(hc + 1)))
 	if sp == "?" or sp == "":
 		return sp
 	return sp if by_species.has(sp) else "?"
@@ -1856,6 +1918,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var ov := _opal_tree(x, z, y, u, u2, Z)
 	if ov != "?":
 		return ov
+	var oht := _oh_tree(x, z, y, u, u2, Z)
+	if oht != "?":
+		return oht
 
 	if _in_ring(x, z) and sl < 0.3:
 		var h := KRand.cell(SEED + 77, int(floor(x / 3.0)), int(floor(z / 3.0)))
@@ -1998,6 +2063,11 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	if not (ground.call("lake_at", x, z) as Dictionary).is_empty():
 		# the Opal Valley's lower lakes and pools: its opal lotus pads (xa_opal.gd)
 		var pad := _opal_cluster(x, z, y, u, u2, {}, "xa_lotus")
+		if pad == "?" and not oh_stats.is_empty() and by_species.has(XaOH.LOTUS) and u < 0.3:
+			# Oidong's lakes: the station's giant lotus (xa_oh.gd)
+			var spl: Vector2 = region.call("scene_to_sphere", x, z)
+			if XaOH.lotus_at(spl.x, spl.y):
+				return XaOH.LOTUS
 		return pad if pad != "?" else base
 	var Z := zones(x, z, y)
 	var sl := float(Z["sl"])
@@ -2009,6 +2079,9 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var ov := _opal_cluster(x, z, y, u, u2, Z, base)
 	if ov != "?":
 		return ov
+	var ohc := _oh_cluster(x, z, y, u, u2, Z)
+	if ohc != "?":
+		return ohc
 	var alpine := float(Z.get("alpine", 0.0))
 	var subalpine := float(Z.get("subalpine", 0.0))
 	var arid := float(Z.get("arid", 0.0))
@@ -2180,6 +2253,16 @@ func _append_staged_tree(out: Dictionary, sp: String, stage_name: String, d: flo
 		sxz *= ks.x
 		sy *= ks.y
 		sink *= ks.y
+	if SHRUB_VARY.has(sp):
+		# THE SHRUBS' SIZES (the owner, 2026-12-09: "those near-mid bushes need work, or maybe we need more variety in the shrub
+		# size"): the library's four prototypes of a low shrub stood as one dome size across the Oidong table. Each plant takes
+		# its own size from its place (not the stage's draw), wide and skewed small, its spread apart from its height
+		var hs := KRand.cell(SEED + 977, int(round(x * 4.0)), int(round(z * 4.0)))
+		var r := SHRUB_VARY[sp] as Vector2
+		var k := lerpf(r.x, r.y, pow(KRand.unit(hs), 1.6))
+		sy *= k
+		sxz *= k * lerpf(0.8, 1.25, KRand.unit(KRand.mix32(hs + 1)))
+		sink *= k
 	if not out.has(pkey):
 		out[pkey] = PackedFloat32Array()
 	_xform_3d(out[pkey], x, y - sink, z, yaw, sxz, sy)
@@ -2194,6 +2277,7 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 	var n := {"trees": 0, "clusters": 0, "planted": 0}
 	var opal_tally := {}            # Opal Valley's species placed in this lattice (the audit's: xa_opal.gd)
 	var gh_tally := {}              # God's Hearth's (xa_godshearth.gd)
+	var oh_tally := {}              # Oidong's and the High Rift's (xa_oh.gd)
 
 	# 1. Town/hamlet planted stand-ins
 	for e_v: Variant in planted:
@@ -2280,6 +2364,8 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 					opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 				elif XaGH.GhHearthFlora.TREE_SPECIES.has(sp):
 					gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
+				elif XaOH.OhFlora.WOODY_SPECIES.has(sp):
+					oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
 
 				# Seed-parent dispersal halo: mature & veteran parents within 90 m recruit 1-2 seedlings/saplings at their feet
 				if d <= XHERO_R and stage_name in ["mature", "veteran"]:
@@ -2338,9 +2424,11 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				opal_tally[sp] = int(opal_tally.get(sp, 0)) + 1
 			elif sp.begins_with("gh_"):
 				gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
+			elif XaOH.OhFlora.UNDERSTORY_SPECIES.has(sp):
+				oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
 			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
 			n["clusters"] += 1
-	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally}
+	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally}
 
 
 ## the Vale's lattice, then (still on the worker) each prototype's buffer split by tile: R["tiles"], tkey -> [pkey, buffer, box]
@@ -2444,10 +2532,24 @@ func _apply(R: Dictionary) -> void:
 		counts["stages"] = R["stages"]
 	counts["opal"] = R.get("opal", {})
 	counts["gh"] = R.get("gh", {})
+	counts["oh"] = R.get("oh", {})
 	ready_once = true
 
 
+## the main thread's time in this node's _process last frame, and in its parts (the perf gate reads it after a jump)
+var process_us := {}
+
+
 func _process(_dt: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_process_parts()
+	if has_meta("perf_stall_us"):   # the perf gate's negative only (tests/xanadu_open_perf.gd --flora-stall-test)
+		while Time.get_ticks_usec() - t0 < int(get_meta("perf_stall_us")):
+			pass
+	process_us["all"] = Time.get_ticks_usec() - t0
+
+
+func _process_parts() -> void:
 	if _lib_task != -1:
 		if WorkerThreadPool.is_task_completed(_lib_task):
 			_adopt_lib()
@@ -2458,6 +2560,8 @@ func _process(_dt: float) -> void:
 			_task = -1
 			_apply(_res)
 		return
+	if _oh_task != -1 and WorkerThreadPool.is_task_completed(_oh_task):
+		_merge_oh()
 	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()
@@ -2465,7 +2569,29 @@ func _process(_dt: float) -> void:
 		_request(c)
 
 
+## Oidong's and the High Rift's library, built on its worker, joins the placer's: only here, with no lattice in flight (a
+## lattice reads protos and by_species on its worker), and the lattice asked for again so it draws them
+func _merge_oh() -> void:
+	WorkerThreadPool.wait_for_task_completion(_oh_task)
+	_oh_task = -1
+	if _oh_lib.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	protos.merge(_oh_lib["protos"] as Dictionary, true)
+	by_species.merge(_oh_lib["by_species"] as Dictionary, true)
+	var st: Dictionary = _oh_lib["stats"]
+	st["merge_us"] = Time.get_ticks_usec() - t0
+	st["worker"] = true
+	_oh_lib = {}
+	oh_stats = st
+	_centre = Vector2(INF, INF)
+	print("xa_flora: Oidong & High Rift: %d prototypes (%d species in %d stages, %d vertices) in %d ms on a worker, merged in %d us" % [st["protos"], st["species"], st["stages"], st["vertices"], st["ms"], st["merge_us"]])
+
+
 func _exit_tree() -> void:
+	if _oh_task != -1:
+		WorkerThreadPool.wait_for_task_completion(_oh_task)
+		_oh_task = -1
 	if _dream_air != null and is_instance_valid(_dream_air):
 		_dream_air.queue_free()
 		_dream_air = null
