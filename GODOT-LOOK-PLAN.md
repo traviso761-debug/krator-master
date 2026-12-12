@@ -55,7 +55,7 @@ measurement, until the route harness runs on the two GPU lanes.
 
 ## 2. What this branch proposes, and how it holds up
 
-Read: `GRAPHICS-TERRAIN-PROPOSAL.md` (sections 4 to 12d), `VISUAL-BAR.md`, `VERTICAL-STACK-REPORT.md`, the three stage
+Read: `GRAPHICS-TERRAIN-PROPOSAL.md` (sections 4 to 12d), `VISUAL-BAR.md`, `docs/archive/VERTICAL-STACK-REPORT.md`, the three stage
 reports, `GRAPHIC-LOAD.md`, `KIT-REBUILD-SURVEY.md`, `BIOME-REBUILD-SURVEY.md`, and the Godot side it produced
 (`godot/shaders/`, `godot/krator/`, `godot/walk.gd`, `godot/tests/perf/route_harness.gd`).
 

@@ -59,7 +59,7 @@ were re-frozen. 138 build commands / 274 pages take this file.
 6. **The KGROUND guard on one page.** Rebuild one throne station on the test branch (`cd biomes/throne && python build.py
    --station savanna`), `KRATOR_GL=gpu python verify.py dist/throne-savanna.html --assert`, and a before/after shot of
    one view. Expect identical pixels. Godot has no map-layer KGROUND twin; nothing to change there.
-7. **Report** (a markdown file on the test branch, `VERTICAL-STACK-REPORT.md`): every number from 3 to 6 in a v1/v2
+7. **Report** (a markdown file on the test branch, `docs/archive/VERTICAL-STACK-REPORT.md`): every number from 3 to 6 in a v1/v2
    table, the shots side by side (paths), what failed, and a recommendation.
 
 ## Pass criteria (from 12b)

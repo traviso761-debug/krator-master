@@ -339,5 +339,5 @@ azure-dream AD8, viridian V8, jimjam P5, shumar, yeti Y7, coyote C9, line L6, ou
 
 ## 7. Open questions left after D1-D32
 
-- Q5 is answered (world tiles on); the T2 residual rasters still depend on whether T2 passed (`STAGE-2-TERRAIN-REPORT.md` on the stack): the session reads it.
+- Q5 is answered (world tiles on); the T2 residual rasters still depend on whether T2 passed (`docs/archive/STAGE-2-TERRAIN-REPORT.md` on the stack): the session reads it.
 - C section 8's 29 "cannot tell" items need a built page or a GPU run: check them in Phase F's verify, not before.

@@ -38,7 +38,7 @@ Cataloged during the full **42-biome / 235-station** Godot Biome Testbed overhau
   - *Upstream HTML ride-along:* Emit explicit `cell` arrays for all `plants > 1` entries in `tools/textures/pack.py`.
 
 - **U6. Unanchored cliff-overhang scrub floats off resampled defile canyon walls**, `stalker-gate/defiles`.
-  - *Root cause:* Plants placed on narrow analytic JS cliff ledges hover `1–4 m` in mid-air once `Terrain` resamples steep defile walls at `2–4 m` grid spacing (same class as `BUGS-2026-12-02.md` `G4`).
+  - *Root cause:* Plants placed on narrow analytic JS cliff ledges hover `1–4 m` in mid-air once `Terrain` resamples steep defile walls at `2–4 m` grid spacing (same class as `docs/archive/BUGS-2026-12-02.md` `G4`).
   - *Godot fix:* Ray-clamped / culled overhanging instances lacking solid underlying drawn-mesh triangles in `biome_testbed.gd` / `bc_region_look.gd`.
   - *Upstream HTML ride-along:* Seat cliff hangers against `KDRAWN.h` rather than analytic `terrainH`.
 
@@ -96,15 +96,15 @@ Cataloged during the full **42-biome / 235-station** Godot Biome Testbed overhau
 
 - **O1. Stream new regional, geothermal, Rheolith & active-lava modules onto `xanadu_open.gd` and sibling `xs01` sphere hosts**:
   - Wire thin `xa_<biome>.gd` + `xa_<biome>_sites.gd` adapters calling the new station builders in place (`godot/highlands_lowlands/`, `godot/crater_drylands/`, `godot/savannah_rim/`, `godot/hearths_gills/`, `godot/rheolith/`, `godot/volcanic_lava/`) per `godot/BIOME_OPENWORLD_HANDOFF.md` Sections **F–J** and `open-world-deployment` Blueprints **§9–§13**, each paired with a negative-controlled `godot/tests/xanadu_<biome>_test.gd`.
-- **O2. Port `KHazard` named `stateFns` (`BUGS-2026-12-02.md` `C5`/`C6`) with golden parity tests**:
+- **O2. Port `KHazard` named `stateFns` (`docs/archive/BUGS-2026-12-02.md` `C5`/`C6`) with golden parity tests**:
   - Extend `godot/krator/khazard.gd` + `godot/tests/hazard/make_golden.js` so exported JS `stateFn` records (`KTRAPS.state`, `KFIRE.run`, `KORONA.pitState`) share exact cycle parity alongside the native Godot `GILLS.breath(t)`, `lava`, and `rheolith` hazard volumes.
 - **O3. Upstream JS ride-along backports (`U1–U14`)**:
   - Fold `U1–U14` back into the upstream JS biome/station sources if another Stage-8 HTML rebuild is run (`TODO.md` "Ride along").
 - **O4. Optional split of `godot-worldbuilding/references/pitfalls.md` (`59.3 KB -> two < 32 KB` files)**:
   - All new biome/flora/shader/lava/geothermal lessons now live in `references/biomes-flora-and-atmosphere.md` (`18.3 KB`, well under the `46,080`-byte single-read limit); splitting `pitfalls.md` into `pitfalls-architecture-and-kits.md` and `pitfalls-sims-and-perf.md` will bring 100% of `godot-worldbuilding` reference files under `32 KB`.
-- **O5. Hard-link or package `godot/data/kits/*.glb` & `godot/data/vehicles/*.glb` check (`BUGS-2026-12-02.md` `G9`)**:
+- **O5. Hard-link or package `godot/data/kits/*.glb` & `godot/data/vehicles/*.glb` check (`docs/archive/BUGS-2026-12-02.md` `G9`)**:
   - Have headless settlement tests (`esper_test.gd`, `desert_graphics_test.gd`) emit an explicit `SKIP (git-ignored kit/vehicle packs absent in fresh worktree)` message instead of false regression failures when run in an unlinked worktree.
-- **O6. High-altitude (`> 25 km`) cheaper far-cloud tier (`BUGS-2026-12-02.md` `G22`)**:
+- **O6. High-altitude (`> 25 km`) cheaper far-cloud tier (`docs/archive/BUGS-2026-12-02.md` `G22`)**:
   - Add an analytical high-altitude cloud-deck fallback beyond the volumetric raymarch horizon for orbital/30 km overview cameras.
-- **O7. Pre-baked `.scn` / threaded chunked loading for heavy full-sim capitals (`BUGS-2026-12-02.md` `G17`/`G18`)**:
+- **O7. Pre-baked `.scn` / threaded chunked loading for heavy full-sim capitals (`docs/archive/BUGS-2026-12-02.md` `G17`/`G18`)**:
   - Pre-bake static settlement masonry shells and pre-warm caravaneer figures during the `sim` loader step before streaming Skywatch-scale towns into continuous open-world regions.

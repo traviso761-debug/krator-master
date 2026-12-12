@@ -21,8 +21,8 @@ command does not match the code, the step says so.
 
 **Other Stage-8 docs on the stack ref** (`git diff --name-only cf7e849a2...freeze/vertical-stack-1123 -- '*.md'`):
 `BIOME-REBUILD-SURVEY.md`, `GRAPHICS-TERRAIN-PROPOSAL.md`, `HANDOFF-VERTICAL-STACK.md`, `INTEGRATION-AND-REMAINING-SURVEY.md`,
-`KIT-REBUILD-SURVEY.md`, `STAGE-1-ROUTE-REPORT.md`, `STAGE-2-TERRAIN-REPORT.md`, `STAGE-3-4-REPORT.md`, `STAGE-5-REPORT.md`,
-`STAGE-6-7-REPORT.md`, `VERTICAL-STACK-REPORT.md`, `TODO.md`, `core/world/PLAN-MICRO.md`, `PLAN-RELIEF.md`, the `README.md`s of
+`KIT-REBUILD-SURVEY.md`, `docs/archive/STAGE-1-ROUTE-REPORT.md`, `docs/archive/STAGE-2-TERRAIN-REPORT.md`, `STAGE-3-4-REPORT.md`, `STAGE-5-REPORT.md`,
+`docs/archive/STAGE-6-7-REPORT.md`, `docs/archive/VERTICAL-STACK-REPORT.md`, `TODO.md`, `core/world/PLAN-MICRO.md`, `PLAN-RELIEF.md`, the `README.md`s of
 `core`, `core/water`, `core/world`, `godot`, `openworld/oidong-highrift`, `openworld/pinnacle`. Also relevant and not on the stack:
 `settlements/xanadu/BUILD-PLAN.md` "Phase C" (lines 115-121) and `settlements/xanadu/STACK-PLAN.md` (on `claude/xanadu-packs`,
 "Stage 8" section 9).
@@ -322,7 +322,7 @@ Texture sidecars (`*.tex.*.js`) sit at 85-89 % by design (the packer cuts a pack
 - **Q2. The 51-settlement pass (ABRP, TODO 93).** Before Stage 8 (layouts, re-anchors of Erewhon, Pinnacle Rock and Longsong, frame turns, systemic buildings), or after it? Inside it, it doubles the rebuild.
 - **Q3. Relief for the six regions without it** (`isle-demo`, `iziz-cluster`, `xanadu-lake-shore`, `xanadu-north-shore`, `xanadu-oidong-highrift`, `north-basin`): re-cut them on relief (and smoothing) now, or only `micro: 2` where relief already is? And the stack's `SITES.json` turns relief on for `xanadu-oidong-highrift`: keep? (C4, C6)
 - **Q4. The packing.** Web: glazed families to `xy8` only (STACK-PLAN answer 4) for **every** build, or only Xanadu's? Godot: `packFormat: 2` (`v4_arrays_two_maps` ground, `v2_two_maps_oct8` kits) for every exported pack now? (STACK-GTP 12c.2; STACK-INT 12 left "the owner picks the packing", section 11 stage 5.)
-- **Q5. World-tile streams** on for the relief regions (`relief.world_tiles: true`), and the T2 residual `D` (STACK-GTP 12c.1 "plus `D` residual rasters where T2 passed": did T2 pass? `STAGE-2-TERRAIN-REPORT.md`).
+- **Q5. World-tile streams** on for the relief regions (`relief.world_tiles: true`), and the T2 residual `D` (STACK-GTP 12c.1 "plus `D` residual rasters where T2 passed": did T2 pass? `docs/archive/STAGE-2-TERRAIN-REPORT.md`).
 - **Q6. core/hamlet's shared Xanadu row:** take the wayside shrine and the mine head (they move every Xanadu village; TODO 149-150)?
 - **Q7. Multi-kit wiring (TODO 94):** which settlements' `CITY_JS` take `core/kits` and the multikit host now, and may Stage 8 edit core/city's lists (the city-layout work owns core/city)?
 - **Q8. Verify budget:** start the cloud lanes for step 28 (and a bigger machine: PERF 6.4)? Accept tiering (main view only for pages moved only by proven no-look-change core items: PERF 6.5)? Promote `tools/verify_all.py` before the run (PERF 4.1)?

@@ -662,7 +662,7 @@ From the fourth survey's character, animation, garment and rig answers: animatio
 garment fits, capes and kilts (`claude/charming-lumiere-119702`, merged into `claude/esper-godot`), sim and host on Esper and
 Skywatch (`claude/esper-godot`), and the Guari fauna (`claude/guari-fauna-props-7c352c`). Each block goes at the end of the
 section with the same number; section 13 is new. Entries already in this file are not repeated. Open bugs are in
-`BUGS-2026-12-02.md` (H1-H8, G9-G21, K1-K2).
+`docs/archive/BUGS-2026-12-02.md` (H1-H8, G9-G21, K1-K2).
 
 ### 1. Rig, skeleton and retarget
 
@@ -808,7 +808,7 @@ section with the same number; section 13 is new. Entries already in this file ar
 
 Mined, not the session's own words: `claude/flashing-eye-people` (6437a9d73, unpushed), which put the Flashing Eye's 320 people on
 its page from core/charactermodels crowd bakes. Each entry goes at the end of the section with the same number. Open bugs: the
-addendum to `BUGS-2026-12-02.md` (H9, H10).
+addendum to `docs/archive/BUGS-2026-12-02.md` (H9, H10).
 
 #### 3. Clothing fit and clipping
 
@@ -843,7 +843,7 @@ addendum to `BUGS-2026-12-02.md` (H9, H10).
 
 ### Sweep 2026-12-03 additions, by area
 
-From the coordinator's knowledge sweep (`SWEEP-2026-12-03.md`): Integration 2, sim + host (`claude/esper-godot`) and the
+From the coordinator's knowledge sweep (`docs/archive/SWEEP-2026-12-03.md`): Integration 2, sim + host (`claude/esper-godot`) and the
 Animation posture session (`claude/posture-clips`, `claude/limb-fixes-2`, `claude/hand-props-2`). Entries already above are not
 repeated. Each block goes at the end of the section with the same number.
 

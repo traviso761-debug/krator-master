@@ -4,7 +4,7 @@ You are adding buildings to the **Jimjam City Kit** (`settlements/jimjam/`), a p
 
 ## 1. What Jimjam looks like
 
-Read **sections 5, 6 and 7 of `jimjam-chatgpt-prompt.md`** (repo root). They hold the style brief, the palette intent, the vocabulary and the specification of every building. In short: an exotic city of **red and yellow brick with white marble trim**, many **domes** (gold, slate ribbed, terracotta), **thick staged spires**, **raised plazas** on podiums with marble stairs, **arcades on patterned brick columns**, porthole windows in gold frames, **clustered ornamental chimney stacks** (Tudor style: spiral, chevron, diamond shafts), crenellated parapets, banners with a gold sun.
+Read **sections 5, 6 and 7 of `docs/archive/jimjam-chatgpt-prompt.md`** (repo root). They hold the style brief, the palette intent, the vocabulary and the specification of every building. In short: an exotic city of **red and yellow brick with white marble trim**, many **domes** (gold, slate ribbed, terracotta), **thick staged spires**, **raised plazas** on podiums with marble stairs, **arcades on patterned brick columns**, porthole windows in gold frames, **clustered ornamental chimney stacks** (Tudor style: spiral, chevron, diamond shafts), crenellated parapets, banners with a gold sun.
 
 Reference images (look at them):
 

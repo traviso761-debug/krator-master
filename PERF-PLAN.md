@@ -1,7 +1,7 @@
 # Krator: the optimization plan for the next all-builds rebuild (2026-11-10)
 
-Written by the second integration pass from two inputs: `heaviest-pages-2026-11-10.md` (this pass's GPU numbers) and Gemini's
-second opinion on it, `OPTIMIZATION-PLAN-2026-11-10.md`. This file is the plan; Gemini's file is the evidence it draws on.
+Written by the second integration pass from two inputs: `docs/archive/heaviest-pages-2026-11-10.md` (this pass's GPU numbers) and Gemini's
+second opinion on it, `docs/archive/OPTIMIZATION-PLAN-2026-11-10.md`. This file is the plan; Gemini's file is the evidence it draws on.
 Nothing here is built yet. The owner decides the gates marked **Owner**.
 
 ## 1. What Gemini got right, and what to check before acting

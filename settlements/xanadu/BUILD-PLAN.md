@@ -129,10 +129,10 @@ the packing the owner picks from the stack's M1; every Xanadu page rebuilt and v
 ### 3.1 What the stack is (on `claude/vertical-stack`, read 2026-11-22)
 
 Gemini's stages on `GRAPHICS-TERRAIN-PROPOSAL.md` section 11, the place `openworld/oidong-highrift`:
-- **0** WMICRO version 2 and the KGROUND guard (`VERTICAL-STACK-REPORT.md`): the twins, the bakes and the guard pass;
+- **0** WMICRO version 2 and the KGROUND guard (`docs/archive/VERTICAL-STACK-REPORT.md`): the twins, the bakes and the guard pass;
   **version 2's mean bias fails its gate** (-14.9 % of its amplitude against < 5 %; the root cause found, the constants
   not tuned);
-- **1** the route harness, sampler and video-memory budgets (`STAGE-1-ROUTE-REPORT.md`);
+- **1** the route harness, sampler and video-memory budgets (`docs/archive/STAGE-1-ROUTE-REPORT.md`);
 - **2** the stream bake on 64 km world tiles (passes); the 250 m residual (T2) shelved, opt-in, inactive;
 - **3** open-world light: `KHORIZON` 40 km horizon bake, `KSHADOW` on, the sky and fog by the hour; **already rebuilt on
   the branch for all seven open-world pages, the three Xanadu regions among them**;

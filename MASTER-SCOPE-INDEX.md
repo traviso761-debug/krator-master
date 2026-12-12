@@ -104,7 +104,7 @@
 | [GODOT-LOOK-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/GODOT-LOOK-PLAN.md) | `876` | Krator in Godot: the look plan |
 | [GODOT-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/GODOT-PLAN.md) | `952` | Krator to Godot: the audit and the port plan |
 | [MODULARITY-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/MODULARITY-PLAN.md) | `543` | Modularity plan: move shared code off kits and settlements onto core |
-| [OPTIMIZATION-PLAN-2026-11-10.md](file:///C:/Users/travi/Documents/krator-garments/OPTIMIZATION-PLAN-2026-11-10.md) | `253` | Krator Optimization Analysis & Implementation Plan (2026-11-10) |
+| [docs/archive/OPTIMIZATION-PLAN-2026-11-10.md](file:///C:/Users/travi/Documents/krator-garments/OPTIMIZATION-PLAN-2026-11-10.md) | `253` | Krator Optimization Analysis & Implementation Plan (2026-11-10) |
 | [PERF-PLAN.md](file:///C:/Users/travi/Documents/krator-garments/PERF-PLAN.md) | `123` | Krator: the optimization plan for the next all-builds rebuild (2026-11-10) |
 
 ### STAGE-8 (`1`)

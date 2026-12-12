@@ -1,6 +1,6 @@
 # Jimjam: design notes
 
-The source brief is `jimjam-chatgpt-prompt.md` (repo root), sections 5–7, with the reference images listed
+The source brief is `docs/archive/jimjam-chatgpt-prompt.md` (repo root), sections 5–7, with the reference images listed
 in `AGENT-BRIEF.md`. This file records what was built.
 
 ## Materials (`src/60-jj-mat.js`)
