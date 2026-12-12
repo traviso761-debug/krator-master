@@ -3,27 +3,42 @@
   "station": "valley",
   "page": "biomes/highrift/dist/highrift.html",
   "box": [
-    -8,
-    120,
-    472,
-    600
+    -180,
+    -316,
+    500,
+    364
   ],
   "hero_view": {
-    "name": "Brant-Fell Gill's plume",
+    "name": "station_hero",
     "pos": [
-      380,
-      2599.73,
-      510
+      82,
+      2588.5,
+      4
     ],
     "target": [
-      0,
-      2553.6,
-      120
+      120,
+      2582.2,
+      -40
     ],
-    "agl": 12,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        82,
+        2588.5,
+        4
+      ],
+      "target": [
+        120,
+        2582.2,
+        -40
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
     {
       "name": "The pool's sinter shelf",
       "pos": [
@@ -38,33 +53,19 @@
       ],
       "agl": 1.7,
       "wet": false
-    },
-    {
-      "name": "Brant-Fell Gill's plume",
-      "pos": [
-        380,
-        2599.73,
-        510
-      ],
-      "target": [
-        0,
-        2553.6,
-        120
-      ],
-      "agl": 12,
-      "wet": false
     }
   ],
   "stats": {
-    "items": 14,
-    "instances": 11183,
+    "items": 15,
+    "instances": 25560,
     "buckets": 0,
     "triangles": 0,
     "materials": 18,
     "textures": 7,
-    "records": 101,
-    "errors": 0
+    "records": 124,
+    "errors": 0,
+    "hazards": 1
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

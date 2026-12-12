@@ -1,0 +1,70 @@
+{
+  "biome": "eastabyss",
+  "station": "delta-sabkha",
+  "page": "biomes/eastabyss/dist/eastabyss.html",
+  "box": [
+    640,
+    112,
+    1200,
+    672
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      770,
+      8.5,
+      356
+    ],
+    "target": [
+      808,
+      2.2,
+      312
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        770,
+        8.5,
+        356
+      ],
+      "target": [
+        808,
+        2.2,
+        312
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "The east delta",
+      "pos": [
+        1110,
+        22,
+        540
+      ],
+      "target": [
+        800,
+        4,
+        300
+      ],
+      "agl": 20.95,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 58,
+    "instances": 29473,
+    "buckets": 6,
+    "triangles": 39513,
+    "materials": 65,
+    "textures": 49,
+    "records": 138,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

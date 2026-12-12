@@ -1,0 +1,55 @@
+{
+  "biome": "godthrone",
+  "station": "orange",
+  "page": "biomes/godthrone/dist/godthrone-orange.html",
+  "box": [
+    -876,
+    -1116,
+    -276,
+    -516
+  ],
+  "hero_view": {
+    "name": "Dawn, the cliff",
+    "pos": [
+      -733.6,
+      8041.7,
+      -1015.3
+    ],
+    "target": [
+      -321.7,
+      8207.01,
+      -486.1
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Dawn, the cliff",
+      "pos": [
+        -733.6,
+        8041.7,
+        -1015.3
+      ],
+      "target": [
+        -321.7,
+        8207.01,
+        -486.1
+      ],
+      "agl": 12,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 5,
+    "instances": 1262,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 2,
+    "textures": 1,
+    "records": 4,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

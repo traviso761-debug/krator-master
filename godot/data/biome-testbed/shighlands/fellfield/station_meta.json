@@ -1,0 +1,85 @@
+{
+  "biome": "shighlands",
+  "station": "fellfield",
+  "page": "biomes/shighlands/dist/shighlands-fellfield.html",
+  "box": [
+    1088,
+    -1240,
+    1568,
+    -760
+  ],
+  "hero_view": {
+    "name": "The sorted spirals",
+    "pos": [
+      1331,
+      5567.23,
+      -994
+    ],
+    "target": [
+      1325,
+      5560.3,
+      -1000
+    ],
+    "agl": 7,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The sorted spirals",
+      "pos": [
+        1331,
+        5567.23,
+        -994
+      ],
+      "target": [
+        1325,
+        5560.3,
+        -1000
+      ],
+      "agl": 7,
+      "wet": false
+    },
+    {
+      "name": "The icefall",
+      "pos": [
+        1190,
+        5623.21,
+        -840
+      ],
+      "target": [
+        1490,
+        5582.17,
+        -1030
+      ],
+      "agl": 60,
+      "wet": false
+    },
+    {
+      "name": "The crevasses from above",
+      "pos": [
+        1430,
+        5680.66,
+        -990
+      ],
+      "target": [
+        1460,
+        5591.3,
+        -1010
+      ],
+      "agl": 120,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 7,
+    "instances": 4526,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 4,
+    "textures": 4,
+    "records": 8,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

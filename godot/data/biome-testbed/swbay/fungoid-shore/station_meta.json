@@ -1,0 +1,100 @@
+{
+  "biome": "swbay",
+  "station": "fungoid-shore",
+  "page": "biomes/swbay/dist/swbay.html",
+  "box": [
+    -1100,
+    36,
+    -500,
+    636
+  ],
+  "hero_view": {
+    "name": "Cap-trees",
+    "pos": [
+      -807.04,
+      14.34,
+      453.48
+    ],
+    "target": [
+      -785.82,
+      46.97,
+      191.85
+    ],
+    "agl": 10,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The bay from the shore",
+      "pos": [
+        -1012.1,
+        13.6,
+        559.55
+      ],
+      "target": [
+        -1358.58,
+        -6.96,
+        1358.58
+      ],
+      "agl": 12,
+      "wet": false
+    },
+    {
+      "name": "Cap-trees",
+      "pos": [
+        -807.04,
+        14.34,
+        453.48
+      ],
+      "target": [
+        -785.82,
+        46.97,
+        191.85
+      ],
+      "agl": 10,
+      "wet": false
+    },
+    {
+      "name": "Ironbarks",
+      "pos": [
+        -708.04,
+        9.67,
+        623.19
+      ],
+      "target": [
+        -510.05,
+        50.27,
+        481.77
+      ],
+      "agl": 8,
+      "wet": false
+    },
+    {
+      "name": "Under the tower",
+      "pos": [
+        -976.74,
+        67.27,
+        184.78
+      ],
+      "target": [
+        -969.67,
+        132.07,
+        262.56
+      ],
+      "agl": 50,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 175,
+    "instances": 50959,
+    "buckets": 29,
+    "triangles": 99762,
+    "materials": 117,
+    "textures": 58,
+    "records": 154,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

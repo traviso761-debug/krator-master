@@ -1,0 +1,55 @@
+{
+  "biome": "bowl-sedesert",
+  "station": "jabal-solta",
+  "page": "biomes/sedesert/dist/sedesert-bowl.html",
+  "box": [
+    -940,
+    100,
+    -420,
+    620
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      -609.8,
+      -975,
+      373
+    ],
+    "target": [
+      -648,
+      -981.2,
+      344
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        -609.8,
+        -975,
+        373
+      ],
+      "target": [
+        -648,
+        -981.2,
+        344
+      ],
+      "agl": 8.5,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 11,
+    "instances": 4641,
+    "buckets": 1,
+    "triangles": 64678,
+    "materials": 39,
+    "textures": 28,
+    "records": 11,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

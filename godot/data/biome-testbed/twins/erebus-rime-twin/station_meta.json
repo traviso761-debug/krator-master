@@ -1,0 +1,101 @@
+{
+  "biome": "twins",
+  "station": "erebus-rime-twin",
+  "page": "biomes/twins/dist/twins-erebustwin.html",
+  "box": [
+    -156,
+    -532,
+    604,
+    228
+  ],
+  "hero_view": {
+    "name": "The inner vent",
+    "pos": [
+      198,
+      5396.41,
+      -188
+    ],
+    "target": [
+      320,
+      5345.5,
+      -200
+    ],
+    "agl": 2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Inside a steam cave",
+      "pos": [
+        82.89,
+        5394.73,
+        -437.58
+      ],
+      "target": [
+        93.28,
+        5396.39,
+        -426.22
+      ],
+      "agl": 1.72,
+      "wet": false
+    },
+    {
+      "name": "A steam cave's mouth",
+      "pos": [
+        104.07,
+        5394.62,
+        -414.41
+      ],
+      "target": [
+        86.58,
+        5396.02,
+        -433.55
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "A slush cauldron",
+      "pos": [
+        302.49,
+        5395.33,
+        -411.43
+      ],
+      "target": [
+        302.68,
+        5393.79,
+        -427.98
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The inner vent",
+      "pos": [
+        198,
+        5396.41,
+        -188
+      ],
+      "target": [
+        320,
+        5345.5,
+        -200
+      ],
+      "agl": 2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 34,
+    "instances": 30303,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 14,
+    "textures": 4,
+    "records": 79,
+    "errors": 0,
+    "hazards": 53
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

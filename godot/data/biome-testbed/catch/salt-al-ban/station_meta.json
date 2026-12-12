@@ -1,0 +1,70 @@
+{
+  "biome": "catch",
+  "station": "salt-al-ban",
+  "page": "biomes/catch/dist/catch-lake.html",
+  "box": [
+    420,
+    260,
+    1020,
+    860
+  ],
+  "hero_view": {
+    "name": "Pink shallows and algal mats",
+    "pos": [
+      743.33,
+      320.75,
+      600
+    ],
+    "target": [
+      843.33,
+      318.13,
+      640
+    ],
+    "agl": 2.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The soda lake",
+      "pos": [
+        533.33,
+        336.56,
+        600
+      ],
+      "target": [
+        1683.33,
+        318,
+        1300
+      ],
+      "agl": 14,
+      "wet": false
+    },
+    {
+      "name": "Pink shallows and algal mats",
+      "pos": [
+        743.33,
+        320.75,
+        600
+      ],
+      "target": [
+        843.33,
+        318.13,
+        640
+      ],
+      "agl": 2.2,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 14,
+    "instances": 3286,
+    "buckets": 1,
+    "triangles": 12768,
+    "materials": 11,
+    "textures": 6,
+    "records": 64,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

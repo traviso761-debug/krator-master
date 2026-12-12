@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    0.675,
+    0.551
+   ],
+   "seam_before": [
+    1.015,
+    0.626
+   ],
+   "source_size": [
+    1024,
+    717
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/reed-lotus",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   4,
+   2.8
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "reed-lotus.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe reedlotus, palette lotusmarsh), procedural",
+  "licence": "generated for this project",
+  "sha1": "6fc74d8ef77c59a78f3c5d842a3d60df27e2e04a"
+ }
+}

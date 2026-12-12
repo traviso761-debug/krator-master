@@ -1,0 +1,60 @@
+{
+  "biome": "ricochetpeaks",
+  "station": "vents",
+  "source": "biomes/ricochetpeaks/PLAN.md (Godot-native 12-crater secondary-impact boreal archipelago, inverted treeline & Erebus ice chimneys)",
+  "synthetic": "rp_vents",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Hydrothermal Crater Basin \u2014 Six Boiling Sinter Fumarole Pools, Bare Scald Rings & Soaking Macaques",
+    "pos": [
+      -56.0,
+      3188.7,
+      -44.0
+    ],
+    "target": [
+      8.0,
+      3184.3,
+      12.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Hydrothermal Crater Basin \u2014 Six Boiling Sinter Fumarole Pools, Bare Scald Rings & Soaking Macaques",
+      "pos": [
+        -56.0,
+        3188.7,
+        -44.0
+      ],
+      "target": [
+        8.0,
+        3184.3,
+        12.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Steaming Emerald Crater Lake, Sulfur Microbial Mats & Rival Bath-Claims",
+      "pos": [
+        48.0,
+        3188.7,
+        -46.0
+      ],
+      "target": [
+        -18.0,
+        3184.2,
+        42.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

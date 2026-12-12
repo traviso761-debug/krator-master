@@ -7,13 +7,17 @@ extends "res://oidong/ov_sampler.gd"
 
 const XaFlora := preload("res://xanadu/xa_flora.gd")
 const BIN := 512.0                 # metres: the towns' cores binned, so a sample tests only the cores near it
+const PAVE_BIN := 2.0              # metres: fine paved-surface & building-footprint keep-out inside built settlements
 
 var flora: Node = null
-var core_bins := {}                 # Vector2i -> Array of [x, z, r]
-var trail_bins := {}
+var core_bins := {}                 # Vector2i -> Array of [x, z, r] (unbuilt towns only for grass)
+var bush_core_bins := {}            # Vector2i -> Array of [x, z, r] (all town cores for wild maquis bushes)
+var trail_bins := {}                # Vector2i -> true (inter-town overland trail treads)
+var pave_bins := {}                 # Vector2i -> true (exact building lots & road carriageways inside built towns)
+var built_centres: Array = []       # Array of Vector2 scene positions of built towns
 
 
-func _init(p_ground: RefCounted, p_flora: Node = null) -> void:
+func _init(p_ground: RefCounted, p_flora: Node = null, p_overland_trails: Dictionary = {}) -> void:
 	super._init(p_ground)
 	biome_id = "xanadu"
 	grass_density = 0.85
@@ -22,15 +26,101 @@ func _init(p_ground: RefCounted, p_flora: Node = null) -> void:
 	_bin_streams()
 	if flora == null:
 		return
-	trail_bins = flora.get("trail_bins")
+	trail_bins = p_overland_trails if not p_overland_trails.is_empty() else (flora.get("trail_bins") as Dictionary)
+	rebuild_town_cores()
+
+
+func rebuild_town_cores() -> void:
+	core_bins.clear()
+	bush_core_bins.clear()
+	if flora == null:
+		return
 	for t_v: Variant in (flora.get("towns_r") as Array):
 		var t: Array = t_v
+		var tx := float(t[0])
+		var tz := float(t[1])
 		var r := float(t[2])
-		var a := Vector2i(floori((float(t[0]) - r) / BIN), floori((float(t[1]) - r) / BIN))
-		var b := Vector2i(floori((float(t[0]) + r) / BIN), floori((float(t[1]) + r) / BIN))
+		var is_built := false
+		for bc_v: Variant in built_centres:
+			if (bc_v as Vector2).distance_to(Vector2(tx, tz)) < maxf(320.0, r * 0.85):
+				is_built = true
+				break
+		var a := Vector2i(floori((tx - r) / BIN), floori((tz - r) / BIN))
+		var b := Vector2i(floori((tx + r) / BIN), floori((tz + r) / BIN))
 		for j in range(a.y, b.y + 1):
 			for i in range(a.x, b.x + 1):
-				(core_bins.get_or_add(Vector2i(i, j), []) as Array).append([float(t[0]), float(t[1]), r])
+				(bush_core_bins.get_or_add(Vector2i(i, j), []) as Array).append([tx, tz, r])
+				if not is_built:
+					(core_bins.get_or_add(Vector2i(i, j), []) as Array).append([tx, tz, r])
+		if is_built:
+			# Keep exact pin monument / central plaza flagstone (r = 8 m) bare while green areas grow grass
+			_stamp_disk_pave(Vector2(tx, tz), 8.0)
+
+
+func _stamp_pave(p: Vector2) -> void:
+	pave_bins[Vector2i(floori(p.x / PAVE_BIN), floori(p.y / PAVE_BIN))] = true
+
+
+func _stamp_disk_pave(c: Vector2, rad: float) -> void:
+	var dx := -rad
+	while dx <= rad + 0.01:
+		var dz := -rad
+		while dz <= rad + 0.01:
+			if dx * dx + dz * dz <= rad * rad:
+				_stamp_pave(c + Vector2(dx, dz))
+			dz += PAVE_BIN * 0.5
+		dx += PAVE_BIN * 0.5
+
+
+func register_settlement_paving(xf: Transform3D, lots: Array, ways: Array, pin_sc: Vector2 = Vector2.INF) -> void:
+	var c_sc := pin_sc if pin_sc != Vector2.INF else Vector2(xf.origin.x, xf.origin.z)
+	built_centres.append(c_sc)
+	_stamp_disk_pave(c_sc, 8.0)
+	for L_v: Variant in lots:
+		var L: Dictionary = L_v
+		if bool(L.get("walk_through", false)):
+			continue
+		var gkey := str(L.get("key", ""))
+		if bool(L.get("garden", false)) and gkey in ["xa_garden_beds", "xa_planters"]:
+			continue
+		var lx := float(L.get("x", 0.0))
+		var lz := float(L.get("z", 0.0))
+		var ry := float(L.get("ry", 0.0))
+		var ca := cos(ry)
+		var sa := sin(ry)
+		var w := float(L.get("w", 8.0)) + 0.8
+		var d := float(L.get("d", 8.0)) + 0.8
+		var u := -w * 0.5
+		while u <= w * 0.5 + 0.01:
+			var v := -d * 0.5
+			while v <= d * 0.5 + 0.01:
+				var p3 := xf * Vector3(lx + u * ca + v * sa, 0.0, lz - u * sa + v * ca)
+				_stamp_pave(Vector2(p3.x, p3.z))
+				v += PAVE_BIN * 0.5
+			u += PAVE_BIN * 0.5
+	for w_v: Variant in ways:
+		var w_d: Dictionary = w_v
+		var half := float(w_d.get("w", 4.5)) * 0.5 + 0.45
+		var pts: Array = w_d.get("pts", [])
+		for k in range(1, pts.size()):
+			var a0: Array = pts[k - 1]
+			var b0: Array = pts[k]
+			var a := Vector2(float(a0[0]), float(a0[1]))
+			var b := Vector2(float(b0[0]), float(b0[1]))
+			var seg_len := a.distance_to(b)
+			if seg_len < 0.05:
+				continue
+			var dir := (b - a) / seg_len
+			var nrm := Vector2(-dir.y, dir.x)
+			var m := maxi(1, int(ceil(seg_len / (PAVE_BIN * 0.5))))
+			for q in range(m + 1):
+				var c := a.lerp(b, float(q) / float(m))
+				var s := -half
+				while s <= half + 0.01:
+					var tp := c + nrm * s
+					var p3w := xf * Vector3(tp.x, 0.0, tp.y)
+					_stamp_pave(Vector2(p3w.x, p3w.z))
+					s += PAVE_BIN * 0.5
 
 
 ## THE HEIGHT LATTICE: the sward's ring build asked the full height field (the drawn bake, its carves, the dam, the basins:
@@ -99,13 +189,28 @@ func _fill_tile(key: Vector2i) -> PackedFloat32Array:
 var grass_slope_max := 0.42
 
 
-## in a town's core or on a trail's tread (the trail's 4 m bin)
+## in an unbuilt town's core, on a built town's paved road / lot footprint, or on an overland trail's tread
 func kept_out(x: float, z: float) -> bool:
 	if bool(ground.call("dam_keep", x, z)):
+		return true
+	if pave_bins.has(Vector2i(floori(x / PAVE_BIN), floori(z / PAVE_BIN))):
 		return true
 	if trail_bins.has(Vector2i(floori(x / XaFlora.TRAIL_BIN), floori(z / XaFlora.TRAIL_BIN))):
 		return true
 	for c_v: Variant in (core_bins.get(Vector2i(floori(x / BIN), floori(z / BIN)), []) as Array):
+		var c: Array = c_v
+		var dx := x - float(c[0])
+		var dz := z - float(c[1])
+		if dx * dx + dz * dz < float(c[2]) * float(c[2]):
+			return true
+	return false
+
+
+## wild maquis bush keep-out: keeps wild scrub bushes out of all town cores as well as trails & paved areas
+func kept_out_bush(x: float, z: float) -> bool:
+	if kept_out(x, z):
+		return true
+	for c_v: Variant in (bush_core_bins.get(Vector2i(floori(x / BIN), floori(z / BIN)), []) as Array):
 		var c: Array = c_v
 		var dx := x - float(c[0])
 		var dz := z - float(c[1])

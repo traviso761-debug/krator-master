@@ -54,6 +54,7 @@ godot/data/oidong-valley/**/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.f32 filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.npz filter=lfs diff=lfs merge=lfs -text
 godot/data/oidong-valley/**/*.res filter=lfs diff=lfs merge=lfs -text
+godot/esper/cells/*.res filter=lfs diff=lfs merge=lfs -text
 # Battered Isle on the open world (settlements/battered-port/PLAN-GODOT.md): the region and Bè-tõ-pò's ground rings
 godot/data/battered-port/*.bin filter=lfs diff=lfs merge=lfs -text
 godot/data/battered-isle/*.bin filter=lfs diff=lfs merge=lfs -text

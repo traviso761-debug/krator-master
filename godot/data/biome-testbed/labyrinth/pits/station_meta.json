@@ -3,10 +3,10 @@
   "station": "pits",
   "page": "biomes/labyrinth/dist/labyrinth-pits.html",
   "box": [
-    -1816,
-    -1120,
-    -1336,
-    -640
+    -1956,
+    -1300,
+    -1356,
+    -700
   ],
   "hero_view": {
     "name": "Into a pit",
@@ -41,16 +41,16 @@
     }
   ],
   "stats": {
-    "items": 16,
-    "instances": 1302,
-    "buckets": 3,
-    "triangles": 12035,
+    "items": 27,
+    "instances": 3445,
+    "buckets": 6,
+    "triangles": 22476,
     "materials": 67,
     "textures": 19,
-    "records": 50,
+    "records": 65,
     "errors": 0,
     "hazards": 1
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

@@ -3,53 +3,83 @@
   "station": "mantis",
   "page": "biomes/sedesert/dist/sedesert-mantis.html",
   "box": [
-    -2568,
-    1368,
-    -2088,
-    1848
+    -1400,
+    400,
+    -840,
+    960
   ],
   "hero_view": {
-    "name": "The edge of Mantis",
+    "name": "station_hero",
     "pos": [
-      -2295.81,
-      -942.3,
-      1585.31
+      -1113.8,
+      -969.5,
+      733
     ],
     "target": [
-      -2373.81,
-      -943.82,
-      1648.31
+      -1152,
+      -976.8,
+      704
     ],
-    "agl": 6,
+    "agl": 8.5,
     "wet": false
   },
   "views": [
     {
-      "name": "The edge of Mantis",
+      "name": "station_hero",
       "pos": [
-        -2295.81,
-        -942.3,
-        1585.31
+        -1113.8,
+        -969.5,
+        733
       ],
       "target": [
-        -2373.81,
-        -943.82,
-        1648.31
+        -1152,
+        -976.8,
+        704
       ],
-      "agl": 6,
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "A spring",
+      "pos": [
+        -1030.4,
+        -975.27,
+        764.4
+      ],
+      "target": [
+        -1173,
+        -978.47,
+        681.6
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "Under a Mantis fig",
+      "pos": [
+        -1123.39,
+        -976.67,
+        648.88
+      ],
+      "target": [
+        -1128.99,
+        -968.13,
+        641.83
+      ],
+      "agl": 1.8,
       "wet": false
     }
   ],
   "stats": {
-    "items": 29,
-    "instances": 22010,
-    "buckets": 6,
-    "triangles": 116417,
-    "materials": 38,
+    "items": 42,
+    "instances": 63969,
+    "buckets": 7,
+    "triangles": 320257,
+    "materials": 39,
     "textures": 28,
-    "records": 84,
+    "records": 222,
     "errors": 0
   },
   "page_errors": [],
-  "exported": "2026-12-02"
+  "exported": "2026-12-09"
 }

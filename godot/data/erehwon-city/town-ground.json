@@ -1,0 +1,62 @@
+{
+  "format": "krator-erehwon-city-ground",
+  "version": 1,
+  "id": "s57bkv9741",
+  "name": "Erehwon City",
+  "datum_m": -520.0,
+  "lake_level_m": -520.0,
+  "drawn_pin_sphere": [
+    -238000.0,
+    -64200.0
+  ],
+  "origin_sphere": [
+    -238000.0,
+    -64200.0
+  ],
+  "origin_scene": [
+    0.0,
+    0.0
+  ],
+  "rot_rad": 0.0,
+  "step": 4.0,
+  "half": 1600.0,
+  "nx": 801,
+  "nz": 801,
+  "x0": -1600.0,
+  "x1": 1600.0,
+  "z0": -1600.0,
+  "z1": 1600.0,
+  "lo": -20.12,
+  "hi": 546.96,
+  "alph_stream": [
+    [
+      315.0,
+      880.0
+    ],
+    [
+      292.0,
+      680.0
+    ],
+    [
+      268.0,
+      490.0
+    ],
+    [
+      252.0,
+      365.0
+    ],
+    [
+      232.0,
+      205.0
+    ],
+    [
+      208.0,
+      85.0
+    ],
+    [
+      195.0,
+      -24.0
+    ]
+  ],
+  "unit": "int16 decimetres relative to datum_m (-520.0 m), row-major z then x; town-ground.f32 is float32 metres over -520.0 m"
+}

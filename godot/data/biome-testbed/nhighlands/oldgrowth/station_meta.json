@@ -1,0 +1,55 @@
+{
+  "biome": "nhighlands",
+  "station": "oldgrowth",
+  "page": "biomes/nhighlands/dist/nhighlands.html",
+  "box": [
+    132,
+    -228,
+    732,
+    372
+  ],
+  "hero_view": {
+    "name": "The waterfall",
+    "pos": [
+      383.94,
+      716.79,
+      23.35
+    ],
+    "target": [
+      483.6,
+      754.79,
+      127.34
+    ],
+    "agl": 5,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The waterfall",
+      "pos": [
+        383.94,
+        716.79,
+        23.35
+      ],
+      "target": [
+        483.6,
+        754.79,
+        127.34
+      ],
+      "agl": 5,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 102,
+    "instances": 86247,
+    "buckets": 19,
+    "triangles": 240582,
+    "materials": 62,
+    "textures": 47,
+    "records": 650,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

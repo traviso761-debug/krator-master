@@ -1,0 +1,64 @@
+{
+  "biome": "ringisles",
+  "station": "high-valley-falls",
+  "page": "biomes/ringisles/dist/ringisles-high.html",
+  "box": [
+    616,
+    -272,
+    1256,
+    368
+  ],
+  "hero_view": {
+    "name": "The falls off the headwall",
+    "pos": [
+      1074.8,
+      238.02,
+      50
+    ],
+    "target": [
+      770.8,
+      757.74,
+      50
+    ],
+    "agl": 12,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The falls off the headwall",
+      "pos": [
+        1074.8,
+        238.02,
+        50
+      ],
+      "target": [
+        200,
+        757.74,
+        50
+      ],
+      "agl": 12,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 23,
+    "instances": 109253,
+    "buckets": 4,
+    "triangles": 622394,
+    "materials": 119,
+    "textures": 99,
+    "records": 2658,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "geyser_records": {
+    "geysers": [],
+    "springs": [],
+    "mud": [],
+    "fumaroles": [],
+    "ice_towers": [],
+    "ice_caves": [],
+    "bay_vents": []
+  }
+}

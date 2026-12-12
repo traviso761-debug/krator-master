@@ -311,9 +311,36 @@ func _nearest_on(line: Array, x: float, z: float) -> Vector2:
 	return Vector2(best, val)
 
 
+## the ground's baked cells (godot/tools/bake_ground_cells.py): the stacked Image split into the shader's Texture2DArray, made
+## once for every ground; null if the bake is missing (the far detail then gives its means)
+static var _cells_tex: Texture2DArray = null
+static var _cells_tried := false
+static func cells_texture() -> Texture2DArray:
+	if _cells_tried:
+		return _cells_tex
+	_cells_tried = true
+	var path := "res://esper/cells/ground_cells.res"
+	if not ResourceLoader.exists(path):
+		push_warning("es_ground: no baked cells at %s (python godot/tools/bake_ground_cells.py)" % path)
+		return null
+	var img: Image = load(path)
+	var n := img.get_width()
+	var layers: Array[Image] = []
+	for k in img.get_height() / n:
+		layers.append(img.get_region(Rect2i(0, k * n, n, n)))
+	_cells_tex = Texture2DArray.new()
+	_cells_tex.create_from_images(layers)
+	return _cells_tex
+
+
 func _layers_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = GROUND_SHADER
+	var cells := cells_texture()
+	if cells != null:
+		m.set_shader_parameter("ground_cells", cells)
+		m.set_shader_parameter("ground_cells_n", cells)
+		m.set_shader_parameter("cells_on", 1.0)
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(layers_dir + "layers.json"))
 	var want := layer_slots.duplicate()
 	if not near_crust.is_empty():
@@ -806,34 +833,91 @@ func _near_collision(near_body: Node3D) -> void:
 
 
 ## a flowing ribbon along a polyline of [x, z, level]: `width` across, its surface `lift` over the line's level, CUSTOM0 the
-## current (vx, vz, slope, bank) water_flow.gdshader reads
+## current (vx, vz, slope, bank) water_flow.gdshader reads. Subdivides coarse polylines (e.g. 256 m region streams) into
+## smooth <= 8 m Catmull-Rom steps and multi-strip feathered cross-sections clamped above ground so rivers never break up!
 func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: float, shallow: Color, deep: Color) -> void:
 	if line.size() < 2:
 		return
+	var clamp_ground := lift >= 0.0
+	var min_clear := maxf(lift, 0.24) if clamp_ground else lift
+	var pts_sub: Array[Vector3] = []
+	var n_in := line.size()
+	for i in range(n_in - 1):
+		var a: Array = line[i]
+		var b: Array = line[i + 1]
+		var pm1: Array = line[maxi(i - 1, 0)]
+		var p2: Array = line[mini(i + 2, n_in - 1)]
+		var p0_2 := Vector2(float(a[0]), float(a[1]))
+		var p1_2 := Vector2(float(b[0]), float(b[1]))
+		var seg_len := p0_2.distance_to(p1_2)
+		if seg_len < 0.05 and i < n_in - 2:
+			continue
+		var n_sub := clampi(int(ceil(seg_len / 8.0)), 1, 48)
+		var use_spline := seg_len > 20.0 and n_in >= 3
+		var pm1_2 := Vector2(float(pm1[0]), float(pm1[1]))
+		var p2_2 := Vector2(float(p2[0]), float(p2[1]))
+		var s_end := n_sub if (i == n_in - 2) else (n_sub - 1)
+		for s_i in range(s_end + 1):
+			var t := float(s_i) / float(n_sub)
+			var xz: Vector2
+			if use_spline:
+				var t2 := t * t
+				var t3 := t2 * t
+				xz = 0.5 * ((2.0 * p0_2) + (-pm1_2 + p1_2) * t + (2.0 * pm1_2 - 5.0 * p0_2 + 4.0 * p1_2 - p2_2) * t2 + (-pm1_2 + 3.0 * p0_2 - 3.0 * p1_2 + p2_2) * t3)
+			else:
+				xz = p0_2.lerp(p1_2, t)
+			var y_line := lerpf(float(a[2]), float(b[2]), t)
+			if clamp_ground:
+				y_line = maxf(y_line, height_at(xz.x, xz.y))
+			pts_sub.append(Vector3(xz.x, y_line, xz.y))
+	if pts_sub.size() < 2:
+		return
+
+	var mg := clampf(width * 0.14, 0.30, 1.50)
+	var hw := width * 0.5 + mg
+	var na := clampi(int(ceil((hw * 2.0) / 6.0)), 3, 10)
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var CU := PackedFloat32Array()
 	var I := PackedInt32Array()
 	var speed: float = 1.2
-	for i in range(line.size()):
-		var p: Array = line[i]
-		var q: Array = line[mini(i + 1, line.size() - 1)]
-		var o: Array = line[maxi(i - 1, 0)]
-		var dir := Vector2(float(q[0]) - float(o[0]), float(q[1]) - float(o[1]))
+	var n_rows := pts_sub.size()
+	for r in range(n_rows):
+		var p := pts_sub[r]
+		var q := pts_sub[mini(r + 1, n_rows - 1)]
+		var o := pts_sub[maxi(r - 1, 0)]
+		var dir := Vector2(q.x - o.x, q.z - o.z)
 		if dir.length() < 1e-6:
-			dir = Vector2(1, 0)
+			dir = Vector2(1.0, 0.0)
 		dir = dir.normalized()
 		var nrm := Vector2(-dir.y, dir.x)
-		var y: float = float(p[2]) + lift
-		var run: float = maxf(Vector2(float(q[0]) - float(o[0]), float(q[1]) - float(o[1])).length(), 1.0)
-		var slope: float = clampf((float(o[2]) - float(q[2])) / run, 0.0, 0.2)
-		for s in [-1.0, 1.0]:
-			V.append(Vector3(float(p[0]) + nrm.x * width * 0.5 * s, y, float(p[1]) + nrm.y * width * 0.5 * s))
+		var run: float = maxf(Vector2(q.x - o.x, q.z - o.z).length(), 1.0)
+		var slope: float = clampf((o.y - q.y) / run, 0.0, 0.35)
+		var row_y := p.y + (min_clear if clamp_ground else lift)
+		if clamp_ground:
+			for frac: float in [-0.55, 0.0, 0.55]:
+				var bx := p.x + nrm.x * (width * 0.5 * frac)
+				var bz := p.z + nrm.y * (width * 0.5 * frac)
+				row_y = maxf(row_y, height_at(bx, bz) + min_clear)
+		for k in range(na + 1):
+			var u_s := (float(k) / float(na)) * 2.0 - 1.0
+			var off_m := u_s * hw
+			var vx := p.x + nrm.x * off_m
+			var vz := p.z + nrm.y * off_m
+			var vy := row_y
+			if clamp_ground:
+				var edge_clear := min_clear if absf(u_s) <= 0.80 else 0.06
+				vy = maxf(vy, height_at(vx, vz) + edge_clear)
+			var bank_d := width * 0.5 - absf(off_m)
+			V.append(Vector3(vx, vy, vz))
 			N.append(Vector3.UP)
-			CU.append_array([dir.x * speed, dir.y * speed, slope, 1.0 if absf(s) > 0.5 else 0.0])
-	for i in range(line.size() - 1):
-		var a: int = i * 2
-		I.append_array([a, a + 2, a + 1, a + 1, a + 2, a + 3])
+			CU.append_array([dir.x * speed, dir.y * speed, slope, bank_d])
+	var stride := na + 1
+	for r2 in range(n_rows - 1):
+		for k2 in range(na):
+			var a0: int = r2 * stride + k2
+			var b0: int = a0 + stride
+			I.append_array([a0, b0, a0 + 1, a0 + 1, b0, b0 + 1])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V
@@ -846,6 +930,7 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 	mat.shader = FLOW_SHADER
 	mat.set_shader_parameter("shallow", Vector3(shallow.r, shallow.g, shallow.b))
 	mat.set_shader_parameter("deep", Vector3(deep.r, deep.g, deep.b))
+	mat.set_shader_parameter("margin", mg)
 	var mi := MeshInstance3D.new()
 	mi.name = name
 	mi.mesh = m

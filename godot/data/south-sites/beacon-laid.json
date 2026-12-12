@@ -1,0 +1,1203 @@
+{
+  "frame": {
+    "key": "beacon",
+    "table_id": "sbeacon00001",
+    "name": "The Beacon \u2014 Gold Order Head Monastery & Watch Fort",
+    "origin_sphere": [
+      -236301.5,
+      -61063.6
+    ],
+    "rot_rad": 0.0,
+    "datum_m": 6.0,
+    "centre_local": [
+      0.0,
+      0.0,
+      -100.0
+    ],
+    "mount_r": 7000.0,
+    "drop_r": 12000.0
+  },
+  "lots": [
+    {
+      "id": "bc.watch_fort",
+      "kit": "xanadu-citadel",
+      "key": "xa_fort_beacon",
+      "v": 0,
+      "x": 0.0,
+      "z": 0.0,
+      "ry": 3.1416,
+      "w": 82.0,
+      "d": 68.0,
+      "h": 30.0,
+      "y": 6.0,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "bc.generator",
+      "kit": "xanadu",
+      "key": "xa_generator",
+      "v": 0,
+      "x": -22.0,
+      "z": -52.0,
+      "ry": 0.0,
+      "w": 36.0,
+      "d": 24.0,
+      "h": 16.0,
+      "y": -0.4,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.workshop",
+      "kit": "qiblai",
+      "key": "qb_workshop",
+      "v": 0,
+      "x": 18.0,
+      "z": -52.0,
+      "ry": -1.5708,
+      "w": 11.0,
+      "d": 14.0,
+      "h": 8.0,
+      "y": -0.4,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.keepers_chorten",
+      "kit": "qiblai",
+      "key": "qb_chorten",
+      "v": 0,
+      "x": 30.0,
+      "z": -52.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 12.0,
+      "y": -0.4,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.ward_gate",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_gate",
+      "v": 0,
+      "x": -52.0,
+      "z": -58.0,
+      "ry": 0.62,
+      "w": 6.0,
+      "d": 36.0,
+      "h": 10.0,
+      "y": -1.2,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "bc.join.-1.1",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": -40.0,
+      "z": -40.0,
+      "ry": -0.95,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": 2.8,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.join.1.0",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 52.0,
+      "z": -58.0,
+      "ry": 0.95,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": -1.2,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.join.1.1",
+      "kit": "xanadu-citadel",
+      "key": "xa_slate_wall",
+      "v": 0,
+      "x": 40.0,
+      "z": -40.0,
+      "ry": 0.95,
+      "w": 16.0,
+      "d": 3.1,
+      "h": 7.8,
+      "y": 2.8,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.gate_lamp",
+      "kit": "qiblai",
+      "key": "qb_gate_temple",
+      "v": 0,
+      "x": 0.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 17.0,
+      "d": 20.0,
+      "h": 20.0,
+      "y": -3.0,
+      "y_mode": "abs",
+      "gate": true
+    },
+    {
+      "id": "bc.yellow_monastery",
+      "kit": "qiblai",
+      "key": "qb_monastery",
+      "v": 0,
+      "x": 0.0,
+      "z": -112.0,
+      "ry": 0.0,
+      "w": 52.0,
+      "d": 56.0,
+      "h": 28.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.refectory",
+      "kit": "qiblai",
+      "key": "qb_hostel",
+      "v": 0,
+      "x": -44.0,
+      "z": -90.0,
+      "ry": 1.5708,
+      "w": 24.0,
+      "d": 18.0,
+      "h": 16.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.kitchen",
+      "kit": "qiblai",
+      "key": "qb_row_mid",
+      "v": 0,
+      "x": -44.0,
+      "z": -114.0,
+      "ry": 1.5708,
+      "w": 9.0,
+      "d": 12.0,
+      "h": 15.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.hall_of_lights",
+      "kit": "qiblai",
+      "key": "qb_hostel",
+      "v": 0,
+      "x": 44.0,
+      "z": -114.0,
+      "ry": -1.5708,
+      "w": 24.0,
+      "d": 18.0,
+      "h": 16.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.butter_lamps",
+      "kit": "qiblai",
+      "key": "qb_wheel_house",
+      "v": 0,
+      "x": 44.0,
+      "z": -90.0,
+      "ry": -1.5708,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 14.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.kora_g.0.0",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": -12.0,
+      "z": -152.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.0.1",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": -12.0,
+      "z": -144.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.1.0",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": -4.0,
+      "z": -152.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.1.1",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": -4.0,
+      "z": -144.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.2.0",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": 4.0,
+      "z": -152.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.2.1",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": 4.0,
+      "z": -144.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.3.0",
+      "kit": "xanadu-garden",
+      "key": "xa_garden_beds",
+      "v": 0,
+      "x": 12.0,
+      "z": -152.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 3.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_g.3.1",
+      "kit": "xanadu-garden",
+      "key": "xa_star_court",
+      "v": 0,
+      "x": 12.0,
+      "z": -144.0,
+      "ry": 0.0,
+      "w": 8.0,
+      "d": 8.0,
+      "h": 4.0,
+      "y": 8.58,
+      "y_mode": "abs",
+      "garden": true
+    },
+    {
+      "id": "bc.kora_arcade.w",
+      "kit": "qiblai",
+      "key": "qb_kora_arcade",
+      "v": 0,
+      "x": -20.0,
+      "z": -148.0,
+      "ry": 1.5708,
+      "w": 24.4,
+      "d": 6.0,
+      "h": 5.0,
+      "y": 8.5,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "bc.kora_arcade.e",
+      "kit": "qiblai",
+      "key": "qb_kora_arcade",
+      "v": 0,
+      "x": 20.0,
+      "z": -148.0,
+      "ry": -1.5708,
+      "w": 24.4,
+      "d": 6.0,
+      "h": 5.0,
+      "y": 8.5,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "bc.lamp_school",
+      "kit": "qiblai",
+      "key": "qb_college",
+      "v": 0,
+      "x": 44.0,
+      "z": -152.0,
+      "ry": -1.5708,
+      "w": 34.0,
+      "d": 36.0,
+      "h": 20.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.novices_range.0",
+      "kit": "qiblai",
+      "key": "qb_row_mid",
+      "v": 0,
+      "x": -48.0,
+      "z": -148.0,
+      "ry": 1.5708,
+      "w": 9.0,
+      "d": 12.0,
+      "h": 15.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.novices_range.1",
+      "kit": "qiblai",
+      "key": "qb_row_mid",
+      "v": 0,
+      "x": -48.0,
+      "z": -162.0,
+      "ry": 1.5708,
+      "w": 9.0,
+      "d": 12.0,
+      "h": 15.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.labrang",
+      "kit": "qiblai",
+      "key": "qb_court_house",
+      "v": 0,
+      "x": 0.0,
+      "z": -166.0,
+      "ry": 0.0,
+      "w": 26.0,
+      "d": 30.0,
+      "h": 17.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.infirmary",
+      "kit": "qiblai",
+      "key": "qb_row_mid",
+      "v": 0,
+      "x": 44.0,
+      "z": -76.0,
+      "ry": -1.5708,
+      "w": 9.0,
+      "d": 12.0,
+      "h": 15.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.guests",
+      "kit": "qiblai",
+      "key": "qb_hostel",
+      "v": 0,
+      "x": 42.0,
+      "z": -175.0,
+      "ry": 0.0,
+      "w": 24.0,
+      "d": 18.0,
+      "h": 16.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.granary",
+      "kit": "qiblai",
+      "key": "qb_granary",
+      "v": 0,
+      "x": -42.0,
+      "z": -176.0,
+      "ry": 0.0,
+      "w": 14.0,
+      "d": 16.0,
+      "h": 17.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.gate_wheel",
+      "kit": "qiblai",
+      "key": "qb_gate_temple",
+      "v": 0,
+      "x": 0.0,
+      "z": -188.0,
+      "ry": 3.1416,
+      "w": 17.0,
+      "d": 20.0,
+      "h": 20.0,
+      "y": 8.5,
+      "y_mode": "abs",
+      "gate": true
+    },
+    {
+      "id": "bc.wall.s.-1.24",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -24.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.n.-1.24",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -24.0,
+      "z": -188.0,
+      "ry": 3.1416,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.s.-1.48",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -48.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.n.-1.48",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -48.0,
+      "z": -188.0,
+      "ry": 3.1416,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.-1.84",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -62.0,
+      "z": -84.0,
+      "ry": -1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.-1.114",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -62.0,
+      "z": -114.0,
+      "ry": -1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.-1.150",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -62.0,
+      "z": -150.0,
+      "ry": -1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.-1.174",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": -62.0,
+      "z": -174.0,
+      "ry": -1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.corner.n.-1",
+      "kit": "qiblai",
+      "key": "qb_wall_corner",
+      "v": 0,
+      "x": -62.0,
+      "z": -188.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 17.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.corner.s.-1",
+      "kit": "qiblai",
+      "key": "qb_wall_corner",
+      "v": 0,
+      "x": -62.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 17.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.s.1.24",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 24.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.n.1.24",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 24.0,
+      "z": -188.0,
+      "ry": 3.1416,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.s.1.48",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 48.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.n.1.48",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 48.0,
+      "z": -188.0,
+      "ry": 3.1416,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.1.84",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 62.0,
+      "z": -84.0,
+      "ry": 1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.1.114",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 62.0,
+      "z": -114.0,
+      "ry": 1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.1.150",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 62.0,
+      "z": -150.0,
+      "ry": 1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.wall.side.1.174",
+      "kit": "qiblai",
+      "key": "qb_wall",
+      "v": 0,
+      "x": 62.0,
+      "z": -174.0,
+      "ry": 1.5708,
+      "w": 30.0,
+      "d": 14.0,
+      "h": 12.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.corner.n.1",
+      "kit": "qiblai",
+      "key": "qb_wall_corner",
+      "v": 0,
+      "x": 62.0,
+      "z": -188.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 17.0,
+      "y": 8.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.corner.s.1",
+      "kit": "qiblai",
+      "key": "qb_wall_corner",
+      "v": 0,
+      "x": 62.0,
+      "z": -68.0,
+      "ry": 0.0,
+      "w": 12.0,
+      "d": 12.0,
+      "h": 17.0,
+      "y": -3.0,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.carters_serai",
+      "kit": "qiblai",
+      "key": "qb_caravanserai",
+      "v": 0,
+      "x": 98.0,
+      "z": -72.0,
+      "ry": -1.5708,
+      "w": 44.0,
+      "d": 48.0,
+      "h": 14.0,
+      "y": 1.5,
+      "y_mode": "abs"
+    },
+    {
+      "id": "bc.hives.48",
+      "kit": "azure-dream",
+      "key": "qb_ad_hives",
+      "v": 0,
+      "x": 96.0,
+      "z": -48.0,
+      "ry": -1.5708,
+      "w": 10.0,
+      "d": 1.2,
+      "h": 2.8,
+      "y_mode": "live",
+      "walk_through": true
+    },
+    {
+      "id": "bc.hives.96",
+      "kit": "azure-dream",
+      "key": "qb_ad_hives",
+      "v": 0,
+      "x": 96.0,
+      "z": -96.0,
+      "ry": -1.5708,
+      "w": 10.0,
+      "d": 1.2,
+      "h": 2.8,
+      "y_mode": "live",
+      "walk_through": true
+    }
+  ],
+  "boats": [],
+  "masonry": [
+    {
+      "x": 0.0,
+      "z": 2.0,
+      "w": 12.0,
+      "d": 12.0,
+      "y0": 4.0,
+      "y1": 19.5,
+      "batter": 0.06,
+      "mat": "sandstone_ashlar"
+    },
+    {
+      "x": 0.0,
+      "z": 2.0,
+      "w": 9.2,
+      "d": 9.2,
+      "y0": 19.5,
+      "y1": 24.0,
+      "batter": 0.02,
+      "mat": "gilt_gold"
+    },
+    {
+      "x": 0.0,
+      "z": 2.0,
+      "w": 10.4,
+      "d": 10.4,
+      "y0": 23.6,
+      "y1": 24.2,
+      "mat": "flagstone"
+    },
+    {
+      "x": 18.0,
+      "z": 24.0,
+      "w": 6.4,
+      "d": 6.4,
+      "y0": 4.0,
+      "y1": 7.2,
+      "mat": "slate_wall"
+    },
+    {
+      "x": 0.0,
+      "z": -71.0,
+      "w": 12.0,
+      "d": 18.0,
+      "y0": -7.0,
+      "y1": -2.95,
+      "mat": "flagstone"
+    },
+    {
+      "x": 0.0,
+      "z": -21.0,
+      "w": 14.0,
+      "d": 18.0,
+      "y0": 1.0,
+      "y1": 6.05,
+      "mat": "flagstone"
+    },
+    {
+      "x": -11.0,
+      "z": -40.0,
+      "ry": 0.55,
+      "w": 1.1,
+      "d": 24.0,
+      "y0": -4.0,
+      "y1": 6.25,
+      "mat": "flagstone",
+      "collide": false
+    },
+    {
+      "x": -46.75,
+      "z": -141.0,
+      "w": 28.5,
+      "d": 2.6,
+      "y0": -4.5,
+      "y1": 8.5,
+      "batter": 0.08,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 0.0,
+      "z": -141.0,
+      "w": 47.0,
+      "d": 2.6,
+      "y0": -4.5,
+      "y1": 8.5,
+      "batter": 0.08,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 46.75,
+      "z": -141.0,
+      "w": 28.5,
+      "d": 2.6,
+      "y0": -4.5,
+      "y1": 8.5,
+      "batter": 0.08,
+      "mat": "terrace_stone"
+    },
+    {
+      "x": 0.0,
+      "z": -188.0,
+      "w": 14.0,
+      "d": 16.0,
+      "y0": 4.5,
+      "y1": 8.55,
+      "mat": "flagstone"
+    }
+  ],
+  "stairs": [
+    {
+      "a": [
+        0.0,
+        -63.0
+      ],
+      "b": [
+        0.0,
+        -29.0
+      ],
+      "y0": -2.95,
+      "y1": 6.05,
+      "w": 5.6
+    },
+    {
+      "a": [
+        -28.0,
+        -131.0
+      ],
+      "b": [
+        -28.0,
+        -147.0
+      ],
+      "y0": -2.95,
+      "y1": 8.55,
+      "w": 5.2
+    },
+    {
+      "a": [
+        28.0,
+        -131.0
+      ],
+      "b": [
+        28.0,
+        -147.0
+      ],
+      "y0": -2.95,
+      "y1": 8.55,
+      "w": 5.2
+    }
+  ],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 6.0,
+      "pts": [
+        [
+          158.0,
+          -64.0
+        ],
+        [
+          116.0,
+          -72.0
+        ],
+        [
+          78.0,
+          -116.0
+        ],
+        [
+          72.0,
+          -172.0
+        ],
+        [
+          0.0,
+          -198.0
+        ],
+        [
+          0.0,
+          -188.0
+        ],
+        [
+          0.0,
+          -158.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.0,
+      "pts": [
+        [
+          0.0,
+          -158.0
+        ],
+        [
+          -28.0,
+          -158.0
+        ],
+        [
+          -28.0,
+          -145.0
+        ],
+        [
+          -28.0,
+          -122.0
+        ],
+        [
+          -28.0,
+          -76.0
+        ],
+        [
+          0.0,
+          -68.0
+        ]
+      ]
+    },
+    {
+      "cls": "side",
+      "w": 5.0,
+      "pts": [
+        [
+          0.0,
+          -158.0
+        ],
+        [
+          28.0,
+          -158.0
+        ],
+        [
+          28.0,
+          -145.0
+        ],
+        [
+          28.0,
+          -122.0
+        ],
+        [
+          28.0,
+          -76.0
+        ],
+        [
+          0.0,
+          -68.0
+        ]
+      ]
+    },
+    {
+      "cls": "main",
+      "w": 6.0,
+      "pts": [
+        [
+          0.0,
+          -30.0
+        ],
+        [
+          0.0,
+          -12.0
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "beacon_shutter_searchlight",
+      "name": "AncientHighIntensityBeacon",
+      "x": 0.0,
+      "z": 2.0,
+      "y": 24.22,
+      "ry": 0.0
+    },
+    {
+      "id": "xw_bronze_field_gun_carriage",
+      "name": "BeaconRiftFieldGun",
+      "x": 18.0,
+      "z": 24.0,
+      "y": 7.22,
+      "ry": 0.0
+    },
+    {
+      "id": "theodiga_great_prayer_wheel",
+      "name": "GateOfTheWheelRig",
+      "x": -10.0,
+      "z": -178.0,
+      "y": 8.5,
+      "ry": 0.0
+    },
+    {
+      "id": "qiblai_oilfield_pump_and_still",
+      "name": "LampWardOilFeedRig",
+      "x": -36.0,
+      "z": -56.0,
+      "y": -1.2,
+      "ry": 0.4
+    }
+  ],
+  "setpieces": [
+    {
+      "glb": "res://data/xanadu/xanadu_oidong_trailside_kit.glb",
+      "root": "Oidong_CourierRelayStele",
+      "name": "BeaconRoadRelayStele",
+      "x": 12.0,
+      "z": -196.0,
+      "y": 8.7,
+      "ry": 3.141592653589793,
+      "box": [
+        1.8,
+        2.8,
+        1.8
+      ]
+    },
+    {
+      "glb": "res://data/props/world/xanadu_frontier_props_kit.glb",
+      "root": "Marches_MatchlockArmoryRack",
+      "name": "BeaconGarrisonMatchlocks",
+      "x": -12.0,
+      "z": -10.0,
+      "y": 6.0,
+      "ry": 0.0,
+      "box": [
+        2.2,
+        1.5,
+        0.8
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/birch_tar_cask.glb",
+      "root": "",
+      "name": "GeneratorOilCask_0",
+      "x": -34.0,
+      "z": -48.0,
+      "ry": 0.1,
+      "box": [
+        0.9,
+        1.0,
+        0.9
+      ]
+    },
+    {
+      "glb": "res://data/props/trade/crown_flint_lens_case.glb",
+      "root": "",
+      "name": "LampSpareLensCase",
+      "x": 10.0,
+      "z": -50.0,
+      "ry": -0.2,
+      "box": [
+        1.1,
+        0.9,
+        0.9
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -8.0,
+      -32.0,
+      6.0
+    ],
+    [
+      8.0,
+      -32.0,
+      6.0
+    ],
+    [
+      -10.0,
+      -76.0,
+      -3.0
+    ],
+    [
+      10.0,
+      -76.0,
+      -3.0
+    ],
+    [
+      -10.0,
+      -204.0,
+      -3.0
+    ],
+    [
+      10.0,
+      -204.0,
+      -3.0
+    ]
+  ],
+  "beacon_lights": [
+    {
+      "name": "GreatBeaconSearchlightGlow",
+      "x": 0.0,
+      "y": 26.4,
+      "z": 2.0,
+      "color": [
+        1.0,
+        0.9,
+        0.56
+      ],
+      "energy": 6.0,
+      "range": 120.0
+    }
+  ]
+}

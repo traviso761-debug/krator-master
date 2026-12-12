@@ -1,0 +1,56 @@
+{
+  "biome": "swhighlands",
+  "station": "caverns",
+  "page": "biomes/swhighlands/dist/swhighlands-caverns.html",
+  "box": [
+    1732,
+    -860,
+    2252,
+    -340
+  ],
+  "hero_view": {
+    "name": "The skylight from the rim",
+    "pos": [
+      1998.51,
+      56.86,
+      -598.4
+    ],
+    "target": [
+      1987.69,
+      37.36,
+      -602.4
+    ],
+    "agl": 5.13,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The skylight from the rim",
+      "pos": [
+        1998.51,
+        56.86,
+        -598.4
+      ],
+      "target": [
+        1987.69,
+        37.36,
+        -602.4
+      ],
+      "agl": 5.13,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 1,
+    "instances": 209,
+    "buckets": 19,
+    "triangles": 15114,
+    "materials": 167,
+    "textures": 14,
+    "records": 7,
+    "errors": 0,
+    "hazards": 5
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

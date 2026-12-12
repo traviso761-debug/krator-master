@@ -30,6 +30,7 @@ var outlaws_node: Node3D
 var caravans_node: Node3D
 var compounds_node: Node3D
 var setpieces_host: KratorTrailsideSetpieces
+var compound_caravan_spawner: Node3D
 
 var sim_day := 0.0
 var sim_speed_days_per_sec := 0.25   # 1 sim day every 4 real seconds when unpaused
@@ -1206,6 +1207,33 @@ func _materialize_compound(cspec: Dictionary) -> void:
 		if rig != null:
 			root.add_child(rig)
 			_compound_stations.append(rig)
+
+	# 4. Ground-scale 1:1 Halted Caravan Pack-Beasts at Oasis & Guide-Path Compounds
+	if not bool(cspec.get("is_outlaw", false)):
+		var cid := String(cspec.get("id", "")).to_lower()
+		var presets := ["dasri_salt_train", "xanadu_camel_caravan"]
+		if cid.begins_with("twins.") or cid.contains("babalhawa") or cid.begins_with("tarn."):
+			presets = ["two_horns_sinter_convoy", "two_horns_tube_pack"]
+		elif cid.begins_with("gate.") or cid.begins_with("rangers.") or cid.contains("lasso"):
+			presets = ["yuni_high_wagon", "two_horns_tube_pack"]
+		if compound_caravan_spawner == null or not is_instance_valid(compound_caravan_spawner):
+			compound_caravan_spawner = KratorCaravanSpawner.make()
+			compound_caravan_spawner.name = "CompoundCaravans"
+			compounds_node.add_child(compound_caravan_spawner)
+		var csp := compound_caravan_spawner as KratorCaravanSpawner
+		for bi: int in range(presets.size()):
+			var b_rec := csp.spawn_fauna(
+				"yak" if presets[bi] == "two_horns_sinter_convoy" else ("strongbow_basalt_mule" if presets[bi] == "two_horns_tube_pack" else ("bactrian-camel" if presets[bi] in ["xanadu_camel_caravan", "yuni_high_wagon"] else "dasri_train_salt_dromedary")),
+				["Slot_Tack_TwoHorns"] if presets[bi] == "two_horns_sinter_convoy" else (["Slot_Tack_LavaTubePack"] if presets[bi] == "two_horns_tube_pack" else (["Slot_Tack_XanaduCaravan"] if presets[bi] in ["xanadu_camel_caravan", "yuni_high_wagon"] else ["Slot_Tack_SaltTrain"]))
+			)
+			if b_rec.is_empty():
+				continue
+			var broot := b_rec["root"] as Node3D
+			var bx_c := anchor.x + 15.0 + float(bi) * 5.2
+			var bz_c := anchor.z - 13.0 + float(bi) * 3.4
+			var by_c := float(host.height_at(bx_c, bz_c)) if (host != null and host.has_method("height_at")) else anchor.y
+			broot.transform = Transform3D(Basis(Vector3.UP, -0.55 + float(bi) * 0.65), Vector3(bx_c, by_c, bz_c))
+			root.add_child(broot)
 
 
 func _sync_compounds(eye: Vector3) -> void:

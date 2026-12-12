@@ -1,0 +1,85 @@
+{
+  "biome": "northern-hyperjungle",
+  "station": "howl-bamboo-stream",
+  "page": "biomes/hyperjungle/dist/hyperjungle-north.html",
+  "box": [
+    -476,
+    -420,
+    124,
+    180
+  ],
+  "hero_view": {
+    "name": "Howl bamboo (a grove; the culms bored through)",
+    "pos": [
+      -232.6,
+      -8.46,
+      -27.08
+    ],
+    "target": [
+      -197.6,
+      19.19,
+      -2.08
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Howl bamboo (a grove; the culms bored through)",
+      "pos": [
+        -232.6,
+        -8.46,
+        -27.08
+      ],
+      "target": [
+        -197.6,
+        19.19,
+        -2.08
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "A hand-flower tree",
+      "pos": [
+        -329.99,
+        -2.18,
+        136.45
+      ],
+      "target": [
+        -299.99,
+        17.41,
+        158.45
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "Ghost pipes under the bamboo",
+      "pos": [
+        14.55,
+        -9.36,
+        30.47
+      ],
+      "target": [
+        19.55,
+        -10.18,
+        34.47
+      ],
+      "agl": 1.6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 158,
+    "instances": 23362,
+    "buckets": 14,
+    "triangles": 21239,
+    "materials": 57,
+    "textures": 37,
+    "records": 130,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

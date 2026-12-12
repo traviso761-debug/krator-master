@@ -1,0 +1,60 @@
+{
+  "biome": "neouterwall",
+  "station": "cave",
+  "source": "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+  "synthetic": "neow_cave",
+  "box": [
+    -220.0,
+    -220.0,
+    220.0,
+    220.0
+  ],
+  "hero_view": {
+    "name": "Subterranean Marble Hall \u2014 Giant Angled Selenite Crystal Beams, Druses & Lanterns",
+    "pos": [
+      -68.0,
+      5753.3,
+      26.0
+    ],
+    "target": [
+      16.0,
+      5750.9,
+      -8.0
+    ],
+    "agl": 4.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Subterranean Marble Hall \u2014 Giant Angled Selenite Crystal Beams, Druses & Lanterns",
+      "pos": [
+        -68.0,
+        5753.3,
+        26.0
+      ],
+      "target": [
+        16.0,
+        5750.9,
+        -8.0
+      ],
+      "agl": 4.2,
+      "wet": false
+    },
+    {
+      "name": "Steaming -79 m Hypogene H2S/CO2 Fault-Feeder Well & Pale Cavern-Leapers",
+      "pos": [
+        12.0,
+        5753.0,
+        44.0
+      ],
+      "target": [
+        44.0,
+        5674.9,
+        -8.0
+      ],
+      "agl": 4.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

@@ -1,0 +1,530 @@
+{
+  "frame": {
+    "key": "west_isle",
+    "table_id": "xl.west-isle",
+    "name": "Wes\u1e6d-\u0100il \u2014 Fishermen's Isle",
+    "origin_sphere": [
+      -241620.0,
+      -68794.0
+    ],
+    "rot_rad": 0.0,
+    "datum_m": -520.0,
+    "centre_local": [
+      0.0,
+      -508.0,
+      0.0
+    ],
+    "mount_r": 5000.0,
+    "drop_r": 9000.0
+  },
+  "lots": [
+    {
+      "id": "wi.quay_ne",
+      "kit": "xanadu",
+      "key": "xa_quay",
+      "v": 0,
+      "x": 96.0,
+      "z": -166.0,
+      "ry": 2.55,
+      "w": 34.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y": -518.4,
+      "y_mode": "abs",
+      "walk_through": true
+    },
+    {
+      "id": "wi.ghat_sw",
+      "kit": "xanadu",
+      "key": "xa_ghat",
+      "v": 0,
+      "x": -82.0,
+      "z": 144.0,
+      "ry": -0.55,
+      "w": 24.0,
+      "d": 16.0,
+      "h": 4.0,
+      "y": -519.65,
+      "y_mode": "abs"
+    },
+    {
+      "id": "wi.boatshed.0",
+      "kit": "xanadu",
+      "key": "xa_boatshed",
+      "v": 0,
+      "x": 74.0,
+      "z": -46.0,
+      "ry": 1.95,
+      "w": 18.0,
+      "d": 20.0,
+      "h": 9.0,
+      "y": -519.1,
+      "y_mode": "abs"
+    },
+    {
+      "id": "wi.boatshed.1",
+      "kit": "xanadu",
+      "key": "xa_boatshed",
+      "v": 0,
+      "x": -2.0,
+      "z": 158.0,
+      "ry": 0.0,
+      "w": 18.0,
+      "d": 20.0,
+      "h": 9.0,
+      "y": -519.1,
+      "y_mode": "abs"
+    },
+    {
+      "id": "wi.racks.0",
+      "kit": "xanadu",
+      "key": "xa_fish_racks",
+      "v": 0,
+      "x": 26.0,
+      "z": -116.0,
+      "ry": 1.8,
+      "w": 16.0,
+      "d": 11.0,
+      "h": 3.6,
+      "y_mode": "live",
+      "walk_through": true
+    },
+    {
+      "id": "wi.racks.1",
+      "kit": "xanadu",
+      "key": "xa_fish_racks",
+      "v": 0,
+      "x": 42.0,
+      "z": -104.0,
+      "ry": 1.6,
+      "w": 16.0,
+      "d": 11.0,
+      "h": 3.6,
+      "y_mode": "live",
+      "walk_through": true
+    },
+    {
+      "id": "wi.racks.2",
+      "kit": "xanadu",
+      "key": "xa_fish_racks",
+      "v": 0,
+      "x": -52.0,
+      "z": 110.0,
+      "ry": -1.2,
+      "w": 16.0,
+      "d": 11.0,
+      "h": 3.6,
+      "y_mode": "live",
+      "walk_through": true
+    },
+    {
+      "id": "wi.net_loft",
+      "kit": "xanadu",
+      "key": "xa_net_loft",
+      "v": 0,
+      "x": 18.0,
+      "z": -96.0,
+      "ry": 1.57,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 7.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.mat_shed",
+      "kit": "xanadu",
+      "key": "xa_mat_shed",
+      "v": 0,
+      "x": -26.0,
+      "z": 92.0,
+      "ry": -1.57,
+      "w": 18.0,
+      "d": 14.0,
+      "h": 4.5,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.crown_shrine",
+      "kit": "xanadu",
+      "key": "xa_wayside_shrine",
+      "v": 0,
+      "x": 8.0,
+      "z": -4.0,
+      "ry": -1.57,
+      "w": 6.0,
+      "d": 6.0,
+      "h": 4.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.teahouse",
+      "kit": "xanadu",
+      "key": "xa_teahouse",
+      "v": 0,
+      "x": -24.0,
+      "z": -18.0,
+      "ry": 1.35,
+      "w": 16.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.0",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_middle~free+cellar",
+      "v": 0,
+      "x": 18.0,
+      "z": -68.0,
+      "ry": 1.45,
+      "w": 7.0,
+      "d": 9.5,
+      "h": 16.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.1",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_poor~free+cellar",
+      "v": 0,
+      "x": -26.0,
+      "z": -62.0,
+      "ry": -1.65,
+      "w": 5.0,
+      "d": 8.0,
+      "h": 12.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.2",
+      "kit": "xanadu",
+      "key": "xa_poor_a~cellar",
+      "v": 0,
+      "x": 20.0,
+      "z": -42.0,
+      "ry": 1.52,
+      "w": 18.0,
+      "d": 16.0,
+      "h": 8.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.3",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_poor~free+cellar",
+      "v": 0,
+      "x": -28.0,
+      "z": -40.0,
+      "ry": -1.55,
+      "w": 5.0,
+      "d": 8.0,
+      "h": 12.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.4",
+      "kit": "xanadu",
+      "key": "xa_mid_a~cellar",
+      "v": 0,
+      "x": 22.0,
+      "z": -14.0,
+      "ry": 1.58,
+      "w": 14.0,
+      "d": 14.0,
+      "h": 14.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.5",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_middle~free+cellar",
+      "v": 0,
+      "x": 18.0,
+      "z": 14.0,
+      "ry": 1.62,
+      "w": 7.0,
+      "d": 9.5,
+      "h": 16.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.6",
+      "kit": "xanadu",
+      "key": "xa_poor_c~cellar",
+      "v": 0,
+      "x": -28.0,
+      "z": 12.0,
+      "ry": -1.5,
+      "w": 14.0,
+      "d": 13.0,
+      "h": 6.5,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.7",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_poor~free+cellar",
+      "v": 0,
+      "x": 16.0,
+      "z": 38.0,
+      "ry": 1.65,
+      "w": 5.0,
+      "d": 8.0,
+      "h": 12.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.8",
+      "kit": "xanadu",
+      "key": "xa_andean_poor~cellar",
+      "v": 0,
+      "x": -28.0,
+      "z": 38.0,
+      "ry": -1.48,
+      "w": 16.0,
+      "d": 14.0,
+      "h": 10.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.9",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_poor~free+cellar",
+      "v": 0,
+      "x": 10.0,
+      "z": 64.0,
+      "ry": 1.55,
+      "w": 5.0,
+      "d": 8.0,
+      "h": 12.0,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.10",
+      "kit": "xanadu",
+      "key": "xa_poor_b~cellar",
+      "v": 0,
+      "x": -30.0,
+      "z": 66.0,
+      "ry": -1.42,
+      "w": 20.0,
+      "d": 14.0,
+      "h": 10.5,
+      "y_mode": "live"
+    },
+    {
+      "id": "wi.h.11",
+      "kit": "xanadu-atitlan",
+      "key": "xa_atl_poor~free",
+      "v": 0,
+      "x": -10.0,
+      "z": 108.0,
+      "ry": -0.35,
+      "w": 5.0,
+      "d": 8.0,
+      "h": 12.0,
+      "y_mode": "live"
+    }
+  ],
+  "boats": [
+    {
+      "id": "wi.dugout.0",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 108.0,
+      "z": -176.0,
+      "ry": 2.5,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.1",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 112.0,
+      "z": -166.0,
+      "ry": 2.3,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.2",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 92.0,
+      "z": -180.0,
+      "ry": 2.6,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.3",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 86.0,
+      "z": -162.0,
+      "ry": 2.4,
+      "beached": true,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.4",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 80.0,
+      "z": -158.0,
+      "ry": 2.4,
+      "beached": true,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.5",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 86.0,
+      "z": -52.0,
+      "ry": 1.9,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.6",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -94.0,
+      "z": 154.0,
+      "ry": -0.6,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.7",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -86.0,
+      "z": 160.0,
+      "ry": -0.7,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.8",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -74.0,
+      "z": 142.0,
+      "ry": -0.5,
+      "beached": true,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.9",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -68.0,
+      "z": 146.0,
+      "ry": -0.5,
+      "beached": true,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.10",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": -4.0,
+      "z": 170.0,
+      "ry": 0.0,
+      "beached": false,
+      "y": 0.06
+    },
+    {
+      "id": "wi.dugout.11",
+      "kit": "xanadu",
+      "key": "xa_dugout",
+      "v": 0,
+      "x": 78.0,
+      "z": -96.0,
+      "ry": 1.5,
+      "beached": false,
+      "y": 0.06
+    }
+  ],
+  "masonry": [],
+  "stairs": [],
+  "ways": [
+    {
+      "cls": "main",
+      "w": 4.8,
+      "pts": [
+        [
+          88.0,
+          -158.0
+        ],
+        [
+          54.0,
+          -136.0
+        ],
+        [
+          22.0,
+          -112.0
+        ],
+        [
+          2.0,
+          -84.0
+        ],
+        [
+          -4.0,
+          -44.0
+        ],
+        [
+          -4.0,
+          0.0
+        ],
+        [
+          -6.0,
+          44.0
+        ],
+        [
+          -14.0,
+          86.0
+        ],
+        [
+          -42.0,
+          118.0
+        ],
+        [
+          -74.0,
+          138.0
+        ]
+      ]
+    }
+  ],
+  "stations": [],
+  "setpieces": [],
+  "lamps": [
+    [
+      -2.0,
+      -6.0
+    ],
+    [
+      48.0,
+      -136.0
+    ],
+    [
+      -48.0,
+      138.0
+    ]
+  ],
+  "beacon_lights": []
+}

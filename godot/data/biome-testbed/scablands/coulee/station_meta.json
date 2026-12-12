@@ -1,0 +1,60 @@
+{
+  "biome": "scablands",
+  "station": "coulee",
+  "source": "biomes/scablands/PLAN.md (Godot-native 107 m Dry Falls fossil cataract, walkable amethyst geode cavern, +834 m ship wrack & glowwillow strait)",
+  "synthetic": "sc_coulee",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Grand Coulee \u2014 107 m Horseshoe Dry Falls Fossil Cataract, Plunge Tarn, Rebar Erratics & Walkable Geode",
+    "pos": [
+      -18.0,
+      547.6,
+      92.0
+    ],
+    "target": [
+      4.0,
+      542.6,
+      -32.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Grand Coulee \u2014 107 m Horseshoe Dry Falls Fossil Cataract, Plunge Tarn, Rebar Erratics & Walkable Geode",
+      "pos": [
+        -18.0,
+        547.6,
+        92.0
+      ],
+      "target": [
+        4.0,
+        542.6,
+        -32.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Walkable 9x8x7 m Split Hollow Amethyst-Druse Geode Cavern Boulder & Teardrop Loess Island",
+      "pos": [
+        20.5,
+        547.7,
+        65.5
+      ],
+      "target": [
+        26.0,
+        543.5,
+        52.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

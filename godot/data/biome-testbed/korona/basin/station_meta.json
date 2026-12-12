@@ -1,0 +1,60 @@
+{
+  "biome": "korona",
+  "station": "basin",
+  "source": "biomes/korona/PLAN.md (Godot-native tepui, microclimate & carnivore-spectrum station)",
+  "synthetic": "korona_basin",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Fertile Tiers' Lake, Toad-Men Reed Stage & Rainbow-Fan Shore",
+    "pos": [
+      -64.0,
+      386.5,
+      12.0
+    ],
+    "target": [
+      -18.0,
+      382.3,
+      -24.0
+    ],
+    "agl": 5.8,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Fertile Tiers' Lake, Toad-Men Reed Stage & Rainbow-Fan Shore",
+      "pos": [
+        -64.0,
+        386.5,
+        12.0
+      ],
+      "target": [
+        -18.0,
+        382.3,
+        -24.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    },
+    {
+      "name": "Leached SW Sphagnum Bog Corner & Mid-Tier Traps",
+      "pos": [
+        -118.0,
+        384.8,
+        96.0
+      ],
+      "target": [
+        -94.0,
+        381.2,
+        76.0
+      ],
+      "agl": 5.8,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

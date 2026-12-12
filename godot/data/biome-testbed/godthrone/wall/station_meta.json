@@ -1,0 +1,55 @@
+{
+  "biome": "godthrone",
+  "station": "wall",
+  "page": "biomes/godthrone/dist/godthrone-wall.html",
+  "box": [
+    12,
+    -1860,
+    612,
+    -1260
+  ],
+  "hero_view": {
+    "name": "The caldera wall",
+    "pos": [
+      40,
+      22094.6,
+      -1288
+    ],
+    "target": [
+      1909.19,
+      23832.34,
+      -2192.03
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The caldera wall",
+      "pos": [
+        40,
+        22094.6,
+        -1288
+      ],
+      "target": [
+        1909.19,
+        23832.34,
+        -2192.03
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 3,
+    "instances": 569,
+    "buckets": 0,
+    "triangles": 0,
+    "materials": 7,
+    "textures": 1,
+    "records": 2,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

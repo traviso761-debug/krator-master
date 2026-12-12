@@ -59,6 +59,16 @@ static func build(sec: Dictionary, box = null, atm: Object = null, spacing := 2.
 				rep["drawn"].append(k.id)
 			continue
 		if r.get("kind") in ["pan", "ice"]:
+			if (has_clip or (box is Array and (box as Array).size() == 4)) and r.get("poly") is Array and not (r["poly"] as Array).is_empty():
+				var p_min_x := INF; var p_max_x := -INF; var p_min_z := INF; var p_max_z := -INF
+				for pt_v in (r["poly"] as Array):
+					var px_i := float(pt_v[0]); var pz_i := float(pt_v[1])
+					p_min_x = minf(p_min_x, px_i); p_max_x = maxf(p_max_x, px_i)
+					p_min_z = minf(p_min_z, pz_i); p_max_z = maxf(p_max_z, pz_i)
+				var cb_use: Array = clip if has_clip else (box as Array)
+				var pad_m := 2.0 if has_clip else 1600.0
+				if p_max_x < float(cb_use[0]) - pad_m or p_min_x > float(cb_use[2]) + pad_m or p_max_z < float(cb_use[1]) - pad_m or p_min_z > float(cb_use[3]) + pad_m:
+					continue
 			var enodes := _ext_nodes(r, opts)
 			for mi in enodes:
 				if has_loc:
@@ -219,7 +229,14 @@ static func _ext_nodes(r: Dictionary, opts: Dictionary) -> Array:
 		var wet = opts.get("wet", r.get("wet"))
 		mat.set_shader_parameter("wet", float(wet) if wet != null else 0.0)
 	else:
-		var B := KWater.ice_bake(r, float(opts.get("ice_cell", 2.0)))
+		var ice_cell_m := float(opts.get("ice_cell", 2.0))
+		if not opts.has("ice_cell") and P2.size() > 2:
+			var ix0 := INF; var ix1 := -INF; var iz0 := INF; var iz1 := -INF
+			for p2v: Vector2 in P2:
+				ix0 = minf(ix0, p2v.x); ix1 = maxf(ix1, p2v.x)
+				iz0 = minf(iz0, p2v.y); iz1 = maxf(iz1, p2v.y)
+			ice_cell_m = maxf(2.0, ceilf(maxf(ix1 - ix0, iz1 - iz0) / 120.0))
+		var B := KWater.ice_bake(r, ice_cell_m)
 		var img := Image.create_from_data(int(B["nx"]), int(B["nz"]), false, Image.FORMAT_RGBA8, B["data"])
 		mat.set_shader_parameter("ice_map", ImageTexture.create_from_image(img))
 		mat.set_shader_parameter("box", Vector4(float(B["x0"]), float(B["z0"]), float(B["cell"]) * int(B["nx"]), float(B["cell"]) * int(B["nz"])))
@@ -545,7 +562,19 @@ static func apply(mat: ShaderMaterial, w: KWater, spacing := 2.0) -> void:
 
 
 static func _lin(hex) -> Vector3:
-	var c := Color(str(hex))   # the hex as written: no conversion (linear already)
+	if hex is Color:
+		return Vector3((hex as Color).r, (hex as Color).g, (hex as Color).b)
+	if hex is Array and (hex as Array).size() >= 3:
+		return Vector3(float(hex[0]), float(hex[1]), float(hex[2]))
+	if hex is int or hex is float:
+		var iv := int(hex)
+		if iv > 255:
+			return Vector3(float((iv >> 16) & 0xff) / 255.0, float((iv >> 8) & 0xff) / 255.0, float(iv & 0xff) / 255.0)
+		return Vector3(0.08, 0.24, 0.28)
+	var s := str(hex).strip_edges()
+	if s == "" or s.is_valid_float():
+		return Vector3(0.08, 0.24, 0.28)
+	var c := Color.from_string(s, Color(0.08, 0.24, 0.28))
 	return Vector3(c.r, c.g, c.b)
 
 

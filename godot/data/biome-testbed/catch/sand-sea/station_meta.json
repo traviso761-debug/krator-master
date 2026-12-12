@@ -1,0 +1,55 @@
+{
+  "biome": "catch",
+  "station": "sand-sea",
+  "page": "biomes/catch/dist/catch.html",
+  "box": [
+    -580,
+    220,
+    20,
+    820
+  ],
+  "hero_view": {
+    "name": "Salt cedars on their sand cones (nebkhas)",
+    "pos": [
+      -133.73,
+      356.81,
+      716
+    ],
+    "target": [
+      -155.84,
+      355.66,
+      706.66
+    ],
+    "agl": 3,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Salt cedars on their sand cones (nebkhas)",
+      "pos": [
+        -133.73,
+        356.81,
+        716
+      ],
+      "target": [
+        -155.84,
+        355.66,
+        706.66
+      ],
+      "agl": 3,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 18,
+    "instances": 13616,
+    "buckets": 2,
+    "triangles": 69462,
+    "materials": 17,
+    "textures": 4,
+    "records": 214,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

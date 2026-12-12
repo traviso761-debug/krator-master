@@ -1,0 +1,60 @@
+{
+  "biome": "neouterwall",
+  "station": "portal",
+  "source": "biomes/neouterwall/PLAN.md + region/station-*.json (Godot-native Glass-Skarn Bastion & subterranean Marble Hall)",
+  "synthetic": "neow_portal",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Glaciated 5.9 km Headwall, Seven Carved Pilgrim Cairns & 60x22 m Epidote Cave Portal",
+    "pos": [
+      -36.0,
+      5907.9,
+      56.0
+    ],
+    "target": [
+      0.0,
+      5907.0,
+      -58.0
+    ],
+    "agl": 6.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Glaciated 5.9 km Headwall, Seven Carved Pilgrim Cairns & 60x22 m Epidote Cave Portal",
+      "pos": [
+        -36.0,
+        5907.9,
+        56.0
+      ],
+      "target": [
+        0.0,
+        5907.0,
+        -58.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    },
+    {
+      "name": "Perennial Firn Snow Apron, Ice-Rimmed Megabreccia Blocks & Portal Threshold",
+      "pos": [
+        46.0,
+        5907.7,
+        22.0
+      ],
+      "target": [
+        -8.0,
+        5909.7,
+        -42.0
+      ],
+      "agl": 6.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

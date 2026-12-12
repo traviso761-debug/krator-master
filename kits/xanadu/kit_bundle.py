@@ -57,12 +57,15 @@ TEMPLES = ['77a-xa-statue-cast.js', '77b-xa-shrines.js', '88v-xt-orders.js', '88
 # The Atitlan block houses (ATITLAN.md, 2026-12-08), opt-in (atitlan=True, for the Godot pack 'xanadu-atitlan': tools/kit_pack.py)
 ATITLAN = ['88oa-xat-mat.js', '88ob-xat-record.js', '88oc-xat-parts.js', '88od-xat-houses.js']
 
+# The extra 8 m garden tiles & Vale shrines/dwellings (88m, 88n), opt-in (garden=True, for 'xanadu-garden': tools/kit_pack.py)
+GARDEN_EXTRA = ['88m-xa-homes-shrines.js', '88n-xa-garden-pieces.js']
+
 
 TEMPLES_PLACE_OLD = 'footC: o.footC, rotor: o.rotor }'
 TEMPLES_PLACE_NEW = 'footC: o.footC, rotor: o.rotor, lit: o.lit, open: o.open }'
 
 
-def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False):
+def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False, garden=False):
     """The kit's fragments and what they draw through, in filename order: the Ancients core from kits/ancients/src, the
     Vernacular's materials and helpers from kits/iziz-vernacular, core/materials (until 2026-11-03 the first two were
     Xanadu's byte-identical copies in settlements/xanadu/src)."""
@@ -84,6 +87,8 @@ def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
         names.update({f: os.path.join(HERE, 'extra', f) for f in ATITLAN})
+    if garden:   # the extra 8 m garden tiles & shrines (88m, 88n), opt-in
+        names.update({f: os.path.join(HERE, 'extra', f) for f in GARDEN_EXTRA})
     if modular:
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
@@ -214,15 +219,15 @@ QIBLAI_BIND_NEW = ("var b = K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES });
 HOLLOW_EXTRA = os.path.join(HERE, 'extra', '89yh-xak-hollow.js')
 
 
-def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False, atitlan=False):
+def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, temples=False, atitlan=False, garden=False):
     """scrap=True adds Scrap Xanadu (kits/xanadu/PLAN-SCRAP.md: the xa_scrap_* defs) and core/rand (its KRAND lands on the
     kit's shadow window and is bound as the kit's own, as core/door's are). qiblai=True adds the Qiblai kit's buildings
     (QIBLAI above): XAK.dims lists the qb_* defs too, and XAK.bind binds the page's 'qiblai' pack where it registered one.
     hollow=True builds every def that has an interior set item with hollow walls round its rooms (HOLLOW_EXTRA above).
     modular=True adds the modular houses (core/modhouse, the kit's or Qiblai's mod records and parts, core/rand and the
     Vernacular's hollow bodies: PLAN-MODULAR-HOUSES.md). temples=True adds the modular temples and the grand chapels (TEMPLES
-    above). atitlan=True adds the Atitlan block houses (ATITLAN above). Without any the bundle is what it always was."""
-    fs = files(scrap, qiblai, modular=modular, temples=temples, atitlan=atitlan)
+    above). atitlan=True adds the Atitlan block houses (ATITLAN above). garden=True adds 88m/88n garden & shrine tiles."""
+    fs = files(scrap, qiblai, modular=modular, temples=temples, atitlan=atitlan, garden=garden)
     if hollow:
         import xanadu as kxa
         vsrc = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src')
@@ -231,7 +236,12 @@ def bundle(key='XAK', scrap=False, qiblai=False, hollow=False, modular=False, te
     body = ''.join('/* ---- %s ---- */%s%s%s;%s' % (rel(f), NL, rd(f), NL, NL) + (DOOR_BIND if f.endswith('20-core-glass.js') else '')
                    + (RAND_BIND if f.endswith('08-core-rand.js') else '') for f in fs)
     if hollow:
-        ix = _ix_bundle(['xanadu', 'qiblai'] if qiblai else ['xanadu'])
+        ix_sets = ['xanadu', 'xanadu-lake']
+        if qiblai:
+            ix_sets.append('qiblai')
+        if scrap:
+            ix_sets.append('xanadu-scrap')
+        ix = _ix_bundle(ix_sets)
         body = '/* ---- kits/interiors (kit_bundle.py) ---- */' + NL + ix + NL + body
         fs = [os.path.join(ROOT, 'kits', 'interiors', 'kit_bundle.py')] + fs
     tail = TAIL

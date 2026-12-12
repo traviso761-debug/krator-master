@@ -1,0 +1,85 @@
+{
+  "biome": "swlowlands",
+  "station": "plain",
+  "page": "biomes/swlowlands/dist/swlowlands.html",
+  "box": [
+    688,
+    536,
+    1168,
+    1016
+  ],
+  "hero_view": {
+    "name": "A clear spring",
+    "pos": [
+      937.58,
+      42.7,
+      766.5
+    ],
+    "target": [
+      910.23,
+      38.7,
+      800.97
+    ],
+    "agl": 7.32,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Madrone and cork oak",
+      "pos": [
+        1008.01,
+        43.63,
+        786.28
+      ],
+      "target": [
+        1018.41,
+        49.84,
+        798.46
+      ],
+      "agl": 3,
+      "wet": false
+    },
+    {
+      "name": "Bay laurel",
+      "pos": [
+        849.36,
+        41.97,
+        906.23
+      ],
+      "target": [
+        865.06,
+        48.21,
+        921.26
+      ],
+      "agl": 3.02,
+      "wet": false
+    },
+    {
+      "name": "A clear spring",
+      "pos": [
+        937.58,
+        42.7,
+        766.5
+      ],
+      "target": [
+        910.23,
+        38.7,
+        800.97
+      ],
+      "agl": 7.32,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 47,
+    "instances": 26975,
+    "buckets": 15,
+    "triangles": 132096,
+    "materials": 72,
+    "textures": 57,
+    "records": 162,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

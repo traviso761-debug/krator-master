@@ -53,10 +53,10 @@ static func bush_of(ci: float, cj: float) -> Array:
 	var ox := hsh(ci + 5.0, cj + 74.0) * 0.7 + 0.15
 	var oz := hsh(ci + 83.0, cj + 9.0) * 0.7 + 0.15
 	var sq := (Vector2(ci + ox, cj + oz) - OFF) * CELL      # the bush's centre in the shader's sq (v_w + noise_off: the scene frame)
-	var bden := 0.2 + 0.25 * smoothstep(0.4, 0.8, vn(sq.x * 0.006 + 7.0, sq.y * 0.006 + 3.0))
+	var bden := 0.04 + 0.18 * smoothstep(0.45, 0.85, vn(sq.x * 0.006 + 7.0, sq.y * 0.006 + 3.0))
 	if hsh(ci + 47.0, cj + 29.0) >= bden:
 		return []
-	var rad := (0.30 + 0.22 * hsh(ci + 19.0, cj + 3.0)) * CELL
+	var rad := (0.14 + 0.38 * pow(hsh(ci + 19.0, cj + 3.0), 1.6)) * CELL
 	return [sq.x, sq.y, rad, hsh(ci + 9.0, cj + 9.0), hsh(ci + 13.0, cj + 57.0)]
 
 
@@ -71,7 +71,7 @@ static func bush_colour(k: float, fam: float) -> Color:
 	elif fam > 0.5:
 		a = Vector3(0.030, 0.066, 0.046)
 		b = Vector3(0.046, 0.080, 0.058)
-	var c := a.lerp(b, k)
+	var c := a.lerp(b, k) * 1.5
 	return Color(c.x, c.y, c.z)
 
 
@@ -125,7 +125,8 @@ func rebuild(at: Vector2) -> void:
 			if Vector2(x, z).distance_to(at) > NEAR:
 				continue
 			var r: float = b[2]
-			if bool(sampler.call("kept_out", x, z)) or float(sampler.call("slope", x, z)) > gmax:
+			var b_out := bool(sampler.call("kept_out_bush", x, z)) if sampler.has_method("kept_out_bush") else bool(sampler.call("kept_out", x, z))
+			if b_out or float(sampler.call("slope", x, z)) > gmax:
 				continue
 			if fl != null and bool((fl as Object).call("_in_house", x, z, r + 1.5 - XaFlora.TRAIL_CLEAR)):
 				continue

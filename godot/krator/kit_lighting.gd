@@ -643,6 +643,75 @@ static func split_indoor_surface(surf: Dictionary, lighting_meta: Dictionary, ri
 
 
 static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary:
+	if bool(rig.get("lazy", false)):
+		return _add_building_lights_lazy(rig, info)
+	return _add_building_lights_now(rig, info, true)
+
+
+## LAZY RIGS (perf pass 2026-12-11; rig["lazy"] = true): a building's record only (its centre, radius and profile); its
+## lights and fixture meshes are made by update_rig when the eye first comes within the rig's fade distance, and freed again
+## past 1.6 times it. Erehwon City made 57,000 fixture nodes for 1,574 buildings up front, of which the eye lights ~40
+static func _add_building_lights_lazy(rig: Dictionary, info: Dictionary) -> Dictionary:
+	var kit_id := str(info.get("kit_id", ""))
+	var culture := str(info.get("culture", ""))
+	var piece_key := str(info.get("piece_key", ""))
+	var bldg_id := str(info.get("id", kit_id + ":" + piece_key))
+	var xform: Transform3D = info.get("transform", Transform3D.IDENTITY)
+	var lmeta: Dictionary = info.get("lighting", {})
+	var b_arr: Array = lmeta.get("bounds", [-3.0, 0.0, -3.0, 3.0, 6.0, 3.0])
+	var b := [-3.0, 0.0, -3.0, 3.0, 6.0, 3.0]
+	if b_arr.size() >= 6:
+		b = [float(b_arr[0]), float(b_arr[1]), float(b_arr[2]), float(b_arr[3]), float(b_arr[4]), float(b_arr[5])]
+	var local_center := Vector3((b[0] + b[3]) * 0.5, (b[1] + b[4]) * 0.5, (b[2] + b[5]) * 0.5)
+	var prof := kit_profile(kit_id, culture)
+	var bset := {
+		"id": bldg_id,
+		"kit_id": kit_id,
+		"piece_key": piece_key,
+		"profile": prof,
+		"holder": null,
+		"center_world": xform * local_center,
+		"local_bounds": b,
+		"radius": maxf(1.5, 0.5 * Vector2(b[3] - b[0], b[5] - b[2]).length()),
+		"enclosed": bool(lmeta.get("enclosed", false)),
+		"sheltered": bool(lmeta.get("sheltered", false)),
+		"artificial_lights": [],
+		"portal_lights": [],
+		"elec_housings": [],
+		"trad_housings": [],
+		"bulb_mat": null,
+		"halo_mat": null,
+		"fixtures": [],
+		"phase": float((bldg_id.hash() & 0x7fffffff) % 10000) * 0.0017,
+		"active_mode": str(prof["default_mode"]),
+		"pending_info": info,
+	}
+	(rig["buildings"] as Array).append(bset)
+	rig["total_fixtures"] = int(rig["total_fixtures"]) + (lmeta.get("fixtures", []) as Array).size()
+	return bset
+
+
+## a lazy building's lights and fixtures made now (main thread: update_rig)
+static func _materialize(rig: Dictionary, bset: Dictionary) -> void:
+	var info: Dictionary = bset.get("pending_info", {})
+	if info.is_empty():
+		return
+	var built := _add_building_lights_now(rig, info, false)
+	for k: String in ["holder", "artificial_lights", "portal_lights", "elec_housings", "trad_housings", "bulb_mat", "halo_mat", "fixtures"]:
+		bset[k] = built[k]
+
+
+## a lazy building's lights and fixtures freed (it keeps its record)
+static func _dematerialize(bset: Dictionary) -> void:
+	var holder: Node3D = bset.get("holder", null)
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+	bset["holder"] = null
+	for k: String in ["artificial_lights", "portal_lights", "elec_housings", "trad_housings", "fixtures"]:
+		bset[k] = []
+
+
+static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register: bool) -> Dictionary:
 	var kit_id := str(info.get("kit_id", ""))
 	var culture := str(info.get("culture", ""))
 	var piece_key := str(info.get("piece_key", ""))
@@ -907,6 +976,8 @@ static func add_building_lights(rig: Dictionary, info: Dictionary) -> Dictionary
 		"phase": phase_seed,
 		"active_mode": str(prof["default_mode"]),
 	}
+	if not register:
+		return bset
 	var b_list: Array = rig["buildings"]
 	b_list.append(bset)
 	rig["total_fixtures"] = int(rig["total_fixtures"]) + art_lights.size()
@@ -936,18 +1007,28 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 	var active_buildings := 0
 	var active_art := 0
 	var active_port := 0
+	var lazy := bool(rig.get("lazy", false))
+	var full_m := float(rig.get("full_m", FULL_DIST_M))
+	var fade_m := float(rig.get("fade_m", FADE_DIST_M))
 
 	var b_list: Array = rig.get("buildings", [])
 	for b in b_list:
 		var bset: Dictionary = b
-		var holder: Node3D = bset.get("holder", null)
-		if holder == null or not is_instance_valid(holder):
-			continue
-
 		var c_world: Vector3 = bset["center_world"]
 		var rad := float(bset["radius"])
 		var edge_dist := maxf(0.0, cam_pos.distance_to(c_world) - rad)
-		var dist_gain := 1.0 - _smoothstep(FULL_DIST_M, FADE_DIST_M, edge_dist)
+		var dist_gain := 1.0 - _smoothstep(full_m, fade_m, edge_dist)
+		var holder: Node3D = bset.get("holder", null)
+		if lazy:
+			var built := holder != null and is_instance_valid(holder)
+			if not built and dist_gain > 0.002:
+				_materialize(rig, bset)
+				holder = bset.get("holder", null)
+			elif built and edge_dist > fade_m * 1.6:
+				_dematerialize(bset)
+				continue
+		if holder == null or not is_instance_valid(holder):
+			continue
 
 		var eff_mode := resolve_mode(str(bset["kit_id"]), override_mode)
 		bset["active_mode"] = eff_mode

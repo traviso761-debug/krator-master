@@ -1,0 +1,70 @@
+{
+  "biome": "swhighlands",
+  "station": "coast",
+  "page": "biomes/swhighlands/dist/swhighlands-coast.html",
+  "box": [
+    416,
+    -1040,
+    896,
+    -560
+  ],
+  "hero_view": {
+    "name": "The flysch platforms",
+    "pos": [
+      621.43,
+      7.65,
+      -795
+    ],
+    "target": [
+      711.43,
+      -0.5,
+      -815
+    ],
+    "agl": 4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The northern sea arch",
+      "pos": [
+        736.65,
+        2.4,
+        -812
+      ],
+      "target": [
+        636.73,
+        7.84,
+        -820
+      ],
+      "agl": 2.4,
+      "wet": true
+    },
+    {
+      "name": "The flysch platforms",
+      "pos": [
+        621.43,
+        7.65,
+        -795
+      ],
+      "target": [
+        711.43,
+        -0.5,
+        -815
+      ],
+      "agl": 4,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 9,
+    "instances": 2814,
+    "buckets": 3,
+    "triangles": 68091,
+    "materials": 9,
+    "textures": 2,
+    "records": 547,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

@@ -7,7 +7,9 @@ const SkyScript := preload("res://krator/sky.gd")
 const KGroundLayers := preload("res://krator/kground_layers.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const XsLakeFlora := preload("res://xsphere/xs_lake_flora.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaSceneBase := preload("res://xanadu/xa_scene_base.gd")
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
@@ -19,8 +21,8 @@ const KIT_DIR := "res://data/erewhon/kits"
 const EsTown := preload("res://esper/es_town.gd")
 const LAKE_KIT_DIR := "res://data/xanadu-lake/kits"
 const GRID_CELL := 10.0
-const GRID_HALF := 1200.0
-const GRID_N := 241
+const GRID_HALF := 2000.0
+const GRID_N := 401
 const LAKE_LVL := -520.0
 
 var catalog: Dictionary = {}
@@ -41,6 +43,7 @@ var walker: CharacterBody3D = null
 var cam: Camera3D = null
 var ui: KratorHostUI = null
 var crowd: Node3D = null
+var flora: Node3D = null              # xsphere/xs_lake_flora.gd (kept across towns)
 var manifest_kits := {}
 ## the town's KratorMultikitCity (its protos: the lake towns test checks each lot's exact entry, not the #0 fallback)
 var town_city: KratorMultikitCity = null
@@ -236,6 +239,8 @@ func load_town(key: String) -> bool:
 	_build_crowd()
 	if walker != null:
 		_place_walker(0.0, 14.0)
+	if flora != null and cam != null:
+		flora.call("_request", Vector2(cam.global_position.x, cam.global_position.z))
 	_refresh_ui_pois()
 	return true
 
@@ -473,11 +478,7 @@ func _foot_y(x: float, z: float, ry: float, w: float, d: float) -> float:
 ## entry <key>~<tag>, kits/xanadu/mod-menu.json) and v, its kit, its turn and its floor over the lake. Empty when the town has
 ## none (Grēt-Āil keeps the procedural layout below).
 func _page_lots() -> Array:
-	var out: Array = []
-	for L_v: Variant in (current_town.get("lots", []) as Array):
-		var L: Dictionary = (L_v as Dictionary).duplicate()
-		L["y"] = LAKE_LVL + float(L.get("y", 0.0))
-		out.append(L)
+	var out: Array = XsLakeTownBuild.page_lots(current_town)
 	stats["page_lots"] = out.size()
 	return out
 
@@ -605,77 +606,33 @@ func _build_town_architecture() -> void:
 	var lots := _plan_town_lots()
 	# the lake towns' own pack (the fixed pieces they use, the modular menu with its option entries, the Orders' temples:
 	# tools/kit_pack.py --export-glb ... --out godot/data/xanadu-lake/kits, git-ignored) when it is there, else Erewhon's
-	var kdir := LAKE_KIT_DIR if FileAccess.file_exists(LAKE_KIT_DIR + "/xanadu.glb.json") else KIT_DIR
+	var kdir := XsLakeTownBuild.kit_dir()
 	stats["kit_dir"] = kdir
 	# one city for every page-laid town (the lake pack is 0.5 GB: parsed once, not once a town), its protos every town's lots';
 	# a procedural town (Grēt-Āil) takes a city of its own
 	var paged := bool(stats.get("page_lots", 0))
 	var city: KratorMultikitCity = town_city if (paged and town_city != null and town_city.kit_dir == kdir and _city_paged) else null
-	var kits_needed := {}
 	if city == null:
-		city = KratorMultikitCity.new(kdir, "xanadu")
 		_city_paged = paged
 		var every: Array = lots
 		if paged:
 			every = []
 			for t_v: Variant in towns_by_key.values():
 				every.append_array((t_v as Dictionary).get("lots", []) as Array)
-		for L_v: Variant in every:
-			var L: Dictionary = L_v
-			var kit := str(L["kit"])
-			city.only_protos["%s:%s#%d" % [kit, str(L["key"]), int(L["v"])]] = true
-			kits_needed[kit] = true
-		for kid_v: Variant in kits_needed.keys():
-			city.ensure_kit(str(kid_v))
+		city = XsLakeTownBuild.new_city(kdir, every)
 	town_city = city
 	town_lots = lots
-
-	var city_root := city.build_plan({"lots": lots}, {})
-	city_root.name = "Buildings"
-	town_root.add_child(city_root)
-	var rep: Dictionary = city_root.get_meta("report", {})
-	stats["lots_placed"] = int(rep.get("standing_lots", 0))
-	stats["massing_lots"] = int(rep.get("massing_lots", 0))
-	stats["kit_lots"] = stats["lots_placed"] - stats["massing_lots"]
-
-	# Volumetric BoxShape3D colliders per building
-	var body := StaticBody3D.new()
-	body.name = "TownColliders"
-	town_root.add_child(body)
-	for L_v: Variant in lots:
-		var L2: Dictionary = L_v
-		var cs := CollisionShape3D.new()
-		var bs := BoxShape3D.new()
-		bs.size = Vector3(float(L2["w"]) * 0.9, float(L2["h"]), float(L2["d"]) * 0.9)
-		cs.shape = bs
-		cs.transform = Transform3D(Basis(Vector3.UP, float(L2["ry"])), Vector3(float(L2["x"]), float(L2["y"]) + float(L2["h"]) * 0.5, float(L2["z"])))
-		body.add_child(cs)
-		stats["box_colliders"] += 1
+	# the buildings, their colliders and plinths: the lake towns' one builder (xsphere/xs_lake_town_build.gd), as the open world's
+	var st: Dictionary = XsLakeTownBuild.build_buildings(town_root, lots, city, Callable(self, "height_at"))
+	for k: String in st.keys():
+		stats[k] = st[k]
 
 
 
 ## the page's ways (settlements/xanadu-lake: the shore road, the side roads up the slope, the lanes along each bench), draped
-## on the page's ground in packed earth (EsTown.build_streets, the library's earth.floor.packed, triplanar) through a ground
-## adapter on this scene's height_at
-class _LakeGround extends RefCounted:
-	var host: Node = null
-	var meta := {}
-	func height_at(x: float, z: float) -> float:
-		return float(host.call("height_at", x, z))
-
-
+## on the page's ground in packed earth (xsphere/xs_lake_town_build.gd: EsTown.build_streets on this scene's height_at)
 func _build_page_ways() -> void:
-	var ways: Array = current_town.get("ways", []) as Array
-	if ways.is_empty():
-		return
-	var g := _LakeGround.new()
-	g.host = self
-	var es: RefCounted = EsTown.new()
-	es.set("repo_root", ProjectSettings.globalize_path("res://").path_join("..").simplify_path())
-	es.set("ground", g)
-	es.set("laid", {"ways": ways})
-	es.call("build_streets", town_root)
-	stats["street_strips"] = int((es.get("stats") as Dictionary).get("street_strips", 0))
+	stats["street_strips"] = XsLakeTownBuild.build_ways(town_root, current_town.get("ways", []) as Array, Callable(self, "height_at"))
 func _build_azure_dream_monastery() -> void:
 	# Grēt-Āil Hall of Dreaming overlooking the south cove: world-PBR plinth + azure colonnade + 16 sleeping cots
 	var hx := 0.0
@@ -808,57 +765,31 @@ func _strip_trimesh(node: Node) -> void:
 	XaInteriorBuilder.sanitize_runtime_gltf(node)
 
 
+## the Xanadu flora library's plants round the town (xsphere/xs_lake_flora.gd: the Vale's placer and the kit's zones; the
+## owner, 2026-12-08: no stand-in plants). One node for the scene (the library read once, on a worker), kept outside FloraRoot
+## so a town change does not free it: each town hands it its keep-outs and the lattice is laid again round the eye
 func _build_flora() -> void:
-	var bark := StandardMaterial3D.new()
-	bark.albedo_color = Color(0.14, 0.09, 0.06)
-	bark.roughness = 0.9
-	var leaf := StandardMaterial3D.new()
-	leaf.albedo_color = Color(0.06, 0.19, 0.05)
-	leaf.roughness = 0.78
+	if flora == null:
+		flora = XsLakeFlora.new()
+		flora.name = "LakeTownFlora"
+		world_root.add_child(flora)
+		var g: RefCounted = XsLakeFlora.LakeGround.new()
+		g.set("host", self)
+		g.set("level", LAKE_LVL)
+		if not bool(flora.call("setup", self, g, cam)):
+			push_warning("xanadu_lake_town: no flora library (godot/data/xanadu-flora)")
+	flora.call("settle")
+	flora.call("set_town", current_town)
 
-	var xfs: Array = []
-	for j in range(-18, 22):
-		for i in range(-22, 23):
-			var fx := float(i) * 22.0 + (_hash01(i, j) - 0.5) * 12.0
-			var fz := float(j) * 22.0 + (_hash01(j + 13, i) - 0.5) * 12.0
-			if absf(fx) < 195.0 and fz > -15.0 and fz < 260.0:
-				continue
-			var fy := height_at(fx, fz)
-			if fy < LAKE_LVL + 1.0:
-				continue
-			if _hash01(i + 55, j + 77) < 0.28:
-				var sc := 0.85 + _hash01(i + 3, j + 9) * 0.5
-				xfs.append(Transform3D(Basis(Vector3.UP, _hash01(i, j + 11) * TAU).scaled(Vector3(sc, sc, sc)), Vector3(fx, fy - 0.1, fz)))
-	if xfs.is_empty():
-		return
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.2
-	trunk.bottom_radius = 0.34
-	trunk.height = 3.0
-	trunk.radial_segments = 6
-	trunk.material = bark
-	var canopy := SphereMesh.new()
-	canopy.radius = 2.4
-	canopy.height = 3.4
-	canopy.radial_segments = 8
-	canopy.rings = 5
-	canopy.material = leaf
-	for pair: Array in [["LakeTownTrunks", trunk, Vector3(0, 1.5, 0), false], ["LakeTownCanopies", canopy, Vector3(0, 4.0, 0), true]]:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = pair[1]
-		mm.instance_count = xfs.size()
-		for k in range(xfs.size()):
-			var xf: Transform3D = xfs[k]
-			mm.set_instance_transform(k, Transform3D(xf.basis, xf.origin + xf.basis * (pair[2] as Vector3)))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = str(pair[0])
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(pair[3]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = 420.0
-		flora_root.add_child(mmi)
-	stats["trees"] = xfs.size()
 
+## the plants stand round the eye: the lattice applied and centred within the placer's move of it
+func flora_ready() -> bool:
+	if flora == null:
+		return true
+	if int(flora.get("_task")) != -1 or not bool(flora.get("ready_once")):
+		return false
+	var c: Vector2 = flora.get("_centre")
+	return c.distance_to(Vector2(cam.global_position.x, cam.global_position.z)) <= float(XsLakeFlora.MOVE)
 
 func _build_watercraft() -> void:
 	var sp := KratorWatercraftSplineScript.new()
@@ -895,10 +826,14 @@ func _build_crowd() -> void:
 	var specs: Array[Dictionary] = []
 	for i in range(18):
 		var tier: String = ("monk_azure" if i < 12 else "lake_boatman") if is_mon else str(["town", "lake_boatman", "guild", "rich"][i % 4])
-		var z_base := (124.0 if i < 10 else 16.0) if is_mon else (14.0 + float(i % 4) * 18.0)
-		var x0 := -42.0 + float(i % 7) * 14.0
+		# each walks a stretch of one of the town's ways (towns.json, the scene's frame): the shore road, the rows, the stairs
+		var ab := _crowd_leg(i)
+		var a0: Vector2 = ab[0]
+		var a1: Vector2 = ab[1]
+		var x0 := a0.x
+		var z_base := a0.y
 		var y0 := height_at(x0, z_base)
-		var y1 := height_at(x0 + 18.0, z_base + 8.0)
+		var y1 := height_at(a1.x, a1.y)
 		specs.append({
 			"id": "LT_%s_%02d" % [current_key, i],
 			"people": "xanadu",
@@ -908,7 +843,7 @@ func _build_crowd() -> void:
 			"schedules": {
 				"day": [
 					KratorSimCrowdScript._wp(Vector3(x0, y0, z_base), 4.0),
-					KratorSimCrowdScript._wp(Vector3(x0 + 18.0, y1, z_base + 8.0), 4.0),
+					KratorSimCrowdScript._wp(Vector3(a1.x, y1, a1.y), 4.0),
 				],
 			},
 		})
@@ -916,6 +851,20 @@ func _build_crowd() -> void:
 	crowd.set("spawn_batch_per_frame", 2)
 	people_root.add_child(crowd)
 
+
+## a figure's two waypoints: 24 m along a way of the town from a point chosen by the figure's index (never off the town's ways)
+func _crowd_leg(i: int) -> Array:
+	var ways: Array = current_town.get("ways", [])
+	if ways.is_empty():
+		return [Vector2(-20.0 + 6.0 * float(i % 7), 14.0), Vector2(-2.0 + 6.0 * float(i % 7), 22.0)]
+	var w: Dictionary = ways[(i * 7) % ways.size()]
+	var pts: Array = w["pts"]
+	var k := (i * 13) % maxi(1, pts.size() - 1)
+	var a := Vector2(float(pts[k][0]), float(pts[k][1]))
+	var b := Vector2(float(pts[mini(k + 1, pts.size() - 1)][0]), float(pts[mini(k + 1, pts.size() - 1)][1]))
+	var dir := (b - a).normalized() if a.distance_to(b) > 0.5 else Vector2(1.0, 0.0)
+	var p := a.lerp(b, 0.3)
+	return [p, p + dir * 24.0]
 
 # ---------------------------------------------------------------------------------------------------------- Walker, Camera & HUD
 func _setup_walker_and_camera() -> void:
@@ -1033,6 +982,25 @@ func _unhandled_input(ev: InputEvent) -> void:
 			walk_mode = not walk_mode
 		elif k == KEY_H and ui != null:
 			ui.set_chrome_visible(not ui.chrome_visible)
+		elif k == KEY_E and walk_mode:
+			toggle_nearest_door(4.8)
+
+
+func toggle_nearest_door(max_dist: float = 4.8) -> Dictionary:
+	if town_root == null or not is_instance_valid(town_root):
+		return {}
+	var b := town_root.get_node_or_null("Buildings") as Node3D
+	if b == null or not b.has_meta("door_rig"):
+		return {}
+	var viewer_pos := (walker.global_position + Vector3(0.0, 1.0, 0.0)) if (walk_mode and walker != null) else cam.global_position
+	var ro := cam.global_position if cam != null else viewer_pos
+	var rd := (-cam.global_transform.basis.z) if cam != null else Vector3.FORWARD
+	var rig: Dictionary = b.get_meta("door_rig")
+	var ent := KratorKitDoors.find_nearest(rig, viewer_pos, max_dist, ro, rd)
+	if not ent.is_empty():
+		ent["pass_open"] = true
+		KratorKitDoors.toggle_entry(ent, viewer_pos)
+	return ent
 
 
 func _input(ev: InputEvent) -> void:
@@ -1079,18 +1047,31 @@ func _physics_process(dt: float) -> void:
 			_vel_y = 6.2
 	else:
 		_vel_y = maxf(_vel_y - 20.0 * dt, -42.0)
+	var horiz := wish * spd * dt
+	if walker.is_on_floor() and horiz.length_squared() > 1e-6:
+		var kc := walker.move_and_collide(horiz, true)
+		if kc != null and kc.get_normal().y < 0.58:
+			var up_xf := walker.global_transform.translated(Vector3(0.0, 0.65, 0.0))
+			if not walker.test_move(up_xf, horiz):
+				walker.global_position.y += 0.42
 	walker.velocity = Vector3(wish.x * spd, _vel_y, wish.z * spd)
 	walker.move_and_slide()
-	if walker.global_position.y < height_at(walker.global_position.x, walker.global_position.z) - 2.0:
+	if not walker.is_on_floor() and walker.global_position.y < height_at(walker.global_position.x, walker.global_position.z) - 8.5:
 		_place_walker(walker.global_position.x, walker.global_position.z)
 	cam.global_position = walker.global_position + Vector3(0.0, 1.62, 0.0)
 
 
 func _process(dt: float) -> void:
 	cam.rotation = Vector3(pitch, yaw, 0.0)
+	if town_root != null and is_instance_valid(town_root):
+		var b_doors := town_root.get_node_or_null("Buildings") as Node3D
+		if b_doors != null:
+			KratorMultikitCity.update_doors(b_doors, dt)
 	if clock_rate > 0.0 and sky != null:
 		sky.hour = fposmod(sky.hour + dt * clock_rate / 3600.0, 24.0)
 		sky._update()
+	if flora != null:
+		stats["trees"] = int((flora.get("counts") as Dictionary).get("trees", 0))
 	if ui != null:
 		var tname := str(current_town.get("name", current_key)).split(" (")[0]
 		ui.sync_standalone_state("%s (-520 m, Lake Erehwon)" % tname, float(sky.hour), clock_rate, false, false)
@@ -1100,7 +1081,9 @@ func _process(dt: float) -> void:
 			int(stats["watercraft_count"]), int(stats["trees"])]
 		ui.coords_lbl.text = KratorHostUI.format_standalone_coords(cam, height_at(p.x, p.z), null, extra)
 	if _batch_i >= 0 and _batch_i < _batch_jobs.size():
-		_batch_wait -= 1
+		# a shot waits for the plants round its eye (the lattice is laid on a worker)
+		if _batch_wait > 1 or flora_ready():
+			_batch_wait -= 1
 		if _batch_wait <= 0:
 			_capture(str((_batch_jobs[_batch_i] as Dictionary).get("out", "user://lake_shot.png")))
 			_next_batch_job()

@@ -1,0 +1,60 @@
+{
+  "biome": "greenstep",
+  "station": "cloudstep",
+  "source": "biomes/greenstep/PLAN.md (Godot-native 5-terrace Ti-basalt waterfalls, lava-tube rille skylight forge & Vrivolci sanctuary)",
+  "synthetic": "gs_cloudstep",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Terrace IV Cloudstep \u2014 Three Natural Columnar-Basalt Roof Bridges & Chiral Cloud Forest",
+    "pos": [
+      46.0,
+      2602.5,
+      -42.0
+    ],
+    "target": [
+      -4.0,
+      2569.8,
+      14.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Terrace IV Cloudstep \u2014 Three Natural Columnar-Basalt Roof Bridges & Chiral Cloud Forest",
+      "pos": [
+        46.0,
+        2602.5,
+        -42.0
+      ],
+      "target": [
+        -4.0,
+        2569.8,
+        14.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Vrivolci Spiral Trilithon Shrine, Right-Handed Spiral-Trumpets & 6-Limbed Mosshorns",
+      "pos": [
+        -48.0,
+        2602.6,
+        28.0
+      ],
+      "target": [
+        24.0,
+        2595.2,
+        -16.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

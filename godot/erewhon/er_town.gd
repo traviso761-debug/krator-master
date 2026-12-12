@@ -33,7 +33,7 @@ func load_data() -> bool:
 func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int:
 	if str(L.get("key", "")) != "xa_beast_stable":
 		# a hollow kit building (its pack drawn round its interior set item's rooms): its walls, floors and stairs
-		return XaRooms.add_colliders(L, body) if str(L.get("kit", "")) in ["xanadu", "qiblai"] else 0
+		return XaRooms.add_colliders(L, body)
 	var ry: float = float(L.get("ry", 0.0))
 	var o := Vector3(float(L["x"]), float(L["y"]), float(L["z"]))
 	var parts: Array = []   # [local centre, size]

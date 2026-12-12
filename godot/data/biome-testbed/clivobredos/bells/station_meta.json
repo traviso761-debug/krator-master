@@ -1,0 +1,60 @@
+{
+  "biome": "clivobredos",
+  "station": "bells",
+  "source": "biomes/clivobredos/PLAN.md (Godot-native Cliff-Lungs scarp, breath-guild & Talovolci station)",
+  "synthetic": "clivobredos_bells",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Andemouthos Intake Bells & Violet Strainer Fringes Among Hyperjungle Crowns",
+    "pos": [
+      -34.0,
+      534.3,
+      -24.0
+    ],
+    "target": [
+      -12.0,
+      532.5,
+      26.0
+    ],
+    "agl": 5.4,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Andemouthos Intake Bells & Violet Strainer Fringes Among Hyperjungle Crowns",
+      "pos": [
+        -34.0,
+        534.3,
+        -24.0
+      ],
+      "target": [
+        -12.0,
+        532.5,
+        26.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    },
+    {
+      "name": "East Bell Drip-Apron, Draft-Horns & Sump-Sieve Mats",
+      "pos": [
+        58.0,
+        534.1,
+        -22.0
+      ],
+      "target": [
+        86.0,
+        532.0,
+        24.0
+      ],
+      "agl": 5.4,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

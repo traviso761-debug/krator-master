@@ -1,0 +1,75 @@
+{
+  "biome": "savage-hyperjungle",
+  "station": "talon-bluff",
+  "source": "biomes/hyperjungle/PLAN-LANDS.md \u00a79 (Talon Coquina-Bluff coastal hyperjungle station)",
+  "synthetic": "savage_talon_bluff",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Talon Coquina Promontory, Hyperjungle Cliff & Turquoise Lagoon",
+    "pos": [
+      46.0,
+      26.4,
+      40.0
+    ],
+    "target": [
+      -34.0,
+      4.0,
+      16.0
+    ],
+    "agl": 7.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Talon Coquina Promontory, Hyperjungle Cliff & Turquoise Lagoon",
+      "pos": [
+        46.0,
+        26.4,
+        40.0
+      ],
+      "target": [
+        -34.0,
+        4.0,
+        16.0
+      ],
+      "agl": 7.5,
+      "wet": false
+    },
+    {
+      "name": "Coral-Sand Canoe Landing, Coquina Sea-Cliff & Talon Sea Stacks",
+      "pos": [
+        -62.0,
+        7.5,
+        32.0
+      ],
+      "target": [
+        56.0,
+        9.7,
+        58.0
+      ],
+      "agl": 7.5,
+      "wet": false
+    },
+    {
+      "name": "West Headland Beast-Rider Sky-Roost & Reef Pass",
+      "pos": [
+        -136.0,
+        14.2,
+        34.0
+      ],
+      "target": [
+        -26.0,
+        4.0,
+        22.0
+      ],
+      "agl": 7.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-09"
+}

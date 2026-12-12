@@ -1,0 +1,70 @@
+{
+  "biome": "swhighlands",
+  "station": "treeline",
+  "page": "biomes/swhighlands/dist/swhighlands-treeline.html",
+  "box": [
+    832,
+    -40,
+    1312,
+    440
+  ],
+  "hero_view": {
+    "name": "Night: the treeline",
+    "pos": [
+      1284,
+      266.7,
+      200
+    ],
+    "target": [
+      700,
+      151.09,
+      200
+    ],
+    "agl": 6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Night: the treeline",
+      "pos": [
+        1284,
+        266.7,
+        200
+      ],
+      "target": [
+        700,
+        151.09,
+        200
+      ],
+      "agl": 6,
+      "wet": false
+    },
+    {
+      "name": "Night: the treeline",
+      "pos": [
+        1300,
+        269.69,
+        200
+      ],
+      "target": [
+        700,
+        151.09,
+        200
+      ],
+      "agl": 6,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 29,
+    "instances": 24864,
+    "buckets": 5,
+    "triangles": 6616,
+    "materials": 13,
+    "textures": 11,
+    "records": 75,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

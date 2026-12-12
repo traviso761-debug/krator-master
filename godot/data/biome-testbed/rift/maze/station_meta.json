@@ -1,0 +1,116 @@
+{
+  "biome": "rift",
+  "station": "maze",
+  "page": "biomes/rift/dist/rift-maze.html",
+  "box": [
+    -116,
+    -132,
+    324,
+    308
+  ],
+  "hero_view": {
+    "name": "The walled chamber",
+    "pos": [
+      39.38,
+      -14.79,
+      86.4
+    ],
+    "target": [
+      45.38,
+      -15.09,
+      86.56
+    ],
+    "agl": 18.85,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "A collapse doline (from the table)",
+      "pos": [
+        126.85,
+        6.81,
+        121.96
+      ],
+      "target": [
+        112.42,
+        -4.1,
+        109.8
+      ],
+      "agl": 4.88,
+      "wet": false
+    },
+    {
+      "name": "Under the doline (the chamber its roof fell into)",
+      "pos": [
+        125.5,
+        -3.4,
+        111.57
+      ],
+      "target": [
+        109.04,
+        4.81,
+        111.57
+      ],
+      "agl": 21.75,
+      "wet": false
+    },
+    {
+      "name": "A chamber of the maze",
+      "pos": [
+        -17.53,
+        -32.29,
+        170.42
+      ],
+      "target": [
+        -36.61,
+        -31.2,
+        167.56
+      ],
+      "agl": 1.65,
+      "wet": false
+    },
+    {
+      "name": "The Ancient cut gallery (its breach into the maze)",
+      "pos": [
+        131.16,
+        -14.64,
+        -70.01
+      ],
+      "target": [
+        110.47,
+        -14.94,
+        -70.01
+      ],
+      "agl": 1.64,
+      "wet": false
+    },
+    {
+      "name": "The walled chamber",
+      "pos": [
+        39.38,
+        -14.79,
+        86.4
+      ],
+      "target": [
+        45.38,
+        -15.09,
+        86.56
+      ],
+      "agl": 18.85,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 0,
+    "instances": 0,
+    "buckets": 44,
+    "triangles": 562412,
+    "materials": 61,
+    "textures": 0,
+    "records": 55,
+    "errors": 0,
+    "hazards": 16
+  },
+  "page_errors": [],
+  "exported": "2026-12-10"
+}

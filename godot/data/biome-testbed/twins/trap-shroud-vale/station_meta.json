@@ -1,0 +1,101 @@
+{
+  "biome": "twins",
+  "station": "trap-shroud-vale",
+  "page": "biomes/twins/dist/twins-shroudvale.html",
+  "box": [
+    -1116,
+    -2236,
+    -356,
+    -1476
+  ],
+  "hero_view": {
+    "name": "station_hero",
+    "pos": [
+      -649.8,
+      4722.5,
+      -1811
+    ],
+    "target": [
+      -688,
+      4716.4,
+      -1840
+    ],
+    "agl": 8.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "station_hero",
+      "pos": [
+        -649.8,
+        4722.5,
+        -1811
+      ],
+      "target": [
+        -688,
+        4716.4,
+        -1840
+      ],
+      "agl": 8.5,
+      "wet": false
+    },
+    {
+      "name": "The wreckage on the ice",
+      "pos": [
+        -779.75,
+        4715.35,
+        -1784.25
+      ],
+      "target": [
+        -789.44,
+        4714.45,
+        -1792.92
+      ],
+      "agl": 1.7,
+      "wet": false
+    },
+    {
+      "name": "The headwall from the sink",
+      "pos": [
+        -1001.39,
+        4720.54,
+        -2015.18
+      ],
+      "target": [
+        -1241.94,
+        5328.78,
+        -2742.54
+      ],
+      "agl": 1.8,
+      "wet": false
+    },
+    {
+      "name": "The Guide's Needle",
+      "pos": [
+        -555.77,
+        4716.76,
+        -1928.85
+      ],
+      "target": [
+        -474.12,
+        4780.51,
+        -1990.02
+      ],
+      "agl": 1.7,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 12,
+    "instances": 1660,
+    "buckets": 2,
+    "triangles": 18534,
+    "materials": 15,
+    "textures": 7,
+    "records": 26,
+    "errors": 0,
+    "hazards": 1
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

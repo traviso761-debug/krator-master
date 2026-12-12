@@ -57,32 +57,24 @@ const ALIASES := {
 	"lab:anim": "lab:animation",
 	"lab:arms": "lab:arsenal",
 	"lab:jobs": "lab:trade",
+	"native:xanadu-sphere-01": "native:greater-xanadu",
+	"native:xanadu-sphere": "native:greater-xanadu",
+	"native:xanadu-rift": "native:greater-xanadu",   # retired pre-alpha East Rift overworld (xanadu_rift.tscn)
 }
 
 # Rich metadata for known ported cases; any new directory in `res://data/` is also discovered automatically below!
 const CURATED := {
-	# Xanadu sphere 01's drawn world (openworld/xanadu-sphere/handoffs/01-TERRAIN-WORLD.md: the drawn ground, Theodiga's dam in the
-	# Alph's gorge, the lakes in their banks, the station flora and the maquis): xanadu_open.tscn with --drawn, which it reads from
-	# this entry's "args" as from the command line. Its data is the git-ignored bake (bake_drawn_ground.py), so the row shows only
-	# where that has been baked (the owner, 2026-12-08: "the xanadu sphere page in the exe pulls up the old uninterated version")
-	"native:xanadu-sphere-01": {
-		"name": "Xanadu Sphere 01 — the drawn world: Erehwon, Theodiga's dam, Lake Qiblai & Abora",
+	# Greater Xanadu — the drawn open world (xanadu_open.tscn with --drawn): Lake Erehwon and all 32 mounted settlements,
+	# Erehwon City, Caves of Ice, Pher, Thalaba, Theodiga's dam in the Alph's gorge, Lake Qiblai, Opal Valley & Abora.
+	"native:greater-xanadu": {
+		"name": "Greater Xanadu — Erehwon, Lake Erehwon, Theodiga's Dam, Lake Qiblai & Abora",
 		"section": "openworld",
 		"source": "openworld/xanadu-sphere",
 		"tag": "New",
 		"scene": "res://xanadu_open.tscn",
 		"args": ["--drawn"],
 		"data_dir": "res://data/xanadu-drawn",
-		"blurb": "Sphere 01's drawn world at 1:30 with Abora's lens: the drawn ground and its gorges, Theodiga's dam spanning the Alph's cut, the lakes held in their banks, the station flora, the uplands' maquis, the trails and the towns at their drawn points.",
-	},
-	"native:xanadu-sphere": {
-		"name": "Xanadu Sphere — Erehwon, Theodiga, Gihon, Opal, Oidong, Twins, God's Hearth & Catch",
-		"section": "openworld",
-		"source": "openworld/xanadu-sphere",
-		"tag": "New",
-		"scene": "res://xanadu_sphere.tscn",
-		"data_dir": "res://data/xanadu-sphere",
-		"blurb": "Combined 6-polygon Functional Xanadu Sphere (1,160 x 886 km): live [T] subregion look & terrain tuner, [P] trade & diplomacy everywhere, delivered GLB setpieces across all 6 polygons, caravans & lake watercraft, and direct 1:1 entry into Erehwon, Qiblai, Gihon, Strongbow, Opal Valley & Longsong."
+		"blurb": "Greater Xanadu at 1:30 with Abora's lens: Erehwon City and the Caves of Ice, all 32 Lake Erehwon towns, islands & sanctuaries with horizon LODs, Theodiga's dam spanning the Alph's gorge, Lake Qiblai, Opal Valley, trails, flora & lush valley meadows.",
 	},
 	"stream:world-oidong-highrift": {
 		"name": "Xanadu, Oidong & the High Rift",
@@ -155,15 +147,6 @@ const CURATED := {
 		"scene": "res://xanadu_lake_town.tscn",
 		"data_dir": "res://data/xanadu-lake",
 		"blurb": "All 20 Erehwon Lake Towns plus Grēt-Āil (Order of the Azure Dream Hall of Dreaming & fishermonk wharf), live-switchable on fitted Lake Erehwon shores.",
-	},
-	"native:xanadu-rift": {
-		"name": "East Rift & Xanadu Province Overworld",
-		"section": "openworld",
-		"source": "godot/xanadu_rift.gd",
-		"tag": "Godot Native · Overworld",
-		"scene": "res://xanadu_rift.tscn",
-		"data_dir": "res://data/sim",
-		"blurb": "Province overworld connecting Lake Erehwon, Qiblai, Strongbow Scarp, Lāitwāl, Gihon, the Marches watch forts, and the Catch-Bowl Gateway, with live pack-glyptodont Great Caravans and Fifth accounting.",
 	},
 	"native:strongbow": {
 		"name": "Strongbow — Cliff Arcology & Scarp Lift",
@@ -656,12 +639,15 @@ const SKIP_DIRS := {
 	"lizardmen": true,
 	"m1_slice": true,
 	"sky": true,
+	"south-sites": true,
 	"strongbow": true,
 	"vehicles": true,
 	"west-rift-sphere": true,
 	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
-	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); sphere 01's row is curated
+	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); Greater Xanadu's row is curated
 	"xanadu-ground": true,
+	"xanadu-lods": true,
+	"xanadu-sphere": true,     # retired alpha sphere data dir (table & masks read by Greater Xanadu, not a separate Gallery card)
 	"xanadu-strip": true,
 	"world-lod": true,
 }

@@ -1,0 +1,60 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.061,
+    0.888
+   ],
+   "seam_before": [
+    0.929,
+    6.489
+   ],
+   "source_size": [
+    1024,
+    668
+   ]
+  },
+  "options": {
+   "band": 0.004,
+   "dark_gloss": 0.0,
+   "delight": 0.0,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": true,
+   "lift": 0.0,
+   "mute": 0.0,
+   "normal_strength": 0.3,
+   "pattern": false,
+   "rough": 0.85,
+   "rough_var": 0.1,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "paint",
+  "id": "xanadu-atitlan/harbour-sails",
+  "metal": 0,
+  "pattern": true,
+  "roughness": 0.85,
+  "scale": [
+   4.6,
+   3
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "harbour-sails.png",
+  "generator": "kits/xanadu/tools/xat_murals.js (recipe harboursails, palette harboursails), procedural",
+  "licence": "generated for this project",
+  "sha1": "789e8f34cdf452e2b9adaaabaae313fadef52c54"
+ }
+}

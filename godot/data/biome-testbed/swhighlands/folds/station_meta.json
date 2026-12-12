@@ -1,0 +1,55 @@
+{
+  "biome": "swhighlands",
+  "station": "folds",
+  "page": "biomes/swhighlands/dist/swhighlands.html",
+  "box": [
+    -248,
+    392,
+    232,
+    872
+  ],
+  "hero_view": {
+    "name": "The water gap",
+    "pos": [
+      204,
+      35.4,
+      538
+    ],
+    "target": [
+      -940,
+      25.54,
+      775
+    ],
+    "agl": 7.46,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The water gap",
+      "pos": [
+        204,
+        35.4,
+        538
+      ],
+      "target": [
+        -940,
+        25.54,
+        775
+      ],
+      "agl": 7.46,
+      "wet": false
+    }
+  ],
+  "stats": {
+    "items": 17,
+    "instances": 11265,
+    "buckets": 2,
+    "triangles": 74876,
+    "materials": 19,
+    "textures": 14,
+    "records": 51,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09"
+}

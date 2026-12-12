@@ -1,0 +1,60 @@
+{
+  "biome": "greatchasm",
+  "station": "deep",
+  "source": "biomes/greatchasm/PLAN.md (Godot-native 12.8 km bone-dry failed rift graben, dual Sill post, CO2 hollows & halite-sifters)",
+  "synthetic": "greatchasm_deep",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Deep (-1,180 m) \u2014 Komatiite Furnace Pavement, White CO2 Salt Hollows & 5.7 m Halite-Sifters",
+    "pos": [
+      -64.0,
+      -1174.1,
+      24.0
+    ],
+    "target": [
+      4.0,
+      -1181.9,
+      -24.0
+    ],
+    "agl": 6.6,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Deep (-1,180 m) \u2014 Komatiite Furnace Pavement, White CO2 Salt Hollows & 5.7 m Halite-Sifters",
+      "pos": [
+        -64.0,
+        -1174.1,
+        24.0
+      ],
+      "target": [
+        4.0,
+        -1181.9,
+        -24.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    },
+    {
+      "name": "Scarlet-Flushing Ember Mats, Pancake-Flaked Obsidian & Rift Fault Walls",
+      "pos": [
+        22.0,
+        -1174.3,
+        -18.0
+      ],
+      "target": [
+        68.0,
+        -1181.4,
+        36.0
+      ],
+      "agl": 6.6,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-10"
+}

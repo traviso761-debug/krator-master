@@ -1,0 +1,64 @@
+{
+  "biome": "ringisles",
+  "station": "windward-spice-bay",
+  "page": "biomes/ringisles/dist/ringisles.html",
+  "box": [
+    360,
+    424,
+    920,
+    984
+  ],
+  "hero_view": {
+    "name": "The mangrove lagoon",
+    "pos": [
+      647.56,
+      2.6,
+      688.84
+    ],
+    "target": [
+      632.35,
+      6.02,
+      727.96
+    ],
+    "agl": 2.6,
+    "wet": true
+  },
+  "views": [
+    {
+      "name": "The mangrove lagoon",
+      "pos": [
+        647.56,
+        1.7,
+        688.84
+      ],
+      "target": [
+        632.35,
+        6.02,
+        727.96
+      ],
+      "agl": 1.7,
+      "wet": true
+    }
+  ],
+  "stats": {
+    "items": 51,
+    "instances": 46694,
+    "buckets": 8,
+    "triangles": 425505,
+    "materials": 126,
+    "textures": 107,
+    "records": 1275,
+    "errors": 0
+  },
+  "page_errors": [],
+  "exported": "2026-12-09",
+  "geyser_records": {
+    "geysers": [],
+    "springs": [],
+    "mud": [],
+    "fumaroles": [],
+    "ice_towers": [],
+    "ice_caves": [],
+    "bay_vents": []
+  }
+}
