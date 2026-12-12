@@ -97,6 +97,19 @@ static func noise_texture() -> ImageTexture:
 
 
 static var _last_aridity := 0.0
+static var _noise_bound: Texture2D = null
+
+
+## the noise's sampler global, bound once. A sampler global set again (even to the same texture) marks every material that
+## reads it dirty, and each one's uniform set is rebuilt on the render thread, drawn or hidden: set_climate called it every
+## frame through KratorAir.update, and with the open world's station builders and Theodiga's kit (thousands of materials
+## reading the stack) it was 22 ms of the Xanadu sphere's 24 ms of render CPU (tests/xanadu_open_perf.gd --ablate, 2026-12-11)
+static func bind_noise() -> void:
+	var t := noise_texture()
+	if _noise_bound == t:
+		return
+	_noise_bound = t
+	RenderingServer.global_shader_parameter_set("k_weather_noise", t)
 static var _last_wind_ang := 0.0
 
 
@@ -104,7 +117,7 @@ static var _last_wind_ang := 0.0
 static func apply(spec: Dictionary) -> void:
 	var k := clampf(float(spec.get("weather", 0.0)), 0.0, 1.5)
 	if k > 0.0:
-		RenderingServer.global_shader_parameter_set("k_weather_noise", noise_texture())
+		bind_noise()
 	_last_aridity = clampf(float(spec.get("aridity", 0.0)), 0.0, 1.0)
 	_last_wind_ang = float(spec.get("wind_angle", _last_wind_ang))
 	RenderingServer.global_shader_parameter_set("k_weather", Vector4(k, clampf(float(spec.get("wet", 0.0)), 0.0, 1.0), _last_aridity, _last_wind_ang))
@@ -118,7 +131,7 @@ static func set_wet(k: float, wet: float) -> void:
 # full climate update for arid/desert hosts: strength, wetness, aridity (0 temperate .. 1 desert), and wind vector
 static func set_climate(k: float, wet: float, aridity: float, wind := Vector2(1.0, 0.0)) -> void:
 	if k > 0.0:
-		RenderingServer.global_shader_parameter_set("k_weather_noise", noise_texture())
+		bind_noise()
 	_last_aridity = clampf(aridity, 0.0, 1.0)
 	if wind.length_squared() > 1e-6:
 		_last_wind_ang = atan2(wind.y, wind.x)

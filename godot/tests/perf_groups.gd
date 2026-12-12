@@ -1,9 +1,13 @@
 extends RefCounted
 ## The scene's drawn load split by group, for the perf gate's render-CPU hunt (tests/xanadu_open_perf.gd --groups): every
-## GeometryInstance3D visible in the tree, keyed by its first two names under the scene root ("flora/Flora_..." keyed by the
-## first name and the node name's stem). Per group: nodes, surfaces (a surface of a drawn node is a draw call before culling
-## and shadows), instances (a multimesh's visible instances, 1 for a mesh), and shadow casters. Counts, not timings: the split
-## says where the render CPU's work comes from, the gate's render_cpu_ms what it costs.
+## GeometryInstance3D visible in the tree, keyed by the first DEPTH names of its parents under the scene root, each cut to its
+## stem. Per group: nodes, surfaces (a surface of a drawn node is a draw call before culling and shadows), instances (a
+## multimesh's visible instances, 1 for a mesh), and shadow-casting surfaces. Counts, not timings: the split says where the
+## render CPU's work comes from, the gate's render_cpu_ms what it costs. The counts are the renderer's input, so a headless
+## run gives them too.
+
+
+const DEPTH := 4
 
 
 static func count(scene: Node) -> Dictionary:
@@ -13,25 +17,47 @@ static func count(scene: Node) -> Dictionary:
 
 
 static func _key(scene: Node, n: Node) -> String:
+	# the first DEPTH names under the scene root, each cut to its stem (Flora_<tile>_<n> -> Flora; MM_<key> -> MM; @Node@12 ->
+	# Node), so the groups stay a handful per container
 	var path := str(scene.get_path_to(n)).split("/")
-	var a := path[0] if path.size() > 0 else "?"
-	var b := ""
-	if path.size() > 1:
-		b = path[1]
-		# a node's own name's stem (Flora_<tile>_<n> -> Flora; MM_<key> -> MM): the groups stay a handful
+	var parts: Array = []
+	for i in mini(path.size() - 1, DEPTH):
+		var b: String = path[i].trim_prefix("@")
 		var cut := b.find("_")
 		if cut > 0:
 			b = b.left(cut)
 		var d := b.find("@")
 		if d > 0:
 			b = b.left(d)
-		b = b.rstrip("0123456789")
-	return a + ("/" + b if b != "" else "")
+		parts.append(b.rstrip("0123456789"))
+	if parts.is_empty():
+		parts.append(str(n.name).get_slice("_", 0))
+	return "/".join(parts)
 
 
 static func _walk(scene: Node, n: Node, out: Dictionary) -> void:
 	if n is Node3D and not (n as Node3D).visible:
 		return
+	# what costs the render CPU besides draws: lights (a shadowed omni or spot renders its own shadow map), particles, skeletons,
+	# reflection probes, decals
+	var extra := ""
+	if n is Light3D and not (n is DirectionalLight3D):
+		extra = "shadow_lights" if (n as Light3D).shadow_enabled else "lights"
+	elif n is DirectionalLight3D:
+		extra = "sun_lights"
+	elif n is GPUParticles3D or n is CPUParticles3D:
+		extra = "particles"
+	elif n is Skeleton3D:
+		extra = "skeletons"
+	elif n is ReflectionProbe:
+		extra = "probes"
+	elif n is Decal:
+		extra = "decals"
+	if extra != "":
+		var ke := _key(scene, n)
+		if not out.has(ke):
+			out[ke] = {"nodes": 0, "surfaces": 0, "instances": 0, "shadow_surfaces": 0}
+		out[ke][extra] = int((out[ke] as Dictionary).get(extra, 0)) + 1
 	if n is GeometryInstance3D:
 		var gi := n as GeometryInstance3D
 		var surf := 0

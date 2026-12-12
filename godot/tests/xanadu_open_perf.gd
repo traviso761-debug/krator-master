@@ -9,10 +9,19 @@ extends SceneTree
 ## (frame time p50) at every stop and hour; the 1% worst frame is reported beside it. With --drawn the plants and the sward are
 ## on (P5): each stop waits for them to stand, a fifth stop (meadow) is in the open country where they are thickest, and each
 ## result carries the trees, clusters and blades drawn.
+## THE JUMP SETTLE (the owner, 2026-12-11; tests/xanadu_open_perf.md): the gate teleports the camera kilometres between stops,
+## which no player does (no teleport: travel is walking, riding or the clock). For about 15 s after such a jump the engine
+## loses about 16 ms of main thread on a third of the frames while the plants drawn round the old stop give way to the new
+## (inside the render server or driver: no script time, the plants' own work 3-6 us a frame). So after each jump to a new stop
+## the gate waits JUMP_SETTLE_S seconds after everything has settled before it measures (--jump-settle=<s> to change it, 0
+## to see the stall). The hours at one stop are not jumps. The plants' main-thread work is still held to FLORA_US_MAX.
 
 const GATE_FPS := 50.0
 const WARM := 120
 const MEASURE := 360
+const JUMP_SETTLE_S := 20.0        # seconds after a jump to a new stop, once settled, before the warm-up (see above)
+var jump_settle_s := JUMP_SETTLE_S
+var jump_until := 0                # msec: the settle's end, after a jump
 
 var scene: Node3D = null
 var region: RefCounted = null
@@ -47,9 +56,20 @@ func _snap() -> Dictionary:
 		"pipe_draw": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW),
 		"pipe_spec": Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION),
 		"objects": Performance.get_monitor(Performance.OBJECT_COUNT),
+		"nodes": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		"phys_active": Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS),
+		"phys_pairs": Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS),
+		"phys_islands": Performance.get_monitor(Performance.PHYSICS_3D_ISLAND_COUNT),
 		"vram_tex": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
 		"render_cpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu(), 0.1),
 		"render_gpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()), 0.1)}
+	# the plants' lattice: in flight, its centre (a centre that keeps moving is a lattice recomputed and applied again)
+	var fl: Object = scene.get("flora")
+	if fl != null:
+		s["flora_task"] = 1 if int(fl.get("_task")) != -1 else 0
+		s["flora_cx"] = snappedf((fl.get("_centre") as Vector2).x, 1.0)
+		s["flora_eye"] = snappedf((fl.call("_eye") as Vector2).x, 1.0)
+		s["flora_us"] = int((fl.get("process_us") as Dictionary).get("all", 0))
 	var rs: Dictionary = region.get("stats")
 	for k: String in ["ground_chunks", "tiles_loaded", "lakes_drawn", "streams_drawn", "sites_loaded", "collision_moves"]:
 		s[k] = int(rs.get(k, 0))
@@ -132,6 +152,8 @@ func _make_stops() -> void:
 func _process(_dt: float) -> bool:
 	if scene == null:
 		return false
+	if abl_i >= 0:
+		return _ablate_step()
 	if region == null:
 		region = scene.get("region")
 		if region == null:
@@ -144,6 +166,8 @@ func _process(_dt: float) -> bool:
 				stops = stops.filter(func(s: Array) -> bool: return keep.has(str(s[0])))
 			elif a.begins_with("--hours="):
 				hours = Array(a.get_slice("=", 1).split(",")).map(func(h: String) -> float: return float(h))
+			elif a.begins_with("--jump-settle="):
+				jump_settle_s = float(a.get_slice("=", 1))
 		scene.set("clock_rate", 0.0)
 		job = -1
 		_next()
@@ -155,6 +179,12 @@ func _process(_dt: float) -> bool:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
 			print("  settled in %d ms %s at eye %s -> %s" % [Time.get_ticks_msec() - settle_t0, JSON.stringify(_life()), str(st0[1]), str(st0[2])])
+			# a jump to a new stop (its first hour): the engine's post-jump stall plays out before the warm-up
+			if job % hours.size() == 0 and jump_settle_s > 0.0:
+				jump_until = Time.get_ticks_msec() + int(jump_settle_s * 1000.0)
+				print("  jump settle: %.0f s before measuring (JUMP_SETTLE_S)" % jump_settle_s)
+		return false
+	if Time.get_ticks_msec() < jump_until:
 		return false
 	wait += 1
 	if wait <= WARM:
@@ -175,7 +205,9 @@ func _process(_dt: float) -> bool:
 	t_prev = now
 	# THE HITCHES: what changed over a long frame (pipelines compiled, ground chunks or tiles or water streamed, the main
 	# thread's own time against the GPU's)
+	_hide_tiles()
 	var snap := _snap()
+	flora_us_max = maxi(flora_us_max, int(snap.get("flora_us", 0)))
 	# the monitors read a frame late: the spike before this frame takes this frame's process and physics times
 	if not spikes.is_empty() and int((spikes[-1] as Dictionary)["frame"]) == times.size() - 1:
 		spikes[-1]["process_next_ms"] = snap["process_ms"]
@@ -185,11 +217,15 @@ func _process(_dt: float) -> bool:
 		for k: String in snap.keys():
 			if not k.ends_with("_ms") and snap[k] != spike_prev.get(k, snap[k]):
 				d[k] = snap[k] - spike_prev.get(k, 0)
-		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d})
+		spikes.append({"frame": times.size(), "ms": snappedf(ms, 0.1), "process_ms": snap["process_ms"], "physics_ms": snap["physics_ms"], "render_cpu_ms": snap["render_cpu_ms"], "render_gpu_ms": snap["render_gpu_ms"], "prev_gpu_ms": spike_prev.get("render_gpu_ms", 0.0), "parts_us": ((scene.get("metrics") as Dictionary).get("last_us", {}) as Dictionary).duplicate(), "phases": ph_last.duplicate(), "changed": d, "phys": [snap["phys_active"], snap["phys_pairs"], snap["phys_islands"], snap["nodes"], snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0), snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 1.0), snap.get("flora_us", 0)]})
 	spike_prev = snap
 	if times.size() < MEASURE:
 		return false
 	_finish_job()
+	# --ablate: after the last stop, at its pose, each group hidden in turn and the render CPU measured without it
+	if job + 1 >= stops.size() * hours.size() and (OS.get_cmdline_user_args().has("--ablate") or OS.get_cmdline_user_args().has("--ablate=settings")) and abl_i < 0:
+		_ablate_start()
+		return false
 	_next()
 	if job >= stops.size() * hours.size():
 		_report()
@@ -198,7 +234,251 @@ func _process(_dt: float) -> bool:
 	return false
 
 
+## THE ABLATION (the render-CPU hunt, 2026-12-11): the groups under the scene and its anchor (and one level into the terrain
+## and the water), each hidden for ABL_FRAMES after ABL_WARM, its render CPU and frame time against the baseline's (measured
+## first and last, so a drift shows). A group is hidden and its processing stopped, so what falls is its drawing and its
+## per-frame work (material parameters set, buffers uploaded) together
+const ABL_WARM := 60
+const ABL_FRAMES := 150
+var abl_i := -1
+var abl: Array = []                    # [name, Node3D or null for the baseline]
+var abl_wait := 0
+var abl_cpu: Array = []
+var abl_ms: Array = []
+var abl_gpu: Array = []
+var abl_prims: Array = []
+var abl_t := 0
+var abl_res: Array = []
+
+
+func _ablate_start() -> void:
+	abl = [["(baseline)", null]]
+	var anchor: Node3D = scene.get("anchor")
+	var cands: Array = []
+	for c: Node in scene.get_children():
+		if c is Node3D and c != anchor and not (c is Camera3D):
+			cands.append(c)
+	for c: Node in anchor.get_children():
+		if c is Node3D:
+			cands.append(c)
+			if str(c.name) in ["GodsHearthSites", "OidongHighRiftSites", "OpalValleySites", "TheodigaLevels"]:
+				for k: Node in c.get_children():
+					if k is Node3D:
+						cands.append(k)
+	if OS.get_cmdline_user_args().has("--ablate=settings"):
+		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
+	for c: Node3D in cands:
+		if c.visible:
+			abl.append([str(scene.get_path_to(c)), c])
+	# the render settings, each turned off in turn (a string entry: the setting's name)
+	var env: Environment = _env()
+	var vp := root.get_viewport()
+	var sun := _sun()
+	var st := {"sdfgi": env.sdfgi_enabled if env else null, "vol_fog": env.volumetric_fog_enabled if env else null,
+		"ssr": env.ssr_enabled if env else null, "ssao": env.ssao_enabled if env else null, "ssil": env.ssil_enabled if env else null,
+		"glow": env.glow_enabled if env else null, "fog": env.fog_enabled if env else null, "msaa_3d": vp.msaa_3d,
+		"taa": vp.use_taa, "scaling_3d": vp.scaling_3d_scale, "sun_shadow": sun.shadow_enabled if sun else null,
+		"sun_mode": sun.directional_shadow_mode if sun else null, "sun_max": sun.directional_shadow_max_distance if sun else null,
+		"objects_in_frame": Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)}
+	print("  render state: ", JSON.stringify(st))
+	results[-1]["render_state"] = st
+	for k: String in ["sdfgi", "vol_fog", "ssr", "ssao", "ssil", "glow", "msaa", "sun_shadow", "sky_process", "root_process", "everything", "skip:super", "skip:rebase", "skip:region", "skip:air", "skip:water", "skip:town", "skip:strongbow", "skip:gate", "ground:1", "ground:2", "ground:4", "ground:8", "ground:16", "ground:31"]:
+		abl.append([k, k])
+	abl.append(["(baseline again)", null])
+	abl_i = 0
+	abl_wait = 0
+	abl_cpu = []
+	abl_ms = []
+	abl_gpu = []
+	abl_prims = []
+	print("  ablating %d groups at the last stop" % (abl.size() - 2))
+
+
+func _env() -> Environment:
+	var sky: Object = scene.get("sky")
+	if sky != null and sky.get("env") is Environment:
+		return sky.get("env")
+	var we := root.get_viewport().world_3d.environment if root.get_viewport().world_3d else null
+	return we
+
+
+func _sun() -> DirectionalLight3D:
+	var sky: Object = scene.get("sky")
+	return sky.get("sun") as DirectionalLight3D if sky != null else null
+
+
+var abl_saved: Variant = null
+
+
+## a render setting off (on = false) or back as it was (on = true); a setting's per-frame owner may set it again, so it is
+## set every frame while measured
+func _setting(k: String, on: bool) -> void:
+	var env := _env()
+	var vp := root.get_viewport()
+	var sun := _sun()
+	match k:
+		"sdfgi":
+			if env: env.sdfgi_enabled = abl_saved if on else false
+		"vol_fog":
+			if env: env.volumetric_fog_enabled = abl_saved if on else false
+		"ssr":
+			if env: env.ssr_enabled = abl_saved if on else false
+		"ssao":
+			if env: env.ssao_enabled = abl_saved if on else false
+		"ssil":
+			if env: env.ssil_enabled = abl_saved if on else false
+		"glow":
+			if env: env.glow_enabled = abl_saved if on else false
+		"msaa":
+			vp.msaa_3d = abl_saved if on else Viewport.MSAA_DISABLED
+		"sun_shadow":
+			if sun: sun.shadow_enabled = abl_saved if on else false
+		"root_process":
+			scene.set_process(on)
+		_ when k.begins_with("ground:"):
+			var gm: ShaderMaterial = (scene.get("region") as Object).get("mat_ground")
+			gm.set_shader_parameter("perf_off", 0 if on else int(k.substr(7)))
+		_ when k.begins_with("skip:"):
+			var ps: Dictionary = scene.get("perf_skip")
+			if on:
+				ps.erase(k.substr(5))
+			else:
+				ps[k.substr(5)] = true
+		"everything":
+			scene.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+			for c: Node in scene.get_children():
+				if c is Node3D and not (c is Camera3D):
+					(c as Node3D).visible = on
+		"sky_process":
+			var sky: Node = scene.get("sky") as Node
+			if sky: sky.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+func _setting_get(k: String) -> Variant:
+	var env := _env()
+	match k:
+		"sdfgi": return env.sdfgi_enabled if env else false
+		"vol_fog": return env.volumetric_fog_enabled if env else false
+		"ssr": return env.ssr_enabled if env else false
+		"ssao": return env.ssao_enabled if env else false
+		"ssil": return env.ssil_enabled if env else false
+		"glow": return env.glow_enabled if env else false
+		"msaa": return root.get_viewport().msaa_3d
+		"sun_shadow": return _sun().shadow_enabled if _sun() else false
+	return null
+
+
+func _ablate_step() -> bool:
+	var e: Array = abl[abl_i]
+	if e[1] is String:
+		if abl_wait == 0:
+			abl_saved = _setting_get(e[1])
+		_setting(e[1], false)
+	elif abl_wait == 0 and e[1] != null:
+		(e[1] as Node3D).visible = false
+		(e[1] as Node3D).process_mode = Node.PROCESS_MODE_DISABLED
+	abl_wait += 1
+	var now := Time.get_ticks_usec()
+	if abl_wait > ABL_WARM:
+		abl_cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) + RenderingServer.get_frame_setup_time_cpu())
+		abl_ms.append(float(now - abl_t) / 1000.0)
+		abl_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+		abl_prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+	abl_t = now
+	if abl_cpu.size() < ABL_FRAMES:
+		return false
+	abl_cpu.sort()
+	abl_ms.sort()
+	abl_gpu.sort()
+	var cpu: float = abl_cpu[abl_cpu.size() / 2]
+	var ms: float = abl_ms[abl_ms.size() / 2]
+	var gpu: float = abl_gpu[abl_gpu.size() / 2]
+	abl_prims.sort()
+	var prims: float = abl_prims[abl_prims.size() / 2]
+	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01)})
+	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims)])
+	if e[1] is String:
+		_setting(e[1], true)
+	elif e[1] != null:
+		(e[1] as Node3D).visible = true
+		(e[1] as Node3D).process_mode = Node.PROCESS_MODE_INHERIT
+	abl_i += 1
+	abl_wait = 0
+	abl_cpu = []
+	abl_ms = []
+	abl_gpu = []
+	abl_prims = []
+	if abl_i >= abl.size():
+		results[-1]["ablation"] = abl_res
+		abl_i = -2
+		_next()
+		_report()
+		quit(1 if fails > 0 else 0)
+		return true
+	return false
+
+
+## --hide=<name>[,<name>]: those groups (a child of the scene or its anchor, by name) hidden and not processed for the whole
+## run: a cost that comes and goes (one stop after another) is found by halving the groups, where --ablate measures too late
+var _hid := false
+func _hide_groups() -> void:
+	if _hid:
+		return
+	_hid = true
+	for a: String in OS.get_cmdline_user_args():
+		# --hide-vis= only hides, --hide-proc= only stops processing: which half of a hidden group's cost it is
+		if not (a.begins_with("--hide=") or a.begins_with("--hide-vis=") or a.begins_with("--hide-proc=")):
+			continue
+		var vis := not a.begins_with("--hide-proc=")
+		var proc := not a.begins_with("--hide-vis=")
+		var want := a.get_slice("=", 1).split(",")
+		var anchor: Node = scene.get("anchor")
+		for par: Node in [scene, anchor]:
+			for c: Node in par.get_children():
+				if str(c.name) in want and c is Node3D:
+					if vis:
+						(c as Node3D).visible = false
+					if proc:
+						c.process_mode = Node.PROCESS_MODE_DISABLED
+					print("  hidden for the run: ", scene.get_path_to(c))
+
+
+## --hide-tiles=<part>[;<part>]: the plants' tiles whose key holds a part ("ug|" the floor's clusters, "@s" the near heroes
+## and their shadow casters, "@h" the hero ring, "|1@" the mid trees) hidden, each frame (the lattice makes new ones)
+var _tiles_listed := false
+func _hide_tiles() -> void:
+	var fl: Object = scene.get("flora")
+	if fl == null:
+		return
+	for a: String in OS.get_cmdline_user_args():
+		if not a.begins_with("--hide-tiles="):
+			continue
+		var want := a.get_slice("=", 1).split(";")
+		var pools: Dictionary = fl.get("tile_pools")
+		if not _tiles_listed and times.size() == 1:
+			_tiles_listed = true
+			var in_pool := {}
+			for tk: String in pools.keys():
+				for m: Variant in (pools[tk] as Array):
+					in_pool[m] = true
+			var other := {}
+			for c: Node in (fl as Node).get_children():
+				if not in_pool.has(c):
+					var k := "%s %s vis=%s" % [c.get_class(), str(c.name).left(18), str((c as Node3D).visible if c is Node3D else "-")]
+					other[k] = int(other.get(k, 0)) + 1
+			print("  flora children outside the tiles: ", JSON.stringify(other))
+		for tkey: String in pools.keys():
+			for w: String in want:
+				if tkey.contains(w):
+					for m: Variant in (pools[tkey] as Array):
+						(m as Node3D).visible = false
+
+
 func _next() -> void:
+	_hide_groups()
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--flora-stall-test=") and scene.get("flora") != null:
+			(scene.get("flora") as Node).set_meta("perf_stall_us", int(a.get_slice("=", 1)))
 	job += 1
 	wait = 0
 	times = []
@@ -254,6 +534,13 @@ func _life() -> Dictionary:
 	return d
 
 
+## THE PLANTS' MAIN-THREAD WORK after a jump (the coordinator, 2026-12-11): the flora's _process may take no more than
+## FLORA_US_MAX in any measured frame (its lattice is built on a worker; a build or swap on the main thread would show here).
+## The negative: --flora-stall-test=<us> makes the flora busy-wait that long a frame, and the stop must fail
+const FLORA_US_MAX := 3000
+var flora_us_max := 0
+
+
 func _finish_job() -> void:
 	var st: Array = stops[job / hours.size()]
 	var hr: float = hours[job % hours.size()]
@@ -266,16 +553,21 @@ func _finish_job() -> void:
 	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var name := "%s-%02d%02d" % [str(st[0]), int(hr), int(round(fmod(hr, 1.0) * 60.0))]
 	var img: Image = root.get_viewport().get_texture().get_image()
-	img.save_png(out_dir.path_join(name + ".png"))
+	if img != null:   # (headless: no image; a --groups split still counts)
+		img.save_png(out_dir.path_join(name + ".png"))
 	# a window that stops drawing (occluded, minimised) still ticks: its frame times and shots mean nothing
 	var drawn := Engine.get_frames_drawn() - drawn0
-	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95)
+	var flora_ok := flora_us_max <= FLORA_US_MAX
+	if not flora_ok:
+		print("FLORA %s %.2f h: the plants' main-thread work reached %d us in a frame (at most %d)" % [str(st[0]), hr, flora_us_max, FLORA_US_MAX])
+	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95) and flora_ok
 	if not good:
 		fails += 1
 	var rs: Dictionary = region.get("stats")
 	results.append({"stop": st[0], "hour": hr, "fps_p50": snappedf(fps, 0.1), "ms_p50": snappedf(p50, 0.01), "ms_p99": snappedf(p99, 0.01),
 		"draw_calls": dc, "primitives": prims, "chunks": int(rs.get("ground_chunks", 0)), "shot": name + ".png", "frames_drawn": drawn, "pass": good,
-		"life": _life(), "spikes": spikes.duplicate()})
+		"life": _life(), "flora_us_max": flora_us_max, "spikes": spikes.duplicate()})
+	flora_us_max = 0
 	for sp: Dictionary in spikes:
 		print("    spike frame %d: %.1f ms phases %s (gpu %.1f ms) %s" % [int(sp["frame"]), float(sp["ms"]), JSON.stringify(sp["phases"]), float(sp["render_gpu_ms"]), JSON.stringify(sp["changed"])])
 	spikes = []
