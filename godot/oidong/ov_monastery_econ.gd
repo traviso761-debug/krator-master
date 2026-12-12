@@ -87,6 +87,9 @@ const DRAWN_STORES := {
 	"granary": ["ward.granary-w.k0.bins", "ward.granary-w.k1.oil-tea", "ward.granary-w.k2.loft"],
 	"printing_house": ["ward.printing-house.k1.loft", "ward.printing-house.k0.blocks"],
 	"refectory_hall": ["wp.k1.e.kitchen", "wp.k1.oe.stores"],
+	# (with the bins and sacks laid in the converted rooms, 2026-12-11: the caravanserai's store and host's room, the stalls)
+	"caravanserai": ["ward.caravanserai.k0.s.store", "ward.caravanserai.k0.s.merchants", "ward.caravanserai.k1.w.host"],
+	"market": ["ward.market.k0.stalls", "ward.market.k0.tea", "ward.market.k0.scribes"],
 }
 ## what share of a store piece's box (its catalog w x h x d) its goods fill, by its kind (a cask is round, a jar narrows,
 ## a rack of casks has air between them); its kg the m3 at 1100 kg/m3, the most a stored good weighs packed (salt)
@@ -261,6 +264,8 @@ var govern_enabled := true
 var spoil_enabled := true
 var staff_fn: Callable = Callable()     # (depot id) -> people at work there now (the people's sim); unset: full crews
 var carter_fn: Callable = Callable()    # (cart idx) -> its carter is with it and on shift; unset: always
+var open_fn: Callable = Callable()      # (point) -> the nearest open ground to it, if it is inside a building; unset: itself
+var route_fn: Callable = Callable()     # (from, to) -> [points] a cart's way over the ward's open ground; unset: a midpoint
 var carried_fn: Callable = Callable()   # () -> {good: kg} the porters carry now (counted in the holdings)
 var _next_hour_min := -1.0
 var player_inv: RefCounted = null
@@ -485,10 +490,10 @@ func _spawn_carts() -> void:
 
 
 func _cart_wait_bay(idx: int, is_hand: bool) -> Vector3:
-	if is_hand:
-		return Vector3(-136.0, -7.5, -138.0)
-	# Dedicated Caravanserai Cart Yard bays spaced 6.5 m apart (>= 4.8 m headway)
-	return Vector3(122.0 + float(idx) * 6.5, -7.5, -188.0)
+	var v := Vector3(-136.0, -7.5, -138.0) if is_hand else Vector3(122.0 + float(idx) * 6.5, -7.5, -188.0)
+	# (Dedicated Caravanserai Cart Yard bays spaced 6.5 m apart (>= 4.8 m headway); the yard's line runs through the
+	# stables, so a bay inside a building stands on the open ground nearest it)
+	return open_fn.call(v) if open_fn.is_valid() else v
 
 
 func _spawn_initial_caravans() -> void:
@@ -934,9 +939,15 @@ func _dispatch_idle_cart(ct: Dictionary) -> void:
 
 func _route_cart_to(ct: Dictionary, dest: Vector3, next_state: String) -> void:
 	var p0: Vector3 = ct["pos"]
-	var mid := Vector3(0.5 * (p0.x + dest.x), -7.5, minf(p0.z, dest.z) - 8.0)
-	var pts := [p0, mid, dest]
-	var total_len := p0.distance_to(mid) + mid.distance_to(dest)
+	var pts: Array = []
+	if route_fn.is_valid():
+		pts = route_fn.call(p0, dest)
+	if pts.size() < 2:
+		var mid := Vector3(0.5 * (p0.x + dest.x), -7.5, minf(p0.z, dest.z) - 8.0)
+		pts = [p0, mid, dest]
+	var total_len := 0.0
+	for k in range(1, pts.size()):
+		total_len += (pts[k] as Vector3).distance_to(pts[k - 1] as Vector3)
 	ct["route"] = pts
 	ct["route_len"] = maxf(0.1, total_len)
 	ct["depart_min"] = clock_min

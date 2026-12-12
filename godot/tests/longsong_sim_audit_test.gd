@@ -157,6 +157,7 @@ func _run() -> void:
 				staffed_day["%d|%s" % [day, dep]] = true
 		if t % 10 == 0:
 			_seat_checks(people, t)
+			_cart_checks(t)
 		if t % 60 == 0:
 			var hold: Dictionary = me.call("get_total_holdings")
 			for g3: Variant in hold:
@@ -332,11 +333,25 @@ func _seat_checks(people: Array, t: int) -> void:
 			_off("C11 stacked", "%d people stand on one spot (%s) at minute %d" % [int(stood[k2]), k2, t])
 
 
+## C12: no cart inside a building (they drove a straight line through a midpoint until 2026-12-11; now the ward's open
+## ground; the audit reads it every ten minutes)
+func _cart_checks(t: int) -> void:
+	var mon: RefCounted = ms.get("monastery")
+	for ct_v: Variant in (me.get("carts") as Array):
+		var ct: Dictionary = ct_v
+		if not (str(ct["state"]) in ["to_pickup", "to_deliver", "to_wait", "to_return"]):
+			continue
+		var pos: Vector3 = ct["pos"]
+		var r: Dictionary = mon.call("room_at", mon.call("to_world", pos + Vector3(0.0, 0.6, 0.0)), 0.0)
+		if not r.is_empty():
+			_off("C12 cart indoors", "cart %d (%s) in %s at (%.1f, %.1f, %.1f), minute %d" % [int(ct["idx"]), str(ct["state"]), str(r["id"]), pos.x, pos.y, pos.z, t])
+
+
 func _report() -> void:
 	print("==== Longsong sim audit: %d days, %d people ====" % [days, (ms.get("people") as Array).size()])
 	var rules := ["H1 day fixed", "H2 two clocks", "C1 teleport", "C2 cart hop", "C6a stuck walking", "C7 work", "C8 off bed",
 		"C8 housed past beds", "C9 meals", "I1 lost", "I2 teleport", "I3 used remote", "I4 over containers", "I4 no containers",
-		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade", "C10 seats", "C11 stacked"]
+		"I5 cart over", "I5 no mass limit", "I7 conjured", "G1 ungoverned", "S1 no spoilage", "M1 money books", "T1 trade", "C10 seats", "C11 stacked", "C12 cart indoors"]
 	for r: String in rules:
 		if found.has(r):
 			fails += 1

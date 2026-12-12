@@ -25,6 +25,7 @@ const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const KSeats := preload("res://krator/kseats.gd")
+const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 ## the acts sat for where a place's room has seats, and what each is sat for (krator/kseats.gd's purposes); sat for
 ## with no seat free, they are stood for (a diner waits for a place at the tables)
 const SIT_FOR := {"EAT": "eat", "MEAL": "eat", "TEA": "drink", "PRAY": "sit", "STUDY_IN": "sit", "READ_IN": "sit", "STUDY": "sit"}
@@ -80,6 +81,9 @@ var festival := {"week": 7, "day": 6, "cycle": 1}
 var astar := AStar3D.new()
 var node_pos := PackedVector3Array()
 var _grid := {}           # Vector2i -> PackedInt32Array of node indices (8 m cells)
+var node_blocked := PackedByteArray()   # 1: an aisle node under a converted room's new piece (the exporter's blocked_nodes)
+var ward_nodes := PackedInt32Array()    # the lower ward's open ground (nodes tagged 'ward'): where a cart may go
+var cart_astar := AStar3D.new()         # the carts' graph: the ward's open ground and the steps between its terraces
 var place_node := {}      # place id -> node index
 var _spot_node := {}      # "place|i" -> node index
 var _kora_nodes: Array = []   # [angle, node] round the ring
@@ -132,6 +136,8 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 	beds = data.get("beds", [])
 	festival = data.get("festival", {"week": 7, "day": 6, "cycle": 1})
 	_build_graph()
+	_build_cart_graph()
+	_draw_conversions()
 
 	var world: Dictionary = data.get("world", {})
 	for r_v: Variant in (world.get("roles", []) as Array):
@@ -241,6 +247,25 @@ func bind_econ(p_econ: Node3D) -> void:
 	econ.set("staff_fn", Callable(self, "staff_at"))
 	econ.set("carter_fn", Callable(self, "carter_with"))
 	econ.set("carried_fn", Callable(self, "carried"))
+	econ.set("route_fn", Callable(self, "cart_route"))
+	econ.set("open_fn", Callable(self, "open_ground"))
+	# the bays the carts load at and the carts standing at them: on the open ground (the cart yard's line ran through the
+	# caravanserai's stables, the printing house's bay was in its dispatch room)
+	for dep_v: Variant in (econ.get("depots") as Dictionary).values():
+		var dep: Dictionary = dep_v
+		if str(dep.get("kind", "")) != "hall" and dep.get("bay") is Vector3:
+			# (and one the open ground does not reach, as the caravanserai's court behind its gate room: at the cell nearest it
+			# that the carts reach)
+			var bay := open_ground(dep["bay"])
+			var nb := _nearest_ward(bay, _main_comp)
+			if nb >= 0 and not _clear_leg(node_pos[nb], bay):
+				bay = node_pos[nb]
+			dep["bay"] = bay
+	for ct_v: Variant in (econ.get("carts") as Array):
+		var ct: Dictionary = ct_v
+		ct["pos"] = open_ground(ct["pos"])
+		if (ct.get("route", []) as Array).size() == 1:
+			ct["route"] = [ct["pos"]]
 	for ci in range(carters.size()):
 		(people[carters[ci]] as Dictionary)["cart"] = ci
 	# the stores held in the store furniture drawn in their rooms
@@ -292,6 +317,148 @@ func _build_graph() -> void:
 		var b := int(e[1])
 		if a != b and not astar.are_points_connected(a, b):
 			astar.connect_points(a, b, true)
+	node_blocked.resize(nodes.size())
+	node_blocked.fill(0)
+	for bi_v: Variant in (data.get("blocked_nodes", []) as Array):
+		node_blocked[int(bi_v)] = 1
+		astar.set_point_disabled(int(bi_v), true)
+
+
+## the carts' graph (2026-12-11; they drove a straight line through a midpoint, through the buildings): the ward's open
+## ground only, its 4 m cells and the steps between the three terraces, none of it inside a room (the exporter's ward
+## cells are the open ground's). A cart routes on it from the cell nearest where it is to the cell nearest its bay.
+func _build_cart_graph() -> void:
+	var nodes: Array = data.get("nodes", [])
+	var is_ward := PackedByteArray()
+	is_ward.resize(nodes.size())
+	for i in range(nodes.size()):
+		if str((nodes[i] as Array)[4]) == "ward":
+			is_ward[i] = 1
+			ward_nodes.append(i)
+			cart_astar.add_point(i, node_pos[i])
+	for e_v: Variant in (data.get("edges", []) as Array):
+		var e: Array = e_v
+		var a := int(e[0])
+		var b := int(e[1])
+		if a != b and is_ward[a] == 1 and is_ward[b] == 1 and not cart_astar.are_points_connected(a, b):
+			cart_astar.connect_points(a, b, true)
+	for s0: int in ward_nodes:
+		if _ward_comp.has(s0):
+			continue
+		var st: Array = [s0]
+		_ward_comp[s0] = s0
+		while not st.is_empty():
+			var u: int = st.pop_back()
+			for nb2: int in cart_astar.get_point_connections(u):
+				if not _ward_comp.has(nb2):
+					_ward_comp[nb2] = s0
+					st.append(nb2)
+	var sizes := {}
+	for k2: Variant in _ward_comp:
+		sizes[_ward_comp[k2]] = int(sizes.get(_ward_comp[k2], 0)) + 1
+	for c2: Variant in sizes:
+		if _main_comp < 0 or int(sizes[c2]) > int(sizes[_main_comp]):
+			_main_comp = int(c2)
+	metrics["cart_graph"] = ward_nodes.size()
+
+
+## `v` if it is out of doors, else the open ground (a ward cell) nearest it
+func open_ground(v: Vector3) -> Vector3:
+	if monastery == null or (monastery.call("room_at", monastery.call("to_world", v + Vector3(0.0, 0.6, 0.0)), 0.3) as Dictionary).is_empty():
+		return v
+	var best := v
+	var bd := INF
+	for ni: int in ward_nodes:
+		var w := node_pos[ni]
+		var d := Vector2(w.x - v.x, w.z - v.z).length_squared() + (w.y - v.y) * (w.y - v.y) * 4.0
+		if d < bd and (monastery.call("room_at", monastery.call("to_world", w + Vector3(0.0, 0.6, 0.0)), 0.3) as Dictionary).is_empty():
+			bd = d
+			best = w
+	return best
+
+
+## a cart's way from `a` to `b` (page frame): from the open cell nearest `a` to the one nearest `b` that the same ground
+## reaches (the caravanserai's court is behind its gate room: a cart for it unloads on the ground outside), [a, the cells
+## between, b], the first and last legs kept only where they cross no room
+func cart_route(a: Vector3, b: Vector3) -> Array:
+	var na := _nearest_ward(a, -1)
+	var nb := _nearest_ward(b, int(_ward_comp.get(na, -1)))
+	var out: Array = []
+	if na < 0 or nb < 0:
+		return [a, b]
+	if _clear_leg(a, node_pos[na]):
+		out.append(a)
+	var ids := cart_astar.get_id_path(na, nb)
+	# (the straight runs kept to their ends: a point only where the way turns)
+	for k in range(ids.size()):
+		var v := node_pos[ids[k]]
+		if k > 0 and k < ids.size() - 1:
+			var d0 := (v - node_pos[ids[k - 1]]).normalized()
+			var d1 := (node_pos[ids[k + 1]] - v).normalized()
+			if d0.dot(d1) > 0.999:
+				continue
+		out.append(v)
+	if _clear_leg(node_pos[nb], b):
+		out.append(b)
+	if out.size() == 1:
+		out.append(out[0])
+	return out
+
+
+var _ward_comp := {}   # ward node -> its piece of the open ground (the carts' graph's connected parts)
+var _main_comp := -1   # the largest piece: the lower ward's three terraces and their steps
+
+
+func _nearest_ward(v: Vector3, comp: int) -> int:
+	var best := -1
+	var bd := INF
+	for ni: int in ward_nodes:
+		if comp >= 0 and int(_ward_comp.get(ni, -2)) != comp:
+			continue
+		var w := node_pos[ni]
+		var d := Vector2(w.x - v.x, w.z - v.z).length_squared() + (w.y - v.y) * (w.y - v.y) * 4.0
+		if d < bd:
+			bd = d
+			best = ni
+	return best
+
+
+## the straight way from p to q (page frame) crosses no room
+func _clear_leg(p: Vector3, q: Vector3) -> bool:
+	if monastery == null:
+		return true
+	var n := int(ceil(p.distance_to(q) / 1.0))
+	for k in range(n + 1):
+		var t := float(k) / float(maxi(1, n))
+		if not (monastery.call("room_at", monastery.call("to_world", p.lerp(q, t) + Vector3(0.0, 0.6, 0.0)), 0.0) as Dictionary).is_empty():
+			return false
+	return true
+
+
+## the converted rooms' new pieces (the exporter's `conversions`: bunks and cots where the homes lacked berths, bins and
+## sacks where the stores lacked room) drawn in the case, on its floor, on the indoor layer
+func _draw_conversions() -> void:
+	var convs: Array = data.get("conversions", [])
+	var mnode: Variant = monastery.get("node") if monastery != null else null
+	if convs.is_empty() or not (mnode is Node3D):
+		return
+	var keys := {}
+	for c_v: Variant in convs:
+		for p_v: Variant in ((c_v as Dictionary)["pieces"] as Array):
+			keys[str((p_v as Array)[0])] = true
+	if not KitPiece.catalog_preload(keys.keys()):
+		push_warning("ov_monastery_sim: the catalog props for the converted rooms did not load")
+		return
+	var holder := Node3D.new()
+	holder.name = "ConvertedRooms"
+	(mnode as Node3D).add_child(holder)
+	var n := 0
+	for c_v: Variant in convs:
+		for p_v: Variant in ((c_v as Dictionary)["pieces"] as Array):
+			var p: Array = p_v
+			if KitPiece.place_catalog(holder, str(p[0]), Vector3(float(p[2]), float(p[3]), float(p[4])), float(p[5]), true) != null:
+				n += 1
+	metrics["converted_drawn"] = n
 
 
 ## the graph node nearest a point, a node on the same level (within 3 m) before any other
@@ -308,6 +475,8 @@ func nearest_node(v: Vector3) -> int:
 				if cell == null:
 					continue
 				for ni: int in (cell as PackedInt32Array):
+					if node_blocked.size() > ni and node_blocked[ni] == 1:
+						continue
 					var w := node_pos[ni]
 					var d := Vector2(w.x - v.x, w.z - v.z).length_squared()
 					var dy := absf(w.y - v.y)
