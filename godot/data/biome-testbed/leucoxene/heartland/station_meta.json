@@ -1,0 +1,60 @@
+{
+  "biome": "leucoxene",
+  "station": "heartland",
+  "source": "biomes/leucoxene/PLAN.md (UVA-photocatalytic TiO2 anatase rinds fixing N2 -> NH3 under morning frost film, strictly horizontal dishes/shelves/tables, bare black H2O2 collars, fall-line green partner tails, saltpeter hollows & 6-limbed salt-lickers)",
+  "synthetic": "lx_heartland",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "Titanium Heartland (+5,180 m) \u2014 High-Ti Basalt Tables, Rust-Red Iron-Eater Seams & Saltpeter Scrape Camp",
+    "pos": [
+      -12.0,
+      5199.6,
+      -48.0
+    ],
+    "target": [
+      24.0,
+      5176.1,
+      56.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "Titanium Heartland (+5,180 m) \u2014 High-Ti Basalt Tables, Rust-Red Iron-Eater Seams & Saltpeter Scrape Camp",
+      "pos": [
+        -12.0,
+        5199.6,
+        -48.0
+      ],
+      "target": [
+        24.0,
+        5176.1,
+        56.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Collapsed Rille Wall \u2014 Multi-Tiered Horizontal Anatase Shelf Brackets & Morning Salt-Licker Hexapods",
+      "pos": [
+        -46.0,
+        5197.4,
+        -68.0
+      ],
+      "target": [
+        -44.0,
+        5174.0,
+        24.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

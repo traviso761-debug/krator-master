@@ -1,0 +1,75 @@
+{
+  "biome": "ancientsvalley",
+  "station": "yards",
+  "source": "biomes/ancientsvalley/PLAN.md & PLAN-ANOMALIES.md (Godot-native T0/T1-KSHELL/T2-Impostor/T3-Horizon multi-tier metropolis port, 5-stage feral rooftop/rebar/stilled-ring flora, Ancient Engines, transit, keepers, extraplanars & physics anomalies)",
+  "synthetic": "av_yards",
+  "box": [
+    -640.0,
+    -640.0,
+    640.0,
+    640.0
+  ],
+  "hero_view": {
+    "name": "The Yards From the North Flank \u2014 8-Siding Freight Bench, Roundhouse, Ancient Halls, Engines & Amber Smog",
+    "pos": [
+      -220.0,
+      226.8,
+      -380.0
+    ],
+    "target": [
+      60.0,
+      212.4,
+      -20.0
+    ],
+    "agl": 16.5,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Yards From the North Flank \u2014 8-Siding Freight Bench, Roundhouse, Ancient Halls, Engines & Amber Smog",
+      "pos": [
+        -220.0,
+        226.8,
+        -380.0
+      ],
+      "target": [
+        60.0,
+        212.4,
+        -20.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "The Turntable & 12-Stall Roundhouse \u2014 Rusted Freight Consists, Gantry Cranes & Industrial Keepers",
+      "pos": [
+        -24.0,
+        226.5,
+        -88.0
+      ],
+      "target": [
+        60.0,
+        212.4,
+        -24.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    },
+    {
+      "name": "Corrosive Spill Ground \u2014 Sunken Oily-Acid Pool, Slag Heaps, Pipe Racks & Yusar Salvage Team",
+      "pos": [
+        -92.0,
+        226.4,
+        44.0
+      ],
+      "target": [
+        -145.0,
+        211.8,
+        88.0
+      ],
+      "agl": 16.5,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

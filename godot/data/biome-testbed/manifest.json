@@ -1,10 +1,396 @@
 {
   "format": "krator-biome-testbed",
   "version": 1,
-  "generated": "2026-12-11T07:20:55",
-  "biome_count": 67,
-  "station_count": 350,
+  "generated": "2026-12-11T13:07:59",
+  "biome_count": 69,
+  "station_count": 357,
   "biomes": [
+    {
+      "id": "ancientsvalley",
+      "name": "Ancient's Valley",
+      "source": "biomes/ancientsvalley",
+      "default_station": "overlook",
+      "region_note": "Cataclysm-scarred megalopolis & eigenweapon-wounded basin overlay across the NW/SW Lowlands (-26 to +415 m, 1.54 to 1.61 atm, Af/Cfa/Csa): ~800-1,056 ruined Metropolis towers across 16 architectural families & 7 ruin states preserved via multi-tier T0 Hero / T1 KSHELL raymarched relief / T2 Impostor / T3 Horizon LOD, cyclopean Ancient Engines (Gyre, Strider, Hive, Star, Iris), elevated transit viaducts, industrial rail yards, Soleri farm-pod honeycombs & aqueducts, non-Euclidean & time-stasis anomalies (The Stilled Ground, Radiation Domes, Spatial Bend), 5-stage feral rooftop/rebar/stilled-ring flora, rigged Keeper automatons, Extraplanar entities, and Yusar/Carcosa/Henge salvage cordons.",
+      "sky_preset": {
+        "turbidity": 3.25,
+        "mie": 0.0124,
+        "hour": 14.8,
+        "fog_density": 0.00022,
+        "grass_tint": [
+          0.24,
+          0.46,
+          0.24
+        ]
+      },
+      "stations": [
+        {
+          "id": "overlook",
+          "name": "The Overlook (+84 m) \u2014 Ruined Megalopolis Skyline, Drowned Lake Inlet, Transit Viaducts, Gyre & Dead Lobe",
+          "summary": "East shelf ridge (+83.8 m, 1.58 atm, Af, px 457,907) overlooking city1 (Babel) & the drowned Valley Lake (+17.4 m): multi-tier T0/T1/T2 ruined skyscrapers on a 17-deg street grid, twin elevated transit viaducts, cargo rail & street vehicle wrecks, cyclopean Gyre & Strider Engines, vitrified Dead Lobe radiation scar, non-Euclidean House threshold, 5-stage feral rooftop banyans & rebar lianas, Keeper walkers, Extraplanars, and salvage cordons.",
+          "source_page": "biomes/ancientsvalley",
+          "world_path": "res://data/biome-testbed/ancientsvalley/overlook/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ancientsvalley/overlook/far_terrain.json",
+          "ready": true,
+          "box": [
+            -640.0,
+            -640.0,
+            640.0,
+            640.0
+          ],
+          "hero_view": {
+            "name": "The Overlook \u2014 Ruined Megalopolis Skyline, Babel Lakefront, Elevated Transit Viaducts & Gyre Engine",
+            "pos": [
+              260.0,
+              111.3,
+              -190.0
+            ],
+            "target": [
+              -480.0,
+              30.0,
+              420.0
+            ],
+            "agl": 16.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Overlook \u2014 Ruined Megalopolis Skyline, Babel Lakefront, Elevated Transit Viaducts & Gyre Engine",
+              "pos": [
+                260.0,
+                111.3,
+                -190.0
+              ],
+              "target": [
+                -480.0,
+                30.0,
+                420.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "Residential Street Canyon \u2014 T0 Ruined Skyscrapers, Rebar Lianas, Street Wrecks & Patrolling Keeper",
+              "pos": [
+                46.0,
+                104.2,
+                -52.0
+              ],
+              "target": [
+                -180.0,
+                65.7,
+                120.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "The Dead Lobe \u2014 Vitrified Melt-Glass Scar, Cherenkov Shimmer, Bleached Snags & Salvage Cordon",
+              "pos": [
+                370.0,
+                111.9,
+                -110.0
+              ],
+              "target": [
+                540.0,
+                86.2,
+                -140.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "The Viaduct Over the Drowned NW Inlet \u2014 Extraplanar Shore Portal & Sunken Piers",
+              "pos": [
+                -80.0,
+                90.7,
+                -290.0
+              ],
+              "target": [
+                -320.0,
+                19.8,
+                -540.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.22,
+          "understory_density": 0.16,
+          "landform": "karst",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "stilled",
+          "name": "The Stilled Ground (-26 m) \u2014 Concentric Time-Stasis Basin, Intact Held Core & Outward Rings of Decay",
+          "summary": "Dry vitrified time-weapon blast basin (-25.9 m, 1.61 atm, Csa, px 398,965, strictly zero lake water): concentric KANOM time-stasis field ramping from an untouched frozen Held Core (rate 1e-4, 100% intact towers, clean Ancient pavement, frozen mid-air birds & keepers, zero wind sway) outward through slow-time sapling/gutted rings to 45 m veteran feral hypertrees, fallen stumps, and melt-glass craters on the outer rim.",
+          "source_page": "biomes/ancientsvalley",
+          "world_path": "res://data/biome-testbed/ancientsvalley/stilled/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ancientsvalley/stilled/far_terrain.json",
+          "ready": true,
+          "box": [
+            -640.0,
+            -640.0,
+            640.0,
+            640.0
+          ],
+          "hero_view": {
+            "name": "The Rim Looking In \u2014 Concentric Rings of Decay Across the Dry Vitrified Basin Into the Intact Held Core",
+            "pos": [
+              0.0,
+              -5.8,
+              -480.0
+            ],
+            "target": [
+              0.0,
+              -23.1,
+              420.0
+            ],
+            "agl": 16.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Rim Looking In \u2014 Concentric Rings of Decay Across the Dry Vitrified Basin Into the Intact Held Core",
+              "pos": [
+                0.0,
+                -5.8,
+                -480.0
+              ],
+              "target": [
+                0.0,
+                -23.1,
+                420.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "The Edge of the Hold \u2014 Abrupt Stasis Boundary Between Overgrown Ruins and Frozen Intact Towers",
+              "pos": [
+                0.0,
+                -9.0,
+                165.0
+              ],
+              "target": [
+                0.0,
+                -23.1,
+                420.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "Inside the Held Core \u2014 Untouched Ancient Plaza, Frozen Mid-Stride Keeper & Motionless Flyers",
+              "pos": [
+                -24.0,
+                -9.0,
+                385.0
+              ],
+              "target": [
+                18.0,
+                -23.1,
+                465.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "The Core Looking Out \u2014 Pristine Foreground Towers Against Outward Bands of Feral Ruin",
+              "pos": [
+                0.0,
+                -9.0,
+                435.0
+              ],
+              "target": [
+                0.0,
+                -21.8,
+                -360.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.12,
+          "understory_density": 0.1,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.06
+        },
+        {
+          "id": "terraces",
+          "name": "The Terraces (+330 m) \u2014 Soleri Farm Belt, 3-Arch Aqueduct, Overgrown Hex Pod Honeycombs & Far City Below",
+          "summary": "South-facing Soleri planned farm belt (+330.4 m, 1.54 atm, Cfa, px 455,899) 18 km north of city1: 25-module 3-arch contour aqueduct, watertower & pumphouse, four 19-pod hexagonal glass growing-dome honeycombs smothered under 3D faceted vine blankets, Civic Hub ring town, lattice power-pylon lines, 2.5 m contour-stepped escaped crop & orchard thickets, and rusted far-city skyscraper prisms across the hazy valley floor below.",
+          "source_page": "biomes/ancientsvalley",
+          "world_path": "res://data/biome-testbed/ancientsvalley/terraces/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ancientsvalley/terraces/far_terrain.json",
+          "ready": true,
+          "box": [
+            -640.0,
+            -640.0,
+            640.0,
+            640.0
+          ],
+          "hero_view": {
+            "name": "The Terraces \u2014 Soleri Civic Hub, Overgrown Hex Growing-Pod Honeycombs & Rusted Metropolis Skyline Below",
+            "pos": [
+              -185.0,
+              355.0,
+              -210.0
+            ],
+            "target": [
+              40.0,
+              337.3,
+              260.0
+            ],
+            "agl": 16.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Terraces \u2014 Soleri Civic Hub, Overgrown Hex Growing-Pod Honeycombs & Rusted Metropolis Skyline Below",
+              "pos": [
+                -185.0,
+                355.0,
+                -210.0
+              ],
+              "target": [
+                40.0,
+                337.3,
+                260.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "Honeycomb of Growing Pods \u2014 Geodesic Glass Domes Smothered Under 3D Vine Blankets & Escaped Crops",
+              "pos": [
+                -145.0,
+                349.7,
+                42.0
+              ],
+              "target": [
+                -235.0,
+                328.4,
+                115.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "The 3-Arch Contour Aqueduct, Pumphouse, Watertower & Lattice Pylon Line",
+              "pos": [
+                -120.0,
+                351.8,
+                -165.0
+              ],
+              "target": [
+                20.0,
+                342.7,
+                -238.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.26,
+          "understory_density": 0.2,
+          "landform": "mesa",
+          "stats": {},
+          "outcrop_density": 0.08
+        },
+        {
+          "id": "yards",
+          "name": "The Yards (+210 m) \u2014 Industrial Superblocks, 8-Siding Rail Bench, Roundhouse Turntable, Engines & Oily Smog",
+          "summary": "Heavy industrial district (+209.8 m, 1.56 atm, Af, px 470,921, amber industrial smog & pH 2.5 oily acid rain): 495 m superblocks housing all 12 Ancient industrial hall classes plus the Hive, Star & Iris Engines, 8-siding graded freight rail yard with 12-stall roundhouse & 13 m turntable, tank farms, pipe racks, slag heaps, 5 sunken corrosive spill pools, industrial Keeper patrols, and Yusar salvage teams.",
+          "source_page": "biomes/ancientsvalley",
+          "world_path": "res://data/biome-testbed/ancientsvalley/yards/world.json",
+          "far_terrain_path": "res://data/biome-testbed/ancientsvalley/yards/far_terrain.json",
+          "ready": true,
+          "box": [
+            -640.0,
+            -640.0,
+            640.0,
+            640.0
+          ],
+          "hero_view": {
+            "name": "The Yards From the North Flank \u2014 8-Siding Freight Bench, Roundhouse, Ancient Halls, Engines & Amber Smog",
+            "pos": [
+              -220.0,
+              226.8,
+              -380.0
+            ],
+            "target": [
+              60.0,
+              212.4,
+              -20.0
+            ],
+            "agl": 16.5,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Yards From the North Flank \u2014 8-Siding Freight Bench, Roundhouse, Ancient Halls, Engines & Amber Smog",
+              "pos": [
+                -220.0,
+                226.8,
+                -380.0
+              ],
+              "target": [
+                60.0,
+                212.4,
+                -20.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "The Turntable & 12-Stall Roundhouse \u2014 Rusted Freight Consists, Gantry Cranes & Industrial Keepers",
+              "pos": [
+                -24.0,
+                226.5,
+                -88.0
+              ],
+              "target": [
+                60.0,
+                212.4,
+                -24.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            },
+            {
+              "name": "Corrosive Spill Ground \u2014 Sunken Oily-Acid Pool, Slag Heaps, Pipe Racks & Yusar Salvage Team",
+              "pos": [
+                -92.0,
+                226.4,
+                44.0
+              ],
+              "target": [
+                -145.0,
+                211.8,
+                88.0
+              ],
+              "agl": 16.5,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.1,
+          "understory_density": 0.1,
+          "landform": "breccia",
+          "stats": {},
+          "outcrop_density": 0.08
+        }
+      ]
+    },
     {
       "id": "arachnoids",
       "name": "Arachnoid Canyons",
@@ -11412,6 +11798,248 @@
             "hazards": 46
           },
           "outcrop_density": 0.35
+        }
+      ]
+    },
+    {
+      "id": "leucoxene",
+      "name": "Leucoxene",
+      "source": "biomes/leucoxene",
+      "default_station": "upper-lee",
+      "region_note": "High-altitude UVA-photocatalytic anatase (TiO2) band (+4,480 to +5,950 m, 0.91 to 0.76 atm, ET/Dsc, strictly zero bioluminescence & zero iridescence) across the dry lee flanks of the Throne and the titanium-rich shield of the Godthrone above Godstep: native fungoid dishes, wall-bracket shelves, and centuries-old 2-4 m level tables armored in chalk-white nanocrystalline anatase rinds that fix N2 -> NH3 under morning UVA + melted hoar-frost (LEUCO.wet), shedding cytotoxic bare black H2O2 peroxide collars above fall-line green partner tails ending in strategic saltpeter hollows, browsed by goat-sized 6-limbed salt-licker hexapods.",
+      "sky_preset": {
+        "turbidity": 1.85,
+        "mie": 0.0048,
+        "hour": 9.2,
+        "fog_density": 9e-05,
+        "grass_tint": [
+          0.24,
+          0.5,
+          0.34
+        ]
+      },
+      "stations": [
+        {
+          "id": "cloud-edge",
+          "name": "Cloud-Belt Edge (+4,480 m) \u2014 Lower Photocatalytic Limit Where Glassfern & Kipuka Ash-Pines Shade Out White Dishes",
+          "summary": "Lower photocatalytic ecotone (+4,440 to +4,580 m, 0.91 atm, ~300 mm) at the top of the volcanic cloud belt: sun-drenched bare basalt above +4,500 m holds level white anatase dishes & shelves, while downslope cloud-fed kipuka groves of glassfern, lehua, and ash-pine cast canopy shade that shuts off UVA photocatalysis and replaces the white dishes.",
+          "source_page": "biomes/leucoxene",
+          "world_path": "res://data/biome-testbed/leucoxene/cloud-edge/world.json",
+          "far_terrain_path": "res://data/biome-testbed/leucoxene/cloud-edge/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Cloud-Belt Edge (+4,500 m) \u2014 White Anatase Dishes Losing Ground to Kipuka Glassferns, Lehua & Ash-Pines",
+            "pos": [
+              -36.0,
+              4532.9,
+              -64.0
+            ],
+            "target": [
+              18.0,
+              4490.3,
+              68.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Cloud-Belt Edge (+4,500 m) \u2014 White Anatase Dishes Losing Ground to Kipuka Glassferns, Lehua & Ash-Pines",
+              "pos": [
+                -36.0,
+                4532.9,
+                -64.0
+              ],
+              "target": [
+                18.0,
+                4490.3,
+                68.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Looking Upslope Out of the Kipuka Canopy Into the Sun-Drenched White Leucoxene Band",
+              "pos": [
+                38.0,
+                4491.0,
+                74.0
+              ],
+              "target": [
+                -14.0,
+                4527.4,
+                -52.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.18,
+          "understory_density": 0.2,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "upper-lee",
+          "name": "The Upper Lee (+5,630 m) \u2014 5-Age Throne Basalt Flows, Level Anatase Dishes, H2O2 Collars & Fall-Line Tails",
+          "summary": "North-east upper lee of the Throne (+5,630 m, 0.79 atm, 141 mm, ET, ~15 deg slope, px 862.6,825.2): five side-by-side basalt flow lobes spanning <30 yr bare glassy black pahoehoe/aa (strictly zero life), 85 yr white crack-paper pioneers, 220 yr young level anatase dishes, 850 yr multi-tier flow-front shelves & joining green partner tails, and 4,500 yr 2-4 m tables with saltpeter hollows and grazing 6-limbed salt-licker hexapods.",
+          "source_page": "biomes/leucoxene",
+          "world_path": "res://data/biome-testbed/leucoxene/upper-lee/world.json",
+          "far_terrain_path": "res://data/biome-testbed/leucoxene/upper-lee/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "The Upper Lee (+5,630 m) \u2014 Five Basalt Flow Ages, Level White Anatase Dishes, Bare H2O2 Collars & Green Fall-Line Tails",
+            "pos": [
+              72.0,
+              5654.8,
+              -56.0
+            ],
+            "target": [
+              128.0,
+              5625.5,
+              48.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "The Upper Lee (+5,630 m) \u2014 Five Basalt Flow Ages, Level White Anatase Dishes, Bare H2O2 Collars & Green Fall-Line Tails",
+              "pos": [
+                72.0,
+                5654.8,
+                -56.0
+              ],
+              "target": [
+                128.0,
+                5625.5,
+                48.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Succession Contact \u2014 <30 yr Bare Glassy Black Pahoehoe Beside 85 yr Crack-Paper & 220 yr Pioneer Dishes",
+              "pos": [
+                -128.0,
+                5648.8,
+                -34.0
+              ],
+              "target": [
+                -210.0,
+                5628.4,
+                42.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "4,500-Year Flow \u2014 Centuries-Old 3.5 m Anatase Tables, Joined Partner Strips & White Saltpeter Hollows",
+              "pos": [
+                218.0,
+                5634.2,
+                34.0
+              ],
+              "target": [
+                236.0,
+                5608.7,
+                118.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.04,
+          "understory_density": 0.06,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.16
+        },
+        {
+          "id": "heartland",
+          "name": "Titanium Heartland (+5,180 m) \u2014 High-Ti Godthrone Basalt, 4 m Anatase Tables, Red Iron-Eaters & Saltpeter Scrape",
+          "summary": "High-titanium basalt shield of the Godthrone above Godstep (+5,180 m, 0.84 atm, ET/Dsc): leucoxene-speckled weathered tibasalt benches & rille walls where rust-red iron-eater crusts meet dense chalk-white anatase dish & 4 m table fields, bare black H2O2 peroxide collars, lush fall-line partner meadow strips, white saltpeter accumulation hollows, and a gatherers' titanium-white pigment & saltpeter scrape camp.",
+          "source_page": "biomes/leucoxene",
+          "world_path": "res://data/biome-testbed/leucoxene/heartland/world.json",
+          "far_terrain_path": "res://data/biome-testbed/leucoxene/heartland/far_terrain.json",
+          "ready": true,
+          "box": [
+            -320.0,
+            -320.0,
+            320.0,
+            320.0
+          ],
+          "hero_view": {
+            "name": "Titanium Heartland (+5,180 m) \u2014 High-Ti Basalt Tables, Rust-Red Iron-Eater Seams & Saltpeter Scrape Camp",
+            "pos": [
+              -12.0,
+              5199.6,
+              -48.0
+            ],
+            "target": [
+              24.0,
+              5176.1,
+              56.0
+            ],
+            "agl": 6.2,
+            "wet": false
+          },
+          "views": [
+            {
+              "name": "Titanium Heartland (+5,180 m) \u2014 High-Ti Basalt Tables, Rust-Red Iron-Eater Seams & Saltpeter Scrape Camp",
+              "pos": [
+                -12.0,
+                5199.6,
+                -48.0
+              ],
+              "target": [
+                24.0,
+                5176.1,
+                56.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            },
+            {
+              "name": "Collapsed Rille Wall \u2014 Multi-Tiered Horizontal Anatase Shelf Brackets & Morning Salt-Licker Hexapods",
+              "pos": [
+                -46.0,
+                5197.4,
+                -68.0
+              ],
+              "target": [
+                -44.0,
+                5174.0,
+                24.0
+              ],
+              "agl": 6.2,
+              "wet": false
+            }
+          ],
+          "stand_mode": "treeless",
+          "tree_guild": "none",
+          "grass_density": 0.06,
+          "understory_density": 0.08,
+          "landform": "basalt",
+          "stats": {},
+          "outcrop_density": 0.18
         }
       ]
     },

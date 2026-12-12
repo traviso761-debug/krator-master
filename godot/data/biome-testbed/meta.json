@@ -3,10 +3,10 @@
   "kind": "biome-testbed",
   "route": "godot/tools/export_biome_testbed.py",
   "stats": {
-    "biomes": 67,
-    "stations": 350,
+    "biomes": 69,
+    "stations": 357,
     "triangles": 22124797,
-    "records": 350
+    "records": 357
   },
   "exported": "2026-12-11"
 }

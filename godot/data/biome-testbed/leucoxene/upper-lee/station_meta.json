@@ -1,0 +1,75 @@
+{
+  "biome": "leucoxene",
+  "station": "upper-lee",
+  "source": "biomes/leucoxene/PLAN.md (UVA-photocatalytic TiO2 anatase rinds fixing N2 -> NH3 under morning frost film, strictly horizontal dishes/shelves/tables, bare black H2O2 collars, fall-line green partner tails, saltpeter hollows & 6-limbed salt-lickers)",
+  "synthetic": "lx_upper_lee",
+  "box": [
+    -320.0,
+    -320.0,
+    320.0,
+    320.0
+  ],
+  "hero_view": {
+    "name": "The Upper Lee (+5,630 m) \u2014 Five Basalt Flow Ages, Level White Anatase Dishes, Bare H2O2 Collars & Green Fall-Line Tails",
+    "pos": [
+      72.0,
+      5654.8,
+      -56.0
+    ],
+    "target": [
+      128.0,
+      5625.5,
+      48.0
+    ],
+    "agl": 6.2,
+    "wet": false
+  },
+  "views": [
+    {
+      "name": "The Upper Lee (+5,630 m) \u2014 Five Basalt Flow Ages, Level White Anatase Dishes, Bare H2O2 Collars & Green Fall-Line Tails",
+      "pos": [
+        72.0,
+        5654.8,
+        -56.0
+      ],
+      "target": [
+        128.0,
+        5625.5,
+        48.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "Succession Contact \u2014 <30 yr Bare Glassy Black Pahoehoe Beside 85 yr Crack-Paper & 220 yr Pioneer Dishes",
+      "pos": [
+        -128.0,
+        5648.8,
+        -34.0
+      ],
+      "target": [
+        -210.0,
+        5628.4,
+        42.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    },
+    {
+      "name": "4,500-Year Flow \u2014 Centuries-Old 3.5 m Anatase Tables, Joined Partner Strips & White Saltpeter Hollows",
+      "pos": [
+        218.0,
+        5634.2,
+        34.0
+      ],
+      "target": [
+        236.0,
+        5608.7,
+        118.0
+      ],
+      "agl": 6.2,
+      "wet": false
+    }
+  ],
+  "exported": "2026-12-11"
+}

@@ -5217,6 +5217,110 @@ BIOME_CATALOG: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "id": "leucoxene",
+        "name": "Leucoxene",
+        "source": "biomes/leucoxene",
+        "default_station": "upper-lee",
+        "region_note": "High-altitude UVA-photocatalytic anatase (TiO2) band (+4,480 to +5,950 m, 0.91 to 0.76 atm, ET/Dsc, strictly zero bioluminescence & zero iridescence) across the dry lee flanks of the Throne and the titanium-rich shield of the Godthrone above Godstep: native fungoid dishes, wall-bracket shelves, and centuries-old 2-4 m level tables armored in chalk-white nanocrystalline anatase rinds that fix N2 -> NH3 under morning UVA + melted hoar-frost (LEUCO.wet), shedding cytotoxic bare black H2O2 peroxide collars above fall-line green partner tails ending in strategic saltpeter hollows, browsed by goat-sized 6-limbed salt-licker hexapods.",
+        "sky_preset": {"turbidity": 1.85, "mie": 0.0048, "hour": 9.2, "fog_density": 0.00009, "grass_tint": [0.24, 0.50, 0.34]},
+        "stations": [
+            {
+                "id": "upper-lee",
+                "name": "The Upper Lee (+5,630 m) — 5-Age Throne Basalt Flows, Level Anatase Dishes, H2O2 Collars & Fall-Line Tails",
+                "synthetic": "lx_upper_lee",
+                "summary": "North-east upper lee of the Throne (+5,630 m, 0.79 atm, 141 mm, ET, ~15 deg slope, px 862.6,825.2): five side-by-side basalt flow lobes spanning <30 yr bare glassy black pahoehoe/aa (strictly zero life), 85 yr white crack-paper pioneers, 220 yr young level anatase dishes, 850 yr multi-tier flow-front shelves & joining green partner tails, and 4,500 yr 2-4 m tables with saltpeter hollows and grazing 6-limbed salt-licker hexapods.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.04,
+                "understory_density": 0.06,
+                "landform": "basalt",
+                "outcrop_density": 0.16,
+            },
+            {
+                "id": "heartland",
+                "name": "Titanium Heartland (+5,180 m) — High-Ti Godthrone Basalt, 4 m Anatase Tables, Red Iron-Eaters & Saltpeter Scrape",
+                "synthetic": "lx_heartland",
+                "summary": "High-titanium basalt shield of the Godthrone above Godstep (+5,180 m, 0.84 atm, ET/Dsc): leucoxene-speckled weathered tibasalt benches & rille walls where rust-red iron-eater crusts meet dense chalk-white anatase dish & 4 m table fields, bare black H2O2 peroxide collars, lush fall-line partner meadow strips, white saltpeter accumulation hollows, and a gatherers' titanium-white pigment & saltpeter scrape camp.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.06,
+                "understory_density": 0.08,
+                "landform": "basalt",
+                "outcrop_density": 0.18,
+            },
+            {
+                "id": "cloud-edge",
+                "name": "Cloud-Belt Edge (+4,480 m) — Lower Photocatalytic Limit Where Glassfern & Kipuka Ash-Pines Shade Out White Dishes",
+                "synthetic": "lx_cloud_edge",
+                "summary": "Lower photocatalytic ecotone (+4,440 to +4,580 m, 0.91 atm, ~300 mm) at the top of the volcanic cloud belt: sun-drenched bare basalt above +4,500 m holds level white anatase dishes & shelves, while downslope cloud-fed kipuka groves of glassfern, lehua, and ash-pine cast canopy shade that shuts off UVA photocatalysis and replaces the white dishes.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.18,
+                "understory_density": 0.20,
+                "landform": "basalt",
+                "outcrop_density": 0.16,
+            },
+        ],
+    },
+    {
+        "id": "ancientsvalley",
+        "name": "Ancient's Valley",
+        "source": "biomes/ancientsvalley",
+        "default_station": "overlook",
+        "region_note": "Cataclysm-scarred megalopolis & eigenweapon-wounded basin overlay across the NW/SW Lowlands (-26 to +415 m, 1.54 to 1.61 atm, Af/Cfa/Csa): ~800-1,056 ruined Metropolis towers across 16 architectural families & 7 ruin states preserved via multi-tier T0 Hero / T1 KSHELL raymarched relief / T2 Impostor / T3 Horizon LOD, cyclopean Ancient Engines (Gyre, Strider, Hive, Star, Iris), elevated transit viaducts, industrial rail yards, Soleri farm-pod honeycombs & aqueducts, non-Euclidean & time-stasis anomalies (The Stilled Ground, Radiation Domes, Spatial Bend), 5-stage feral rooftop/rebar/stilled-ring flora, rigged Keeper automatons, Extraplanar entities, and Yusar/Carcosa/Henge salvage cordons.",
+        "sky_preset": {"turbidity": 3.25, "mie": 0.0124, "hour": 14.8, "fog_density": 0.00022, "grass_tint": [0.24, 0.46, 0.24]},
+        "stations": [
+            {
+                "id": "overlook",
+                "name": "The Overlook (+84 m) — Ruined Megalopolis Skyline, Drowned Lake Inlet, Transit Viaducts, Gyre & Dead Lobe",
+                "synthetic": "av_overlook",
+                "summary": "East shelf ridge (+83.8 m, 1.58 atm, Af, px 457,907) overlooking city1 (Babel) & the drowned Valley Lake (+17.4 m): multi-tier T0/T1/T2 ruined skyscrapers on a 17-deg street grid, twin elevated transit viaducts, cargo rail & street vehicle wrecks, cyclopean Gyre & Strider Engines, vitrified Dead Lobe radiation scar, non-Euclidean House threshold, 5-stage feral rooftop banyans & rebar lianas, Keeper walkers, Extraplanars, and salvage cordons.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.22,
+                "understory_density": 0.16,
+                "landform": "karst",
+                "outcrop_density": 0.08,
+            },
+            {
+                "id": "stilled",
+                "name": "The Stilled Ground (-26 m) — Concentric Time-Stasis Basin, Intact Held Core & Outward Rings of Decay",
+                "synthetic": "av_stilled",
+                "summary": "Dry vitrified time-weapon blast basin (-25.9 m, 1.61 atm, Csa, px 398,965, strictly zero lake water): concentric KANOM time-stasis field ramping from an untouched frozen Held Core (rate 1e-4, 100% intact towers, clean Ancient pavement, frozen mid-air birds & keepers, zero wind sway) outward through slow-time sapling/gutted rings to 45 m veteran feral hypertrees, fallen stumps, and melt-glass craters on the outer rim.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.12,
+                "understory_density": 0.10,
+                "landform": "basalt",
+                "outcrop_density": 0.06,
+            },
+            {
+                "id": "terraces",
+                "name": "The Terraces (+330 m) — Soleri Farm Belt, 3-Arch Aqueduct, Overgrown Hex Pod Honeycombs & Far City Below",
+                "synthetic": "av_terraces",
+                "summary": "South-facing Soleri planned farm belt (+330.4 m, 1.54 atm, Cfa, px 455,899) 18 km north of city1: 25-module 3-arch contour aqueduct, watertower & pumphouse, four 19-pod hexagonal glass growing-dome honeycombs smothered under 3D faceted vine blankets, Civic Hub ring town, lattice power-pylon lines, 2.5 m contour-stepped escaped crop & orchard thickets, and rusted far-city skyscraper prisms across the hazy valley floor below.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.26,
+                "understory_density": 0.20,
+                "landform": "mesa",
+                "outcrop_density": 0.08,
+            },
+            {
+                "id": "yards",
+                "name": "The Yards (+210 m) — Industrial Superblocks, 8-Siding Rail Bench, Roundhouse Turntable, Engines & Oily Smog",
+                "synthetic": "av_yards",
+                "summary": "Heavy industrial district (+209.8 m, 1.56 atm, Af, px 470,921, amber industrial smog & pH 2.5 oily acid rain): 495 m superblocks housing all 12 Ancient industrial hall classes plus the Hive, Star & Iris Engines, 8-siding graded freight rail yard with 12-stall roundhouse & 13 m turntable, tank farms, pipe racks, slag heaps, 5 sunken corrosive spill pools, industrial Keeper patrols, and Yusar salvage teams.",
+                "stand_mode": "treeless",
+                "tree_guild": "none",
+                "grass_density": 0.10,
+                "understory_density": 0.10,
+                "landform": "breccia",
+                "outcrop_density": 0.08,
+            },
+        ],
+    },
 ]
 
 
@@ -8727,6 +8831,8 @@ def _write_synth_world_bundle(
     half: float = 320.0,
     step: float = 2.0,
     agl: float = 5.6,
+    far_half: float = 2240.0,
+    far_step: float = 32.0,
 ) -> dict[str, Any]:
     """Shared 2.0 m core + 32.0 m FarTerrain synthetic station bundle writer."""
     os.makedirs(out_dir, exist_ok=True)
@@ -8841,8 +8947,8 @@ def _write_synth_world_bundle(
         },
     }
 
-    f_step = 32.0
-    f_half = 2240.0
+    f_step = far_step
+    f_half = far_half
     f_nx = int(round((f_half * 2.0) / f_step)) + 1
     f_nz = f_nx
     f_h: list[float] = []
@@ -12543,6 +12649,334 @@ def _build_outlands_station(biome: dict[str, Any], station: dict[str, Any], out_
     )
 
 
+def _lx_flow_age_at(x: float, z: float) -> float:
+    """Deterministic 5-lobe basalt flow age (years) across `leucoxene/upper-lee` slope."""
+    wob = 14.0 * math.sin(z * 0.017 + 0.6) + 7.0 * math.cos(z * 0.041)
+    xw = x + wob
+    if xw < -168.0:
+        return 20.0
+    if xw < -62.0:
+        return 85.0
+    if xw < 52.0:
+        return 220.0
+    if xw < 166.0:
+        return 850.0
+    return 4500.0
+
+
+def _build_leucoxene_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 2.0 m core + 32 m FarTerrain stations for Leucoxene (`upper-lee`, `heartland`, `cloud-edge`)."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.0016, z * 0.0016, 9811)
+        n_med = _fbm2(x * 0.0075, z * 0.0075, 9839)
+        n_fin = _fbm2(x * 0.031, z * 0.031, 9871)
+
+        if kind == "lx_upper_lee":
+            # Throne NE upper lee (`px 862.6, 825.2`, `+5,630 m`, ~14.5 deg slope descending toward +z):
+            # 5 side-by-side basalt flow lobes (`20 yr`, `85 yr`, `220 yr`, `850 yr`, `4,500 yr`) separated by
+            # steep 2.6-4.4 m flow-front scarps for tiered `shelf` anatase brackets!
+            slope_drop = 0.245 * z
+            wob = 14.0 * math.sin(z * 0.017 + 0.6) + 7.0 * math.cos(z * 0.041)
+            xw = x + wob
+            lobe_lift = (
+                3.8 * (1.0 - _sm01(-174.0, -162.0, xw))
+                + 2.8 * (_sm01(-172.0, -160.0, xw) * (1.0 - _sm01(-68.0, -56.0, xw)))
+                + 3.4 * (_sm01(46.0, 58.0, xw) * (1.0 - _sm01(160.0, 172.0, xw)))
+                + 4.2 * _sm01(160.0, 174.0, xw)
+            )
+            ropy = 0.65 * math.sin(z * 0.14 + x * 0.07 + 2.2 * n_med)
+            h = 5632.0 - slope_drop + lobe_lift + 3.4 * n_mac + 0.95 * n_med + 0.24 * n_fin + 0.35 * ropy
+            age = _lx_flow_age_at(x, z)
+            if age < 30.0:
+                c = _lerp3((0.035, 0.036, 0.040), (0.068, 0.070, 0.078), 0.5 + 0.4 * n_fin)
+            elif age < 120.0:
+                c = _lerp3((0.055, 0.056, 0.060), (0.115, 0.118, 0.126), 0.5 + 0.4 * n_fin)
+            elif age < 400.0:
+                c = _lerp3((0.082, 0.084, 0.088), (0.155, 0.162, 0.156), 0.5 + 0.4 * n_med)
+            elif age < 1500.0:
+                c = _lerp3((0.115, 0.128, 0.118), (0.205, 0.235, 0.195), 0.5 + 0.4 * n_med)
+            else:
+                # 4,500 yr flow: weathered grey-black basalt with downslope green partner strips & white saltpeter hollows (`z > 75`)
+                salt_hollow = _sm01(72.0, 138.0, z) * _sm01(182.0, 215.0, xw) * (1.0 - _sm01(275.0, 310.0, xw))
+                if salt_hollow > 0.35:
+                    h -= 1.35 * salt_hollow
+                    c = _lerp3((0.22, 0.23, 0.22), (0.86, 0.87, 0.89), 0.78 * salt_hollow)
+                else:
+                    c = _lerp3((0.14, 0.18, 0.15), (0.24, 0.34, 0.24), 0.45 + 0.4 * n_med)
+            return h, -1e9, c
+
+        if kind == "lx_heartland":
+            # Godthrone NE titanium-basalt shield above Godstep (`+5,180 m`, 0.84 atm):
+            # Stepped `tibasalt` colonnade benches, inflated tumuli, a 9 m rille trench (`x ~ -48 + 16*sin(z*0.018)`),
+            # rust-red `iron-eater` fracture seams, and three white `saltpeter` accumulation hollows downslope (`z > 58`)!
+            slope_drop2 = 0.175 * z + 0.035 * x
+            bench_raw = 5184.0 - slope_drop2 + 3.8 * n_mac + 1.05 * n_med + 0.24 * n_fin
+            step_h = math.floor(bench_raw / 9.5) * 9.5 + 9.5 * _sm01(0.26, 0.74, (bench_raw % 9.5) / 9.5)
+            h = bench_raw * 0.58 + step_h * 0.42
+            # Rille wall trench for tiered `shelf` anatase brackets
+            rx = abs(x - (-46.0 + 15.0 * math.sin(z * 0.018)))
+            if rx < 22.0:
+                rk = 1.0 - _sm01(9.0, 22.0, rx)
+                h -= 8.8 * rk
+            # Inflated basalt tumuli
+            for tx, tz, tr, th in [(64.0, -52.0, 22.0, 5.2), (-108.0, 18.0, 25.0, 5.8), (118.0, 42.0, 20.0, 4.6)]:
+                td = math.hypot((x - tx) * 0.9, (z - tz) * 1.1)
+                if td < tr:
+                    tk = 1.0 - _sm01(tr * 0.25, tr, td)
+                    h += th * (tk ** 0.85)
+            # Downslope saltpeter scrape hollows
+            salt_k = 0.0
+            for sx, sz, sr in [(24.0, 88.0, 28.0), (96.0, 118.0, 24.0), (-92.0, 104.0, 22.0)]:
+                sd = math.hypot(x - sx, z - sz)
+                if sd < sr:
+                    sk = 1.0 - _sm01(sr * 0.42, sr, sd)
+                    h -= 1.25 * sk
+                    salt_k = max(salt_k, sk)
+            iron_seam = max(0.0, 1.0 - abs(math.sin(x * 0.038 + z * 0.024 + 2.4 * n_med)) * 4.5)
+            if salt_k > 0.32:
+                c = _lerp3((0.20, 0.20, 0.22), (0.90, 0.91, 0.93), 0.84 * salt_k)
+            elif iron_seam > 0.35:
+                c = _lerp3((0.14, 0.13, 0.14), (0.44, 0.16, 0.11), min(1.0, iron_seam))
+            else:
+                c = _lerp3((0.10, 0.105, 0.118), (0.21, 0.24, 0.21), 0.45 + 0.4 * n_med)
+            return h, -1e9, c
+
+        # `lx_cloud_edge`: Cloud-belt top ecotone (`+4,430 .. +4,595 m` across `z`):
+        # Upslope (`z < -15`, `h > 4,500 m`) is dry clear-sky black basalt with level white anatase dishes;
+        # downslope (`z > 15`, `h < 4,490 m`) enters the moist cloud belt where kipuka ash-pines, lehua & glassferns shade out the dishes!
+        zz = z + 16.0 * math.sin(x * 0.015) + 10.0 * (n_mac - 0.5)
+        h = 4504.0 - 0.29 * zz + 3.6 * n_mac + 1.05 * n_med + 0.22 * n_fin
+        # Raised lava kipuka ribs
+        kip_d = abs(x - 28.0 * math.sin(z * 0.013 + 0.8))
+        if kip_d < 38.0:
+            h += 3.6 * (1.0 - _sm01(16.0, 38.0, kip_d))
+        if h >= 4500.0:
+            c = _lerp3((0.075, 0.078, 0.086), (0.165, 0.178, 0.168), 0.5 + 0.4 * n_fin)
+        else:
+            forest_k = _sm01(4500.0, 4458.0, h)
+            c = _lerp3((0.14, 0.16, 0.14), (0.18, 0.34, 0.21), forest_k * (0.65 + 0.3 * n_med))
+        return h, -1e9, c
+
+    hero_specs = {
+        "lx_upper_lee": [
+            (72.0, -56.0, 128.0, 48.0, "The Upper Lee (+5,630 m) — Five Basalt Flow Ages, Level White Anatase Dishes, Bare H2O2 Collars & Green Fall-Line Tails"),
+            (-128.0, -34.0, -210.0, 42.0, "Succession Contact — <30 yr Bare Glassy Black Pahoehoe Beside 85 yr Crack-Paper & 220 yr Pioneer Dishes"),
+            (218.0, 34.0, 236.0, 118.0, "4,500-Year Flow — Centuries-Old 3.5 m Anatase Tables, Joined Partner Strips & White Saltpeter Hollows"),
+        ],
+        "lx_heartland": [
+            (-12.0, -48.0, 24.0, 56.0, "Titanium Heartland (+5,180 m) — High-Ti Basalt Tables, Rust-Red Iron-Eater Seams & Saltpeter Scrape Camp"),
+            (-46.0, -68.0, -44.0, 24.0, "Collapsed Rille Wall — Multi-Tiered Horizontal Anatase Shelf Brackets & Morning Salt-Licker Hexapods"),
+        ],
+        "lx_cloud_edge": [
+            (-36.0, -64.0, 18.0, 68.0, "Cloud-Belt Edge (+4,500 m) — White Anatase Dishes Losing Ground to Kipuka Glassferns, Lehua & Ash-Pines"),
+            (38.0, 74.0, -14.0, -52.0, "Looking Upslope Out of the Kipuka Canopy Into the Sun-Drenched White Leucoxene Band"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/leucoxene/PLAN.md (UVA-photocatalytic TiO2 anatase rinds fixing N2 -> NH3 under morning frost film, strictly horizontal dishes/shelves/tables, bare black H2O2 collars, fall-line green partner tails, saltpeter hollows & 6-limbed salt-lickers)",
+        agl=6.2,
+    )
+
+
+def _build_ancientsvalley_station(biome: dict[str, Any], station: dict[str, Any], out_dir: str) -> dict[str, Any]:
+    """Synthesize 4.0 m CoreTerrain (±640 m) + 24.0 m FarTerrain (±3,456 m) for all 4 Ancient's Valley stations."""
+    kind = str(station["synthetic"])
+
+    def eval_hw_col(x: float, z: float) -> tuple[float, float, tuple[float, float, float]]:
+        n_mac = _fbm2(x * 0.00075, z * 0.00075, 9901)
+        n_med = _fbm2(x * 0.0034, z * 0.0034, 9929)
+        n_fin = _fbm2(x * 0.016, z * 0.016, 9967)
+
+        if kind == "av_overlook":
+            # Station 0: THE OVERLOOK (`px 457,907`, `BASE = +83.8 m`, Valley Lake `+17.4 m`):
+            #   - East shelf ridge (`x > -180, |z| < 520`, `+80..+116 m`) overlooking SW city1 floor (`+24..+54 m`)
+            #   - Open SW Valley Lake (`x - z < -620`) & NW drowned river inlet trench (`z < -430, x < 540`, floor `+6..+14 m < +17.4 m`)
+            #   - Dead Lobe vitrified melt-glass scar around `(540, -140, rx=280, rz=190)` & war blast craters!
+            ridge_k = (1.0 - _sm01(340.0, 920.0, abs(z + 40.0))) * _sm01(-420.0, 220.0, x)
+            sw_drop = _sm01(-120.0, 1450.0, -x + 0.85 * z)
+            inlet_d = abs(z - (-540.0 - 0.22 * x + 55.0 * math.sin(x * 0.0022)))
+            inlet_k = (1.0 - _sm01(85.0, 230.0, inlet_d)) * (1.0 - _sm01(420.0, 880.0, x))
+            lake_sw_k = _sm01(680.0, 1320.0, -x + 0.92 * z)
+            h = 54.0 + 42.0 * ridge_k - 28.0 * sw_drop + 7.5 * n_mac + 1.8 * n_med + 0.35 * n_fin
+            # Outer east hills
+            h += 140.0 * (_sm01(1150.0, 3200.0, x) ** 1.18)
+            if inlet_k > 0.01:
+                h = h * (1.0 - inlet_k) + (8.5 + 1.2 * n_med) * inlet_k
+            if lake_sw_k > 0.01:
+                h = h * (1.0 - lake_sw_k) + (7.0 + 1.4 * n_med) * lake_sw_k
+            # War blast craters (bowls with raised ejecta rims & vitrified glass centres)
+            crater_glass = 0.0
+            for cx, cz, cr, cd in [
+                (195.0, -95.0, 56.0, 8.5), (-220.0, 185.0, 68.0, 10.2), (520.0, -145.0, 96.0, 12.5),
+                (-640.0, 420.0, 88.0, 11.0), (88.0, 380.0, 52.0, 7.8), (-980.0, -140.0, 110.0, 13.5),
+            ]:
+                dd = math.hypot(x - cx, z - cz)
+                if dd < cr * 1.45 and h > 20.5:
+                    u = dd / cr
+                    bowl = -cd * max(0.0, 1.0 - u * u) if u < 1.0 else 0.0
+                    rim = (cd * 0.34) * math.exp(-(((u - 1.04) / 0.18) ** 2))
+                    h = max(18.6, h + bowl + rim)
+                    if u < 0.92:
+                        crater_glass = max(crater_glass, 1.0 - u)
+            # Dead Lobe scar (`(540, -140)`)
+            dl = math.hypot((x - 540.0) / 290.0, (z + 140.0) / 195.0)
+            dead_k = 1.0 - _sm01(0.68, 1.08, dl)
+            w = 17.4 if h < 17.4 else -1e9
+            if h < 17.8:
+                c = _lerp3((0.20, 0.23, 0.20), (0.30, 0.31, 0.27), 0.5 + 0.4 * n_fin)
+            elif crater_glass > 0.22 or dead_k > 0.35:
+                gk = max(crater_glass, dead_k)
+                c = _lerp3((0.18, 0.19, 0.18), (0.07, 0.085, 0.08), min(1.0, gk))
+            else:
+                feral_w = _sm01(-0.1, 0.55, math.sin(x * 0.0024 + 1.2) * math.cos(z * 0.0021 - 0.5) + 0.25 * n_mac)
+                c = _lerp3((0.32, 0.31, 0.29), (0.16, 0.32, 0.17), feral_w * 0.82)
+            return h, w, c
+
+        if kind == "av_stilled":
+            # Station 1: THE STILLED GROUND (`px 398,965`, `BASE = -25.9 m`, STRICTLY DRY `w = -1e9`!):
+            #   - Held Core centered at `(0.0, 420.0)` (`r_core = 220 m` untouched flat Ancient plaza at `-25.5 m`)
+            #   - Concentric blast-basin inner slope rising gently outward to `+18..+64 m` at `r = 2,400..3,400 m`
+            #   - Zero craters inside `r < 420 m`; outer vitrified melt-glass & war craters beyond `r > 850 m`!
+            dx_c = x
+            dz_c = z - 420.0
+            r_c = math.hypot(dx_c, dz_c)
+            core_flat = 1.0 - _sm01(190.0, 320.0, r_c)
+            basin_rise = 58.0 * (_sm01(260.0, 2650.0, r_c) ** 1.32) + 74.0 * (_sm01(2400.0, 3600.0, r_c) ** 1.2)
+            relief_scale = _sm01(220.0, 680.0, r_c)
+            h = -25.5 + basin_rise + relief_scale * (4.8 * n_mac + 1.3 * n_med + 0.28 * n_fin)
+            h = h * (1.0 - core_flat) + (-25.5) * core_flat
+            crater_g = 0.0
+            if r_c > 620.0:
+                for cx, cz, cr, cd in [(-320.0, -340.0, 64.0, 9.0), (360.0, -290.0, 58.0, 8.2), (-95.0, -520.0, 72.0, 10.4), (520.0, 980.0, 82.0, 11.2)]:
+                    dd = math.hypot(x - cx, z - cz)
+                    if dd < cr * 1.4:
+                        u = dd / cr
+                        bowl = -cd * max(0.0, 1.0 - u * u) if u < 1.0 else 0.0
+                        rim = (cd * 0.32) * math.exp(-(((u - 1.04) / 0.18) ** 2))
+                        h += bowl + rim
+                        if u < 0.9:
+                            crater_g = max(crater_g, 1.0 - u)
+            elapsed = _sm01(220.0, 2400.0, r_c)
+            if r_c <= 235.0:
+                # Pristine pale Ancient plaza slabs inside the Held Core!
+                c = _lerp3((0.50, 0.49, 0.47), (0.44, 0.44, 0.43), 0.5 + 0.3 * n_fin)
+            elif crater_g > 0.2 or elapsed > 0.78:
+                # Outer vitrified obsidian melt-glass & ash rim
+                gk2 = max(crater_g, _sm01(0.75, 0.96, elapsed))
+                c = _lerp3((0.26, 0.28, 0.23), (0.08, 0.09, 0.095), gk2 * 0.85)
+            else:
+                # Mid decay rings: pavement -> feral rainforest litter
+                c = _lerp3((0.42, 0.40, 0.37), (0.18, 0.33, 0.18), _sm01(0.08, 0.65, elapsed))
+            return h, -1e9, c
+
+        if kind == "av_yards":
+            # Station 2a: THE YARDS (`px 470,921`, `BASE = +209.8 m`, E-W industrial freight corridor):
+            #   - Level rail yard & roundhouse bench (`z in [-260, +160]` at `+210.0 m`), superblock pads north & south (`+212.5 m`)
+            #   - 4 dark slag heaps (`+14..+19 m`) and 5 sunken `-0.95 m` corrosive oily-acid pools (`w = +209.45 m` ONLY inside pools)!
+            corridor_k = 1.0 - _sm01(220.0, 420.0, abs(z + 30.0))
+            flank_hills = 95.0 * (_sm01(980.0, 3200.0, abs(z)) ** 1.25)
+            h = 212.4 - 2.4 * corridor_k + flank_hills + (1.0 - 0.82 * corridor_k) * (3.6 * n_mac + 0.95 * n_med) + 0.16 * n_fin
+            slag_k = 0.0
+            for sx, sz, sr, sh in [(-310.0, 260.0, 58.0, 16.5), (340.0, -320.0, 64.0, 18.0), (-520.0, -310.0, 52.0, 14.5), (490.0, 290.0, 56.0, 15.5)]:
+                sd = math.hypot((x - sx) * 0.88, (z - sz) * 1.12)
+                if sd < sr:
+                    sk = 1.0 - _sm01(sr * 0.24, sr, sd)
+                    h += sh * (sk ** 0.88)
+                    slag_k = max(slag_k, sk)
+            w = -1e9
+            pool_k = 0.0
+            for px, pz, pr in [(-145.0, 88.0, 26.0), (190.0, 104.0, 28.0), (-360.0, 96.0, 24.0), (390.0, -185.0, 25.0), (-45.0, -198.0, 22.0)]:
+                pd = math.hypot((x - px) * 0.85, (z - pz) * 1.15)
+                if pd < pr * 1.25:
+                    pk = 1.0 - _sm01(pr * 0.58, pr * 1.15, pd)
+                    h = h * (1.0 - pk) + 208.75 * pk
+                    pool_k = max(pool_k, pk)
+                    if pd < pr * 0.98 and h < 209.45:
+                        w = 209.45
+            if pool_k > 0.35:
+                c = _lerp3((0.08, 0.075, 0.06), (0.18, 0.14, 0.08), 0.5 + 0.4 * n_fin)
+            elif slag_k > 0.28:
+                c = _lerp3((0.10, 0.095, 0.09), (0.20, 0.15, 0.11), 0.5 + 0.4 * n_fin)
+            elif abs(z + 30.0) < 155.0:
+                c = _lerp3((0.24, 0.22, 0.20), (0.32, 0.28, 0.24), 0.5 + 0.4 * n_fin)
+            else:
+                c = _lerp3((0.28, 0.27, 0.25), (0.22, 0.27, 0.18), 0.45 + 0.4 * n_med)
+            return h, w, c
+
+        # `av_terraces`: Station 2b: THE TERRACES (`px 455,899`, `BASE = +330.4 m`, dry Soleri farm ridge above distant city):
+        #   - South-facing slope (`z` south): +392 m north aqueduct ridge (`z < -260`) -> 2.5 m contour-stepped Soleri agricultural terraces ->
+        #     Civic Hub pad `(0, -36)` & 4 hexagonal 19-pod honeycomb benches -> south escarpment dropping to `+42 m` valley floor (`z > 1550`)!
+        north_climb = 72.0 * _sm01(-120.0, -780.0, z) + 185.0 * (_sm01(-750.0, -3200.0, z) ** 1.18)
+        south_drop = 286.0 * (_sm01(380.0, 1750.0, z) ** 1.12)
+        raw_h = 336.0 + north_climb - south_drop + 4.4 * n_mac + 1.15 * n_med + 0.22 * n_fin
+        # 2.5 m Soleri agricultural contour terraces across the mid-belt (`z in [-220, 520]`)
+        terr_mask = (1.0 - _sm01(240.0, 520.0, abs(z - 120.0))) * (1.0 - _sm01(520.0, 920.0, abs(x)))
+        if terr_mask > 0.02:
+            step_y = math.floor(raw_h / 2.5) * 2.5 + 2.5 * _sm01(0.36, 0.68, (raw_h % 2.5) / 2.5)
+            h = raw_h * (1.0 - 0.72 * terr_mask) + step_y * (0.72 * terr_mask)
+        else:
+            h = raw_h
+        # Level Civic Hub pad `(0, -36)` & 4 Honeycomb pads
+        for px, pz, pr, py in [
+            (0.0, -36.0, 96.0, 338.5),
+            (-235.0, 115.0, 108.0, 326.0),
+            (240.0, 105.0, 108.0, 327.0),
+            (-255.0, -295.0, 96.0, 354.0),
+            (260.0, -285.0, 96.0, 353.0),
+        ]:
+            pd2 = math.hypot(x - px, z - pz)
+            if pd2 < pr * 1.22:
+                pk2 = 1.0 - _sm01(pr * 0.76, pr * 1.20, pd2)
+                h = h * (1.0 - pk2) + py * pk2
+        if h < 95.0:
+            # Distant lower metropolis floor south of the farm belt!
+            c = _lerp3((0.26, 0.27, 0.26), (0.18, 0.28, 0.19), 0.5 + 0.4 * n_med)
+        elif math.hypot(x, z + 36.0) < 92.0:
+            c = _lerp3((0.40, 0.39, 0.36), (0.30, 0.36, 0.25), 0.45 + 0.4 * n_fin)
+        else:
+            c = _lerp3((0.20, 0.36, 0.18), (0.31, 0.38, 0.21), 0.5 + 0.4 * n_med)
+        return h, -1e9, c
+
+    hero_specs = {
+        "av_overlook": [
+            (260.0, -190.0, -480.0, 420.0, "The Overlook — Ruined Megalopolis Skyline, Babel Lakefront, Elevated Transit Viaducts & Gyre Engine"),
+            (46.0, -52.0, -180.0, 120.0, "Residential Street Canyon — T0 Ruined Skyscrapers, Rebar Lianas, Street Wrecks & Patrolling Keeper"),
+            (370.0, -110.0, 540.0, -140.0, "The Dead Lobe — Vitrified Melt-Glass Scar, Cherenkov Shimmer, Bleached Snags & Salvage Cordon"),
+            (-80.0, -290.0, -320.0, -540.0, "The Viaduct Over the Drowned NW Inlet — Extraplanar Shore Portal & Sunken Piers"),
+        ],
+        "av_stilled": [
+            (0.0, -480.0, 0.0, 420.0, "The Rim Looking In — Concentric Rings of Decay Across the Dry Vitrified Basin Into the Intact Held Core"),
+            (0.0, 165.0, 0.0, 420.0, "The Edge of the Hold — Abrupt Stasis Boundary Between Overgrown Ruins and Frozen Intact Towers"),
+            (-24.0, 385.0, 18.0, 465.0, "Inside the Held Core — Untouched Ancient Plaza, Frozen Mid-Stride Keeper & Motionless Flyers"),
+            (0.0, 435.0, 0.0, -360.0, "The Core Looking Out — Pristine Foreground Towers Against Outward Bands of Feral Ruin"),
+        ],
+        "av_yards": [
+            (-220.0, -380.0, 60.0, -20.0, "The Yards From the North Flank — 8-Siding Freight Bench, Roundhouse, Ancient Halls, Engines & Amber Smog"),
+            (-24.0, -88.0, 60.0, -24.0, "The Turntable & 12-Stall Roundhouse — Rusted Freight Consists, Gantry Cranes & Industrial Keepers"),
+            (-92.0, 44.0, -145.0, 88.0, "Corrosive Spill Ground — Sunken Oily-Acid Pool, Slag Heaps, Pipe Racks & Yusar Salvage Team"),
+        ],
+        "av_terraces": [
+            (-185.0, -210.0, 40.0, 260.0, "The Terraces — Soleri Civic Hub, Overgrown Hex Growing-Pod Honeycombs & Rusted Metropolis Skyline Below"),
+            (-145.0, 42.0, -235.0, 115.0, "Honeycomb of Growing Pods — Geodesic Glass Domes Smothered Under 3D Vine Blankets & Escaped Crops"),
+            (-120.0, -165.0, 20.0, -238.0, "The 3-Arch Contour Aqueduct, Pumphouse, Watertower & Lattice Pylon Line"),
+        ],
+    }[kind]
+
+    return _write_synth_world_bundle(
+        biome, station, out_dir, eval_hw_col, hero_specs,
+        "biomes/ancientsvalley/PLAN.md & PLAN-ANOMALIES.md (Godot-native T0/T1-KSHELL/T2-Impostor/T3-Horizon multi-tier metropolis port, 5-stage feral rooftop/rebar/stilled-ring flora, Ancient Engines, transit, keepers, extraplanars & physics anomalies)",
+        half=640.0,
+        step=4.0,
+        agl=16.5,
+        far_half=3456.0,
+        far_step=24.0,
+    )
+
+
 async def _export_page_group(
     browser: Any,
     port: int,
@@ -12985,6 +13419,10 @@ async def run_export(workers: int, only: set[str] | None, skip_existing: bool, s
             _build_outland_gate_station(b, st, out_dir)
         elif str(b["id"]) == "outlands":
             _build_outlands_station(b, st, out_dir)
+        elif str(b["id"]) == "leucoxene":
+            _build_leucoxene_station(b, st, out_dir)
+        elif str(b["id"]) == "ancientsvalley":
+            _build_ancientsvalley_station(b, st, out_dir)
         else:
             _build_stalker_gate_station(st, out_dir)
         print(f"  [OK] {b['id']}/{st['id']} (synthetic station) in {time.time() - t0:.1f}s", flush=True)
